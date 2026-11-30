@@ -45,6 +45,16 @@ pub trait LanguageWords {
     /// A real word of two letters, vowel and consonant, which in capitals is
     /// not an abbreviation (ON, IZ).
     fn is_short_word(&self, w: &[char]) -> bool;
+    /// Whether the names of this language's letters are letter names also
+    /// while another language is spoken. Croatian, Serbian, Bosnian and
+    /// Slovenian share theirs: a user's spelling entry "be" for b, or "ša" for
+    /// š, is merely the letter's name in all four, whichever of them it was
+    /// written for, and gives way to the letter's sound when letters are
+    /// spelled by their sounds. A language whose names are something else in
+    /// the others (the Polish zet, gie, jot) keeps them to itself.
+    fn shares_letter_names(&self) -> bool {
+        true
+    }
 }
 
 /// No real word is this long; splitting keeps one runaway token from

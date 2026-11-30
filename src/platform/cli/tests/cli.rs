@@ -176,7 +176,7 @@ fn cli_chooses_the_language_with_l() {
     let output_file = scratch.file("language.wav");
 
     // Every language with the default voice
-    for language in ["hr", "sr", "bs", "sl", "sr-RS", "HR_HR", "bos", "slv", "sl-SI"] {
+    for language in ["hr", "sr", "bs", "sl", "pl", "sr-RS", "HR_HR", "bos", "slv", "sl-SI", "pol", "pl-PL"] {
         let _ = std::fs::remove_file(&output_file);
         let (exit_code, output) = scratch.write(&["-L", language], &output_file, "1000");
         assert_eq!(exit_code, 0, "{language}: {output}");

@@ -137,18 +137,19 @@ fn old_voice_ids_load_the_renamed_voices() {
 }
 
 #[test]
-fn the_four_languages_are_listed_and_zvonko_is_the_default_voice() {
+fn the_five_languages_are_listed_and_zvonko_is_the_default_voice() {
     assert_eq!(voice::DEFAULT_VOICE_ID, "zvonko");
     let zvonko = voice::find(voice::DEFAULT_VOICE_ID).expect("the default voice");
     assert_eq!(voice::default_voice(), zvonko);
     assert_eq!(zvonko.data_file(), None);
 
-    assert_eq!(Language::ALL.len(), 4);
-    const EXPECTED: [(&str, &str, u16, &str, &str); 4] = [
+    assert_eq!(Language::ALL.len(), 5);
+    const EXPECTED: [(&str, &str, u16, &str, &str); 5] = [
         ("hr-HR", "hr", 0x041A, "Croatian", "Hrvatski"),
         ("sr-RS", "sr", 0x081A, "Serbian", "Srpski"),
         ("bs-BA", "bs", 0x141A, "Bosnian", "Bosanski"),
         ("sl-SI", "sl", 0x0424, "Slovenian", "Slovenščina"),
+        ("pl-PL", "pl", 0x0415, "Polish", "Polski"),
     ];
     for (language, (code, short_code, lcid, english, native)) in Language::ALL.into_iter().zip(EXPECTED) {
         assert_eq!(language.code(), code);
@@ -831,6 +832,56 @@ fn slovenian_is_spoken_by_every_voice() {
     assert!(!josip_slovenian.is_empty());
     failures.check(josip_slovenian != josip_croatian, || "josip: Slovenian sounds like Croatian".to_owned());
     check_read_as(&mut josip, &mut failures, "josip", &[("1000", "tisoč")]);
+    failures.finish();
+}
+
+#[test]
+fn polish_is_spoken_by_every_voice() {
+    // No voice has Polish as its native language: every one of them speaks
+    // it when asked, formant and recorded alike, with a front end and number
+    // words of its own.
+    let text = "Dobry wieczor, jak sie masz? To jest dom.";
+    let mut zvonko = Speaker::new("zvonko");
+    let croatian = zvonko.say(text);
+    assert!(!croatian.is_empty());
+    assert!(zvonko.set_language("pl"));
+    assert_eq!(zvonko.language_code(), "pl-PL");
+    let polish = zvonko.say(text);
+    assert!(!polish.is_empty());
+    assert!(polish != croatian, "Polish sounds like Croatian");
+    // Deterministic, like the other languages
+    assert!(zvonko.say(text) == polish);
+
+    let mut failures = Failures::new();
+    // Numbers in Polish words: the scale words are nouns in the form the
+    // number asks for
+    const NUMBERS: &[(&str, &str)] = &[
+        ("21", "dwadzieścia jeden"),
+        ("400", "czterysta"),
+        ("1000", "tysiąc"),
+        ("2000", "dwa tysiące"),
+        ("5000", "pięć tysięcy"),
+        ("2000000", "dwa miliony"),
+        ("3,14", "trzy przecinek czternaście"),
+    ];
+    check_read_as(&mut zvonko, &mut failures, "numbers", NUMBERS);
+    // The other formant voices and the singing presets speak it too
+    for voice in ["stojan", "mirsad", "lika_velebit"] {
+        assert!(zvonko.set_voice(voice).is_ok(), "{voice}");
+        assert_eq!(zvonko.language_code(), "pl-PL", "{voice}");
+        assert!(!zvonko.say(text).is_empty(), "{voice}");
+    }
+
+    // A recorded voice
+    let mut josip = Speaker::new("josip");
+    let josip_croatian = josip.say(text);
+    assert!(!josip_croatian.is_empty());
+    assert!(josip.set_language("pl"));
+    assert_eq!(josip.language_code(), "pl-PL");
+    let josip_polish = josip.say(text);
+    assert!(!josip_polish.is_empty());
+    failures.check(josip_polish != josip_croatian, || "josip: Polish sounds like Croatian".to_owned());
+    check_read_as(&mut josip, &mut failures, "josip", &[("1000", "tysiąc")]);
     failures.finish();
 }
 

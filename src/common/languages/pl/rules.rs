@@ -1,0 +1,60 @@
+//! Polish, as the engine asks for it: the front end with the user's accent
+//! entries, the number words and the hooks of the number converter.
+
+use super::frontend::{self, Polish as Words};
+use super::{numerals, words};
+use crate::languages::{LanguageFrontend, Rules};
+use crate::prosody::Utterance;
+use crate::text::Punctuation;
+use crate::text::frontend::{LanguageWords, UserLexicon};
+use crate::text::numbers::Grammar;
+use std::sync::Arc;
+
+/// Polish, as the engine asks for it.
+pub struct Polish;
+
+impl Rules for Polish {
+    fn frontend(&self) -> Box<dyn LanguageFrontend> {
+        Box::new(Frontend { user: None })
+    }
+
+    fn words(&self) -> &'static dyn LanguageWords {
+        &Words
+    }
+
+    fn numbers(&self) -> &'static dyn Grammar {
+        &numerals::Numbers
+    }
+
+    fn spelled_name(&self, character: &str) -> Option<&'static str> {
+        words::spelled_name(character)
+    }
+
+    fn check_verb_entry(&self, _entry: &[char]) -> Result<(), &'static str> {
+        Err("Polish has word entries only")
+    }
+}
+
+/// The Polish front end with the user's accent lexicon.
+struct Frontend {
+    /// The user's lexicon as given, for its Polish entries.
+    user: Option<Arc<UserLexicon>>,
+}
+
+impl LanguageFrontend for Frontend {
+    fn set_user_lexicon(&mut self, lexicon: Option<Arc<UserLexicon>>) {
+        self.user = lexicon;
+    }
+}
+
+impl crate::text::Frontend for Frontend {
+    fn process(&self, text: &[char], punct: Punctuation, letter_sounds: bool) -> Utterance {
+        // The user's entries are read once the Polish lexicon has its notation
+        let _ = &self.user;
+        frontend::process(text, punct, letter_sounds)
+    }
+
+    fn letter_sound(&self, letter: &[char]) -> Utterance {
+        frontend::letter_sound(letter)
+    }
+}

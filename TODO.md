@@ -23,8 +23,8 @@ In the order the maintainer asked for:
 
 Polish as the fifth language, for a first build that goes to the Polish tester (NVDA add-on, SAPI5 installer, Android APK). The maintainer's decisions of 2026-11-30: the interfaces and the manual are translated into Polish for the first build; numeral agreement in every case, abbreviations, tables from SGJP and Polish sounds for the recorded voices come before anything is sent; commits stay local on the branch; WSJP may be looked up by script (slowly, cached, facts only). The sources and the design are in `C:\Users\hrvoj\laprdus-sources\polish\` (`design\final-design.md`). One commit per step:
 
-0. [x] The old/new comparison: `tools/golden/golden.py render` and `diff`, the hooks corpus `tests/golden/hooks.jsonl`, the base library of `dev` at ba57827 in `build/golden/base` (`bash build/golden/compare.sh`)
-1. [ ] `Language::Polish` and the skeleton of `src/common/languages/pl/`; the tests that count the languages
+0. [x] The old/new comparison: `tools/golden/golden.py render` and `diff`, the hooks corpus `tests/golden/hooks.jsonl`, the base library of `dev` at ba57827 in `build/golden/base` (`bash build/golden/compare.sh`): c1910f8
+1. [x] `Language::Polish` and the skeleton of `src/common/languages/pl/`; the tests that count the languages; the letter names of a language that does not share them (`LanguageWords::shares_letter_names`: the hooks corpus showed a user's spelling entry "zet" or "gie" read as a letter's name in the other four languages)
 2. [ ] Hooks in the shared front end: the alphabet, capitals, spelling, announcements
 3. [ ] Hooks in the engine and the numbers: the language's own rewriting pass, dictionary entries by language, scale words, currency, telephone, dates, clock
 4. [ ] Six phones: y, the nasal glides, ś, ź, dz

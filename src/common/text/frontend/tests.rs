@@ -72,8 +72,19 @@ fn letters_have_the_names_of_their_language() {
         ("b", "   ", false),
         ("1", "", false),
     ] {
-        assert_eq!(is_letter_name(&chars(letter), &chars(text)), is_name, "{letter} {text:?}");
+        assert_eq!(is_letter_name(&chars(letter), &chars(text), Language::Croatian), is_name, "{letter} {text:?}");
     }
+    // The names of the Polish letters are names while Polish is spoken, and
+    // words like any other in the languages that do not have them
+    for (letter, text) in [("z", "zet"), ("g", "gie"), ("w", "wu"), ("y", "igrek")] {
+        for language in Language::ALL {
+            let is_name = language == Language::Polish;
+            assert_eq!(is_letter_name(&chars(letter), &chars(text), language), is_name, "{letter} {text:?}");
+        }
+    }
+    // ... and the shared names are names in Polish too, as in the other four
+    assert!(Language::ALL.iter().all(|&language| is_letter_name(&['b'], &chars("be"), language)));
+    assert!(is_letter_name(&['š'], &chars("ša"), Language::Polish));
 }
 
 #[test]
@@ -328,7 +339,7 @@ fn no_text_makes_a_front_end_panic() {
                 let _ = frontend.letter_sound(&text);
             }
             for language in Language::ALL {
-                let _ = is_letter_name(&letter, &text);
+                let _ = is_letter_name(&letter, &text, language);
                 let _ = letter_name(&text, language);
             }
         }

@@ -12,6 +12,7 @@
 
 pub mod bs;
 pub mod hr;
+pub mod pl;
 pub mod sl;
 pub mod sr;
 
@@ -67,6 +68,7 @@ pub(crate) fn rules(language: Language) -> &'static dyn Rules {
         Language::Serbian => &sr::Serbian,
         Language::Bosnian => &bs::Bosnian,
         Language::Slovenian => &sl::Slovenian,
+        Language::Polish => &pl::Polish,
     }
 }
 

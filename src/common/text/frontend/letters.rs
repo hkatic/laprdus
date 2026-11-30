@@ -323,14 +323,19 @@ pub(crate) fn letter_name_in(letter: &[char], language: Language) -> &'static st
     crate::languages::rules(language).words().letter_name(letter)
 }
 
-/// True when the text, lowercased, is a letter's name in any of the languages.
-pub fn is_letter_name(letter: &[char], text: &[char]) -> bool {
+/// True when the text, lowercased, is a letter's name in the language spoken
+/// or in any of the languages that share their letter names
+/// ([`LanguageWords::shares_letter_names`](super::LanguageWords::shares_letter_names)).
+pub fn is_letter_name(letter: &[char], text: &[char], spoken: Language) -> bool {
     let lower: Vec<char> = text.iter().map(|&c| to_lower(c)).collect();
     // Trim spaces around it
     let Some(begin) = lower.iter().position(|&c| c != ' ') else { return false };
     let end = lower.iter().rposition(|&c| c != ' ').unwrap_or(begin);
     let lower = &lower[begin..=end];
-    Language::ALL.iter().any(|&language| eq(lower, letter_name_in(letter, language)))
+    Language::ALL.iter().any(|&language| {
+        (language == spoken || crate::languages::rules(language).words().shares_letter_names())
+            && eq(lower, letter_name_in(letter, language))
+    })
         // The name the bundled dictionary used to give j
         || (eq(letter, "j") && eq(lower, "jot"))
 }

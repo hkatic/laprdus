@@ -238,7 +238,7 @@ fn c_api_lists_voices() {
 
     assert_eq!(default_voice(), "zvonko");
     // SAFETY: no arguments.
-    assert_eq!(unsafe { laprdus_get_language_count() }, 4);
+    assert_eq!(unsafe { laprdus_get_language_count() }, 5);
 }
 
 /// C API initializes with voice
@@ -468,20 +468,21 @@ fn old_voice_ids_load_the_renamed_voices() {
     assert!(voice_info_by_id(None).is_err());
 }
 
-/// The four languages are listed and Zvonko is the default voice
+/// The five languages are listed and Zvonko is the default voice
 #[test]
-fn the_four_languages_are_listed_and_zvonko_is_the_default_voice() {
+fn the_five_languages_are_listed_and_zvonko_is_the_default_voice() {
     assert_eq!(default_voice(), "zvonko");
     let zvonko = voice_info_by_id(Some(&default_voice())).expect("the default voice");
     assert!(zvonko.data_filename.is_null());
 
     // SAFETY: no arguments.
-    assert_eq!(unsafe { laprdus_get_language_count() }, 4);
-    const EXPECTED: [(&str, &str, u16, &str, &str); 4] = [
+    assert_eq!(unsafe { laprdus_get_language_count() }, 5);
+    const EXPECTED: [(&str, &str, u16, &str, &str); 5] = [
         ("hr-HR", "hr", 0x041A, "Croatian", "Hrvatski"),
         ("sr-RS", "sr", 0x081A, "Serbian", "Srpski"),
         ("bs-BA", "bs", 0x141A, "Bosnian", "Bosanski"),
         ("sl-SI", "sl", 0x0424, "Slovenian", "Slovenščina"),
+        ("pl-PL", "pl", 0x0415, "Polish", "Polski"),
     ];
     // SAFETY: all zero is a valid value of the structure (pointers and an integer).
     let mut info: LaprdusLanguageInfo = unsafe { std::mem::zeroed() };
@@ -497,11 +498,12 @@ fn the_four_languages_are_listed_and_zvonko_is_the_default_voice() {
     // SAFETY: an index past the end and a NULL out pointer are what the call
     // is asked to refuse.
     unsafe {
-        assert_eq!(laprdus_get_language_info(4, &mut info), LAPRDUS_ERROR_INVALID_PARAMETER);
+        assert_eq!(laprdus_get_language_info(5, &mut info), LAPRDUS_ERROR_INVALID_PARAMETER);
         assert_eq!(laprdus_get_language_info(0, null_mut()), LAPRDUS_ERROR_INVALID_PARAMETER);
     }
 
-    // Every voice's native language is one of the four
+    // Every voice's native language is one of the first four: no voice is
+    // natively Slovenian or Polish, and every voice speaks them when asked
     // SAFETY: no arguments.
     for i in 0..unsafe { laprdus_get_voice_count() } {
         let code = text(voice_info(i).expect("a voice").language_code);
@@ -532,6 +534,7 @@ fn the_language_is_chosen_by_a_tag() {
         (&["SR", "sr-RS", "sr_RS", "srp", "sr-Latn-RS", "Serbian", "srpski"][..], "sr-RS"),
         (&["BS", "bs-BA", "bs_BA", "bos", "Bosnian", "bosanski"][..], "bs-BA"),
         (&["sl", "sl-SI", "SL_si", "slv", "Slovenian", "Slovene", "slovenščina"][..], "sl-SI"),
+        (&["pl", "pl-PL", "PL_pl", "pol", "Polish", "polski"][..], "pl-PL"),
     ] {
         for tag in tags {
             assert_eq!(engine.set_language(Some(tag)), LAPRDUS_OK, "{tag}");

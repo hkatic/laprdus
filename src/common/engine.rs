@@ -617,9 +617,10 @@ impl Engine {
     /// entry that is merely a letter's name gives way to the sound.
     fn spell_character(&mut self, character: &str) -> Result<Vec<i16>, Error> {
         let letter = character.chars().next().map(spelling_letter).unwrap_or_default();
+        let language = self.language;
         let user = self.user_spelling.find(character).map(str::to_owned);
         let user_is_a_letter_name =
-            || user.as_deref().is_some_and(|user| is_letter_name(&letter, &user.chars().collect::<Vec<_>>()));
+            || user.as_deref().is_some_and(|user| is_letter_name(&letter, &user.chars().collect::<Vec<_>>(), language));
         // q, x and y are not letters of the language: named in both modes.
         // Nor is w, but its name ends in another letter, and that follows
         // the mode.
