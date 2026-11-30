@@ -1,0 +1,101 @@
+# The hooks corpus of tools/golden/golden.py (render, diff): texts that walk the shared code a new language gets hooks in.
+# Not frozen: add a line with every hook. Rendered in hr, sr, bs and sl with Zvonko and Josip; one build is compared with another.
+# Letters of other alphabets inside the four languages
+{"text": "Idę do łóżka, a żółć i źdźbło zostają."}
+{"text": "Łódź, Wałęsa, Kraków, Gdańsk, Częstochowa, Świnoujście."}
+{"text": "ą ę ó ł ń ś ź ż Ą Ę Ó Ł Ń Ś Ź Ż"}
+{"text": "José, Dvořák, Müller, naïve, Åsa, Øre, façade, Nuñez, Győr."}
+{"text": "pròzor prȍzor prôzor prózor prōzor mésto člôvek otròk"}
+{"text": "ą ę ó ś ż ć ń ź pròzor prȍzor"}
+{"text": "Мама и тата читају књигу, љубав, џем, ђак."}
+# Capitals: words, abbreviations, acronyms
+{"text": "BYŁ PRZY TRZY DRZWI PRZED SZKŁO WSTĘP ICH ACH AKT IDŹ"}
+{"text": "PKO PZU CBA PGE USA PO ON IZ HR USB NVDA HDMI STRAH SKLOP RTV RTL KRK BRT TRG KRV"}
+{"text": "krk prst vrt rt dr mr npr str hr nr mgr wg np tzw tj cdn itd itp"}
+{"text": "IT UK EU UN PDF TV CD DVD PC VAT WWW GPS TVP ZUS PAN NATO"}
+{"text": "ElevenLabs TikTok TalkBack iPhone BiH HSignal ESignal JBuilder CDom TVjem PDFom"}
+# Lone letters, the prepositions of one consonant, web addresses
+{"text": "w domu, z tobą, we wtorek, ze mną"}
+{"text": "W domu. Z tobą. S tobom. K meni. s njom, k njemu, v šoli, h godu"}
+{"text": "w nie mniejszym, z ponad stu, w ich domu, s ne malo truda"}
+{"text": "w"}
+{"text": "W"}
+{"text": "z"}
+{"text": "Mercedes S klasa, pritisnite S za spremanje, Plan B, F5, S-klasa, k-pop"}
+{"text": "www.index.hr, https://www.google.com, ftp://server, www"}
+{"text": "Obrisano B", "settings": "spelling_mode=0"}
+{"text": "Obrisano B", "settings": "spelling_mode=1"}
+{"text": "Plan B, točka Q, slovo W, slovo X, slovo Y, slovo Ł, slovo Ż", "settings": "spelling_mode=0"}
+{"text": "Plan B, točka Q, slovo W, slovo X, slovo Y, slovo Ł, slovo Ż", "settings": "spelling_mode=1"}
+# What screen readers announce
+{"text": "veliko N"}
+{"text": "veliko slovo N"}
+{"text": "veliko početno slovo N"}
+{"text": "cap N"}
+{"text": "Duže A"}
+{"text": "duże A"}
+{"text": "duże Ą"}
+{"text": "wielka litera A"}
+{"text": "veliko Ą"}
+{"text": "Tekst w je izbrisan"}
+{"text": "Tekst a izbrisan"}
+{"text": "Besedilo a je izbrisano"}
+{"text": "b deleted"}
+{"text": "Usunięto a"}
+{"text": "veliko N", "settings": "spelling_mode=1"}
+# Spelling
+{"text": "ąęółńśźż", "mode": "spelled", "settings": "spelling_mode=0"}
+{"text": "ąęółńśźż", "mode": "spelled", "settings": "spelling_mode=1"}
+{"text": "abcčćdđefghijklmnoprsštuvzž", "mode": "spelled", "settings": "spelling_mode=0"}
+{"text": "abcčćdđefghijklmnoprsštuvzž", "mode": "spelled", "settings": "spelling_mode=1"}
+{"text": "qwxy QWXY", "mode": "spelled", "settings": "spelling_mode=0"}
+{"text": "qwxy QWXY", "mode": "spelled", "settings": "spelling_mode=1"}
+{"text": "ǆ ǉ ǌ љ њ џ ä ö ü ß ñ", "mode": "spelled", "settings": "spelling_mode=1"}
+{"text": "0123456789 .,!?;:-_'\"()[]{}/\\@#$%^&*+=<>|~`€£°§–—…", "mode": "spelled"}
+{"text": "zgvjot", "mode": "spelled", "settings": "spelling_mode=0", "spelling": [["z", "zet"], ["g", "gie"], ["v", "fau"], ["j", "jot"]]}
+{"text": "zgvjot", "mode": "spelled", "settings": "spelling_mode=1", "spelling": [["z", "zet"], ["g", "gie"], ["v", "fau"], ["j", "jot"]]}
+{"text": "ab.", "mode": "spelled", "settings": "spelling_mode=0", "spelling": [["a", "anton"], [".", "kropka"]]}
+# The user's accent lexicon, with and without a language
+{"text": "matematyka kontrola mesto uredi telefon", "accents": "{\"entries\": [{\"word\": \"matem'atyka\"}, {\"word\": \"kontr'o:l*\", \"language\": \"hr\"}, {\"word\": \"mésto\", \"language\": \"sl\"}, {\"verb\": \"ur'e:d=i<p\"}, {\"word\": \"telef'on\", \"language\": \"pl\"}]}"}
+{"text": "matematyka kontrola mesto uredi telefon"}
+{"text": "żółw i łódź", "accents": "{\"entries\": [{\"word\": \"ż'ółw\"}, {\"word\": \"ł'ódź\", \"language\": \"sl\"}]}"}
+# The bundled and the user's pronunciation dictionary
+{"text": "OK, ok. 5 kg, Facebook, ChatGPT, TV, Messengerom, Gmail, nlo, MS Teams"}
+{"text": "Laprdus i Facebook", "dictionary": "{\"version\": \"1.0\", \"entries\": [{\"grapheme\": \"Laprdus\", \"phoneme\": \"Laprdus pro\", \"caseSensitive\": false, \"wholeWord\": true}]}"}
+# Abbreviations and their periods
+{"text": "np. to, itd. Dalej idemo. dr. Ivan, prof. dr. sc. Marko, tj. ovo, m.in. to, t.j. ono"}
+{"text": "s.a.r.s. je, U.S.A., datoteka.txt, README.TXT, Preslušano.Nestajuća, 1.Prvi, Kot.Łoś, Tak.Żona"}
+# Numbers: scale words
+{"text": "1000, 1990, 2000, 5000, 12000, 21000, 22000, 101000"}
+{"text": "1000000, 2000000, 5000000, 21000000, 22000000, 101000000"}
+{"text": "1000000000, 2000000000, 21000000000, 1000000000000, 21000000000000"}
+{"text": "1.000, 1.000.000, 1 000 000, 132.457, 1.000,50, 2.150,00"}
+{"text": "3,14 i 3.14 i 0,5 i 1,5 i 3,14159"}
+{"text": "1000, 21000000, 3,14, 12:30", "settings": "number_mode=1"}
+# Clock times and dates
+{"text": "12:30, 0:15, 9:05, 24:00, 12:30:45, u 8.30, ob 8.30, od 8:00 do 16:00"}
+{"text": "11.11.1918, 11. 11. 1918., 1.01.2016, 6.9.1994, 2026-11-18, 18/11/2026, 18.XI.2026."}
+{"text": "11 XI 1918, 1 I 1996, 6 IX 1994 roku, 7 kwietnia, 17 maja 2026"}
+{"text": "Danas je 7. 10. 2026., Danes je 16.4.2026, 7. listopada 2026., 7. oktobra"}
+# Ordinals with a period
+{"text": "1. mjesto, na 1. mjestu, u 21. stoljeću, w 3. osobie, na 10. piętrze, po raz 7. Chodzę do 8 klasy."}
+# Money and units
+{"text": "12,50 zł, 5 zł, 2 zł, 100 PLN, 5 gr, 5 €, EUR 12,50, $5, 21 €, 1,5 €, -5 €"}
+{"text": "5 %, 1 %, 2 %, 20 °C, -5 °C, 5 kg, 1 min, 2 min, 5kg, 2x, 2-krat"}
+# Telephone numbers
+{"text": "+48 601 234 567, +48601234567, 48 601 234 567, 601 234 567, 601234567, 22 123 45 67"}
+{"text": "+385 91 1234567,  385 91 123 4567  , 385911234567, 091 123 4567, 0911234567, tel. 601234567"}
+{"text": "+48 601 234 567", "settings": "number_mode=1"}
+# Cell addresses and designations
+{"text": "u A1, w A1, od A1 do B5, Marjan A17, A1 B2, 1250 C3, z A1, na A1, do A1"}
+# Roman numerals
+{"text": "XX w., XV wieku, Jan Paweł II, Władysław IV, na XXI piętrze, I wojna światowa, V, X, I"}
+# Questions and weak words
+{"text": "Gdje si?"}
+{"text": "Kako se zoveš?"}
+{"text": "Je li to istina?"}
+{"text": "Tko je to bio jučer u gradu?"}
+{"text": "Gdzie mieszkasz?"}
+{"text": "Potem smo šli domov. Seveda, zelo lepo. Dlatego ponieważ natomiast."}
+# Emoji
+{"text": "😀 dan 👍", "settings": "emoji_enabled=1"}

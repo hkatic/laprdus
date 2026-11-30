@@ -19,6 +19,34 @@ In the order the maintainer asked for:
 6. [x] HSignal, ESignal (I-8): 3278496
 7. [x] The full local rebuild of 3278496 (2026-11-26): dist/ for Windows and the legacy build, the NVDA add-on, the SAPI5 installer (both launched), the debug APK; every Python test of tests/nvda and tests/windows passed
 
+## Polish (branch `lang-pl`, from `dev` on 2026-11-30)
+
+Polish as the fifth language, for a first build that goes to the Polish tester (NVDA add-on, SAPI5 installer, Android APK). The maintainer's decisions of 2026-11-30: the interfaces and the manual are translated into Polish for the first build; numeral agreement in every case, abbreviations, tables from SGJP and Polish sounds for the recorded voices come before anything is sent; commits stay local on the branch; WSJP may be looked up by script (slowly, cached, facts only). The sources and the design are in `C:\Users\hrvoj\laprdus-sources\polish\` (`design\final-design.md`). One commit per step:
+
+0. [x] The old/new comparison: `tools/golden/golden.py render` and `diff`, the hooks corpus `tests/golden/hooks.jsonl`, the base library of `dev` at ba57827 in `build/golden/base` (`bash build/golden/compare.sh`)
+1. [ ] `Language::Polish` and the skeleton of `src/common/languages/pl/`; the tests that count the languages
+2. [ ] Hooks in the shared front end: the alphabet, capitals, spelling, announcements
+3. [ ] Hooks in the engine and the numbers: the language's own rewriting pass, dictionary entries by language, scale words, currency, telephone, dates, clock
+4. [ ] Six phones: y, the nasal glides, ś, ź, dz
+5. [ ] Letter-to-sound rules, assimilation, the lexicon's notation, the user's accent entries
+6. [ ] Stress, clitics, accentual groups
+7. [ ] Tools and data: SGJP tables, the WSJP cache, the cross-check
+8. [ ] Numerals and their agreement
+9. [ ] Ordinals, dates, times, telephone numbers
+10. [ ] Abbreviations, acronyms, Roman numerals
+11. [ ] Spelling, symbol names, emoji
+12. [ ] The recorded voices: derived units for y, ś, ź, dz
+13. [ ] C API, CLI, SAPI5 installer, Configurator
+14. [ ] NVDA add-on
+15. [ ] Android
+16. [ ] Apple and Linux sources
+17. [ ] Interface translations into Polish
+18. [ ] Documents, the full local rebuild, the tester's files
+
+Not on this machine after 2026-11-28: `build/measure/venv` with the phoneme recognizer (torch, transformers, a 1.2 GB model). It is rebuilt before step 4; without it the new sounds rest on the tester's ear alone.
+
+The tests `tests/dsp_against_cpp.rs`, `tests/frontend_against_cpp.rs` and `tests/numbers_against_cpp.rs` pass here without checking anything (the C++ dumps are not on this machine), so the comparison of step 0 is what guards Croatian, Serbian, Bosnian and Slovenian.
+
 ## Later
 
 - Rerunning `tools/formant/english_words.py` drops *control* from the English table shared by hr, sr and bs, because the Croatian lexicon now overrides it. Serbian and Bosnian would then read it on the first syllable too. Decide before the next rerun.
