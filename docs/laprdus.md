@@ -402,6 +402,11 @@ Kada koristite Laprdus s NVDA čitačem ekrana, postavke glasa možete promijeni
    - Visinu glasa
    - Glasnoću
    - Dodatnu brzinu ili Rate Boost (svaki položaj klizača brzine čini tri puta bržim)
+   - Pojačanje glasnoće (glasniji govor, vidi [4.3](#43-glasnoća))
+   - Veličinu glave, Dah, Hrapavost, Svjetlinu, Bas i Visoke tonove (vidi [4.9](#49-kvaliteta-glasa))
+   - Slovkanje slova glasovima, izgovor brojeva znamenku po znamenku, pauze kod rečenice, kod zareza i kod novog reda te brzinu slovkanja (vidi [4.4](#44-pauze), [4.5](#45-način-čitanja-brojeva) i [4.7](#47-slovkanje))
+
+**Postavke koje se jednom preuzimaju iz Laprdus Konfiguratora.** Pojačanje glasnoće, slovkanje slova glasovima, izgovor brojeva znamenku po znamenku, tri pauze i brzina slovkanja NVDA-ove su vlastite postavke, koje NVDA pamti kao i ostale postavke glasa (i u konfiguracijskim profilima). Ima ih i Laprdus Konfigurator, a do ove inačice dodatak je koristio njegove vrijednosti. Da se ništa što ste ondje podesili ne izgubi, dodatak svaku od tih postavki jednom preuzima iz Konfiguratora (`settings.json`): prvi put kad NVDA za nju nema spremljenu vrijednost, na primjer nakon instalacije ove inačice. Nakon toga mijenjajte ih u NVDA-ovim postavkama glasa: vrijednosti tih postavki iz Konfiguratora vrijede samo za programe koji koriste SAPI5. Ako NVDA-ovu konfiguraciju vratite na tvorničke postavke, dodatak ih iz Konfiguratora preuzima još jednom. Kvaliteta glasa, bas i visoki tonovi oduvijek su NVDA-ove vlastite postavke i ne preuzimaju se iz Konfiguratora. Čitanje emodžija, prekidači za prisilno korištenje Laprdusove brzine, visine i glasnoće te korisnički rječnici i dalje se podešavaju u Konfiguratoru, jednako za NVDA i za SAPI5.
 
 ### 3.4 Android aplikacija
 
@@ -458,7 +463,7 @@ Glasnoća određuje koliko će govor biti glasan. Raspon je od 0.0 (tiho) do 1.0
 
 #### Pojačanje glasnoće
 
-Prekidač **Pojačaj glasnoću govora** čini govor glasnijim nego što to dopušta klizač glasnoće na 100 %. Namijenjen je bučnim mjestima (promet, ulica) i slušalici telefona kad je zvučnik isključen: na primjer da čujete koga zovete dok se poziv uspostavlja ili da pronađete tipku za uključenje zvučnika tijekom poziva. Govor se vodi kroz jako pojačanje i ograničivač vrhova koji pojačanje mijenja samo između slogova, kao kod pojačanja glasnoće govora u telefonima: tihi dijelovi postaju glasniji za oko 8 dB, glasni za oko 3 dB, a unutar sloga ništa se ne odrezuje ni ne sabija, pa zvuk ostaje čist. Suglasnici zadržavaju razmak prema samoglasnicima, a visine iznad 4 kHz stišane su za 3 dB, jer zvučnik telefona na najvećoj glasnoći ondje ima vlastiti vrh. Glasnoća, bilo Laprdusova bilo ona čitača zaslona ili aplikacije, i dalje mijenja pojačani govor. Prekidač je po zadanom isključen i vrijedi za sve glasove.
+Prekidač **Pojačaj glasnoću govora** čini govor glasnijim nego što to dopušta klizač glasnoće na 100 %. Namijenjen je bučnim mjestima (promet, ulica) i slušalici telefona kad je zvučnik isključen: na primjer da čujete koga zovete dok se poziv uspostavlja ili da pronađete tipku za uključenje zvučnika tijekom poziva. Govor se vodi kroz jako pojačanje i ograničivač vrhova koji pojačanje mijenja samo između slogova, kao kod pojačanja glasnoće govora u telefonima: tihi dijelovi postaju glasniji za oko 8 dB, glasni za oko 3 dB, a unutar sloga ništa se ne odrezuje ni ne sabija, pa zvuk ostaje čist. Suglasnici zadržavaju razmak prema samoglasnicima, a visine iznad 4 kHz stišane su za 3 dB, jer zvučnik telefona na najvećoj glasnoći ondje ima vlastiti vrh. Glasnoća, bilo Laprdusova bilo ona čitača zaslona ili aplikacije, i dalje mijenja pojačani govor. Prekidač je po zadanom isključen i vrijedi za sve glasove. U NVDA-u pojačanje je potvrdni okvir „Pojačanje glasnoće” u NVDA-ovim postavkama glasa, odmah iza glasnoće, a nalazi se i u prstenu postavki sintetizatora; prekidač Konfiguratora tada vrijedi za programe koji koriste SAPI5 (vidi [3.3](#33-nvda-postavke)).
 
 ### 4.4 Pauze
 
@@ -472,11 +477,11 @@ Laprdus automatski ubacuje pauze nakon interpunkcijskih znakova kako bi govor zv
 
 Vrijednosti se izražavaju u milisekundama (ms). Raspon je od 0 do 2000 ms.
 
-Pauze iz postavki vrijede na svakoj platformi: u NVDA dodatku, na Androidu, na Appleovim uređajima, u naredbenom programu, za SAPI5 glasove i za Speech Dispatcher. SAPI5 glasovi i Speech Dispatcher do studenoga 2026. su pauze točke, zareza i novog retka iz Konfiguratora zanemarivali i govorili sa zadanima.
+Pauze iz postavki vrijede na svakoj platformi: na Androidu, na Appleovim uređajima, u naredbenom programu, za SAPI5 glasove i za Speech Dispatcher. U NVDA-u su pauza kod rečenice (točka, uskličnik, upitnik), pauza kod zareza i pauza kod novog reda klizači u NVDA-ovim postavkama glasa, u koracima od 10 ms, koje dodatak iz Konfiguratora preuzima samo jednom (vidi [3.3](#33-nvda-postavke)). SAPI5 glasovi i Speech Dispatcher do studenoga 2026. su pauze točke, zareza i novog retka iz Konfiguratora zanemarivali i govorili sa zadanima.
 
 **Napomena:** Korisnički konfigurator (Windows/Android) koristi jedinstveno podešavanje od 100 ms za sve znakove kraja rečenice (točka, uskličnik, upitnik), dok naredbeni program omogućuje zasebno podešavanje svakog znaka.
 
-U istom odjeljku postavki nalazi se i **brzina slovkanja** (0–100%, zadano 50%): niža vrijednost produljuje pauzu nakon svakog slovkanog ili tipkanog znaka, a sam se znak uvijek izgovara uobičajenom brzinom govora. Na 100% nema dodatne pauze; na 50% dodaje se oko 41% trajanja izgovora znaka, na 20% oko 74%, a na 0% cijelo trajanje. Ta se tišina pribraja osnovnoj pauzi slovkanja (zadano 200 ms, `pauses.spelling` u `settings.json`). Pauza slijedi i nakon posljednjeg znaka, pa je razmak jednak šalje li čitač ekrana cijelu riječ ili znak po znak.
+U istom odjeljku postavki nalazi se i **brzina slovkanja** (0–100%, zadano 50%): niža vrijednost produljuje pauzu nakon svakog slovkanog ili tipkanog znaka, a sam se znak uvijek izgovara uobičajenom brzinom govora. Na 100% nema dodatne pauze; na 50% dodaje se oko 41% trajanja izgovora znaka, na 20% oko 74%, a na 0% cijelo trajanje. Ta se tišina pribraja osnovnoj pauzi slovkanja (zadano 200 ms, `pauses.spelling` u `settings.json`). Pauza slijedi i nakon posljednjeg znaka, pa je razmak jednak šalje li čitač ekrana cijelu riječ ili znak po znak. U NVDA-u to je klizač „Brzina slovkanja” u NVDA-ovim postavkama glasa.
 
 U NVDA-u ima prednost NVDA-ova opcija „Odgođeni opis znakova poslije pomicanja kursora” (postavke govora): kad je uključena, NVDA nakon slova na koje ste se pomaknuli čeka jednu sekundu i zatim izgovara njegov opis (npr. „Alan” za A). Laprdus tada pauzu brzine slovkanja nakon tog slova ne dodaje, pa opis dolazi točno nakon NVDA-ove sekunde, bez obzira na brzinu slovkanja. Slovkanje riječi i tipkanje zadržavaju ritam brzine slovkanja.
 
@@ -509,6 +514,8 @@ Laprdus može čitati brojeve na dva načina:
 
 Način čitanja riječima podržava brojeve do centiljuna (10^303) i koristi ispravne gramatičke oblike odabranog jezika. Na hrvatskom, srpskom i bosanskom *jedan, jedna, jedno* i *dva, dvije* (srpski *dve*) slažu se s imenicom iza broja (*1 kuća* je *jedna kuća*, *2 kuće* *dvije kuće*, *1 selo* *jedno selo*, *1 stvar* *jedna stvar*, *21 kuća* *dvadeset jedna kuća*), a *jedan* se sklanja iza prijedloga (*s 1 prijateljem* je *s jednim prijateljem*, *u 1 satu* *u jednom satu*, *do 1 godine* *do jedne godine*); redni brojevi s točkom čitaju se u padežu koji pokazuju imenica i prijedlog (*1. mjesto* je *prvo mjesto*, *na 1. mjestu* *na prvom mjestu*, *u 21. stoljeću* *u dvadeset prvom stoljeću*, *3. članak* *treći članak*, *7. listopada* *sedmog listopada*, *1990. godine* *tisuću devetsto devedesete godine*, *u 90. godinama* *u devedesetim godinama*), datum u genitivu s godinom kao rednim brojem (*7. 10. 2026.* je *sedmog desetog dvije tisuće dvadeset šeste*, a *Danas je 7. 10.* *sedmi deseti*); znakovi jedinica čitaju se kao imenice koje se slažu s brojem (*1 €* je *jedan euro*, *2 €* *dva eura*, *5 €* *pet eura*, *1 °C* *jedan stupanj Celzija*, *5 °C* *pet stupnjeva Celzija*, *1 %* *jedan posto*); znak minus uz broj je *minus* (*-5 °C*); točka ili razmak između skupina od tri znamenke razdjelnik je tisućica (*1.000* je *tisuću*, *1.317* *tisuću tristo sedamnaest*, *1 000 000* *milijun*, *1.000,50* *tisuću zarez pedeset*; *3.14* ostaje *tri točka četrnaest*); raspon se čita s *do* (*1991.–2000.* je *tisuću devetsto devedeset prve do dvije tisućite*, *2-3 dana* *dva do tri dana*, *15.–20. ožujka* *petnaestog do dvadesetog ožujka*); *2x* je *dva puta*, *2-godišnji* *dvogodišnji*, *10-godišnjica* *desetogodišnjica*; *u 8.30* i *od 8.30 do 16.00* vremena su (*u osam trideset*). Na slovenskom brojevi se čitaju po slovenskom pravopisu: *nič, ena, dve, tri*; brojevi od 1 do 4 slažu se s onim što broje (*1 koš* je *en koš*, *2 uri* je *dve uri*, *3 koši* je *trije koši*, *z 2 žličkama* je *z dvema žličkama*, *102 leti* je *sto dve leti*), a gdje ništa ne broje ostaju *ena, dve, tri, štiri* (*2*, *1, 2, 3*, *stran 2*, *2 plus 2*), dok je *dva* u nazivu i iza imenice muškog roda (*T2*, *Pentium 2*, *monitor 2*); *dve* je i za sate i minute (*Ura je 2*); jedinice ispred desetica u jednoj riječi (*enaindvajset*), nepromjenjivo *tisoč* (*dva tisoč*), dvojina i množina (*dva milijona, trije milijoni, pet milijonov; dve milijardi*), decimalni zarez kao *cela* (*tri cele štirinajst*), točka između skupina od tri znamenke kao razdjelnik tisućica (*132.457* je *sto dvaintrideset tisoč štiristo sedeminpetdeset*), a datum u genitivu (*7. 10. 2026* je *sedmega desetega dva tisoč šestindvajset*, *7. oktobra* *sedmega oktobra*, *7. 10.* *sedmega desetega*). Redni brojevi čitaju se u padežu koji rečenica traži (*1. mesto* je *prvo mesto*, *na 1. mestu* *na prvem mestu*, *v 21. stoletju* *v enaindvajsetem stoletju*, *3. člen* *tretji člen*, *7. oktober* *sedmi oktober*), brojevi od pet naviše u svojim padežima (*v 5 urah* je *v petih urah*, *pred 21 leti* *pred enaindvajsetimi leti*), znakovi jedinica kao riječi koje se slažu s brojem (*1 %* je *en odstotek*, *2 €* *dva evra*, *3 %* *trije odstotki*, *5 °C* *pet stopinj Celzija*), znak minus kao *minus*, tisućice s razmacima kao jedan broj (*1 000 000*), rasponi s *do* (*1991–2000*, *15.–20. 3.*), *2-krat* i *2-letni* kao *dvakrat* i *dvoletni*, a sati iza *ob* u lokativu (*ob 5* je *ob petih*, *ob 8.30* *ob osmih trideset*), iza *do, od, pred, med, po* puni sat kao redni broj (*do 17:00* je *do sedemnajste*, *pred 10:00* *pred deseto*), raspon iza *od* s oba sata na -ih (*od 8:00 do 16:00* *od osmih do šestnajstih*), minute manje od deset iza *do* kao na satu (*do 17:05* *do sedemnajste nič pet*), a ispred *ura* redni broj (*ob 10:00 uri* je *ob deseti uri*).
 
+U NVDA-u čitanje znamenkama uključuje potvrdni okvir „Izgovaraj brojeve znamenku po znamenku” u NVDA-ovim postavkama glasa (vidi [3.3](#33-nvda-postavke)).
+
 ### 4.6 Infleksija
 
 Infleksija je prirodna promjena visine glasa koja prati interpunkciju:
@@ -532,7 +539,7 @@ Kad čitač ekrana slovka tekst ili izgovara znakove dok tipkate, Laprdus svako 
 - **Nazivima slova**: *a, be, ce, če, će, de, dže, đe, e, ef, ge, ha, i, je, ka, el, elj, em, en, enj, o, pe, er, es, eš, te, u, ve, ze, že*; strana slova *ku, duplo ve, iks, ipsilon*. To su nazivi iz hrvatskog pravopisa, a vrijede i na bosanskom. Na srpskom svaki glas slijedi odluku Odbora za standardizaciju srpskog jezika: *lje, nje* i *ša* umjesto *elj, enj* i *eš*, ostala slova jednako, ćirilična kao i latinična (*Љ* je *lje*, *Ш* je *ša*). Na slovenskom nazivi su oni Slovenskog pravopisa: *a, be, ce, če, de, e, ef, ge, ha, i, je, ka, el, em, en, o, pe, er, es, eš, te, u, ve, ze, že*, strana slova *ku, dvojni ve, iks, ipsilon*, a ć i đ *mehki če* i *mehki dže*. Nazive određuje odabrani jezik, ne glas: Josip na srpskom kaže *lje*, Stojan na hrvatskom *elj*.
 - **Glasovima slova** (zadano): umjesto naziva izgovara se glas koji slovo označava, kao kad dijete uči čitati i kao što ih slovkaju neki sintetizatori: suglasnik i za njim kratak neutralni samoglasnik (*bə, cə, čə, fə, sə, mə*), samoglasnici kao samoglasnici. Strana slova *q, x* i *y* nisu slova naše abecede, pa se i ovdje čitaju nazivima (*ku, iks, ipsilon*), a *w* je *duplo v* (na slovenskom *dvojni v*), s *v* izgovorenim kao glas. Engleski nazivi i engleski izgovor ne koriste se.
 
-Način slovkanja prekidač je „Slovkaj slova glasovima”, uključen pri novoj instalaciji, u naprednim postavkama (Windows: skupina Opcije u Konfiguratoru; Android: prekidač *Slova kao glasovi* u odjeljku Čitanje; Apple: odjeljak Napredno; NVDA: Konfigurator; naredbeni program: `-m`). Odnosi se na slovkanje, tipkanje i na slovo koje u poruci stoji samo; riječi se i dalje izgovaraju normalno. Brojevi, interpunkcija i simboli u oba se načina čitaju imenom iz rječnika slovkanja. Brzina slovkanja opisana je u [4.4](#44-pauze).
+Način slovkanja prekidač je „Slovkaj slova glasovima”, uključen pri novoj instalaciji, u naprednim postavkama (Windows: skupina Opcije u Konfiguratoru; Android: prekidač *Slova kao glasovi* u odjeljku Čitanje; Apple: odjeljak Napredno; NVDA: NVDA-ove postavke glasa; naredbeni program: `-m`). Odnosi se na slovkanje, tipkanje i na slovo koje u poruci stoji samo; riječi se i dalje izgovaraju normalno. Brojevi, interpunkcija i simboli u oba se načina čitaju imenom iz rječnika slovkanja. Brzina slovkanja opisana je u [4.4](#44-pauze).
 
 **Velika slova.** Ako je čitač ekrana podešen da najavljuje velika slova riječju („veliko N” u NVDA-u, „veliko slovo N” u TalkBacku, „veliko početno slovo N” u VoiceOveru, „cap N” na engleskom), Laprdus riječ izgovara normalno, a slovo slovka kao i svako drugo: nazivom ili glasom, prema odabranom načinu, i brzinom slovkanja. NVDA velika slova najčešće označava povišenim glasom: postavka „Postotak promjene visine glasa za velika slova” u postavkama glasa (zadano 30) podiže visinu slovkanog velikog slova, a sljedeći znak ili riječ vraća se na visinu klizača. To vrijedi i uz uključeno prisilno korištenje Laprdusove visine: promjena se tada računa od sredine NVDA-ova klizača visine.
 
@@ -552,22 +559,24 @@ Konfigurator je na hrvatskom, srpskom, slovenskom i engleskom jeziku. Prati jezi
 Konfigurator omogućuje podešavanje:
 - Brzine, visine i glasnoće govora (brzinu i visinu čitač ekrana ili program ubrzava, usporava, podiže i spušta, osim kad je uključeno prisilno korištenje Laprdusovih vrijednosti; vidi [4.1](#41-brzina-govora))
 - Razine infleksije i ubrzanja (za sve glasove)
-- Kvalitete glasa: veličine glave, daha, hrapavosti i svjetline, gumbom „Kvaliteta glasa...” ispod pojačanja glasnoće (vidi [4.9](#49-kvaliteta-glasa))
+- Kvalitete glasa: veličine glave, daha, hrapavosti i svjetline te basa i visokih tonova, gumbom „Kvaliteta glasa...” ispod pojačanja glasnoće (vidi [4.9](#49-kvaliteta-glasa))
 - Načina čitanja brojeva
 - Trajanja pauza i brzine slovkanja
 - Slovkanja slova glasovima umjesto nazivima
 - Prilagodbu korisničkih rječnika
 
-Postavke se spremaju u korisničkoj mapi `%APPDATA%\Laprdus` i dijele se između SAPI5 i NVDA dodatka.
+Postavke se spremaju u korisničkoj mapi `%APPDATA%\Laprdus`. Programi koji koriste SAPI5 koriste ih sve. NVDA dodatak iz njih uzima brzinu, visinu i glasnoću s prekidačima za njihovo prisilno korištenje, čitanje emodžija i korisničke rječnike; kvaliteta glasa, bas i visoki tonovi, pojačanje glasnoće, čitanje brojeva, pauze, brzina slovkanja i slovkanje glasovima NVDA-ove su vlastite postavke glasa (vidi [3.3](#33-nvda-postavke)).
 
 ### 4.9 Kvaliteta glasa
 
-Četiri postavke kvalitete glasa slijede model glasovnih parametara klasičnih formantnih sintetizatora: veličina glave, dah, hrapavost i svjetlina. Podešavaju se u Laprdus Konfiguratoru gumbom „Kvaliteta glasa...” ispod pojačanja glasnoće, svaka od 0 do 100, a 50 je glas kakav jest, i vrijede za SAPI5; u NVDA-u ta četiri klizača nalaze se među NVDA-ovim postavkama glasa, pa dodatak ne čita vrijednosti Konfiguratora. U datoteci `settings.json` zapisane su kao `speech.head_size`, `speech.breathiness`, `speech.roughness` i `speech.brightness`.
+Četiri postavke kvalitete glasa slijede model glasovnih parametara klasičnih formantnih sintetizatora: veličina glave, dah, hrapavost i svjetlina. Podešavaju se u Laprdus Konfiguratoru gumbom „Kvaliteta glasa...” ispod pojačanja glasnoće, svaka od 0 do 100, a 50 je glas kakav jest, i vrijede za SAPI5; u NVDA-u ta četiri klizača nalaze se među NVDA-ovim postavkama glasa, pa dodatak ne čita vrijednosti Konfiguratora. U datoteci `settings.json` zapisane su kao `speech.head_size`, `speech.breathiness`, `speech.roughness` i `speech.brightness`. Iza njih, jednako u Konfiguratoru, među NVDA-ovim postavkama glasa i u prstenu postavki sintetizatora, dolaze još dvije postavke: Bas i Visoki tonovi (`speech.bass` i `speech.treble`), također od 0 do 100, a 50 je zvuk kakav jest.
 
 - **Veličina glave** – duljina govornog trakta: 0 je 40 % dulji (svaki formant ×0,7, glas diva), 100 je 30 % kraći (×1,4, dječji glas). Djeluje na sve glasove.
 - **Dah** – dah u glasu: 0 je napet, tvrd glas bez daha, 50 glas kakav jest; iznad 50 u glasu je sve više daha, a 100 je šapat, samo dah bez zvučnosti. Djeluje na formantne glasove (Zvonko, Stojan, Mirsad i pjevajući glasovi).
 - **Hrapavost** – nepravilnosti visine i glasnoće od titraja do titraja (jitter i shimmer): 0 ih nema, a ni visina ne koleba (potpuno miran glas), 50 je glas kakav jest; iznad 50 svaki drugi titraj glasa dolazi ranije i slabiji je, promuklost koja raste do 100. Djeluje na formantne glasove.
 - **Svjetlina** – boja tona: 0 je tamno i prigušeno, 100 oštro i svijetlo. Djeluje na sve glasove kroz nagib cijelog zvuka oko 1,5 kHz (na formantne i kroz izvor glasa), pa niže vrijednosti ublažavaju i glasove poput s i š.
+- **Bas** – niske frekvencije, ispod 200 Hz: 0 ih stišava za 12 dB, 100 ih pojačava za 12 dB, a 50 ostavlja zvuk točno onakvim kakav jest. Djeluje na sve glasove.
+- **Visoki tonovi** – visoke frekvencije, iznad 4 kHz: 0 ih stišava za 12 dB, 100 ih pojačava za 12 dB, a 50 ostavlja zvuk točno onakvim kakav jest. Djeluju na sve glasove. Ono što bas i visoki tonovi pojačaju ograničivač drži ispod pune glasnoće, pa se ništa ne odrezuje; Josipovi s i š već u snimkama dosežu punu glasnoću, pa ih visoki tonovi pojačavaju manje od ostalih njegovih glasova.
 
 ---
 
@@ -585,6 +594,8 @@ Laprdus koristi tri vrste rječnika, od kojih svaki ima posebnu namjenu, i uz nj
 | **Rječnik slovkanja** | `spelling.json` | Izgovor pojedinačnih znakova (slova, brojeva, simbola) |
 | **Rječnik emodžija** | `emoji.json` | Pretvaranje emodžija u tekstualni opis |
 | **Naglasni rječnik** | `accents.json` | Naglasak, dužina i ton riječi za formantne glasove (vidi [5.11](#511-naglasni-rječnik-accentsjson)) |
+
+**Rječnici za jedan jezik.** Svaki od ovih rječnika može imati i datoteku samo za jedan jezik, s oznakom jezika u imenu: `user_hr.json`, `user_sr.json`, `user_bs.json` i `user_sl.json`, a jednako tako `spelling_sl.json`, `emoji_sr.json` ili `accents_bs.json`. Datoteka bez oznake vrijedi za sve jezike. Dok Laprdus govori nekim jezikom, prvo dolaze unosi iz datoteke tog jezika, zatim oni iz datoteke za sve jezike, a vaši unosi uvijek dolaze prije ugrađenih, pa vaš unos za neku riječ ima prednost pred Laprdusovim vlastitim izgovorom te riječi (do inačice 2.0 ugrađeni su išli prvi, pa vaš unos za riječ koju Laprdus već zna nije djelovao). U Laprdus Konfiguratoru datoteku birate popisom Jezik pokraj vrste rječnika (vidi [5.6](#56-uređivanje-rječnika-na-windowsu-laprdus-konfigurator)); Android aplikacija i aplikacija za iPhone, iPad i Mac nude isti izbor u svojim uređivačima rječnika.
 
 ### 5.2 Lokacije datoteka rječnika
 
@@ -615,6 +626,7 @@ Datoteke u ovom direktoriju:
 | `spelling.json` | Rječnik slovkanja (izgovor znakova) |
 | `emoji.json` | Rječnik emodžija |
 | `accents.json` | Naglasni rječnik formantnih glasova |
+| `user_sl.json`, `accents_hr.json` ... | Isti rječnici za samo jedan jezik (vidi [5.1](#51-vrste-rječnika)) |
 
 **Napomena:** Ove datoteke se stvaraju automatski kada prvi put dodate unos putem Laprdus Konfiguratora. Također ih možete stvoriti ručno.
 
@@ -626,7 +638,7 @@ Datoteke rječnika nalaze se u:
 ~/.config/Laprdus/
 ```
 
-Koristite iste nazive datoteka kao na Windowsu (`user.json`, `spelling.json`, `emoji.json`, `accents.json`).
+Koristite iste nazive datoteka kao na Windowsu (`user.json`, `spelling.json`, `emoji.json`, `accents.json` i one za jedan jezik).
 
 #### Android
 
@@ -878,6 +890,7 @@ Laprdus Konfigurator pruža grafičko sučelje za jednostavno upravljanje rječn
    - **Rječnik emodžija** - za pretvaranje emodžija u tekst
    - **Naglasni rječnik** - za naglasak, dužinu i ton riječi, za sve njezine oblike odjednom (zapis u [5.11](#511-naglasni-rječnik-accentsjson))
 4. Odaberite željenu vrstu rječnika strelicom dolje
+5. Pokraj njega popis **Jezik** bira datoteku: *Svi jezici* uređuje rječnik za sve jezike, a Hrvatski, Srpski, Bosanski ili Slovenski rječnik samo tog jezika (vidi [5.1](#51-vrste-rječnika)). Kad promijenite vrstu ili jezik, Konfigurator najprije sprema rječnik koji ste uređivali
 
 **Dodavanje novog unosa:**
 
@@ -915,7 +928,7 @@ Kad je odabran naglasni rječnik, dijalog za unos ima druga polja:
 
 - **Unos:** riječ, osnova, popis oblika ili glagol s naglasnim znakovima, u zapisu iz [5.11](#511-naglasni-rječnik-accentsjson), npr. `kontr'o:l*` ili `ur'e:d=i<p`
 - **Vrsta unosa:** *Riječ* (riječ, osnova sa `*` ili oblici s `|`) ili *Glagol* (cijela osnova sa znakom `=` i vrstom, ili korijen s dugim *ije*)
-- **Jezik:** *Svi jezici*, ili hrvatski, srpski, bosanski odnosno slovenski ako unos vrijedi samo za jedan jezik (slovenski unos piše se slovenskim zapisom, vidi [5.11](#511-naglasni-rječnik-accentsjson))
+- **Jezik:** *Svi jezici*, ili hrvatski, srpski, bosanski odnosno slovenski ako unos vrijedi samo za jedan jezik (slovenski unos piše se slovenskim zapisom, vidi [5.11](#511-naglasni-rječnik-accentsjson)); u naglasnom rječniku jednog jezika polje pokazuje taj jezik i ne može se promijeniti
 - **Komentar:** opcionalna bilješka, npr. oblici koje unos pokriva
 
 Ispod polja stoji kratki podsjetnik na znakove. Unos se provjerava istim pravilima kojima ga Laprdus čita: unos bez naglasnog znaka, s dva naglaska ili s nepoznatom vrstom glagola Konfigurator odbija i kaže što je krivo, pa u datoteku ne može dospjeti unos koji bi se pri učitavanju preskočio. Dupliciranje ne mijenja tekst unosa.
@@ -1004,6 +1017,7 @@ Ova metoda je namijenjena **naprednim korisnicima** koji žele izravno uređivat
   - `spelling.json` za rječnik slovkanja
   - `emoji.json` za rječnik emodžija
   - `accents.json` za naglasni rječnik formantnih glasova (zapis u [5.11](#511-naglasni-rječnik-accentsjson))
+  - ista imena s oznakom jezika za rječnik jednog jezika, na primjer `user_sl.json` ili `accents_hr.json` (vidi [5.1](#51-vrste-rječnika))
 
 **Korak 3: Uredite sadržaj**
 
@@ -1043,10 +1057,10 @@ Koristite JSON format opisan u prethodnim odjeljcima (5.3, 5.4, 5.5). Primjer za
 - **Windows Notepad:** Datoteka > Spremi kao > Encoding: UTF-8
 - **Linux:** Većina editora automatski koristi UTF-8
 
-**Korak 5: Ponovno pokrenite sintetizator**
+**Korak 5: Primijenite promjene**
 
-- **Windows SAPI5:** Ništa: SAPI5 glasovi promijenjeni rječnik (kao i `settings.json`) učitavaju sami pri sljedećem izgovoru
-- **NVDA:** Ništa: dodatak promijenjeni rječnik učitava sam pri sljedećem izgovoru; ako se promjena ne čuje, prijeđite na drugi sintetizator pa se vratite na Laprdus
+- **Windows SAPI5:** Ništa: SAPI5 glasovi promijenjeni, novi ili obrisani rječnik (kao i `settings.json`) primijete sami pri sljedećem izgovoru
+- **NVDA:** Ništa: dodatak promijenjeni, novi ili obrisani rječnik primijeti sam pri sljedećem izgovoru; ako se promjena ne čuje, prijeđite na drugi sintetizator pa se vratite na Laprdus
 - **Linux:** Ponovno pokrenite aplikaciju ili Speech Dispatcher: `systemctl --user restart speech-dispatcher`
 
 **Napomena:** Ako uredite rječnik dok je Android aplikacija pokrenuta, promjene neće biti vidljive sve dok ne osvježite popis ili ponovno ne otvorite aplikaciju.
@@ -1201,13 +1215,17 @@ S ovim unosom, riječi poput "information" će sadržavati izgovor "šen" umjest
    - U Notepadu: Datoteka > Spremi kao > Encoding: UTF-8
    - U drugim editorima: provjerite postavke kodiranja
 
-4. **Sintetizator nije ponovno pokrenut**
+4. **Sintetizator nije ponovno pokrenut** (Linux; SAPI5 i NVDA promijenjeni rječnik čitaju sami)
    - Zatvorite i ponovno otvorite aplikaciju
-   - Za NVDA: Insert+Q > Ponovno pokreni NVDA
+   - Ili ponovno pokrenite Speech Dispatcher: `systemctl --user restart speech-dispatcher`
 
 5. **Datoteka je na krivoj lokaciji**
    - Windows: `%APPDATA%\Laprdus\`
    - Linux: `~/.config/Laprdus/`
+
+6. **Unos je u datoteci drugog jezika**
+   - Unos u `user_sl.json` vrijedi samo dok Laprdus govori slovenski; unosi za sve jezike idu u `user.json`
+   - U Konfiguratoru provjerite popis Jezik pokraj vrste rječnika
 
 #### Problem: Riječ se zamjenjuje na krivim mjestima
 
@@ -1294,7 +1312,7 @@ Primjer problema: Unos za "TV" zamjenjuje i dio riječi "Latvija" jer sadrži "T
 
 Formantni glasovi (Zvonko, Stojan, Mirsad i pjevački glasovi) sami određuju mjesto naglaska, dužinu i ton svake riječi: prvo iz naglasnih znakova u tekstu, zatim iz ugrađenog leksikona, pa po pravilima za nastavke i vrste riječi (posuđenice i izvedenice s dugim zadnjim slogom osnove, glagoli s prefiksom, glagoli na -ovati), a ako ništa ne pogodi, naglasak ide na prvi slog. Engleske riječi i imena čitaju se glasovima našeg jezika (*Croatian* kao *kro-a-ti-an*), ali s naglaskom na slogu na kojem ga ima engleski (*Croàtian*, *Ábleton*, *compùter*) i bez uzlaznog tona naših riječi; riječ pisana s velikim slovom u sredini čita se kao njezini dijelovi (*ElevenLabs* kao *Eleven Labs*). Riječ koja tako ispadne krivo može se ispraviti u naglasnom rječniku, i to ne samo jedan njezin oblik: unos može pokriti cijelu osnovu, popis oblika ili cijeli glagol sa svim licima i vremenima. Snimljeni glasovi (Josip i izvedeni) naglasak određuju na isti način i koriste isti rječnik; rječnik vrijedi za odabrani jezik, kojim god glasom se govori.
 
-Datoteka `accents.json` stoji uz ostale rječnike (`%APPDATA%\Laprdus` na Windowsu, `~/.config/Laprdus` na Linuxu) i učitava se zajedno s njima kad su korisnički rječnici uključeni. Učitava se jednom, pri pokretanju i pri promjeni datoteke; govor zbog nje nije ništa sporiji.
+Datoteka `accents.json` stoji uz ostale rječnike (`%APPDATA%\Laprdus` na Windowsu, `~/.config/Laprdus` na Linuxu) i učitava se zajedno s njima kad su korisnički rječnici uključeni. Učitava se jednom, pri pokretanju i pri promjeni datoteke; govor zbog nje nije ništa sporiji. Naglasni rječnik jednog jezika (`accents_sl.json`, `accents_hr.json` ...) sadrži unose tog jezika bez polja `language`; unos u njemu koji navodi drugi jezik preskače se. Za istu riječ ili glagol unos iz datoteke jezika ima prednost pred onim iz `accents.json`.
 
 #### Zapis
 
@@ -1644,7 +1662,7 @@ Uklanjanje Laprdusa **ne briše** korisničke postavke i rječnike na Windows i 
 3. Pritisnite Enter
 4. Izbrišite mapu `Laprdus` (ili sve datoteke unutar nje)
 
-Ovaj direktorij sadrži korisničke rječnike (`user.json`, `spelling.json`, `emoji.json`, `accents.json`) i postavke (`settings.json`).
+Ovaj direktorij sadrži korisničke rječnike (`user.json`, `spelling.json`, `emoji.json`, `accents.json` i one pojedinih jezika, npr. `user_sl.json`) i postavke (`settings.json`).
 
 **Linux:**
 

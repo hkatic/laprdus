@@ -1720,6 +1720,40 @@ which listeners had: its verdict is a check, not the reason for the change.
 Test: `tests/formant.rs` `z_and_zh_are_not_heard_as_v` (z 3.5 dB and ž 2.5 dB
 or more over v above 2 kHz; each under its voiceless partner by 1 to 7 dB).
 
+### Bass and treble (1 December 2026)
+
+At the maintainer's request every voice has two more settings next to the
+voice quality ones, `VoiceParams::bass` and `treble`, 0-100 with 50 the sound
+exactly as it is (no filter runs, so the defaults are the output before them
+sample for sample). They are tone controls, not a model of the voice: a low
+shelf at `BASS_SHELF_HZ` 200 Hz and a high shelf at `TREBLE_SHELF_HZ` 4 kHz,
+the second-order shelves of the Audio EQ Cookbook with slope 1 (half the gain
+at the corner frequency), from -12 dB at 0 to +12 dB at 100, linear in dB
+(`TONE_SHELF_DB`, `tone_db()` in `src/common/params.rs`), on the whole output
+(`shape_tone()` in `src/common/audio/tone.rs`). The voice's own low shelf of
+the reference balance (`VoiceQuality::bass_db`, 7 dB from 230 Hz down on the
+voicing) stays as it is; the bass setting acts on top of it, on everything.
+
+Order: after the brightness tilt, before the volume boost or the plain
+output's limiter, which holds what the shelves raise, so a raised shelf is
+limited, never clipped. The recorded voices apply them after the hiss hold
+of their plain output (which holds the sibilants against the vowels and
+would take back most of a raised treble) and before the boost in boost mode.
+Josip's sibilants reach full scale in the recordings, so a raised treble on
+them can only be held by the limiter: +4 dB above 5 kHz at 100 in a sentence
+full of them, +8 dB in one without; the formant voices' sibilants lie about
+15 dB under their vowels and have the room. As with the hiss limiter, a
+filter fed exact zeros is settled (`Section::settle()`).
+
+Tests: `tests/formant.rs` `bass_and_treble_shape_every_voice_and_50_leaves_it_alone`
+(Zvonko and a singing preset) and `tests/recorded.rs`
+`bass_and_treble_shape_the_recorded_voices` (Josip): 50 and 50 give the same
+samples; at 0 and 100 the band 40-150 Hz and the band 5-10 kHz move by their
+shelf's gain within 4 dB, measured against the band 500-1500 Hz because the
+limiter takes a raised shelf down with everything else; the peak stays under
+the renderer's knee. The unit tests of `audio/tone.rs` check ±12 dB, half
+the gain at the corners and the bands left alone.
+
 ## 4. Text to sounds (`src/common/text/frontend/`, `src/common/languages/{hr,sr,bs}/`)
 
 The tokenizer, the word model, the letters and the user's lexicon are shared
@@ -6162,6 +6196,10 @@ bundled dictionary (`Engine::load_emoji_dictionary()` looks for
 asset through `Engine::load_language_emoji_dictionary()`) and consults
 it before the bundled one while Slovenian is spoken; the user's emoji
 entries win in every language. Serbian and Bosnian share the Croatian file.
+Since 2026-12-01 every kind of dictionary works this way, the user's too
+(`internal_sl.json`, `spelling_sl.json`, `user_sl.json`, `accents_sl.json`:
+"Dictionary Updates" in `CLAUDE.md`), and `Engine::load_bundled_dictionaries()`
+loads every bundled file of a directory at once.
 
 ### Checking
 

@@ -26,6 +26,8 @@ Command-line:
   laprdus -v zvonko -L bs "Dobar dan, kako ste?"
   laprdus -L sl "Dober dan, kako ste?"
   laprdus -i document.txt -o speech.wav
+  laprdus --bass 60 --treble 40 "Dobar dan!"
+                                  (bass and treble 0-100, 50 = as it is)
   laprdus -l                      (list the voices)
 
 Speech Dispatcher (for Orca):
@@ -55,6 +57,16 @@ them all.
   orguljas, dalmacija_klapa, lika_velebit, becarac, trubac, harmonikas,
   solunac, sevdalija, sazlija, sarajevo_bembasa
            - ten singing voices of the formant voices, every language
+
+User settings and dictionaries
+------------------------------
+
+~/.config/Laprdus holds settings.json and your dictionaries: user.json
+(pronunciation), spelling.json, emoji.json and accents.json (word
+stress), for every language, and the same names with a language code
+for one language (user_sl.json, accents_hr.json), whose entries come
+first while that language is spoken. Your entries come before the
+bundled ones.
 
 Uninstallation
 --------------

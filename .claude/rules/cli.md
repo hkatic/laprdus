@@ -66,6 +66,8 @@ echo "Text" | laprdus.exe -o output.wav
 | `--breathiness` | Breath 0-100: 0 a tense voice, 100 a whisper (default: 50; formant voices) |
 | `--roughness` | Roughness 0-100: 0 perfectly steady, above 50 a rasp (default: 50; formant voices) |
 | `--brightness` | Tone 0-100 (default: 50; 0 dull, with softer s and š, 100 sharp) |
+| `--bass` | Bass 0-100: a shelf below 200 Hz, -12 dB at 0, +12 dB at 100 (default: 50 = the sound as it is; every voice) |
+| `--treble` | Treble 0-100: a shelf above 4 kHz, -12 dB at 0, +12 dB at 100 (default: 50 = the sound as it is; every voice) |
 | `-V, --speech-volume` | Volume 0.0-1.0 (default: 1.0) |
 | `-B, --volume-boost` | Louder speech through a peak limiter, for noisy places |
 | `-d, --numbers-digits` | Speak numbers as digits |
@@ -126,6 +128,8 @@ laprdus -l
 | | `--breathiness` | Breath 0-100: 0 a tense voice, 100 a whisper (default 50; formant voices) |
 | | `--roughness` | Roughness 0-100: 0 perfectly steady, above 50 a rasp (default 50; formant voices) |
 | | `--brightness` | Tone 0-100 (default 50; 0 dull, with softer s and š, 100 sharp) |
+| | `--bass` | Bass 0-100: below 200 Hz, -12 dB at 0, +12 dB at 100 (default 50 = the sound as it is) |
+| | `--treble` | Treble 0-100: above 4 kHz, -12 dB at 0, +12 dB at 100 (default 50 = the sound as it is) |
 | `-V` | `--speech-volume` | Volume (0.0-1.0, default 1.0) |
 | `-B` | `--volume-boost` | Louder speech through a peak limiter, for noisy places |
 | `-d` | `--numbers-digits` | Speak numbers as digits |
