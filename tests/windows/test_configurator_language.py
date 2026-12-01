@@ -40,8 +40,8 @@ DIALOG_KEYS = {
              "INFLECTION_LABEL", "VOLUME_LABEL", "FORCE_VOLUME", "VOLUME_BOOST", "COMMA_LABEL", "SENTENCE_LABEL",
              "NEWLINE_LABEL", "SPELLING_SPEED_LABEL", "EMOJI", "DIGITS", "SPELLING_SOUNDS", "USER_DICT_CHECK",
              "DICT_BUTTON", "VOICE_QUALITY_BUTTON", "TEST", "APPLY"],
-    "voice_quality": ["HEAD_SIZE_LABEL", "BREATHINESS_LABEL", "ROUGHNESS_LABEL", "BRIGHTNESS_LABEL",
-                      "VOICE_QUALITY_RESTORE"],
+    "voice_quality": ["HEAD_SIZE_LABEL", "BREATHINESS_LABEL", "ROUGHNESS_LABEL", "BRIGHTNESS_LABEL", "BASS_LABEL",
+                      "TREBLE_LABEL", "VOICE_QUALITY_RESTORE"],
     "dictionary": ["DICT_TYPE_LABEL", "DICT_LANG_LABEL", "DICT_ADD", "DICT_EDIT", "DICT_DUPLICATE", "DICT_DELETE",
                    "DICT_CLOSE"],
     "entry": ["ENTRY_ORIGINAL_LABEL", "ENTRY_REPLACEMENT_LABEL", "ENTRY_COMMENT_LABEL", "ENTRY_CASE_SENSITIVE",
@@ -434,7 +434,8 @@ def test_dialogs(exe, tables, shots):
             check_dialog("%s voice quality" % tag, quality, table,
                          {"TITLE": "VOICE_QUALITY_TITLE", "a": "VOICE_QUALITY_HELP", "b": "HEAD_SIZE_LABEL",
                           "c": "BREATHINESS_LABEL", "d": "ROUGHNESS_LABEL", "e": "BRIGHTNESS_LABEL",
-                          "f": "VOICE_QUALITY_RESTORE", "g": "OK", "h": "CANCEL"}, shots)
+                          "f": "VOICE_QUALITY_RESTORE", "g": "OK", "h": "CANCEL", "i": "BASS_LABEL",
+                          "j": "TREBLE_LABEL"}, shots)
             if quality:
                 value = get_text(user32.GetDlgItem(quality, IDC_HEAD_SIZE_VALUE))
                 check("%s head size value is written the language's way" % tag,
