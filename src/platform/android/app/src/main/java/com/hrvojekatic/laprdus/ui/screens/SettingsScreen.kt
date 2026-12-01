@@ -77,7 +77,7 @@ object SettingsTags {
  *
  * 1. Voice: voice, language, rate, pitch, volume; more voice settings
  *    (acceleration, inflection, volume boost, head size, breathiness,
- *    roughness, brightness).
+ *    roughness, brightness, bass, treble).
  * 2. Apps and screen readers: the four force switches.
  * 3. Reading: phonetic spelling, spelling speed, digits, emoji.
  * 4. Reading pauses. 5. Dictionaries. 6. About.
@@ -289,6 +289,8 @@ private fun VoiceSection(
             stringResource(R.string.setting_breathiness),
             stringResource(R.string.setting_roughness),
             stringResource(R.string.setting_brightness),
+            stringResource(R.string.setting_bass),
+            stringResource(R.string.setting_treble),
         )
         ExpandRow(
             title = stringResource(R.string.setting_more_voice),
@@ -352,6 +354,14 @@ private fun VoiceSection(
             VoiceQualitySlider(
                 R.string.setting_brightness, R.string.setting_brightness_desc,
                 uiState.brightness, SettingsRepository.DEFAULT_BRIGHTNESS, actions::setBrightness, percentText,
+            )
+            VoiceQualitySlider(
+                R.string.setting_bass, R.string.setting_bass_desc,
+                uiState.bass, SettingsRepository.DEFAULT_BASS, actions::setBass, percentText,
+            )
+            VoiceQualitySlider(
+                R.string.setting_treble, R.string.setting_treble_desc,
+                uiState.treble, SettingsRepository.DEFAULT_TREBLE, actions::setTreble, percentText,
             )
         }
     }

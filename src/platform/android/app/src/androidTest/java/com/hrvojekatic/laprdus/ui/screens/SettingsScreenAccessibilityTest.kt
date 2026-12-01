@@ -102,6 +102,8 @@ class SettingsScreenAccessibilityTest {
         override fun setBreathiness(value: Int) { calls += "breathiness $value" }
         override fun setRoughness(value: Int) { calls += "roughness $value" }
         override fun setBrightness(value: Int) { calls += "brightness $value" }
+        override fun setBass(value: Int) { calls += "bass $value" }
+        override fun setTreble(value: Int) { calls += "treble $value" }
         override fun setSentencePause(pauseMs: Int) { calls += "sentencePause $pauseMs" }
         override fun setCommaPause(pauseMs: Int) { calls += "commaPause $pauseMs" }
         override fun setNewlinePause(pauseMs: Int) { calls += "newlinePause $pauseMs" }
@@ -314,7 +316,7 @@ class SettingsScreenAccessibilityTest {
         rule.onNode(hasContentDescription(acceleration, substring = true)).performScrollTo()
         for (id in listOf(
             R.string.setting_inflection_level, R.string.setting_head_size, R.string.setting_breathiness,
-            R.string.setting_roughness, R.string.setting_brightness,
+            R.string.setting_roughness, R.string.setting_brightness, R.string.setting_bass, R.string.setting_treble,
         )) {
             rule.onNode(hasContentDescription(s(id), substring = true)).performScrollTo()
         }
@@ -331,7 +333,10 @@ class SettingsScreenAccessibilityTest {
         show()
         val node = rule.onNode(hasText(s(R.string.setting_more_voice))).fetchSemanticsNode()
         val summary = texts(node).getOrNull(1).orEmpty()
-        for (id in listOf(R.string.setting_acceleration, R.string.setting_inflection_level, R.string.setting_brightness)) {
+        for (id in listOf(
+            R.string.setting_acceleration, R.string.setting_inflection_level, R.string.setting_brightness,
+            R.string.setting_bass, R.string.setting_treble,
+        )) {
             assertTrue(summary.contains(s(id)))
         }
     }
@@ -412,7 +417,9 @@ class SettingsScreenAccessibilityTest {
     @Test
     fun everySetting_isOneStop_whenExpanded() {
         show(expanded = true)
-        rule.onAllNodes(isControl).assertCountEquals(28)
+        // Expanded: acceleration, inflection, volume boost, head size,
+        // breathiness, roughness, brightness, bass, treble.
+        rule.onAllNodes(isControl).assertCountEquals(30)
     }
 
     @Test

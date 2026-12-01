@@ -122,6 +122,7 @@ class TalkBackSpeechTest {
                 R.string.setting_speech_rate, R.string.setting_speech_pitch, R.string.setting_speech_volume,
                 R.string.setting_acceleration, R.string.setting_inflection_level, R.string.setting_head_size,
                 R.string.setting_breathiness, R.string.setting_roughness, R.string.setting_brightness,
+                R.string.setting_bass, R.string.setting_treble,
                 R.string.setting_spelling_speed, R.string.setting_sentence_pause,
             )) {
                 val stop = stops.firstOrNull { it.node.hasRange && it.node.contentDescription.startsWith(s(title)) }

@@ -83,6 +83,10 @@
     <string name="setting_roughness_desc">Roughness of the voice: 0% perfectly steady, 50% the voice as it is, above 50% a rasp that grows up to 100% (formant voices)</string>
     <string name="setting_brightness">Brightness</string>
     <string name="setting_brightness_desc">Tone of the voice: 0% dull, 50% the voice as it is, 100% sharp; lower values also soften sounds such as s and š</string>
+    <string name="setting_bass">Bass</string>
+    <string name="setting_bass_desc">Frequencies below 200 Hz: 0% −12 dB, 50% the sound as it is, 100% +12 dB</string>
+    <string name="setting_treble">Treble</string>
+    <string name="setting_treble_desc">Frequencies above 4 kHz: 0% −12 dB, 50% the sound as it is, 100% +12 dB</string>
 
     <!-- Number mode settings -->
     <string name="setting_number_mode_title">Digit-by-digit numbers</string>

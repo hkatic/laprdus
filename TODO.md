@@ -18,14 +18,14 @@ The maintainer's request of 2026-12-01, after "Voices by language": fix the add-
 6. [x] Dictionaries by language: the C API
 7. [x] Dictionaries by language: NVDA
 8. [x] Dictionaries by language: the Configurator
-9. [ ] Dictionaries by language: Android
+9. [x] Dictionaries by language: Android
 10. [x] Dictionaries by language: Apple
 11. [ ] Dictionaries by language: documents
 12. [x] Bass and treble: the engine
 13. [x] Bass and treble: the C API and the CLI
 14. [x] Bass and treble: the Configurator
 15. [x] NVDA: bass, treble, volume boost, reading and spelling settings
-16. [ ] Bass and treble: Android
+16. [x] Bass and treble: Android
 17. [x] Bass and treble: Apple
 18. [ ] Bass and treble and the NVDA settings: documents
 19. [ ] The full local rebuild

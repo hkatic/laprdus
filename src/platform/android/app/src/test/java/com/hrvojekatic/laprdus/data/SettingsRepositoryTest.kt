@@ -549,6 +549,53 @@ class SettingsRepositoryTest {
     }
 
     // ==========================================================================
+    // Bass and Treble Tests
+    // ==========================================================================
+
+    @Test
+    fun `bass and treble default to the sound as it is`() = runTest {
+        assertEquals(50, SettingsRepository.DEFAULT_BASS)
+        assertEquals(50, SettingsRepository.DEFAULT_TREBLE)
+        assertEquals(SettingsRepository.DEFAULT_BASS, repository.bass.first())
+        assertEquals(SettingsRepository.DEFAULT_TREBLE, repository.treble.first())
+        val settings = repository.allSettings.first()
+        assertEquals(SettingsRepository.DEFAULT_BASS, settings.bass)
+        assertEquals(SettingsRepository.DEFAULT_TREBLE, settings.treble)
+    }
+
+    @Test
+    fun `setBass persists and clamps`() = runTest {
+        repository.setBass(80)
+        assertEquals(80, repository.bass.first())
+        repository.setBass(101)
+        assertEquals(100, repository.bass.first())
+        repository.setBass(-1)
+        assertEquals(0, repository.bass.first())
+    }
+
+    @Test
+    fun `setTreble persists and clamps`() = runTest {
+        repository.setTreble(30)
+        assertEquals(30, repository.treble.first())
+        repository.setTreble(500)
+        assertEquals(100, repository.treble.first())
+        repository.setTreble(-20)
+        assertEquals(0, repository.treble.first())
+    }
+
+    @Test
+    fun `bass and treble are kept apart and survive a new repository`() = runTest {
+        repository.setBass(70)
+        repository.setTreble(20)
+        repository.setBrightness(60)
+        val settings = SettingsRepository(testDataStore).allSettings.first()
+        assertEquals(70, settings.bass)
+        assertEquals(20, settings.treble)
+        assertEquals(60, settings.brightness)
+        assertEquals(SettingsRepository.DEFAULT_HEAD_SIZE, settings.headSize)
+    }
+
+    // ==========================================================================
     // Don't Ask Default TTS Settings Tests
     // ==========================================================================
 

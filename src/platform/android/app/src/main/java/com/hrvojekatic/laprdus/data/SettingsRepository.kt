@@ -75,6 +75,9 @@ class SettingsRepository internal constructor(
         private val KEY_BREATHINESS = intPreferencesKey("breathiness")
         private val KEY_ROUGHNESS = intPreferencesKey("roughness")
         private val KEY_BRIGHTNESS = intPreferencesKey("brightness")
+        // Bass and treble: 0-100 each, 50 = the sound as it is
+        private val KEY_BASS = intPreferencesKey("bass")
+        private val KEY_TREBLE = intPreferencesKey("treble")
         private val KEY_SENTENCE_PAUSE = intPreferencesKey("sentence_pause")
         private val KEY_COMMA_PAUSE = intPreferencesKey("comma_pause")
         private val KEY_NEWLINE_PAUSE = intPreferencesKey("newline_pause")
@@ -121,6 +124,13 @@ class SettingsRepository internal constructor(
         const val DEFAULT_ROUGHNESS = 50
         const val DEFAULT_BRIGHTNESS = 50
         val VOICE_QUALITY_RANGE = 0..100
+        /**
+         * Bass and treble: 0-100 like the voice quality settings
+         * ([VOICE_QUALITY_RANGE]), 50 = the sound exactly as it is; a shelf
+         * below 200 Hz and one above 4 kHz from -12 dB at 0 to +12 dB at 100.
+         */
+        const val DEFAULT_BASS = 50
+        const val DEFAULT_TREBLE = 50
         const val DEFAULT_SENTENCE_PAUSE = 100
         const val DEFAULT_COMMA_PAUSE = 100
         const val DEFAULT_NEWLINE_PAUSE = 100
@@ -638,6 +648,50 @@ class SettingsRepository internal constructor(
     }
 
     // ==========================================================================
+    // Bass and Treble
+    // ==========================================================================
+
+    /**
+     * Flow of the bass (0-100, default 50): a low shelf at 200 Hz, -12 dB at
+     * 0, the sound exactly as it is at 50, +12 dB at 100. Every voice.
+     */
+    val bass: Flow<Int> = prefs
+        .map { preferences ->
+            preferences[KEY_BASS] ?: DEFAULT_BASS
+        }
+
+    /**
+     * Set the bass.
+     * @param value 0-100, 50 = the sound as it is
+     */
+    suspend fun setBass(value: Int) {
+        ensureMigrated()
+        dataStore.edit { preferences ->
+            preferences[KEY_BASS] = value.coerceIn(VOICE_QUALITY_RANGE)
+        }
+    }
+
+    /**
+     * Flow of the treble (0-100, default 50): a high shelf at 4 kHz, -12 dB
+     * at 0, the sound exactly as it is at 50, +12 dB at 100. Every voice.
+     */
+    val treble: Flow<Int> = prefs
+        .map { preferences ->
+            preferences[KEY_TREBLE] ?: DEFAULT_TREBLE
+        }
+
+    /**
+     * Set the treble.
+     * @param value 0-100, 50 = the sound as it is
+     */
+    suspend fun setTreble(value: Int) {
+        ensureMigrated()
+        dataStore.edit { preferences ->
+            preferences[KEY_TREBLE] = value.coerceIn(VOICE_QUALITY_RANGE)
+        }
+    }
+
+    // ==========================================================================
     // Pause Settings
     // ==========================================================================
 
@@ -881,6 +935,9 @@ class SettingsRepository internal constructor(
         val breathiness: Int = DEFAULT_BREATHINESS,
         val roughness: Int = DEFAULT_ROUGHNESS,
         val brightness: Int = DEFAULT_BRIGHTNESS,
+        /** Bass and treble, 0-100 each, 50 = the sound as it is. */
+        val bass: Int = DEFAULT_BASS,
+        val treble: Int = DEFAULT_TREBLE,
         val sentencePause: Int = DEFAULT_SENTENCE_PAUSE,
         val commaPause: Int = DEFAULT_COMMA_PAUSE,
         val newlinePause: Int = DEFAULT_NEWLINE_PAUSE,
@@ -926,6 +983,8 @@ class SettingsRepository internal constructor(
         breathiness = this[KEY_BREATHINESS] ?: DEFAULT_BREATHINESS,
         roughness = this[KEY_ROUGHNESS] ?: DEFAULT_ROUGHNESS,
         brightness = this[KEY_BRIGHTNESS] ?: DEFAULT_BRIGHTNESS,
+        bass = this[KEY_BASS] ?: DEFAULT_BASS,
+        treble = this[KEY_TREBLE] ?: DEFAULT_TREBLE,
         sentencePause = this[KEY_SENTENCE_PAUSE] ?: DEFAULT_SENTENCE_PAUSE,
         commaPause = this[KEY_COMMA_PAUSE] ?: DEFAULT_COMMA_PAUSE,
         newlinePause = this[KEY_NEWLINE_PAUSE] ?: DEFAULT_NEWLINE_PAUSE,

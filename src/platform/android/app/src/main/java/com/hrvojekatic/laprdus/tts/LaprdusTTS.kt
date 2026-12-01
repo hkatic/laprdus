@@ -56,7 +56,10 @@ class LaprdusTTS private constructor() {
         const val DEFAULT_INFLECTION_LEVEL = 0.5f
         const val DEFAULT_ACCELERATION = 1.0f
         val ACCELERATION_RANGE = 0.5f..3.0f
-        /** Voice quality (head size, breathiness, roughness, brightness): 0-100, 50 = the voice as it is. */
+        /**
+         * Voice quality (head size, breathiness, roughness, brightness), bass
+         * and treble: 0-100, 50 = the voice as it is.
+         */
         const val DEFAULT_VOICE_QUALITY = 50
         val VOICE_QUALITY_RANGE = 0..100
 
@@ -102,6 +105,8 @@ class LaprdusTTS private constructor() {
     private external fun nativeSetBreathiness(handle: Long, value: Int)
     private external fun nativeSetRoughness(handle: Long, value: Int)
     private external fun nativeSetBrightness(handle: Long, value: Int)
+    private external fun nativeSetBass(handle: Long, value: Int)
+    private external fun nativeSetTreble(handle: Long, value: Int)
     private external fun nativeGetNominalWpm(voiceId: String): Float
     private external fun nativeGetSampleRate(handle: Long): Int
     private external fun nativeCancel(handle: Long)
@@ -334,6 +339,26 @@ class LaprdusTTS private constructor() {
         }
 
     /**
+     * Bass (0-100, default 50): a low shelf at 200 Hz, -12 dB at 0, the
+     * sound exactly as it is at 50, +12 dB at 100. Every voice.
+     */
+    var bass: Int = DEFAULT_VOICE_QUALITY
+        set(value) {
+            field = value.coerceIn(VOICE_QUALITY_RANGE)
+            nativeSetBass(handle, field)
+        }
+
+    /**
+     * Treble (0-100, default 50): a high shelf at 4 kHz, -12 dB at 0, the
+     * sound exactly as it is at 50, +12 dB at 100. Every voice.
+     */
+    var treble: Int = DEFAULT_VOICE_QUALITY
+        set(value) {
+            field = value.coerceIn(VOICE_QUALITY_RANGE)
+            nativeSetTreble(handle, field)
+        }
+
+    /**
      * Words per minute a voice speaks at speed 1.0 and acceleration 1.0
      * (0 for an unknown voice).
      */
@@ -516,6 +541,8 @@ class LaprdusTTS private constructor() {
         if (last == null || last.breathiness != settings.breathiness) breathiness = settings.breathiness
         if (last == null || last.roughness != settings.roughness) roughness = settings.roughness
         if (last == null || last.brightness != settings.brightness) brightness = settings.brightness
+        if (last == null || last.bass != settings.bass) bass = settings.bass
+        if (last == null || last.treble != settings.treble) treble = settings.treble
         if (last == null || last.sentencePause != settings.sentencePause) sentencePause = settings.sentencePause
         if (last == null || last.commaPause != settings.commaPause) commaPause = settings.commaPause
         if (last == null || last.newlinePause != settings.newlinePause) newlinePause = settings.newlinePause
