@@ -100,6 +100,181 @@ fn the_polish_phones() {
     assert_eq!(Ph::DzPl.def(), Ph::Dz.def());
 }
 
+/// The careful standard pronunciation of B. Dunaj, "Zasady poprawnej
+/// wymowy polskiej", Język Polski 86/3 (2006): each row a word or phrase of
+/// that paper (or one of its kind) with the section it comes from, the
+/// stress on the second syllable from the end
+#[test]
+fn the_pronunciation_of_dunaj_2006() {
+    let frontend = polish();
+    for (text, expected, section) in [
+        // ą and ę: at the end ą nasal, ę oral (1.1)
+        ("idą", "'idOw̃", "1.1"),
+        ("idę", "'idE", "1.1"),
+        // before a fricative the nasal glide, before ś and ź the palatal one
+        // (1.2)
+        ("kęs", "k'Ew̃s", "1.2"),
+        ("wąchać", "v'Ow̃hać", "1.2"),
+        ("gęś", "g'Ej̃ś", "1.2"),
+        // before a stop or an affricate the nasal consonant of its place
+        // (1.2 a-d)
+        ("zęby", "z'Emby", "1.2 a"),
+        ("kąpać", "k'Ompać", "1.2 a"),
+        ("mądry", "m'Ondry", "1.2 b"),
+        ("ręczny", "r'Enčny", "1.2 b"),
+        ("chęć", "h'Enjć", "1.2 c"),
+        ("sędzia", "s'Enjđa", "1.2 c"),
+        ("ręka", "r'Eŋka", "1.2 d"),
+        // piętnaście, dziewiętnaście: a plain e (1.2)
+        ("piętnaście", "pjEtn'aśćE", "1.2"),
+        ("dziewiętnasty", "đEvjEtn'asty", "1.2"),
+        // before l and ł the oral vowel (1.2)
+        ("wzięli", "vź'Eli", "1.2"),
+        ("wziął", "vź'Ow", "1.2"),
+        // i at the head of a word without j (3)
+        ("igła", "'igwa", "3"),
+        // i after a vowel with j (4.1, 4.2), not after a prefix (4.4)
+        ("moi", "m'Oji", "4.1"),
+        ("kraina", "kraj'ina", "4.2"),
+        ("zainteresować", "zaintErEs'Ovać", "4.4"),
+        // au, eu: two vowels after a prefix and in laurka, -eusz, -eum,
+        // neutr-; a diphthong in loans (5.1, 5.2)
+        ("nauka", "na'uka", "5.1"),
+        ("zaufanie", "zauf'anjE", "5.1"),
+        ("auto", "'awtO", "5.1"),
+        ("laurka", "la'urka", "5.1"),
+        ("euro", "'EwrO", "5.2"),
+        ("jubileusz", "jubil'Euš", "5.2"),
+        ("liceum", "lic'Eum", "5.2"),
+        // -ii, -ji with a j (6), ńj in mania (18.6)
+        ("arii", "'arji", "6"),
+        ("Azji", "'azji", "6"),
+        // pi, bi, mi, wi before a vowel: the consonant and a j (8, 9)
+        ("piasek", "pj'asEk", "8"),
+        ("miasto", "mj'astO", "8"),
+        ("biologia", "bjOl'Ogja", "9"),
+        ("dieta", "dj'Eta", "9"),
+        // kie, gie: k and g with a j (10 b)
+        ("kiedy", "kj'Edy", "10"),
+        // nk, ng: the velar n (13)
+        ("bank", "b'aŋk", "13.2"),
+        ("panienka", "panj'Eŋka", "13.1"),
+        // ł is [u̯] (14), h is ch (15)
+        ("hałas", "h'awas", "15"),
+        // ń: at the end ń, before a fricative [j̃], before a stop j and the
+        // nasal of its place (16)
+        ("koń", "k'Onj", "16.1"),
+        ("koński", "k'Oj̃ski", "16.2"),
+        ("końcowy", "kOjnc'Ovy", "16.3"),
+        ("hańba", "h'ajmba", "16.3"),
+        // the end of a word before a pause is voiceless (17)
+        ("bób", "b'up", "17"),
+        ("napad", "n'apat", "17"),
+        ("staw", "st'af", "17"),
+        ("nóż", "n'uš", "17"),
+        ("paź", "p'aś", "17"),
+        ("gwiazd", "gvj'ast", "17"),
+        ("miedź", "mj'Eć", "17"),
+        // a cluster takes the voicing of its last obstruent (18.1)
+        ("kredka", "kr'Etka", "18.1"),
+        ("grubszy", "gr'upšy", "18.1"),
+        ("liczba", "l'idžba", "18.1"),
+        ("prośba", "pr'Oźba", "18.1"),
+        ("Afganistan", "avganj'istan", "18.1"),
+        // rz and w after a voiceless consonant (18.1)
+        ("przykro", "pš'ykrO", "18.1"),
+        ("trzeba", "tš'Eba", "18.1"),
+        ("kwas", "kf'as", "18.1"),
+        ("świat", "śfj'at", "18.1"),
+        ("twardy", "tf'ardy", "18.1"),
+        // the final -zm and -źń, the final -dł (18.3)
+        ("romantyzm", "rOm'antysm", "18.3.1"),
+        ("bojaźń", "b'Ojaśnj", "18.3.1"),
+        ("jadł", "j'atw", "18.3.2"),
+        ("mógł", "m'ukw", "18.3.2"),
+        // warszawski with fsk (18.5)
+        ("warszawski", "varš'afski", "18.5"),
+        // matce, radca with tc (18.9)
+        ("radca", "r'atca", "18.9"),
+        // rozcinać with sć (18.10)
+        ("rozcinać", "rOsć'inać", "18.10"),
+        // across words: a preposition keeps its voicing before a vowel and
+        // takes that of an obstruent
+        ("w oknie", "v 'OknjE", "17"),
+        ("z ojcem", "z 'OjcEm", "17"),
+        ("w szkole", "f šk'OlE", "18.1"),
+        ("jak dobrze", "j'ag d'ObžE", "18.1"),
+    ] {
+        assert_eq!(phones(&frontend, text), expected, "{text} (Dunaj 2006, {section})");
+    }
+}
+
+/// The notation of the Polish lexicon: ' before the stressed vowel, - between
+/// two letters that are two sounds, spelling=reading, * for a stem
+#[test]
+fn the_notation_of_the_polish_lexicon() {
+    use super::lexicon::Lexicon;
+    let entry = Lexicon::parse(&chars("Mar-zn*")).expect("a stem");
+    assert!(entry.stem);
+    assert_eq!(entry.spelling, chars("marzn"));
+    assert_eq!(entry.reading.letters, chars("mar-zn"));
+    let entry = Lexicon::parse(&chars("jury=ż'iri")).expect("a reading");
+    assert_eq!(entry.spelling, chars("jury"));
+    assert_eq!(entry.reading.letters, chars("żiri"));
+    assert_ne!(entry.reading.marks[1], 0, "the stress on the i");
+    for (bad, why) in [
+        ("m'at'em", "two stresses"),
+        ("ab'", "' before nothing"),
+        ("-ab", "- at the head"),
+        ("tr'", "no vowel after '"),
+        ("brr", "no vowel"),
+        ("ab=c", "a reading without a vowel"),
+        ("sin'us=s-inus", "marks on both sides"),
+        ("sinus=s-inus*", "a stem's reading for a word"),
+        ("kontr'o:l*", "the length mark of Croatian"),
+        ("", "nothing"),
+    ] {
+        assert!(Lexicon::parse(&chars(bad)).is_err(), "{bad}: {why}");
+    }
+}
+
+/// The user's accent entries for Polish: in the notation of the Polish
+/// lexicon, with "language": "pl" or without a language; the text's own
+/// accent marks win, and the other languages do not read them
+#[test]
+fn the_users_polish_entries() {
+    use crate::text::frontend::UserLexicon;
+    let (user, report) = UserLexicon::parse(
+        r#"{"entries": [
+            {"word": "matem'atyka", "language": "pl"},
+            {"word": "mar-zn*", "language": "pl"},
+            {"word": "sinus=s-inus", "language": "pl"},
+            {"word": "men'u"},
+            {"word": "m'at'em", "language": "pl"},
+            {"verb": "ur'e:d=i", "language": "pl"}
+        ]}"#,
+    );
+    assert_eq!(report.rejected, 2, "{report:?}");
+    let mut frontend = polish();
+    assert_eq!(phones(&frontend, "matematyka"), "matEmat'yka");
+    assert_eq!(phones(&frontend, "marznąć"), "m'ažnOnjć");
+    assert_eq!(phones(&frontend, "sinus"), "ś'inus");
+    frontend.set_user_lexicon(Some(user.clone()));
+    assert_eq!(phones(&frontend, "matematyka"), "matEm'atyka");
+    assert_eq!(phones(&frontend, "Matematyka"), "matEm'atyka");
+    assert_eq!(phones(&frontend, "marznąć"), "m'arznOnjć");
+    assert_eq!(phones(&frontend, "marzniesz"), "m'arznjEš");
+    assert_eq!(phones(&frontend, "sinus"), "s'inus");
+    assert_eq!(phones(&frontend, "menu"), "mEn'u");
+    // An accent mark in the text wins
+    assert_eq!(phones(&frontend, "matematy\u{301}ka"), "matEmat'yka");
+    // Croatian reads none of the Polish entries
+    let mut croatian = Frontend::new(Language::Croatian);
+    let before = phones_of(&read(&croatian, "matematyka sinus", Punctuation::Period));
+    croatian.set_user_lexicon(Some(user));
+    assert_eq!(phones_of(&read(&croatian, "matematyka sinus", Punctuation::Period)), before);
+}
+
 /// Questions: a question word makes a wh-question
 #[test]
 fn question_words_open_a_wh_question() {
@@ -219,13 +394,13 @@ fn the_polish_letters_are_letters_of_the_word() {
     let frontend = polish();
     for (text, expected) in [
         ("idę", "'idE"),
-        ("łódź", "w'uđ"),
+        ("łódź", "w'uć"),
         ("żółć", "ž'uwć"),
         ("źdźbło", "źđbw'O"),
-        ("Ąę", "'OE"),
-        ("ŁÓDŹ", "w'uđ"),
-        ("sa\u{328}d", "s'Od"),
-        ("s\u{301}wiat", "śv'iat"),
+        ("Ąę", "'Ow̃E"),
+        ("ŁÓDŹ", "w'uć"),
+        ("sa\u{328}d", "s'Ont"),
+        ("s\u{301}wiat", "śfj'at"),
         ("z\u{307}aba", "ž'aba"),
         ("Z\u{307}O\u{301}L\u{301}", "ž'ul"),
     ] {
@@ -309,9 +484,9 @@ fn w_and_z_lean_on_the_next_word() {
     let frontend = polish();
     assert_eq!(phones(&frontend, "w domu"), "v d'Omu");
     assert_eq!(phones(&frontend, "W domu"), "v d'Omu");
-    assert_eq!(phones(&frontend, "z tobą"), "z t'ObO");
-    assert_eq!(phones(&frontend, "w nie mniejszym"), "v niE mni'Ejšym");
-    assert_eq!(phones(&frontend, "z ponad stu"), "z p'Onad st'u");
+    assert_eq!(phones(&frontend, "z tobą"), "s t'ObOw̃");
+    assert_eq!(phones(&frontend, "w nie mniejszym"), "v njE mnj'Ejšym");
+    assert_eq!(phones(&frontend, "z ponad stu"), "s p'Onat st'u");
     // Letters: alone and before a conjunction
     assert_eq!(phones(&frontend, "w"), "v'u");
     assert_eq!(phones(&frontend, "w i z"), "v'u i z'Et");
@@ -327,7 +502,7 @@ fn a_lone_letter_is_a_letter() {
     let frontend = polish();
     assert_eq!(phones(&frontend, "a"), "'a");
     assert_eq!(phones(&frontend, "y"), "'igrEk");
-    assert_eq!(phones(&frontend, "ą"), "'O");
+    assert_eq!(phones(&frontend, "ą"), "'Ow̃");
     // q, v and x keep their names when the letters are spelled by their sounds
     assert_eq!(sounds(&frontend, "litera q"), phones(&frontend, "litera q"));
     assert_eq!(sounds(&frontend, "litera x"), phones(&frontend, "litera x"));

@@ -9,6 +9,7 @@
 //! polskiego (SGJP) for the word forms.
 
 pub mod frontend;
+pub mod lexicon;
 pub mod numerals;
 pub mod phonemize;
 mod rules;

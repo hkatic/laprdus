@@ -3,7 +3,7 @@
 use super::letters::chars;
 use super::notation::{LexEntry, for_each_form, parse_lex_entry};
 use crate::language::Language;
-use crate::languages::{self, sl};
+use crate::languages::{self, pl, sl};
 use std::sync::Arc;
 
 /// The user's accent lexicon.
@@ -22,10 +22,12 @@ use std::sync::Arc;
 ///
 /// "word" is a word, a stem ("*") or a paradigm ("|"); "verb" a whole stem
 /// ("st'e:m=classes") or a root with a long ije ("root:classes[:prefixes]");
-/// "language" ("hr", "sr", "bs", "sl") limits an entry to one language. A
-/// Slovenian "word" is written in the notation of [`sl::lexicon::Lexicon`]
-/// (mésto, člôvek, p'əs, d'é:la*); an entry without a language is used for
-/// Slovenian too when it reads in that notation.
+/// "language" ("hr", "sr", "bs", "sl", "pl") limits an entry to one
+/// language. A Slovenian "word" is written in the notation of
+/// [`sl::lexicon::Lexicon`] (mésto, člôvek, p'əs, d'é:la*), a Polish one in
+/// that of [`pl::lexicon::Lexicon`] (matem'atyka, mar-zn*, sinus=s-inus); an
+/// entry without a language is used for Slovenian and Polish too when it
+/// reads in their notation.
 ///
 /// Every entry is checked when the file is parsed, and a malformed one is
 /// skipped and counted, so a typo can neither crash the engine nor silently
@@ -38,6 +40,8 @@ pub struct UserLexicon {
     pub(crate) verbs: Vec<VerbEntry>,
     /// The entries for Slovenian, in its notation.
     pub(crate) slovenian: sl::lexicon::Lexicon,
+    /// The entries for Polish, in its notation.
+    pub(crate) polish: pl::lexicon::Lexicon,
 }
 
 /// What [`UserLexicon::parse`] made of the file.
@@ -102,8 +106,9 @@ impl UserLexicon {
                 "sr" => language_bit(Language::Serbian),
                 "bs" => language_bit(Language::Bosnian),
                 "sl" => language_bit(Language::Slovenian),
+                "pl" => language_bit(Language::Polish),
                 _ => {
-                    report.reject(&language, "unknown language (hr, sr, bs, sl)");
+                    report.reject(&language, "unknown language (hr, sr, bs, sl, pl)");
                     continue;
                 }
             };
@@ -133,12 +138,30 @@ impl UserLexicon {
                 continue;
             }
 
+            // A Polish entry likewise
+            if language == "pl" {
+                if word.is_empty() {
+                    report.reject(&verb, "Polish has word entries only");
+                    continue;
+                }
+                match pl::lexicon::Lexicon::parse(&chars(&word)) {
+                    Err(why) => report.reject(&word, why),
+                    Ok(_) => {
+                        lexicon.polish.add(&chars(&word));
+                        report.words += 1;
+                    }
+                }
+                continue;
+            }
+
             if !word.is_empty() {
                 let marked = chars(&word);
                 if language.is_empty() {
-                    // Without a language the entry counts for Slovenian too when it
-                    // reads in that notation (kontr'o:l*: stress and length)
+                    // Without a language the entry counts for Slovenian and
+                    // Polish too when it reads in their notation
+                    // (kontr'o:l*: stress and length)
                     lexicon.slovenian.add(&marked);
+                    lexicon.polish.add(&marked);
                 }
                 let mut forms: Vec<WordEntry> = Vec::new();
                 let mut failed: Option<&'static str> = None;
@@ -193,7 +216,7 @@ impl UserLexicon {
     }
 
     pub fn is_empty(&self) -> bool {
-        self.words.is_empty() && self.verbs.is_empty() && self.slovenian.is_empty()
+        self.words.is_empty() && self.verbs.is_empty() && self.slovenian.is_empty() && self.polish.is_empty()
     }
 }
 

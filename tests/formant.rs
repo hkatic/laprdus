@@ -890,14 +890,14 @@ fn polish_letters_are_spelled_as_polish_letters() {
     // ą, ę, ó, ł, ń, ś, ź, ż are letters of the Polish alphabet with names and
     // sounds of their own, not the letters the other languages fold them to
     // (ł to l, ż to ž, ó to o), and w and y are letters with a name and a
-    // sound; spelled alone and in a word, small and capital. Where two
-    // letters sound alike today (ż and ž, ę and e), they are not compared
+    // sound; spelled alone and in a word, small and capital. ż and ž sound
+    // alike and are not compared
     let mut zvonko = Speaker::new("zvonko");
     assert!(zvonko.set_language("pl"));
     let mut failures = Failures::new();
     for (mode, differ) in [
-        (SpellingMode::LetterNames, &["ą", "ó", "ł", "ń", "ś", "ź", "ż", "w", "y"][..]),
-        (SpellingMode::LetterSounds, &["ą", "ó", "ł", "ń", "ś", "ź", "w", "y"][..]),
+        (SpellingMode::LetterNames, &["ą", "ę", "ó", "ł", "ń", "ś", "ź", "ż", "w", "y"][..]),
+        (SpellingMode::LetterSounds, &["ą", "ę", "ó", "ł", "ń", "ś", "ź", "w", "y"][..]),
     ] {
         zvonko.set_spelling_mode(mode);
         for (letter, folded) in [

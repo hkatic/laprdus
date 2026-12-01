@@ -58,9 +58,9 @@ impl LanguageFrontend for Frontend {
 
 impl crate::text::Frontend for Frontend {
     fn process(&self, text: &[char], punct: Punctuation, letter_sounds: bool) -> Utterance {
-        // The user's entries are read once the Polish lexicon has its notation
-        let _ = &self.user;
-        frontend::process(text, punct, letter_sounds)
+        // The user's entries for Polish, when there are any
+        let user = self.user.as_deref().map(|user| &user.polish).filter(|lexicon| !lexicon.is_empty());
+        frontend::process(text, punct, letter_sounds, user)
     }
 
     fn letter_sound(&self, letter: &[char]) -> Utterance {

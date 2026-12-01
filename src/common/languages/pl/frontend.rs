@@ -5,9 +5,10 @@
 
 use std::borrow::Cow;
 
-use super::phonemize::{consonant, phonemize, syllable_count, vowel};
+use super::lexicon::Lexicon;
+use super::phonemize::{self, consonant, phonemize, syllable_count, vowel};
 use super::words;
-use crate::formant::phones::{Accent, Ph};
+use crate::formant::phones::{Accent, Ph, Phone};
 use crate::prosody::Utterance;
 use crate::text::frontend::letters::{self, MARK_STRESS, is_one_of, to_lower};
 use crate::text::frontend::tokenizer::{expand_words, join_camel, phonemize_letter_sound_in, tokenize};
@@ -260,13 +261,25 @@ pub fn compose(text: &[char]) -> Vec<char> {
 
 /// The sound of one letter alone, for spelling by sounds: a vowel letter as a
 /// stressed syllable, a consonant letter as the consonant and a short neutral
-/// vowel ("bə"). q, v and x have no sound of their own and are named.
+/// vowel ("bə"). q, v and x have no sound of their own and are named. ą and
+/// ę alone keep their nasal glide, as their names do.
 pub fn letter_sound(letter: &[char]) -> Utterance {
-    utterance::letter_sound_in(letter, vowel, &ALPHABET)
+    let mut utt = utterance::letter_sound_in(letter, vowel, &ALPHABET);
+    if matches!(letter, ['ą' | 'ę']) {
+        push_nasal_glide(&mut utt.phones);
+    }
+    utt
 }
 
-/// One clause of Polish text to phones.
-pub fn process(text: &[char], punct: Punctuation, letter_sounds: bool) -> Utterance {
+/// The nasal glide [w̃] after the vowel of ą or ę said alone.
+fn push_nasal_glide(phones: &mut Vec<Phone>) {
+    if let Some(&vowel) = phones.last() {
+        phones.push(Phone { ph: Ph::Wn, nucleus: false, stressed: false, ..vowel });
+    }
+}
+
+/// One clause of Polish text to phones, with the user's accent entries.
+pub fn process(text: &[char], punct: Punctuation, letter_sounds: bool, user: Option<&Lexicon>) -> Utterance {
     let mut utt = Utterance::default();
     let tokens = tokenize(&cyrillic::to_latin(&compose(text)), &Polish);
     let tokens = join_camel(tokens, syllable_count, |_| false);
@@ -276,18 +289,35 @@ pub fn process(text: &[char], punct: Punctuation, letter_sounds: bool) -> Uttera
     }
 
     // ---- Per-word analysis: phones and stress ----
+    // The phones written w and rz of each word, for the voicing
+    let mut origins: Vec<Vec<u8>> = Vec::with_capacity(words.len());
     for word in &mut words {
         word.explicit_stress = word.marks.iter().any(|&mark| mark & MARK_STRESS != 0);
         word.accent = Accent::Neutral;
         if word.letter_sound {
             phonemize_letter_sound_in(word, &ALPHABET);
+            origins.push(vec![0; word.phones.len()]);
             continue;
         }
-        let phones = phonemize(&word.w, &word.marks);
+        // A word the user's lexicon reads, unless the text marks its stress
+        let reading = user.filter(|_| !word.explicit_stress && !word.letter_name).and_then(|user| user.lookup(&word.w));
+        let phones = match &reading {
+            Some(reading) => phonemize(&reading.letters, &reading.marks),
+            None => phonemize(&word.w, &word.marks),
+        };
         word.phones = phones.phones;
         word.letter = phones.letter;
         word.nuclei = phones.nuclei;
         word.stress = phones.stress;
+        let mut origin = phones.origin;
+        // The name of ę keeps its nasal glide, which a final ę of a word
+        // loses
+        if word.letter_name && word.w == ['ę'] {
+            let letter = word.w.len() - 1;
+            word.add_phone(Ph::Wn, letter, false);
+            origin.push(0);
+        }
+        origins.push(origin);
         // A word without a vowel (w, z) leans on its neighbour
         if word.nuclei.is_empty() {
             word.clitic = true;
@@ -338,6 +368,13 @@ pub fn process(text: &[char], punct: Punctuation, letter_sounds: bool) -> Uttera
             word.prominence = 1;
         }
     }
+
+    // ---- Voicing across the clause ----
+    // A preposition leans on its host and keeps its voicing before a vowel
+    // or sonorant (w oknie, z ojcem)
+    let leans: Vec<bool> =
+        words.iter().map(|word| word.clitic && (words::is_proclitic(&word.w) || word.nuclei.is_empty())).collect();
+    phonemize::assimilate(&mut words, &origins, &leans);
 
     ensure_accent(&mut words);
     finish_utterance(&mut words, punct, words::is_question_word, false, &mut utt);
