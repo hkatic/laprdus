@@ -72,6 +72,11 @@ numbers: what the agreement of a number with its noun needs
   f or c as above, number s or p, cases a string of n g d a i l.
 - prepositions.txt: the prepositions with the cases they take, as SGJP tags
   them (`do<TAB>g`, `w<TAB>al`, `z<TAB>gi`).
+- ordinals.txt: the forms of the ordinals (ORDINAL_LEMMAS: pierwszy to
+  dziewięćdziesiąty, setny to dziewięćsetny, tysięczny, dwutysięczny), as
+  SGJP declines the adjectives: `lemma:number:case:class<TAB>form`, class
+  v, a, m, n, f in the singular and v, o (the others) in the plural; and
+  the months in the nominative and genitive: `month:N:case<TAB>form`.
 - units.txt: the nouns of the units, currencies and scale words a number is
   written with (UNIT_LEMMAS: złoty, grosz, euro, cent, dolar, funt, pens,
   procent, promil, stopień, the units of length, weight, volume, area and
@@ -246,6 +251,15 @@ NUMERAL_LEMMAS = {
     "sześćset", "siedemset", "osiemset", "dziewięćset",
 }
 SCALE_NOUNS = {"tysiąc", "milion", "miliard", "bilion", "biliard", "trylion", "tryliard", "kwadrylion"}
+ORDINAL_LEMMAS = {
+    "pierwszy", "drugi", "trzeci", "czwarty", "piąty", "szósty", "siódmy", "ósmy", "dziewiąty", "dziesiąty",
+    "jedenasty", "dwunasty", "trzynasty", "czternasty", "piętnasty", "szesnasty", "siedemnasty", "osiemnasty",
+    "dziewiętnasty", "dwudziesty", "trzydziesty", "czterdziesty", "pięćdziesiąty", "sześćdziesiąty",
+    "siedemdziesiąty", "osiemdziesiąty", "dziewięćdziesiąty", "setny", "dwusetny", "trzechsetny", "czterechsetny",
+    "pięćsetny", "sześćsetny", "siedemsetny", "osiemsetny", "dziewięćsetny", "tysięczny", "dwutysięczny",
+}
+MONTHS = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień",
+          "październik", "listopad", "grudzień"]
 UNIT_LEMMAS = {
     "złoty", "grosz", "euro", "cent", "dolar", "funt", "pens", "procent", "promil", "stopień", "ar", "hektar",
     "milimetr", "centymetr", "metr", "kilometr", "miligram", "gram", "dekagram", "kilogram", "tona", "mililitr",
@@ -272,6 +286,8 @@ def numbers(dump, out_dir):
     prepositions = collections.defaultdict(set)
     units = collections.defaultdict(set)
     unit_classes = collections.defaultdict(set)
+    ordinals = collections.defaultdict(set)
+    months = collections.defaultdict(set)
     with open(dump, encoding="utf-8") as lines:
         for line in lines:
             if line.startswith("#"):
@@ -307,6 +323,22 @@ def numbers(dump, out_dir):
                 for case in tag[2].split("."):
                     if case in CASES:
                         numerals[f"{lemma}:{tag[1]}:{case}"].add((form, slots))
+            if tag[0] == "adj" and lemma in ORDINAL_LEMMAS and kind in ("", "A") and len(tag) > 3:
+                for case in tag[2].split("."):
+                    if case not in CASES:
+                        continue
+                    for gender in tag[3].split("."):
+                        if tag[1] == "sg":
+                            klass = noun_class(gender, "")
+                        else:
+                            klass = "v" if gender == "m1" else "o"
+                        if klass:
+                            ordinals[f"{lemma}:{tag[1]}:{case}:{klass}"].add((form, slots))
+            # The month, not the insect (czerwiec:Sm3, not :Sm2)
+            if tag[0] == "subst" and lemma in MONTHS and tag[1] == "sg" and kind in ("", "S", "Sm3"):
+                for case in tag[2].split("."):
+                    if case in ("nom", "gen"):
+                        months[f"month:{MONTHS.index(lemma) + 1}:{case}"].add((form, slots))
             # The nouns of the units (złoty the noun, not the adjective)
             if tag[0] == "subst" and lemma in UNIT_LEMMAS and kind in ("", "S") or (
                     tag[0] == "subst" and lemma in UNIT_LEMMAS and kind.startswith("S")):
@@ -352,6 +384,9 @@ def numbers(dump, out_dir):
     rows = sorted(f"{form}\t{''.join(c for c in 'ngdail' if c in cases)}" for form, cases in prepositions.items())
     write(out / "prepositions.txt", rows)
     print(f"prepositions: {len(rows)}")
+    rows = [f"{key}\t{best(forms)}" for key, forms in list(ordinals.items()) + list(months.items())]
+    write(out / "ordinals.txt", sorted(rows))
+    print(f"ordinals: {len(rows)} forms")
     rows = [f"{key}\t{best(forms)}" for key, forms in units.items()]
     rows += [f"{lemma}\t{min(classes)}" for lemma, classes in unit_classes.items()]
     write(out / "units.txt", sorted(rows))

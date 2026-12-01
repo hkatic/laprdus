@@ -487,6 +487,57 @@ fn the_numerals_agree_with_their_nouns() {
     assert!(!reader.convert_numbers("123 456 789").contains("milion"));
 }
 
+/// Ordinals, dates, years, hours and telephone numbers (the ordinals as SGJP
+/// declines them; the tens and ones declining, the hundreds and thousands
+/// before them cardinals, as Wielki słownik poprawnej polszczyzny PWN has it;
+/// the hour as the feminine ordinal of godzina; the national numbers of nine
+/// digits)
+#[test]
+fn ordinals_dates_hours_and_telephone_numbers() {
+    let reader = NumberReader::new(Language::Polish);
+    let plain = |text: &str| {
+        reader
+            .convert_numbers(text)
+            .replace(crate::text::marks::MINOR_BREAK_MARK, "")
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    for (text, expected) in [
+        // An ordinal with a period before a noun, in its gender and case
+        ("3. miejsce", "trzecie miejsce"),
+        ("2. klasa", "druga klasa"),
+        ("w 21. wieku", "w dwudziestym pierwszym wieku"),
+        ("na 1. miejscu", "na pierwszym miejscu"),
+        // Hours: the feminine ordinal in the preposition's case
+        ("12:30", "dwunasta trzydzieści"),
+        ("o 7:30", "o siódmej trzydzieści"),
+        ("o 15:00", "o piętnastej"),
+        ("od 8:00 do 16:30", "od ósmej do szesnastej trzydzieści"),
+        ("o 8.30", "o ósmej trzydzieści"),
+        ("przed 10:00", "przed dziesiątą"),
+        // Dates: the day and the year ordinals in the genitive, the month by
+        // name; the nominative where the sentence names the day
+        ("1.12.2026", "pierwszego grudnia dwa tysiące dwudziestego szóstego"),
+        ("1 grudnia 2026 r.", "pierwszego grudnia dwa tysiące dwudziestego szóstego roku"),
+        ("Dziś jest 1 grudnia", "Dziś jest pierwszy grudnia"),
+        ("od 1 do 5 grudnia", "od pierwszego do piątego grudnia"),
+        // Years and decades
+        ("w 2026 r.", "w dwa tysiące dwudziestym szóstym roku"),
+        ("od 2020 roku", "od dwa tysiące dwudziestego roku"),
+        ("w roku 1989", "w roku tysiąc dziewięćset osiemdziesiątym dziewiątym"),
+        ("do 2000 r.", "do dwutysięcznego roku"),
+        ("lata 90.", "lata dziewięćdziesiąte."),
+        ("w latach 80. ubiegłego wieku", "w latach osiemdziesiątych ubiegłego wieku"),
+        // Telephone numbers, in their groups with the comma pause
+        ("123 456 789", "sto dwadzieścia trzy, czterysta pięćdziesiąt sześć, siedemset osiemdziesiąt dziewięć"),
+        ("123-456-789", "sto dwadzieścia trzy, czterysta pięćdziesiąt sześć, siedemset osiemdziesiąt dziewięć"),
+        ("22 123 45 67", "dwadzieścia dwa, sto dwadzieścia trzy, czterdzieści pięć, sześćdziesiąt siedem"),
+    ] {
+        assert_eq!(plain(text), expected, "{text}");
+    }
+}
+
 /// The phones of a clause as text: words apart, ' before a stressed nucleus.
 fn phones_of(utterance: &Utterance) -> String {
     const NAMES: [&str; Ph::COUNT] = [
@@ -598,6 +649,7 @@ fn the_tables_are_sorted() {
         ("nouns", include_str!("tables/nouns.txt")),
         ("prepositions", include_str!("tables/prepositions.txt")),
         ("units", include_str!("tables/units.txt")),
+        ("ordinals", include_str!("tables/ordinals.txt")),
     ] {
         assert!(table.ends_with('\n') && !table.contains('\r'), "{name}");
         let lines: Vec<&str> = table.lines().collect();

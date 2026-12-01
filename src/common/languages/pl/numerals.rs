@@ -19,6 +19,50 @@ static FORMS: &str = include_str!("tables/numerals.txt");
 /// The forms and classes of the nouns of units and currencies (the same).
 static UNIT_FORMS: &str = include_str!("tables/units.txt");
 
+/// The forms of the ordinals and the months (the same).
+static ORDINAL_FORMS: &str = include_str!("tables/ordinals.txt");
+
+/// The ordinals by the digit they stand for: the ones, the teens from
+/// dziesiąty, the tens, the hundreds.
+const ORDINAL_ONES: [&str; 10] =
+    ["", "pierwszy", "drugi", "trzeci", "czwarty", "piąty", "szósty", "siódmy", "ósmy", "dziewiąty"];
+const ORDINAL_TEENS: [&str; 10] = [
+    "dziesiąty",
+    "jedenasty",
+    "dwunasty",
+    "trzynasty",
+    "czternasty",
+    "piętnasty",
+    "szesnasty",
+    "siedemnasty",
+    "osiemnasty",
+    "dziewiętnasty",
+];
+const ORDINAL_TENS: [&str; 10] = [
+    "",
+    "",
+    "dwudziesty",
+    "trzydziesty",
+    "czterdziesty",
+    "pięćdziesiąty",
+    "sześćdziesiąty",
+    "siedemdziesiąty",
+    "osiemdziesiąty",
+    "dziewięćdziesiąty",
+];
+const ORDINAL_HUNDREDS: [&str; 10] = [
+    "",
+    "setny",
+    "dwusetny",
+    "trzechsetny",
+    "czterechsetny",
+    "pięćsetny",
+    "sześćsetny",
+    "siedemsetny",
+    "osiemsetny",
+    "dziewięćsetny",
+];
+
 /// The signs and abbreviations of units and currencies after a number, with
 /// their nouns: the Polish currencies and the units of measure and weight as
 /// the Rada Języka Polskiego writes them (Zasady pisowni i interpunkcji
@@ -518,11 +562,317 @@ fn grouped(t: Text, i: usize) -> Option<(String, usize)> {
         end += space + 3;
         groups += 1;
     }
+    // Not a landline number (22 123 45 67), whose groups after the first
+    // three are shorter
+    let space = group_space(t, end);
+    if space > 0 && t.is_digit(end + space) && t.digits_end(end + space) - (end + space) < 3 {
+        return None;
+    }
     // Not a group glued to a decimal point or another separator
     (groups > 1 && !matches!(t.at(end), b'.' | b':' | b'/' | b'-')
         || groups > 1 && t.at(end) == b'.' && !t.is_digit(end + 1))
     .then_some((digits, end))
     .filter(|(digits, _)| !(groups == 3 && digits.len() == 9 && first - i == 3))
+}
+
+/// The form of an ordinal in a case, class and number.
+fn ordinal_form(lemma: &str, case: Case, class: Class, plural: bool) -> Option<&'static str> {
+    let klass = match (plural, class) {
+        (true, Class::Personal) => "v",
+        (true, _) => "o",
+        (false, Class::Personal) => "v",
+        (false, Class::Animate) => "a",
+        (false, Class::Inanimate) => "m",
+        (false, Class::Neuter | Class::Collective) => "n",
+        (false, Class::Feminine) => "f",
+    };
+    let number = if plural { "pl" } else { "sg" };
+    table::lookup(ORDINAL_FORMS, &format!("{lemma}:{number}:{}:{klass}", case.key()))
+}
+
+/// A number as an ordinal in a case, class and number: the tens and the ones
+/// decline, the hundreds and thousands before them stay cardinals (tysiąc
+/// dziewięćset osiemdziesiątego dziewiątego, dwa tysiące dwudziestym
+/// szóstym), a round number is one word (setny, dwusetny, tysięczny,
+/// dwutysięczny) (Wielki słownik poprawnej polszczyzny PWN; the forms of
+/// SGJP). `None` for 0 and for the round thousands above 2000.
+pub(crate) fn ordinal(r: &NumberReader, digits: &str, case: Case, class: Class, plural: bool) -> Option<String> {
+    let clean = strip_zeros(digits);
+    if clean == "0" || clean.is_empty() || !clean.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let split = clean.len().saturating_sub(3);
+    let (high, low) = (&clean[..split], &clean[split..]);
+    let low = format!("{low:0>3}");
+    let digit = |k: usize| usize::from(low.as_bytes()[k] - b'0');
+    let (hundreds, tens, ones) = (digit(0), digit(1), digit(2));
+    let declined = |lemma: &str| ordinal_form(lemma, case, class, plural).map(str::to_owned);
+    let mut words = Vec::new();
+    if !high.is_empty() && strip_zeros(high) != "0" {
+        if hundreds == 0 && tens == 0 && ones == 0 {
+            return match strip_zeros(high) {
+                "1" => declined("tysięczny"),
+                "2" => declined("dwutysięczny"),
+                _ => None,
+            };
+        }
+        words.push(r.number_to_words(&format!("{high}000")));
+    }
+    if tens == 0 && ones == 0 {
+        words.push(declined(ORDINAL_HUNDREDS[hundreds])?);
+    } else {
+        if hundreds > 0 {
+            words.push(NUMERALS.hundreds[hundreds].to_owned());
+        }
+        if tens == 1 {
+            words.push(declined(ORDINAL_TEENS[ones])?);
+        } else {
+            if tens > 1 {
+                words.push(declined(ORDINAL_TENS[tens])?);
+            }
+            if ones > 0 {
+                words.push(declined(ORDINAL_ONES[ones])?);
+            }
+        }
+    }
+    Some(words.join(" "))
+}
+
+/// The name of a month (1 to 12) in the nominative or genitive.
+fn month_name(month: usize, genitive: bool) -> Option<&'static str> {
+    table::lookup(ORDINAL_FORMS, &format!("month:{month}:{}", if genitive { "gen" } else { "nom" }))
+}
+
+/// Whether a word is the genitive of a month's name (1 grudnia).
+fn is_month_genitive(word: &str) -> bool {
+    (1..=12).any(|month| month_name(month, true) == Some(word))
+}
+
+/// The words before a date that name the day, after which the day is in the
+/// nominative (Dziś jest pierwszy grudnia); elsewhere a date is in the
+/// genitive (pierwszego grudnia, dnia pierwszego grudnia).
+const NAMING_THE_DAY: &[&str] = &["jest", "był", "była", "będzie", "to", "dziś", "dzisiaj", "jutro", "wczoraj"];
+
+/// The case of a day or an hour by the preposition before it: o, po, w,
+/// przy the locative (o siódmej, po pierwszym), od, do, około, koło, z, u
+/// the genitive (od ósmej, do pierwszego), przed, między, za, nad, pod the
+/// instrumental (przed dziesiątą), na the accusative (na siódmą), the
+/// nominative otherwise.
+fn time_case(word: &str) -> Case {
+    match word {
+        "o" | "po" | "w" | "we" | "przy" => Case::Locative,
+        "od" | "do" | "około" | "koło" | "z" | "ze" | "u" | "sprzed" | "spod" => Case::Genitive,
+        "przed" | "między" | "pomiędzy" | "za" | "nad" | "pod" => Case::Instrumental,
+        "na" => Case::Accusative,
+        _ => Case::Nominative,
+    }
+}
+
+/// A clock time at `i` (12:30, 7:05:20, and 8.30 after o, od, do, po, przed,
+/// około, godz.): the hour as the feminine ordinal of the godzina it counts,
+/// in the case of the preposition before it, the minutes and seconds as
+/// numbers, :00 left unsaid (o siódmej, dwunasta trzydzieści, od ósmej do
+/// szesnastej trzydzieści).
+fn clock_time(r: &NumberReader, t: Text, i: usize, prev: &str) -> Option<(String, usize)> {
+    let (end, groups) = match t.parse_time(i) {
+        Some((end, groups)) => (end, groups),
+        None => {
+            const BEFORE_TIME: &[&str] = &["o", "od", "do", "po", "przed", "około", "godz", "godzina", "godzinie"];
+            let hour_end = t.digits_end(i);
+            if !BEFORE_TIME.contains(&prev)
+                || hour_end - i > 2
+                || t.at(hour_end) != b'.'
+                || t.digits_end(hour_end + 1) != hour_end + 3
+                || t.is_digit(hour_end + 3)
+            {
+                return None;
+            }
+            (hour_end + 3, vec![t.str(i, hour_end), t.str(hour_end + 1, hour_end + 3)])
+        }
+    };
+    let hour = strip_zeros(groups[0]);
+    let value: u32 = hour.parse().ok()?;
+    if value > 24 || groups.iter().skip(1).any(|group| group.parse::<u32>().map_or(true, |v| v > 59)) {
+        return None;
+    }
+    let case = time_case(prev);
+    let mut parts =
+        vec![if value == 0 { r.zero_word().to_owned() } else { ordinal(r, hour, case, Class::Feminine, false)? }];
+    let rest: Vec<&str> = groups[1..].to_vec();
+    if !rest.iter().all(|group| strip_zeros(group) == "0") {
+        parts.extend(rest.iter().map(|group| r.digit_group_to_words(group)));
+    }
+    Some((join_parts(parts), end))
+}
+
+/// A date at `i`: the day as an ordinal in the genitive (in the nominative
+/// where the sentence names the day), the month by its name in the genitive,
+/// the year as an ordinal in the genitive, and r. after it as roku
+/// (pierwszego grudnia dwa tysiące dwudziestego szóstego roku; Dziś jest
+/// pierwszy grudnia).
+fn date(r: &NumberReader, t: Text, i: usize, prev: &str) -> Option<(String, usize)> {
+    let (end, groups) = t.parse_date(i)?;
+    let month: usize = strip_zeros(groups[1]).parse().ok()?;
+    let case = if NAMING_THE_DAY.contains(&prev) { Case::Nominative } else { Case::Genitive };
+    let mut words = vec![ordinal(r, groups[0], case, Class::Inanimate, false)?, month_name(month, true)?.to_owned()];
+    let mut stop = end;
+    if !groups[2].is_empty() {
+        words.push(ordinal(r, groups[2], Case::Genitive, Class::Inanimate, false)?);
+        if let Some(after) = year_abbreviation(t, end) {
+            words.push("roku".to_owned());
+            stop = after;
+        }
+    }
+    Some((join_parts(words), stop))
+}
+
+/// A day before the genitive of a month's name, as the masculine ordinal in
+/// the genitive (1 grudnia pierwszego grudnia), in the nominative where the
+/// sentence names the day (Dziś jest 1 grudnia), after a preposition in its
+/// case (od 1 do 5 grudnia, do 5 grudnia, po 15 marca).
+fn day_before_month(r: &NumberReader, t: Text, i: usize, prev: &str) -> Option<(String, usize)> {
+    let end = t.digits_end(i);
+    let day: u32 = t.str(i, end).parse().ok()?;
+    if !(1..=31).contains(&day) || end - i > 2 {
+        return None;
+    }
+    let next = t.next_word(end);
+    let mut month = next.word.to_lowercase();
+    // od 1 do 5 grudnia: the first day before the second
+    if !is_month_genitive(&month) && ["do", "i", "lub", "albo"].contains(&month.as_str()) {
+        let second = t.next_word(next.end);
+        if t.is_digit(second.begin) {
+            month = t.next_word(t.digits_end(second.begin)).word.to_lowercase();
+        }
+    }
+    if !is_month_genitive(&month) {
+        return None;
+    }
+    let case = match time_case(prev) {
+        Case::Nominative if NAMING_THE_DAY.contains(&prev) => Case::Nominative,
+        Case::Nominative => Case::Genitive,
+        case => case,
+    };
+    Some((ordinal(r, t.str(i, end), case, Class::Inanimate, false)?, end))
+}
+
+/// The end of "r." (rok) after a year at `end`.
+fn year_abbreviation(t: Text, end: usize) -> Option<usize> {
+    let at = t.skip_spaces(end);
+    (t.has(at, "r.") && !t.at(at + 2).is_ascii_alphanumeric()).then_some(at + 2)
+}
+
+/// The forms of rok (nominative, genitive, dative, accusative,
+/// instrumental, locative).
+const ROK: [&str; 6] = ["rok", "roku", "rokowi", "rok", "rokiem", "roku"];
+
+/// A year: a number followed by r. or a form of rok, or after a month's
+/// genitive or after rok, as the masculine ordinal in its case (w 2026 r. w
+/// dwa tysiące dwudziestym szóstym roku, od 2020 roku od dwa tysiące
+/// dwudziestego roku, 1 grudnia 2026, w roku 2026).
+fn year(r: &NumberReader, t: Text, i: usize, prev: &str, preposition: &str) -> Option<(String, usize)> {
+    let end = t.digits_end(i);
+    if end - i > 4 || t.at(end) == b',' || t.at(end) == b'.' && t.is_digit(end + 1) {
+        return None;
+    }
+    let next_word = t.next_word(end).word.to_lowercase();
+    if let Some(after) = year_abbreviation(t, end) {
+        let case = if is_month_genitive(prev) { Case::Genitive } else { time_case(preposition) };
+        let words = ordinal(r, t.str(i, end), case, Class::Inanimate, false)?;
+        return Some((format!("{words} {}", ROK[case as usize]), after));
+    }
+    let case = if let Some(k) = ["rok", "roku", "rokowi", "rokiem"].iter().position(|&form| form == next_word) {
+        match k {
+            1 if time_case(preposition) == Case::Locative => Case::Locative,
+            1 => Case::Genitive,
+            2 => Case::Dative,
+            3 => Case::Instrumental,
+            _ => time_case(preposition),
+        }
+    } else if is_month_genitive(prev) {
+        Case::Genitive
+    } else if prev == "roku" || prev == "rok" {
+        if prev == "roku" && time_case(preposition) != Case::Locative { Case::Genitive } else { time_case(preposition) }
+    } else {
+        return None;
+    };
+    Some((ordinal(r, t.str(i, end), case, Class::Inanimate, false)?, end))
+}
+
+/// The decades: the number with a period after lata, lat, latach, latami as
+/// the plural ordinal in that word's case (lata dziewięćdziesiąte, w latach
+/// dziewięćdziesiątych).
+fn decade(r: &NumberReader, t: Text, i: usize, prev: &str) -> Option<(String, usize)> {
+    let case = match prev {
+        "lata" => Case::Nominative,
+        "lat" => Case::Genitive,
+        "latom" => Case::Dative,
+        "latami" => Case::Instrumental,
+        "latach" => Case::Locative,
+        _ => return None,
+    };
+    let end = t.digits_end(i);
+    if t.at(end) != b'.' || t.is_digit(end + 1) {
+        return None;
+    }
+    let words = ordinal(r, t.str(i, end), case, Class::Inanimate, true)?;
+    // The period is the ordinal's when the sentence goes on in small letters
+    let after = t.skip_spaces(end + 1);
+    let stop = if after < t.len() && t.lowercase_at(after) { end + 1 } else { end };
+    Some((words, stop))
+}
+
+/// A Polish telephone number of nine digits, written together or in groups
+/// of three (123 456 789, 123-456-789; the national numbers of the plan of
+/// the Urząd Komunikacji Elektronicznej have nine digits), or a landline
+/// number written 22 123 45 67, read in its groups with the comma pause
+/// between them; not when a noun it counts follows.
+fn telephone(r: &NumberReader, t: Text, i: usize) -> Option<(String, usize)> {
+    let mut groups = vec![(i, t.digits_end(i))];
+    // A landline number: the area code of two digits and seven in groups of
+    // three, two and two (22 123 45 67)
+    if groups.len() == 1 && groups[0].1 - groups[0].0 == 2 {
+        let mut pos = groups[0].1;
+        let mut landline = vec![groups[0]];
+        for size in [3, 2, 2] {
+            if t.at(pos) != b' ' || !t.is_digit(pos + 1) || t.digits_end(pos + 1) != pos + 1 + size {
+                break;
+            }
+            landline.push((pos + 1, pos + 1 + size));
+            pos += 1 + size;
+        }
+        if landline.len() == 4 && !t.is_digit(pos) {
+            let parts: Vec<String> = landline.iter().map(|&(a, b)| r.digit_group_to_words(t.str(a, b))).collect();
+            return Some((parts.join(", "), pos));
+        }
+    }
+    while groups.len() < 3 {
+        let (_, end) = *groups.last()?;
+        if !matches!(t.at(end), b' ' | b'-')
+            || t.digits_end(end + 1) != end + 4
+            || end + 1 >= t.len()
+            || !t.is_digit(end + 1)
+        {
+            break;
+        }
+        groups.push((end + 1, end + 4));
+    }
+    let end = groups.last()?.1;
+    let digits: String = groups.iter().map(|&(a, b)| t.str(a, b)).collect();
+    let shape = match groups.len() {
+        1 => digits.len() == 9,
+        3 => groups.iter().all(|&(a, b)| b - a == 3),
+        _ => false,
+    };
+    if !shape || t.is_digit(end) || matches!(t.at(end), b',' | b'.' | b'-') && t.is_digit(end + 1) {
+        return None;
+    }
+    let next = t.next_word(end).word.to_lowercase();
+    if !nouns::analyses(&next).is_empty() || sign_at(t, t.skip_spaces(end), UNIT_SIGNS).is_some() {
+        return None;
+    }
+    let parts: Vec<String> = (0..3).map(|k| r.number_to_words(&digits[3 * k..3 * k + 3])).collect();
+    Some((parts.join(", "), end))
 }
 
 /// How Polish reads numbers, as the number converter asks.
@@ -554,6 +904,24 @@ impl Grammar for Numbers {
     fn number_at(&self, r: &NumberReader, t: Text, i: usize, out: &mut Out) -> Option<usize> {
         if i > 0 && (t.is_digit(i - 1) || matches!(t.at(i - 1), b'.' | b',' | b':' | b'/' | b'-')) {
             return None;
+        }
+        // The times, dates, years and decades, and the telephone numbers
+        let prev = t.prev_word(i);
+        let prev_word = prev.word.to_lowercase();
+        let preposition = if nouns::preposition_cases(&prev_word).is_some() {
+            prev_word.clone()
+        } else {
+            t.prev_word(prev.begin).word.to_lowercase()
+        };
+        let found = clock_time(r, t, i, &prev_word)
+            .or_else(|| date(r, t, i, &prev_word))
+            .or_else(|| day_before_month(r, t, i, &prev_word))
+            .or_else(|| year(r, t, i, &prev_word, &preposition))
+            .or_else(|| decade(r, t, i, &prev_word))
+            .or_else(|| telephone(r, t, i));
+        if let Some((words, end)) = found {
+            out.push_str(&words);
+            return Some(end);
         }
         let (digits, end) = match grouped(t, i) {
             Some(found) => found,
@@ -653,12 +1021,38 @@ impl Grammar for Numbers {
         }
     }
 
-    fn ordinal_before(&self, _r: &NumberReader, _t: Text, _start: usize, _end: usize, _after: usize) -> String {
-        String::new()
+    /// A number with a period before a word in small letters is an ordinal
+    /// in the gender, number and case of the noun, and of the preposition
+    /// before it (3. miejsce trzecie miejsce, w 21. wieku w dwudziestym
+    /// pierwszym wieku, 2. klasa druga klasa).
+    fn ordinal_before(&self, r: &NumberReader, t: Text, start: usize, end: usize, after: usize) -> String {
+        let digits = t.str(start, end);
+        let noun = t.next_word(after).word.to_lowercase();
+        let preposition = nouns::preposition_cases(&t.prev_word(start).word.to_lowercase());
+        let analyses = nouns::analyses(&noun);
+        let chosen = analyses.iter().find_map(|analysis| {
+            Case::ALL
+                .into_iter()
+                .find(|&case| analysis.cases.has(case) && preposition.is_none_or(|cases| cases.has(case)))
+                .map(|case| (case, analysis.class, analysis.plural))
+        });
+        let (case, class, plural) = chosen.unwrap_or((Case::Nominative, Class::Inanimate, false));
+        ordinal(r, digits, case, class, plural).unwrap_or_default()
     }
 
+    /// A date read without its separators: the day and the year as ordinals
+    /// in the genitive, the month by its name (pierwszego grudnia dwa
+    /// tysiące dwudziestego szóstego).
     fn date_to_words(&self, r: &NumberReader, groups: &[&str; 3]) -> String {
-        join_parts(groups.iter().map(|group| r.number_to_words(group)))
+        let month = strip_zeros(groups[1]).parse::<usize>().ok().and_then(|month| month_name(month, true));
+        let day = ordinal(r, groups[0], Case::Genitive, Class::Inanimate, false);
+        let year = ordinal(r, groups[2], Case::Genitive, Class::Inanimate, false);
+        match (day, month, year) {
+            (Some(day), Some(month), year) => {
+                join_parts([Some(day), Some(month.to_owned()), year].into_iter().flatten())
+            }
+            _ => join_parts(groups.iter().map(|group| r.number_to_words(group))),
+        }
     }
 
     /// An amount in euros or dollars, in the case the preposition before it
