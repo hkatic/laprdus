@@ -6,6 +6,25 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Voices by language (2026-12-01)
+
+The maintainer's request of 2026-12-01 changes the rule "every voice speaks every language". The formant voices are named per language (zvonko: Zvonko hr, Milorad sr, Senad bs, Boštjan sl; stojan: Krešimir hr, Stojan sr, Enes bs, Matjaž sl; mirsad: Ante hr, Aleksandar sr, Mirsad bs, Jernej sl; Polish on `lang-pl`: Janusz, Franciszek, Piotr); Josip, Vlado, Detence, Baba and Đedo speak hr, sr and bs only; the singing presets stay in every language with one name. A recorded voice asked for a language it does not speak is stood in for by Zvonko for that stretch; an explicit change of language in a settings screen switches the voice to Zvonko. It goes on `beta` by the maintainer's decision, although `beta` takes fixes only, and is merged into `dev` and `lang-pl` afterwards. In order:
+
+1. [ ] Engine: names per language, the languages of a voice, Zvonko standing in
+2. [ ] C API: a voice's name in a language, whether it speaks it, the voice speaking now
+3. [ ] CLI and Speech Dispatcher: the voices of each language with their names
+4. [ ] SAPI5: one token per voice and language ("Laprdus Krešimir - Croatian", 67 tokens), written by the driver's registration
+5. [ ] Configurator: no voice choice (SAPI5 programs choose the voice by token)
+6. [ ] NVDA: the voice list follows the Language setting at once
+7. [ ] Android: the voice list follows the language; 67 system voices
+8. [ ] Apple: the same (built by CI only)
+9. [ ] Manuals and documents
+10. [ ] The full local rebuild
+11. [ ] Merge `beta` into `dev` and `dev` into `lang-pl`; Polish names, the recorded voices left out of Polish
+
+Questions:
+- With 13 to 18 tokens per language, which token does SAPI pick on a `<lang>` tag? Zvonko's are listed first and marked `VendorPreferred`; to be checked by hand after installing.
+
 ## The round of 2026-11-26
 
 In the order the maintainer asked for:
