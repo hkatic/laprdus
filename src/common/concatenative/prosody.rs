@@ -88,6 +88,14 @@ pub fn unit_for(ph: Ph) -> Option<Sound> {
         Ph::Sh | Ph::Sj => Sound::Sh,
         Ph::Zh | Ph::Zj => Sound::Zh,
         Ph::H | Ph::Gh => Sound::H,
+        // Polish: y on the recorded i, the nasal glides on u and j, ś, ź and
+        // dz on š, ž and c, until they have units of their own
+        Ph::Y => Sound::I,
+        Ph::Wn => Sound::U,
+        Ph::Jn => Sound::J,
+        Ph::SoftS => Sound::Sh,
+        Ph::SoftZ => Sound::Zh,
+        Ph::DzPl => Sound::C,
     })
 }
 

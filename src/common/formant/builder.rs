@@ -675,7 +675,7 @@ impl<'a> ClauseBuilder<'a> {
         let shift = match ph {
             Ph::Ch | Ph::Dzh => voice.hard_palatal_shift * voice.hard_affricate_shift,
             Ph::Sh | Ph::Zh => voice.hard_palatal_shift,
-            Ph::Tj | Ph::Dj | Ph::Sj | Ph::Zj => voice.soft_palatal_shift,
+            Ph::Tj | Ph::Dj | Ph::Sj | Ph::Zj | Ph::SoftS | Ph::SoftZ => voice.soft_palatal_shift,
             _ => 1.0,
         };
         for f in &mut spec.f {
@@ -771,6 +771,11 @@ impl<'a> ClauseBuilder<'a> {
                     if noise.is_some() {
                         seg.af = def.af;
                         seg.noise = noise;
+                    }
+                    // The Polish nasal glides: the nose open as for a nasal
+                    // consonant (wąs, gęsty, koński)
+                    if matches!(p.ph, Ph::Wn | Ph::Jn) {
+                        seg.nasal = 1.0;
                     }
                     // Right after a stop or affricate the release already
                     // marks the boundary, and at a fast rate the burst ran
@@ -1060,12 +1065,13 @@ impl<'a> ClauseBuilder<'a> {
                         // friction of his s and š. Now the friction is 3 dB (z) and
                         // 2 dB (ž) under the voiceless partner's, 5-6 dB over v's,
                         // and the voicing is that of the voiced affricates' release.
-                        // The palatal ʑ and the velar ɣ are as they were.
-                        let sibilant = matches!(p.ph, Ph::Z | Ph::Zh);
+                        // The palatal ʑ and the velar ɣ are as they were. The
+                        // Polish ź is a sibilant with the friction of ž.
+                        let sibilant = matches!(p.ph, Ph::Z | Ph::Zh | Ph::SoftZ);
                         seg.av = if sibilant { VOICED_SIBILANT_AV } else { 0.42 };
                         let share = match p.ph {
                             Ph::Z => Z_FRICTION,
-                            Ph::Zh => ZH_FRICTION,
+                            Ph::Zh | Ph::SoftZ => ZH_FRICTION,
                             _ => 0.50,
                         };
                         seg.af = def.af * share * strength;

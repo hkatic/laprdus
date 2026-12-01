@@ -92,10 +92,25 @@ pub enum Ph {
     H,
     /// h before a voiced obstruent [ɣ].
     Gh,
+    /// Polish y [ɨ].
+    Y,
+    /// The nasal glide [w̃] of the Polish ą and ę before a fricative.
+    Wn,
+    /// The nasal glide [j̃] of the Polish ń before a fricative, and of ą and
+    /// ę before ś and ź.
+    Jn,
+    /// Polish ś [ɕ]. A phone of its own, so that it can change without
+    /// changing the ś of Croatian, Serbian and Bosnian (`Sj`).
+    SoftS,
+    /// Polish ź [ʑ] (as `SoftS` is to `Sj`, to `Zj`).
+    SoftZ,
+    /// Polish dz [dz] (as `SoftS` is to `Sj`, to `Dz`, the c before a voiced
+    /// obstruent).
+    DzPl,
 }
 
 impl Ph {
-    pub const COUNT: usize = Ph::Gh as usize + 1;
+    pub const COUNT: usize = Ph::DzPl as usize + 1;
 
     /// Acoustic definition of the phone.
     pub fn def(self) -> &'static PhDef {
@@ -371,6 +386,18 @@ const fn table() -> [PhDef; Ph::COUNT] {
         ..vowel([500.0, 1380.0, 2500.0, 3450.0], [100.0, 120.0, 160.0], 0.86, 52.0)
     };
 
+    // ---- Polish ----
+    // y [ɨ], a close central vowel, has a higher F1 and a lower F2 than i in
+    // both studies at hand: Jassem (1992, Archives of Acoustics 17/2, table 1,
+    // isolated vowels of 8 men and 2 women) i 190-270 / 2100-2200, ɨ 260-370
+    // / 1700-2300 Hz; Nowak (2006, Vowel reduction in Polish, tables 5.1.1 and
+    // 6.1.1, connected speech, the means of the two men) i 344 / 2041, ɨ 417 /
+    // 1603 Hz, ɨ the shortest vowel with i (figure 4.3.2.1). From the I of
+    // this table (290 / 2150) by those differences, inside Jassem's ranges.
+    // F3 and F4 are in neither study: those of E, the vowel whose F2 is
+    // nearest, until measured.
+    t[Ph::Y as usize] = vowel([365.0, 1750.0, 2480.0, 3550.0], [85.0, 115.0, 160.0], 0.84, 66.0);
+
     // ---- Glides and liquids ----
     // /j/ is a true constriction, not a weak /i/: F1 low (250-300 Hz in
     // synthesizer A and in the recordings at a word start), F2 about 2000 Hz
@@ -383,6 +410,7 @@ const fn table() -> [PhDef; Ph::COUNT] {
         f4: 3600.0,
         ..sonorant(Glide, [270.0, 2150.0, 3050.0], [60.0, 110.0, 180.0], 0.88, 58.0, 0.20, 48.0, 3, 0.18)
     };
+    t[Ph::Jn as usize] = t[Ph::J as usize];
     // /v/ is labiodental: a weak, dull murmur with some friction, as in the
     // classic synthesizers (synthesizer A's v carries flat noise up to 5 kHz,
     // synthesizer C's is a voiced fricative). Without the friction, and with
@@ -410,6 +438,10 @@ const fn table() -> [PhDef; Ph::COUNT] {
         f4: 3300.0,
         ..sonorant(Glide, [300.0, 720.0, 2250.0], [70.0, 110.0, 170.0], 0.82, 56.0, 0.25, 50.0, 3, 0.10)
     };
+    // The Polish nasal glides [w̃] and [j̃] (the ą and ę of wąs, gęsty, the ń
+    // of koński) start as W and J: the builder couples the nose to them as
+    // to a nasal consonant.
+    t[Ph::Wn as usize] = t[Ph::W as usize];
     // /l/: clearly louder than /v/, visible F2 and F3. It is a dark l: F2
     // stays low whatever the vowels around it (recorded 1150-1300 Hz next to e
     // and i, 1000-1100 Hz next to o and u). With more colour from the vowels
@@ -604,6 +636,9 @@ const fn table() -> [PhDef; Ph::COUNT] {
         SJ_NOISE,
         0.0,
     );
+    // Polish ś and ź start as the ś and ź of the other languages.
+    t[Ph::SoftS as usize] = t[Ph::Sj as usize];
+    t[Ph::SoftZ as usize] = t[Ph::Zj as usize];
 
     // Velar fricative: aspiration and friction shaped by the neighbouring
     // vowel's formants. h was af 0.06, ah 0.30 until the match to the
@@ -641,6 +676,8 @@ const fn table() -> [PhDef; Ph::COUNT] {
     );
     t[Ph::Dz as usize] =
         with_noise(obstruent(Affricate, true, [230.0, 1650.0, 2650.0], c, 80.0, 44.0, 8), 0.34, [0.0; 3], C_NOISE, 0.0);
+    // Polish dz starts as the dz of the other languages.
+    t[Ph::DzPl as usize] = t[Ph::Dz as usize];
 
     // The friction of č/dž and ć/đ sits about 200 Hz below that of š and [ɕ]:
     // measured on recordings the affricates' centroids are lower than the

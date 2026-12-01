@@ -891,14 +891,13 @@ fn polish_letters_are_spelled_as_polish_letters() {
     // sounds of their own, not the letters the other languages fold them to
     // (ł to l, ż to ž, ó to o), and w and y are letters with a name and a
     // sound; spelled alone and in a word, small and capital. Where two
-    // letters sound alike today (ż and ž, y and i, ę and e), they are not
-    // compared
+    // letters sound alike today (ż and ž, ę and e), they are not compared
     let mut zvonko = Speaker::new("zvonko");
     assert!(zvonko.set_language("pl"));
     let mut failures = Failures::new();
     for (mode, differ) in [
         (SpellingMode::LetterNames, &["ą", "ó", "ł", "ń", "ś", "ź", "ż", "w", "y"][..]),
-        (SpellingMode::LetterSounds, &["ą", "ó", "ł", "ń", "ś", "ź", "w"][..]),
+        (SpellingMode::LetterSounds, &["ą", "ó", "ł", "ń", "ś", "ź", "w", "y"][..]),
     ] {
         zvonko.set_spelling_mode(mode);
         for (letter, folded) in [
@@ -933,6 +932,20 @@ fn polish_letters_are_spelled_as_polish_letters() {
     // ... also when the letter is written with a combining mark
     failures.check(zvonko.say("duże Z\u{307}") == announced, || "duże Z\u{307} is not duże Ż".to_owned());
     failures.check(zvonko.spell("Z\u{307}") == zvonko.spell("Ż"), || "Z\u{307} is not spelled as Ż".to_owned());
+    failures.finish();
+}
+
+#[test]
+fn polish_y_is_not_i() {
+    // y [ɨ] is a vowel of its own (Jassem 1992; Nowak 2006): byt and bit,
+    // my and mi are different words. ś, ź and dz sound as the ś, ź and dz of
+    // the other languages until they are measured
+    let mut zvonko = Speaker::new("zvonko");
+    assert!(zvonko.set_language("pl"));
+    let mut failures = Failures::new();
+    for (y, i) in [("byt", "bit"), ("my", "mi"), ("syn", "sin")] {
+        failures.check(zvonko.say(y) != zvonko.say(i), || format!("{y} sounds as {i}"));
+    }
     failures.finish();
 }
 

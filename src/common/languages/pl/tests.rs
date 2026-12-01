@@ -73,7 +73,31 @@ fn digraphs_are_one_sound() {
     assert_eq!(sounds("czas"), [Ph::Ch, Ph::A, Ph::S]);
     assert_eq!(sounds("chata"), [Ph::H, Ph::A, Ph::T, Ph::A]);
     assert_eq!(sounds("rzeka"), [Ph::Zh, Ph::Eh, Ph::K, Ph::A]);
-    assert_eq!(sounds("dzwon"), [Ph::Dz, Ph::V, Ph::Oh, Ph::N]);
+    assert_eq!(sounds("dzwon"), [Ph::DzPl, Ph::V, Ph::Oh, Ph::N]);
+}
+
+/// y, ś, ź and dz are phones of their own; y is a vowel between i and e
+/// (Jassem 1992; Nowak 2006), the nasal glides are glides, and ś, ź, dz start
+/// as the ś, ź and dz of the other languages
+#[test]
+fn the_polish_phones() {
+    use crate::formant::phones::PhClass;
+    let frontend = polish();
+    let sounds = |text: &str| -> Vec<Ph> {
+        read(&frontend, text, Punctuation::Period).phones.iter().map(|phone| phone.ph).collect()
+    };
+    assert_eq!(sounds("być"), [Ph::B, Ph::Y, Ph::Tj]);
+    assert_eq!(sounds("oś"), [Ph::Oh, Ph::SoftS]);
+    assert_eq!(sounds("źle"), [Ph::SoftZ, Ph::L, Ph::Eh]);
+    let (y, i, e) = (Ph::Y.def(), Ph::I.def(), Ph::E.def());
+    assert!(Ph::Y.is_vowel());
+    assert!(y.f[0] > i.f[0] && y.f[0] < e.f[0], "F1 of y");
+    assert!(y.f[1] < i.f[1] && y.f[1] < e.f[1], "F2 of y");
+    assert_eq!(Ph::Wn.class(), PhClass::Glide);
+    assert_eq!(Ph::Jn.class(), PhClass::Glide);
+    assert_eq!(Ph::SoftS.def(), Ph::Sj.def());
+    assert_eq!(Ph::SoftZ.def(), Ph::Zj.def());
+    assert_eq!(Ph::DzPl.def(), Ph::Dz.def());
 }
 
 /// Questions: a question word makes a wh-question
@@ -157,7 +181,8 @@ fn cardinal_number_words() {
 fn phones_of(utterance: &Utterance) -> String {
     const NAMES: [&str; Ph::COUNT] = [
         "_", "a", "e", "i", "o", "u", "@", "E", "O", "é", "ó", "ə", "w", "j", "v", "l", "lj", "m", "n", "nj", "ŋ", "r",
-        "p", "b", "t", "d", "k", "g", "c", "dz", "č", "dž", "ć", "đ", "f", "s", "z", "š", "ž", "ś", "ź", "h", "ɣ",
+        "p", "b", "t", "d", "k", "g", "c", "ʣ", "č", "dž", "ć", "đ", "f", "s", "z", "š", "ž", "ɕ", "ʑ", "h", "ɣ", "y",
+        "w̃", "j̃", "ś", "ź", "dz",
     ];
     let mut out = String::new();
     let mut word = None;
@@ -285,7 +310,7 @@ fn w_and_z_lean_on_the_next_word() {
     assert_eq!(phones(&frontend, "w domu"), "v d'Omu");
     assert_eq!(phones(&frontend, "W domu"), "v d'Omu");
     assert_eq!(phones(&frontend, "z tobą"), "z t'ObO");
-    assert_eq!(phones(&frontend, "w nie mniejszym"), "v niE mni'Ejšim");
+    assert_eq!(phones(&frontend, "w nie mniejszym"), "v niE mni'Ejšym");
     assert_eq!(phones(&frontend, "z ponad stu"), "z p'Onad st'u");
     // Letters: alone and before a conjunction
     assert_eq!(phones(&frontend, "w"), "v'u");
