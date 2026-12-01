@@ -80,10 +80,10 @@ class LaprdusTTSEngineEndToEndTest {
         val voices = engine.voices
         assertNotNull("getVoices() must not fail for the connected engine", voices)
         val names = voices!!.map { it.name }
-        // One system voice per (voice x language): 18 voices in hr, sr, bs and sl
-        assertEquals("72 system voices expected, got $names", 72, names.size)
+        // One system voice per (voice x language): 18 voices in hr, sr, bs, sl and pl
+        assertEquals("90 system voices expected, got $names", 90, names.size)
         for (id in VOICE_IDS) {
-            for (language in listOf("hr", "sr", "bs", "sl")) {
+            for (language in listOf("hr", "sr", "bs", "sl", "pl")) {
                 assertTrue("voice '$id-$language' missing from $names", names.contains("$id-$language"))
             }
         }
@@ -91,6 +91,8 @@ class LaprdusTTSEngineEndToEndTest {
         assertEquals(Locale.forLanguageTag("sr-RS"), serbianZvonko.locale)
         val bosnianJosip = voices.first { it.name == "josip-bs" }
         assertEquals(Locale.forLanguageTag("bs-BA"), bosnianJosip.locale)
+        val polishZvonko = voices.first { it.name == "zvonko-pl" }
+        assertEquals(Locale.forLanguageTag("pl-PL"), polishZvonko.locale)
     }
 
     @Test

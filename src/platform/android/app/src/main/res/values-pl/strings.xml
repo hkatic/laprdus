@@ -1,0 +1,162 @@
+<resources>
+    <string name="app_name">Laprdus TTS</string>
+    <string name="tts_service_name">Laprdus</string>
+
+    <!-- Main screen and language selection -->
+    <string name="voice_label">Głos</string>
+    <string name="text_input_label">Tekst do odczytania</string>
+    <string name="text_input_placeholder">Wpisz tekst, który chcesz usłyszeć…</string>
+    <string name="speak_button">Mów</string>
+    <string name="stop_button">Zatrzymaj</string>
+    <string name="loading">Wczytywanie…</string>
+    <string name="select_voice">Wybierz głos</string>
+    <string name="language_label">Język</string>
+    <string name="language_croatian">Chorwacki</string>
+    <string name="language_serbian">Serbski</string>
+    <string name="language_bosnian">Bośniacki</string>
+    <string name="language_slovenian">Słoweński</string>
+    <string name="language_polish">Polski</string>
+
+    <!-- Voice attributes -->
+    <string name="gender_male">Męski</string>
+    <string name="gender_female">Żeński</string>
+    <string name="age_child">Dziecko</string>
+    <string name="age_adult">Dorosły</string>
+    <string name="age_senior">Starszy</string>
+    <string name="voice_kind_recorded">nagrany głos</string>
+    <string name="voice_kind_formant">syntezowany według reguł</string>
+    <string name="voice_kind_singing">śpiewający głos</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ustawienia</string>
+    <string name="category_voice">Głos</string>
+    <string name="category_apps">Aplikacje i czytniki ekranu</string>
+    <string name="category_reading">Czytanie</string>
+    <string name="setting_more_voice">Więcej ustawień głosu</string>
+    <string name="action_restore_default">Przywróć wartość domyślną (%1$s)</string>
+    <string name="format_percent">%1$d%%</string>
+    <string name="format_milliseconds">%1$d ms</string>
+    <string name="setting_speech_rate">Szybkość mowy</string>
+    <string name="setting_speech_pitch">Wysokość głosu</string>
+    <string name="setting_speech_volume">Głośność mowy</string>
+    <string name="setting_force_speed_title">Wymuś szybkość mowy Laprdusa</string>
+    <string name="setting_force_speed_subtitle">Ignoruj szybkość, której żąda aplikacja. W przeciwnym razie szybkość ustawiona w aplikacji przyspiesza lub spowalnia mowę Laprdusa</string>
+    <string name="setting_force_pitch_title">Wymuś wysokość głosu Laprdusa</string>
+    <string name="setting_force_pitch_subtitle">Ignoruj wysokość głosu, której żąda aplikacja. W przeciwnym razie wysokość ustawiona w aplikacji podwyższa lub obniża głos Laprdusa</string>
+    <string name="setting_force_volume_title">Wymuś głośność mowy Laprdusa</string>
+    <string name="setting_force_volume_subtitle">Używaj ustawień głośności Laprdusa zamiast ustawień aplikacji</string>
+    <string name="setting_volume_boost_title">Wzmocnij głośność mowy</string>
+    <string name="setting_volume_boost_subtitle">Głośniejsza mowa w hałaśliwych miejscach i w słuchawce telefonu. Znacznie głośniej; najsilniejsze szczyty są zaokrąglane, dzięki czemu dźwięk nigdy nie jest zniekształcony</string>
+    <string name="setting_force_language_title">Wymuś język</string>
+    <string name="setting_force_language_subtitle">Zawsze mów w języku wybranym powyżej, niezależnie od języka systemu i języka, którego żądają aplikacje</string>
+    <string name="language_follows_system">Zgodny z językiem systemu (%1$s). Aby wybrać inny język, włącz poniżej opcję „Wymuś język”.</string>
+    <string name="setting_emoji_enabled_title">Odczytuj emoji</string>
+    <string name="setting_emoji_enabled_subtitle">Zamieniaj emoji na ich opisy tekstowe</string>
+    <string name="setting_inflection_level">Intonacja</string>
+    <string name="setting_inflection_level_desc">Zakres zmian wysokości głosu: 0% to mowa monotonna, 50% naturalne zmiany, 100% największe</string>
+    <string name="setting_acceleration">Przyspieszenie</string>
+    <string name="setting_acceleration_desc">Mnoży szybkość mowy, dzięki czemu górna granica zakresu szybkości osiąga wyższą lub niższą wartość</string>
+    <string name="acceleration_value">%1$s (do %2$d słów/min)</string>
+    <string name="setting_head_size">Wielkość głowy</string>
+    <string name="setting_head_size_desc">Długość traktu głosowego: 0% – znacznie dłuższy (niższe formanty, olbrzym), 50% – głos bez zmian, 100% – znacznie krótszy (wyższe formanty, dziecko)</string>
+    <string name="setting_breathiness">Oddech</string>
+    <string name="setting_breathiness_desc">Oddech w głosie: 0% – napięty, twardy głos, 50% – głos bez zmian, 100% – szept (głosy formantowe)</string>
+    <string name="setting_roughness">Chropowatość</string>
+    <string name="setting_roughness_desc">Chropowatość głosu: 0% – całkowicie równy głos, 50% – głos bez zmian, powyżej 50% – chrypka narastająca do 100% (głosy formantowe)</string>
+    <string name="setting_brightness">Jasność</string>
+    <string name="setting_brightness_desc">Barwa głosu: 0% – matowa, 50% – głos bez zmian, 100% – ostra; niższe wartości łagodzą też głoski takie jak s i sz</string>
+    <string name="setting_number_mode_title">Liczby cyfra po cyfrze</string>
+    <string name="setting_number_mode_subtitle">Czytaj liczby jako pojedyncze cyfry (123 → jeden dwa trzy)</string>
+    <string name="setting_spelling_mode">Litery jako głoski</string>
+    <string name="setting_spelling_mode_subtitle">Przy literowaniu i pisaniu</string>
+    <string name="setting_spelling_speed">Szybkość literowania</string>
+    <string name="setting_spelling_speed_desc">Niższe wartości wydłużają przerwy po każdym znaku. Znaki są zawsze wymawiane ze zwykłą szybkością mowy. 100% nie dodaje przerwy; domyślnie 50%.</string>
+    <string name="category_pause_settings">Przerwy podczas czytania</string>
+    <string name="setting_sentence_pause">Przerwa po zdaniu</string>
+    <string name="setting_sentence_pause_desc">Czas ciszy po kropkach, wykrzyknikach i pytajnikach</string>
+    <string name="setting_comma_pause">Przerwa po przecinku</string>
+    <string name="setting_comma_pause_desc">Czas ciszy po przecinkach, dla naturalnego rytmu mowy</string>
+    <string name="setting_newline_pause">Przerwa przy nowym wierszu</string>
+    <string name="setting_newline_pause_desc">Czas ciszy przy przejściu do nowego wiersza lub akapitu</string>
+
+    <!-- Accessibility labels and hints -->
+    <string name="cd_dict_type_dropdown_desc">Wybierz typ słownika</string>
+    <string name="cd_speak_desc">Odczytuje wpisany tekst</string>
+    <string name="cd_stop_desc">Zatrzymuje bieżącą mowę</string>
+    <string name="cd_laprdus_settings_desc">Otwiera ustawienia syntezatora mowy Laprdus</string>
+    <string name="cd_android_tts_settings_desc">Otwiera systemowe ustawienia przetwarzania tekstu na mowę w Androidzie</string>
+    <string name="button_laprdus_settings">Ustawienia Laprdusa</string>
+    <string name="button_android_tts_settings">Ustawienia mowy w Androidzie</string>
+    <string name="cd_text_input">Pole do wpisania tekstu, który zostanie odczytany</string>
+    <string name="cd_back_button">Wstecz</string>
+
+    <!-- Errors and default engine dialog -->
+    <string name="error_init_failed">Błąd uruchamiania syntezatora mowy</string>
+    <string name="error_synthesis_failed">Błąd syntezy mowy</string>
+    <string name="error_voice_failed">Błąd wyboru głosu</string>
+    <string name="error_prefix">Błąd: %1$s</string>
+    <string name="error_storage_migration">Nie udało się przenieść ustawień zapisanych przez wcześniejszą wersję do nowego miejsca przechowywania. Do następnej udanej próby używane są ustawienia domyślne.</string>
+    <string name="error_dictionary_migration">Nie udało się przenieść słowników zapisanych przez wcześniejszą wersję do nowego miejsca przechowywania. Próba zostanie automatycznie powtórzona.</string>
+    <string name="dialog_default_tts_title">Ustaw jako domyślny syntezator mowy</string>
+    <string name="dialog_default_tts_message">Laprdus TTS nie jest ustawiony jako domyślny syntezator mowy. Czy chcesz ustawić go jako domyślny?</string>
+    <string name="dialog_open_tts_settings">Otwórz ustawienia</string>
+    <string name="dialog_not_now">Nie teraz</string>
+    <string name="dialog_dont_ask_again">Nie pytaj ponownie</string>
+
+    <!-- Dictionaries -->
+    <string name="category_dictionaries">Słowniki</string>
+    <string name="setting_user_dict_enabled_title">Stosuj słowniki użytkownika</string>
+    <string name="setting_user_dict_enabled_subtitle">Używaj własnej wymowy słów ze słowników użytkownika</string>
+    <string name="setting_manage_dictionaries">Zarządzaj słownikami</string>
+    <string name="setting_manage_dictionaries_desc">Dodawanie, edytowanie i usuwanie wpisów w słownikach</string>
+    <string name="dict_screen_title">Słowniki</string>
+    <string name="dict_type_main">Słownik główny</string>
+    <string name="dict_type_spelling">Słownik literowania</string>
+    <string name="dict_type_emoji">Słownik emoji</string>
+    <string name="dict_type_label">Typ słownika</string>
+    <string name="dict_empty_list">Brak wpisów. Kliknij +, aby dodać wpis.</string>
+    <string name="dict_add_entry">Dodaj wpis</string>
+    <string name="dict_entry_title_add">Dodaj wpis</string>
+    <string name="dict_entry_title_edit">Edytuj wpis</string>
+    <string name="dict_entry_original">Tekst oryginalny</string>
+    <string name="dict_entry_replacement">Wymowa zastępcza</string>
+    <string name="dict_entry_comment">Komentarz (opcjonalnie)</string>
+    <string name="dict_entry_case_sensitive">Uwzględniaj wielkość liter</string>
+    <string name="dict_entry_whole_word">Tylko całe słowa</string>
+    <string name="dict_save">Zapisz</string>
+    <string name="dict_delete">Usuń</string>
+    <string name="dict_duplicate">Duplikuj</string>
+    <string name="dict_delete_confirm_title">Usunąć wpis?</string>
+    <string name="dict_delete_confirm_message">Czy na pewno chcesz usunąć ten wpis ze słownika?</string>
+    <string name="cancel">Anuluj</string>
+    <string name="dict_action_edit">Edytuj</string>
+    <string name="dict_action_duplicate">Duplikuj</string>
+    <string name="dict_action_delete">Usuń</string>
+    <string name="dict_error_empty_fields">To pole jest wymagane</string>
+    <string name="dict_type_accents">Słownik akcentów</string>
+    <string name="dict_accent_entry">Wpis (słowo, temat, lista form lub czasownik z akcentem)</string>
+    <string name="dict_accent_kind">Rodzaj wpisu</string>
+    <string name="dict_accent_kind_word">Słowo</string>
+    <string name="dict_accent_kind_verb">Czasownik</string>
+    <string name="dict_accent_language">Język</string>
+    <string name="dict_accent_language_all">Wszystkie języki</string>
+    <string name="dict_accent_help">Oznaczenia: \' przed akcentowaną samogłoską (ton jest dobierany automatycznie), ^ akcent opadający, / akcent wznoszący, : po długiej samogłosce, * na końcu tematu (kontr\'o:l* obejmuje kontróla, kontróle, kontrólom), | między formami (sign\'a:l|a|u|om). Czasownik: cały temat, = i klasa (ur\'e:d=i&lt;p dla uréditi, urédim) albo rdzeń z długim ije (dijel:i dla podijeliti).</string>
+    <string name="dict_accent_error_invalid">Wpis jest nieprawidłowy: %1$s</string>
+    <string name="cd_dict_accent_kind_dropdown_desc">Wybierz rodzaj wpisu</string>
+    <string name="cd_dict_accent_language_dropdown_desc">Wybierz język wpisu</string>
+
+    <!-- About -->
+    <string name="category_about">Informacje</string>
+    <string name="setting_about">O Laprdusie</string>
+    <string name="setting_about_desc">Informacje o aplikacji, informacje prawne i wsparcie</string>
+    <string name="about_title">O Laprdusie</string>
+    <string name="about_app_name">Laprdus Retro TTS (zamiana tekstu na mowę)</string>
+    <string name="about_version">Wersja: %1$s (kompilacja %2$d)</string>
+    <string name="about_copyright">Prawa autorskie © 2026, Hrvoje Katić</string>
+    <string name="about_heading_app_info">Informacje o aplikacji</string>
+    <string name="about_heading_legal">Informacje prawne</string>
+    <string name="about_heading_support">Wsparcie</string>
+    <string name="about_privacy_policy">Przeczytaj politykę prywatności online</string>
+    <string name="about_license">Przeczytaj licencję GPL 3.0 online</string>
+    <string name="about_contact_email">Skontaktuj się z autorem przez e-mail</string>
+</resources>

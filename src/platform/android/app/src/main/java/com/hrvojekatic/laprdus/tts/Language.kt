@@ -6,7 +6,7 @@ import java.util.Locale
  * The languages Laprdus speaks. Every voice speaks every one of them; the
  * language (letter-to-sound rules, accent lexicon, letter names, number
  * words) is chosen separately from the voice, as a short code: "hr", "sr",
- * "bs" or "sl". These codes are what the settings store and the engine's
+ * "bs", "sl" or "pl". These codes are what the settings store and the engine's
  * [LaprdusTTS.setLanguage] take.
  */
 object Language {
@@ -14,9 +14,10 @@ object Language {
     const val SERBIAN = "sr"
     const val BOSNIAN = "bs"
     const val SLOVENIAN = "sl"
+    const val POLISH = "pl"
 
     /** Every language, in the engine's order. */
-    val ALL: List<String> = listOf(CROATIAN, SERBIAN, BOSNIAN, SLOVENIAN)
+    val ALL: List<String> = listOf(CROATIAN, SERBIAN, BOSNIAN, SLOVENIAN, POLISH)
 
     /** The language spoken when nothing else is asked for. */
     const val DEFAULT = CROATIAN
@@ -25,7 +26,8 @@ object Language {
      * The short code of a language tag or name, or null for any other
      * language: "hr", "hr-HR", "hr_HR", "hrv" (the ISO3 code the Android
      * framework passes on the engine boundary), "sr-Latn-RS", "srp", "bs",
-     * "bos", "sl", "slv", "Croatian", "hrvatski", "Slovenian", in any case. Only the first subtag counts.
+     * "bos", "sl", "slv", "pl", "pol", "Croatian", "hrvatski", "Slovenian",
+     * "Polish", "polski", in any case. Only the first subtag counts.
      */
     fun fromTag(tag: String?): String? {
         if (tag.isNullOrBlank()) return null
@@ -35,18 +37,20 @@ object Language {
             "sr", "srp", "serbian", "srpski" -> SERBIAN
             "bs", "bos", "bosnian", "bosanski" -> BOSNIAN
             "sl", "slv", "slovenian", "slovene", "slovenščina", "slovenscina", "slovenski" -> SLOVENIAN
+            "pl", "pol", "polish", "polski" -> POLISH
             else -> null
         }
     }
 
-    /** Whether [code] is one of the four short codes. */
+    /** Whether [code] is one of the five short codes. */
     fun isValid(code: String?): Boolean = code in ALL
 
-    /** The BCP-47 tag of a language: "hr-HR", "sr-RS", "bs-BA", "sl-SI". */
+    /** The BCP-47 tag of a language: "hr-HR", "sr-RS", "bs-BA", "sl-SI", "pl-PL". */
     fun bcp47(code: String): String = when (code) {
         SERBIAN -> "sr-RS"
         BOSNIAN -> "bs-BA"
         SLOVENIAN -> "sl-SI"
+        POLISH -> "pl-PL"
         else -> "hr-HR"
     }
 
@@ -61,6 +65,7 @@ object Language {
         SERBIAN -> arrayOf("srp", "SRB", "")
         BOSNIAN -> arrayOf("bos", "BIH", "")
         SLOVENIAN -> arrayOf("slv", "SVN", "")
+        POLISH -> arrayOf("pol", "POL", "")
         else -> arrayOf("hrv", "HRV", "")
     }
 

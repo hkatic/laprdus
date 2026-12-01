@@ -169,6 +169,8 @@ class LaprdusTTSServiceInstrumentedTest {
             assertEquals("bs", tts.spokenLanguage)
             assertFalse(tts.setLanguage("en"))
             assertEquals("bs", tts.spokenLanguage)
+            assertTrue(tts.setLanguage("pl-PL"))
+            assertEquals("pl", tts.spokenLanguage)
 
             // Serbian and Croatian number words differ: 200 is "dvjesto" / "dvesta"
             assertTrue(tts.setVoice("zvonko", context.assets))

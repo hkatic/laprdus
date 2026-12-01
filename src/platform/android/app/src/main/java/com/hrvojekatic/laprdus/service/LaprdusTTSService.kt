@@ -44,8 +44,8 @@ import java.util.Locale
 
 /**
  * Android TextToSpeechService implementation for system-wide TTS.
- * Speaks Croatian (hr-HR), Serbian (sr-RS), Bosnian (bs-BA) and Slovenian (sl-SI) with every
- * voice: the system sees one voice per (voice x language), named
+ * Speaks Croatian (hr-HR), Serbian (sr-RS), Bosnian (bs-BA), Slovenian (sl-SI) and Polish
+ * (pl-PL) with every voice: the system sees one voice per (voice x language), named
  * `<id>-<language>` (`zvonko-hr`, `djedo-sr`, `lika_velebit-bs`).
  *
  * This service allows other apps to use Laprdus as their TTS engine. The
@@ -502,10 +502,10 @@ class LaprdusTTSService : TextToSpeechService() {
 
     /**
      * Check if a language is supported.
-     * Supports Croatian (hr), Serbian (sr), Bosnian (bs) and Slovenian (sl).
+     * Supports Croatian (hr), Serbian (sr), Bosnian (bs), Slovenian (sl) and Polish (pl).
      *
      * The Android framework passes ISO3 codes on this boundary ("hrv"/"HRV",
-     * "srp"/"SRB", "bos"/"BIH", "slv"/"SVN"), while apps may pass ISO2 ("hr"/"HR"), so both
+     * "srp"/"SRB", "bos"/"BIH", "slv"/"SVN", "pol"/"POL"), while apps may pass ISO2 ("hr"/"HR"), so both
      * are accepted.
      *
      * For any other language this deliberately still reports LANG_AVAILABLE
@@ -543,6 +543,13 @@ class LaprdusTTSService : TextToSpeechService() {
             }
             "sl", "slv" -> {
                 if (normalizedCountry == "si" || normalizedCountry == "svn") {
+                    TextToSpeech.LANG_COUNTRY_AVAILABLE
+                } else {
+                    TextToSpeech.LANG_AVAILABLE
+                }
+            }
+            "pl", "pol" -> {
+                if (normalizedCountry == "pl" || normalizedCountry == "pol") {
                     TextToSpeech.LANG_COUNTRY_AVAILABLE
                 } else {
                     TextToSpeech.LANG_AVAILABLE
@@ -601,7 +608,7 @@ class LaprdusTTSService : TextToSpeechService() {
 
     /**
      * Get all available voices: every Laprdus voice in every language,
-     * named `<id>-<language>` with that language's locale (72 in all).
+     * named `<id>-<language>` with that language's locale (90 in all).
      */
     override fun onGetVoices(): List<Voice> {
         val voices = mutableListOf<Voice>()

@@ -81,6 +81,26 @@ class SeparateEnginesInstrumentedTest {
     }
 
     @Test
+    fun polishIsSpokenDifferentlyFromCroatian() {
+        val app = LaprdusTTS.app
+        try {
+            assertTrue(app.setVoice("zvonko", assets))
+            val text = "Dzień dobry, jak się masz? Byłem w Krakowie."
+            assertTrue(app.setLanguage("hr"))
+            val croatian = app.synthesize(text)
+            assertTrue(app.setLanguage("pl"))
+            assertEquals("pl", app.spokenLanguage)
+            val polish = app.synthesize(text)
+            assertNotNull(croatian)
+            assertNotNull(polish)
+            assertTrue("the Polish front end gives other sounds",
+                !croatian!!.contentEquals(polish!!))
+        } finally {
+            app.setLanguage(null)
+        }
+    }
+
+    @Test
     fun aLanguageChosenOnOneEngineDoesNotChangeTheOther() {
         val app = LaprdusTTS.app
         val service = LaprdusTTS.service

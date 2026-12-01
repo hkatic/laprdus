@@ -228,6 +228,7 @@ val generateVoiceData = tasks.register<Exec>("generateVoiceData") {
     inputs.dir(File(repositoryDir, "data/hr"))
     inputs.dir(File(repositoryDir, "data/sr"))
     inputs.dir(File(repositoryDir, "data/sl"))
+    inputs.dir(File(repositoryDir, "data/pl"))
     outputs.dir(File(repositoryDir, "data/voices"))
     outputs.dir(File(repositoryDir, "data/dictionary"))
 }

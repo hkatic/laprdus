@@ -358,6 +358,13 @@ class SettingsScreenAccessibilityTest {
     }
 
     @Test
+    fun languageRow_followingAPolishSystem_namesPolish() {
+        show(systemLanguage = "pl")
+        val follows = s(R.string.language_follows_system, s(R.string.language_polish))
+        rule.onNode(hasTexts(s(R.string.language_label), follows)).assertIsNotEnabled()
+    }
+
+    @Test
     fun languageRow_forced_isEnabled() {
         show(uiState = state.copy(forceLanguage = true), systemLanguage = "sl")
         rule.onNode(hasTexts(s(R.string.language_label), s(R.string.language_croatian))).assertIsEnabled()

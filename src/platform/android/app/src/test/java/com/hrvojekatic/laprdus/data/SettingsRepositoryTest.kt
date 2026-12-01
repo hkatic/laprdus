@@ -151,6 +151,10 @@ class SettingsRepositoryTest {
         assertEquals("bs", repository.language.first())
         repository.setLanguage("hrv")
         assertEquals("hr", repository.language.first())
+        repository.setLanguage("pl-PL")
+        assertEquals("pl", repository.language.first())
+        repository.setLanguage("pol")
+        assertEquals("pl", repository.language.first())
     }
 
     @Test

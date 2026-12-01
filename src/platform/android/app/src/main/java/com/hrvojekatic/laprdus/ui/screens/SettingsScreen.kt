@@ -502,7 +502,7 @@ private fun PauseSlider(
     )
 }
 
-/** "50 %" in Croatian and Slovenian, "50%" in English and Serbian (CLDR). */
+/** "50 %" in Croatian and Slovenian, "50%" in English, Serbian and Polish (CLDR). */
 @Composable
 private fun percentFormatter(): (Int) -> String {
     val format = stringResource(R.string.format_percent)
@@ -553,11 +553,12 @@ private fun voiceDescription(voice: VoiceInfo): String {
     return "$gender, $age, $kind"
 }
 
-/** The localized name of a language code ("hr", "sr", "bs", "sl"). */
+/** The localized name of a language code ("hr", "sr", "bs", "sl", "pl"). */
 @Composable
 private fun languageName(language: String): String = when (language) {
     Language.SERBIAN -> stringResource(R.string.language_serbian)
     Language.BOSNIAN -> stringResource(R.string.language_bosnian)
     Language.SLOVENIAN -> stringResource(R.string.language_slovenian)
+    Language.POLISH -> stringResource(R.string.language_polish)
     else -> stringResource(R.string.language_croatian)
 }

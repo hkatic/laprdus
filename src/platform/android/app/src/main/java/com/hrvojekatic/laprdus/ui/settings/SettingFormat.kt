@@ -56,7 +56,7 @@ object SettingFormat {
 
     /**
      * A rate or pitch multiplier in the language of the screen: "1,0x" in
-     * Croatian, Serbian and Slovenian, "1.0x" in English, with a second
+     * Croatian, Serbian, Slovenian and Polish, "1.0x" in English, with a second
      * decimal only where the value has one ("1,05x").
      */
     fun multiplier(value: Float, locale: Locale): String {

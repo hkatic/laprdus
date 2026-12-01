@@ -31,6 +31,9 @@ class SystemLanguageTest {
             // A running process must see a changed system language too.
             setSystemLocales(Locale("bs", "BA"))
             assertEquals("bs", Language.deviceLanguage(SystemLanguage.locale(context)))
+            setSystemLocales(Locale("pl", "PL"))
+            assertEquals("pl", Language.deviceLanguage(SystemLanguage.locale(context)))
+            assertEquals("pl", Language.effective(false, "hr", SystemLanguage.locale(context)))
             setSystemLocales(Locale.US)
             assertEquals("sl", Language.effective(false, "sl", SystemLanguage.locale(context)))
         } finally {

@@ -55,7 +55,7 @@ data class VoiceInfo(
     val isSingingVoice: Boolean
         get() = isFormant && baseVoiceId != null
 
-    /** Short code of the voice's native language: "hr", "sr", "bs" or "sl". */
+    /** Short code of the voice's native language: "hr", "sr", "bs", "sl" or "pl". */
     val nativeLanguage: String
         get() = Language.fromTag(languageCode) ?: Language.DEFAULT
 

@@ -24,7 +24,10 @@ class LaprdusTTS private constructor() {
         private const val EMOJI_DICTIONARY_ASSET_PATH = "dictionaries/emoji.json"
         // The emoji dictionaries of the languages that name emoji differently
         // from the bundled one (Croatian, Serbian and Bosnian share it)
-        private val LANGUAGE_EMOJI_DICTIONARY_ASSETS = mapOf("sl" to "dictionaries/emoji_sl.json")
+        private val LANGUAGE_EMOJI_DICTIONARY_ASSETS = mapOf(
+            "sl" to "dictionaries/emoji_sl.json",
+            "pl" to "dictionaries/emoji_pl.json",
+        )
 
         // Number mode constants (matches C++ enum)
         const val NUMBER_MODE_WHOLE = 0
@@ -195,7 +198,7 @@ class LaprdusTTS private constructor() {
         private set
 
     /**
-     * The language chosen with [setLanguage] ("hr", "sr", "bs" or "sl"), or null
+     * The language chosen with [setLanguage] ("hr", "sr", "bs", "sl" or "pl"), or null
      * when every voice speaks its native language. [spokenLanguage] is what
      * the engine speaks at the moment.
      */
@@ -431,7 +434,7 @@ class LaprdusTTS private constructor() {
 
     /**
      * Choose the language every voice speaks from now on, independently of
-     * the voice: "hr", "sr", "bs" or "sl" (a tag such as "hr-HR", "hrv" or "srp"
+     * the voice: "hr", "sr", "bs", "sl" or "pl" (a tag such as "hr-HR", "hrv" or "srp"
      * is accepted too). It sticks across [setVoice] calls. Null goes back
      * to each voice's native language.
      *
@@ -446,7 +449,7 @@ class LaprdusTTS private constructor() {
     }
 
     /**
-     * The language the engine speaks at the moment ("hr", "sr", "bs" or "sl"):
+     * The language the engine speaks at the moment ("hr", "sr", "bs", "sl" or "pl"):
      * the chosen one, else the loaded voice's native one.
      */
     val spokenLanguage: String

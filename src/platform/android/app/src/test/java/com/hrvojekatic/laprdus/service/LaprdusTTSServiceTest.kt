@@ -158,6 +158,12 @@ class LaprdusTTSServiceTest {
     }
 
     @Test
+    fun `Polish codes pl and pol are recognized`() {
+        assertEquals("pl", Language.fromTag("pl"))
+        assertEquals("pl", Language.fromTag("pol"))
+    }
+
+    @Test
     fun `English language code en is not a native language`() {
         assertNull(Language.fromTag("en"))
     }
@@ -208,14 +214,16 @@ class LaprdusTTSServiceTest {
     @Test
     fun `there is one system voice per voice and language`() {
         val names = VoiceName.all(VOICES).map { it.name }
-        assertEquals(VOICES.size * 4, names.size)
-        assertEquals(72, names.size)
+        assertEquals(VOICES.size * 5, names.size)
+        assertEquals(90, names.size)
         assertTrue("zvonko-hr" in names)
         assertTrue("zvonko-sr" in names)
         assertTrue("zvonko-bs" in names)
         assertTrue("djedo-sr" in names)
         assertTrue("lika_velebit-bs" in names)
         assertTrue("zvonko-sl" in names)
+        assertTrue("zvonko-pl" in names)
+        assertTrue("djedo-pl" in names)
         assertEquals("no duplicates", names.size, names.toSet().size)
     }
 
@@ -225,6 +233,7 @@ class LaprdusTTSServiceTest {
         assertEquals(VoiceName("djedo", "sr"), VoiceName.parse("djedo-sr", VOICES))
         assertEquals(VoiceName("lika_velebit", "bs"), VoiceName.parse("lika_velebit-bs", VOICES))
         assertEquals(VoiceName("josip", "bs"), VoiceName.parse("josip-bs", VOICES))
+        assertEquals(VoiceName("zvonko", "pl"), VoiceName.parse("zvonko-pl", VOICES))
         assertEquals("zvonko-sr", VoiceName("zvonko", "sr").name)
     }
 
@@ -264,10 +273,12 @@ class LaprdusTTSServiceTest {
         assertEquals("zvonko-sr", selection.defaultVoiceNameFor("srp"))
         assertEquals("zvonko-bs", selection.defaultVoiceNameFor("bos"))
         assertEquals("zvonko-sl", selection.defaultVoiceNameFor("slv"))
+        assertEquals("zvonko-pl", selection.defaultVoiceNameFor("pol"))
         // An unsupported system locale must not turn the saved Slovenian
         // fallback into a Croatian voice when Android initializes a client.
         assertEquals("zvonko-sl", selection.defaultVoiceNameFor("en", "sl"))
         assertEquals("zvonko-hr", selection.defaultVoiceNameFor("en", "hr"))
+        assertEquals("zvonko-pl", selection.defaultVoiceNameFor("en", "pl"))
 
         selection.setConfiguredVoice("josip")
         assertEquals("josip-sr", selection.defaultVoiceNameFor("sr"))
@@ -312,6 +323,7 @@ class LaprdusTTSServiceTest {
         assertEquals("sr", selection.languageFor("srp", forceLanguage = false, forcedLanguage = "bs"))
         assertEquals("bs", selection.languageFor("bos", forceLanguage = false, forcedLanguage = "hr"))
         assertEquals("sl", selection.languageFor("slv", forceLanguage = false, forcedLanguage = "hr"))
+        assertEquals("pl", selection.languageFor("pol", forceLanguage = false, forcedLanguage = "hr"))
     }
 
     @Test
@@ -327,6 +339,7 @@ class LaprdusTTSServiceTest {
         }
         // Re-evaluate the system locale for each request, without restarting.
         assertEquals("bs", selection.languageFor(null, false, "sl", Locale("bs", "BA")))
+        assertEquals("pl", selection.languageFor(null, false, "hr", Locale("pl", "PL")))
     }
 
     @Test
@@ -335,6 +348,7 @@ class LaprdusTTSServiceTest {
         assertEquals("bs", selection.languageFor("srp", forceLanguage = true, forcedLanguage = "bs"))
         assertEquals("bs", selection.languageFor("hrv", forceLanguage = true, forcedLanguage = "bs"))
         assertEquals("sl", selection.languageFor("hrv", forceLanguage = true, forcedLanguage = "sl"))
+        assertEquals("pl", selection.languageFor("slv", forceLanguage = true, forcedLanguage = "pl"))
         assertEquals("bs", selection.currentLanguage(forceLanguage = true, forcedLanguage = "bs"))
         assertEquals("hr", selection.currentLanguage(forceLanguage = false, forcedLanguage = "bs"))
         // A broken setting falls back to Croatian rather than to the app's language

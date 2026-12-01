@@ -36,6 +36,7 @@ class SettingFormatTest {
         assertEquals("1,0x", SettingFormat.multiplier(1.0f, Locale.forLanguageTag("hr")))
         assertEquals("1,5x", SettingFormat.multiplier(1.5f, Locale.forLanguageTag("sl")))
         assertEquals("1,05x", SettingFormat.multiplier(1.05f, Locale.forLanguageTag("sr")))
+        assertEquals("1,25x", SettingFormat.multiplier(1.25f, Locale.forLanguageTag("pl")))
         assertEquals("0.25x", SettingFormat.multiplier(0.25f, Locale.ENGLISH))
     }
 

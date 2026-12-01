@@ -10,7 +10,7 @@ import java.util.Locale
 class LanguageTest {
 
     @Test
-    fun `tags and ISO3 codes of the four languages are recognized`() {
+    fun `tags and ISO3 codes of the five languages are recognized`() {
         assertEquals("hr", Language.fromTag("hr"))
         assertEquals("hr", Language.fromTag("hr-HR"))
         assertEquals("hr", Language.fromTag("hr_HR"))
@@ -27,6 +27,11 @@ class LanguageTest {
         assertEquals("sl", Language.fromTag("slv"))
         assertEquals("sl", Language.fromTag("sl-SI"))
         assertEquals("sl", Language.fromTag("SL_si"))
+        assertEquals("pl", Language.fromTag("pl"))
+        assertEquals("pl", Language.fromTag("pol"))
+        assertEquals("pl", Language.fromTag("POL"))
+        assertEquals("pl", Language.fromTag("pl-PL"))
+        assertEquals("pl", Language.fromTag("pl_PL"))
     }
 
     @Test
@@ -39,6 +44,8 @@ class LanguageTest {
         assertEquals("bs", Language.fromTag("bosanski"))
         assertEquals("sl", Language.fromTag("Slovenian"))
         assertEquals("sl", Language.fromTag("slovenščina"))
+        assertEquals("pl", Language.fromTag("Polish"))
+        assertEquals("pl", Language.fromTag("polski"))
     }
 
     @Test
@@ -58,11 +65,14 @@ class LanguageTest {
         assertEquals("sr-RS", Language.bcp47("sr"))
         assertEquals("bs-BA", Language.bcp47("bs"))
         assertEquals("sl-SI", Language.bcp47("sl"))
+        assertEquals("pl-PL", Language.bcp47("pl"))
         assertEquals(Locale.forLanguageTag("sr-RS"), Language.locale("sr"))
+        assertEquals(Locale.forLanguageTag("pl-PL"), Language.locale("pl"))
         assertArrayEquals(arrayOf("hrv", "HRV", ""), Language.iso3("hr"))
         assertArrayEquals(arrayOf("srp", "SRB", ""), Language.iso3("sr"))
         assertArrayEquals(arrayOf("bos", "BIH", ""), Language.iso3("bs"))
         assertArrayEquals(arrayOf("slv", "SVN", ""), Language.iso3("sl"))
+        assertArrayEquals(arrayOf("pol", "POL", ""), Language.iso3("pl"))
     }
 
     @Test
@@ -76,6 +86,9 @@ class LanguageTest {
         assertEquals("sl", Language.effective(false, "sl", Locale.US))
         assertEquals("hr", Language.effective(false, "xx", Locale.US))
         assertEquals("sl", Language.deviceLanguage(Locale("sl", "SI")))
+        assertEquals("pl", Language.deviceLanguage(Locale("pl", "PL")))
+        assertEquals("pl", Language.effective(false, "hr", Locale("pl", "PL")))
+        assertEquals("hr", Language.effective(true, "hr", Locale("pl", "PL")))
         assertNull(Language.deviceLanguage(Locale.GERMANY))
     }
 
@@ -86,6 +99,7 @@ class LanguageTest {
         assertEquals("sr", Language.deviceDefault(Locale.forLanguageTag("sr-Latn-RS")))
         assertEquals("bs", Language.deviceDefault(Locale("bs", "BA")))
         assertEquals("sl", Language.deviceDefault(Locale("sl", "SI")))
+        assertEquals("pl", Language.deviceDefault(Locale("pl", "PL")))
         assertEquals("hr", Language.deviceDefault(Locale.US))
         assertEquals("hr", Language.deviceDefault(Locale.GERMANY))
     }
