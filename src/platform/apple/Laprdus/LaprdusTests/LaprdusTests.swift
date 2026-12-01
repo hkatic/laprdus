@@ -36,6 +36,7 @@ struct EngineTests {
         #expect(VoiceCatalog.defaultVoiceID(forLanguage: "sr-RS") == "zvonko")
         #expect(VoiceCatalog.defaultVoiceID(forLanguage: "bs-BA") == "zvonko")
         #expect(VoiceCatalog.defaultVoiceID(forLanguage: "sl-SI") == "zvonko")
+        #expect(VoiceCatalog.defaultVoiceID(forLanguage: "pl-PL") == "zvonko")
         #expect(LaprdusEngine.defaultVoiceID == "zvonko")
     }
 
@@ -59,14 +60,16 @@ struct EngineTests {
     }
 
     @Test func languagesComeFromTheEngine() throws {
-        #expect(Language.all.map(\.code) == ["hr-HR", "sr-RS", "bs-BA", "sl-SI"])
-        #expect(Language.all.map(\.shortCode) == ["hr", "sr", "bs", "sl"])
-        #expect(Language.all.map(\.englishName) == ["Croatian", "Serbian", "Bosnian", "Slovenian"])
-        #expect(LaprdusEngine.languages.count == 4)
+        #expect(Language.all.map(\.code) == ["hr-HR", "sr-RS", "bs-BA", "sl-SI", "pl-PL"])
+        #expect(Language.all.map(\.shortCode) == ["hr", "sr", "bs", "sl", "pl"])
+        #expect(Language.all.map(\.englishName) == ["Croatian", "Serbian", "Bosnian", "Slovenian", "Polish"])
+        #expect(LaprdusEngine.languages.count == 5)
         #expect(Language.language(matching: "sr")?.code == "sr-RS")
         #expect(Language.language(matching: "bs_BA")?.code == "bs-BA")
         #expect(Language.language(matching: "sl")?.code == "sl-SI")
         #expect(Language.language(matching: "sl-SI")?.code == "sl-SI")
+        #expect(Language.language(matching: "pl")?.code == "pl-PL")
+        #expect(Language.language(matching: "pl_PL")?.code == "pl-PL")
         #expect(Language.language(matching: "sr-Latn-RS")?.code == "sr-RS")
         #expect(Language.language(matching: "HR-hr")?.code == "hr-HR")
         #expect(Language.language(matching: "en-US") == nil)
@@ -103,6 +106,9 @@ struct EngineTests {
         try engine.setLanguage("sl")
         #expect(engine.currentLanguage == "sl-SI")
         #expect(try engine.synthesize("Dober dan, kako ste?").samples.count > 0)
+        try engine.setLanguage("pl")
+        #expect(engine.currentLanguage == "pl-PL")
+        #expect(try engine.synthesize("Dzień dobry, jak się masz?").samples.count > 0)
         try engine.setLanguage("bs")
         #expect(throws: LaprdusEngineError.self) {
             try engine.setLanguage("xx-YY")
@@ -114,8 +120,8 @@ struct EngineTests {
     /// naming both, and the identifiers map back to what they name.
     @Test func providerVoicesCoverEveryVoiceInEveryLanguage() throws {
         let entries = VoiceCatalog.providerVoices
-        #expect(entries.count == 72)
-        #expect(Set(entries.map(\.identifier)).count == 72)
+        #expect(entries.count == 90)
+        #expect(Set(entries.map(\.identifier)).count == 90)
         for language in Language.all {
             #expect(entries.filter { $0.language == language }.count == 18)
         }
@@ -124,6 +130,9 @@ struct EngineTests {
         #expect(entries.contains { $0.identifier == "com.hrvojekatic.laprdus.sarajevo_bembasa.bs" })
         #expect(entries.contains { $0.identifier == "com.hrvojekatic.laprdus.zvonko.sl" })
         #expect(VoiceCatalog.providerVoice(forIdentifier: "com.hrvojekatic.laprdus.josip.sl")?.language.code == "sl-SI")
+        #expect(entries.last?.identifier == "com.hrvojekatic.laprdus.becarac.pl")
+        #expect(entries.contains { $0.identifier == "com.hrvojekatic.laprdus.zvonko.pl" })
+        #expect(VoiceCatalog.providerVoice(forIdentifier: "com.hrvojekatic.laprdus.vlado.pl")?.language.code == "pl-PL")
 
         for entry in entries {
             let resolved = try #require(VoiceCatalog.providerVoice(forIdentifier: entry.identifier))

@@ -1,8 +1,8 @@
-LaprdusTTS - Croatian/Serbian/Bosnian/Slovenian Text-to-Speech Engine
-======================================================================
+LaprdusTTS - Croatian/Serbian/Bosnian/Slovenian/Polish Text-to-Speech Engine
+=============================================================================
 
 This package contains LaprdusTTS, a text-to-speech engine for Croatian,
-Serbian, Bosnian and Slovenian. Every voice speaks every language.
+Serbian, Bosnian, Slovenian and Polish. Every voice speaks every language.
 
 Installation
 ------------
@@ -25,6 +25,7 @@ Command-line:
   laprdus -v vlado -L sr -r 1.5 "Zdravo svete!"
   laprdus -v zvonko -L bs "Dobar dan, kako ste?"
   laprdus -L sl "Dober dan, kako ste?"
+  laprdus -L pl "Dzień dobry, jak się masz?"
   laprdus -i document.txt -o speech.wav
   laprdus -l                      (list the voices)
 
@@ -36,9 +37,9 @@ Speech Dispatcher (for Orca):
 Voices
 ------
 
-Every voice speaks Croatian, Serbian, Bosnian and Slovenian; choose the
-language with -L hr|sr|bs|sl (without -L a voice speaks its native language, named
-here). Zvonko is the default voice.
+Every voice speaks Croatian, Serbian, Bosnian, Slovenian and Polish; choose
+the language with -L hr|sr|bs|sl|pl (without -L a voice speaks its native
+language, named here). Zvonko is the default voice.
 
   zvonko   - Zvonko, Croatian male adult (formant synthesis, default)
   stojan   - Stojan, Serbian male adult (formant synthesis)

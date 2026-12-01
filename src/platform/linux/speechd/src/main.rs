@@ -53,7 +53,8 @@ fn volume_of(volume: i32) -> f32 {
 
 /// The dictionaries installed with the voices, as every platform loads
 /// them: pronunciation, spelling, and the emoji names with the Slovenian
-/// ones next to them (`emoji_sl.json`, found by the engine).
+/// and Polish ones next to them (`emoji_sl.json`, `emoji_pl.json`, found by
+/// the engine).
 fn load_bundled_dictionaries(engine: &mut Engine, data_dir: &Path) {
     engine.dictionary().load_file(&data_dir.join("internal.json"));
     engine.load_spelling_dictionary_file(&data_dir.join("spelling.json"));
@@ -166,6 +167,27 @@ fn symbolic_voice(voice_type: &str) -> Option<&'static str> {
         "child_male" | "child_female" => Some("detence"),
         _ => None,
     }
+}
+
+/// The reply to `LIST VOICES [language [voice]]`: every voice in every
+/// language the engine speaks (`Language::ALL`), or those the line asks for.
+fn voice_list(line: &str) -> String {
+    let mut requested = line.split([' ', '\n']).filter(|word| !word.is_empty()).skip(2);
+    let (language, variant) = (requested.next(), requested.next());
+    let mut list = String::new();
+    for voice in VOICES {
+        for spoken in Language::ALL {
+            let code = spoken.code();
+            let wanted = language.is_none_or(|language| {
+                language.eq_ignore_ascii_case(code) || language.eq_ignore_ascii_case(spoken.short_code())
+            }) && variant.is_none_or(|variant| variant.eq_ignore_ascii_case(voice.id));
+            if wanted {
+                list += &format!("200-{}\t{code}\t{}\n", voice.display_name, voice.id);
+            }
+        }
+    }
+    list += if list.is_empty() { "304 CANT LIST VOICES\n" } else { "200 OK VOICE LIST SENT\n" };
+    list
 }
 
 /// A chunk of samples as the server takes it: a header, the bytes with line
@@ -340,22 +362,7 @@ impl Module {
     }
 
     fn list_voices(&self, line: &str) {
-        let mut requested = line.split([' ', '\n']).filter(|word| !word.is_empty()).skip(2);
-        let (language, variant) = (requested.next(), requested.next());
-        let mut list = String::new();
-        for voice in VOICES {
-            for spoken in Language::ALL {
-                let code = spoken.code();
-                let wanted = language.is_none_or(|language| {
-                    language.eq_ignore_ascii_case(code) || language.eq_ignore_ascii_case(spoken.short_code())
-                }) && variant.is_none_or(|variant| variant.eq_ignore_ascii_case(voice.id));
-                if wanted {
-                    list += &format!("200-{}\t{code}\t{}\n", voice.display_name, voice.id);
-                }
-            }
-        }
-        list += if list.is_empty() { "304 CANT LIST VOICES\n" } else { "200 OK VOICE LIST SENT\n" };
-        self.send_bytes(list.as_bytes());
+        self.send_bytes(voice_list(line).as_bytes());
     }
 
     fn debug_command(&mut self, line: &str) {
@@ -660,19 +667,48 @@ mod tests {
     }
 
     #[test]
-    fn the_bundled_emoji_names_are_loaded_slovenian_too() {
+    fn the_bundled_emoji_names_are_loaded_slovenian_and_polish_too() {
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../data/dictionary");
-        assert!(data.join("emoji_sl.json").is_file(), "{} has no emoji_sl.json: run cargo xtask data", data.display());
+        for file in ["emoji_sl.json", "emoji_pl.json"] {
+            assert!(data.join(file).is_file(), "{} has no {file}: run cargo xtask data", data.display());
+        }
         let mut engine = Engine::new();
         engine.set_voice(DEFAULT_VOICE_ID, Path::new("")).expect("Zvonko needs no data");
         load_bundled_dictionaries(&mut engine, &data);
         engine.update_params(|params| params.emoji_enabled = true);
-        let mut say = |language| {
+        // Each language reads the emoji by its own name, as if the name had
+        // been written (the names of CLDR's hr, sl and pl annotations).
+        for (language, name) in [
+            (Language::Croatian, "nasmijano lice"),
+            (Language::Slovenian, "režeči obraz"),
+            (Language::Polish, "szeroko uśmiechnięta twarz"),
+        ] {
             engine.set_language(Some(language));
-            engine.synthesize("😀").unwrap_or_default()
-        };
-        let (croatian, slovenian) = (say(Language::Croatian), say(Language::Slovenian));
-        assert!(!croatian.is_empty() && !slovenian.is_empty() && croatian != slovenian);
+            let emoji = engine.synthesize("😀").unwrap_or_default();
+            assert!(!emoji.is_empty(), "{language:?}");
+            assert_eq!(emoji, engine.synthesize(name).unwrap_or_default(), "{language:?}");
+        }
+    }
+
+    #[test]
+    fn every_voice_is_listed_in_every_language_polish_too() {
+        let lines = |line: &str| voice_list(line).lines().map(str::to_owned).collect::<Vec<_>>();
+        // Every voice in each of the five languages, and the closing line.
+        assert_eq!(Language::ALL.len(), 5);
+        assert_eq!(lines("LIST VOICES\n").len(), VOICES.len() * Language::ALL.len() + 1);
+        for language in ["pl", "pl-PL", "PL-pl"] {
+            let polish = lines(&format!("LIST VOICES {language}\n"));
+            assert_eq!(polish.len(), VOICES.len() + 1, "{language}");
+            assert!(polish[..VOICES.len()].iter().all(|voice| voice.split('\t').nth(1) == Some("pl-PL")));
+        }
+        assert_eq!(lines("LIST VOICES pl zvonko\n"), ["200-Zvonko\tpl-PL\tzvonko", "200 OK VOICE LIST SENT"]);
+        assert_eq!(lines("LIST VOICES xx\n"), ["304 CANT LIST VOICES"]);
+        // What the list names, SET LANGUAGE takes back.
+        for spoken in Language::ALL {
+            assert_eq!(Language::parse(spoken.code()), Some(spoken));
+            assert_eq!(Language::parse(spoken.short_code()), Some(spoken));
+        }
+        assert_eq!(Language::parse("pl"), Some(Language::Polish));
     }
 
     #[test]

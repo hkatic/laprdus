@@ -171,6 +171,7 @@ struct DictionaryEditView: View {
                 Text("Serbian").tag("sr")
                 Text("Bosnian").tag("bs")
                 Text("Slovenian").tag("sl")
+                Text("Polish").tag("pl")
             }
             LabeledField(label: String(localized: "Comment (optional)"), isMissing: false) {
                 TextField("", text: $comment, axis: .vertical)

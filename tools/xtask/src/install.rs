@@ -37,7 +37,7 @@ const MACOS_TRIPLES: [&str; 2] = ["aarch64-apple-darwin", "x86_64-apple-darwin"]
 /// relative to the program's run path, so the library can be put anywhere.
 const MACOS_INSTALL_NAME: &str = "@rpath/liblaprdus.dylib";
 
-const DICTIONARIES: [&str; 4] = ["internal.json", "spelling.json", "emoji.json", "emoji_sl.json"];
+const DICTIONARIES: [&str; 5] = ["internal.json", "spelling.json", "emoji.json", "emoji_sl.json", "emoji_pl.json"];
 
 /// What the command line asked for.
 #[derive(Default)]
