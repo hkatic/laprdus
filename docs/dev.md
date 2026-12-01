@@ -728,7 +728,7 @@ Python-based synthesizer driver for NVDA screen reader.
 **Features:**
 - NVDA's rate and pitch sliders scale `speech.speed` and `speech.pitch` from settings.json (unless forced); rate boost multiplies every slider position by 3 through the engine's acceleration (`speech.acceleration` is not used), as other synthesizers' rate boost does
 - NVDA's inflection slider sets the inflection level (0-100 → 0.0-1.0) and keeps inflection enabled; `speech.inflection` and `speech.inflection_level` from settings.json are not used under NVDA
-- A separate **Language** setting (NVDA's standard `LanguageSetting`: hr, sr, bs; default from NVDA's UI language, else hr); the voice list shows all 18 voices by registry `display_name` for any language, and the default voice is `zvonko`. NVDA's automatic language switching (`LangChangeCommand`) switches among hr/sr/bs and ignores other languages
+- A separate **Language** setting (NVDA's standard `LanguageSetting`: hr, sr, bs, sl; default from NVDA's UI language, else hr); the voice list shows the voices of that language under their names in it (`laprdus_get_voice_name`; 18 in hr, sr, bs, 13 in sl) and is renewed at once in an open voice settings panel and the settings ring when the language changes; a language the voice does not speak switches it to `zvonko`, the default voice. NVDA's automatic language switching (`LangChangeCommand`) switches among hr/sr/bs/sl and ignores other languages; a stretch the voice does not speak is spoken by Zvonko
 - Character mode for spelling
 - Shared settings with SAPI5 via settings.json
 - Croatian/Serbian translations

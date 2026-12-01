@@ -36,8 +36,12 @@ def _secure_mode():
 _DEBUG_ENABLED = not _secure_mode() and _os.path.exists(_os.path.join(_tempfile.gettempdir(), "laprdus_debug"))
 _DEBUG_LOG_PATH = _os.path.join(_tempfile.gettempdir(), "laprdus_debug.log") if _DEBUG_ENABLED else None
 
-# The default voice of every language: every voice speaks every language,
-# and the language is a setting of its own (see _default_language)
+# The default voice of every language; the language is a setting of its own
+# (see _default_language). Since 2026-12-01 a voice speaks the languages it
+# has a name in: Zvonko, Stojan and Mirsad every language under a name of
+# each (Stojan is Krešimir in Croatian, Zvonko Boštjan in Slovenian), the
+# singing voices every language, Josip, Vlado, Detence, Baba and Đedo
+# Croatian, Serbian and Bosnian. The voice list follows the Language setting.
 DEFAULT_VOICE = "zvonko"
 
 # The languages every voice speaks, as NVDA language codes, in the
@@ -396,8 +400,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
     # Supported settings - MUST be a tuple
     # Base settings always available, in the order NVDA's voice settings and
     # synth settings ring show them. The language (Croatian, Serbian, Bosnian,
-    # Slovenian) is chosen separately from the voice and comes first: every
-    # voice speaks every language.
+    # Slovenian) is chosen separately from the voice and comes first: the
+    # voice list shows the voices of that language, under their names in it.
     _baseSettings = [
         _language_setting(),
         synthDriverHandler.SynthDriver.VoiceSetting(),
@@ -414,7 +418,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
     # Supported speech commands - use set literal. LangChangeCommand
     # (NVDA's automatic language switching) switches among Croatian,
     # Serbian, Bosnian and Slovenian for the text that follows it; other languages
-    # fall back to the Language setting. The voice never changes.
+    # fall back to the Language setting. The voice never changes: in a
+    # language it does not speak (Josip in Slovenian) the engine has Zvonko
+    # speak that text.
     # PitchCommand makes NVDA send its capital pitch change (the "Capital
     # pitch change percentage" of the voice settings) around a spelled
     # capital letter; without it NVDA sets that change to zero for this
@@ -515,7 +521,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
         # Voice selection
         self._voice = _default_voice()
-        self._availableVoices = None  # Cached voice dict
+        # The voice lists, one per language (the voices of a language under
+        # their names in it), and whether NVDA is loading the settings
+        self._voicesByLanguage = {}
+        self._loadingSettings = False
 
         # Voice quality: NVDA's own settings (NVDA restores the saved values
         # through loadSettings after __init__); 50 is the voice as it is
@@ -1591,9 +1600,12 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         # is mapped onto the current one, so that NVDA's voice combo,
         # which compares against the keys of availableVoices, shows the
         # right item; an id the registry does not know falls back to the
-        # default voice
+        # default voice. Any voice of the registry is taken, also one the
+        # Language setting's language does not list: NVDA sets the voice
+        # before the language when it loads the settings (loadSettings
+        # puts things right afterwards).
         value = _normalize_voice_id(value)
-        if value not in self.availableVoices:
+        if not value or self._laprdus.get_voice_info_by_id(value) is None:
             log.warning("LaprdusTTS: unknown voice %r, using %s" % (value, DEFAULT_VOICE))
             value = DEFAULT_VOICE
         if value != self._voice:
@@ -1623,33 +1635,44 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
     @property
     def availableVoices(self):
-        """Return available voices for NVDA voice selection."""
-        if self._availableVoices is None:
-            self._availableVoices = self._buildVoiceDict()
-        return self._availableVoices
+        """The voices of the Language setting's language, under their names
+        in it, and the voice in use whatever the language: NVDA looks the
+        voice in use up in this list (its voice dictionary is named after
+        the voice's name) and fails to load the driver when it is not there.
+        """
+        voices = self._voicesByLanguage.get(self._language)
+        if voices is None:
+            voices = self._voicesByLanguage[self._language] = self._buildVoiceDict(self._language)
+        if self._voice in voices:
+            return voices
+        name = None
+        try:
+            name = self._laprdus.get_voice_name(self._voice, None)
+        except Exception:
+            pass
+        with_voice = OrderedDict(voices)
+        with_voice[self._voice] = VoiceInfo(self._voice, name or self._voice, None)
+        return with_voice
 
-    def _buildVoiceDict(self):
-        """Build the voice dictionary from the engine: every voice, in
-        registry order, by its registry display name.
+    def _buildVoiceDict(self, language):
+        """The voices that speak `language`, in registry order, under their
+        names in it (laprdus_get_voice_name: Stojan is Krešimir in "hr").
 
-        The VoiceInfo language is None: every voice speaks every language
-        and the language is the separate Language setting (NVDA's VoiceInfo
-        documents None for "the synth implements language separate from
-        voices").
+        The VoiceInfo language is None: the language is the separate
+        Language setting (NVDA's VoiceInfo documents None for "the synth
+        implements language separate from voices").
         """
         voices = OrderedDict()
         try:
             count = self._laprdus.get_voice_count()
             for i in range(count):
                 info = self._laprdus.get_voice_info(i)
-                if info:
-                    voice_id = info["id"]
-                    display_name = info["display_name"]
-                    voices[voice_id] = VoiceInfo(
-                        voice_id,
-                        display_name,
-                        None
-                    )
+                if not info:
+                    continue
+                voice_id = info["id"]
+                name = self._laprdus.get_voice_name(voice_id, language)
+                if name:
+                    voices[voice_id] = VoiceInfo(voice_id, name, None)
         except Exception as e:
             log.error("LaprdusTTS: Error building voice dict: %s" % str(e))
         if not voices:
@@ -1675,11 +1698,138 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         if lang is None:
             log.warning("LaprdusTTS: unknown language %r, keeping %s" % (value, self._language))
             return
+        changed = lang != self._language
         self._language = lang
         # NVDA calls loadSettings after __init__, so the engine exists by
         # then; stay safe should the order ever change
         if getattr(self, "_engine", None):
             self._onEngine(lambda: self._applyLanguage(None))
+        if not changed or getattr(self, "_loadingSettings", False):
+            # loadSettings() puts the voice right when it is done
+            return
+        if not self._laprdus.voice_speaks(self._voice, lang):
+            # The user chose a language the voice does not speak (Josip,
+            # Slovenian): the default voice from now on, which also renews
+            # the settings ring and NVDA's voice dictionary
+            self._changeVoice(DEFAULT_VOICE)
+        else:
+            # The same voice, named in the new language
+            self._updateSettingsRing()
+        self._afterGui(self._refreshVoicePanels)
+        self._afterGui(self._keepSavedVoiceValid)
+
+    def loadSettings(self, onlyChanged=False):
+        """NVDA's loading of the saved settings, which sets the voice before
+        the language. A voice saved with a language it does not speak (Josip
+        and Slovenian, saved by the settings ring, which saves the language
+        alone) becomes the default voice, in the configuration too."""
+        self._loadingSettings = True
+        try:
+            super(SynthDriver, self).loadSettings(onlyChanged)
+        finally:
+            self._loadingSettings = False
+        if not self._laprdus.voice_speaks(self._voice, self._language):
+            log.info("LaprdusTTS: voice %s does not speak %s, using %s" % (self._voice, self._language, DEFAULT_VOICE))
+            self._changeVoice(DEFAULT_VOICE)
+            self._keepSavedVoiceValid()
+        self._afterGui(self._refreshVoicePanels)
+
+    def _changeVoice(self, voice_id):
+        """Switch the voice as NVDA does (synthDriverHandler.changeVoice): the
+        settings ring and NVDA's voice dictionary follow."""
+        try:
+            synthDriverHandler.changeVoice(self, voice_id)
+        except Exception:
+            log.debugWarning("LaprdusTTS: changeVoice failed", exc_info=True)
+            self.voice = voice_id
+
+    @staticmethod
+    def _afterGui(call):
+        """Run call() on NVDA's GUI thread once the current event is handled
+        (the settings ring and the voice settings panel are in the middle of
+        theirs when they change the language); at once without wx."""
+        try:
+            import wx
+            wx.CallAfter(call)
+        except Exception:
+            try:
+                call()
+            except Exception:
+                log.debugWarning("LaprdusTTS: deferred call failed", exc_info=True)
+
+    def _updateSettingsRing(self):
+        """The synth settings ring keeps the voices it listed: give it the
+        list of the new language."""
+        try:
+            import globalVars
+            ring = getattr(globalVars, "settingsRing", None)
+            if ring is not None:
+                ring.updateSupportedSettings(self)
+        except Exception:
+            log.debugWarning("LaprdusTTS: could not update the settings ring", exc_info=True)
+
+    def _refreshVoicePanels(self):
+        """Give an open voice settings panel the voices of the language just
+        chosen: NVDA fills its voice list once, when the panel opens, and
+        renews it only for a change of voice. The panel's private list
+        (_voices), which its voice list is indexed into, changes with it
+        (the same names in NVDA 2019.3 and 2026)."""
+        try:
+            import wx
+            from gui import settingsDialogs
+        except Exception:
+            return
+        panelClass = getattr(settingsDialogs, "VoiceSettingsPanel", None)
+        if panelClass is None:
+            return
+        voices = list(self.availableVoices.values())
+        ids = [voice.id for voice in voices]
+        pending = []
+        try:
+            pending.extend(wx.GetTopLevelWindows())
+        except Exception:
+            return
+        while pending:
+            window = pending.pop()
+            try:
+                if not window:
+                    # Destroyed
+                    continue
+                pending.extend(window.GetChildren())
+                if not isinstance(window, panelClass):
+                    continue
+                getSettings = getattr(window, "getSettings", None)
+                if getSettings is not None and getSettings() is not self:
+                    continue
+                voiceList = getattr(window, "voiceList", None)
+                if voiceList is None or not hasattr(window, "_voices"):
+                    continue
+                window._voices = voices
+                voiceList.Set([voice.displayName for voice in voices])
+                if self._voice in ids:
+                    voiceList.SetSelection(ids.index(self._voice))
+            except Exception:
+                log.debugWarning("LaprdusTTS: could not refresh a voice settings panel", exc_info=True)
+
+    def _keepSavedVoiceValid(self):
+        """Where the saved language is one the saved voice does not speak (the
+        settings ring saves the language it changes, not the voice), save the
+        voice in use. Nothing is written while the saved two agree: a change
+        in the voice settings panel is saved by OK or undone by Cancel."""
+        try:
+            import config
+            section = config.conf["speech"][self.name]
+            savedLanguage = _language_from_tag(section["language"])
+            savedVoice = _normalize_voice_id(section["voice"])
+        except Exception:
+            return
+        if not savedLanguage or not savedVoice or self._laprdus.voice_speaks(savedVoice, savedLanguage):
+            return
+        voice = self._voice if self._laprdus.voice_speaks(self._voice, savedLanguage) else DEFAULT_VOICE
+        try:
+            section["voice"] = voice
+        except Exception:
+            log.debugWarning("LaprdusTTS: could not save the voice", exc_info=True)
 
     def _get_availableLanguages(self):
         """The languages every voice speaks, keyed by NVDA language code,

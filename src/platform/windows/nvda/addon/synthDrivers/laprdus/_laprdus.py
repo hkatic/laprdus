@@ -80,8 +80,9 @@ class LaprdusVoiceInfo(ctypes.Structure):
     """Voice information structure.
 
     display_name is UTF-8 and may contain diacritics ("Đedo", "Orguljaš - Vila
-    Velebita"); language_code is the voice's native language only: every
-    voice speaks every language (see LaprdusEngine.set_language).
+    Velebita"): the name in the voice's native language, language_code. In
+    another language a voice may have another name or none
+    (get_voice_name(), voice_speaks()).
     """
     _fields_ = [
         ("id", ctypes.c_char_p),
@@ -294,7 +295,17 @@ def _configure_functions(lib):
     lib.laprdus_get_default_voice.argtypes = []
     lib.laprdus_get_default_voice.restype = ctypes.c_char_p
 
-    # Language selection: every voice speaks every language
+    # Voices by language (2026-12-01): a voice's name in a language and
+    # whether it speaks it. A library without them (none the add-on ships)
+    # is treated as one where every voice speaks every language.
+    if hasattr(lib, "laprdus_get_voice_name"):
+        lib.laprdus_get_voice_name.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
+        lib.laprdus_get_voice_name.restype = ctypes.c_char_p
+    if hasattr(lib, "laprdus_voice_speaks"):
+        lib.laprdus_voice_speaks.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
+        lib.laprdus_voice_speaks.restype = ctypes.c_int
+
+    # Language selection
     lib.laprdus_get_language_count.argtypes = []
     lib.laprdus_get_language_count.restype = ctypes.c_uint32
 
@@ -562,6 +573,33 @@ def _voice_info_to_dict(info):
         "base_voice_id": _decode_str(info.base_voice_id),
         "data_filename": _decode_str(info.data_filename),
     }
+
+
+def _utf8(text):
+    """A str as UTF-8 bytes for the library (None stays None)."""
+    if text is None or isinstance(text, bytes):
+        return text
+    return text.encode("utf-8")
+
+
+def get_voice_name(voice_id, language=None):
+    """The name of a voice in a language ("Krešimir" for stojan in "hr",
+    "Boštjan" for zvonko in "sl"), its native name for language None, and
+    None for a language the voice does not speak (Josip in "sl")."""
+    lib = _load_library()
+    if not hasattr(lib, "laprdus_get_voice_name"):
+        info = get_voice_info_by_id(voice_id)
+        return info["display_name"] if info else None
+    return _decode_str(lib.laprdus_get_voice_name(_utf8(voice_id), _utf8(language or None)))
+
+
+def voice_speaks(voice_id, language):
+    """Whether a voice speaks a language ("hr", "sl" ...): the recorded voices
+    speak Croatian, Serbian and Bosnian, the others every language."""
+    lib = _load_library()
+    if not hasattr(lib, "laprdus_voice_speaks"):
+        return True
+    return lib.laprdus_voice_speaks(_utf8(voice_id), _utf8(language)) == 1
 
 
 def get_default_voice():
