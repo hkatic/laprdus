@@ -1,0 +1,1535 @@
+# Laprdus - Podręcznik użytkownika
+
+Wersja 2.0
+
+---
+
+## Spis treści
+
+1. [Wprowadzenie](#1-wprowadzenie)
+    - [1.1 Czym jest Laprdus?](#11-czym-jest-laprdus)
+    - [1.2 Dla kogo jest Laprdus?](#12-dla-kogo-jest-laprdus)
+    - [1.3 Obsługiwane platformy](#13-obsługiwane-platformy)
+    - [1.4 Funkcje](#14-funkcje)
+2. [Instalacja](#2-instalacja)
+    - [2.1 Windows SAPI5](#21-windows-sapi5)
+    - [2.2 Dodatek do NVDA](#22-dodatek-do-nvda)
+    - [2.3 Linux](#23-linux)
+    - [2.4 Android](#24-android)
+3. [Użytkowanie](#3-użytkowanie)
+    - [3.1 Podstawy użytkowania](#31-podstawy-użytkowania)
+    - [3.2 Wiersz poleceń (Linux i Windows)](#32-wiersz-poleceń-linux-i-windows)
+    - [3.3 Ustawienia NVDA](#33-ustawienia-nvda)
+    - [3.4 Aplikacja na Androida](#34-aplikacja-na-androida)
+4. [Ustawienia](#4-ustawienia)
+    - [4.1 Szybkość mowy](#41-szybkość-mowy)
+    - [4.2 Wysokość głosu](#42-wysokość-głosu)
+    - [4.3 Głośność](#43-głośność)
+    - [4.4 Pauzy](#44-pauzy)
+    - [4.5 Sposób czytania liczb](#45-sposób-czytania-liczb)
+    - [4.6 Intonacja](#46-intonacja)
+    - [4.7 Literowanie](#47-literowanie)
+    - [4.8 Konfigurator Laprdus (Windows)](#48-konfigurator-laprdus-windows)
+    - [4.9 Jakość głosu](#49-jakość-głosu)
+5. [Słowniki](#5-słowniki)
+    - [5.1 Rodzaje słowników](#51-rodzaje-słowników)
+    - [5.2 Lokalizacja plików słowników](#52-lokalizacja-plików-słowników)
+    - [5.3 Słownik główny (user.json)](#53-słownik-główny-userjson)
+    - [5.4 Słownik literowania (spelling.json)](#54-słownik-literowania-spellingjson)
+    - [5.5 Słownik emoji (emoji.json)](#55-słownik-emoji-emojijson)
+    - [5.6 Edycja słowników w systemie Windows](#56-edycja-słowników-w-systemie-windows-konfigurator-laprdus)
+    - [5.7 Edycja słowników na Androidzie](#57-edycja-słowników-na-androidzie)
+    - [5.8 Ręczna edycja plików JSON](#58-ręczna-edycja-plików-json-zaawansowane)
+    - [5.9 Praktyczne przykłady](#59-praktyczne-przykłady)
+    - [5.10 Rozwiązywanie problemów ze słownikami](#510-rozwiązywanie-problemów-ze-słownikami)
+    - [5.11 Słownik akcentów (accents.json)](#511-słownik-akcentów-accentsjson)
+6. [Głosy](#6-głosy)
+    - [6.1 Dostępne głosy](#61-dostępne-głosy)
+    - [6.2 Głosy podstawowe i pochodne](#62-głosy-podstawowe-i-pochodne)
+    - [6.3 Wybór głosu](#63-wybór-głosu)
+7. [Rozwiązywanie problemów](#7-rozwiązywanie-problemów)
+    - [7.1 Częste problemy](#71-częste-problemy)
+    - [7.2 Dzienniki diagnostyczne](#72-dzienniki-diagnostyczne)
+    - [7.3 Kontakt i pomoc](#73-kontakt-i-pomoc)
+
+---
+
+## 1. Wprowadzenie
+
+### 1.1 Czym jest Laprdus?
+
+Laprdus to syntezator mowy (TTS - Text-to-Speech, zamiana tekstu na mowę) dla języka chorwackiego, serbskiego, bośniackiego, słoweńskiego i polskiego. Jego pierwotne głosy korzystają z syntezy konkatenacyjnej: tworzą mowę, łącząc wcześniej nagrane jednostki fonemowe, a głosy formantowe obliczają mowę w całości według reguł, bez żadnych nagrań. Każdy głos mówi we wszystkich pięciu językach. Choć Laprdus nie dorównuje jakością nowoczesnym neuronowym systemom TTS, oferuje wysoką wydajność i minimalne zużycie pamięci.
+
+Laprdus powstał po to, aby użytkownicy czytników ekranu mieli bezpłatny, prosty i szybki dostęp do komputerów i urządzeń mobilnych w swoim języku ojczystym.
+
+Laprdus zaczął się jako mój osobisty projekt hobbystyczny i ma też charakter eksperymentalny, dzięki czemu mogę sprawdzić, jak daleko uda mi się go rozwinąć.
+
+### 1.2 Dla kogo jest Laprdus?
+
+Laprdus nie jest dla każdego. To dobry wybór, jeśli lubisz nostalgiczne brzmienie retro syntezatorów mowy z lat 80. i 90. XX wieku.
+
+Może ci nie odpowiadać, jeśli oczekujesz wysokiej jakości głosu, jaką dają nowoczesne syntezatory korzystające ze sztucznej inteligencji i sieci neuronowych. Laprdus może jednak okazać się idealny, jeśli wydajność i minimalne zużycie zasobów są dla ciebie ważniejsze niż jakość głosu.
+
+Krótko mówiąc: nowoczesne syntezatory oferują jakość kosztem zasobów; Laprdus oferuje wydajność kosztem jakości.
+
+### 1.3 Obsługiwane platformy
+
+Laprdus jest dostępny na następujących platformach:
+
+- **Windows 7 (z dodatkiem Service Pack 1), 8, 8.1, 10 i 11** - przez standard Microsoft SAPI5, dzięki czemu możesz używać Laprdusa w każdym programie obsługującym mowę systemu Windows, w tym w czytnikach ekranu, takich jak Narrator, NVDA i JAWS
+- **Bezpośrednia integracja z czytnikiem ekranu NVDA** - Laprdus jest dostępny również jako osobny dodatek do NVDA, bezpłatnego czytnika ekranu dla systemu Windows; ostatnią wersją NVDA dla systemów Windows 7 i 8 jest 2023.3, a dla Windows 8.1 wersja 2025.3, i dodatek działa z obiema
+- **Linux** - przez Speech Dispatcher dla czytnika ekranu Orca oraz jako program wiersza poleceń
+- **Android** - jako wbudowany syntezator mowy dla urządzeń z Androidem
+
+### 1.4 Funkcje
+
+Laprdus oferuje następujące funkcje:
+
+- Mowa w języku chorwackim, serbskim, bośniackim, słoweńskim i polskim (obsługiwane są alfabet łaciński i cyrylica)
+- Osiemnaście głosów (dwa podstawowe, trzy pochodne, trzy formantowe i dziesięć śpiewających), z których każdy mówi we wszystkich pięciu językach (chorwackim, serbskim, bośniackim, słoweńskim i polskim); język wybierasz niezależnie od głosu
+- Regulacja szybkości mowy
+- Regulacja wysokości głosu
+- Regulacja głośności
+- Naturalna intonacja zgodna z interpunkcją
+- Czytanie liczb w całości lub cyfra po cyfrze
+- Regulacja długości pauz po różnych znakach interpunkcyjnych
+- Słowniki użytkownika do dostosowania wymowy słów, wyrażeń, symboli i emoji
+
+---
+
+## 2. Instalacja
+
+### 2.1 Windows SAPI5
+
+Aby zainstalować Laprdusa w systemie Windows, wykonaj następujące kroki:
+
+#### Krok 1: Pobieranie
+
+1. Wejdź na oficjalną stronę Laprdusa: https://hrvojekatic.com/laprdus
+2. Znajdź sekcję pobierania i kliknij łącze do wersji Windows SAPI5
+3. Pobierz instalator (plik o nazwie `Laprdus_SAPI5_Setup.exe`)
+4. Plik zostanie zapisany w folderze Pobrane
+
+#### Krok 2: Uruchomienie instalatora
+
+1. Otwórz Eksplorator plików (Windows+E)
+2. Strzałką w dół znajdź folder Pobrane i naciśnij Enter, aby go otworzyć
+3. Znajdź pobrany instalator Laprdusa (plik o nazwie `Laprdus_SAPI5_Setup.exe`)
+4. **Zalecane:** Na pliku naciśnij klawisz aplikacji lub Shift+F10, a następnie wybierz „Uruchom jako administrator”
+    - Możesz też po prostu nacisnąć Enter, aby uruchomić go w zwykły sposób
+5. Jeśli pojawi się okno Kontroli konta użytkownika (UAC), wybierz „Tak”
+
+#### Krok 3: Przebieg instalacji
+
+1. Strzałką w dół wybierz język instalacji i naciśnij Enter
+2. Wybierz miejsce instalacji (domyślnie: `C:\Program Files\Laprdus`), następnie klawiszem Tab przejdź do przycisku „Dalej” i naciśnij Enter
+3. Jeśli chcesz mieć na pulpicie ikonę Konfiguratora Laprdus, zaznacz spacją pole „Utwórz skrót na pulpicie”. Następnie klawiszem Tab znajdź przycisk „Dalej” i naciśnij Enter.
+4. Klawiszem Tab znajdź przycisk „Instaluj”, naciśnij Enter i poczekaj na zakończenie instalacji
+5. Po zakończeniu instalacji naciśnij Enter na przycisku „Zakończ”, aby zamknąć instalator
+
+#### Krok 4: Sprawdzenie instalacji
+
+1. Otwórz Panel sterowania:
+    - Naciśnij klawisz Windows
+    - Wpisz „Panel sterowania” i naciśnij Enter
+2. Wybierz „Ułatwienia dostępu” > „Rozpoznawanie mowy”
+3. Klawiszem Tab znajdź „Zamiana tekstu na mowę” i naciśnij Enter
+4. Na liście rozwijanej „Wybór głosu” powinno być widocznych pięć głosów Laprdus:
+    - Laprdus Croatian (chorwacki)
+    - Laprdus Serbian (serbski)
+    - Laprdus Bosnian (bośniacki)
+    - Laprdus Slovenian (słoweński)
+    - Laprdus Polish (polski)
+
+    Głos SAPI5 wybiera tylko język. Każdy z nich mówi głosem, który wybierzesz w Konfiguratorze Laprdus (dopóki go nie zmienisz, jest to Zvonko): Josip, Vlado, Detence, Baba, Đedo, Zvonko, Stojan, Mirsad lub jeden z dziesięciu głosów śpiewających (zobacz [6.1](#61-dostępne-głosy)). Podczas instalacji, aktualizacji i naprawy instalator usuwa głosy zarejestrowane przez wcześniejsze wersje (po jednym dla każdego głosu Laprdus).
+
+### 2.2 Dodatek do NVDA
+
+Aby używać Laprdusa z czytnikiem ekranu NVDA:
+
+#### Krok 1: Pobieranie
+
+1. Wejdź na oficjalną stronę Laprdusa: https://hrvojekatic.com/laprdus
+2. Znajdź sekcję pobierania i kliknij łącze do dodatku do NVDA
+3. Pobierz dodatek do NVDA (plik z rozszerzeniem `.nvda-addon`)
+4. Plik zostanie zapisany w folderze Pobrane
+
+#### Krok 2: Instalacja dodatku
+
+1. Otwórz Eksplorator plików (Windows+E)
+2. Znajdź folder Pobrane
+3. Znajdź pobrany plik dodatku Laprdus do NVDA (plik z rozszerzeniem `.nvda-addon`)
+4. Naciśnij Enter na pliku
+    - **Możesz też:** nacisnąć klawisz aplikacji (lub Shift+F10), aby otworzyć menu kontekstowe, a następnie wybrać „Otwórz”
+5. NVDA wyświetli okno z pytaniem „Czy na pewno chcesz zainstalować ten dodatek?”
+6. Klawiszem Tab znajdź przycisk „Tak” i naciśnij Enter albo po prostu naciśnij T (Tak)
+7. Poczekaj na zakończenie instalacji
+
+#### Krok 3: Ponowne uruchomienie NVDA
+
+1. NVDA poprosi o ponowne uruchomienie
+2. Wybierz „Tak”, aby od razu uruchomić NVDA ponownie
+3. Poczekaj, aż NVDA uruchomi się ponownie
+
+#### Krok 4: Wybór Laprdusa jako syntezatora
+
+**Metoda 1: Z menu NVDA**
+
+1. Otwórz menu NVDA: naciśnij NVDA+N (Uwaga: klawiszem NVDA w twoim systemie może być Insert lub Caps Lock, zależnie od konfiguracji. Jeśli klawiszem NVDA jest Insert, możesz nacisnąć Insert+N.)
+2. Strzałką w dół znajdź podmenu „Ustawienia” i naciśnij Enter
+3. Strzałką w dół znajdź „Ustawienia...” i naciśnij Enter
+4. W oknie Ustawienia NVDA strzałką w dół znajdź kategorię „Mowa”
+5. Klawiszem Tab znajdź przycisk „Zmień...” tuż obok opcji „Syntezator”
+6. Naciśnij Enter na przycisku „Zmień...”
+7. Na liście syntezatorów strzałką w dół znajdź „Laprdus” i naciśnij Enter
+8. Naciśnij Escape, aby zamknąć ustawienia
+
+**Metoda 2: Szybki skrót (zalecane)**
+
+1. Naciśnij Ctrl+NVDA+S (Uwaga: klawiszem NVDA w twoim systemie może być Insert lub Caps Lock, zależnie od konfiguracji. Jeśli klawiszem NVDA jest Insert, możesz nacisnąć Ctrl+Insert+S.)
+2. Otworzy się okno wyboru syntezatora
+3. Strzałką w dół znajdź „Laprdus” i naciśnij Enter
+
+### 2.3 Linux
+
+#### Debian i Ubuntu
+
+Otwórz terminal i uruchom następujące polecenie (zastąp nazwę pliku nazwą pobranego pliku .deb):
+
+```bash
+sudo dpkg -i laprdus_amd64.deb
+```
+
+#### Fedora
+
+Uruchom następujące polecenie (zastąp nazwę pliku nazwą pobranego pliku .rpm):
+
+```bash
+sudo rpm -i laprdus.x86_64.rpm
+```
+
+#### Arch Linux
+
+1. Pobierz plik PKGBUILD ze strony internetowej
+2. W terminalu przejdź do folderu, w którym znajduje się plik PKGBUILD
+3. Uruchom:
+
+```bash
+makepkg -si
+```
+
+#### Instalacja ręczna (z archiwum tar)
+
+1. Rozpakuj archiwum (zastąp nazwę pliku nazwą pobranego archiwum):
+
+        tar xf laprdus-linux-x86_64.tar.xz
+        cd laprdus-linux-x86_64
+
+2. Uruchom skrypt instalacyjny:
+
+        sudo ./install.sh
+
+#### Konfiguracja czytnika ekranu Orca
+
+Po instalacji Laprdus jest automatycznie skonfigurowany dla Speech Dispatchera. Aby używać go z czytnikiem ekranu Orca:
+
+1. Na wszelki wypadek zalecamy ponowne uruchomienie Speech Dispatchera:
+
+        systemctl --user restart speech-dispatcher
+
+2. Otwórz ustawienia Orki:
+    - Naciśnij Insert+Spacja, aby otworzyć ustawienia (lub Caps Lock+Spacja, jeśli modyfikatorem Orki jest Caps Lock albo układ Laptop)
+    - Albo w środowisku Gnome lub Mate: naciśnij Alt+F2, wpisz orca -s i naciśnij Enter
+
+3. Klawiszem Tab lub Shift+Tab przejdź do kart ustawień, strzałką w prawo znajdź kartę „Voice” (Głos), a następnie, naciskając kilkakrotnie Tab, wybierz:
+    - Speech system: naciśnij spację, aby rozwinąć listę, strzałką w dół wybierz Speech Dispatcher, jeśli nie jest już ustawiony, i naciśnij Enter
+    - Speech synthesizer: naciśnij spację, aby rozwinąć listę, strzałką w dół wybierz Laprdus i naciśnij Enter
+    - Voice: naciśnij spację, aby rozwinąć listę, strzałką w dół wybierz żądany głos (Zvonko, Josip, Vlado itd.; każdy głos jest na liście dla chorwackiego, serbskiego, bośniackiego, słoweńskiego i polskiego, a język, którego żąda Orca, określa, w jakim języku głos mówi) i naciśnij Enter
+
+4. Klawiszem Tab znajdź „Apply” (Zastosuj) i zamknij ustawienia
+
+### 2.4 Android
+
+#### Krok 1: Pobieranie pliku APK
+
+1. Na urządzeniu z Androidem otwórz przeglądarkę internetową
+2. Wejdź na: https://hrvojekatic.com/laprdus
+3. Pobierz plik APK (plik z rozszerzeniem `.apk`)
+
+#### Krok 2: Zezwolenie na instalację z nieznanych źródeł
+
+Jest to potrzebne tylko wtedy, gdy instalujesz aplikację spoza Sklepu Google Play.
+
+**Android 8.0 i nowsze:**
+
+1. Otwórz Ustawienia na urządzeniu
+2. Przejdź do: Aplikacje > Aplikacje ze specjalnym dostępem > Instalowanie nieznanych aplikacji
+    - Albo: Ustawienia > Zabezpieczenia > Instalowanie nieznanych aplikacji
+3. Znajdź używaną przeglądarkę (na przykład Chrome)
+4. Włącz opcję „Zezwalaj z tego źródła”
+
+**Starsze wersje Androida:**
+
+1. Otwórz Ustawienia
+2. Przejdź do: Zabezpieczenia
+3. Włącz opcję „Nieznane źródła”
+
+#### Krok 3: Instalacja aplikacji
+
+1. Otwórz menedżer plików na urządzeniu
+2. Znajdź pobrany plik APK (zwykle w folderze „Download” lub „Pobrane”)
+3. Dotknij pliku APK
+4. Gdy pojawi się prośba, dotknij „Zainstaluj”
+5. Poczekaj na zakończenie instalacji
+6. Dotknij „Otwórz”, aby uruchomić aplikację, lub „Gotowe”, aby zamknąć instalator
+
+#### Krok 4: Ustawienie Laprdusa jako domyślnego mechanizmu TTS
+
+1. Otwórz Ustawienia na urządzeniu
+2. Przejdź do: Ułatwienia dostępu > Zamiana tekstu na mowę
+    - Na niektórych urządzeniach: Ustawienia > System > Języki i metody wprowadzania > Zamiana tekstu na mowę
+    - Na urządzeniach Samsung: Ustawienia > Zarządzanie ogólne > Język i wprowadzanie > Zamiana tekstu na mowę
+3. Dotknij „Preferowany mechanizm” lub ikony koła zębatego
+4. Wybierz z listy „Laprdus TTS”
+5. Wróć do poprzedniego ekranu i dotknij „Odtwórz”, aby posłuchać przykładu
+
+#### Uwaga dla użytkowników TalkBack
+
+Jeśli używasz TalkBack, wszystkie ekrany aplikacji Laprdus są w pełni dostępne:
+
+- Do nawigacji używaj standardowych gestów TalkBack
+- Dotknij dwukrotnie, aby aktywować przyciski i opcje
+- Przesuń dwoma palcami, aby przewijać listy
+
+---
+
+## 3. Użytkowanie
+
+### 3.1 Podstawy użytkowania
+
+Po instalacji Laprdus jest automatycznie dostępny dla każdego programu w systemie, który korzysta z syntezy mowy. Należą do nich:
+
+- Czytniki ekranu (NVDA, Orca, Narrator)
+- Przeglądarki internetowe, które potrafią czytać strony na głos
+- Programy do czytania dokumentów
+- Każdy program korzystający z Windows SAPI5 lub syntezy mowy Androida
+
+### 3.2 Wiersz poleceń (Linux i Windows)
+
+Laprdus zawiera program wiersza poleceń, którym możesz zamieniać tekst na mowę bezpośrednio w terminalu.
+
+#### Podstawowe przykłady
+
+```bash
+# Wypowiedz tekst
+laprdus "Dobar dan!"
+
+# Użyj innego głosu (bez -L głos mówi w swoim języku rodzimym; Vlado mówi po serbsku)
+laprdus -v vlado "Zdravo svete!"
+
+# Dowolny głos w dowolnym języku: Zvonko mówi po serbsku, Vlado po chorwacku
+laprdus -L sr "Zdravo svete!"
+laprdus -v vlado -L hr "Dobar dan svima!"
+
+# Zmień szybkość mowy
+laprdus -r 1.5 "Brži govor"
+
+# Zapisz do pliku WAV
+laprdus -o govor.wav "Tekst za snimanje"
+
+# Czytaj z pliku
+laprdus -i dokument.txt
+
+# Czytaj ze standardowego wejścia
+echo "Tekst" | laprdus
+```
+
+#### Opcje wiersza poleceń
+
+| Opcja | Opis |
+|--------|------|
+| `-v, --voice` | Wybór głosu (zvonko (domyślny), stojan, mirsad, josip, vlado, detence, baba, djedo lub głos śpiewający: orguljas, dalmacija_klapa, trubac, harmonikas, sevdalija, sazlija, lika_velebit, solunac, sarajevo_bembasa, becarac) |
+| `-L, --language` | Język: `hr`, `sr`, `bs`, `sl` lub `pl`. Każdy głos mówi w każdym języku; bez tej opcji głos mówi w swoim języku rodzimym |
+| `-r, --speech-rate` | Szybkość mowy (0.5-2.0, domyślnie: 1.0; głosy formantowe 0.25-4.0) |
+| `-p, --speech-pitch` | Wysokość głosu (0.5-2.0, domyślnie: 1.0; głosy formantowe 0.25-4.0) |
+| `-I, --inflection` | Poziom intonacji, 0-100 (domyślnie: 50; 0 to mowa monotonna) |
+| `-a, --acceleration` | Przyspieszenie, mnożnik szybkości mowy 0.5-3.0 (domyślnie: 1.0) |
+| `--head-size PERCENT` | Jakość głosu: długość traktu głosowego, 0-100 (domyślnie: 50 = głos bez zmian) |
+| `--breathiness PERCENT` | Oddech, 0-100: 0 napięty głos, 100 szept (domyślnie: 50; głosy formantowe) |
+| `--roughness PERCENT` | Chropowatość, 0-100: 0 idealnie równy głos, powyżej 50 chrypka (domyślnie: 50; głosy formantowe) |
+| `--brightness PERCENT` | Barwa, 0-100 (domyślnie: 50; 0 matowa, z łagodniejszymi s i š, 100 ostra) |
+| `-V, --speech-volume` | Głośność (0.0-1.0, domyślnie: 1.0) |
+| `-B, --volume-boost` | Wzmocnienie głośności: głośniejsza mowa dzięki ogranicznikowi szczytów, do hałaśliwych miejsc |
+| `-d, --numbers-digits` | Czytaj liczby cyfra po cyfrze |
+| `-s, --spell` | Literuj tekst znak po znaku |
+| `-S, --spelling-speed` | Szybkość literowania, 0-100; niższe wartości wydłużają pauzy (domyślnie: 50) |
+| `-m, --spelling-mode` | Literowanie: `sounds` (głoski: b, c, d; domyślnie) lub `names` (nazwy liter: be, ce, de) |
+| `-c, --comma-pauses` | Długość pauzy po przecinku w ms (domyślnie: 100) |
+| `-e, --period-pauses` | Długość pauzy po kropce w ms (domyślnie: 80) |
+| `-x, --exclamationmark-pauses` | Długość pauzy po wykrzykniku w ms (domyślnie: 70) |
+| `-q, --questionmark-pauses` | Długość pauzy po pytajniku w ms (domyślnie: 60) |
+| `-n, --newline-pauses` | Długość pauzy przy nowym wierszu w ms (domyślnie: 100) |
+| `-D, --data-dir` | Folder z danymi głosów |
+| `-o, --output-file` | Zapisz mowę do pliku WAV |
+| `-i, --input-file` | Wczytaj tekst z pliku |
+| `-l, --list-voices` | Wyświetl dostępne głosy wraz z ich językiem rodzimym |
+| `-w, --verbose` | Szczegółowe komunikaty (do diagnostyki) |
+| `-h, --help` | Pokaż pomoc |
+
+### 3.3 Ustawienia NVDA
+
+Gdy używasz Laprdusa z czytnikiem ekranu NVDA, ustawienia głosu możesz zmienić w następujący sposób:
+
+1. Otwórz menu NVDA (NVDA+N)
+2. Wybierz podmenu Ustawienia, a następnie Ustawienia... > kategoria Mowa
+3. W tym oknie znajdziesz:
+    - Język (chorwacki, serbski, bośniacki, słoweński lub polski)
+    - Głos (lista zawiera wszystkie 18 głosów Laprdus, pod nazwami z [6.1](#61-dostępne-głosy); domyślny jest Zvonko)
+    - Prędkość
+    - Wysokość
+    - Modulacja (poziom melodii zdania, zobacz [4.6](#46-intonacja))
+    - Głośność
+    - Podkręć szybkość (każda pozycja suwaka prędkości staje się trzy razy szybsza)
+
+**Język jest niezależny od głosu.** Każdy głos Laprdus mówi we wszystkich pięciu językach, więc lista głosów jest taka sama dla każdego języka, a język wybierasz na osobnej liście rozwijanej „Język”, jak w syntezatorze B. Język określa reguły wymowy, słownik akcentów, nazwy liter przy literowaniu i słowa oznaczające liczby (*tisuća*, *milijun* po chorwacku; *hiljada*, *milion* po serbsku i bośniacku; *tisoč*, *milijon* po słoweńsku; *tysiąc*, *milion* po polsku, gdzie liczebniki zgadzają się z rzeczownikiem w przypadku i rodzaju): dzięki temu Josip może mówić po serbsku, a Stojan po chorwacku, słoweńsku lub polsku. Po nowej instalacji Laprdus mówi w języku NVDA, jeśli jest to chorwacki, serbski, bośniacki, słoweński lub polski, a w przeciwnym razie po chorwacku; wybrany przez ciebie język NVDA zapamiętuje tak jak inne ustawienia. Ustawienie Język znajduje się też w pierścieniu ustawień syntezatora (Ctrl+NVDA+strzałki).
+
+**Automatyczna zmiana języka.** Gdy w ustawieniach mowy NVDA włączona jest opcja „Automatycznie zmieniaj język, gdy wspierane”, Laprdus czyta tekst oznaczony jako chorwacki, serbski, bośniacki, słoweński lub polski w tym języku, tym samym głosem; tekst w każdym innym języku czyta w języku wybranym przez ciebie. Głos nigdy się nie zmienia.
+
+**Daty i liczby w języku słoweńskim.** Słoweńska tabela symboli NVDA na niższych poziomach interpunkcji zamienia kropkę między cyframi na spację, a na wyższych na słowo „pika”, i na niższych poziomach pomija łącznik oraz myślnik, natomiast tabele chorwacka, serbska i bośniacka je zachowują. Z każdą wersją NVDA, z którą działa dodatek (od 2019.3, w tym NVDA 2023.3.4 w systemach Windows 7 i 8), dodatek przekazuje Laprdusowi daty („18.11.2026”, „18/11/2026”), godziny („ob 8.30”), liczby dziesiętne („3.14”) i słowa z łącznikiem („2-krat”) tak, jak zostały zapisane, również wtedy, gdy NVDA mówi głosami SAPI5 Laprdus. W języku słoweńskim dodatek zachowuje łącznik i myślnik także dla innych syntezatorów.
+
+### 3.4 Aplikacja na Androida
+
+Aplikacja Laprdus na Androida ma ekran ustawień, na którym możesz:
+
+1. Wybrać głos
+2. Wybrać język (chorwacki, serbski, bośniacki, słoweński lub polski) mowy w samej aplikacji; mowa, o którą proszą inne aplikacje i TalkBack, jest w języku, którego żądają, chyba że włączona jest opcja „Wymuś język”
+3. Zmienić szybkość mowy
+4. Zmienić wysokość głosu
+5. Zmienić głośność
+6. Włączyć lub wyłączyć odczytywanie emoji
+7. Ustawić sposób czytania liczb
+8. Zmienić długość pauz i szybkość literowania
+9. Wybrać, czy litery mają być literowane nazwami, czy głoskami
+
+Aby otworzyć ustawienia:
+
+1. Otwórz aplikację Laprdus z szuflady aplikacji
+2. Dotknij przycisku „Ustawienia Laprdusa”
+3. Zmień ustawienia według potrzeb (zmiany są zapisywane automatycznie)
+
+---
+
+## 4. Ustawienia
+
+### 4.1 Szybkość mowy
+
+Szybkość mowy określa, jak szybko Laprdus czyta tekst. Zakres wynosi od 0,5 (połowa normalnej szybkości) do 2,0 (dwa razy szybciej), a 1,0 to normalna szybkość.
+
+- **0,5** - Bardzo wolno, przydatne dla początkujących lub gdy trzeba uważnie wsłuchać się w każde słowo
+- **1,0** - Normalna szybkość, odpowiednia w większości sytuacji
+- **1,5** - Umiarkowanie szybko, dla doświadczonych użytkowników
+- **2,0** - Szybko, dla zaawansowanych użytkowników
+
+Uwaga: W dodatku do NVDA opcja „Podkręć szybkość” sprawia, że każda pozycja suwaka prędkości jest trzy razy szybsza, jak w innych syntezatorach; Josip, Vlado i głosy od nich pochodne zatrzymują się na czterokrotności normalnej szybkości.
+
+**Szybkość Laprdusa a szybkość czytnika ekranu.** Szybkość w ustawieniach Laprdusa to normalna szybkość głosu, a czytnik ekranu lub aplikacja (TalkBack, VoiceOver, NVDA, programy korzystające z SAPI5, Speech Dispatcher) ustawia własną szybkość względem niej. Gdy czytnik ekranu mówi z normalną szybkością, Laprdus mówi dokładnie z szybkością ustawioną w swoich ustawieniach; czytnik ekranu działający dwa razy szybciej daje dwa razy większą szybkość. Dlatego mowę przyspieszają i spowalniają zarówno suwak szybkości w Laprdusie, jak i suwak w czytniku ekranu. Przełącznik „Wymuś szybkość mowy Laprdusa” („Wymuś szybkość mowy Laprdus we wszystkich aplikacjach” w Konfiguratorze dla Windows) ignoruje szybkość, o którą prosi czytnik ekranu lub aplikacja, więc Laprdus mówi wyłącznie z szybkością ze swoich ustawień. [Przyspieszenie](#46-intonacja) mnoży następnie tę szybkość.
+
+### 4.2 Wysokość głosu
+
+Wysokość pozwala zmienić częstotliwość podstawową głosu. Zakres wynosi od 0,5 (niższy głos) do 2,0 (wyższy głos), a 1,0 to naturalna wysokość głosu. Podobnie jak szybkość (zobacz [4.1](#41-szybkość-mowy)), wysokość w ustawieniach Laprdusa jest normalną wysokością głosu, którą czytnik ekranu podwyższa lub obniża, chyba że włączony jest przełącznik „Wymuś wysokość głosu Laprdusa”.
+
+- **0,5** - Niższy głos
+- **1,0** - Naturalna wysokość
+- **2,0** - Wyższy głos
+
+Uwaga: Zmiana wysokości nie wpływa na charakter głosu (nie ma „efektu kreskówki”).
+
+### 4.3 Głośność
+
+Głośność określa, jak głośna jest mowa. Zakres wynosi od 0,0 (cisza) do 1,0 (maksymalna głośność).
+
+- **0,0** - Cisza (brak dźwięku)
+- **0,5** - Umiarkowana głośność
+- **1,0** - Maksymalna głośność
+
+#### Wzmocnienie głośności
+
+Przełącznik **Wzmocnij głośność mowy (w hałaśliwych miejscach)** w Konfiguratorze Laprdus sprawia, że mowa jest głośniejsza, niż pozwala suwak głośności ustawiony na 100%. Jest przeznaczony do hałaśliwych miejsc (ruch uliczny, ulica) i do słuchawki telefonu, gdy głośnik jest wyłączony: na przykład aby usłyszeć, do kogo dzwonisz, zanim połączenie zostanie nawiązane, albo aby w trakcie rozmowy znaleźć przycisk włączający głośnik. Mowa przechodzi przez silne wzmocnienie i ogranicznik szczytów, który zmienia swoje wzmocnienie tylko między sylabami, jak ustawienie wzmocnienia mowy w systemach telefonów: ciche fragmenty stają się głośniejsze o około 8 dB, a głośne o około 3 dB, i nic wewnątrz sylaby nie jest obcinane ani kompresowane, więc dźwięk pozostaje czysty. Spółgłoski zachowują swój odstęp od samogłosek, a wysokie tony powyżej 4 kHz są ściszone o 3 dB, ponieważ głośnik telefonu przy pełnej głośności ma tam własny szczyt. Suwak głośności NVDA nadal zmienia wzmocnioną mowę. Przełącznik jest domyślnie wyłączony i dotyczy wszystkich głosów.
+
+### 4.4 Pauzy
+
+Laprdus automatycznie wstawia pauzy po znakach interpunkcyjnych, aby mowa brzmiała naturalniej. Możesz zmienić długość pauz po następujących znakach:
+
+- **Kropka** - pauza po kropce (domyślnie: 100 ms w ustawieniach użytkownika, 80 ms w programie wiersza poleceń)
+- **Wykrzyknik** - pauza po wykrzykniku (domyślnie: 100 ms w ustawieniach użytkownika, 70 ms w programie wiersza poleceń)
+- **Pytajnik** - pauza po pytajniku (domyślnie: 100 ms w ustawieniach użytkownika, 60 ms w programie wiersza poleceń)
+- **Przecinek** - krótka pauza wewnątrz zdania (domyślnie: 100 ms)
+- **Nowy wiersz** - pauza przy podziale wiersza (domyślnie: 100 ms)
+
+Wartości podawane są w milisekundach (ms). Zakres wynosi od 0 do 2000 ms.
+
+**Uwaga:** Ustawienia użytkownika (Windows/Android) mają jedną wartość, 100 ms, dla wszystkich znaków kończących zdanie (kropki, wykrzyknika, pytajnika), natomiast program wiersza poleceń pozwala ustawić każdy znak osobno.
+
+W tej samej części ustawień znajduje się też **szybkość literowania** (0–100%, domyślnie 50%): niższa wartość wydłuża pauzę po każdym literowanym lub wpisywanym znaku, a sam znak jest zawsze wypowiadany z normalną szybkością mowy. Przy 100% nie ma dodatkowej pauzy; przy 50% dodawane jest około 41% czasu trwania znaku, przy 20% około 74%, a przy 0% cały czas jego trwania. Ta cisza jest dodawana do podstawowej pauzy literowania (domyślnie 200 ms, `pauses.spelling` w `settings.json`). Pauza następuje także po ostatnim znaku, więc odstępy są takie same niezależnie od tego, czy czytnik ekranu wysyła całe słowo, czy po jednym znaku.
+
+W NVDA pierwszeństwo ma opcja NVDA „Opisy po nazwie liter podczas ruchu kursora” (ustawienia mowy): gdy jest włączona, NVDA czeka jedną sekundę po literze, na którą przesunięto kursor, a następnie wypowiada jej opis (na przykład „Adam” dla A). Laprdus nie dodaje wtedy po tej literze pauzy wynikającej z szybkości literowania, więc opis następuje zaraz po sekundzie odczekanej przez NVDA, niezależnie od szybkości literowania. Literowanie słów i pisanie zachowują rytm szybkości literowania.
+
+### 4.5 Sposób czytania liczb
+
+Laprdus może czytać liczby na dwa sposoby:
+
+1. **Słownie** (domyślnie) - liczby są czytane pełnymi słowami
+    - Przykład: „123” jest czytane jako „sto dvadeset tri”
+
+2. **Cyframi** - liczby są czytane cyfra po cyfrze
+    - Przykład: „123” jest czytane jako „jedan dva tri”
+
+Czytanie słowne obsługuje liczby do centyliona (10^303) i używa poprawnych form gramatycznych wybranego języka.
+
+### 4.6 Intonacja
+
+Intonacja to naturalna zmiana wysokości głosu zgodna z interpunkcją:
+
+- Kropka na końcu zdania sprawia, że głos opada
+- Pytajnik sprawia, że głos na końcu się podnosi
+- Wykrzyknik dodaje nacisku
+- Przecinek sprawia, że głos lekko się podnosi
+
+Siłę intonacji ustawia suwak, a przełącznik włącz/wyłącz z wersji 1.0 został usunięty: aby uzyskać mowę monotonną, ustaw suwak na 0%. Dwa ustawienia dotyczą wszystkich głosów:
+
+- **Poziom intonacji** (0-100%) określa wielkość wszystkich zmian wysokości: 0% to mowa monotonna, 50% naturalna melodia, a 100% podwaja każdą zmianę.
+- **Przyspieszenie** (0,5-3) mnoży szybkość mowy, dzięki czemu suwak szybkości w czytniku ekranu lub w systemie osiąga wyższą (lub niższą) maksymalną szybkość. Josip, Vlado i głosy od nich pochodne zatrzymują się na czterokrotności normalnej szybkości; Zvonko, Stojan i Mirsad dochodzą do ośmiokrotności.
+
+W NVDA poziom intonacji ustawia suwak Modulacja w ustawieniach głosu NVDA: 50 to naturalna melodia, 0 to mowa monotonna, a przy 100 każda zmiana jest podwojona. Intonacja z Konfiguratora nie jest wtedy używana. Przyspieszenie nie jest używane w NVDA; większe szybkości uzyskasz opcją NVDA „Podkręć szybkość”.
+
+### 4.7 Literowanie
+
+Gdy czytnik ekranu literuje tekst lub wypowiada znaki podczas pisania, Laprdus czyta każdą literę na jeden z dwóch sposobów:
+
+- **Nazwami liter**: *a, be, ce, če, će, de, dže, đe, e, ef, ge, ha, i, je, ka, el, elj, em, en, enj, o, pe, er, es, eš, te, u, ve, ze, že*; litery obce *ku, duplo ve, iks, ipsilon*. Są to nazwy z ortografii chorwackiej, obowiązujące także w języku bośniackim. W języku serbskim każdy głos stosuje się do decyzji Komisji ds. Standaryzacji Języka Serbskiego: *lje, nje* i *ša* zamiast *elj, enj* i *eš*, pozostałe litery tak samo, zarówno w cyrylicy, jak i w alfabecie łacińskim (*Љ* to *lje*, *Ш* to *ša*). W języku słoweńskim obowiązują nazwy zgodne ze słownikiem ortograficznym Slovenski pravopis: te same nazwy dla 25 liter słoweńskiego alfabetu, *dvojni ve* dla W oraz *mehki če* i *mehki dže* dla Ć i Đ. W języku polskim obowiązują nazwy Rady Języka Polskiego i słownika SGJP: *a, ą, be, ce, cie, de, e, ę, ef, gie, ha, i, jot, ka, el, eł, em, en, eń, o, o kreskowane* (ó)*, pe, er, es, eś, te, u, wu, igrek* (y)*, zet, ziet* (ź)*, żet* (ż); litery obce *ku* (q), *fau* (v), *iks* (x). Nazwy zależą od wybranego języka, a nie od głosu: Josip po serbsku mówi *lje*, Stojan po chorwacku *elj*.
+- **Głoskami** (domyślnie): zamiast nazwy Laprdus wypowiada głoskę, którą oznacza litera, tak jak dziecko uczące się czytać i tak jak literuje chorwacki głos syntezatora B: spółgłoskę z krótką neutralną samogłoską (*bə, cə, čə, fə, sə, mə*), a samogłoski jako samogłoski. Litery obce *q, w, x* i *y* nie należą do alfabetu chorwackiego, serbskiego, bośniackiego ani słoweńskiego, więc i tu są czytane nazwami (*ku, duplo ve, iks, ipsilon*); w języku polskim literami obcymi są *q, v* i *x*. Nazwy angielskie i angielska wymowa nie są używane.
+
+Tryb literowania ustawia przełącznik „Literuj litery ich dźwiękami (b, c, d) zamiast nazw (be, ce, de)” (w aplikacji na Androida „Litery jako głoski”), w nowej instalacji włączony, w ustawieniach zaawansowanych (Windows: grupa Opcje w Konfiguratorze; Android: sekcja Czytanie; Apple: sekcja Zaawansowane; NVDA: Konfigurator; wiersz poleceń: `-m`). Dotyczy literowania, pisania i litery, która w komunikacie stoi samodzielnie; słowa są nadal wypowiadane normalnie. W obu trybach cyfry, znaki interpunkcyjne i symbole są czytane swoimi nazwami ze słownika literowania. Szybkość literowania opisano w sekcji [4.4](#44-pauzy).
+
+**Wielkie litery.** Jeśli czytnik ekranu jest ustawiony tak, aby oznajmiać wielkie litery słowem („veliko N” w NVDA, „veliko slovo N” w TalkBack, „veliko početno slovo N” w VoiceOver, „cap N” po angielsku), Laprdus wypowiada to słowo normalnie, a literę literuje jak każdą inną: nazwą lub głoską, zgodnie z wybranym trybem, i z szybkością literowania. NVDA najczęściej oznacza wielkie litery wyższym głosem: ustawienie „Wyższy głos dla wielkich liter” w ustawieniach głosu (domyślnie 30) podnosi wysokość literowanej wielkiej litery, a następny znak lub słowo wraca do wysokości ustawionej suwakiem. Dotyczy to również sytuacji, gdy włączone jest wymuszanie wysokości głosu Laprdusa: zmiana jest wtedy liczona od środka suwaka wysokości NVDA.
+
+**Litera samodzielna w komunikacie.** Czytniki ekranu często zgłaszają znak wewnątrz komunikatu: „Obrisano B”, „B odabrano”, „veliko slovo B”, gdy wysyłają części komunikatu osobno. Spółgłoska, która stoi w ten sposób samodzielnie, jako osobne słowo, jest czytana w wybranym trybie, jak literowana litera: głoską (*bə*), gdy włączone są głoski, nazwą (*be*), gdy są wyłączone. To samo dotyczy takiej litery w zwykłym tekście (*Plan B*, *tipka F 5*). Przyimki *s* i *k* (w języku słoweńskim także *v, z, h*; w polskim *w, z*) przed słowem pozostają przyimkami, skróty (*USB*, *s.a.r.s.*) i litery w złożeniach (*S-klasa*) są czytane nazwami, a litery obce *q, w, x, y* (w polskim *q, v, x*) zawsze nazwami.
+
+**Słownik literowania a głoski.** Twoje wpisy w słowniku literowania (sekcja [5.4](#54-słownik-literowania-spellingjson)) działają w obu trybach, z jednym wyjątkiem: gdy litery są literowane głoskami, wpis, który jest tylko nazwą litery (*be*, *jot*, *lje*), również jest traktowany jak nazwa i ustępuje głosce, natomiast wpis, który mówi coś innego (na przykład *B* → *bum*), jest wypowiadany tak, jak go zapisano. Dzięki temu dawne wpisy poprawiające nazwy liter nie wyłączają głosek.
+
+### 4.8 Konfigurator Laprdus (Windows)
+
+W systemie Windows dodatkowe ustawienia możesz zmienić w Konfiguratorze Laprdus:
+
+1. Otwórz menu Start systemu Windows, znajdź Konfigurator Laprdus w folderze programu Laprdus i naciśnij Enter, aby go otworzyć.
+2. Albo, jeśli Laprdus jest zainstalowany jako dodatek do NVDA, otwórz menu NVDA > podmenu Laprdus > Konfigurator Laprdus
+
+Konfigurator jest dostępny w języku chorwackim, serbskim, słoweńskim, polskim i angielskim. Używa języka wyświetlania systemu Windows, a po otwarciu z menu NVDA – języka NVDA. Przy bośniackim języku wyświetlania tekst jest chorwacki, a przy każdym innym języku – angielski. Instalator również oferuje te pięć języków, a dodatek do NVDA i ten podręcznik, również w języku angielskim, chorwackim, serbskim, słoweńskim i polskim, używają języka NVDA.
+
+Konfigurator pozwala zmienić:
+
+- Szybkość, wysokość i głośność mowy (suwaki NVDA przyspieszają, spowalniają, podwyższają i obniżają szybkość i wysokość, chyba że włączone jest wymuszanie wartości Laprdusa; zobacz [4.1](#41-szybkość-mowy))
+- Intonację i przyspieszenie, dla wszystkich głosów: intonację od 0% (monotonnie) przez 50% (domyślnie, naturalne zmiany) do 100% (dwa razy większe zmiany), w programach SAPI5 (w NVDA ustawia ją suwak Modulacja NVDA); przyspieszenie mnoży szybkość mowy w programach SAPI5 (0,5x-3,0x, domyślnie 1,0x) i nie jest używane w NVDA, ponieważ większe szybkości zapewnia opcja NVDA „Podkręć szybkość”. Suwaki szybkości i wysokości mają dla głosów formantowych zakres od 0,25x do 4,0x.
+- Jakość głosu: rozmiar głowy, oddech, chropowatość i jasność, przyciskiem „Jakość głosu...” pod wzmocnieniem głośności (zobacz [4.9](#49-jakość-głosu))
+- Sposób czytania liczb
+- Długość pauz i szybkość literowania
+- Literowanie liter głoskami zamiast nazwami
+- Słowniki użytkownika
+
+Ustawienia są zapisywane w folderze użytkownika `%APPDATA%\Laprdus` i są wspólne dla SAPI5 i dodatku do NVDA.
+
+### 4.9 Jakość głosu
+
+Cztery ustawienia jakości głosu odpowiadają modelowi parametrów głosu klasycznego syntezatora formantowego: rozmiar głowy, oddech, chropowatość i jasność. W NVDA są to własne ustawienia głosu NVDA: suwaki Rozmiar głowy, Oddech, Chropowatość i Jasność w ustawieniach głosu NVDA, po głośności, oraz w pierścieniu ustawień syntezatora (Ctrl+NVDA+strzałki), każdy od 0 do 100, gdzie 50 to głos bez zmian; NVDA zapisuje je tak jak inne swoje ustawienia. Konfigurator Laprdus ma te same cztery ustawienia pod przyciskiem „Jakość głosu...”, ale te wartości dotyczą tylko SAPI5 (w pliku `settings.json` są zapisane jako `speech.head_size`, `speech.breathiness`, `speech.roughness` i `speech.brightness`), podobnie jak jego ustawienia intonacji.
+
+- **Rozmiar głowy** – długość traktu głosowego: 0 to trakt o 40% dłuższy (każdy formant ×0,7, głos olbrzyma), 100 to trakt o 30% krótszy (×1,4, głos dziecka). Działa w każdym głosie.
+- **Oddech** – oddech w głosie: 0 to głos ściśnięty, twardy, bez oddechu, 50 to głos bez zmian; powyżej 50 w głosie jest coraz więcej oddechu, a 100 to szept, sam oddech bez dźwięczności. Działa w głosach formantowych (Zvonko, Stojan, Mirsad i głosy śpiewające).
+- **Chropowatość** – nieregularności wysokości i głośności z okresu na okres (jitter i shimmer): 0 to brak nieregularności i brak powolnego dryfu wysokości (idealnie równy głos), 50 to głos bez zmian; powyżej 50 co drugi okres głosu przychodzi wcześniej i jest słabszy, co daje chrypkę narastającą aż do 100. Działa w głosach formantowych.
+- **Jasność** – barwa: 0 to barwa ciemna i stłumiona, 100 ostra i jasna. Działa w każdym głosie, przez pochylenie całego widma wokół 1,5 kHz (w głosach formantowych także przez źródło głosu), więc niższe wartości łagodzą też głoski takie jak s i š.
+
+---
+
+## 5. Słowniki
+
+Słowniki pozwalają dostosować sposób, w jaki Laprdus wymawia określone słowa, skróty, symbole i emoji. Dzięki słownikom możesz poprawić wymowę słów obcych, dodać wymowę skrótów lub zmienić sposób czytania znaków specjalnych.
+
+### 5.1 Rodzaje słowników
+
+Laprdus używa trzech rodzajów słowników, z których każdy ma swoje zadanie, oraz słownika akcentów dla głosów formantowych:
+
+| Rodzaj słownika | Plik | Zastosowanie |
+|----------------|----------|---------|
+| **Słownik główny** | `user.json` | Zastępuje słowa i wyrażenia własną wymową |
+| **Słownik literowania** | `spelling.json` | Określa wymowę pojedynczych znaków (liter, cyfr, symboli) |
+| **Słownik emoji** | `emoji.json` | Zamienia emoji na opis tekstowy |
+| **Słownik akcentów** | `accents.json` | Określa akcent, długość i ton słów w głosach formantowych (zobacz [5.11](#511-słownik-akcentów-accentsjson)) |
+
+### 5.2 Lokalizacja plików słowników
+
+Lokalizacja plików słowników zależy od platformy:
+
+#### Windows (SAPI5 i NVDA)
+
+Wszystkie pliki słowników znajdują się w folderze użytkownika Laprdus:
+
+```
+%APPDATA%\Laprdus\
+```
+
+Pełna ścieżka to zwykle: `C:\Users\VašeKorisničkoIme\AppData\Roaming\Laprdus\` (w miejscu VašeKorisničkoIme jest twoja nazwa użytkownika)
+
+**Jak otworzyć ten folder:**
+
+1. Naciśnij Windows+R, aby otworzyć okno „Uruchamianie”
+2. Wpisz: `%APPDATA%\Laprdus`
+3. Naciśnij Enter
+
+Pliki w tym folderze:
+
+| Plik | Opis |
+|----------|------|
+| `settings.json` | Główne ustawienia Laprdusa |
+| `user.json` | Twój słownik wymowy użytkownika |
+| `spelling.json` | Słownik literowania (wymowa znaków) |
+| `emoji.json` | Słownik emoji |
+| `accents.json` | Słownik akcentów dla głosów formantowych |
+
+**Uwaga:** Te pliki są tworzone automatycznie, gdy po raz pierwszy dodasz wpis w Konfiguratorze Laprdus. Możesz je też utworzyć ręcznie.
+
+#### Linux
+
+Pliki słowników znajdują się w folderze:
+
+```
+~/.config/Laprdus/
+```
+
+Używaj tych samych nazw plików co w systemie Windows (`user.json`, `spelling.json`, `emoji.json`, `accents.json`).
+
+#### Android
+
+W systemie Android słowniki edytujesz wyłącznie w interfejsie aplikacji Laprdus. Pliki są przechowywane w pamięci wewnętrznej aplikacji i nie masz do nich bezpośredniego dostępu.
+
+### 5.3 Słownik główny (user.json)
+
+Słownik główny zastępuje słowa lub wyrażenia własną wymową. Przydaje się do:
+
+- **Słów obcych i nazw marek** - na przykład aby „Facebook” był wymawiany jako „Fejzbuk”
+- **Skrótów** - na przykład aby „TV” był wymawiany jako „Te Ve”
+- **Terminów technicznych** - na przykład aby „ChatGPT” był wymawiany jako „ČetDžipiti”
+- **Imion o nietypowej wymowie** - na przykład aby „Sean” było wymawiane jako „Šon”
+
+#### Format pliku
+
+Plik `user.json` używa formatu JSON. Oto przykład:
+
+```json
+{
+    "version": "1.0",
+    "entries": [
+        {
+            "grapheme": "Facebook",
+            "phoneme": "Fejzbuk",
+            "caseSensitive": false,
+            "wholeWord": true,
+            "comment": "Sieć społecznościowa"
+        },
+        {
+            "grapheme": "TV",
+            "phoneme": "Te Ve",
+            "caseSensitive": false,
+            "wholeWord": true,
+            "comment": "Skrót od telewizji"
+        },
+        {
+            "grapheme": "ChatGPT",
+            "phoneme": "ČetDžipiti",
+            "caseSensitive": false,
+            "wholeWord": true,
+            "comment": "Czatbot oparty na sztucznej inteligencji"
+        }
+    ]
+}
+```
+
+#### Opis pól
+
+| Pole | Wymagane | Opis | Wartość domyślna |
+|-------|----------|------|-------------------|
+| `grapheme` | Tak | Oryginalny tekst do zastąpienia | - |
+| `phoneme` | Tak | Wymowa zastępcza | - |
+| `caseSensitive` | Nie | Czy wielkie i małe litery są traktowane jako różne | `false` |
+| `wholeWord` | Nie | Zastępuje tylko całe słowa | `true` |
+| `comment` | Nie | Komentarz informacyjny (nie wpływa na wymowę) | - |
+
+#### Objaśnienie opcji
+
+**caseSensitive (uwzględnianie wielkości liter):**
+
+- `false` (domyślnie): zastępowane są wszystkie warianty: „Facebook”, „facebook” i „FACEBOOK”
+- `true`: zastępowane jest tylko dokładne dopasowanie
+
+**wholeWord (tylko całe słowo):**
+
+- `true` (domyślnie): tekst jest zastępowany tylko wtedy, gdy jest całym słowem
+    - „TV” w „TV program” jest zastępowane
+    - „TV” w „Latvija” nie jest zastępowane (bo jest częścią dłuższego słowa)
+- `false`: tekst jest zastępowany również wewnątrz innych słów
+    - Przydatne dla przyrostków i przedrostków
+
+### 5.4 Słownik literowania (spelling.json)
+
+Słownik literowania określa, jak wymawiane są pojedyncze znaki, gdy czytnik ekranu literuje tekst (czyta go znak po znaku). Przydaje się do:
+
+- **Cyfr** - na przykład aby „5” było wymawiane jako „pet”
+- **Znaków interpunkcyjnych** - na przykład aby „.” było wymawiane jako „točka”
+- **Znaków specjalnych** - na przykład aby „@” było wymawiane jako „at”
+- **Liter alfabetu** - jeśli chcesz, aby litera miała inną nazwę niż ta, którą nadaje jej Laprdus, na przykład „W” jako „dvostruko ve”
+
+Laprdus sam nazywa litery alfabetu w wybranym języku (zobacz [4.7](#47-literowanie)), więc wbudowany słownik ich nie zawiera; twój wpis dla litery ma pierwszeństwo przed wbudowaną nazwą. Gdy włączone jest literowanie głoskami, wpis, który jest tylko nazwą litery, jest pomijany, a każdy inny wpis obowiązuje.
+
+#### Format pliku
+
+```json
+{
+    "version": "1.0",
+    "entries": [
+        { "character": "A", "pronunciation": "A" },
+        { "character": "B", "pronunciation": "Be" },
+        { "character": "Č", "pronunciation": "Če" },
+        { "character": "1", "pronunciation": "jedan" },
+        { "character": ".", "pronunciation": "točka" },
+        { "character": "@", "pronunciation": "at" }
+    ]
+}
+```
+
+#### Wbudowana wymowa znaków
+
+Laprdus ma wbudowany słownik literowania z cyframi, znakami interpunkcyjnymi i symbolami (nazwy są chorwackie; w języku polskim cyfry i znaki interpunkcyjne są czytane polskimi nazwami, na przykład *jeden*, *kropka*, *przecinek*). Litery są nazywane następująco:
+
+**Litery alfabetu** (wbudowane w Laprdusa, a nie w słownik):
+
+| Litera | Chorwacki i bośniacki | Serbski | Litera | Chorwacki i bośniacki | Serbski |
+|-------|---------------------|--------|-------|---------------------|--------|
+| A | a | a | N | en | en |
+| B | be | be | NJ, Њ | enj | nje |
+| C | ce | ce | O | o | o |
+| Č | če | če | P | pe | pe |
+| Ć | će | će | R | er | er |
+| D | de | de | S | es | es |
+| DŽ, Џ | dže | dže | Š | eš | ša |
+| Đ | đe | đe | T | te | te |
+| E | e | e | U | u | u |
+| F | ef | ef | V | ve | ve |
+| G | ge | ge | Z | ze | ze |
+| H | ha | ha | Ž | že | že |
+| I | i | i | Q | ku | ku |
+| J | je | je | W | duplo ve | duplo ve |
+| K | ka | ka | X | iks | iks |
+| L | el | el | Y | ipsilon | ipsilon |
+| LJ, Љ | elj | lje | | | |
+
+Litery cyrylicy mają te same nazwy co ich łacińskie odpowiedniki, a wielkie i małe litery są nazywane tak samo. Polskie nazwy liter podano w sekcji 4.7.
+
+**Cyfry:**
+
+| Znak | Wymowa |
+|------|---------|
+| 0 | nula |
+| 1 | jedan |
+| 2 | dva |
+| 3 | tri |
+| 4 | četiri |
+| 5 | pet |
+| 6 | šest |
+| 7 | sedam |
+| 8 | osam |
+| 9 | devet |
+
+**Najczęstsze znaki interpunkcyjne:**
+
+| Znak | Wymowa |
+|------|---------|
+| . | točka |
+| , | zarez |
+| ! | uskličnik |
+| ? | upitnik |
+| : | dvotočka |
+| ; | točka zarez |
+| - | crtica |
+| _ | donja crtica |
+| ( | otvorena zagrada |
+| ) | zatvorena zagrada |
+| " | navodnik |
+| ' | apostrof |
+
+**Znaki specjalne:**
+
+| Znak | Wymowa |
+|------|---------|
+| @ | at |
+| # | ljestve |
+| $ | dolar |
+| % | posto |
+| & | i |
+| * | zvjezdica |
+| + | plus |
+| = | jednako |
+| / | kosa crta |
+| \ | obrnuta kosa crta |
+
+### 5.5 Słownik emoji (emoji.json)
+
+Słownik emoji zamienia symbole emoji na wypowiadany tekst.
+
+#### Włączanie czytania emoji
+
+**Windows (Konfigurator Laprdus):**
+
+1. Otwórz Konfigurator Laprdus (Start > Laprdus > Konfigurator Laprdus)
+2. Klawiszem Tab znajdź opcję „Czytaj emoji”
+3. Zaznacz to pole wyboru
+4. Klawiszem Tab przejdź do przycisku „OK” i naciśnij Enter
+
+**NVDA:**
+
+1. Otwórz menu NVDA (NVDA+N) > podmenu Laprdus > Konfigurator Laprdus
+2. Klawiszem Tab znajdź opcję „Czytaj emoji”
+3. Zaznacz to pole wyboru
+4. Klawiszem Tab przejdź do przycisku „OK” i naciśnij Enter
+
+**Android:**
+
+1. Otwórz aplikację Laprdus
+2. Dotknij „Ustawienia Laprdusa”
+3. Znajdź przełącznik „Odczytuj emoji” i włącz go
+
+#### Format pliku
+
+```json
+{
+    "version": "1.0",
+    "entries": [
+        { "emoji": "😀", "text": "nasmijano lice" },
+        { "emoji": "👍", "text": "palac gore" },
+        { "emoji": "❤️", "text": "crveno srce" },
+        { "emoji": "🎉", "text": "konfeti" }
+    ]
+}
+```
+
+#### Wbudowane emoji
+
+Laprdus ma obszerny wbudowany słownik emoji, który zawiera ponad 1100 emoji z chorwackimi opisami; w języku polskim emoji są czytane z polskimi opisami z bazy CLDR. Oto kilka przykładów opisów chorwackich:
+
+| Emoji | Opis |
+|--------|------|
+| 😀 | nasmijano lice |
+| 😂 | lice sa suzama radosnicama |
+| 😍 | nasmiješeno lice s očima u obliku srca |
+| 🤔 | zamišljeno lice |
+| 👍 | palac gore |
+| 👎 | palac dolje |
+| ❤️ | crveno srce |
+| 🔥 | vatra |
+| ⭐ | zvijezda |
+| ✅ | kvačica |
+
+### 5.6 Edycja słowników w systemie Windows (Konfigurator Laprdus)
+
+Konfigurator Laprdus zapewnia graficzny interfejs do łatwego zarządzania słownikami. Jest to **zalecana metoda**, jeśli wolisz interfejs graficzny.
+
+**Jak otworzyć Konfigurator:**
+
+- **Z menu Start:** Start > Laprdus > Konfigurator Laprdus
+- **Z menu NVDA:** NVDA+N > podmenu Laprdus > Konfigurator Laprdus
+
+**Edycja słowników:**
+
+1. W Konfiguratorze Laprdus klawiszem Tab lub Shift+Tab znajdź przycisk **„Słowniki...”** i naciśnij Enter
+2. Otworzy się okno Zarządzanie słownikami
+3. Na górze okna znajduje się lista rozwijana „Typ słownika”, na której wybierasz słownik, który chcesz dostosować:
+    - **Główny słownik użytkownika** - do zastępowania słów i wyrażeń
+    - **Słownik literowania** - do wymowy pojedynczych znaków
+    - **Słownik emoji** - do zamiany emoji na tekst
+    - **Słownik akcentów** - do akcentu, długości i tonu słowa, dla wszystkich jego form naraz (zapis opisano w [5.11](#511-słownik-akcentów-accentsjson))
+4. Strzałką w dół wybierz żądany typ słownika
+
+**Dodawanie nowego wpisu:**
+
+1. Kliknij przycisk **„Dodaj”**
+2. Otworzy się okno wpisu:
+    - **Tekst oryginalny:** wpisz tekst, który chcesz zastąpić
+    - **Tekst zamiennika:** wpisz, jak tekst ma być wymawiany
+    - **Uwzględniaj wielkość liter:** zaznacz, jeśli ważne jest dokładne dopasowanie
+    - **Tylko całe słowo:** zaznacz, jeśli nie chcesz zastępowania wewnątrz innych słów
+    - **Komentarz:** opcjonalny opis wpisu
+3. Naciśnij Enter albo klawiszem Tab znajdź przycisk **„OK”** i naciśnij Enter, aby zapisać wpis
+
+**Edycja istniejącego wpisu:**
+
+1. Zaznacz wpis na liście strzałką w dół lub w górę
+2. Klawiszem Tab znajdź przycisk **„Edytuj”**; jeśli używasz myszy, możesz też dwukrotnie kliknąć wpis
+3. Zmień żądane wartości
+4. Naciśnij Enter albo klawiszem Tab znajdź przycisk **„OK”** i naciśnij Enter
+
+**Usuwanie wpisu:**
+
+1. Zaznacz wpis na liście strzałką w górę lub w dół
+2. Klawiszem Tab znajdź przycisk **„Usuń”** i naciśnij Enter
+
+**Powielanie wpisu:**
+
+1. Zaznacz wpis, który chcesz powielić
+2. Klawiszem Tab znajdź przycisk **„Powiel”** i naciśnij Enter
+3. Do listy zostanie dodany nowy wpis ze skopiowanymi wartościami
+4. W razie potrzeby zmień powielony wpis
+
+**Wpisy słownika akcentów:**
+
+Gdy wybrany jest słownik akcentów, okno wpisu ma inne pola:
+
+- **Wpis:** słowo, temat, lista form lub czasownik ze znakami akcentu, w zapisie opisanym w [5.11](#511-słownik-akcentów-accentsjson), na przykład `kontr'o:l*` lub `ur'e:d=i<p`
+- **Rodzaj wpisu:** *Słowo* (słowo, temat z `*` lub formy z `|`) albo *Czasownik* (cały temat ze znakiem `=` i klasą albo rdzeń z długim *ije*)
+- **Język:** *Wszystkie języki* albo chorwacki, serbski, bośniacki, słoweński lub polski, jeśli wpis dotyczy tylko jednego języka
+- **Komentarz:** opcjonalna notatka, na przykład formy, które obejmuje wpis
+
+Pod polami wyświetla się krótkie przypomnienie znaków. Wpis jest sprawdzany według tych samych reguł, według których czyta go Laprdus: Konfigurator odrzuca wpis bez znaku akcentu, z dwoma akcentami lub z nieznaną klasą czasownika i informuje, co jest nie tak, więc do pliku nie może trafić wpis, który zostałby pominięty przy wczytywaniu. Powielanie nie zmienia tekstu wpisu.
+
+### 5.7 Edycja słowników na Androidzie
+
+Aplikacja na Androida ma wbudowany interfejs do zarządzania słownikami.
+
+**Krok 1: Otwórz słowniki**
+
+1. Otwórz aplikację Laprdus z szuflady aplikacji
+2. Dotknij przycisku **„Ustawienia Laprdusa”**
+3. Dotknij przycisku **„Zarządzaj słownikami”**
+
+**Krok 2: Wybierz typ słownika**
+
+Na górze ekranu znajduje się lista rozwijana do wyboru typu słownika:
+
+- **Słownik główny** - do zastępowania słów i wyrażeń
+- **Słownik literowania** - do wymowy znaków
+- **Słownik emoji** - do zamiany emoji
+- **Słownik akcentów** - do akcentu wyrazowego (zapis opisano w [5.11](#511-słownik-akcentów-accentsjson))
+
+Dotknij listy rozwijanej i wybierz żądany typ.
+
+**Krok 3: Dodaj nowy wpis**
+
+1. Dotknij przycisku **„+”** (plus) w prawym dolnym rogu ekranu
+2. Otworzy się ekran wpisu:
+    - **Tekst oryginalny:** wpisz słowo lub wyrażenie, które chcesz zastąpić
+    - **Wymowa zastępcza:** wpisz, jak ma być wymawiane
+    - **Uwzględniaj wielkość liter:** włącz, jeśli ważne jest dokładne dopasowanie
+    - **Tylko całe słowa:** włącz, jeśli nie chcesz zastępowania wewnątrz innych słów
+    - **Komentarz (opcjonalnie):** opis wpisu (na przykład „Sieć społecznościowa”)
+3. Dotknij przycisku **„Zapisz”** u dołu ekranu
+
+Dla słownika akcentów ekran wpisu ma pola **Wpis** (słowo, temat, formy lub czasownik z akcentem, na przykład `kontr'o:l*`), **Rodzaj wpisu** (słowo lub czasownik), **Język** (wszystkie języki lub jeden z pięciu) i **Komentarz (opcjonalnie)**, a pod nimi przypomnienie znaków. Aplikacja odrzuca nieprawidłowy wpis i pokazuje przyczynę pod polem.
+
+**Krok 4: Edytuj istniejący wpis**
+
+1. Znajdź wpis na liście
+2. Dotknij wpisu, aby otworzyć ekran edycji
+3. Zmień żądane wartości
+4. Dotknij **„Zapisz”**
+
+**Krok 5: Usuń wpis**
+
+1. Znajdź wpis na liście
+2. Przesuń wpis w lewo, aby wyświetlić opcję usuwania
+3. Dotknij ikony kosza
+4. Potwierdź usunięcie
+
+**Uwaga dla użytkowników TalkBack:**
+
+- Do nawigacji używaj standardowych gestów TalkBack
+- Dotknij dwukrotnie, aby aktywować przyciski
+- Aby usunąć wpis: dotknij go dwukrotnie i przytrzymaj, a następnie wybierz „Usuń”
+
+### 5.8 Ręczna edycja plików JSON (zaawansowane)
+
+Ta metoda jest przeznaczona dla **zaawansowanych użytkowników**, którzy chcą bezpośrednio edytować pliki słowników JSON. Większości użytkowników zalecamy Konfigurator Laprdus (Windows) lub interfejs aplikacji na Androida.
+
+**Zalety ręcznej edycji:**
+
+- Szybsze zbiorcze dodawanie i edytowanie dużej liczby wpisów
+- Możliwość udostępniania słowników innym użytkownikom
+- Możliwość tworzenia kopii zapasowych słowników
+
+**Krok 1: Otwórz folder słowników**
+
+**Windows:**
+
+1. Naciśnij Windows+R
+2. Wpisz: `%APPDATA%\Laprdus`
+3. Naciśnij Enter
+
+**Linux:**
+
+1. Otwórz menedżer plików
+2. Otwórz ukryty folder `.config` w folderze domowym
+3. Otwórz folder `Laprdus`
+    - Albo w terminalu: `cd ~/.config/Laprdus`
+
+**Krok 2: Otwórz lub utwórz plik**
+
+- Jeśli plik już istnieje, otwórz go w edytorze tekstu (Windows: Notatnik, Linux: gedit, nano, vim)
+- Jeśli plik nie istnieje, utwórz nowy plik tekstowy o odpowiedniej nazwie:
+    - `user.json` dla słownika głównego
+    - `spelling.json` dla słownika literowania
+    - `emoji.json` dla słownika emoji
+    - `accents.json` dla słownika akcentów głosów formantowych (zapis opisano w [5.11](#511-słownik-akcentów-accentsjson))
+
+**Krok 3: Zmień zawartość**
+
+Użyj formatu JSON opisanego w poprzednich sekcjach (5.3, 5.4, 5.5). Przykład dla `user.json`:
+
+```json
+{
+    "version": "1.0",
+    "entries": [
+        {
+            "grapheme": "YouTube",
+            "phoneme": "Jutjub",
+            "caseSensitive": false,
+            "wholeWord": true,
+            "comment": "Platforma wideo"
+        },
+        {
+            "grapheme": "Google",
+            "phoneme": "Gugl",
+            "caseSensitive": false,
+            "wholeWord": true,
+            "comment": "Wyszukiwarka"
+        }
+    ]
+}
+```
+
+**WAŻNE - zasady składni JSON:**
+
+- Wszystkie klucze i wartości tekstowe muszą być w cudzysłowach prostych `"`
+- Przecinki `,` między wpisami, ALE NIE po ostatnim wpisie
+- Nawiasy klamrowe `{}` wokół każdego wpisu
+- Nawiasy kwadratowe `[]` wokół listy wpisów
+
+**Krok 4: Zapisz plik**
+
+- Plik **musisz** zapisać z **kodowaniem UTF-8** (aby obsługiwać znaki diakrytyczne, takie jak polskie i chorwackie litery)
+- **Notatnik w systemie Windows:** Plik > Zapisz jako > Kodowanie: UTF-8
+- **Linux:** Większość edytorów automatycznie używa UTF-8
+
+**Krok 5: Uruchom ponownie syntezator**
+
+- **Windows SAPI5:** Zamknij i ponownie otwórz aplikację, która używa Laprdusa
+- **NVDA:** Naciśnij NVDA+Q i uruchom NVDA ponownie albo przełącz się na inny syntezator, a potem z powrotem na Laprdusa
+- **Linux:** Uruchom ponownie aplikację lub Speech Dispatcher: `systemctl --user restart speech-dispatcher`
+
+**Uwaga:** Jeśli edytujesz słownik, gdy aplikacja na Androida jest uruchomiona, zmiany pojawią się dopiero po odświeżeniu listy lub ponownym otwarciu aplikacji.
+
+### 5.9 Praktyczne przykłady
+
+#### Przykład 1: Zagraniczne firmy i marki
+
+Nazwy wielu zagranicznych firm i marek wymawia się inaczej, niż się je pisze:
+
+```json
+{
+    "grapheme": "Microsoft",
+    "phoneme": "Majkrosoft",
+    "caseSensitive": false,
+    "wholeWord": true
+}
+```
+
+```json
+{
+    "grapheme": "Google",
+    "phoneme": "Gugl",
+    "caseSensitive": false,
+    "wholeWord": true
+}
+```
+
+```json
+{
+    "grapheme": "WhatsApp",
+    "phoneme": "Watsap",
+    "caseSensitive": false,
+    "wholeWord": true
+}
+```
+
+#### Przykład 2: Skróty
+
+Skróty, które mają być czytane litera po literze:
+
+```json
+{
+    "grapheme": "TV",
+    "phoneme": "Te Ve",
+    "caseSensitive": false,
+    "wholeWord": true
+}
+```
+
+```json
+{
+    "grapheme": "HR",
+    "phoneme": "Ha Er",
+    "caseSensitive": false,
+    "wholeWord": true,
+    "comment": "Skrót od Chorwacji"
+}
+```
+
+```json
+{
+    "grapheme": "EU",
+    "phoneme": "E U",
+    "caseSensitive": false,
+    "wholeWord": true,
+    "comment": "Unia Europejska"
+}
+```
+
+#### Przykład 3: Terminy techniczne
+
+```json
+{
+    "grapheme": "ChatGPT",
+    "phoneme": "ČetDžipiti",
+    "caseSensitive": false,
+    "wholeWord": true
+}
+```
+
+```json
+{
+    "grapheme": "WiFi",
+    "phoneme": "Vajfaj",
+    "caseSensitive": false,
+    "wholeWord": true
+}
+```
+
+```json
+{
+    "grapheme": "USB",
+    "phoneme": "U Es Be",
+    "caseSensitive": false,
+    "wholeWord": true
+}
+```
+
+#### Przykład 4: Imiona o nietypowej wymowie
+
+```json
+{
+    "grapheme": "Sean",
+    "phoneme": "Šon",
+    "caseSensitive": false,
+    "wholeWord": true,
+    "comment": "Imię irlandzkie"
+}
+```
+
+```json
+{
+    "grapheme": "Elon",
+    "phoneme": "Ilon",
+    "caseSensitive": false,
+    "wholeWord": true
+}
+```
+
+#### Przykład 5: Zastępowanie wewnątrz słowa (wholeWord: false)
+
+Aby zastąpić przyrostek lub przedrostek, ustaw `wholeWord` na `false`:
+
+```json
+{
+    "grapheme": "tion",
+    "phoneme": "šen",
+    "caseSensitive": false,
+    "wholeWord": false,
+    "comment": "Angielski przyrostek -tion"
+}
+```
+
+Dzięki temu wpisowi słowa takie jak „information” będą wymawiane z „šen” zamiast „tion”.
+
+### 5.10 Rozwiązywanie problemów ze słownikami
+
+#### Problem: Zmiany w słowniku nie działają
+
+**Możliwe przyczyny i rozwiązania:**
+
+1. **Stosowanie słowników użytkownika jest wyłączone**
+    - Włącz opcję **„Stosuj słowniki użytkownika”** w Konfiguratorze Laprdus (Windows) lub w Ustawieniach Laprdusa (Android)
+
+2. **Błąd składni w pliku JSON**
+    - Sprawdź, czy wszystkie cudzysłowy są poprawnie zamknięte
+    - Sprawdź, czy przecinki są we właściwych miejscach
+    - Sprawdź składnię w walidatorze JSON online
+
+3. **Plik nie został zapisany z kodowaniem UTF-8**
+    - W Notatniku: Plik > Zapisz jako > Kodowanie: UTF-8
+    - W innych edytorach: sprawdź ustawienia kodowania
+
+4. **Syntezator nie został ponownie uruchomiony**
+    - Zamknij i ponownie otwórz aplikację
+    - W NVDA: Insert+Q > Uruchom ponownie
+
+5. **Plik jest w niewłaściwym miejscu**
+    - Windows: `%APPDATA%\Laprdus\`
+    - Linux: `~/.config/Laprdus/`
+
+#### Problem: Słowo jest zastępowane w niewłaściwych miejscach
+
+**Rozwiązanie:** Włącz opcję **„Tylko całe słowo”** dla wpisu, który powoduje problem, albo ręcznie ustaw `wholeWord: true` dla tego wpisu w pliku konfiguracyjnym
+
+Przykład problemu: wpis dla „TV” zastępuje także część słowa „Latvija”, ponieważ zawiera ono „TV”.
+
+```json
+{
+    "grapheme": "TV",
+    "phoneme": "Te Ve",
+    "wholeWord": true
+}
+```
+
+#### Problem: Zastępowanie nie działa dla wielkich lub małych liter
+
+**Rozwiązanie:** Sprawdź opcję **„Uwzględniaj wielkość liter”** dla wpisu, który powoduje problem, albo sprawdź wartość `caseSensitive` tego wpisu w pliku konfiguracyjnym
+
+- Aby zastępować niezależnie od wielkości liter: `caseSensitive: false`, czyli opcja wyłączona
+- Aby zastępować tylko przy dokładnym dopasowaniu: `caseSensitive: true`, czyli opcja włączona
+
+#### Problem: Błąd składni JSON
+
+Częste błędy w formacie JSON:
+
+**Brakujący przecinek:**
+
+```json
+// ŹLE:
+{
+    "grapheme": "test"
+    "phoneme": "test"
+}
+
+// DOBRZE:
+{
+    "grapheme": "test",
+    "phoneme": "test"
+}
+```
+
+**Przecinek po ostatnim elemencie:**
+
+```json
+// ŹLE:
+{
+    "entries": [
+        { "grapheme": "a", "phoneme": "b" },
+    ]
+}
+
+// DOBRZE:
+{
+    "entries": [
+        { "grapheme": "a", "phoneme": "b" }
+    ]
+}
+```
+
+**Brakujące nawiasy klamrowe:**
+
+```json
+// ŹLE:
+"grapheme": "test",
+"phoneme": "test"
+
+// DOBRZE:
+{
+    "grapheme": "test",
+    "phoneme": "test"
+}
+```
+
+#### Problem: Emoji nie są czytane
+
+**Rozwiązanie:** Sprawdź, czy czytanie emoji jest włączone
+
+1. Otwórz Konfigurator Laprdus lub ustawienia na Androidzie
+2. Znajdź opcję „Czytaj emoji” („Odczytuj emoji” na Androidzie)
+3. Włącz tę opcję
+4. Zapisz ustawienia
+
+---
+
+### 5.11 Słownik akcentów (accents.json)
+
+Głosy formantowe (Zvonko, Stojan, Mirsad i głosy śpiewające) same ustalają miejsce akcentu oraz długość i ton każdego słowa: najpierw ze znaków akcentu w tekście, potem z wbudowanego leksykonu, następnie według reguł dla końcówek i rodzajów słów (zapożyczenia i wyrazy pochodne z długą ostatnią sylabą tematu, czasowniki z przedrostkiem, czasowniki na -ovati), a jeśli nic nie pasuje, akcent pada na pierwszą sylabę. Słowo, które wychodzi źle, możesz poprawić w słowniku akcentów, i to nie tylko w jednej formie: wpis może obejmować cały temat, listę form albo cały czasownik ze wszystkimi osobami i czasami. Głosy nagrane (Josip, Vlado i głosy pochodne) ustalają akcent w ten sam sposób i korzystają z tego samego słownika; słownik dotyczy wybranego języka, niezależnie od tego, który głos mówi.
+
+Plik `accents.json` znajduje się obok pozostałych słowników (`%APPDATA%\Laprdus` w systemie Windows, `~/.config/Laprdus` w systemie Linux) i jest wczytywany razem z nimi, gdy słowniki użytkownika są włączone. Jest wczytywany raz, przy uruchomieniu i po zmianie pliku, więc w ogóle nie spowalnia mowy.
+
+#### Zapis
+
+Wpisy zapisuje się w notacji wbudowanego leksykonu:
+
+| Znak | Znaczenie |
+|------|----------|
+| `'` | przed akcentowaną samogłoską (lub sylabotwórczym r); ton jest wybierany automatycznie |
+| `^` | przed akcentowaną samogłoską: akcent opadający |
+| `/` | przed akcentowaną samogłoską: akcent wznoszący |
+| `:` | po długiej samogłosce |
+| `*` | na końcu: temat, który obejmuje też formy dłuższe o najwyżej trzy litery (kontróla, kontróle, kontrólom) |
+| `\|` | `osnova\|nastavak\|nastavak` (temat, a po nim końcówki): po jednej dokładnej formie dla każdej końcówki; pusta końcówka oznacza sam temat |
+
+Przykładowy plik:
+
+```json
+{
+    "version": "1.0",
+    "entries": [
+        { "word": "kontr'o:l*", "comment": "kontróla, kontróle, kontrólom" },
+        { "word": "sign'a:l|a|u|om|e|i|ima", "comment": "signála, signálu...; sìgnal pozostaje bez zmian" },
+        { "word": "p^oruk*", "comment": "pȍruka: akcent opadający na pierwszej sylabie" },
+        { "word": "dir'ektor*", "language": "sr", "comment": "tylko po serbsku, dowolnym głosem" },
+        { "verb": "ur'e:d=i<p", "comment": "uréditi, urédim, urédio, uređen" },
+        { "verb": "dijel:i", "comment": "podijeliti, raspodijeliti, podijelim, podijeljen" }
+    ]
+}
+```
+
+- `word`: słowo, temat (`*`) lub lista form (`|`).
+- `verb`: czasownik. Zapisz cały temat z akcentem bezokolicznika, znak `=` i klasę: `i` dla czasowników na -iti/-im, `a` dla -ati/-am, `u` dla -nuti/-nem, `t` dla -ati z innym tematem w czasie teraźniejszym i `e` dla tego tematu (`pok'a:z=t` i `pok'a:ž=e`). Po klasie mogą stać oznaczenia: `<` przesuwa akcent o jedną sylabę wstecz w czasie teraźniejszym, `p` także w imiesłowie biernym (tak mówią Stojan i Mirsad; Zvonko zachowuje akcent bezokolicznika), a `n` oznacza tryb rozkazujący identyczny z formą rzeczownika (potvrdi, uredi), który dlatego jest czytany jako czasownik tylko na początku zdania. Czasownik z długim *ije* w rdzeniu zapisuje się jako `korijen:vrsta` (rdzeń:klasa) i obowiązuje on z każdym przedrostkiem.
+- `language`: `hr`, `sr`, `bs`, `sl` lub `pl` ogranicza wpis do tego języka, niezależnie od tego, który głos mówi; bez tego pola wpis dotyczy wszystkich języków (słoweńskiego i polskiego wtedy, gdy da się go odczytać w ich zapisie). Wpis słoweński zapisuje się w notacji słowników słoweńskich (`mésto`, `člôvek`, `p'əs`, `d'é:la*`): akut oznacza długą akcentowaną samogłoskę (zamknięte é, ó), cyrkumfleks długie otwarte ê, ô, grawis krótką akcentowaną samogłoskę, `ə` szwę, a `w` głoskę l wymawianą jak u (bíw). Wpis polski jest zawsze słowem (w języku polskim nie ma wpisów czasowników) i zapisuje się go we własnej notacji: `'` przed akcentowaną samogłoską (`matem'atyka`, `men'u`); `-` między dwiema literami oznaczającymi dwie głoski tam, gdzie reguły odczytałyby jedną (`mar-znąć`: r i z, a nie rz; `pod-ziemny`; `s-inus`: s, a nie ś; `ne-utralny`: dwie samogłoski, a nie dwugłoska); pisownia, znak równości i wymowa, gdy litery czyta się inaczej, niż są zapisane (`jury=ż'iri`); `*` na końcu sprawia, że wpis jest tematem dla każdego słowa zaczynającego się od tych liter (`mar-zn*`: marznąć, marzniesz).
+- `comment`: notatka dla ciebie; Laprdus jej nie czyta.
+
+Dokładna forma ma pierwszeństwo przed tematem, dłuższy temat przed krótszym, a twój wpis przed wbudowanym. Znaki akcentu zapisane w samym tekście albo w zamienniku słownika głównego (`telèfon`) mają pierwszeństwo przed wszystkim.
+
+Nieprawidłowy wpis (bez znaku akcentu, z dwoma akcentami, z nieznaną literą lub nieznaną klasą czasownika) jest pomijany, a pozostałe obowiązują. W wierszu poleceń `laprdus -w` wyświetla, ile wpisów zaakceptowano i co było nie tak z pierwszym odrzuconym; dodatek do NVDA zapisuje to w swoim dzienniku. Wynik możesz od razu usłyszeć:
+
+```bash
+laprdus -v zvonko "kontrola, signala, uredio"
+```
+
+**Edycja:** słownik akcentów edytuje się tak jak inne słowniki: w Konfiguratorze Laprdus w systemie Windows (przycisk **Słowniki...**, typ słownika *Słownik akcentów*, zobacz [5.6](#56-edycja-słowników-w-systemie-windows-konfigurator-laprdus)), w aplikacji na Androida ([5.7](#57-edycja-słowników-na-androidzie)) oraz w aplikacji na iPhone'a, iPada i Maca (karta Słowniki, typ *Słownik akcentów*). Każdy wpis ma pola Wpis, Rodzaj wpisu (słowo lub czasownik), Język i Komentarz, a edytor sprawdza go według tych samych reguł, według których czyta go Laprdus, więc nieprawidłowego wpisu nie da się zapisać. Plik nadal możesz edytować ręcznie ([5.8](#58-ręczna-edycja-plików-json-zaawansowane)); aplikacje na Androida i urządzenia Apple czytają go z tego samego folderu co inne słowniki, gdy słowniki użytkownika są włączone.
+
+## 6. Głosy
+
+### 6.1 Dostępne głosy
+
+Laprdus zawiera osiemnaście głosów - dwa podstawowe, trzy pochodne, trzy formantowe i dziesięć śpiewających. **Każdy głos mówi w każdym języku.** Głos określa tylko brzmienie; język (chorwacki, serbski, bośniacki, słoweński lub polski) określa reguły wymowy, słownik akcentów, słowa oznaczające liczby (*tisuća* / *hiljada* / *tisoč* / *tysiąc*) i nazwy liter przy literowaniu, a wybiera się go niezależnie od głosu, na każdej platformie w inny sposób (zobacz [6.3](#63-wybór-głosu)). *Język rodzimy* w tabeli to język, w którym głos mówi, gdy nie zażądano innego. **Domyślnym głosem jest Zvonko**, na wszystkich platformach i dla wszystkich języków. Identyfikator głosu (w kolumnie Identyfikator) jest celowo zapisany bez znaków diakrytycznych, aby głosy bezpiecznie rejestrowały się na każdej platformie; identyfikatory z wcześniejszych wersji (`djed`, `klapa`, `pjevac`, `pevac`, `solist`) nadal działają w zapisanych ustawieniach i skryptach.
+
+| Głos | Identyfikator | Rodzaj | Język rodzimy | Opis |
+|------|--------|-------|---------------|------|
+| **Josip** | `josip` | Podstawowy | Chorwacki | Głos męski o normalnej wysokości. |
+| **Vlado** | `vlado` | Podstawowy | Serbski | Głos męski o normalnej wysokości. |
+| **Detence** | `detence` | Pochodny | Chorwacki | Głos dziecka. Pochodzi od głosu Josip, ma podwyższoną wysokość. |
+| **Baba** | `baba` | Pochodny | Chorwacki | Głos starszej kobiety. Pochodzi od głosu Josip, ma lekko podwyższoną wysokość. |
+| **Đedo** | `djedo` | Pochodny | Serbski | Głos starszego mężczyzny. Pochodzi od głosu Vlado, ma obniżoną wysokość. |
+| **Zvonko** | `zvonko` | Formantowy | Chorwacki | Głos męski. Mowa jest generowana według reguł, bez nagrań. Głos domyślny. |
+| **Stojan** | `stojan` | Formantowy | Serbski | Głos męski, głębszy i ciemniejszy. Mowa jest generowana według reguł, bez nagrań. |
+| **Mirsad** | `mirsad` | Formantowy | Bośniacki | Głos męski, wyższy i bardziej melodyjny. Mowa jest generowana według reguł, bez nagrań. |
+| **Orguljaš - Vila Velebita** | `orguljas` | Śpiewający | Chorwacki | Zvonko przy organach: śpiewa *Vila Velebita*. |
+| **Dalmacija Klapa** | `dalmacija_klapa` | Śpiewający | Chorwacki | Zvonko jako cała klapa: śpiewa *Vila Velebita*. |
+| **Lika Velebit** | `lika_velebit` | Śpiewający | Chorwacki | Zvonko śpiewa własnym głosem, na własnej wysokości: *Vila Velebita*. |
+| **Trubač - Kreće se lađa francuska** | `trubac` | Śpiewający | Serbski | Stojan jako trąbka: śpiewa *Kreće se lađa francuska*. |
+| **Harmonikaš - Kreće se lađa francuska** | `harmonikas` | Śpiewający | Serbski | Stojan jako akordeon: śpiewa *Kreće se lađa francuska*. |
+| **Solunac** | `solunac` | Śpiewający | Serbski | Stojan śpiewa własnym głosem: *Kreće se lađa francuska*. |
+| **Sevdalija - Kad ja pođoh na Bembašu** | `sevdalija` | Śpiewający | Bośniacki | Mirsad śpiewa sevdah: *Kad ja pođoh na Bembašu*. |
+| **Sazlija - Kad ja pođoh na Bembašu** | `sazlija` | Śpiewający | Bośniacki | Mirsad jako saz: śpiewa *Kad ja pođoh na Bembašu*. |
+| **Sarajevo Bembaša** | `sarajevo_bembasa` | Śpiewający | Bośniacki | Mirsad śpiewa własnym głosem: *Kad ja pođoh na Bembašu*. |
+| **Bećarac** | `becarac` | Śpiewający | Chorwacki | Zvonko śpiewa bećarac własnym głosem: każdy dziesięciozgłoskowy dwuwiersz pasuje do melodii. |
+
+### 6.2 Głosy podstawowe i pochodne
+
+**Głosy podstawowe** (Josip i Vlado) korzystają z fizycznych nagrań fonemów: prawdziwych nagrań dźwiękowych lektora.
+
+**Głosy pochodne** (Detence, Baba, Đedo) korzystają z tych samych nagrań co głosy podstawowe, ale ze zmienioną wysokością:
+
+- **Detence** używa fonemów Josipa z wysokością 1,5x (wyższy głos)
+- **Baba** używa fonemów Josipa z wysokością 1,2x (nieco wyższy głos)
+- **Đedo** używa fonemów Vlada z wysokością 0,75x (niższy głos)
+
+Głosy podstawowe i pochodne, jak wszystkie inne, mówią we wszystkich pięciu językach: Josip po serbsku mówi *hiljada* i literuje *lje*, Vlado po chorwacku mówi *tisuća* i *elj*, po słoweńsku *tisoč*, a po polsku *tysiąc*.
+
+**Głosy formantowe** (Zvonko, Stojan, Mirsad) nie korzystają z nagrań. Mowa jest w całości obliczana według reguł, jak w klasycznych syntezatorach formantowych: z tekstu ustalane są głoski, akcent i intonacja zdania, a następnie dźwięk generuje syntezator formantowy. Dzięki temu te głosy:
+
+- nie potrzebują plików z danymi głosu
+- pozostają czyste i zrozumiałe przy bardzo dużych szybkościach, ponieważ szybkość i wysokość nie powstają przez późniejszą obróbkę dźwięku
+- mają intonację zdania (stwierdzenie, pytanie, przecinek, wykrzyknienie)
+- wymawiają liczby, jak wszystkie głosy, zgodnie z wybranym językiem (chorwacki: *tisuća*, *milijun*; serbski: *hiljada*, *milion*, *dvesta*; bośniacki: *hiljada*, *milion*, *dvjesto*; słoweński: *tisoč*, *milijon*, *enaindvajset*; polski: *tysiąc*, *milion*, *dwadzieścia jeden*)
+
+Jeśli głos formantowy zaakcentuje słowo na niewłaściwej sylabie, możesz ustawić akcent w słowniku wymowy zwykłymi znakami akcentu, na przykład `telèfon`, `gláva`, `kȕća` lub `grȃd`.
+
+**Głosy śpiewające** (Orguljaš - Vila Velebita, Dalmacija Klapa, Lika Velebit i Bećarac głosem Zvonka; Trubač - Kreće se lađa francuska, Harmonikaš - Kreće se lađa francuska i Solunac głosem Stojana; Sevdalija - Kad ja pođoh na Bembašu, Sazlija - Kad ja pođoh na Bembašu i Sarajevo Bembaša głosem Mirsada) to głosy formantowe, które tekst śpiewają zamiast go mówić, tak jak robiły to głosy śpiewające klasycznych syntezatorów i komputerów stacjonarnych. Każda sylaba dostaje jedną nutę pieśni ludowej (głosy Zvonka śpiewają *Vila Velebita*, głosy Stojana *Kreće se lađa francuska*, a głosy Mirsada *Kad ja pođoh na Bembašu*), w tym z pięciu języków, który jest wybrany; pierwsza zwrotka pieśni dokładnie pasuje do melodii, a każdy inny tekst jest śpiewany na tę samą melodię, sylaba po sylabie, od początku z każdym nowym zdaniem, które wyśle program. Szybkość mowy ustala tempo, wysokość transponuje pieśń, a intonacja ustala głębokość wibrata (0% je wyłącza). Zamiast krtani każdy głos ma swój „instrument”: organy z pogłosem kościoła, klapę z kilku głosów z basem o oktawę niżej, trąbkę, dwa stroiki akordeonu nastrojone w odstępie kilku centów, głos śpiewaka sevdah z szerokim wibratem i saz z tremolem. Lika Velebit, Solunac i Sarajevo Bembaša śpiewają zwykłymi głosami Zvonka, Stojana i Mirsada, bez instrumentu i pogłosu, a ich pieśń jest transponowana do wysokości, na której zwykle mówią.
+
+### 6.3 Wybór głosu
+
+#### Windows SAPI5
+
+SAPI5 oferuje pięć głosów, po jednym dla każdego języka: Laprdus Croatian, Laprdus Serbian, Laprdus Bosnian, Laprdus Slovenian i Laprdus Polish. Wybierają one język; głos, którym mówią, wybierasz w Konfiguratorze Laprdus i dotyczy on wszystkich pięciu (w `settings.json` jest to `voice.default`; klucza dla języka nie ma, ponieważ język wybiera program, który mówi). Domyślnym głosem jest Zvonko.
+
+1. Otwórz Konfigurator Laprdus, w grupie Ustawienia głosu wybierz żądany głos (Josip, Vlado, Detence, Baba, Đedo, Zvonko, Stojan, Mirsad lub głos śpiewający) i zapisz ustawienia
+2. Otwórz Panel sterowania
+3. Wybierz „Ułatwienia dostępu” > „Rozpoznawanie mowy” > „Zamiana tekstu na mowę”
+4. Na liście rozwijanej „Wybór głosu” wybierz język: Laprdus Croatian, Laprdus Serbian, Laprdus Bosnian, Laprdus Slovenian lub Laprdus Polish
+5. Kliknij „Zastosuj”
+
+#### NVDA
+
+W NVDA wszystkie głosy Laprdus są dostępne dla każdego języka: głos i język wybierasz osobno (zobacz [3.3](#33-ustawienia-nvda)). Domyślnym głosem jest Zvonko.
+
+**Metoda 1: Ustawienia mowy**
+
+1. Otwórz menu NVDA (NVDA+N)
+2. Wybierz Ustawienia > Ustawienia... > Mowa
+3. Na liście rozwijanej „Głos” wybierz żądany głos (lista zawiera wszystkie 18 głosów)
+4. Na liście rozwijanej „Język” wybierz chorwacki, serbski, bośniacki, słoweński lub polski
+5. Naciśnij „OK” lub „Zastosuj”
+
+**Metoda 2: Pierścień ustawień syntezatora**
+
+1. Naciskaj Ctrl+NVDA+strzałka w lewo lub w prawo, aż dojdziesz do ustawienia „Głos” lub „Język”, a następnie strzałką w górę lub w dół zmień wartość
+2. Albo naciśnij Ctrl+NVDA+V, aby otworzyć okno ustawień głosu
+
+Jeśli włączona jest opcja NVDA „Automatycznie zmieniaj język, gdy wspierane”, Laprdus sam przełącza się między chorwackim, serbskim, bośniackim, słoweńskim i polskim zgodnie z językiem tekstu, nie zmieniając głosu.
+
+#### Linux (Speech Dispatcher)
+
+Speech Dispatcher wyświetla każdy głos dla każdego języka. Język żądania (`-l`) określa język, a głos (`-y`) pozostaje tym, który wybrano; gdy nie wybrano głosu, mówi Zvonko, we wszystkich pięciu językach. Głosy symboliczne są takie same dla wszystkich języków: MALE1 to Zvonko, MALE2 Josip, MALE3 Đedo, FEMALE1 Baba, CHILD_MALE Detence.
+
+```bash
+# Wyświetl dostępne głosy
+spd-say -o laprdus -L
+
+# Użyj określonego głosu (mówi w swoim języku rodzimym)
+spd-say -o laprdus -y Josip "Tekst na hrvatskom"
+spd-say -o laprdus -y Vlado "Tekst na srpskom"
+
+# Dowolny głos w dowolnym języku
+spd-say -o laprdus -l sr -y Zvonko "Zvonko govori srpski"
+spd-say -o laprdus -l hr -y Vlado "Vlado govori hrvatski"
+spd-say -o laprdus -l bs "Zvonko govori bosanski"
+spd-say -o laprdus -l sl "Zvonko govori slovensko"
+spd-say -o laprdus -l pl "Zvonko mówi po polsku"
+```
+
+Aby na stałe zmienić głos w czytniku ekranu Orca:
+
+1. Otwórz ustawienia Orki (Insert+Spacja)
+2. Na karcie „Voice” wybierz żądany głos z listy rozwijanej; język, którego żąda Orca, określa, w jakim języku głos mówi
+
+#### Android
+
+Laprdus udostępnia systemowi każdy głos pod językiem chorwackim, serbskim, bośniackim, słoweńskim i polskim (90 głosów systemowych). Język, którego żąda TalkBack lub inna aplikacja, określa język, a głos pozostaje tym wybranym w aplikacji; domyślny jest Zvonko.
+
+1. Otwórz aplikację Laprdus
+2. Dotknij „Ustawienia Laprdusa”
+3. W sekcji „Głos” dotknij listy rozwijanej **„Głos”**
+4. Wybierz z listy żądany głos
+5. W menu **„Język”** wybierz język mowy w samej aplikacji; gdy włączona jest opcja „Wymuś język”, ten język jest używany także wtedy, gdy aplikacje żądają innego
+
+Aby zmienić domyślny głos w systemie:
+
+1. Otwórz Ustawienia > Ułatwienia dostępu > Zamiana tekstu na mowę
+2. Dotknij ikony koła zębatego obok „Laprdus TTS”
+3. Wybierz żądany głos
+
+#### Apple (iPhone, iPad i Mac)
+
+W Treści mówionej (iOS: Ustawienia > Dostępność > Treść mówiona > Głosy; macOS: Ustawienia systemowe > Dostępność > Treść mówiona > Głos systemowy > Zarządzaj głosami) oraz w ustawieniach głosu VoiceOver każdy głos Laprdus jest wymieniony pod językiem chorwackim, serbskim, bośniackim, słoweńskim i polskim; wybrana pozycja określa zarówno głos, jak i język. W aplikacji Laprdus menu „Głos” wybiera głos, a menu „Język” – język mowy w samej aplikacji. Domyślnym głosem jest Zvonko.
+
+---
+
+## 7. Rozwiązywanie problemów
+
+### 7.1 Częste problemy
+
+#### Brak dźwięku
+
+1. Sprawdź, czy Laprdus jest wybrany jako aktywny syntezator
+2. Sprawdź, czy głośność nie jest ustawiona na 0
+3. Sprawdź głośność systemową komputera
+4. Uruchom ponownie używany program
+
+#### Mowa jest za szybka lub za wolna
+
+Zmień szybkość mowy:
+
+- W NVDA: NVDA+N > Ustawienia > Ustawienia... > Mowa > Prędkość
+- Na Androidzie: otwórz aplikację Laprdus i przesuń suwak szybkości w Ustawieniach Laprdusa
+- W programie wiersza poleceń: użyj opcji `-r`
+
+#### NVDA nie znajduje Laprdusa
+
+1. Sprawdź, czy dodatek jest poprawnie zainstalowany (menu NVDA > Narzędzia > Add-on Store...)
+2. Uruchom ponownie NVDA
+3. Sprawdź, czy dodatek nie jest wyłączony
+
+#### Speech Dispatcher nie działa w systemie Linux
+
+1. Sprawdź, czy moduł Laprdus jest zainstalowany:
+
+        spd-say -O
+
+2. Sprawdź konfigurację:
+
+        grep laprdus /etc/speech-dispatcher/speechd.conf
+
+3. Uruchom ponownie Speech Dispatcher:
+
+        systemctl --user restart speech-dispatcher
+
+### 7.2 Dzienniki diagnostyczne
+
+#### Dodatek do NVDA
+
+Aby włączyć dzienniki diagnostyczne dodatku do NVDA:
+
+1. Utwórz pusty plik o nazwie `laprdus_debug` w folderze plików tymczasowych
+    - Windows: `%TEMP%\laprdus_debug`
+2. Uruchom ponownie NVDA
+3. Dzienniki są zapisywane w pliku `%TEMP%\laprdus_debug.log`
+
+Dziennik zawiera początek każdego tekstu, który NVDA wypowiada, i każdy znak, który literuje, więc może zawierać dane osobowe: wiadomości, imiona i nazwiska, adresy. Przeczytaj go, zanim komukolwiek go wyślesz, usuń z niego to, co prywatne, i wyślij go e-mailem, zamiast dołączać go do publicznego zgłoszenia. Gdy skończysz, usuń pliki `laprdus_debug` i `laprdus_debug.log` i uruchom ponownie NVDA.
+
+#### Linux
+
+Użyj opcji `-w`, aby uzyskać szczegółowe komunikaty:
+
+```bash
+laprdus -w "Test"
+```
+
+### 7.3 Kontakt i pomoc
+
+Pomoc i wsparcie:
+
+- **E-mail:** hrvojekatic@gmail.com
+- **Strona internetowa:** https://hrvojekatic.com/laprdus
+- **Kod źródłowy:** https://github.com/hkatic/laprdus
+
+Zgłaszając problem, podaj:
+
+- wersję Laprdusa
+- swój system operacyjny
+- używany czytnik ekranu (jeśli dotyczy)
+- opis problemu
+- kroki prowadzące do wystąpienia problemu
+
+Nie umieszczaj w publicznym zgłoszeniu danych osobowych, ani swoich, ani nikogo innego.
+
+---
+
+Ostatnia aktualizacja: listopad 2026.

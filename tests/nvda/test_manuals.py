@@ -1,10 +1,10 @@
 """Checks the add-on's user manuals, rendered as the add-on build renders them.
 
-    python tests/nvda/test_manuals.py [hr en sr sl]
+    python tests/nvda/test_manuals.py [hr en sr sl pl]
 
 The Croatian manual (src/platform/windows/nvda/addon/doc/hr/readme.md) is the source; the
-English one (src/platform/windows/nvda/readme.md, the add-on's base language) and the Serbian
-and Slovenian ones are its translations. What is covered, for each of them:
+English one (src/platform/windows/nvda/readme.md, the add-on's base language) and the Serbian,
+Slovenian and Polish ones are its translations. What is covered, for each of them:
 - the HTML is clean: every internal link has its heading, no raw code fence,
   no raw table, no list run into a paragraph, and one <h1> (a shell comment
   in a broken code block would be another);
@@ -33,6 +33,7 @@ MANUALS = {
     "en": os.path.join(ADDON, "readme.md"),
     "sr": os.path.join(ADDON, "addon", "doc", "sr", "readme.md"),
     "sl": os.path.join(ADDON, "addon", "doc", "sl", "readme.md"),
+    "pl": os.path.join(ADDON, "addon", "doc", "pl", "readme.md"),
 }
 
 failures = []
