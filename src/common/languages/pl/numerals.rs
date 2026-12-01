@@ -660,6 +660,12 @@ const NAMING_THE_DAY: &[&str] = &["jest", "był", "była", "będzie", "to", "dzi
 /// nominative otherwise.
 fn time_case(word: &str) -> Case {
     match word {
+        // After a form of godzina the hour agrees with it (o godzinie
+        // siódmej)
+        "godzinie" => Case::Locative,
+        "godziny" => Case::Genitive,
+        "godziną" => Case::Instrumental,
+        "godzinę" => Case::Accusative,
         "o" | "po" | "w" | "we" | "przy" => Case::Locative,
         "od" | "do" | "około" | "koło" | "z" | "ze" | "u" | "sprzed" | "spod" => Case::Genitive,
         "przed" | "między" | "pomiędzy" | "za" | "nad" | "pod" => Case::Instrumental,
@@ -677,7 +683,9 @@ fn clock_time(r: &NumberReader, t: Text, i: usize, prev: &str) -> Option<(String
     let (end, groups) = match t.parse_time(i) {
         Some((end, groups)) => (end, groups),
         None => {
-            const BEFORE_TIME: &[&str] = &["o", "od", "do", "po", "przed", "około", "godz", "godzina", "godzinie"];
+            const BEFORE_TIME: &[&str] = &[
+                "o", "od", "do", "po", "przed", "około", "godz", "godzina", "godzinie", "godziny", "godzinę", "godziną",
+            ];
             let hour_end = t.digits_end(i);
             if !BEFORE_TIME.contains(&prev)
                 || hour_end - i > 2

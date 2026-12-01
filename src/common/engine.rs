@@ -487,6 +487,11 @@ impl Engine {
         if !self.user_dictionary.is_empty() {
             text = self.user_dictionary.apply_in(&text, self.language);
         }
+        // What the language reads in its own way: Polish abbreviations and
+        // Roman numerals
+        if let std::borrow::Cow::Owned(rewritten) = self.frontend.rewrite_text(&text) {
+            text = rewritten;
+        }
         match self.params.number_mode {
             NumberMode::WholeNumbers => self.numbers.convert_numbers(&text),
             NumberMode::DigitByDigit => self.numbers.convert_digits(&text),

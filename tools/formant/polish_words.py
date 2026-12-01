@@ -11,6 +11,7 @@ pip install wordfreq).
     python -X utf8 tools/formant/polish_words.py stress <sgjp.tab> [<out dir>]
     python -X utf8 tools/formant/polish_words.py crosscheck <pol_latn_broad.tsv> [<min zipf>] [<report>]
     python -X utf8 tools/formant/polish_words.py numbers <sgjp.tab> [<out dir>]
+    python -X utf8 tools/formant/polish_words.py emoji <cldr common dir> [<out file>]
 
 capitals: what the front end needs to tell a word written in capitals from an
 acronym read by the names of its letters (`spells_out()` in
@@ -80,8 +81,17 @@ numbers: what the agreement of a number with its noun needs
 - units.txt: the nouns of the units, currencies and scale words a number is
   written with (UNIT_LEMMAS: złoty, grosz, euro, cent, dolar, funt, pens,
   procent, promil, stopień, the units of length, weight, volume, area and
-  time): `lemma:number:case<TAB>form`, and `lemma<TAB>class` with the class
-  as in nouns.txt.
+  time) and of the abbreviations of src/common/languages/pl/abbreviations.rs
+  (ABBREVIATION_LEMMAS: ulica, profesor, ksiądz ...):
+  `lemma:number:case<TAB>form`, and `lemma<TAB>class` with the class as in
+  nouns.txt. The adjectives of the abbreviations (zwany of tzw., święty of
+  św.) go into ordinals.txt as the ordinals do.
+
+emoji: data/pl/emoji.json, the Polish names of the emoji of
+data/hr/emoji.json (the set the engine names), from the Unicode CLDR's
+Polish annotations, the names written to be spoken (type="tts" of
+common/annotations/pl.xml, else of common/annotationsDerived/pl.xml; Unicode
+licence), in the format of data/sl/emoji.json.
 
 crosscheck: the phones the engine gives the words of WikiPron's broad
 Polish transcriptions (K. Gorman et al., github.com/CUNY-CL/wikipron, from
@@ -260,6 +270,12 @@ ORDINAL_LEMMAS = {
 }
 MONTHS = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień",
           "październik", "listopad", "grudzień"]
+ABBREVIATION_LEMMAS = {
+    "ulica", "aleja", "plac", "osiedle", "godzina", "strona", "telefon", "profesor", "doktor", "magister", "ksiądz",
+    "biskup", "generał", "major", "podpułkownik", "kapral", "dyrektor", "numer", "rysunek", "rycina", "tom",
+    "inżynier", "imię",
+}
+ABBREVIATION_ADJECTIVES = {"zwany", "święty"}
 UNIT_LEMMAS = {
     "złoty", "grosz", "euro", "cent", "dolar", "funt", "pens", "procent", "promil", "stopień", "ar", "hektar",
     "milimetr", "centymetr", "metr", "kilometr", "miligram", "gram", "dekagram", "kilogram", "tona", "mililitr",
@@ -323,7 +339,11 @@ def numbers(dump, out_dir):
                 for case in tag[2].split("."):
                     if case in CASES:
                         numerals[f"{lemma}:{tag[1]}:{case}"].add((form, slots))
-            if tag[0] == "adj" and lemma in ORDINAL_LEMMAS and kind in ("", "A") and len(tag) > 3:
+            # zwany of tzw. is the passive participle of zwać
+            if tag[0] == "ppas" and lemma == "zwać" and tag[-1] == "aff":
+                tag, lemma, kind = ["adj"] + tag[1:4] + ["pos"], "zwany", ""
+            if tag[0] == "adj" and (lemma in ORDINAL_LEMMAS or lemma in ABBREVIATION_ADJECTIVES) and kind in (
+                    "", "A") and len(tag) > 3 and (len(tag) < 5 or tag[4] == "pos"):
                 for case in tag[2].split("."):
                     if case not in CASES:
                         continue
@@ -340,8 +360,9 @@ def numbers(dump, out_dir):
                     if case in ("nom", "gen"):
                         months[f"month:{MONTHS.index(lemma) + 1}:{case}"].add((form, slots))
             # The nouns of the units (złoty the noun, not the adjective)
-            if tag[0] == "subst" and lemma in UNIT_LEMMAS and kind in ("", "S") or (
-                    tag[0] == "subst" and lemma in UNIT_LEMMAS and kind.startswith("S")):
+            nouns_of = UNIT_LEMMAS | ABBREVIATION_LEMMAS
+            if tag[0] == "subst" and lemma in nouns_of and kind in ("", "S") or (
+                    tag[0] == "subst" and lemma in nouns_of and kind.startswith("S")):
                 klass = noun_class(tag[3], tag[4] if len(tag) > 4 else "") if len(tag) > 3 else None
                 if klass and form.islower():
                     unit_classes[lemma].add(klass)
@@ -391,6 +412,40 @@ def numbers(dump, out_dir):
     rows += [f"{lemma}\t{min(classes)}" for lemma, classes in unit_classes.items()]
     write(out / "units.txt", sorted(rows))
     print(f"units: {len(unit_classes)} nouns, missing: {sorted(UNIT_LEMMAS - set(unit_classes))}")
+
+
+def emoji(cldr, out_file):
+    import json
+    import xml.etree.ElementTree as tree
+
+    names = {}
+    for name in ("annotationsDerived", "annotations"):
+        root = tree.parse(pathlib.Path(cldr) / name / "pl.xml").getroot()
+        for annotation in root.iter("annotation"):
+            if annotation.get("type") == "tts" and annotation.text:
+                names[annotation.get("cp")] = annotation.text.strip()
+    base = json.loads((ROOT / "data/hr/emoji.json").read_text(encoding="utf-8"))
+    entries, missing = [], []
+    for entry in base["entries"]:
+        # CLDR writes the emoji without the variation selector
+        text = names.get(entry["emoji"]) or names.get(entry["emoji"].replace("\ufe0f", ""))
+        if text:
+            entries.append((entry["emoji"], text))
+        else:
+            missing.append(entry["emoji"])
+    lines = ",\n".join(
+        f'        {{ "emoji": {json.dumps(e, ensure_ascii=False)}, "text": {json.dumps(t, ensure_ascii=False)} }}'
+        for e, t in entries
+    )
+    text = (
+        '{\n    "version": "1.0",\n'
+        '    "description": "Emoji to Polish text dictionary for TTS (Unicode CLDR pl.xml annotations, type tts)",\n'
+        f'    "entries": [\n{lines}\n    ]\n}}\n'
+    )
+    out = pathlib.Path(out_file) if out_file else ROOT / "data/pl/emoji.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8", newline="\n")
+    print(f"emoji: {len(entries)} of {len(base['entries'])} named, missing: {' '.join(missing[:20])}")
 
 
 def crosscheck(wikipron, min_zipf, report):
@@ -444,6 +499,8 @@ def main():
         stress(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else TABLES)
     elif len(sys.argv) >= 3 and sys.argv[1] == "numbers":
         numbers(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else TABLES)
+    elif len(sys.argv) >= 3 and sys.argv[1] == "emoji":
+        emoji(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
     elif len(sys.argv) >= 3 and sys.argv[1] == "crosscheck":
         crosscheck(sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 3.0,
                    sys.argv[4] if len(sys.argv) > 4 else None)

@@ -173,14 +173,15 @@ fn units(w: &[char]) -> Vec<String> {
 ///   pz, nv, hd);
 /// - a few acronyms are read against these patterns, as WSJP gives them:
 ///   OSP by its letters (a form of ospa is spelled so), GOPR [gopr], TOPR
-///   [tOpr] and EFTA [Efta] as words (WSJP entries 95413, 72241, 96136,
-///   93744; the Rada Języka Polskiego writes toprowiec and declines EFTA as
-///   a noun: Zasady pisowni i interpunkcji polskiej, 7.2, 7.1.5).
+///   [tOpr], EFTA [Efta] and AIDS [ajts] as words (WSJP entries 95413,
+///   72241, 96136, 93744, 1876; the Rada Języka Polskiego writes toprowiec
+///   and declines EFTA as a noun: Zasady pisowni i interpunkcji polskiej,
+///   7.2, 7.1.5; AIDS's reading is an entry of `lexicon::HAND_ENTRIES`).
 ///
 /// Other text, in small letters or longer, is left to the shared rules.
 fn spells_out(word: &Word) -> Option<bool> {
     const LETTERS: &[&str] = &["osp"];
-    const WORDS: &[&str] = &["efta", "gopr", "topr"];
+    const WORDS: &[&str] = &["aids", "efta", "gopr", "topr"];
     let w = &word.w[..];
     if w.len() == 1 {
         return Some(!is_one_of(w, &["a", "i", "o", "u"]));

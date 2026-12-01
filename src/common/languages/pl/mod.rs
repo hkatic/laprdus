@@ -8,6 +8,7 @@
 //! polszczyzny PWN as the two cite it, and Słownik gramatyczny języka
 //! polskiego (SGJP) for the word forms.
 
+pub mod abbreviations;
 pub mod frontend;
 pub mod lexicon;
 pub mod nouns;

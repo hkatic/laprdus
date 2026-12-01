@@ -538,6 +538,49 @@ fn ordinals_dates_hours_and_telephone_numbers() {
     }
 }
 
+/// Abbreviations read as the words they stand for, in the preposition's case
+/// (the Rada Języka Polskiego's rules 6.1-6.3; WSJP's entries of the
+/// abbreviations), and Roman numerals read as ordinals
+#[test]
+fn abbreviations_and_roman_numerals() {
+    let frontend = polish();
+    let reader = NumberReader::new(Language::Polish);
+    let read = |text: &str| {
+        reader
+            .convert_numbers(&frontend.rewrite_text(text))
+            .replace(crate::text::marks::MINOR_BREAK_MARK, "")
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    for (text, expected) in [
+        ("Np. kot, tzn. zwierzę, itd.", "Na przykład kot, to znaczy zwierzę, i tak dalej."),
+        ("To jest m.in. dom itp. Potem", "To jest między innymi dom i tym podobne. Potem"),
+        ("Mieszkam na ul. Długiej 5.", "Mieszkam na ulicy Długiej pięć."),
+        ("Spotkanie z prof. Nowakiem.", "Spotkanie z profesorem Nowakiem."),
+        ("Idę do prof. Nowaka.", "Idę do profesora Nowaka."),
+        ("Rozmawiałam z dr Anną Nowak.", "Rozmawiałam z doktor Anną Nowak."),
+        ("ul. św. Jana", "ulica świętego Jana"),
+        ("św. Anna", "święta Anna"),
+        ("tzw. sztuczna inteligencja", "tak zwana sztuczna inteligencja"),
+        ("o godz. 7:30", "o godzinie siódmej trzydzieści"),
+        ("nr 5", "numer pięć"),
+        ("ok. 5 osób", "około pięciu osób"),
+        ("W XX wieku", "W dwudziestym wieku"),
+        ("w XX w.", "w dwudziestym wieku"),
+        ("II wojna światowa", "druga wojna światowa"),
+        ("Jan Paweł II", "Jan Paweł drugi"),
+        ("Jana Pawła II", "Jana Pawła drugiego"),
+        ("w rozdziale III", "w rozdziale trzecim"),
+        ("I wtedy", "I wtedy"),
+        ("To jest ok.", "To jest ok."),
+    ] {
+        assert_eq!(read(text), expected, "{text}");
+    }
+    // AIDS is a word, [ajts] (WSJP 1876)
+    assert_eq!(phones(&frontend, "AIDS"), "'ajts");
+}
+
 /// The phones of a clause as text: words apart, ' before a stressed nucleus.
 fn phones_of(utterance: &Utterance) -> String {
     const NAMES: [&str; Ph::COUNT] = [

@@ -69,6 +69,14 @@ pub(crate) trait Rules: Sync {
     fn normalize<'a>(&self, text: &'a str) -> Cow<'a, str> {
         Cow::Borrowed(text)
     }
+
+    /// The text with what the language reads in its own way written out,
+    /// after the dictionaries and before the numbers: Polish abbreviations
+    /// (np., ul., prof.) and Roman numerals. The default leaves the text as
+    /// it is.
+    fn rewrite_text<'a>(&self, text: &'a str) -> Cow<'a, str> {
+        Cow::Borrowed(text)
+    }
 }
 
 /// The words a screen reader says around a character it announces: a capital
@@ -151,6 +159,11 @@ impl Frontend {
     /// The text of a request as the language reads it ([`Rules::normalize`]).
     pub fn normalize<'a>(&self, text: &'a str) -> Cow<'a, str> {
         self.rules.normalize(text)
+    }
+
+    /// The language's own rewriting of a text ([`Rules::rewrite_text`]).
+    pub fn rewrite_text<'a>(&self, text: &'a str) -> Cow<'a, str> {
+        self.rules.rewrite_text(text)
     }
 }
 

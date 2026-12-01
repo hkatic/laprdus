@@ -60,6 +60,8 @@ const HAND_ENTRIES: &[&str] = &[
     "foyer=fłaj'e",    // WSJP 109126 fuaJE; ZPE fła-je
     "jury=żir'i",      // WSJP 15607 [żürI], ü read as i
     "menu=men'i",      // WSJP 13391 [menI]
+    // Acronyms read as words against their letters
+    "aids=ajts", // WSJP 1876 [ajts]
     // Interjections (Dunaj § 19: acha, ahoj, apsik, ojej)
     "ach'a",
     "ah'oj",

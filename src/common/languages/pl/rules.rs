@@ -42,6 +42,10 @@ impl Rules for Polish {
     fn normalize<'a>(&self, text: &'a str) -> Cow<'a, str> {
         frontend::compose_text(text)
     }
+
+    fn rewrite_text<'a>(&self, text: &'a str) -> Cow<'a, str> {
+        super::abbreviations::rewrite(text)
+    }
 }
 
 /// The Polish front end with the user's accent lexicon.
