@@ -455,7 +455,7 @@ struct DictionaryStoreTests {
         #expect(DictionaryType.accents.fileName(for: bosnian) == "accents_bs.json")
         #expect(DictionaryStore.languages.count == Language.all.count + 1)
         #expect(DictionaryStore.languages[0] == nil)
-        #expect(DictionaryStore.languages.compactMap { $0 }.map(\.shortCode) == ["hr", "sr", "bs", "sl"])
+        #expect(DictionaryStore.languages.compactMap { $0 }.map(\.shortCode) == ["hr", "sr", "bs", "sl", "pl"])
 
         let (store, dir) = try makeStore()
         defer { try? FileManager.default.removeItem(at: dir) }

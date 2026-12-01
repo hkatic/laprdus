@@ -3787,6 +3787,12 @@
             "state" : "translated",
             "value" : "Izberite jezik slovarja"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz język słownika"
+          }
         }
       }
     },
@@ -3808,6 +3814,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vnosi za posamezen jezik veljajo samo, ko se govori ta jezik, in imajo prednost pred vnosi za vse jezike."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisy dla jednego języka obowiązują tylko wtedy, gdy mowa jest w tym języku, i mają pierwszeństwo przed wpisami dla wszystkich języków."
           }
         }
       }
@@ -3831,6 +3843,12 @@
             "state" : "translated",
             "value" : "Nizki toni"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tony niskie"
+          }
         }
       }
     },
@@ -3852,6 +3870,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nizki toni, pod 200 Hz: 0 % šibkejši za 12 dB, 50 % zvok, kakršen je, 100 % močnejši za 12 dB"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tony niskie, poniżej 200 Hz: 0% słabsze o 12 dB, 50% dźwięk bez zmian, 100% mocniejsze o 12 dB"
           }
         }
       }
@@ -3875,6 +3899,12 @@
             "state" : "translated",
             "value" : "Obnovi privzete nizke tone"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślne tony niskie"
+          }
         }
       }
     },
@@ -3896,6 +3926,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visoki toni"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tony wysokie"
           }
         }
       }
@@ -3919,6 +3955,12 @@
             "state" : "translated",
             "value" : "Visoki toni, nad 4 kHz: 0 % šibkejši za 12 dB, 50 % zvok, kakršen je, 100 % močnejši za 12 dB"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tony wysokie, powyżej 4 kHz: 0% słabsze o 12 dB, 50% dźwięk bez zmian, 100% mocniejsze o 12 dB"
+          }
         }
       }
     },
@@ -3940,6 +3982,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obnovi privzete visoke tone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślne tony wysokie"
           }
         }
       }

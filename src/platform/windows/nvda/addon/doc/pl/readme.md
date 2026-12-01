@@ -86,7 +86,7 @@ Laprdus jest dostępny na następujących platformach:
 Laprdus oferuje następujące funkcje:
 
 - Mowa w języku chorwackim, serbskim, bośniackim, słoweńskim i polskim (obsługiwane są alfabet łaciński i cyrylica)
-- Osiemnaście głosów (dwa podstawowe, trzy pochodne, trzy formantowe i dziesięć śpiewających): głosy formantowe i śpiewające mówią we wszystkich pięciu językach (chorwackim, serbskim, bośniackim, słoweńskim i polskim), formantowe pod własną nazwą w każdym z nich, a głosy podstawowe i pochodne po chorwacku, serbsku i bośniacku; język wybierasz niezależnie od głosu
+- Siedemnaście głosów (jeden podstawowy, trzy pochodne, trzy formantowe i dziesięć śpiewających): głosy formantowe i śpiewające mówią we wszystkich pięciu językach (chorwackim, serbskim, bośniackim, słoweńskim i polskim), formantowe pod własną nazwą w każdym z nich, a głosy podstawowe i pochodne po chorwacku, serbsku i bośniacku; język wybierasz niezależnie od głosu
 - Regulacja szybkości mowy
 - Regulacja wysokości głosu
 - Regulacja głośności
@@ -141,7 +141,7 @@ Aby zainstalować Laprdusa w systemie Windows, wykonaj następujące kroki:
     - Laprdus Boštjan - Slovenian
     - Laprdus Janusz - Polish
 
-    Jest ich 80: Zvonko, Stojan, Mirsad i dziesięć głosów śpiewających we wszystkich pięciu językach, a Josip, Vlado, Detence, Baba i Đedo po chorwacku, serbsku i bośniacku. Zvonko, Stojan i Mirsad mają w każdym języku własną nazwę, więc Krešimir to Stojan mówiący po chorwacku, Boštjan to Zvonko mówiący po słoweńsku, a Janusz to Zvonko mówiący po polsku (zobacz [6.1](#61-dostępne-głosy)). Wybrany głos SAPI5 określa zarówno głos, jak i język. Podczas instalacji, aktualizacji i naprawy instalator usuwa głosy zarejestrowane przez wcześniejsze wersje (po jednym dla każdego języka, a jeszcze wcześniej po jednym dla każdego głosu Laprdus); jeśli jeden z nich był domyślnym głosem systemu Windows, zostaje nim Zvonko w tym samym języku.
+    Jest ich 77: Zvonko, Stojan, Mirsad i dziesięć głosów śpiewających we wszystkich pięciu językach, a Josip, Detence, Baba i Đedo po chorwacku, serbsku i bośniacku. Zvonko, Stojan i Mirsad mają w każdym języku własną nazwę, więc Krešimir to Stojan mówiący po chorwacku, Boštjan to Zvonko mówiący po słoweńsku, a Janusz to Zvonko mówiący po polsku (zobacz [6.1](#61-dostępne-głosy)). Wybrany głos SAPI5 określa zarówno głos, jak i język. Podczas instalacji, aktualizacji i naprawy instalator usuwa głosy zarejestrowane przez wcześniejsze wersje (po jednym dla każdego języka, a jeszcze wcześniej po jednym dla każdego głosu Laprdus); jeśli jeden z nich był domyślnym głosem systemu Windows, zostaje nim Zvonko w tym samym języku.
 
 ### 2.2 Dodatek do NVDA
 
@@ -244,7 +244,7 @@ Po instalacji Laprdus jest automatycznie skonfigurowany dla Speech Dispatchera. 
 3. Klawiszem Tab lub Shift+Tab przejdź do kart ustawień, strzałką w prawo znajdź kartę „Voice” (Głos), a następnie, naciskając kilkakrotnie Tab, wybierz:
     - Speech system: naciśnij spację, aby rozwinąć listę, strzałką w dół wybierz Speech Dispatcher, jeśli nie jest już ustawiony, i naciśnij Enter
     - Speech synthesizer: naciśnij spację, aby rozwinąć listę, strzałką w dół wybierz Laprdus i naciśnij Enter
-    - Voice: naciśnij spację, aby rozwinąć listę, strzałką w dół wybierz żądany głos (Zvonko, Josip, Vlado itd.; każdy głos jest na liście dla języków, w których mówi, pod nazwą, jaką ma w każdym z nich, więc Stojan figuruje pod chorwackim jako Krešimir, a język, którego żąda Orca, określa, w jakim języku głos mówi) i naciśnij Enter
+    - Voice: naciśnij spację, aby rozwinąć listę, strzałką w dół wybierz żądany głos (Zvonko, Josip, Đedo itd.; każdy głos jest na liście dla języków, w których mówi, pod nazwą, jaką ma w każdym z nich, więc Stojan figuruje pod chorwackim jako Krešimir, a język, którego żąda Orca, określa, w jakim języku głos mówi) i naciśnij Enter
 
 4. Klawiszem Tab znajdź „Apply” (Zastosuj) i zamknij ustawienia
 
@@ -324,12 +324,12 @@ Laprdus zawiera program wiersza poleceń, którym możesz zamieniać tekst na mo
 # Wypowiedz tekst
 laprdus "Dobar dan!"
 
-# Użyj innego głosu (bez -L głos mówi w swoim języku rodzimym; Vlado mówi po serbsku)
-laprdus -v vlado "Zdravo svete!"
+# Użyj innego głosu (bez -L głos mówi w swoim języku rodzimym; Đedo mówi po serbsku)
+laprdus -v djedo "Zdravo svete!"
 
-# Dowolny głos w dowolnym języku: Zvonko mówi po serbsku, Vlado po chorwacku
+# Dowolny głos w dowolnym języku: Zvonko mówi po serbsku, Đedo po chorwacku
 laprdus -L sr "Zdravo svete!"
-laprdus -v vlado -L hr "Dobar dan svima!"
+laprdus -v djedo -L hr "Dobar dan svima!"
 
 # Zmień szybkość mowy
 laprdus -r 1.5 "Brži govor"
@@ -348,8 +348,8 @@ echo "Tekst" | laprdus
 
 | Opcja | Opis |
 |--------|------|
-| `-v, --voice` | Wybór głosu (zvonko (domyślny), stojan, mirsad, josip, vlado, detence, baba, djedo lub głos śpiewający: orguljas, dalmacija_klapa, trubac, harmonikas, sevdalija, sazlija, lika_velebit, solunac, sarajevo_bembasa, becarac) |
-| `-L, --language` | Język: `hr`, `sr`, `bs`, `sl` lub `pl`, jeden z tych, w których głos mówi (`laprdus -l` je wymienia; Josip, Vlado i ich głosy nie mówią po słoweńsku ani po polsku); bez tej opcji głos mówi w swoim języku rodzimym |
+| `-v, --voice` | Wybór głosu (zvonko (domyślny), stojan, mirsad, josip, detence, baba, djedo lub głos śpiewający: orguljas, dalmacija_klapa, trubac, harmonikas, sevdalija, sazlija, lika_velebit, solunac, sarajevo_bembasa, becarac) |
+| `-L, --language` | Język: `hr`, `sr`, `bs`, `sl` lub `pl`, jeden z tych, w których głos mówi (`laprdus -l` je wymienia; Josip i głosy od niego pochodzące nie mówią po słoweńsku ani po polsku); bez tej opcji głos mówi w swoim języku rodzimym |
 | `-r, --speech-rate` | Szybkość mowy (0.5-2.0, domyślnie: 1.0; głosy formantowe 0.25-4.0) |
 | `-p, --speech-pitch` | Wysokość głosu (0.5-2.0, domyślnie: 1.0; głosy formantowe 0.25-4.0) |
 | `-I, --inflection` | Poziom intonacji, 0-100 (domyślnie: 50; 0 to mowa monotonna) |
@@ -384,14 +384,19 @@ Gdy używasz Laprdusa z czytnikiem ekranu NVDA, ustawienia głosu możesz zmieni
 2. Wybierz podmenu Ustawienia, a następnie Ustawienia... > kategoria Mowa
 3. W tym oknie znajdziesz:
     - Język (chorwacki, serbski, bośniacki, słoweński lub polski)
-    - Głos (głosy wybranego języka, pod nazwami, jakie w nim mają: 18 w chorwackim, serbskim i bośniackim, 13 w słoweńskim i w polskim, jak w [6.1](#61-dostępne-głosy); domyślny jest Zvonko)
+    - Głos (głosy wybranego języka, pod nazwami, jakie w nim mają: 17 w chorwackim, serbskim i bośniackim, 13 w słoweńskim i w polskim, jak w [6.1](#61-dostępne-głosy); domyślny jest Zvonko)
     - Prędkość
     - Wysokość
     - Modulacja (poziom melodii zdania, zobacz [4.6](#46-intonacja))
     - Głośność
     - Podkręć szybkość (każda pozycja suwaka prędkości staje się trzy razy szybsza)
+    - Wzmocnienie głośności (głośniejsza mowa, zobacz [4.3](#43-głośność))
+    - Rozmiar głowy, Oddech, Chropowatość, Jasność, Tony niskie i Tony wysokie (zobacz [4.9](#49-jakość-głosu))
+    - Literuj litery ich dźwiękami, Czytaj liczby cyfra po cyfrze, pauzy po zdaniu, po przecinku i po wierszu oraz szybkość literowania (zobacz [4.4](#44-pauzy), [4.5](#45-sposób-czytania-liczb) i [4.7](#47-literowanie))
 
-**Język jest niezależny od głosu.** Język wybierasz na osobnej liście rozwijanej „Język”, która znajduje się przed głosem, jak w syntezatorze B, a lista „Głos” pokazuje głosy tego języka, pod nazwami, jakie w nim mają. Zvonko, Stojan i Mirsad mówią we wszystkich pięciu językach i w każdym mają własną nazwę: Stojan po chorwacku nazywa się Krešimir, Zvonko po słoweńsku Boštjan, a po polsku Janusz. Głosy śpiewające mówią we wszystkich pięciu językach pod tymi samymi nazwami, a Josip, Vlado, Detence, Baba i Đedo po chorwacku, serbsku i bośniacku. Gdy wybierzesz inny język, lista głosów od razu się zmienia; jeśli twój głos nie mówi w nowym języku (Josip, gdy wybierzesz słoweński lub polski), głosem staje się Zvonko. Język określa reguły wymowy, słownik akcentów, nazwy liter przy literowaniu i słowa oznaczające liczby (*tisuća*, *milijun* po chorwacku; *hiljada*, *milion* po serbsku i bośniacku; *tisoč*, *milijon* po słoweńsku; *tysiąc*, *milion* po polsku, gdzie liczebniki zgadzają się z rzeczownikiem w przypadku i rodzaju): dzięki temu Josip może mówić po serbsku, a Stojan po chorwacku, słoweńsku lub polsku. Po nowej instalacji Laprdus mówi w języku NVDA, jeśli jest to chorwacki, serbski, bośniacki, słoweński lub polski, a w przeciwnym razie po chorwacku; wybrany przez ciebie język NVDA zapamiętuje tak jak inne ustawienia. Ustawienie Język znajduje się też w pierścieniu ustawień syntezatora (Ctrl+NVDA+strzałki). NVDA nazywa słowniki głosu od nazwy głosu, więc słownik głosu Stojana po serbsku nie jest słownikiem Krešimira po chorwacku.
+**Ustawienia przejmowane jednorazowo z Konfiguratora Laprdus.** Wzmocnienie głośności, literowanie liter ich dźwiękami, czytanie liczb cyfra po cyfrze, trzy pauzy i szybkość literowania są własnymi ustawieniami NVDA, które NVDA zapisuje tak jak inne ustawienia głosu (także w profilach konfiguracji). Ma je również Konfigurator Laprdus, a do tej wersji dodatek używał jego wartości. Aby nic, co tam ustawiono, nie przepadło, dodatek przejmuje każde z tych ustawień z Konfiguratora (`settings.json`) jeden raz: wtedy, gdy NVDA po raz pierwszy nie ma jego zapisanej wartości, na przykład po zainstalowaniu tej wersji. Potem zmieniaj je w ustawieniach głosu NVDA: wartości tych ustawień w Konfiguratorze dotyczą tylko programów korzystających z SAPI5. Jeśli przywrócisz konfigurację NVDA do ustawień fabrycznych, dodatek przejmie je z Konfiguratora jeszcze raz. Jakość głosu oraz tony niskie i wysokie zawsze były własnymi ustawieniami NVDA i nie są przejmowane z Konfiguratora. Czytanie emoji, przełączniki wymuszające szybkość, wysokość i głośność Laprdusa oraz słowniki użytkownika nadal ustawia się w Konfiguratorze, tak samo dla NVDA i dla SAPI5.
+
+**Język jest niezależny od głosu.** Język wybierasz na osobnej liście rozwijanej „Język”, która znajduje się przed głosem, jak w syntezatorze B, a lista „Głos” pokazuje głosy tego języka, pod nazwami, jakie w nim mają. Zvonko, Stojan i Mirsad mówią we wszystkich pięciu językach i w każdym mają własną nazwę: Stojan po chorwacku nazywa się Krešimir, Zvonko po słoweńsku Boštjan, a po polsku Janusz. Głosy śpiewające mówią we wszystkich pięciu językach pod tymi samymi nazwami, a Josip, Detence, Baba i Đedo po chorwacku, serbsku i bośniacku. Gdy wybierzesz inny język, lista głosów od razu się zmienia; jeśli twój głos nie mówi w nowym języku (Josip, gdy wybierzesz słoweński lub polski), głosem staje się Zvonko. Język określa reguły wymowy, słownik akcentów, nazwy liter przy literowaniu i słowa oznaczające liczby (*tisuća*, *milijun* po chorwacku; *hiljada*, *milion* po serbsku i bośniacku; *tisoč*, *milijon* po słoweńsku; *tysiąc*, *milion* po polsku, gdzie liczebniki zgadzają się z rzeczownikiem w przypadku i rodzaju): dzięki temu Josip może mówić po serbsku, a Stojan po chorwacku, słoweńsku lub polsku. Po nowej instalacji Laprdus mówi w języku NVDA, jeśli jest to chorwacki, serbski, bośniacki, słoweński lub polski, a w przeciwnym razie po chorwacku; wybrany przez ciebie język NVDA zapamiętuje tak jak inne ustawienia. Ustawienie Język znajduje się też w pierścieniu ustawień syntezatora (Ctrl+NVDA+strzałki). NVDA nazywa słowniki głosu od nazwy głosu, więc słownik głosu Stojana po serbsku nie jest słownikiem Krešimira po chorwacku.
 
 **Automatyczna zmiana języka.** Gdy w ustawieniach mowy NVDA włączona jest opcja „Automatycznie zmieniaj język, gdy wspierane”, Laprdus czyta tekst oznaczony jako chorwacki, serbski, bośniacki, słoweński lub polski w tym języku, tym samym głosem; jeśli ten głos nie mówi w tym języku (tekst słoweński lub polski przy głosie Josip), ten tekst czyta Zvonko. Tekst w każdym innym języku czyta w języku wybranym przez ciebie. Wybrany przez ciebie głos nigdy się nie zmienia.
 
@@ -430,7 +435,7 @@ Szybkość mowy określa, jak szybko Laprdus czyta tekst. Zakres wynosi od 0,5 (
 - **1,5** - Umiarkowanie szybko, dla doświadczonych użytkowników
 - **2,0** - Szybko, dla zaawansowanych użytkowników
 
-Uwaga: W dodatku do NVDA opcja „Podkręć szybkość” sprawia, że każda pozycja suwaka prędkości jest trzy razy szybsza, jak w innych syntezatorach; Josip, Vlado i głosy od nich pochodne zatrzymują się na czterokrotności normalnej szybkości.
+Uwaga: W dodatku do NVDA opcja „Podkręć szybkość” sprawia, że każda pozycja suwaka prędkości jest trzy razy szybsza, jak w innych syntezatorach; Josip i głosy od niego pochodne zatrzymują się na czterokrotności normalnej szybkości.
 
 **Szybkość Laprdusa a szybkość czytnika ekranu.** Szybkość w ustawieniach Laprdusa to normalna szybkość głosu, a czytnik ekranu lub aplikacja (TalkBack, VoiceOver, NVDA, programy korzystające z SAPI5, Speech Dispatcher) ustawia własną szybkość względem niej. Gdy czytnik ekranu mówi z normalną szybkością, Laprdus mówi dokładnie z szybkością ustawioną w swoich ustawieniach; czytnik ekranu działający dwa razy szybciej daje dwa razy większą szybkość. Dlatego mowę przyspieszają i spowalniają zarówno suwak szybkości w Laprdusie, jak i suwak w czytniku ekranu. Przełącznik „Wymuś szybkość mowy Laprdusa” („Wymuś szybkość mowy Laprdus we wszystkich aplikacjach” w Konfiguratorze dla Windows) ignoruje szybkość, o którą prosi czytnik ekranu lub aplikacja, więc Laprdus mówi wyłącznie z szybkością ze swoich ustawień. [Przyspieszenie](#46-intonacja) mnoży następnie tę szybkość.
 
@@ -454,7 +459,7 @@ Głośność określa, jak głośna jest mowa. Zakres wynosi od 0,0 (cisza) do 1
 
 #### Wzmocnienie głośności
 
-Przełącznik **Wzmocnij głośność mowy (w hałaśliwych miejscach)** w Konfiguratorze Laprdus sprawia, że mowa jest głośniejsza, niż pozwala suwak głośności ustawiony na 100%. Jest przeznaczony do hałaśliwych miejsc (ruch uliczny, ulica) i do słuchawki telefonu, gdy głośnik jest wyłączony: na przykład aby usłyszeć, do kogo dzwonisz, zanim połączenie zostanie nawiązane, albo aby w trakcie rozmowy znaleźć przycisk włączający głośnik. Mowa przechodzi przez silne wzmocnienie i ogranicznik szczytów, który zmienia swoje wzmocnienie tylko między sylabami, jak ustawienie wzmocnienia mowy w systemach telefonów: ciche fragmenty stają się głośniejsze o około 8 dB, a głośne o około 3 dB, i nic wewnątrz sylaby nie jest obcinane ani kompresowane, więc dźwięk pozostaje czysty. Spółgłoski zachowują swój odstęp od samogłosek, a wysokie tony powyżej 4 kHz są ściszone o 3 dB, ponieważ głośnik telefonu przy pełnej głośności ma tam własny szczyt. Suwak głośności NVDA nadal zmienia wzmocnioną mowę. Przełącznik jest domyślnie wyłączony i dotyczy wszystkich głosów.
+Przełącznik **Wzmocnij głośność mowy (w hałaśliwych miejscach)** w Konfiguratorze Laprdus sprawia, że mowa jest głośniejsza, niż pozwala suwak głośności ustawiony na 100%. Jest przeznaczony do hałaśliwych miejsc (ruch uliczny, ulica) i do słuchawki telefonu, gdy głośnik jest wyłączony: na przykład aby usłyszeć, do kogo dzwonisz, zanim połączenie zostanie nawiązane, albo aby w trakcie rozmowy znaleźć przycisk włączający głośnik. Mowa przechodzi przez silne wzmocnienie i ogranicznik szczytów, który zmienia swoje wzmocnienie tylko między sylabami, jak ustawienie wzmocnienia mowy w systemach telefonów: ciche fragmenty stają się głośniejsze o około 8 dB, a głośne o około 3 dB, i nic wewnątrz sylaby nie jest obcinane ani kompresowane, więc dźwięk pozostaje czysty. Spółgłoski zachowują swój odstęp od samogłosek, a wysokie tony powyżej 4 kHz są ściszone o 3 dB, ponieważ głośnik telefonu przy pełnej głośności ma tam własny szczyt. Suwak głośności NVDA nadal zmienia wzmocnioną mowę. Przełącznik jest domyślnie wyłączony i dotyczy wszystkich głosów. W NVDA wzmocnienie to pole wyboru „Wzmocnienie głośności” w ustawieniach głosu NVDA, zaraz po głośności, dostępne także w pierścieniu ustawień syntezatora; przełącznik z Konfiguratora dotyczy wtedy programów korzystających z SAPI5 (zobacz [3.3](#33-ustawienia-nvda)).
 
 ### 4.4 Pauzy
 
@@ -466,11 +471,11 @@ Laprdus automatycznie wstawia pauzy po znakach interpunkcyjnych, aby mowa brzmia
 - **Przecinek** - krótka pauza wewnątrz zdania (domyślnie: 100 ms)
 - **Nowy wiersz** - pauza przy podziale wiersza (domyślnie: 100 ms)
 
-Wartości podawane są w milisekundach (ms). Zakres wynosi od 0 do 2000 ms.
+Wartości podawane są w milisekundach (ms). Zakres wynosi od 0 do 2000 ms. W NVDA pauza po zdaniu (kropce, wykrzykniku, pytajniku), pauza po przecinku i pauza po wierszu to suwaki w ustawieniach głosu NVDA, z krokiem 10 ms (zobacz [3.3](#33-ustawienia-nvda)).
 
 **Uwaga:** Ustawienia użytkownika (Windows/Android) mają jedną wartość, 100 ms, dla wszystkich znaków kończących zdanie (kropki, wykrzyknika, pytajnika), natomiast program wiersza poleceń pozwala ustawić każdy znak osobno.
 
-W tej samej części ustawień znajduje się też **szybkość literowania** (0–100%, domyślnie 50%): niższa wartość wydłuża pauzę po każdym literowanym lub wpisywanym znaku, a sam znak jest zawsze wypowiadany z normalną szybkością mowy. Przy 100% nie ma dodatkowej pauzy; przy 50% dodawane jest około 41% czasu trwania znaku, przy 20% około 74%, a przy 0% cały czas jego trwania. Ta cisza jest dodawana do podstawowej pauzy literowania (domyślnie 200 ms, `pauses.spelling` w `settings.json`). Pauza następuje także po ostatnim znaku, więc odstępy są takie same niezależnie od tego, czy czytnik ekranu wysyła całe słowo, czy po jednym znaku.
+W tej samej części ustawień znajduje się też **szybkość literowania** (0–100%, domyślnie 50%): niższa wartość wydłuża pauzę po każdym literowanym lub wpisywanym znaku, a sam znak jest zawsze wypowiadany z normalną szybkością mowy. Przy 100% nie ma dodatkowej pauzy; przy 50% dodawane jest około 41% czasu trwania znaku, przy 20% około 74%, a przy 0% cały czas jego trwania. Ta cisza jest dodawana do podstawowej pauzy literowania (domyślnie 200 ms, `pauses.spelling` w `settings.json`). Pauza następuje także po ostatnim znaku, więc odstępy są takie same niezależnie od tego, czy czytnik ekranu wysyła całe słowo, czy po jednym znaku. W NVDA jest to suwak „Szybkość literowania” w ustawieniach głosu NVDA.
 
 W NVDA pierwszeństwo ma opcja NVDA „Opisy po nazwie liter podczas ruchu kursora” (ustawienia mowy): gdy jest włączona, NVDA czeka jedną sekundę po literze, na którą przesunięto kursor, a następnie wypowiada jej opis (na przykład „Adam” dla A). Laprdus nie dodaje wtedy po tej literze pauzy wynikającej z szybkości literowania, więc opis następuje zaraz po sekundzie odczekanej przez NVDA, niezależnie od szybkości literowania. Literowanie słów i pisanie zachowują rytm szybkości literowania.
 
@@ -486,6 +491,8 @@ Laprdus może czytać liczby na dwa sposoby:
 
 Czytanie słowne obsługuje liczby do centyliona (10^303) i używa poprawnych form gramatycznych wybranego języka.
 
+W NVDA czytanie cyfra po cyfrze to pole wyboru „Czytaj liczby cyfra po cyfrze” w ustawieniach głosu NVDA (zobacz [3.3](#33-ustawienia-nvda)).
+
 ### 4.6 Intonacja
 
 Intonacja to naturalna zmiana wysokości głosu zgodna z interpunkcją:
@@ -498,7 +505,7 @@ Intonacja to naturalna zmiana wysokości głosu zgodna z interpunkcją:
 Siłę intonacji ustawia suwak, a przełącznik włącz/wyłącz z wersji 1.0 został usunięty: aby uzyskać mowę monotonną, ustaw suwak na 0%. Dwa ustawienia dotyczą wszystkich głosów:
 
 - **Poziom intonacji** (0-100%) określa wielkość wszystkich zmian wysokości: 0% to mowa monotonna, 50% naturalna melodia, a 100% podwaja każdą zmianę.
-- **Przyspieszenie** (0,5-3) mnoży szybkość mowy, dzięki czemu suwak szybkości w czytniku ekranu lub w systemie osiąga wyższą (lub niższą) maksymalną szybkość. Josip, Vlado i głosy od nich pochodne zatrzymują się na czterokrotności normalnej szybkości; Zvonko, Stojan i Mirsad dochodzą do ośmiokrotności.
+- **Przyspieszenie** (0,5-3) mnoży szybkość mowy, dzięki czemu suwak szybkości w czytniku ekranu lub w systemie osiąga wyższą (lub niższą) maksymalną szybkość. Josip i głosy od niego pochodne zatrzymują się na czterokrotności normalnej szybkości; Zvonko, Stojan i Mirsad dochodzą do ośmiokrotności.
 
 W NVDA poziom intonacji ustawia suwak Modulacja w ustawieniach głosu NVDA: 50 to naturalna melodia, 0 to mowa monotonna, a przy 100 każda zmiana jest podwojona. Intonacja z Konfiguratora nie jest wtedy używana. Przyspieszenie nie jest używane w NVDA; większe szybkości uzyskasz opcją NVDA „Podkręć szybkość”.
 
@@ -509,7 +516,7 @@ Gdy czytnik ekranu literuje tekst lub wypowiada znaki podczas pisania, Laprdus c
 - **Nazwami liter**: *a, be, ce, če, će, de, dže, đe, e, ef, ge, ha, i, je, ka, el, elj, em, en, enj, o, pe, er, es, eš, te, u, ve, ze, že*; litery obce *ku, duplo ve, iks, ipsilon*. Są to nazwy z ortografii chorwackiej, obowiązujące także w języku bośniackim. W języku serbskim każdy głos stosuje się do decyzji Komisji ds. Standaryzacji Języka Serbskiego: *lje, nje* i *ša* zamiast *elj, enj* i *eš*, pozostałe litery tak samo, zarówno w cyrylicy, jak i w alfabecie łacińskim (*Љ* to *lje*, *Ш* to *ša*). W języku słoweńskim obowiązują nazwy zgodne ze słownikiem ortograficznym Slovenski pravopis: te same nazwy dla 25 liter słoweńskiego alfabetu, *dvojni ve* dla W oraz *mehki če* i *mehki dže* dla Ć i Đ. W języku polskim obowiązują nazwy Rady Języka Polskiego i słownika SGJP: *a, ą, be, ce, cie, de, e, ę, ef, gie, ha, i, jot, ka, el, eł, em, en, eń, o, o kreskowane* (ó)*, pe, er, es, eś, te, u, wu, igrek* (y)*, zet, ziet* (ź)*, żet* (ż); litery obce *ku* (q), *fau* (v), *iks* (x). Nazwy zależą od wybranego języka, a nie od głosu: Josip po serbsku mówi *lje*, Stojan po chorwacku *elj*.
 - **Głoskami** (domyślnie): zamiast nazwy Laprdus wypowiada głoskę, którą oznacza litera, tak jak dziecko uczące się czytać i tak jak literuje chorwacki głos syntezatora B: spółgłoskę z krótką neutralną samogłoską (*bə, cə, čə, fə, sə, mə*), a samogłoski jako samogłoski. Litery obce *q, w, x* i *y* nie należą do alfabetu chorwackiego, serbskiego, bośniackiego ani słoweńskiego, więc i tu są czytane nazwami (*ku, duplo ve, iks, ipsilon*); w języku polskim literami obcymi są *q, v* i *x*. Nazwy angielskie i angielska wymowa nie są używane.
 
-Tryb literowania ustawia przełącznik „Literuj litery ich dźwiękami (b, c, d) zamiast nazw (be, ce, de)” (w aplikacji na Androida „Litery jako głoski”), w nowej instalacji włączony, w ustawieniach zaawansowanych (Windows: grupa Opcje w Konfiguratorze; Android: sekcja Czytanie; Apple: sekcja Zaawansowane; NVDA: Konfigurator; wiersz poleceń: `-m`). Dotyczy literowania, pisania i litery, która w komunikacie stoi samodzielnie; słowa są nadal wypowiadane normalnie. W obu trybach cyfry, znaki interpunkcyjne i symbole są czytane swoimi nazwami ze słownika literowania. Szybkość literowania opisano w sekcji [4.4](#44-pauzy).
+Tryb literowania ustawia przełącznik „Literuj litery ich dźwiękami (b, c, d) zamiast nazw (be, ce, de)” (w aplikacji na Androida „Litery jako głoski”), w nowej instalacji włączony, w ustawieniach zaawansowanych (Windows: grupa Opcje w Konfiguratorze; Android: sekcja Czytanie; Apple: sekcja Zaawansowane; NVDA: ustawienia głosu NVDA; wiersz poleceń: `-m`). Dotyczy literowania, pisania i litery, która w komunikacie stoi samodzielnie; słowa są nadal wypowiadane normalnie. W obu trybach cyfry, znaki interpunkcyjne i symbole są czytane swoimi nazwami ze słownika literowania. Szybkość literowania opisano w sekcji [4.4](#44-pauzy).
 
 **Wielkie litery.** Jeśli czytnik ekranu jest ustawiony tak, aby oznajmiać wielkie litery słowem („veliko N” w NVDA, „veliko slovo N” w TalkBack, „veliko početno slovo N” w VoiceOver, „cap N” po angielsku), Laprdus wypowiada to słowo normalnie, a literę literuje jak każdą inną: nazwą lub głoską, zgodnie z wybranym trybem, i z szybkością literowania. NVDA najczęściej oznacza wielkie litery wyższym głosem: ustawienie „Wyższy głos dla wielkich liter” w ustawieniach głosu (domyślnie 30) podnosi wysokość literowanej wielkiej litery, a następny znak lub słowo wraca do wysokości ustawionej suwakiem. Dotyczy to również sytuacji, gdy włączone jest wymuszanie wysokości głosu Laprdusa: zmiana jest wtedy liczona od środka suwaka wysokości NVDA.
 
@@ -530,22 +537,24 @@ Konfigurator pozwala zmienić:
 
 - Szybkość, wysokość i głośność mowy (suwaki NVDA przyspieszają, spowalniają, podwyższają i obniżają szybkość i wysokość, chyba że włączone jest wymuszanie wartości Laprdusa; zobacz [4.1](#41-szybkość-mowy))
 - Intonację i przyspieszenie, dla wszystkich głosów: intonację od 0% (monotonnie) przez 50% (domyślnie, naturalne zmiany) do 100% (dwa razy większe zmiany), w programach SAPI5 (w NVDA ustawia ją suwak Modulacja NVDA); przyspieszenie mnoży szybkość mowy w programach SAPI5 (0,5x-3,0x, domyślnie 1,0x) i nie jest używane w NVDA, ponieważ większe szybkości zapewnia opcja NVDA „Podkręć szybkość”. Suwaki szybkości i wysokości mają dla głosów formantowych zakres od 0,25x do 4,0x.
-- Jakość głosu: rozmiar głowy, oddech, chropowatość i jasność, przyciskiem „Jakość głosu...” pod wzmocnieniem głośności (zobacz [4.9](#49-jakość-głosu))
+- Jakość głosu: rozmiar głowy, oddech, chropowatość i jasność oraz tony niskie i wysokie, przyciskiem „Jakość głosu...” pod wzmocnieniem głośności (zobacz [4.9](#49-jakość-głosu))
 - Sposób czytania liczb
 - Długość pauz i szybkość literowania
 - Literowanie liter głoskami zamiast nazwami
 - Słowniki użytkownika
 
-Ustawienia są zapisywane w folderze użytkownika `%APPDATA%\Laprdus` i są wspólne dla SAPI5 i dodatku do NVDA.
+Ustawienia są zapisywane w folderze użytkownika `%APPDATA%\Laprdus`. Programy korzystające z SAPI5 używają ich wszystkich. Dodatek do NVDA używa szybkości, wysokości i głośności wraz z przełącznikami, które je wymuszają, czytania emoji i słowników użytkownika; jakość głosu, tony niskie i wysokie, wzmocnienie głośności, sposób czytania liczb, pauzy, szybkość literowania i literowanie dźwiękami są własnymi ustawieniami głosu NVDA (zobacz [3.3](#33-ustawienia-nvda)).
 
 ### 4.9 Jakość głosu
 
-Cztery ustawienia jakości głosu odpowiadają modelowi parametrów głosu klasycznego syntezatora formantowego: rozmiar głowy, oddech, chropowatość i jasność. W NVDA są to własne ustawienia głosu NVDA: suwaki Rozmiar głowy, Oddech, Chropowatość i Jasność w ustawieniach głosu NVDA, po głośności, oraz w pierścieniu ustawień syntezatora (Ctrl+NVDA+strzałki), każdy od 0 do 100, gdzie 50 to głos bez zmian; NVDA zapisuje je tak jak inne swoje ustawienia. Konfigurator Laprdus ma te same cztery ustawienia pod przyciskiem „Jakość głosu...”, ale te wartości dotyczą tylko SAPI5 (w pliku `settings.json` są zapisane jako `speech.head_size`, `speech.breathiness`, `speech.roughness` i `speech.brightness`), podobnie jak jego ustawienia intonacji.
+Cztery ustawienia jakości głosu odpowiadają modelowi parametrów głosu klasycznego syntezatora formantowego: rozmiar głowy, oddech, chropowatość i jasność. W NVDA są to własne ustawienia głosu NVDA: suwaki Rozmiar głowy, Oddech, Chropowatość i Jasność w ustawieniach głosu NVDA, po głośności, oraz w pierścieniu ustawień syntezatora (Ctrl+NVDA+strzałki), każdy od 0 do 100, gdzie 50 to głos bez zmian; NVDA zapisuje je tak jak inne swoje ustawienia. Konfigurator Laprdus ma te same cztery ustawienia pod przyciskiem „Jakość głosu...”, ale te wartości dotyczą tylko SAPI5 (w pliku `settings.json` są zapisane jako `speech.head_size`, `speech.breathiness`, `speech.roughness` i `speech.brightness`), podobnie jak jego ustawienia intonacji. Po nich następują jeszcze dwa ustawienia, tak samo w ustawieniach głosu NVDA, w pierścieniu i w oknie Konfiguratora: Tony niskie i Tony wysokie (`speech.bass` i `speech.treble`), również od 0 do 100, gdzie 50 to dźwięk bez zmian.
 
 - **Rozmiar głowy** – długość traktu głosowego: 0 to trakt o 40% dłuższy (każdy formant ×0,7, głos olbrzyma), 100 to trakt o 30% krótszy (×1,4, głos dziecka). Działa w każdym głosie.
 - **Oddech** – oddech w głosie: 0 to głos ściśnięty, twardy, bez oddechu, 50 to głos bez zmian; powyżej 50 w głosie jest coraz więcej oddechu, a 100 to szept, sam oddech bez dźwięczności. Działa w głosach formantowych (Zvonko, Stojan, Mirsad i głosy śpiewające).
 - **Chropowatość** – nieregularności wysokości i głośności z okresu na okres (jitter i shimmer): 0 to brak nieregularności i brak powolnego dryfu wysokości (idealnie równy głos), 50 to głos bez zmian; powyżej 50 co drugi okres głosu przychodzi wcześniej i jest słabszy, co daje chrypkę narastającą aż do 100. Działa w głosach formantowych.
 - **Jasność** – barwa: 0 to barwa ciemna i stłumiona, 100 ostra i jasna. Działa w każdym głosie, przez pochylenie całego widma wokół 1,5 kHz (w głosach formantowych także przez źródło głosu), więc niższe wartości łagodzą też głoski takie jak s i š.
+- **Tony niskie** – niskie częstotliwości, poniżej 200 Hz: 0 ścisza je o 12 dB, 100 podgłaśnia je o 12 dB, a 50 pozostawia dźwięk dokładnie bez zmian. Działa w każdym głosie.
+- **Tony wysokie** – wysokie częstotliwości, powyżej 4 kHz: 0 ścisza je o 12 dB, 100 podgłaśnia je o 12 dB, a 50 pozostawia dźwięk dokładnie bez zmian. Działa w każdym głosie. Ogranicznik utrzymuje to, co podnoszą tony niskie i wysokie, poniżej pełnej głośności, więc nic nie jest obcinane; głoski s i š Josipa mają już pełną głośność w jego nagraniach, więc wysokie tony podnoszą je mniej niż jego pozostałe głoski.
 
 ---
 
@@ -563,6 +572,8 @@ Laprdus używa trzech rodzajów słowników, z których każdy ma swoje zadanie,
 | **Słownik literowania** | `spelling.json` | Określa wymowę pojedynczych znaków (liter, cyfr, symboli) |
 | **Słownik emoji** | `emoji.json` | Zamienia emoji na opis tekstowy |
 | **Słownik akcentów** | `accents.json` | Określa akcent, długość i ton słów w głosach formantowych (zobacz [5.11](#511-słownik-akcentów-accentsjson)) |
+
+**Słowniki dla jednego języka.** Każdy z tych słowników może mieć też plik tylko dla jednego języka, z kodem języka w nazwie: `user_hr.json`, `user_sr.json`, `user_bs.json`, `user_sl.json` i `user_pl.json`, a w ten sam sposób `spelling_sl.json`, `emoji_sr.json` lub `accents_bs.json`. Plik bez kodu dotyczy wszystkich języków. Gdy Laprdus mówi w danym języku, najpierw stosowane są wpisy z pliku tego języka, potem z pliku dla wszystkich języków, a twoje wpisy zawsze mają pierwszeństwo przed wbudowanymi, więc twój wpis dla danego słowa wygrywa z własną wymową Laprdusa. W Konfiguratorze Laprdus plik wybierasz listą Język obok typu słownika (zobacz [5.6](#56-edycja-słowników-w-systemie-windows-konfigurator-laprdus)); aplikacja na Androida i aplikacja na iPhone'a, iPada i Maca oferują ten sam wybór w swoich edytorach słowników.
 
 ### 5.2 Lokalizacja plików słowników
 
@@ -593,6 +604,7 @@ Pliki w tym folderze:
 | `spelling.json` | Słownik literowania (wymowa znaków) |
 | `emoji.json` | Słownik emoji |
 | `accents.json` | Słownik akcentów dla głosów formantowych |
+| `user_sl.json`, `accents_hr.json` ... | Te same słowniki dla jednego języka (zobacz [5.1](#51-rodzaje-słowników)) |
 
 **Uwaga:** Te pliki są tworzone automatycznie, gdy po raz pierwszy dodasz wpis w Konfiguratorze Laprdus. Możesz je też utworzyć ręcznie.
 
@@ -604,7 +616,7 @@ Pliki słowników znajdują się w folderze:
 ~/.config/Laprdus/
 ```
 
-Używaj tych samych nazw plików co w systemie Windows (`user.json`, `spelling.json`, `emoji.json`, `accents.json`).
+Używaj tych samych nazw plików co w systemie Windows (`user.json`, `spelling.json`, `emoji.json`, `accents.json` i tych dla jednego języka).
 
 #### Android
 
@@ -855,6 +867,7 @@ Konfigurator Laprdus zapewnia graficzny interfejs do łatwego zarządzania słow
     - **Słownik emoji** - do zamiany emoji na tekst
     - **Słownik akcentów** - do akcentu, długości i tonu słowa, dla wszystkich jego form naraz (zapis opisano w [5.11](#511-słownik-akcentów-accentsjson))
 4. Strzałką w dół wybierz żądany typ słownika
+5. Obok niej lista **Język** wybiera plik: *Wszystkie języki* edytuje słownik dla wszystkich języków, a Chorwacki, Serbski, Bośniacki, Słoweński lub Polski słownik tylko tego języka (zobacz [5.1](#51-rodzaje-słowników)). Gdy zmienisz typ lub język, Konfigurator najpierw zapisuje dotychczas edytowany słownik
 
 **Dodawanie nowego wpisu:**
 
@@ -892,7 +905,7 @@ Gdy wybrany jest słownik akcentów, okno wpisu ma inne pola:
 
 - **Wpis:** słowo, temat, lista form lub czasownik ze znakami akcentu, w zapisie opisanym w [5.11](#511-słownik-akcentów-accentsjson), na przykład `kontr'o:l*` lub `ur'e:d=i<p`
 - **Rodzaj wpisu:** *Słowo* (słowo, temat z `*` lub formy z `|`) albo *Czasownik* (cały temat ze znakiem `=` i klasą albo rdzeń z długim *ije*)
-- **Język:** *Wszystkie języki* albo chorwacki, serbski, bośniacki, słoweński lub polski, jeśli wpis dotyczy tylko jednego języka
+- **Język:** *Wszystkie języki* albo chorwacki, serbski, bośniacki, słoweński lub polski, jeśli wpis dotyczy tylko jednego języka; w słowniku akcentów jednego języka pole pokazuje ten język i nie można go zmienić
 - **Komentarz:** opcjonalna notatka, na przykład formy, które obejmuje wpis
 
 Pod polami wyświetla się krótkie przypomnienie znaków. Wpis jest sprawdzany według tych samych reguł, według których czyta go Laprdus: Konfigurator odrzuca wpis bez znaku akcentu, z dwoma akcentami lub z nieznaną klasą czasownika i informuje, co jest nie tak, więc do pliku nie może trafić wpis, który zostałby pominięty przy wczytywaniu. Powielanie nie zmienia tekstu wpisu.
@@ -984,6 +997,7 @@ Ta metoda jest przeznaczona dla **zaawansowanych użytkowników**, którzy chcą
     - `spelling.json` dla słownika literowania
     - `emoji.json` dla słownika emoji
     - `accents.json` dla słownika akcentów głosów formantowych (zapis opisano w [5.11](#511-słownik-akcentów-accentsjson))
+    - te same nazwy z kodem języka dla słownika jednego języka, na przykład `user_sl.json` lub `accents_hr.json` (zobacz [5.1](#51-rodzaje-słowników))
 
 **Krok 3: Zmień zawartość**
 
@@ -1024,10 +1038,10 @@ Użyj formatu JSON opisanego w poprzednich sekcjach (5.3, 5.4, 5.5). Przykład d
 - **Notatnik w systemie Windows:** Plik > Zapisz jako > Kodowanie: UTF-8
 - **Linux:** Większość edytorów automatycznie używa UTF-8
 
-**Krok 5: Uruchom ponownie syntezator**
+**Krok 5: Zastosuj zmiany**
 
-- **Windows SAPI5:** Zamknij i ponownie otwórz aplikację, która używa Laprdusa
-- **NVDA:** Naciśnij NVDA+Q i uruchom NVDA ponownie albo przełącz się na inny syntezator, a potem z powrotem na Laprdusa
+- **Windows SAPI5:** Nic nie trzeba robić: Laprdus zauważa zmieniony, nowy lub usunięty słownik przed kolejnym zdaniem programu
+- **NVDA:** Nic nie trzeba robić: dodatek zauważa zmieniony, nowy lub usunięty słownik, zanim NVDA znowu się odezwie; jeśli nie słyszysz zmiany, przełącz się na inny syntezator, a potem z powrotem na Laprdusa
 - **Linux:** Uruchom ponownie aplikację lub Speech Dispatcher: `systemctl --user restart speech-dispatcher`
 
 **Uwaga:** Jeśli edytujesz słownik, gdy aplikacja na Androida jest uruchomiona, zmiany pojawią się dopiero po odświeżeniu listy lub ponownym otwarciu aplikacji.
@@ -1182,13 +1196,17 @@ Dzięki temu wpisowi słowa takie jak „information” będą wymawiane z „š
     - W Notatniku: Plik > Zapisz jako > Kodowanie: UTF-8
     - W innych edytorach: sprawdź ustawienia kodowania
 
-4. **Syntezator nie został ponownie uruchomiony**
+4. **Syntezator nie został ponownie uruchomiony** (Linux; SAPI5 i NVDA same wczytują zmieniony słownik)
     - Zamknij i ponownie otwórz aplikację
-    - W NVDA: Insert+Q > Uruchom ponownie
+    - Albo uruchom ponownie Speech Dispatcher: `systemctl --user restart speech-dispatcher`
 
 5. **Plik jest w niewłaściwym miejscu**
     - Windows: `%APPDATA%\Laprdus\`
     - Linux: `~/.config/Laprdus/`
+
+6. **Wpis jest w pliku innego języka**
+    - Wpis w `user_sl.json` działa tylko wtedy, gdy Laprdus mówi po słoweńsku; wpisy dla wszystkich języków należą do `user.json`
+    - W Konfiguratorze sprawdź listę Język obok typu słownika
 
 #### Problem: Słowo jest zastępowane w niewłaściwych miejscach
 
@@ -1276,9 +1294,9 @@ Częste błędy w formacie JSON:
 
 ### 5.11 Słownik akcentów (accents.json)
 
-Głosy formantowe (Zvonko, Stojan, Mirsad i głosy śpiewające) same ustalają miejsce akcentu oraz długość i ton każdego słowa: najpierw ze znaków akcentu w tekście, potem z wbudowanego leksykonu, następnie według reguł dla końcówek i rodzajów słów (zapożyczenia i wyrazy pochodne z długą ostatnią sylabą tematu, czasowniki z przedrostkiem, czasowniki na -ovati), a jeśli nic nie pasuje, akcent pada na pierwszą sylabę. Słowo, które wychodzi źle, możesz poprawić w słowniku akcentów, i to nie tylko w jednej formie: wpis może obejmować cały temat, listę form albo cały czasownik ze wszystkimi osobami i czasami. Głosy nagrane (Josip, Vlado i głosy pochodne) ustalają akcent w ten sam sposób i korzystają z tego samego słownika; słownik dotyczy wybranego języka, niezależnie od tego, który głos mówi.
+Głosy formantowe (Zvonko, Stojan, Mirsad i głosy śpiewające) same ustalają miejsce akcentu oraz długość i ton każdego słowa: najpierw ze znaków akcentu w tekście, potem z wbudowanego leksykonu, następnie według reguł dla końcówek i rodzajów słów (zapożyczenia i wyrazy pochodne z długą ostatnią sylabą tematu, czasowniki z przedrostkiem, czasowniki na -ovati), a jeśli nic nie pasuje, akcent pada na pierwszą sylabę. Słowo, które wychodzi źle, możesz poprawić w słowniku akcentów, i to nie tylko w jednej formie: wpis może obejmować cały temat, listę form albo cały czasownik ze wszystkimi osobami i czasami. Głosy nagrane (Josip i głosy pochodne) ustalają akcent w ten sam sposób i korzystają z tego samego słownika; słownik dotyczy wybranego języka, niezależnie od tego, który głos mówi.
 
-Plik `accents.json` znajduje się obok pozostałych słowników (`%APPDATA%\Laprdus` w systemie Windows, `~/.config/Laprdus` w systemie Linux) i jest wczytywany razem z nimi, gdy słowniki użytkownika są włączone. Jest wczytywany raz, przy uruchomieniu i po zmianie pliku, więc w ogóle nie spowalnia mowy.
+Plik `accents.json` znajduje się obok pozostałych słowników (`%APPDATA%\Laprdus` w systemie Windows, `~/.config/Laprdus` w systemie Linux) i jest wczytywany razem z nimi, gdy słowniki użytkownika są włączone. Jest wczytywany raz, przy uruchomieniu i po zmianie pliku, więc w ogóle nie spowalnia mowy. Słownik akcentów jednego języka (`accents_sl.json`, `accents_hr.json` ...) zawiera wpisy tego języka bez pola `language`; wpis, który w nim wskazuje inny język, jest pomijany. Dla tego samego słowa lub czasownika wpis z pliku języka wygrywa z wpisem w `accents.json`.
 
 #### Zapis
 
@@ -1328,15 +1346,14 @@ laprdus -v zvonko "kontrola, signala, uredio"
 
 ### 6.1 Dostępne głosy
 
-Laprdus zawiera osiemnaście głosów - dwa podstawowe, trzy pochodne, trzy formantowe i dziesięć śpiewających. **Głos mówi w tych językach, w których ma nazwę.** Głosy formantowe Zvonko, Stojan i Mirsad mówią we wszystkich pięciu językach i w każdym mają własną nazwę (kolumna „Języki i nazwy”), głosy śpiewające mówią we wszystkich pięciu pod tymi samymi nazwami, a głosy podstawowe i pochodne po chorwacku, serbsku i bośniacku; gdy od głosu zażąda się języka, w którym nie mówi (tekst słoweński lub polski przy głosie Josip), ten tekst czyta Zvonko. Głos określa tylko brzmienie; język (chorwacki, serbski, bośniacki, słoweński lub polski) określa reguły wymowy, słownik akcentów, słowa oznaczające liczby (*tisuća* / *hiljada* / *tisoč* / *tysiąc*) i nazwy liter przy literowaniu, a wybiera się go niezależnie od głosu, na każdej platformie w inny sposób (zobacz [6.3](#63-wybór-głosu)). *Język rodzimy* w tabeli to język, w którym głos mówi, gdy nie zażądano innego. **Domyślnym głosem jest Zvonko**, na wszystkich platformach i dla wszystkich języków. Identyfikator głosu (w kolumnie Identyfikator) jest taki sam w każdym języku i celowo zapisany bez znaków diakrytycznych, aby głosy bezpiecznie rejestrowały się na każdej platformie; identyfikatory z wcześniejszych wersji (`djed`, `klapa`, `pjevac`, `pevac`, `solist`) nadal działają w zapisanych ustawieniach i skryptach.
+Laprdus zawiera siedemnaście głosów - jeden podstawowy, trzy pochodne, trzy formantowe i dziesięć śpiewających. **Głos mówi w tych językach, w których ma nazwę.** Głosy formantowe Zvonko, Stojan i Mirsad mówią we wszystkich pięciu językach i w każdym mają własną nazwę (kolumna „Języki i nazwy”), głosy śpiewające mówią we wszystkich pięciu pod tymi samymi nazwami, a głosy podstawowe i pochodne po chorwacku, serbsku i bośniacku; gdy od głosu zażąda się języka, w którym nie mówi (tekst słoweński lub polski przy głosie Josip), ten tekst czyta Zvonko. Głos określa tylko brzmienie; język (chorwacki, serbski, bośniacki, słoweński lub polski) określa reguły wymowy, słownik akcentów, słowa oznaczające liczby (*tisuća* / *hiljada* / *tisoč* / *tysiąc*) i nazwy liter przy literowaniu, a wybiera się go niezależnie od głosu, na każdej platformie w inny sposób (zobacz [6.3](#63-wybór-głosu)). *Język rodzimy* w tabeli to język, w którym głos mówi, gdy nie zażądano innego. **Domyślnym głosem jest Zvonko**, na wszystkich platformach i dla wszystkich języków. Identyfikator głosu (w kolumnie Identyfikator) jest taki sam w każdym języku i celowo zapisany bez znaków diakrytycznych, aby głosy bezpiecznie rejestrowały się na każdej platformie; identyfikatory z wcześniejszych wersji (`djed`, `klapa`, `pjevac`, `pevac`, `solist`) nadal działają w zapisanych ustawieniach i skryptach. Głos Vlado z wcześniejszych wersji został usunięty: tam, gdzie był wybrany (`vlado`), mówi Josip.
 
 | Głos | Identyfikator | Rodzaj | Język rodzimy | Języki i nazwy | Opis |
 |------|--------|-------|---------------|------|------|
 | **Josip** | `josip` | Podstawowy | Chorwacki | chorwacki, serbski, bośniacki | Głos męski o normalnej wysokości. |
-| **Vlado** | `vlado` | Podstawowy | Serbski | chorwacki, serbski, bośniacki | Głos męski o normalnej wysokości. |
 | **Detence** | `detence` | Pochodny | Chorwacki | chorwacki, serbski, bośniacki | Głos dziecka. Pochodzi od głosu Josip, ma podwyższoną wysokość. |
 | **Baba** | `baba` | Pochodny | Chorwacki | chorwacki, serbski, bośniacki | Głos starszej kobiety. Pochodzi od głosu Josip, ma lekko podwyższoną wysokość. |
-| **Đedo** | `djedo` | Pochodny | Serbski | chorwacki, serbski, bośniacki | Głos starszego mężczyzny. Pochodzi od głosu Vlado, ma obniżoną wysokość. |
+| **Đedo** | `djedo` | Pochodny | Serbski | chorwacki, serbski, bośniacki | Głos starszego mężczyzny. Pochodzi od głosu Josip, ma obniżoną wysokość. |
 | **Zvonko** | `zvonko` | Formantowy | Chorwacki | chorwacki *Zvonko*, serbski *Milorad*, bośniacki *Senad*, słoweński *Boštjan*, polski *Janusz* | Głos męski. Mowa jest generowana według reguł, bez nagrań. Głos domyślny. |
 | **Stojan** | `stojan` | Formantowy | Serbski | chorwacki *Krešimir*, serbski *Stojan*, bośniacki *Enes*, słoweński *Matjaž*, polski *Franciszek* | Głos męski, głębszy i ciemniejszy. Mowa jest generowana według reguł, bez nagrań. |
 | **Mirsad** | `mirsad` | Formantowy | Bośniacki | chorwacki *Ante*, serbski *Aleksandar*, bośniacki *Mirsad*, słoweński *Jernej*, polski *Piotr* | Głos męski, wyższy i bardziej melodyjny. Mowa jest generowana według reguł, bez nagrań. |
@@ -1353,15 +1370,15 @@ Laprdus zawiera osiemnaście głosów - dwa podstawowe, trzy pochodne, trzy form
 
 ### 6.2 Głosy podstawowe i pochodne
 
-**Głosy podstawowe** (Josip i Vlado) korzystają z fizycznych nagrań fonemów: prawdziwych nagrań dźwiękowych lektora.
+**Głos podstawowy** (Josip) korzysta z fizycznych nagrań fonemów: prawdziwych nagrań dźwiękowych lektora.
 
-**Głosy pochodne** (Detence, Baba, Đedo) korzystają z tych samych nagrań co głosy podstawowe, ale ze zmienioną wysokością:
+**Głosy pochodne** (Detence, Baba, Đedo) korzystają z tych samych nagrań co głos podstawowy, ale ze zmienioną wysokością:
 
 - **Detence** używa fonemów Josipa z wysokością 1,5x (wyższy głos)
 - **Baba** używa fonemów Josipa z wysokością 1,2x (nieco wyższy głos)
-- **Đedo** używa fonemów Vlada z wysokością 0,75x (niższy głos)
+- **Đedo** używa fonemów Josipa z wysokością 0,75x (niższy głos)
 
-Głosy podstawowe i pochodne mówią po chorwacku, serbsku i bośniacku: Josip po serbsku mówi *hiljada* i literuje *lje*, Vlado po chorwacku mówi *tisuća* i *elj*. Nie są przeznaczone do słoweńskiego ani polskiego: gdy wybrany jest jeden z tych języków, zamiast nich mówi Zvonko (po słoweńsku Boštjan, po polsku Janusz).
+Głosy podstawowe i pochodne mówią po chorwacku, serbsku i bośniacku: Josip po serbsku mówi *hiljada* i literuje *lje*, Đedo po chorwacku mówi *tisuća* i *elj*. Nie są przeznaczone do słoweńskiego ani polskiego: gdy wybrany jest jeden z tych języków, zamiast nich mówi Zvonko (po słoweńsku Boštjan, po polsku Janusz).
 
 **Głosy formantowe** (Zvonko, Stojan, Mirsad) nie korzystają z nagrań. Mowa jest w całości obliczana według reguł, jak w klasycznych syntezatorach formantowych: z tekstu ustalane są głoski, akcent i intonacja zdania, a następnie dźwięk generuje syntezator formantowy. Dzięki temu te głosy:
 
@@ -1378,7 +1395,7 @@ Jeśli głos formantowy zaakcentuje słowo na niewłaściwej sylabie, możesz us
 
 #### Windows SAPI5
 
-SAPI5 oferuje każdy głos Laprdus raz dla każdego języka, w którym mówi, łącznie 80 głosów, a nazwa każdego z nich to Laprdus, nazwa głosu w danym języku i nazwa języka: Laprdus Zvonko - Croatian, Laprdus Krešimir - Croatian (Stojan), Laprdus Boštjan - Slovenian (Zvonko), Laprdus Janusz - Polish (Zvonko), Laprdus Đedo - Serbian i tak dalej. Głos SAPI5 określa zarówno głos, jak i język; Konfigurator Laprdus nie ma wyboru głosu, a jego ustawienia dotyczą wszystkich głosów. Domyślnym głosem jest Zvonko.
+SAPI5 oferuje każdy głos Laprdus raz dla każdego języka, w którym mówi, łącznie 77 głosów, a nazwa każdego z nich to Laprdus, nazwa głosu w danym języku i nazwa języka: Laprdus Zvonko - Croatian, Laprdus Krešimir - Croatian (Stojan), Laprdus Boštjan - Slovenian (Zvonko), Laprdus Janusz - Polish (Zvonko), Laprdus Đedo - Serbian i tak dalej. Głos SAPI5 określa zarówno głos, jak i język; Konfigurator Laprdus nie ma wyboru głosu, a jego ustawienia dotyczą wszystkich głosów. Domyślnym głosem jest Zvonko.
 
 1. Otwórz Panel sterowania
 2. Wybierz „Ułatwienia dostępu” > „Rozpoznawanie mowy” > „Zamiana tekstu na mowę”
@@ -1394,7 +1411,7 @@ W NVDA głos i język wybierasz osobno (zobacz [3.3](#33-ustawienia-nvda)); list
 1. Otwórz menu NVDA (NVDA+N)
 2. Wybierz Ustawienia > Ustawienia... > Mowa
 3. Na liście rozwijanej „Język” wybierz chorwacki, serbski, bośniacki, słoweński lub polski
-4. Na liście rozwijanej „Głos” wybierz żądany głos (głosy tego języka: 18 w chorwackim, serbskim i bośniackim, 13 w słoweńskim i w polskim)
+4. Na liście rozwijanej „Głos” wybierz żądany głos (głosy tego języka: 17 w chorwackim, serbskim i bośniackim, 13 w słoweńskim i w polskim)
 5. Naciśnij „OK” lub „Zastosuj”
 
 **Metoda 2: Pierścień ustawień syntezatora**
@@ -1414,11 +1431,11 @@ spd-say -o laprdus -L
 
 # Użyj określonego głosu (mówi w swoim języku rodzimym)
 spd-say -o laprdus -y Josip "Tekst na hrvatskom"
-spd-say -o laprdus -y Vlado "Tekst na srpskom"
+spd-say -o laprdus -y Đedo "Tekst na srpskom"
 
 # Głos w innym języku, w którym mówi
 spd-say -o laprdus -l sr -y Zvonko "Zvonko govori srpski"
-spd-say -o laprdus -l hr -y Vlado "Vlado govori hrvatski"
+spd-say -o laprdus -l hr -y Đedo "Đedo govori hrvatski"
 spd-say -o laprdus -l bs "Zvonko govori bosanski"
 spd-say -o laprdus -l sl "Zvonko govori slovensko"
 spd-say -o laprdus -l pl "Zvonko mówi po polsku"
@@ -1431,7 +1448,7 @@ Aby na stałe zmienić głos w czytniku ekranu Orca:
 
 #### Android
 
-Laprdus udostępnia systemowi każdy głos pod każdym językiem, w którym mówi (80 głosów systemowych: Josip, Vlado i ich głosy nie są dostępne pod słoweńskim i polskim). Język, którego żąda TalkBack lub inna aplikacja, określa język, a głos pozostaje tym wybranym w aplikacji (jeśli nie mówi w tym języku, mówi Zvonko); domyślny jest Zvonko.
+Laprdus udostępnia systemowi każdy głos pod każdym językiem, w którym mówi (77 głosów systemowych: Josip i głosy od niego pochodzące nie są dostępne pod słoweńskim i polskim). Język, którego żąda TalkBack lub inna aplikacja, określa język, a głos pozostaje tym wybranym w aplikacji (jeśli nie mówi w tym języku, mówi Zvonko); domyślny jest Zvonko.
 
 1. Otwórz aplikację Laprdus
 2. Dotknij „Ustawienia Laprdusa”

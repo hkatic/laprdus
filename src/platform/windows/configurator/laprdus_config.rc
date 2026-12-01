@@ -684,12 +684,14 @@ BEGIN
     // Voice quality dialog (head size, breathiness, roughness, brightness)
     IDS_VOICE_QUALITY_BUTTON    "&Jakość głosu..."
     IDS_VOICE_QUALITY_TITLE     "Jakość głosu"
-    IDS_VOICE_QUALITY_HELP      "Od 0 do 100, 50 to głos bez zmian. Rozmiar głowy i jasność działają w każdym głosie, oddech i chropowatość w głosach syntetyzowanych według reguł."
+    IDS_VOICE_QUALITY_HELP      "Od 0 do 100, 50 to głos bez zmian. Rozmiar głowy, jasność oraz tony niskie i wysokie działają w każdym głosie, oddech i chropowatość w głosach syntetyzowanych według reguł."
     IDS_HEAD_SIZE_LABEL         "&Rozmiar głowy:"
     IDS_BREATHINESS_LABEL       "&Oddech:"
     IDS_ROUGHNESS_LABEL         "&Chropowatość:"
     IDS_BRIGHTNESS_LABEL        "&Jasność:"
     IDS_VOICE_QUALITY_RESTORE   "Przywróć &domyślne"
+    IDS_BASS_LABEL              "Tony &niskie:"
+    IDS_TREBLE_LABEL            "Tony &wysokie:"
     IDS_VOICE_NOTE              "Programy korzystające z SAPI5 same wybierają głos: każdy głos Laprdus jest dostępny w każdym języku, w którym mówi, pod nazwą, jaką ma w tym języku. Te ustawienia dotyczą wszystkich głosów."
     IDS_TEST_TEXT               "Dzień dobry! To jest test syntezy mowy Laprdus."
     // Dictionary dialog strings
@@ -697,6 +699,7 @@ BEGIN
     IDS_DICT_BUTTON             "Sł&owniki..."
     IDS_DICT_DIALOG_TITLE       "Zarządzanie słownikami"
     IDS_DICT_TYPE_LABEL         "Typ słownika:"
+    IDS_DICT_LANG_LABEL         "&Język:"
     IDS_DICT_TYPE_MAIN          "Główny słownik użytkownika"
     IDS_DICT_TYPE_SPELLING      "Słownik literowania"
     IDS_DICT_TYPE_EMOJI         "Słownik emoji"
