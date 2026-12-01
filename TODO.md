@@ -15,7 +15,7 @@ The maintainer's request of 2026-12-01, after "Voices by language": fix the add-
 3. [x] Platforms: a saved Vlado is Josip (in the same commit as 2)
 4. [x] Documents: Vlado removed, Đedo made of Josip
 5. [x] Dictionaries by language: the engine
-6. [ ] Dictionaries by language: the C API
+6. [x] Dictionaries by language: the C API
 7. [ ] Dictionaries by language: NVDA
 8. [ ] Dictionaries by language: the Configurator
 9. [ ] Dictionaries by language: Android

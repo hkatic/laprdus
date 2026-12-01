@@ -1273,3 +1273,77 @@ fn the_users_accent_lexicon_is_read_from_a_file_and_reports_bad_entries() {
     assert!(engine.same("balkon", "balkón"));
     let _ = std::fs::remove_file(&path);
 }
+
+/// A scratch directory of one test with these files in it.
+fn scratch(test: &str, files: &[(&str, &str)]) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("laprdus-capi-{test}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("a scratch directory");
+    for (name, content) in files {
+        std::fs::write(dir.join(name), content).expect("a scratch file");
+    }
+    dir
+}
+
+/// Every kind of dictionary in layers (2026-12-01): the bundled and the
+/// user's files of single languages next to those for every language, the
+/// language spoken first, the user's before the bundled ones.
+#[test]
+fn dictionaries_are_loaded_in_layers_by_language() {
+    let bundled = scratch(
+        "bundled",
+        &[
+            (
+                "internal.json",
+                r#"{"entries": [{"grapheme": "Laprdus", "phoneme": "Lapardus"}, {"grapheme": "Velebit", "phoneme": "Velebitu"}]}"#,
+            ),
+            ("internal_sl.json", r#"{"entries": [{"grapheme": "Velebit", "phoneme": "Velebitom"}]}"#),
+            ("spelling.json", r##"{"entries": [{"character": "#", "pronunciation": "ljestve"}]}"##),
+            ("emoji.json", r#"{"entries": [{"emoji": "😀", "text": "nasmijano lice"}]}"#),
+        ],
+    );
+    let user = scratch(
+        "user",
+        &[
+            ("user.json", r#"{"entries": [{"grapheme": "Laprdus", "phoneme": "Laprdusić"}]}"#),
+            ("user_sl.json", r#"{"entries": [{"grapheme": "Biokovo", "phoneme": "Bjokovo"}]}"#),
+            ("accents_hr.json", r#"{"entries": [{"word": "k^ontrol*"}]}"#),
+        ],
+    );
+    let engine = Engine::formant("zvonko");
+    let directory = |dir: &PathBuf| c(&dir.to_string_lossy());
+    // SAFETY: a live handle and NUL-terminated strings.
+    unsafe {
+        assert_eq!(laprdus_load_bundled_dictionaries(engine.0, directory(&bundled).as_ptr()), LAPRDUS_OK);
+        assert_eq!(laprdus_load_user_dictionaries(engine.0, directory(&user).as_ptr()), LAPRDUS_OK);
+    }
+    assert_eq!(engine.accent_lexicon_report(), "1 words, 0 verbs");
+    for (language, text, expected) in [
+        ("hr", "Laprdus Biokovo Velebit", "Laprdusić Biokovo Velebitu"),
+        ("sl", "Laprdus Biokovo Velebit", "Laprdusić Bjokovo Velebitom"),
+    ] {
+        assert_eq!(engine.set_language(Some(language)), LAPRDUS_OK);
+        assert!(engine.speak(text) == engine.speak(expected), "{language}");
+    }
+
+    // Without the user's: the bundled ones alone
+    // SAFETY: a live handle.
+    unsafe { laprdus_clear_user_dictionaries(engine.0) };
+    assert!(engine.speak("Laprdus Biokovo") == engine.speak("Lapardus Biokovo"));
+    assert_eq!(engine.accent_lexicon_report(), "");
+
+    // A directory without the bundled files, a NULL one, a NULL handle
+    let empty = scratch("empty", &[]);
+    // SAFETY: a live handle, NUL-terminated strings and the NULLs the calls
+    // are asked to refuse.
+    unsafe {
+        assert_eq!(laprdus_load_bundled_dictionaries(engine.0, directory(&empty).as_ptr()), LAPRDUS_ERROR_LOAD_FAILED);
+        assert_eq!(laprdus_load_bundled_dictionaries(engine.0, null()), LAPRDUS_ERROR_INVALID_PATH);
+        assert_eq!(laprdus_load_user_dictionaries(engine.0, directory(&empty).as_ptr()), LAPRDUS_OK);
+        assert_eq!(laprdus_load_user_dictionaries(null_mut(), null()), LAPRDUS_ERROR_INVALID_HANDLE);
+        laprdus_clear_user_dictionaries(null_mut());
+    }
+    for dir in [bundled, user, empty] {
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}
