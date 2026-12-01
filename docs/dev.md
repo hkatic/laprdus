@@ -338,9 +338,10 @@ saved id against the voice list should normalize it first.
 ```c
 typedef struct LaprdusVoiceInfo {
     const char* id;              // Plain ASCII: "josip", "djedo", "lika_velebit"
-    const char* display_name;    // Shown to the user: "Josip", "Đedo", "Dalmacija Klapa"
+    const char* display_name;    // Name in the native language: "Josip", "Đedo", "Dalmacija Klapa", "Stojan"
+                                 // (another language: laprdus_get_voice_name)
     const char* language_code;   // Native language: "hr-HR", "sr-RS" or "bs-BA" (no voice is natively Slovenian)
-                                 // (every voice speaks all three; see laprdus_set_language)
+                                 // (the languages it speaks: laprdus_voice_speaks)
     uint16_t language_lcid;      // Windows LCID of the native language: 0x041A, 0x081A, 0x141A
     const char* gender;          // "Male" or "Female"
     const char* age;             // "Child", "Adult", or "Senior"
@@ -506,8 +507,13 @@ LaprdusError laprdus_set_voice(handle, voice_id, data_directory);  // old ids ac
 LaprdusError laprdus_load_dictionary(handle, path);
 const char* laprdus_get_default_voice(void);                       // "zvonko"
 
-// Language (every voice speaks every language; see below)
-uint32_t laprdus_get_language_count(void);                         // 3
+// Voices by language (2026-12-01)
+const char* laprdus_get_voice_name(voice_id, language);            // "Krešimir" for ("stojan", "hr"); NULL where not spoken
+int laprdus_voice_speaks(voice_id, language);                      // 1, 0, or LAPRDUS_ERROR_INVALID_PARAMETER
+const char* laprdus_get_speaking_voice(handle);                    // "zvonko" while Zvonko speaks for Josip in sl
+
+// Language (see below)
+uint32_t laprdus_get_language_count(void);                         // 4
 LaprdusError laprdus_get_language_info(index, &info);              // LaprdusLanguageInfo: code, short_code, lcid, english_name, native_name
 LaprdusError laprdus_set_language(handle, "sr");                   // "hr", "hr-HR", "hr_HR", "hrv", "sr-Latn-RS", "srp", "bs", "bos", "Croatian", "hrvatski"...
 const char* laprdus_get_language(handle);                          // "hr-HR" | "sr-RS" | "bs-BA" | "sl-SI"
