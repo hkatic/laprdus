@@ -263,12 +263,22 @@ pub struct PauseSettings {
 
 Manages voice definitions including physical, derived and formant voices.
 
-**Voices and languages are separate.** Every voice speaks every language
-(Croatian `hr-HR`, Serbian `sr-RS`, Bosnian `bs-BA`, Slovenian `sl-SI`); the registry's
-`language` of a voice is only its *native* language, spoken when the host
-asks for nothing else. `Engine::set_language()` switches the language of
-any voice (letter-to-sound rules, accent lexicon, letter names, number
-words), `Engine::language()` reports it. The default voice is
+**Voices and languages are separate.** The language (Croatian `hr-HR`,
+Serbian `sr-RS`, Bosnian `bs-BA`, Slovenian `sl-SI`) is chosen apart from the
+voice; the registry's `language` of a voice is only its *native* language,
+spoken when the host asks for nothing else. A voice speaks the languages it
+has a name in (the maintainer's request of 2026-12-01): the formant voices
+every language under a name of each (`Voice::names`; zvonko is Zvonko,
+Milorad, Senad, Boštjan; stojan Krešimir, Stojan, Enes, Matjaž; mirsad Ante,
+Aleksandar, Mirsad, Jernej), the singing presets every language under one
+name, the recorded voices Croatian, Serbian and Bosnian (`Voice::languages`).
+`Voice::speaks()`, `Voice::name_in()` and `voice::voices_for()` answer for a
+host. `Engine::set_language()` switches the language (letter-to-sound rules,
+accent lexicon, letter names, number words) and never fails: where the voice
+in use does not speak it, Zvonko (`voice::stand_in()`) speaks for it until a
+language it speaks is chosen again (`Engine::speaking_voice()`; the
+recordings stay loaded, a derived voice's base pitch does not apply to
+Zvonko). `Engine::language()` reports the language. The default voice is
 `voice::default_voice()` (`DEFAULT_VOICE_ID`) = `zvonko`, for every language and
 platform. The registry order below is part of the contract: code and saved
 settings rely on the index of the first five.
@@ -529,7 +539,8 @@ float laprdus_get_nominal_wpm(voice_id);                    // words/min at spee
 front end (letter-to-sound rules, accent lexicon, letter names when
 spelling) and the number words (*tisuća* / *milijun* for hr, *hiljada* /
 *milion* / *dvesta* for sr, *hiljada* / *milion* / *dvjesto* for bs), for
-every voice, Josip and Vlado included. A voice speaks its native language
+every voice; in a language the voice does not speak (Josip in Slovenian)
+Zvonko speaks for it. A voice speaks its native language
 (`LaprdusVoiceInfo.language_code`) until `laprdus_set_language()` asks for
 another; the chosen language then sticks across later `laprdus_set_voice()`
 calls ("set the language once, switch voices freely"). `NULL` or `""`

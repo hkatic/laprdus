@@ -44,7 +44,9 @@ def sets(texts):
     return {
         "formant": [("zvonko", l, "", "text", i) for l in LANGUAGES for i in every(1)],
         "recorded": [(v, l, "", "text", i) for v, l in VOICES[:2] for i in every(1)]
-                    + [(v, l, "", "text", i) for v, l in (("josip", "sl"), ("vlado", "bs")) for i in every(8)],
+                    # Josip in Slovenian went with the decision of 2026-12-01: the
+                    # recorded voices speak hr, sr and bs, Zvonko speaks sl for them
+                    + [(v, l, "", "text", i) for v, l in (("vlado", "bs"),) for i in every(8)],
         "voices": [(v, l, "", "text", i) for v, l in VOICES for i in every(25)],
         "digits": [("zvonko", l, "number_mode=1", "text", i) for l in LANGUAGES for i in digits],
         "spelled": [("zvonko", l, f"spelling_mode={m}", "spelled", i)

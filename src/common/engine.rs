@@ -95,6 +95,24 @@ enum Backend {
     Formant(Box<FormantSynthesizer>),
 }
 
+/// The synthesizer that speaks now: the voice's own, or the stand-in.
+enum Renderer<'a> {
+    None,
+    Recorded(&'a mut ConcatSynthesizer),
+    Formant(&'a mut FormantSynthesizer),
+}
+
+impl<'a> Renderer<'a> {
+    /// The stand-in while `standing_in`, else the voice's own synthesizer.
+    fn of(backend: &'a mut Backend, stand_in: &'a mut Option<Box<FormantSynthesizer>>, standing_in: bool) -> Self {
+        match (standing_in, stand_in, backend) {
+            (true, Some(synthesizer), _) | (false, _, Backend::Formant(synthesizer)) => Self::Formant(synthesizer),
+            (false, _, Backend::Recorded(synthesizer)) => Self::Recorded(synthesizer),
+            _ => Self::None,
+        }
+    }
+}
+
 /// Receives the audio of a streaming synthesis, clause by clause.
 struct Sink<'a> {
     callback: &'a mut dyn FnMut(&[i16]) -> ControlFlow<()>,
@@ -107,6 +125,11 @@ pub struct Engine {
     backend: Backend,
     /// The voice in use, when it was chosen by id.
     voice: Option<&'static Voice>,
+    /// Speaks a language the voice in use does not (a recorded voice in
+    /// Slovenian): `voice::stand_in()`, made when first needed and kept, as
+    /// the voice's recordings are, so that nothing is loaded again when a
+    /// language the voice speaks comes back.
+    stand_in: Option<Box<FormantSynthesizer>>,
     /// The language spoken now ...
     language: Language,
     /// ... and the one the host asked for, which outlives a change of voice.
@@ -159,6 +182,7 @@ impl Engine {
         Self {
             backend: Backend::None,
             voice: None,
+            stand_in: None,
             language,
             chosen_language: None,
             frontend: languages::Frontend::new(language),
@@ -200,7 +224,9 @@ impl Engine {
     /// voice needs none. The voice speaks the language the host chose with
     /// [`set_language`](Self::set_language), else its own, and gets its base
     /// pitch, so a derived voice sounds like itself without a pitch call
-    /// after every change of voice.
+    /// after every change of voice. In a chosen language the voice does not
+    /// speak, the stand-in speaks for it (see
+    /// [`speaking_voice`](Self::speaking_voice)).
     pub fn set_voice(&mut self, id: &str, data_directory: &Path) -> Result<(), Error> {
         let same_directory = self.data_directory == data_directory;
         self.set_voice_with(id, same_directory, |data_file| {
@@ -282,6 +308,31 @@ impl Engine {
         self.voice
     }
 
+    /// The voice that speaks now: the voice in use, or, in a language it does
+    /// not speak (a recorded voice in Slovenian), the voice that stands in
+    /// for it, Zvonko (`voice::stand_in()`). The voice in use comes back with
+    /// a language it speaks.
+    pub fn speaking_voice(&self) -> Option<&'static Voice> {
+        if self.standing_in() { Some(voice::stand_in(self.language)) } else { self.voice }
+    }
+
+    /// Whether the voice in use does not speak the language spoken now.
+    /// Recordings loaded without a voice id speak every language.
+    fn standing_in(&self) -> bool {
+        self.voice.is_some_and(|voice| !voice.speaks(self.language))
+    }
+
+    /// The parameters the synthesizer speaking now gets: the stand-in has the
+    /// host's character pitch but not the base pitch of a derived voice (a
+    /// child's, a grandmother's).
+    fn rendering_params(&self, standing_in: bool) -> VoiceParams {
+        let mut params = self.params;
+        if standing_in {
+            params.pitch = self.character_pitch.clamp(0.25, 4.0);
+        }
+        params
+    }
+
     pub fn is_initialized(&self) -> bool {
         !matches!(self.backend, Backend::None)
     }
@@ -290,8 +341,11 @@ impl Engine {
         matches!(self.backend, Backend::Formant(_))
     }
 
-    /// Chooses the language every voice speaks from now on; `None` goes back
-    /// to the native language of the voice in use (and of later ones).
+    /// Chooses the language spoken from now on, by this voice and later ones;
+    /// `None` goes back to the native language of the voice in use (and of
+    /// later ones). A voice that does not speak the language (a recorded
+    /// voice in Slovenian) keeps its place: Zvonko speaks for it until a
+    /// language it speaks is chosen again.
     pub fn set_language(&mut self, language: Option<Language>) {
         self.chosen_language = language;
         if let Some(language) = language.or(self.voice.map(|voice| voice.language)) {
@@ -374,7 +428,7 @@ impl Engine {
     /// Sample rate of the audio.
     pub fn sample_rate(&self) -> u32 {
         match &self.backend {
-            Backend::Recorded(synthesizer) => synthesizer.data().sample_rate(),
+            Backend::Recorded(synthesizer) if !self.standing_in() => synthesizer.data().sample_rate(),
             _ => SAMPLE_RATE,
         }
     }
@@ -421,8 +475,21 @@ impl Engine {
         self.speak_text(text, Some(Sink { callback: &mut callback, chunk })).map(drop)
     }
 
-    /// A singing preset starts its song over with every utterance.
+    /// A singing preset starts its song over with every utterance. In a
+    /// language the voice does not speak, the stand-in is made ready.
     fn begin_utterance(&mut self) -> Result<(), Error> {
+        if self.standing_in() {
+            if self.stand_in.is_none() {
+                let speaker = voice::stand_in(self.language).speaker().ok_or(Error::NotInitialized)?;
+                let mut synthesizer = FormantSynthesizer::new(speaker);
+                synthesizer.set_cancel_handle(self.cancel.clone());
+                self.stand_in = Some(Box::new(synthesizer));
+            }
+            if let Some(synthesizer) = &mut self.stand_in {
+                synthesizer.rewind_song();
+            }
+            return Ok(());
+        }
         match &mut self.backend {
             Backend::None => return Err(Error::NotInitialized),
             Backend::Formant(synthesizer) => synthesizer.rewind_song(),
@@ -505,8 +572,10 @@ impl Engine {
         // and shrinks with the speech rate; the melody goes on over it. The
         // recorded voices stop at 4x. The pause between a cell's contents and
         // its address is the whole comma pause at every rate.
-        let speed = self.params.effective_speed();
-        let rate = if self.is_formant() { speed } else { speed.min(CONCAT_SPEED_MAX) };
+        let standing_in = self.standing_in();
+        let params = self.rendering_params(standing_in);
+        let speed = params.effective_speed();
+        let rate = if standing_in || self.is_formant() { speed } else { speed.min(CONCAT_SPEED_MAX) };
         let comma_pause = self.clause_pauses.after(Punctuation::Comma);
         let (minor_pause, item_pause) = (minor_break_pause_ms(comma_pause, rate), item_break_pause_ms(comma_pause));
         let letter_sounds = self.params.spelling_mode == SpellingMode::LetterSounds;
@@ -518,17 +587,17 @@ impl Engine {
             if self.cancel.is_cancelled() {
                 return Err(Error::Cancelled);
             }
-            let mut audio = match &mut self.backend {
-                Backend::Formant(synthesizer) => synthesizer.synthesize_clause(
+            let mut audio = match Renderer::of(&mut self.backend, &mut self.stand_in, standing_in) {
+                Renderer::Formant(synthesizer) => synthesizer.synthesize_clause(
                     &self.frontend,
                     &clause.text,
                     clause.punct,
-                    &self.params,
+                    &params,
                     sentence_initial,
                     minor_pause,
                     item_pause,
                 ),
-                Backend::Recorded(synthesizer) => synthesizer.synthesize_clause(
+                Renderer::Recorded(synthesizer) => synthesizer.synthesize_clause(
                     &self.frontend,
                     &clause.text,
                     clause.punct,
@@ -537,7 +606,7 @@ impl Engine {
                     minor_pause,
                     item_pause,
                 ),
-                Backend::None => Vec::new(),
+                Renderer::None => Vec::new(),
             };
             sentence_initial =
                 !matches!(clause.punct, Punctuation::Comma | Punctuation::Semicolon | Punctuation::Colon);
@@ -635,12 +704,14 @@ impl Engine {
         } else if sounds {
             if user.is_none() || user_is_a_letter_name() {
                 self.begin_utterance()?;
-                return Ok(match &mut self.backend {
-                    Backend::Formant(synthesizer) => {
-                        synthesizer.synthesize_letter_sound(&self.frontend, &letter, &self.params)
+                let standing_in = self.standing_in();
+                let params = self.rendering_params(standing_in);
+                return Ok(match Renderer::of(&mut self.backend, &mut self.stand_in, standing_in) {
+                    Renderer::Formant(synthesizer) => {
+                        synthesizer.synthesize_letter_sound(&self.frontend, &letter, &params)
                     }
-                    Backend::Recorded(synthesizer) => synthesizer.synthesize_letter_sound(&self.frontend, &letter),
-                    Backend::None => Vec::new(),
+                    Renderer::Recorded(synthesizer) => synthesizer.synthesize_letter_sound(&self.frontend, &letter),
+                    Renderer::None => Vec::new(),
                 });
             }
             user.unwrap_or_default()

@@ -1,12 +1,19 @@
 //! Voices as a host lists them, and the list of all of them.
 //!
+//! A voice speaks the languages it has a name in (the maintainer's decision
+//! of 2026-12-01). The formant voices speak every language under a name of
+//! each (Zvonko is Milorad in Serbian, Senad in Bosnian, Boštjan in
+//! Slovenian); the singing presets speak every language under one name; the
+//! recorded voices, Josip, Vlado and the voices made of them, speak
+//! Croatian, Serbian and Bosnian only. In a language the voice in use does
+//! not speak, [`stand_in()`] speaks for it (`Engine::speaking_voice()`).
 //! A voice's `language` is its native one, spoken until the host asks for
-//! another: every voice speaks every language. Display names carry no
-//! language and no "Laprdus" prefix: the platforms add what they need. Ids
-//! are plain ASCII (dj for đ, c for č and ć, s for š, z for ž) so that no
-//! registry, settings file or locale object ever has to carry a diacritic.
-//! The voices themselves are defined by their languages
-//! (`languages/<code>/formant`, `languages/<code>/concatenative`).
+//! another. Names carry no language and no "Laprdus" prefix: the platforms
+//! add what they need. Ids are plain ASCII (dj for đ, c for č and ć, s for
+//! š, z for ž) so that no registry, settings file or locale object ever has
+//! to carry a diacritic, and are the same in every language (`stojan` is
+//! Krešimir in Croatian). The voices themselves are defined by their
+//! languages (`languages/<code>/formant`, `languages/<code>/concatenative`).
 
 use crate::formant::voice::FormantVoice;
 use crate::language::Language;
@@ -62,11 +69,21 @@ pub enum Synthesis {
 /// One voice of the engine.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Voice {
-    /// Internal id: "josip", "djedo", "lika_velebit".
+    /// Internal id: "josip", "djedo", "lika_velebit"; the same in every
+    /// language.
     pub id: &'static str,
-    /// Name shown to the user: "Josip", "Đedo", "Dalmacija Klapa".
+    /// Name in the native language: "Josip", "Đedo", "Dalmacija Klapa",
+    /// "Stojan"; [`name_in()`](Self::name_in) gives it in another.
     pub display_name: &'static str,
-    /// Native language (the default; any language may be set).
+    /// A name per language, in the order of [`Language::ALL`], for a voice
+    /// named differently in each (the formant voices); `None`: the display
+    /// name in every language it speaks. A new language does not compile
+    /// until these voices have a name in it.
+    pub names: Option<&'static [&'static str; Language::COUNT]>,
+    /// The languages the voice speaks; `None`: every language of the engine,
+    /// later ones too.
+    pub languages: Option<&'static [Language]>,
+    /// Native language (the default; any language it speaks may be set).
     pub language: Language,
     pub gender: Gender,
     pub age: Age,
@@ -78,17 +95,20 @@ pub struct Voice {
 }
 
 impl Voice {
-    /// A recorded voice with a data file of its own.
+    /// A recorded voice with a data file of its own, speaking `languages`.
     pub const fn recorded(
         id: &'static str,
         name: &'static str,
         language: Language,
+        languages: &'static [Language],
         data_file: &'static str,
         nominal_wpm: f32,
     ) -> Self {
         Self {
             id,
             display_name: name,
+            names: None,
+            languages: Some(languages),
             language,
             gender: Gender::Male,
             age: Age::Adult,
@@ -98,7 +118,8 @@ impl Voice {
         }
     }
 
-    /// A voice derived from this recorded one by a pitch of its character.
+    /// A voice derived from this recorded one by a pitch of its character;
+    /// it speaks the languages of its base voice.
     pub const fn derived(
         &self,
         id: &'static str,
@@ -110,11 +131,18 @@ impl Voice {
         Self { id, display_name: name, gender, age, base_voice_id: Some(self.id), base_pitch, ..*self }
     }
 
-    /// A formant voice.
-    pub const fn formant(speaker: &'static FormantVoice, name: &'static str, language: Language) -> Self {
+    /// A formant voice, speaking every language under its name in each
+    /// (`names` in the order of [`Language::ALL`]).
+    pub const fn formant(
+        speaker: &'static FormantVoice,
+        names: &'static [&'static str; Language::COUNT],
+        language: Language,
+    ) -> Self {
         Self {
             id: speaker.id,
-            display_name: name,
+            display_name: names[language as usize],
+            names: Some(names),
+            languages: None,
             language,
             gender: Gender::Male,
             age: Age::Adult,
@@ -124,9 +152,41 @@ impl Voice {
         }
     }
 
-    /// A singing preset of this formant voice.
+    /// A singing preset of this formant voice: every language, one name.
     pub const fn preset(&self, speaker: &'static FormantVoice, name: &'static str) -> Self {
-        Self { base_voice_id: Some(self.id), ..Self::formant(speaker, name, self.language) }
+        Self {
+            id: speaker.id,
+            display_name: name,
+            names: None,
+            languages: None,
+            base_voice_id: Some(self.id),
+            synthesis: Synthesis::Formant(speaker),
+            ..*self
+        }
+    }
+
+    /// Whether the voice speaks a language.
+    pub fn speaks(&self, language: Language) -> bool {
+        self.languages.is_none_or(|languages| languages.contains(&language))
+    }
+
+    /// The voice's name in a language it speaks ("Krešimir": stojan in
+    /// Croatian); `None` in one it does not speak.
+    pub fn name_in(&self, language: Language) -> Option<&'static str> {
+        self.speaks(language).then(|| self.names.map_or(self.display_name, |names| names[language as usize]))
+    }
+
+    /// The languages the voice speaks, in the order of [`Language::ALL`].
+    pub fn languages(&self) -> impl Iterator<Item = Language> + '_ {
+        Language::ALL.into_iter().filter(|&language| self.speaks(language))
+    }
+
+    /// The formant voice that renders a formant voice or a singing preset.
+    pub fn speaker(&self) -> Option<&'static FormantVoice> {
+        match self.synthesis {
+            Synthesis::Formant(speaker) => Some(speaker),
+            Synthesis::Concatenative { .. } => None,
+        }
     }
 
     pub fn is_formant(&self) -> bool {
@@ -201,6 +261,18 @@ pub fn default_voice() -> &'static Voice {
     find(DEFAULT_VOICE_ID).unwrap_or(VOICES[0])
 }
 
+/// The voices that speak a language, in the order of [`VOICES`].
+pub fn voices_for(language: Language) -> impl Iterator<Item = &'static Voice> {
+    VOICES.iter().copied().filter(move |voice| voice.speaks(language))
+}
+
+/// The voice that speaks a language for a voice that does not speak it (a
+/// recorded voice in Slovenian): the default voice, which speaks every
+/// language.
+pub fn stand_in(_language: Language) -> &'static Voice {
+    default_voice()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -238,5 +310,65 @@ mod tests {
         assert_eq!(find("baba").map(|voice| (voice.data_file(), voice.base_pitch)), Some((Some("Josip.bin"), 1.2)));
         assert_eq!(find("nobody"), None);
         assert_eq!((find("vlado").unwrap().nominal_wpm(), find("zvonko").unwrap().nominal_wpm()), (97.0, 175.0));
+    }
+
+    /// The maintainer's names of 2026-12-01.
+    #[test]
+    fn the_formant_voices_are_named_in_every_language() {
+        use Language::*;
+        let names = |id| Language::ALL.map(|language| find(id).unwrap().name_in(language).unwrap());
+        assert_eq!(names("zvonko"), ["Zvonko", "Milorad", "Senad", "Boštjan"]);
+        assert_eq!(names("stojan"), ["Krešimir", "Stojan", "Enes", "Matjaž"]);
+        assert_eq!(names("mirsad"), ["Ante", "Aleksandar", "Mirsad", "Jernej"]);
+        for voice in VOICES {
+            assert_eq!(voice.name_in(voice.language), Some(voice.display_name), "{}", voice.id);
+            assert!(voice.speaks(voice.language), "{}", voice.id);
+        }
+        // The singing presets speak every language under one name.
+        let klapa = find("dalmacija_klapa").unwrap();
+        assert!(Language::ALL.iter().all(|&language| klapa.name_in(language) == Some("Dalmacija Klapa")));
+        assert_eq!(find("trubac").unwrap().name_in(Croatian), Some("Trubač - Kreće se lađa francuska"));
+    }
+
+    #[test]
+    fn the_recorded_voices_speak_croatian_serbian_and_bosnian() {
+        use Language::*;
+        for id in ["josip", "vlado", "detence", "baba", "djedo"] {
+            let voice = find(id).unwrap();
+            assert_eq!(voice.languages().collect::<Vec<_>>(), [Croatian, Serbian, Bosnian], "{id}");
+            assert_eq!(voice.name_in(Slovenian), None, "{id}");
+            assert_eq!(voice.name_in(Serbian), Some(voice.display_name), "{id}");
+        }
+        let counts = Language::ALL.map(|language| voices_for(language).count());
+        assert_eq!(counts, [18, 18, 18, 13]);
+        assert!(voices_for(Slovenian).all(|voice| voice.is_formant()));
+        for language in Language::ALL {
+            assert!(stand_in(language).speaks(language));
+            assert_eq!(stand_in(language).id, DEFAULT_VOICE_ID);
+        }
+    }
+
+    /// A host may find a voice by any of its names, folded to ASCII in any
+    /// case (Speech Dispatcher): no two voices share one.
+    #[test]
+    fn every_name_belongs_to_one_voice() {
+        let fold = |name: &str| -> String {
+            name.chars()
+                .map(|c| match c {
+                    'č' | 'ć' | 'Č' | 'Ć' => 'c',
+                    'š' | 'Š' => 's',
+                    'ž' | 'Ž' => 'z',
+                    'đ' | 'Đ' => 'd',
+                    c => c.to_ascii_lowercase(),
+                })
+                .collect()
+        };
+        let mut owners = std::collections::HashMap::new();
+        for voice in VOICES {
+            for language in voice.languages() {
+                let name = fold(voice.name_in(language).unwrap());
+                assert_eq!(*owners.entry(name.clone()).or_insert(voice.id), voice.id, "{name}");
+            }
+        }
     }
 }
