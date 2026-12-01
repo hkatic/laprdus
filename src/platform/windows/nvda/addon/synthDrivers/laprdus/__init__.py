@@ -44,7 +44,7 @@ _DEBUG_LOG_PATH = _os.path.join(_tempfile.gettempdir(), "laprdus_debug.log") if 
 # Croatian, Serbian and Bosnian. The voice list follows the Language setting.
 DEFAULT_VOICE = "zvonko"
 
-# The languages every voice speaks, as NVDA language codes, in the
+# The languages of the engine, as NVDA language codes, in the
 # engine's order (laprdus_get_language_info), with their native names
 # for when NVDA has no description of its own
 LANGUAGES = OrderedDict([
@@ -1832,7 +1832,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             log.debugWarning("LaprdusTTS: could not save the voice", exc_info=True)
 
     def _get_availableLanguages(self):
-        """The languages every voice speaks, keyed by NVDA language code,
+        """The languages of the engine, keyed by NVDA language code,
         named by NVDA's own description when it has one, else by the
         registry's native name."""
         if self._availableLanguages is None:

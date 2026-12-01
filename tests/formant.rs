@@ -303,7 +303,7 @@ fn number_words_follow_the_voice_language() {
 
 #[test]
 fn the_language_is_chosen_apart_from_the_voice() {
-    // Every voice speaks every language: the language picks the number words
+    // The language picks the number words
     // (and the rest of the front end) while the voice stays.
     let mut speaker = Speaker::new("zvonko");
     assert_eq!(speaker.language_code(), "hr-HR");

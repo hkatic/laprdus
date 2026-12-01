@@ -609,7 +609,7 @@ def get_default_voice():
 
 
 def get_language_count():
-    """Number of languages every voice speaks (3)."""
+    """Number of languages of the engine (4)."""
     lib = _load_library()
     return lib.laprdus_get_language_count()
 
@@ -992,7 +992,7 @@ class LaprdusEngine(object):
         """
         Set the language the current voice, and every voice set after it,
         speaks: letter-to-sound rules, accent lexicon, letter names when
-        spelling and number words. Every voice speaks every language.
+        spelling and number words. A voice that does not speak it is spoken for by Zvonko.
 
         Args:
             language: A tag or name in any case ("hr", "hr-HR", "hr_HR",
