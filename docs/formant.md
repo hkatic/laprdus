@@ -4,8 +4,8 @@ Zvonko (Croatian), Stojan (Serbian) and Mirsad (Bosnian) are synthesized by
 rule. Nothing is recorded: the text is turned into sounds, the sounds into
 control tracks (formants, amplitudes, pitch), and the tracks into audio by a
 formant synthesizer. This is the approach of the classic formant synthesizers. Every
-voice also speaks Slovenian, which has a text front end of its own
-(section 4a).
+voice also speaks Slovenian and Polish, which have text front ends of their
+own (sections 4a and 4b).
 
 The synthesizers the voices were compared with are not named in this
 document or in the code; they were used for comparison only. They appear as
@@ -6863,6 +6863,254 @@ and `src/common/text/numbers/tests.rs`. Run the latter:
 cargo test --release --lib text::numbers
 ```
 
+## 4b. Polish (`src/common/languages/pl/`)
+
+Polish was added on the branch `lang-pl` from 2026-11-30 as the fifth
+language of every voice (`Language::Polish`, "pl-PL", "pl", "pol", LCID
+0x0415, Polski), for a first build that goes to a Polish tester. It shares
+the tokenizer, the clause structure and the flattening into one phone string
+with the other languages (the shared `src/common/text/frontend/`, called from
+`process()` in `src/common/languages/pl/frontend.rs`); its letters, its
+letter-to-sound rules, its stress, its numerals and its abbreviations live in
+its own folder, which uses no other language's folder. The target is the
+exemplary norm (norma wzorcowa) of the standard language. Where the sources
+give two variants as equally correct, the comment at the rule says which one
+is coded and why, and the other goes on the tester's list in `TODO.md`. A
+variant WSJP or WSPP marks as colloquial (pot.) is never the one coded.
+
+The sources, each named in the code where it is used:
+
+- **WSJP**: *Wielki słownik języka polskiego PAN* (wsjp.pl), its entries
+  with their numbers, and its rules of compilation (*Zasady opracowania
+  WSJP PAN*, 2.5 on the pronunciation, with `-` between letters that are two
+  sounds). `tools/formant/polish_wsjp.py` looks entries up slowly, one at a
+  time, and keeps every page in a cache
+  (`C:\Users\hrvoj\laprdus-sources\polish\wsjp\cache`); only the
+  pronunciation and the stress are taken from it.
+- **Dunaj 2006**: B. Dunaj, "Zasady poprawnej wymowy polskiej", *Język
+  Polski* 86/3 (2006), 161-172, the careful standard pronunciation (wymowa
+  staranna) after the discussion of the Polish Academy's Commission for
+  Language Culture; cited by its sections ("Dunaj § 19").
+- **RJP**: the Rada Języka Polskiego's *Zasady pisowni i interpunkcji
+  polskiej* (2026): the abbreviations (6.1-6.3), the acronyms and their
+  endings (7), the ordinals with a period, dates and hours (11), the letter
+  names (7.1).
+- **ZPE**: the lesson "Zasady akcentowania wyrazów w języku polskim" of the
+  Zintegrowana Platforma Edukacyjna; the pronunciation advice of the
+  University of Gdańsk; the language advice of PWN (Czesak 2004 after Jadacka
+  1999, Kłosińska 2018, Bańko 2007, the advice of 24.05.2012 on the letter
+  names).
+- **SGJP**: *Słownik gramatyczny języka polskiego* through its Morfeusz 2
+  dump (BSD), for every word form, class and case; **wordfreq** for the
+  frequencies; the **Unicode CLDR** 49 Polish annotations for the emoji
+  names and its number formats; **WikiPron**'s broad Polish transcriptions
+  as a cross-check only; the PolFon bibliography for the measurements.
+- **Measurements of y**: W. Jassem, *Archives of Acoustics* 17/2 (1992),
+  table 1 (isolated vowels); P. Nowak, *Vowel reduction in Polish* (2006),
+  tables 5.1.1 and 6.1.1 (connected speech).
+
+### Sounds
+
+Six phones were appended to `Ph` for Polish (`src/common/formant/phones.rs`),
+so the other languages, which never produce them, sound as they did:
+
+- `Y` [ɨ]: F1 365, F2 1750 Hz, from the `I` of the table by the differences
+  between i and ɨ in both studies (Jassem: i 190-270 / 2100-2200, ɨ 260-370 /
+  1700-2300; Nowak: i 344 / 2041, ɨ 417 / 1603), inside Jassem's ranges; F3
+  and F4 those of `E`, which neither study measures.
+- `Wn`, `Jn`: the nasal glides [w̃] and [j̃] of ą and ę at the end and before
+  a fricative ([j̃] before ś, ź) and of ń before a fricative: `W` and `J` with
+  the nose open (the builder's glide branch takes the nasal coupling).
+- `SoftS`, `SoftZ`, `DzPl`: ś, ź and dz, copies of the ś, ź (with ž's
+  friction) and dz of the other languages, so that they can change for Polish
+  alone.
+
+The recorded voices have no recordings of these sounds, so
+`concatenative/unit_bank.rs` makes units for them the first time a voice
+speaks them (`UnitId`, `Derived`, `UnitBank::unit_of`): y from the e with
+its spectrum scaled by 0.85 (Josip's e 440/2033 Hz and Vlado's 413/2066 come
+to about the published y; the recordings named Y are i's), ś and ź from the
+friction of ć and đ after an 8 ms burst, dz from the closure of d and the
+strong friction of z. A unit shorter than 20 ms falls back to i, š, ž, c.
+`examples/recorded_units.rs` prints them. Josip's ź has only 25 ms of
+friction, and dż and dź share the đ recording: both are on the tester's list.
+
+### Letters to sounds (`phonemize.rs`)
+
+Dunaj 2006, section by section (the test table `the_polish_phones` in
+`pl/tests.rs` holds his examples with their sections):
+
+- ą and ę by the sound after them (1.1, 1.2): at the end ą with the nasal
+  glide and ę oral (idą, idę); before a fricative the nasal glide, [j̃]
+  before ś and ź (kęs, wąchać, gęś); before a stop or an affricate the oral
+  vowel and the nasal consonant of its place (zęby, kąpać, mądry, ręczny,
+  chęć, sędzia, ręka [rEŋka]); before l and ł the oral vowel (wzięli,
+  wziął); a plain e in piętnaście, dziewiętnaście.
+- i at the head of a word without j; i after a vowel with j (moi, kraina),
+  not after a prefix (zainteresować) (3, 4); pi, bi, mi, wi, fi and kie, gie
+  before a vowel as the consonant and a j (piasek, miasto, biologia, dieta,
+  kiedy) (8-10); -ii, -ji with a j (arii, Azji) (6).
+- au and eu (5): diphthongs in loans (auto, euro), two vowels after a prefix
+  and in laurka, -eusz, -eum (nauka, zaufanie, jubileusz, liceum); the loans
+  in -izm, -ista, -oid with no j between the vowels (ateista, egoizm,
+  android: 4.3 and WSJP, found by the cross-check); a final double consonant
+  of a loan is one (boss, grill: 18.2 and WSJP).
+- ń (16): ń at the end, [j̃] before a fricative (koński), j and the nasal of
+  the next stop's place before a stop (końcowy, hańba); the velar n before k
+  and g (bank, panienka) (13); ł is [u̯] and h is ch (14, 15).
+- Voicing (17, 18): the end of a word before a pause is voiceless (bób,
+  napad, staw, gwiazd); a cluster takes the voicing of its last obstruent
+  (kredka, liczba, prośba, Afganistan), across words too (jak dobrze); rz and
+  w after a voiceless consonant are voiceless (przykro, trzeba, kwas,
+  świat); a final -zm, -źń and -dł keep the sonorant and devoice the
+  obstruent (romantyzm [rOmantysm], bojaźń, jadł [jatw]); warszawski with
+  fsk, radca with tc, rozcinać with sć; a preposition keeps its voicing
+  before a vowel and takes that of an obstruent (w oknie, w szkole).
+
+The lexicon notation (`lexicon.rs`; the same for the user's entries with
+`"language": "pl"`): `'` before the stressed vowel (`matem'atyka`,
+`men'u`), `-` between two letters that are two sounds (`mar-znąć`,
+`pod-ziemny`, `s-inus`, `ne-utralny`), `spelling=reading` where the letters
+read differ from those written (`jury=ż'iri`), and a final `*` for a stem
+(`mar-zn*`: marznąć, marzniesz). Polish has word entries only; an entry
+without a language is used for Polish too when it reads in its notation.
+`examples/polish_phones.rs` prints the phones of sentences (`--ipa` for the
+cross-check).
+
+### Stress (`stress.rs`)
+
+The second syllable from the end (Dunaj § 19, ZPE), with the classes of
+exceptions a rule can find:
+
+- the loans in -ika/-yka and the nouns of persons in -ik/-yk, on the third
+  syllable from the end in the forms as long as the nominative (matematyka,
+  matematyki, muzyką) or, of a person, as the genitive (matematyków,
+  katolików), on the second in the others (matematykami) (Dunaj § 19.1-2,
+  ZPE, Gdańsk); not narkotyki, kanonika, Fryderyka;
+- the host of a mobile ending stressed as a word of its own: pisaliśmy,
+  czytałbym, napisalibyśmy, and the conjunctions żebyśmy, jeśliby (Dunaj
+  § 19.3-4, ZPE); the nouns and adverbs that only end so (żałoby,
+  specjaliście) are kept apart by `tables/mobile_guard.txt`, generated from
+  SGJP;
+- the numerals in -kroć (częstokroć, tysiąckroć) and of 400 to 900
+  (czterysta, siedemset);
+- the words of Dunaj's § 19 one by one as WSJP gives them first (prezydent,
+  uniwersytet, rzeczpospolita, ryzyko, minimum on the third syllable from
+  the end; komitet and nauka on the second, WSJP's first reading), the final
+  stress of the French loans (menu, jury, foyer, atelier), the
+  interjections (ahoj, ojej) and the one-syllable words after eks-, wice-
+  (eksmąż, wicekról) (`HAND_ENTRIES` in `lexicon.rs`, each with its source).
+
+**The words WSJP reads otherwise.** `polish_wsjp.py lookup` asked WSJP for
+the 2,391 words of SGJP and wordfreq where the rules were most likely to go
+wrong (frequent loans, -ika/-yka and -ik/-yk, an i after a consonant that
+may be hard, rz and dz that may be two letters, au and eu, the numerals),
+one entry every two seconds, kept in the cache. `polish_words.py wsjp` takes
+WSJP's first reading of each (never a colloquial one), reads the word with
+and without it, and keeps the readings that change it: the -ika/-yka and
+-ik/-yk stems WSJP stresses on the third syllable from the end go to
+`tables/ika_stems.txt`, where the class rule takes every form as long as the
+nominative (krytyka, krytyki, krytyką; not krytykami), and the other words go
+to `tables/wsjp.txt` in every SGJP form: a loan's respelling (weekend
+[łikend], weekendu, weekendy; keyboard [kibort] with the final d kept for
+keyboardu), a hyphen between letters that are two sounds (zignorować,
+zignoruję; podziemie; city), a stress where the forms are as long as the
+word (autorytet, technikum). A diphthong WSJP marks by the syllable
+boundary after it (neutron [nEu-tron], against the two vowels of the
+rules' neutr-, which WSJP gives as colloquial) is written with ł. The
+numerals WSJP respells (dziesięć [dziesieńć]) say what the rules make
+already and are left to them, but pięćdziesiąt, sześćdziesiąt and
+dziewięćdziesiąt are hand entries without the ć (WSJP 37542, 37649, 37564:
+the rules made a long dź); one reading that is no single word is left out,
+and audiometria, whose WSJP reading lacks the t. The hand entries win. A
+reading without a stress mark keeps the stress rules, applied to the
+letters it reads (marznęliśmy on the host of its mobile ending).
+Of the 2,391 words looked up, 455 have a pronunciation in WSJP: 105 stems
+and 104 words (1,341 forms) read otherwise than the rules and went into the
+tables.
+
+Accentual groups (the PWN advice: Czesak 2004, Kłosińska 2018): a
+one-syllable word after nie is stressed with it (nie wiem), a one-syllable
+pronoun or noun after a preposition takes the stress on the preposition
+(do nas, koło nas, na wieś, za mąż; not bez burz, za wsią), and the set
+phrases are stressed on their first word (w ogóle, Dunaj § 19.6).
+
+### Capitals and acronyms
+
+A word in capitals of up to five letters is a word or an acronym by the
+shapes of Polish words (`tables/onsets.txt`, `codas.txt` and `short.txt`,
+written by `polish_words.py capitals` from SGJP and wordfreq): ZUS, PIT,
+VAT, PAN are words, PKO, PZU, NVDA, HDMI letters; WSJP's own readings win
+(OSP by its letters, GOPR, TOPR, EFTA as words, AIDS [ajts]). A letter alone
+is a word only where it is one (a, i, o, u; w and z lean on the next word).
+Letters written with combining marks are composed first (`Rules::normalize`).
+
+### Numbers, dates, abbreviations
+
+- **Numerals** (`numerals.rs`, `nouns.rs`; tables written by
+  `polish_words.py numbers` from SGJP: every numeral by case, gender,
+  collective or not; 59,043 noun forms with their class, number and cases;
+  the cases of each preposition; the nouns of the units): a number takes the
+  gender and case of the noun after it and the case of the preposition
+  before it (jedną osobę, dwie osoby, dwaj studenci and dwóch studentów,
+  dwoje dzieci, do pięciu lat, z dwiema osobami, dwudziestu dwóch
+  studentów); jeden inside a compound unchanged; the long scale (milion,
+  miliard, bilion, biliard, trylion ... WSJP, SGJP), and a number that ends
+  in jeden takes the genitive plural (dwadzieścia jeden milionów). Groups of
+  three digits with spaces are one number. The units and currencies the RJP
+  writes (zł, gr, PLN, €, $, £, %, °C, km, kg ...) and tys., mln, mld are
+  read with their nouns; an amount in złote has its grosze.
+- **Ordinals, dates, hours** (RJP 11): an ordinal with a period before a
+  noun takes the noun's gender, number and case (trzecie miejsce, w
+  dwudziestym pierwszym wieku); an hour is the feminine ordinal of godzina in
+  the preposition's case (o siódmej trzydzieści, od ósmej do szesnastej
+  trzydzieści); a date has its day and year in the genitive and its month by
+  name, the day in the nominative where the sentence names it; a year before
+  r. or rok, or after a month, takes its case (w dwa tysiące dwudziestym
+  szóstym roku); lata 90. are lata dziewięćdziesiąte. Nine-digit numbers and
+  landline numbers are read in their groups with the comma pause.
+- **Abbreviations** (`abbreviations.rs`, `Rules::rewrite_text`, run after
+  the dictionaries and before the numbers): 44, each with its source in RJP
+  6.1-6.3 or a WSJP entry: np., tzn., itd., m.in. as they are; ul., prof.,
+  dr, ks., nr, godz. in the case of the preposition before them (na ulicy, z
+  profesorem); dr before a woman's name as doktor; tzw. and św. agreeing with
+  the next word; ok. as około before a number. Roman numerals are ordinals
+  before and after the nouns they count and after a name (w dwudziestym
+  wieku, rozdział trzeci, Jana Pawła drugiego).
+- The 26 bundled pronunciation entries (`data/hr/dictionary.json`) are for
+  hr, sr, bs and sl only (`"languages"`), so Polish does not read ok. as
+  Okej.
+
+### Spelling, symbols, emoji
+
+The letter names (`words.rs`) are SGJP's nouns, the RJP's jot, zet, żet and
+the PWN advice's ó *o kreskowane* (v *fau* as in SGJP); the marks are spelled
+by the RJP's names (kropka, przecinek, łącznik, ukośnik) and NVDA's Polish
+symbol table for the rest. The names of letters are letter names only while
+Polish is spoken (`LanguageWords::shares_letter_names`). The screen readers'
+announcements are NVDA's "duże" and TalkBack's "wielka litera" and
+"Usunięto" (`Rules::announcements`). `data/pl/emoji.json` names the 1,121
+emoji of the bundled set by the CLDR's Polish annotations for speech
+(`polish_words.py emoji`), staged as `emoji_pl.json`.
+
+### Checking
+
+- `cargo test --release -p laprdus --lib languages::pl` (the rules with their
+  sources), `cargo test --release --test formant polish` and `--test recorded
+  polish` (every voice, the spelled letters, y not i, emoji and marks, the
+  recorded units).
+- `python tools/formant/polish_words.py crosscheck`: the words of WikiPron's
+  Polish transcriptions through the front end; 22,007 of the 22,842 words of
+  Zipf 3 or more were the same on 2026-11-30, most of the rest variants the
+  norm gives as equal.
+- Every change to shared code is checked with the old/new comparison of the
+  frozen corpus and `tests/golden/hooks.jsonl` (`golden.py render` and
+  `diff`): no rendering of hr, sr, bs or sl may move.
+
+Not in the first build, on the tester's list: the clear and dark l, devoiced
+sonorants, secondary stress, the speaker's own preferences among the
+variants Dunaj allows.
+
 ## 5. Timing and melody (`src/common/formant/builder.rs`, `src/common/prosody/intonation.rs`)
 
 **Durations** start from the inherent value and are scaled by context:
@@ -7377,6 +7625,15 @@ Croatian speaker 11.1%; synthesizer B (Croatian) 23.2%; Josip 33.1%.
   towns and nouns in -ina), consulted October 2026; N. Anđić, *Naglasne
   osobitosti imena i prezimena*, Osijek 2021 (on the variation in personal
   names).
+- Polish: *Wielki słownik języka polskiego PAN* (wsjp.pl) and *Zasady
+  opracowania WSJP PAN*; B. Dunaj, "Zasady poprawnej wymowy polskiej",
+  *Język Polski* 86/3 (2006); Rada Języka Polskiego, *Zasady pisowni i
+  interpunkcji polskiej* (2026); the lesson "Zasady akcentowania wyrazów w
+  języku polskim" (Zintegrowana Platforma Edukacyjna); the language advice of
+  PWN and of the University of Gdańsk; *Słownik gramatyczny języka polskiego*
+  (SGJP, Morfeusz 2); W. Jassem, *Archives of Acoustics* 17/2 (1992); P.
+  Nowak, *Vowel reduction in Polish* (2006); the Unicode CLDR 49 Polish
+  annotations; WikiPron (a cross-check). See "4b. Polish".
 - Slovenian: *Slovenski pravopis 2001, Pravila* (SAZU and ZRC SAZU; the
   PDF on Fran.si), §§ 7-11 (letter names, number names), 253 and 536
   (numbers), 615-744 (vowels, l, v, the schwa, assimilation), 896-911 and
