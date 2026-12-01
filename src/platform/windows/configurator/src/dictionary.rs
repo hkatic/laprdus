@@ -33,7 +33,7 @@ impl Kind {
 
 /// Language codes of an accent entry, in the order of the entry dialog's
 /// combo box; "" is every language.
-pub const ACCENT_LANGUAGES: [&str; 5] = ["", "hr", "sr", "bs", "sl"];
+pub const ACCENT_LANGUAGES: [&str; 6] = ["", "hr", "sr", "bs", "sl", "pl"];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
@@ -46,7 +46,7 @@ pub struct Entry {
     pub whole_word: bool,
     /// Accent lexicon: a "verb" entry, not a "word".
     pub verb: bool,
-    /// Accent lexicon: "hr", "sr", "bs", "sl" or "" (every language).
+    /// Accent lexicon: "hr", "sr", "bs", "sl", "pl" or "" (every language).
     pub language: String,
 }
 

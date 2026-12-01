@@ -81,7 +81,7 @@ typedef struct LaprdusVoiceParams {
 typedef struct LaprdusVoiceInfo {
     const char* id;              // Internal ID, plain ASCII: "josip", "djedo", "lika_velebit"
     const char* display_name;    // Name shown to the user: "Josip", "Đedo", "Dalmacija Klapa"
-    const char* language_code;   // Native language: "hr-HR", "sr-RS", "bs-BA" or "sl-SI" (every voice speaks all four; see laprdus_set_language)
+    const char* language_code;   // Native language: "hr-HR", "sr-RS", "bs-BA" or "sl-SI" (every voice speaks all five; see laprdus_set_language)
     uint16_t language_lcid;      // Windows LCID of the native language: 0x041A, 0x081A, 0x141A or 0x0424
     const char* gender;          // "Male" or "Female"
     const char* age;             // "Child", "Adult", or "Senior"
@@ -95,10 +95,10 @@ typedef struct LaprdusVoiceInfo {
 // =============================================================================
 
 typedef struct LaprdusLanguageInfo {
-    const char* code;            // "hr-HR", "sr-RS", "bs-BA", "sl-SI"
-    const char* short_code;      // "hr", "sr", "bs", "sl"
+    const char* code;            // "hr-HR", "sr-RS", "bs-BA", "sl-SI", "pl-PL"
+    const char* short_code;      // "hr", "sr", "bs", "sl", "pl"
     uint16_t lcid;               // Windows LCID: 0x041A, 0x081A, 0x141A, 0x0424
-    const char* english_name;    // "Croatian", "Serbian", "Bosnian", "Slovenian"
+    const char* english_name;    // "Croatian", "Serbian", "Bosnian", "Slovenian", "Polish"
     const char* native_name;     // "Hrvatski", "Srpski", "Bosanski", "Slovenščina"
 } LaprdusLanguageInfo;
 
@@ -447,13 +447,13 @@ LAPRDUS_API const char* LAPRDUS_CALL laprdus_get_default_voice(void);
 // across laprdus_set_voice() calls.
 
 /**
- * Number of languages (4: Croatian, Serbian, Bosnian, Slovenian).
+ * Number of languages (5: Croatian, Serbian, Bosnian, Slovenian, Polish).
  */
 LAPRDUS_API uint32_t LAPRDUS_CALL laprdus_get_language_count(void);
 
 /**
  * Information about a language by index (0 = Croatian, 1 = Serbian,
- * 2 = Bosnian, 3 = Slovenian).
+ * 2 = Bosnian, 3 = Slovenian, 4 = Polish).
  * @param index Language index (0 to count-1).
  * @param out_info Pointer to receive the language information.
  * @return LAPRDUS_OK on success, error code on failure.
@@ -469,8 +469,8 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_get_language_info(
  * @param handle Engine handle.
  * @param language Language tag or name, in any case: "hr", "hr-HR",
  *        "hr_HR", "hrv", "sr", "sr-Latn-RS", "srp", "bs", "bs-BA", "bos",
- *        "sl", "sl-SI", "slv", "Croatian", "hrvatski", "Slovenian",
- *        "slovenščina", ... NULL or "" returns to the voice's
+ *        "sl", "sl-SI", "slv", "pl", "pl-PL", "pol", "Croatian", "hrvatski",
+ *        "Slovenian", "slovenščina", "Polish", "polski", ... NULL or "" returns to the voice's
  *        native language, now and after every later voice change.
  * @return LAPRDUS_OK, or LAPRDUS_ERROR_INVALID_PARAMETER for an unknown tag.
  */
@@ -480,7 +480,7 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_set_language(
 );
 
 /**
- * Language spoken at the moment, as "hr-HR", "sr-RS", "bs-BA" or "sl-SI".
+ * Language spoken at the moment, as "hr-HR", "sr-RS", "bs-BA", "sl-SI" or "pl-PL".
  * @param handle Engine handle.
  * @return Language code, or NULL for an invalid handle.
  */
@@ -825,8 +825,8 @@ LAPRDUS_API int32_t LAPRDUS_CALL laprdus_synthesize_spelled_ex(
  * Load an emoji dictionary from a JSON file.
  * The emoji dictionary maps emoji characters to their spoken text. A
  * dictionary of another language lying next to it, named after the
- * language's short code (emoji_sl.json next to emoji.json, the Slovenian
- * names), is loaded with it and used while that language is spoken; the
+ * language's short code (emoji_sl.json and emoji_pl.json next to emoji.json,
+ * the Slovenian and Polish names), is loaded with it and used while that language is spoken; the
  * user's entries (laprdus_append_emoji_dictionary) win in every language.
  * @param handle Engine handle.
  * @param dictionary_path Path to the emoji dictionary JSON file.
@@ -878,7 +878,7 @@ LAPRDUS_API void LAPRDUS_CALL laprdus_clear_emoji_dictionary(LaprdusHandle handl
  *   { "entries": [ { "word": "kontr'o:l*" }, { "word": "sign'a:l|a|u|om" },
  *                  { "verb": "ur'e:d=i<p" }, { "verb": "dijel:i", "language": "hr" } ] }
  * "word" is a word, a stem (*) or a paradigm (|); "verb" a whole stem or a
- * root with a long ije; "language" (hr, sr, bs, sl) limits an entry to one language (laprdus_set_language).
+ * root with a long ije; "language" (hr, sr, bs, sl, pl) limits an entry to one language (laprdus_set_language).
  * A Slovenian "word" is written in the notation of the Slovenian lexicon (mésto, člôvek, p'əs, d'é:la*).
  * Only the formant voices (Zvonko, Stojan, Mirsad and the singing presets)
  * use it; it is kept across voice changes. The file is parsed once; a bad

@@ -33,8 +33,14 @@ const ACCENT_COLUMNS: [(u16, i32); 4] =
     [(IDS_DICT_COL_ENTRY, 160), (IDS_DICT_COL_KIND, 60), (IDS_DICT_COL_LANGUAGE, 80), (IDS_DICT_COL_COMMENT, 150)];
 
 /// The names of [`ACCENT_LANGUAGES`], in its order.
-const ACCENT_LANGUAGE_NAMES: [u16; 5] =
-    [IDS_ACCENT_LANG_ALL, IDS_ACCENT_LANG_HR, IDS_ACCENT_LANG_SR, IDS_ACCENT_LANG_BS, IDS_ACCENT_LANG_SL];
+const ACCENT_LANGUAGE_NAMES: [u16; 6] = [
+    IDS_ACCENT_LANG_ALL,
+    IDS_ACCENT_LANG_HR,
+    IDS_ACCENT_LANG_SR,
+    IDS_ACCENT_LANG_BS,
+    IDS_ACCENT_LANG_SL,
+    IDS_ACCENT_LANG_PL,
+];
 
 const REPLACEMENT_TEXTS: [(u16, u16); 7] = [
     (IDC_ENTRY_ORIGINAL_LABEL, IDS_ENTRY_ORIGINAL_LABEL),
@@ -326,8 +332,8 @@ impl EntryEditor {
         kinds.add_choice(&win32::string(IDS_ACCENT_KIND_VERB));
         kinds.choose(usize::from(entry.verb));
 
-        // All languages, Croatian, Serbian, Bosnian, Slovenian; a code the
-        // engine does not know is a sixth item, shown as itself, so that OK
+        // All languages, Croatian, Serbian, Bosnian, Slovenian, Polish; a code
+        // the engine does not know is a seventh item, shown as itself, so that OK
         // keeps it and the engine's check names it instead of the dialog
         // silently saving "all languages".
         let languages = dialog.item(IDC_ACCENT_LANG_COMBO);

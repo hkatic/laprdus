@@ -162,7 +162,7 @@ fn cli_lists_voices_with_l() {
     assert!(output.contains("Dalmacija Klapa"), "{output}");
     // ... and the note that the language is chosen apart from the voice
     assert!(output.contains("Every voice speaks every language"), "{output}");
-    assert!(output.contains("-L hr|sr|bs|sl"), "{output}");
+    assert!(output.contains("-L hr|sr|bs|sl|pl"), "{output}");
     // --list is the same listing; -L is the language now
     let (list_code, list_output) = scratch.run(&["--list"]);
     assert_eq!(list_code, 0, "{list_output}");

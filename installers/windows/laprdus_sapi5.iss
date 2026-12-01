@@ -3,7 +3,7 @@
 ; Installs both 32-bit and 64-bit DLLs in a single directory
 ; Voice data is shared between architectures to avoid duplication
 ; Registers one SAPI5 voice per language (Laprdus Croatian, Laprdus Serbian,
-; Laprdus Bosnian, Laprdus Slovenian); each speaks with the voice chosen in the Laprdus
+; Laprdus Bosnian, Laprdus Slovenian, Laprdus Polish); each speaks with the voice chosen in the Laprdus
 ; Configurator (Zvonko unless changed). Every Laprdus voice speaks every
 ; language. Tokens of earlier versions (one per voice) are removed on
 ; install, upgrade and repair.
@@ -32,6 +32,7 @@
 #define LANG_SERBIAN "81A"
 #define LANG_BOSNIAN "141A"
 #define LANG_SLOVENIAN "424"
+#define LANG_POLISH "415"
 
 [Setup]
 AppId={{{#CLSID}}
@@ -81,6 +82,7 @@ Name: "croatian"; MessagesFile: "Croatian.isl"
 Name: "bosnian"; MessagesFile: "Bosnian.isl"
 Name: "serbian"; MessagesFile: "Serbian.isl"
 Name: "slovenian"; MessagesFile: "compiler:Languages\Slovenian.isl"
+Name: "polish"; MessagesFile: "compiler:Languages\Polish.isl"
 
 [CustomMessages]
 ; English defaults
@@ -107,6 +109,18 @@ slovenian.LaprdusUninstallComment=Odstranite Laprdus iz računalnika
 slovenian.LaprdusOldVersionFound=Prejšnja različica programa Laprdus je že nameščena. Ali jo želite odstraniti, preden nadaljujete?%n%nKliknite Da, če želite odstraniti prejšnjo različico, ali Ne, če želite preklicati namestitev.
 slovenian.LaprdusUpgradeFound=Prejšnja različica programa Laprdus je že nameščena. Namestitveni program bo nadgradil obstoječo namestitev.%n%nKliknite Da, če želite nadaljevati nadgradnjo, ali Ne, če želite preklicati.
 slovenian.LaprdusInstallNvdaAddon=Namesti dodatek Laprdus za NVDA
+; Polish (the messages of Setup itself are Inno Setup's own translation)
+polish.LaprdusDesktopShortcut=Utwórz skrót na pulpicie
+polish.LaprdusAdditionalOptions=Dodatkowe opcje:
+polish.LaprdusConfiguratorName=Konfigurator Laprdus
+polish.LaprdusConfiguratorComment=Dostosuj ustawienia programu Laprdus
+polish.LaprdusWebsiteName=Witryna Laprdus
+polish.LaprdusWebsiteComment=Odwiedź witrynę Laprdus
+polish.LaprdusUninstallName=Odinstaluj Laprdus
+polish.LaprdusUninstallComment=Usuń program Laprdus z komputera
+polish.LaprdusOldVersionFound=Poprzednia wersja programu Laprdus jest już zainstalowana. Czy chcesz ją odinstalować przed kontynuowaniem?%n%nKliknij Tak, aby odinstalować poprzednią wersję, lub Nie, aby anulować instalację.
+polish.LaprdusUpgradeFound=Poprzednia wersja programu Laprdus jest już zainstalowana. Instalator zaktualizuje istniejącą instalację.%n%nKliknij Tak, aby kontynuować aktualizację, lub Nie, aby anulować.
+polish.LaprdusInstallNvdaAddon=Zainstaluj dodatek Laprdus dla NVDA
 
 [Files]
 ; ============================================================================
@@ -149,6 +163,7 @@ Source: "..\..\data\dictionary\internal.json"; DestDir: "{app}\dictionaries"; De
 Source: "..\..\data\dictionary\spelling.json"; DestDir: "{app}\dictionaries"; Flags: ignoreversion
 Source: "..\..\data\dictionary\emoji.json"; DestDir: "{app}\dictionaries"; Flags: ignoreversion
 Source: "..\..\data\dictionary\emoji_sl.json"; DestDir: "{app}\dictionaries"; Flags: ignoreversion
+Source: "..\..\data\dictionary\emoji_pl.json"; DestDir: "{app}\dictionaries"; Flags: ignoreversion
 
 ; ============================================================================
 ; The NVDA add-on, for the checkbox on the last page ([Run]); it stays in the
@@ -348,6 +363,32 @@ Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian\At
 Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian\Attributes"; ValueType: string; ValueName: "Vendor"; ValueData: "Laprdus"; Check: Is64BitInstallMode
 Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian\Attributes"; ValueType: string; ValueName: "Name"; ValueData: "Laprdus Slovenian"; Check: Is64BitInstallMode
 
+; ============================================================================
+; LANGUAGE 5: Laprdus Polish - 32-bit
+; Speaks with the voice from settings.json (voice.default, Zvonko by default)
+; ============================================================================
+Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusPolish"; ValueType: string; ValueName: ""; ValueData: "Laprdus Polish"; Flags: uninsdeletekey
+Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusPolish"; ValueType: string; ValueName: "CLSID"; ValueData: "{{{#CLSID}}"
+Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusPolish"; ValueType: string; ValueName: "Language"; ValueData: "pl"
+Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusPolish\Attributes"; ValueType: string; ValueName: "Language"; ValueData: "{#LANG_POLISH}"; Flags: uninsdeletekey
+Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusPolish\Attributes"; ValueType: string; ValueName: "Gender"; ValueData: "Male"
+Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusPolish\Attributes"; ValueType: string; ValueName: "Age"; ValueData: "Adult"
+Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusPolish\Attributes"; ValueType: string; ValueName: "Vendor"; ValueData: "Laprdus"
+Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusPolish\Attributes"; ValueType: string; ValueName: "Name"; ValueData: "Laprdus Polish"
+
+; ============================================================================
+; LANGUAGE 5: Laprdus Polish - 64-bit
+; Speaks with the voice from settings.json (voice.default, Zvonko by default)
+; ============================================================================
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusPolish"; ValueType: string; ValueName: ""; ValueData: "Laprdus Polish"; Flags: uninsdeletekey; Check: Is64BitInstallMode
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusPolish"; ValueType: string; ValueName: "CLSID"; ValueData: "{{{#CLSID}}"; Check: Is64BitInstallMode
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusPolish"; ValueType: string; ValueName: "Language"; ValueData: "pl"; Check: Is64BitInstallMode
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusPolish\Attributes"; ValueType: string; ValueName: "Language"; ValueData: "{#LANG_POLISH}"; Flags: uninsdeletekey; Check: Is64BitInstallMode
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusPolish\Attributes"; ValueType: string; ValueName: "Gender"; ValueData: "Male"; Check: Is64BitInstallMode
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusPolish\Attributes"; ValueType: string; ValueName: "Age"; ValueData: "Adult"; Check: Is64BitInstallMode
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusPolish\Attributes"; ValueType: string; ValueName: "Vendor"; ValueData: "Laprdus"; Check: Is64BitInstallMode
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusPolish\Attributes"; ValueType: string; ValueName: "Name"; ValueData: "Laprdus Polish"; Check: Is64BitInstallMode
+
 [Tasks]
 ; Optional desktop shortcut
 Name: "desktopicon"; Description: "{cm:LaprdusDesktopShortcut}"; GroupDescription: "{cm:LaprdusAdditionalOptions}"; Flags: unchecked
@@ -440,7 +481,8 @@ begin
   Result := (CompareText(Name, 'LaprdusCroatian') = 0) or
             (CompareText(Name, 'LaprdusSerbian') = 0) or
             (CompareText(Name, 'LaprdusBosnian') = 0) or
-            (CompareText(Name, 'LaprdusSlovenian') = 0);
+            (CompareText(Name, 'LaprdusSlovenian') = 0) or
+            (CompareText(Name, 'LaprdusPolish') = 0);
 end;
 
 // Remove every SAPI5 voice token under RootKey that points at our CLSID and

@@ -16,7 +16,7 @@ const DATA_DIRECTORIES: [&str; 2] = ["/usr/share/laprdus", "/usr/local/share/lap
 struct Options {
     text: String,
     voice: String,
-    /// hr, sr, bs or sl; `None`: the voice's native language.
+    /// hr, sr, bs, sl or pl; `None`: the voice's native language.
     language: Option<String>,
     params: VoiceParams,
     spell: bool,
@@ -59,7 +59,7 @@ fn bundled_dictionary(data_dir: &Path, names: &[&str]) -> Option<PathBuf> {
 
 fn help(program: &str) -> String {
     format!(
-        "LaprdusTTS - Croatian/Serbian/Bosnian/Slovenian Text-to-Speech Engine
+        "LaprdusTTS - Croatian/Serbian/Bosnian/Slovenian/Polish Text-to-Speech Engine
 Version {version}
 
 Usage:
@@ -73,8 +73,8 @@ Options:
                              vlado, detence, baba, djedo, and the singing
                              presets listed below
   -L, --language CODE        Language to speak: hr (Croatian), sr (Serbian),
-                             bs (Bosnian) or sl (Slovenian); hr-HR and the
-                             like are accepted.
+                             bs (Bosnian), sl (Slovenian) or pl (Polish);
+                             hr-HR and the like are accepted.
                              Every voice speaks every language; without -L
                              the voice speaks its native language
   -r, --speech-rate RATE     Speech rate 0.5-2.0 (default: 1.0);
@@ -120,6 +120,7 @@ Examples:
   {program} -v vlado -L sr -r 1.5 \"Zdravo svete!\"
   {program} -v zvonko -L bs \"Dobar dan, kako ste?\"
   {program} -L sl \"Dober dan, kako ste?\"
+  {program} -L pl \"Dzień dobry, jak się masz?\"
   {program} -i document.txt -o speech.wav
   echo \"Jedan, dva, tri\" | {program}
 
@@ -172,7 +173,7 @@ fn list_voices() -> String {
             voice.display_name
         );
     }
-    list + "\nEvery voice speaks every language: choose it with -L hr|sr|bs|sl.\n"
+    list + "\nEvery voice speaks every language: choose it with -L hr|sr|bs|sl|pl.\n"
 }
 
 /// The options with their short letters; `true`: takes a value.
@@ -389,7 +390,7 @@ fn speak(mut options: Options, config: Option<&UserConfig>) -> Result<(), String
         .set_voice(&options.voice, &data_dir)
         .map_err(|error| format!("Failed to set voice '{}': {error}", options.voice))?;
     if let Some(tag) = &options.language {
-        let language = Language::parse(tag).ok_or(format!("Unknown language '{tag}' (use hr, sr, bs or sl)"))?;
+        let language = Language::parse(tag).ok_or(format!("Unknown language '{tag}' (use hr, sr, bs, sl or pl)"))?;
         engine.set_language(Some(language));
     }
     if options.verbose {

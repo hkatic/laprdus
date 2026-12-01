@@ -1,7 +1,7 @@
 //! The language of the configurator's own text.
 //!
 //! The string tables of `laprdus_config.rc` are in Croatian, Serbian,
-//! Slovenian and English. The language follows Windows's display language;
+//! Slovenian, Polish and English. The language follows Windows's display language;
 //! the NVDA add-on passes NVDA's language with `--language=<tag>` instead. A
 //! language without a table of its own reads English, except Bosnian, which
 //! reads Croatian: the same script and the same ijekavian forms.
@@ -12,6 +12,7 @@ pub const ENGLISH: u16 = 0x0409;
 pub const CROATIAN: u16 = 0x041A;
 pub const SERBIAN: u16 = 0x241A; // sr-Latn-RS
 pub const SLOVENIAN: u16 = 0x0424;
+pub const POLISH: u16 = 0x0415;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct UiLanguage {
@@ -35,6 +36,7 @@ pub fn from_windows(id: u16) -> UiLanguage {
             UiLanguage { strings: SERBIAN, speech: "sr" }
         }
         0x0024 | 0x0424 => UiLanguage { strings: SLOVENIAN, speech: "sl" }, // sl, sl-SI
+        0x0015 | 0x0415 => UiLanguage { strings: POLISH, speech: "pl" },    // pl, pl-PL
         _ => ENGLISH_UI,
     }
 }
@@ -48,6 +50,7 @@ pub fn from_tag(tag: &str) -> UiLanguage {
         "bs" => UiLanguage { strings: CROATIAN, speech: "bs" },
         "sr" => UiLanguage { strings: SERBIAN, speech: "sr" },
         "sl" => UiLanguage { strings: SLOVENIAN, speech: "sl" },
+        "pl" => UiLanguage { strings: POLISH, speech: "pl" },
         _ => ENGLISH_UI,
     }
 }
@@ -68,7 +71,7 @@ mod tests {
 
     #[test]
     fn a_windows_display_language_picks_its_table() {
-        let cases: [(u16, u16, &str); 17] = [
+        let cases: [(u16, u16, &str); 18] = [
             (0x041A, CROATIAN, "hr"),  // hr-HR
             (0x101A, CROATIAN, "hr"),  // hr-BA
             (0x241A, SERBIAN, "sr"),   // sr-Latn-RS, Windows's Serbian language pack
@@ -82,6 +85,7 @@ mod tests {
             (0x141A, CROATIAN, "bs"),  // bs-Latn-BA
             (0x201A, CROATIAN, "bs"),  // bs-Cyrl-BA
             (0x0424, SLOVENIAN, "sl"), // sl-SI
+            (0x0415, POLISH, "pl"),    // pl-PL
             (0x0409, ENGLISH, "hr"),   // en-US
             (0x0809, ENGLISH, "hr"),   // en-GB
             (0x0407, ENGLISH, "hr"),   // de-DE
@@ -94,7 +98,7 @@ mod tests {
 
     #[test]
     fn a_language_tag_picks_its_table() {
-        let cases: [(&str, u16, &str); 13] = [
+        let cases: [(&str, u16, &str); 14] = [
             ("hr", CROATIAN, "hr"),
             ("HR_hr", CROATIAN, "hr"),
             ("sr", SERBIAN, "sr"),
@@ -102,6 +106,7 @@ mod tests {
             ("sr-Cyrl-RS", SERBIAN, "sr"),
             ("bs", CROATIAN, "bs"),
             ("sl_SI", SLOVENIAN, "sl"),
+            ("pl_PL", POLISH, "pl"),
             ("en", ENGLISH, "hr"),
             ("pt_BR", ENGLISH, "hr"),
             ("srp", ENGLISH, "hr"), // NVDA and BCP 47 use the two-letter codes
