@@ -7,10 +7,18 @@ import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.hrvojekatic.laprdus.data.DictionaryEntry
+import com.hrvojekatic.laprdus.data.DictionaryRepository
+import com.hrvojekatic.laprdus.data.DictionaryType
+import com.hrvojekatic.laprdus.data.SettingsRepository
+import com.hrvojekatic.laprdus.data.storage.LaprdusStorage
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,7 +36,10 @@ import java.util.concurrent.atomic.AtomicReference
  * and synthesize an utterance into a WAV file.
  *
  * Uses only public API and no DataStore or repository state, so it can run
- * next to the storage tests without interfering with them. The
+ * next to the storage tests without interfering with them; the one exception,
+ * [aSlovenianUserEntryAppliesInSlovenianOnly], writes a user dictionary file
+ * through the app's repository and puts back the file and the setting it
+ * found. The
  * instrumentation runs inside the app's own process, so the client binds to
  * [LaprdusTTSService] in-process and package visibility is not a concern.
  * Precondition: no other client should be driving the engine while this
@@ -186,8 +197,80 @@ class LaprdusTTSEngineEndToEndTest {
     }
 
     // ==========================================================================
+    // User dictionaries by language (2026-12-01)
+    // ==========================================================================
+
+    /**
+     * An entry of the user's Slovenian pronunciation dictionary
+     * (`user_sl.json`, written through the repository as the dictionary
+     * screen writes it) is applied while Slovenian is spoken and not in
+     * Croatian. The user dictionaries are switched on for the test; the file
+     * and the setting are put back afterwards.
+     */
+    @Test
+    fun aSlovenianUserEntryAppliesInSlovenianOnly() = runBlocking {
+        val settings = SettingsRepository.getInstance(context)
+        val savedSettings = settings.readSettingsNow()
+        val file = File(LaprdusStorage.dictionaryDir(context), DictionaryType.MAIN.fileName("sl"))
+        val savedFile = if (file.isFile) file.readBytes() else null
+        val repository = DictionaryRepository.create(context)
+        val entry = DictionaryEntry(grapheme = USER_WORD, phoneme = USER_REPLACEMENT)
+        try {
+            settings.setUserDictionariesEnabled(true)
+            repository.loadDictionary(DictionaryType.MAIN, "sl").getOrThrow()
+            repository.saveEntry(entry).getOrThrow()
+            val engine = connectEngine()
+
+            // The service reloads its dictionaries when the file is written,
+            // on a thread of its own.
+            assertTrue(engine.setLanguage(SLOVENIAN) >= 0)
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(DICTIONARY_TIMEOUT_SECONDS)
+            while (!render(engine, USER_WORD).contentEquals(render(engine, USER_REPLACEMENT))) {
+                if (System.nanoTime() > deadline) fail("the entry of user_sl.json is not applied in Slovenian")
+                Thread.sleep(100)
+            }
+
+            assertTrue(engine.setLanguage(CROATIAN) >= 0)
+            assertFalse(
+                "the entry of user_sl.json must not apply in Croatian",
+                render(engine, USER_WORD).contentEquals(render(engine, USER_REPLACEMENT))
+            )
+        } finally {
+            // Deleting the entry also makes the service reload its dictionaries
+            repository.deleteEntry(entry.id)
+            if (savedFile != null) file.writeBytes(savedFile) else file.delete()
+            settings.setUserDictionariesEnabled(savedSettings.userDictionariesEnabled)
+        }
+    }
+
+    // ==========================================================================
     // Helpers
     // ==========================================================================
+
+    /** The WAV file of [text], synthesized by [engine]. */
+    private fun render(engine: TextToSpeech, text: String): ByteArray {
+        val done = CountDownLatch(1)
+        val outcome = AtomicReference("pending")
+        engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) = Unit
+
+            override fun onDone(utteranceId: String?) {
+                outcome.set("done")
+                done.countDown()
+            }
+
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) {
+                outcome.set("error")
+                done.countDown()
+            }
+        })
+        outputFile.delete()
+        assertEquals(TextToSpeech.SUCCESS, engine.synthesizeToFile(text, Bundle(), outputFile, UTTERANCE_ID))
+        assertTrue("synthesis timed out", done.await(SYNTHESIS_TIMEOUT_SECONDS, TimeUnit.SECONDS))
+        assertEquals("done", outcome.get())
+        return outputFile.readBytes()
+    }
 
     /** Binds to the Laprdus engine and waits for a successful onInit. */
     private fun connectEngine(): TextToSpeech {
@@ -230,8 +313,13 @@ class LaprdusTTSEngineEndToEndTest {
         const val INIT_TIMEOUT_SECONDS = 30L
         const val SYNTHESIS_TIMEOUT_SECONDS = 30L
         const val MIN_WAV_BYTES = 1000L
+        const val DICTIONARY_TIMEOUT_SECONDS = 10L
+        /** A word no dictionary has, and what the user's Slovenian dictionary makes of it. */
+        const val USER_WORD = "laprdusovapreizkusnabeseda"
+        const val USER_REPLACEMENT = "jabolko"
         val CROATIAN: Locale = Locale("hr", "HR")
         val SERBIAN: Locale = Locale("sr", "RS")
+        val SLOVENIAN: Locale = Locale.forLanguageTag("sl-SI")
 
         /** The recorded voices, which speak Croatian, Serbian and Bosnian. */
         val RECORDED_VOICE_IDS = setOf("josip", "detence", "baba", "djedo")

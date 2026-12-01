@@ -27,6 +27,11 @@ data class DictionaryUiState(
     val entries: List<DictionaryEntry> = emptyList(),
     /** Currently selected dictionary type */
     val selectedType: DictionaryType = DictionaryType.MAIN,
+    /**
+     * The language of the dictionary file shown ("hr", "sr", "bs" or "sl"),
+     * or null for the file for every language
+     */
+    val selectedLanguage: String? = null,
     /** Entry currently being edited (null for new entry) */
     val editingEntry: DictionaryEntry? = null,
     /** Error message to display */
@@ -47,7 +52,7 @@ class DictionaryViewModel @Inject constructor(
     val uiState: StateFlow<DictionaryUiState> = _uiState.asStateFlow()
 
     init {
-        loadDictionary(DictionaryType.MAIN)
+        loadDictionary(DictionaryType.MAIN, null)
         observeEntries()
         observeStorageErrors()
     }
@@ -78,13 +83,16 @@ class DictionaryViewModel @Inject constructor(
     }
 
     /**
-     * Load a dictionary by type.
+     * Load a dictionary by type, in the language selected.
      * @param type The type of dictionary to load
+     * @param language The language of its file, null for every language
      */
-    fun loadDictionary(type: DictionaryType) {
-        _uiState.update { it.copy(isLoading = true, selectedType = type, editingEntry = null) }
+    fun loadDictionary(type: DictionaryType, language: String? = _uiState.value.selectedLanguage) {
+        _uiState.update {
+            it.copy(isLoading = true, selectedType = type, selectedLanguage = language, editingEntry = null)
+        }
         viewModelScope.launch {
-            repository.loadDictionary(type)
+            repository.loadDictionary(type, language)
                 .onSuccess { entries ->
                     _uiState.update { it.copy(entries = entries, isLoading = false) }
                 }
@@ -92,6 +100,14 @@ class DictionaryViewModel @Inject constructor(
                     _uiState.update { it.copy(error = e.message, isLoading = false) }
                 }
         }
+    }
+
+    /**
+     * Show the file of one language ("hr", "sr", "bs" or "sl") of the
+     * selected type, or with null the file for every language.
+     */
+    fun selectLanguage(language: String?) {
+        loadDictionary(_uiState.value.selectedType, language)
     }
 
     /**

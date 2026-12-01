@@ -28,6 +28,7 @@
 - Ispravljeno: na punoj glasnoći Đedo, a malo i Josip, izobličavali su zvuk (snimke dosežu punu razinu); čisti limiter sada ih drži tik ispod nje, a na manjoj glasnoći ostaju nepromijenjeni; isto vrijedi za najglasnije tonove pjevajućih glasova i za svaki glas na dahu 0 ili svjetlini 100.
 - Klizači kvalitete glasa imaju šire raspone, pa se čuje svaki korak: veličina glave od diva do djeteta, dah 0 napet, tvrd glas, hrapavost 0 potpuno ujednačen glas, svjetlina tamnija na 0 i oštrija na 100.
 - Ispravljeno: znak obrisan u TalkBacku čitao se kao dio rečenice („Tekst w je izbrisan” izgovaralo je *duplo ve* brzinom govora, a obrisano *a* zvučalo je kao riječ *a*). Obrisani znak sada se izgovara kao pri slovkanju ili tipkanju, glasom ili imenom slova kako je postavljeno, brzinom slovkanja, na hrvatskom, srpskom, bosanskom i slovenskom.
+- Rječnici po jezicima: svaki korisnički rječnik (izgovora, slovkanja, emodžija i naglasni) sada ima datoteku za sve jezike i po jednu za svaki jezik. Zaslon Rječnici ispod vrste rječnika ima izbornik Jezik: Svi jezici ili hrvatski, srpski, bosanski ili slovenski, čiji unosi vrijede samo dok se govori tim jezikom i dolaze prije unosa za sve jezike (`user_sl.json` uz `user.json`); unos naglasnog rječnika jednog jezika pripada tom jeziku. Vaši unosi u rječniku izgovora sada imaju prednost i pred ugrađenim rječnikom za isti tekst: prije se primjenjivao ugrađeni unos, a vaš nikad.
 
 ## Verzija 1.0.0 (build 11) — 2. rujna 2026.
 

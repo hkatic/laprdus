@@ -28,6 +28,7 @@
 - Fixed: at full volume Đedo, and slightly Josip, distorted (the recordings touch full scale); a clean limiter now holds them just under it, and at lower volumes they are unchanged; the same holds the singing voices' loudest notes and every voice at breathiness 0 or brightness 100.
 - The voice quality sliders have wider ranges, so every step is heard: head size from a giant to a child, breathiness 0 a pressed, hard voice, roughness 0 a perfectly even voice, brightness duller at 0 and sharper at 100.
 - Fixed: a character deleted with TalkBack was read as part of a sentence ("Tekst w je izbrisan" said *duplo ve* at the speech rate, and a deleted *a* sounded like the word *a*). The deleted character is now spoken as when spelling or typing, by its sound or its name as set, at the spelling speed, in Croatian, Serbian, Bosnian and Slovenian.
+- Dictionaries by language: every user dictionary (pronunciation, spelling, emoji and accents) now has a file for all languages and one for each language. The Dictionaries screen has a Language selector under the dictionary type: All languages, or Croatian, Serbian, Bosnian or Slovenian, whose entries apply only while that language is spoken and come before those for all languages (`user_sl.json` next to `user.json`); an entry of the accent dictionary of one language is of that language. Your pronunciation entries now also win over the built-in dictionary for the same text: before, the built-in entry was applied and yours never was.
 
 ## Version 1.0.0 (build 11) — 2 September 2026
 

@@ -10,6 +10,7 @@
 
 #![allow(non_snake_case)]
 
+use engine::dictionary::{Kind, language_file};
 use engine::engine::{CancelHandle, Engine, Error};
 use engine::language::Language;
 use engine::params::{NumberMode, PauseSettings, SpellingMode, VoiceParams};
@@ -21,6 +22,7 @@ use jni::sys::{jboolean, jfloat, jint, jlong, jobject, jshortArray, jstring};
 use std::collections::HashMap;
 use std::ops::ControlFlow;
 use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
@@ -140,21 +142,16 @@ fn asset(env: &mut JNIEnv, manager: &JObject, path: &str) -> Option<Vec<u8>> {
     }
 }
 
-fn asset_text(env: &mut JNIEnv, manager: &JObject, path: &JString) -> Option<String> {
-    let path = text(env, path);
-    asset(env, manager, &path).map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
-}
-
-/// Loads a dictionary asset into an engine that has a voice.
-fn load_asset(
-    mut env: JNIEnv,
-    handle: jlong,
-    manager: JObject,
-    path: JString,
-    load: impl FnOnce(&mut Engine, &str) -> bool,
-) -> jboolean {
-    let Some(json) = asset_text(&mut env, &manager, &path) else { return 0 };
-    jboolean::from(with_voice(handle, false, |engine| load(engine, &json)))
+/// The bundled dictionary files the engine may ask for, in the asset folder
+/// `dictionaries/`: the file of each kind for every language and the files
+/// of single languages next to it (`internal.json`, `internal_sl.json`,
+/// `spelling.json`, `emoji_sl.json`). The engine also asks for
+/// `dictionary.json` when `internal.json` is missing, a name of earlier
+/// Windows installations that no APK has.
+fn bundled_dictionary_names() -> impl Iterator<Item = String> {
+    Kind::ALL.into_iter().filter_map(Kind::bundled_file).flat_map(|name| {
+        std::iter::once(None).chain(Language::ALL.map(Some)).map(move |language| language_file(name, language))
+    })
 }
 
 #[unsafe(no_mangle)]
@@ -589,113 +586,59 @@ pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeGetLang
     java_string(&mut env, language.code())
 }
 
+/// Every bundled dictionary (pronunciation, spelling, emoji; for every
+/// language and for single languages) from the assets `dictionaries/<name>`,
+/// in place of the bundled entries the engine had; the user's stay. False
+/// when `internal.json`, `spelling.json` or `emoji.json` is missing.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeLoadDictionaryFromAssets(
-    env: JNIEnv,
-    _this: JObject,
-    handle: jlong,
-    asset_manager: JObject,
-    asset_path: JString,
-) -> jboolean {
-    load_asset(env, handle, asset_manager, asset_path, |engine, json| engine.dictionary().load(json))
-}
-
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeLoadSpellingDictionaryFromAssets(
-    env: JNIEnv,
-    _this: JObject,
-    handle: jlong,
-    asset_manager: JObject,
-    asset_path: JString,
-) -> jboolean {
-    load_asset(env, handle, asset_manager, asset_path, |engine, json| engine.load_spelling_dictionary(json))
-}
-
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeLoadEmojiDictionaryFromAssets(
-    env: JNIEnv,
-    _this: JObject,
-    handle: jlong,
-    asset_manager: JObject,
-    asset_path: JString,
-) -> jboolean {
-    load_asset(env, handle, asset_manager, asset_path, |engine, json| engine.load_emoji_dictionary(json))
-}
-
-/// The emoji names of one language, used while it is spoken.
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeLoadLanguageEmojiDictionaryFromAssets(
+pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeLoadBundledDictionaries(
     mut env: JNIEnv,
     _this: JObject,
     handle: jlong,
     asset_manager: JObject,
-    language_tag: JString,
-    asset_path: JString,
 ) -> jboolean {
-    let Some(language) = Language::parse(&text(&mut env, &language_tag)) else { return 0 };
-    load_asset(env, handle, asset_manager, asset_path, |engine, json| {
-        engine.load_language_emoji_dictionary(language, json)
-    })
+    // The assets are read before the engine is locked: reading calls into Java.
+    let files: HashMap<String, String> = bundled_dictionary_names()
+        .filter_map(|name| {
+            let bytes = asset(&mut env, &asset_manager, &format!("dictionaries/{name}"))?;
+            Some((name, String::from_utf8_lossy(&bytes).into_owned()))
+        })
+        .collect();
+    jboolean::from(with(handle, false, |engine| engine.load_bundled_dictionaries_with(|name| files.get(name).cloned())))
 }
 
+/// The user's dictionaries of a folder, every kind and language (`user.json`,
+/// `user_sl.json`, `spelling_hr.json`, `emoji.json`, `accents_bs.json`, ...),
+/// in place of the user's entries loaded before. Returns what the engine read
+/// of the accent lexicon ("12 words, 3 verbs; 1 rejected (first: ...)"), empty
+/// when there is none.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeAddPronunciation(
+pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeLoadUserDictionaries(
     mut env: JNIEnv,
     _this: JObject,
     handle: jlong,
-    grapheme: JString,
-    phoneme: JString,
-    case_sensitive: jboolean,
-    whole_word: jboolean,
-) {
-    let (grapheme, phoneme) = (text(&mut env, &grapheme), text(&mut env, &phoneme));
-    with_voice(handle, (), |engine| {
-        engine.add_pronunciation(&grapheme, &phoneme, case_sensitive != 0, whole_word != 0)
+    dir: JString,
+) -> jstring {
+    let dir = text(&mut env, &dir);
+    let report = with(handle, String::new(), |engine| {
+        if dir.is_empty() {
+            engine.clear_user_dictionaries();
+        } else {
+            engine.load_user_dictionaries_from(Path::new(&dir));
+        }
+        engine.accent_lexicon_report().to_owned()
     });
+    java_string(&mut env, &report)
 }
 
+/// No user dictionaries: the bundled ones alone.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeAddSpellingEntry(
-    mut env: JNIEnv,
-    _this: JObject,
-    handle: jlong,
-    character: JString,
-    pronunciation: JString,
-) {
-    let (character, pronunciation) = (text(&mut env, &character), text(&mut env, &pronunciation));
-    with_voice(handle, (), |engine| engine.add_spelling_entry(&character, &pronunciation));
-}
-
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeAddEmojiEntry(
-    mut env: JNIEnv,
-    _this: JObject,
-    handle: jlong,
-    emoji: JString,
-    spoken: JString,
-) {
-    let (emoji, spoken) = (text(&mut env, &emoji), text(&mut env, &spoken));
-    with_voice(handle, (), |engine| engine.add_emoji_entry(&emoji, &spoken));
-}
-
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeLoadAccentLexicon(
-    mut env: JNIEnv,
-    _this: JObject,
-    handle: jlong,
-    json: JString,
-) -> jboolean {
-    let json = text(&mut env, &json);
-    jboolean::from(with_voice(handle, false, |engine| engine.load_accent_lexicon(&json)))
-}
-
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeClearAccentLexicon(
+pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeClearUserDictionaries(
     _env: JNIEnv,
     _this: JObject,
     handle: jlong,
 ) {
-    with(handle, (), |engine| engine.clear_accent_lexicon());
+    with(handle, (), |engine| engine.clear_user_dictionaries());
 }
 
 #[unsafe(no_mangle)]

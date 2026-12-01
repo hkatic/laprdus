@@ -107,6 +107,7 @@
 
     <!-- Control descriptions for accessibility -->
     <string name="cd_dict_type_dropdown_desc">Odabir vrste rječnika</string>
+    <string name="cd_dict_language_dropdown_desc">Odabir jezika rječnika</string>
     <string name="cd_speak_desc">Izgovara uneseni tekst</string>
     <string name="cd_stop_desc">Zaustavlja trenutni govor</string>
     <string name="cd_laprdus_settings_desc">Otvara postavke Laprdusa</string>
@@ -150,6 +151,7 @@
     <string name="dict_type_spelling">Rječnik slovkanja</string>
     <string name="dict_type_emoji">Rječnik emojija</string>
     <string name="dict_type_label">Vrsta rječnika</string>
+    <string name="dict_language_label">Jezik</string>
     <string name="dict_empty_list">Nema unosa. Dodirnite + za dodavanje.</string>
     <string name="dict_add_entry">Dodaj unos</string>
 
