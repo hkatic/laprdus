@@ -106,6 +106,32 @@ fn existing_voices_keep_their_place_in_the_registry() {
 }
 
 #[test]
+fn every_voice_has_a_name_in_each_language_it_speaks() {
+    // The maintainer's request of 2026-12-01: the formant voices are named
+    // in each language, the recorded voices speak Croatian, Serbian and
+    // Bosnian, the singing presets every language under one name. Polish
+    // names of the maintainer's of 2026-12-01: Janusz, Franciszek, Piotr.
+    const NAMES: [(&str, [Option<&str>; 5]); 6] = [
+        ("zvonko", [Some("Zvonko"), Some("Milorad"), Some("Senad"), Some("Boštjan"), Some("Janusz")]),
+        ("stojan", [Some("Krešimir"), Some("Stojan"), Some("Enes"), Some("Matjaž"), Some("Franciszek")]),
+        ("mirsad", [Some("Ante"), Some("Aleksandar"), Some("Mirsad"), Some("Jernej"), Some("Piotr")]),
+        ("josip", [Some("Josip"), Some("Josip"), Some("Josip"), None, None]),
+        ("djedo", [Some("Đedo"), Some("Đedo"), Some("Đedo"), None, None]),
+        ("becarac", [Some("Bećarac"), Some("Bećarac"), Some("Bećarac"), Some("Bećarac"), Some("Bećarac")]),
+    ];
+    for (id, names) in NAMES {
+        let voice = voice::find(id).unwrap();
+        assert_eq!(Language::ALL.map(|language| voice.name_in(language)), names, "{id}");
+    }
+    let counts = Language::ALL.map(|language| voice::voices_for(language).count());
+    assert_eq!(counts, [18, 18, 18, 13, 13]);
+    // The stand-in speaks every language: the default voice
+    for language in Language::ALL {
+        assert_eq!(voice::stand_in(language).id, "zvonko");
+    }
+}
+
+#[test]
 fn old_voice_ids_load_the_renamed_voices() {
     const ALIASES: [(&str, &str); 7] = [
         ("djed", "djedo"),
@@ -279,7 +305,7 @@ fn number_words_follow_the_voice_language() {
 
 #[test]
 fn the_language_is_chosen_apart_from_the_voice() {
-    // Every voice speaks every language: the language picks the number words
+    // The language picks the number words
     // (and the rest of the front end) while the voice stays.
     let mut speaker = Speaker::new("zvonko");
     assert_eq!(speaker.language_code(), "hr-HR");
@@ -393,7 +419,7 @@ fn slovenian_spelling_uses_slovenian_names_and_preserves_user_overrides() {
 fn slovenian_reads_a_word_by_the_clause_after_the_comma() {
     // Meni, da je prav: the clause after the comma makes meni the verb, which
     // the front end cannot see in one clause; alone it is the menu. For every
-    // voice, the recorded ones too.
+    // voice that speaks Slovenian.
     //
     // Each row: a text, the same text with the accent written, and whether
     // the two must sound the same.
@@ -485,7 +511,7 @@ fn slovenian_reads_a_word_by_the_clause_after_the_comma() {
         ("Lahko delo opravi vsak, ki hoče?", "Láhko delo opravi vsak, ki hoče?", false),
     ];
     let mut failures = Failures::new();
-    for voice in ["zvonko", "josip"] {
+    for voice in ["zvonko", "stojan"] {
         let mut speaker = Speaker::new(voice);
         assert!(speaker.set_language("sl"));
         for &(text, marked, same) in READINGS {
@@ -500,9 +526,11 @@ fn slovenian_reads_a_word_by_the_clause_after_the_comma() {
 
 #[test]
 fn slovenian_is_spoken_by_every_voice() {
-    // No voice has Slovenian as its native language: every one of them
-    // speaks it when asked, formant and recorded alike, with a front end of
-    // its own, so the same sentence does not sound as it does in Croatian.
+    // No voice has Slovenian as its native language: the formant voices and
+    // the singing presets speak it when asked, with a front end of its own,
+    // so the same sentence does not sound as it does in Croatian. The
+    // recorded voices do not speak it (the maintainer's decision of
+    // 2026-12-01): Zvonko speaks for them.
     let text = "Dober dan, kako ste? Bil sem v Ljubljani.";
     let mut zvonko = Speaker::new("zvonko");
     let croatian = zvonko.say(text);
@@ -822,24 +850,21 @@ fn slovenian_is_spoken_by_every_voice() {
         assert!(!zvonko.say(text).is_empty(), "{voice}");
     }
 
-    // A recorded voice
+    // A recorded voice: Zvonko speaks Slovenian for it
     let mut josip = Speaker::new("josip");
-    let josip_croatian = josip.say(text);
-    assert!(!josip_croatian.is_empty());
     assert!(josip.set_language("sl"));
     assert_eq!(josip.language_code(), "sl-SI");
-    let josip_slovenian = josip.say(text);
-    assert!(!josip_slovenian.is_empty());
-    failures.check(josip_slovenian != josip_croatian, || "josip: Slovenian sounds like Croatian".to_owned());
+    failures.check(josip.say(text) == slovenian, || "josip: Slovenian is not Zvonko's".to_owned());
     check_read_as(&mut josip, &mut failures, "josip", &[("1000", "tisoč")]);
     failures.finish();
 }
 
 #[test]
 fn polish_is_spoken_by_every_voice() {
-    // No voice has Polish as its native language: every one of them speaks
-    // it when asked, formant and recorded alike, with a front end and number
-    // words of its own.
+    // No voice has Polish as its native language: the formant voices and the
+    // singing presets speak it when asked, with a front end and number words
+    // of its own. The recorded voices do not speak it (the maintainer's
+    // decision of 2026-12-01): Zvonko speaks for them.
     let text = "Dobry wieczor, jak sie masz? To jest dom.";
     let mut zvonko = Speaker::new("zvonko");
     let croatian = zvonko.say(text);
@@ -872,15 +897,11 @@ fn polish_is_spoken_by_every_voice() {
         assert!(!zvonko.say(text).is_empty(), "{voice}");
     }
 
-    // A recorded voice
+    // A recorded voice: Zvonko speaks Polish for it
     let mut josip = Speaker::new("josip");
-    let josip_croatian = josip.say(text);
-    assert!(!josip_croatian.is_empty());
     assert!(josip.set_language("pl"));
     assert_eq!(josip.language_code(), "pl-PL");
-    let josip_polish = josip.say(text);
-    assert!(!josip_polish.is_empty());
-    failures.check(josip_polish != josip_croatian, || "josip: Polish sounds like Croatian".to_owned());
+    failures.check(josip.say(text) == polish, || "josip: Polish is not Zvonko's".to_owned());
     check_read_as(&mut josip, &mut failures, "josip", &[("1000", "tysiąc")]);
     failures.finish();
 }

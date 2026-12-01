@@ -130,23 +130,102 @@ fn dbfs(level: f64) -> f64 {
 
 #[test]
 fn recorded_slovenian_spelling_uses_slovenian_names() {
+    // Spoken by Zvonko for Josip (the next test), and Josip's again in
+    // Croatian.
     let mut josip = Speaker::new("josip");
     check_slovenian_spelling(&mut josip);
 }
 
 /// Polish y, ś, ź and dz have units of their own in the recorded voices
 /// (made from the e, the friction of ć and đ, the closure of d and the
-/// friction of z), and no longer sound as i, š, ž and c
+/// friction of z), and no longer sound as i, š, ž and c. Josip and Vlado do
+/// not speak Polish (the maintainer's decision of 2026-12-01: Zvonko, Janusz
+/// in Polish, speaks for them), so the units are heard from the recordings
+/// loaded without a voice id, which speak every language; they stay in the
+/// code for the day the recorded voices speak Polish.
 #[test]
 fn recorded_voices_have_the_polish_sounds() {
-    for voice in ["josip", "vlado"] {
-        let mut speaker = Speaker::new(voice);
+    for file in ["Josip.bin", "Vlado.bin"] {
+        let mut speaker = Speaker::empty();
+        speaker.load_recordings(&data_dir().join(file), &[]).unwrap_or_else(|error| panic!("{file}: {error}"));
         assert!(speaker.set_language("pl"));
+        assert!(speaker.is_initialized() && !speaker.is_formant() && speaker.speaking_voice().is_none(), "{file}");
         for (polish, other) in [("byt", "bit"), ("oś", "osz"), ("woź", "wóż"), ("dzwon", "cwon")] {
             let (own, stand_in) = (speaker.say(polish), speaker.say(other));
-            assert!(own.len() > 22050 / 10, "{voice}: {polish} is silent");
-            assert!(own != stand_in, "{voice}: {polish} sounds as {other}");
+            assert!(own.len() > 22050 / 10, "{file}: {polish} is silent");
+            assert!(own != stand_in, "{file}: {polish} sounds as {other}");
         }
+    }
+
+    // Chosen by id, Josip is spoken by Zvonko in Polish, and comes back in
+    // Croatian.
+    let text = "Dzień dobry, która jest godzina?";
+    let mut zvonko = Speaker::new("zvonko");
+    assert!(zvonko.set_language("pl"));
+    let expected = zvonko.say(text);
+    let mut josip = Speaker::new("josip");
+    assert!(josip.set_language("pl"));
+    assert_eq!(josip.language_code(), "pl-PL");
+    assert_eq!((josip.voice_id(), josip.speaking_voice().map(|voice| voice.id)), ("josip", Some("zvonko")));
+    assert!(!expected.is_empty() && josip.say(text) == expected);
+    assert!(josip.set_language("hr"));
+    assert_eq!(josip.speaking_voice().map(|voice| voice.id), Some("josip"));
+}
+
+#[test]
+fn a_language_a_recorded_voice_does_not_speak_is_spoken_by_zvonko() {
+    // The maintainer's decision of 2026-12-01: Josip, Vlado and the voices
+    // made of them speak Croatian, Serbian and Bosnian. In Slovenian Zvonko
+    // speaks for them, with the user's settings and the host's character
+    // pitch but not a derived voice's own pitch, and the recorded voice comes
+    // back, its recordings still loaded, with a language it speaks.
+    let text = "Dober dan, kako ste? Ura je 8:30.";
+    let spelled = "Abc 1";
+    let mut zvonko = Speaker::new("zvonko");
+    assert!(zvonko.set_language("sl"));
+    let expected = zvonko.say(text);
+    let expected_spelled = zvonko.spell(spelled);
+    zvonko.set_head_size(80);
+    zvonko.set_pitch(1.3);
+    let expected_settings = zvonko.say(text);
+    assert!(!expected.is_empty() && expected_settings != expected);
+
+    for id in ["josip", "baba", "djedo"] {
+        let mut speaker = Speaker::new(id);
+        let croatian = speaker.say(text);
+        let memory = speaker.memory_usage();
+        assert!(speaker.set_language("sl"));
+        assert_eq!(speaker.language_code(), "sl-SI");
+        assert_eq!((speaker.voice_id(), speaker.speaking_voice().map(|voice| voice.id)), (id, Some("zvonko")));
+        assert!(speaker.say(text) == expected, "{id}");
+        assert!(speaker.spell(spelled) == expected_spelled, "{id}: spelled");
+        let mut streamed = Vec::new();
+        let result = speaker.synthesize_streaming(text, 0, |chunk| {
+            streamed.extend_from_slice(chunk);
+            ControlFlow::Continue(())
+        });
+        assert!(result.is_ok() && streamed == expected, "{id}: streamed");
+        speaker.set_head_size(80);
+        speaker.set_pitch(1.3);
+        assert!(speaker.say(text) == expected_settings, "{id}: settings");
+        speaker.set_head_size(50);
+        speaker.set_pitch(1.0);
+
+        // A stop reaches the stand-in
+        let cancel = speaker.cancel_handle();
+        let mut clauses = 0;
+        let stopped = speaker.synthesize_streaming(text, 0, |_| {
+            clauses += 1;
+            cancel.cancel();
+            ControlFlow::Continue(())
+        });
+        assert!(matches!(stopped, Err(Error::Cancelled)) && clauses == 1, "{id}: stopped");
+
+        // The voice comes back, nothing loaded again
+        assert_eq!(speaker.memory_usage(), memory, "{id}");
+        assert!(speaker.set_language("hr"));
+        assert_eq!(speaker.speaking_voice().map(|voice| voice.id), Some(id));
+        assert!(speaker.say(text) == croatian, "{id}: Croatian again");
     }
 }
 
@@ -380,9 +459,9 @@ fn a_period_inside_a_word_or_a_number_is_read_by_name() {
 
 #[test]
 fn number_words_follow_the_chosen_language_for_recorded_voices() {
-    // Josip and Vlado speak every language too: the chosen language picks
-    // the number words (tisuću / hiljadu), stays across voice changes, and
-    // clearing it returns to the voice's own.
+    // Josip and Vlado speak Croatian, Serbian and Bosnian: the chosen
+    // language picks the number words (tisuću / hiljadu), stays across voice
+    // changes, and clearing it returns to the voice's own.
     let mut engine = Speaker::new("josip");
     assert_eq!(engine.language_code(), "hr-HR");
     let croatian = engine.say("1000");

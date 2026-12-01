@@ -25,6 +25,14 @@ What is covered:
 - NVDA's delayed character descriptions: the break after a spelled
   character is played as silence and the description follows;
 - the Language setting comes before the Voice setting;
+- the voice list follows the Language setting (the voices of a language
+  under their names in it, 2026-12-01): an open voice settings panel and
+  the settings ring get the new list at once, a language the voice does not
+  speak switches it to Zvonko (saved where the settings ring saved the
+  language, not saved where the panel may still be cancelled), saved
+  settings with such a pair load as Zvonko, and a LangChangeCommand to a
+  language the voice does not speak is spoken by Zvonko while the voice
+  stays;
 - cancel(): an item the speech thread has already taken is dropped wherever
   the thread has got to with it (before its synthesis, in the middle of it,
   after it, before a break), nothing of it is played or reported, and the
@@ -33,7 +41,9 @@ What is covered:
   item to end;
 - Polish: the fifth language of the Language setting, the tags NVDA and
   automatic language switching give it, and a Polish stretch of a Croatian
-  sequence spoken as the engine speaks Polish.
+  sequence spoken as the engine speaks Polish; the 13 voices of Polish under
+  their Polish names (Janusz, Franciszek, Piotr), and Josip, who does not
+  speak Polish, giving way to Zvonko (Janusz).
 """
 import json
 import os
@@ -487,6 +497,14 @@ def test_polish():
     expected = spoken(polish, text)
     check("Polish: the driver speaks what the engine speaks",
           b"".join(run(polish, [text, IndexCommand(1)])) == expected)
+    # Voices by language (2026-12-01): the 13 voices that speak Polish, under
+    # their Polish names
+    polish_names = names(polish)
+    check("Polish lists 13 voices, Zvonko as Janusz, Stojan as Franciszek, Mirsad as Piotr",
+          len(polish_names) == 13 and all(name in polish_names for name in ("Janusz", "Franciszek", "Piotr"))
+          and "Zvonko" not in polish_names)
+    check("Polish lists no recorded voice", "Josip" not in polish_names and "Đedo" not in polish_names)
+    check("the singing voices keep their names in Polish", "Dalmacija Klapa" in polish_names)
     polish.terminate()
     croatian = new_synth()
     in_croatian = spoken(croatian, text)
@@ -494,6 +512,136 @@ def test_polish():
     check("a Polish stretch of a Croatian sequence is spoken in Polish", out == expected)
     check("... not in Croatian", out != in_croatian)
     croatian.terminate()
+    # Josip does not speak Polish: Zvonko speaks a Polish stretch for him, and
+    # choosing Polish switches the voice to Zvonko (Janusz)
+    josip = new_synth()
+    josip._set_voice("josip")
+    out = b"".join(run(josip, [LangChangeCommand("pl_PL"), text, IndexCommand(1)]))
+    check("a Polish stretch for Josip is spoken by Zvonko", out == expected)
+    check("... and Josip stays the voice", josip._get_voice() == "josip")
+    josip._set_language("pl")
+    S.run_gui()
+    check("choosing Polish switches Josip to Zvonko, named Janusz",
+          josip._get_voice() == "zvonko" and S.CHANGED_VOICES[-1:] == [("zvonko", "Janusz")])
+    josip.terminate()
+def names(synth):
+    return [voice.displayName for voice in synth.availableVoices.values()]
+
+
+def test_voices_follow_the_language():
+    write_settings()
+    synth = new_synth()
+    croatian = names(synth)
+    check("Croatian lists 18 voices, Stojan as Krešimir and Mirsad as Ante",
+          len(croatian) == 18 and "Krešimir" in croatian and "Ante" in croatian and "Stojan" not in croatian)
+    check("Croatian lists the recorded voices", "Josip" in croatian and "Đedo" in croatian)
+    synth._set_language("sl")
+    slovenian = names(synth)
+    check("Slovenian lists 13 voices, Zvonko as Boštjan, Stojan as Matjaž",
+          len(slovenian) == 13 and "Boštjan" in slovenian and "Matjaž" in slovenian and "Zvonko" not in slovenian)
+    check("Slovenian lists no recorded voice", "Josip" not in slovenian and "Baba" not in slovenian)
+    check("the singing voices keep their names", "Dalmacija Klapa" in slovenian)
+    check("Zvonko stays the voice, named Boštjan", synth._get_voice() == "zvonko"
+          and synth.availableVoices["zvonko"].displayName == "Boštjan")
+    synth._set_language("sr")
+    check("Serbian names Zvonko Milorad", synth.availableVoices["zvonko"].displayName == "Milorad")
+    synth.terminate()
+
+
+def test_a_language_the_voice_does_not_speak_switches_to_zvonko():
+    write_settings()
+    conf = S.config.conf["speech"]
+    ring = S.globalVars.settingsRing = S.SettingsRing()
+    synth = new_synth()
+    synth._set_voice("josip")
+
+    # The voice settings panel is open: its voice list gets the Slovenian
+    # voices, Zvonko is selected as Boštjan, and nothing is saved, so that
+    # Cancel can bring Josip and Croatian back
+    conf["laprdus"] = {"voice": "josip", "language": "hr"}
+    panel = S.VoiceSettingsPanel(synth)
+    gone = S.VoiceSettingsPanel(synth)
+    gone.destroyed = True
+    S.WINDOWS[:] = [S.Window(S.Window(panel)), gone]
+    check("the panel lists Croatian voices", "Josip" in panel.voiceList.items and len(panel.voiceList.items) == 18)
+    synth._set_language("sl")
+    S.run_gui()
+    check("a language the voice does not speak switches to Zvonko", synth._get_voice() == "zvonko")
+    check("... through changeVoice, which NVDA's voice dictionary follows",
+          S.CHANGED_VOICES[-1:] == [("zvonko", "Boštjan")])
+    check("the open panel lists the Slovenian voices at once",
+          len(panel.voiceList.items) == 13 and "Josip" not in panel.voiceList.items
+          and [voice.displayName for voice in panel._voices] == panel.voiceList.items)
+    check("... with Boštjan selected", panel.voiceList.GetStringSelection() == "Boštjan")
+    check("the settings ring got the Slovenian voices", ring.voices and "Boštjan" in ring.voices[-1])
+    check("nothing is saved while the panel is open", conf["laprdus"] == {"voice": "josip", "language": "hr"})
+    synth.loadSettings()  # Cancel
+    check("Cancel brings back Josip and Croatian", (synth._get_voice(), synth._get_language()) == ("josip", "hr"))
+
+    # The same voice in another language: the names change
+    synth._set_voice("stojan")
+    synth._set_language("sr")
+    S.run_gui()
+    check("Stojan stays in Serbian", synth._get_voice() == "stojan")
+    check("the ring and the panel name him Stojan",
+          "Stojan" in ring.voices[-1] and panel.voiceList.GetStringSelection() == "Stojan")
+    synth._set_language("hr")
+    S.run_gui()
+    check("... and Krešimir in Croatian", "Krešimir" in ring.voices[-1] and panel.voiceList.GetStringSelection() == "Krešimir")
+
+    # The settings ring saves the language it changes, not the voice: the
+    # voice in use is saved after it
+    synth._set_voice("baba")
+    conf["laprdus"] = {"voice": "baba", "language": "hr"}
+    synth._set_language("sl")
+    conf["laprdus"]["language"] = "sl"
+    S.run_gui()
+    check("through the ring, the voice is saved as Zvonko", conf["laprdus"] == {"voice": "zvonko", "language": "sl"})
+    S.WINDOWS[:] = []
+    S.globalVars.settingsRing = None
+    synth.terminate()
+
+
+def test_saved_settings_load_cleanly():
+    write_settings()
+    conf = S.config.conf["speech"]
+    synth = new_synth()
+    # Josip saved with Slovenian (an earlier version's setting): Zvonko
+    conf["laprdus"] = {"voice": "josip", "language": "sl"}
+    synth.loadSettings()
+    check("Josip saved with Slovenian loads as Zvonko",
+          (synth._get_voice(), synth._get_language()) == ("zvonko", "sl"))
+    check("... and the configuration is put right", conf["laprdus"]["voice"] == "zvonko")
+    # NVDA sets the voice before the language: Josip saved with Croatian
+    # stays Josip while the language is still another one
+    synth._set_language("sl")
+    conf["laprdus"] = {"voice": "josip", "language": "hr"}
+    synth.loadSettings()
+    check("Josip saved with Croatian loads as Josip, whatever the language before",
+          (synth._get_voice(), synth._get_language()) == ("josip", "hr"))
+    check("... and NVDA found him among the voices", S.CHANGED_VOICES[-1] == ("josip", "Josip"))
+    # An id of an earlier version
+    conf["laprdus"] = {"voice": "djed", "language": "bs"}
+    synth.loadSettings()
+    check("an old id loads the renamed voice", synth._get_voice() == "djedo")
+    synth.terminate()
+
+
+def test_a_stretch_the_voice_does_not_speak_is_spoken_by_zvonko():
+    write_settings()
+    synth = new_synth()
+    synth._set_voice("josip")
+    zvonko = new_synth()
+    zvonko._engine.set_language("sl")
+    expected = spoken(zvonko, "Dober dan.")
+    out = run(synth, [LangChangeCommand("sl"), "Dober dan.", IndexCommand(1)])
+    check("a Slovenian stretch is spoken by Zvonko", b"".join(out) == expected)
+    check("... and Josip stays the voice", synth._get_voice() == "josip" and synth._engine.get_current_voice() == "josip")
+    out = run(synth, ["Dobar dan.", IndexCommand(2)])
+    synth._engine.set_language("hr")
+    check("Josip speaks the next Croatian text", b"".join(out) == spoken(synth, "Dobar dan.") != expected)
+    zvonko.terminate()
+    synth.terminate()
 
 
 def test_settings_order():
@@ -515,5 +663,9 @@ if __name__ == "__main__":
     test_carried_periods_and_the_settings_file()
     test_cancel()
     test_polish()
+    test_voices_follow_the_language()
+    test_a_language_the_voice_does_not_speak_switches_to_zvonko()
+    test_saved_settings_load_cleanly()
+    test_a_stretch_the_voice_does_not_speak_is_spoken_by_zvonko()
     print("%d failed" % len(failures))
     sys.exit(1 if failures else 0)

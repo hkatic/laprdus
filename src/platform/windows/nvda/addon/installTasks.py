@@ -46,6 +46,10 @@ def onInstall():
     # Map a saved voice id of an earlier version onto the current one
     _migrateVoiceId()
 
+    # A Laprdus SAPI5 voice of an earlier version chosen in NVDA's SAPI5
+    # synthesizer: the same language's Zvonko
+    _migrateSapi5Voice()
+
 
 # Voice ids of earlier versions and the ids that replaced them in 2.0
 # (the same table as LEGACY_VOICE_IDS in the synth driver)
@@ -69,8 +73,7 @@ def _migrateVoiceId():
     accepts the old ids, but NVDA's voice combo compares the saved id with
     the driver's voice list, so the saved value is renamed here. Nothing
     else changes: a voice chosen under version 1.0 stays the voice (the
-    language is a separate setting now, and every voice speaks every
-    language).
+    language is a separate setting now).
     """
     try:
         import config
@@ -89,6 +92,66 @@ def _migrateVoiceId():
     except Exception:
         # Don't fail installation if config migration fails
         pass
+
+
+# The SAPI5 voices of October and November 2026, one per language (Polish
+# in the first Polish test builds), and the token of the same language's
+# Zvonko that replaced them on 2026-12-01 (one token per voice and language;
+# the keys of src/platform/windows/sapi5/src/tokens.rs)
+_OLD_SAPI5_TOKENS = {
+    "laprduscroatian": "Laprdus_100_hr_zvonko",
+    "laprdusserbian": "Laprdus_200_sr_zvonko",
+    "laprdusbosnian": "Laprdus_300_bs_zvonko",
+    "laprdusslovenian": "Laprdus_400_sl_zvonko",
+    "laprduspolish": "Laprdus_500_pl_zvonko",
+}
+
+
+def _sapi5TokenExists(key):
+    """Whether the SAPI5 installer registered a token (in the registry view of
+    NVDA's own architecture, which its SAPI5 synthesizer reads)."""
+    try:
+        import winreg
+
+        winreg.CloseKey(
+            winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, "SOFTWARE\\Microsoft\\Speech\\Voices\\Tokens\\" + key)
+        )
+        return True
+    except OSError:
+        return False
+
+
+def _migrateSapi5Voice():
+    """Move NVDA's SAPI5 voice off a Laprdus language token of an earlier
+    version ("...\\Tokens\\LaprdusCroatian") to the same language's Zvonko.
+
+    NVDA's SAPI5 synthesizers (sapi5, and sapi5_32 in a 64-bit NVDA) save the
+    voice as its token's registry path, in config.conf["speech"][driver]. The
+    old token is gone once the SAPI5 installer of this version has run; the
+    voice moves only when the new token is there, so a SAPI5 installation of
+    an earlier version keeps working.
+    """
+    try:
+        import config
+
+        speech = config.conf["speech"]
+    except Exception:
+        return
+    for driver in ("sapi5", "sapi5_32"):
+        try:
+            section = speech[driver]
+            voice = section["voice"]
+        except Exception:
+            continue
+        if not voice:
+            continue
+        head, _, key = str(voice).rpartition("\\")
+        new = _OLD_SAPI5_TOKENS.get(key.lower())
+        if new and head and _sapi5TokenExists(new):
+            try:
+                section["voice"] = head + "\\" + new
+            except Exception:
+                pass
 
 
 def _removeDeprecatedConfigValues():

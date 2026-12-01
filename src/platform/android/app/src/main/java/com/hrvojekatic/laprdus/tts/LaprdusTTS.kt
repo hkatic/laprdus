@@ -117,6 +117,7 @@ class LaprdusTTS private constructor() {
     private external fun nativeSynthesizeStreaming(handle: Long, text: String, chunkMs: Int, spelled: Boolean, sink: AudioSink): Int
     private external fun nativeGetVoiceCount(): Int
     private external fun nativeGetVoiceInfo(index: Int): VoiceInfo?
+    private external fun nativeGetVoiceNames(index: Int): Array<String>?
     private external fun nativeSetVoice(handle: Long, voiceId: String, assetManager: AssetManager): String?
     private external fun nativeSetLanguage(handle: Long, tag: String?): Boolean
     private external fun nativeGetLanguage(handle: Long): String
@@ -199,7 +200,7 @@ class LaprdusTTS private constructor() {
 
     /**
      * The language chosen with [setLanguage] ("hr", "sr", "bs", "sl" or "pl"), or null
-     * when every voice speaks its native language. [spokenLanguage] is what
+     * when a voice speaks its native language. [spokenLanguage] is what
      * the engine speaks at the moment.
      */
     @Volatile
@@ -404,10 +405,21 @@ class LaprdusTTS private constructor() {
     fun getVoiceInfo(index: Int): VoiceInfo? = nativeGetVoiceInfo(index)
 
     /**
-     * Get all available voices
+     * The names of a voice in the languages it speaks, by language short
+     * code ("hr" to "Krešimir"); empty for an index past the list.
+     */
+    fun getVoiceNames(index: Int): Map<String, String> =
+        nativeGetVoiceNames(index)?.toList()?.chunked(2)?.filter { it.size == 2 }?.associate { it[0] to it[1] }
+            ?: emptyMap()
+
+    /**
+     * Get all available voices, each with its names in the languages it
+     * speaks
      */
     fun getAllVoices(): List<VoiceInfo> {
-        return (0 until getVoiceCount()).mapNotNull { getVoiceInfo(it) }
+        return (0 until getVoiceCount()).mapNotNull { index ->
+            getVoiceInfo(index)?.copy(names = getVoiceNames(index))
+        }
     }
 
     /**
@@ -433,7 +445,7 @@ class LaprdusTTS private constructor() {
     }
 
     /**
-     * Choose the language every voice speaks from now on, independently of
+     * Choose the language spoken from now on, independently of
      * the voice: "hr", "sr", "bs", "sl" or "pl" (a tag such as "hr-HR", "hrv" or "srp"
      * is accepted too). It sticks across [setVoice] calls. Null goes back
      * to each voice's native language.

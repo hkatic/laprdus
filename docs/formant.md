@@ -6934,6 +6934,12 @@ friction of ć and đ after an 8 ms burst, dz from the closure of d and the
 strong friction of z. A unit shorter than 20 ms falls back to i, š, ž, c.
 `examples/recorded_units.rs` prints them. Josip's ź has only 25 ms of
 friction, and dż and dź share the đ recording: both are on the tester's list.
+Since the merge of "voices by language" (2026-12-01) the recorded voices do
+not speak Polish (the maintainer's decision): Zvonko, named Janusz in Polish,
+speaks for them, and these units are heard only from recordings loaded
+without a voice id (`Engine::load_recordings*`), which speak every language
+(`recorded_voices_have_the_polish_sounds` in `tests/recorded.rs`). They stay
+in the code for the day the recorded voices speak Polish.
 
 ### Letters to sounds (`phonemize.rs`)
 

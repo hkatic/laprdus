@@ -5,8 +5,11 @@ import com.hrvojekatic.laprdus.tts.VoiceInfo
 
 /**
  * The name of a system voice: `<voice id>-<language>`, as in `zvonko-hr`,
- * `djedo-sr`, `lika_velebit-bs`. The system sees one voice per (voice x
- * language), 90 in all, since every Laprdus voice speaks every language.
+ * `djedo-sr`, `lika_velebit-bs`. The system sees one voice for every voice
+ * in every language it speaks, 80 in all: 18 in Croatian, Serbian and
+ * Bosnian, 13 in Slovenian and in Polish, which the recorded voices do not
+ * speak. The names keep the ids (stojan-hr is Krešimir), so that what apps
+ * saved stays valid.
  */
 data class VoiceName(val voiceId: String, val language: String) {
 
@@ -17,12 +20,15 @@ data class VoiceName(val voiceId: String, val language: String) {
     companion object {
         /** All the names of a voice list, in the engine's order. */
         fun all(voices: List<VoiceInfo>): List<VoiceName> =
-            voices.flatMap { voice -> Language.ALL.map { VoiceName(voice.id, it) } }
+            voices.flatMap { voice -> Language.ALL.filter { voice.speaks(it) }.map { VoiceName(voice.id, it) } }
 
         /**
          * Parses a system voice name. A bare id (`zvonko`, also an id of
          * an earlier version such as `djed`) means the voice in its native
-         * language. Returns null for a name that is not a Laprdus voice.
+         * language. A voice in a language it does not speak (`josip-sl`, a
+         * name an app may have saved before 2026-12-01) is the default
+         * voice in that language. Returns null for a name that is not a
+         * Laprdus voice.
          *
          * @param voices the engine's voice list; a voice must be in it
          */
@@ -32,7 +38,9 @@ data class VoiceName(val voiceId: String, val language: String) {
             if (dash > 0) {
                 val language = Language.fromTag(name.substring(dash + 1))
                 val voice = find(name.substring(0, dash), voices)
-                if (language != null && voice != null) return VoiceName(voice.id, language)
+                if (language != null && voice != null) {
+                    return VoiceName(if (voice.speaks(language)) voice.id else VoiceInfo.STAND_IN_ID, language)
+                }
             }
             val voice = find(name, voices) ?: return null
             return VoiceName(voice.id, voice.nativeLanguage)

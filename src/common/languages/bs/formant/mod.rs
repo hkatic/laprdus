@@ -111,7 +111,9 @@ pub mod voices {
     use crate::language::Language;
     use crate::voice::Voice;
 
-    pub static MIRSAD: Voice = Voice::formant(&super::MIRSAD, "Mirsad", Language::Bosnian);
+    /// Its names in hr, sr, bs, sl and pl (the maintainer's of 2026-12-01).
+    pub static MIRSAD: Voice =
+        Voice::formant(&super::MIRSAD, &["Ante", "Aleksandar", "Mirsad", "Jernej", "Piotr"], Language::Bosnian);
     pub static SEVDALIJA: Voice = MIRSAD.preset(&super::SEVDALIJA, "Sevdalija - Kad ja pođoh na Bembašu");
     pub static SAZLIJA: Voice = MIRSAD.preset(&super::SAZLIJA, "Sazlija - Kad ja pođoh na Bembašu");
     pub static SARAJEVO_BEMBASA: Voice = MIRSAD.preset(&super::SARAJEVO_BEMBASA, "Sarajevo Bembaša");

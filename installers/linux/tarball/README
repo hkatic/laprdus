@@ -2,7 +2,7 @@ LaprdusTTS - Croatian/Serbian/Bosnian/Slovenian/Polish Text-to-Speech Engine
 =============================================================================
 
 This package contains LaprdusTTS, a text-to-speech engine for Croatian,
-Serbian, Bosnian, Slovenian and Polish. Every voice speaks every language.
+Serbian, Bosnian, Slovenian and Polish.
 
 Installation
 ------------
@@ -22,7 +22,7 @@ Usage
 
 Command-line:
   laprdus "Dobar dan!"
-  laprdus -v vlado -L sr -r 1.5 "Zdravo svete!"
+  laprdus -v vlado -L hr -r 1.5 "Dobar dan svima!"
   laprdus -v zvonko -L bs "Dobar dan, kako ste?"
   laprdus -L sl "Dober dan, kako ste?"
   laprdus -L pl "Dzień dobry, jak się masz?"
@@ -37,21 +37,26 @@ Speech Dispatcher (for Orca):
 Voices
 ------
 
-Every voice speaks Croatian, Serbian, Bosnian, Slovenian and Polish; choose
-the language with -L hr|sr|bs|sl|pl (without -L a voice speaks its native
-language, named here). Zvonko is the default voice.
+Choose the language with -L hr|sr|bs|sl|pl (without -L a voice speaks
+its native language). The formant voices speak every language under a
+name of each; the recorded voices speak Croatian, Serbian and Bosnian,
+and Zvonko speaks Slovenian and Polish for them. Zvonko is the default
+voice. laprdus -l lists them all.
 
-  zvonko   - Zvonko, Croatian male adult (formant synthesis, default)
-  stojan   - Stojan, Serbian male adult (formant synthesis)
-  mirsad   - Mirsad, Bosnian male adult (formant synthesis)
-  josip    - Josip, Croatian male adult (recorded)
-  vlado    - Vlado, Serbian male adult (recorded)
-  detence  - Detence, Croatian child
-  baba     - Baba, Croatian female senior
-  djedo    - Đedo, Serbian male senior
+  zvonko   - Zvonko (hr), Milorad (sr), Senad (bs), Boštjan (sl),
+             Janusz (pl); formant synthesis, the default voice
+  stojan   - Krešimir (hr), Stojan (sr), Enes (bs), Matjaž (sl),
+             Franciszek (pl); formant synthesis
+  mirsad   - Ante (hr), Aleksandar (sr), Mirsad (bs), Jernej (sl),
+             Piotr (pl); formant synthesis
+  josip    - Josip (hr, sr, bs); recorded
+  vlado    - Vlado (hr, sr, bs); recorded
+  detence  - Detence (hr, sr, bs); recorded, child
+  baba     - Baba (hr, sr, bs); recorded, female senior
+  djedo    - Đedo (hr, sr, bs); recorded, male senior
   orguljas, dalmacija_klapa, lika_velebit, becarac, trubac, harmonikas,
   solunac, sevdalija, sazlija, sarajevo_bembasa
-           - ten singing voices of the formant voices
+           - ten singing voices of the formant voices, every language
 
 Uninstallation
 --------------

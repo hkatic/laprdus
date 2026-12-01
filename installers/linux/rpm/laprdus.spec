@@ -24,9 +24,10 @@ with voices synthesized by rule (formant synthesis) and voices rendered
 from pre-recorded phoneme samples.
 
 Features:
-* Voices: Josip, Vlado, Detence, Baba, Đedo, Zvonko (default), Stojan,
-  Mirsad and ten singing voices; every voice speaks Croatian, Serbian,
-  Bosnian, Slovenian and Polish
+* Voices: Zvonko (default), Stojan and Mirsad, named in each language,
+  speak Croatian, Serbian, Bosnian, Slovenian and Polish; Josip, Vlado,
+  Detence, Baba and Đedo speak Croatian, Serbian and Bosnian; ten singing
+  voices
 * Speech Dispatcher integration for use with Orca screen reader
 * Command-line utility for terminal-based speech synthesis
 * Adjustable speech rate, pitch, and volume
@@ -176,7 +177,7 @@ fi
 * Wed Oct 07 2026 Hrvoje Katic <hrvoje.katic@gmail.com> - 2.0.0-1
 - Laprdus 2.0
 - New formant voices synthesized by rule: Zvonko (the default voice), Stojan and Mirsad, and ten singing voices
-- Every voice speaks Croatian, Serbian and Bosnian: the language is chosen apart from the voice (CLI -L; Speech Dispatcher SET LANGUAGE keeps the voice)
+- The language is chosen apart from the voice (CLI -L; Speech Dispatcher SET LANGUAGE keeps the voice); Zvonko, Stojan and Mirsad speak Croatian, Serbian, Bosnian and Slovenian under a name of each (Stojan is Krešimir in Croatian, Zvonko Boštjan in Slovenian), Josip, Vlado and their voices Croatian, Serbian and Bosnian, and Zvonko speaks Slovenian for them
 - Voice ids are plain ASCII (djedo for Đedo); the old ids djed, klapa, pjevac, pevac and solist are still accepted
 - Library SONAME bumped to liblaprdus.so.2
 - Built with Cargo: the engine and the programs are written in Rust

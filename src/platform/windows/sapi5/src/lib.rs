@@ -1,10 +1,12 @@
 //! The SAPI5 driver: `laprd64.dll` and `laprd32.dll`.
 //!
 //! SAPI creates the engine object for a voice token and calls `Speak` with
-//! the text as a list of fragments. The installer registers four tokens, one
-//! per language; the token sets the language, and the voice is the one of the
-//! user's `settings.json` (`voice.default`, empty = Zvonko), which the
-//! Configurator edits. The settings and the user's dictionaries are applied
+//! the text as a list of fragments. The library's registration writes one
+//! token for every voice in every language it speaks ("Laprdus Krešimir -
+//! Croatian"; `tokens.rs`); the token's `VoiceId` and `Language` choose the
+//! voice and the language. A `<lang>` tag of a language the voice does not
+//! speak, when SAPI keeps the voice for it, is spoken by Zvonko (the
+//! engine's stand-in). The settings and the user's dictionaries are applied
 //! by `Engine::apply_user_config()`, as on the other platforms; a changed
 //! `settings.json`, `user.json`, `spelling.json`, `emoji.json` or
 //! `accents.json` is picked up at the next `Speak`, without a restart of the
@@ -28,10 +30,11 @@ use laprdus_capi as _;
 #[cfg(target_vendor = "win7")]
 use laprdus_win7 as _;
 
+mod tokens;
+
 use laprdus::config::{UserConfig, UserSettings};
 use laprdus::engine::{Engine, Error};
 use laprdus::language::Language;
-use laprdus::voice;
 use laprdus::{SAMPLE_RATE, silence};
 use std::cell::Cell;
 use std::ffi::c_void;
@@ -96,7 +99,7 @@ fn string_value(value: Result<PWSTR>) -> Option<String> {
 }
 
 /// The language of a token: its `Language` value as a tag (the tokens the
-/// installer writes), else the language id among its attributes.
+/// registration writes), else the language id among its attributes.
 fn token_language(token: &ISpObjectToken) -> Language {
     // SAFETY: plain calls on a valid interface.
     let (tag, lcid) = unsafe {
@@ -269,9 +272,11 @@ struct Voice {
 }
 
 impl Voice {
-    /// The engine for a token: the token's language, the voice of the token
-    /// or of the user's settings, the bundled dictionaries from the install
-    /// directory and the user's settings and dictionaries on top.
+    /// The engine for a token: the token's language and voice (a token
+    /// without one has the default voice; `voice.default` of the user's
+    /// settings is the command-line program's alone since 2026-12-01), the
+    /// bundled dictionaries from the install directory and the user's
+    /// settings and dictionaries on top.
     fn new(token: &ISpObjectToken) -> Option<Self> {
         let mut config = UserConfig::new();
         let loaded = config.load_settings();
@@ -279,9 +284,8 @@ impl Voice {
         let settings = config.settings.clone();
 
         // SAFETY: a plain call on a valid interface.
-        let voice_id = string_value(unsafe { token.GetStringValue(w!("VoiceId")) })
-            .or_else(|| Some(settings.default_voice.clone()).filter(|id| loaded && !id.is_empty()));
-        let voice = voice_id.and_then(|id| voice::find(&id)).unwrap_or_else(voice::default_voice);
+        let voice_id = string_value(unsafe { token.GetStringValue(w!("VoiceId")) });
+        let voice = tokens::voice_of(voice_id.as_deref());
 
         let install_dir = module_path()?.parent()?.to_owned();
         let mut engine = Engine::new();
@@ -587,7 +591,9 @@ pub extern "system" fn DllCanUnloadNow() -> HRESULT {
     S_FALSE
 }
 
-/// Registers the COM class; the voice tokens are the installer's.
+/// Registers the COM class and the voice tokens (`tokens.rs`), in the
+/// registry view of this library's architecture; tokens of the class that
+/// are not among this version's are removed.
 #[unsafe(no_mangle)]
 pub extern "system" fn DllRegisterServer() -> HRESULT {
     guarded(|| {
@@ -603,7 +609,9 @@ pub extern "system" fn DllRegisterServer() -> HRESULT {
             class.create("Version")?.set_string("", "1.0")?;
             let prog_id = classes.create(PROG_ID)?;
             prog_id.set_string("", "LaprdusTTS Engine")?;
-            prog_id.create("CLSID")?.set_string("", &CLSID_KEY["CLSID\\".len()..])
+            let clsid = &CLSID_KEY["CLSID\\".len()..];
+            prog_id.create("CLSID")?.set_string("", clsid)?;
+            tokens::register(&windows_registry::LOCAL_MACHINE.create(tokens::TOKENS_KEY)?, clsid)
         };
         register().map_or_else(|error| error.code(), |()| S_OK)
     })
@@ -613,6 +621,9 @@ pub extern "system" fn DllRegisterServer() -> HRESULT {
 pub extern "system" fn DllUnregisterServer() -> HRESULT {
     guarded(|| {
         // Keys that are not there are as good as removed.
+        if let Ok(tokens_key) = windows_registry::LOCAL_MACHINE.open(tokens::TOKENS_KEY) {
+            let _ = tokens::remove(&tokens_key, &CLSID_KEY["CLSID\\".len()..], |_| false);
+        }
         let _ = windows_registry::CLASSES_ROOT.remove_tree(CLSID_KEY);
         let _ = windows_registry::CLASSES_ROOT.remove_tree(PROG_ID);
         S_OK

@@ -7,15 +7,13 @@ use crate::dark_mode;
 use crate::dictionary_dialog;
 use crate::ids::*;
 use crate::text::{self, Number, set_texts};
-use crate::win32::{
-    self, BN_CLICKED, CBN_SELCHANGE, ColorOf, Dialog, Event, IDCANCEL, IDOK, Reply, VoiceToken, Window,
-};
+use crate::win32::{self, BN_CLICKED, ColorOf, Dialog, Event, IDCANCEL, IDOK, Reply, VoiceToken, Window};
 use laprdus::config::{UserConfig, UserSettings};
 use laprdus::params::{
     FORMANT_EFFECTIVE_SPEED_MAX, FORMANT_NOMINAL_WPM, FORMANT_SPEED_MAX, NumberMode, PauseSettings, SpellingMode,
     VOICE_QUALITY_DEFAULT, VOICE_QUALITY_MAX, VOICE_QUALITY_MIN,
 };
-use laprdus::voice::{self, Age, Gender, VOICES, Voice};
+use laprdus::voice;
 use std::cell::{Cell, RefCell};
 
 const TEXTS: [(u16, u16); 28] = [
@@ -23,7 +21,7 @@ const TEXTS: [(u16, u16); 28] = [
     (IDC_GROUP_PAUSES, IDS_GROUP_PAUSES),
     (IDC_GROUP_OPTIONS, IDS_GROUP_OPTIONS),
     (IDC_GROUP_DICTIONARIES, IDS_GROUP_DICTIONARIES),
-    (IDC_VOICE_LABEL, IDS_VOICE_LABEL),
+    (IDC_VOICE_NOTE, IDS_VOICE_NOTE),
     (IDC_SPEED_LABEL, IDS_SPEED_LABEL),
     (IDC_FORCE_SPEED, IDS_FORCE_SPEED),
     (IDC_PITCH_LABEL, IDS_PITCH_LABEL),
@@ -84,15 +82,16 @@ fn from_percent(position: i32) -> f32 {
 
 const PAUSES: (i32, i32) = (0, PauseSettings::MAX_MS as i32);
 
-// Speed and pitch start with the range of the recorded voices; the selected
-// voice then sets it (`RECORDED_RANGE`, `FORMANT_RANGE`).
+// Speed and pitch have the range of the formant voices; the engine narrows it
+// for the recorded ones. There is no voice choice: SAPI5 programs choose the
+// voice by token (2026-12-01).
 #[rustfmt::skip]
 const SLIDERS: [Slider; 9] = [
-    Slider { slider: IDC_SPEED_SLIDER, value: IDC_SPEED_VALUE, unit: Unit::Times, range: RECORDED_RANGE, ticks: 25,
+    Slider { slider: IDC_SPEED_SLIDER, value: IDC_SPEED_VALUE, unit: Unit::Times, range: FORMANT_RANGE, ticks: 25,
              get: |s| to_percent(s.speed), set: |s, v| s.speed = from_percent(v) },
     Slider { slider: IDC_ACCELERATION_SLIDER, value: IDC_ACCELERATION_VALUE, unit: Unit::TopRate, range: (50, 300), ticks: 25,
              get: |s| to_percent(s.acceleration), set: |s, v| s.acceleration = from_percent(v) },
-    Slider { slider: IDC_PITCH_SLIDER, value: IDC_PITCH_VALUE, unit: Unit::Times, range: RECORDED_RANGE, ticks: 25,
+    Slider { slider: IDC_PITCH_SLIDER, value: IDC_PITCH_VALUE, unit: Unit::Times, range: FORMANT_RANGE, ticks: 25,
              get: |s| to_percent(s.user_pitch), set: |s, v| s.user_pitch = from_percent(v) },
     Slider { slider: IDC_INFLECTION_SLIDER, value: IDC_INFLECTION_VALUE, unit: Unit::Percent, range: (0, 100), ticks: 10,
              get: |s| to_percent(s.inflection_level), set: |s, v| s.inflection_level = from_percent(v) },
@@ -109,9 +108,8 @@ const SLIDERS: [Slider; 9] = [
              get: |s| s.spelling_speed, set: |s, v| s.spelling_speed = v },
 ];
 
-/// Speed and pitch in percent: the recorded voices stop at 0.5x and 2.0x,
-/// the formant voices reach 0.25x and 4.0x.
-const RECORDED_RANGE: (i32, i32) = (50, 200);
+/// Speed and pitch in percent: the formant voices reach 0.25x and 4.0x (the
+/// recorded voices stop at 0.5x and 2.0x, which the engine sees to).
 const FORMANT_RANGE: (i32, i32) = (25, 400);
 
 /// A check box of the settings dialog and the setting it edits.
@@ -135,24 +133,6 @@ const CHECKS: [Check; 8] = [
     Check { id: IDC_USER_DICT_CHECK, get: |s| s.user_dictionaries_enabled, set: |s, on| s.user_dictionaries_enabled = on },
 ];
 
-/// A voice as the combo box lists it: the registry's name with its kind,
-/// "Josip (recorded voice)", "Zvonko (formant voice, default)".
-fn voice_label(voice: &Voice) -> String {
-    let kind = match (voice.is_formant(), voice.base_voice_id.is_some()) {
-        (true, true) => IDS_VOICE_KIND_SINGING,
-        (true, false) => IDS_VOICE_KIND_FORMANT,
-        (false, false) => IDS_VOICE_KIND_RECORDED,
-        (false, true) if voice.age == Age::Child => IDS_VOICE_KIND_CHILD,
-        (false, true) if voice.gender == Gender::Female => IDS_VOICE_KIND_GRANDMA,
-        (false, true) => IDS_VOICE_KIND_GRANDPA,
-    };
-    let mut label = format!("{} ({}", voice.display_name, win32::string(kind));
-    if voice.id == voice::DEFAULT_VOICE_ID {
-        label += &format!(", {}", win32::string(IDS_VOICE_DEFAULT));
-    }
-    label + ")"
-}
-
 /// The words per minute the top of a screen reader's rate slider reaches with
 /// the reference formant voice: the slider's 2.0x scales the Laprdus rate
 /// (the Laprdus rate alone when it is forced), the acceleration multiplies
@@ -165,13 +145,18 @@ fn top_wpm(speed: i32, forced: bool, acceleration: i32) -> i32 {
 }
 
 /// The SAPI5 token the Test button speaks through. The tokens are one per
-/// language ("Laprdus Croatian", "Laprdus Serbian" ...); the voice they speak
-/// with is the one saved in settings.json. The token of the wanted language,
-/// else any Laprdus token.
+/// voice and language ("Laprdus Zvonko - Croatian", "Laprdus Krešimir -
+/// Croatian" ...): the default voice's of the wanted language, else any
+/// Laprdus token of that language, else any Laprdus token.
 fn test_token(tokens: &[VoiceToken], language: &str) -> Option<usize> {
     let ours = |token: &VoiceToken| token.id.contains("Laprdus");
     let speaks = |token: &VoiceToken| token.language.as_deref().is_some_and(|code| code.eq_ignore_ascii_case(language));
-    tokens.iter().position(|token| ours(token) && speaks(token)).or_else(|| tokens.iter().position(ours))
+    let default = |token: &VoiceToken| token.voice_id.as_deref() == Some(voice::DEFAULT_VOICE_ID);
+    tokens
+        .iter()
+        .position(|token| ours(token) && speaks(token) && default(token))
+        .or_else(|| tokens.iter().position(|token| ours(token) && speaks(token)))
+        .or_else(|| tokens.iter().position(ours))
 }
 
 /// Shows the settings dialog; true when it was closed with OK.
@@ -193,22 +178,13 @@ impl Settings {
     fn init(&self, dialog: Window) {
         dialog.set_text(&win32::string(IDS_APP_TITLE));
         set_texts(dialog, &TEXTS);
-        let voices = dialog.item(IDC_VOICE_COMBO);
-        for voice in VOICES {
-            voices.add_choice(&voice_label(voice));
-        }
         for slider in &SLIDERS {
             let control = dialog.item(slider.slider);
             control.set_slider_range(slider.range.0, slider.range.1);
             control.set_slider_ticks(slider.ticks);
         }
 
-        // Without a saved voice the default is Zvonko; an id of an earlier
-        // version (djed, klapa, pjevac ...) selects the renamed voice.
         let settings = self.config.borrow().settings.clone();
-        let selected = voice::find(&settings.default_voice).unwrap_or_else(voice::default_voice);
-        voices.choose(VOICES.iter().position(|voice| voice.id == selected.id).unwrap_or(0));
-        self.update_voice_ranges(dialog);
         for slider in &SLIDERS {
             dialog.item(slider.slider).set_slider((slider.get)(&settings));
         }
@@ -223,26 +199,6 @@ impl Settings {
             dark_mode::apply(dialog, true);
         }
         dialog.center_on_parent();
-    }
-
-    /// The combo box lists `VOICES` in their order.
-    fn selected_voice(dialog: Window) -> &'static Voice {
-        let index = dialog.item(IDC_VOICE_COMBO).choice();
-        index.and_then(|index| VOICES.get(index).copied()).unwrap_or_else(voice::default_voice)
-    }
-
-    /// The speed and pitch sliders follow the selected voice. A position
-    /// outside the new range is pulled back inside it.
-    fn update_voice_ranges(&self, dialog: Window) {
-        let (min, max) = if Self::selected_voice(dialog).is_formant() { FORMANT_RANGE } else { RECORDED_RANGE };
-        for slider in SLIDERS.iter().filter(|slider| slider.unit == Unit::Times) {
-            let control = dialog.item(slider.slider);
-            let position = control.slider();
-            control.set_slider_range(min, max);
-            control.set_slider(position.clamp(min, max));
-            self.show_value(dialog, slider);
-        }
-        self.show_top_rate(dialog);
     }
 
     /// Writes a slider's position next to it.
@@ -270,10 +226,11 @@ impl Settings {
     }
 
     /// Takes the settings from the controls. The four voice quality values
-    /// have no controls here: they stay as the voice quality dialog left them.
+    /// have no controls here: they stay as the voice quality dialog left them,
+    /// and the saved voice (`voice.default`, the command-line program's) as
+    /// it was.
     fn collect(&self, dialog: Window) {
         let mut settings = self.config.borrow().settings.clone();
-        settings.default_voice = Self::selected_voice(dialog).id.to_owned();
         for slider in &SLIDERS {
             (slider.set)(&mut settings, dialog.item(slider.slider).slider());
         }
@@ -325,8 +282,7 @@ impl Dialog for Settings {
             Event::Command { id: IDC_DICT_BUTTON, .. } => dictionary_dialog::run(dialog),
             Event::Command { id: IDC_VOICE_QUALITY_BUTTON, .. } => self.voice_quality(dialog),
             Event::Command { id: IDC_FORCE_SPEED, code: BN_CLICKED } => self.show_top_rate(dialog),
-            Event::Command { id: IDC_VOICE_COMBO, code: CBN_SELCHANGE } => self.update_voice_ranges(dialog),
-            Event::Command { id, .. } if id == IDC_VOICE_COMBO || CHECKS.iter().any(|check| check.id == id) => {}
+            Event::Command { id, .. } if CHECKS.iter().any(|check| check.id == id) => {}
             Event::Scroll { id } => {
                 if let Some(slider) = SLIDERS.iter().find(|slider| slider.slider == id) {
                     self.show_value(dialog, slider);
@@ -452,20 +408,24 @@ impl Dialog for VoiceQuality {
 mod tests {
     use super::*;
 
-    fn token(id: &str, language: Option<&str>) -> VoiceToken {
-        VoiceToken { id: id.into(), language: language.map(Into::into) }
+    fn token(id: &str, language: Option<&str>, voice: Option<&str>) -> VoiceToken {
+        VoiceToken { id: id.into(), language: language.map(Into::into), voice_id: voice.map(Into::into) }
     }
 
     #[test]
-    fn the_test_button_speaks_through_the_token_of_its_language() {
+    fn the_test_button_speaks_through_zvonkos_token_of_its_language() {
         let tokens = [
-            token("HKLM\\...\\Tokens\\Other", Some("sr")),
-            token("HKLM\\...\\Tokens\\LaprdusCroatian", Some("hr")),
-            token("HKLM\\...\\Tokens\\LaprdusSerbian", Some("SR")),
-            token("HKLM\\...\\Tokens\\LaprdusOld", None),
+            token("HKLM\\...\\Tokens\\Other", Some("sr"), None),
+            token("HKLM\\...\\Tokens\\Laprdus_101_hr_josip", Some("hr"), Some("josip")),
+            token("HKLM\\...\\Tokens\\Laprdus_100_hr_zvonko", Some("hr"), Some("zvonko")),
+            token("HKLM\\...\\Tokens\\Laprdus_207_sr_stojan", Some("SR"), Some("stojan")),
+            token("HKLM\\...\\Tokens\\LaprdusOld", None, None),
+            token("HKLM\\...\\Tokens\\Laprdus_507_pl_stojan", Some("pl"), Some("stojan")),
+            token("HKLM\\...\\Tokens\\Laprdus_500_pl_zvonko", Some("pl"), Some("zvonko")),
         ];
-        assert_eq!(test_token(&tokens, "hr"), Some(1));
-        assert_eq!(test_token(&tokens, "sr"), Some(2));
+        assert_eq!(test_token(&tokens, "hr"), Some(2));
+        assert_eq!(test_token(&tokens, "sr"), Some(3)); // a Laprdus token of the language
+        assert_eq!(test_token(&tokens, "pl"), Some(6)); // Zvonko (Janusz) in Polish
         assert_eq!(test_token(&tokens, "sl"), Some(1)); // any Laprdus token
         assert_eq!(test_token(&tokens[..1], "sr"), None); // SAPI's default voice
     }
@@ -497,11 +457,5 @@ mod tests {
         }
         assert_eq!(settings.spelling_mode, SpellingMode::LetterNames);
         assert_eq!(settings.number_mode, NumberMode::WholeNumbers);
-    }
-
-    #[test]
-    fn voices_are_listed_in_the_order_of_the_registry() {
-        assert_eq!(VOICES.len(), 18);
-        assert_eq!(VOICES[5].id, voice::DEFAULT_VOICE_ID);
     }
 }

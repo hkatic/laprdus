@@ -553,6 +553,8 @@ pub fn set_thread_language(id: u16) {
 pub struct VoiceToken {
     pub id: String,
     pub language: Option<String>,
+    /// The Laprdus voice of a Laprdus token.
+    pub voice_id: Option<String>,
 }
 
 /// Speaks a text through SAPI5 and waits until it is spoken. `pick` chooses
@@ -581,7 +583,8 @@ pub fn speak(text: &str, pick: &dyn Fn(&[VoiceToken]) -> Option<usize>) {
                     let Some(token) = token else { break };
                     if let Ok(id) = token.GetId() {
                         let language = token.GetStringValue(w!("Language")).ok().map(|text| take_string(text));
-                        tokens.push((VoiceToken { id: take_string(id), language }, token));
+                        let voice_id = token.GetStringValue(w!("VoiceId")).ok().map(|text| take_string(text));
+                        tokens.push((VoiceToken { id: take_string(id), language, voice_id }, token));
                     }
                 }
             }

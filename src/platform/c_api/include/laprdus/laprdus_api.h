@@ -80,8 +80,9 @@ typedef struct LaprdusVoiceParams {
 
 typedef struct LaprdusVoiceInfo {
     const char* id;              // Internal ID, plain ASCII: "josip", "djedo", "lika_velebit"
-    const char* display_name;    // Name shown to the user: "Josip", "Đedo", "Dalmacija Klapa"
-    const char* language_code;   // Native language: "hr-HR", "sr-RS", "bs-BA" or "sl-SI" (every voice speaks all five; see laprdus_set_language)
+    const char* display_name;    // Name in the native language: "Josip", "Đedo", "Dalmacija Klapa", "Stojan"
+                                 // (in another language: laprdus_get_voice_name)
+    const char* language_code;   // Native language: "hr-HR", "sr-RS", "bs-BA", "sl-SI" or "pl-PL" (see laprdus_voice_speaks)
     uint16_t language_lcid;      // Windows LCID of the native language: 0x041A, 0x081A, 0x141A or 0x0424
     const char* gender;          // "Male" or "Female"
     const char* age;             // "Child", "Adult", or "Senior"
@@ -435,16 +436,61 @@ LAPRDUS_API const char* LAPRDUS_CALL laprdus_get_current_voice(LaprdusHandle han
  */
 LAPRDUS_API const char* LAPRDUS_CALL laprdus_get_default_voice(void);
 
+/**
+ * The name of a voice in a language: the formant voices have one in each
+ * ("Krešimir" is stojan in Croatian, "Boštjan" zvonko in Slovenian), every
+ * other voice has its display name in each language it speaks.
+ * @param voice_id Voice ID (ids of earlier versions are accepted).
+ * @param language Language tag or name, as laprdus_set_language() takes it;
+ *        NULL or "" gives the name in the voice's native language
+ *        (LaprdusVoiceInfo.display_name).
+ * @return Static UTF-8 string, valid for the life of the program; NULL for
+ *         an unknown voice or language, or a language the voice does not
+ *         speak.
+ */
+LAPRDUS_API const char* LAPRDUS_CALL laprdus_get_voice_name(
+    const char* voice_id,
+    const char* language
+);
+
+/**
+ * Whether a voice speaks a language. The formant voices and the singing
+ * presets speak every language; Josip, Vlado, Detence, Baba and Đedo speak
+ * Croatian, Serbian and Bosnian.
+ * @param voice_id Voice ID (ids of earlier versions are accepted).
+ * @param language Language tag or name, as laprdus_set_language() takes it.
+ * @return 1 if it does, 0 if it does not, LAPRDUS_ERROR_INVALID_PARAMETER for
+ *         NULL or an unknown voice or language.
+ */
+LAPRDUS_API int LAPRDUS_CALL laprdus_voice_speaks(
+    const char* voice_id,
+    const char* language
+);
+
+/**
+ * The voice that speaks now: the current voice, or, in a language it does
+ * not speak (a recorded voice in Slovenian), the default voice that speaks
+ * for it. laprdus_get_current_voice() still returns the current voice, which
+ * speaks again as soon as a language it speaks is set.
+ * @param handle Engine handle.
+ * @return Voice ID string, or NULL if no voice is set.
+ */
+LAPRDUS_API const char* LAPRDUS_CALL laprdus_get_speaking_voice(LaprdusHandle handle);
+
 // =============================================================================
 // Language Selection
 // =============================================================================
 //
-// Every voice speaks every language. The language chooses the text front
-// end (letter-to-sound rules, accent lexicon, letter names) and the number
-// words (tisuća / hiljada / tisoč); the voice chooses the sound. A voice speaks
-// its native language (LaprdusVoiceInfo.language_code) until
-// laprdus_set_language() asks for another; the chosen language then stays
-// across laprdus_set_voice() calls.
+// The language chooses the text front end (letter-to-sound rules, accent
+// lexicon, letter names) and the number words (tisuća / hiljada / tisoč); the
+// voice chooses the sound. A voice speaks its native language
+// (LaprdusVoiceInfo.language_code) until laprdus_set_language() asks for
+// another; the chosen language then stays across laprdus_set_voice() calls.
+// A voice speaks the languages laprdus_voice_speaks() names; in another one
+// (a recorded voice in Slovenian) the default voice speaks for it until a
+// language it speaks is set again (laprdus_get_speaking_voice()). Recordings
+// loaded without a voice ID (laprdus_init_from_file() and the like) speak
+// every language.
 
 /**
  * Number of languages (5: Croatian, Serbian, Bosnian, Slovenian, Polish).
@@ -465,7 +511,8 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_get_language_info(
 
 /**
  * Set the language spoken by the current voice and by every voice set
- * after it.
+ * after it. A voice that does not speak it keeps its place, and the default
+ * voice speaks for it until a language it speaks is set.
  * @param handle Engine handle.
  * @param language Language tag or name, in any case: "hr", "hr-HR",
  *        "hr_HR", "hrv", "sr", "sr-Latn-RS", "srp", "bs", "bs-BA", "bos",

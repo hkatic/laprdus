@@ -16,9 +16,9 @@
 #define IDC_GROUP_OPTIONS       1003
 #define IDC_GROUP_DICTIONARIES  1004
 
-// Voice controls
-#define IDC_VOICE_LABEL         1010
-#define IDC_VOICE_COMBO         1011
+// The note on the voices (no voice choice since 2026-12-01: SAPI5 programs
+// choose the voice by token)
+#define IDC_VOICE_NOTE          1010
 
 // Speed controls
 #define IDC_SPEED_LABEL         1020
@@ -135,7 +135,6 @@
 // String IDs
 #define IDS_APP_TITLE           1100
 #define IDS_GROUP_VOICE         1101
-#define IDS_VOICE_LABEL         1102
 #define IDS_SPEED_LABEL         1103
 #define IDS_FORCE_SPEED         1104
 #define IDS_PITCH_LABEL         1105
@@ -163,16 +162,7 @@
 #define IDS_SPELLING_SOUNDS     1129
 #define IDS_VOLUME_BOOST        1258
 
-// Voice names for combo box
-// Voice kinds shown after the voice's name in the combo box; the names
-// themselves come from the voice registry
-#define IDS_VOICE_KIND_RECORDED 1130
-#define IDS_VOICE_KIND_CHILD    1131
-#define IDS_VOICE_KIND_GRANDMA  1132
-#define IDS_VOICE_KIND_GRANDPA  1133
-#define IDS_VOICE_KIND_FORMANT  1134
-#define IDS_VOICE_KIND_SINGING  1135
-#define IDS_VOICE_DEFAULT       1136
+// The note on the voices in the main dialog
 #define IDS_VOICE_NOTE          1137
 
 // Test text

@@ -133,10 +133,10 @@ else
     skip "CLI version info not found in help"
 fi
 
-# Test CLI lists voices (every voice with its native language, djedo by its new id)
+# Test CLI lists voices (every voice with its native language and its names, djedo by its new id)
 VOICES="$("${PREFIX}/bin/laprdus" -l 2>&1 || true)"
-if grep -q "^zvonko .*hr-HR" <<<"${VOICES}" && grep -q "^djedo .*sr-RS" <<<"${VOICES}" &&
-    grep -q "^mirsad .*bs-BA" <<<"${VOICES}" && grep -q "Every voice speaks every language" <<<"${VOICES}"; then
+if grep -q "^zvonko .*hr-HR.*Boštjan (sl)" <<<"${VOICES}" && grep -q "^djedo .*sr-RS" <<<"${VOICES}" &&
+    grep -q "^mirsad .*bs-BA" <<<"${VOICES}" && grep -q "A voice speaks the languages it is named in" <<<"${VOICES}"; then
     pass "CLI lists voices"
 else
     fail "CLI failed to list voices"
@@ -227,8 +227,8 @@ else
     fail "Serbian synthesis failed (Vlado)"
 fi
 
-# Test the language option: every voice speaks every language
-for LANG_CODE in hr sr bs sl; do
+# Test the language option: Zvonko speaks every language
+for LANG_CODE in hr sr bs sl pl; do
     if run "${PREFIX}/bin/laprdus" -v zvonko -L "${LANG_CODE}" -o "${TEST_OUTPUT}" "1000" && synthesized; then
         pass "Language ${LANG_CODE} works with -L"
     else

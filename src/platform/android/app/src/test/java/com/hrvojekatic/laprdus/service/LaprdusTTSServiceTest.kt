@@ -17,16 +17,25 @@ import java.util.Locale
  */
 class LaprdusTTSServiceTest {
 
-    /** The registry's 18 voices, as the engine reports them. */
+    /** Croatian, Serbian and Bosnian: the languages of the recorded voices. */
+    private fun recorded(name: String) = mapOf("hr" to name, "sr" to name, "bs" to name)
+
+    /**
+     * The registry's 18 voices, as the engine reports them, with their names
+     * in the languages they speak (2026-12-01).
+     */
     private val VOICES: List<VoiceInfo> = listOf(
-        VoiceInfo("josip", "Josip", "hr-HR", "Male", "Adult", 1.0f, null, false),
-        VoiceInfo("vlado", "Vlado", "sr-RS", "Male", "Adult", 1.0f, null, false),
-        VoiceInfo("detence", "Detence", "hr-HR", "Male", "Child", 1.5f, "josip", false),
-        VoiceInfo("baba", "Baba", "hr-HR", "Female", "Senior", 1.2f, "josip", false),
-        VoiceInfo("djedo", "\u0110edo", "sr-RS", "Male", "Senior", 0.75f, "vlado", false),
-        VoiceInfo("zvonko", "Zvonko", "hr-HR", "Male", "Adult", 1.0f, null, true),
-        VoiceInfo("stojan", "Stojan", "sr-RS", "Male", "Adult", 1.0f, null, true),
-        VoiceInfo("mirsad", "Mirsad", "bs-BA", "Male", "Adult", 1.0f, null, true),
+        VoiceInfo("josip", "Josip", "hr-HR", "Male", "Adult", 1.0f, null, false, recorded("Josip")),
+        VoiceInfo("vlado", "Vlado", "sr-RS", "Male", "Adult", 1.0f, null, false, recorded("Vlado")),
+        VoiceInfo("detence", "Detence", "hr-HR", "Male", "Child", 1.5f, "josip", false, recorded("Detence")),
+        VoiceInfo("baba", "Baba", "hr-HR", "Female", "Senior", 1.2f, "josip", false, recorded("Baba")),
+        VoiceInfo("djedo", "\u0110edo", "sr-RS", "Male", "Senior", 0.75f, "vlado", false, recorded("\u0110edo")),
+        VoiceInfo("zvonko", "Zvonko", "hr-HR", "Male", "Adult", 1.0f, null, true,
+            mapOf("hr" to "Zvonko", "sr" to "Milorad", "bs" to "Senad", "sl" to "Bo\u0161tjan", "pl" to "Janusz")),
+        VoiceInfo("stojan", "Stojan", "sr-RS", "Male", "Adult", 1.0f, null, true,
+            mapOf("hr" to "Kre\u0161imir", "sr" to "Stojan", "bs" to "Enes", "sl" to "Matja\u017e", "pl" to "Franciszek")),
+        VoiceInfo("mirsad", "Mirsad", "bs-BA", "Male", "Adult", 1.0f, null, true,
+            mapOf("hr" to "Ante", "sr" to "Aleksandar", "bs" to "Mirsad", "sl" to "Jernej", "pl" to "Piotr")),
         VoiceInfo("orguljas", "Orgulja\u0161 - Vila Velebita", "hr-HR", "Male", "Adult", 1.0f, "zvonko", true),
         VoiceInfo("dalmacija_klapa", "Dalmacija Klapa", "hr-HR", "Male", "Adult", 1.0f, "zvonko", true),
         VoiceInfo("trubac", "Truba\u010d - Kre\u0107e se la\u0111a francuska", "sr-RS", "Male", "Adult", 1.0f, "stojan", true),
@@ -212,19 +221,53 @@ class LaprdusTTSServiceTest {
     // ==========================================================================
 
     @Test
-    fun `there is one system voice per voice and language`() {
+    fun `there is one system voice per voice and language it speaks`() {
         val names = VoiceName.all(VOICES).map { it.name }
-        assertEquals(VOICES.size * 5, names.size)
-        assertEquals(90, names.size)
+        // 18 voices in Croatian, Serbian and Bosnian, 13 in Slovenian and
+        // in Polish
+        assertEquals(80, names.size)
         assertTrue("zvonko-hr" in names)
         assertTrue("zvonko-sr" in names)
         assertTrue("zvonko-bs" in names)
         assertTrue("djedo-sr" in names)
         assertTrue("lika_velebit-bs" in names)
         assertTrue("zvonko-sl" in names)
+        assertTrue("dalmacija_klapa-sl" in names)
+        assertFalse("josip-sl" in names)
+        assertFalse("djedo-sl" in names)
         assertTrue("zvonko-pl" in names)
-        assertTrue("djedo-pl" in names)
+        assertTrue("dalmacija_klapa-pl" in names)
+        assertFalse("josip-pl" in names)
+        assertFalse("djedo-pl" in names)
         assertEquals("no duplicates", names.size, names.toSet().size)
+    }
+
+    @Test
+    fun `a voice is named in each language it speaks`() {
+        val stojan = VOICES.first { it.id == "stojan" }
+        assertEquals("Kre\u0161imir", stojan.nameIn("hr"))
+        assertEquals("Stojan", stojan.nameIn("sr"))
+        val josip = VOICES.first { it.id == "josip" }
+        assertTrue(josip.speaks("bs"))
+        assertFalse(josip.speaks("sl"))
+        val klapa = VOICES.first { it.id == "dalmacija_klapa" }
+        assertTrue(klapa.speaks("sl"))
+        assertEquals("Dalmacija Klapa", klapa.nameIn("sl"))
+        // Polish (2026-12-01): Janusz, Franciszek, Piotr; not the recorded voices
+        assertEquals("Janusz", VOICES.first { it.id == "zvonko" }.nameIn("pl"))
+        assertEquals("Franciszek", stojan.nameIn("pl"))
+        assertFalse(josip.speaks("pl"))
+        assertTrue(klapa.speaks("pl"))
+    }
+
+    @Test
+    fun `a saved name of a voice in a language it does not speak is the default voice`() {
+        // An app may have saved josip-sl before 2026-12-01
+        assertEquals(VoiceName("zvonko", "sl"), VoiceName.parse("josip-sl", VOICES))
+        assertEquals(VoiceName("zvonko", "sl"), VoiceName.parse("djed-sl", VOICES))
+        // ... and djedo-pl, josip-pl, which the first Polish test builds offered
+        assertEquals(VoiceName("zvonko", "pl"), VoiceName.parse("djedo-pl", VOICES))
+        assertEquals(VoiceName("zvonko", "pl"), VoiceName.parse("josip-pl", VOICES))
     }
 
     @Test
@@ -281,7 +324,9 @@ class LaprdusTTSServiceTest {
         assertEquals("zvonko-pl", selection.defaultVoiceNameFor("en", "pl"))
 
         selection.setConfiguredVoice("josip")
-        assertEquals("josip-sr", selection.defaultVoiceNameFor("sr"))
+        assertEquals("josip-sr", selection.defaultVoiceNameFor("sr", voices = VOICES))
+        // Josip does not speak Slovenian: the default voice does
+        assertEquals("zvonko-sl", selection.defaultVoiceNameFor("sl", voices = VOICES))
     }
 
     @Test

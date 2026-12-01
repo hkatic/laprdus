@@ -1,15 +1,25 @@
 // VoiceCatalog.swift - Voice and language lists sourced from the native engine.
 //
-// Every voice speaks every language: the language (Croatian, Serbian,
-// Bosnian, Slovenian, Polish) is chosen separately from the voice, and a voice's
-// languageCode is only its native language, spoken when nothing else was asked for.
+// The language (Croatian, Serbian, Bosnian, Slovenian, Polish) is chosen
+// separately from the voice, and a voice's languageCode is only its native
+// language, spoken when nothing else was asked for. A voice speaks the
+// languages it has a name in (2026-12-01): Zvonko, Stojan and Mirsad every
+// language under a name of each (Stojan is Krešimir in Croatian, Zvonko
+// Boštjan in Slovenian and Janusz in Polish), the singing voices every
+// language, Josip, Vlado, Detence, Baba and Đedo Croatian, Serbian and
+// Bosnian.
 
 import Foundation
 
 struct Voice: Identifiable, Hashable {
     let id: String
-    /// Name from the registry, shown as it is: "Josip", "Đedo", "Dalmacija Klapa".
+    /// Name in the native language, from the registry: "Josip", "Đedo",
+    /// "Dalmacija Klapa", "Stojan". name(in:) gives it in another.
     let displayName: String
+    /// The names in the languages the voice speaks, by short code ("hr" to
+    /// "Krešimir"; laprdus_get_voice_name). Empty: every language, under
+    /// displayName.
+    var names: [String: String] = [:]
     /// Native language ("hr-HR", "sr-RS", "bs-BA", "sl-SI" or "pl-PL").
     let languageCode: String
     let gender: String
@@ -49,9 +59,19 @@ struct Voice: Identifiable, Hashable {
     /// platform.
     var localizedName: String { displayName }
 
+    /// Whether the voice speaks a language.
+    func speaks(_ language: Language) -> Bool {
+        names.isEmpty || names[language.shortCode] != nil
+    }
+
+    /// The voice's name in a language: "Krešimir" for stojan in Croatian.
+    func name(in language: Language) -> String {
+        names[language.shortCode] ?? displayName
+    }
+
     /// Secondary line: "Male, Adult, Formant voice" (localized). The language
-    /// is not part of it: every voice speaks the language chosen in the
-    /// Language setting.
+    /// is not part of it: the list shows the voices of the language chosen
+    /// in the Language setting.
     var localizedDetails: String {
         let localizedGender = gender == "Female"
             ? String(localized: "Female")
@@ -74,7 +94,7 @@ struct Voice: Identifiable, Hashable {
     }
 }
 
-/// One of the languages every voice speaks.
+/// One of the languages of the engine.
 struct Language: Identifiable, Hashable {
     /// BCP-47 code: "hr-HR", "sr-RS", "bs-BA", "sl-SI", "pl-PL". Stored in the settings.
     let code: String
@@ -171,9 +191,17 @@ enum VoiceCatalog {
         for index in 0..<laprdus_get_voice_count() {
             var info = LaprdusVoiceInfo()
             guard laprdus_get_voice_info(index, &info) == LAPRDUS_OK else { continue }
+            let id = info.id.map { String(cString: $0) } ?? ""
+            var names: [String: String] = [:]
+            for language in Language.all {
+                if let name = laprdus_get_voice_name(id, language.shortCode) {
+                    names[language.shortCode] = String(cString: name)
+                }
+            }
             voices.append(Voice(
-                id: info.id.map { String(cString: $0) } ?? "",
+                id: id,
                 displayName: info.display_name.map { String(cString: $0) } ?? "",
+                names: names,
                 languageCode: info.language_code.map { String(cString: $0) } ?? "hr-HR",
                 gender: info.gender.map { String(cString: $0) } ?? "Male",
                 age: info.age.map { String(cString: $0) } ?? "Adult",
@@ -190,6 +218,11 @@ enum VoiceCatalog {
     static func voice(withID id: String) -> Voice? {
         let canonical = canonicalVoiceID(id)
         return all.first { $0.id == canonical }
+    }
+
+    /// The voices of a language, in registry order.
+    static func voices(for language: Language) -> [Voice] {
+        all.filter { $0.speaks(language) }
     }
 
     /// Ids renamed in 2.0. Saved settings and old system voice identifiers
@@ -250,12 +283,13 @@ enum VoiceCatalog {
 
     // MARK: System voices
 
-    /// The system voices: every voice in every language, grouped by
-    /// language (all voices in Croatian, then in Serbian, Bosnian, Slovenian
-    /// and Polish).
+    /// The system voices: every voice in every language it speaks, grouped
+    /// by language (the voices of Croatian, then of Serbian, Bosnian,
+    /// Slovenian and Polish): 80, the recorded voices not in Slovenian and
+    /// Polish.
     static let providerVoices: [ProviderVoice] = {
         Language.all.flatMap { language in
-            all.map { ProviderVoice(voice: $0, language: language) }
+            voices(for: language).map { ProviderVoice(voice: $0, language: language) }
         }
     }()
 
@@ -263,13 +297,18 @@ enum VoiceCatalog {
     /// identifier carries both ("com.hrvojekatic.laprdus.zvonko.sr"); one
     /// from before 2.0 names the voice alone, which then speaks its native
     /// language; an old voice id in either is mapped to the renamed voice.
-    /// Nil for an identifier that is not one of ours.
+    /// A voice in a language it does not speak ("...josip.sl", which a host
+    /// may have kept from before 2026-12-01) is the default voice in that
+    /// language. Nil for an identifier that is not one of ours.
     static func providerVoice(forIdentifier identifier: String) -> ProviderVoice? {
         guard identifier.hasPrefix(providerIdentifierPrefix) else { return nil }
         let rest = identifier.dropFirst(providerIdentifierPrefix.count)
         if let dot = rest.lastIndex(of: "."),
            let language = Language.language(matching: String(rest[rest.index(after: dot)...])),
            let voice = voice(withID: String(rest[..<dot])) {
+            if !voice.speaks(language), let standIn = self.voice(withID: defaultVoiceID) {
+                return ProviderVoice(voice: standIn, language: language)
+            }
             return ProviderVoice(voice: voice, language: language)
         }
         if let voice = voice(withID: String(rest)),

@@ -62,10 +62,15 @@ class SettingsScreenAccessibilityTest {
 
     private val locale get() = rule.activity.resources.configuration.locales[0]
 
+    // With their names in the languages they speak (2026-12-01): Zvonko is
+    // Boštjan in Slovenian, which the recorded voices do not speak
     private val voices = listOf(
-        VoiceInfo("zvonko", "Zvonko", "hr-HR", "Male", "Adult", 1.0f, isFormant = true),
-        VoiceInfo("josip", "Josip", "hr-HR", "Male", "Adult", 1.0f),
-        VoiceInfo("vlado", "Vlado", "sr-RS", "Male", "Adult", 1.0f),
+        VoiceInfo("zvonko", "Zvonko", "hr-HR", "Male", "Adult", 1.0f, isFormant = true,
+            names = mapOf("hr" to "Zvonko", "sr" to "Milorad", "bs" to "Senad", "sl" to "Boštjan", "pl" to "Janusz")),
+        VoiceInfo("josip", "Josip", "hr-HR", "Male", "Adult", 1.0f,
+            names = mapOf("hr" to "Josip", "sr" to "Josip", "bs" to "Josip")),
+        VoiceInfo("vlado", "Vlado", "sr-RS", "Male", "Adult", 1.0f,
+            names = mapOf("hr" to "Vlado", "sr" to "Vlado", "bs" to "Vlado")),
     )
 
     private val state = SettingsUiState(
@@ -348,6 +353,23 @@ class SettingsScreenAccessibilityTest {
             .performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(listOf("voice vlado"), actions.calls)
         rule.onNode(isDialog()).assertDoesNotExist()
+    }
+
+    @Test
+    fun voiceList_followsTheLanguageSpoken() {
+        show(systemLanguage = "sl")
+        rule.onNode(hasTexts(s(R.string.voice_label), "Boštjan")).assert(isControl)
+            .performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitUntil(5_000) { rule.onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(hasText("Boštjan") and isSelectable()).assertIsSelected()
+        rule.onNode(hasText("Josip") and isSelectable()).assertDoesNotExist()
+    }
+
+    @Test
+    fun voiceRow_ofAVoiceThatDoesNotSpeakTheLanguage_namesTheVoiceThatDoes() {
+        show(uiState = state.copy(selectedVoiceId = "josip"), systemLanguage = "sl")
+        rule.onNode(hasTexts(s(R.string.voice_label), s(R.string.voice_stood_in, "Josip", "Boštjan")))
+            .assert(isControl)
     }
 
     @Test

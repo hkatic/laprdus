@@ -23,9 +23,10 @@ Description: Croatian/Serbian/Bosnian/Slovenian/Polish Text-to-Speech Engine
  from pre-recorded phoneme samples.
  .
  Features:
-  * Voices: Josip, Vlado, Detence, Baba, Đedo, Zvonko (default), Stojan,
-    Mirsad and ten singing voices; every voice speaks Croatian, Serbian,
-    Bosnian, Slovenian and Polish
+  * Voices: Zvonko (default), Stojan and Mirsad, named in each language,
+    speak Croatian, Serbian, Bosnian, Slovenian and Polish; Josip, Vlado,
+    Detence, Baba and Đedo speak Croatian, Serbian and Bosnian; ten singing
+    voices
   * Speech Dispatcher integration for use with Orca screen reader
   * Command-line utility for terminal-based speech synthesis
   * Adjustable speech rate, pitch, and volume

@@ -265,6 +265,51 @@ class SynthDriver:
     def __init__(self):
         pass
 
+    # NVDA's AutoPropertyObject: synth.voice = x calls _set_voice(x), and
+    # synth.voice calls _get_voice()
+    def __getattr__(self, name):
+        getter = None if name.startswith("_") else getattr(type(self), "_get_" + name, None)
+        if getter is None:
+            raise AttributeError(name)
+        return getter(self)
+
+    def __setattr__(self, name, value):
+        setter = None if name.startswith("_") else getattr(type(self), "_set_" + name, None)
+        if setter is None:
+            object.__setattr__(self, name, value)
+        else:
+            setter(self, value)
+
+    def loadSettings(self, onlyChanged=False):
+        """What NVDA's SynthDriver.loadSettings does: the voice first, through
+        changeVoice, then the other settings in their order."""
+        c = config.conf["speech"][self.name]
+        voice = c.get("voice")
+        try:
+            changeVoice(self, voice)
+        except Exception:
+            c["voice"] = self.voice
+            changeVoice(self, self.voice)
+        for setting in self.supportedSettings:
+            setting_id = getattr(setting, "id", setting)
+            if setting_id != "voice" and setting_id in c:
+                setattr(self, setting_id, c[setting_id])
+
+
+# The voices changeVoice switched to, and the names NVDA's voice dictionary
+# took (speechDictHandler.loadVoiceDict names the file after the voice's
+# name, indexing availableVoices by the voice in use)
+CHANGED_VOICES = []
+
+
+def changeVoice(synth, voice):
+    """NVDA's synthDriverHandler.changeVoice."""
+    if voice:
+        synth.voice = voice
+    if globalVars.settingsRing is not None:
+        globalVars.settingsRing.updateSupportedSettings(synth)
+    CHANGED_VOICES.append((synth.voice, synth.availableVoices[synth.voice].displayName))
+
 
 # The synthesizer NVDA speaks with: set by a test
 CURRENT_SYNTH = [None]
@@ -275,7 +320,24 @@ sdh.VoiceInfo = VoiceInfo
 sdh.synthIndexReached = synthIndexReached
 sdh.synthDoneSpeaking = synthDoneSpeaking
 sdh.getSynth = lambda: CURRENT_SYNTH[0]
+sdh.changeVoice = changeVoice
 sys.modules["synthDriverHandler"] = sdh
+
+
+# --- globalVars: the synth settings ring
+class SettingsRing:
+    """Records the voice names it is given (it caches them, as NVDA's does)."""
+
+    def __init__(self):
+        self.voices = []
+
+    def updateSupportedSettings(self, synth):
+        self.voices.append([voice.displayName for voice in synth.availableVoices.values()])
+
+
+globalVars = types.ModuleType("globalVars")
+globalVars.settingsRing = None
+sys.modules["globalVars"] = globalVars
 
 # --- globalPluginHandler, gui and wx: what the global plugin touches
 gph = types.ModuleType("globalPluginHandler")
@@ -293,7 +355,20 @@ gph.GlobalPlugin = GlobalPlugin
 sys.modules["globalPluginHandler"] = gph
 
 wx = types.ModuleType("wx")
-wx.CallAfter = lambda function, *a, **k: None
+# wx.CallAfter queues the call; run_gui() runs what is queued
+GUI_CALLS = []
+wx.CallAfter = lambda function, *a, **k: GUI_CALLS.append((function, a, k))
+
+
+def run_gui():
+    while GUI_CALLS:
+        function, a, k = GUI_CALLS.pop(0)
+        function(*a, **k)
+
+
+# Top-level windows (wx.GetTopLevelWindows), each a Window with children
+WINDOWS = []
+wx.GetTopLevelWindows = lambda: list(WINDOWS)
 wx.ID_ANY = -1
 wx.EVT_MENU = object()
 wx.OK = 4
@@ -302,6 +377,60 @@ sys.modules["wx"] = wx
 gui = types.ModuleType("gui")
 gui.messageBox = lambda *a, **k: None
 sys.modules["gui"] = gui
+
+
+class Window:
+    """A wx window: false once destroyed, with children."""
+
+    def __init__(self, *children):
+        self.children = list(children)
+        self.destroyed = False
+
+    def __bool__(self):
+        return not self.destroyed
+
+    def GetChildren(self):
+        if self.destroyed:
+            raise RuntimeError("wrapped C/C++ object has been deleted")
+        return list(self.children)
+
+
+class Choice:
+    """A wx.Choice: items and a selection."""
+
+    def __init__(self, items):
+        self.items, self.selection = list(items), -1
+
+    def Set(self, items):
+        self.items = list(items)
+
+    def SetSelection(self, index):
+        self.selection = index
+
+    def GetStringSelection(self):
+        return self.items[self.selection] if 0 <= self.selection < len(self.items) else ""
+
+
+class VoiceSettingsPanel(Window):
+    """NVDA's voice settings panel as _makeStringSettingControl leaves it:
+    the voices it listed (_voices) and their wx.Choice (voiceList)."""
+
+    def __init__(self, synth):
+        Window.__init__(self)
+        self.synth = synth
+        self._voices = list(synth.availableVoices.values())
+        self.voiceList = Choice([voice.displayName for voice in self._voices])
+        ids = [voice.id for voice in self._voices]
+        self.voiceList.SetSelection(ids.index(synth.voice) if synth.voice in ids else -1)
+
+    def getSettings(self):
+        return self.synth
+
+
+settingsDialogs = types.ModuleType("gui.settingsDialogs")
+settingsDialogs.VoiceSettingsPanel = VoiceSettingsPanel
+gui.settingsDialogs = settingsDialogs
+sys.modules["gui.settingsDialogs"] = settingsDialogs
 
 # --- autoSettingsUtils
 ds = types.ModuleType("autoSettingsUtils.driverSetting")

@@ -13,6 +13,8 @@
     <string name="stop_button">Zaustavi</string>
     <string name="loading">Učitavanje…</string>
     <string name="select_voice">Izaberite glas</string>
+    <!-- The saved voice does not speak the language spoken (Josip, Slovenian): the voice that speaks for it -->
+    <string name="voice_stood_in">%1$s (na ovom jeziku: %2$s)</string>
     <string name="language_label">Jezik</string>
 
     <!-- Language names -->

@@ -33,10 +33,15 @@
 					     so without this an update keeps serving old names.
 					     The value is major << 16 | minor << 8 | patch
 					     (131072 = 2.0.0; 131073 = 2.0.1: one system
-					     voice per voice and language, 72 in all;
-					     131328 = 2.1.0: Polish, 90 in all). -->
+					     voice per voice and language, 72 in all; 131074 =
+					     2.0.2: one per voice and language it speaks, 67,
+					     named in that language, 2026-12-01; 131328 = 2.1.0:
+					     Polish, 90 in all, on the Polish branch before the
+					     merge; 131329 = 2.1.1: both together, one per voice
+					     and language it speaks, 80, Polish named Janusz,
+					     Franciszek, Piotr, above both earlier values). -->
 					<key>version</key>
-					<integer>131328</integer>
+					<integer>131329</integer>
 				</dict>
 			</array>
 		</dict>

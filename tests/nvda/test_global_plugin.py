@@ -73,10 +73,11 @@ class Synth:
         self.availableVoices = dict((v.id, v) for v in voices)
 
 
-LAPRDUS_SL = S.VoiceInfo(r"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian",
-                         "Laprdus Slovenian", "sl_SI")
-LAPRDUS_HR = S.VoiceInfo(r"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian",
-                         "Laprdus Croatian", "hr_HR")
+# The voices of the SAPI5 installer since 2026-12-01: one per voice and language
+LAPRDUS_SL = S.VoiceInfo(r"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices\Tokens\Laprdus_400_sl_zvonko",
+                         "Laprdus Boštjan - Slovenian", "sl_SI")
+LAPRDUS_HR = S.VoiceInfo(r"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices\Tokens\Laprdus_100_hr_zvonko",
+                         "Laprdus Zvonko - Croatian", "hr_HR")
 # Another vendor's voices
 OTHER_EN = S.VoiceInfo(r"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices\Tokens\OtherEnglish",
                        "Another English voice", "en_US")

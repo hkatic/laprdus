@@ -107,6 +107,11 @@ impl Engine {
         text(unsafe { laprdus_get_language(self.0) })
     }
 
+    fn speaking_voice(&self) -> Option<String> {
+        // SAFETY: a live handle.
+        optional(unsafe { laprdus_get_speaking_voice(self.0) })
+    }
+
     /// Takes over the audio of a synthesis call: checks the format and frees
     /// the buffer.
     fn take(count: i32, samples: *mut i16, format: &LaprdusAudioFormat) -> Vec<i16> {
@@ -198,6 +203,29 @@ fn voice_info_by_id(id: Option<&str>) -> Result<LaprdusVoiceInfo, LaprdusError> 
 fn default_voice() -> String {
     // SAFETY: no arguments.
     text(unsafe { laprdus_get_default_voice() })
+}
+
+/// `None` stands for NULL, in and out.
+fn voice_name(id: Option<&str>, language: Option<&str>) -> Option<String> {
+    let (id, language) = (id.map(c), language.map(c));
+    // SAFETY: C strings or NULL.
+    optional(unsafe {
+        laprdus_get_voice_name(
+            id.as_ref().map_or(null(), |id| id.as_ptr()),
+            language.as_ref().map_or(null(), |language| language.as_ptr()),
+        )
+    })
+}
+
+fn voice_speaks(id: Option<&str>, language: Option<&str>) -> c_int {
+    let (id, language) = (id.map(c), language.map(c));
+    // SAFETY: C strings or NULL.
+    unsafe {
+        laprdus_voice_speaks(
+            id.as_ref().map_or(null(), |id| id.as_ptr()),
+            language.as_ref().map_or(null(), |language| language.as_ptr()),
+        )
+    }
 }
 
 // =============================================================================
@@ -503,7 +531,8 @@ fn the_five_languages_are_listed_and_zvonko_is_the_default_voice() {
     }
 
     // Every voice's native language is one of the first four: no voice is
-    // natively Slovenian or Polish, and every voice speaks them when asked
+    // natively Slovenian or Polish; the formant voices and the singing
+    // presets speak them when asked
     // SAFETY: no arguments.
     for i in 0..unsafe { laprdus_get_voice_count() } {
         let code = text(voice_info(i).expect("a voice").language_code);
@@ -551,6 +580,81 @@ fn the_language_is_chosen_by_a_tag() {
         assert_eq!(laprdus_set_language(null_mut(), c"hr".as_ptr()), LAPRDUS_ERROR_INVALID_HANDLE);
         assert!(laprdus_get_language(null_mut()).is_null());
     }
+}
+
+/// The maintainer's request of 2026-12-01: the formant voices are named in
+/// each language (in Polish Janusz, Franciszek, Piotr), the recorded voices
+/// speak Croatian, Serbian and Bosnian.
+#[test]
+fn a_voice_has_a_name_in_each_language_it_speaks() {
+    for (id, names) in [
+        ("zvonko", ["Zvonko", "Milorad", "Senad", "Boštjan", "Janusz"]),
+        ("stojan", ["Krešimir", "Stojan", "Enes", "Matjaž", "Franciszek"]),
+        ("mirsad", ["Ante", "Aleksandar", "Mirsad", "Jernej", "Piotr"]),
+    ] {
+        for (tag, name) in ["hr", "sr-RS", "bosanski", "sl", "polski"].into_iter().zip(names) {
+            assert_eq!(voice_name(Some(id), Some(tag)).as_deref(), Some(name), "{id} {tag}");
+            assert_eq!(voice_speaks(Some(id), Some(tag)), 1, "{id} {tag}");
+        }
+    }
+    // The native name for NULL or "", as LaprdusVoiceInfo.display_name
+    assert_eq!(voice_name(Some("stojan"), None).as_deref(), Some("Stojan"));
+    assert_eq!(voice_name(Some("mirsad"), Some("")).as_deref(), Some("Mirsad"));
+    // The recorded voices: one name, and not in Slovenian or Polish; old ids
+    // are accepted
+    for id in ["josip", "vlado", "detence", "baba", "djed"] {
+        assert_eq!(voice_speaks(Some(id), Some("bs")), 1, "{id}");
+        assert_eq!(voice_speaks(Some(id), Some("sl-SI")), 0, "{id}");
+        assert_eq!(voice_name(Some(id), Some("sl")), None, "{id}");
+        assert_eq!(voice_speaks(Some(id), Some("pl-PL")), 0, "{id}");
+        assert_eq!(voice_name(Some(id), Some("pl")), None, "{id}");
+    }
+    assert_eq!(voice_name(Some("djed"), Some("hr")).as_deref(), Some("Đedo"));
+    // The singing presets: every language, one name
+    assert_eq!(voice_name(Some("klapa"), Some("sl")).as_deref(), Some("Dalmacija Klapa"));
+    assert_eq!(voice_name(Some("klapa"), Some("pl")).as_deref(), Some("Dalmacija Klapa"));
+    // Unknown voices and languages, and NULL
+    assert_eq!(voice_name(Some("nobody"), Some("hr")), None);
+    assert_eq!(voice_name(Some("zvonko"), Some("de")), None);
+    assert_eq!(voice_name(None, Some("hr")), None);
+    for (id, tag) in
+        [(None, Some("hr")), (Some("zvonko"), None), (Some("nobody"), Some("hr")), (Some("zvonko"), Some("xx"))]
+    {
+        assert_eq!(voice_speaks(id, tag), LAPRDUS_ERROR_INVALID_PARAMETER, "{id:?} {tag:?}");
+    }
+}
+
+/// A recorded voice keeps its place in a language it does not speak:
+/// Zvonko speaks for it, and it speaks again with a language it speaks.
+#[test]
+fn zvonko_speaks_for_a_voice_in_a_language_it_does_not_speak() {
+    let text = "Dober dan, kako ste?";
+    let zvonko = Engine::formant("zvonko");
+    assert_eq!(zvonko.set_language(Some("sl")), LAPRDUS_OK);
+    let slovenian = zvonko.speak(text);
+    assert!(!slovenian.is_empty());
+
+    let josip = Engine::new();
+    assert_eq!(josip.set_voice("josip", &data_dir()), LAPRDUS_OK);
+    let croatian = josip.speak(text);
+    assert_eq!(josip.speaking_voice().as_deref(), Some("josip"));
+    assert_eq!(josip.set_language(Some("sl")), LAPRDUS_OK);
+    assert_eq!((josip.voice(), josip.language()), ("josip".to_owned(), "sl-SI".to_owned()));
+    assert_eq!(josip.speaking_voice().as_deref(), Some("zvonko"));
+    assert!(josip.speak(text) == slovenian);
+    assert_eq!(josip.set_language(Some("hr")), LAPRDUS_OK);
+    assert_eq!(josip.speaking_voice().as_deref(), Some("josip"));
+    assert!(josip.speak(text) == croatian);
+    // And in Polish
+    let polish_text = "Dzień dobry, jak się masz?";
+    assert_eq!(zvonko.set_language(Some("pl")), LAPRDUS_OK);
+    let polish = zvonko.speak(polish_text);
+    assert_eq!(josip.set_language(Some("pl")), LAPRDUS_OK);
+    assert_eq!(josip.speaking_voice().as_deref(), Some("zvonko"));
+    assert!(!polish.is_empty() && josip.speak(polish_text) == polish);
+    // SAFETY: a NULL handle is what the call is asked to refuse.
+    assert!(unsafe { laprdus_get_speaking_voice(null_mut()) }.is_null());
+    assert_eq!(Engine::new().speaking_voice(), None);
 }
 
 /// A chosen language stays across voice changes until it is cleared: NULL

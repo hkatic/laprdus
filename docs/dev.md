@@ -263,12 +263,22 @@ pub struct PauseSettings {
 
 Manages voice definitions including physical, derived and formant voices.
 
-**Voices and languages are separate.** Every voice speaks every language
-(Croatian `hr-HR`, Serbian `sr-RS`, Bosnian `bs-BA`, Slovenian `sl-SI`); the registry's
-`language` of a voice is only its *native* language, spoken when the host
-asks for nothing else. `Engine::set_language()` switches the language of
-any voice (letter-to-sound rules, accent lexicon, letter names, number
-words), `Engine::language()` reports it. The default voice is
+**Voices and languages are separate.** The language (Croatian `hr-HR`,
+Serbian `sr-RS`, Bosnian `bs-BA`, Slovenian `sl-SI`) is chosen apart from the
+voice; the registry's `language` of a voice is only its *native* language,
+spoken when the host asks for nothing else. A voice speaks the languages it
+has a name in (the maintainer's request of 2026-12-01): the formant voices
+every language under a name of each (`Voice::names`; zvonko is Zvonko,
+Milorad, Senad, Boštjan; stojan Krešimir, Stojan, Enes, Matjaž; mirsad Ante,
+Aleksandar, Mirsad, Jernej), the singing presets every language under one
+name, the recorded voices Croatian, Serbian and Bosnian (`Voice::languages`).
+`Voice::speaks()`, `Voice::name_in()` and `voice::voices_for()` answer for a
+host. `Engine::set_language()` switches the language (letter-to-sound rules,
+accent lexicon, letter names, number words) and never fails: where the voice
+in use does not speak it, Zvonko (`voice::stand_in()`) speaks for it until a
+language it speaks is chosen again (`Engine::speaking_voice()`; the
+recordings stay loaded, a derived voice's base pitch does not apply to
+Zvonko). `Engine::language()` reports the language. The default voice is
 `voice::default_voice()` (`DEFAULT_VOICE_ID`) = `zvonko`, for every language and
 platform. The registry order below is part of the contract: code and saved
 settings rely on the index of the first five.
@@ -328,9 +338,10 @@ saved id against the voice list should normalize it first.
 ```c
 typedef struct LaprdusVoiceInfo {
     const char* id;              // Plain ASCII: "josip", "djedo", "lika_velebit"
-    const char* display_name;    // Shown to the user: "Josip", "Đedo", "Dalmacija Klapa"
+    const char* display_name;    // Name in the native language: "Josip", "Đedo", "Dalmacija Klapa", "Stojan"
+                                 // (another language: laprdus_get_voice_name)
     const char* language_code;   // Native language: "hr-HR", "sr-RS" or "bs-BA" (no voice is natively Slovenian)
-                                 // (every voice speaks all three; see laprdus_set_language)
+                                 // (the languages it speaks: laprdus_voice_speaks)
     uint16_t language_lcid;      // Windows LCID of the native language: 0x041A, 0x081A, 0x141A
     const char* gender;          // "Male" or "Female"
     const char* age;             // "Child", "Adult", or "Senior"
@@ -496,8 +507,13 @@ LaprdusError laprdus_set_voice(handle, voice_id, data_directory);  // old ids ac
 LaprdusError laprdus_load_dictionary(handle, path);
 const char* laprdus_get_default_voice(void);                       // "zvonko"
 
-// Language (every voice speaks every language; see below)
-uint32_t laprdus_get_language_count(void);                         // 3
+// Voices by language (2026-12-01)
+const char* laprdus_get_voice_name(voice_id, language);            // "Krešimir" for ("stojan", "hr"); NULL where not spoken
+int laprdus_voice_speaks(voice_id, language);                      // 1, 0, or LAPRDUS_ERROR_INVALID_PARAMETER
+const char* laprdus_get_speaking_voice(handle);                    // "zvonko" while Zvonko speaks for Josip in sl
+
+// Language (see below)
+uint32_t laprdus_get_language_count(void);                         // 4
 LaprdusError laprdus_get_language_info(index, &info);              // LaprdusLanguageInfo: code, short_code, lcid, english_name, native_name
 LaprdusError laprdus_set_language(handle, "sr");                   // "hr", "hr-HR", "hr_HR", "hrv", "sr-Latn-RS", "srp", "bs", "bos", "Croatian", "hrvatski"...
 const char* laprdus_get_language(handle);                          // "hr-HR" | "sr-RS" | "bs-BA" | "sl-SI"
@@ -529,7 +545,8 @@ float laprdus_get_nominal_wpm(voice_id);                    // words/min at spee
 front end (letter-to-sound rules, accent lexicon, letter names when
 spelling) and the number words (*tisuća* / *milijun* for hr, *hiljada* /
 *milion* / *dvesta* for sr, *hiljada* / *milion* / *dvjesto* for bs), for
-every voice, Josip and Vlado included. A voice speaks its native language
+every voice; in a language the voice does not speak (Josip in Slovenian)
+Zvonko speaks for it. A voice speaks its native language
 (`LaprdusVoiceInfo.language_code`) until `laprdus_set_language()` asks for
 another; the chosen language then sticks across later `laprdus_set_voice()`
 calls ("set the language once, switch voices freely"). `NULL` or `""`
@@ -665,7 +682,8 @@ targets do; Windows 7 SP1, 8 and 8.1 get a build of their own
 (`cargo xtask windows-legacy`, `src/platform/windows/legacy/README.md`).
 
 **Files:**
-- `src/lib.rs` - ISpTTSEngine implementation, the class factory, `DllRegisterServer` (registers the COM class; the voice tokens are the installer's)
+- `src/lib.rs` - ISpTTSEngine implementation, the class factory, `DllRegisterServer` (registers the COM class and the voice tokens)
+- `src/tokens.rs` - the voice tokens: their table and their registration
 - `laprdus_sapi5.rc`, `build.rs` - version resource, embedded with `embed-resource`
 
 The DLL also exports the C API (`laprdus_*`), which the NVDA add-on loads it for.
@@ -676,19 +694,27 @@ The DLL also exports the C API (`laprdus_*`), which the NVDA add-on loads it for
 - Single CLSID with registry virtualization
 
 **Voice Enumeration:**
-Three voice tokens, one per language, instead of one per Laprdus voice:
-- "Laprdus Croatian" - LCID 0x041A (hr-HR)
-- "Laprdus Serbian" - LCID 0x081A (sr-RS)
-- "Laprdus Bosnian" - LCID 0x141A (bs-BA)
-- "Laprdus Slovenian" - LCID 0x0424 (sl-SI)
-
-The token sets the language (`Engine::set_language()`); the voice comes
-from `settings.json` (`voice.default`, empty = `zvonko`, old ids accepted),
-so all three tokens speak with the voice chosen in the Laprdus
-Configurator. There is no language key in `settings.json`: the host chooses
-the language. The installer removes the per-voice tokens of earlier
-versions on install, upgrade and repair and re-registers the three language
-tokens.
+One voice token for every voice in every language it speaks (since
+2026-12-01; four language tokens "Laprdus Croatian" ... before, one per
+voice before that), named "Laprdus <name> - <language>": "Laprdus Zvonko -
+Croatian", "Laprdus Krešimir - Croatian", "Laprdus Boštjan - Slovenian",
+"Laprdus Đedo - Serbian"; 18 in Croatian, Serbian and Bosnian, 13 in
+Slovenian, 67 in all. `DllRegisterServer` writes them (`src/tokens.rs`),
+in the registry view of its own architecture, after removing every other
+token of the class; `DllUnregisterServer` removes them; the installer
+registers both libraries (`regserver`). A token's key is
+`Laprdus_<language number><rank>_<code>_<id>` (`Laprdus_100_hr_zvonko`,
+`Laprdus_107_hr_stojan`), the default voice ranked first in its language
+and marked `VendorPreferred`; hosts save the key, so the scheme stays.
+Each token has `VoiceId` and `Language`, and `Attributes` with `Name`, the
+LCID, `Gender`, `Age` (Baba Female Senior, Detence Child, Đedo Senior)
+and `Vendor` Laprdus. The token chooses the voice and the language; a
+`<lang>` tag of a language the voice does not speak, where SAPI keeps the
+voice, is spoken by Zvonko (the engine's stand-in). `settings.json`'s
+`voice.default` is the command-line program's alone. The installer
+removes the tokens of earlier versions on install, upgrade and repair and
+moves a Windows default voice that was a language token to Zvonko's token
+of that language.
 
 ### 4.3 NVDA Addon (`src/platform/windows/nvda/`)
 
@@ -702,7 +728,7 @@ Python-based synthesizer driver for NVDA screen reader.
 **Features:**
 - NVDA's rate and pitch sliders scale `speech.speed` and `speech.pitch` from settings.json (unless forced); rate boost multiplies every slider position by 3 through the engine's acceleration (`speech.acceleration` is not used), as other synthesizers' rate boost does
 - NVDA's inflection slider sets the inflection level (0-100 → 0.0-1.0) and keeps inflection enabled; `speech.inflection` and `speech.inflection_level` from settings.json are not used under NVDA
-- A separate **Language** setting (NVDA's standard `LanguageSetting`: hr, sr, bs; default from NVDA's UI language, else hr); the voice list shows all 18 voices by registry `display_name` for any language, and the default voice is `zvonko`. NVDA's automatic language switching (`LangChangeCommand`) switches among hr/sr/bs and ignores other languages
+- A separate **Language** setting (NVDA's standard `LanguageSetting`: hr, sr, bs, sl; default from NVDA's UI language, else hr); the voice list shows the voices of that language under their names in it (`laprdus_get_voice_name`; 18 in hr, sr, bs, 13 in sl) and is renewed at once in an open voice settings panel and the settings ring when the language changes; a language the voice does not speak switches it to `zvonko`, the default voice. NVDA's automatic language switching (`LangChangeCommand`) switches among hr/sr/bs/sl and ignores other languages; a stretch the voice does not speak is spoken by Zvonko
 - Character mode for spelling
 - Shared settings with SAPI5 via settings.json
 - Croatian/Serbian translations
@@ -729,11 +755,15 @@ LanguageDefaultModule "sr" "laprdus"
 LanguageDefaultModule "bs" "laprdus"
 ```
 
-**Voices and languages:** `LIST VOICES` returns every voice for every
-language (hr, sr, bs); `SET LANGUAGE` calls `laprdus_set_language()` and
-keeps the voice (`spd-say -l sr -y "Zvonko"`: Zvonko speaking Serbian).
-The symbolic voices are the same in all three languages: MALE1 = `zvonko`,
-MALE2 = `josip`, MALE3 = `djedo`, FEMALE1 = `baba`, CHILD_MALE = `detence`.
+**Voices and languages:** `LIST VOICES` returns every voice for each
+language it speaks (hr, sr, bs, sl), under its name in that language
+(`Krešimir hr-HR stojan`; the recorded voices are not listed for sl);
+`SET SYNTHESIS_VOICE` takes any of a voice's names; `SET LANGUAGE` calls
+`Engine::set_language()` and keeps the voice (`spd-say -l sr -y "Milorad"`:
+Zvonko speaking Serbian), and Zvonko speaks for a recorded voice in
+Slovenian. The symbolic voices are the same in every language: MALE1 =
+`zvonko`, MALE2 = `josip`, MALE3 = `djedo`, FEMALE1 = `baba`, CHILD_MALE =
+`detence`.
 SSIP `pitch_range` maps onto the inflection level.
 
 ### 4.5 Android (`src/platform/android/`)
@@ -760,7 +790,7 @@ service sets a request's rate and pitch and synthesizes.
 - Implements `TextToSpeechService`
 - Hilt dependency injection
 - Jetpack Compose settings UI
-- Offers every voice for every locale: 54 system voices named `<id>-<lang>` (`zvonko-sr`). The requested locale sets the engine language (`Engine::set_language()` through the JNI library), the voice stays the one configured in the app, and the default voice is `zvonko`. The app has a Language setting for its in-app playback; "Force language" means: ignore the requested language and speak the one chosen in Laprdus settings
+- Offers every voice for each locale it speaks: 67 system voices named `<id>-<lang>` (`zvonko-sr`; the recorded voices have no `-sl`). The requested locale sets the engine language (`Engine::set_language()` through the JNI library), the voice stays the one configured in the app (Zvonko speaks for it in a language it does not speak), and the default voice is `zvonko`. The settings screen lists the voices of the language spoken under their names in it (`VoiceInfo.names`). The app has a Language setting for its in-app playback; "Force language" means: ignore the requested language and speak the one chosen in Laprdus settings
 
 **Build Requirements:**
 - The Rust toolchain with the four Android targets, cargo-ndk and the NDK (the linker); Gradle's `buildNativeLibrary` task runs `cargo ndk ... build --release -p laprdus-android`, so the library is optimized in debug builds of the app too

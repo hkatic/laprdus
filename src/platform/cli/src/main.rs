@@ -4,7 +4,7 @@ use laprdus::config::{UserConfig, UserSettings};
 use laprdus::engine::Engine;
 use laprdus::language::Language;
 use laprdus::params::{NumberMode, SpellingMode, VoiceParams};
-use laprdus::voice::{DEFAULT_VOICE_ID, VOICES};
+use laprdus::voice::{self, Age, DEFAULT_VOICE_ID, VOICES, Voice};
 use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -16,6 +16,8 @@ const DATA_DIRECTORIES: [&str; 2] = ["/usr/share/laprdus", "/usr/local/share/lap
 struct Options {
     text: String,
     voice: String,
+    /// The voice was named with -v (not taken from the user's settings).
+    voice_given: bool,
     /// hr, sr, bs, sl or pl; `None`: the voice's native language.
     language: Option<String>,
     params: VoiceParams,
@@ -69,14 +71,13 @@ Usage:
 
 Options:
   -v, --voice ID             Select voice (default: {DEFAULT_VOICE_ID})
-                             Available: zvonko, stojan, mirsad, josip,
-                             vlado, detence, baba, djedo, and the singing
-                             presets listed below
+                             Available: the voices and singing presets
+                             listed below
   -L, --language CODE        Language to speak: hr (Croatian), sr (Serbian),
                              bs (Bosnian), sl (Slovenian) or pl (Polish);
-                             hr-HR and the like are accepted.
-                             Every voice speaks every language; without -L
-                             the voice speaks its native language
+                             hr-HR and the like are accepted. Without -L
+                             the voice speaks its native language (-l lists
+                             it)
   -r, --speech-rate RATE     Speech rate 0.5-2.0 (default: 1.0);
                              formant voices accept 0.25-4.0
   -p, --speech-pitch PITCH   Speech pitch 0.5-2.0 (default: 1.0);
@@ -117,50 +118,92 @@ Options:
 
 Examples:
   {program} \"Dobar dan!\"
-  {program} -v vlado -L sr -r 1.5 \"Zdravo svete!\"
+  {program} -v vlado -L hr -r 1.5 \"Dobar dan svima!\"
   {program} -v zvonko -L bs \"Dobar dan, kako ste?\"
   {program} -L sl \"Dober dan, kako ste?\"
   {program} -L pl \"Dzień dobry, jak się masz?\"
   {program} -i document.txt -o speech.wav
   echo \"Jedan, dva, tri\" | {program}
 
-Voices (every voice speaks every language; the language named is
-the one it speaks without -L):
-  zvonko   - Zvonko, Croatian male adult (formant synthesis, default)
-  stojan   - Stojan, Serbian male adult (formant synthesis)
-  mirsad   - Mirsad, Bosnian male adult (formant synthesis)
-  josip    - Josip, Croatian male adult (recorded)
-  vlado    - Vlado, Serbian male adult (recorded)
-  detence  - Detence, Croatian child
-  baba     - Baba, Croatian female senior
-  djedo    - Đedo, Serbian male senior
-
-Singing presets (formant voices that sing the text to a folk song;
--r sets the tempo, -p transposes, -I sets the vibrato):
-  orguljas         - Orguljaš - Vila Velebita (Zvonko at the pipe organ)
-  dalmacija_klapa  - Dalmacija Klapa (Zvonko as a whole klapa)
-  trubac           - Trubač - Kreće se lađa francuska
-                     (Stojan on the trumpet)
-  harmonikas       - Harmonikaš - Kreće se lađa francuska
-                     (Stojan on the accordion)
-  sevdalija        - Sevdalija - Kad ja pođoh na Bembašu
-                     (Mirsad singing sevdah)
-  sazlija          - Sazlija - Kad ja pođoh na Bembašu
-                     (Mirsad on the saz)
-  lika_velebit     - Lika Velebit (Zvonko singing as himself)
-  solunac          - Solunac (Stojan singing as himself)
-  sarajevo_bembasa - Sarajevo Bembaša (Mirsad singing as himself)
-  becarac          - Bećarac (Zvonko singing a bećarac)
-",
+Voices, with their names in the languages they speak:
+{voices}
+Singing presets (formant voices that sing the text to a folk song, in
+every language under one name; -r sets the tempo, -p transposes, -I sets
+the vibrato):
+{presets}",
         version = Engine::version(),
         data_dir = default_data_dir().display(),
+        voices = speaking_voice_lines(),
+        presets = preset_lines(),
     )
+}
+
+/// A voice's names in the languages it speaks, the languages that share a
+/// name together: "Krešimir (hr), Stojan (sr), Enes (bs), Matjaž (sl),
+/// Franciszek (pl)", "Josip (hr, sr, bs)".
+fn names_of(voice: &Voice) -> String {
+    let mut names: Vec<(&str, Vec<&str>)> = Vec::new();
+    for language in voice.languages() {
+        let name = voice.name_in(language).unwrap_or(voice.display_name);
+        match names.iter_mut().find(|(known, _)| *known == name) {
+            Some((_, codes)) => codes.push(language.short_code()),
+            None => names.push((name, vec![language.short_code()])),
+        }
+    }
+    let names: Vec<String> = names.iter().map(|(name, codes)| format!("{name} ({})", codes.join(", "))).collect();
+    names.join(", ")
+}
+
+/// The speaking voices of the help, from the registry.
+fn speaking_voice_lines() -> String {
+    let mut lines = String::new();
+    // The formant voices first, the default among them, then the recorded ones
+    let speaking = VOICES.iter().filter(|voice| !(voice.is_formant() && voice.base_voice_id.is_some()));
+    let (formant, recorded): (Vec<&&Voice>, Vec<&&Voice>) = speaking.partition(|voice| voice.is_formant());
+    for voice in formant.into_iter().chain(recorded) {
+        let kind = match (voice.is_formant(), voice.base_voice_id) {
+            (true, _) if voice.id == DEFAULT_VOICE_ID => "formant synthesis, the default voice".to_owned(),
+            (true, _) => "formant synthesis".to_owned(),
+            (false, None) => "recorded".to_owned(),
+            (false, Some(_)) => match voice.age {
+                Age::Child => "recorded, child".to_owned(),
+                age => format!("recorded, {} {}", voice.gender.as_str(), age.as_str()).to_lowercase(),
+            },
+        };
+        lines += &format!("  {:<8} - {}\n             ({kind})\n", voice.id, names_of(voice));
+    }
+    lines
+}
+
+/// The singing presets of the help, from the registry, with what they play.
+fn preset_lines() -> String {
+    let mut lines = String::new();
+    for voice in VOICES.iter().filter(|voice| voice.is_formant() && voice.base_voice_id.is_some()) {
+        let base = voice.base_voice_id.unwrap_or_default();
+        let what = match voice.id {
+            "orguljas" => format!("{base} at the pipe organ"),
+            "dalmacija_klapa" => format!("{base} as a whole klapa"),
+            "trubac" => format!("{base} on the trumpet"),
+            "harmonikas" => format!("{base} on the accordion"),
+            "sevdalija" => format!("{base} singing sevdah"),
+            "sazlija" => format!("{base} on the saz"),
+            "becarac" => format!("{base} singing a bećarac"),
+            _ => format!("{base} singing as himself"),
+        };
+        lines += &format!("  {:<16} - {}\n                     ({what})\n", voice.id, voice.display_name);
+    }
+    lines
+}
+
+/// The language codes for -L: "hr|sr|bs|sl|pl".
+fn language_codes() -> String {
+    Language::ALL.map(Language::short_code).join("|")
 }
 
 fn list_voices() -> String {
     let mut list = String::from(
         "Available voices:\n\n\
-         ID                Native lang  Gender    Age       Name\n\
+         ID                Native lang  Gender    Age       Names\n\
          ----------------  -----------  --------  --------  -------------------------\n",
     );
     for voice in VOICES {
@@ -170,10 +213,14 @@ fn list_voices() -> String {
             voice.language.code(),
             voice.gender.as_str(),
             voice.age.as_str(),
-            voice.display_name
+            names_of(voice)
         );
     }
-    list + "\nEvery voice speaks every language: choose it with -L hr|sr|bs|sl|pl.\n"
+    list + &format!(
+        "\nA voice speaks the languages it is named in: choose one with -L {}.\n\
+         The singing presets speak every language.\n",
+        language_codes()
+    )
 }
 
 /// The options with their short letters; `true`: takes a value.
@@ -260,6 +307,7 @@ fn parse(arguments: &[String], settings: Option<&UserSettings>) -> Result<Comman
             .map(|settings| settings.default_voice.clone())
             .filter(|voice| !voice.is_empty())
             .unwrap_or(DEFAULT_VOICE_ID.into()),
+        voice_given: false,
         language: None,
         params: settings.map_or_else(VoiceParams::default, UserSettings::to_voice_params),
         spell: false,
@@ -273,7 +321,10 @@ fn parse(arguments: &[String], settings: Option<&UserSettings>) -> Result<Comman
         let params = &mut options.params;
         // The engine narrows the rate and pitch for the recorded voices.
         match letter {
-            'v' => options.voice = value,
+            'v' => {
+                options.voice = value;
+                options.voice_given = true;
+            }
             'L' => options.language = Some(value),
             'r' => params.speed = number::<f32>(&value, letter)?.clamp(0.25, 4.0),
             'p' => params.user_pitch = number::<f32>(&value, letter)?.clamp(0.25, 4.0),
@@ -390,11 +441,31 @@ fn speak(mut options: Options, config: Option<&UserConfig>) -> Result<(), String
         .set_voice(&options.voice, &data_dir)
         .map_err(|error| format!("Failed to set voice '{}': {error}", options.voice))?;
     if let Some(tag) = &options.language {
-        let language = Language::parse(tag).ok_or(format!("Unknown language '{tag}' (use hr, sr, bs, sl or pl)"))?;
+        let language = Language::parse(tag)
+            .ok_or(format!("Unknown language '{tag}' (use {})", language_codes().replace('|', ", ")))?;
+        // A voice named on the command line in a language it does not speak
+        // is refused; one from the user's settings is spoken for by Zvonko,
+        // as on every other platform.
+        if let Some(voice) = engine.voice().filter(|voice| options.voice_given && !voice.speaks(language)) {
+            let voices: Vec<String> = voice::voices_for(language)
+                .filter(|other| !(other.is_formant() && other.base_voice_id.is_some()))
+                .map(|other| format!("{} ({})", other.id, other.name_in(language).unwrap_or(other.display_name)))
+                .collect();
+            return Err(format!(
+                "{} does not speak {}; the voices of {}: {} and the singing presets",
+                voice.id,
+                language.english_name(),
+                language.english_name(),
+                voices.join(", ")
+            ));
+        }
         engine.set_language(Some(language));
     }
     if options.verbose {
         println!("Language: {}", engine.language().code());
+        if let Some(speaking) = engine.speaking_voice() {
+            println!("Speaking: {} ({})", speaking.id, speaking.name_in(engine.language()).unwrap_or_default());
+        }
     }
 
     // The bundled dictionaries, then the user's, which extend and override them.
