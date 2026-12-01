@@ -10,6 +10,7 @@ pip install wordfreq).
     python -X utf8 tools/formant/polish_words.py capitals <sgjp.tab> [<out dir>]
     python -X utf8 tools/formant/polish_words.py stress <sgjp.tab> [<out dir>]
     python -X utf8 tools/formant/polish_words.py crosscheck <pol_latn_broad.tsv> [<min zipf>] [<report>]
+    python -X utf8 tools/formant/polish_words.py numbers <sgjp.tab> [<out dir>]
 
 capitals: what the front end needs to tell a word written in capitals from an
 acronym read by the names of its letters (`spells_out()` in
@@ -47,6 +48,35 @@ stress: what the stress rules of src/common/languages/pl/stress.rs need:
   specjaliście, soliście, koliście) are stressed on their second syllable
   from the end, not on the host's. The conjunctions with -by (jeśliby) are
   such forms and are not listed.
+
+numbers: what the agreement of a number with its noun needs
+(src/common/languages/pl/numerals.rs, nouns.rs):
+
+- numerals.txt: the forms of the numerals by case and gender, as SGJP
+  declines them: `lemma:case:class:kind<TAB>form`, case one of nom gen dat
+  acc inst loc, class v (masculine personal), m (the other masculines and
+  the neuters, which the numerals do not tell apart), f, c (the nouns that
+  take a collective numeral, dzieci, drzwi), kind r where the numeral
+  governs a genitive (pięć domów, dwóch studentów) and a where it agrees
+  (dwa domy, dwaj studenci, pięciu domom); `jeden:case:class:a` from the
+  adjective jeden, with the classes v, a (animate, m2), m (m3), n, f
+  (jednego psa, jeden dom, jedno okno, jedną); `tysiąc:number:case` from the
+  noun (tysiąca, tysiącom), and so for milion, miliard, bilion, biliard,
+  trylion, tryliard, kwadrylion. Of two forms SGJP gives for one key, the
+  one its entry gives for fewer cases and genders is taken (dwiema for the
+  feminine, not dwoma, which serves every gender; dwóch, not dwu), then the
+  more frequent in wordfreq; forms SGJP marks as rare, old, regional or
+  dialectal (rzad., daw., przest., reg., gw.) are left out.
+- nouns.txt: the noun forms of Zipf frequency MIN_NOUN_ZIPF or more, each
+  with its analyses: `form<TAB>class number cases[,...]`, class v, a, m, n,
+  f or c as above, number s or p, cases a string of n g d a i l.
+- prepositions.txt: the prepositions with the cases they take, as SGJP tags
+  them (`do<TAB>g`, `w<TAB>al`, `z<TAB>gi`).
+- units.txt: the nouns of the units, currencies and scale words a number is
+  written with (UNIT_LEMMAS: złoty, grosz, euro, cent, dolar, funt, pens,
+  procent, promil, stopień, the units of length, weight, volume, area and
+  time): `lemma:number:case<TAB>form`, and `lemma<TAB>class` with the class
+  as in nouns.txt.
 
 crosscheck: the phones the engine gives the words of WikiPron's broad
 Polish transcriptions (K. Gorman et al., github.com/CUNY-CL/wikipron, from
@@ -203,6 +233,131 @@ def stress(dump, out_dir):
     print(f"mobile_guard: {len(guard)} forms")
 
 
+# The labels of SGJP that keep a form out of the tables
+OFF_NORM = {"rzad.", "daw.", "przest.", "reg.", "gw."}
+# A noun form counts when it is at least this frequent
+MIN_NOUN_ZIPF = 2.0
+CASES = {"nom": "n", "gen": "g", "dat": "d", "acc": "a", "inst": "i", "loc": "l"}
+NUMERAL_LEMMAS = {
+    "dwa", "trzy", "cztery", "pięć", "sześć", "siedem", "osiem", "dziewięć", "dziesięć", "jedenaście",
+    "dwanaście", "trzynaście", "czternaście", "piętnaście", "szesnaście", "siedemnaście", "osiemnaście",
+    "dziewiętnaście", "dwadzieścia", "trzydzieści", "czterdzieści", "pięćdziesiąt", "sześćdziesiąt",
+    "siedemdziesiąt", "osiemdziesiąt", "dziewięćdziesiąt", "sto", "dwieście", "trzysta", "czterysta", "pięćset",
+    "sześćset", "siedemset", "osiemset", "dziewięćset",
+}
+SCALE_NOUNS = {"tysiąc", "milion", "miliard", "bilion", "biliard", "trylion", "tryliard", "kwadrylion"}
+UNIT_LEMMAS = {
+    "złoty", "grosz", "euro", "cent", "dolar", "funt", "pens", "procent", "promil", "stopień", "ar", "hektar",
+    "milimetr", "centymetr", "metr", "kilometr", "miligram", "gram", "dekagram", "kilogram", "tona", "mililitr",
+    "litr", "sekunda", "minuta", "godzina", "bajt", "kilobajt", "megabajt", "gigabajt", "terabajt",
+}
+
+
+def noun_class(gender, extra):
+    """The class of a noun's gender for the agreement."""
+    if extra in ("col", "pt"):
+        return "c"
+    return {"m1": "v", "m2": "a", "m3": "m", "f": "f", "n": "n"}.get(gender)
+
+
+def numeral_class(gender):
+    """The class of a numeral's gender: the numerals do not tell m2, m3 and n
+    apart."""
+    return {"m1": "v", "m2": "m", "m3": "m", "f": "f", "n": "m"}.get(gender)
+
+
+def numbers(dump, out_dir):
+    numerals = collections.defaultdict(set)
+    nouns = collections.defaultdict(set)
+    prepositions = collections.defaultdict(set)
+    units = collections.defaultdict(set)
+    unit_classes = collections.defaultdict(set)
+    with open(dump, encoding="utf-8") as lines:
+        for line in lines:
+            if line.startswith("#"):
+                continue
+            columns = line.rstrip("\r\n").split("\t")
+            # Not the forms SGJP marks as rare, old, regional or dialectal;
+            # its labels of a domain (monet., komp.) count
+            if len(columns) < 3 or (len(columns) > 4 and set(columns[4].split(",")) & OFF_NORM):
+                continue
+            form, lemma, tag = columns[0], columns[1].split(":")[0], columns[2].split(":")
+            kind = columns[1].split(":")[1] if ":" in columns[1] else ""
+            # How many slots of case and gender the entry covers: the fewer,
+            # the more its own the form is
+            slots = (len(tag[2].split(".")) if len(tag) > 2 else 1) * (len(tag[3].split(".")) if len(tag) > 3 else 1)
+            if tag[0] == "num" and lemma in NUMERAL_LEMMAS and len(tag) >= 5:
+                collective = len(tag) > 5 and tag[5] == "col"
+                for case in tag[2].split("."):
+                    if case not in CASES:
+                        continue
+                    for gender in tag[3].split("."):
+                        klass = "c" if collective else numeral_class(gender)
+                        if klass is None or (collective and gender not in ("m1", "n")):
+                            continue
+                        for agreement in tag[4].split("."):
+                            numerals[f"{lemma}:{case}:{klass}:{'r' if agreement == 'rec' else 'a'}"].add((form, slots))
+            elif tag[0] == "adj" and lemma == "jeden" and kind == "A" and tag[1] == "sg":
+                for case in tag[2].split("."):
+                    for gender in tag[3].split("."):
+                        klass = noun_class(gender, "")
+                        if case in CASES and klass:
+                            numerals[f"jeden:{case}:{klass}:a"].add((form, slots))
+            elif tag[0] == "subst" and lemma in SCALE_NOUNS and len(tag) > 3 and tag[3] == "m3":
+                for case in tag[2].split("."):
+                    if case in CASES:
+                        numerals[f"{lemma}:{tag[1]}:{case}"].add((form, slots))
+            # The nouns of the units (złoty the noun, not the adjective)
+            if tag[0] == "subst" and lemma in UNIT_LEMMAS and kind in ("", "S") or (
+                    tag[0] == "subst" and lemma in UNIT_LEMMAS and kind.startswith("S")):
+                klass = noun_class(tag[3], tag[4] if len(tag) > 4 else "") if len(tag) > 3 else None
+                if klass and form.islower():
+                    unit_classes[lemma].add(klass)
+                    for number in tag[1].split("."):
+                        for case in tag[2].split("."):
+                            if case in CASES:
+                                units[f"{lemma}:{number}:{case}"].add((form, slots))
+            if tag[0] == "prep" and form.islower() and len(tag) > 1 and tag[1] in CASES:
+                prepositions[form].add(CASES[tag[1]])
+            if tag[0] in ("subst", "depr") and form.islower() and len(tag) >= 4:
+                klass = noun_class(tag[3], tag[4] if len(tag) > 4 else "")
+                if klass:
+                    for number in tag[1].split("."):
+                        cases = "".join(CASES[c] for c in tag[2].split(".") if c in CASES)
+                        if cases:
+                            nouns[form].add((klass, number[0], cases))
+    out = pathlib.Path(out_dir)
+    def best(forms):
+        fewest = {}
+        for form, slots in forms:
+            fewest[form] = min(slots, fewest.get(form, slots))
+        return min(fewest, key=lambda form: (fewest[form], -zipf_frequency(form, "pl"), form))
+
+    rows = sorted(f"{key}\t{best(forms)}" for key, forms in numerals.items())
+    write(out / "numerals.txt", rows)
+    print(f"numerals: {len(rows)} forms")
+    kept = []
+    for form, analyses in nouns.items():
+        if zipf_frequency(form, "pl") < MIN_NOUN_ZIPF:
+            continue
+        # The cases of one class and number together
+        merged = collections.defaultdict(set)
+        for klass, number, cases in analyses:
+            merged[(klass, number)].update(cases)
+        text = ",".join(f"{k}{n}{''.join(c for c in 'ngdail' if c in cases)}"
+                        for (k, n), cases in sorted(merged.items()))
+        kept.append(f"{form}\t{text}")
+    write(out / "nouns.txt", sorted(kept))
+    print(f"nouns: {len(kept)} forms of Zipf {MIN_NOUN_ZIPF} or more")
+    rows = sorted(f"{form}\t{''.join(c for c in 'ngdail' if c in cases)}" for form, cases in prepositions.items())
+    write(out / "prepositions.txt", rows)
+    print(f"prepositions: {len(rows)}")
+    rows = [f"{key}\t{best(forms)}" for key, forms in units.items()]
+    rows += [f"{lemma}\t{min(classes)}" for lemma, classes in unit_classes.items()]
+    write(out / "units.txt", sorted(rows))
+    print(f"units: {len(unit_classes)} nouns, missing: {sorted(UNIT_LEMMAS - set(unit_classes))}")
+
+
 def crosscheck(wikipron, min_zipf, report):
     def phones(ipa):
         return ipa.replace("\u0361", "").replace("ɘ", "ɨ").replace("g", "ɡ").split()
@@ -252,6 +407,8 @@ def main():
         capitals(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else TABLES)
     elif len(sys.argv) >= 3 and sys.argv[1] == "stress":
         stress(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else TABLES)
+    elif len(sys.argv) >= 3 and sys.argv[1] == "numbers":
+        numbers(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else TABLES)
     elif len(sys.argv) >= 3 and sys.argv[1] == "crosscheck":
         crosscheck(sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 3.0,
                    sys.argv[4] if len(sys.argv) > 4 else None)

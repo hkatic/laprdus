@@ -415,6 +415,78 @@ fn cardinal_number_words() {
     assert_eq!(reader.convert_numbers("3,14"), "trzy przecinek czternaście");
 }
 
+/// A number agrees with the noun it counts and takes the case of the
+/// preposition before it, as SGJP declines the numerals (dwie, dwiema, dwóm,
+/// dwaj, dwóch, dwoje, pięciu, pięcioma, jedną, jednego); the units and
+/// currencies as the Rada Języka Polskiego writes them (6.1: zł, gr, kg, km,
+/// €, $), procent unchanged after a number (Wielki słownik poprawnej
+/// polszczyzny PWN)
+#[test]
+fn the_numerals_agree_with_their_nouns() {
+    let reader = NumberReader::new(Language::Polish);
+    for (text, expected) in [
+        // 1: the adjective jeden in the noun's gender and case
+        ("1 dom", "jeden dom"),
+        ("1 osoba", "jedna osoba"),
+        ("1 dziecko", "jedno dziecko"),
+        ("widzę 1 osobę", "widzę jedną osobę"),
+        ("z 1 osobą", "z jedną osobą"),
+        // 2 to 4 with the nominative plural; the masculine personal dwaj with
+        // the nominative, dwóch with the genitive; the collectives
+        ("2 domy", "dwa domy"),
+        ("2 osoby", "dwie osoby"),
+        ("2 studenci", "dwaj studenci"),
+        ("2 studentów", "dwóch studentów"),
+        ("4 studenci", "czterej studenci"),
+        ("2 dzieci", "dwoje dzieci"),
+        ("2 drzwi", "dwoje drzwi"),
+        ("22 osoby", "dwadzieścia dwie osoby"),
+        // 5 and up, 12 to 14 and the compounds ending in jeden with the
+        // genitive plural
+        ("5 domów", "pięć domów"),
+        ("5 studentów", "pięciu studentów"),
+        ("5 dzieci", "pięcioro dzieci"),
+        ("21 lat", "dwadzieścia jeden lat"),
+        ("22 studentów", "dwudziestu dwóch studentów"),
+        ("101 osób", "sto jeden osób"),
+        // The case of the preposition
+        ("do 5 lat", "do pięciu lat"),
+        ("do 2 dzieci", "do dwojga dzieci"),
+        ("z 5 osobami", "z pięcioma osobami"),
+        ("z 2 osobami", "z dwiema osobami"),
+        ("z 2 kotami", "z dwoma kotami"),
+        ("z 2 dziećmi", "z dwoma dziećmi"),
+        ("w 3 domach", "w trzech domach"),
+        ("dzięki 2 osobom", "dzięki dwóm osobom"),
+        // Groups of three digits with spaces
+        ("10 000 osób", "dziesięć tysięcy osób"),
+        ("1 500 000", "milion pięćset tysięcy"),
+        // Units and currencies
+        ("1 zł", "jeden złoty"),
+        ("2 zł", "dwa złote"),
+        ("5 zł", "pięć złotych"),
+        ("12,50 zł", "dwanaście złotych pięćdziesiąt groszy"),
+        ("0,50 zł", "pięćdziesiąt groszy"),
+        ("1 299 zł", "tysiąc dwieście dziewięćdziesiąt dziewięć złotych"),
+        ("100 PLN", "sto złotych"),
+        ("1 €", "jedno euro"),
+        ("2 $", "dwa dolary"),
+        ("do 5 €", "do pięciu euro"),
+        ("5 %", "pięć procent"),
+        ("2 %", "dwa procent"),
+        ("do 5 %", "do pięciu procent"),
+        ("25 °C", "dwadzieścia pięć stopni Celsjusza"),
+        ("2 h", "dwie godziny"),
+        ("do 10 kg", "do dziesięciu kilogramów"),
+        ("5 tys.", "pięć tysięcy"),
+        ("3 mln zł", "trzy miliony złotych"),
+    ] {
+        assert_eq!(reader.convert_numbers(text), expected, "{text}");
+    }
+    // A telephone number's groups are not one number
+    assert!(!reader.convert_numbers("123 456 789").contains("milion"));
+}
+
 /// The phones of a clause as text: words apart, ' before a stressed nucleus.
 fn phones_of(utterance: &Utterance) -> String {
     const NAMES: [&str; Ph::COUNT] = [
@@ -522,6 +594,10 @@ fn the_tables_are_sorted() {
         ("codas", include_str!("tables/codas.txt")),
         ("short", include_str!("tables/short.txt")),
         ("mobile_guard", include_str!("tables/mobile_guard.txt")),
+        ("numerals", include_str!("tables/numerals.txt")),
+        ("nouns", include_str!("tables/nouns.txt")),
+        ("prepositions", include_str!("tables/prepositions.txt")),
+        ("units", include_str!("tables/units.txt")),
     ] {
         assert!(table.ends_with('\n') && !table.contains('\r'), "{name}");
         let lines: Vec<&str> = table.lines().collect();

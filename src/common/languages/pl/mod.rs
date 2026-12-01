@@ -10,6 +10,7 @@
 
 pub mod frontend;
 pub mod lexicon;
+pub mod nouns;
 pub mod numerals;
 pub mod phonemize;
 mod rules;
