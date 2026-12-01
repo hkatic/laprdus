@@ -11,7 +11,12 @@ Testers are named by role only.
 
 ## Open
 
-None.
+### I-9 The add-on's install tasks never touched NVDA's configuration
+
+- **Where:** the NVDA add-on, `installTasks.py`, every NVDA version
+- **Found:** 2026-12-01, while working on the voices by language
+- **Was:** the tasks that remove settings of builds before 1.0 and move old voice ids looked for `config.conf["speechSynths"]`, a section NVDA has never had, so they returned at once on every install. With the right section they would still have failed: NVDA's configuration sections cannot delete a key.
+- **Wanted:** the install tasks do their work on every supported NVDA (2019.3 to 2026) and never stop an installation
 
 ## Fixed, waiting for confirmation
 

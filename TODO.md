@@ -6,6 +6,37 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## The second request of 2026-12-01
+
+The maintainer's request of 2026-12-01, after "Voices by language": fix the add-on's install tasks (I-9), remove Vlado, make Đedo of Josip, give every kind of dictionary a global file and one per language (user and bundled, chosen in every dictionary editor), and add bass and treble on every platform with more Laprdus settings in NVDA's voice settings. All of it goes on `beta` (2.0) by the maintainer's decision, although `beta` takes fixes only, then into `dev` and `lang-pl`. Decisions: a saved `vlado` is Josip; Đedo is derived from Josip (base pitch 0.75, Male, Senior) and stays native Serbian; the user's dictionaries win over the bundled ones (pronunciation: user language, user global, bundled language, bundled global); NVDA gets Bass, Treble, Volume boost, letter sounds, numbers as digits, the sentence, comma and newline pauses and the spelling speed as its own settings, taken once from `settings.json`; bass and treble 0-100, 50 leaves the sound exactly as it is, a shelf at 200 Hz and at 4 kHz from -12 to +12 dB. In order:
+
+1. [ ] NVDA: the install tasks work on NVDA's real configuration (I-9)
+2. [ ] Vlado removed (recordings, data, registry); Đedo made of Josip
+3. [ ] Platforms: a saved Vlado is Josip
+4. [ ] Documents: Vlado removed, Đedo made of Josip
+5. [ ] Dictionaries by language: the engine
+6. [ ] Dictionaries by language: the C API
+7. [ ] Dictionaries by language: NVDA
+8. [ ] Dictionaries by language: the Configurator
+9. [ ] Dictionaries by language: Android
+10. [ ] Dictionaries by language: Apple
+11. [ ] Dictionaries by language: documents
+12. [ ] Bass and treble: the engine
+13. [ ] Bass and treble: the C API and the CLI
+14. [ ] Bass and treble: the Configurator
+15. [ ] NVDA: bass, treble, volume boost, reading and spelling settings
+16. [ ] Bass and treble: Android
+17. [ ] Bass and treble: Apple
+18. [ ] Bass and treble and the NVDA settings: documents
+19. [ ] The full local rebuild
+20. [ ] Merge `beta` into `dev`, and `dev` into `lang-pl` (with "Voices by language" before it)
+
+Questions:
+- For the maintainer: Đedo is now Josip's recordings: by ear, his pitch, his tempo and his s in hr, sr and bs.
+- For the maintainer: four of the nine new NVDA settings have no access key in English (Volume boost, Treble, Pause after a comma, Spelling speed: only a, f, j, k, q, w, y and z are free in NVDA's voice settings); is that acceptable?
+- For the maintainer: NVDA's "reset to factory defaults" also forgets that the settings were taken from `settings.json`, so they are taken again on the next start.
+- For the maintainer: should the Configurator say that NVDA takes these settings from its own voice settings?
+
 ## Voices by language (2026-12-01)
 
 The maintainer's request of 2026-12-01 changes the rule "every voice speaks every language". The formant voices are named per language (zvonko: Zvonko hr, Milorad sr, Senad bs, Boštjan sl; stojan: Krešimir hr, Stojan sr, Enes bs, Matjaž sl; mirsad: Ante hr, Aleksandar sr, Mirsad bs, Jernej sl; Polish on `lang-pl`: Janusz, Franciszek, Piotr); Josip, Vlado, Detence, Baba and Đedo speak hr, sr and bs only; the singing presets stay in every language with one name. A recorded voice asked for a language it does not speak is stood in for by Zvonko for that stretch; an explicit change of language in a settings screen switches the voice to Zvonko. It goes on `beta` by the maintainer's decision, although `beta` takes fixes only, and is merged into `dev` and `lang-pl` afterwards. In order:
