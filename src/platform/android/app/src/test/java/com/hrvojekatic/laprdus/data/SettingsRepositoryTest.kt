@@ -90,9 +90,9 @@ class SettingsRepositoryTest {
 
     @Test
     fun `setDefaultVoice persists voice id`() = runTest {
-        repository.setDefaultVoice("vlado")
+        repository.setDefaultVoice("stojan")
         val voice = repository.defaultVoice.first()
-        assertEquals("vlado", voice)
+        assertEquals("stojan", voice)
     }
 
     @Test
@@ -110,7 +110,7 @@ class SettingsRepositoryTest {
     @Test
     fun `every old voice id reads as its new one`() = runTest {
         val renamed = mapOf(
-            "djed" to "djedo", "dijete" to "detence", "baka" to "baba",
+            "vlado" to "josip", "djed" to "djedo", "dijete" to "detence", "baka" to "baba",
             "klapa" to "dalmacija_klapa", "pjevac" to "lika_velebit",
             "pevac" to "solunac", "solist" to "sarajevo_bembasa"
         )
@@ -814,8 +814,8 @@ class SettingsRepositoryTest {
         assertTrue("legacy file must be untouched", legacy.isFile)
 
         // The regular flows still migrate on their first collection.
-        assertEquals("vlado", migrated.allSettings.first().defaultVoice)
-        assertEquals("vlado", migrated.readSettingsNow().defaultVoice)
+        assertEquals("stojan", migrated.allSettings.first().defaultVoice)
+        assertEquals("stojan", migrated.readSettingsNow().defaultVoice)
         assertFalse(legacy.exists())
     }
 
@@ -831,7 +831,7 @@ class SettingsRepositoryTest {
 
         val settings = migrated.allSettings.first()
 
-        assertEquals("vlado", settings.defaultVoice)
+        assertEquals("stojan", settings.defaultVoice)
         assertEquals(1.5f, settings.speed)
         assertTrue(settings.forceSpeed)
         assertEquals(250, settings.sentencePause)
@@ -841,7 +841,7 @@ class SettingsRepositoryTest {
         assertFalse("legacy file must be gone after migration", legacy.exists())
 
         // Every individual flow reads the same migrated store.
-        assertEquals("vlado", migrated.defaultVoice.first())
+        assertEquals("stojan", migrated.defaultVoice.first())
         assertEquals(1.5f, migrated.speed.first())
         assertTrue(migrated.forceSpeed.first())
         assertEquals(250, migrated.sentencePause.first())
@@ -859,7 +859,7 @@ class SettingsRepositoryTest {
         val settings = migrated.allSettings.first()
 
         assertEquals(0.8f, settings.speed)
-        assertEquals("vlado", settings.defaultVoice)
+        assertEquals("stojan", settings.defaultVoice)
         assertEquals(MigrationResult.Migrated(LEGACY_PREFS.asMap().size - 1), migrated.lastMigrationResult)
         assertFalse(legacy.exists())
     }
@@ -876,7 +876,7 @@ class SettingsRepositoryTest {
         assertFalse(legacy.exists())
         val settings = migrated.allSettings.first()
         assertEquals(0.6f, settings.pitch)
-        assertEquals("vlado", settings.defaultVoice)
+        assertEquals("stojan", settings.defaultVoice)
         assertEquals(1.5f, settings.speed)
     }
 
@@ -900,7 +900,7 @@ class SettingsRepositoryTest {
         migrated.onUserUnlocked()
 
         val afterUnlock = migrated.allSettings.first()
-        assertEquals("vlado", afterUnlock.defaultVoice)
+        assertEquals("stojan", afterUnlock.defaultVoice)
         assertEquals(1.5f, afterUnlock.speed)
         assertTrue(afterUnlock.forceSpeed)
         assertEquals(MigrationResult.Migrated(LEGACY_PREFS.asMap().size), migrated.lastMigrationResult)
@@ -923,7 +923,7 @@ class SettingsRepositoryTest {
         val legacy = legacyFile()
         seedLegacy(LEGACY_PREFS, legacy)
         val migrated = SettingsRepository(testDataStore, migratorOver(legacy))
-        assertEquals("vlado", migrated.allSettings.first().defaultVoice)
+        assertEquals("stojan", migrated.allSettings.first().defaultVoice)
         migrated.setDefaultVoice("baba")
 
         // A restored backup brings the legacy file back; the re-armed migration
@@ -1061,7 +1061,7 @@ class SettingsRepositoryTest {
 
         // The next collector (or the restarted process) finishes the job.
         val settings = crashing.allSettings.first()
-        assertEquals("vlado", settings.defaultVoice)
+        assertEquals("stojan", settings.defaultVoice)
         assertEquals(1.5f, settings.speed)
         assertEquals(MigrationResult.Migrated(0), crashing.lastMigrationResult)
         assertFalse(legacy.exists())
@@ -1089,10 +1089,10 @@ class SettingsRepositoryTest {
         assertNull(recovered.storageError.value)
 
         // The handler replaced the file, so the store keeps working and persists again.
-        recovered.setDefaultVoice("vlado")
-        assertEquals("vlado", recovered.defaultVoice.first())
+        recovered.setDefaultVoice("stojan")
+        assertEquals("stojan", recovered.defaultVoice.first())
         val onDisk = corruptFile.inputStream().use { PreferencesFileSerializer.readFrom(it) }
-        assertEquals("vlado", onDisk[KEY_DEFAULT_VOICE])
+        assertEquals("stojan", onDisk[KEY_DEFAULT_VOICE])
     }
 
     @Test
@@ -1157,7 +1157,7 @@ class SettingsRepositoryTest {
 
         /** Legacy content: one key of every preference type, all non-default. */
         private val LEGACY_PREFS: Preferences = mutablePreferencesOf(
-            KEY_DEFAULT_VOICE to "vlado",
+            KEY_DEFAULT_VOICE to "stojan",
             KEY_SPEED to 1.5f,
             KEY_FORCE_SPEED to true,
             KEY_SENTENCE_PAUSE to 250,

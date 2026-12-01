@@ -80,9 +80,9 @@ class LaprdusTTSEngineEndToEndTest {
         val voices = engine.voices
         assertNotNull("getVoices() must not fail for the connected engine", voices)
         val names = voices!!.map { it.name }
-        // One system voice per voice and language it speaks: 18 voices in hr,
+        // One system voice per voice and language it speaks: 17 voices in hr,
         // sr and bs, 13 in sl (the recorded voices do not speak it)
-        assertEquals("67 system voices expected, got $names", 67, names.size)
+        assertEquals("64 system voices expected, got $names", 64, names.size)
         for (id in VOICE_IDS) {
             for (language in listOf("hr", "sr", "bs", "sl")) {
                 val expected = language != "sl" || id !in RECORDED_VOICE_IDS
@@ -234,11 +234,11 @@ class LaprdusTTSEngineEndToEndTest {
         val SERBIAN: Locale = Locale("sr", "RS")
 
         /** The recorded voices, which speak Croatian, Serbian and Bosnian. */
-        val RECORDED_VOICE_IDS = setOf("josip", "vlado", "detence", "baba", "djedo")
+        val RECORDED_VOICE_IDS = setOf("josip", "detence", "baba", "djedo")
 
-        /** The 18 voice ids of the registry, in its order. */
+        /** The 17 voice ids of the registry, in its order. */
         val VOICE_IDS = listOf(
-            "josip", "vlado", "detence", "baba", "djedo",
+            "josip", "detence", "baba", "djedo",
             "zvonko", "stojan", "mirsad",
             "orguljas", "dalmacija_klapa", "trubac", "harmonikas", "sevdalija", "sazlija",
             "lika_velebit", "solunac", "sarajevo_bembasa", "becarac"

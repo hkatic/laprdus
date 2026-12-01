@@ -69,8 +69,8 @@ class SettingsScreenAccessibilityTest {
             names = mapOf("hr" to "Zvonko", "sr" to "Milorad", "bs" to "Senad", "sl" to "Boštjan")),
         VoiceInfo("josip", "Josip", "hr-HR", "Male", "Adult", 1.0f,
             names = mapOf("hr" to "Josip", "sr" to "Josip", "bs" to "Josip")),
-        VoiceInfo("vlado", "Vlado", "sr-RS", "Male", "Adult", 1.0f,
-            names = mapOf("hr" to "Vlado", "sr" to "Vlado", "bs" to "Vlado")),
+        VoiceInfo("djedo", "Đedo", "sr-RS", "Male", "Senior", 0.75f, "josip",
+            names = mapOf("hr" to "Đedo", "sr" to "Đedo", "bs" to "Đedo")),
     )
 
     private val state = SettingsUiState(
@@ -349,9 +349,9 @@ class SettingsScreenAccessibilityTest {
         rule.onNode(hasTexts(title, "Zvonko")).assert(isControl).performSemanticsAction(SemanticsActions.OnClick)
         rule.waitUntil(5_000) { rule.onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty() }
         rule.onNode(hasText("Zvonko") and isSelectable()).assertIsSelected().assert(hasRole(Role.RadioButton))
-        rule.onNode(hasText("Vlado") and isSelectable()).assertIsNotSelected()
+        rule.onNode(hasText("Đedo") and isSelectable()).assertIsNotSelected()
             .performSemanticsAction(SemanticsActions.OnClick)
-        assertEquals(listOf("voice vlado"), actions.calls)
+        assertEquals(listOf("voice djedo"), actions.calls)
         rule.onNode(isDialog()).assertDoesNotExist()
     }
 

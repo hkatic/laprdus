@@ -1,7 +1,7 @@
 //! The SAPI5 voice tokens: one for every voice in every language it speaks
 //! (the maintainer's request of 2026-12-01), named "Laprdus <name> -
 //! <language>": "Laprdus Krešimir - Croatian", "Laprdus Boštjan - Slovenian",
-//! "Laprdus Đedo - Serbian". 18 in Croatian, Serbian and Bosnian, 13 in
+//! "Laprdus Đedo - Serbian". 17 in Croatian, Serbian and Bosnian, 13 in
 //! Slovenian (the recorded voices do not speak it).
 //!
 //! The registration of the library writes them (`DllRegisterServer`, which
@@ -11,8 +11,10 @@
 //! the order of the voices and of the languages does:
 //! `Laprdus_<language number><rank>_<code>_<id>`, the default voice ranked 0
 //! and so listed first in its language (`Laprdus_100_hr_zvonko`,
-//! `Laprdus_107_hr_stojan`, `Laprdus_400_sl_zvonko`). Applications and
-//! screen readers save the key: do not change the scheme.
+//! `Laprdus_106_hr_stojan`, `Laprdus_400_sl_zvonko`). Applications and
+//! screen readers save the key: do not change the scheme. (The ranks after
+//! Josip moved up by one when Vlado was removed on 2026-12-01, before any
+//! release had them.)
 
 use laprdus::language::Language;
 use laprdus::voice::{self, DEFAULT_VOICE_ID, VOICES, Voice};
@@ -119,15 +121,15 @@ mod tests {
     #[test]
     fn one_token_for_every_voice_in_every_language_it_speaks() {
         let tokens = tokens();
-        assert_eq!(tokens.len(), 67);
+        assert_eq!(tokens.len(), 64);
         let count = |language| tokens.iter().filter(|token| token.language == language).count();
-        assert_eq!(Language::ALL.map(count), [18, 18, 18, 13]);
+        assert_eq!(Language::ALL.map(count), [17, 17, 17, 13]);
         let token = |key: &str| tokens.iter().find(|token| token.key == key).unwrap_or_else(|| panic!("{key}"));
         assert_eq!(token("Laprdus_100_hr_zvonko").name, "Laprdus Zvonko - Croatian");
-        assert_eq!(token("Laprdus_107_hr_stojan").name, "Laprdus Krešimir - Croatian");
+        assert_eq!(token("Laprdus_106_hr_stojan").name, "Laprdus Krešimir - Croatian");
         assert_eq!(token("Laprdus_400_sl_zvonko").name, "Laprdus Boštjan - Slovenian");
-        assert_eq!(token("Laprdus_205_sr_djedo").name, "Laprdus Đedo - Serbian");
-        assert_eq!(token("Laprdus_410_sl_dalmacija_klapa").name, "Laprdus Dalmacija Klapa - Slovenian");
+        assert_eq!(token("Laprdus_204_sr_djedo").name, "Laprdus Đedo - Serbian");
+        assert_eq!(token("Laprdus_409_sl_dalmacija_klapa").name, "Laprdus Dalmacija Klapa - Slovenian");
         assert!(!tokens.iter().any(|token| token.language == Language::Slovenian && !token.voice.is_formant()));
         // Each language begins with the default voice; keys and names are unique
         for language in Language::ALL {
@@ -139,7 +141,7 @@ mod tests {
         keys.dedup();
         names.sort();
         names.dedup();
-        assert_eq!((keys.len(), names.len()), (67, 67));
+        assert_eq!((keys.len(), names.len()), (64, 64));
         assert!(keys.iter().all(|key| key.is_ascii() && !key.contains(['\\', ' '])));
     }
 
@@ -157,16 +159,16 @@ mod tests {
 
         register(&tokens_key, CLSID).expect("registered");
         let keys: Vec<String> = tokens_key.keys().unwrap().collect();
-        assert_eq!(keys.len(), 68, "{keys:?}");
+        assert_eq!(keys.len(), 65, "{keys:?}");
         assert!(keys.contains(&"Other".to_owned()) && !keys.contains(&"LaprdusCroatian".to_owned()));
-        let baba = tokens_key.open(r"Laprdus_304_bs_baba\Attributes").unwrap();
+        let baba = tokens_key.open(r"Laprdus_303_bs_baba\Attributes").unwrap();
         assert_eq!(baba.get_string("Name").unwrap(), "Laprdus Baba - Bosnian");
         assert_eq!(baba.get_string("Language").unwrap(), "141A");
         assert_eq!(
             (baba.get_string("Gender").unwrap(), baba.get_string("Age").unwrap()),
             ("Female".into(), "Senior".into())
         );
-        let stojan = tokens_key.open("Laprdus_107_hr_stojan").unwrap();
+        let stojan = tokens_key.open("Laprdus_106_hr_stojan").unwrap();
         assert_eq!(
             (stojan.get_string("VoiceId").unwrap(), stojan.get_string("Language").unwrap()),
             ("stojan".into(), "hr".into())
@@ -175,7 +177,7 @@ mod tests {
 
         // Again: the same tokens; then all of ours away
         register(&tokens_key, CLSID).expect("registered again");
-        assert_eq!(tokens_key.keys().unwrap().count(), 68);
+        assert_eq!(tokens_key.keys().unwrap().count(), 65);
         remove(&tokens_key, CLSID, |_| false).expect("removed");
         assert_eq!(tokens_key.keys().unwrap().collect::<Vec<_>>(), ["Other"]);
         windows_registry::CURRENT_USER.remove_tree(&root).unwrap();

@@ -24,12 +24,12 @@ const NO_DATA: &str = "/nonexistent/laprdus-data";
 const LAPRDUS_SPELLING_LETTER_NAMES: c_int = 0;
 const LAPRDUS_NUMBER_MODE_WHOLE: c_int = 0;
 
-/// The directory of `Josip.bin` and `Vlado.bin`.
+/// The directory of `Josip.bin`.
 fn data_dir() -> String {
     let dir = std::env::var_os("LAPRDUS_DATA")
         .filter(|dir| !dir.is_empty())
         .map_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data/voices"), PathBuf::from);
-    for file in ["Josip.bin", "Vlado.bin"] {
+    for file in ["Josip.bin"] {
         assert!(
             dir.join(file).is_file(),
             "{} is missing: run `cargo xtask data` first, or point LAPRDUS_DATA at the packed voices",
@@ -257,7 +257,7 @@ fn c_api_reports_version() {
 fn c_api_lists_voices() {
     // SAFETY: no arguments.
     let count = unsafe { laprdus_get_voice_count() };
-    assert_eq!(count, 18); // 5 recorded, 3 formant, 10 singing
+    assert_eq!(count, 17); // 4 recorded, 3 formant, 10 singing
 
     let info = voice_info(0).expect("the first voice");
     assert!(!info.id.is_null());
@@ -273,8 +273,8 @@ fn c_api_lists_voices() {
 #[test]
 fn c_api_initializes_with_voice() {
     let data = data_dir();
-    // Croatian voice (josip), Serbian voice (vlado)
-    for voice in ["josip", "vlado"] {
+    // A voice of Croatian (josip) and of Serbian (djedo), both recorded
+    for voice in ["josip", "djedo"] {
         let engine = Engine::new();
         assert_eq!(engine.set_voice(voice, &data), LAPRDUS_OK, "{voice}");
         // SAFETY: a live handle.
@@ -399,11 +399,10 @@ fn formant_voices_are_registered() {
 /// Existing voices keep their place in the registry
 #[test]
 fn existing_voices_keep_their_place_in_the_registry() {
-    // Platform code and saved settings rely on the first five entries; the
-    // order of the rest is part of the 2.0 contract too.
-    const ORDER: [(&str, &str, &str); 18] = [
+    // The order is a SAPI5 token's rank and part of the 2.0 contract (Vlado,
+    // the second voice, was removed on 2026-12-01, before any release).
+    const ORDER: [(&str, &str, &str); 17] = [
         ("josip", "Josip", "hr-HR"),
-        ("vlado", "Vlado", "sr-RS"),
         ("detence", "Detence", "hr-HR"),
         ("baba", "Baba", "hr-HR"),
         ("djedo", "Đedo", "sr-RS"),
@@ -422,7 +421,7 @@ fn existing_voices_keep_their_place_in_the_registry() {
         ("becarac", "Bećarac", "hr-HR"),
     ];
     // SAFETY: no arguments.
-    assert_eq!(unsafe { laprdus_get_voice_count() }, 18);
+    assert_eq!(unsafe { laprdus_get_voice_count() }, 17);
     for (i, (id, name, language)) in ORDER.into_iter().enumerate() {
         let info = voice_info(i as u32).expect(id);
         assert_eq!(text(info.id), id);
@@ -466,7 +465,8 @@ fn voice_info_structures_agree_with_the_registry() {
 /// Old voice ids load the renamed voices
 #[test]
 fn old_voice_ids_load_the_renamed_voices() {
-    const ALIASES: [(&str, &str); 7] = [
+    const ALIASES: [(&str, &str); 8] = [
+        ("vlado", "josip"),
         ("djed", "djedo"),
         ("dijete", "detence"),
         ("baka", "baba"),
@@ -489,7 +489,7 @@ fn old_voice_ids_load_the_renamed_voices() {
     let djedo = voice_info_by_id(Some("djed")).expect("djed");
     assert_eq!(text(djedo.id), "djedo");
     assert_eq!(text(djedo.display_name), "Đedo");
-    assert_eq!(text(djedo.base_voice_id), "vlado");
+    assert_eq!(text(djedo.base_voice_id), "josip");
     assert_eq!(text(djedo.gender), "Male");
     assert_eq!(text(djedo.age), "Senior");
     assert!(voice_info_by_id(Some("no_such_voice")).is_err());
@@ -1113,7 +1113,7 @@ fn switches_between_formant_and_concatenative_voices() {
     assert!(engine.speak("Dobar dan") == josip);
 
     // A missing data file fails for recorded voices only.
-    assert_ne!(engine.set_voice("vlado", NO_DATA), LAPRDUS_OK);
+    assert_ne!(engine.set_voice("djedo", NO_DATA), LAPRDUS_OK);
 }
 
 /// Unknown voice is rejected

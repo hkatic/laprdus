@@ -32,7 +32,7 @@ class VoiceInfoTest {
     fun `the product stays in the voice's range`() {
         assertEquals(4.0f, VoiceInfo.requestValue(3.0f, 2.0f, false, "zvonko"), 1e-6f)
         assertEquals(2.0f, VoiceInfo.requestValue(1.5f, 2.0f, false, "josip"), 1e-6f)
-        assertEquals(0.5f, VoiceInfo.requestValue(0.5f, 0.5f, false, "vlado"), 1e-6f)
+        assertEquals(0.5f, VoiceInfo.requestValue(0.5f, 0.5f, false, "djedo"), 1e-6f)
         assertEquals(0.25f, VoiceInfo.requestValue(0.25f, 0.1f, false, "stojan"), 1e-6f)
     }
 
@@ -58,7 +58,7 @@ class VoiceInfoTest {
 
     @Test
     fun `new voice ids and unknown ids normalize to themselves`() {
-        for (id in listOf("josip", "vlado", "detence", "baba", "djedo", "zvonko", "stojan", "mirsad") +
+        for (id in listOf("josip", "detence", "baba", "djedo", "zvonko", "stojan", "mirsad") +
             VoiceInfo.SINGING_VOICE_IDS
         ) {
             assertEquals(id, VoiceInfo.normalizeId(id))
@@ -89,7 +89,7 @@ class VoiceInfoTest {
     fun `the kind of a voice comes from the registry fields`() {
         val zvonko = VoiceInfo("zvonko", "Zvonko", "hr-HR", "Male", "Adult", 1.0f, null, isFormant = true)
         val klapa = VoiceInfo("dalmacija_klapa", "Dalmacija Klapa", "hr-HR", "Male", "Adult", 1.0f, "zvonko", isFormant = true)
-        val djedo = VoiceInfo("djedo", "Đedo", "sr-RS", "Male", "Senior", 0.75f, "vlado", isFormant = false)
+        val djedo = VoiceInfo("djedo", "Đedo", "sr-RS", "Male", "Senior", 0.75f, "josip", isFormant = false)
         val josip = VoiceInfo("josip", "Josip", "hr-HR", "Male", "Adult", 1.0f)
 
         assertTrue(zvonko.isFormantVoice)
@@ -106,7 +106,7 @@ class VoiceInfoTest {
     @Test
     fun `the native language is only the voice's default`() {
         assertEquals("hr", VoiceInfo("josip", "Josip", "hr-HR", "Male", "Adult", 1.0f).nativeLanguage)
-        assertEquals("sr", VoiceInfo("vlado", "Vlado", "sr-RS", "Male", "Adult", 1.0f).nativeLanguage)
+        assertEquals("sr", VoiceInfo("djedo", "Đedo", "sr-RS", "Male", "Senior", 0.75f, "josip").nativeLanguage)
         assertEquals("bs", VoiceInfo("mirsad", "Mirsad", "bs-BA", "Male", "Adult", 1.0f, null, true).nativeLanguage)
     }
 }

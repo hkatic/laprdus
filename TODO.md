@@ -11,8 +11,8 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 The maintainer's request of 2026-12-01, after "Voices by language": fix the add-on's install tasks (I-9), remove Vlado, make Đedo of Josip, give every kind of dictionary a global file and one per language (user and bundled, chosen in every dictionary editor), and add bass and treble on every platform with more Laprdus settings in NVDA's voice settings. All of it goes on `beta` (2.0) by the maintainer's decision, although `beta` takes fixes only, then into `dev` and `lang-pl`. Decisions: a saved `vlado` is Josip; Đedo is derived from Josip (base pitch 0.75, Male, Senior) and stays native Serbian; the user's dictionaries win over the bundled ones (pronunciation: user language, user global, bundled language, bundled global); NVDA gets Bass, Treble, Volume boost, letter sounds, numbers as digits, the sentence, comma and newline pauses and the spelling speed as its own settings, taken once from `settings.json`; bass and treble 0-100, 50 leaves the sound exactly as it is, a shelf at 200 Hz and at 4 kHz from -12 to +12 dB. In order:
 
 1. [x] NVDA: the install tasks work on NVDA's real configuration (I-9)
-2. [ ] Vlado removed (recordings, data, registry); Đedo made of Josip
-3. [ ] Platforms: a saved Vlado is Josip
+2. [x] Vlado removed (recordings, data, registry); Đedo made of Josip
+3. [x] Platforms: a saved Vlado is Josip (in the same commit as 2)
 4. [ ] Documents: Vlado removed, Đedo made of Josip
 5. [ ] Dictionaries by language: the engine
 6. [ ] Dictionaries by language: the C API

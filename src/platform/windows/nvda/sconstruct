@@ -189,7 +189,7 @@ programFiles = [
 # "Source ... not found, needed by target ..."), so an older copy left in the
 # add-on's folder is never packed in its place. `scons pot` and `scons -c`
 # need none of them.
-voiceFiles = [(f"data/voices/{name}", voicesDir / name, "cargo xtask data") for name in ("Josip.bin", "Vlado.bin")]
+voiceFiles = [(f"data/voices/{name}", voicesDir / name, "cargo xtask data") for name in ("Josip.bin",)]
 dictFiles = [
 	(f"data/dictionary/{name}", dictsDir / name, "cargo xtask data")
 	for name in ("internal.json", "spelling.json", "emoji.json", "emoji_sl.json")
@@ -202,6 +202,14 @@ if not env["legacy"]:
 	inputs = [entry for entry in inputs if entry[1] not in legacyFiles]
 	for stale in legacyFiles:
 		env.AddPreAction(addon, Delete(str(stale)))
+# Voices and dictionaries the add-on no longer carries (Vlado.bin, removed on
+# 2026-12-01; a dictionary staged on another branch) are deleted before
+# packing: the packer zips whatever is under addon/.
+carried = {Path(entry[1]) for entry in inputs}
+for folder in (voicesDir, dictsDir):
+	for stale in sorted(folder.iterdir()):
+		if stale.is_file() and stale not in carried:
+			env.AddPreAction(addon, Delete(str(stale)))
 for srcFile, destPath, step in inputs:
 	srcPath = repoRoot / srcFile
 	if not srcPath.exists():

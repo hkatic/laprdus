@@ -40,8 +40,8 @@ _DEBUG_LOG_PATH = _os.path.join(_tempfile.gettempdir(), "laprdus_debug.log") if 
 # (see _default_language). Since 2026-12-01 a voice speaks the languages it
 # has a name in: Zvonko, Stojan and Mirsad every language under a name of
 # each (Stojan is Krešimir in Croatian, Zvonko Boštjan in Slovenian), the
-# singing voices every language, Josip, Vlado, Detence, Baba and Đedo
-# Croatian, Serbian and Bosnian. The voice list follows the Language setting.
+# singing voices every language, Josip, Detence, Baba and Đedo Croatian,
+# Serbian and Bosnian. The voice list follows the Language setting.
 DEFAULT_VOICE = "zvonko"
 
 # The languages of the engine, as NVDA language codes, in the
@@ -65,8 +65,11 @@ _LANGUAGE_ALIASES = {
 
 # Voice ids of earlier versions and the ids that replaced them. The DLL
 # accepts the old ones, but NVDA's voice combo compares the saved id with
-# the keys of availableVoices, so the driver normalizes them.
+# the keys of availableVoices, so the driver normalizes them. Vlado was
+# removed on 2026-12-01: a saved Vlado is Josip (NVDA's voice dictionary of
+# Vlado, laprdus-Vlado.dic, is not Josip's and is no longer used).
 LEGACY_VOICE_IDS = {
+    "vlado": "josip",
     "djed": "djedo",
     "dijete": "detence",
     "baka": "baba",

@@ -2,7 +2,6 @@
 //! the numerals, the names of the letters and symbols, and the voices.
 
 mod clause;
-pub mod concatenative;
 pub mod english;
 pub mod formant;
 pub mod frontend;

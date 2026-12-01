@@ -488,8 +488,8 @@ def test_voices_follow_the_language():
     write_settings()
     synth = new_synth()
     croatian = names(synth)
-    check("Croatian lists 18 voices, Stojan as Krešimir and Mirsad as Ante",
-          len(croatian) == 18 and "Krešimir" in croatian and "Ante" in croatian and "Stojan" not in croatian)
+    check("Croatian lists 17 voices, Stojan as Krešimir and Mirsad as Ante",
+          len(croatian) == 17 and "Krešimir" in croatian and "Ante" in croatian and "Stojan" not in croatian)
     check("Croatian lists the recorded voices", "Josip" in croatian and "Đedo" in croatian)
     synth._set_language("sl")
     slovenian = names(synth)
@@ -519,7 +519,7 @@ def test_a_language_the_voice_does_not_speak_switches_to_zvonko():
     gone = S.VoiceSettingsPanel(synth)
     gone.destroyed = True
     S.WINDOWS[:] = [S.Window(S.Window(panel)), gone]
-    check("the panel lists Croatian voices", "Josip" in panel.voiceList.items and len(panel.voiceList.items) == 18)
+    check("the panel lists Croatian voices", "Josip" in panel.voiceList.items and len(panel.voiceList.items) == 17)
     synth._set_language("sl")
     S.run_gui()
     check("a language the voice does not speak switches to Zvonko", synth._get_voice() == "zvonko")
@@ -580,6 +580,10 @@ def test_saved_settings_load_cleanly():
     conf["laprdus"] = {"voice": "djed", "language": "bs"}
     synth.loadSettings()
     check("an old id loads the renamed voice", synth._get_voice() == "djedo")
+    # Vlado was removed on 2026-12-01: a saved Vlado is Josip
+    conf["laprdus"] = {"voice": "vlado", "language": "sr"}
+    synth.loadSettings()
+    check("a saved Vlado loads as Josip", (synth._get_voice(), synth._get_language()) == ("josip", "sr"))
     synth.terminate()
 
 

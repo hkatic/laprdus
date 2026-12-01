@@ -77,13 +77,13 @@ pub fn dictionary(name: &str) -> PathBuf {
     path
 }
 
-/// The directory of the packed recordings (`Josip.bin`, `Vlado.bin`):
+/// The directory of the packed recordings (`Josip.bin`):
 /// `LAPRDUS_DATA` when set, else `data/voices` of the repository.
 pub fn data_dir() -> PathBuf {
     let dir = std::env::var_os("LAPRDUS_DATA")
         .filter(|dir| !dir.is_empty())
         .map_or_else(|| repo().join("data/voices"), PathBuf::from);
-    for file in ["Josip.bin", "Vlado.bin"] {
+    for file in ["Josip.bin"] {
         assert!(
             dir.join(file).is_file(),
             "{} is missing: run `cargo xtask data` first, or point LAPRDUS_DATA at the packed voices",

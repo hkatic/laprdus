@@ -14,7 +14,7 @@ struct EngineTests {
 
     @Test func voiceRegistryExposesAllVoices() throws {
         let ids = VoiceCatalog.all.map(\.id)
-        #expect(ids == ["josip", "vlado", "detence", "baba", "djedo",
+        #expect(ids == ["josip", "detence", "baba", "djedo",
                         "zvonko", "stojan", "mirsad",
                         "orguljas", "dalmacija_klapa", "trubac", "harmonikas",
                         "sevdalija", "sazlija", "lika_velebit", "solunac",
@@ -42,7 +42,8 @@ struct EngineTests {
         #expect(!josip.speaks(slovenian))
         #expect(VoiceCatalog.voice(withID: "dalmacija_klapa")?.speaks(slovenian) == true)
         #expect(VoiceCatalog.voices(for: slovenian).count == 13)
-        #expect(VoiceCatalog.voices(for: croatian).count == 18)
+        #expect(VoiceCatalog.voices(for: croatian).count == 17)
+        #expect(VoiceCatalog.voice(withID: "djedo")?.baseVoiceID == "josip")
     }
 
     /// A voice's language code is only its native one, and Zvonko is the
@@ -60,6 +61,7 @@ struct EngineTests {
     }
 
     @Test func renamedVoiceIDsResolveToTheNewVoices() throws {
+        #expect(VoiceCatalog.canonicalVoiceID("vlado") == "josip")
         #expect(VoiceCatalog.canonicalVoiceID("djed") == "djedo")
         #expect(VoiceCatalog.canonicalVoiceID("dijete") == "detence")
         #expect(VoiceCatalog.canonicalVoiceID("baka") == "baba")
@@ -76,6 +78,8 @@ struct EngineTests {
         try engine.loadVoice("djed", dictionaries: .bundledOnly)
         #expect(engine.currentVoice == "djedo")
         #expect(try engine.synthesize("Dobar dan").samples.count > 0)
+        try engine.loadVoice("vlado", dictionaries: .bundledOnly)
+        #expect(engine.currentVoice == "josip")
     }
 
     @Test func languagesComeFromTheEngine() throws {
@@ -134,10 +138,10 @@ struct EngineTests {
     /// entry naming both, and the identifiers map back to what they name.
     @Test func providerVoicesCoverEveryVoiceInEveryLanguageItSpeaks() throws {
         let entries = VoiceCatalog.providerVoices
-        #expect(entries.count == 67)
-        #expect(Set(entries.map(\.identifier)).count == 67)
+        #expect(entries.count == 64)
+        #expect(Set(entries.map(\.identifier)).count == 64)
         for language in Language.all {
-            #expect(entries.filter { $0.language == language }.count == (language.shortCode == "sl" ? 13 : 18))
+            #expect(entries.filter { $0.language == language }.count == (language.shortCode == "sl" ? 13 : 17))
         }
         #expect(!entries.contains { $0.identifier == "com.hrvojekatic.laprdus.josip.sl" })
         #expect(entries.first?.identifier == "com.hrvojekatic.laprdus.josip.hr")
@@ -822,7 +826,7 @@ struct SettingsTests {
         store.speed = 1.7
         store.inflectionLevel = 0.2
         store.brightness = 20
-        store.defaultVoice = "vlado"
+        store.defaultVoice = "stojan"
         store.language = "bs-BA"
 
         let reloaded = SettingsSnapshot.load(from: defaults)
@@ -830,7 +834,7 @@ struct SettingsTests {
         #expect(reloaded.inflectionLevel == 0.2)
         #expect(reloaded.brightness == 20)
         #expect(defaults.integer(forKey: "brightness") == 20)
-        #expect(reloaded.defaultVoice == "vlado")
+        #expect(reloaded.defaultVoice == "stojan")
         #expect(reloaded.language == "bs-BA")
         #expect(defaults.string(forKey: "language") == "bs-BA")
     }

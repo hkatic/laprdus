@@ -4,8 +4,8 @@
 //! of 2026-12-01). The formant voices speak every language under a name of
 //! each (Zvonko is Milorad in Serbian, Senad in Bosnian, Boštjan in
 //! Slovenian); the singing presets speak every language under one name; the
-//! recorded voices, Josip, Vlado and the voices made of them, speak
-//! Croatian, Serbian and Bosnian only. In a language the voice in use does
+//! recorded voices, Josip and the voices made of him, speak Croatian,
+//! Serbian and Bosnian only. In a language the voice in use does
 //! not speak, [`stand_in()`] speaks for it (`Engine::speaking_voice()`).
 //! A voice's `language` is its native one, spoken until the host asks for
 //! another. Names carry no language and no "Laprdus" prefix: the platforms
@@ -212,14 +212,15 @@ impl Voice {
     }
 }
 
-/// Every voice, in the order hosts list them. New voices are appended: code
-/// and saved settings rely on the order.
-pub static VOICES: [&Voice; 18] = [
+/// Every voice, in the order hosts list them. New voices are appended: the
+/// index is the rank of a voice's SAPI5 token (`src/platform/windows/sapi5/
+/// src/tokens.rs`). Vlado, the second voice until 2026-12-01, is gone; the
+/// ranks of the voices after Josip moved up by one then, before any release.
+pub static VOICES: [&Voice; 17] = [
     &hr::concatenative::JOSIP,
-    &sr::concatenative::VLADO,
     &hr::concatenative::DETENCE,
     &hr::concatenative::BABA,
-    &sr::concatenative::DJEDO,
+    &hr::concatenative::DJEDO,
     &hr::formant::voices::ZVONKO,
     &sr::formant::voices::STOJAN,
     &bs::formant::voices::MIRSAD,
@@ -240,7 +241,9 @@ pub const DEFAULT_VOICE_ID: &str = "zvonko";
 
 /// Ids of earlier versions, still accepted so that saved settings and
 /// scripts keep working.
-const ALIASES: [(&str, &str); 7] = [
+const ALIASES: [(&str, &str); 8] = [
+    // Vlado was removed on 2026-12-01: a saved Vlado is Josip
+    ("vlado", "josip"),
     ("djed", "djedo"),
     ("dijete", "detence"),
     ("baka", "baba"),
@@ -284,7 +287,6 @@ mod tests {
             ids,
             [
                 "josip",
-                "vlado",
                 "detence",
                 "baba",
                 "djedo",
@@ -309,7 +311,13 @@ mod tests {
         assert_eq!(find("pjevac").map(|voice| (voice.id, voice.base_voice_id)), Some(("lika_velebit", Some("zvonko"))));
         assert_eq!(find("baba").map(|voice| (voice.data_file(), voice.base_pitch)), Some((Some("Josip.bin"), 1.2)));
         assert_eq!(find("nobody"), None);
-        assert_eq!((find("vlado").unwrap().nominal_wpm(), find("zvonko").unwrap().nominal_wpm()), (97.0, 175.0));
+        assert_eq!((find("josip").unwrap().nominal_wpm(), find("zvonko").unwrap().nominal_wpm()), (186.0, 175.0));
+        assert_eq!(find("vlado").map(|voice| voice.id), Some("josip"));
+        let djedo = find("djedo").unwrap();
+        assert_eq!(
+            (djedo.base_voice_id, djedo.data_file(), djedo.base_pitch, djedo.language, djedo.age, djedo.gender),
+            (Some("josip"), Some("Josip.bin"), 0.75, Language::Serbian, Age::Senior, Gender::Male)
+        );
     }
 
     /// The maintainer's names of 2026-12-01.
@@ -333,14 +341,14 @@ mod tests {
     #[test]
     fn the_recorded_voices_speak_croatian_serbian_and_bosnian() {
         use Language::*;
-        for id in ["josip", "vlado", "detence", "baba", "djedo"] {
+        for id in ["josip", "detence", "baba", "djedo"] {
             let voice = find(id).unwrap();
             assert_eq!(voice.languages().collect::<Vec<_>>(), [Croatian, Serbian, Bosnian], "{id}");
             assert_eq!(voice.name_in(Slovenian), None, "{id}");
             assert_eq!(voice.name_in(Serbian), Some(voice.display_name), "{id}");
         }
         let counts = Language::ALL.map(|language| voices_for(language).count());
-        assert_eq!(counts, [18, 18, 18, 13]);
+        assert_eq!(counts, [17, 17, 17, 13]);
         assert!(voices_for(Slovenian).all(|voice| voice.is_formant()));
         for language in Language::ALL {
             assert!(stand_in(language).speaks(language));

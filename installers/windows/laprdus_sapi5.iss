@@ -138,7 +138,6 @@ Source: "..\..\dist\windows-legacy-x86\laprdgui.exe"; DestDir: "{app}"; Flags: i
 ; Voice data - in separate voices subdirectory
 ; ============================================================================
 Source: "..\..\data\voices\Josip.bin"; DestDir: "{app}\voices"; Flags: ignoreversion
-Source: "..\..\data\voices\Vlado.bin"; DestDir: "{app}\voices"; Flags: ignoreversion
 
 ; ============================================================================
 ; Dictionary - in separate dictionaries subdirectory
@@ -163,6 +162,8 @@ Type: files; Name: "{app}\Vlado.bin"
 Type: files; Name: "{app}\dictionary.json"
 Type: files; Name: "{app}\spelling.json"
 Type: files; Name: "{app}\emoji.json"
+; Vlado was removed on 2026-12-01 (a saved Vlado speaks as Josip)
+Type: files; Name: "{app}\voices\Vlado.bin"
 ; Remove old "LaprdusTTS" directory contents during upgrade (directory renamed to "Laprdus")
 Type: files; Name: "{commonpf}\LaprdusTTS\laprd32.dll"
 Type: files; Name: "{commonpf}\LaprdusTTS\laprd64.dll"

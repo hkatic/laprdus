@@ -252,7 +252,7 @@ class SettingsRepository internal constructor(
 
     /**
      * Set the default voice
-     * @param voiceId Voice ID: "zvonko", "stojan", "mirsad", "josip", "vlado",
+     * @param voiceId Voice ID: "zvonko", "stojan", "mirsad", "josip",
      *   "detence", "baba", "djedo" or a singing preset; an old id is saved
      *   as the renamed voice's
      */

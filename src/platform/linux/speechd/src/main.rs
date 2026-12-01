@@ -7,7 +7,7 @@
 //! The audio is sent back to the server, which plays it.
 //!
 //! Every voice is listed for each language it speaks, under its name in that
-//! language (stojan is Krešimir in Croatian; Josip, Vlado and the voices
+//! language (stojan is Krešimir in Croatian; Josip and the voices
 //! made of them speak Croatian, Serbian and Bosnian); `SET language`
 //! switches the language and keeps the voice, and in a language the voice
 //! does not speak the engine has Zvonko speak for it. SSIP rate and pitch
@@ -729,13 +729,13 @@ mod tests {
     #[test]
     fn the_voice_list_names_each_voice_in_its_languages() {
         let all = voice_list(None, None);
-        assert_eq!(all.lines().count(), 67, "{all}");
+        assert_eq!(all.lines().count(), 64, "{all}");
         let slovenian = voice_list(Some("sl"), None);
         assert_eq!(slovenian.lines().count(), 13, "{slovenian}");
         assert!(slovenian.contains("200-Boštjan\tsl-SI\tzvonko\n"), "{slovenian}");
         assert!(!slovenian.contains("josip") && !slovenian.contains("djedo"), "{slovenian}");
         let croatian = voice_list(Some("hr-HR"), None);
-        assert_eq!(croatian.lines().count(), 18, "{croatian}");
+        assert_eq!(croatian.lines().count(), 17, "{croatian}");
         assert!(croatian.contains("200-Krešimir\thr-HR\tstojan\n"), "{croatian}");
         assert!(croatian.contains("200-Đedo\thr-HR\tdjedo\n"), "{croatian}");
         assert_eq!(voice_list(Some("sr"), Some("mirsad")), "200-Aleksandar\tsr-RS\tmirsad\n");

@@ -117,7 +117,7 @@ Options:
 
 Examples:
   {program} \"Dobar dan!\"
-  {program} -v vlado -L hr -r 1.5 \"Dobar dan svima!\"
+  {program} -v djedo -L hr -r 1.5 \"Dobar dan svima!\"
   {program} -v zvonko -L bs \"Dobar dan, kako ste?\"
   {program} -L sl \"Dober dan, kako ste?\"
   {program} -i document.txt -o speech.wav

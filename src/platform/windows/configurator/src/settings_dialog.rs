@@ -418,7 +418,7 @@ mod tests {
             token("HKLM\\...\\Tokens\\Other", Some("sr"), None),
             token("HKLM\\...\\Tokens\\Laprdus_101_hr_josip", Some("hr"), Some("josip")),
             token("HKLM\\...\\Tokens\\Laprdus_100_hr_zvonko", Some("hr"), Some("zvonko")),
-            token("HKLM\\...\\Tokens\\Laprdus_207_sr_stojan", Some("SR"), Some("stojan")),
+            token("HKLM\\...\\Tokens\\Laprdus_206_sr_stojan", Some("SR"), Some("stojan")),
             token("HKLM\\...\\Tokens\\LaprdusOld", None, None),
         ];
         assert_eq!(test_token(&tokens, "hr"), Some(2));

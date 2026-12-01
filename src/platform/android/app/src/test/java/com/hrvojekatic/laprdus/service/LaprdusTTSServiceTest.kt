@@ -21,15 +21,14 @@ class LaprdusTTSServiceTest {
     private fun recorded(name: String) = mapOf("hr" to name, "sr" to name, "bs" to name)
 
     /**
-     * The registry's 18 voices, as the engine reports them, with their names
+     * The registry's 17 voices, as the engine reports them, with their names
      * in the languages they speak (2026-12-01).
      */
     private val VOICES: List<VoiceInfo> = listOf(
         VoiceInfo("josip", "Josip", "hr-HR", "Male", "Adult", 1.0f, null, false, recorded("Josip")),
-        VoiceInfo("vlado", "Vlado", "sr-RS", "Male", "Adult", 1.0f, null, false, recorded("Vlado")),
         VoiceInfo("detence", "Detence", "hr-HR", "Male", "Child", 1.5f, "josip", false, recorded("Detence")),
         VoiceInfo("baba", "Baba", "hr-HR", "Female", "Senior", 1.2f, "josip", false, recorded("Baba")),
-        VoiceInfo("djedo", "\u0110edo", "sr-RS", "Male", "Senior", 0.75f, "vlado", false, recorded("\u0110edo")),
+        VoiceInfo("djedo", "\u0110edo", "sr-RS", "Male", "Senior", 0.75f, "josip", false, recorded("\u0110edo")),
         VoiceInfo("zvonko", "Zvonko", "hr-HR", "Male", "Adult", 1.0f, null, true,
             mapOf("hr" to "Zvonko", "sr" to "Milorad", "bs" to "Senad", "sl" to "Bo\u0161tjan")),
         VoiceInfo("stojan", "Stojan", "sr-RS", "Male", "Adult", 1.0f, null, true,
@@ -217,8 +216,8 @@ class LaprdusTTSServiceTest {
     @Test
     fun `there is one system voice per voice and language it speaks`() {
         val names = VoiceName.all(VOICES).map { it.name }
-        // 18 voices in Croatian, Serbian and Bosnian, 13 in Slovenian
-        assertEquals(67, names.size)
+        // 17 voices in Croatian, Serbian and Bosnian, 13 in Slovenian
+        assertEquals(64, names.size)
         assertTrue("zvonko-hr" in names)
         assertTrue("zvonko-sr" in names)
         assertTrue("zvonko-bs" in names)
@@ -263,7 +262,7 @@ class LaprdusTTSServiceTest {
     @Test
     fun `a bare voice id means the voice in its native language`() {
         assertEquals(VoiceName("zvonko", "hr"), VoiceName.parse("zvonko", VOICES))
-        assertEquals(VoiceName("vlado", "sr"), VoiceName.parse("vlado", VOICES))
+        assertEquals(VoiceName("djedo", "sr"), VoiceName.parse("djedo", VOICES))
         assertEquals(VoiceName("mirsad", "bs"), VoiceName.parse("mirsad", VOICES))
     }
 
@@ -273,6 +272,10 @@ class LaprdusTTSServiceTest {
         assertEquals(VoiceName("djedo", "hr"), VoiceName.parse("djed-hr", VOICES))
         assertEquals(VoiceName("lika_velebit", "hr"), VoiceName.parse("pjevac", VOICES))
         assertEquals(VoiceName("sarajevo_bembasa", "sr"), VoiceName.parse("solist-sr", VOICES))
+        // Vlado was removed on 2026-12-01: a saved Vlado is Josip
+        assertEquals(VoiceName("josip", "hr"), VoiceName.parse("vlado", VOICES))
+        assertEquals(VoiceName("josip", "sr"), VoiceName.parse("vlado-sr", VOICES))
+        assertEquals(VoiceName("zvonko", "sl"), VoiceName.parse("vlado-sl", VOICES))
     }
 
     @Test

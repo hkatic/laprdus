@@ -602,7 +602,7 @@ class LaprdusTTSService : TextToSpeechService() {
 
     /**
      * Get all available voices: every Laprdus voice in every language it
-     * speaks, named `<id>-<language>` with that language's locale (67 in
+     * speaks, named `<id>-<language>` with that language's locale (64 in
      * all: the recorded voices do not speak Slovenian).
      */
     override fun onGetVoices(): List<Voice> {

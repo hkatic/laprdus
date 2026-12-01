@@ -1,9 +1,11 @@
-//! Recorded (concatenative) voice tests: Josip, Vlado and the voices derived
-//! from them.
+//! Recorded (concatenative) voice tests: Josip and the voices derived from
+//! him (Vlado, the second recorded voice, was removed on 2026-12-01; Đedo,
+//! made of him until then, is made of Josip and speaks Serbian natively, so
+//! he stands for "a recorded voice whose own language is Serbian").
 //!
 //! Every test needs the packed recordings: `cargo xtask data` writes
-//! `data/voices/Josip.bin` and `Vlado.bin`, and `LAPRDUS_DATA` names another
-//! directory. Without them the tests fail and say so.
+//! `data/voices/Josip.bin`, and `LAPRDUS_DATA` names another directory.
+//! Without them the tests fail and say so.
 //!
 //! The tests render a lot of audio; run them optimized:
 //!
@@ -23,7 +25,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use support::*;
 
-const RECORDED_VOICES: [&str; 5] = ["josip", "vlado", "detence", "baba", "djedo"];
+const RECORDED_VOICES: [&str; 4] = ["josip", "detence", "baba", "djedo"];
 
 /// Pitch (Hz) of a 30 ms stretch starting at a sample, by normalised
 /// autocorrelation; 0 if it is not periodic enough.
@@ -138,8 +140,8 @@ fn recorded_slovenian_spelling_uses_slovenian_names() {
 
 #[test]
 fn a_language_a_recorded_voice_does_not_speak_is_spoken_by_zvonko() {
-    // The maintainer's decision of 2026-12-01: Josip, Vlado and the voices
-    // made of them speak Croatian, Serbian and Bosnian. In Slovenian Zvonko
+    // The maintainer's decision of 2026-12-01: Josip and the voices made of
+    // him speak Croatian, Serbian and Bosnian. In Slovenian Zvonko
     // speaks for them, with the user's settings and the host's character
     // pitch but not a derived voice's own pitch, and the recorded voice comes
     // back, its recordings still loaded, with a language it speaks.
@@ -227,15 +229,15 @@ fn the_output_starts_and_ends_quietly() {
 
 #[test]
 fn rate_changes_the_duration_not_the_pitch() {
-    let mut vlado = Speaker::new("vlado");
+    let mut djedo = Speaker::new("djedo");
     let text = "Ovo je rečenica za mjerenje brzine govora.";
-    vlado.set_speed(1.0);
-    let normal = vlado.say(text);
+    djedo.set_speed(1.0);
+    let normal = djedo.say(text);
     let f0_normal = median_pitch(&normal);
-    vlado.set_speed(2.0);
-    let fast = vlado.say(text);
-    vlado.set_speed(0.5);
-    let slow = vlado.say(text);
+    djedo.set_speed(2.0);
+    let fast = djedo.say(text);
+    djedo.set_speed(0.5);
+    let slow = djedo.say(text);
 
     // Pauses and the minimum durations of consonants do not scale fully
     let fast_ratio = fast.len() as f64 / normal.len() as f64;
@@ -256,7 +258,7 @@ fn a_word_of_one_vowel_is_a_syllable_of_its_own() {
     // i, a, u, o keep a full short vowel and are set off from a vowel
     // next to them by the word gap ("ja i ona" was "jajona").
     let mut engine = Speaker::empty();
-    for voice in ["josip", "vlado"] {
+    for voice in ["josip", "djedo"] {
         engine.set_voice(voice).unwrap_or_else(|error| panic!("{voice}: {error}"));
         assert!(ms(&engine.say("Ja i ona.")) - ms(&engine.say("Ja ona.")) >= 90.0, "{voice}");
         assert!(ms(&engine.say("Idemo u Vukovar.")) - ms(&engine.say("Idemo Vukovar.")) >= 85.0, "{voice}");
@@ -295,13 +297,13 @@ fn derived_voices_differ_from_their_base_voice_in_pitch() {
     };
     let josip = pitch_of("josip");
     let detence = pitch_of("detence");
-    let vlado = pitch_of("vlado");
+    let baba = pitch_of("baba");
     let djedo = pitch_of("djedo");
-    info!("josip {josip:.1} Hz, detence {detence:.1}, vlado {vlado:.1}, djedo {djedo:.1}");
+    info!("josip {josip:.1} Hz, detence {detence:.1}, baba {baba:.1}, djedo {djedo:.1}");
     assert!(josip > 0.0);
-    assert!(vlado > 0.0);
     assert!(close_to(detence, josip * 1.5, 0.12));
-    assert!(close_to(djedo, vlado * 0.75, 0.12));
+    assert!(close_to(baba, josip * 1.2, 0.12));
+    assert!(close_to(djedo, josip * 0.75, 0.12));
 }
 
 #[test]
@@ -410,20 +412,21 @@ fn streaming_gives_the_same_audio_as_one_buffer() {
 #[test]
 fn a_period_inside_a_word_or_a_number_is_read_by_name() {
     // The recorded voices share the front end, so "datoteka.txt" is spoken
-    // as "datoteka točka txt" (tačka for Vlado) and "3.14" as a decimal.
+    // as "datoteka točka txt" (tačka for Đedo, whose own language is
+    // Serbian) and "3.14" as a decimal.
     let mut engine = Speaker::new("josip");
     assert!(engine.say("datoteka.txt") == engine.say("datoteka točka txt"));
     assert!(engine.say("3.14") == engine.say("tri točka četrnaest"));
     assert!(engine.say("Kraj. Novi") != engine.say("Kraj Novi"));
 
-    engine.set_voice("vlado").expect("vlado");
+    engine.set_voice("djedo").expect("djedo");
     assert!(engine.say("datoteka.txt") == engine.say("datoteka tačka txt"));
     assert!(engine.say("3,14") == engine.say("tri zarez četrnaest"));
 }
 
 #[test]
 fn number_words_follow_the_chosen_language_for_recorded_voices() {
-    // Josip and Vlado speak Croatian, Serbian and Bosnian: the chosen
+    // Josip and Đedo speak Croatian, Serbian and Bosnian: the chosen
     // language picks the number words (tisuću / hiljadu), stays across voice
     // changes, and clearing it returns to the voice's own.
     let mut engine = Speaker::new("josip");
@@ -444,16 +447,16 @@ fn number_words_follow_the_chosen_language_for_recorded_voices() {
     assert!(engine.say("2000") == engine.say("dvije hiljade"));
 
     // The chosen language stays when the voice changes ...
-    engine.set_voice("vlado").expect("vlado");
+    engine.set_voice("djedo").expect("djedo");
     assert_eq!(engine.language_code(), "bs-BA");
-    // ... and Vlado speaking Croatian says tisuću
+    // ... and Đedo speaking Croatian says tisuću
     assert!(engine.set_language("hr-HR"));
     assert_eq!(engine.language_code(), "hr-HR");
-    let vlado_croatian = engine.say("1000");
-    assert!(vlado_croatian == engine.say("tisuću"));
-    assert!(vlado_croatian != engine.say("hiljadu"));
+    let djedo_croatian = engine.say("1000");
+    assert!(djedo_croatian == engine.say("tisuću"));
+    assert!(djedo_croatian != engine.say("hiljadu"));
 
-    // No language: back to Vlado's native Serbian, also after later voice changes
+    // No language: back to Đedo's native Serbian, also after later voice changes
     engine.0.set_language(None);
     assert_eq!(engine.language_code(), "sr-RS");
     assert!(engine.say("1000") == engine.say("hiljadu"));
@@ -464,15 +467,15 @@ fn number_words_follow_the_chosen_language_for_recorded_voices() {
 
 #[test]
 fn spelling_works_with_a_recorded_voice() {
-    let mut vlado = Speaker::new("vlado");
-    let audio = vlado.spell("ab");
+    let mut djedo = Speaker::new("djedo");
+    let audio = djedo.spell("ab");
     assert!(audio.len() > 2000);
     assert!(rms(&audio) > 300.0);
 }
 
 #[test]
 fn spelling_speed_adds_silence_without_slowing_recorded_speech() {
-    for voice in ["josip", "vlado"] {
+    for voice in ["josip", "djedo"] {
         info!("{voice}");
         let mut engine = Speaker::new(voice);
         check_spelling_pauses(&mut engine);
@@ -526,8 +529,8 @@ fn letter_sounds_work_with_a_recorded_voice() {
     assert!(engine.say("Obrisano B") == engine.say("Obrisano be"));
     assert!(engine.say("s njom") == with);
 
-    // Vlado spells with Serbian names
-    engine.set_voice("vlado").expect("vlado");
+    // Đedo, whose own language is Serbian, spells with Serbian names
+    engine.set_voice("djedo").expect("djedo");
     assert!(engine.spell("š") == engine.say("ša"));
 }
 
@@ -638,8 +641,8 @@ fn the_volume_boost_makes_the_recorded_voices_louder_without_clipping() {
 #[test]
 fn the_hiss_of_the_recorded_voices_is_held_under_the_vowels() {
     // In the recordings s, c, č and ć stand level with the vowels (Josip's s
-    // and ć -0.8 and -0.6 dB re the loudest frame, Vlado's š and č -4.8 and
-    // -2.3), and weighted by the ear's sensitivity above them, where the
+    // and ć -0.8 and -0.6 dB re the loudest frame; Vlado's š and č, until he
+    // was removed on 2026-12-01, -4.8 and -2.3), and weighted by the ear's sensitivity above them, where the
     // softest of four commercial recorded Croatian voices has them 4-8 dB
     // under. The plain output holds the hiss RECORDED_HISS_DB under the
     // nearby vowel (November 2026; -10 dB at first, -4 since 2026-11-17, when
@@ -648,7 +651,7 @@ fn the_hiss_of_the_recorded_voices_is_held_under_the_vowels() {
     // result is the same every time.
     let mut engine = Speaker::empty();
     for (voice, text) in
-        [("josip", "asa"), ("josip", "aća"), ("josip", "aca"), ("baba", "asa"), ("vlado", "aša"), ("vlado", "ača")]
+        [("josip", "asa"), ("josip", "aća"), ("josip", "aca"), ("baba", "asa"), ("djedo", "asa"), ("djedo", "aća")]
     {
         engine.set_voice(voice).unwrap_or_else(|error| panic!("{voice}: {error}"));
         let audio = engine.say(text);
@@ -758,10 +761,11 @@ fn the_recorded_voices_do_not_clip_at_full_volume() {
     // paragraph -31 dB for Đedo, -38 for Vlado, -45 for Josip. A limiter at
     // unity gain now holds the peaks under the knee after the volume
     // (-51, -55, -55 dB measured; the true peak -0.6 to -0.9 dBTP), and an
-    // utterance at half volume is what it was.
+    // utterance at half volume is what it was. Đedo is made of Josip since
+    // 2026-12-01 and Vlado is gone.
     let text = "Dobar dan, kako ste? Danas je lijep dan, pa smo otišli u šetnju uz rijeku.";
     let mut engine = Speaker::empty();
-    for voice in ["djedo", "vlado", "josip"] {
+    for voice in ["djedo", "josip"] {
         engine.set_voice(voice).unwrap_or_else(|error| panic!("{voice}: {error}"));
         engine.set_volume(1.0);
         let full = engine.say(text);
@@ -856,7 +860,7 @@ fn recorded_voices_pause_between_telephone_groups() {
 #[test]
 fn recorded_voices_pause_inside_a_time_and_before_a_cells_address() {
     let mut engine = Speaker::empty();
-    for voice in ["josip", "vlado", "detence"] {
+    for voice in ["josip", "djedo", "detence"] {
         engine.set_voice(voice).unwrap_or_else(|error| panic!("{voice}: {error}"));
         let cell = engine.say("Marjan A17");
         assert!(!cell.is_empty(), "{voice}");

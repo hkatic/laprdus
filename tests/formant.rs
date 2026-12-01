@@ -4,7 +4,7 @@
 //!
 //! Formant voices are synthesized by rule and need no data. The few cases
 //! that also speak with a recorded voice need the packed recordings:
-//! `cargo xtask data` writes `data/voices/Josip.bin` and `Vlado.bin`
+//! `cargo xtask data` writes `data/voices/Josip.bin`
 //! (`LAPRDUS_DATA` names another directory), and those cases fail with a
 //! clear message without them. The bundled dictionaries are read from
 //! `data/dictionary`, staged by the same step.
@@ -69,11 +69,10 @@ fn formant_voices_are_registered() {
 
 #[test]
 fn existing_voices_keep_their_place_in_the_registry() {
-    // Platform code and saved settings rely on the first five entries; the
-    // order of the rest is part of the 2.0 contract too.
-    const ORDER: [(&str, &str, &str); 18] = [
+    // The order is a SAPI5 token's rank and part of the 2.0 contract (Vlado,
+    // the second voice, was removed on 2026-12-01, before any release).
+    const ORDER: [(&str, &str, &str); 17] = [
         ("josip", "Josip", "hr-HR"),
-        ("vlado", "Vlado", "sr-RS"),
         ("detence", "Detence", "hr-HR"),
         ("baba", "Baba", "hr-HR"),
         ("djedo", "Đedo", "sr-RS"),
@@ -91,7 +90,7 @@ fn existing_voices_keep_their_place_in_the_registry() {
         ("sarajevo_bembasa", "Sarajevo Bembaša", "bs-BA"),
         ("becarac", "Bećarac", "hr-HR"),
     ];
-    assert_eq!(VOICES.len(), 18);
+    assert_eq!(VOICES.len(), 17);
     for (voice, (id, name, language)) in VOICES.iter().zip(ORDER) {
         assert_eq!(voice.id, id);
         assert_eq!(voice.display_name, name, "{id}");
@@ -123,7 +122,7 @@ fn every_voice_has_a_name_in_each_language_it_speaks() {
         assert_eq!(Language::ALL.map(|language| voice.name_in(language)), names, "{id}");
     }
     let counts = Language::ALL.map(|language| voice::voices_for(language).count());
-    assert_eq!(counts, [18, 18, 18, 13]);
+    assert_eq!(counts, [17, 17, 17, 13]);
     // The stand-in speaks every language: the default voice
     for language in Language::ALL {
         assert_eq!(voice::stand_in(language).id, "zvonko");
@@ -132,7 +131,8 @@ fn every_voice_has_a_name_in_each_language_it_speaks() {
 
 #[test]
 fn old_voice_ids_load_the_renamed_voices() {
-    const ALIASES: [(&str, &str); 7] = [
+    const ALIASES: [(&str, &str); 8] = [
+        ("vlado", "josip"),
         ("djed", "djedo"),
         ("dijete", "detence"),
         ("baka", "baba"),
@@ -155,7 +155,7 @@ fn old_voice_ids_load_the_renamed_voices() {
     let djedo = voice::find("djed").expect("the old id of Đedo");
     assert_eq!(djedo.id, "djedo");
     assert_eq!(djedo.display_name, "Đedo");
-    assert_eq!(djedo.base_voice_id, Some("vlado"));
+    assert_eq!(djedo.base_voice_id, Some("josip"));
     assert_eq!(djedo.gender.as_str(), "Male");
     assert_eq!(djedo.age.as_str(), "Senior");
     assert!(voice::find("no_such_voice").is_none());
@@ -5690,7 +5690,7 @@ fn switches_between_formant_and_concatenative_voices() {
     assert!(speaker.say("Dobar dan") == josip);
 
     // A missing data file fails for recorded voices only.
-    assert!(speaker.0.set_voice("vlado", Path::new(NO_DATA)).is_err());
+    assert!(speaker.0.set_voice("djedo", Path::new(NO_DATA)).is_err());
 }
 
 #[test]

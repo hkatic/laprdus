@@ -228,7 +228,7 @@ const SETTINGS_TEMPLATE: &str = r#"{
     "description": "LaprdusTTS user settings",
 
     "_help": {
-        "voice.default": "Voice ID: zvonko (default), stojan, mirsad, josip, vlado, detence, baba, djedo, or a singing preset orguljas, dalmacija_klapa, trubac, harmonikas, sevdalija, sazlija, lika_velebit, solunac, sarajevo_bembasa, becarac. A voice speaks the languages it is named in (laprdus -l); the language comes from the host (SAPI5 voice token, NVDA language setting, CLI -L)",
+        "voice.default": "Voice ID: zvonko (default), stojan, mirsad, josip, detence, baba, djedo, or a singing preset orguljas, dalmacija_klapa, trubac, harmonikas, sevdalija, sazlija, lika_velebit, solunac, sarajevo_bembasa, becarac. A voice speaks the languages it is named in (laprdus -l); the language comes from the host (SAPI5 voice token, NVDA language setting, CLI -L)",
         "speech.speed": "Speech rate from 0.5 (slow) to 2.0 (fast), default 1.0; formant voices accept 0.25 to 4.0",
         "speech.pitch": "Voice pitch from 0.5 (low) to 2.0 (high), default 1.0; formant voices accept 0.25 to 4.0",
         "speech.volume": "Volume from 0.0 (silent) to 1.0 (full), default 1.0",
@@ -395,7 +395,7 @@ mod tests {
     #[test]
     fn settings_survive_a_round_trip() {
         let settings = UserSettings {
-            default_voice: "vlado".into(),
+            default_voice: "djedo".into(),
             speed: 1.5,
             user_pitch: 0.75,
             volume_boost: true,

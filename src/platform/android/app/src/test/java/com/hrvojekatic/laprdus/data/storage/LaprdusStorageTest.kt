@@ -269,7 +269,7 @@ class LaprdusStorageTest {
         legacyFile.parentFile!!.mkdirs()
         runBlocking {
             val legacyPrefs = mutablePreferencesOf()
-            legacyPrefs[KEY_DEFAULT_VOICE] = "vlado"
+            legacyPrefs[KEY_DEFAULT_VOICE] = "stojan"
             legacyPrefs[KEY_SPEED] = 1.5f
             legacyFile.outputStream().use { PreferencesFileSerializer.writeTo(legacyPrefs, it) }
         }
@@ -278,12 +278,12 @@ class LaprdusStorageTest {
         val repository = SettingsRepository.getInstance(context)
         val settings = runBlocking { repository.allSettings.first() }
 
-        assertEquals("vlado", settings.defaultVoice)
+        assertEquals("stojan", settings.defaultVoice)
         assertEquals(1.5f, settings.speed, 0f)
         assertEquals(MigrationResult.Migrated(2), repository.lastMigrationResult)
         assertNull(repository.storageError.value)
         assertFalse(legacyFile.exists())
         assertTrue(deviceProtectedSettingsFile().isFile)
-        assertEquals("vlado", runBlocking { repository.defaultVoice.first() })
+        assertEquals("stojan", runBlocking { repository.defaultVoice.first() })
     }
 }

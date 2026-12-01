@@ -228,8 +228,9 @@ impl ConcatSynthesizer {
         // peaks under its ceiling. The plain output goes through the same
         // limiter at unity gain after the volume, with its ceiling at the
         // soft knee: the recordings touch full scale, and at full volume
-        // Vlado and Đedo drove the knee so hard that above 5 kHz half of
-        // Đedo's sound was its distortion (November 2026). The limiter's gain
+        // Vlado and Đedo (then made of Vlado's recordings) drove the knee so
+        // hard that above 5 kHz half of Đedo's sound was its distortion
+        // (November 2026). The limiter's gain
         // moves only between syllables, so nothing is waveshaped, and an
         // utterance that stays under the knee, between the samples too, is
         // bit for bit what it was (every lower volume included).
