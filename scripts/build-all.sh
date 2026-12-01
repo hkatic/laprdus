@@ -84,8 +84,8 @@ generate_voice_data() {
     cargo xtask data
 
     # Verify voice data was created
-    if [[ -f "$PROJECT_ROOT/data/voices/Josip.bin" ]] && [[ -f "$PROJECT_ROOT/data/voices/Vlado.bin" ]]; then
-        log_success "Voice data generated: Josip.bin, Vlado.bin"
+    if [[ -f "$PROJECT_ROOT/data/voices/Josip.bin" ]]; then
+        log_success "Voice data generated: Josip.bin"
     else
         log_error "Failed to generate voice data"
         exit 1

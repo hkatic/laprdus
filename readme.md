@@ -31,24 +31,23 @@ In short: modern synthesizers offer quality at the cost of resources; Laprdus of
 ## Features
 
 - Croatian, Serbian, Bosnian and Slovenian speech synthesis (Latin and Cyrillic scripts)
-- Eighteen voices (two recorded, three derived from them, three formant, ten singing presets), every one of them speaking all four languages
-- Adjustable speech rate, pitch, and volume
+- Seventeen voices (one recorded, three derived from it, three formant, ten singing presets): the formant and singing voices speak all four languages, the recorded and derived ones Croatian, Serbian and Bosnian
+- Adjustable speech rate, pitch, and volume; voice quality, bass and treble for every voice
 - Natural inflection based on punctuation
 - Number reading as words (up to centillions) or digit-by-digit
 - Configurable pause durations for punctuation marks
-- Custom pronunciation dictionaries for words, symbols, and emoji
+- Custom pronunciation dictionaries for words, symbols, and emoji, for every language or for one
 
 ## Voices
 
-A voice speaks the languages it has a name in. Zvonko, Stojan and Mirsad speak all four languages under a name of each (Zvonko is Milorad in Serbian, Senad in Bosnian and Boštjan in Slovenian; Stojan is Krešimir in Croatian, Enes in Bosnian and Matjaž in Slovenian; Mirsad is Ante in Croatian, Aleksandar in Serbian and Jernej in Slovenian), the singing voices all four under one name, and Josip, Vlado, Detence, Baba and Đedo Croatian, Serbian and Bosnian; in a language a voice does not speak, Zvonko speaks for it. The voice chooses the sound; the language (Croatian, Serbian, Bosnian or Slovenian) chooses the pronunciation rules, the accent lexicon, the number words (*tisuća* / *hiljada* / *tisoč*) and the letter names used for spelling, and is set separately on each platform: the **Language** setting of the NVDA add-on, whose voice list then shows the voices of that language (it also follows NVDA's automatic language switching), the SAPI5 voices, one for every voice in every language it speaks (*Laprdus Zvonko - Croatian*, *Laprdus Krešimir - Croatian*, *Laprdus Boštjan - Slovenian*), the language of the system voice on Android and Apple (every voice is listed under each language it speaks), `-L hr|sr|bs|sl` on the command line and `spd-say -l` with Speech Dispatcher. A voice's *native language* in the table is what it speaks when nothing else is asked for; no voice is natively Slovenian. **Zvonko is the default voice** on every platform and for every language.
+A voice speaks the languages it has a name in. Zvonko, Stojan and Mirsad speak all four languages under a name of each (Zvonko is Milorad in Serbian, Senad in Bosnian and Boštjan in Slovenian; Stojan is Krešimir in Croatian, Enes in Bosnian and Matjaž in Slovenian; Mirsad is Ante in Croatian, Aleksandar in Serbian and Jernej in Slovenian), the singing voices all four under one name, and Josip, Detence, Baba and Đedo Croatian, Serbian and Bosnian; in a language a voice does not speak, Zvonko speaks for it. The voice chooses the sound; the language (Croatian, Serbian, Bosnian or Slovenian) chooses the pronunciation rules, the accent lexicon, the number words (*tisuća* / *hiljada* / *tisoč*) and the letter names used for spelling, and is set separately on each platform: the **Language** setting of the NVDA add-on, whose voice list then shows the voices of that language (it also follows NVDA's automatic language switching), the SAPI5 voices, one for every voice in every language it speaks (*Laprdus Zvonko - Croatian*, *Laprdus Krešimir - Croatian*, *Laprdus Boštjan - Slovenian*), the language of the system voice on Android and Apple (every voice is listed under each language it speaks), `-L hr|sr|bs|sl` on the command line and `spd-say -l` with Speech Dispatcher. A voice's *native language* in the table is what it speaks when nothing else is asked for; no voice is natively Slovenian. **Zvonko is the default voice** on every platform and for every language.
 
 | Voice | ID | Type | Native language | Description |
 |-------|----|------|-----------------|-------------|
 | **Josip** | `josip` | Recorded | Croatian | Adult male |
-| **Vlado** | `vlado` | Recorded | Serbian | Adult male |
 | **Detence** | `detence` | Derived | Croatian | Child voice (higher pitch) |
 | **Baba** | `baba` | Derived | Croatian | Grandmother voice (slightly higher pitch) |
-| **Đedo** | `djedo` | Derived | Serbian | Grandfather voice (lower pitch) |
+| **Đedo** | `djedo` | Derived | Serbian | Grandfather voice (lower pitch; made of Josip's recordings) |
 | **Zvonko** | `zvonko` | Formant | Croatian | Adult male, synthesized by rule; the default voice |
 | **Stojan** | `stojan` | Formant | Serbian | Adult male, lower and darker, synthesized by rule |
 | **Mirsad** | `mirsad` | Formant | Bosnian | Adult male, higher and more melodic, synthesized by rule |
@@ -109,14 +108,14 @@ Tuning notes and the measurements the voices are based on are in [docs/formant.m
 
 1. Download `Laprdus_SAPI5_Setup.exe` from the [releases page](https://github.com/hkatic/laprdus/releases)
 2. Run the installer (recommended: Run as Administrator)
-3. The Laprdus voices appear in Windows TTS settings, one for every voice in every language it speaks, 67 in all: **Laprdus Zvonko - Croatian**, **Laprdus Krešimir - Croatian**, **Laprdus Boštjan - Slovenian** and so on. The SAPI5 voice chooses both the voice and the language. The installer removes the voices registered by earlier versions on install, upgrade and repair.
+3. The Laprdus voices appear in Windows TTS settings, one for every voice in every language it speaks, 64 in all: **Laprdus Zvonko - Croatian**, **Laprdus Krešimir - Croatian**, **Laprdus Boštjan - Slovenian** and so on. The SAPI5 voice chooses both the voice and the language. The installer removes the voices registered by earlier versions on install, upgrade and repair.
 
 ### NVDA Addon
 
 1. Download `laprdus-*.nvda-addon` from the [releases page](https://github.com/hkatic/laprdus/releases)
 2. Double-click the file to install
 3. Restart NVDA when prompted
-4. Select Laprdus in NVDA Settings > Speech; the **Voice** list holds all eighteen voices and the **Language** list chooses Croatian, Serbian, Bosnian or Slovenian for whichever voice is selected (NVDA's automatic language switching also switches among the four)
+4. Select Laprdus in NVDA Settings > Speech; the **Language** list chooses Croatian, Serbian, Bosnian or Slovenian and the **Voice** list holds the voices of that language (17 in Croatian, Serbian and Bosnian, 13 in Slovenian; NVDA's automatic language switching also switches among the four)
 
 ### Linux
 
@@ -165,12 +164,12 @@ After the app has been launched once, the Laprdus voices become available system
 # Speak text
 laprdus "Dobar dan!"
 
-# Use a different voice (it speaks its native language, Serbian for Vlado)
-laprdus -v vlado "Zdravo svete!"
+# Use a different voice (it speaks its native language, Serbian for Đedo)
+laprdus -v djedo "Zdravo svete!"
 
-# Any voice in any language: Zvonko speaking Serbian, Vlado speaking Croatian
+# A voice in another language it speaks: Zvonko speaking Serbian, Đedo speaking Croatian
 laprdus -L sr "Zdravo svete!"
-laprdus -v vlado -L hr "Dobar dan svima!"
+laprdus -v djedo -L hr "Dobar dan svima!"
 
 # Adjust rate and pitch
 laprdus -r 1.5 -p 1.2 "Brži i viši govor"
@@ -189,14 +188,16 @@ laprdus -l
 
 | Option | Description |
 |--------|-------------|
-| `-v, --voice` | Voice (zvonko (default), stojan, mirsad, josip, vlado, detence, baba, djedo, or a singing preset: orguljas, dalmacija_klapa, trubac, harmonikas, sevdalija, sazlija, lika_velebit, solunac, sarajevo_bembasa, becarac) |
-| `-L, --language` | Language: `hr`, `sr` or `bs`. Any voice speaks any language; without this option a voice speaks its native language |
+| `-v, --voice` | Voice (zvonko (default), stojan, mirsad, josip, detence, baba, djedo, or a singing preset: orguljas, dalmacija_klapa, trubac, harmonikas, sevdalija, sazlija, lika_velebit, solunac, sarajevo_bembasa, becarac) |
+| `-L, --language` | Language: `hr`, `sr`, `bs` or `sl`, of those the voice speaks; without this option a voice speaks its native language |
 | `-r, --speech-rate` | Speech rate (0.5-2.0, default: 1.0; the formant voices accept 0.25-4.0) |
 | `-p, --speech-pitch` | Speech pitch (0.5-2.0, default: 1.0; the formant voices accept 0.25-4.0) |
 | `-I, --inflection` | Inflection of the formant voices, 0-100% (default: 50; 0 is a monotone, 100 the widest melody) |
 | `-a, --acceleration` | Rate multiplier of the formant voices, 0.5-3.0 (default: 1.0) |
 | `-V, --speech-volume` | Volume (0.0-1.0, default: 1.0) |
 | `-B, --volume-boost` | Louder speech through a peak limiter, for noisy places |
+| `--head-size`, `--breathiness`, `--roughness`, `--brightness` | Voice quality, 0-100 each (default: 50 = the voice as it is) |
+| `--bass`, `--treble` | Bass below 200 Hz and treble above 4 kHz, 0-100: -12 dB at 0, +12 dB at 100 (default: 50 = the sound as it is) |
 | `-d, --numbers-digits` | Read numbers digit-by-digit |
 | `-c, --comma-pauses` | Comma pause duration in ms |
 | `-e, --period-pauses` | Period pause duration in ms |
@@ -205,13 +206,14 @@ laprdus -l
 | `-l, --list-voices` | List available voices with their native language |
 | `-h, --help` | Show help |
 
-### Inflection, acceleration and voice quality
+### Inflection, acceleration, voice quality, bass and treble
 
 Every voice has these settings, on every platform:
 
 - **Inflection** (0-100%, default 50%): how much the pitch moves. 0% is a monotone, 50% the melody measured on real speech, 100% twice that.
 - **Acceleration** (0.5x-3.0x, default 1.0x): multiplies the speech rate, so the top of the rate slider of your screen reader or app reaches a higher (or lower) rate. The setting shows the rate the top of the slider then reaches in words per minute (Zvonko speaks about 175 words per minute at the normal rate, so 2.0x acceleration takes the slider's top from 350 to 700 words per minute).
-- **Voice quality** (each 0-100, default 50 = the voice as it is), after the voice-parameter model of a classic formant synthesizer: **Head size** (the length of the vocal tract: 0 40 % longer with every formant x0.7, 100 30 % shorter with x1.4; every voice), **Breathiness** (from a pressed, hard voice without breath at 0 to a whisper at 100) and **Roughness** (the voice's jitter and shimmer from none, a perfectly steady voice, to eight times, above 50 also a rasp; both for Zvonko, Stojan, Mirsad and the singing presets) and **Brightness** (the tone from dull to sharp, a tilt of the whole sound, so 0 also softens s and š and takes the edge off a phone's speaker at full volume). The Windows Configurator has them behind the "Voice quality..." button, Android and the Apple app as sliders under the volume, the CLIs as `--head-size`, `--breathiness`, `--roughness`, `--brightness`.
+- **Voice quality** (each 0-100, default 50 = the voice as it is), after the voice-parameter model of a classic formant synthesizer: **Head size** (the length of the vocal tract: 0 40 % longer with every formant x0.7, 100 30 % shorter with x1.4; every voice), **Breathiness** (from a pressed, hard voice without breath at 0 to a whisper at 100) and **Roughness** (the voice's jitter and shimmer from none, a perfectly steady voice, to eight times, above 50 also a rasp; both for Zvonko, Stojan, Mirsad and the singing presets) and **Brightness** (the tone from dull to sharp, a tilt of the whole sound, so 0 also softens s and š and takes the edge off a phone's speaker at full volume). The Windows Configurator has them behind the "Voice quality..." button, Android and the Apple app as sliders under the volume, the CLIs as `--head-size`, `--breathiness`, `--roughness`, `--brightness`. Under NVDA they are sliders of NVDA's own voice settings (the Configurator's values are for SAPI5).
+- **Bass** and **Treble** (each 0-100, default 50 = the sound exactly as it is): a shelf below 200 Hz and one above 4 kHz on the whole sound of every voice, from -12 dB at 0 to +12 dB at 100; a limiter holds what they raise, so nothing is clipped. In the Configurator's "Voice quality..." dialog, in NVDA's voice settings and in the CLI as `--bass`, `--treble`; the Android and Apple apps have them as well.
 
 The rate and pitch sliders of the formant voices also go further than those of the recorded voices: 0.25x to 4.0x instead of 0.5x to 2.0x.
 
@@ -235,6 +237,8 @@ Laprdus stores user settings and custom dictionaries in platform-specific locati
 | `spelling.json` | Character pronunciations for spelling mode |
 | `emoji.json` | Emoji-to-text mappings for emoji reading |
 | `accents.json` | Accent lexicon: word stress, length and tone, as words, stems, paradigms or whole verbs in the notation of the built-in lexicon (`{ "word": "kontr'o:l*" }`, `{ "verb": "ur'e:d=i<p" }`); an optional `"language"` limits an entry to Croatian, Serbian, Bosnian or Slovenian (a Slovenian entry is the word spelled as pronounced with the dictionaries' accent marks: `{ "word": "člôvek", "language": "sl" }`); parsed once at load, so it costs nothing per utterance; edited as the Accent dictionary in the Windows Configurator and the Android and Apple apps |
+
+Every dictionary may also have a file for one language next to the file for every language, named with the language's code: `user_sl.json`, `spelling_hr.json`, `emoji_sr.json`, `accents_bs.json`. While a language is spoken, its own file's entries come first, and your entries come before the bundled ones (so your entry for a word the bundled dictionary also has is the one used). The dictionary editors of the Windows Configurator, the Android app and the Apple app have a language choice next to the dictionary type. The bundled dictionaries work the same way (`internal.json`, `spelling.json`, `emoji.json` and, for example, `emoji_sl.json`).
 
 ### Dictionary Format
 
@@ -286,8 +290,6 @@ data/
 │   ├── dictionary.json # Pronunciation dictionary
 │   ├── spelling.json
 │   └── emoji.json
-├── sr/
-│   └── Vlado/          # Serbian voice phonemes (WAV files)
 └── sl/
     └── emoji.json      # Slovenian emoji names
 ```
@@ -299,8 +301,7 @@ cargo xtask data
 
 **Output:**
 - `data/voices/Josip.bin` - Packed Croatian voice data
-- `data/voices/Vlado.bin` - Packed Serbian voice data
-- `data/dictionary/` - `internal.json`, `spelling.json`, `emoji.json`, `emoji_sl.json`
+- `data/dictionary/` - `internal.json`, `spelling.json`, `emoji.json` (for every language, from `data/hr/`) and the dictionaries of single languages, `internal_<code>.json`, `spelling_<code>.json`, `emoji_<code>.json` from `data/<code>/` (today `emoji_sl.json`)
 
 All platform builds (SAPI5, NVDA, Linux, Android, Apple) source voice data from `data/voices/` and the dictionaries from `data/dictionary/`. Both folders are generated and not checked in.
 
@@ -428,7 +429,7 @@ The Apple port lives in `src/platform/apple/Laprdus/Laprdus.xcodeproj` and conta
    # or: ./scripts/build-all.sh voice-data
    ```
 
-   The Xcode project references `data/voices/Josip.bin`, `data/voices/Vlado.bin` and the dictionaries in `data/dictionary/` directly, so this step must happen before the first build.
+   The Xcode project references `data/voices/Josip.bin` and the dictionaries in `data/dictionary/` directly, so this step must happen before the first build.
 4. **Rust** (rustup) with the targets of the platforms you build: the engine is a Rust static library that a build phase of the Xcode project compiles (`src/platform/apple/build-rust-engine.sh`):
 
    ```bash

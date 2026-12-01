@@ -120,6 +120,73 @@ class DictionaryViewModelTest {
     }
 
     // ==========================================================================
+    // Language Tests (a dictionary for every language or for one)
+    // ==========================================================================
+
+    @Test
+    fun `the dictionary for every language is shown first`() = runTest {
+        coEvery { mockRepository.loadDictionary(any(), any()) } returns Result.success(emptyList())
+        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        advanceUntilIdle()
+
+        assertNull(viewModel.uiState.value.selectedLanguage)
+        coVerify { mockRepository.loadDictionary(DictionaryType.MAIN, null) }
+    }
+
+    @Test
+    fun `selectLanguage loads the file of that language of the type shown`() = runTest {
+        coEvery { mockRepository.loadDictionary(any(), any()) } returns Result.success(emptyList())
+        coEvery { mockRepository.loadDictionary(DictionaryType.EMOJI, "sl") } returns Result.success(
+            listOf(DictionaryEntry(id = "sl-1", grapheme = "😀", phoneme = "nasmeh"))
+        )
+        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        advanceUntilIdle()
+        viewModel.loadDictionary(DictionaryType.EMOJI)
+        advanceUntilIdle()
+
+        viewModel.selectLanguage("sl")
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(DictionaryType.EMOJI, state.selectedType)
+        assertEquals("sl", state.selectedLanguage)
+        assertEquals(listOf("nasmeh"), state.entries.map { it.phoneme })
+        coVerify { mockRepository.loadDictionary(DictionaryType.EMOJI, "sl") }
+    }
+
+    @Test
+    fun `a new type keeps the language selected`() = runTest {
+        coEvery { mockRepository.loadDictionary(any(), any()) } returns Result.success(emptyList())
+        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        advanceUntilIdle()
+        viewModel.selectLanguage("hr")
+        advanceUntilIdle()
+
+        viewModel.loadDictionary(DictionaryType.ACCENTS)
+        advanceUntilIdle()
+
+        assertEquals("hr", viewModel.uiState.value.selectedLanguage)
+        coVerify { mockRepository.loadDictionary(DictionaryType.ACCENTS, "hr") }
+    }
+
+    @Test
+    fun `selecting every language again loads the file for every language`() = runTest {
+        coEvery { mockRepository.loadDictionary(any(), any()) } returns Result.success(emptyList())
+        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        advanceUntilIdle()
+        viewModel.loadDictionary(DictionaryType.SPELLING)
+        viewModel.selectLanguage("sr")
+        advanceUntilIdle()
+
+        viewModel.selectLanguage(null)
+        advanceUntilIdle()
+
+        assertNull(viewModel.uiState.value.selectedLanguage)
+        coVerify { mockRepository.loadDictionary(DictionaryType.SPELLING, "sr") }
+        coVerify(exactly = 2) { mockRepository.loadDictionary(DictionaryType.SPELLING, null) }
+    }
+
+    // ==========================================================================
     // Save Entry Tests
     // ==========================================================================
 

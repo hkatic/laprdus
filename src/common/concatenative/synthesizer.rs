@@ -11,6 +11,7 @@ use super::unit_bank::UnitBank;
 use super::voice_data::VoiceData;
 use crate::audio::boost::{Boost, boost_volume, boost_volume_in, limit_hiss_in};
 use crate::audio::brightness::tilt_brightness;
+use crate::audio::tone::shape_tone;
 use crate::engine::CancelHandle;
 use crate::params::{RECORDED_HISS_DB, VoiceParams, head_size_factor};
 use crate::prosody::{Utterance, split_at_breaks};
@@ -228,8 +229,9 @@ impl ConcatSynthesizer {
         // peaks under its ceiling. The plain output goes through the same
         // limiter at unity gain after the volume, with its ceiling at the
         // soft knee: the recordings touch full scale, and at full volume
-        // Vlado and Đedo drove the knee so hard that above 5 kHz half of
-        // Đedo's sound was its distortion (November 2026). The limiter's gain
+        // Vlado and Đedo (then made of Vlado's recordings) drove the knee so
+        // hard that above 5 kHz half of Đedo's sound was its distortion
+        // (November 2026). The limiter's gain
         // moves only between syllables, so nothing is waveshaped, and an
         // utterance that stays under the knee, between the samples too, is
         // bit for bit what it was (every lower volume included).
@@ -246,13 +248,24 @@ impl ConcatSynthesizer {
             .collect();
         let boosted = params.volume_boost;
         if boosted {
+            // Bass and treble before the boost, whose limiter holds what they
+            // raise (and whose hiss hold keeps the sibilants under the vowels,
+            // as boost mode is meant to)
+            shape_tone(&mut wave, fs, params.bass, params.treble);
             boost_volume_in(&mut wave, fs, &Boost::default(), Some(&hiss));
-        } else if RECORDED_HISS_DB < 0.0 {
-            // The hissing consonants of the recordings stand level with the
-            // vowels: the plain output holds them where a commercial recorded
-            // voice has them; boost mode has its own, lower hold. Both hold
-            // the sibilants and f alone, and let go where they end.
-            limit_hiss_in(&mut wave, fs as f32, RECORDED_HISS_DB, Some(&hiss));
+        } else {
+            if RECORDED_HISS_DB < 0.0 {
+                // The hissing consonants of the recordings stand level with
+                // the vowels: the plain output holds them where a commercial
+                // recorded voice has them; boost mode has its own, lower hold.
+                // Both hold the sibilants and f alone, and let go where they
+                // end.
+                limit_hiss_in(&mut wave, fs as f32, RECORDED_HISS_DB, Some(&hiss));
+            }
+            // Bass and treble after the hold, which would take back most of
+            // a raised treble (it holds the sibilants against the vowels),
+            // and before the limiter below, which holds what they raise
+            shape_tone(&mut wave, fs, params.bass, params.treble);
         }
         wave.iter_mut().for_each(|x| *x *= params.volume);
         if !boosted {

@@ -83,6 +83,10 @@
     <string name="setting_roughness_desc">Roughness of the voice: 0% perfectly steady, 50% the voice as it is, above 50% a rasp that grows up to 100% (formant voices)</string>
     <string name="setting_brightness">Brightness</string>
     <string name="setting_brightness_desc">Tone of the voice: 0% dull, 50% the voice as it is, 100% sharp; lower values also soften sounds such as s and š</string>
+    <string name="setting_bass">Bass</string>
+    <string name="setting_bass_desc">Frequencies below 200 Hz: 0% −12 dB, 50% the sound as it is, 100% +12 dB</string>
+    <string name="setting_treble">Treble</string>
+    <string name="setting_treble_desc">Frequencies above 4 kHz: 0% −12 dB, 50% the sound as it is, 100% +12 dB</string>
 
     <!-- Number mode settings -->
     <string name="setting_number_mode_title">Digit-by-digit numbers</string>
@@ -109,6 +113,7 @@
 
     <!-- Control descriptions for accessibility -->
     <string name="cd_dict_type_dropdown_desc">Select dictionary type</string>
+    <string name="cd_dict_language_dropdown_desc">Select the language of the dictionary</string>
     <string name="cd_speak_desc">Speaks the entered text</string>
     <string name="cd_stop_desc">Stops current speech</string>
     <string name="cd_laprdus_settings_desc">Opens Laprdus TTS engine settings</string>
@@ -152,6 +157,7 @@
     <string name="dict_type_spelling">Spelling Dictionary</string>
     <string name="dict_type_emoji">Emoji Dictionary</string>
     <string name="dict_type_label">Dictionary type</string>
+    <string name="dict_language_label">Language</string>
     <string name="dict_empty_list">No entries yet. Tap + to add one.</string>
     <string name="dict_add_entry">Add entry</string>
 

@@ -4,7 +4,7 @@
 //!
 //! Formant voices are synthesized by rule and need no data. The few cases
 //! that also speak with a recorded voice need the packed recordings:
-//! `cargo xtask data` writes `data/voices/Josip.bin` and `Vlado.bin`
+//! `cargo xtask data` writes `data/voices/Josip.bin`
 //! (`LAPRDUS_DATA` names another directory), and those cases fail with a
 //! clear message without them. The bundled dictionaries are read from
 //! `data/dictionary`, staged by the same step.
@@ -69,11 +69,10 @@ fn formant_voices_are_registered() {
 
 #[test]
 fn existing_voices_keep_their_place_in_the_registry() {
-    // Platform code and saved settings rely on the first five entries; the
-    // order of the rest is part of the 2.0 contract too.
-    const ORDER: [(&str, &str, &str); 18] = [
+    // The order is a SAPI5 token's rank and part of the 2.0 contract (Vlado,
+    // the second voice, was removed on 2026-12-01, before any release).
+    const ORDER: [(&str, &str, &str); 17] = [
         ("josip", "Josip", "hr-HR"),
-        ("vlado", "Vlado", "sr-RS"),
         ("detence", "Detence", "hr-HR"),
         ("baba", "Baba", "hr-HR"),
         ("djedo", "Đedo", "sr-RS"),
@@ -91,7 +90,7 @@ fn existing_voices_keep_their_place_in_the_registry() {
         ("sarajevo_bembasa", "Sarajevo Bembaša", "bs-BA"),
         ("becarac", "Bećarac", "hr-HR"),
     ];
-    assert_eq!(VOICES.len(), 18);
+    assert_eq!(VOICES.len(), 17);
     for (voice, (id, name, language)) in VOICES.iter().zip(ORDER) {
         assert_eq!(voice.id, id);
         assert_eq!(voice.display_name, name, "{id}");
@@ -123,7 +122,7 @@ fn every_voice_has_a_name_in_each_language_it_speaks() {
         assert_eq!(Language::ALL.map(|language| voice.name_in(language)), names, "{id}");
     }
     let counts = Language::ALL.map(|language| voice::voices_for(language).count());
-    assert_eq!(counts, [18, 18, 18, 13]);
+    assert_eq!(counts, [17, 17, 17, 13]);
     // The stand-in speaks every language: the default voice
     for language in Language::ALL {
         assert_eq!(voice::stand_in(language).id, "zvonko");
@@ -132,7 +131,8 @@ fn every_voice_has_a_name_in_each_language_it_speaks() {
 
 #[test]
 fn old_voice_ids_load_the_renamed_voices() {
-    const ALIASES: [(&str, &str); 7] = [
+    const ALIASES: [(&str, &str); 8] = [
+        ("vlado", "josip"),
         ("djed", "djedo"),
         ("dijete", "detence"),
         ("baka", "baba"),
@@ -155,7 +155,7 @@ fn old_voice_ids_load_the_renamed_voices() {
     let djedo = voice::find("djed").expect("the old id of Đedo");
     assert_eq!(djedo.id, "djedo");
     assert_eq!(djedo.display_name, "Đedo");
-    assert_eq!(djedo.base_voice_id, Some("vlado"));
+    assert_eq!(djedo.base_voice_id, Some("josip"));
     assert_eq!(djedo.gender.as_str(), "Male");
     assert_eq!(djedo.age.as_str(), "Senior");
     assert!(voice::find("no_such_voice").is_none());
@@ -5690,7 +5690,7 @@ fn switches_between_formant_and_concatenative_voices() {
     assert!(speaker.say("Dobar dan") == josip);
 
     // A missing data file fails for recorded voices only.
-    assert!(speaker.0.set_voice("vlado", Path::new(NO_DATA)).is_err());
+    assert!(speaker.0.set_voice("djedo", Path::new(NO_DATA)).is_err());
 }
 
 #[test]
@@ -5908,4 +5908,49 @@ fn the_users_accent_lexicon_is_read_from_a_file_and_reports_bad_entries() {
     info!("{report}");
     assert!(report.starts_with("1 words, 0 verbs; 4 rejected (first: bal'k'on: two stress marks)"), "{report}");
     assert!(mirsad.say("balkon") == mirsad.say("balkón"));
+}
+
+/// Bass and treble (the maintainer's request of 2026-12-01): a shelf below
+/// 200 Hz and one above 4 kHz, -12 dB at 0 to +12 dB at 100, on every voice;
+/// 50 leaves the sound exactly as it is, and a raised shelf is held under the
+/// output's ceiling, not clipped.
+fn check_bass_and_treble(voice: &str, text: &str, ceiling: i32) {
+    let mut speaker = Speaker::new(voice);
+    let plain = speaker.say(text);
+    speaker.set_bass(50);
+    speaker.set_treble(50);
+    assert!(speaker.say(text) == plain, "{voice}: 50 and 50 change nothing");
+    let spectrum = power_spectrum(&plain);
+    let (low, high) = (band_db(&spectrum, 40.0, 150.0), band_db(&spectrum, 5000.0, 10000.0));
+    for (bass, treble) in [(0, 50), (100, 50), (50, 0), (50, 100), (100, 100), (0, 0)] {
+        speaker.set_bass(bass);
+        speaker.set_treble(treble);
+        let shaped = speaker.say(text);
+        assert_eq!(shaped.len(), plain.len(), "{voice} bass {bass} treble {treble}");
+        let spectrum = power_spectrum(&shaped);
+        let (low_change, high_change) =
+            (band_db(&spectrum, 40.0, 150.0) - low, band_db(&spectrum, 5000.0, 10000.0) - high);
+        info!("{voice} bass {bass} treble {treble}: low {low_change:+.1} dB, high {high_change:+.1} dB");
+        let expected = |value: i32| f64::from(value - 50) / 50.0 * 12.0;
+        // The limiter takes a raised shelf down with everything else, so the
+        // change is measured relative to the middle band
+        let middle = band_db(&spectrum, 500.0, 1500.0) - band_db(&power_spectrum(&plain), 500.0, 1500.0);
+        assert!(
+            (low_change - middle - expected(bass)).abs() < 4.0,
+            "{voice} bass {bass}: {low_change:.1} dB (middle {middle:.1})"
+        );
+        assert!(
+            (high_change - middle - expected(treble)).abs() < 4.0,
+            "{voice} treble {treble}: {high_change:.1} dB (middle {middle:.1})"
+        );
+        assert!(peak(&shaped) <= ceiling, "{voice} bass {bass} treble {treble}: peak {}", peak(&shaped));
+    }
+}
+
+#[test]
+fn bass_and_treble_shape_every_voice_and_50_leaves_it_alone() {
+    let text = "Dobar dan, kako ste? Šest sati je, a sunce sja.";
+    // The formant voices' plain output stays under their knee of 0.8
+    check_bass_and_treble("zvonko", text, (32000.0f32 * 0.8) as i32 + 1);
+    check_bass_and_treble("dalmacija_klapa", text, (32000.0f32 * 0.8) as i32 + 1);
 }

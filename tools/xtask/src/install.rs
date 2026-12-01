@@ -37,8 +37,6 @@ const MACOS_TRIPLES: [&str; 2] = ["aarch64-apple-darwin", "x86_64-apple-darwin"]
 /// relative to the program's run path, so the library can be put anywhere.
 const MACOS_INSTALL_NAME: &str = "@rpath/liblaprdus.dylib";
 
-const DICTIONARIES: [&str; 4] = ["internal.json", "spelling.json", "emoji.json", "emoji_sl.json"];
-
 /// What the command line asked for.
 #[derive(Default)]
 pub struct Options {
@@ -267,8 +265,16 @@ fn install_as(root: &Path, os: Os, options: &Options) -> Outcome {
     for voice in voices {
         place(&voice, &share.join(voice.file_name().unwrap_or_default()), 0o644)?;
     }
-    for dictionary in DICTIONARIES {
-        place(&root.join("data/dictionary").join(dictionary), &share.join(dictionary), 0o644)?;
+    // Every staged dictionary: those for every language and those of single
+    // languages (internal_sl.json, emoji_sl.json)
+    let mut dictionaries: Vec<PathBuf> = fs::read_dir(root.join("data/dictionary"))?
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|extension| extension == "json"))
+        .collect();
+    dictionaries.sort();
+    for dictionary in dictionaries {
+        place(&dictionary, &share.join(dictionary.file_name().unwrap_or_default()), 0o644)?;
     }
 
     if let Some(module) = &built.module {

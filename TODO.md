@@ -6,6 +6,37 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## The second request of 2026-12-01
+
+The maintainer's request of 2026-12-01, after "Voices by language": fix the add-on's install tasks (I-9), remove Vlado, make Đedo of Josip, give every kind of dictionary a global file and one per language (user and bundled, chosen in every dictionary editor), and add bass and treble on every platform with more Laprdus settings in NVDA's voice settings. All of it goes on `beta` (2.0) by the maintainer's decision, although `beta` takes fixes only, then into `dev` and `lang-pl`. Decisions: a saved `vlado` is Josip; Đedo is derived from Josip (base pitch 0.75, Male, Senior) and stays native Serbian; the user's dictionaries win over the bundled ones (pronunciation: user language, user global, bundled language, bundled global); NVDA gets Bass, Treble, Volume boost, letter sounds, numbers as digits, the sentence, comma and newline pauses and the spelling speed as its own settings, taken once from `settings.json`; bass and treble 0-100, 50 leaves the sound exactly as it is, a shelf at 200 Hz and at 4 kHz from -12 to +12 dB. In order:
+
+1. [x] NVDA: the install tasks work on NVDA's real configuration (I-9): ab1f1f8
+2. [x] Vlado removed (recordings, data, registry); Đedo made of Josip: e4f3910
+3. [x] Platforms: a saved Vlado is Josip: e4f3910 (with 2)
+4. [x] Documents: Vlado removed, Đedo made of Josip: 6e559bb
+5. [x] Dictionaries by language: the engine: 5fda8ec
+6. [x] Dictionaries by language: the C API: 0457906
+7. [x] Dictionaries by language: NVDA: 8fa7b8c
+8. [x] Dictionaries by language: the Configurator: 85ee5b7
+9. [x] Dictionaries by language: Android: b656876
+10. [x] Dictionaries by language: Apple: 9f46093 (built by CI only)
+11. [x] Dictionaries by language: documents: 98f7c84 (with 18)
+12. [x] Bass and treble: the engine: a2b4387
+13. [x] Bass and treble: the C API and the CLI: 39bef51
+14. [x] Bass and treble: the Configurator: 7107aff
+15. [x] NVDA: bass, treble, volume boost, reading and spelling settings: a718ded
+16. [x] Bass and treble: Android: 13848ff
+17. [x] Bass and treble: Apple: 3131a3c (built by CI only)
+18. [x] Bass and treble and the NVDA settings: documents: 98f7c84
+19. [x] The full local rebuild (2026-12-01): `cargo xtask data`, `windows`, `windows-legacy`; `cargo test --release --workspace` (20 suites, every one passed) and `cargo fmt --check`; the NVDA add-on and the SAPI5 installer; every Python test of `tests/nvda` and `tests/windows` with a 64-bit Python (the SAPI5 driver test on x64 and on the legacy x64 driver, the legacy imports, the installer's languages); the Android unit tests, lint, the debug APK and the instrumented tests compiled. The old/new comparison against the library of 7aa979f (frozen corpus and hooks): every rendering the same but those of Vlado (now Josip) and of Đedo (now made of Josip). Not done: the APK on the phone; the Apple app (CI); Linux (CI)
+20. [ ] Merge `beta` into `dev`, and `dev` into `lang-pl`. The first merge into `lang-pl`, of "Voices by language", is done on `lang-pl` (9608c5b, Polish strings a354278, TODO 681cac0): 18 voices in hr, sr and bs, 13 in sl and pl, 80 system voices; the old/new comparison shows only Josip in Slovenian changed. The second, of this round, follows the merge into `dev`
+
+Questions:
+- For the maintainer: Đedo is now Josip's recordings: by ear, his pitch, his tempo and his s in hr, sr and bs.
+- For the maintainer: four of the nine new NVDA settings have no access key in English (Volume boost, Treble, Pause after a comma, Spelling speed: only a, f, j, k, q, w, y and z are free in NVDA's voice settings); is that acceptable?
+- For the maintainer: NVDA's "reset to factory defaults" also forgets that the settings were taken from `settings.json`, so they are taken again on the next start.
+- For the maintainer: should the Configurator say that NVDA takes these settings from its own voice settings?
+
 ## Voices by language (2026-12-01)
 
 The maintainer's request of 2026-12-01 changes the rule "every voice speaks every language". The formant voices are named per language (zvonko: Zvonko hr, Milorad sr, Senad bs, Boštjan sl; stojan: Krešimir hr, Stojan sr, Enes bs, Matjaž sl; mirsad: Ante hr, Aleksandar sr, Mirsad bs, Jernej sl; Polish on `lang-pl`: Janusz, Franciszek, Piotr); Josip, Vlado, Detence, Baba and Đedo speak hr, sr and bs only; the singing presets stay in every language with one name. A recorded voice asked for a language it does not speak is stood in for by Zvonko for that stretch; an explicit change of language in a settings screen switches the voice to Zvonko. It goes on `beta` by the maintainer's decision, although `beta` takes fixes only, and is merged into `dev` and `lang-pl` afterwards. In order:

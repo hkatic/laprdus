@@ -16,12 +16,12 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-/// The directory of `Josip.bin` and `Vlado.bin`.
+/// The directory of `Josip.bin`.
 fn data_dir() -> PathBuf {
     let dir = std::env::var_os("LAPRDUS_DATA")
         .filter(|dir| !dir.is_empty())
         .map_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data/voices"), PathBuf::from);
-    for file in ["Josip.bin", "Vlado.bin"] {
+    for file in ["Josip.bin"] {
         assert!(
             dir.join(file).is_file(),
             "{} is missing: run `cargo xtask data` first, or point LAPRDUS_DATA at the packed voices",
@@ -127,9 +127,8 @@ fn cli_lists_voices_with_l() {
 
     assert_eq!(exit_code, 0, "{output}");
     // Every voice by id with its native language, in registry order
-    const IDS: [&str; 18] = [
+    const IDS: [&str; 17] = [
         "josip",
-        "vlado",
         "detence",
         "baba",
         "djedo",
@@ -187,15 +186,15 @@ fn cli_chooses_the_language_with_l() {
     }
 
     // The language changes the words, the voice stays
-    let (hr_code, hr_output) = scratch.write(&["-v", "vlado", "-L", "hr"], &output_file, "1000");
+    let (hr_code, hr_output) = scratch.write(&["-v", "djedo", "-L", "hr"], &output_file, "1000");
     assert_eq!(hr_code, 0, "{hr_output}");
     let croatian = file_size(&output_file);
-    let (sr_code, sr_output) = scratch.write(&["-v", "vlado", "-L", "sr"], &output_file, "1000");
+    let (sr_code, sr_output) = scratch.write(&["-v", "djedo", "-L", "sr"], &output_file, "1000");
     assert_eq!(sr_code, 0, "{sr_output}");
     let serbian = file_size(&output_file);
-    let (native_code, native_output) = scratch.write(&["-v", "vlado"], &output_file, "1000");
+    let (native_code, native_output) = scratch.write(&["-v", "djedo"], &output_file, "1000");
     assert_eq!(native_code, 0, "{native_output}");
-    // tisuću and hiljadu differ; Vlado's native language is Serbian
+    // tisuću and hiljadu differ; Đedo's native language is Serbian
     assert_ne!(croatian, serbian);
     assert_eq!(file_size(&output_file), serbian);
     let (sl_code, sl_output) = scratch.write(&["-v", "stojan", "-L", "sl"], &output_file, "1000");
@@ -207,9 +206,9 @@ fn cli_chooses_the_language_with_l() {
 
     // A recorded voice named with -v in a language it does not speak is
     // refused, with the voices of that language (2026-12-01)
-    let (refused_code, refused) = scratch.write(&["-v", "vlado", "-L", "sl"], &output_file, "1000");
+    let (refused_code, refused) = scratch.write(&["-v", "djedo", "-L", "sl"], &output_file, "1000");
     assert_ne!(refused_code, 0, "{refused}");
-    assert!(refused.contains("vlado does not speak Slovenian"), "{refused}");
+    assert!(refused.contains("djedo does not speak Slovenian"), "{refused}");
     assert!(refused.contains("zvonko (Boštjan)") && !refused.contains("josip"), "{refused}");
 
     // Verbose output names the language in use
@@ -381,8 +380,8 @@ fn cli_accepts_pause_settings() {
 #[test]
 fn cli_synthesizes_with_different_voices() {
     let scratch = Scratch::new("voices");
-    // The old id djed still loads Đedo
-    for voice in ["josip", "vlado", "detence", "baba", "djedo", "djed"] {
+    // The old id djed still loads Đedo, and vlado Josip
+    for voice in ["josip", "detence", "baba", "djedo", "djed", "vlado"] {
         let output_file = scratch.file("voice.wav");
 
         let (exit_code, output) = scratch.write(&["-v", voice], &output_file, "Test");
@@ -391,4 +390,25 @@ fn cli_synthesizes_with_different_voices() {
         assert!(output_file.is_file(), "{voice}");
         assert!(file_size(&output_file) > 44, "{voice}");
     }
+}
+
+/// CLI takes bass and treble (2026-12-01); 50 is the sound as it is
+#[test]
+fn cli_accepts_bass_and_treble() {
+    let scratch = Scratch::new("tone");
+    let file = scratch.file("tone.wav");
+    let read = |file: &Path| std::fs::read(file).unwrap_or_default();
+    let (code, output) = scratch.write(&[], &file, "Dobar dan.");
+    assert_eq!(code, 0, "{output}");
+    let plain = read(&file);
+    let (code, output) = scratch.write(&["--bass", "50", "--treble", "50"], &file, "Dobar dan.");
+    assert_eq!(code, 0, "{output}");
+    assert!(read(&file) == plain);
+    for arguments in [["--bass", "0"], ["--treble", "100"]] {
+        let (code, output) = scratch.write(&arguments, &file, "Dobar dan.");
+        assert_eq!(code, 0, "{output}");
+        assert!(read(&file) != plain, "{arguments:?}");
+    }
+    let (code, output) = scratch.run(&["--bass", "-w", "x"]);
+    assert_ne!(code, 0, "{output}");
 }

@@ -52,11 +52,13 @@ fn default_data_dir() -> PathBuf {
         .unwrap_or_else(|| if cfg!(windows) { program.join("voices") } else { DATA_DIRECTORIES[0].into() })
 }
 
-/// A bundled dictionary: in the data directory (Unix) or in `dictionaries`
-/// next to the program (Windows), under either of its names.
-fn bundled_dictionary(data_dir: &Path, names: &[&str]) -> Option<PathBuf> {
-    let directories = [data_dir.to_owned(), directory_of_program().join("dictionaries")];
-    directories.iter().flat_map(|dir| names.iter().map(|name| dir.join(name))).find(|path| path.is_file())
+/// The directory of the bundled dictionaries: the data directory (Unix) or
+/// `dictionaries` next to the program (Windows), the first that has the
+/// pronunciation dictionary under either of its names.
+fn bundled_dictionaries(data_dir: &Path) -> Option<PathBuf> {
+    [data_dir.to_owned(), directory_of_program().join("dictionaries")]
+        .into_iter()
+        .find(|dir| ["internal.json", "dictionary.json"].iter().any(|name| dir.join(name).is_file()))
 }
 
 fn help(program: &str) -> String {
@@ -94,6 +96,10 @@ Options:
                              (default: 50; formant voices)
       --brightness PERCENT   Tone 0-100 (default: 50; 0 dull, with softer s and
                              sh, 100 sharp)
+      --bass PERCENT         Bass 0-100: below 200 Hz, -12 dB at 0, +12 dB at 100
+                             (default: 50 = the sound as it is)
+      --treble PERCENT       Treble 0-100: above 4 kHz, -12 dB at 0, +12 dB at 100
+                             (default: 50 = the sound as it is)
   -d, --numbers-digits       Speak numbers as digits (jedan-dva-tri)
   -s, --spell                Spell the text character by character
   -S, --spelling-speed PERCENT
@@ -117,7 +123,7 @@ Options:
 
 Examples:
   {program} \"Dobar dan!\"
-  {program} -v vlado -L hr -r 1.5 \"Dobar dan svima!\"
+  {program} -v djedo -L hr -r 1.5 \"Dobar dan svima!\"
   {program} -v zvonko -L bs \"Dobar dan, kako ste?\"
   {program} -L sl \"Dober dan, kako ste?\"
   {program} -i document.txt -o speech.wav
@@ -222,7 +228,7 @@ fn list_voices() -> String {
 }
 
 /// The options with their short letters; `true`: takes a value.
-const OPTIONS: [(&str, char, bool); 28] = [
+const OPTIONS: [(&str, char, bool); 30] = [
     ("voice", 'v', true),
     ("language", 'L', true),
     ("speech-rate", 'r', true),
@@ -235,6 +241,8 @@ const OPTIONS: [(&str, char, bool); 28] = [
     ("breathiness", '2', true),
     ("roughness", '3', true),
     ("brightness", '4', true),
+    ("bass", '5', true),
+    ("treble", '6', true),
     ("numbers-digits", 'd', false),
     ("spell", 's', false),
     ("spelling-speed", 'S', true),
@@ -334,6 +342,8 @@ fn parse(arguments: &[String], settings: Option<&UserSettings>) -> Result<Comman
             '2' => params.breathiness = number::<i32>(&value, letter)?.clamp(0, 100),
             '3' => params.roughness = number::<i32>(&value, letter)?.clamp(0, 100),
             '4' => params.brightness = number::<i32>(&value, letter)?.clamp(0, 100),
+            '5' => params.bass = number::<i32>(&value, letter)?.clamp(0, 100),
+            '6' => params.treble = number::<i32>(&value, letter)?.clamp(0, 100),
             'd' => params.number_mode = NumberMode::DigitByDigit,
             's' => options.spell = true,
             'S' => params.spelling_speed = number::<i32>(&value, letter)?.clamp(0, 100),
@@ -430,6 +440,7 @@ fn speak(mut options: Options, config: Option<&UserConfig>) -> Result<(), String
             "Voice quality: head size {}, breathiness {}, roughness {}, brightness {}",
             params.head_size, params.breathiness, params.roughness, params.brightness
         );
+        println!("Bass: {}, treble: {}", params.bass, params.treble);
         println!("Text length: {} characters", options.text.chars().count());
     }
 
@@ -466,21 +477,20 @@ fn speak(mut options: Options, config: Option<&UserConfig>) -> Result<(), String
         }
     }
 
-    // The bundled dictionaries, then the user's, which extend and override them.
-    if let Some(path) = bundled_dictionary(&data_dir, &["internal.json", "dictionary.json"]) {
-        engine.dictionary().load_file(&path);
-    }
-    if let Some(path) = bundled_dictionary(&data_dir, &["spelling.json"]) {
-        engine.load_spelling_dictionary_file(&path);
-    }
-    if let Some(path) = bundled_dictionary(&data_dir, &["emoji.json"]) {
-        engine.load_emoji_dictionary_file(&path);
+    // The bundled dictionaries (each with the files of single languages next
+    // to it, internal_sl.json), then the user's, which extend and override them.
+    if let Some(directory) = bundled_dictionaries(&data_dir) {
+        engine.load_bundled_dictionaries(&directory);
     }
     // As every platform loads them: pronunciation, spelling, emoji and the
     // accent lexicon (word stress, length, tone), unless switched off.
     if let Some(config) = config {
         engine.load_user_dictionaries(config);
-        if options.verbose && config.settings.user_dictionaries_enabled && config.exists(UserConfig::ACCENTS) {
+        let accents = UserConfig::dictionary_files().into_iter().filter(|name| name.starts_with("accents"));
+        if options.verbose
+            && config.settings.user_dictionaries_enabled
+            && accents.into_iter().any(|name| config.exists(&name))
+        {
             eprintln!("Accent lexicon: {}", engine.accent_lexicon_report());
         }
     }

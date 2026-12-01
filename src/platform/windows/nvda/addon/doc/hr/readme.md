@@ -86,7 +86,7 @@ Laprdus je dostupan na sljedećim platformama:
 Laprdus nudi sljedeće mogućnosti:
 
 - Govor na hrvatskom, srpskom, bosanskom i slovenskom jeziku (podržano latinično i ćirilično pismo)
-- Osamnaest glasova (dva osnovna, tri izvedena, tri formantna i deset pjevajućih): formantni i pjevajući glasovi govore sva četiri jezika (hrvatski, srpski, bosanski i slovenski), formantni pod svojim imenom u svakom, a osnovni i izvedeni glasovi hrvatski, srpski i bosanski; jezik se bira odvojeno od glasa
+- Sedamnaest glasova (jedan osnovni, tri izvedena, tri formantna i deset pjevajućih): formantni i pjevajući glasovi govore sva četiri jezika (hrvatski, srpski, bosanski i slovenski), formantni pod svojim imenom u svakom, a osnovni i izvedeni glasovi hrvatski, srpski i bosanski; jezik se bira odvojeno od glasa
 - Podešavanje brzine govora
 - Podešavanje visine glasa
 - Podešavanje glasnoće
@@ -140,7 +140,7 @@ Da biste instalirali Laprdus na Windows sustavu, slijedite ove korake:
     - Laprdus Milorad - Serbian
     - Laprdus Boštjan - Slovenian
 
-    Ukupno ih je 67: Zvonko, Stojan, Mirsad i deset pjevajućih glasova na sva četiri jezika, a Josip, Vlado, Detence, Baba i Đedo na hrvatskom, srpskom i bosanskom. Zvonko, Stojan i Mirsad u svakom jeziku imaju svoje ime, pa je Krešimir Stojan koji govori hrvatski, a Boštjan Zvonko koji govori slovenski (vidi [6.1](#61-dostupni-glasovi)). SAPI5 glas koji odaberete određuje i glas i jezik. Instalacijski program pri instalaciji, nadogradnji i popravku uklanja glasove koje su registrirale prijašnje inačice (po jedan za svaki jezik, a prije toga po jedan za svaki Laprdusov glas); ako je jedan od njih bio zadani glas Windowsa, to postaje Zvonko na istom jeziku.
+    Ukupno ih je 64: Zvonko, Stojan, Mirsad i deset pjevajućih glasova na sva četiri jezika, a Josip, Detence, Baba i Đedo na hrvatskom, srpskom i bosanskom. Zvonko, Stojan i Mirsad u svakom jeziku imaju svoje ime, pa je Krešimir Stojan koji govori hrvatski, a Boštjan Zvonko koji govori slovenski (vidi [6.1](#61-dostupni-glasovi)). SAPI5 glas koji odaberete određuje i glas i jezik. Instalacijski program pri instalaciji, nadogradnji i popravku uklanja glasove koje su registrirale prijašnje inačice (po jedan za svaki jezik, a prije toga po jedan za svaki Laprdusov glas); ako je jedan od njih bio zadani glas Windowsa, to postaje Zvonko na istom jeziku.
 
 ### 2.2 NVDA dodatak
 
@@ -243,7 +243,7 @@ Nakon instalacije, Laprdus se automatski konfigurira za Speech Dispatcher. Za ko
 3. Tipkom Tab ili Shift + Tab pozicionirajte se na kartice postavki, strelicom desno pronađite karticu "Voice" (Glas), a zatim ponavljanjem pritiska na tipku Tab odaberite:
     - Speech system: Pritisnite Razmaknicu za proširenje padajućeg izbornika, Strelicom dolje odaberite Speech Dispatcher ukoliko već nije tako namješteno i pritisnite Enter
     - Speech synthesizer: Pritisnite Razmaknicu za proširenje padajućeg izbornika, Strelicom dolje odaberite Laprdus pa zatim Enter
-    - Voice: Pritisnite Razmaknicu za proširenje padajućeg izbornika, Strelicom dolje odaberite željeni glas (Zvonko, Josip, Vlado itd.; svaki je glas naveden za jezike kojima govori, pod imenom koje u svakom ima, pa je Stojan pod hrvatskim naveden kao Krešimir, a jezik koji Orca traži određuje kojim će jezikom govoriti) i pritisnite Enter
+    - Voice: Pritisnite Razmaknicu za proširenje padajućeg izbornika, Strelicom dolje odaberite željeni glas (Zvonko, Josip, Đedo itd.; svaki je glas naveden za jezike kojima govori, pod imenom koje u svakom ima, pa je Stojan pod hrvatskim naveden kao Krešimir, a jezik koji Orca traži određuje kojim će jezikom govoriti) i pritisnite Enter
 
 4. Tipkom Tab pronađite "Apply" (Primijeni) i zatvorite postavke
 
@@ -323,12 +323,12 @@ Laprdus uključuje naredbeni program koji možete koristiti za pretvaranje tekst
 # Izgovor teksta
 laprdus "Dobar dan!"
 
-# Korištenje drugog glasa (bez -L glas govori svoj izvorni jezik, Vlado srpski)
-laprdus -v vlado "Zdravo svete!"
+# Korištenje drugog glasa (bez -L glas govori svoj izvorni jezik, Đedo srpski)
+laprdus -v djedo "Zdravo svete!"
 
-# Svaki glas na svakom jeziku: Zvonko govori srpski, Vlado hrvatski
+# Svaki glas na svakom jeziku: Zvonko govori srpski, Đedo hrvatski
 laprdus -L sr "Zdravo svete!"
-laprdus -v vlado -L hr "Dobar dan svima!"
+laprdus -v djedo -L hr "Dobar dan svima!"
 
 # Podešavanje brzine govora
 laprdus -r 1.5 "Brži govor"
@@ -347,8 +347,8 @@ echo "Tekst" | laprdus
 
 | Opcija | Opis |
 |--------|------|
-| `-v, --voice` | Odabir glasa (zvonko (zadano), stojan, mirsad, josip, vlado, detence, baba, djedo ili pjevajući glas: orguljas, dalmacija_klapa, trubac, harmonikas, sevdalija, sazlija, lika_velebit, solunac, sarajevo_bembasa, becarac) |
-| `-L, --language` | Jezik: `hr`, `sr`, `bs` ili `sl`, jedan od onih kojima glas govori (`laprdus -l` ih navodi; Josip, Vlado i njihovi glasovi ne govore slovenski); bez ove opcije glas govori svoj izvorni jezik |
+| `-v, --voice` | Odabir glasa (zvonko (zadano), stojan, mirsad, josip, detence, baba, djedo ili pjevajući glas: orguljas, dalmacija_klapa, trubac, harmonikas, sevdalija, sazlija, lika_velebit, solunac, sarajevo_bembasa, becarac) |
+| `-L, --language` | Jezik: `hr`, `sr`, `bs` ili `sl`, jedan od onih kojima glas govori (`laprdus -l` ih navodi; Josip i glasovi izvedeni iz njega ne govore slovenski); bez ove opcije glas govori svoj izvorni jezik |
 | `-r, --speech-rate` | Brzina govora (0.5-2.0, zadano: 1.0; formantni glasovi 0.25-4.0) |
 | `-p, --speech-pitch` | Visina glasa (0.5-2.0, zadano: 1.0; formantni glasovi 0.25-4.0) |
 | `-I, --inflection` | Razina infleksije, 0-100 (zadano: 50; 0 je monotono) |
@@ -383,14 +383,19 @@ Kada koristite Laprdus s NVDA čitačem ekrana, postavke glasa možete promijeni
 2. Odaberite Opcije podizbornik pa zatim Postavke > kategorija Govor
 3. U dijalogu možete podesiti:
     - Jezik (hrvatski, srpski, bosanski ili slovenski)
-    - Glas (glasovi odabranog jezika, pod imenima koja u njemu imaju: 18 na hrvatskom, srpskom i bosanskom, 13 na slovenskom, kao u [6.1](#61-dostupni-glasovi); zadani je Zvonko)
+    - Glas (glasovi odabranog jezika, pod imenima koja u njemu imaju: 17 na hrvatskom, srpskom i bosanskom, 13 na slovenskom, kao u [6.1](#61-dostupni-glasovi); zadani je Zvonko)
     - Brzinu govora
     - Visinu glasa
     - Infleksiju (razinu rečenične melodije, vidi [4.6](#46-infleksija))
     - Glasnoću
     - Dodatnu brzinu ili Rate Boost (svaki položaj klizača brzine čini tri puta bržim)
+    - Pojačanje glasnoće (glasniji govor, vidi [4.3](#43-glasnoća))
+    - Veličinu glave, Dah, Hrapavost, Svjetlinu, Bas i Visoke tonove (vidi [4.9](#49-kvaliteta-glasa))
+    - Slovkanje slova glasovima, izgovor brojeva znamenku po znamenku, pauze kod rečenice, kod zareza i kod novog reda te brzinu slovkanja (vidi [4.4](#44-pauze), [4.5](#45-način-čitanja-brojeva) i [4.7](#47-slovkanje))
 
-**Jezik je odvojen od glasa.** Jezik birate u zasebnom padajućem izborniku „Jezik”, koji dolazi prije glasa, kao kod drugih sintetizatora, a popis „Glas” pokazuje glasove tog jezika, pod imenima koja u njemu imaju. Zvonko, Stojan i Mirsad govore sva četiri jezika i u svakom imaju svoje ime: Stojan je na hrvatskom Krešimir, a Zvonko na slovenskom Boštjan. Pjevajući glasovi govore sva četiri jezika pod istim imenima, a Josip, Vlado, Detence, Baba i Đedo hrvatski, srpski i bosanski. Kad odaberete drugi jezik, popis glasova odmah se mijenja; ako vaš glas ne govori novi jezik (Josip i slovenski), glas postaje Zvonko. Jezik određuje pravila izgovora, rječnik naglasaka, nazive slova pri slovkanju i riječi za brojeve (*tisuća*, *milijun* na hrvatskom; *hiljada*, *milion* na srpskom i bosanskom; *tisoč*, *milijon* na slovenskom): Josip tako može govoriti srpski, a Stojan hrvatski ili slovenski. Nova instalacija počinje na jeziku NVDA-a ako je to hrvatski, srpski, bosanski ili slovenski, inače na hrvatskom; jezik koji sami odaberete NVDA pamti kao i ostale postavke. Jezik se nalazi i u prstenu postavki sintetizatora (Control + NVDA tipka + strelice). NVDA rječnike glasa imenuje po imenu glasa, pa Stojanov rječnik glasa na srpskom nije Krešimirov na hrvatskom.
+**Postavke koje se jednom preuzimaju iz Laprdus Konfiguratora.** Pojačanje glasnoće, slovkanje slova glasovima, izgovor brojeva znamenku po znamenku, tri pauze i brzina slovkanja NVDA-ove su vlastite postavke, koje NVDA pamti kao i ostale postavke glasa (i u konfiguracijskim profilima). Ima ih i Laprdus Konfigurator, a do ove inačice dodatak je koristio njegove vrijednosti. Da se ništa što ste ondje podesili ne izgubi, dodatak svaku od tih postavki jednom preuzima iz Konfiguratora (`settings.json`): prvi put kad NVDA za nju nema spremljenu vrijednost, na primjer nakon instalacije ove inačice. Nakon toga mijenjajte ih u NVDA-ovim postavkama glasa: vrijednosti tih postavki iz Konfiguratora vrijede samo za programe koji koriste SAPI5. Ako NVDA-ovu konfiguraciju vratite na tvorničke postavke, dodatak ih iz Konfiguratora preuzima još jednom. Kvaliteta glasa, bas i visoki tonovi oduvijek su NVDA-ove vlastite postavke i ne preuzimaju se iz Konfiguratora. Čitanje emodžija, prekidači za prisilno korištenje Laprdusove brzine, visine i glasnoće te korisnički rječnici i dalje se podešavaju u Konfiguratoru, jednako za NVDA i za SAPI5.
+
+**Jezik je odvojen od glasa.** Jezik birate u zasebnom padajućem izborniku „Jezik”, koji dolazi prije glasa, kao kod drugih sintetizatora, a popis „Glas” pokazuje glasove tog jezika, pod imenima koja u njemu imaju. Zvonko, Stojan i Mirsad govore sva četiri jezika i u svakom imaju svoje ime: Stojan je na hrvatskom Krešimir, a Zvonko na slovenskom Boštjan. Pjevajući glasovi govore sva četiri jezika pod istim imenima, a Josip, Detence, Baba i Đedo hrvatski, srpski i bosanski. Kad odaberete drugi jezik, popis glasova odmah se mijenja; ako vaš glas ne govori novi jezik (Josip i slovenski), glas postaje Zvonko. Jezik određuje pravila izgovora, rječnik naglasaka, nazive slova pri slovkanju i riječi za brojeve (*tisuća*, *milijun* na hrvatskom; *hiljada*, *milion* na srpskom i bosanskom; *tisoč*, *milijon* na slovenskom): Josip tako može govoriti srpski, a Stojan hrvatski ili slovenski. Nova instalacija počinje na jeziku NVDA-a ako je to hrvatski, srpski, bosanski ili slovenski, inače na hrvatskom; jezik koji sami odaberete NVDA pamti kao i ostale postavke. Jezik se nalazi i u prstenu postavki sintetizatora (Control + NVDA tipka + strelice). NVDA rječnike glasa imenuje po imenu glasa, pa Stojanov rječnik glasa na srpskom nije Krešimirov na hrvatskom.
 
 **Automatska promjena jezika.** Kad je u NVDA postavkama govora uključena opcija „Automatski mijenjaj jezik”, tekst označen kao hrvatski, srpski, bosanski ili slovenski Laprdus izgovara na tom jeziku, istim glasom; ako taj glas ne govori taj jezik (slovenski tekst uz Josipa), taj tekst izgovara Zvonko. Tekst na bilo kojem drugom jeziku izgovara na jeziku koji ste odabrali. Glas koji ste odabrali pritom se nikad ne mijenja.
 
@@ -429,7 +434,7 @@ Brzina govora određuje koliko brzo Laprdus izgovara tekst. Raspon je od 0.5 (up
 - **1.5** - Umjereno brzo, za iskusne korisnike
 - **2.0** - Brzo, za napredne korisnike
 
-Napomena: U NVDA dodatku, opcija "Dodatna brzina" ili "Rate Boost" svaki položaj klizača brzine čini tri puta bržim, kao kod drugih sintetizatora; Josip, Vlado i glasovi izvedeni iz njih zaustavljaju se na četverostrukoj brzini.
+Napomena: U NVDA dodatku, opcija "Dodatna brzina" ili "Rate Boost" svaki položaj klizača brzine čini tri puta bržim, kao kod drugih sintetizatora; Josip i glasovi izvedeni iz njega zaustavljaju se na četverostrukoj brzini.
 
 **Brzina u Laprdusu i brzina čitača ekrana.** Brzina iz postavki Laprdusa normalna je brzina glasa, a čitač ekrana ili aplikacija (TalkBack, VoiceOver, NVDA, programi koji koriste SAPI5, Speech Dispatcher) svoju brzinu zadaje u odnosu na nju. Dok čitač ekrana govori svojom normalnom brzinom, Laprdus govori upravo brzinom iz svojih postavki; dvostruko brži čitač ekrana daje dvostruko tu brzinu. Zato govor ubrzavaju i usporavaju i klizač brzine u Laprdusu i klizač u čitaču ekrana. Prekidač „Prisilno koristi Laprdus brzinu” (u Windows Konfiguratoru „Prisili Laprdusovu brzinu govora za sve aplikacije”) zanemaruje brzinu koju traži čitač ekrana ili aplikacija, pa Laprdus govori samo brzinom iz svojih postavki. [Ubrzanje](#46-infleksija) na kraju množi tu brzinu.
 
@@ -453,7 +458,7 @@ Glasnoća određuje koliko će govor biti glasan. Raspon je od 0.0 (tiho) do 1.0
 
 #### Pojačanje glasnoće
 
-Prekidač **Pojačaj glasnoću govora** u Laprdus Konfiguratoru čini govor glasnijim nego što to dopušta klizač glasnoće na 100 %. Namijenjen je bučnim mjestima (promet, ulica) i slušalici telefona kad je zvučnik isključen: na primjer da čujete koga zovete dok se poziv uspostavlja ili da pronađete tipku za uključenje zvučnika tijekom poziva. Govor se vodi kroz jako pojačanje i ograničivač vrhova koji pojačanje mijenja samo između slogova, kao kod pojačanja glasnoće govora u telefonima: tihi dijelovi postaju glasniji za oko 8 dB, glasni za oko 3 dB, a unutar sloga ništa se ne odrezuje ni ne sabija, pa zvuk ostaje čist. Suglasnici zadržavaju razmak prema samoglasnicima, a visine iznad 4 kHz stišane su za 3 dB, jer zvučnik telefona na najvećoj glasnoći ondje ima vlastiti vrh. NVDA-ov klizač glasnoće i dalje mijenja pojačani govor. Prekidač je po zadanom isključen i vrijedi za sve glasove.
+Prekidač **Pojačaj glasnoću govora** u Laprdus Konfiguratoru čini govor glasnijim nego što to dopušta klizač glasnoće na 100 %. Namijenjen je bučnim mjestima (promet, ulica) i slušalici telefona kad je zvučnik isključen: na primjer da čujete koga zovete dok se poziv uspostavlja ili da pronađete tipku za uključenje zvučnika tijekom poziva. Govor se vodi kroz jako pojačanje i ograničivač vrhova koji pojačanje mijenja samo između slogova, kao kod pojačanja glasnoće govora u telefonima: tihi dijelovi postaju glasniji za oko 8 dB, glasni za oko 3 dB, a unutar sloga ništa se ne odrezuje ni ne sabija, pa zvuk ostaje čist. Suglasnici zadržavaju razmak prema samoglasnicima, a visine iznad 4 kHz stišane su za 3 dB, jer zvučnik telefona na najvećoj glasnoći ondje ima vlastiti vrh. NVDA-ov klizač glasnoće i dalje mijenja pojačani govor. Prekidač je po zadanom isključen i vrijedi za sve glasove. U NVDA-u pojačanje je potvrdni okvir „Pojačanje glasnoće” u NVDA-ovim postavkama glasa, odmah iza glasnoće, a nalazi se i u prstenu postavki sintetizatora; prekidač Konfiguratora tada vrijedi za programe koji koriste SAPI5 (vidi [3.3](#33-nvda-postavke)).
 
 ### 4.4 Pauze
 
@@ -465,11 +470,11 @@ Laprdus automatski ubacuje pauze nakon interpunkcijskih znakova kako bi govor zv
 - **Zarez** - Kratka pauza unutar rečenice (zadano: 100 ms)
 - **Novi red** - Pauza za prijelom retka (zadano: 100 ms)
 
-Vrijednosti se izražavaju u milisekundama (ms). Raspon je od 0 do 2000 ms.
+Vrijednosti se izražavaju u milisekundama (ms). Raspon je od 0 do 2000 ms. U NVDA-u su pauza kod rečenice (točka, uskličnik, upitnik), pauza kod zareza i pauza kod novog reda klizači u NVDA-ovim postavkama glasa, u koracima od 10 ms (vidi [3.3](#33-nvda-postavke)).
 
 **Napomena:** Korisnički konfigurator (Windows/Android) koristi jedinstveno podešavanje od 100 ms za sve znakove kraja rečenice (točka, uskličnik, upitnik), dok naredbeni program omogućuje zasebno podešavanje svakog znaka.
 
-U istom odjeljku postavki nalazi se i **brzina slovkanja** (0–100%, zadano 50%): niža vrijednost produljuje pauzu nakon svakog slovkanog ili tipkanog znaka, a sam se znak uvijek izgovara uobičajenom brzinom govora. Na 100% nema dodatne pauze; na 50% dodaje se oko 41% trajanja izgovora znaka, na 20% oko 74%, a na 0% cijelo trajanje. Ta se tišina pribraja osnovnoj pauzi slovkanja (zadano 200 ms, `pauses.spelling` u `settings.json`). Pauza slijedi i nakon posljednjeg znaka, pa je razmak jednak šalje li čitač ekrana cijelu riječ ili znak po znak.
+U istom odjeljku postavki nalazi se i **brzina slovkanja** (0–100%, zadano 50%): niža vrijednost produljuje pauzu nakon svakog slovkanog ili tipkanog znaka, a sam se znak uvijek izgovara uobičajenom brzinom govora. Na 100% nema dodatne pauze; na 50% dodaje se oko 41% trajanja izgovora znaka, na 20% oko 74%, a na 0% cijelo trajanje. Ta se tišina pribraja osnovnoj pauzi slovkanja (zadano 200 ms, `pauses.spelling` u `settings.json`). Pauza slijedi i nakon posljednjeg znaka, pa je razmak jednak šalje li čitač ekrana cijelu riječ ili znak po znak. U NVDA-u to je klizač „Brzina slovkanja” u NVDA-ovim postavkama glasa.
 
 U NVDA-u ima prednost NVDA-ova opcija „Odgođeni opis znakova poslije pomicanja kursora” (postavke govora): kad je uključena, NVDA nakon slova na koje ste se pomaknuli čeka jednu sekundu i zatim izgovara njegov opis (npr. „Alan” za A). Laprdus tada pauzu brzine slovkanja nakon tog slova ne dodaje, pa opis dolazi točno nakon NVDA-ove sekunde, bez obzira na brzinu slovkanja. Slovkanje riječi i tipkanje zadržavaju ritam brzine slovkanja.
 
@@ -485,6 +490,8 @@ Laprdus može čitati brojeve na dva načina:
 
 Način čitanja riječima podržava brojeve do centiljuna (10^303) i koristi ispravne gramatičke oblike odabranog jezika.
 
+U NVDA-u čitanje znamenkama uključuje potvrdni okvir „Izgovaraj brojeve znamenku po znamenku” u NVDA-ovim postavkama glasa (vidi [3.3](#33-nvda-postavke)).
+
 ### 4.6 Infleksija
 
 Infleksija je prirodna promjena visine glasa koja prati interpunkciju:
@@ -497,7 +504,7 @@ Infleksija je prirodna promjena visine glasa koja prati interpunkciju:
 Veličinu infleksije određuje klizač, a prekidača za uključivanje i isključivanje iz inačice 1.0 više nema: monoton govor dobiva se klizačem na 0%. Za sve glasove vrijede dvije postavke:
 
 - **Razina infleksije** (0-100%) određuje veličinu svih pomaka visine: 0% je monoton govor, 50% prirodna melodija, 100% udvostručuje svaki pomak.
-- **Ubrzanje** (0,5-3) množi brzinu govora, pa klizač brzine u čitaču ekrana ili sustavu dosegne veću (ili manju) najveću brzinu. Josip, Vlado i glasovi izvedeni iz njih zaustavljaju se na četverostrukoj brzini; Zvonko, Stojan i Mirsad idu do osmerostruke.
+- **Ubrzanje** (0,5-3) množi brzinu govora, pa klizač brzine u čitaču ekrana ili sustavu dosegne veću (ili manju) najveću brzinu. Josip i glasovi izvedeni iz njega zaustavljaju se na četverostrukoj brzini; Zvonko, Stojan i Mirsad idu do osmerostruke.
 
 U NVDA-u razinu infleksije određuje NVDA-ov klizač Infleksija u postavkama glasa: 50 je prirodna melodija, 0 monoton govor, a na 100 svaki je pomak dvostruk. Infleksija iz Konfiguratora tada se ne koristi. Ubrzanje se u NVDA-u ne koristi; veće brzine dosežu se NVDA-ovim pojačanjem brzine (Rate boost).
 
@@ -508,7 +515,7 @@ Kad čitač ekrana slovka tekst ili izgovara znakove dok tipkate, Laprdus svako 
 - **Nazivima slova**: *a, be, ce, če, će, de, dže, đe, e, ef, ge, ha, i, je, ka, el, elj, em, en, enj, o, pe, er, es, eš, te, u, ve, ze, že*; strana slova *ku, duplo ve, iks, ipsilon*. To su nazivi iz hrvatskog pravopisa, a vrijede i na bosanskom. Na srpskom svaki glas slijedi odluku Odbora za standardizaciju srpskog jezika: *lje, nje* i *ša* umjesto *elj, enj* i *eš*, ostala slova jednako, ćirilična kao i latinična (*Љ* je *lje*, *Ш* je *ša*). Na slovenskom vrijede nazivi iz Slovenskog pravopisa: isti nazivi za njegovih 25 slova, *dvojni ve* za W te *mehki če* i *mehki dže* za Ć i Đ. Nazive određuje odabrani jezik, ne glas: Josip na srpskom kaže *lje*, Stojan na hrvatskom *elj*.
 - **Glasovima slova** (zadano): umjesto naziva izgovara se glas koji slovo označava, kao kad dijete uči čitati i kao što ih slovkaju neki sintetizatori: suglasnik i za njim kratak neutralni samoglasnik (*bə, cə, čə, fə, sə, mə*), samoglasnici kao samoglasnici. Strana slova *q, w, x* i *y* nisu slova naše abecede, pa se i ovdje čitaju nazivima (*ku, duplo ve, iks, ipsilon*). Engleski nazivi i engleski izgovor ne koriste se.
 
-Način slovkanja prekidač je „Slovkaj slova glasovima”, uključen pri novoj instalaciji, u naprednim postavkama (Windows: skupina Opcije u Konfiguratoru; Android i Apple: odjeljak Napredno; NVDA: Konfigurator; naredbeni program: `-m`). Odnosi se na slovkanje, tipkanje i na slovo koje u poruci stoji samo; riječi se i dalje izgovaraju normalno. Brojevi, interpunkcija i simboli u oba se načina čitaju imenom iz rječnika slovkanja. Brzina slovkanja opisana je u [4.4](#44-pauze).
+Način slovkanja prekidač je „Slovkaj slova glasovima”, uključen pri novoj instalaciji, u naprednim postavkama (Windows: skupina Opcije u Konfiguratoru; Android i Apple: odjeljak Napredno; NVDA: NVDA-ove postavke glasa; naredbeni program: `-m`). Odnosi se na slovkanje, tipkanje i na slovo koje u poruci stoji samo; riječi se i dalje izgovaraju normalno. Brojevi, interpunkcija i simboli u oba se načina čitaju imenom iz rječnika slovkanja. Brzina slovkanja opisana je u [4.4](#44-pauze).
 
 **Velika slova.** Ako je čitač ekrana podešen da najavljuje velika slova riječju („veliko N” u NVDA-u, „veliko slovo N” u TalkBacku, „veliko početno slovo N” u VoiceOveru, „cap N” na engleskom), Laprdus riječ izgovara normalno, a slovo slovka kao i svako drugo: nazivom ili glasom, prema odabranom načinu, i brzinom slovkanja. NVDA velika slova najčešće označava povišenim glasom: postavka „Postotak promjene visine glasa za velika slova” u postavkama glasa (zadano 30) podiže visinu slovkanog velikog slova, a sljedeći znak ili riječ vraća se na visinu klizača. To vrijedi i uz uključeno prisilno korištenje Laprdusove visine: promjena se tada računa od sredine NVDA-ova klizača visine.
 
@@ -529,22 +536,24 @@ Konfigurator omogućuje podešavanje:
 
 - Brzine, visine i glasnoće govora (brzinu i visinu NVDA klizači ubrzavaju, usporavaju, podižu i spuštaju, osim kad je uključeno prisilno korištenje Laprdusovih vrijednosti; vidi [4.1](#41-brzina-govora))
 - Intonacije i ubrzanja, za sve glasove: intonacija od 0% (monotono) preko 50% (zadano, prirodni pokreti) do 100% (dvostruko veći pokreti), u SAPI5 programima (u NVDA-u je određuje NVDA-ov klizač Infleksija); ubrzanje množi brzinu govora u SAPI5 programima (0.5x-3.0x, zadano 1.0x), a u NVDA-u se ne koristi jer veće brzine daje NVDA-ovo pojačanje brzine. Klizači brzine i visine za formantne glasove idu od 0.25x do 4.0x.
-- Kvalitete glasa: veličine glave, daha, hrapavosti i svjetline, gumbom „Kvaliteta glasa...” ispod pojačanja glasnoće (vidi [4.9](#49-kvaliteta-glasa))
+- Kvalitete glasa: veličine glave, daha, hrapavosti i svjetline te basa i visokih tonova, gumbom „Kvaliteta glasa...” ispod pojačanja glasnoće (vidi [4.9](#49-kvaliteta-glasa))
 - Načina čitanja brojeva
 - Trajanja pauza i brzine slovkanja
 - Slovkanja slova glasovima umjesto nazivima
 - Prilagodbu korisničkih rječnika
 
-Postavke se spremaju u korisničkoj mapi `%APPDATA%\Laprdus` i dijele se između SAPI5 i NVDA dodatka.
+Postavke se spremaju u korisničkoj mapi `%APPDATA%\Laprdus`. Programi koji koriste SAPI5 koriste ih sve. NVDA dodatak iz njih uzima brzinu, visinu i glasnoću s prekidačima za njihovo prisilno korištenje, čitanje emodžija i korisničke rječnike; kvaliteta glasa, bas i visoki tonovi, pojačanje glasnoće, čitanje brojeva, pauze, brzina slovkanja i slovkanje glasovima NVDA-ove su vlastite postavke glasa (vidi [3.3](#33-nvda-postavke)).
 
 ### 4.9 Kvaliteta glasa
 
-Četiri postavke kvalitete glasa slijede model glasovnih parametara klasičnih formantnih sintetizatora: veličina glave, dah, hrapavost i svjetlina. U NVDA-u to su NVDA-ove vlastite postavke glasa: klizači Veličina glave, Dah, Hrapavost i Svjetlina u NVDA-ovim postavkama glasa, iza glasnoće, i u prstenu postavki sintetizatora (Control + NVDA tipka + strelice), svaki od 0 do 100, a 50 je glas kakav jest; NVDA ih pamti kao i ostale svoje postavke. Laprdus Konfigurator ima ista četiri iza gumba „Kvaliteta glasa...”, ali te vrijednosti vrijede samo za SAPI5 (u datoteci `settings.json` zapisane su kao `speech.head_size`, `speech.breathiness`, `speech.roughness` i `speech.brightness`), kao i njegove postavke infleksije.
+Četiri postavke kvalitete glasa slijede model glasovnih parametara klasičnih formantnih sintetizatora: veličina glave, dah, hrapavost i svjetlina. U NVDA-u to su NVDA-ove vlastite postavke glasa: klizači Veličina glave, Dah, Hrapavost i Svjetlina u NVDA-ovim postavkama glasa, iza glasnoće, i u prstenu postavki sintetizatora (Control + NVDA tipka + strelice), svaki od 0 do 100, a 50 je glas kakav jest; NVDA ih pamti kao i ostale svoje postavke. Laprdus Konfigurator ima ista četiri iza gumba „Kvaliteta glasa...”, ali te vrijednosti vrijede samo za SAPI5 (u datoteci `settings.json` zapisane su kao `speech.head_size`, `speech.breathiness`, `speech.roughness` i `speech.brightness`), kao i njegove postavke infleksije. Iza njih, jednako u NVDA-ovim postavkama glasa, u prstenu i u dijalogu Konfiguratora, dolaze još dvije postavke: Bas i Visoki tonovi (`speech.bass` i `speech.treble`), također od 0 do 100, a 50 je zvuk kakav jest.
 
 - **Veličina glave** – duljina govornog trakta: 0 je 40 % dulji (svaki formant ×0,7, glas diva), 100 je 30 % kraći (×1,4, dječji glas). Djeluje na sve glasove.
 - **Dah** – dah u glasu: 0 je napet, tvrd glas bez daha, 50 glas kakav jest; iznad 50 u glasu je sve više daha, a 100 je šapat, samo dah bez zvučnosti. Djeluje na formantne glasove (Zvonko, Stojan, Mirsad i pjevajući glasovi).
 - **Hrapavost** – nepravilnosti visine i glasnoće od titraja do titraja (jitter i shimmer): 0 ih nema, a ni visina ne koleba (potpuno miran glas), 50 je glas kakav jest; iznad 50 svaki drugi titraj glasa dolazi ranije i slabiji je, promuklost koja raste do 100. Djeluje na formantne glasove.
 - **Svjetlina** – boja tona: 0 je tamno i prigušeno, 100 oštro i svijetlo. Djeluje na sve glasove kroz nagib cijelog zvuka oko 1,5 kHz (na formantne i kroz izvor glasa), pa niže vrijednosti ublažavaju i glasove poput s i š.
+- **Bas** – niske frekvencije, ispod 200 Hz: 0 ih stišava za 12 dB, 100 ih pojačava za 12 dB, a 50 ostavlja zvuk točno onakvim kakav jest. Djeluje na sve glasove.
+- **Visoki tonovi** – visoke frekvencije, iznad 4 kHz: 0 ih stišava za 12 dB, 100 ih pojačava za 12 dB, a 50 ostavlja zvuk točno onakvim kakav jest. Djeluju na sve glasove. Ono što bas i visoki tonovi pojačaju ograničivač drži ispod pune glasnoće, pa se ništa ne odrezuje; Josipovi s i š već u snimkama dosežu punu glasnoću, pa ih visoki tonovi pojačavaju manje od ostalih njegovih glasova.
 
 ---
 
@@ -562,6 +571,8 @@ Laprdus koristi tri vrste rječnika, od kojih svaki ima posebnu namjenu, i uz nj
 | **Rječnik slovkanja** | `spelling.json` | Izgovor pojedinačnih znakova (slova, brojeva, simbola) |
 | **Rječnik emodžija** | `emoji.json` | Pretvaranje emodžija u tekstualni opis |
 | **Naglasni rječnik** | `accents.json` | Naglasak, dužina i ton riječi za formantne glasove (vidi [5.11](#511-naglasni-rječnik-accentsjson)) |
+
+**Rječnici za jedan jezik.** Svaki od ovih rječnika može imati i datoteku samo za jedan jezik, s oznakom jezika u imenu: `user_hr.json`, `user_sr.json`, `user_bs.json` i `user_sl.json`, a jednako tako `spelling_sl.json`, `emoji_sr.json` ili `accents_bs.json`. Datoteka bez oznake vrijedi za sve jezike. Dok Laprdus govori nekim jezikom, prvo dolaze unosi iz datoteke tog jezika, zatim oni iz datoteke za sve jezike, a vaši unosi uvijek dolaze prije ugrađenih, pa vaš unos za neku riječ ima prednost pred Laprdusovim vlastitim izgovorom te riječi. U Laprdus Konfiguratoru datoteku birate popisom Jezik pokraj vrste rječnika (vidi [5.6](#56-uređivanje-rječnika-na-windowsu-laprdus-konfigurator)); Android aplikacija i aplikacija za iPhone, iPad i Mac nude isti izbor u svojim uređivačima rječnika.
 
 ### 5.2 Lokacije datoteka rječnika
 
@@ -592,6 +603,7 @@ Datoteke u ovom direktoriju:
 | `spelling.json` | Rječnik slovkanja (izgovor znakova) |
 | `emoji.json` | Rječnik emodžija |
 | `accents.json` | Naglasni rječnik formantnih glasova |
+| `user_sl.json`, `accents_hr.json` ... | Isti rječnici za samo jedan jezik (vidi [5.1](#51-vrste-rječnika)) |
 
 **Napomena:** Ove datoteke se stvaraju automatski kada prvi put dodate unos putem Laprdus Konfiguratora. Također ih možete stvoriti ručno.
 
@@ -603,7 +615,7 @@ Datoteke rječnika nalaze se u:
 ~/.config/Laprdus/
 ```
 
-Koristite iste nazive datoteka kao na Windowsu (`user.json`, `spelling.json`, `emoji.json`, `accents.json`).
+Koristite iste nazive datoteka kao na Windowsu (`user.json`, `spelling.json`, `emoji.json`, `accents.json` i one za jedan jezik).
 
 #### Android
 
@@ -854,6 +866,7 @@ Laprdus Konfigurator pruža grafičko sučelje za jednostavno upravljanje rječn
     - **Rječnik emodžija** - za pretvaranje emodžija u tekst
     - **Naglasni rječnik** - za naglasak, dužinu i ton riječi, za sve njezine oblike odjednom (zapis u [5.11](#511-naglasni-rječnik-accentsjson))
 4. Odaberite željenu vrstu rječnika strelicom dolje
+5. Pokraj njega popis **Jezik** bira datoteku: *Svi jezici* uređuje rječnik za sve jezike, a Hrvatski, Srpski, Bosanski ili Slovenski rječnik samo tog jezika (vidi [5.1](#51-vrste-rječnika)). Kad promijenite vrstu ili jezik, Konfigurator najprije sprema rječnik koji ste uređivali
 
 **Dodavanje novog unosa:**
 
@@ -891,7 +904,7 @@ Kad je odabran naglasni rječnik, dijalog za unos ima druga polja:
 
 - **Unos:** riječ, osnova, popis oblika ili glagol s naglasnim znakovima, u zapisu iz [5.11](#511-naglasni-rječnik-accentsjson), npr. `kontr'o:l*` ili `ur'e:d=i<p`
 - **Vrsta unosa:** *Riječ* (riječ, osnova sa `*` ili oblici s `|`) ili *Glagol* (cijela osnova sa znakom `=` i vrstom, ili korijen s dugim *ije*)
-- **Jezik:** *Svi jezici*, ili hrvatski, srpski, bosanski odnosno slovenski ako unos vrijedi samo za jedan jezik
+- **Jezik:** *Svi jezici*, ili hrvatski, srpski, bosanski odnosno slovenski ako unos vrijedi samo za jedan jezik; u naglasnom rječniku jednog jezika polje pokazuje taj jezik i ne može se promijeniti
 - **Komentar:** opcionalna bilješka, npr. oblici koje unos pokriva
 
 Ispod polja stoji kratki podsjetnik na znakove. Unos se provjerava istim pravilima kojima ga Laprdus čita: unos bez naglasnog znaka, s dva naglaska ili s nepoznatom vrstom glagola Konfigurator odbija i kaže što je krivo, pa u datoteku ne može dospjeti unos koji bi se pri učitavanju preskočio. Dupliciranje ne mijenja tekst unosa.
@@ -983,6 +996,7 @@ Ova metoda je namijenjena **naprednim korisnicima** koji žele izravno uređivat
     - `spelling.json` za rječnik slovkanja
     - `emoji.json` za rječnik emodžija
     - `accents.json` za naglasni rječnik formantnih glasova (zapis u [5.11](#511-naglasni-rječnik-accentsjson))
+    - ista imena s oznakom jezika za rječnik jednog jezika, na primjer `user_sl.json` ili `accents_hr.json` (vidi [5.1](#51-vrste-rječnika))
 
 **Korak 3: Uredite sadržaj**
 
@@ -1023,10 +1037,10 @@ Koristite JSON format opisan u prethodnim odjeljcima (5.3, 5.4, 5.5). Primjer za
 - **Windows Notepad:** Datoteka > Spremi kao > Encoding: UTF-8
 - **Linux:** Većina editora automatski koristi UTF-8
 
-**Korak 5: Ponovno pokrenite sintetizator**
+**Korak 5: Primijenite promjene**
 
-- **Windows SAPI5:** Zatvorite i ponovno otvorite aplikaciju koja koristi Laprdus
-- **NVDA:** Pritisnite NVDA tipku + Q i ponovno pokrenite NVDA, ili prijeđite na drugi sintetizator pa se vratite na Laprdus
+- **Windows SAPI5:** Ništa ne trebate učiniti: Laprdus promijenjeni, novi ili obrisani rječnik primijeti prije sljedeće rečenice programa
+- **NVDA:** Ništa ne trebate učiniti: dodatak promijenjeni, novi ili obrisani rječnik primijeti prije nego što NVDA ponovno progovori; ako promjenu ne čujete, prijeđite na drugi sintetizator pa se vratite na Laprdus
 - **Linux:** Ponovno pokrenite aplikaciju ili Speech Dispatcher: `systemctl --user restart speech-dispatcher`
 
 **Napomena:** Ako uredite rječnik dok je Android aplikacija pokrenuta, promjene neće biti vidljive sve dok ne osvježite popis ili ponovno ne otvorite aplikaciju.
@@ -1181,13 +1195,17 @@ S ovim unosom, riječi poput "information" će sadržavati izgovor "šen" umjest
     - U Notepadu: Datoteka > Spremi kao > Encoding: UTF-8
     - U drugim editorima: provjerite postavke kodiranja
 
-4. **Sintetizator nije ponovno pokrenut**
+4. **Sintetizator nije ponovno pokrenut** (Linux; SAPI5 i NVDA promijenjeni rječnik čitaju sami)
     - Zatvorite i ponovno otvorite aplikaciju
-    - Za NVDA: Insert+Q > Ponovno pokreni NVDA
+    - Ili ponovno pokrenite Speech Dispatcher: `systemctl --user restart speech-dispatcher`
 
 5. **Datoteka je na krivoj lokaciji**
     - Windows: `%APPDATA%\Laprdus\`
     - Linux: `~/.config/Laprdus/`
+
+6. **Unos je u datoteci drugog jezika**
+    - Unos u `user_sl.json` vrijedi samo dok Laprdus govori slovenski; unosi za sve jezike idu u `user.json`
+    - U Konfiguratoru provjerite popis Jezik pokraj vrste rječnika
 
 #### Problem: Riječ se zamjenjuje na krivim mjestima
 
@@ -1275,9 +1293,9 @@ Primjer problema: Unos za "TV" zamjenjuje i dio riječi "Latvija" jer sadrži "T
 
 ### 5.11 Naglasni rječnik (accents.json)
 
-Formantni glasovi (Zvonko, Stojan, Mirsad i pjevački glasovi) sami određuju mjesto naglaska, dužinu i ton svake riječi: prvo iz naglasnih znakova u tekstu, zatim iz ugrađenog leksikona, pa po pravilima za nastavke i vrste riječi (posuđenice i izvedenice s dugim zadnjim slogom osnove, glagoli s prefiksom, glagoli na -ovati), a ako ništa ne pogodi, naglasak ide na prvi slog. Riječ koja tako ispadne krivo može se ispraviti u naglasnom rječniku, i to ne samo jedan njezin oblik: unos može pokriti cijelu osnovu, popis oblika ili cijeli glagol sa svim licima i vremenima. Snimljeni glasovi (Josip, Vlado i izvedeni) naglasak određuju na isti način i koriste isti rječnik; rječnik vrijedi za odabrani jezik, kojim god glasom se govori.
+Formantni glasovi (Zvonko, Stojan, Mirsad i pjevački glasovi) sami određuju mjesto naglaska, dužinu i ton svake riječi: prvo iz naglasnih znakova u tekstu, zatim iz ugrađenog leksikona, pa po pravilima za nastavke i vrste riječi (posuđenice i izvedenice s dugim zadnjim slogom osnove, glagoli s prefiksom, glagoli na -ovati), a ako ništa ne pogodi, naglasak ide na prvi slog. Riječ koja tako ispadne krivo može se ispraviti u naglasnom rječniku, i to ne samo jedan njezin oblik: unos može pokriti cijelu osnovu, popis oblika ili cijeli glagol sa svim licima i vremenima. Snimljeni glasovi (Josip i izvedeni) naglasak određuju na isti način i koriste isti rječnik; rječnik vrijedi za odabrani jezik, kojim god glasom se govori.
 
-Datoteka `accents.json` stoji uz ostale rječnike (`%APPDATA%\Laprdus` na Windowsu, `~/.config/Laprdus` na Linuxu) i učitava se zajedno s njima kad su korisnički rječnici uključeni. Učitava se jednom, pri pokretanju i pri promjeni datoteke; govor zbog nje nije ništa sporiji.
+Datoteka `accents.json` stoji uz ostale rječnike (`%APPDATA%\Laprdus` na Windowsu, `~/.config/Laprdus` na Linuxu) i učitava se zajedno s njima kad su korisnički rječnici uključeni. Učitava se jednom, pri pokretanju i pri promjeni datoteke; govor zbog nje nije ništa sporiji. Naglasni rječnik jednog jezika (`accents_sl.json`, `accents_hr.json` ...) sadrži unose tog jezika bez polja `language`; unos u njemu koji navodi drugi jezik preskače se. Za istu riječ ili glagol unos iz datoteke jezika ima prednost pred onim iz `accents.json`.
 
 #### Zapis
 
@@ -1327,15 +1345,14 @@ laprdus -v zvonko "kontrola, signala, uredio"
 
 ### 6.1 Dostupni glasovi
 
-Laprdus uključuje osamnaest glasova - dva osnovna, tri izvedena, tri formantna i deset pjevajućih. **Glas govori jezike u kojima ima ime.** Formantni glasovi Zvonko, Stojan i Mirsad govore sva četiri jezika i u svakom imaju svoje ime (stupac „Jezici i imena”), pjevajući glasovi govore sva četiri pod istim imenima, a osnovni i izvedeni glasovi hrvatski, srpski i bosanski; kad se od glasa zatraži jezik koji ne govori (slovenski tekst uz Josipa), taj tekst izgovara Zvonko. Glas određuje samo zvuk; jezik (hrvatski, srpski, bosanski ili slovenski) određuje pravila izgovora, naglasni rječnik, brojevne riječi (*tisuća* / *hiljada* / *tisoč*) i nazive slova pri slovkanju, a bira se odvojeno od glasa, na svakoj platformi na svoj način (vidi [6.3](#63-odabir-glasa)). *Izvorni jezik* u tablici jezik je kojim glas govori kad se ništa drugo ne zatraži. **Zadani glas je Zvonko**, na svim platformama i za sve jezike. Oznaka glasa (u stupcu Oznaka) ista je u svakom jeziku i piše se bez dijakritičkih znakova namjerno, da se glasovi sigurno registriraju na svakoj platformi; oznake iz prijašnjih inačica (`djed`, `klapa`, `pjevac`, `pevac`, `solist`) i dalje vrijede u spremljenim postavkama i skriptama.
+Laprdus uključuje sedamnaest glasova - jedan osnovni, tri izvedena, tri formantna i deset pjevajućih. **Glas govori jezike u kojima ima ime.** Formantni glasovi Zvonko, Stojan i Mirsad govore sva četiri jezika i u svakom imaju svoje ime (stupac „Jezici i imena”), pjevajući glasovi govore sva četiri pod istim imenima, a osnovni i izvedeni glasovi hrvatski, srpski i bosanski; kad se od glasa zatraži jezik koji ne govori (slovenski tekst uz Josipa), taj tekst izgovara Zvonko. Glas određuje samo zvuk; jezik (hrvatski, srpski, bosanski ili slovenski) određuje pravila izgovora, naglasni rječnik, brojevne riječi (*tisuća* / *hiljada* / *tisoč*) i nazive slova pri slovkanju, a bira se odvojeno od glasa, na svakoj platformi na svoj način (vidi [6.3](#63-odabir-glasa)). *Izvorni jezik* u tablici jezik je kojim glas govori kad se ništa drugo ne zatraži. **Zadani glas je Zvonko**, na svim platformama i za sve jezike. Oznaka glasa (u stupcu Oznaka) ista je u svakom jeziku i piše se bez dijakritičkih znakova namjerno, da se glasovi sigurno registriraju na svakoj platformi; oznake iz prijašnjih inačica (`djed`, `klapa`, `pjevac`, `pevac`, `solist`) i dalje vrijede u spremljenim postavkama i skriptama. Glas Vlado iz prijašnjih inačica uklonjen je: gdje je bio odabran (`vlado`), govori Josip.
 
 | Glas | Oznaka | Vrsta | Izvorni jezik | Jezici i imena | Opis |
 |------|--------|-------|---------------|------|------|
 | **Josip** | `josip` | Osnovni | Hrvatski | hrvatski, srpski, bosanski | Muški glas normalne visine. |
-| **Vlado** | `vlado` | Osnovni | Srpski | hrvatski, srpski, bosanski | Muški glas normalne visine. |
 | **Detence** | `detence` | Izvedeni | Hrvatski | hrvatski, srpski, bosanski | Dječji glas. Izveden iz glasa Josip s povišenom visinom. |
 | **Baba** | `baba` | Izvedeni | Hrvatski | hrvatski, srpski, bosanski | Stariji ženski glas. Izveden iz glasa Josip s blago povišenom visinom. |
-| **Đedo** | `djedo` | Izvedeni | Srpski | hrvatski, srpski, bosanski | Stariji muški glas. Izveden iz glasa Vlado sa sniženom visinom. |
+| **Đedo** | `djedo` | Izvedeni | Srpski | hrvatski, srpski, bosanski | Stariji muški glas. Izveden iz glasa Josip sa sniženom visinom. |
 | **Zvonko** | `zvonko` | Formantni | Hrvatski | hrvatski *Zvonko*, srpski *Milorad*, bosanski *Senad*, slovenski *Boštjan* | Muški glas. Govor nastaje pravilima, bez snimaka. Zadani glas. |
 | **Stojan** | `stojan` | Formantni | Srpski | hrvatski *Krešimir*, srpski *Stojan*, bosanski *Enes*, slovenski *Matjaž* | Muški glas, dublji i tamniji. Govor nastaje pravilima, bez snimaka. |
 | **Mirsad** | `mirsad` | Formantni | Bosanski | hrvatski *Ante*, srpski *Aleksandar*, bosanski *Mirsad*, slovenski *Jernej* | Muški glas, viši i melodičniji. Govor nastaje pravilima, bez snimaka. |
@@ -1352,15 +1369,15 @@ Laprdus uključuje osamnaest glasova - dva osnovna, tri izvedena, tri formantna 
 
 ### 6.2 Osnovni i izvedeni glasovi
 
-**Osnovni glasovi** (Josip i Vlado) koriste fizičke snimke fonema - stvarne zvučne zapise govornika.
+**Osnovni glas** (Josip) koristi fizičke snimke fonema - stvarne zvučne zapise govornika.
 
-**Izvedeni glasovi** (Detence, Baba, Đedo) koriste iste zvučne zapise kao osnovni glasovi, ali s prilagođenom visinom glasa:
+**Izvedeni glasovi** (Detence, Baba, Đedo) koriste iste zvučne zapise kao osnovni glas, ali s prilagođenom visinom glasa:
 
 - **Detence** koristi Josipove foneme s visinom 1.5x (viši glas)
 - **Baba** koristi Josipove foneme s visinom 1.2x (blago viši glas)
-- **Đedo** koristi Vladove foneme s visinom 0.75x (niži glas)
+- **Đedo** koristi Josipove foneme s visinom 0.75x (niži glas)
 
-Osnovni i izvedeni glasovi govore hrvatski, srpski i bosanski: Josip na srpskom kaže *hiljada* i slovka *lje*, Vlado na hrvatskom *tisuća* i *elj*. Nisu namijenjeni slovenskom: kad je odabran slovenski, umjesto njih govori Zvonko (Boštjan).
+Osnovni i izvedeni glasovi govore hrvatski, srpski i bosanski: Josip na srpskom kaže *hiljada* i slovka *lje*, Đedo na hrvatskom *tisuća* i *elj*. Nisu namijenjeni slovenskom: kad je odabran slovenski, umjesto njih govori Zvonko (Boštjan).
 
 **Formantni glasovi** (Zvonko, Stojan, Mirsad) ne koriste snimke. Govor se u cijelosti računa pravilima, kao kod klasičnih formantnih sintetizatora: iz teksta se određuju glasovi, naglasak i rečenična intonacija, a zatim se zvuk stvara formantnim sintetizatorom. Zato ovi glasovi:
 
@@ -1377,7 +1394,7 @@ Ako formantni glas neku riječ naglasi na pogrešnom slogu, naglasak možete zad
 
 #### Windows SAPI5
 
-SAPI5 nudi svaki Laprdus glas jednom za svaki jezik kojim govori, ukupno 67 glasova, a svaki se zove Laprdus, pa ime glasa na tom jeziku i jezik: Laprdus Zvonko - Croatian, Laprdus Krešimir - Croatian (Stojan), Laprdus Boštjan - Slovenian (Zvonko), Laprdus Đedo - Serbian i tako dalje. SAPI5 glas bira i glas i jezik; Laprdus Konfigurator nema odabir glasa, a njegove postavke vrijede za sve njih. Zadani glas je Zvonko.
+SAPI5 nudi svaki Laprdus glas jednom za svaki jezik kojim govori, ukupno 64 glasa, a svaki se zove Laprdus, pa ime glasa na tom jeziku i jezik: Laprdus Zvonko - Croatian, Laprdus Krešimir - Croatian (Stojan), Laprdus Boštjan - Slovenian (Zvonko), Laprdus Đedo - Serbian i tako dalje. SAPI5 glas bira i glas i jezik; Laprdus Konfigurator nema odabir glasa, a njegove postavke vrijede za sve njih. Zadani glas je Zvonko.
 
 1. Otvorite Upravljačku ploču
 2. Odaberite "Olakšani pristup" > "Prepoznavanje govora" > "Tekst u govor"
@@ -1393,7 +1410,7 @@ U NVDA-u se jezik i glas biraju odvojeno (vidi [3.3](#33-nvda-postavke)); popis 
 1. Otvorite NVDA izbornik (NVDA tipka + N)
 2. Odaberite Opcije > Postavke > Govor
 3. U padajućem izborniku "Jezik" odaberite hrvatski, srpski, bosanski ili slovenski
-4. U padajućem izborniku "Glas" odaberite željeni glas (glasovi tog jezika: 18 na hrvatskom, srpskom i bosanskom, 13 na slovenskom)
+4. U padajućem izborniku "Glas" odaberite željeni glas (glasovi tog jezika: 17 na hrvatskom, srpskom i bosanskom, 13 na slovenskom)
 5. Pritisnite "U redu" ili "Primijeni"
 
 **Metoda 2: Brzi prsten postavki**
@@ -1413,11 +1430,11 @@ spd-say -o laprdus -L
 
 # Korištenje određenog glasa (govori svoj izvorni jezik)
 spd-say -o laprdus -y Josip "Tekst na hrvatskom"
-spd-say -o laprdus -y Vlado "Tekst na srpskom"
+spd-say -o laprdus -y Đedo "Tekst na srpskom"
 
 # Glas na drugom jeziku kojim govori
 spd-say -o laprdus -l sr -y Zvonko "Zvonko govori srpski"
-spd-say -o laprdus -l hr -y Vlado "Vlado govori hrvatski"
+spd-say -o laprdus -l hr -y Đedo "Đedo govori hrvatski"
 spd-say -o laprdus -l bs "Zvonko govori bosanski"
 spd-say -o laprdus -l sl "Zvonko govori slovensko"
 ```
@@ -1429,7 +1446,7 @@ Za trajnu promjenu u Orca čitaču ekrana:
 
 #### Android
 
-Laprdus sustavu nudi svaki glas pod svakim jezikom kojim govori (67 glasova sustava: Josip, Vlado i njihovi glasovi nisu ponuđeni pod slovenskim). Jezik koji zatraži TalkBack ili druga aplikacija određuje jezik, a glas ostaje onaj odabran u aplikaciji (ako ne govori taj jezik, govori Zvonko); zadani je Zvonko.
+Laprdus sustavu nudi svaki glas pod svakim jezikom kojim govori (64 glasa sustava: Josip i glasovi izvedeni iz njega nisu ponuđeni pod slovenskim). Jezik koji zatraži TalkBack ili druga aplikacija određuje jezik, a glas ostaje onaj odabran u aplikaciji (ako ne govori taj jezik, govori Zvonko); zadani je Zvonko.
 
 1. Otvorite Laprdus aplikaciju
 2. Dodirnite "Laprdus postavke"

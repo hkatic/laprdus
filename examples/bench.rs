@@ -101,7 +101,7 @@ fn main() {
             .0
         })
     };
-    for (from, to) in [("zvonko", "josip"), ("josip", "zvonko"), ("detence", "baba"), ("josip", "vlado")] {
+    for (from, to) in [("zvonko", "josip"), ("josip", "zvonko"), ("detence", "baba"), ("baba", "djedo")] {
         println!("voice {from} -> {to}: {:.2} ms", ms(switch(&mut engine, from, to)));
     }
     engine.set_voice("zvonko", data).expect("the voice loads");

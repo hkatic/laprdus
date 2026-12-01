@@ -173,13 +173,6 @@ else
     fail "Josip voice data not found"
 fi
 
-# Test Vlado voice data
-if [ -f "${DATA_DIR}/Vlado.bin" ]; then
-    pass "Vlado voice data exists"
-else
-    fail "Vlado voice data not found"
-fi
-
 # Test dictionaries
 for DICTIONARY in internal.json spelling.json emoji.json emoji_sl.json; do
     if [ -f "${DATA_DIR}/${DICTIONARY}" ]; then
@@ -221,10 +214,10 @@ else
     fail "Croatian synthesis failed (Josip)"
 fi
 
-if run "${PREFIX}/bin/laprdus" -v vlado -o "${TEST_OUTPUT}" "Zdravo!" && synthesized; then
-    pass "Serbian synthesis works (Vlado)"
+if run "${PREFIX}/bin/laprdus" -v djedo -o "${TEST_OUTPUT}" "Zdravo!" && synthesized; then
+    pass "Serbian synthesis works (Đedo)"
 else
-    fail "Serbian synthesis failed (Vlado)"
+    fail "Serbian synthesis failed (Đedo)"
 fi
 
 # Test the language option: Zvonko speaks every language

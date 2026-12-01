@@ -21,6 +21,8 @@ enum SettingsKey {
     static let breathiness = "breathiness"
     static let roughness = "roughness"
     static let brightness = "brightness"
+    static let bass = "bass"
+    static let treble = "treble"
     static let sentencePause = "sentence_pause"
     static let commaPause = "comma_pause"
     static let newlinePause = "newline_pause"
@@ -57,6 +59,11 @@ struct SettingsSnapshot: Sendable {
     var breathiness = SettingsSnapshot.defaultBreathiness
     var roughness = SettingsSnapshot.defaultRoughness
     var brightness = SettingsSnapshot.defaultBrightness
+    /// Bass and treble of every voice, 0 to 100, 50 the sound as it is: a
+    /// shelf below 200 Hz and one above 4 kHz, from -12 dB at 0 to +12 dB
+    /// at 100.
+    var bass = SettingsSnapshot.defaultBass
+    var treble = SettingsSnapshot.defaultTreble
     var sentencePause = 100
     var commaPause = 100
     var newlinePause = 100
@@ -77,6 +84,8 @@ struct SettingsSnapshot: Sendable {
     static let defaultBreathiness = 50
     static let defaultRoughness = 50
     static let defaultBrightness = 50
+    static let defaultBass = 50
+    static let defaultTreble = 50
     static let voiceQualityRange: ClosedRange<Int> = 0...100
 
     static func load(from defaults: UserDefaults = AppGroup.defaults) -> SettingsSnapshot {
@@ -101,6 +110,8 @@ struct SettingsSnapshot: Sendable {
         if defaults.object(forKey: SettingsKey.breathiness) != nil { snapshot.breathiness = defaults.integer(forKey: SettingsKey.breathiness) }
         if defaults.object(forKey: SettingsKey.roughness) != nil { snapshot.roughness = defaults.integer(forKey: SettingsKey.roughness) }
         if defaults.object(forKey: SettingsKey.brightness) != nil { snapshot.brightness = defaults.integer(forKey: SettingsKey.brightness) }
+        if defaults.object(forKey: SettingsKey.bass) != nil { snapshot.bass = defaults.integer(forKey: SettingsKey.bass) }
+        if defaults.object(forKey: SettingsKey.treble) != nil { snapshot.treble = defaults.integer(forKey: SettingsKey.treble) }
         if defaults.object(forKey: SettingsKey.sentencePause) != nil { snapshot.sentencePause = defaults.integer(forKey: SettingsKey.sentencePause) }
         if defaults.object(forKey: SettingsKey.commaPause) != nil { snapshot.commaPause = defaults.integer(forKey: SettingsKey.commaPause) }
         if defaults.object(forKey: SettingsKey.newlinePause) != nil { snapshot.newlinePause = defaults.integer(forKey: SettingsKey.newlinePause) }
@@ -137,6 +148,8 @@ struct SettingsSnapshot: Sendable {
         breathiness = min(max(breathiness, 0), 100)
         roughness = min(max(roughness, 0), 100)
         brightness = min(max(brightness, 0), 100)
+        bass = min(max(bass, 0), 100)
+        treble = min(max(treble, 0), 100)
         sentencePause = min(max(sentencePause, 0), 2000)
         commaPause = min(max(commaPause, 0), 2000)
         newlinePause = min(max(newlinePause, 0), 2000)
@@ -174,6 +187,8 @@ final class SettingsStore: ObservableObject {
     @Published var breathiness: Int { didSet { defaults.set(breathiness, forKey: SettingsKey.breathiness) } }
     @Published var roughness: Int { didSet { defaults.set(roughness, forKey: SettingsKey.roughness) } }
     @Published var brightness: Int { didSet { defaults.set(brightness, forKey: SettingsKey.brightness) } }
+    @Published var bass: Int { didSet { defaults.set(bass, forKey: SettingsKey.bass) } }
+    @Published var treble: Int { didSet { defaults.set(treble, forKey: SettingsKey.treble) } }
     @Published var sentencePause: Int { didSet { defaults.set(sentencePause, forKey: SettingsKey.sentencePause) } }
     @Published var commaPause: Int { didSet { defaults.set(commaPause, forKey: SettingsKey.commaPause) } }
     @Published var newlinePause: Int { didSet { defaults.set(newlinePause, forKey: SettingsKey.newlinePause) } }
@@ -201,6 +216,8 @@ final class SettingsStore: ObservableObject {
         breathiness = snapshot.breathiness
         roughness = snapshot.roughness
         brightness = snapshot.brightness
+        bass = snapshot.bass
+        treble = snapshot.treble
         sentencePause = snapshot.sentencePause
         commaPause = snapshot.commaPause
         newlinePause = snapshot.newlinePause
@@ -228,6 +245,8 @@ final class SettingsStore: ObservableObject {
             breathiness: breathiness,
             roughness: roughness,
             brightness: brightness,
+            bass: bass,
+            treble: treble,
             sentencePause: sentencePause,
             commaPause: commaPause,
             newlinePause: newlinePause,

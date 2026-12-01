@@ -310,9 +310,10 @@ impl Dialog for Settings {
 
 // --- the voice quality dialog ---
 //
-// Head size, breathiness, roughness and brightness (0-100 each, 50 = the
-// voice as it is). A dialog of its own because the settings dialog is already
-// as tall as a screen. OK hands the sliders back, Cancel nothing.
+// Head size, breathiness, roughness and brightness, and bass and treble
+// (2026-12-01): 0-100 each, 50 = the voice as it is. A dialog of its own
+// because the settings dialog is already as tall as a screen. OK hands the
+// sliders back, Cancel nothing.
 
 struct Quality {
     label: u16,
@@ -323,7 +324,7 @@ struct Quality {
 }
 
 #[rustfmt::skip]
-const QUALITY: [Quality; 4] = [
+const QUALITY: [Quality; 6] = [
     Quality { label: IDC_HEAD_SIZE_LABEL, slider: IDC_HEAD_SIZE_SLIDER, value: IDC_HEAD_SIZE_VALUE,
               string: IDS_HEAD_SIZE_LABEL, field: |s| &mut s.head_size },
     Quality { label: IDC_BREATHINESS_LABEL, slider: IDC_BREATHINESS_SLIDER, value: IDC_BREATHINESS_VALUE,
@@ -332,17 +333,21 @@ const QUALITY: [Quality; 4] = [
               string: IDS_ROUGHNESS_LABEL, field: |s| &mut s.roughness },
     Quality { label: IDC_BRIGHTNESS_LABEL, slider: IDC_BRIGHTNESS_SLIDER, value: IDC_BRIGHTNESS_VALUE,
               string: IDS_BRIGHTNESS_LABEL, field: |s| &mut s.brightness },
+    Quality { label: IDC_BASS_LABEL, slider: IDC_BASS_SLIDER, value: IDC_BASS_VALUE,
+              string: IDS_BASS_LABEL, field: |s| &mut s.bass },
+    Quality { label: IDC_TREBLE_LABEL, slider: IDC_TREBLE_SLIDER, value: IDC_TREBLE_VALUE,
+              string: IDS_TREBLE_LABEL, field: |s| &mut s.treble },
 ];
 
-/// Opens the voice quality dialog on four values in the order of `QUALITY`;
+/// Opens the voice quality dialog on the values in the order of `QUALITY`;
 /// the edited values when the user pressed OK.
-fn edit_voice_quality(parent: Window, values: [i32; 4]) -> Option<[i32; 4]> {
+fn edit_voice_quality(parent: Window, values: [i32; 6]) -> Option<[i32; 6]> {
     let dialog = VoiceQuality { values: Cell::new(values), dark: dark_mode::enabled() };
     (win32::run_dialog(IDD_VOICE_QUALITY_DIALOG, Some(parent), &dialog) == IDOK as isize).then(|| dialog.values.get())
 }
 
 struct VoiceQuality {
-    values: Cell<[i32; 4]>,
+    values: Cell<[i32; 6]>,
     dark: bool,
 }
 
@@ -418,7 +423,7 @@ mod tests {
             token("HKLM\\...\\Tokens\\Other", Some("sr"), None),
             token("HKLM\\...\\Tokens\\Laprdus_101_hr_josip", Some("hr"), Some("josip")),
             token("HKLM\\...\\Tokens\\Laprdus_100_hr_zvonko", Some("hr"), Some("zvonko")),
-            token("HKLM\\...\\Tokens\\Laprdus_207_sr_stojan", Some("SR"), Some("stojan")),
+            token("HKLM\\...\\Tokens\\Laprdus_206_sr_stojan", Some("SR"), Some("stojan")),
             token("HKLM\\...\\Tokens\\LaprdusOld", None, None),
         ];
         assert_eq!(test_token(&tokens, "hr"), Some(2));

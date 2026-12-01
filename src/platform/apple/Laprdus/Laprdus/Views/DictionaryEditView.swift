@@ -7,15 +7,21 @@ import SwiftUI
 
 struct DictionaryEditView: View {
     let type: DictionaryType
+    /// The language of the dictionary file the entry belongs to, nil for the
+    /// file for every language. An accent entry in the file of one language
+    /// is of that language, and its language cannot be changed.
+    let fileLanguage: Language?
     let entry: DictionaryEntry?
     let onSave: (DictionaryEntry) -> Void
     let onDelete: (DictionaryEntry) -> Void
 
     init(type: DictionaryType = .main,
+         fileLanguage: Language? = nil,
          entry: DictionaryEntry?,
          onSave: @escaping (DictionaryEntry) -> Void,
          onDelete: @escaping (DictionaryEntry) -> Void) {
         self.type = type
+        self.fileLanguage = fileLanguage
         self.entry = entry
         self.onSave = onSave
         self.onDelete = onDelete
@@ -39,6 +45,18 @@ struct DictionaryEditView: View {
     private var isEditing: Bool { entry != nil }
     private var isAccents: Bool { type == .accents }
 
+    /// The language an accent entry's file gives it, nil in the file for
+    /// every language (and for the other dictionaries).
+    private var fixedLanguage: String? {
+        guard isAccents, let fileLanguage else { return nil }
+        return fileLanguage.shortCode
+    }
+
+    /// The language the form starts with.
+    private var initialLanguage: String {
+        fixedLanguage ?? entry?.language ?? ""
+    }
+
     /// True when the form differs from what it started with; used to block
     /// the accidental swipe-down dismissal that would silently discard input.
     private var hasUnsavedChanges: Bool {
@@ -49,10 +67,10 @@ struct DictionaryEditView: View {
                 || caseSensitive != entry.caseSensitive
                 || wholeWord != entry.wholeWord
                 || isVerb != entry.isVerb
-                || language != entry.language
+                || language != initialLanguage
         }
         return !grapheme.isEmpty || !phoneme.isEmpty || !comment.isEmpty
-            || isVerb || !language.isEmpty
+            || isVerb || language != initialLanguage
     }
 
     var body: some View {
@@ -111,6 +129,10 @@ struct DictionaryEditView: View {
                 isVerb = entry.isVerb
                 language = entry.language
             }
+            // In the accent file of one language the entry is of that language
+            if let fixedLanguage {
+                language = fixedLanguage
+            }
         }
         .onChange(of: grapheme) { _ in
             graphemeMissing = false
@@ -165,6 +187,8 @@ struct DictionaryEditView: View {
                 Text("Word").tag(false)
                 Text("Verb").tag(true)
             }
+            // In the file of one language the picker shows that language and
+            // cannot change it.
             Picker("Language", selection: $language) {
                 Text("All languages").tag("")
                 Text("Croatian").tag("hr")
@@ -172,6 +196,7 @@ struct DictionaryEditView: View {
                 Text("Bosnian").tag("bs")
                 Text("Slovenian").tag("sl")
             }
+            .disabled(fixedLanguage != nil)
             LabeledField(label: String(localized: "Comment (optional)"), isMissing: false) {
                 TextField("", text: $comment, axis: .vertical)
                     .lineLimit(1...3)
@@ -224,7 +249,7 @@ struct DictionaryEditView: View {
             grapheme: text,
             comment: comment.trimmingCharacters(in: .whitespacesAndNewlines),
             isVerb: isVerb,
-            language: language
+            language: fixedLanguage ?? language
         )
         // The engine's own parser decides whether the entry is well formed,
         // so a typo is caught here and not silently skipped at load time.

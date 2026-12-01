@@ -7,10 +7,17 @@
 //!   (`data/hr/Josip/*.wav` becomes `Josip.bin`);
 //! - `data/dictionary/`: `internal.json` (the pronunciation dictionary),
 //!   `spelling.json` and `emoji.json` of Croatian, the base language whose
-//!   dictionaries serve Serbian and Bosnian too, and `emoji_<code>.json` of
-//!   each other language that has emoji names of its own.
+//!   dictionaries are those for every language, and the dictionaries of
+//!   each other language that has its own (`data/<code>/dictionary.json`,
+//!   `spelling.json`, `emoji.json`) as `internal_<code>.json`,
+//!   `spelling_<code>.json` and `emoji_<code>.json`, which the engine uses
+//!   while that language is spoken (`Engine::load_bundled_dictionaries()`).
 //!
-//! Both folders are build products and are not checked in.
+//! Both folders are build products and are not checked in. Whatever else
+//! is in them (the `Vlado.bin` of a build before 2026-12-01, the dictionary
+//! of a language staged on another branch) is removed, because the
+//! installer, the NVDA add-on, the Android app and `install` ship every file
+//! there.
 //!
 //! `windows` builds the Windows programs for x64 and x86 and stages them
 //! under the names the installer and the NVDA add-on take them by:
@@ -29,6 +36,7 @@
 mod install;
 
 use laprdus::concatenative::voice_data::pack;
+use laprdus::dictionary::language_file;
 use laprdus::language::Language;
 use std::error::Error;
 use std::path::{Path, PathBuf};
@@ -64,6 +72,7 @@ fn data(key: &[u8]) -> Outcome {
     let (voices, dictionaries) = (data.join("voices"), data.join("dictionary"));
     fs::create_dir_all(&voices)?;
     fs::create_dir_all(&dictionaries)?;
+    let mut written = std::collections::HashSet::new();
     for language in Language::ALL {
         let source = data.join(language.short_code());
         let Ok(entries) = fs::read_dir(&source) else { continue };
@@ -79,24 +88,34 @@ fn data(key: &[u8]) -> Outcome {
                 );
             }
             fs::write(voices.join(format!("{name}.bin")), &file)?;
+            written.insert(voices.join(format!("{name}.bin")));
             println!("data/voices/{name}.bin: {} bytes", file.len());
         }
-        let copies: &[(&str, String)] = if language == BASE {
-            &[
-                ("dictionary.json", "internal.json".into()),
-                ("spelling.json", "spelling.json".into()),
-                ("emoji.json", "emoji.json".into()),
-            ]
-        } else {
-            &[("emoji.json", format!("emoji_{}.json", language.short_code()))]
-        };
-        for (from, to) in copies {
+        // The base language's are the dictionaries for every language; any
+        // other language's are its own (internal_sl.json, emoji_sl.json)
+        let own = (language != BASE).then_some(language);
+        let copies = [
+            ("dictionary.json", language_file("internal.json", own)),
+            ("spelling.json", language_file("spelling.json", own)),
+            ("emoji.json", language_file("emoji.json", own)),
+        ];
+        for (from, to) in &copies {
             let from = source.join(from);
             if from.is_file() {
                 fs::copy(&from, dictionaries.join(to))?;
+                written.insert(dictionaries.join(to));
                 println!("data/dictionary/{to}");
             } else if language == BASE {
                 return Err(format!("{} is missing", from.display()).into());
+            }
+        }
+    }
+    for (folder, extension) in [(&voices, "bin"), (&dictionaries, "json")] {
+        for path in fs::read_dir(folder)?.flatten().map(|entry| entry.path()) {
+            let stale = path.extension().is_some_and(|found| found.eq_ignore_ascii_case(extension));
+            if stale && path.is_file() && !written.contains(&path) {
+                fs::remove_file(&path)?;
+                println!("{}: removed", path.strip_prefix(root()).unwrap_or(&path).display());
             }
         }
     }

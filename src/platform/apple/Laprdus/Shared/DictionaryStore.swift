@@ -1,6 +1,8 @@
 // DictionaryStore.swift - User dictionary persistence.
 // The JSON file format is identical across all Laprdus platforms, so
-// dictionary files are interchangeable between them.
+// dictionary files are interchangeable between them. Every dictionary has a
+// file for every language and may have one for each language next to it
+// (user.json and user_sl.json, accents_hr.json; since 2026-12-01).
 
 import Foundation
 
@@ -33,7 +35,8 @@ enum DictionaryType: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    /// File names are shared across all Laprdus platforms.
+    /// File names are shared across all Laprdus platforms: the file for
+    /// every language.
     var fileName: String {
         switch self {
         case .main: return "user.json"
@@ -41,6 +44,17 @@ enum DictionaryType: String, CaseIterable, Identifiable {
         case .emoji: return "emoji.json"
         case .accents: return DictionaryStore.accentLexiconFileName
         }
+    }
+
+    /// The file of one language, named after the file for every language
+    /// with the language's short code ("user_sl.json", "spelling_hr.json",
+    /// "accents_bs.json"), as the engine names it; nil is the file for every
+    /// language.
+    func fileName(for language: Language?) -> String {
+        let name: String = fileName
+        guard let language else { return name }
+        guard let dot = name.lastIndex(of: ".") else { return "\(name)_\(language.shortCode)" }
+        return "\(name[..<dot])_\(language.shortCode)\(name[dot...])"
     }
 }
 
@@ -58,8 +72,20 @@ final class DictionaryStore: @unchecked Sendable {
         self.directory = directory
     }
 
-    func fileURL(for type: DictionaryType) -> URL {
-        directory.appendingPathComponent(type.fileName)
+    /// The languages a dictionary has a file for: every language (nil),
+    /// then each of the engine's languages.
+    static var languages: [Language?] {
+        var result: [Language?] = [nil]
+        for language in Language.all {
+            result.append(language)
+        }
+        return result
+    }
+
+    /// The file of a dictionary for one language, or for every language
+    /// (nil).
+    func fileURL(for type: DictionaryType, language: Language? = nil) -> URL {
+        directory.appendingPathComponent(type.fileName(for: language))
     }
 
     var accentLexiconURL: URL {
@@ -67,10 +93,11 @@ final class DictionaryStore: @unchecked Sendable {
     }
 
     /// A missing file yields an empty list. An accent lexicon entry with
-    /// neither a word nor a verb is dropped.
-    func load(_ type: DictionaryType) throws -> [DictionaryEntry] {
+    /// neither a word nor a verb is dropped; in the file of one language an
+    /// entry without a language is of that language, as the engine reads it.
+    func load(_ type: DictionaryType, language fileLanguage: Language? = nil) throws -> [DictionaryEntry] {
         try queue.sync {
-            let url = fileURL(for: type)
+            let url = fileURL(for: type, language: fileLanguage)
             guard FileManager.default.fileExists(atPath: url.path) else { return [] }
             let data = try Data(contentsOf: url)
             guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -83,7 +110,10 @@ final class DictionaryStore: @unchecked Sendable {
                 // saving keeps both halves (as two entries the engine accepts)
                 return entries.flatMap { raw -> [DictionaryEntry] in
                     let comment = raw["comment"] as? String ?? ""
-                    let language = raw["language"] as? String ?? ""
+                    var language = raw["language"] as? String ?? ""
+                    if language.isEmpty, let fileLanguage {
+                        language = fileLanguage.shortCode
+                    }
                     var result: [DictionaryEntry] = []
                     if let word = raw["word"] as? String, !word.isEmpty {
                         result.append(DictionaryEntry(grapheme: word, comment: comment, language: language))
@@ -107,7 +137,9 @@ final class DictionaryStore: @unchecked Sendable {
         }
     }
 
-    func save(_ entries: [DictionaryEntry], type: DictionaryType) throws {
+    /// Writes the file of a dictionary for one language, or for every
+    /// language (nil).
+    func save(_ entries: [DictionaryEntry], type: DictionaryType, language: Language? = nil) throws {
         try queue.sync {
             var serialized: [[String: Any]] = []
             for entry in entries {
@@ -128,7 +160,7 @@ final class DictionaryStore: @unchecked Sendable {
             }
             let root: [String: Any] = ["version": "1.0", "entries": serialized]
             let data = try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys])
-            try data.write(to: fileURL(for: type), options: .atomic)
+            try data.write(to: fileURL(for: type, language: language), options: .atomic)
         }
     }
 
@@ -157,28 +189,33 @@ final class DictionaryStore: @unchecked Sendable {
 
     /// Current state of the user dictionaries, used to detect edits made in
     /// the app while the engine (in particular the long-lived speech
-    /// extension) already has an older copy loaded.
+    /// extension) already has an older copy loaded. The stamp covers the
+    /// file of every type for every language and for each language, so a
+    /// file that changes, appears or disappears changes it.
     func dictionaryState(userDictionariesEnabled: Bool) -> DictionaryState {
         guard userDictionariesEnabled else { return .bundledOnly }
         var urls: [DictionaryType: URL] = [:]
+        var accentLexiconURL: URL?
         var stamps: [String] = []
-        func stamp(of url: URL, as name: String) -> Bool {
-            guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path) else {
-                return false
+        for type in DictionaryType.allCases {
+            for language in Self.languages {
+                let url = fileURL(for: type, language: language)
+                guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path) else {
+                    continue
+                }
+                let modified = (attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
+                let size = (attributes[.size] as? Int) ?? 0
+                stamps.append("\(url.lastPathComponent)-\(modified)-\(size)")
+                guard language == nil else { continue }
+                if type == .accents {
+                    accentLexiconURL = url
+                } else {
+                    urls[type] = url
+                }
             }
-            let modified = (attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
-            let size = (attributes[.size] as? Int) ?? 0
-            stamps.append("\(name)-\(modified)-\(size)")
-            return true
         }
-        for type in DictionaryType.allCases where type != .accents && stamp(of: fileURL(for: type), as: type.rawValue) {
-            urls[type] = fileURL(for: type)
-        }
-        let accents = accentLexiconURL
-        let accentLexiconURL = stamp(of: accents, as: "accents") ? accents : nil
-        let empty = urls.isEmpty && accentLexiconURL == nil
-        return DictionaryState(urls: urls, accentLexiconURL: accentLexiconURL,
-                               stamp: empty ? "absent" : stamps.joined(separator: ","))
+        return DictionaryState(directory: directory, urls: urls, accentLexiconURL: accentLexiconURL,
+                               stamp: stamps.isEmpty ? "absent" : stamps.joined(separator: ","))
     }
 }
 
@@ -186,14 +223,21 @@ final class DictionaryStore: @unchecked Sendable {
 /// changes whenever one of the files does. Comparing stamps is what lets the
 /// engine reload dictionaries only when they actually changed.
 struct DictionaryState: Equatable, Sendable {
-    /// The user dictionary files that exist on disk (never `.accents`,
-    /// which is `accentLexiconURL`).
+    /// The directory the engine reads the user's dictionaries from: every
+    /// type, for every language and for each language
+    /// (`laprdus_load_user_dictionaries`). Nil when the user switched them
+    /// off.
+    let directory: URL?
+    /// The user dictionary files for every language that exist on disk
+    /// (never `.accents`, which is `accentLexiconURL`); the files of single
+    /// languages are only in the stamp.
     let urls: [DictionaryType: URL]
-    /// The user's accent lexicon, if the file exists.
+    /// The user's accent lexicon for every language, if the file exists.
     let accentLexiconURL: URL?
     let stamp: String
 
-    init(urls: [DictionaryType: URL], accentLexiconURL: URL? = nil, stamp: String) {
+    init(directory: URL? = nil, urls: [DictionaryType: URL] = [:], accentLexiconURL: URL? = nil, stamp: String) {
+        self.directory = directory
         self.urls = urls
         self.accentLexiconURL = accentLexiconURL
         self.stamp = stamp

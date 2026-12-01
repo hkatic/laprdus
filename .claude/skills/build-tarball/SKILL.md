@@ -48,7 +48,6 @@ laprdus-2.1.0-linux-x86_64/
 │   └── sd_laprdus           # Speech Dispatcher module
 ├── share/laprdus/
 │   ├── Josip.bin            # Voice data
-│   ├── Vlado.bin
 │   ├── internal.json        # Pronunciation dictionary
 │   ├── spelling.json        # Spelling dictionary
 │   ├── emoji.json           # Emoji dictionary

@@ -189,11 +189,15 @@ programFiles = [
 # "Source ... not found, needed by target ..."), so an older copy left in the
 # add-on's folder is never packed in its place. `scons pot` and `scons -c`
 # need none of them.
-voiceFiles = [(f"data/voices/{name}", voicesDir / name, "cargo xtask data") for name in ("Josip.bin", "Vlado.bin")]
-dictFiles = [
-	(f"data/dictionary/{name}", dictsDir / name, "cargo xtask data")
-	for name in ("internal.json", "spelling.json", "emoji.json", "emoji_sl.json")
-]
+voiceFiles = [(f"data/voices/{name}", voicesDir / name, "cargo xtask data") for name in ("Josip.bin",)]
+# The dictionaries for every language are required; those of single
+# languages (internal_sl.json, emoji_sl.json) are whatever `cargo xtask data`
+# staged.
+dictNames = ["internal.json", "spelling.json", "emoji.json"]
+dictNames += sorted(
+	path.name for path in (repoRoot / "data/dictionary").glob("*_*.json") if path.name not in dictNames
+)
+dictFiles = [(f"data/dictionary/{name}", dictsDir / name, "cargo xtask data") for name in dictNames]
 legacyFiles = [synthDriverDir / destFile for srcFile, destFile, step in programFiles if "legacy" in srcFile]
 inputs = [(srcFile, synthDriverDir / destFile, step) for srcFile, destFile, step in programFiles] + voiceFiles + dictFiles
 if not env["legacy"]:
@@ -202,6 +206,14 @@ if not env["legacy"]:
 	inputs = [entry for entry in inputs if entry[1] not in legacyFiles]
 	for stale in legacyFiles:
 		env.AddPreAction(addon, Delete(str(stale)))
+# Voices and dictionaries the add-on no longer carries (Vlado.bin, removed on
+# 2026-12-01; a dictionary staged on another branch) are deleted before
+# packing: the packer zips whatever is under addon/.
+carried = {Path(entry[1]) for entry in inputs}
+for folder in (voicesDir, dictsDir):
+	for stale in sorted(folder.iterdir()):
+		if stale.is_file() and stale not in carried:
+			env.AddPreAction(addon, Delete(str(stale)))
 for srcFile, destPath, step in inputs:
 	srcPath = repoRoot / srcFile
 	if not srcPath.exists():

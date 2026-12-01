@@ -8,14 +8,12 @@
 
 /* Begin PBXBuildFile section */
 		FA0000000000000000000021 /* Josip.bin in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000021 /* Josip.bin */; };
-		FA0000000000000000000022 /* Vlado.bin in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000022 /* Vlado.bin */; };
 		FA0000000000000000000023 /* internal.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000023 /* internal.json */; };
 		FA0000000000000000000024 /* spelling.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000024 /* spelling.json */; };
 		FA0000000000000000000025 /* emoji.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000025 /* emoji.json */; };
 		FA0000000000000000000090 /* emoji_sl.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000090 /* emoji_sl.json */; };
 		FA0000000000000000000030 /* LaprdusVoices.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000030 /* LaprdusVoices.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		FB0000000000000000000021 /* Josip.bin in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000021 /* Josip.bin */; };
-		FB0000000000000000000022 /* Vlado.bin in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000022 /* Vlado.bin */; };
 		FB0000000000000000000023 /* internal.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000023 /* internal.json */; };
 		FB0000000000000000000024 /* spelling.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000024 /* spelling.json */; };
 		FB0000000000000000000025 /* emoji.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000025 /* emoji.json */; };
@@ -57,7 +55,6 @@
 		EE8A57D5301DD71100716E81 /* Laprdus.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Laprdus.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EE8A57E0301DD71100716E81 /* LaprdusTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LaprdusTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FC0000000000000000000021 /* Josip.bin */ = {isa = PBXFileReference; lastKnownFileType = file; name = Josip.bin; path = ../../../../data/voices/Josip.bin; sourceTree = "<group>"; };
-		FC0000000000000000000022 /* Vlado.bin */ = {isa = PBXFileReference; lastKnownFileType = file; name = Vlado.bin; path = ../../../../data/voices/Vlado.bin; sourceTree = "<group>"; };
 		FC0000000000000000000023 /* internal.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = internal.json; path = ../../../../data/dictionary/internal.json; sourceTree = "<group>"; };
 		FC0000000000000000000024 /* spelling.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = spelling.json; path = ../../../../data/dictionary/spelling.json; sourceTree = "<group>"; };
 		FC0000000000000000000025 /* emoji.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = emoji.json; path = ../../../../data/dictionary/emoji.json; sourceTree = "<group>"; };
@@ -147,7 +144,6 @@
 			isa = PBXGroup;
 			children = (
 				FC0000000000000000000021 /* Josip.bin */,
-				FC0000000000000000000022 /* Vlado.bin */,
 				FC0000000000000000000023 /* internal.json */,
 				FC0000000000000000000024 /* spelling.json */,
 				FC0000000000000000000025 /* emoji.json */,
@@ -284,7 +280,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				FA0000000000000000000021 /* Josip.bin in Resources */,
-				FA0000000000000000000022 /* Vlado.bin in Resources */,
 				FA0000000000000000000023 /* internal.json in Resources */,
 				FA0000000000000000000024 /* spelling.json in Resources */,
 				FA0000000000000000000025 /* emoji.json in Resources */,
@@ -304,7 +299,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				FB0000000000000000000021 /* Josip.bin in Resources */,
-				FB0000000000000000000022 /* Vlado.bin in Resources */,
 				FB0000000000000000000023 /* internal.json in Resources */,
 				FB0000000000000000000024 /* spelling.json in Resources */,
 				FB0000000000000000000025 /* emoji.json in Resources */,

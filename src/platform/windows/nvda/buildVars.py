@@ -25,7 +25,7 @@ addon_info = AddonInfo(
     # Translators: Long description to be shown for this add-on
     addon_description=_("""Text-to-speech synthesizer for NVDA.
 Laprdus speaks Croatian, Serbian, Bosnian and Slovenian: the rule-based voices Zvonko (the default), Stojan and Mirsad, named in each language, speak all four,
-the recorded voices Josip and Vlado and the presets Detence, Baba and Đedo Croatian, Serbian and Bosnian, and the ten singing voices Orguljaš, Dalmacija Klapa,
+the recorded voice Josip and the presets Detence, Baba and Đedo Croatian, Serbian and Bosnian, and the ten singing voices Orguljaš, Dalmacija Klapa,
 Trubač, Harmonikaš, Sevdalija, Sazlija, Lika Velebit, Solunac, Sarajevo Bembaša and Bećarac all four.
 The language is a separate setting, with word stress and natural sentence melody in every voice."""),
     # version
@@ -33,13 +33,15 @@ The language is a separate setting, with word stress and natural sentence melody
     # Brief changelog for this version
     # Translators: what's new content for the add-on version
     addon_changelog=_("""Laprdus 2.0 for NVDA.
-- Croatian, Serbian, Bosnian and Slovenian are a separate Language setting before the voice (NVDA's automatic language switching switches among them), and the voice list shows the voices of that language under their names in it: Zvonko, Stojan and Mirsad speak every language (in Slovenian as Boštjan, Matjaž and Jernej), Josip, Vlado and their voices Croatian, Serbian and Bosnian; Zvonko is the default voice
+- Croatian, Serbian, Bosnian and Slovenian are a separate Language setting before the voice (NVDA's automatic language switching switches among them), and the voice list shows the voices of that language under their names in it: Zvonko, Stojan and Mirsad speak every language (in Slovenian as Boštjan, Matjaž and Jernej), Josip and the voices derived from him Croatian, Serbian and Bosnian; Zvonko is the default voice
 - Three new voices synthesized by rule, clear at any rate: Zvonko, Stojan and Mirsad; Bosnian and Slovenian are now supported
-- Word stress and natural sentence melody for every voice; Josip and Vlado have a new engine without clicks, with a natural tempo and rate and pitch that no longer affect each other
+- Word stress and natural sentence melody for every voice; Josip and the voices derived from him have a new engine without clicks, with a natural tempo and rate and pitch that no longer affect each other
+- Vlado is removed (his recordings were of poor quality): a saved Vlado is now Josip, and Đedo is now made of Josip's recordings
 - Ten singing voices: Orguljaš, Dalmacija Klapa, Trubač, Harmonikaš, Sevdalija, Sazlija, Lika Velebit, Solunac, Sarajevo Bembaša and Bećarac
 - NVDA's Inflection slider controls the sentence melody of every voice, and an accent dictionary (accents.json) to correct the stress of a word
-- Voice quality: head size, breathiness, roughness and brightness (0-100, 50 = the voice as it is), after the voice-parameter model of a classic formant synthesizer, as sliders in NVDA's voice settings and the synth settings ring
-- Letters are spelled by their sounds (b, c, d) unless the Configurator says names; capital letters are spelled at NVDA's capital pitch change, as with NVDA's other synthesizers
+- Voice quality: head size, breathiness, roughness and brightness (0-100, 50 = the voice as it is), after the voice-parameter model of a classic formant synthesizer, as sliders in NVDA's voice settings and the synth settings ring, with Bass, Treble and a Volume boost check box
+- The reading settings are NVDA's own voice settings, taken once from the Laprdus Configurator: letters spelled by their sounds (b, c, d; on by default), numbers digit by digit, the pauses after a sentence, after a comma and at a new line, and the spelling speed; capital letters are spelled at NVDA's capital pitch change, as with NVDA's other synthesizers
+- Your pronunciation, spelling, emoji and accent dictionaries can have a file for one language (user_sl.json, accents_hr.json), and your entries come before the bundled ones
 - The add-on, its user guide and the Laprdus Configurator are available in English, Croatian, Serbian and Slovenian: all follow NVDA's language
 - Fixed: user spelling and emoji dictionary entries had no effect
 """),

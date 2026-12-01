@@ -1,18 +1,20 @@
 //! The dictionary editor: a list of the entries of one of the four
-//! dictionaries with Add, Edit, Duplicate and Delete, and the two dialogs
-//! that edit one entry (a replacement, or an entry of the accent lexicon).
-//! Changes are saved when the dictionary type changes and when the dialog
-//! closes.
+//! dictionaries, for every language or for one (2026-12-01), with Add, Edit,
+//! Duplicate and Delete, and the two dialogs that edit one entry (a
+//! replacement, or an entry of the accent lexicon). Changes are saved when
+//! the dictionary type or language changes and when the dialog closes.
 
 use crate::dark_mode;
-use crate::dictionary::{self, ACCENT_LANGUAGES, Entry, Kind};
+use crate::dictionary::{self, Entry, Kind, accent_languages};
 use crate::ids::*;
 use crate::text::{insert, set_texts};
 use crate::win32::{self, CBN_SELCHANGE, ColorOf, Dialog, Event, IDCANCEL, IDOK, Icon, ListEvent, Reply, Window};
+use laprdus::language::Language;
 use std::cell::{Cell, RefCell};
 
-const DIALOG_TEXTS: [(u16, u16); 6] = [
+const DIALOG_TEXTS: [(u16, u16); 7] = [
     (IDC_DICT_TYPE_LABEL, IDS_DICT_TYPE_LABEL),
+    (IDC_DICT_LANG_LABEL, IDS_DICT_LANG_LABEL),
     (IDC_DICT_ADD, IDS_DICT_ADD),
     (IDC_DICT_EDIT, IDS_DICT_EDIT),
     (IDC_DICT_DUPLICATE, IDS_DICT_DUPLICATE),
@@ -32,9 +34,26 @@ const REPLACEMENT_COLUMNS: [(u16, i32); 5] = [
 const ACCENT_COLUMNS: [(u16, i32); 4] =
     [(IDS_DICT_COL_ENTRY, 160), (IDS_DICT_COL_KIND, 60), (IDS_DICT_COL_LANGUAGE, 80), (IDS_DICT_COL_COMMENT, 150)];
 
-/// The names of [`ACCENT_LANGUAGES`], in its order.
-const ACCENT_LANGUAGE_NAMES: [u16; 5] =
-    [IDS_ACCENT_LANG_ALL, IDS_ACCENT_LANG_HR, IDS_ACCENT_LANG_SR, IDS_ACCENT_LANG_BS, IDS_ACCENT_LANG_SL];
+/// The name of a language in the interface's language.
+fn language_name(language: Language) -> u16 {
+    match language {
+        Language::Croatian => IDS_ACCENT_LANG_HR,
+        Language::Serbian => IDS_ACCENT_LANG_SR,
+        Language::Bosnian => IDS_ACCENT_LANG_BS,
+        Language::Slovenian => IDS_ACCENT_LANG_SL,
+    }
+}
+
+/// The languages of the combo boxes: every language (`None`), then the
+/// engine's.
+fn languages() -> impl Iterator<Item = Option<Language>> {
+    std::iter::once(None).chain(Language::ALL.map(Some))
+}
+
+/// The name of a combo box's language: "All languages", "Croatian" ...
+fn language_choice(language: Option<Language>) -> String {
+    win32::string(language.map_or(IDS_ACCENT_LANG_ALL, language_name))
+}
 
 const REPLACEMENT_TEXTS: [(u16, u16); 7] = [
     (IDC_ENTRY_ORIGINAL_LABEL, IDS_ENTRY_ORIGINAL_LABEL),
@@ -58,8 +77,8 @@ const ACCENT_TEXTS: [(u16, u16); 7] = [
 /// The name of an accent entry's language; a code the engine does not know
 /// (a hand-edited file) is shown as itself.
 fn accent_language_name(code: &str) -> String {
-    match ACCENT_LANGUAGES.iter().position(|&known| known == code) {
-        Some(index) => win32::string(ACCENT_LANGUAGE_NAMES[index]),
+    match languages().find(|language| language.map_or("", Language::short_code) == code) {
+        Some(language) => language_choice(language),
         None => code.to_owned(),
     }
 }
@@ -72,7 +91,8 @@ fn warn(owner: Window, text: &str) {
 pub fn run(parent: Window) {
     let dialog = Dictionaries {
         kind: Cell::new(Kind::Main),
-        entries: RefCell::new(dictionary::load(Kind::Main)),
+        language: Cell::new(None),
+        entries: RefCell::new(dictionary::load(Kind::Main, None)),
         modified: Cell::new(false),
         dark: dark_mode::enabled(),
     };
@@ -81,6 +101,8 @@ pub fn run(parent: Window) {
 
 struct Dictionaries {
     kind: Cell<Kind>,
+    /// The dictionary's language: `None` is the file for every language.
+    language: Cell<Option<Language>>,
     entries: RefCell<Vec<Entry>>,
     modified: Cell<bool>,
     dark: bool,
@@ -161,7 +183,7 @@ impl Dictionaries {
             return;
         }
         let entries = self.entries.borrow().clone();
-        if dictionary::save(self.kind.get(), &entries) {
+        if dictionary::save(self.kind.get(), self.language.get(), &entries) {
             self.modified.set(false);
         } else {
             win32::message_box(
@@ -178,13 +200,23 @@ impl Dictionaries {
         let chosen = dialog.item(IDC_DICT_TYPE_COMBO).choice().and_then(|index| Kind::ALL.get(index).copied());
         let Some(kind) = chosen else { return };
         self.kind.set(kind);
-        self.entries.replace(dictionary::load(kind));
+        self.entries.replace(dictionary::load(kind, self.language.get()));
+        self.show_entries(dialog);
+    }
+
+    /// Another language's file of the same dictionary.
+    fn language_changed(&self, dialog: Window) {
+        self.save_if_modified(dialog);
+        let chosen = dialog.item(IDC_DICT_LANG_COMBO).choice().and_then(|index| languages().nth(index));
+        let Some(language) = chosen else { return };
+        self.language.set(language);
+        self.entries.replace(dictionary::load(self.kind.get(), language));
         self.show_entries(dialog);
     }
 
     fn add(&self, dialog: Window) {
         let before = self.selected(dialog);
-        match edit_entry(dialog, self.accents(), None) {
+        match edit_entry(dialog, self.accents(), None, self.language.get()) {
             Some(entry) => {
                 self.entries.borrow_mut().push(entry);
                 self.changed(dialog, Some(self.entries.borrow().len() - 1));
@@ -197,7 +229,7 @@ impl Dictionaries {
     fn edit(&self, dialog: Window) {
         let Some(index) = self.selected(dialog) else { return };
         let current = self.entries.borrow()[index].clone();
-        if let Some(entry) = edit_entry(dialog, self.accents(), Some(current)) {
+        if let Some(entry) = edit_entry(dialog, self.accents(), Some(current), self.language.get()) {
             if let Some(slot) = self.entries.borrow_mut().get_mut(index) {
                 *slot = entry;
             }
@@ -240,6 +272,11 @@ impl Dialog for Dictionaries {
                     types.add_choice(&win32::string(name));
                 }
                 types.choose(0);
+                let chosen_languages = dialog.item(IDC_DICT_LANG_COMBO);
+                for language in languages() {
+                    chosen_languages.add_choice(&language_choice(language));
+                }
+                chosen_languages.choose(0);
                 let list = dialog.item(IDC_DICT_LISTVIEW);
                 list.set_list_style();
                 self.show_entries(dialog);
@@ -252,6 +289,11 @@ impl Dialog for Dictionaries {
             Event::Command { id: IDC_DICT_TYPE_COMBO, code } => {
                 if code == CBN_SELCHANGE {
                     self.type_changed(dialog);
+                }
+            }
+            Event::Command { id: IDC_DICT_LANG_COMBO, code } => {
+                if code == CBN_SELCHANGE {
+                    self.language_changed(dialog);
                 }
             }
             Event::Command { id: IDC_DICT_ADD, .. } => self.add(dialog),
@@ -281,10 +323,12 @@ impl Dialog for Dictionaries {
 }
 
 /// Opens the editor of one entry, of a replacement dictionary or of the
-/// accent lexicon; the entry when the user pressed OK.
-fn edit_entry(parent: Window, accent: bool, existing: Option<Entry>) -> Option<Entry> {
+/// accent lexicon; the entry when the user pressed OK. In an accent file of
+/// one language (`file_language`) the entry is of that language.
+fn edit_entry(parent: Window, accent: bool, existing: Option<Entry>, file_language: Option<Language>) -> Option<Entry> {
     let editor = EntryEditor {
         accent,
+        file_language,
         edit: existing.is_some(),
         entry: RefCell::new(existing.unwrap_or_default()),
         dark: dark_mode::enabled(),
@@ -295,6 +339,9 @@ fn edit_entry(parent: Window, accent: bool, existing: Option<Entry>) -> Option<E
 
 struct EntryEditor {
     accent: bool,
+    /// The language of the accent file being edited, which its entries are
+    /// of; `None` for the file for every language.
+    file_language: Option<Language>,
     /// Editing an entry, not adding one: the title says which.
     edit: bool,
     entry: RefCell<Entry>,
@@ -326,19 +373,23 @@ impl EntryEditor {
         kinds.add_choice(&win32::string(IDS_ACCENT_KIND_VERB));
         kinds.choose(usize::from(entry.verb));
 
-        // All languages, Croatian, Serbian, Bosnian, Slovenian; a code the
-        // engine does not know is a sixth item, shown as itself, so that OK
-        // keeps it and the engine's check names it instead of the dialog
-        // silently saving "all languages".
-        let languages = dialog.item(IDC_ACCENT_LANG_COMBO);
-        for name in ACCENT_LANGUAGE_NAMES {
-            languages.add_choice(&win32::string(name));
+        // All languages, then the engine's; a code the engine does not know
+        // is one item more, shown as itself, so that OK keeps it and the
+        // engine's check names it instead of the dialog silently saving "all
+        // languages". In a file of one language the entry is of that
+        // language: it is shown and cannot be changed.
+        let combo = dialog.item(IDC_ACCENT_LANG_COMBO);
+        for language in languages() {
+            combo.add_choice(&language_choice(language));
         }
-        let known = ACCENT_LANGUAGES.iter().position(|&code| code == entry.language);
+        let codes = accent_languages();
+        let code = self.file_language.map_or(entry.language.clone(), |language| language.short_code().to_owned());
+        let known = codes.iter().position(|&known| known == code);
         if known.is_none() {
-            languages.add_choice(&entry.language);
+            combo.add_choice(&entry.language);
         }
-        languages.choose(known.unwrap_or(ACCENT_LANGUAGES.len()));
+        combo.choose(known.unwrap_or(codes.len()));
+        combo.enable(self.file_language.is_none());
     }
 
     /// The entry of the controls, or None after telling the user what is
@@ -360,7 +411,11 @@ impl EntryEditor {
         let text = dialog.item(IDC_ACCENT_ENTRY_EDIT);
         entry.grapheme = text.text().trim_matches([' ', '\t', '\r', '\n']).to_owned();
         entry.verb = dialog.item(IDC_ACCENT_KIND_COMBO).choice() == Some(1);
-        if let Some(&code) = dialog.item(IDC_ACCENT_LANG_COMBO).choice().and_then(|index| ACCENT_LANGUAGES.get(index)) {
+        if let Some(language) = self.file_language {
+            entry.language = language.short_code().to_owned();
+        } else if let Some(code) =
+            dialog.item(IDC_ACCENT_LANG_COMBO).choice().and_then(|index| accent_languages().get(index).copied())
+        {
             entry.language = code.to_owned();
         }
         entry.comment = dialog.item(IDC_ACCENT_COMMENT_EDIT).text();

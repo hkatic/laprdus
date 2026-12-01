@@ -113,12 +113,8 @@ if not exist "%PROJECT_ROOT%\data\voices\Josip.bin" (
     echo [ERROR] Josip.bin not found
     exit /b 1
 )
-if not exist "%PROJECT_ROOT%\data\voices\Vlado.bin" (
-    echo [ERROR] Vlado.bin not found
-    exit /b 1
-)
 
-echo [SUCCESS] Voice data generated: Josip.bin, Vlado.bin
+echo [SUCCESS] Voice data generated: Josip.bin
 exit /b 0
 
 :build_sapi5_dlls

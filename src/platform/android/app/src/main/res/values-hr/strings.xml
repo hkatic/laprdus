@@ -83,6 +83,10 @@
     <string name="setting_roughness_desc">Hrapavost glasa: 0% potpuno miran glas, 50% glas kakav jest, iznad 50% promuklost koja raste do 100% (formantni glasovi)</string>
     <string name="setting_brightness">Svjetlina</string>
     <string name="setting_brightness_desc">Boja tona: 0% tamno, 50% glas kakav jest, 100% oštro; niže vrijednosti ublažavaju i glasove poput s i š</string>
+    <string name="setting_bass">Bas</string>
+    <string name="setting_bass_desc">Frekvencije ispod 200 Hz: 0% −12 dB, 50% zvuk kakav jest, 100% +12 dB</string>
+    <string name="setting_treble">Visoki tonovi</string>
+    <string name="setting_treble_desc">Frekvencije iznad 4 kHz: 0% −12 dB, 50% zvuk kakav jest, 100% +12 dB</string>
 
     <!-- Number mode settings -->
     <string name="setting_number_mode_title">Čitaj brojeve znamenku po znamenku</string>
@@ -107,6 +111,7 @@
 
     <!-- Control descriptions for accessibility -->
     <string name="cd_dict_type_dropdown_desc">Odabir vrste rječnika</string>
+    <string name="cd_dict_language_dropdown_desc">Odabir jezika rječnika</string>
     <string name="cd_speak_desc">Izgovara uneseni tekst</string>
     <string name="cd_stop_desc">Zaustavlja trenutni govor</string>
     <string name="cd_laprdus_settings_desc">Otvara postavke Laprdusa</string>
@@ -150,6 +155,7 @@
     <string name="dict_type_spelling">Rječnik slovkanja</string>
     <string name="dict_type_emoji">Rječnik emojija</string>
     <string name="dict_type_label">Vrsta rječnika</string>
+    <string name="dict_language_label">Jezik</string>
     <string name="dict_empty_list">Nema unosa. Dodirnite + za dodavanje.</string>
     <string name="dict_add_entry">Dodaj unos</string>
 

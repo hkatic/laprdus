@@ -43,7 +43,7 @@ The installer carries the add-on and offers to install it on its last page, so t
 
 ## Voice Data
 
-Step 1 packs the voice data (`data/voices/Josip.bin`, `data/voices/Vlado.bin`) and stages the dictionaries (`data/dictionary/`); the installer takes both from there.
+Step 1 packs the voice data (`data/voices/Josip.bin`) and stages the dictionaries (`data/dictionary/`); the installer takes both from there (and on an upgrade deletes the `voices\Vlado.bin` of earlier builds: Vlado was removed on 2026-12-01).
 
 ## Verification
 

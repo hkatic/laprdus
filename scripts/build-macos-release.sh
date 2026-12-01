@@ -268,7 +268,7 @@ notarize() {
 # -----------------------------------------------------------------------------
 log_info "Step 1: Generating voice data..."
 cargo xtask data >/dev/null
-[[ -f data/voices/Josip.bin && -f data/voices/Vlado.bin ]] || die "Voice data was not generated."
+[[ -f data/voices/Josip.bin ]] || die "Voice data was not generated."
 log_success "Voice data ready"
 
 # -----------------------------------------------------------------------------

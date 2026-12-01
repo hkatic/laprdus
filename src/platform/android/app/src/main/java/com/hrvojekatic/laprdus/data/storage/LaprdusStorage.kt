@@ -43,6 +43,14 @@ object LaprdusStorage {
     const val DEBUG_SPEECH_LOG_RELATIVE_PATH = "debug/log_speech"
     const val ENGINE_CRASH_MARKER_FILE_NAME = "engine_crash_marker"
     const val ACCENT_LEXICON_FILE_NAME = "accents.json"
+
+    /**
+     * The user dictionary files [DictionaryMigrator] moves from
+     * credential-encrypted storage, where builds 10 and earlier kept them.
+     * The files of single languages (`user_sl.json`, `accents_hr.json`,
+     * 2026-12-01) came later and were only ever written to device-protected
+     * storage, so they are not listed here.
+     */
     val DICTIONARY_FILE_NAMES: List<String> =
         listOf("user.json", "spelling.json", "emoji.json", ACCENT_LEXICON_FILE_NAME)
 

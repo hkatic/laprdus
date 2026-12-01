@@ -5,6 +5,7 @@ import com.hrvojekatic.laprdus.data.migration.DirectBootMigrationException
 import com.hrvojekatic.laprdus.data.migration.LegacyMigrator
 import com.hrvojekatic.laprdus.data.migration.MigrationResult
 import com.hrvojekatic.laprdus.data.storage.StorageLogger
+import com.hrvojekatic.laprdus.tts.Language
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.joinAll
@@ -287,7 +288,115 @@ class DictionaryRepositoryTest {
 
         for (type in DictionaryType.entries) {
             assertEquals(File(dictionaryDir, type.fileName), repository.getDictionaryFile(type))
+            assertEquals(File(dictionaryDir, type.fileName("sl")), repository.getDictionaryFile(type, "sl"))
         }
+    }
+
+    // ==========================================================================
+    // Files of single languages (2026-12-01)
+    // ==========================================================================
+
+    @Test
+    fun `the file of a language is the engine's name for it`() {
+        assertEquals("user.json", DictionaryType.MAIN.fileName(null))
+        assertEquals("user_sl.json", DictionaryType.MAIN.fileName("sl"))
+        assertEquals("spelling_hr.json", DictionaryType.SPELLING.fileName("hr"))
+        assertEquals("emoji_sr.json", DictionaryType.EMOJI.fileName("sr"))
+        assertEquals("accents_bs.json", DictionaryType.ACCENTS.fileName("bs"))
+    }
+
+    @Test
+    fun `every type and language has a file of its own`() {
+        val names = DictionaryType.entries.flatMap { type ->
+            (listOf<String?>(null) + Language.ALL).map { type.fileName(it) }
+        }
+        assertEquals(20, names.size)
+        assertEquals(names.size, names.toSet().size)
+    }
+
+    @Test
+    fun `saveEntry writes to the file of the language loaded`() = runTest {
+        val repository = newRepository()
+        repository.loadDictionary(DictionaryType.MAIN, "sl")
+        assertEquals("sl", repository.getCurrentLanguage())
+
+        assertTrue(repository.saveEntry(DictionaryEntry(grapheme = "Ljubljana", phoneme = "Ljubljána")).isSuccess)
+
+        assertTrue(File(dictionaryDir, "user_sl.json").isFile)
+        assertFalse(userFile().exists())
+        val loaded = newRepository().loadDictionary(DictionaryType.MAIN, "sl").getOrThrow()
+        assertEquals(listOf("Ljubljana"), loaded.map { it.grapheme })
+    }
+
+    @Test
+    fun `the files of the languages and of every language are kept apart`() = runTest {
+        val repository = newRepository()
+        repository.loadDictionary(DictionaryType.MAIN, null)
+        repository.saveEntry(DictionaryEntry(grapheme = "every", phoneme = "e"))
+        repository.loadDictionary(DictionaryType.MAIN, "hr")
+        repository.saveEntry(DictionaryEntry(grapheme = "croatian", phoneme = "h"))
+        repository.loadDictionary(DictionaryType.MAIN, "sl")
+        repository.saveEntry(DictionaryEntry(grapheme = "slovenian", phoneme = "s"))
+        repository.loadDictionary(DictionaryType.SPELLING, "sl")
+        repository.saveEntry(DictionaryEntry(grapheme = "@", phoneme = "afna"))
+
+        val fresh = newRepository()
+        assertEquals(listOf("every"), fresh.loadDictionary(DictionaryType.MAIN).getOrThrow().map { it.grapheme })
+        assertEquals(listOf("croatian"), fresh.loadDictionary(DictionaryType.MAIN, "hr").getOrThrow().map { it.grapheme })
+        assertEquals(listOf("slovenian"), fresh.loadDictionary(DictionaryType.MAIN, "sl").getOrThrow().map { it.grapheme })
+        assertEquals(listOf("@"), fresh.loadDictionary(DictionaryType.SPELLING, "sl").getOrThrow().map { it.grapheme })
+        assertTrue(fresh.loadDictionary(DictionaryType.MAIN, "sr").getOrThrow().isEmpty())
+        assertTrue(fresh.loadDictionary(DictionaryType.SPELLING).getOrThrow().isEmpty())
+        assertEquals(
+            listOf("spelling_sl.json", "user.json", "user_hr.json", "user_sl.json"),
+            dictionaryDir.list()!!.filter { it.endsWith(".json") }.sorted()
+        )
+    }
+
+    @Test
+    fun `deleting an entry rewrites only the file of its language`() = runTest {
+        val repository = newRepository()
+        repository.loadDictionary(DictionaryType.MAIN, null)
+        repository.saveEntry(DictionaryEntry(id = "every", grapheme = "every", phoneme = "e"))
+        repository.loadDictionary(DictionaryType.MAIN, "sl")
+        repository.saveEntry(DictionaryEntry(id = "keep", grapheme = "keep", phoneme = "k"))
+        repository.saveEntry(DictionaryEntry(id = "drop", grapheme = "drop", phoneme = "d"))
+
+        assertTrue(repository.deleteEntry("drop").isSuccess)
+
+        val fresh = newRepository()
+        assertEquals(listOf("keep"), fresh.loadDictionary(DictionaryType.MAIN, "sl").getOrThrow().map { it.grapheme })
+        assertEquals(listOf("every"), fresh.loadDictionary(DictionaryType.MAIN).getOrThrow().map { it.grapheme })
+    }
+
+    @Test
+    fun `an accent entry of a language round-trips through the file of that language`() = runTest {
+        val repository = newRepository()
+        repository.loadDictionary(DictionaryType.ACCENTS, "sl")
+        val entry = DictionaryEntry(grapheme = "m'esto", phoneme = "", language = "sl", comment = "mésto")
+        assertTrue(repository.saveEntry(entry).isSuccess)
+
+        val saved = File(dictionaryDir, "accents_sl.json").readText()
+        assertTrue(saved.contains("\"word\": \"m'esto\""))
+        assertTrue(saved.contains("\"language\": \"sl\""))
+        assertFalse(File(dictionaryDir, "accents.json").exists())
+        val loaded = newRepository().loadDictionary(DictionaryType.ACCENTS, "sl").getOrThrow()
+        assertEquals(listOf(entry.withoutId()), loaded.withoutIds())
+    }
+
+    @Test
+    fun `loadDictionary refuses a language Laprdus does not speak`() = runTest {
+        val repository = newRepository()
+        repository.loadDictionary(DictionaryType.MAIN, "sl")
+
+        val result = repository.loadDictionary(DictionaryType.MAIN, "pl")
+
+        assertTrue(result.isFailure)
+        // The file being edited stays the one loaded before
+        assertEquals("sl", repository.getCurrentLanguage())
+        assertTrue(repository.saveEntry(DictionaryEntry(grapheme = "a", phoneme = "b")).isSuccess)
+        assertTrue(File(dictionaryDir, "user_sl.json").isFile)
+        assertFalse(File(dictionaryDir, "user_pl.json").exists())
     }
 
     // ==========================================================================

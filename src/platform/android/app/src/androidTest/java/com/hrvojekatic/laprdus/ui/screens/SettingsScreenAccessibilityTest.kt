@@ -69,8 +69,8 @@ class SettingsScreenAccessibilityTest {
             names = mapOf("hr" to "Zvonko", "sr" to "Milorad", "bs" to "Senad", "sl" to "Boštjan")),
         VoiceInfo("josip", "Josip", "hr-HR", "Male", "Adult", 1.0f,
             names = mapOf("hr" to "Josip", "sr" to "Josip", "bs" to "Josip")),
-        VoiceInfo("vlado", "Vlado", "sr-RS", "Male", "Adult", 1.0f,
-            names = mapOf("hr" to "Vlado", "sr" to "Vlado", "bs" to "Vlado")),
+        VoiceInfo("djedo", "Đedo", "sr-RS", "Male", "Senior", 0.75f, "josip",
+            names = mapOf("hr" to "Đedo", "sr" to "Đedo", "bs" to "Đedo")),
     )
 
     private val state = SettingsUiState(
@@ -102,6 +102,8 @@ class SettingsScreenAccessibilityTest {
         override fun setBreathiness(value: Int) { calls += "breathiness $value" }
         override fun setRoughness(value: Int) { calls += "roughness $value" }
         override fun setBrightness(value: Int) { calls += "brightness $value" }
+        override fun setBass(value: Int) { calls += "bass $value" }
+        override fun setTreble(value: Int) { calls += "treble $value" }
         override fun setSentencePause(pauseMs: Int) { calls += "sentencePause $pauseMs" }
         override fun setCommaPause(pauseMs: Int) { calls += "commaPause $pauseMs" }
         override fun setNewlinePause(pauseMs: Int) { calls += "newlinePause $pauseMs" }
@@ -314,7 +316,7 @@ class SettingsScreenAccessibilityTest {
         rule.onNode(hasContentDescription(acceleration, substring = true)).performScrollTo()
         for (id in listOf(
             R.string.setting_inflection_level, R.string.setting_head_size, R.string.setting_breathiness,
-            R.string.setting_roughness, R.string.setting_brightness,
+            R.string.setting_roughness, R.string.setting_brightness, R.string.setting_bass, R.string.setting_treble,
         )) {
             rule.onNode(hasContentDescription(s(id), substring = true)).performScrollTo()
         }
@@ -331,7 +333,10 @@ class SettingsScreenAccessibilityTest {
         show()
         val node = rule.onNode(hasText(s(R.string.setting_more_voice))).fetchSemanticsNode()
         val summary = texts(node).getOrNull(1).orEmpty()
-        for (id in listOf(R.string.setting_acceleration, R.string.setting_inflection_level, R.string.setting_brightness)) {
+        for (id in listOf(
+            R.string.setting_acceleration, R.string.setting_inflection_level, R.string.setting_brightness,
+            R.string.setting_bass, R.string.setting_treble,
+        )) {
             assertTrue(summary.contains(s(id)))
         }
     }
@@ -349,9 +354,9 @@ class SettingsScreenAccessibilityTest {
         rule.onNode(hasTexts(title, "Zvonko")).assert(isControl).performSemanticsAction(SemanticsActions.OnClick)
         rule.waitUntil(5_000) { rule.onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty() }
         rule.onNode(hasText("Zvonko") and isSelectable()).assertIsSelected().assert(hasRole(Role.RadioButton))
-        rule.onNode(hasText("Vlado") and isSelectable()).assertIsNotSelected()
+        rule.onNode(hasText("Đedo") and isSelectable()).assertIsNotSelected()
             .performSemanticsAction(SemanticsActions.OnClick)
-        assertEquals(listOf("voice vlado"), actions.calls)
+        assertEquals(listOf("voice djedo"), actions.calls)
         rule.onNode(isDialog()).assertDoesNotExist()
     }
 
@@ -412,7 +417,9 @@ class SettingsScreenAccessibilityTest {
     @Test
     fun everySetting_isOneStop_whenExpanded() {
         show(expanded = true)
-        rule.onAllNodes(isControl).assertCountEquals(28)
+        // Expanded: acceleration, inflection, volume boost, head size,
+        // breathiness, roughness, brightness, bass, treble.
+        rule.onAllNodes(isControl).assertCountEquals(30)
     }
 
     @Test

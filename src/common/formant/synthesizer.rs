@@ -10,6 +10,7 @@ use super::singing::Note;
 use super::voice::FormantVoice;
 use crate::audio::boost::{Boost, boost_volume};
 use crate::audio::brightness::tilt_brightness;
+use crate::audio::tone::shape_tone;
 use crate::engine::CancelHandle;
 use crate::params::{SpellingMode, VoiceParams};
 use crate::prosody::{Utterance, split_at_breaks};
@@ -165,6 +166,7 @@ impl FormantSynthesizer {
         // Brightness reaches the whole output, the frication and the bursts
         // too (the source emphasis shapes the voicing alone). 50 leaves it out.
         tilt_brightness(&mut pcm, SAMPLE_RATE, params.brightness);
+        shape_tone(&mut pcm, SAMPLE_RATE, params.bass, params.treble);
 
         // The volume boost raises the level before the volume and holds the
         // peaks under its ceiling; the soft knee below is for the plain

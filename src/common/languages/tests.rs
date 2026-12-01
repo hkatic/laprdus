@@ -1999,3 +1999,33 @@ fn a_short_pause_inside_a_clause_splits_it_into_parts() {
     assert_eq!(phones_of(&cell), "m'arjan 'a b'e dv'a:naest");
     assert_eq!(breaks(&cell), [1]);
 }
+
+/// The user's accent files of single languages (2026-12-01): an entry of
+/// `accents_hr.json` is Croatian without saying so, wins over the file for
+/// every language in Croatian, and leaves Serbian to that file; an entry for
+/// another language in it is refused, and the reason names the file.
+#[test]
+fn an_accent_file_of_a_language_wins_in_that_language() {
+    let files = [
+        ("accents.json", r#"{"entries":[{"word":"kontr/o:l*"},{"verb":"pogl/e:d=a"}]}"#, None),
+        ("accents_hr.json", r#"{"entries":[{"word":"k^ontrol*"},{"verb":"p^ogled=a"}]}"#, Some(Language::Croatian)),
+    ];
+    let (lexicon, report) = UserLexicon::parse_files(&files);
+    assert_eq!((report.words, report.verbs, report.rejected), (2, 2, 0));
+    let mut croatian = Frontend::new(Language::Croatian);
+    croatian.set_user_lexicon(Some(lexicon.clone()));
+    assert_eq!(stressed_syllables(&read(&croatian, "kontrola")), [0]);
+    assert_eq!(stressed_syllables(&read(&croatian, "pogledati")), [0]);
+    let mut serbian = Frontend::new(Language::Serbian);
+    serbian.set_user_lexicon(Some(lexicon));
+    assert_eq!(stressed_syllables(&read(&serbian, "kontrola")), [1]);
+    assert_eq!(stressed_syllables(&read(&serbian, "pogledati")), [1]);
+
+    let (_, report) = UserLexicon::parse_files(&[(
+        "accents_sl.json",
+        r#"{"entries":[{"word":"k^ontrol*","language":"hr"},{"word":"kontróla"}]}"#,
+        Some(Language::Slovenian),
+    )]);
+    assert_eq!((report.words, report.rejected), (1, 1));
+    assert_eq!(report.first_error, "accents_sl.json: hr: an entry for another language in the file of sl");
+}

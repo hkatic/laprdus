@@ -54,10 +54,12 @@ import androidx.compose.ui.unit.dp
 import com.hrvojekatic.laprdus.R
 import com.hrvojekatic.laprdus.data.DictionaryEntry
 import com.hrvojekatic.laprdus.data.DictionaryType
+import com.hrvojekatic.laprdus.tts.Language
 import com.hrvojekatic.laprdus.viewmodel.DictionaryUiState
 
 /**
- * Screen for listing and managing dictionary entries.
+ * Screen for listing and managing dictionary entries: the type and the
+ * language of the dictionary file (every language, or one), then its entries.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,6 +67,7 @@ fun DictionaryListScreen(
     uiState: DictionaryUiState,
     onNavigateBack: () -> Unit,
     onTypeSelected: (DictionaryType) -> Unit,
+    onLanguageSelected: (String?) -> Unit,
     onEntryClick: (DictionaryEntry) -> Unit,
     onAddEntry: () -> Unit,
     onDeleteEntry: (String) -> Unit,
@@ -125,10 +128,16 @@ fun DictionaryListScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            // Dictionary type selector
+            // The dictionary file: its type, then its language
             DictionaryTypeSelector(
                 selectedType = uiState.selectedType,
-                onTypeSelected = onTypeSelected
+                onTypeSelected = onTypeSelected,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
+            )
+            DictionaryLanguageSelector(
+                selectedLanguage = uiState.selectedLanguage,
+                onLanguageSelected = onLanguageSelected,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
             )
 
             when {
@@ -163,6 +172,7 @@ fun DictionaryListScreen(
                             DictionaryEntryItem(
                                 entry = entry,
                                 type = uiState.selectedType,
+                                fileLanguage = uiState.selectedLanguage,
                                 onClick = { menuEntry = entry }
                             )
                         }
@@ -259,39 +269,79 @@ fun DictionaryListScreen(
 
 /**
  * Dropdown for selecting dictionary type.
+ */
+@Composable
+private fun DictionaryTypeSelector(
+    selectedType: DictionaryType,
+    onTypeSelected: (DictionaryType) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    DictionaryDropdown(
+        label = stringResource(R.string.dict_type_label),
+        selectLabel = stringResource(R.string.cd_dict_type_dropdown_desc),
+        options = listOf(
+            DictionaryType.MAIN to stringResource(R.string.dict_type_main),
+            DictionaryType.SPELLING to stringResource(R.string.dict_type_spelling),
+            DictionaryType.EMOJI to stringResource(R.string.dict_type_emoji),
+            DictionaryType.ACCENTS to stringResource(R.string.dict_type_accents)
+        ),
+        selected = selectedType,
+        onSelected = onTypeSelected,
+        modifier = modifier
+    )
+}
+
+/**
+ * Dropdown for selecting the language of the dictionary file: all languages
+ * (`user.json`) or one of them (`user_sl.json`), whose entries apply only
+ * while that language is spoken.
+ */
+@Composable
+private fun DictionaryLanguageSelector(
+    selectedLanguage: String?,
+    onLanguageSelected: (String?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    DictionaryDropdown(
+        label = stringResource(R.string.dict_language_label),
+        selectLabel = stringResource(R.string.cd_dict_language_dropdown_desc),
+        options = (listOf<String?>(null) + Language.ALL).map { it to accentLanguageName(it.orEmpty()) },
+        selected = selectedLanguage,
+        onSelected = onLanguageSelected,
+        modifier = modifier
+    )
+}
+
+/**
+ * A labeled dropdown of the list screen.
  *
  * Accessibility: Uses Role.DropdownList for native TalkBack role announcement.
  * Parent Row merges descendants and provides contentDescription + stateDescription.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DictionaryTypeSelector(
-    selectedType: DictionaryType,
-    onTypeSelected: (DictionaryType) -> Unit
+private fun <T> DictionaryDropdown(
+    label: String,
+    selectLabel: String,
+    options: List<Pair<T, String>>,
+    selected: T,
+    onSelected: (T) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
-
-    val typeLabel = when (selectedType) {
-        DictionaryType.MAIN -> stringResource(R.string.dict_type_main)
-        DictionaryType.SPELLING -> stringResource(R.string.dict_type_spelling)
-        DictionaryType.EMOJI -> stringResource(R.string.dict_type_emoji)
-        DictionaryType.ACCENTS -> stringResource(R.string.dict_type_accents)
-    }
-    val label = stringResource(R.string.dict_type_label)
-    val selectTypeLabel = stringResource(R.string.cd_dict_type_dropdown_desc)
+    val selectedLabel = options.firstOrNull { it.first == selected }?.second ?: ""
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(16.dp)
             .semantics(mergeDescendants = true) {
                 isTraversalGroup = true
                 contentDescription = label
-                stateDescription = typeLabel
+                stateDescription = selectedLabel
             }
             .clickable(
                 role = Role.DropdownList,
-                onClickLabel = selectTypeLabel
+                onClickLabel = selectLabel
             ) { expanded = true },
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -309,7 +359,7 @@ private fun DictionaryTypeSelector(
                 .clearAndSetSemantics {}
         ) {
             OutlinedTextField(
-                value = typeLabel,
+                value = selectedLabel,
                 onValueChange = {},
                 readOnly = true,
                 singleLine = true,
@@ -323,34 +373,15 @@ private fun DictionaryTypeSelector(
                 expanded = expanded,
                 onDismissRequest = { expanded = false }
             ) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.dict_type_main)) },
-                    onClick = {
-                        onTypeSelected(DictionaryType.MAIN)
-                        expanded = false
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.dict_type_spelling)) },
-                    onClick = {
-                        onTypeSelected(DictionaryType.SPELLING)
-                        expanded = false
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.dict_type_emoji)) },
-                    onClick = {
-                        onTypeSelected(DictionaryType.EMOJI)
-                        expanded = false
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.dict_type_accents)) },
-                    onClick = {
-                        onTypeSelected(DictionaryType.ACCENTS)
-                        expanded = false
-                    }
-                )
+                options.forEach { (value, text) ->
+                    DropdownMenuItem(
+                        text = { Text(text) },
+                        onClick = {
+                            onSelected(value)
+                            expanded = false
+                        }
+                    )
+                }
             }
         }
     }
@@ -358,17 +389,19 @@ private fun DictionaryTypeSelector(
 
 /**
  * List item for a dictionary entry. An accent lexicon entry shows its kind
- * and language under the entry instead of a replacement.
+ * and language under the entry instead of a replacement; in the file of one
+ * language ([fileLanguage]) an entry without a language is of that language.
  */
 @Composable
 private fun DictionaryEntryItem(
     entry: DictionaryEntry,
     type: DictionaryType,
+    fileLanguage: String?,
     onClick: () -> Unit
 ) {
     val detail = if (type == DictionaryType.ACCENTS) {
         val kind = stringResource(if (entry.verb) R.string.dict_accent_kind_verb else R.string.dict_accent_kind_word)
-        val language = accentLanguageName(entry.language)
+        val language = accentLanguageName(entry.language.ifEmpty { fileLanguage.orEmpty() })
         if (entry.comment.isEmpty()) "$kind, $language" else "$kind, $language, ${entry.comment}"
     } else {
         entry.phoneme
@@ -389,7 +422,7 @@ private fun DictionaryEntryItem(
     HorizontalDivider()
 }
 
-/** The language of an accent lexicon entry as the user reads it. */
+/** The language of an accent lexicon entry or a dictionary file as the user reads it ("" is every language). */
 @Composable
 internal fun accentLanguageName(code: String): String = when (code) {
     "hr" -> stringResource(R.string.language_croatian)
