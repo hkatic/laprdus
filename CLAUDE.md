@@ -611,6 +611,7 @@ python tests/windows/test_sapi5_driver.py
 python tests/windows/test_legacy_imports.py
 python tests/nvda/test_python37.py
 python tests/nvda/test_global_plugin.py
+python tests/nvda/test_install_tasks.py
 
 # 7. Build Linux (C API library, CLI, Speech Dispatcher module); on Linux or in WSL
 cargo xtask build
@@ -712,7 +713,7 @@ What is where:
 - The recorded voices need the packed recordings: `data/voices/Josip.bin` and `Vlado.bin` from `cargo xtask data`, or the directory `LAPRDUS_DATA` names; without them those tests fail and say so. The bundled dictionaries are read from `data/dictionary`.
 - `LAPRDUS_TEST_INFO=1` (with `-- --nocapture`) prints the measured values behind the thresholds.
 - **Against the C++ engine.** `tests/dsp_against_cpp.rs`, `tests/frontend_against_cpp.rs` and `tests/numbers_against_cpp.rs` compare the formant synthesizer (since 2026-11-17 without the clauses that have a z or ž, and without the recorded voices, which sound different on purpose), the front end and the number converter with dumps the last C++ engine wrote. The dumps are local files in `build/golden` (`LAPRDUS_GOLDEN` names another folder for the front end and the numbers), too large for the repository, and the program that wrote them went with the C++ sources; **the three tests pass without the dumps**, having checked nothing. `tools/golden/golden.py check <library> <data dir> <dictionary dir> [set ...]` renders the corpus `tests/golden/corpus.jsonl` through the C API (the library is `laprdus-capi`'s, e.g. `target/release/laprdus_capi.dll`) and compares it with the hashes in `tests/golden/*.tsv`, recorded from the C++ engine on Windows x64 before the port. One intended difference: a spelled `]` is now named (the C++ spelling dictionary parser could not read that entry and left it silent).
-- Python tests: `python tests/nvda/test_driver.py`, `python tests/nvda/test_global_plugin.py` (the add-on's speech filter; no build needed), `python tests/nvda/test_manuals.py`, `python tests/windows/test_configurator_language.py`, `python tests/windows/test_sapi5_driver.py` (the last needs `cargo xtask windows` and `comtypes`), `python tests/windows/test_legacy_imports.py` (needs `cargo xtask windows-legacy`), `python tests/nvda/test_python37.py`.
+- Python tests: `python tests/nvda/test_driver.py`, `python tests/nvda/test_global_plugin.py` (the add-on's speech filter; no build needed), `python tests/nvda/test_install_tasks.py` (the add-on's install tasks against a model of NVDA's configuration, `tests/nvda/nvda_config.py`; no build needed), `python tests/nvda/test_manuals.py`, `python tests/windows/test_configurator_language.py`, `python tests/windows/test_sapi5_driver.py` (the last needs `cargo xtask windows` and `comtypes`), `python tests/windows/test_legacy_imports.py` (needs `cargo xtask windows-legacy`), `python tests/nvda/test_python37.py`.
 
 #### Linux tests and packages
 

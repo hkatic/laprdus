@@ -259,7 +259,7 @@ except ImportError:
 def _language_setting():
     """NVDA's standard Language setting (the "Language" combo of the voice
     settings and of the synth settings ring), saved by NVDA as
-    speechSynths.laprdus.language."""
+    speech.laprdus.language."""
     factory = getattr(synthDriverHandler.SynthDriver, "LanguageSetting", None)
     if factory is not None:
         return factory()
@@ -347,7 +347,7 @@ def _createCustomSettings():
     brightness, 0-100 each, 50 = the voice as it is, after synthesizer A's voice
     parameters) as NVDA settings of the add-on's own: sliders in NVDA's voice
     settings, after the volume, and in the synth settings ring, saved by NVDA
-    as speechSynths.laprdus.headSize and so on (a listener asked for them in
+    as speech.laprdus.headSize and so on (a listener asked for them in
     NVDA, November 2026). The values of the Laprdus Configurator apply to
     SAPI5 only, as its inflection settings do. The pauses, the number mode,
     the spelling and the rest stay in the shared settings.json.
@@ -1690,7 +1690,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
     def _get_language(self):
         """The language the voice speaks when the text asks for none:
-        "hr", "sr", "bs" or "sl" (NVDA saves it as speechSynths.laprdus.language)."""
+        "hr", "sr", "bs" or "sl" (NVDA saves it as speech.laprdus.language)."""
         return self._language
 
     def _set_language(self, value):
