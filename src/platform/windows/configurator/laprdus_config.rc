@@ -105,7 +105,7 @@ END
 // its access key reaches the slider.
 // =============================================================================
 
-IDD_VOICE_QUALITY_DIALOG DIALOGEX 0, 0, 320, 154
+IDD_VOICE_QUALITY_DIALOG DIALOGEX 0, 0, 320, 200
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Voice quality"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -128,9 +128,17 @@ BEGIN
     CONTROL         "", IDC_BRIGHTNESS_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 100, 105, 150, 18
     LTEXT           "50%", IDC_BRIGHTNESS_VALUE, 260, 107, 40, 8
 
-    PUSHBUTTON      "", IDC_VOICE_QUALITY_RESTORE, 7, 133, 110, 14, WS_TABSTOP
-    DEFPUSHBUTTON   "OK", IDOK, 207, 133, 50, 14, WS_TABSTOP
-    PUSHBUTTON      "Cancel", IDCANCEL, 263, 133, 50, 14, WS_TABSTOP
+    LTEXT           "Bass:", IDC_BASS_LABEL, 14, 130, 80, 8
+    CONTROL         "", IDC_BASS_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 100, 128, 150, 18
+    LTEXT           "50%", IDC_BASS_VALUE, 260, 130, 40, 8
+
+    LTEXT           "Treble:", IDC_TREBLE_LABEL, 14, 153, 80, 8
+    CONTROL         "", IDC_TREBLE_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 100, 151, 150, 18
+    LTEXT           "50%", IDC_TREBLE_VALUE, 260, 153, 40, 8
+
+    PUSHBUTTON      "", IDC_VOICE_QUALITY_RESTORE, 7, 179, 110, 14, WS_TABSTOP
+    DEFPUSHBUTTON   "OK", IDOK, 207, 179, 50, 14, WS_TABSTOP
+    PUSHBUTTON      "Cancel", IDCANCEL, 263, 179, 50, 14, WS_TABSTOP
 END
 
 // =============================================================================
@@ -143,7 +151,9 @@ CAPTION "Rječnici"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
     LTEXT           "", IDC_DICT_TYPE_LABEL, 7, 10, 80, 8
-    COMBOBOX        IDC_DICT_TYPE_COMBO, 90, 8, 180, 100, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_DICT_TYPE_COMBO, 90, 8, 140, 100, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "", IDC_DICT_LANG_LABEL, 238, 10, 48, 8
+    COMBOBOX        IDC_DICT_LANG_COMBO, 288, 8, 105, 100, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     CONTROL         "", IDC_DICT_LISTVIEW, WC_LISTVIEWW, LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP, 7, 28, 386, 252
     PUSHBUTTON      "", IDC_DICT_ADD, 7, 290, 60, 14, WS_TABSTOP
     PUSHBUTTON      "", IDC_DICT_EDIT, 73, 290, 60, 14, WS_TABSTOP
@@ -237,11 +247,13 @@ BEGIN
     // Voice quality dialog (head size, breathiness, roughness, brightness)
     IDS_VOICE_QUALITY_BUTTON    "Voice &quality..."
     IDS_VOICE_QUALITY_TITLE     "Voice quality"
-    IDS_VOICE_QUALITY_HELP      "0 to 100, 50 is the voice as it is. Head size and brightness work for every voice, breathiness and roughness for the voices synthesized by rule."
+    IDS_VOICE_QUALITY_HELP      "0 to 100, 50 is the voice as it is. Head size, brightness, bass and treble work for every voice, breathiness and roughness for the voices synthesized by rule."
     IDS_HEAD_SIZE_LABEL         "&Head size:"
     IDS_BREATHINESS_LABEL       "&Breathiness:"
     IDS_ROUGHNESS_LABEL         "&Roughness:"
     IDS_BRIGHTNESS_LABEL        "Bri&ghtness:"
+    IDS_BASS_LABEL              "B&ass:"
+    IDS_TREBLE_LABEL            "&Treble:"
     IDS_VOICE_QUALITY_RESTORE   "Restore &defaults"
     IDS_VOICE_NOTE              "Programs that use SAPI5 choose the voice: each Laprdus voice is listed for every language it speaks, under its name in that language. These settings apply to them all."
     IDS_TEST_TEXT               "Dobar dan! Ovo je test Laprdus govorne sinteze."
@@ -250,6 +262,7 @@ BEGIN
     IDS_DICT_BUTTON             "&Dictionaries..."
     IDS_DICT_DIALOG_TITLE       "Dictionary Management"
     IDS_DICT_TYPE_LABEL         "Dictionary type:"
+    IDS_DICT_LANG_LABEL         "Lan&guage:"
     IDS_DICT_TYPE_MAIN          "Main user dictionary"
     IDS_DICT_TYPE_SPELLING      "Spelling dictionary"
     IDS_DICT_TYPE_EMOJI         "Emoji dictionary"
@@ -343,11 +356,13 @@ BEGIN
     // Voice quality dialog (head size, breathiness, roughness, brightness)
     IDS_VOICE_QUALITY_BUTTON    "&Kvaliteta glasa..."
     IDS_VOICE_QUALITY_TITLE     "Kvaliteta glasa"
-    IDS_VOICE_QUALITY_HELP      "0 do 100, 50 je glas kakav jest. Veličina glave i svjetlina djeluju na sve glasove, dah i hrapavost na glasove sintetizirane po pravilima."
+    IDS_VOICE_QUALITY_HELP      "0 do 100, 50 je glas kakav jest. Veličina glave, svjetlina, bas i visoki tonovi djeluju na sve glasove, dah i hrapavost na glasove sintetizirane po pravilima."
     IDS_HEAD_SIZE_LABEL         "Veličina &glave:"
     IDS_BREATHINESS_LABEL       "&Dah:"
     IDS_ROUGHNESS_LABEL         "&Hrapavost:"
     IDS_BRIGHTNESS_LABEL        "&Svjetlina:"
+    IDS_BASS_LABEL              "&Bas:"
+    IDS_TREBLE_LABEL            "&Visoki tonovi:"
     IDS_VOICE_QUALITY_RESTORE   "Vrati &zadano"
     IDS_VOICE_NOTE              "Programi koji koriste SAPI5 sami biraju glas: svaki glas Laprdusa ponuđen je za svaki jezik kojim govori, pod imenom koje u njemu ima. Ove postavke vrijede za sve."
     IDS_TEST_TEXT               "Dobar dan! Ovo je test Laprdus govorne sinteze."
@@ -356,6 +371,7 @@ BEGIN
     IDS_DICT_BUTTON             "&Rječnici..."
     IDS_DICT_DIALOG_TITLE       "Upravljanje rječnicima"
     IDS_DICT_TYPE_LABEL         "Vrsta rječnika:"
+    IDS_DICT_LANG_LABEL         "&Jezik:"
     IDS_DICT_TYPE_MAIN          "Glavni korisnički rječnik"
     IDS_DICT_TYPE_SPELLING      "Rječnik za slovkanje"
     IDS_DICT_TYPE_EMOJI         "Rječnik za emodžije"
@@ -450,11 +466,13 @@ BEGIN
     // Voice quality dialog (head size, breathiness, roughness, brightness)
     IDS_VOICE_QUALITY_BUTTON    "&Kvalitet glasa..."
     IDS_VOICE_QUALITY_TITLE     "Kvalitet glasa"
-    IDS_VOICE_QUALITY_HELP      "0 do 100, 50 je glas kakav jeste. Veličina glave i svetlina deluju na sve glasove, dah i hrapavost na glasove sintetizovane po pravilima."
+    IDS_VOICE_QUALITY_HELP      "0 do 100, 50 je glas kakav jeste. Veličina glave, svetlina, bas i visoki tonovi deluju na sve glasove, dah i hrapavost na glasove sintetizovane po pravilima."
     IDS_HEAD_SIZE_LABEL         "Veličina &glave:"
     IDS_BREATHINESS_LABEL       "&Dah:"
     IDS_ROUGHNESS_LABEL         "&Hrapavost:"
     IDS_BRIGHTNESS_LABEL        "&Svetlina:"
+    IDS_BASS_LABEL              "&Bas:"
+    IDS_TREBLE_LABEL            "&Visoki tonovi:"
     IDS_VOICE_QUALITY_RESTORE   "Vrati &podrazumevano"
     IDS_VOICE_NOTE              "Programi koji koriste SAPI5 sami biraju glas: svaki glas Laprdusa ponuđen je za svaki jezik kojim govori, pod imenom koje u njemu ima. Ova podešavanja važe za sve."
     IDS_TEST_TEXT               "Dobar dan! Ovo je test Laprdus govorne sinteze."
@@ -463,6 +481,7 @@ BEGIN
     IDS_DICT_BUTTON             "&Rečnici..."
     IDS_DICT_DIALOG_TITLE       "Upravljanje rečnicima"
     IDS_DICT_TYPE_LABEL         "Vrsta rečnika:"
+    IDS_DICT_LANG_LABEL         "&Jezik:"
     IDS_DICT_TYPE_MAIN          "Glavni korisnički rečnik"
     IDS_DICT_TYPE_SPELLING      "Rečnik sricanja"
     IDS_DICT_TYPE_EMOJI         "Rečnik emodžija"
@@ -557,11 +576,13 @@ BEGIN
     // Voice quality dialog (head size, breathiness, roughness, brightness)
     IDS_VOICE_QUALITY_BUTTON    "Kak&ovost glasu..."
     IDS_VOICE_QUALITY_TITLE     "Kakovost glasu"
-    IDS_VOICE_QUALITY_HELP      "0 do 100, 50 je glas, kakršen je. Velikost glave in svetlost delujeta na vse glasove, dih in hrapavost na glasove, sintetizirane po pravilih."
+    IDS_VOICE_QUALITY_HELP      "0 do 100, 50 je glas, kakršen je. Velikost glave, svetlost, nizki in visoki toni delujejo na vse glasove, dih in hrapavost na glasove, sintetizirane po pravilih."
     IDS_HEAD_SIZE_LABEL         "Velikost &glave:"
     IDS_BREATHINESS_LABEL       "&Dih:"
     IDS_ROUGHNESS_LABEL         "&Hrapavost:"
     IDS_BRIGHTNESS_LABEL        "&Svetlost:"
+    IDS_BASS_LABEL              "&Nizki toni:"
+    IDS_TREBLE_LABEL            "&Visoki toni:"
     IDS_VOICE_QUALITY_RESTORE   "Obnovi &privzeto"
     IDS_VOICE_NOTE              "Programi, ki uporabljajo SAPI5, sami izberejo glas: vsak glas Laprdusa je na voljo za vsak jezik, ki ga govori, pod imenom, ki ga ima v tem jeziku. Te nastavitve veljajo za vse."
     IDS_TEST_TEXT               "Dober dan! To je preizkus govorne sinteze Laprdus."
@@ -570,6 +591,7 @@ BEGIN
     IDS_DICT_BUTTON             "&Slovarji..."
     IDS_DICT_DIALOG_TITLE       "Upravljanje slovarjev"
     IDS_DICT_TYPE_LABEL         "Vrsta slovarja:"
+    IDS_DICT_LANG_LABEL         "&Jezik:"
     IDS_DICT_TYPE_MAIN          "Glavni uporabniški slovar"
     IDS_DICT_TYPE_SPELLING      "Slovar črkovanja"
     IDS_DICT_TYPE_EMOJI         "Slovar emodžijev"

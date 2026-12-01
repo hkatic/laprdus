@@ -225,10 +225,10 @@ fun Exec.cargo(vararg arguments: String) {
 val generateVoiceData = tasks.register<Exec>("generateVoiceData") {
     description = "Pack the recorded voices and stage the dictionaries (cargo xtask data)"
     cargo("run", "--quiet", "--release", "-p", "xtask", "--", "data")
-    inputs.dir(File(repositoryDir, "data/hr"))
-    inputs.dir(File(repositoryDir, "data/sr"))
-    inputs.dir(File(repositoryDir, "data/sl"))
-    inputs.dir(File(repositoryDir, "data/pl"))
+    // Every language's sources (data/<language>/), not the two folders the
+    // step writes; a language folder may come or go (data/sr went with Vlado
+    // on 2026-12-01)
+    inputs.files(fileTree(File(repositoryDir, "data")) { exclude("voices/**", "dictionary/**") })
     outputs.dir(File(repositoryDir, "data/voices"))
     outputs.dir(File(repositoryDir, "data/dictionary"))
 }
@@ -288,7 +288,10 @@ val buildNativeLibrary = tasks.register<Exec>("buildNativeLibrary") {
     outputs.dir(nativeLibraryDir)
 }
 
-val copyVoiceData = tasks.register<Copy>("copyVoiceData") {
+// Sync, not Copy: a voice or dictionary no longer staged (Vlado.bin, removed
+// on 2026-12-01; a language's file from a build of another branch) leaves the
+// assets too, or the APK would carry it.
+val copyVoiceData = tasks.register<Sync>("copyVoiceData") {
     description = "Copy voice data files to assets/voices subdirectory"
     dependsOn(cleanOldAssets, generateVoiceData)
     from("../../../../data/voices") {
@@ -297,7 +300,7 @@ val copyVoiceData = tasks.register<Copy>("copyVoiceData") {
     into("src/main/assets/voices")
 }
 
-val copyDictionaries = tasks.register<Copy>("copyDictionaries") {
+val copyDictionaries = tasks.register<Sync>("copyDictionaries") {
     description = "Copy dictionary files to assets/dictionaries subdirectory"
     dependsOn(cleanOldAssets, generateVoiceData)
     from("../../../../data/dictionary") {

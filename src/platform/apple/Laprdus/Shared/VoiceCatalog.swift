@@ -6,8 +6,8 @@
 // languages it has a name in (2026-12-01): Zvonko, Stojan and Mirsad every
 // language under a name of each (Stojan is Krešimir in Croatian, Zvonko
 // Boštjan in Slovenian and Janusz in Polish), the singing voices every
-// language, Josip, Vlado, Detence, Baba and Đedo Croatian, Serbian and
-// Bosnian.
+// language, Josip, Detence, Baba and Đedo Croatian, Serbian and Bosnian
+// (Vlado was removed on 2026-12-01).
 
 import Foundation
 
@@ -26,8 +26,8 @@ struct Voice: Identifiable, Hashable {
     let age: String
     let basePitch: Float
     let isPhysical: Bool
-    /// Id of the voice this one is derived from; nil for josip, vlado,
-    /// zvonko, stojan and mirsad.
+    /// Id of the voice this one is derived from; nil for josip, zvonko,
+    /// stojan and mirsad.
     let baseVoiceID: String?
     /// Phoneme data file of a recorded voice; nil for the formant voices,
     /// which need none.
@@ -228,6 +228,8 @@ enum VoiceCatalog {
     /// Ids renamed in 2.0. Saved settings and old system voice identifiers
     /// still carry the old ones.
     static let renamedVoiceIDs: [String: String] = [
+        // Vlado was removed on 2026-12-01: a saved Vlado is Josip
+        "vlado": "josip",
         "djed": "djedo",
         "dijete": "detence",
         "baka": "baba",
@@ -285,7 +287,7 @@ enum VoiceCatalog {
 
     /// The system voices: every voice in every language it speaks, grouped
     /// by language (the voices of Croatian, then of Serbian, Bosnian,
-    /// Slovenian and Polish): 80, the recorded voices not in Slovenian and
+    /// Slovenian and Polish): 77, the recorded voices not in Slovenian and
     /// Polish.
     static let providerVoices: [ProviderVoice] = {
         Language.all.flatMap { language in

@@ -41,7 +41,8 @@ class DictionaryActivity : ComponentActivity() {
                         DictionaryListScreen(
                             uiState = uiState,
                             onNavigateBack = { finish() },
-                            onTypeSelected = viewModel::loadDictionary,
+                            onTypeSelected = { type -> viewModel.loadDictionary(type) },
+                            onLanguageSelected = viewModel::selectLanguage,
                             onEntryClick = { entry ->
                                 viewModel.setEditingEntry(entry)
                                 navController.navigate("edit")
@@ -62,6 +63,7 @@ class DictionaryActivity : ComponentActivity() {
                     composable("edit") {
                         DictionaryEditScreen(
                             type = uiState.selectedType,
+                            fileLanguage = uiState.selectedLanguage,
                             entry = uiState.editingEntry,
                             onNavigateBack = { navController.popBackStack() },
                             onSave = { entry ->

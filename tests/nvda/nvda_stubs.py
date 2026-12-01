@@ -280,6 +280,44 @@ class SynthDriver:
         else:
             setter(self, value)
 
+    def isSupported(self, settingID):
+        return any(getattr(setting, "id", setting) == settingID for setting in self.supportedSettings)
+
+    def initSettings(self):
+        """What NVDA's SynthDriver.initSettings does (2019.3 to 2026): with no
+        saved settings of this synthesizer it creates its section, extends the
+        configuration's spec with the settings' defaults and saves them (NVDA
+        stores no value equal to its default), otherwise it loads them."""
+        speech = config.conf["speech"]
+        isSet = getattr(speech, "isSet", None)
+        first = not (isSet(self.name) if isSet is not None else self.name in speech)
+        if first:
+            speech[self.name] = {}
+        section = speech[self.name]
+        spec = getattr(section, "spec", None)
+        if spec is not None:
+            import nvda_config
+            for setting in self.supportedSettings:
+                default = getattr(setting, "defaultVal", None)
+                if default is not None:
+                    spec[setting.id] = nvda_config.Spec(default)
+        if first:
+            changeVoice(self, self.voice)
+            self.saveSettings()
+        else:
+            self.loadSettings()
+
+    def saveSettings(self):
+        """What NVDA's saveSettings does: every setting into the section; a
+        plain dict here keeps none equal to the setting's default, as NVDA's
+        sections do."""
+        section = config.conf["speech"][self.name]
+        for setting in self.supportedSettings:
+            setting_id = getattr(setting, "id", setting)
+            value = getattr(self, setting_id)
+            if hasattr(section, "isSet") or value != getattr(setting, "defaultVal", object()):
+                section[setting_id] = value
+
     def loadSettings(self, onlyChanged=False):
         """What NVDA's SynthDriver.loadSettings does: the voice first, through
         changeVoice, then the other settings in their order."""

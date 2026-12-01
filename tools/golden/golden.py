@@ -34,7 +34,9 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 GOLDEN = ROOT / "tests/golden"
 LANGUAGES = ["hr", "sr", "bs", "sl"]
-VOICES = [("josip", "hr"), ("vlado", "sr"), ("detence", "hr"), ("baba", "hr"), ("djedo", "sr"),
+# Vlado was removed on 2026-12-01, and Đedo, made of his recordings until
+# then, is made of Josip's: the frozen hashes of both left the sets with them
+VOICES = [("josip", "hr"), ("detence", "hr"), ("baba", "hr"),
           ("zvonko", "hr"), ("stojan", "sr"), ("mirsad", "bs"), ("orguljas", "hr"),
           ("dalmacija_klapa", "hr"), ("trubac", "sr"), ("harmonikas", "sr"), ("sevdalija", "bs"),
           ("sazlija", "bs"), ("lika_velebit", "hr"), ("solunac", "sr"), ("sarajevo_bembasa", "bs"),
@@ -47,7 +49,7 @@ FORMANT_SETTINGS = ["speed=0.5", "speed=2", "speed=4", "user_pitch=0.5", "user_p
 RECORDED_SETTINGS = ["speed=0.5", "speed=2", "user_pitch=0.5", "user_pitch=2", "inflection_level=0",
                      "acceleration=3", "volume_boost=1", "head_size=0", "head_size=100",
                      "brightness=0", "brightness=100"]
-INTEGER = {"volume_boost", "head_size", "breathiness", "roughness", "brightness",
+INTEGER = {"volume_boost", "head_size", "breathiness", "roughness", "brightness", "bass", "treble",
            "spelling_mode", "spelling_speed", "number_mode", "emoji_enabled"}
 HOOKS = GOLDEN / "hooks.jsonl"
 HOOK_VOICES = ["zvonko", "josip"]
@@ -60,10 +62,10 @@ def sets(texts):
     short = [i for i, t in enumerate(texts) if len(t) <= 40]
     return {
         "formant": [("zvonko", l, "", "text", i) for l in LANGUAGES for i in every(1)],
-        "recorded": [(v, l, "", "text", i) for v, l in VOICES[:2] for i in every(1)]
-                    # Josip in Slovenian went with the decision of 2026-12-01: the
-                    # recorded voices speak hr, sr and bs, Zvonko speaks sl for them
-                    + [(v, l, "", "text", i) for v, l in (("vlado", "bs"),) for i in every(8)],
+        # Josip in Croatian. Josip in Slovenian went with the decision of
+        # 2026-12-01 (the recorded voices speak hr, sr and bs, Zvonko speaks sl
+        # for them), Vlado in Serbian and Bosnian with Vlado
+        "recorded": [("josip", "hr", "", "text", i) for i in every(1)],
         "voices": [(v, l, "", "text", i) for v, l in VOICES for i in every(25)],
         "digits": [("zvonko", l, "number_mode=1", "text", i) for l in LANGUAGES for i in digits],
         "spelled": [("zvonko", l, f"spelling_mode={m}", "spelled", i)

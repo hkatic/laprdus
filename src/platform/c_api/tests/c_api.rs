@@ -24,12 +24,12 @@ const NO_DATA: &str = "/nonexistent/laprdus-data";
 const LAPRDUS_SPELLING_LETTER_NAMES: c_int = 0;
 const LAPRDUS_NUMBER_MODE_WHOLE: c_int = 0;
 
-/// The directory of `Josip.bin` and `Vlado.bin`.
+/// The directory of `Josip.bin`.
 fn data_dir() -> String {
     let dir = std::env::var_os("LAPRDUS_DATA")
         .filter(|dir| !dir.is_empty())
         .map_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data/voices"), PathBuf::from);
-    for file in ["Josip.bin", "Vlado.bin"] {
+    for file in ["Josip.bin"] {
         assert!(
             dir.join(file).is_file(),
             "{} is missing: run `cargo xtask data` first, or point LAPRDUS_DATA at the packed voices",
@@ -257,7 +257,7 @@ fn c_api_reports_version() {
 fn c_api_lists_voices() {
     // SAFETY: no arguments.
     let count = unsafe { laprdus_get_voice_count() };
-    assert_eq!(count, 18); // 5 recorded, 3 formant, 10 singing
+    assert_eq!(count, 17); // 4 recorded, 3 formant, 10 singing
 
     let info = voice_info(0).expect("the first voice");
     assert!(!info.id.is_null());
@@ -273,8 +273,8 @@ fn c_api_lists_voices() {
 #[test]
 fn c_api_initializes_with_voice() {
     let data = data_dir();
-    // Croatian voice (josip), Serbian voice (vlado)
-    for voice in ["josip", "vlado"] {
+    // A voice of Croatian (josip) and of Serbian (djedo), both recorded
+    for voice in ["josip", "djedo"] {
         let engine = Engine::new();
         assert_eq!(engine.set_voice(voice, &data), LAPRDUS_OK, "{voice}");
         // SAFETY: a live handle.
@@ -399,11 +399,10 @@ fn formant_voices_are_registered() {
 /// Existing voices keep their place in the registry
 #[test]
 fn existing_voices_keep_their_place_in_the_registry() {
-    // Platform code and saved settings rely on the first five entries; the
-    // order of the rest is part of the 2.0 contract too.
-    const ORDER: [(&str, &str, &str); 18] = [
+    // The order is a SAPI5 token's rank and part of the 2.0 contract (Vlado,
+    // the second voice, was removed on 2026-12-01, before any release).
+    const ORDER: [(&str, &str, &str); 17] = [
         ("josip", "Josip", "hr-HR"),
-        ("vlado", "Vlado", "sr-RS"),
         ("detence", "Detence", "hr-HR"),
         ("baba", "Baba", "hr-HR"),
         ("djedo", "Đedo", "sr-RS"),
@@ -422,7 +421,7 @@ fn existing_voices_keep_their_place_in_the_registry() {
         ("becarac", "Bećarac", "hr-HR"),
     ];
     // SAFETY: no arguments.
-    assert_eq!(unsafe { laprdus_get_voice_count() }, 18);
+    assert_eq!(unsafe { laprdus_get_voice_count() }, 17);
     for (i, (id, name, language)) in ORDER.into_iter().enumerate() {
         let info = voice_info(i as u32).expect(id);
         assert_eq!(text(info.id), id);
@@ -466,7 +465,8 @@ fn voice_info_structures_agree_with_the_registry() {
 /// Old voice ids load the renamed voices
 #[test]
 fn old_voice_ids_load_the_renamed_voices() {
-    const ALIASES: [(&str, &str); 7] = [
+    const ALIASES: [(&str, &str); 8] = [
+        ("vlado", "josip"),
         ("djed", "djedo"),
         ("dijete", "detence"),
         ("baka", "baba"),
@@ -489,7 +489,7 @@ fn old_voice_ids_load_the_renamed_voices() {
     let djedo = voice_info_by_id(Some("djed")).expect("djed");
     assert_eq!(text(djedo.id), "djedo");
     assert_eq!(text(djedo.display_name), "Đedo");
-    assert_eq!(text(djedo.base_voice_id), "vlado");
+    assert_eq!(text(djedo.base_voice_id), "josip");
     assert_eq!(text(djedo.gender), "Male");
     assert_eq!(text(djedo.age), "Senior");
     assert!(voice_info_by_id(Some("no_such_voice")).is_err());
@@ -709,7 +709,14 @@ fn getters_answer_the_defaults_without_a_handle() {
         assert_eq!(laprdus_get_breathiness(engine.0), 50);
         assert_eq!(laprdus_get_roughness(engine.0), 50);
         assert_eq!(laprdus_get_brightness(engine.0), 50);
+        assert_eq!((laprdus_get_bass(engine.0), laprdus_get_treble(engine.0)), (50, 50));
         assert_eq!(laprdus_get_head_size(null_mut()), 50);
+        assert_eq!((laprdus_get_bass(null_mut()), laprdus_get_treble(null_mut())), (50, 50));
+        // Bass and treble are clamped to 0-100
+        assert_eq!(laprdus_set_bass(engine.0, 140), LAPRDUS_OK);
+        assert_eq!(laprdus_set_treble(engine.0, -5), LAPRDUS_OK);
+        assert_eq!((laprdus_get_bass(engine.0), laprdus_get_treble(engine.0)), (100, 0));
+        assert_eq!(laprdus_set_bass(null_mut(), 60), LAPRDUS_ERROR_INVALID_HANDLE);
 
         // Out-of-range values are clamped; no handle reads as the normal rate.
         assert_eq!(laprdus_set_speed(engine.0, 9.0), LAPRDUS_OK);
@@ -800,7 +807,7 @@ fn a_settings_json_of_version_1_0_keeps_its_meaning() {
         r#"{ "version": "2.0",
             "speech": { "speed": 1, "pitch": 1, "volume": 1, "inflection_level": 0.5,
                         "acceleration": 1, "head_size": 20, "breathiness": 140,
-                        "roughness": 0, "brightness": 70.6 } }"#,
+                        "roughness": 0, "brightness": 70.6, "bass": 30, "treble": 80 } }"#,
     );
     // SAFETY: a live handle.
     unsafe {
@@ -808,6 +815,7 @@ fn a_settings_json_of_version_1_0_keeps_its_meaning() {
         assert_eq!(laprdus_get_breathiness(engine.0), 100);
         assert_eq!(laprdus_get_roughness(engine.0), 0);
         assert_eq!(laprdus_get_brightness(engine.0), 71);
+        assert_eq!((laprdus_get_bass(engine.0), laprdus_get_treble(engine.0)), (30, 80));
     }
 
     // The pauses of settings.json are the voice's: the sentence and comma
@@ -1129,7 +1137,7 @@ fn switches_between_formant_and_concatenative_voices() {
     assert!(engine.speak("Dobar dan") == josip);
 
     // A missing data file fails for recorded voices only.
-    assert_ne!(engine.set_voice("vlado", NO_DATA), LAPRDUS_OK);
+    assert_ne!(engine.set_voice("djedo", NO_DATA), LAPRDUS_OK);
 }
 
 /// Unknown voice is rejected
@@ -1288,4 +1296,78 @@ fn the_users_accent_lexicon_is_read_from_a_file_and_reports_bad_entries() {
     assert!(report.starts_with("1 words, 0 verbs; 4 rejected (first: bal'k'on: two stress marks)"), "{report}");
     assert!(engine.same("balkon", "balkón"));
     let _ = std::fs::remove_file(&path);
+}
+
+/// A scratch directory of one test with these files in it.
+fn scratch(test: &str, files: &[(&str, &str)]) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("laprdus-capi-{test}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("a scratch directory");
+    for (name, content) in files {
+        std::fs::write(dir.join(name), content).expect("a scratch file");
+    }
+    dir
+}
+
+/// Every kind of dictionary in layers (2026-12-01): the bundled and the
+/// user's files of single languages next to those for every language, the
+/// language spoken first, the user's before the bundled ones.
+#[test]
+fn dictionaries_are_loaded_in_layers_by_language() {
+    let bundled = scratch(
+        "bundled",
+        &[
+            (
+                "internal.json",
+                r#"{"entries": [{"grapheme": "Laprdus", "phoneme": "Lapardus"}, {"grapheme": "Velebit", "phoneme": "Velebitu"}]}"#,
+            ),
+            ("internal_sl.json", r#"{"entries": [{"grapheme": "Velebit", "phoneme": "Velebitom"}]}"#),
+            ("spelling.json", r##"{"entries": [{"character": "#", "pronunciation": "ljestve"}]}"##),
+            ("emoji.json", r#"{"entries": [{"emoji": "😀", "text": "nasmijano lice"}]}"#),
+        ],
+    );
+    let user = scratch(
+        "user",
+        &[
+            ("user.json", r#"{"entries": [{"grapheme": "Laprdus", "phoneme": "Laprdusić"}]}"#),
+            ("user_sl.json", r#"{"entries": [{"grapheme": "Biokovo", "phoneme": "Bjokovo"}]}"#),
+            ("accents_hr.json", r#"{"entries": [{"word": "k^ontrol*"}]}"#),
+        ],
+    );
+    let engine = Engine::formant("zvonko");
+    let directory = |dir: &PathBuf| c(&dir.to_string_lossy());
+    // SAFETY: a live handle and NUL-terminated strings.
+    unsafe {
+        assert_eq!(laprdus_load_bundled_dictionaries(engine.0, directory(&bundled).as_ptr()), LAPRDUS_OK);
+        assert_eq!(laprdus_load_user_dictionaries(engine.0, directory(&user).as_ptr()), LAPRDUS_OK);
+    }
+    assert_eq!(engine.accent_lexicon_report(), "1 words, 0 verbs");
+    for (language, text, expected) in [
+        ("hr", "Laprdus Biokovo Velebit", "Laprdusić Biokovo Velebitu"),
+        ("sl", "Laprdus Biokovo Velebit", "Laprdusić Bjokovo Velebitom"),
+    ] {
+        assert_eq!(engine.set_language(Some(language)), LAPRDUS_OK);
+        assert!(engine.speak(text) == engine.speak(expected), "{language}");
+    }
+
+    // Without the user's: the bundled ones alone
+    // SAFETY: a live handle.
+    unsafe { laprdus_clear_user_dictionaries(engine.0) };
+    assert!(engine.speak("Laprdus Biokovo") == engine.speak("Lapardus Biokovo"));
+    assert_eq!(engine.accent_lexicon_report(), "");
+
+    // A directory without the bundled files, a NULL one, a NULL handle
+    let empty = scratch("empty", &[]);
+    // SAFETY: a live handle, NUL-terminated strings and the NULLs the calls
+    // are asked to refuse.
+    unsafe {
+        assert_eq!(laprdus_load_bundled_dictionaries(engine.0, directory(&empty).as_ptr()), LAPRDUS_ERROR_LOAD_FAILED);
+        assert_eq!(laprdus_load_bundled_dictionaries(engine.0, null()), LAPRDUS_ERROR_INVALID_PATH);
+        assert_eq!(laprdus_load_user_dictionaries(engine.0, directory(&empty).as_ptr()), LAPRDUS_OK);
+        assert_eq!(laprdus_load_user_dictionaries(null_mut(), null()), LAPRDUS_ERROR_INVALID_HANDLE);
+        laprdus_clear_user_dictionaries(null_mut());
+    }
+    for dir in [bundled, user, empty] {
+        let _ = std::fs::remove_dir_all(dir);
+    }
 }

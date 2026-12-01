@@ -268,7 +268,7 @@ struct Voice {
     /// The user's configuration directory ...
     config: UserConfig,
     /// ... and when its files were last changed, as the engine read them.
-    times: [Option<SystemTime>; 5],
+    times: Vec<Option<SystemTime>>,
 }
 
 impl Voice {
@@ -292,10 +292,10 @@ impl Voice {
         engine.set_language(Some(token_language(token)));
         engine.set_voice(voice.id, &install_dir.join("voices")).ok()?;
 
-        let dictionaries = install_dir.join("dictionaries");
-        engine.dictionary().load_file(&dictionaries.join("dictionary.json"));
-        engine.load_spelling_dictionary_file(&dictionaries.join("spelling.json"));
-        engine.load_emoji_dictionary_file(&dictionaries.join("emoji.json"));
+        // internal.json, spelling.json, emoji.json and the files of single
+        // languages next to them (an installation of an earlier version has
+        // dictionary.json for internal.json)
+        engine.load_bundled_dictionaries(&install_dir.join("dictionaries"));
         // The settings with their pauses, and the user's dictionaries, as
         // every platform applies them
         if loaded {

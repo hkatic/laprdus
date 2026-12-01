@@ -151,16 +151,16 @@ Source: "..\..\dist\windows-legacy-x86\laprdgui.exe"; DestDir: "{app}"; Flags: i
 ; Voice data - in separate voices subdirectory
 ; ============================================================================
 Source: "..\..\data\voices\Josip.bin"; DestDir: "{app}\voices"; Flags: ignoreversion
-Source: "..\..\data\voices\Vlado.bin"; DestDir: "{app}\voices"; Flags: ignoreversion
 
 ; ============================================================================
 ; Dictionary - in separate dictionaries subdirectory
 ; ============================================================================
-Source: "..\..\data\dictionary\internal.json"; DestDir: "{app}\dictionaries"; DestName: "dictionary.json"; Flags: ignoreversion
-Source: "..\..\data\dictionary\spelling.json"; DestDir: "{app}\dictionaries"; Flags: ignoreversion
-Source: "..\..\data\dictionary\emoji.json"; DestDir: "{app}\dictionaries"; Flags: ignoreversion
-Source: "..\..\data\dictionary\emoji_sl.json"; DestDir: "{app}\dictionaries"; Flags: ignoreversion
-Source: "..\..\data\dictionary\emoji_pl.json"; DestDir: "{app}\dictionaries"; Flags: ignoreversion
+; Every staged dictionary: internal.json, spelling.json and emoji.json for
+; every language, and those of single languages (internal_sl.json,
+; emoji_sl.json; 2026-12-01). The pronunciation dictionary was installed as
+; dictionary.json before; the driver reads that name only when internal.json
+; is missing, and [InstallDelete] clears the folder first.
+Source: "..\..\data\dictionary\*.json"; DestDir: "{app}\dictionaries"; Flags: ignoreversion
 
 ; ============================================================================
 ; The NVDA add-on, for the checkbox on the last page ([Run]); it stays in the
@@ -177,6 +177,11 @@ Type: files; Name: "{app}\Vlado.bin"
 Type: files; Name: "{app}\dictionary.json"
 Type: files; Name: "{app}\spelling.json"
 Type: files; Name: "{app}\emoji.json"
+; Vlado was removed on 2026-12-01 (a saved Vlado speaks as Josip)
+Type: files; Name: "{app}\voices\Vlado.bin"
+; The bundled dictionaries: the set is installed anew (dictionary.json of an
+; earlier version, a language's file that is no longer shipped)
+Type: files; Name: "{app}\dictionaries\*.json"
 ; Remove old "LaprdusTTS" directory contents during upgrade (directory renamed to "Laprdus")
 Type: files; Name: "{commonpf}\LaprdusTTS\laprd32.dll"
 Type: files; Name: "{commonpf}\LaprdusTTS\laprd64.dll"

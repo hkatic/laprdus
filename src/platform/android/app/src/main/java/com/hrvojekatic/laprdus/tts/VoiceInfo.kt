@@ -7,13 +7,13 @@ package com.hrvojekatic.laprdus.tts
  * A voice speaks the languages it has a name in ([names], since 2026-12-01):
  * Zvonko, Stojan and Mirsad every language under a name of each (Stojan is
  * Krešimir in Croatian, Zvonko Boštjan in Slovenian and Janusz in Polish),
- * the singing voices
- * every language, Josip, Vlado, Detence, Baba and Đedo Croatian, Serbian and
- * Bosnian. [languageCode] is the voice's native language, the one it speaks
- * when no other is chosen.
+ * the singing voices every language, Josip, Detence, Baba and Đedo
+ * Croatian, Serbian and Bosnian (Vlado was removed on 2026-12-01: a saved
+ * `vlado` is Josip). [languageCode] is the voice's native language, the
+ * one it speaks when no other is chosen.
  *
  * @property id Internal voice ID, plain ASCII: the recorded voices "josip",
- *   "vlado", "detence", "baba", "djedo"; the formant voices "zvonko",
+ *   "detence", "baba", "djedo"; the formant voices "zvonko",
  *   "stojan", "mirsad"; the singing presets "orguljas", "dalmacija_klapa",
  *   "trubac", "harmonikas", "sevdalija", "sazlija", "lika_velebit", "solunac",
  *   "sarajevo_bembasa", "becarac"
@@ -24,8 +24,8 @@ package com.hrvojekatic.laprdus.tts
  * @property gender Voice gender: "Male" or "Female"
  * @property age Voice age category: "Child", "Adult", or "Senior"
  * @property basePitch Base pitch multiplier for derived voices (1.0 for physical voices)
- * @property baseVoiceId The voice this one is derived from ("josip", "vlado",
- *   "zvonko", ...), null for josip, vlado, zvonko, stojan and mirsad
+ * @property baseVoiceId The voice this one is derived from ("josip",
+ *   "zvonko", ...), null for josip, zvonko, stojan and mirsad
  * @property isFormant Whether the voice is synthesized by rule (no data file)
  * @property names The voice's names by the short code of each language it
  *   speaks ("hr" to "Krešimir"); empty: every language, under [displayName]
@@ -49,7 +49,7 @@ data class VoiceInfo(
 
     /**
      * Whether this voice is not derived from another one by a pitch change.
-     * True for josip, vlado and the formant voices (zvonko, stojan, mirsad);
+     * True for josip and the formant voices (zvonko, stojan, mirsad);
      * false for detence (child), baba (grandma), djedo (grandpa).
      */
     val isPhysicalVoice: Boolean
@@ -87,9 +87,11 @@ data class VoiceInfo(
         /**
          * The ids of earlier versions and the ids of the renamed voices.
          * The engine accepts the old ids too; this map is for comparing a
-         * saved id against the voice list.
+         * saved id against the voice list. Vlado was removed on 2026-12-01:
+         * a saved Vlado is Josip.
          */
         val LEGACY_IDS: Map<String, String> = mapOf(
+            "vlado" to "josip",
             "djed" to "djedo",
             "dijete" to "detence",
             "baka" to "baba",

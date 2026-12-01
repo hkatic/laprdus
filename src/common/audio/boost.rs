@@ -81,7 +81,7 @@ const PI: f64 = 3.14159265358979;
 
 /// A second-order section of the Audio EQ Cookbook.
 #[derive(Clone, Copy)]
-struct Section {
+pub(crate) struct Section {
     b: [f64; 3],
     a: [f64; 2],
     x: [f64; 2],
@@ -104,9 +104,27 @@ impl Section {
         Self::new([b0, b1, b0], [-2.0 * cw / a0, (1.0 - alpha) / a0])
     }
 
+    /// The cookbook's low shelf with the slope 1: `db` at the bottom, half of
+    /// it at `freq` (bass, `audio::tone`).
+    pub(crate) fn low_shelf(freq: f32, fs: f32, db: f32) -> Self {
+        let a = pow10(f64::from(db) / 40.0);
+        let w0 = 2.0 * PI * f64::from(freq) / f64::from(fs);
+        let cw = w0.cos();
+        let sa = 2.0 * a.sqrt() * w0.sin() / 2.0 * 2f64.sqrt();
+        let a0 = (a + 1.0) + (a - 1.0) * cw + sa;
+        Self::new(
+            [
+                a * ((a + 1.0) - (a - 1.0) * cw + sa) / a0,
+                2.0 * a * ((a - 1.0) - (a + 1.0) * cw) / a0,
+                a * ((a + 1.0) - (a - 1.0) * cw - sa) / a0,
+            ],
+            [-2.0 * ((a - 1.0) + (a + 1.0) * cw) / a0, ((a + 1.0) + (a - 1.0) * cw - sa) / a0],
+        )
+    }
+
     /// The cookbook's high shelf with the slope 1: `db` at the top, half of it
     /// at `freq`.
-    fn high_shelf(freq: f32, fs: f32, db: f32) -> Self {
+    pub(crate) fn high_shelf(freq: f32, fs: f32, db: f32) -> Self {
         let a = pow10(f64::from(db) / 40.0);
         let w0 = 2.0 * PI * f64::from(freq) / f64::from(fs);
         let cw = w0.cos();
@@ -122,7 +140,7 @@ impl Section {
         )
     }
 
-    fn tick(&mut self, x: f64) -> f64 {
+    pub(crate) fn tick(&mut self, x: f64) -> f64 {
         let y = self.b[0] * x + self.b[1] * self.x[0] + self.b[2] * self.x[1]
             - self.a[0] * self.y[0]
             - self.a[1] * self.y[1];
@@ -136,7 +154,7 @@ impl Section {
     /// hold), it is cleared. Left alone it does not arrive at zero: it stalls
     /// at the smallest numbers a double can hold, on which arithmetic is many
     /// times slower, for as long as the silence lasts.
-    fn settle(&mut self) {
+    pub(crate) fn settle(&mut self) {
         const NOTHING: f64 = 1e-25;
         if self.x.iter().chain(&self.y).all(|v| v.abs() < NOTHING) {
             (self.x, self.y) = ([0.0; 2], [0.0; 2]);

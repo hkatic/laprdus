@@ -67,7 +67,7 @@ The build creates packages in the parent directory (`..`):
 ### laprdus
 - `/usr/lib/<multiarch>/liblaprdus.so*` - Shared library
 - `/usr/bin/laprdus` - CLI tool
-- `/usr/share/laprdus/` - Voice data (Josip.bin, Vlado.bin) and dictionaries
+- `/usr/share/laprdus/` - Voice data (Josip.bin) and dictionaries
 - `/usr/lib/speech-dispatcher-modules/sd_laprdus` - Speech Dispatcher module
 - `/etc/speech-dispatcher/modules/laprdus.conf` - Module config
 

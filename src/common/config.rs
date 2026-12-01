@@ -1,7 +1,10 @@
 //! The user's settings and dictionaries on desktop systems: `settings.json`,
-//! `user.json`, `spelling.json`, `emoji.json` and `accents.json` in
-//! `%APPDATA%\Laprdus` (Windows) or `~/.config/Laprdus`.
+//! `user.json`, `spelling.json`, `emoji.json` and `accents.json`, and the
+//! dictionaries of single languages (`user_sl.json`, `accents_hr.json`; since
+//! 2026-12-01), in `%APPDATA%\Laprdus` (Windows) or `~/.config/Laprdus`.
 
+use crate::dictionary::{Kind, language_file};
+use crate::language::Language;
 use crate::params::{
     ACCELERATION_DEFAULT, FORMANT_SPEED_MAX, FORMANT_SPEED_MIN, FORMANT_USER_PITCH_MAX, FORMANT_USER_PITCH_MIN,
     INFLECTION_LEVEL_DEFAULT, NumberMode, PauseSettings, SPELLING_SPEED_DEFAULT, SPELLING_SPEED_MAX,
@@ -24,6 +27,8 @@ pub struct UserSettings {
     pub breathiness: i32,
     pub roughness: i32,
     pub brightness: i32,
+    pub bass: i32,
+    pub treble: i32,
     pub emoji_enabled: bool,
     pub number_mode: NumberMode,
     pub pauses: PauseSettings,
@@ -66,6 +71,8 @@ impl UserSettings {
             breathiness: self.breathiness,
             roughness: self.roughness,
             brightness: self.brightness,
+            bass: self.bass,
+            treble: self.treble,
         };
         params.clamp();
         params
@@ -83,6 +90,8 @@ impl UserSettings {
             breathiness: params.breathiness,
             roughness: params.roughness,
             brightness: params.brightness,
+            bass: params.bass,
+            treble: params.treble,
             emoji_enabled: params.emoji_enabled,
             number_mode: params.number_mode,
             pauses: params.pause_settings,
@@ -122,6 +131,9 @@ impl UserSettings {
             breathiness: quality("breathiness"),
             roughness: quality("roughness"),
             brightness: quality("brightness"),
+            // Bass and treble (2026-12-01); a file without them, 50: as it is.
+            bass: quality("bass"),
+            treble: quality("treble"),
             emoji_enabled: flag("speech", "emoji", false),
             number_mode: if text("numbers", "mode") == "digits" {
                 NumberMode::DigitByDigit
@@ -171,7 +183,7 @@ impl UserSettings {
     pub fn to_json(&self) -> String {
         let text = |value: &str| Value::from(value).to_string();
         let words = |digits| if digits { "\"digits\"" } else { "\"words\"" };
-        let values: [(&str, String); 22] = [
+        let values: [(&str, String); 24] = [
             ("{user_enabled}", self.user_dictionaries_enabled.to_string()),
             ("{speed}", self.speed.to_string()),
             ("{pitch}", self.user_pitch.to_string()),
@@ -183,6 +195,8 @@ impl UserSettings {
             ("{breathiness}", self.breathiness.to_string()),
             ("{roughness}", self.roughness.to_string()),
             ("{brightness}", self.brightness.to_string()),
+            ("{bass}", self.bass.to_string()),
+            ("{treble}", self.treble.to_string()),
             ("{emoji}", self.emoji_enabled.to_string()),
             ("{number_mode}", words(self.number_mode == NumberMode::DigitByDigit).to_owned()),
             ("{sentence}", self.pauses.sentence_pause_ms.to_string()),
@@ -228,7 +242,7 @@ const SETTINGS_TEMPLATE: &str = r#"{
     "description": "LaprdusTTS user settings",
 
     "_help": {
-        "voice.default": "Voice ID: zvonko (default), stojan, mirsad, josip, vlado, detence, baba, djedo, or a singing preset orguljas, dalmacija_klapa, trubac, harmonikas, sevdalija, sazlija, lika_velebit, solunac, sarajevo_bembasa, becarac. A voice speaks the languages it is named in (laprdus -l); the language comes from the host (SAPI5 voice token, NVDA language setting, CLI -L)",
+        "voice.default": "Voice ID: zvonko (default), stojan, mirsad, josip, detence, baba, djedo, or a singing preset orguljas, dalmacija_klapa, trubac, harmonikas, sevdalija, sazlija, lika_velebit, solunac, sarajevo_bembasa, becarac. A voice speaks the languages it is named in (laprdus -l); the language comes from the host (SAPI5 voice token, NVDA language setting, CLI -L)",
         "speech.speed": "Speech rate from 0.5 (slow) to 2.0 (fast), default 1.0; formant voices accept 0.25 to 4.0",
         "speech.pitch": "Voice pitch from 0.5 (low) to 2.0 (high), default 1.0; formant voices accept 0.25 to 4.0",
         "speech.volume": "Volume from 0.0 (silent) to 1.0 (full), default 1.0",
@@ -239,6 +253,8 @@ const SETTINGS_TEMPLATE: &str = r#"{
         "speech.breathiness": "Voice quality: breath in the formant voices, 0 (a pressed, hard voice without breath) to 100 (a whisper), default 50 = the voice as it is",
         "speech.roughness": "Voice quality: jitter and shimmer of the formant voices, 0 (none, and no slow drift of the pitch: a perfectly steady voice) to 100 (eight times the voice's own), above 50 also a rasp (every second cycle shorter and weaker), default 50",
         "speech.brightness": "Voice quality: tone of the whole sound, 0 (dull, with softer s and sh) to 100 (sharp), default 50 = the voice as it is",
+        "speech.bass": "Bass: the low frequencies (below 200 Hz), 0 (-12 dB) to 100 (+12 dB), default 50 = the sound as it is",
+        "speech.treble": "Treble: the high frequencies (above 4 kHz), 0 (-12 dB) to 100 (+12 dB), default 50 = the sound as it is",
         "speech.emoji": "Convert emoji to spoken text descriptions (true/false)",
         "numbers.mode": "Number reading: 'words' (twenty-three) or 'digits' (two-three)",
         "pauses.sentence": "Pause after sentences (. ! ?) in milliseconds, 0-2000",
@@ -250,7 +266,7 @@ const SETTINGS_TEMPLATE: &str = r#"{
         "force.speed": "Use Laprdus speed setting instead of system/SAPI5 (true/false)",
         "force.pitch": "Use Laprdus pitch setting instead of system/SAPI5 (true/false)",
         "force.volume": "Use Laprdus volume setting instead of system/SAPI5 (true/false)",
-        "dictionaries.user_enabled": "Apply user dictionaries (user.json, spelling.json, emoji.json, accents.json) during synthesis (true/false)"
+        "dictionaries.user_enabled": "Apply user dictionaries (user.json, spelling.json, emoji.json, accents.json, and those of one language: user_hr.json, accents_sl.json ...) during synthesis (true/false)"
     },
 
     "voice": {
@@ -268,6 +284,8 @@ const SETTINGS_TEMPLATE: &str = r#"{
         "breathiness": {breathiness},
         "roughness": {roughness},
         "brightness": {brightness},
+        "bass": {bass},
+        "treble": {treble},
         "emoji": {emoji}
     },
 
@@ -312,9 +330,30 @@ impl UserConfig {
     pub const SPELLING: &'static str = "spelling.json";
     pub const EMOJI: &'static str = "emoji.json";
     pub const ACCENTS: &'static str = "accents.json";
-    /// Every file of the configuration, in the order of
-    /// [`modified_times`](Self::modified_times).
+    /// The settings and the dictionaries for every language; each
+    /// dictionary may also have files of single languages
+    /// ([`dictionary_files`](Self::dictionary_files)).
     pub const FILES: [&'static str; 5] = [Self::SETTINGS, Self::DICTIONARY, Self::SPELLING, Self::EMOJI, Self::ACCENTS];
+
+    /// The names of every dictionary file the engine reads from the
+    /// configuration directory: each kind for every language and for each
+    /// language (`user.json`, `user_hr.json` ... `accents_sl.json`).
+    pub fn dictionary_files() -> Vec<String> {
+        Kind::ALL
+            .into_iter()
+            .flat_map(|kind| {
+                std::iter::once(None)
+                    .chain(Language::ALL.map(Some))
+                    .map(move |language| language_file(kind.user_file(), language))
+            })
+            .collect()
+    }
+
+    /// `settings.json` and every dictionary file, in the order of
+    /// [`modified_times`](Self::modified_times).
+    pub fn files() -> Vec<String> {
+        std::iter::once(Self::SETTINGS.to_owned()).chain(Self::dictionary_files()).collect()
+    }
 
     pub fn new() -> Self {
         Self { dir: Self::directory(), settings: UserSettings::default() }
@@ -325,14 +364,17 @@ impl UserConfig {
         Self { dir: Some(dir.into()), settings: UserSettings::default() }
     }
 
-    /// When each of [`FILES`](Self::FILES) was last changed; `None` for one
+    /// When each of [`files`](Self::files) was last changed; `None` for one
     /// that is not there. A host compares them to see that the user changed
-    /// the settings or a dictionary.
-    pub fn modified_times(&self) -> [Option<SystemTime>; 5] {
-        Self::FILES.map(|name| {
-            let path = self.path(name)?;
-            std::fs::metadata(path).and_then(|file| file.modified()).ok()
-        })
+    /// the settings or a dictionary, or added or removed one.
+    pub fn modified_times(&self) -> Vec<Option<SystemTime>> {
+        Self::files()
+            .iter()
+            .map(|name| {
+                let path = self.path(name)?;
+                std::fs::metadata(path).and_then(|file| file.modified()).ok()
+            })
+            .collect()
     }
 
     /// The configuration directory of the system: `%APPDATA%\Laprdus` on
@@ -395,11 +437,13 @@ mod tests {
     #[test]
     fn settings_survive_a_round_trip() {
         let settings = UserSettings {
-            default_voice: "vlado".into(),
+            default_voice: "djedo".into(),
             speed: 1.5,
             user_pitch: 0.75,
             volume_boost: true,
             head_size: 70,
+            bass: 20,
+            treble: 85,
             number_mode: NumberMode::DigitByDigit,
             spelling_mode: SpellingMode::LetterNames,
             spelling_speed: 20,

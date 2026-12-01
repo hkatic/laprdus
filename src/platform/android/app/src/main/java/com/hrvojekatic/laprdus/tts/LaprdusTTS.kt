@@ -19,15 +19,6 @@ class LaprdusTTS private constructor() {
 
     companion object {
         private const val TAG = "LaprdusTTS"
-        private const val DICTIONARY_ASSET_PATH = "dictionaries/internal.json"
-        private const val SPELLING_DICTIONARY_ASSET_PATH = "dictionaries/spelling.json"
-        private const val EMOJI_DICTIONARY_ASSET_PATH = "dictionaries/emoji.json"
-        // The emoji dictionaries of the languages that name emoji differently
-        // from the bundled one (Croatian, Serbian and Bosnian share it)
-        private val LANGUAGE_EMOJI_DICTIONARY_ASSETS = mapOf(
-            "sl" to "dictionaries/emoji_sl.json",
-            "pl" to "dictionaries/emoji_pl.json",
-        )
 
         // Number mode constants (matches C++ enum)
         const val NUMBER_MODE_WHOLE = 0
@@ -65,7 +56,10 @@ class LaprdusTTS private constructor() {
         const val DEFAULT_INFLECTION_LEVEL = 0.5f
         const val DEFAULT_ACCELERATION = 1.0f
         val ACCELERATION_RANGE = 0.5f..3.0f
-        /** Voice quality (head size, breathiness, roughness, brightness): 0-100, 50 = the voice as it is. */
+        /**
+         * Voice quality (head size, breathiness, roughness, brightness), bass
+         * and treble: 0-100, 50 = the voice as it is.
+         */
         const val DEFAULT_VOICE_QUALITY = 50
         val VOICE_QUALITY_RANGE = 0..100
 
@@ -111,6 +105,8 @@ class LaprdusTTS private constructor() {
     private external fun nativeSetBreathiness(handle: Long, value: Int)
     private external fun nativeSetRoughness(handle: Long, value: Int)
     private external fun nativeSetBrightness(handle: Long, value: Int)
+    private external fun nativeSetBass(handle: Long, value: Int)
+    private external fun nativeSetTreble(handle: Long, value: Int)
     private external fun nativeGetNominalWpm(voiceId: String): Float
     private external fun nativeGetSampleRate(handle: Long): Int
     private external fun nativeCancel(handle: Long)
@@ -121,18 +117,14 @@ class LaprdusTTS private constructor() {
     private external fun nativeSetVoice(handle: Long, voiceId: String, assetManager: AssetManager): String?
     private external fun nativeSetLanguage(handle: Long, tag: String?): Boolean
     private external fun nativeGetLanguage(handle: Long): String
-    private external fun nativeLoadDictionaryFromAssets(handle: Long, assetManager: AssetManager, assetPath: String): Boolean
-    private external fun nativeAddPronunciation(handle: Long, grapheme: String, phoneme: String, caseSensitive: Boolean, wholeWord: Boolean)
-    private external fun nativeAddSpellingEntry(handle: Long, character: String, pronunciation: String)
-    private external fun nativeAddEmojiEntry(handle: Long, emoji: String, text: String)
-    private external fun nativeLoadAccentLexicon(handle: Long, json: String): Boolean
-    private external fun nativeClearAccentLexicon(handle: Long)
-    private external fun nativeLoadSpellingDictionaryFromAssets(handle: Long, assetManager: AssetManager, assetPath: String): Boolean
     private external fun nativeSynthesizeSpelled(handle: Long, text: String): ShortArray?
 
-    // Emoji dictionary methods
-    private external fun nativeLoadEmojiDictionaryFromAssets(handle: Long, assetManager: AssetManager, assetPath: String): Boolean
-    private external fun nativeLoadLanguageEmojiDictionaryFromAssets(handle: Long, assetManager: AssetManager, languageTag: String, assetPath: String): Boolean
+    // Dictionaries: every kind and language, loaded by the engine itself
+    private external fun nativeLoadBundledDictionaries(handle: Long, assetManager: AssetManager): Boolean
+    private external fun nativeLoadUserDictionaries(handle: Long, dir: String): String?
+    private external fun nativeClearUserDictionaries(handle: Long)
+
+    // Emoji
     private external fun nativeSetEmojiEnabled(handle: Long, enabled: Boolean)
     private external fun nativeIsEmojiEnabled(handle: Long): Boolean
 
@@ -178,9 +170,12 @@ class LaprdusTTS private constructor() {
     fun <T> exclusive(block: () -> T): T = synchronized(clientLock) { block() }
 
     /**
-     * The folder with the user's own dictionaries, set by this engine's
-     * client. [setVoice] and [reloadDictionaries] load them on top of the
-     * bundled dictionaries; null loads none.
+     * The folder with the user's own dictionaries (device-protected storage,
+     * so the lock screen has them), set by this engine's client: a file of
+     * each kind for every language and one for each language (`user.json`,
+     * `user_sl.json`, `spelling_hr.json`, `accents_bs.json`). [setVoice] and
+     * [reloadDictionaries] load them on top of the bundled dictionaries; null
+     * loads none.
      */
     @Volatile
     var userDictionaryDir: File? = null
@@ -344,6 +339,26 @@ class LaprdusTTS private constructor() {
         }
 
     /**
+     * Bass (0-100, default 50): a low shelf at 200 Hz, -12 dB at 0, the
+     * sound exactly as it is at 50, +12 dB at 100. Every voice.
+     */
+    var bass: Int = DEFAULT_VOICE_QUALITY
+        set(value) {
+            field = value.coerceIn(VOICE_QUALITY_RANGE)
+            nativeSetBass(handle, field)
+        }
+
+    /**
+     * Treble (0-100, default 50): a high shelf at 4 kHz, -12 dB at 0, the
+     * sound exactly as it is at 50, +12 dB at 100. Every voice.
+     */
+    var treble: Int = DEFAULT_VOICE_QUALITY
+        set(value) {
+            field = value.coerceIn(VOICE_QUALITY_RANGE)
+            nativeSetTreble(handle, field)
+        }
+
+    /**
      * Words per minute a voice speaks at speed 1.0 and acceleration 1.0
      * (0 for an unknown voice).
      */
@@ -481,23 +496,30 @@ class LaprdusTTS private constructor() {
     }
 
     /**
-     * The bundled dictionaries, which replace every entry the engine had,
-     * then the user's entries on top of them.
+     * The bundled dictionaries from the assets, then the user's from
+     * [userDictionaryDir] (none when [userDictionariesEnabled] is off), each
+     * replacing what the engine had of them. The engine reads every kind
+     * (pronunciation, spelling, emoji, accents) for every language and for
+     * each language, and layers them itself: while a language is spoken its
+     * own file comes before the file for every language, and the user's
+     * entries before the bundled ones.
      */
     private fun loadAllDictionaries(assetManager: AssetManager) {
-        // Pronunciation dictionary
-        loadDictionary(assetManager)
-        // Spelling dictionary for character-by-character pronunciation
-        loadSpellingDictionary(assetManager)
-        // Emoji dictionary (used only when emojiEnabled is true)
-        loadEmojiDictionary(assetManager)
-
-        val dir = userDictionaryDir ?: return
-        if (userDictionariesEnabled) {
-            UserDictionaries.load(this, dir)
+        if (nativeLoadBundledDictionaries(handle, assetManager)) {
+            Log.i(TAG, "Bundled dictionaries loaded")
         } else {
-            clearAccentLexicon()
+            Log.e(TAG, "Failed to load the bundled dictionaries from the assets")
         }
+
+        val dir = userDictionaryDir
+        if (dir == null || !userDictionariesEnabled) {
+            nativeClearUserDictionaries(handle)
+            return
+        }
+        // The report says what was read of the accent lexicon; the other
+        // kinds are replacements the engine takes as they are.
+        val report = nativeLoadUserDictionaries(handle, dir.path).orEmpty()
+        Log.i(TAG, "User dictionaries loaded; accent lexicon: ${report.ifEmpty { "none" }}")
     }
 
     /**
@@ -519,6 +541,8 @@ class LaprdusTTS private constructor() {
         if (last == null || last.breathiness != settings.breathiness) breathiness = settings.breathiness
         if (last == null || last.roughness != settings.roughness) roughness = settings.roughness
         if (last == null || last.brightness != settings.brightness) brightness = settings.brightness
+        if (last == null || last.bass != settings.bass) bass = settings.bass
+        if (last == null || last.treble != settings.treble) treble = settings.treble
         if (last == null || last.sentencePause != settings.sentencePause) sentencePause = settings.sentencePause
         if (last == null || last.commaPause != settings.commaPause) commaPause = settings.commaPause
         if (last == null || last.newlinePause != settings.newlinePause) newlinePause = settings.newlinePause
@@ -529,96 +553,6 @@ class LaprdusTTS private constructor() {
         }
         userDictionariesEnabled = settings.userDictionariesEnabled
         appliedSettings = settings
-    }
-
-    /**
-     * Load the pronunciation dictionary from assets
-     * This is called automatically when setting a voice, but can be called manually if needed.
-     *
-     * @param assetManager Asset manager to load dictionary data
-     * @return true if dictionary was loaded successfully
-     */
-    fun loadDictionary(assetManager: AssetManager): Boolean {
-        Log.d(TAG, "Loading pronunciation dictionary from: $DICTIONARY_ASSET_PATH")
-        val result = nativeLoadDictionaryFromAssets(handle, assetManager, DICTIONARY_ASSET_PATH)
-        if (result) {
-            Log.i(TAG, "Pronunciation dictionary loaded successfully")
-        } else {
-            Log.e(TAG, "Failed to load pronunciation dictionary from: $DICTIONARY_ASSET_PATH")
-        }
-        return result
-    }
-
-    /**
-     * Add a single pronunciation entry to the dictionary.
-     * This appends to the existing dictionary without clearing it,
-     * making it suitable for loading user dictionary entries after
-     * the bundled dictionary has been loaded.
-     *
-     * @param grapheme The text to match
-     * @param phoneme The replacement pronunciation
-     * @param caseSensitive Whether matching is case-sensitive
-     * @param wholeWord Whether to match whole words only
-     */
-    fun addPronunciation(grapheme: String, phoneme: String, caseSensitive: Boolean = false, wholeWord: Boolean = true) {
-        nativeAddPronunciation(handle, grapheme, phoneme, caseSensitive, wholeWord)
-    }
-
-    /**
-     * Add a single entry to the spelling dictionary, replacing the bundled
-     * name of that character if there is one.
-     *
-     * @param character The character to match
-     * @param pronunciation How the character is named when spelling
-     */
-    fun addSpellingEntry(character: String, pronunciation: String) {
-        nativeAddSpellingEntry(handle, character, pronunciation)
-    }
-
-    /**
-     * Add a single entry to the emoji dictionary, replacing the bundled
-     * description of that emoji if there is one.
-     *
-     * @param emoji The emoji to match
-     * @param text The text spoken for it
-     */
-    fun addEmojiEntry(emoji: String, text: String) {
-        nativeAddEmojiEntry(handle, emoji, text)
-    }
-
-    /**
-     * Load the user's accent lexicon (the content of accents.json) for the
-     * formant voices, replacing the current one. It is kept across voice
-     * changes. Malformed entries are skipped and logged by the engine.
-     *
-     * @param json The lexicon file's content
-     * @return true if at least one entry was accepted
-     */
-    fun loadAccentLexicon(json: String): Boolean = nativeLoadAccentLexicon(handle, json)
-
-    /** Remove the user's accent lexicon. */
-    fun clearAccentLexicon() {
-        nativeClearAccentLexicon(handle)
-    }
-
-    /**
-     * Load the spelling dictionary from assets
-     * This is called automatically when setting a voice, but can be called manually if needed.
-     * The spelling dictionary maps individual characters to their pronunciations for
-     * character-by-character spelling mode.
-     *
-     * @param assetManager Asset manager to load spelling dictionary data
-     * @return true if spelling dictionary was loaded successfully
-     */
-    fun loadSpellingDictionary(assetManager: AssetManager): Boolean {
-        Log.d(TAG, "Loading spelling dictionary from: $SPELLING_DICTIONARY_ASSET_PATH")
-        val result = nativeLoadSpellingDictionaryFromAssets(handle, assetManager, SPELLING_DICTIONARY_ASSET_PATH)
-        if (result) {
-            Log.i(TAG, "Spelling dictionary loaded successfully")
-        } else {
-            Log.e(TAG, "Failed to load spelling dictionary from: $SPELLING_DICTIONARY_ASSET_PATH")
-        }
-        return result
     }
 
     /**
@@ -637,33 +571,8 @@ class LaprdusTTS private constructor() {
     }
 
     // ==========================================================================
-    // Emoji Dictionary
+    // Emoji
     // ==========================================================================
-
-    /**
-     * Load the emoji dictionary from assets
-     * This is called automatically when setting a voice and emoji is enabled.
-     *
-     * @param assetManager Asset manager to load emoji dictionary data
-     * @return true if emoji dictionary was loaded successfully
-     */
-    fun loadEmojiDictionary(assetManager: AssetManager): Boolean {
-        Log.d(TAG, "Loading emoji dictionary from: $EMOJI_DICTIONARY_ASSET_PATH")
-        val result = nativeLoadEmojiDictionaryFromAssets(handle, assetManager, EMOJI_DICTIONARY_ASSET_PATH)
-        if (result) {
-            Log.i(TAG, "Emoji dictionary loaded successfully")
-        } else {
-            Log.e(TAG, "Failed to load emoji dictionary from: $EMOJI_DICTIONARY_ASSET_PATH")
-        }
-        // The languages with emoji names of their own, after the bundled
-        // dictionary (loading the bundled one drops them)
-        for ((language, asset) in LANGUAGE_EMOJI_DICTIONARY_ASSETS) {
-            if (!nativeLoadLanguageEmojiDictionaryFromAssets(handle, assetManager, language, asset)) {
-                Log.e(TAG, "Failed to load the $language emoji dictionary from: $asset")
-            }
-        }
-        return result
-    }
 
     /**
      * Enable/disable emoji to text conversion

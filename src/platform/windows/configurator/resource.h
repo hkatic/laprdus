@@ -90,6 +90,8 @@
 #define IDC_DICT_DUPLICATE      2006
 #define IDC_DICT_DELETE         2007
 #define IDC_DICT_CLOSE          2008
+#define IDC_DICT_LANG_LABEL     2009
+#define IDC_DICT_LANG_COMBO     2010
 
 // Dictionary Entry Editor Dialog
 #define IDD_DICT_ENTRY_DIALOG       201
@@ -115,7 +117,8 @@
 #define IDC_ACCENT_HELP             2209
 
 // Voice Quality Dialog: head size, breathiness, roughness, brightness
-// (0-100 each, 50 = the voice as it is), after the voice-parameter model of a classic formant synthesizer
+// (0-100 each, 50 = the voice as it is), after the voice-parameter model of a classic formant synthesizer,
+// and bass and treble (2026-12-01)
 #define IDD_VOICE_QUALITY_DIALOG    203
 #define IDC_VOICE_QUALITY_HELP      2301
 #define IDC_HEAD_SIZE_LABEL         2302
@@ -131,6 +134,12 @@
 #define IDC_BRIGHTNESS_SLIDER       2312
 #define IDC_BRIGHTNESS_VALUE        2313
 #define IDC_VOICE_QUALITY_RESTORE   2314
+#define IDC_BASS_LABEL              2315
+#define IDC_BASS_SLIDER             2316
+#define IDC_BASS_VALUE              2317
+#define IDC_TREBLE_LABEL            2318
+#define IDC_TREBLE_SLIDER           2319
+#define IDC_TREBLE_VALUE            2320
 
 // String IDs
 #define IDS_APP_TITLE           1100
@@ -233,5 +242,10 @@
 #define IDS_ROUGHNESS_LABEL         1268
 #define IDS_BRIGHTNESS_LABEL        1269
 #define IDS_VOICE_QUALITY_RESTORE   1270
+// The dictionary editor's language (2026-12-01)
+#define IDS_DICT_LANG_LABEL         1272
+// Bass and treble in the voice quality dialog (2026-12-01)
+#define IDS_BASS_LABEL              1273
+#define IDS_TREBLE_LABEL            1274
 
 #endif // LAPRDUS_CONFIG_RESOURCE_H

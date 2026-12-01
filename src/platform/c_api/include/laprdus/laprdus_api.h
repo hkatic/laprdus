@@ -345,6 +345,26 @@ LAPRDUS_API int LAPRDUS_CALL laprdus_get_roughness(LaprdusHandle handle);
 LAPRDUS_API int LAPRDUS_CALL laprdus_get_brightness(LaprdusHandle handle);
 
 /**
+ * Bass and treble of every voice, 0-100 (since 2026-12-01): a shelf below
+ * 200 Hz (bass) and one above 4 kHz (treble) from -12 dB at 0 to +12 dB at
+ * 100; 50 (the default of each) leaves the sound exactly as it is. The
+ * output's limiter holds what they raise. Out-of-range values are clamped.
+ * @param handle Engine handle.
+ * @param value Setting (0 - 100, default 50).
+ * @return LAPRDUS_OK on success, error code on failure.
+ */
+LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_set_bass(LaprdusHandle handle, int value);
+LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_set_treble(LaprdusHandle handle, int value);
+
+/**
+ * Get the bass or the treble (see laprdus_set_bass).
+ * @param handle Engine handle.
+ * @return The setting (0 - 100), or 50 for an invalid handle.
+ */
+LAPRDUS_API int LAPRDUS_CALL laprdus_get_bass(LaprdusHandle handle);
+LAPRDUS_API int LAPRDUS_CALL laprdus_get_treble(LaprdusHandle handle);
+
+/**
  * Set the acceleration of every voice: a multiplier applied to the speech
  * speed, so the top of a host's rate range reaches a higher (or lower)
  * rate. 1.0 (the default) leaves the speed alone; 2.0 doubles it. The
@@ -701,11 +721,69 @@ LAPRDUS_API void LAPRDUS_CALL laprdus_get_default_format(LaprdusAudioFormat* out
 LAPRDUS_API const char* LAPRDUS_CALL laprdus_error_to_string(LaprdusError error);
 
 // =============================================================================
+// Dictionaries in layers
+// =============================================================================
+//
+// Every kind of dictionary (pronunciation, spelling, emoji; the user's accent
+// lexicon too) has a file for every language and may have one for each
+// language next to it, named after it with the language's short code:
+// internal.json and internal_sl.json, user.json and user_hr.json,
+// accents.json and accents_sl.json (since 2026-12-01). While a language is
+// spoken its own file's entries come before those for every language, and
+// the user's before the bundled ones: a pronunciation entry of the user's
+// wins over a bundled one for the same text. The bundled files are
+// internal.json (dictionary.json in an installation of an earlier
+// version), spelling.json and emoji.json; the user's are user.json,
+// spelling.json, emoji.json and accents.json in the configuration
+// directory (laprdus_get_config_directory).
+
+/**
+ * Load every bundled dictionary of a directory: internal.json (or
+ * dictionary.json), spelling.json and emoji.json, each with the files of
+ * single languages next to it (internal_sl.json, emoji_sl.json). Replaces
+ * the bundled entries; the user's stay.
+ * @param handle Engine handle.
+ * @param directory The directory of the files.
+ * @return LAPRDUS_OK, or LAPRDUS_ERROR_LOAD_FAILED when one of the three is
+ *         missing (the others are loaded all the same).
+ */
+LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_load_bundled_dictionaries(
+    LaprdusHandle handle,
+    const char* directory
+);
+
+/**
+ * Load the user's dictionaries of a directory: user.json, spelling.json,
+ * emoji.json and accents.json, each with the files of single languages
+ * (user_sl.json, accents_hr.json). They replace the user's entries loaded
+ * before; a file that is missing is no entries. What was read of the accent
+ * lexicon: laprdus_get_accent_lexicon_report(). Whether the user switched
+ * the dictionaries off is the host's to check (settings.json's
+ * dictionaries.user_enabled; laprdus_load_user_config() checks it).
+ * @param handle Engine handle.
+ * @param directory The directory, or NULL for the configuration directory.
+ * @return LAPRDUS_OK, or LAPRDUS_ERROR_INVALID_PATH without a directory.
+ */
+LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_load_user_dictionaries(
+    LaprdusHandle handle,
+    const char* directory
+);
+
+/**
+ * Remove the user's dictionaries of every kind and language, the accent
+ * lexicon too: the bundled ones alone are used.
+ * @param handle Engine handle.
+ */
+LAPRDUS_API void LAPRDUS_CALL laprdus_clear_user_dictionaries(LaprdusHandle handle);
+
+// =============================================================================
 // Dictionary Functions
 // =============================================================================
 
 /**
- * Load a pronunciation dictionary from a JSON file.
+ * Load the bundled pronunciation dictionary from a JSON file, with the files
+ * of single languages next to it (internal_sl.json next to internal.json);
+ * replaces the bundled entries.
  * Dictionary entries replace text before phoneme mapping.
  * @param handle Engine handle.
  * @param dictionary_path Path to the dictionary JSON file.
@@ -730,7 +808,9 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_load_dictionary_from_memory(
 );
 
 /**
- * Append pronunciation dictionary entries from a JSON file.
+ * Append pronunciation dictionary entries from a JSON file to the bundled
+ * entries for every language (after them; the user's dictionaries of
+ * laprdus_load_user_dictionaries come before them).
  * Keeps existing entries and adds new ones from the file.
  * @param handle Engine handle.
  * @param dictionary_path Path to the dictionary JSON file.
@@ -752,8 +832,9 @@ LAPRDUS_API void LAPRDUS_CALL laprdus_clear_dictionary(LaprdusHandle handle);
 // =============================================================================
 
 /**
- * Load the bundled spelling dictionary from a JSON file (replaces every
- * entry, the user's too). It names digits, punctuation and symbols for
+ * Load the bundled spelling dictionary from a JSON file, with the files of
+ * single languages next to it (spelling_sl.json; replaces every entry, the
+ * user's too). It names digits, punctuation and symbols for
  * spelling mode ("." -> "točka"); the letters of the alphabet are named by
  * the engine itself, in the language spoken (laprdus_set_language; "b" -> "be", Serbian
  * "š" -> "ša"), or spelled by their sounds (laprdus_set_spelling_mode).

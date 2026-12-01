@@ -14,6 +14,7 @@ use crate::config::UserConfig;
 use crate::dictionary::emoji::{EmojiDictionary, replace_emojis};
 use crate::dictionary::pronunciation::{DictionaryEntry, PronunciationDictionary};
 use crate::dictionary::spelling::SpellingDictionary;
+use crate::dictionary::{Kind, Layered, language_file};
 use crate::formant::synthesizer::FormantSynthesizer;
 use crate::language::Language;
 use crate::languages::{self, Announcements};
@@ -25,7 +26,6 @@ use crate::text::frontend::{LanguageWords, UserLexicon, is_letter_name, letter_n
 use crate::text::numbers::{NumberReader, restore_carried_points};
 use crate::voice::{self, Synthesis, Voice};
 use crate::{SAMPLE_RATE, silence};
-use std::collections::HashMap;
 use std::fmt;
 use std::ops::ControlFlow;
 use std::path::{Path, PathBuf};
@@ -146,21 +146,25 @@ pub struct Engine {
     /// `set_params`, whose pauses reach the spelling pause alone.
     clause_pauses: PauseSettings,
 
-    dictionary: PronunciationDictionary,
+    // Every dictionary has a layer for every language and one for each
+    // language that has a file of its own (`internal_sl.json`, `user_sl.json`;
+    // 2026-12-01): while a language is spoken its layer comes before the one
+    // for every language, and the user's layers before the bundled ones.
+    /// Bundled pronunciation entries (`internal.json`).
+    dictionary: Layered<PronunciationDictionary>,
     /// The user's pronunciation entries from the configuration directory
-    /// (`user.json`), applied after the bundled ones and replaced, not
+    /// (`user.json`), applied before the bundled ones and replaced, not
     /// added to, when the configuration is applied again.
-    user_dictionary: PronunciationDictionary,
+    user_dictionary: Layered<PronunciationDictionary>,
     /// Bundled: digits, punctuation, symbols.
-    spelling: SpellingDictionary,
+    spelling: Layered<SpellingDictionary>,
     /// The user's: wins over everything.
-    user_spelling: SpellingDictionary,
-    /// Bundled: Croatian names, used for hr, sr and bs.
-    emoji: EmojiDictionary,
-    /// Bundled, in one language's own words.
-    emoji_by_language: HashMap<Language, EmojiDictionary>,
-    /// The user's entries, for every language.
-    user_emoji: EmojiDictionary,
+    user_spelling: Layered<SpellingDictionary>,
+    /// Bundled: Croatian names for every language, and a language's own
+    /// (`emoji_sl.json`).
+    emoji: Layered<EmojiDictionary>,
+    /// The user's entries.
+    user_emoji: Layered<EmojiDictionary>,
 
     /// The user's accent entries, kept across voice and language changes.
     user_lexicon: Option<Arc<UserLexicon>>,
@@ -192,13 +196,12 @@ impl Engine {
             character_pitch: 1.0,
             params: VoiceParams::default(),
             clause_pauses: PauseSettings::default(),
-            dictionary: PronunciationDictionary::default(),
-            user_dictionary: PronunciationDictionary::default(),
-            spelling: SpellingDictionary::default(),
-            user_spelling: SpellingDictionary::default(),
-            emoji: EmojiDictionary::default(),
-            emoji_by_language: HashMap::new(),
-            user_emoji: EmojiDictionary::default(),
+            dictionary: Layered::default(),
+            user_dictionary: Layered::default(),
+            spelling: Layered::default(),
+            user_spelling: Layered::default(),
+            emoji: Layered::default(),
+            user_emoji: Layered::default(),
             user_lexicon: None,
             user_lexicon_report: String::new(),
             cancel: CancelHandle::default(),
@@ -537,22 +540,29 @@ impl Engine {
         // (the NVDA add-on, past NVDA's Slovenian symbol table) is a period
         // again before anything reads the text.
         let mut text = restore_carried_points(text).into_owned();
-        // The user's emoji entries, then the dictionary of the language
-        // spoken, then the bundled one.
+        // The user's emoji entries, of the language spoken and for every
+        // language, then the bundled ones in the same order.
         if self.params.emoji_enabled {
-            let of_language = self.emoji_by_language.get(&self.language);
-            let layers: Vec<&EmojiDictionary> =
-                [Some(&self.user_emoji), of_language, Some(&self.emoji)].into_iter().flatten().collect();
+            let layers: Vec<&EmojiDictionary> = self
+                .user_emoji
+                .layers(self.language)
+                .chain(self.emoji.layers(self.language))
+                .filter(|layer| !layer.is_empty())
+                .collect();
             text = replace_emojis(&text, &layers);
         }
-        // The entries for the language spoken (`DictionaryEntry::languages`)
-        if !self.dictionary.is_empty() {
-            text = self.dictionary.apply_in(&text, self.language);
-        }
-        // The rules apply one after another, so this is one list of the
-        // bundled entries followed by the user's
-        if !self.user_dictionary.is_empty() {
-            text = self.user_dictionary.apply_in(&text, self.language);
+        // The rules apply one after another, and the first that matches a
+        // stretch of text changes it, so the user's entries go first, and in
+        // each the language's own before those for every language: the
+        // user's entry wins over a bundled one for the same text (the
+        // maintainer's decision of 2026-12-01; the bundled ones went first
+        // until then, and such a user entry never applied). An entry marked
+        // for some languages (`DictionaryEntry::languages`) applies, in any
+        // layer, only while one of them is spoken.
+        for layer in self.user_dictionary.layers(self.language).chain(self.dictionary.layers(self.language)) {
+            if !layer.is_empty() {
+                text = layer.apply_in(&text, self.language);
+            }
         }
         // What the language reads in its own way: Polish abbreviations and
         // Roman numerals
@@ -699,7 +709,7 @@ impl Engine {
         let alphabet = words.alphabet();
         let letter = character.chars().next().map(|c| letter_of(c, words)).unwrap_or_default();
         let language = self.language;
-        let user = self.user_spelling.find(character).map(str::to_owned);
+        let user = self.user_spelling.layers(language).find_map(|layer| layer.find(character)).map(str::to_owned);
         let user_is_a_letter_name =
             || user.as_deref().is_some_and(|user| is_letter_name(&letter, &user.chars().collect::<Vec<_>>(), language));
         // The letters of other alphabets (q, x and y in Croatian) are named
@@ -712,7 +722,9 @@ impl Engine {
             // The bundled spelling dictionary has Croatian names; a
             // language's own names come before it, the user's before both.
             user.or_else(|| self.frontend.spelled_name(character).map(str::to_owned))
-                .or_else(|| self.spelling.find(character).map(str::to_owned))
+                .or_else(|| {
+                    self.spelling.layers(self.language).find_map(|layer| layer.find(character)).map(str::to_owned)
+                })
                 .unwrap_or_else(|| character.to_owned())
         } else if sounds {
             if user.is_none() || user_is_a_letter_name() {
@@ -744,13 +756,16 @@ impl Engine {
     // Dictionaries
     // -------------------------------------------------------------------------
 
-    /// The pronunciation dictionary: word-level replacements.
+    /// The bundled pronunciation dictionary for every language: word-level
+    /// replacements.
     pub fn dictionary(&mut self) -> &mut PronunciationDictionary {
-        &mut self.dictionary
+        &mut self.dictionary.global
     }
 
+    /// Adds an entry to the bundled pronunciation dictionary for every
+    /// language.
     pub fn add_pronunciation(&mut self, grapheme: &str, phoneme: &str, case_sensitive: bool, whole_word: bool) {
-        self.dictionary.add(DictionaryEntry {
+        self.dictionary.global.add(DictionaryEntry {
             grapheme: grapheme.to_owned(),
             phoneme: phoneme.to_owned(),
             case_sensitive,
@@ -759,26 +774,64 @@ impl Engine {
         });
     }
 
+    /// Loads the bundled pronunciation dictionary from a file, and with it
+    /// the files of single languages next to it (`internal_sl.json` next to
+    /// `internal.json`), replacing the bundled entries.
+    pub fn load_dictionary_file(&mut self, path: &Path) -> bool {
+        self.dictionary.load_files(path, PronunciationDictionary::load)
+    }
+
+    /// Every bundled dictionary of a directory: `internal.json` (or, in an
+    /// installation of an earlier version, `dictionary.json`),
+    /// `spelling.json` and `emoji.json`, each with the files of single
+    /// languages next to it (`internal_sl.json`, `emoji_sl.json`). They
+    /// replace the bundled entries and leave the user's alone. False when
+    /// one of the three is missing.
+    pub fn load_bundled_dictionaries(&mut self, directory: &Path) -> bool {
+        self.load_bundled_dictionaries_with(|name| crate::dictionary::read(&directory.join(name)))
+    }
+
+    /// [`load_bundled_dictionaries`](Self::load_bundled_dictionaries) from
+    /// files `read` gives by name (an app's assets).
+    pub fn load_bundled_dictionaries_with(&mut self, mut read: impl FnMut(&str) -> Option<String>) -> bool {
+        let pronunciation = Kind::Pronunciation.bundled_file().unwrap_or_default();
+        let mut pronunciation_files = |name: &str| match read(name) {
+            None if name == pronunciation => read("dictionary.json"),
+            found => found,
+        };
+        let mut loaded =
+            self.dictionary.load_with(pronunciation, &mut pronunciation_files, PronunciationDictionary::load);
+        let spelling = Kind::Spelling.bundled_file().unwrap_or_default();
+        loaded &= self.spelling.load_with(spelling, &mut read, SpellingDictionary::load);
+        let emoji = Kind::Emoji.bundled_file().unwrap_or_default();
+        loaded &= self.emoji.load_with(emoji, &mut read, EmojiDictionary::load);
+        loaded
+    }
+
     /// Replaces the bundled spelling dictionary by a JSON file's content and
     /// clears the user's entries, so "load the bundled one, then add the
     /// user's" keeps working.
     pub fn load_spelling_dictionary(&mut self, json: &str) -> bool {
         self.user_spelling.clear();
-        self.spelling.load(json)
+        self.spelling.clear();
+        self.spelling.global.load(json)
     }
 
+    /// The same from a file, with the files of single languages next to it
+    /// (`spelling_sl.json`).
     pub fn load_spelling_dictionary_file(&mut self, path: &Path) -> bool {
         self.user_spelling.clear();
-        self.spelling.load_file(path)
+        self.spelling.load_files(path, SpellingDictionary::load)
     }
 
-    /// Adds the user's spelling entries, which win over the bundled ones.
+    /// Adds the user's spelling entries for every language, which win over
+    /// the bundled ones.
     pub fn append_spelling_dictionary(&mut self, json: &str) -> bool {
-        self.user_spelling.append(json)
+        self.user_spelling.global.append(json)
     }
 
     pub fn add_spelling_entry(&mut self, character: &str, pronunciation: &str) {
-        self.user_spelling.add(character, pronunciation);
+        self.user_spelling.global.add(character, pronunciation);
     }
 
     pub fn clear_spelling_dictionary(&mut self) {
@@ -790,54 +843,42 @@ impl Engine {
     /// and bs) by a JSON file's content; the dictionaries of single languages
     /// and the user's entries are cleared.
     pub fn load_emoji_dictionary(&mut self, json: &str) -> bool {
-        self.emoji_by_language.clear();
+        self.emoji.clear();
         self.user_emoji.clear();
-        self.emoji.load(json)
+        self.emoji.global.load(json)
     }
 
     /// Loads the bundled emoji dictionary from a file, and with it the
     /// dictionaries of the other languages that lie next to it:
-    /// `emoji_sl.json` next to `emoji.json`.
+    /// `emoji_sl.json` next to `emoji.json`. The user's entries are cleared.
     pub fn load_emoji_dictionary_file(&mut self, path: &Path) -> bool {
-        let loaded = std::fs::read_to_string(path).is_ok_and(|json| self.load_emoji_dictionary(&json));
-        if !loaded {
-            self.emoji_by_language.clear();
-            self.user_emoji.clear();
-        }
-        let stem = path.file_stem().unwrap_or_default().to_string_lossy();
-        let extension =
-            path.extension().map(|extension| format!(".{}", extension.to_string_lossy())).unwrap_or_default();
-        for language in Language::ALL {
-            let of_language = path.with_file_name(format!("{stem}_{}{extension}", language.short_code()));
-            if let Ok(json) = std::fs::read_to_string(of_language) {
-                self.load_language_emoji_dictionary(language, &json);
-            }
-        }
-        loaded
+        self.user_emoji.clear();
+        self.emoji.load_files(path, EmojiDictionary::load)
     }
 
-    /// Loads the emoji names of one language, used while it is spoken.
+    /// Loads the bundled emoji names of one language, used while it is
+    /// spoken.
     pub fn load_language_emoji_dictionary(&mut self, language: Language, json: &str) -> bool {
         let mut dictionary = EmojiDictionary::default();
         let loaded = dictionary.load(json);
         if loaded {
-            self.emoji_by_language.insert(language, dictionary);
+            self.emoji.languages.insert(language, dictionary);
         }
         loaded
     }
 
-    /// Adds the user's emoji entries, which win in every language.
+    /// Adds the user's emoji entries for every language, which win over the
+    /// bundled ones.
     pub fn append_emoji_dictionary(&mut self, json: &str) -> bool {
-        self.user_emoji.append(json)
+        self.user_emoji.global.append(json)
     }
 
     pub fn add_emoji_entry(&mut self, emoji: &str, text: &str) {
-        self.user_emoji.add(emoji, text);
+        self.user_emoji.global.add(emoji, text);
     }
 
     pub fn clear_emoji_dictionary(&mut self) {
         self.emoji.clear();
-        self.emoji_by_language.clear();
         self.user_emoji.clear();
     }
 
@@ -846,7 +887,15 @@ impl Engine {
     /// was accepted; [`accent_lexicon_report`](Self::accent_lexicon_report)
     /// says what was read.
     pub fn load_accent_lexicon(&mut self, json: &str) -> bool {
-        let (lexicon, report) = UserLexicon::parse(json);
+        self.load_accent_lexicon_files(&[(Kind::Accents.user_file(), json, None)])
+    }
+
+    /// Loads the user's accent lexicon from its files: `(name, content,
+    /// language)`, the file for every language first, then those of single
+    /// languages (`accents_sl.json`), whose entries are of that language
+    /// (`UserLexicon::parse_files`).
+    pub fn load_accent_lexicon_files(&mut self, files: &[(&str, &str, Option<Language>)]) -> bool {
+        let (lexicon, report) = UserLexicon::parse_files(files);
         self.user_lexicon_report = format!("{} words, {} verbs", report.words, report.verbs);
         if report.rejected > 0 {
             self.user_lexicon_report += &format!("; {} rejected (first: {})", report.rejected, report.first_error);
@@ -915,31 +964,51 @@ impl Engine {
 
     /// The user's dictionaries of a configuration directory, on top of the
     /// bundled ones: pronunciation (`user.json`), spelling, emoji and the
-    /// accent lexicon. They replace the user's entries loaded before; when
-    /// the settings switch the user's dictionaries off, there are none.
+    /// accent lexicon, each with the files of single languages
+    /// (`user_sl.json`, `accents_sl.json`). They replace the user's entries
+    /// loaded before; when the settings switch the user's dictionaries off,
+    /// there are none.
     pub fn load_user_dictionaries(&mut self, config: &UserConfig) {
+        match config.dir().filter(|_| config.settings.user_dictionaries_enabled) {
+            Some(directory) => self.load_user_dictionaries_from(directory),
+            None => self.clear_user_dictionaries(),
+        }
+    }
+
+    /// The user's dictionaries of a directory (every kind, every language),
+    /// whatever the settings say about them.
+    pub fn load_user_dictionaries_from(&mut self, directory: &Path) {
+        self.load_user_dictionaries_with(|name| crate::dictionary::read(&directory.join(name)));
+    }
+
+    /// [`load_user_dictionaries_from`](Self::load_user_dictionaries_from)
+    /// with files `read` gives by name.
+    pub fn load_user_dictionaries_with(&mut self, mut read: impl FnMut(&str) -> Option<String>) {
+        self.user_dictionary.load_with(Kind::Pronunciation.user_file(), &mut read, PronunciationDictionary::append);
+        self.user_spelling.load_with(Kind::Spelling.user_file(), &mut read, SpellingDictionary::append);
+        self.user_emoji.load_with(Kind::Emoji.user_file(), &mut read, EmojiDictionary::append);
+        let mut accents = Vec::new();
+        for language in std::iter::once(None).chain(Language::ALL.map(Some)) {
+            let name = language_file(Kind::Accents.user_file(), language);
+            if let Some(json) = read(&name) {
+                accents.push((name, json.trim_start_matches('\u{FEFF}').to_owned(), language));
+            }
+        }
+        if accents.is_empty() {
+            self.clear_accent_lexicon();
+        } else {
+            let files: Vec<(&str, &str, Option<Language>)> =
+                accents.iter().map(|(name, json, language)| (name.as_str(), json.as_str(), *language)).collect();
+            self.load_accent_lexicon_files(&files);
+        }
+    }
+
+    /// No user dictionaries: the bundled ones alone.
+    pub fn clear_user_dictionaries(&mut self) {
         self.user_dictionary.clear();
         self.user_spelling.clear();
         self.user_emoji.clear();
-        if !config.settings.user_dictionaries_enabled {
-            self.clear_accent_lexicon();
-            return;
-        }
-        let file = |name| config.path(name).filter(|path| path.is_file());
-        let content = |name| file(name).and_then(|path| std::fs::read_to_string(path).ok());
-        if let Some(path) = file(UserConfig::DICTIONARY) {
-            self.user_dictionary.append_file(&path);
-        }
-        if let Some(json) = content(UserConfig::SPELLING) {
-            self.append_spelling_dictionary(&json);
-        }
-        if let Some(json) = content(UserConfig::EMOJI) {
-            self.append_emoji_dictionary(&json);
-        }
-        match file(UserConfig::ACCENTS) {
-            Some(path) => drop(self.load_accent_lexicon_file(&path)),
-            None => self.clear_accent_lexicon(),
-        }
+        self.clear_accent_lexicon();
     }
 }
 
@@ -1120,7 +1189,7 @@ mod tests {
             assert_eq!(Announcement::of(text, &croatian), None, "{text}");
         }
     }
-    use crate::language::Language::{Croatian, Slovenian};
+    use crate::language::Language::{Croatian, Serbian, Slovenian};
 
     /// A configuration directory of one test with these files in it, read.
     fn configuration(test: &str, files: &[(&str, &str)]) -> UserConfig {
@@ -1196,7 +1265,7 @@ mod tests {
         let mut engine = zvonko();
         with_bundled(&mut engine);
         engine.apply_user_config(&config);
-        // The bundled pronunciation, then the user's
+        // The user's pronunciation and the bundled one
         assert_eq!(engine.preprocess("Laprdus Biokovo"), "Lapardus Bijokovo");
         // The bundled emoji, the Slovenian ones and the user's
         engine.set_language(Some(Croatian));
@@ -1204,14 +1273,14 @@ mod tests {
         engine.set_language(Some(Slovenian));
         assert_eq!(engine.preprocess("😀 🐒"), "režeči obraz majmunček");
         // The bundled spelling entry and the user's
-        assert_eq!(engine.spelling.find("#"), Some("ljestve"));
-        assert_eq!(engine.user_spelling.find("@"), Some("majmunče"));
+        assert_eq!(engine.spelling.global.find("#"), Some("ljestve"));
+        assert_eq!(engine.user_spelling.global.find("@"), Some("majmunče"));
 
         // Applied again, the user's entries replace their earlier copy
-        let rules = engine.user_dictionary.len();
+        let rules = engine.user_dictionary.global.len();
         engine.apply_user_config(&config);
-        assert_eq!(engine.user_dictionary.len(), rules);
-        assert_eq!(engine.dictionary.len(), 1);
+        assert_eq!(engine.user_dictionary.global.len(), rules);
+        assert_eq!(engine.dictionary.global.len(), 1);
         std::fs::write(
             config.path("user.json").unwrap(),
             r#"{"entries": [{"grapheme": "Velebit", "phoneme": "Velebitu"}]}"#,
@@ -1235,7 +1304,133 @@ mod tests {
         off.settings.user_dictionaries_enabled = false;
         engine.apply_user_config(&off);
         assert_eq!(engine.preprocess("Laprdus Biokovo"), "Lapardus Biokovo");
-        assert!(engine.user_lexicon.is_none() && engine.user_dictionary.is_empty());
+        assert!(engine.user_lexicon.is_none() && engine.user_dictionary.global.is_empty());
+    }
+
+    /// The text of a character spelled with no pause and at the speech
+    /// rate, as the speech of `text`.
+    fn spells_as(engine: &mut Engine, character: &str, text: &str) -> bool {
+        engine.synthesize_spelled(character, false).unwrap().0 == engine.synthesize(text).unwrap()
+    }
+
+    /// The maintainer's request of 2026-12-01: every kind of dictionary has a
+    /// file for every language and one for each language, the user's and
+    /// the bundled ones alike; the language spoken puts its own before those
+    /// for every language, and the user's come before the bundled ones.
+    #[test]
+    fn every_dictionary_has_a_file_for_every_language_and_one_for_each() {
+        let config = configuration(
+            "languages",
+            &[
+                ("settings.json", r#"{"speech": {"emoji": true}, "spelling": {"speed": 100}}"#),
+                (
+                    "user.json",
+                    r#"{"entries": [{"grapheme": "Laprdus", "phoneme": "Laprdusić"},
+                                              {"grapheme": "Biokovo", "phoneme": "Bijokovo"}]}"#,
+                ),
+                ("user_sl.json", r#"{"entries": [{"grapheme": "Biokovo", "phoneme": "Bjokovo"}]}"#),
+                ("spelling.json", r#"{"entries": [{"character": "@", "pronunciation": "majmunče"}]}"#),
+                ("spelling_sr.json", r#"{"entries": [{"character": "@", "pronunciation": "ludo a"}]}"#),
+                (
+                    "emoji.json",
+                    r#"{"entries": [{"emoji": "🐒", "text": "majmunček"},
+                                               {"emoji": "😀", "text": "smajlić"}]}"#,
+                ),
+                ("emoji_sl.json", r#"{"entries": [{"emoji": "🐒", "text": "opica"}]}"#),
+                ("accents.json", r#"{"entries": [{"word": "kontr'o:l*"}]}"#),
+                ("accents_hr.json", r#"{"entries": [{"word": "k'ontrol*"}, {"verb": "ur'e:d=i<p"}]}"#),
+            ],
+        );
+        let bundled = [
+            (
+                "internal.json",
+                r#"{"entries": [{"grapheme": "Laprdus", "phoneme": "Lapardus"},
+                                              {"grapheme": "Velebit", "phoneme": "Velebitu"}]}"#,
+            ),
+            ("internal_sl.json", r#"{"entries": [{"grapheme": "Velebit", "phoneme": "Velebitom"}]}"#),
+            ("spelling.json", r##"{"entries": [{"character": "#", "pronunciation": "ljestve"}]}"##),
+            ("spelling_hr.json", r##"{"entries": [{"character": "#", "pronunciation": "rešetka"}]}"##),
+            (
+                "emoji.json",
+                r#"{"entries": [{"emoji": "😀", "text": "nasmijano lice"}, {"emoji": "🐒", "text": "majmun"}]}"#,
+            ),
+            ("emoji_sl.json", r#"{"entries": [{"emoji": "😀", "text": "režeči obraz"}]}"#),
+        ];
+        let mut engine = zvonko();
+        assert!(engine.load_bundled_dictionaries_with(|name| {
+            bundled.iter().find(|(file, _)| *file == name).map(|(_, json)| json.to_string())
+        }));
+        engine.apply_user_config(&config);
+        engine.set_pause_settings(&PauseSettings { spelling_pause_ms: 0, ..PauseSettings::default() });
+
+        // Pronunciation: the user's entry wins over the bundled one for the
+        // same text, and a language's own over the one for every language
+        engine.set_language(Some(Croatian));
+        assert_eq!(engine.preprocess("Laprdus Biokovo Velebit"), "Laprdusić Bijokovo Velebitu");
+        engine.set_language(Some(Slovenian));
+        assert_eq!(engine.preprocess("Laprdus Biokovo Velebit"), "Laprdusić Bjokovo Velebitom");
+
+        // Emoji: the user's of the language, the user's for every language,
+        // the bundled ones of the language, the bundled ones for every one
+        assert_eq!(engine.preprocess("🐒 😀"), "opica smajlić");
+        engine.set_language(Some(Croatian));
+        assert_eq!(engine.preprocess("🐒 😀"), "majmunček smajlić");
+
+        // Spelling: the user's of the language, the user's for every
+        // language, the language's own names, the bundled ones of the
+        // language, the bundled ones for every language
+        assert!(spells_as(&mut engine, "@", "majmunče"));
+        assert!(spells_as(&mut engine, "#", "rešetka"));
+        engine.set_language(Some(Serbian));
+        assert!(spells_as(&mut engine, "@", "ludo a"));
+        assert!(spells_as(&mut engine, "#", "ljestve"));
+
+        // Accents: the files of single languages are read too
+        assert_eq!(engine.accent_lexicon_report(), "2 words, 1 verbs");
+        let lexicon = engine.user_lexicon.clone().expect("a lexicon");
+        // The Croatian file's word comes after the one for every language
+        // (the last of a spelling is kept), its verb first
+        assert_eq!(lexicon.words.len(), 2);
+        assert_eq!(lexicon.words[1].languages, crate::text::frontend::user_lexicon::language_bit(Croatian));
+
+        // Switched off, every layer of the user's is gone
+        let mut off = config.clone();
+        off.settings.user_dictionaries_enabled = false;
+        engine.apply_user_config(&off);
+        engine.set_language(Some(Slovenian));
+        assert_eq!(engine.preprocess("Laprdus Biokovo Velebit 🐒"), "Lapardus Biokovo Velebitom majmun");
+        assert!(engine.user_lexicon.is_none() && engine.user_dictionary.languages.is_empty());
+    }
+
+    /// An installation of an earlier version has the bundled pronunciation
+    /// dictionary as dictionary.json (SAPI5).
+    #[test]
+    fn the_bundled_pronunciation_dictionary_may_be_called_dictionary_json() {
+        let mut engine = zvonko();
+        let loaded = engine.load_bundled_dictionaries_with(|name| match name {
+            "dictionary.json" => Some(BUNDLED.to_owned()),
+            "spelling.json" => Some(r##"{"entries": [{"character": "#", "pronunciation": "ljestve"}]}"##.to_owned()),
+            "emoji.json" => Some(r#"{"entries": [{"emoji": "😀", "text": "nasmijano lice"}]}"#.to_owned()),
+            _ => None,
+        });
+        assert!(loaded);
+        assert_eq!(engine.preprocess("Laprdus"), "Lapardus");
+        // Without it the pronunciation dictionary is missing
+        assert!(!zvonko().load_bundled_dictionaries_with(|_| None));
+    }
+
+    /// A host that watches the configuration sees a dictionary of a language
+    /// come and go.
+    #[test]
+    fn a_dictionary_of_a_language_changes_the_configurations_times() {
+        let config = configuration("times", &[("user.json", USER)]);
+        let before = config.modified_times();
+        assert_eq!(before.len(), UserConfig::files().len());
+        assert_eq!(UserConfig::files().len(), 1 + 4 * (1 + Language::COUNT));
+        std::fs::write(config.path("accents_sl.json").unwrap(), r#"{"entries": []}"#).unwrap();
+        assert_ne!(config.modified_times(), before);
+        std::fs::remove_file(config.path("accents_sl.json").unwrap()).unwrap();
+        assert_eq!(config.modified_times(), before);
     }
 
     #[test]

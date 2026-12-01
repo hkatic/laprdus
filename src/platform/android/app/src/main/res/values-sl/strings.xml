@@ -67,6 +67,10 @@
     <string name="setting_roughness_desc">Hrapavost glasu: 0 % povsem miren glas, 50 % glas, kakršen je, nad 50 % hripavost, ki narašča do 100 % (formantni glasovi)</string>
     <string name="setting_brightness">Svetlost</string>
     <string name="setting_brightness_desc">Barva tona: 0 % temno, 50 % glas, kakršen je, 100 % ostro; nižje vrednosti omilijo tudi glasove, kot sta s in š</string>
+    <string name="setting_bass">Nizki toni</string>
+    <string name="setting_bass_desc">Frekvence pod 200 Hz: 0 % −12 dB, 50 % zvok, kakršen je, 100 % +12 dB</string>
+    <string name="setting_treble">Visoki toni</string>
+    <string name="setting_treble_desc">Frekvence nad 4 kHz: 0 % −12 dB, 50 % zvok, kakršen je, 100 % +12 dB</string>
     <string name="setting_number_mode_title">Branje števil po števkah</string>
     <string name="setting_number_mode_subtitle">Beri števila kot posamezne števke (123 → ena dva tri)</string>
     <string name="setting_spelling_mode">Črke kot glasovi</string>
@@ -83,6 +87,7 @@
 
     <!-- Accessibility labels and hints -->
     <string name="cd_dict_type_dropdown_desc">Izberite vrsto slovarja</string>
+    <string name="cd_dict_language_dropdown_desc">Izberite jezik slovarja</string>
     <string name="cd_speak_desc">Prebere vneseno besedilo</string>
     <string name="cd_stop_desc">Ustavi trenutni govor</string>
     <string name="cd_laprdus_settings_desc">Odpre nastavitve govornega sintetizatorja Laprdus</string>
@@ -116,6 +121,7 @@
     <string name="dict_type_spelling">Slovar črkovanja</string>
     <string name="dict_type_emoji">Slovar emodžijev</string>
     <string name="dict_type_label">Vrsta slovarja</string>
+    <string name="dict_language_label">Jezik</string>
     <string name="dict_empty_list">Ni še vnosov. Za dodajanje tapnite +.</string>
     <string name="dict_add_entry">Dodaj vnos</string>
     <string name="dict_entry_title_add">Dodaj vnos</string>

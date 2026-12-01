@@ -15,11 +15,15 @@ laprdus (2.0.0-1) unstable; urgency=medium
     voice and lists every voice for each language it speaks, under its name
     in it). Zvonko, Stojan and Mirsad speak every language under a name of
     each (Stojan is Krešimir in Croatian, Zvonko Boštjan in Slovenian);
-    Josip, Vlado and their voices speak Croatian, Serbian and Bosnian, and
+    Josip and the voices made of him speak Croatian, Serbian and Bosnian, and
     Zvonko speaks Slovenian for them. Slovenian is new: Pravopis pronunciation, a 25,000-word
     stress lexicon from Sloleks, Slovenian numbers, dates and letter names.
-  * Word stress and natural sentence melody for every voice. Josip and Vlado
-    have a new engine: no clicks, natural tempo, rate and pitch independent.
+  * Word stress and natural sentence melody for every voice. Josip and his
+    voices have a new engine: no clicks, natural tempo, rate and pitch
+    independent.
+  * Vlado is removed (his recordings were of poor quality); a saved vlado
+    is Josip. Đedo is now made of Josip's recordings: the same pitch,
+    Josip's tempo and a clearer s.
   * Ten singing voices (orguljas, dalmacija_klapa, lika_velebit, becarac,
     trubac, harmonikas, solunac, sevdalija, sazlija, sarajevo_bembasa).
   * Voice ids are plain ASCII (djedo for Đedo); the old ids djed, klapa,
@@ -27,6 +31,14 @@ laprdus (2.0.0-1) unstable; urgency=medium
   * CLI options -I (inflection level) and -a (acceleration) for the new
     voices; Speech Dispatcher maps its pitch range onto the inflection level.
   * User accent dictionary accents.json next to the other user dictionaries.
+  * Bass and treble for every voice (CLI --bass and --treble, 0-100;
+    settings.json speech.bass and speech.treble): a shelf below 200 Hz
+    and one above 4 kHz, -12 to +12 dB, 50 leaves the sound as it is.
+  * Dictionaries by language: every user and bundled dictionary may have
+    a file for one language (user_sl.json, accents_hr.json,
+    emoji_sl.json), used first while that language is spoken, and the
+    user's entries come before the bundled ones. Every staged dictionary
+    is installed.
   * Fixed: user spelling and emoji dictionaries had no effect; the derived
     voices detence, baba and djedo sounded like their base voice.
   * Library SONAME bumped to liblaprdus.so.2.

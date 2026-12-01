@@ -7,7 +7,7 @@
 //! The audio is sent back to the server, which plays it.
 //!
 //! Every voice is listed for each language it speaks, under its name in that
-//! language (stojan is Krešimir in Croatian; Josip, Vlado and the voices
+//! language (stojan is Krešimir in Croatian; Josip and the voices
 //! made of them speak Croatian, Serbian and Bosnian); `SET language`
 //! switches the language and keeps the voice, and in a language the voice
 //! does not speak the engine has Zvonko speak for it. SSIP rate and pitch
@@ -60,9 +60,9 @@ fn volume_of(volume: i32) -> f32 {
 /// and Polish ones next to them (`emoji_sl.json`, `emoji_pl.json`, found by
 /// the engine).
 fn load_bundled_dictionaries(engine: &mut Engine, data_dir: &Path) {
-    engine.dictionary().load_file(&data_dir.join("internal.json"));
-    engine.load_spelling_dictionary_file(&data_dir.join("spelling.json"));
-    engine.load_emoji_dictionary_file(&data_dir.join("emoji.json"));
+    // internal.json, spelling.json, emoji.json and the files of single
+    // languages next to them (emoji_sl.json)
+    engine.load_bundled_dictionaries(data_dir);
 }
 
 /// The text of a message to speak. Speech Dispatcher wraps a text message in
@@ -762,13 +762,13 @@ mod tests {
     #[test]
     fn the_voice_list_names_each_voice_in_its_languages() {
         let all = voice_list(None, None);
-        assert_eq!(all.lines().count(), 80, "{all}");
+        assert_eq!(all.lines().count(), 77, "{all}");
         let slovenian = voice_list(Some("sl"), None);
         assert_eq!(slovenian.lines().count(), 13, "{slovenian}");
         assert!(slovenian.contains("200-Boštjan\tsl-SI\tzvonko\n"), "{slovenian}");
         assert!(!slovenian.contains("josip") && !slovenian.contains("djedo"), "{slovenian}");
         let croatian = voice_list(Some("hr-HR"), None);
-        assert_eq!(croatian.lines().count(), 18, "{croatian}");
+        assert_eq!(croatian.lines().count(), 17, "{croatian}");
         assert!(croatian.contains("200-Krešimir\thr-HR\tstojan\n"), "{croatian}");
         assert!(croatian.contains("200-Đedo\thr-HR\tdjedo\n"), "{croatian}");
         assert_eq!(voice_list(Some("sr"), Some("mirsad")), "200-Aleksandar\tsr-RS\tmirsad\n");

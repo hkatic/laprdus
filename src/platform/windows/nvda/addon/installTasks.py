@@ -1,97 +1,134 @@
 # -*- coding: utf-8 -*-
-"""Installation tasks for LaprdusTTS NVDA addon.
+"""Installation tasks of the Laprdus add-on.
 
-Handles cleanup of deprecated files and config values during addon upgrade.
+NVDA runs onInstall() in its own process, with the user's live configuration,
+from the folder the new add-on has just been unpacked into (the files of the
+version being replaced are not in it, so there is nothing of theirs to clean
+up here). Nothing here may stop an installation: every task is guarded.
+
+NVDA keeps a synthesizer's settings in config.conf["speech"][<driver name>]
+(SynthDriver._configSection is "speech" from NVDA 2019.3 to 2026; there has
+never been a "speechSynths" section, which these tasks looked for until
+2026-12-01, so they never did anything). A change made here reaches the disk
+only when NVDA saves its configuration (on exit, with "save configuration on
+exit", or when the user saves it). The add-on's files must stay Python 3.7
+(tests/nvda/test_python37.py); tests/nvda/test_install_tasks.py runs these
+tasks against a model of NVDA's configuration.
 """
 
-import os
+_SYNTH = "laprdus"
+
+# Settings of the driver's builds before 1.0, which kept these values in NVDA;
+# since then settings.json (the Laprdus Configurator) and NVDA's own voice
+# settings hold them. Never use these ids for a setting again: a value may
+# still sit in someone's nvda.ini or in a profile.
+_DEPRECATED_KEYS = (
+    "sentencePause",
+    "commaPause",
+    "newlinePause",
+    "digitByDigit",
+    "inflectionEnabled",
+)
 
 
 def onInstall():
-    """Handle addon installation/upgrade.
+    """Handle the add-on's installation or upgrade.
 
-    Called after NVDA extracts the addon to the addons directory.
-    - Removes deprecated files from pre-1.0.0 folder structure
-    - Removes deprecated config values from NVDA config
-    - Renames a saved voice id of an earlier version to its 2.0 id
+    - Removes the settings of builds before 1.0 from every NVDA profile.
+    - Moves NVDA's SAPI5 voice off a Laprdus language token of October and
+      November 2026 to the same language's Zvonko.
+
+    A voice id of an earlier version saved in NVDA (djed, klapa, vlado ...) is
+    left to the driver, which maps it onto the current voice when it loads.
     """
-    # Get the path to the synthDrivers/laprdus directory
-    # This file is in addon/, so we go to addon/synthDrivers/laprdus/
-    addon_dir = os.path.dirname(os.path.abspath(__file__))
-    synth_dir = os.path.join(addon_dir, "synthDrivers", "laprdus")
-
-    # Old files to remove (were at root level, now in subdirectories)
-    deprecated_files = [
-        # Old voice data files (now in voices/)
-        "Josip.bin",
-        "Vlado.bin",
-        # Old dictionary files (now in dictionaries/)
-        "internal.json",
-        "spelling.json",
-        "emoji.json",
-    ]
-
-    for filename in deprecated_files:
-        old_path = os.path.join(synth_dir, filename)
-        if os.path.exists(old_path):
-            try:
-                os.remove(old_path)
-            except Exception:
-                # Don't fail installation if cleanup fails
-                pass
-
-    # Remove deprecated config values
-    _removeDeprecatedConfigValues()
-
-    # Map a saved voice id of an earlier version onto the current one
-    _migrateVoiceId()
-
-    # A Laprdus SAPI5 voice of an earlier version chosen in NVDA's SAPI5
-    # synthesizer: the same language's Zvonko
-    _migrateSapi5Voice()
+    for task in (_removeDeprecatedConfigValues, _migrateSapi5Voice):
+        try:
+            task()
+        except Exception:
+            # Never fail an installation over the configuration
+            pass
 
 
-# Voice ids of earlier versions and the ids that replaced them in 2.0
-# (the same table as LEGACY_VOICE_IDS in the synth driver)
-_LEGACY_VOICE_IDS = {
-    "djed": "djedo",
-    "dijete": "detence",
-    "baka": "baba",
-    "klapa": "dalmacija_klapa",
-    "pjevac": "lika_velebit",
-    "pevac": "solunac",
-    "solist": "sarajevo_bembasa",
-}
+def _profiles(conf):
+    """Every profile of NVDA's configuration as (name, ConfigObj): the base
+    configuration (name None), then every named profile, active or not.
 
-
-def _migrateVoiceId():
-    """Rename the saved Laprdus voice in NVDA's config to its 2.0 id.
-
-    Version 2.0 renamed some voices (djed -> djedo, klapa -> dalmacija_klapa,
-    pjevac -> lika_velebit, pevac -> solunac, solist -> sarajevo_bembasa;
-    dijete and baka were earlier names of detence and baba). The DLL still
-    accepts the old ids, but NVDA's voice combo compares the saved id with
-    the driver's voice list, so the saved value is renamed here. Nothing
-    else changes: a voice chosen under version 1.0 stays the voice (the
-    language is a separate setting now).
-    """
+    conf.profiles holds only the active profiles, the base configuration
+    first. ConfigManager._getProfile(name) returns an active profile's object
+    and loads any other into NVDA's own cache, the objects NVDA saves; it and
+    listProfiles() are the same from NVDA 2019.3 to 2026 (_getProfile is
+    private). Without them only the base configuration is seen."""
     try:
-        import config
-
-        if "speechSynths" not in config.conf:
-            return
-
-        if "laprdus" not in config.conf["speechSynths"]:
-            return
-
-        laprdus_conf = config.conf["speechSynths"]["laprdus"]
-        voice = laprdus_conf.get("voice")
-        if voice in _LEGACY_VOICE_IDS:
-            laprdus_conf["voice"] = _LEGACY_VOICE_IDS[voice]
-
+        base = conf.profiles[0]
     except Exception:
-        # Don't fail installation if config migration fails
-        pass
+        return []
+    found = [(None, base)]
+    try:
+        names = list(conf.listProfiles())
+        load = conf._getProfile
+    except Exception:
+        return found
+    for name in names:
+        try:
+            profile = load(name)
+        except Exception:
+            continue
+        if profile is not None and profile is not base:
+            found.append((name, profile))
+    return found
+
+
+def _removeKeys(conf, synth, keys):
+    """Remove `keys` from the settings of the synthesizer `synth` in every
+    profile; returns how many were removed.
+
+    NVDA's configuration sections (AggregatedSection) cannot delete a key (no
+    __delitem__ in any version), so the keys are deleted from the profiles'
+    own ConfigObj sections. A named profile is marked for saving (the base
+    configuration is always saved), and the value the aggregated section may
+    have cached is dropped."""
+    removed = 0
+    for name, profile in _profiles(conf):
+        try:
+            section = profile["speech"][synth]
+        except Exception:
+            continue
+        if not isinstance(section, dict):
+            continue
+        here = 0
+        for key in keys:
+            try:
+                if key in section:
+                    del section[key]
+                    here += 1
+            except Exception:
+                pass
+        if here and name is not None:
+            try:
+                conf._dirtyProfiles.add(name)
+            except Exception:
+                pass
+        removed += here
+    if removed:
+        try:
+            cache = conf["speech"][synth]._cache
+            for key in keys:
+                cache.pop(key, None)
+        except Exception:
+            pass
+    return removed
+
+
+def _removeDeprecatedConfigValues():
+    """Remove the Laprdus settings of builds before 1.0 from NVDA.
+
+    The driver of such a build, while it is still NVDA's synthesizer, may save
+    its own settings again when NVDA saves its configuration; they are
+    removed at the next installation, and the current driver ignores them.
+    """
+    import config
+
+    _removeKeys(config.conf, _SYNTH, _DEPRECATED_KEYS)
 
 
 # The SAPI5 voices of October and November 2026, one per language (Polish
@@ -129,7 +166,8 @@ def _migrateSapi5Voice():
     voice as its token's registry path, in config.conf["speech"][driver]. The
     old token is gone once the SAPI5 installer of this version has run; the
     voice moves only when the new token is there, so a SAPI5 installation of
-    an earlier version keeps working.
+    an earlier version keeps working. Writing the value is allowed (unlike
+    deleting a key): it goes to the profile active now.
     """
     try:
         import config
@@ -152,45 +190,3 @@ def _migrateSapi5Voice():
                 section["voice"] = head + "\\" + new
             except Exception:
                 pass
-
-
-def _removeDeprecatedConfigValues():
-    """Remove deprecated Laprdus synth driver config values.
-
-    These settings are now managed via the shared settings.json file
-    (edited by laprdgui.exe) and are no longer controlled via NVDA
-    synth driver settings:
-    - sentencePause
-    - commaPause
-    - newlinePause
-    - digitByDigit
-    - inflectionEnabled
-    """
-    try:
-        import config
-
-        # Check if speechSynths section exists
-        if "speechSynths" not in config.conf:
-            return
-
-        if "laprdus" not in config.conf["speechSynths"]:
-            return
-
-        laprdus_conf = config.conf["speechSynths"]["laprdus"]
-
-        # List of deprecated keys to remove
-        deprecated_keys = [
-            "sentencePause",
-            "commaPause",
-            "newlinePause",
-            "digitByDigit",
-            "inflectionEnabled",
-        ]
-
-        for key in deprecated_keys:
-            if key in laprdus_conf:
-                del laprdus_conf[key]
-
-    except Exception:
-        # Don't fail installation if config cleanup fails
-        pass

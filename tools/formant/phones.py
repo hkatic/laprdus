@@ -20,7 +20,7 @@ voice). See "v, l, nj and d" in
 docs/formant.md.
 
 Usage:
-    phones.py [--classes v,l,nj,d,n,m,z,ž,s,š,c,č,ć,đ,t,k,p,b,g,f,h,r,j] [--voices josip,vlado]
+    phones.py [--classes v,l,nj,d,n,m,z,ž,s,š,c,č,ć,đ,t,k,p,b,g,f,h,r,j] [--voices josip,djedo]
               [--rates 1.0,1.5,2.0] [--data data/voices] [--letters] CLI [CLI2 ...]
     phones.py --say "<a macOS voice>" --classes nj
 

@@ -76,8 +76,8 @@ class LaprdusTTSTest {
         )
 
         val serbianVoice = VoiceInfo(
-            id = "vlado",
-            displayName = "Vlado",
+            id = "djedo",
+            displayName = "\u0110edo",
             languageCode = "sr-RS",
             gender = "Male",
             age = "Adult",
@@ -94,6 +94,7 @@ class LaprdusTTSTest {
         // LaprdusTTS.normalizeVoiceId delegates to this (touching the
         // LaprdusTTS companion would load the native library on the JVM)
         assertEquals("djedo", VoiceInfo.normalizeId("djed"))
+        assertEquals("josip", VoiceInfo.normalizeId("vlado"))
         assertEquals("lika_velebit", VoiceInfo.normalizeId("pjevac"))
         assertEquals("zvonko", VoiceInfo.normalizeId("zvonko"))
     }
@@ -133,7 +134,7 @@ class LaprdusTTSTest {
 
     @Test
     fun `all voice IDs are valid strings`() {
-        val validVoiceIds = listOf("josip", "vlado", "detence", "baba", "djedo", "zvonko", "stojan", "mirsad") +
+        val validVoiceIds = listOf("josip", "detence", "baba", "djedo", "zvonko", "stojan", "mirsad") +
             VoiceInfo.SINGING_VOICE_IDS
 
         validVoiceIds.forEach { voiceId ->
@@ -147,7 +148,7 @@ class LaprdusTTSTest {
     @Test
     fun `native languages of the recorded voices`() {
         val croatianVoices = listOf("josip", "detence", "baba")
-        val serbianVoices = listOf("vlado", "djedo")
+        val serbianVoices = listOf("djedo")
 
         croatianVoices.forEach { voiceId ->
             val voiceInfo = VoiceInfo(
@@ -205,7 +206,7 @@ class LaprdusTTSTest {
 
     @Test
     fun `physical voices have base pitch 1_0`() {
-        val physicalVoices = listOf("josip", "vlado")
+        val physicalVoices = listOf("josip", "zvonko")
 
         physicalVoices.forEach { voiceId ->
             val voiceInfo = VoiceInfo(

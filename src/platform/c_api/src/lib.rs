@@ -503,6 +503,22 @@ api! {
         get!(handle, VOICE_QUALITY_DEFAULT, |p| p.brightness)
     }
 
+    fn laprdus_set_bass(handle: LaprdusHandle, value: c_int) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
+        set!(handle, |p| p.bass = value.clamp(VOICE_QUALITY_MIN, VOICE_QUALITY_MAX))
+    }
+
+    fn laprdus_set_treble(handle: LaprdusHandle, value: c_int) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
+        set!(handle, |p| p.treble = value.clamp(VOICE_QUALITY_MIN, VOICE_QUALITY_MAX))
+    }
+
+    fn laprdus_get_bass(handle: LaprdusHandle) -> c_int = VOICE_QUALITY_DEFAULT => {
+        get!(handle, VOICE_QUALITY_DEFAULT, |p| p.bass)
+    }
+
+    fn laprdus_get_treble(handle: LaprdusHandle) -> c_int = VOICE_QUALITY_DEFAULT => {
+        get!(handle, VOICE_QUALITY_DEFAULT, |p| p.treble)
+    }
+
     fn laprdus_set_acceleration(handle: LaprdusHandle, acceleration: f32) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
         set!(handle, |p| p.acceleration = acceleration)
     }
@@ -764,7 +780,7 @@ api! {
         with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| match path(dictionary_path) {
             None => h.fail(LAPRDUS_ERROR_INVALID_PATH, "Dictionary path is NULL"),
             Some(path) => {
-                let loaded = h.engine.dictionary().load_file(&path);
+                let loaded = h.engine.load_dictionary_file(&path);
                 h.check(loaded, LAPRDUS_ERROR_LOAD_FAILED, "Failed to load dictionary")
             }
         })
@@ -789,6 +805,35 @@ api! {
 
     fn laprdus_clear_dictionary(handle: LaprdusHandle) = () => {
         with!(handle, (), |h| h.engine.dictionary().clear())
+    }
+
+    // Every dictionary at once, with the files of single languages
+
+    fn laprdus_load_bundled_dictionaries(handle: LaprdusHandle, directory: *const c_char) -> LaprdusError = LAPRDUS_ERROR_LOAD_FAILED => {
+        with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| match path(directory) {
+            None => h.fail(LAPRDUS_ERROR_INVALID_PATH, "Dictionary directory is NULL"),
+            Some(directory) => {
+                let loaded = h.engine.load_bundled_dictionaries(&directory);
+                h.check(loaded, LAPRDUS_ERROR_LOAD_FAILED, "Failed to load the bundled dictionaries")
+            }
+        })
+    }
+
+    fn laprdus_load_user_dictionaries(handle: LaprdusHandle, directory: *const c_char) -> LaprdusError = LAPRDUS_ERROR_LOAD_FAILED => {
+        with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| {
+            let directory = if directory.is_null() { UserConfig::directory() } else { path(directory) };
+            match directory {
+                None => h.fail(LAPRDUS_ERROR_INVALID_PATH, "No configuration directory"),
+                Some(directory) => {
+                    h.engine.load_user_dictionaries_from(&directory);
+                    LAPRDUS_OK
+                }
+            }
+        })
+    }
+
+    fn laprdus_clear_user_dictionaries(handle: LaprdusHandle) = () => {
+        with!(handle, (), |h| h.engine.clear_user_dictionaries())
     }
 
     // Spelling

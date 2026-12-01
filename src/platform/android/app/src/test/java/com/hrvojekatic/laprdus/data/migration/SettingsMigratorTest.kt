@@ -197,7 +197,7 @@ class SettingsMigratorTest {
         assertConverged(store.store)
         // Types survive the round trip, not only the values.
         val prefs = store.store.data.first()
-        assertEquals("vlado", prefs[KEY_DEFAULT_VOICE])
+        assertEquals("stojan", prefs[KEY_DEFAULT_VOICE])
         assertEquals(1.5f, prefs[KEY_SPEED])
         assertEquals(250, prefs[KEY_SENTENCE_PAUSE])
         assertEquals(true, prefs[KEY_FORCE_SPEED])
@@ -226,14 +226,14 @@ class SettingsMigratorTest {
     fun `existing target keys win and legacy values only fill the gaps`() = runTest {
         val store = openStore()
         store.store.edit { it[KEY_SPEED] = 1.5f }
-        seedLegacy(mutablePreferencesOf(KEY_SPEED to 0.7f, KEY_DEFAULT_VOICE to "vlado").toPreferences())
+        seedLegacy(mutablePreferencesOf(KEY_SPEED to 0.7f, KEY_DEFAULT_VOICE to "stojan").toPreferences())
         val migrator = newMigrator(store.store)
 
         // itemCount counts copied keys only: default_voice was copied, speed was not.
         assertEquals(MigrationResult.Migrated(1), migrator.migrateIfNeeded())
 
         assertTrue(migrator.isDone)
-        val expected = mutablePreferencesOf(KEY_SPEED to 1.5f, KEY_DEFAULT_VOICE to "vlado").toPreferences()
+        val expected = mutablePreferencesOf(KEY_SPEED to 1.5f, KEY_DEFAULT_VOICE to "stojan").toPreferences()
         assertConverged(store.store, expected = expected)
     }
 
@@ -272,7 +272,7 @@ class SettingsMigratorTest {
 
     @Test
     fun `rearm resets the done flag so the same instance migrates again`() = runTest {
-        seedLegacy(mutablePreferencesOf(KEY_DEFAULT_VOICE to "vlado", KEY_SPEED to 1.5f).toPreferences())
+        seedLegacy(mutablePreferencesOf(KEY_DEFAULT_VOICE to "stojan", KEY_SPEED to 1.5f).toPreferences())
         val store = openStore()
         val migrator = newMigrator(store.store)
         assertEquals(MigrationResult.Migrated(2), migrator.migrateIfNeeded())
@@ -289,7 +289,7 @@ class SettingsMigratorTest {
         assertEquals(MigrationResult.Migrated(1), migrator.migrateIfNeeded())
         assertTrue(migrator.isDone)
         val expected = mutablePreferencesOf(
-            KEY_DEFAULT_VOICE to "vlado",
+            KEY_DEFAULT_VOICE to "stojan",
             KEY_SPEED to 1.5f,
             KEY_PITCH to 0.8f
         ).toPreferences()
@@ -694,7 +694,7 @@ class SettingsMigratorTest {
 
         /** Every key with a non-default value, so a missed copy is always visible. */
         private val FULL_LEGACY: Preferences = mutablePreferencesOf(
-            KEY_DEFAULT_VOICE to "vlado",
+            KEY_DEFAULT_VOICE to "stojan",
             KEY_SPEED to 1.5f,
             KEY_PITCH to 0.8f,
             KEY_VOLUME to 0.7f,

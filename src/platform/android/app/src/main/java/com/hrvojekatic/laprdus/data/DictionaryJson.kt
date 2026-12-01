@@ -5,8 +5,9 @@ import org.json.JSONException
 import org.json.JSONObject
 
 /**
- * JSON (de)serialization of user dictionaries. Shared by [DictionaryRepository]
- * (editing) and the TTS service (loading), so both agree on the format.
+ * JSON (de)serialization of user dictionaries, for [DictionaryRepository]
+ * (editing). The engine reads the same files itself (every kind and
+ * language, `user.json` and `user_sl.json`), in the same format.
  *
  * Format (same as Android and Apple user dictionaries):
  * `{"version":"1.0","entries":[{"grapheme":..,"phoneme":..,"caseSensitive":..,"wholeWord":..,"comment":..}]}`

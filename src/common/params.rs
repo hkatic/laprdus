@@ -166,6 +166,22 @@ pub const BRIGHTNESS_SHARP_HZ: f32 = 1500.0;
 pub const BRIGHTNESS_SHARP_GAIN: f32 = 3.0;
 pub const BRIGHTNESS_DULL_HZ: f32 = 800.0;
 
+// Bass and treble (the maintainer's request of 2026-12-01): 0-100 like the
+// voice quality settings, 50 leaves the sound exactly as it is; a low shelf at
+// BASS_SHELF_HZ and a high shelf at TREBLE_SHELF_HZ (the Audio EQ Cookbook's,
+// slope 1, half the gain at the corner) from -TONE_SHELF_DB at 0 to
+// +TONE_SHELF_DB at 100, on the whole output of every voice
+// (`audio::tone::shape_tone`).
+pub const BASS_SHELF_HZ: f32 = 200.0;
+pub const TREBLE_SHELF_HZ: f32 = 4000.0;
+pub const TONE_SHELF_DB: f32 = 12.0;
+
+/// The gain of a bass or treble setting in dB: -12 at 0, 0 at 50, +12 at
+/// 100.
+pub fn tone_db(value: i32) -> f32 {
+    (quality(value) - VOICE_QUALITY_DEFAULT) as f32 / (VOICE_QUALITY_MAX - VOICE_QUALITY_DEFAULT) as f32 * TONE_SHELF_DB
+}
+
 fn quality(value: i32) -> i32 {
     value.clamp(VOICE_QUALITY_MIN, VOICE_QUALITY_MAX)
 }
@@ -252,6 +268,10 @@ pub struct VoiceParams {
     pub roughness: i32,
     /// Tone, 0-100.
     pub brightness: i32,
+    /// Low frequencies, 0-100: a shelf below 200 Hz from -12 to +12 dB.
+    pub bass: i32,
+    /// High frequencies, 0-100: a shelf above 4 kHz from -12 to +12 dB.
+    pub treble: i32,
 }
 
 impl Default for VoiceParams {
@@ -273,6 +293,8 @@ impl Default for VoiceParams {
             breathiness: VOICE_QUALITY_DEFAULT,
             roughness: VOICE_QUALITY_DEFAULT,
             brightness: VOICE_QUALITY_DEFAULT,
+            bass: VOICE_QUALITY_DEFAULT,
+            treble: VOICE_QUALITY_DEFAULT,
         }
     }
 }
@@ -292,7 +314,14 @@ impl VoiceParams {
         self.inflection_level = finite(self.inflection_level, INFLECTION_LEVEL_DEFAULT, 0.0, 1.0);
         self.acceleration = finite(self.acceleration, ACCELERATION_DEFAULT, ACCELERATION_MIN, ACCELERATION_MAX);
         self.spelling_speed = self.spelling_speed.clamp(SPELLING_SPEED_MIN, SPELLING_SPEED_MAX);
-        for value in [&mut self.head_size, &mut self.breathiness, &mut self.roughness, &mut self.brightness] {
+        for value in [
+            &mut self.head_size,
+            &mut self.breathiness,
+            &mut self.roughness,
+            &mut self.brightness,
+            &mut self.bass,
+            &mut self.treble,
+        ] {
             *value = quality(*value);
         }
         self.pause_settings.clamp();

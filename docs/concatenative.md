@@ -1,8 +1,14 @@
-# The recorded voices: Josip and Vlado
+# The recorded voices: Josip and the voices made of him
 
-Josip and Vlado are concatenative voices: one recording per sound (34 WAV
-files each, `data/<language>/<Voice>/PHONEME_*.wav`, 16-bit mono at 22050 Hz), packed
-into `Josip.bin` and `Vlado.bin` by `cargo xtask data`. This document describes the engine that
+Josip is a concatenative voice: one recording per sound (34 WAV files,
+`data/hr/Josip/PHONEME_*.wav`, 16-bit mono at 22050 Hz), packed into
+`Josip.bin` by `cargo xtask data`. Detence, Baba and Đedo are made of his
+recordings (see "voice character pitch" below). Vlado, the second recorded
+voice (`data/sr/Vlado`), was removed on 2026-12-01 (the maintainer: his
+recordings were of poor quality); Đedo, made of Vlado's recordings until
+then, is made of Josip's since, and a saved `vlado` is Josip. The
+measurements below that name Vlado were made on his recordings before that.
+This document describes the engine that
 turns those recordings into speech since October 2026, when the old engine
 (raw concatenation with a 3 ms crossfade, rate and pitch through the Sonic
 and Signalsmith Stretch libraries, a pitch "inflection" pasted onto the last
@@ -21,7 +27,7 @@ the `analyse_unit()` function at load time) explain the complaints:
   512-sample chunks with a discontinuity at every chunk edge.
 - **Hard to understand.** The files are isolated sounds with no
   coarticulation, there was no pause or lengthening at word boundaries,
-  Vlado's vowels are 200 ms long (a normal vowel in running speech is
+  Vlado's vowels were 200 ms long (a normal vowel in running speech is
   60-100 ms) and were played whole, so every word was a slow string of
   separate sounds, and stops lost their closures.
 - **No accentuation, bad intonation.** The pitch was flat except for the
@@ -58,7 +64,7 @@ changes), every recording is analysed once:
    cannot click at a clause edge.
 2. A pitch track is computed every 5 ms by normalised autocorrelation over
    15 ms (60-400 Hz). The five vowels are analysed first without a prior,
-   and the median of their pitch (Josip 139 Hz, Vlado 100 Hz) becomes the
+   and the median of their pitch (Josip 139 Hz; Vlado's was 100 Hz) becomes the
    prior for the second pass: the search is narrowed to an octave around it
    and a local maximum near the prior wins over a slightly better one far
    from it. A frame is voiced when its correlation is at least 0.60, its
@@ -79,8 +85,11 @@ changes), every recording is analysed once:
 its neighbours), `unit.f0` the median pitch of the recording, and
 `UnitBank::base_f0()` the median over the vowels.
 
-A **voice character pitch** other than 1.0 (the derived voices: detence 1.5,
-baba 1.2, djedo (Đedo) 0.75) resamples the recordings by the square root of the
+A **voice character pitch** other than 1.0 (the derived voices, all three
+made of Josip's recordings: detence 1.5, baba 1.2, djedo (Đedo) 0.75; Đedo,
+whose native language is Serbian, was made of Vlado's until 2026-12-01, and
+has Josip's tempo since: nominal 186 words a minute, where Vlado's was 97,
+so he is twice as fast at the same rate setting) resamples the recordings by the square root of the
 factor before the analysis (`formant_warp_for_pitch()` in `src/common/concatenative/synthesizer.rs`): the
 whole spectrum scales by 1.22 for detence, so the vocal tract sounds shorter,
 and the pitch itself is then raised by the full factor by the renderer. A
@@ -200,8 +209,10 @@ method of diphone synthesizers and of Praat's pitch manipulation:
   Josip's s, c, č and ć and Vlado's š, č and ć at -5 to -10 dB and leaves
   Josip's š (-7.3 already), the vowels and every sample it does not cut as
   they were; boost mode keeps its own, lower hold (-22 dB). 0 turns it off.
-  Vlado's s cannot be mended this way: his recordings hold nothing above
-  5 kHz, so his s has its middle at 2.9 kHz, next to his š at 2.8. The
+  Vlado's s could not be mended this way: his recordings held nothing above
+  5 kHz, so his s had its middle at 2.9 kHz, next to his š at 2.8, and so
+  had Đedo's while he was made of them (until Vlado was removed on
+  2026-12-01; Đedo has Josip's recordings and sibilants since). The
   measurements are in "The hiss where the ear is sharpest" in
   `docs/formant.md`; the test is
   `the_hiss_of_the_recorded_voices_is_held_under_the_vowels` in
@@ -308,11 +319,12 @@ recorded voices. Tests: `affricates_keep_their_friction_at_fast_rates`,
 `the_hiss_hold_lets_go_where_the_hiss_ends` and
 `the_hiss_of_the_recorded_voices_is_held_under_the_vowels` in
 `tests/recorded.rs`. To repeat the measurement (numpy, scipy, torch,
-transformers; the model is 1.2 GB):
+transformers; the model is 1.2 GB; Vlado's recordings are gone since
+2026-12-01, so it is now repeated on Josip and the voices made of him):
 
 ```bash
 python tools/formant/phones.py --classes z,ž,s,š,c,č,ć,đ,t,k,p,b,g,d,f,h,r,j,v,l,nj,n,m \
-    --voices josip,vlado --rates 1.0 --data data/voices old/laprdus.exe target/release/laprdus.exe
+    --voices josip,djedo --rates 1.0 --data data/voices old/laprdus.exe target/release/laprdus.exe
 cargo run --release --example recorded_units -- data/hr/Josip   # what the analysis makes of every recording
 ```
 
@@ -337,7 +349,7 @@ Synthesizer B sounds letters out); a vowel letter is the vowel alone.
 ## Testing and tuning
 
 ```bash
-cargo xtask data                       # data/voices/Josip.bin, Vlado.bin (LAPRDUS_DATA names another directory)
+cargo xtask data                       # data/voices/Josip.bin (LAPRDUS_DATA names another directory)
 cargo test --release --test recorded   # 28 tests: rate, pitch, derived voices, melody, streaming, clarity ...
 ```
 
@@ -349,7 +361,9 @@ Things that are worth checking by ear after a change:
 - `detence` and `djedo` for the voice character, `-p 0.5` and `-p 2.0` for
   the user pitch (the lower limit is where PSOLA leaves gaps between periods
   and the voice gets hollow; the recordings allow about an octave each way);
-- Vlado at rate 0.5, where every vowel period is repeated twice.
+- Josip and Đedo at rate 0.5, where the vowel periods are repeated to fill
+  the longer vowels (until 2026-12-01 this was Vlado, every vowel period
+  of whom was repeated twice there).
 
 Clicks show without listening where the output meets digital silence: list
 every run of at least 1 ms of zero samples and the largest sample within

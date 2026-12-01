@@ -3767,6 +3767,182 @@
           }
         }
       }
+    },
+    "Select the language of the dictionary" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odabir jezika rječnika"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izbor jezika rečnika"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izberite jezik slovarja"
+          }
+        }
+      }
+    },
+    "Entries for one language apply only while it is spoken, and take precedence over the entries for all languages." : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unosi za jedan jezik vrijede samo dok se govori taj jezik i imaju prednost pred unosima za sve jezike."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unosi za jedan jezik važe samo dok se govori taj jezik i imaju prednost nad unosima za sve jezike."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vnosi za posamezen jezik veljajo samo, ko se govori ta jezik, in imajo prednost pred vnosi za vse jezike."
+          }
+        }
+      }
+    },
+    "Bass" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bas"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bas"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nizki toni"
+          }
+        }
+      }
+    },
+    "Low tones, below 200 Hz: 0% 12 dB weaker, 50% the sound as it is, 100% 12 dB stronger" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niski tonovi, ispod 200 Hz: 0% slabiji za 12 dB, 50% zvuk kakav jest, 100% jači za 12 dB"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niski tonovi, ispod 200 Hz: 0% slabiji za 12 dB, 50% zvuk kakav jeste, 100% jači za 12 dB"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nizki toni, pod 200 Hz: 0 % šibkejši za 12 dB, 50 % zvok, kakršen je, 100 % močnejši za 12 dB"
+          }
+        }
+      }
+    },
+    "Restore default bass" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati zadani bas"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati podrazumevani bas"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obnovi privzete nizke tone"
+          }
+        }
+      }
+    },
+    "Treble" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visoki tonovi"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visoki tonovi"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visoki toni"
+          }
+        }
+      }
+    },
+    "High tones, above 4 kHz: 0% 12 dB weaker, 50% the sound as it is, 100% 12 dB stronger" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visoki tonovi, iznad 4 kHz: 0% slabiji za 12 dB, 50% zvuk kakav jest, 100% jači za 12 dB"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visoki tonovi, iznad 4 kHz: 0% slabiji za 12 dB, 50% zvuk kakav jeste, 100% jači za 12 dB"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visoki toni, nad 4 kHz: 0 % šibkejši za 12 dB, 50 % zvok, kakršen je, 100 % močnejši za 12 dB"
+          }
+        }
+      }
+    },
+    "Restore default treble" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati zadane visoke tonove"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati podrazumevane visoke tonove"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obnovi privzete visoke tone"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

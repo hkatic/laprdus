@@ -14,7 +14,7 @@ struct EngineTests {
 
     @Test func voiceRegistryExposesAllVoices() throws {
         let ids = VoiceCatalog.all.map(\.id)
-        #expect(ids == ["josip", "vlado", "detence", "baba", "djedo",
+        #expect(ids == ["josip", "detence", "baba", "djedo",
                         "zvonko", "stojan", "mirsad",
                         "orguljas", "dalmacija_klapa", "trubac", "harmonikas",
                         "sevdalija", "sazlija", "lika_velebit", "solunac",
@@ -42,7 +42,8 @@ struct EngineTests {
         #expect(!josip.speaks(slovenian))
         #expect(VoiceCatalog.voice(withID: "dalmacija_klapa")?.speaks(slovenian) == true)
         #expect(VoiceCatalog.voices(for: slovenian).count == 13)
-        #expect(VoiceCatalog.voices(for: croatian).count == 18)
+        #expect(VoiceCatalog.voices(for: croatian).count == 17)
+        #expect(VoiceCatalog.voice(withID: "djedo")?.baseVoiceID == "josip")
         // Polish (2026-12-01): Janusz, Franciszek, Piotr; not the recorded voices
         let polish = try #require(Language.language(matching: "pl"))
         #expect(zvonko.name(in: polish) == "Janusz")
@@ -68,6 +69,7 @@ struct EngineTests {
     }
 
     @Test func renamedVoiceIDsResolveToTheNewVoices() throws {
+        #expect(VoiceCatalog.canonicalVoiceID("vlado") == "josip")
         #expect(VoiceCatalog.canonicalVoiceID("djed") == "djedo")
         #expect(VoiceCatalog.canonicalVoiceID("dijete") == "detence")
         #expect(VoiceCatalog.canonicalVoiceID("baka") == "baba")
@@ -84,6 +86,8 @@ struct EngineTests {
         try engine.loadVoice("djed", dictionaries: .bundledOnly)
         #expect(engine.currentVoice == "djedo")
         #expect(try engine.synthesize("Dobar dan").samples.count > 0)
+        try engine.loadVoice("vlado", dictionaries: .bundledOnly)
+        #expect(engine.currentVoice == "josip")
     }
 
     @Test func languagesComeFromTheEngine() throws {
@@ -147,10 +151,10 @@ struct EngineTests {
     /// entry naming both, and the identifiers map back to what they name.
     @Test func providerVoicesCoverEveryVoiceInEveryLanguageItSpeaks() throws {
         let entries = VoiceCatalog.providerVoices
-        #expect(entries.count == 80)
-        #expect(Set(entries.map(\.identifier)).count == 80)
+        #expect(entries.count == 77)
+        #expect(Set(entries.map(\.identifier)).count == 77)
         for language in Language.all {
-            #expect(entries.filter { $0.language == language }.count == (["sl", "pl"].contains(language.shortCode) ? 13 : 18))
+            #expect(entries.filter { $0.language == language }.count == (["sl", "pl"].contains(language.shortCode) ? 13 : 17))
         }
         #expect(!entries.contains { $0.identifier == "com.hrvojekatic.laprdus.josip.sl" })
         #expect(entries.first?.identifier == "com.hrvojekatic.laprdus.josip.hr")
@@ -164,10 +168,10 @@ struct EngineTests {
         let josipSlovenian = try #require(VoiceCatalog.providerVoice(forIdentifier: "com.hrvojekatic.laprdus.josip.sl"))
         #expect(josipSlovenian.voice.id == "zvonko")
         #expect(josipSlovenian.language.code == "sl-SI")
-        // Vlado in Polish, listed by the first Polish test builds: Zvonko
-        let vladoPolish = try #require(VoiceCatalog.providerVoice(forIdentifier: "com.hrvojekatic.laprdus.vlado.pl"))
-        #expect(vladoPolish.voice.id == "zvonko")
-        #expect(vladoPolish.language.code == "pl-PL")
+        // Đedo in Polish, listed by the first Polish test builds: Zvonko
+        let djedoPolish = try #require(VoiceCatalog.providerVoice(forIdentifier: "com.hrvojekatic.laprdus.djedo.pl"))
+        #expect(djedoPolish.voice.id == "zvonko")
+        #expect(djedoPolish.language.code == "pl-PL")
 
         for entry in entries {
             let resolved = try #require(VoiceCatalog.providerVoice(forIdentifier: entry.identifier))
@@ -297,6 +301,32 @@ struct EngineTests {
         }
     }
 
+    /// Bass and treble (2026-12-01) change the sound of every voice, not its
+    /// timing, and 50 leaves it exactly as it is.
+    @Test func bassAndTrebleShapeEveryVoice() throws {
+        let engine = try LaprdusEngine()
+        let text = "Mama ima lala, a Ana je doma."
+        for voice in ["zvonko", "josip"] {
+            try engine.loadVoice(voice, dictionaries: .bundledOnly)
+            var snapshot = SettingsSnapshot()
+            engine.apply(snapshot)
+            let plain = try engine.synthesize(text)
+            #expect(!plain.samples.isEmpty)
+            for (bass, treble) in [(0, 50), (100, 50), (50, 0), (50, 100)] {
+                snapshot.bass = bass
+                snapshot.treble = treble
+                engine.apply(snapshot)
+                let shaped = try engine.synthesize(text)
+                #expect(shaped.samples.count == plain.samples.count, "\(voice) bass \(bass) treble \(treble)")
+                #expect(shaped.samples != plain.samples, "\(voice) bass \(bass) treble \(treble)")
+            }
+            snapshot.bass = SettingsSnapshot.defaultBass
+            snapshot.treble = SettingsSnapshot.defaultTreble
+            engine.apply(snapshot)
+            #expect(try engine.synthesize(text).samples == plain.samples, "\(voice): 50 and 50 change nothing")
+        }
+    }
+
     @Test func formantSettingsChangeTheFormantVoices() throws {
         let engine = try LaprdusEngine()
         try engine.loadVoice("zvonko", dictionaries: .bundledOnly)
@@ -409,6 +439,136 @@ struct DictionaryStoreTests {
         #expect(DictionaryType.emoji.fileName == "emoji.json")
         #expect(DictionaryType.accents.fileName == "accents.json")
         #expect(DictionaryStore.accentLexiconFileName == "accents.json")
+    }
+
+    /// Every dictionary has a file for every language and one for each
+    /// language, named as the engine reads them (2026-12-01).
+    @Test func dictionaryFilesOfALanguageAreNamedAfterIt() throws {
+        let croatian = try #require(Language.language(matching: "hr"))
+        let serbian = try #require(Language.language(matching: "sr"))
+        let bosnian = try #require(Language.language(matching: "bs"))
+        let slovenian = try #require(Language.language(matching: "sl"))
+        #expect(DictionaryType.main.fileName(for: nil) == "user.json")
+        #expect(DictionaryType.main.fileName(for: slovenian) == "user_sl.json")
+        #expect(DictionaryType.spelling.fileName(for: croatian) == "spelling_hr.json")
+        #expect(DictionaryType.emoji.fileName(for: serbian) == "emoji_sr.json")
+        #expect(DictionaryType.accents.fileName(for: bosnian) == "accents_bs.json")
+        #expect(DictionaryStore.languages.count == Language.all.count + 1)
+        #expect(DictionaryStore.languages[0] == nil)
+        #expect(DictionaryStore.languages.compactMap { $0 }.map(\.shortCode) == ["hr", "sr", "bs", "sl"])
+
+        let (store, dir) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        #expect(store.fileURL(for: .main).lastPathComponent == "user.json")
+        #expect(store.fileURL(for: .main, language: slovenian).lastPathComponent == "user_sl.json")
+        #expect(store.fileURL(for: .accents, language: croatian).lastPathComponent == "accents_hr.json")
+    }
+
+    /// The file of a language and the file for every language are separate
+    /// dictionaries: saving one leaves the others alone.
+    @Test func dictionariesOfLanguagesAreKeptApart() throws {
+        let (store, dir) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let croatian = try #require(Language.language(matching: "hr"))
+        let slovenian = try #require(Language.language(matching: "sl"))
+
+        try store.save([DictionaryEntry(grapheme: "ZG", phoneme: "Zagreb")], type: .main)
+        try store.save([DictionaryEntry(grapheme: "ZG", phoneme: "Ze Ge", comment: "sl")], type: .main, language: slovenian)
+        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("user.json").path))
+        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("user_sl.json").path))
+        #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("user_hr.json").path))
+
+        #expect(try store.load(.main).map(\.phoneme) == ["Zagreb"])
+        let slovenianEntries = try store.load(.main, language: slovenian)
+        #expect(slovenianEntries.map(\.phoneme) == ["Ze Ge"])
+        #expect(slovenianEntries.map(\.comment) == ["sl"])
+        #expect(try store.load(.main, language: croatian).isEmpty)
+        #expect(try store.load(.spelling, language: slovenian).isEmpty)
+
+        // Written in the shared format, as the file for every language is
+        let data = try Data(contentsOf: store.fileURL(for: .main, language: slovenian))
+        let root = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect(root["version"] as? String == "1.0")
+        let raw = try #require(root["entries"] as? [[String: Any]])
+        #expect(raw.first?["grapheme"] as? String == "ZG")
+        #expect(raw.first?["phoneme"] as? String == "Ze Ge")
+
+        // An accent entry without a language in the file of one language is
+        // of that language, as the engine reads it, and is saved with it
+        try #"{ "entries": [ { "word": "balk'o:n*" } ] }"#
+            .write(to: store.fileURL(for: .accents, language: croatian), atomically: true, encoding: .utf8)
+        let accents = try store.load(.accents, language: croatian)
+        #expect(accents.map(\.grapheme) == ["balk'o:n*"])
+        #expect(accents.map(\.language) == ["hr"])
+        try store.save(accents, type: .accents, language: croatian)
+        let saved = try Data(contentsOf: store.fileURL(for: .accents, language: croatian))
+        let savedRoot = try #require(try JSONSerialization.jsonObject(with: saved) as? [String: Any])
+        let savedEntries = try #require(savedRoot["entries"] as? [[String: Any]])
+        #expect(savedEntries.first?["word"] as? String == "balk'o:n*")
+        #expect(savedEntries.first?["language"] as? String == "hr")
+        #expect(try store.load(.accents).isEmpty)
+    }
+
+    /// A file of one language that changes, appears or disappears changes
+    /// the stamp, so the running speech extension reloads the dictionaries.
+    @Test func stampCoversTheFilesOfEveryLanguage() throws {
+        let (store, dir) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let slovenian = try #require(Language.language(matching: "sl"))
+
+        let before = store.dictionaryState(userDictionariesEnabled: true)
+        #expect(before.stamp == "absent")
+        #expect(before.directory == dir)
+        #expect(store.dictionaryState(userDictionariesEnabled: false).directory == nil)
+
+        try store.save([DictionaryEntry(grapheme: "ZG", phoneme: "Ze Ge")], type: .main, language: slovenian)
+        let appeared = store.dictionaryState(userDictionariesEnabled: true)
+        #expect(appeared.stamp != before.stamp)
+        #expect(appeared.stamp.contains("user_sl.json"))
+        // Only the files for every language are listed by type
+        #expect(appeared.urls.isEmpty)
+        #expect(appeared.accentLexiconURL == nil)
+
+        try store.save([DictionaryEntry(grapheme: "kontr'o:l*")], type: .accents, language: slovenian)
+        #expect(store.dictionaryState(userDictionariesEnabled: true).stamp != appeared.stamp)
+
+        try FileManager.default.removeItem(at: store.fileURL(for: .main, language: slovenian))
+        try FileManager.default.removeItem(at: store.fileURL(for: .accents, language: slovenian))
+        #expect(store.dictionaryState(userDictionariesEnabled: true).stamp == before.stamp)
+    }
+
+    /// A user entry in user_sl.json is spoken in Slovenian and not in
+    /// Croatian, and goes with the user dictionaries when they are switched
+    /// off.
+    @Test func userDictionaryOfALanguageAppliesOnlyInThatLanguage() throws {
+        let (store, dir) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let slovenian = try #require(Language.language(matching: "sl"))
+
+        let engine = try LaprdusEngine()
+        try engine.loadVoice("zvonko", dictionaries: store.dictionaryState(userDictionariesEnabled: true))
+        try engine.setLanguage("sl")
+        let plainSlovenian = try engine.synthesize("Kvak").samples
+        try engine.setLanguage("hr")
+        let plainCroatian = try engine.synthesize("Kvak").samples
+
+        try store.save(
+            [DictionaryEntry(grapheme: "Kvak", phoneme: "to je zelo dolga beseda namesto ene kratke")],
+            type: .main,
+            language: slovenian
+        )
+        engine.syncDictionaries(store.dictionaryState(userDictionariesEnabled: true))
+        try engine.setLanguage("sl")
+        let slovenianEntry = try engine.synthesize("Kvak").samples
+        try engine.setLanguage("hr")
+        let croatianEntry = try engine.synthesize("Kvak").samples
+        #expect(slovenianEntry.count > plainSlovenian.count * 2)
+        #expect(croatianEntry == plainCroatian)
+
+        // User dictionaries off: the bundled ones alone
+        engine.syncDictionaries(store.dictionaryState(userDictionariesEnabled: false))
+        try engine.setLanguage("sl")
+        #expect(try engine.synthesize("Kvak").samples == plainSlovenian)
     }
 
     @Test func accentEntryWithWordAndVerbIsLoadedAsBoth() throws {
@@ -826,6 +986,8 @@ struct SettingsTests {
         #expect(snapshot.breathiness == 50)
         #expect(snapshot.roughness == 50)
         #expect(snapshot.brightness == 50)
+        #expect(snapshot.bass == 50)
+        #expect(snapshot.treble == 50)
         #expect(snapshot.sentencePause == 100)
         #expect(snapshot.commaPause == 100)
         #expect(snapshot.newlinePause == 100)
@@ -842,7 +1004,9 @@ struct SettingsTests {
         store.speed = 1.7
         store.inflectionLevel = 0.2
         store.brightness = 20
-        store.defaultVoice = "vlado"
+        store.bass = 30
+        store.treble = 85
+        store.defaultVoice = "stojan"
         store.language = "bs-BA"
 
         let reloaded = SettingsSnapshot.load(from: defaults)
@@ -850,7 +1014,14 @@ struct SettingsTests {
         #expect(reloaded.inflectionLevel == 0.2)
         #expect(reloaded.brightness == 20)
         #expect(defaults.integer(forKey: "brightness") == 20)
-        #expect(reloaded.defaultVoice == "vlado")
+        #expect(reloaded.bass == 30)
+        #expect(reloaded.treble == 85)
+        #expect(defaults.integer(forKey: "bass") == 30)
+        #expect(defaults.integer(forKey: "treble") == 85)
+        #expect(store.snapshot.bass == 30)
+        #expect(store.snapshot.treble == 85)
+        #expect(SettingsStore(defaults: defaults).treble == 85)
+        #expect(reloaded.defaultVoice == "stojan")
         #expect(reloaded.language == "bs-BA")
         #expect(defaults.string(forKey: "language") == "bs-BA")
     }
@@ -881,5 +1052,15 @@ struct SettingsTests {
         #expect(SettingsSnapshot.load(from: defaults).headSize == 0)
         defaults.removeObject(forKey: SettingsKey.headSize)
         #expect(SettingsSnapshot.load(from: defaults).headSize == 50)
+
+        // So are bass and treble.
+        defaults.set(250, forKey: SettingsKey.bass)
+        defaults.set(-40, forKey: SettingsKey.treble)
+        #expect(SettingsSnapshot.load(from: defaults).bass == 100)
+        #expect(SettingsSnapshot.load(from: defaults).treble == 0)
+        defaults.removeObject(forKey: SettingsKey.bass)
+        defaults.removeObject(forKey: SettingsKey.treble)
+        #expect(SettingsSnapshot.load(from: defaults).bass == 50)
+        #expect(SettingsSnapshot.load(from: defaults).treble == 50)
     }
 }

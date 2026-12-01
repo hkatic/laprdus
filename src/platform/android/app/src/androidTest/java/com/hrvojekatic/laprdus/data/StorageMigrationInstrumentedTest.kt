@@ -638,7 +638,7 @@ class StorageMigrationInstrumentedTest {
 
         /** All 16 keys, every value different from its SettingsRepository default. */
         val LEGACY_SETTINGS: Preferences = mutablePreferencesOf(
-            KEY_DEFAULT_VOICE to "vlado",
+            KEY_DEFAULT_VOICE to "stojan",
             KEY_SPEED to 1.5f,
             KEY_PITCH to 0.8f,
             KEY_VOLUME to 0.6f,

@@ -2,3 +2,4 @@
 
 pub mod boost;
 pub mod brightness;
+pub mod tone;

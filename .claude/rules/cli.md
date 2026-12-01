@@ -37,14 +37,14 @@ laprdus.exe "Dobar dan!"
 
 # A voice in another language it speaks (the recorded voices speak hr, sr, bs;
 # -v josip -L sl is refused and lists the voices of Slovenian)
-laprdus.exe -v vlado -L hr "Dobar dan svima!"
+laprdus.exe -v djedo -L hr "Dobar dan svima!"
 laprdus.exe -L sr "Zdravo svete!"
 
 # Output to WAV file
 laprdus.exe -o output.wav "Text to speak"
 
 # Use specific voice with options
-laprdus.exe -v vlado -r 1.5 -p 1.2 "Zdravo svete!"
+laprdus.exe -v djedo -r 1.5 -p 1.2 "Zdravo svete!"
 
 # Read from file
 laprdus.exe -i input.txt -o output.wav
@@ -56,7 +56,7 @@ echo "Text" | laprdus.exe -o output.wav
 **CLI Options:**
 | Option | Description |
 |--------|-------------|
-| `-v, --voice` | Select voice (zvonko (default), stojan, mirsad, josip, vlado, detence, baba, djedo, or a singing preset; old ids accepted) |
+| `-v, --voice` | Select voice (zvonko (default), stojan, mirsad, josip, detence, baba, djedo, or a singing preset; old ids accepted, `vlado` as josip) |
 | `-L, --language` | Language hr, sr, bs or sl, of those the voice speaks (a voice named with `-v` in another one is refused; one from `settings.json` is spoken for by Zvonko); without it a voice speaks its native language |
 | `-r, --speech-rate` | Speech rate 0.5-2.0 (default: 1.0); formant voices 0.25-4.0 |
 | `-p, --speech-pitch` | Speech pitch 0.5-2.0 (default: 1.0); formant voices 0.25-4.0 |
@@ -66,6 +66,8 @@ echo "Text" | laprdus.exe -o output.wav
 | `--breathiness` | Breath 0-100: 0 a tense voice, 100 a whisper (default: 50; formant voices) |
 | `--roughness` | Roughness 0-100: 0 perfectly steady, above 50 a rasp (default: 50; formant voices) |
 | `--brightness` | Tone 0-100 (default: 50; 0 dull, with softer s and š, 100 sharp) |
+| `--bass` | Bass 0-100: a shelf below 200 Hz, -12 dB at 0, +12 dB at 100 (default: 50 = the sound as it is; every voice) |
+| `--treble` | Treble 0-100: a shelf above 4 kHz, -12 dB at 0, +12 dB at 100 (default: 50 = the sound as it is; every voice) |
 | `-V, --speech-volume` | Volume 0.0-1.0 (default: 1.0) |
 | `-B, --volume-boost` | Louder speech through a peak limiter, for noisy places |
 | `-d, --numbers-digits` | Speak numbers as digits |
@@ -89,11 +91,11 @@ echo "Text" | laprdus.exe -o output.wav
 # Basic usage
 laprdus "Dobar dan!"
 
-# Select voice (speaks its native language, Serbian for Vlado)
-laprdus -v vlado "Zdravo svete!"
+# Select voice (speaks its native language, Serbian for Đedo)
+laprdus -v djedo "Zdravo svete!"
 
 # Select the language separately, of those the voice speaks
-laprdus -v vlado -L hr "Dobar dan svima!"
+laprdus -v djedo -L hr "Dobar dan svima!"
 laprdus -L bs "Dobar dan!"
 
 # Adjust parameters
@@ -116,7 +118,7 @@ laprdus -l
 
 | Option | Long Form | Description |
 |--------|-----------|-------------|
-| `-v` | `--voice` | Select voice (zvonko (default), stojan, mirsad, josip, vlado, detence, baba, djedo, or a singing preset; old ids accepted) |
+| `-v` | `--voice` | Select voice (zvonko (default), stojan, mirsad, josip, detence, baba, djedo, or a singing preset; old ids accepted, `vlado` as josip) |
 | `-L` | `--language` | Language hr, sr, bs or sl, of those the voice speaks (`laprdus -l` names them); without it a voice speaks its native language |
 | `-r` | `--speech-rate` | Speech rate (0.5-2.0, default 1.0; formant voices 0.25-4.0) |
 | `-p` | `--speech-pitch` | Speech pitch (0.5-2.0, default 1.0; formant voices 0.25-4.0) |
@@ -126,6 +128,8 @@ laprdus -l
 | | `--breathiness` | Breath 0-100: 0 a tense voice, 100 a whisper (default 50; formant voices) |
 | | `--roughness` | Roughness 0-100: 0 perfectly steady, above 50 a rasp (default 50; formant voices) |
 | | `--brightness` | Tone 0-100 (default 50; 0 dull, with softer s and š, 100 sharp) |
+| | `--bass` | Bass 0-100: below 200 Hz, -12 dB at 0, +12 dB at 100 (default 50 = the sound as it is) |
+| | `--treble` | Treble 0-100: above 4 kHz, -12 dB at 0, +12 dB at 100 (default 50 = the sound as it is) |
 | `-V` | `--speech-volume` | Volume (0.0-1.0, default 1.0) |
 | `-B` | `--volume-boost` | Louder speech through a peak limiter, for noisy places |
 | `-d` | `--numbers-digits` | Speak numbers as digits |

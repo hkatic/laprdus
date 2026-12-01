@@ -1,6 +1,6 @@
 //! Analysed recordings of a concatenative voice.
 //!
-//! The recorded voices (Josip, Vlado) are one recording per sound. Before
+//! The recorded voice (Josip) is one recording per sound. Before
 //! they can be joined, stretched or sung at another pitch, each recording is
 //! analysed once, when the voice is loaded:
 //!

@@ -59,12 +59,16 @@ import java.util.UUID
  * Screen for adding or editing a dictionary entry. The accent lexicon
  * ([DictionaryType.ACCENTS]) has a form of its own: the entry in the
  * engine's notation, its kind (word or verb), its language and a comment;
- * the engine's parser checks the entry before it is saved.
+ * the engine's parser checks the entry before it is saved. In the file of
+ * one language ([fileLanguage], `accents_sl.json`) the entry is of that
+ * language: the language is shown and cannot be changed (the engine refuses
+ * an entry of another language there).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DictionaryEditScreen(
     type: DictionaryType,
+    fileLanguage: String?,
     entry: DictionaryEntry?,
     onNavigateBack: () -> Unit,
     onSave: (DictionaryEntry) -> Unit,
@@ -81,7 +85,7 @@ fun DictionaryEditScreen(
     var caseSensitive by remember { mutableStateOf(entry?.caseSensitive ?: false) }
     var wholeWord by remember { mutableStateOf(entry?.wholeWord ?: true) }
     var verb by remember { mutableStateOf(entry?.verb ?: false) }
-    var language by remember { mutableStateOf(entry?.language ?: "") }
+    var language by remember { mutableStateOf(fileLanguage ?: entry?.language ?: "") }
 
     // Validation state
     var graphemeError by remember { mutableStateOf(false) }
@@ -168,6 +172,7 @@ fun DictionaryEditScreen(
                     },
                     language = language,
                     onLanguageChange = { language = it },
+                    languageFixed = fileLanguage != null,
                     comment = comment,
                     onCommentChange = { comment = it }
                 )
@@ -184,7 +189,7 @@ fun DictionaryEditScreen(
                             grapheme = text,
                             phoneme = "",
                             verb = verb,
-                            language = language,
+                            language = fileLanguage ?: language,
                             comment = comment.trim()
                         )
                         // The engine's own parser decides whether the entry
@@ -367,7 +372,8 @@ fun DictionaryEditScreen(
 
 /**
  * The fields of an accent lexicon entry: the entry text, its kind (word or
- * verb), its language and a comment, with a reminder of the notation.
+ * verb), its language (shown disabled when [languageFixed], the file's own)
+ * and a comment, with a reminder of the notation.
  */
 @Composable
 private fun AccentEntryForm(
@@ -378,6 +384,7 @@ private fun AccentEntryForm(
     onVerbChange: (Boolean) -> Unit,
     language: String,
     onLanguageChange: (String) -> Unit,
+    languageFixed: Boolean,
     comment: String,
     onCommentChange: (String) -> Unit
 ) {
@@ -408,7 +415,8 @@ private fun AccentEntryForm(
         selectLabel = stringResource(R.string.cd_dict_accent_language_dropdown_desc),
         options = (listOf("") + Language.ALL).map { it to accentLanguageName(it) },
         selected = language,
-        onSelected = onLanguageChange
+        onSelected = onLanguageChange,
+        enabled = !languageFixed
     )
 
     OutlinedTextField(
@@ -430,6 +438,8 @@ private fun AccentEntryForm(
 /**
  * A labeled dropdown announced to TalkBack as one control with its label
  * and current value (the same pattern as the dictionary type selector).
+ * Disabled ([enabled] false), it shows its value and TalkBack says it is
+ * disabled.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -438,7 +448,8 @@ private fun <T> AccentDropdown(
     selectLabel: String,
     options: List<Pair<T, String>>,
     selected: T,
-    onSelected: (T) -> Unit
+    onSelected: (T) -> Unit,
+    enabled: Boolean = true
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selectedLabel = options.firstOrNull { it.first == selected }?.second ?: ""
@@ -452,14 +463,15 @@ private fun <T> AccentDropdown(
                 stateDescription = selectedLabel
             }
             .clickable(
+                enabled = enabled,
                 role = Role.DropdownList,
                 onClickLabel = selectLabel
             ) { expanded = true },
         verticalAlignment = Alignment.CenterVertically
     ) {
         ExposedDropdownMenuBox(
-            expanded = expanded,
-            onExpandedChange = { expanded = it },
+            expanded = expanded && enabled,
+            onExpandedChange = { expanded = enabled && it },
             modifier = Modifier
                 .weight(1f)
                 .clearAndSetSemantics {}
@@ -468,6 +480,7 @@ private fun <T> AccentDropdown(
                 value = selectedLabel,
                 onValueChange = {},
                 readOnly = true,
+                enabled = enabled,
                 singleLine = true,
                 label = { Text(label) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
@@ -477,7 +490,7 @@ private fun <T> AccentDropdown(
                     .clearAndSetSemantics {}
             )
             ExposedDropdownMenu(
-                expanded = expanded,
+                expanded = expanded && enabled,
                 onDismissRequest = { expanded = false }
             ) {
                 options.forEach { (value, text) ->

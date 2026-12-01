@@ -115,22 +115,22 @@ final class LaprdusEngine: @unchecked Sendable {
     }
 
     /// Loads a voice from the bundle's resources and (re)loads the bundled
-    /// dictionaries, then layers the user dictionary on top.
+    /// dictionaries, then the user's, which come before them.
     func loadVoice(_ voiceID: String, dictionaries state: DictionaryState) throws {
         try queue.sync {
             try performLoadVoice(voiceID, dictionaries: state)
         }
     }
 
-    /// Reloads dictionaries when the user dictionary has changed since the last
-    /// load. Editing an entry in the app must take effect in the already
-    /// running speech extension, and appending alone cannot remove or amend an
-    /// entry, so a changed stamp reloads the voice to reset dictionary state
-    /// before re-applying the file.
+    /// Reloads the user's dictionaries when one of their files has changed,
+    /// appeared or disappeared since the last load. Editing an entry in the
+    /// app must take effect in the already running speech extension; the
+    /// engine replaces the user's entries loaded before, so the voice stays
+    /// as it is.
     func syncDictionaries(_ state: DictionaryState) {
         queue.sync {
-            guard state.stamp != appliedDictionaryStamp, let voiceID = currentVoiceID else { return }
-            try? performLoadVoice(voiceID, dictionaries: state)
+            guard state.stamp != appliedDictionaryStamp else { return }
+            performLoadUserDictionaries(state)
         }
     }
 
@@ -146,32 +146,24 @@ final class LaprdusEngine: @unchecked Sendable {
         // The engine accepts the ids of renamed voices and reports the
         // current one; the chosen language, if any, is kept by it.
         currentVoiceID = laprdus_get_current_voice(handle).map { String(cString: $0) } ?? voiceID
-        // set_voice may reinitialize the engine and drop dictionary state,
-        // so the bundled dictionaries are reloaded after every switch.
-        if let path = bundle.path(forResource: "internal", ofType: "json") {
-            _ = laprdus_load_dictionary(handle, path)
-        }
-        if let path = bundle.path(forResource: "spelling", ofType: "json") {
-            _ = laprdus_load_spelling_dictionary(handle, path)
-        }
-        if let path = bundle.path(forResource: "emoji", ofType: "json") {
-            _ = laprdus_load_emoji_dictionary(handle, path)
-        }
-        if let url = state.urls[.main] {
-            _ = laprdus_append_dictionary(handle, url.path)
-        }
-        if let url = state.urls[.spelling] {
-            _ = laprdus_append_spelling_dictionary(handle, url.path)
-        }
-        if let url = state.urls[.emoji] {
-            _ = laprdus_append_emoji_dictionary(handle, url.path)
-        }
-        // The accent lexicon of the formant voices replaces the previous one;
-        // without the file (or with user dictionaries off) it is removed.
-        if let url = state.accentLexiconURL {
-            _ = laprdus_load_accent_lexicon(handle, url.path)
+        // The bundled dictionaries are reloaded after every switch:
+        // internal.json, spelling.json and emoji.json of the resources, each
+        // with the files of single languages next to it (emoji_sl.json).
+        _ = laprdus_load_bundled_dictionaries(handle, resourcePath)
+        performLoadUserDictionaries(state)
+    }
+
+    /// The user's dictionaries of every type, for every language and for
+    /// each language (user.json, user_sl.json, accents.json, accents_hr.json),
+    /// replace those loaded before; the engine puts them before the bundled
+    /// ones, and the file of the language spoken before the one for every
+    /// language. With user dictionaries off, the bundled ones alone are used.
+    /// Must be called on `queue`.
+    private func performLoadUserDictionaries(_ state: DictionaryState) {
+        if let directory = state.directory {
+            _ = laprdus_load_user_dictionaries(handle, directory.path)
         } else {
-            laprdus_clear_accent_lexicon(handle)
+            laprdus_clear_user_dictionaries(handle)
         }
         appliedDictionaryStamp = state.stamp
     }
@@ -192,6 +184,8 @@ final class LaprdusEngine: @unchecked Sendable {
             _ = laprdus_set_breathiness(handle, Int32(max(0, min(settings.breathiness, 100))))
             _ = laprdus_set_roughness(handle, Int32(max(0, min(settings.roughness, 100))))
             _ = laprdus_set_brightness(handle, Int32(max(0, min(settings.brightness, 100))))
+            _ = laprdus_set_bass(handle, Int32(max(0, min(settings.bass, 100))))
+            _ = laprdus_set_treble(handle, Int32(max(0, min(settings.treble, 100))))
             _ = laprdus_set_sentence_pause(handle, UInt32(max(0, min(settings.sentencePause, 2000))))
             _ = laprdus_set_comma_pause(handle, UInt32(max(0, min(settings.commaPause, 2000))))
             _ = laprdus_set_newline_pause(handle, UInt32(max(0, min(settings.newlinePause, 2000))))

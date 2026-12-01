@@ -32,7 +32,7 @@ LaprdusTTS/
 │   │   ├── prosody/        # Utterance, intonation model (both kinds of voices)
 │   │   ├── formant/        # Formant voices: rules, Klatt synthesizer, singing
 │   │   ├── concatenative/  # Recorded voices: voice data, analysis, prosody, PSOLA
-│   │   └── audio/          # Volume boost, brightness tilt
+│   │   └── audio/          # Volume boost, brightness tilt, bass and treble
 │   └── platform/           # Platform-specific code
 │       ├── c_api/          # Public C API (crate laprdus-capi)
 │       │   └── include/laprdus/laprdus_api.h   # C API declarations
@@ -47,9 +47,8 @@ LaprdusTTS/
 │   └── windows/            # InnoSetup
 ├── data/                   # Data
 │   ├── hr/                 # Josip/*.wav, dictionary.json, spelling.json, emoji.json
-│   ├── sr/                 # Vlado/*.wav
 │   ├── sl/                 # emoji.json
-│   ├── voices/             # Generated voice .bin files (cargo xtask data)
+│   ├── voices/             # Generated voice .bin file, Josip.bin (cargo xtask data)
 │   └── dictionary/         # Generated: the dictionaries as the platforms ship them
 ├── tests/                  # Engine tests (formant.rs, recorded.rs, golden data)
 └── tools/                  # xtask/ (build steps), formant/ (generators, analysis), golden/
@@ -280,36 +279,39 @@ language it speaks is chosen again (`Engine::speaking_voice()`; the
 recordings stay loaded, a derived voice's base pitch does not apply to
 Zvonko). `Engine::language()` reports the language. The default voice is
 `voice::default_voice()` (`DEFAULT_VOICE_ID`) = `zvonko`, for every language and
-platform. The registry order below is part of the contract: code and saved
-settings rely on the index of the first five.
+platform. The registry order below is part of the contract: new voices are
+appended, and the index is the rank of a voice's SAPI5 token (see the SAPI5
+driver below). Vlado, the recorded voice at index 1 until 2026-12-01, was
+removed then (the maintainer: his recordings were of poor quality); the
+voices after Josip moved up by one, before any release had the ranks, and a
+saved `vlado` is Josip.
 
 | # | id | display_name | native | base | base_pitch | kind |
 |---|----|--------------|--------|------|-----------|------|
 | 0 | `josip` | Josip | hr-HR | - | 1.0 | recorded (Josip.bin) |
-| 1 | `vlado` | Vlado | sr-RS | - | 1.0 | recorded (Vlado.bin) |
-| 2 | `detence` | Detence | hr-HR | josip | 1.5 | derived, child |
-| 3 | `baba` | Baba | hr-HR | josip | 1.2 | derived, grandmother (Female, Senior) |
-| 4 | `djedo` | Đedo | sr-RS | vlado | 0.75 | derived, grandfather (Male, Senior) |
-| 5 | `zvonko` | Zvonko | hr-HR | - | 1.0 | formant (the default voice) |
-| 6 | `stojan` | Stojan | sr-RS | - | 1.0 | formant |
-| 7 | `mirsad` | Mirsad | bs-BA | - | 1.0 | formant |
-| 8 | `orguljas` | Orguljaš - Vila Velebita | hr-HR | zvonko | 1.0 | singing, pipe organ |
-| 9 | `dalmacija_klapa` | Dalmacija Klapa | hr-HR | zvonko | 1.0 | singing, klapa (*Vila Velebita*) |
-| 10 | `trubac` | Trubač - Kreće se lađa francuska | sr-RS | stojan | 1.0 | singing, trumpet |
-| 11 | `harmonikas` | Harmonikaš - Kreće se lađa francuska | sr-RS | stojan | 1.0 | singing, accordion |
-| 12 | `sevdalija` | Sevdalija - Kad ja pođoh na Bembašu | bs-BA | mirsad | 1.0 | singing, sevdah singer |
-| 13 | `sazlija` | Sazlija - Kad ja pođoh na Bembašu | bs-BA | mirsad | 1.0 | singing, saz |
-| 14 | `lika_velebit` | Lika Velebit | hr-HR | zvonko | 1.0 | singing, Zvonko's own voice (*Vila Velebita*) |
-| 15 | `solunac` | Solunac | sr-RS | stojan | 1.0 | singing, Stojan's own voice (*Kreće se lađa francuska*) |
-| 16 | `sarajevo_bembasa` | Sarajevo Bembaša | bs-BA | mirsad | 1.0 | singing, Mirsad's own voice (*Kad ja pođoh na Bembašu*) |
-| 17 | `becarac` | Bećarac | hr-HR | zvonko | 1.0 | singing, Zvonko's own voice, the bećarac tune |
+| 1 | `detence` | Detence | hr-HR | josip | 1.5 | derived, child |
+| 2 | `baba` | Baba | hr-HR | josip | 1.2 | derived, grandmother (Female, Senior) |
+| 3 | `djedo` | Đedo | sr-RS | josip | 0.75 | derived, grandfather (Male, Senior; made of Vlado's recordings until 2026-12-01) |
+| 4 | `zvonko` | Zvonko | hr-HR | - | 1.0 | formant (the default voice) |
+| 5 | `stojan` | Stojan | sr-RS | - | 1.0 | formant |
+| 6 | `mirsad` | Mirsad | bs-BA | - | 1.0 | formant |
+| 7 | `orguljas` | Orguljaš - Vila Velebita | hr-HR | zvonko | 1.0 | singing, pipe organ |
+| 8 | `dalmacija_klapa` | Dalmacija Klapa | hr-HR | zvonko | 1.0 | singing, klapa (*Vila Velebita*) |
+| 9 | `trubac` | Trubač - Kreće se lađa francuska | sr-RS | stojan | 1.0 | singing, trumpet |
+| 10 | `harmonikas` | Harmonikaš - Kreće se lađa francuska | sr-RS | stojan | 1.0 | singing, accordion |
+| 11 | `sevdalija` | Sevdalija - Kad ja pođoh na Bembašu | bs-BA | mirsad | 1.0 | singing, sevdah singer |
+| 12 | `sazlija` | Sazlija - Kad ja pođoh na Bembašu | bs-BA | mirsad | 1.0 | singing, saz |
+| 13 | `lika_velebit` | Lika Velebit | hr-HR | zvonko | 1.0 | singing, Zvonko's own voice (*Vila Velebita*) |
+| 14 | `solunac` | Solunac | sr-RS | stojan | 1.0 | singing, Stojan's own voice (*Kreće se lađa francuska*) |
+| 15 | `sarajevo_bembasa` | Sarajevo Bembaša | bs-BA | mirsad | 1.0 | singing, Mirsad's own voice (*Kad ja pođoh na Bembašu*) |
+| 16 | `becarac` | Bećarac | hr-HR | zvonko | 1.0 | singing, Zvonko's own voice, the bećarac tune |
 
-Recorded voices (0-4) need `Josip.bin` / `Vlado.bin` and accept speed and
-user pitch 0.5-2.0; formant voices (5-17) need no data file and accept
+Recorded voices (0-3) need `Josip.bin` and accept speed and
+user pitch 0.5-2.0; formant voices (4-16) need no data file and accept
 0.25-4.0. Tell the kinds apart by the fields, not by id sets: `data_filename`
-is NULL for formant voices, `base_voice_id` is NULL for josip, vlado,
+is NULL for formant voices, `base_voice_id` is NULL for josip,
 zvonko, stojan and mirsad; a singing preset has a base voice and no data
-file (or simply index >= 8). See `docs/formant.md` for the formant voices
+file (or simply index >= 7). See `docs/formant.md` for the formant voices
 and "Singing presets" there for the presets.
 
 **Ids** are plain ASCII without diacritics on purpose (dj for đ, c for č/ć,
@@ -326,6 +328,7 @@ saved id against the voice list should normalize it first.
 
 | old id | id |
 |--------|----|
+| `vlado` | `josip` (Vlado was removed on 2026-12-01) |
 | `djed` | `djedo` |
 | `dijete` | `detence` |
 | `baka` | `baba` |
@@ -364,11 +367,49 @@ in `src/common/language.rs`; `Language::parse()` parses tags and names):
 
 ### 2.6 Dictionary System (`src/common/dictionary/`)
 
-Three dictionary types for text transformation. The sources are per
-language (`data/hr/dictionary.json`, `spelling.json`, `emoji.json`,
-`data/sl/emoji.json`); `cargo xtask data` stages them in `data/dictionary/`
-under the names the platforms ship (`internal.json`, `spelling.json`,
-`emoji.json`, `emoji_sl.json`), which is a build product and not checked in.
+Three dictionary types for text transformation, plus the user's accent
+lexicon. The sources are per language: `data/hr/dictionary.json`,
+`spelling.json` and `emoji.json` are the dictionaries for every language,
+and a language's own `data/<code>/dictionary.json`, `spelling.json` and
+`emoji.json` (today only `data/sl/emoji.json`) are used while it is spoken.
+`cargo xtask data` stages them in `data/dictionary/` under the names the
+platforms ship (`internal.json`, `spelling.json`, `emoji.json`, and
+`internal_<code>.json`, `spelling_<code>.json`, `emoji_<code>.json`), which
+is a build product and not checked in.
+
+**Dictionaries by language (2026-12-01).** Every kind (pronunciation,
+spelling, emoji, accents) has a file for every language and may have one for
+each language, the bundled and the user's alike: the user's `user.json` and
+`user_sl.json`, `spelling.json` and `spelling_hr.json`, `emoji.json` and
+`emoji_sr.json`, `accents.json` and `accents_bs.json` in the configuration
+directory (`%APPDATA%\Laprdus`, `~/.config/Laprdus`). Each dictionary of the
+engine is a `Layered` one (`src/common/dictionary/mod.rs`, with `Kind` and
+`language_file()`): while a language is spoken its own layer comes before
+the one for every language, and the user's layers before the bundled ones.
+Pronunciation: user-language, user-global, bundled-language, bundled-global;
+the rules apply one after another and the first that matches a stretch of
+text changes it, so a user's entry wins over a bundled one for the same text
+(the maintainer's decision; until then the bundled ones ran first, and such
+a user entry never applied). Emoji: the same four layers (the longest
+sequence any layer knows). Spelling: user-language, user-global, the
+language's own names (Slovenian), bundled-language, bundled-global. Accents:
+an entry of `accents_<code>.json` is of that language without saying so, one
+there naming another language is refused (the report names the file), and
+the language's file wins over `accents.json` for the same word or verb
+(`UserLexicon::parse_files()`).
+
+`Engine::load_bundled_dictionaries(dir)` / `load_bundled_dictionaries_with(read)`
+load `internal.json` (or the `dictionary.json` of an installation of an
+earlier version), `spelling.json` and `emoji.json` with their `_<code>`
+siblings and replace the bundled layers; `Engine::load_user_dictionaries(&UserConfig)`
+(nothing while `dictionaries.user_enabled` is off),
+`load_user_dictionaries_from(dir)` / `load_user_dictionaries_with(read)` and
+`clear_user_dictionaries()` handle the user's; `load_dictionary_file(path)`
+and the spelling and emoji loaders take the siblings next to the file.
+`UserConfig::dictionary_files()`, `files()` and `modified_times()` (a `Vec`
+over every file) let a host see a language's dictionary appear, change or
+go. C API: `laprdus_load_bundled_dictionaries()`,
+`laprdus_load_user_dictionaries()`, `laprdus_clear_user_dictionaries()`.
 
 **Pronunciation Dictionary (`data/dictionary/internal.json`):**
 ```json
@@ -504,8 +545,13 @@ void laprdus_destroy(LaprdusHandle handle);
 
 // Initialization
 LaprdusError laprdus_set_voice(handle, voice_id, data_directory);  // old ids accepted
-LaprdusError laprdus_load_dictionary(handle, path);
+LaprdusError laprdus_load_dictionary(handle, path);                // with internal_sl.json etc. next to it
 const char* laprdus_get_default_voice(void);                       // "zvonko"
+
+// Dictionaries in layers (2026-12-01)
+LaprdusError laprdus_load_bundled_dictionaries(handle, directory); // internal.json, spelling.json, emoji.json and their _<code> siblings
+LaprdusError laprdus_load_user_dictionaries(handle, directory);    // every kind and language; NULL = the configuration directory
+void laprdus_clear_user_dictionaries(handle);
 
 // Voices by language (2026-12-01)
 const char* laprdus_get_voice_name(voice_id, language);            // "Krešimir" for ("stojan", "hr"); NULL where not spoken
@@ -538,6 +584,8 @@ LaprdusError laprdus_set_head_size(handle, value);          // voice quality, 0 
 LaprdusError laprdus_set_breathiness(handle, value);        // (int laprdus_get_head_size(handle) and the like read them)
 LaprdusError laprdus_set_roughness(handle, value);
 LaprdusError laprdus_set_brightness(handle, value);
+LaprdusError laprdus_set_bass(handle, value);               // 0 .. 100, 50 = the sound as it is: a shelf below 200 Hz, -12 .. +12 dB
+LaprdusError laprdus_set_treble(handle, value);             // the same above 4 kHz (int laprdus_get_bass(handle), laprdus_get_treble(handle))
 float laprdus_get_nominal_wpm(voice_id);                    // words/min at speed 1.0 (Zvonko: 175)
 ```
 
@@ -579,7 +627,8 @@ VoiceOver puts in the request's `<prosody volume>`, in dB).
 
 **Volume boost** (`VoiceParams::volume_boost`, `laprdus_set_volume_boost()`,
 `speech.volume_boost` in settings.json, key `volume_boost` on Android and
-Apple, CLI `-B`): louder speech for a phone's earpiece in traffic, after the amplified speech volume of phone systems. Both renderers drive the clause through
+Apple, CLI `-B`; in NVDA the add-on's own "Volume boost" checkbox, taken from
+settings.json once): louder speech for a phone's earpiece in traffic, after the amplified speech volume of phone systems. Both renderers drive the clause through
 `src/common/audio/boost.rs` before the volume is applied: a gain of
 `VOLUME_BOOST_GAIN` (5.0, +14 dB), then a lookahead peak limiter (5 ms
 lookahead, a 20 ms hold, a 50 ms release) with its ceiling
@@ -593,8 +642,9 @@ syllable stays a scaled copy of the plain one; the tanh soft clipper above
 `VOLUME_BOOST_KNEE` 0.9 is a safety net the ceiling keeps idle, and the
 renderers apply no knee of their own after the boost (the recorded voices'
 plain output goes through the same limiter at unity gain after the volume,
-its ceiling at their 0.9 knee, since at full volume Vlado and Đedo drove the
-knee into heavy distortion; see `docs/concatenative.md`). In boost mode two more
+its ceiling at their 0.9 knee, since at full volume Vlado and Đedo, then
+made of Vlado's recordings, drove the knee into heavy distortion; see
+`docs/concatenative.md`). In boost mode two more
 things happen, since the listening of 7 November 2026 on a phone at full
 volume: the gain may rise at most `VOLUME_BOOST_MAX_LIFT_DB` (2 dB; 6 for a
 day, which still let the bursts of k, t and p come 4 dB closer to the vowels)
@@ -670,6 +720,24 @@ per clause, so a change is heard with the next utterance. Tests: the voice quali
 `tests/formant.rs`, `head_size_and_brightness_shape_the_recorded_voices` in
 `tests/recorded.rs`, `test_voice_quality` in `tests/nvda/test_driver.py`.
 
+**Bass and treble** (2026-12-01; `VoiceParams::bass`, `treble`, integers
+0-100, default 50; `laprdus_set_bass()`, `laprdus_set_treble()` and their
+getters; `speech.bass`, `speech.treble` in settings.json; keys `bass`,
+`treble` on Android and Apple; CLI `--bass`, `--treble PERCENT`): a low shelf
+at 200 Hz and a high shelf at 4 kHz (the Audio EQ Cookbook's, slope 1) on
+the whole output of every voice, from -12 dB at 0 to +12 dB at 100
+(`tone_db()` in `src/common/params.rs`, `shape_tone()` in
+`src/common/audio/tone.rs`). At 50 no filter runs, so the defaults are the
+output before them sample for sample. The shelves run after the brightness
+tilt and before the limiter that holds what they raise (the recorded voices:
+after their hiss hold in the plain output, before the boost in boost mode),
+so a raised shelf is limited, not clipped. Under NVDA they are the add-on's
+own `bass` and `treble` sliders; the Configurator's two (in its "Voice
+quality..." dialog) are for SAPI5. Tests:
+`bass_and_treble_shape_every_voice_and_50_leaves_it_alone` in
+`tests/formant.rs`, `bass_and_treble_shape_the_recorded_voices` in
+`tests/recorded.rs`, the unit tests of `audio/tone.rs`.
+
 **Thread Safety:**
 - The last error message is kept with the handle; strings handed to the caller are held per thread
 - A handle must not be used from two threads at once
@@ -698,14 +766,18 @@ One voice token for every voice in every language it speaks (since
 2026-12-01; four language tokens "Laprdus Croatian" ... before, one per
 voice before that), named "Laprdus <name> - <language>": "Laprdus Zvonko -
 Croatian", "Laprdus Krešimir - Croatian", "Laprdus Boštjan - Slovenian",
-"Laprdus Đedo - Serbian"; 18 in Croatian, Serbian and Bosnian, 13 in
-Slovenian, 67 in all. `DllRegisterServer` writes them (`src/tokens.rs`),
+"Laprdus Đedo - Serbian"; 17 in Croatian, Serbian and Bosnian, 13 in
+Slovenian, 64 in all. `DllRegisterServer` writes them (`src/tokens.rs`),
 in the registry view of its own architecture, after removing every other
 token of the class; `DllUnregisterServer` removes them; the installer
 registers both libraries (`regserver`). A token's key is
 `Laprdus_<language number><rank>_<code>_<id>` (`Laprdus_100_hr_zvonko`,
-`Laprdus_107_hr_stojan`), the default voice ranked first in its language
-and marked `VendorPreferred`; hosts save the key, so the scheme stays.
+`Laprdus_106_hr_stojan`, `Laprdus_204_sr_djedo`), the rank being the
+voice's registry index plus one and the default voice ranked 0, first in its
+language, and marked `VendorPreferred`; hosts save the key, so the scheme
+stays. (The ranks after Josip moved up by one when Vlado was removed on
+2026-12-01, before any release had them: Stojan in Croatian was
+`Laprdus_107_hr_stojan`.)
 Each token has `VoiceId` and `Language`, and `Attributes` with `Name`, the
 LCID, `Gender`, `Age` (Baba Female Senior, Detence Child, Đedo Senior)
 and `Vendor` Laprdus. The token chooses the voice and the language; a
@@ -728,10 +800,12 @@ Python-based synthesizer driver for NVDA screen reader.
 **Features:**
 - NVDA's rate and pitch sliders scale `speech.speed` and `speech.pitch` from settings.json (unless forced); rate boost multiplies every slider position by 3 through the engine's acceleration (`speech.acceleration` is not used), as other synthesizers' rate boost does
 - NVDA's inflection slider sets the inflection level (0-100 → 0.0-1.0) and keeps inflection enabled; `speech.inflection` and `speech.inflection_level` from settings.json are not used under NVDA
-- A separate **Language** setting (NVDA's standard `LanguageSetting`: hr, sr, bs, sl; default from NVDA's UI language, else hr); the voice list shows the voices of that language under their names in it (`laprdus_get_voice_name`; 18 in hr, sr, bs, 13 in sl) and is renewed at once in an open voice settings panel and the settings ring when the language changes; a language the voice does not speak switches it to `zvonko`, the default voice. NVDA's automatic language switching (`LangChangeCommand`) switches among hr/sr/bs/sl and ignores other languages; a stretch the voice does not speak is spoken by Zvonko
+- A separate **Language** setting (NVDA's standard `LanguageSetting`: hr, sr, bs, sl; default from NVDA's UI language, else hr); the voice list shows the voices of that language under their names in it (`laprdus_get_voice_name`; 17 in hr, sr, bs, 13 in sl) and is renewed at once in an open voice settings panel and the settings ring when the language changes; a language the voice does not speak switches it to `zvonko`, the default voice. NVDA's automatic language switching (`LangChangeCommand`) switches among hr/sr/bs/sl and ignores other languages; a stretch the voice does not speak is spoken by Zvonko
+- NVDA's own voice settings (`_createCustomSettings()`), after the volume: "Volume boost", the four voice quality sliders, "Bass" and "Treble" (all in the synth settings ring too), then "Spell letters by their sounds", "Speak numbers digit by digit", the pauses after a sentence, after a comma and at a new line (0-2000 ms) and "Spelling speed"; saved by NVDA per profile. The volume boost and the reading settings are taken from settings.json once, the first time NVDA has no saved value of each (`_seedSettingsOnce()`, the ids taken listed under `takenFromSettingsFile` of NVDA's `speech.laprdus` section); after that the Configurator's values of these apply to SAPI5 only, like its voice quality, bass, treble and inflection settings
 - Character mode for spelling
-- Shared settings with SAPI5 via settings.json
-- Croatian/Serbian translations
+- Shared with SAPI5 via settings.json: the force switches, the Laprdus rate, pitch and volume, emoji reading, the spelling pause and whether the user dictionaries apply
+- The bundled and the user's dictionaries of every kind and language loaded through the engine (`laprdus_load_bundled_dictionaries()`, `laprdus_load_user_dictionaries()`), the user's before the bundled ones; any JSON file of `%APPDATA%\Laprdus` that changes, appears or goes is read before the next utterance (`_configFileTimes()`)
+- Croatian, Serbian and Slovenian translations
 
 **NVDA API Compatibility:**
 - Minimum: NVDA 2019.3
@@ -790,7 +864,7 @@ service sets a request's rate and pitch and synthesizes.
 - Implements `TextToSpeechService`
 - Hilt dependency injection
 - Jetpack Compose settings UI
-- Offers every voice for each locale it speaks: 67 system voices named `<id>-<lang>` (`zvonko-sr`; the recorded voices have no `-sl`). The requested locale sets the engine language (`Engine::set_language()` through the JNI library), the voice stays the one configured in the app (Zvonko speaks for it in a language it does not speak), and the default voice is `zvonko`. The settings screen lists the voices of the language spoken under their names in it (`VoiceInfo.names`). The app has a Language setting for its in-app playback; "Force language" means: ignore the requested language and speak the one chosen in Laprdus settings
+- Offers every voice for each locale it speaks: 64 system voices named `<id>-<lang>` (`zvonko-sr`; the recorded voices have no `-sl`). The requested locale sets the engine language (`Engine::set_language()` through the JNI library), the voice stays the one configured in the app (Zvonko speaks for it in a language it does not speak), and the default voice is `zvonko`. The settings screen lists the voices of the language spoken under their names in it (`VoiceInfo.names`). The app has a Language setting for its in-app playback; "Force language" means: ignore the requested language and speak the one chosen in Laprdus settings
 
 **Build Requirements:**
 - The Rust toolchain with the four Android targets, cargo-ndk and the NDK (the linker); Gradle's `buildNativeLibrary` task runs `cargo ndk ... build --release -p laprdus-android`, so the library is optimized in debug builds of the app too
@@ -832,7 +906,7 @@ the Android app its Gradle build, the Apple app its Xcode project.
 
 | Step | Description |
 |------|-------------|
-| `cargo xtask data` | Pack the recordings into `data/voices/*.bin` and stage the dictionaries in `data/dictionary/` (`--key HEX` or `LAPRDUS_PHONEME_KEY` packs the voice files with a key) |
+| `cargo xtask data` | Pack the recordings into `data/voices/*.bin` (now only `Josip.bin`) and stage the dictionaries in `data/dictionary/`, removing any `.bin` or `.json` there it did not write (the `Vlado.bin` of a build before 2026-12-01, a dictionary staged on another branch), since `install` and the Android app ship every file of the two folders (`--key HEX` or `LAPRDUS_PHONEME_KEY` packs the voice files with a key) |
 | `cargo xtask windows` | SAPI5 DLLs, `laprdus.exe` and `laprdgui.exe` (the configuration GUI) for x64 and x86, staged in `dist/windows-x64/` and `dist/windows-x86/` |
 | `cargo xtask windows-legacy` | The same programs for Windows 7 SP1, 8 and 8.1 (nightly toolchain, `-Zbuild-std`), staged in `dist/windows-legacy-x64/` and `dist/windows-legacy-x86/`; see `src/platform/windows/legacy/README.md` |
 | `cargo xtask build` | Linux, macOS: the CLI, the C API library and on Linux the Speech Dispatcher module (runs `data` first) |
@@ -846,7 +920,7 @@ the Android app its Gradle build, the Apple app its Xcode project.
 ### 5.3 Build Order
 
 1. **Voice data** packed from `data/<language>/<Voice>/*.wav` (`cargo xtask data`; the packer is `pack()` in `src/common/concatenative/voice_data.rs`)
-2. **Voice data and dictionaries** land in `data/voices/` and `data/dictionary/` for all platforms
+2. **Voice data and dictionaries** land in `data/voices/` and `data/dictionary/` for all platforms. A file no longer staged leaves every package too (since Vlado was removed on 2026-12-01): `cargo xtask data` removes it from the two folders, the NVDA add-on's SCons build deletes a voice or dictionary it no longer carries from the add-on's folder before packing, the Android Gradle tasks `copyVoiceData` and `copyDictionaries` are `Sync` tasks, which prune the assets (`generateVoiceData` takes every `data/<language>/` folder as its input), and the installer deletes `{app}\voices\Vlado.bin` on upgrade. Every staged dictionary ships (since 2026-12-01, the dictionaries of single languages): the installer deletes `{app}\dictionaries\*.json` and installs every `data\dictionary\*.json` (the pronunciation dictionary as `internal.json`; it was `dictionary.json`), the NVDA add-on carries the three for every language and every staged `*_*.json`, and `cargo xtask install` every staged JSON
 3. **Platform-specific builds** proceed with dependencies (`cargo xtask build`, `install`, `dist` and the Android Gradle build run step 1 themselves)
 
 ### 5.4 Building
@@ -958,8 +1032,8 @@ $synth.Speak("Dobar dan!")
 **Linux CLI:**
 ```bash
 laprdus "Dobar dan!"                       # Zvonko, Croatian
-laprdus -v vlado -r 1.5 "Zdravo svete!"    # Vlado in its native Serbian
-laprdus -v vlado -L hr "Dobar dan svima!"  # Vlado speaking Croatian
+laprdus -v djedo -r 1.5 "Zdravo svete!"    # Đedo in his native Serbian
+laprdus -v djedo -L hr "Dobar dan svima!"  # Đedo speaking Croatian
 laprdus -L bs "Dobar dan!"                 # Zvonko speaking Bosnian
 laprdus -l                                 # every voice with its native language
 laprdus -o output.wav "Test"

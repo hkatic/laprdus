@@ -7,6 +7,7 @@ import com.hrvojekatic.laprdus.data.migration.MigrationResult
 import com.hrvojekatic.laprdus.data.migration.SimulatedMigrationCrashException
 import com.hrvojekatic.laprdus.data.storage.LaprdusStorage
 import com.hrvojekatic.laprdus.data.storage.StorageLogger
+import com.hrvojekatic.laprdus.tts.Language
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -21,7 +22,11 @@ import java.io.File
 import java.util.UUID
 
 /**
- * Types of user dictionaries supported by Laprdus.
+ * Types of user dictionaries supported by Laprdus. Each type has a file for
+ * every language ([fileName]) and one for each language
+ * ([fileName] of a language: `user_sl.json`), the names the engine loads
+ * (since 2026-12-01). While a language is spoken, the engine takes the
+ * entries of its own file before those of the file for every language.
  */
 enum class DictionaryType(val fileName: String) {
     /** Main pronunciation dictionary (user.json) */
@@ -35,8 +40,19 @@ enum class DictionaryType(val fileName: String) {
      * engine's built-in lexicon (accents.json). Its entries are words or
      * verbs, not replacements; see [DictionaryEntry.verb]. The engine loads
      * the file under the same name ([LaprdusStorage.ACCENT_LEXICON_FILE_NAME]).
+     * The entries of a language's file (`accents_sl.json`) are of that
+     * language; the engine refuses one that names another.
      */
-    ACCENTS(LaprdusStorage.ACCENT_LEXICON_FILE_NAME)
+    ACCENTS(LaprdusStorage.ACCENT_LEXICON_FILE_NAME);
+
+    /**
+     * The file of this type for one language ("hr", "sr", "bs" or "sl"):
+     * `user.json` and "sl" give `user_sl.json`. Null is the file for every
+     * language, [fileName] itself.
+     */
+    fun fileName(language: String?): String =
+        if (language == null) fileName
+        else "${fileName.substringBeforeLast('.')}_$language.${fileName.substringAfterLast('.')}"
 }
 
 /**
@@ -61,7 +77,11 @@ data class DictionaryEntry(
      * (`kontr'o:l*`, `sign'a:l|a|u|om`).
      */
     val verb: Boolean = false,
-    /** Accent lexicon only: "hr", "sr", "bs", "sl" or "pl" limits the entry to one language; "" is every language. */
+    /**
+     * Accent lexicon only: "hr", "sr", "bs", "sl" or "pl" limits the entry to
+     * one language; "" is every language (in the file of one language: that
+     * language).
+     */
     val language: String = ""
 )
 
@@ -78,6 +98,10 @@ data class DictionaryEntry(
  * Writes are atomic (temp file + rename) because the TTS service reads
  * `user.json` on its synthesis thread while the UI edits it, and all
  * operations are serialized by a mutex.
+ *
+ * The repository edits one file at a time: the one of the type and language
+ * last given to [loadDictionary] (a null language is the file for every
+ * language, `user.json`; "sl" is `user_sl.json`).
  */
 class DictionaryRepository internal constructor(
     private val dictionaryDir: File,
@@ -123,10 +147,16 @@ class DictionaryRepository internal constructor(
     @Volatile
     private var currentType: DictionaryType = DictionaryType.MAIN
 
+    /** The language of the file being edited, or null for the file for every language. */
+    @Volatile
+    private var currentLanguage: String? = null
+
     /**
-     * Get the file for a dictionary type.
+     * Get the file for a dictionary type, for every language (null) or for
+     * one language.
      */
-    internal fun getDictionaryFile(type: DictionaryType): File = File(dictionaryDir, type.fileName)
+    internal fun getDictionaryFile(type: DictionaryType, language: String? = null): File =
+        File(dictionaryDir, type.fileName(language))
 
     /**
      * Runs the legacy-storage migration if it is still pending. Never throws
@@ -152,16 +182,23 @@ class DictionaryRepository internal constructor(
     }
 
     /**
-     * Load a dictionary from file.
+     * Load a dictionary from file; later saves and deletions go to the same
+     * file.
      * @param type The type of dictionary to load
+     * @param language "hr", "sr", "bs" or "sl" for the file of that language
+     *   (`user_sl.json`), null for the file for every language (`user.json`)
      * @return Result containing the list of entries or an error
      */
-    suspend fun loadDictionary(type: DictionaryType): Result<List<DictionaryEntry>> =
+    suspend fun loadDictionary(type: DictionaryType, language: String? = null): Result<List<DictionaryEntry>> =
         withContext(Dispatchers.IO) {
             mutex.withLock {
+                if (language != null && !Language.isValid(language)) {
+                    return@withLock Result.failure(IllegalArgumentException("Unknown language: $language"))
+                }
                 currentType = type
+                currentLanguage = language
                 ensureMigrated()
-                val file = getDictionaryFile(type)
+                val file = getDictionaryFile(type, language)
 
                 if (!file.exists()) {
                     _entries.value = emptyList()
@@ -176,7 +213,7 @@ class DictionaryRepository internal constructor(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    logger.warn("Failed to load dictionary ${type.fileName}", e)
+                    logger.warn("Failed to load dictionary ${file.name}", e)
                     _entries.value = emptyList()
                     Result.failure(e)
                 }
@@ -203,7 +240,7 @@ class DictionaryRepository internal constructor(
                     current.add(entry)
                 }
 
-                saveDictionary(currentType, current)
+                saveDictionary(currentType, currentLanguage, current)
                 _entries.value = current
                 Result.success(Unit)
             } catch (e: CancellationException) {
@@ -225,7 +262,7 @@ class DictionaryRepository internal constructor(
             try {
                 ensureMigrated()
                 val current = _entries.value.filterNot { it.id == entryId }
-                saveDictionary(currentType, current)
+                saveDictionary(currentType, currentLanguage, current)
                 _entries.value = current
                 Result.success(Unit)
             } catch (e: CancellationException) {
@@ -243,10 +280,16 @@ class DictionaryRepository internal constructor(
     fun getCurrentType(): DictionaryType = currentType
 
     /**
+     * The language of the current dictionary file ("hr", "sr", "bs" or
+     * "sl"), or null for the file for every language.
+     */
+    fun getCurrentLanguage(): String? = currentLanguage
+
+    /**
      * Save dictionary entries to file atomically.
      */
-    private fun saveDictionary(type: DictionaryType, entries: List<DictionaryEntry>) {
-        AtomicFiles.writeTextAtomically(getDictionaryFile(type), DictionaryJson.generate(entries, type))
+    private fun saveDictionary(type: DictionaryType, language: String?, entries: List<DictionaryEntry>) {
+        AtomicFiles.writeTextAtomically(getDictionaryFile(type, language), DictionaryJson.generate(entries, type))
         _changes.update { it + 1 }
     }
 }

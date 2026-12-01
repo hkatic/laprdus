@@ -54,6 +54,9 @@ data class SettingsUiState(
     val breathiness: Int = SettingsRepository.DEFAULT_BREATHINESS,
     val roughness: Int = SettingsRepository.DEFAULT_ROUGHNESS,
     val brightness: Int = SettingsRepository.DEFAULT_BRIGHTNESS,
+    /** Bass and treble, 0-100 each, 50 = the sound as it is. */
+    val bass: Int = SettingsRepository.DEFAULT_BASS,
+    val treble: Int = SettingsRepository.DEFAULT_TREBLE,
     /** Words per minute of the selected voice at speed 1.0 and acceleration 1.0. */
     val nominalWpm: Float = 0f,
     val sentencePause: Int = SettingsRepository.DEFAULT_SENTENCE_PAUSE,
@@ -98,6 +101,8 @@ interface SettingsActions {
     fun setBreathiness(value: Int)
     fun setRoughness(value: Int)
     fun setBrightness(value: Int)
+    fun setBass(value: Int)
+    fun setTreble(value: Int)
     fun setSentencePause(pauseMs: Int)
     fun setCommaPause(pauseMs: Int)
     fun setNewlinePause(pauseMs: Int)
@@ -215,6 +220,8 @@ class SettingsViewModel @Inject constructor(
                             breathiness = saved.breathiness,
                             roughness = saved.roughness,
                             brightness = saved.brightness,
+                            bass = saved.bass,
+                            treble = saved.treble,
                             nominalWpm = wpm,
                             sentencePause = saved.sentencePause,
                             commaPause = saved.commaPause,
@@ -379,6 +386,16 @@ class SettingsViewModel @Inject constructor(
     override fun setBrightness(value: Int) {
         val v = value.coerceIn(SettingsRepository.VOICE_QUALITY_RANGE)
         save({ it.copy(brightness = v) }) { it.setBrightness(v) }
+    }
+
+    override fun setBass(value: Int) {
+        val v = value.coerceIn(SettingsRepository.VOICE_QUALITY_RANGE)
+        save({ it.copy(bass = v) }) { it.setBass(v) }
+    }
+
+    override fun setTreble(value: Int) {
+        val v = value.coerceIn(SettingsRepository.VOICE_QUALITY_RANGE)
+        save({ it.copy(treble = v) }) { it.setTreble(v) }
     }
 
     // ==========================================================================

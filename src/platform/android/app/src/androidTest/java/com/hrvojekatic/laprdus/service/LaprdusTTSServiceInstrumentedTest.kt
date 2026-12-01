@@ -44,9 +44,8 @@ class LaprdusTTSServiceInstrumentedTest {
         assertNotNull("voices/Josip.bin should be available in assets", josipAsset)
         josipAsset.close()
 
-        val vladoAsset = assetManager.open("voices/Vlado.bin")
-        assertNotNull("voices/Vlado.bin should be available in assets", vladoAsset)
-        vladoAsset.close()
+        // Vlado was removed on 2026-12-01: his file is not in the APK
+        assertFalse("voices/Vlado.bin should be gone", "Vlado.bin" in (assetManager.list("voices") ?: emptyArray()))
     }
 
     @Test
@@ -102,9 +101,9 @@ class LaprdusTTSServiceInstrumentedTest {
         val tts = com.hrvojekatic.laprdus.tts.LaprdusTTS.app
         val voices = tts.getAllVoices()
 
-        // The 18 voices of the registry, in its order
+        // The 17 voices of the registry, in its order
         val expected = listOf(
-            "josip", "vlado", "detence", "baba", "djedo",
+            "josip", "detence", "baba", "djedo",
             "zvonko", "stojan", "mirsad",
             "orguljas", "dalmacija_klapa", "trubac", "harmonikas", "sevdalija", "sazlija",
             "lika_velebit", "solunac", "sarajevo_bembasa", "becarac"
@@ -131,7 +130,7 @@ class LaprdusTTSServiceInstrumentedTest {
         assertFalse(byId.getValue("zvonko").isSingingVoice)
         assertTrue(byId.getValue("becarac").isSingingVoice)
         assertEquals("zvonko", byId.getValue("becarac").baseVoiceId)
-        assertEquals("vlado", byId.getValue("djedo").baseVoiceId)
+        assertEquals("josip", byId.getValue("djedo").baseVoiceId)
         assertEquals("sr", byId.getValue("djedo").nativeLanguage)
         assertEquals("bs", byId.getValue("mirsad").nativeLanguage)
     }
@@ -143,6 +142,8 @@ class LaprdusTTSServiceInstrumentedTest {
         assertEquals("djedo", tts.currentVoiceId)
         assertTrue(tts.setVoice("pjevac", context.assets))
         assertEquals("lika_velebit", tts.currentVoiceId)
+        assertTrue(tts.setVoice("vlado", context.assets))
+        assertEquals("josip", tts.currentVoiceId)
         assertTrue(tts.setVoice("zvonko", context.assets))
         assertEquals("zvonko", tts.currentVoiceId)
     }
@@ -155,7 +156,7 @@ class LaprdusTTSServiceInstrumentedTest {
             tts.setLanguage(null)
             assertTrue(tts.setVoice("josip", context.assets))
             assertEquals("hr", tts.spokenLanguage)
-            assertTrue(tts.setVoice("vlado", context.assets))
+            assertTrue(tts.setVoice("djedo", context.assets))
             assertEquals("sr", tts.spokenLanguage)
             assertTrue(tts.setVoice("mirsad", context.assets))
             assertEquals("bs", tts.spokenLanguage)

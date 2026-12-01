@@ -81,13 +81,13 @@ class EngineRuntimeTest {
 
     @Test
     fun `requested voice loads without fallback`() {
-        val engine = FakeSpeechEngine("zvonko", "vlado")
+        val engine = FakeSpeechEngine("zvonko", "stojan")
         val runtime = runtime(engine)
 
-        val result = runtime.ensureReady("vlado")
+        val result = runtime.ensureReady("stojan")
 
-        assertEquals(EngineRuntime.ReadyResult.Ready("vlado", usedFallback = false), result)
-        assertEquals(listOf("vlado"), engine.calls)
+        assertEquals(EngineRuntime.ReadyResult.Ready("stojan", usedFallback = false), result)
+        assertEquals(listOf("stojan"), engine.calls)
         assertFalse("a successful load must not create the crash marker", markerFile.exists())
     }
 
@@ -96,10 +96,10 @@ class EngineRuntimeTest {
         val engine = FakeSpeechEngine("zvonko")
         val runtime = runtime(engine)
 
-        val result = runtime.ensureReady("vlado")
+        val result = runtime.ensureReady("stojan")
 
         assertEquals(EngineRuntime.ReadyResult.Ready("zvonko", usedFallback = true), result)
-        assertEquals(listOf("vlado", "zvonko"), engine.calls)
+        assertEquals(listOf("stojan", "zvonko"), engine.calls)
         assertFalse("falling back is not fatal and must not touch the marker", markerFile.exists())
     }
 
@@ -115,13 +115,13 @@ class EngineRuntimeTest {
 
     @Test
     fun `custom fallback voice id is honoured`() {
-        val engine = FakeSpeechEngine("vlado")
-        val runtime = runtime(engine, fallbackVoiceId = "vlado")
+        val engine = FakeSpeechEngine("stojan")
+        val runtime = runtime(engine, fallbackVoiceId = "stojan")
 
         val result = runtime.ensureReady("baba")
 
-        assertEquals(EngineRuntime.ReadyResult.Ready("vlado", usedFallback = true), result)
-        assertEquals(listOf("baba", "vlado"), engine.calls)
+        assertEquals(EngineRuntime.ReadyResult.Ready("stojan", usedFallback = true), result)
+        assertEquals(listOf("baba", "stojan"), engine.calls)
     }
 
     @Test
@@ -143,11 +143,11 @@ class EngineRuntimeTest {
         val engine = FakeSpeechEngine()
         val runtime = runtime(engine)
 
-        val error = assertFatal(runtime, "vlado")
+        val error = assertFatal(runtime, "stojan")
 
-        assertEquals(listOf("vlado", "zvonko"), engine.calls)
+        assertEquals(listOf("stojan", "zvonko"), engine.calls)
         assertEquals(listOf(START_TIME), markerTimestamps())
-        assertTrue("message should name the requested voice", error.message!!.contains("vlado"))
+        assertTrue("message should name the requested voice", error.message!!.contains("stojan"))
         assertTrue("message should name the fallback voice", error.message!!.contains("zvonko"))
     }
 
@@ -156,7 +156,7 @@ class EngineRuntimeTest {
         val marker = File(tempFolder.root, "nested/deeper/engine_crash_marker")
         val runtime = runtime(FakeSpeechEngine(), marker = marker)
 
-        assertFatal(runtime, "vlado")
+        assertFatal(runtime, "stojan")
 
         assertTrue("marker should be written even if its directory did not exist", marker.isFile)
         assertEquals(listOf(START_TIME), markerTimestamps(marker))
@@ -172,10 +172,10 @@ class EngineRuntimeTest {
         val runtime = runtime(engine)
 
         repeat(EngineRuntime.DEFAULT_MAX_CRASHES) {
-            assertFatal(runtime, "vlado")
+            assertFatal(runtime, "stojan")
             now += 1_000
         }
-        val result = runtime.ensureReady("vlado")
+        val result = runtime.ensureReady("stojan")
 
         assertEquals(EngineRuntime.ReadyResult.Unavailable, result)
         assertEquals(
@@ -190,23 +190,23 @@ class EngineRuntimeTest {
     @Test
     fun `breaker keeps degrading while the window is open`() {
         val runtime = runtime(FakeSpeechEngine())
-        repeat(EngineRuntime.DEFAULT_MAX_CRASHES) { assertFatal(runtime, "vlado") }
+        repeat(EngineRuntime.DEFAULT_MAX_CRASHES) { assertFatal(runtime, "stojan") }
 
         repeat(3) {
             now += 60_000
-            assertEquals(EngineRuntime.ReadyResult.Unavailable, runtime.ensureReady("vlado"))
+            assertEquals(EngineRuntime.ReadyResult.Unavailable, runtime.ensureReady("stojan"))
         }
     }
 
     @Test
     fun `advancing the clock beyond the window resets the breaker`() {
         val runtime = runtime(FakeSpeechEngine())
-        repeat(EngineRuntime.DEFAULT_MAX_CRASHES) { assertFatal(runtime, "vlado") }
-        assertEquals(EngineRuntime.ReadyResult.Unavailable, runtime.ensureReady("vlado"))
+        repeat(EngineRuntime.DEFAULT_MAX_CRASHES) { assertFatal(runtime, "stojan") }
+        assertEquals(EngineRuntime.ReadyResult.Unavailable, runtime.ensureReady("stojan"))
 
         now = START_TIME + EngineRuntime.DEFAULT_WINDOW_MILLIS + 1
 
-        assertFatal(runtime, "vlado")
+        assertFatal(runtime, "stojan")
         assertEquals("expired timestamps are pruned from the marker", listOf(now), markerTimestamps())
     }
 
@@ -217,15 +217,15 @@ class EngineRuntimeTest {
 
         now = START_TIME + EngineRuntime.DEFAULT_WINDOW_MILLIS
 
-        assertEquals(EngineRuntime.ReadyResult.Unavailable, runtime.ensureReady("vlado"))
+        assertEquals(EngineRuntime.ReadyResult.Unavailable, runtime.ensureReady("stojan"))
     }
 
     @Test
     fun `custom maxCrashesPerWindow is honoured`() {
         val runtime = runtime(FakeSpeechEngine(), maxCrashes = 1)
 
-        assertFatal(runtime, "vlado")
-        assertEquals(EngineRuntime.ReadyResult.Unavailable, runtime.ensureReady("vlado"))
+        assertFatal(runtime, "stojan")
+        assertEquals(EngineRuntime.ReadyResult.Unavailable, runtime.ensureReady("stojan"))
     }
 
     @Test
@@ -233,7 +233,7 @@ class EngineRuntimeTest {
         markerFile.writeText(List(EngineRuntime.DEFAULT_MAX_CRASHES) { START_TIME + 5_000 }.joinToString("\n"))
         val runtime = runtime(FakeSpeechEngine())
 
-        assertFatal(runtime, "vlado")
+        assertFatal(runtime, "stojan")
 
         assertEquals(listOf(START_TIME), markerTimestamps())
     }
@@ -243,7 +243,7 @@ class EngineRuntimeTest {
         markerFile.writeText("garbage\n\n   \nnot-a-number\n")
         val runtime = runtime(FakeSpeechEngine())
 
-        assertFatal(runtime, "vlado")
+        assertFatal(runtime, "stojan")
 
         assertEquals(listOf(START_TIME), markerTimestamps())
     }
@@ -270,7 +270,7 @@ class EngineRuntimeTest {
     @Test
     fun `onSynthesisSucceeded deletes the marker`() {
         val runtime = runtime(FakeSpeechEngine())
-        assertFatal(runtime, "vlado")
+        assertFatal(runtime, "stojan")
         assertTrue(markerFile.isFile)
 
         runtime.onSynthesisSucceeded()
@@ -281,12 +281,12 @@ class EngineRuntimeTest {
     @Test
     fun `onSynthesisSucceeded resets the crash count`() {
         val runtime = runtime(FakeSpeechEngine())
-        repeat(EngineRuntime.DEFAULT_MAX_CRASHES) { assertFatal(runtime, "vlado") }
+        repeat(EngineRuntime.DEFAULT_MAX_CRASHES) { assertFatal(runtime, "stojan") }
 
         runtime.onSynthesisSucceeded()
 
         // Would have been Unavailable without the reset.
-        assertFatal(runtime, "vlado")
+        assertFatal(runtime, "stojan")
         assertEquals(listOf(START_TIME), markerTimestamps())
     }
 
@@ -327,9 +327,9 @@ class EngineRuntimeTest {
 
         try {
             assertEquals(Int.MAX_VALUE, runtime.recordFatalAttempt())
-            assertEquals(EngineRuntime.ReadyResult.Unavailable, runtime.ensureReady("vlado"))
+            assertEquals(EngineRuntime.ReadyResult.Unavailable, runtime.ensureReady("stojan"))
             assertFalse("nothing could be written", marker.exists())
-            assertEquals(listOf("vlado", "zvonko"), engine.calls)
+            assertEquals(listOf("stojan", "zvonko"), engine.calls)
         } finally {
             readOnlyDir.setWritable(true)
         }
@@ -341,7 +341,7 @@ class EngineRuntimeTest {
         val runtime = runtime(engine, marker = null)
 
         repeat(EngineRuntime.DEFAULT_MAX_CRASHES + 2) {
-            assertFatal(runtime, "vlado")
+            assertFatal(runtime, "stojan")
             now += 1_000
         }
 
