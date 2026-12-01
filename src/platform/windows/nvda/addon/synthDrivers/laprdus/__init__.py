@@ -515,12 +515,11 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         self._forcePitch = False
         self._forceVolume = False
 
-        # Config file change detection
+        # Config file change detection: when settings.json and every user
+        # dictionary (user.json ... accents_sl.json) were last changed, as
+        # the engine read them (_configFileTimes)
         self._settingsMtime = 0  # Last modification time of settings.json
-        self._userDictMtime = 0  # Last modification time of user.json
-        self._userSpellingMtime = 0
-        self._userEmojiMtime = 0
-        self._userAccentsMtime = 0
+        self._userFileTimes = {}
 
         # Voice selection
         self._voice = _default_voice()
@@ -555,16 +554,17 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         # set_pitch(1.0) triggers effective_pitch = voice_base_pitch * 1.0
         self._engine.set_pitch(1.0)
 
-        # Load internal dictionaries
-        self._engine.load_dictionary()
-        self._engine.load_spelling_dictionary()
-        self._engine.load_emoji_dictionary()
+        # The bundled dictionaries, with the files of single languages
+        # (internal_sl.json, emoji_sl.json)
+        self._engine.load_bundled_dictionaries()
 
         # Apply initial settings
         self._applySettings()
 
         # Load shared settings from settings.json (written by laprdgui.exe)
-        # This also loads user dictionaries if enabled
+        # This also loads user dictionaries if enabled. The files' times are
+        # taken first: one changed meanwhile is read again before speaking.
+        self._userFileTimes = self._configFileTimes()
         self._loadSharedSettings()
 
         # Start background speech thread
@@ -1380,115 +1380,67 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             if user_dicts_enabled:
                 self._loadUserDictionaries()
             else:
-                self._engine.clear_accent_lexicon()
+                self._engine.clear_user_dictionaries()
 
         except Exception as e:
             _debug_log("_loadSharedSettings: Error loading settings: %s" % str(e))
             log.warning("LaprdusTTS: Failed to load shared settings: %s" % str(e))
 
     def _loadUserDictionaries(self):
-        """Load user dictionaries from %APPDATA%/Laprdus/.
-
-        Appends user dictionary entries on top of already-loaded internal dictionaries.
-        This matches the SAPI5 driver behavior.
+        """Load the user's dictionaries from %APPDATA%\\Laprdus: user.json,
+        spelling.json, emoji.json and accents.json, and those of single
+        languages (user_sl.json, accents_hr.json; since 2026-12-01), through
+        the engine, as every platform loads them. They go before the bundled
+        ones: a user's entry wins over a bundled one for the same text.
         """
+        result = self._engine.load_user_dictionaries()
+        report = self._engine.get_accent_lexicon_report()
+        _debug_log("_loadUserDictionaries: -> %s (accents: %s)" % (result, report))
+        log.debug("LaprdusTTS: Loaded the user dictionaries (accents: %s)" % report)
+
+    @staticmethod
+    def _configFileTimes():
+        """When each JSON file of %APPDATA%\\Laprdus was last changed, by
+        name: settings.json and every user dictionary of every language. A
+        file that comes or goes changes it too."""
         import os
-        from . import _laprdus
 
-        # Append user pronunciation dictionary
-        if _laprdus.user_dictionary_exists("user.json"):
-            path = _laprdus.get_user_dictionary_path("user.json")
-            if path:
-                self._userDictMtime = os.path.getmtime(path) if os.path.exists(path) else 0
-                result = self._engine.append_dictionary(path)
-                _debug_log("_loadUserDictionaries: append user.json from %s -> %s" % (path, result))
-                log.debug("LaprdusTTS: Appended user dictionary: %s" % path)
-
-        # Append user spelling dictionary
-        if _laprdus.user_dictionary_exists("spelling.json"):
-            path = _laprdus.get_user_dictionary_path("spelling.json")
-            if path:
-                self._userSpellingMtime = os.path.getmtime(path) if os.path.exists(path) else 0
-                result = self._engine.append_spelling_dictionary(path)
-                _debug_log("_loadUserDictionaries: append spelling.json from %s -> %s" % (path, result))
-                log.debug("LaprdusTTS: Appended user spelling dictionary: %s" % path)
-
-        # Append user emoji dictionary
-        if _laprdus.user_dictionary_exists("emoji.json"):
-            path = _laprdus.get_user_dictionary_path("emoji.json")
-            if path:
-                self._userEmojiMtime = os.path.getmtime(path) if os.path.exists(path) else 0
-                result = self._engine.append_emoji_dictionary(path)
-                _debug_log("_loadUserDictionaries: append emoji.json from %s -> %s" % (path, result))
-                log.debug("LaprdusTTS: Appended user emoji dictionary: %s" % path)
-
-        # Accent lexicon of the formant voices (replaces the previous one)
-        if _laprdus.user_dictionary_exists("accents.json"):
-            path = _laprdus.get_user_dictionary_path("accents.json")
-            if path:
-                self._userAccentsMtime = os.path.getmtime(path) if os.path.exists(path) else 0
-                result = self._engine.load_accent_lexicon(path)
-                report = self._engine.get_accent_lexicon_report()
-                _debug_log("_loadUserDictionaries: load accents.json from %s -> %s (%s)" % (path, result, report))
-                log.debug("LaprdusTTS: Loaded accent lexicon: %s (%s)" % (path, report))
-        else:
-            self._userAccentsMtime = 0
-            self._engine.clear_accent_lexicon()
+        folder = os.path.join(os.environ.get("APPDATA", ""), "Laprdus")
+        times = {}
+        try:
+            names = os.listdir(folder)
+        except OSError:
+            return times
+        for name in names:
+            if name.lower().endswith(".json"):
+                try:
+                    times[name.lower()] = os.path.getmtime(os.path.join(folder, name))
+                except OSError:
+                    pass
+        return times
 
     def _checkConfigChanged(self):
-        """Check if settings.json or user dictionaries have been modified.
+        """Check if settings.json or a user dictionary has been modified,
+        added or removed.
 
         If any config file changed, reload all settings and dictionaries.
         Called from the background speech thread before each synthesis.
         """
-        import os
-        from . import _laprdus
-
-        changed = False
-
-        # Check user dictionary files. The times seen now are remembered
-        # whether or not the reload below reads the files: with the user
-        # dictionaries switched off, or without a settings.json, nothing
-        # recorded them, and every item spoken reloaded everything.
-        seen = {}
-        for filename, attr in [
-            ("user.json", "_userDictMtime"),
-            ("spelling.json", "_userSpellingMtime"),
-            ("emoji.json", "_userEmojiMtime"),
-            ("accents.json", "_userAccentsMtime"),
-        ]:
-            if _laprdus.user_dictionary_exists(filename):
-                path = _laprdus.get_user_dictionary_path(filename)
-                if path and os.path.exists(path):
-                    mtime = os.path.getmtime(path)
-                    seen[attr] = mtime
-                    if mtime != getattr(self, attr):
-                        changed = True
-
-        # Check settings.json
-        settings_path = os.path.join(
-            os.environ.get('APPDATA', ''),
-            'Laprdus',
-            'settings.json'
-        )
-        if os.path.exists(settings_path):
-            mtime = os.path.getmtime(settings_path)
-            if mtime != self._settingsMtime:
-                changed = True
-
-        if changed:
+        # The times seen now are remembered whether or not the reload below
+        # reads the files: with the user dictionaries switched off, or
+        # without a settings.json, nothing else records them, and every
+        # item spoken would reload everything.
+        seen = self._configFileTimes()
+        if seen != self._userFileTimes:
             _debug_log("_checkConfigChanged: config files changed, reloading")
             log.debug("LaprdusTTS: Config changed, reloading settings and dictionaries")
-            # Reload internal dictionaries first (clears old entries)
-            self._engine.load_dictionary()
-            self._engine.load_spelling_dictionary()
-            self._engine.load_emoji_dictionary()
-            # Reload shared settings (applies all config + appends user dicts)
+            # Reload the bundled dictionaries first (clears old entries)
+            self._engine.load_bundled_dictionaries()
+            # Reload shared settings (applies all config + the user's dicts)
             self._loadSharedSettings()
             # Re-apply NVDA settings that aren't forced
             self._applySettings()
-            for attr, mtime in seen.items():
-                setattr(self, attr, mtime)
+            self._userFileTimes = seen
 
     # =========================================================================
     # isSpeaking property - NVDA queries this to check if synth is busy

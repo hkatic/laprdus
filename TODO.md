@@ -16,7 +16,7 @@ The maintainer's request of 2026-12-01, after "Voices by language": fix the add-
 4. [x] Documents: Vlado removed, Đedo made of Josip
 5. [x] Dictionaries by language: the engine
 6. [x] Dictionaries by language: the C API
-7. [ ] Dictionaries by language: NVDA
+7. [x] Dictionaries by language: NVDA
 8. [ ] Dictionaries by language: the Configurator
 9. [ ] Dictionaries by language: Android
 10. [ ] Dictionaries by language: Apple

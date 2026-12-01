@@ -604,6 +604,43 @@ def test_a_stretch_the_voice_does_not_speak_is_spoken_by_zvonko():
     synth.terminate()
 
 
+def _write_user_file(name, entries):
+    path = os.path.join(APPDATA, "Laprdus", name)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"version": "1.0", "entries": entries}, f)
+    _mtime[0] += 5
+    os.utime(path, (_mtime[0], _mtime[0]))
+    return path
+
+
+def test_user_dictionaries_by_language():
+    """The user's dictionaries of single languages (user_sl.json, since
+    2026-12-01) are loaded by the engine with those for every language, the
+    language's own first and the user's before the bundled ones; a language
+    file that comes or goes is seen before the next utterance."""
+    write_settings()
+    paths = [_write_user_file("user.json", [{"grapheme": "Biokovo", "phoneme": "Bijokovo"}]),
+             _write_user_file("user_sl.json", [{"grapheme": "Biokovo", "phoneme": "Bjokovo"}])]
+    synth = new_synth()
+    try:
+        out = b"".join(run(synth, ["Biokovo", IndexCommand(1)]))
+        check("the user's entry for every language in Croatian", out == spoken(synth, "Bijokovo"))
+        synth._set_language("sl")
+        out = b"".join(run(synth, ["Biokovo", IndexCommand(2)]))
+        check("the Slovenian file's entry in Slovenian", out == spoken(synth, "Bjokovo"))
+        paths.append(_write_user_file("user_hr.json", [{"grapheme": "Biokovo", "phoneme": "Biokova"}]))
+        synth._set_language("hr")
+        out = b"".join(run(synth, ["Biokovo", IndexCommand(3)]))
+        check("a new language file is read before the next utterance", out == spoken(synth, "Biokova"))
+        os.remove(paths.pop())
+        out = b"".join(run(synth, ["Biokovo", IndexCommand(4)]))
+        check("... and one removed is gone", out == spoken(synth, "Bijokovo"))
+    finally:
+        for path in paths:
+            os.remove(path)
+        synth.terminate()
+
+
 def test_settings_order():
     ids = [getattr(s, "id", s) for s in drv.SynthDriver.supportedSettings]
     check("the Language setting comes before the Voice setting",
@@ -626,5 +663,6 @@ if __name__ == "__main__":
     test_a_language_the_voice_does_not_speak_switches_to_zvonko()
     test_saved_settings_load_cleanly()
     test_a_stretch_the_voice_does_not_speak_is_spoken_by_zvonko()
+    test_user_dictionaries_by_language()
     print("%d failed" % len(failures))
     sys.exit(1 if failures else 0)

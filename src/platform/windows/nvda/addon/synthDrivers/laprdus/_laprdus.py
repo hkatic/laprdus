@@ -404,6 +404,16 @@ def _configure_functions(lib):
     lib.laprdus_clear_accent_lexicon.argtypes = [LaprdusHandle]
     lib.laprdus_clear_accent_lexicon.restype = None
 
+    # Every dictionary of a directory, with the files of single languages
+    lib.laprdus_load_bundled_dictionaries.argtypes = [LaprdusHandle, ctypes.c_char_p]
+    lib.laprdus_load_bundled_dictionaries.restype = LaprdusError
+
+    lib.laprdus_load_user_dictionaries.argtypes = [LaprdusHandle, ctypes.c_char_p]
+    lib.laprdus_load_user_dictionaries.restype = LaprdusError
+
+    lib.laprdus_clear_user_dictionaries.argtypes = [LaprdusHandle]
+    lib.laprdus_clear_user_dictionaries.restype = None
+
     lib.laprdus_get_accent_lexicon_report.argtypes = [LaprdusHandle]
     lib.laprdus_get_accent_lexicon_report.restype = ctypes.c_char_p
 
@@ -1296,6 +1306,41 @@ class LaprdusEngine(object):
     def clear_accent_lexicon(self):
         """Remove the user's accent lexicon."""
         self._lib.laprdus_clear_accent_lexicon(self._handle)
+
+    def load_bundled_dictionaries(self, directory=None):
+        """
+        Load every bundled dictionary of a directory (the add-on's
+        dictionaries folder by default): internal.json, spelling.json and
+        emoji.json, each with the files of single languages next to it
+        (internal_sl.json, emoji_sl.json). Replaces the bundled entries.
+
+        Returns:
+            True when the three were loaded
+        """
+        if directory is None:
+            directory = _dicts_dir
+        if not isinstance(directory, bytes):
+            directory = directory.encode("utf-8")
+        return self._lib.laprdus_load_bundled_dictionaries(self._handle, directory) == LAPRDUS_OK
+
+    def load_user_dictionaries(self, directory=None):
+        """
+        Load the user's dictionaries of a directory (the configuration
+        directory, %APPDATA%\\Laprdus, by default): user.json,
+        spelling.json, emoji.json and accents.json, each with the files of
+        single languages (user_sl.json, accents_hr.json). They replace the
+        user's entries loaded before.
+
+        Returns:
+            True on success
+        """
+        if directory is not None and not isinstance(directory, bytes):
+            directory = directory.encode("utf-8")
+        return self._lib.laprdus_load_user_dictionaries(self._handle, directory) == LAPRDUS_OK
+
+    def clear_user_dictionaries(self):
+        """Remove the user's dictionaries of every kind and language."""
+        self._lib.laprdus_clear_user_dictionaries(self._handle)
 
     def get_accent_lexicon_report(self):
         """What the last accent lexicon load accepted and rejected."""
