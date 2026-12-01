@@ -790,7 +790,7 @@ service sets a request's rate and pitch and synthesizes.
 - Implements `TextToSpeechService`
 - Hilt dependency injection
 - Jetpack Compose settings UI
-- Offers every voice for every locale: 54 system voices named `<id>-<lang>` (`zvonko-sr`). The requested locale sets the engine language (`Engine::set_language()` through the JNI library), the voice stays the one configured in the app, and the default voice is `zvonko`. The app has a Language setting for its in-app playback; "Force language" means: ignore the requested language and speak the one chosen in Laprdus settings
+- Offers every voice for each locale it speaks: 67 system voices named `<id>-<lang>` (`zvonko-sr`; the recorded voices have no `-sl`). The requested locale sets the engine language (`Engine::set_language()` through the JNI library), the voice stays the one configured in the app (Zvonko speaks for it in a language it does not speak), and the default voice is `zvonko`. The settings screen lists the voices of the language spoken under their names in it (`VoiceInfo.names`). The app has a Language setting for its in-app playback; "Force language" means: ignore the requested language and speak the one chosen in Laprdus settings
 
 **Build Requirements:**
 - The Rust toolchain with the four Android targets, cargo-ndk and the NDK (the linker); Gradle's `buildNativeLibrary` task runs `cargo ndk ... build --release -p laprdus-android`, so the library is optimized in debug builds of the app too

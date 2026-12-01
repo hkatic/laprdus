@@ -34,7 +34,7 @@ data class SettingsUiState(
     val isLoading: Boolean = true,
     val availableVoices: List<VoiceInfo> = emptyList(),
     val selectedVoiceId: String = SettingsRepository.DEFAULT_VOICE,
-    /** The chosen language ("hr", "sr", "bs" or "sl"); every voice speaks every language. */
+    /** The chosen language ("hr", "sr", "bs" or "sl"); the voice list shows its voices. */
     val language: String = SettingsRepository.DEFAULT_LANGUAGE,
     val speed: Float = SettingsRepository.DEFAULT_SPEED,
     val pitch: Float = SettingsRepository.DEFAULT_PITCH,
@@ -277,13 +277,26 @@ class SettingsViewModel @Inject constructor(
     }
 
     /**
-     * Choose the language. Every voice speaks every language: the voice
-     * stays. It is spoken when "Force language" is on or the system language
-     * is not one Laprdus speaks (Language.effective).
+     * Choose the language. It is spoken when "Force language" is on or the
+     * system language is not one Laprdus speaks (Language.effective). A voice
+     * that does not speak it (Josip, Slovenian) gives way to the default
+     * voice; any other stays.
      */
     override fun selectLanguage(language: String) {
         if (!Language.isValid(language)) return
         save({ it.copy(language = language) }) { it.setLanguage(language) }
+        keepVoiceFor(language)
+    }
+
+    /**
+     * The voice switches to the default voice when the language the user
+     * chose to speak is one it does not speak (2026-12-01: the recorded
+     * voices do not speak Slovenian).
+     */
+    private fun keepVoiceFor(language: String) {
+        val state = _uiState.value
+        val voice = state.availableVoices.find { it.id == VoiceInfo.normalizeId(state.selectedVoiceId) } ?: return
+        if (!voice.speaks(language)) selectVoice(VoiceInfo.STAND_IN_ID)
     }
 
     // ==========================================================================
@@ -322,8 +335,12 @@ class SettingsViewModel @Inject constructor(
      * Whether the chosen language is spoken everywhere, ignoring the system
      * language and the language apps request.
      */
-    override fun setForceLanguage(enabled: Boolean) =
+    override fun setForceLanguage(enabled: Boolean) {
         save({ it.copy(forceLanguage = enabled) }) { it.setForceLanguage(enabled) }
+        // Forced, the Language setting is spoken everywhere: the voice must
+        // speak it
+        if (enabled) keepVoiceFor(_uiState.value.language)
+    }
 
     // ==========================================================================
     // More voice settings

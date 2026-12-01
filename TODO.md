@@ -16,7 +16,7 @@ The maintainer's request of 2026-12-01 changes the rule "every voice speaks ever
 4. [x] SAPI5: one token per voice and language ("Laprdus Krešimir - Croatian", 67 tokens), written by the driver's registration: the commit "SAPI5: one token per voice and language, written by the driver"
 5. [x] Configurator: no voice choice (SAPI5 programs choose the voice by token): the commit "Configurator: no voice choice"
 6. [x] NVDA: the voice list follows the Language setting at once: the commit "NVDA: the voice list follows the language"
-7. [ ] Android: the voice list follows the language; 67 system voices
+7. [x] Android: the voice list follows the language; 67 system voices: the commit "Android: the voice list follows the language"
 8. [ ] Apple: the same (built by CI only)
 9. [ ] Manuals and documents
 10. [ ] The full local rebuild

@@ -563,8 +563,9 @@ class LaprdusTTSService : TextToSpeechService() {
     }
 
     /**
-     * Load the specified language: every voice speaks every language, so
-     * the configured voice is kept and only the engine's language changes.
+     * Load the specified language: the configured voice is kept and only
+     * the engine's language changes (Zvonko speaks for a voice that does not
+     * speak it).
      * A language Laprdus does not speak leaves the current language, matching
      * the availability contract of onIsLanguageAvailable. The engine is
      * loaded here when it has no voice yet (the framework calls this from
@@ -600,33 +601,33 @@ class LaprdusTTSService : TextToSpeechService() {
     }
 
     /**
-     * Get all available voices: every Laprdus voice in every language,
-     * named `<id>-<language>` with that language's locale (72 in all).
+     * Get all available voices: every Laprdus voice in every language it
+     * speaks, named `<id>-<language>` with that language's locale (67 in
+     * all: the recorded voices do not speak Slovenian).
      */
     override fun onGetVoices(): List<Voice> {
         val voices = mutableListOf<Voice>()
         val engine = tts ?: return voices
 
-        for (info in engine.getAllVoices()) {
+        val all = engine.getAllVoices()
+        for (name in VoiceName.all(all)) {
+            val info = all.first { it.id == name.voiceId }
             // Determine quality based on voice type
             val quality = if (info.isPhysicalVoice) {
                 Voice.QUALITY_HIGH
             } else {
                 Voice.QUALITY_NORMAL
             }
-
-            for (language in Language.ALL) {
-                voices.add(
-                    Voice(
-                        VoiceName(info.id, language).name,
-                        Language.locale(language),
-                        quality,
-                        Voice.LATENCY_NORMAL,
-                        false,
-                        emptySet()
-                    )
+            voices.add(
+                Voice(
+                    name.name,
+                    Language.locale(name.language),
+                    quality,
+                    Voice.LATENCY_NORMAL,
+                    false,
+                    emptySet()
                 )
-            }
+            )
         }
 
         logDebug { "Returning ${voices.size} voices" }
@@ -686,7 +687,8 @@ class LaprdusTTSService : TextToSpeechService() {
     ): String {
         val settings = cachedSettings ?: SettingsRepository.TTSSettings()
         return selection.defaultVoiceNameFor(
-            lang, Language.effective(settings.forceLanguage, settings.language, systemLocale())
+            lang, Language.effective(settings.forceLanguage, settings.language, systemLocale()),
+            tts?.getAllVoices() ?: emptyList()
         )
     }
 
@@ -807,7 +809,8 @@ class LaprdusTTSService : TextToSpeechService() {
                 }
 
                 // The language: the request's locale, or the Laprdus setting
-                // when the language is forced. Every voice speaks every one.
+                // when the language is forced. Zvonko speaks for a voice that
+                // does not speak it.
                 val language = selection.languageFor(
                     request.language, settings.forceLanguage, settings.language, systemLocale()
                 )

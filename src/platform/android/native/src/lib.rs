@@ -502,6 +502,34 @@ pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeGetVoic
     build(&mut env).unwrap_or(std::ptr::null_mut())
 }
 
+/// The names of a voice in the languages it speaks, as pairs of a language's
+/// short code and the name there: `["hr", "Krešimir", "sr", "Stojan", ...]`
+/// (2026-12-01: the formant voices are named in each language, the recorded
+/// voices speak hr, sr and bs), or null for an index past the list.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeGetVoiceNames(
+    mut env: JNIEnv,
+    _this: JObject,
+    index: jint,
+) -> jobject {
+    let Some(voice) = usize::try_from(index).ok().and_then(|index| VOICES.get(index)) else {
+        return std::ptr::null_mut();
+    };
+    let build = |env: &mut JNIEnv| -> jni::errors::Result<jobject> {
+        let pairs: Vec<&str> = voice
+            .languages()
+            .flat_map(|language| [language.short_code(), voice.name_in(language).unwrap_or(voice.display_name)])
+            .collect();
+        let array = env.new_object_array(pairs.len() as jint, "java/lang/String", JObject::null())?;
+        for (at, text) in pairs.into_iter().enumerate() {
+            let text = env.new_string(text)?;
+            env.set_object_array_element(&array, at as jint, text)?;
+        }
+        Ok(array.into_raw())
+    };
+    catch_unwind(AssertUnwindSafe(|| build(&mut env))).ok().and_then(Result::ok).unwrap_or(std::ptr::null_mut())
+}
+
 /// Switches the voice; a recorded voice is read from the asset
 /// `voices/<file>`. Returns the voice's canonical id, or null when it could
 /// not be set.

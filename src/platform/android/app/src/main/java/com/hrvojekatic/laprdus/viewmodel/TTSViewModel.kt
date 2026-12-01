@@ -293,10 +293,11 @@ class TTSViewModel @Inject constructor(
     }
 
     /**
-     * Choose the language setting, persisting it. The voice stays: every
-     * voice speaks every language. The preview follows the settings
-     * observer, which speaks the chosen language only when it is forced or
-     * the system language is not one Laprdus speaks.
+     * Choose the language setting, persisting it. The voice stays (the
+     * settings screen's selectLanguage switches a voice that does not speak
+     * the language; here the engine's stand-in speaks for it). The preview
+     * follows the settings observer, which speaks the chosen language only
+     * when it is forced or the system language is not one Laprdus speaks.
      */
     fun selectLanguage(language: String) {
         if (!Language.isValid(language)) return
