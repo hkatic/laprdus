@@ -21,7 +21,7 @@ The maintainer's request of 2026-12-01, after "Voices by language": fix the add-
 9. [ ] Dictionaries by language: Android
 10. [ ] Dictionaries by language: Apple
 11. [ ] Dictionaries by language: documents
-12. [ ] Bass and treble: the engine
+12. [x] Bass and treble: the engine
 13. [ ] Bass and treble: the C API and the CLI
 14. [ ] Bass and treble: the Configurator
 15. [ ] NVDA: bass, treble, volume boost, reading and spelling settings

@@ -891,3 +891,51 @@ fn recorded_voices_speak_currency_signs_and_localized_amounts() {
     assert!(josip.say("−2.500,00 €") == expected);
     assert!(josip.say("Stanje $2,150.00") == josip.say("Stanje dvije tisuće sto pedeset zarez nula nula dolara"));
 }
+
+/// Bass and treble (the maintainer's request of 2026-12-01): a shelf below
+/// 200 Hz and one above 4 kHz, -12 dB at 0 to +12 dB at 100, on every voice;
+/// 50 leaves the sound exactly as it is, and a raised shelf is held under the
+/// output's ceiling, not clipped.
+fn check_bass_and_treble(voice: &str, text: &str, ceiling: i32) {
+    let mut speaker = Speaker::new(voice);
+    let plain = speaker.say(text);
+    speaker.set_bass(50);
+    speaker.set_treble(50);
+    assert!(speaker.say(text) == plain, "{voice}: 50 and 50 change nothing");
+    let spectrum = power_spectrum(&plain);
+    let (low, high) = (band_db(&spectrum, 40.0, 150.0), band_db(&spectrum, 5000.0, 10000.0));
+    for (bass, treble) in [(0, 50), (100, 50), (50, 0), (50, 100), (100, 100), (0, 0)] {
+        speaker.set_bass(bass);
+        speaker.set_treble(treble);
+        let shaped = speaker.say(text);
+        assert_eq!(shaped.len(), plain.len(), "{voice} bass {bass} treble {treble}");
+        let spectrum = power_spectrum(&shaped);
+        let (low_change, high_change) =
+            (band_db(&spectrum, 40.0, 150.0) - low, band_db(&spectrum, 5000.0, 10000.0) - high);
+        info!("{voice} bass {bass} treble {treble}: low {low_change:+.1} dB, high {high_change:+.1} dB");
+        let expected = |value: i32| f64::from(value - 50) / 50.0 * 12.0;
+        // The limiter takes a raised shelf down with everything else, so the
+        // change is measured relative to the middle band
+        let middle = band_db(&spectrum, 500.0, 1500.0) - band_db(&power_spectrum(&plain), 500.0, 1500.0);
+        assert!(
+            (low_change - middle - expected(bass)).abs() < 4.0,
+            "{voice} bass {bass}: {low_change:.1} dB (middle {middle:.1})"
+        );
+        assert!(
+            (high_change - middle - expected(treble)).abs() < 4.0,
+            "{voice} treble {treble}: {high_change:.1} dB (middle {middle:.1})"
+        );
+        assert!(peak(&shaped) <= ceiling, "{voice} bass {bass} treble {treble}: peak {}", peak(&shaped));
+    }
+}
+
+#[test]
+fn bass_and_treble_shape_the_recorded_voices() {
+    // The recorded voices' plain output stays under their knee of 0.9. A text
+    // without hissing consonants: Josip's s, š, c and č reach full scale in
+    // the recordings, so a raised treble on them can only be held by the
+    // limiter (+4 dB above 5 kHz at 100 in a sentence full of them, +8 in
+    // this one), where the formant voices' sibilants lie 15 dB under their
+    // vowels and have the room.
+    check_bass_and_treble("josip", "Mama ima lala, a Ana je doma.", (32767.0f32 * 0.9) as i32 + 1);
+}

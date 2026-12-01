@@ -27,6 +27,8 @@ pub struct UserSettings {
     pub breathiness: i32,
     pub roughness: i32,
     pub brightness: i32,
+    pub bass: i32,
+    pub treble: i32,
     pub emoji_enabled: bool,
     pub number_mode: NumberMode,
     pub pauses: PauseSettings,
@@ -69,6 +71,8 @@ impl UserSettings {
             breathiness: self.breathiness,
             roughness: self.roughness,
             brightness: self.brightness,
+            bass: self.bass,
+            treble: self.treble,
         };
         params.clamp();
         params
@@ -86,6 +90,8 @@ impl UserSettings {
             breathiness: params.breathiness,
             roughness: params.roughness,
             brightness: params.brightness,
+            bass: params.bass,
+            treble: params.treble,
             emoji_enabled: params.emoji_enabled,
             number_mode: params.number_mode,
             pauses: params.pause_settings,
@@ -125,6 +131,9 @@ impl UserSettings {
             breathiness: quality("breathiness"),
             roughness: quality("roughness"),
             brightness: quality("brightness"),
+            // Bass and treble (2026-12-01); a file without them, 50: as it is.
+            bass: quality("bass"),
+            treble: quality("treble"),
             emoji_enabled: flag("speech", "emoji", false),
             number_mode: if text("numbers", "mode") == "digits" {
                 NumberMode::DigitByDigit
@@ -174,7 +183,7 @@ impl UserSettings {
     pub fn to_json(&self) -> String {
         let text = |value: &str| Value::from(value).to_string();
         let words = |digits| if digits { "\"digits\"" } else { "\"words\"" };
-        let values: [(&str, String); 22] = [
+        let values: [(&str, String); 24] = [
             ("{user_enabled}", self.user_dictionaries_enabled.to_string()),
             ("{speed}", self.speed.to_string()),
             ("{pitch}", self.user_pitch.to_string()),
@@ -186,6 +195,8 @@ impl UserSettings {
             ("{breathiness}", self.breathiness.to_string()),
             ("{roughness}", self.roughness.to_string()),
             ("{brightness}", self.brightness.to_string()),
+            ("{bass}", self.bass.to_string()),
+            ("{treble}", self.treble.to_string()),
             ("{emoji}", self.emoji_enabled.to_string()),
             ("{number_mode}", words(self.number_mode == NumberMode::DigitByDigit).to_owned()),
             ("{sentence}", self.pauses.sentence_pause_ms.to_string()),
@@ -242,6 +253,8 @@ const SETTINGS_TEMPLATE: &str = r#"{
         "speech.breathiness": "Voice quality: breath in the formant voices, 0 (a pressed, hard voice without breath) to 100 (a whisper), default 50 = the voice as it is",
         "speech.roughness": "Voice quality: jitter and shimmer of the formant voices, 0 (none, and no slow drift of the pitch: a perfectly steady voice) to 100 (eight times the voice's own), above 50 also a rasp (every second cycle shorter and weaker), default 50",
         "speech.brightness": "Voice quality: tone of the whole sound, 0 (dull, with softer s and sh) to 100 (sharp), default 50 = the voice as it is",
+        "speech.bass": "Bass: the low frequencies (below 200 Hz), 0 (-12 dB) to 100 (+12 dB), default 50 = the sound as it is",
+        "speech.treble": "Treble: the high frequencies (above 4 kHz), 0 (-12 dB) to 100 (+12 dB), default 50 = the sound as it is",
         "speech.emoji": "Convert emoji to spoken text descriptions (true/false)",
         "numbers.mode": "Number reading: 'words' (twenty-three) or 'digits' (two-three)",
         "pauses.sentence": "Pause after sentences (. ! ?) in milliseconds, 0-2000",
@@ -271,6 +284,8 @@ const SETTINGS_TEMPLATE: &str = r#"{
         "breathiness": {breathiness},
         "roughness": {roughness},
         "brightness": {brightness},
+        "bass": {bass},
+        "treble": {treble},
         "emoji": {emoji}
     },
 
@@ -427,6 +442,8 @@ mod tests {
             user_pitch: 0.75,
             volume_boost: true,
             head_size: 70,
+            bass: 20,
+            treble: 85,
             number_mode: NumberMode::DigitByDigit,
             spelling_mode: SpellingMode::LetterNames,
             spelling_speed: 20,

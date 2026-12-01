@@ -212,6 +212,14 @@ impl Speaker {
         self.0.update_params(|p| p.brightness = value);
     }
 
+    pub fn set_bass(&mut self, value: i32) {
+        self.0.update_params(|p| p.bass = value);
+    }
+
+    pub fn set_treble(&mut self, value: i32) {
+        self.0.update_params(|p| p.treble = value);
+    }
+
     pub fn set_spelling_mode(&mut self, mode: SpellingMode) {
         self.0.update_params(|p| p.spelling_mode = mode);
     }
