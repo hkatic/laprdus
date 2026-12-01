@@ -137,6 +137,11 @@ fn the_pronunciation_of_dunaj_2006() {
         ("moi", "m'Oji", "4.1"),
         ("kraina", "kraj'ina", "4.2"),
         ("zainteresować", "zaintErEs'Ovać", "4.4"),
+        // loans in -izm, -ista, -oid as written first (4.3; WSJP ateista,
+        // egoizm [egoism], android [andro-id])
+        ("ateista", "atE'ista", "4.3"),
+        ("egoizm", "Eg'Oism", "4.3"),
+        ("android", "andr'Oit", "4.3"),
         // au, eu: two vowels after a prefix and in laurka, -eusz, -eum,
         // neutr-; a diphthong in loans (5.1, 5.2)
         ("nauka", "na'uka", "5.1"),
@@ -192,6 +197,10 @@ fn the_pronunciation_of_dunaj_2006() {
         ("bojaźń", "b'Ojaśnj", "18.3.1"),
         ("jadł", "j'atw", "18.3.2"),
         ("mógł", "m'ukw", "18.3.2"),
+        // a final double consonant of a loan is one (18.2; WSJP boss [bos],
+        // grill [gril])
+        ("boss", "b'Os", "18.2"),
+        ("grill", "gr'il", "18.2"),
         // warszawski with fsk (18.5)
         ("warszawski", "varš'afski", "18.5"),
         // matce, radca with tc (18.9)

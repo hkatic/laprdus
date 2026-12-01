@@ -241,11 +241,16 @@ fn units(word: &[char]) -> Vec<(Unit, usize)> {
                     // After a vowel, an i has a j before it (Dunaj § 4.1, 4.2:
                     // moji, aleji, szyji, krojić, bojisko), but not after a
                     // prefix (§ 4.4: poinformować, zaistnieć) nor at the head
-                    // of a word (§ 3: igła, ile)
+                    // of a word (§ 3: igła, ile), and not in the loans in
+                    // -izm, -ista and -oid, -uid, read as written first (§ 4.3:
+                    // deista, celuloit, druit; WSJP 49955 ateista, 37893
+                    // egoizm, 108060 android [andro-id], the j colloquial)
                     let after_prefix = PREFIXES_BEFORE_I
                         .iter()
                         .any(|prefix| prefix.chars().count() == i && prefix.chars().zip(word).all(|(p, &w)| p == w));
-                    if after_vowel && !after_prefix {
+                    let loan = matches!((at(i + 1), at(i + 2)), ('z', 'm') | ('s', 't'))
+                        || (matches!(word.get(i.wrapping_sub(1)), Some('o' | 'u')) && at(i + 1) == 'd');
+                    if after_vowel && !after_prefix && !loan {
                         out.push((Unit::Consonant(Ph::J, 0), i));
                     }
                     out.push((Unit::Vowel(Ph::I), i));
@@ -262,6 +267,11 @@ fn units(word: &[char]) -> Vec<(Unit, usize)> {
                 out.push((Unit::Consonant(Ph::S, 0), i));
             }
             c if is_vowel_letter(c) => out.push((Unit::Vowel(vowel(c)), i)),
+            // A double consonant letter at the end of a word, which only
+            // loans have, is one consonant (WSJP 27831 boss [bos], 13414
+            // grill [gril]; Dunaj § 18.2: in a few loans two letters are one
+            // consonant)
+            c if i + 1 == word.len() && i > 0 && word[i - 1] == c => {}
             c => match consonant(c) {
                 Ph::Sil => {}
                 Ph::V => out.push((Unit::Consonant(Ph::V, FROM_W), i)),

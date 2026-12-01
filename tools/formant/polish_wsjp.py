@@ -27,6 +27,7 @@ import pathlib
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -38,16 +39,32 @@ last_request = 0.0
 
 
 def fetch(url, path):
-    """The page at `url`, from the cache or the site."""
+    """The page at `url`, from the cache or the site; empty for a page the
+    site does not have (kept in the cache as an empty file). A failure of the
+    network is tried again three times, a minute apart at most."""
     global last_request
     if path.exists():
         return path.read_text(encoding="utf-8")
-    wait = last_request + PAUSE - time.monotonic()
-    if wait > 0:
-        time.sleep(wait)
-    request = urllib.request.Request(url, headers={"User-Agent": AGENT})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        text = response.read().decode("utf-8")
+    for attempt in range(4):
+        wait = last_request + PAUSE * (1 + 10 * attempt) - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        request = urllib.request.Request(url, headers={"User-Agent": AGENT})
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                text = response.read().decode("utf-8")
+            break
+        except urllib.error.HTTPError as error:
+            last_request = time.monotonic()
+            if error.code == 404:
+                text = ""
+                break
+            if attempt == 3:
+                raise
+        except (urllib.error.URLError, TimeoutError):
+            last_request = time.monotonic()
+            if attempt == 3:
+                raise
     last_request = time.monotonic()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
@@ -98,17 +115,20 @@ def pronunciations(entry, cache):
 
 def lookup(words_file, out_file, cache):
     words = [line.strip() for line in pathlib.Path(words_file).read_text(encoding="utf-8").splitlines()]
-    lines = []
-    for word in filter(None, words):
-        ids = entries_of(word, cache)
-        if not ids:
-            lines.append(f"{word}\t-\t\t\t")
-        for entry in ids:
-            speech, found = pronunciations(entry, cache)
-            for reading, qualifier in found or [("", "")]:
-                lines.append(f"{word}\t{entry}\t{speech}\t{reading}\t{qualifier}")
-        print(lines[-1], flush=True)
-    pathlib.Path(out_file).write_text("".join(f"{line}\n" for line in lines), encoding="utf-8", newline="\n")
+    # Written as it goes, so that an interrupted run keeps what it found
+    with open(out_file, "w", encoding="utf-8", newline="\n") as out:
+        for word in filter(None, words):
+            lines = []
+            ids = entries_of(word, cache)
+            if not ids:
+                lines.append(f"{word}\t-\t\t\t")
+            for entry in ids:
+                speech, found = pronunciations(entry, cache)
+                for reading, qualifier in found or [("", "")]:
+                    lines.append(f"{word}\t{entry}\t{speech}\t{reading}\t{qualifier}")
+            out.write("".join(f"{line}\n" for line in lines))
+            out.flush()
+            print(lines[-1], flush=True)
 
 
 def main():
