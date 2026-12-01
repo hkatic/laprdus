@@ -1,8 +1,8 @@
 //! From the analysed words of a clause to the utterance the synthesizers
 //! take: the clause type, and the words flattened into one string of phones.
 
-use super::Word;
-use super::letters::{consonant_phone, eq, is_foreign_letter, is_vowel_letter};
+use super::letters::eq;
+use super::{Alphabet, Word};
 use crate::formant::phones::{Ph, Phone};
 use crate::prosody::{ClauseKind, Utterance};
 use crate::text::Punctuation;
@@ -148,15 +148,19 @@ pub fn ensure_accent(words: &mut [Word]) {
 /// tell from the next letter, and a stop cannot be heard at all without a
 /// release.
 pub fn letter_sound(letter: &[char], vowel: impl Fn(char) -> Ph) -> Utterance {
+    letter_sound_in(letter, vowel, &Alphabet::SOUTH_SLAVIC)
+}
+
+/// [`letter_sound`] with the letters of a language's alphabet.
+pub fn letter_sound_in(letter: &[char], vowel: impl Fn(char) -> Ph, alphabet: &Alphabet) -> Utterance {
     let mut utt = Utterance { isolated_sound: true, syllable_count: 1, ..Utterance::default() };
     let (first, is_vowel) = match *letter {
-        ['l', 'j'] => (Ph::Lj, false),
-        ['n', 'j'] => (Ph::Nj, false),
-        ['d', 'ž'] => (Ph::Dzh, false),
-        [c] if is_foreign_letter(letter) || (!is_vowel_letter(c) && consonant_phone(c) == Ph::Sil) => return utt,
-        [c] if is_vowel_letter(c) => (vowel(c), true),
-        [c] => (consonant_phone(c), false),
-        _ => return utt,
+        [_] if alphabet.is_foreign(letter) => return utt,
+        [c] if alphabet.is_vowel(c) => (vowel(c), true),
+        _ => match (alphabet.consonant)(letter) {
+            Ph::Sil => return utt,
+            ph => (ph, false),
+        },
     };
     let phone = |ph: Ph, word_start: bool| Phone {
         ph,

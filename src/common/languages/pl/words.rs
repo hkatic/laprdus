@@ -49,6 +49,12 @@ const LETTER_NAMES: &[(&str, &str)] = &[
     ("š", "es z haczykiem"),
     ("ž", "zet z haczykiem"),
     ("đ", "de z kreską"),
+    // The letters of the Serbian and Croatian alphabets written with two
+    // letters (Cyrillic љ, њ, џ and the ligatures), by the names of the
+    // letters they are written with
+    ("lj", "el jot"),
+    ("nj", "en jot"),
+    ("dž", "de żet"),
 ];
 
 /// Symbols read by name where they stand inside a clause: the period that is
@@ -107,9 +113,10 @@ const QUESTION_WORDS: &[&str] = &[
     "jakie", "czyj", "czyja", "czyje", "skąd", "dokąd", "którędy", "kogo", "komu", "kim", "czego", "czym",
 ];
 
-/// Words of two letters, a vowel and a consonant, which in capitals are words
-/// and no abbreviations.
-const SHORT_WORDS: &[&str] = &["on", "od", "im", "aż", "iż", "ów", "ej", "oj", "aj", "ot", "uf", "ul", "as"];
+/// The conjunctions a consonant preposition cannot stand before: w or z
+/// before one of them is a letter (w i z).
+const CONJUNCTIONS: &[&str] =
+    &["i", "a", "oraz", "albo", "lub", "ani", "ni", "czy", "ale", "lecz", "że", "iż", "bo", "więc", "zaś"];
 
 /// The name of a letter in Polish ("b" -> "be", "ż" -> "żet"); empty for
 /// anything else.
@@ -139,6 +146,11 @@ pub fn is_enclitic(w: &[char]) -> bool {
     is_one_of(w, ENCLITICS)
 }
 
+/// A conjunction (i, oraz, lub, czy, że ...).
+pub fn is_conjunction(w: &[char]) -> bool {
+    is_one_of(w, CONJUNCTIONS)
+}
+
 /// A preposition of one consonant, spoken with the word after it.
 pub fn is_consonant_preposition(w: &[char]) -> bool {
     is_one_of(w, &["w", "z"])
@@ -152,9 +164,4 @@ pub fn is_function_word(w: &[char]) -> bool {
 /// A word that opens a wh-question (kto, co, gdzie, jak, dlaczego ...).
 pub fn is_question_word(w: &[char]) -> bool {
     is_one_of(w, QUESTION_WORDS)
-}
-
-/// A real word of two letters, vowel and consonant (ON, OD).
-pub fn is_short_word(w: &[char]) -> bool {
-    is_one_of(w, SHORT_WORDS)
 }

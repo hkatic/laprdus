@@ -34,13 +34,48 @@ impl WordPhones {
 }
 
 /// The vowel a letter stands for; `Ph::Sil` for a consonant letter.
-fn vowel(c: char) -> Ph {
+pub fn vowel(c: char) -> Ph {
     match c {
         'a' => Ph::A,
         'e' | 'ę' => Ph::Eh,
         'i' | 'y' => Ph::I,
         'o' | 'ą' => Ph::Oh,
         'u' | 'ó' => Ph::U,
+        _ => Ph::Sil,
+    }
+}
+
+/// The consonant a letter stands for by itself; `Ph::Sil` for anything else.
+/// The letters of other alphabets that a Polish text may hold are read as the
+/// nearest Polish sounds: v as w, q as k, č, š, ž, đ as cz, sz, ż, dź.
+pub fn consonant(c: char) -> Ph {
+    match c {
+        'b' => Ph::B,
+        'c' => Ph::C,
+        'ć' => Ph::Tj,
+        'č' => Ph::Ch,
+        'd' => Ph::D,
+        'đ' => Ph::Dj,
+        'f' => Ph::F,
+        'g' => Ph::G,
+        'h' => Ph::H,
+        'j' => Ph::J,
+        'k' | 'q' => Ph::K,
+        'l' => Ph::L,
+        'ł' => Ph::W,
+        'm' => Ph::M,
+        'n' => Ph::N,
+        'ń' => Ph::Nj,
+        'p' => Ph::P,
+        'r' => Ph::R,
+        's' => Ph::S,
+        'ś' => Ph::Sj,
+        'š' => Ph::Sh,
+        't' => Ph::T,
+        'v' | 'w' => Ph::V,
+        'z' => Ph::Z,
+        'ź' => Ph::Zj,
+        'ż' | 'ž' => Ph::Zh,
         _ => Ph::Sil,
     }
 }
@@ -81,38 +116,13 @@ pub fn phonemize(word: &[char], marks: &[u8]) -> WordPhones {
             i += 1;
             continue;
         }
-        let consonants: &[Ph] = match c {
-            'b' => &[Ph::B],
-            'c' => &[Ph::C],
-            'ć' => &[Ph::Tj],
-            'č' => &[Ph::Ch],
-            'd' => &[Ph::D],
-            'đ' => &[Ph::Dj],
-            'f' => &[Ph::F],
-            'g' => &[Ph::G],
-            'h' => &[Ph::H],
-            'j' => &[Ph::J],
-            'k' | 'q' => &[Ph::K],
-            'l' => &[Ph::L],
-            'ł' => &[Ph::W],
-            'm' => &[Ph::M],
-            'n' => &[Ph::N],
-            'ń' => &[Ph::Nj],
-            'p' => &[Ph::P],
-            'r' => &[Ph::R],
-            's' => &[Ph::S],
-            'ś' => &[Ph::Sj],
-            'š' => &[Ph::Sh],
-            't' => &[Ph::T],
-            'v' | 'w' => &[Ph::V],
-            'x' => &[Ph::K, Ph::S],
-            'z' => &[Ph::Z],
-            'ź' => &[Ph::Zj],
-            'ż' | 'ž' => &[Ph::Zh],
-            _ => &[],
-        };
-        for &ph in consonants {
-            out.add(ph, i, false);
+        match consonant(c) {
+            _ if c == 'x' => {
+                out.add(Ph::K, i, false);
+                out.add(Ph::S, i, false);
+            }
+            Ph::Sil => {}
+            ph => out.add(ph, i, false),
         }
         i += 1;
     }

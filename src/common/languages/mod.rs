@@ -25,6 +25,7 @@ use crate::text::Punctuation;
 use crate::text::clauses::Clause;
 use crate::text::frontend::{LanguageWords, UserLexicon};
 use crate::text::numbers::Grammar;
+use std::borrow::Cow;
 use std::sync::Arc;
 
 /// What a language gives the engine.
@@ -53,6 +54,40 @@ pub(crate) trait Rules: Sync {
     /// What is wrong with a verb entry of the user's accent lexicon, if the
     /// language cannot use it.
     fn check_verb_entry(&self, entry: &[char]) -> Result<(), &'static str>;
+
+    /// The words the screen readers of the language announce a capital
+    /// letter and a deleted character with, where the engine's shared lists
+    /// lack them.
+    fn announcements(&self) -> &'static Announcements {
+        &Announcements::NONE
+    }
+
+    /// The text of a request as the language reads it, before anything else
+    /// does (the announcements of a screen reader, the spelling, the
+    /// dictionaries): Polish letters written with combining marks are made
+    /// the letters. The default leaves the text as it is.
+    fn normalize<'a>(&self, text: &'a str) -> Cow<'a, str> {
+        Cow::Borrowed(text)
+    }
+}
+
+/// The words a screen reader says around a character it announces: a capital
+/// letter ("veliko N", "cap N") or a deleted character ("Tekst w je
+/// izbrisan"). The engine knows those of Croatian, Serbian, Bosnian,
+/// Slovenian and English for every language; a language adds its own. The
+/// words are written in small letters, in the letters of the language.
+pub struct Announcements {
+    /// The first word before a capital letter.
+    pub capital_first: &'static [&'static str],
+    /// The words that may follow it before the letter.
+    pub capital_more: &'static [&'static str],
+    /// The words before and after a deleted character.
+    pub deleted: &'static [(&'static [&'static str], &'static [&'static str])],
+}
+
+impl Announcements {
+    /// No words of the language's own: the shared lists alone.
+    pub const NONE: Announcements = Announcements { capital_first: &[], capital_more: &[], deleted: &[] };
 }
 
 /// A language's front end, with the user's accent entries.
@@ -100,6 +135,22 @@ impl Frontend {
     /// clause at a time, does not see, where the language needs that.
     pub fn mark_clauses(&self, clauses: &mut [Clause]) {
         self.rules.mark_clauses(clauses);
+    }
+
+    /// What the tokenizer and the spelling ask of the language: its letters
+    /// and their names.
+    pub fn words(&self) -> &'static dyn LanguageWords {
+        self.rules.words()
+    }
+
+    /// The language's own words of a screen reader's announcements.
+    pub fn announcements(&self) -> &'static Announcements {
+        self.rules.announcements()
+    }
+
+    /// The text of a request as the language reads it ([`Rules::normalize`]).
+    pub fn normalize<'a>(&self, text: &'a str) -> Cow<'a, str> {
+        self.rules.normalize(text)
     }
 }
 

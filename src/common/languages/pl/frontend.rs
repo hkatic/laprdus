@@ -3,15 +3,58 @@
 //! stress is dynamic and its vowels have no length: every word has a plain
 //! (neutral) accent.
 
-use super::phonemize::{phonemize, syllable_count};
+use std::borrow::Cow;
+
+use super::phonemize::{consonant, phonemize, syllable_count, vowel};
 use super::words;
-use crate::formant::phones::Accent;
+use crate::formant::phones::{Accent, Ph};
 use crate::prosody::Utterance;
-use crate::text::frontend::LanguageWords;
-use crate::text::frontend::letters::{MARK_STRESS, vowel_phone};
-use crate::text::frontend::tokenizer::{expand_words, join_camel, phonemize_letter_sound, tokenize};
+use crate::text::frontend::letters::{self, MARK_STRESS, is_one_of, to_lower};
+use crate::text::frontend::tokenizer::{expand_words, join_camel, phonemize_letter_sound_in, tokenize};
 use crate::text::frontend::utterance::{self, ensure_accent, finish_utterance};
-use crate::text::{Punctuation, cyrillic};
+use crate::text::frontend::{Alphabet, LanguageWords, Word};
+use crate::text::{Punctuation, cyrillic, table};
+
+/// The consonants that begin a Polish word (generated from SGJP by
+/// `tools/formant/polish_words.py capitals`; see `spells_out()`).
+static ONSETS: &str = include_str!("tables/onsets.txt");
+
+/// The consonants that end a Polish word (the same).
+static CODAS: &str = include_str!("tables/codas.txt");
+
+/// The words of two letters and the words of up to five letters that begin
+/// with a vowel (the same).
+static SHORT: &str = include_str!("tables/short.txt");
+
+/// The Polish alphabet: 32 letters, a to z without q, v, x, with ą, ć, ę,
+/// ł, ń, ó, ś, ź, ż, and q, v, x in loans not adapted to Polish spelling
+/// (A. Wolański, "Współczesny polski alfabet", Poradnia Językowa PWN,
+/// 18.09.2019); the vowels a, ą, e, ę, i, o, ó, u, y (Rada Języka Polskiego,
+/// Zasady pisowni i interpunkcji polskiej, 2026, 2.1-2.3: the oral vowels a,
+/// e, o, i, y, the u written u and ó, the nasal vowels written ą and ę). q,
+/// v and x are named also when the letters are spelled by their sounds. ch,
+/// cz, dz, dź, dż, rz and sz are written with two letters each and are no
+/// letters of their own; w is a letter with a sound of its own, named wu.
+static ALPHABET: Alphabet = Alphabet {
+    letters: &['ą', 'ę', 'ó', 'ł', 'ń', 'ś', 'ź', 'ż'],
+    vowels: &['a', 'ą', 'e', 'ę', 'i', 'o', 'ó', 'u', 'y'],
+    foreign: &['q', 'v', 'x'],
+    syllabic_r: false,
+    consonant: letter_consonant,
+};
+
+/// The consonant a letter stands for when it is sounded alone; the letters
+/// of loans, q, v, x, have none and are named. The letters of the Serbian
+/// and Croatian alphabets written with two letters (lj, nj, dž, from the
+/// Cyrillic љ, њ, џ and the ligatures) have the sounds the other languages
+/// give them.
+fn letter_consonant(letter: &[char]) -> Ph {
+    match *letter {
+        ['q' | 'v' | 'x'] => Ph::Sil,
+        [c] => consonant(c),
+        _ => letters::letter_consonant(letter),
+    }
+}
 
 /// What the shared tokenizer asks of Polish.
 pub struct Polish;
@@ -39,8 +82,17 @@ impl LanguageWords for Polish {
         words::is_consonant_preposition(w)
     }
 
+    /// Before a conjunction the consonant is a letter (w i z), and before
+    /// się, mi, cię, go, mu, by; before any other word it is a preposition,
+    /// also before a preposition or nie (z ponad stu, w nie mniejszym
+    /// stopniu).
+    fn preposition_leans_on(&self, w: &[char]) -> bool {
+        !words::is_conjunction(w) && !words::is_enclitic(w)
+    }
+
+    /// Polish decides in `spells_out()`; a word of the table of short words.
     fn is_short_word(&self, w: &[char]) -> bool {
-        words::is_short_word(w)
+        table::contains(SHORT, &w.iter().collect::<String>())
     }
 
     /// zet, gie, jot, wu, igrek are names of letters in Polish alone: in a
@@ -48,17 +100,175 @@ impl LanguageWords for Polish {
     fn shares_letter_names(&self) -> bool {
         false
     }
+
+    fn alphabet(&self) -> &'static Alphabet {
+        &ALPHABET
+    }
+
+    fn spells_out(&self, word: &Word) -> Option<bool> {
+        spells_out(word)
+    }
+
+    fn spelling_letter(&self, c: char) -> Option<Vec<char>> {
+        let lower = to_lower(c);
+        ALPHABET.letters.contains(&lower).then(|| vec![lower])
+    }
 }
 
-/// The sound of one letter alone, for spelling by sounds.
+/// The words of a screen reader's announcements in Polish: NVDA says a
+/// capital letter as "duże A" (its Polish translation of "cap %s", NVDA
+/// 2026.3.1), TalkBack as "wielka litera A" (`template_capital_letter`) and
+/// a deleted character as "Usunięto a" (`template_text_removed`, TalkBack
+/// 16.2, values-pl).
+pub(super) static ANNOUNCEMENTS: crate::languages::Announcements = crate::languages::Announcements {
+    capital_first: &["duże", "wielka"],
+    capital_more: &["litera"],
+    deleted: &[(&["usunięto"], &[])],
+};
+
+/// The consonants and vowels of a word as the tables write them: a digraph
+/// (ch, cz, dz, dź, dż, rz, sz) is one consonant, and the letters of loans
+/// are the Polish ones they are read as, v as w, q as k, x as k and s (VAT,
+/// VIP, QUIZ, BOX are words). `tools/formant/polish_words.py` (`units()`)
+/// does the same.
+fn units(w: &[char]) -> Vec<String> {
+    const DIGRAPHS: &[&str] = &["ch", "cz", "dz", "dź", "dż", "rz", "sz"];
+    let mut out = Vec::with_capacity(w.len() + 1);
+    let mut i = 0;
+    while i < w.len() {
+        if i + 1 < w.len() && is_one_of(&w[i..i + 2], DIGRAPHS) {
+            out.push(w[i..i + 2].iter().collect());
+            i += 2;
+            continue;
+        }
+        match w[i] {
+            'v' => out.push("w".into()),
+            'q' => out.push("k".into()),
+            'x' => out.extend(["k".into(), "s".into()]),
+            c => out.push(c.into()),
+        }
+        i += 1;
+    }
+    out
+}
+
+/// Whether a word is read letter by letter, as an acronym.
+///
+/// A letter alone is a word only where it is one: the conjunctions a, i, the
+/// prepositions o, u (w and z, which lean on the next word, are taken by the
+/// tokenizer before it asks). A word written in capitals of up to five
+/// letters is read as WSJP gives the pronunciation of acronyms (Wielki
+/// słownik języka polskiego PAN; ZUS [zus], PIT [pit], VAT [wat], PAN [pan],
+/// UFO [Ufo]; OSP [o-es-pE], ONZ [o-enzEt], USA [u-es-A], AGD [agieDE], PKO
+/// [pe-ka-O], PZU [pe-zet-U], UE [u-E], UJ [ujOt], ABW, AWF, NFZ, PCK, PSL):
+///
+/// - two letters, and a word that begins with a vowel, are a word when they
+///   are a word of SGJP (NA, DO, ŻE, ON, ICH, AKT, OKO, ALE, EWA; the table
+///   `SHORT`), letters otherwise;
+/// - a word that begins with a consonant is a word when it has a vowel and
+///   begins and ends with consonants that begin and end the words of SGJP
+///   (BYŁ, PRZY, TRZY, DRZWI, SZKŁO, WSTĘP; the tables `ONSETS` and `CODAS`),
+///   letters otherwise (PKO, PZU, NVDA, HDMI: no Polish word begins with pk,
+///   pz, nv, hd);
+/// - a few acronyms are read against these patterns, as WSJP gives them:
+///   OSP by its letters (a form of ospa is spelled so), GOPR [gopr], TOPR
+///   [tOpr] and EFTA [Efta] as words (WSJP entries 95413, 72241, 96136,
+///   93744; the Rada Języka Polskiego writes toprowiec and declines EFTA as
+///   a noun: Zasady pisowni i interpunkcji polskiej, 7.2, 7.1.5).
+///
+/// Other text, in small letters or longer, is left to the shared rules.
+fn spells_out(word: &Word) -> Option<bool> {
+    const LETTERS: &[&str] = &["osp"];
+    const WORDS: &[&str] = &["efta", "gopr", "topr"];
+    let w = &word.w[..];
+    if w.len() == 1 {
+        return Some(!is_one_of(w, &["a", "i", "o", "u"]));
+    }
+    if !word.all_caps || w.len() > 5 {
+        return None;
+    }
+    if is_one_of(w, LETTERS) {
+        return Some(true);
+    }
+    if is_one_of(w, WORDS) {
+        return Some(false);
+    }
+    let parts = units(w);
+    let is_vowel = |part: &String| {
+        let mut letters = part.chars();
+        matches!((letters.next(), letters.next()), (Some(c), None) if ALPHABET.is_vowel(c))
+    };
+    let (Some(first), Some(last)) = (parts.iter().position(is_vowel), parts.iter().rposition(is_vowel)) else {
+        return Some(true);
+    };
+    if w.len() == 2 || first == 0 {
+        return Some(!table::contains(SHORT, &w.iter().collect::<String>()));
+    }
+    let begins = table::contains(ONSETS, &parts[..first].join(" "));
+    let ends = last + 1 == parts.len() || table::contains(CODAS, &parts[last + 1..].join(" "));
+    Some(!(begins && ends))
+}
+
+/// [`compose`] for the text of a request: the same text when it has no
+/// combining mark that makes a Polish letter.
+pub fn compose_text(text: &str) -> Cow<'_, str> {
+    if text.contains(['\u{301}', '\u{307}', '\u{328}']) {
+        let chars: Vec<char> = text.chars().collect();
+        Cow::Owned(compose(&chars).into_iter().collect())
+    } else {
+        Cow::Borrowed(text)
+    }
+}
+
+/// Polish letters written with combining marks, as some text has them: a or
+/// e and an ogonek (U+0328), c, n, o, s or z and an acute (U+0301), z and a
+/// dot above (U+0307), small and capital, are the letters ą, ę, ć, ń, ó, ś,
+/// ź, ż. Any other mark stays, an accent mark for the stress.
+pub fn compose(text: &[char]) -> Vec<char> {
+    let mut out = Vec::with_capacity(text.len());
+    let mut chars = text.iter().copied().peekable();
+    while let Some(c) = chars.next() {
+        let composed = chars.peek().and_then(|&mark| match (c, mark) {
+            ('a', '\u{328}') => Some('ą'),
+            ('A', '\u{328}') => Some('Ą'),
+            ('e', '\u{328}') => Some('ę'),
+            ('E', '\u{328}') => Some('Ę'),
+            ('c', '\u{301}') => Some('ć'),
+            ('C', '\u{301}') => Some('Ć'),
+            ('n', '\u{301}') => Some('ń'),
+            ('N', '\u{301}') => Some('Ń'),
+            ('o', '\u{301}') => Some('ó'),
+            ('O', '\u{301}') => Some('Ó'),
+            ('s', '\u{301}') => Some('ś'),
+            ('S', '\u{301}') => Some('Ś'),
+            ('z', '\u{301}') => Some('ź'),
+            ('Z', '\u{301}') => Some('Ź'),
+            ('z', '\u{307}') => Some('ż'),
+            ('Z', '\u{307}') => Some('Ż'),
+            _ => None,
+        });
+        match composed {
+            Some(letter) => {
+                out.push(letter);
+                chars.next();
+            }
+            None => out.push(c),
+        }
+    }
+    out
+}
+
+/// The sound of one letter alone, for spelling by sounds: a vowel letter as a
+/// stressed syllable, a consonant letter as the consonant and a short neutral
+/// vowel ("bə"). q, v and x have no sound of their own and are named.
 pub fn letter_sound(letter: &[char]) -> Utterance {
-    utterance::letter_sound(letter, vowel_phone)
+    utterance::letter_sound_in(letter, vowel, &ALPHABET)
 }
 
 /// One clause of Polish text to phones.
 pub fn process(text: &[char], punct: Punctuation, letter_sounds: bool) -> Utterance {
     let mut utt = Utterance::default();
-    let tokens = tokenize(&cyrillic::to_latin(text), &Polish);
+    let tokens = tokenize(&cyrillic::to_latin(&compose(text)), &Polish);
     let tokens = join_camel(tokens, syllable_count, |_| false);
     let mut words = expand_words(tokens, &Polish, letter_sounds);
     if words.is_empty() {
@@ -70,7 +280,7 @@ pub fn process(text: &[char], punct: Punctuation, letter_sounds: bool) -> Uttera
         word.explicit_stress = word.marks.iter().any(|&mark| mark & MARK_STRESS != 0);
         word.accent = Accent::Neutral;
         if word.letter_sound {
-            phonemize_letter_sound(word);
+            phonemize_letter_sound_in(word, &ALPHABET);
             continue;
         }
         let phones = phonemize(&word.w, &word.marks);
@@ -85,8 +295,36 @@ pub fn process(text: &[char], punct: Punctuation, letter_sounds: bool) -> Uttera
         }
     }
 
-    // ---- Clitics ----
+    // An acronym read by the names of its letters has one stress, on its last
+    // letter (PKP pe-ka-PE, GPS: the lesson "Zasady akcentowania wyrazów w
+    // języku polskim" of the Zintegrowana Platforma Edukacyjna): the names
+    // before it lean on it. Letters read by their sounds keep a stress each,
+    // and so do the letters of a web address's prefix (www); two acronyms
+    // written apart are two.
     let count = words.len();
+    let named = |word: &Word| word.letter_name && !word.letter_sound && !word.own_accent;
+    let mut i = 0;
+    while i < count {
+        if !named(&words[i]) {
+            i += 1;
+            continue;
+        }
+        let mut end = i + 1;
+        while end < count && named(&words[end]) && !words[end].word_start {
+            end += 1;
+        }
+        for k in i..end - 1 {
+            if words[k].nuclei.is_empty() {
+                continue;
+            }
+            words[k].clitic = true;
+            words[k].prominence = 0;
+            words[k + 1].joined = true;
+        }
+        i = end;
+    }
+
+    // ---- Clitics ----
     for (i, word) in words.iter_mut().enumerate() {
         if word.nuclei.is_empty() || word.explicit_stress || word.letter_name || word.joined {
             continue;

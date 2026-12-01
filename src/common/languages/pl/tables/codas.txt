@@ -1,0 +1,326 @@
+b
+b c
+b l
+b p
+b r
+b r cz
+b s
+b s k
+b s t
+b s t w
+b ć
+b ł
+c
+c k
+c s
+c t
+c t w
+ch
+ch m
+ch r
+ch rz
+ch s
+ch t
+ch t r
+ch ł
+ch ś
+cz
+cz b
+cz t
+d
+d cz
+d d
+d l
+d m
+d n
+d r
+d s
+d t
+d ł
+d ś
+dz
+dz t w
+dź
+dź m
+dż
+f
+f f
+f l
+f r
+f t
+g
+g d
+g g
+g h
+g h t
+g n
+g r
+g t
+g ł
+h
+h l
+h m
+h m s
+h n
+h r
+h t
+j
+j b
+j cz
+j d
+j dź
+j f
+j k
+j l
+j m
+j n
+j p
+j rz
+j s
+j s c
+j s k
+j s t
+j s t w
+j sz
+j t
+j ń
+j ś
+j ś ć
+k
+k h
+k l
+k n
+k r
+k rz
+k s
+k s t
+k sz
+k t
+k t r
+k ł
+k ś
+l
+l b
+l c
+l ch
+l cz
+l d
+l d s
+l d t
+l f
+l f f
+l f t
+l g
+l k
+l k ł
+l l
+l l s
+l m
+l n
+l p
+l s
+l s k
+l s t w
+l t
+l t r
+l t z
+l w
+l z
+l ń
+l ż
+m
+m b
+m b r
+m c
+m f
+m l
+m m
+m n
+m p
+m p r
+m p t
+m s
+m s k
+m s t w
+m sz
+m ć
+m ś
+n
+n c
+n c k
+n ch
+n cz
+n d
+n d t
+n g
+n g h
+n h
+n k
+n k s
+n k t
+n n
+n s
+n s t
+n sz
+n sz t
+n t
+n t r
+n t z
+n w
+n z
+n ż
+p
+p cz
+p f
+p h
+p p
+p r
+p rz
+p s
+p s k
+p s t w
+p sz
+p t
+p ł
+p ń
+r
+r b
+r b s t
+r c
+r c k
+r ch
+r cz
+r cz m
+r d
+r d t
+r dz
+r dź
+r f
+r f f
+r g
+r g h
+r k
+r k s
+r l
+r l s
+r m
+r n
+r n d t
+r n s
+r n s t
+r p
+r p c
+r r
+r s
+r s ch
+r s k
+r s t
+r s t w
+r sz
+r sz cz
+r sz t
+r t
+r t h
+r t s
+r t w
+r t z
+r w
+r ć
+r ł
+r ń
+r ś
+r ś ć
+r ż
+rz
+rz b
+rz ch
+rz ł
+s
+s ch
+s h
+s k
+s m
+s p
+s s
+s t
+s t m
+s t r
+s t rz
+s t w
+s ł
+sz
+sz cz
+sz k
+sz t
+t
+t ch
+t h
+t k
+t l
+t m
+t p
+t r
+t rz
+t s
+t s ch
+t t
+t t s
+t w
+t z
+t ł
+w
+w c
+w d
+w dź
+w k
+w l
+w n
+w r
+w s
+w s k
+z
+z b
+z d
+z g
+z m
+z n
+z w
+z z
+z ł
+ć
+ł
+ł b
+ł cz
+ł d
+ł g
+ł k
+ł m
+ł n
+ł p
+ł sz
+ł t
+ł w
+ł z
+ł ć
+ł ł
+ł ż
+ń
+ń c
+ń cz
+ń s k
+ń s t w
+ś
+ś b
+ś l
+ś m
+ś ć
+ś ń
+ź
+ź b
+ź dź
+ź ć
+ź ń
+ż
+ż b
+ż dż
+ż sz

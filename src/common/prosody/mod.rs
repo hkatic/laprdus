@@ -32,8 +32,10 @@ pub struct Utterance {
     pub isolated_sound: bool,
     /// False when the clause goes on a sentence (after a comma).
     pub sentence_initial: bool,
-    /// Made by the Slovenian front end.
-    pub slovenian: bool,
+    /// A weak word stressed after its first syllable (Slovenian potém,
+    /// sevéda) gets the accent of a content word ([`intonation`]), where the
+    /// language's front end sets it.
+    pub accent_weak_words: bool,
     /// Ends at a short pause inside the clause ([`split_at_breaks`]).
     pub minor_break: bool,
     /// ... the pause between two items: [`item_break_pause_ms`].
@@ -51,7 +53,7 @@ impl Default for Utterance {
             focus_word: -1,
             isolated_sound: false,
             sentence_initial: true,
-            slovenian: false,
+            accent_weak_words: false,
             minor_break: false,
             item_break: false,
             continued: false,
@@ -137,7 +139,7 @@ pub fn split_at_breaks(utt: &Utterance) -> Vec<Utterance> {
             },
             isolated_sound: false,
             sentence_initial: utt.sentence_initial && begin == 0,
-            slovenian: utt.slovenian,
+            accent_weak_words: utt.accent_weak_words,
             minor_break: i < n,
             item_break: i < n && utt.phones[i].item_break,
             continued: begin > 0,

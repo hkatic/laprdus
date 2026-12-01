@@ -16,12 +16,12 @@ use crate::dictionary::pronunciation::{DictionaryEntry, PronunciationDictionary}
 use crate::dictionary::spelling::SpellingDictionary;
 use crate::formant::synthesizer::FormantSynthesizer;
 use crate::language::Language;
-use crate::languages;
+use crate::languages::{self, Announcements};
 use crate::params::{CONCAT_SPEED_MAX, NumberMode, PauseSettings, SpellingMode, VoiceParams, spelling_rate_factor};
 use crate::prosody::{item_break_pause_ms, minor_break_pause_ms};
 use crate::text::Punctuation;
 use crate::text::clauses::{Clause, split_clauses};
-use crate::text::frontend::{UserLexicon, is_foreign_letter, is_letter_name, letter_name, spelling_letter};
+use crate::text::frontend::{LanguageWords, UserLexicon, is_letter_name, letter_name, spelling_letter};
 use crate::text::numbers::{NumberReader, restore_carried_points};
 use crate::voice::{self, Synthesis, Voice};
 use crate::{SAMPLE_RATE, silence};
@@ -394,7 +394,8 @@ impl Engine {
     /// Synthesizes text.
     pub fn synthesize(&mut self, text: &str) -> Result<Vec<i16>, Error> {
         self.cancel.clear();
-        self.speak_text(text, None)
+        let text = self.frontend.normalize(text);
+        self.speak_text(&text, None)
     }
 
     /// Synthesizes text and hands the audio over clause by clause, in chunks
@@ -410,8 +411,10 @@ impl Engine {
         mut callback: impl FnMut(&[i16]) -> ControlFlow<()>,
     ) -> Result<(), Error> {
         self.cancel.clear();
+        let text = self.frontend.normalize(text);
+        let text = &*text;
         let chunk = (SAMPLE_RATE * chunk_ms / 1000) as usize;
-        if let Some(announcement) = Announcement::of(text) {
+        if let Some(announcement) = Announcement::of(text, &self.frontend) {
             // Short: synthesized whole, then handed over in chunks.
             self.begin_utterance()?;
             let audio = self.synthesize_announcement(&announcement)?;
@@ -437,7 +440,7 @@ impl Engine {
             return Ok(Vec::new()); // valid, just no audio
         }
         if sink.is_none()
-            && let Some(announcement) = Announcement::of(text)
+            && let Some(announcement) = Announcement::of(text, &self.frontend)
         {
             return self.synthesize_announcement(&announcement);
         }
@@ -575,7 +578,8 @@ impl Engine {
     /// its length (ms) returned, for a host that times the gap itself.
     pub fn synthesize_spelled(&mut self, text: &str, final_pause: bool) -> Result<(Vec<i16>, u32), Error> {
         self.cancel.clear();
-        self.spell(text, final_pause)
+        let text = self.frontend.normalize(text);
+        self.spell(&text, final_pause)
     }
 
     fn spell(&mut self, text: &str, final_pause: bool) -> Result<(Vec<i16>, u32), Error> {
@@ -616,16 +620,18 @@ impl Engine {
     /// none. The user's spelling entries win, except that in sound mode an
     /// entry that is merely a letter's name gives way to the sound.
     fn spell_character(&mut self, character: &str) -> Result<Vec<i16>, Error> {
-        let letter = character.chars().next().map(spelling_letter).unwrap_or_default();
+        let words = self.frontend.words();
+        let alphabet = words.alphabet();
+        let letter = character.chars().next().map(|c| letter_of(c, words)).unwrap_or_default();
         let language = self.language;
         let user = self.user_spelling.find(character).map(str::to_owned);
         let user_is_a_letter_name =
             || user.as_deref().is_some_and(|user| is_letter_name(&letter, &user.chars().collect::<Vec<_>>(), language));
-        // q, x and y are not letters of the language: named in both modes.
-        // Nor is w, but its name ends in another letter, and that follows
-        // the mode.
+        // The letters of other alphabets (q, x and y in Croatian) are named
+        // in both modes. So is w where it is foreign, but its name ends in
+        // another letter, and that follows the mode.
         let sound_mode = self.params.spelling_mode == SpellingMode::LetterSounds;
-        let sounds = sound_mode && !is_foreign_letter(&letter);
+        let sounds = sound_mode && !alphabet.is_foreign(&letter);
 
         let text = if letter.is_empty() {
             // The bundled spelling dictionary has Croatian names; a
@@ -645,7 +651,10 @@ impl Engine {
                 });
             }
             user.unwrap_or_default()
-        } else if letter == ['w'] && (user.is_none() || (sound_mode && user_is_a_letter_name())) {
+        } else if letter == ['w']
+            && !alphabet.w_is_a_letter()
+            && (user.is_none() || (sound_mode && user_is_a_letter_name()))
+        {
             // The front end's reading: dvojni ve by names, dvojni və by sounds.
             "w".to_owned()
         } else {
@@ -866,9 +875,11 @@ struct Announcement {
 }
 
 impl Announcement {
-    /// A capital letter or a deleted character announced in words.
-    fn of(text: &str) -> Option<Self> {
-        split_capital_announcement(text).or_else(|| split_deletion_announcement(text))
+    /// A capital letter or a deleted character announced in words, in the
+    /// words of the shared lists or of the language spoken.
+    fn of(text: &str, frontend: &languages::Frontend) -> Option<Self> {
+        let (words, own) = (frontend.words(), frontend.announcements());
+        split_capital_announcement(text, words, own).or_else(|| split_deletion_announcement(text, words, own))
     }
 }
 
@@ -878,9 +889,16 @@ fn announcement_tokens(text: &str) -> Vec<&str> {
     text.split([' ', '\t', '\n', '\r']).filter(|token| !token.is_empty()).collect()
 }
 
-/// A word lowercased, Cyrillic in Latin letters; None for anything but letters.
-fn plain_word(word: &str) -> Option<String> {
-    let letters: Vec<Vec<char>> = word.chars().map(spelling_letter).collect();
+/// The letter a character stands for in the language spoken (Cyrillic in
+/// Latin letters, lowercased), empty for anything but a letter.
+fn letter_of(c: char, words: &dyn LanguageWords) -> Vec<char> {
+    words.spelling_letter(c).unwrap_or_else(|| spelling_letter(c))
+}
+
+/// A word lowercased, Cyrillic in Latin letters, in the letters of the
+/// language spoken; None for anything but letters.
+fn plain_word(word: &str, words: &dyn LanguageWords) -> Option<String> {
+    let letters: Vec<Vec<char>> = word.chars().map(|c| letter_of(c, words)).collect();
     (!letters.iter().any(Vec::is_empty)).then(|| letters.concat().into_iter().collect::<String>())
 }
 
@@ -891,17 +909,22 @@ fn plain_word(word: &str) -> Option<String> {
 /// (Croatian) and "cap N". They send it as text, not as a spelled character,
 /// so without this the letter is read by its name in every spelling mode, and
 /// at the speech rate.
-fn split_capital_announcement(text: &str) -> Option<Announcement> {
+fn split_capital_announcement(text: &str, language: &dyn LanguageWords, own: &Announcements) -> Option<Announcement> {
     const FIRST: [&str; 3] = ["veliko", "cap", "capital"];
     const MORE: [&str; 3] = ["slovo", "početno", "letter"];
     let tokens = announcement_tokens(text);
     let (letter, words) = tokens.split_last().filter(|_| (2..=4).contains(&tokens.len()))?;
     let mut letters = letter.chars();
-    if letters.next().is_none_or(|c| spelling_letter(c).is_empty()) || letters.next().is_some() {
+    if letters.next().is_none_or(|c| letter_of(c, language).is_empty()) || letters.next().is_some() {
         return None;
     }
-    let known = words.iter().enumerate().all(|(i, word)| {
-        plain_word(word).is_some_and(|word| if i == 0 { FIRST } else { MORE }.contains(&word.as_str()))
+    // The shared words, then the language's own
+    let known = [(&FIRST[..], &MORE[..]), (own.capital_first, own.capital_more)].iter().any(|&(first, more)| {
+        !first.is_empty()
+            && words.iter().enumerate().all(|(i, word)| {
+                plain_word(word, language)
+                    .is_some_and(|word| if i == 0 { first } else { more }.contains(&word.as_str()))
+            })
     });
     known.then(|| Announcement { before: words.join(" "), character: (*letter).to_owned(), after: String::new() })
 }
@@ -917,7 +940,7 @@ fn split_capital_announcement(text: &str) -> Option<Announcement> {
 /// izbrisan" with the w as duplo ve at the speech rate, a deleted a as the
 /// conjunction), and must sound as when spelling or typing. Only one
 /// character: a deleted word stays text.
-fn split_deletion_announcement(text: &str) -> Option<Announcement> {
+fn split_deletion_announcement(text: &str, language: &dyn LanguageWords, own: &Announcements) -> Option<Announcement> {
     // The words before and after the character, lowercased, Cyrillic in Latin
     const TEMPLATES: [(&[&str], &[&str]); 6] = [
         (&["tekst"], &["izbrisan"]),
@@ -928,7 +951,8 @@ fn split_deletion_announcement(text: &str) -> Option<Announcement> {
         (&["text"], &["deleted"]),
     ];
     let tokens = announcement_tokens(text);
-    TEMPLATES.iter().find_map(|&(before, after)| {
+    // The shared templates, then the language's own
+    TEMPLATES.iter().chain(own.deleted).find_map(|&(before, after)| {
         if tokens.len() != before.len() + 1 + after.len() {
             return None;
         }
@@ -938,7 +962,10 @@ fn split_deletion_announcement(text: &str) -> Option<Announcement> {
             return None;
         }
         let words_match = |words: &[&str], expected: &[&str]| {
-            words.iter().zip(expected).all(|(word, expected)| plain_word(word).is_some_and(|word| word == *expected))
+            words
+                .iter()
+                .zip(expected)
+                .all(|(word, expected)| plain_word(word, language).is_some_and(|word| word == *expected))
         };
         (words_match(&tokens[..before.len()], before) && words_match(&tokens[before.len() + 1..], after)).then(|| {
             Announcement {
@@ -981,7 +1008,38 @@ mod tests {
             ("veliko slovo N", announcement("veliko slovo", "N", "")),
             ("veliko N je slovo", None),
         ] {
-            assert_eq!(Announcement::of(text), expected, "{text}");
+            assert_eq!(Announcement::of(text, &languages::Frontend::new(Croatian)), expected, "{text}");
+        }
+    }
+
+    /// A language's own words of the announcements, in its letters: Polish
+    /// "duże A" (NVDA), "wielka litera A" and "Usunięto a" (TalkBack), with
+    /// the shared words too; in the other languages they are text
+    #[test]
+    fn a_languages_own_announcements() {
+        let polish = languages::Frontend::new(Language::Polish);
+        for (text, expected) in [
+            ("duże A", announcement("duże", "A", "")),
+            ("Duże Ą", announcement("Duże", "Ą", "")),
+            ("duże Ż", announcement("duże", "Ż", "")),
+            ("wielka litera B", announcement("wielka litera", "B", "")),
+            ("Usunięto a", announcement("Usunięto", "a", "")),
+            ("Usunięto ł.", announcement("Usunięto", "ł", "")),
+            ("cap A", announcement("cap", "A", "")),
+            ("b deleted", announcement("", "b", "deleted")),
+            ("duże AB", None),
+            ("Usunięto ab", None),
+            ("duże litery A", None),
+        ] {
+            assert_eq!(Announcement::of(text, &polish), expected, "{text}");
+        }
+        // A letter written with a combining mark is the letter, once the
+        // language has normalized the text
+        let text = polish.normalize("duże Z\u{307}");
+        assert_eq!(Announcement::of(&text, &polish), announcement("duże", "Ż", ""));
+        let croatian = languages::Frontend::new(Croatian);
+        for text in ["duże A", "Duže A", "wielka litera B", "Usunięto a", "veliko Ą"] {
+            assert_eq!(Announcement::of(text, &croatian), None, "{text}");
         }
     }
     use crate::language::Language::{Croatian, Slovenian};

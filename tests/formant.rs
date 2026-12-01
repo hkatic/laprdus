@@ -886,6 +886,57 @@ fn polish_is_spoken_by_every_voice() {
 }
 
 #[test]
+fn polish_letters_are_spelled_as_polish_letters() {
+    // ą, ę, ó, ł, ń, ś, ź, ż are letters of the Polish alphabet with names and
+    // sounds of their own, not the letters the other languages fold them to
+    // (ł to l, ż to ž, ó to o), and w and y are letters with a name and a
+    // sound; spelled alone and in a word, small and capital. Where two
+    // letters sound alike today (ż and ž, y and i, ę and e), they are not
+    // compared
+    let mut zvonko = Speaker::new("zvonko");
+    assert!(zvonko.set_language("pl"));
+    let mut failures = Failures::new();
+    for (mode, differ) in [
+        (SpellingMode::LetterNames, &["ą", "ó", "ł", "ń", "ś", "ź", "ż", "w", "y"][..]),
+        (SpellingMode::LetterSounds, &["ą", "ó", "ł", "ń", "ś", "ź", "w"][..]),
+    ] {
+        zvonko.set_spelling_mode(mode);
+        for (letter, folded) in [
+            ("ą", "a"),
+            ("ę", "e"),
+            ("ó", "o"),
+            ("ł", "l"),
+            ("ń", "n"),
+            ("ś", "s"),
+            ("ź", "z"),
+            ("ż", "ž"),
+            ("w", "v"),
+            ("y", "i"),
+        ] {
+            let own = zvonko.spell(letter);
+            failures.check(!own.is_empty(), || format!("{mode:?}: {letter} is silent"));
+            if differ.contains(&letter) {
+                failures.check(own != zvonko.spell(folded), || format!("{mode:?}: {letter} is spelled as {folded}"));
+            }
+            let capital = zvonko.spell(&letter.to_uppercase());
+            failures
+                .check(capital == own, || format!("{mode:?}: {} is not spelled as {letter}", letter.to_uppercase()));
+        }
+        let word = zvonko.spell("żółw");
+        failures.check(word.len() > zvonko.spell("ż").len() * 3, || format!("{mode:?}: żółw is not four letters"));
+    }
+    // NVDA's announcement of a capital letter in Polish is the letter spelled
+    zvonko.set_spelling_mode(SpellingMode::LetterSounds);
+    let announced = zvonko.say("duże Ż");
+    let spelled = [zvonko.say("duże"), zvonko.spell("Ż")].concat();
+    failures.check(announced == spelled, || "duże Ż is not the word and the letter spelled".to_owned());
+    // ... also when the letter is written with a combining mark
+    failures.check(zvonko.say("duże Z\u{307}") == announced, || "duże Z\u{307} is not duże Ż".to_owned());
+    failures.check(zvonko.spell("Z\u{307}") == zvonko.spell("Ż"), || "Z\u{307} is not spelled as Ż".to_owned());
+    failures.finish();
+}
+
+#[test]
 fn croatian_serbian_and_bosnian_numerals_agree_with_their_nouns() {
     // The numerals' grammar of 2026-11-03 for the three languages: jedan,
     // jedna, jedno and dva, dvije (dve) agree with the noun, 1 declines after

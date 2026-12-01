@@ -345,3 +345,30 @@ fn no_text_makes_a_front_end_panic() {
         }
     }
 }
+
+/// The letters of a language's own alphabet are its own: in Croatian,
+/// Serbian, Bosnian and Slovenian ą and ę end a word, ó is an o with an
+/// accent mark, ł, ś, ź, ż are the letters of another alphabet rewritten, w
+/// alone is named in two words and www by the name of v, as before Polish
+/// had them
+#[test]
+fn the_shared_alphabet_keeps_the_letters_as_they_were() {
+    use super::tokenizer::{expand_words, tokenize};
+    for words in
+        [&crate::languages::hr::words::Words as &dyn super::LanguageWords, &crate::languages::sl::frontend::Slovenian]
+    {
+        let tokens = tokenize(&chars("idę łódź"), words);
+        let spellings: Vec<String> = tokens.iter().map(|word| string(&word.w)).collect();
+        assert_eq!(spellings, ["id", "lodz"]);
+        assert_ne!(tokens[1].marks[1], 0, "ó is an o with an accent mark");
+        let named = expand_words(tokenize(&chars("w"), words), words, false);
+        assert_eq!(named.len(), 2, "w is named in two words");
+        let address = expand_words(tokenize(&chars("www"), words), words, false);
+        assert_eq!(string(&address[0].w), string(&chars(words.letter_name(&['v']))), "www is read by the name of v");
+    }
+    // ... and in Polish they are letters of the word
+    let polish = &crate::languages::pl::frontend::Polish;
+    let tokens = tokenize(&chars("idę łódź"), polish);
+    assert_eq!(tokens.iter().map(|word| string(&word.w)).collect::<Vec<_>>(), ["idę", "łódź"]);
+    assert!(tokens.iter().all(|word| word.marks.iter().all(|&mark| mark == 0)));
+}

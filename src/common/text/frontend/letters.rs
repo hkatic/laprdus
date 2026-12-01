@@ -260,6 +260,19 @@ pub fn consonant_phone(c: char) -> Ph {
     }
 }
 
+/// The consonant a letter of Croatian, Serbian, Bosnian or Slovenian stands
+/// for when it is sounded alone, given as `spelling_letter()` gives it: one
+/// letter, or lj, nj, dž; `Ph::Sil` for anything else.
+pub fn letter_consonant(letter: &[char]) -> Ph {
+    match letter {
+        ['l', 'j'] => Ph::Lj,
+        ['n', 'j'] => Ph::Nj,
+        ['d', 'ž'] => Ph::Dzh,
+        &[c] => consonant_phone(c),
+        _ => Ph::Sil,
+    }
+}
+
 /// The vowel a letter stands for; `Ph::Sil` for anything else.
 pub fn vowel_phone(c: char) -> Ph {
     match c {

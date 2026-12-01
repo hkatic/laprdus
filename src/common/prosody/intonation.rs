@@ -187,9 +187,10 @@ impl Intonation {
                 } else {
                     2.6 * f32::max(0.8, 1.0 - 0.04 * (ai - 1) as f32)
                 };
-            } else if utt.slovenian && s > 0 && syls[s - 1].word == syl.word && syls[s - 1].timed() {
-                // A weaker Slovenian word stressed after its first syllable
-                // (potém, sevéda, zeló, lahkó): with the small movement of a
+            } else if utt.accent_weak_words && s > 0 && syls[s - 1].word == syl.word && syls[s - 1].timed() {
+                // A weaker word stressed after its first syllable (Slovenian
+                // potém, sevéda, zeló, lahkó; where the front end sets
+                // `accent_weak_words`): with the small movement of a
                 // function word the syllable before the stress, which the high
                 // start of a sentence raises even more, was as high as the
                 // stressed one or higher and was heard as stressed

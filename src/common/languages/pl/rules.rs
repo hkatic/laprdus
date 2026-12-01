@@ -3,11 +3,12 @@
 
 use super::frontend::{self, Polish as Words};
 use super::{numerals, words};
-use crate::languages::{LanguageFrontend, Rules};
+use crate::languages::{Announcements, LanguageFrontend, Rules};
 use crate::prosody::Utterance;
 use crate::text::Punctuation;
 use crate::text::frontend::{LanguageWords, UserLexicon};
 use crate::text::numbers::Grammar;
+use std::borrow::Cow;
 use std::sync::Arc;
 
 /// Polish, as the engine asks for it.
@@ -32,6 +33,14 @@ impl Rules for Polish {
 
     fn check_verb_entry(&self, _entry: &[char]) -> Result<(), &'static str> {
         Err("Polish has word entries only")
+    }
+
+    fn announcements(&self) -> &'static Announcements {
+        &frontend::ANNOUNCEMENTS
+    }
+
+    fn normalize<'a>(&self, text: &'a str) -> Cow<'a, str> {
+        frontend::compose_text(text)
     }
 }
 
