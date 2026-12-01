@@ -69,7 +69,7 @@ final class LaprdusEngine: @unchecked Sendable {
         laprdus_get_version().map { String(cString: $0) } ?? "unknown"
     }
 
-    /// The languages every voice speaks: Croatian, Serbian, Bosnian, Slovenian.
+    /// The languages of the engine: Croatian, Serbian, Bosnian, Slovenian.
     static var languages: [Language] { Language.all }
 
     /// Voice of a new installation: Zvonko, for every language.
@@ -101,7 +101,7 @@ final class LaprdusEngine: @unchecked Sendable {
         queue.sync { chosenLanguageCode }
     }
 
-    /// Chooses the language every voice speaks from now on, across voice
+    /// Chooses the language spoken from now on, across voice
     /// changes: the engine keeps it itself after loadVoice. Any tag the
     /// engine understands is accepted ("hr", "sr-RS", "bs_BA", "sl").
     func setLanguage(_ code: String) throws {

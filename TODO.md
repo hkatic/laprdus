@@ -17,7 +17,7 @@ The maintainer's request of 2026-12-01 changes the rule "every voice speaks ever
 5. [x] Configurator: no voice choice (SAPI5 programs choose the voice by token): the commit "Configurator: no voice choice"
 6. [x] NVDA: the voice list follows the Language setting at once: the commit "NVDA: the voice list follows the language"
 7. [x] Android: the voice list follows the language; 67 system voices: the commit "Android: the voice list follows the language"
-8. [ ] Apple: the same (built by CI only)
+8. [x] Apple: the same (built by CI only): the commit "Apple: the voice list follows the language"
 9. [ ] Manuals and documents
 10. [ ] The full local rebuild
 11. [ ] Merge `beta` into `dev` and `dev` into `lang-pl`; Polish names, the recorded voices left out of Polish

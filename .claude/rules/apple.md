@@ -114,7 +114,7 @@ The Apple port lives in `src/platform/apple/Laprdus/Laprdus.xcodeproj` (Xcode 26
 | Target | Purpose |
 |--------|---------|
 | `Laprdus` | Multiplatform SwiftUI app (iOS, iPadOS, macOS) with a 4-tab layout: Main (sample text + play button), Settings, Dictionaries, About |
-| `LaprdusVoices` | Speech synthesis provider app extension (`AVSpeechSynthesisProviderAudioUnit`, `ausp` Audio Unit) — exposes every voice under each of the three languages system-wide to VoiceOver/Spoken Content (one `AVSpeechSynthesisProviderVoice` per voice × language, identifier `com.hrvojekatic.laprdus.<id>.<lang short>`; the request's voice identifier gives both voice and language), like the Android `TextToSpeechService` |
+| `LaprdusVoices` | Speech synthesis provider app extension (`AVSpeechSynthesisProviderAudioUnit`, `ausp` Audio Unit) — exposes every voice under each language it speaks system-wide to VoiceOver/Spoken Content (one `AVSpeechSynthesisProviderVoice` per voice and language it speaks, 67, named in that language: `Voice.name(in:)` from `laprdus_get_voice_name`, "Krešimir" for stojan in hr; identifier `com.hrvojekatic.laprdus.<id>.<lang short>`; the request's voice identifier gives both voice and language, a kept `...josip.sl` resolves to Zvonko in sl), like the Android `TextToSpeechService`. The component version in `Config/LaprdusVoices-Info.plist` goes up whenever the list or the names change (131074 on 2026-12-01) |
 | `LaprdusTests` | Unit tests (Swift Testing), hosted in the app |
 
 ### Structure
@@ -179,4 +179,4 @@ After installing/running the app once, the `LaprdusVoices` extension registers w
 - **iOS**: Settings → Accessibility → Spoken Content → Voices
 - **macOS**: System Settings → Accessibility → Spoken Content → System voice → Manage Voices
 
-The extension mirrors the Android service behavior: honors host rate/pitch unless the "Force" settings are on, pins volume to 1.0 unless forced, and speaks single grapheme clusters through the spelling dictionary. It always synthesizes with the voice and the language the host's voice identifier names (every voice is listed under hr, sr and bs) — Android's "Force language" setting has no Apple equivalent (Spoken Content always names a concrete voice and language) and is not part of this port.
+The extension mirrors the Android service behavior: honors host rate/pitch unless the "Force" settings are on, pins volume to 1.0 unless forced, and speaks single grapheme clusters through the spelling dictionary. It always synthesizes with the voice and the language the host's voice identifier names (every voice is listed under each language it speaks; the app's voice picker lists the voices of the Language setting under their names in it, and choosing a language the voice does not speak switches it to Zvonko, `AppModel.selectLanguage`) — Android's "Force language" setting has no Apple equivalent (Spoken Content always names a concrete voice and language) and is not part of this port.

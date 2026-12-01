@@ -29,6 +29,11 @@ struct SettingsView: View {
         )
     }
 
+    /// The language the voice list shows the voices of.
+    private var spokenLanguage: Language {
+        Language.language(matching: settings.language) ?? Language.croatian
+    }
+
     /// The language picker binds to the persisted language the same way;
     /// selectLanguage persists only on success.
     private var selectedLanguage: Binding<String> {
@@ -74,16 +79,17 @@ struct SettingsView: View {
 
     private var voiceSection: some View {
         Section("Voice") {
+            // The voices of the chosen language, under their names in it
             Picker(selection: selectedVoice) {
-                ForEach(VoiceCatalog.all) { voice in
+                ForEach(VoiceCatalog.voices(for: spokenLanguage)) { voice in
                     VStack(alignment: .leading) {
-                        Text(voice.localizedName)
+                        Text(voice.name(in: spokenLanguage))
                         Text(voice.localizedDetails)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(voice.localizedName), \(voice.localizedDetails)")
+                    .accessibilityLabel("\(voice.name(in: spokenLanguage)), \(voice.localizedDetails)")
                     .tag(voice.id)
                 }
             } label: {
@@ -91,8 +97,8 @@ struct SettingsView: View {
             }
             .accessibilityHint(Text("Select voice for speech synthesis"))
 
-            // Every voice speaks every language; the language is chosen
-            // here, separately from the voice.
+            // The language is chosen here, separately from the voice; a
+            // voice that does not speak it gives way to the default voice.
             Picker(selection: selectedLanguage) {
                 ForEach(Language.all) { language in
                     Text(language.localizedName)
@@ -101,7 +107,7 @@ struct SettingsView: View {
             } label: {
                 Text("Language")
             }
-            .accessibilityHint(Text("Select the language spoken by every voice"))
+            .accessibilityHint(Text("Select the language spoken by the voices"))
 
             // Voice selection errors must be visible on this tab; the Main
             // tab's error area is not on screen while Settings is active.
