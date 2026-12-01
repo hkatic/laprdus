@@ -89,15 +89,44 @@ const SPELLED: &[(&str, &str)] = &[
     ("9", "dziewięć"),
 ];
 
-/// Proclitics: the one-syllable prepositions and conjunctions and the
-/// negation, without a stress of their own.
+/// Proclitics, without a stress of their own: the one-syllable prepositions
+/// and the negation nie before a verb of two syllables or more (A. Czesak,
+/// "akcent wyrazów jednosylabowych", Poradnia Językowa PWN, 11.05.2004,
+/// after H. Jadacka, "Akcent", Nowy słownik poprawnej polszczyzny PWN, 1999:
+/// do sądu, nad ranem, nie żałuję), and the one-syllable conjunctions.
 const PROCLITICS: &[&str] = &[
     "w", "we", "z", "ze", "do", "na", "po", "za", "od", "ode", "o", "u", "przy", "przez", "pod", "nad", "bez", "dla",
-    "ku", "i", "a", "że", "bo", "lecz", "czy", "ni", "nie",
+    "ku", "przed", "spod", "znad", "sprzed", "zza", "prócz", "wśród", "i", "a", "że", "bo", "lecz", "czy", "ni", "nie",
 ];
 
-/// Enclitics: the reflexive, the short pronouns and the conditional particle.
-const ENCLITICS: &[&str] = &["się", "mi", "cię", "go", "mu", "by"];
+/// Enclitics, leaning on the word before them: the reflexive, the one-
+/// syllable forms of the personal pronouns (Czesak 2004: przeczytam ci) and
+/// the conditional particle.
+const ENCLITICS: &[&str] = &["się", "mi", "ci", "cię", "go", "mu", "by"];
+
+/// The prepositions a one-syllable pronoun after them leans on, stressed on
+/// their last syllable (Czesak 2004: do nas, koło nas).
+const PREPOSITIONS: &[&str] = &[
+    "do", "na", "po", "za", "od", "ode", "o", "u", "przy", "przez", "pod", "nad", "bez", "dla", "ku", "przed", "we",
+    "ze", "spod", "znad", "sprzed", "zza", "prócz", "wśród", "przede", "beze", "nade", "pode", "koło", "obok", "poza",
+    "ponad", "przeciw", "między", "wobec", "według", "oprócz", "mimo", "wokół", "około",
+];
+
+/// The one-syllable forms of the personal pronouns after a preposition.
+const PRONOUNS_AFTER_PREPOSITION: &[&str] =
+    &["mnie", "mną", "nas", "nam", "was", "wam", "cię", "nim", "niej", "nich", "nią", "nie"];
+
+/// Set phrases of a preposition and a word of one syllable stressed on the
+/// preposition (Czesak 2004: pojechać na wieś, wyjść za mąż, trzy po trzy;
+/// K. Kłosińska, "Akcent w wyrażeniach przyimkowych", Poradnia Językowa PWN,
+/// 22.01.2018: za mąż, na noc, na dzień, za coś). Elsewhere the word after
+/// the preposition keeps its stress (bez burz, do kin, za wsią: Kłosińska).
+const SET_PHRASES: &[(&str, &str)] =
+    &[("na", "wieś"), ("za", "mąż"), ("po", "trzy"), ("na", "noc"), ("na", "dzień"), ("za", "coś")];
+
+/// The personal pronouns that are subjects, which keep their stress after
+/// nie.
+const SUBJECT_PRONOUNS: &[&str] = &["ja", "ty", "on", "my", "wy"];
 
 /// Stressed, but weaker than content words.
 const FUNCTION_WORDS: &[&str] = &[
@@ -149,6 +178,26 @@ pub fn is_enclitic(w: &[char]) -> bool {
 /// A conjunction (i, oraz, lub, czy, że ...).
 pub fn is_conjunction(w: &[char]) -> bool {
     is_one_of(w, CONJUNCTIONS)
+}
+
+/// A preposition a one-syllable pronoun leans on.
+pub fn is_preposition(w: &[char]) -> bool {
+    is_one_of(w, PREPOSITIONS)
+}
+
+/// A one-syllable form of a personal pronoun after a preposition.
+pub fn is_pronoun_after_preposition(w: &[char]) -> bool {
+    is_one_of(w, PRONOUNS_AFTER_PREPOSITION)
+}
+
+/// A set phrase stressed on its preposition.
+pub fn is_set_phrase(preposition: &[char], word: &[char]) -> bool {
+    SET_PHRASES.iter().any(|&(p, w)| eq(preposition, p) && eq(word, w))
+}
+
+/// A personal pronoun that is a subject.
+pub fn is_subject_pronoun(w: &[char]) -> bool {
+    is_one_of(w, SUBJECT_PRONOUNS)
 }
 
 /// A preposition of one consonant, spoken with the word after it.

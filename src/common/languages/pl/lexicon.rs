@@ -20,6 +20,80 @@
 
 use crate::text::frontend::letters::{MARK_STRESS, to_lower};
 use std::collections::HashMap;
+use std::sync::OnceLock;
+
+/// The words whose stress or reading the rules miss, one by one, each with
+/// its source. WSJP is "Wielki słownik języka polskiego PAN" with the number
+/// of its entry; where it gives two readings, the first is taken; one it
+/// marks as colloquial (pot.) is not. Dunaj is B. Dunaj, "Zasady poprawnej
+/// wymowy polskiej" (Język Polski 86/3, 2006).
+const HAND_ENTRIES: &[&str] = &[
+    // On the third syllable from the end (Dunaj § 19.6), in the forms as
+    // long as the nominative
+    "k'inderbal",      // WSJP 54576 [kInderbal]
+    "pr'ezydent",      // WSJP 28584 [prEzydent], [prezYdent]
+    "rzeczposp'olita", // WSJP 36720 [rzeczpospOlita], [rzeczpospolIta]
+    "rzeczposp'olitą", // the same
+    "rzeczposp'olito", // the same
+    "uniw'ersytet",    // WSJP 6896 [uniWERsytet], [uniwerSYtet]
+    "r'yzyko",         // WSJP 39669 [rYzyko]; [ryzYko] pot.
+    "r'yzyka",         // the same
+    "r'yzyku",         // the same
+    "m'inimum",        // Dunaj § 19.6
+    "'ogóle",          // Dunaj § 19.6: w ogóle
+    // The numerals from 400 to 900 in their forms of three syllables (Dunaj
+    // § 19.5: czterysta but czterystoma, pięciuset, siedemset, dziewięciuset)
+    "czt'erysta", // WSJP 37480 [cztErysta]
+    "czt'erystu",
+    "pi'ęciuset",
+    "sz'eściuset",
+    "si'edemset", // WSJP 37607 [siEdemset]
+    "si'edmiuset",
+    "'osiemset",
+    "'ośmiuset",
+    "dzi'ewięćset", // ZPE: dzi**e**więćset
+    "dzi'ewięciuset",
+    // On the last syllable: loans from French (Dunaj § 19: aperitif,
+    // atelier, foyer, jury, menu)
+    "aperit'if",       // WSJP 58850 [aperitIf], [aperItif]
+    "atelier=atelj'e", // WSJP 49999 [atelJe]
+    "foyer=fłaj'e",    // WSJP 109126 fuaJE; ZPE fła-je
+    "jury=żir'i",      // WSJP 15607 [żürI], ü read as i
+    "menu=men'i",      // WSJP 13391 [menI]
+    // Interjections (Dunaj § 19: acha, ahoj, apsik, ojej)
+    "ach'a",
+    "ah'oj",
+    "aps'ik",
+    "oj'ej",
+    // A word of one syllable after arcy-, eks-, super-, wice- (Dunaj § 19;
+    // ZPE: arcymag, eksmąż, wicemistrz). Not wicemistrz and arcymistrz, which
+    // WSJP gives on the second syllable from the end first (104749, 56770)
+    "arcym'ag",
+    "arcył'otr",
+    "arcyl'eń",
+    "eksm'ąż",
+    "supergr'acz",
+    "wicekr'ól",
+];
+
+/// The lexicon of `HAND_ENTRIES`.
+pub fn builtin() -> &'static Lexicon {
+    static LEXICON: OnceLock<Lexicon> = OnceLock::new();
+    LEXICON.get_or_init(|| {
+        let mut lexicon = Lexicon::default();
+        for entry in HAND_ENTRIES {
+            let added = lexicon.add(&entry.chars().collect::<Vec<_>>());
+            debug_assert!(added, "{entry}");
+        }
+        lexicon
+    })
+}
+
+/// Every hand entry, for the tests.
+#[cfg(test)]
+pub fn hand_entries() -> &'static [&'static str] {
+    HAND_ENTRIES
+}
 
 /// How the lexicon reads a word: its letters with `-` where two letters are
 /// two sounds, and the accent marks of each.

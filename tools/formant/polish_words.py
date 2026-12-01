@@ -8,6 +8,7 @@ the Polish word frequencies of the wordfreq package (R. Speer et al.;
 pip install wordfreq).
 
     python -X utf8 tools/formant/polish_words.py capitals <sgjp.tab> [<out dir>]
+    python -X utf8 tools/formant/polish_words.py stress <sgjp.tab> [<out dir>]
 
 capitals: what the front end needs to tell a word written in capitals from an
 acronym read by the names of its letters (`spells_out()` in
@@ -36,11 +37,22 @@ interjections (phi, pst) are left out: their clusters are not those of words.
 Proper names count, lowercased (Ewa, Adam); a lemma written in capitals (an
 acronym: USA, PKP) does not.
 
+stress: what the stress rules of src/common/languages/pl/stress.rs need:
+
+- mobile_guard.txt: the words that end as a past or conditional form with a
+  mobile ending does (-liśmy, -łyście; -łby, -łaby, -liby, -łoby ... with
+  -m, -ś, -śmy, -ście) and are none, where the stress of the form would be
+  wrong for them: nouns, adjectives and adverbs of SGJP (żałoby,
+  specjaliście, soliście, koliście) are stressed on their second syllable
+  from the end, not on the host's. The conjunctions with -by (jeśliby) are
+  such forms and are not listed.
+
 The tables are sorted lines (src/common/text/table.rs), one entry a line; a
 cluster is written as its consonants with a space between them.
 """
 import collections
 import pathlib
+import re
 import sys
 
 from wordfreq import zipf_frequency
@@ -143,6 +155,41 @@ def capitals(dump, out_dir):
     print(f"short: {len(short)} words of two letters or beginning with a vowel")
 
 
+# A form with a mobile ending: the host, which takes the stress of a word of
+# its own (pi-SA-liśmy, ZRO-biłby, zro-BI-libyśmy: Dunaj 2006, § 19)
+CONDITIONAL = re.compile(r"^(.*(ł|ła|ło|li|ły))(by|bym|byś|byśmy|byście)$")
+PAST = re.compile(r"^(.*(li|ły))(śmy|ście)$")
+
+
+def syllables(word):
+    """The vowels of a word, an i before a vowel not counted."""
+    return len(re.findall(r"[aąeęioóuy]+", re.sub(r"i(?=[aąeęoóuy])", "", word)))
+
+
+def stress(dump, out_dir):
+    tags = collections.defaultdict(set)
+    with open(dump, encoding="utf-8") as lines:
+        for line in lines:
+            if line.startswith("#"):
+                continue
+            columns = line.rstrip("\r\n").split("\t")
+            if len(columns) < 3 or not columns[0].islower():
+                continue
+            if CONDITIONAL.match(columns[0]) or PAST.match(columns[0]):
+                tags[columns[0]].add(columns[2].split(":")[0])
+    guard = []
+    for form, parts in tags.items():
+        # The verb forms, and the conjunctions with -by
+        if parts & {"praet", "cond", "comp"}:
+            continue
+        host = (CONDITIONAL.match(form) or PAST.match(form)).group(1)
+        whole, of_host = syllables(form), syllables(host)
+        if max(of_host - 2, 0) != whole - 2:
+            guard.append(form)
+    write(pathlib.Path(out_dir) / "mobile_guard.txt", sorted(guard))
+    print(f"mobile_guard: {len(guard)} forms")
+
+
 def write(path, lines):
     path.write_text("".join(f"{line}\n" for line in lines), encoding="utf-8", newline="\n")
 
@@ -150,6 +197,8 @@ def write(path, lines):
 def main():
     if len(sys.argv) >= 3 and sys.argv[1] == "capitals":
         capitals(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else TABLES)
+    elif len(sys.argv) >= 3 and sys.argv[1] == "stress":
+        stress(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else TABLES)
     else:
         sys.exit(__doc__)
 

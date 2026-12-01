@@ -5,9 +5,9 @@
 
 use std::borrow::Cow;
 
-use super::lexicon::Lexicon;
+use super::lexicon::{self, Lexicon};
 use super::phonemize::{self, consonant, phonemize, syllable_count, vowel};
-use super::words;
+use super::{stress, words};
 use crate::formant::phones::{Accent, Ph, Phone};
 use crate::prosody::Utterance;
 use crate::text::frontend::letters::{self, MARK_STRESS, is_one_of, to_lower};
@@ -299,8 +299,11 @@ pub fn process(text: &[char], punct: Punctuation, letter_sounds: bool, user: Opt
             origins.push(vec![0; word.phones.len()]);
             continue;
         }
-        // A word the user's lexicon reads, unless the text marks its stress
-        let reading = user.filter(|_| !word.explicit_stress && !word.letter_name).and_then(|user| user.lookup(&word.w));
+        // A word the user's lexicon or the built-in one reads, unless the
+        // text marks its stress
+        let reading = (!word.explicit_stress && !word.letter_name)
+            .then(|| user.and_then(|user| user.lookup(&word.w)).or_else(|| lexicon::builtin().lookup(&word.w)))
+            .flatten();
         let phones = match &reading {
             Some(reading) => phonemize(&reading.letters, &reading.marks),
             None => phonemize(&word.w, &word.marks),
@@ -309,6 +312,11 @@ pub fn process(text: &[char], punct: Punctuation, letter_sounds: bool, user: Opt
         word.letter = phones.letter;
         word.nuclei = phones.nuclei;
         word.stress = phones.stress;
+        // The classes of exceptions to the stress on the second syllable
+        // from the end
+        if reading.is_none() && !word.explicit_stress && !word.letter_name {
+            word.stress = stress::place(&word.w, word.nuclei.len());
+        }
         let mut origin = phones.origin;
         // The name of ę keeps its nasal glide, which a final ę of a word
         // loses
@@ -369,11 +377,42 @@ pub fn process(text: &[char], punct: Punctuation, letter_sounds: bool, user: Opt
         }
     }
 
+    // ---- Accentual groups ----
+    // A word of one syllable that leans on the word before it, which takes
+    // the stress (Czesak 2004, after Jadacka 1999): a verb after nie (nie
+    // wiem), a personal pronoun after a preposition, on the preposition's last
+    // syllable (do nas, koło nas), and the set phrases (na wieś, za mąż)
+    for i in 1..count {
+        let (before, after) = words.split_at_mut(i);
+        let (word, next) = (&mut before[i - 1], &mut after[0]);
+        let free = |w: &Word| !w.explicit_stress && !w.letter_name && !w.letter_sound && !w.joined;
+        if !free(word) || !free(next) || word.nuclei.is_empty() || next.nuclei.len() != 1 || next.break_before {
+            continue;
+        }
+        let group = if word.w == ['n', 'i', 'e'] {
+            !words::is_proclitic(&next.w)
+                && !words::is_enclitic(&next.w)
+                && !words::is_conjunction(&next.w)
+                && !words::is_subject_pronoun(&next.w)
+        } else {
+            words::is_preposition(&word.w)
+                && (words::is_pronoun_after_preposition(&next.w) || words::is_set_phrase(&word.w, &next.w))
+        };
+        if group {
+            word.clitic = false;
+            word.prominence = 2;
+            word.stress = Some(word.nuclei.len() - 1);
+            next.joined = true;
+            next.clitic = true;
+            next.prominence = 2;
+        }
+    }
+
     // ---- Voicing across the clause ----
     // A preposition leans on its host and keeps its voicing before a vowel
     // or sonorant (w oknie, z ojcem)
     let leans: Vec<bool> =
-        words.iter().map(|word| word.clitic && (words::is_proclitic(&word.w) || word.nuclei.is_empty())).collect();
+        (0..count).map(|i| i + 1 < count && (words::is_proclitic(&words[i].w) || words[i].nuclei.is_empty())).collect();
     phonemize::assimilate(&mut words, &origins, &leans);
 
     ensure_accent(&mut words);

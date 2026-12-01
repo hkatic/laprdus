@@ -13,6 +13,7 @@ pub mod lexicon;
 pub mod numerals;
 pub mod phonemize;
 mod rules;
+pub mod stress;
 pub mod words;
 
 pub use rules::Polish;

@@ -246,7 +246,7 @@ fn the_users_polish_entries() {
     use crate::text::frontend::UserLexicon;
     let (user, report) = UserLexicon::parse(
         r#"{"entries": [
-            {"word": "matem'atyka", "language": "pl"},
+            {"word": "rep'ertuar", "language": "pl"},
             {"word": "mar-zn*", "language": "pl"},
             {"word": "sinus=s-inus", "language": "pl"},
             {"word": "men'u"},
@@ -256,23 +256,77 @@ fn the_users_polish_entries() {
     );
     assert_eq!(report.rejected, 2, "{report:?}");
     let mut frontend = polish();
-    assert_eq!(phones(&frontend, "matematyka"), "matEmat'yka");
+    assert_eq!(phones(&frontend, "repertuar"), "rEpErt'uar");
     assert_eq!(phones(&frontend, "marznąć"), "m'ažnOnjć");
     assert_eq!(phones(&frontend, "sinus"), "ś'inus");
     frontend.set_user_lexicon(Some(user.clone()));
-    assert_eq!(phones(&frontend, "matematyka"), "matEm'atyka");
-    assert_eq!(phones(&frontend, "Matematyka"), "matEm'atyka");
+    assert_eq!(phones(&frontend, "repertuar"), "rEp'Ertuar");
+    assert_eq!(phones(&frontend, "Repertuar"), "rEp'Ertuar");
     assert_eq!(phones(&frontend, "marznąć"), "m'arznOnjć");
     assert_eq!(phones(&frontend, "marzniesz"), "m'arznjEš");
     assert_eq!(phones(&frontend, "sinus"), "s'inus");
     assert_eq!(phones(&frontend, "menu"), "mEn'u");
     // An accent mark in the text wins
-    assert_eq!(phones(&frontend, "matematy\u{301}ka"), "matEmat'yka");
+    assert_eq!(phones(&frontend, "repertua\u{301}r"), "rEpErtu'ar");
     // Croatian reads none of the Polish entries
     let mut croatian = Frontend::new(Language::Croatian);
-    let before = phones_of(&read(&croatian, "matematyka sinus", Punctuation::Period));
+    let before = phones_of(&read(&croatian, "repertuar sinus", Punctuation::Period));
     croatian.set_user_lexicon(Some(user));
-    assert_eq!(phones_of(&read(&croatian, "matematyka sinus", Punctuation::Period)), before);
+    assert_eq!(phones_of(&read(&croatian, "repertuar sinus", Punctuation::Period)), before);
+}
+
+/// The stress: the second syllable from the end, and the classes and words
+/// of the sources that depart from it. Each row the phrase, its stresses
+/// counted from the end of each word or group (1 the last syllable), and
+/// the source
+#[test]
+fn the_stress_of_the_sources() {
+    let frontend = polish();
+    for (text, expected, source) in [
+        ("droga wyprawa pogodny napisali", &[2, 2, 2, 2][..], "Dunaj § 19"),
+        // -ika/-yka and the persons in -ik/-yk, in the forms as long as the
+        // nominative or the genitive
+        ("matematyka matematyki matematyką", &[3, 3, 3], "Dunaj § 19.1; ZPE"),
+        ("muzyka logika gramatyka", &[3, 3, 3], "Dunaj § 19.1"),
+        ("matematyk matematyka matematykiem matematycy", &[2, 3, 3, 3], "Dunaj § 19.2"),
+        ("matematykami matematykowi politykami fizykowi", &[2, 2, 2, 2], "ZPE"),
+        ("pirotechnika katolików katolikami", &[3, 3, 2], "University of Gdańsk"),
+        ("narkotyki kanonika Fryderyka", &[2, 2, 2], "University of Gdańsk"),
+        // The mobile endings: the host stressed as a word of its own
+        ("pisaliśmy rozmawiałyśmy skoczyliście czytałyście", &[3, 3, 3, 3], "Dunaj § 19.3"),
+        ("pisałbym czytałbyś robiłaby skoczyłyby wygraliby", &[3, 3, 3, 3, 3], "Dunaj § 19.4"),
+        ("napisalibyśmy przeczytałybyście odpowiedzielibyście", &[4, 4, 4], "Dunaj § 19"),
+        ("abyście żebyśmy jeśliby ponieważby", &[3, 3, 3, 3], "ZPE"),
+        ("żałoby specjaliście soliście", &[2, 2, 2], "SGJP: a noun, not a verb form"),
+        // The numerals of 400 to 900 and -kroć
+        ("czterysta czterystoma pięciuset siedemset dziewięćset", &[3, 2, 3, 3, 3], "Dunaj § 19.5"),
+        ("częstokroć kilkakroć tysiąckroć", &[3, 3, 3], "Dunaj § 19.5; ZPE"),
+        // Words of their own, as WSJP gives them first
+        ("prezydent prezydenta uniwersytet rzeczpospolita", &[3, 2, 3, 3], "WSJP"),
+        ("ryzyko kinderbal minimum", &[3, 3, 3], "WSJP; Dunaj § 19.6"),
+        ("komitet nauka", &[2, 2], "WSJP: the second from the end first; nauka on the third colloquial"),
+        // The last syllable
+        ("menu jury foyer atelier aperitif", &[1, 1, 1, 1, 1], "WSJP; Dunaj § 19"),
+        ("ahoj ojej eksmąż wicekról", &[1, 1, 1, 1], "Dunaj § 19"),
+        ("wicemistrz arcymistrz", &[2, 2], "WSJP"),
+        // Groups: a one-syllable verb after nie, a pronoun after a
+        // preposition, the set phrases; the noun after a preposition
+        ("nie wiem", &[2], "Czesak 2004"),
+        ("nie żałuję", &[2], "Czesak 2004"),
+        ("do nas", &[2], "Czesak 2004"),
+        ("koło nas", &[2], "Czesak 2004"),
+        ("na wieś", &[2], "Czesak 2004"),
+        ("za mąż", &[2], "Czesak 2004; Kłosińska 2018"),
+        ("bez burz", &[1], "Kłosińska 2018"),
+        ("za wsią", &[1], "Kłosińska 2018"),
+        ("w ogóle", &[3], "Dunaj § 19.6"),
+    ] {
+        assert_eq!(stresses(&frontend, text), expected, "{text} ({source})");
+    }
+    // Every hand entry of the lexicon is well formed
+    for entry in super::lexicon::hand_entries() {
+        assert!(super::lexicon::Lexicon::parse(&chars(entry)).is_ok(), "{entry}");
+    }
 }
 
 /// Questions: a question word makes a wh-question
@@ -458,6 +512,7 @@ fn the_tables_are_sorted() {
         ("onsets", include_str!("tables/onsets.txt")),
         ("codas", include_str!("tables/codas.txt")),
         ("short", include_str!("tables/short.txt")),
+        ("mobile_guard", include_str!("tables/mobile_guard.txt")),
     ] {
         assert!(table.ends_with('\n') && !table.contains('\r'), "{name}");
         let lines: Vec<&str> = table.lines().collect();
