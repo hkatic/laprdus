@@ -82,6 +82,8 @@ OTHER_EN = S.VoiceInfo(r"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices\Tok
                        "Another English voice", "en_US")
 OTHER_HR = S.VoiceInfo(r"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices\Tokens\OtherCroatian",
                        "Another Croatian voice", "hr_HR")
+OTHER_PL = S.VoiceInfo(r"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices\Tokens\OtherPolish",
+                       "Another Polish voice", "pl_PL")
 
 
 def settings(level=0, language="sl_SI", auto_language=True, auto_dialect=False):
@@ -211,6 +213,10 @@ def test_language_switching():
     croatian = Synth("sapi5", LAPRDUS_SL.id, [LAPRDUS_SL, OTHER_HR])
     out = filtered(croatian, [LangChangeCommand("hr"), "18/11/2026"])
     check("a Croatian stretch goes to the Laprdus Croatian voice", out[1] == "18. 11. 2026")
+    polish = Synth("sapi5", LAPRDUS_SL.id, [LAPRDUS_SL, OTHER_PL])
+    for tag in ("pl", "pl_PL", "pol"):
+        out = filtered(polish, [LangChangeCommand(tag), "18/11/2026"])
+        check("a Polish stretch (%s) goes to the Laprdus Polish voice" % tag, out[1] == "18. 11. 2026")
     live.terminate()
 
 

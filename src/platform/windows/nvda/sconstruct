@@ -192,7 +192,7 @@ programFiles = [
 voiceFiles = [(f"data/voices/{name}", voicesDir / name, "cargo xtask data") for name in ("Josip.bin", "Vlado.bin")]
 dictFiles = [
 	(f"data/dictionary/{name}", dictsDir / name, "cargo xtask data")
-	for name in ("internal.json", "spelling.json", "emoji.json", "emoji_sl.json")
+	for name in ("internal.json", "spelling.json", "emoji.json", "emoji_sl.json", "emoji_pl.json")
 ]
 legacyFiles = [synthDriverDir / destFile for srcFile, destFile, step in programFiles if "legacy" in srcFile]
 inputs = [(srcFile, synthDriverDir / destFile, step) for srcFile, destFile, step in programFiles] + voiceFiles + dictFiles

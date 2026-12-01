@@ -44,8 +44,8 @@ CARRIER = "\u2024"
 _PERIOD_BETWEEN_DIGITS = re.compile(r"(?<=[0-9])\.(?=[0-9])")
 
 # The languages Laprdus speaks, and the three-letter codes of them
-LAPRDUS_LANGUAGES = ("hr", "sr", "bs", "sl")
-_ALIASES = {"hrv": "hr", "srp": "sr", "bos": "bs", "slv": "sl"}
+LAPRDUS_LANGUAGES = ("hr", "sr", "bs", "sl", "pl")
+_ALIASES = {"hrv": "hr", "srp": "sr", "bos": "bs", "slv": "sl", "pol": "pl"}
 # NVDA's SAPI5 drivers: sapi5_32 is the 32-bit one of a 64-bit NVDA
 _SAPI5_DRIVERS = ("sapi5", "sapi5_32")
 
@@ -69,7 +69,7 @@ def laprdus_speaker(synth):
 	Laprdus still speaks that text."""
 	name = getattr(synth, "name", None)
 	if name == "laprdus":
-		# The driver speaks every text, in one of its four languages
+		# The driver speaks every text, in one of its five languages
 		return lambda language: True
 	if name not in _SAPI5_DRIVERS:
 		return None
@@ -83,7 +83,7 @@ def laprdus_speaker(synth):
 
 	def speaks(language):
 		# SAPI picks the voice of a <lang> tag's language: a Laprdus voice for
-		# the four, another one for any other language when one is installed
+		# the five, another one for any other language when one is installed
 		primary = _primary(language)
 		if primary is None or primary in LAPRDUS_LANGUAGES:
 			return True

@@ -200,8 +200,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 item = mainMenu.FindItemByPosition(i)
                 if item:
                     label = item.GetItemLabelText().replace('&', '').lower()
-                    # English; Croatian and Serbian; Serbian in Cyrillic; Slovenian
-                    if label in ('help', 'pomoć', 'помоћ', 'pomoč'):
+                    # English; Croatian and Serbian; Serbian in Cyrillic; Slovenian; Polish
+                    if label in ('help', 'pomoć', 'помоћ', 'pomoč', 'pomoc'):
                         helpIndex = i
                         break
 

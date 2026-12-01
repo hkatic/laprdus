@@ -30,7 +30,10 @@ What is covered:
   after it, before a break), nothing of it is played or reported, and the
   next utterance is spoken whole; a long text is played clause by clause;
 - a setting NVDA changes while the speech thread synthesizes waits for the
-  item to end.
+  item to end;
+- Polish: the fifth language of the Language setting, the tags NVDA and
+  automatic language switching give it, and a Polish stretch of a Croatian
+  sequence spoken as the engine speaks Polish.
 """
 import json
 import os
@@ -54,6 +57,7 @@ from speech.commands import (  # noqa: E402
     BreakCommand,
     CharacterModeCommand,
     IndexCommand,
+    LangChangeCommand,
     PitchCommand,
     RateCommand,
     VolumeCommand,
@@ -471,6 +475,27 @@ def test_cancel():
     synth.terminate()
 
 
+def test_polish():
+    check("Polish is the fifth language", list(drv.LANGUAGES) == ["hr", "sr", "bs", "sl", "pl"])
+    for tag in ("pl", "pl_PL", "pl-PL", "PL", "pol"):
+        check("the tag %s is Polish" % tag, drv._language_from_tag(tag) == "pl")
+    write_settings("sounds")
+    text = "Dzień dobry, mam 21 lat."
+    polish = new_synth()
+    polish._set_language("pl")
+    check("the Language setting holds Polish", polish._get_language() == "pl")
+    expected = spoken(polish, text)
+    check("Polish: the driver speaks what the engine speaks",
+          b"".join(run(polish, [text, IndexCommand(1)])) == expected)
+    polish.terminate()
+    croatian = new_synth()
+    in_croatian = spoken(croatian, text)
+    out = b"".join(run(croatian, [LangChangeCommand("pl_PL"), text, IndexCommand(1)]))
+    check("a Polish stretch of a Croatian sequence is spoken in Polish", out == expected)
+    check("... not in Croatian", out != in_croatian)
+    croatian.terminate()
+
+
 def test_settings_order():
     ids = [getattr(s, "id", s) for s in drv.SynthDriver.supportedSettings]
     check("the Language setting comes before the Voice setting",
@@ -489,5 +514,6 @@ if __name__ == "__main__":
     test_items_and_phone_numbers()
     test_carried_periods_and_the_settings_file()
     test_cancel()
+    test_polish()
     print("%d failed" % len(failures))
     sys.exit(1 if failures else 0)
