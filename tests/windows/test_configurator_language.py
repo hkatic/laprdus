@@ -42,7 +42,8 @@ DIALOG_KEYS = {
              "DICT_BUTTON", "VOICE_QUALITY_BUTTON", "TEST", "APPLY"],
     "voice_quality": ["HEAD_SIZE_LABEL", "BREATHINESS_LABEL", "ROUGHNESS_LABEL", "BRIGHTNESS_LABEL",
                       "VOICE_QUALITY_RESTORE"],
-    "dictionary": ["DICT_TYPE_LABEL", "DICT_ADD", "DICT_EDIT", "DICT_DUPLICATE", "DICT_DELETE", "DICT_CLOSE"],
+    "dictionary": ["DICT_TYPE_LABEL", "DICT_LANG_LABEL", "DICT_ADD", "DICT_EDIT", "DICT_DUPLICATE", "DICT_DELETE",
+                   "DICT_CLOSE"],
     "entry": ["ENTRY_ORIGINAL_LABEL", "ENTRY_REPLACEMENT_LABEL", "ENTRY_COMMENT_LABEL", "ENTRY_CASE_SENSITIVE",
               "ENTRY_WHOLE_WORD"],
     "accent": ["ACCENT_ENTRY_LABEL", "ACCENT_KIND_LABEL", "ACCENT_LANG_LABEL", "ENTRY_COMMENT_LABEL"],
@@ -374,7 +375,8 @@ def check_dialog(name, dialog, table, expected, shots):
 
 
 def test_dialogs(exe, tables, shots):
-    IDC_DICT_BUTTON, IDC_DICT_ADD, IDC_DICT_TYPE_COMBO = 1096, 2004, 2002
+    IDC_DICT_BUTTON, IDC_DICT_ADD, IDC_DICT_TYPE_COMBO, IDC_DICT_LANG_COMBO = 1096, 2004, 2002, 2010
+    IDC_ACCENT_LANG_COMBO = 2206
     IDC_VOICE_QUALITY_BUTTON, IDC_HEAD_SIZE_VALUE = 1044, 2304
     name = "laprdus_test_%d" % os.getpid()
     desktop = user32.CreateDesktopW(name, None, None, 0, 0x10000000, None)  # GENERIC_ALL
@@ -442,7 +444,8 @@ def test_dialogs(exe, tables, shots):
             dictionaries = app.open(app.main, IDC_DICT_BUTTON)
             check_dialog("%s dictionaries" % tag, dictionaries, table,
                          {"TITLE": "DICT_DIALOG_TITLE", "a": "DICT_TYPE_LABEL", "b": "DICT_ADD", "c": "DICT_EDIT",
-                          "d": "DICT_DUPLICATE", "e": "DICT_DELETE", "f": "DICT_CLOSE"}, shots)
+                          "d": "DICT_DUPLICATE", "e": "DICT_DELETE", "f": "DICT_CLOSE", "g": "DICT_LANG_LABEL"},
+                         shots)
             if dictionaries:
                 entry = app.open(dictionaries, IDC_DICT_ADD)
                 check_dialog("%s entry" % tag, entry, table,
@@ -463,6 +466,23 @@ def test_dialogs(exe, tables, shots):
                               "f": "OK", "g": "CANCEL"}, shots)
                 if accent:
                     app.close(accent)
+                # The accent file of one language (2026-12-01): its entries
+                # are of that language, shown and fixed in the entry dialog
+                languages = user32.GetDlgItem(dictionaries, IDC_DICT_LANG_COMBO)
+                count = user32.SendMessageW(languages, 0x0146, 0, 0)  # CB_GETCOUNT
+                check("%s dictionaries: every language and one for each" % tag, count == 5, count)
+                user32.SendMessageW(languages, 0x014E, 4, 0)  # CB_SETCURSEL: Slovenian
+                user32.PostMessageW(dictionaries, WM_COMMAND, IDC_DICT_LANG_COMBO | (1 << 16), languages)
+                time.sleep(0.2)
+                accent = app.open(dictionaries, IDC_DICT_ADD)
+                if accent:
+                    fixed = user32.GetDlgItem(accent, IDC_ACCENT_LANG_COMBO)
+                    check("%s accent entry of the Slovenian file: Slovenian, fixed" % tag,
+                          get_text(fixed) == table["ACCENT_LANG_SL"] and not user32.IsWindowEnabled(fixed),
+                          get_text(fixed))
+                    app.close(accent)
+                else:
+                    check("%s accent entry of the Slovenian file opens" % tag, False)
                 app.close(dictionaries)
         app.stop()
     user32.CloseDesktop(desktop)

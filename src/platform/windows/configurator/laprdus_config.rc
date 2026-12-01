@@ -143,7 +143,9 @@ CAPTION "Rječnici"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
     LTEXT           "", IDC_DICT_TYPE_LABEL, 7, 10, 80, 8
-    COMBOBOX        IDC_DICT_TYPE_COMBO, 90, 8, 180, 100, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_DICT_TYPE_COMBO, 90, 8, 140, 100, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "", IDC_DICT_LANG_LABEL, 238, 10, 48, 8
+    COMBOBOX        IDC_DICT_LANG_COMBO, 288, 8, 105, 100, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     CONTROL         "", IDC_DICT_LISTVIEW, WC_LISTVIEWW, LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP, 7, 28, 386, 252
     PUSHBUTTON      "", IDC_DICT_ADD, 7, 290, 60, 14, WS_TABSTOP
     PUSHBUTTON      "", IDC_DICT_EDIT, 73, 290, 60, 14, WS_TABSTOP
@@ -250,6 +252,7 @@ BEGIN
     IDS_DICT_BUTTON             "&Dictionaries..."
     IDS_DICT_DIALOG_TITLE       "Dictionary Management"
     IDS_DICT_TYPE_LABEL         "Dictionary type:"
+    IDS_DICT_LANG_LABEL         "Lan&guage:"
     IDS_DICT_TYPE_MAIN          "Main user dictionary"
     IDS_DICT_TYPE_SPELLING      "Spelling dictionary"
     IDS_DICT_TYPE_EMOJI         "Emoji dictionary"
@@ -355,6 +358,7 @@ BEGIN
     IDS_DICT_BUTTON             "&Rječnici..."
     IDS_DICT_DIALOG_TITLE       "Upravljanje rječnicima"
     IDS_DICT_TYPE_LABEL         "Vrsta rječnika:"
+    IDS_DICT_LANG_LABEL         "&Jezik:"
     IDS_DICT_TYPE_MAIN          "Glavni korisnički rječnik"
     IDS_DICT_TYPE_SPELLING      "Rječnik za slovkanje"
     IDS_DICT_TYPE_EMOJI         "Rječnik za emodžije"
@@ -461,6 +465,7 @@ BEGIN
     IDS_DICT_BUTTON             "&Rečnici..."
     IDS_DICT_DIALOG_TITLE       "Upravljanje rečnicima"
     IDS_DICT_TYPE_LABEL         "Vrsta rečnika:"
+    IDS_DICT_LANG_LABEL         "&Jezik:"
     IDS_DICT_TYPE_MAIN          "Glavni korisnički rečnik"
     IDS_DICT_TYPE_SPELLING      "Rečnik sricanja"
     IDS_DICT_TYPE_EMOJI         "Rečnik emodžija"
@@ -567,6 +572,7 @@ BEGIN
     IDS_DICT_BUTTON             "&Slovarji..."
     IDS_DICT_DIALOG_TITLE       "Upravljanje slovarjev"
     IDS_DICT_TYPE_LABEL         "Vrsta slovarja:"
+    IDS_DICT_LANG_LABEL         "&Jezik:"
     IDS_DICT_TYPE_MAIN          "Glavni uporabniški slovar"
     IDS_DICT_TYPE_SPELLING      "Slovar črkovanja"
     IDS_DICT_TYPE_EMOJI         "Slovar emodžijev"

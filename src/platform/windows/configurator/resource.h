@@ -90,6 +90,8 @@
 #define IDC_DICT_DUPLICATE      2006
 #define IDC_DICT_DELETE         2007
 #define IDC_DICT_CLOSE          2008
+#define IDC_DICT_LANG_LABEL     2009
+#define IDC_DICT_LANG_COMBO     2010
 
 // Dictionary Entry Editor Dialog
 #define IDD_DICT_ENTRY_DIALOG       201
@@ -232,5 +234,8 @@
 #define IDS_ROUGHNESS_LABEL         1268
 #define IDS_BRIGHTNESS_LABEL        1269
 #define IDS_VOICE_QUALITY_RESTORE   1270
+// 1271 is IDS_ACCENT_LANG_PL on the branch of Polish (lang-pl)
+// The dictionary editor's language (2026-12-01)
+#define IDS_DICT_LANG_LABEL         1272
 
 #endif // LAPRDUS_CONFIG_RESOURCE_H

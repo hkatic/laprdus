@@ -1,11 +1,15 @@
 //! The user's dictionaries as files: `user.json`, `spelling.json`,
-//! `emoji.json` (replacement entries) and `accents.json` (the accent lexicon).
+//! `emoji.json` (replacement entries) and `accents.json` (the accent lexicon),
+//! each for every language or for one (`user_sl.json`, `accents_hr.json`;
+//! since 2026-12-01).
 //!
 //! The files are read leniently, key by key, not by a strict JSON parser: a
 //! hand-edited file with a stray comma keeps its entries, and saving does not
 //! throw them away.
 
 use laprdus::config::UserConfig;
+use laprdus::dictionary::{self as engine, language_file};
+use laprdus::language::Language;
 use laprdus::text::frontend::UserLexicon;
 use std::path::PathBuf;
 
@@ -21,19 +25,31 @@ pub enum Kind {
 impl Kind {
     pub const ALL: [Kind; 4] = [Kind::Main, Kind::Spelling, Kind::Emoji, Kind::Accents];
 
-    pub fn path(self) -> Option<PathBuf> {
-        UserConfig::new().path(match self {
-            Kind::Main => UserConfig::DICTIONARY,
-            Kind::Spelling => UserConfig::SPELLING,
-            Kind::Emoji => UserConfig::EMOJI,
-            Kind::Accents => UserConfig::ACCENTS,
-        })
+    /// The engine's name for the kind.
+    fn engine(self) -> engine::Kind {
+        match self {
+            Kind::Main => engine::Kind::Pronunciation,
+            Kind::Spelling => engine::Kind::Spelling,
+            Kind::Emoji => engine::Kind::Emoji,
+            Kind::Accents => engine::Kind::Accents,
+        }
+    }
+
+    /// The file of the dictionary for every language (`None`) or for one.
+    pub fn file_name(self, language: Option<Language>) -> String {
+        language_file(self.engine().user_file(), language)
+    }
+
+    pub fn path(self, language: Option<Language>) -> Option<PathBuf> {
+        UserConfig::new().path(&self.file_name(language))
     }
 }
 
 /// Language codes of an accent entry, in the order of the entry dialog's
-/// combo box; "" is every language.
-pub const ACCENT_LANGUAGES: [&str; 5] = ["", "hr", "sr", "bs", "sl"];
+/// combo box: "" is every language, then the engine's languages.
+pub fn accent_languages() -> Vec<&'static str> {
+    std::iter::once("").chain(Language::ALL.map(Language::short_code)).collect()
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
@@ -226,15 +242,16 @@ pub fn accent_error(entry: &Entry) -> Option<String> {
     (report.rejected > 0).then_some(report.first_error)
 }
 
-/// A dictionary's entries; none when there is no file yet or it cannot be read.
-pub fn load(kind: Kind) -> Vec<Entry> {
-    let content = kind.path().and_then(|path| std::fs::read(path).ok()).unwrap_or_default();
+/// A dictionary's entries, for every language (`None`) or for one; none
+/// when there is no file yet or it cannot be read.
+pub fn load(kind: Kind, language: Option<Language>) -> Vec<Entry> {
+    let content = kind.path(language).and_then(|path| std::fs::read(path).ok()).unwrap_or_default();
     parse(kind, &String::from_utf8_lossy(&content))
 }
 
 /// Writes a dictionary; false when the file could not be written.
-pub fn save(kind: Kind, entries: &[Entry]) -> bool {
-    let Some(path) = kind.path() else { return false };
+pub fn save(kind: Kind, language: Option<Language>, entries: &[Entry]) -> bool {
+    let Some(path) = kind.path(language) else { return false };
     if let Some(directory) = path.parent() {
         let _ = std::fs::create_dir_all(directory);
     }
@@ -297,6 +314,23 @@ mod tests {
         // Both keys in one object: a word and a verb
         let both = parse(Kind::Accents, r#"{"entries":[{"word":"a","verb":"b","language":"sl"}]}"#);
         assert_eq!(both.iter().map(|e| (e.grapheme.as_str(), e.verb)).collect::<Vec<_>>(), [("a", false), ("b", true)]);
+    }
+
+    #[test]
+    fn every_dictionary_has_a_file_for_every_language_and_one_for_each() {
+        assert_eq!(Kind::Main.file_name(None), "user.json");
+        assert_eq!(Kind::Main.file_name(Some(Language::Slovenian)), "user_sl.json");
+        assert_eq!(Kind::Spelling.file_name(Some(Language::Croatian)), "spelling_hr.json");
+        assert_eq!(Kind::Emoji.file_name(Some(Language::Serbian)), "emoji_sr.json");
+        assert_eq!(Kind::Accents.file_name(Some(Language::Bosnian)), "accents_bs.json");
+        assert_eq!(accent_languages(), ["", "hr", "sr", "bs", "sl"]);
+        // Every file the editor writes is one the engine reads
+        let read = UserConfig::dictionary_files();
+        for kind in Kind::ALL {
+            for language in std::iter::once(None).chain(Language::ALL.map(Some)) {
+                assert!(read.contains(&kind.file_name(language)), "{}", kind.file_name(language));
+            }
+        }
     }
 
     #[test]
