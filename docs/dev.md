@@ -682,7 +682,8 @@ targets do; Windows 7 SP1, 8 and 8.1 get a build of their own
 (`cargo xtask windows-legacy`, `src/platform/windows/legacy/README.md`).
 
 **Files:**
-- `src/lib.rs` - ISpTTSEngine implementation, the class factory, `DllRegisterServer` (registers the COM class; the voice tokens are the installer's)
+- `src/lib.rs` - ISpTTSEngine implementation, the class factory, `DllRegisterServer` (registers the COM class and the voice tokens)
+- `src/tokens.rs` - the voice tokens: their table and their registration
 - `laprdus_sapi5.rc`, `build.rs` - version resource, embedded with `embed-resource`
 
 The DLL also exports the C API (`laprdus_*`), which the NVDA add-on loads it for.
@@ -693,19 +694,27 @@ The DLL also exports the C API (`laprdus_*`), which the NVDA add-on loads it for
 - Single CLSID with registry virtualization
 
 **Voice Enumeration:**
-Three voice tokens, one per language, instead of one per Laprdus voice:
-- "Laprdus Croatian" - LCID 0x041A (hr-HR)
-- "Laprdus Serbian" - LCID 0x081A (sr-RS)
-- "Laprdus Bosnian" - LCID 0x141A (bs-BA)
-- "Laprdus Slovenian" - LCID 0x0424 (sl-SI)
-
-The token sets the language (`Engine::set_language()`); the voice comes
-from `settings.json` (`voice.default`, empty = `zvonko`, old ids accepted),
-so all three tokens speak with the voice chosen in the Laprdus
-Configurator. There is no language key in `settings.json`: the host chooses
-the language. The installer removes the per-voice tokens of earlier
-versions on install, upgrade and repair and re-registers the three language
-tokens.
+One voice token for every voice in every language it speaks (since
+2026-12-01; four language tokens "Laprdus Croatian" ... before, one per
+voice before that), named "Laprdus <name> - <language>": "Laprdus Zvonko -
+Croatian", "Laprdus Krešimir - Croatian", "Laprdus Boštjan - Slovenian",
+"Laprdus Đedo - Serbian"; 18 in Croatian, Serbian and Bosnian, 13 in
+Slovenian, 67 in all. `DllRegisterServer` writes them (`src/tokens.rs`),
+in the registry view of its own architecture, after removing every other
+token of the class; `DllUnregisterServer` removes them; the installer
+registers both libraries (`regserver`). A token's key is
+`Laprdus_<language number><rank>_<code>_<id>` (`Laprdus_100_hr_zvonko`,
+`Laprdus_107_hr_stojan`), the default voice ranked first in its language
+and marked `VendorPreferred`; hosts save the key, so the scheme stays.
+Each token has `VoiceId` and `Language`, and `Attributes` with `Name`, the
+LCID, `Gender`, `Age` (Baba Female Senior, Detence Child, Đedo Senior)
+and `Vendor` Laprdus. The token chooses the voice and the language; a
+`<lang>` tag of a language the voice does not speak, where SAPI keeps the
+voice, is spoken by Zvonko (the engine's stand-in). `settings.json`'s
+`voice.default` is the command-line program's alone. The installer
+removes the tokens of earlier versions on install, upgrade and repair and
+moves a Windows default voice that was a language token to Zvonko's token
+of that language.
 
 ### 4.3 NVDA Addon (`src/platform/windows/nvda/`)
 

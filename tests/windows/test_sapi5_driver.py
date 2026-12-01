@@ -245,10 +245,11 @@ class Reference:
         lib.laprdus_free_buffer.argtypes = [POINTER(c_int16)]
         lib.laprdus_destroy.argtypes = [c_void_p]
 
-    def render(self, language, text, spelled=False, speed=1.0, pitch=1.0, volume=1.0, pauses=None):
-        """`pauses`: {"sentence": ms, "comma": ms, "newline": ms}, any of them."""
+    def render(self, language, text, spelled=False, speed=1.0, pitch=1.0, volume=1.0, pauses=None, voice="zvonko"):
+        """`pauses`: {"sentence": ms, "comma": ms, "newline": ms}, any of them;
+        `voice`: a formant voice (the test has no recordings)."""
         lib, handle = self.lib, self.lib.laprdus_create()
-        assert lib.laprdus_set_voice(handle, b"zvonko", b"") == 0
+        assert lib.laprdus_set_voice(handle, voice.encode(), b"") == 0
         assert lib.laprdus_set_language(handle, language.encode()) == 0
         lib.laprdus_set_speed(handle, speed)
         lib.laprdus_set_user_pitch(handle, pitch)
@@ -293,8 +294,8 @@ def main():
         token = comtypes.CoCreateInstance(CLSID_SP_OBJECT_TOKEN, ISpObjectToken, comtypes.CLSCTX_INPROC_SERVER)
         token.SetId(None, TOKEN_ID, 1)
         token.SetStringValue("Language", language)
-        if voice:
-            token.SetStringValue("VoiceId", voice)
+        # The token's key outlives the token: an empty VoiceId is "none"
+        token.SetStringValue("VoiceId", voice or "")
         raw = c_void_p()
         factory.CreateInstance(None, byref(ISpTTSEngine._iid_), byref(raw))
         engine = ctypes.cast(raw, POINTER(ISpTTSEngine))
@@ -451,6 +452,25 @@ def main():
             check(f"a token of language {language} speaks {language}",
                   speak(engine, Site(), (SPVA_SPEAK, sample, 0)) == reference.render(language, sample))
         check("the languages differ", reference.render("hr", "2000") != reference.render("sr", "2000"))
+
+        # One token per voice and language since 2026-12-01: the token's
+        # VoiceId is the voice (Stojan in Croatian is Krešimir), and
+        # voice.default of settings.json no longer chooses a SAPI5 voice
+        for voice, language, sample in (("stojan", "hr", "Imam 2000 kuna."), ("mirsad", "sl", "Imam 2 uri časa.")):
+            engine, token = engine_for(language, voice)
+            check(f"a token of {voice} in {language} speaks with {voice}",
+                  speak(engine, Site(), (SPVA_SPEAK, sample, 0)) == reference.render(language, sample, voice=voice))
+        settings = pathlib.Path(SCRATCH) / "Laprdus" / "settings.json"
+        saved = settings.read_bytes() if settings.is_file() else None
+        settings.parent.mkdir(parents=True, exist_ok=True)
+        settings.write_text(json.dumps({"voice": {"default": "stojan"}}), encoding="utf-8")
+        engine, token = engine_for("hr")
+        check("a token without a voice speaks with Zvonko, whatever settings.json says",
+              speak(engine, Site(), (SPVA_SPEAK, "Dobar dan.", 0)) == reference.render("hr", "Dobar dan."))
+        if saved is None:
+            settings.unlink()
+        else:
+            settings.write_bytes(saved)
 
         # As the C++ driver did, the engine writes a settings.json of defaults
         # where there is none; that is all it may write.
