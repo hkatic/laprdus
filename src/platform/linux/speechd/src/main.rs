@@ -6,9 +6,13 @@
 //! `SPEAK`, `STOP`, `LIST VOICES` ... in, numbered replies and events out.
 //! The audio is sent back to the server, which plays it.
 //!
-//! Every voice is listed for every language; `SET language` switches the
-//! language and keeps the voice. SSIP rate and pitch are relative (0 is
-//! normal), so they scale the rate and pitch of the user's `settings.json`.
+//! Every voice is listed for each language it speaks, under its name in that
+//! language (stojan is Krešimir in Croatian; Josip, Vlado and the voices
+//! made of them speak Croatian, Serbian and Bosnian); `SET language`
+//! switches the language and keeps the voice, and in a language the voice
+//! does not speak the engine has Zvonko speak for it. SSIP rate and pitch
+//! are relative (0 is normal), so they scale the rate and pitch of the
+//! user's `settings.json`.
 
 use laprdus::engine::{CancelHandle, Engine, Error};
 use laprdus::language::Language;
@@ -142,21 +146,46 @@ fn ascii_fold(name: &str) -> String {
         .collect()
 }
 
-/// The voice a client names: by id, an id of an earlier version, its display
-/// name, or either without diacritics and in any case ("Djed", "Solist",
-/// "Đedo", "ZVONKO").
+/// The voice a client names: by id, an id of an earlier version, its name in
+/// any language it speaks, or either without diacritics and in any case
+/// ("Djed", "Solist", "Đedo", "ZVONKO", "Krešimir", "bostjan"). No two
+/// voices share a name.
 fn find_voice(name: &str) -> Option<&'static Voice> {
     let wanted = ascii_fold(name);
     voice::find(name).or_else(|| voice::find(&wanted)).or_else(|| {
         VOICES.iter().copied().find(|voice| {
             voice.id.eq_ignore_ascii_case(name)
-                || voice.display_name.to_lowercase() == name.to_lowercase()
-                || ascii_fold(voice.display_name) == wanted
+                || voice
+                    .languages()
+                    .filter_map(|language| voice.name_in(language))
+                    .any(|known| known.to_lowercase() == name.to_lowercase() || ascii_fold(known) == wanted)
         })
     })
 }
 
-/// The voice of an SSIP voice type: the same for every language.
+/// The lines of `LIST VOICES`: every voice in each language it speaks, under
+/// its name in that language, the id as the variant; only a language and a
+/// variant asked for.
+fn voice_list(language: Option<&str>, variant: Option<&str>) -> String {
+    let mut list = String::new();
+    for voice in VOICES {
+        for spoken in voice.languages() {
+            let code = spoken.code();
+            let wanted = language.is_none_or(|language| {
+                language.eq_ignore_ascii_case(code) || language.eq_ignore_ascii_case(spoken.short_code())
+            }) && variant.is_none_or(|variant| variant.eq_ignore_ascii_case(voice.id));
+            if let Some(name) = voice.name_in(spoken).filter(|_| wanted) {
+                list += &format!("200-{name}\t{code}\t{}\n", voice.id);
+            }
+        }
+    }
+    list
+}
+
+/// The voice of an SSIP voice type: the same for every language (a client
+/// may set the voice before the language). In Slovenian, which the recorded
+/// voices do not speak, Zvonko speaks for MALE2, MALE3, FEMALE1 and
+/// CHILD_MALE.
 fn symbolic_voice(voice_type: &str) -> Option<&'static str> {
     match voice_type.to_ascii_lowercase().as_str() {
         "male1" => Some(DEFAULT_VOICE_ID),
@@ -301,8 +330,9 @@ impl Module {
             "voice" => return self.set_voice(symbolic_voice(value).unwrap_or(value)),
             // Orca sends the voice's name as it was listed; NULL keeps the voice.
             "synthesis_voice" if !unset => return self.set_voice(value),
-            // Every voice speaks every language: the language is switched
-            // and the voice kept; one that is not spoken changes nothing.
+            // The language is switched and the voice kept (Zvonko speaks for
+            // it in a language it does not speak); a language Laprdus does
+            // not speak changes nothing.
             "language" if !unset => {
                 if let Some(language) = Language::parse(value) {
                     self.engine.set_language(Some(language));
@@ -342,18 +372,7 @@ impl Module {
     fn list_voices(&self, line: &str) {
         let mut requested = line.split([' ', '\n']).filter(|word| !word.is_empty()).skip(2);
         let (language, variant) = (requested.next(), requested.next());
-        let mut list = String::new();
-        for voice in VOICES {
-            for spoken in Language::ALL {
-                let code = spoken.code();
-                let wanted = language.is_none_or(|language| {
-                    language.eq_ignore_ascii_case(code) || language.eq_ignore_ascii_case(spoken.short_code())
-                }) && variant.is_none_or(|variant| variant.eq_ignore_ascii_case(voice.id));
-                if wanted {
-                    list += &format!("200-{}\t{code}\t{}\n", voice.display_name, voice.id);
-                }
-            }
-        }
+        let mut list = voice_list(language, variant);
         list += if list.is_empty() { "304 CANT LIST VOICES\n" } else { "200 OK VOICE LIST SENT\n" };
         self.send_bytes(list.as_bytes());
     }
@@ -689,6 +708,14 @@ mod tests {
             ("Dalmacija Klapa", "dalmacija_klapa"),
             ("Bećarac", "becarac"),
             ("Becarac", "becarac"),
+            // Names of other languages (2026-12-01)
+            ("Krešimir", "stojan"),
+            ("kresimir", "stojan"),
+            ("Boštjan", "zvonko"),
+            ("Bostjan", "zvonko"),
+            ("Milorad", "zvonko"),
+            ("Aleksandar", "mirsad"),
+            ("MATJAZ", "stojan"),
         ] {
             assert_eq!(find_voice(name).map(|voice| voice.id), Some(id), "{name}");
         }
@@ -697,6 +724,22 @@ mod tests {
             (symbolic_voice("MALE1"), symbolic_voice("child_female"), symbolic_voice("x")),
             (Some("zvonko"), Some("detence"), None)
         );
+    }
+
+    #[test]
+    fn the_voice_list_names_each_voice_in_its_languages() {
+        let all = voice_list(None, None);
+        assert_eq!(all.lines().count(), 67, "{all}");
+        let slovenian = voice_list(Some("sl"), None);
+        assert_eq!(slovenian.lines().count(), 13, "{slovenian}");
+        assert!(slovenian.contains("200-Boštjan\tsl-SI\tzvonko\n"), "{slovenian}");
+        assert!(!slovenian.contains("josip") && !slovenian.contains("djedo"), "{slovenian}");
+        let croatian = voice_list(Some("hr-HR"), None);
+        assert_eq!(croatian.lines().count(), 18, "{croatian}");
+        assert!(croatian.contains("200-Krešimir\thr-HR\tstojan\n"), "{croatian}");
+        assert!(croatian.contains("200-Đedo\thr-HR\tdjedo\n"), "{croatian}");
+        assert_eq!(voice_list(Some("sr"), Some("mirsad")), "200-Aleksandar\tsr-RS\tmirsad\n");
+        assert_eq!(voice_list(Some("sl"), Some("josip")), "");
     }
 
     #[test]

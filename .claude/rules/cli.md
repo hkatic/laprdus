@@ -28,13 +28,15 @@ The CLI is automatically included in the SAPI5 installer. For standalone use:
 # Show help
 laprdus.exe -h
 
-# List available voices (each with its native language; every voice speaks every language)
+# List available voices (each with its native language and its names in the
+# languages it speaks: Krešimir (hr), Stojan (sr), Enes (bs), Matjaž (sl))
 laprdus.exe -l
 
 # Speak text to audio device (Zvonko, Croatian)
 laprdus.exe "Dobar dan!"
 
-# Any voice in any language
+# A voice in another language it speaks (the recorded voices speak hr, sr, bs;
+# -v josip -L sl is refused and lists the voices of Slovenian)
 laprdus.exe -v vlado -L hr "Dobar dan svima!"
 laprdus.exe -L sr "Zdravo svete!"
 
@@ -55,7 +57,7 @@ echo "Text" | laprdus.exe -o output.wav
 | Option | Description |
 |--------|-------------|
 | `-v, --voice` | Select voice (zvonko (default), stojan, mirsad, josip, vlado, detence, baba, djedo, or a singing preset; old ids accepted) |
-| `-L, --language` | Language hr, sr, bs or sl; any voice speaks any language, without it a voice speaks its native language |
+| `-L, --language` | Language hr, sr, bs or sl, of those the voice speaks (a voice named with `-v` in another one is refused; one from `settings.json` is spoken for by Zvonko); without it a voice speaks its native language |
 | `-r, --speech-rate` | Speech rate 0.5-2.0 (default: 1.0); formant voices 0.25-4.0 |
 | `-p, --speech-pitch` | Speech pitch 0.5-2.0 (default: 1.0); formant voices 0.25-4.0 |
 | `-I, --inflection` | Inflection level 0-100 (default: 50; 0 is a monotone) |
@@ -90,7 +92,7 @@ laprdus "Dobar dan!"
 # Select voice (speaks its native language, Serbian for Vlado)
 laprdus -v vlado "Zdravo svete!"
 
-# Select the language separately: any voice speaks any language
+# Select the language separately, of those the voice speaks
 laprdus -v vlado -L hr "Dobar dan svima!"
 laprdus -L bs "Dobar dan!"
 
@@ -115,7 +117,7 @@ laprdus -l
 | Option | Long Form | Description |
 |--------|-----------|-------------|
 | `-v` | `--voice` | Select voice (zvonko (default), stojan, mirsad, josip, vlado, detence, baba, djedo, or a singing preset; old ids accepted) |
-| `-L` | `--language` | Language hr, sr, bs or sl; any voice speaks any language, without it a voice speaks its native language |
+| `-L` | `--language` | Language hr, sr, bs or sl, of those the voice speaks (`laprdus -l` names them); without it a voice speaks its native language |
 | `-r` | `--speech-rate` | Speech rate (0.5-2.0, default 1.0; formant voices 0.25-4.0) |
 | `-p` | `--speech-pitch` | Speech pitch (0.5-2.0, default 1.0; formant voices 0.25-4.0) |
 | `-I` | `--inflection` | Inflection level (0-100, default 50) |

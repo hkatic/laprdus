@@ -746,11 +746,15 @@ LanguageDefaultModule "sr" "laprdus"
 LanguageDefaultModule "bs" "laprdus"
 ```
 
-**Voices and languages:** `LIST VOICES` returns every voice for every
-language (hr, sr, bs); `SET LANGUAGE` calls `laprdus_set_language()` and
-keeps the voice (`spd-say -l sr -y "Zvonko"`: Zvonko speaking Serbian).
-The symbolic voices are the same in all three languages: MALE1 = `zvonko`,
-MALE2 = `josip`, MALE3 = `djedo`, FEMALE1 = `baba`, CHILD_MALE = `detence`.
+**Voices and languages:** `LIST VOICES` returns every voice for each
+language it speaks (hr, sr, bs, sl), under its name in that language
+(`Krešimir hr-HR stojan`; the recorded voices are not listed for sl);
+`SET SYNTHESIS_VOICE` takes any of a voice's names; `SET LANGUAGE` calls
+`Engine::set_language()` and keeps the voice (`spd-say -l sr -y "Milorad"`:
+Zvonko speaking Serbian), and Zvonko speaks for a recorded voice in
+Slovenian. The symbolic voices are the same in every language: MALE1 =
+`zvonko`, MALE2 = `josip`, MALE3 = `djedo`, FEMALE1 = `baba`, CHILD_MALE =
+`detence`.
 SSIP `pitch_range` maps onto the inflection level.
 
 ### 4.5 Android (`src/platform/android/`)

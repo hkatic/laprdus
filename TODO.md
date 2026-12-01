@@ -12,7 +12,7 @@ The maintainer's request of 2026-12-01 changes the rule "every voice speaks ever
 
 1. [x] Engine: names per language, the languages of a voice, Zvonko standing in: the commit "Voices by language: names per language, Zvonko stands in"
 2. [x] C API: a voice's name in a language, whether it speaks it, the voice speaking now: the commit "C API: a voice's name in a language, what it speaks, who speaks now"
-3. [ ] CLI and Speech Dispatcher: the voices of each language with their names
+3. [x] CLI and Speech Dispatcher: the voices of each language with their names: the commit "CLI and Speech Dispatcher: voices by language"
 4. [ ] SAPI5: one token per voice and language ("Laprdus Krešimir - Croatian", 67 tokens), written by the driver's registration
 5. [ ] Configurator: no voice choice (SAPI5 programs choose the voice by token)
 6. [ ] NVDA: the voice list follows the Language setting at once

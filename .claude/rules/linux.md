@@ -60,7 +60,7 @@ The installation:
 3. Automatically adds `AddModule "laprdus"` to `/etc/speech-dispatcher/speechd.conf`
 4. Sets LaprdusTTS as the default for Croatian (hr), Serbian (sr), Bosnian (bs) and Slovenian (sl)
 
-The module lists every voice for every language; `SET LANGUAGE` calls `Engine::set_language()` and keeps the voice; `MALE1` is Zvonko for all three languages (MALE2 Josip, MALE3 Đedo, FEMALE1 Baba, CHILD_MALE Detence).
+The module lists every voice for each language it speaks, under its name in that language (since 2026-12-01: `200-Krešimir\thr-HR\tstojan`, 67 lines; Josip, Vlado, Detence, Baba and Đedo are not listed for sl-SI); `SET SYNTHESIS_VOICE` finds a voice by any of its names; `SET LANGUAGE` calls `Engine::set_language()` and keeps the voice, and Zvonko speaks for a recorded voice in Slovenian; `MALE1` is Zvonko for every language (MALE2 Josip, MALE3 Đedo, FEMALE1 Baba, CHILD_MALE Detence).
 
 **The same rules as the other platforms (2026-11-23).** The module loads the bundled `internal.json`, `spelling.json` and `emoji.json` (`load_bundled_dictionaries()`; the engine finds `emoji_sl.json` next to it: until then the module had no emoji names at all) and then `Engine::load_user_config()`, which is `Engine::apply_user_config()` of SAPI5 and the C API: the pauses of `settings.json` too (it applied the file with `set_params()` alone, which leaves the clause pauses alone) and the user's dictionaries *on top of* the bundled ones (a `user.json` used to replace `internal.json`, a user `emoji.json` the bundled emoji names). Speech Dispatcher wraps a text message in `<speak>` and writes its `<`, `>`, `&` as `&lt;`, `&gt;`, `&amp;` (`insert_index_marks()` in its `src/server/index_marking.c`; its own `module_strip_ssml()` reads those and `&quot;`, `&apos;`): `message_text()` strips the tags and reads the five named and the numeric references of a text message (`decode_entities()`, one pass, `&amp;lt;` stays `&lt;`), while a character or a key comes as it is (a typed `<` was stripped to nothing). Apple's `SSMLParser.decodeEntities` reads them the same way. Tests: `cargo test --release -p laprdus-speechd` (`a_text_message_is_read_without_its_markup_and_with_its_entities`, `the_bundled_emoji_names_are_loaded_slovenian_too`, which needs `data/dictionary` from `cargo xtask data`).
 
@@ -74,7 +74,8 @@ Test with spd-say:
 spd-say -o laprdus "Dobar dan!"
 spd-say -o laprdus -l hr "Hrvatski tekst"
 spd-say -o laprdus -l sr "Srpski tekst"
-spd-say -o laprdus -l sr -y "Zvonko" "Zvonko govori srpski"
+spd-say -o laprdus -l sr -y "Milorad" "Milorad je Zvonko na srpskom"
+spd-say -o laprdus -l hr -y "Krešimir" "Krešimir je Stojan na hrvatskom"
 spd-say -o laprdus -l bs -y "Josip" "Josip govori bosanski"
 ```
 
@@ -134,9 +135,9 @@ sudo cargo xtask install --prefix /usr
 - [ ] `cargo xtask build` builds the C API library (`liblaprdus_capi.so`), the CLI (`laprdus`) and the Speech Dispatcher module (`sd_laprdus`) without errors
 - [ ] `cargo test --release --workspace` passes
 - [ ] CLI `-h` displays help correctly
-- [ ] CLI `-l` lists all 18 voices with their native language
+- [ ] CLI `-l` lists all 18 voices with their native language and their names in the languages they speak
 - [ ] CLI synthesizes audio to WAV file correctly
-- [ ] All voices synthesize correctly (josip, vlado, detence, baba, djedo, zvonko, stojan, mirsad, the singing presets), and `-L hr|sr|bs|sl` switches the language of any of them
+- [ ] All voices synthesize correctly (josip, vlado, detence, baba, djedo, zvonko, stojan, mirsad, the singing presets), and `-L hr|sr|bs|sl` switches the language of any of them among the languages it speaks (`-v josip -L sl` is refused)
 - [ ] Formant voice tests pass (`cargo test --release --test formant`)
 - [ ] Recorded voice tests pass (`cargo test --release --test recorded`, needs `data/voices` or `LAPRDUS_DATA`)
 
