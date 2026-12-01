@@ -72,8 +72,8 @@ _mtime = [time.time()]
 failures = []
 
 
-def check(name, ok):
-    print("%s %s" % ("ok  " if ok else "FAIL", name))
+def check(name, ok, detail=None):
+    print("%s %s%s" % ("ok  " if ok else "FAIL", name, "" if ok or detail is None else ": %r" % (detail,)))
     if not ok:
         failures.append(name)
 
@@ -101,8 +101,12 @@ def write_settings(mode="names", force_pitch=False, force_volume=False, volume=1
 
 
 def new_synth():
+    # A fresh NVDA configuration, which NVDA sets up after __init__
+    # (initSettings: the defaults, then the settings taken from settings.json
+    # once), then the saved values of loadSettings
+    S.config.conf["speech"].pop("laprdus", None)
     synth = drv.SynthDriver()
-    # What NVDA does after __init__ (loadSettings), with the saved values
+    synth.initSettings()
     synth._set_voice("zvonko")
     synth._set_language("hr")
     synth._set_rate(80)
@@ -149,13 +153,22 @@ def test_spelling_mode():
     check("typed letter is spelled by its sound when settings.json says sounds",
           out and out[-1] == sound)
 
+    # The spelling mode is NVDA's own setting since 2026-12-01, taken from
+    # settings.json once: a later change of the file is SAPI5's
     write_settings("names")
     out = run(synth, typed)
-    check("after the file changes to names the letter is named", out and out[-1] == name)
-
-    write_settings("sounds")
+    check("after the file changes to names the letter is still sounded", out and out[-1] == sound)
+    synth._set_letterSounds(False)
     out = run(synth, typed)
-    check("after the file changes back to sounds the letter is sounded", out and out[-1] == sound)
+    check("NVDA's setting names the letter", out and out[-1] == name)
+    synth._set_letterSounds(True)
+    out = run(synth, typed)
+    check("... and sounds it again", out and out[-1] == sound)
+    synth.terminate()
+    # A fresh NVDA takes names from the file
+    synth = new_synth()
+    out = run(synth, typed)
+    check("names in settings.json are taken by a fresh NVDA", out and out[-1] == name and not synth._get_letterSounds())
     synth.terminate()
 
 
@@ -227,17 +240,19 @@ def test_rate_and_volume():
 
 
 def test_volume_boost():
-    # speech.volume_boost from settings.json switches the engine's boost on;
-    # a file without the key leaves it off; the slider still scales it
+    # The volume boost is NVDA's own setting since 2026-12-01 (a checkbox of
+    # the voice settings, in the ring too), taken from settings.json once;
+    # the slider still scales it
     write_settings("names")
     synth = new_synth()
     check("a settings.json without volume_boost leaves the boost off",
-          not synth._engine.get_volume_boost())
+          not synth._engine.get_volume_boost() and not synth._get_volumeBoost())
     plain = run(synth, ["glasno", IndexCommand(1)])
     write_settings("names", volume_boost=True)
     synth._checkConfigChanged()
-    check("speech.volume_boost switches the boost on when the file changes",
-          synth._engine.get_volume_boost())
+    check("a later speech.volume_boost of the file is SAPI5's", not synth._engine.get_volume_boost())
+    synth._set_volumeBoost(True)
+    check("NVDA's setting switches the boost on", synth._engine.get_volume_boost())
     boosted = run(synth, ["glasno", IndexCommand(2)])
     import struct
     def rms(data):
@@ -249,6 +264,10 @@ def test_volume_boost():
     half = run(synth, ["glasno", IndexCommand(3)])
     check("NVDA's volume slider still scales the boosted speech",
           len(half) == 1 and rms(half[0]) < rms(boosted[0]) * 0.6)
+    synth.terminate()
+    synth = new_synth()
+    check("a fresh NVDA takes the boost from settings.json",
+          synth._get_volumeBoost() and synth._engine.get_volume_boost())
     synth.terminate()
 
 
@@ -264,9 +283,14 @@ def test_voice_quality():
     def quality():
         return (e.get_head_size(), e.get_breathiness(), e.get_roughness(), e.get_brightness())
     ids = [s if isinstance(s, str) else getattr(s, "id", None) for s in synth.supportedSettings]
-    check("the four sliders are NVDA settings, after the volume",
-          ids[-4:] == ["headSize", "breathiness", "roughness", "brightness"] and "volume" in ids
-          and ids.index("volume") < ids.index("headSize"))
+    after_volume = ids[ids.index("volume") + 1:ids.index("volume") + 8]
+    check("the volume boost, the four sliders, bass and treble are NVDA settings, after the volume",
+          after_volume == ["volumeBoost", "headSize", "breathiness", "roughness", "brightness", "bass", "treble"])
+    check("then the reading settings",
+          ids[ids.index("treble") + 1:] == ["letterSounds", "numbersAsDigits", "pauseAfterSentence",
+                                            "pauseAfterComma", "pauseAtNewline", "spellingSpeed"])
+    check("none of the ids of the settings of builds before 1.0",
+          not set(ids) & {"sentencePause", "commaPause", "newlinePause", "digitByDigit", "inflectionEnabled"})
     check("they start at 50, whatever settings.json says",
           quality() == (50, 50, 50, 50)
           and (synth._get_headSize(), synth._get_breathiness(), synth._get_roughness(), synth._get_brightness())
@@ -290,6 +314,16 @@ def test_voice_quality():
           quality() == (100, 80, 70, 0))
     synth._set_voice("stojan")
     check("a voice change keeps the voice quality", quality() == (100, 80, 70, 0))
+    # Bass and treble: NVDA's own sliders, 50 the sound as it is
+    check("bass and treble start at 50", (e.get_bass(), e.get_treble()) == (50, 50))
+    synth._set_bass(80)
+    synth._set_treble(-3)
+    check("bass and treble reach the engine, clamped", (e.get_bass(), e.get_treble()) == (80, 0))
+    toned = run(synth, ["Dobar dan", IndexCommand(3)])
+    synth._set_bass(50)
+    synth._set_treble(50)
+    flat = run(synth, ["Dobar dan", IndexCommand(4)])
+    check("bass and treble change the rendered speech", len(toned) == 1 and len(flat) == 1 and toned != flat)
     synth.terminate()
 
 
@@ -365,18 +399,17 @@ def test_carried_periods_and_the_settings_file():
               out != spoken(synth, "Rojen je 18 11 2026 v Ljubljani."))
         synth.terminate()
 
-    # The spelling mode of a file with a byte order mark and trailing commas
+    # The spelling pause of a file with a byte order mark and trailing commas
     write_settings("sounds")
     synth = new_synth()
-    typed = [CharacterModeCommand(True), "b", CharacterModeCommand(False), IndexCommand(1)]
-    sound = run(synth, typed)[-1]
     path = os.path.join(APPDATA, "Laprdus", "settings.json")
     with open(path, "w", encoding="utf-8-sig") as f:
-        f.write('{"version": "2.0", "speech": {"inflection_level": 0.5,}, "spelling": {"mode": "names",},}')
+        f.write('{"version": "2.0", "speech": {"inflection_level": 0.5,}, "pauses": {"spelling": 470,},}')
     _mtime[0] += 5
     os.utime(path, (_mtime[0], _mtime[0]))
-    named = run(synth, typed)[-1]
-    check("a settings.json with a byte order mark and trailing commas is read", named != sound)
+    run(synth, ["Dobar dan", IndexCommand(1)])
+    check("a settings.json with a byte order mark and trailing commas is read",
+          synth._engine.get_spelling_pause() == 470, synth._engine.get_spelling_pause())
     synth.terminate()
 
 
@@ -641,6 +674,83 @@ def test_user_dictionaries_by_language():
         synth.terminate()
 
 
+def test_settings_from_the_file_are_taken_once():
+    """The volume boost and the reading settings were read from settings.json
+    until 2026-12-01; since then they are NVDA's own, each taken from the
+    file the first time NVDA has no saved value of it (the maintainer's
+    decision), against a model of NVDA's configuration (nvda_config.py)."""
+    import nvda_config as C
+    saved_conf = S.config.conf
+    try:
+        def start(conf):
+            S.config.conf = conf
+            synth = drv.SynthDriver()
+            synth.initSettings()
+            return synth
+
+        def read(synth):
+            e = synth._engine
+            return (e.get_volume_boost(), e.get_spelling_mode(), e.get_number_mode(), e.get_sentence_pause(),
+                    e.get_comma_pause(), e.get_newline_pause(), e.get_spelling_speed())
+
+        path = os.path.join(APPDATA, "Laprdus", "settings.json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"speech": {"volume_boost": True}, "spelling": {"mode": "names", "speed": 80},
+                       "numbers": {"mode": "digits"}, "pauses": {"sentence": 300, "comma": 100, "newline": 0}}, f)
+        _mtime[0] += 5
+        os.utime(path, (_mtime[0], _mtime[0]))
+
+        # A fresh NVDA: everything from the file; NVDA keeps what is not its default
+        conf = C.ConfigManager(spec={"speech": {}})
+        synth = start(conf)
+        check("a fresh NVDA takes the settings from settings.json", read(synth) == (True, False, 1, 300, 100, 0, 80),
+              read(synth))
+        section = conf["speech"]["laprdus"]
+        check("... and keeps them as its own",
+              section.isSet("volumeBoost") and section.isSet("letterSounds") and section.isSet("pauseAfterSentence")
+              and section["spellingSpeed"] == 80)
+        check("... but not a value equal to its default", not section.isSet("pauseAfterComma"))
+        synth.terminate()
+
+        # A later change of the file: NVDA's values stay, the default one too
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"speech": {"volume_boost": False}, "spelling": {"mode": "sounds"}, "pauses": {"comma": 700}}, f)
+        _mtime[0] += 5
+        os.utime(path, (_mtime[0], _mtime[0]))
+        synth = start(conf)
+        check("NVDA's settings stay when the file changes", read(synth) == (True, False, 1, 300, 100, 0, 80),
+              read(synth))
+        synth._checkConfigChanged()
+        check("... also when the driver sees the file change", read(synth) == (True, False, 1, 300, 100, 0, 80))
+        synth.terminate()
+
+        # An NVDA that had the driver before 2026-12-01: its saved settings are
+        # loaded, the new ones taken from the file; a saved value wins
+        conf = C.ConfigManager(base={"speech": {"laprdus": {"voice": "zvonko", "letterSounds": "True"}}},
+                               spec={"speech": {}})
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"spelling": {"mode": "names"}, "numbers": {"mode": "digits"}}, f)
+        synth = start(conf)
+        check("an upgrade takes the file's values, a value NVDA saved wins",
+              synth._get_letterSounds() and synth._get_numbersAsDigits())
+        synth.terminate()
+
+        # A configuration that cannot be read does not stop the driver
+        class Broken(dict):
+            def __getitem__(self, key):
+                if key == "laprdus":
+                    raise RuntimeError("a configuration that cannot be read")
+                return dict.__getitem__(self, key)
+        S.config.conf = {"speech": Broken(saved_conf["speech"])}
+        synth = drv.SynthDriver()
+        synth._seedSettingsOnce()
+        check("a configuration that cannot be read leaves the driver working",
+              bool(run(synth, ["Dobar dan", IndexCommand(1)])))
+        synth.terminate()
+    finally:
+        S.config.conf = saved_conf
+
+
 def test_settings_order():
     ids = [getattr(s, "id", s) for s in drv.SynthDriver.supportedSettings]
     check("the Language setting comes before the Voice setting",
@@ -664,5 +774,6 @@ if __name__ == "__main__":
     test_saved_settings_load_cleanly()
     test_a_stretch_the_voice_does_not_speak_is_spoken_by_zvonko()
     test_user_dictionaries_by_language()
+    test_settings_from_the_file_are_taken_once()
     print("%d failed" % len(failures))
     sys.exit(1 if failures else 0)

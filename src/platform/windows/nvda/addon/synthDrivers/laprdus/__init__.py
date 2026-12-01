@@ -345,19 +345,74 @@ def _clampQuality(value):
     return max(0, min(100, value))
 
 
+def _pause(value):
+    """A pause as the engine takes it: whole milliseconds, 0-2000, in the
+    steps of NVDA's slider (10 ms)."""
+    try:
+        value = int(round(float(value) / 10.0)) * 10
+    except (TypeError, ValueError):
+        value = 100
+    return max(0, min(2000, value))
+
+
+def _flag(value):
+    """A switch as NVDA's configuration or settings.json gives it."""
+    if isinstance(value, str):
+        return value.strip().lower() in ("true", "1", "yes", "on")
+    return bool(value)
+
+
+# The settings that were read from the shared settings.json until 2026-12-01
+# and are NVDA's own since (the maintainer's decision): the setting's id, the
+# section and key of settings.json and the conversion of its value. Each is
+# taken once from the file, the first time this driver sees no saved value
+# of it (_seedSettingsOnce), so nobody loses what the Laprdus Configurator set;
+# after that the Configurator's values of these apply to SAPI5 only.
+_SETTINGS_FROM_FILE = (
+    ("volumeBoost", "speech", "volume_boost", _flag),
+    ("letterSounds", "spelling", "mode", lambda mode: str(mode).strip().lower() != "names"),
+    ("numbersAsDigits", "numbers", "mode", lambda mode: str(mode).strip().lower() == "digits"),
+    ("pauseAfterSentence", "pauses", "sentence", _pause),
+    ("pauseAfterComma", "pauses", "comma", _pause),
+    ("pauseAtNewline", "pauses", "newline", _pause),
+    ("spellingSpeed", "spelling", "speed", _clampQuality),
+)
+# The key of NVDA's configuration that lists the settings taken from the file
+# already (not a setting: NVDA keeps a key it does not know)
+_SEEDED_KEY = "takenFromSettingsFile"
+
+
 def _createCustomSettings():
-    """The voice quality settings (head size, breathiness, roughness and
-    brightness, 0-100 each, 50 = the voice as it is, after synthesizer A's voice
-    parameters) as NVDA settings of the add-on's own: sliders in NVDA's voice
-    settings, after the volume, and in the synth settings ring, saved by NVDA
-    as speech.laprdus.headSize and so on (a listener asked for them in
-    NVDA, November 2026). The values of the Laprdus Configurator apply to
-    SAPI5 only, as its inflection settings do. The pauses, the number mode,
-    the spelling and the rest stay in the shared settings.json.
+    """The add-on's own settings in NVDA's voice settings (and some in the
+    synth settings ring), saved by NVDA as speech.laprdus.<id>:
+
+    - after the volume, the volume boost (2026-12-01);
+    - the voice quality settings (head size, breathiness, roughness and
+      brightness, 0-100 each, 50 = the voice as it is, after synthesizer A's
+      voice parameters; a listener asked for them in NVDA, November 2026);
+    - bass and treble (0-100, 50 = the sound as it is; 2026-12-01);
+    - the reading settings of the shared settings.json until 2026-12-01:
+      letters spelled by their sounds, numbers digit by digit, the pauses
+      after a sentence, after a comma and at a new line, and the spelling
+      speed, taken from that file once (_SETTINGS_FROM_FILE).
+
+    The values of the Laprdus Configurator for all of these apply to SAPI5
+    only, as its inflection settings do; the emoji, the spelling pause, the
+    force switches and the user dictionaries stay in settings.json. Never use
+    the ids sentencePause, commaPause, newlinePause, digitByDigit or
+    inflectionEnabled: settings of builds before 1.0 kept them, and a value
+    may still be saved (installTasks.py).
     """
     if not HAS_AUTO_SETTINGS:
         return []
     return [
+        BooleanDriverSetting(
+            "volumeBoost",
+            # Translators: Label for the volume boost setting (louder speech through a peak limiter) in NVDA's voice settings
+            _("Volume boost"),
+            availableInSettingsRing=True, defaultVal=False,
+            # Translators: Label for the volume boost setting in the synth settings ring
+            displayName=_("Volume boost")),
         NumericDriverSetting(
             "headSize",
             # Translators: Label for the head size setting (the length of the vocal tract) in NVDA's voice settings
@@ -386,6 +441,62 @@ def _createCustomSettings():
             availableInSettingsRing=True, defaultVal=50, minStep=1, normalStep=5, largeStep=10,
             # Translators: Label for the brightness setting in the synth settings ring
             displayName=_("Brightness")),
+        NumericDriverSetting(
+            "bass",
+            # Translators: Label for the bass setting (the low frequencies, below 200 Hz) in NVDA's voice settings
+            _("B&ass"),
+            availableInSettingsRing=True, defaultVal=50, minStep=1, normalStep=5, largeStep=10,
+            # Translators: Label for the bass setting in the synth settings ring
+            displayName=_("Bass")),
+        NumericDriverSetting(
+            "treble",
+            # Translators: Label for the treble setting (the high frequencies, above 4 kHz) in NVDA's voice settings
+            _("Treble"),
+            availableInSettingsRing=True, defaultVal=50, minStep=1, normalStep=5, largeStep=10,
+            # Translators: Label for the treble setting in the synth settings ring
+            displayName=_("Treble")),
+        BooleanDriverSetting(
+            "letterSounds",
+            # Translators: Label for the setting that spells letters by their sounds (b, c) instead of their names (be, ce)
+            _("Spell letters b&y their sounds"),
+            defaultVal=True,
+            # Translators: Name of the setting that spells letters by their sounds
+            displayName=_("Spell letters by their sounds")),
+        BooleanDriverSetting(
+            "numbersAsDigits",
+            # Translators: Label for the setting that speaks numbers digit by digit (one two three for 123)
+            _("Spea&k numbers digit by digit"),
+            defaultVal=False,
+            # Translators: Name of the setting that speaks numbers digit by digit
+            displayName=_("Speak numbers digit by digit")),
+        NumericDriverSetting(
+            "pauseAfterSentence",
+            # Translators: Label for the pause after a sentence, in milliseconds
+            _("Pause a&fter a sentence (ms)"),
+            defaultVal=100, minVal=0, maxVal=2000, minStep=10, normalStep=50, largeStep=200,
+            # Translators: Name of the pause after a sentence
+            displayName=_("Pause after a sentence")),
+        NumericDriverSetting(
+            "pauseAfterComma",
+            # Translators: Label for the pause after a comma, in milliseconds
+            _("Pause after a comma (ms)"),
+            defaultVal=100, minVal=0, maxVal=2000, minStep=10, normalStep=50, largeStep=200,
+            # Translators: Name of the pause after a comma
+            displayName=_("Pause after a comma")),
+        NumericDriverSetting(
+            "pauseAtNewline",
+            # Translators: Label for the pause at a new line, in milliseconds
+            _("Pause at a ne&w line (ms)"),
+            defaultVal=100, minVal=0, maxVal=2000, minStep=10, normalStep=50, largeStep=200,
+            # Translators: Name of the pause at a new line
+            displayName=_("Pause at a new line")),
+        NumericDriverSetting(
+            "spellingSpeed",
+            # Translators: Label for the spelling speed (lower values add longer pauses between spelled characters)
+            _("Spelling speed"),
+            defaultVal=50, minStep=1, normalStep=5, largeStep=10,
+            # Translators: Name of the spelling speed setting
+            displayName=_("Spelling speed")),
     ]
 
 
@@ -534,6 +645,17 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         self._breathiness = 50
         self._roughness = 50
         self._brightness = 50
+        # Bass and treble, the volume boost and the reading settings: NVDA's
+        # own too (since 2026-12-01), taken once from settings.json
+        self._bass = 50
+        self._treble = 50
+        self._volumeBoost = False
+        self._letterSounds = True
+        self._numbersAsDigits = False
+        self._pauseAfterSentence = 100
+        self._pauseAfterComma = 100
+        self._pauseAtNewline = 100
+        self._spellingSpeed = 50
 
         # Language selection: the Language setting (NVDA restores the saved
         # one through loadSettings after __init__) and the language the
@@ -1159,6 +1281,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             self._applyRate()
             self._applyInflection()
             self._applyVoiceQuality()
+            self._applyReading()
 
     def _applyVoiceQuality(self):
         """Hand NVDA's head size, breathiness, roughness and brightness to
@@ -1168,6 +1291,21 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             self._engine.set_breathiness(self._breathiness)
             self._engine.set_roughness(self._roughness)
             self._engine.set_brightness(self._brightness)
+            self._engine.set_bass(self._bass)
+            self._engine.set_treble(self._treble)
+
+    def _applyReading(self):
+        """Hand NVDA's volume boost and reading settings to the engine: the
+        letters by their sounds or names, numbers whole or digit by digit,
+        the sentence, comma and newline pauses and the spelling speed."""
+        if self._engine:
+            self._engine.set_volume_boost(self._volumeBoost)
+            self._engine.set_spelling_mode(self._letterSounds)
+            self._engine.set_number_mode(1 if self._numbersAsDigits else 0)
+            self._engine.set_sentence_pause(self._pauseAfterSentence)
+            self._engine.set_comma_pause(self._pauseAfterComma)
+            self._engine.set_newline_pause(self._pauseAtNewline)
+            self._engine.set_spelling_speed(self._spellingSpeed)
 
     def _applyProsody(self, prosody):
         """Apply the pitch, rate and volume for one queued item: the sliders,
@@ -1251,49 +1389,25 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
         Settings loaded from settings.json structure:
         - speech.speed, speech.pitch, speech.volume (with force flags)
-        - speech.volume_boost: louder speech through a peak limiter
         - speech.emoji: whether to convert emoji to text
-        - numbers.mode: 'words' or 'digits'
-        - pauses.sentence, pauses.comma, pauses.newline, pauses.spelling
-        - spelling.speed: spelling cadence, 0-100; lower adds longer pauses
-        - spelling.mode: 'sounds' (b, c, d; the default) or 'names' (be, ce, de)
+        - pauses.spelling
         - force.speed, force.pitch, force.volume: override NVDA slider values
         - dictionaries.user_enabled: whether to load user dictionaries
+
+        The volume boost, the spelling mode and speed, the number mode and
+        the sentence, comma and newline pauses are NVDA's own settings since
+        2026-12-01, taken from this file once (_seedSettingsOnce), and the
+        voice quality, bass and treble always were; their keys are read here
+        only by an NVDA without autoSettingsUtils.
         """
-        import json
-        import os
-
-        settings_path = os.path.join(
-            os.environ.get('APPDATA', ''),
-            'Laprdus',
-            'settings.json'
-        )
-
-        if not os.path.exists(settings_path):
-            _debug_log("_loadSharedSettings: settings.json not found at %s" % settings_path)
+        settings = self._readSettingsFile()
+        if settings is None:
             return
 
         try:
-            # Record file modification time for change detection
-            self._settingsMtime = os.path.getmtime(settings_path)
-
-            # As the engine reads it (UserSettings::parse in
-            # src/common/config.rs): a byte order mark and trailing commas
-            # are forgiven, so the file means the same to SAPI5 and NVDA
-            with open(settings_path, 'r', encoding='utf-8-sig') as f:
-                content = f.read()
-            try:
-                settings = json.loads(content)
-            except ValueError:
-                settings = json.loads(_without_trailing_commas(content))
-
-            _debug_log("_loadSharedSettings: Loaded settings from %s" % settings_path)
-
             # Extract sections
             speech = settings.get('speech', {})
-            numbers = settings.get('numbers', {})
             pauses = settings.get('pauses', {})
-            spelling = settings.get('spelling', {})
             force = settings.get('force', {})
             dictionaries = settings.get('dictionaries', {})
 
@@ -1327,16 +1441,18 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             if self._forceVolume:
                 _debug_log("_loadSharedSettings: forced volume=%.2f" % self._laprdusVolume)
 
-            # The volume boost (louder speech through a peak limiter) is a
-            # Laprdus setting alone; NVDA's volume slider still scales it
-            volume_boost = bool(speech.get('volume_boost', False))
-            self._engine.set_volume_boost(volume_boost)
-            _debug_log("_loadSharedSettings: volume_boost=%s" % volume_boost)
-
             # The voice quality keys (speech.head_size, breathiness,
-            # roughness, brightness) are SAPI5's: under NVDA the four are
-            # NVDA's own settings (see _createCustomSettings), so the file's
-            # values are not read here.
+            # roughness, brightness, bass, treble) are SAPI5's: under NVDA
+            # they are NVDA's own settings (see _createCustomSettings), so the
+            # file's values are not read here. Nor are the volume boost and
+            # the reading settings, taken from the file once
+            # (_seedSettingsOnce), except by an NVDA without those settings.
+            if not HAS_AUTO_SETTINGS:
+                for setting_id, section, key, convert in _SETTINGS_FROM_FILE:
+                    value = settings.get(section, {}).get(key)
+                    if value is not None:
+                        setattr(self, "_" + setting_id, convert(value))
+                self._applyReading()
 
             # NVDA's inflection slider sets the intonation, not settings.json
             self._applyInflection()
@@ -1346,32 +1462,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             self._engine.set_emoji_enabled(emoji_enabled)
             _debug_log("_loadSharedSettings: emoji_enabled=%s" % emoji_enabled)
 
-            # Apply number mode
-            mode = numbers.get('mode', 'words')
-            number_mode = 1 if mode == 'digits' else 0
-            self._engine.set_number_mode(number_mode)
-            _debug_log("_loadSharedSettings: number_mode=%s (%d)" % (mode, number_mode))
-
-            # Apply pause settings
-            sentence_pause = pauses.get('sentence', 100)
-            comma_pause = pauses.get('comma', 100)
-            newline_pause = pauses.get('newline', 100)
-            spelling_pause = pauses.get('spelling', 200)
-            self._engine.set_sentence_pause(sentence_pause)
-            self._engine.set_comma_pause(comma_pause)
-            self._engine.set_newline_pause(newline_pause)
+            # The pause between spelled characters
+            spelling_pause = _pause(pauses.get('spelling', 200))
             self._engine.set_spelling_pause(spelling_pause)
-            _debug_log("_loadSharedSettings: pauses sentence=%d comma=%d newline=%d spelling=%d" % (
-                sentence_pause, comma_pause, newline_pause, spelling_pause))
-
-            # Spelling: the speed of spelled characters and whether letters
-            # are read by their names or by their sounds
-            spelling_speed = int(spelling.get('speed', 50))
-            spelling_mode = spelling.get('mode', 'sounds')
-            self._engine.set_spelling_speed(spelling_speed)
-            self._engine.set_spelling_mode(spelling_mode == 'sounds')
-            _debug_log("_loadSharedSettings: spelling speed=%d mode=%s" % (
-                spelling_speed, spelling_mode))
+            _debug_log("_loadSharedSettings: spelling pause=%d" % spelling_pause)
 
             # Load user dictionaries if enabled
             user_dicts_enabled = dictionaries.get('user_enabled', True)
@@ -1543,6 +1637,74 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         self._brightness = _clampQuality(value)
         self._onEngine(self._applyVoiceQuality)
 
+    def _get_bass(self):
+        return self._bass
+
+    def _set_bass(self, value):
+        self._bass = _clampQuality(value)
+        self._onEngine(self._applyVoiceQuality)
+
+    def _get_treble(self):
+        return self._treble
+
+    def _set_treble(self, value):
+        self._treble = _clampQuality(value)
+        self._onEngine(self._applyVoiceQuality)
+
+    # =========================================================================
+    # The volume boost and the reading settings (NVDA's own since
+    # 2026-12-01, see _createCustomSettings)
+    # =========================================================================
+
+    def _get_volumeBoost(self):
+        return self._volumeBoost
+
+    def _set_volumeBoost(self, value):
+        self._volumeBoost = _flag(value)
+        self._onEngine(self._applyReading)
+
+    def _get_letterSounds(self):
+        return self._letterSounds
+
+    def _set_letterSounds(self, value):
+        self._letterSounds = _flag(value)
+        self._onEngine(self._applyReading)
+
+    def _get_numbersAsDigits(self):
+        return self._numbersAsDigits
+
+    def _set_numbersAsDigits(self, value):
+        self._numbersAsDigits = _flag(value)
+        self._onEngine(self._applyReading)
+
+    def _get_pauseAfterSentence(self):
+        return self._pauseAfterSentence
+
+    def _set_pauseAfterSentence(self, value):
+        self._pauseAfterSentence = _pause(value)
+        self._onEngine(self._applyReading)
+
+    def _get_pauseAfterComma(self):
+        return self._pauseAfterComma
+
+    def _set_pauseAfterComma(self, value):
+        self._pauseAfterComma = _pause(value)
+        self._onEngine(self._applyReading)
+
+    def _get_pauseAtNewline(self):
+        return self._pauseAtNewline
+
+    def _set_pauseAtNewline(self, value):
+        self._pauseAtNewline = _pause(value)
+        self._onEngine(self._applyReading)
+
+    def _get_spellingSpeed(self):
+        return self._spellingSpeed
+
+    def _set_spellingSpeed(self, value):
+        self._spellingSpeed = _clampQuality(value)
+        self._onEngine(self._applyReading)
+
     # =========================================================================
     # Voice property
     # =========================================================================
@@ -1587,6 +1749,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         self._applyPitch()
         self._applyInflection()
         self._applyVoiceQuality()
+        self._applyReading()
 
     @property
     def availableVoices(self):
@@ -1687,7 +1850,94 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             log.info("LaprdusTTS: voice %s does not speak %s, using %s" % (self._voice, self._language, DEFAULT_VOICE))
             self._changeVoice(DEFAULT_VOICE)
             self._keepSavedVoiceValid()
+        self._seedSettingsOnce()
         self._afterGui(self._refreshVoicePanels)
+
+    def initSettings(self):
+        """NVDA's first setup of the settings (when this synthesizer has
+        none saved it saves the defaults instead of loading them), then the
+        settings of _SETTINGS_FROM_FILE taken from settings.json once."""
+        super(SynthDriver, self).initSettings()
+        self._seedSettingsOnce()
+
+    def _readSettingsFile(self):
+        """The shared settings.json as a dict, read as the engine reads it
+        (UserSettings::parse in src/common/config.rs: a byte order mark and
+        trailing commas are forgiven), or None."""
+        import json
+        import os
+
+        settings_path = os.path.join(os.environ.get("APPDATA", ""), "Laprdus", "settings.json")
+        if not os.path.exists(settings_path):
+            _debug_log("_readSettingsFile: settings.json not found at %s" % settings_path)
+            return None
+        try:
+            self._settingsMtime = os.path.getmtime(settings_path)
+            with open(settings_path, "r", encoding="utf-8-sig") as f:
+                content = f.read()
+            try:
+                settings = json.loads(content)
+            except ValueError:
+                settings = json.loads(_without_trailing_commas(content))
+        except Exception as e:
+            _debug_log("_readSettingsFile: Error: %s" % str(e))
+            log.warning("LaprdusTTS: Failed to read settings.json: %s" % str(e))
+            return None
+        return settings if isinstance(settings, dict) else None
+
+    def _seedSettingsOnce(self):
+        """Take each setting of _SETTINGS_FROM_FILE from settings.json the
+        first time NVDA has no saved value of it, and save it in NVDA (the
+        maintainer's decision of 2026-12-01: these settings were read from
+        the file until then). The settings taken are listed under
+        _SEEDED_KEY, so a value equal to NVDA's default, which NVDA does not
+        save, is not taken again: after this, changes in the file reach
+        SAPI5 only. NVDA's "reset to factory defaults" forgets the list too,
+        and the file's values are taken again. Nothing here may stop the
+        driver from loading."""
+        try:
+            import config
+
+            section = config.conf["speech"][self.name]
+        except Exception:
+            return
+        try:
+            done = set(str(section.get(_SEEDED_KEY) or "").split())
+        except Exception:
+            done = set()
+
+        def saved(setting_id):
+            # A value NVDA keeps in a profile; isSet ignores the defaults
+            isSet = getattr(section, "isSet", None)
+            if isSet is not None:
+                return isSet(setting_id)
+            return setting_id in section
+
+        try:
+            pending = [entry for entry in _SETTINGS_FROM_FILE
+                       if entry[0] not in done and self.isSupported(entry[0]) and not saved(entry[0])]
+        except Exception:
+            log.debugWarning("LaprdusTTS: could not read NVDA's settings", exc_info=True)
+            return
+        if pending:
+            settings = self._readSettingsFile() or {}
+            for setting_id, section_name, key, convert in pending:
+                try:
+                    value = settings.get(section_name, {}).get(key)
+                    if value is None:
+                        continue
+                    value = convert(value)
+                    setattr(self, setting_id, value)
+                    section[setting_id] = value
+                    _debug_log("_seedSettingsOnce: %s = %r from settings.json" % (setting_id, value))
+                except Exception:
+                    log.debugWarning("LaprdusTTS: could not take %s from settings.json" % setting_id, exc_info=True)
+        taken = done | set(entry[0] for entry in _SETTINGS_FROM_FILE)
+        if taken != done:
+            try:
+                section[_SEEDED_KEY] = " ".join(sorted(taken))
+            except Exception:
+                log.debugWarning("LaprdusTTS: could not save which settings were taken", exc_info=True)
 
     def _changeVoice(self, voice_id):
         """Switch the voice as NVDA does (synthDriverHandler.changeVoice): the

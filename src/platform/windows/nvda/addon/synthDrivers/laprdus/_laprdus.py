@@ -226,6 +226,13 @@ def _configure_functions(lib):
     lib.laprdus_get_brightness.argtypes = [LaprdusHandle]
     lib.laprdus_get_brightness.restype = ctypes.c_int
 
+    # Bass and treble (0-100, 50 = the sound as it is)
+    for name in ("bass", "treble"):
+        getattr(lib, "laprdus_set_" + name).argtypes = [LaprdusHandle, ctypes.c_int]
+        getattr(lib, "laprdus_set_" + name).restype = LaprdusError
+        getattr(lib, "laprdus_get_" + name).argtypes = [LaprdusHandle]
+        getattr(lib, "laprdus_get_" + name).restype = ctypes.c_int
+
     lib.laprdus_get_nominal_wpm.argtypes = [ctypes.c_char_p]
     lib.laprdus_get_nominal_wpm.restype = ctypes.c_float
 
@@ -848,6 +855,24 @@ class LaprdusEngine(object):
         """Get the brightness (0-100)."""
         return int(self._lib.laprdus_get_brightness(self._handle))
 
+    def set_bass(self, value):
+        """Set the bass: a shelf below 200 Hz, -12 dB at 0, +12 dB at 100;
+        50 leaves the sound as it is. Every voice."""
+        return self._lib.laprdus_set_bass(self._handle, int(value)) == LAPRDUS_OK
+
+    def get_bass(self):
+        """Get the bass (0-100)."""
+        return int(self._lib.laprdus_get_bass(self._handle))
+
+    def set_treble(self, value):
+        """Set the treble: a shelf above 4 kHz, -12 dB at 0, +12 dB at
+        100; 50 leaves the sound as it is. Every voice."""
+        return self._lib.laprdus_set_treble(self._handle, int(value)) == LAPRDUS_OK
+
+    def get_treble(self):
+        """Get the treble (0-100)."""
+        return int(self._lib.laprdus_get_treble(self._handle))
+
     def get_nominal_wpm(self, voice_id=None):
         """Words per minute of a voice at speed 1.0 and acceleration 1.0."""
         arg = voice_id.encode('utf-8') if voice_id else None
@@ -1443,6 +1468,15 @@ class LaprdusEngine(object):
         """
         result = self._lib.laprdus_set_spelling_mode(self._handle, 1 if letter_sounds else 0)
         return result == LAPRDUS_OK
+
+    def get_spelling_mode(self):
+        """True when letters are spelled by their sounds, False by their
+        names."""
+        return bool(self._lib.laprdus_get_spelling_mode(self._handle))
+
+    def get_spelling_speed(self):
+        """Get the spelling speed (0-100)."""
+        return int(self._lib.laprdus_get_spelling_speed(self._handle))
 
     def set_spelling_speed(self, percent):
         """Set the speed of spelled characters.

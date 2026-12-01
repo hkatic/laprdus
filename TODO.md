@@ -24,7 +24,7 @@ The maintainer's request of 2026-12-01, after "Voices by language": fix the add-
 12. [x] Bass and treble: the engine
 13. [x] Bass and treble: the C API and the CLI
 14. [x] Bass and treble: the Configurator
-15. [ ] NVDA: bass, treble, volume boost, reading and spelling settings
+15. [x] NVDA: bass, treble, volume boost, reading and spelling settings
 16. [ ] Bass and treble: Android
 17. [ ] Bass and treble: Apple
 18. [ ] Bass and treble and the NVDA settings: documents

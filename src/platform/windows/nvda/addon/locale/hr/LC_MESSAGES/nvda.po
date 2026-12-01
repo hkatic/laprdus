@@ -136,3 +136,63 @@ msgstr "Svjetl&ina"
 #. Translators: Label for the brightness setting in the synth settings ring
 msgid "Brightness"
 msgstr "Svjetlina"
+
+#. Translators: Label for the volume boost setting (louder speech through a peak limiter) in NVDA's voice settings
+msgid "Volume boost"
+msgstr "Pojačanje glasnoće"
+
+#. Translators: Label for the bass setting (the low frequencies, below 200 Hz) in NVDA's voice settings
+msgid "B&ass"
+msgstr "Bas"
+
+#. Translators: Label for the bass setting in the synth settings ring
+msgid "Bass"
+msgstr "Bas"
+
+#. Translators: Label for the treble setting (the high frequencies, above 4 kHz) in NVDA's voice settings
+msgid "Treble"
+msgstr "Visoki tonovi"
+
+#. Translators: Label for the setting that spells letters by their sounds (b, c) instead of their names (be, ce)
+msgid "Spell letters b&y their sounds"
+msgstr "Slov&kaj slova glasovima"
+
+#. Translators: Name of the setting that spells letters by their sounds
+msgid "Spell letters by their sounds"
+msgstr "Slovkaj slova glasovima"
+
+#. Translators: Label for the setting that speaks numbers digit by digit (one two three for 123)
+msgid "Spea&k numbers digit by digit"
+msgstr "Izgovaraj b&rojeve znamenku po znamenku"
+
+#. Translators: Name of the setting that speaks numbers digit by digit
+msgid "Speak numbers digit by digit"
+msgstr "Izgovaraj brojeve znamenku po znamenku"
+
+#. Translators: Label for the pause after a sentence, in milliseconds
+msgid "Pause a&fter a sentence (ms)"
+msgstr "Pauza kod r&ečenice (ms)"
+
+#. Translators: Name of the pause after a sentence
+msgid "Pause after a sentence"
+msgstr "Pauza kod rečenice"
+
+#. Translators: Label for the pause after a comma, in milliseconds
+msgid "Pause after a comma (ms)"
+msgstr "Pauza kod zareza (ms)"
+
+#. Translators: Name of the pause after a comma
+msgid "Pause after a comma"
+msgstr "Pauza kod zareza"
+
+#. Translators: Label for the pause at a new line, in milliseconds
+msgid "Pause at a ne&w line (ms)"
+msgstr "Pauza kod &novog reda (ms)"
+
+#. Translators: Name of the pause at a new line
+msgid "Pause at a new line"
+msgstr "Pauza kod novog reda"
+
+#. Translators: Label for the spelling speed (lower values add longer pauses between spelled characters)
+msgid "Spelling speed"
+msgstr "Brzina slovkanja"
