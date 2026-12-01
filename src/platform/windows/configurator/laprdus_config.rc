@@ -28,8 +28,8 @@ BEGIN
     // and the button of the voice quality dialog
     GROUPBOX        "", IDC_GROUP_VOICE, 7, 7, 306, 217
 
-    LTEXT           "Voice:", IDC_VOICE_LABEL, 14, 22, 50, 8
-    COMBOBOX        IDC_VOICE_COMBO, 70, 20, 180, 100, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    // No voice choice: SAPI5 programs choose the voice by token
+    LTEXT           "", IDC_VOICE_NOTE, 14, 16, 290, 24
 
     LTEXT           "Speed:", IDC_SPEED_LABEL, 14, 42, 50, 8
     CONTROL         "", IDC_SPEED_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 70, 40, 180, 18
@@ -207,7 +207,6 @@ STRINGTABLE
 BEGIN
     IDS_APP_TITLE               "LaprdusTTS Settings"
     IDS_GROUP_VOICE             "Voice Settings"
-    IDS_VOICE_LABEL             "&Voice:"
     IDS_SPEED_LABEL             "&Speed:"
     IDS_FORCE_SPEED             "Force Laprdus speech speed for all applications"
     IDS_PITCH_LABEL             "&Pitch:"
@@ -244,14 +243,7 @@ BEGIN
     IDS_ROUGHNESS_LABEL         "&Roughness:"
     IDS_BRIGHTNESS_LABEL        "Bri&ghtness:"
     IDS_VOICE_QUALITY_RESTORE   "Restore &defaults"
-    IDS_VOICE_KIND_RECORDED     "recorded voice"
-    IDS_VOICE_KIND_CHILD        "child"
-    IDS_VOICE_KIND_GRANDMA      "grandma"
-    IDS_VOICE_KIND_GRANDPA      "grandpa"
-    IDS_VOICE_KIND_FORMANT      "formant voice"
-    IDS_VOICE_KIND_SINGING      "sings"
-    IDS_VOICE_DEFAULT           "default"
-    IDS_VOICE_NOTE              "Every voice speaks Croatian, Serbian, Bosnian and Slovenian; the speaking application picks the language (SAPI5 voice Laprdus Croatian, Serbian, Bosnian or Slovenian)."
+    IDS_VOICE_NOTE              "Programs that use SAPI5 choose the voice: each Laprdus voice is listed for every language it speaks, under its name in that language. These settings apply to them all."
     IDS_TEST_TEXT               "Dobar dan! Ovo je test Laprdus govorne sinteze."
     // Dictionary dialog strings
     IDS_USER_DICT_CHECK         "Apply user dictionaries"
@@ -320,7 +312,6 @@ STRINGTABLE
 BEGIN
     IDS_APP_TITLE               "Postavke programa LaprdusTTS"
     IDS_GROUP_VOICE             "Postavke glasa"
-    IDS_VOICE_LABEL             "&Glas:"
     IDS_SPEED_LABEL             "&Brzina:"
     IDS_FORCE_SPEED             "Prisili Laprdusovu brzinu govora za sve aplikacije"
     IDS_PITCH_LABEL             "&Visina:"
@@ -357,14 +348,7 @@ BEGIN
     IDS_ROUGHNESS_LABEL         "&Hrapavost:"
     IDS_BRIGHTNESS_LABEL        "&Svjetlina:"
     IDS_VOICE_QUALITY_RESTORE   "Vrati &zadano"
-    IDS_VOICE_KIND_RECORDED     "snimljeni glas"
-    IDS_VOICE_KIND_CHILD        "dijete"
-    IDS_VOICE_KIND_GRANDMA      "baka"
-    IDS_VOICE_KIND_GRANDPA      "djed"
-    IDS_VOICE_KIND_FORMANT      "formantni glas"
-    IDS_VOICE_KIND_SINGING      "pjeva"
-    IDS_VOICE_DEFAULT           "zadani"
-    IDS_VOICE_NOTE              "Svaki glas govori hrvatski, srpski, bosanski i slovenski; jezik bira program koji govori (SAPI5 glas Laprdus Croatian, Serbian, Bosnian ili Slovenian)."
+    IDS_VOICE_NOTE              "Programi koji koriste SAPI5 sami biraju glas: svaki glas Laprdusa ponuđen je za svaki jezik kojim govori, pod imenom koje u njemu ima. Ove postavke vrijede za sve."
     IDS_TEST_TEXT               "Dobar dan! Ovo je test Laprdus govorne sinteze."
     // Dictionary dialog strings
     IDS_USER_DICT_CHECK         "Primjena korisničkih rječnika"
@@ -434,7 +418,6 @@ STRINGTABLE
 BEGIN
     IDS_APP_TITLE               "Podešavanja programa LaprdusTTS"
     IDS_GROUP_VOICE             "Podešavanja glasa"
-    IDS_VOICE_LABEL             "&Glas:"
     IDS_SPEED_LABEL             "&Brzina:"
     IDS_FORCE_SPEED             "Prinudno koristi Laprdus brzinu govora u svim aplikacijama"
     IDS_PITCH_LABEL             "&Visina:"
@@ -471,14 +454,7 @@ BEGIN
     IDS_ROUGHNESS_LABEL         "&Hrapavost:"
     IDS_BRIGHTNESS_LABEL        "&Svetlina:"
     IDS_VOICE_QUALITY_RESTORE   "Vrati &podrazumevano"
-    IDS_VOICE_KIND_RECORDED     "snimljeni glas"
-    IDS_VOICE_KIND_CHILD        "dete"
-    IDS_VOICE_KIND_GRANDMA      "baka"
-    IDS_VOICE_KIND_GRANDPA      "deda"
-    IDS_VOICE_KIND_FORMANT      "formantni glas"
-    IDS_VOICE_KIND_SINGING      "peva"
-    IDS_VOICE_DEFAULT           "podrazumevani"
-    IDS_VOICE_NOTE              "Svaki glas govori hrvatski, srpski, bosanski i slovenački; jezik bira program koji govori (SAPI5 glas Laprdus Croatian, Serbian, Bosnian ili Slovenian)."
+    IDS_VOICE_NOTE              "Programi koji koriste SAPI5 sami biraju glas: svaki glas Laprdusa ponuđen je za svaki jezik kojim govori, pod imenom koje u njemu ima. Ova podešavanja važe za sve."
     IDS_TEST_TEXT               "Dobar dan! Ovo je test Laprdus govorne sinteze."
     // Dictionary dialog strings
     IDS_USER_DICT_CHECK         "Primena korisničkih rečnika"
@@ -548,7 +524,6 @@ STRINGTABLE
 BEGIN
     IDS_APP_TITLE               "Nastavitve programa LaprdusTTS"
     IDS_GROUP_VOICE             "Nastavitve glasu"
-    IDS_VOICE_LABEL             "&Glas:"
     IDS_SPEED_LABEL             "&Hitrost:"
     IDS_FORCE_SPEED             "Vsili hitrost govora Laprdusa v vseh aplikacijah"
     IDS_PITCH_LABEL             "&Višina:"
@@ -585,14 +560,7 @@ BEGIN
     IDS_ROUGHNESS_LABEL         "&Hrapavost:"
     IDS_BRIGHTNESS_LABEL        "&Svetlost:"
     IDS_VOICE_QUALITY_RESTORE   "Obnovi &privzeto"
-    IDS_VOICE_KIND_RECORDED     "posneti glas"
-    IDS_VOICE_KIND_CHILD        "otrok"
-    IDS_VOICE_KIND_GRANDMA      "babica"
-    IDS_VOICE_KIND_GRANDPA      "dedek"
-    IDS_VOICE_KIND_FORMANT      "formantni glas"
-    IDS_VOICE_KIND_SINGING      "poje"
-    IDS_VOICE_DEFAULT           "privzeti"
-    IDS_VOICE_NOTE              "Vsak glas govori hrvaško, srbsko, bosansko in slovensko; jezik izbere program, ki govori (glas SAPI5 Laprdus Croatian, Serbian, Bosnian ali Slovenian)."
+    IDS_VOICE_NOTE              "Programi, ki uporabljajo SAPI5, sami izberejo glas: vsak glas Laprdusa je na voljo za vsak jezik, ki ga govori, pod imenom, ki ga ima v tem jeziku. Te nastavitve veljajo za vse."
     IDS_TEST_TEXT               "Dober dan! To je preizkus govorne sinteze Laprdus."
     // Dictionary dialog strings
     IDS_USER_DICT_CHECK         "Uporabi uporabniške slovarje"

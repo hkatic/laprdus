@@ -36,7 +36,7 @@ LANGUAGES = {"en": 0x0409, "hr": 0x041A, "sr": 0x241A, "sl": 0x0424}
 
 # (the dialog's strings that can hold an access key)
 DIALOG_KEYS = {
-    "main": ["VOICE_LABEL", "SPEED_LABEL", "FORCE_SPEED", "ACCELERATION_LABEL", "PITCH_LABEL", "FORCE_PITCH",
+    "main": ["SPEED_LABEL", "FORCE_SPEED", "ACCELERATION_LABEL", "PITCH_LABEL", "FORCE_PITCH",
              "INFLECTION_LABEL", "VOLUME_LABEL", "FORCE_VOLUME", "VOLUME_BOOST", "COMMA_LABEL", "SENTENCE_LABEL",
              "NEWLINE_LABEL", "SPELLING_SPEED_LABEL", "EMOJI", "DIGITS", "SPELLING_SOUNDS", "USER_DICT_CHECK",
              "DICT_BUTTON", "VOICE_QUALITY_BUTTON", "TEST", "APPLY"],
@@ -79,7 +79,6 @@ for dll, name, res, args in (
     fn.argtypes = args
 
 WM_GETTEXT, WM_CLOSE, WM_COMMAND = 0x000D, 0x0010, 0x0111
-CB_GETCOUNT, CB_GETLBTEXT = 0x0146, 0x0148
 EnumProc = ctypes.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
 
 failures = []
@@ -384,7 +383,7 @@ def test_dialogs(exe, tables, shots):
     if not user32.SetThreadDesktop(desktop):
         raise ctypes.WinError(ctypes.get_last_error())
 
-    main_expected = {"TITLE": "APP_TITLE", "a": "GROUP_VOICE", "b": "VOICE_LABEL", "c": "SPEED_LABEL", "d": "FORCE_SPEED",
+    main_expected = {"TITLE": "APP_TITLE", "a": "GROUP_VOICE", "b": "VOICE_NOTE", "c": "SPEED_LABEL", "d": "FORCE_SPEED",
                      "e": "ACCELERATION_LABEL", "f": "PITCH_LABEL", "g": "INFLECTION_LABEL", "h": "VOLUME_LABEL",
                      "i": "VOLUME_BOOST", "j": "COMMA_LABEL", "k": "SENTENCE_LABEL", "l": "NEWLINE_LABEL",
                      "m": "SPELLING_SPEED_LABEL", "n": "GROUP_OPTIONS", "o": "EMOJI", "p": "DIGITS",
@@ -409,13 +408,12 @@ def test_dialogs(exe, tables, shots):
         check("--language=%s reads %s" % (tag, table_code), get_text(app.main) == table["APP_TITLE"], get_text(app.main))
         if tag == table_code:
             check_dialog("%s main" % tag, app.main, table, main_expected, shots)
-            voice_combo = user32.GetDlgItem(app.main, 1011)
-            count = user32.SendMessageW(voice_combo, CB_GETCOUNT, 0, 0)
-            check("%s lists all voices" % tag, count == 18, count)
-            buffer = ctypes.create_unicode_buffer(256)
-            user32.SendMessageTimeoutW(voice_combo, CB_GETLBTEXT, 5, buffer, 2, 3000, None)
-            check("%s Zvonko is named with its kind" % tag,
-                  buffer.value == "Zvonko (%s, %s)" % (table["VOICE_KIND_FORMANT"], table["VOICE_DEFAULT"]), buffer.value)
+            # No voice choice since 2026-12-01: SAPI5 programs choose the voice
+            # by token, and the rate and pitch have the formant voices' range
+            check("%s has no voice combo box" % tag, not user32.GetDlgItem(app.main, 1011))
+            speed_slider = user32.GetDlgItem(app.main, 1021)
+            top = user32.SendMessageW(speed_slider, 0x0402, 0, 0)  # TBM_GETRANGEMAX
+            check("%s the rate reaches 4.0x" % tag, top == 400, top)
             value = get_text(user32.GetDlgItem(app.main, 1077))
             check("%s inflection value is written the language's way" % tag,
                   re.fullmatch(r"\d+" + (" " if tag in ("hr", "sl") else "") + "%", value) is not None, value)
