@@ -134,6 +134,22 @@ fn recorded_slovenian_spelling_uses_slovenian_names() {
     check_slovenian_spelling(&mut josip);
 }
 
+/// Polish y, ś, ź and dz have units of their own in the recorded voices
+/// (made from the e, the friction of ć and đ, the closure of d and the
+/// friction of z), and no longer sound as i, š, ž and c
+#[test]
+fn recorded_voices_have_the_polish_sounds() {
+    for voice in ["josip", "vlado"] {
+        let mut speaker = Speaker::new(voice);
+        assert!(speaker.set_language("pl"));
+        for (polish, other) in [("byt", "bit"), ("oś", "osz"), ("woź", "wóż"), ("dzwon", "cwon")] {
+            let (own, stand_in) = (speaker.say(polish), speaker.say(other));
+            assert!(own.len() > 22050 / 10, "{voice}: {polish} is silent");
+            assert!(own != stand_in, "{voice}: {polish} sounds as {other}");
+        }
+    }
+}
+
 #[test]
 fn recorded_voices_speak() {
     let mut engine = Speaker::empty();

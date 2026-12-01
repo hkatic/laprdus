@@ -21,6 +21,7 @@
 use super::voice_data::{Sound, VoiceData};
 use crate::SAMPLE_RATE;
 use std::f32::consts::PI;
+use std::sync::OnceLock;
 
 /// Spacing of the marks in unvoiced sound (samples at 22050 Hz, 5 ms).
 pub const UNVOICED_HOP: i32 = 110;
@@ -597,6 +598,59 @@ fn analyse_prepared(x: Vec<f32>, sample_rate: u32, f0_prior: f32, murmured: bool
 
 /// The analysed recordings of one voice.
 ///
+/// The units of the Polish sounds no recording has, made from the
+/// recordings of others when first asked for (`UnitBank::unit_of`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Derived {
+    /// y [ɨ]: the e scaled down by `Y_WARP`.
+    Y,
+    /// ś [ɕ]: the friction of ć after its burst.
+    SoftS,
+    /// ź [ʑ]: the friction of đ after its burst, its murmur kept.
+    SoftZ,
+    /// dz: the closure of d and the friction of z.
+    Dz,
+}
+
+impl Derived {
+    pub const ALL: [Derived; 4] = [Derived::Y, Derived::SoftS, Derived::SoftZ, Derived::Dz];
+
+    /// The recording that speaks the sound when the derived unit cannot be
+    /// made: i, š, ž, c, as before there were derived units.
+    pub fn fallback(self) -> Sound {
+        match self {
+            Derived::Y => Sound::I,
+            Derived::SoftS => Sound::Sh,
+            Derived::SoftZ => Sound::Zh,
+            Derived::Dz => Sound::C,
+        }
+    }
+}
+
+/// A unit: a recording, or a unit derived from recordings.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UnitId {
+    Recorded(Sound),
+    Derived(Derived),
+}
+
+/// The scale of the e's spectrum that gives the y [ɨ]: the e of Josip
+/// (F1 440, F2 2033 Hz, measured by LPC on the recording) and of Vlado (413,
+/// 2066) come to 374/1728 and 351/1756, where the y of Polish lies (about
+/// 365/1750 for a man: Jassem 1992 and Nowak 2006, the target of the formant
+/// voices' Y in `formant/phones.rs`). The i would have to rise in F1 and fall
+/// in F2 at once, which no scale of the spectrum does.
+const Y_WARP: f32 = 0.85;
+
+/// The burst of ć and đ left out before their friction (8 ms).
+const BURST_SKIP_MS: f32 = 8.0;
+
+/// The fade at the head of a unit cut from inside a recording (5 ms).
+const CUT_FADE_MS: f32 = 5.0;
+
+/// A derived unit shorter than this (20 ms of sound) is not used.
+const MIN_DERIVED_MS: f32 = 20.0;
+
 /// A formant warp other than 1.0 resamples every recording first, scaling its
 /// whole spectrum by the factor (1.2 makes the vocal tract sound a fifth
 /// shorter); the voice character of the derived voices (child, grandmother)
@@ -607,6 +661,10 @@ pub struct UnitBank {
     units: [Unit; Sound::COUNT],
     warp: f32,
     base_f0: f32,
+    sample_rate: u32,
+    /// The derived units, made when first asked for: the voices of the other
+    /// languages never ask, and pay nothing.
+    derived: [OnceLock<Unit>; 4],
 }
 
 impl UnitBank {
@@ -648,11 +706,79 @@ impl UnitBank {
             _ if prior > 0.0 => prior,
             _ => 120.0,
         };
-        units.iter().any(|unit| unit.loaded).then_some(Self { units, warp: formant_warp, base_f0 })
+        units.iter().any(|unit| unit.loaded).then_some(Self {
+            units,
+            warp: formant_warp,
+            base_f0,
+            sample_rate: fs,
+            derived: Default::default(),
+        })
     }
 
     pub fn unit(&self, sound: Sound) -> &Unit {
         &self.units[sound as usize]
+    }
+
+    /// A recorded or derived unit; a derived one that cannot be made is its
+    /// fallback recording.
+    pub fn unit_of(&self, id: UnitId) -> &Unit {
+        match id {
+            UnitId::Recorded(sound) => self.unit(sound),
+            UnitId::Derived(derived) => {
+                let unit = self.derived[derived as usize].get_or_init(|| self.derive(derived));
+                let floor = (MIN_DERIVED_MS * self.sample_rate as f32 / 1000.0) as i32;
+                if unit.loaded && unit.sounding_length() >= floor { unit } else { self.unit(derived.fallback()) }
+            }
+        }
+    }
+
+    /// Makes a derived unit from the analysed recordings.
+    fn derive(&self, which: Derived) -> Unit {
+        let fs = self.sample_rate;
+        let ms = |ms: f32| (ms * fs as f32 / 1000.0) as i32;
+        let fade_in = |x: &mut Vec<f32>| {
+            let fade = ms(CUT_FADE_MS).min(x.len() as i32 / 2);
+            for i in 0..fade {
+                x[i as usize] *= 0.5 * (1.0 - (PI * (i as f32 + 0.5) / fade as f32).cos());
+            }
+        };
+        match which {
+            Derived::Y => {
+                let e = self.unit(Sound::E);
+                if !e.loaded {
+                    return Unit::default();
+                }
+                analyse_prepared(resample(&e.samples, Y_WARP), fs, self.base_f0, false)
+            }
+            Derived::SoftS | Derived::SoftZ => {
+                let source = self.unit(if which == Derived::SoftS { Sound::Tj } else { Sound::Dj });
+                let begin = (source.onset.max(source.lead) + ms(BURST_SKIP_MS)).min(source.trail);
+                if !source.loaded || source.trail - begin < ms(MIN_DERIVED_MS) {
+                    return Unit::default();
+                }
+                let mut x = source.samples[begin as usize..source.trail as usize].to_vec();
+                fade_in(&mut x);
+                analyse_prepared(x, fs, self.base_f0, which == Derived::SoftZ)
+            }
+            Derived::Dz => {
+                let (d, z) = (self.unit(Sound::D), self.unit(Sound::Z));
+                if !d.loaded || !z.loaded || z.strong_end <= z.strong_begin {
+                    return Unit::default();
+                }
+                // The closure of d up to its burst, the strong friction of z
+                // after it, a short crossfade between them
+                let closure = &d.samples[d.lead.max(0) as usize..d.onset.max(d.lead) as usize];
+                let friction = &z.samples[z.strong_begin as usize..z.strong_end as usize];
+                let overlap = ms(CUT_FADE_MS).min(closure.len() as i32).min(friction.len() as i32 / 2) as usize;
+                let mut x = closure[..closure.len() - overlap].to_vec();
+                for k in 0..overlap {
+                    let w = (k as f32 + 0.5) / overlap as f32;
+                    x.push(closure[closure.len() - overlap + k] * (1.0 - w) + friction[k] * w);
+                }
+                x.extend_from_slice(&friction[overlap..]);
+                analyse_prepared(x, fs, self.base_f0, true)
+            }
+        }
     }
 
     /// Median pitch of the vowels after warping (Hz).
