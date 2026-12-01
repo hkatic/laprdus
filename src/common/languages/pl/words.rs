@@ -1,9 +1,10 @@
 //! Polish letter, symbol and character names and the classes of its function
 //! words.
 //!
-//! The lists of this first step are the ones the skeleton needs; each is
-//! completed, with its sources, in the step that deals with it (the letter
-//! and symbol names with the spelling, the clitics with the stress).
+//! The letter names follow SGJP, the Rada Języka Polskiego and the PWN
+//! advice, the names of the marks the Rada's rules and NVDA's Polish symbol
+//! table, the clitics and prepositions the accentual groups of the PWN
+//! advice; each list names its sources.
 
 use crate::text::frontend::letters::{eq, is_one_of};
 

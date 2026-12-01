@@ -1,9 +1,13 @@
 //! Polish numerals: the number words and what the number converter asks of
 //! the language.
 //!
-//! This first step has the cardinal number words and the plain readings; the
-//! agreement of a number with its noun, the ordinals, the dates and the hours
-//! follow in the steps on numbers.
+//! The cardinals and the ordinals decline as SGJP declines them (the
+//! generated `tables/numerals.txt` and `tables/ordinals.txt`): a number takes
+//! the gender and case of the noun after it and the case of the preposition
+//! before it (`nouns.rs`), units and currencies are read with their nouns,
+//! an hour is the feminine ordinal of godzina, a date has its month by name,
+//! a year its case after r., rok or a month, and a telephone number is read
+//! in its groups.
 
 use super::nouns::{self, Case, Class};
 use crate::text::numbers::cardinal::{Numerals, ScaleAgreement};

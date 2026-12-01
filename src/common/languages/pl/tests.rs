@@ -247,6 +247,46 @@ fn the_notation_of_the_polish_lexicon() {
     }
 }
 
+/// The readings WSJP gives where the rules read otherwise (the tables
+/// `ika_stems.txt` and `wsjp.txt` of `polish_words.py wsjp`): every entry
+/// well formed, a stem in -ika/-yka in every form as long as the nominative,
+/// a loan's respelling, a hyphen and a stress in the forms of the word; the
+/// hand entries of -dziesiąt without the ć
+#[test]
+fn the_readings_of_wsjp() {
+    let frontend = polish();
+    let mut count = 0;
+    for entry in super::lexicon::wsjp_entries() {
+        assert!(super::lexicon::Lexicon::parse(&chars(entry)).is_ok(), "{entry}");
+        count += 1;
+    }
+    assert!(count > 500, "the WSJP table has {count} entries");
+    for (text, expected, source) in [
+        ("krytyka krytyki krytyką krytykami", &[3, 3, 3, 2][..], "WSJP 36679 [krYtyka]"),
+        ("technika technice", &[3, 3], "WSJP 20196"),
+        ("eugenika", &[3], "WSJP 57288 [eu̯-gEnika]"),
+        ("autorytet", &[3], "WSJP 5808 [au-tOrytet]"),
+        ("technikum", &[3], "WSJP 44485 [tEchnikum]"),
+        // A form the table reads without a stress mark keeps the rules'
+        // stress: the host of a mobile ending (WSJP 18670 [mar-znąć])
+        ("marznęliśmy marznąłbym", &[3, 3], "Dunaj § 19.3, 19.4"),
+    ] {
+        assert_eq!(stresses(&frontend, text), expected, "{text} ({source})");
+    }
+    for (text, expected, source) in [
+        ("weekend weekendu", "w'ikEnt wik'Endu", "WSJP 31377 łIkend"),
+        ("keyboard keyboardu", "k'ibOrt kib'Ordu", "WSJP 59619 [kibort]"),
+        ("city", "s'ity", "WSJP 32327 [s-ity]"),
+        ("zignoruję zignorować", "zignOr'ujE zignOr'Ovać", "WSJP 32196 [z-ignorować]"),
+        ("podziemie podziemia", "pOdź'EmjE pOdź'Emja", "WSJP 17879 [pod-ziemie]"),
+        ("pięćdziesiąt", "pjEnjđ'EśOnt", "WSJP 37542 [pieńdziesiont]"),
+        ("sześćdziesiąt", "šEźđ'EśOnt", "WSJP 37649 [szeździesiont]"),
+        ("dziewięćdziesiąt", "đEvjEnjđ'EśOnt", "WSJP 37564 [dziewieńdziesiont]"),
+    ] {
+        assert_eq!(phones(&frontend, text), expected, "{text} ({source})");
+    }
+}
+
 /// The user's accent entries for Polish: in the notation of the Polish
 /// lexicon, with "language": "pl" or without a language; the text's own
 /// accent marks win, and the other languages do not read them
@@ -266,13 +306,17 @@ fn the_users_polish_entries() {
     assert_eq!(report.rejected, 2, "{report:?}");
     let mut frontend = polish();
     assert_eq!(phones(&frontend, "repertuar"), "rEpErt'uar");
-    assert_eq!(phones(&frontend, "marznąć"), "m'ažnOnjć");
+    // marznąć is read with r and z apart by the WSJP table already, the
+    // user's stem reads a word that table does not have
+    assert_eq!(phones(&frontend, "marznąć"), "m'arznOnjć");
+    assert_eq!(phones(&frontend, "marznięta"), "mažnj'Enta");
     assert_eq!(phones(&frontend, "sinus"), "ś'inus");
     frontend.set_user_lexicon(Some(user.clone()));
     assert_eq!(phones(&frontend, "repertuar"), "rEp'Ertuar");
     assert_eq!(phones(&frontend, "Repertuar"), "rEp'Ertuar");
     assert_eq!(phones(&frontend, "marznąć"), "m'arznOnjć");
     assert_eq!(phones(&frontend, "marzniesz"), "m'arznjEš");
+    assert_eq!(phones(&frontend, "marznięta"), "marznj'Enta");
     assert_eq!(phones(&frontend, "sinus"), "s'inus");
     assert_eq!(phones(&frontend, "menu"), "mEn'u");
     // An accent mark in the text wins

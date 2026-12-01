@@ -20,6 +20,10 @@
 //!     cargo run --release --example polish_phones < sentences.txt
 //!     cargo run --release --example polish_phones -- --ipa < words.txt
 //! ```
+//!
+//! With `--lexicon <accents.json>` the front end reads with the user's accent
+//! entries of that file, as the engine loads them (the WSJP readings of
+//! `polish_words.py wsjp` are compared so with the rules alone).
 
 use laprdus::formant::phones::Ph;
 use laprdus::language::Language;
@@ -43,8 +47,17 @@ const IPA: [&str; Ph::COUNT] = [
 ];
 
 fn main() -> std::io::Result<()> {
-    let ipa = std::env::args().any(|arg| arg == "--ipa");
-    let frontend = Frontend::new(Language::Polish);
+    let args: Vec<String> = std::env::args().collect();
+    let ipa = args.iter().any(|arg| arg == "--ipa");
+    let mut frontend = Frontend::new(Language::Polish);
+    if let Some(path) = args.iter().position(|arg| arg == "--lexicon").and_then(|k| args.get(k + 1)) {
+        let (lexicon, report) =
+            laprdus::text::frontend::user_lexicon::UserLexicon::parse(&std::fs::read_to_string(path)?);
+        if report.rejected > 0 {
+            eprintln!("{path}: {} entries rejected, the first: {:?}", report.rejected, report.first_error);
+        }
+        frontend.set_user_lexicon(Some(lexicon));
+    }
     let numbers = NumberReader::new(Language::Polish);
     let mut out = std::io::BufWriter::new(std::io::stdout().lock());
     for line in std::io::stdin().lock().lines() {

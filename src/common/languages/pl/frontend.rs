@@ -314,9 +314,16 @@ pub fn process(text: &[char], punct: Punctuation, letter_sounds: bool, user: Opt
         word.nuclei = phones.nuclei;
         word.stress = phones.stress;
         // The classes of exceptions to the stress on the second syllable
-        // from the end
-        if reading.is_none() && !word.explicit_stress && !word.letter_name {
-            word.stress = stress::place(&word.w, word.nuclei.len());
+        // from the end: of the word, or of the letters a lexicon reads it
+        // with where the entry marks no stress (marznęliśmy=marznęliśmy with
+        // r and z apart, weekendu=łikendu)
+        let unmarked = reading.as_ref().is_none_or(|reading| reading.marks.iter().all(|&mark| mark & MARK_STRESS == 0));
+        if unmarked && !word.explicit_stress && !word.letter_name {
+            let letters: Vec<char> = match &reading {
+                Some(reading) => reading.letters.iter().copied().filter(|&c| c != '-').collect(),
+                None => word.w.clone(),
+            };
+            word.stress = stress::place(&letters, word.nuclei.len());
         }
         let mut origin = phones.origin;
         // The name of ę keeps its nasal glide, which a final ę of a word

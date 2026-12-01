@@ -12,6 +12,7 @@ pip install wordfreq).
     python -X utf8 tools/formant/polish_words.py crosscheck <pol_latn_broad.tsv> [<min zipf>] [<report>]
     python -X utf8 tools/formant/polish_words.py numbers <sgjp.tab> [<out dir>]
     python -X utf8 tools/formant/polish_words.py emoji <cldr common dir> [<out file>]
+    python -X utf8 tools/formant/polish_words.py wsjp <lookup.tsv> <sgjp.tab> [<report>]
 
 capitals: what the front end needs to tell a word written in capitals from an
 acronym read by the names of its letters (`spells_out()` in
@@ -103,6 +104,44 @@ report, when named, gets every word that differs. WikiPron is a check, not a
 source: a difference is a question for the norm (Dunaj 2006, WSJP), and many
 are variants the norm gives as equal (ń or [j̃] before s, ŋ or n in -nk-,
 -zm with s or z).
+
+wsjp: the pronunciations WSJP gives (the output of tools/formant/polish_wsjp.py
+lookup), where the rules read a word otherwise, as tables of the lexicon
+(src/common/languages/pl/lexicon.rs, stress.rs):
+
+- ika_stems.txt: the loans in -ika/-yka and the persons in -ik/-yk (by the
+  genitive WSJP gives them, "D lp") that WSJP stresses on the third syllable
+  from the end: their stems, for the rule that stresses every form as long
+  as the nominative so (krytyka, krytyki, krytyką; not krytykami);
+- wsjp.txt: the other words, in every form SGJP has: a respelling for every
+  form that begins with the respelled letters (weekend=łikend, weekendu=
+  łikendu; keyboardu=kibordu), a hyphen for every form that has the letters
+  around it (z-ignoruję), a stress mark for the forms as long as the word
+  (Dunaj § 19.6), each line `form<TAB>entry<TAB>WSJP <entry number>`.
+
+Of a word's pronunciations the first is taken, as the lexicon takes it, and
+one marked colloquial (pot.) never; a word whose entries give none is read by
+the rules. WSJP writes the stressed vowel (or syllable) in bold, which the
+lookup keeps as capitals: the entry's ' goes before the first vowel of the
+first capitalized run. Of its hyphens only those the lexicon needs are kept,
+between letters the rules would join (d-żwi, s-ity, na-uka, pod-ziemie); its
+other hyphens are syllable boundaries, but a boundary right after au, eu
+marks a diphthong (neutron [nEu-tron]), whose u is written ł, so that the
+rules do not make two vowels of it. Its ŋ is written n and its u̯ as u
+after a vowel, ł elsewhere; the final devoicing it writes (keyboard [kibort],
+feudalizm [fe-udalism]) is undone, since the rules make it and the longer
+forms need the voiced letter, and so is its sz for rz after a voiceless
+consonant (przymarzły [pszymar-zły]). Left to the rules: the numerals and
+the words whose ą, ę WSJP writes as the sounds they stand for (dziesięć
+[dziesieńć]), which the rules make already, readings that are no single
+word, and the words of WSJP_LEFT_OUT, each with its reason.
+
+A word goes into a table only where its entry changes how the front end
+reads it: each is read without and with its entry (examples/polish_phones.rs
+--lexicon; the tables are emptied first, so the rules are the rules alone),
+and the words that read differently are listed in the report:
+
+    word <TAB> entry <TAB> rules <TAB> WSJP
 
 The tables are sorted lines (src/common/text/table.rs), one entry a line; a
 cluster is written as its consonants with a space between them.
@@ -488,6 +527,327 @@ def crosscheck(wikipron, min_zipf, report):
         write(pathlib.Path(report), differing)
 
 
+WSJP_VOWELS = "aąeęioóuy"
+# WSJP's signs for sounds the lexicon writes with letters: the non-syllabic
+# u (u̯, ṷ) is ł, the velar n is n (the rules make it before k and g)
+WSJP_SIGNS = {"u̯": "ł", "U̯": "Ł", "ṷ": "ł", "Ṷ": "Ł", "ŋ": "n", "Ŋ": "N"}
+# A voiced letter at the end of a word and the voiceless one WSJP writes for
+# it (keyboard [kibort]): the rules devoice it themselves, and the forms that
+# go on after it need the voiced one (keyboardu)
+DEVOICED = [("rz", "sz"), ("dż", "cz"), ("dź", "ć"), ("dz", "c"), ("ż", "sz"), ("ź", "ś"), ("ng", "nk"),
+            ("b", "p"), ("d", "t"), ("g", "k"), ("w", "f"), ("z", "s")]
+
+
+# The words whose WSJP reading is left out, each with the reason
+WSJP_LEFT_OUT = {
+    "audiometria": "WSJP 58536 [au-djomerja] has no t, which the word writes and says: a slip",
+}
+
+
+def restore_rz(word, marked):
+    """A marked reading with the rz of the word where WSJP writes sz after a
+    voiceless consonant (przymarzły [pszymar-zły]): the rules make it so, and
+    with the word's letters the entry is no respelling."""
+    plain = marked.replace("'", "").replace("-", "")
+    if len(plain) != len(word):
+        return marked
+    out = list(marked)
+    j = 0
+    for k, c in enumerate(marked):
+        if c in "'-":
+            continue
+        if c != word[j]:
+            if not (c == "s" and word[j] == "r" and word[j + 1:j + 2] == "z"):
+                return marked
+            out[k] = "r"
+        j += 1
+    return "".join(out)
+
+
+def restore_voicing(word, letters):
+    """`letters` (a reading) with the voiced letters of the word's final
+    consonants where WSJP writes them devoiced (keyboard [kibort],
+    feudalizm [fe-udalism]): the letters of the final cluster are compared
+    from the end, and the comparison stops at a vowel or a difference that
+    is not one of voicing."""
+    w, r = len(word), len(letters)
+    out = letters
+    while w > 0 and r > 0:
+        if letters[r - 1] == "-":
+            r -= 1
+            continue
+        if word[w - 1] in WSJP_VOWELS or letters[r - 1] in WSJP_VOWELS:
+            break
+        for voiced, voiceless in DEVOICED:
+            if word[:w].endswith(voiced) and letters[:r].endswith(voiceless):
+                out = out[:r - len(voiceless)] + voiced + out[r:]
+                w, r = w - len(voiced), r - len(voiceless)
+                break
+        else:
+            if word[w - 1] != letters[r - 1]:
+                break
+            w, r = w - 1, r - 1
+    return out
+
+
+def wsjp_reading(pronunciation):
+    """(label, reading) of the first variant WSJP gives: the reading with the
+    stressed vowel or syllable in capitals and WSJP's hyphens, the label of a
+    form ("D lp" for the genitive singular) or None; reading None when it is
+    no single word in letters."""
+    text = pronunciation.strip().strip("[]").strip()
+    text = text.split(" lub ")[0].strip()
+    label = None
+    if text.startswith("D lp "):
+        label, text = "D lp", text[5:].strip()
+    # The non-syllabic u after a vowel is the u of a diphthong (eugenika
+    # [eu̯-gEnika]), written u as the word writes it; elsewhere it is ł
+    text = re.sub("(?<=[aeiouyąęóAEIOUYĄĘÓ])([uU])̯", r"\1", text)
+    text = re.sub("(?<=[aeiouyąęóAEIOUYĄĘÓ])ṷ", "u", text)
+    text = re.sub("(?<=[aeiouyąęóAEIOUYĄĘÓ])Ṷ", "U", text)
+    for sign, letter in WSJP_SIGNS.items():
+        text = text.replace(sign, letter)
+    if not text or not re.fullmatch(r"[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]+(-[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]+)*", text):
+        return label, None
+    return label, text
+
+
+def joining_hyphens(marked):
+    """A marked reading with only the hyphens the lexicon needs: those between
+    two letters the rules would read as one sound or join (the digraphs ch,
+    cz, dz, dź, dż, rz, sz; a letter before i, which the i softens or which
+    gets a j; two vowels, which the rules may read as a diphthong). WSJP's
+    other hyphens are syllable boundaries the rules make anyway
+    (au-torytet, eu-genika, inter-wju)."""
+    out = []
+    for k, c in enumerate(marked):
+        if c == "-":
+            left = marked[k - 1]
+            right = marked[k + 2] if marked[k + 1] == "'" else marked[k + 1]
+            if left + right not in DIGRAPHS and right != "i" and not (left in WSJP_VOWELS and right in WSJP_VOWELS):
+                continue
+        out.append(c)
+    return "".join(out)
+
+
+def wsjp_marked(reading):
+    """The reading in small letters with ' before its stressed vowel: the
+    first vowel of the first run of capitals."""
+    for match in re.finditer(r"[A-ZĄĆĘŁŃÓŚŹŻ]+", reading):
+        vowel = next((match.start() + k for k, c in enumerate(match.group().lower()) if c in WSJP_VOWELS), None)
+        if vowel is not None:
+            return reading[:vowel].lower() + "'" + reading[vowel:].lower()
+    return reading.lower()
+
+
+def nuclei(letters):
+    """The positions of the syllable nuclei of a reading: its vowels but an i
+    before a vowel and the u of au, eu (a hyphen between keeps both)."""
+    found = []
+    for k, c in enumerate(letters):
+        if c not in WSJP_VOWELS:
+            continue
+        after = letters[k + 1] if k + 1 < len(letters) else ""
+        before = letters[k - 1] if k > 0 else ""
+        if c == "i" and after in WSJP_VOWELS and after:
+            continue
+        if c == "u" and before in ("a", "e") and before:
+            continue
+        found.append(k)
+    return found
+
+
+def with_mark(letters, from_end):
+    """`letters` (with hyphens, no mark) with ' before the nucleus `from_end`
+    places from the end (0 the last), or unmarked when there is none."""
+    places = nuclei(letters)
+    if from_end >= len(places):
+        return letters
+    at = places[len(places) - 1 - from_end]
+    return letters[:at] + "'" + letters[at:]
+
+
+def mark_from_end(marked):
+    """Which nucleus from the end the ' of a marked reading stands before;
+    None without one."""
+    if "'" not in marked:
+        return None
+    at = marked.index("'")
+    letters = marked.replace("'", "")
+    places = nuclei(letters)
+    return len(places) - 1 - places.index(at) if at in places else None
+
+
+def sgjp_forms(dump, lemmas):
+    """The forms of each lemma in SGJP (small letters, Polish letters only)."""
+    forms = collections.defaultdict(set)
+    with open(dump, encoding="utf-8") as lines:
+        for line in lines:
+            columns = line.rstrip("\r\n").split("\t")
+            if len(columns) < 3:
+                continue
+            lemma = columns[1].split(":")[0]
+            if lemma in lemmas:
+                form = columns[0].lower()
+                if set(form) <= LETTERS:
+                    forms[lemma].add(form)
+    return forms
+
+
+def wsjp(lookup, dump, report):
+    """See the module's documentation: the WSJP readings as tables."""
+    import json
+    import tempfile
+
+    classes = {}
+    candidates = ROOT.parent / "laprdus-sources/polish/wsjp/candidates.tsv"
+    if candidates.exists():
+        for line in open(candidates, encoding="utf-8"):
+            fields = line.rstrip("\n").split("\t")
+            classes[fields[0]] = fields[1]
+    chosen = {}
+    for line in open(lookup, encoding="utf-8"):
+        fields = line.rstrip("\n").split("\t")
+        if len(fields) < 4:
+            continue
+        word, entry, _, pronunciation = fields[:4]
+        qualifier = fields[4] if len(fields) > 4 else ""
+        if word in chosen or not pronunciation or "pot" in qualifier or not set(word) <= LETTERS:
+            continue
+        chosen[word] = (entry, pronunciation)
+
+    ika_stems = {}
+    entries = {}
+    left = []
+    for word, (entry, pronunciation) in chosen.items():
+        label, reading = wsjp_reading(pronunciation)
+        if reading is None:
+            left.append(f"{word} {pronunciation}")
+            continue
+        if word in WSJP_LEFT_OUT:
+            left.append(f"{word} {pronunciation} ({WSJP_LEFT_OUT[word]})")
+            continue
+        raw = wsjp_marked(reading)
+        marked = joining_hyphens(raw)
+        letters = marked.replace("'", "")
+        plain = letters.replace("-", "")
+        # The loans in -ika/-yka and the persons in -ik/-yk (by the form of
+        # their genitive) on the third syllable from the end: a stem of the
+        # rule of stress.rs, which takes every form as long
+        form = word + "a" if label == "D lp" else word
+        softened = re.sub(r"(?<=[bcdfghklmnprstwz])j(?=[aeęoóuy])", "i", plain)
+        if form in (plain, softened) and form.endswith(("ika", "yka")) and mark_from_end(marked) == 2:
+            ika_stems[form[:-2]] = entry
+            continue
+        if label is not None:
+            left.append(f"{word} {pronunciation}")
+            continue
+        # The numerals and the words whose ą, ę WSJP writes as the sounds
+        # they stand for (dziesięć [dziesieńć]): the rules say those already
+        if classes.get(word) == "numeral" or (set(word) & set("ąę") and not set(plain) & set("ąę")):
+            left.append(f"{word} {pronunciation}")
+            continue
+        # A diphthong WSJP marks by the syllable boundary after it (neutron
+        # [nEu-tron]) is written with ł, which the rules read as its second
+        # half whatever they would make of the two vowels
+        marked = restore_rz(word, joining_hyphens(re.sub(r"(?<=[ae])u(?=-)", "ł", raw)))
+        letters = marked.replace("'", "")
+        restored = restore_voicing(word, letters)
+        if restored != letters:
+            marked = with_mark(restored, mark_from_end(marked)) if "'" in marked else restored
+        entries[word] = marked
+
+    # Which of the entries read the word otherwise than the rules: the rules
+    # without the tables this writes
+    write(TABLES / "ika_stems.txt", [])
+    write(TABLES / "wsjp.txt", [])
+    words = list(entries) + [stem + "ka" for stem in ika_stems]
+    lexicon = {word: (marked if marked.replace("'", "").replace("-", "") == word else f"{word}={marked}")
+               for word, marked in entries.items()}
+    for stem in ika_stems:
+        lexicon[stem + "ka"] = with_mark(stem + "ka", 2)
+    with tempfile.TemporaryDirectory() as folder:
+        accents = pathlib.Path(folder) / "accents.json"
+        accents.write_text(json.dumps({"version": "1.0", "entries": [
+            {"word": lexicon[word], "language": "pl"} for word in words]}, ensure_ascii=False), encoding="utf-8")
+
+        def read(*extra):
+            run = subprocess.run(
+                ["cargo", "run", "--release", "--quiet", "--example", "polish_phones", "--", *extra],
+                cwd=ROOT, input="".join(f"{word}\n" for word in words), capture_output=True, text=True,
+                encoding="utf-8", check=True,
+            )
+            if run.stderr.strip():
+                print(run.stderr.strip())
+            return dict(row.split("\t") for row in run.stdout.splitlines())
+
+        rules, dictionary = read(), read("--lexicon", str(accents))
+    differing = [word for word in words if rules[word] != dictionary[word]]
+    lines = [f"{word}\t{lexicon[word]}\t{rules[word]}\t{dictionary[word]}" for word in differing]
+    ika_kept = {stem: entry for stem, entry in ika_stems.items() if stem + "ka" in differing}
+    kept = {word: marked for word, marked in entries.items() if word in differing}
+
+    # Every form of a kept word: the respelled beginning before the letters
+    # the form goes on with, the stress where the form is as long as the word
+    forms = sgjp_forms(dump, set(kept))
+    table = {}
+    for word, marked in kept.items():
+        reading = marked.replace("'", "")
+        plain = reading.replace("-", "")
+        from_end = mark_from_end(marked)
+        if plain == word:
+            # The same letters: a hyphen at the same letter, while the form
+            # has the word's letters that far
+            cuts = [k - n for n, k in enumerate(i for i, c in enumerate(reading) if c == "-")]
+            for form in forms.get(word, set()) | {word}:
+                if not all(form[:cut + 1] == word[:cut + 1] for cut in cuts):
+                    continue
+                letters = form
+                for cut in reversed(cuts):
+                    letters = letters[:cut] + "-" + letters[cut:]
+                same = len(nuclei(letters)) == len(nuclei(reading))
+                if from_end is not None and same:
+                    letters = with_mark(letters, from_end)
+                elif "-" not in letters:
+                    continue
+                table[form] = (letters, chosen[word][0])
+        else:
+            # Other letters: the word's beginning P read as R, where the
+            # word ends as its reading does
+            common = 0
+            while common < min(len(word), len(plain)) and word[-1 - common] == plain[-1 - common]:
+                common += 1
+            begin = word[:len(word) - common]
+            k, taken = len(reading), 0
+            while taken < common:
+                k -= 1
+                taken += reading[k] != "-"
+            read_as = reading[:k]
+            # The hyphens of the part the form shares (przymar-zły,
+            # przymar-zła), while the form has the word's letters that far
+            tail_word = word[len(begin):]
+            cuts = [i - n for n, i in enumerate(i for i, c in enumerate(reading[k:]) if c == "-")]
+            for form in forms.get(word, set()) | {word}:
+                if not form.startswith(begin):
+                    continue
+                rest = form[len(begin):]
+                for cut in reversed(cuts):
+                    if rest[:cut + 1] == tail_word[:cut + 1]:
+                        rest = rest[:cut] + "-" + rest[cut:]
+                letters = read_as + rest
+                if from_end is not None and len(nuclei(letters)) == len(nuclei(reading)):
+                    letters = with_mark(letters, from_end)
+                table[form] = (f"{form}={letters}", chosen[word][0])
+
+    write(TABLES / "ika_stems.txt", [f"{stem}\tWSJP {entry}" for stem, entry in sorted(ika_kept.items())])
+    write(TABLES / "wsjp.txt", [f"{form}\t{entry}\tWSJP {source}" for form, (entry, source) in sorted(table.items())])
+    print(f"{len(chosen)} words with a pronunciation: {len(ika_kept)} stems in -ika/-yka and {len(kept)} words "
+          f"({len(table)} forms) read otherwise than the rules; {len(ika_stems) - len(ika_kept)} stems and "
+          f"{len(entries) - len(kept)} words as the rules read them; {len(left)} left to the rules: {', '.join(left[:12])}")
+    if report:
+        write(pathlib.Path(report), lines)
+
+
 def write(path, lines):
     path.write_text("".join(f"{line}\n" for line in lines), encoding="utf-8", newline="\n")
 
@@ -501,6 +861,8 @@ def main():
         numbers(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else TABLES)
     elif len(sys.argv) >= 3 and sys.argv[1] == "emoji":
         emoji(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
+    elif len(sys.argv) >= 4 and sys.argv[1] == "wsjp":
+        wsjp(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else None)
     elif len(sys.argv) >= 3 and sys.argv[1] == "crosscheck":
         crosscheck(sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 3.0,
                    sys.argv[4] if len(sys.argv) > 4 else None)
