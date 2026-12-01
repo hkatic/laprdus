@@ -2,18 +2,23 @@ package com.hrvojekatic.laprdus.tts
 
 /**
  * Voice information returned from native engine.
- * Matches the VoiceDefinition of the C++ voice registry.
+ * Matches the voice registry of the engine (`src/common/voice.rs`).
  *
- * Every voice speaks every language (see [Language]); [languageCode] is only
- * the voice's native language, the one it speaks when no other is chosen.
+ * A voice speaks the languages it has a name in ([names], since 2026-12-01):
+ * Zvonko, Stojan and Mirsad every language under a name of each (Stojan is
+ * Krešimir in Croatian, Zvonko Boštjan in Slovenian), the singing voices
+ * every language, Josip, Vlado, Detence, Baba and Đedo Croatian, Serbian and
+ * Bosnian. [languageCode] is the voice's native language, the one it speaks
+ * when no other is chosen.
  *
  * @property id Internal voice ID, plain ASCII: the recorded voices "josip",
  *   "vlado", "detence", "baba", "djedo"; the formant voices "zvonko",
  *   "stojan", "mirsad"; the singing presets "orguljas", "dalmacija_klapa",
  *   "trubac", "harmonikas", "sevdalija", "sazlija", "lika_velebit", "solunac",
  *   "sarajevo_bembasa", "becarac"
- * @property displayName The name shown to the user, from the registry:
- *   "Josip", "Đedo", "Dalmacija Klapa"
+ * @property displayName The name in the native language, from the registry:
+ *   "Josip", "Đedo", "Dalmacija Klapa", "Stojan" ([nameIn] gives the name in
+ *   another language)
  * @property languageCode BCP-47 tag of the native language: "hr-HR", "sr-RS", "bs-BA" or "sl-SI"
  * @property gender Voice gender: "Male" or "Female"
  * @property age Voice age category: "Child", "Adult", or "Senior"
@@ -21,6 +26,8 @@ package com.hrvojekatic.laprdus.tts
  * @property baseVoiceId The voice this one is derived from ("josip", "vlado",
  *   "zvonko", ...), null for josip, vlado, zvonko, stojan and mirsad
  * @property isFormant Whether the voice is synthesized by rule (no data file)
+ * @property names The voice's names by the short code of each language it
+ *   speaks ("hr" to "Krešimir"); empty: every language, under [displayName]
  */
 data class VoiceInfo(
     val id: String,
@@ -30,8 +37,15 @@ data class VoiceInfo(
     val age: String,
     val basePitch: Float,
     val baseVoiceId: String? = null,
-    val isFormant: Boolean = false
+    val isFormant: Boolean = false,
+    val names: Map<String, String> = emptyMap()
 ) {
+    /** Whether the voice speaks a language (a short code: "hr", "sl"). */
+    fun speaks(language: String): Boolean = names.isEmpty() || language in names
+
+    /** The voice's name in a language: "Krešimir" for stojan in "hr". */
+    fun nameIn(language: String): String = names[language] ?: displayName
+
     /**
      * Whether this voice is not derived from another one by a pitch change.
      * True for josip, vlado and the formant voices (zvonko, stojan, mirsad);
@@ -86,6 +100,13 @@ data class VoiceInfo(
 
         /** The canonical id of a voice: an old id gives the renamed voice's. */
         fun normalizeId(id: String): String = LEGACY_IDS[id] ?: id
+
+        /**
+         * The voice that speaks a language for a voice that does not speak
+         * it, and that a voice gives way to when the user chooses such a
+         * language: the default voice, which speaks every language.
+         */
+        const val STAND_IN_ID = "zvonko"
 
         /** Speed and pitch range of the recorded voices. */
         val RECORDED_RANGE = 0.5f..2.0f

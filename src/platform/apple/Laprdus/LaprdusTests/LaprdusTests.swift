@@ -25,8 +25,28 @@ struct EngineTests {
         #expect(VoiceCatalog.voice(withID: "zvonko")?.localizedName == "Zvonko")
     }
 
-    /// A voice's language code is only its native one: every voice speaks
-    /// every language, and Zvonko is the default for all of them.
+    /// The names of 2026-12-01: the formant voices are named in each
+    /// language, the recorded voices speak Croatian, Serbian and Bosnian.
+    @Test func voicesAreNamedInTheLanguagesTheySpeak() throws {
+        let croatian = try #require(Language.language(matching: "hr"))
+        let serbian = try #require(Language.language(matching: "sr"))
+        let bosnian = try #require(Language.language(matching: "bs"))
+        let slovenian = try #require(Language.language(matching: "sl"))
+        let stojan = try #require(VoiceCatalog.voice(withID: "stojan"))
+        #expect(stojan.name(in: croatian) == "Krešimir")
+        #expect(stojan.name(in: serbian) == "Stojan")
+        let zvonko = try #require(VoiceCatalog.voice(withID: "zvonko"))
+        #expect(zvonko.name(in: slovenian) == "Boštjan")
+        let josip = try #require(VoiceCatalog.voice(withID: "josip"))
+        #expect(josip.speaks(bosnian))
+        #expect(!josip.speaks(slovenian))
+        #expect(VoiceCatalog.voice(withID: "dalmacija_klapa")?.speaks(slovenian) == true)
+        #expect(VoiceCatalog.voices(for: slovenian).count == 13)
+        #expect(VoiceCatalog.voices(for: croatian).count == 18)
+    }
+
+    /// A voice's language code is only its native one, and Zvonko is the
+    /// default for every language.
     @Test func formantVoicesHaveTheirOwnLanguages() throws {
         #expect(VoiceCatalog.voice(withID: "zvonko")?.languageCode == "hr-HR")
         #expect(VoiceCatalog.voice(withID: "stojan")?.languageCode == "sr-RS")
@@ -110,20 +130,24 @@ struct EngineTests {
         #expect(engine.currentLanguage == "bs-BA")
     }
 
-    /// The system voice list: every voice in every language, each entry
-    /// naming both, and the identifiers map back to what they name.
-    @Test func providerVoicesCoverEveryVoiceInEveryLanguage() throws {
+    /// The system voice list: every voice in every language it speaks, each
+    /// entry naming both, and the identifiers map back to what they name.
+    @Test func providerVoicesCoverEveryVoiceInEveryLanguageItSpeaks() throws {
         let entries = VoiceCatalog.providerVoices
-        #expect(entries.count == 72)
-        #expect(Set(entries.map(\.identifier)).count == 72)
+        #expect(entries.count == 67)
+        #expect(Set(entries.map(\.identifier)).count == 67)
         for language in Language.all {
-            #expect(entries.filter { $0.language == language }.count == 18)
+            #expect(entries.filter { $0.language == language }.count == (language.shortCode == "sl" ? 13 : 18))
         }
+        #expect(!entries.contains { $0.identifier == "com.hrvojekatic.laprdus.josip.sl" })
         #expect(entries.first?.identifier == "com.hrvojekatic.laprdus.josip.hr")
         #expect(entries.contains { $0.identifier == "com.hrvojekatic.laprdus.zvonko.sr" })
         #expect(entries.contains { $0.identifier == "com.hrvojekatic.laprdus.sarajevo_bembasa.bs" })
         #expect(entries.contains { $0.identifier == "com.hrvojekatic.laprdus.zvonko.sl" })
-        #expect(VoiceCatalog.providerVoice(forIdentifier: "com.hrvojekatic.laprdus.josip.sl")?.language.code == "sl-SI")
+        // Josip in Slovenian, kept by a host from before 2026-12-01: Zvonko
+        let josipSlovenian = try #require(VoiceCatalog.providerVoice(forIdentifier: "com.hrvojekatic.laprdus.josip.sl"))
+        #expect(josipSlovenian.voice.id == "zvonko")
+        #expect(josipSlovenian.language.code == "sl-SI")
 
         for entry in entries {
             let resolved = try #require(VoiceCatalog.providerVoice(forIdentifier: entry.identifier))

@@ -220,12 +220,24 @@ private fun VoiceSection(
     // speaks it: the row shows that language, disabled, and says why.
     val followedLanguage = if (uiState.forceLanguage) null else systemLanguage
     val shownLanguage = languageName(followedLanguage ?: uiState.language)
+    // The voices are those of the language spoken, under their names in it
+    // (Stojan is Krešimir in Croatian); a saved voice that does not speak
+    // it (Josip, Slovenian) is spoken for by the default voice
+    val spokenLanguage = followedLanguage ?: uiState.language
+    val standIn = uiState.availableVoices.find { it.id == VoiceInfo.STAND_IN_ID }
     val multiplier = remember(locale) { { value: Float -> SettingFormat.multiplier(value, locale) } }
 
     SettingsSection(stringResource(R.string.category_voice)) {
         ClickableRow(
             title = stringResource(R.string.voice_label),
-            summary = selectedVoice?.displayName ?: stringResource(R.string.select_voice),
+            summary = when {
+                selectedVoice == null -> stringResource(R.string.select_voice)
+                selectedVoice.speaks(spokenLanguage) -> selectedVoice.nameIn(spokenLanguage)
+                else -> stringResource(
+                    R.string.voice_stood_in, selectedVoice.displayName,
+                    standIn?.nameIn(spokenLanguage) ?: VoiceInfo.STAND_IN_ID,
+                )
+            },
             onClick = { voiceDialog = true },
             modifier = Modifier.testTag(SettingsTags.VOICE),
         )
@@ -345,8 +357,8 @@ private fun VoiceSection(
     }
 
     if (voiceDialog) {
-        val options = uiState.availableVoices.map { voice ->
-            ChoiceOption(voice.id, voice.displayName, voiceDescription(voice))
+        val options = uiState.availableVoices.filter { it.speaks(spokenLanguage) }.map { voice ->
+            ChoiceOption(voice.id, voice.nameIn(spokenLanguage), voiceDescription(voice))
         }
         ChoiceDialog(
             title = stringResource(R.string.voice_label),
@@ -529,8 +541,8 @@ private fun accelerationFormatter(
 }
 
 /**
- * A voice's gender, age and kind. No language: every voice speaks every
- * language.
+ * A voice's gender, age and kind. No language: the list shows the voices of
+ * the language spoken.
  */
 @Composable
 private fun voiceDescription(voice: VoiceInfo): String {

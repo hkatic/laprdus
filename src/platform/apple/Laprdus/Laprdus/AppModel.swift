@@ -88,8 +88,9 @@ final class AppModel: ObservableObject {
         isPlaying = false
     }
 
-    /// Switches the language every voice speaks; persists the choice only on
-    /// success.
+    /// Switches the language; persists the choice only on success. A voice
+    /// that does not speak it (Josip, Slovenian) gives way to the default
+    /// voice.
     func selectLanguage(_ code: String) async {
         guard let engine else { return }
         do {
@@ -97,6 +98,12 @@ final class AppModel: ObservableObject {
             settings.language = code
         } catch {
             errorMessage = String(localized: "Error selecting language")
+            return
+        }
+        if let language = Language.language(matching: code),
+           let voice = VoiceCatalog.voice(withID: settings.defaultVoice),
+           !voice.speaks(language) {
+            await selectVoice(VoiceCatalog.defaultVoiceID)
         }
     }
 

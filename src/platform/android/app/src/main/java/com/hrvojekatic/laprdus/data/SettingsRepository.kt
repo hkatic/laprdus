@@ -269,8 +269,8 @@ class SettingsRepository internal constructor(
 
     /**
      * Flow of the language setting ("hr", "sr", "bs" or "sl"): the language of the
-     * in-app playback, and of every app when the language is forced. Every
-     * voice speaks every language.
+     * in-app playback, and of every app when the language is forced. A voice
+     * that does not speak it is spoken for by Zvonko.
      */
     val language: Flow<String> = prefs
         .map { preferences -> preferences.language() }

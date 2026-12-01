@@ -1682,24 +1682,24 @@
         }
       }
     },
-    "Select the language spoken by every voice" : {
+    "Select the language spoken by the voices" : {
       "localizations" : {
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odabir jezika kojim govore svi glasovi"
+            "value" : "Odabir jezika kojim glasovi govore"
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Izbor jezika kojim govore svi glasovi"
+            "value" : "Izbor jezika kojim glasovi govore"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Izberite jezik, v katerem govorijo vsi glasovi"
+            "value" : "Izberite jezik, v katerem govorijo glasovi"
           }
         }
       }

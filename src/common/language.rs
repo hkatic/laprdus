@@ -1,9 +1,9 @@
-//! The languages a voice can speak.
+//! The languages of the engine.
 //!
-//! Every voice speaks every language: the language (letter-to-sound rules,
-//! accent lexicon, letter names, number words) is chosen separately from the
-//! voice. A voice's own language is only the one it speaks until the host
-//! asks for another.
+//! The language (letter-to-sound rules, accent lexicon, letter names, number
+//! words) is chosen separately from the voice. A voice's own language is the
+//! one it speaks until the host asks for another; which languages a voice
+//! speaks, and under which name, is in `voice.rs`.
 
 /// A language of the engine. The order is that of the C API's language list.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -16,7 +16,9 @@ pub enum Language {
 }
 
 impl Language {
-    pub const ALL: [Language; 4] = [Self::Croatian, Self::Serbian, Self::Bosnian, Self::Slovenian];
+    /// How many languages there are.
+    pub const COUNT: usize = 4;
+    pub const ALL: [Language; Self::COUNT] = [Self::Croatian, Self::Serbian, Self::Bosnian, Self::Slovenian];
 
     /// Language and region: "hr-HR", "sr-RS", "bs-BA", "sl-SI".
     pub fn code(self) -> &'static str {

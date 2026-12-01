@@ -693,6 +693,28 @@ api! {
         c_str(voice::DEFAULT_VOICE_ID)
     }
 
+    fn laprdus_get_voice_name(voice_id: *const c_char, language: *const c_char) -> *const c_char = std::ptr::null() => {
+        let Some(voice) = string(voice_id).and_then(|id| voice::find(&id)) else { return std::ptr::null() };
+        let name = match string(language).filter(|tag| !tag.is_empty()) {
+            None => Some(voice.display_name),
+            Some(tag) => Language::parse(&tag).and_then(|language| voice.name_in(language)),
+        };
+        name.map_or(std::ptr::null(), c_str)
+    }
+
+    fn laprdus_voice_speaks(voice_id: *const c_char, language: *const c_char) -> i32 = LAPRDUS_ERROR_INVALID_PARAMETER => {
+        let voice = string(voice_id).and_then(|id| voice::find(&id));
+        let language = string(language).and_then(|tag| Language::parse(&tag));
+        match (voice, language) {
+            (Some(voice), Some(language)) => i32::from(voice.speaks(language)),
+            _ => LAPRDUS_ERROR_INVALID_PARAMETER,
+        }
+    }
+
+    fn laprdus_get_speaking_voice(handle: LaprdusHandle) -> *const c_char = std::ptr::null() => {
+        handle.as_ref().and_then(|h| h.engine.speaking_voice()).map_or(std::ptr::null(), |voice| c_str(voice.id))
+    }
+
     // Languages
 
     fn laprdus_get_language_count() -> u32 = 0 => {

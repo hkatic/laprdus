@@ -78,8 +78,14 @@ class SpeechSelection(
     /**
      * The default system voice of a language (onGetDefaultVoiceNameFor): the
      * configured voice in that language, or in the effective language when
-     * the requested language is unsupported.
+     * the requested language is unsupported; the default voice where the
+     * configured one does not speak it (Josip, Slovenian).
      */
-    fun defaultVoiceNameFor(tag: String?, fallbackLanguage: String = Language.deviceDefault()): String =
-        VoiceName(voiceId, Language.fromTag(tag) ?: Language.fromTag(fallbackLanguage) ?: Language.DEFAULT).name
+    fun defaultVoiceNameFor(
+        tag: String?, fallbackLanguage: String = Language.deviceDefault(), voices: List<VoiceInfo> = emptyList()
+    ): String {
+        val language = Language.fromTag(tag) ?: Language.fromTag(fallbackLanguage) ?: Language.DEFAULT
+        val speaks = voices.firstOrNull { it.id == voiceId }?.speaks(language) ?: true
+        return VoiceName(if (speaks) voiceId else VoiceInfo.STAND_IN_ID, language).name
+    }
 }

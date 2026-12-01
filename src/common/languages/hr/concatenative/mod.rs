@@ -4,7 +4,11 @@
 use crate::language::Language;
 use crate::voice::{Age, Gender, Voice};
 
-pub static JOSIP: Voice = Voice::recorded("josip", "Josip", Language::Croatian, "Josip.bin", 186.0);
+/// The languages of the recorded voices (the maintainer's decision of
+/// 2026-12-01): not Slovenian, where Zvonko speaks for them.
+pub static LANGUAGES: [Language; 3] = [Language::Croatian, Language::Serbian, Language::Bosnian];
+
+pub static JOSIP: Voice = Voice::recorded("josip", "Josip", Language::Croatian, &LANGUAGES, "Josip.bin", 186.0);
 /// A child.
 pub static DETENCE: Voice = JOSIP.derived("detence", "Detence", Gender::Male, Age::Child, 1.5);
 /// A grandmother.

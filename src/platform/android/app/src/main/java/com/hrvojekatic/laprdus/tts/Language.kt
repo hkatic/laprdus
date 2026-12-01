@@ -3,7 +3,8 @@ package com.hrvojekatic.laprdus.tts
 import java.util.Locale
 
 /**
- * The languages Laprdus speaks. Every voice speaks every one of them; the
+ * The languages Laprdus speaks (a voice speaks those it is named in: see
+ * [VoiceInfo.names]); the
  * language (letter-to-sound rules, accent lexicon, letter names, number
  * words) is chosen separately from the voice, as a short code: "hr", "sr",
  * "bs" or "sl". These codes are what the settings store and the engine's

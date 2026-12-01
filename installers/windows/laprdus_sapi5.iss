@@ -2,11 +2,13 @@
 ; LaprdusTTS SAPI5 Unified Installer
 ; Installs both 32-bit and 64-bit DLLs in a single directory
 ; Voice data is shared between architectures to avoid duplication
-; Registers one SAPI5 voice per language (Laprdus Croatian, Laprdus Serbian,
-; Laprdus Bosnian, Laprdus Slovenian); each speaks with the voice chosen in the Laprdus
-; Configurator (Zvonko unless changed). Every Laprdus voice speaks every
-; language. Tokens of earlier versions (one per voice) are removed on
-; install, upgrade and repair.
+; Registers one SAPI5 voice for every Laprdus voice in every language it
+; speaks ("Laprdus Krešimir - Croatian", "Laprdus Boštjan - Slovenian": 67
+; voices): the drivers write them when Setup registers them (regserver below;
+; src/platform/windows/sapi5/src/tokens.rs), each the registry view of its
+; own architecture, and remove them when they are unregistered. Tokens of
+; earlier versions (one per language, one per voice before that) are removed
+; on install, upgrade and repair.
 ; Works with NVDA, Balabolka, and all SAPI5-compatible applications
 
 #define AppName "Laprdus"
@@ -26,12 +28,6 @@
 
 ; Single CLSID for both architectures - Windows handles routing via registry virtualization
 #define CLSID "D4B5A4E1-8B5C-4C5D-9E6F-1A2B3C4D5E6F"
-
-; Language codes
-#define LANG_CROATIAN "41A"
-#define LANG_SERBIAN "81A"
-#define LANG_BOSNIAN "141A"
-#define LANG_SLOVENIAN "424"
 
 [Setup]
 AppId={{{#CLSID}}
@@ -117,12 +113,14 @@ slovenian.LaprdusInstallNvdaAddon=Namesti dodatek Laprdus za NVDA
 ; the same names, so the registry entries and the shortcuts are the same.
 ; ============================================================================
 ; DLLs - both architectures in same directory
-; 32-bit DLL - always installed (for 32-bit apps like NVDA)
-Source: "..\..\dist\windows-x86\laprd32.dll"; DestDir: "{app}"; Flags: ignoreversion; Check: IsModernWindows
-Source: "..\..\dist\windows-legacy-x86\laprd32.dll"; DestDir: "{app}"; Flags: ignoreversion; Check: IsLegacyWindows
+; 32-bit DLL - always installed (for 32-bit apps like NVDA). Registering a
+; driver (regserver) writes its voice tokens; 32bit registers laprd32.dll in
+; a 32-bit process, so its tokens go to the 32-bit registry view.
+Source: "..\..\dist\windows-x86\laprd32.dll"; DestDir: "{app}"; Flags: ignoreversion regserver 32bit; Check: IsModernWindows
+Source: "..\..\dist\windows-legacy-x86\laprd32.dll"; DestDir: "{app}"; Flags: ignoreversion regserver 32bit; Check: IsLegacyWindows
 ; 64-bit DLL - only on 64-bit Windows
-Source: "..\..\dist\windows-x64\laprd64.dll"; DestDir: "{app}"; Flags: ignoreversion; Check: Is64BitInstallMode and IsModernWindows
-Source: "..\..\dist\windows-legacy-x64\laprd64.dll"; DestDir: "{app}"; Flags: ignoreversion; Check: Is64BitInstallMode and IsLegacyWindows
+Source: "..\..\dist\windows-x64\laprd64.dll"; DestDir: "{app}"; Flags: ignoreversion regserver 64bit; Check: Is64BitInstallMode and IsModernWindows
+Source: "..\..\dist\windows-legacy-x64\laprd64.dll"; DestDir: "{app}"; Flags: ignoreversion regserver 64bit; Check: Is64BitInstallMode and IsLegacyWindows
 
 ; CLI executable (self-contained in both architectures)
 Source: "..\..\dist\windows-x64\laprdus.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: Is64BitInstallMode and IsModernWindows
@@ -197,9 +195,10 @@ Root: HKCR; Subkey: "CLSID\{{{#CLSID}}\InprocServer32"; ValueType: string; Value
 Root: HKCR; Subkey: "CLSID\{{{#CLSID}}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Both"; Check: Is64BitInstallMode
 
 ; ============================================================================
-; Voice tokens of earlier versions (one per voice): removed on every
-; install, upgrade and repair before the tokens below are written. The
-; [Code] section also sweeps any other token that points at our CLSID.
+; Voice tokens of earlier versions (one per voice, then one per language):
+; removed on every install, upgrade and repair before the drivers write this
+; version's. The [Code] section also sweeps any other token that points at
+; our CLSID.
 ; ============================================================================
 Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusJosip"; Flags: deletekey
 Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusVlado"; Flags: deletekey
@@ -222,6 +221,10 @@ Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBecarac"; 
 Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\Laprdus"; Flags: deletekey
 Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusTTS"; Flags: deletekey
 Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusDjedo"; Flags: deletekey
+Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian"; Flags: deletekey
+Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSerbian"; Flags: deletekey
+Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBosnian"; Flags: deletekey
+Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian"; Flags: deletekey
 Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusJosip"; Flags: deletekey; Check: Is64BitInstallMode
 Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusVlado"; Flags: deletekey; Check: Is64BitInstallMode
 Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusDetence"; Flags: deletekey; Check: Is64BitInstallMode
@@ -243,110 +246,11 @@ Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBecarac"; Fl
 Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\Laprdus"; Flags: deletekey; Check: Is64BitInstallMode
 Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusTTS"; Flags: deletekey; Check: Is64BitInstallMode
 Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusDjedo"; Flags: deletekey; Check: Is64BitInstallMode
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian"; Flags: deletekey; Check: Is64BitInstallMode
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSerbian"; Flags: deletekey; Check: Is64BitInstallMode
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBosnian"; Flags: deletekey; Check: Is64BitInstallMode
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian"; Flags: deletekey; Check: Is64BitInstallMode
 
-; ============================================================================
-; LANGUAGE 1: Laprdus Croatian - 32-bit
-; Speaks with the voice from settings.json (voice.default, Zvonko by default)
-; ============================================================================
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian"; ValueType: string; ValueName: ""; ValueData: "Laprdus Croatian"; Flags: uninsdeletekey
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian"; ValueType: string; ValueName: "CLSID"; ValueData: "{{{#CLSID}}"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian"; ValueType: string; ValueName: "Language"; ValueData: "hr"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian\Attributes"; ValueType: string; ValueName: "Language"; ValueData: "{#LANG_CROATIAN}"; Flags: uninsdeletekey
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian\Attributes"; ValueType: string; ValueName: "Gender"; ValueData: "Male"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian\Attributes"; ValueType: string; ValueName: "Age"; ValueData: "Adult"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian\Attributes"; ValueType: string; ValueName: "Vendor"; ValueData: "Laprdus"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian\Attributes"; ValueType: string; ValueName: "Name"; ValueData: "Laprdus Croatian"
-
-; ============================================================================
-; LANGUAGE 1: Laprdus Croatian - 64-bit
-; Speaks with the voice from settings.json (voice.default, Zvonko by default)
-; ============================================================================
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian"; ValueType: string; ValueName: ""; ValueData: "Laprdus Croatian"; Flags: uninsdeletekey; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian"; ValueType: string; ValueName: "CLSID"; ValueData: "{{{#CLSID}}"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian"; ValueType: string; ValueName: "Language"; ValueData: "hr"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian\Attributes"; ValueType: string; ValueName: "Language"; ValueData: "{#LANG_CROATIAN}"; Flags: uninsdeletekey; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian\Attributes"; ValueType: string; ValueName: "Gender"; ValueData: "Male"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian\Attributes"; ValueType: string; ValueName: "Age"; ValueData: "Adult"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian\Attributes"; ValueType: string; ValueName: "Vendor"; ValueData: "Laprdus"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusCroatian\Attributes"; ValueType: string; ValueName: "Name"; ValueData: "Laprdus Croatian"; Check: Is64BitInstallMode
-
-; ============================================================================
-; LANGUAGE 2: Laprdus Serbian - 32-bit
-; Speaks with the voice from settings.json (voice.default, Zvonko by default)
-; ============================================================================
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSerbian"; ValueType: string; ValueName: ""; ValueData: "Laprdus Serbian"; Flags: uninsdeletekey
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSerbian"; ValueType: string; ValueName: "CLSID"; ValueData: "{{{#CLSID}}"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSerbian"; ValueType: string; ValueName: "Language"; ValueData: "sr"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSerbian\Attributes"; ValueType: string; ValueName: "Language"; ValueData: "{#LANG_SERBIAN}"; Flags: uninsdeletekey
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSerbian\Attributes"; ValueType: string; ValueName: "Gender"; ValueData: "Male"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSerbian\Attributes"; ValueType: string; ValueName: "Age"; ValueData: "Adult"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSerbian\Attributes"; ValueType: string; ValueName: "Vendor"; ValueData: "Laprdus"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSerbian\Attributes"; ValueType: string; ValueName: "Name"; ValueData: "Laprdus Serbian"
-
-; ============================================================================
-; LANGUAGE 2: Laprdus Serbian - 64-bit
-; Speaks with the voice from settings.json (voice.default, Zvonko by default)
-; ============================================================================
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSerbian"; ValueType: string; ValueName: ""; ValueData: "Laprdus Serbian"; Flags: uninsdeletekey; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSerbian"; ValueType: string; ValueName: "CLSID"; ValueData: "{{{#CLSID}}"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSerbian"; ValueType: string; ValueName: "Language"; ValueData: "sr"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSerbian\Attributes"; ValueType: string; ValueName: "Language"; ValueData: "{#LANG_SERBIAN}"; Flags: uninsdeletekey; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSerbian\Attributes"; ValueType: string; ValueName: "Gender"; ValueData: "Male"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSerbian\Attributes"; ValueType: string; ValueName: "Age"; ValueData: "Adult"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSerbian\Attributes"; ValueType: string; ValueName: "Vendor"; ValueData: "Laprdus"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSerbian\Attributes"; ValueType: string; ValueName: "Name"; ValueData: "Laprdus Serbian"; Check: Is64BitInstallMode
-
-; ============================================================================
-; LANGUAGE 3: Laprdus Bosnian - 32-bit
-; Speaks with the voice from settings.json (voice.default, Zvonko by default)
-; ============================================================================
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBosnian"; ValueType: string; ValueName: ""; ValueData: "Laprdus Bosnian"; Flags: uninsdeletekey
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBosnian"; ValueType: string; ValueName: "CLSID"; ValueData: "{{{#CLSID}}"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBosnian"; ValueType: string; ValueName: "Language"; ValueData: "bs"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBosnian\Attributes"; ValueType: string; ValueName: "Language"; ValueData: "{#LANG_BOSNIAN}"; Flags: uninsdeletekey
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBosnian\Attributes"; ValueType: string; ValueName: "Gender"; ValueData: "Male"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBosnian\Attributes"; ValueType: string; ValueName: "Age"; ValueData: "Adult"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBosnian\Attributes"; ValueType: string; ValueName: "Vendor"; ValueData: "Laprdus"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBosnian\Attributes"; ValueType: string; ValueName: "Name"; ValueData: "Laprdus Bosnian"
-
-; ============================================================================
-; LANGUAGE 3: Laprdus Bosnian - 64-bit
-; Speaks with the voice from settings.json (voice.default, Zvonko by default)
-; ============================================================================
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBosnian"; ValueType: string; ValueName: ""; ValueData: "Laprdus Bosnian"; Flags: uninsdeletekey; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBosnian"; ValueType: string; ValueName: "CLSID"; ValueData: "{{{#CLSID}}"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBosnian"; ValueType: string; ValueName: "Language"; ValueData: "bs"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBosnian\Attributes"; ValueType: string; ValueName: "Language"; ValueData: "{#LANG_BOSNIAN}"; Flags: uninsdeletekey; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBosnian\Attributes"; ValueType: string; ValueName: "Gender"; ValueData: "Male"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBosnian\Attributes"; ValueType: string; ValueName: "Age"; ValueData: "Adult"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBosnian\Attributes"; ValueType: string; ValueName: "Vendor"; ValueData: "Laprdus"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusBosnian\Attributes"; ValueType: string; ValueName: "Name"; ValueData: "Laprdus Bosnian"; Check: Is64BitInstallMode
-
-; ============================================================================
-; LANGUAGE 4: Laprdus Slovenian - 32-bit
-; Speaks with the voice from settings.json (voice.default, Zvonko by default)
-; ============================================================================
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian"; ValueType: string; ValueName: ""; ValueData: "Laprdus Slovenian"; Flags: uninsdeletekey
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian"; ValueType: string; ValueName: "CLSID"; ValueData: "{{{#CLSID}}"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian"; ValueType: string; ValueName: "Language"; ValueData: "sl"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian\Attributes"; ValueType: string; ValueName: "Language"; ValueData: "{#LANG_SLOVENIAN}"; Flags: uninsdeletekey
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian\Attributes"; ValueType: string; ValueName: "Gender"; ValueData: "Male"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian\Attributes"; ValueType: string; ValueName: "Age"; ValueData: "Adult"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian\Attributes"; ValueType: string; ValueName: "Vendor"; ValueData: "Laprdus"
-Root: HKLM32; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian\Attributes"; ValueType: string; ValueName: "Name"; ValueData: "Laprdus Slovenian"
-
-; ============================================================================
-; LANGUAGE 4: Laprdus Slovenian - 64-bit
-; Speaks with the voice from settings.json (voice.default, Zvonko by default)
-; ============================================================================
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian"; ValueType: string; ValueName: ""; ValueData: "Laprdus Slovenian"; Flags: uninsdeletekey; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian"; ValueType: string; ValueName: "CLSID"; ValueData: "{{{#CLSID}}"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian"; ValueType: string; ValueName: "Language"; ValueData: "sl"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian\Attributes"; ValueType: string; ValueName: "Language"; ValueData: "{#LANG_SLOVENIAN}"; Flags: uninsdeletekey; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian\Attributes"; ValueType: string; ValueName: "Gender"; ValueData: "Male"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian\Attributes"; ValueType: string; ValueName: "Age"; ValueData: "Adult"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian\Attributes"; ValueType: string; ValueName: "Vendor"; ValueData: "Laprdus"; Check: Is64BitInstallMode
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Speech\Voices\Tokens\LaprdusSlovenian\Attributes"; ValueType: string; ValueName: "Name"; ValueData: "Laprdus Slovenian"; Check: Is64BitInstallMode
 
 [Tasks]
 ; Optional desktop shortcut
@@ -434,21 +338,11 @@ begin
     Result := 1;
 end;
 
-// Voice tokens this version registers (one per language)
-function IsCurrentToken(const Name: String): Boolean;
-begin
-  Result := (CompareText(Name, 'LaprdusCroatian') = 0) or
-            (CompareText(Name, 'LaprdusSerbian') = 0) or
-            (CompareText(Name, 'LaprdusBosnian') = 0) or
-            (CompareText(Name, 'LaprdusSlovenian') = 0);
-end;
-
-// Remove every SAPI5 voice token under RootKey that points at our CLSID and
-// is not one of the tokens of this version: tokens of earlier versions (one
-// per voice, under names that may no longer be known here), or tokens left
-// over from a failed registration. KeepCurrent = False removes ours too
-// (uninstall).
-procedure RemoveLaprdusTokens(RootKey: Integer; KeepCurrent: Boolean);
+// Remove every SAPI5 voice token under RootKey that points at our CLSID:
+// tokens of earlier versions (one per language, one per voice before that,
+// under names that may no longer be known here) and of this one. Before the
+// files are written; registering the drivers then writes this version's.
+procedure RemoveLaprdusTokens(RootKey: Integer);
 var
   Tokens: String;
   Names: TArrayOfString;
@@ -460,8 +354,6 @@ begin
     Exit;
   for I := 0 to GetArrayLength(Names) - 1 do
   begin
-    if KeepCurrent and IsCurrentToken(Names[I]) then
-      Continue;
     Clsid := '';
     if RegQueryStringValue(RootKey, Tokens + '\' + Names[I], 'CLSID', Clsid) then
     begin
@@ -474,28 +366,68 @@ begin
   end;
 end;
 
-procedure RemoveAllLaprdusTokens(KeepCurrent: Boolean);
+procedure RemoveAllLaprdusTokens();
 begin
-  RemoveLaprdusTokens(HKLM32, KeepCurrent);
+  RemoveLaprdusTokens(HKLM32);
   if IsWin64 then
-    RemoveLaprdusTokens(HKLM64, KeepCurrent);
+    RemoveLaprdusTokens(HKLM64);
+end;
+
+// The voice a user chose as Windows' default voice (Control Panel, Speech)
+// when it was a language token of an earlier version, "...\LaprdusCroatian":
+// the same language's Zvonko now, "...\Laprdus_100_hr_zvonko" (the keys of
+// tokens.rs). A choice of another voice is left alone.
+procedure MoveDefaultVoice(RootKey: Integer);
+var
+  Key: String;
+  Id: String;
+  Languages: TArrayOfString;
+  Tokens: TArrayOfString;
+  I: Integer;
+begin
+  Key := 'Software\Microsoft\Speech\Voices';
+  if not RegQueryStringValue(RootKey, Key, 'DefaultTokenId', Id) then
+    Exit;
+  SetArrayLength(Languages, 4);
+  SetArrayLength(Tokens, 4);
+  Languages[0] := '\LaprdusCroatian';
+  Languages[1] := '\LaprdusSerbian';
+  Languages[2] := '\LaprdusBosnian';
+  Languages[3] := '\LaprdusSlovenian';
+  Tokens[0] := '\Laprdus_100_hr_zvonko';
+  Tokens[1] := '\Laprdus_200_sr_zvonko';
+  Tokens[2] := '\Laprdus_300_bs_zvonko';
+  Tokens[3] := '\Laprdus_400_sl_zvonko';
+  for I := 0 to GetArrayLength(Languages) - 1 do
+  begin
+    if CompareText(Copy(Id, Length(Id) - Length(Languages[I]) + 1, Length(Languages[I])), Languages[I]) = 0 then
+    begin
+      Id := Copy(Id, 1, Length(Id) - Length(Languages[I])) + Tokens[I];
+      Log('Default SAPI5 voice moved to ' + Id);
+      RegWriteStringValue(RootKey, Key, 'DefaultTokenId', Id);
+      Exit;
+    end;
+  end;
 end;
 
 // Before the files and registry entries are written (install, upgrade and
-// repair alike): drop the voice tokens of earlier versions, so that only
-// the four language tokens remain registered afterwards.
+// repair alike): drop the voice tokens of earlier versions and of this one;
+// registering the drivers writes this version's afterwards. After it, the
+// default voice of a language token of an earlier version moves to Zvonko.
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssInstall then
-    RemoveAllLaprdusTokens(True);
+    RemoveAllLaprdusTokens();
+  if CurStep = ssPostInstall then
+    MoveDefaultVoice(HKEY_CURRENT_USER);
 end;
 
-// On uninstall: drop every Laprdus token, including any an earlier version
-// left behind.
+// On uninstall: unregistering the drivers removes their tokens; this drops
+// any an earlier version left behind.
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
-    RemoveAllLaprdusTokens(False);
+    RemoveAllLaprdusTokens();
 end;
 
 function InitializeSetup(): Boolean;

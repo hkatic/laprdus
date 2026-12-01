@@ -157,11 +157,14 @@ fn cli_lists_voices_with_l() {
         assert!(output.contains(code), "{code} is missing in:\n{output}");
     }
     // No voice is natively Slovenian: the language is chosen with -L
-    // Display names from the registry, UTF-8
-    assert!(output.contains("Đedo"), "{output}");
-    assert!(output.contains("Dalmacija Klapa"), "{output}");
+    // Names from the registry, UTF-8, in each language a voice speaks
+    assert!(output.contains("Đedo (hr, sr, bs)"), "{output}");
+    assert!(output.contains("Dalmacija Klapa (hr, sr, bs, sl)"), "{output}");
+    assert!(output.contains("Zvonko (hr), Milorad (sr), Senad (bs), Boštjan (sl)"), "{output}");
+    assert!(output.contains("Krešimir (hr), Stojan (sr), Enes (bs), Matjaž (sl)"), "{output}");
+    assert!(output.contains("Ante (hr), Aleksandar (sr), Mirsad (bs), Jernej (sl)"), "{output}");
     // ... and the note that the language is chosen apart from the voice
-    assert!(output.contains("Every voice speaks every language"), "{output}");
+    assert!(output.contains("A voice speaks the languages it is named in"), "{output}");
     assert!(output.contains("-L hr|sr|bs|sl"), "{output}");
     // --list is the same listing; -L is the language now
     let (list_code, list_output) = scratch.run(&["--list"]);
@@ -195,9 +198,19 @@ fn cli_chooses_the_language_with_l() {
     // tisuću and hiljadu differ; Vlado's native language is Serbian
     assert_ne!(croatian, serbian);
     assert_eq!(file_size(&output_file), serbian);
-    let (sl_code, sl_output) = scratch.write(&["-v", "vlado", "-L", "sl"], &output_file, "1000");
+    let (sl_code, sl_output) = scratch.write(&["-v", "stojan", "-L", "sl"], &output_file, "1000");
     assert_eq!(sl_code, 0, "{sl_output}");
-    assert_ne!(file_size(&output_file), serbian, "Slovenian 1000 is tisoč"); // tisoč
+    let stojan_slovenian = file_size(&output_file);
+    let (sr_code, sr_output) = scratch.write(&["-v", "stojan", "-L", "sr"], &output_file, "1000");
+    assert_eq!(sr_code, 0, "{sr_output}");
+    assert_ne!(file_size(&output_file), stojan_slovenian, "Slovenian 1000 is tisoč"); // tisoč
+
+    // A recorded voice named with -v in a language it does not speak is
+    // refused, with the voices of that language (2026-12-01)
+    let (refused_code, refused) = scratch.write(&["-v", "vlado", "-L", "sl"], &output_file, "1000");
+    assert_ne!(refused_code, 0, "{refused}");
+    assert!(refused.contains("vlado does not speak Slovenian"), "{refused}");
+    assert!(refused.contains("zvonko (Boštjan)") && !refused.contains("josip"), "{refused}");
 
     // Verbose output names the language in use
     let (exit_code, output) = scratch.write(&["-w", "-v", "josip", "-L", "bs"], &output_file, "Test");
@@ -206,6 +219,15 @@ fn cli_chooses_the_language_with_l() {
     let (native_code, native_output) = scratch.write(&["-w", "-v", "josip"], &output_file, "Test");
     assert_eq!(native_code, 0, "{native_output}");
     assert!(native_output.contains("Language: hr-HR"), "{native_output}");
+
+    // A recorded voice from the user's settings: Zvonko speaks Slovenian
+    // for it, as on every other platform
+    let settings = scratch.0.join("config").join("Laprdus");
+    std::fs::create_dir_all(&settings).expect("the settings directory");
+    std::fs::write(settings.join("settings.json"), r#"{ "voice": { "default": "josip" } }"#).expect("settings.json");
+    let (exit_code, output) = scratch.write(&["-w", "-L", "sl"], &output_file, "Test");
+    assert_eq!(exit_code, 0, "{output}");
+    assert!(output.contains("Voice: josip") && output.contains("Speaking: zvonko (Boštjan)"), "{output}");
 
     // An unknown language is refused
     let (exit_code, output) = scratch.write(&["-L", "de"], &output_file, "Test");

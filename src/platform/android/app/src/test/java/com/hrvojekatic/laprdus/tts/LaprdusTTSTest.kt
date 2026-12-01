@@ -84,7 +84,7 @@ class LaprdusTTSTest {
             basePitch = 1.0f
         )
 
-        // Only the default: every voice speaks every language
+        // Only the default: the language is chosen apart from the voice
         assertEquals("hr", croatianVoice.nativeLanguage)
         assertEquals("sr", serbianVoice.nativeLanguage)
     }
