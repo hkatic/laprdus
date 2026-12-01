@@ -16,7 +16,7 @@ Cargo build supports macOS as a first-class platform for the C API library and t
 
 **First built on a Mac since the migration to Rust on 2026-11-18**: `scripts/build-macos-release.sh`
 ran end to end (universal CLI and library, app archive, three notarizations, `spctl` accepts
-the app and the DMG), and the tarball's CLI speaks Zvonko, Josip and Vlado. The app's voices
+the app and the DMG), and the tarball's CLI spoke Zvonko, Josip and Vlado (removed on 2026-12-01). The app's voices
 have not yet been tried with VoiceOver.
 
 ```bash
@@ -114,7 +114,7 @@ The Apple port lives in `src/platform/apple/Laprdus/Laprdus.xcodeproj` (Xcode 26
 | Target | Purpose |
 |--------|---------|
 | `Laprdus` | Multiplatform SwiftUI app (iOS, iPadOS, macOS) with a 4-tab layout: Main (sample text + play button), Settings, Dictionaries, About |
-| `LaprdusVoices` | Speech synthesis provider app extension (`AVSpeechSynthesisProviderAudioUnit`, `ausp` Audio Unit) — exposes every voice under each language it speaks system-wide to VoiceOver/Spoken Content (one `AVSpeechSynthesisProviderVoice` per voice and language it speaks, 67, named in that language: `Voice.name(in:)` from `laprdus_get_voice_name`, "Krešimir" for stojan in hr; identifier `com.hrvojekatic.laprdus.<id>.<lang short>`; the request's voice identifier gives both voice and language, a kept `...josip.sl` resolves to Zvonko in sl), like the Android `TextToSpeechService`. The component version in `Config/LaprdusVoices-Info.plist` goes up whenever the list or the names change (131074 on 2026-12-01) |
+| `LaprdusVoices` | Speech synthesis provider app extension (`AVSpeechSynthesisProviderAudioUnit`, `ausp` Audio Unit) — exposes every voice under each language it speaks system-wide to VoiceOver/Spoken Content (one `AVSpeechSynthesisProviderVoice` per voice and language it speaks, 64, named in that language: `Voice.name(in:)` from `laprdus_get_voice_name`, "Krešimir" for stojan in hr; identifier `com.hrvojekatic.laprdus.<id>.<lang short>`; the request's voice identifier gives both voice and language, a kept `...josip.sl` resolves to Zvonko in sl), like the Android `TextToSpeechService`. The component version in `Config/LaprdusVoices-Info.plist` goes up whenever the list or the names change (131074 for the names of 2026-12-01, 131075 when Vlado was removed the same day) |
 | `LaprdusTests` | Unit tests (Swift Testing), hosted in the app |
 
 ### Structure

@@ -9,11 +9,15 @@ laprdus (2.0.0-1) unstable; urgency=medium
     voice and lists every voice for each language it speaks, under its name
     in it). Zvonko, Stojan and Mirsad speak every language under a name of
     each (Stojan is Krešimir in Croatian, Zvonko Boštjan in Slovenian);
-    Josip, Vlado and their voices speak Croatian, Serbian and Bosnian, and
+    Josip and the voices made of him speak Croatian, Serbian and Bosnian, and
     Zvonko speaks Slovenian for them. Slovenian is new: Pravopis pronunciation, a 25,000-word
     stress lexicon from Sloleks, Slovenian numbers, dates and letter names.
-  * Word stress and natural sentence melody for every voice. Josip and Vlado
-    have a new engine: no clicks, natural tempo, rate and pitch independent.
+  * Word stress and natural sentence melody for every voice. Josip and his
+    voices have a new engine: no clicks, natural tempo, rate and pitch
+    independent.
+  * Vlado is removed (his recordings were of poor quality); a saved vlado
+    is Josip. Đedo is now made of Josip's recordings: the same pitch,
+    Josip's tempo and a clearer s.
   * Ten singing voices (orguljas, dalmacija_klapa, lika_velebit, becarac,
     trubac, harmonikas, solunac, sevdalija, sazlija, sarajevo_bembasa).
   * Voice ids are plain ASCII (djedo for Đedo); the old ids djed, klapa,

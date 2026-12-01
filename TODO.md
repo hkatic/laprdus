@@ -13,7 +13,7 @@ The maintainer's request of 2026-12-01, after "Voices by language": fix the add-
 1. [x] NVDA: the install tasks work on NVDA's real configuration (I-9)
 2. [x] Vlado removed (recordings, data, registry); Đedo made of Josip
 3. [x] Platforms: a saved Vlado is Josip (in the same commit as 2)
-4. [ ] Documents: Vlado removed, Đedo made of Josip
+4. [x] Documents: Vlado removed, Đedo made of Josip
 5. [ ] Dictionaries by language: the engine
 6. [ ] Dictionaries by language: the C API
 7. [ ] Dictionaries by language: NVDA

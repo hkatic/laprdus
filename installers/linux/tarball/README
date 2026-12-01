@@ -22,7 +22,7 @@ Usage
 
 Command-line:
   laprdus "Dobar dan!"
-  laprdus -v vlado -L hr -r 1.5 "Dobar dan svima!"
+  laprdus -v djedo -L hr -r 1.5 "Dobar dan svima!"
   laprdus -v zvonko -L bs "Dobar dan, kako ste?"
   laprdus -L sl "Dober dan, kako ste?"
   laprdus -i document.txt -o speech.wav
@@ -49,7 +49,6 @@ them all.
   mirsad   - Ante (hr), Aleksandar (sr), Mirsad (bs), Jernej (sl);
              formant synthesis
   josip    - Josip (hr, sr, bs); recorded
-  vlado    - Vlado (hr, sr, bs); recorded
   detence  - Detence (hr, sr, bs); recorded, child
   baba     - Baba (hr, sr, bs); recorded, female senior
   djedo    - Đedo (hr, sr, bs); recorded, male senior

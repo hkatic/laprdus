@@ -1570,7 +1570,8 @@ Three things stand out.
   5 kHz (99 % of PHONEME_S.wav lies under 5.1 kHz; they were made at 11 kHz):
   his s has its middle at 2.9 kHz and his š at 2.8, told apart by the s's
   low end and its level. Nothing in the renderer can add what the recording
-  lacks; Đedo inherits it.
+  lacks; Đedo inherited it while he was made of Vlado's recordings (Vlado
+  was removed on 2026-12-01; Đedo has Josip's recordings and s since).
 
 The voiced sound was checked the same way (the voiced frames of the
 paragraph in third-octave bands re 0.3-3 kHz, against the range of voices D,
@@ -1580,8 +1581,8 @@ wider B2, 110 → 140 Hz, took 1 dB off and was not kept), and the bands at
 100-125 Hz, 4-14 dB over (the low shelf of "The reference balance", matched
 to synthesizer A at the maintainer's word; three of the four references are
 women's voices, with nothing there). Josip, Baba and Detence lie within 2 dB
-of the range (Josip 4 dB under it at 200 Hz); Vlado and Đedo have 3-4 dB
-more at 0.8-2 kHz and nothing above 4.5 kHz. Per sound (every clause of the paragraph rendered alone with
+of the range (Josip 4 dB under it at 200 Hz); Vlado and Đedo (then made of
+Vlado's recordings) had 3-4 dB more at 0.8-2 kHz and nothing above 4.5 kHz. Per sound (every clause of the paragraph rendered alone with
 `LAPRDUS_TRACE_SEGMENTS=1`, the ear's band re the loud level, the mean of the
 louder half of each sound's frames): Zvonko's ć -6, č -6, š -9, s -9, c -9,
 j -12, e -12, a -13, i -13 dB, everything else under -13. The vowels were
@@ -3463,7 +3464,7 @@ entries in `COMMON` prevent the generic *-ević* rule from restoring stress
 and length on *o*. Both recorded and
 formant voices use this front end. Tests cover cases, possessives,
 capitalization, Cyrillic input and phrases in Zvonko, Stojan and Mirsad;
-dedicated tests also check Josip, Vlado, Detence, Baba and Đedo. Audio must
+dedicated tests also check Josip, Detence, Baba and Đedo. Audio must
 match explicitly accented input. Duration comparisons keep Enida's *i*
 long, Isaković's unstressed *a* short and Spasojević's unstressed *o* short;
 separate comparisons reject the previous stress on Isaković's *a* and on

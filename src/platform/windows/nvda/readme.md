@@ -86,7 +86,7 @@ Laprdus is available on the following platforms:
 Laprdus offers the following features:
 
 - Speech in Croatian, Serbian, Bosnian and Slovenian (Latin and Cyrillic scripts are supported)
-- Eighteen voices (two base, three derived, three formant and ten singing): the formant and singing voices speak all four languages (Croatian, Serbian, Bosnian and Slovenian), the formant ones under a name of their own in each, and the base and derived voices Croatian, Serbian and Bosnian; you choose the language separately from the voice
+- Seventeen voices (one base, three derived, three formant and ten singing): the formant and singing voices speak all four languages (Croatian, Serbian, Bosnian and Slovenian), the formant ones under a name of their own in each, and the base and derived voices Croatian, Serbian and Bosnian; you choose the language separately from the voice
 - Adjustable speech rate
 - Adjustable pitch
 - Adjustable volume
@@ -140,7 +140,7 @@ To install Laprdus on Windows, follow these steps:
     - Laprdus Milorad - Serbian
     - Laprdus Boštjan - Slovenian
 
-    There are 67 of them: Zvonko, Stojan, Mirsad and the ten singing voices in all four languages, and Josip, Vlado, Detence, Baba and Đedo in Croatian, Serbian and Bosnian. Zvonko, Stojan and Mirsad have a name of their own in each language, so Krešimir is Stojan speaking Croatian and Boštjan is Zvonko speaking Slovenian (see [6.1](#61-available-voices)). The SAPI5 voice you choose sets both the voice and the language. During installation, upgrade and repair, the installer removes the voices registered by earlier versions (one for each language, and before that one for each Laprdus voice); if Windows' default voice was one of them, it becomes Zvonko in the same language.
+    There are 64 of them: Zvonko, Stojan, Mirsad and the ten singing voices in all four languages, and Josip, Detence, Baba and Đedo in Croatian, Serbian and Bosnian. Zvonko, Stojan and Mirsad have a name of their own in each language, so Krešimir is Stojan speaking Croatian and Boštjan is Zvonko speaking Slovenian (see [6.1](#61-available-voices)). The SAPI5 voice you choose sets both the voice and the language. During installation, upgrade and repair, the installer removes the voices registered by earlier versions (one for each language, and before that one for each Laprdus voice); if Windows' default voice was one of them, it becomes Zvonko in the same language.
 
 ### 2.2 NVDA add-on
 
@@ -243,7 +243,7 @@ After installation, Laprdus is configured for Speech Dispatcher automatically. T
 3. Use Tab or Shift+Tab to move to the settings tabs, use the Right Arrow key to find the "Voice" tab, then press Tab repeatedly to select:
     - Speech system: Press Spacebar to expand the drop-down list, use the Down Arrow key to select Speech Dispatcher if it isn't already set, and press Enter
     - Speech synthesizer: Press Spacebar to expand the drop-down list, use the Down Arrow key to select Laprdus, and press Enter
-    - Voice: Press Spacebar to expand the drop-down list, use the Down Arrow key to select the voice you want (Zvonko, Josip, Vlado and so on; each voice is listed for the languages it speaks, under its name in each, so Stojan is listed as Krešimir under Croatian, and the language Orca requests determines which language it speaks), and press Enter
+    - Voice: Press Spacebar to expand the drop-down list, use the Down Arrow key to select the voice you want (Zvonko, Josip, Đedo and so on; each voice is listed for the languages it speaks, under its name in each, so Stojan is listed as Krešimir under Croatian, and the language Orca requests determines which language it speaks), and press Enter
 
 4. Press Tab to find "Apply" and close the settings
 
@@ -323,12 +323,12 @@ Laprdus includes a command-line program you can use to convert text to speech di
 # Speak text
 laprdus "Dobar dan!"
 
-# Use another voice (without -L a voice speaks its native language, Vlado speaks Serbian)
-laprdus -v vlado "Zdravo svete!"
+# Use another voice (without -L a voice speaks its native language, Đedo speaks Serbian)
+laprdus -v djedo "Zdravo svete!"
 
-# Any voice in any language: Zvonko speaks Serbian, Vlado speaks Croatian
+# Any voice in any language: Zvonko speaks Serbian, Đedo speaks Croatian
 laprdus -L sr "Zdravo svete!"
-laprdus -v vlado -L hr "Dobar dan svima!"
+laprdus -v djedo -L hr "Dobar dan svima!"
 
 # Adjust the speech rate
 laprdus -r 1.5 "Brži govor"
@@ -347,8 +347,8 @@ echo "Tekst" | laprdus
 
 | Option | Description |
 |--------|------|
-| `-v, --voice` | Select a voice (zvonko (default), stojan, mirsad, josip, vlado, detence, baba, djedo or a singing voice: orguljas, dalmacija_klapa, trubac, harmonikas, sevdalija, sazlija, lika_velebit, solunac, sarajevo_bembasa, becarac) |
-| `-L, --language` | Language: `hr`, `sr`, `bs` or `sl`, one the voice speaks (`laprdus -l` lists them; Josip, Vlado and their voices don't speak Slovenian); without this option, a voice speaks its native language |
+| `-v, --voice` | Select a voice (zvonko (default), stojan, mirsad, josip, detence, baba, djedo or a singing voice: orguljas, dalmacija_klapa, trubac, harmonikas, sevdalija, sazlija, lika_velebit, solunac, sarajevo_bembasa, becarac) |
+| `-L, --language` | Language: `hr`, `sr`, `bs` or `sl`, one the voice speaks (`laprdus -l` lists them; Josip and the voices derived from him don't speak Slovenian); without this option, a voice speaks its native language |
 | `-r, --speech-rate` | Speech rate (0.5-2.0, default: 1.0; formant voices 0.25-4.0) |
 | `-p, --speech-pitch` | Pitch (0.5-2.0, default: 1.0; formant voices 0.25-4.0) |
 | `-I, --inflection` | Inflection level, 0-100 (default: 50; 0 is a monotone) |
@@ -383,14 +383,14 @@ When you use Laprdus with the NVDA screen reader, you can change the voice setti
 2. Select the Preferences submenu, then Settings > the Speech category
 3. In the dialog, you can adjust:
     - Language (Croatian, Serbian, Bosnian or Slovenian)
-    - Voice (the voices of the selected language, under their names in it: 18 in Croatian, Serbian and Bosnian, 13 in Slovenian, as in [6.1](#61-available-voices); the default is Zvonko)
+    - Voice (the voices of the selected language, under their names in it: 17 in Croatian, Serbian and Bosnian, 13 in Slovenian, as in [6.1](#61-available-voices); the default is Zvonko)
     - Rate
     - Pitch
     - Inflection (the level of the sentence melody, see [4.6](#46-inflection))
     - Volume
     - Rate boost (makes every position of the rate slider three times faster)
 
-**The language is separate from the voice.** You choose the language in a separate "Language" drop-down list, which comes before the voice, as in synthesizer B, and the "Voice" list shows the voices of that language, under their names in it. Zvonko, Stojan and Mirsad speak all four languages and have a name of their own in each: Stojan is Krešimir in Croatian, Zvonko is Boštjan in Slovenian. The singing voices speak all four languages under the same names, and Josip, Vlado, Detence, Baba and Đedo speak Croatian, Serbian and Bosnian. When you choose another language, the voice list changes at once; if your voice doesn't speak the new language (Josip and Slovenian), the voice becomes Zvonko. The language determines the pronunciation rules, the accent dictionary, the letter names when spelling and the words for numbers (*tisuća*, *milijun* in Croatian; *hiljada*, *milion* in Serbian and Bosnian; *tisoč*, *milijon* in Slovenian): this way, Josip can speak Serbian, and Stojan Croatian or Slovenian. A new installation starts in NVDA's language if that's Croatian, Serbian, Bosnian or Slovenian, and otherwise in Croatian; NVDA remembers the language you choose, like its other settings. Language is also in the synth settings ring (Ctrl+NVDA+arrow keys). NVDA names its voice dictionaries after the voice's name, so Stojan's voice dictionary in Serbian is not Krešimir's in Croatian.
+**The language is separate from the voice.** You choose the language in a separate "Language" drop-down list, which comes before the voice, as in synthesizer B, and the "Voice" list shows the voices of that language, under their names in it. Zvonko, Stojan and Mirsad speak all four languages and have a name of their own in each: Stojan is Krešimir in Croatian, Zvonko is Boštjan in Slovenian. The singing voices speak all four languages under the same names, and Josip, Detence, Baba and Đedo speak Croatian, Serbian and Bosnian. When you choose another language, the voice list changes at once; if your voice doesn't speak the new language (Josip and Slovenian), the voice becomes Zvonko. The language determines the pronunciation rules, the accent dictionary, the letter names when spelling and the words for numbers (*tisuća*, *milijun* in Croatian; *hiljada*, *milion* in Serbian and Bosnian; *tisoč*, *milijon* in Slovenian): this way, Josip can speak Serbian, and Stojan Croatian or Slovenian. A new installation starts in NVDA's language if that's Croatian, Serbian, Bosnian or Slovenian, and otherwise in Croatian; NVDA remembers the language you choose, like its other settings. Language is also in the synth settings ring (Ctrl+NVDA+arrow keys). NVDA names its voice dictionaries after the voice's name, so Stojan's voice dictionary in Serbian is not Krešimir's in Croatian.
 
 **Automatic language switching.** When "Automatic language switching (when supported)" is turned on in NVDA's speech settings, Laprdus speaks text marked as Croatian, Serbian, Bosnian or Slovenian in that language, with the same voice; where that voice doesn't speak the language (a Slovenian text with Josip), Zvonko speaks that text. It speaks text in any other language in the language you chose. The voice you chose never changes.
 
@@ -429,7 +429,7 @@ Speech rate determines how fast Laprdus speaks text. The range is 0.5 (half spee
 - **1.5** - Moderately fast, for experienced users
 - **2.0** - Fast, for advanced users
 
-Note: In the NVDA add-on, the "Rate boost" option makes every position of the rate slider three times faster, as in other synthesizers; Josip, Vlado and the voices derived from them stop at four times the normal rate.
+Note: In the NVDA add-on, the "Rate boost" option makes every position of the rate slider three times faster, as in other synthesizers; Josip and the voices derived from him stop at four times the normal rate.
 
 **The Laprdus rate and the screen reader's rate.** The rate in the Laprdus settings is the voice's normal rate, and the screen reader or app (TalkBack, VoiceOver, NVDA, programs that use SAPI5, Speech Dispatcher) sets its own rate relative to it. While the screen reader speaks at its normal rate, Laprdus speaks at exactly the rate in its settings; a screen reader running twice as fast gives twice that rate. That's why both the rate slider in Laprdus and the slider in the screen reader speed up and slow down the speech. The "Force Laprdus speech rate" switch ("Force Laprdus speech speed for all applications" in the Windows Configurator) ignores the rate the screen reader or app asks for, so Laprdus speaks at the rate in its settings alone. [Acceleration](#46-inflection) then multiplies that rate.
 
@@ -497,7 +497,7 @@ Inflection is the natural change in pitch that follows punctuation:
 A slider sets the amount of inflection, and the on/off switch from version 1.0 is gone: for monotone speech, set the slider to 0%. Two settings apply to all voices:
 
 - **Inflection level** (0-100%) sets the size of all pitch movements: 0% is monotone speech, 50% the natural melody, and 100% doubles every movement.
-- **Acceleration** (0.5-3) multiplies the speech rate, so the rate slider in the screen reader or system reaches a higher (or lower) top rate. Josip, Vlado and the voices derived from them stop at four times the normal rate; Zvonko, Stojan and Mirsad go up to eight times.
+- **Acceleration** (0.5-3) multiplies the speech rate, so the rate slider in the screen reader or system reaches a higher (or lower) top rate. Josip and the voices derived from him stop at four times the normal rate; Zvonko, Stojan and Mirsad go up to eight times.
 
 In NVDA, NVDA's Inflection slider in the voice settings sets the inflection level: 50 is the natural melody, 0 is monotone speech, and at 100 every movement is doubled. The inflection from the Configurator isn't used in that case. Acceleration isn't used in NVDA; you reach higher rates with NVDA's Rate boost.
 
@@ -1275,7 +1275,7 @@ Common errors in the JSON format:
 
 ### 5.11 Accent dictionary (accents.json)
 
-The formant voices (Zvonko, Stojan, Mirsad and the singing voices) work out the position of the stress and the length and tone of every word themselves: first from accent marks in the text, then from the built-in lexicon, then by rules for endings and word types (loanwords and derived words with a long last stem syllable, prefixed verbs, verbs in -ovati), and if nothing matches, the stress goes on the first syllable. You can correct a word that comes out wrong in the accent dictionary, and not just one of its forms: an entry can cover a whole stem, a list of forms or a whole verb with all its persons and tenses. The recorded voices (Josip, Vlado and the derived voices) determine stress the same way and use the same dictionary; the dictionary applies to the selected language, whichever voice is speaking.
+The formant voices (Zvonko, Stojan, Mirsad and the singing voices) work out the position of the stress and the length and tone of every word themselves: first from accent marks in the text, then from the built-in lexicon, then by rules for endings and word types (loanwords and derived words with a long last stem syllable, prefixed verbs, verbs in -ovati), and if nothing matches, the stress goes on the first syllable. You can correct a word that comes out wrong in the accent dictionary, and not just one of its forms: an entry can cover a whole stem, a list of forms or a whole verb with all its persons and tenses. The recorded voices (Josip and the derived voices) determine stress the same way and use the same dictionary; the dictionary applies to the selected language, whichever voice is speaking.
 
 The `accents.json` file is next to the other dictionaries (`%APPDATA%\Laprdus` on Windows, `~/.config/Laprdus` on Linux) and is loaded with them when user dictionaries are on. It's loaded once, at startup and when the file changes, so it doesn't slow speech down at all.
 
@@ -1327,15 +1327,14 @@ laprdus -v zvonko "kontrola, signala, uredio"
 
 ### 6.1 Available voices
 
-Laprdus includes eighteen voices - two base, three derived, three formant and ten singing. **A voice speaks the languages it has a name in.** The formant voices Zvonko, Stojan and Mirsad speak all four languages and have a name of their own in each (the "Languages and names" column), the singing voices speak all four under the same names, and the base and derived voices speak Croatian, Serbian and Bosnian; where a voice is asked for a language it doesn't speak (a Slovenian text with Josip), Zvonko speaks that text. The voice determines only the sound; the language (Croatian, Serbian, Bosnian or Slovenian) determines the pronunciation rules, the accent dictionary, the number words (*tisuća* / *hiljada* / *tisoč*) and the letter names when spelling, and you choose it separately from the voice, in a different way on each platform (see [6.3](#63-choosing-a-voice)). *Native language* in the table is the language a voice speaks when nothing else is requested. **The default voice is Zvonko**, on all platforms and for all languages. The voice ID (in the ID column) is the same in every language and is written without diacritics on purpose, so that voices register safely on every platform; IDs from earlier versions (`djed`, `klapa`, `pjevac`, `pevac`, `solist`) still work in saved settings and scripts.
+Laprdus includes seventeen voices - one base, three derived, three formant and ten singing. **A voice speaks the languages it has a name in.** The formant voices Zvonko, Stojan and Mirsad speak all four languages and have a name of their own in each (the "Languages and names" column), the singing voices speak all four under the same names, and the base and derived voices speak Croatian, Serbian and Bosnian; where a voice is asked for a language it doesn't speak (a Slovenian text with Josip), Zvonko speaks that text. The voice determines only the sound; the language (Croatian, Serbian, Bosnian or Slovenian) determines the pronunciation rules, the accent dictionary, the number words (*tisuća* / *hiljada* / *tisoč*) and the letter names when spelling, and you choose it separately from the voice, in a different way on each platform (see [6.3](#63-choosing-a-voice)). *Native language* in the table is the language a voice speaks when nothing else is requested. **The default voice is Zvonko**, on all platforms and for all languages. The voice ID (in the ID column) is the same in every language and is written without diacritics on purpose, so that voices register safely on every platform; IDs from earlier versions (`djed`, `klapa`, `pjevac`, `pevac`, `solist`) still work in saved settings and scripts. Vlado, a voice of earlier versions, has been removed: where he was chosen (`vlado`), Josip speaks.
 
 | Voice | ID | Type | Native language | Languages and names | Description |
 |------|--------|-------|---------------|------|------|
 | **Josip** | `josip` | Base | Croatian | Croatian, Serbian, Bosnian | Male voice of normal pitch. |
-| **Vlado** | `vlado` | Base | Serbian | Croatian, Serbian, Bosnian | Male voice of normal pitch. |
 | **Detence** | `detence` | Derived | Croatian | Croatian, Serbian, Bosnian | Child's voice. Derived from the Josip voice with a raised pitch. |
 | **Baba** | `baba` | Derived | Croatian | Croatian, Serbian, Bosnian | Older female voice. Derived from the Josip voice with a slightly raised pitch. |
-| **Đedo** | `djedo` | Derived | Serbian | Croatian, Serbian, Bosnian | Older male voice. Derived from the Vlado voice with a lowered pitch. |
+| **Đedo** | `djedo` | Derived | Serbian | Croatian, Serbian, Bosnian | Older male voice. Derived from the Josip voice with a lowered pitch. |
 | **Zvonko** | `zvonko` | Formant | Croatian | Croatian *Zvonko*, Serbian *Milorad*, Bosnian *Senad*, Slovenian *Boštjan* | Male voice. Speech is generated by rule, without recordings. Default voice. |
 | **Stojan** | `stojan` | Formant | Serbian | Croatian *Krešimir*, Serbian *Stojan*, Bosnian *Enes*, Slovenian *Matjaž* | Male voice, deeper and darker. Speech is generated by rule, without recordings. |
 | **Mirsad** | `mirsad` | Formant | Bosnian | Croatian *Ante*, Serbian *Aleksandar*, Bosnian *Mirsad*, Slovenian *Jernej* | Male voice, higher and more melodic. Speech is generated by rule, without recordings. |
@@ -1352,15 +1351,15 @@ Laprdus includes eighteen voices - two base, three derived, three formant and te
 
 ### 6.2 Base and derived voices
 
-**Base voices** (Josip and Vlado) use physical phoneme recordings: real sound recordings of a speaker.
+**The base voice** (Josip) uses physical phoneme recordings: real sound recordings of a speaker.
 
-**Derived voices** (Detence, Baba, Đedo) use the same sound recordings as the base voices, but with an adjusted pitch:
+**Derived voices** (Detence, Baba, Đedo) use the same sound recordings as the base voice, but with an adjusted pitch:
 
 - **Detence** uses Josip's phonemes at a pitch of 1.5x (higher voice)
 - **Baba** uses Josip's phonemes at a pitch of 1.2x (slightly higher voice)
-- **Đedo** uses Vlado's phonemes at a pitch of 0.75x (lower voice)
+- **Đedo** uses Josip's phonemes at a pitch of 0.75x (lower voice)
 
-Base and derived voices speak Croatian, Serbian and Bosnian: Josip says *hiljada* and spells *lje* in Serbian, Vlado says *tisuća* and *elj* in Croatian. They are not meant for Slovenian: when Slovenian is chosen, Zvonko (Boštjan) speaks in their place.
+Base and derived voices speak Croatian, Serbian and Bosnian: Josip says *hiljada* and spells *lje* in Serbian, Đedo says *tisuća* and *elj* in Croatian. They are not meant for Slovenian: when Slovenian is chosen, Zvonko (Boštjan) speaks in their place.
 
 **Formant voices** (Zvonko, Stojan, Mirsad) use no recordings. Speech is computed entirely by rule, as with classic formant synthesizers: the sounds, stress and sentence intonation are worked out from the text, and then a formant synthesizer generates the audio. As a result, these voices:
 
@@ -1377,7 +1376,7 @@ If a formant voice stresses a word on the wrong syllable, you can set the stress
 
 #### Windows SAPI5
 
-SAPI5 offers each Laprdus voice once for every language it speaks, 67 voices, each named Laprdus, then the voice's name in that language and the language: Laprdus Zvonko - Croatian, Laprdus Krešimir - Croatian (Stojan), Laprdus Boštjan - Slovenian (Zvonko), Laprdus Đedo - Serbian and so on. The SAPI5 voice chooses both the voice and the language; the Laprdus Configurator has no voice selection, and its settings apply to all of them. The default voice is Zvonko.
+SAPI5 offers each Laprdus voice once for every language it speaks, 64 voices, each named Laprdus, then the voice's name in that language and the language: Laprdus Zvonko - Croatian, Laprdus Krešimir - Croatian (Stojan), Laprdus Boštjan - Slovenian (Zvonko), Laprdus Đedo - Serbian and so on. The SAPI5 voice chooses both the voice and the language; the Laprdus Configurator has no voice selection, and its settings apply to all of them. The default voice is Zvonko.
 
 1. Open Control Panel
 2. Select "Ease of Access" > "Speech Recognition" > "Text to Speech"
@@ -1393,7 +1392,7 @@ In NVDA you choose the language and the voice separately (see [3.3](#33-nvda-set
 1. Open the NVDA menu (NVDA+N)
 2. Select Preferences > Settings > Speech
 3. In the "Language" drop-down list, select Croatian, Serbian, Bosnian or Slovenian
-4. In the "Voice" drop-down list, select the voice you want (the voices of that language: 18 in Croatian, Serbian and Bosnian, 13 in Slovenian)
+4. In the "Voice" drop-down list, select the voice you want (the voices of that language: 17 in Croatian, Serbian and Bosnian, 13 in Slovenian)
 5. Press "OK" or "Apply"
 
 **Method 2: Synth settings ring**
@@ -1413,11 +1412,11 @@ spd-say -o laprdus -L
 
 # Use a specific voice (it speaks its native language)
 spd-say -o laprdus -y Josip "Tekst na hrvatskom"
-spd-say -o laprdus -y Vlado "Tekst na srpskom"
+spd-say -o laprdus -y Đedo "Tekst na srpskom"
 
 # A voice in another language it speaks
 spd-say -o laprdus -l sr -y Zvonko "Zvonko govori srpski"
-spd-say -o laprdus -l hr -y Vlado "Vlado govori hrvatski"
+spd-say -o laprdus -l hr -y Đedo "Đedo govori hrvatski"
 spd-say -o laprdus -l bs "Zvonko govori bosanski"
 spd-say -o laprdus -l sl "Zvonko govori slovensko"
 ```
@@ -1429,7 +1428,7 @@ To make a permanent change in the Orca screen reader:
 
 #### Android
 
-Laprdus offers the system every voice under each language it speaks (67 system voices: Josip, Vlado and their voices aren't offered under Slovenian). The language requested by TalkBack or another app sets the language, and the voice stays the one selected in the app (where it doesn't speak that language, Zvonko speaks); the default is Zvonko.
+Laprdus offers the system every voice under each language it speaks (64 system voices: Josip and the voices derived from him aren't offered under Slovenian). The language requested by TalkBack or another app sets the language, and the voice stays the one selected in the app (where it doesn't speak that language, Zvonko speaks); the default is Zvonko.
 
 1. Open the Laprdus app
 2. Tap "Laprdus Settings"
