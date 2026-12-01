@@ -503,6 +503,22 @@ api! {
         get!(handle, VOICE_QUALITY_DEFAULT, |p| p.brightness)
     }
 
+    fn laprdus_set_bass(handle: LaprdusHandle, value: c_int) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
+        set!(handle, |p| p.bass = value.clamp(VOICE_QUALITY_MIN, VOICE_QUALITY_MAX))
+    }
+
+    fn laprdus_set_treble(handle: LaprdusHandle, value: c_int) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
+        set!(handle, |p| p.treble = value.clamp(VOICE_QUALITY_MIN, VOICE_QUALITY_MAX))
+    }
+
+    fn laprdus_get_bass(handle: LaprdusHandle) -> c_int = VOICE_QUALITY_DEFAULT => {
+        get!(handle, VOICE_QUALITY_DEFAULT, |p| p.bass)
+    }
+
+    fn laprdus_get_treble(handle: LaprdusHandle) -> c_int = VOICE_QUALITY_DEFAULT => {
+        get!(handle, VOICE_QUALITY_DEFAULT, |p| p.treble)
+    }
+
     fn laprdus_set_acceleration(handle: LaprdusHandle, acceleration: f32) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
         set!(handle, |p| p.acceleration = acceleration)
     }

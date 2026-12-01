@@ -96,6 +96,10 @@ Options:
                              (default: 50; formant voices)
       --brightness PERCENT   Tone 0-100 (default: 50; 0 dull, with softer s and
                              sh, 100 sharp)
+      --bass PERCENT         Bass 0-100: below 200 Hz, -12 dB at 0, +12 dB at 100
+                             (default: 50 = the sound as it is)
+      --treble PERCENT       Treble 0-100: above 4 kHz, -12 dB at 0, +12 dB at 100
+                             (default: 50 = the sound as it is)
   -d, --numbers-digits       Speak numbers as digits (jedan-dva-tri)
   -s, --spell                Spell the text character by character
   -S, --spelling-speed PERCENT
@@ -224,7 +228,7 @@ fn list_voices() -> String {
 }
 
 /// The options with their short letters; `true`: takes a value.
-const OPTIONS: [(&str, char, bool); 28] = [
+const OPTIONS: [(&str, char, bool); 30] = [
     ("voice", 'v', true),
     ("language", 'L', true),
     ("speech-rate", 'r', true),
@@ -237,6 +241,8 @@ const OPTIONS: [(&str, char, bool); 28] = [
     ("breathiness", '2', true),
     ("roughness", '3', true),
     ("brightness", '4', true),
+    ("bass", '5', true),
+    ("treble", '6', true),
     ("numbers-digits", 'd', false),
     ("spell", 's', false),
     ("spelling-speed", 'S', true),
@@ -336,6 +342,8 @@ fn parse(arguments: &[String], settings: Option<&UserSettings>) -> Result<Comman
             '2' => params.breathiness = number::<i32>(&value, letter)?.clamp(0, 100),
             '3' => params.roughness = number::<i32>(&value, letter)?.clamp(0, 100),
             '4' => params.brightness = number::<i32>(&value, letter)?.clamp(0, 100),
+            '5' => params.bass = number::<i32>(&value, letter)?.clamp(0, 100),
+            '6' => params.treble = number::<i32>(&value, letter)?.clamp(0, 100),
             'd' => params.number_mode = NumberMode::DigitByDigit,
             's' => options.spell = true,
             'S' => params.spelling_speed = number::<i32>(&value, letter)?.clamp(0, 100),
@@ -432,6 +440,7 @@ fn speak(mut options: Options, config: Option<&UserConfig>) -> Result<(), String
             "Voice quality: head size {}, breathiness {}, roughness {}, brightness {}",
             params.head_size, params.breathiness, params.roughness, params.brightness
         );
+        println!("Bass: {}, treble: {}", params.bass, params.treble);
         println!("Text length: {} characters", options.text.chars().count());
     }
 
