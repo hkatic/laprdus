@@ -1173,3 +1173,56 @@ fn the_number_of_a_format_name_is_never_an_ordinal() {
         }
     }
 }
+
+/// The scale words of each language, and the form a group that ends in one
+/// asks of them: the singular above the thousand in Croatian, Serbian and
+/// Bosnian (dvadeset jedan milijun), the genitive plural of a compound in
+/// Slovenian (enaindvajset milijonov) and of every number that ends in one
+/// in Polish (dwadzieścia jeden milionów)
+#[test]
+fn the_scale_words_of_each_language() {
+    for (language, rows) in [
+        (
+            Language::Croatian,
+            &[
+                ("1000", "tisuću"),
+                ("21000", "dvadeset jedna tisuća"),
+                ("21000000", "dvadeset jedan milijun"),
+                ("1000000000000", "bilijun"),
+                ("1000000000000000000000000", "kvadrilijun"),
+            ][..],
+        ),
+        (
+            Language::Serbian,
+            &[("1000", "hiljadu"), ("21000", "dvadeset jedna hiljada"), ("21000000", "dvadeset jedan milion")][..],
+        ),
+        (
+            Language::Bosnian,
+            &[("1000", "hiljadu"), ("21000", "dvadeset jedna hiljada"), ("21000000", "dvadeset jedan milion")][..],
+        ),
+        (
+            Language::Slovenian,
+            &[
+                ("1000", "tisoč"),
+                ("21000", "enaindvajset tisoč"),
+                ("21000000", "enaindvajset milijonov"),
+                ("1000000000000", "bilijon"),
+            ][..],
+        ),
+        (
+            Language::Polish,
+            &[
+                ("1000", "tysiąc"),
+                ("21000", "dwadzieścia jeden tysięcy"),
+                ("21000000", "dwadzieścia jeden milionów"),
+                ("1000000000000", "bilion"),
+                ("1000000000000000000000000", "kwadrylion"),
+            ][..],
+        ),
+    ] {
+        let reader = NumberReader::new(language);
+        for &(number, words) in rows {
+            assert_eq!(reader.number_to_words(number), words, "{language:?} {number}");
+        }
+    }
+}

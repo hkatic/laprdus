@@ -12,6 +12,7 @@
 //! letters only, as the dictionaries written for the C++ engine expect.
 
 use super::{entries, read};
+use crate::language::Language;
 use regex::bytes::{Regex, RegexBuilder};
 use serde_json::Value;
 use std::path::Path;
@@ -26,6 +27,12 @@ pub struct DictionaryEntry {
     pub case_sensitive: bool,
     /// Match whole words only.
     pub whole_word: bool,
+    /// The languages the entry is for (`"languages": ["hr", "sr"]`); `None`,
+    /// an entry without the key, is for every language. The bundled entries
+    /// respell words for the letters of Croatian, Serbian, Bosnian and
+    /// Slovenian (Fejzbuk, Ze Ge) and are for those four; a user's entries
+    /// are for every language unless they say otherwise.
+    pub languages: Option<Vec<Language>>,
 }
 
 #[derive(Clone, Debug)]
@@ -70,6 +77,13 @@ fn replacement(phoneme: &str) -> Vec<u8> {
         }
     }
     out.into_bytes()
+}
+
+impl DictionaryEntry {
+    /// Whether the entry is used while the language is spoken.
+    pub fn is_for(&self, language: Language) -> bool {
+        self.languages.as_ref().is_none_or(|languages| languages.contains(&language))
+    }
 }
 
 impl Rule {
@@ -182,11 +196,17 @@ impl PronunciationDictionary {
         for entry in entries(json) {
             let field = |key| entry.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
             let flag = |key, default| entry.get(key).and_then(Value::as_bool).unwrap_or(default);
+            // A tag that names no language is left out
+            let languages = entry
+                .get("languages")
+                .and_then(Value::as_array)
+                .map(|tags| tags.iter().filter_map(Value::as_str).filter_map(Language::parse).collect());
             self.add(DictionaryEntry {
                 grapheme: field("grapheme"),
                 phoneme: field("phoneme"),
                 case_sensitive: flag("caseSensitive", false),
                 whole_word: flag("wholeWord", true),
+                languages,
             });
         }
         !self.rules.is_empty()
@@ -209,10 +229,23 @@ impl PronunciationDictionary {
 
     /// The text with every entry's replacement made.
     pub fn apply(&self, text: &str) -> String {
+        self.apply_where(text, |_| true)
+    }
+
+    /// The text with the replacements of the entries for the language made.
+    pub fn apply_in(&self, text: &str, language: Language) -> String {
+        self.apply_where(text, |entry| entry.is_for(language))
+    }
+
+    fn apply_where(&self, text: &str, used: impl Fn(&DictionaryEntry) -> bool) -> String {
         if self.rules.is_empty() || text.is_empty() {
             return text.to_owned();
         }
-        let replaced = self.rules.iter().fold(text.as_bytes().to_vec(), |text, rule| rule.apply(text));
+        let replaced = self
+            .rules
+            .iter()
+            .filter(|rule| used(&rule.entry))
+            .fold(text.as_bytes().to_vec(), |text, rule| rule.apply(text));
         String::from_utf8(replaced).unwrap_or_else(|error| String::from_utf8_lossy(error.as_bytes()).into_owned())
     }
 
@@ -286,5 +319,21 @@ mod tests {
     #[test]
     fn replacement_syntax() {
         assert_eq!(replacement("a$1b $& $$ $x"), b"a${1}b ${0} $$ $$x");
+    }
+
+    /// An entry for some languages is used only while one of them is
+    /// spoken; one without the key in every language
+    #[test]
+    fn an_entry_for_some_languages_is_used_only_in_them() {
+        let d = dictionary(
+            r#"{"grapheme": "ZG", "phoneme": "Ze Ge", "languages": ["hr", "sr", "bs", "sl", "xx"]},
+               {"grapheme": "NVDA", "phoneme": "en fau de a"}"#,
+        );
+        assert_eq!(d.apply_in("ZG NVDA", Language::Croatian), "Ze Ge en fau de a");
+        assert_eq!(d.apply_in("ZG NVDA", Language::Slovenian), "Ze Ge en fau de a");
+        assert_eq!(d.apply_in("ZG NVDA", Language::Polish), "ZG en fau de a");
+        assert_eq!(d.apply("ZG"), "Ze Ge");
+        let none = dictionary(r#"{"grapheme": "ZG", "phoneme": "Ze Ge", "languages": []}"#);
+        assert_eq!(none.apply_in("ZG", Language::Croatian), "ZG");
     }
 }

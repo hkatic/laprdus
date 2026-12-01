@@ -30,8 +30,17 @@ pub(crate) struct Numerals {
     pub(crate) million: [&'static str; 4],
     /// The endings of milijarda, bilijarda ...
     pub(crate) milliard: [&'static str; 4],
+    /// The scale words above the thousand, from the million up: the prefix
+    /// of each before the endings of `million` or `milliard`, and whether it
+    /// takes those of `milliard` (mi-lijun, mi-lijarda, bi-lijun ...).
+    pub(crate) scales: &'static [(&'static str, bool)],
     /// tisuća and hiljada are feminine, tisoč masculine (en tisoč, dva tisoč).
     pub(crate) feminine_thousand: bool,
+    /// A group that ends in 1 and is not 1 itself takes the genitive plural
+    /// of every scale word, as it does of the thousand (Polish dwadzieścia
+    /// jeden milionów); otherwise the singular of the words above the
+    /// thousand (dvadeset jedan milijun).
+    pub(crate) plural_after_compound_one: bool,
     /// The ones stand before the tens, as one word: enaindvajset.
     pub(crate) ones_first: bool,
     pub(crate) scale_agreement: ScaleAgreement,
@@ -50,9 +59,10 @@ pub(crate) enum ScaleAgreement {
     UpToFour([[&'static str; 3]; 4]),
 }
 
-/// The scale words above the thousand: the prefix, and whether the word is
-/// one in -ilijarda (feminine) or in -ilijun.
-const SCALES: [(&str, bool); 18] = [
+/// The scale words above the thousand of Croatian, Serbian, Bosnian and
+/// Slovenian: the prefix, and whether the word is one in -ilijarda
+/// (feminine) or in -ilijun.
+pub(crate) const SOUTH_SLAVIC_SCALES: &[(&str, bool)] = &[
     ("mi", false),
     ("mi", true),
     ("bi", false),
@@ -123,7 +133,7 @@ impl Numerals {
             b'3' | b'4' => 2,
             _ => 3,
         };
-        match scale.checked_sub(1).map(|above| SCALES.get(above)) {
+        match scale.checked_sub(1).map(|above| self.scales.get(above)) {
             None => self.thousand[form].to_owned(),
             Some(Some(&(prefix, milliard))) => {
                 format!("{prefix}{}", if milliard { self.milliard[form] } else { self.million[form] })
@@ -137,7 +147,7 @@ impl Numerals {
     fn is_feminine_scale(&self, scale: usize) -> bool {
         match scale.checked_sub(1) {
             None => self.feminine_thousand,
-            Some(above) => SCALES.get(above).is_some_and(|&(_, milliard)| milliard),
+            Some(above) => self.scales.get(above).is_some_and(|&(_, milliard)| milliard),
         }
     }
 }
@@ -238,9 +248,11 @@ impl NumberReader {
                 // the nominative "tisuća", spelled like the genitive plural
                 // ('1' gives the accusative "tisuću" used for 1000 itself).
                 // Where the ones stand first: enaindvajset milijonov,
-                // dvainštirideset milijard.
-                let genitive_plural =
-                    is_teen || (!is_one && last == b'1' && groups_from_end == 1) || (compounds && !ones_alone);
+                // dvainštirideset milijard. In Polish every scale word:
+                // dwadzieścia jeden milionów.
+                let compound_one =
+                    !is_one && last == b'1' && (groups_from_end == 1 || numerals.plural_after_compound_one);
+                let genitive_plural = is_teen || compound_one || (compounds && !ones_alone);
                 let suffix = numerals.scale(groups_from_end - 1, if genitive_plural { b'0' } else { last });
                 if !suffix.is_empty() {
                     if !result.is_empty() {

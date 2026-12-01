@@ -478,13 +478,14 @@ impl Engine {
                 [Some(&self.user_emoji), of_language, Some(&self.emoji)].into_iter().flatten().collect();
             text = replace_emojis(&text, &layers);
         }
+        // The entries for the language spoken (`DictionaryEntry::languages`)
         if !self.dictionary.is_empty() {
-            text = self.dictionary.apply(&text);
+            text = self.dictionary.apply_in(&text, self.language);
         }
         // The rules apply one after another, so this is one list of the
         // bundled entries followed by the user's
         if !self.user_dictionary.is_empty() {
-            text = self.user_dictionary.apply(&text);
+            text = self.user_dictionary.apply_in(&text, self.language);
         }
         match self.params.number_mode {
             NumberMode::WholeNumbers => self.numbers.convert_numbers(&text),
@@ -678,6 +679,7 @@ impl Engine {
             phoneme: phoneme.to_owned(),
             case_sensitive,
             whole_word,
+            languages: None,
         });
     }
 

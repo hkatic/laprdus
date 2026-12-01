@@ -132,6 +132,21 @@ fn cardinal_number_words() {
         ("5000000", "pięć milionów"),
         ("1000000000", "miliard"),
         ("2000000000", "dwa miliardy"),
+        // A number that ends in jeden takes the genitive plural of every
+        // scale word
+        ("21000000", "dwadzieścia jeden milionów"),
+        ("101000000", "sto jeden milionów"),
+        ("31000000000", "trzydzieści jeden miliardów"),
+        ("22000000", "dwadzieścia dwa miliony"),
+        ("12000000", "dwanaście milionów"),
+        // The long scale (WSJP bilion, biliard; SGJP trylion, tryliard,
+        // kwadrylion)
+        ("1000000000000", "bilion"),
+        ("3000000000000", "trzy biliony"),
+        ("1000000000000000", "biliard"),
+        ("1000000000000000000", "trylion"),
+        ("5000000000000000000000", "pięć tryliardów"),
+        ("1000000000000000000000000", "kwadrylion"),
     ] {
         assert_eq!(reader.number_to_words(number), words, "{number}");
     }

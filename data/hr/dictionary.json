@@ -7,6 +7,7 @@
             "phoneme": "Okej",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Croatian pronunciation of OK"
         },
         {
@@ -14,6 +15,7 @@
             "phoneme": "En El O",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Neidentificirani leteći objekt, read as letter names"
         },
         {
@@ -21,6 +23,7 @@
             "phoneme": "Ze Ge",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Zagreb airport/city code"
         },
         {
@@ -28,6 +31,7 @@
             "phoneme": "Be Ge",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Belgrade city code"
         },
         {
@@ -35,6 +39,7 @@
             "phoneme": "Be Ha",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Bosnia and Herzegovina country code"
         },
         {
@@ -42,6 +47,7 @@
             "phoneme": "Er Es",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Serbia country code"
         },
         {
@@ -49,6 +55,7 @@
             "phoneme": "De Em",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Direct message abbreviation"
         },
         {
@@ -56,6 +63,7 @@
             "phoneme": "Ha Er",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Croatia country code"
         },
         {
@@ -63,6 +71,7 @@
             "phoneme": "Te Ve",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Television"
         },
         {
@@ -70,6 +79,7 @@
             "phoneme": "Fejzbuk",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Social media platform"
         },
         {
@@ -77,6 +87,7 @@
             "phoneme": "Watsap",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Messaging app"
         },
         {
@@ -84,6 +95,7 @@
             "phoneme": "ČetDžipiti",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "AI chatbot"
         },
         {
@@ -91,6 +103,7 @@
             "phoneme": "SnepČet",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Social media platform"
         },
         {
@@ -98,6 +111,7 @@
             "phoneme": "Mesindžer$1",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Messaging app and Croatian case endings; first-syllable stress in the accent lexicon"
         },
         {
@@ -105,6 +119,7 @@
             "phoneme": "Vintoker$1",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Speech synthesizer and Croatian case endings; user-requested vin-TO-ker in the accent lexicon"
         },
         {
@@ -112,6 +127,7 @@
             "phoneme": "Tims",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Microsoft Teams"
         },
         {
@@ -119,6 +135,7 @@
             "phoneme": "Autluk",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Microsoft Outlook"
         },
         {
@@ -126,6 +143,7 @@
             "phoneme": "Gugl",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Technology company"
         },
         {
@@ -133,6 +151,7 @@
             "phoneme": "Majkrosoft",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Technology company"
         },
         {
@@ -140,6 +159,7 @@
             "phoneme": "Epl",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Technology company"
         },
         {
@@ -147,6 +167,7 @@
             "phoneme": "Jutjub",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Video sharing platform"
         },
         {
@@ -154,6 +175,7 @@
             "phoneme": "Džimeil",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Email service"
         },
         {
@@ -161,6 +183,7 @@
             "phoneme": "Te Te Es",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Text-to-speech abbreviation"
         },
         {
@@ -168,6 +191,7 @@
             "phoneme": "Lukaut",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Microsoft Lookout"
         },
         {
@@ -175,6 +199,7 @@
             "phoneme": "Em Es",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Microsoft abbreviation"
         },
         {
@@ -182,6 +207,7 @@
             "phoneme": "Džeminai",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Google Gemini AI"
         }
     ]

@@ -15,7 +15,10 @@ use crate::text::numbers::{Grammar, NumberReader};
 /// dziewiętnaście; dziesięć to dziewięćdziesiąt; sto, dwieście, trzysta,
 /// czterysta, pięćset to dziewięćset. The scale words are nouns: tysiąc, dwa
 /// tysiące, pięć tysięcy; milion, dwa miliony, pięć milionów; miliard, dwa
-/// miliardy, pięć miliardów. One thousand is "tysiąc", without "jeden".
+/// miliardy, pięć miliardów; a number that ends in jeden and is not one
+/// takes the genitive plural (dwadzieścia jeden tysięcy, dwadzieścia jeden
+/// milionów). One thousand is "tysiąc", one million "milion", without
+/// "jeden".
 static NUMERALS: Numerals = Numerals {
     digits: ["zero", "jeden", "dwa", "trzy", "cztery", "pięć", "sześć", "siedem", "osiem", "dziewięć"],
     two_alone: "dwa",
@@ -60,11 +63,21 @@ static NUMERALS: Numerals = Numerals {
     thousand: ["tysiąc", "tysiące", "tysiące", "tysięcy"],
     million: ["lion", "liony", "liony", "lionów"],
     milliard: ["liard", "liardy", "liardy", "liardów"],
+    scales: SCALES,
     // tysiąc, milion and miliard are masculine: nothing agrees with them
     feminine_thousand: false,
     ones_first: false,
+    plural_after_compound_one: true,
     scale_agreement: ScaleAgreement::OneAndTwo { one: "jeden", two: "dwa" },
 };
+
+/// The scale words of the long scale, a thousand times apart (WSJP: bilion
+/// "tysiąc miliardów", biliard "tysiąc bilionów"), as far as SGJP has them
+/// without a gap: milion, miliard, bilion, biliard, trylion, tryliard,
+/// kwadrylion. SGJP has kwintylion, sekstylion, septylion and oktylion but
+/// no kwadryliard, the word of 10^27, so the list ends at 10^24.
+const SCALES: &[(&str, bool)] =
+    &[("mi", false), ("mi", true), ("bi", false), ("bi", true), ("try", false), ("try", true), ("kwadry", false)];
 
 /// The nouns of %, €, $ and °: procent and euro do not change after a number
 /// (Wielki słownik poprawnej polszczyzny PWN: dwa procent, pięć procent; euro
