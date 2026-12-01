@@ -3422,6 +3422,28 @@ fn slovenian_names_its_emoji_from_emoji_sl_json() {
     assert!(speaker.say("\u{1F600}") == bare.say("režeči obraz"));
 }
 
+/// Polish names its emoji from emoji_pl.json (the Unicode CLDR's names for
+/// pl), spells punctuation by its Polish names, and leaves the bundled
+/// Croatian respellings to the four languages they are for
+#[test]
+fn polish_names_its_emoji_and_spells_its_marks() {
+    let path = dictionary_or("LAPRDUS_EMOJI", "emoji.json");
+    let (mut speaker, mut bare) = (Speaker::empty(), Speaker::empty());
+    assert!(speaker.load_emoji_dictionary_file(&path));
+    speaker.set_emoji_enabled(true);
+    assert!(speaker.set_language("pl"));
+    assert!(bare.set_language("pl"));
+    assert!(speaker.say("\u{1F600}") == bare.say("szeroko uśmiechnięta twarz"));
+    // Punctuation spelled by its Polish names
+    assert!(speaker.spell(".") == bare.say("kropka"));
+    assert!(speaker.spell("?") == bare.say("pytajnik"));
+    // The bundled entries are not Polish: ZG is no Ze Ge
+    let mut dictionary = Speaker::empty();
+    assert!(dictionary.dictionary().load_file(&dictionary_or("LAPRDUS_DICTIONARY", "internal.json")));
+    assert!(dictionary.set_language("pl"));
+    assert!(dictionary.say("ZG") == bare.say("ZG"));
+}
+
 /// Bundled OK and NLO replacements are case insensitive whole words
 #[test]
 fn bundled_ok_and_nlo_replacements_are_case_insensitive_whole_words() {

@@ -581,6 +581,23 @@ fn abbreviations_and_roman_numerals() {
     assert_eq!(phones(&frontend, "AIDS"), "'ajts");
 }
 
+/// The names of the letters (SGJP; RJP 7.1; PWN 2012) and of the marks
+/// when spelled (RJP; NVDA's Polish symbol table)
+#[test]
+fn the_names_of_letters_and_marks() {
+    use super::words::{letter_name, spelled_name};
+    for (letter, name) in
+        [("v", "fau"), ("w", "wu"), ("y", "igrek"), ("j", "jot"), ("ż", "żet"), ("ź", "ziet"), ("ó", "o kreskowane")]
+    {
+        assert_eq!(letter_name(&chars(letter)), name, "{letter}");
+    }
+    for (mark, name) in
+        [(".", "kropka"), (",", "przecinek"), ("-", "łącznik"), ("/", "ukośnik"), ("@", "małpa"), ("7", "siedem")]
+    {
+        assert_eq!(spelled_name(mark), Some(name), "{mark}");
+    }
+}
+
 /// The phones of a clause as text: words apart, ' before a stressed nucleus.
 fn phones_of(utterance: &Utterance) -> String {
     const NAMES: [&str; Ph::COUNT] = [

@@ -8,7 +8,11 @@
 use crate::text::frontend::letters::{eq, is_one_of};
 
 /// The names of the letters of the Polish alphabet, and of the letters of
-/// other alphabets a Polish text may hold.
+/// other alphabets a Polish text may hold: the names SGJP has as nouns (be,
+/// ce, cie, ef, gie, ha, jot, eł, eń, eś, fau, wu, iks, igrek, zet, ziet, żet;
+/// jot, zet and żet as the Rada Języka Polskiego names them, Zasady pisowni
+/// i interpunkcji polskiej 7.1, 5), ó as o kreskowane and ż as żet (the
+/// Poradnia Językowa PWN, "nazwy liter", 24.05.2012).
 const LETTER_NAMES: &[(&str, &str)] = &[
     ("a", "a"),
     ("ą", "ą"),
@@ -38,7 +42,7 @@ const LETTER_NAMES: &[(&str, &str)] = &[
     ("ś", "eś"),
     ("t", "te"),
     ("u", "u"),
-    ("v", "fał"),
+    ("v", "fau"),
     ("w", "wu"),
     ("x", "iks"),
     ("y", "igrek"),
@@ -75,18 +79,31 @@ const SYMBOLS: &[(char, &str)] = &[
     ('°', "stopni"),
 ];
 
-/// The names of the digits when spelled.
+/// The names of the digits, punctuation marks and symbols when spelled: the
+/// punctuation marks as the Rada Języka Polskiego names them (Zasady
+/// pisowni i interpunkcji polskiej: kropka, przecinek, dwukropek, średnik,
+/// wykrzyknik, pytajnik, cudzysłów, apostrof, myślnik, wielokropek, łącznik,
+/// ukośnik, nawias), the other signs as NVDA's Polish symbol table names them
+/// (NVDA 2026.3.1, pl/symbols.dic), the sign & as the conjunction it stands
+/// for.
+#[rustfmt::skip] // rows of names
 const SPELLED: &[(&str, &str)] = &[
-    ("0", "zero"),
-    ("1", "jeden"),
-    ("2", "dwa"),
-    ("3", "trzy"),
-    ("4", "cztery"),
-    ("5", "pięć"),
-    ("6", "sześć"),
-    ("7", "siedem"),
-    ("8", "osiem"),
-    ("9", "dziewięć"),
+    ("0", "zero"), ("1", "jeden"), ("2", "dwa"), ("3", "trzy"), ("4", "cztery"), ("5", "pięć"), ("6", "sześć"),
+    ("7", "siedem"), ("8", "osiem"), ("9", "dziewięć"),
+    (".", "kropka"), (",", "przecinek"), (":", "dwukropek"), (";", "średnik"), ("!", "wykrzyknik"),
+    ("?", "pytajnik"), ("\"", "cudzysłów"), ("„", "cudzysłów"), ("”", "cudzysłów"), ("“", "cudzysłów"),
+    ("«", "cudzysłów"), ("»", "cudzysłów"), ("'", "apostrof"), ("’", "apostrof"), ("‘", "apostrof"),
+    ("—", "myślnik"), ("–", "półpauza"), ("…", "wielokropek"), ("-", "łącznik"), ("/", "ukośnik"),
+    ("(", "lewy nawias"), (")", "prawy nawias"), ("[", "lewy kwadratowy"), ("]", "prawy kwadratowy"),
+    ("{", "lewy klamrowy"), ("}", "prawy klamrowy"), ("\\", "bekslesz"), ("@", "małpa"),
+    ("#", "hasz"), ("$", "dolar"), ("%", "procent"), ("‰", "promil"), ("&", "i"), ("*", "gwiazdka"),
+    ("+", "plus"), ("−", "minus"), ("=", "równa się"), ("<", "mniejsze"), (">", "większe"), ("^", "daszek"),
+    ("_", "podkreślacz"), ("`", "akcent"), ("|", "kreska pionowa"), ("~", "tylda"), ("§", "paragraf"),
+    ("°", "stopień"), ("€", "euro"), ("£", "funt"), ("¢", "cent"), ("×", "razy"), ("÷", "dzielenie"),
+    ("±", "plus minus"), ("½", "jedna druga"), ("¼", "jedna czwarta"), ("¾", "trzy czwarte"),
+    ("©", "znak praw autorskich"), ("®", "zarejestrowany"), ("™", "znak handlowy"), ("²", "kwadrat"),
+    ("³", "sześcian"), ("•", "punktor"), ("·", "kropka środkowa"), (" ", "spacja"), ("\u{a0}", "spacja"),
+    ("\t", "tab"),
 ];
 
 /// Proclitics, without a stress of their own: the one-syllable prepositions
