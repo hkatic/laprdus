@@ -52,11 +52,13 @@ fn default_data_dir() -> PathBuf {
         .unwrap_or_else(|| if cfg!(windows) { program.join("voices") } else { DATA_DIRECTORIES[0].into() })
 }
 
-/// A bundled dictionary: in the data directory (Unix) or in `dictionaries`
-/// next to the program (Windows), under either of its names.
-fn bundled_dictionary(data_dir: &Path, names: &[&str]) -> Option<PathBuf> {
-    let directories = [data_dir.to_owned(), directory_of_program().join("dictionaries")];
-    directories.iter().flat_map(|dir| names.iter().map(|name| dir.join(name))).find(|path| path.is_file())
+/// The directory of the bundled dictionaries: the data directory (Unix) or
+/// `dictionaries` next to the program (Windows), the first that has the
+/// pronunciation dictionary under either of its names.
+fn bundled_dictionaries(data_dir: &Path) -> Option<PathBuf> {
+    [data_dir.to_owned(), directory_of_program().join("dictionaries")]
+        .into_iter()
+        .find(|dir| ["internal.json", "dictionary.json"].iter().any(|name| dir.join(name).is_file()))
 }
 
 fn help(program: &str) -> String {
@@ -466,21 +468,20 @@ fn speak(mut options: Options, config: Option<&UserConfig>) -> Result<(), String
         }
     }
 
-    // The bundled dictionaries, then the user's, which extend and override them.
-    if let Some(path) = bundled_dictionary(&data_dir, &["internal.json", "dictionary.json"]) {
-        engine.dictionary().load_file(&path);
-    }
-    if let Some(path) = bundled_dictionary(&data_dir, &["spelling.json"]) {
-        engine.load_spelling_dictionary_file(&path);
-    }
-    if let Some(path) = bundled_dictionary(&data_dir, &["emoji.json"]) {
-        engine.load_emoji_dictionary_file(&path);
+    // The bundled dictionaries (each with the files of single languages next
+    // to it, internal_sl.json), then the user's, which extend and override them.
+    if let Some(directory) = bundled_dictionaries(&data_dir) {
+        engine.load_bundled_dictionaries(&directory);
     }
     // As every platform loads them: pronunciation, spelling, emoji and the
     // accent lexicon (word stress, length, tone), unless switched off.
     if let Some(config) = config {
         engine.load_user_dictionaries(config);
-        if options.verbose && config.settings.user_dictionaries_enabled && config.exists(UserConfig::ACCENTS) {
+        let accents = UserConfig::dictionary_files().into_iter().filter(|name| name.starts_with("accents"));
+        if options.verbose
+            && config.settings.user_dictionaries_enabled
+            && accents.into_iter().any(|name| config.exists(&name))
+        {
             eprintln!("Accent lexicon: {}", engine.accent_lexicon_report());
         }
     }

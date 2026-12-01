@@ -59,9 +59,9 @@ fn volume_of(volume: i32) -> f32 {
 /// them: pronunciation, spelling, and the emoji names with the Slovenian
 /// ones next to them (`emoji_sl.json`, found by the engine).
 fn load_bundled_dictionaries(engine: &mut Engine, data_dir: &Path) {
-    engine.dictionary().load_file(&data_dir.join("internal.json"));
-    engine.load_spelling_dictionary_file(&data_dir.join("spelling.json"));
-    engine.load_emoji_dictionary_file(&data_dir.join("emoji.json"));
+    // internal.json, spelling.json, emoji.json and the files of single
+    // languages next to them (emoji_sl.json)
+    engine.load_bundled_dictionaries(data_dir);
 }
 
 /// The text of a message to speak. Speech Dispatcher wraps a text message in

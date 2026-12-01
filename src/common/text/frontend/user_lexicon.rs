@@ -91,21 +91,63 @@ impl UserLexicon {
 
     /// Parses the JSON content. Never fails: bad entries are counted.
     pub fn parse(json: &str) -> (Arc<UserLexicon>, Report) {
+        Self::parse_files(&[("accents.json", json, None)])
+    }
+
+    /// Parses the files of the lexicon: `(name, content, language)`, the file
+    /// for every language first, then the files of single languages
+    /// (`accents_sl.json`, 2026-12-01), whose entries are of that language
+    /// without saying so; an entry of such a file that names another
+    /// language is rejected. A language's own file wins over the file for
+    /// every language: its words are taken last (the front ends keep the last
+    /// of a spelling) and its verbs first (the first verb that fits a word is
+    /// used). Never fails: bad entries are counted, and the reason for the
+    /// first one names its file when that is a language's.
+    pub fn parse_files(files: &[(&str, &str, Option<Language>)]) -> (Arc<UserLexicon>, Report) {
         let mut lexicon = UserLexicon::default();
         let mut report = Report::default();
+        let mut verbs_by_file = Vec::new();
+        for &(name, json, implied) in files {
+            let before = report.first_error.is_empty();
+            let mut verbs = Vec::new();
+            Self::parse_into(&mut lexicon, &mut verbs, &mut report, json, implied);
+            if before && !report.first_error.is_empty() && implied.is_some() {
+                report.first_error = format!("{name}: {}", report.first_error);
+            }
+            verbs_by_file.push(verbs);
+        }
+        lexicon.verbs = verbs_by_file.into_iter().rev().flatten().collect();
+        (Arc::new(lexicon), report)
+    }
 
+    fn parse_into(
+        lexicon: &mut UserLexicon,
+        verbs: &mut Vec<VerbEntry>,
+        report: &mut Report,
+        json: &str,
+        implied: Option<Language>,
+    ) {
         for object in json_entries(json.as_bytes()) {
-            let language = json_string(object, "language");
-            let languages = match language.as_str() {
-                "" => 0,
-                "hr" => language_bit(Language::Croatian),
-                "sr" => language_bit(Language::Serbian),
-                "bs" => language_bit(Language::Bosnian),
-                "sl" => language_bit(Language::Slovenian),
-                _ => {
-                    report.reject(&language, "unknown language (hr, sr, bs, sl)");
+            let mut language = json_string(object, "language");
+            if let Some(implied) = implied {
+                if language.is_empty() {
+                    language = implied.short_code().to_owned();
+                } else if language != implied.short_code() {
+                    report.reject(
+                        &language,
+                        &format!("an entry for another language in the file of {}", implied.short_code()),
+                    );
                     continue;
                 }
+            }
+            let languages = if language.is_empty() {
+                0
+            } else if let Some(&known) = Language::ALL.iter().find(|known| known.short_code() == language) {
+                language_bit(known)
+            } else {
+                let codes: Vec<&str> = Language::ALL.iter().map(|known| known.short_code()).collect();
+                report.reject(&language, &format!("unknown language ({})", codes.join(", ")));
+                continue;
             };
             let word = json_string(object, "word");
             let verb = json_string(object, "verb");
@@ -174,9 +216,9 @@ impl UserLexicon {
                 let first = checks.next().unwrap_or(Err("no language for the entry"));
                 match first.or_else(|why| if checks.any(|check| check.is_ok()) { Ok(()) } else { Err(why) }) {
                     Err(why) => report.reject(&verb, why),
-                    Ok(()) if lexicon.verbs.len() >= Self::MAX_VERBS => report.reject(&verb, "too many verbs"),
+                    Ok(()) if report.verbs >= Self::MAX_VERBS => report.reject(&verb, "too many verbs"),
                     Ok(()) => {
-                        lexicon.verbs.push(VerbEntry { text, languages });
+                        verbs.push(VerbEntry { text, languages });
                         report.verbs += 1;
                     }
                 }
@@ -189,7 +231,6 @@ impl UserLexicon {
                 report.reject(&shown, "neither word nor verb");
             }
         }
-        (Arc::new(lexicon), report)
     }
 
     pub fn is_empty(&self) -> bool {

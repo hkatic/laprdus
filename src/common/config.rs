@@ -1,7 +1,10 @@
 //! The user's settings and dictionaries on desktop systems: `settings.json`,
-//! `user.json`, `spelling.json`, `emoji.json` and `accents.json` in
-//! `%APPDATA%\Laprdus` (Windows) or `~/.config/Laprdus`.
+//! `user.json`, `spelling.json`, `emoji.json` and `accents.json`, and the
+//! dictionaries of single languages (`user_sl.json`, `accents_hr.json`; since
+//! 2026-12-01), in `%APPDATA%\Laprdus` (Windows) or `~/.config/Laprdus`.
 
+use crate::dictionary::{Kind, language_file};
+use crate::language::Language;
 use crate::params::{
     ACCELERATION_DEFAULT, FORMANT_SPEED_MAX, FORMANT_SPEED_MIN, FORMANT_USER_PITCH_MAX, FORMANT_USER_PITCH_MIN,
     INFLECTION_LEVEL_DEFAULT, NumberMode, PauseSettings, SPELLING_SPEED_DEFAULT, SPELLING_SPEED_MAX,
@@ -250,7 +253,7 @@ const SETTINGS_TEMPLATE: &str = r#"{
         "force.speed": "Use Laprdus speed setting instead of system/SAPI5 (true/false)",
         "force.pitch": "Use Laprdus pitch setting instead of system/SAPI5 (true/false)",
         "force.volume": "Use Laprdus volume setting instead of system/SAPI5 (true/false)",
-        "dictionaries.user_enabled": "Apply user dictionaries (user.json, spelling.json, emoji.json, accents.json) during synthesis (true/false)"
+        "dictionaries.user_enabled": "Apply user dictionaries (user.json, spelling.json, emoji.json, accents.json, and those of one language: user_hr.json, accents_sl.json ...) during synthesis (true/false)"
     },
 
     "voice": {
@@ -312,9 +315,30 @@ impl UserConfig {
     pub const SPELLING: &'static str = "spelling.json";
     pub const EMOJI: &'static str = "emoji.json";
     pub const ACCENTS: &'static str = "accents.json";
-    /// Every file of the configuration, in the order of
-    /// [`modified_times`](Self::modified_times).
+    /// The settings and the dictionaries for every language; each
+    /// dictionary may also have files of single languages
+    /// ([`dictionary_files`](Self::dictionary_files)).
     pub const FILES: [&'static str; 5] = [Self::SETTINGS, Self::DICTIONARY, Self::SPELLING, Self::EMOJI, Self::ACCENTS];
+
+    /// The names of every dictionary file the engine reads from the
+    /// configuration directory: each kind for every language and for each
+    /// language (`user.json`, `user_hr.json` ... `accents_sl.json`).
+    pub fn dictionary_files() -> Vec<String> {
+        Kind::ALL
+            .into_iter()
+            .flat_map(|kind| {
+                std::iter::once(None)
+                    .chain(Language::ALL.map(Some))
+                    .map(move |language| language_file(kind.user_file(), language))
+            })
+            .collect()
+    }
+
+    /// `settings.json` and every dictionary file, in the order of
+    /// [`modified_times`](Self::modified_times).
+    pub fn files() -> Vec<String> {
+        std::iter::once(Self::SETTINGS.to_owned()).chain(Self::dictionary_files()).collect()
+    }
 
     pub fn new() -> Self {
         Self { dir: Self::directory(), settings: UserSettings::default() }
@@ -325,14 +349,17 @@ impl UserConfig {
         Self { dir: Some(dir.into()), settings: UserSettings::default() }
     }
 
-    /// When each of [`FILES`](Self::FILES) was last changed; `None` for one
+    /// When each of [`files`](Self::files) was last changed; `None` for one
     /// that is not there. A host compares them to see that the user changed
-    /// the settings or a dictionary.
-    pub fn modified_times(&self) -> [Option<SystemTime>; 5] {
-        Self::FILES.map(|name| {
-            let path = self.path(name)?;
-            std::fs::metadata(path).and_then(|file| file.modified()).ok()
-        })
+    /// the settings or a dictionary, or added or removed one.
+    pub fn modified_times(&self) -> Vec<Option<SystemTime>> {
+        Self::files()
+            .iter()
+            .map(|name| {
+                let path = self.path(name)?;
+                std::fs::metadata(path).and_then(|file| file.modified()).ok()
+            })
+            .collect()
     }
 
     /// The configuration directory of the system: `%APPDATA%\Laprdus` on

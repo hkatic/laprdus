@@ -7,8 +7,11 @@
 //!   (`data/hr/Josip/*.wav` becomes `Josip.bin`);
 //! - `data/dictionary/`: `internal.json` (the pronunciation dictionary),
 //!   `spelling.json` and `emoji.json` of Croatian, the base language whose
-//!   dictionaries serve Serbian and Bosnian too, and `emoji_<code>.json` of
-//!   each other language that has emoji names of its own.
+//!   dictionaries are those for every language, and the dictionaries of
+//!   each other language that has its own (`data/<code>/dictionary.json`,
+//!   `spelling.json`, `emoji.json`) as `internal_<code>.json`,
+//!   `spelling_<code>.json` and `emoji_<code>.json`, which the engine uses
+//!   while that language is spoken (`Engine::load_bundled_dictionaries()`).
 //!
 //! Both folders are build products and are not checked in. Whatever else
 //! is in them (the `Vlado.bin` of a build before 2026-12-01, the dictionary
@@ -33,6 +36,7 @@
 mod install;
 
 use laprdus::concatenative::voice_data::pack;
+use laprdus::dictionary::language_file;
 use laprdus::language::Language;
 use std::error::Error;
 use std::path::{Path, PathBuf};
@@ -87,16 +91,15 @@ fn data(key: &[u8]) -> Outcome {
             written.insert(voices.join(format!("{name}.bin")));
             println!("data/voices/{name}.bin: {} bytes", file.len());
         }
-        let copies: &[(&str, String)] = if language == BASE {
-            &[
-                ("dictionary.json", "internal.json".into()),
-                ("spelling.json", "spelling.json".into()),
-                ("emoji.json", "emoji.json".into()),
-            ]
-        } else {
-            &[("emoji.json", format!("emoji_{}.json", language.short_code()))]
-        };
-        for (from, to) in copies {
+        // The base language's are the dictionaries for every language; any
+        // other language's are its own (internal_sl.json, emoji_sl.json)
+        let own = (language != BASE).then_some(language);
+        let copies = [
+            ("dictionary.json", language_file("internal.json", own)),
+            ("spelling.json", language_file("spelling.json", own)),
+            ("emoji.json", language_file("emoji.json", own)),
+        ];
+        for (from, to) in &copies {
             let from = source.join(from);
             if from.is_file() {
                 fs::copy(&from, dictionaries.join(to))?;

@@ -190,10 +190,14 @@ programFiles = [
 # add-on's folder is never packed in its place. `scons pot` and `scons -c`
 # need none of them.
 voiceFiles = [(f"data/voices/{name}", voicesDir / name, "cargo xtask data") for name in ("Josip.bin",)]
-dictFiles = [
-	(f"data/dictionary/{name}", dictsDir / name, "cargo xtask data")
-	for name in ("internal.json", "spelling.json", "emoji.json", "emoji_sl.json")
-]
+# The dictionaries for every language are required; those of single
+# languages (internal_sl.json, emoji_sl.json) are whatever `cargo xtask data`
+# staged.
+dictNames = ["internal.json", "spelling.json", "emoji.json"]
+dictNames += sorted(
+	path.name for path in (repoRoot / "data/dictionary").glob("*_*.json") if path.name not in dictNames
+)
+dictFiles = [(f"data/dictionary/{name}", dictsDir / name, "cargo xtask data") for name in dictNames]
 legacyFiles = [synthDriverDir / destFile for srcFile, destFile, step in programFiles if "legacy" in srcFile]
 inputs = [(srcFile, synthDriverDir / destFile, step) for srcFile, destFile, step in programFiles] + voiceFiles + dictFiles
 if not env["legacy"]:
