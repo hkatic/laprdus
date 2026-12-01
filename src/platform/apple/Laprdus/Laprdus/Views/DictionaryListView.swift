@@ -1,5 +1,6 @@
 // DictionaryListView.swift - Dictionaries tab: dictionary selection and
-// entry management (main/spelling/emoji/accents).
+// entry management (main/spelling/emoji/accents), for every language or for
+// one (user.json or user_sl.json and so on).
 
 import SwiftUI
 
@@ -7,6 +8,9 @@ struct DictionaryListView: View {
     @EnvironmentObject private var model: AppModel
 
     @State private var selectedType: DictionaryType = .main
+    /// The language of the dictionary file: "" is the file for every
+    /// language, otherwise a short code ("hr", "sl").
+    @State private var selectedLanguage = ""
     @State private var entries: [DictionaryEntry] = []
     @State private var isLoading = true
     @State private var errorMessage: String?
@@ -28,6 +32,15 @@ struct DictionaryListView: View {
                     Text("Accent Dictionary").tag(DictionaryType.accents)
                 }
                 .accessibilityHint(Text("Select dictionary type"))
+                Picker("Language", selection: $selectedLanguage) {
+                    Text("All languages").tag("")
+                    ForEach(Language.all) { language in
+                        Text(language.localizedName).tag(language.shortCode)
+                    }
+                }
+                .accessibilityHint(Text("Select the language of the dictionary"))
+            } footer: {
+                Text("Entries for one language apply only while it is spoken, and take precedence over the entries for all languages.")
             }
 
             Section {
@@ -126,6 +139,7 @@ struct DictionaryListView: View {
             NavigationStack {
                 DictionaryEditView(
                     type: selectedType,
+                    fileLanguage: fileLanguage,
                     entry: route.entry,
                     onSave: { upsert($0) },
                     onDelete: { delete($0) }
@@ -154,16 +168,23 @@ struct DictionaryListView: View {
         } message: {
             Text("Are you sure you want to delete this dictionary entry?")
         }
-        .task(id: selectedType) {
+        // The file's name tells both the type and the language apart.
+        .task(id: selectedType.fileName(for: fileLanguage)) {
             reload()
         }
+    }
+
+    /// The language of the dictionary file, nil for the file for every
+    /// language.
+    private var fileLanguage: Language? {
+        selectedLanguage.isEmpty ? nil : Language.language(matching: selectedLanguage)
     }
 
     // MARK: Store operations
 
     private func reload() {
         do {
-            entries = try model.dictionaries.load(selectedType)
+            entries = try model.dictionaries.load(selectedType, language: fileLanguage)
             errorMessage = nil
         } catch {
             entries = []
@@ -174,7 +195,7 @@ struct DictionaryListView: View {
 
     private func persist() {
         do {
-            try model.dictionaries.save(entries, type: selectedType)
+            try model.dictionaries.save(entries, type: selectedType, language: fileLanguage)
             errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription

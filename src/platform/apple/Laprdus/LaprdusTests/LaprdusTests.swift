@@ -395,6 +395,136 @@ struct DictionaryStoreTests {
         #expect(DictionaryStore.accentLexiconFileName == "accents.json")
     }
 
+    /// Every dictionary has a file for every language and one for each
+    /// language, named as the engine reads them (2026-12-01).
+    @Test func dictionaryFilesOfALanguageAreNamedAfterIt() throws {
+        let croatian = try #require(Language.language(matching: "hr"))
+        let serbian = try #require(Language.language(matching: "sr"))
+        let bosnian = try #require(Language.language(matching: "bs"))
+        let slovenian = try #require(Language.language(matching: "sl"))
+        #expect(DictionaryType.main.fileName(for: nil) == "user.json")
+        #expect(DictionaryType.main.fileName(for: slovenian) == "user_sl.json")
+        #expect(DictionaryType.spelling.fileName(for: croatian) == "spelling_hr.json")
+        #expect(DictionaryType.emoji.fileName(for: serbian) == "emoji_sr.json")
+        #expect(DictionaryType.accents.fileName(for: bosnian) == "accents_bs.json")
+        #expect(DictionaryStore.languages.count == Language.all.count + 1)
+        #expect(DictionaryStore.languages[0] == nil)
+        #expect(DictionaryStore.languages.compactMap { $0 }.map(\.shortCode) == ["hr", "sr", "bs", "sl"])
+
+        let (store, dir) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        #expect(store.fileURL(for: .main).lastPathComponent == "user.json")
+        #expect(store.fileURL(for: .main, language: slovenian).lastPathComponent == "user_sl.json")
+        #expect(store.fileURL(for: .accents, language: croatian).lastPathComponent == "accents_hr.json")
+    }
+
+    /// The file of a language and the file for every language are separate
+    /// dictionaries: saving one leaves the others alone.
+    @Test func dictionariesOfLanguagesAreKeptApart() throws {
+        let (store, dir) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let croatian = try #require(Language.language(matching: "hr"))
+        let slovenian = try #require(Language.language(matching: "sl"))
+
+        try store.save([DictionaryEntry(grapheme: "ZG", phoneme: "Zagreb")], type: .main)
+        try store.save([DictionaryEntry(grapheme: "ZG", phoneme: "Ze Ge", comment: "sl")], type: .main, language: slovenian)
+        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("user.json").path))
+        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("user_sl.json").path))
+        #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("user_hr.json").path))
+
+        #expect(try store.load(.main).map(\.phoneme) == ["Zagreb"])
+        let slovenianEntries = try store.load(.main, language: slovenian)
+        #expect(slovenianEntries.map(\.phoneme) == ["Ze Ge"])
+        #expect(slovenianEntries.map(\.comment) == ["sl"])
+        #expect(try store.load(.main, language: croatian).isEmpty)
+        #expect(try store.load(.spelling, language: slovenian).isEmpty)
+
+        // Written in the shared format, as the file for every language is
+        let data = try Data(contentsOf: store.fileURL(for: .main, language: slovenian))
+        let root = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect(root["version"] as? String == "1.0")
+        let raw = try #require(root["entries"] as? [[String: Any]])
+        #expect(raw.first?["grapheme"] as? String == "ZG")
+        #expect(raw.first?["phoneme"] as? String == "Ze Ge")
+
+        // An accent entry without a language in the file of one language is
+        // of that language, as the engine reads it, and is saved with it
+        try #"{ "entries": [ { "word": "balk'o:n*" } ] }"#
+            .write(to: store.fileURL(for: .accents, language: croatian), atomically: true, encoding: .utf8)
+        let accents = try store.load(.accents, language: croatian)
+        #expect(accents.map(\.grapheme) == ["balk'o:n*"])
+        #expect(accents.map(\.language) == ["hr"])
+        try store.save(accents, type: .accents, language: croatian)
+        let saved = try Data(contentsOf: store.fileURL(for: .accents, language: croatian))
+        let savedRoot = try #require(try JSONSerialization.jsonObject(with: saved) as? [String: Any])
+        let savedEntries = try #require(savedRoot["entries"] as? [[String: Any]])
+        #expect(savedEntries.first?["word"] as? String == "balk'o:n*")
+        #expect(savedEntries.first?["language"] as? String == "hr")
+        #expect(try store.load(.accents).isEmpty)
+    }
+
+    /// A file of one language that changes, appears or disappears changes
+    /// the stamp, so the running speech extension reloads the dictionaries.
+    @Test func stampCoversTheFilesOfEveryLanguage() throws {
+        let (store, dir) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let slovenian = try #require(Language.language(matching: "sl"))
+
+        let before = store.dictionaryState(userDictionariesEnabled: true)
+        #expect(before.stamp == "absent")
+        #expect(before.directory == dir)
+        #expect(store.dictionaryState(userDictionariesEnabled: false).directory == nil)
+
+        try store.save([DictionaryEntry(grapheme: "ZG", phoneme: "Ze Ge")], type: .main, language: slovenian)
+        let appeared = store.dictionaryState(userDictionariesEnabled: true)
+        #expect(appeared.stamp != before.stamp)
+        #expect(appeared.stamp.contains("user_sl.json"))
+        // Only the files for every language are listed by type
+        #expect(appeared.urls.isEmpty)
+        #expect(appeared.accentLexiconURL == nil)
+
+        try store.save([DictionaryEntry(grapheme: "kontr'o:l*")], type: .accents, language: slovenian)
+        #expect(store.dictionaryState(userDictionariesEnabled: true).stamp != appeared.stamp)
+
+        try FileManager.default.removeItem(at: store.fileURL(for: .main, language: slovenian))
+        try FileManager.default.removeItem(at: store.fileURL(for: .accents, language: slovenian))
+        #expect(store.dictionaryState(userDictionariesEnabled: true).stamp == before.stamp)
+    }
+
+    /// A user entry in user_sl.json is spoken in Slovenian and not in
+    /// Croatian, and goes with the user dictionaries when they are switched
+    /// off.
+    @Test func userDictionaryOfALanguageAppliesOnlyInThatLanguage() throws {
+        let (store, dir) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let slovenian = try #require(Language.language(matching: "sl"))
+
+        let engine = try LaprdusEngine()
+        try engine.loadVoice("zvonko", dictionaries: store.dictionaryState(userDictionariesEnabled: true))
+        try engine.setLanguage("sl")
+        let plainSlovenian = try engine.synthesize("Kvak").samples
+        try engine.setLanguage("hr")
+        let plainCroatian = try engine.synthesize("Kvak").samples
+
+        try store.save(
+            [DictionaryEntry(grapheme: "Kvak", phoneme: "to je zelo dolga beseda namesto ene kratke")],
+            type: .main,
+            language: slovenian
+        )
+        engine.syncDictionaries(store.dictionaryState(userDictionariesEnabled: true))
+        try engine.setLanguage("sl")
+        let slovenianEntry = try engine.synthesize("Kvak").samples
+        try engine.setLanguage("hr")
+        let croatianEntry = try engine.synthesize("Kvak").samples
+        #expect(slovenianEntry.count > plainSlovenian.count * 2)
+        #expect(croatianEntry == plainCroatian)
+
+        // User dictionaries off: the bundled ones alone
+        engine.syncDictionaries(store.dictionaryState(userDictionariesEnabled: false))
+        try engine.setLanguage("sl")
+        #expect(try engine.synthesize("Kvak").samples == plainSlovenian)
+    }
+
     @Test func accentEntryWithWordAndVerbIsLoadedAsBoth() throws {
         // The engine rejects such an entry; the editor shows it as two, so
         // that the next save loses neither half

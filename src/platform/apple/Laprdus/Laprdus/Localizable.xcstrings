@@ -2935,6 +2935,50 @@
           }
         }
       }
+    },
+    "Select the language of the dictionary" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odabir jezika rječnika"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izbor jezika rečnika"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izberite jezik slovarja"
+          }
+        }
+      }
+    },
+    "Entries for one language apply only while it is spoken, and take precedence over the entries for all languages." : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unosi za jedan jezik vrijede samo dok se govori taj jezik i imaju prednost pred unosima za sve jezike."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unosi za jedan jezik važe samo dok se govori taj jezik i imaju prednost nad unosima za sve jezike."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vnosi za posamezen jezik veljajo samo, ko se govori ta jezik, in imajo prednost pred vnosi za vse jezike."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
