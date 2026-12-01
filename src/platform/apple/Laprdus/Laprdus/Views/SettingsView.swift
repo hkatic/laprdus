@@ -223,6 +223,32 @@ struct SettingsView: View {
                 restoreLabel: String(localized: "Restore default brightness"),
                 restore: { settings.brightness = SettingsSnapshot.defaultBrightness }
             )
+            SliderRow(
+                title: String(localized: "Bass"),
+                value: Binding(
+                    get: { Float(settings.bass) },
+                    set: { settings.bass = Int($0.rounded()) }
+                ),
+                range: 0.0...100.0,
+                step: 5,
+                format: { "\(Int($0.rounded()))%" },
+                subtitle: String(localized: "Low tones, below 200 Hz: 0% 12 dB weaker, 50% the sound as it is, 100% 12 dB stronger"),
+                restoreLabel: String(localized: "Restore default bass"),
+                restore: { settings.bass = SettingsSnapshot.defaultBass }
+            )
+            SliderRow(
+                title: String(localized: "Treble"),
+                value: Binding(
+                    get: { Float(settings.treble) },
+                    set: { settings.treble = Int($0.rounded()) }
+                ),
+                range: 0.0...100.0,
+                step: 5,
+                format: { "\(Int($0.rounded()))%" },
+                subtitle: String(localized: "High tones, above 4 kHz: 0% 12 dB weaker, 50% the sound as it is, 100% 12 dB stronger"),
+                restoreLabel: String(localized: "Restore default treble"),
+                restore: { settings.treble = SettingsSnapshot.defaultTreble }
+            )
 
             Button("Restore default speech rate") { settings.speed = 1.0 }
             Button("Restore default acceleration") { settings.acceleration = SettingsSnapshot.defaultAcceleration }
@@ -233,6 +259,8 @@ struct SettingsView: View {
             Button("Restore default breathiness") { settings.breathiness = SettingsSnapshot.defaultBreathiness }
             Button("Restore default roughness") { settings.roughness = SettingsSnapshot.defaultRoughness }
             Button("Restore default brightness") { settings.brightness = SettingsSnapshot.defaultBrightness }
+            Button("Restore default bass") { settings.bass = SettingsSnapshot.defaultBass }
+            Button("Restore default treble") { settings.treble = SettingsSnapshot.defaultTreble }
         }
     }
 

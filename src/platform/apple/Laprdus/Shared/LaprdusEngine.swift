@@ -184,6 +184,8 @@ final class LaprdusEngine: @unchecked Sendable {
             _ = laprdus_set_breathiness(handle, Int32(max(0, min(settings.breathiness, 100))))
             _ = laprdus_set_roughness(handle, Int32(max(0, min(settings.roughness, 100))))
             _ = laprdus_set_brightness(handle, Int32(max(0, min(settings.brightness, 100))))
+            _ = laprdus_set_bass(handle, Int32(max(0, min(settings.bass, 100))))
+            _ = laprdus_set_treble(handle, Int32(max(0, min(settings.treble, 100))))
             _ = laprdus_set_sentence_pause(handle, UInt32(max(0, min(settings.sentencePause, 2000))))
             _ = laprdus_set_comma_pause(handle, UInt32(max(0, min(settings.commaPause, 2000))))
             _ = laprdus_set_newline_pause(handle, UInt32(max(0, min(settings.newlinePause, 2000))))

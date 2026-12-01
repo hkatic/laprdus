@@ -2979,6 +2979,138 @@
           }
         }
       }
+    },
+    "Bass" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bas"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bas"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nizki toni"
+          }
+        }
+      }
+    },
+    "Low tones, below 200 Hz: 0% 12 dB weaker, 50% the sound as it is, 100% 12 dB stronger" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niski tonovi, ispod 200 Hz: 0% slabiji za 12 dB, 50% zvuk kakav jest, 100% jači za 12 dB"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niski tonovi, ispod 200 Hz: 0% slabiji za 12 dB, 50% zvuk kakav jeste, 100% jači za 12 dB"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nizki toni, pod 200 Hz: 0 % šibkejši za 12 dB, 50 % zvok, kakršen je, 100 % močnejši za 12 dB"
+          }
+        }
+      }
+    },
+    "Restore default bass" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati zadani bas"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati podrazumevani bas"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obnovi privzete nizke tone"
+          }
+        }
+      }
+    },
+    "Treble" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visoki tonovi"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visoki tonovi"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visoki toni"
+          }
+        }
+      }
+    },
+    "High tones, above 4 kHz: 0% 12 dB weaker, 50% the sound as it is, 100% 12 dB stronger" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visoki tonovi, iznad 4 kHz: 0% slabiji za 12 dB, 50% zvuk kakav jest, 100% jači za 12 dB"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visoki tonovi, iznad 4 kHz: 0% slabiji za 12 dB, 50% zvuk kakav jeste, 100% jači za 12 dB"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visoki toni, nad 4 kHz: 0 % šibkejši za 12 dB, 50 % zvok, kakršen je, 100 % močnejši za 12 dB"
+          }
+        }
+      }
+    },
+    "Restore default treble" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati zadane visoke tonove"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati podrazumevane visoke tonove"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obnovi privzete visoke tone"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

@@ -281,6 +281,32 @@ struct EngineTests {
         }
     }
 
+    /// Bass and treble (2026-12-01) change the sound of every voice, not its
+    /// timing, and 50 leaves it exactly as it is.
+    @Test func bassAndTrebleShapeEveryVoice() throws {
+        let engine = try LaprdusEngine()
+        let text = "Mama ima lala, a Ana je doma."
+        for voice in ["zvonko", "josip"] {
+            try engine.loadVoice(voice, dictionaries: .bundledOnly)
+            var snapshot = SettingsSnapshot()
+            engine.apply(snapshot)
+            let plain = try engine.synthesize(text)
+            #expect(!plain.samples.isEmpty)
+            for (bass, treble) in [(0, 50), (100, 50), (50, 0), (50, 100)] {
+                snapshot.bass = bass
+                snapshot.treble = treble
+                engine.apply(snapshot)
+                let shaped = try engine.synthesize(text)
+                #expect(shaped.samples.count == plain.samples.count, "\(voice) bass \(bass) treble \(treble)")
+                #expect(shaped.samples != plain.samples, "\(voice) bass \(bass) treble \(treble)")
+            }
+            snapshot.bass = SettingsSnapshot.defaultBass
+            snapshot.treble = SettingsSnapshot.defaultTreble
+            engine.apply(snapshot)
+            #expect(try engine.synthesize(text).samples == plain.samples, "\(voice): 50 and 50 change nothing")
+        }
+    }
+
     @Test func formantSettingsChangeTheFormantVoices() throws {
         let engine = try LaprdusEngine()
         try engine.loadVoice("zvonko", dictionaries: .bundledOnly)
@@ -940,6 +966,8 @@ struct SettingsTests {
         #expect(snapshot.breathiness == 50)
         #expect(snapshot.roughness == 50)
         #expect(snapshot.brightness == 50)
+        #expect(snapshot.bass == 50)
+        #expect(snapshot.treble == 50)
         #expect(snapshot.sentencePause == 100)
         #expect(snapshot.commaPause == 100)
         #expect(snapshot.newlinePause == 100)
@@ -956,6 +984,8 @@ struct SettingsTests {
         store.speed = 1.7
         store.inflectionLevel = 0.2
         store.brightness = 20
+        store.bass = 30
+        store.treble = 85
         store.defaultVoice = "stojan"
         store.language = "bs-BA"
 
@@ -964,6 +994,13 @@ struct SettingsTests {
         #expect(reloaded.inflectionLevel == 0.2)
         #expect(reloaded.brightness == 20)
         #expect(defaults.integer(forKey: "brightness") == 20)
+        #expect(reloaded.bass == 30)
+        #expect(reloaded.treble == 85)
+        #expect(defaults.integer(forKey: "bass") == 30)
+        #expect(defaults.integer(forKey: "treble") == 85)
+        #expect(store.snapshot.bass == 30)
+        #expect(store.snapshot.treble == 85)
+        #expect(SettingsStore(defaults: defaults).treble == 85)
         #expect(reloaded.defaultVoice == "stojan")
         #expect(reloaded.language == "bs-BA")
         #expect(defaults.string(forKey: "language") == "bs-BA")
@@ -995,5 +1032,15 @@ struct SettingsTests {
         #expect(SettingsSnapshot.load(from: defaults).headSize == 0)
         defaults.removeObject(forKey: SettingsKey.headSize)
         #expect(SettingsSnapshot.load(from: defaults).headSize == 50)
+
+        // So are bass and treble.
+        defaults.set(250, forKey: SettingsKey.bass)
+        defaults.set(-40, forKey: SettingsKey.treble)
+        #expect(SettingsSnapshot.load(from: defaults).bass == 100)
+        #expect(SettingsSnapshot.load(from: defaults).treble == 0)
+        defaults.removeObject(forKey: SettingsKey.bass)
+        defaults.removeObject(forKey: SettingsKey.treble)
+        #expect(SettingsSnapshot.load(from: defaults).bass == 50)
+        #expect(SettingsSnapshot.load(from: defaults).treble == 50)
     }
 }
