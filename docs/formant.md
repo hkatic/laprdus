@@ -7185,6 +7185,50 @@ lis 1580-1660 Hz against las 1290-1360 and Croatian lis 1200-1260; F2 at
 the onset of the a of siano 1980 against sano 1410-1500, for the three
 voices). The old/new comparison of `golden.py render` and `diff`: all 68,207 renderings of hr, sr, bs and sl and the 656 of the hooks corpus the same; the same corpus read in Polish (the formant, digits, names and spelled sets with Polish in place of the four languages, 13,005 renderings, a scratch run) moved in 6,026.
 
+### Compared with eSpeak NG
+
+At the maintainer's request of 2026-12-02 ("eSpeak is of formant type, so
+maybe we'll have more luck with it"), the Polish of eSpeak NG 1.52.0
+(`espeak-ng -v pl`, Homebrew; GPL-3.0: its phoneme tables `phsource/ph_polish`
+and `phonemes` and its rules `dictsource/pl_rules` were read as a reference,
+nothing is copied; the sources in `~/git/laprdus-sources/polish/espeak-ng/`)
+was measured as Zosia and Olaf were.
+
+**How it builds the soft consonants.** Its palatal ś, ź, ć, dź and the t;,
+d; of Polish (t, d before i) all give the vowel next to them an F2 locus of
+2700 Hz, clamped to 400-600 Hz above the vowel's own F2, F3 200-300 Hz up,
+over 70-80 ms: a fixed rise whatever the vowel, where ours is half the way
+from the vowel to 2150 Hz (`PALATAL_ONSET_SHARE`), or the consonant's own
+locus where that is higher.
+
+**Its front end is no model.** It reads klient as one syllable, *kljent*
+(the reading the tester rejected), zip with a soft ź (the tester: hard),
+never softens l, reads sinus with a plain s against WSJP's [s-inus], and
+softens b and m before i (bilet, miasto) but not p, f, k, w (pisać, film,
+kino, wino), radio with a plain d.
+
+**Measured** (F2 in Hz; Olaf from Lingua Libre):
+
+| | eSpeak NG | Janusz | Olaf |
+|---|---|---|---|
+| a / i | 1275 / 2320 | 1230 / 2140 | 1000-1100 / 2330-2610 |
+| l before a (ala) | 1380 | 1340 | 1070-1220 |
+| l before i (lis, linia) | 1430-1750, rising into the i | 1640-1720, held | 1750-1880, held |
+| i after t (tir) | 2690 falling to 2320 over 60 ms | flat at 2140 | about flat (tibia +120, falling) |
+| a after ś, ć (siano, ciało) | 1920-1945, back over 50 ms | 2010-2080, back over 60 ms | +300-400, back over 50 ms |
+| e after ń (nie) | +270, over 30 ms | +440, over 50 ms | |
+| e after ź (ziemia) | +500-780, over 80 ms | +230, over 60 ms | |
+| i after p, f (pisać, pik; film, fin) | 100 Hz low, up within 30 ms; flat | 300 and 190 Hz low, up over 30 ms | flat |
+| friction s, ś, š (centroid) | 5760, 4560, 4000 | 5800, 4300, 3550 | 5820-6890, 4060-5030, 3030-4325 |
+
+The plain l, the frictions and the vowel after ś, ć are where eSpeak's are.
+The softened l is held as in Olaf's speech, which eSpeak does not do. The
+one difference that all three references share against ours is the i after
+p and f, which they start at or near its full height; softening p, b, m, f,
+w before i is outside the maintainer's scope of I-25 and is a question in
+`TODO.md`. eSpeak and the listening files of both are in the scratchpad of
+the session, not in the repository.
+
 ### Letters to sounds (`phonemize.rs`)
 
 Dunaj 2006, section by section (the test table `the_polish_phones` in

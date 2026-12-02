@@ -35,6 +35,7 @@ In order:
 
 Questions:
 - For the Polish tester: examples of the words where the softening comes and goes (speed is not the cause: at rates 2 and 3 the softening holds).
+- For the maintainer: p, b, m, f, w before i. eSpeak NG, Zosia and Olaf all start the i after p and f at or near its full height; Janusz starts it 190-300 Hz low (4b of `docs/formant.md`, "Compared with eSpeak NG"). Marking them softened (`soften()`) would do it, for Polish alone: outside the scope of I-25 until the maintainer says so.
 - For the Polish tester: p, b, m, w, f, k, g, ch, r before i are not softened (the maintainer's scope). Measured: after p and f the i starts about 300 Hz low and reaches its height in 30 ms (pisać, film), where Zosia's is at full height within 10-20 ms and Olaf's (Lingua Libre, a man's voice) from the voice onset (pik, pij, fin); after k and ch it is high from the start. Do pi, bi, mi, wi, fi sound hard to them?
 - For the Polish tester: klienta has WSJP's stress on -jen-, where the pitch of Apple's Zosia and of KaMan (Lingua Libre) falls from the i of kli; KaMan's loudest and longest stretch is the e of -jen-. Is klienta right?
 
