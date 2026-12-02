@@ -10,12 +10,12 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 
 The maintainer's report of 2026-12-02: the Android app crashed at every start after "Voices by language" (I-10). The fix was to be checked on the phone with the old settings, through the Direct Boot migration, and the upgrade from earlier betas and 1.0 checked on every platform. That check found I-11 to I-14. Everything goes on `beta`, then into `dev` and `lang-pl`. In order:
 
-1. [x] Android: the crash at every start (I-10), the saved voice in the voice dialog (I-11), `JniContractTest`, and two instrumented tests that had never run
-2. [x] Apple: the saved voice in the voice picker (I-11)
-3. [x] SAPI5: the tokens of 1.0 and of the betas (I-12), the voice's methods catch a panic (I-14)
-4. [x] NVDA: voice dictionaries follow the voices' names (I-13)
-5. [ ] Build 43 on the S22, the Mac and the iPhone; the Direct Boot start and the migration from credential-encrypted storage on the S22
-6. [ ] Merge `beta` into `dev` and `dev` into `lang-pl`
+1. [x] Android: the crash at every start (I-10), the saved voice in the voice dialog (I-11), `JniContractTest`, and two instrumented tests that had never run: e40c7ae
+2. [x] Apple: the saved voice in the voice picker (I-11): d3bb3ed
+3. [x] SAPI5: the tokens of 1.0 and of the betas (I-12), the voice's methods catch a panic (I-14): fbc18a6
+4. [x] NVDA: voice dictionaries follow the voices' names (I-13): fbc18a6; the test's output on Windows a5437c6
+5. [x] Build 43 on the S22, the Mac and the iPhone. On the Mac `say` speaks Josip, Zvonko, Krešimir and Boštjan. On the S22, with the maintainer's saved settings: all 82 instrumented tests; the migration from credential-encrypted storage, plain and stopped at each of the eight crash points; a reboot into it, locked (the service on the defaults, TalkBack speaking through it) and unlocked (the settings back, spoken with at once). No crash anywhere
+6. [x] Merge `beta` into `dev` (9c1777c, and 2818700 for a5437c6) and `dev` into `lang-pl` (183ab9b, and 7399872 for a5437c6: 8 files in conflict, all of this round; on `lang-pl` also `LaprdusPolish` of the first Polish test builds in `OLD_TOKENS`, the installer and the add-on, 24 pairs, the Apple string in Polish, and the Polish names in the voice dictionary tests). "Build and test" passes on `beta` and `dev`; the first run on `beta` stopped at the new test, which printed Đ to a cp1252 console (a5437c6)
 
 Questions:
 - For the maintainer: the Windows parts (I-12, I-13, I-14) are tested by CI and by models of NVDA. The installer's `MoveDefaultVoice` and the add-on in a real NVDA are to be checked by hand (see "To confirm" in ISSUES.md).
