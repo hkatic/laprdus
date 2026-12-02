@@ -24,7 +24,7 @@ The midrange is a peak of ±12 dB at 1 kHz, two octaves wide (half the gain at 5
 
 1. [x] Midrange and the slider scale: the engine
 2. [x] Midrange: the C API and the CLI
-3. [ ] Configurator: midrange; the sliders in percent, also what the screen reader says (I-15)
+3. [x] Configurator: midrange; the sliders in percent, also what the screen reader says (I-15)
 4. [ ] NVDA: midrange
 5. [ ] Android: midrange; rate, pitch and acceleration in percent (I-15)
 6. [ ] Apple: midrange; rate, pitch and acceleration in percent; one slider row (I-15)

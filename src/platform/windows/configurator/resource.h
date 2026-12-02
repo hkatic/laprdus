@@ -140,6 +140,9 @@
 #define IDC_TREBLE_LABEL            2318
 #define IDC_TREBLE_SLIDER           2319
 #define IDC_TREBLE_VALUE            2320
+#define IDC_MID_LABEL               2321
+#define IDC_MID_SLIDER              2322
+#define IDC_MID_VALUE               2323
 
 // String IDs
 #define IDS_APP_TITLE           1100
@@ -161,12 +164,12 @@
 #define IDS_OK                  1118
 #define IDS_CANCEL              1119
 #define IDS_APPLY               1120
-#define IDS_VALUE_SPEED         1121  // "%.1fx"
+// 1121 was IDS_VALUE_SPEED ("%.1fx") until 2026-12-02: every slider is in percent
 #define IDS_VALUE_PERCENT       1122  // "%d%%"
 #define IDS_VALUE_MS            1123  // "%d ms"
 #define IDS_INFLECTION_LABEL    1125
 #define IDS_ACCELERATION_LABEL  1126
-#define IDS_VALUE_WPM           1127  // "%.1fx (%d WPM)"
+#define IDS_VALUE_WPM           1127  // "%d%% (%d WPM)"
 #define IDS_SPELLING_SPEED_LABEL 1128
 #define IDS_SPELLING_SOUNDS     1129
 #define IDS_VOLUME_BOOST        1258
@@ -230,7 +233,7 @@
 #define IDS_ERROR_ACCENT_INVALID    1257  // "%s" = the parser's reason
 #define IDS_ACCENT_LANG_SL          1259
 #define IDS_ERROR_TITLE             1260
-#define IDS_DECIMAL_SEPARATOR       1261  // "," or "."
+// 1261 was IDS_DECIMAL_SEPARATOR until 2026-12-02: no value has decimals
 #define IDS_DUPLICATE_SUFFIX        1262  // " (copy)", after a duplicated entry's text
 // Voice quality dialog
 #define IDS_VOICE_QUALITY_BUTTON    1263  // "Voice &quality..." in the main dialog
@@ -244,8 +247,9 @@
 // 1271 is IDS_ACCENT_LANG_PL on the branch of Polish (lang-pl)
 // The dictionary editor's language (2026-12-01)
 #define IDS_DICT_LANG_LABEL         1272
-// Bass and treble in the voice quality dialog (2026-12-01)
+// Bass and treble in the voice quality dialog (2026-12-01), midrange (2026-12-02)
 #define IDS_BASS_LABEL              1273
 #define IDS_TREBLE_LABEL            1274
+#define IDS_MID_LABEL               1275
 
 #endif // LAPRDUS_CONFIG_RESOURCE_H
