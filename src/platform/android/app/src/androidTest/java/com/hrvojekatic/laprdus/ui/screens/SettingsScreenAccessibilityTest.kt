@@ -186,8 +186,9 @@ class SettingsScreenAccessibilityTest {
     @Test
     fun spellingSwitch_isNotShownWhilePolishIsChosen() {
         show(state.copy(language = "pl", lettersByNameLanguages = setOf("pl")))
-        // The reading section is there, without the switch
-        assertTrue(rule.onAllNodes(hasText(s(R.string.setting_spelling_speed), substring = true))
+        // The reading section is there (a slider's title is its content
+        // description), without the switch
+        assertTrue(rule.onAllNodes(hasContentDescription(s(R.string.setting_spelling_speed), substring = true))
             .fetchSemanticsNodes().isNotEmpty())
         assertTrue(rule.onAllNodes(hasText(s(R.string.setting_spelling_mode))).fetchSemanticsNodes().isEmpty())
     }
@@ -195,7 +196,7 @@ class SettingsScreenAccessibilityTest {
     @Test
     fun spellingSwitch_isNotShownWhilePolishIsFollowedFromTheSystem() {
         show(state.copy(language = "hr", lettersByNameLanguages = setOf("pl")), systemLanguage = "pl")
-        assertTrue(rule.onAllNodes(hasText(s(R.string.setting_spelling_speed), substring = true))
+        assertTrue(rule.onAllNodes(hasContentDescription(s(R.string.setting_spelling_speed), substring = true))
             .fetchSemanticsNodes().isNotEmpty())
         assertTrue(rule.onAllNodes(hasText(s(R.string.setting_spelling_mode))).fetchSemanticsNodes().isEmpty())
     }

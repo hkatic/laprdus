@@ -32,7 +32,7 @@ Testers are named by role only.
   - One stress on the last letter, the tester's names.
   - By the maintainer's answer of 2026-12-02 ("for now, apply the rules from RHVoice"): the names keep their own sounds, as RHVoice joins them (USB "u-es-be", not "u-ez-be"); itd., itp., etc., odp. and doc. are read by their letters, as RHVoice's list has them (the RJP: i tak dalej, i tym podobne); CIA by the Polish names, as RHVoice (WSJP has the English ones).
   - Test: `a_word_in_capitals_is_a_word_or_an_acronym` of `pl/tests.rs`.
-- **Fixed in:** 28299c7; the answer: (this commit)
+- **Fixed in:** 28299c7; the answer: 0c69891
 - **To confirm:** the Polish tester: DNA, CIA, NGO, usb, USB, nvda, pzu, PFRON, mBank, itd., odp.
 
 ### I-20 Polish: softening before i where Polish has none
@@ -47,7 +47,7 @@ Testers are named by role only.
   - By the maintainer's answer of 2026-12-02 ("for now, apply the rules from RHVoice"), RHVoice's contexts as written: the narrowing of 343c262 is undone, so nasilicie, Silicki, wyssij, Krzesisław, marksizuj, Simiński, Roziński, Zinkiewicz, Zimecki are hard, and zimitować keeps ź (zim before i) against WSJP's [z-imitować]. The noun zip and the names Zipf, Zipper, Zipser stay hard, by the tester's word; every form of zipać and zipnąć is soft, as in RHVoice.
   - Checked against RHVoice itself (its `g2p.foma` compiled with foma, on the 937,230 SGJP forms with a letter its classes decide): every difference has its cause, in 4b of `docs/formant.md`.
   - Test: `the_rules_of_rhvoice` of `pl/tests.rs`.
-- **Fixed in:** 343c262; the answer: (this commit)
+- **Fixed in:** 343c262; the answer: 0c69891
 - **To confirm:** the Polish tester: zip, sinus, sigma, silikon, Zimbabwe, zidentyfikowany, zintegrowany, mozilla, Zanzibar; zima, ziemia, siano still soft.
 
 ### I-21 Polish: two letters across a prefix read as one sound
@@ -65,7 +65,7 @@ Testers are named by role only.
   - By the maintainer's answer of 2026-12-02 ("for now, apply the rules from RHVoice"): q is ku everywhere (quiz "kuuis", quad, Quebec, tequila, Iraq), but quasi, qui, quo, quorum and aqu- (aqua, aquapark) are kf, as RHVoice's list has them; a u before the a or y that ends a word has a w after it (statua "statuwa", stressed on "tu"); the i of klie has a j after it (klient "klijent"); x before ie is kś anywhere (dixieland); RHVoice's contexts as written (Kaczmarza and Superze r-z, odzwonić d-z, nadbudżetowy d-ż).
   - Checked on every SGJP form, old against new, and against RHVoice itself: every difference has its cause, in 4b of `docs/formant.md`.
   - Test: `the_rules_of_rhvoice` of `pl/tests.rs`.
-- **Fixed in:** 343c262; the answer: (this commit)
+- **Fixed in:** 343c262; the answer: 0c69891
 - **To confirm:** the Polish tester: odznaka, nadzór, podzespół, budżet, nadżerka, odżywka, nadziemny, zamarza, superzdrowy, quasi, quiz, klient, statua.
 
 ### I-19 Polish: letters were spelled by their sounds
