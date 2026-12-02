@@ -193,14 +193,21 @@ pub fn letter_name(letter: &[char]) -> &'static str {
 }
 
 /// What a letter is spelled as by sounds where its sound alone is not
-/// enough: ć, which the Slovenian alphabet does not have, is "mehki ć", the
-/// ć by its sound, when it is spelled or typed (the maintainer's request of
-/// 2026-12-02; by names it is mehki če, Slovenski pravopis § 7, and in
-/// running text, Katić, it is read as before). The text goes through the
-/// front end, which reads the lone ć by its sound in that mode. `None` for
-/// any other letter: its sound alone.
+/// enough: ć and đ, which the Slovenian alphabet does not have, are "mehki
+/// ć" and "mehki đ", the letter by its sound, when they are spelled or typed
+/// (the maintainer's requests of 2026-12-02; by names they are mehki če and
+/// mehki dže, Slovenski pravopis § 7, and in running text, Katić, Đurić,
+/// they are read as before). The text goes through the front end, which
+/// reads the lone letter by its sound in that mode. `None` for any other
+/// letter: its sound alone.
 pub fn spelled_by_sound(letter: &[char]) -> Option<&'static str> {
-    eq(letter, "ć").then_some("mehki ć")
+    if eq(letter, "ć") {
+        Some("mehki ć")
+    } else if eq(letter, "đ") {
+        Some("mehki đ")
+    } else {
+        None
+    }
 }
 
 /// The name of a symbol read wherever it stands inside a clause (".", ":",

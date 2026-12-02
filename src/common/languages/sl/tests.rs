@@ -1671,8 +1671,9 @@ fn slovenian_place_genitives_and_the_conjunction_in_2026_11_18() {
     assert_eq!(phones(&frontend, &format!("Veliko{VOCATIVE_MARK}")), "vEl'i:kO");
 }
 
-/// The maintainer's request of 2026-12-02: Hrvoje on its first syllable and
-/// Katić on its first with a long a, in every form, written in any case.
+/// The maintainer's request of 2026-12-02: Hrvoje on its first syllable
+/// ("always") and Katić on its first with a long a, in every form, written
+/// in any case.
 /// Sloleks and the tables of names lack both: the rules of names had read
 /// Hrvoje as an oblique case of a name in -oj (Hrvóje, as Cigója) and Katić
 /// on its last syllable.
@@ -1691,6 +1692,12 @@ fn hrvoje_and_katic_on_the_first_syllable_2026_12_02() {
             ("S Hrvojem Katićem", "s h'ərvOjEm k'a:tićEm"),
             ("Hrvoju Katiću", "h'ərvOju k'a:tiću"),
             ("Hrvojeta", "h'ərvOjEta"),
+            // "Hrvoje is always stressed at first syllable": every form
+            ("Hrvojetova hiša", "h'ərvOjEtOva h'i:ša"),
+            ("Hrvojetovega", "h'ərvOjEtOvEga"),
+            ("Hrvoji", "h'ərvOji"),
+            ("Hrvojih", "h'ərvOjih"),
+            ("Hrvojema", "h'ərvOjEma"),
             ("Katićeva hiša", "k'a:tićEva h'i:ša"),
             ("Katići so prišli", "k'a:tići sO prišl'i"),
             // After another given name Hrvoje is no surname in -e (Smodè)
