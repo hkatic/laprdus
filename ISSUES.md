@@ -51,7 +51,16 @@ Testers are named by role only.
   - Croatian, Serbian, Bosnian and Slovenian do not change: an old/new run of `golden.py` leaves all 68,207 renderings of the four and the 656 of the hooks corpus the same; the same corpus read in Polish moves in 6,026 of 13,005.
   - Tests: `l_t_d_s_z_before_i_are_softened_2026_12_02` of `pl/tests.rs`, `polish_soft_consonants_are_heard` of `tests/formant.rs`.
 - **Fixed in:** 4516be6
-- **To confirm:** the Polish tester: klient, lis, linia, tir, radio, sinus, zip, siano, ziemia, ciało, nie, with Janusz, Franciszek or Piotr; and whether the softening still comes and goes, with examples.
+- **Reopened:** the maintainer, 2026-12-02, on build 51: "I don't see any difference in the word klient. Re-read the tester's message and compare with eSpeak's phoneme pronunciations." Measured against eSpeak NG (`tools/formant/softness.py`): the i after t, d, dź was flat (-30 to +60 Hz at its onset), after s, z, ć high for one frame (95-255 Hz), where eSpeak's starts 300-350 Hz over its own and falls back over 30-45 ms; our ń was the Croatian nj (murmur 1720 Hz), eSpeak's has its murmur at the i (2250-2340); our i lay at 2090-2170 Hz, eSpeak's at 2320 and Olaf's (Lingua Libre) at 2349.
+- **Now (second round):**
+  - The vowel after ń, ś, ź, ć, dź and a softened t, d, s, z starts as eSpeak's does (its `AdjustFormants()`: half the way to 2700 Hz, 400-600 Hz over its own F2), F3 200 Hz up, and goes back linearly over 50 ms: the i of ti, di, si, zi, ci, dzi starts 260-570 Hz high, the a, e, o, u 440-700.
+  - ń, ś, ź, ć, dź are marked before i too. Polish has an ń of its own (`Ph::NjPl`, its murmur at the i's F2: the i of ni is level, as eSpeak's) and an i of its own (`Ph::IPl`, F2 2350 Hz).
+  - The i after the soft l (klient, lis, linia) rises from the l (1670-1740 Hz) into the i, as Olaf's does; eSpeak has no soft l. The l and ń are at Olaf's levels (1-8 and 0-5 dB under the vowel).
+  - In a sentence, in the three voices, the onsets hold at rates 0.5 to 2.
+  - Croatian, Serbian, Bosnian and Slovenian do not change: an old/new run of `golden.py` against build 51 leaves all 68,207 renderings of the four and the 656 of the hooks corpus the same; the same corpus read in Polish moves in 9,424 of 13,005.
+  - Tests: `soft_consonants_are_marked_before_i_too_2026_12_02` of `pl/tests.rs`; `polish_soft_syllables_are_built_as_espeak_builds_them` of `tests/formant.rs`.
+- **Fixed again in:** see the commit "Polish: the soft syllables as eSpeak NG builds them"
+- **To confirm:** the maintainer: klient, lis, nic, tir, dinozaur, siła, zima, cisza, dziki against eSpeak NG; the Polish tester: the same, and whether the softening still comes and goes, with examples.
 
 ### I-24 Slovenian: the l was the dark Croatian one
 

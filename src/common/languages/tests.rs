@@ -69,7 +69,7 @@ fn phones_of(utterance: &Utterance) -> String {
     const NAMES: [&str; Ph::COUNT] = [
         "_", "a", "e", "i", "o", "u", "@", "E", "O", "é", "ó", "ə", "w", "j", "v", "l", "lj", "m", "n", "nj", "ŋ", "r",
         "p", "b", "t", "d", "k", "g", "c", "dz", "č", "dž", "ć", "đ", "f", "s", "z", "š", "ž", "ś", "ź", "h", "ɣ", "y",
-        "w̃", "j̃", "ɕ", "ʑ", "dz̪", "l", "l",
+        "w̃", "j̃", "ɕ", "ʑ", "dz̪", "l", "l", "ɲ", "i",
     ];
     let mut out = String::new();
     let mut word = None;

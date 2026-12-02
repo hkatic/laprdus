@@ -7155,7 +7155,9 @@ which are left out:
   from its own F2 to 2150 Hz, or higher where the consonant's locus already
   is, and leaves it over 60 ms (at most 60 % of the vowel) with nj's slow
   onset. At rate 2 the glide is 30 ms, at rate 3 20 ms: it shrinks with the
-  vowel and is not lost.
+  vowel and is not lost. (This left the i itself flat; the second round,
+  "The soft consonants as eSpeak NG builds them" below, replaced it with
+  eSpeak's rule.)
 - `polish_phones --ipa` prints lʲ, tʲ, dʲ, sʲ, zʲ.
 
 **klient.** Read kli-jent with the stress on kli since 343c262 (WSJP 19328
@@ -7198,7 +7200,8 @@ was measured as Zosia and Olaf were.
 **How it builds the soft consonants.** Its palatal ś, ź, ć, dź and the t;,
 d; of Polish (t, d before i) all give the vowel next to them an F2 locus of
 2700 Hz, clamped to 400-600 Hz above the vowel's own F2, F3 200-300 Hz up,
-over 70-80 ms: a fixed rise whatever the vowel, where ours is half the way
+over 70-80 ms: a fixed rise whatever the vowel, where ours (until the second
+round of I-25 below) is half the way
 from the vowel to 2150 Hz (`PALATAL_ONSET_SHARE`), or the consonant's own
 locus where that is higher.
 
@@ -7283,6 +7286,117 @@ the onset after p: Polish pik 2219-2327 Hz against Croatian 2067-2133, pies
 2143-2237 against Croatian pjes 1894-1974, in the three voices. The old/new comparison of `golden.py render` and `diff`: all 68,207 renderings of hr,
 sr, bs and sl and the 656 of the hooks corpus the same; the same corpus read
 in Polish (13,005 renderings, a scratch run) moved in 2,355.
+
+### The soft consonants as eSpeak NG builds them (I-25, second round)
+
+The maintainer's report of 2026-12-02, after build 51: "I don't see any
+difference in the word klient. Re-read the tester's message and compare with
+eSpeak's phoneme pronunciations as I told you." Every syllable of the
+tester's report (li, ni, ti, di, si, zi, klient) and the soft consonants
+before the other vowels were measured in eSpeak NG, in build 51 and in
+Olaf's speech, with `tools/formant/softness.py` (F2 at the vowel onset and
+every 10 ms after it, the vowel's own F2 and F3, the F3 rise, the consonant
+before it; `--steady-i` for where an i lies; the onsets of our voices from
+`LAPRDUS_TRACE_SEGMENTS`).
+
+**How eSpeak builds them** (its sources: `AdjustFormants()` in
+`src/libespeak-ng/synthesize.c`, `phsource/ph_polish`, `phonemes`):
+
+- The vowel after its t;, d; (t, d before i), ś, ź, ć, dź: F2 moved half the
+  way to 2700 Hz, by at least 400 Hz and at most 600 (`Vowelin f2=2700 400
+  600`), F3 up 200-300 Hz, over 70-80 ms scaled with the rate, with the
+  formants moving linearly between its frames. In its speech the i starts
+  300-350 Hz over its own and is back within 30-45 ms; the a, e, o, u start
+  320-560 Hz over theirs.
+- Its ń (`n^`) has its murmur at its i's F2 (2250-2340 Hz, its n 1530-1570)
+  and its F3 over the i's (3100-3160 Hz, the i 2850), and the i after it is
+  level.
+- Its i lies at 2320 Hz, F3 2850 (`vowel/i_7`). It has no soft l.
+
+**Build 51 against it.** The i after t, d, dź was flat (-30 to +60 Hz at the
+onset) and after s, z, ć 95-255 Hz high for one frame: half the way from an i
+at 2140 Hz to a locus of 2150 is no rise. The ń was the Croatian nj, its
+murmur at 1720 Hz, so the i after it came from below (up to 275 Hz). The i
+lay at 2090-2170 Hz, the Croatian one. The a, o, u after a soft consonant
+started 700-1250 Hz high, at the consonant's own locus. Our hard t, d, s, n
+raise F2 at the start of an o or u more than eSpeak's do (dom +410 Hz, nos
++490; eSpeak +170, +280), so a soft onset that is eSpeak's size only by its
+lower bound would lie near them.
+
+**Real speech** (Olaf of Lingua Libre, as above; KaMan's two words and
+Poemat's, whose vocal tract is not a man's, are too few or too far):
+
+- His i: F2 2349 Hz, F3 2928, F1 274 (55 words; F2 quartiles 2211-2449).
+- His soft l before i: 1690-1850 Hz (lisa, klientowski), and the i after it
+  reached within 20 ms with no peak above it.
+- The i after dź starts 350-540 Hz over its own (dzida, dzidzia), after ś
+  100-250 Hz and falls (sidło, sito), after t and ć nearly level (tibia,
+  cichcem): eSpeak's one rule is about their middle. His ś, ź, dź before a
+  and o hold 2100-2470 Hz through the release and reach the vowel within
+  15-25 ms (ziom, ziać, dziady).
+- Levels against the next vowel: the l 1-8 dB under it (lila, lisa,
+  klientowski), n and ń 0-5 dB (nas, nam, nic, nim, nie, bania, linia),
+  where eSpeak's l is 9 dB under, its ń 8 and its n 12: here Olaf decides.
+- Jassem 2003 (the IPA's illustration of Polish) gives the vowels of a man
+  only as a figure whose axis puts his i at about 1620 Hz, and Nowak 2006's
+  means are figures that could not be read; neither is used for the i.
+
+**What changed.**
+
+- The builder (`PALATAL_LOCUS_F2` 2700 Hz, `PALATAL_RISE_MIN` 400,
+  `PALATAL_RISE_MAX` 600, `PALATAL_F3_RISE` 200, `PALATAL_ONSET_MS` 50):
+  eSpeak's rule. The vowel after a softened t, d, s, z or a soft ś, ź, ć,
+  dź, ń starts half the way to 2700 Hz (on the voice's scale), at least 400
+  and at most 600 Hz over its own F2, with F3 200 Hz up (eSpeak's 300 gave
+  ours 350-460), and goes to its own linearly over 50 ms (at most 60 % of
+  the vowel). The i after ń starts at its own F2 with only the F3 up, as
+  eSpeak's; the i after a softened labial and the j after any softened
+  consonant at their own F2 (I-26); the i after the soft l is not touched
+  (Olaf). `PALATAL_ONSET_SHARE` and nj's slow onset for Polish are gone.
+- `soften()` marks ń, ś, ź, ć, dź before i too (nic, siła, zima, cisza,
+  dziki), not at the end of a word or before a consonant (koń, dzień, gęś).
+- `Ph::NjPl`, the ń of Polish: the murmur at 2350 and 3200 Hz, at the
+  Polish i's F2 and 250 Hz over its F3, its level Olaf's (`av` 0.7).
+  Croatian keeps nj, where a murmur this high was heard as j.
+- `Ph::IPl`, the i of Polish: F1 280, F2 2350, F3 2950, F4 3500 Hz (Olaf's
+  2349 and 2928, eSpeak's 2320 and 2850). Its partner y stays `Y`.
+- `Ph::LPl` a little quieter (`av` 0.85 to 0.70): Olaf's l is 1-8 dB under
+  the vowel.
+
+**Measured** (Janusz, F2 rise over the vowel's own at the onset and 10 ms
+later, Hz):
+
+| | eSpeak NG | Build 51 | Now |
+|---|---|---|---|
+| i after t, d (tir, tik, tipi, dinar, dip, Dino) | +300-340, +230-270 | -30 to +60 | +260-410, +310-420 |
+| i after ś, ź, ć, dź (sito, siła, sik, zima, cisza, cicho, dziki, dzida, dziś) | +300-350, +220-290 | 0-255, one frame | +370-570, +300-500 |
+| i after the hard s, z of loans (sinus, zip; WSJP [s-inus]) | none (a plain s) | +80 | +420 |
+| i after ń (nic, nim, nimi, nigdy) | level, F3 +240-280 | from below (murmur 1720) | level, F3 +310-370 |
+| i after the soft l (lis, lipa, linia, klient) | plain l 1410, the i rising from it | lʲ 1670-1720, the i level at 2100 | lʲ 1670-1740, the i rising from it to 2250-2360 |
+| e, a after ń, ś, ź, ć, dź (nie, siano, ziemia, ciało, dziadek) | +340-510 | +170-720 | +440-610 |
+| o, u after them (siostra, ciocia, dziura, niósł, ciut, siódmy) | +320-560 | +800-1250 | +490-700 |
+| the i itself, F2 / F3 | 2320 / 2850 | 2090-2170 / 2700 | 2250-2360 / 2900-2950 |
+
+The soft o against the hard o: siok starts 240-310 Hz over sok in the three
+voices (eSpeak 100-140), the u of ciuk 130-230 over tuk, the a of ciak 260
+over tak (eSpeak 270). In one clause (Ten klient zna tir sito dziki las i nic
+nie mówi cioci ani ziemi), in the three voices: ti, si, dzi start 300-380 Hz
+high at rates 0.5 and 1, ź before e 360-410, ć before o 510-530; at rate 2
+200-270; at rate 2 with acceleration 2, where the i lasts about 20 ms,
+30-200, about what a 25 ms analysis window can see. ni stays level and li
+rises from the l in every voice and at every rate.
+
+**Tests.** `soft_consonants_are_marked_before_i_too_2026_12_02` in
+`pl/tests.rs` (and the Polish i and ń against the Croatian ones);
+`polish_soft_syllables_are_built_as_espeak_builds_them` in `tests/formant.rs`,
+in the three voices: the band 1700-3400 Hz of the i after t, ś, ć lies
+190-260 Hz higher in its first 23 ms than 50 ms later (Croatian -40 to 160),
+the i after the soft l rises, the Polish i lies 320-400 Hz over the Croatian
+in that band, the murmur of nic 435-590 Hz over Croatian nj's, the o of siok
+starts 230-350 Hz over the o of sok. The old/new comparison of `golden.py
+render` and `diff` against build 51 (0c19c0a): all 68,207 renderings of hr,
+sr, bs and sl and the 656 of the hooks corpus the same; the same corpus read
+in Polish (13,005 renderings, a scratch run) moved in 9,424.
 
 ### Letters to sounds (`phonemize.rs`)
 

@@ -5385,8 +5385,18 @@ fn the_slovenian_l_is_clear() {
 
 /// The centroid of `lo`-`hi` Hz in the 1024 samples (46 ms) from `start`.
 fn band_centroid_hz(audio: &[i16], start: usize, lo: f64, hi: f64) -> f64 {
-    let start = start.min(audio.len().saturating_sub(1024));
-    let spectrum = power_spectrum(&audio[start..(start + 1024).min(audio.len())]);
+    band_centroid_in_hz(audio, start, 1024, lo, hi)
+}
+
+/// The same over `len` samples (at most 1024), set in the middle of 1024
+/// samples of silence: `power_spectrum()` takes frames of 1024.
+fn band_centroid_in_hz(audio: &[i16], start: usize, len: usize, lo: f64, hi: f64) -> f64 {
+    let start = start.min(audio.len().saturating_sub(len));
+    let mut frame = [0i16; 1024];
+    let part = &audio[start..(start + len).min(audio.len())];
+    let at = (1024 - part.len()) / 2;
+    frame[at..at + part.len()].copy_from_slice(part);
+    let spectrum = power_spectrum(&frame);
     let (mut weighted, mut total) = (0.0, 0.0);
     for (bin, &energy) in spectrum.iter().enumerate() {
         let hz = bin as f64 * 22050.0 / 1024.0;
@@ -5408,6 +5418,12 @@ fn f2_at_the_head_hz(audio: &[i16]) -> f64 {
 /// F2 where the first vowel after a voiceless fricative begins: the centroid
 /// of 900-2600 Hz in the 46 ms from where most of the energy is under 900 Hz.
 fn f2_at_the_vowel_onset_hz(audio: &[i16]) -> f64 {
+    band_centroid_hz(audio, vowel_onset(audio), 900.0, 2600.0)
+}
+
+/// Where most of the energy of a 46 ms window comes to lie under 900 Hz: the
+/// first vowel after a voiceless obstruent.
+fn vowel_onset(audio: &[i16]) -> usize {
     let first = audio.iter().position(|x| x.unsigned_abs() > 300).unwrap_or(0);
     let mut start = first;
     while start + 1024 <= audio.len() {
@@ -5419,7 +5435,25 @@ fn f2_at_the_vowel_onset_hz(audio: &[i16]) -> f64 {
         }
         start += 64;
     }
-    band_centroid_hz(audio, start, 900.0, 2600.0)
+    start
+}
+
+/// How far the band 1700-3400 Hz of a vowel after a voiceless obstruent
+/// lies higher in its first 23 ms than 50 ms later (Hz): the fall of F2 and
+/// F3 from a palatal onset. The onset is found with 12 ms windows, which the
+/// friction before it does not reach into.
+fn fall_from_the_onset_hz(audio: &[i16]) -> f64 {
+    let low_share = |start: usize| {
+        let mut frame = [0i16; 1024];
+        frame[384..640].copy_from_slice(&audio[start..start + 256]);
+        let spectrum = power_spectrum(&frame);
+        let low: f64 = spectrum.iter().take(1024 * 900 / 22050).sum();
+        low / spectrum.iter().sum::<f64>().max(1e-9)
+    };
+    let first = audio.iter().position(|x| x.unsigned_abs() > 300).unwrap_or(0);
+    let start = (first..audio.len().saturating_sub(256)).step_by(32).find(|&s| low_share(s) > 0.6).unwrap_or(first);
+    band_centroid_in_hz(audio, start, 512, 1700.0, 3400.0)
+        - band_centroid_in_hz(audio, start + 1100, 512, 1700.0, 3400.0)
 }
 
 #[test]
@@ -5467,6 +5501,53 @@ fn polish_soft_consonants_are_heard() {
         info!("{context}");
         assert!(polish_i > croatian_i + 50.0, "{context}");
         assert!(polish_j > croatian_j + 150.0, "{context}");
+    }
+}
+
+#[test]
+fn polish_soft_syllables_are_built_as_espeak_builds_them() {
+    // The maintainer's report of 2026-12-02 ("no difference in klient";
+    // compare with eSpeak NG's Polish phonemes). eSpeak's soft t, d, ś, ź, ć,
+    // dź start the vowel after them up to 600 Hz over its own F2, the i
+    // included (300-350 Hz in its speech), where ours left the i flat; its ń
+    // has its murmur at the i's F2, where ours had nj's; its i lies at 2320
+    // Hz (Olaf of Lingua Libre 2349), ours at the Croatian 2150.
+    for voice in FORMANT_VOICES {
+        let mut speaker = Speaker::new(voice);
+        assert!(speaker.set_language("hr"));
+        let croatian: Vec<f64> =
+            ["tir", "sito", "ćiša"].iter().map(|w| fall_from_the_onset_hz(&speaker.say(w))).collect();
+        let croatian_i = band_centroid_hz(&speaker.say("iii"), 2000, 1700.0, 3400.0);
+        let croatian_nj = band_centroid_hz(&speaker.say("njic"), 300, 1200.0, 3000.0);
+        assert!(speaker.set_language("pl"));
+        let polish: Vec<f64> =
+            ["tir", "sito", "cisza"].iter().map(|w| fall_from_the_onset_hz(&speaker.say(w))).collect();
+        let polish_i = band_centroid_hz(&speaker.say("iii"), 2000, 1700.0, 3400.0);
+        let polish_nj = band_centroid_hz(&speaker.say("nic"), 300, 1200.0, 3000.0);
+        let klient = fall_from_the_onset_hz(&speaker.say("klient"));
+        let soft_o = f2_at_the_vowel_onset_hz(&speaker.say("siok"));
+        let hard_o = f2_at_the_vowel_onset_hz(&speaker.say("sok"));
+        let context = format!(
+            "{voice}: the i falls from its onset by {polish:.0?} Hz in Polish tir, sito, cisza, \
+             {croatian:.0?} in Croatian tir, sito, ćiša; the i {polish_i:.0} against {croatian_i:.0} Hz; \
+             the murmur of nic {polish_nj:.0} against njic {croatian_nj:.0} Hz; klient {klient:.0}; \
+             the o of siok starts at {soft_o:.0} Hz, of sok {hard_o:.0}"
+        );
+        info!("{context}");
+        // the i after t, ś, ć starts high and falls to its own: 190-260 Hz in
+        // the band of F2 and F3 (2026-12-02), the Croatian -40 to 160
+        assert!(polish.iter().all(|&fall| fall > 150.0), "{context}");
+        let mean = |v: &[f64]| v.iter().sum::<f64>() / v.len() as f64;
+        assert!(mean(&polish) > mean(&croatian) + 100.0, "{context}");
+        // the i after the soft l rises into it from the l (Olaf's klientowski,
+        // lisa): no palatal peak above the i
+        assert!(klient < 0.0, "{context}");
+        // the Polish i 320-400 Hz over the Croatian in this band, the murmur
+        // of ń 435-590 Hz over nj's, the o after ś 230-350 Hz over the o
+        // after s
+        assert!(polish_i > croatian_i + 200.0, "{context}");
+        assert!(polish_nj > croatian_nj + 300.0, "{context}");
+        assert!(soft_o > hard_o + 150.0, "{context}");
     }
 }
 

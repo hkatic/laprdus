@@ -73,7 +73,7 @@ fn recording_for(ph: Ph) -> Option<Sound> {
     Some(match ph {
         Ph::Sil => Sound::Silence,
         Ph::A => Sound::A,
-        Ph::I => Sound::I,
+        Ph::I | Ph::IPl => Sound::I,
         Ph::U => Sound::U,
         Ph::Schwa => return None,
         // Slovenian: the open vowels on the recorded e and o, the schwa on a
@@ -87,7 +87,7 @@ fn recording_for(ph: Ph) -> Option<Sound> {
         Ph::Lj => Sound::Lj,
         Ph::M => Sound::M,
         Ph::N | Ph::Ng => Sound::N,
-        Ph::Nj => Sound::Nj,
+        Ph::Nj | Ph::NjPl => Sound::Nj,
         Ph::R => Sound::R,
         Ph::P => Sound::P,
         Ph::B => Sound::B,

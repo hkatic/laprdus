@@ -63,7 +63,7 @@ pub fn vowel(c: char) -> Ph {
     match c {
         'a' => Ph::A,
         'e' | 'ę' => Ph::Eh,
-        'i' => Ph::I,
+        'i' => Ph::IPl,
         'y' => Ph::Y,
         'o' | 'ą' => Ph::Oh,
         'u' | 'ó' => Ph::U,
@@ -94,7 +94,7 @@ pub fn consonant(c: char) -> Ph {
         'ł' => Ph::W,
         'm' => Ph::M,
         'n' => Ph::N,
-        'ń' => Ph::Nj,
+        'ń' => Ph::NjPl,
         'p' => Ph::P,
         'r' => Ph::R,
         's' => Ph::S,
@@ -144,7 +144,7 @@ pub fn phonemize(word: &[char], marks: &[u8]) -> WordPhones {
     for (k, &(unit, letter)) in units.iter().enumerate() {
         let next = units.get(k + 1).map(|&(unit, _)| unit);
         match unit {
-            Unit::Consonant(Ph::Nj, 0) if word.get(letter) == Some(&'ń') => soft_n(&mut out, next, letter),
+            Unit::Consonant(Ph::NjPl, 0) if word.get(letter) == Some(&'ń') => soft_n(&mut out, next, letter),
             Unit::Consonant(Ph::N, 0) if matches!(next, Some(Unit::Consonant(Ph::K | Ph::G, _))) => {
                 // n before k and g is the velar ŋ: in loans the preferred
                 // reading, in native words one of two equal ones (Dunaj
@@ -184,24 +184,25 @@ pub fn phonemize(word: &[char], marks: &[u8]) -> WordPhones {
 /// too; *Encyklopedia języka polskiego* 1991, p. 332: "zmiękczone są s.
 /// wargowe: p' b' f' v' m'"; PolFon: [lʲ] lis, [tʲ] tir, gratis; WSJP,
 /// *Zasady opracowania* § 2.5: the hard si, zi of loans are softened,
-/// [s-inus], [z-ip], not ś, ź); and the soft ń, ś, ź, ć, dź before a vowel
-/// other than i, which the vowel leaves slowly (nie, siano, ziemia, ciało,
-/// dziadek). k, g, ch and r before i are left as they are (the maintainer's
-/// scope of 2026-12-02). A j written as j softens nothing (zjazd, odjechać:
-/// [zjast], WSJP [odjechać]).
+/// [s-inus], [z-ip], not ś, ź); and the soft ń, ś, ź, ć, dź before any
+/// vowel, i included (nie, siano, ziemia, ciało, dziadek; nic, siła, zima,
+/// cisza, dziki: the tester's "ni, si, zi" of 2026-12-02), whose start the
+/// builder shapes as eSpeak NG's Polish does. k, g, ch and r before i are
+/// left as they are (the maintainer's scope of 2026-12-02). A j written as j
+/// softens nothing (zjazd, odjechać: [zjast], WSJP [odjechać]).
 fn soften(word: &[char], out: &mut WordPhones) {
     for k in 0..out.phones.len() {
         let next = out.phones.get(k + 1).map(|phone| phone.ph);
         let i_after = match next {
-            Some(Ph::I) => true,
+            Some(Ph::IPl) => true,
             Some(Ph::J) => word.get(out.letter[k + 1]) == Some(&'i'),
             _ => false,
         };
         let softened =
             matches!(out.phones[k].ph, Ph::LPl | Ph::T | Ph::D | Ph::S | Ph::Z | Ph::P | Ph::B | Ph::M | Ph::F | Ph::V)
                 && i_after;
-        let soft = matches!(out.phones[k].ph, Ph::Nj | Ph::SoftS | Ph::SoftZ | Ph::Tj | Ph::Dj)
-            && next.is_some_and(|ph| ph.is_vowel() && ph != Ph::I);
+        let soft = matches!(out.phones[k].ph, Ph::NjPl | Ph::SoftS | Ph::SoftZ | Ph::Tj | Ph::Dj)
+            && next.is_some_and(|ph| ph.is_vowel());
         out.phones[k].palatalized = softened || soft;
     }
 }
@@ -251,7 +252,7 @@ fn units(word: &[char]) -> Vec<(Unit, usize)> {
             'c' => Ph::Tj,
             's' => Ph::SoftS,
             'z' => Ph::SoftZ,
-            'n' => Ph::Nj,
+            'n' => Ph::NjPl,
             _ => Ph::Sil,
         };
         if soft != Ph::Sil && at(i + 1) == 'i' && joined(i + 1) {
@@ -275,7 +276,7 @@ fn units(word: &[char]) -> Vec<(Unit, usize)> {
                 let klie = i >= 2 && word[i - 2] == 'k' && word[i - 1] == 'l' && at(i + 1) == 'e';
                 let kept_hard = !joined(i) && matches!(word.get(i.wrapping_sub(1)), Some('s' | 'z'));
                 if after_consonant && before_vowel && (klie || kept_hard) {
-                    out.push((Unit::Vowel(Ph::I), i));
+                    out.push((Unit::Vowel(Ph::IPl), i));
                     if klie {
                         out.push((Unit::Consonant(Ph::J, 0), i));
                     }
@@ -313,7 +314,7 @@ fn units(word: &[char]) -> Vec<(Unit, usize)> {
                     if after_vowel && !after_prefix && !loan && !after_q {
                         out.push((Unit::Consonant(Ph::J, 0), i));
                     }
-                    out.push((Unit::Vowel(Ph::I), i));
+                    out.push((Unit::Vowel(Ph::IPl), i));
                 }
             }
             // A u before the a or y that ends the word has a w after it
@@ -376,7 +377,7 @@ fn soft_i(word: &[char], i: usize, out: &mut Vec<(Unit, usize)>) -> usize {
     match word.get(i + 1) {
         Some('i') => out.push((Unit::Consonant(Ph::J, 0), i)),
         Some(&c) if is_vowel_letter(c) => {}
-        _ => out.push((Unit::Vowel(Ph::I), i)),
+        _ => out.push((Unit::Vowel(Ph::IPl), i)),
     }
     i + 1
 }
@@ -426,7 +427,7 @@ fn nasal_part(word: &[char], letter: usize, ph: Ph, next: Option<Unit>) -> Optio
         Some(Unit::Consonant(next, _)) => match next {
             Ph::P | Ph::B => Some(Ph::M),
             Ph::T | Ph::D | Ph::C | Ph::DzPl | Ph::Ch | Ph::Dzh => Some(Ph::N),
-            Ph::Tj | Ph::Dj => Some(Ph::Nj),
+            Ph::Tj | Ph::Dj => Some(Ph::NjPl),
             Ph::K | Ph::G => Some(Ph::Ng),
             Ph::SoftS | Ph::SoftZ => Some(Ph::Jn),
             Ph::LPl | Ph::W => None,
@@ -447,7 +448,7 @@ fn soft_n(out: &mut WordPhones, next: Option<Unit>, letter: usize) {
         Some(Unit::Consonant(next, _)) => match next {
             Ph::P | Ph::B => Some(Ph::M),
             Ph::T | Ph::D | Ph::C | Ph::DzPl | Ph::Ch | Ph::Dzh => Some(Ph::N),
-            Ph::Tj | Ph::Dj => Some(Ph::Nj),
+            Ph::Tj | Ph::Dj => Some(Ph::NjPl),
             Ph::K | Ph::G => Some(Ph::Ng),
             ph if ph.is_obstruent() || ph == Ph::V => {
                 out.add(Ph::Jn, letter, false);
@@ -462,7 +463,7 @@ fn soft_n(out: &mut WordPhones, next: Option<Unit>, letter: usize) {
             out.add(Ph::J, letter, false);
             out.add(nasal, letter, false);
         }
-        None => out.add(Ph::Nj, letter, false),
+        None => out.add(Ph::NjPl, letter, false),
     }
 }
 

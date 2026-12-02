@@ -114,10 +114,15 @@ pub enum Ph {
     /// The l of Polish, a clear l (as `SoftS` is to `Sj`, a phone of its own
     /// beside `ClearL`, so that it can change for Polish alone).
     LPl,
+    /// Polish ń [ɲ] (as `SoftS` is to `Sj`, to `Nj`): its murmur is the
+    /// palatal one of eSpeak NG's Polish.
+    NjPl,
+    /// Polish i, fronter than the Croatian one (as `SoftS` is to `Sj`, to `I`).
+    IPl,
 }
 
 impl Ph {
-    pub const COUNT: usize = Ph::LPl as usize + 1;
+    pub const COUNT: usize = Ph::IPl as usize + 1;
 
     /// Acoustic definition of the phone.
     pub fn def(self) -> &'static PhDef {
@@ -357,6 +362,13 @@ const fn table() -> [PhDef; Ph::COUNT] {
     t[Ph::A as usize] = vowel([710.0, 1230.0, 2500.0, 3600.0], [105.0, 110.0, 140.0], 1.00, 80.0);
     t[Ph::E as usize] = vowel([460.0, 1820.0, 2480.0, 3550.0], [90.0, 110.0, 150.0], 0.92, 74.0);
     t[Ph::I as usize] = vowel([290.0, 2150.0, 2700.0, 3300.0], [75.0, 115.0, 180.0], 0.80, 66.0);
+    // The Polish i is fronter: F2 2349 Hz, F3 2928 (quartiles of F2
+    // 2211-2449) in 55 words of a male speaker of Lingua Libre (Olaf; the
+    // middle of the steadiest i, `tools/formant/softness.py`), 2320 and 2850
+    // in eSpeak NG's Polish (`vowel/i_7`), against this i's 2150 and 2700
+    // (2026-12-02). Its partner y is a vowel of its own (`Y`), and every one
+    // of the tester's soft syllables (li, ni, ti, di, si, zi) ends in it.
+    t[Ph::IPl as usize] = vowel([280.0, 2350.0, 2950.0, 3500.0], [75.0, 115.0, 180.0], 0.80, 66.0);
     t[Ph::O as usize] = vowel([480.0, 900.0, 2550.0, 3500.0], [95.0, 105.0, 150.0], 0.92, 74.0);
     t[Ph::U as usize] = vowel([320.0, 760.0, 2450.0, 3200.0], [80.0, 100.0, 150.0], 0.80, 66.0);
     // Schwa: the vocalic part of syllabic r (measured as a full, rather open
@@ -489,7 +501,7 @@ const fn table() -> [PhDef; Ph::COUNT] {
     // softened and the builder raises it (`PALATALIZED_L_F2`).
     t[Ph::LPl as usize] = PhDef {
         f4: 3000.0,
-        ..sonorant(Liquid, [330.0, 1380.0, 2600.0], [60.0, 100.0, 60.0], 0.85, 62.0, 0.25, 40.0, 4, 0.15)
+        ..sonorant(Liquid, [330.0, 1380.0, 2600.0], [60.0, 100.0, 60.0], 0.70, 62.0, 0.25, 40.0, 4, 0.15)
     };
     t[Ph::Lj as usize] = PhDef {
         tilt: 6.0,
@@ -509,6 +521,17 @@ const fn table() -> [PhDef; Ph::COUNT] {
     t[Ph::M as usize] = nasal(1050.0, 2250.0, 900.0, 0.70, 2150.0, 0.65, 60.0, 36.0);
     t[Ph::N as usize] = PhDef { tilt: 3.0, ..nasal(1650.0, 2600.0, 1750.0, 0.40, 2750.0, 0.40, 54.0, 45.0) };
     t[Ph::Nj as usize] = nasal(1750.0, 2600.0, 2400.0, 0.10, 2850.0, 0.30, 68.0, 55.0);
+    // Polish ń. The nj above lies 80 Hz over n (1720 against 1640 Hz in the
+    // words), and the Polish tester heard ni as not softened (2026-12-02).
+    // eSpeak NG's palatal nasal (`n^` of its `phonemes`), the formant model
+    // the maintainer named, has its murmur at its i's F2 (2250-2340 Hz, its i
+    // 2320, its n 1530-1570) and its F3 above the i's (3100-3160, the i
+    // 2850); Olaf's ń (Lingua Libre, male) starts at 2250-2490 (nic, nim,
+    // nie) under a strong low resonance. Here the murmur at the Polish i's F2
+    // and 250 Hz over its F3. Its level is Olaf's, not eSpeak's: eSpeak's ń
+    // is 8 dB under the vowel, Olaf's 0-5 dB (nic, nim, nie, bania, linia).
+    // Croatian keeps nj, where a murmur this high was heard as j.
+    t[Ph::NjPl as usize] = PhDef { av: 0.7, ..nasal(2350.0, 3200.0, 2400.0, 0.10, 2850.0, 0.30, 68.0, 55.0) };
     t[Ph::Ng as usize] = nasal(1150.0, 2300.0, 1700.0, 0.45, 2100.0, 0.45, 52.0, 55.0);
 
     // ---- Tap /r/ ----

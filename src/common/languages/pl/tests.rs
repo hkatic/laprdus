@@ -89,7 +89,7 @@ fn the_polish_phones() {
     assert_eq!(sounds("być"), [Ph::B, Ph::Y, Ph::Tj]);
     assert_eq!(sounds("oś"), [Ph::Oh, Ph::SoftS]);
     assert_eq!(sounds("źle"), [Ph::SoftZ, Ph::LPl, Ph::Eh]);
-    let (y, i, e) = (Ph::Y.def(), Ph::I.def(), Ph::E.def());
+    let (y, i, e) = (Ph::Y.def(), Ph::IPl.def(), Ph::E.def());
     assert!(Ph::Y.is_vowel());
     assert!(y.f[0] > i.f[0] && y.f[0] < e.f[0], "F1 of y");
     assert!(y.f[1] < i.f[1] && y.f[1] < e.f[1], "F2 of y");
@@ -650,7 +650,7 @@ fn the_names_of_letters_and_marks() {
 const NAMES: [&str; Ph::COUNT] = [
     "_", "a", "e", "i", "o", "u", "@", "E", "O", "é", "ó", "ə", "w", "j", "v", "l", "lj", "m", "n", "nj", "ŋ", "r",
     "p", "b", "t", "d", "k", "g", "c", "ʣ", "č", "dž", "ć", "đ", "f", "s", "z", "š", "ž", "ɕ", "ʑ", "h", "ɣ", "y", "w̃",
-    "j̃", "ś", "ź", "dz", "l", "l",
+    "j̃", "ś", "ź", "dz", "l", "l", "nj", "i",
 ];
 
 /// The phones of a statement with a dot between any two, without the
@@ -1049,8 +1049,8 @@ fn softened(frontend: &Frontend, text: &str) -> String {
 /// every consonant before i (Stolarski 2010; PolFon: [lʲ] lis, [tʲ] tir),
 /// the hard si, zi of loans included (WSJP, Zasady § 2.5: [s-inus] is
 /// zmiękczona, not ś); a j written as j softens nothing (zjazd), and the
-/// soft ń, ś, ź, ć, dź are marked before a vowel other than i, which then
-/// leaves the palatal locus slowly.
+/// soft ń, ś, ź, ć, dź are marked before a vowel (also before i since the
+/// next test).
 #[test]
 fn l_t_d_s_z_before_i_are_softened_2026_12_02() {
     let frontend = polish();
@@ -1074,11 +1074,39 @@ fn l_t_d_s_z_before_i_are_softened_2026_12_02() {
         ("ciało", "ćʲ.a.w.O"),
         ("nie", "njʲ.E"),
         ("koń", "k.O.nj"),
-        ("cicho", "ć.i.h.O"),
+        ("cicho", "ćʲ.i.h.O"),
         ("kino", "k.i.n.O"),
     ] {
         assert_eq!(softened(&frontend, text), expected, "{text}");
     }
+}
+
+/// The maintainer's report of 2026-12-02 ("no difference in klient";
+/// compare with eSpeak NG's phonemes): the soft ń, ś, ź, ć, dź are marked
+/// before i too, so that the builder starts the i after ś, ź, ć, dź as
+/// eSpeak's palatals do and keeps it level after ń; at the end of a word and
+/// before a consonant they are not (koń, dzień, gęś).
+#[test]
+fn soft_consonants_are_marked_before_i_too_2026_12_02() {
+    let frontend = polish();
+    for (text, expected) in [
+        ("nic", "njʲ.i.c"),
+        ("nimi", "njʲ.i.mʲ.i"),
+        ("siła", "śʲ.i.w.a"),
+        ("zima", "źʲ.i.m.a"),
+        ("cisza", "ćʲ.i.š.a"),
+        ("dziki", "đʲ.i.k.i"),
+        ("niebo", "njʲ.E.b.O"),
+        ("dzień", "đʲ.E.nj"),
+        ("koń", "k.O.nj"),
+    ] {
+        assert_eq!(softened(&frontend, text), expected, "{text}");
+    }
+    // the Polish i, ń and l are phones of their own, fronter than the
+    // Croatian i and nj (Olaf of Lingua Libre: i 2349 Hz; eSpeak NG: 2320)
+    let (ipl, i, njpl, nj) = (Ph::IPl.def(), Ph::I.def(), Ph::NjPl.def(), Ph::Nj.def());
+    assert!(ipl.f[1] > i.f[1] + 150.0 && ipl.f[2] > i.f[2] + 150.0, "the Polish i");
+    assert!((njpl.f[1] - ipl.f[1]).abs() < 50.0 && njpl.f[1] > nj.f[1] + 400.0, "the murmur of ń at the i");
 }
 
 /// The maintainer's decision of 2026-12-02, after the comparison with eSpeak

@@ -133,24 +133,38 @@ const FINAL_L_F1: f32 = 420.0;
 const PALATALIZED_L_F2: f32 = 1560.0;
 
 /// The vowel after a softened or soft consonant of Polish (ń ś ź ć dź before a
-/// vowel; l t d s z p b m f w before i) starts part of the way to the palatal
-/// locus and leaves it slowly, as after nj. Zosia: after ś, ć the a holds 2050-2160 Hz
-/// for 30-40 ms (her a 1650), after ń, ź, dź the e and a start at 2370-2470 Hz
-/// and reach the vowel over 60-90 ms; Janusz's fell from the consonant at
-/// once (siano 1900 Hz at the voice onset, 1530 20 ms later; his a 1230).
-/// Nowak 2006: F2 270 Hz higher at the onset of a front vowel after a
-/// palatalized consonant, up to 407 Hz after the palatals before back vowels.
-/// The j after a softened consonant starts here, at its own F2 (the softened
-/// labial of pies, biały is followed by a full j: Stolarski 2010, p. 165);
-/// Zosia's j after p, f peaks 10-20 ms after the release, Janusz's took 40.
-const PALATAL_LOCUS_F2: f32 = 2150.0;
-/// ... the share of the way from the vowel's own F2 to `PALATAL_LOCUS_F2`
-/// where it starts (an a at 1690 Hz, an e at 1990) ...
-const PALATAL_ONSET_SHARE: f32 = 0.5;
+/// vowel; t d s z before i) starts as in eSpeak NG's Polish, the formant
+/// synthesizer the maintainer named as the model (2026-12-02): its soft t;,
+/// d;, ś, ź, ć, dź give the vowel after them `Vowelin f2=2700 400 600 f3=300
+/// 80` (`phsource/ph_polish`, `phonemes`), which its `AdjustFormants()`
+/// (`synthesize.c`) applies as half the way from the vowel's F2 to 2700 Hz,
+/// at least 400 and at most 600 Hz, with F3 up and the formants moving
+/// linearly back over about 70 ms. Measured in its speech
+/// (`tools/formant/softness.py`): the i 300-350 Hz over its own at the onset
+/// (tir, dziki, cisza, sito, zima), the e 340-365 (nie, ziemia), the a
+/// 410-510 (siano, ciało, dziadek), the o 320 (siostra, ciocia), the u
+/// 440-565 (dziura, ciut, niósł), back within 30-45 ms; F3 120-260 Hz up
+/// (Nowak 2006: 270 Hz higher over front vowels, up to 407 over back ones).
+/// Here the same rule on the voice's scale: the Polish i (2350 Hz) starts
+/// 400 Hz high, an e 430, an a, o, u 600. The 600 matters: our hard t, d, s,
+/// n raise an o or a u more than eSpeak's do (dom 410 Hz at the onset, its
+/// 170), and with less the o of siok would start where the o of sok does.
+/// F3 rises 200 Hz (eSpeak's d;; its t;'s 300 gave 350-460 here). Before,
+/// the vowel started half way to 2150 Hz: no rise on the i at all (the
+/// tester's li, ni, ti, di, si, zi "sometimes not softened", 2026-12-02), and
+/// 800-1250 Hz on o and u.
+const PALATAL_LOCUS_F2: f32 = 2700.0;
+const PALATAL_RISE_MIN: f32 = 400.0;
+const PALATAL_RISE_MAX: f32 = 600.0;
+const PALATAL_F3_RISE: f32 = 200.0;
 /// ... and the time it takes to leave it (ms; never more than
 /// `PALATAL_ONSET_SHARE_OF_VOWEL` of the vowel, so that a short unstressed
-/// vowel keeps its glide too).
-const PALATAL_ONSET_MS: f32 = 60.0;
+/// vowel keeps its glide too). The j after a softened consonant, and the i
+/// after a softened labial (I-26) and after ń, start at their own F2 instead:
+/// eSpeak's i after its ń, whose murmur is at the i's F2 already, has only
+/// the F3 up, and its labials have no rise (bilet, wino, pić); the softened
+/// labial of pies, biały is followed by a full j (Stolarski 2010, p. 165).
+const PALATAL_ONSET_MS: f32 = 50.0;
 const PALATAL_ONSET_SHARE_OF_VOWEL: f32 = 0.6;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -209,6 +223,9 @@ struct Seg {
     noise: Option<NoiseSpec>,
     /// Leaves its left boundary slowly (the vowel after nj).
     slow_onset: bool,
+    /// Leaves the left boundary at an even pace (the palatal onset of
+    /// Polish: eSpeak NG moves its formants linearly between frames).
+    linear_onset: bool,
 }
 
 /// The notes one syllable is sung on, and the rest after them.
@@ -697,6 +714,7 @@ impl<'a> ClauseBuilder<'a> {
             f0_shift: 0.0,
             noise: None,
             slow_onset: false,
+            linear_onset: false,
         });
         self.segs.last_mut().expect("a segment was just pushed")
     }
@@ -783,7 +801,7 @@ impl<'a> ClauseBuilder<'a> {
                     seg.tilt = voice.tilt + if p.stressed || p.vowel_word || singing { 0.0 } else { 1.5 };
                     // Intrinsic pitch: high vowels are slightly higher.
                     seg.f0_shift = match p.ph {
-                        Ph::I | Ph::U => 0.5,
+                        Ph::I | Ph::IPl | Ph::U => 0.5,
                         Ph::A => -0.4,
                         _ => 0.0,
                     };
@@ -1326,21 +1344,22 @@ impl<'a> ClauseBuilder<'a> {
                 self.segs[i].slow_onset = true;
             }
         }
-        // Polish: the vowel after a softened or soft consonant leaves the
-        // palatal locus slowly too (`PALATAL_ONSET_MS`); the j after a
-        // softened consonant (pies, biały, radio) starts at the palatal
-        // locus, its own F2, with its F1 and F3 as they were
+        // Polish: the vowel after a softened or soft consonant starts at the
+        // palatal onset (`PALATAL_LOCUS_F2`); the j after a softened
+        // consonant (pies, biały, radio) starts at its own F2, with its F1
+        // and F3 as they were. Not the vowel after the soft l, which carries
+        // its softness itself: Olaf's i rises from it (1690-1850 Hz) into the
+        // i within 20 ms, with no peak above the i (klientowski, lisa), and
+        // eSpeak has no soft l to follow.
         let palatal_onset: Vec<bool> = (0..n)
             .map(|i| {
                 i > 0
                     && (self.segs[i].ph.is_vowel() || self.segs[i].ph == Ph::J)
+                    && !(self.segs[i - 1].ph == Ph::LPl && self.segs[i].ph.is_vowel())
                     && self.segs[i - 1].phone != self.segs[i].phone
                     && self.phone_at(self.segs[i - 1].phone).is_some_and(|phone| phone.palatalized)
             })
             .collect();
-        for (seg, &palatal) in self.segs.iter_mut().zip(&palatal_onset) {
-            seg.slow_onset |= palatal && seg.ph.is_vowel();
-        }
 
         // Boundary values and transition times.
         for seg in &mut self.segs {
@@ -1410,16 +1429,31 @@ impl<'a> ClauseBuilder<'a> {
             self.segs[i + 1] = y;
         }
         for i in (1..n).filter(|&i| palatal_onset[i]) {
+            let before = self.segs[i - 1].ph;
             let y = &mut self.segs[i];
-            let own = if y.has_target { y.tgt[1] } else { y.own[1] };
-            let onset = own + PALATAL_ONSET_SHARE * (PALATAL_LOCUS_F2 * scale - own);
-            y.tl[1] = y.tl[1].max(f32::min(PALATAL_ONSET_MS, PALATAL_ONSET_SHARE_OF_VOWEL * y.dur));
-            // after ś, ć, ń the boundary is often higher already: kept
-            if onset > y.lb[1] {
-                y.lb[1] = onset;
-                // the consonant ends where the vowel begins
-                self.segs[i - 1].rb[1] = onset;
+            let own = if y.has_target { y.tgt } else { y.own };
+            let glide = f32::min(PALATAL_ONSET_MS, PALATAL_ONSET_SHARE_OF_VOWEL * y.dur);
+            let (f2, f3) = if y.ph == Ph::J || matches!(before, Ph::P | Ph::B | Ph::M | Ph::F | Ph::V) {
+                // at its own F2, where the boundary is lower
+                (y.lb[1].max(own[1]), y.lb[2])
+            } else if before == Ph::NjPl && y.ph == Ph::IPl {
+                (own[1], own[2] + PALATAL_F3_RISE * scale)
+            } else {
+                // eSpeak's `AdjustFormants()` (`synthesize.c`): half the way
+                // to the locus, at least the minimum and at most the maximum
+                let rise = (0.5 * (PALATAL_LOCUS_F2 * scale - own[1]))
+                    .clamp(PALATAL_RISE_MIN * scale, PALATAL_RISE_MAX * scale);
+                (own[1] + rise, own[2] + PALATAL_F3_RISE * scale)
+            };
+            for (k, f) in [(1, f2), (2, f3)] {
+                y.tl[k] = y.tl[k].max(glide);
+                y.lb[k] = f;
             }
+            y.linear_onset = y.ph.is_vowel();
+            // the consonant ends where the vowel begins
+            let x = &mut self.segs[i - 1];
+            x.rb[1] = f2;
+            x.rb[2] = f3;
         }
         for seg in &mut self.segs {
             for k in 0..3 {
@@ -1969,6 +2003,9 @@ fn formant_at(seg: &Seg, k: usize, t: f32) -> f32 {
             // leaving nj: slow at first, then smoothly into the target
             let u = t / seg.tl[k];
             return seg.lb[k] + (seg.tgt[k] - seg.lb[k]) * u * u * (3.0 - 2.0 * u);
+        }
+        if seg.linear_onset {
+            return seg.lb[k] + (seg.tgt[k] - seg.lb[k]) * t / seg.tl[k];
         }
         // leaving a consonant: fast at first, settling into the target
         let x = 1.0 - t / seg.tl[k];
