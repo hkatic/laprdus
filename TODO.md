@@ -17,10 +17,10 @@ Decisions (Claude's, in the approved plan):
 
 In order:
 
-1. [ ] Android: the button a TalkBack stop, named, after every slider
-2. [ ] Apple: the button in the slider's row; the lists at the ends of the sections go
-3. [ ] Documents
-4. [ ] The devices: the S22 (instrumented tests, TalkBack), the Mac and the iPhone
+1. [x] Android: the button a TalkBack stop, named, after every slider: 5a43204
+2. [x] Apple: the button in the slider's row; the lists at the ends of the sections go: 2557adb
+3. [x] Documents: 37083e1
+4. [x] The devices. Build 45: on the S22 the unit tests, lint and all 87 instrumented tests pass, and TalkBack says "Vrati zadanu brzinu, Gumb" after the rate slider. The 61 Apple tests pass in a simulator; on the Mac the AX tree has every slider followed by its named button, and the rate's button works. Installed on the Mac and the iPhone
 5. [ ] Merge `beta` into `dev` and `dev` into `lang-pl`
 
 ## Midrange, and the sliders in percent (2026-12-02)

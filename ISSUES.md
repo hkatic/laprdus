@@ -11,6 +11,10 @@ Testers are named by role only.
 
 ## Open
 
+None.
+
+## Fixed, waiting for confirmation
+
 ### I-16 The restore-default buttons were not next to the sliders
 
 - **Where:** the settings screens of Android and Apple
@@ -19,8 +23,13 @@ Testers are named by role only.
   - Android: a restore button was drawn after each slider, but TalkBack never stopped on it (its semantics were cleared, and it had no name). The default could be restored only through the slider's action in TalkBack's actions menu. This was so since build 35 (0e3da38, 2026-11-07), which made the restore an action to save stops.
   - Apple: each slider had a VoiceOver action, and the visible "Restore default" buttons were listed together at the end of the Speech and Reading Pauses sections, far from their sliders.
 - **Wanted:** on both platforms, a restore button right next to every slider, the next stop after it
-
-## Fixed, waiting for confirmation
+- **Now:**
+  - Android: the button after every slider is a TalkBack stop of its own, named for its setting ("Vrati zadanu brzinu, Gumb"), and disabled while the slider is at its default ("Vrati zadanu visinu, Gumb, onemogućeno"). The slider keeps its "Vrati zadano (50 %)" action.
+  - Apple: the button is in the slider's row, right after the slider, named the same, and dimmed at the default; the lists at the ends of the sections are gone. The slider keeps its VoiceOver action.
+  - Both platforms use the same 16 texts.
+  - Tests: `SettingsScreenAccessibilityTest` (each slider followed by its button, enabled away from the default, its platform node) and `TalkBackSpeechTest` (the stop after every slider speaks its button), all 87 instrumented tests on the S22; on the Mac, through the AX API, every slider followed by its named button, which one step of the rate enables and which brings back 50 %.
+- **Fixed in:** 5a43204 (Android), 2557adb (Apple), 37083e1 (documents)
+- **To confirm:** the maintainer, with TalkBack on the phone and VoiceOver on the iPhone or the Mac: swipe past the rate slider; the next stop is "Vrati zadanu brzinu", dimmed when the rate is at 50 %, and activating it brings the rate back to 50 %.
 
 ### I-15 Sliders showed and announced internal values
 
