@@ -109,6 +109,48 @@ pub fn remove(tokens_key: &Key, clsid: &str, keep: impl Fn(&str) -> bool) -> win
     Ok(())
 }
 
+/// The token keys of earlier versions and the token of this version a user's
+/// choice of them moves to: the same voice (an old id is the voice it became,
+/// as in `voice::ALIASES`) in the language it spoke then. The installer moves
+/// Windows' default voice by this table (`MoveDefaultVoice` in
+/// `installers/windows/laprdus_sapi5.iss`), the NVDA add-on the voice of
+/// NVDA's SAPI5 synthesizers (`_OLD_SAPI5_TOKENS` in its `installTasks.py`);
+/// the tests below check that both carry exactly these pairs and that every
+/// target is a token. Until 2026-12-02 only the four language tokens were
+/// moved, and a voice chosen in 1.0 fell back to another voice of Windows,
+/// possibly an English one (I-12).
+///
+/// - 1.0 (and until 2026-10-16): one token per voice, its native language
+///   (Vlado and Đedo were Serbian; Đedo's key was `LaprdusDjed` after
+///   2026-02-08, `LaprdusDjedo` in 1.0).
+/// - 2026-10-16 to 2026-12-01: one token per language, which spoke the voice
+///   of `settings.json`: the default voice now.
+pub const OLD_TOKENS: [(&str, &str); 23] = [
+    ("LaprdusJosip", "Laprdus_101_hr_josip"),
+    ("LaprdusVlado", "Laprdus_201_sr_josip"),
+    ("LaprdusDetence", "Laprdus_102_hr_detence"),
+    ("LaprdusBaba", "Laprdus_103_hr_baba"),
+    ("LaprdusDjedo", "Laprdus_204_sr_djedo"),
+    ("LaprdusDjed", "Laprdus_204_sr_djedo"),
+    ("LaprdusZvonko", "Laprdus_100_hr_zvonko"),
+    ("LaprdusStojan", "Laprdus_206_sr_stojan"),
+    ("LaprdusMirsad", "Laprdus_307_bs_mirsad"),
+    ("LaprdusOrguljas", "Laprdus_108_hr_orguljas"),
+    ("LaprdusKlapa", "Laprdus_109_hr_dalmacija_klapa"),
+    ("LaprdusTrubac", "Laprdus_210_sr_trubac"),
+    ("LaprdusHarmonikas", "Laprdus_211_sr_harmonikas"),
+    ("LaprdusSevdalija", "Laprdus_312_bs_sevdalija"),
+    ("LaprdusSazlija", "Laprdus_313_bs_sazlija"),
+    ("LaprdusPjevac", "Laprdus_114_hr_lika_velebit"),
+    ("LaprdusPevac", "Laprdus_215_sr_solunac"),
+    ("LaprdusSolist", "Laprdus_316_bs_sarajevo_bembasa"),
+    ("LaprdusBecarac", "Laprdus_117_hr_becarac"),
+    ("LaprdusCroatian", "Laprdus_100_hr_zvonko"),
+    ("LaprdusSerbian", "Laprdus_200_sr_zvonko"),
+    ("LaprdusBosnian", "Laprdus_300_bs_zvonko"),
+    ("LaprdusSlovenian", "Laprdus_400_sl_zvonko"),
+];
+
 /// The voice of a token that names none: the default voice.
 pub fn voice_of(voice_id: Option<&str>) -> &'static Voice {
     voice_id.and_then(voice::find).unwrap_or_else(voice::default_voice)
@@ -181,6 +223,83 @@ mod tests {
         remove(&tokens_key, CLSID, |_| false).expect("removed");
         assert_eq!(tokens_key.keys().unwrap().collect::<Vec<_>>(), ["Other"]);
         windows_registry::CURRENT_USER.remove_tree(&root).unwrap();
+    }
+
+    /// Every old token moves to a token of this version: the voice it named
+    /// (an old id through the aliases) in the language it spoke.
+    #[test]
+    fn every_old_token_moves_to_its_voice_in_its_language() {
+        let tokens = tokens();
+        let (language_of, voice_of): (Vec<_>, Vec<_>) = [
+            ("LaprdusJosip", "hr", "josip"),
+            ("LaprdusVlado", "sr", "vlado"),
+            ("LaprdusDetence", "hr", "detence"),
+            ("LaprdusBaba", "hr", "baba"),
+            ("LaprdusDjedo", "sr", "djedo"),
+            ("LaprdusDjed", "sr", "djed"),
+            ("LaprdusZvonko", "hr", "zvonko"),
+            ("LaprdusStojan", "sr", "stojan"),
+            ("LaprdusMirsad", "bs", "mirsad"),
+            ("LaprdusOrguljas", "hr", "orguljas"),
+            ("LaprdusKlapa", "hr", "klapa"),
+            ("LaprdusTrubac", "sr", "trubac"),
+            ("LaprdusHarmonikas", "sr", "harmonikas"),
+            ("LaprdusSevdalija", "bs", "sevdalija"),
+            ("LaprdusSazlija", "bs", "sazlija"),
+            ("LaprdusPjevac", "hr", "pjevac"),
+            ("LaprdusPevac", "sr", "pevac"),
+            ("LaprdusSolist", "bs", "solist"),
+            ("LaprdusBecarac", "hr", "becarac"),
+            ("LaprdusCroatian", "hr", DEFAULT_VOICE_ID),
+            ("LaprdusSerbian", "sr", DEFAULT_VOICE_ID),
+            ("LaprdusBosnian", "bs", DEFAULT_VOICE_ID),
+            ("LaprdusSlovenian", "sl", DEFAULT_VOICE_ID),
+        ]
+        .into_iter()
+        .map(|(old, language, id)| ((old, language), (old, id)))
+        .unzip();
+        assert_eq!(OLD_TOKENS.len(), language_of.len());
+        for (old, new) in OLD_TOKENS {
+            let token = tokens.iter().find(|token| token.key == new).unwrap_or_else(|| panic!("{old}: no {new}"));
+            let language = language_of.iter().find(|(key, _)| *key == old).unwrap().1;
+            let id = voice_of.iter().find(|(key, _)| *key == old).unwrap().1;
+            assert_eq!(token.language.short_code(), language, "{old}");
+            assert_eq!(token.voice.id, voice::find(id).unwrap().id, "{old}");
+        }
+    }
+
+    /// The installer and the NVDA add-on move the same old tokens to the
+    /// same tokens as [`OLD_TOKENS`].
+    #[test]
+    fn the_installer_and_the_nvda_add_on_carry_the_old_tokens() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+        let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap_or_else(|e| panic!("{path}: {e}"));
+        // The quoted words of every line that starts with `start`: the old key
+        // and the new one
+        let pairs = |text: &str, start: &str, quote: char| -> Vec<(String, String)> {
+            let mut found: Vec<(String, String)> = text
+                .lines()
+                .filter(|line| line.trim_start().starts_with(start))
+                .map(|line| {
+                    let words: Vec<&str> = line.split(quote).skip(1).step_by(2).collect();
+                    assert_eq!(words.len(), 2, "{line}");
+                    (words[0].to_ascii_lowercase(), words[1].to_owned())
+                })
+                .collect();
+            found.sort();
+            found
+        };
+        let mut expected: Vec<(String, String)> =
+            OLD_TOKENS.iter().map(|(old, new)| (old.to_ascii_lowercase(), (*new).to_owned())).collect();
+        expected.sort();
+        let installer = read("installers/windows/laprdus_sapi5.iss");
+        assert_eq!(
+            pairs(&installer, "AddToken(Olds, News, '", '\''),
+            expected,
+            "MoveDefaultVoice of laprdus_sapi5.iss"
+        );
+        let add_on = read("src/platform/windows/nvda/addon/installTasks.py");
+        assert_eq!(pairs(&add_on, "\"laprdus", '"'), expected, "_OLD_SAPI5_TOKENS of installTasks.py");
     }
 
     #[test]

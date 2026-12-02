@@ -141,6 +141,7 @@ jobs:
           python tests/nvda/test_manuals.py
           python tests/nvda/test_global_plugin.py
           python tests/nvda/test_install_tasks.py
+          python tests/nvda/test_voice_dictionaries.py
           python tests/windows/test_installer_languages.py
 
       - name: Voice data and dictionaries

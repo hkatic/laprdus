@@ -15,7 +15,6 @@ import com.hrvojekatic.laprdus.data.storage.LaprdusStorage
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -204,8 +203,11 @@ class LaprdusTTSEngineEndToEndTest {
      * An entry of the user's Slovenian pronunciation dictionary
      * (`user_sl.json`, written through the repository as the dictionary
      * screen writes it) is applied while Slovenian is spoken and not in
-     * Croatian. The user dictionaries are switched on for the test; the file
-     * and the setting are put back afterwards.
+     * Croatian. The user dictionaries are switched on and "Force language"
+     * off for the test (with it on, the service speaks the Language setting
+     * whatever the request asks for: a phone set to Slovenian spoke the
+     * Croatian request in Slovenian, 2026-12-02); the file and the settings
+     * are put back afterwards.
      */
     @Test
     fun aSlovenianUserEntryAppliesInSlovenianOnly() = runBlocking {
@@ -217,6 +219,7 @@ class LaprdusTTSEngineEndToEndTest {
         val entry = DictionaryEntry(grapheme = USER_WORD, phoneme = USER_REPLACEMENT)
         try {
             settings.setUserDictionariesEnabled(true)
+            settings.setForceLanguage(false)
             repository.loadDictionary(DictionaryType.MAIN, "sl").getOrThrow()
             repository.saveEntry(entry).getOrThrow()
             val engine = connectEngine()
@@ -230,16 +233,20 @@ class LaprdusTTSEngineEndToEndTest {
                 Thread.sleep(100)
             }
 
+            // The service follows "Force language" asynchronously too: the
+            // entry must stop applying within the same time
             assertTrue(engine.setLanguage(CROATIAN) >= 0)
-            assertFalse(
-                "the entry of user_sl.json must not apply in Croatian",
-                render(engine, USER_WORD).contentEquals(render(engine, USER_REPLACEMENT))
-            )
+            val croatianDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(DICTIONARY_TIMEOUT_SECONDS)
+            while (render(engine, USER_WORD).contentEquals(render(engine, USER_REPLACEMENT))) {
+                if (System.nanoTime() > croatianDeadline) fail("the entry of user_sl.json must not apply in Croatian")
+                Thread.sleep(100)
+            }
         } finally {
             // Deleting the entry also makes the service reload its dictionaries
             repository.deleteEntry(entry.id)
             if (savedFile != null) file.writeBytes(savedFile) else file.delete()
             settings.setUserDictionariesEnabled(savedSettings.userDictionariesEnabled)
+            settings.setForceLanguage(savedSettings.forceLanguage)
         }
     }
 

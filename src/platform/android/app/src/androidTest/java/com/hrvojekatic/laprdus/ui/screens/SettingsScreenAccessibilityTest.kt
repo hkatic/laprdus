@@ -262,8 +262,9 @@ class SettingsScreenAccessibilityTest {
         val sliders = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))
             .fetchSemanticsNodes()
         // Rate, pitch, volume, acceleration, inflection, the four voice
-        // quality settings, spelling speed, three pauses.
-        assertEquals(13, sliders.size)
+        // quality settings, bass and treble (2026-12-01), spelling speed,
+        // three pauses.
+        assertEquals(15, sliders.size)
         for (node in sliders) {
             val label = node.config[SemanticsProperties.ContentDescription].first()
             // Compose reports only nodes on screen.

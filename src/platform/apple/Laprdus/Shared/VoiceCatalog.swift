@@ -220,6 +220,15 @@ enum VoiceCatalog {
         all.filter { $0.speaks(language) }
     }
 
+    /// The voices a voice picker shows for a language: those that speak it,
+    /// in registry order, and the saved voice (an old id too) also where it
+    /// does not, so that the picker shows the choice. An earlier version may
+    /// have saved Josip with Slovenian, which Zvonko speaks for him.
+    static func pickerVoices(for language: Language, saved: String) -> [Voice] {
+        let savedID = canonicalVoiceID(saved)
+        return all.filter { $0.speaks(language) || $0.id == savedID }
+    }
+
     /// Ids renamed in 2.0. Saved settings and old system voice identifiers
     /// still carry the old ones.
     static let renamedVoiceIDs: [String: String] = [
