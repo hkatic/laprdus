@@ -18,6 +18,10 @@ import sys
 import tempfile
 import time
 
+# The voices' names hold Đ and ć, which a console in cp1252, as on GitHub's
+# Windows machines, cannot print
+sys.stdout.reconfigure(encoding="utf-8")
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
