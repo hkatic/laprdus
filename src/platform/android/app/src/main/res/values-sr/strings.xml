@@ -40,6 +40,23 @@
     <string name="category_reading">Čitanje</string>
     <string name="setting_more_voice">Više podešavanja glasa</string>
     <string name="action_restore_default">Vrati podrazumevano (%1$s)</string>
+    <!-- The button after each slider that restores its default -->
+    <string name="restore_default_speed">Vrati podrazumevanu brzinu</string>
+    <string name="restore_default_pitch">Vrati podrazumevanu visinu</string>
+    <string name="restore_default_volume">Vrati podrazumevanu jačinu</string>
+    <string name="restore_default_acceleration">Vrati podrazumevano ubrzanje</string>
+    <string name="restore_default_inflection_level">Vrati podrazumevanu intonaciju</string>
+    <string name="restore_default_head_size">Vrati podrazumevanu veličinu glave</string>
+    <string name="restore_default_breathiness">Vrati podrazumevani dah</string>
+    <string name="restore_default_roughness">Vrati podrazumevanu hrapavost</string>
+    <string name="restore_default_brightness">Vrati podrazumevanu svetlinu</string>
+    <string name="restore_default_bass">Vrati podrazumevane niske tonove</string>
+    <string name="restore_default_mid">Vrati podrazumevane srednje tonove</string>
+    <string name="restore_default_treble">Vrati podrazumevane visoke tonove</string>
+    <string name="restore_default_spelling_speed">Vrati podrazumevanu brzinu sricanja</string>
+    <string name="restore_default_sentence_pause">Vrati podrazumevanu pauzu posle rečenice</string>
+    <string name="restore_default_comma_pause">Vrati podrazumevanu pauzu posle zareza</string>
+    <string name="restore_default_newline_pause">Vrati podrazumevanu pauzu kod novog reda</string>
     <string name="format_percent">%1$d%%</string>
     <string name="format_milliseconds">%1$d ms</string>
 

@@ -40,6 +40,23 @@
     <string name="category_reading">Reading</string>
     <string name="setting_more_voice">More voice settings</string>
     <string name="action_restore_default">Restore default (%1$s)</string>
+    <!-- The button after each slider that restores its default -->
+    <string name="restore_default_speed">Restore default speech rate</string>
+    <string name="restore_default_pitch">Restore default speech pitch</string>
+    <string name="restore_default_volume">Restore default speech volume</string>
+    <string name="restore_default_acceleration">Restore default acceleration</string>
+    <string name="restore_default_inflection_level">Restore default inflection</string>
+    <string name="restore_default_head_size">Restore default head size</string>
+    <string name="restore_default_breathiness">Restore default breathiness</string>
+    <string name="restore_default_roughness">Restore default roughness</string>
+    <string name="restore_default_brightness">Restore default brightness</string>
+    <string name="restore_default_bass">Restore default bass</string>
+    <string name="restore_default_mid">Restore default midrange</string>
+    <string name="restore_default_treble">Restore default treble</string>
+    <string name="restore_default_spelling_speed">Restore default spelling speed</string>
+    <string name="restore_default_sentence_pause">Restore default pause after sentences</string>
+    <string name="restore_default_comma_pause">Restore default pause after commas</string>
+    <string name="restore_default_newline_pause">Restore default pause at new lines</string>
     <string name="format_percent">%1$d%%</string>
     <string name="format_milliseconds">%1$d ms</string>
 

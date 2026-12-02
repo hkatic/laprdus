@@ -40,6 +40,23 @@
     <string name="category_reading">Čitanje</string>
     <string name="setting_more_voice">Više postavki glasa</string>
     <string name="action_restore_default">Vrati zadano (%1$s)</string>
+    <!-- The button after each slider that restores its default -->
+    <string name="restore_default_speed">Vrati zadanu brzinu</string>
+    <string name="restore_default_pitch">Vrati zadanu visinu</string>
+    <string name="restore_default_volume">Vrati zadanu glasnoću</string>
+    <string name="restore_default_acceleration">Vrati zadano ubrzanje</string>
+    <string name="restore_default_inflection_level">Vrati zadanu intonaciju</string>
+    <string name="restore_default_head_size">Vrati zadanu veličinu glave</string>
+    <string name="restore_default_breathiness">Vrati zadani dah</string>
+    <string name="restore_default_roughness">Vrati zadanu hrapavost</string>
+    <string name="restore_default_brightness">Vrati zadanu svjetlinu</string>
+    <string name="restore_default_bass">Vrati zadane niske tonove</string>
+    <string name="restore_default_mid">Vrati zadane srednje tonove</string>
+    <string name="restore_default_treble">Vrati zadane visoke tonove</string>
+    <string name="restore_default_spelling_speed">Vrati zadanu brzinu slovkanja</string>
+    <string name="restore_default_sentence_pause">Vrati zadanu pauzu nakon rečenice</string>
+    <string name="restore_default_comma_pause">Vrati zadanu pauzu nakon zareza</string>
+    <string name="restore_default_newline_pause">Vrati zadanu pauzu kod novog retka</string>
     <string name="format_percent">%1$d %%</string>
     <string name="format_milliseconds">%1$d ms</string>
 
