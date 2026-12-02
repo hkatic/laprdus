@@ -21,7 +21,11 @@ In order:
 2. [x] Apple: the button in the slider's row; the lists at the ends of the sections go: 2557adb
 3. [x] Documents: 37083e1
 4. [x] The devices. Build 45: on the S22 the unit tests, lint and all 87 instrumented tests pass, and TalkBack says "Vrati zadanu brzinu, Gumb" after the rate slider. The 61 Apple tests pass in a simulator; on the Mac the AX tree has every slider followed by its named button, and the rate's button works. Installed on the Mac and the iPhone
-5. [ ] Merge `beta` into `dev` and `dev` into `lang-pl`
+5. [x] Merge `beta` into `dev` (15d5515: only the Android version in conflict, 2.1.0 with build 45) and `dev` into `lang-pl` (2bb1897: `.claude/rules/android.md` in conflict; the 16 strings in `values-pl` are the Apple app's Polish texts). On `lang-pl` the Android build, unit tests and lint, and the 61 Apple tests pass. "Build and test" passes on `beta` (b4d2a27) and `dev` (15d5515)
+
+Questions:
+- For the maintainer: listen with TalkBack and VoiceOver. After every slider, the next stop is its button ("Vrati zadanu brzinu"), and it says "onemogućeno" or "zatamnjeno" at the default. Is the button wanted as a stop even at the default, or should it be hidden there?
+- For the Polish tester: the restore buttons say "Przywróć domyślne tempo mowy" and "Przywróć domyślną pauzę po zdaniach", Apple's texts, while Android's titles say "Szybkość mowy" and "Przerwa po zdaniu". Which words are right?
 
 ## Midrange, and the sliders in percent (2026-12-02)
 
