@@ -486,7 +486,7 @@ fn slovenian_spellings_told_apart_by_the_clause_november_2026() {
             ("Kaj je", "k'a:j jE"),
             ("To je krompir", "t'ó: jE krOmp'i:r"),
             ("Kosilo je krompir", "kOs'i:lO jE krOmp'i:r"),
-            ("Hrvoje je krompir", "hərv'OjE j'é: krOmp'i:r"),
+            ("Hrvoje je krompir", "h'ərvOjE j'é: krOmp'i:r"),
             ("Priloga je krompir", "pril'ó:ga j'é: krOmp'i:r"), // any subject (the maintainer's word)
             ("Zdaj je kosilo", "zd'aj jE kOs'i:lO"),
             ("Jutri je kosilo", "j'u:tri jE kOs'i:lO"),
@@ -1669,4 +1669,32 @@ fn slovenian_place_genitives_and_the_conjunction_in_2026_11_18() {
     // Veliko, če ne kar vse, je odvisno ...: alone before a comma it had been
     // read as an address, by the table of names
     assert_eq!(phones(&frontend, &format!("Veliko{VOCATIVE_MARK}")), "vEl'i:kO");
+}
+
+/// The maintainer's request of 2026-12-02: Hrvoje on its first syllable and
+/// Katić on its first with a long a, in every form, written in any case.
+/// Sloleks and the tables of names lack both: the rules of names had read
+/// Hrvoje as an oblique case of a name in -oj (Hrvóje, as Cigója) and Katić
+/// on its last syllable.
+#[test]
+fn hrvoje_and_katic_on_the_first_syllable_2026_12_02() {
+    let frontend = slovenian();
+    check(
+        &frontend,
+        &[
+            ("Hrvoje Katić", "h'ərvOjE k'a:tić"),
+            ("hrvoje katić", "h'ərvOjE k'a:tić"),
+            ("HRVOJE KATIĆ", "h'ərvOjE k'a:tić"),
+            ("Katić je prišel", "k'a:tić jE priš'əw"),
+            ("Gospod Katić", "gOsp'ó:t k'a:tić"),
+            ("Hrvoja Katića", "h'ərvOja k'a:tića"),
+            ("S Hrvojem Katićem", "s h'ərvOjEm k'a:tićEm"),
+            ("Hrvoju Katiću", "h'ərvOju k'a:tiću"),
+            ("Hrvojeta", "h'ərvOjEta"),
+            ("Katićeva hiša", "k'a:tićEva h'i:ša"),
+            ("Katići so prišli", "k'a:tići sO prišl'i"),
+            // After another given name Hrvoje is no surname in -e (Smodè)
+            ("Ivan Hrvoje Katić", "'i:van h'ərvOjE k'a:tić"),
+        ],
+    );
 }
