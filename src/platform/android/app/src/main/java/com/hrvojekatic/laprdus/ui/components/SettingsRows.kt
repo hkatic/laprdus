@@ -67,14 +67,15 @@ import com.hrvojekatic.laprdus.ui.settings.SettingFormat
  * The rows of the Settings screen, after Android's settings guidelines and
  * Material 3: grouped rows on rounded surfaces under a section heading.
  *
- * Every row is one TalkBack stop, and what TalkBack says follows what is
- * shown, top to bottom: the title, the summary under it, then the value or
- * state, then the kind of control ("Slova kao glasovi, Pri slovkanju i
- * tipkanju, on, switch"; "Speech rate, 1.0x, slider"). The texts of a row are merged
- * into the row's node rather than replaced by a content description, so
- * TalkBack reads them as written and with its own pauses; only a slider,
- * which is a node of its own inside the row, carries the row's title and
- * summary as its label.
+ * Every row is one TalkBack stop (a slider's row two: the slider, and the
+ * button after it that restores its default), and what TalkBack says
+ * follows what is shown, top to bottom: the title, the summary under it,
+ * then the value or state, then the kind of control ("Slova kao glasovi,
+ * Pri slovkanju i tipkanju, on, switch"; "Speech rate, 50 %, slider"). The
+ * texts of a row are merged into the row's node rather than replaced by a
+ * content description, so TalkBack reads them as written and with its own
+ * pauses; only a slider, which is a node of its own inside the row, carries
+ * the row's title and summary as its label.
  */
 
 /** Corner radius of a group's outer corners. */
@@ -255,13 +256,19 @@ fun ExpandRow(
  * A numeric setting: the title, the summary, then the slider with the value
  * at its end and a button that restores the default.
  *
- * The slider is the row's only TalkBack stop: its label is the title and the
- * summary, its state the value ("Speech rate, 1.0x, slider"), and "Restore
- * default" is one of its actions, so the visible reset button is not a stop
- * of its own. The value is only committed when the finger lifts (or a
- * TalkBack adjustment ends), so dragging does not write the settings at
- * every step. One TalkBack adjustment moves one [step].
+ * Two TalkBack stops: the slider, whose label is the title and the summary
+ * and whose state is the value ("Speech rate, 50 %, slider"), then the
+ * restore button, named for its setting ("Restore default speech rate,
+ * button"; the maintainer's request of 2026-12-02, I-16: from build 35 to
+ * 44 the button was hidden from TalkBack and the default came back only
+ * through the slider's action). The button is disabled while the slider is
+ * at its default, and "Restore default" stays one of the slider's actions
+ * too. The value is only committed when the finger lifts (or a TalkBack
+ * adjustment ends), so dragging does not write the settings at every step.
+ * One TalkBack adjustment moves one [step].
  *
+ * @param restoreLabel the restore button's name; the button is shown only
+ *   with a [defaultValue]
  * @param spokenValue what TalkBack says for a value, when it says more than
  *   is shown (the acceleration's top rate in words per minute)
  */
@@ -277,6 +284,7 @@ fun SliderRow(
     modifier: Modifier = Modifier,
     summary: String? = null,
     defaultValue: Float? = null,
+    restoreLabel: String? = null,
     spokenValue: ((Float) -> String)? = null,
     note: String? = null,
     enabled: Boolean = true,
@@ -290,7 +298,7 @@ fun SliderRow(
     val label = if (summary.isNullOrEmpty()) title else "$title, $summary"
     val steps = SettingFormat.steps(valueRange, step)
     val canRestore = defaultValue != null && !SettingFormat.sameStep(shown, defaultValue, step)
-    val restoreLabel = defaultValue?.let { stringResource(R.string.action_restore_default, valueText(it)) }
+    val restoreAction = defaultValue?.let { stringResource(R.string.action_restore_default, valueText(it)) }
 
     Column(
         modifier = modifier
@@ -322,9 +330,9 @@ fun SliderRow(
                     .semantics {
                         contentDescription = label
                         stateDescription = stateText
-                        if (canRestore && restoreLabel != null) {
+                        if (canRestore && restoreAction != null) {
                             customActions = listOf(
-                                CustomAccessibilityAction(restoreLabel) {
+                                CustomAccessibilityAction(restoreAction) {
                                     onValueChange(defaultValue)
                                     true
                                 }
@@ -342,12 +350,16 @@ fun SliderRow(
                     .clearAndSetSemantics { },
             )
             if (defaultValue != null) {
-                // Reached through the slider's "restore default" action by
-                // TalkBack and Switch Access; a button for touch.
+                // The stop after the slider: "Restore default speech rate,
+                // button", disabled at the default. The name is the button's
+                // own rather than its icon's, so that the node TalkBack gets
+                // carries it and has no labelled child (see SliderThumb).
                 IconButton(
                     onClick = { onValueChange(defaultValue) },
                     enabled = enabled && canRestore,
-                    modifier = Modifier.clearAndSetSemantics { },
+                    modifier = Modifier.semantics {
+                        if (restoreLabel != null) contentDescription = restoreLabel
+                    },
                 ) {
                     Icon(painter = painterResource(R.drawable.ic_restart_alt), contentDescription = null)
                 }
