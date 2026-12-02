@@ -6,6 +6,26 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Slovenian: ć when spelled, Hrvoje and Katić (2026-12-02)
+
+The maintainer's fourth request of 2026-12-02 (I-17, I-18). It goes on `beta`, then into `dev` and `lang-pl`.
+
+Decisions:
+- With letters as sounds (the default), a spelled or typed ć is "mehki ć", the ć by its sound. With letter names it stays "mehki če" (Slovenski pravopis § 7).
+- In running text a lone ć and the ć of a word (Katić) are read as before. đ is unchanged.
+- Hrvoje is Hŕvoje and Katić Kátić, in every form. They are whole forms in the hand entries, because Sloleks has neither.
+
+In order:
+
+1. [x] The engine, the tests and the documents: ca6cc60. `cargo test --release --workspace` and `test_manuals.py` pass. An old/new run of `golden.py` differs only in Slovenian: 67 spelled texts with ć in sound mode, and "Hrvoje je krompir"
+2. [ ] Build 46 on the Mac, the iPhone and the S22
+3. [ ] Merge `beta` into `dev` and `dev` into `lang-pl`
+
+Questions:
+- For the maintainer:
+  - Should đ, which the Slovenian alphabet lacks too, be "mehki đ" in the same way? It was left alone because the request named ć only.
+  - Both Hrvoja and Hrvojeta (as Jožeta) are read on the first syllable. Which of the two Slovenian speakers use was not checked.
+
 ## Restore default next to every slider (2026-12-02)
 
 The maintainer's third report of 2026-12-02 (I-16): on Android the buttons that restore a slider's default seemed to be gone, and on both Android and Apple the button is to be next to each slider. It goes on `beta`, then into `dev` and `lang-pl`.

@@ -33,6 +33,10 @@ impl Rules for Slovenian {
         words::spelled_name(character)
     }
 
+    fn spelled_by_sound(&self, letter: &[char]) -> Option<&'static str> {
+        words::spelled_by_sound(letter)
+    }
+
     fn mark_clauses(&self, clauses: &mut [Clause]) {
         marks::mark_clauses(clauses);
     }

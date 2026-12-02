@@ -15,6 +15,31 @@ None.
 
 ## Fixed, waiting for confirmation
 
+### I-17 Slovenian: a spelled or typed ć was its sound alone
+
+- **Where:** Slovenian, spelling and typing, on every platform
+- **Reported:** the maintainer, 2026-12-02 ("Since slovenian language does not have the letter Ć in its alphabet, let Laprdus announce it as "mehki ć" while typing or spelling. While reading, it should be spoken as it was before.")
+- **Was:** with letters as sounds, the default, a spelled or typed ć was its sound alone ("ćə").
+- **Now:**
+  - With letters as sounds it is "mehki ć", the ć by its sound. With letter names it stays "mehki če".
+  - The same for a capital Ć, a capital the screen reader announces ("veliko Ć") and a character TalkBack says was deleted.
+  - In running text the ć is read as before, also a lone ć.
+  - Tests: `letters_are_spelled_by_their_sounds_when_asked` of `tests/formant.rs`. An old/new run of `golden.py` changed only Slovenian renderings.
+- **Fixed in:** ca6cc60
+- **To confirm:** the maintainer or the Slovenian tester: in Slovenian, with letters as sounds, type or spell ć; it says "mehki ć". Reading "Katić" sounds as before, apart from its stress (I-18).
+
+### I-18 Slovenian: Hrvoje and Katić were stressed on the wrong syllable
+
+- **Where:** Slovenian, every voice
+- **Reported:** the maintainer, 2026-12-02 (Hrvoje "should be stressed at first syllable", Katić "also stressed at first syllable with long A")
+- **Was:** Hrvóje on the second syllable, Katíć on the last. Neither word is in Sloleks or the tables of names, so the rules of names read them: Hrvoje as a case of a name in -oj (as Cigója), Katić on its last syllable.
+- **Now:**
+  - Hŕvoje and Kátić in every form (Hrvoja, Hrvojem, Hrvojeta, Katića, Katićem, Katićeva ...), written in any case, also after another given name.
+  - Croatian, Serbian and Bosnian already read them so and are unchanged.
+  - Test: `hrvoje_and_katic_on_the_first_syllable_2026_12_02` of `src/common/languages/sl/tests.rs`.
+- **Fixed in:** ca6cc60
+- **To confirm:** the maintainer, in Slovenian: "Hrvoje Katić", "S Hrvojem Katićem".
+
 ### I-16 The restore-default buttons were not next to the sliders
 
 - **Where:** the settings screens of Android and Apple

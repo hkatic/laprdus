@@ -727,6 +727,14 @@ impl Engine {
                 })
                 .unwrap_or_else(|| character.to_owned())
         } else if sounds {
+            if (user.is_none() || user_is_a_letter_name())
+                && let Some(text) = self.frontend.spelled_by_sound(&letter)
+            {
+                // A letter the language does not have, by sounds: the
+                // front end reads the lone letter in it by its sound
+                // (Slovenian ć: mehki ć)
+                return self.speak_text(text, None);
+            }
             if user.is_none() || user_is_a_letter_name() {
                 self.begin_utterance()?;
                 let standing_in = self.standing_in();

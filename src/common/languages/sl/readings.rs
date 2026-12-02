@@ -146,12 +146,13 @@ pub fn is_given_name(w: &[char]) -> bool {
 /// lowercase; `None` when the rule does not apply.
 pub fn surname_reading(w: &[char], previous: &[char], previous_capitalized: bool) -> Option<Vec<char>> {
     // The names in -e with another accent in Sloleks, hand-accented: surnames
-    // and given names that may follow a given name
+    // and given names that may follow a given name; hrvoje, Hŕvoje of the
+    // hand entries of the lexicon (the maintainer's request of 2026-12-02)
     const NOT_FINAL: &[&str] = &[
         "lapajne", "barle", "strmole", "kobe", "habe", "maze", "mate", "kette", "mengele", "verne", "inge", "arne",
         "stipe", "felipe", "dante", "monte", "ante", "palme", "pavle", "pepe", "polde", "nande", "nace", "rade",
         "dane", "dare", "bine", "brane", "cene", "france", "frane", "jože", "jure", "lojze", "stane", "tine", "tone",
-        "zvone", "žare", "čare", "čile",
+        "zvone", "žare", "čare", "čile", "hrvoje",
     ];
     let [stem @ .., before, 'e'] = w else { return None };
     if !previous_capitalized || stem.is_empty() || is_vowel_letter(*before) || is_one_of(w, NOT_FINAL) {

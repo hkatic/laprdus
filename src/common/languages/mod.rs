@@ -47,6 +47,15 @@ pub(crate) trait Rules: Sync {
         None
     }
 
+    /// What a letter is spelled as by sounds, where its sound alone is not
+    /// enough: the text read for it, in which the letter standing alone is
+    /// its sound (Slovenian ć, a letter Slovenian does not have: "mehki ć").
+    /// `None` for the sound alone. `letter` is as `spelling_letter()` gives
+    /// it.
+    fn spelled_by_sound(&self, _letter: &[char]) -> Option<&'static str> {
+        None
+    }
+
     /// Marks the clauses of a text for what the front end, which sees one
     /// clause at a time, cannot see.
     fn mark_clauses(&self, _clauses: &mut [Clause]) {}
@@ -137,6 +146,13 @@ impl Frontend {
     /// names are Croatian, names the rest.
     pub fn spelled_name(&self, character: &str) -> Option<&'static str> {
         self.rules.spelled_name(character)
+    }
+
+    /// What a letter is spelled as by sounds, where its sound alone is not
+    /// enough: the text read for it, in which the letter standing alone is
+    /// its sound (Slovenian ć: "mehki ć"); `None` for the sound alone.
+    pub fn spelled_by_sound(&self, letter: &[char]) -> Option<&'static str> {
+        self.rules.spelled_by_sound(letter)
     }
 
     /// Marks the clauses of a text for what the front end, which sees one
