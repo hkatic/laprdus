@@ -11,17 +11,26 @@ Testers are named by role only.
 
 ## Open
 
+None.
+
+## Fixed, waiting for confirmation
+
 ### I-15 Sliders showed and announced internal values
 
 - **Where:** the settings screens of Android, Apple and the Windows Configurator
 - **Reported:** the maintainer, 2026-12-02 ("their internal value is spoken, rather than percentage")
-- **Is:**
-  - Android and Apple show and announce rate, pitch and acceleration as multipliers: "1,0x", and "1,0x (do 350 riječi/min)" for acceleration.
-  - The Configurator's trackbars give a screen reader their raw position: "100" for a rate of 1.0x, "250" for 2.5x. The value is written beside them in a separate label.
-  - Apple writes its percentages "50%" in every language, while Android and the Configurator write "50 %" in Croatian and Slovenian. Its pause sliders have no "Restore default" action, unlike every other slider.
-- **Wanted:** every slider shows and announces a percentage only, in the same way on every platform; 50 % is the normal rate, pitch and acceleration. The pauses keep milliseconds, and acceleration its words per minute (the maintainer's decisions, TODO.md).
-
-## Fixed, waiting for confirmation
+- **Was:**
+  - Android and Apple showed and announced rate, pitch and acceleration as multipliers: "1,0x", and "1,0x (do 350 riječi/min)" for acceleration.
+  - The Configurator's trackbars gave a screen reader their raw position: "100" for a rate of 1.0x, "250" for 2.5x. The value was written beside them in a separate label.
+  - Apple wrote its percentages "50%" in every language, while Android and the Configurator write "50 %" in Croatian and Slovenian. Its pause sliders had no "Restore default" action, unlike every other slider.
+- **Now:**
+  - Every slider of the three is a position from 0 to 100 %, and the screen reader says the percentage written next to it; the pauses keep their milliseconds. For rate, pitch and acceleration 50 % is 1.0, 0 % and 100 % the ends of the range, each half geometric (`params::slider_value()` / `slider_position()`, mirrored in Kotlin and Swift). The settings stay multipliers, so saved ones carry over (1.5 on a formant voice is 65 %), and the CLI and `settings.json` keep the numbers.
+  - The acceleration keeps its top rate after the percentage ("50 % (do 350 riječi/min)").
+  - The Configurator gives each trackbar the text next to it as its MSAA value (Dynamic Annotation) and steps of 1 % and 10 % (pauses 10 ms and 200 ms); an untouched slider keeps its setting exactly.
+  - Apple has one localized percent format and one row type, so the pauses have "Restore default" too.
+  - Tests: the scale in the engine, Kotlin and Swift; the Configurator's positions and, in `test_configurator_language.py`, the sliders' MSAA values; `SettingsScreenAccessibilityTest` and `TalkBackSpeechTest` on the S22 (TalkBack says "77 %" for the saved rate); `LaprdusTests` in a simulator.
+- **Fixed in:** 06ae128 (Configurator), 03bd1ae (Android), 658387e (Apple); the scale f39305c
+- **To confirm:** the maintainer. In the Configurator with NVDA, the rate slider says "50 %" and the acceleration "50 % (up to 350 WPM)"; whether Narrator reads the same is open (TODO.md). On Android with TalkBack and on the Mac and iPhone with VoiceOver, the rate, pitch and acceleration say percentages.
 
 ### I-10 Android: the app and the speech service crashed at every start
 
