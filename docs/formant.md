@@ -5406,12 +5406,12 @@ the names by sound (*bə, cə*), which is what letter-sound mode reads, so *w* i
 *dvojni və* there and *dvojni vé* in name mode, spelled and in running text (a
 listener's report of November 2026, who said the same for *duplo v* and *duplo ve* in
 the other languages; which mode he means by "spelling off" is my reading, see the
-report). *ć*, which is no letter of the Slovenian alphabet, is *mehki ć* by sound
-when it is spelled or typed, the *ć* by its sound (the maintainer's request of
-2026-12-02; `spelled_by_sound()` of `sl/words.rs`, through the `Rules` hook of the
-same name, which `Engine::spell_character()` asks before a letter's sound), and *mehki
-čé* by name as before; a lone *ć* in running text and the *ć* of a word (*Katić*) are
-read as they were. The prefix of a web address is read letter by letter with an accent on each
+report). *ć* and *đ*, which are no letters of the Slovenian alphabet, are *mehki ć*
+and *mehki đ* by sound when they are spelled or typed, the letter by its sound (the
+maintainer's requests of 2026-12-02; `spelled_by_sound()` of `sl/words.rs`, through
+the `Rules` hook of the same name, which `Engine::spell_character()` asks before a
+letter's sound), and *mehki čé*, *mehki džé* by name as before; a lone *ć* or *đ* in
+running text and the letters of a word (*Katić*, *Đurić*) are read as they were. The prefix of a web address is read letter by letter with an accent on each
 letter, in every language: *www* is *ve ve ve*, *https* *ha te te pe es*, *http*, *ftp*,
 *ftps*, *sftp* likewise (`address_letters()`). They used to run together with the
 rest into one accent, *hatétépéEzdvójnivédvójnivé...*. Two abbreviations written
@@ -5705,13 +5705,16 @@ spellings of the inside table and now read as names (*Vid, sluh, vonj*;
 
 **Hrvoje and Katić** (the maintainer's request of 2026-12-02): the Croatian
 given name *Hrvoje* is stressed on its first syllable, the syllabic r (*Hŕvoje*),
-and the surname *Katić* on its first with a long a (*Kátić*), in every form; the
+always ("Hrvoje is always stressed at first syllable", the answer to whether
+*Hrvoja* or *Hrvojeta*: both are read so), and the surname *Katić* on its first
+with a long a (*Kátić*), in every form; the
 other three languages had them so already (*Hȑvoje*, *Kátić* of `persons.tsv`).
 Neither is in Sloleks or in the tables of names, so the rules of names read them:
 *Hrvoje* as an oblique case of a name in *-oj* (*Hrvóje*, as *Cigója*), *Katić* on
 its last syllable. They are whole forms of `HAND_ENTRIES` (`sl/lexicon.rs`), the
 Slovenian declension of a masculine name with *Hrvojeta* (as *Jožeta*) and the
-possessive adjectives, and *hrvoje* is among the names in *-e* that
+possessive adjectives (*Hrvojev*, *Hrvojetov*), with the stem *hŕvoj\** for any
+other form, and *hrvoje* is among the names in *-e* that
 `surname_reading()` leaves alone after another given name. The maintainer's word is
 the source; no dictionary was asked. Test: `src/common/languages/sl/tests.rs`
 `hrvoje_and_katic_on_the_first_syllable_2026_12_02`.

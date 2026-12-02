@@ -5443,21 +5443,33 @@ fn letters_are_spelled_by_their_sounds_when_asked() {
     assert!(speaker.set_language("hr"));
     failures.check(speaker.spell("w") == speaker.say("duplo v"), || "hr: w is not duplo v".to_owned());
 
-    // ć, which the Slovenian alphabet does not have, is mehki ć by sounds,
-    // the ć by its sound, when it is spelled or typed (the maintainer's
-    // request of 2026-12-02), and mehki če by names (Slovenski pravopis § 7);
-    // in running text a lone ć is its sound alone, as before, and in the
-    // other languages the spelled ć is its sound alone
-    assert!(speaker.set_language("sl"));
-    let mehki = speaker.say("mehki ć");
-    failures.check(speaker.spell("ć") == mehki, || "sl: ć is not mehki ć".to_owned());
-    failures.check(speaker.spell("Ć") == mehki, || "sl: Ć is not mehki ć".to_owned());
-    failures.check(speaker.say("ć") != mehki, || "sl: a lone ć in running text is mehki ć".to_owned());
-    speaker.set_spelling_mode(SpellingMode::LetterNames);
-    failures.check(speaker.spell("ć") == speaker.say("mehki če"), || "sl: ć by names is not mehki če".to_owned());
-    speaker.set_spelling_mode(SpellingMode::LetterSounds);
-    assert!(speaker.set_language("hr"));
-    failures.check(speaker.spell("ć").len() < mehki.len() / 2, || "hr: ć is not its sound alone".to_owned());
+    // ć and đ, which the Slovenian alphabet does not have, are mehki ć and
+    // mehki đ by sounds, the letter by its sound, when they are spelled or
+    // typed (the maintainer's requests of 2026-12-02), and mehki če and
+    // mehki dže by names (Slovenski pravopis § 7); in running text a lone ć
+    // or đ is its sound alone, as before, and in the other languages the
+    // spelled letter is its sound alone
+    for (letters, by_sound, by_name) in
+        [(["ć", "Ć", "ћ"], "mehki ć", "mehki če"), (["đ", "Đ", "ђ"], "mehki đ", "mehki dže")]
+    {
+        assert!(speaker.set_language("sl"));
+        let mehki = speaker.say(by_sound);
+        for letter in letters {
+            failures.check(speaker.spell(letter) == mehki, || format!("sl: {letter} is not {by_sound}"));
+        }
+        failures.check(speaker.say(letters[0]) != mehki, || {
+            format!("sl: a lone {} in running text is {by_sound}", letters[0])
+        });
+        speaker.set_spelling_mode(SpellingMode::LetterNames);
+        failures.check(speaker.spell(letters[0]) == speaker.say(by_name), || {
+            format!("sl: {} by names is not {by_name}", letters[0])
+        });
+        speaker.set_spelling_mode(SpellingMode::LetterSounds);
+        assert!(speaker.set_language("hr"));
+        failures.check(speaker.spell(letters[0]).len() < mehki.len() / 2, || {
+            format!("hr: {} is not its sound alone", letters[0])
+        });
+    }
 
     // A spelled or typed 2 in Slovenian is the name of the number
     assert!(speaker.set_language("sl"));
