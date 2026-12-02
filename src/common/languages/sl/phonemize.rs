@@ -695,7 +695,10 @@ fn finish_word(a: &Analysis, wp: &mut WordPhones) {
     // SSKJ² and SP mark [-u̯] (ángel, módul, stíl, kábel, ansámbel, síl, žíl,
     // škátel), and so is a capitalized word in no lexicon, nearly always a
     // foreign name (Michael, Paul, Excel). A notation l follows the rule too
-    // (the lexicon writes w only where the rule would say l).
+    // (the lexicon writes w only where the rule would say l). The name of the
+    // letter l keeps its l: èl, êla (Slovenski pravopis 2001, the entry l:
+    // "[lə̀ lə̀ja tudi èl êla]"; it marks [u̯] where it is meant), though it
+    // has the shape of a participle (bil, dal).
     if let [.., before, 'l'] = *w
         && is_vowel_letter(before)
         && wp.phones.last().is_some_and(|last| last.ph == Ph::L)
@@ -706,8 +709,9 @@ fn finish_word(a: &Analysis, wp: &mut WordPhones) {
         let participle_shape = before != 'o';
         let listed_w = l_final_w_word(w);
         let final_l_form = || table::contains(FINAL_L, &w.iter().collect::<String>());
-        let keeps_l =
-            a.flag(n - 1) & F_L != 0 || (!listed_w && (a.unknown_name || l_final_l_word(w) || final_l_form()));
+        let keeps_l = a.letter_name
+            || a.flag(n - 1) & F_L != 0
+            || (!listed_w && (a.unknown_name || l_final_l_word(w) || final_l_form()));
         if !keeps_l
             && (schwa || listed_w || (participle_shape && (monosyllable || !final_stress)))
             && let Some(last) = wp.phones.last_mut()

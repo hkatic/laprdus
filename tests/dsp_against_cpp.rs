@@ -28,7 +28,7 @@ const PHONES: [Ph; Ph::COUNT] = {
     use Ph::*;
     [
         Sil, A, E, I, O, U, Schwa, Eh, Oh, Ee, Oo, Ax, W, J, V, L, Lj, M, N, Nj, Ng, R, P, B, T, D, K, G, C, Dz, Ch,
-        Dzh, Tj, Dj, F, S, Z, Sh, Zh, Sj, Zj, H, Gh,
+        Dzh, Tj, Dj, F, S, Z, Sh, Zh, Sj, Zj, H, Gh, ClearL,
     ]
 };
 

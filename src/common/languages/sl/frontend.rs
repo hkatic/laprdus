@@ -69,15 +69,25 @@ fn reduce(phones: &mut [Phone]) {
     }
 }
 
+/// The l of Slovenian is a clear l (Slovenski pravopis 2001, § 636-637:
+/// never a hard l), where the rules have used the l the languages share.
+fn clear_l(phones: &mut [Phone]) {
+    for phone in phones.iter_mut().filter(|phone| phone.ph == Ph::L) {
+        phone.ph = Ph::ClearL;
+    }
+}
+
 /// The sound of one letter alone, for spelling by sounds. The Slovenian
 /// letters e and o are named é and ó, with the close vowel (Slovenski
 /// pravopis 2001, § 7).
 pub fn letter_sound(letter: &[char]) -> Utterance {
-    utterance::letter_sound(letter, |c| match c {
+    let mut utt = utterance::letter_sound(letter, |c| match c {
         'e' => Ph::Ee,
         'o' => Ph::Oo,
         _ => vowel_phone(c),
-    })
+    });
+    clear_l(&mut utt.phones);
+    utt
 }
 
 /// One clause of Slovenian text to phones. `user` has the user's accent
@@ -400,5 +410,6 @@ pub fn process(marked_text: &[char], punct: Punctuation, letter_sounds: bool, us
     ensure_accent(&mut words);
     let word_is_clitic = finish_utterance(&mut words, punct, words::is_question_word, false, &mut utt);
     assimilate(&mut utt.phones, &word_is_clitic);
+    clear_l(&mut utt.phones);
     utt
 }

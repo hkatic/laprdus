@@ -37,7 +37,7 @@ fn user(json: &str) -> Option<Arc<UserLexicon>> {
 fn phones_of(utterance: &Utterance) -> String {
     const NAMES: [&str; Ph::COUNT] = [
         "_", "a", "e", "i", "o", "u", "@", "E", "O", "é", "ó", "ə", "w", "j", "v", "l", "lj", "m", "n", "nj", "ŋ", "r",
-        "p", "b", "t", "d", "k", "g", "c", "dz", "č", "dž", "ć", "đ", "f", "s", "z", "š", "ž", "ś", "ź", "h", "ɣ",
+        "p", "b", "t", "d", "k", "g", "c", "dz", "č", "dž", "ć", "đ", "f", "s", "z", "š", "ž", "ś", "ź", "h", "ɣ", "l",
     ];
     let mut out = String::new();
     let mut word = None;
@@ -1704,4 +1704,44 @@ fn hrvoje_and_katic_on_the_first_syllable_2026_12_02() {
             ("Ivan Hrvoje Katić", "'i:van h'ərvOjE k'a:tić"),
         ],
     );
+}
+
+/// The phones of a clause, `Ph` by `Ph`.
+fn ph_of(utterance: &Utterance) -> Vec<Ph> {
+    utterance.phones.iter().map(|phone| phone.ph).filter(|&ph| ph != Ph::Sil).collect()
+}
+
+/// A tester's report of 2026-12-02: the l of zaposlenost is soft in live
+/// speech. Slovenski pravopis 2001, § 636-637: the l is never a hard l. Every
+/// l of Slovenian is the clear one, in words, in lj before a vowel, and as a
+/// letter's sound; the l that is [w] stays [w]. Croatian keeps the dark l.
+#[test]
+fn the_slovenian_l_is_the_clear_one_2026_12_02() {
+    let sl = slovenian();
+    for text in ["zaposlenost", "zaposlenosti", "ala", "polje", "Ljubljana", "kanal", "kralj"] {
+        let phones = ph_of(&read(&sl, text));
+        assert!(phones.contains(&Ph::ClearL), "{text}: {phones:?}");
+        assert!(!phones.contains(&Ph::L), "{text}: {phones:?}");
+    }
+    // lj before a vowel: the l and a j (SP 2001, § 664-666)
+    let polje = ph_of(&read(&sl, "polje"));
+    assert!(polje.windows(2).any(|pair| pair == [Ph::ClearL, Ph::J]), "polje: {polje:?}");
+    // The final l of bil and delal is [w], not an l (the inner l of delal is)
+    for (text, ls) in [("bil", 0), ("delal", 1)] {
+        let phones = ph_of(&read(&sl, text));
+        assert_eq!(phones.last(), Some(&Ph::W), "{text}: {phones:?}");
+        assert_eq!(phones.iter().filter(|&&ph| ph == Ph::ClearL).count(), ls, "{text}: {phones:?}");
+    }
+    // The sound of the letter l alone
+    let letter = ph_of(&sl.letter_sound(&chars("l")));
+    assert_eq!(letter.first(), Some(&Ph::ClearL), "{letter:?}");
+    // The name of the letter l is èl, with its l (SP 2001, the entry l): it
+    // had been [ɛw], read like a participle
+    for text in ["HTML", "L", "SL"] {
+        let phones = ph_of(&read(&sl, text));
+        assert_eq!(phones.last(), Some(&Ph::ClearL), "{text}: {phones:?}");
+    }
+    // Croatian has the dark l
+    let hr = Frontend::new(Language::Croatian);
+    assert!(ph_of(&hr.process(&chars("ala"), Punctuation::Period, false)).contains(&Ph::L));
 }
