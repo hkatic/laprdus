@@ -18,8 +18,8 @@ Decisions:
 In order:
 
 1. [x] The engine, the tests and the documents: ca6cc60. `cargo test --release --workspace` and `test_manuals.py` pass. An old/new run of `golden.py` differs only in Slovenian: 67 spelled texts with ć in sound mode, and "Hrvoje je krompir"
-2. [ ] Build 46 on the Mac, the iPhone and the S22
-3. [ ] Merge `beta` into `dev` and `dev` into `lang-pl`
+2. [x] Build 46 on the Mac, the iPhone and the S22: installed on all three. The Mac's voice extension runs from `/Applications`, and the S22's app starts with an empty crash log
+3. [x] Merge `beta` into `dev` (4e342eb: only the Android version in conflict, 2.1.0 with build 46) and `dev` into `lang-pl` (7b374ed: the five NVDA manuals in conflict, where `lang-pl` adds the Polish foreign letters; the Polish manual got the ć sentence too, Claude's wording for the Polish tester to check). The workspace tests pass on both
 
 Questions:
 - For the maintainer:
