@@ -21,13 +21,18 @@ Sources:
 
 In order:
 
-1. [x] The measurements; the phone, the front end, the tests and the documents: the commit "Slovenian: the clear l".
+1. [x] The measurements; the phone, the front end, the tests and the documents: 2f5f1c0.
    - `Ph::ClearL`: F2 1450 Hz, coloured more by the vowel after it. Boštjan's l: ala 1110 → 1360 Hz, zelena 1220 → 1600, lep 1270 → 1710 (Tina on a man's scale: 1410, 1540-1770, 1735).
    - The letter name *el* had been [ɛw], read like a participle (HTML ended in "ew"). It has its l now (SP 2001, the entry *l*: [èl]).
    - `cargo test --release --workspace` passes.
    - An old/new run of `golden.py` differs in 4,197 of 68,207 renderings, all Slovenian: formant 2,889, spelled 856, names 267, digits 185. Croatian, Serbian, Bosnian and Josip are sample for sample what they were.
-2. [ ] Build on the Mac, the iPhone and the S22
-3. [ ] Merge `beta` into `dev`, and `dev` into `lang-pl`
+2. [x] Merge `beta` into `dev` (d45fe5f: only the Android version in conflict, 2.1.0 with build 47) and `dev` into `lang-pl` (8b826ed: the phone enum, `ClearL` after the Polish phones, the notation arrays, the Polish ones too, and the tracking files; build 49). The workspace tests pass on both. "Build and test" and "Linux packages" pass on `beta` (2f5f1c0).
+3. [x] Builds on the Mac, the iPhone and the S22.
+   - They are build 49 of `lang-pl`, which has the clear l too: the devices had `lang-pl`'s build 48, with Polish, and Android refuses a lower build.
+   - The Mac app in `/Applications`: Boštjan through `say` has F2 1340-1370 Hz in the l of *ala*.
+   - The iPhone has 2.1.0 (49); the S22 has 49, starts with an empty crash log, and TalkBack's engine is set back.
+   - The instrumented tests on the S22: the 63 tests that need no screen pass (speech service, end to end, Slovenian, Polish, separate engines, storage migration, Direct Boot).
+   - The 32 tests of the settings screen and TalkBack failed with "No compose hierarchies found": the phone was locked and dozing. They are run again once it is unlocked.
 
 Questions:
 - For the Slovenian tester: kralj, polj, poljski keep the plain l, which SP 2001 allows. Should they have the softened l that SP also allows?
