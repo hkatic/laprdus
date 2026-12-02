@@ -423,7 +423,7 @@ Laprdus Android aplikacija uključuje zaslon s postavkama, složen kao Androidov
 4. **Pauze prilikom čitanja**: pauze nakon rečenice, nakon zareza i kod novog retka
 5. **Rječnici** i **O Laprdusu**
 
-Glas i jezik birate s popisa u kojem je označen trenutačni odabir. Svaki klizač TalkBack čita imenom, opisom i vrijednošću, a vrijednost je postotak, isti onaj koji je napisan uz klizač (pauze su u milisekundama; za brzinu, visinu i ubrzanje vidi [4.1](#41-brzina-govora)); pokretom prsta prema gore ili dolje pomiče se za jedan korak (5 %, a pauze 50 ms), a zadanu vrijednost vraća radnja „Vrati zadano” u TalkBackovu izborniku radnji (dodir s tri prsta) ili gumb uz klizač.
+Glas i jezik birate s popisa u kojem je označen trenutačni odabir. Svaki klizač TalkBack čita imenom, opisom i vrijednošću, a vrijednost je postotak, isti onaj koji je napisan uz klizač (pauze su u milisekundama; za brzinu, visinu i ubrzanje vidi [4.1](#41-brzina-govora)); pokretom prsta prema gore ili dolje pomiče se za jedan korak (5 %, a pauze 50 ms), a zadanu vrijednost vraća gumb odmah iza klizača, nazvan po postavci („Vrati zadanu brzinu”), na kojem se TalkBack zaustavlja nakon klizača i koji je onemogućen dok je klizač na zadanoj vrijednosti, ili radnja „Vrati zadano” u TalkBackovu izborniku radnji (dodir s tri prsta).
 
 Za pristup postavkama:
 
@@ -450,6 +450,8 @@ Brzina govora određuje koliko brzo Laprdus izgovara tekst. 1,0 je normalna brzi
 | 100 % | 4,0 (četiri puta brže) | 2,0 (dvostruko brže) | 3,0 |
 
 Konfigurator ne zna koji će glas odabrati program koji koristi SAPI5, pa njegovi klizači brzine i visine uvijek imaju Zvonkov raspon: za Josipa i glasove izvedene iz njega položaji ispod 25 % daju upola sporiji, a položaji iznad 75 % dvostruko brži govor, jer sporije i brže ne govore. Spremljene postavke ostaju kakve su bile: u datoteci `settings.json` brzina je i dalje zapisana kao broj (na primjer 1.5, što klizač pokazuje kao 65 %), pa se ništa podešeno ne gubi, a naredbeni program brzinu, visinu i ubrzanje i dalje prima kao broj (vidi [3.2](#32-naredbena-linija-linux-i-windows)).
+
+**Vraćanje zadane vrijednosti.** U aplikaciji za Android i u aplikaciji za Apple uređaje odmah iza svakog klizača stoji gumb koji vraća njegovu zadanu vrijednost, nazvan po postavci („Vrati zadanu brzinu”, „Vrati zadanu pauzu nakon rečenice”). TalkBack i VoiceOver zaustavljaju se na njemu odmah nakon klizača. Dok je klizač na zadanoj vrijednosti, gumb je onemogućen (zatamnjen). Ista je naredba i među radnjama samog klizača (TalkBack: izbornik radnji, dodir s tri prsta; VoiceOver: rotor Radnje).
 
 Napomena: U NVDA dodatku, opcija "Dodatna brzina" ili "Rate Boost" svaki položaj klizača brzine čini tri puta bržim, kao kod drugih sintetizatora; Josip i glasovi izvedeni iz njega zaustavljaju se na četverostrukoj brzini.
 
