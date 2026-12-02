@@ -64,7 +64,7 @@ In order:
    - The Mac app in `/Applications`: Boštjan through `say` has F2 1340-1370 Hz in the l of *ala*.
    - The iPhone has 2.1.0 (49); the S22 has 49, starts with an empty crash log, and TalkBack's engine is set back.
    - The instrumented tests on the S22: the 63 tests that need no screen pass (speech service, end to end, Slovenian, Polish, separate engines, storage migration, Direct Boot).
-   - The 32 tests of the settings screen and TalkBack failed with "No compose hierarchies found": the phone was locked and dozing. They are run again once it is unlocked.
+   - The 32 tests of the settings screen and TalkBack failed with "No compose hierarchies found": the phone was locked and dozing. Run again with the phone unlocked, on build 50 of `lang-pl` (which has this fix): `SettingsScreenAccessibilityTest` passes (29), and `TalkBackSpeechTest` (3) after a fix of the test on `lang-pl` (93a4481: it failed because the phone is set to Polish, whose screen has no letter-sounds switch). These two classes run only when the maintainer asks (2026-12-02: they take time).
 
 Questions:
 - For the Slovenian tester: kralj, polj, poljski keep the plain l, which SP 2001 allows. Should they have the softened l that SP also allows?
