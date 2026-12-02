@@ -392,19 +392,20 @@ fn cli_synthesizes_with_different_voices() {
     }
 }
 
-/// CLI takes bass and treble (2026-12-01); 50 is the sound as it is
+/// CLI takes bass and treble (2026-12-01) and midrange (2026-12-02); 50 is
+/// the sound as it is
 #[test]
-fn cli_accepts_bass_and_treble() {
+fn cli_accepts_bass_midrange_and_treble() {
     let scratch = Scratch::new("tone");
     let file = scratch.file("tone.wav");
     let read = |file: &Path| std::fs::read(file).unwrap_or_default();
     let (code, output) = scratch.write(&[], &file, "Dobar dan.");
     assert_eq!(code, 0, "{output}");
     let plain = read(&file);
-    let (code, output) = scratch.write(&["--bass", "50", "--treble", "50"], &file, "Dobar dan.");
+    let (code, output) = scratch.write(&["--bass", "50", "--mid", "50", "--treble", "50"], &file, "Dobar dan.");
     assert_eq!(code, 0, "{output}");
     assert!(read(&file) == plain);
-    for arguments in [["--bass", "0"], ["--treble", "100"]] {
+    for arguments in [["--bass", "0"], ["--mid", "100"], ["--treble", "100"]] {
         let (code, output) = scratch.write(&arguments, &file, "Dobar dan.");
         assert_eq!(code, 0, "{output}");
         assert!(read(&file) != plain, "{arguments:?}");

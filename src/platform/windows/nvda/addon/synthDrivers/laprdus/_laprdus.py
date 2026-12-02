@@ -226,8 +226,8 @@ def _configure_functions(lib):
     lib.laprdus_get_brightness.argtypes = [LaprdusHandle]
     lib.laprdus_get_brightness.restype = ctypes.c_int
 
-    # Bass and treble (0-100, 50 = the sound as it is)
-    for name in ("bass", "treble"):
+    # Bass, midrange and treble (0-100, 50 = the sound as it is)
+    for name in ("bass", "mid", "treble"):
         getattr(lib, "laprdus_set_" + name).argtypes = [LaprdusHandle, ctypes.c_int]
         getattr(lib, "laprdus_set_" + name).restype = LaprdusError
         getattr(lib, "laprdus_get_" + name).argtypes = [LaprdusHandle]
@@ -863,6 +863,16 @@ class LaprdusEngine(object):
     def get_bass(self):
         """Get the bass (0-100)."""
         return int(self._lib.laprdus_get_bass(self._handle))
+
+    def set_mid(self, value):
+        """Set the midrange: a peak at 1 kHz (half of it at 500 Hz and
+        2 kHz), -12 dB at 0, +12 dB at 100; 50 leaves the sound as it is.
+        Every voice."""
+        return self._lib.laprdus_set_mid(self._handle, int(value)) == LAPRDUS_OK
+
+    def get_mid(self):
+        """Get the midrange (0-100)."""
+        return int(self._lib.laprdus_get_mid(self._handle))
 
     def set_treble(self, value):
         """Set the treble: a shelf above 4 kHz, -12 dB at 0, +12 dB at

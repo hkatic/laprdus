@@ -77,7 +77,11 @@ object SettingsTags {
  *
  * 1. Voice: voice, language, rate, pitch, volume; more voice settings
  *    (acceleration, inflection, volume boost, head size, breathiness,
- *    roughness, brightness, bass, treble).
+ *    roughness, brightness, bass, midrange, treble).
+ *
+ * Every slider shows and says a percentage, the pauses milliseconds: the
+ * rate, the pitch and the acceleration a position of 0-100 %, 50 % their
+ * normal 1.0 ([ScaleSlider]; the maintainer's request of 2026-12-02).
  * 2. Apps and screen readers: the four force switches.
  * 3. Reading: phonetic spelling, spelling speed, digits, emoji.
  * 4. Reading pauses. 5. Dictionaries. 6. About.
@@ -210,7 +214,6 @@ private fun VoiceSection(
     actions: SettingsActions,
     initiallyExpanded: Boolean,
 ) {
-    val locale = LocalConfiguration.current.locales[0]
     var voiceDialog by remember { mutableStateOf(false) }
     var languageDialog by remember { mutableStateOf(false) }
     var moreExpanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
@@ -230,8 +233,6 @@ private fun VoiceSection(
             R.string.voice_stood_in, voice.displayName, standIn?.nameIn(spokenLanguage) ?: VoiceInfo.STAND_IN_ID,
         )
     }
-    val multiplier = remember(locale) { { value: Float -> SettingFormat.multiplier(value, locale) } }
-
     SettingsSection(stringResource(R.string.category_voice)) {
         ClickableRow(
             title = stringResource(R.string.voice_label),
@@ -254,25 +255,23 @@ private fun VoiceSection(
             onClick = { languageDialog = true },
             modifier = Modifier.testTag(SettingsTags.LANGUAGE),
         )
-        SliderRow(
+        val percentText = percentFormatter()
+        ScaleSlider(
             title = stringResource(R.string.setting_speech_rate),
             value = uiState.speed,
-            onValueChange = actions::setSpeed,
-            valueRange = uiState.speedPitchRange,
-            step = SettingFormat.MULTIPLIER_STEP,
-            valueText = multiplier,
-            defaultValue = SettingsRepository.DEFAULT_SPEED,
+            range = uiState.speedPitchRange,
+            default = SettingsRepository.DEFAULT_SPEED,
+            onChange = actions::setSpeed,
+            percentText = percentText,
         )
-        SliderRow(
+        ScaleSlider(
             title = stringResource(R.string.setting_speech_pitch),
             value = uiState.pitch,
-            onValueChange = actions::setPitch,
-            valueRange = uiState.speedPitchRange,
-            step = SettingFormat.MULTIPLIER_STEP,
-            valueText = multiplier,
-            defaultValue = SettingsRepository.DEFAULT_PITCH,
+            range = uiState.speedPitchRange,
+            default = SettingsRepository.DEFAULT_PITCH,
+            onChange = actions::setPitch,
+            percentText = percentText,
         )
-        val percentText = percentFormatter()
         SliderRow(
             title = stringResource(R.string.setting_speech_volume),
             value = uiState.volume,
@@ -292,6 +291,7 @@ private fun VoiceSection(
             stringResource(R.string.setting_roughness),
             stringResource(R.string.setting_brightness),
             stringResource(R.string.setting_bass),
+            stringResource(R.string.setting_mid),
             stringResource(R.string.setting_treble),
         )
         ExpandRow(
@@ -312,18 +312,20 @@ private fun VoiceSection(
                     formantVoice = uiState.isFormantVoice,
                 )
             }
-            val accelerationSpoken = accelerationFormatter(multiplier, wpmText)
-            SliderRow(
+            val accelerationRange = SettingsRepository.ACCELERATION_RANGE
+            val accelerationSpoken = accelerationFormatter(percentText) { position: Float ->
+                wpmText(SettingFormat.value(position, accelerationRange))
+            }
+            ScaleSlider(
                 title = stringResource(R.string.setting_acceleration),
                 summary = stringResource(R.string.setting_acceleration_desc),
                 value = uiState.acceleration,
-                onValueChange = actions::setAcceleration,
-                valueRange = SettingsRepository.ACCELERATION_RANGE,
-                step = SettingFormat.ACCELERATION_STEP,
-                valueText = multiplier,
+                range = accelerationRange,
+                default = SettingsRepository.DEFAULT_ACCELERATION,
+                onChange = actions::setAcceleration,
+                percentText = percentText,
                 spokenValue = accelerationSpoken,
-                note = accelerationSpoken(uiState.acceleration),
-                defaultValue = SettingsRepository.DEFAULT_ACCELERATION,
+                note = accelerationSpoken(SettingFormat.position(uiState.acceleration, accelerationRange)),
             )
             SliderRow(
                 title = stringResource(R.string.setting_inflection_level),
@@ -360,6 +362,10 @@ private fun VoiceSection(
             VoiceQualitySlider(
                 R.string.setting_bass, R.string.setting_bass_desc,
                 uiState.bass, SettingsRepository.DEFAULT_BASS, actions::setBass, percentText,
+            )
+            VoiceQualitySlider(
+                R.string.setting_mid, R.string.setting_mid_desc,
+                uiState.mid, SettingsRepository.DEFAULT_MID, actions::setMid, percentText,
             )
             VoiceQualitySlider(
                 R.string.setting_treble, R.string.setting_treble_desc,
@@ -488,6 +494,39 @@ private fun PausesSection(uiState: SettingsUiState, actions: SettingsActions) {
     }
 }
 
+/**
+ * A multiplier setting (rate, pitch, acceleration) on the slider scale of
+ * every platform: a position of 0-100 %, 50 % the normal 1.0, 0 % and 100 %
+ * the ends of [range] ([SettingFormat.position]). The setting stays a
+ * multiplier; only the slider moves in positions, 5 % a step, and
+ * [spokenValue] gets the position too.
+ */
+@Composable
+private fun ScaleSlider(
+    title: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    default: Float,
+    onChange: (Float) -> Unit,
+    percentText: (Int) -> String,
+    summary: String? = null,
+    spokenValue: ((Float) -> String)? = null,
+    note: String? = null,
+) {
+    SliderRow(
+        title = title,
+        summary = summary,
+        value = SettingFormat.position(value, range),
+        onValueChange = { onChange(SettingFormat.value(it, range)) },
+        valueRange = PercentRange,
+        step = SettingFormat.PERCENT_STEP,
+        valueText = { percentText(it.roundToInt()) },
+        spokenValue = spokenValue,
+        note = note,
+        defaultValue = SettingFormat.position(default, range),
+    )
+}
+
 @Composable
 private fun VoiceQualitySlider(
     title: Int,
@@ -545,15 +584,18 @@ private fun millisecondsFormatter(): (Int) -> String {
     return remember(format, locale) { { value: Int -> String.format(locale, format, value) } }
 }
 
-/** The acceleration with the top rate it gives: "1,5x (do 525 riječi/min)". */
+/**
+ * The acceleration's slider position with the top rate it gives:
+ * "50 % (do 350 riječi/min)".
+ */
 @Composable
 private fun accelerationFormatter(
-    multiplier: (Float) -> String,
+    percentText: (Int) -> String,
     topWpm: (Float) -> Int,
 ): (Float) -> String {
     val format = stringResource(R.string.acceleration_value)
     val locale = LocalConfiguration.current.locales[0]
-    return { value: Float -> String.format(locale, format, multiplier(value), topWpm(value)) }
+    return { position: Float -> String.format(locale, format, percentText(position.roundToInt()), topWpm(position)) }
 }
 
 /**

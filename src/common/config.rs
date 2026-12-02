@@ -28,6 +28,7 @@ pub struct UserSettings {
     pub roughness: i32,
     pub brightness: i32,
     pub bass: i32,
+    pub mid: i32,
     pub treble: i32,
     pub emoji_enabled: bool,
     pub number_mode: NumberMode,
@@ -72,6 +73,7 @@ impl UserSettings {
             roughness: self.roughness,
             brightness: self.brightness,
             bass: self.bass,
+            mid: self.mid,
             treble: self.treble,
         };
         params.clamp();
@@ -91,6 +93,7 @@ impl UserSettings {
             roughness: params.roughness,
             brightness: params.brightness,
             bass: params.bass,
+            mid: params.mid,
             treble: params.treble,
             emoji_enabled: params.emoji_enabled,
             number_mode: params.number_mode,
@@ -131,8 +134,10 @@ impl UserSettings {
             breathiness: quality("breathiness"),
             roughness: quality("roughness"),
             brightness: quality("brightness"),
-            // Bass and treble (2026-12-01); a file without them, 50: as it is.
+            // Bass and treble (2026-12-01), midrange (2026-12-02); a file
+            // without them, 50: as it is.
             bass: quality("bass"),
+            mid: quality("mid"),
             treble: quality("treble"),
             emoji_enabled: flag("speech", "emoji", false),
             number_mode: if text("numbers", "mode") == "digits" {
@@ -183,7 +188,7 @@ impl UserSettings {
     pub fn to_json(&self) -> String {
         let text = |value: &str| Value::from(value).to_string();
         let words = |digits| if digits { "\"digits\"" } else { "\"words\"" };
-        let values: [(&str, String); 24] = [
+        let values: [(&str, String); 25] = [
             ("{user_enabled}", self.user_dictionaries_enabled.to_string()),
             ("{speed}", self.speed.to_string()),
             ("{pitch}", self.user_pitch.to_string()),
@@ -196,6 +201,7 @@ impl UserSettings {
             ("{roughness}", self.roughness.to_string()),
             ("{brightness}", self.brightness.to_string()),
             ("{bass}", self.bass.to_string()),
+            ("{mid}", self.mid.to_string()),
             ("{treble}", self.treble.to_string()),
             ("{emoji}", self.emoji_enabled.to_string()),
             ("{number_mode}", words(self.number_mode == NumberMode::DigitByDigit).to_owned()),
@@ -254,6 +260,7 @@ const SETTINGS_TEMPLATE: &str = r#"{
         "speech.roughness": "Voice quality: jitter and shimmer of the formant voices, 0 (none, and no slow drift of the pitch: a perfectly steady voice) to 100 (eight times the voice's own), above 50 also a rasp (every second cycle shorter and weaker), default 50",
         "speech.brightness": "Voice quality: tone of the whole sound, 0 (dull, with softer s and sh) to 100 (sharp), default 50 = the voice as it is",
         "speech.bass": "Bass: the low frequencies (below 200 Hz), 0 (-12 dB) to 100 (+12 dB), default 50 = the sound as it is",
+        "speech.mid": "Midrange: the middle frequencies (around 1 kHz, from 500 Hz to 2 kHz), 0 (-12 dB) to 100 (+12 dB), default 50 = the sound as it is",
         "speech.treble": "Treble: the high frequencies (above 4 kHz), 0 (-12 dB) to 100 (+12 dB), default 50 = the sound as it is",
         "speech.emoji": "Convert emoji to spoken text descriptions (true/false)",
         "numbers.mode": "Number reading: 'words' (twenty-three) or 'digits' (two-three)",
@@ -285,6 +292,7 @@ const SETTINGS_TEMPLATE: &str = r#"{
         "roughness": {roughness},
         "brightness": {brightness},
         "bass": {bass},
+        "mid": {mid},
         "treble": {treble},
         "emoji": {emoji}
     },
@@ -443,6 +451,7 @@ mod tests {
             volume_boost: true,
             head_size: 70,
             bass: 20,
+            mid: 35,
             treble: 85,
             number_mode: NumberMode::DigitByDigit,
             spelling_mode: SpellingMode::LetterNames,

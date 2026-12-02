@@ -166,7 +166,7 @@ impl FormantSynthesizer {
         // Brightness reaches the whole output, the frication and the bursts
         // too (the source emphasis shapes the voicing alone). 50 leaves it out.
         tilt_brightness(&mut pcm, SAMPLE_RATE, params.brightness);
-        shape_tone(&mut pcm, SAMPLE_RATE, params.bass, params.treble);
+        shape_tone(&mut pcm, SAMPLE_RATE, params.bass, params.mid, params.treble);
 
         // The volume boost raises the level before the volume and holds the
         // peaks under its ceiling; the soft knee below is for the plain

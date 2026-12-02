@@ -6,6 +6,39 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Midrange, and the sliders in percent (2026-12-02)
+
+The maintainer's second request of 2026-12-02. A user wants to adjust the middle frequencies too, so there are now three bands. The maintainer also reported that the sliders announced their internal values (I-15). It goes on `beta`, then into `dev` and `lang-pl`.
+
+The maintainer's decisions:
+- The three bands are named so that they cannot be confused:
+  - en: Bass, Midrange, Treble;
+  - hr, sr: Niski tonovi, Srednji tonovi, Visoki tonovi (Bas is renamed);
+  - sl: Nizki toni, Srednji toni, Visoki toni.
+- Every slider of a settings screen is a position from 0 to 100 %, and so is what the screen reader says. For rate, pitch and acceleration, 50 % is normal (1.0), 0 % the lowest and 100 % the highest the voice allows (a geometric scale).
+- The pauses stay in milliseconds.
+- Acceleration keeps the top rate in words per minute after its percentage.
+- The settings are stored as before (multipliers), so saved settings carry over. The CLI and `settings.json` keep multipliers.
+
+The midrange is a peak of ±12 dB at 1 kHz, two octaves wide (half the gain at 500 Hz and 2 kHz), between the shelves at 200 Hz and 4 kHz. At 50 no filter runs. In order:
+
+1. [x] Midrange and the slider scale: the engine: f39305c
+2. [x] Midrange: the C API and the CLI: 2b7b7f2
+3. [x] Configurator: midrange; the sliders in percent, also what the screen reader says (I-15): 06ae128
+4. [x] NVDA: midrange: 58ad3cc
+5. [x] Android: midrange; rate, pitch and acceleration in percent (I-15): 03bd1ae
+6. [x] Apple: midrange; rate, pitch and acceleration in percent; one slider row (I-15): 658387e
+7. [x] Documents: 7d9513e; two comments that named an Apple `SliderScale` 111401a
+8. [x] The local rebuild and the devices. `cargo test --release --workspace` passes, and `golden.py check` gives 68,207 of 68,207 renderings identical to efd43e3 (a midrange of 50 runs no filter). The CLI's `--mid` 0 and 100 change the sound. The Configurator is checked with clippy for Windows on the Mac; its Python test, with the sliders' MSAA values, runs in CI. Build 44: on the S22 the 340 unit tests, lint and all 83 instrumented tests pass, and TalkBack says the sliders in percent ("77 %" for the saved rate). On the Mac and the iPhone, build 44 is installed; the 61 Apple tests pass in a simulator, and the Mac lists the Laprdus voices. CI's first run found two faults in the tests themselves: `test_driver.py` compared seven settings after the volume with eight, and `test_configurator_language.py` could not print č to a cp1252 console (946ca17)
+9. [ ] Merge `beta` into `dev` and `dev` into `lang-pl`, with the Polish strings
+
+Questions:
+- For the maintainer:
+  - Narrator: NVDA and JAWS read the Configurator's sliders from MSAA, where each has the text next to it as its value. Narrator goes through UI Automation's trackbar proxy, which may ignore that value and read the raw position. Please check it by hand.
+  - Listen with TalkBack and VoiceOver: the rate, pitch and acceleration say percentages now. The test on the S22 heard them; VoiceOver is untested.
+  - A formant voice's rate moves ×1.149 a step of 5 % on Android and Apple; before, it moved 0.05x. In the Configurator an arrow key moves 1 % (×1.028). Is the 5 % step fine enough on the phones?
+  - The Configurator's rate and pitch have the formant voices' range, because a SAPI5 program chooses the voice. For Josip and the voices derived from him, everything below 25 % is half speed and everything above 75 % double.
+
 ## Fixes of 2026-12-02
 
 The maintainer's report of 2026-12-02: the Android app crashed at every start after "Voices by language" (I-10). The fix was to be checked on the phone with the old settings, through the Direct Boot migration, and the upgrade from earlier betas and 1.0 checked on every platform. That check found I-11 to I-14. Everything goes on `beta`, then into `dev` and `lang-pl`. In order:

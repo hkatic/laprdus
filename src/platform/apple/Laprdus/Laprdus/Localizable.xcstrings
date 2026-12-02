@@ -3008,13 +3008,13 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bas"
+            "value" : "Niski tonovi"
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bas"
+            "value" : "Niski tonovi"
           }
         },
         "sl" : {
@@ -3052,13 +3052,13 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vrati zadani bas"
+            "value" : "Vrati zadane niske tonove"
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vrati podrazumevani bas"
+            "value" : "Vrati podrazumevane niske tonove"
           }
         },
         "sl" : {
@@ -3131,6 +3131,161 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obnovi privzete visoke tone"
+          }
+        }
+      }
+    },
+    "%lld%%" : {
+      "comment" : "A slider's value in percent",
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %%"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%%"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %%"
+          }
+        }
+      }
+    },
+    "Midrange" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Srednji tonovi"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Srednji tonovi"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Srednji toni"
+          }
+        }
+      }
+    },
+    "Middle tones, around 1 kHz (500 Hz to 2 kHz): 0% 12 dB weaker, 50% the sound as it is, 100% 12 dB stronger" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Srednji tonovi, oko 1 kHz (od 500 Hz do 2 kHz): 0% slabiji za 12 dB, 50% zvuk kakav jest, 100% jači za 12 dB"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Srednji tonovi, oko 1 kHz (od 500 Hz do 2 kHz): 0% slabiji za 12 dB, 50% zvuk kakav jeste, 100% jači za 12 dB"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Srednji toni, okoli 1 kHz (od 500 Hz do 2 kHz): 0 % šibkejši za 12 dB, 50 % zvok, kakršen je, 100 % močnejši za 12 dB"
+          }
+        }
+      }
+    },
+    "Restore default midrange" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati zadane srednje tonove"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati podrazumevane srednje tonove"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obnovi privzete srednje tone"
+          }
+        }
+      }
+    },
+    "Restore default pause after sentences" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati zadanu pauzu nakon rečenice"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati podrazumevanu pauzu posle rečenice"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obnovi privzeti premor za povedmi"
+          }
+        }
+      }
+    },
+    "Restore default pause after commas" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati zadanu pauzu nakon zareza"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati podrazumevanu pauzu posle zareza"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obnovi privzeti premor za vejicami"
+          }
+        }
+      }
+    },
+    "Restore default pause at new lines" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati zadanu pauzu kod novog retka"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati podrazumevanu pauzu kod novog reda"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obnovi privzeti premor ob novi vrstici"
           }
         }
       }

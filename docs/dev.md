@@ -32,7 +32,7 @@ LaprdusTTS/
 │   │   ├── prosody/        # Utterance, intonation model (both kinds of voices)
 │   │   ├── formant/        # Formant voices: rules, Klatt synthesizer, singing
 │   │   ├── concatenative/  # Recorded voices: voice data, analysis, prosody, PSOLA
-│   │   └── audio/          # Volume boost, brightness tilt, bass and treble
+│   │   └── audio/          # Volume boost, brightness tilt, bass, midrange and treble
 │   └── platform/           # Platform-specific code
 │       ├── c_api/          # Public C API (crate laprdus-capi)
 │       │   └── include/laprdus/laprdus_api.h   # C API declarations
@@ -585,7 +585,8 @@ LaprdusError laprdus_set_breathiness(handle, value);        // (int laprdus_get_
 LaprdusError laprdus_set_roughness(handle, value);
 LaprdusError laprdus_set_brightness(handle, value);
 LaprdusError laprdus_set_bass(handle, value);               // 0 .. 100, 50 = the sound as it is: a shelf below 200 Hz, -12 .. +12 dB
-LaprdusError laprdus_set_treble(handle, value);             // the same above 4 kHz (int laprdus_get_bass(handle), laprdus_get_treble(handle))
+LaprdusError laprdus_set_mid(handle, value);                // the same, a peak at 1 kHz (500 Hz .. 2 kHz)
+LaprdusError laprdus_set_treble(handle, value);             // the same above 4 kHz (int laprdus_get_bass(handle), laprdus_get_mid(handle), laprdus_get_treble(handle))
 float laprdus_get_nominal_wpm(voice_id);                    // words/min at speed 1.0 (Zvonko: 175)
 ```
 
@@ -720,23 +721,38 @@ per clause, so a change is heard with the next utterance. Tests: the voice quali
 `tests/formant.rs`, `head_size_and_brightness_shape_the_recorded_voices` in
 `tests/recorded.rs`, `test_voice_quality` in `tests/nvda/test_driver.py`.
 
-**Bass and treble** (2026-12-01; `VoiceParams::bass`, `treble`, integers
-0-100, default 50; `laprdus_set_bass()`, `laprdus_set_treble()` and their
-getters; `speech.bass`, `speech.treble` in settings.json; keys `bass`,
-`treble` on Android and Apple; CLI `--bass`, `--treble PERCENT`): a low shelf
-at 200 Hz and a high shelf at 4 kHz (the Audio EQ Cookbook's, slope 1) on
-the whole output of every voice, from -12 dB at 0 to +12 dB at 100
-(`tone_db()` in `src/common/params.rs`, `shape_tone()` in
+**Bass, midrange and treble** (2026-12-01, the midrange 2026-12-02;
+`VoiceParams::bass`, `mid`, `treble`, integers 0-100, default 50;
+`laprdus_set_bass()`, `laprdus_set_mid()`, `laprdus_set_treble()` and their
+getters; `speech.bass`, `speech.mid`, `speech.treble` in settings.json; keys
+`bass`, `mid`, `treble` on Android and Apple; CLI `--bass`, `--mid`,
+`--treble PERCENT`): a low shelf at 200 Hz and a high shelf at 4 kHz (the
+Audio EQ Cookbook's, slope 1) and between them a peak at 1 kHz, two octaves
+wide (the Cookbook's peakingEQ, `Section::peaking()`; half its gain at 500 Hz
+and 2 kHz), on the whole output of every voice, each from -12 dB at 0 to +12
+dB at 100 (`tone_db()` in `src/common/params.rs`, `shape_tone()` in
 `src/common/audio/tone.rs`). At 50 no filter runs, so the defaults are the
-output before them sample for sample. The shelves run after the brightness
+output before them sample for sample. The filters run after the brightness
 tilt and before the limiter that holds what they raise (the recorded voices:
 after their hiss hold in the plain output, before the boost in boost mode),
-so a raised shelf is limited, not clipped. Under NVDA they are the add-on's
-own `bass` and `treble` sliders; the Configurator's two (in its "Voice
-quality..." dialog) are for SAPI5. Tests:
-`bass_and_treble_shape_every_voice_and_50_leaves_it_alone` in
-`tests/formant.rs`, `bass_and_treble_shape_the_recorded_voices` in
-`tests/recorded.rs`, the unit tests of `audio/tone.rs`.
+so a raised band is limited, not clipped. Under NVDA they are the add-on's
+own `bass`, `mid` and `treble` sliders; the Configurator's three (in its
+"Voice quality..." dialog) are for SAPI5. Tests:
+`bass_midrange_and_treble_shape_every_voice_and_50_leaves_it_alone` in
+`tests/formant.rs`, `bass_midrange_and_treble_shape_the_recorded_voices` in
+`tests/recorded.rs` (the bands measured 12 dB under full volume, where the
+limiter leaves them alone), the unit tests of `audio/tone.rs`.
+
+**The slider scale** (2026-12-02). Every settings screen shows a slider as
+a percentage and tells a screen reader the same; the rate, the pitch and the
+acceleration are a position of 0-100 %, 50 % their normal 1.0 and 0 % and
+100 % the ends of the range. `laprdus::params::slider_value(position, min,
+max)` and `slider_position(value, min, max)` do the mapping, geometric on
+each half (0.25x-4.0x: 25 % is 0.5x, 75 % 2.0x). The Windows Configurator
+calls them; Android's `SettingFormat.value()` / `position()` and Apple's
+`VoiceCatalog.sliderValue()` / `sliderPosition()` are the same functions in
+Kotlin and Swift, with the same test values: change the three together. The
+settings themselves stay multipliers (settings.json, the C API, the CLI).
 
 **Thread Safety:**
 - The last error message is kept with the handle; strings handed to the caller are held per thread
@@ -801,7 +817,7 @@ Python-based synthesizer driver for NVDA screen reader.
 - NVDA's rate and pitch sliders scale `speech.speed` and `speech.pitch` from settings.json (unless forced); rate boost multiplies every slider position by 3 through the engine's acceleration (`speech.acceleration` is not used), as other synthesizers' rate boost does
 - NVDA's inflection slider sets the inflection level (0-100 → 0.0-1.0) and keeps inflection enabled; `speech.inflection` and `speech.inflection_level` from settings.json are not used under NVDA
 - A separate **Language** setting (NVDA's standard `LanguageSetting`: hr, sr, bs, sl; default from NVDA's UI language, else hr); the voice list shows the voices of that language under their names in it (`laprdus_get_voice_name`; 17 in hr, sr, bs, 13 in sl) and is renewed at once in an open voice settings panel and the settings ring when the language changes; a language the voice does not speak switches it to `zvonko`, the default voice. NVDA's automatic language switching (`LangChangeCommand`) switches among hr/sr/bs/sl and ignores other languages; a stretch the voice does not speak is spoken by Zvonko
-- NVDA's own voice settings (`_createCustomSettings()`), after the volume: "Volume boost", the four voice quality sliders, "Bass" and "Treble" (all in the synth settings ring too), then "Spell letters by their sounds", "Speak numbers digit by digit", the pauses after a sentence, after a comma and at a new line (0-2000 ms) and "Spelling speed"; saved by NVDA per profile. The volume boost and the reading settings are taken from settings.json once, the first time NVDA has no saved value of each (`_seedSettingsOnce()`, the ids taken listed under `takenFromSettingsFile` of NVDA's `speech.laprdus` section); after that the Configurator's values of these apply to SAPI5 only, like its voice quality, bass, treble and inflection settings
+- NVDA's own voice settings (`_createCustomSettings()`), after the volume: "Volume boost", the four voice quality sliders, "Bass", "Midrange" and "Treble" (all in the synth settings ring too), then "Spell letters by their sounds", "Speak numbers digit by digit", the pauses after a sentence, after a comma and at a new line (0-2000 ms) and "Spelling speed"; saved by NVDA per profile. The volume boost and the reading settings are taken from settings.json once, the first time NVDA has no saved value of each (`_seedSettingsOnce()`, the ids taken listed under `takenFromSettingsFile` of NVDA's `speech.laprdus` section); after that the Configurator's values of these apply to SAPI5 only, like its voice quality, bass, midrange, treble and inflection settings
 - Character mode for spelling
 - Shared with SAPI5 via settings.json: the force switches, the Laprdus rate, pitch and volume, emoji reading, the spelling pause and whether the user dictionaries apply
 - The bundled and the user's dictionaries of every kind and language loaded through the engine (`laprdus_load_bundled_dictionaries()`, `laprdus_load_user_dictionaries()`), the user's before the bundled ones; any JSON file of `%APPDATA%\Laprdus` that changes, appears or goes is read before the next utterance (`_configFileTimes()`)

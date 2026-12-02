@@ -298,9 +298,10 @@ struct EngineTests {
         }
     }
 
-    /// Bass and treble (2026-12-01) change the sound of every voice, not its
-    /// timing, and 50 leaves it exactly as it is.
-    @Test func bassAndTrebleShapeEveryVoice() throws {
+    /// Bass, midrange and treble (2026-12-01, the midrange 2026-12-02)
+    /// change the sound of every voice, not its timing, and 50 leaves it
+    /// exactly as it is.
+    @Test func bassMidrangeAndTrebleShapeEveryVoice() throws {
         let engine = try LaprdusEngine()
         let text = "Mama ima lala, a Ana je doma."
         for voice in ["zvonko", "josip"] {
@@ -309,18 +310,21 @@ struct EngineTests {
             engine.apply(snapshot)
             let plain = try engine.synthesize(text)
             #expect(!plain.samples.isEmpty)
-            for (bass, treble) in [(0, 50), (100, 50), (50, 0), (50, 100)] {
+            for (bass, mid, treble) in [(0, 50, 50), (100, 50, 50), (50, 0, 50), (50, 100, 50), (50, 50, 0), (50, 50, 100)] {
                 snapshot.bass = bass
+                snapshot.mid = mid
                 snapshot.treble = treble
                 engine.apply(snapshot)
                 let shaped = try engine.synthesize(text)
-                #expect(shaped.samples.count == plain.samples.count, "\(voice) bass \(bass) treble \(treble)")
-                #expect(shaped.samples != plain.samples, "\(voice) bass \(bass) treble \(treble)")
+                let name = "\(voice) bass \(bass) midrange \(mid) treble \(treble)"
+                #expect(shaped.samples.count == plain.samples.count, "\(name)")
+                #expect(shaped.samples != plain.samples, "\(name)")
             }
             snapshot.bass = SettingsSnapshot.defaultBass
+            snapshot.mid = SettingsSnapshot.defaultMid
             snapshot.treble = SettingsSnapshot.defaultTreble
             engine.apply(snapshot)
-            #expect(try engine.synthesize(text).samples == plain.samples, "\(voice): 50 and 50 change nothing")
+            #expect(try engine.synthesize(text).samples == plain.samples, "\(voice): 50, 50 and 50 change nothing")
         }
     }
 
@@ -960,6 +964,42 @@ struct RequestValueTests {
 
 // MARK: - Settings
 
+struct SliderScaleTests {
+    /// Every slider is a position of 0-100 %, 50 % the normal 1.0 of a
+    /// multiplier setting, 0 % and 100 % the ends of its range: the engine's
+    /// `slider_value()` and Android's `SettingFormat.value()`, the same numbers.
+    @Test func theScaleHasItsEndsAndItsMiddle() {
+        for range: ClosedRange<Float> in [0.25...4.0, 0.5...2.0, 0.5...3.0] {
+            #expect(VoiceCatalog.sliderValue(position: 50, range: range) == 1.0)
+            #expect(VoiceCatalog.sliderValue(position: 0, range: range) == range.lowerBound)
+            #expect(abs(VoiceCatalog.sliderValue(position: 100, range: range) - range.upperBound) < 1e-5)
+            #expect(VoiceCatalog.sliderPosition(value: 1.0, range: range) == 50)
+            #expect(abs(VoiceCatalog.sliderPosition(value: range.lowerBound, range: range)) < 1e-4)
+            #expect(abs(VoiceCatalog.sliderPosition(value: range.upperBound, range: range) - 100) < 1e-4)
+        }
+        #expect(VoiceCatalog.sliderValue(position: 130, range: 0.25...4.0) == 4.0)
+        #expect(VoiceCatalog.sliderValue(position: -5, range: 0.25...4.0) == 0.25)
+        #expect(VoiceCatalog.sliderValue(position: .nan, range: 0.25...4.0) == 1.0)
+        #expect(VoiceCatalog.sliderPosition(value: 9, range: 0.25...4.0) == 100)
+        #expect(VoiceCatalog.sliderPosition(value: .nan, range: 0.25...4.0) == 50)
+    }
+
+    @Test func theScaleIsGeometric() {
+        #expect(abs(VoiceCatalog.sliderValue(position: 75, range: 0.25...4.0) - 2.0) < 1e-5)
+        #expect(abs(VoiceCatalog.sliderValue(position: 25, range: 0.25...4.0) - 0.5) < 1e-5)
+        #expect(abs(VoiceCatalog.sliderValue(position: 55, range: 0.25...4.0) - 1.148698) < 1e-5)
+        #expect(abs(VoiceCatalog.sliderPosition(value: 1.5, range: 0.25...4.0) - 64.624) < 1e-3)
+        #expect(abs(VoiceCatalog.sliderValue(position: 25, range: 0.5...3.0) - 0.70710677) < 1e-5)
+        for step in 0...20 {
+            let position = Float(step * 5)
+            for range: ClosedRange<Float> in [0.25...4.0, 0.5...2.0, 0.5...3.0] {
+                let value = VoiceCatalog.sliderValue(position: position, range: range)
+                #expect(abs(VoiceCatalog.sliderPosition(value: value, range: range) - position) < 1e-3)
+            }
+        }
+    }
+}
+
 struct SettingsTests {
 
     @Test func snapshotHasExpectedDefaults() throws {
@@ -984,6 +1024,7 @@ struct SettingsTests {
         #expect(snapshot.roughness == 50)
         #expect(snapshot.brightness == 50)
         #expect(snapshot.bass == 50)
+        #expect(snapshot.mid == 50)
         #expect(snapshot.treble == 50)
         #expect(snapshot.sentencePause == 100)
         #expect(snapshot.commaPause == 100)
@@ -1002,6 +1043,7 @@ struct SettingsTests {
         store.inflectionLevel = 0.2
         store.brightness = 20
         store.bass = 30
+        store.mid = 65
         store.treble = 85
         store.defaultVoice = "stojan"
         store.language = "bs-BA"
@@ -1018,6 +1060,9 @@ struct SettingsTests {
         #expect(store.snapshot.bass == 30)
         #expect(store.snapshot.treble == 85)
         #expect(SettingsStore(defaults: defaults).treble == 85)
+        #expect(reloaded.mid == 65)
+        #expect(defaults.integer(forKey: "mid") == 65)
+        #expect(SettingsStore(defaults: defaults).mid == 65)
         #expect(reloaded.defaultVoice == "stojan")
         #expect(reloaded.language == "bs-BA")
         #expect(defaults.string(forKey: "language") == "bs-BA")
@@ -1050,14 +1095,18 @@ struct SettingsTests {
         defaults.removeObject(forKey: SettingsKey.headSize)
         #expect(SettingsSnapshot.load(from: defaults).headSize == 50)
 
-        // So are bass and treble.
+        // So are bass, midrange and treble.
         defaults.set(250, forKey: SettingsKey.bass)
+        defaults.set(101, forKey: SettingsKey.mid)
         defaults.set(-40, forKey: SettingsKey.treble)
         #expect(SettingsSnapshot.load(from: defaults).bass == 100)
+        #expect(SettingsSnapshot.load(from: defaults).mid == 100)
         #expect(SettingsSnapshot.load(from: defaults).treble == 0)
         defaults.removeObject(forKey: SettingsKey.bass)
+        defaults.removeObject(forKey: SettingsKey.mid)
         defaults.removeObject(forKey: SettingsKey.treble)
         #expect(SettingsSnapshot.load(from: defaults).bass == 50)
+        #expect(SettingsSnapshot.load(from: defaults).mid == 50)
         #expect(SettingsSnapshot.load(from: defaults).treble == 50)
     }
 }

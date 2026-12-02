@@ -12,6 +12,7 @@ import com.hrvojekatic.laprdus.R
 import com.hrvojekatic.laprdus.data.SettingsRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -122,7 +123,7 @@ class TalkBackSpeechTest {
                 R.string.setting_speech_rate, R.string.setting_speech_pitch, R.string.setting_speech_volume,
                 R.string.setting_acceleration, R.string.setting_inflection_level, R.string.setting_head_size,
                 R.string.setting_breathiness, R.string.setting_roughness, R.string.setting_brightness,
-                R.string.setting_bass, R.string.setting_treble,
+                R.string.setting_bass, R.string.setting_mid, R.string.setting_treble,
                 R.string.setting_spelling_speed, R.string.setting_sentence_pause,
             )) {
                 val stop = stops.firstOrNull { it.node.hasRange && it.node.contentDescription.startsWith(s(title)) }
@@ -130,6 +131,11 @@ class TalkBackSpeechTest {
                 val spoken = stop!!.utterances.map { it.text }
                 assertTrue("${s(title)}: name not spoken: $spoken", spoken.any { it.startsWith(s(title)) })
                 assertTrue("${s(title)}: value not spoken: $spoken", spoken.any { it == stop.node.stateDescription })
+                // A percentage, or a pause's milliseconds, never a setting's
+                // own value such as "1,0x" (2026-12-02)
+                val value = stop.node.stateDescription
+                assertTrue("${s(title)}: not a percentage: $value", "%" in value || title == R.string.setting_sentence_pause)
+                assertFalse("${s(title)}: a multiplier: $value", Regex("\\d[.,]\\d+x").containsMatchIn(value))
             }
             // TalkBack starts speaking soon after a focus change.
             val audio = stops.map { it.audioLatencyMs }.sorted()
