@@ -27,7 +27,7 @@ The midrange is a peak of ±12 dB at 1 kHz, two octaves wide (half the gain at 5
 3. [x] Configurator: midrange; the sliders in percent, also what the screen reader says (I-15)
 4. [x] NVDA: midrange
 5. [ ] Android: midrange; rate, pitch and acceleration in percent (I-15)
-6. [ ] Apple: midrange; rate, pitch and acceleration in percent; one slider row (I-15)
+6. [x] Apple: midrange; rate, pitch and acceleration in percent; one slider row (I-15)
 7. [ ] Documents
 8. [ ] The local rebuild and the devices
 9. [ ] Merge `beta` into `dev` and `dev` into `lang-pl`, with the Polish strings
