@@ -46,6 +46,23 @@ struct EngineTests {
         #expect(VoiceCatalog.voice(withID: "djedo")?.baseVoiceID == "josip")
     }
 
+    /// A picker shows the saved voice also where it does not speak the
+    /// language (an earlier version could save Josip with Slovenian), once,
+    /// in registry order.
+    @Test func pickerShowsTheSavedVoiceInEveryLanguage() throws {
+        let croatian = try #require(Language.language(matching: "hr"))
+        let slovenian = try #require(Language.language(matching: "sl"))
+        let slovenianPicker = VoiceCatalog.pickerVoices(for: slovenian, saved: "josip").map(\.id)
+        #expect(slovenianPicker.count == 14)
+        #expect(slovenianPicker.first == "josip")
+        #expect(VoiceCatalog.pickerVoices(for: slovenian, saved: "zvonko").count == 13)
+        // An old id is the voice it became
+        #expect(VoiceCatalog.pickerVoices(for: slovenian, saved: "vlado").map(\.id).contains("josip"))
+        let croatianPicker = VoiceCatalog.pickerVoices(for: croatian, saved: "josip").map(\.id)
+        #expect(croatianPicker.count == 17)
+        #expect(Set(croatianPicker).count == 17)
+    }
+
     /// A voice's language code is only its native one, and Zvonko is the
     /// default for every language.
     @Test func formantVoicesHaveTheirOwnLanguages() throws {
