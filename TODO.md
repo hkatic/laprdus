@@ -6,14 +6,15 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
-## Slovenian: ć when spelled, Hrvoje and Katić (2026-12-02)
+## Slovenian: ć and đ when spelled, Hrvoje and Katić (2026-12-02)
 
 The maintainer's fourth request of 2026-12-02 (I-17, I-18). It goes on `beta`, then into `dev` and `lang-pl`.
 
 Decisions:
 - With letters as sounds (the default), a spelled or typed ć is "mehki ć", the ć by its sound. With letter names it stays "mehki če" (Slovenski pravopis § 7).
-- In running text a lone ć and the ć of a word (Katić) are read as before. đ is unchanged.
-- Hrvoje is Hŕvoje and Katić Kátić, in every form. They are whole forms in the hand entries, because Sloleks has neither.
+- đ the same way, "mehki đ" (by names "mehki dže"): the maintainer's answer.
+- In running text a lone ć or đ and the letters of a word (Katić, Đurić) are read as before.
+- Hrvoje is Hŕvoje and Katić Kátić, in every form. They are whole forms in the hand entries, because Sloleks has neither. "Hrvoje is always stressed at first syllable" (the maintainer's answer), so the stem hŕvoj* covers any other form.
 
 In order:
 
