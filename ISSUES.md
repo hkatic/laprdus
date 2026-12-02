@@ -15,18 +15,18 @@ None.
 
 ## Fixed, waiting for confirmation
 
-### I-17 Slovenian: a spelled or typed ć was its sound alone
+### I-17 Slovenian: a spelled or typed ć or đ was its sound alone
 
 - **Where:** Slovenian, spelling and typing, on every platform
 - **Reported:** the maintainer, 2026-12-02 ("Since slovenian language does not have the letter Ć in its alphabet, let Laprdus announce it as "mehki ć" while typing or spelling. While reading, it should be spoken as it was before.")
-- **Was:** with letters as sounds, the default, a spelled or typed ć was its sound alone ("ćə").
+- **Was:** with letters as sounds, the default, a spelled or typed ć was its sound alone ("ćə"), and so was đ.
 - **Now:**
-  - With letters as sounds it is "mehki ć", the ć by its sound. With letter names it stays "mehki če".
-  - The same for a capital Ć, a capital the screen reader announces ("veliko Ć") and a character TalkBack says was deleted.
-  - In running text the ć is read as before, also a lone ć.
-  - Tests: `letters_are_spelled_by_their_sounds_when_asked` of `tests/formant.rs`. An old/new run of `golden.py` changed only Slovenian renderings.
-- **Fixed in:** ca6cc60
-- **To confirm:** the maintainer or the Slovenian tester: in Slovenian, with letters as sounds, type or spell ć; it says "mehki ć". Reading "Katić" sounds as before, apart from its stress (I-18).
+  - With letters as sounds they are "mehki ć" and "mehki đ" (the maintainer's answer of the same day), the letter by its sound. With letter names they stay "mehki če" and "mehki dže".
+  - The same for a capital, a Cyrillic ћ or ђ, a capital the screen reader announces ("veliko Ć") and a character TalkBack says was deleted.
+  - In running text they are read as before, also alone.
+  - Tests: `letters_are_spelled_by_their_sounds_when_asked` of `tests/formant.rs`. Old/new runs of `golden.py` changed only Slovenian renderings.
+- **Fixed in:** ca6cc60 (ć), 9b981e3 (đ)
+- **To confirm:** the maintainer or the Slovenian tester: in Slovenian, with letters as sounds, type or spell ć and đ; they say "mehki ć" and "mehki đ". Reading "Katić" and "Đurić" sounds as before, apart from the stress of Katić (I-18).
 
 ### I-18 Slovenian: Hrvoje and Katić were stressed on the wrong syllable
 
@@ -34,10 +34,10 @@ None.
 - **Reported:** the maintainer, 2026-12-02 (Hrvoje "should be stressed at first syllable", Katić "also stressed at first syllable with long A")
 - **Was:** Hrvóje on the second syllable, Katíć on the last. Neither word is in Sloleks or the tables of names, so the rules of names read them: Hrvoje as a case of a name in -oj (as Cigója), Katić on its last syllable.
 - **Now:**
-  - Hŕvoje and Kátić in every form (Hrvoja, Hrvojem, Hrvojeta, Katića, Katićem, Katićeva ...), written in any case, also after another given name.
+  - Hŕvoje and Kátić in every form (Hrvoja, Hrvojem, Hrvojeta, Hrvoji, Hrvojetov, Katića, Katićem, Katićeva ...), written in any case, also after another given name. The maintainer: "Hrvoje is always stressed at first syllable".
   - Croatian, Serbian and Bosnian already read them so and are unchanged.
   - Test: `hrvoje_and_katic_on_the_first_syllable_2026_12_02` of `src/common/languages/sl/tests.rs`.
-- **Fixed in:** ca6cc60
+- **Fixed in:** ca6cc60; the rarer forms of Hrvoje 9b981e3
 - **To confirm:** the maintainer, in Slovenian: "Hrvoje Katić", "S Hrvojem Katićem".
 
 ### I-16 The restore-default buttons were not next to the sliders

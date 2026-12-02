@@ -21,11 +21,11 @@ In order:
 1. [x] The engine, the tests and the documents: ca6cc60. `cargo test --release --workspace` and `test_manuals.py` pass. An old/new run of `golden.py` differs only in Slovenian: 67 spelled texts with ć in sound mode, and "Hrvoje je krompir"
 2. [x] Build 46 on the Mac, the iPhone and the S22: installed on all three. The Mac's voice extension runs from `/Applications`, and the S22's app starts with an empty crash log
 3. [x] Merge `beta` into `dev` (4e342eb: only the Android version in conflict, 2.1.0 with build 46) and `dev` into `lang-pl` (7b374ed: the five NVDA manuals in conflict, where `lang-pl` adds the Polish foreign letters; the Polish manual got the ć sentence too, Claude's wording for the Polish tester to check). The workspace tests pass on both
+4. [x] The maintainer's answers: đ is "mehki đ", and Hrvoje is on the first syllable in every form (Hrvoji, Hrvojih, Hrvojema, Hrvojetov had still been on the second): 9b981e3. The workspace tests and `test_manuals.py` pass. An old/new run of `golden.py` differs in 14 of 68,207 renderings, all spelled Slovenian texts with đ in sound mode. CI's first run on `beta` (3020624) failed in the Android job on a download (Gradle's foojay plugin); `dev` passed with the same code
+5. [ ] Build 46 again on the Mac, the iPhone and the S22; merge into `dev` and `lang-pl`
 
 Questions:
-- For the maintainer:
-  - Should đ, which the Slovenian alphabet lacks too, be "mehki đ" in the same way? It was left alone because the request named ć only.
-  - Both Hrvoja and Hrvojeta (as Jožeta) are read on the first syllable. Which of the two Slovenian speakers use was not checked.
+- For the Polish tester: the Polish manual's sentence on ć and đ in Slovenian is Claude's wording.
 
 ## Restore default next to every slider (2026-12-02)
 
