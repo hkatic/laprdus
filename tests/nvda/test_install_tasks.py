@@ -193,11 +193,33 @@ def test_sapi5_voice():
         tasks._sapi5TokenExists = saved
 
 
+def test_sapi5_voice_of_1_0():
+    """A voice chosen in 1.0 (one token per voice) moves to the same voice in
+    the language it spoke: Josip in Croatian, Vlado's voice (Josip) in
+    Serbian; Đedo's key of 2026 is his too (I-12)."""
+    existing = {"Laprdus_101_hr_josip", "Laprdus_201_sr_josip", "Laprdus_204_sr_djedo"}
+    saved = tasks._sapi5TokenExists
+    tasks._sapi5TokenExists = lambda key: key in existing
+    try:
+        for old, new in (("LaprdusJosip", "Laprdus_101_hr_josip"), ("LaprdusVlado", "Laprdus_201_sr_josip"),
+                         ("LaprdusDjedo", "Laprdus_204_sr_djedo"), ("LaprdusDjed", "Laprdus_204_sr_djedo")):
+            conf = use(C.ConfigManager({"speech": {"sapi5": {"voice": TOKENS + old}}}))
+            tasks.onInstall()
+            check("%s moves to %s" % (old, new), conf["speech"]["sapi5"]["voice"] == TOKENS + new)
+        conf = use(C.ConfigManager({"speech": {"sapi5_32": {"voice": TOKENS + "LaprdusBaba"}}}))
+        tasks.onInstall()
+        check("1.0's Baba stays where her new token is missing",
+              conf["speech"]["sapi5_32"]["voice"] == TOKENS + "LaprdusBaba")
+    finally:
+        tasks._sapi5TokenExists = saved
+
+
 if __name__ == "__main__":
     test_deprecated_settings_go_from_every_profile()
     test_an_old_voice_id_is_left_to_the_driver()
     test_nothing_to_do_and_odd_configurations()
     test_the_installation_goes_on()
     test_sapi5_voice()
+    test_sapi5_voice_of_1_0()
     print("%d failed" % len(failures))
     sys.exit(1 if failures else 0)

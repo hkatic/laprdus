@@ -10,6 +10,7 @@ between digits what NVDA's tables do. Import this module before the add-on
 (see test_driver.py and test_global_plugin.py).
 """
 import builtins
+import os
 import sys
 import types
 
@@ -347,6 +348,23 @@ def changeVoice(synth, voice):
     if globalVars.settingsRing is not None:
         globalVars.settingsRing.updateSupportedSettings(synth)
     CHANGED_VOICES.append((synth.voice, synth.availableVoices[synth.voice].displayName))
+    speechDictHandler.loadVoiceDict(synth)
+
+
+# --- speechDictHandler: the voice dictionaries NVDA loaded, by the voice's
+# name (NVDA names the file after it), and where it keeps them
+LOADED_VOICE_DICTS = []
+
+speechDictHandler = types.ModuleType("speechDictHandler")
+speechDictHandler.loadVoiceDict = lambda synth: LOADED_VOICE_DICTS.append(
+    synth.availableVoices[synth.voice].displayName)
+dictFormatUpgrade = types.ModuleType("speechDictHandler.dictFormatUpgrade")
+dictFormatUpgrade.voiceDictsPath = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "_appdata", "speechDicts", "voiceDicts.v1")
+dictFormatUpgrade.createVoiceDictFileName = lambda synth, voice: "%s-%s.dic" % (synth, voice)
+speechDictHandler.dictFormatUpgrade = dictFormatUpgrade
+sys.modules["speechDictHandler"] = speechDictHandler
+sys.modules["speechDictHandler.dictFormatUpgrade"] = dictFormatUpgrade
 
 
 # The synthesizer NVDA speaks with: set by a test

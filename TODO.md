@@ -12,8 +12,8 @@ The maintainer's report of 2026-12-02: the Android app crashed at every start af
 
 1. [x] Android: the crash at every start (I-10), the saved voice in the voice dialog (I-11), `JniContractTest`, and two instrumented tests that had never run
 2. [x] Apple: the saved voice in the voice picker (I-11)
-3. [ ] SAPI5: the tokens of 1.0 and of the betas (I-12), the voice's methods catch a panic (I-14)
-4. [ ] NVDA: voice dictionaries follow the voices' names (I-13)
+3. [x] SAPI5: the tokens of 1.0 and of the betas (I-12), the voice's methods catch a panic (I-14)
+4. [x] NVDA: voice dictionaries follow the voices' names (I-13)
 5. [ ] Build 43 on the S22, the Mac and the iPhone; the Direct Boot start and the migration from credential-encrypted storage on the S22
 6. [ ] Merge `beta` into `dev` and `dev` into `lang-pl`
 

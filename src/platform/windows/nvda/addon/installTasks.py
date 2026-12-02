@@ -35,8 +35,9 @@ def onInstall():
     """Handle the add-on's installation or upgrade.
 
     - Removes the settings of builds before 1.0 from every NVDA profile.
-    - Moves NVDA's SAPI5 voice off a Laprdus language token of October and
-      November 2026 to the same language's Zvonko.
+    - Moves NVDA's SAPI5 voice off a Laprdus token of an earlier version (1.0's
+      "LaprdusJosip", the language tokens of October and November 2026) to
+      this version's token for the same voice and language.
 
     A voice id of an earlier version saved in NVDA (djed, klapa, vlado ...) is
     left to the driver, which maps it onto the current voice when it loads.
@@ -131,11 +132,34 @@ def _removeDeprecatedConfigValues():
     _removeKeys(config.conf, _SYNTH, _DEPRECATED_KEYS)
 
 
-# The SAPI5 voices of October and November 2026, one per language, and the
-# token of the same language's Zvonko that replaced them on 2026-12-01 (one
-# token per voice and language; the keys of
-# src/platform/windows/sapi5/src/tokens.rs)
+# The SAPI5 voice tokens of earlier versions (key in lowercase) and the token
+# of this version (one per voice and language since 2026-12-01) for the same
+# voice in the language it spoke: 1.0's one token per voice ("LaprdusJosip",
+# kept until 2026-10-16), and the one token per language of October and
+# November 2026 ("LaprdusCroatian"), now the language's Zvonko. The pairs are
+# OLD_TOKENS of src/platform/windows/sapi5/src/tokens.rs, whose test checks
+# that this table is the same; until 2026-12-02 only the language tokens were
+# here.
 _OLD_SAPI5_TOKENS = {
+    "laprdusjosip": "Laprdus_101_hr_josip",
+    "laprdusvlado": "Laprdus_201_sr_josip",
+    "laprdusdetence": "Laprdus_102_hr_detence",
+    "laprdusbaba": "Laprdus_103_hr_baba",
+    "laprdusdjedo": "Laprdus_204_sr_djedo",
+    "laprdusdjed": "Laprdus_204_sr_djedo",
+    "laprduszvonko": "Laprdus_100_hr_zvonko",
+    "laprdusstojan": "Laprdus_206_sr_stojan",
+    "laprdusmirsad": "Laprdus_307_bs_mirsad",
+    "laprdusorguljas": "Laprdus_108_hr_orguljas",
+    "laprdusklapa": "Laprdus_109_hr_dalmacija_klapa",
+    "laprdustrubac": "Laprdus_210_sr_trubac",
+    "laprdusharmonikas": "Laprdus_211_sr_harmonikas",
+    "laprdussevdalija": "Laprdus_312_bs_sevdalija",
+    "laprdussazlija": "Laprdus_313_bs_sazlija",
+    "laprduspjevac": "Laprdus_114_hr_lika_velebit",
+    "laprduspevac": "Laprdus_215_sr_solunac",
+    "laprdussolist": "Laprdus_316_bs_sarajevo_bembasa",
+    "laprdusbecarac": "Laprdus_117_hr_becarac",
     "laprduscroatian": "Laprdus_100_hr_zvonko",
     "laprdusserbian": "Laprdus_200_sr_zvonko",
     "laprdusbosnian": "Laprdus_300_bs_zvonko",
@@ -158,8 +182,9 @@ def _sapi5TokenExists(key):
 
 
 def _migrateSapi5Voice():
-    """Move NVDA's SAPI5 voice off a Laprdus language token of an earlier
-    version ("...\\Tokens\\LaprdusCroatian") to the same language's Zvonko.
+    """Move NVDA's SAPI5 voice off a Laprdus token of an earlier version
+    ("...\\Tokens\\LaprdusJosip", "...\\Tokens\\LaprdusCroatian") to this
+    version's token for the same voice and language (_OLD_SAPI5_TOKENS).
 
     NVDA's SAPI5 synthesizers (sapi5, and sapi5_32 in a 64-bit NVDA) save the
     voice as its token's registry path, in config.conf["speech"][driver]. The

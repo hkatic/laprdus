@@ -379,36 +379,65 @@ begin
     RemoveLaprdusTokens(HKLM64);
 end;
 
+// One old token key and the token of this version that replaces it.
+procedure AddToken(var Olds: TArrayOfString; var News: TArrayOfString; OldKey: String; NewKey: String);
+var
+  N: Integer;
+begin
+  N := GetArrayLength(Olds);
+  SetArrayLength(Olds, N + 1);
+  SetArrayLength(News, N + 1);
+  Olds[N] := '\' + OldKey;
+  News[N] := '\' + NewKey;
+end;
+
 // The voice a user chose as Windows' default voice (Control Panel, Speech)
-// when it was a language token of an earlier version, "...\LaprdusCroatian":
-// the same language's Zvonko now, "...\Laprdus_100_hr_zvonko" (the keys of
-// tokens.rs). A choice of another voice is left alone.
+// when it was a token of an earlier version moves to the token of this
+// version for the same voice, in the language it spoke: 1.0's
+// "...\LaprdusJosip" is "...\Laprdus_101_hr_josip", the language tokens of
+// October and November 2026 ("...\LaprdusCroatian") the language's Zvonko.
+// The pairs are OLD_TOKENS of src/platform/windows/sapi5/src/tokens.rs, whose
+// test checks that this list is the same. A choice of another voice is left
+// alone.
 procedure MoveDefaultVoice(RootKey: Integer);
 var
   Key: String;
   Id: String;
-  Languages: TArrayOfString;
-  Tokens: TArrayOfString;
+  Olds: TArrayOfString;
+  News: TArrayOfString;
   I: Integer;
 begin
   Key := 'Software\Microsoft\Speech\Voices';
   if not RegQueryStringValue(RootKey, Key, 'DefaultTokenId', Id) then
     Exit;
-  SetArrayLength(Languages, 4);
-  SetArrayLength(Tokens, 4);
-  Languages[0] := '\LaprdusCroatian';
-  Languages[1] := '\LaprdusSerbian';
-  Languages[2] := '\LaprdusBosnian';
-  Languages[3] := '\LaprdusSlovenian';
-  Tokens[0] := '\Laprdus_100_hr_zvonko';
-  Tokens[1] := '\Laprdus_200_sr_zvonko';
-  Tokens[2] := '\Laprdus_300_bs_zvonko';
-  Tokens[3] := '\Laprdus_400_sl_zvonko';
-  for I := 0 to GetArrayLength(Languages) - 1 do
+  AddToken(Olds, News, 'LaprdusJosip', 'Laprdus_101_hr_josip');
+  AddToken(Olds, News, 'LaprdusVlado', 'Laprdus_201_sr_josip');
+  AddToken(Olds, News, 'LaprdusDetence', 'Laprdus_102_hr_detence');
+  AddToken(Olds, News, 'LaprdusBaba', 'Laprdus_103_hr_baba');
+  AddToken(Olds, News, 'LaprdusDjedo', 'Laprdus_204_sr_djedo');
+  AddToken(Olds, News, 'LaprdusDjed', 'Laprdus_204_sr_djedo');
+  AddToken(Olds, News, 'LaprdusZvonko', 'Laprdus_100_hr_zvonko');
+  AddToken(Olds, News, 'LaprdusStojan', 'Laprdus_206_sr_stojan');
+  AddToken(Olds, News, 'LaprdusMirsad', 'Laprdus_307_bs_mirsad');
+  AddToken(Olds, News, 'LaprdusOrguljas', 'Laprdus_108_hr_orguljas');
+  AddToken(Olds, News, 'LaprdusKlapa', 'Laprdus_109_hr_dalmacija_klapa');
+  AddToken(Olds, News, 'LaprdusTrubac', 'Laprdus_210_sr_trubac');
+  AddToken(Olds, News, 'LaprdusHarmonikas', 'Laprdus_211_sr_harmonikas');
+  AddToken(Olds, News, 'LaprdusSevdalija', 'Laprdus_312_bs_sevdalija');
+  AddToken(Olds, News, 'LaprdusSazlija', 'Laprdus_313_bs_sazlija');
+  AddToken(Olds, News, 'LaprdusPjevac', 'Laprdus_114_hr_lika_velebit');
+  AddToken(Olds, News, 'LaprdusPevac', 'Laprdus_215_sr_solunac');
+  AddToken(Olds, News, 'LaprdusSolist', 'Laprdus_316_bs_sarajevo_bembasa');
+  AddToken(Olds, News, 'LaprdusBecarac', 'Laprdus_117_hr_becarac');
+  AddToken(Olds, News, 'LaprdusCroatian', 'Laprdus_100_hr_zvonko');
+  AddToken(Olds, News, 'LaprdusSerbian', 'Laprdus_200_sr_zvonko');
+  AddToken(Olds, News, 'LaprdusBosnian', 'Laprdus_300_bs_zvonko');
+  AddToken(Olds, News, 'LaprdusSlovenian', 'Laprdus_400_sl_zvonko');
+  for I := 0 to GetArrayLength(Olds) - 1 do
   begin
-    if CompareText(Copy(Id, Length(Id) - Length(Languages[I]) + 1, Length(Languages[I])), Languages[I]) = 0 then
+    if CompareText(Copy(Id, Length(Id) - Length(Olds[I]) + 1, Length(Olds[I])), Olds[I]) = 0 then
     begin
-      Id := Copy(Id, 1, Length(Id) - Length(Languages[I])) + Tokens[I];
+      Id := Copy(Id, 1, Length(Id) - Length(Olds[I])) + News[I];
       Log('Default SAPI5 voice moved to ' + Id);
       RegWriteStringValue(RootKey, Key, 'DefaultTokenId', Id);
       Exit;
@@ -418,8 +447,8 @@ end;
 
 // Before the files and registry entries are written (install, upgrade and
 // repair alike): drop the voice tokens of earlier versions and of this one;
-// registering the drivers writes this version's afterwards. After it, the
-// default voice of a language token of an earlier version moves to Zvonko.
+// registering the drivers writes this version's afterwards. After it, a
+// default voice of an earlier version's token moves to this version's.
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssInstall then
