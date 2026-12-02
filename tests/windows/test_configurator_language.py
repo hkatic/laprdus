@@ -29,6 +29,10 @@ import sys
 import time
 import zlib
 
+# The checks name the texts they read ("50 % (do 350 riječi/min)"), which a
+# console in cp1252, as on GitHub's Windows machines, cannot print
+sys.stdout.reconfigure(encoding="utf-8")
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RESOURCE_H = os.path.join(ROOT, "src", "platform", "windows", "configurator", "resource.h")
 
@@ -41,7 +45,7 @@ DIALOG_KEYS = {
              "NEWLINE_LABEL", "SPELLING_SPEED_LABEL", "EMOJI", "DIGITS", "SPELLING_SOUNDS", "USER_DICT_CHECK",
              "DICT_BUTTON", "VOICE_QUALITY_BUTTON", "TEST", "APPLY"],
     "voice_quality": ["HEAD_SIZE_LABEL", "BREATHINESS_LABEL", "ROUGHNESS_LABEL", "BRIGHTNESS_LABEL", "BASS_LABEL",
-                      "TREBLE_LABEL", "VOICE_QUALITY_RESTORE"],
+                      "MID_LABEL", "TREBLE_LABEL", "VOICE_QUALITY_RESTORE"],
     "dictionary": ["DICT_TYPE_LABEL", "DICT_LANG_LABEL", "DICT_ADD", "DICT_EDIT", "DICT_DUPLICATE", "DICT_DELETE",
                    "DICT_CLOSE"],
     "entry": ["ENTRY_ORIGINAL_LABEL", "ENTRY_REPLACEMENT_LABEL", "ENTRY_COMMENT_LABEL", "ENTRY_CASE_SENSITIVE",
@@ -158,7 +162,7 @@ def test_tables(exe):
             check("%s %s dialog: access keys are on every keyboard" % (code, dialog), not ascii_only, ascii_only)
     for code in ("hr", "sr", "sl", "pl"):
         same = [n for n, t in tables[code].items()
-                if t == tables["en"][n] and n not in ("VALUE_SPEED", "VALUE_MS", "VALUE_PERCENT", "TEST", "DICT_ADD",
+                if t == tables["en"][n] and n not in ("VALUE_MS", "VALUE_PERCENT", "TEST", "DICT_ADD",
                                                        "TEST_TEXT", "ACCENT_LANG_ALL", "OK")
                 and not re.fullmatch(r"[\W\d%a-z]*", t)]
         check("%s is translated" % code, not same, same)
@@ -191,6 +195,30 @@ def class_name(hwnd):
     buffer = ctypes.create_unicode_buffer(64)
     user32.GetClassNameW(hwnd, buffer, 64)
     return buffer.value
+
+
+def accessible_value(hwnd):
+    """The value a screen reader reads for a control through MSAA (NVDA, JAWS),
+    or None where comtypes is missing."""
+    try:
+        import comtypes.client
+    except ImportError:
+        return None
+    comtypes.client.GetModule("oleacc.dll")
+    from comtypes.gen.Accessibility import IAccessible
+    accessible = ctypes.POINTER(IAccessible)()
+    ctypes.oledll.oleacc.AccessibleObjectFromWindow(w.HWND(hwnd), w.DWORD(0xFFFFFFFC),  # OBJID_CLIENT
+                                                    ctypes.byref(IAccessible._iid_), ctypes.byref(accessible))
+    return accessible.accValue(0)  # CHILDID_SELF
+
+
+def check_accessible_value(name, dialog, slider, label):
+    """A slider tells a screen reader the text written next to it (since
+    2026-12-02), not its raw position."""
+    value = accessible_value(user32.GetDlgItem(dialog, slider))
+    if value is not None:
+        text = get_text(user32.GetDlgItem(dialog, label))
+        check("%s: a screen reader reads %r" % (name, text), value == text, value)
 
 
 def children(dialog):
@@ -378,6 +406,7 @@ def test_dialogs(exe, tables, shots):
     IDC_DICT_BUTTON, IDC_DICT_ADD, IDC_DICT_TYPE_COMBO, IDC_DICT_LANG_COMBO = 1096, 2004, 2002, 2010
     IDC_ACCENT_LANG_COMBO = 2206
     IDC_VOICE_QUALITY_BUTTON, IDC_HEAD_SIZE_VALUE = 1044, 2304
+    IDC_MID_SLIDER, IDC_MID_VALUE = 2322, 2323
     name = "laprdus_test_%d" % os.getpid()
     desktop = user32.CreateDesktopW(name, None, None, 0, 0x10000000, None)  # GENERIC_ALL
     if not desktop:
@@ -412,20 +441,25 @@ def test_dialogs(exe, tables, shots):
         if tag == table_code:
             check_dialog("%s main" % tag, app.main, table, main_expected, shots)
             # No voice choice since 2026-12-01: SAPI5 programs choose the voice
-            # by token, and the rate and pitch have the formant voices' range
+            # by token. Every slider is a position of 0-100 % since 2026-12-02,
+            # the rate and the pitch 50 % at 1.0x (and 0.25x to 4.0x, the
+            # formant voices' range)
             check("%s has no voice combo box" % tag, not user32.GetDlgItem(app.main, 1011))
-            speed_slider = user32.GetDlgItem(app.main, 1021)
-            top = user32.SendMessageW(speed_slider, 0x0402, 0, 0)  # TBM_GETRANGEMAX
-            check("%s the rate reaches 4.0x" % tag, top == 400, top)
-            value = get_text(user32.GetDlgItem(app.main, 1077))
-            check("%s inflection value is written the language's way" % tag,
-                  re.fullmatch(r"\d+" + (" " if tag in ("hr", "sl") else "") + "%", value) is not None, value)
-            value = get_text(user32.GetDlgItem(app.main, 1022))
-            check("%s rate value has its decimal separator" % tag,
-                  re.fullmatch(r"\d+" + re.escape(table["DECIMAL_SEPARATOR"]) + r"\d+x", value) is not None, value)
+            percent = r"\d+" + (" " if tag in ("hr", "sl") else "") + "%"
+            for slider, label, what in ((1021, 1022, "rate"), (1031, 1032, "pitch"), (1076, 1077, "inflection")):
+                top = user32.SendMessageW(user32.GetDlgItem(app.main, slider), 0x0402, 0, 0)  # TBM_GETRANGEMAX
+                check("%s the %s slider ends at 100" % (tag, what), top == 100, top)
+                value = get_text(user32.GetDlgItem(app.main, label))
+                check("%s %s value is a percentage written the language's way" % (tag, what),
+                      re.fullmatch(percent, value) is not None, value)
+                check_accessible_value("%s %s" % (tag, what), app.main, slider, label)
+            value = get_text(user32.GetDlgItem(app.main, 1084))
+            check("%s acceleration value begins with a percentage" % tag, re.match(percent + " ", value), value)
+            check_accessible_value("%s acceleration" % tag, app.main, 1079, 1084)
+            check_accessible_value("%s comma pause" % tag, app.main, 1051, 1052)
 
-            # The widest value the acceleration label can show: 3.0x, the top rate capped at 8x
-            widest = table["VALUE_WPM"].replace("%.1f", "3" + table["DECIMAL_SEPARATOR"] + "0").replace("%d", "1400")
+            # The widest value the acceleration label can show: 100 %, the top rate capped at 8x
+            widest = table["VALUE_WPM"].replace("%d", "100", 1).replace("%d", "1400").replace("%%", "%")
             value_label = user32.GetDlgItem(app.main, 1084)
             check("%s the widest acceleration value fits" % tag, text_width(app.main, widest) <= client_width(value_label),
                   (widest, text_width(app.main, widest), client_width(value_label)))
@@ -436,11 +470,12 @@ def test_dialogs(exe, tables, shots):
                          {"TITLE": "VOICE_QUALITY_TITLE", "a": "VOICE_QUALITY_HELP", "b": "HEAD_SIZE_LABEL",
                           "c": "BREATHINESS_LABEL", "d": "ROUGHNESS_LABEL", "e": "BRIGHTNESS_LABEL",
                           "f": "VOICE_QUALITY_RESTORE", "g": "OK", "h": "CANCEL", "i": "BASS_LABEL",
-                          "j": "TREBLE_LABEL"}, shots)
+                          "j": "TREBLE_LABEL", "k": "MID_LABEL"}, shots)
             if quality:
                 value = get_text(user32.GetDlgItem(quality, IDC_HEAD_SIZE_VALUE))
                 check("%s head size value is written the language's way" % tag,
                       re.fullmatch(r"\d+" + (" " if tag in ("hr", "sl") else "") + "%", value) is not None, value)
+                check_accessible_value("%s midrange" % tag, quality, IDC_MID_SLIDER, IDC_MID_VALUE)
                 app.close(quality)
 
             dictionaries = app.open(app.main, IDC_DICT_BUTTON)

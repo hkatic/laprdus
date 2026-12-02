@@ -103,6 +103,7 @@ class SettingsScreenAccessibilityTest {
         override fun setRoughness(value: Int) { calls += "roughness $value" }
         override fun setBrightness(value: Int) { calls += "brightness $value" }
         override fun setBass(value: Int) { calls += "bass $value" }
+        override fun setMid(value: Int) { calls += "mid $value" }
         override fun setTreble(value: Int) { calls += "treble $value" }
         override fun setSentencePause(pauseMs: Int) { calls += "sentencePause $pauseMs" }
         override fun setCommaPause(pauseMs: Int) { calls += "commaPause $pauseMs" }
@@ -209,25 +210,42 @@ class SettingsScreenAccessibilityTest {
     // Slider rows
     // ==========================================================================
 
+    private fun percent(value: Int) = String.format(locale, s(R.string.format_percent), value)
+
+    /**
+     * The rate is a position of 0-100 %, 50 % its normal 1.0 (the
+     * maintainer's request of 2026-12-02): a rate of 1.5x on a formant voice
+     * (0.25x-4.0x) lies at 64.6 % and is shown and spoken as "65 %", never
+     * as "1,5x".
+     */
     @Test
-    fun sliderRow_labelIsTheTitle_stateIsTheValue() {
+    fun sliderRow_labelIsTheTitle_stateIsThePercentage() {
         show()
         val title = s(R.string.setting_speech_rate)
-        val node = rule.onNode(hasContentDescription(title) and hasState(SettingFormat.multiplier(1.5f, locale)))
+        val node = rule.onNode(hasContentDescription(title) and hasState(percent(65)))
             .performScrollTo()
             .fetchSemanticsNode()
         val range = node.config[SemanticsProperties.ProgressBarRangeInfo]
-        assertEquals(1.5f, range.current, 0.001f)
-        assertEquals(VoiceInfo.FORMANT_RANGE, range.range)
-        // One TalkBack swipe moves 0.05x.
-        assertEquals(SettingFormat.steps(VoiceInfo.FORMANT_RANGE, SettingFormat.MULTIPLIER_STEP), range.steps)
+        assertEquals(65f, range.current, 0.5f)
+        assertEquals(0f..100f, range.range)
+        // One TalkBack swipe moves 5 %.
+        assertEquals(SettingFormat.steps(0f..100f, SettingFormat.PERCENT_STEP), range.steps)
+    }
+
+    @Test
+    fun acceleration_saysThePercentageAndTheTopRate() {
+        show(uiState = state.copy(nominalWpm = 175f), expanded = true)
+        // 50 % is 1.0; the top of an app's range is 2 x 1.5x of 175 words
+        val spoken = String.format(locale, s(R.string.acceleration_value), percent(50), 525)
+        rule.onNode(hasContentDescription(s(R.string.setting_acceleration), substring = true) and hasState(spoken))
+            .performScrollTo()
     }
 
     @Test
     fun sliderRow_restoresTheDefault_throughItsAction() {
         show()
         val title = s(R.string.setting_speech_rate)
-        val restore = s(R.string.action_restore_default, SettingFormat.multiplier(1.0f, locale))
+        val restore = s(R.string.action_restore_default, percent(50))
         val node = rule.onNode(hasContentDescription(title)).performScrollTo().fetchSemanticsNode()
         val action = node.config[SemanticsActions.CustomActions].single { it.label == restore }
         action.action()
@@ -262,9 +280,9 @@ class SettingsScreenAccessibilityTest {
         val sliders = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))
             .fetchSemanticsNodes()
         // Rate, pitch, volume, acceleration, inflection, the four voice
-        // quality settings, bass and treble (2026-12-01), spelling speed,
-        // three pauses.
-        assertEquals(15, sliders.size)
+        // quality settings, bass, midrange and treble (2026-12-01, the
+        // midrange 2026-12-02), spelling speed, three pauses.
+        assertEquals(16, sliders.size)
         for (node in sliders) {
             val label = node.config[SemanticsProperties.ContentDescription].first()
             // Compose reports only nodes on screen.
@@ -293,7 +311,7 @@ class SettingsScreenAccessibilityTest {
         show()
         rule.onNode(hasContentDescription(s(R.string.setting_speech_rate)))
             .performScrollTo()
-            .performSemanticsAction(SemanticsActions.SetProgress) { it(1.0f) }
+            .performSemanticsAction(SemanticsActions.SetProgress) { it(50f) }
         assertEquals(listOf("speed 1.0"), actions.calls)
     }
 
@@ -317,7 +335,8 @@ class SettingsScreenAccessibilityTest {
         rule.onNode(hasContentDescription(acceleration, substring = true)).performScrollTo()
         for (id in listOf(
             R.string.setting_inflection_level, R.string.setting_head_size, R.string.setting_breathiness,
-            R.string.setting_roughness, R.string.setting_brightness, R.string.setting_bass, R.string.setting_treble,
+            R.string.setting_roughness, R.string.setting_brightness, R.string.setting_bass, R.string.setting_mid,
+            R.string.setting_treble,
         )) {
             rule.onNode(hasContentDescription(s(id), substring = true)).performScrollTo()
         }
@@ -336,7 +355,7 @@ class SettingsScreenAccessibilityTest {
         val summary = texts(node).getOrNull(1).orEmpty()
         for (id in listOf(
             R.string.setting_acceleration, R.string.setting_inflection_level, R.string.setting_brightness,
-            R.string.setting_bass, R.string.setting_treble,
+            R.string.setting_bass, R.string.setting_mid, R.string.setting_treble,
         )) {
             assertTrue(summary.contains(s(id)))
         }
@@ -426,8 +445,8 @@ class SettingsScreenAccessibilityTest {
     fun everySetting_isOneStop_whenExpanded() {
         show(expanded = true)
         // Expanded: acceleration, inflection, volume boost, head size,
-        // breathiness, roughness, brightness, bass, treble.
-        rule.onAllNodes(isControl).assertCountEquals(30)
+        // breathiness, roughness, brightness, bass, midrange, treble.
+        rule.onAllNodes(isControl).assertCountEquals(31)
     }
 
     @Test

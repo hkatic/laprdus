@@ -41,6 +41,7 @@ mod ids {
 #[cfg(windows)]
 fn main() -> std::process::ExitCode {
     win32::init_common_controls();
+    win32::init_com();
     // Windows's display language, or the language the NVDA add-on asks for
     let arguments = std::env::args_os().skip(1).map(|argument| argument.to_string_lossy().into_owned());
     let language = ui_language::select(arguments);

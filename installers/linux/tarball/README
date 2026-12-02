@@ -27,8 +27,9 @@ Command-line:
   laprdus -L sl "Dober dan, kako ste?"
   laprdus -L pl "Dzień dobry, jak się masz?"
   laprdus -i document.txt -o speech.wav
-  laprdus --bass 60 --treble 40 "Dobar dan!"
-                                  (bass and treble 0-100, 50 = as it is)
+  laprdus --bass 60 --mid 45 --treble 40 "Dobar dan!"
+                                  (bass, midrange and treble 0-100,
+                                   50 = as it is)
   laprdus -l                      (list the voices)
 
 Speech Dispatcher (for Orca):

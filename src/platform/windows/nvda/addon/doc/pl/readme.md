@@ -90,6 +90,8 @@ Laprdus oferuje następujące funkcje:
 - Regulacja szybkości mowy
 - Regulacja wysokości głosu
 - Regulacja głośności
+- Jakość głosu (rozmiar głowy, oddech, chropowatość, jasność) oraz tony niskie, średnie i wysokie
+- Suwaki w procentach: 50% to wartość normalna, a czytnik ekranu wypowiada ten sam procent, który widzisz
 - Naturalna intonacja zgodna z interpunkcją
 - Czytanie liczb w całości lub cyfra po cyfrze
 - Regulacja długości pauz po różnych znakach interpunkcyjnych
@@ -358,6 +360,9 @@ echo "Tekst" | laprdus
 | `--breathiness PERCENT` | Oddech, 0-100: 0 napięty głos, 100 szept (domyślnie: 50; głosy formantowe) |
 | `--roughness PERCENT` | Chropowatość, 0-100: 0 idealnie równy głos, powyżej 50 chrypka (domyślnie: 50; głosy formantowe) |
 | `--brightness PERCENT` | Barwa, 0-100 (domyślnie: 50; 0 matowa, z łagodniejszymi s i š, 100 ostra) |
+| `--bass PERCENT` | Tony niskie, 0-100: poniżej 200 Hz, -12 dB przy 0, +12 dB przy 100 (domyślnie: 50 = dźwięk bez zmian) |
+| `--mid PERCENT` | Tony średnie, 0-100: około 1 kHz (od 500 Hz do 2 kHz), -12 dB przy 0, +12 dB przy 100 (domyślnie: 50 = dźwięk bez zmian) |
+| `--treble PERCENT` | Tony wysokie, 0-100: powyżej 4 kHz, -12 dB przy 0, +12 dB przy 100 (domyślnie: 50 = dźwięk bez zmian) |
 | `-V, --speech-volume` | Głośność (0.0-1.0, domyślnie: 1.0) |
 | `-B, --volume-boost` | Wzmocnienie głośności: głośniejsza mowa dzięki ogranicznikowi szczytów, do hałaśliwych miejsc |
 | `-d, --numbers-digits` | Czytaj liczby cyfra po cyfrze |
@@ -391,10 +396,10 @@ Gdy używasz Laprdusa z czytnikiem ekranu NVDA, ustawienia głosu możesz zmieni
     - Głośność
     - Podkręć szybkość (każda pozycja suwaka prędkości staje się trzy razy szybsza)
     - Wzmocnienie głośności (głośniejsza mowa, zobacz [4.3](#43-głośność))
-    - Rozmiar głowy, Oddech, Chropowatość, Jasność, Tony niskie i Tony wysokie (zobacz [4.9](#49-jakość-głosu))
+    - Rozmiar głowy, Oddech, Chropowatość, Jasność, Tony niskie, Tony średnie i Tony wysokie (zobacz [4.9](#49-jakość-głosu))
     - Literuj litery ich dźwiękami, Czytaj liczby cyfra po cyfrze, pauzy po zdaniu, po przecinku i po wierszu oraz szybkość literowania (zobacz [4.4](#44-pauzy), [4.5](#45-sposób-czytania-liczb) i [4.7](#47-literowanie))
 
-**Ustawienia przejmowane jednorazowo z Konfiguratora Laprdus.** Wzmocnienie głośności, literowanie liter ich dźwiękami, czytanie liczb cyfra po cyfrze, trzy pauzy i szybkość literowania są własnymi ustawieniami NVDA, które NVDA zapisuje tak jak inne ustawienia głosu (także w profilach konfiguracji). Ma je również Konfigurator Laprdus, a do tej wersji dodatek używał jego wartości. Aby nic, co tam ustawiono, nie przepadło, dodatek przejmuje każde z tych ustawień z Konfiguratora (`settings.json`) jeden raz: wtedy, gdy NVDA po raz pierwszy nie ma jego zapisanej wartości, na przykład po zainstalowaniu tej wersji. Potem zmieniaj je w ustawieniach głosu NVDA: wartości tych ustawień w Konfiguratorze dotyczą tylko programów korzystających z SAPI5. Jeśli przywrócisz konfigurację NVDA do ustawień fabrycznych, dodatek przejmie je z Konfiguratora jeszcze raz. Jakość głosu oraz tony niskie i wysokie zawsze były własnymi ustawieniami NVDA i nie są przejmowane z Konfiguratora. Czytanie emoji, przełączniki wymuszające szybkość, wysokość i głośność Laprdusa oraz słowniki użytkownika nadal ustawia się w Konfiguratorze, tak samo dla NVDA i dla SAPI5.
+**Ustawienia przejmowane jednorazowo z Konfiguratora Laprdus.** Wzmocnienie głośności, literowanie liter ich dźwiękami, czytanie liczb cyfra po cyfrze, trzy pauzy i szybkość literowania są własnymi ustawieniami NVDA, które NVDA zapisuje tak jak inne ustawienia głosu (także w profilach konfiguracji). Ma je również Konfigurator Laprdus, a do tej wersji dodatek używał jego wartości. Aby nic, co tam ustawiono, nie przepadło, dodatek przejmuje każde z tych ustawień z Konfiguratora (`settings.json`) jeden raz: wtedy, gdy NVDA po raz pierwszy nie ma jego zapisanej wartości, na przykład po zainstalowaniu tej wersji. Potem zmieniaj je w ustawieniach głosu NVDA: wartości tych ustawień w Konfiguratorze dotyczą tylko programów korzystających z SAPI5. Jeśli przywrócisz konfigurację NVDA do ustawień fabrycznych, dodatek przejmie je z Konfiguratora jeszcze raz. Jakość głosu oraz tony niskie, średnie i wysokie zawsze były własnymi ustawieniami NVDA i nie są przejmowane z Konfiguratora. Czytanie emoji, przełączniki wymuszające szybkość, wysokość i głośność Laprdusa oraz słowniki użytkownika nadal ustawia się w Konfiguratorze, tak samo dla NVDA i dla SAPI5.
 
 **Język jest niezależny od głosu.** Język wybierasz na osobnej liście rozwijanej „Język”, która znajduje się przed głosem, jak w syntezatorze B, a lista „Głos” pokazuje głosy tego języka, pod nazwami, jakie w nim mają. Zvonko, Stojan i Mirsad mówią we wszystkich pięciu językach i w każdym mają własną nazwę: Stojan po chorwacku nazywa się Krešimir, Zvonko po słoweńsku Boštjan, a po polsku Janusz. Głosy śpiewające mówią we wszystkich pięciu językach pod tymi samymi nazwami, a Josip, Detence, Baba i Đedo po chorwacku, serbsku i bośniacku. Gdy wybierzesz inny język, lista głosów od razu się zmienia; jeśli twój głos nie mówi w nowym języku (Josip, gdy wybierzesz słoweński lub polski), głosem staje się Zvonko. Język określa reguły wymowy, słownik akcentów, nazwy liter przy literowaniu i słowa oznaczające liczby (*tisuća*, *milijun* po chorwacku; *hiljada*, *milion* po serbsku i bośniacku; *tisoč*, *milijon* po słoweńsku; *tysiąc*, *milion* po polsku, gdzie liczebniki zgadzają się z rzeczownikiem w przypadku i rodzaju): dzięki temu Josip może mówić po serbsku, a Stojan po chorwacku, słoweńsku lub polsku. Po nowej instalacji Laprdus mówi w języku NVDA, jeśli jest to chorwacki, serbski, bośniacki, słoweński lub polski, a w przeciwnym razie po chorwacku; wybrany przez ciebie język NVDA zapamiętuje tak jak inne ustawienia. Ustawienie Język znajduje się też w pierścieniu ustawień syntezatora (Ctrl+NVDA+strzałki). NVDA nazywa słowniki głosu od nazwy głosu, więc słownik głosu Stojana po serbsku nie jest słownikiem Krešimira po chorwacku.
 
@@ -428,12 +433,19 @@ Aby otworzyć ustawienia:
 
 ### 4.1 Szybkość mowy
 
-Szybkość mowy określa, jak szybko Laprdus czyta tekst. Zakres wynosi od 0,5 (połowa normalnej szybkości) do 2,0 (dwa razy szybciej), a 1,0 to normalna szybkość.
+Szybkość mowy określa, jak szybko Laprdus czyta tekst. 1,0 to normalna szybkość głosu. Zvonko, Stojan, Mirsad i głosy śpiewające mówią od czterech razy wolniej (0,25) do czterech razy szybciej (4,0), a Josip i głosy od niego pochodne od dwóch razy wolniej (0,5) do dwóch razy szybciej (2,0).
 
-- **0,5** - Bardzo wolno, przydatne dla początkujących lub gdy trzeba uważnie wsłuchać się w każde słowo
-- **1,0** - Normalna szybkość, odpowiednia w większości sytuacji
-- **1,5** - Umiarkowanie szybko, dla doświadczonych użytkowników
-- **2,0** - Szybko, dla zaawansowanych użytkowników
+**Suwaki w procentach.** W ustawieniach Laprdusa (Konfigurator Laprdus w systemie Windows, aplikacja na Androida i aplikacja na urządzenia Apple) każdy suwak pokazuje procent, a czytnik ekranu wypowiada ten sam procent, nigdy wartości wewnętrznej; tylko pauzy pozostają w milisekundach. Dla szybkości, wysokości głosu i przyspieszenia 50% to wartość normalna (1,0), 0% najmniejsza, a 100% największa. Każdy krok suwaka zmienia wartość o ten sam stosunek, więc w głosie Zvonko 75% to dwa razy szybciej, a 25% dwa razy wolniej:
+
+| Suwak | Zvonko, Stojan, Mirsad i głosy śpiewające | Josip i głosy od niego pochodne | Przyspieszenie |
+|-------|-------------------------------------------|---------------------------------|----------------|
+| 0% | 0,25 (cztery razy wolniej) | 0,5 (dwa razy wolniej) | 0,5 |
+| 25% | 0,5 (dwa razy wolniej) | 0,71 | 0,71 |
+| 50% | 1,0 (normalnie) | 1,0 (normalnie) | 1,0 (bez przyspieszenia) |
+| 75% | 2,0 (dwa razy szybciej) | 1,41 | 1,73 |
+| 100% | 4,0 (cztery razy szybciej) | 2,0 (dwa razy szybciej) | 3,0 |
+
+Konfigurator nie wie, który głos wybierze program korzystający z SAPI5, dlatego jego suwaki szybkości i wysokości mają zawsze zakres głosu Zvonko: dla Josipa i głosów od niego pochodnych pozycje poniżej 25% dają mowę dwa razy wolniejszą, a pozycje powyżej 75% dwa razy szybszą, bo wolniej ani szybciej te głosy nie mówią. Zapisane ustawienia pozostają bez zmian: w pliku `settings.json` szybkość jest nadal zapisana jako liczba (na przykład 1.5, co suwak pokazuje jako 65%), więc nic, co ustawiono, nie przepada, a program wiersza poleceń nadal przyjmuje szybkość, wysokość i przyspieszenie jako liczby (zobacz [3.2](#32-wiersz-poleceń-linux-i-windows)).
 
 Uwaga: W dodatku do NVDA opcja „Podkręć szybkość” sprawia, że każda pozycja suwaka prędkości jest trzy razy szybsza, jak w innych syntezatorach; Josip i głosy od niego pochodne zatrzymują się na czterokrotności normalnej szybkości.
 
@@ -441,21 +453,13 @@ Uwaga: W dodatku do NVDA opcja „Podkręć szybkość” sprawia, że każda po
 
 ### 4.2 Wysokość głosu
 
-Wysokość pozwala zmienić częstotliwość podstawową głosu. Zakres wynosi od 0,5 (niższy głos) do 2,0 (wyższy głos), a 1,0 to naturalna wysokość głosu. Podobnie jak szybkość (zobacz [4.1](#41-szybkość-mowy)), wysokość w ustawieniach Laprdusa jest normalną wysokością głosu, którą czytnik ekranu podwyższa lub obniża, chyba że włączony jest przełącznik „Wymuś wysokość głosu Laprdusa”.
-
-- **0,5** - Niższy głos
-- **1,0** - Naturalna wysokość
-- **2,0** - Wyższy głos
+Wysokość pozwala zmienić częstotliwość podstawową głosu. 1,0 to naturalna wysokość głosu. Zvonko, Stojan, Mirsad i głosy śpiewające mają zakres od 0,25 (dwie oktawy niżej) do 4,0 (dwie oktawy wyżej), a Josip i głosy od niego pochodne od 0,5 (oktawę niżej) do 2,0 (oktawę wyżej). Suwak wysokości pokazuje procent tak jak suwak szybkości (zobacz tabelę w [4.1](#41-szybkość-mowy)): 50% to naturalna wysokość, a w głosie Zvonko 75% to oktawa wyżej, a 25% oktawa niżej. Podobnie jak szybkość, wysokość w ustawieniach Laprdusa jest normalną wysokością głosu, którą czytnik ekranu podwyższa lub obniża, chyba że włączony jest przełącznik „Wymuś wysokość głosu Laprdusa”.
 
 Uwaga: Zmiana wysokości nie wpływa na charakter głosu (nie ma „efektu kreskówki”).
 
 ### 4.3 Głośność
 
-Głośność określa, jak głośna jest mowa. Zakres wynosi od 0,0 (cisza) do 1,0 (maksymalna głośność).
-
-- **0,0** - Cisza (brak dźwięku)
-- **0,5** - Umiarkowana głośność
-- **1,0** - Maksymalna głośność
+Głośność określa, jak głośna jest mowa. Suwak głośności ma zakres od 0% (cisza, brak dźwięku) do 100% (maksymalna głośność); w programie wiersza poleceń i w pliku `settings.json` jest to od 0.0 do 1.0.
 
 #### Wzmocnienie głośności
 
@@ -505,7 +509,7 @@ Intonacja to naturalna zmiana wysokości głosu zgodna z interpunkcją:
 Siłę intonacji ustawia suwak, a przełącznik włącz/wyłącz z wersji 1.0 został usunięty: aby uzyskać mowę monotonną, ustaw suwak na 0%. Dwa ustawienia dotyczą wszystkich głosów:
 
 - **Poziom intonacji** (0-100%) określa wielkość wszystkich zmian wysokości: 0% to mowa monotonna, 50% naturalna melodia, a 100% podwaja każdą zmianę.
-- **Przyspieszenie** (0,5-3) mnoży szybkość mowy, dzięki czemu suwak szybkości w czytniku ekranu lub w systemie osiąga wyższą (lub niższą) maksymalną szybkość. Josip i głosy od niego pochodne zatrzymują się na czterokrotności normalnej szybkości; Zvonko, Stojan i Mirsad dochodzą do ośmiokrotności.
+- **Przyspieszenie** (0,5-3) mnoży szybkość mowy, dzięki czemu suwak szybkości w czytniku ekranu lub w systemie osiąga wyższą (lub niższą) maksymalną szybkość. Josip i głosy od niego pochodne zatrzymują się na czterokrotności normalnej szybkości; Zvonko, Stojan i Mirsad dochodzą do ośmiokrotności. Suwak przyspieszenia pokazuje procent tak jak suwak szybkości (zobacz tabelę w [4.1](#41-szybkość-mowy)): 50% to brak przyspieszenia, 0% dwa razy wolniej, a 100% trzy razy szybciej. Za procentem podana jest największa szybkość, jaką osiąga wtedy suwak szybkości czytnika ekranu, w słowach na minutę, na przykład „50% (do 350 słów/min)”.
 
 W NVDA poziom intonacji ustawia suwak Modulacja w ustawieniach głosu NVDA: 50 to naturalna melodia, 0 to mowa monotonna, a przy 100 każda zmiana jest podwojona. Intonacja z Konfiguratora nie jest wtedy używana. Przyspieszenie nie jest używane w NVDA; większe szybkości uzyskasz opcją NVDA „Podkręć szybkość”.
 
@@ -536,25 +540,30 @@ Konfigurator jest dostępny w języku chorwackim, serbskim, słoweńskim, polski
 Konfigurator pozwala zmienić:
 
 - Szybkość, wysokość i głośność mowy (suwaki NVDA przyspieszają, spowalniają, podwyższają i obniżają szybkość i wysokość, chyba że włączone jest wymuszanie wartości Laprdusa; zobacz [4.1](#41-szybkość-mowy))
-- Intonację i przyspieszenie, dla wszystkich głosów: intonację od 0% (monotonnie) przez 50% (domyślnie, naturalne zmiany) do 100% (dwa razy większe zmiany), w programach SAPI5 (w NVDA ustawia ją suwak Modulacja NVDA); przyspieszenie mnoży szybkość mowy w programach SAPI5 (0,5x-3,0x, domyślnie 1,0x) i nie jest używane w NVDA, ponieważ większe szybkości zapewnia opcja NVDA „Podkręć szybkość”. Suwaki szybkości i wysokości mają dla głosów formantowych zakres od 0,25x do 4,0x.
-- Jakość głosu: rozmiar głowy, oddech, chropowatość i jasność oraz tony niskie i wysokie, przyciskiem „Jakość głosu...” pod wzmocnieniem głośności (zobacz [4.9](#49-jakość-głosu))
+- Intonację i przyspieszenie, dla wszystkich głosów: intonację od 0% (monotonnie) przez 50% (domyślnie, naturalne zmiany) do 100% (dwa razy większe zmiany), w programach SAPI5 (w NVDA ustawia ją suwak Modulacja NVDA); przyspieszenie mnoży szybkość mowy w programach SAPI5 (od 0,5x przy 0% do 3,0x przy 100%, domyślnie 50%, bez przyspieszenia) i nie jest używane w NVDA, ponieważ większe szybkości zapewnia opcja NVDA „Podkręć szybkość”. Suwaki szybkości i wysokości mają zakres od 0,25x przy 0% do 4,0x przy 100%, a normalna szybkość i wysokość, 1,0x, jest przy 50% (zobacz [4.1](#41-szybkość-mowy)).
+- Jakość głosu: rozmiar głowy, oddech, chropowatość i jasność oraz tony niskie, średnie i wysokie, przyciskiem „Jakość głosu...” pod wzmocnieniem głośności (zobacz [4.9](#49-jakość-głosu))
 - Sposób czytania liczb
 - Długość pauz i szybkość literowania
 - Literowanie liter głoskami zamiast nazwami
 - Słowniki użytkownika
 
-Ustawienia są zapisywane w folderze użytkownika `%APPDATA%\Laprdus`. Programy korzystające z SAPI5 używają ich wszystkich. Dodatek do NVDA używa szybkości, wysokości i głośności wraz z przełącznikami, które je wymuszają, czytania emoji i słowników użytkownika; jakość głosu, tony niskie i wysokie, wzmocnienie głośności, sposób czytania liczb, pauzy, szybkość literowania i literowanie dźwiękami są własnymi ustawieniami głosu NVDA (zobacz [3.3](#33-ustawienia-nvda)).
+Wszystkie suwaki Konfiguratora oprócz pauz pokazują procent, a czytnik ekranu wypowiada ten sam procent (zobacz [4.1](#41-szybkość-mowy)); pauzy pokazują milisekundy. Strzałki przesuwają suwak o 1% (pauzy o 10 ms), a klawisze Page Up i Page Down o 10% (pauzy o 200 ms).
+
+Ustawienia są zapisywane w folderze użytkownika `%APPDATA%\Laprdus`. Programy korzystające z SAPI5 używają ich wszystkich. Dodatek do NVDA używa szybkości, wysokości i głośności wraz z przełącznikami, które je wymuszają, czytania emoji i słowników użytkownika; jakość głosu, tony niskie, średnie i wysokie, wzmocnienie głośności, sposób czytania liczb, pauzy, szybkość literowania i literowanie dźwiękami są własnymi ustawieniami głosu NVDA (zobacz [3.3](#33-ustawienia-nvda)).
 
 ### 4.9 Jakość głosu
 
-Cztery ustawienia jakości głosu odpowiadają modelowi parametrów głosu klasycznego syntezatora formantowego: rozmiar głowy, oddech, chropowatość i jasność. W NVDA są to własne ustawienia głosu NVDA: suwaki Rozmiar głowy, Oddech, Chropowatość i Jasność w ustawieniach głosu NVDA, po głośności, oraz w pierścieniu ustawień syntezatora (Ctrl+NVDA+strzałki), każdy od 0 do 100, gdzie 50 to głos bez zmian; NVDA zapisuje je tak jak inne swoje ustawienia. Konfigurator Laprdus ma te same cztery ustawienia pod przyciskiem „Jakość głosu...”, ale te wartości dotyczą tylko SAPI5 (w pliku `settings.json` są zapisane jako `speech.head_size`, `speech.breathiness`, `speech.roughness` i `speech.brightness`), podobnie jak jego ustawienia intonacji. Po nich następują jeszcze dwa ustawienia, tak samo w ustawieniach głosu NVDA, w pierścieniu i w oknie Konfiguratora: Tony niskie i Tony wysokie (`speech.bass` i `speech.treble`), również od 0 do 100, gdzie 50 to dźwięk bez zmian.
+Cztery ustawienia jakości głosu odpowiadają modelowi parametrów głosu klasycznego syntezatora formantowego: rozmiar głowy, oddech, chropowatość i jasność. W NVDA są to własne ustawienia głosu NVDA: suwaki Rozmiar głowy, Oddech, Chropowatość i Jasność w ustawieniach głosu NVDA, po głośności, oraz w pierścieniu ustawień syntezatora (Ctrl+NVDA+strzałki), każdy od 0 do 100, gdzie 50 to głos bez zmian; NVDA zapisuje je tak jak inne swoje ustawienia. Konfigurator Laprdus ma te same cztery ustawienia pod przyciskiem „Jakość głosu...”, ale te wartości dotyczą tylko SAPI5 (w pliku `settings.json` są zapisane jako `speech.head_size`, `speech.breathiness`, `speech.roughness` i `speech.brightness`), podobnie jak jego ustawienia intonacji. Po nich następują jeszcze trzy ustawienia, tak samo w ustawieniach głosu NVDA, w pierścieniu i w oknie Konfiguratora: Tony niskie, Tony średnie i Tony wysokie (`speech.bass`, `speech.mid` i `speech.treble`), również od 0 do 100, gdzie 50 to dźwięk bez zmian.
 
 - **Rozmiar głowy** – długość traktu głosowego: 0 to trakt o 40% dłuższy (każdy formant ×0,7, głos olbrzyma), 100 to trakt o 30% krótszy (×1,4, głos dziecka). Działa w każdym głosie.
 - **Oddech** – oddech w głosie: 0 to głos ściśnięty, twardy, bez oddechu, 50 to głos bez zmian; powyżej 50 w głosie jest coraz więcej oddechu, a 100 to szept, sam oddech bez dźwięczności. Działa w głosach formantowych (Zvonko, Stojan, Mirsad i głosy śpiewające).
 - **Chropowatość** – nieregularności wysokości i głośności z okresu na okres (jitter i shimmer): 0 to brak nieregularności i brak powolnego dryfu wysokości (idealnie równy głos), 50 to głos bez zmian; powyżej 50 co drugi okres głosu przychodzi wcześniej i jest słabszy, co daje chrypkę narastającą aż do 100. Działa w głosach formantowych.
 - **Jasność** – barwa: 0 to barwa ciemna i stłumiona, 100 ostra i jasna. Działa w każdym głosie, przez pochylenie całego widma wokół 1,5 kHz (w głosach formantowych także przez źródło głosu), więc niższe wartości łagodzą też głoski takie jak s i š.
 - **Tony niskie** – niskie częstotliwości, poniżej 200 Hz: 0 ścisza je o 12 dB, 100 podgłaśnia je o 12 dB, a 50 pozostawia dźwięk dokładnie bez zmian. Działa w każdym głosie.
-- **Tony wysokie** – wysokie częstotliwości, powyżej 4 kHz: 0 ścisza je o 12 dB, 100 podgłaśnia je o 12 dB, a 50 pozostawia dźwięk dokładnie bez zmian. Działa w każdym głosie. Ogranicznik utrzymuje to, co podnoszą tony niskie i wysokie, poniżej pełnej głośności, więc nic nie jest obcinane; głoski s i š Josipa mają już pełną głośność w jego nagraniach, więc wysokie tony podnoszą je mniej niż jego pozostałe głoski.
+- **Tony średnie** – średnie częstotliwości, około 1 kHz (od 500 Hz do 2 kHz): 0 ścisza je o 12 dB, 100 podgłaśnia je o 12 dB, a 50 pozostawia dźwięk dokładnie bez zmian. Działa w każdym głosie.
+- **Tony wysokie** – wysokie częstotliwości, powyżej 4 kHz: 0 ścisza je o 12 dB, 100 podgłaśnia je o 12 dB, a 50 pozostawia dźwięk dokładnie bez zmian. Działa w każdym głosie.
+
+Ogranicznik utrzymuje to, co podnoszą tony niskie, średnie i wysokie, poniżej pełnej głośności, więc nic nie jest obcinane. Dlatego przy pełnej głośności podniesione tony słychać słabiej niż przy niższej głośności, najbardziej średnie, w których leży najgłośniejsza część mowy: tony średnie głosu Zvonko ustawione na 100 są przy pełnej głośności głośniejsze o około 4 dB, a przy głośności 25% o 9 do 12 dB. Głoski s i š Josipa mają już pełną głośność w jego nagraniach, więc tony wysokie podnoszą je mniej niż jego pozostałe głoski.
 
 ---
 

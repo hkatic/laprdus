@@ -6,12 +6,13 @@
 use crate::dark_mode;
 use crate::dictionary_dialog;
 use crate::ids::*;
-use crate::text::{self, Number, set_texts};
+use crate::text::{self, set_texts};
 use crate::win32::{self, BN_CLICKED, ColorOf, Dialog, Event, IDCANCEL, IDOK, Reply, VoiceToken, Window};
 use laprdus::config::{UserConfig, UserSettings};
 use laprdus::params::{
-    FORMANT_EFFECTIVE_SPEED_MAX, FORMANT_NOMINAL_WPM, FORMANT_SPEED_MAX, NumberMode, PauseSettings, SpellingMode,
-    VOICE_QUALITY_DEFAULT, VOICE_QUALITY_MAX, VOICE_QUALITY_MIN,
+    ACCELERATION_MAX, ACCELERATION_MIN, FORMANT_EFFECTIVE_SPEED_MAX, FORMANT_NOMINAL_WPM, FORMANT_SPEED_MAX,
+    FORMANT_SPEED_MIN, FORMANT_USER_PITCH_MAX, FORMANT_USER_PITCH_MIN, NumberMode, PauseSettings, SpellingMode,
+    VOICE_QUALITY_DEFAULT, VOICE_QUALITY_MAX, VOICE_QUALITY_MIN, slider_position, slider_value,
 };
 use laprdus::voice;
 use std::cell::{Cell, RefCell};
@@ -47,17 +48,25 @@ const TEXTS: [(u16, u16); 28] = [
     (IDC_APPLY_BUTTON, IDS_APPLY),
 ];
 
-/// How a slider's position is written next to it.
+/// How a slider's position is written next to it, and what a screen reader
+/// is told it is (the maintainer's request of 2026-12-02: a percentage, never
+/// the setting's own value).
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Unit {
-    /// "1,5x": the position is a multiplier in percent.
-    Times,
     /// "50 %".
     Percent,
     /// "100 ms".
     Milliseconds,
-    /// "1,5x (up to 525 WPM)": the acceleration with the top rate it gives.
+    /// "50 % (up to 350 WPM)": the acceleration with the top rate it gives.
     TopRate,
+}
+
+impl Unit {
+    /// What an arrow key and a Page key move the slider by, as NVDA's own
+    /// sliders do: 1 % and 10 %, 10 ms and 200 ms.
+    fn steps(self) -> (i32, i32) {
+        if self == Unit::Milliseconds { (10, 200) } else { (1, 10) }
+    }
 }
 
 /// A slider of the settings dialog and the setting it edits.
@@ -71,7 +80,7 @@ struct Slider {
     set: fn(&mut UserSettings, i32),
 }
 
-/// A setting of 1.0 as the slider position 100.
+/// A setting of 0.0-1.0 as a slider position of 0-100.
 fn to_percent(value: f32) -> i32 {
     (value * 100.0).round() as i32
 }
@@ -80,23 +89,38 @@ fn from_percent(position: i32) -> f32 {
     position as f32 / 100.0
 }
 
-const PAUSES: (i32, i32) = (0, PauseSettings::MAX_MS as i32);
+/// A multiplier as its slider position: 50 is 1.0, 0 the lowest, 100 the
+/// highest (`laprdus::params::slider_value`).
+fn to_position(value: f32, (min, max): (f32, f32)) -> i32 {
+    slider_position(value, min, max).round() as i32
+}
 
-// Speed and pitch have the range of the formant voices; the engine narrows it
-// for the recorded ones. There is no voice choice: SAPI5 programs choose the
-// voice by token (2026-12-01).
+fn from_position(position: i32, (min, max): (f32, f32)) -> f32 {
+    slider_value(position as f32, min, max)
+}
+
+const PAUSES: (i32, i32) = (0, PauseSettings::MAX_MS as i32);
+const PERCENT: (i32, i32) = (0, 100);
+/// Speed and pitch have the range of the formant voices, 0.25x to 4.0x; the
+/// engine narrows it for the recorded ones. There is no voice choice: SAPI5
+/// programs choose the voice by token (2026-12-01).
+const SPEED: (f32, f32) = (FORMANT_SPEED_MIN, FORMANT_SPEED_MAX);
+const PITCH: (f32, f32) = (FORMANT_USER_PITCH_MIN, FORMANT_USER_PITCH_MAX);
+const ACCELERATION: (f32, f32) = (ACCELERATION_MIN, ACCELERATION_MAX);
+
 #[rustfmt::skip]
 const SLIDERS: [Slider; 9] = [
-    Slider { slider: IDC_SPEED_SLIDER, value: IDC_SPEED_VALUE, unit: Unit::Times, range: FORMANT_RANGE, ticks: 25,
-             get: |s| to_percent(s.speed), set: |s, v| s.speed = from_percent(v) },
-    Slider { slider: IDC_ACCELERATION_SLIDER, value: IDC_ACCELERATION_VALUE, unit: Unit::TopRate, range: (50, 300), ticks: 25,
-             get: |s| to_percent(s.acceleration), set: |s, v| s.acceleration = from_percent(v) },
-    Slider { slider: IDC_PITCH_SLIDER, value: IDC_PITCH_VALUE, unit: Unit::Times, range: FORMANT_RANGE, ticks: 25,
-             get: |s| to_percent(s.user_pitch), set: |s, v| s.user_pitch = from_percent(v) },
-    Slider { slider: IDC_INFLECTION_SLIDER, value: IDC_INFLECTION_VALUE, unit: Unit::Percent, range: (0, 100), ticks: 10,
+    Slider { slider: IDC_SPEED_SLIDER, value: IDC_SPEED_VALUE, unit: Unit::Percent, range: PERCENT, ticks: 10,
+             get: |s| to_position(s.speed, SPEED), set: |s, v| s.speed = from_position(v, SPEED) },
+    Slider { slider: IDC_ACCELERATION_SLIDER, value: IDC_ACCELERATION_VALUE, unit: Unit::TopRate, range: PERCENT, ticks: 10,
+             get: |s| to_position(s.acceleration, ACCELERATION),
+             set: |s, v| s.acceleration = from_position(v, ACCELERATION) },
+    Slider { slider: IDC_PITCH_SLIDER, value: IDC_PITCH_VALUE, unit: Unit::Percent, range: PERCENT, ticks: 10,
+             get: |s| to_position(s.user_pitch, PITCH), set: |s, v| s.user_pitch = from_position(v, PITCH) },
+    Slider { slider: IDC_INFLECTION_SLIDER, value: IDC_INFLECTION_VALUE, unit: Unit::Percent, range: PERCENT, ticks: 10,
              get: |s| to_percent(s.inflection_level), set: |s, v| s.inflection_level = from_percent(v) },
     // The volume is cut, not rounded, to its percent, as it always was
-    Slider { slider: IDC_VOLUME_SLIDER, value: IDC_VOLUME_VALUE, unit: Unit::Percent, range: (0, 100), ticks: 10,
+    Slider { slider: IDC_VOLUME_SLIDER, value: IDC_VOLUME_VALUE, unit: Unit::Percent, range: PERCENT, ticks: 10,
              get: |s| (s.volume * 100.0) as i32, set: |s, v| s.volume = from_percent(v) },
     Slider { slider: IDC_COMMA_SLIDER, value: IDC_COMMA_VALUE, unit: Unit::Milliseconds, range: PAUSES, ticks: 200,
              get: |s| s.pauses.comma_pause_ms as i32, set: |s, v| s.pauses.comma_pause_ms = v.max(0) as u32 },
@@ -104,13 +128,9 @@ const SLIDERS: [Slider; 9] = [
              get: |s| s.pauses.sentence_pause_ms as i32, set: |s, v| s.pauses.sentence_pause_ms = v.max(0) as u32 },
     Slider { slider: IDC_NEWLINE_SLIDER, value: IDC_NEWLINE_VALUE, unit: Unit::Milliseconds, range: PAUSES, ticks: 200,
              get: |s| s.pauses.newline_pause_ms as i32, set: |s, v| s.pauses.newline_pause_ms = v.max(0) as u32 },
-    Slider { slider: IDC_SPELLING_SPEED_SLIDER, value: IDC_SPELLING_SPEED_VALUE, unit: Unit::Percent, range: (0, 100), ticks: 10,
+    Slider { slider: IDC_SPELLING_SPEED_SLIDER, value: IDC_SPELLING_SPEED_VALUE, unit: Unit::Percent, range: PERCENT, ticks: 10,
              get: |s| s.spelling_speed, set: |s, v| s.spelling_speed = v },
 ];
-
-/// Speed and pitch in percent: the formant voices reach 0.25x and 4.0x (the
-/// recorded voices stop at 0.5x and 2.0x, which the engine sees to).
-const FORMANT_RANGE: (i32, i32) = (25, 400);
 
 /// A check box of the settings dialog and the setting it edits.
 struct Check {
@@ -136,11 +156,10 @@ const CHECKS: [Check; 8] = [
 /// The words per minute the top of a screen reader's rate slider reaches with
 /// the reference formant voice: the slider's 2.0x scales the Laprdus rate
 /// (the Laprdus rate alone when it is forced), the acceleration multiplies
-/// that, up to the fastest rate. All three in percent.
-fn top_wpm(speed: i32, forced: bool, acceleration: i32) -> i32 {
-    let speed = from_percent(speed);
+/// that, up to the fastest rate.
+fn top_wpm(speed: f32, forced: bool, acceleration: f32) -> i32 {
     let rate = if forced { speed } else { (2.0 * speed).min(FORMANT_SPEED_MAX) };
-    let top = (rate * from_percent(acceleration)).min(FORMANT_EFFECTIVE_SPEED_MAX);
+    let top = (rate * acceleration).min(FORMANT_EFFECTIVE_SPEED_MAX);
     (FORMANT_NOMINAL_WPM * top).round() as i32
 }
 
@@ -182,6 +201,8 @@ impl Settings {
             let control = dialog.item(slider.slider);
             control.set_slider_range(slider.range.0, slider.range.1);
             control.set_slider_ticks(slider.ticks);
+            let (line, page) = slider.unit.steps();
+            control.set_slider_steps(line, page);
         }
 
         let settings = self.config.borrow().settings.clone();
@@ -201,28 +222,32 @@ impl Settings {
         dialog.center_on_parent();
     }
 
-    /// Writes a slider's position next to it.
+    /// Writes a slider's position next to it, and gives the same text to a
+    /// screen reader as the slider's value.
     fn show_value(&self, dialog: Window, slider: &Slider) {
-        let position = dialog.item(slider.slider).slider();
+        let control = dialog.item(slider.slider);
+        let position = control.slider();
         let value = match slider.unit {
-            Unit::Times => text::localized(&text::times(position)),
             Unit::Percent => text::percent(position),
             Unit::Milliseconds => format!("{position} ms"),
             Unit::TopRate => return self.show_top_rate(dialog),
         };
         dialog.item(slider.value).set_text(&value);
+        control.set_accessible_value(&value);
     }
 
-    /// "1,5x (up to 525 WPM)" next to the acceleration; it depends on the
+    /// "50 % (up to 350 WPM)" next to the acceleration; it depends on the
     /// rate and on whether the rate is forced.
     fn show_top_rate(&self, dialog: Window) {
-        let acceleration = dialog.item(IDC_ACCELERATION_SLIDER).slider();
-        let speed = dialog.item(IDC_SPEED_SLIDER).slider();
-        let wpm = top_wpm(speed, dialog.checked(IDC_FORCE_SPEED), acceleration);
+        let control = dialog.item(IDC_ACCELERATION_SLIDER);
+        let acceleration = control.slider();
+        let speed = from_position(dialog.item(IDC_SPEED_SLIDER).slider(), SPEED);
+        let wpm = top_wpm(speed, dialog.checked(IDC_FORCE_SPEED), from_position(acceleration, ACCELERATION));
         let format = win32::string(IDS_VALUE_WPM);
-        let format = if format.is_empty() { "%.1fx (up to %d WPM)" } else { &format };
-        let value = text::printf(format, &[Number::Float(from_percent(acceleration)), Number::Int(wpm)]);
-        dialog.item(IDC_ACCELERATION_VALUE).set_text(&text::localized(&value));
+        let format = if format.is_empty() { "%d%% (up to %d WPM)" } else { &format };
+        let value = text::printf(format, &[acceleration, wpm]);
+        dialog.item(IDC_ACCELERATION_VALUE).set_text(&value);
+        control.set_accessible_value(&value);
     }
 
     /// Takes the settings from the controls. The four voice quality values
@@ -232,7 +257,12 @@ impl Settings {
     fn collect(&self, dialog: Window) {
         let mut settings = self.config.borrow().settings.clone();
         for slider in &SLIDERS {
-            (slider.set)(&mut settings, dialog.item(slider.slider).slider());
+            // A slider left where the setting put it keeps the setting as it
+            // is: 1.15 is the position 55, which is 1.1487
+            let position = dialog.item(slider.slider).slider();
+            if (slider.get)(&settings) != position {
+                (slider.set)(&mut settings, position);
+            }
         }
         for check in &CHECKS {
             (check.set)(&mut settings, dialog.checked(check.id));
@@ -310,10 +340,10 @@ impl Dialog for Settings {
 
 // --- the voice quality dialog ---
 //
-// Head size, breathiness, roughness and brightness, and bass and treble
-// (2026-12-01): 0-100 each, 50 = the voice as it is. A dialog of its own
-// because the settings dialog is already as tall as a screen. OK hands the
-// sliders back, Cancel nothing.
+// Head size, breathiness, roughness and brightness, and bass, midrange and
+// treble (2026-12-01, the midrange 2026-12-02): 0-100 each, 50 = the voice as
+// it is. A dialog of its own because the settings dialog is already as tall as
+// a screen. OK hands the sliders back, Cancel nothing.
 
 struct Quality {
     label: u16,
@@ -324,7 +354,7 @@ struct Quality {
 }
 
 #[rustfmt::skip]
-const QUALITY: [Quality; 6] = [
+const QUALITY: [Quality; 7] = [
     Quality { label: IDC_HEAD_SIZE_LABEL, slider: IDC_HEAD_SIZE_SLIDER, value: IDC_HEAD_SIZE_VALUE,
               string: IDS_HEAD_SIZE_LABEL, field: |s| &mut s.head_size },
     Quality { label: IDC_BREATHINESS_LABEL, slider: IDC_BREATHINESS_SLIDER, value: IDC_BREATHINESS_VALUE,
@@ -335,26 +365,31 @@ const QUALITY: [Quality; 6] = [
               string: IDS_BRIGHTNESS_LABEL, field: |s| &mut s.brightness },
     Quality { label: IDC_BASS_LABEL, slider: IDC_BASS_SLIDER, value: IDC_BASS_VALUE,
               string: IDS_BASS_LABEL, field: |s| &mut s.bass },
+    Quality { label: IDC_MID_LABEL, slider: IDC_MID_SLIDER, value: IDC_MID_VALUE,
+              string: IDS_MID_LABEL, field: |s| &mut s.mid },
     Quality { label: IDC_TREBLE_LABEL, slider: IDC_TREBLE_SLIDER, value: IDC_TREBLE_VALUE,
               string: IDS_TREBLE_LABEL, field: |s| &mut s.treble },
 ];
 
 /// Opens the voice quality dialog on the values in the order of `QUALITY`;
 /// the edited values when the user pressed OK.
-fn edit_voice_quality(parent: Window, values: [i32; 6]) -> Option<[i32; 6]> {
+fn edit_voice_quality(parent: Window, values: [i32; 7]) -> Option<[i32; 7]> {
     let dialog = VoiceQuality { values: Cell::new(values), dark: dark_mode::enabled() };
     (win32::run_dialog(IDD_VOICE_QUALITY_DIALOG, Some(parent), &dialog) == IDOK as isize).then(|| dialog.values.get())
 }
 
 struct VoiceQuality {
-    values: Cell<[i32; 6]>,
+    values: Cell<[i32; 7]>,
     dark: bool,
 }
 
 impl VoiceQuality {
     fn show_values(dialog: Window) {
         for quality in &QUALITY {
-            dialog.item(quality.value).set_text(&text::percent(dialog.item(quality.slider).slider()));
+            let slider = dialog.item(quality.slider);
+            let value = text::percent(slider.slider());
+            dialog.item(quality.value).set_text(&value);
+            slider.set_accessible_value(&value);
         }
     }
 }
@@ -378,6 +413,8 @@ impl Dialog for VoiceQuality {
                     let slider = dialog.item(quality.slider);
                     slider.set_slider_range(VOICE_QUALITY_MIN, VOICE_QUALITY_MAX);
                     slider.set_slider_ticks(10);
+                    let (line, page) = Unit::Percent.steps();
+                    slider.set_slider_steps(line, page);
                     slider.set_slider(value.clamp(VOICE_QUALITY_MIN, VOICE_QUALITY_MAX));
                 }
                 Self::show_values(dialog);
@@ -437,23 +474,27 @@ mod tests {
 
     #[test]
     fn the_top_rate_follows_rate_force_and_acceleration() {
-        assert_eq!(top_wpm(100, false, 100), 350); // the host's 2.0x
-        assert_eq!(top_wpm(100, true, 100), 175); // the Laprdus rate alone
-        assert_eq!(top_wpm(100, false, 150), 525);
-        assert_eq!(top_wpm(300, false, 100), 700); // the host's slider stops at 4.0x
-        assert_eq!(top_wpm(400, true, 300), 1400); // the fastest rate, 8.0x
+        assert_eq!(top_wpm(1.0, false, 1.0), 350); // the host's 2.0x
+        assert_eq!(top_wpm(1.0, true, 1.0), 175); // the Laprdus rate alone
+        assert_eq!(top_wpm(1.0, false, 1.5), 525);
+        assert_eq!(top_wpm(3.0, false, 1.0), 700); // the host's slider stops at 4.0x
+        assert_eq!(top_wpm(4.0, true, 3.0), 1400); // the fastest rate, 8.0x
     }
 
     #[test]
     fn sliders_and_settings_agree() {
-        let mut settings = UserSettings { speed: 1.15, volume: 0.29, ..UserSettings::default() };
-        assert_eq!((SLIDERS[0].get)(&settings), 115);
+        let mut settings = UserSettings { speed: 1.5, volume: 0.29, ..UserSettings::default() };
+        // Rate, pitch and acceleration: 50 is 1.0, 0 and 100 the ends
+        assert_eq!((SLIDERS[0].get)(&settings), 65);
+        assert_eq!((SLIDERS[1].get)(&settings), 50);
+        assert_eq!((SLIDERS[2].get)(&settings), 50);
         assert_eq!((SLIDERS[4].get)(&settings), (0.29f32 * 100.0) as i32);
-        for (slider, position) in SLIDERS.iter().zip([125, 300, 25, 0, 80, 2000, 0, 150, 20]) {
+        for (slider, position) in SLIDERS.iter().zip([75, 100, 0, 0, 80, 2000, 0, 150, 20]) {
             (slider.set)(&mut settings, position);
             assert_eq!((slider.get)(&settings), position);
         }
-        assert_eq!((settings.speed, settings.acceleration, settings.user_pitch), (1.25, 3.0, 0.25));
+        assert!((settings.speed - 2.0).abs() < 1e-5, "{}", settings.speed);
+        assert_eq!((settings.acceleration, settings.user_pitch), (3.0, 0.25));
         for check in &CHECKS {
             for on in [true, false] {
                 (check.set)(&mut settings, on);

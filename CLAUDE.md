@@ -21,7 +21,7 @@ This file holds what every task needs, and Claude Code loads all of it at every 
 | `slovenian.md` | Slovenian: the front end, the lexicon and its generated tables, readings by context, names, every listener report |
 | `polish.md` | Polish (branch `lang-pl`): the maintainer's rules for working on it, its sources, where its rules and generated tables are, checking it, the platforms |
 | `numbers-dates.md` | Number words and their grammar in Croatian, Serbian, Bosnian and Slovenian (Polish: `polish.md`), telephone numbers, currency amounts, the short pauses of clock times, dates and cell addresses, every written form of a date |
-| `synthesis.md` | The sound of the voices: ranges, voice quality, bass and treble, the reference balance, the hiss, settings.json 1.0, the host's rate and pitch, the volume boost, z and ž, singing presets, performance, the recorded voices (TD-PSOLA), the dual pitch |
+| `synthesis.md` | The sound of the voices: ranges, voice quality, bass, midrange and treble, the slider scale, the reference balance, the hiss, settings.json 1.0, the host's rate and pitch, the volume boost, z and ž, singing presets, performance, the recorded voices (TD-PSOLA), the dual pitch |
 | `spelling.md` | Spelling: letter sounds and names, capitals announced by screen readers, lone letters in running text, spelling speed, the spelling dictionary |
 | `streaming.md` | Stopping a synthesis and audio clause by clause, on every platform; the SAPI5 bookmarks |
 | `windows.md` | The build for Windows 7 SP1, 8 and 8.1, the SAPI5 installer, the Configurator's languages, the NVDA add-on, testing SAPI5 and NVDA by hand |
@@ -120,7 +120,7 @@ Rules of the layout:
 | `concatenative/prosody.rs` | Recorded voices: durations, closures, word gaps, pitch contour |
 | `concatenative/psola.rs` | Recorded voices: TD-PSOLA renderer |
 | `concatenative/voice_data.rs` | WAV file loading from .bin or directory; `pack()` writes the .bin files |
-| `audio/boost.rs`, `audio/brightness.rs`, `audio/tone.rs` | Volume boost, peak limiter and hiss limiter; the brightness tilt; bass and treble |
+| `audio/boost.rs`, `audio/brightness.rs`, `audio/tone.rs` | Volume boost, peak limiter and hiss limiter; the brightness tilt; bass, midrange and treble |
 
 ### Platform-Specific Code
 
@@ -208,6 +208,7 @@ pub struct VoiceParams {              // the defaults are those of `VoiceParams:
     pub roughness: i32,               // 50; jitter and shimmer (formant voices)
     pub brightness: i32,              // 50; tone: the source emphasis (formant voices), a tilt around 1.5 kHz (recorded voices)
     pub bass: i32,                    // 50; a low shelf at 200 Hz, -12 dB at 0 to +12 dB at 100; 50 runs no filter (every voice)
+    pub mid: i32,                     // 50; a peak at 1 kHz (500 Hz-2 kHz), -12 dB at 0 to +12 dB at 100; 50 runs no filter (every voice)
     pub treble: i32,                  // 50; a high shelf at 4 kHz, -12 dB at 0 to +12 dB at 100; 50 runs no filter (every voice)
 }
 ```
@@ -236,7 +237,7 @@ Zvonko (hr), Stojan (sr) and Mirsad (bs) are defined in `src/common/languages/<c
 Things to know before changing them:
 
 - **Speed, pitch and volume are applied at the source** (durations, F0, gain), so `VoiceParams::pitch` and `user_pitch` both simply scale F0.
-- **Ranges, voice quality, bass and treble, the reference balance, the hiss, settings.json 1.0, the host's rate and pitch, the volume boost, z and ž**: `.claude/rules/synthesis.md`. In short: every platform may pass the wide ranges (speed and `user_pitch` 0.25-4.0) and the engine narrows them per voice; the inflection level and the acceleration are for every voice; the four voice quality settings and bass and treble (0-100) leave the voice as it is at 50; a host's rate and pitch scale the user's own (`laprdus_set_speed(setting × host)`, `laprdus_set_user_pitch(setting × host)`), the force switches mean "ignore the host", and the volume is not scaled.
+- **Ranges, voice quality, bass, midrange and treble, the slider scale, the reference balance, the hiss, settings.json 1.0, the host's rate and pitch, the volume boost, z and ž**: `.claude/rules/synthesis.md`. In short: every platform may pass the wide ranges (speed and `user_pitch` 0.25-4.0) and the engine narrows them per voice; the inflection level and the acceleration are for every voice; the four voice quality settings and bass, midrange and treble (0-100) leave the voice as it is at 50; every settings screen shows a slider as 0-100 %, the rate, pitch and acceleration with 50 % their 1.0 (`params::slider_value()`), while the stored settings stay multipliers; a host's rate and pitch scale the user's own (`laprdus_set_speed(setting × host)`, `laprdus_set_user_pitch(setting × host)`), the force switches mean "ignore the host", and the volume is not scaled.
 - **Android: the app and the TTS service have separate native engines** in one process: `.claude/rules/android.md`.
 - **Number words follow the language**, for every voice (`Engine::set_language()` makes the `NumberReader` of the language, whose grammar is the language's `Grammar` in `src/common/languages/<code>/numerals.rs`; the numerals agree with their nouns in all five languages): `.claude/rules/numbers-dates.md`; Polish: `.claude/rules/polish.md`.
 - **Polish** (`src/common/languages/pl/`, branch `lang-pl`): the maintainer's rules for working on it (the exemplary norm, the sources, WSJP by script, the other four languages unchanged), its tables and its checks: `.claude/rules/polish.md`; the rules and their sources in "4b. Polish" of `docs/formant.md`. Read both before any Polish change.

@@ -525,7 +525,8 @@ def _createCustomSettings():
     - the voice quality settings (head size, breathiness, roughness and
       brightness, 0-100 each, 50 = the voice as it is, after synthesizer A's
       voice parameters; a listener asked for them in NVDA, November 2026);
-    - bass and treble (0-100, 50 = the sound as it is; 2026-12-01);
+    - bass, midrange and treble (0-100, 50 = the sound as it is; 2026-12-01,
+      the midrange 2026-12-02);
     - the reading settings of the shared settings.json until 2026-12-01:
       letters spelled by their sounds, numbers digit by digit, the pauses
       after a sentence, after a comma and at a new line, and the spelling
@@ -583,6 +584,13 @@ def _createCustomSettings():
             availableInSettingsRing=True, defaultVal=50, minStep=1, normalStep=5, largeStep=10,
             # Translators: Label for the bass setting in the synth settings ring
             displayName=_("Bass")),
+        NumericDriverSetting(
+            "mid",
+            # Translators: Label for the midrange setting (the middle frequencies, around 1 kHz) in NVDA's voice settings
+            _("Midrange"),
+            availableInSettingsRing=True, defaultVal=50, minStep=1, normalStep=5, largeStep=10,
+            # Translators: Label for the midrange setting in the synth settings ring
+            displayName=_("Midrange")),
         NumericDriverSetting(
             "treble",
             # Translators: Label for the treble setting (the high frequencies, above 4 kHz) in NVDA's voice settings
@@ -781,9 +789,11 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         self._breathiness = 50
         self._roughness = 50
         self._brightness = 50
-        # Bass and treble, the volume boost and the reading settings: NVDA's
-        # own too (since 2026-12-01), taken once from settings.json
+        # Bass, midrange and treble, the volume boost and the reading
+        # settings: NVDA's own too (since 2026-12-01, the midrange
+        # 2026-12-02), taken once from settings.json
         self._bass = 50
+        self._mid = 50
         self._treble = 50
         self._volumeBoost = False
         self._letterSounds = True
@@ -1432,6 +1442,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             self._engine.set_roughness(self._roughness)
             self._engine.set_brightness(self._brightness)
             self._engine.set_bass(self._bass)
+            self._engine.set_mid(self._mid)
             self._engine.set_treble(self._treble)
 
     def _applyReading(self):
@@ -1537,7 +1548,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         The volume boost, the spelling mode and speed, the number mode and
         the sentence, comma and newline pauses are NVDA's own settings since
         2026-12-01, taken from this file once (_seedSettingsOnce), and the
-        voice quality, bass and treble always were; their keys are read here
+        voice quality, bass, midrange and treble always were; their keys are read here
         only by an NVDA without autoSettingsUtils.
         """
         settings = self._readSettingsFile()
@@ -1582,7 +1593,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                 _debug_log("_loadSharedSettings: forced volume=%.2f" % self._laprdusVolume)
 
             # The voice quality keys (speech.head_size, breathiness,
-            # roughness, brightness, bass, treble) are SAPI5's: under NVDA
+            # roughness, brightness, bass, mid, treble) are SAPI5's: under NVDA
             # they are NVDA's own settings (see _createCustomSettings), so the
             # file's values are not read here. Nor are the volume boost and
             # the reading settings, taken from the file once
@@ -1782,6 +1793,13 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
     def _set_bass(self, value):
         self._bass = _clampQuality(value)
+        self._onEngine(self._applyVoiceQuality)
+
+    def _get_mid(self):
+        return self._mid
+
+    def _set_mid(self, value):
+        self._mid = _clampQuality(value)
         self._onEngine(self._applyVoiceQuality)
 
     def _get_treble(self):

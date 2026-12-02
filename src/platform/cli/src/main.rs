@@ -99,6 +99,8 @@ Options:
                              sh, 100 sharp)
       --bass PERCENT         Bass 0-100: below 200 Hz, -12 dB at 0, +12 dB at 100
                              (default: 50 = the sound as it is)
+      --mid PERCENT          Midrange 0-100: around 1 kHz (500 Hz to 2 kHz),
+                             -12 dB at 0, +12 dB at 100 (default: 50)
       --treble PERCENT       Treble 0-100: above 4 kHz, -12 dB at 0, +12 dB at 100
                              (default: 50 = the sound as it is)
   -d, --numbers-digits       Speak numbers as digits (jedan-dva-tri)
@@ -230,7 +232,7 @@ fn list_voices() -> String {
 }
 
 /// The options with their short letters; `true`: takes a value.
-const OPTIONS: [(&str, char, bool); 30] = [
+const OPTIONS: [(&str, char, bool); 31] = [
     ("voice", 'v', true),
     ("language", 'L', true),
     ("speech-rate", 'r', true),
@@ -244,6 +246,7 @@ const OPTIONS: [(&str, char, bool); 30] = [
     ("roughness", '3', true),
     ("brightness", '4', true),
     ("bass", '5', true),
+    ("mid", '7', true),
     ("treble", '6', true),
     ("numbers-digits", 'd', false),
     ("spell", 's', false),
@@ -345,6 +348,7 @@ fn parse(arguments: &[String], settings: Option<&UserSettings>) -> Result<Comman
             '3' => params.roughness = number::<i32>(&value, letter)?.clamp(0, 100),
             '4' => params.brightness = number::<i32>(&value, letter)?.clamp(0, 100),
             '5' => params.bass = number::<i32>(&value, letter)?.clamp(0, 100),
+            '7' => params.mid = number::<i32>(&value, letter)?.clamp(0, 100),
             '6' => params.treble = number::<i32>(&value, letter)?.clamp(0, 100),
             'd' => params.number_mode = NumberMode::DigitByDigit,
             's' => options.spell = true,
@@ -442,7 +446,7 @@ fn speak(mut options: Options, config: Option<&UserConfig>) -> Result<(), String
             "Voice quality: head size {}, breathiness {}, roughness {}, brightness {}",
             params.head_size, params.breathiness, params.roughness, params.brightness
         );
-        println!("Bass: {}, treble: {}", params.bass, params.treble);
+        println!("Bass: {}, midrange: {}, treble: {}", params.bass, params.mid, params.treble);
         println!("Text length: {} characters", options.text.chars().count());
     }
 

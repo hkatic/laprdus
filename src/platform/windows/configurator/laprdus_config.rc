@@ -33,16 +33,16 @@ BEGIN
 
     LTEXT           "Speed:", IDC_SPEED_LABEL, 14, 42, 50, 8
     CONTROL         "", IDC_SPEED_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 70, 40, 180, 18
-    LTEXT           "1.0x", IDC_SPEED_VALUE, 260, 42, 40, 8
+    LTEXT           "50%", IDC_SPEED_VALUE, 260, 42, 40, 8
     AUTOCHECKBOX    "", IDC_FORCE_SPEED, 14, 58, 290, 10, WS_TABSTOP
 
     LTEXT           "Acceleration:", IDC_ACCELERATION_LABEL, 14, 75, 60, 8
-    CONTROL         "", IDC_ACCELERATION_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 80, 73, 130, 18
-    LTEXT           "1.0x", IDC_ACCELERATION_VALUE, 216, 75, 94, 8
+    CONTROL         "", IDC_ACCELERATION_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 80, 73, 126, 18
+    LTEXT           "50%", IDC_ACCELERATION_VALUE, 212, 75, 98, 8
 
     LTEXT           "Pitch:", IDC_PITCH_LABEL, 14, 98, 50, 8
     CONTROL         "", IDC_PITCH_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 70, 96, 180, 18
-    LTEXT           "1.0x", IDC_PITCH_VALUE, 260, 98, 40, 8
+    LTEXT           "50%", IDC_PITCH_VALUE, 260, 98, 40, 8
     AUTOCHECKBOX    "", IDC_FORCE_PITCH, 14, 114, 290, 10, WS_TABSTOP
 
     LTEXT           "Inflection:", IDC_INFLECTION_LABEL, 14, 131, 60, 8
@@ -105,7 +105,7 @@ END
 // its access key reaches the slider.
 // =============================================================================
 
-IDD_VOICE_QUALITY_DIALOG DIALOGEX 0, 0, 320, 200
+IDD_VOICE_QUALITY_DIALOG DIALOGEX 0, 0, 320, 223
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Voice quality"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -132,13 +132,17 @@ BEGIN
     CONTROL         "", IDC_BASS_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 100, 128, 150, 18
     LTEXT           "50%", IDC_BASS_VALUE, 260, 130, 40, 8
 
-    LTEXT           "Treble:", IDC_TREBLE_LABEL, 14, 153, 80, 8
-    CONTROL         "", IDC_TREBLE_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 100, 151, 150, 18
-    LTEXT           "50%", IDC_TREBLE_VALUE, 260, 153, 40, 8
+    LTEXT           "Midrange:", IDC_MID_LABEL, 14, 153, 80, 8
+    CONTROL         "", IDC_MID_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 100, 151, 150, 18
+    LTEXT           "50%", IDC_MID_VALUE, 260, 153, 40, 8
 
-    PUSHBUTTON      "", IDC_VOICE_QUALITY_RESTORE, 7, 179, 110, 14, WS_TABSTOP
-    DEFPUSHBUTTON   "OK", IDOK, 207, 179, 50, 14, WS_TABSTOP
-    PUSHBUTTON      "Cancel", IDCANCEL, 263, 179, 50, 14, WS_TABSTOP
+    LTEXT           "Treble:", IDC_TREBLE_LABEL, 14, 176, 80, 8
+    CONTROL         "", IDC_TREBLE_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 100, 174, 150, 18
+    LTEXT           "50%", IDC_TREBLE_VALUE, 260, 176, 40, 8
+
+    PUSHBUTTON      "", IDC_VOICE_QUALITY_RESTORE, 7, 202, 110, 14, WS_TABSTOP
+    DEFPUSHBUTTON   "OK", IDOK, 207, 202, 50, 14, WS_TABSTOP
+    PUSHBUTTON      "Cancel", IDCANCEL, 263, 202, 50, 14, WS_TABSTOP
 END
 
 // =============================================================================
@@ -235,24 +239,23 @@ BEGIN
     IDS_OK                      "OK"
     IDS_CANCEL                  "Cancel"
     IDS_APPLY                   "Apply"
-    IDS_VALUE_SPEED             "%.1fx"
     IDS_VALUE_PERCENT           "%d%%"
     IDS_VALUE_MS                "%d ms"
-    IDS_DECIMAL_SEPARATOR       "."
     IDS_INFLECTION_LABEL        "In&flection:"
     IDS_ACCELERATION_LABEL      "Acce&leration:"
-    IDS_VALUE_WPM               "%.1fx (up to %d WPM)"
+    IDS_VALUE_WPM               "%d%% (up to %d WPM)"
     IDS_SPELLING_SPEED_LABEL    "Spelling speed:"
     IDS_SPELLING_SOUNDS         "Spell letters by their s&ounds (b, c, d) instead of their names (be, ce, de)"
     // Voice quality dialog (head size, breathiness, roughness, brightness)
     IDS_VOICE_QUALITY_BUTTON    "Voice &quality..."
     IDS_VOICE_QUALITY_TITLE     "Voice quality"
-    IDS_VOICE_QUALITY_HELP      "0 to 100, 50 is the voice as it is. Head size, brightness, bass and treble work for every voice, breathiness and roughness for the voices synthesized by rule."
+    IDS_VOICE_QUALITY_HELP      "0 to 100, 50 is the voice as it is. Head size, brightness, bass, midrange and treble work for every voice, breathiness and roughness for the voices synthesized by rule."
     IDS_HEAD_SIZE_LABEL         "&Head size:"
     IDS_BREATHINESS_LABEL       "&Breathiness:"
     IDS_ROUGHNESS_LABEL         "&Roughness:"
     IDS_BRIGHTNESS_LABEL        "Bri&ghtness:"
     IDS_BASS_LABEL              "B&ass:"
+    IDS_MID_LABEL               "&Midrange:"
     IDS_TREBLE_LABEL            "&Treble:"
     IDS_VOICE_QUALITY_RESTORE   "Restore &defaults"
     IDS_VOICE_NOTE              "Programs that use SAPI5 choose the voice: each Laprdus voice is listed for every language it speaks, under its name in that language. These settings apply to them all."
@@ -344,24 +347,23 @@ BEGIN
     IDS_OK                      "U redu"
     IDS_CANCEL                  "Odustani"
     IDS_APPLY                   "Primijeni"
-    IDS_VALUE_SPEED             "%.1fx"
     IDS_VALUE_PERCENT           "%d %%"
     IDS_VALUE_MS                "%d ms"
-    IDS_DECIMAL_SEPARATOR       ","
     IDS_INFLECTION_LABEL        "I&ntonacija:"
     IDS_ACCELERATION_LABEL      "&Ubrzanje:"
-    IDS_VALUE_WPM               "%.1fx (do %d riječi/min)"
+    IDS_VALUE_WPM               "%d %% (do %d riječi/min)"
     IDS_SPELLING_SPEED_LABEL    "Brzina slovkanja:"
     IDS_SPELLING_SOUNDS         "Slovkaj slova g&lasovima (b, c, d) umjesto nazivima (be, ce, de)"
     // Voice quality dialog (head size, breathiness, roughness, brightness)
     IDS_VOICE_QUALITY_BUTTON    "&Kvaliteta glasa..."
     IDS_VOICE_QUALITY_TITLE     "Kvaliteta glasa"
-    IDS_VOICE_QUALITY_HELP      "0 do 100, 50 je glas kakav jest. Veličina glave, svjetlina, bas i visoki tonovi djeluju na sve glasove, dah i hrapavost na glasove sintetizirane po pravilima."
+    IDS_VOICE_QUALITY_HELP      "0 do 100, 50 je glas kakav jest. Veličina glave, svjetlina, niski, srednji i visoki tonovi djeluju na sve glasove, dah i hrapavost na glasove sintetizirane po pravilima."
     IDS_HEAD_SIZE_LABEL         "Veličina &glave:"
     IDS_BREATHINESS_LABEL       "&Dah:"
     IDS_ROUGHNESS_LABEL         "&Hrapavost:"
     IDS_BRIGHTNESS_LABEL        "&Svjetlina:"
-    IDS_BASS_LABEL              "&Bas:"
+    IDS_BASS_LABEL              "&Niski tonovi:"
+    IDS_MID_LABEL               "S&rednji tonovi:"
     IDS_TREBLE_LABEL            "&Visoki tonovi:"
     IDS_VOICE_QUALITY_RESTORE   "Vrati &zadano"
     IDS_VOICE_NOTE              "Programi koji koriste SAPI5 sami biraju glas: svaki glas Laprdusa ponuđen je za svaki jezik kojim govori, pod imenom koje u njemu ima. Ove postavke vrijede za sve."
@@ -454,24 +456,23 @@ BEGIN
     IDS_OK                      "U redu"
     IDS_CANCEL                  "Otkaži"
     IDS_APPLY                   "Primeni"
-    IDS_VALUE_SPEED             "%.1fx"
     IDS_VALUE_PERCENT           "%d%%"
     IDS_VALUE_MS                "%d ms"
-    IDS_DECIMAL_SEPARATOR       ","
     IDS_INFLECTION_LABEL        "I&ntonacija:"
     IDS_ACCELERATION_LABEL      "&Ubrzanje:"
-    IDS_VALUE_WPM               "%.1fx (do %d reči/min)"
+    IDS_VALUE_WPM               "%d%% (do %d reči/min)"
     IDS_SPELLING_SPEED_LABEL    "Brzina sricanja:"
     IDS_SPELLING_SOUNDS         "Sriči slova g&lasovima (b, c, d) umesto nazivima (be, ce, de)"
     // Voice quality dialog (head size, breathiness, roughness, brightness)
     IDS_VOICE_QUALITY_BUTTON    "&Kvalitet glasa..."
     IDS_VOICE_QUALITY_TITLE     "Kvalitet glasa"
-    IDS_VOICE_QUALITY_HELP      "0 do 100, 50 je glas kakav jeste. Veličina glave, svetlina, bas i visoki tonovi deluju na sve glasove, dah i hrapavost na glasove sintetizovane po pravilima."
+    IDS_VOICE_QUALITY_HELP      "0 do 100, 50 je glas kakav jeste. Veličina glave, svetlina, niski, srednji i visoki tonovi deluju na sve glasove, dah i hrapavost na glasove sintetizovane po pravilima."
     IDS_HEAD_SIZE_LABEL         "Veličina &glave:"
     IDS_BREATHINESS_LABEL       "&Dah:"
     IDS_ROUGHNESS_LABEL         "&Hrapavost:"
     IDS_BRIGHTNESS_LABEL        "&Svetlina:"
-    IDS_BASS_LABEL              "&Bas:"
+    IDS_BASS_LABEL              "&Niski tonovi:"
+    IDS_MID_LABEL               "S&rednji tonovi:"
     IDS_TREBLE_LABEL            "&Visoki tonovi:"
     IDS_VOICE_QUALITY_RESTORE   "Vrati &podrazumevano"
     IDS_VOICE_NOTE              "Programi koji koriste SAPI5 sami biraju glas: svaki glas Laprdusa ponuđen je za svaki jezik kojim govori, pod imenom koje u njemu ima. Ova podešavanja važe za sve."
@@ -564,24 +565,23 @@ BEGIN
     IDS_OK                      "V redu"
     IDS_CANCEL                  "Prekliči"
     IDS_APPLY                   "Uporabi"
-    IDS_VALUE_SPEED             "%.1fx"
     IDS_VALUE_PERCENT           "%d %%"
     IDS_VALUE_MS                "%d ms"
-    IDS_DECIMAL_SEPARATOR       ","
     IDS_INFLECTION_LABEL        "&Intonacija:"
     IDS_ACCELERATION_LABEL      "&Pospešek:"
-    IDS_VALUE_WPM               "%.1fx (do %d besed/min)"
+    IDS_VALUE_WPM               "%d %% (do %d besed/min)"
     IDS_SPELLING_SPEED_LABEL    "Hitrost črkovanja:"
     IDS_SPELLING_SOUNDS         "Pri črkovanju beri g&lasove črk (b, c, d) namesto njihovih imen (be, ce, de)"
     // Voice quality dialog (head size, breathiness, roughness, brightness)
     IDS_VOICE_QUALITY_BUTTON    "Kak&ovost glasu..."
     IDS_VOICE_QUALITY_TITLE     "Kakovost glasu"
-    IDS_VOICE_QUALITY_HELP      "0 do 100, 50 je glas, kakršen je. Velikost glave, svetlost, nizki in visoki toni delujejo na vse glasove, dih in hrapavost na glasove, sintetizirane po pravilih."
+    IDS_VOICE_QUALITY_HELP      "0 do 100, 50 je glas, kakršen je. Velikost glave, svetlost, nizki, srednji in visoki toni delujejo na vse glasove, dih in hrapavost na glasove, sintetizirane po pravilih."
     IDS_HEAD_SIZE_LABEL         "Velikost &glave:"
     IDS_BREATHINESS_LABEL       "&Dih:"
     IDS_ROUGHNESS_LABEL         "&Hrapavost:"
     IDS_BRIGHTNESS_LABEL        "&Svetlost:"
     IDS_BASS_LABEL              "&Nizki toni:"
+    IDS_MID_LABEL               "S&rednji toni:"
     IDS_TREBLE_LABEL            "&Visoki toni:"
     IDS_VOICE_QUALITY_RESTORE   "Obnovi &privzeto"
     IDS_VOICE_NOTE              "Programi, ki uporabljajo SAPI5, sami izberejo glas: vsak glas Laprdusa je na voljo za vsak jezik, ki ga govori, pod imenom, ki ga ima v tem jeziku. Te nastavitve veljajo za vse."
@@ -672,25 +672,24 @@ BEGIN
     IDS_OK                      "OK"
     IDS_CANCEL                  "Anuluj"
     IDS_APPLY                   "Zastosuj"
-    IDS_VALUE_SPEED             "%.1fx"
     IDS_VALUE_PERCENT           "%d%%"
     IDS_VALUE_MS                "%d ms"
-    IDS_DECIMAL_SEPARATOR       ","
     IDS_INFLECTION_LABEL        "&Intonacja:"
     IDS_ACCELERATION_LABEL      "&Przyspieszenie:"
-    IDS_VALUE_WPM               "%.1fx (do %d słów/min)"
+    IDS_VALUE_WPM               "%d%% (do %d słów/min)"
     IDS_SPELLING_SPEED_LABEL    "Szybkość literowania:"
     IDS_SPELLING_SOUNDS         "Literuj litery ich &dźwiękami (b, c, d) zamiast nazw (be, ce, de)"
     // Voice quality dialog (head size, breathiness, roughness, brightness)
     IDS_VOICE_QUALITY_BUTTON    "&Jakość głosu..."
     IDS_VOICE_QUALITY_TITLE     "Jakość głosu"
-    IDS_VOICE_QUALITY_HELP      "Od 0 do 100, 50 to głos bez zmian. Rozmiar głowy, jasność oraz tony niskie i wysokie działają w każdym głosie, oddech i chropowatość w głosach syntetyzowanych według reguł."
+    IDS_VOICE_QUALITY_HELP      "Od 0 do 100, 50 to głos bez zmian. Rozmiar głowy, jasność oraz tony niskie, średnie i wysokie działają w każdym głosie, oddech i chropowatość w głosach syntetyzowanych według reguł."
     IDS_HEAD_SIZE_LABEL         "&Rozmiar głowy:"
     IDS_BREATHINESS_LABEL       "&Oddech:"
     IDS_ROUGHNESS_LABEL         "&Chropowatość:"
     IDS_BRIGHTNESS_LABEL        "&Jasność:"
     IDS_VOICE_QUALITY_RESTORE   "Przywróć &domyślne"
     IDS_BASS_LABEL              "Tony &niskie:"
+    IDS_MID_LABEL               "Tony śr&ednie:"
     IDS_TREBLE_LABEL            "Tony &wysokie:"
     IDS_VOICE_NOTE              "Programy korzystające z SAPI5 same wybierają głos: każdy głos Laprdus jest dostępny w każdym języku, w którym mówi, pod nazwą, jaką ma w tym języku. Te ustawienia dotyczą wszystkich głosów."
     IDS_TEST_TEXT               "Dzień dobry! To jest test syntezy mowy Laprdus."

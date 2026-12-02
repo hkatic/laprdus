@@ -216,6 +216,10 @@ impl Speaker {
         self.0.update_params(|p| p.bass = value);
     }
 
+    pub fn set_mid(&mut self, value: i32) {
+        self.0.update_params(|p| p.mid = value);
+    }
+
     pub fn set_treble(&mut self, value: i32) {
         self.0.update_params(|p| p.treble = value);
     }

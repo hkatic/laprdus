@@ -90,6 +90,8 @@ Laprdus offers the following features:
 - Adjustable speech rate
 - Adjustable pitch
 - Adjustable volume
+- Voice quality (head size, breathiness, roughness, brightness), and bass, midrange and treble
+- Sliders in percent: 50% is the normal value, and the screen reader says the same percentage you see
 - Natural intonation that follows punctuation
 - Numbers read in full or digit by digit
 - Adjustable pause length for different punctuation marks
@@ -358,6 +360,9 @@ echo "Tekst" | laprdus
 | `--breathiness PERCENT` | Breath, 0-100: 0 a tense voice, 100 a whisper (default: 50; formant voices) |
 | `--roughness PERCENT` | Roughness, 0-100: 0 perfectly steady, above 50 a rasp (default: 50; formant voices) |
 | `--brightness PERCENT` | Tone, 0-100 (default: 50; 0 dull, with softer s and š, 100 sharp) |
+| `--bass PERCENT` | Bass, 0-100: below 200 Hz, -12 dB at 0, +12 dB at 100 (default: 50 = the sound as it is) |
+| `--mid PERCENT` | Midrange, 0-100: around 1 kHz (500 Hz to 2 kHz), -12 dB at 0, +12 dB at 100 (default: 50 = the sound as it is) |
+| `--treble PERCENT` | Treble, 0-100: above 4 kHz, -12 dB at 0, +12 dB at 100 (default: 50 = the sound as it is) |
 | `-V, --speech-volume` | Volume (0.0-1.0, default: 1.0) |
 | `-B, --volume-boost` | Volume boost: louder speech through a peak limiter, for noisy places |
 | `-d, --numbers-digits` | Read numbers digit by digit |
@@ -391,10 +396,10 @@ When you use Laprdus with the NVDA screen reader, you can change the voice setti
     - Volume
     - Rate boost (makes every position of the rate slider three times faster)
     - Volume boost (louder speech, see [4.3](#43-volume))
-    - Head size, Breathiness, Roughness, Brightness, Bass and Treble (see [4.9](#49-voice-quality))
+    - Head size, Breathiness, Roughness, Brightness, Bass, Midrange and Treble (see [4.9](#49-voice-quality))
     - Spell letters by their sounds, Speak numbers digit by digit, the pauses after a sentence, after a comma and at a new line, and the spelling speed (see [4.4](#44-pauses), [4.5](#45-how-numbers-are-read) and [4.7](#47-spelling))
 
-**Settings taken from the Laprdus Configurator once.** The volume boost, spelling letters by their sounds, reading numbers digit by digit, the three pauses and the spelling speed are NVDA's own settings, which NVDA saves like its other voice settings (in configuration profiles too). The Laprdus Configurator has them as well, and until this version the add-on used the Configurator's values. So that nothing you set there is lost, the add-on takes each of these settings from the Configurator (`settings.json`) once: the first time NVDA has no saved value of it, for example after you install this version. After that, change them in NVDA's voice settings: the Configurator's values of these settings apply only to programs that use SAPI5. If you reset NVDA's configuration to factory defaults, the add-on takes them from the Configurator once more. The voice quality, bass and treble have always been NVDA's own settings and aren't taken from the Configurator. Emoji reading, the switches that force the Laprdus rate, pitch and volume, and the user dictionaries are still set in the Configurator, for NVDA and SAPI5 alike.
+**Settings taken from the Laprdus Configurator once.** The volume boost, spelling letters by their sounds, reading numbers digit by digit, the three pauses and the spelling speed are NVDA's own settings, which NVDA saves like its other voice settings (in configuration profiles too). The Laprdus Configurator has them as well, and until this version the add-on used the Configurator's values. So that nothing you set there is lost, the add-on takes each of these settings from the Configurator (`settings.json`) once: the first time NVDA has no saved value of it, for example after you install this version. After that, change them in NVDA's voice settings: the Configurator's values of these settings apply only to programs that use SAPI5. If you reset NVDA's configuration to factory defaults, the add-on takes them from the Configurator once more. The voice quality, bass, midrange and treble have always been NVDA's own settings and aren't taken from the Configurator. Emoji reading, the switches that force the Laprdus rate, pitch and volume, and the user dictionaries are still set in the Configurator, for NVDA and SAPI5 alike.
 
 **The language is separate from the voice.** You choose the language in a separate "Language" drop-down list, which comes before the voice, as in synthesizer B, and the "Voice" list shows the voices of that language, under their names in it. Zvonko, Stojan and Mirsad speak all five languages and have a name of their own in each: Stojan is Krešimir in Croatian, Zvonko is Boštjan in Slovenian and Janusz in Polish. The singing voices speak all five languages under the same names, and Josip, Detence, Baba and Đedo speak Croatian, Serbian and Bosnian. When you choose another language, the voice list changes at once; if your voice doesn't speak the new language (Josip and Slovenian or Polish), the voice becomes Zvonko. The language determines the pronunciation rules, the accent dictionary, the letter names when spelling and the words for numbers (*tisuća*, *milijun* in Croatian; *hiljada*, *milion* in Serbian and Bosnian; *tisoč*, *milijon* in Slovenian; *tysiąc*, *milion* in Polish, where numerals agree with their nouns in case and gender): this way, Josip can speak Serbian, and Stojan Croatian, Slovenian or Polish. A new installation starts in NVDA's language if that's Croatian, Serbian, Bosnian, Slovenian or Polish, and otherwise in Croatian; NVDA remembers the language you choose, like its other settings. Language is also in the synth settings ring (Ctrl+NVDA+arrow keys). NVDA names its voice dictionaries after the voice's name, so Stojan's voice dictionary in Serbian is not Krešimir's in Croatian.
 
@@ -428,12 +433,19 @@ To open the settings:
 
 ### 4.1 Speech rate
 
-Speech rate determines how fast Laprdus speaks text. The range is 0.5 (half speed) to 2.0 (twice as fast), and 1.0 is the normal rate.
+Speech rate determines how fast Laprdus speaks text. 1.0 is the voice's normal rate. Zvonko, Stojan, Mirsad and the singing voices speak from four times slower (0.25) to four times faster (4.0), and Josip and the voices derived from him from half speed (0.5) to twice as fast (2.0).
 
-- **0.5** - Very slow, useful for beginners or when you need to listen carefully to every word
-- **1.0** - Normal rate, suitable for most situations
-- **1.5** - Moderately fast, for experienced users
-- **2.0** - Fast, for advanced users
+**Sliders in percent.** In the Laprdus settings (the Laprdus Configurator on Windows, the Android app and the app for Apple devices) every slider shows a percentage, and the screen reader says that same percentage, never an internal value; only the pauses stay in milliseconds. For the rate, the pitch and the acceleration, 50% is the normal value (1.0), 0% the lowest and 100% the highest. Every step of the slider changes the value by the same ratio, so for Zvonko 75% is twice as fast and 25% half as fast:
+
+| Slider | Zvonko, Stojan, Mirsad and the singing voices | Josip and the voices derived from him | Acceleration |
+|--------|-----------------------------------------------|---------------------------------------|--------------|
+| 0% | 0.25 (four times slower) | 0.5 (half speed) | 0.5 |
+| 25% | 0.5 (half speed) | 0.71 | 0.71 |
+| 50% | 1.0 (normal) | 1.0 (normal) | 1.0 (no acceleration) |
+| 75% | 2.0 (twice as fast) | 1.41 | 1.73 |
+| 100% | 4.0 (four times faster) | 2.0 (twice as fast) | 3.0 |
+
+The Configurator doesn't know which voice a program that uses SAPI5 will choose, so its rate and pitch sliders always have Zvonko's range: for Josip and the voices derived from him, positions below 25% give half speed and positions above 75% twice the speed, because they don't go slower or faster. Your saved settings stay as they were: `settings.json` still stores the rate as a number (for example 1.5, which the slider shows as 65%), so nothing you set is lost, and the command-line program still takes the rate, pitch and acceleration as numbers (see [3.2](#32-command-line-linux-and-windows)).
 
 Note: In the NVDA add-on, the "Rate boost" option makes every position of the rate slider three times faster, as in other synthesizers; Josip and the voices derived from him stop at four times the normal rate.
 
@@ -441,21 +453,13 @@ Note: In the NVDA add-on, the "Rate boost" option makes every position of the ra
 
 ### 4.2 Pitch
 
-Pitch lets you adjust the base frequency of the voice. The range is 0.5 (lower voice) to 2.0 (higher voice), and 1.0 is the natural pitch of the voice. Like the rate (see [4.1](#41-speech-rate)), the pitch in the Laprdus settings is the voice's normal pitch, which the screen reader raises or lowers, unless the "Force Laprdus speech pitch" switch is on.
-
-- **0.5** - Lower voice
-- **1.0** - Natural pitch
-- **2.0** - Higher voice
+Pitch lets you adjust the base frequency of the voice. 1.0 is the natural pitch of the voice. Zvonko, Stojan, Mirsad and the singing voices go from 0.25 (two octaves lower) to 4.0 (two octaves higher), and Josip and the voices derived from him from 0.5 (an octave lower) to 2.0 (an octave higher). The pitch slider shows a percentage like the rate slider (see the table in [4.1](#41-speech-rate)): 50% is the natural pitch, and for Zvonko 75% is an octave higher and 25% an octave lower. Like the rate, the pitch in the Laprdus settings is the voice's normal pitch, which the screen reader raises or lowers, unless the "Force Laprdus speech pitch" switch is on.
 
 Note: Adjusting the pitch doesn't affect the character of the voice (there's no "cartoon effect").
 
 ### 4.3 Volume
 
-Volume determines how loud the speech is. The range is 0.0 (silent) to 1.0 (maximum volume).
-
-- **0.0** - Silent (no sound)
-- **0.5** - Moderate volume
-- **1.0** - Maximum volume
+Volume determines how loud the speech is. The volume slider goes from 0% (silent, no sound) to 100% (maximum volume); in the command-line program and in `settings.json` it goes from 0.0 to 1.0.
 
 #### Volume boost
 
@@ -505,7 +509,7 @@ Inflection is the natural change in pitch that follows punctuation:
 A slider sets the amount of inflection, and the on/off switch from version 1.0 is gone: for monotone speech, set the slider to 0%. Two settings apply to all voices:
 
 - **Inflection level** (0-100%) sets the size of all pitch movements: 0% is monotone speech, 50% the natural melody, and 100% doubles every movement.
-- **Acceleration** (0.5-3) multiplies the speech rate, so the rate slider in the screen reader or system reaches a higher (or lower) top rate. Josip and the voices derived from him stop at four times the normal rate; Zvonko, Stojan and Mirsad go up to eight times.
+- **Acceleration** (0.5-3) multiplies the speech rate, so the rate slider in the screen reader or system reaches a higher (or lower) top rate. Josip and the voices derived from him stop at four times the normal rate; Zvonko, Stojan and Mirsad go up to eight times. The acceleration slider shows a percentage like the rate slider (see the table in [4.1](#41-speech-rate)): 50% is no acceleration, 0% half speed and 100% three times as fast. After the percentage it shows the top rate the screen reader's rate slider then reaches, in words per minute, for example "50% (up to 350 WPM)".
 
 In NVDA, NVDA's Inflection slider in the voice settings sets the inflection level: 50 is the natural melody, 0 is monotone speech, and at 100 every movement is doubled. The inflection from the Configurator isn't used in that case. Acceleration isn't used in NVDA; you reach higher rates with NVDA's Rate boost.
 
@@ -536,25 +540,30 @@ The Configurator is available in Croatian, Serbian, Slovenian, Polish and Englis
 The Configurator lets you adjust:
 
 - Speech rate, pitch and volume (NVDA's sliders speed up, slow down, raise and lower the rate and pitch, unless forcing the Laprdus values is on; see [4.1](#41-speech-rate))
-- Inflection and acceleration, for all voices: inflection from 0% (monotone) through 50% (default, natural movements) to 100% (movements twice as large), in SAPI5 programs (in NVDA, NVDA's Inflection slider sets it); acceleration multiplies the speech rate in SAPI5 programs (0.5x-3.0x, default 1.0x) and isn't used in NVDA, because NVDA's Rate boost provides higher rates. The speed and pitch sliders go from 0.25x to 4.0x for the formant voices.
-- Voice quality: head size, breathiness, roughness and brightness, and bass and treble, with the "Voice quality..." button under the volume boost (see [4.9](#49-voice-quality))
+- Inflection and acceleration, for all voices: inflection from 0% (monotone) through 50% (default, natural movements) to 100% (movements twice as large), in SAPI5 programs (in NVDA, NVDA's Inflection slider sets it); acceleration multiplies the speech rate in SAPI5 programs (from 0.5x at 0% to 3.0x at 100%, default 50%, no acceleration) and isn't used in NVDA, because NVDA's Rate boost provides higher rates. The rate and pitch sliders go from 0.25x at 0% to 4.0x at 100%, with the normal 1.0x at 50% (see [4.1](#41-speech-rate)).
+- Voice quality: head size, breathiness, roughness and brightness, and bass, midrange and treble, with the "Voice quality..." button under the volume boost (see [4.9](#49-voice-quality))
 - How numbers are read
 - Pause lengths and spelling speed
 - Spelling letters by their sounds instead of their names
 - Customizing the user dictionaries
 
-Settings are saved in the user folder `%APPDATA%\Laprdus`. Programs that use SAPI5 use all of them. The NVDA add-on uses the rate, pitch and volume with the switches that force them, emoji reading and the user dictionaries; the voice quality, bass and treble, the volume boost, number reading, the pauses, the spelling speed and spelling by sounds are NVDA's own voice settings (see [3.3](#33-nvda-settings)).
+Every slider of the Configurator except the pauses shows a percentage, and the screen reader says that same percentage (see [4.1](#41-speech-rate)); the pauses show milliseconds. The arrow keys move a slider by 1% (a pause by 10 ms), and Page Up and Page Down by 10% (a pause by 200 ms).
+
+Settings are saved in the user folder `%APPDATA%\Laprdus`. Programs that use SAPI5 use all of them. The NVDA add-on uses the rate, pitch and volume with the switches that force them, emoji reading and the user dictionaries; the voice quality, bass, midrange and treble, the volume boost, number reading, the pauses, the spelling speed and spelling by sounds are NVDA's own voice settings (see [3.3](#33-nvda-settings)).
 
 ### 4.9 Voice quality
 
-The four voice quality settings follow the voice-parameter model of a classic formant synthesizer: head size, breathiness, roughness and brightness. Under NVDA they are NVDA's own voice settings: the sliders Head size, Breathiness, Roughness and Brightness in NVDA's voice settings, after the volume, and in the synth settings ring (Ctrl+NVDA+arrow keys), each from 0 to 100, where 50 is the voice as it is; NVDA saves them like its other settings. The Laprdus Configurator has the same four behind its "Voice quality..." button, but those values apply to SAPI5 only (stored in `settings.json` as `speech.head_size`, `speech.breathiness`, `speech.roughness` and `speech.brightness`), as its inflection settings do. Two more settings follow them, in NVDA's voice settings, in the ring and in the Configurator's dialog alike: Bass and Treble (`speech.bass` and `speech.treble`), also from 0 to 100, where 50 is the sound as it is.
+The four voice quality settings follow the voice-parameter model of a classic formant synthesizer: head size, breathiness, roughness and brightness. Under NVDA they are NVDA's own voice settings: the sliders Head size, Breathiness, Roughness and Brightness in NVDA's voice settings, after the volume, and in the synth settings ring (Ctrl+NVDA+arrow keys), each from 0 to 100, where 50 is the voice as it is; NVDA saves them like its other settings. The Laprdus Configurator has the same four behind its "Voice quality..." button, but those values apply to SAPI5 only (stored in `settings.json` as `speech.head_size`, `speech.breathiness`, `speech.roughness` and `speech.brightness`), as its inflection settings do. Three more settings follow them, in NVDA's voice settings, in the ring and in the Configurator's dialog alike: Bass, Midrange and Treble (`speech.bass`, `speech.mid` and `speech.treble`), also from 0 to 100, where 50 is the sound as it is.
 
 - **Head size** – the length of the vocal tract: 0 is 40 % longer (every formant ×0.7, a giant's voice), 100 is 30 % shorter (×1.4, a child's voice). Works for every voice.
 - **Breathiness** – the breath in the voice: 0 is a pressed, hard voice without breath, 50 the voice as it is; above 50 there is more and more breath in the voice, and 100 is a whisper, only breath and no voicing. Works for the formant voices (Zvonko, Stojan, Mirsad and the singing voices).
 - **Roughness** – the cycle-to-cycle irregularities of pitch and loudness (jitter and shimmer): 0 is none, and no slow drift of the pitch either (a perfectly steady voice), 50 the voice as it is; above 50 every second cycle of the voice comes sooner and weaker, a rasp that grows up to 100. Works for the formant voices.
 - **Brightness** – the tone: 0 is dark and muffled, 100 sharp and bright. Works for every voice, through a tilt of the whole sound around 1.5 kHz (for the formant voices also through the voice source), so lower values also soften sounds such as s and š.
 - **Bass** – the low frequencies, below 200 Hz: 0 turns them down by 12 dB, 100 turns them up by 12 dB, and 50 leaves the sound exactly as it is. Works for every voice.
-- **Treble** – the high frequencies, above 4 kHz: 0 turns them down by 12 dB, 100 turns them up by 12 dB, and 50 leaves the sound exactly as it is. Works for every voice. A limiter keeps what bass and treble raise under full loudness, so nothing is clipped; Josip's s and š are already at full loudness in his recordings, so a high treble raises them less than his other sounds.
+- **Midrange** – the middle frequencies, around 1 kHz (500 Hz to 2 kHz): 0 turns them down by 12 dB, 100 turns them up by 12 dB, and 50 leaves the sound exactly as it is. Works for every voice.
+- **Treble** – the high frequencies, above 4 kHz: 0 turns them down by 12 dB, 100 turns them up by 12 dB, and 50 leaves the sound exactly as it is. Works for every voice.
+
+A limiter keeps what bass, midrange and treble raise under full loudness, so nothing is clipped. That's why raised tones are heard less at full volume than at a lower volume, the midrange most, where the loudest part of speech lies: Zvonko's midrange at 100 is about 4 dB louder at full volume, and 9 to 12 dB louder at a volume of 25%. Josip's s and š are already at full loudness in his recordings, so a high treble raises them less than his other sounds.
 
 ---
 

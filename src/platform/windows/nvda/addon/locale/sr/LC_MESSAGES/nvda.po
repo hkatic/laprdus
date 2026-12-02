@@ -48,7 +48,7 @@ msgid ""
 "- Vlado is removed (his recordings were of poor quality): a saved Vlado is now Josip, and Đedo is now made of Josip's recordings\n"
 "- Ten singing voices: Orguljaš, Dalmacija Klapa, Trubač, Harmonikaš, Sevdalija, Sazlija, Lika Velebit, Solunac, Sarajevo Bembaša and Bećarac\n"
 "- NVDA's Inflection slider controls the sentence melody of every voice, and an accent dictionary (accents.json) to correct the stress of a word\n"
-"- Voice quality: head size, breathiness, roughness and brightness (0-100, 50 = the voice as it is), after the voice-parameter model of a classic formant synthesizer, as sliders in NVDA's voice settings and the synth settings ring, with Bass, Treble and a Volume boost check box\n"
+"- Voice quality: head size, breathiness, roughness and brightness (0-100, 50 = the voice as it is), after the voice-parameter model of a classic formant synthesizer, as sliders in NVDA's voice settings and the synth settings ring, with Bass, Midrange, Treble and a Volume boost check box\n"
 "- The reading settings are NVDA's own voice settings, taken once from the Laprdus Configurator: letters spelled by their sounds (b, c, d; on by default), numbers digit by digit, the pauses after a sentence, after a comma and at a new line, and the spelling speed; capital letters are spelled at NVDA's capital pitch change, as with NVDA's other synthesizers\n"
 "- Your pronunciation, spelling, emoji and accent dictionaries can have a file for one language (user_sl.json, accents_hr.json), and your entries come before the bundled ones\n"
 "- The add-on, its user guide and the Laprdus Configurator are available in English, Croatian, Serbian and Slovenian: all follow NVDA's language\n"
@@ -61,7 +61,7 @@ msgstr ""
 "- Vlado je uklonjen (njegove snimke su bile loše kvalitete): sačuvani Vlado je sada Josip, a Đedo je sada napravljen od Josipovih snimaka\n"
 "- Deset pevajućih glasova: Orguljaš, Dalmacija Klapa, Trubač, Harmonikaš, Sevdalija, Sazlija, Lika Velebit, Solunac, Sarajevo Bembaša i Bećarac\n"
 "- Klizač Modulacija u NVDA-u upravlja melodijom rečenice svakog glasa, a naglasni rečnik (accents.json) ispravlja naglasak reči\n"
-"- Kvalitet glasa: veličina glave, dah, hrapavost i svetlina (0-100, 50 = glas kakav jeste), po uzoru na glasovne parametre klasičnog formantnog sintetizatora, kao klizači u NVDA podešavanjima glasa i u krugu govornih podešavanja, uz Bas, Visoke tonove i polje za potvrdu Pojačanje jačine\n"
+"- Kvalitet glasa: veličina glave, dah, hrapavost i svetlina (0-100, 50 = glas kakav jeste), po uzoru na glasovne parametre klasičnog formantnog sintetizatora, kao klizači u NVDA podešavanjima glasa i u krugu govornih podešavanja, uz Niske tonove, Srednje tonove, Visoke tonove i polje za potvrdu Pojačanje jačine\n"
 "- Podešavanja čitanja su NVDA sopstvena podešavanja glasa, jednom preuzeta iz Laprdus konfiguratora: sricanje slova glasovima (b, c, d; podrazumevano uključeno), brojevi cifru po cifru, pauze posle rečenice, posle zareza i kod novog reda i brzina sricanja; velika slova se sriču uz promenu visine za velika slova iz NVDA-a, kao kod drugih sintetizatora u NVDA-u\n"
 "- Vaši rečnici izgovora, sricanja, emodžija i naglasaka mogu da imaju datoteku za jedan jezik (user_sl.json, accents_hr.json), a vaši unosi dolaze pre ugrađenih\n"
 "- Dodatak, njegovo korisničko uputstvo i Laprdus konfigurator dostupni su na engleskom, hrvatskom, srpskom i slovenačkom jeziku: svi prate jezik NVDA-a\n"
@@ -145,11 +145,16 @@ msgstr "Pojačanje jačine"
 
 #. Translators: Label for the bass setting (the low frequencies, below 200 Hz) in NVDA's voice settings
 msgid "B&ass"
-msgstr "Bas"
+msgstr "Niski tonovi"
 
 #. Translators: Label for the bass setting in the synth settings ring
 msgid "Bass"
-msgstr "Bas"
+msgstr "Niski tonovi"
+
+#. Translators: Label for the midrange setting (the middle frequencies, around 1 kHz) in NVDA's voice settings
+#. Translators: Label for the midrange setting in the synth settings ring
+msgid "Midrange"
+msgstr "Srednji tonovi"
 
 #. Translators: Label for the treble setting (the high frequencies, above 4 kHz) in NVDA's voice settings
 msgid "Treble"

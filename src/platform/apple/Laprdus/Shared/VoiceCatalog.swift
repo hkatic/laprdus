@@ -267,6 +267,31 @@ enum VoiceCatalog {
         isFormantVoice(id) ? formantSpeedPitchRange : recordedSpeedPitchRange
     }
 
+    /// The slider of a multiplier setting (rate, pitch, acceleration) as a
+    /// position of 0-100 %: 50 is 1.0, 0 the bottom of the range and 100 its
+    /// top, each half geometric, so that equal steps are equal ratios
+    /// (0.25-4.0: x1.149 a step of 5 %). The settings stay multipliers. The
+    /// engine's `laprdus::params::slider_value()` and Android's
+    /// `SettingFormat.value()`: change the three together (the maintainer's
+    /// request of 2026-12-02: every slider shows and says a percentage).
+    static func sliderValue(position: Float, range: ClosedRange<Float>) -> Float {
+        let p = position.isFinite ? min(max(position, 0), 100) : 50
+        let value = p < 50
+            ? powf(range.lowerBound, (50 - p) / 50)
+            : powf(range.upperBound, (p - 50) / 50)
+        return min(max(value, range.lowerBound), range.upperBound)
+    }
+
+    /// The slider position (0-100) of a multiplier: `sliderValue`'s inverse.
+    static func sliderPosition(value: Float, range: ClosedRange<Float>) -> Float {
+        guard value.isFinite else { return 50 }
+        let v = min(max(value, range.lowerBound), range.upperBound)
+        let p = v < 1
+            ? 50 - 50 * logf(v) / logf(range.lowerBound)
+            : 50 + 50 * logf(v) / logf(range.upperBound)
+        return min(max(p, 0), 100)
+    }
+
     /// Rate or pitch of a request from the system (VoiceOver, Spoken
     /// Content): the host asks relative to its normal (1.0), and the user's
     /// own Laprdus setting is that normal, so the two multiply. A forced

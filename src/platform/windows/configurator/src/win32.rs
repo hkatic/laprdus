@@ -17,10 +17,12 @@ use windows::Win32::Media::Speech::{
     ISpObjectToken, ISpObjectTokenCategory, ISpVoice, SPF_ASYNC, SpObjectTokenCategory, SpVoice,
 };
 use windows::Win32::System::Com::{
-    CLSCTX_ALL, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize,
+    CLSCTX_ALL, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree,
+    CoUninitialize,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
+use windows::Win32::UI::Accessibility::{CAccPropServices, IAccPropServices, NotifyWinEvent, PROPID_ACC_VALUE};
 use windows::Win32::UI::Controls::{
     BST_CHECKED, BST_UNCHECKED, CDDS_ITEMPREPAINT, CDDS_PREPAINT, CDRF_NEWFONT, CDRF_NOTIFYITEMDRAW, CheckDlgButton,
     ICC_BAR_CLASSES, ICC_STANDARD_CLASSES, INITCOMMONCONTROLSEX, InitCommonControlsEx, IsDlgButtonChecked,
@@ -28,17 +30,17 @@ use windows::Win32::UI::Controls::{
     LVITEMW, LVM_DELETEALLITEMS, LVM_DELETECOLUMN, LVM_ENSUREVISIBLE, LVM_GETNEXTITEM, LVM_INSERTCOLUMNW,
     LVM_INSERTITEMW, LVM_SETBKCOLOR, LVM_SETEXTENDEDLISTVIEWSTYLE, LVM_SETITEMSTATE, LVM_SETITEMTEXTW,
     LVM_SETTEXTBKCOLOR, LVM_SETTEXTCOLOR, LVN_ITEMCHANGED, LVNI_SELECTED, LVS_EX_DOUBLEBUFFER, LVS_EX_FULLROWSELECT,
-    LVS_EX_GRIDLINES, NM_CUSTOMDRAW, NM_DBLCLK, NMHDR, NMLVCUSTOMDRAW, SetWindowTheme, TBM_SETPOS, TBM_SETRANGE,
-    TBM_SETTICFREQ,
+    LVS_EX_GRIDLINES, NM_CUSTOMDRAW, NM_DBLCLK, NMHDR, NMLVCUSTOMDRAW, SetWindowTheme, TBM_SETLINESIZE,
+    TBM_SETPAGESIZE, TBM_SETPOS, TBM_SETRANGE, TBM_SETTICFREQ,
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CB_ADDSTRING, CB_GETCURSEL, CB_SETCURSEL, DialogBoxParamW, EndDialog, EnumChildWindows, GWLP_USERDATA,
-    GetClassNameW, GetDesktopWindow, GetDlgCtrlID, GetDlgItem, GetParent, GetWindowRect, GetWindowTextLengthW,
-    GetWindowTextW, LoadStringW, MB_ICONERROR, MB_ICONWARNING, MB_OK, MessageBoxW, SWP_NOSIZE, SWP_NOZORDER,
-    SendMessageW, SetWindowPos, SetWindowTextW, WINDOW_LONG_PTR_INDEX, WM_CLOSE, WM_COMMAND, WM_CTLCOLORBTN,
-    WM_CTLCOLORDLG, WM_CTLCOLOREDIT, WM_CTLCOLORLISTBOX, WM_CTLCOLORSTATIC, WM_HSCROLL, WM_INITDIALOG, WM_NOTIFY,
-    WM_SETTINGCHANGE,
+    CB_ADDSTRING, CB_GETCURSEL, CB_SETCURSEL, CHILDID_SELF, DialogBoxParamW, EVENT_OBJECT_VALUECHANGE, EndDialog,
+    EnumChildWindows, GWLP_USERDATA, GetClassNameW, GetDesktopWindow, GetDlgCtrlID, GetDlgItem, GetParent,
+    GetWindowRect, GetWindowTextLengthW, GetWindowTextW, LoadStringW, MB_ICONERROR, MB_ICONWARNING, MB_OK, MessageBoxW,
+    OBJID_CLIENT, SWP_NOSIZE, SWP_NOZORDER, SendMessageW, SetWindowPos, SetWindowTextW, WINDOW_LONG_PTR_INDEX,
+    WM_CLOSE, WM_COMMAND, WM_CTLCOLORBTN, WM_CTLCOLORDLG, WM_CTLCOLOREDIT, WM_CTLCOLORLISTBOX, WM_CTLCOLORSTATIC,
+    WM_DESTROY, WM_HSCROLL, WM_INITDIALOG, WM_NOTIFY, WM_SETTINGCHANGE,
 };
 #[cfg(target_pointer_width = "64")]
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -182,6 +184,10 @@ unsafe extern "system" fn dialog_proc(hwnd: HWND, message: u32, wparam: WPARAM, 
     // SAFETY: `state` is the pointer `run_dialog` passed, alive until
     // `DialogBoxParamW` returns; the handler is only shared, never mutable.
     let handler: &dyn Dialog = unsafe { *state };
+    if message == WM_DESTROY {
+        Window(hwnd.0 as isize).clear_accessible_values();
+        return 0;
+    }
 
     let event = match message {
         WM_INITDIALOG => Event::Init,
@@ -359,6 +365,64 @@ impl Window {
         self.send(TBM_GETPOS, 0, 0) as i32
     }
 
+    /// What an arrow key (`line`) and a Page key (`page`) move the slider by.
+    pub fn set_slider_steps(self, line: i32, page: i32) {
+        self.send(TBM_SETLINESIZE, 0, line as isize);
+        self.send(TBM_SETPAGESIZE, 0, page as isize);
+    }
+
+    /// Gives a screen reader `text` as the control's value, in place of the
+    /// one the control reports itself: a slider's raw position (the
+    /// maintainer's request of 2026-12-02: "50 %", never "100" for 1.0x).
+    /// Dynamic Annotation of the MSAA value, which NVDA and JAWS read; the
+    /// annotations of a dialog's controls are cleared when it is destroyed.
+    pub fn set_accessible_value(self, text: &str) {
+        let text = wide(text);
+        // SAFETY: COM is initialized on this thread (`init_com`); the string
+        // is NUL-terminated and outlives the call, which copies it.
+        unsafe {
+            let services: windows::core::Result<IAccPropServices> =
+                CoCreateInstance(&CAccPropServices, None, CLSCTX_INPROC_SERVER);
+            let Ok(services) = services else { return };
+            let annotated = services.SetHwndPropStr(
+                self.hwnd(),
+                OBJID_CLIENT.0 as u32,
+                CHILDID_SELF,
+                PROPID_ACC_VALUE,
+                PCWSTR(text.as_ptr()),
+            );
+            // The slider told the screen reader its value changed before it
+            // told the dialog, which only now has the new text
+            if annotated.is_ok() {
+                NotifyWinEvent(EVENT_OBJECT_VALUECHANGE, self.hwnd(), OBJID_CLIENT.0, CHILDID_SELF as i32);
+            }
+        }
+    }
+
+    /// Takes the values `set_accessible_value` gave away from a dialog's
+    /// controls.
+    fn clear_accessible_values(self) {
+        /// SAFETY: called by `EnumChildWindows` with a child window, on the
+        /// thread `init_com` initialized COM on.
+        unsafe extern "system" fn clear(child: HWND, services: LPARAM) -> BOOL {
+            // SAFETY: `services` is the reference passed below, alive for the
+            // whole enumeration.
+            let services = unsafe { &*(services.0 as *const IAccPropServices) };
+            // SAFETY: a window handle and a slice of one GUID.
+            let _ = unsafe { services.ClearHwndProps(child, OBJID_CLIENT.0 as u32, CHILDID_SELF, &[PROPID_ACC_VALUE]) };
+            true.into()
+        }
+        // SAFETY: as in `set_accessible_value`; the reference outlives the
+        // enumeration, which calls `clear` before it returns.
+        unsafe {
+            let services: windows::core::Result<IAccPropServices> =
+                CoCreateInstance(&CAccPropServices, None, CLSCTX_INPROC_SERVER);
+            if let Ok(services) = services {
+                let _ = EnumChildWindows(Some(self.hwnd()), Some(clear), LPARAM(&services as *const _ as isize));
+            }
+        }
+    }
+
     // --- combo boxes ---
 
     pub fn add_choice(self, text: &str) {
@@ -505,6 +569,15 @@ pub fn message_box(owner: Window, text: &str, title: &str, icon: Icon) {
     let icon = if icon == Icon::Error { MB_ICONERROR } else { MB_ICONWARNING };
     // SAFETY: both strings are NUL-terminated and outlive the call.
     unsafe { MessageBoxW(Some(owner.hwnd()), PCWSTR(text.as_ptr()), PCWSTR(title.as_ptr()), MB_OK | icon) };
+}
+
+/// Initializes COM on the thread of the dialogs for as long as the program
+/// runs: the sliders give their values to screen readers through it
+/// ([`Window::set_accessible_value`]).
+pub fn init_com() {
+    // SAFETY: no arguments but the model; a failure leaves the sliders their
+    // own values.
+    let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
 }
 
 /// Registers the control classes the dialogs use.

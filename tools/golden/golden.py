@@ -49,7 +49,7 @@ FORMANT_SETTINGS = ["speed=0.5", "speed=2", "speed=4", "user_pitch=0.5", "user_p
 RECORDED_SETTINGS = ["speed=0.5", "speed=2", "user_pitch=0.5", "user_pitch=2", "inflection_level=0",
                      "acceleration=3", "volume_boost=1", "head_size=0", "head_size=100",
                      "brightness=0", "brightness=100"]
-INTEGER = {"volume_boost", "head_size", "breathiness", "roughness", "brightness", "bass", "treble",
+INTEGER = {"volume_boost", "head_size", "breathiness", "roughness", "brightness", "bass", "mid", "treble",
            "spelling_mode", "spelling_speed", "number_mode", "emoji_enabled"}
 HOOKS = GOLDEN / "hooks.jsonl"
 HOOK_VOICES = ["zvonko", "josip"]

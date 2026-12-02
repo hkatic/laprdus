@@ -709,14 +709,19 @@ fn getters_answer_the_defaults_without_a_handle() {
         assert_eq!(laprdus_get_breathiness(engine.0), 50);
         assert_eq!(laprdus_get_roughness(engine.0), 50);
         assert_eq!(laprdus_get_brightness(engine.0), 50);
-        assert_eq!((laprdus_get_bass(engine.0), laprdus_get_treble(engine.0)), (50, 50));
+        let tone = |handle| (laprdus_get_bass(handle), laprdus_get_mid(handle), laprdus_get_treble(handle));
+        assert_eq!(tone(engine.0), (50, 50, 50));
         assert_eq!(laprdus_get_head_size(null_mut()), 50);
-        assert_eq!((laprdus_get_bass(null_mut()), laprdus_get_treble(null_mut())), (50, 50));
-        // Bass and treble are clamped to 0-100
+        assert_eq!(tone(null_mut()), (50, 50, 50));
+        // Bass, midrange and treble are clamped to 0-100
         assert_eq!(laprdus_set_bass(engine.0, 140), LAPRDUS_OK);
+        assert_eq!(laprdus_set_mid(engine.0, 120), LAPRDUS_OK);
         assert_eq!(laprdus_set_treble(engine.0, -5), LAPRDUS_OK);
-        assert_eq!((laprdus_get_bass(engine.0), laprdus_get_treble(engine.0)), (100, 0));
+        assert_eq!(tone(engine.0), (100, 100, 0));
+        assert_eq!(laprdus_set_mid(engine.0, 35), LAPRDUS_OK);
+        assert_eq!(laprdus_get_mid(engine.0), 35);
         assert_eq!(laprdus_set_bass(null_mut(), 60), LAPRDUS_ERROR_INVALID_HANDLE);
+        assert_eq!(laprdus_set_mid(null_mut(), 60), LAPRDUS_ERROR_INVALID_HANDLE);
 
         // Out-of-range values are clamped; no handle reads as the normal rate.
         assert_eq!(laprdus_set_speed(engine.0, 9.0), LAPRDUS_OK);
@@ -807,7 +812,8 @@ fn a_settings_json_of_version_1_0_keeps_its_meaning() {
         r#"{ "version": "2.0",
             "speech": { "speed": 1, "pitch": 1, "volume": 1, "inflection_level": 0.5,
                         "acceleration": 1, "head_size": 20, "breathiness": 140,
-                        "roughness": 0, "brightness": 70.6, "bass": 30, "treble": 80 } }"#,
+                        "roughness": 0, "brightness": 70.6, "bass": 30, "mid": 65,
+                        "treble": 80 } }"#,
     );
     // SAFETY: a live handle.
     unsafe {
@@ -815,7 +821,7 @@ fn a_settings_json_of_version_1_0_keeps_its_meaning() {
         assert_eq!(laprdus_get_breathiness(engine.0), 100);
         assert_eq!(laprdus_get_roughness(engine.0), 0);
         assert_eq!(laprdus_get_brightness(engine.0), 71);
-        assert_eq!((laprdus_get_bass(engine.0), laprdus_get_treble(engine.0)), (30, 80));
+        assert_eq!((laprdus_get_bass(engine.0), laprdus_get_mid(engine.0), laprdus_get_treble(engine.0)), (30, 65, 80));
     }
 
     // The pauses of settings.json are the voice's: the sentence and comma

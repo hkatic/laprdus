@@ -6045,47 +6045,65 @@ fn the_users_accent_lexicon_is_read_from_a_file_and_reports_bad_entries() {
     assert!(mirsad.say("balkon") == mirsad.say("balkón"));
 }
 
-/// Bass and treble (the maintainer's request of 2026-12-01): a shelf below
-/// 200 Hz and one above 4 kHz, -12 dB at 0 to +12 dB at 100, on every voice;
-/// 50 leaves the sound exactly as it is, and a raised shelf is held under the
-/// output's ceiling, not clipped.
-fn check_bass_and_treble(voice: &str, text: &str, ceiling: i32) {
+/// Bass, midrange and treble (the maintainer's requests of 2026-12-01 and
+/// 2026-12-02): a shelf below 200 Hz, a peak at 1 kHz and a shelf above 4 kHz,
+/// -12 dB at 0 to +12 dB at 100, on every voice; 50 leaves the sound exactly
+/// as it is, and a raised band is held under the output's ceiling, not
+/// clipped.
+fn check_tone(voice: &str, text: &str, ceiling: i32) {
     let mut speaker = Speaker::new(voice);
     let plain = speaker.say(text);
     speaker.set_bass(50);
+    speaker.set_mid(50);
     speaker.set_treble(50);
-    assert!(speaker.say(text) == plain, "{voice}: 50 and 50 change nothing");
-    let spectrum = power_spectrum(&plain);
-    let (low, high) = (band_db(&spectrum, 40.0, 150.0), band_db(&spectrum, 5000.0, 10000.0));
-    for (bass, treble) in [(0, 50), (100, 50), (50, 0), (50, 100), (100, 100), (0, 0)] {
+    assert!(speaker.say(text) == plain, "{voice}: 50, 50 and 50 change nothing");
+    // A raised band is held under the ceiling by the limiter at full volume
+    for [bass, mid, treble] in [[100, 100, 100], [50, 100, 50], [100, 50, 100]] {
         speaker.set_bass(bass);
+        speaker.set_mid(mid);
         speaker.set_treble(treble);
         let shaped = speaker.say(text);
-        assert_eq!(shaped.len(), plain.len(), "{voice} bass {bass} treble {treble}");
-        let spectrum = power_spectrum(&shaped);
-        let (low_change, high_change) =
-            (band_db(&spectrum, 40.0, 150.0) - low, band_db(&spectrum, 5000.0, 10000.0) - high);
-        info!("{voice} bass {bass} treble {treble}: low {low_change:+.1} dB, high {high_change:+.1} dB");
+        assert_eq!(shaped.len(), plain.len(), "{voice} {bass} {mid} {treble}");
+        assert!(peak(&shaped) <= ceiling, "{voice} {bass} {mid} {treble}: peak {}", peak(&shaped));
+    }
+    // The gains are measured 12 dB under full volume, where the limiter, whose
+    // gain moves from syllable to syllable, leaves every band as it is. Each
+    // setting in its own band: the bass below its corner, the midrange around
+    // its peak, the treble above its corner.
+    speaker.set_volume(0.25);
+    const BANDS: [(f64, f64); 3] = [(40.0, 150.0), (800.0, 1250.0), (5000.0, 10000.0)];
+    let levels = |pcm: &[i16]| {
+        let spectrum = power_spectrum(pcm);
+        BANDS.map(|(low, high)| band_db(&spectrum, low, high))
+    };
+    speaker.set_bass(50);
+    speaker.set_mid(50);
+    speaker.set_treble(50);
+    let before = levels(&speaker.say(text));
+    for setting in [[0, 50, 50], [100, 50, 50], [50, 0, 50], [50, 100, 50], [50, 50, 0], [50, 50, 100], [0, 100, 0]] {
+        let [bass, mid, treble] = setting;
+        speaker.set_bass(bass);
+        speaker.set_mid(mid);
+        speaker.set_treble(treble);
+        let after = levels(&speaker.say(text));
+        let change: Vec<f64> = after.iter().zip(&before).map(|(after, before)| after - before).collect();
+        info!(
+            "{voice} bass {bass} midrange {mid} treble {treble}: low {:+.1} dB, middle {:+.1} dB, high {:+.1} dB",
+            change[0], change[1], change[2]
+        );
         let expected = |value: i32| f64::from(value - 50) / 50.0 * 12.0;
-        // The limiter takes a raised shelf down with everything else, so the
-        // change is measured relative to the middle band
-        let middle = band_db(&spectrum, 500.0, 1500.0) - band_db(&power_spectrum(&plain), 500.0, 1500.0);
-        assert!(
-            (low_change - middle - expected(bass)).abs() < 4.0,
-            "{voice} bass {bass}: {low_change:.1} dB (middle {middle:.1})"
-        );
-        assert!(
-            (high_change - middle - expected(treble)).abs() < 4.0,
-            "{voice} treble {treble}: {high_change:.1} dB (middle {middle:.1})"
-        );
-        assert!(peak(&shaped) <= ceiling, "{voice} bass {bass} treble {treble}: peak {}", peak(&shaped));
+        for (band, (change, value)) in change.iter().zip(setting).enumerate() {
+            // The other two bands reach a little into each band, and the
+            // lowest band reaches up to the bass shelf's corner
+            assert!((change - expected(value)).abs() < 4.0, "{voice} {setting:?}: band {band} {change:.1} dB");
+        }
     }
 }
 
 #[test]
-fn bass_and_treble_shape_every_voice_and_50_leaves_it_alone() {
+fn bass_midrange_and_treble_shape_every_voice_and_50_leaves_it_alone() {
     let text = "Dobar dan, kako ste? Šest sati je, a sunce sja.";
     // The formant voices' plain output stays under their knee of 0.8
-    check_bass_and_treble("zvonko", text, (32000.0f32 * 0.8) as i32 + 1);
-    check_bass_and_treble("dalmacija_klapa", text, (32000.0f32 * 0.8) as i32 + 1);
+    check_tone("zvonko", text, (32000.0f32 * 0.8) as i32 + 1);
+    check_tone("dalmacija_klapa", text, (32000.0f32 * 0.8) as i32 + 1);
 }

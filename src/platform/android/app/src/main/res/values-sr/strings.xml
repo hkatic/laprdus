@@ -84,8 +84,10 @@
     <string name="setting_roughness_desc">Hrapavost glasa: 0% potpuno miran glas, 50% glas kakav jeste, iznad 50% promuklost koja raste do 100% (formantni glasovi)</string>
     <string name="setting_brightness">Svetlina</string>
     <string name="setting_brightness_desc">Boja tona: 0% tamno, 50% glas kakav jeste, 100% oštro; niže vrednosti ublažavaju i glasove kao što su s i š</string>
-    <string name="setting_bass">Bas</string>
+    <string name="setting_bass">Niski tonovi</string>
     <string name="setting_bass_desc">Frekvencije ispod 200 Hz: 0% −12 dB, 50% zvuk kakav jeste, 100% +12 dB</string>
+    <string name="setting_mid">Srednji tonovi</string>
+    <string name="setting_mid_desc">Frekvencije oko 1 kHz (od 500 Hz do 2 kHz): 0% −12 dB, 50% zvuk kakav jeste, 100% +12 dB</string>
     <string name="setting_treble">Visoki tonovi</string>
     <string name="setting_treble_desc">Frekvencije iznad 4 kHz: 0% −12 dB, 50% zvuk kakav jeste, 100% +12 dB</string>
 

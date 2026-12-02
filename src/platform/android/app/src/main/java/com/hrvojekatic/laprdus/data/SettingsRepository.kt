@@ -75,8 +75,9 @@ class SettingsRepository internal constructor(
         private val KEY_BREATHINESS = intPreferencesKey("breathiness")
         private val KEY_ROUGHNESS = intPreferencesKey("roughness")
         private val KEY_BRIGHTNESS = intPreferencesKey("brightness")
-        // Bass and treble: 0-100 each, 50 = the sound as it is
+        // Bass, midrange and treble: 0-100 each, 50 = the sound as it is
         private val KEY_BASS = intPreferencesKey("bass")
+        private val KEY_MID = intPreferencesKey("mid")
         private val KEY_TREBLE = intPreferencesKey("treble")
         private val KEY_SENTENCE_PAUSE = intPreferencesKey("sentence_pause")
         private val KEY_COMMA_PAUSE = intPreferencesKey("comma_pause")
@@ -125,11 +126,13 @@ class SettingsRepository internal constructor(
         const val DEFAULT_BRIGHTNESS = 50
         val VOICE_QUALITY_RANGE = 0..100
         /**
-         * Bass and treble: 0-100 like the voice quality settings
+         * Bass, midrange and treble: 0-100 like the voice quality settings
          * ([VOICE_QUALITY_RANGE]), 50 = the sound exactly as it is; a shelf
-         * below 200 Hz and one above 4 kHz from -12 dB at 0 to +12 dB at 100.
+         * below 200 Hz, a peak at 1 kHz (500 Hz to 2 kHz) and a shelf above
+         * 4 kHz, each from -12 dB at 0 to +12 dB at 100.
          */
         const val DEFAULT_BASS = 50
+        const val DEFAULT_MID = 50
         const val DEFAULT_TREBLE = 50
         const val DEFAULT_SENTENCE_PAUSE = 100
         const val DEFAULT_COMMA_PAUSE = 100
@@ -648,7 +651,7 @@ class SettingsRepository internal constructor(
     }
 
     // ==========================================================================
-    // Bass and Treble
+    // Bass, Midrange and Treble
     // ==========================================================================
 
     /**
@@ -668,6 +671,27 @@ class SettingsRepository internal constructor(
         ensureMigrated()
         dataStore.edit { preferences ->
             preferences[KEY_BASS] = value.coerceIn(VOICE_QUALITY_RANGE)
+        }
+    }
+
+    /**
+     * Flow of the midrange (0-100, default 50): a peak at 1 kHz (half of it at
+     * 500 Hz and 2 kHz), -12 dB at 0, the sound exactly as it is at 50,
+     * +12 dB at 100. Every voice.
+     */
+    val mid: Flow<Int> = prefs
+        .map { preferences ->
+            preferences[KEY_MID] ?: DEFAULT_MID
+        }
+
+    /**
+     * Set the midrange.
+     * @param value 0-100, 50 = the sound as it is
+     */
+    suspend fun setMid(value: Int) {
+        ensureMigrated()
+        dataStore.edit { preferences ->
+            preferences[KEY_MID] = value.coerceIn(VOICE_QUALITY_RANGE)
         }
     }
 
@@ -935,8 +959,9 @@ class SettingsRepository internal constructor(
         val breathiness: Int = DEFAULT_BREATHINESS,
         val roughness: Int = DEFAULT_ROUGHNESS,
         val brightness: Int = DEFAULT_BRIGHTNESS,
-        /** Bass and treble, 0-100 each, 50 = the sound as it is. */
+        /** Bass, midrange and treble, 0-100 each, 50 = the sound as it is. */
         val bass: Int = DEFAULT_BASS,
+        val mid: Int = DEFAULT_MID,
         val treble: Int = DEFAULT_TREBLE,
         val sentencePause: Int = DEFAULT_SENTENCE_PAUSE,
         val commaPause: Int = DEFAULT_COMMA_PAUSE,
@@ -984,6 +1009,7 @@ class SettingsRepository internal constructor(
         roughness = this[KEY_ROUGHNESS] ?: DEFAULT_ROUGHNESS,
         brightness = this[KEY_BRIGHTNESS] ?: DEFAULT_BRIGHTNESS,
         bass = this[KEY_BASS] ?: DEFAULT_BASS,
+        mid = this[KEY_MID] ?: DEFAULT_MID,
         treble = this[KEY_TREBLE] ?: DEFAULT_TREBLE,
         sentencePause = this[KEY_SENTENCE_PAUSE] ?: DEFAULT_SENTENCE_PAUSE,
         commaPause = this[KEY_COMMA_PAUSE] ?: DEFAULT_COMMA_PAUSE,

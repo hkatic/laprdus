@@ -90,6 +90,8 @@ Laprdus nudi sledeće mogućnosti:
 - Podešavanje brzine govora
 - Podešavanje visine glasa
 - Podešavanje jačine
+- Kvalitet glasa (veličina glave, dah, hrapavost, svetlina) i niski, srednji i visoki tonovi
+- Klizači u procentima: 50% je normalna vrednost, a čitač ekrana izgovara isti procenat koji vidite
 - Prirodna intonacija koja prati interpunkciju
 - Čitanje celih brojeva ili cifru po cifru
 - Podešavanje trajanja pauza za različite znakove interpunkcije
@@ -358,6 +360,9 @@ echo "Tekst" | laprdus
 | `--breathiness PERCENT` | Dah, 0-100: 0 napet glas, 100 šapat (podrazumevano: 50; formantni glasovi) |
 | `--roughness PERCENT` | Hrapavost, 0-100: 0 potpuno miran glas, iznad 50 promuklost (podrazumevano: 50; formantni glasovi) |
 | `--brightness PERCENT` | Boja tona, 0-100 (podrazumevano: 50; 0 tamno, s blažim s i š, 100 oštro) |
+| `--bass PERCENT` | Niski tonovi, 0-100: ispod 200 Hz, -12 dB na 0, +12 dB na 100 (podrazumevano: 50 = zvuk kakav jeste) |
+| `--mid PERCENT` | Srednji tonovi, 0-100: oko 1 kHz (od 500 Hz do 2 kHz), -12 dB na 0, +12 dB na 100 (podrazumevano: 50 = zvuk kakav jeste) |
+| `--treble PERCENT` | Visoki tonovi, 0-100: iznad 4 kHz, -12 dB na 0, +12 dB na 100 (podrazumevano: 50 = zvuk kakav jeste) |
 | `-V, --speech-volume` | Jačina (0.0-1.0, podrazumevano: 1.0) |
 | `-B, --volume-boost` | Pojačanje jačine: glasniji govor kroz ograničavač vrhova, za bučna mesta |
 | `-d, --numbers-digits` | Čitaj brojeve cifru po cifru |
@@ -391,10 +396,10 @@ Kada koristite Laprdus sa NVDA čitačem ekrana, podešavanja glasa možete da p
     - Jačinu
     - Povećanje brzine ili Rate Boost (svaki položaj klizača brzine čini tri puta bržim)
     - Pojačanje jačine (glasniji govor, pogledajte [4.3](#43-jačina))
-    - Veličinu glave, Dah, Hrapavost, Svetlinu, Bas i Visoke tonove (pogledajte [4.9](#49-kvalitet-glasa))
+    - Veličinu glave, Dah, Hrapavost, Svetlinu, Niske tonove, Srednje tonove i Visoke tonove (pogledajte [4.9](#49-kvalitet-glasa))
     - Sricanje slova glasovima, čitanje brojeva cifru po cifru, pauze posle rečenice, posle zareza i kod novog reda i brzinu sricanja (pogledajte [4.4](#44-pauze), [4.5](#45-način-čitanja-brojeva) i [4.7](#47-sricanje))
 
-**Podešavanja koja se jednom preuzimaju iz Laprdus konfiguratora.** Pojačanje jačine, sricanje slova glasovima, čitanje brojeva cifru po cifru, tri pauze i brzina sricanja su NVDA sopstvena podešavanja, koja NVDA pamti kao i ostala podešavanja glasa (i u konfiguracionim profilima). Ima ih i Laprdus konfigurator, a do ove verzije dodatak je koristio njegove vrednosti. Da se ništa što ste tamo podesili ne izgubi, dodatak svako od tih podešavanja jednom preuzima iz konfiguratora (`settings.json`): prvi put kada NVDA za njega nema sačuvanu vrednost, na primer posle instalacije ove verzije. Posle toga ih menjajte u NVDA podešavanjima glasa: vrednosti tih podešavanja iz konfiguratora važe samo za programe koji koriste SAPI5. Ako NVDA konfiguraciju vratite na fabrička podešavanja, dodatak ih iz konfiguratora preuzima još jednom. Kvalitet glasa, bas i visoki tonovi oduvek su NVDA sopstvena podešavanja i ne preuzimaju se iz konfiguratora. Čitanje emodžija, prekidači za prinudno korišćenje Laprdus brzine, visine i jačine i korisnički rečnici i dalje se podešavaju u konfiguratoru, isto za NVDA i za SAPI5.
+**Podešavanja koja se jednom preuzimaju iz Laprdus konfiguratora.** Pojačanje jačine, sricanje slova glasovima, čitanje brojeva cifru po cifru, tri pauze i brzina sricanja su NVDA sopstvena podešavanja, koja NVDA pamti kao i ostala podešavanja glasa (i u konfiguracionim profilima). Ima ih i Laprdus konfigurator, a do ove verzije dodatak je koristio njegove vrednosti. Da se ništa što ste tamo podesili ne izgubi, dodatak svako od tih podešavanja jednom preuzima iz konfiguratora (`settings.json`): prvi put kada NVDA za njega nema sačuvanu vrednost, na primer posle instalacije ove verzije. Posle toga ih menjajte u NVDA podešavanjima glasa: vrednosti tih podešavanja iz konfiguratora važe samo za programe koji koriste SAPI5. Ako NVDA konfiguraciju vratite na fabrička podešavanja, dodatak ih iz konfiguratora preuzima još jednom. Kvalitet glasa i niski, srednji i visoki tonovi oduvek su NVDA sopstvena podešavanja i ne preuzimaju se iz konfiguratora. Čitanje emodžija, prekidači za prinudno korišćenje Laprdus brzine, visine i jačine i korisnički rečnici i dalje se podešavaju u konfiguratoru, isto za NVDA i za SAPI5.
 
 **Jezik je odvojen od glasa.** Jezik birate u zasebnom padajućem meniju „Jezik”, koji dolazi pre glasa, kao kod drugih sintetizatora, a spisak „Glas” prikazuje glasove tog jezika, pod imenima koja na njemu imaju. Zvonko, Stojan i Mirsad govore svih pet jezika i na svakom imaju svoje ime: Stojan je na hrvatskom Krešimir, a Zvonko na slovenačkom Boštjan i na poljskom Janusz. Pevajući glasovi govore svih pet jezika pod istim imenima, a Josip, Detence, Baba i Đedo hrvatski, srpski i bosanski. Kada izaberete drugi jezik, spisak glasova se odmah menja; ako vaš glas ne govori novi jezik (Josip i slovenački ili poljski), glas postaje Zvonko. Jezik određuje pravila izgovora, naglasni rečnik, nazive slova pri sricanju i reči za brojeve (*tisuća*, *milijun* na hrvatskom; *hiljada*, *milion* na srpskom i bosanskom; *tisoč*, *milijon* na slovenačkom; *tysiąc*, *milion* na poljskom, gde se brojevi slažu s imenicom u padežu i rodu): Josip tako može da govori srpski, a Stojan hrvatski, slovenački ili poljski. Nova instalacija počinje na jeziku NVDA-a ako je to hrvatski, srpski, bosanski, slovenački ili poljski, inače na hrvatskom; jezik koji sami izaberete NVDA pamti kao i ostala podešavanja. Jezik se nalazi i u krugu govornih podešavanja (Control + NVDA taster + strelice). NVDA rečnike glasa imenuje po imenu glasa, pa Stojanov rečnik glasa na srpskom nije Krešimirov na hrvatskom.
 
@@ -428,12 +433,19 @@ Da biste otvorili podešavanja:
 
 ### 4.1 Brzina govora
 
-Brzina govora određuje koliko brzo Laprdus izgovara tekst. Opseg je od 0,5 (upola sporije) do 2,0 (dvostruko brže), pri čemu je 1,0 normalna brzina.
+Brzina govora određuje koliko brzo Laprdus izgovara tekst. 1,0 je normalna brzina glasa. Zvonko, Stojan, Mirsad i pevajući glasovi govore od četiri puta sporije (0,25) do četiri puta brže (4,0), a Josip i glasovi izvedeni iz njega od upola sporije (0,5) do dvostruko brže (2,0).
 
-- **0,5** - Veoma sporo, korisno za početnike ili kada treba pažljivo da slušate svaku reč
-- **1,0** - Normalna brzina, pogodna za većinu situacija
-- **1,5** - Umereno brzo, za iskusne korisnike
-- **2,0** - Brzo, za napredne korisnike
+**Klizači u procentima.** U Laprdus podešavanjima (Laprdus konfigurator na Windowsu, aplikacija za Android i aplikacija za Apple uređaje) svaki klizač prikazuje procenat, a čitač ekrana izgovara taj isti procenat, nikada unutrašnju vrednost; samo pauze ostaju u milisekundama. Za brzinu, visinu glasa i ubrzanje 50% je normalna vrednost (1,0), 0% najmanja, a 100% najveća. Svaki korak klizača menja vrednost za isti odnos, pa je kod Zvonka 75% dvostruko brže, a 25% upola sporije:
+
+| Klizač | Zvonko, Stojan, Mirsad i pevajući glasovi | Josip i glasovi izvedeni iz njega | Ubrzanje |
+|--------|-------------------------------------------|-----------------------------------|----------|
+| 0% | 0,25 (četiri puta sporije) | 0,5 (upola sporije) | 0,5 |
+| 25% | 0,5 (upola sporije) | 0,71 | 0,71 |
+| 50% | 1,0 (normalno) | 1,0 (normalno) | 1,0 (bez ubrzanja) |
+| 75% | 2,0 (dvostruko brže) | 1,41 | 1,73 |
+| 100% | 4,0 (četiri puta brže) | 2,0 (dvostruko brže) | 3,0 |
+
+Konfigurator ne zna koji će glas izabrati program koji koristi SAPI5, pa njegovi klizači brzine i visine uvek imaju Zvonkov opseg: kod Josipa i glasova izvedenih iz njega položaji ispod 25% daju upola sporiji, a položaji iznad 75% dvostruko brži govor, jer sporije i brže ne govore. Sačuvana podešavanja ostaju kakva su bila: u datoteci `settings.json` brzina je i dalje zapisana kao broj (na primer 1.5, što klizač prikazuje kao 65%), pa se ništa što ste podesili ne gubi, a program za komandnu liniju brzinu, visinu i ubrzanje i dalje prima kao broj (pogledajte [3.2](#32-komandna-linija-linux-i-windows)).
 
 Napomena: U NVDA dodatku opcija „Povećanje brzine” ili „Rate Boost” svaki položaj klizača brzine čini tri puta bržim, kao kod drugih sintetizatora; Josip i glasovi izvedeni iz njega zaustavljaju se na četvorostrukoj brzini.
 
@@ -441,21 +453,13 @@ Napomena: U NVDA dodatku opcija „Povećanje brzine” ili „Rate Boost” sva
 
 ### 4.2 Visina glasa
 
-Visina glasa omogućava podešavanje osnovne frekvencije glasa. Opseg je od 0,5 (niži glas) do 2,0 (viši glas), pri čemu je 1,0 prirodna visina glasa. Kao i brzina (pogledajte [4.1](#41-brzina-govora)), visina iz Laprdus podešavanja normalna je visina glasa koju čitač ekrana podiže ili spušta, osim kada je uključen prekidač „Prinudno koristi Laprdus visinu”.
-
-- **0,5** - Niži glas
-- **1,0** - Prirodna visina
-- **2,0** - Viši glas
+Visina glasa omogućava podešavanje osnovne frekvencije glasa. 1,0 je prirodna visina glasa. Zvonko, Stojan, Mirsad i pevajući glasovi idu od 0,25 (dve oktave niže) do 4,0 (dve oktave više), a Josip i glasovi izvedeni iz njega od 0,5 (oktavu niže) do 2,0 (oktavu više). Klizač visine prikazuje procenat kao i klizač brzine (pogledajte tabelu u [4.1](#41-brzina-govora)): 50% je prirodna visina, a kod Zvonka je 75% oktavu više, a 25% oktavu niže. Kao i brzina, visina iz Laprdus podešavanja normalna je visina glasa koju čitač ekrana podiže ili spušta, osim kada je uključen prekidač „Prinudno koristi Laprdus visinu”.
 
 Napomena: Podešavanje visine glasa ne utiče na karakter glasa (nema „efekta crtaća”).
 
 ### 4.3 Jačina
 
-Jačina određuje koliko će govor biti glasan. Opseg je od 0,0 (tiho) do 1,0 (maksimalna jačina).
-
-- **0,0** - Tiho (nema zvuka)
-- **0,5** - Umerena jačina
-- **1,0** - Maksimalna jačina
+Jačina određuje koliko će govor biti glasan. Klizač jačine ide od 0% (tiho, nema zvuka) do 100% (maksimalna jačina); u programu za komandnu liniju i u datoteci `settings.json` to je od 0.0 do 1.0.
 
 #### Pojačanje jačine govora
 
@@ -505,7 +509,7 @@ Intonacija je prirodna promena visine glasa koja prati interpunkciju:
 Veličinu intonacije određuje klizač, a prekidača za uključivanje i isključivanje iz verzije 1.0 više nema: monoton govor dobija se klizačem na 0%. Za sve glasove važe dva podešavanja:
 
 - **Nivo intonacije** (0-100%) određuje veličinu svih pokreta visine: 0% je monoton govor, 50% prirodna melodija, a 100% udvostručuje svaki pokret.
-- **Ubrzanje** (0,5-3) množi brzinu govora, pa klizač brzine u čitaču ekrana ili sistemu dostiže veću (ili manju) najveću brzinu. Josip i glasovi izvedeni iz njega zaustavljaju se na četvorostrukoj brzini; Zvonko, Stojan i Mirsad idu do osmostruke.
+- **Ubrzanje** (0,5-3) množi brzinu govora, pa klizač brzine u čitaču ekrana ili sistemu dostiže veću (ili manju) najveću brzinu. Josip i glasovi izvedeni iz njega zaustavljaju se na četvorostrukoj brzini; Zvonko, Stojan i Mirsad idu do osmostruke. Klizač ubrzanja prikazuje procenat kao i klizač brzine (pogledajte tabelu u [4.1](#41-brzina-govora)): 50% je bez ubrzanja, 0% upola sporije, a 100% tri puta brže. Iza procenta piše najveća brzina koju tada dostiže klizač brzine čitača ekrana, u rečima u minuti, na primer „50% (do 350 reči/min)”.
 
 U NVDA-u nivo intonacije određuje NVDA klizač Modulacija u podešavanjima glasa: 50 je prirodna melodija, 0 monoton govor, a na 100 svaki pokret je dvostruk. Intonacija iz konfiguratora se tada ne koristi. Ubrzanje se u NVDA-u ne koristi; veće brzine dostižu se NVDA opcijom Povećanje brzine (Rate Boost).
 
@@ -536,25 +540,30 @@ Konfigurator je na hrvatskom, srpskom, slovenačkom, poljskom i engleskom jeziku
 Konfigurator omogućava podešavanje:
 
 - Brzine, visine i jačine govora (brzinu i visinu NVDA klizači ubrzavaju, usporavaju, podižu i spuštaju, osim kada je uključeno prinudno korišćenje Laprdus vrednosti; pogledajte [4.1](#41-brzina-govora))
-- Intonacije i ubrzanja, za sve glasove: intonacija od 0% (monotono) preko 50% (podrazumevano, prirodni pokreti) do 100% (dvostruko veći pokreti), u SAPI5 programima (u NVDA-u je određuje NVDA klizač Modulacija); ubrzanje množi brzinu govora u SAPI5 programima (0,5x-3,0x, podrazumevano 1,0x), a u NVDA-u se ne koristi jer veće brzine daje NVDA opcija Povećanje brzine. Klizači brzine i visine za formantne glasove idu od 0,25x do 4,0x.
-- Kvaliteta glasa: veličine glave, daha, hrapavosti i svetline, kao i basa i visokih tonova, dugmetom „Kvalitet glasa...” ispod pojačanja jačine (pogledajte [4.9](#49-kvalitet-glasa))
+- Intonacije i ubrzanja, za sve glasove: intonacija od 0% (monotono) preko 50% (podrazumevano, prirodni pokreti) do 100% (dvostruko veći pokreti), u SAPI5 programima (u NVDA-u je određuje NVDA klizač Modulacija); ubrzanje množi brzinu govora u SAPI5 programima (od 0,5x na 0% do 3,0x na 100%, podrazumevano 50%, bez ubrzanja), a u NVDA-u se ne koristi jer veće brzine daje NVDA opcija Povećanje brzine. Klizači brzine i visine idu od 0,25x na 0% do 4,0x na 100%, a normalna brzina i visina, 1,0x, su na 50% (pogledajte [4.1](#41-brzina-govora)).
+- Kvaliteta glasa: veličine glave, daha, hrapavosti i svetline, kao i niskih, srednjih i visokih tonova, dugmetom „Kvalitet glasa...” ispod pojačanja jačine (pogledajte [4.9](#49-kvalitet-glasa))
 - Načina čitanja brojeva
 - Trajanja pauza i brzine sricanja
 - Sricanja slova glasovima umesto nazivima
 - Prilagođavanja korisničkih rečnika
 
-Podešavanja se čuvaju u korisničkoj fascikli `%APPDATA%\Laprdus`. Programi koji koriste SAPI5 koriste ih sva. NVDA dodatak iz njih uzima brzinu, visinu i jačinu sa prekidačima za njihovo prinudno korišćenje, čitanje emodžija i korisničke rečnike; kvalitet glasa, bas i visoki tonovi, pojačanje jačine, čitanje brojeva, pauze, brzina sricanja i sricanje glasovima su NVDA sopstvena podešavanja glasa (pogledajte [3.3](#33-nvda-podešavanja)).
+Svi klizači konfiguratora osim pauza prikazuju procenat, a čitač ekrana izgovara isti taj procenat (pogledajte [4.1](#41-brzina-govora)); pauze prikazuju milisekunde. Strelice pomeraju klizač za 1% (pauze za 10 ms), a tasteri Page Up i Page Down za 10% (pauze za 200 ms).
+
+Podešavanja se čuvaju u korisničkoj fascikli `%APPDATA%\Laprdus`. Programi koji koriste SAPI5 koriste ih sva. NVDA dodatak iz njih uzima brzinu, visinu i jačinu sa prekidačima za njihovo prinudno korišćenje, čitanje emodžija i korisničke rečnike; kvalitet glasa, niski, srednji i visoki tonovi, pojačanje jačine, čitanje brojeva, pauze, brzina sricanja i sricanje glasovima su NVDA sopstvena podešavanja glasa (pogledajte [3.3](#33-nvda-podešavanja)).
 
 ### 4.9 Kvalitet glasa
 
-Četiri podešavanja kvaliteta glasa slede model glasovnih parametara klasičnih formantnih sintetizatora: veličina glave, dah, hrapavost i svetlina. U NVDA to su NVDA sopstvena podešavanja glasa: klizači Veličina glave, Dah, Hrapavost i Svetlina u NVDA podešavanjima glasa, iza jačine, i u krugu govornih podešavanja (Control + NVDA taster + strelice), svako od 0 do 100, a 50 je glas kakav jeste; NVDA ih pamti kao i ostala svoja podešavanja. Laprdus konfigurator ima ista četiri iza dugmeta „Kvalitet glasa...”, ali te vrednosti važe samo za SAPI5 (u datoteci `settings.json` zapisana su kao `speech.head_size`, `speech.breathiness`, `speech.roughness` i `speech.brightness`), kao i njegova podešavanja infleksije. Iza njih, isto u NVDA podešavanjima glasa, u krugu govornih podešavanja i u dijalogu konfiguratora, dolaze još dva podešavanja: Bas i Visoki tonovi (`speech.bass` i `speech.treble`), takođe od 0 do 100, a 50 je zvuk kakav jeste.
+Četiri podešavanja kvaliteta glasa slede model glasovnih parametara klasičnih formantnih sintetizatora: veličina glave, dah, hrapavost i svetlina. U NVDA to su NVDA sopstvena podešavanja glasa: klizači Veličina glave, Dah, Hrapavost i Svetlina u NVDA podešavanjima glasa, iza jačine, i u krugu govornih podešavanja (Control + NVDA taster + strelice), svako od 0 do 100, a 50 je glas kakav jeste; NVDA ih pamti kao i ostala svoja podešavanja. Laprdus konfigurator ima ista četiri iza dugmeta „Kvalitet glasa...”, ali te vrednosti važe samo za SAPI5 (u datoteci `settings.json` zapisana su kao `speech.head_size`, `speech.breathiness`, `speech.roughness` i `speech.brightness`), kao i njegova podešavanja infleksije. Iza njih, isto u NVDA podešavanjima glasa, u krugu govornih podešavanja i u dijalogu konfiguratora, dolaze još tri podešavanja: Niski tonovi, Srednji tonovi i Visoki tonovi (`speech.bass`, `speech.mid` i `speech.treble`), takođe od 0 do 100, a 50 je zvuk kakav jeste.
 
 - **Veličina glave** – dužina govornog trakta: 0 je 40 % duži (svaki formant ×0,7, glas diva), 100 je 30 % kraći (×1,4, dečji glas). Deluje na sve glasove.
 - **Dah** – dah u glasu: 0 je napet, tvrd glas bez daha, 50 glas kakav jeste; iznad 50 u glasu je sve više daha, a 100 je šapat, samo dah bez zvučnosti. Deluje na formantne glasove (Zvonko, Stojan, Mirsad i pevajući glasovi).
 - **Hrapavost** – nepravilnosti visine i jačine od titraja do titraja (jitter i shimmer): 0 ih nema, a ni visina ne koleba (potpuno miran glas), 50 je glas kakav jeste; iznad 50 svaki drugi titraj glasa dolazi ranije i slabiji je, promuklost koja raste do 100. Deluje na formantne glasove.
 - **Svetlina** – boja tona: 0 je tamno i prigušeno, 100 oštro i svetlo. Deluje na sve glasove kroz nagib celog zvuka oko 1,5 kHz (na formantne i kroz izvor glasa), pa niže vrednosti ublažavaju i glasove kao što su s i š.
-- **Bas** – niske frekvencije, ispod 200 Hz: 0 ih utišava za 12 dB, 100 ih pojačava za 12 dB, a 50 ostavlja zvuk tačno onakvim kakav jeste. Deluje na sve glasove.
-- **Visoki tonovi** – visoke frekvencije, iznad 4 kHz: 0 ih utišava za 12 dB, 100 ih pojačava za 12 dB, a 50 ostavlja zvuk tačno onakvim kakav jeste. Deluju na sve glasove. Ono što bas i visoki tonovi pojačaju ograničavač drži ispod pune jačine, pa se ništa ne odseca; Josipovi s i š već na snimcima dostižu punu jačinu, pa ih visoki tonovi pojačavaju manje od ostalih njegovih glasova.
+- **Niski tonovi** – niske frekvencije, ispod 200 Hz: 0 ih utišava za 12 dB, 100 ih pojačava za 12 dB, a 50 ostavlja zvuk tačno onakvim kakav jeste. Deluju na sve glasove.
+- **Srednji tonovi** – srednje frekvencije, oko 1 kHz (od 500 Hz do 2 kHz): 0 ih utišava za 12 dB, 100 ih pojačava za 12 dB, a 50 ostavlja zvuk tačno onakvim kakav jeste. Deluju na sve glasove.
+- **Visoki tonovi** – visoke frekvencije, iznad 4 kHz: 0 ih utišava za 12 dB, 100 ih pojačava za 12 dB, a 50 ostavlja zvuk tačno onakvim kakav jeste. Deluju na sve glasove.
+
+Ono što niski, srednji i visoki tonovi pojačaju ograničavač drži ispod pune jačine, pa se ništa ne odseca. Zato se na punoj jačini pojačani tonovi čuju slabije nego na manjoj jačini, najviše srednji, u kojima je najglasniji deo govora: Zvonkovi srednji tonovi na 100 na punoj jačini glasniji su za oko 4 dB, a na jačini od 25% za 9 do 12 dB. Josipovi s i š već na snimcima dostižu punu jačinu, pa ih visoki tonovi pojačavaju manje od ostalih njegovih glasova.
 
 ---
 

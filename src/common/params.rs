@@ -166,24 +166,67 @@ pub const BRIGHTNESS_SHARP_HZ: f32 = 1500.0;
 pub const BRIGHTNESS_SHARP_GAIN: f32 = 3.0;
 pub const BRIGHTNESS_DULL_HZ: f32 = 800.0;
 
-// Bass and treble (the maintainer's request of 2026-12-01): 0-100 like the
-// voice quality settings, 50 leaves the sound exactly as it is; a low shelf at
-// BASS_SHELF_HZ and a high shelf at TREBLE_SHELF_HZ (the Audio EQ Cookbook's,
-// slope 1, half the gain at the corner) from -TONE_SHELF_DB at 0 to
+// Bass, midrange and treble (the maintainer's requests of 2026-12-01 and
+// 2026-12-02): 0-100 like the voice quality settings, 50 leaves the sound
+// exactly as it is; a low shelf at BASS_SHELF_HZ, a peak at MID_PEAK_HZ and a
+// high shelf at TREBLE_SHELF_HZ (the Audio EQ Cookbook's; the shelves with the
+// slope 1, half the gain at the corner; the peak MID_BANDWIDTH_OCTAVES wide,
+// half the gain at 500 Hz and 2 kHz) from -TONE_SHELF_DB at 0 to
 // +TONE_SHELF_DB at 100, on the whole output of every voice
-// (`audio::tone::shape_tone`).
+// (`audio::tone::shape_tone`). 1 kHz lies geometrically between the corners of
+// the two shelves.
 pub const BASS_SHELF_HZ: f32 = 200.0;
+pub const MID_PEAK_HZ: f32 = 1000.0;
+pub const MID_BANDWIDTH_OCTAVES: f32 = 2.0;
 pub const TREBLE_SHELF_HZ: f32 = 4000.0;
 pub const TONE_SHELF_DB: f32 = 12.0;
 
-/// The gain of a bass or treble setting in dB: -12 at 0, 0 at 50, +12 at
-/// 100.
+/// The gain of a bass, midrange or treble setting in dB: -12 at 0, 0 at 50,
+/// +12 at 100.
 pub fn tone_db(value: i32) -> f32 {
     (quality(value) - VOICE_QUALITY_DEFAULT) as f32 / (VOICE_QUALITY_MAX - VOICE_QUALITY_DEFAULT) as f32 * TONE_SHELF_DB
 }
 
 fn quality(value: i32) -> i32 {
     value.clamp(VOICE_QUALITY_MIN, VOICE_QUALITY_MAX)
+}
+
+// The slider scale (the maintainer's request of 2026-12-02): every slider of a
+// settings screen is a position of 0-100 %, shown and announced as such, and a
+// multiplier setting (rate, pitch, acceleration) is 1.0 at 50 %, its lowest at
+// 0 % and its highest at 100 %. The scale is geometric on each half, so equal
+// steps are equal ratios (0.25-4.0: x1.149 a step of 5 %). The settings are
+// stored as multipliers; only the screens use positions. Mirrored by
+// `SettingFormat` on Android and `VoiceCatalog.sliderValue()` on Apple: change
+// them together.
+pub const SLIDER_MIDDLE: f32 = 50.0;
+pub const SLIDER_MAX: f32 = 100.0;
+
+/// The multiplier at a slider position of 0-100, for a range `min`-`max`
+/// around 1.0 (`min` < 1 < `max`): `min` at 0, 1.0 at 50, `max` at 100.
+pub fn slider_value(position: f32, min: f32, max: f32) -> f32 {
+    let p = if position.is_finite() { position.clamp(0.0, SLIDER_MAX) } else { SLIDER_MIDDLE };
+    let value = if p < SLIDER_MIDDLE {
+        min.powf((SLIDER_MIDDLE - p) / SLIDER_MIDDLE)
+    } else {
+        max.powf((p - SLIDER_MIDDLE) / SLIDER_MIDDLE)
+    };
+    value.clamp(min, max)
+}
+
+/// The slider position of 0-100 of a multiplier, the inverse of
+/// [`slider_value`].
+pub fn slider_position(value: f32, min: f32, max: f32) -> f32 {
+    if !value.is_finite() {
+        return SLIDER_MIDDLE;
+    }
+    let value = value.clamp(min, max);
+    let p = if value < 1.0 {
+        SLIDER_MIDDLE - SLIDER_MIDDLE * value.ln() / min.ln()
+    } else {
+        SLIDER_MIDDLE + SLIDER_MIDDLE * value.ln() / max.ln()
+    };
+    p.clamp(0.0, SLIDER_MAX)
 }
 
 /// Factor every formant frequency is multiplied by for a head size setting:
@@ -270,6 +313,9 @@ pub struct VoiceParams {
     pub brightness: i32,
     /// Low frequencies, 0-100: a shelf below 200 Hz from -12 to +12 dB.
     pub bass: i32,
+    /// Middle frequencies, 0-100: a peak at 1 kHz (500 Hz to 2 kHz) from -12
+    /// to +12 dB.
+    pub mid: i32,
     /// High frequencies, 0-100: a shelf above 4 kHz from -12 to +12 dB.
     pub treble: i32,
 }
@@ -294,6 +340,7 @@ impl Default for VoiceParams {
             roughness: VOICE_QUALITY_DEFAULT,
             brightness: VOICE_QUALITY_DEFAULT,
             bass: VOICE_QUALITY_DEFAULT,
+            mid: VOICE_QUALITY_DEFAULT,
             treble: VOICE_QUALITY_DEFAULT,
         }
     }
@@ -320,6 +367,7 @@ impl VoiceParams {
             &mut self.roughness,
             &mut self.brightness,
             &mut self.bass,
+            &mut self.mid,
             &mut self.treble,
         ] {
             *value = quality(*value);
@@ -332,5 +380,47 @@ impl VoiceParams {
     pub fn effective_speed(&self) -> f32 {
         let s = self.speed * self.acceleration;
         if s.is_finite() { s.clamp(FORMANT_SPEED_MIN, FORMANT_EFFECTIVE_SPEED_MAX) } else { 1.0 }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_slider_scale_has_its_ends_and_its_middle() {
+        for (min, max) in [(FORMANT_SPEED_MIN, FORMANT_SPEED_MAX), (0.5, 2.0), (ACCELERATION_MIN, ACCELERATION_MAX)] {
+            assert_eq!(slider_value(0.0, min, max), min);
+            assert_eq!(slider_value(50.0, min, max), 1.0);
+            assert!((slider_value(100.0, min, max) - max).abs() < 1e-6);
+            assert_eq!(slider_position(min, min, max), 0.0);
+            assert_eq!(slider_position(1.0, min, max), 50.0);
+            assert!((slider_position(max, min, max) - 100.0).abs() < 1e-4);
+            // Out of range and non-finite values
+            assert_eq!(slider_value(-5.0, min, max), min);
+            assert!((slider_value(150.0, min, max) - max).abs() < 1e-6);
+            assert_eq!(slider_value(f32::NAN, min, max), 1.0);
+            assert_eq!(slider_position(f32::NAN, min, max), 50.0);
+            assert_eq!(slider_position(0.01, min, max), 0.0);
+            assert!((slider_position(9.0, min, max) - 100.0).abs() < 1e-4);
+            // Every position of 5 % comes back as itself
+            for step in 0..=20 {
+                let position = step as f32 * 5.0;
+                let back = slider_position(slider_value(position, min, max), min, max);
+                assert!((back - position).abs() < 1e-3, "{min}-{max}: {position} came back as {back}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_slider_scale_is_geometric() {
+        // 0.25-4.0: 2.0 is three quarters, 0.5 a quarter; a 5 % step is x1.149
+        assert!((slider_value(75.0, 0.25, 4.0) - 2.0).abs() < 1e-5);
+        assert!((slider_value(25.0, 0.25, 4.0) - 0.5).abs() < 1e-6);
+        assert!((slider_value(55.0, 0.25, 4.0) - 1.148_698).abs() < 1e-5);
+        assert!((slider_position(1.5, 0.25, 4.0) - 64.624).abs() < 1e-2);
+        // 0.5-3.0, uneven: each half has its own ratio
+        assert!((slider_value(25.0, 0.5, 3.0) - 0.5f32.sqrt()).abs() < 1e-6);
+        assert!((slider_value(75.0, 0.5, 3.0) - 3.0f32.sqrt()).abs() < 1e-5);
     }
 }

@@ -140,18 +140,18 @@ struct SettingsView: View {
         Section("Speech") {
             SliderRow(
                 title: String(localized: "Speech rate"),
-                value: $settings.speed,
-                range: speedPitchRange,
-                step: isFormantVoice ? 0.05 : 0.1,
-                format: formatMultiplier,
+                value: scale($settings.speed, speedPitchRange),
+                range: 0...100,
+                step: 5,
+                format: percent,
                 restoreLabel: String(localized: "Restore default speech rate"),
                 restore: { settings.speed = 1.0 }
             )
             SliderRow(
                 title: String(localized: "Acceleration"),
-                value: $settings.acceleration,
-                range: SettingsSnapshot.accelerationRange,
-                step: 0.1,
+                value: scale($settings.acceleration, SettingsSnapshot.accelerationRange),
+                range: 0...100,
+                step: 5,
                 format: formatAcceleration,
                 subtitle: String(localized: "Multiplies the speech rate, so the top of the rate range reaches a higher or lower rate"),
                 restoreLabel: String(localized: "Restore default acceleration"),
@@ -159,10 +159,10 @@ struct SettingsView: View {
             )
             SliderRow(
                 title: String(localized: "Speech pitch"),
-                value: $settings.pitch,
-                range: speedPitchRange,
-                step: isFormantVoice ? 0.05 : 0.1,
-                format: formatMultiplier,
+                value: scale($settings.pitch, speedPitchRange),
+                range: 0...100,
+                step: 5,
+                format: percent,
                 restoreLabel: String(localized: "Restore default speech pitch"),
                 restore: { settings.pitch = 1.0 }
             )
@@ -171,7 +171,7 @@ struct SettingsView: View {
                 value: $settings.inflectionLevel,
                 range: 0.0...1.0,
                 step: 0.05,
-                format: { "\(Int(($0 * 100).rounded()))%" },
+                format: { percent($0 * 100) },
                 subtitle: String(localized: "Size of the pitch movements: 0% is a monotone, 50% the natural movements, 100% the maximum"),
                 restoreLabel: String(localized: "Restore default inflection"),
                 restore: { settings.inflectionLevel = SettingsSnapshot.defaultInflectionLevel }
@@ -181,7 +181,7 @@ struct SettingsView: View {
                 value: $settings.volume,
                 range: 0.0...1.0,
                 step: 0.05,
-                format: { "\(Int(($0 * 100).rounded()))%" },
+                format: { percent($0 * 100) },
                 restoreLabel: String(localized: "Restore default speech volume"),
                 restore: { settings.volume = 1.0 }
             )
@@ -193,7 +193,7 @@ struct SettingsView: View {
                 ),
                 range: 0.0...100.0,
                 step: 5,
-                format: { "\(Int($0.rounded()))%" },
+                format: percent,
                 subtitle: String(localized: "Length of the vocal tract: 0% much longer (lower formants, a giant), 50% the voice as it is, 100% much shorter (higher formants, a child)"),
                 restoreLabel: String(localized: "Restore default head size"),
                 restore: { settings.headSize = SettingsSnapshot.defaultHeadSize }
@@ -206,7 +206,7 @@ struct SettingsView: View {
                 ),
                 range: 0.0...100.0,
                 step: 5,
-                format: { "\(Int($0.rounded()))%" },
+                format: percent,
                 subtitle: String(localized: "Breath in the voice: 0% a pressed, hard voice, 50% the voice as it is, 100% a whisper (formant voices)"),
                 restoreLabel: String(localized: "Restore default breathiness"),
                 restore: { settings.breathiness = SettingsSnapshot.defaultBreathiness }
@@ -219,7 +219,7 @@ struct SettingsView: View {
                 ),
                 range: 0.0...100.0,
                 step: 5,
-                format: { "\(Int($0.rounded()))%" },
+                format: percent,
                 subtitle: String(localized: "Roughness of the voice: 0% perfectly steady, 50% the voice as it is, above 50% a rasp that grows up to 100% (formant voices)"),
                 restoreLabel: String(localized: "Restore default roughness"),
                 restore: { settings.roughness = SettingsSnapshot.defaultRoughness }
@@ -232,7 +232,7 @@ struct SettingsView: View {
                 ),
                 range: 0.0...100.0,
                 step: 5,
-                format: { "\(Int($0.rounded()))%" },
+                format: percent,
                 subtitle: String(localized: "Tone of the voice: 0% dull, 50% the voice as it is, 100% sharp; lower values also soften sounds such as s and š"),
                 restoreLabel: String(localized: "Restore default brightness"),
                 restore: { settings.brightness = SettingsSnapshot.defaultBrightness }
@@ -245,10 +245,23 @@ struct SettingsView: View {
                 ),
                 range: 0.0...100.0,
                 step: 5,
-                format: { "\(Int($0.rounded()))%" },
+                format: percent,
                 subtitle: String(localized: "Low tones, below 200 Hz: 0% 12 dB weaker, 50% the sound as it is, 100% 12 dB stronger"),
                 restoreLabel: String(localized: "Restore default bass"),
                 restore: { settings.bass = SettingsSnapshot.defaultBass }
+            )
+            SliderRow(
+                title: String(localized: "Midrange"),
+                value: Binding(
+                    get: { Float(settings.mid) },
+                    set: { settings.mid = Int($0.rounded()) }
+                ),
+                range: 0.0...100.0,
+                step: 5,
+                format: percent,
+                subtitle: String(localized: "Middle tones, around 1 kHz (500 Hz to 2 kHz): 0% 12 dB weaker, 50% the sound as it is, 100% 12 dB stronger"),
+                restoreLabel: String(localized: "Restore default midrange"),
+                restore: { settings.mid = SettingsSnapshot.defaultMid }
             )
             SliderRow(
                 title: String(localized: "Treble"),
@@ -258,7 +271,7 @@ struct SettingsView: View {
                 ),
                 range: 0.0...100.0,
                 step: 5,
-                format: { "\(Int($0.rounded()))%" },
+                format: percent,
                 subtitle: String(localized: "High tones, above 4 kHz: 0% 12 dB weaker, 50% the sound as it is, 100% 12 dB stronger"),
                 restoreLabel: String(localized: "Restore default treble"),
                 restore: { settings.treble = SettingsSnapshot.defaultTreble }
@@ -274,28 +287,43 @@ struct SettingsView: View {
             Button("Restore default roughness") { settings.roughness = SettingsSnapshot.defaultRoughness }
             Button("Restore default brightness") { settings.brightness = SettingsSnapshot.defaultBrightness }
             Button("Restore default bass") { settings.bass = SettingsSnapshot.defaultBass }
+            Button("Restore default midrange") { settings.mid = SettingsSnapshot.defaultMid }
             Button("Restore default treble") { settings.treble = SettingsSnapshot.defaultTreble }
         }
     }
 
-    /// "1.5x", or "0.25x" where one decimal would round the value away.
-    private func formatMultiplier(_ value: Float) -> String {
-        let hundredths = Int((value * 100).rounded())
-        return String(format: hundredths % 10 == 0 ? "%.1fx" : "%.2fx", value)
+    /// A multiplier setting (rate, pitch, acceleration) as the position of
+    /// its slider, 0-100 %, 50 % its normal 1.0 (`VoiceCatalog.sliderValue`):
+    /// the slider shows and VoiceOver says a percentage, never "1.5x" (the
+    /// maintainer's request of 2026-12-02). A position the slider sets is
+    /// written as its multiplier; one left alone keeps the setting as it is.
+    private func scale(_ setting: Binding<Float>, _ range: ClosedRange<Float>) -> Binding<Float> {
+        Binding(
+            get: { VoiceCatalog.sliderPosition(value: setting.wrappedValue, range: range) },
+            set: { setting.wrappedValue = VoiceCatalog.sliderValue(position: $0, range: range) }
+        )
     }
 
-    /// "1.5x (up to 525 WPM)": the multiplier and the rate the top of an
-    /// app's rate range (2.0x, which scales the Laprdus rate; the Laprdus
-    /// rate alone when it is forced) then reaches with the selected voice,
-    /// up to the fastest rate the voice renders.
-    private func formatAcceleration(_ value: Float) -> String {
+    /// "50%", or "50 %" in Croatian and Slovenian (CLDR), as Android and the
+    /// Windows Configurator write it.
+    private func percent(_ value: Float) -> String {
+        let whole = Int(value.rounded())
+        return String(localized: "\(whole)%", comment: "A slider's value in percent")
+    }
+
+    /// "50% (up to 350 WPM)": the acceleration's position and the rate the
+    /// top of an app's rate range (2.0x, which scales the Laprdus rate; the
+    /// Laprdus rate alone when it is forced) then reaches with the selected
+    /// voice, up to the fastest rate the voice renders.
+    private func formatAcceleration(_ position: Float) -> String {
+        let value = VoiceCatalog.sliderValue(position: position, range: SettingsSnapshot.accelerationRange)
         let nominal = VoiceCatalog.voice(withID: settings.defaultVoice)?.nominalWordsPerMinute ?? 0
         let rate = settings.forceSpeed
             ? settings.speed
             : min(max(2.0 * settings.speed, speedPitchRange.lowerBound), speedPitchRange.upperBound)
         let fastest: Float = isFormantVoice ? 8.0 : 4.0
         let top = Int((nominal * min(rate * value, fastest)).rounded())
-        return String(localized: "\(String(format: "%.1fx", value)) (up to \(top) WPM)")
+        return String(localized: "\(percent(position)) (up to \(top) WPM)")
     }
 
     // MARK: Application overrides
@@ -357,20 +385,41 @@ struct SettingsView: View {
 
     private var pausesSection: some View {
         Section("Reading Pauses") {
-            PauseSliderRow(
+            SliderRow(
                 title: String(localized: "Pause after sentences"),
+                value: milliseconds($settings.sentencePause),
+                range: 0...2000,
+                // 50 ms steps keep end-to-end VoiceOver adjustment to 40
+                // increments instead of 200.
+                step: 50,
+                format: formatMilliseconds,
                 subtitle: String(localized: "Duration of silence after periods, exclamation marks, and question marks"),
-                value: $settings.sentencePause
+                restoreLabel: String(localized: "Restore default pause after sentences"),
+                restore: { settings.sentencePause = SettingsSnapshot.defaultPause }
             )
-            PauseSliderRow(
+            SliderRow(
                 title: String(localized: "Pause after commas"),
+                value: milliseconds($settings.commaPause),
+                range: 0...2000,
+                // 50 ms steps keep end-to-end VoiceOver adjustment to 40
+                // increments instead of 200.
+                step: 50,
+                format: formatMilliseconds,
                 subtitle: String(localized: "Duration of silence after commas for natural breathing rhythm"),
-                value: $settings.commaPause
+                restoreLabel: String(localized: "Restore default pause after commas"),
+                restore: { settings.commaPause = SettingsSnapshot.defaultPause }
             )
-            PauseSliderRow(
+            SliderRow(
                 title: String(localized: "Pause at new lines"),
+                value: milliseconds($settings.newlinePause),
+                range: 0...2000,
+                // 50 ms steps keep end-to-end VoiceOver adjustment to 40
+                // increments instead of 200.
+                step: 50,
+                format: formatMilliseconds,
                 subtitle: String(localized: "Duration of silence when moving to a new line or paragraph"),
-                value: $settings.newlinePause
+                restoreLabel: String(localized: "Restore default pause at new lines"),
+                restore: { settings.newlinePause = SettingsSnapshot.defaultPause }
             )
             SliderRow(
                 title: String(localized: "Spelling speed"),
@@ -380,14 +429,31 @@ struct SettingsView: View {
                 ),
                 range: 0.0...100.0,
                 step: 5,
-                format: { "\(Int($0.rounded()))%" },
+                format: percent,
                 subtitle: String(localized: "Lower values add longer pauses after each character. Characters always use the normal speech rate. 100% adds no extra pause; default 50%."),
                 restoreLabel: String(localized: "Restore default spelling speed"),
                 restore: { settings.spellingSpeed = SettingsSnapshot.defaultSpellingSpeed }
             )
 
+            Button("Restore default pause after sentences") { settings.sentencePause = SettingsSnapshot.defaultPause }
+            Button("Restore default pause after commas") { settings.commaPause = SettingsSnapshot.defaultPause }
+            Button("Restore default pause at new lines") { settings.newlinePause = SettingsSnapshot.defaultPause }
             Button("Restore default spelling speed") { settings.spellingSpeed = SettingsSnapshot.defaultSpellingSpeed }
         }
+    }
+
+    /// A pause in whole milliseconds as a slider value.
+    private func milliseconds(_ setting: Binding<Int>) -> Binding<Float> {
+        Binding(
+            get: { Float(setting.wrappedValue) },
+            set: { setting.wrappedValue = Int($0.rounded()) }
+        )
+    }
+
+    /// "100 ms".
+    private func formatMilliseconds(_ value: Float) -> String {
+        let whole = Int(value.rounded())
+        return String(localized: "\(whole) ms")
     }
 
     // MARK: Dictionaries
@@ -506,32 +572,6 @@ private struct SliderRow: View {
                 // Reaching the per-setting reset without leaving the slider
                 // saves a trip to the button at the end of the section.
                 .accessibilityAction(named: Text(restoreLabel), restore)
-        }
-    }
-}
-
-/// Same layout; the subtitle is a VoiceOver hint rather than a separate
-/// element, so this row is also a single stop.
-private struct PauseSliderRow: View {
-    let title: String
-    let subtitle: String
-    @Binding var value: Int
-
-    var body: some View {
-        SliderRowLayout(title: title, value: String(localized: "\(value) ms"), subtitle: subtitle) {
-            Slider(
-                value: Binding(
-                    get: { Double(value) },
-                    set: { value = Int($0.rounded()) }
-                ),
-                in: 0...2000,
-                // 50 ms steps keep end-to-end VoiceOver adjustment to 40
-                // increments instead of 200.
-                step: 50
-            )
-            .accessibilityLabel(title)
-            .accessibilityValue("\(value) ms")
-            .accessibilityHint(subtitle)
         }
     }
 }

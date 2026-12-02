@@ -31,9 +31,11 @@ laprdus (2.0.0-1) unstable; urgency=medium
   * CLI options -I (inflection level) and -a (acceleration) for the new
     voices; Speech Dispatcher maps its pitch range onto the inflection level.
   * User accent dictionary accents.json next to the other user dictionaries.
-  * Bass and treble for every voice (CLI --bass and --treble, 0-100;
-    settings.json speech.bass and speech.treble): a shelf below 200 Hz
-    and one above 4 kHz, -12 to +12 dB, 50 leaves the sound as it is.
+  * Bass, midrange and treble for every voice (CLI --bass, --mid and
+    --treble, 0-100; settings.json speech.bass, speech.mid and
+    speech.treble): a shelf below 200 Hz, a peak around 1 kHz (500 Hz to
+    2 kHz) and a shelf above 4 kHz, -12 to +12 dB, 50 leaves the sound as
+    it is.
   * Dictionaries by language: every user and bundled dictionary may have
     a file for one language (user_sl.json, accents_hr.json,
     emoji_sl.json), used first while that language is spoken, and the

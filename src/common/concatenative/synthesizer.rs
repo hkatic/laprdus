@@ -248,10 +248,10 @@ impl ConcatSynthesizer {
             .collect();
         let boosted = params.volume_boost;
         if boosted {
-            // Bass and treble before the boost, whose limiter holds what they
-            // raise (and whose hiss hold keeps the sibilants under the vowels,
-            // as boost mode is meant to)
-            shape_tone(&mut wave, fs, params.bass, params.treble);
+            // Bass, midrange and treble before the boost, whose limiter holds
+            // what they raise (and whose hiss hold keeps the sibilants under
+            // the vowels, as boost mode is meant to)
+            shape_tone(&mut wave, fs, params.bass, params.mid, params.treble);
             boost_volume_in(&mut wave, fs, &Boost::default(), Some(&hiss));
         } else {
             if RECORDED_HISS_DB < 0.0 {
@@ -262,10 +262,11 @@ impl ConcatSynthesizer {
                 // end.
                 limit_hiss_in(&mut wave, fs as f32, RECORDED_HISS_DB, Some(&hiss));
             }
-            // Bass and treble after the hold, which would take back most of
-            // a raised treble (it holds the sibilants against the vowels),
-            // and before the limiter below, which holds what they raise
-            shape_tone(&mut wave, fs, params.bass, params.treble);
+            // Bass, midrange and treble after the hold, which would take back
+            // most of a raised treble (it holds the sibilants against the
+            // vowels), and before the limiter below, which holds what they
+            // raise
+            shape_tone(&mut wave, fs, params.bass, params.mid, params.treble);
         }
         wave.iter_mut().for_each(|x| *x *= params.volume);
         if !boosted {

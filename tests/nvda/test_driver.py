@@ -292,9 +292,10 @@ def test_voice_quality():
     def quality():
         return (e.get_head_size(), e.get_breathiness(), e.get_roughness(), e.get_brightness())
     ids = [s if isinstance(s, str) else getattr(s, "id", None) for s in synth.supportedSettings]
-    after_volume = ids[ids.index("volume") + 1:ids.index("volume") + 8]
-    check("the volume boost, the four sliders, bass and treble are NVDA settings, after the volume",
-          after_volume == ["volumeBoost", "headSize", "breathiness", "roughness", "brightness", "bass", "treble"])
+    after_volume = ids[ids.index("volume") + 1:ids.index("volume") + 9]
+    check("the volume boost, the four sliders, bass, midrange and treble are NVDA settings, after the volume",
+          after_volume == ["volumeBoost", "headSize", "breathiness", "roughness", "brightness", "bass", "mid",
+                           "treble"])
     check("then the reading settings",
           ids[ids.index("treble") + 1:] == ["letterSounds", "numbersAsDigits", "pauseAfterSentence",
                                             "pauseAfterComma", "pauseAtNewline", "spellingSpeed"])
@@ -323,16 +324,27 @@ def test_voice_quality():
           quality() == (100, 80, 70, 0))
     synth._set_voice("stojan")
     check("a voice change keeps the voice quality", quality() == (100, 80, 70, 0))
-    # Bass and treble: NVDA's own sliders, 50 the sound as it is
-    check("bass and treble start at 50", (e.get_bass(), e.get_treble()) == (50, 50))
+    # Bass, midrange and treble: NVDA's own sliders, 50 the sound as it is
+    tone = lambda: (e.get_bass(), e.get_mid(), e.get_treble())
+    check("bass, midrange and treble start at 50", tone() == (50, 50, 50))
     synth._set_bass(80)
+    synth._set_mid(130)
     synth._set_treble(-3)
-    check("bass and treble reach the engine, clamped", (e.get_bass(), e.get_treble()) == (80, 0))
+    check("bass, midrange and treble reach the engine, clamped", tone() == (80, 100, 0))
+    check("the midrange reads back", synth._get_mid() == 100)
     toned = run(synth, ["Dobar dan", IndexCommand(3)])
     synth._set_bass(50)
     synth._set_treble(50)
-    flat = run(synth, ["Dobar dan", IndexCommand(4)])
-    check("bass and treble change the rendered speech", len(toned) == 1 and len(flat) == 1 and toned != flat)
+    mid = run(synth, ["Dobar dan", IndexCommand(4)])
+    synth._set_mid(50)
+    flat = run(synth, ["Dobar dan", IndexCommand(5)])
+    check("bass, midrange and treble change the rendered speech",
+          len(toned) == 1 and len(flat) == 1 and toned != flat)
+    check("the midrange alone changes the rendered speech", len(mid) == 1 and mid != flat)
+    synth._set_mid(70)
+    synth._set_voice("djedo")
+    check("a voice change keeps the midrange", tone() == (50, 70, 50))
+    synth._set_mid(50)
     synth.terminate()
 
 

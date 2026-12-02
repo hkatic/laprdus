@@ -48,7 +48,7 @@ msgid ""
 "- Vlado is removed (his recordings were of poor quality): a saved Vlado is now Josip, and Đedo is now made of Josip's recordings\n"
 "- Ten singing voices: Orguljaš, Dalmacija Klapa, Trubač, Harmonikaš, Sevdalija, Sazlija, Lika Velebit, Solunac, Sarajevo Bembaša and Bećarac\n"
 "- NVDA's Inflection slider controls the sentence melody of every voice, and an accent dictionary (accents.json) to correct the stress of a word\n"
-"- Voice quality: head size, breathiness, roughness and brightness (0-100, 50 = the voice as it is), after the voice-parameter model of a classic formant synthesizer, as sliders in NVDA's voice settings and the synth settings ring, with Bass, Treble and a Volume boost check box\n"
+"- Voice quality: head size, breathiness, roughness and brightness (0-100, 50 = the voice as it is), after the voice-parameter model of a classic formant synthesizer, as sliders in NVDA's voice settings and the synth settings ring, with Bass, Midrange, Treble and a Volume boost check box\n"
 "- The reading settings are NVDA's own voice settings, taken once from the Laprdus Configurator: letters spelled by their sounds (b, c, d; on by default), numbers digit by digit, the pauses after a sentence, after a comma and at a new line, and the spelling speed; capital letters are spelled at NVDA's capital pitch change, as with NVDA's other synthesizers\n"
 "- Your pronunciation, spelling, emoji and accent dictionaries can have a file for one language (user_sl.json, accents_hr.json), and your entries come before the bundled ones\n"
 "- The add-on, its user guide and the Laprdus Configurator are available in English, Croatian, Serbian and Slovenian: all follow NVDA's language\n"
@@ -61,7 +61,7 @@ msgstr ""
 "- Usunięto głos Vlado (jego nagrania były słabej jakości): zapisany Vlado jest teraz Josipem, a Đedo powstaje teraz z nagrań Josipa\n"
 "- Dziesięć głosów śpiewających: Orguljaš, Dalmacija Klapa, Trubač, Harmonikaš, Sevdalija, Sazlija, Lika Velebit, Solunac, Sarajevo Bembaša i Bećarac\n"
 "- Suwak Modulacja w NVDA steruje melodią zdania każdego głosu, a słownik akcentów (accents.json) pozwala poprawić akcent wyrazu\n"
-"- Jakość głosu: rozmiar głowy, oddech, chropowatość i jasność (0–100, 50 = głos bez zmian), na wzór modelu parametrów głosu klasycznego syntezatora formantowego, jako suwaki w ustawieniach głosu NVDA i w pierścieniu ustawień syntezatora, wraz z tonami niskimi, tonami wysokimi i polem wyboru Wzmocnienie głośności\n"
+"- Jakość głosu: rozmiar głowy, oddech, chropowatość i jasność (0–100, 50 = głos bez zmian), na wzór modelu parametrów głosu klasycznego syntezatora formantowego, jako suwaki w ustawieniach głosu NVDA i w pierścieniu ustawień syntezatora, wraz z tonami niskimi, średnimi i wysokimi oraz polem wyboru Wzmocnienie głośności\n"
 "- Ustawienia czytania są własnymi ustawieniami głosu NVDA, przejętymi jednorazowo z Konfiguratora Laprdus: literowanie liter ich dźwiękami (b, c, d; domyślnie włączone), czytanie liczb cyfra po cyfrze, pauzy po zdaniu, po przecinku i po wierszu oraz szybkość literowania; wielkie litery są literowane z podwyższeniem wysokości, którego NVDA używa dla wielkich liter, jak w innych syntezatorach NVDA\n"
 "- Twoje słowniki wymowy, literowania, emoji i akcentów mogą mieć plik dla jednego języka (user_sl.json, accents_hr.json), a twoje wpisy mają pierwszeństwo przed wbudowanymi\n"
 "- Dodatek, jego podręcznik użytkownika i Konfigurator Laprdus są dostępne po angielsku, chorwacku, serbsku i słoweńsku: wszystkie korzystają z języka NVDA\n"
@@ -150,6 +150,11 @@ msgstr "Tony niskie"
 #. Translators: Label for the bass setting in the synth settings ring
 msgid "Bass"
 msgstr "Tony niskie"
+
+#. Translators: Label for the midrange setting (the middle frequencies, around 1 kHz) in NVDA's voice settings
+#. Translators: Label for the midrange setting in the synth settings ring
+msgid "Midrange"
+msgstr "Tony średnie"
 
 #. Translators: Label for the treble setting (the high frequencies, above 4 kHz) in NVDA's voice settings
 msgid "Treble"
