@@ -22,6 +22,7 @@ const NO_DATA: &str = "/nonexistent/laprdus-data";
 
 /// `LaprdusSpellingMode` and `LaprdusNumberMode` of the header.
 const LAPRDUS_SPELLING_LETTER_NAMES: c_int = 0;
+const LAPRDUS_SPELLING_LETTER_SOUNDS: c_int = 1;
 const LAPRDUS_NUMBER_MODE_WHOLE: c_int = 0;
 
 /// The directory of `Josip.bin`.
@@ -888,6 +889,48 @@ fn spelling_mode_works_with_formant_voices() {
         assert!(!samples.is_null());
         laprdus_free_buffer(samples);
     }
+}
+
+/// Polish is spelled by the names of its letters in both spelling modes, so
+/// the settings screens ask which languages may be spelled by their sounds
+#[test]
+fn only_a_phonemic_spelling_is_spelled_by_sounds() {
+    let spells_by_sound = |tag: Option<&str>| {
+        let tag = tag.map(c);
+        // SAFETY: a C string or NULL.
+        unsafe { laprdus_language_spells_by_sound(tag.as_ref().map_or(null(), |tag| tag.as_ptr())) }
+    };
+    for tag in ["hr", "sr-Latn-RS", "bs_BA", "sl", "Slovenian"] {
+        assert_eq!(spells_by_sound(Some(tag)), 1, "{tag}");
+    }
+    for tag in ["pl", "pl-PL", "pol", "polski"] {
+        assert_eq!(spells_by_sound(Some(tag)), 0, "{tag}");
+    }
+    for tag in [None, Some(""), Some("en"), Some("klingon")] {
+        assert_eq!(spells_by_sound(tag), LAPRDUS_ERROR_INVALID_PARAMETER, "{tag:?}");
+    }
+
+    // In Polish a letter spelled by its sound is its name, as by names
+    let spell = |language: &CStr, mode: c_int| {
+        let engine = Engine::formant("zvonko");
+        let mut samples = null_mut();
+        let mut format = LaprdusAudioFormat { sample_rate: 0, bits_per_sample: 0, channels: 0 };
+        // SAFETY: a live handle, C strings and two valid out pointers; the
+        // buffer is copied and freed once.
+        unsafe {
+            assert_eq!(laprdus_set_language(engine.0, language.as_ptr()), LAPRDUS_OK);
+            assert_eq!(laprdus_set_spelling_mode(engine.0, mode), LAPRDUS_OK);
+            let count = laprdus_synthesize_spelled(engine.0, c"z".as_ptr(), &mut samples, &mut format);
+            assert!(count > 0);
+            let audio = std::slice::from_raw_parts(samples, count as usize).to_vec();
+            laprdus_free_buffer(samples);
+            // The mode set is kept, whatever the language does with it
+            assert_eq!(laprdus_get_spelling_mode(engine.0), mode);
+            audio
+        }
+    };
+    assert_eq!(spell(c"pl", LAPRDUS_SPELLING_LETTER_SOUNDS), spell(c"pl", LAPRDUS_SPELLING_LETTER_NAMES));
+    assert_ne!(spell(c"hr", LAPRDUS_SPELLING_LETTER_SOUNDS), spell(c"hr", LAPRDUS_SPELLING_LETTER_NAMES));
 }
 
 /// A host may leave the final silence of spelled text out and get its length

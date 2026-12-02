@@ -46,6 +46,15 @@ impl Language {
         ["Hrvatski", "Srpski", "Bosanski", "Slovenščina", "Polski"][self as usize]
     }
 
+    /// Whether the letters of the language may be spelled by their sounds:
+    /// Croatian, Serbian, Bosnian and Slovenian, whose spelling is phonemic.
+    /// Polish is spelled by the names of its letters in every spelling mode,
+    /// and the settings screens hide the switch while it is the language
+    /// chosen.
+    pub fn spells_by_sound(self) -> bool {
+        crate::languages::rules(self).letter_sounds()
+    }
+
     /// Parses a language tag or name in any case: "hr", "hr-HR", "hr_HR",
     /// "hrv", "sr-Latn-RS", "sr-Cyrl", "srp", "bs", "bos", "sl", "sl-SI",
     /// "slv", "pl", "pl-PL", "pol", "Croatian", "hrvatski", "Slovenian",

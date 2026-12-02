@@ -11,9 +11,41 @@ Testers are named by role only.
 
 ## Open
 
-None.
+### I-20 Polish: softening before i where Polish has none
+
+- **Where:** Polish, every voice
+- **Reported:** the Polish tester, 2026-12-02 (the softening before i "has exceptions: zip stays zip, it does not become źip")
+- **Was:** si, zi, ci, ni were always soft: zip, sinus, sigma, sim, silikon, epsilon, Zimbabwe, zidentyfikowany, zintegrowany, mozilla, Zanzibar were read with ś or ź.
+- **Wanted:** the exceptions of RHVoice's Polish rules, which the tester wrote, checked against WSJP.
+
+### I-21 Polish: two letters across a prefix read as one sound
+
+- **Where:** Polish, every voice
+- **Reported:** found while porting RHVoice's Polish rules at the tester's request, 2026-12-02
+- **Was:** odznaka, nadzór, nadzwyczajny, podzespół, odzew with the affricate dz; nadżerka, odżywka, budżet with dż; nadziemny, podziębić with dź; rz as ż in zamarza, mierzi, superzdrowy, erzac; qu in quasi, aqua as k and u; faksie with a j; przyimek with a j.
+- **Wanted:** the two sounds, as RHVoice's rules and WSJP read them.
+
+### I-22 Polish: some acronyms were read as words
+
+- **Where:** Polish, every voice
+- **Reported:** the Polish tester, 2026-12-02 ("Abbreviations are read with these letter names too"), and RHVoice's Polish dictionary
+- **Was:** DNA, CIA, NGO, SSO were read as words; usb, nvda, pzu in small letters too.
+- **Wanted:** read by the letter names, with one stress on the last letter.
 
 ## Fixed, waiting for confirmation
+
+### I-19 Polish: letters were spelled by their sounds
+
+- **Where:** Polish, spelling and typing, the screen readers' capital and deletion announcements, a lone letter in running text; every platform
+- **Reported:** the Polish tester, 2026-12-02 ("Spelling in Polish goes with a vowel: we do not use our schwa. That means: be, gie, ka, fał ... z is zet.")
+- **Was:** with letters as sounds, the default, Polish letters were spelled "bə", "gə", "zə".
+- **Now:**
+  - Polish is spelled by the letter names in both spelling modes (`Rules::letter_sounds()`, false for Polish): a, ą, be, ce, ..., zet, żet, ziet, cie. The same for typed characters, NVDA's "duże B", TalkBack's "Usunięto z", and a lone letter in running text ("Plan B": be).
+  - The other four languages keep the switch; an old/new run of `golden.py` left all 68,863 of their renderings the same.
+  - The settings screens hiding the switch while Polish is chosen: TODO step 4.
+  - Tests: `polish_letters_are_named_in_both_spelling_modes` of `tests/formant.rs`, `only_a_phonemic_spelling_is_spelled_by_sounds` of the C API tests.
+- **Fixed in:** (this commit: "Polish: letters are spelled by their names in both spelling modes")
+- **To confirm:** the Polish tester, with "Spell letters by their sounds" on or off: spell or type b, g, z, w; they are be, gie, zet, wu.
 
 ### I-17 Slovenian: a spelled or typed ć or đ was its sound alone
 

@@ -31,6 +31,14 @@ impl Rules for Polish {
         words::spelled_name(character)
     }
 
+    /// Polish letters are spelled by their names, never by their sounds:
+    /// the spelling is not phonemic (ch, cz, rz, ó, the soft ci, si ...),
+    /// and "spelling in Polish goes with a vowel: be, gie, ka, fał; z is
+    /// zet" (the Polish tester, 2026-12-02).
+    fn letter_sounds(&self) -> bool {
+        false
+    }
+
     fn check_verb_entry(&self, _entry: &[char]) -> Result<(), &'static str> {
         Err("Polish has word entries only")
     }

@@ -782,6 +782,13 @@ api! {
         handle.as_ref().map_or(std::ptr::null(), |h| c_str(h.engine.language().code()))
     }
 
+    fn laprdus_language_spells_by_sound(language: *const c_char) -> i32 = LAPRDUS_ERROR_INVALID_PARAMETER => {
+        match string(language).and_then(|tag| Language::parse(&tag)) {
+            Some(language) => i32::from(language.spells_by_sound()),
+            None => LAPRDUS_ERROR_INVALID_PARAMETER,
+        }
+    }
+
     // Pronunciation dictionary
 
     fn laprdus_load_dictionary(handle: LaprdusHandle, dictionary_path: *const c_char) -> LaprdusError = LAPRDUS_ERROR_LOAD_FAILED => {

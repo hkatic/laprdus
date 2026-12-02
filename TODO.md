@@ -6,6 +6,26 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Polish: the tester's first report (2026-12-02)
+
+The Polish tester's first report on the first Polish build (I-19 to I-22), relayed by the maintainer, written in Croatian. In English: "It stresses well. Spelling in Polish goes with a vowel: we do not use our schwa: be, gie, ka, fał. z is zet. The whole alphabet: a, ą, be, ce, de, e, ę, ef, gie, ha, i, jot, ka, el, eł, em, en, eń, o, pe, ku (q), er, es, eś (ś), te, u, fał (v), wu (w), iks, igrek, zet, żet (ż), ziet (ź), cie (ć). Abbreviations are read with these letter names too. You can port the rules of RHVoice. You will need the softening before i (li, ni, zi, ti, si), which has exceptions: zip stays zip, it does not become źip." Everything goes on `lang-pl`.
+
+The maintainer's decisions of 2026-12-02:
+- Letters spelled by their sounds suit only languages spelled phonemically (Croatian, Serbian, Bosnian, Slovenian). Polish, and any such language later (English), is spelled by letter names only, and the switch is hidden while that language is the selected one. A standing rule, written into `CLAUDE.md`.
+- Port every class of RHVoice's Polish rules (`RHVoice/polish-src`, LGPL 2.1 or later; written by the tester and a colleague, so they count as the tester's specification), each checked on every SGJP form and against WSJP.
+
+In order:
+
+1. [x] The engine: no letter sounds for Polish (`Rules::letter_sounds()`, `Language::spells_by_sound()`, C API `laprdus_language_spells_by_sound()`), the tests (I-19): (this commit). `cargo test --release --workspace` passes (20 suites). An old/new run of `golden.py` against `lang-pl` at 88f0799: all 68,863 renderings of hr, sr, bs and sl the same
+2. [ ] RHVoice's classes: si and zi without softening (I-20); dz, dzi, dż and rz across a prefix, qu, x, przy- (I-21); each checked on every SGJP form
+3. [ ] Acronyms read as words, lowercase initialisms (I-22)
+4. [ ] The settings screens hide the switch while Polish is selected: NVDA, the Configurator, Android, Apple; the five NVDA manuals
+5. [ ] The standing rule in `CLAUDE.md`, `.claude/rules/spelling.md` and `polish.md`; `docs/formant.md` 4b
+6. [ ] Builds on the Mac, the iPhone and the S22; the instrumented tests on the S22
+
+Questions:
+- For the Polish tester: see "Questions waiting for an answer".
+
 ## Slovenian: ć and đ when spelled, Hrvoje and Katić (2026-12-02)
 
 The maintainer's fourth request of 2026-12-02 (I-17, I-18). It goes on `beta`, then into `dev` and `lang-pl`.

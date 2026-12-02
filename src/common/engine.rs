@@ -714,8 +714,9 @@ impl Engine {
             || user.as_deref().is_some_and(|user| is_letter_name(&letter, &user.chars().collect::<Vec<_>>(), language));
         // The letters of other alphabets (q, x and y in Croatian) are named
         // in both modes. So is w where it is foreign, but its name ends in
-        // another letter, and that follows the mode.
-        let sound_mode = self.params.spelling_mode == SpellingMode::LetterSounds;
+        // another letter, and that follows the mode. A language whose
+        // spelling is not phonemic (Polish) names every letter in both modes.
+        let sound_mode = self.params.spelling_mode == SpellingMode::LetterSounds && self.frontend.letter_sounds();
         let sounds = sound_mode && !alphabet.is_foreign(&letter);
 
         let text = if letter.is_empty() {

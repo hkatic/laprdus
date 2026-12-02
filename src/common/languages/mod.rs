@@ -56,6 +56,18 @@ pub(crate) trait Rules: Sync {
         None
     }
 
+    /// Whether the letters of the language may be spelled by their sounds
+    /// ("bə", "zə"): only where the spelling is phonemic, a letter for a
+    /// sound, as in Croatian, Serbian, Bosnian and Slovenian. A language
+    /// whose letters do not stand for one sound each (Polish; English, if it
+    /// comes) is spelled by the names of its letters whatever the spelling
+    /// mode says, and the settings screens hide the switch while it is the
+    /// language chosen (the maintainer's rule of 2026-12-02, after the Polish
+    /// tester's report: "spelling in Polish goes with a vowel: be, gie, zet").
+    fn letter_sounds(&self) -> bool {
+        true
+    }
+
     /// Marks the clauses of a text for what the front end, which sees one
     /// clause at a time, cannot see.
     fn mark_clauses(&self, _clauses: &mut [Clause]) {}
@@ -155,6 +167,12 @@ impl Frontend {
         self.rules.spelled_by_sound(letter)
     }
 
+    /// Whether the letters of the language may be spelled by their sounds
+    /// ([`Rules::letter_sounds`]); the names otherwise, in every mode.
+    pub fn letter_sounds(&self) -> bool {
+        self.rules.letter_sounds()
+    }
+
     /// Marks the clauses of a text for what the front end, which sees one
     /// clause at a time, does not see, where the language needs that.
     pub fn mark_clauses(&self, clauses: &mut [Clause]) {
@@ -184,8 +202,10 @@ impl Frontend {
 }
 
 impl crate::text::Frontend for Frontend {
+    /// A lone letter in the text is its sound only where the spelling mode
+    /// asks for it and the language allows it ([`Rules::letter_sounds`]).
     fn process(&self, text: &[char], punct: Punctuation, letter_sounds: bool) -> Utterance {
-        self.frontend.process(text, punct, letter_sounds)
+        self.frontend.process(text, punct, letter_sounds && self.rules.letter_sounds())
     }
 
     fn letter_sound(&self, letter: &[char]) -> Utterance {

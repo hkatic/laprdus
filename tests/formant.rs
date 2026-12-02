@@ -957,6 +957,42 @@ fn polish_letters_are_spelled_as_polish_letters() {
 }
 
 #[test]
+fn polish_letters_are_named_in_both_spelling_modes() {
+    // The Polish tester, 2026-12-02: "spelling in Polish goes with a vowel,
+    // we do not use our schwa: be, gie, ka, fał; z is zet". Polish spelling
+    // is not phonemic, so its letters are spelled, typed, announced and read
+    // alone by their names whatever the spelling mode says (the maintainer's
+    // rule); the other languages keep the mode
+    let mut zvonko = Speaker::new("zvonko");
+    assert!(zvonko.set_language("pl"));
+    let mut failures = Failures::new();
+    let by_mode = |zvonko: &mut Speaker, mode| {
+        zvonko.set_spelling_mode(mode);
+        [
+            zvonko.spell("bgzwvć"),
+            zvonko.spell("Z"),
+            zvonko.say("duże B"),
+            zvonko.say("Usunięto z"),
+            zvonko.say("Plan B"),
+            zvonko.say("litera d"),
+        ]
+    };
+    let names = by_mode(&mut zvonko, SpellingMode::LetterNames);
+    let sounds = by_mode(&mut zvonko, SpellingMode::LetterSounds);
+    for (k, (names, sounds)) in names.iter().zip(&sounds).enumerate() {
+        failures.check(!names.is_empty(), || format!("case {k} is silent"));
+        failures.check(names == sounds, || format!("case {k}: Polish follows the spelling mode"));
+    }
+    // Croatian keeps the sounds
+    assert!(zvonko.set_language("hr"));
+    zvonko.set_spelling_mode(SpellingMode::LetterSounds);
+    let sound = zvonko.spell("z");
+    zvonko.set_spelling_mode(SpellingMode::LetterNames);
+    failures.check(sound != zvonko.spell("z"), || "Croatian z is its name in sound mode".to_owned());
+    failures.finish();
+}
+
+#[test]
 fn polish_y_is_not_i() {
     // y [ɨ] is a vowel of its own (Jassem 1992; Nowak 2006): byt and bit,
     // my and mi are different words. ś, ź and dz sound as the ś, ź and dz of

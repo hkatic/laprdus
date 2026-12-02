@@ -786,8 +786,8 @@ fn w_and_z_lean_on_the_next_word() {
     // Letters: alone and before a conjunction
     assert_eq!(phones(&frontend, "w"), "v'u");
     assert_eq!(phones(&frontend, "w i z"), "v'u i z'Et");
-    // ... and the letter by its sound in letter-sound mode
-    assert_eq!(sounds(&frontend, "litera w"), "lit'Era v'ə");
+    // ... by its name in letter-sound mode too: Polish is spelled by names
+    assert_eq!(sounds(&frontend, "litera w"), "lit'Era v'u");
     // www is three times the name of w, each with its stress
     assert_eq!(phones(&frontend, "www"), "v'u v'u v'u");
 }
@@ -799,11 +799,16 @@ fn a_lone_letter_is_a_letter() {
     assert_eq!(phones(&frontend, "a"), "'a");
     assert_eq!(phones(&frontend, "y"), "'igrEk");
     assert_eq!(phones(&frontend, "ą"), "'Ow̃");
-    // q, v and x keep their names when the letters are spelled by their sounds
-    assert_eq!(sounds(&frontend, "litera q"), phones(&frontend, "litera q"));
-    assert_eq!(sounds(&frontend, "litera x"), phones(&frontend, "litera x"));
-    assert_eq!(sounds(&frontend, "litera v"), phones(&frontend, "litera v"));
-    assert!(sounds(&frontend, "litera b").ends_with("b'ə"));
+    // Every letter keeps its name in sound mode: Polish is spelled by the
+    // names of its letters (the Polish tester, 2026-12-02: "be, gie, ka, fał;
+    // z is zet"; `Rules::letter_sounds`)
+    assert!(!frontend.letter_sounds());
+    for text in ["litera q", "litera x", "litera v", "litera b", "Plan B", "litera z", "Wpisz ż", "A17"] {
+        assert_eq!(sounds(&frontend, text), phones(&frontend, text), "{text}");
+    }
+    assert!(sounds(&frontend, "litera b").ends_with("b'E"));
+    assert!(sounds(&frontend, "litera z").ends_with("z'Et"));
+    assert_eq!(phones(&frontend, "v"), "f'aw", "v is fau, the tester's fał");
 }
 
 /// The sounds of the letters spelled alone: vowels as syllables, consonants
