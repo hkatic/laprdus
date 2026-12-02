@@ -59,7 +59,7 @@ Testers are named by role only.
   - In a sentence, in the three voices, the onsets hold at rates 0.5 to 2.
   - Croatian, Serbian, Bosnian and Slovenian do not change: an old/new run of `golden.py` against build 51 leaves all 68,207 renderings of the four and the 656 of the hooks corpus the same; the same corpus read in Polish moves in 9,424 of 13,005.
   - Tests: `soft_consonants_are_marked_before_i_too_2026_12_02` of `pl/tests.rs`; `polish_soft_syllables_are_built_as_espeak_builds_them` of `tests/formant.rs`.
-- **Fixed again in:** see the commit "Polish: the soft syllables as eSpeak NG builds them"
+- **Fixed again in:** c74528e
 - **To confirm:** the maintainer: klient, lis, nic, tir, dinozaur, siła, zima, cisza, dziki against eSpeak NG; the Polish tester: the same, and whether the softening still comes and goes, with examples.
 
 ### I-24 Slovenian: the l was the dark Croatian one
