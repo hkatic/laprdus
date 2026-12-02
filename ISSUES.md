@@ -60,7 +60,15 @@ Testers are named by role only.
   - Croatian, Serbian, Bosnian and Slovenian do not change: an old/new run of `golden.py` against build 51 leaves all 68,207 renderings of the four and the 656 of the hooks corpus the same; the same corpus read in Polish moves in 9,424 of 13,005.
   - Tests: `soft_consonants_are_marked_before_i_too_2026_12_02` of `pl/tests.rs`; `polish_soft_syllables_are_built_as_espeak_builds_them` of `tests/formant.rs`.
 - **Fixed again in:** c74528e
-- **To confirm:** the maintainer: klient, lis, nic, tir, dinozaur, siła, zima, cisza, dziki against eSpeak NG; the Polish tester: the same, and whether the softening still comes and goes, with examples.
+- **Reopened again:** the maintainer, 2026-12-02, on build 52: "there's still wrong pronunciation of klient comparing to other Polish synths". Compared segment by segment with RHVoice's Polish voices (the tester's synthesizer; Natan, Michał, Cezary), Olaf, KaMan and Zosia: our pitch rose in the i of kli and fell on -jent (theirs is highest at the l and falls through the i), the j between i and e was a constriction (F2 falling to 2120 Hz, F3 rising to 3040) where theirs is the passage from the i to the e, and the final n lasted 52 ms (theirs 90-130). With the peak late and a long e under the fall, "jent" sounded stressed. The melody was every Polish word's when said alone: the fall landed on the syllable after the stress.
+- **Now (third round):**
+  - The last accent of a Polish statement peaks a fifth of the way through its syllable and falls within its stressed vowel, and a word said alone starts high (Demenko et al. 2007: the peak in the first third of the syllable before a phrase's end; RHVoice; Olaf). The pitch peak of lato, ulica, klient, pianino moved from 30-60 % of the word to 4-15 %. Questions, commas and the accents before the last one are unchanged.
+  - A nasal after the last vowel of a statement is twice as long: klient's n 105 ms (RHVoice 115-130, Olaf 90).
+  - The j right after the Polish i is a glide from the i toward the next vowel: klient's j at F2 2190, F3 2800 Hz, between the i and the e.
+  - Croatian, Serbian, Bosnian and Slovenian do not change (old/new run of `golden.py` against build 52: 68,207 renderings and the 656 hooks identical; Polish moved in 731 of 733 numbers, 8,900 of 9,066 texts, 886 of 907 names, 1,857 of 2,299 spelled texts).
+  - Tests: the falling nucleus in `intonation.rs`, the glide and the final nasal in `builder.rs`, `polish_words_said_alone_fall_in_their_stressed_syllable_2026_12_03` in `tests/formant.rs`.
+- **Fixed again in:** see the commit "Polish: the melody of a word said alone, the final n, the j of klient"
+- **To confirm:** the maintainer: klient, lato, ulica, pianino, ten against RHVoice and eSpeak NG; the Polish tester: klient, and the melody of single words (does the stress sound where it is?), and whether the softening still comes and goes, with examples.
 
 ### I-24 Slovenian: the l was the dark Croatian one
 

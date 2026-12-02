@@ -301,7 +301,9 @@ fn push_nasal_glide(phones: &mut Vec<Phone>) {
 
 /// One clause of Polish text to phones, with the user's accent entries.
 pub fn process(text: &[char], punct: Punctuation, letter_sounds: bool, user: Option<&Lexicon>) -> Utterance {
-    let mut utt = Utterance::default();
+    // The melody and the final lengthening of Polish ("The melody of a word
+    // said alone" in 4b of docs/formant.md)
+    let mut utt = Utterance { falling_nucleus: true, long_final_nasal: true, ..Utterance::default() };
     let tokens = tokenize(&cyrillic::to_latin(&compose(text)), &Polish);
     let tokens = join_camel(tokens, syllable_count, |_| false);
     let mut words = expand_words(tokens, &Polish, letter_sounds);

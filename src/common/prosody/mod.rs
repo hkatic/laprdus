@@ -36,6 +36,17 @@ pub struct Utterance {
     /// sevéda) gets the accent of a content word ([`intonation`]), where the
     /// language's front end sets it.
     pub accent_weak_words: bool,
+    /// The last accent of a statement or an exclamation falls from a peak
+    /// early in its syllable, inside the stressed vowel, instead of peaking
+    /// in the middle of the vowel and falling after it ([`intonation`]), and
+    /// a word said alone starts high. Polish sets it: Demenko, Wagner, Jilka
+    /// and Möbius 2007 put the peak of a Polish falling accent before the end
+    /// of a phrase in the first third of its syllable.
+    pub falling_nucleus: bool,
+    /// A nasal after the last vowel of a statement or an exclamation takes
+    /// the lengthening of the clause's end (Polish sets it: the final n of
+    /// klient, ten, moment).
+    pub long_final_nasal: bool,
     /// Ends at a short pause inside the clause ([`split_at_breaks`]).
     pub minor_break: bool,
     /// ... the pause between two items: [`item_break_pause_ms`].
@@ -54,6 +65,8 @@ impl Default for Utterance {
             isolated_sound: false,
             sentence_initial: true,
             accent_weak_words: false,
+            falling_nucleus: false,
+            long_final_nasal: false,
             minor_break: false,
             item_break: false,
             continued: false,
@@ -140,6 +153,8 @@ pub fn split_at_breaks(utt: &Utterance) -> Vec<Utterance> {
             isolated_sound: false,
             sentence_initial: utt.sentence_initial && begin == 0,
             accent_weak_words: utt.accent_weak_words,
+            falling_nucleus: utt.falling_nucleus,
+            long_final_nasal: utt.long_final_nasal,
             minor_break: i < n,
             item_break: i < n && utt.phones[i].item_break,
             continued: begin > 0,

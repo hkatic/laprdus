@@ -12,6 +12,9 @@ use crate::formant::phones::Accent;
 /// Timing and accent of one syllable of a clause.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Syllable {
+    /// Start of the syllable's first sound, its onset included (ms);
+    /// negative when it is not known (the nucleus start then stands for it).
+    pub s0: f32,
     /// Nucleus start (ms), negative when the syllable has no timing.
     pub t0: f32,
     /// Nucleus end (ms).
@@ -24,7 +27,7 @@ pub struct Syllable {
 
 impl Default for Syllable {
     fn default() -> Self {
-        Self { t0: -1.0, t1: -1.0, stressed: false, accent: Accent::None, prominence: 0, word: 0 }
+        Self { s0: -1.0, t0: -1.0, t1: -1.0, stressed: false, accent: Accent::None, prominence: 0, word: 0 }
     }
 }
 
@@ -36,7 +39,35 @@ impl Syllable {
     fn middle(&self) -> f32 {
         self.t0 + 0.5 * (self.t1 - self.t0)
     }
+
+    /// Where the syllable starts, its onset included.
+    fn start(&self) -> f32 {
+        if self.s0 >= 0.0 && self.s0 <= self.t0 { self.s0 } else { self.t0 }
+    }
+
+    /// The peak of a falling nucleus (`Utterance::falling_nucleus`):
+    /// `FALLING_NUCLEUS_PEAK` of the way through the syllable.
+    fn falling_peak(&self) -> f32 {
+        let s0 = self.start();
+        s0 + FALLING_NUCLEUS_PEAK * (self.t1 - s0)
+    }
 }
+
+/// Where the peak of a falling nucleus lies in its syllable (from the start of
+/// its onset to the end of its vowel). Demenko, Wagner, Jilka and Möbius
+/// (2007, "Comparative investigation of peak alignment in Polish and German
+/// unit selection corpora", SSW6, 4.2.2), 3,031 falling accents of a Polish
+/// speaker: before the end of a phrase the peak lies "in the first third of
+/// the accented syllable (mean: 29.94%, median: 16.49%)", for the dynamic
+/// accent, whose fall is in the accented syllable itself, at 20.85 %. RHVoice's
+/// Polish voices (Natan, Michał, Cezary) peak at the l of klient and the k of
+/// kino, and fall through the stressed vowel.
+const FALLING_NUCLEUS_PEAK: f32 = 0.2;
+/// ... the height the voice starts at, as a share of the peak, when the word
+/// with it is the first of a sentence: a word said alone starts high (RHVoice:
+/// the u of ulica, the pia of pianino at the peak's height; Olaf of Lingua
+/// Libre falls from the start of every word).
+const FALLING_NUCLEUS_ONSET: f32 = 0.85;
 
 /// Piecewise-linear pitch movement, zero before its own time span and held at
 /// its last value after it.
@@ -109,6 +140,10 @@ impl Intonation {
         let final_index = syls.len() as i32 - 1;
         // Whether the stretch before the first accent is raised (see below).
         let sentence_onset = utt.sentence_initial && accents.len() >= 2;
+        // Whether the last accent falls in its own syllable
+        // (`Utterance::falling_nucleus`): only at the end of a statement.
+        let falling_nucleus =
+            utt.falling_nucleus && matches!(kind, ClauseKind::Statement | ClauseKind::Exclamation) && !utt.minor_break;
 
         // The syllable that carries a question's rise.
         let question_syl: Option<usize> = match (kind, accents.last()) {
@@ -217,6 +252,21 @@ impl Intonation {
             }
             p *= range;
 
+            // The last accent of a statement where the language falls in its
+            // stressed syllable (Polish): high from early in the syllable (or
+            // from the start, for the first word of a sentence), down by the
+            // end of its vowel; the clause's fall below starts at the same
+            // peak.
+            if falling_nucleus && ai + 1 == accents.len() {
+                let peak = syl.falling_peak();
+                bumps.push(if ai == 0 && utt.sentence_initial && !utt.continued {
+                    Bump::new([(-1.0, FALLING_NUCLEUS_ONSET * p), (peak, p), (t1, 0.0)])
+                } else {
+                    Bump::new([(syl.start() - 100.0, 0.0), (peak, p), (t1, 0.0)])
+                });
+                continue;
+            }
+
             bumps.push(match (syl.accent, post) {
                 // High early in the stressed vowel, falling within it.
                 (Accent::Falling, _) => Bump::new([
@@ -259,6 +309,12 @@ impl Intonation {
             // where the voice then stays instead of sliding down all the way
             // to the end.
             let fall_after_nucleus = |depth: f32| {
+                if falling_nucleus {
+                    // from the peak to the end of the stressed vowel
+                    let start = nuclear.falling_peak();
+                    let end = f32::max(nuclear.t1 + 20.0, start + 60.0);
+                    return Bump::new([(start, 0.0), (end, -depth * range)]);
+                }
                 let start = if nuclear_is_last { nuclear.t0 + 0.35 * (nuclear.t1 - nuclear.t0) } else { nuclear.t1 };
                 let length = (total - start).clamp(60.0, 180.0);
                 Bump::new([(start, 0.0), (start + length, -depth * range)])
@@ -338,5 +394,49 @@ impl Intonation {
     pub fn at(&self, t_ms: f32) -> f32 {
         let x = (t_ms / self.total).clamp(0.0, 1.0);
         self.bumps.iter().fold(self.drop * (0.37 - x), |value, bump| value + bump.at(t_ms))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// "lato" said alone: a stressed syllable (onset 8-60 ms, vowel 60-180)
+    /// and an unstressed one (180-330), 360 ms of sound.
+    const LATO: [Syllable; 2] = [
+        Syllable { s0: 8.0, t0: 60.0, t1: 180.0, stressed: true, accent: Accent::Neutral, prominence: 2, word: 0 },
+        Syllable { s0: 180.0, t0: 240.0, t1: 330.0, stressed: false, accent: Accent::None, prominence: 2, word: 0 },
+    ];
+
+    fn peak_ms(intonation: &Intonation) -> f32 {
+        (0..360).map(|t| t as f32).max_by(|a, b| intonation.at(*a).total_cmp(&intonation.at(*b))).unwrap_or(0.0)
+    }
+
+    #[test]
+    fn a_falling_nucleus_peaks_early_in_its_syllable_and_falls_in_its_vowel_2026_12_03() {
+        let falling = Intonation::new(&Utterance { falling_nucleus: true, ..Utterance::default() }, &LATO, 360.0, 1.0);
+        // the peak at a fifth of the syllable (8 + 0.2 * 172 = 42 ms), the
+        // voice down by the end of the stressed vowel, the next syllable low
+        // and level (Demenko et al. 2007; RHVoice; Olaf of Lingua Libre)
+        let peak = peak_ms(&falling);
+        assert!((25.0..60.0).contains(&peak), "peak at {peak} ms");
+        assert!(falling.at(60.0) - falling.at(180.0) > 3.0);
+        assert!((falling.at(240.0) - falling.at(330.0)).abs() < 1.5);
+        // a word said alone starts high
+        assert!(falling.at(0.0) > falling.at(330.0) + 5.0);
+
+        // without it (Croatian, Serbian, Bosnian, Slovenian): high through the
+        // stressed vowel, falling after it
+        let plain = Intonation::new(&Utterance::default(), &LATO, 360.0, 1.0);
+        assert!(peak_ms(&plain) > 100.0);
+        assert!(plain.at(180.0) > plain.at(60.0));
+
+        // a question and a comma keep their own movements
+        for kind in [ClauseKind::YesNoQuestion, ClauseKind::WhQuestion, ClauseKind::Continuation] {
+            let with =
+                Intonation::new(&Utterance { kind, falling_nucleus: true, ..Utterance::default() }, &LATO, 360.0, 1.0);
+            let without = Intonation::new(&Utterance { kind, ..Utterance::default() }, &LATO, 360.0, 1.0);
+            assert!((0..360).all(|t| with.at(t as f32) == without.at(t as f32)), "{kind:?}");
+        }
     }
 }

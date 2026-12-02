@@ -7398,6 +7398,113 @@ render` and `diff` against build 51 (0c19c0a): all 68,207 renderings of hr,
 sr, bs and sl and the 656 of the hooks corpus the same; the same corpus read
 in Polish (13,005 renderings, a scratch run) moved in 9,424.
 
+### The melody of a word said alone, the final n and the j of klient (I-25, third round)
+
+The maintainer's report of 2026-12-02, after build 52: "there's still wrong
+pronunciation of klient comparing to other Polish synths." The word was
+compared, segment by segment, in every Polish synthesizer at hand and in real
+speech:
+
+- **RHVoice**, the tester's own synthesizer: its Polish voices from Debian's
+  non-free `rhvoice-polish` (1.14) in a container, Natan, Michał and Cezary
+  (men) and Magda and Alicja; the recipe is in `tools/formant/lone_words.py`.
+  The renderings are kept outside the repository, in
+  `~/git/laprdus-sources/polish/rhvoice-renders/`.
+- eSpeak NG (klj'Ent, one syllable: no model for this word), Apple's Zosia.
+- Olaf and KaMan of Lingua Libre ("cienki klient", "klientowski").
+
+Four things set ours apart, and only the last is klient's own:
+
+| | RHVoice (3 men), Olaf, Zosia | Build 52 |
+|---|---|---|
+| Pitch | highest at the l, falling through the i | rising in the i (120 to 145 Hz), highest at the j, falling on -jent |
+| i, j, e | one passage: F2 eases from the i, F3 falls, F1 rises | i at 2350 Hz, then a j that F2 falls to (2120) and F3 rises to (3040), then e |
+| Lengths | i and j 130-160 ms, e 50-80, n 90-130 | i 96, j 53, e 96, n 52 |
+
+With its peak late in the i and the long e under the fall, "jent" sounded
+stressed, although the stress is on kli (WSJP; Zosia; RHVoice).
+
+**The melody of a word said alone.** Our accent model (the "pointed hats"
+of read Croatian, section 5 below) rises to the middle of the stressed
+vowel and lets the clause's fall start after it, so in a word said alone the
+fall lands on the syllable after the stress: the pattern of a Croatian
+rising accent. Every Polish reference falls inside the stressed syllable.
+Means over 14 words with a voiceless consonant between their two vowels
+(`lone_words.py --melody`; semitones over the word's last voiced frames):
+
+| | stressed vowel: start, middle, end | next vowel: start, middle, end |
+|---|---|---|
+| Olaf (real speech) | +2.1, +0.8, +0.2 | +0.5, +0.1, 0 |
+| RHVoice Natan | +6.3, +5.9, +1.4 | +2.6, -0.2, 0 |
+| RHVoice Michał | +5.8, +4.7, +2.3 | +2.3, -0.4, 0 |
+| RHVoice Cezary | +6.1, +5.7, +0.1 | -0.1, -2.6, 0 |
+| Build 52 | +6.4, +8.0, +7.9 | +4.0, +1.6, 0 |
+| Now | +8.4, +5.4, +2.1 | +1.1, +0.2, 0 |
+
+In longer words RHVoice is high before the stress too (ulica, Okocim,
+cichutko, klientowski: the first syllables at the peak's height, the fall on
+the stressed one); ours was low there and rose into it. Demenko, Wagner,
+Jilka and Möbius 2007 ("Comparative investigation of peak alignment in
+Polish and German unit selection corpora", 6th ISCA Speech Synthesis
+Workshop, 4.2.2; 3,031 falling accents of the Polish BOSS corpus): before
+the end of a phrase the peak of a falling accent lies "in the first third
+of the accented syllable (mean: 29.94%, median: 16.49%)", 20.85 % for the
+accent whose fall is in the accented syllable itself, measured from the
+syllable's start; in phrase-initial feet at 76-79 %, where our accents
+before the last one have it. In a sentence our last accent already fell
+(okno in "Mama kupiła nowe okno.", as RHVoice's), and the accents before it
+rise as RHVoice's do: only a word said alone, which is most of what a
+screen reader says, had the wrong shape.
+
+Now (`Utterance::falling_nucleus`, set by the Polish front end; the
+intonation model, `FALLING_NUCLEUS_PEAK` 0.2, `FALLING_NUCLEUS_ONSET` 0.85):
+the last accent of a statement or exclamation peaks a fifth of the way
+through its syllable, counted from its onset (`Syllable::s0`, which the
+builder now fills), is down by the end of the stressed vowel, and the
+clause's fall starts at the same peak; a word said alone starts high. The
+pitch peak of lato, ulica, klient and pianino moved from 30-60 % of the word
+to 4-15 % in the three voices, at rates 0.5 to 2. Questions, commas and the
+accents before the last one are as they were.
+
+**The final n.** RHVoice's three men hold the n of klient, student, moment
+and seven more words in -nt for 115-130 ms, and a final n or m (ten, sen,
+pan, dom, tam) for 120-215 (`lone_words.py --final-nasal`); Olaf's n of
+klient lasts 90 ms, KaMan's and Zosia's 70. Ours lasted 52-65 ms, while the
+clause's end lengthened the vowel before it. Now a nasal after the last
+vowel of a statement is twice as long (`Utterance::long_final_nasal`,
+`FINAL_NASAL_STRETCH`): klient's n 105 ms, ten, pan and dom 57-70 ms longer
+than in Croatian.
+
+**The j between the Polish i and a vowel.** WSJP writes klient [klijent],
+and RHVoice's rule inserts the j as well, but in no reference is it a
+constriction: RHVoice's F2 goes 0.19-0.44 of the way from the i to the e at
+the j, F3 0.45-0.75, F1 0.20-0.35; Olaf's F3 stays level at 2750 while F2
+eases from 2260 to 2050. Ours had the Croatian j's own targets (F2 2150, F3
+3050, the high F3 that tells a j from an i in "ija"), which after the Polish
+i made F2 fall and F3 rise. Now a j right after the Polish i aims a share of
+the way from the i to the vowel after it (`GLIDE_AFTER_I`: 0.25, 0.3, 0.5):
+klient's j F1 323, F2 2190, F3 2800 Hz, between the i (250, 2350, 2950) and
+the e (505, 1780, 2620); between two i's it stays at the i. Any other j
+keeps its targets: Olaf's word-initial and final j (Jezusik, kij) has F3 at
+3000-3400 Hz, above his i.
+
+Left as it is: the e of klient (96 ms; RHVoice 50-80, Olaf 35, KaMan 90,
+Zosia 100) and its F1 (500 Hz; RHVoice's 430 after the j), which vary as
+much between the references as ours differs from them.
+
+**Tests.** `a_falling_nucleus_peaks_early_in_its_syllable_and_falls_in_its_vowel_2026_12_03`
+(the intonation model, with questions and commas unchanged),
+`the_j_between_the_polish_i_and_a_vowel_is_a_glide_2026_12_03` and
+`the_final_nasal_of_a_polish_statement_is_long_2026_12_03` (the builder),
+`polish_words_said_alone_fall_in_their_stressed_syllable_2026_12_03` in
+`tests/formant.rs` (the three voices). An old/new run of `golden.py`
+against build 52: Croatian, Serbian, Bosnian and Slovenian identical (68,207
+renderings), the hooks too (656); Polish moved in 731 of 733 numbers, 8,900
+of 9,066 texts, 886 of 907 names and 1,857 of 2,299 spelled texts, since the
+melody of every statement's last accent changed. Spelling by name: em, en
+and eń are said alone, so their nasal grew from 65-80 to 120-150 ms
+(RHVoice's men: 160-230) and the alphabet takes 1.5 % longer.
+
 ### Letters to sounds (`phonemize.rs`)
 
 Dunaj 2006, section by section (the test table `the_polish_phones` in

@@ -5551,6 +5551,37 @@ fn polish_soft_syllables_are_built_as_espeak_builds_them() {
     }
 }
 
+/// A Polish word said alone (as a screen reader says most words) is high from
+/// its start and falls in its stressed syllable, as in RHVoice's Polish
+/// voices, Olaf's speech (Lingua Libre) and Demenko et al. 2007 (the peak of
+/// a falling accent before a phrase's end in the first third of its
+/// syllable); before 2026-12-03 it rose to the middle of the stressed vowel
+/// and fell on the syllable after it (the peak at 30-60 % of the word, now
+/// 4-15 %). The n after the last vowel of a statement is long (ten, pan, dom
+/// 57-70 ms longer than in Croatian; before, the same). See "The melody of a
+/// word said alone" in 4b of docs/formant.md.
+#[test]
+fn polish_words_said_alone_fall_in_their_stressed_syllable_2026_12_03() {
+    for voice in FORMANT_VOICES {
+        let mut speaker = Speaker::new(voice);
+        let mut lengths = Vec::new();
+        for language in ["pl", "hr"] {
+            assert!(speaker.set_language(language));
+            lengths.push(["ten", "pan", "dom"].map(|word| speaker.say(word).len() as f64 / 22.05));
+        }
+        for (k, word) in ["ten", "pan", "dom"].iter().enumerate() {
+            let (polish, croatian) = (lengths[0][k], lengths[1][k]);
+            assert!(polish > croatian + 40.0, "{voice} {word}: {polish:.0} ms in Polish, {croatian:.0} in Croatian");
+        }
+        assert!(speaker.set_language("pl"));
+        for word in ["lato", "ulica", "klient", "pianino"] {
+            let audio = speaker.say(word);
+            let (peak, ms) = (pitch_peak_ms(&audio), audio.len() as f64 / 22.05);
+            assert!((0.0..0.2 * ms).contains(&peak), "{voice} {word}: the pitch peak at {peak:.0} of {ms:.0} ms");
+        }
+    }
+}
+
 #[test]
 fn a_voiceless_stop_before_a_pause_is_released_audibly() {
     // The release is all that is heard of a final stop: it has to outlast

@@ -50,6 +50,15 @@ const VOWEL_WORD_LENGTH: f32 = 1.30;
 /// The stressed long vowel of a function word (tȋ, mȋ, vȋ, jȃ, ȏn, svȋ, vȇć),
 /// relative to the inherent duration; a content word's has 1.90.
 const WEAK_LONG_VOWEL: f32 = 1.70;
+/// A nasal after the last vowel of a statement, where the language lengthens
+/// it (`Utterance::long_final_nasal`, Polish): its length times this. RHVoice's
+/// three Polish men hold the n of klient, student, moment and seven other
+/// words in -nt for 115-130 ms and a word-final n or m (ten, sen, pan, dom,
+/// tam) for 120-215; Olaf of Lingua Libre the n of klient for 90 ms, Apple's
+/// Zosia for 70. Without it the n lasted 52-65 ms, and the vowel before it,
+/// which the clause's end lengthens, was as long as the stressed one
+/// (klient: i 96 ms, e 96, n 52).
+const FINAL_NASAL_STRETCH: f32 = 2.0;
 // The one-vowel-word cue at every vowel-to-vowel word boundary. The dip
 // shrinks with the rate like the sounds around it.
 const VOWEL_BOUNDARY_DIP: f32 = 0.15; // voicing at the join
@@ -165,6 +174,18 @@ const PALATAL_F3_RISE: f32 = 200.0;
 /// the F3 up, and its labials have no rise (bilet, wino, pić); the softened
 /// labial of pies, biały is followed by a full j (Stolarski 2010, p. 165).
 const PALATAL_ONSET_MS: f32 = 50.0;
+/// The j that Polish puts between its i and a vowel (klient [klijent],
+/// Julia, Mariola) is the passage from the i to the vowel, not a constriction
+/// of its own: its F1, F2 and F3 are the i's moved this share of the way to
+/// the vowel after it. RHVoice's Polish men in klient (the i, the j and the e
+/// of each): F1 0.20-0.35 of the way, F2 0.19-0.44, F3 0.45-0.75; Olaf of
+/// Lingua Libre: F3 level at 2750, F2 easing from 2260 to 2050, F1 rising
+/// into the e. With the j's own targets (F2 2150, F3 3050: the high F3 that
+/// tells a Croatian j from an i) klient had a j that F2 fell to and F3 rose
+/// to between its i and its e (2026-12-02: "still wrong compared to other
+/// Polish synthesizers"). A j at the start or end of a word keeps them:
+/// Olaf's j of Jezusik and kij has F3 at 3000-3400, above his i.
+const GLIDE_AFTER_I: [f32; 3] = [0.25, 0.3, 0.5];
 const PALATAL_ONSET_SHARE_OF_VOWEL: f32 = 0.6;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -539,6 +560,13 @@ impl<'a> ClauseBuilder<'a> {
                     }
                     if i > last_nucleus {
                         factor *= 1.20;
+                        if utt.long_final_nasal
+                            && def.cls == PhClass::Nasal
+                            && matches!(utt.kind, ClauseKind::Statement | ClauseKind::Exclamation)
+                            && !utt.minor_break
+                        {
+                            factor *= FINAL_NASAL_STRETCH;
+                        }
                     }
                     if prev.is_some_and(|n| n.ph == p.ph) {
                         factor *= 0.60;
@@ -1294,6 +1322,20 @@ impl<'a> ClauseBuilder<'a> {
                     }
                     _ => cv,
                 };
+                // the j between the Polish i and a vowel: the i moving on
+                let glide_after_i = seg.ph == Ph::J
+                    && i > 0
+                    && self.segs[i - 1].ph == Ph::IPl
+                    && ci.is_some_and(|ci| ci > i && self.segs[ci].ph.is_vowel());
+                if let Some(next) = ci.filter(|_| glide_after_i) {
+                    let iv = self.vowel_target(&self.segs[i - 1]);
+                    let nv = self.vowel_target(&self.segs[next]);
+                    seg.tgt = std::array::from_fn(|k| iv[k] + GLIDE_AFTER_I[k] * (nv[k] - iv[k]));
+                    seg.anchor = seg.tgt;
+                    seg.own = seg.tgt;
+                    self.segs[i] = seg;
+                    continue;
+                }
                 let final_l = matches!(seg.ph, Ph::L | Ph::ClearL | Ph::LPl) && self.phone_at(seg.phone + 1).is_none();
                 let softened_l = seg.ph == Ph::LPl && self.phone_at(seg.phone).is_some_and(|phone| phone.palatalized);
                 for k in 0..3 {
@@ -1908,6 +1950,16 @@ impl<'a> ClauseBuilder<'a> {
     fn collect_syllables(&self) -> Vec<Syllable> {
         let mut syls = vec![Syllable::default(); self.utt.syllable_count.max(0) as usize];
         for seg in &self.segs {
+            // where each syllable starts, its onset included
+            if let Some(syl) = self
+                .phone_at(seg.phone)
+                .filter(|p| seg.ph != Ph::Sil && p.ph != Ph::Sil)
+                .and_then(|p| usize::try_from(p.syllable).ok())
+                .and_then(|s| syls.get_mut(s))
+                && (syl.s0 < 0.0 || seg.start < syl.s0)
+            {
+                syl.s0 = seg.start;
+            }
             let Some(p) = self.phone_at(seg.phone).filter(|p| p.nucleus || p.nucleus_tail) else { continue };
             let Some(syl) = usize::try_from(p.syllable).ok().and_then(|s| syls.get_mut(s)) else { continue };
             if syl.t0 < 0.0 || seg.start < syl.t0 {
@@ -2018,4 +2070,67 @@ fn formant_at(seg: &Seg, k: usize, t: f32) -> f32 {
         return seg.tgt[k] + (seg.rb[k] - seg.tgt[k]) * x * x;
     }
     seg.tgt[k]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ClauseBuilder, Seg};
+    use crate::formant::phones::Ph;
+    use crate::language::Language;
+    use crate::languages::Frontend;
+    use crate::params::VoiceParams;
+    use crate::text::{Frontend as _, Punctuation};
+
+    /// The segments of a statement in Zvonko's voice, with their lengths and
+    /// targets.
+    fn segments(language: Language, text: &str) -> Vec<Seg> {
+        let voice = crate::voice::find("zvonko").and_then(|voice| voice.speaker()).expect("Zvonko is a formant voice");
+        let chars: Vec<char> = text.chars().collect();
+        let utt = Frontend::new(language).process(&chars, Punctuation::Period, false);
+        let params = VoiceParams::default();
+        let mut builder = ClauseBuilder::new(voice, &params, &utt, None);
+        builder.assign_durations();
+        builder.expand_segments();
+        builder.compute_formants();
+        builder.segs
+    }
+
+    fn first(segs: &[Seg], ph: Ph) -> Seg {
+        *segs.iter().find(|seg| seg.ph == ph).unwrap_or_else(|| panic!("no {ph:?}"))
+    }
+
+    #[test]
+    fn the_j_between_the_polish_i_and_a_vowel_is_a_glide_2026_12_03() {
+        // klient [klijent]: the j lies between the i and the e in F1, F2 and
+        // F3, as in RHVoice's Polish voices and Olaf's speech; between two
+        // i's (Polish iii is i-j-i-j-i) it stays between them, with no dip
+        for text in ["klient", "iii"] {
+            let segs = segments(Language::Polish, text);
+            let at = segs.iter().position(|seg| seg.ph == Ph::J).expect("a j");
+            let (i, j, v) = (segs[at - 1], segs[at], segs[at + 1]);
+            for k in 0..3 {
+                let between = (i.tgt[k].min(v.tgt[k]) - 1.0..=i.tgt[k].max(v.tgt[k]) + 1.0).contains(&j.tgt[k]);
+                assert!(between, "{text} F{}: i {} j {} vowel {}", k + 1, i.tgt[k], j.tgt[k], v.tgt[k]);
+            }
+        }
+        // any other j keeps its high F3 (Olaf's Jezusik, kij), and so does
+        // the Croatian j of klijent
+        let segs = segments(Language::Polish, "moja");
+        assert!(first(&segs, Ph::J).tgt[2] > 2900.0);
+        let segs = segments(Language::Croatian, "klijent");
+        assert!(first(&segs, Ph::J).tgt[2] > first(&segs, Ph::I).tgt[2]);
+    }
+
+    #[test]
+    fn the_final_nasal_of_a_polish_statement_is_long_2026_12_03() {
+        let nasal =
+            |language, text| segments(language, text).iter().find(|seg| seg.ph == Ph::N).map_or(0.0, |seg| seg.dur);
+        // RHVoice's Polish men: 115-215 ms; Olaf 90; before 52-65
+        for text in ["ten", "klient", "pan"] {
+            let (polish, croatian) = (nasal(Language::Polish, text), nasal(Language::Croatian, text));
+            assert!(polish > 1.8 * croatian && polish > 90.0, "{text}: {polish} against {croatian} ms");
+        }
+        // only after the last vowel of a statement
+        assert_eq!(nasal(Language::Polish, "nam"), nasal(Language::Croatian, "nam"));
+    }
 }
