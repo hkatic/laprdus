@@ -36,7 +36,7 @@ Testers are named by role only.
   - Measured and left as they are, by the maintainer's scope: p, f before i (the i starts about 300 Hz low and takes 30 ms to reach its height; Zosia's is at full height within 10-20 ms), k, ch before i (high from the start), ś against š (as far apart as in Zosia).
   - Croatian, Serbian, Bosnian and Slovenian do not change: an old/new run of `golden.py` leaves all 68,207 renderings of the four and the 656 of the hooks corpus the same; the same corpus read in Polish moves in 6,026 of 13,005.
   - Tests: `l_t_d_s_z_before_i_are_softened_2026_12_02` of `pl/tests.rs`, `polish_soft_consonants_are_heard` of `tests/formant.rs`.
-- **Fixed in:** this commit
+- **Fixed in:** 4516be6
 - **To confirm:** the Polish tester: klient, lis, linia, tir, radio, sinus, zip, siano, ziemia, ciało, nie, with Janusz, Franciszek or Piotr; and whether the softening still comes and goes, with examples.
 
 ### I-24 Slovenian: the l was the dark Croatian one

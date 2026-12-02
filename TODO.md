@@ -25,12 +25,12 @@ Sources:
 
 In order:
 
-1. [x] The measurements: Zosia against Janusz, class by class (the table in "The clear l and the softened consonants", 4b of `docs/formant.md`; this commit)
-2. [x] The clear Polish l: `Ph::LPl`, F2 1380 Hz (this commit)
-3. [x] l, t, d before i; the hard si, zi; ń ś ź ć dź: `Phone::palatalized`, set by `soften()`; a raised l and a palatal vowel onset in the builder (this commit). ś and š measured as far apart as in Zosia: no change
-4. [x] klient: the soft l, and the stress against Zosia's pitch: kli-jent, peak on kli, unchanged (this commit)
-5. [x] Tests, documents; an old/new run of `golden.py`: all 68,207 renderings of hr, sr, bs and sl and the 656 of the hooks the same; the corpus read in Polish moves in 6,026 of 13,005 (this commit). The WikiPron cross-check folds ʲ; not run (`pol_latn_broad.tsv` is not on the Mac)
-6. [ ] Builds on the Mac, the iPhone and the S22 (build 50), with the instrumented tests on the S22
+1. [x] The measurements: Zosia against Janusz, class by class (the table in "The clear l and the softened consonants", 4b of `docs/formant.md`; 4516be6)
+2. [x] The clear Polish l: `Ph::LPl`, F2 1380 Hz (4516be6)
+3. [x] l, t, d before i; the hard si, zi; ń ś ź ć dź: `Phone::palatalized`, set by `soften()`; a raised l and a palatal vowel onset in the builder (4516be6). ś and š measured as far apart as in Zosia: no change
+4. [x] klient: the soft l, and the stress against Zosia's pitch: kli-jent, peak on kli, unchanged (4516be6)
+5. [x] Tests, documents; an old/new run of `golden.py`: all 68,207 renderings of hr, sr, bs and sl and the 656 of the hooks the same; the corpus read in Polish moves in 6,026 of 13,005 (4516be6). The WikiPron cross-check folds ʲ; not run (`pol_latn_broad.tsv` is not on the Mac)
+6. [x] Builds on the Mac, the iPhone and the S22: build 50 installed on all three, `lang-pl` pushed. The Mac's Janusz (VoiceOver) measured: the l of klient and lis 1650-1730 Hz, las 1340-1360. On the S22 the eight classes that do not need the screen pass (63 tests); the 32 UI tests (`SettingsScreenAccessibilityTest`, `TalkBackSpeechTest`) wait for the phone to be unlocked
 7. [ ] Lingua Libre's male speakers (Olaf, KaMan, Poemat), fetched slowly, against the numbers of Zosia
 
 Questions:
