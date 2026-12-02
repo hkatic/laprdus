@@ -140,6 +140,20 @@ impl Section {
         )
     }
 
+    /// The cookbook's peaking filter: `db` at `freq`, half of it `octaves`
+    /// apart, at the band edges (midrange, `audio::tone`).
+    pub(crate) fn peaking(freq: f32, fs: f32, db: f32, octaves: f32) -> Self {
+        let a = pow10(f64::from(db) / 40.0);
+        let w0 = 2.0 * PI * f64::from(freq) / f64::from(fs);
+        let (sw, cw) = w0.sin_cos();
+        let alpha = sw * (2f64.ln() / 2.0 * f64::from(octaves) * w0 / sw).sinh();
+        let a0 = 1.0 + alpha / a;
+        Self::new(
+            [(1.0 + alpha * a) / a0, -2.0 * cw / a0, (1.0 - alpha * a) / a0],
+            [-2.0 * cw / a0, (1.0 - alpha / a) / a0],
+        )
+    }
+
     pub(crate) fn tick(&mut self, x: f64) -> f64 {
         let y = self.b[0] * x + self.b[1] * self.x[0] + self.b[2] * self.x[1]
             - self.a[0] * self.y[0]

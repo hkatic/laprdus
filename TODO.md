@@ -22,7 +22,7 @@ The maintainer's decisions:
 
 The midrange is a peak of ±12 dB at 1 kHz, two octaves wide (half the gain at 500 Hz and 2 kHz), between the shelves at 200 Hz and 4 kHz. At 50 no filter runs. In order:
 
-1. [ ] Midrange and the slider scale: the engine
+1. [x] Midrange and the slider scale: the engine
 2. [ ] Midrange: the C API and the CLI
 3. [ ] Configurator: midrange; the sliders in percent, also what the screen reader says (I-15)
 4. [ ] NVDA: midrange
