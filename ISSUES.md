@@ -31,7 +31,7 @@ Testers are named by role only.
   - The i after them starts at its height (pić 2071-2147 Hz from the voice onset, film 2157), and a j after any softened consonant starts at its own F2 (pies 2063-2119, fiołek 2012; biały, miasto, wiara 1930-2040 against 1680-1830 before).
   - Croatian, Serbian, Bosnian and Slovenian do not change: an old/new run of `golden.py` leaves all 68,207 renderings of the four and the 656 of the hooks corpus the same; the same corpus read in Polish moves in 2,355 of 13,005.
   - Tests: `labials_before_i_are_softened_2026_12_02` of `pl/tests.rs`; `polish_soft_consonants_are_heard` of `tests/formant.rs` (pik and pies against Croatian pik and pjes).
-- **Fixed in:** see the commit "Polish: the softened labials"
+- **Fixed in:** 3111153
 - **To confirm:** the Polish tester: pić, bić, miły, film, wino, pies, biały, miasto, wiara, with Janusz, Franciszek or Piotr.
 
 ### I-25 Polish: l, t, d and the hard s, z before i were not softened; klient
