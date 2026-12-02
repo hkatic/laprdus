@@ -183,19 +183,21 @@ fn units(w: &[char]) -> Vec<String> {
 /// - the initialisms of RHVoice's Polish list (github.com/RHVoice/Polish,
 ///   `userdict/src/dict.txt`, the entries marked `/i`) by their letters in
 ///   small letters too (usb, nvda, pzu, hdmi): the Polish tester's report of
-///   2026-12-02 ("abbreviations are read with these letter names too"). Not
-///   those SGJP has as words or abbreviations (dna, a form of dno; doc, etc,
-///   itd, itp), nor odp.
+///   2026-12-02 ("abbreviations are read with these letter names too"), and
+///   with them the abbreviations of that list, doc, etc, itd, itp and odp,
+///   which Polish reads as the words they stand for (the maintainer's answer
+///   of 2026-12-02: RHVoice's reading for now; `abbreviations.rs` keeps
+///   their periods). Not dna, a form of dno, which the list has in capitals.
 ///
 /// Other text, in small letters or longer, is left to the shared rules.
 fn spells_out(word: &Word) -> Option<bool> {
     const LETTERS: &[&str] = &["cia", "dna", "doc", "dotm", "ngo", "osp", "sso"];
     const WORDS: &[&str] = &["aids", "efta", "gopr", "pfron", "topr"];
     const INITIALISMS: &[&str] = &[
-        "agd", "ak", "awf", "ax", "axm", "ccir", "cia", "cpu", "dcim", "dlna", "docx", "dotm", "edc", "edp", "edt",
-        "efsi", "ert", "hdmi", "lte", "msi", "nba", "ngo", "nvda", "nzoz", "ocr", "odt", "olx", "omr", "onz", "opp",
-        "ovh", "pge", "pko", "pzu", "rna", "sso", "tpsa", "uac", "uia", "umcs", "upc", "upnp", "usa", "usb", "usd",
-        "ussd", "utf", "uv", "uw", "uwp", "uwr", "ux",
+        "agd", "ak", "awf", "ax", "axm", "ccir", "cia", "cpu", "dcim", "dlna", "doc", "docx", "dotm", "edc", "edp",
+        "edt", "efsi", "ert", "etc", "hdmi", "itd", "itp", "lte", "msi", "nba", "ngo", "nvda", "nzoz", "ocr", "odp",
+        "odt", "olx", "omr", "onz", "opp", "ovh", "pge", "pko", "pzu", "rna", "sso", "tpsa", "uac", "uia", "umcs",
+        "upc", "upnp", "usa", "usb", "usd", "ussd", "utf", "uv", "uw", "uwp", "uwr", "ux",
     ];
     let w = &word.w[..];
     if w.len() == 1 {
@@ -364,9 +366,13 @@ pub fn process(text: &[char], punct: Punctuation, letter_sounds: bool, user: Opt
     // języku polskim" of the Zintegrowana Platforma Edukacyjna): the names
     // before it lean on it. Letters read by their sounds keep a stress each,
     // and so do the letters of a web address's prefix (www); two acronyms
-    // written apart are two.
+    // written apart are two. The names keep their own sounds: the s of es is
+    // not voiced before be (USB u-es-be), as RHVoice's Polish rules join the
+    // names of an acronym (`lseq.foma`, no voicing between them; the
+    // maintainer's answer of 2026-12-02)
     let count = words.len();
     let named = |word: &Word| word.letter_name && !word.letter_sound && !word.own_accent;
+    let mut own_end = vec![false; count];
     let mut i = 0;
     while i < count {
         if !named(&words[i]) {
@@ -384,6 +390,7 @@ pub fn process(text: &[char], punct: Punctuation, letter_sounds: bool, user: Opt
             words[k].clitic = true;
             words[k].prominence = 0;
             words[k + 1].joined = true;
+            own_end[k] = true;
         }
         i = end;
     }
@@ -439,7 +446,7 @@ pub fn process(text: &[char], punct: Punctuation, letter_sounds: bool, user: Opt
     // or sonorant (w oknie, z ojcem)
     let leans: Vec<bool> =
         (0..count).map(|i| i + 1 < count && (words::is_proclitic(&words[i].w) || words[i].nuclei.is_empty())).collect();
-    phonemize::assimilate(&mut words, &origins, &leans);
+    phonemize::assimilate(&mut words, &origins, &leans, &own_end);
 
     ensure_accent(&mut words);
     finish_utterance(&mut words, punct, words::is_question_word, false, &mut utt);

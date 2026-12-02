@@ -36,13 +36,21 @@ enum Reading {
 }
 
 /// The abbreviations as written, with how they are read and whether one can
-/// end a sentence (and keeps its period there).
+/// end a sentence (and keeps its period there). itd., itp., etc., odp. and
+/// doc. are read by their letters (i-te-de), as RHVoice's Polish list reads
+/// them (`userdict/src/dict.txt`: itd/i, itp/i, doc/i, odp/i, etc/i), by the
+/// maintainer's answer of 2026-12-02; the RJP reads them as the words (6.2
+/// c2: i tak dalej, i tym podobne). `spells_out()` in `frontend.rs` spells
+/// them.
 const ABBREVIATIONS: &[(&str, Reading, bool)] = &[
     ("np.", Reading::Fixed("na przykład"), false),          // WSJP 6451
     ("tzn.", Reading::Fixed("to znaczy"), false),           // WSJP 6718
     ("tj.", Reading::Fixed("to jest"), false),              // WSJP 6676
-    ("itd.", Reading::Fixed("i tak dalej"), true),          // RJP 6.2 c2
-    ("itp.", Reading::Fixed("i tym podobne"), true),        // RJP 6.2 c2
+    ("itd.", Reading::Fixed("itd"), true),                  // RHVoice: itd/i
+    ("itp.", Reading::Fixed("itp"), true),                  // RHVoice: itp/i
+    ("etc.", Reading::Fixed("etc"), true),                  // RHVoice: etc/i
+    ("odp.", Reading::Fixed("odp"), true),                  // RHVoice: odp/i
+    ("doc.", Reading::Fixed("doc"), false),                 // before a name: doc. Kowalski
     ("m.in.", Reading::Fixed("między innymi"), false),      // RJP 6.2 c3
     ("cdn.", Reading::Fixed("ciąg dalszy nastąpi"), true),  // RJP 6.2 c1
     ("ds.", Reading::Fixed("do spraw"), false),             // RJP 6.2 c1

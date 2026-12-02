@@ -27,12 +27,13 @@ Testers are named by role only.
 - **Was:** DNA, CIA, NGO, SSO were read as words; usb, nvda, pzu in small letters too.
 - **Now:**
   - DNA, CIA, NGO, SSO, DOC, DOTM are read by their letters in capitals, and PFRON as "pefron" (WSJP).
-  - The initialisms of RHVoice's Polish list are read by their letters in small letters too: usb, nvda, pzu, hdmi, onz, cpu, lte, usd. Not dna (a form of dno), doc, etc, itd, itp, odp.
+  - The initialisms of RHVoice's Polish list are read by their letters in small letters too: usb, nvda, pzu, hdmi, onz, cpu, lte, usd. Not dna (a form of dno).
   - mBank and mObywatel are read with "em".
   - One stress on the last letter, the tester's names.
+  - By the maintainer's answer of 2026-12-02 ("for now, apply the rules from RHVoice"): the names keep their own sounds, as RHVoice joins them (USB "u-es-be", not "u-ez-be"); itd., itp., etc., odp. and doc. are read by their letters, as RHVoice's list has them (the RJP: i tak dalej, i tym podobne); CIA by the Polish names, as RHVoice (WSJP has the English ones).
   - Test: `a_word_in_capitals_is_a_word_or_an_acronym` of `pl/tests.rs`.
-- **Fixed in:** 28299c7
-- **To confirm:** the Polish tester: DNA, CIA, NGO, usb, nvda, pzu, PFRON, mBank.
+- **Fixed in:** 28299c7; the answer: (this commit)
+- **To confirm:** the Polish tester: DNA, CIA, NGO, usb, USB, nvda, pzu, PFRON, mBank, itd., odp.
 
 ### I-20 Polish: softening before i where Polish has none
 
@@ -42,9 +43,11 @@ Testers are named by role only.
 - **Now:**
   - The classes of RHVoice's Polish rules where si and zi stay hard, in `apart.rs`: sinus, cosinus, sigma, silikon, sim, singiel, aksis, eliksir, epsilon, fortissimo, pepsi, sizal; zi before a consonant at the head of a word (zidentyfikować, zintegrować, ziścić, Zimbabwe, zin), bez- and dez- before i, roz-igrany, mozilla, muezin, Zanzibar, nazir.
   - The noun zip is hard, by the tester's word; the verb zipać keeps ź (zipie: a question for the tester), and so do zima and its family.
-  - Each class was checked on all 5 million SGJP forms, old against new. Where WSJP gives the reading it agrees ([s-inus], [kos-inus], [s-ilikon], [s-im], [z-iścić], [z-integrować], [z-imitować], [bez-imjenny], [dez-integracja] ...). RHVoice's patterns were narrowed where SGJP showed them catching Polish words (nasilicie, wyssij, Krzesisław, marksizuj, the surnames Zimiński, Zinkiewicz, Simiński, Roziński).
+  - Each class was checked on all 5 million SGJP forms, old against new. Where WSJP gives the reading it agrees ([s-inus], [kos-inus], [s-ilikon], [s-im], [z-iścić], [z-integrować], [bez-imjenny], [dez-integracja] ...).
+  - By the maintainer's answer of 2026-12-02 ("for now, apply the rules from RHVoice"), RHVoice's contexts as written: the narrowing of 343c262 is undone, so nasilicie, Silicki, wyssij, Krzesisław, marksizuj, Simiński, Roziński, Zinkiewicz, Zimecki are hard, and zimitować keeps ź (zim before i) against WSJP's [z-imitować]. The noun zip and the names Zipf, Zipper, Zipser stay hard, by the tester's word; every form of zipać and zipnąć is soft, as in RHVoice.
+  - Checked against RHVoice itself (its `g2p.foma` compiled with foma, on the 937,230 SGJP forms with a letter its classes decide): every difference has its cause, in 4b of `docs/formant.md`.
   - Test: `the_rules_of_rhvoice` of `pl/tests.rs`.
-- **Fixed in:** 343c262
+- **Fixed in:** 343c262; the answer: (this commit)
 - **To confirm:** the Polish tester: zip, sinus, sigma, silikon, Zimbabwe, zidentyfikowany, zintegrowany, mozilla, Zanzibar; zima, ziemia, siano still soft.
 
 ### I-21 Polish: two letters across a prefix read as one sound
@@ -55,14 +58,14 @@ Testers are named by role only.
 - **Now:**
   - The two sounds where RHVoice's rules and WSJP have them:
     - od-, (po)nad-, pod-, przed- before z (odznaka, nadzór, podzbiór, podzespół, przedzawałowy);
-    - d-ź in podziemny, nadziemny, śródziemny, odziębić, odziomek, przedzimie;
+    - d-ź in podziemny, nadziemny, śródziemny, odziębić, odziomek (przedzimie and nadziarno one dź since the answer, as RHVoice reads them);
     - d-ż in budżet, odżywka, podżegać, nadżerka, skądże (not menadżer);
     - r-z in -marz- before l, ł, n and in prefixed -marzać (zamarzać, rozmarzać, przymarzać), mierzić, obmierzły, erzac, superzdrowy.
-  - qu is k and w before a, i, o, u (quorum [kforum], quiz [kfis]) and k before e (Quebec). fixie is fikśe. przyimek has no j.
-  - The lexicon reads klient [klijent] and statua [stAtua] by WSJP (RHVoice's statuwa is not WSJP's), designer, franchising, quad by WSJP, and siesta, sitar, maksimum, quasi, Sidney, Murzasichle by RHVoice's list.
-  - Checked on every SGJP form, old against new. WSJP agrees in every class it gives a reading for.
+  - przyimek has no j. designer and franchising are read by WSJP; siesta, sitar, sirtaki, silos, maksimum, Sidney, Murzasichle by RHVoice's list.
+  - By the maintainer's answer of 2026-12-02 ("for now, apply the rules from RHVoice"): q is ku everywhere (quiz "kuuis", quad, Quebec, tequila, Iraq), but quasi, qui, quo, quorum and aqu- (aqua, aquapark) are kf, as RHVoice's list has them; a u before the a or y that ends a word has a w after it (statua "statuwa", stressed on "tu"); the i of klie has a j after it (klient "klijent"); x before ie is kś anywhere (dixieland); RHVoice's contexts as written (Kaczmarza and Superze r-z, odzwonić d-z, nadbudżetowy d-ż).
+  - Checked on every SGJP form, old against new, and against RHVoice itself: every difference has its cause, in 4b of `docs/formant.md`.
   - Test: `the_rules_of_rhvoice` of `pl/tests.rs`.
-- **Fixed in:** 343c262
+- **Fixed in:** 343c262; the answer: (this commit)
 - **To confirm:** the Polish tester: odznaka, nadzór, podzespół, budżet, nadżerka, odżywka, nadziemny, zamarza, superzdrowy, quasi, quiz, klient, statua.
 
 ### I-19 Polish: letters were spelled by their sounds

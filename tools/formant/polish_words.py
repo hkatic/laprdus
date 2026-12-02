@@ -134,7 +134,8 @@ forms need the voiced letter, and so is its sz for rz after a voiceless
 consonant (przymarzły [pszymar-zły]). Left to the rules: the numerals and
 the words whose ą, ę WSJP writes as the sounds they stand for (dziesięć
 [dziesieńć]), which the rules make already, readings that are no single
-word, and the words of WSJP_LEFT_OUT, each with its reason.
+word, the words of WSJP_LEFT_OUT, those with a letter of RHVOICE_DECIDES
+and those of an entry of RHVOICE_DECIDES_ENTRIES, each with its reason.
 
 A word goes into a table only where its entry changes how the front end
 reads it: each is read without and with its entry (examples/polish_phones.rs
@@ -543,6 +544,19 @@ WSJP_LEFT_OUT = {
     "audiometria": "WSJP 58536 [au-djomerja] has no t, which the word writes and says: a slip",
 }
 
+# Words whose readings RHVoice's Polish rules decide, by the maintainer's
+# answer of 2026-12-02 to the Polish tester's questions ("for now, apply the
+# rules from RHVoice"): every word with a q, which RHVoice reads as ku
+# (quad k-u-u-a-d; its kf words are hand entries of lexicon.rs)
+RHVOICE_DECIDES = "q"
+
+# ... and the WSJP entries (by number) whose reading RHVoice's rules give
+# otherwise, by the same answer
+RHVOICE_DECIDES_ENTRIES = {
+    "39300": "statua: RHVoice's u a at the end of a word, statuwa",
+    "100954": "zimitować: RHVoice's soft zim before i",
+}
+
 
 def restore_rz(word, marked):
     """A marked reading with the rz of the word where WSJP writes sz after a
@@ -726,6 +740,12 @@ def wsjp(lookup, dump, report):
             continue
         if word in WSJP_LEFT_OUT:
             left.append(f"{word} {pronunciation} ({WSJP_LEFT_OUT[word]})")
+            continue
+        if set(word) & set(RHVOICE_DECIDES):
+            left.append(f"{word} {pronunciation} (RHVoice's rules decide it)")
+            continue
+        if entry in RHVOICE_DECIDES_ENTRIES:
+            left.append(f"{word} {pronunciation} ({RHVOICE_DECIDES_ENTRIES[entry]})")
             continue
         raw = wsjp_marked(reading)
         marked = joining_hyphens(raw)

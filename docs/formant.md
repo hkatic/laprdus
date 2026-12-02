@@ -7082,72 +7082,98 @@ which they wrote with a colleague, as the specification
 github.com/RHVoice/Polish: `userdict/src/dict.txt`; LGPL 2.1 or later). Their
 classes are re-implemented in `apart.rs`, which marks a letter that is a
 sound apart from the one before. `units()` in `phonemize.rs` makes no
-digraph across that letter and takes no softness from its i:
+digraph across that letter and takes no softness from its i. The contexts
+are RHVoice's as written: the first port narrowed them where SGJP's forms
+showed them catching other words, and the maintainer's answer of 2026-12-02
+to the tester's questions ("for now, apply the rules from RHVoice;
+afterwards, we'll see") took that back.
 
-- si hard: sigma, pleksiglas, designer; sinus, cosinus, singiel, sinolog;
-  aksis, synopsis, sisal; eliksir, epsilon; fortissimo, Mississippi (a double
-  s after a vowel); pepsi, sizal. At the head of a word also silikon, silos,
-  sim, Simon, simlock, Simpson.
-- zi hard: at the head of a word (after nie-) before a consonant. These are
-  z- before a word in i-: zidentyfikować, zignorować, zintegrować, ziścić,
-  Zimbabwe, zin. The exceptions keep ź:
-  - the family of zima (zimny, zimie, Zimiński);
-  - the verb zipać;
-  - the names in zin- (Zinkiewicz, Zinaida).
-
-  Also hard: bez- and dez- before i (bezimienny, bezideowy, dezintegracja,
-  not bezik), roz- before igr-, im-, ind-, ir-, isk- (rozigrany), nazir,
-  mozilla, muezin, Zanzibar. The noun zip is hard by the tester's word ("zip
-  stays zip, it does not become źip"). RHVoice softens it with the verb
-  zipać, whose zipie stays soft (also the noun's locative: on the tester's
-  list).
+- si hard: before g and l, m or n (sigma, pleksiglas, designer); before li
+  and c or k (silikon, nasilicie, Silicki); before n and g, olo or us
+  (sinus, cosinus, singiel, sinolog); before an s that is no part of sz,
+  unless t or k follows (aksis, synopsis, Krzesisław; not basista, nosiska);
+  after k before r (eliksir; not the locative eliksirze, whose rz RHVoice
+  reads first), after p before l (epsilon), after s before any letter but e
+  (fortissimo, wyssij; not ssie); pepsi; sim at the head of a word (sim,
+  Simon, Simiński); before z, unless ą, m or o follows (sizal, marksizuj; not
+  psiząb, marksizm). An i that leaves s or z hard is a vowel before a vowel
+  (Bezia).
+- zi hard: at the head of a word before a consonant, z- before a word in i-
+  (zidentyfikować, zignorować, zintegrować, ziścić, Zimbabwe, zin, Zinkiewicz,
+  Zimecki). The exceptions keep ź: zim at the end and before a vowel or n
+  (zima, zimny, zimie, Zimiński, and zimitować, which WSJP reads
+  [z-imitować]), and the verb zipać. After nie- before d, l, n
+  (niezidentyfikowany, niezintegrowany). Also hard: bez- before i, not in
+  bezik (bezimienny, bezideowy, ubezimiennić), dez- before i, not before e
+  (dezintegracja; not artrodezie), roz- before i at the head of a word
+  (rozigrany, Roziński), a-zi-r after any letter but k (nazir; not
+  kazirodztwo), zill (mozilla; not godzilla, whose dz is one sound), muezin,
+  Zanzibar. The noun zip is hard by the tester's word ("zip stays zip, it
+  does not become źip"), against RHVoice, which softens it with the verb
+  zipać, whose zipie stays soft (also the noun's locative).
 - dz, dź, dż across a prefix:
-  - od-z (odznaka, odzew, odzyskać, nieodzowny; not odzież, odzienie, nor
-    odzwonić of dzwonić);
-  - (po)nad-z (nadzór, nadzwyczajny, ponadzakładowy; not nadzieja, nadzy,
+  - od-z at the head of a word (after nie-), not before i (odznaka, odzew,
+    odzyskać, odzwonić, nieodzowny; not odzież, odzienie);
+  - nad-z before any letter but e, i, y, and before ero (nadzór,
+    nadzwyczajny, ponadzakładowy, nadzerowy; not nadzieja, nadzy,
     Szewardnadze);
-  - pod-z (podzbiór, podzespół, podzamcze, podzwrotnikowy; not podzielić,
-    podzwonić);
-  - przed-z (przedzawałowy; not przedział, przedzwonić);
-  - d-ź in od-, pod-, nad-, przed-, śród- before ziem-, zięb-, ziom-, zip-,
-    zim-, ziarn- (podziemny, śródziemny, odziębić, odziomek, przedzimie);
-  - d-ż in budżet, odż- and podż- before a vowel, nadż-, przedż-, skądże
-    (not menadżer).
-- rz as r and z: before l, ł, n (marzli, marzł, marznie, zmarzły), and in
-  -marza- after a prefix (zamarzać, rozmarzać, przymarzać, odmarzać; not
-  kałamarza, Kaczmarza, umarzać, marzanna, marzyć). Also mierzić and
-  obmierzły, erzac, and super-, hiper-, cyber- before z (superzdrowy, not
-  the locative Superze).
-- qu before a, i, o, u is k and w, the w voiceless after the k (quorum,
-  quiz, aqua). Before e it is k (Quebec, Jacques, Marquez). x before the
-  ending -ie is k and ś (fixie). przy- is a prefix before i (przyimek
-  without j).
+  - pod-z before ak, am, wr, e (podzakres, podzamcze, podzwrotnikowy,
+    podzespół; not podzielić, podzwonić), and before b (podzbiór, WSJP 56513,
+    beyond RHVoice's rules);
+  - przed-zawał- and śród-z from RHVoice's list (przedzawałowy, śródziemny);
+  - d-ź: odziom-, odzip- at the head of a word, (nie)podziem-, nadziem-,
+    (nie)podzięb- (odziomek, odzipnąć, podziemny, nadziemny); od-ziębić and
+    pod-ziomek by WSJP (122618, 126300), beyond RHVoice's rules;
+  - d-ż: bud-że (budżet), nad-ż and pod-ż before ar, er (nadżerka,
+    podżartować; not menadżer), pod-ż before a vowel (podżegać, podżółkły),
+    od-ż at the head of a word (after nie-, współ-) before a vowel (odżywka,
+    odżałować), nad-ż at the head of a word and skądże from RHVoice's list.
+- rz as r and z: ma-rz before l, ł, n, ń (marzli, marzł, marznie, zmarzły)
+  and before a (zamarzać, rozmarzać, Kaczmarza), not in kałamarza,
+  karczmarza, kramarza, rymarza, dymarza, przekomarzać, umarzać, marzanna,
+  marzanowaty; mier-zi, mier-zł (mierzić, obmierzły); erzac, erzatz; super-,
+  hiper-, cyber- before z (superzdrowy, Superze).
+- q is ku (`g2p.foma`): quiz kuuis, quad kuuat, Quebec kuuebec, tequila,
+  Iraq iraku. The words of RHVoice's list read kf: quasi, qui, quo, quorum
+  and aqu- (aqua, aquapark, WSJP 2172 [akfapark]).
+- x before ie is k and ś (fixie, Xiegi); the i of klie is a vowel with a j
+  after it (klient klijent, WSJP 19328; Kliem); przy- is a prefix before i
+  (przyimek without j); u before a or y at the end of a word has a w after
+  it (statua statuwa, statuy, Belgraua), so statua is stressed on the second
+  syllable from the end (WSJP 39300 has [stAtua]).
 
-WSJP confirms each class where it gives the reading: [s-inus], [kos-inus],
+WSJP agrees with these where it gives a reading: [s-inus], [kos-inus],
 [s-ilikon], [s-ilos], [s-im], s-ingiel, [s-inolog], [z-iścić],
-[z-integrować], [z-ignorować], [z-imitować], [bez-imjenny], [dez-integracja],
+[z-integrować], [z-ignorować], [bez-imjenny], [dez-integracja],
 [mu-E-z-in], [od-znaka], [nad-zór], [pod-zbiór], [pod-zespuł],
 [pod-zamcze], [pod-ziemie], [śród-ziemny], [od-ziębić], [od-ziomek],
 [bud-żet], [od-żyfka], [pod-żegać], [zamar-zać], [rozmar-zać],
-[przymar-zać], [odmar-zać], [mier-zić], [obmier-zły], [kforum], [kfis],
-[menadżer].
+[przymar-zać], [odmar-zać], [mier-zić], [obmier-zły], [kforum], [klijent],
+[menadżer]. Where it does not, RHVoice is followed: [z-imitować], [stAtua],
+[kfis] (quiz), [kład] (quad), and the other q words; `polish_words.py wsjp`
+leaves those readings out of `wsjp.txt` (`RHVOICE_DECIDES`,
+`RHVOICE_DECIDES_ENTRIES`).
 
-The patterns were narrowed where an old/new reading of all 5 million SGJP
-forms showed RHVoice's patterns catching other words:
-- nasilicie and Wasilik for silikon;
-- ssij for fortissimo;
-- Krzesisław for aksis;
-- marksizuj for sizal;
-- Kaczmarza for zamarza;
-- Polish surnames in Zim-, Zin-, Sim-, Rozi- for the head of a word;
-- Szewardnadze, Śródzie, Superze.
+The lexicon has the words of RHVoice's list: siesta, sitar (sitarze too),
+sirtaki, silos, maksimum, quasi [kfazi], qui, quo, quorum, Sidney, Kasim,
+Murzasichle; and designer [dizajner], franchising [franczajz-iŋk] by WSJP.
+The test table `the_rules_of_rhvoice` in `pl/tests.rs` holds a word or more
+of each class, with its source.
 
-The lexicon has the words WSJP reads otherwise: klient [klijent], statua
-[stAtua] (no glide, RHVoice statuwa), designer [dizajner], franchising
-[franczajz-iŋk], quad [kład]. It also has the words of RHVoice's list:
-siesta, sitar, sirtaki, maksimum, quasi [kfazi], Sidney, Kasim,
-Murzasichle. The test table `the_rules_of_rhvoice` in `pl/tests.rs` holds
-a word or more of each class, with its source.
+Checked against RHVoice itself: its `g2p.foma` compiled with foma and
+applied to the 937,230 SGJP forms with a letter its classes decide, against
+the phones of `polish_phones --ipa`, voicing and the place of a nasal left
+aside (RHVoice's transducer leaves them to its voice). Before the
+maintainer's answer 7,513 forms read otherwise; after it 4,096, and 3,469
+forms moved, each to RHVoice's reading. Of the 4,096: 2,205 have a nasal
+vowel before l or ł, read as Dunaj has it (brząknęli), and 1,070 the
+diphthongs au, eu (pauza [pawza]); 309 are words of RHVoice's own list,
+which its transducer alone lacks (nadżółkły, maksima, aquapark, silos,
+śródziemny); 318 forms are of the WSJP splits beyond its rules (odziębić,
+podzbiór, podziomek) and the locative eliksirze; 34 are zip and the names
+Zipf, Zipper, Zipser, hard; and about 160 are WSJP's loans (design,
+franchising, leasing, musical), Dunaj's trzcina, and acronyms read by their
+letters.
 
 The lexicon notation (`lexicon.rs`; the same for the user's entries with
 `"language": "pl"`): `'` before the stressed vowel (`matem'atyka`,
@@ -7235,14 +7261,19 @@ these letter names too"):
 - The initialisms of RHVoice's Polish list (`userdict/src/dict.txt`, the
   entries marked `/i`) are read by their letters in small letters too: usb,
   nvda, pzu, hdmi, onz, cpu, lte, usd.
-- Not those SGJP has as words or abbreviations: dna (a form of dno), doc,
-  etc, itd, itp. odp is left out too.
+- Not dna, a form of dno. doc, etc, itd, itp and odp are read by their
+  letters as RHVoice's list has them, also with their period (doc.
+  Kowalski de-o-ce, itd. i-te-de): the maintainer's answer of 2026-12-02,
+  where the RJP reads them docent, et cetera, i tak dalej, i tym podobne,
+  odpowiedź.
 - mBank, mToken, mObywatel and mPacjent are read with em (RHVoice's
   `(m=em)bank`).
 - Every name is the tester's list (be, gie, zet, fał for v). An acronym has
-  one stress, on its last letter.
-- WSJP reads CIA by its English names [s-i-aj-Ej]; Laprdus follows the
-  tester. That is a question on the tester's list.
+  one stress, on its last letter, and its names keep their own sounds: no
+  voicing passes from one to the next (USB u-es-be, not u-ez-be), as
+  RHVoice's `lseq.foma` joins them (`own_end` of `assimilate()`).
+- WSJP reads CIA by its English names [s-i-aj-Ej]; Laprdus reads it by the
+  Polish names, as RHVoice does (the maintainer's answer of 2026-12-02).
 
 ### Numbers, dates, abbreviations
 
@@ -7270,7 +7301,10 @@ these letter names too"):
   landline numbers are read in their groups with the comma pause.
 - **Abbreviations** (`abbreviations.rs`, `Rules::rewrite_text`, run after
   the dictionaries and before the numbers): 44, each with its source in RJP
-  6.1-6.3 or a WSJP entry: np., tzn., itd., m.in. as they are; ul., prof.,
+  6.1-6.3 or a WSJP entry: np., tzn., m.in. as na przykład, to znaczy,
+  między innymi; itd., itp., etc., odp., doc. by their letters (RHVoice's
+  list, above; the RJP reads itd. and itp. as i tak dalej, i tym podobne);
+  ul., prof.,
   dr, ks., nr, godz. in the case of the preposition before them (na ulicy, z
   profesorem); dr before a woman's name as doktor; tzw. and św. agreeing with
   the next word; ok. as około before a number. Roman numerals are ordinals
@@ -7283,7 +7317,9 @@ these letter names too"):
 ### Spelling, symbols, emoji
 
 The letter names (`words.rs`) are SGJP's nouns, the RJP's jot, zet, żet and
-the PWN advice's ó *o kreskowane* (v *fau* as in SGJP); the marks are spelled
+ó *u kreska*, RHVoice's name (`spell.foma`; SGJP and the PWN advice have
+*o kreskowane*: the maintainer's answer of 2026-12-02 takes RHVoice's), v
+*fau* as in SGJP; the marks are spelled
 by the RJP's names (kropka, przecinek, łącznik, ukośnik) and NVDA's Polish
 symbol table for the rest. The names of letters are letter names only while
 Polish is spoken (`LanguageWords::shares_letter_names`). The screen readers'

@@ -13,6 +13,7 @@ The Polish tester's first report on the first Polish build (I-19 to I-22), relay
 The maintainer's decisions of 2026-12-02:
 - Letters spelled by their sounds suit only languages spelled phonemically (Croatian, Serbian, Bosnian, Slovenian). Polish, and any such language later (English), is spelled by letter names only, and the switch is hidden while that language is the selected one. A standing rule, written into `CLAUDE.md`.
 - Port every class of RHVoice's Polish rules (`RHVoice/polish-src`, LGPL 2.1 or later; written by the tester and a colleague, so they count as the tester's specification), each checked on every SGJP form and against WSJP.
+- The answer to the questions for the tester: "For now, apply the rules from RHVoice. Afterwards, we'll see."
 
 In order:
 
@@ -21,7 +22,8 @@ In order:
 3. [x] Acronyms read as words, lowercase initialisms (I-22): 28299c7. DNA, CIA, NGO, SSO, DOC, DOTM by letters, PFRON a word; RHVoice's `/i` list in any case, without the words and abbreviations of SGJP; mBank, mObywatel. The Polish tests pass
 4. [x] The settings screens hide the switch while Polish is selected: NVDA, the Configurator, Android, Apple; the five NVDA manuals: 5be161d, build 47. NVDA: `supportedSettings` per language, the open panel follows at once (`updateDriverSettings`, read in NVDA 2019.3, 2023.3.4 and today's source), the switch's spec registered and its value loaded and saved while hidden; the driver tests pass on the Mac (the four known Mac-only failures of `test_user_dictionaries_by_language` aside). The Configurator: hidden under a Polish interface; type-checked and clippy-clean for `x86_64-pc-windows-msvc` on the Mac, not built or run on Windows (`test_configurator_language.py` checks it there). Android: unit tests, lint, both APKs; on the S22 the speech classes pass (`polishLettersAreNamedWithLetterSoundsOn` included) except `aSlovenianUserEntryAppliesInSlovenianOnly` after another speech class (I-23, not of this round); the screen tests wait for the phone to be unlocked. Apple: 62 unit tests on the Mac. The CLI's `-m` help
 5. [x] The standing rule in `CLAUDE.md`, `.claude/rules/spelling.md` and `polish.md`; `docs/formant.md` 4b: (this commit), with the screens' part in `windows.md`, `android.md`, `apple.md` and the CLI's `-m` and `-L` rows in `cli.md`
-6. [ ] Builds on the Mac, the iPhone and the S22; the instrumented tests on the S22
+6. [x] The maintainer's answer, RHVoice's readings (I-20 to I-22): (this commit). RHVoice's contexts as written in `apart.rs`, the narrowing of 343c262 undone (nasilicie, Silicki, wyssij, Krzesisław, marksizuj, Simiński, Roziński, Zinkiewicz, Zimecki hard; zimitować, przedzimie, nadziarno as RHVoice reads them); q is ku outside the kf words of RHVoice's list (quiz "kuuis", quad, tequila, sequel; the 76 q rows of `wsjp.txt` dropped, and `polish_words.py` leaves WSJP's q readings, statua and zimitować out: `RHVOICE_DECIDES`, `RHVOICE_DECIDES_ENTRIES`); statua "statuwa"; klie with its j anywhere; xie anywhere; ó "u kreska" (the five manuals too); the names of an acronym keep their own sounds (USB "u-es-be"); itd., itp., etc., odp., doc. by their letters; CIA by the Polish names, as before. The noun zip, Zipf, Zipper, Zipser stay hard by the tester's word, against RHVoice; every form of zipać and zipnąć is soft. RHVoice's transducer (`g2p.foma` compiled with foma; the tools in `laprdus-sources/polish/tools/rhvoice/` on the Mac) read the 937,230 SGJP forms with a letter its classes decide: 4,096 read otherwise in Laprdus (7,513 before), each by a cause written in 4b of `docs/formant.md` (Dunaj's nasal before l and au, eu; RHVoice's own list; WSJP's splits beyond its rules and its loans); 3,469 forms moved, each to RHVoice's reading. The Polish tests pass; nothing outside `src/common/languages/pl/` changed in the engine
+7. [ ] Builds on the Mac, the iPhone and the S22 (build 48); the instrumented tests on the S22
 
 Questions:
 - For the Polish tester: see "Questions waiting for an answer".
@@ -222,18 +224,14 @@ The tests `tests/dsp_against_cpp.rs`, `tests/frontend_against_cpp.rs` and `tests
   - `ob 8:00 do 9:00` is read "ob osmih do devete". Should it be "ob osmih do devetih", like `ob 8:30–9:00`?
   - Should "nič pet" also go after od, pred, po and med? Today `od 8:05` is "od osme in pet minut" and `pred 10:05` "pred deseto in pet minut". The maintainer asked to change only *do* for now.
   - `od 8:05 do 16:00` is read "od osmih in pet minut do šestnajstih".
-- **For the Polish tester (their first report, 2026-12-02):**
-  - zip is hard now, as you asked, but the verb zipać keeps ź (ledwo zipie). The locative of the noun, "w zipie", is spelled like the verb's zipie and is read as the verb, with ź. Is that right, or should zipie be hard?
-  - klient is now "klijent", as WSJP and RHVoice read it. Laprdus had "kljent", by Dunaj's rule for i before a vowel. Is "klijent" right?
-  - statua: WSJP has [stAtua], stressed on the first syllable and without a glide; RHVoice has "statuwa". Laprdus follows WSJP. Which is right?
-  - qu: before a, i, o, u it is "kf" (quorum, quiz, quasi, as WSJP has them), before e "k" (Quebec, Marquez). quad is "kwat" (WSJP [kład]). Are Quinn and quiche with "kf" acceptable, or should they be "k"?
-  - ó is named "o kreskowane", as SGJP and the Rada Języka Polskiego name it; RHVoice and NVDA say "u kreska". Which name do you want?
-  - l and t before i are plain, as in RHVoice; is a softer l wanted in "li", or a softer t in "ti"?
-  - CIA: WSJP reads it by its English letter names, "si-aj-ej". Laprdus reads it by the Polish names, "ce-i-a", as you asked for acronyms. Which is right?
-  - USB is read "u-ez-be": the s of "es" is voiced before "be", as in any Polish cluster. Should the names of an acronym keep their own sounds ("u-es-be")?
-  - The sentences about Polish in 4.7 of the Polish manual (letters always by their names, the switch not shown) are Claude's wording: are they right?
-  - doc., odp. and etc. are not spelled: Polish reads them as docent, odpowiedź, et cetera. Laprdus expands only itd. and itp. today. Should doc., odp., etc. be expanded too?
-  - RHVoice's rules that were narrowed: nasilicie, Silicki, wyssij, Krzesisław, marksizuj, Kaczmarza, the surnames Zimiński, Zinkiewicz, Simiński, Roziński. These keep their soft sounds, which RHVoice's patterns would have made hard. Do you agree?
+- **For the Polish tester (their first report, 2026-12-02):** the maintainer answered the first questions on 2026-12-02: "for now, apply the rules from RHVoice; afterwards, we'll see". To listen to, where RHVoice and WSJP read otherwise and Laprdus follows RHVoice for now:
+  - q as "ku" (quiz "kuuis", quad, tequila, sequel, Iraq "iraku"); quasi, quorum, aqua with "kf", as RHVoice's list has them.
+  - statua "statuwa", stressed on "tu" (WSJP: [stAtua]).
+  - zimitować with ź (WSJP: [z-imitować]); silosowy and silosować with ś (RHVoice's list has only the noun silos; WSJP [s-ilos]); ubezimiennić with a hard z but nieubezimiennić with ź (RHVoice's bez- rule).
+  - itd., itp., etc., odp., doc. by their letters ("i-te-de"; the RJP reads "i tak dalej").
+  - ó named "u kreska"; USB "u-es-be".
+  - The noun zip, and the names Zipf, Zipper, Zipser, are hard, by your word, though RHVoice softens every zip-; the verb zipać keeps ź, also in "w zipie", which is spelled like the verb's zipie.
+  - The sentences about Polish in 4.7 of the Polish manual (letters always by their names, the switch not shown, ó "u kreska") are Claude's wording: are they right?
 - **For the maintainer:**
   - Croatian: four words follow the tester against HJP, each stressed one syllable after HJP's rising accent: instrumént (HJP instrùment), pauzíra (paùzīrām), pozícija (pòzīcija), umétanje (ùmetānje). Keep them, or ask the tester again?
   - Croatian: *kraj* is long now (HJP krȃj, the noun), also where it is the preposition, which HJP has short (krȁj kuće).

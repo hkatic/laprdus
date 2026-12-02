@@ -12,8 +12,10 @@ use crate::text::frontend::letters::{eq, is_one_of};
 /// other alphabets a Polish text may hold: the names SGJP has as nouns (be,
 /// ce, cie, ef, gie, ha, jot, eł, eń, eś, fau, wu, iks, igrek, zet, ziet, żet;
 /// jot, zet and żet as the Rada Języka Polskiego names them, Zasady pisowni
-/// i interpunkcji polskiej 7.1, 5), ó as o kreskowane and ż as żet (the
-/// Poradnia Językowa PWN, "nazwy liter", 24.05.2012).
+/// i interpunkcji polskiej 7.1, 5) and ż as żet (the Poradnia Językowa PWN,
+/// "nazwy liter", 24.05.2012); ó as u kreska, the name RHVoice's Polish rules
+/// give it (`spell.foma`, `lseq.foma`), by the maintainer's answer of
+/// 2026-12-02 (SGJP and the PWN advice have o kreskowane).
 const LETTER_NAMES: &[(&str, &str)] = &[
     ("a", "a"),
     ("ą", "ą"),
@@ -35,7 +37,7 @@ const LETTER_NAMES: &[(&str, &str)] = &[
     ("n", "en"),
     ("ń", "eń"),
     ("o", "o"),
-    ("ó", "o kreskowane"),
+    ("ó", "u kreska"),
     ("p", "pe"),
     ("q", "ku"),
     ("r", "er"),

@@ -73,7 +73,8 @@ pub fn vowel(c: char) -> Ph {
 
 /// The consonant a letter stands for by itself; `Ph::Sil` for anything else.
 /// The letters of other alphabets that a Polish text may hold are read as the
-/// nearest Polish sounds: v as w, q as k, č, š, ž, đ as cz, sz, ż, dź.
+/// nearest Polish sounds: v as w, č, š, ž, đ as cz, sz, ż, dź; q, read as
+/// ku, is a k here.
 pub fn consonant(c: char) -> Ph {
     match c {
         'b' => Ph::B,
@@ -235,7 +236,20 @@ fn units(word: &[char]) -> Vec<(Unit, usize)> {
                 let after_consonant = out.last().is_some_and(|&(unit, _)| matches!(unit, Unit::Consonant(..)));
                 let after_vowel = out.last().is_some_and(|&(unit, _)| matches!(unit, Unit::Vowel(_) | Unit::Nasal(_)));
                 let before_vowel = is_vowel_letter(at(i + 1));
-                if after_consonant && before_vowel {
+                // RHVoice's Polish rules: the i of klie is a vowel with a j
+                // after it (`g2p.foma` `k l i e @-> k l i y e`: klient
+                // klijent, WSJP 19328 [klijent]), and an i that keeps the s
+                // or z before it hard is a vowel before a vowel too (Bezia
+                // [bezia]: `si2`, `zi2` are s i, z i after the i of softness
+                // has become j)
+                let klie = i >= 2 && word[i - 2] == 'k' && word[i - 1] == 'l' && at(i + 1) == 'e';
+                let kept_hard = !joined(i) && matches!(word.get(i.wrapping_sub(1)), Some('s' | 'z'));
+                if after_consonant && before_vowel && (klie || kept_hard) {
+                    out.push((Unit::Vowel(Ph::I), i));
+                    if klie {
+                        out.push((Unit::Consonant(Ph::J, 0), i));
+                    }
+                } else if after_consonant && before_vowel {
                     // An i between a consonant and a vowel is a j (Dunaj § 8:
                     // pjasek, bjel, wjosna, mjasto; § 9: bjologja, djeta,
                     // bibljoteka, prjorytet; § 6: arji, Azji, partji), also
@@ -257,11 +271,29 @@ fn units(word: &[char]) -> Vec<(Unit, usize)> {
                         .any(|prefix| prefix.chars().count() == i && prefix.chars().zip(word).all(|(p, &w)| p == w));
                     let loan = matches!((at(i + 1), at(i + 2)), ('z', 'm') | ('s', 't'))
                         || (matches!(word.get(i.wrapping_sub(1)), Some('o' | 'u')) && at(i + 1) == 'd');
-                    if after_vowel && !after_prefix && !loan {
+                    // Nor after the u of q, read ku-u (RHVoice: quiz k-u-u-i-s),
+                    // where an i before a vowel is a j alone (colloquia
+                    // k-o-l-o-k-u-u-j-a)
+                    let after_q = i >= 2 && word[i - 2] == 'q' && word[i - 1] == 'u';
+                    if after_q && before_vowel {
+                        out.push((Unit::Consonant(Ph::J, 0), i));
+                        i += 1;
+                        continue;
+                    }
+                    if after_vowel && !after_prefix && !loan && !after_q {
                         out.push((Unit::Consonant(Ph::J, 0), i));
                     }
                     out.push((Unit::Vowel(Ph::I), i));
                 }
+            }
+            // A u before the a or y that ends the word has a w after it
+            // (statua statuwa, statuy statuwy): RHVoice's Polish rules
+            // (`g2p.foma` `u a @-> u w a || _ .#.`), the maintainer's answer
+            // of 2026-12-02 against WSJP's [stAtua]; also after a or e
+            // (Belgraua), where RHVoice has no diphthong
+            'u' if i + 2 == word.len() && matches!(at(i + 1), 'a' | 'y') => {
+                out.push((Unit::Vowel(Ph::U), i));
+                out.push((Unit::Consonant(Ph::W, 0), i));
             }
             'u' if matches!(out.last(), Some(&(Unit::Vowel(Ph::A | Ph::Eh), _)))
                 && word.get(i - 1) != Some(&'-')
@@ -269,9 +301,9 @@ fn units(word: &[char]) -> Vec<(Unit, usize)> {
             {
                 out.push((Unit::Glide, i));
             }
-            // x before the ending -ie is k and ś (RHVoice's Polish rules,
-            // `g2p.foma`: fixie [fikśe]), as the ksie it stands for
-            'x' if at(i + 1) == 'i' && at(i + 2) == 'e' && i + 3 == word.len() => {
+            // x before ie is k and ś (RHVoice's Polish rules, `g2p.foma`
+            // `x i e @-> k si e`: fixie [fikśe]), as the ksie it stands for
+            'x' if at(i + 1) == 'i' && at(i + 2) == 'e' => {
                 out.push((Unit::Consonant(Ph::K, 0), i));
                 out.push((Unit::Consonant(Ph::SoftS, 0), i));
                 i += 1;
@@ -280,19 +312,15 @@ fn units(word: &[char]) -> Vec<(Unit, usize)> {
                 out.push((Unit::Consonant(Ph::K, 0), i));
                 out.push((Unit::Consonant(Ph::S, 0), i));
             }
-            // qu before a vowel is k and w, the w devoiced after the k (WSJP
-            // 71705 quorum [kforum], 10573 quiz [kfis]; RHVoice's Polish
-            // rules: quasi [kfazi], qui, quo, aqua); before e the u is silent,
-            // as in the French and Spanish names Polish texts have (Quebec,
-            // Jacques, Marquez, roquefort)
-            'q' if at(i + 1) == 'u' && matches!(at(i + 2), 'a' | 'i' | 'o' | 'u') => {
+            // q is ku, its name, also before the u of qu (quad k-u-u-a-d, quiz,
+            // Quebec, Iraq): RHVoice's Polish rules (`g2p.foma` `q @-> ku`,
+            // `checktrans-tests.ini` quad), the maintainer's answer of
+            // 2026-12-02 against WSJP's quiz [kfis] and quad [kład]. The words
+            // RHVoice reads with kf, quasi, qui, quo, quorum and aqua-, are
+            // entries of `lexicon::HAND_ENTRIES`
+            'q' => {
                 out.push((Unit::Consonant(Ph::K, 0), i));
-                out.push((Unit::Consonant(Ph::V, FROM_W), i + 1));
-                i += 1;
-            }
-            'q' if at(i + 1) == 'u' && at(i + 2) == 'e' => {
-                out.push((Unit::Consonant(Ph::K, 0), i));
-                i += 1;
+                out.push((Unit::Vowel(Ph::U), i));
             }
             c if is_vowel_letter(c) => out.push((Unit::Vowel(vowel(c)), i)),
             // A double consonant letter at the end of a word, which only
@@ -474,7 +502,10 @@ fn is_voiced(ph: Ph) -> bool {
 ///
 /// `origins` holds the `FROM_W` and `FROM_RZ` flags of each word's phones;
 /// `leans` whether a word leans on the next one.
-pub fn assimilate(words: &mut [Word], origins: &[Vec<u8>], leans: &[bool]) {
+///
+/// A word marked in `own_end` keeps the voicing of its end whatever the
+/// word after it begins with: the letters of an acronym.
+pub fn assimilate(words: &mut [Word], origins: &[Vec<u8>], leans: &[bool], own_end: &[bool]) {
     let silent = |from: u8, ph: Ph| from & (FROM_W | FROM_RZ) != 0 && is_voiced(ph);
 
     // 1. w and rz after a voiceless consonant of their word
@@ -499,6 +530,7 @@ pub fn assimilate(words: &mut [Word], origins: &[Vec<u8>], leans: &[bool]) {
         }
         let lean = leans.get(wi).copied().unwrap_or(false);
         let mut state = match head {
+            _ if own_end.get(wi).copied().unwrap_or(false) => None,
             None => Some(false),
             Some((ph, from)) if is_obstruent(ph, from) && !silent(from, ph) => Some(is_voiced(ph)),
             Some(_) if lean => None,

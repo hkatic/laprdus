@@ -104,27 +104,17 @@ const HAND_ENTRIES: &[&str] = &[
     "franchising*=franczajz-ing*", // WSJP 72285 [franczajz-iŋk]
     "klient*=klijent*",            // WSJP 19328 [klijent]; RHVoice klijent
     "klienc*=klijenc*",            // the same: kliencie, klienci, kliencki
-    "quad=kład",                   // WSJP 100468 [kład]
-    "quada=kłada",
-    "quadach=kładach",
-    "quadami=kładami",
-    "quadem=kładem",
-    "quadom=kładom",
-    "quadów=kładów",
-    "quadowi=kładowi",
-    "quady=kłady",
-    "quadzie=kładzie",
-    "quadow*=kładow*", // quadowy, quadowiec
-    "quasi=kfaz-i",    // RHVoice: quasi [kfazi]
-    "st'atua",         // WSJP 39300 [stAtua]; [statUa] pot.
-    "st'atuą",         // the same, in the forms as long
-    "st'atuach",
-    "st'atuę",
-    "st'atui",
-    "st'atuo",
-    "st'atuom",
-    "st'atuy",
-    "s-iesta", // RHVoice s&iest*, s&ieście: siesta [sjesta]
+    // The words RHVoice reads with kf, where its rule reads q as ku
+    // (`g2p.foma` quasi [kfazi]; dict.txt `a(qu=kf)*`, qui, quo, quorum);
+    // every other q is ku (`phonemize.rs`), quad k-u-u-a-t and statua with a
+    // w (statuwa), against WSJP's [kład] and [stAtua]: the maintainer's
+    // answer of 2026-12-02 (RHVoice's rules for now)
+    "quasi*=kfaz-i*", // also in a word: quasimoda (RHVoice's `g2p.foma`)
+    "qui=kfi",
+    "quo=kfo",
+    "quorum=kforum",
+    "aqu*=akf*", // aqua, aquarius, aquapark (WSJP 2172 [akfapark])
+    "s-iesta",   // RHVoice s&iest*, s&ieście: siesta [sjesta]
     "s-iestach",
     "s-iestami",
     "s-ieście",
@@ -134,7 +124,7 @@ const HAND_ENTRIES: &[&str] = &[
     "s-iesto",
     "s-iestom",
     "s-iesty",
-    "s-itar", // RHVoice s&itar{a,ze,ry,rów}; not sitarze, also of sitarz
+    "s-itar", // RHVoice s&itar{a,ze,ry,rów}, sitarze too, also of sitarz
     "s-itara",
     "s-itarach",
     "s-itarami",
@@ -143,7 +133,17 @@ const HAND_ENTRIES: &[&str] = &[
     "s-itarów",
     "s-itarowi",
     "s-itary",
-    "s-irtaki",  // RHVoice s&irtaki
+    "s-itarze",
+    "s-irtaki", // RHVoice s&irtaki
+    "s-ilos",   // RHVoice s&ilos, s&ilos{u,ie,owi,ach,ami,em,y,ów}; WSJP 56312 [s-ilos]
+    "s-ilosach",
+    "s-ilosami",
+    "s-ilosem",
+    "s-ilosie",
+    "s-ilosowi",
+    "s-ilosu",
+    "s-ilosy",
+    "s-ilosów",
     "s-idney*",  // RHVoice s&idney*
     "kas-im*",   // RHVoice Kas&im*
     "maks-imum", // RHVoice maks&imum, maks&im{a,ów,om,ami,ach}
