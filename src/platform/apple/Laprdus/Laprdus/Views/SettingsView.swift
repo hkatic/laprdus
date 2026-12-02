@@ -1,11 +1,12 @@
 // SettingsView.swift - Settings tab: engine configuration.
 //
-// VoiceOver notes: every row here is meant to be a *single* stop. Rows that
-// pair a visual caption with a control (sliders, toggles) hide the caption
-// from accessibility and put the same information on the control itself as
-// label/value/hint, so flicking never lands on a caption, then its value, and
-// only then on the control. This mirrors what the Android screen does with
-// clearAndSetSemantics.
+// VoiceOver notes: every row here is meant to be a *single* stop, but for a
+// slider's, which has two: the slider and the button after it that restores
+// its default. Rows that pair a visual caption with a control (sliders,
+// toggles) hide the caption from accessibility and put the same information
+// on the control itself as label/value/hint, so flicking never lands on a
+// caption, then its value, and only then on the control. This mirrors what
+// the Android screen does with clearAndSetSemantics.
 
 import SwiftUI
 
@@ -144,6 +145,7 @@ struct SettingsView: View {
                 range: 0...100,
                 step: 5,
                 format: percent,
+                defaultValue: VoiceCatalog.sliderPosition(value: 1.0, range: speedPitchRange),
                 restoreLabel: String(localized: "Restore default speech rate"),
                 restore: { settings.speed = 1.0 }
             )
@@ -154,6 +156,7 @@ struct SettingsView: View {
                 step: 5,
                 format: formatAcceleration,
                 subtitle: String(localized: "Multiplies the speech rate, so the top of the rate range reaches a higher or lower rate"),
+                defaultValue: VoiceCatalog.sliderPosition(value: SettingsSnapshot.defaultAcceleration, range: SettingsSnapshot.accelerationRange),
                 restoreLabel: String(localized: "Restore default acceleration"),
                 restore: { settings.acceleration = SettingsSnapshot.defaultAcceleration }
             )
@@ -163,6 +166,7 @@ struct SettingsView: View {
                 range: 0...100,
                 step: 5,
                 format: percent,
+                defaultValue: VoiceCatalog.sliderPosition(value: 1.0, range: speedPitchRange),
                 restoreLabel: String(localized: "Restore default speech pitch"),
                 restore: { settings.pitch = 1.0 }
             )
@@ -173,6 +177,7 @@ struct SettingsView: View {
                 step: 0.05,
                 format: { percent($0 * 100) },
                 subtitle: String(localized: "Size of the pitch movements: 0% is a monotone, 50% the natural movements, 100% the maximum"),
+                defaultValue: SettingsSnapshot.defaultInflectionLevel,
                 restoreLabel: String(localized: "Restore default inflection"),
                 restore: { settings.inflectionLevel = SettingsSnapshot.defaultInflectionLevel }
             )
@@ -182,6 +187,7 @@ struct SettingsView: View {
                 range: 0.0...1.0,
                 step: 0.05,
                 format: { percent($0 * 100) },
+                defaultValue: 1.0,
                 restoreLabel: String(localized: "Restore default speech volume"),
                 restore: { settings.volume = 1.0 }
             )
@@ -195,6 +201,7 @@ struct SettingsView: View {
                 step: 5,
                 format: percent,
                 subtitle: String(localized: "Length of the vocal tract: 0% much longer (lower formants, a giant), 50% the voice as it is, 100% much shorter (higher formants, a child)"),
+                defaultValue: Float(SettingsSnapshot.defaultHeadSize),
                 restoreLabel: String(localized: "Restore default head size"),
                 restore: { settings.headSize = SettingsSnapshot.defaultHeadSize }
             )
@@ -208,6 +215,7 @@ struct SettingsView: View {
                 step: 5,
                 format: percent,
                 subtitle: String(localized: "Breath in the voice: 0% a pressed, hard voice, 50% the voice as it is, 100% a whisper (formant voices)"),
+                defaultValue: Float(SettingsSnapshot.defaultBreathiness),
                 restoreLabel: String(localized: "Restore default breathiness"),
                 restore: { settings.breathiness = SettingsSnapshot.defaultBreathiness }
             )
@@ -221,6 +229,7 @@ struct SettingsView: View {
                 step: 5,
                 format: percent,
                 subtitle: String(localized: "Roughness of the voice: 0% perfectly steady, 50% the voice as it is, above 50% a rasp that grows up to 100% (formant voices)"),
+                defaultValue: Float(SettingsSnapshot.defaultRoughness),
                 restoreLabel: String(localized: "Restore default roughness"),
                 restore: { settings.roughness = SettingsSnapshot.defaultRoughness }
             )
@@ -234,6 +243,7 @@ struct SettingsView: View {
                 step: 5,
                 format: percent,
                 subtitle: String(localized: "Tone of the voice: 0% dull, 50% the voice as it is, 100% sharp; lower values also soften sounds such as s and š"),
+                defaultValue: Float(SettingsSnapshot.defaultBrightness),
                 restoreLabel: String(localized: "Restore default brightness"),
                 restore: { settings.brightness = SettingsSnapshot.defaultBrightness }
             )
@@ -247,6 +257,7 @@ struct SettingsView: View {
                 step: 5,
                 format: percent,
                 subtitle: String(localized: "Low tones, below 200 Hz: 0% 12 dB weaker, 50% the sound as it is, 100% 12 dB stronger"),
+                defaultValue: Float(SettingsSnapshot.defaultBass),
                 restoreLabel: String(localized: "Restore default bass"),
                 restore: { settings.bass = SettingsSnapshot.defaultBass }
             )
@@ -260,6 +271,7 @@ struct SettingsView: View {
                 step: 5,
                 format: percent,
                 subtitle: String(localized: "Middle tones, around 1 kHz (500 Hz to 2 kHz): 0% 12 dB weaker, 50% the sound as it is, 100% 12 dB stronger"),
+                defaultValue: Float(SettingsSnapshot.defaultMid),
                 restoreLabel: String(localized: "Restore default midrange"),
                 restore: { settings.mid = SettingsSnapshot.defaultMid }
             )
@@ -273,22 +285,10 @@ struct SettingsView: View {
                 step: 5,
                 format: percent,
                 subtitle: String(localized: "High tones, above 4 kHz: 0% 12 dB weaker, 50% the sound as it is, 100% 12 dB stronger"),
+                defaultValue: Float(SettingsSnapshot.defaultTreble),
                 restoreLabel: String(localized: "Restore default treble"),
                 restore: { settings.treble = SettingsSnapshot.defaultTreble }
             )
-
-            Button("Restore default speech rate") { settings.speed = 1.0 }
-            Button("Restore default acceleration") { settings.acceleration = SettingsSnapshot.defaultAcceleration }
-            Button("Restore default speech pitch") { settings.pitch = 1.0 }
-            Button("Restore default inflection") { settings.inflectionLevel = SettingsSnapshot.defaultInflectionLevel }
-            Button("Restore default speech volume") { settings.volume = 1.0 }
-            Button("Restore default head size") { settings.headSize = SettingsSnapshot.defaultHeadSize }
-            Button("Restore default breathiness") { settings.breathiness = SettingsSnapshot.defaultBreathiness }
-            Button("Restore default roughness") { settings.roughness = SettingsSnapshot.defaultRoughness }
-            Button("Restore default brightness") { settings.brightness = SettingsSnapshot.defaultBrightness }
-            Button("Restore default bass") { settings.bass = SettingsSnapshot.defaultBass }
-            Button("Restore default midrange") { settings.mid = SettingsSnapshot.defaultMid }
-            Button("Restore default treble") { settings.treble = SettingsSnapshot.defaultTreble }
         }
     }
 
@@ -394,6 +394,7 @@ struct SettingsView: View {
                 step: 50,
                 format: formatMilliseconds,
                 subtitle: String(localized: "Duration of silence after periods, exclamation marks, and question marks"),
+                defaultValue: Float(SettingsSnapshot.defaultPause),
                 restoreLabel: String(localized: "Restore default pause after sentences"),
                 restore: { settings.sentencePause = SettingsSnapshot.defaultPause }
             )
@@ -406,6 +407,7 @@ struct SettingsView: View {
                 step: 50,
                 format: formatMilliseconds,
                 subtitle: String(localized: "Duration of silence after commas for natural breathing rhythm"),
+                defaultValue: Float(SettingsSnapshot.defaultPause),
                 restoreLabel: String(localized: "Restore default pause after commas"),
                 restore: { settings.commaPause = SettingsSnapshot.defaultPause }
             )
@@ -418,6 +420,7 @@ struct SettingsView: View {
                 step: 50,
                 format: formatMilliseconds,
                 subtitle: String(localized: "Duration of silence when moving to a new line or paragraph"),
+                defaultValue: Float(SettingsSnapshot.defaultPause),
                 restoreLabel: String(localized: "Restore default pause at new lines"),
                 restore: { settings.newlinePause = SettingsSnapshot.defaultPause }
             )
@@ -431,14 +434,10 @@ struct SettingsView: View {
                 step: 5,
                 format: percent,
                 subtitle: String(localized: "Lower values add longer pauses after each character. Characters always use the normal speech rate. 100% adds no extra pause; default 50%."),
+                defaultValue: Float(SettingsSnapshot.defaultSpellingSpeed),
                 restoreLabel: String(localized: "Restore default spelling speed"),
                 restore: { settings.spellingSpeed = SettingsSnapshot.defaultSpellingSpeed }
             )
-
-            Button("Restore default pause after sentences") { settings.sentencePause = SettingsSnapshot.defaultPause }
-            Button("Restore default pause after commas") { settings.commaPause = SettingsSnapshot.defaultPause }
-            Button("Restore default pause at new lines") { settings.newlinePause = SettingsSnapshot.defaultPause }
-            Button("Restore default spelling speed") { settings.spellingSpeed = SettingsSnapshot.defaultSpellingSpeed }
         }
     }
 
@@ -480,14 +479,18 @@ struct SettingsView: View {
 /// squeeze both into narrow wrapped columns.
 ///
 /// The visible title and value are always hidden from VoiceOver: the slider
-/// itself carries both, so the row is a single stop.
-private struct SliderRowLayout<SliderView: View>: View {
+/// itself carries both. The row has two stops: the slider, then the button
+/// right after it that restores the default (the maintainer's request of
+/// 2026-12-02, I-16; until then the buttons were listed at the end of the
+/// section, away from their sliders).
+private struct SliderRowLayout<SliderView: View, RestoreView: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let title: String
     let value: String
     var subtitle: String?
     @ViewBuilder var slider: SliderView
+    @ViewBuilder var restoreButton: RestoreView
 
     var body: some View {
         #if os(macOS)
@@ -496,6 +499,7 @@ private struct SliderRowLayout<SliderView: View>: View {
                 HStack(spacing: 8) {
                     slider
                     valueText
+                    restoreButton
                 }
                 subtitleText
             }
@@ -506,7 +510,10 @@ private struct SliderRowLayout<SliderView: View>: View {
         #else
         VStack(alignment: .leading, spacing: 4) {
             caption
-            slider
+            HStack(spacing: 8) {
+                slider
+                restoreButton
+            }
             subtitleText
         }
         #endif
@@ -560,8 +567,16 @@ private struct SliderRow: View {
     let step: Float
     let format: (Float) -> String
     var subtitle: String? = nil
+    /// The default in the slider's own units (50 for the 1.0 of a scale):
+    /// the restore button is dimmed while the slider shows it.
+    let defaultValue: Float
     let restoreLabel: String
+    /// Writes the stored default itself, exactly.
     let restore: () -> Void
+
+    private var canRestore: Bool {
+        abs(value - defaultValue) >= step / 2
+    }
 
     var body: some View {
         SliderRowLayout(title: title, value: format(value), subtitle: subtitle) {
@@ -569,9 +584,20 @@ private struct SliderRow: View {
                 .accessibilityLabel(title)
                 .accessibilityValue(format(value))
                 .accessibilityHint(subtitle ?? "")
-                // Reaching the per-setting reset without leaving the slider
-                // saves a trip to the button at the end of the section.
+                // The same as the button after the slider, without leaving it.
                 .accessibilityAction(named: Text(restoreLabel), restore)
+        } restoreButton: {
+            // VoiceOver: "Restore default speech rate, button", "dimmed" at
+            // the default.
+            Button(action: restore) {
+                Label(restoreLabel, systemImage: "arrow.counterclockwise")
+                    .labelStyle(.iconOnly)
+            }
+            // In an iOS Form a button of the default style takes the taps of
+            // the whole row, the slider's included.
+            .buttonStyle(.borderless)
+            .disabled(!canRestore)
+            .help(restoreLabel)
         }
     }
 }

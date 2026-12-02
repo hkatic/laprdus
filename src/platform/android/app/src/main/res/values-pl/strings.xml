@@ -36,6 +36,23 @@
     <string name="category_reading">Czytanie</string>
     <string name="setting_more_voice">Więcej ustawień głosu</string>
     <string name="action_restore_default">Przywróć wartość domyślną (%1$s)</string>
+    <!-- The button after each slider that restores its default -->
+    <string name="restore_default_speed">Przywróć domyślne tempo mowy</string>
+    <string name="restore_default_pitch">Przywróć domyślną wysokość głosu</string>
+    <string name="restore_default_volume">Przywróć domyślną głośność mowy</string>
+    <string name="restore_default_acceleration">Przywróć domyślne przyspieszenie</string>
+    <string name="restore_default_inflection_level">Przywróć domyślną intonację</string>
+    <string name="restore_default_head_size">Przywróć domyślny rozmiar głowy</string>
+    <string name="restore_default_breathiness">Przywróć domyślny oddech</string>
+    <string name="restore_default_roughness">Przywróć domyślną chropowatość</string>
+    <string name="restore_default_brightness">Przywróć domyślną jasność</string>
+    <string name="restore_default_bass">Przywróć domyślne tony niskie</string>
+    <string name="restore_default_mid">Przywróć domyślne tony średnie</string>
+    <string name="restore_default_treble">Przywróć domyślne tony wysokie</string>
+    <string name="restore_default_spelling_speed">Przywróć domyślne tempo literowania</string>
+    <string name="restore_default_sentence_pause">Przywróć domyślną pauzę po zdaniach</string>
+    <string name="restore_default_comma_pause">Przywróć domyślną pauzę po przecinkach</string>
+    <string name="restore_default_newline_pause">Przywróć domyślną pauzę przy nowym wierszu</string>
     <string name="format_percent">%1$d%%</string>
     <string name="format_milliseconds">%1$d ms</string>
     <string name="setting_speech_rate">Szybkość mowy</string>

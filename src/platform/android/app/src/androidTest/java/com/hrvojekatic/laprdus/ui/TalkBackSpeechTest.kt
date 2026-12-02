@@ -79,7 +79,8 @@ class TalkBackSpeechTest {
 
     /**
      * Every setting is spoken in full, its title before its summary, as they
-     * are shown; the slider's name and value both; nothing is silent. Also
+     * are shown; the slider's name and value both, then its restore button;
+     * nothing is silent. Also
      * the settings under "More voice settings" once it is expanded.
      */
     @Test
@@ -118,13 +119,23 @@ class TalkBackSpeechTest {
                 val u = spoken.indexOf(s(summary))
                 assertTrue("${s(title)}: summary not spoken after the title: $spoken", u > t)
             }
-            // Sliders: the name and the value, in one stop.
-            for (title in listOf(
-                R.string.setting_speech_rate, R.string.setting_speech_pitch, R.string.setting_speech_volume,
-                R.string.setting_acceleration, R.string.setting_inflection_level, R.string.setting_head_size,
-                R.string.setting_breathiness, R.string.setting_roughness, R.string.setting_brightness,
-                R.string.setting_bass, R.string.setting_mid, R.string.setting_treble,
-                R.string.setting_spelling_speed, R.string.setting_sentence_pause,
+            // Sliders: the name and the value, in one stop, then the button
+            // that restores the default, named for the setting (I-16).
+            for ((title, restore) in listOf(
+                R.string.setting_speech_rate to R.string.restore_default_speed,
+                R.string.setting_speech_pitch to R.string.restore_default_pitch,
+                R.string.setting_speech_volume to R.string.restore_default_volume,
+                R.string.setting_acceleration to R.string.restore_default_acceleration,
+                R.string.setting_inflection_level to R.string.restore_default_inflection_level,
+                R.string.setting_head_size to R.string.restore_default_head_size,
+                R.string.setting_breathiness to R.string.restore_default_breathiness,
+                R.string.setting_roughness to R.string.restore_default_roughness,
+                R.string.setting_brightness to R.string.restore_default_brightness,
+                R.string.setting_bass to R.string.restore_default_bass,
+                R.string.setting_mid to R.string.restore_default_mid,
+                R.string.setting_treble to R.string.restore_default_treble,
+                R.string.setting_spelling_speed to R.string.restore_default_spelling_speed,
+                R.string.setting_sentence_pause to R.string.restore_default_sentence_pause,
             )) {
                 val stop = stops.firstOrNull { it.node.hasRange && it.node.contentDescription.startsWith(s(title)) }
                 assertNotNull("no slider ${s(title)}", stop)
@@ -136,6 +147,12 @@ class TalkBackSpeechTest {
                 val value = stop.node.stateDescription
                 assertTrue("${s(title)}: not a percentage: $value", "%" in value || title == R.string.setting_sentence_pause)
                 assertFalse("${s(title)}: a multiplier: $value", Regex("\\d[.,]\\d+x").containsMatchIn(value))
+                val next = stops.getOrNull(stops.indexOf(stop) + 1)
+                val said = next?.utterances?.map { it.text }
+                assertTrue(
+                    "${s(title)}: not followed by ${s(restore)}: ${next?.node?.label} $said",
+                    next?.node?.label == s(restore) && said.orEmpty().any { s(restore) in it },
+                )
             }
             // TalkBack starts speaking soon after a focus change.
             val audio = stops.map { it.audioLatencyMs }.sorted()

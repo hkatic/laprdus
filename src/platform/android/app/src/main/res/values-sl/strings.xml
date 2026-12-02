@@ -36,6 +36,23 @@
     <string name="category_reading">Branje</string>
     <string name="setting_more_voice">Več nastavitev glasu</string>
     <string name="action_restore_default">Obnovi privzeto (%1$s)</string>
+    <!-- The button after each slider that restores its default -->
+    <string name="restore_default_speed">Obnovi privzeto hitrost govora</string>
+    <string name="restore_default_pitch">Obnovi privzeto višino glasu</string>
+    <string name="restore_default_volume">Obnovi privzeto glasnost govora</string>
+    <string name="restore_default_acceleration">Obnovi privzeti pospešek</string>
+    <string name="restore_default_inflection_level">Obnovi privzeto intonacijo</string>
+    <string name="restore_default_head_size">Obnovi privzeto velikost glave</string>
+    <string name="restore_default_breathiness">Obnovi privzeti dih</string>
+    <string name="restore_default_roughness">Obnovi privzeto hrapavost</string>
+    <string name="restore_default_brightness">Obnovi privzeto svetlost</string>
+    <string name="restore_default_bass">Obnovi privzete nizke tone</string>
+    <string name="restore_default_mid">Obnovi privzete srednje tone</string>
+    <string name="restore_default_treble">Obnovi privzete visoke tone</string>
+    <string name="restore_default_spelling_speed">Obnovi privzeto hitrost črkovanja</string>
+    <string name="restore_default_sentence_pause">Obnovi privzeti premor za povedmi</string>
+    <string name="restore_default_comma_pause">Obnovi privzeti premor za vejicami</string>
+    <string name="restore_default_newline_pause">Obnovi privzeti premor ob novi vrstici</string>
     <string name="format_percent">%1$d %%</string>
     <string name="format_milliseconds">%1$d ms</string>
     <string name="setting_speech_rate">Hitrost govora</string>

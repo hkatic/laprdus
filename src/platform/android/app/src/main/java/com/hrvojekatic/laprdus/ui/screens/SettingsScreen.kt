@@ -263,6 +263,7 @@ private fun VoiceSection(
             default = SettingsRepository.DEFAULT_SPEED,
             onChange = actions::setSpeed,
             percentText = percentText,
+            restoreLabel = stringResource(R.string.restore_default_speed),
         )
         ScaleSlider(
             title = stringResource(R.string.setting_speech_pitch),
@@ -271,6 +272,7 @@ private fun VoiceSection(
             default = SettingsRepository.DEFAULT_PITCH,
             onChange = actions::setPitch,
             percentText = percentText,
+            restoreLabel = stringResource(R.string.restore_default_pitch),
         )
         SliderRow(
             title = stringResource(R.string.setting_speech_volume),
@@ -280,6 +282,7 @@ private fun VoiceSection(
             step = SettingFormat.FRACTION_STEP,
             valueText = { percentText(SettingFormat.fractionToPercent(it)) },
             defaultValue = SettingsRepository.DEFAULT_VOLUME,
+            restoreLabel = stringResource(R.string.restore_default_volume),
         )
 
         val hidden = listOf(
@@ -324,6 +327,7 @@ private fun VoiceSection(
                 default = SettingsRepository.DEFAULT_ACCELERATION,
                 onChange = actions::setAcceleration,
                 percentText = percentText,
+                restoreLabel = stringResource(R.string.restore_default_acceleration),
                 spokenValue = accelerationSpoken,
                 note = accelerationSpoken(SettingFormat.position(uiState.acceleration, accelerationRange)),
             )
@@ -336,6 +340,7 @@ private fun VoiceSection(
                 step = SettingFormat.FRACTION_STEP,
                 valueText = { percentText(SettingFormat.fractionToPercent(it)) },
                 defaultValue = SettingsRepository.DEFAULT_INFLECTION_LEVEL,
+                restoreLabel = stringResource(R.string.restore_default_inflection_level),
             )
             SwitchRow(
                 title = stringResource(R.string.setting_volume_boost_title),
@@ -345,30 +350,37 @@ private fun VoiceSection(
             )
             VoiceQualitySlider(
                 R.string.setting_head_size, R.string.setting_head_size_desc,
+                R.string.restore_default_head_size,
                 uiState.headSize, SettingsRepository.DEFAULT_HEAD_SIZE, actions::setHeadSize, percentText,
             )
             VoiceQualitySlider(
                 R.string.setting_breathiness, R.string.setting_breathiness_desc,
+                R.string.restore_default_breathiness,
                 uiState.breathiness, SettingsRepository.DEFAULT_BREATHINESS, actions::setBreathiness, percentText,
             )
             VoiceQualitySlider(
                 R.string.setting_roughness, R.string.setting_roughness_desc,
+                R.string.restore_default_roughness,
                 uiState.roughness, SettingsRepository.DEFAULT_ROUGHNESS, actions::setRoughness, percentText,
             )
             VoiceQualitySlider(
                 R.string.setting_brightness, R.string.setting_brightness_desc,
+                R.string.restore_default_brightness,
                 uiState.brightness, SettingsRepository.DEFAULT_BRIGHTNESS, actions::setBrightness, percentText,
             )
             VoiceQualitySlider(
                 R.string.setting_bass, R.string.setting_bass_desc,
+                R.string.restore_default_bass,
                 uiState.bass, SettingsRepository.DEFAULT_BASS, actions::setBass, percentText,
             )
             VoiceQualitySlider(
                 R.string.setting_mid, R.string.setting_mid_desc,
+                R.string.restore_default_mid,
                 uiState.mid, SettingsRepository.DEFAULT_MID, actions::setMid, percentText,
             )
             VoiceQualitySlider(
                 R.string.setting_treble, R.string.setting_treble_desc,
+                R.string.restore_default_treble,
                 uiState.treble, SettingsRepository.DEFAULT_TREBLE, actions::setTreble, percentText,
             )
         }
@@ -459,6 +471,7 @@ private fun ReadingSection(uiState: SettingsUiState, actions: SettingsActions) {
             step = SettingFormat.PERCENT_STEP,
             valueText = { percentText(it.roundToInt()) },
             defaultValue = SettingsRepository.DEFAULT_SPELLING_SPEED.toFloat(),
+            restoreLabel = stringResource(R.string.restore_default_spelling_speed),
         )
         SwitchRow(
             title = stringResource(R.string.setting_number_mode_title),
@@ -481,14 +494,17 @@ private fun PausesSection(uiState: SettingsUiState, actions: SettingsActions) {
     SettingsSection(stringResource(R.string.category_pause_settings)) {
         PauseSlider(
             R.string.setting_sentence_pause, R.string.setting_sentence_pause_desc,
+            R.string.restore_default_sentence_pause,
             uiState.sentencePause, SettingsRepository.DEFAULT_SENTENCE_PAUSE, actions::setSentencePause, msText,
         )
         PauseSlider(
             R.string.setting_comma_pause, R.string.setting_comma_pause_desc,
+            R.string.restore_default_comma_pause,
             uiState.commaPause, SettingsRepository.DEFAULT_COMMA_PAUSE, actions::setCommaPause, msText,
         )
         PauseSlider(
             R.string.setting_newline_pause, R.string.setting_newline_pause_desc,
+            R.string.restore_default_newline_pause,
             uiState.newlinePause, SettingsRepository.DEFAULT_NEWLINE_PAUSE, actions::setNewlinePause, msText,
         )
     }
@@ -509,6 +525,7 @@ private fun ScaleSlider(
     default: Float,
     onChange: (Float) -> Unit,
     percentText: (Int) -> String,
+    restoreLabel: String,
     summary: String? = null,
     spokenValue: ((Float) -> String)? = null,
     note: String? = null,
@@ -524,6 +541,7 @@ private fun ScaleSlider(
         spokenValue = spokenValue,
         note = note,
         defaultValue = SettingFormat.position(default, range),
+        restoreLabel = restoreLabel,
     )
 }
 
@@ -531,6 +549,7 @@ private fun ScaleSlider(
 private fun VoiceQualitySlider(
     title: Int,
     summary: Int,
+    restore: Int,
     value: Int,
     default: Int,
     onChange: (Int) -> Unit,
@@ -545,6 +564,7 @@ private fun VoiceQualitySlider(
         step = SettingFormat.PERCENT_STEP,
         valueText = { percentText(it.roundToInt()) },
         defaultValue = default.toFloat(),
+        restoreLabel = stringResource(restore),
     )
 }
 
@@ -552,6 +572,7 @@ private fun VoiceQualitySlider(
 private fun PauseSlider(
     title: Int,
     summary: Int,
+    restore: Int,
     value: Int,
     default: Int,
     onChange: (Int) -> Unit,
@@ -566,6 +587,7 @@ private fun PauseSlider(
         step = SettingFormat.PAUSE_STEP,
         valueText = { msText(it.roundToInt()) },
         defaultValue = default.toFloat(),
+        restoreLabel = stringResource(restore),
     )
 }
 

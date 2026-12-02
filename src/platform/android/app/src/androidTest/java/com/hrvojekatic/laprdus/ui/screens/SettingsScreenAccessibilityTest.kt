@@ -44,8 +44,9 @@ import org.junit.runner.RunWith
 /**
  * What the Settings screen exposes to TalkBack: one node per setting whose
  * texts read in the order they are shown (title, then summary), the right
- * role and state, headings for the sections, the restore-default action of
- * each slider, and the collapsed "More voice settings".
+ * role and state, headings for the sections, the restore-default button
+ * after each slider and its action on the slider, and the collapsed "More
+ * voice settings".
  *
  * The strings come from the app's resources, so the test passes in any
  * device language. [com.hrvojekatic.laprdus.ui.TalkBackSpeechTest] checks
@@ -298,6 +299,80 @@ class SettingsScreenAccessibilityTest {
         }
     }
 
+    /** Each slider's title and the name of the button after it. */
+    private val restoreButtons = listOf(
+        R.string.setting_speech_rate to R.string.restore_default_speed,
+        R.string.setting_speech_pitch to R.string.restore_default_pitch,
+        R.string.setting_speech_volume to R.string.restore_default_volume,
+        R.string.setting_acceleration to R.string.restore_default_acceleration,
+        R.string.setting_inflection_level to R.string.restore_default_inflection_level,
+        R.string.setting_head_size to R.string.restore_default_head_size,
+        R.string.setting_breathiness to R.string.restore_default_breathiness,
+        R.string.setting_roughness to R.string.restore_default_roughness,
+        R.string.setting_brightness to R.string.restore_default_brightness,
+        R.string.setting_bass to R.string.restore_default_bass,
+        R.string.setting_mid to R.string.restore_default_mid,
+        R.string.setting_treble to R.string.restore_default_treble,
+        R.string.setting_spelling_speed to R.string.restore_default_spelling_speed,
+        R.string.setting_sentence_pause to R.string.restore_default_sentence_pause,
+        R.string.setting_comma_pause to R.string.restore_default_comma_pause,
+        R.string.setting_newline_pause to R.string.restore_default_newline_pause,
+    )
+
+    private fun restoreButton(@StringRes name: Int) =
+        rule.onNode(hasContentDescription(s(name)) and hasRole(Role.Button))
+
+    /**
+     * The stop right after every slider is the button that restores its
+     * default, named for its setting (the maintainer's request of
+     * 2026-12-02, I-16; from build 35 the button was hidden from TalkBack).
+     */
+    @Test
+    fun everySlider_isFollowedByItsRestoreButton() {
+        show(expanded = true)
+        val controls = rule.onAllNodes(isControl).fetchSemanticsNodes()
+        val sliders = controls.indices.filter { controls[it].config.contains(SemanticsActions.SetProgress) }
+        assertEquals(restoreButtons.size, sliders.size)
+        for ((title, restore) in restoreButtons) {
+            val index = sliders.single { i ->
+                val label = controls[i].config[SemanticsProperties.ContentDescription].first()
+                label == s(title) || label.startsWith(s(title) + ", ")
+            }
+            val next = controls[index + 1]
+            assertEquals(s(title), Role.Button, next.config.getOrNull(SemanticsProperties.Role))
+            assertEquals(s(title), listOf(s(restore)), next.config.getOrNull(SemanticsProperties.ContentDescription))
+        }
+    }
+
+    @Test
+    fun restoreButton_restoresTheDefault() {
+        show()
+        restoreButton(R.string.restore_default_speed).performScrollTo().assertIsEnabled().performClick()
+        assertEquals(listOf("speed 1.0"), actions.calls)
+    }
+
+    @Test
+    fun restoreButton_atTheDefault_isDisabled() {
+        show()
+        restoreButton(R.string.restore_default_pitch).performScrollTo().assertIsNotEnabled()
+    }
+
+    /** What TalkBack receives: every restore button is a button with its name. */
+    @Test
+    fun everyRestoreButton_reachesTalkBackWithItsName() {
+        show(expanded = true)
+        for ((_, restore) in restoreButtons) {
+            val node = restoreButton(restore).performScrollTo().fetchSemanticsNode()
+            rule.runOnUiThread {
+                val provider = composeView(rule.activity.window.decorView)!!.accessibilityNodeProvider!!
+                val info = provider.createAccessibilityNodeInfo(node.id)
+                    ?: throw AssertionError("no accessibility node for ${s(restore)}")
+                assertEquals(s(restore), info.contentDescription?.toString())
+                assertEquals("android.widget.Button", info.className?.toString())
+            }
+        }
+    }
+
     private fun composeView(view: android.view.View): android.view.View? {
         if (view.javaClass.name.endsWith("AndroidComposeView")) return view
         if (view is android.view.ViewGroup) {
@@ -437,16 +512,18 @@ class SettingsScreenAccessibilityTest {
         show()
         // Back; voice, language, rate, pitch, volume, more voice settings;
         // four force switches; spelling, spelling speed, digits, emoji;
-        // three pauses; user dictionaries, manage dictionaries; about.
-        rule.onAllNodes(isControl).assertCountEquals(21)
+        // three pauses; user dictionaries, manage dictionaries; about; and
+        // the restore button after each of the 7 sliders (I-16).
+        rule.onAllNodes(isControl).assertCountEquals(28)
     }
 
     @Test
     fun everySetting_isOneStop_whenExpanded() {
         show(expanded = true)
         // Expanded: acceleration, inflection, volume boost, head size,
-        // breathiness, roughness, brightness, bass, midrange, treble.
-        rule.onAllNodes(isControl).assertCountEquals(31)
+        // breathiness, roughness, brightness, bass, midrange, treble, and
+        // the restore button after each of their 9 sliders.
+        rule.onAllNodes(isControl).assertCountEquals(47)
     }
 
     @Test

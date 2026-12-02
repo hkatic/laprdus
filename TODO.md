@@ -6,6 +6,23 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Restore default next to every slider (2026-12-02)
+
+The maintainer's third report of 2026-12-02 (I-16): on Android the buttons that restore a slider's default seemed to be gone, and on both Android and Apple the button is to be next to each slider. It goes on `beta`, then into `dev` and `lang-pl`.
+
+Decisions (Claude's, in the approved plan):
+- The button is the stop right after its slider, and is named for its setting: the texts Apple already has ("Vrati zadanu brzinu", "Vrati podrazumevanu brzinu", "Obnovi privzeto hitrost govora").
+- It is disabled (dimmed) while the slider is at its default.
+- The slider keeps its "Restore default" action as well.
+
+In order:
+
+1. [x] Android: the button a TalkBack stop, named, after every slider: 5a43204
+2. [x] Apple: the button in the slider's row; the lists at the ends of the sections go: 2557adb
+3. [x] Documents: 37083e1
+4. [x] The devices. Build 45: on the S22 the unit tests, lint and all 87 instrumented tests pass, and TalkBack says "Vrati zadanu brzinu, Gumb" after the rate slider. The 61 Apple tests pass in a simulator; on the Mac the AX tree has every slider followed by its named button, and the rate's button works. Installed on the Mac and the iPhone
+5. [ ] Merge `beta` into `dev` and `dev` into `lang-pl`
+
 ## Midrange, and the sliders in percent (2026-12-02)
 
 The maintainer's second request of 2026-12-02. A user wants to adjust the middle frequencies too, so there are now three bands. The maintainer also reported that the sliders announced their internal values (I-15). It goes on `beta`, then into `dev` and `lang-pl`.
