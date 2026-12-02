@@ -6,6 +6,32 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Midrange, and the sliders in percent (2026-12-02)
+
+The maintainer's second request of 2026-12-02. A user wants to adjust the middle frequencies too, so there are now three bands. The maintainer also reported that the sliders announced their internal values (I-15). It goes on `beta`, then into `dev` and `lang-pl`.
+
+The maintainer's decisions:
+- The three bands are named so that they cannot be confused:
+  - en: Bass, Midrange, Treble;
+  - hr, sr: Niski tonovi, Srednji tonovi, Visoki tonovi (Bas is renamed);
+  - sl: Nizki toni, Srednji toni, Visoki toni.
+- Every slider of a settings screen is a position from 0 to 100 %, and so is what the screen reader says. For rate, pitch and acceleration, 50 % is normal (1.0), 0 % the lowest and 100 % the highest the voice allows (a geometric scale).
+- The pauses stay in milliseconds.
+- Acceleration keeps the top rate in words per minute after its percentage.
+- The settings are stored as before (multipliers), so saved settings carry over. The CLI and `settings.json` keep multipliers.
+
+The midrange is a peak of ±12 dB at 1 kHz, two octaves wide (half the gain at 500 Hz and 2 kHz), between the shelves at 200 Hz and 4 kHz. At 50 no filter runs. In order:
+
+1. [ ] Midrange and the slider scale: the engine
+2. [ ] Midrange: the C API and the CLI
+3. [ ] Configurator: midrange; the sliders in percent, also what the screen reader says (I-15)
+4. [ ] NVDA: midrange
+5. [ ] Android: midrange; rate, pitch and acceleration in percent (I-15)
+6. [ ] Apple: midrange; rate, pitch and acceleration in percent; one slider row (I-15)
+7. [ ] Documents
+8. [ ] The local rebuild and the devices
+9. [ ] Merge `beta` into `dev` and `dev` into `lang-pl`, with the Polish strings
+
 ## Fixes of 2026-12-02
 
 The maintainer's report of 2026-12-02: the Android app crashed at every start after "Voices by language" (I-10). The fix was to be checked on the phone with the old settings, through the Direct Boot migration, and the upgrade from earlier betas and 1.0 checked on every platform. That check found I-11 to I-14. Everything goes on `beta`, then into `dev` and `lang-pl`. In order:

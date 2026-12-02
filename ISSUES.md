@@ -11,7 +11,15 @@ Testers are named by role only.
 
 ## Open
 
-None.
+### I-15 Sliders showed and announced internal values
+
+- **Where:** the settings screens of Android, Apple and the Windows Configurator
+- **Reported:** the maintainer, 2026-12-02 ("their internal value is spoken, rather than percentage")
+- **Is:**
+  - Android and Apple show and announce rate, pitch and acceleration as multipliers: "1,0x", and "1,0x (do 350 riječi/min)" for acceleration.
+  - The Configurator's trackbars give a screen reader their raw position: "100" for a rate of 1.0x, "250" for 2.5x. The value is written beside them in a separate label.
+  - Apple writes its percentages "50%" in every language, while Android and the Configurator write "50 %" in Croatian and Slovenian. Its pause sliders have no "Restore default" action, unlike every other slider.
+- **Wanted:** every slider shows and announces a percentage only, in the same way on every platform; 50 % is the normal rate, pitch and acceleration. The pauses keep milliseconds, and acceleration its words per minute (the maintainer's decisions, TODO.md).
 
 ## Fixed, waiting for confirmation
 
