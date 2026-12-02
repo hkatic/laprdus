@@ -17,8 +17,8 @@ The maintainer's decisions of 2026-12-02:
 In order:
 
 1. [x] The engine: no letter sounds for Polish (`Rules::letter_sounds()`, `Language::spells_by_sound()`, C API `laprdus_language_spells_by_sound()`), the tests (I-19): 96f0e37. `cargo test --release --workspace` passes (20 suites). An old/new run of `golden.py` against `lang-pl` at 88f0799: all 68,863 renderings of hr, sr, bs and sl the same
-2. [x] RHVoice's classes: si and zi without softening (I-20); dz, dzi, dż and rz across a prefix, qu, x, przy- (I-21): (this commit). In `apart.rs`, with the lexicon's WSJP and RHVoice words. Every SGJP form old against new: 18,622 forms of 931 lemmas moved, every lemma read, RHVoice's patterns narrowed where they caught Polish words. RHVoice's own transcription tests: 227 of 259 the same (126 before); the rest are voicing, which its tests leave out, and the readings where WSJP or the tester decide otherwise. The Polish tests pass; an old/new run of `golden.py`: all 68,863 renderings of hr, sr, bs and sl the same. The WSJP lookups of this round are in `laprdus-sources/polish/wsjp/round*-2026-12-02.tsv` on the Mac: `wsjp.txt` should take them at its next generation on Windows
-3. [ ] Acronyms read as words, lowercase initialisms (I-22)
+2. [x] RHVoice's classes: si and zi without softening (I-20); dz, dzi, dż and rz across a prefix, qu, x, przy- (I-21): 343c262. In `apart.rs`, with the lexicon's WSJP and RHVoice words. Every SGJP form old against new: 18,622 forms of 931 lemmas moved, every lemma read, RHVoice's patterns narrowed where they caught Polish words. RHVoice's own transcription tests: 227 of 259 the same (126 before); the rest are voicing, which its tests leave out, and the readings where WSJP or the tester decide otherwise. The Polish tests pass; an old/new run of `golden.py`: all 68,863 renderings of hr, sr, bs and sl the same. The WSJP lookups of this round are in `laprdus-sources/polish/wsjp/round*-2026-12-02.tsv` on the Mac: `wsjp.txt` should take them at its next generation on Windows
+3. [x] Acronyms read as words, lowercase initialisms (I-22): (this commit). DNA, CIA, NGO, SSO, DOC, DOTM by letters, PFRON a word; RHVoice's `/i` list in any case, without the words and abbreviations of SGJP; mBank, mObywatel. The Polish tests pass
 4. [ ] The settings screens hide the switch while Polish is selected: NVDA, the Configurator, Android, Apple; the five NVDA manuals
 5. [ ] The standing rule in `CLAUDE.md`, `.claude/rules/spelling.md` and `polish.md`; `docs/formant.md` 4b
 6. [ ] Builds on the Mac, the iPhone and the S22; the instrumented tests on the S22
@@ -228,6 +228,9 @@ The tests `tests/dsp_against_cpp.rs`, `tests/frontend_against_cpp.rs` and `tests
   - qu: before a, i, o, u it is "kf" (quorum, quiz, quasi, as WSJP has them), before e "k" (Quebec, Marquez). quad is "kwat" (WSJP [kład]). Are Quinn and quiche with "kf" acceptable, or should they be "k"?
   - ó is named "o kreskowane", as SGJP and the Rada Języka Polskiego name it; RHVoice and NVDA say "u kreska". Which name do you want?
   - l and t before i are plain, as in RHVoice; is a softer l wanted in "li", or a softer t in "ti"?
+  - CIA: WSJP reads it by its English letter names, "si-aj-ej". Laprdus reads it by the Polish names, "ce-i-a", as you asked for acronyms. Which is right?
+  - USB is read "u-ez-be": the s of "es" is voiced before "be", as in any Polish cluster. Should the names of an acronym keep their own sounds ("u-es-be")?
+  - doc., odp. and etc. are not spelled: Polish reads them as docent, odpowiedź, et cetera. Laprdus expands only itd. and itp. today. Should doc., odp., etc. be expanded too?
   - RHVoice's rules that were narrowed: nasilicie, Silicki, wyssij, Krzesisław, marksizuj, Kaczmarza, the surnames Zimiński, Zinkiewicz, Simiński, Roziński. These keep their soft sounds, which RHVoice's patterns would have made hard. Do you agree?
 - **For the maintainer:**
   - Croatian: four words follow the tester against HJP, each stressed one syllable after HJP's rising accent: instrumént (HJP instrùment), pauzíra (paùzīrām), pozícija (pòzīcija), umétanje (ùmetānje). Keep them, or ask the tester again?

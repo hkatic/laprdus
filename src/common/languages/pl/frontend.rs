@@ -176,15 +176,33 @@ fn units(w: &[char]) -> Vec<String> {
 ///   [tOpr], EFTA [Efta] and AIDS [ajts] as words (WSJP entries 95413,
 ///   72241, 96136, 93744, 1876; the Rada Języka Polskiego writes toprowiec
 ///   and declines EFTA as a noun: Zasady pisowni i interpunkcji polskiej,
-///   7.2, 7.1.5; AIDS's reading is an entry of `lexicon::HAND_ENTRIES`).
+///   7.2, 7.1.5; AIDS's reading is an entry of `lexicon::HAND_ENTRIES`);
+///   DNA (WSJP 1920 deenA), CIA, NGO, SSO, DOC and DOTM by their letters,
+///   which the patterns would read as words, PFRON as a word (WSJP 97561
+///   [pEfron], the lexicon's `pfron=pefron`);
+/// - the initialisms of RHVoice's Polish list (github.com/RHVoice/Polish,
+///   `userdict/src/dict.txt`, the entries marked `/i`) by their letters in
+///   small letters too (usb, nvda, pzu, hdmi): the Polish tester's report of
+///   2026-12-02 ("abbreviations are read with these letter names too"). Not
+///   those SGJP has as words or abbreviations (dna, a form of dno; doc, etc,
+///   itd, itp), nor odp.
 ///
 /// Other text, in small letters or longer, is left to the shared rules.
 fn spells_out(word: &Word) -> Option<bool> {
-    const LETTERS: &[&str] = &["osp"];
-    const WORDS: &[&str] = &["aids", "efta", "gopr", "topr"];
+    const LETTERS: &[&str] = &["cia", "dna", "doc", "dotm", "ngo", "osp", "sso"];
+    const WORDS: &[&str] = &["aids", "efta", "gopr", "pfron", "topr"];
+    const INITIALISMS: &[&str] = &[
+        "agd", "ak", "awf", "ax", "axm", "ccir", "cia", "cpu", "dcim", "dlna", "docx", "dotm", "edc", "edp", "edt",
+        "efsi", "ert", "hdmi", "lte", "msi", "nba", "ngo", "nvda", "nzoz", "ocr", "odt", "olx", "omr", "onz", "opp",
+        "ovh", "pge", "pko", "pzu", "rna", "sso", "tpsa", "uac", "uia", "umcs", "upc", "upnp", "usa", "usb", "usd",
+        "ussd", "utf", "uv", "uw", "uwp", "uwr", "ux",
+    ];
     let w = &word.w[..];
     if w.len() == 1 {
         return Some(!is_one_of(w, &["a", "i", "o", "u"]));
+    }
+    if is_one_of(w, INITIALISMS) {
+        return Some(true);
     }
     if !word.all_caps || w.len() > 5 {
         return None;

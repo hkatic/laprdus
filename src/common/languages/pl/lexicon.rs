@@ -73,7 +73,15 @@ const HAND_ENTRIES: &[&str] = &[
     "jury=żir'i",      // WSJP 15607 [żürI], ü read as i
     "menu=men'i",      // WSJP 13391 [menI]
     // Acronyms read as words against their letters
-    "aids=ajts", // WSJP 1876 [ajts]
+    "aids=ajts",    // WSJP 1876 [ajts]
+    "pfron=pefron", // WSJP 97561 [pEfron]; RHVoice pfron=pefron
+    // The apps named m and a word, the m by its name (RHVoice's
+    // `(m=em)bank`, `(m=em)token`, `(m=em)obywatel`, `(m=em)pacjent`), the
+    // stress on the word's own syllable
+    "mbank=emb'ank",
+    "mtoken=emt'oken",
+    "mobywatel=emobyw'atel",
+    "mpacjent=emp'acjent",
     // Interjections (Dunaj § 19: acha, ahoj, apsik, ojej)
     "ach'a",
     "ah'oj",

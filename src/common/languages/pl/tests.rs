@@ -742,6 +742,27 @@ fn a_word_in_capitals_is_a_word_or_an_acronym() {
     }
     // Letters whose names are their sounds (UE [u-E])
     assert_eq!(phones(&frontend, "UE"), "u'E");
+    // Acronyms the patterns would read as words, by their letters (the
+    // Polish tester, 2026-12-02; WSJP 1920 DNA deenA; RHVoice's list), and
+    // the initialisms of RHVoice's list in small letters too, one stress on
+    // the last letter; dna, a form of dno, is a word in small letters
+    for (text, expected) in [
+        ("DNA", "dEEn'a"),
+        ("NGO", "EngjE'O"),
+        ("SSO", "EsEs'O"),
+        ("CIA", "cEi'a"),
+        ("usb", "uEzb'E"),
+        ("nvda", "EnfawdE'a"),
+        ("pzu", "pEzEt'u"),
+        ("Pzu", "pEzEt'u"),
+        ("dna", "dn'a"),
+        ("PFRON", "p'EfrOn"),
+        ("pfron", "p'EfrOn"),
+        ("mBank", "Emb'aŋk"),
+        ("mObywatel", "EmObyv'atEl"),
+    ] {
+        assert_eq!(phones(&frontend, text), expected, "{text}");
+    }
     // Two acronyms written apart are two, each with its stress
     let two = read(&frontend, "PKO PZU", Punctuation::Period);
     assert_eq!(two.phones.iter().filter(|phone| phone.stressed).count(), 2, "{}", phones_of(&two));

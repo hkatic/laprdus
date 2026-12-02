@@ -7227,6 +7227,23 @@ VAT, PAN are words, PKO, PZU, NVDA, HDMI letters; WSJP's own readings win
 is a word only where it is one (a, i, o, u; w and z lean on the next word).
 Letters written with combining marks are composed first (`Rules::normalize`).
 
+The Polish tester's report of 2026-12-02 (I-22: "abbreviations are read with
+these letter names too"):
+- DNA (WSJP 1920 deenA), CIA, NGO, SSO, DOC and DOTM are read by their
+  letters in capitals. The shapes would make them words.
+- PFRON is read as a word, [pEfron] (WSJP 97561).
+- The initialisms of RHVoice's Polish list (`userdict/src/dict.txt`, the
+  entries marked `/i`) are read by their letters in small letters too: usb,
+  nvda, pzu, hdmi, onz, cpu, lte, usd.
+- Not those SGJP has as words or abbreviations: dna (a form of dno), doc,
+  etc, itd, itp. odp is left out too.
+- mBank, mToken, mObywatel and mPacjent are read with em (RHVoice's
+  `(m=em)bank`).
+- Every name is the tester's list (be, gie, zet, fał for v). An acronym has
+  one stress, on its last letter.
+- WSJP reads CIA by its English names [s-i-aj-Ej]; Laprdus follows the
+  tester. That is a question on the tester's list.
+
 ### Numbers, dates, abbreviations
 
 - **Numerals** (`numerals.rs`, `nouns.rs`; tables written by

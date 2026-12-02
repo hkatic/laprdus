@@ -11,14 +11,21 @@ Testers are named by role only.
 
 ## Open
 
+## Fixed, waiting for confirmation
+
 ### I-22 Polish: some acronyms were read as words
 
 - **Where:** Polish, every voice
 - **Reported:** the Polish tester, 2026-12-02 ("Abbreviations are read with these letter names too"), and RHVoice's Polish dictionary
 - **Was:** DNA, CIA, NGO, SSO were read as words; usb, nvda, pzu in small letters too.
-- **Wanted:** read by the letter names, with one stress on the last letter.
-
-## Fixed, waiting for confirmation
+- **Now:**
+  - DNA, CIA, NGO, SSO, DOC, DOTM are read by their letters in capitals, and PFRON as "pefron" (WSJP).
+  - The initialisms of RHVoice's Polish list are read by their letters in small letters too: usb, nvda, pzu, hdmi, onz, cpu, lte, usd. Not dna (a form of dno), doc, etc, itd, itp, odp.
+  - mBank and mObywatel are read with "em".
+  - One stress on the last letter, the tester's names.
+  - Test: `a_word_in_capitals_is_a_word_or_an_acronym` of `pl/tests.rs`.
+- **Fixed in:** (this commit: "Polish: acronyms and initialisms by their letters")
+- **To confirm:** the Polish tester: DNA, CIA, NGO, usb, nvda, pzu, PFRON, mBank.
 
 ### I-20 Polish: softening before i where Polish has none
 
@@ -30,7 +37,7 @@ Testers are named by role only.
   - The noun zip is hard, by the tester's word; the verb zipać keeps ź (zipie: a question for the tester), and so do zima and its family.
   - Each class was checked on all 5 million SGJP forms, old against new. Where WSJP gives the reading it agrees ([s-inus], [kos-inus], [s-ilikon], [s-im], [z-iścić], [z-integrować], [z-imitować], [bez-imjenny], [dez-integracja] ...). RHVoice's patterns were narrowed where SGJP showed them catching Polish words (nasilicie, wyssij, Krzesisław, marksizuj, the surnames Zimiński, Zinkiewicz, Simiński, Roziński).
   - Test: `the_rules_of_rhvoice` of `pl/tests.rs`.
-- **Fixed in:** (this commit: "Polish: RHVoice's classes of two letters that are two sounds")
+- **Fixed in:** 343c262
 - **To confirm:** the Polish tester: zip, sinus, sigma, silikon, Zimbabwe, zidentyfikowany, zintegrowany, mozilla, Zanzibar; zima, ziemia, siano still soft.
 
 ### I-21 Polish: two letters across a prefix read as one sound
@@ -48,7 +55,7 @@ Testers are named by role only.
   - The lexicon reads klient [klijent] and statua [stAtua] by WSJP (RHVoice's statuwa is not WSJP's), designer, franchising, quad by WSJP, and siesta, sitar, maksimum, quasi, Sidney, Murzasichle by RHVoice's list.
   - Checked on every SGJP form, old against new. WSJP agrees in every class it gives a reading for.
   - Test: `the_rules_of_rhvoice` of `pl/tests.rs`.
-- **Fixed in:** (this commit: "Polish: RHVoice's classes of two letters that are two sounds")
+- **Fixed in:** 343c262
 - **To confirm:** the Polish tester: odznaka, nadzór, podzespół, budżet, nadżerka, odżywka, nadziemny, zamarza, superzdrowy, quasi, quiz, klient, statua.
 
 ### I-19 Polish: letters were spelled by their sounds
