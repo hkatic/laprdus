@@ -29,6 +29,10 @@ import sys
 import time
 import zlib
 
+# The checks name the texts they read ("50 % (do 350 riječi/min)"), which a
+# console in cp1252, as on GitHub's Windows machines, cannot print
+sys.stdout.reconfigure(encoding="utf-8")
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RESOURCE_H = os.path.join(ROOT, "src", "platform", "windows", "configurator", "resource.h")
 

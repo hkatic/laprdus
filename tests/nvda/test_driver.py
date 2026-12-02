@@ -287,7 +287,7 @@ def test_voice_quality():
     def quality():
         return (e.get_head_size(), e.get_breathiness(), e.get_roughness(), e.get_brightness())
     ids = [s if isinstance(s, str) else getattr(s, "id", None) for s in synth.supportedSettings]
-    after_volume = ids[ids.index("volume") + 1:ids.index("volume") + 8]
+    after_volume = ids[ids.index("volume") + 1:ids.index("volume") + 9]
     check("the volume boost, the four sliders, bass, midrange and treble are NVDA settings, after the volume",
           after_volume == ["volumeBoost", "headSize", "breathiness", "roughness", "brightness", "bass", "mid",
                            "treble"])
