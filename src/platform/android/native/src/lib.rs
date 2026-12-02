@@ -422,6 +422,18 @@ pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeSetBass
     change(handle, |params| params.bass = value);
 }
 
+/// Midrange, 0-100: a peak at 1 kHz (half of it at 500 Hz and 2 kHz), -12 dB
+/// at 0 to +12 dB at 100, 50 the sound as it is. Every voice.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeSetMid(
+    _env: JNIEnv,
+    _this: JObject,
+    handle: jlong,
+    value: jint,
+) {
+    change(handle, |params| params.mid = value);
+}
+
 /// Treble, 0-100: a shelf above 4 kHz, -12 dB at 0 to +12 dB at 100, 50 the
 /// sound as it is. Every voice.
 #[unsafe(no_mangle)]

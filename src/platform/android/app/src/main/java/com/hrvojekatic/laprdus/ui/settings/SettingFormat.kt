@@ -1,32 +1,37 @@
 package com.hrvojekatic.laprdus.ui.settings
 
-import java.text.NumberFormat
-import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.ln
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
- * Steps and number formats of the settings sliders. Plain Kotlin, so the JVM
+ * Steps, scale and numbers of the settings sliders. Plain Kotlin, so the JVM
  * tests check them.
  *
- * Every slider moves in steps of a size that suits its setting (0.05x for
- * the rate, 5 % for a percentage, 50 ms for a pause). One TalkBack swipe or
- * volume key press moves one step: without steps Compose moves a slider by
- * a twentieth of its range, which gave rates such as 1.19x.
+ * Every slider shows and says a percentage, the pauses their milliseconds
+ * (the maintainer's request of 2026-12-02: never a setting's own value such
+ * as "1,5x"). Every slider moves in steps of a size that suits its setting
+ * (5 % for a percentage, 50 ms for a pause). One TalkBack swipe or volume
+ * key press moves one step: without steps Compose moves a slider by a
+ * twentieth of its range, which gave rates such as 1.19x.
  */
 object SettingFormat {
-
-    /** The step of the rate and pitch sliders. */
-    const val MULTIPLIER_STEP = 0.05f
-
-    /** The step of the acceleration slider. */
-    const val ACCELERATION_STEP = 0.1f
 
     /** The step of a slider over 0.0-1.0 shown in percent (volume, inflection). */
     const val FRACTION_STEP = 0.05f
 
-    /** The step of a 0-100 slider (voice quality, spelling speed). */
+    /**
+     * The step of a 0-100 slider: voice quality, spelling speed, and the
+     * position of the rate, pitch and acceleration ([position]).
+     */
     const val PERCENT_STEP = 5f
+
+    /** The middle of the slider scale: a multiplier of 1.0. */
+    const val SCALE_MIDDLE = 50f
+
+    /** The top of the slider scale. */
+    const val SCALE_MAX = 100f
 
     /** The step of a pause slider, ms. */
     const val PAUSE_STEP = 50f
@@ -55,19 +60,32 @@ object SettingFormat {
     fun sameStep(a: Float, b: Float, step: Float): Boolean = abs(a - b) < step / 2
 
     /**
-     * A rate or pitch multiplier in the language of the screen: "1,0x" in
-     * Croatian, Serbian and Slovenian, "1.0x" in English, with a second
-     * decimal only where the value has one ("1,05x").
+     * The multiplier of a slider [position] of 0-100 over [range]: 50 is 1.0,
+     * 0 the bottom of the range and 100 its top, each half geometric, so that
+     * equal steps are equal ratios (0.25-4.0: x1.149 a step of 5 %). The
+     * engine's `laprdus::params::slider_value()`, which the Windows
+     * Configurator uses, and Apple's `SliderScale`: change the three together.
      */
-    fun multiplier(value: Float, locale: Locale): String {
-        val hundredths = (value * 100).roundToInt()
-        val decimals = if (hundredths % 10 == 0) 1 else 2
-        val format = NumberFormat.getNumberInstance(locale).apply {
-            minimumFractionDigits = decimals
-            maximumFractionDigits = decimals
-            isGroupingUsed = false
+    fun value(position: Float, range: ClosedFloatingPointRange<Float>): Float {
+        val p = if (position.isFinite()) position.coerceIn(0f, SCALE_MAX) else SCALE_MIDDLE
+        val value = if (p < SCALE_MIDDLE) {
+            range.start.pow((SCALE_MIDDLE - p) / SCALE_MIDDLE)
+        } else {
+            range.endInclusive.pow((p - SCALE_MIDDLE) / SCALE_MIDDLE)
         }
-        return format.format(hundredths / 100.0) + "x"
+        return value.coerceIn(range)
+    }
+
+    /** The slider position (0-100) of a multiplier over [range]: [value]'s inverse. */
+    fun position(value: Float, range: ClosedFloatingPointRange<Float>): Float {
+        if (!value.isFinite()) return SCALE_MIDDLE
+        val v = value.coerceIn(range)
+        val p = if (v < 1f) {
+            SCALE_MIDDLE - SCALE_MIDDLE * ln(v) / ln(range.start)
+        } else {
+            SCALE_MIDDLE + SCALE_MIDDLE * ln(v) / ln(range.endInclusive)
+        }
+        return p.coerceIn(0f, SCALE_MAX)
     }
 
     /** A 0.0-1.0 value as a whole percentage (0.5 → 50). */

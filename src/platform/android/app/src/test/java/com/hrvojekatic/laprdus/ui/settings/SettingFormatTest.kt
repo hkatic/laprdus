@@ -5,19 +5,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.Locale
 
 class SettingFormatTest {
 
     @Test
     fun steps_countThePositionsBetweenTheEnds() {
-        // 0.25-4.0 in steps of 0.05: 75 intervals, 74 positions between the ends.
-        assertEquals(74, SettingFormat.steps(VoiceInfo.FORMANT_RANGE, SettingFormat.MULTIPLIER_STEP))
-        assertEquals(29, SettingFormat.steps(VoiceInfo.RECORDED_RANGE, SettingFormat.MULTIPLIER_STEP))
+        // 0-100 in steps of 5: 20 intervals, 19 positions between the ends.
+        // The rate, pitch and acceleration are positions on that scale too.
         assertEquals(19, SettingFormat.steps(0f..100f, SettingFormat.PERCENT_STEP))
         assertEquals(19, SettingFormat.steps(0f..1f, SettingFormat.FRACTION_STEP))
         assertEquals(39, SettingFormat.steps(0f..2000f, SettingFormat.PAUSE_STEP))
-        assertEquals(24, SettingFormat.steps(0.5f..3.0f, SettingFormat.ACCELERATION_STEP))
     }
 
     @Test
@@ -31,12 +28,40 @@ class SettingFormatTest {
     }
 
     @Test
-    fun multiplier_followsTheLanguage() {
-        assertEquals("1.0x", SettingFormat.multiplier(1.0f, Locale.ENGLISH))
-        assertEquals("1,0x", SettingFormat.multiplier(1.0f, Locale.forLanguageTag("hr")))
-        assertEquals("1,5x", SettingFormat.multiplier(1.5f, Locale.forLanguageTag("sl")))
-        assertEquals("1,05x", SettingFormat.multiplier(1.05f, Locale.forLanguageTag("sr")))
-        assertEquals("0.25x", SettingFormat.multiplier(0.25f, Locale.ENGLISH))
+    fun theScale_hasItsEndsAndItsMiddle() {
+        // 50 % is the normal 1.0 on every range, 0 % and 100 % the ends
+        for (range in listOf(VoiceInfo.FORMANT_RANGE, VoiceInfo.RECORDED_RANGE, 0.5f..3.0f)) {
+            assertEquals(1.0f, SettingFormat.value(50f, range))
+            assertEquals(range.start, SettingFormat.value(0f, range), 1e-6f)
+            assertEquals(range.endInclusive, SettingFormat.value(100f, range), 1e-6f)
+            assertEquals(50f, SettingFormat.position(1.0f, range))
+            assertEquals(0f, SettingFormat.position(range.start, range), 1e-4f)
+            assertEquals(100f, SettingFormat.position(range.endInclusive, range), 1e-4f)
+        }
+        // Outside the scale, and nonsense, stay on it
+        assertEquals(4.0f, SettingFormat.value(130f, VoiceInfo.FORMANT_RANGE))
+        assertEquals(0.25f, SettingFormat.value(-5f, VoiceInfo.FORMANT_RANGE))
+        assertEquals(1.0f, SettingFormat.value(Float.NaN, VoiceInfo.FORMANT_RANGE))
+        assertEquals(100f, SettingFormat.position(9f, VoiceInfo.FORMANT_RANGE))
+        assertEquals(50f, SettingFormat.position(Float.NaN, VoiceInfo.FORMANT_RANGE))
+    }
+
+    @Test
+    fun theScale_isGeometricAndTheEnginesOwn() {
+        // The values of laprdus::params's tests: a step of 5 % is a ratio of
+        // 4^(1/10) on 0.25-4.0, 75 % is 2.0, and 1.5 lies at 64.6 %
+        assertEquals(2.0f, SettingFormat.value(75f, VoiceInfo.FORMANT_RANGE), 1e-5f)
+        assertEquals(0.5f, SettingFormat.value(25f, VoiceInfo.FORMANT_RANGE), 1e-5f)
+        assertEquals(1.148698f, SettingFormat.value(55f, VoiceInfo.FORMANT_RANGE), 1e-5f)
+        assertEquals(64.624f, SettingFormat.position(1.5f, VoiceInfo.FORMANT_RANGE), 1e-3f)
+        assertEquals(0.70710677f, SettingFormat.value(25f, 0.5f..3.0f), 1e-5f)
+        // Every position of the slider comes back from its value
+        for (step in 0..20) {
+            val p = step * SettingFormat.PERCENT_STEP
+            for (range in listOf(VoiceInfo.FORMANT_RANGE, VoiceInfo.RECORDED_RANGE, 0.5f..3.0f)) {
+                assertEquals(p, SettingFormat.position(SettingFormat.value(p, range), range), 1e-3f)
+            }
+        }
     }
 
     @Test

@@ -54,8 +54,9 @@ data class SettingsUiState(
     val breathiness: Int = SettingsRepository.DEFAULT_BREATHINESS,
     val roughness: Int = SettingsRepository.DEFAULT_ROUGHNESS,
     val brightness: Int = SettingsRepository.DEFAULT_BRIGHTNESS,
-    /** Bass and treble, 0-100 each, 50 = the sound as it is. */
+    /** Bass, midrange and treble, 0-100 each, 50 = the sound as it is. */
     val bass: Int = SettingsRepository.DEFAULT_BASS,
+    val mid: Int = SettingsRepository.DEFAULT_MID,
     val treble: Int = SettingsRepository.DEFAULT_TREBLE,
     /** Words per minute of the selected voice at speed 1.0 and acceleration 1.0. */
     val nominalWpm: Float = 0f,
@@ -102,6 +103,7 @@ interface SettingsActions {
     fun setRoughness(value: Int)
     fun setBrightness(value: Int)
     fun setBass(value: Int)
+    fun setMid(value: Int)
     fun setTreble(value: Int)
     fun setSentencePause(pauseMs: Int)
     fun setCommaPause(pauseMs: Int)
@@ -221,6 +223,7 @@ class SettingsViewModel @Inject constructor(
                             roughness = saved.roughness,
                             brightness = saved.brightness,
                             bass = saved.bass,
+                            mid = saved.mid,
                             treble = saved.treble,
                             nominalWpm = wpm,
                             sentencePause = saved.sentencePause,
@@ -391,6 +394,11 @@ class SettingsViewModel @Inject constructor(
     override fun setBass(value: Int) {
         val v = value.coerceIn(SettingsRepository.VOICE_QUALITY_RANGE)
         save({ it.copy(bass = v) }) { it.setBass(v) }
+    }
+
+    override fun setMid(value: Int) {
+        val v = value.coerceIn(SettingsRepository.VOICE_QUALITY_RANGE)
+        save({ it.copy(mid = v) }) { it.setMid(v) }
     }
 
     override fun setTreble(value: Int) {
