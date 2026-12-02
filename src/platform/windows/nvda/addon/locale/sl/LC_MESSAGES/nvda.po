@@ -151,6 +151,11 @@ msgstr "Nizki toni"
 msgid "Bass"
 msgstr "Nizki toni"
 
+#. Translators: Label for the midrange setting (the middle frequencies, around 1 kHz) in NVDA's voice settings
+#. Translators: Label for the midrange setting in the synth settings ring
+msgid "Midrange"
+msgstr "Srednji toni"
+
 #. Translators: Label for the treble setting (the high frequencies, above 4 kHz) in NVDA's voice settings
 msgid "Treble"
 msgstr "Visoki toni"

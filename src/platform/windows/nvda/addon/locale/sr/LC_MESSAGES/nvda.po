@@ -145,11 +145,16 @@ msgstr "Pojačanje jačine"
 
 #. Translators: Label for the bass setting (the low frequencies, below 200 Hz) in NVDA's voice settings
 msgid "B&ass"
-msgstr "Bas"
+msgstr "Niski tonovi"
 
 #. Translators: Label for the bass setting in the synth settings ring
 msgid "Bass"
-msgstr "Bas"
+msgstr "Niski tonovi"
+
+#. Translators: Label for the midrange setting (the middle frequencies, around 1 kHz) in NVDA's voice settings
+#. Translators: Label for the midrange setting in the synth settings ring
+msgid "Midrange"
+msgstr "Srednji tonovi"
 
 #. Translators: Label for the treble setting (the high frequencies, above 4 kHz) in NVDA's voice settings
 msgid "Treble"
