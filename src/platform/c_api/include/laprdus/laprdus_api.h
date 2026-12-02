@@ -345,23 +345,27 @@ LAPRDUS_API int LAPRDUS_CALL laprdus_get_roughness(LaprdusHandle handle);
 LAPRDUS_API int LAPRDUS_CALL laprdus_get_brightness(LaprdusHandle handle);
 
 /**
- * Bass and treble of every voice, 0-100 (since 2026-12-01): a shelf below
- * 200 Hz (bass) and one above 4 kHz (treble) from -12 dB at 0 to +12 dB at
- * 100; 50 (the default of each) leaves the sound exactly as it is. The
- * output's limiter holds what they raise. Out-of-range values are clamped.
+ * Bass, midrange and treble of every voice, 0-100 (bass and treble since
+ * 2026-12-01, midrange since 2026-12-02): a shelf below 200 Hz (bass), a peak
+ * at 1 kHz, half of it at 500 Hz and 2 kHz (midrange), and a shelf above
+ * 4 kHz (treble), from -12 dB at 0 to +12 dB at 100; 50 (the default of each)
+ * leaves the sound exactly as it is. The output's limiter holds what they
+ * raise. Out-of-range values are clamped.
  * @param handle Engine handle.
  * @param value Setting (0 - 100, default 50).
  * @return LAPRDUS_OK on success, error code on failure.
  */
 LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_set_bass(LaprdusHandle handle, int value);
+LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_set_mid(LaprdusHandle handle, int value);
 LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_set_treble(LaprdusHandle handle, int value);
 
 /**
- * Get the bass or the treble (see laprdus_set_bass).
+ * Get the bass, the midrange or the treble (see laprdus_set_bass).
  * @param handle Engine handle.
  * @return The setting (0 - 100), or 50 for an invalid handle.
  */
 LAPRDUS_API int LAPRDUS_CALL laprdus_get_bass(LaprdusHandle handle);
+LAPRDUS_API int LAPRDUS_CALL laprdus_get_mid(LaprdusHandle handle);
 LAPRDUS_API int LAPRDUS_CALL laprdus_get_treble(LaprdusHandle handle);
 
 /**
