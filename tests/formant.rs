@@ -5308,6 +5308,22 @@ fn letters_are_spelled_by_their_sounds_when_asked() {
     assert!(speaker.set_language("hr"));
     failures.check(speaker.spell("w") == speaker.say("duplo v"), || "hr: w is not duplo v".to_owned());
 
+    // ć, which the Slovenian alphabet does not have, is mehki ć by sounds,
+    // the ć by its sound, when it is spelled or typed (the maintainer's
+    // request of 2026-12-02), and mehki če by names (Slovenski pravopis § 7);
+    // in running text a lone ć is its sound alone, as before, and in the
+    // other languages the spelled ć is its sound alone
+    assert!(speaker.set_language("sl"));
+    let mehki = speaker.say("mehki ć");
+    failures.check(speaker.spell("ć") == mehki, || "sl: ć is not mehki ć".to_owned());
+    failures.check(speaker.spell("Ć") == mehki, || "sl: Ć is not mehki ć".to_owned());
+    failures.check(speaker.say("ć") != mehki, || "sl: a lone ć in running text is mehki ć".to_owned());
+    speaker.set_spelling_mode(SpellingMode::LetterNames);
+    failures.check(speaker.spell("ć") == speaker.say("mehki če"), || "sl: ć by names is not mehki če".to_owned());
+    speaker.set_spelling_mode(SpellingMode::LetterSounds);
+    assert!(speaker.set_language("hr"));
+    failures.check(speaker.spell("ć").len() < mehki.len() / 2, || "hr: ć is not its sound alone".to_owned());
+
     // A spelled or typed 2 in Slovenian is the name of the number
     assert!(speaker.set_language("sl"));
     failures.check(speaker.spell("2") == speaker.say("dve"), || "sl: 2 is not dve".to_owned());

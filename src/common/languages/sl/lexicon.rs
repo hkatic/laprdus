@@ -104,6 +104,15 @@ const HAND_ENTRIES: &[&str] = &[
     // Minimira, Minimiram as Vladimira (a listener's report of 2026-11-18)
     "minimír|ati|am|aš|a|amo|ate|ajo|aj|ajte|ajmo|al|ala|alo|ali|ale|an|ana|ano|anje|anja",
     "menu=mení", // SSKJ² mení tudi menu [mení]
+    // Hrvoje and Katić, a Croatian given name and surname that Sloleks and
+    // the tables of names lack: Hŕvoje on its first syllable and Kátić on
+    // its first with a long a, in every form (the maintainer's request of
+    // 2026-12-02; the rules of names had read Hrvoje as the oblique case of
+    // a name in -oj, Hrvóje, Cigója, and Katić on its last syllable). The
+    // forms of the Slovenian declension of a masculine name, Hrvoje also as
+    // Jože, Jožeta, and the possessive adjectives
+    "hŕvoj|e|a|u|em|eta|etu|etom|ev|eva|evo|evi|eve|evega|evemu|evem|evih|evim|evimi|evima",
+    "kátić||a|u|em|i|e|ev|ih|ema|eva|evo|evi|eve|evega|evemu|evem|evih|evim|evimi|evima",
     "žívjo", "zarádi", "médtem", "anglésk*", "laprdus=láprdus*",
 ];
 
