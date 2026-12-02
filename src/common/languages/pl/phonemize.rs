@@ -177,15 +177,18 @@ pub fn phonemize(word: &[char], marks: &[u8]) -> WordPhones {
     out
 }
 
-/// Marks the softened consonants (`Phone::palatalized`): l, t and d, and an
-/// s or z kept hard, before i or the j an i makes, where Polish softens every
-/// consonant (Stolarski 2010; PolFon: [lʲ] lis, [tʲ] tir, gratis; WSJP,
+/// Marks the softened consonants (`Phone::palatalized`): l, t and d, an s or
+/// z kept hard, and the labials p, b, m, f, w before i or the j an i makes,
+/// where Polish softens every consonant (Stolarski 2010, pp. 164-165: always
+/// before /i/, and the labial of biały, wieś, fioletowy, pióro before its /j/
+/// too; *Encyklopedia języka polskiego* 1991, p. 332: "zmiękczone są s.
+/// wargowe: p' b' f' v' m'"; PolFon: [lʲ] lis, [tʲ] tir, gratis; WSJP,
 /// *Zasady opracowania* § 2.5: the hard si, zi of loans are softened,
 /// [s-inus], [z-ip], not ś, ź); and the soft ń, ś, ź, ć, dź before a vowel
 /// other than i, which the vowel leaves slowly (nie, siano, ziemia, ciało,
-/// dziadek). The other consonants before i (p, b, m, w, f, k, g, ch, r) are
-/// left as they are: the tester's report named l, t, d, s, z. A j written
-/// as j softens nothing (zjazd, odjechać: [zjast], WSJP [odjechać]).
+/// dziadek). k, g, ch and r before i are left as they are (the maintainer's
+/// scope of 2026-12-02). A j written as j softens nothing (zjazd, odjechać:
+/// [zjast], WSJP [odjechać]).
 fn soften(word: &[char], out: &mut WordPhones) {
     for k in 0..out.phones.len() {
         let next = out.phones.get(k + 1).map(|phone| phone.ph);
@@ -194,7 +197,9 @@ fn soften(word: &[char], out: &mut WordPhones) {
             Some(Ph::J) => word.get(out.letter[k + 1]) == Some(&'i'),
             _ => false,
         };
-        let softened = matches!(out.phones[k].ph, Ph::LPl | Ph::T | Ph::D | Ph::S | Ph::Z) && i_after;
+        let softened =
+            matches!(out.phones[k].ph, Ph::LPl | Ph::T | Ph::D | Ph::S | Ph::Z | Ph::P | Ph::B | Ph::M | Ph::F | Ph::V)
+                && i_after;
         let soft = matches!(out.phones[k].ph, Ph::Nj | Ph::SoftS | Ph::SoftZ | Ph::Tj | Ph::Dj)
             && next.is_some_and(|ph| ph.is_vowel() && ph != Ph::I);
         out.phones[k].palatalized = softened || soft;

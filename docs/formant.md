@@ -7177,7 +7177,8 @@ is at full height within 10-20 ms, and Olaf's from the voice onset (pik
 2220, pij 2420, fin 2290 Hz); after k and ch it is high from the start in
 all of them. ś against š: friction centroid 4280-4500 Hz against 3120-3560 in
 the three voices, a ratio of 1.21-1.37 (Zosia 4945 against 4070, 1.21), so
-`soft_palatal_shift` stays.
+`soft_palatal_shift` stays. p, b, m, f and w were softened afterwards, at
+the maintainer's decision: "The softened labials (I-26)" below.
 
 **Tests.** `l_t_d_s_z_before_i_are_softened_2026_12_02` in `pl/tests.rs`;
 `polish_soft_consonants_are_heard` in `tests/formant.rs` (F2 at the head of
@@ -7218,16 +7219,70 @@ kino, wino), radio with a plain d.
 | a after ś, ć (siano, ciało) | 1920-1945, back over 50 ms | 2010-2080, back over 60 ms | +300-400, back over 50 ms |
 | e after ń (nie) | +270, over 30 ms | +440, over 50 ms | |
 | e after ź (ziemia) | +500-780, over 80 ms | +230, over 60 ms | |
-| i after p, f (pisać, pik; film, fin) | 100 Hz low, up within 30 ms; flat | 300 and 190 Hz low, up over 30 ms | flat |
+| i after p, f (pisać, pik; film, fin) | 100 Hz low, up within 30 ms; flat | 300 and 190 Hz low, up over 30 ms (since I-26: at its height from the start) | flat |
 | friction s, ś, š (centroid) | 5760, 4560, 4000 | 5800, 4300, 3550 | 5820-6890, 4060-5030, 3030-4325 |
 
 The plain l, the frictions and the vowel after ś, ć are where eSpeak's are.
 The softened l is held as in Olaf's speech, which eSpeak does not do. The
 one difference that all three references share against ours is the i after
-p and f, which they start at or near its full height; softening p, b, m, f,
-w before i is outside the maintainer's scope of I-25 and is a question in
-`TODO.md`. eSpeak and the listening files of both are in the scratchpad of
-the session, not in the repository.
+p and f, which they start at or near its full height; the maintainer then
+asked for p, b, m, f, w to be softened, after a check of other trusted
+sources (next section). eSpeak and the listening files of both are in the
+scratchpad of the session, not in the repository.
+
+### The softened labials (I-26)
+
+At the maintainer's decision of 2026-12-02, after the comparison above
+("Yep, but also check other trusted Polish sources to confirm
+correctness"), p, b, m, f and w are softened before i and before the j an i
+makes, as l, t, d, s and z are.
+
+**Sources.**
+
+- Stolarski 2010, pp. 164-165: the palatalization of a consonant before /i/
+  "is obligatory in Polish"; the labials "are always palatalized when
+  followed by /i/ and always non-palatal when followed by /ɨ/", and in
+  biały, wieś, fioletowy, pióro a palatalized labial is followed by a /j/
+  ("consonants are also palatalized if they are followed by /j/"), more
+  weakly and less regularly than before /i/ (Dłuska 1983, Sawicka 1995; his
+  l: 1820 Hz before j against 1980 before i).
+- *Encyklopedia języka polskiego* (Ossolineum 1991), p. 332, as the
+  University of Warsaw's dictionary of the history of grammatical terms
+  quotes it (shtg.uw.edu.pl, entry 2322, *spółgłoska zmiękczona*):
+  "Zmiękczone są s. wargowe: p' b' f' v' m'".
+- Jassem 2003 (the IPA's illustration of Polish, JIPA 33) writes such words
+  with the labial and a /j/ (/ˈvjetʃnɨ/ wieczny, /pʂɛtɕɛmˈbjorstfɔ/
+  przedsiębiorstwo), as the front end reads them; being phonemic, it says
+  nothing of the labial's own colour.
+- PolFon (after Maciołek and Tambor 2012): pʲ bʲ mʲ fʲ vʲ.
+- Not read: Maciołek and Tambor's guide itself (the University of Silesia's
+  repository did not answer on 2026-12-02) and Dunaj 2006's passage on the
+  labials (no copy on the Mac). eSpeak NG softens b and m before i but not
+  p, f, w: no model, as above.
+
+**What changed.** `soften()` marks p, b, m, f and w (a w devoiced to f too:
+kwiat) before i and before the j an i makes; a y and a j written as j soften
+nothing (być, objazd). The builder starts the i after them at the palatal
+locus, as after t, and a j after any softened consonant at its own F2
+(2150 Hz, the palatal locus), with its F1 and F3 as they were: pies, biały,
+and also radio and Julia, whose d and l were marked already. k, g, ch and r
+before i stay as they are (the maintainer's scope).
+
+**Measured** (Janusz, F2 in Hz from the voice onset, every 10 ms):
+
+| | Before | After | References |
+|---|---|---|---|
+| the i of pić, film, piwo | 1808-1950, at its height after 30-40 ms | 2071-2157 from the start | Olaf's pij 2424, flat; eSpeak flat; Zosia at her i's height within 10-20 ms |
+| the j of pies, fiołek | 1768-1781, rising to 1927-2086 over 40 ms | 2012-2063 from the start | Zosia at the top within 10-20 ms; eSpeak falling from 2183-2193 |
+| the i of bić, miły, wino at its height | 100-110 ms after the murmur starts | 60-80 ms | |
+| the j of biały, miasto, wiara | 1680-1830 | 1930-2040 | |
+
+**Tests.** `labials_before_i_are_softened_2026_12_02` in `pl/tests.rs`;
+`polish_soft_consonants_are_heard` in `tests/formant.rs` measures the F2 at
+the onset after p: Polish pik 2219-2327 Hz against Croatian 2067-2133, pies
+2143-2237 against Croatian pjes 1894-1974, in the three voices. The old/new comparison of `golden.py render` and `diff`: all 68,207 renderings of hr,
+sr, bs and sl and the 656 of the hooks corpus the same; the same corpus read
+in Polish (13,005 renderings, a scratch run) moved in 2,355.
 
 ### Letters to sounds (`phonemize.rs`)
 

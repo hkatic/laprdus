@@ -13,6 +13,7 @@ The Polish tester's second report (I-25), relayed by the maintainer in Croatian;
 Decisions:
 - The maintainer's scope: soft l, t, d before i, the soft si and zi of WSJP's hyphen class, and a check of ń ś ź ć dź. p, b, m, w, f, k, g, ch, r before i are measured only, reported, and turned into a question for the tester.
 - klient: the tester's build is not known, so both the soft l and the stress are checked against real speech.
+- 2026-12-02, after the comparison with eSpeak NG: p, b, m, f, w before i are softened too, once other trusted sources confirm it (I-26; the maintainer: "Yep, but also check other trusted Polish sources to confirm correctness").
 - In the approved plan: `Ph::LPl`, a clear l of Polish's own; a `palatalized` mark on a phone, set by the Polish front end alone, which the builder renders as a raised F2 and F3 and a palatal onset of the vowel after it.
 
 Sources:
@@ -32,11 +33,13 @@ In order:
 5. [x] Tests, documents; an old/new run of `golden.py`: all 68,207 renderings of hr, sr, bs and sl and the 656 of the hooks the same; the corpus read in Polish moves in 6,026 of 13,005 (4516be6). The WikiPron cross-check folds ʲ; not run (`pol_latn_broad.tsv` is not on the Mac)
 6. [x] Builds on the Mac, the iPhone and the S22: build 50 installed on all three, `lang-pl` pushed. The Mac's Janusz (VoiceOver) measured: the l of klient and lis 1650-1730 Hz, las 1340-1360. On the S22 the eight classes that do not need the screen pass (63 tests); with the phone unlocked, at the maintainer's request, `SettingsScreenAccessibilityTest` passes (29); `TalkBackSpeechTest` failed twice on "no spelling switch", because the phone is set to Polish, whose screen hides the switch: the test now speaks Croatian for its run while the chosen language is spelled by names and puts the language back. Then it passes but for one toggle back not saved within 5 s after the long walk; `spellingSwitchFollowsItsState` alone passes twice. The phone's settings end as they were (Polish, forced). These two classes run only when the maintainer asks (2026-12-02: they take time)
 7. [x] Lingua Libre's male speakers (Olaf, KaMan, Poemat), fetched slowly on the second try (in `~/git/laprdus-sources/polish/lingualibre/` with `FILES.txt`): they confirm build 50 on a man's voice (Olaf's softened l half way from his a to his i, as Janusz's; t, s before i high from the onset; the frictions of s, ś, š); no change to the engine. The measurements are in 4b of `docs/formant.md`
+8. [x] eSpeak NG 1.52.0's Polish compared at the maintainer's request (53f59ff): its front end is no model (kljent, a soft ź in zip, no soft l); its sounds agree with ours but for the i after p and f
+9. [x] p, b, m, f, w before i (I-26): Stolarski 2010 and the *Encyklopedia języka polskiego* 1991 confirm it (the sources and measurements in "The softened labials (I-26)", 4b of `docs/formant.md`); `soften()` marks them, the i after them and a j after any softened consonant start at their own F2. An old/new run of `golden.py`: all 68,207 renderings of hr, sr, bs and sl and the 656 of the hooks the same; the corpus read in Polish moves in 2,355 of 13,005
+10. [ ] Builds on the Mac, the iPhone and the S22 (build 51), `lang-pl` pushed
 
 Questions:
 - For the Polish tester: examples of the words where the softening comes and goes (speed is not the cause: at rates 2 and 3 the softening holds).
-- For the maintainer: p, b, m, f, w before i. eSpeak NG, Zosia and Olaf all start the i after p and f at or near its full height; Janusz starts it 190-300 Hz low (4b of `docs/formant.md`, "Compared with eSpeak NG"). Marking them softened (`soften()`) would do it, for Polish alone: outside the scope of I-25 until the maintainer says so.
-- For the Polish tester: p, b, m, w, f, k, g, ch, r before i are not softened (the maintainer's scope). Measured: after p and f the i starts about 300 Hz low and reaches its height in 30 ms (pisać, film), where Zosia's is at full height within 10-20 ms and Olaf's (Lingua Libre, a man's voice) from the voice onset (pik, pij, fin); after k and ch it is high from the start. Do pi, bi, mi, wi, fi sound hard to them?
+- For the Polish tester: p, b, m, f, w before i are softened now (I-26); k, g, ch, r before i are not (the maintainer's scope; after k and ch the i is high from the start in ours as in Zosia's and Olaf's). Do pi, bi, mi, wi, fi sound right now, and do ki, gi, chi, ri sound hard?
 - For the Polish tester: klienta has WSJP's stress on -jen-, where the pitch of Apple's Zosia and of KaMan (Lingua Libre) falls from the i of kli; KaMan's loudest and longest stretch is the e of -jen-. Is klienta right?
 
 ## Slovenian: the clear l (2026-12-02)

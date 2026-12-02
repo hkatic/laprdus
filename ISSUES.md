@@ -20,6 +20,20 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-26 Polish: p, b, m, f, w before i were hard
+
+- **Where:** Polish, every voice
+- **Reported:** the maintainer, 2026-12-02, after the comparison with eSpeak NG (4b of `docs/formant.md`, "Compared with eSpeak NG"): soften them, "but also check other trusted Polish sources to confirm correctness".
+- **Was:** I-25 softened l, t, d, s, z before i and left the labials as they were (the maintainer's scope then). After p and f the i started about 300 Hz low and took 30-40 ms to reach its height (pić 1808 Hz, film 1950; its height 2140); the j of pies, fiołek rose over 40 ms. eSpeak NG, Apple's Zosia and Olaf of Lingua Libre all start the i after p and f at or near its height.
+- **Sources:** Stolarski 2010, pp. 164-165 (palatalization before /i/ is obligatory; the labials are always palatalized before /i/, and before the /j/ of biały, wieś, pióro, more weakly); *Encyklopedia języka polskiego* 1991, p. 332 ("zmiękczone są s. wargowe: p' b' f' v' m'"); Jassem 2003 (labial + /j/ in wieczny, przedsiębiorstwo); PolFon after Maciołek and Tambor 2012 (pʲ bʲ mʲ fʲ vʲ).
+- **Now:**
+  - p, b, m, f, w are softened before i and before the j an i makes (pić, bić, miły, film, wino, pies, biały, miasto, fiołek, wiara, kwiat); a y and a written j soften nothing (być, objazd). k, g, ch, r before i are unchanged.
+  - The i after them starts at its height (pić 2071-2147 Hz from the voice onset, film 2157), and a j after any softened consonant starts at its own F2 (pies 2063-2119, fiołek 2012; biały, miasto, wiara 1930-2040 against 1680-1830 before).
+  - Croatian, Serbian, Bosnian and Slovenian do not change: an old/new run of `golden.py` leaves all 68,207 renderings of the four and the 656 of the hooks corpus the same; the same corpus read in Polish moves in 2,355 of 13,005.
+  - Tests: `labials_before_i_are_softened_2026_12_02` of `pl/tests.rs`; `polish_soft_consonants_are_heard` of `tests/formant.rs` (pik and pies against Croatian pik and pjes).
+- **Fixed in:** see the commit "Polish: the softened labials"
+- **To confirm:** the Polish tester: pić, bić, miły, film, wino, pies, biały, miasto, wiara, with Janusz, Franciszek or Piotr.
+
 ### I-25 Polish: l, t, d and the hard s, z before i were not softened; klient
 
 - **Where:** Polish, every voice

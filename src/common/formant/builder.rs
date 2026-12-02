@@ -133,13 +133,16 @@ const FINAL_L_F1: f32 = 420.0;
 const PALATALIZED_L_F2: f32 = 1560.0;
 
 /// The vowel after a softened or soft consonant of Polish (ń ś ź ć dź before a
-/// vowel; l t d s z before i) starts part of the way to the palatal locus and
-/// leaves it slowly, as after nj. Zosia: after ś, ć the a holds 2050-2160 Hz
+/// vowel; l t d s z p b m f w before i) starts part of the way to the palatal
+/// locus and leaves it slowly, as after nj. Zosia: after ś, ć the a holds 2050-2160 Hz
 /// for 30-40 ms (her a 1650), after ń, ź, dź the e and a start at 2370-2470 Hz
 /// and reach the vowel over 60-90 ms; Janusz's fell from the consonant at
 /// once (siano 1900 Hz at the voice onset, 1530 20 ms later; his a 1230).
 /// Nowak 2006: F2 270 Hz higher at the onset of a front vowel after a
 /// palatalized consonant, up to 407 Hz after the palatals before back vowels.
+/// The j after a softened consonant starts here, at its own F2 (the softened
+/// labial of pies, biały is followed by a full j: Stolarski 2010, p. 165);
+/// Zosia's j after p, f peaks 10-20 ms after the release, Janusz's took 40.
 const PALATAL_LOCUS_F2: f32 = 2150.0;
 /// ... the share of the way from the vowel's own F2 to `PALATAL_LOCUS_F2`
 /// where it starts (an a at 1690 Hz, an e at 1990) ...
@@ -1324,17 +1327,19 @@ impl<'a> ClauseBuilder<'a> {
             }
         }
         // Polish: the vowel after a softened or soft consonant leaves the
-        // palatal locus slowly too (`PALATAL_ONSET_MS`)
+        // palatal locus slowly too (`PALATAL_ONSET_MS`); the j after a
+        // softened consonant (pies, biały, radio) starts at the palatal
+        // locus, its own F2, with its F1 and F3 as they were
         let palatal_onset: Vec<bool> = (0..n)
             .map(|i| {
                 i > 0
-                    && self.segs[i].ph.is_vowel()
+                    && (self.segs[i].ph.is_vowel() || self.segs[i].ph == Ph::J)
                     && self.segs[i - 1].phone != self.segs[i].phone
                     && self.phone_at(self.segs[i - 1].phone).is_some_and(|phone| phone.palatalized)
             })
             .collect();
         for (seg, &palatal) in self.segs.iter_mut().zip(&palatal_onset) {
-            seg.slow_onset |= palatal;
+            seg.slow_onset |= palatal && seg.ph.is_vowel();
         }
 
         // Boundary values and transition times.

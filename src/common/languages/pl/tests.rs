@@ -1059,7 +1059,7 @@ fn l_t_d_s_z_before_i_are_softened_2026_12_02() {
         ("las", "l.a.s"),
         ("klient", "k.lʲ.i.j.E.n.t"),
         ("linia", "lʲ.i.njʲ.a"),
-        ("bilet", "b.i.l.E.t"),
+        ("bilet", "bʲ.i.l.E.t"),
         ("Julia", "j.u.lʲ.j.a"),
         ("tir", "tʲ.i.r"),
         ("tak", "t.a.k"),
@@ -1070,12 +1070,42 @@ fn l_t_d_s_z_before_i_are_softened_2026_12_02() {
         ("zip", "zʲ.i.p"),
         ("zjazd", "z.j.a.s.t"),
         ("siano", "śʲ.a.n.O"),
-        ("ziemia", "źʲ.E.m.j.a"),
+        ("ziemia", "źʲ.E.mʲ.j.a"),
         ("ciało", "ćʲ.a.w.O"),
         ("nie", "njʲ.E"),
         ("koń", "k.O.nj"),
         ("cicho", "ć.i.h.O"),
         ("kino", "k.i.n.O"),
+    ] {
+        assert_eq!(softened(&frontend, text), expected, "{text}");
+    }
+}
+
+/// The maintainer's decision of 2026-12-02, after the comparison with eSpeak
+/// NG, Zosia and Olaf (their i after p and f starts at its full height):
+/// p, b, m, f and w are softened before i and before the j an i makes, where
+/// Polish softens the labials (Stolarski 2010, pp. 164-165; *Encyklopedia
+/// języka polskiego* 1991, p. 332). A devoiced w is an f (kwiat), a y
+/// softens nothing (być, pył), nor does a j written as j (objazd).
+#[test]
+fn labials_before_i_are_softened_2026_12_02() {
+    let frontend = polish();
+    for (text, expected) in [
+        ("pić", "pʲ.i.ć"),
+        ("pies", "pʲ.j.E.s"),
+        ("bić", "bʲ.i.ć"),
+        ("biały", "bʲ.j.a.w.y"),
+        ("miły", "mʲ.i.w.y"),
+        ("miasto", "mʲ.j.a.s.t.O"),
+        ("film", "fʲ.i.l.m"),
+        ("fiołek", "fʲ.j.O.w.E.k"),
+        ("wino", "vʲ.i.n.O"),
+        ("wiara", "vʲ.j.a.r.a"),
+        ("kwiat", "k.fʲ.j.a.t"),
+        ("być", "b.y.ć"),
+        ("pył", "p.y.w"),
+        ("objazd", "O.b.j.a.s.t"),
+        ("mama", "m.a.m.a"),
     ] {
         assert_eq!(softened(&frontend, text), expected, "{text}");
     }

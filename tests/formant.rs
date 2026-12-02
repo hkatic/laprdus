@@ -5450,6 +5450,23 @@ fn polish_soft_consonants_are_heard() {
         let context = format!("{voice}: F2 at the onset of the a, siano {after_soft:.0} Hz, sano {after_hard:.0} Hz");
         info!("{context}");
         assert!(after_soft > after_hard + 200.0, "{context}");
+        // The labials too (the maintainer's decision of 2026-12-02): the i
+        // and the j after p start at their full height, as Olaf's (pij),
+        // Zosia's and eSpeak NG's do, where the Croatian ones rise into it
+        // over 30-40 ms.
+        assert!(speaker.set_language("hr"));
+        let croatian_i = f2_at_the_vowel_onset_hz(&speaker.say("pik"));
+        let croatian_j = f2_at_the_vowel_onset_hz(&speaker.say("pjes"));
+        assert!(speaker.set_language("pl"));
+        let polish_i = f2_at_the_vowel_onset_hz(&speaker.say("pik"));
+        let polish_j = f2_at_the_vowel_onset_hz(&speaker.say("pies"));
+        let context = format!(
+            "{voice}: F2 at the onset after p, Polish pik {polish_i:.0} Hz, pies {polish_j:.0} Hz, \
+             Croatian pik {croatian_i:.0} Hz, pjes {croatian_j:.0} Hz"
+        );
+        info!("{context}");
+        assert!(polish_i > croatian_i + 50.0, "{context}");
+        assert!(polish_j > croatian_j + 150.0, "{context}");
     }
 }
 

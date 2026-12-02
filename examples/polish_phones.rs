@@ -84,9 +84,15 @@ fn main() -> std::io::Result<()> {
                 }
                 if ipa {
                     row.push_str(IPA[phone.ph as usize]);
-                    // a softened l, t, d, s, z (`Phone::palatalized`); the
-                    // soft ń ś ź ć dź are palatal already
-                    if phone.palatalized && matches!(phone.ph, Ph::LPl | Ph::T | Ph::D | Ph::S | Ph::Z) {
+                    // a softened l, t, d, s, z, p, b, m, f, w
+                    // (`Phone::palatalized`); the soft ń ś ź ć dź are
+                    // palatal already
+                    if phone.palatalized
+                        && matches!(
+                            phone.ph,
+                            Ph::LPl | Ph::T | Ph::D | Ph::S | Ph::Z | Ph::P | Ph::B | Ph::M | Ph::F | Ph::V
+                        )
+                    {
                         row.push('ʲ');
                     }
                 } else {
