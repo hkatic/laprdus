@@ -15,6 +15,23 @@ None.
 
 ## Fixed, waiting for confirmation
 
+### I-24 Slovenian: the l was the dark Croatian one
+
+- **Where:** Slovenian, every formant voice
+- **Reported:** a tester, 2026-12-02, relayed by the maintainer: "zaposlenost, zaposlenosti: in live speech the l is soft; surely in more words".
+- **Was:** Slovenian used the l of Croatian, a dark l. Its F2 is about 1100 Hz, and 1110 to 1240 Hz in Boštjan's ala, ele and zelena.
+  - Slovenski pravopis 2001, § 636-637, says l is "always pronounced the same, not hard (the so-called hard l)".
+  - Apple's Slovenian voice keeps F2 at about 1650 Hz between a's and about 2000 Hz before i (a female voice). Recasens 2012 has about 1400 and 1750 Hz for the clear l of male speakers.
+- **Now:**
+  - Every Slovenian l is a clear l, a phone of its own (`Ph::ClearL`). That covers words, lj before a vowel, and the sound of the letter l. The l that is [w] (bil, delal) stays [w].
+  - The name of the letter l, *el*, had been read with [w], like a participle (HTML ended in "ew"). It has its l now, as Slovenski pravopis writes it: [èl].
+  - Boštjan's F2 in the l: ala 1110 → 1360 Hz, zelena 1220 → 1600, olo 1050 → 1260, lep 1270 → 1710. That is Apple's Slovenian voice on a man's scale.
+  - Croatian, Serbian and Bosnian keep their l: an old/new run of `golden.py` changes 4,197 of 68,207 renderings, all of them Slovenian.
+  - lj at the end of a word or before a consonant (kralj, polj) keeps the plain l, which SP allows; whether it should be the softened l is a question for the tester.
+  - Tests: `the_slovenian_l_is_clear` of `tests/formant.rs`, `the_slovenian_l_is_the_clear_one_2026_12_02` of `sl/tests.rs`.
+- **Fixed in:** the commit "Slovenian: the clear l" (its hash in the next commit)
+- **To confirm:** the Slovenian tester: zaposlenost, zaposlenosti, and other words with l, in Slovenian with Boštjan, Matjaž or Jernej.
+
 ### I-17 Slovenian: a spelled or typed ć or đ was its sound alone
 
 - **Where:** Slovenian, spelling and typing, on every platform

@@ -6,6 +6,33 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Slovenian: the clear l (2026-12-02)
+
+A tester's report of 2026-12-02 (I-24), relayed by the maintainer in Croatian. In English: "Slovenian has a small bug: zaposlenost, zaposlenosti. In live speech the l is soft as well; surely in more words. RHVoice can do it, Laprdus cannot. Maybe Slovenian has another realization of a soft l: check." The same report has the Polish soft consonants, which are on `lang-pl` (I-25).
+
+Decisions:
+- The maintainer's: it goes on `beta`, then into `dev` and `lang-pl`.
+- In the approved plan: a phone of its own, a clear l for Slovenian, with its values from measurements. Croatian, Serbian and Bosnian keep their l.
+
+Sources:
+- Slovenski pravopis 2001, § 636-637: the l is never a hard l.
+- SP's only softened l: an optional one for lj at the end of a word or before a consonant (polj, poljski; "tu se izgovarja tudi le navadni l").
+- No acoustic measurement of the Slovenian l was found. Measured: Apple's Tina, and the Slovenian words of Lingua Libre; Recasens 2012 (in Kochetov 2026, JIPA 56) for the clear l of male speakers.
+
+In order:
+
+1. [x] The measurements; the phone, the front end, the tests and the documents: the commit "Slovenian: the clear l".
+   - `Ph::ClearL`: F2 1450 Hz, coloured more by the vowel after it. Boštjan's l: ala 1110 → 1360 Hz, zelena 1220 → 1600, lep 1270 → 1710 (Tina on a man's scale: 1410, 1540-1770, 1735).
+   - The letter name *el* had been [ɛw], read like a participle (HTML ended in "ew"). It has its l now (SP 2001, the entry *l*: [èl]).
+   - `cargo test --release --workspace` passes.
+   - An old/new run of `golden.py` differs in 4,197 of 68,207 renderings, all Slovenian: formant 2,889, spelled 856, names 267, digits 185. Croatian, Serbian, Bosnian and Josip are sample for sample what they were.
+2. [ ] Build on the Mac, the iPhone and the S22
+3. [ ] Merge `beta` into `dev`, and `dev` into `lang-pl`
+
+Questions:
+- For the Slovenian tester: kralj, polj, poljski keep the plain l, which SP 2001 allows. Should they have the softened l that SP also allows?
+- For the maintainer (found on the way, not reported): in Slovenian, letters spelled by their names (not the default) are read as words. A spelled l is "éu", f is "éf" with a long close é, where SP 2001 has èl, èf (short, open, and an l). Inside an abbreviation (HTML) they are right. The fix is in the engine's spelling, shared by every language (gated to Slovenian). Should it be fixed?
+
 ## Slovenian: ć and đ when spelled, Hrvoje and Katić (2026-12-02)
 
 The maintainer's fourth request of 2026-12-02 (I-17, I-18). It goes on `beta`, then into `dev` and `lang-pl`.
