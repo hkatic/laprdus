@@ -29,7 +29,7 @@ None.
   - Croatian, Serbian and Bosnian keep their l: an old/new run of `golden.py` changes 4,197 of 68,207 renderings, all of them Slovenian.
   - lj at the end of a word or before a consonant (kralj, polj) keeps the plain l, which SP allows; whether it should be the softened l is a question for the tester.
   - Tests: `the_slovenian_l_is_clear` of `tests/formant.rs`, `the_slovenian_l_is_the_clear_one_2026_12_02` of `sl/tests.rs`.
-- **Fixed in:** the commit "Slovenian: the clear l" (its hash in the next commit)
+- **Fixed in:** 2f5f1c0
 - **To confirm:** the Slovenian tester: zaposlenost, zaposlenosti, and other words with l, in Slovenian with Boštjan, Matjaž or Jernej.
 
 ### I-17 Slovenian: a spelled or typed ć or đ was its sound alone
