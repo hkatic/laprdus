@@ -11,7 +11,14 @@ Testers are named by role only.
 
 ## Open
 
-None.
+### I-16 The restore-default buttons were not next to the sliders
+
+- **Where:** the settings screens of Android and Apple
+- **Reported:** the maintainer, 2026-12-02 ("buttons for setting each slider value to default settings are gone"; "The button to restore default value should be next to each slider for both platforms")
+- **Was:**
+  - Android: a restore button was drawn after each slider, but TalkBack never stopped on it (its semantics were cleared, and it had no name). The default could be restored only through the slider's action in TalkBack's actions menu. This was so since build 35 (0e3da38, 2026-11-07), which made the restore an action to save stops.
+  - Apple: each slider had a VoiceOver action, and the visible "Restore default" buttons were listed together at the end of the Speech and Reading Pauses sections, far from their sliders.
+- **Wanted:** on both platforms, a restore button right next to every slider, the next stop after it
 
 ## Fixed, waiting for confirmation
 
