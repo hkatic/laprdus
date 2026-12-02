@@ -69,7 +69,7 @@ fn digraphs_are_one_sound() {
     let sounds = |text: &str| -> Vec<Ph> {
         read(&frontend, text, Punctuation::Period).phones.iter().map(|phone| phone.ph).collect()
     };
-    assert_eq!(sounds("szal"), [Ph::Sh, Ph::A, Ph::L]);
+    assert_eq!(sounds("szal"), [Ph::Sh, Ph::A, Ph::LPl]);
     assert_eq!(sounds("czas"), [Ph::Ch, Ph::A, Ph::S]);
     assert_eq!(sounds("chata"), [Ph::H, Ph::A, Ph::T, Ph::A]);
     assert_eq!(sounds("rzeka"), [Ph::Zh, Ph::Eh, Ph::K, Ph::A]);
@@ -88,7 +88,7 @@ fn the_polish_phones() {
     };
     assert_eq!(sounds("być"), [Ph::B, Ph::Y, Ph::Tj]);
     assert_eq!(sounds("oś"), [Ph::Oh, Ph::SoftS]);
-    assert_eq!(sounds("źle"), [Ph::SoftZ, Ph::L, Ph::Eh]);
+    assert_eq!(sounds("źle"), [Ph::SoftZ, Ph::LPl, Ph::Eh]);
     let (y, i, e) = (Ph::Y.def(), Ph::I.def(), Ph::E.def());
     assert!(Ph::Y.is_vowel());
     assert!(y.f[0] > i.f[0] && y.f[0] < e.f[0], "F1 of y");
@@ -650,7 +650,7 @@ fn the_names_of_letters_and_marks() {
 const NAMES: [&str; Ph::COUNT] = [
     "_", "a", "e", "i", "o", "u", "@", "E", "O", "é", "ó", "ə", "w", "j", "v", "l", "lj", "m", "n", "nj", "ŋ", "r",
     "p", "b", "t", "d", "k", "g", "c", "ʣ", "č", "dž", "ć", "đ", "f", "s", "z", "š", "ž", "ɕ", "ʑ", "h", "ɣ", "y", "w̃",
-    "j̃", "ś", "ź", "dz", "l",
+    "j̃", "ś", "ź", "dz", "l", "l",
 ];
 
 /// The phones of a statement with a dot between any two, without the
@@ -1031,4 +1031,52 @@ fn the_rules_of_rhvoice() {
     // maintainer's answer of 2026-12-02 against WSJP 39300 [stAtua])
     assert_eq!(stresses(&frontend, "statua statuy statuami"), [2, 2, 2], "RHVoice");
     assert_eq!(stresses(&frontend, "klient klienta"), [2, 2], "WSJP 19328 [klijent]");
+}
+
+/// The phones of a statement with a dot between any two and ʲ after a
+/// softened one (`Phone::palatalized`).
+fn softened(frontend: &Frontend, text: &str) -> String {
+    let phones = read(frontend, text, Punctuation::Period).phones;
+    phones
+        .iter()
+        .map(|phone| format!("{}{}", NAMES[phone.ph as usize], if phone.palatalized { "ʲ" } else { "" }))
+        .collect::<Vec<_>>()
+        .join(".")
+}
+
+/// The tester's report of 2026-12-02: l, t, d, s, z before i were not
+/// softened (klient: "a soft l, but not the Croatian lj"). Polish softens
+/// every consonant before i (Stolarski 2010; PolFon: [lʲ] lis, [tʲ] tir),
+/// the hard si, zi of loans included (WSJP, Zasady § 2.5: [s-inus] is
+/// zmiękczona, not ś); a j written as j softens nothing (zjazd), and the
+/// soft ń, ś, ź, ć, dź are marked before a vowel other than i, which then
+/// leaves the palatal locus slowly.
+#[test]
+fn l_t_d_s_z_before_i_are_softened_2026_12_02() {
+    let frontend = polish();
+    for (text, expected) in [
+        ("lis", "lʲ.i.s"),
+        ("las", "l.a.s"),
+        ("klient", "k.lʲ.i.j.E.n.t"),
+        ("linia", "lʲ.i.njʲ.a"),
+        ("bilet", "b.i.l.E.t"),
+        ("Julia", "j.u.lʲ.j.a"),
+        ("tir", "tʲ.i.r"),
+        ("tak", "t.a.k"),
+        ("gratis", "g.r.a.tʲ.i.s"),
+        ("radio", "r.a.dʲ.j.O"),
+        ("dinozaur", "dʲ.i.n.O.z.a.w.r"),
+        ("sinus", "sʲ.i.n.u.s"),
+        ("zip", "zʲ.i.p"),
+        ("zjazd", "z.j.a.s.t"),
+        ("siano", "śʲ.a.n.O"),
+        ("ziemia", "źʲ.E.m.j.a"),
+        ("ciało", "ćʲ.a.w.O"),
+        ("nie", "njʲ.E"),
+        ("koń", "k.O.nj"),
+        ("cicho", "ć.i.h.O"),
+        ("kino", "k.i.n.O"),
+    ] {
+        assert_eq!(softened(&frontend, text), expected, "{text}");
+    }
 }

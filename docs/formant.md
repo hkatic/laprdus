@@ -7055,8 +7055,9 @@ The sources, each named in the code where it is used:
 
 ### Sounds
 
-Six phones were appended to `Ph` for Polish (`src/common/formant/phones.rs`),
-so the other languages, which never produce them, sound as they did:
+Seven phones were appended to `Ph` for Polish (`src/common/formant/phones.rs`),
+so the other languages, which never produce them, sound as they did (`LPl`,
+the clear l, is under "The clear l and the softened consonants" below):
 
 - `Y` [ɨ]: F1 365, F2 1750 Hz, from the `I` of the table by the differences
   between i and ɨ in both studies (Jassem: i 190-270 / 2100-2200, ɨ 260-370 /
@@ -7084,6 +7085,84 @@ speaks for them, and these units are heard only from recordings loaded
 without a voice id (`Engine::load_recordings*`), which speak every language
 (`recorded_voices_have_the_polish_sounds` in `tests/recorded.rs`). They stay
 in the code for the day the recorded voices speak Polish.
+
+### The clear l and the softened consonants (I-25)
+
+The Polish tester's second report (2026-12-02): "in words with li, ni, ti,
+di, si, zi the softening is sometimes not quite pronounced; it happens at
+random. klient is stressed wrong and its li is not softened at all: not
+kljent but something like kljient, with a soft l that is not quite the
+Croatian lj." Until then Polish had the dark l of Croatian (`Ph::L`, F2
+1100 Hz) and no softened consonant: li, ti, di and the hard si, zi of
+`apart.rs` were the plain l, t, d, s, z before an i.
+
+**Sources.** Stolarski 2010, "Palatalization of consonants in Polish before
+/i/ and /j/" (20 speakers, both sexes): every consonant is softened before i;
+F2 of the l 1584 Hz before a, o, e, u, 1820 before j, 1980 before i. Jassem
+1973: [lʲ] about 2200 Hz, [ʎ] about 2400 (a man's voice); Kosiel 1970: the l
+at 1550-1750 Hz. WSJP, *Zasady opracowania* 2.5: its hyphen marks a softened
+(zmiękczona) consonant, not a soft one: sinus [s-inus], zirytowany
+[z-irytowany] are [sʲ], [zʲ], not ś, ź. PolFon (after Maciołek and Tambor
+2012): [lʲ] lis, [tʲ] tir, gratis, and [pʲ bʲ mʲ fʲ vʲ kʲ gʲ xʲ rʲ]. Nowak
+2006: F2 at the onset of a vowel about 270 Hz higher after a palatalized
+consonant (front vowels), up to 407 Hz after the palatals (back vowels).
+
+**Measured** (`tools/formant/laterals.py`, Praat's Burg tracker every 10 ms;
+F2 at the voice onset and every 10 ms after it with a scratch script of the
+same kind). The reference is Apple's Polish voice Zosia (`say -v Zosia`), a
+woman's, put on Zvonko's scale by 1.17 (her i 2450-2650 Hz, Janusz's 2140)
+and checked against the men's values above. The male speakers of Lingua
+Libre (Olaf, KaMan, Poemat) were chosen, but Wikimedia refused the downloads
+on 2026-12-02 (HTTP 429): to be repeated with them.
+
+| | Zosia | ÷ 1.17 | Janusz before | Janusz now |
+|---|---|---|---|---|
+| l before a, o, u, e (ala, las, lato, lody, lufa, lekarz) | 1450-1550 | 1240-1325 | 1040-1210 | 1270-1470 |
+| l before i (lis, linia, klient) | 1750-1930 | 1500-1650 | 1260-1330 | 1640-1720 |
+| i after t, s (tir, sinus), at the voice onset | 2550-2600, flat | 2180-2220 | 1960-1980, rising over 30 ms | 2140-2215, flat |
+| a after ś, ć (siano, ciało), the first 30-40 ms | 2050-2160, then her a 1650 | 1750-1850, a 1410 | 1900 falling to 1530 within 20 ms, a 1230 | 2010 falling to 1630 over 30 ms |
+| e, a after ń, ź, dź (nie, ziemia, dziadek) | 2370-2470 to the vowel over 60-90 ms | | over 50 ms | over 60-70 ms |
+
+**What changed.**
+
+- `Ph::LPl`, the l of Polish (`consonant('l')`): a clear l with F2 1380 Hz,
+  coloured by the next vowel as little as the dark l (`tgt_coart` 0.15),
+  with the dark l's quick contact and its F1 at the end of a clause.
+- `Phone::palatalized`, set by `soften()` in `pl/phonemize.rs` alone: on l,
+  t, d, s, z before i or the j an i makes (radio [radʲjo], Julia), not before
+  a j written as j (zjazd, odjechać); on ń, ś, ź, ć, dź before a vowel other
+  than i. No other front end sets it, so their output cannot move.
+- The builder (`compute_formants()`, `PALATALIZED_L_F2`, `PALATAL_LOCUS_F2`,
+  `PALATAL_ONSET_SHARE`, `PALATAL_ONSET_MS`): a softened l takes F2 1560 Hz
+  before the i colours it, which comes to 1640-1720 in the word, 29 % of the
+  way from the plain l to the i as in Zosia, under the lj [ʎ] (1800) that the
+  tester said this is not. The vowel after a marked consonant starts half way
+  from its own F2 to 2150 Hz, or higher where the consonant's locus already
+  is, and leaves it over 60 ms (at most 60 % of the vowel) with nj's slow
+  onset. At rate 2 the glide is 30 ms, at rate 3 20 ms: it shrinks with the
+  vowel and is not lost.
+- `polish_phones --ipa` prints lʲ, tʲ, dʲ, sʲ, zʲ.
+
+**klient.** Read kli-jent with the stress on kli since 343c262 (WSJP 19328
+[klijent]); Zosia's pitch has its peak on kli and falls through -jent, and so
+does Janusz's now (145 Hz on the i, 85 at the n). The first Polish build made
+the i a j and said kljent in one syllable, which is probably what the tester
+heard (their build is not known). klienta keeps WSJP's stress on -jen-
+(Zosia's falls from the i there too; WSJP decides).
+
+**Measured and left as they are** (the maintainer's scope: reported, and a
+question for the tester). p and f before i: the i starts about 300 Hz low
+and takes 30 ms to reach its height (pisać 1830 Hz, film 1950), where Zosia's
+is at full height within 10-20 ms; after k and ch it is high from the start
+in both. ś against š: friction centroid 4280-4500 Hz against 3120-3560 in
+the three voices, a ratio of 1.21-1.37 (Zosia 4945 against 4070, 1.21), so
+`soft_palatal_shift` stays.
+
+**Tests.** `l_t_d_s_z_before_i_are_softened_2026_12_02` in `pl/tests.rs`;
+`polish_soft_consonants_are_heard` in `tests/formant.rs` (F2 at the head of
+lis 1580-1660 Hz against las 1290-1360 and Croatian lis 1200-1260; F2 at
+the onset of the a of siano 1980 against sano 1410-1500, for the three
+voices). The old/new comparison of `golden.py render` and `diff`: all 68,207 renderings of hr, sr, bs and sl and the 656 of the hooks corpus the same; the same corpus read in Polish (the formant, digits, names and spelled sets with Polish in place of the four languages, 13,005 renderings, a scratch run) moved in 6,026.
 
 ### Letters to sounds (`phonemize.rs`)
 

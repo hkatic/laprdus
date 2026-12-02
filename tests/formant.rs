@@ -5383,6 +5383,76 @@ fn the_slovenian_l_is_clear() {
     }
 }
 
+/// The centroid of `lo`-`hi` Hz in the 1024 samples (46 ms) from `start`.
+fn band_centroid_hz(audio: &[i16], start: usize, lo: f64, hi: f64) -> f64 {
+    let start = start.min(audio.len().saturating_sub(1024));
+    let spectrum = power_spectrum(&audio[start..(start + 1024).min(audio.len())]);
+    let (mut weighted, mut total) = (0.0, 0.0);
+    for (bin, &energy) in spectrum.iter().enumerate() {
+        let hz = bin as f64 * 22050.0 / 1024.0;
+        if (lo..hi).contains(&hz) {
+            weighted += hz * energy;
+            total += energy;
+        }
+    }
+    weighted / total.max(1e-9)
+}
+
+/// F2 at the head of a word that begins with a sonorant: the centroid of
+/// 900-2200 Hz in the first 46 ms of sound.
+fn f2_at_the_head_hz(audio: &[i16]) -> f64 {
+    let first = audio.iter().position(|x| x.unsigned_abs() > 500).unwrap_or(0);
+    band_centroid_hz(audio, first, 900.0, 2200.0)
+}
+
+/// F2 where the first vowel after a voiceless fricative begins: the centroid
+/// of 900-2600 Hz in the 46 ms from where most of the energy is under 900 Hz.
+fn f2_at_the_vowel_onset_hz(audio: &[i16]) -> f64 {
+    let first = audio.iter().position(|x| x.unsigned_abs() > 300).unwrap_or(0);
+    let mut start = first;
+    while start + 1024 <= audio.len() {
+        let spectrum = power_spectrum(&audio[start..start + 1024]);
+        let low: f64 = spectrum.iter().take(1024 * 900 / 22050).sum();
+        let all: f64 = spectrum.iter().sum();
+        if low > 0.5 * all {
+            break;
+        }
+        start += 64;
+    }
+    band_centroid_hz(audio, start, 900.0, 2600.0)
+}
+
+#[test]
+fn polish_soft_consonants_are_heard() {
+    // A tester's report of 2026-12-02: the softening of li, ti, di, si, zi
+    // was at times not heard, and the li of klient was not softened at all,
+    // "a soft l, but not the Croatian lj". Polish softens every consonant
+    // before i (Stolarski 2010: the l at 1980 Hz before i against 1584 before
+    // a, both sexes), and its l is clear (Apple's Zosia 1450-1550 Hz before a,
+    // o, u, e; 1750-1930 before i). After ś the vowel holds the palatal F2
+    // for 30-40 ms (Zosia's siano: 2050-2100 Hz, her a 1650).
+    for voice in FORMANT_VOICES {
+        let mut speaker = Speaker::new(voice);
+        assert!(speaker.set_language("hr"));
+        let croatian = f2_at_the_head_hz(&speaker.say("lis"));
+        assert!(speaker.set_language("pl"));
+        let soft = f2_at_the_head_hz(&speaker.say("lis"));
+        let plain = f2_at_the_head_hz(&speaker.say("las"));
+        let context = format!(
+            "{voice}: F2 at the head of Polish lis {soft:.0} Hz, las {plain:.0} Hz, Croatian lis {croatian:.0} Hz"
+        );
+        info!("{context}");
+        assert!(soft > plain + 150.0, "{context}");
+        assert!(soft > croatian + 150.0, "{context}");
+        assert!((1200.0..1600.0).contains(&plain), "{context}");
+        let after_soft = f2_at_the_vowel_onset_hz(&speaker.say("siano"));
+        let after_hard = f2_at_the_vowel_onset_hz(&speaker.say("sano"));
+        let context = format!("{voice}: F2 at the onset of the a, siano {after_soft:.0} Hz, sano {after_hard:.0} Hz");
+        info!("{context}");
+        assert!(after_soft > after_hard + 200.0, "{context}");
+    }
+}
+
 #[test]
 fn a_voiceless_stop_before_a_pause_is_released_audibly() {
     // The release is all that is heard of a final stop: it has to outlast

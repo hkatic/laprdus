@@ -36,14 +36,14 @@ use std::io::{BufRead, Write};
 const NAMES: [&str; Ph::COUNT] = [
     "_", "a", "e", "i", "o", "u", "@", "E", "O", "é", "ó", "ə", "w", "j", "v", "l", "lj", "m", "n", "nj", "ŋ", "r",
     "p", "b", "t", "d", "k", "g", "c", "ʣ", "č", "dž", "ć", "đ", "f", "s", "z", "š", "ž", "ɕ", "ʑ", "h", "ɣ", "y", "w̃",
-    "j̃", "ś", "ź", "dz", "l",
+    "j̃", "ś", "ź", "dz", "l", "l",
 ];
 
 /// The phones in IPA (those Polish does not use as the nearest symbol).
 const IPA: [&str; Ph::COUNT] = [
     "_", "a", "e", "i", "o", "u", "ə", "ɛ", "ɔ", "e", "o", "ə", "w", "j", "v", "l", "ʎ", "m", "n", "ɲ", "ŋ", "r", "p",
     "b", "t", "d", "k", "ɡ", "ts", "dz", "tʂ", "dʐ", "tɕ", "dʑ", "f", "s", "z", "ʂ", "ʐ", "ɕ", "ʑ", "x", "ɣ", "ɨ", "w̃",
-    "j̃", "ɕ", "ʑ", "dz", "l",
+    "j̃", "ɕ", "ʑ", "dz", "l", "l",
 ];
 
 fn main() -> std::io::Result<()> {
@@ -84,6 +84,11 @@ fn main() -> std::io::Result<()> {
                 }
                 if ipa {
                     row.push_str(IPA[phone.ph as usize]);
+                    // a softened l, t, d, s, z (`Phone::palatalized`); the
+                    // soft ń ś ź ć dź are palatal already
+                    if phone.palatalized && matches!(phone.ph, Ph::LPl | Ph::T | Ph::D | Ph::S | Ph::Z) {
+                        row.push('ʲ');
+                    }
                 } else {
                     if phone.nucleus && phone.stressed {
                         row.push('\'');

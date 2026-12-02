@@ -121,6 +121,35 @@ const D_F1_SNAP: f32 = 0.72;
 /// and no vowel follows that the deep dip would set it off from.
 const FINAL_L_F1: f32 = 420.0;
 
+/// F2 of the softened l of Polish, before i (Hz on Zvonko's scale, before
+/// the i colours it). Apple's Zosia, a woman's voice, has it at 1750-1930 Hz
+/// in lis, linia, klient: 29 % of the way from her plain l (1450-1550) to her
+/// i (2450-2650). Stolarski 2010 (20 speakers, both sexes) has 1980 Hz before
+/// i against 1584 before a, o, e, u: about half way to a Polish i. Between
+/// the two, 1560 here becomes 1650-1700 in the word (the plain l 1300-1370,
+/// the i 2140): clearly above the plain l, and under the palatal lj [ʎ]
+/// (1800), which the tester said this l is not (Jassem 1973 too: [lʲ] about
+/// 2200 Hz against [ʎ] 2400, a man's voice).
+const PALATALIZED_L_F2: f32 = 1560.0;
+
+/// The vowel after a softened or soft consonant of Polish (ń ś ź ć dź before a
+/// vowel; l t d s z before i) starts part of the way to the palatal locus and
+/// leaves it slowly, as after nj. Zosia: after ś, ć the a holds 2050-2160 Hz
+/// for 30-40 ms (her a 1650), after ń, ź, dź the e and a start at 2370-2470 Hz
+/// and reach the vowel over 60-90 ms; Janusz's fell from the consonant at
+/// once (siano 1900 Hz at the voice onset, 1530 20 ms later; his a 1230).
+/// Nowak 2006: F2 270 Hz higher at the onset of a front vowel after a
+/// palatalized consonant, up to 407 Hz after the palatals before back vowels.
+const PALATAL_LOCUS_F2: f32 = 2150.0;
+/// ... the share of the way from the vowel's own F2 to `PALATAL_LOCUS_F2`
+/// where it starts (an a at 1690 Hz, an e at 1990) ...
+const PALATAL_ONSET_SHARE: f32 = 0.5;
+/// ... and the time it takes to leave it (ms; never more than
+/// `PALATAL_ONSET_SHARE_OF_VOWEL` of the vowel, so that a short unstressed
+/// vowel keeps its glide too).
+const PALATAL_ONSET_MS: f32 = 60.0;
+const PALATAL_ONSET_SHARE_OF_VOWEL: f32 = 0.6;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum SegKind {
     Plain,
@@ -1244,9 +1273,10 @@ impl<'a> ClauseBuilder<'a> {
                     }
                     _ => cv,
                 };
-                let final_l = matches!(seg.ph, Ph::L | Ph::ClearL) && self.phone_at(seg.phone + 1).is_none();
+                let final_l = matches!(seg.ph, Ph::L | Ph::ClearL | Ph::LPl) && self.phone_at(seg.phone + 1).is_none();
+                let softened_l = seg.ph == Ph::LPl && self.phone_at(seg.phone).is_some_and(|phone| phone.palatalized);
                 for k in 0..3 {
-                    let base = def.f[k] * scale;
+                    let base = if k == 1 && softened_l { PALATALIZED_L_F2 * scale } else { def.f[k] * scale };
                     let colour = if k == 0 { def.tgt_coart * 0.5 } else { def.tgt_coart };
                     seg.tgt[k] = base + colour * (mix[k] - base);
                     if k == 0 && final_l {
@@ -1293,6 +1323,19 @@ impl<'a> ClauseBuilder<'a> {
                 self.segs[i].slow_onset = true;
             }
         }
+        // Polish: the vowel after a softened or soft consonant leaves the
+        // palatal locus slowly too (`PALATAL_ONSET_MS`)
+        let palatal_onset: Vec<bool> = (0..n)
+            .map(|i| {
+                i > 0
+                    && self.segs[i].ph.is_vowel()
+                    && self.segs[i - 1].phone != self.segs[i].phone
+                    && self.phone_at(self.segs[i - 1].phone).is_some_and(|phone| phone.palatalized)
+            })
+            .collect();
+        for (seg, &palatal) in self.segs.iter_mut().zip(&palatal_onset) {
+            seg.slow_onset |= palatal;
+        }
 
         // Boundary values and transition times.
         for seg in &mut self.segs {
@@ -1321,7 +1364,7 @@ impl<'a> ClauseBuilder<'a> {
                 // The tongue tip makes its contact for /l/ quickly and lets go
                 // slowly: in the recordings F2 drops into an l within 25 ms
                 // and takes 60-80 ms to leave it.
-                if !x_dominates && matches!(y.ph, Ph::L | Ph::ClearL) {
+                if !x_dominates && matches!(y.ph, Ph::L | Ph::ClearL | Ph::LPl) {
                     t_other *= 0.5;
                 }
                 // The mouth opens fast when a stop is released: by the end of
@@ -1360,6 +1403,18 @@ impl<'a> ClauseBuilder<'a> {
             }
             self.segs[i] = x;
             self.segs[i + 1] = y;
+        }
+        for i in (1..n).filter(|&i| palatal_onset[i]) {
+            let y = &mut self.segs[i];
+            let own = if y.has_target { y.tgt[1] } else { y.own[1] };
+            let onset = own + PALATAL_ONSET_SHARE * (PALATAL_LOCUS_F2 * scale - own);
+            y.tl[1] = y.tl[1].max(f32::min(PALATAL_ONSET_MS, PALATAL_ONSET_SHARE_OF_VOWEL * y.dur));
+            // after ś, ć, ń the boundary is often higher already: kept
+            if onset > y.lb[1] {
+                y.lb[1] = onset;
+                // the consonant ends where the vowel begins
+                self.segs[i - 1].rb[1] = onset;
+            }
         }
         for seg in &mut self.segs {
             for k in 0..3 {

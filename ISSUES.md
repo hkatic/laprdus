@@ -11,16 +11,6 @@ Testers are named by role only.
 
 ## Open
 
-### I-25 Polish: l, t, d and the hard s, z before i were not softened; klient
-
-- **Where:** Polish, every voice
-- **Reported:** the Polish tester, 2026-12-02, relayed by the maintainer in Croatian: "In words that call for softening, with li, ni, ti, di, si, zi, the softening is sometimes not quite pronounced. I cannot give an exact example: it happens at random. Also klient is stressed wrong, and its li is not softened at all. It must not be kljent but something like kljient, with a soft l that is not quite the Croatian lj."
-- **Was:**
-  - Polish had no palatalized consonants. li, ti, di were the plain l, t, d before i. The hard si and zi of `apart.rs` (sinus, zip) were the plain s and z, where WSJP writes them softened, [s-inus], [z-ip] (*Zasady opracowania* § 2.5). ni, si, zi, ci, dzi are the Croatian ɲ, ɕ, ʑ, tɕ, dʑ.
-  - The l was the dark Croatian one. Janusz's F2 in the l was 1110-1130 Hz before a and 1260-1330 Hz before i. Stolarski 2010 (20 speakers, both sexes) has 1584 Hz before a, o, e, u and 1980 Hz before i.
-  - klient is read kl'ijEnt since 343c262 (WSJP: [klijent]). The first Polish build said kljent, in one syllable.
-- **Wanted:** a clear Polish l; l, t, d softened before i, and the hard si, zi as WSJP's softened [sʲ], [zʲ]; ń ś ź ć dź checked against real speech; p, b, m, w, f, k, g, ch, r before i measured and reported, with a question for the tester (the maintainer's scope, 2026-12-02).
-
 ### I-23 Android: a dictionary written while the speech service was not running was not heard
 
 - **Where:** Android, the speech service
@@ -29,6 +19,25 @@ Testers are named by role only.
 - **Wanted:** a new service reads the dictionaries written since its engine last read them. The fix goes on `beta` (it is a 2.0 bug), then into `dev` and `lang-pl`.
 
 ## Fixed, waiting for confirmation
+
+### I-25 Polish: l, t, d and the hard s, z before i were not softened; klient
+
+- **Where:** Polish, every voice
+- **Reported:** the Polish tester, 2026-12-02, relayed by the maintainer in Croatian: "In words that call for softening, with li, ni, ti, di, si, zi, the softening is sometimes not quite pronounced. I cannot give an exact example: it happens at random. Also klient is stressed wrong, and its li is not softened at all. It must not be kljent but something like kljient, with a soft l that is not quite the Croatian lj."
+- **Was:**
+  - Polish had no palatalized consonants. li, ti, di were the plain l, t, d before i. The hard si and zi of `apart.rs` (sinus, zip) were the plain s and z, where WSJP writes them softened, [s-inus], [z-ip] (*Zasady opracowania* § 2.5). ni, si, zi, ci, dzi are the Croatian ɲ, ɕ, ʑ, tɕ, dʑ, and the vowel after ś and ć left the palatal F2 within 20 ms.
+  - The l was the dark Croatian one. Janusz's F2 in the l was 1040-1210 Hz before a, o, u, e and 1260-1330 Hz before i. Stolarski 2010 (20 speakers, both sexes) has 1584 Hz before a, o, e, u and 1980 Hz before i.
+  - klient is read kl'ijEnt since 343c262 (WSJP: [klijent]). The first Polish build said kljent, in one syllable.
+- **Now:**
+  - Polish has a clear l of its own (`Ph::LPl`): F2 1270-1470 Hz before a, o, u, e (Apple's Polish voice Zosia on a man's scale: 1240-1325).
+  - l, t, d, and the hard s, z, are softened before i and before the j an i makes (lis, klient, tir, radio, sinus, zip); a j written as j softens nothing (zjazd). The softened l is at 1640-1720 Hz: clearly above the plain l, and under the lj (1800), which the tester said it is not.
+  - After a softened consonant, and after ń, ś, ź, ć, dź, the vowel starts at a palatal F2 and leaves it over up to 60 ms. That is also at rates 2 and 3, where it is 30 and 20 ms long.
+  - klient is kli-jent with its pitch peak on kli, as Zosia says it; klienta keeps WSJP's stress on -jen-.
+  - Measured and left as they are, by the maintainer's scope: p, f before i (the i starts about 300 Hz low and takes 30 ms to reach its height; Zosia's is at full height within 10-20 ms), k, ch before i (high from the start), ś against š (as far apart as in Zosia).
+  - Croatian, Serbian, Bosnian and Slovenian do not change: an old/new run of `golden.py` leaves all 68,207 renderings of the four and the 656 of the hooks corpus the same; the same corpus read in Polish moves in 6,026 of 13,005.
+  - Tests: `l_t_d_s_z_before_i_are_softened_2026_12_02` of `pl/tests.rs`, `polish_soft_consonants_are_heard` of `tests/formant.rs`.
+- **Fixed in:** this commit
+- **To confirm:** the Polish tester: klient, lis, linia, tir, radio, sinus, zip, siano, ziemia, ciało, nie, with Janusz, Franciszek or Piotr; and whether the softening still comes and goes, with examples.
 
 ### I-24 Slovenian: the l was the dark Croatian one
 

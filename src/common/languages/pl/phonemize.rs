@@ -89,7 +89,7 @@ pub fn consonant(c: char) -> Ph {
         'h' => Ph::H,
         'j' => Ph::J,
         'k' | 'q' => Ph::K,
-        'l' => Ph::L,
+        'l' => Ph::LPl,
         // ł is the non-syllabic u (Dunaj § 14)
         'ł' => Ph::W,
         'm' => Ph::M,
@@ -173,7 +173,32 @@ pub fn phonemize(word: &[char], marks: &[u8]) -> WordPhones {
         0 => None,
         syllables => Some(syllables.saturating_sub(2)),
     });
+    soften(word, &mut out);
     out
+}
+
+/// Marks the softened consonants (`Phone::palatalized`): l, t and d, and an
+/// s or z kept hard, before i or the j an i makes, where Polish softens every
+/// consonant (Stolarski 2010; PolFon: [lʲ] lis, [tʲ] tir, gratis; WSJP,
+/// *Zasady opracowania* § 2.5: the hard si, zi of loans are softened,
+/// [s-inus], [z-ip], not ś, ź); and the soft ń, ś, ź, ć, dź before a vowel
+/// other than i, which the vowel leaves slowly (nie, siano, ziemia, ciało,
+/// dziadek). The other consonants before i (p, b, m, w, f, k, g, ch, r) are
+/// left as they are: the tester's report named l, t, d, s, z. A j written
+/// as j softens nothing (zjazd, odjechać: [zjast], WSJP [odjechać]).
+fn soften(word: &[char], out: &mut WordPhones) {
+    for k in 0..out.phones.len() {
+        let next = out.phones.get(k + 1).map(|phone| phone.ph);
+        let i_after = match next {
+            Some(Ph::I) => true,
+            Some(Ph::J) => word.get(out.letter[k + 1]) == Some(&'i'),
+            _ => false,
+        };
+        let softened = matches!(out.phones[k].ph, Ph::LPl | Ph::T | Ph::D | Ph::S | Ph::Z) && i_after;
+        let soft = matches!(out.phones[k].ph, Ph::Nj | Ph::SoftS | Ph::SoftZ | Ph::Tj | Ph::Dj)
+            && next.is_some_and(|ph| ph.is_vowel() && ph != Ph::I);
+        out.phones[k].palatalized = softened || soft;
+    }
 }
 
 /// The units of a word's spelling with the letter each begins at.
@@ -399,7 +424,7 @@ fn nasal_part(word: &[char], letter: usize, ph: Ph, next: Option<Unit>) -> Optio
             Ph::Tj | Ph::Dj => Some(Ph::Nj),
             Ph::K | Ph::G => Some(Ph::Ng),
             Ph::SoftS | Ph::SoftZ => Some(Ph::Jn),
-            Ph::L | Ph::W => None,
+            Ph::LPl | Ph::W => None,
             _ => Some(Ph::Wn),
         },
         Some(Unit::Glide) => None,

@@ -28,7 +28,7 @@ const PHONES: [Ph; Ph::COUNT] = {
     use Ph::*;
     [
         Sil, A, E, I, O, U, Schwa, Eh, Oh, Ee, Oo, Ax, W, J, V, L, Lj, M, N, Nj, Ng, R, P, B, T, D, K, G, C, Dz, Ch,
-        Dzh, Tj, Dj, F, S, Z, Sh, Zh, Sj, Zj, H, Gh, Y, Wn, Jn, SoftS, SoftZ, DzPl, ClearL,
+        Dzh, Tj, Dj, F, S, Z, Sh, Zh, Sj, Zj, H, Gh, Y, Wn, Jn, SoftS, SoftZ, DzPl, ClearL, LPl,
     ]
 };
 
@@ -67,6 +67,8 @@ fn utterance(flags: &str, phones: &str) -> Utterance {
                 word: n[4] as u16,
                 syllable: n[5] as i16,
                 word_syllables: n[6] as u8,
+                // the C++ engine had no softened consonants (Polish, I-25)
+                palatalized: false,
             }
         })
         .collect();

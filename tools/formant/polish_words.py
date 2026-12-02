@@ -489,8 +489,11 @@ def emoji(cldr, out_file):
 
 
 def crosscheck(wikipron, min_zipf, report):
+    # ʲ is folded on both sides: the engine marks the softened l, t, d, s, z
+    # (I-25), which WikiPron's broad transcriptions mostly leave out, and the
+    # count stays comparable with the rounds before
     def phones(ipa):
-        return ipa.replace("\u0361", "").replace("ɘ", "ɨ").replace("g", "ɡ").split()
+        return ipa.replace("\u0361", "").replace("ɘ", "ɨ").replace("g", "ɡ").replace("ʲ", "").split()
 
     references = collections.defaultdict(list)
     for line in open(wikipron, encoding="utf-8"):
@@ -509,7 +512,7 @@ def crosscheck(wikipron, min_zipf, report):
     same = 0
     for row in run.stdout.splitlines():
         word, ours = row.split("\t")
-        ours = ours.split()
+        ours = ours.replace("ʲ", "").split()
         if any(ours == reference for reference in references[word]):
             same += 1
             continue

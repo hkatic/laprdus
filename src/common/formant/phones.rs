@@ -111,10 +111,13 @@ pub enum Ph {
     /// hard l). A phone of its own, so that the dark l of Croatian, Serbian
     /// and Bosnian (`L`) stays as it is.
     ClearL,
+    /// The l of Polish, a clear l (as `SoftS` is to `Sj`, a phone of its own
+    /// beside `ClearL`, so that it can change for Polish alone).
+    LPl,
 }
 
 impl Ph {
-    pub const COUNT: usize = Ph::ClearL as usize + 1;
+    pub const COUNT: usize = Ph::LPl as usize + 1;
 
     /// Acoustic definition of the phone.
     pub fn def(self) -> &'static PhDef {
@@ -476,6 +479,18 @@ const fn table() -> [PhDef; Ph::COUNT] {
         f4: 3000.0,
         ..sonorant(Liquid, [330.0, 1450.0, 2600.0], [60.0, 100.0, 60.0], 0.85, 62.0, 0.25, 40.0, 4, 0.35)
     };
+    // The l of Polish: clear, and steady whatever vowel comes after it.
+    // Stolarski 2010 (20 speakers, both sexes) has F2 at 1584 Hz before a,
+    // o, e, u and 1980 before i; Apple's Polish voice Zosia (a woman's) holds
+    // it at 1450-1540 Hz before a, o, u and e alike (las, lato, lody, lufa,
+    // lekarz) and 1750-1930 before i (lis, linia, klient). On a man's scale
+    // that is 1280 Hz (Zosia / 1.17) to about 1450 (Stolarski's men): F2 1380
+    // Hz, coloured as little as the dark l. Before i the front end marks it
+    // softened and the builder raises it (`PALATALIZED_L_F2`).
+    t[Ph::LPl as usize] = PhDef {
+        f4: 3000.0,
+        ..sonorant(Liquid, [330.0, 1380.0, 2600.0], [60.0, 100.0, 60.0], 0.85, 62.0, 0.25, 40.0, 4, 0.15)
+    };
     t[Ph::Lj as usize] = PhDef {
         tilt: 6.0,
         ..sonorant(Liquid, [335.0, 1800.0, 2820.0], [55.0, 120.0, 200.0], 0.55, 70.0, 0.15, 55.0, 4, 0.05)
@@ -765,6 +780,12 @@ pub struct Phone {
     pub syllable: i16,
     /// Syllable count of the containing word.
     pub word_syllables: u8,
+    /// Softened (palatalized): in Polish an l, t, d, or an s or z kept hard,
+    /// before i or the j an i makes (lis, tir, radio, sinus), and a soft
+    /// consonant before a vowel (ń, ś, ź, ć, dź: nie, siano). The builder
+    /// raises a softened l and starts the vowel after it at the palatal F2.
+    /// Only the Polish front end sets it.
+    pub palatalized: bool,
 }
 
 impl Default for Phone {
@@ -785,6 +806,7 @@ impl Default for Phone {
             word: 0,
             syllable: -1,
             word_syllables: 1,
+            palatalized: false,
         }
     }
 }

@@ -25,15 +25,18 @@ Sources:
 
 In order:
 
-1. [ ] The measurements: Zosia against Janusz, class by class
-2. [ ] The clear Polish l
-3. [ ] l, t, d before i; the hard si, zi; ń ś ź ć dź
-4. [ ] klient: the soft l, and the stress against real speech
-5. [ ] Tests, documents; an old/new run of `golden.py`, hr, sr, bs and sl unchanged
-6. [ ] Builds on the Mac, the iPhone and the S22
+1. [x] The measurements: Zosia against Janusz, class by class (the table in "The clear l and the softened consonants", 4b of `docs/formant.md`; this commit)
+2. [x] The clear Polish l: `Ph::LPl`, F2 1380 Hz (this commit)
+3. [x] l, t, d before i; the hard si, zi; ń ś ź ć dź: `Phone::palatalized`, set by `soften()`; a raised l and a palatal vowel onset in the builder (this commit). ś and š measured as far apart as in Zosia: no change
+4. [x] klient: the soft l, and the stress against Zosia's pitch: kli-jent, peak on kli, unchanged (this commit)
+5. [x] Tests, documents; an old/new run of `golden.py`: all 68,207 renderings of hr, sr, bs and sl and the 656 of the hooks the same; the corpus read in Polish moves in 6,026 of 13,005 (this commit). The WikiPron cross-check folds ʲ; not run (`pol_latn_broad.tsv` is not on the Mac)
+6. [ ] Builds on the Mac, the iPhone and the S22 (build 50), with the instrumented tests on the S22
+7. [ ] Lingua Libre's male speakers (Olaf, KaMan, Poemat), fetched slowly, against the numbers of Zosia
 
 Questions:
-- For the Polish tester: examples of the words where the softening comes and goes; p, b, m, w, f, k, g, ch, r before i (after the measurement).
+- For the Polish tester: examples of the words where the softening comes and goes (speed is not the cause: at rates 2 and 3 the softening holds).
+- For the Polish tester: p, b, m, w, f, k, g, ch, r before i are not softened (the maintainer's scope). Measured: after p and f the i starts about 300 Hz low and reaches its height in 30 ms (pisać, film), where Zosia's is at full height within 10-20 ms; after k and ch it is high from the start. Do pi, bi, mi, wi, fi sound hard to them?
+- For the Polish tester: klienta has WSJP's stress on -jen-, where Apple's Zosia falls from the i of kli. Is klienta right?
 
 ## Slovenian: the clear l (2026-12-02)
 

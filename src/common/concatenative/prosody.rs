@@ -83,7 +83,7 @@ fn recording_for(ph: Ph) -> Option<Sound> {
         Ph::W => Sound::U,
         Ph::J => Sound::J,
         Ph::V => Sound::V,
-        Ph::L | Ph::ClearL => Sound::L,
+        Ph::L | Ph::ClearL | Ph::LPl => Sound::L,
         Ph::Lj => Sound::Lj,
         Ph::M => Sound::M,
         Ph::N | Ph::Ng => Sound::N,
