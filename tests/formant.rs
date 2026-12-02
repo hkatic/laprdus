@@ -5327,6 +5327,62 @@ fn z_and_zh_are_not_heard_as_v() {
     }
 }
 
+/// F2 of the l in "ala": the centroid of 900-2200 Hz in the 46 ms where F1
+/// dips (the least of the energy in 500-900 Hz, where a has its F1 and the
+/// l none), inside the middle of what is not silence.
+fn f2_of_the_l_hz(audio: &[i16]) -> f64 {
+    const N: usize = 1024;
+    let loud = |x: &&i16| x.unsigned_abs() > 500;
+    let first = audio.iter().position(|x| loud(&x)).unwrap_or(0);
+    let last = audio.iter().rposition(|x| loud(&x)).unwrap_or(audio.len());
+    let (from, to) = (first + (last - first) / 4, first + 3 * (last - first) / 4);
+    let centroid = |spectrum: &[f64], lo: f64, hi: f64| {
+        let (mut weighted, mut total) = (0.0, 0.0);
+        for (bin, &energy) in spectrum.iter().enumerate() {
+            let hz = bin as f64 * 22050.0 / N as f64;
+            if (lo..hi).contains(&hz) {
+                weighted += hz * energy;
+                total += energy;
+            }
+        }
+        (weighted / total.max(1e-9), total)
+    };
+    let mut best = (f64::MAX, 0.0);
+    let mut start = from.saturating_sub(N / 2);
+    while start + N <= audio.len() && start + N / 2 <= to {
+        let spectrum = power_spectrum(&audio[start..start + N]);
+        let (_, f1) = centroid(&spectrum, 500.0, 900.0);
+        let (_, all) = centroid(&spectrum, 0.0, 11025.0);
+        let share = f1 / all.max(1e-9);
+        if share < best.0 {
+            best = (share, centroid(&spectrum, 900.0, 2200.0).0);
+        }
+        start += 64;
+    }
+    best.1
+}
+
+#[test]
+fn the_slovenian_l_is_clear() {
+    // A tester's report of 2026-12-02 (zaposlenost: "the l is soft in live
+    // speech") and Slovenski pravopis 2001, § 636-637 (the l is never a
+    // hard l). Croatian, Serbian and Bosnian keep their dark l, with F2 at
+    // about 1100 Hz; the Slovenian l keeps it near the vowels', as Apple's
+    // Slovenian voice and the Slovenian words of Lingua Libre do (about
+    // 1400 Hz between a's in a man's voice: Recasens 2012).
+    for voice in FORMANT_VOICES {
+        let mut speaker = Speaker::new(voice);
+        assert!(speaker.set_language("hr"));
+        let dark = f2_of_the_l_hz(&speaker.say("ala"));
+        assert!(speaker.set_language("sl"));
+        let clear = f2_of_the_l_hz(&speaker.say("ala"));
+        let context = format!("{voice}: F2 in the l of ala, Croatian {dark:.0} Hz, Slovenian {clear:.0} Hz");
+        info!("{context}");
+        assert!(clear > dark + 150.0, "{context}");
+        assert!((1250.0..1650.0).contains(&clear), "{context}");
+    }
+}
+
 #[test]
 fn a_voiceless_stop_before_a_pause_is_released_audibly() {
     // The release is all that is heard of a final stop: it has to outlast

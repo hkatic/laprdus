@@ -36,14 +36,14 @@ use std::io::{BufRead, Write};
 const NAMES: [&str; Ph::COUNT] = [
     "_", "a", "e", "i", "o", "u", "@", "E", "O", "é", "ó", "ə", "w", "j", "v", "l", "lj", "m", "n", "nj", "ŋ", "r",
     "p", "b", "t", "d", "k", "g", "c", "ʣ", "č", "dž", "ć", "đ", "f", "s", "z", "š", "ž", "ɕ", "ʑ", "h", "ɣ", "y", "w̃",
-    "j̃", "ś", "ź", "dz",
+    "j̃", "ś", "ź", "dz", "l",
 ];
 
 /// The phones in IPA (those Polish does not use as the nearest symbol).
 const IPA: [&str; Ph::COUNT] = [
     "_", "a", "e", "i", "o", "u", "ə", "ɛ", "ɔ", "e", "o", "ə", "w", "j", "v", "l", "ʎ", "m", "n", "ɲ", "ŋ", "r", "p",
     "b", "t", "d", "k", "ɡ", "ts", "dz", "tʂ", "dʐ", "tɕ", "dʑ", "f", "s", "z", "ʂ", "ʐ", "ɕ", "ʑ", "x", "ɣ", "ɨ", "w̃",
-    "j̃", "ɕ", "ʑ", "dz",
+    "j̃", "ɕ", "ʑ", "dz", "l",
 ];
 
 fn main() -> std::io::Result<()> {

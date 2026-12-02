@@ -107,10 +107,14 @@ pub enum Ph {
     /// Polish dz [dz] (as `SoftS` is to `Sj`, to `Dz`, the c before a voiced
     /// obstruent).
     DzPl,
+    /// The clear l of Slovenian (Slovenski pravopis 2001, § 636-637: never a
+    /// hard l). A phone of its own, so that the dark l of Croatian, Serbian
+    /// and Bosnian (`L`) stays as it is.
+    ClearL,
 }
 
 impl Ph {
-    pub const COUNT: usize = Ph::DzPl as usize + 1;
+    pub const COUNT: usize = Ph::ClearL as usize + 1;
 
     /// Acoustic definition of the phone.
     pub fn def(self) -> &'static PhDef {
@@ -457,6 +461,20 @@ const fn table() -> [PhDef; Ph::COUNT] {
     t[Ph::L as usize] = PhDef {
         f4: 3000.0,
         ..sonorant(Liquid, [330.0, 1100.0, 2600.0], [60.0, 100.0, 60.0], 0.85, 62.0, 0.25, 40.0, 4, 0.15)
+    };
+    // The clear l of Slovenian. Slovenski pravopis 2001, § 636-637: the l
+    // is "always pronounced the same, not hard (the so-called hard l)". F2
+    // stays near the vowels' instead of under them. Apple's Slovenian voice
+    // (female) has about 1650 Hz between a's, 1700-1830 next to e, 1350-1480
+    // next to o and u, about 2000 before i; the Slovenian words of Lingua
+    // Libre agree. Recasens 2012 (in Kochetov 2026, JIPA 56) has the clear l
+    // of male speakers at 1404 Hz before a and 1752 before i. Those fit an F2
+    // of 1450 Hz, coloured a third of the way to the vowels around it; the
+    // vowel after the l colours it more than the one before (the builder's
+    // weights). F1, F3 and the rest are the dark l's.
+    t[Ph::ClearL as usize] = PhDef {
+        f4: 3000.0,
+        ..sonorant(Liquid, [330.0, 1450.0, 2600.0], [60.0, 100.0, 60.0], 0.85, 62.0, 0.25, 40.0, 4, 0.35)
     };
     t[Ph::Lj as usize] = PhDef {
         tilt: 6.0,

@@ -444,6 +444,8 @@ from the vowel and came out 200-300 Hz too bright, half way to the Slovenian
 one. Its own F2 is now 1100 Hz and the vowels move it half as much. The
 recordings also show F2 falling into an l within 25 ms and leaving it over
 60-80 ms; the transition into l is now twice as fast as the one out of it.
+Slovenian, which shared this l until 2026-12-02, has a clear l of its own
+since then (`Ph::ClearL`: "The [l] itself is a clear l" in 4a).
 
 **n.** (The values chosen here were replaced in the next round, see below;
 the finding that a bright murmur is heard as l stands.) A recognizer heard n
@@ -4270,9 +4272,49 @@ that *l* and *v* become.
   voice is understood by: that syllable never takes the stress. The
   preposition *v* is [w] before a vowel and [u] before a consonant (*v
   šoli*).
+- **The [l] itself is a clear l** (2026-12-02, I-24).
+  - **The report.** A tester heard the l of *zaposlenost, zaposlenosti* as too hard: "in live speech the l is soft".
+  - **The norm.** Slovenski pravopis 2001, § 636-637: "Zvočnik l … izgovarjamo ga zmeraj enako, ne npr. trdo (t. i. trdi l)". Until then Slovenian had the l of Croatian (`Ph::L`), a dark l made to sound "Croatian and Serbian rather than Slovenian" (see "l, n and č"). Boštjan's F2 was 1110 Hz in *ala*, 1240 in *ele*, 1050 in *olo* and 1220 in *zelena*.
+  - **The softened l.** SP's only softened l ("mehčani l") is an optional one for a written *lj* at the end of a word or before a consonant (*polj, poljski*; "tu se izgovarja tudi le navadni l", p. 136). Nothing softens l before e or i.
+  - **References.** No acoustic measurement of the Slovenian l was found in the literature, so it was measured on Apple's Slovenian voice Tina and on the Slovenian words of Lingua Libre (speaker Zupanurska, Wikimedia Commons), both female. The tool is `tools/formant/laterals.py` (Praat's Burg tracker through praat-parselmouth).
+  - **Tina's F2 at the middle of the l:**
+
+    | Context | F2 (Hz) |
+    |---|---|
+    | *ala* | 1650 |
+    | *ela*, *ila* | 1690-1710 |
+    | *ele*, *bela* | 1700-1830 |
+    | *ali* | 1960-2000 |
+    | *ili* | 2510 |
+    | *olo*, *kolo* | 1340-1410 |
+    | *ulu* | 1600 |
+    | *lep*, *lipa* | 2030 |
+
+  - **Lingua Libre** (Zupanurska, F2 where F1 dips): *bela* 1690-1760, *luža* 1760-1900 (the l at the head of the word, before u), *pisalo* 1260-1300 before o. In *deklica* the l cannot be told from the i after it.
+  - **Male speakers.** Recasens 2012 (as quoted by Kochetov 2026, JIPA 56, table 5) has the clear l at 1404 Hz before a and 1752 before i. Bakran's Croatian l is 1100 / 1170.
+  - **The model.** Tina's values fit an l of F2 1620 Hz coloured 35 % of the way to the vowels. The vowel after the l colours it more than the one before: *ali* is 350 Hz above *ala*, *ila* only 60. Croatian's dark l does the opposite: 70 % of its colour comes from the vowel before.
+  - **`Ph::ClearL`** is that l on a man's scale (`phones.rs`): F2 1450 Hz with `tgt_coart` 0.35, against the dark l's 1100 and 0.15. In the builder's mix the vowel before weighs 0.3, against 0.7 for the dark l. F1, F3, the levels, the quick contact and the final l's F1 are the dark l's. The Slovenian front end turns every l into it at the end of `process()` and in `letter_sound()` (`clear_l()` in `sl/frontend.rs`); [w] stays [w].
+  - **Measured on Boštjan now** (F2 at the middle of the l, Hz):
+
+    | Word | Before | Now | Tina ÷ 1.17 |
+    |---|---|---|---|
+    | *ala* | 1110 | 1360 | 1410 |
+    | *ela*, *ila* | – | 1460 | 1445-1460 |
+    | *zelena* | 1220 | 1600 | 1540-1770 |
+    | *olo* | 1050 | 1260 | 1150-1200 |
+    | *ulu* | – | 1200 | 1370 |
+    | *ali* | 1150 | about 1580 | 1700 |
+    | *lep* (before close é) | 1270 | 1710 | 1735 |
+
+    The ÷ 1.17 puts Tina's values on a man's scale.
+  - **The name of the letter l** is *èl* with its l (SP 2001, the entry *l*: "[lə̀ lə̀ja tudi èl êla]"; SP writes [u̯] where it means it, as in the entry *..l [u̯]* of the participle). The engine had read it [ɛw], because a word of one syllable with a vowel before a final l looks like a participle (*bil*, *dal*) to `finish_word()`: *HTML* ended in *ew*. A letter name now keeps its l.
+  - **Unchanged:** Croatian, Serbian and Bosnian keep `Ph::L`.
+  - **Tests:** `tests/formant.rs` `the_slovenian_l_is_clear` (F2 of the l of *ala* with each voice, Croatian against Slovenian: 1077-1136 and 1306-1371 Hz); `sl/tests.rs` `the_slovenian_l_is_the_clear_one_2026_12_02`.
 - **lj, nj** are the two sounds l + j, n + j before a vowel (*Ljubljana*,
   *polje*) and a plain [l], [n] before a consonant and at the end (*konj*,
-  *Kranj*, *cilj*, *manjši*: § 664-666).
+  *Kranj*, *cilj*, *manjši*: § 664-666). SP also allows a softened or
+  lengthened l and n there (p. 75, p. 136); the plain ones are kept, and the
+  softened l is a question for the tester.
 - **Syllabic r** is [ər] wherever r has no vowel next to it, including
   before j (*prst*, *vrt*, *Trst*, *rdeč*, *rjav*, *četrtek*); *i* before
   another vowel is [ij] (*pacient*, *radio*, *socialen*: § 701).

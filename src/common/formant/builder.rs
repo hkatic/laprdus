@@ -1228,17 +1228,23 @@ impl<'a> ClauseBuilder<'a> {
 
             seg.coart = def.coart;
             if seg.has_target {
-                // Sonorants take colour from the vowels on both sides; /l/
-                // mostly continues the vowel before it.
+                // Sonorants take colour from the vowels on both sides; the
+                // dark /l/ mostly continues the vowel before it, the clear l
+                // of Slovenian leans towards the vowel after it (Apple's
+                // Slovenian voice: ali 350 Hz above ala, ila only 60).
                 let mix = match before[i] {
                     Some(bi) if ci.is_some_and(|ci| ci > i) => {
                         let pv = self.vowel_target(&self.segs[bi]);
-                        let w = if seg.ph == Ph::L { 0.7 } else { 0.5 };
+                        let w = match seg.ph {
+                            Ph::L => 0.7,
+                            Ph::ClearL => 0.3,
+                            _ => 0.5,
+                        };
                         std::array::from_fn(|k| w * pv[k] + (1.0 - w) * cv[k])
                     }
                     _ => cv,
                 };
-                let final_l = seg.ph == Ph::L && self.phone_at(seg.phone + 1).is_none();
+                let final_l = matches!(seg.ph, Ph::L | Ph::ClearL) && self.phone_at(seg.phone + 1).is_none();
                 for k in 0..3 {
                     let base = def.f[k] * scale;
                     let colour = if k == 0 { def.tgt_coart * 0.5 } else { def.tgt_coart };
@@ -1315,7 +1321,7 @@ impl<'a> ClauseBuilder<'a> {
                 // The tongue tip makes its contact for /l/ quickly and lets go
                 // slowly: in the recordings F2 drops into an l within 25 ms
                 // and takes 60-80 ms to leave it.
-                if !x_dominates && y.ph == Ph::L {
+                if !x_dominates && matches!(y.ph, Ph::L | Ph::ClearL) {
                     t_other *= 0.5;
                 }
                 // The mouth opens fast when a stop is released: by the end of

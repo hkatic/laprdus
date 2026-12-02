@@ -650,7 +650,7 @@ fn the_names_of_letters_and_marks() {
 const NAMES: [&str; Ph::COUNT] = [
     "_", "a", "e", "i", "o", "u", "@", "E", "O", "é", "ó", "ə", "w", "j", "v", "l", "lj", "m", "n", "nj", "ŋ", "r",
     "p", "b", "t", "d", "k", "g", "c", "ʣ", "č", "dž", "ć", "đ", "f", "s", "z", "š", "ž", "ɕ", "ʑ", "h", "ɣ", "y", "w̃",
-    "j̃", "ś", "ź", "dz",
+    "j̃", "ś", "ź", "dz", "l",
 ];
 
 /// The phones of a statement with a dot between any two, without the
