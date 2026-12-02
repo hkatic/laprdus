@@ -197,7 +197,8 @@ fn quality(value: i32) -> i32 {
 // 0 % and its highest at 100 %. The scale is geometric on each half, so equal
 // steps are equal ratios (0.25-4.0: x1.149 a step of 5 %). The settings are
 // stored as multipliers; only the screens use positions. Mirrored by
-// `SettingFormat` on Android and `SliderScale` on Apple: change them together.
+// `SettingFormat` on Android and `VoiceCatalog.sliderValue()` on Apple: change
+// them together.
 pub const SLIDER_MIDDLE: f32 = 50.0;
 pub const SLIDER_MAX: f32 = 100.0;
 

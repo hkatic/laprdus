@@ -64,7 +64,8 @@ object SettingFormat {
      * 0 the bottom of the range and 100 its top, each half geometric, so that
      * equal steps are equal ratios (0.25-4.0: x1.149 a step of 5 %). The
      * engine's `laprdus::params::slider_value()`, which the Windows
-     * Configurator uses, and Apple's `SliderScale`: change the three together.
+     * Configurator uses, and Apple's `VoiceCatalog.sliderValue()`: change the
+     * three together.
      */
     fun value(position: Float, range: ClosedFloatingPointRange<Float>): Float {
         val p = if (position.isFinite()) position.coerceIn(0f, SCALE_MAX) else SCALE_MIDDLE
