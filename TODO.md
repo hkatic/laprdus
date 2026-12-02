@@ -31,12 +31,12 @@ In order:
 4. [x] klient: the soft l, and the stress against Zosia's pitch: kli-jent, peak on kli, unchanged (4516be6)
 5. [x] Tests, documents; an old/new run of `golden.py`: all 68,207 renderings of hr, sr, bs and sl and the 656 of the hooks the same; the corpus read in Polish moves in 6,026 of 13,005 (4516be6). The WikiPron cross-check folds ʲ; not run (`pol_latn_broad.tsv` is not on the Mac)
 6. [x] Builds on the Mac, the iPhone and the S22: build 50 installed on all three, `lang-pl` pushed. The Mac's Janusz (VoiceOver) measured: the l of klient and lis 1650-1730 Hz, las 1340-1360. On the S22 the eight classes that do not need the screen pass (63 tests); with the phone unlocked, at the maintainer's request, `SettingsScreenAccessibilityTest` passes (29); `TalkBackSpeechTest` failed twice on "no spelling switch", because the phone is set to Polish, whose screen hides the switch: the test now speaks Croatian for its run while the chosen language is spelled by names and puts the language back. Then it passes but for one toggle back not saved within 5 s after the long walk; `spellingSwitchFollowsItsState` alone passes twice. The phone's settings end as they were (Polish, forced). These two classes run only when the maintainer asks (2026-12-02: they take time)
-7. [ ] Lingua Libre's male speakers (Olaf, KaMan, Poemat), fetched slowly, against the numbers of Zosia
+7. [x] Lingua Libre's male speakers (Olaf, KaMan, Poemat), fetched slowly on the second try (in `~/git/laprdus-sources/polish/lingualibre/` with `FILES.txt`): they confirm build 50 on a man's voice (Olaf's softened l half way from his a to his i, as Janusz's; t, s before i high from the onset; the frictions of s, ś, š); no change to the engine. The measurements are in 4b of `docs/formant.md`
 
 Questions:
 - For the Polish tester: examples of the words where the softening comes and goes (speed is not the cause: at rates 2 and 3 the softening holds).
-- For the Polish tester: p, b, m, w, f, k, g, ch, r before i are not softened (the maintainer's scope). Measured: after p and f the i starts about 300 Hz low and reaches its height in 30 ms (pisać, film), where Zosia's is at full height within 10-20 ms; after k and ch it is high from the start. Do pi, bi, mi, wi, fi sound hard to them?
-- For the Polish tester: klienta has WSJP's stress on -jen-, where Apple's Zosia falls from the i of kli. Is klienta right?
+- For the Polish tester: p, b, m, w, f, k, g, ch, r before i are not softened (the maintainer's scope). Measured: after p and f the i starts about 300 Hz low and reaches its height in 30 ms (pisać, film), where Zosia's is at full height within 10-20 ms and Olaf's (Lingua Libre, a man's voice) from the voice onset (pik, pij, fin); after k and ch it is high from the start. Do pi, bi, mi, wi, fi sound hard to them?
+- For the Polish tester: klienta has WSJP's stress on -jen-, where the pitch of Apple's Zosia and of KaMan (Lingua Libre) falls from the i of kli; KaMan's loudest and longest stretch is the e of -jen-. Is klienta right?
 
 ## Slovenian: the clear l (2026-12-02)
 

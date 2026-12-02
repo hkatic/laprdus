@@ -7112,8 +7112,23 @@ F2 at the voice onset and every 10 ms after it with a scratch script of the
 same kind). The reference is Apple's Polish voice Zosia (`say -v Zosia`), a
 woman's, put on Zvonko's scale by 1.17 (her i 2450-2650 Hz, Janusz's 2140)
 and checked against the men's values above. The male speakers of Lingua
-Libre (Olaf, KaMan, Poemat) were chosen, but Wikimedia refused the downloads
-on 2026-12-02 (HTTP 429): to be repeated with them.
+Libre (Wikimedia Commons, `LL-Q809 (pol)-<speaker>-<word>.wav`, CC BY-SA 4.0;
+kept outside the repository with the list of the files), fetched slowly on
+the second try because Wikimedia refused the first, confirm it on a man's
+voice; their recordings are noisier and the tracker fails on some vowels,
+which are left out:
+
+- Olaf's l: 1070-1220 Hz before a and u (laba, lud), just above his a
+  (about 1000 Hz); 1750-1880 before i (lisa, lid, lik; lip 1570-1600, linia
+  up to 2190), about half way from his a to his i (2330-2610). Janusz's
+  plain l is just above his a too, and his softened l at 49 % of the way
+  from his a (1230) to his i (2140).
+- The i after t (tip, tipi, tibia; Poemat's tir) and after s (sigma,
+  sitcom) is high from the voice onset; after ć the vowel starts high and
+  falls over 50-60 ms (ciek: e from 2520 to 1630 Hz; ciach: a 300-400 Hz
+  above his a).
+- Friction: Olaf's s 5820-6890 Hz, ś 4060-5030, š 3030-4325 (centroids);
+  Zvonko's 5800, 4300, 3550.
 
 | | Zosia | ÷ 1.17 | Janusz before | Janusz now |
 |---|---|---|---|---|
@@ -7145,16 +7160,22 @@ on 2026-12-02 (HTTP 429): to be repeated with them.
 
 **klient.** Read kli-jent with the stress on kli since 343c262 (WSJP 19328
 [klijent]); Zosia's pitch has its peak on kli and falls through -jent, and so
-does Janusz's now (145 Hz on the i, 85 at the n). The first Polish build made
+does Janusz's now (145 Hz on the i, 85 at the n), and Olaf's (cienki klient:
+loudest and highest at kli). KaMan's klient has its highest pitch at kli
+too, with a short i (about 40 ms) and a longer, slightly louder -ent. The first Polish build made
 the i a j and said kljent in one syllable, which is probably what the tester
-heard (their build is not known). klienta keeps WSJP's stress on -jen-
-(Zosia's falls from the i there too; WSJP decides).
+heard (their build is not known). klienta keeps WSJP's stress on -jen-:
+Zosia's pitch falls from the i there, and so does KaMan's (opiekun
+klienta), but KaMan's loudest and longest stretch is the e of -jen- (81-83
+dB, about 200 ms). The pitch of these words read alone is no stress cue by
+itself: Olaf's klientowski also falls from the start, with no peak on -tow-.
 
 **Measured and left as they are** (the maintainer's scope: reported, and a
 question for the tester). p and f before i: the i starts about 300 Hz low
 and takes 30 ms to reach its height (pisać 1830 Hz, film 1950), where Zosia's
-is at full height within 10-20 ms; after k and ch it is high from the start
-in both. ś against š: friction centroid 4280-4500 Hz against 3120-3560 in
+is at full height within 10-20 ms, and Olaf's from the voice onset (pik
+2220, pij 2420, fin 2290 Hz); after k and ch it is high from the start in
+all of them. ś against š: friction centroid 4280-4500 Hz against 3120-3560 in
 the three voices, a ratio of 1.21-1.37 (Zosia 4945 against 4070, 1.21), so
 `soft_palatal_shift` stays.
 
