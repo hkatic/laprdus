@@ -457,6 +457,13 @@ def test_dialogs(exe, tables, shots):
             check("%s acceleration value begins with a percentage" % tag, re.match(percent + " ", value), value)
             check_accessible_value("%s acceleration" % tag, app.main, 1079, 1084)
             check_accessible_value("%s comma pause" % tag, app.main, 1051, 1052)
+            # Polish is spelled by the letter names whatever the switch says
+            # (the maintainer's rule of 2026-12-02): the switch of letter
+            # sounds is not shown under a Polish interface, whose Test button
+            # speaks Polish
+            sounds = user32.GetDlgItem(app.main, 1086)  # IDC_SPELLING_SOUNDS_CHECK
+            check("%s %s the switch of letter sounds" % (tag, "hides" if tag == "pl" else "shows"),
+                  sounds and bool(user32.IsWindowVisible(sounds)) == (tag != "pl"))
 
             # The widest value the acceleration label can show: 100 %, the top rate capped at 8x
             widest = table["VALUE_WPM"].replace("%d", "100", 1).replace("%d", "1400").replace("%%", "%")

@@ -178,7 +178,7 @@ fun SettingsScreen(
                 }
                 VoiceSection(uiState, systemLanguage, actions, initiallyExpanded)
                 AppsSection(uiState, actions)
-                ReadingSection(uiState, actions)
+                ReadingSection(uiState, systemLanguage, actions)
                 PausesSection(uiState, actions)
                 SettingsSection(stringResource(R.string.category_dictionaries)) {
                     SwitchRow(
@@ -451,17 +451,25 @@ private fun AppsSection(uiState: SettingsUiState, actions: SettingsActions) {
 }
 
 @Composable
-private fun ReadingSection(uiState: SettingsUiState, actions: SettingsActions) {
+private fun ReadingSection(uiState: SettingsUiState, systemLanguage: String?, actions: SettingsActions) {
     val percentText = percentFormatter()
+    // The language spoken, as in the voice section: the system language
+    // while Laprdus follows it, else the Language setting
+    val spokenLanguage = (if (uiState.forceLanguage) null else systemLanguage) ?: uiState.language
     SettingsSection(stringResource(R.string.category_reading)) {
-        SwitchRow(
-            // The title says what "on" does ("Sricanje" suggested the letter
-            // names); no example letters, which Laprdus reads by this switch.
-            title = stringResource(R.string.setting_spelling_mode),
-            summary = stringResource(R.string.setting_spelling_mode_subtitle),
-            checked = uiState.letterSounds,
-            onCheckedChange = actions::setLetterSounds,
-        )
+        // Polish is spelled by the letter names whatever the switch says (the
+        // maintainer's rule of 2026-12-02): the switch is not shown while it
+        // is the language spoken; its value stays for the other languages
+        if (spokenLanguage !in uiState.lettersByNameLanguages) {
+            SwitchRow(
+                // The title says what "on" does ("Sricanje" suggested the letter
+                // names); no example letters, which Laprdus reads by this switch.
+                title = stringResource(R.string.setting_spelling_mode),
+                summary = stringResource(R.string.setting_spelling_mode_subtitle),
+                checked = uiState.letterSounds,
+                onCheckedChange = actions::setLetterSounds,
+            )
+        }
         SliderRow(
             title = stringResource(R.string.setting_spelling_speed),
             summary = stringResource(R.string.setting_spelling_speed_desc),

@@ -394,6 +394,11 @@ except ImportError:
                 self.displayName = displayName
 
 
+def _setting_id(setting):
+    """A setting's id (NVDA's settings are DriverSetting objects)."""
+    return getattr(setting, "id", setting)
+
+
 def _language_setting():
     """NVDA's standard Language setting (the "Language" combo of the voice
     settings and of the synth settings ring), saved by NVDA as
@@ -515,6 +520,31 @@ _SETTINGS_FROM_FILE = (
 # The key of NVDA's configuration that lists the settings taken from the file
 # already (not a setting: NVDA keeps a key it does not know)
 _SEEDED_KEY = "takenFromSettingsFile"
+
+# The settings shown only while the Language setting is a language spelled
+# by the sounds of its letters (Croatian, Serbian, Bosnian, Slovenian): the
+# maintainer's rule of 2026-12-02. Polish, and any language like it later,
+# is spelled by the letter names whatever the switch says, so NVDA's voice
+# settings do not show it then; its value is kept, and saved, for the other
+# languages (SynthDriver._get_supportedSettings).
+_BY_SOUND_SETTINGS = ("letterSounds",)
+# Whether the engine spells a language by sound, by language code
+_spellsBySound = {}
+
+
+def _spells_by_sound(language):
+    """Whether the engine spells a language ("hr", "pl") by the sounds of its
+    letters (laprdus_language_spells_by_sound, asked once per language)."""
+    known = _spellsBySound.get(language)
+    if known is None:
+        try:
+            from . import _laprdus
+            known = bool(_laprdus.language_spells_by_sound(language))
+        except Exception:
+            # No library yet: show the switch, as before
+            return True
+        _spellsBySound[language] = known
+    return known
 
 
 def _createCustomSettings():
@@ -671,7 +701,49 @@ class SynthDriver(synthDriverHandler.SynthDriver):
     ]
     # Add custom settings if autoSettingsUtils is available
     _baseSettings.extend(_createCustomSettings())
-    supportedSettings = tuple(_baseSettings)
+    # Every setting of the driver, in their order; supportedSettings is the
+    # part NVDA shows for the language chosen
+    _allSettings = tuple(_baseSettings)
+
+    def _get_supportedSettings(self):
+        """The settings NVDA shows, loads and saves (NVDA reads them from the
+        instance only, 2019.3 to 2026): every setting, except those of
+        _BY_SOUND_SETTINGS while the Language setting is a language spelled
+        by the letter names (Polish). NVDA's voice settings panel hides such
+        a setting's control when the language changes and shows it again
+        (updateDriverSettings, called by _refreshVoicePanels); its value is
+        loaded and saved all the same (loadSettings, saveSettings), and its
+        spec registered (getConfigSpec)."""
+        language = getattr(self, "_language", None)
+        if not language or _spells_by_sound(language):
+            return self._allSettings
+        return tuple(setting for setting in self._allSettings if _setting_id(setting) not in _BY_SOUND_SETTINGS)
+
+    def _hasSetting(self, setting_id):
+        """Whether the driver has a setting, shown in this language or not."""
+        return any(_setting_id(setting) == setting_id for setting in self._allSettings)
+
+    def _bySoundSettings(self):
+        return [setting for setting in self._allSettings if _setting_id(setting) in _BY_SOUND_SETTINGS]
+
+    def getConfigSpec(self):
+        """The spec of every setting, also of one not shown in this language,
+        which NVDA's initSettings registers: a switch saved while Croatian was
+        chosen is read as a boolean while Polish is."""
+        return self._getConfigSpecForSettings(self._allSettings)
+
+    def saveSettings(self):
+        """NVDA's saving of the settings shown, and of those not shown in this
+        language: the switch set in Croatian is kept when the panel's
+        language is changed to Polish before OK."""
+        super(SynthDriver, self).saveSettings()
+        supported = set(_setting_id(setting) for setting in self.supportedSettings)
+        hidden = [setting for setting in self._bySoundSettings() if _setting_id(setting) not in supported]
+        if hidden:
+            try:
+                self._saveSpecificSettings(self, hidden)
+            except Exception:
+                log.debugWarning("LaprdusTTS: could not save the settings not shown", exc_info=True)
 
     # Supported speech commands - use set literal. LangChangeCommand
     # (NVDA's automatic language switching) switches among Croatian,
@@ -2006,6 +2078,13 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             super(SynthDriver, self).loadSettings(onlyChanged)
         finally:
             self._loadingSettings = False
+        # NVDA loads the settings shown for the language of the moment it
+        # starts, before the saved language is set: the switch hidden in
+        # Polish is loaded here whatever the language (_get_supportedSettings)
+        try:
+            self._loadSpecificSettings(self, self._bySoundSettings(), onlyChanged)
+        except Exception:
+            log.debugWarning("LaprdusTTS: could not load the settings not shown", exc_info=True)
         if not self._laprdus.voice_speaks(self._voice, self._language):
             log.info("LaprdusTTS: voice %s does not speak %s, using %s" % (self._voice, self._language, DEFAULT_VOICE))
             self._changeVoice(DEFAULT_VOICE)
@@ -2083,7 +2162,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
         try:
             pending = [entry for entry in _SETTINGS_FROM_FILE
-                       if entry[0] not in done and self.isSupported(entry[0]) and not saved(entry[0])]
+                       if entry[0] not in done and self._hasSetting(entry[0]) and not saved(entry[0])]
         except Exception:
             log.debugWarning("LaprdusTTS: could not read NVDA's settings", exc_info=True)
             return
@@ -2243,6 +2322,13 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                 voiceList.Set([voice.displayName for voice in voices])
                 if self._voice in ids:
                     voiceList.SetSelection(ids.index(self._voice))
+                # The settings shown follow the language: NVDA hides the
+                # control of a setting no longer supported (the switch of
+                # letter sounds in Polish) and shows it again, the same in
+                # NVDA 2019.3 and 2026
+                update = getattr(window, "updateDriverSettings", None)
+                if update is not None:
+                    update(changedSetting="language")
             except Exception:
                 log.debugWarning("LaprdusTTS: could not refresh a voice settings panel", exc_info=True)
 

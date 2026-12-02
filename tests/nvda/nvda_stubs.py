@@ -297,27 +297,59 @@ class SynthDriver:
         section = speech[self.name]
         spec = getattr(section, "spec", None)
         if spec is not None:
-            import nvda_config
-            for setting in self.supportedSettings:
-                default = getattr(setting, "defaultVal", None)
-                if default is not None:
-                    spec[setting.id] = nvda_config.Spec(default)
+            spec.update(self.getConfigSpec())
         if first:
             changeVoice(self, self.voice)
             self.saveSettings()
         else:
             self.loadSettings()
 
-    def saveSettings(self):
-        """What NVDA's saveSettings does: every setting into the section; a
-        plain dict here keeps none equal to the setting's default, as NVDA's
-        sections do."""
-        section = config.conf["speech"][self.name]
-        for setting in self.supportedSettings:
+    @classmethod
+    def _getConfigSpecForSettings(cls, settings):
+        """NVDA's AutoSettings._getConfigSpecForSettings: the spec of the
+        settings given (here a Spec with the default, for nvda_config)."""
+        import nvda_config
+        spec = {}
+        for setting in settings:
+            default = getattr(setting, "defaultVal", None)
+            if default is not None:
+                spec[setting.id] = nvda_config.Spec(default)
+        return spec
+
+    def getConfigSpec(self):
+        """NVDA's AutoSettings.getConfigSpec: the spec of the supported
+        settings, which initSettings registers."""
+        return self._getConfigSpecForSettings(self.supportedSettings)
+
+    @classmethod
+    def _saveSpecificSettings(cls, inst, settings):
+        """NVDA's AutoSettings._saveSpecificSettings: the settings given into
+        the section; a plain dict here keeps none equal to the setting's
+        default, as NVDA's sections do."""
+        section = config.conf["speech"][inst.name]
+        for setting in settings:
             setting_id = getattr(setting, "id", setting)
-            value = getattr(self, setting_id)
+            value = getattr(inst, setting_id)
             if hasattr(section, "isSet") or value != getattr(setting, "defaultVal", object()):
                 section[setting_id] = value
+
+    @classmethod
+    def _loadSpecificSettings(cls, inst, settings, onlyChanged=False):
+        """NVDA's AutoSettings._loadSpecificSettings: the settings given,
+        where the configuration has a value."""
+        section = config.conf["speech"][inst.name]
+        for setting in settings:
+            setting_id = getattr(setting, "id", setting)
+            if section.get(setting_id) is None:
+                continue
+            value = section[setting_id]
+            if onlyChanged and getattr(inst, setting_id) == value:
+                continue
+            setattr(inst, setting_id, value)
+
+    def saveSettings(self):
+        """What NVDA's saveSettings does: the supported settings."""
+        self._saveSpecificSettings(self, self.supportedSettings)
 
     def loadSettings(self, onlyChanged=False):
         """What NVDA's SynthDriver.loadSettings does: the voice first, through
@@ -469,7 +501,9 @@ class Choice:
 
 class VoiceSettingsPanel(Window):
     """NVDA's voice settings panel as _makeStringSettingControl leaves it:
-    the voices it listed (_voices) and their wx.Choice (voiceList)."""
+    the voices it listed (_voices) and their wx.Choice (voiceList); the
+    controls it made for the synthesizer's settings (sizerDict, in their
+    order) and those it hides."""
 
     def __init__(self, synth):
         Window.__init__(self)
@@ -478,9 +512,31 @@ class VoiceSettingsPanel(Window):
         self.voiceList = Choice([voice.displayName for voice in self._voices])
         ids = [voice.id for voice in self._voices]
         self.voiceList.SetSelection(ids.index(synth.voice) if synth.voice in ids else -1)
+        self.controls = [getattr(setting, "id", setting) for setting in synth.supportedSettings]
+        self.hidden = set()
 
     def getSettings(self):
         return self.synth
+
+    def updateDriverSettings(self, changedSetting=None):
+        """NVDA's AutoSettingsMixin.updateDriverSettings (the same in 2019.3
+        and 2026): hides the control of a setting no longer supported, shows
+        it again when it is, and makes a control, at the end, for a
+        supported setting it has none of."""
+        supported = [getattr(setting, "id", setting) for setting in self.synth.supportedSettings]
+        for name in self.controls:
+            if name != changedSetting and name not in supported:
+                self.hidden.add(name)
+        for name in supported:
+            if name == changedSetting:
+                continue
+            if name in self.controls:
+                self.hidden.discard(name)
+            else:
+                self.controls.append(name)
+
+    def shownSettings(self):
+        return [name for name in self.controls if name not in self.hidden]
 
 
 settingsDialogs = types.ModuleType("gui.settingsDialogs")

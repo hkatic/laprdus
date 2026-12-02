@@ -130,6 +130,16 @@ struct Language: Identifiable, Hashable {
         }
     }
 
+    /// Whether the engine can spell this language by the sounds of its
+    /// letters: only a language spelled phonemically (Croatian, Serbian,
+    /// Bosnian, Slovenian). Polish is spelled by the letter names whatever
+    /// the switch says (the maintainer's rule of 2026-12-02), so the settings
+    /// do not show the switch while it is the language spoken. An unknown
+    /// language shows it, as before.
+    var spellsBySound: Bool {
+        laprdus_language_spells_by_sound(shortCode) != 0
+    }
+
     /// The languages in the engine's order: Croatian, Serbian, Bosnian,
     /// Slovenian, Polish.
     static let all: [Language] = {

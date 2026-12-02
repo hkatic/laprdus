@@ -226,6 +226,22 @@ pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeCheckAc
     }
 }
 
+/// Whether the engine can spell a language ("hr", "pl" ...) by the sounds of
+/// its letters: only a language spelled phonemically. Polish is spelled by
+/// the letter names whatever the switch says (the maintainer's rule of
+/// 2026-12-02), and the settings screen does not show the switch then. A
+/// tag the engine does not know shows the switch, as before.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeLanguageSpellsBySound(
+    mut env: JNIEnv,
+    _class: JObject,
+    tag: JString,
+) -> jboolean {
+    let tag = text(&mut env, &tag);
+    let by_sound = catch_unwind(|| Language::parse(&tag).is_none_or(Language::spells_by_sound)).unwrap_or(true);
+    jboolean::from(by_sound)
+}
+
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeCreate(_env: JNIEnv, _this: JObject) -> jlong {
     let handle = NEXT_HANDLE.fetch_add(1, Ordering::Relaxed);

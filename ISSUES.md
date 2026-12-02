@@ -11,6 +11,13 @@ Testers are named by role only.
 
 ## Open
 
+### I-23 Android: a dictionary written while the speech service was not running was not heard
+
+- **Where:** Android, the speech service
+- **Reported:** found on 2026-12-02 by the instrumented tests on the S22, run in another order: `aSlovenianUserEntryAppliesInSlovenianOnly` fails after `SlovenianSpeechInstrumentedTest` or `PolishSpeechInstrumentedTest`, and passes alone or first
+- **Was:** the service reloads the user dictionaries when `DictionaryRepository.changes` moves, but drops the count it finds when it starts (`drop(1)`), and a service started again in the same process finds its engine's voice loaded and does not read the dictionaries (`ensureConfiguredVoiceLoaded()`). So an entry written while no client was bound (TalkBack on another engine, the app open) was not heard until the next write.
+- **Wanted:** a new service reads the dictionaries written since its engine last read them. The fix goes on `beta` (it is a 2.0 bug), then into `dev` and `lang-pl`.
+
 ## Fixed, waiting for confirmation
 
 ### I-22 Polish: some acronyms were read as words
@@ -24,7 +31,7 @@ Testers are named by role only.
   - mBank and mObywatel are read with "em".
   - One stress on the last letter, the tester's names.
   - Test: `a_word_in_capitals_is_a_word_or_an_acronym` of `pl/tests.rs`.
-- **Fixed in:** (this commit: "Polish: acronyms and initialisms by their letters")
+- **Fixed in:** 28299c7
 - **To confirm:** the Polish tester: DNA, CIA, NGO, usb, nvda, pzu, PFRON, mBank.
 
 ### I-20 Polish: softening before i where Polish has none
@@ -66,7 +73,7 @@ Testers are named by role only.
 - **Now:**
   - Polish is spelled by the letter names in both spelling modes (`Rules::letter_sounds()`, false for Polish): a, ą, be, ce, ..., zet, żet, ziet, cie. The same for typed characters, NVDA's "duże B", TalkBack's "Usunięto z", and a lone letter in running text ("Plan B": be).
   - The other four languages keep the switch; an old/new run of `golden.py` left all 68,863 of their renderings the same.
-  - The settings screens hiding the switch while Polish is chosen: TODO step 4.
+  - The settings screens do not show the switch while Polish is the language chosen (NVDA's voice settings, Android, Apple) or the interface's language (the Configurator), and keep its value for the other languages: (this commit: "Polish: the settings screens hide the switch of letter sounds"). The five NVDA manuals say so in 4.7.
   - Tests: `polish_letters_are_named_in_both_spelling_modes` of `tests/formant.rs`, `only_a_phonemic_spelling_is_spelled_by_sounds` of the C API tests.
 - **Fixed in:** 96f0e37
 - **To confirm:** the Polish tester, with "Spell letters by their sounds" on or off: spell or type b, g, z, w; they are be, gie, zet, wu.

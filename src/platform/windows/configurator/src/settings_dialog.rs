@@ -9,6 +9,7 @@ use crate::ids::*;
 use crate::text::{self, set_texts};
 use crate::win32::{self, BN_CLICKED, ColorOf, Dialog, Event, IDCANCEL, IDOK, Reply, VoiceToken, Window};
 use laprdus::config::{UserConfig, UserSettings};
+use laprdus::language::Language;
 use laprdus::params::{
     ACCELERATION_MAX, ACCELERATION_MIN, FORMANT_EFFECTIVE_SPEED_MAX, FORMANT_NOMINAL_WPM, FORMANT_SPEED_MAX,
     FORMANT_SPEED_MIN, FORMANT_USER_PITCH_MAX, FORMANT_USER_PITCH_MIN, NumberMode, PauseSettings, SpellingMode,
@@ -163,6 +164,15 @@ fn top_wpm(speed: f32, forced: bool, acceleration: f32) -> i32 {
     (FORMANT_NOMINAL_WPM * top).round() as i32
 }
 
+/// Whether the switch of letter sounds is shown: not under an interface in a
+/// language spelled by the letter names whatever the switch says (Polish;
+/// the maintainer's rule of 2026-12-02), whose Test button speaks that
+/// language. The hidden switch keeps the value it was loaded with, which
+/// `collect()` saves unchanged, for the SAPI5 voices of the other languages.
+fn letter_sounds_shown(speech_language: &str) -> bool {
+    Language::parse(speech_language).is_none_or(Language::spells_by_sound)
+}
+
 /// The SAPI5 token the Test button speaks through. The tokens are one per
 /// voice and language ("Laprdus Zvonko - Croatian", "Laprdus Krešimir -
 /// Croatian" ...): the default voice's of the wanted language, else any
@@ -212,6 +222,7 @@ impl Settings {
         for check in &CHECKS {
             dialog.set_checked(check.id, (check.get)(&settings));
         }
+        dialog.item(IDC_SPELLING_SOUNDS_CHECK).show(letter_sounds_shown(self.speech_language));
         for slider in &SLIDERS {
             self.show_value(dialog, slider);
         }
@@ -470,6 +481,14 @@ mod tests {
         assert_eq!(test_token(&tokens, "pl"), Some(6)); // Zvonko (Janusz) in Polish
         assert_eq!(test_token(&tokens, "sl"), Some(1)); // any Laprdus token
         assert_eq!(test_token(&tokens[..1], "sr"), None); // SAPI's default voice
+    }
+
+    #[test]
+    fn the_switch_of_letter_sounds_is_hidden_under_a_polish_interface() {
+        for language in ["hr", "bs", "sr", "sl"] {
+            assert!(letter_sounds_shown(language), "{language}");
+        }
+        assert!(!letter_sounds_shown("pl"));
     }
 
     #[test]

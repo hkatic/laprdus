@@ -109,7 +109,8 @@ Options:
                              Spelling cadence 0-100 (default: 50); lower
                              adds longer pauses, speech rate unchanged
   -m, --spelling-mode MODE   How letters are spelled: sounds (b, c, d;
-                             default) or names (be, ce, de)
+                             default) or names (be, ce, de); Polish is
+                             spelled by names in both modes
   -c, --comma-pauses MS      Pause duration for commas (default: 100)
   -e, --period-pauses MS     Pause duration for periods (default: 100)
   -x, --exclamationmark-pauses MS

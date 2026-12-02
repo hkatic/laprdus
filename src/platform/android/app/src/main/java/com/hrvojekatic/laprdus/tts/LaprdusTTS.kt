@@ -53,6 +53,18 @@ class LaprdusTTS private constructor() {
          */
         fun checkAccentLexicon(json: String): String? = nativeCheckAccentLexicon(json)
 
+        @JvmStatic
+        private external fun nativeLanguageSpellsBySound(tag: String): Boolean
+
+        /**
+         * Whether the engine can spell a language ([Language] code) by the
+         * sounds of its letters: only a language spelled phonemically
+         * (Croatian, Serbian, Bosnian, Slovenian). Polish is spelled by the
+         * letter names whatever [letterSounds] says (the maintainer's rule of
+         * 2026-12-02), so the settings screen does not show the switch then.
+         */
+        fun languageSpellsBySound(tag: String): Boolean = nativeLanguageSpellsBySound(tag)
+
         const val DEFAULT_INFLECTION_LEVEL = 0.5f
         const val DEFAULT_ACCELERATION = 1.0f
         val ACCELERATION_RANGE = 0.5f..3.0f
@@ -643,8 +655,10 @@ class LaprdusTTS private constructor() {
         }
 
     /**
-     * How letters are read when spelling: false reads letter names
-     * ("be", "ce", "de"; the default), true the sound of each letter.
+     * How letters are read when spelling: true the sound of each letter (the
+     * default), false the letter names ("be", "ce", "de"). A language spelled
+     * by the names alone (Polish, [languageSpellsBySound]) is read by the
+     * names either way.
      */
     var letterSounds: Boolean
         get() = nativeGetLetterSounds(handle)

@@ -125,6 +125,14 @@ struct EngineTests {
         #expect(Language.language(matching: VoiceCatalog.defaultLanguageCode) != nil)
     }
 
+    /// Only a language spelled phonemically can be spelled by the sounds of
+    /// its letters; Polish is spelled by the letter names, and the settings
+    /// hide the switch for it (the maintainer's rule of 2026-12-02).
+    @Test func onlyAPhonemicLanguageIsSpelledBySound() throws {
+        #expect(Language.all.filter(\.spellsBySound).map(\.shortCode) == ["hr", "sr", "bs", "sl"])
+        #expect(Language.language(matching: "pl")?.spellsBySound == false)
+    }
+
     /// Once chosen, the language sticks across voice changes, and every
     /// voice speaks it: Josip reads "1000" as hiljadu in Serbian, so the
     /// Serbian rendering differs from the Croatian one of the same text.

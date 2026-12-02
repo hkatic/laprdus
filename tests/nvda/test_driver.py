@@ -181,6 +181,88 @@ def test_spelling_mode():
     synth.terminate()
 
 
+def test_letter_sounds_only_where_letters_are_sounded():
+    """Polish is spelled by the letter names whatever the switch says (the
+    maintainer's rule of 2026-12-02): NVDA's voice settings do not show
+    "Spell letters by their sounds" while the Language setting is Polish,
+    and the switch keeps its value, saved and loaded, for the other
+    languages."""
+    import nvda_config as C
+    write_settings("sounds")
+    synth = new_synth()
+    e = synth._engine
+    typed = [CharacterModeCommand(True), "b", CharacterModeCommand(False), IndexCommand(1)]
+    panel = S.VoiceSettingsPanel(synth)
+    S.WINDOWS[:] = [S.Window(panel)]
+    check("Croatian shows the switch", synth.isSupported("letterSounds") and "letterSounds" in panel.shownSettings())
+    sound = run(synth, typed)
+
+    synth._set_language("pl")
+    S.run_gui()
+    check("Polish does not", not synth.isSupported("letterSounds"))
+    check("... and the open panel hides it at once, and only it",
+          "letterSounds" not in panel.shownSettings()
+          and panel.shownSettings() == [s for s in panel.controls if s != "letterSounds"])
+    e.set_spelling_mode(False)
+    name = spelled(synth, "b")
+    e.set_spelling_mode(True)
+    out = run(synth, typed)
+    check("a typed Polish letter is named with the switch on", out and out[-1] == name and synth._get_letterSounds())
+
+    synth._set_language("hr")
+    S.run_gui()
+    check("back in Croatian the panel shows the switch again, on",
+          synth.isSupported("letterSounds") and "letterSounds" in panel.shownSettings() and synth._get_letterSounds())
+    out = run(synth, typed)
+    check("... and the letter is sounded", out and sound and out[-1] == sound[-1])
+    S.WINDOWS[:] = []
+    synth.terminate()
+
+    saved_conf = S.config.conf
+    saved_default = drv._default_language
+    try:
+        def start(conf, language):
+            # NVDA makes the driver in its own language, then loads the
+            # saved settings
+            S.config.conf = conf
+            drv._default_language = lambda: language
+            synth = drv.SynthDriver()
+            synth.initSettings()
+            return synth
+
+        # The switch set in Croatian, then the language set to Polish before
+        # OK: the switch is saved too
+        conf = C.ConfigManager(spec={"speech": {}})
+        synth = start(conf, "hr")
+        synth._set_letterSounds(False)
+        synth._set_language("pl")
+        synth.saveSettings()
+        section = conf["speech"]["laprdus"]
+        check("the switch is saved while Polish is chosen",
+              section["language"] == "pl" and section.isSet("letterSounds") and section["letterSounds"] is False)
+        synth.terminate()
+
+        # NVDA in Polish loads the switch it does not show, and knows its type
+        synth = start(conf, "pl")
+        check("NVDA in Polish registers the switch's spec", "letterSounds" in conf["speech"]["laprdus"].spec)
+        check("... and loads it, not shown", not synth._get_letterSounds() and not synth.isSupported("letterSounds"))
+        synth._set_language("hr")
+        check("... so that Croatian has the saved value",
+              not synth._get_letterSounds() and not synth._engine.get_spelling_mode())
+        synth.terminate()
+
+        # A fresh NVDA in Polish takes the switch from settings.json once
+        write_settings("names")
+        conf = C.ConfigManager(spec={"speech": {}})
+        synth = start(conf, "pl")
+        check("a fresh NVDA in Polish takes names from settings.json",
+              not synth._get_letterSounds() and conf["speech"]["laprdus"].isSet("letterSounds"))
+        synth.terminate()
+    finally:
+        S.config.conf = saved_conf
+        drv._default_language = saved_default
+
+
 def test_capital_pitch(force_pitch):
     write_settings("names", force_pitch=force_pitch)
     synth = new_synth()
@@ -859,7 +941,7 @@ def test_voice_dictionaries_follow_the_names():
 
 
 def test_settings_order():
-    ids = [getattr(s, "id", s) for s in drv.SynthDriver.supportedSettings]
+    ids = [getattr(s, "id", s) for s in drv.SynthDriver._allSettings]
     check("the Language setting comes before the Voice setting",
           ids[:2] == ["language", "voice"])
 
@@ -867,6 +949,7 @@ def test_settings_order():
 if __name__ == "__main__":
     test_settings_order()
     test_spelling_mode()
+    test_letter_sounds_only_where_letters_are_sounded()
     test_capital_pitch(force_pitch=False)
     test_capital_pitch(force_pitch=True)
     test_rate_and_volume()

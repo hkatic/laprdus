@@ -311,6 +311,12 @@ def _configure_functions(lib):
     if hasattr(lib, "laprdus_voice_speaks"):
         lib.laprdus_voice_speaks.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
         lib.laprdus_voice_speaks.restype = ctypes.c_int
+    # Whether a language can be spelled by the sounds of its letters
+    # (2026-12-02). A library without it (none the add-on ships) is treated
+    # as one that spells every language by sound.
+    if hasattr(lib, "laprdus_language_spells_by_sound"):
+        lib.laprdus_language_spells_by_sound.argtypes = [ctypes.c_char_p]
+        lib.laprdus_language_spells_by_sound.restype = ctypes.c_int
 
     # Language selection
     lib.laprdus_get_language_count.argtypes = []
@@ -617,6 +623,17 @@ def voice_speaks(voice_id, language):
     if not hasattr(lib, "laprdus_voice_speaks"):
         return True
     return lib.laprdus_voice_speaks(_utf8(voice_id), _utf8(language)) == 1
+
+
+def language_spells_by_sound(language):
+    """Whether the engine can spell a language ("hr", "pl" ...) by the sounds
+    of its letters: only a language spelled phonemically (Croatian, Serbian,
+    Bosnian, Slovenian). Polish is spelled by the letter names whatever the
+    spelling mode says (the maintainer's rule of 2026-12-02)."""
+    lib = _load_library()
+    if not hasattr(lib, "laprdus_language_spells_by_sound"):
+        return True
+    return lib.laprdus_language_spells_by_sound(_utf8(language)) == 1
 
 
 def get_default_voice():

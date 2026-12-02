@@ -99,6 +99,29 @@ class PolishSpeechInstrumentedTest {
         assertEquals("pl", settings.readSettingsNow().language)
     }
 
+    /**
+     * Polish is spelled by the letter names whatever the switch says (the
+     * maintainer's rule of 2026-12-02): with letters as sounds on, keyboard
+     * echo of b, g, z, w is what it is with the switch off.
+     */
+    @Test
+    fun polishLettersAreNamedWithLetterSoundsOn() = runBlocking {
+        assertTrue(client!!.setLanguage(Locale("pl", "PL")) >= 0)
+        awaitLanguage("pl")
+        val letters = listOf("b", "g", "z", "w")
+        val named = letters.map { render(it) }
+
+        settings.setSpellingMode(SettingsRepository.SPELLING_MODE_SOUNDS)
+        val deadline = System.currentTimeMillis() + 10_000
+        while (!LaprdusTTS.service.letterSounds && System.currentTimeMillis() < deadline) Thread.sleep(25)
+        assertTrue("the service does not spell by sounds", LaprdusTTS.service.letterSounds)
+        for ((letter, name) in letters.zip(named)) {
+            assertArrayEquals("with letters as sounds, Polish '$letter' is still named", name, render(letter))
+        }
+        assertFalse(LaprdusTTS.languageSpellsBySound("pl"))
+        assertTrue(LaprdusTTS.languageSpellsBySound("hr"))
+    }
+
     /** The engine's Polish names of marks, digits and letters (`languages/pl/words.rs`). */
     private fun checkPolishCharacters() {
         for ((character, name) in listOf("." to "kropka", "," to "przecinek", "@" to "małpa",

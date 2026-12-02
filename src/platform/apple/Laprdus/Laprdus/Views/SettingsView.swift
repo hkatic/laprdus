@@ -370,14 +370,19 @@ struct SettingsView: View {
                     set: { settings.numberMode = $0 ? 1 : 0 }
                 )
             )
-            ToggleRow(
-                title: String(localized: "Spell letters by their sounds"),
-                subtitle: String(localized: "Off: letter names (be, ce, de). On: the letters' sounds (b, c, d), when spelling and typing"),
-                isOn: Binding(
-                    get: { settings.spellingMode == SettingsSnapshot.spellingModeSounds },
-                    set: { settings.spellingMode = $0 ? SettingsSnapshot.spellingModeSounds : SettingsSnapshot.spellingModeNames }
+            // Polish is spelled by the letter names whatever the switch says
+            // (the maintainer's rule of 2026-12-02): the switch is not shown
+            // while it is the language spoken; its value stays for the others
+            if spokenLanguage.spellsBySound {
+                ToggleRow(
+                    title: String(localized: "Spell letters by their sounds"),
+                    subtitle: String(localized: "Off: letter names (be, ce, de). On: the letters' sounds (b, c, d), when spelling and typing"),
+                    isOn: Binding(
+                        get: { settings.spellingMode == SettingsSnapshot.spellingModeSounds },
+                        set: { settings.spellingMode = $0 ? SettingsSnapshot.spellingModeSounds : SettingsSnapshot.spellingModeNames }
+                    )
                 )
-            )
+            }
         }
     }
 
