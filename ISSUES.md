@@ -11,6 +11,16 @@ Testers are named by role only.
 
 ## Open
 
+### I-25 Polish: l, t, d and the hard s, z before i were not softened; klient
+
+- **Where:** Polish, every voice
+- **Reported:** the Polish tester, 2026-12-02, relayed by the maintainer in Croatian: "In words that call for softening, with li, ni, ti, di, si, zi, the softening is sometimes not quite pronounced. I cannot give an exact example: it happens at random. Also klient is stressed wrong, and its li is not softened at all. It must not be kljent but something like kljient, with a soft l that is not quite the Croatian lj."
+- **Was:**
+  - Polish had no palatalized consonants. li, ti, di were the plain l, t, d before i. The hard si and zi of `apart.rs` (sinus, zip) were the plain s and z, where WSJP writes them softened, [s-inus], [z-ip] (*Zasady opracowania* § 2.5). ni, si, zi, ci, dzi are the Croatian ɲ, ɕ, ʑ, tɕ, dʑ.
+  - The l was the dark Croatian one. Janusz's F2 in the l was 1110-1130 Hz before a and 1260-1330 Hz before i. Stolarski 2010 (20 speakers, both sexes) has 1584 Hz before a, o, e, u and 1980 Hz before i.
+  - klient is read kl'ijEnt since 343c262 (WSJP: [klijent]). The first Polish build said kljent, in one syllable.
+- **Wanted:** a clear Polish l; l, t, d softened before i, and the hard si, zi as WSJP's softened [sʲ], [zʲ]; ń ś ź ć dź checked against real speech; p, b, m, w, f, k, g, ch, r before i measured and reported, with a question for the tester (the maintainer's scope, 2026-12-02).
+
 ### I-23 Android: a dictionary written while the speech service was not running was not heard
 
 - **Where:** Android, the speech service

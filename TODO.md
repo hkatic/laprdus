@@ -6,6 +6,35 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Polish: the tester's second report (2026-12-02)
+
+The Polish tester's second report (I-25), relayed by the maintainer in Croatian; the same report has the Slovenian l (I-24). In English: "In words that call for softening, with li, ni, ti, di, si, zi, the softening is sometimes not quite pronounced; it happens at random. Also klient is stressed wrong and its li is not softened at all: not kljent but something like kljient, with a soft l that is not quite the Croatian lj." The maintainer: "I don't speak Polish, so check out resources."
+
+Decisions:
+- The maintainer's scope: soft l, t, d before i, the soft si and zi of WSJP's hyphen class, and a check of ń ś ź ć dź. p, b, m, w, f, k, g, ch, r before i are measured only, reported, and turned into a question for the tester.
+- klient: the tester's build is not known, so both the soft l and the stress are checked against real speech.
+- In the approved plan: `Ph::LPl`, a clear l of Polish's own; a `palatalized` mark on a phone, set by the Polish front end alone, which the builder renders as a raised F2 and F3 and a palatal onset of the vowel after it.
+
+Sources:
+- Stolarski 2010, "Palatalization of consonants in Polish before /i/ and /j/": palatalization before i is obligatory; F2 of l 1584 Hz before a, o, e, u, 1820 before j, 1980 before i.
+- Jassem 1973: [lʲ] about 2200 Hz, [ʎ] about 2400 Hz. Kosiel 1970: the l at 1550-1750 Hz.
+- WSJP, *Zasady opracowania* § 2.5: the hyphen marks a softened (zmiękczona) consonant, not a soft one: sinus [s-inus], cito [c-ito], zirytowany [z-irytowany].
+- Nowak 2006: F2 of a vowel after a palatalized consonant about 270 Hz higher (front vowels), up to 407 Hz after the palatals (back vowels).
+- PolFon (after Maciołek and Tambor 2012): [lʲ] lis, [tʲ] tir, gratis, and pʲ bʲ mʲ fʲ vʲ kʲ gʲ xʲ rʲ.
+- Measured: Apple's Zosia; Janusz. The male speakers of Lingua Libre (Olaf, KaMan, Poemat) are listed, but Wikimedia refused the downloads on 2026-12-02 ("Too many requests", HTTP 429): to be fetched later, slowly.
+
+In order:
+
+1. [ ] The measurements: Zosia against Janusz, class by class
+2. [ ] The clear Polish l
+3. [ ] l, t, d before i; the hard si, zi; ń ś ź ć dź
+4. [ ] klient: the soft l, and the stress against real speech
+5. [ ] Tests, documents; an old/new run of `golden.py`, hr, sr, bs and sl unchanged
+6. [ ] Builds on the Mac, the iPhone and the S22
+
+Questions:
+- For the Polish tester: examples of the words where the softening comes and goes; p, b, m, w, f, k, g, ch, r before i (after the measurement).
+
 ## Slovenian: the clear l (2026-12-02)
 
 A tester's report of 2026-12-02 (I-24), relayed by the maintainer in Croatian. In English: "Slovenian has a small bug: zaposlenost, zaposlenosti. In live speech the l is soft as well; surely in more words. RHVoice can do it, Laprdus cannot. Maybe Slovenian has another realization of a soft l: check." The same report has the Polish soft consonants, which are on `lang-pl` (I-25).
