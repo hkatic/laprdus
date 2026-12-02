@@ -11,20 +11,6 @@ Testers are named by role only.
 
 ## Open
 
-### I-20 Polish: softening before i where Polish has none
-
-- **Where:** Polish, every voice
-- **Reported:** the Polish tester, 2026-12-02 (the softening before i "has exceptions: zip stays zip, it does not become źip")
-- **Was:** si, zi, ci, ni were always soft: zip, sinus, sigma, sim, silikon, epsilon, Zimbabwe, zidentyfikowany, zintegrowany, mozilla, Zanzibar were read with ś or ź.
-- **Wanted:** the exceptions of RHVoice's Polish rules, which the tester wrote, checked against WSJP.
-
-### I-21 Polish: two letters across a prefix read as one sound
-
-- **Where:** Polish, every voice
-- **Reported:** found while porting RHVoice's Polish rules at the tester's request, 2026-12-02
-- **Was:** odznaka, nadzór, nadzwyczajny, podzespół, odzew with the affricate dz; nadżerka, odżywka, budżet with dż; nadziemny, podziębić with dź; rz as ż in zamarza, mierzi, superzdrowy, erzac; qu in quasi, aqua as k and u; faksie with a j; przyimek with a j.
-- **Wanted:** the two sounds, as RHVoice's rules and WSJP read them.
-
 ### I-22 Polish: some acronyms were read as words
 
 - **Where:** Polish, every voice
@@ -33,6 +19,37 @@ Testers are named by role only.
 - **Wanted:** read by the letter names, with one stress on the last letter.
 
 ## Fixed, waiting for confirmation
+
+### I-20 Polish: softening before i where Polish has none
+
+- **Where:** Polish, every voice
+- **Reported:** the Polish tester, 2026-12-02 (the softening before i "has exceptions: zip stays zip, it does not become źip")
+- **Was:** si, zi, ci, ni were always soft: zip, sinus, sigma, sim, silikon, epsilon, Zimbabwe, zidentyfikowany, zintegrowany, mozilla, Zanzibar were read with ś or ź.
+- **Now:**
+  - The classes of RHVoice's Polish rules where si and zi stay hard, in `apart.rs`: sinus, cosinus, sigma, silikon, sim, singiel, aksis, eliksir, epsilon, fortissimo, pepsi, sizal; zi before a consonant at the head of a word (zidentyfikować, zintegrować, ziścić, Zimbabwe, zin), bez- and dez- before i, roz-igrany, mozilla, muezin, Zanzibar, nazir.
+  - The noun zip is hard, by the tester's word; the verb zipać keeps ź (zipie: a question for the tester), and so do zima and its family.
+  - Each class was checked on all 5 million SGJP forms, old against new. Where WSJP gives the reading it agrees ([s-inus], [kos-inus], [s-ilikon], [s-im], [z-iścić], [z-integrować], [z-imitować], [bez-imjenny], [dez-integracja] ...). RHVoice's patterns were narrowed where SGJP showed them catching Polish words (nasilicie, wyssij, Krzesisław, marksizuj, the surnames Zimiński, Zinkiewicz, Simiński, Roziński).
+  - Test: `the_rules_of_rhvoice` of `pl/tests.rs`.
+- **Fixed in:** (this commit: "Polish: RHVoice's classes of two letters that are two sounds")
+- **To confirm:** the Polish tester: zip, sinus, sigma, silikon, Zimbabwe, zidentyfikowany, zintegrowany, mozilla, Zanzibar; zima, ziemia, siano still soft.
+
+### I-21 Polish: two letters across a prefix read as one sound
+
+- **Where:** Polish, every voice
+- **Reported:** found while porting RHVoice's Polish rules at the tester's request, 2026-12-02
+- **Was:** odznaka, nadzór, nadzwyczajny, podzespół, odzew with the affricate dz; nadżerka, odżywka, budżet with dż; nadziemny, podziębić with dź; rz as ż in zamarza, mierzi, superzdrowy, erzac; qu in quasi, aqua as k and u; faksie with a j; przyimek with a j.
+- **Now:**
+  - The two sounds where RHVoice's rules and WSJP have them:
+    - od-, (po)nad-, pod-, przed- before z (odznaka, nadzór, podzbiór, podzespół, przedzawałowy);
+    - d-ź in podziemny, nadziemny, śródziemny, odziębić, odziomek, przedzimie;
+    - d-ż in budżet, odżywka, podżegać, nadżerka, skądże (not menadżer);
+    - r-z in -marz- before l, ł, n and in prefixed -marzać (zamarzać, rozmarzać, przymarzać), mierzić, obmierzły, erzac, superzdrowy.
+  - qu is k and w before a, i, o, u (quorum [kforum], quiz [kfis]) and k before e (Quebec). fixie is fikśe. przyimek has no j.
+  - The lexicon reads klient [klijent] and statua [stAtua] by WSJP (RHVoice's statuwa is not WSJP's), designer, franchising, quad by WSJP, and siesta, sitar, maksimum, quasi, Sidney, Murzasichle by RHVoice's list.
+  - Checked on every SGJP form, old against new. WSJP agrees in every class it gives a reading for.
+  - Test: `the_rules_of_rhvoice` of `pl/tests.rs`.
+- **Fixed in:** (this commit: "Polish: RHVoice's classes of two letters that are two sounds")
+- **To confirm:** the Polish tester: odznaka, nadzór, podzespół, budżet, nadżerka, odżywka, nadziemny, zamarza, superzdrowy, quasi, quiz, klient, statua.
 
 ### I-19 Polish: letters were spelled by their sounds
 
@@ -44,7 +61,7 @@ Testers are named by role only.
   - The other four languages keep the switch; an old/new run of `golden.py` left all 68,863 of their renderings the same.
   - The settings screens hiding the switch while Polish is chosen: TODO step 4.
   - Tests: `polish_letters_are_named_in_both_spelling_modes` of `tests/formant.rs`, `only_a_phonemic_spelling_is_spelled_by_sounds` of the C API tests.
-- **Fixed in:** (this commit: "Polish: letters are spelled by their names in both spelling modes")
+- **Fixed in:** 96f0e37
 - **To confirm:** the Polish tester, with "Spell letters by their sounds" on or off: spell or type b, g, z, w; they are be, gie, zet, wu.
 
 ### I-17 Slovenian: a spelled or typed ć or đ was its sound alone

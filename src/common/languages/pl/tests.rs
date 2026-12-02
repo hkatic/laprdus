@@ -296,8 +296,8 @@ fn the_users_polish_entries() {
     let (user, report) = UserLexicon::parse(
         r#"{"entries": [
             {"word": "rep'ertuar", "language": "pl"},
-            {"word": "mar-zn*", "language": "pl"},
-            {"word": "sinus=s-inus", "language": "pl"},
+            {"word": "mier-zic*", "language": "pl"},
+            {"word": "silicki=s-ilicki", "language": "pl"},
             {"word": "men'u"},
             {"word": "m'at'em", "language": "pl"},
             {"verb": "ur'e:d=i", "language": "pl"}
@@ -306,26 +306,24 @@ fn the_users_polish_entries() {
     assert_eq!(report.rejected, 2, "{report:?}");
     let mut frontend = polish();
     assert_eq!(phones(&frontend, "repertuar"), "rEpErt'uar");
-    // marznąć is read with r and z apart by the WSJP table already, the
-    // user's stem reads a word that table does not have
-    assert_eq!(phones(&frontend, "marznąć"), "m'arznOnjć");
-    assert_eq!(phones(&frontend, "marznięta"), "mažnj'Enta");
-    assert_eq!(phones(&frontend, "sinus"), "ś'inus");
+    // The rules read the name Mierzicki with rz and Silicki with a soft s;
+    // the user's stem and word read them otherwise
+    assert_eq!(phones(&frontend, "Mierzicki"), "mjEž'icki");
+    assert_eq!(phones(&frontend, "Silicki"), "śil'icki");
     frontend.set_user_lexicon(Some(user.clone()));
     assert_eq!(phones(&frontend, "repertuar"), "rEp'Ertuar");
     assert_eq!(phones(&frontend, "Repertuar"), "rEp'Ertuar");
-    assert_eq!(phones(&frontend, "marznąć"), "m'arznOnjć");
-    assert_eq!(phones(&frontend, "marzniesz"), "m'arznjEš");
-    assert_eq!(phones(&frontend, "marznięta"), "marznj'Enta");
-    assert_eq!(phones(&frontend, "sinus"), "s'inus");
+    assert_eq!(phones(&frontend, "Mierzicki"), "mjErź'icki");
+    assert_eq!(phones(&frontend, "Mierzicka"), "mjErź'icka");
+    assert_eq!(phones(&frontend, "Silicki"), "sil'icki");
     assert_eq!(phones(&frontend, "menu"), "mEn'u");
     // An accent mark in the text wins
     assert_eq!(phones(&frontend, "repertua\u{301}r"), "rEpErtu'ar");
     // Croatian reads none of the Polish entries
     let mut croatian = Frontend::new(Language::Croatian);
-    let before = phones_of(&read(&croatian, "repertuar sinus", Punctuation::Period));
+    let before = phones_of(&read(&croatian, "repertuar silicki", Punctuation::Period));
     croatian.set_user_lexicon(Some(user));
-    assert_eq!(phones_of(&read(&croatian, "repertuar sinus", Punctuation::Period)), before);
+    assert_eq!(phones_of(&read(&croatian, "repertuar silicki", Punctuation::Period)), before);
 }
 
 /// The stress: the second syllable from the end, and the classes and words
@@ -642,13 +640,22 @@ fn the_names_of_letters_and_marks() {
     }
 }
 
+/// The names of the phones in the strings of the tests.
+const NAMES: [&str; Ph::COUNT] = [
+    "_", "a", "e", "i", "o", "u", "@", "E", "O", "é", "ó", "ə", "w", "j", "v", "l", "lj", "m", "n", "nj", "ŋ", "r",
+    "p", "b", "t", "d", "k", "g", "c", "ʣ", "č", "dž", "ć", "đ", "f", "s", "z", "š", "ž", "ɕ", "ʑ", "h", "ɣ", "y", "w̃",
+    "j̃", "ś", "ź", "dz",
+];
+
+/// The phones of a statement with a dot between any two, without the
+/// stress: one sound dz, dž, đ apart from the two d.z, d.ž, d.ź.
+fn separate(frontend: &Frontend, text: &str) -> String {
+    let phones = read(frontend, text, Punctuation::Period).phones;
+    phones.iter().map(|phone| NAMES[phone.ph as usize]).collect::<Vec<_>>().join(".")
+}
+
 /// The phones of a clause as text: words apart, ' before a stressed nucleus.
 fn phones_of(utterance: &Utterance) -> String {
-    const NAMES: [&str; Ph::COUNT] = [
-        "_", "a", "e", "i", "o", "u", "@", "E", "O", "é", "ó", "ə", "w", "j", "v", "l", "lj", "m", "n", "nj", "ŋ", "r",
-        "p", "b", "t", "d", "k", "g", "c", "ʣ", "č", "dž", "ć", "đ", "f", "s", "z", "š", "ž", "ɕ", "ʑ", "h", "ɣ", "y",
-        "w̃", "j̃", "ś", "ź", "dz",
-    ];
     let mut out = String::new();
     let mut word = None;
     for phone in &utterance.phones {
@@ -834,4 +841,142 @@ fn the_sounds_of_the_letters() {
     assert_eq!(sound("dž"), "dž'@");
     assert_eq!(super::words::letter_name(&chars("lj")), "el jot");
     assert_eq!(super::words::letter_name(&chars("dž")), "de żet");
+}
+
+/// The classes of RHVoice's Polish rules (github.com/RHVoice/polish-src,
+/// `g2p.foma` and `checktrans-tests.ini`; github.com/RHVoice/Polish,
+/// `userdict/src/dict.txt`), which the Polish tester gave as the
+/// specification (2026-12-02), as `apart.rs` reads them: where WSJP gives
+/// the reading, WSJP; the words SGJP showed a class catching against its
+/// sense, read as before
+#[test]
+fn the_rules_of_rhvoice() {
+    let frontend = polish();
+    for (text, expected, source) in [
+        // s before i: hard (I-20)
+        ("sinus", "s.i.n.u.s", "WSJP 77957 [s-inus]"),
+        ("cosinus", "c.O.s.i.n.u.s", "WSJP 90562 [kos-inus]"),
+        ("silikon", "s.i.l.i.k.O.n", "WSJP 56341 [s-ilikon]"),
+        ("silos", "s.i.l.O.s", "WSJP 56312 [s-ilos]"),
+        ("sim", "s.i.m", "WSJP 96526 [s-im]"),
+        ("singiel", "s.i.ŋ.g.j.E.l", "WSJP 44053 s-ingiel"),
+        ("sinolog", "s.i.n.O.l.O.k", "WSJP 76857 [s-inolog]"),
+        ("eliksir", "E.l.i.k.s.i.r", "WSJP 90652 [eliks-ir]"),
+        ("sigma", "s.i.g.m.a", "RHVoice"),
+        ("pleksiglas", "p.l.E.k.s.i.g.l.a.s", "RHVoice"),
+        ("epsilon", "E.p.s.i.l.O.n", "RHVoice"),
+        ("aksis", "a.k.s.i.s", "RHVoice"),
+        ("aksisie", "a.k.s.i.ś.E", "RHVoice"),
+        ("fortissimo", "f.O.r.t.i.s.s.i.m.O", "RHVoice"),
+        ("pepsi", "p.E.p.s.i", "RHVoice"),
+        ("sizal", "s.i.z.a.l", "RHVoice"),
+        // ... and soft
+        ("sina", "ś.i.n.a", "RHVoice"),
+        ("silnik", "ś.i.l.nj.i.k", "RHVoice"),
+        ("basista", "b.a.ś.i.s.t.a", "RHVoice"),
+        ("nosiska", "n.O.ś.i.s.k.a", "RHVoice"),
+        ("psiząb", "p.ś.i.z.O.m.p", "RHVoice"),
+        ("nasilicie", "n.a.ś.i.l.i.ć.E", "SGJP: na-silić"),
+        ("Krzesisław", "k.š.E.ś.i.s.w.a.f", "SGJP: a name"),
+        ("wyssij", "v.y.s.ś.i.j", "SGJP: wy-ssać"),
+        ("Simiński", "ś.i.m.i.j̃.s.k.i", "SGJP: a name"),
+        // z before i: hard (I-20)
+        ("ziścić", "z.i.ś.ć.i.ć", "WSJP 65243 [z-iścić]"),
+        ("zintegrować", "z.i.n.t.E.g.r.O.v.a.ć", "WSJP 30103 [z-integrować]"),
+        ("zignorować", "z.i.g.n.O.r.O.v.a.ć", "WSJP 32196 [z-ignorować]"),
+        ("zimitować", "z.i.m.i.t.O.v.a.ć", "WSJP 100954 [z-imitować]"),
+        ("niezintegrowany", "nj.E.z.i.n.t.E.g.r.O.v.a.n.y", "RHVoice"),
+        ("Zimbabwe", "z.i.m.b.a.b.v.E", "RHVoice"),
+        ("zin", "z.i.n", "RHVoice"),
+        ("zip", "z.i.p", "the Polish tester: zip stays zip"),
+        ("bezimienny", "b.E.z.i.m.j.E.n.n.y", "WSJP 8361 [bez-imjenny]"),
+        ("bezideowy", "b.E.z.i.d.E.O.v.y", "WSJP 52666 [bez-ideowy]"),
+        ("dezintegracja", "d.E.z.i.n.t.E.g.r.a.c.j.a", "WSJP 60999 [dez-integracja]"),
+        ("rozigrany", "r.O.z.i.g.r.a.n.y", "RHVoice"),
+        ("mozilla", "m.O.z.i.l.l.a", "RHVoice"),
+        ("muezin", "m.u.E.z.i.n", "WSJP 53187 [mu-E-z-in]"),
+        ("Zanzibar", "z.a.n.z.i.b.a.r", "RHVoice"),
+        ("nazir", "n.a.z.i.r", "RHVoice"),
+        // ... and soft
+        ("zima", "ź.i.m.a", "RHVoice"),
+        ("zimie", "ź.i.m.j.E", "RHVoice"),
+        ("Zimiński", "ź.i.m.i.j̃.s.k.i", "SGJP: a name"),
+        ("zipie", "ź.i.p.j.E", "RHVoice: the verb zipać"),
+        ("Zinkiewicz", "ź.i.ŋ.k.j.E.v.i.č", "SGJP: a name"),
+        ("bezik", "b.E.ź.i.k", "RHVoice"),
+        ("kazirodztwo", "k.a.ź.i.r.O.c.t.f.O", "RHVoice"),
+        ("godzilla", "g.O.đ.i.l.l.a", "RHVoice"),
+        // dz, dź, dż across a prefix (I-21)
+        ("odznaka", "O.d.z.n.a.k.a", "WSJP 31144 [od-znaka]"),
+        ("nieodzowny", "nj.E.O.d.z.O.v.n.y", "RHVoice"),
+        ("nadzór", "n.a.d.z.u.r", "WSJP 27318 [nad-zór]"),
+        ("nadzorca", "n.a.d.z.O.r.c.a", "WSJP 71905 [nad-zorca]"),
+        ("podzbiór", "p.O.d.z.b.j.u.r", "WSJP 56513 [pod-zbiór]"),
+        ("podzespół", "p.O.d.z.E.s.p.u.w", "WSJP 28565 [pod-zespuł]"),
+        ("podzamcze", "p.O.d.z.a.m.č.E", "WSJP 56512 [pod-zamcze]"),
+        ("podzwrotnikowy", "p.O.d.z.v.r.O.t.nj.i.k.O.v.y", "RHVoice"),
+        ("przedzawałowy", "p.š.E.d.z.a.v.a.w.O.v.y", "RHVoice"),
+        ("nadziemny", "n.a.d.ź.E.m.n.y", "RHVoice"),
+        ("śródziemny", "ś.r.u.d.ź.E.m.n.y", "WSJP 88508 [śród-ziemny]"),
+        ("odziębić", "O.d.ź.E.m.b.i.ć", "WSJP 122618 [od-ziębić]"),
+        ("odziomek", "O.d.ź.O.m.E.k", "WSJP 103612 [od-ziomek]"),
+        ("podziomek", "p.O.d.ź.O.m.E.k", "WSJP 126300 [pod-ziomek]"),
+        ("odzipnąć", "O.d.ź.i.p.n.O.nj.ć", "RHVoice"),
+        ("budżet", "b.u.d.ž.E.t", "WSJP 38872 [bud-żet]"),
+        ("odżywka", "O.d.ž.y.f.k.a", "WSJP 36886 [od-żyfka]"),
+        ("odżałować", "O.d.ž.a.w.O.v.a.ć", "WSJP 67811 [od-żałować]"),
+        ("podżegać", "p.O.d.ž.E.g.a.ć", "WSJP 67199 [pod-żegać]"),
+        ("nadżerka", "n.a.d.ž.E.r.k.a", "RHVoice"),
+        ("skądże", "s.k.O.n.d.ž.E", "RHVoice"),
+        // ... and one sound
+        ("odzież", "O.đ.E.š", "RHVoice"),
+        ("nadzieja", "n.a.đ.E.j.a", "RHVoice"),
+        ("nadzy", "n.a.dz.y", "RHVoice"),
+        ("podzielić", "p.O.đ.E.l.i.ć", "RHVoice"),
+        ("podzwonić", "p.O.dz.v.O.nj.i.ć", "SGJP: po-dzwonić"),
+        ("odzwonić", "O.dz.v.O.nj.i.ć", "SGJP: of dzwonić"),
+        ("przedział", "p.š.E.đ.a.w", "SGJP: prze-dział"),
+        ("menadżer", "m.E.n.a.dž.E.r", "WSJP 18366 [menadżer]"),
+        ("Szewardnadze", "š.E.v.a.r.d.n.a.dz.E", "RHVoice"),
+        // rz as r and z (I-21)
+        ("zamarzać", "z.a.m.a.r.z.a.ć", "WSJP 30712 [zamar-zać]"),
+        ("rozmarzać", "r.O.z.m.a.r.z.a.ć", "WSJP 123355 [rozmar-zać]"),
+        ("przymarzać", "p.š.y.m.a.r.z.a.ć", "WSJP 91503 [przymar-zać]"),
+        ("odmarzać", "O.d.m.a.r.z.a.ć", "WSJP 54109 [odmar-zać]"),
+        ("zmarzły", "z.m.a.r.z.w.y", "RHVoice"),
+        ("mierzić", "m.j.E.r.ź.i.ć", "WSJP 111817 [mier-zić]"),
+        ("obmierzły", "O.b.m.j.E.r.z.w.y", "WSJP 111815 [obmier-zły]"),
+        ("erzac", "E.r.z.a.c", "RHVoice"),
+        ("superzdrowy", "s.u.p.E.r.z.d.r.O.v.y", "RHVoice"),
+        // ... and ż
+        ("marzenie", "m.a.ž.E.nj.E", "RHVoice"),
+        ("kałamarza", "k.a.w.a.m.a.ž.a", "RHVoice"),
+        ("Kaczmarza", "k.a.č.m.a.ž.a", "SGJP: a name"),
+        ("umarzać", "u.m.a.ž.a.ć", "RHVoice"),
+        ("marzanna", "m.a.ž.a.n.n.a", "RHVoice"),
+        ("mierzy", "m.j.E.ž.y", "RHVoice"),
+        ("rycerzach", "r.y.c.E.ž.a.h", "RHVoice"),
+        ("Superze", "s.u.p.E.ž.E", "SGJP: a name"),
+        // qu, x, przy-
+        ("quorum", "k.f.O.r.u.m", "WSJP 71705 [kforum]"),
+        ("quiz", "k.f.i.s", "WSJP 10573 [kfis]"),
+        ("aqua", "a.k.f.a", "RHVoice"),
+        ("Quebec", "k.E.b.E.c", "French"),
+        ("fixie", "f.i.k.ś.E", "RHVoice"),
+        ("przyimek", "p.š.y.i.m.E.k", "RHVoice"),
+        // The lexicon
+        ("klient", "k.l.i.j.E.n.t", "WSJP 19328 [klijent]"),
+        ("designer", "d.i.z.a.j.n.E.r", "WSJP 53724 [dizajner]"),
+        ("franchising", "f.r.a.n.č.a.j.z.i.ŋ.k", "WSJP 72285 [franczajz-iŋk]"),
+        ("quad", "k.w.a.t", "WSJP 100468 [kład]"),
+        ("quasi", "k.f.a.z.i", "RHVoice"),
+        ("siesta", "s.j.E.s.t.a", "RHVoice"),
+        ("sitar", "s.i.t.a.r", "RHVoice"),
+        ("sitarze", "ś.i.t.a.ž.E", "SGJP: of sitarz too"),
+    ] {
+        assert_eq!(separate(&frontend, text), expected, "{text} ({source})");
+    }
+    // statua on the third syllable from the end, in the forms as long
+    assert_eq!(stresses(&frontend, "statua statuy statuami"), [3, 3, 2], "WSJP 39300 [stAtua]");
+    assert_eq!(stresses(&frontend, "klient klienta"), [2, 2], "WSJP 19328 [klijent]");
 }

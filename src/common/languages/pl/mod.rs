@@ -9,6 +9,7 @@
 //! polskiego (SGJP) for the word forms.
 
 pub mod abbreviations;
+mod apart;
 pub mod frontend;
 pub mod lexicon;
 pub mod nouns;

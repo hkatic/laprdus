@@ -7075,6 +7075,80 @@ Dunaj 2006, section by section (the test table `the_polish_phones` in
   fsk, radca with tc, rozcinać with sć; a preposition keeps its voicing
   before a vowel and takes that of an obstruent (w oknie, w szkole).
 
+**Two letters that are two sounds** (`apart.rs`, the Polish tester's report
+of 2026-12-02, I-20 and I-21). The tester gave RHVoice's Polish rules,
+which they wrote with a colleague, as the specification
+(github.com/RHVoice/polish-src: `g2p.foma`, `checktrans-tests.ini`;
+github.com/RHVoice/Polish: `userdict/src/dict.txt`; LGPL 2.1 or later). Their
+classes are re-implemented in `apart.rs`, which marks a letter that is a
+sound apart from the one before. `units()` in `phonemize.rs` makes no
+digraph across that letter and takes no softness from its i:
+
+- si hard: sigma, pleksiglas, designer; sinus, cosinus, singiel, sinolog;
+  aksis, synopsis, sisal; eliksir, epsilon; fortissimo, Mississippi (a double
+  s after a vowel); pepsi, sizal. At the head of a word also silikon, silos,
+  sim, Simon, simlock, Simpson.
+- zi hard: at the head of a word (after nie-) before a consonant. These are
+  z- before a word in i-: zidentyfikować, zignorować, zintegrować, ziścić,
+  Zimbabwe, zin. The exceptions keep ź:
+  - the family of zima (zimny, zimie, Zimiński);
+  - the verb zipać;
+  - the names in zin- (Zinkiewicz, Zinaida).
+
+  Also hard: bez- and dez- before i (bezimienny, bezideowy, dezintegracja,
+  not bezik), roz- before igr-, im-, ind-, ir-, isk- (rozigrany), nazir,
+  mozilla, muezin, Zanzibar. The noun zip is hard by the tester's word ("zip
+  stays zip, it does not become źip"). RHVoice softens it with the verb
+  zipać, whose zipie stays soft (also the noun's locative: on the tester's
+  list).
+- dz, dź, dż across a prefix:
+  - od-z (odznaka, odzew, odzyskać, nieodzowny; not odzież, odzienie, nor
+    odzwonić of dzwonić);
+  - (po)nad-z (nadzór, nadzwyczajny, ponadzakładowy; not nadzieja, nadzy,
+    Szewardnadze);
+  - pod-z (podzbiór, podzespół, podzamcze, podzwrotnikowy; not podzielić,
+    podzwonić);
+  - przed-z (przedzawałowy; not przedział, przedzwonić);
+  - d-ź in od-, pod-, nad-, przed-, śród- before ziem-, zięb-, ziom-, zip-,
+    zim-, ziarn- (podziemny, śródziemny, odziębić, odziomek, przedzimie);
+  - d-ż in budżet, odż- and podż- before a vowel, nadż-, przedż-, skądże
+    (not menadżer).
+- rz as r and z: before l, ł, n (marzli, marzł, marznie, zmarzły), and in
+  -marza- after a prefix (zamarzać, rozmarzać, przymarzać, odmarzać; not
+  kałamarza, Kaczmarza, umarzać, marzanna, marzyć). Also mierzić and
+  obmierzły, erzac, and super-, hiper-, cyber- before z (superzdrowy, not
+  the locative Superze).
+- qu before a, i, o, u is k and w, the w voiceless after the k (quorum,
+  quiz, aqua). Before e it is k (Quebec, Jacques, Marquez). x before the
+  ending -ie is k and ś (fixie). przy- is a prefix before i (przyimek
+  without j).
+
+WSJP confirms each class where it gives the reading: [s-inus], [kos-inus],
+[s-ilikon], [s-ilos], [s-im], s-ingiel, [s-inolog], [z-iścić],
+[z-integrować], [z-ignorować], [z-imitować], [bez-imjenny], [dez-integracja],
+[mu-E-z-in], [od-znaka], [nad-zór], [pod-zbiór], [pod-zespuł],
+[pod-zamcze], [pod-ziemie], [śród-ziemny], [od-ziębić], [od-ziomek],
+[bud-żet], [od-żyfka], [pod-żegać], [zamar-zać], [rozmar-zać],
+[przymar-zać], [odmar-zać], [mier-zić], [obmier-zły], [kforum], [kfis],
+[menadżer].
+
+The patterns were narrowed where an old/new reading of all 5 million SGJP
+forms showed RHVoice's patterns catching other words:
+- nasilicie and Wasilik for silikon;
+- ssij for fortissimo;
+- Krzesisław for aksis;
+- marksizuj for sizal;
+- Kaczmarza for zamarza;
+- Polish surnames in Zim-, Zin-, Sim-, Rozi- for the head of a word;
+- Szewardnadze, Śródzie, Superze.
+
+The lexicon has the words WSJP reads otherwise: klient [klijent], statua
+[stAtua] (no glide, RHVoice statuwa), designer [dizajner], franchising
+[franczajz-iŋk], quad [kład]. It also has the words of RHVoice's list:
+siesta, sitar, sirtaki, maksimum, quasi [kfazi], Sidney, Kasim,
+Murzasichle. The test table `the_rules_of_rhvoice` in `pl/tests.rs` holds
+a word or more of each class, with its source.
+
 The lexicon notation (`lexicon.rs`; the same for the user's entries with
 `"language": "pl"`): `'` before the stressed vowel (`matem'atyka`,
 `men'u`), `-` between two letters that are two sounds (`mar-znąć`,

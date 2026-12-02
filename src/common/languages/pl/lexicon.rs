@@ -88,6 +88,63 @@ const HAND_ENTRIES: &[&str] = &[
     "eksm'ąż",
     "supergr'acz",
     "wicekr'ól",
+    // Read against the rules of the letters (`apart.rs`): WSJP's readings,
+    // and the words of RHVoice's Polish list (github.com/RHVoice/Polish,
+    // `userdict/src/dict.txt`, LGPL 2.1 or later), which the Polish tester
+    // gave as the specification (2026-12-02)
+    "designer*=dizajner*",         // WSJP 53724 [dizajner]
+    "franchising*=franczajz-ing*", // WSJP 72285 [franczajz-iŋk]
+    "klient*=klijent*",            // WSJP 19328 [klijent]; RHVoice klijent
+    "klienc*=klijenc*",            // the same: kliencie, klienci, kliencki
+    "quad=kład",                   // WSJP 100468 [kład]
+    "quada=kłada",
+    "quadach=kładach",
+    "quadami=kładami",
+    "quadem=kładem",
+    "quadom=kładom",
+    "quadów=kładów",
+    "quadowi=kładowi",
+    "quady=kłady",
+    "quadzie=kładzie",
+    "quadow*=kładow*", // quadowy, quadowiec
+    "quasi=kfaz-i",    // RHVoice: quasi [kfazi]
+    "st'atua",         // WSJP 39300 [stAtua]; [statUa] pot.
+    "st'atuą",         // the same, in the forms as long
+    "st'atuach",
+    "st'atuę",
+    "st'atui",
+    "st'atuo",
+    "st'atuom",
+    "st'atuy",
+    "s-iesta", // RHVoice s&iest*, s&ieście: siesta [sjesta]
+    "s-iestach",
+    "s-iestami",
+    "s-ieście",
+    "s-iest",
+    "s-iestą",
+    "s-iestę",
+    "s-iesto",
+    "s-iestom",
+    "s-iesty",
+    "s-itar", // RHVoice s&itar{a,ze,ry,rów}; not sitarze, also of sitarz
+    "s-itara",
+    "s-itarach",
+    "s-itarami",
+    "s-itarem",
+    "s-itarom",
+    "s-itarów",
+    "s-itarowi",
+    "s-itary",
+    "s-irtaki",  // RHVoice s&irtaki
+    "s-idney*",  // RHVoice s&idney*
+    "kas-im*",   // RHVoice Kas&im*
+    "maks-imum", // RHVoice maks&imum, maks&im{a,ów,om,ami,ach}
+    "maks-ima",
+    "maks-imach",
+    "maks-imami",
+    "maks-imom",
+    "maks-imów",
+    "mur-zasichl*", // RHVoice mur&zasichl*: Murzasichle
 ];
 
 /// The lexicon of the generated `WSJP` table and of `HAND_ENTRIES`, which

@@ -15,6 +15,7 @@
 //! letters would otherwise make one (mar-znąć, pod-ziemny, s-inus,
 //! ne-utralny), as WSJP writes them (Zasady opracowania WSJP PAN, 2.5).
 
+use super::apart::apart;
 use crate::formant::phones::{Ph, Phone};
 use crate::text::frontend::Word;
 use crate::text::frontend::letters::MARK_STRESS;
@@ -118,8 +119,9 @@ pub fn syllable_count(word: &[char]) -> usize {
 }
 
 /// The prefixes after which an i is read without a j before it (Dunaj
-/// § 4.4: poinformować, zainteresować, reinterpretacja).
-const PREFIXES_BEFORE_I: &[&str] = &["anty", "pra", "pro", "re", "do", "na", "po", "wy", "za"];
+/// § 4.4: poinformować, zainteresować, reinterpretacja; przy- by RHVoice's
+/// Polish rules, `checktrans-tests.ini`: przyimek).
+const PREFIXES_BEFORE_I: &[&str] = &["anty", "pra", "pro", "przy", "re", "do", "na", "po", "wy", "za"];
 
 /// A unit of the spelling: one sound, or a sound and the vowel a soft
 /// consonant's i stands for.
@@ -176,6 +178,10 @@ pub fn phonemize(word: &[char], marks: &[u8]) -> WordPhones {
 /// The units of a word's spelling with the letter each begins at.
 fn units(word: &[char]) -> Vec<(Unit, usize)> {
     let at = |i: usize| word.get(i).copied().unwrap_or('\0');
+    // The letters that are a sound apart from the one before (od-znaka,
+    // s-inus): no digraph across them, no softness from their i
+    let apart = apart(word);
+    let joined = |i: usize| !apart.get(i).copied().unwrap_or(false);
     let mut out: Vec<(Unit, usize)> = Vec::with_capacity(word.len());
     let mut i = 0;
     while i < word.len() {
@@ -187,11 +193,12 @@ fn units(word: &[char]) -> Vec<(Unit, usize)> {
         // A consonant written with two letters (ch, cz, sz, rz, dz, dż, dź),
         // and dz before the i of softness
         let (ph, size, origin) = match (c, at(i + 1)) {
+            _ if !joined(i + 1) => (Ph::Sil, 1, 0),
             ('c', 'h') => (Ph::H, 2, 0),
             ('c', 'z') => (Ph::Ch, 2, 0),
             ('s', 'z') => (Ph::Sh, 2, 0),
             ('r', 'z') => (Ph::Zh, 2, FROM_RZ),
-            ('d', 'z') if at(i + 2) == 'i' => (Ph::Dj, 2, 0),
+            ('d', 'z') if at(i + 2) == 'i' && joined(i + 2) => (Ph::Dj, 2, 0),
             ('d', 'z') => (Ph::DzPl, 2, 0),
             ('d', 'ż' | 'ž') => (Ph::Dzh, 2, 0),
             ('d', 'ź') => (Ph::Dj, 2, 0),
@@ -216,7 +223,7 @@ fn units(word: &[char]) -> Vec<(Unit, usize)> {
             'n' => Ph::Nj,
             _ => Ph::Sil,
         };
-        if soft != Ph::Sil && at(i + 1) == 'i' {
+        if soft != Ph::Sil && at(i + 1) == 'i' && joined(i + 1) {
             out.push((Unit::Consonant(soft, 0), i));
             i = soft_i(word, i + 1, &mut out);
             continue;
@@ -262,9 +269,30 @@ fn units(word: &[char]) -> Vec<(Unit, usize)> {
             {
                 out.push((Unit::Glide, i));
             }
+            // x before the ending -ie is k and ś (RHVoice's Polish rules,
+            // `g2p.foma`: fixie [fikśe]), as the ksie it stands for
+            'x' if at(i + 1) == 'i' && at(i + 2) == 'e' && i + 3 == word.len() => {
+                out.push((Unit::Consonant(Ph::K, 0), i));
+                out.push((Unit::Consonant(Ph::SoftS, 0), i));
+                i += 1;
+            }
             'x' => {
                 out.push((Unit::Consonant(Ph::K, 0), i));
                 out.push((Unit::Consonant(Ph::S, 0), i));
+            }
+            // qu before a vowel is k and w, the w devoiced after the k (WSJP
+            // 71705 quorum [kforum], 10573 quiz [kfis]; RHVoice's Polish
+            // rules: quasi [kfazi], qui, quo, aqua); before e the u is silent,
+            // as in the French and Spanish names Polish texts have (Quebec,
+            // Jacques, Marquez, roquefort)
+            'q' if at(i + 1) == 'u' && matches!(at(i + 2), 'a' | 'i' | 'o' | 'u') => {
+                out.push((Unit::Consonant(Ph::K, 0), i));
+                out.push((Unit::Consonant(Ph::V, FROM_W), i + 1));
+                i += 1;
+            }
+            'q' if at(i + 1) == 'u' && at(i + 2) == 'e' => {
+                out.push((Unit::Consonant(Ph::K, 0), i));
+                i += 1;
             }
             c if is_vowel_letter(c) => out.push((Unit::Vowel(vowel(c)), i)),
             // A double consonant letter at the end of a word, which only

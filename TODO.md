@@ -16,8 +16,8 @@ The maintainer's decisions of 2026-12-02:
 
 In order:
 
-1. [x] The engine: no letter sounds for Polish (`Rules::letter_sounds()`, `Language::spells_by_sound()`, C API `laprdus_language_spells_by_sound()`), the tests (I-19): (this commit). `cargo test --release --workspace` passes (20 suites). An old/new run of `golden.py` against `lang-pl` at 88f0799: all 68,863 renderings of hr, sr, bs and sl the same
-2. [ ] RHVoice's classes: si and zi without softening (I-20); dz, dzi, dż and rz across a prefix, qu, x, przy- (I-21); each checked on every SGJP form
+1. [x] The engine: no letter sounds for Polish (`Rules::letter_sounds()`, `Language::spells_by_sound()`, C API `laprdus_language_spells_by_sound()`), the tests (I-19): 96f0e37. `cargo test --release --workspace` passes (20 suites). An old/new run of `golden.py` against `lang-pl` at 88f0799: all 68,863 renderings of hr, sr, bs and sl the same
+2. [x] RHVoice's classes: si and zi without softening (I-20); dz, dzi, dż and rz across a prefix, qu, x, przy- (I-21): (this commit). In `apart.rs`, with the lexicon's WSJP and RHVoice words. Every SGJP form old against new: 18,622 forms of 931 lemmas moved, every lemma read, RHVoice's patterns narrowed where they caught Polish words. RHVoice's own transcription tests: 227 of 259 the same (126 before); the rest are voicing, which its tests leave out, and the readings where WSJP or the tester decide otherwise. The Polish tests pass; an old/new run of `golden.py`: all 68,863 renderings of hr, sr, bs and sl the same. The WSJP lookups of this round are in `laprdus-sources/polish/wsjp/round*-2026-12-02.tsv` on the Mac: `wsjp.txt` should take them at its next generation on Windows
 3. [ ] Acronyms read as words, lowercase initialisms (I-22)
 4. [ ] The settings screens hide the switch while Polish is selected: NVDA, the Configurator, Android, Apple; the five NVDA manuals
 5. [ ] The standing rule in `CLAUDE.md`, `.claude/rules/spelling.md` and `polish.md`; `docs/formant.md` 4b
@@ -221,6 +221,14 @@ The tests `tests/dsp_against_cpp.rs`, `tests/frontend_against_cpp.rs` and `tests
   - `ob 8:00 do 9:00` is read "ob osmih do devete". Should it be "ob osmih do devetih", like `ob 8:30–9:00`?
   - Should "nič pet" also go after od, pred, po and med? Today `od 8:05` is "od osme in pet minut" and `pred 10:05` "pred deseto in pet minut". The maintainer asked to change only *do* for now.
   - `od 8:05 do 16:00` is read "od osmih in pet minut do šestnajstih".
+- **For the Polish tester (their first report, 2026-12-02):**
+  - zip is hard now, as you asked, but the verb zipać keeps ź (ledwo zipie). The locative of the noun, "w zipie", is spelled like the verb's zipie and is read as the verb, with ź. Is that right, or should zipie be hard?
+  - klient is now "klijent", as WSJP and RHVoice read it. Laprdus had "kljent", by Dunaj's rule for i before a vowel. Is "klijent" right?
+  - statua: WSJP has [stAtua], stressed on the first syllable and without a glide; RHVoice has "statuwa". Laprdus follows WSJP. Which is right?
+  - qu: before a, i, o, u it is "kf" (quorum, quiz, quasi, as WSJP has them), before e "k" (Quebec, Marquez). quad is "kwat" (WSJP [kład]). Are Quinn and quiche with "kf" acceptable, or should they be "k"?
+  - ó is named "o kreskowane", as SGJP and the Rada Języka Polskiego name it; RHVoice and NVDA say "u kreska". Which name do you want?
+  - l and t before i are plain, as in RHVoice; is a softer l wanted in "li", or a softer t in "ti"?
+  - RHVoice's rules that were narrowed: nasilicie, Silicki, wyssij, Krzesisław, marksizuj, Kaczmarza, the surnames Zimiński, Zinkiewicz, Simiński, Roziński. These keep their soft sounds, which RHVoice's patterns would have made hard. Do you agree?
 - **For the maintainer:**
   - Croatian: four words follow the tester against HJP, each stressed one syllable after HJP's rising accent: instrumént (HJP instrùment), pauzíra (paùzīrām), pozícija (pòzīcija), umétanje (ùmetānje). Keep them, or ask the tester again?
   - Croatian: *kraj* is long now (HJP krȃj, the noun), also where it is the preposition, which HJP has short (krȁj kuće).
