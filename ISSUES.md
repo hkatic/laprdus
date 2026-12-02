@@ -73,7 +73,7 @@ Testers are named by role only.
 - **Now:**
   - Polish is spelled by the letter names in both spelling modes (`Rules::letter_sounds()`, false for Polish): a, ą, be, ce, ..., zet, żet, ziet, cie. The same for typed characters, NVDA's "duże B", TalkBack's "Usunięto z", and a lone letter in running text ("Plan B": be).
   - The other four languages keep the switch; an old/new run of `golden.py` left all 68,863 of their renderings the same.
-  - The settings screens do not show the switch while Polish is the language chosen (NVDA's voice settings, Android, Apple) or the interface's language (the Configurator), and keep its value for the other languages: (this commit: "Polish: the settings screens hide the switch of letter sounds"). The five NVDA manuals say so in 4.7.
+  - The settings screens do not show the switch while Polish is the language chosen (NVDA's voice settings, Android, Apple) or the interface's language (the Configurator), and keep its value for the other languages: 5be161d. The five NVDA manuals say so in 4.7.
   - Tests: `polish_letters_are_named_in_both_spelling_modes` of `tests/formant.rs`, `only_a_phonemic_spelling_is_spelled_by_sounds` of the C API tests.
 - **Fixed in:** 96f0e37
 - **To confirm:** the Polish tester, with "Spell letters by their sounds" on or off: spell or type b, g, z, w; they are be, gie, zet, wu.

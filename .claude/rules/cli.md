@@ -57,7 +57,7 @@ echo "Text" | laprdus.exe -o output.wav
 | Option | Description |
 |--------|-------------|
 | `-v, --voice` | Select voice (zvonko (default), stojan, mirsad, josip, detence, baba, djedo, or a singing preset; old ids accepted, `vlado` as josip) |
-| `-L, --language` | Language hr, sr, bs or sl, of those the voice speaks (a voice named with `-v` in another one is refused; one from `settings.json` is spoken for by Zvonko); without it a voice speaks its native language |
+| `-L, --language` | Language hr, sr, bs, sl or pl, of those the voice speaks (a voice named with `-v` in another one is refused; one from `settings.json` is spoken for by Zvonko); without it a voice speaks its native language |
 | `-r, --speech-rate` | Speech rate 0.5-2.0 (default: 1.0); formant voices 0.25-4.0 |
 | `-p, --speech-pitch` | Speech pitch 0.5-2.0 (default: 1.0); formant voices 0.25-4.0 |
 | `-I, --inflection` | Inflection level 0-100 (default: 50; 0 is a monotone) |
@@ -74,7 +74,7 @@ echo "Text" | laprdus.exe -o output.wav
 | `-d, --numbers-digits` | Speak numbers as digits |
 | `-s, --spell` | Spell the text character by character |
 | `-S, --spelling-speed` | Spelling cadence 0-100; lower adds longer pauses (default: 50) |
-| `-m, --spelling-mode` | `names` (be, ce, de; default) or `sounds` (b, c, d) |
+| `-m, --spelling-mode` | `sounds` (b, c, d; default) or `names` (be, ce, de); Polish is spelled by names in both |
 | `-c, --comma-pauses` | Comma pause duration in ms |
 | `-e, --period-pauses` | Period pause duration in ms |
 | `-o, --output-file` | Output to WAV file |
@@ -120,7 +120,7 @@ laprdus -l
 | Option | Long Form | Description |
 |--------|-----------|-------------|
 | `-v` | `--voice` | Select voice (zvonko (default), stojan, mirsad, josip, detence, baba, djedo, or a singing preset; old ids accepted, `vlado` as josip) |
-| `-L` | `--language` | Language hr, sr, bs or sl, of those the voice speaks (`laprdus -l` names them); without it a voice speaks its native language |
+| `-L` | `--language` | Language hr, sr, bs, sl or pl, of those the voice speaks (`laprdus -l` names them); without it a voice speaks its native language |
 | `-r` | `--speech-rate` | Speech rate (0.5-2.0, default 1.0; formant voices 0.25-4.0) |
 | `-p` | `--speech-pitch` | Speech pitch (0.5-2.0, default 1.0; formant voices 0.25-4.0) |
 | `-I` | `--inflection` | Inflection level (0-100, default 50) |
@@ -137,7 +137,7 @@ laprdus -l
 | `-d` | `--numbers-digits` | Speak numbers as digits |
 | `-s` | `--spell` | Spell the text character by character |
 | `-S` | `--spelling-speed` | Spelling cadence 0-100; lower adds longer pauses (default: 50) |
-| `-m` | `--spelling-mode` | `names` (default) or `sounds` |
+| `-m` | `--spelling-mode` | `sounds` (default) or `names`; Polish is spelled by names in both |
 | `-c` | `--comma-pauses` | Comma pause duration in ms |
 | `-e` | `--period-pauses` | Period pause duration in ms |
 | `-x` | `--exclamationmark-pauses` | Exclamation pause duration in ms |

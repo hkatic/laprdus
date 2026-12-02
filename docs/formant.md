@@ -7292,6 +7292,20 @@ announcements are NVDA's "duże" and TalkBack's "wielka litera" and
 emoji of the bundled set by the CLDR's Polish annotations for speech
 (`polish_words.py emoji`), staged as `emoji_pl.json`.
 
+**By names in both spelling modes** (I-19, the tester's first report of
+2026-12-02: "we do not use our schwa: be, gie, ka, fał, wu ... z is zet").
+A Polish letter does not stand for one sound (*cz, sz, rz, ch*, *ó* and *u*,
+the softening before i), so the letters-as-sounds mode of the four phonemic
+languages ("bə", "zə") has nothing to stand on: `Rules::letter_sounds()` is
+false for Polish, `languages::Frontend::process()` and
+`Engine::spell_character()` read a letter by its name while Polish is spoken
+(spelling, typing, the screen readers' capital and deletion announcements, a
+letter alone in running text), and the user's mode stays as it was for the
+other languages. The settings screens ask `laprdus_language_spells_by_sound()`
+and do not show the switch while Polish is chosen. The maintainer's standing
+rule: every new language decides this at the start (CLAUDE.md, "Adding a
+language"; `.claude/rules/spelling.md`).
+
 ### Checking
 
 - `cargo test --release -p laprdus --lib languages::pl` (the rules with their
