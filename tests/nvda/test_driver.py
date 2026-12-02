@@ -43,10 +43,14 @@ What is covered:
   automatic language switching give it, and a Polish stretch of a Croatian
   sequence spoken as the engine speaks Polish; the 13 voices of Polish under
   their Polish names (Janusz, Franciszek, Piotr), and Josip, who does not
-  speak Polish, giving way to Zvonko (Janusz).
+  speak Polish, giving way to Zvonko (Janusz);
+- NVDA's voice dictionaries follow the voices' names: those of the old
+  names are copied once at the start, and the dictionary of the name in the
+  saved language, or in a newly chosen one, is loaded.
 """
 import json
 import os
+import shutil
 import struct
 import sys
 import threading
@@ -795,6 +799,53 @@ def test_settings_from_the_file_are_taken_once():
         S.config.conf = saved_conf
 
 
+def test_voice_dictionaries_follow_the_names():
+    """NVDA names a voice dictionary after the voice's name, and the names
+    changed (2026-12-02, I-13): the driver copies the dictionaries of the old
+    names once, at its start, and loads the dictionary of the voice's name in
+    the saved language (NVDA sets the voice before the language) and after a
+    change of language. The copy itself: test_voice_dictionaries.py."""
+    folder = os.path.join(S.dictFormatUpgrade.voiceDictsPath, "laprdus")
+    shutil.rmtree(folder, ignore_errors=True)
+    os.makedirs(folder)
+
+    def path(name):
+        return os.path.join(folder, "laprdus-%s.dic" % name)
+
+    for name in ("Stojan", "Laprdus Josip (Croatian)"):
+        with open(path(name), "w", encoding="utf-8") as f:
+            f.write(name)
+    write_settings()
+    try:
+        synth = new_synth()
+        check("at the start, a beta's dictionary of Stojan is Krešimir's", os.path.exists(path("Krešimir")))
+        check("... and Franciszek's in Polish", os.path.exists(path("Franciszek")))
+        check("... and 1.0's dictionary of Josip is Josip's", os.path.exists(path("Josip")))
+        check("... once: NVDA's configuration records it",
+              S.config.conf["speech"]["laprdus"].get("voiceDictionariesCopied") == "1")
+        synth.terminate()
+        os.remove(path("Krešimir"))
+        synth = drv.SynthDriver()
+        synth.initSettings()
+        check("a later start copies nothing", not os.path.exists(path("Krešimir")))
+
+        # Stojan saved with Serbian: NVDA sets the voice while the language
+        # is still Croatian
+        conf = S.config.conf["speech"]
+        synth._set_language("hr")
+        conf["laprdus"] = dict(conf["laprdus"], voice="stojan", language="sr")
+        del S.LOADED_VOICE_DICTS[:]
+        synth.loadSettings()
+        check("Stojan saved with Serbian has Stojan's dictionary",
+              S.LOADED_VOICE_DICTS[-1:] == ["Stojan"], S.LOADED_VOICE_DICTS)
+        synth._set_language("hr")
+        check("... and Krešimir's after a change to Croatian",
+              S.LOADED_VOICE_DICTS[-1:] == ["Krešimir"], S.LOADED_VOICE_DICTS)
+        synth.terminate()
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
 def test_settings_order():
     ids = [getattr(s, "id", s) for s in drv.SynthDriver.supportedSettings]
     check("the Language setting comes before the Voice setting",
@@ -820,5 +871,6 @@ if __name__ == "__main__":
     test_a_stretch_the_voice_does_not_speak_is_spoken_by_zvonko()
     test_user_dictionaries_by_language()
     test_settings_from_the_file_are_taken_once()
+    test_voice_dictionaries_follow_the_names()
     print("%d failed" % len(failures))
     sys.exit(1 if failures else 0)

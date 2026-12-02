@@ -458,11 +458,13 @@ impl Driver {
 
 impl ISpObjectWithToken_Impl for Driver_Impl {
     fn SetObjectToken(&self, token: Ref<ISpObjectToken>) -> Result<()> {
-        let token = token.ok().map_err(|_| E_INVALIDARG)?.clone();
-        let voice = Voice::new(&token).ok_or(E_FAIL)?;
-        *self.token.lock().unwrap_or_else(PoisonError::into_inner) = Some(token);
-        *self.voice.lock().unwrap_or_else(PoisonError::into_inner) = Some(voice);
-        Ok(())
+        caught(|| {
+            let token = token.ok().map_err(|_| E_INVALIDARG)?.clone();
+            let voice = Voice::new(&token).ok_or(E_FAIL)?;
+            *self.token.lock().unwrap_or_else(PoisonError::into_inner) = Some(token);
+            *self.voice.lock().unwrap_or_else(PoisonError::into_inner) = Some(voice);
+            Ok(())
+        })
     }
 
     fn GetObjectToken(&self) -> Result<ISpObjectToken> {
@@ -479,24 +481,26 @@ impl ISpTTSEngine_Impl for Driver_Impl {
         fragments: *const SPVTEXTFRAG,
         site: Ref<ISpTTSEngineSite>,
     ) -> Result<()> {
-        let mut voice = self.voice.lock().unwrap_or_else(PoisonError::into_inner);
-        // A changed settings.json or user dictionary: the engine is made
-        // again; the old one stays when that fails.
-        if let Some(current) = voice.as_ref()
-            && current.outdated()
-            && let Some(reloaded) = self.token().and_then(|token| Voice::new(&token))
-        {
-            *voice = Some(reloaded);
-        }
-        let voice = voice.as_mut().ok_or(E_FAIL)?;
-        let site = site.ok().map_err(|_| E_INVALIDARG)?;
-        if fragments.is_null() {
-            return Err(E_INVALIDARG.into());
-        }
+        caught(|| {
+            let mut voice = self.voice.lock().unwrap_or_else(PoisonError::into_inner);
+            // A changed settings.json or user dictionary: the engine is made
+            // again; the old one stays when that fails.
+            if let Some(current) = voice.as_ref()
+                && current.outdated()
+                && let Some(reloaded) = self.token().and_then(|token| Voice::new(&token))
+            {
+                *voice = Some(reloaded);
+            }
+            let voice = voice.as_mut().ok_or(E_FAIL)?;
+            let site = site.ok().map_err(|_| E_INVALIDARG)?;
+            if fragments.is_null() {
+                return Err(E_INVALIDARG.into());
+            }
 
-        // SAFETY: SAPI hands a valid fragment list.
-        let runs = unsafe { runs_of(fragments) };
-        voice.speak(&runs, site)
+            // SAFETY: SAPI hands a valid fragment list.
+            let runs = unsafe { runs_of(fragments) };
+            voice.speak(&runs, site)
+        })
     }
 
     fn GetOutputFormat(
@@ -553,6 +557,15 @@ impl IClassFactory_Impl for Factory_Impl {
     fn LockServer(&self, _lock: BOOL) -> Result<()> {
         Ok(())
     }
+}
+
+/// Runs a method of a COM interface that reaches the engine (loading a voice,
+/// speaking); a panic is `E_FAIL`, never an unwind into the host. A panic
+/// cannot unwind out of the `extern "system"` functions COM calls: the
+/// process would abort, and with it NVDA or Narrator (2026-12-02, I-14: the
+/// library's own entry points had this guard, the voice's methods did not).
+fn caught<T>(method: impl FnOnce() -> Result<T>) -> Result<T> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(method)).unwrap_or_else(|_| Err(E_FAIL.into()))
 }
 
 /// Runs an entry point of the library; a panic is a failure, never an unwind

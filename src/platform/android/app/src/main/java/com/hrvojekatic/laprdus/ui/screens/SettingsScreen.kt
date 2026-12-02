@@ -225,6 +225,11 @@ private fun VoiceSection(
     // it (Josip, Slovenian) is spoken for by the default voice
     val spokenLanguage = followedLanguage ?: uiState.language
     val standIn = uiState.availableVoices.find { it.id == VoiceInfo.STAND_IN_ID }
+    val stoodIn = selectedVoice?.let { voice ->
+        stringResource(
+            R.string.voice_stood_in, voice.displayName, standIn?.nameIn(spokenLanguage) ?: VoiceInfo.STAND_IN_ID,
+        )
+    }
     val multiplier = remember(locale) { { value: Float -> SettingFormat.multiplier(value, locale) } }
 
     SettingsSection(stringResource(R.string.category_voice)) {
@@ -233,10 +238,7 @@ private fun VoiceSection(
             summary = when {
                 selectedVoice == null -> stringResource(R.string.select_voice)
                 selectedVoice.speaks(spokenLanguage) -> selectedVoice.nameIn(spokenLanguage)
-                else -> stringResource(
-                    R.string.voice_stood_in, selectedVoice.displayName,
-                    standIn?.nameIn(spokenLanguage) ?: VoiceInfo.STAND_IN_ID,
-                )
+                else -> stoodIn.orEmpty()
             },
             onClick = { voiceDialog = true },
             modifier = Modifier.testTag(SettingsTags.VOICE),
@@ -367,8 +369,12 @@ private fun VoiceSection(
     }
 
     if (voiceDialog) {
-        val options = uiState.availableVoices.filter { it.speaks(spokenLanguage) }.map { voice ->
-            ChoiceOption(voice.id, voice.nameIn(spokenLanguage), voiceDescription(voice))
+        // The saved voice is listed even where it does not speak the
+        // language, so that the dialog shows it chosen (an earlier version
+        // may have saved Josip with Slovenian)
+        val options = VoiceInfo.listedIn(uiState.availableVoices, spokenLanguage, selectedVoice?.id).map { voice ->
+            val title = if (voice.speaks(spokenLanguage)) voice.nameIn(spokenLanguage) else stoodIn.orEmpty()
+            ChoiceOption(voice.id, title, voiceDescription(voice))
         }
         ChoiceDialog(
             title = stringResource(R.string.voice_label),

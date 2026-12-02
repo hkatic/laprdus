@@ -70,7 +70,8 @@ _LANGUAGE_ALIASES = {
 # accepts the old ones, but NVDA's voice combo compares the saved id with
 # the keys of availableVoices, so the driver normalizes them. Vlado was
 # removed on 2026-12-01: a saved Vlado is Josip (NVDA's voice dictionary of
-# Vlado, laprdus-Vlado.dic, is not Josip's and is no longer used).
+# Vlado, laprdus-Vlado.dic, becomes Josip's where he has none:
+# _OLD_VOICE_NAMES).
 LEGACY_VOICE_IDS = {
     "vlado": "josip",
     "djed": "djedo",
@@ -81,6 +82,136 @@ LEGACY_VOICE_IDS = {
     "pevac": "solunac",
     "solist": "sarajevo_bembasa",
 }
+
+
+# Voices that were removed, and whose voice dictionary goes to the voice
+# that replaced them only where that voice has none of its own
+_REMOVED_VOICE_IDS = ("vlado",)
+
+# The names the Laprdus voices had in NVDA before 2026-12-01, with the voice
+# each named (its id now; "vlado" for Vlado). NVDA names a voice dictionary
+# after the voice's name (speechDicts/voiceDicts.v1/laprdus/laprdus-<name>.dic),
+# and the names changed: 1.0's "Laprdus Josip (Croatian)" is "Josip", and
+# since 2026-12-01 a formant voice has a name in each language (Stojan is
+# Krešimir in Croatian, Zvonko is Boštjan in Slovenian). The entries a user
+# wrote for a voice under an old name are copied once to the files of its
+# names now (_copy_old_voice_dictionaries; until 2026-12-02 they silently
+# stopped applying). Kept for this copy alone, as LEGACY_VOICE_IDS keeps the
+# old ids; the names are those of the voice registry's history
+# (src/core/voice_registry.cpp until November 2026, src/common/voice.rs),
+# which the driver showed as they were. The names of the presets since
+# 2026-10-16 and of Josip, Detence, Baba and Đedo in the languages they speak
+# have not changed.
+_OLD_VOICE_NAMES = (
+    # 1.0 (February 2026)
+    ("Laprdus Josip (Croatian)", "josip"),
+    ("Laprdus Vlado (Serbian)", "vlado"),
+    ("Laprdus Detence (Croatian)", "detence"),
+    ("Laprdus Baba (Croatian)", "baba"),
+    ("Laprdus Djedo (Serbian)", "djedo"),
+    # 2026-02-08 to 2026-10-16
+    ("Laprdus Đedo (Serbian)", "djedo"),
+    ("Laprdus Zvonko (Croatian)", "zvonko"),
+    ("Laprdus Stojan (Serbian)", "stojan"),
+    ("Laprdus Mirsad (Bosnian)", "mirsad"),
+    ("Laprdus Zvonko Orguljaš (Croatian)", "orguljas"),
+    ("Laprdus Klapa Zvonko (Croatian)", "dalmacija_klapa"),
+    ("Laprdus Stojan Trubač (Serbian)", "trubac"),
+    ("Laprdus Stojan Harmonikaš (Serbian)", "harmonikas"),
+    ("Laprdus Mirsad Sevdalija (Bosnian)", "sevdalija"),
+    ("Laprdus Mirsad Sazlija (Bosnian)", "sazlija"),
+    ("Laprdus Zvonko Pjevač (Croatian)", "lika_velebit"),
+    ("Laprdus Stojan Pevač (Serbian)", "solunac"),
+    ("Laprdus Mirsad Solist (Bosnian)", "sarajevo_bembasa"),
+    ("Laprdus Zvonko Bećarac (Croatian)", "becarac"),
+    # 2026-10-16 to 2026-12-01: one name in every language
+    ("Vlado", "vlado"),
+    ("Zvonko", "zvonko"),
+    ("Stojan", "stojan"),
+    ("Mirsad", "mirsad"),
+)
+
+# The key of NVDA's configuration that says the old voice dictionaries were
+# copied (not a setting: NVDA keeps a key it does not know)
+_VOICE_DICTIONARIES_KEY = "voiceDictionariesCopied"
+
+
+def _copy_old_voice_dictionaries(folder, names_of, file_name):
+    """Copy the voice dictionaries of the old names (_OLD_VOICE_NAMES) in
+    `folder` to the files of the voices' names now where those are missing.
+
+    names_of(voice_id) gives a voice's names now, file_name(name) the file of
+    a name. For each missing file, a dictionary of the voice itself wins over
+    one of a voice it replaced (Vlado's for Josip), then the newest. Nothing
+    is overwritten or removed: the old file stays. Returns the (source,
+    target) paths copied."""
+    import shutil
+
+    candidates = {}
+    for old_name, old_id in _OLD_VOICE_NAMES:
+        source = _os.path.join(folder, file_name(old_name))
+        if not _os.path.isfile(source):
+            continue
+        try:
+            modified = _os.path.getmtime(source)
+        except OSError:
+            continue
+        voice_id = _normalize_voice_id(old_id)
+        replaced = old_id in _REMOVED_VOICE_IDS
+        for name in names_of(voice_id):
+            target = _os.path.join(folder, file_name(name))
+            if _os.path.normcase(target) != _os.path.normcase(source):
+                candidates.setdefault(target, []).append((replaced, -modified, source))
+    copied = []
+    for target in sorted(candidates):
+        if _os.path.exists(target):
+            continue
+        source = min(candidates[target])[2]
+        try:
+            shutil.copyfile(source, target)
+        except (IOError, OSError):
+            log.debugWarning("LaprdusTTS: could not copy %s to %s" % (source, target), exc_info=True)
+            continue
+        copied.append((source, target))
+    return copied
+
+
+def _voice_dictionaries_folder(synth_name):
+    """NVDA's folder of this synthesizer's voice dictionaries: WritePaths
+    (NVDA 2023.2 and later), dictFormatUpgrade.voiceDictsPath (earlier), or
+    the configuration folder's speechDicts\\voiceDicts.v1."""
+    base = None
+    try:
+        from NVDAState import WritePaths
+        base = WritePaths.voiceDictsDir
+    except Exception:
+        pass
+    if not base:
+        try:
+            from speechDictHandler import dictFormatUpgrade
+            base = dictFormatUpgrade.voiceDictsPath
+        except Exception:
+            pass
+    if not base:
+        import globalVars
+        base = _os.path.join(globalVars.appArgs.configPath, "speechDicts", "voiceDicts.v1")
+    return _os.path.join(base, synth_name)
+
+
+def _voice_dictionary_file_name(synth_name, voice_name):
+    """The file name NVDA gives a voice's dictionary: "laprdus-Krešimir.dic"
+    (speechDictHandler.dictFormatUpgrade.createVoiceDictFileName)."""
+    try:
+        from speechDictHandler import dictFormatUpgrade
+        return dictFormatUpgrade.createVoiceDictFileName(synth_name, voice_name)
+    except Exception:
+        pass
+    try:
+        import api
+        voice_name = api.filterFileName(voice_name)
+    except Exception:
+        pass
+    return "%s-%s.dic" % (synth_name, voice_name)
 
 
 def _default_voice():
@@ -696,6 +827,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
         # Start background speech thread
         self._startSpeakThread()
+
+        # Before NVDA loads the voice's dictionary (initSettings and
+        # loadSettings come after __init__)
+        self._copyOldVoiceDictionaries()
 
         log.debug("LaprdusTTS: Initialized successfully")
 
@@ -1836,8 +1971,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             # the settings ring and NVDA's voice dictionary
             self._changeVoice(DEFAULT_VOICE)
         else:
-            # The same voice, named in the new language
+            # The same voice, named in the new language, and its dictionary
+            # in NVDA, which NVDA names after the name
             self._updateSettingsRing()
+            self._reloadVoiceDictionary()
         self._afterGui(self._refreshVoicePanels)
         self._afterGui(self._keepSavedVoiceValid)
 
@@ -1855,7 +1992,14 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             log.info("LaprdusTTS: voice %s does not speak %s, using %s" % (self._voice, self._language, DEFAULT_VOICE))
             self._changeVoice(DEFAULT_VOICE)
             self._keepSavedVoiceValid()
+        else:
+            # NVDA loaded the voice's dictionary when it set the voice, under
+            # the voice's name in the language of that moment: the saved
+            # language comes after the voice (Stojan saved with Serbian was
+            # loaded as Krešimir)
+            self._reloadVoiceDictionary()
         self._seedSettingsOnce()
+        self._markVoiceDictionariesCopied()
         self._afterGui(self._refreshVoicePanels)
 
     def initSettings(self):
@@ -1864,6 +2008,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         settings of _SETTINGS_FROM_FILE taken from settings.json once."""
         super(SynthDriver, self).initSettings()
         self._seedSettingsOnce()
+        self._markVoiceDictionariesCopied()
 
     def _readSettingsFile(self):
         """The shared settings.json as a dict, read as the engine reads it
@@ -1943,6 +2088,68 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                 section[_SEEDED_KEY] = " ".join(sorted(taken))
             except Exception:
                 log.debugWarning("LaprdusTTS: could not save which settings were taken", exc_info=True)
+
+    def _copyOldVoiceDictionaries(self):
+        """Copy the user's NVDA voice dictionaries of the voices' old names
+        to the files of their names now (_copy_old_voice_dictionaries), once:
+        _markVoiceDictionariesCopied records it in NVDA's configuration when
+        the settings are loaded. Not in secure mode (NVDA writes no files
+        there). Nothing here may stop the driver from loading."""
+        self._voiceDictionariesChecked = False
+        if _secure_mode():
+            return
+        try:
+            import config
+
+            if config.conf["speech"][self.name].get(_VOICE_DICTIONARIES_KEY):
+                return
+        except Exception:
+            pass
+        try:
+            folder = _voice_dictionaries_folder(self.name)
+            if _os.path.isdir(folder):
+                def names_of(voice_id):
+                    names = set()
+                    for language in LANGUAGES:
+                        name = self._laprdus.get_voice_name(voice_id, language)
+                        if name:
+                            names.add(name)
+                    return sorted(names)
+
+                def file_name(voice_name):
+                    return _voice_dictionary_file_name(self.name, voice_name)
+
+                for source, target in _copy_old_voice_dictionaries(folder, names_of, file_name):
+                    log.info("LaprdusTTS: voice dictionary %s copied to %s"
+                             % (_os.path.basename(source), _os.path.basename(target)))
+            self._voiceDictionariesChecked = True
+        except Exception:
+            log.debugWarning("LaprdusTTS: could not copy the old voice dictionaries", exc_info=True)
+
+    def _markVoiceDictionariesCopied(self):
+        """Record in NVDA's configuration that the old voice dictionaries
+        were copied, so that a dictionary written later under a name that is
+        also an old one ("Zvonko") is not copied to the other names."""
+        if not getattr(self, "_voiceDictionariesChecked", False):
+            return
+        try:
+            import config
+
+            config.conf["speech"][self.name][_VOICE_DICTIONARIES_KEY] = "1"
+            self._voiceDictionariesChecked = False
+        except Exception:
+            log.debugWarning("LaprdusTTS: could not record the voice dictionaries' copy", exc_info=True)
+
+    def _reloadVoiceDictionary(self):
+        """Load NVDA's voice dictionary of the voice's name now
+        (speechDictHandler.loadVoiceDict, as synthDriverHandler.changeVoice
+        does): the name, and with it the file, follows the language."""
+        try:
+            import speechDictHandler
+
+            speechDictHandler.loadVoiceDict(self)
+        except Exception:
+            log.debugWarning("LaprdusTTS: could not load the voice dictionary", exc_info=True)
 
     def _changeVoice(self, voice_id):
         """Switch the voice as NVDA does (synthDriverHandler.changeVoice): the

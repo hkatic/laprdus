@@ -475,7 +475,7 @@ LAPRDUS_API const char* LAPRDUS_CALL laprdus_get_voice_name(
 
 /**
  * Whether a voice speaks a language. The formant voices and the singing
- * presets speak every language; Josip, Vlado, Detence, Baba and Đedo speak
+ * presets speak every language; Josip, Detence, Baba and Đedo speak
  * Croatian, Serbian and Bosnian.
  * @param voice_id Voice ID (ids of earlier versions are accepted).
  * @param language Language tag or name, as laprdus_set_language() takes it.

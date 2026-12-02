@@ -15,6 +15,66 @@ None.
 
 ## Fixed, waiting for confirmation
 
+### I-10 Android: the app and the speech service crashed at every start
+
+- **Where:** Android, build 42 (since 6a2a7b1 of 2026-12-01; never released)
+- **Reported:** the maintainer, 2026-12-02 ("crashes the app and makes it totally useless")
+- **Was:** the app closed as it started, and so did the speech service whenever TalkBack connected to it, also on the lock screen. The log: `NoSuchMethodError: no non-static method "Lcom/hrvojekatic/laprdus/tts/VoiceInfo;.<init>(…FLjava/lang/String;Z)V"` from `nativeGetVoiceInfo`.
+- **Cause:** `VoiceInfo` got a ninth constructor parameter (`names`), and the JNI library still called the constructor with eight. Kotlin makes no shorter constructor for a parameter with a default. The call left the exception pending, and Kotlin threw it from `getAllVoices()`. A `NoSuchMethodError` is an `Error`, which `catch (Exception)` does not catch, so it ended the process. Vlado's removal was not the cause. Nothing caught it: the JVM unit tests never load the native library, and the instrumented tests of that round were compiled but never run on a phone.
+- **Now:**
+  - `nativeGetVoiceInfo` passes the names as a `Map` to the full constructor (`VOICE_INFO_CONSTRUCTOR`), so `nativeGetVoiceNames` is gone.
+  - A JNI call that fails logs its exception, clears it and returns its failure value.
+  - `JniContractTest` (a unit test, run in CI) checks the constructor, the sink method and every native method against `lib.rs`. It fails on the old signature.
+  - Checked on the S22 with the settings build 42 had saved (Slovenian, Force language, volume boost, user dictionaries):
+    - the app, the settings screen and the voice dialog work;
+    - TalkBack speaks through Laprdus, and the service returns 64 voices;
+    - the crash log stays empty;
+    - all 82 instrumented tests pass, and they leave the phone's settings as they were.
+  - Two instrumented tests of 2026-12-01 failed on their first run on the phone, and are fixed:
+    - `aSlovenianUserEntryAppliesInSlovenianOnly` did not switch "Force language" off;
+    - `everySlider_reachesTalkBackWithItsName` still counted 13 sliders, without bass and treble.
+- **Fixed in:** (this round's Android commit)
+- **To confirm:** the maintainer, on the phone: the app, its settings, and TalkBack through Laprdus, also on the lock screen after a reboot
+
+### I-11 The voice list showed no choice for a saved voice that does not speak the language
+
+- **Where:** the Apple app (Settings, Voice) and Android's voice dialog
+- **Found:** 2026-12-02, in the check of every platform after I-10
+- **Was:** with Josip saved and Slovenian chosen (an earlier version could save that pair), Apple's picker had no voice selected and Android's dialog had no voice checked. Android's voice row already said "Josip (in this language: Boštjan)".
+- **Now:** the saved voice is listed as "Josip (in this language: Boštjan)" and is shown as the choice, on both (`VoiceCatalog.pickerVoices(for:saved:)`, `VoiceInfo.listedIn()`)
+- **Fixed in:** (this round's Android and Apple commits)
+- **To confirm:** the maintainer, on the Mac or the iPhone and on Android: with Josip and Slovenian, the voice list shows Josip chosen
+
+### I-12 A SAPI5 voice chosen in 1.0 was not carried over
+
+- **Where:** the SAPI5 installer and the NVDA add-on's install tasks
+- **Found:** 2026-12-02, in the check of every platform after I-10
+- **Was:** the upgrade moved Windows' default voice and NVDA's SAPI5 voice only off the four language tokens of October and November 2026. Version 1.0's tokens (`LaprdusJosip`, `LaprdusVlado`, `LaprdusDetence`, `LaprdusBaba`, `LaprdusDjedo`) and the per-voice tokens of the betas until 2026-10-16 were removed without a replacement, so Windows and NVDA fell back to another voice, possibly an English one.
+- **Now:** all 23 old keys move to the same voice in the language it spoke (`OLD_TOKENS` in `tokens.rs`): `LaprdusJosip` to `Laprdus_101_hr_josip`, `LaprdusVlado` to `Laprdus_201_sr_josip`. A test of `tokens.rs` checks that every target exists, and that the installer's `MoveDefaultVoice` and the add-on's `_OLD_SAPI5_TOKENS` carry the same pairs.
+- **Fixed in:** (this round's SAPI5 commit)
+- **To confirm:** the maintainer, on Windows. With version 1.0 installed, choose Laprdus Josip (Croatian) as Windows' default voice and as NVDA's SAPI5 voice, then install this version. Both must be Laprdus Josip - Croatian.
+
+### I-13 NVDA voice dictionaries stopped applying after the voices were renamed
+
+- **Where:** the NVDA add-on
+- **Found:** 2026-12-02, in the check of every platform after I-10
+- **Was:** NVDA names a voice dictionary after the voice's name, and the names changed. 1.0's "Laprdus Josip (Croatian)" is now "Josip", and since 2026-12-01 Stojan is Krešimir in Croatian. A user's entries written under an old name were no longer applied. And because NVDA sets the voice before the language, a voice saved with another language than NVDA's own started with the dictionary of its name in the wrong language. A change of language that kept the voice left the old dictionary loaded.
+- **Now:**
+  - At its first start, the driver copies the dictionary of every old name to the files of the voice's names now, where those are missing (`_OLD_VOICE_NAMES`, collected from the voice registry's history). It never overwrites or removes a file, and Vlado's dictionary goes to Josip only where he has none.
+  - The driver loads the dictionary of the name now at the end of `loadSettings` and after a change of language.
+  - Tests: `tests/nvda/test_voice_dictionaries.py`, and `test_voice_dictionaries_follow_the_names` of `test_driver.py`. The latter also ran on the Mac against the C API library.
+- **Fixed in:** (this round's NVDA commit)
+- **To confirm:** the maintainer, in NVDA. Give `laprdus-Stojan.dic` an entry (Stojan's voice dictionary under 2.0 betas before 2026-12-01), install the add-on and choose Croatian: the entry applies with Krešimir, and with Stojan in Serbian.
+
+### I-14 The SAPI5 voice's methods had no panic guard
+
+- **Where:** the SAPI5 driver (`SetObjectToken`, `Speak`)
+- **Found:** 2026-12-02, in the check of every platform after I-10. No panic is known.
+- **Was:** the library's entry points caught a panic, but the methods SAPI calls on a voice did not. A panic there would have aborted NVDA or Narrator, against the rule that nothing the engine does may take a screen reader down.
+- **Now:** both run through `caught()`, and a panic is `E_FAIL`
+- **Fixed in:** (this round's SAPI5 commit)
+- **To confirm:** nothing to hear. The SAPI5 driver tests pass on Windows (CI).
+
 ### I-9 The add-on's install tasks never touched NVDA's configuration
 
 - **Where:** the NVDA add-on, `installTasks.py`, every NVDA version

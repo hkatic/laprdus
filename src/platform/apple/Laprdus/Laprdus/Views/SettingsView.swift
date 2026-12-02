@@ -34,6 +34,18 @@ struct SettingsView: View {
         Language.language(matching: settings.language) ?? Language.croatian
     }
 
+    /// A voice's name in the picker: its name in the language spoken, or for
+    /// a saved voice that does not speak it, "Josip (in this language:
+    /// Boštjan)", as on Android.
+    private func pickerName(of voice: Voice) -> String {
+        if voice.speaks(spokenLanguage) {
+            return voice.name(in: spokenLanguage)
+        }
+        let standIn = VoiceCatalog.voice(withID: VoiceCatalog.defaultVoiceID)?.name(in: spokenLanguage)
+            ?? VoiceCatalog.defaultVoiceID
+        return String(localized: "\(voice.displayName) (in this language: \(standIn))")
+    }
+
     /// The language picker binds to the persisted language the same way;
     /// selectLanguage persists only on success.
     private var selectedLanguage: Binding<String> {
@@ -79,17 +91,19 @@ struct SettingsView: View {
 
     private var voiceSection: some View {
         Section("Voice") {
-            // The voices of the chosen language, under their names in it
+            // The voices of the chosen language, under their names in it, and
+            // the saved voice where it does not speak it (with the voice that
+            // speaks for it), so that the picker shows the choice
             Picker(selection: selectedVoice) {
-                ForEach(VoiceCatalog.voices(for: spokenLanguage)) { voice in
+                ForEach(VoiceCatalog.pickerVoices(for: spokenLanguage, saved: settings.defaultVoice)) { voice in
                     VStack(alignment: .leading) {
-                        Text(voice.name(in: spokenLanguage))
+                        Text(pickerName(of: voice))
                         Text(voice.localizedDetails)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(voice.name(in: spokenLanguage)), \(voice.localizedDetails)")
+                    .accessibilityLabel("\(pickerName(of: voice)), \(voice.localizedDetails)")
                     .tag(voice.id)
                 }
             } label: {

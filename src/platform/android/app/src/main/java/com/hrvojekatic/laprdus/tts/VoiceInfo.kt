@@ -29,6 +29,14 @@ package com.hrvojekatic.laprdus.tts
  * @property isFormant Whether the voice is synthesized by rule (no data file)
  * @property names The voice's names by the short code of each language it
  *   speaks ("hr" to "Krešimir"); empty: every language, under [displayName]
+ *
+ * The native library builds it with this primary constructor, every
+ * parameter in this order (`VOICE_INFO_CONSTRUCTOR` in
+ * `src/platform/android/native/src/lib.rs`; Kotlin makes no shorter
+ * constructor for the parameters with defaults). A parameter added here must
+ * be added there: `JniContractTest` checks the two. On 2026-12-02 [names] was
+ * added here alone, and the app and the speech service crashed at every
+ * start (I-10).
  */
 data class VoiceInfo(
     val id: String,
@@ -110,6 +118,15 @@ data class VoiceInfo(
          * language: the default voice, which speaks every language.
          */
         const val STAND_IN_ID = "zvonko"
+
+        /**
+         * The voices a voice list shows for a language: those that speak it,
+         * in the engine's order, and the chosen voice ([selectedId]) also
+         * where it does not (Josip with Slovenian, saved by an earlier
+         * version), so that the list shows the choice.
+         */
+        fun listedIn(voices: List<VoiceInfo>, language: String, selectedId: String?): List<VoiceInfo> =
+            voices.filter { it.speaks(language) || it.id == selectedId }
 
         /** Speed and pitch range of the recorded voices. */
         val RECORDED_RANGE = 0.5f..2.0f

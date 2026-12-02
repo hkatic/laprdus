@@ -6,6 +6,20 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Fixes of 2026-12-02
+
+The maintainer's report of 2026-12-02: the Android app crashed at every start after "Voices by language" (I-10). The fix was to be checked on the phone with the old settings, through the Direct Boot migration, and the upgrade from earlier betas and 1.0 checked on every platform. That check found I-11 to I-14. Everything goes on `beta`, then into `dev` and `lang-pl`. In order:
+
+1. [x] Android: the crash at every start (I-10), the saved voice in the voice dialog (I-11), `JniContractTest`, and two instrumented tests that had never run
+2. [x] Apple: the saved voice in the voice picker (I-11)
+3. [x] SAPI5: the tokens of 1.0 and of the betas (I-12), the voice's methods catch a panic (I-14)
+4. [x] NVDA: voice dictionaries follow the voices' names (I-13)
+5. [ ] Build 43 on the S22, the Mac and the iPhone; the Direct Boot start and the migration from credential-encrypted storage on the S22
+6. [ ] Merge `beta` into `dev` and `dev` into `lang-pl`
+
+Questions:
+- For the maintainer: the Windows parts (I-12, I-13, I-14) are tested by CI and by models of NVDA. The installer's `MoveDefaultVoice` and the add-on in a real NVDA are to be checked by hand (see "To confirm" in ISSUES.md).
+
 ## The second request of 2026-12-01
 
 The maintainer's request of 2026-12-01, after "Voices by language": fix the add-on's install tasks (I-9), remove Vlado, make Đedo of Josip, give every kind of dictionary a global file and one per language (user and bundled, chosen in every dictionary editor), and add bass and treble on every platform with more Laprdus settings in NVDA's voice settings. All of it goes on `beta` (2.0) by the maintainer's decision, although `beta` takes fixes only, then into `dev` and `lang-pl`. Decisions: a saved `vlado` is Josip; Đedo is derived from Josip (base pitch 0.75, Male, Senior) and stays native Serbian; the user's dictionaries win over the bundled ones (pronunciation: user language, user global, bundled language, bundled global); NVDA gets Bass, Treble, Volume boost, letter sounds, numbers as digits, the sentence, comma and newline pauses and the spelling speed as its own settings, taken once from `settings.json`; bass and treble 0-100, 50 leaves the sound exactly as it is, a shelf at 200 Hz and at 4 kHz from -12 to +12 dB. In order:
@@ -29,7 +43,7 @@ The maintainer's request of 2026-12-01, after "Voices by language": fix the add-
 17. [x] Bass and treble: Apple: 3131a3c (built by CI only)
 18. [x] Bass and treble and the NVDA settings: documents: 98f7c84
 19. [x] The full local rebuild (2026-12-01): `cargo xtask data`, `windows`, `windows-legacy`; `cargo test --release --workspace` (20 suites, every one passed) and `cargo fmt --check`; the NVDA add-on and the SAPI5 installer; every Python test of `tests/nvda` and `tests/windows` with a 64-bit Python (the SAPI5 driver test on x64 and on the legacy x64 driver, the legacy imports, the installer's languages); the Android unit tests, lint, the debug APK and the instrumented tests compiled. The old/new comparison against the library of 7aa979f (frozen corpus and hooks): every rendering the same but those of Vlado (now Josip) and of Đedo (now made of Josip). Not done: the APK on the phone; the Apple app (CI); Linux (CI)
-20. [x] Merge `beta` into `dev` (526c55d), and `dev` into `lang-pl`. The first merge into `lang-pl`, of "Voices by language": 9608c5b (Polish strings a354278, TODO 681cac0; 18 voices in hr, sr and bs, 13 in sl and pl, 80 system voices; only Josip in Slovenian changed). The second, of this round: 29d82c8 (41 files in conflict, resolved), Polish strings and the tests that counted four languages ee2c206: 17 voices in hr, sr and bs, 13 in sl and pl, 77 system voices; the old/new comparison against `lang-pl` at 681cac0 shows only Vlado (now Josip) and Đedo (now made of Josip) changed (step 20 of "Polish" below)
+20. [x] Merge `beta` into `dev` (526c55d) and `dev` into `lang-pl`: first "Voices by language" (9608c5b, Polish strings a354278), then this round (29d82c8, Polish strings ee2c206); 17 voices in hr, sr and bs, 13 in sl and pl, 77 system voices on `lang-pl`. The old/new comparisons on `lang-pl`: the first changed only Josip in Slovenian (now Zvonko), the second only Vlado (now Josip) and Đedo (now made of Josip). The Polish texts of both are Claude's: a check by the Polish tester
 
 Questions:
 - For the maintainer: Đedo is now Josip's recordings: by ear, his pitch, his tempo and his s in hr, sr and bs.
