@@ -1720,39 +1720,81 @@ which listeners had: its verdict is a check, not the reason for the change.
 Test: `tests/formant.rs` `z_and_zh_are_not_heard_as_v` (z 3.5 dB and ž 2.5 dB
 or more over v above 2 kHz; each under its voiceless partner by 1 to 7 dB).
 
-### Bass and treble (1 December 2026)
+### Bass, midrange and treble (1 and 2 December 2026)
 
-At the maintainer's request every voice has two more settings next to the
-voice quality ones, `VoiceParams::bass` and `treble`, 0-100 with 50 the sound
-exactly as it is (no filter runs, so the defaults are the output before them
-sample for sample). They are tone controls, not a model of the voice: a low
-shelf at `BASS_SHELF_HZ` 200 Hz and a high shelf at `TREBLE_SHELF_HZ` 4 kHz,
-the second-order shelves of the Audio EQ Cookbook with slope 1 (half the gain
-at the corner frequency), from -12 dB at 0 to +12 dB at 100, linear in dB
-(`TONE_SHELF_DB`, `tone_db()` in `src/common/params.rs`), on the whole output
-(`shape_tone()` in `src/common/audio/tone.rs`). The voice's own low shelf of
+At the maintainer's request every voice has three more settings next to the
+voice quality ones, `VoiceParams::bass`, `mid` and `treble`, 0-100 with 50
+the sound exactly as it is (no filter runs, so the defaults are the output
+before them sample for sample: the 68,207 renderings of
+`tools/golden/golden.py` are those of the engine before the midrange). Bass
+and treble came on 1 December; a user then asked to adjust the middle
+frequencies too, and the midrange followed on 2 December. They are tone
+controls, not a model of the voice: a low shelf at `BASS_SHELF_HZ` 200 Hz
+and a high shelf at `TREBLE_SHELF_HZ` 4 kHz, the second-order shelves of the
+Audio EQ Cookbook with slope 1 (half the gain at the corner frequency), and
+between them a peak at `MID_PEAK_HZ` 1 kHz, the Cookbook's peakingEQ
+(`Section::peaking()` in `src/common/audio/boost.rs`), `MID_BANDWIDTH_OCTAVES`
+2 octaves wide, so half its gain falls at 500 Hz and 2 kHz; 1 kHz lies
+geometrically between the corners of the two shelves (√(200 × 4000) ≈ 894
+Hz), so the three bands meet without a gap. Each runs from -12 dB at 0 to
++12 dB at 100, linear in dB (`TONE_SHELF_DB`, `tone_db()` in
+`src/common/params.rs`), on the whole output (`shape_tone(wave, fs, bass,
+mid, treble)` in `src/common/audio/tone.rs`). The voice's own low shelf of
 the reference balance (`VoiceQuality::bass_db`, 7 dB from 230 Hz down on the
 voicing) stays as it is; the bass setting acts on top of it, on everything.
+The names: Bass, Midrange, Treble; "Niski tonovi", "Srednji tonovi",
+"Visoki tonovi" in Croatian and Serbian; "Nizki toni", "Srednji toni",
+"Visoki toni" in Slovenian.
 
 Order: after the brightness tilt, before the volume boost or the plain
-output's limiter, which holds what the shelves raise, so a raised shelf is
+output's limiter, which holds what the filters raise, so a raised band is
 limited, never clipped. The recorded voices apply them after the hiss hold
 of their plain output (which holds the sibilants against the vowels and
 would take back most of a raised treble) and before the boost in boost mode.
 Josip's sibilants reach full scale in the recordings, so a raised treble on
 them can only be held by the limiter: +4 dB above 5 kHz at 100 in a sentence
 full of them, +8 dB in one without; the formant voices' sibilants lie about
-15 dB under their vowels and have the room. As with the hiss limiter, a
-filter fed exact zeros is settled (`Section::settle()`).
+15 dB under their vowels and have the room. A raised midrange lifts the
+vowels, the loudest part of speech, and at full volume the limiter, whose
+gain moves from syllable to syllable, takes the whole syllable down with
+them: Zvonko at midrange 100 measured only +4.4 dB in the middle band. 12 dB
+under full volume the limiter leaves every band alone. As with the hiss limiter, a filter fed
+exact zeros is settled (`Section::settle()`).
 
-Tests: `tests/formant.rs` `bass_and_treble_shape_every_voice_and_50_leaves_it_alone`
-(Zvonko and a singing preset) and `tests/recorded.rs`
-`bass_and_treble_shape_the_recorded_voices` (Josip): 50 and 50 give the same
-samples; at 0 and 100 the band 40-150 Hz and the band 5-10 kHz move by their
-shelf's gain within 4 dB, measured against the band 500-1500 Hz because the
-limiter takes a raised shelf down with everything else; the peak stays under
-the renderer's knee. The unit tests of `audio/tone.rs` check ±12 dB, half
-the gain at the corners and the bands left alone.
+Tests: `tests/formant.rs`
+`bass_midrange_and_treble_shape_every_voice_and_50_leaves_it_alone` (Zvonko
+and a singing preset) and `tests/recorded.rs`
+`bass_midrange_and_treble_shape_the_recorded_voices` (Josip), both through
+`check_tone()`: 50, 50 and 50 give the same samples; at full volume, with
+all three at 100 and with the midrange or the two shelves at 100, the peak
+stays under the renderer's knee; then, at a volume of 0.25, the band 40-150
+Hz, the band 800-1250 Hz and the band 5-10 kHz each move by their setting's
+gain within 4 dB, for each setting at 0 and at 100 alone and for 0, 100, 0.
+Measured: each band 9.0-11.6 dB at 0 and 100, the other two bands moving
+less than 1 dB; Josip's lowest band reaches -9.0 dB at 0, 100, 0, because it
+reaches up to the bass shelf's corner, where the raised midrange already
+adds. The unit tests of `audio/tone.rs` check ±12 dB, half the gain at the
+corners of the shelves, ±12 dB at 1 kHz and about ±6 dB at 500 Hz and 2 kHz
+for the midrange, and the bands left alone (60 Hz and 9 kHz for the
+midrange).
+
+### The slider scale (2 December 2026)
+
+Every settings screen shows a slider as a percentage, and a screen reader is
+told the same (the maintainer's request): the rate, the pitch and the
+acceleration are positions of 0-100 %, 50 % their normal 1.0, 0 % and 100 %
+the ends of the range. `params::slider_value(position, min, max)` is
+`min^((50 - p)/50)` below 50 and `max^((p - 50)/50)` from 50, and
+`slider_position()` is its inverse: geometric on each half, so that equal
+steps are equal ratios, as the ear hears rate and pitch. On a formant voice
+(0.25x-4.0x) 25 % is 0.5x, 75 % is 2.0x, a step of 5 % is ×1.149, and a rate
+of 1.5x lies at 64.6 %; the recorded voices' 0.5x-2.0x and the acceleration's
+0.5x-3.0x have their own ends with the same middle. The settings stay
+multipliers in `settings.json`, the Android DataStore and the Apple
+UserDefaults, and the command-line program takes multipliers. The Windows
+Configurator calls the two functions; Android (`SettingFormat.value()` /
+`position()`) and Apple (`VoiceCatalog.sliderValue()` / `sliderPosition()`)
+mirror them with the same test values.
 
 ## 4. Text to sounds (`src/common/text/frontend/`, `src/common/languages/{hr,sr,bs}/`)
 

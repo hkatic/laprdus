@@ -32,7 +32,8 @@ In short: modern synthesizers offer quality at the cost of resources; Laprdus of
 
 - Croatian, Serbian, Bosnian and Slovenian speech synthesis (Latin and Cyrillic scripts)
 - Seventeen voices (one recorded, three derived from it, three formant, ten singing presets): the formant and singing voices speak all four languages, the recorded and derived ones Croatian, Serbian and Bosnian
-- Adjustable speech rate, pitch, and volume; voice quality, bass and treble for every voice
+- Adjustable speech rate, pitch, and volume; voice quality, bass, midrange and treble for every voice
+- Every slider of the settings screens in percent, the same on screen and from the screen reader (50 % is normal)
 - Natural inflection based on punctuation
 - Number reading as words (up to centillions) or digit-by-digit
 - Configurable pause durations for punctuation marks
@@ -197,7 +198,7 @@ laprdus -l
 | `-V, --speech-volume` | Volume (0.0-1.0, default: 1.0) |
 | `-B, --volume-boost` | Louder speech through a peak limiter, for noisy places |
 | `--head-size`, `--breathiness`, `--roughness`, `--brightness` | Voice quality, 0-100 each (default: 50 = the voice as it is) |
-| `--bass`, `--treble` | Bass below 200 Hz and treble above 4 kHz, 0-100: -12 dB at 0, +12 dB at 100 (default: 50 = the sound as it is) |
+| `--bass`, `--mid`, `--treble` | Bass below 200 Hz, midrange around 1 kHz (500 Hz to 2 kHz) and treble above 4 kHz, 0-100: -12 dB at 0, +12 dB at 100 (default: 50 = the sound as it is) |
 | `-d, --numbers-digits` | Read numbers digit-by-digit |
 | `-c, --comma-pauses` | Comma pause duration in ms |
 | `-e, --period-pauses` | Period pause duration in ms |
@@ -206,16 +207,18 @@ laprdus -l
 | `-l, --list-voices` | List available voices with their native language |
 | `-h, --help` | Show help |
 
-### Inflection, acceleration, voice quality, bass and treble
+### Inflection, acceleration, voice quality, bass, midrange and treble
 
 Every voice has these settings, on every platform:
 
 - **Inflection** (0-100%, default 50%): how much the pitch moves. 0% is a monotone, 50% the melody measured on real speech, 100% twice that.
-- **Acceleration** (0.5x-3.0x, default 1.0x): multiplies the speech rate, so the top of the rate slider of your screen reader or app reaches a higher (or lower) rate. The setting shows the rate the top of the slider then reaches in words per minute (Zvonko speaks about 175 words per minute at the normal rate, so 2.0x acceleration takes the slider's top from 350 to 700 words per minute).
+- **Acceleration** (0.5x-3.0x, default 1.0x; on the settings screens 0-100 %, default 50 %): multiplies the speech rate, so the top of the rate slider of your screen reader or app reaches a higher (or lower) rate. The setting shows, after its percentage, the rate the top of the slider then reaches in words per minute (Zvonko speaks about 175 words per minute at the normal rate, so 2.0x acceleration takes the slider's top from 350 to 700 words per minute).
 - **Voice quality** (each 0-100, default 50 = the voice as it is), after the voice-parameter model of a classic formant synthesizer: **Head size** (the length of the vocal tract: 0 40 % longer with every formant x0.7, 100 30 % shorter with x1.4; every voice), **Breathiness** (from a pressed, hard voice without breath at 0 to a whisper at 100) and **Roughness** (the voice's jitter and shimmer from none, a perfectly steady voice, to eight times, above 50 also a rasp; both for Zvonko, Stojan, Mirsad and the singing presets) and **Brightness** (the tone from dull to sharp, a tilt of the whole sound, so 0 also softens s and š and takes the edge off a phone's speaker at full volume). The Windows Configurator has them behind the "Voice quality..." button, Android and the Apple app as sliders under the volume, the CLIs as `--head-size`, `--breathiness`, `--roughness`, `--brightness`. Under NVDA they are sliders of NVDA's own voice settings (the Configurator's values are for SAPI5).
-- **Bass** and **Treble** (each 0-100, default 50 = the sound exactly as it is): a shelf below 200 Hz and one above 4 kHz on the whole sound of every voice, from -12 dB at 0 to +12 dB at 100; a limiter holds what they raise, so nothing is clipped. In the Configurator's "Voice quality..." dialog, in NVDA's voice settings and in the CLI as `--bass`, `--treble`; the Android and Apple apps have them as well.
+- **Bass**, **Midrange** and **Treble** (each 0-100, default 50 = the sound exactly as it is): a shelf below 200 Hz, a peak around 1 kHz (500 Hz to 2 kHz) and a shelf above 4 kHz on the whole sound of every voice, each from -12 dB at 0 to +12 dB at 100; a limiter holds what they raise, so nothing is clipped. In the Configurator's "Voice quality..." dialog, in NVDA's voice settings and in the CLI as `--bass`, `--mid`, `--treble`; the Android and Apple apps have them as well. In Croatian and Serbian they are "Niski tonovi", "Srednji tonovi" and "Visoki tonovi", in Slovenian "Nizki toni", "Srednji toni" and "Visoki toni".
 
 The rate and pitch sliders of the formant voices also go further than those of the recorded voices: 0.25x to 4.0x instead of 0.5x to 2.0x.
+
+**Every slider in percent.** The settings screens (the Windows Configurator, Android, the Apple app) show every slider as a percentage, and the screen reader says the same percentage, never an internal value; only the pauses stay in milliseconds. For the rate, the pitch and the acceleration 50 % is the normal 1.0x, 0 % the lowest and 100 % the highest value, and every step changes the value by the same ratio: on a formant voice 25 % is 0.5x, 75 % 2.0x and 100 % 4.0x; on a recorded voice 0 % is 0.5x and 100 % 2.0x; the acceleration runs from 0.5x at 0 % to 3.0x at 100 %. The settings themselves are stored as before, so nothing you set is lost (a saved rate of 1.5x shows as 65 %), and the CLI and `settings.json` keep the multipliers.
 
 ## Configuration and Dictionaries
 
