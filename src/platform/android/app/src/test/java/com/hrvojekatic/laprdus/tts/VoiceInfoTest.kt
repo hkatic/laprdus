@@ -109,4 +109,21 @@ class VoiceInfoTest {
         assertEquals("sr", VoiceInfo("djedo", "Đedo", "sr-RS", "Male", "Senior", 0.75f, "josip").nativeLanguage)
         assertEquals("bs", VoiceInfo("mirsad", "Mirsad", "bs-BA", "Male", "Adult", 1.0f, null, true).nativeLanguage)
     }
+
+    @Test
+    fun `a voice list shows the chosen voice also where it does not speak the language`() {
+        val sl = mapOf("hr" to "Zvonko", "sr" to "Milorad", "bs" to "Senad", "sl" to "Boštjan")
+        val recorded = mapOf("hr" to "Josip", "sr" to "Josip", "bs" to "Josip")
+        val zvonko = VoiceInfo("zvonko", "Zvonko", "hr-HR", "Male", "Adult", 1.0f, null, true, sl)
+        val josip = VoiceInfo("josip", "Josip", "hr-HR", "Male", "Adult", 1.0f, names = recorded)
+        val baba = VoiceInfo("baba", "Baba", "hr-HR", "Female", "Senior", 1.2f, "josip", names = recorded)
+        val voices = listOf(josip, baba, zvonko)
+
+        // Slovenian: Zvonko alone, and Josip where he is the chosen voice, in the engine's order
+        assertEquals(listOf(zvonko), VoiceInfo.listedIn(voices, "sl", "zvonko"))
+        assertEquals(listOf(josip, zvonko), VoiceInfo.listedIn(voices, "sl", "josip"))
+        assertEquals(listOf(zvonko), VoiceInfo.listedIn(voices, "sl", null))
+        // Croatian: every voice once
+        assertEquals(voices, VoiceInfo.listedIn(voices, "hr", "josip"))
+    }
 }

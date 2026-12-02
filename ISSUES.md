@@ -15,6 +15,36 @@ None.
 
 ## Fixed, waiting for confirmation
 
+### I-10 Android: the app and the speech service crashed at every start
+
+- **Where:** Android, build 42 (since 6a2a7b1 of 2026-12-01; never released)
+- **Reported:** the maintainer, 2026-12-02 ("crashes the app and makes it totally useless")
+- **Was:** the app closed as it started, and so did the speech service whenever TalkBack connected to it, also on the lock screen. The log: `NoSuchMethodError: no non-static method "Lcom/hrvojekatic/laprdus/tts/VoiceInfo;.<init>(…FLjava/lang/String;Z)V"` from `nativeGetVoiceInfo`.
+- **Cause:** `VoiceInfo` got a ninth constructor parameter (`names`), and the JNI library still called the constructor with eight. Kotlin makes no shorter constructor for a parameter with a default. The call left the exception pending, and Kotlin threw it from `getAllVoices()`. A `NoSuchMethodError` is an `Error`, which `catch (Exception)` does not catch, so it ended the process. Vlado's removal was not the cause. Nothing caught it: the JVM unit tests never load the native library, and the instrumented tests of that round were compiled but never run on a phone.
+- **Now:**
+  - `nativeGetVoiceInfo` passes the names as a `Map` to the full constructor (`VOICE_INFO_CONSTRUCTOR`), so `nativeGetVoiceNames` is gone.
+  - A JNI call that fails logs its exception, clears it and returns its failure value.
+  - `JniContractTest` (a unit test, run in CI) checks the constructor, the sink method and every native method against `lib.rs`. It fails on the old signature.
+  - Checked on the S22 with the settings build 42 had saved (Slovenian, Force language, volume boost, user dictionaries):
+    - the app, the settings screen and the voice dialog work;
+    - TalkBack speaks through Laprdus, and the service returns 64 voices;
+    - the crash log stays empty;
+    - all 82 instrumented tests pass, and they leave the phone's settings as they were.
+  - Two instrumented tests of 2026-12-01 failed on their first run on the phone, and are fixed:
+    - `aSlovenianUserEntryAppliesInSlovenianOnly` did not switch "Force language" off;
+    - `everySlider_reachesTalkBackWithItsName` still counted 13 sliders, without bass and treble.
+- **Fixed in:** (this round's Android commit)
+- **To confirm:** the maintainer, on the phone: the app, its settings, and TalkBack through Laprdus, also on the lock screen after a reboot
+
+### I-11 The voice list showed no choice for a saved voice that does not speak the language
+
+- **Where:** the Apple app (Settings, Voice) and Android's voice dialog
+- **Found:** 2026-12-02, in the check of every platform after I-10
+- **Was:** with Josip saved and Slovenian chosen (an earlier version could save that pair), Apple's picker had no voice selected and Android's dialog had no voice checked. Android's voice row already said "Josip (in this language: Boštjan)".
+- **Now:** the saved voice is listed as "Josip (in this language: Boštjan)" and is shown as the choice, on both (`VoiceCatalog.pickerVoices(for:saved:)`, `VoiceInfo.listedIn()`)
+- **Fixed in:** (this round's Android and Apple commits)
+- **To confirm:** the maintainer, on the Mac or the iPhone and on Android: with Josip and Slovenian, the voice list shows Josip chosen
+
 ### I-9 The add-on's install tasks never touched NVDA's configuration
 
 - **Where:** the NVDA add-on, `installTasks.py`, every NVDA version

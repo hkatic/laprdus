@@ -5,8 +5,12 @@
 //! is a number that names an engine in a table, never a pointer, so a stale
 //! or wrong handle finds nothing instead of touching memory. Voice data and
 //! dictionaries are read from the APK's assets through the `AssetManager`. A
-//! panic is caught and gives the call's failure value: nothing here may take
-//! the process of a screen reader's voice down.
+//! panic is caught and gives the call's failure value, and so does a call
+//! into Java that fails: its exception is logged and cleared ([`or_failure`]),
+//! never left pending for the caller. Nothing here may take the process of a
+//! screen reader's voice down. The one exception left pending on purpose is
+//! the one the `AudioSink` of `nativeSynthesizeStreaming` throws: it is the
+//! caller's own, and the service catches it.
 
 #![allow(non_snake_case)]
 
@@ -27,6 +31,19 @@ use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 const TAG: &str = "LaprdusTTS";
+
+/// The Kotlin class `nativeGetVoiceInfo` returns.
+const VOICE_INFO_CLASS: &str = "com/hrvojekatic/laprdus/tts/VoiceInfo";
+
+/// The constructor of `VoiceInfo` that `nativeGetVoiceInfo` calls: id,
+/// displayName, languageCode, gender, age, basePitch, baseVoiceId, isFormant,
+/// names. It must be the primary constructor of `VoiceInfo.kt` with every
+/// parameter (Kotlin makes no shorter constructor for those with defaults):
+/// the app's unit test `JniContractTest` checks it. A parameter added there
+/// and not here made the app and the speech service crash at every start
+/// (2026-12-02, I-10).
+const VOICE_INFO_CONSTRUCTOR: &str = "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;\
+                                      Ljava/lang/String;FLjava/lang/String;ZLjava/util/Map;)V";
 
 /// An engine and what must be reachable while a synthesis holds it: the
 /// handle that stops that synthesis (`nativeCancel` comes from another thread
@@ -86,20 +103,52 @@ fn pauses(handle: jlong, change: impl FnOnce(&mut PauseSettings)) {
     with(handle, (), |engine| engine.update_pauses(change));
 }
 
+/// Clears the Java exception a failed JNI call left pending, after writing it
+/// with its stack to the log.
+fn clear_pending(env: &mut JNIEnv) {
+    if env.exception_check().unwrap_or(false) {
+        let _ = env.exception_describe();
+        let _ = env.exception_clear();
+    }
+}
+
+/// The value of a call into Java, or `failure` when it failed. The exception
+/// a failed call leaves pending (`NoSuchMethodError` for a constructor or a
+/// method that does not match the Kotlin side, `OutOfMemoryError`) is logged
+/// and cleared: left pending, it is thrown into the caller as the native
+/// method returns, and on a binder thread of the speech service an `Error`
+/// ends the process. That is how a constructor that no longer matched made
+/// the app and the speech service crash at every start (2026-12-02, I-10).
+fn or_failure<T>(env: &mut JNIEnv, what: &str, result: jni::errors::Result<T>, failure: T) -> T {
+    match result {
+        Ok(value) => value,
+        Err(error) => {
+            clear_pending(env);
+            log_error(env, &format!("{what}: {error}"));
+            failure
+        }
+    }
+}
+
 fn text(env: &mut JNIEnv, string: &JString) -> String {
-    if string.is_null() { String::new() } else { env.get_string(string).map(Into::into).unwrap_or_default() }
+    if string.is_null() {
+        return String::new();
+    }
+    let result = env.get_string(string).map(Into::into);
+    or_failure(env, "Reading a string", result, String::new())
 }
 
 fn java_string(env: &mut JNIEnv, text: &str) -> jstring {
-    env.new_string(text).map_or(std::ptr::null_mut(), JString::into_raw)
+    let result = env.new_string(text).map(JString::into_raw);
+    or_failure(env, "Making a string", result, std::ptr::null_mut())
 }
 
 fn java_samples(env: &mut JNIEnv, samples: &[i16]) -> jshortArray {
     let array = env.new_short_array(samples.len() as i32).and_then(|array| {
         env.set_short_array_region(&array, 0, samples)?;
-        Ok(array)
+        Ok(array.into_raw())
     });
-    array.map_or(std::ptr::null_mut(), |array| array.into_raw())
+    or_failure(env, "Making the audio array", array, std::ptr::null_mut())
 }
 
 fn log_error(env: &mut JNIEnv, message: &str) {
@@ -484,7 +533,10 @@ pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeGetVoic
 }
 
 /// A `VoiceInfo(id, displayName, languageCode, gender, age, basePitch,
-/// baseVoiceId, isFormant)`, or null for an index past the list.
+/// baseVoiceId, isFormant, names)`, or null for an index past the list. The
+/// names are those of the languages the voice speaks, by short code ("hr" to
+/// "Krešimir"; 2026-12-01: the formant voices are named in each language, the
+/// recorded voices speak hr, sr and bs).
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeGetVoiceInfo(
     mut env: JNIEnv,
@@ -507,6 +559,13 @@ pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeGetVoic
             Some(base) => string(env, base)?,
             None => JObject::null(),
         };
+        let names = env.new_object("java/util/HashMap", "()V", &[])?;
+        for spoken in voice.languages() {
+            let code = string(env, spoken.short_code())?;
+            let named = string(env, voice.name_in(spoken).unwrap_or(voice.display_name))?;
+            let put = "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;";
+            env.call_method(&names, "put", put, &[JValue::Object(&code), JValue::Object(&named)])?;
+        }
         let arguments = [
             JValue::Object(&id),
             JValue::Object(&name),
@@ -516,39 +575,17 @@ pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeGetVoic
             JValue::Float(voice.base_pitch),
             JValue::Object(&base),
             JValue::Bool(jboolean::from(voice.is_formant())),
+            JValue::Object(&names),
         ];
-        let signature = "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;FLjava/lang/String;Z)V";
-        Ok(env.new_object("com/hrvojekatic/laprdus/tts/VoiceInfo", signature, &arguments)?.into_raw())
+        Ok(env.new_object(VOICE_INFO_CLASS, VOICE_INFO_CONSTRUCTOR, &arguments)?.into_raw())
     };
-    build(&mut env).unwrap_or(std::ptr::null_mut())
-}
-
-/// The names of a voice in the languages it speaks, as pairs of a language's
-/// short code and the name there: `["hr", "Krešimir", "sr", "Stojan", ...]`
-/// (2026-12-01: the formant voices are named in each language, the recorded
-/// voices speak hr, sr and bs), or null for an index past the list.
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeGetVoiceNames(
-    mut env: JNIEnv,
-    _this: JObject,
-    index: jint,
-) -> jobject {
-    let Some(voice) = usize::try_from(index).ok().and_then(|index| VOICES.get(index)) else {
-        return std::ptr::null_mut();
-    };
-    let build = |env: &mut JNIEnv| -> jni::errors::Result<jobject> {
-        let pairs: Vec<&str> = voice
-            .languages()
-            .flat_map(|language| [language.short_code(), voice.name_in(language).unwrap_or(voice.display_name)])
-            .collect();
-        let array = env.new_object_array(pairs.len() as jint, "java/lang/String", JObject::null())?;
-        for (at, text) in pairs.into_iter().enumerate() {
-            let text = env.new_string(text)?;
-            env.set_object_array_element(&array, at as jint, text)?;
+    match catch_unwind(AssertUnwindSafe(|| build(&mut env))) {
+        Ok(result) => or_failure(&mut env, "Building a VoiceInfo", result, std::ptr::null_mut()),
+        Err(_) => {
+            clear_pending(&mut env);
+            std::ptr::null_mut()
         }
-        Ok(array.into_raw())
-    };
-    catch_unwind(AssertUnwindSafe(|| build(&mut env))).ok().and_then(Result::ok).unwrap_or(std::ptr::null_mut())
+    }
 }
 
 /// Switches the voice; a recorded voice is read from the asset

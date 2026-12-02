@@ -113,7 +113,6 @@ class LaprdusTTS private constructor() {
     private external fun nativeSynthesizeStreaming(handle: Long, text: String, chunkMs: Int, spelled: Boolean, sink: AudioSink): Int
     private external fun nativeGetVoiceCount(): Int
     private external fun nativeGetVoiceInfo(index: Int): VoiceInfo?
-    private external fun nativeGetVoiceNames(index: Int): Array<String>?
     private external fun nativeSetVoice(handle: Long, voiceId: String, assetManager: AssetManager): String?
     private external fun nativeSetLanguage(handle: Long, tag: String?): Boolean
     private external fun nativeGetLanguage(handle: Long): String
@@ -413,29 +412,19 @@ class LaprdusTTS private constructor() {
     fun getVoiceCount(): Int = nativeGetVoiceCount()
 
     /**
-     * Get voice information by index
+     * Get voice information by index, with the voice's names in the
+     * languages it speaks ([VoiceInfo.names])
      * @param index Voice index (0 to voiceCount-1)
-     * @return VoiceInfo or null if index is out of bounds
+     * @return VoiceInfo or null if index is out of bounds (or the native
+     *   side could not build it, which it logs)
      */
     fun getVoiceInfo(index: Int): VoiceInfo? = nativeGetVoiceInfo(index)
-
-    /**
-     * The names of a voice in the languages it speaks, by language short
-     * code ("hr" to "Krešimir"); empty for an index past the list.
-     */
-    fun getVoiceNames(index: Int): Map<String, String> =
-        nativeGetVoiceNames(index)?.toList()?.chunked(2)?.filter { it.size == 2 }?.associate { it[0] to it[1] }
-            ?: emptyMap()
 
     /**
      * Get all available voices, each with its names in the languages it
      * speaks
      */
-    fun getAllVoices(): List<VoiceInfo> {
-        return (0 until getVoiceCount()).mapNotNull { index ->
-            getVoiceInfo(index)?.copy(names = getVoiceNames(index))
-        }
-    }
+    fun getAllVoices(): List<VoiceInfo> = (0 until getVoiceCount()).mapNotNull { getVoiceInfo(it) }
 
     /**
      * Set the active voice for synthesis.
