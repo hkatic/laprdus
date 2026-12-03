@@ -25,6 +25,7 @@ use crate::text::Punctuation;
 use crate::text::clauses::Clause;
 use crate::text::frontend::{LanguageWords, UserLexicon};
 use crate::text::numbers::Grammar;
+use std::borrow::Cow;
 use std::sync::Arc;
 
 /// What a language gives the engine.
@@ -53,6 +54,32 @@ pub(crate) trait Rules: Sync {
     /// it.
     fn spelled_by_sound(&self, _letter: &[char]) -> Option<&'static str> {
         None
+    }
+
+    /// The text as the language's rules expect it, before anything else reads
+    /// it: announcements, spelling, the dictionaries. Most languages take it
+    /// as it comes.
+    fn normalize<'a>(&self, text: &'a str) -> Cow<'a, str> {
+        Cow::Borrowed(text)
+    }
+
+    /// The language's own rewriting of running text after the dictionaries
+    /// and before the numbers (abbreviations, the spacing of marks).
+    fn rewrite_text<'a>(&self, text: &'a str) -> Cow<'a, str> {
+        Cow::Borrowed(text)
+    }
+
+    /// Whether a letter can be spelled by its sound alone. A language that
+    /// says no spells by names in both spelling modes.
+    fn letter_sounds(&self) -> bool {
+        true
+    }
+
+    /// Whether the bundled dictionaries for every language (pronunciation,
+    /// spelling, emoji), whose entries are Croatian, apply while the language
+    /// is spoken. Its own bundled ones and all of the user's always do.
+    fn uses_shared_dictionaries(&self) -> bool {
+        true
     }
 
     /// Marks the clauses of a text for what the front end, which sees one
@@ -109,6 +136,27 @@ impl Frontend {
     /// its sound (Slovenian ć: "mehki ć"); `None` for the sound alone.
     pub fn spelled_by_sound(&self, letter: &[char]) -> Option<&'static str> {
         self.rules.spelled_by_sound(letter)
+    }
+
+    /// The text as the language's rules expect it ([`Rules::normalize`]).
+    pub fn normalize<'a>(&self, text: &'a str) -> Cow<'a, str> {
+        self.rules.normalize(text)
+    }
+
+    /// The language's own rewriting of running text
+    /// ([`Rules::rewrite_text`]).
+    pub fn rewrite_text<'a>(&self, text: &'a str) -> Cow<'a, str> {
+        self.rules.rewrite_text(text)
+    }
+
+    /// Whether a letter can be spelled by its sound alone.
+    pub fn letter_sounds(&self) -> bool {
+        self.rules.letter_sounds()
+    }
+
+    /// Whether the bundled dictionaries for every language apply.
+    pub fn uses_shared_dictionaries(&self) -> bool {
+        self.rules.uses_shared_dictionaries()
     }
 
     /// Marks the clauses of a text for what the front end, which sees one

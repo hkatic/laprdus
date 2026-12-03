@@ -26,6 +26,7 @@ use crate::text::frontend::{UserLexicon, is_foreign_letter, is_letter_name, lett
 use crate::text::numbers::{NumberReader, restore_carried_points};
 use crate::voice::{self, Synthesis, Voice};
 use crate::{SAMPLE_RATE, silence};
+use std::borrow::Cow;
 use std::fmt;
 use std::ops::ControlFlow;
 use std::path::{Path, PathBuf};
@@ -467,6 +468,7 @@ impl Engine {
         mut callback: impl FnMut(&[i16]) -> ControlFlow<()>,
     ) -> Result<(), Error> {
         self.cancel.clear();
+        let text = &*self.frontend.normalize(text);
         let chunk = (SAMPLE_RATE * chunk_ms / 1000) as usize;
         if let Some(announcement) = Announcement::of(text) {
             // Short: synthesized whole, then handed over in chunks.
@@ -506,6 +508,7 @@ impl Engine {
         if text.is_empty() {
             return Ok(Vec::new()); // valid, just no audio
         }
+        let text = &*self.frontend.normalize(text);
         if sink.is_none()
             && let Some(announcement) = Announcement::of(text)
         {
@@ -537,13 +540,14 @@ impl Engine {
         // (the NVDA add-on, past NVDA's Slovenian symbol table) is a period
         // again before anything reads the text.
         let mut text = restore_carried_points(text).into_owned();
+        let shared = self.frontend.uses_shared_dictionaries();
         // The user's emoji entries, of the language spoken and for every
         // language, then the bundled ones in the same order.
         if self.params.emoji_enabled {
             let layers: Vec<&EmojiDictionary> = self
                 .user_emoji
                 .layers(self.language)
-                .chain(self.emoji.layers(self.language))
+                .chain(self.emoji.layers_shared(self.language, shared))
                 .filter(|layer| !layer.is_empty())
                 .collect();
             text = replace_emojis(&text, &layers);
@@ -554,10 +558,14 @@ impl Engine {
         // user's entry wins over a bundled one for the same text (the
         // maintainer's decision of 2026-12-01; the bundled ones went first
         // until then, and such a user entry never applied).
-        for layer in self.user_dictionary.layers(self.language).chain(self.dictionary.layers(self.language)) {
+        let bundled = self.dictionary.layers_shared(self.language, shared);
+        for layer in self.user_dictionary.layers(self.language).chain(bundled) {
             if !layer.is_empty() {
                 text = layer.apply(&text);
             }
+        }
+        if let Cow::Owned(rewritten) = self.frontend.rewrite_text(&text) {
+            text = rewritten;
         }
         match self.params.number_mode {
             NumberMode::WholeNumbers => self.numbers.convert_numbers(&text),
@@ -663,6 +671,7 @@ impl Engine {
 
         let mut audio = Vec::new();
         let mut final_pause_ms = 0;
+        let text = &*self.frontend.normalize(text);
         let mut characters = text.chars().peekable();
         let mut buffer = [0; 4];
         while let Some(character) = characters.next() {
@@ -694,8 +703,20 @@ impl Engine {
     /// none. The user's spelling entries win, except that in sound mode an
     /// entry that is merely a letter's name gives way to the sound.
     fn spell_character(&mut self, character: &str) -> Result<Vec<i16>, Error> {
-        let letter = character.chars().next().map(spelling_letter).unwrap_or_default();
         let user = self.user_spelling.layers(self.language).find_map(|layer| layer.find(character)).map(str::to_owned);
+        if !self.frontend.letter_sounds() {
+            // Names alone, in both modes, and the language's own for every
+            // letter: the folding and the names below are those of the
+            // languages that spell by sounds.
+            let shared = self.frontend.uses_shared_dictionaries();
+            let bundled = || self.spelling.layers_shared(self.language, shared).find_map(|layer| layer.find(character));
+            let text = user
+                .or_else(|| self.frontend.spelled_name(character).map(str::to_owned))
+                .or_else(|| bundled().map(str::to_owned))
+                .unwrap_or_else(|| character.to_owned());
+            return self.speak_text(&text, None);
+        }
+        let letter = character.chars().next().map(spelling_letter).unwrap_or_default();
         let user_is_a_letter_name =
             || user.as_deref().is_some_and(|user| is_letter_name(&letter, &user.chars().collect::<Vec<_>>()));
         // q, x and y are not letters of the language: named in both modes.

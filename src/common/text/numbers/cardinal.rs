@@ -157,6 +157,9 @@ impl NumberReader {
         if number.is_empty() || !number.bytes().all(|b| b.is_ascii_digit()) {
             return String::new();
         }
+        if let Some(words) = self.grammar.cardinal(number) {
+            return words;
+        }
         let numerals = self.numerals;
         let compounds = matches!(numerals.scale_agreement, ScaleAgreement::UpToFour(_));
         let number = strip_zeros(number);

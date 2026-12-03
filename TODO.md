@@ -20,7 +20,7 @@ In order:
 1. [x] The baseline: the workspace tests pass at 4fc253b; its renderings are kept outside the repository.
 2. [x] The Spanish phones, apart from every other language's.
 3. [ ] The language, the names and the voices.
-4. [ ] The shared hooks, with defaults that change nothing.
+4. [x] The shared hooks, with defaults that change nothing (done before 3, which needs them).
 5. [ ] The front end: syllables, stress, sounds, sandhi; the inspection example.
 6. [ ] The acoustics and the melody.
 7. [ ] Numbers, signs, letters, abbreviations.

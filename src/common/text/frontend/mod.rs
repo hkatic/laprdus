@@ -42,6 +42,13 @@ pub trait LanguageWords {
     fn is_pronoun_after_preposition(&self, _w: &[char]) -> bool {
         false
     }
+    /// Whether the names of the language's letters count as letter names
+    /// whatever language is spoken ([`letters::is_letter_name`]: a user's
+    /// spelling entry that is one gives way to the letter's sound). A
+    /// language that says no keeps its names to itself.
+    fn shares_letter_names(&self) -> bool {
+        true
+    }
     /// A real word of two letters, vowel and consonant, which in capitals is
     /// not an abbreviation (ON, IZ).
     fn is_short_word(&self, w: &[char]) -> bool;
