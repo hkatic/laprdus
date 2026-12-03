@@ -8,7 +8,8 @@
 //! the installer calls for both libraries: each writes the registry view of
 //! its own architecture), so a new voice, name or language needs no change of
 //! the installer. A token's key is plain ASCII and stays the same as long as
-//! the order of the voices and of the languages does:
+//! the order of the voices and the numbers of the languages
+//! ([`token_number()`]) do:
 //! `Laprdus_<language number><rank>_<code>_<id>`, the default voice ranked 0
 //! and so listed first in its language (`Laprdus_100_hr_zvonko`,
 //! `Laprdus_106_hr_stojan`, `Laprdus_400_sl_zvonko`). Applications and
@@ -42,16 +43,30 @@ impl Token {
     }
 }
 
+/// The number of a language in the keys of its tokens. It is fixed, not the
+/// language's place in [`Language::ALL`], so that languages may ship in any
+/// order without moving the keys that hosts have saved. A number is never
+/// given to another language; 5 is Polish's (the branch `lang-pl`).
+fn token_number(language: Language) -> u32 {
+    match language {
+        Language::Croatian => 1,
+        Language::Serbian => 2,
+        Language::Bosnian => 3,
+        Language::Slovenian => 4,
+        Language::Spanish => 6,
+    }
+}
+
 /// Every token, by language and then with the default voice first and the
 /// others in the order of the registry.
 pub fn tokens() -> Vec<Token> {
     let mut tokens = Vec::new();
-    for (number, language) in Language::ALL.into_iter().enumerate() {
+    for language in Language::ALL {
         for (index, voice) in VOICES.iter().copied().enumerate() {
             let Some(name) = voice.name_in(language) else { continue };
             let rank = if voice.id == DEFAULT_VOICE_ID { 0 } else { index + 1 };
             tokens.push(Token {
-                key: format!("Laprdus_{}{rank:02}_{}_{}", number + 1, language.short_code(), voice.id),
+                key: format!("Laprdus_{}{rank:02}_{}_{}", token_number(language), language.short_code(), voice.id),
                 name: format!("Laprdus {name} - {}", language.english_name()),
                 voice,
                 language,
@@ -170,9 +185,9 @@ mod tests {
         assert_eq!(token("Laprdus_100_hr_zvonko").name, "Laprdus Zvonko - Croatian");
         assert_eq!(token("Laprdus_106_hr_stojan").name, "Laprdus Krešimir - Croatian");
         assert_eq!(token("Laprdus_400_sl_zvonko").name, "Laprdus Boštjan - Slovenian");
-        assert_eq!(token("Laprdus_500_es_zvonko").name, "Laprdus Mateo - Spanish");
-        assert_eq!(token("Laprdus_506_es_stojan").name, "Laprdus Gabriel - Spanish");
-        assert_eq!(token("Laprdus_507_es_mirsad").name, "Laprdus Rafael - Spanish");
+        assert_eq!(token("Laprdus_600_es_zvonko").name, "Laprdus Mateo - Spanish");
+        assert_eq!(token("Laprdus_606_es_stojan").name, "Laprdus Gabriel - Spanish");
+        assert_eq!(token("Laprdus_607_es_mirsad").name, "Laprdus Rafael - Spanish");
         assert_eq!(token("Laprdus_204_sr_djedo").name, "Laprdus Đedo - Serbian");
         assert_eq!(token("Laprdus_409_sl_dalmacija_klapa").name, "Laprdus Dalmacija Klapa - Slovenian");
         assert!(!tokens.iter().any(|token| token.language == Language::Slovenian && !token.voice.is_formant()));
@@ -188,6 +203,14 @@ mod tests {
         names.dedup();
         assert_eq!((keys.len(), names.len()), (67, 67));
         assert!(keys.iter().all(|key| key.is_ascii() && !key.contains(['\\', ' '])));
+    }
+
+    /// Hosts save the keys: a language keeps its number whatever languages
+    /// come before it in the list.
+    #[test]
+    fn every_language_keeps_its_token_number() {
+        let numbers = Language::ALL.map(|language| (language.short_code(), token_number(language)));
+        assert_eq!(numbers, [("hr", 1), ("sr", 2), ("bs", 3), ("sl", 4), ("es", 6)]);
     }
 
     #[test]

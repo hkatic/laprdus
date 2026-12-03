@@ -31,7 +31,11 @@ paths:
 
 ## Open towards `lang-pl`
 
-Both branches take language index 4 and SAPI token number 5, and hosts save token keys. The order has to be settled before either ships. The hooks above have the names `lang-pl` uses where it has the same concept. The settings screens' switch for letter sounds stays visible in Spanish until the merge brings the machinery to hide it.
+The maintainer's decisions of 2026-12-03 (`TODO.md` has them with the merge order):
+
+- SAPI token numbers are fixed (`token_number()` in `src/platform/windows/sapi5/src/tokens.rs`): Polish keeps 5, Spanish has 6. Its `match` does not compile after the merge until Polish is in it, with 5. The index of the C API's language list may move: the NVDA add-on and the Apple app only count through it, and nothing in the repository saves it.
+- The switch for letter sounds stays visible in Spanish, where it does nothing, until the merge brings `Language::spells_by_sound()`, which asks the `letter_sounds()` that Spanish already answers. Hiding it is a condition for shipping Spanish.
+- The hooks above have the names `lang-pl` uses where it has the same concept.
 
 ## Checking a change
 

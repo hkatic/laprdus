@@ -791,7 +791,9 @@ registers both libraries (`regserver`). A token's key is
 `Laprdus_106_hr_stojan`, `Laprdus_204_sr_djedo`), the rank being the
 voice's registry index plus one and the default voice ranked 0, first in its
 language, and marked `VendorPreferred`; hosts save the key, so the scheme
-stays. (The ranks after Josip moved up by one when Vlado was removed on
+stays. The language number is fixed for each language (`token_number()`: hr 1,
+sr 2, bs 3, sl 4, es 6; 5 is kept for Polish), not its place in the list, so
+languages may ship in any order. (The ranks after Josip moved up by one when Vlado was removed on
 2026-12-01, before any release had them: Stojan in Croatian was
 `Laprdus_107_hr_stojan`.)
 Each token has `VoiceId` and `Language`, and `Attributes` with `Name`, the
