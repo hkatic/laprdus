@@ -96,7 +96,7 @@ class SettingsRepository internal constructor(
         /** The default voice of every language: Zvonko. */
         const val DEFAULT_VOICE = "zvonko"
         /**
-         * The default of the Language setting ("hr", "sr", "bs" or "sl"): the
+         * The default of the Language setting ("hr", "sr", "bs", "sl" or "es"): the
          * device's language when Laprdus speaks it, else Croatian.
          */
         val DEFAULT_LANGUAGE: String get() = Language.deviceDefault()
@@ -281,7 +281,7 @@ class SettingsRepository internal constructor(
     // ==========================================================================
 
     /**
-     * Flow of the language setting ("hr", "sr", "bs" or "sl"): the language of the
+     * Flow of the language setting ("hr", "sr", "bs", "sl" or "es"): the language of the
      * in-app playback, and of every app when the language is forced. A voice
      * that does not speak it is spoken for by Zvonko.
      */
@@ -290,7 +290,7 @@ class SettingsRepository internal constructor(
 
     /**
      * Set the language.
-     * @param language "hr", "sr", "bs" or "sl" (a tag such as "hr-HR" or "srp" is
+     * @param language "hr", "sr", "bs", "sl" or "es" (a tag such as "hr-HR" or "srp" is
      *   accepted); anything else is ignored
      */
     suspend fun setLanguage(language: String) {
@@ -939,7 +939,7 @@ class SettingsRepository internal constructor(
      */
     data class TTSSettings(
         val defaultVoice: String = DEFAULT_VOICE,
-        /** The language spoken in the app and, when forced, everywhere: "hr", "sr", "bs" or "sl". */
+        /** The language spoken in the app and, when forced, everywhere: "hr", "sr", "bs", "sl" or "es". */
         val language: String = DEFAULT_LANGUAGE,
         val speed: Float = DEFAULT_SPEED,
         val pitch: Float = DEFAULT_PITCH,

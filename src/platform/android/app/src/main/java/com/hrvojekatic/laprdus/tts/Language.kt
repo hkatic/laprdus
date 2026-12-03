@@ -7,7 +7,8 @@ import java.util.Locale
  * [VoiceInfo.names]); the
  * language (letter-to-sound rules, accent lexicon, letter names, number
  * words) is chosen separately from the voice, as a short code: "hr", "sr",
- * "bs" or "sl". These codes are what the settings store and the engine's
+ * "bs", "sl" or "es" (Latin American Spanish, one profile for every Spanish
+ * tag). These codes are what the settings store and the engine's
  * [LaprdusTTS.setLanguage] take.
  */
 object Language {
@@ -15,9 +16,10 @@ object Language {
     const val SERBIAN = "sr"
     const val BOSNIAN = "bs"
     const val SLOVENIAN = "sl"
+    const val SPANISH = "es"
 
     /** Every language, in the engine's order. */
-    val ALL: List<String> = listOf(CROATIAN, SERBIAN, BOSNIAN, SLOVENIAN)
+    val ALL: List<String> = listOf(CROATIAN, SERBIAN, BOSNIAN, SLOVENIAN, SPANISH)
 
     /** The language spoken when nothing else is asked for. */
     const val DEFAULT = CROATIAN
@@ -26,7 +28,8 @@ object Language {
      * The short code of a language tag or name, or null for any other
      * language: "hr", "hr-HR", "hr_HR", "hrv" (the ISO3 code the Android
      * framework passes on the engine boundary), "sr-Latn-RS", "srp", "bs",
-     * "bos", "sl", "slv", "Croatian", "hrvatski", "Slovenian", in any case. Only the first subtag counts.
+     * "bos", "sl", "slv", "es", "es-419", "es-MX", "spa", "Croatian", "hrvatski",
+     * "Slovenian", in any case. Only the first subtag counts.
      */
     fun fromTag(tag: String?): String? {
         if (tag.isNullOrBlank()) return null
@@ -36,18 +39,20 @@ object Language {
             "sr", "srp", "serbian", "srpski" -> SERBIAN
             "bs", "bos", "bosnian", "bosanski" -> BOSNIAN
             "sl", "slv", "slovenian", "slovene", "slovenščina", "slovenscina", "slovenski" -> SLOVENIAN
+            "es", "spa", "spanish", "español", "espanol", "castellano" -> SPANISH
             else -> null
         }
     }
 
-    /** Whether [code] is one of the four short codes. */
+    /** Whether [code] is one of the short codes. */
     fun isValid(code: String?): Boolean = code in ALL
 
-    /** The BCP-47 tag of a language: "hr-HR", "sr-RS", "bs-BA", "sl-SI". */
+    /** The BCP-47 tag of a language: "hr-HR", "sr-RS", "bs-BA", "sl-SI", "es-419". */
     fun bcp47(code: String): String = when (code) {
         SERBIAN -> "sr-RS"
         BOSNIAN -> "bs-BA"
         SLOVENIAN -> "sl-SI"
+        SPANISH -> "es-419"
         else -> "hr-HR"
     }
 
@@ -56,12 +61,16 @@ object Language {
 
     /**
      * The language as the Android TTS framework names it on the engine
-     * boundary: ISO3 language, ISO3 country, variant.
+     * boundary: ISO3 language, ISO3 country, variant. Latin America has no
+     * ISO3 country: Android's `Locale.getISO3Country()` gives the region's
+     * UN M.49 code itself (libcore `Locale.java`), so "419" is what the
+     * framework passes for es-419.
      */
     fun iso3(code: String): Array<String> = when (code) {
         SERBIAN -> arrayOf("srp", "SRB", "")
         BOSNIAN -> arrayOf("bos", "BIH", "")
         SLOVENIAN -> arrayOf("slv", "SVN", "")
+        SPANISH -> arrayOf("spa", "419", "")
         else -> arrayOf("hrv", "HRV", "")
     }
 

@@ -39,7 +39,7 @@ data class TTSUiState(
     val inputText: String = "",
     val selectedVoiceId: String = SettingsRepository.DEFAULT_VOICE,
     /**
-     * The language the preview speaks ("hr", "sr", "bs" or "sl"): the system
+     * The language the preview speaks ("hr", "sr", "bs", "sl" or "es"): the system
      * language when Laprdus speaks it, the chosen one when the language is
      * forced or the system language is not spoken (Language.effective).
      */

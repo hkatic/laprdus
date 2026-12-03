@@ -194,7 +194,7 @@ class LaprdusTTS private constructor() {
         private set
 
     /**
-     * The language chosen with [setLanguage] ("hr", "sr", "bs" or "sl"), or null
+     * The language chosen with [setLanguage] ("hr", "sr", "bs", "sl" or "es"), or null
      * when a voice speaks its native language. [spokenLanguage] is what
      * the engine speaks at the moment.
      */
@@ -462,7 +462,7 @@ class LaprdusTTS private constructor() {
 
     /**
      * Choose the language spoken from now on, independently of
-     * the voice: "hr", "sr", "bs" or "sl" (a tag such as "hr-HR", "hrv" or "srp"
+     * the voice: "hr", "sr", "bs", "sl" or "es" (a tag such as "hr-HR", "hrv" or "srp"
      * is accepted too). It sticks across [setVoice] calls. Null goes back
      * to each voice's native language.
      *
@@ -477,7 +477,7 @@ class LaprdusTTS private constructor() {
     }
 
     /**
-     * The language the engine speaks at the moment ("hr", "sr", "bs" or "sl"):
+     * The language the engine speaks at the moment ("hr", "sr", "bs", "sl" or "es"):
      * the chosen one, else the loaded voice's native one.
      */
     val spokenLanguage: String

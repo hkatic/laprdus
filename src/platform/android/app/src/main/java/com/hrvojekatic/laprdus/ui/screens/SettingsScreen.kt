@@ -645,11 +645,12 @@ private fun voiceDescription(voice: VoiceInfo): String {
     return "$gender, $age, $kind"
 }
 
-/** The localized name of a language code ("hr", "sr", "bs", "sl"). */
+/** The localized name of a language code ("hr", "sr", "bs", "sl", "es"). */
 @Composable
 private fun languageName(language: String): String = when (language) {
     Language.SERBIAN -> stringResource(R.string.language_serbian)
     Language.BOSNIAN -> stringResource(R.string.language_bosnian)
     Language.SLOVENIAN -> stringResource(R.string.language_slovenian)
+    Language.SPANISH -> stringResource(R.string.language_spanish)
     else -> stringResource(R.string.language_croatian)
 }

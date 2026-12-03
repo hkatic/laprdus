@@ -502,10 +502,13 @@ class LaprdusTTSService : TextToSpeechService() {
 
     /**
      * Check if a language is supported.
-     * Supports Croatian (hr), Serbian (sr), Bosnian (bs) and Slovenian (sl).
+     * Supports Croatian (hr), Serbian (sr), Bosnian (bs), Slovenian (sl) and
+     * Latin American Spanish (es-419): a Spanish request of any other region
+     * is spoken by the same profile, so it gets the language alone, not the
+     * country.
      *
      * The Android framework passes ISO3 codes on this boundary ("hrv"/"HRV",
-     * "srp"/"SRB", "bos"/"BIH", "slv"/"SVN"), while apps may pass ISO2 ("hr"/"HR"), so both
+     * "srp"/"SRB", "bos"/"BIH", "slv"/"SVN", "spa"/"419"), while apps may pass ISO2 ("hr"/"HR"), so both
      * are accepted.
      *
      * For any other language this deliberately still reports LANG_AVAILABLE
@@ -543,6 +546,13 @@ class LaprdusTTSService : TextToSpeechService() {
             }
             "sl", "slv" -> {
                 if (normalizedCountry == "si" || normalizedCountry == "svn") {
+                    TextToSpeech.LANG_COUNTRY_AVAILABLE
+                } else {
+                    TextToSpeech.LANG_AVAILABLE
+                }
+            }
+            "es", "spa" -> {
+                if (normalizedCountry == "419") {
                     TextToSpeech.LANG_COUNTRY_AVAILABLE
                 } else {
                     TextToSpeech.LANG_AVAILABLE
@@ -602,8 +612,9 @@ class LaprdusTTSService : TextToSpeechService() {
 
     /**
      * Get all available voices: every Laprdus voice in every language it
-     * speaks, named `<id>-<language>` with that language's locale (64 in
-     * all: the recorded voices do not speak Slovenian).
+     * speaks, named `<id>-<language>` with that language's locale (67 in
+     * all: the recorded voices do not speak Slovenian and Spanish, the singing
+     * ones Spanish).
      */
     override fun onGetVoices(): List<Voice> {
         val voices = mutableListOf<Voice>()

@@ -28,7 +28,7 @@ data class DictionaryUiState(
     /** Currently selected dictionary type */
     val selectedType: DictionaryType = DictionaryType.MAIN,
     /**
-     * The language of the dictionary file shown ("hr", "sr", "bs" or "sl"),
+     * The language of the dictionary file shown ("hr", "sr", "bs", "sl" or "es"),
      * or null for the file for every language
      */
     val selectedLanguage: String? = null,
@@ -103,7 +103,7 @@ class DictionaryViewModel @Inject constructor(
     }
 
     /**
-     * Show the file of one language ("hr", "sr", "bs" or "sl") of the
+     * Show the file of one language ("hr", "sr", "bs", "sl" or "es") of the
      * selected type, or with null the file for every language.
      */
     fun selectLanguage(language: String?) {

@@ -22,6 +22,7 @@
     <string name="language_serbian">Srpski</string>
     <string name="language_bosnian">Bosanski</string>
     <string name="language_slovenian">Slovenski</string>
+    <string name="language_spanish">Španjolski</string>
 
     <!-- Voice attributes -->
     <string name="gender_male">Muški</string>

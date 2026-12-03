@@ -91,11 +91,16 @@ class LaprdusTTSEngineEndToEndTest {
         assertNotNull("getVoices() must not fail for the connected engine", voices)
         val names = voices!!.map { it.name }
         // One system voice per voice and language it speaks: 17 voices in hr,
-        // sr and bs, 13 in sl (the recorded voices do not speak it)
-        assertEquals("64 system voices expected, got $names", 64, names.size)
+        // sr and bs, 13 in sl (the recorded voices do not speak it), 3 in es
+        // (the singing ones do not either)
+        assertEquals("67 system voices expected, got $names", 67, names.size)
         for (id in VOICE_IDS) {
-            for (language in listOf("hr", "sr", "bs", "sl")) {
-                val expected = language != "sl" || id !in RECORDED_VOICE_IDS
+            for (language in listOf("hr", "sr", "bs", "sl", "es")) {
+                val expected = when (language) {
+                    "sl" -> id !in RECORDED_VOICE_IDS
+                    "es" -> id in SPANISH_VOICE_IDS
+                    else -> true
+                }
                 assertEquals("voice '$id-$language' in $names", expected, names.contains("$id-$language"))
             }
         }
@@ -103,6 +108,8 @@ class LaprdusTTSEngineEndToEndTest {
         assertEquals(Locale.forLanguageTag("sr-RS"), serbianZvonko.locale)
         val bosnianJosip = voices.first { it.name == "josip-bs" }
         assertEquals(Locale.forLanguageTag("bs-BA"), bosnianJosip.locale)
+        val spanishZvonko = voices.first { it.name == "zvonko-es" }
+        assertEquals(Locale.forLanguageTag("es-419"), spanishZvonko.locale)
     }
 
     @Test
@@ -330,6 +337,9 @@ class LaprdusTTSEngineEndToEndTest {
 
         /** The recorded voices, which speak Croatian, Serbian and Bosnian. */
         val RECORDED_VOICE_IDS = setOf("josip", "detence", "baba", "djedo")
+
+        /** The voices that speak Spanish (2026-12-03). */
+        val SPANISH_VOICE_IDS = setOf("zvonko", "stojan", "mirsad")
 
         /** The 17 voice ids of the registry, in its order. */
         val VOICE_IDS = listOf(

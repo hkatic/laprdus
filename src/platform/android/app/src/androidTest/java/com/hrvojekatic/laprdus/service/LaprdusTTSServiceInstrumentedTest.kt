@@ -118,6 +118,8 @@ class LaprdusTTSServiceInstrumentedTest {
         assertEquals("Bo\u0161tjan", byId.getValue("zvonko").nameIn("sl"))
         assertFalse(byId.getValue("josip").speaks("sl"))
         assertTrue(byId.getValue("dalmacija_klapa").speaks("sl"))
+        assertEquals("Mateo", byId.getValue("zvonko").nameIn("es"))
+        assertFalse(byId.getValue("dalmacija_klapa").speaks("es"))
         assertEquals("\u0110edo", byId.getValue("djedo").displayName)
         assertEquals("Dalmacija Klapa", byId.getValue("dalmacija_klapa").displayName)
         assertEquals("Lika Velebit", byId.getValue("lika_velebit").displayName)

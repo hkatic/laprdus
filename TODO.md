@@ -28,7 +28,7 @@ In order:
 9. [x] The CLI and the C API: help, the refusal text, the header's comments, tests of real audio.
 10. [ ] The platforms. Nothing is installed, so no platform is called supported yet: the checks below are tests and builds.
     - [x] NVDA and SAPI5: the language list, the date filter, the four manuals and `docs/laprdus.md`, the add-on's description. The NVDA driver test runs on the Mac against the C API library: every Spanish case passes; the four cases that fail there are those that also failed before. The Windows crates and their tests pass clippy for `x86_64-pc-windows-msvc`, and `windres` compiles both `.rc` files. Not run: the Windows tests themselves, NVDA and SAPI5 on Windows.
-    - [ ] Android.
+    - [x] Android: the codes (`spa-419` at the framework's boundary, as libcore's `Locale.getISO3Country()` gives it), the names in four interface languages, the samples, 67 system voices. The 340 unit tests, lint (no errors), the debug build and the build of the instrumented tests pass, and the APK carries `emoji_es.json`. Not run: the instrumented tests, TalkBack and the phone, because nothing is installed.
     - [ ] Apple.
     - [ ] Linux.
 11. [ ] The documents and the listening examples.

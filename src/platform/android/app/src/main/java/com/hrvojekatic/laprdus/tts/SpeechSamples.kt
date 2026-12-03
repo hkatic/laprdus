@@ -9,6 +9,7 @@ object SpeechSamples {
         Language.SERBIAN -> R.string.preview_sample_text_sr
         Language.BOSNIAN -> R.string.preview_sample_text_bs
         Language.SLOVENIAN -> R.string.preview_sample_text_sl
+        Language.SPANISH -> R.string.preview_sample_text_es
         else -> R.string.preview_sample_text_hr
     })
 
@@ -16,6 +17,7 @@ object SpeechSamples {
         Language.SERBIAN -> R.string.tts_sample_text_sr
         Language.BOSNIAN -> R.string.tts_sample_text_bs
         Language.SLOVENIAN -> R.string.tts_sample_text_sl
+        Language.SPANISH -> R.string.tts_sample_text_es
         else -> R.string.tts_sample_text_hr
     })
 }

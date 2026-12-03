@@ -6,8 +6,9 @@ import com.hrvojekatic.laprdus.tts.VoiceInfo
 /**
  * The name of a system voice: `<voice id>-<language>`, as in `zvonko-hr`,
  * `djedo-sr`, `lika_velebit-bs`. The system sees one voice for every voice
- * in every language it speaks, 64 in all: 17 in Croatian, Serbian and
- * Bosnian, 13 in Slovenian, which the recorded voices do not speak. The
+ * in every language it speaks, 67 in all: 17 in Croatian, Serbian and
+ * Bosnian, 13 in Slovenian, which the recorded voices do not speak, 3 in
+ * Spanish, which only Zvonko, Stojan and Mirsad speak. The
  * names keep the ids (stojan-hr is Krešimir), so that what apps saved stays
  * valid.
  */

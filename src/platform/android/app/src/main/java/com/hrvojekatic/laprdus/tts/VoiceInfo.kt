@@ -6,8 +6,8 @@ package com.hrvojekatic.laprdus.tts
  *
  * A voice speaks the languages it has a name in ([names], since 2026-12-01):
  * Zvonko, Stojan and Mirsad every language under a name of each (Stojan is
- * Krešimir in Croatian, Zvonko Boštjan in Slovenian), the singing voices
- * every language, Josip, Detence, Baba and Đedo Croatian, Serbian and
+ * Krešimir in Croatian, Zvonko Boštjan in Slovenian and Mateo in Spanish),
+ * the singing voices every language but Spanish, Josip, Detence, Baba and Đedo Croatian, Serbian and
  * Bosnian (Vlado was removed on 2026-12-01: a saved `vlado` is Josip).
  * [languageCode] is the voice's native language, the one it speaks when no
  * other is chosen.
@@ -20,7 +20,7 @@ package com.hrvojekatic.laprdus.tts
  * @property displayName The name in the native language, from the registry:
  *   "Josip", "Đedo", "Dalmacija Klapa", "Stojan" ([nameIn] gives the name in
  *   another language)
- * @property languageCode BCP-47 tag of the native language: "hr-HR", "sr-RS", "bs-BA" or "sl-SI"
+ * @property languageCode BCP-47 tag of the native language: "hr-HR", "sr-RS", "bs-BA", "sl-SI" or "es-419"
  * @property gender Voice gender: "Male" or "Female"
  * @property age Voice age category: "Child", "Adult", or "Senior"
  * @property basePitch Base pitch multiplier for derived voices (1.0 for physical voices)
@@ -78,7 +78,7 @@ data class VoiceInfo(
     val isSingingVoice: Boolean
         get() = isFormant && baseVoiceId != null
 
-    /** Short code of the voice's native language: "hr", "sr", "bs" or "sl". */
+    /** Short code of the voice's native language: "hr", "sr", "bs", "sl" or "es". */
     val nativeLanguage: String
         get() = Language.fromTag(languageCode) ?: Language.DEFAULT
 

@@ -310,7 +310,7 @@ class DictionaryRepositoryTest {
         val names = DictionaryType.entries.flatMap { type ->
             (listOf<String?>(null) + Language.ALL).map { type.fileName(it) }
         }
-        assertEquals(20, names.size)
+        assertEquals(24, names.size)
         assertEquals(names.size, names.toSet().size)
     }
 

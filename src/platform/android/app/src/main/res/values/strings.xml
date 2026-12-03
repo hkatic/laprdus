@@ -22,6 +22,7 @@
     <string name="language_serbian">Serbian</string>
     <string name="language_bosnian">Bosnian</string>
     <string name="language_slovenian">Slovenian</string>
+    <string name="language_spanish">Spanish</string>
 
     <!-- Voice attributes -->
     <string name="gender_male">Male</string>
@@ -231,10 +232,12 @@
     <string name="preview_sample_text_sr" translatable="false">Dobar dan. Ja sam Laprdus, rođen sam 2026. godine, i drago mi je da možemo da se upoznamo! 😁\nKako si ti? ❤\n</string>
     <string name="preview_sample_text_bs" translatable="false">Dobar dan. Ja sam Laprdus, rođen sam 2026. godine, i drago mi je da se možemo upoznati! 😁\nKako si ti? ❤\n</string>
     <string name="preview_sample_text_sl" translatable="false">Dober dan. Sem Laprdus, rojen sem bil leta 2026 in veseli me, da se lahko spoznava! 😁\nKako si? ❤\n</string>
+    <string name="preview_sample_text_es" translatable="false">¡Buenos días! Soy Laprdus, nací en 2026 y me alegra que podamos conocernos. 😁\n¿Cómo estás? ❤\n</string>
 
     <!-- Short samples returned to system TTS settings ("Listen to an example"). -->
     <string name="tts_sample_text_hr" translatable="false">Ovo je primjer govora na hrvatskom jeziku.</string>
     <string name="tts_sample_text_sr" translatable="false">Ovo je primer govora na srpskom jeziku.</string>
     <string name="tts_sample_text_bs" translatable="false">Ovo je primjer govora na bosanskom jeziku.</string>
     <string name="tts_sample_text_sl" translatable="false">To je primer govora v slovenskem jeziku.</string>
+    <string name="tts_sample_text_es" translatable="false">Este es un ejemplo de habla en español.</string>
 </resources>

@@ -16,7 +16,8 @@ import android.speech.tts.TextToSpeech
  *
  * Voice data is bundled in the APK assets, so the check always passes.
  * Locales are reported as ISO3 language-COUNTRY tags, matching what the
- * Android TTS framework uses on the engine boundary.
+ * Android TTS framework uses on the engine boundary (es-419 as `spa-419`: see
+ * [com.hrvojekatic.laprdus.tts.Language.iso3]).
  */
 class CheckVoiceDataActivity : Activity() {
 
@@ -26,7 +27,7 @@ class CheckVoiceDataActivity : Activity() {
         val returnData = Intent().apply {
             putStringArrayListExtra(
                 TextToSpeech.Engine.EXTRA_AVAILABLE_VOICES,
-                arrayListOf("hrv-HRV", "srp-SRB", "bos-BIH", "slv-SVN")
+                arrayListOf("hrv-HRV", "srp-SRB", "bos-BIH", "slv-SVN", "spa-419")
             )
             putStringArrayListExtra(
                 TextToSpeech.Engine.EXTRA_UNAVAILABLE_VOICES,
