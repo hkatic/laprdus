@@ -160,6 +160,14 @@ const FEMININE: &[&str] = &[
 ];
 /// Masculine nouns in -a.
 const MASCULINE: &[&str] = &[
+    // The currencies of Panama, Honduras and Nicaragua (CLDR es "balboas
+    // panameños, lempiras hondureños"; es.wiktionary.org for all three).
+    "balboa",
+    "balboas",
+    "lempira",
+    "lempiras",
+    "córdoba",
+    "córdobas",
     "día",
     "días",
     "problema",
@@ -268,6 +276,11 @@ fn is(word: &[char], text: &str) -> bool {
 
 fn one_of(word: &[char], list: &[&str]) -> bool {
     list.iter().any(|text| is(word, text))
+}
+
+/// Whether the word is a currency's noun in the plural.
+fn is_currency(word: &[char]) -> bool {
+    one_of(word, OTHER_CURRENCIES) || CURRENCIES.iter().any(|(_, _, many, _)| is(word, many))
 }
 
 /// A text with its numbers in words; `by_digit` names every digit.
@@ -424,9 +437,9 @@ impl Reader<'_> {
         if let Some(end) = self.prefixed_currency(i) {
             return end;
         }
-        // A glued minus is the sign of the number: -5.
+        // A glued minus is the sign of the number or the amount: -5, -$5.
         if matches!(c, '-' | '−')
-            && self.digit(i + 1)
+            && (self.digit(i + 1) || self.amount_at(i + 1))
             && !self.before(i).is_some_and(|c| c.is_alphanumeric() || c == ')')
         {
             self.write("menos ");
@@ -565,7 +578,7 @@ impl Reader<'_> {
         let mut end = number.end;
         let after = self.skip_space(end);
         let noun = self.word(after);
-        if one_of(&noun, OTHER_CURRENCIES) || CURRENCIES.iter().any(|(_, _, many, _)| one_of(&noun, &[many])) {
+        if is_currency(&noun) {
             number = number.of_money();
         }
         let singular = number.decimal.is_none() && number.whole.trim_start_matches('0') == "1";
@@ -664,24 +677,76 @@ impl Reader<'_> {
         }
     }
 
-    /// $5, US$ 5, B/. 5.
+    /// Whether an amount of money that begins with its currency stands at `i`.
+    fn amount_at(&self, i: usize) -> bool {
+        CURRENCIES
+            .iter()
+            .find(|(sign, ..)| self.has(i, sign))
+            .is_some_and(|(sign, ..)| self.digit(self.skip_space(i + sign.chars().count())))
+    }
+
+    /// $5, US$ 5, B/. 5, $-5, $5 millones.
     fn prefixed_currency(&mut self, i: usize) -> Option<usize> {
         if self.before(i).is_some_and(char::is_alphanumeric) {
             return None;
         }
         let &(sign, one, many, hundredth) = CURRENCIES.iter().find(|(sign, ..)| self.has(i, sign))?;
-        let start = self.skip_space(i + sign.chars().count());
+        let mut start = self.skip_space(i + sign.chars().count());
+        let minus = matches!(self.at(start), Some('-' | '−')) && self.digit(start + 1);
+        if minus {
+            start += 1;
+        }
         if !self.digit(start) {
             return None;
         }
-        let mut number = self.parse(start);
-        // $1.325 millones: three decimals are nothing unusual there.
-        if !one_of(&self.word(self.skip_space(number.end)), MAGNITUDES) {
-            number = number.of_money();
+        let number = self.parse(start);
+        if minus {
+            self.write("menos ");
         }
+        // $1.325 millones: three decimals are nothing unusual there.
+        if let Some(end) = self.counted_in_magnitudes(&number, many) {
+            return Some(end);
+        }
+        let number = number.of_money();
         let words = self.amount(&number, one, many, hundredth);
         self.write(&words);
         Some(self.finish(number.end))
+    }
+
+    /// $5 millones cinco millones de pesos, $5 mil cinco mil pesos, $5 mil
+    /// millones; the noun follows with de, as in un millón de pesos (DPD
+    /// "cardinales" 6). Where the currency is written out after it, $5
+    /// millones de pesos, it is said once.
+    fn counted_in_magnitudes(&mut self, number: &Number, many: &str) -> Option<usize> {
+        let mut end = number.end;
+        let mut words = match number.decimal {
+            Some(_) => self.words(number, Form::Name),
+            None => self.name(&number.whole, Form::Masculine),
+        };
+        let mut last = Vec::new();
+        loop {
+            let begin = self.skip_space(end);
+            let word = self.word(begin);
+            if begin == end || !one_of(&word, MAGNITUDES) {
+                break;
+            }
+            end = begin + word.len();
+            words.push(' ');
+            words.extend(&word);
+            last = word;
+        }
+        if last.is_empty() {
+            return None;
+        }
+        let next = self.skip_space(end);
+        let counted = self.word(self.skip_space(next + 2));
+        let written_out = one_of(&self.word(next), &["de"]) && is_currency(&counted);
+        if !written_out {
+            words.push_str(if one_of(&last, &["mil"]) { " " } else { " de " });
+            words.push_str(many);
+        }
+        self.write(&words);
+        Some(end)
     }
 
     /// A telephone number: after a plus, with the code in brackets, or in
