@@ -26,7 +26,11 @@ In order:
 7. [x] Numbers, signs, letters, abbreviations.
 8. [x] The user's accent entries and the emoji names (`data/es/emoji.json`, CLDR es-419 and es; Unicode License V3, whose notice is in the file; made by `tools/formant/spanish_emoji.py`).
 9. [x] The CLI and the C API: help, the refusal text, the header's comments, tests of real audio.
-10. [ ] The platforms.
+10. [ ] The platforms. Nothing is installed, so no platform is called supported yet: the checks below are tests and builds.
+    - [x] NVDA and SAPI5: the language list, the date filter, the four manuals and `docs/laprdus.md`, the add-on's description. The NVDA driver test runs on the Mac against the C API library: every Spanish case passes; the four cases that fail there are those that also failed before. The Windows crates and their tests pass clippy for `x86_64-pc-windows-msvc`, and `windres` compiles both `.rc` files. Not run: the Windows tests themselves, NVDA and SAPI5 on Windows.
+    - [ ] Android.
+    - [ ] Apple.
+    - [ ] Linux.
 11. [ ] The documents and the listening examples.
 
 ## Slovenian: the clear l (2026-12-02)

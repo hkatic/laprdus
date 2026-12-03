@@ -363,6 +363,10 @@ fn times_dates_money_units_ordinals() {
         ("12/05/2026", "doce de mayo de dos mil veintiséis"),
         ("2026-05-12", "doce de mayo de dos mil veintiséis"),
         ("05/23/2026", "veintitrés de mayo de dos mil veintiséis"),
+        // As the NVDA add-on writes a date whose slashes NVDA would drop
+        ("12. 5. 2026", "doce de mayo de dos mil veintiséis"),
+        ("Hoy es 12. 5. 2026.", "Hoy es doce de mayo de dos mil veintiséis."),
+        ("los puntos 1. 2. 3.", "los puntos uno. dos. tres."),
         ("el 1 de mayo de 2024", "el primero de mayo de dos mil veinticuatro"),
         ("$5", "cinco pesos"),
         ("$1", "un peso"),

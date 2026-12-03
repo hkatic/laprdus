@@ -185,6 +185,16 @@ def test_croatian():
     live.terminate()
 
 
+def test_spanish():
+    """Spanish reads a slashed date spaced by the filter (18. 11. 2026) as the
+    date it is (src/common/languages/es/reading.rs); NVDA's Spanish table drops
+    the slashes as every other does."""
+    live = plugin.GlobalPlugin()
+    settings(0, "es")
+    check("Spanish: a slashed date is spaced", filtered(Synth("laprdus", "zvonko"), ["18/11/2026"]) == ["18. 11. 2026"])
+    live.terminate()
+
+
 def test_language_switching():
     live = plugin.GlobalPlugin()
     settings(0, "hr_HR")
@@ -620,6 +630,7 @@ if __name__ == "__main__":
     test_synthesizers()
     test_slovenian()
     test_croatian()
+    test_spanish()
     test_language_switching()
     test_idempotent()
     test_dates()

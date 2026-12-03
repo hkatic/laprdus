@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # LaprdusTTS NVDA SynthDriver
-# Croatian/Serbian/Bosnian/Slovenian text-to-speech synthesizer for NVDA
+# Croatian/Serbian/Bosnian/Slovenian/Spanish text-to-speech synthesizer for NVDA
 # Compatible with NVDA 2019.3 to 2026.1
 
 import queue as Queue
@@ -39,9 +39,10 @@ _DEBUG_LOG_PATH = _os.path.join(_tempfile.gettempdir(), "laprdus_debug.log") if 
 # The default voice of every language; the language is a setting of its own
 # (see _default_language). Since 2026-12-01 a voice speaks the languages it
 # has a name in: Zvonko, Stojan and Mirsad every language under a name of
-# each (Stojan is Krešimir in Croatian, Zvonko Boštjan in Slovenian), the
-# singing voices every language, Josip, Detence, Baba and Đedo Croatian,
-# Serbian and Bosnian. The voice list follows the Language setting.
+# each (Stojan is Krešimir in Croatian, Zvonko Boštjan in Slovenian and
+# Mateo in Spanish), the singing voices every language but Spanish, Josip,
+# Detence, Baba and Đedo Croatian, Serbian and Bosnian. The voice list
+# follows the Language setting.
 DEFAULT_VOICE = "zvonko"
 
 # The languages of the engine, as NVDA language codes, in the
@@ -52,6 +53,8 @@ LANGUAGES = OrderedDict([
     ("sr", "Srpski"),
     ("bs", "Bosanski"),
     ("sl", "Slovenščina"),
+    # Latin American Spanish (es-419), one profile for every tag of Spanish
+    ("es", "Español"),
 ])
 DEFAULT_LANGUAGE = "hr"
 
@@ -61,6 +64,7 @@ _LANGUAGE_ALIASES = {
     "srp": "sr",
     "bos": "bs",
     "slv": "sl",
+    "spa": "es",
 }
 
 # Voice ids of earlier versions and the ids that replaced them. The DLL
@@ -239,7 +243,7 @@ def _language_from_tag(tag):
 
 def _default_language():
     """Language of a new installation: NVDA's language when Laprdus speaks
-    it (Croatian, Serbian, Bosnian or Slovenian), otherwise Croatian.
+    it (Croatian, Serbian, Bosnian, Slovenian or Spanish), otherwise Croatian.
 
     NVDA saves the language the user picks, so this only applies until then.
     """
@@ -653,7 +657,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
     # Supported settings - MUST be a tuple
     # Base settings always available, in the order NVDA's voice settings and
     # synth settings ring show them. The language (Croatian, Serbian, Bosnian,
-    # Slovenian) is chosen separately from the voice and comes first: the
+    # Slovenian, Spanish) is chosen separately from the voice and comes first: the
     # voice list shows the voices of that language, under their names in it.
     _baseSettings = [
         _language_setting(),
@@ -670,8 +674,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
     # Supported speech commands - use set literal. LangChangeCommand
     # (NVDA's automatic language switching) switches among Croatian,
-    # Serbian, Bosnian and Slovenian for the text that follows it; other languages
-    # fall back to the Language setting. The voice never changes: in a
+    # Serbian, Bosnian, Slovenian and Spanish for the text that follows it; other
+    # languages fall back to the Language setting. The voice never changes: in a
     # language it does not speak (Josip in Slovenian) the engine has Zvonko
     # speak that text.
     # PitchCommand makes NVDA send its capital pitch change (the "Capital
@@ -1205,7 +1209,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             "char_mode": False,
             "pendingIndex": None,  # Index that will be associated with the NEXT text
             # Language of the text from here on: None is the Language
-            # setting; a LangChangeCommand for Croatian, Serbian, Bosnian or Slovenian
+            # setting; a LangChangeCommand for one of the engine's languages
             # sets it for the rest of the utterance (the next utterance
             # starts from the setting again), one for any other language,
             # or with None, returns to the setting, as the synthesizer B driver does

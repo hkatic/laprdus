@@ -100,11 +100,11 @@ class LaprdusVoiceInfo(ctypes.Structure):
 class LaprdusLanguageInfo(ctypes.Structure):
     """Language information structure (laprdus_get_language_info)."""
     _fields_ = [
-        ("code", ctypes.c_char_p),          # "hr-HR", "sr-RS", "bs-BA", "sl-SI"
-        ("short_code", ctypes.c_char_p),    # "hr", "sr", "bs", "sl"
-        ("lcid", ctypes.c_uint16),          # 0x041A, 0x081A, 0x141A
-        ("english_name", ctypes.c_char_p),  # "Croatian", "Serbian", "Bosnian", "Slovenian"
-        ("native_name", ctypes.c_char_p),   # "Hrvatski", "Srpski", "Bosanski", "Slovenščina"
+        ("code", ctypes.c_char_p),          # "hr-HR", "sr-RS", "bs-BA", "sl-SI", "es-419"
+        ("short_code", ctypes.c_char_p),    # "hr", "sr", "bs", "sl", "es"
+        ("lcid", ctypes.c_uint16),          # 0x041A, 0x081A, 0x141A, 0x0424, 0x580A
+        ("english_name", ctypes.c_char_p),  # "Croatian", "Serbian", "Bosnian", "Slovenian", "Spanish"
+        ("native_name", ctypes.c_char_p),   # "Hrvatski", "Srpski", "Bosanski", "Slovenščina", "Español"
     ]
 
 
@@ -626,14 +626,14 @@ def get_default_voice():
 
 
 def get_language_count():
-    """Number of languages of the engine (4)."""
+    """Number of languages of the engine (5)."""
     lib = _load_library()
     return lib.laprdus_get_language_count()
 
 
 def get_language_info(index):
     """
-    Get language information by index (0 Croatian, 1 Serbian, 2 Bosnian, 3 Slovenian).
+    Get language information by index (0 Croatian, 1 Serbian, 2 Bosnian, 3 Slovenian, 4 Spanish).
 
     Returns:
         dict with keys code ("hr-HR"), short_code ("hr"), lcid,

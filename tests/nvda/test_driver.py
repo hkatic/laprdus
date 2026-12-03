@@ -550,6 +550,12 @@ def test_voices_follow_the_language():
           and synth.availableVoices["zvonko"].displayName == "Boštjan")
     synth._set_language("sr")
     check("Serbian names Zvonko Milorad", synth.availableVoices["zvonko"].displayName == "Milorad")
+    # Latin American Spanish (2026-12-03): the three formant voices alone
+    synth._set_language("es")
+    check("Spanish lists Mateo, Gabriel and Rafael alone", names(synth) == ["Mateo", "Gabriel", "Rafael"])
+    check("the voice stays Zvonko, named Mateo", synth._get_voice() == "zvonko")
+    check("the language list ends with Spanish", list(synth.availableLanguages)[-1] == "es"
+          and list(synth.availableLanguages) == ["hr", "sr", "bs", "sl", "es"])
     synth.terminate()
 
 
@@ -649,6 +655,13 @@ def test_a_stretch_the_voice_does_not_speak_is_spoken_by_zvonko():
     out = run(synth, ["Dobar dan.", IndexCommand(2)])
     synth._engine.set_language("hr")
     check("Josip speaks the next Croatian text", b"".join(out) == spoken(synth, "Dobar dan.") != expected)
+    # Spanish (2026-12-03), whatever the region of the tag
+    zvonko._engine.set_language("es")
+    expected = spoken(zvonko, "Buenos días.")
+    for tag in ("es", "es_MX", "es_ES", "es-419", "spa"):
+        out = run(synth, [LangChangeCommand(tag), "Buenos días.", IndexCommand(3)])
+        check("a stretch in %s is spoken in Spanish" % tag, len(expected) > 20000 and b"".join(out) == expected)
+    synth._engine.set_language("hr")
     zvonko.terminate()
     synth.terminate()
 

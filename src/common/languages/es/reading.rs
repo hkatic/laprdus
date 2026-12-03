@@ -731,13 +731,19 @@ impl Reader<'_> {
     /// veintiséis*, the day first as the DPD asks ("fecha" 1a); 05/23/2026,
     /// where the second number is no month, the month first; 2026-05-12, the
     /// year first (1c). The first of the month is *primero*, the American use
-    /// (2b).
+    /// (2b). Also "12. 5. 2026", periods with a space: the NVDA add-on writes
+    /// a date so where NVDA would drop its slashes or hyphens.
     fn date(&mut self, i: usize) -> Option<usize> {
         let first = self.digits(i);
         let sign = self.at(first).filter(|c| matches!(c, '/' | '-' | '.' | '\u{2011}'))?;
-        let second = self.digits(first + 1);
-        let third = self.digits(second + 1);
-        if self.at(second) != Some(sign) || second == first + 1 || third == second + 1 {
+        let gap = usize::from(sign == '.' && self.at(first + 1) == Some(' ')) + 1;
+        let second = self.digits(first + gap);
+        let third = self.digits(second + gap);
+        if self.at(second) != Some(sign)
+            || second == first + gap
+            || third == second + gap
+            || gap == 2 && self.at(second + 1) != Some(' ')
+        {
             return None;
         }
         if self.before(i).is_some_and(|c| matches!(c, '/' | '-' | '.'))
@@ -746,7 +752,7 @@ impl Reader<'_> {
         {
             return None;
         }
-        let parts = [self.slice(i, first), self.slice(first + 1, second), self.slice(second + 1, third)];
+        let parts = [self.slice(i, first), self.slice(first + gap, second), self.slice(second + gap, third)];
         let value = |k: usize| parts[k].parse::<usize>().unwrap_or(0);
         let short = |k: usize| parts[k].len() <= 2;
         let is_day = |n: usize| (1..=31).contains(&n);
