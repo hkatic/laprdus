@@ -24,7 +24,7 @@ In order:
 5. [x] The front end: syllables, stress, sounds, sandhi; `examples/spanish_phones.rs`.
 6. [x] The acoustics and the melody, through `formant/realization.rs`. Contact counts of the tap and the trill at 1x, 2x and 3x are in `tests/formant.rs`. F3 of o and u and the levels of several consonants are measured on 13 Colombian men of OpenSLR 72. Whisper (small) reads 25 sentences with a character error of 3.4, 2.5 and 3.0 % (Mateo, Gabriel, Rafael) at 1x, eSpeak's es-419 with 4.0 %; one run, not a listener.
 7. [x] Numbers, signs, letters, abbreviations.
-8. [ ] The user's accent entries (done) and the emoji names.
+8. [x] The user's accent entries and the emoji names (`data/es/emoji.json`, CLDR es-419 and es; Unicode License V3, whose notice is in the file; made by `tools/formant/spanish_emoji.py`).
 9. [ ] The CLI and the C API.
 10. [ ] The platforms.
 11. [ ] The documents and the listening examples.

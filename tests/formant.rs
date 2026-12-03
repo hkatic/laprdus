@@ -6233,3 +6233,30 @@ fn punctuation_alone_changes_the_melody_of_spanish() {
         assert!(!speaker.say("¿Viene mañana?").is_empty());
     }
 }
+
+/// Spanish names its emoji from emoji_es.json; those of the other languages,
+/// Croatian, never reach it.
+#[test]
+fn spanish_names_its_emoji_from_emoji_es_json() {
+    let mut speaker = spanish("zvonko");
+    assert!(speaker.load_emoji_dictionary_file(&dictionary_or("LAPRDUS_EMOJI", "emoji.json")));
+    speaker.set_emoji_enabled(true);
+    for (emoji, text) in [("😀", "cara sonriendo"), ("🐶", "cara de perro"), ("❤️", "corazón rojo")] {
+        assert_eq!(speaker.say(emoji), speaker.say(text), "{emoji}");
+    }
+    // Every emoji of the file for all languages has a Spanish name.
+    let entries = |file: &str| {
+        let json = std::fs::read_to_string(dictionary(file)).unwrap();
+        let file: serde_json::Value = serde_json::from_str(&json).unwrap();
+        let entries = file["entries"].as_array().unwrap().clone();
+        entries.into_iter().map(|entry| entry["emoji"].as_str().unwrap().to_owned()).collect::<Vec<_>>()
+    };
+    assert_eq!(entries("emoji.json"), entries("emoji_es.json"));
+    // With the Spanish file gone the Croatian names are not read instead.
+    let mut bare = spanish("zvonko");
+    let croatian = std::fs::read_to_string(dictionary("emoji.json")).unwrap();
+    assert!(bare.load_emoji_dictionary(&croatian));
+    bare.set_emoji_enabled(true);
+    assert!(bare.say("😀") != speaker.say("nasmijano lice"));
+    assert_ne!(bare.say("Hola 😀"), bare.say("Hola nasmijano lice"));
+}
