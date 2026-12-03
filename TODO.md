@@ -6,6 +6,29 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Latin American Spanish, es-419 (2026-12-03)
+
+The maintainer's request of 2026-12-03: an initial Latin American Spanish for the formant voices, written from scratch from Spanish sources, on the local branch `lang-es-419` (from `dev` at 4fc253b). GitHub issue 1 is the background. Zvonko is Mateo in Spanish, Stojan Gabriel, Mirsad Rafael. The details are in `docs/spanish.md` and `.claude/rules/spanish.md`.
+
+Decisions:
+- The maintainer's: every platform is wired in this round; one local commit per verified step; no push, no installation, no release.
+- The singing presets and the recorded voices do not speak Spanish: the stand-in, Zvonko (Mateo), speaks for them.
+- After every step that touches shared code, 77,039 renderings in hr, sr, bs and sl are compared with those of 4fc253b.
+
+In order:
+
+1. [x] The baseline: the workspace tests pass at 4fc253b; its renderings are kept outside the repository.
+2. [x] The Spanish phones, apart from every other language's.
+3. [ ] The language, the names and the voices.
+4. [ ] The shared hooks, with defaults that change nothing.
+5. [ ] The front end: syllables, stress, sounds, sandhi; the inspection example.
+6. [ ] The acoustics and the melody.
+7. [ ] Numbers, signs, letters, abbreviations.
+8. [ ] The user's accent entries and the emoji names.
+9. [ ] The CLI and the C API.
+10. [ ] The platforms.
+11. [ ] The documents and the listening examples.
+
 ## Slovenian: the clear l (2026-12-02)
 
 A tester's report of 2026-12-02 (I-24), relayed by the maintainer in Croatian. In English: "Slovenian has a small bug: zaposlenost, zaposlenosti. In live speech the l is soft as well; surely in more words. RHVoice can do it, Laprdus cannot. Maybe Slovenian has another realization of a soft l: check." The same report has the Polish soft consonants, which are on `lang-pl` (I-25).

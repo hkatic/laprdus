@@ -11,6 +11,7 @@
 //! [`crate::language::Language`], and one line to [`rules`].
 
 pub mod bs;
+pub mod es;
 pub mod hr;
 pub mod sl;
 pub mod sr;
