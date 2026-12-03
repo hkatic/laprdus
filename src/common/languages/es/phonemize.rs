@@ -139,6 +139,13 @@ const R_AFTER_PREFIX: &[(&str, usize)] = &[
     ("postromantic", 4),
 ];
 
+/// Whether a word ends in the -ng (or -ngs) of other languages, whose g is
+/// silent.
+pub(super) fn ends_in_ng(w: &[char]) -> bool {
+    let w = w.strip_suffix(&['s']).unwrap_or(w);
+    w.len() > 2 && w.ends_with(&['n', 'g'])
+}
+
 /// The sounds of a word written in small letters.
 #[allow(clippy::too_many_lines)]
 pub(super) fn segments(word: &[char]) -> Vec<Segment> {
@@ -212,6 +219,9 @@ pub(super) fn segments(word: &[char]) -> Vec<Segment> {
                 sounds[0] = Some(Sound::G);
                 used = 2;
             }
+            // The end of -ing words: DPD "parquin", "campin", "márquetin" for
+            // parking, camping, marketing.
+            'g' if ends_in_ng(&w) && i + 1 + usize::from(w[n - 1] == 's') == n => {}
             'g' => sounds[0] = Some(if is_front(next) { Sound::X } else { Sound::G }),
             'h' if (i == 0 || starts_with(&w, "dirham") || starts_with(&w, "jihad")) && one_of(H_IS_J) => {
                 sounds[0] = Some(Sound::X);

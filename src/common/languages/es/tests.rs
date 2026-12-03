@@ -107,6 +107,10 @@ fn letters_the_spelling_reads_in_two_ways() {
         ("excelente", "ek.se.ˈlen̪.t̪e"),
         ("xilófono", "si.ˈlo.fo.no"),
         ("exacto", "e.ˈsak.t̪o"),
+        // -ng of other languages: DPD "parquin", "campin"
+        ("parking", "ˈpaɾ.kin"),
+        ("camping", "ˈkam.pin"),
+        ("rankings", "ˈraŋ.kins"),
         ("México", "ˈme.xi.ko"),
         ("Oaxaca", "o.a.ˈxa.ka"),
         ("Texas", "ˈt̪e.xas"),

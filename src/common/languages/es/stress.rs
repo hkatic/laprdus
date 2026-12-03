@@ -109,6 +109,11 @@ fn single_stress(word: &[char], segments: &[Segment], syllables: &Syllables, cou
         return syllables.of(at).min(count - 1);
     }
     let last = count - 1;
+    // Their g is silent, and they are stressed as the words in -n they become:
+    // parquin, campin (DPD).
+    if super::phonemize::ends_in_ng(word) {
+        return last.saturating_sub(1);
+    }
     let letter = |back: usize| word.len().checked_sub(back).map(|i| plain(word[i]).0);
     let vowel = |back: usize| letter(back).is_some_and(is_vowel_letter);
     // DPD "tilde²" 1.2.2: without an accent the stress is on the last but one

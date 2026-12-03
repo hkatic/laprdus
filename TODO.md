@@ -22,7 +22,7 @@ In order:
 3. [x] The language, the names and the voices.
 4. [x] The shared hooks, with defaults that change nothing (done before 3, which needs them).
 5. [x] The front end: syllables, stress, sounds, sandhi; `examples/spanish_phones.rs`.
-6. [x] The acoustics and the melody, through `formant/realization.rs`. Contact counts of the tap and the trill at 1x, 2x and 3x are in `tests/formant.rs`. F3 of o and u and the levels of several consonants are measured on 13 Colombian men of OpenSLR 72. Whisper (small) reads 25 sentences with a character error of 3.4, 2.5 and 3.0 % (Mateo, Gabriel, Rafael) at 1x, eSpeak's es-419 with 4.0 %; one run, not a listener.
+6. [x] The acoustics and the melody, through `formant/realization.rs`. Contact counts of the tap and the trill at 1x, 2x and 3x are in `tests/formant.rs`. F3 of o and u and the levels of several consonants are measured on 13 Colombian men of OpenSLR 72. Whisper (small) reads 25 sentences with a character error of 3.4, 2.5 and 3.0 % (Mateo, Gabriel, Rafael) at 1x, eSpeak's es-419 with 4.0 %; the same sentences served to find faults, so they are no held-out test, and a recognizer is no listener. Every figure is in `docs/spanish.md`, section 7.
 7. [x] Numbers, signs, letters, abbreviations.
 8. [x] The user's accent entries and the emoji names (`data/es/emoji.json`, CLDR es-419 and es; Unicode License V3, whose notice is in the file; made by `tools/formant/spanish_emoji.py`).
 9. [x] The CLI and the C API: help, the refusal text, the header's comments, tests of real audio.
@@ -31,7 +31,20 @@ In order:
     - [x] Android: the codes (`spa-419` at the framework's boundary, as libcore's `Locale.getISO3Country()` gives it), the names in four interface languages, the samples, 67 system voices. The 340 unit tests, lint (no errors), the debug build and the build of the instrumented tests pass, and the APK carries `emoji_es.json`. Not run: the instrumented tests, TalkBack and the phone, because nothing is installed.
     - [x] Apple: the language list, 67 system voices, the names in four interface languages, the demo text, `emoji_es.json` in both targets, the component version 131331 (above `lang-pl`'s 131330). The 61 unit tests pass in an iPhone simulator; both targets type-check for macOS with `swiftc`. No macOS app was built, because Xcode registers a built app with the system and could replace the installed voices. Open: whether VoiceOver and Spoken Content offer a voice whose language is `es-419` under the Spanish regions (es-MX, es-PA), which only an installation shows.
     - [x] Linux: `laprdus.conf`, the package descriptions, the tarball's README. The module lists Mateo, Gabriel and Rafael for `es` and for any Spanish region. Its tests pass, and the binary, driven over its own protocol on the Mac, speaks es, es-MX and es-PA. Laprdus is not made the default module for Spanish. Not run: Speech Dispatcher itself, Orca, the packages (no distribution build was asked for).
-11. [ ] The documents and the listening examples.
+11. [x] The documents (`docs/spanish.md`, `.claude/rules/spanish.md`, the counts in `CLAUDE.md`), the listening set (20 examples, `tools/formant/spanish_listening.py`) and the measuring script `tools/formant/spanish_corpus.py`.
+
+For the maintainer to decide:
+
+- **The number locale**: the point is the decimal sign and the comma groups thousands (CLDR es-419), as Mexico and Panama write. Several South American countries write them the other way round.
+- **The order with `lang-pl`**: both branches take language index 4 and SAPI token number 5, and hosts save token keys. One of them has to move before either ships.
+- **The letter-sounds switch** is still shown with Spanish, where it does nothing. Hiding it needs the machinery of `lang-pl`: do it with the merge.
+- **A user's `user.json` for every language applies to Spanish**; entries a host adds with `laprdus_append_dictionary()` do not, and accent entries without a language do not.
+
+Questions for native listeners (Panama and at least one other region; nobody has been contacted): the listening set in `docs/spanish.md`, section 10, and the regional differences in section 8, first of all the *j*, the final *n* and *s*. The sample sentences in the Android and Apple apps need a review too.
+
+Not done, by decision or for want of a source: `docs/spanish.md`, section 9. The largest is the reading of brand names and English words (*Facebook*, *Google*): a `data/es/dictionary.json` would be its place.
+
+The emoji dictionaries of Croatian and Slovenian come from CLDR too and carry no licence notice (older than Spanish, left alone; found 2026-12-03).
 
 ## Slovenian: the clear l (2026-12-02)
 
