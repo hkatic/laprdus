@@ -1364,3 +1364,36 @@ fn dictionaries_are_loaded_in_layers_by_language() {
         let _ = std::fs::remove_dir_all(dir);
     }
 }
+
+/// Spanish through the C API (2026-12-03): audio of every voice that has it,
+/// one profile behind every tag of Spanish, the voice's other languages as
+/// they were, and Zvonko speaking for a recorded voice.
+#[test]
+fn spanish_is_spoken_through_the_c_api() {
+    let text = "¿Cómo está Rafael? El perro corre, pero no salta.";
+    let mut said = Vec::new();
+    for id in ["zvonko", "stojan", "mirsad"] {
+        let engine = Engine::formant(id);
+        let croatian = engine.speak("Dobar dan.");
+        assert_eq!(engine.set_language(Some("es-419")), LAPRDUS_OK);
+        assert_eq!(engine.language(), "es-419");
+        assert_eq!(engine.speaking_voice().as_deref(), Some(id));
+        let audio = engine.speak(text);
+        assert!(audio.len() > 22050 && audio.iter().any(|&sample| sample.abs() > 5000), "{id}");
+        assert_eq!(audio, engine.speak(text), "{id} is not deterministic");
+        for tag in ["es", "es-MX", "es-PA", "es-ES", "spa", "Spanish", "español"] {
+            assert_eq!(engine.set_language(Some(tag)), LAPRDUS_OK, "{tag}");
+            assert_eq!(engine.speak(text), audio, "{tag}");
+        }
+        assert_eq!(engine.set_language(Some("")), LAPRDUS_OK);
+        assert_eq!(engine.speak("Dobar dan."), croatian, "{id}");
+        said.push(audio);
+    }
+    assert!(said[0] != said[1] && said[1] != said[2] && said[0] != said[2]);
+
+    let josip = Engine::new();
+    assert_eq!(josip.set_voice("josip", &data_dir()), LAPRDUS_OK);
+    assert_eq!(josip.set_language(Some("es-419")), LAPRDUS_OK);
+    assert_eq!(josip.speaking_voice().as_deref(), Some("zvonko"));
+    assert_eq!(josip.speak(text), said[0]);
+}

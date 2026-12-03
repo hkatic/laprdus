@@ -63,7 +63,7 @@ fn bundled_dictionaries(data_dir: &Path) -> Option<PathBuf> {
 
 fn help(program: &str) -> String {
     format!(
-        "LaprdusTTS - Croatian/Serbian/Bosnian/Slovenian Text-to-Speech Engine
+        "LaprdusTTS - Croatian/Serbian/Bosnian/Slovenian/Spanish Text-to-Speech Engine
 Version {version}
 
 Usage:
@@ -76,9 +76,10 @@ Options:
                              Available: the voices and singing presets
                              listed below
   -L, --language CODE        Language to speak: hr (Croatian), sr (Serbian),
-                             bs (Bosnian) or sl (Slovenian); hr-HR and the
-                             like are accepted. Without -L the voice speaks
-                             its native language (-l lists it)
+                             bs (Bosnian), sl (Slovenian) or es (Latin
+                             American Spanish, es-419); hr-HR and the like
+                             are accepted. Without -L the voice speaks its
+                             native language (-l lists it)
   -r, --speech-rate RATE     Speech rate 0.5-2.0 (default: 1.0);
                              formant voices accept 0.25-4.0
   -p, --speech-pitch PITCH   Speech pitch 0.5-2.0 (default: 1.0);
@@ -128,13 +129,14 @@ Examples:
   {program} -v djedo -L hr -r 1.5 \"Dobar dan svima!\"
   {program} -v zvonko -L bs \"Dobar dan, kako ste?\"
   {program} -L sl \"Dober dan, kako ste?\"
+  {program} -L es \"¿Cómo está usted?\"
   {program} -i document.txt -o speech.wav
   echo \"Jedan, dva, tri\" | {program}
 
 Voices, with their names in the languages they speak:
 {voices}
-Singing presets (formant voices that sing the text to a folk song, in
-every language under one name; -r sets the tempo, -p transposes, -I sets
+Singing presets (formant voices that sing the text to a folk song, in hr,
+sr, bs and sl, under one name; -r sets the tempo, -p transposes, -I sets
 the vibrato):
 {presets}",
         version = Engine::version(),
@@ -224,7 +226,7 @@ fn list_voices() -> String {
     }
     list + &format!(
         "\nA voice speaks the languages it is named in: choose one with -L {}.\n\
-         The singing presets speak every language.\n",
+         The singing presets speak hr, sr, bs and sl.\n",
         language_codes()
     )
 }
@@ -464,12 +466,14 @@ fn speak(mut options: Options, config: Option<&UserConfig>) -> Result<(), String
                 .filter(|other| !(other.is_formant() && other.base_voice_id.is_some()))
                 .map(|other| format!("{} ({})", other.id, other.name_in(language).unwrap_or(other.display_name)))
                 .collect();
+            let presets = voice::voices_for(language).any(|other| other.is_formant() && other.base_voice_id.is_some());
             return Err(format!(
-                "{} does not speak {}; the voices of {}: {} and the singing presets",
+                "{} does not speak {}; the voices of {}: {}{}",
                 voice.id,
                 language.english_name(),
                 language.english_name(),
-                voices.join(", ")
+                voices.join(", "),
+                if presets { " and the singing presets" } else { "" }
             ));
         }
         engine.set_language(Some(language));
