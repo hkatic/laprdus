@@ -19,6 +19,10 @@
 //!   doi:10.1017/S0025100316000232: the allophones and where they stand.
 //! - **Pineda**: L. Pineda et al., "The Corpus DIMEx100: transcription and
 //!   evaluation", Table 12, pp. 366-367: mean durations of Mexican Spanish.
+//! - **Colombia**: our own measurement of OpenSLR 72 (es_co_male, CC BY-SA
+//!   4.0), 13 of its 17 men, read sentences aligned with this engine's own
+//!   rendering; Praat's Burg LPC under 5000 Hz. Figures alone; nothing of the
+//!   recordings is here. `docs/spanish.md` has the method and its limits.
 
 use crate::formant::phones::{NoiseSpec, Ph, PhClass, PhDef};
 
@@ -217,14 +221,14 @@ pub(crate) const fn phone(ph: Ph) -> PhDef {
     const VELAR: [[f32; 3]; 3] = [[1900.0, 400.0, 0.0], [3500.0, 1100.0, 0.0], [5500.0, 2000.0, 0.06]];
     match ph {
         // ---- Vowels: F1, F2 Chládková 2011 (Lima); F3 Godínez 1978 (i, e, a)
-        // and provisional for o and u, whose F3 he found scattered over
+        // and Colombia for o and u, whose F3 Godínez found scattered over
         // 1500-2500 Hz; F4 and the bandwidths provisional; durations Pineda,
         // the unstressed vowel.
         Ph::EsA => vowel([612.0, 1356.0, 2438.0, 3600.0], [100.0, 110.0, 150.0], 1.0, 76.0),
         Ph::EsE => vowel([455.0, 1929.0, 2731.0, 3600.0], [85.0, 115.0, 160.0], 0.92, 62.0),
         Ph::EsI => vowel([323.0, 2186.0, 2940.0, 3500.0], [75.0, 120.0, 190.0], 0.82, 59.0),
-        Ph::EsO => vowel([483.0, 942.0, 2450.0, 3450.0], [90.0, 105.0, 160.0], 0.92, 68.0),
-        Ph::EsU => vowel([371.0, 824.0, 2400.0, 3300.0], [80.0, 105.0, 160.0], 0.82, 56.0),
+        Ph::EsO => vowel([483.0, 942.0, 2420.0, 3450.0], [90.0, 105.0, 160.0], 0.92, 68.0),
+        Ph::EsU => vowel([371.0, 824.0, 2340.0, 3300.0], [80.0, 105.0, 160.0], 0.82, 56.0),
 
         // ---- Glides of the diphthongs: the high vowels moved a little
         // towards the edge of the space (provisional); durations Pineda.
@@ -250,17 +254,18 @@ pub(crate) const fn phone(ph: Ph) -> PhDef {
         // ---- Approximants [β̞ ð̞ ɣ̞]: a dip of level and F1 without closure,
         // burst or friction (Avelino). Durations Pineda; levels provisional.
         // The velar takes its place from the vowels around it.
-        Ph::EsBh => continuant(Glide, [340.0, 1000.0, 2250.0], 0.50, 53.0, 0.50, 36.0, 3),
+        Ph::EsBh => continuant(Glide, [340.0, 850.0, 2150.0], 0.50, 53.0, 0.30, 36.0, 3),
         Ph::EsDh => continuant(Glide, [350.0, 1550.0, 2600.0], 0.50, 47.0, 0.40, 38.0, 3),
         Ph::EsGh => continuant(Glide, [340.0, 1500.0, 2250.0], 0.50, 56.0, 0.80, 42.0, 3),
 
         // ---- y and ll: one palatal (yeísmo). Between vowels a narrow
         // continuant with a trace of friction, after a pause, n or l an
         // affricate (Avelino; RAE/ASALE, DPD, "yeísmo"). Durations
-        // Pineda's Z and dZ; spectra provisional.
+        // Pineda's Z and dZ; the level between vowels Colombia (12 dB under
+        // the vowel), spectra provisional.
         Ph::EsYe => noisy(
-            continuant(Glide, [280.0, 2150.0, 2950.0], 0.50, 77.0, 0.08, 50.0, 4),
-            0.05,
+            continuant(Glide, [280.0, 2150.0, 2950.0], 0.32, 77.0, 0.08, 50.0, 4),
+            0.08,
             [0.2, 0.6, 1.0],
             [[3000.0, 900.0, 0.6], [4200.0, 1400.0, 0.4], [6000.0, 2000.0, 0.0]],
             0.02,
@@ -272,12 +277,13 @@ pub(crate) const fn phone(ph: Ph) -> PhDef {
             [[3000.0, 900.0, 0.8], [4200.0, 1400.0, 0.6], [6000.0, 2000.0, 0.0]],
             0.02,
         ),
-        // ch: closure and friction Pineda (50 + 65 ms); spectrum provisional.
+        // ch: closure and friction Pineda (50 + 65 ms); level and centre of
+        // the friction Colombia (4.5 kHz), its peaks provisional.
         Ph::EsCh => noisy(
             obstruent(Affricate, false, [1900.0, 2650.0], 0.28, 115.0, 48.0),
             0.36,
             [0.0; 3],
-            [[2800.0, 700.0, 0.7], [3700.0, 1100.0, 1.0], [5200.0, 1900.0, 0.45]],
+            [[2900.0, 700.0, 0.7], [3900.0, 1200.0, 1.0], [5700.0, 2100.0, 0.75]],
             0.0,
         ),
 
@@ -290,16 +296,18 @@ pub(crate) const fn phone(ph: Ph) -> PhDef {
             0.10,
         ),
         // s: laminal, the s of most of Latin America (seseo; RAE/ASALE, DPD,
-        // "seseo").
+        // "seseo"). Level and centre of the friction Colombia (-8 dB, 5.7 kHz).
         Ph::EsS => noisy(
             obstruent(Fricative, false, [1600.0, 2600.0], 0.45, 95.0, 42.0),
             0.36,
             [0.0; 3],
-            [[4700.0, 1200.0, 0.50], [5900.0, 1600.0, 1.0], [7300.0, 2000.0, 0.55]],
+            [[4500.0, 1200.0, 0.55], [5600.0, 1600.0, 1.0], [7000.0, 2000.0, 0.50]],
             0.0,
         ),
         // j, g before e and i: velar friction through the vowel's own F2-F4
-        // (Avelino: [x], not [h] or [χ], in Mexico City).
+        // (Avelino: [x], not [h] or [χ], in Mexico City). The Colombian men
+        // have a much weaker sound there, only 5 dB under the vowel: a regional
+        // difference, not averaged in.
         Ph::EsX => noisy(
             PhDef {
                 ah: 0.14,
@@ -313,7 +321,8 @@ pub(crate) const fn phone(ph: Ph) -> PhDef {
         ),
 
         // ---- Nasals: the place of the consonant that follows (Avelino).
-        // Durations Pineda; murmurs and loci provisional.
+        // Durations Pineda; murmurs and loci provisional, the murmurs' tilt
+        // Colombia.
         Ph::EsM => nasal([1000.0, 2250.0], [850.0, 2150.0], 0.60, 74.0),
         Ph::EsMf => nasal([1050.0, 2250.0], [1000.0, 2200.0], 0.60, 66.0),
         Ph::EsNt => nasal([1500.0, 2550.0], [1600.0, 2650.0], 0.42, 66.0),
@@ -322,20 +331,22 @@ pub(crate) const fn phone(ph: Ph) -> PhDef {
         Ph::EsNg => nasal([1100.0, 2300.0], [1700.0, 2200.0], 0.45, 63.0),
         Ph::EsNy => nasal([1750.0, 2650.0], [2250.0, 2850.0], 0.10, 87.0),
 
-        // ---- Liquids. A clear l (provisional). The r sounds: the values of
-        // the vocalic stretch around the contacts; `av` is the level left
-        // during a contact.
+        // ---- Liquids. A clear l (provisional; level Colombia). The r sounds:
+        // the values of the vocalic stretch around the contacts; `av` is the
+        // level left during a contact: the one touch of a tap is light (8 dB
+        // under the vowel in the Colombian recordings), those of a trill deep
+        // (18 dB).
         Ph::EsL => {
-            PhDef { bw: [70.0, 110.0, 110.0], ..continuant(Liquid, [330.0, 1550.0, 2600.0], 0.82, 64.0, 0.30, 42.0, 4) }
+            PhDef { bw: [70.0, 110.0, 110.0], ..continuant(Liquid, [330.0, 1550.0, 2600.0], 0.66, 64.0, 0.30, 42.0, 4) }
         }
         Ph::EsTap | Ph::EsTrill => noisy(
             PhDef {
-                av: 0.14,
+                av: if matches!(ph, Ph::EsTap) { 0.24 } else { 0.10 },
                 min_dur: 18.0,
                 ..continuant(
                     Tap,
                     [440.0, 1450.0, 2350.0],
-                    0.14,
+                    0.0,
                     if matches!(ph, Ph::EsTap) { 45.0 } else { 77.0 },
                     0.0,
                     40.0,

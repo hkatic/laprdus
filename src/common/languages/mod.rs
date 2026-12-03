@@ -19,6 +19,7 @@ pub mod sr;
 #[cfg(test)]
 mod tests;
 
+use crate::formant::realization::Realization;
 use crate::language::Language;
 use crate::prosody::Utterance;
 use crate::text::Punctuation;
@@ -53,6 +54,13 @@ pub(crate) trait Rules: Sync {
     /// `None` for the sound alone. `letter` is as `spelling_letter()` gives
     /// it.
     fn spelled_by_sound(&self, _letter: &[char]) -> Option<&'static str> {
+        None
+    }
+
+    /// How the phones of a language with a sound of its own are rendered, for
+    /// the utterances that name the language in `Utterance::realized_by`;
+    /// `None` for the values of `ClauseBuilder`.
+    fn realization(&self) -> Option<&'static dyn Realization> {
         None
     }
 

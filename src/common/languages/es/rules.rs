@@ -1,6 +1,7 @@
 //! Spanish, as the engine asks for it.
 
 use super::{frontend, numerals, text, words};
+use crate::formant::realization::Realization;
 use crate::languages::{LanguageFrontend, Rules};
 use crate::prosody::Utterance;
 use crate::text::Punctuation;
@@ -28,6 +29,10 @@ impl Rules for Spanish {
 
     fn spelled_name(&self, character: &str) -> Option<&'static str> {
         words::spelled_name(character)
+    }
+
+    fn realization(&self) -> Option<&'static dyn Realization> {
+        Some(&super::realization::Spanish)
     }
 
     fn normalize<'a>(&self, text: &'a str) -> Cow<'a, str> {
