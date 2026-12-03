@@ -1859,6 +1859,28 @@
         }
       }
     },
+    "Spanish" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Španjolski"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Španski"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Španščina"
+          }
+        }
+      }
+    },
     "Speak" : {
       "localizations" : {
         "hr" : {

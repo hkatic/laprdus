@@ -1,6 +1,6 @@
 // VoiceCatalog.swift - Voice and language lists sourced from the native engine.
 //
-// The language (Croatian, Serbian, Bosnian, Slovenian) is chosen separately
+// The language (Croatian, Serbian, Bosnian, Slovenian, Spanish) is chosen separately
 // from the voice, and a voice's languageCode is only its native language,
 // spoken when nothing else was asked for. A voice speaks the languages it has
 // a name in (2026-12-01): Zvonko, Stojan and Mirsad every language under a
@@ -95,11 +95,11 @@ struct Voice: Identifiable, Hashable {
 
 /// One of the languages of the engine.
 struct Language: Identifiable, Hashable {
-    /// BCP-47 code: "hr-HR", "sr-RS", "bs-BA", "sl-SI". Stored in the settings.
+    /// BCP-47 code: "hr-HR", "sr-RS", "bs-BA", "sl-SI", "es-419". Stored in the settings.
     let code: String
-    /// "hr", "sr", "bs", "sl": the suffix of a system voice identifier.
+    /// "hr", "sr", "bs", "sl", "es": the suffix of a system voice identifier.
     let shortCode: String
-    /// "Croatian", "Serbian", "Bosnian", "Slovenian".
+    /// "Croatian", "Serbian", "Bosnian", "Slovenian", "Spanish".
     let englishName: String
 
     var id: String { code }
@@ -109,6 +109,8 @@ struct Language: Identifiable, Hashable {
         switch shortCode {
         case "sl":
             return "Dober dan. Sem Laprdus, rojen sem bil leta 2026 in veseli me, da se lahko spoznava! 😁\nKako si? ❤\n"
+        case "es":
+            return "¡Buenos días! Soy Laprdus, nací en 2026 y me alegra que podamos conocernos. 😁\n¿Cómo estás? ❤\n"
         case "sr":
             return "Dobar dan. Ja sam Laprdus, rođen sam 2026. godine, i drago mi je da možemo da se upoznamo! 😁\nKako si ti? ❤\n"
         default:
@@ -122,11 +124,13 @@ struct Language: Identifiable, Hashable {
         case "sr": return String(localized: "Serbian")
         case "bs": return String(localized: "Bosnian")
         case "sl": return String(localized: "Slovenian")
+        case "es": return String(localized: "Spanish")
         default: return String(localized: "Croatian")
         }
     }
 
-    /// The languages in the engine's order: Croatian, Serbian, Bosnian, Slovenian.
+    /// The languages in the engine's order: Croatian, Serbian, Bosnian, Slovenian,
+    /// Spanish.
     static let all: [Language] = {
         var languages: [Language] = []
         for index in 0..<laprdus_get_language_count() {
@@ -142,7 +146,7 @@ struct Language: Identifiable, Hashable {
     }()
 
     /// Croatian: the language of a new installation when the device prefers
-    /// none of the four.
+    /// none of them.
     static var croatian: Language {
         all.first ?? Language(code: "hr-HR", shortCode: "hr", englishName: "Croatian")
     }
@@ -316,7 +320,8 @@ enum VoiceCatalog {
 
     /// The system voices: every voice in every language it speaks, grouped
     /// by language (the voices of Croatian, then of Serbian, Bosnian and
-    /// Slovenian): 64, the recorded voices not in Slovenian.
+    /// Slovenian and Spanish): 67, the recorded voices not in Slovenian and
+    /// Spanish, the singing ones not in Spanish.
     static let providerVoices: [ProviderVoice] = {
         Language.all.flatMap { language in
             voices(for: language).map { ProviderVoice(voice: $0, language: language) }

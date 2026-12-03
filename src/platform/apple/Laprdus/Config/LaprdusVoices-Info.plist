@@ -10,7 +10,7 @@
 			<array>
 				<dict>
 					<key>description</key>
-					<string>Laprdus Croatian/Serbian/Bosnian/Slovenian speech synthesizer</string>
+					<string>Laprdus Croatian/Serbian/Bosnian/Slovenian/Spanish speech synthesizer</string>
 					<key>manufacturer</key>
 					<string>HKTC</string>
 					<key>name</key>
@@ -36,9 +36,11 @@
 					     voice per voice and language, 72 in all; 131074 =
 					     2.0.2: one per voice and language it speaks, 67,
 					     named in that language, 2026-12-01; 131075 = 2.0.3:
-					     Vlado removed, 64, 2026-12-01). -->
+					     Vlado removed, 64, 2026-12-01; 131331 =
+					     2.1.3: Spanish, 67, 2026-12-03, above the
+					     131330 of the branch lang-pl). -->
 					<key>version</key>
-					<integer>131075</integer>
+					<integer>131331</integer>
 				</dict>
 			</array>
 		</dict>

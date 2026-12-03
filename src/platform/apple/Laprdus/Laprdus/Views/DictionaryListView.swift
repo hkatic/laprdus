@@ -252,6 +252,7 @@ func accentLanguageName(_ code: String) -> String {
     case "sr": return String(localized: "Serbian")
     case "bs": return String(localized: "Bosnian")
     case "sl": return String(localized: "Slovenian")
+    case "es": return String(localized: "Spanish")
     case "": return String(localized: "All languages")
     default: return code
     }
