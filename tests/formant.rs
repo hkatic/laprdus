@@ -6190,28 +6190,82 @@ fn the_tap_has_one_contact_and_the_trill_more_at_every_rate() {
     failures.finish();
 }
 
-/// término, termino, terminó: the stressed syllable is the louder and longer
-/// one even where the melody is switched off (inflection 0), at any rate.
+/// The energy of every vowel of a word whose vowels are parted by voiceless
+/// consonants: the stretches where the sound under 600 Hz, which a burst or a
+/// hiss hardly reaches, is within 14 dB of its loudest.
+fn vowel_energies(audio: &[i16]) -> Vec<f64> {
+    let keep = (-2.0 * std::f64::consts::PI * 600.0 / 22050.0).exp();
+    let (mut first, mut second) = (0.0, 0.0);
+    let low: Vec<f64> = audio
+        .iter()
+        .map(|&sample| {
+            first = keep * first + (1.0 - keep) * f64::from(sample);
+            second = keep * second + (1.0 - keep) * first;
+            second * second
+        })
+        .collect();
+    // 10 ms, more than a glottal period of the three voices, every 1 ms.
+    let levels: Vec<f64> = low.windows(220).step_by(22).map(|window| window.iter().sum()).collect();
+    let floor = levels.iter().copied().fold(0.0, f64::max) / 25.0;
+    let mut vowels: Vec<f64> = Vec::new();
+    let mut inside = false;
+    for level in levels {
+        if level > floor && !inside {
+            vowels.push(0.0);
+        }
+        inside = level > floor;
+        if inside {
+            *vowels.last_mut().unwrap() += level;
+        }
+    }
+    vowels
+}
+
+/// Words told apart by the stress alone (crítico, critico, criticó): a vowel
+/// has more energy (length and level) next to the word's other vowels where it
+/// is the stressed one than where it is not, even with the melody switched off
+/// (inflection 0), at any rate. The vowels are parted by voiceless consonants,
+/// so that each can be measured by itself; words with pr or tr are left out
+/// for the short vowel before their tap. The 81 leads measured on 2026-12-03
+/// were 1.9 to 4.0 dB; the floor of 1.5 guards against the loss of the cue and
+/// is no threshold of hearing (a first guess of 2 dB missed the least of them,
+/// pacificó by Mirsad at 3x, by 0.1). Whether listeners hear the words apart
+/// is a question for them.
 #[test]
 fn stress_is_heard_without_the_melody_and_at_fast_rates() {
+    // With the index of the first word's stressed vowel.
+    const TRIPLES: [(usize, [&str; 3]); 3] = [
+        (0, ["crítico", "critico", "criticó"]),
+        (1, ["pacífico", "pacifico", "pacificó"]),
+        (2, ["específico", "especifico", "especificó"]),
+    ];
     let mut failures = Failures::new();
     for (id, _) in SPANISH_VOICES {
         for speed in [1.0, 2.0, 3.0] {
             let mut speaker = spanish(id);
             speaker.set_speed(speed);
             speaker.set_inflection_level(0.0);
-            let said: Vec<Vec<i16>> = ["término", "termino", "terminó"].iter().map(|word| speaker.say(word)).collect();
-            failures.check(said[0] != said[1] && said[1] != said[2], || format!("{id} at {speed}x: two are alike"));
-            // Energy of the first 30 %: greatest with the stress on the first.
-            let share = |audio: &[i16]| {
-                let third = audio.len() * 3 / 10;
-                energy_at(audio, 0, third) / energy_at(audio, 0, audio.len() - 1)
-            };
-            let (first, second, last) = (share(&said[0]), share(&said[1]), share(&said[2]));
-            info!("{id} {speed}x {first:.3} {second:.3} {last:.3}");
-            failures.check(first > second && first > last, || {
-                format!("{id} at {speed}x: the first syllable has {first:.3} {second:.3} {last:.3} of the energy")
-            });
+            for (first, words) in TRIPLES {
+                let vowels: Vec<Vec<f64>> = words.iter().map(|word| vowel_energies(&speaker.say(word))).collect();
+                let counts: Vec<usize> = vowels.iter().map(Vec::len).collect();
+                if counts != [first + 3; 3] {
+                    failures.check(false, || format!("{id} at {speed}x: {words:?} have {counts:?} vowels"));
+                    continue;
+                }
+                for stressed in 0..3 {
+                    let level = |word: &Vec<f64>| {
+                        let vowel = word[first + stressed];
+                        10.0 * (vowel / (word.iter().sum::<f64>() - vowel)).log10()
+                    };
+                    let levels: Vec<f64> = vowels.iter().map(level).collect();
+                    let others = (0..3).filter(|&word| word != stressed).map(|word| levels[word]);
+                    let lead = levels[stressed] - others.fold(f64::NEG_INFINITY, f64::max);
+                    info!("{id} {speed}x {}: {levels:.1?} dB, ahead by {lead:.1}", words[stressed]);
+                    failures.check(lead > 1.5, || {
+                        format!("{id} at {speed}x: the stressed vowel of {} is ahead by {lead:.1} dB", words[stressed])
+                    });
+                }
+            }
         }
     }
     failures.finish();
