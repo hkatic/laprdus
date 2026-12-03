@@ -57,7 +57,8 @@ fn volume_of(volume: i32) -> f32 {
 
 /// The dictionaries installed with the voices, as every platform loads
 /// them: pronunciation, spelling, and the emoji names with the Slovenian
-/// ones next to them (`emoji_sl.json`, found by the engine).
+/// and Spanish ones next to them (`emoji_sl.json`, `emoji_es.json`, found by
+/// the engine).
 fn load_bundled_dictionaries(engine: &mut Engine, data_dir: &Path) {
     // internal.json, spelling.json, emoji.json and the files of single
     // languages next to them (emoji_sl.json)
@@ -172,7 +173,10 @@ fn voice_list(language: Option<&str>, variant: Option<&str>) -> String {
         for spoken in voice.languages() {
             let code = spoken.code();
             let wanted = language.is_none_or(|language| {
-                language.eq_ignore_ascii_case(code) || language.eq_ignore_ascii_case(spoken.short_code())
+                language.eq_ignore_ascii_case(code)
+                    || language.eq_ignore_ascii_case(spoken.short_code())
+                    // One Spanish for every region: es-PA and es-MX are it too
+                    || (spoken == Language::Spanish && Language::parse(language) == Some(spoken))
             }) && variant.is_none_or(|variant| variant.eq_ignore_ascii_case(voice.id));
             if let Some(name) = voice.name_in(spoken).filter(|_| wanted) {
                 list += &format!("200-{name}\t{code}\t{}\n", voice.id);
@@ -183,9 +187,9 @@ fn voice_list(language: Option<&str>, variant: Option<&str>) -> String {
 }
 
 /// The voice of an SSIP voice type: the same for every language (a client
-/// may set the voice before the language). In Slovenian, which the recorded
-/// voices do not speak, Zvonko speaks for MALE2, MALE3, FEMALE1 and
-/// CHILD_MALE.
+/// may set the voice before the language). In Slovenian and Spanish, which
+/// the recorded voices do not speak, Zvonko speaks for MALE2, MALE3, FEMALE1
+/// and CHILD_MALE.
 fn symbolic_voice(voice_type: &str) -> Option<&'static str> {
     match voice_type.to_ascii_lowercase().as_str() {
         "male1" => Some(DEFAULT_VOICE_ID),
@@ -738,6 +742,9 @@ mod tests {
             voice_list(Some("es"), None),
             "200-Mateo\tes-419\tzvonko\n200-Gabriel\tes-419\tstojan\n200-Rafael\tes-419\tmirsad\n"
         );
+        for region in ["es-419", "es-MX", "es-PA", "es_ES"] {
+            assert_eq!(voice_list(Some(region), None), voice_list(Some("es"), None), "{region}");
+        }
         let croatian = voice_list(Some("hr-HR"), None);
         assert_eq!(croatian.lines().count(), 17, "{croatian}");
         assert!(croatian.contains("200-Krešimir\thr-HR\tstojan\n"), "{croatian}");

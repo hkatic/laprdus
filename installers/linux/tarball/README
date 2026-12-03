@@ -1,8 +1,8 @@
-LaprdusTTS - Croatian/Serbian/Bosnian/Slovenian Text-to-Speech Engine
-======================================================================
+LaprdusTTS - Croatian/Serbian/Bosnian/Slovenian/Spanish Text-to-Speech Engine
+==============================================================================
 
 This package contains LaprdusTTS, a text-to-speech engine for Croatian,
-Serbian, Bosnian and Slovenian.
+Serbian, Bosnian, Slovenian and Latin American Spanish.
 
 Installation
 ------------
@@ -25,6 +25,7 @@ Command-line:
   laprdus -v djedo -L hr -r 1.5 "Dobar dan svima!"
   laprdus -v zvonko -L bs "Dobar dan, kako ste?"
   laprdus -L sl "Dober dan, kako ste?"
+  laprdus -L es "Buenos días, ¿cómo está?"
   laprdus -i document.txt -o speech.wav
   laprdus --bass 60 --mid 45 --treble 40 "Dobar dan!"
                                   (bass, midrange and treble 0-100,
@@ -39,17 +40,20 @@ Speech Dispatcher (for Orca):
 Voices
 ------
 
-Choose the language with -L hr|sr|bs|sl (without -L a voice speaks its
+Choose the language with -L hr|sr|bs|sl|es (without -L a voice speaks its
 native language). The formant voices speak every language under a name of
 each; the recorded voices speak Croatian, Serbian and Bosnian, and Zvonko
-speaks Slovenian for them. Zvonko is the default voice. laprdus -l lists
-them all.
+speaks Slovenian and Spanish for them. Zvonko is the default voice.
+laprdus -l lists them all.
 
-  zvonko   - Zvonko (hr), Milorad (sr), Senad (bs), Boštjan (sl);
+  zvonko   - Zvonko (hr), Milorad (sr), Senad (bs), Boštjan (sl),
+             Mateo (es);
              formant synthesis, the default voice
-  stojan   - Krešimir (hr), Stojan (sr), Enes (bs), Matjaž (sl);
+  stojan   - Krešimir (hr), Stojan (sr), Enes (bs), Matjaž (sl),
+             Gabriel (es);
              formant synthesis
-  mirsad   - Ante (hr), Aleksandar (sr), Mirsad (bs), Jernej (sl);
+  mirsad   - Ante (hr), Aleksandar (sr), Mirsad (bs), Jernej (sl),
+             Rafael (es);
              formant synthesis
   josip    - Josip (hr, sr, bs); recorded
   detence  - Detence (hr, sr, bs); recorded, child
@@ -58,6 +62,7 @@ them all.
   orguljas, dalmacija_klapa, lika_velebit, becarac, trubac, harmonikas,
   solunac, sevdalija, sazlija, sarajevo_bembasa
            - ten singing voices of the formant voices, every language
+             but Spanish
 
 User settings and dictionaries
 ------------------------------
