@@ -656,6 +656,8 @@ impl Reader<'_> {
 
     /// An amount of money: $1,234.50 mil doscientos treinta y cuatro pesos con
     /// cincuenta centavos; 1 000 000 un millón de pesos (DPD "cardinales" 6).
+    /// $0.50 cincuenta centavos: where the whole part is zero, usually only the
+    /// decimal part is said (DPD "números", on reading decimals).
     fn amount(&self, number: &Number, one: &str, many: &str, hundredth: &str) -> String {
         let form = if one == "libra" { Form::Feminine } else { Form::Masculine };
         let singular = number.whole.trim_start_matches('0') == "1";
@@ -670,7 +672,8 @@ impl Reader<'_> {
                 let plural = if hundredth == "sen" { "" } else { "s" };
                 let cents = cents.trim_start_matches('0');
                 let noun = if cents == "1" { hundredth.to_owned() } else { format!("{hundredth}{plural}") };
-                format!("{whole} con {} {noun}", self.name(cents, Form::Masculine))
+                let cents = format!("{} {noun}", self.name(cents, Form::Masculine));
+                if number.whole == "0" && !self.by_digit { cents } else { format!("{whole} con {cents}") }
             }
             Some(_) => format!("{} {many}", self.words(number, Form::Name)),
             None => format!("{} {noun}", self.name(&number.whole, form)),
@@ -1002,8 +1005,18 @@ impl Reader<'_> {
         {
             return None;
         }
+        // 1 1/2 tazas
+        let after_number = self.t[..i].iter().rfind(|c| !c.is_whitespace()).is_some_and(char::is_ascii_digit);
         let words = match (self.at(i)?, self.at(i + 2)?) {
-            ('1', '2') => "un medio",
+            // media taza, medio litro: it agrees with the noun (DPD
+            // "fraccionarios": medio libro, media tortilla).
+            ('1', '2') => match self.form_before(i, self.skip_space(end)) {
+                Form::Feminine | Form::FeminineWithUn if after_number => "y media",
+                Form::Feminine | Form::FeminineWithUn => "media",
+                _ if after_number => "y medio",
+                Form::Masculine => "medio",
+                Form::Name => "un medio",
+            },
             ('1', '3') => "un tercio",
             ('2', '3') => "dos tercios",
             ('1', '4') => "un cuarto",

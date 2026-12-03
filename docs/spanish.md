@@ -161,13 +161,14 @@ Sources: DPD "números", "cardinales", "ordinales", "uno", "ciento", "mil", "fec
 | Topic | Reading | |
 |-------|---------|--|
 | Cardinals | long scale: *mil millones, un billón, un trillón*; *un, una, uno*, *veintiún libros, veintiuna personas*, *cien, ciento uno*; *un millón de pesos* | DPD |
-| Decimal sign | CLDR es-419: the **point**; the comma groups thousands. `3.14` *tres punto catorce*, `3,14` *tres coma catorce*, `1,234` thousands, `1.234` a decimal. Repeated groups of three are thousands with either sign; with both signs the last is the decimal | a decision, see 8 |
-| One point in money | thousands before exactly three digits: `$1.500`, `1.500 €`, `1.500 pesos` *mil quinientos pesos*, `US$12.500`; everywhere else a decimal (`1.500 kg`, `1.500 personas`), and so `$0.985` and `$1.325 millones` | a decision (2026-12-03): prices have two decimals. A price with three decimals is read wrong |
+| Decimal sign | CLDR es-419: the **point**; the comma groups thousands. `3.14` *tres punto catorce*, `3,14` *tres coma catorce*, `1,234` thousands, `1.234` a decimal. Repeated groups of three are thousands with either sign; with both signs the last is the decimal. The DPD admits neither sign for thousands ("números" 1.1c), so `1,234` as thousands is CLDR's alone | a decision, see 8 |
+| One point in money | thousands before exactly three digits: `$1.500`, `1.500 €`, `1.500 pesos` *mil quinientos pesos*, `US$12.500`; everywhere else a decimal (`1.500 kg`, `1.500 personas`), and so `$0.985` and `$1.325 millones` | a decision (2026-12-03) that departs from the DPD, by which `$1.500` is a decimal: prices have two decimals. A price with three decimals is read wrong |
+| Halves | `1/2 taza` *media taza*, `1/2 litro` *medio litro*, `2 1/2 tazas` *dos y media tazas*, `1/2` alone *un medio* | DPD "fraccionarios" |
 | Ordinals | `1.º` *primero*, `1.er piso` and `1.º piso` *primer piso*, `3.ª` *tercera*; 18.º *decimoctavo*, 21.º *vigesimoprimero* | DPD |
 | Roman numerals | I to XXXIX where the word before asks for them (*siglo XXI, Felipe II*) | *Ortografía* |
 | Times | `12:05` *doce y cinco*, `14:00 h` *catorce horas*, `12:05:30` *doce horas cinco minutos y treinta segundos*, `00:15` *cero horas quince* | DPD "hora"; wording ours |
 | Dates | day, month, year; month first where the second number is no month; ISO; *primero de mayo* | DPD "fecha" |
-| Money | `$` *pesos*, `US$` *dólares*, `B/.` *balboas*, `€` *euros*; *con cincuenta centavos*; `-$5` and `$-5` *menos cinco pesos*; `$5 millones` *cinco millones de pesos*, `$5 mil` *cinco mil pesos*; *balboa, lempira, córdoba* are masculine (CLDR es, es.wiktionary.org). Brackets are not read as a minus | `$` as pesos is a decision |
+| Money | `$` *pesos*, `US$` *dólares*, `B/.` *balboas*, `€` *euros*; *con cincuenta centavos*, and the cents alone where the whole is zero (`$0.50` *cincuenta centavos*, DPD "números"); `-$5` and `$-5` *menos cinco pesos*; `$5 millones` *cinco millones de pesos*, `$5 mil` *cinco mil pesos*; *balboa, lempira, córdoba* are masculine (CLDR es, es.wiktionary.org). Brackets are not read as a minus | `$` as pesos is a decision |
 | Telephones | digits in the groups they are written in | a decision |
 | Ranges | with *a* (*10-15* *diez a quince*); `24/7` *veinticuatro siete* | |
 | Signs in text | & *y*, % *por ciento*, @ *arroba*, # *numeral* | # varies by country |
@@ -258,14 +259,13 @@ Logged, not averaged in. Each is a question for listeners. "Not sourced" is what
 
 - **Brand names and English words** are read by Spanish spelling: *Facebook* [fa.se.β̞o.ˈok], *Google*, *Apple*, *WhatsApp*. Spanish has no bundled pronunciation dictionary; `data/es/dictionary.json` would be its place. *marketing* is stressed on *ke* (DPD *márquetin*).
 - English and German names keep the default Spanish stress; English *j, g, sh* have no reading of their own.
-- `1.500 kg` and `1.500 personas` are decimals, which is wrong where the comma is the decimal sign: a question for listeners of such a country.
+- `1.500 kg` and `1.500 personas` are decimals. That is the DPD's rule ("números" 1.1c and d: neither the point nor the comma groups thousands, both are decimal signs); a writer who groups with the point is read wrong.
 - The first number of `1.500 a 2.000 pesos` has no currency next to it and stays a decimal. `₡`, `Gs.` and `Bs.` and codes such as COP and CLP are not known as currencies.
-- *1/2 taza* is *un medio taza*; *m.* and *c/* are not expanded.
+- *3/4 taza* is *tres cuartos taza* and `1/2 kg` *un medio kg*: the fractions do not add *de* or expand a unit. *m.* and *c/* are not expanded (`c/` is *calle*, *cargo* or *cuenta* in the DPD's list of abbreviations).
 - Regional hiatuses (*guion*) are not offered.
 - No merging of vowels across words, only shortening.
 - s before a voiced consonant stays [s] (*mismo*).
-- *señor* before a name keeps its stress.
-- `$0.50` is *cero pesos con cincuenta centavos*, not *cincuenta centavos*.
+- *señor* before a name keeps its stress: the DPD ("acento" 1.1b) gives *don, doña, fray, sor, san(to)* as the titles without one, as examples.
 - The words of Spanish screen readers for a capital letter were not found in a source, so only the general announcements are handled.
 - The sample sentences in the apps need a native speaker's review.
 - No Spanish interface and no Spanish manual.

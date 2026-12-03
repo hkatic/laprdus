@@ -34,14 +34,15 @@ In order:
 11. [x] The documents (`docs/spanish.md`, `.claude/rules/spanish.md`, the counts in `CLAUDE.md`), the listening set (20 examples, `tools/formant/spanish_listening.py`) and the measuring script `tools/formant/spanish_corpus.py`: 311eb97.
 12. [x] The fixed numbers of the languages in the SAPI5 token keys, Spanish 6: 16c6085. The 64 keys of the other languages are the same; clippy passes for `x86_64-pc-windows-msvc`. Not run: the unit tests of `tokens.rs`, which need Windows.
 13. [x] Amounts of money with one point and three digits are thousands (`$1.500` had been *uno punto quinientos pesos*); the header and `docs/spanish.md` say how the dictionaries for every language apply: 5ef4a3a.
-14. [x] Faults of the first version of the amounts, found while 13 was checked: the minus of `-$1,500` was not spoken, `$5 millones` was *cinco pesos millones*, *balboas, lempiras, córdobas* counted as feminine (this commit).
+14. [x] Faults of the first version of the amounts, found while 13 was checked: the minus of `-$1,500` was not spoken, `$5 millones` was *cinco pesos millones*, *balboas, lempiras, córdobas* counted as feminine: 59485e4.
+15. [x] The open questions on reading, decided by the Spanish sources at the maintainer's request (DPD "números", "fraccionarios", "acento"): `1.500 kg` and `1.500 personas` stay decimals, `$0.50` is *cincuenta centavos*, `1/2 taza` *media taza* (this commit). Two readings depart from the DPD and stay: `$1.500` (decided with the maintainer) and `1,500` as thousands (CLDR es-419).
 
 The maintainer's decisions of 2026-12-03, on Polish and the release (suggested at the maintainer's request, approved):
 
 - **Token numbers**: Polish keeps 5, Spanish takes 6, and a language's number no longer follows from its place in the list, so either language can ship first or alone.
 - **What ships in 2.1** is decided at the freeze: a language ships when its native listeners have accepted it. Spanish needs one listener from Panama and one from another region; otherwise it goes into the version after.
-- **The merge order**: `lang-pl` into `dev`, then `dev` into `lang-es-419`, then Spanish into `dev` (the other way round if Spanish is accepted first). A trial merge of 311eb97 and 74f3421 had about 80 files in conflict, most of them language lists and counts.
-- **At that merge**: Polish goes into `token_number()` with 5; the Apple component version (`Config/LaprdusVoices-Info.plist`) rises above 131331, the higher of the two branches' numbers.
+- **The branches** (the maintainer's request of later that day, in place of the merge order first agreed): `lang-wip` has Polish and Spanish for testing; each language is worked on in its own branch; the rules are in `CLAUDE.md`, "Branches". If both ship, `lang-wip` goes into `dev`; if one does, its own branch goes.
+- **At the merge into `lang-wip`**: Polish goes into `token_number()` with 5; the Apple component version (`Config/LaprdusVoices-Info.plist`) rises above 131331, the higher of the two branches' numbers.
 - **The letter-sounds switch** stays visible with Spanish, where it does nothing, until the merge brings `Language::spells_by_sound()`. Hiding it is a condition for shipping Spanish. If Spanish ships without Polish, the switch's part of `lang-pl` (96f0e37, 5be161d) is needed first: ask the maintainer before porting it.
 
 The maintainer's decisions of 2026-12-03, on reading:
@@ -49,7 +50,7 @@ The maintainer's decisions of 2026-12-03, on reading:
 - **The number locale**: the point is the decimal sign and the comma groups thousands (CLDR es-419), as Mexico and Panama write. No setting for the region before someone asks. In an amount of money one point before exactly three digits is thousands.
 - **A user's `user.json` for every language applies to Spanish**; entries a host adds with `laprdus_append_dictionary()` do not (none of our programs calls it), and accent entries without a language do not.
 
-Questions for native listeners (Panama and at least one other region; nobody has been contacted): the listening set in `docs/spanish.md`, section 10, and the regional differences in section 8, first of all the *j*, the final *n* and *s*. The sample sentences in the Android and Apple apps need a review too. For a listener of a country that writes the decimal comma: should `1.500 kg` and `1.500 personas` be thousands?
+Questions for native listeners (Panama and at least one other region; nobody has been contacted): the listening set in `docs/spanish.md`, section 10, and the regional differences in section 8, first of all the *j*, the final *n* and *s*. The sample sentences in the Android and Apple apps need a review too.
 
 Not done, by decision or for want of a source: `docs/spanish.md`, section 9. The largest is the reading of brand names and English words (*Facebook*, *Google*): a `data/es/dictionary.json` would be its place.
 

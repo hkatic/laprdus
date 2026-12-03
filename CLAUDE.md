@@ -46,7 +46,7 @@ Rules:
 
 A change to these two files alone does not start the "Build and test" workflow.
 
-## Branches (`beta`, `dev`, `main`)
+## Branches (`beta`, `dev`, `main`, the languages in progress)
 
 Since 2026-11-27, at the maintainer's request, 2.0 is finished on a branch of its own while the next version goes on in `dev`:
 - **`beta`** holds only what goes into 2.0: fixes, no new features. It stays at version 2.0.0. A fix for 2.0 is committed on `beta`, with its `TODO.md` and `ISSUES.md` update. Afterwards `beta` is merged into `dev` (`git checkout dev && git merge beta`), never the other way.
@@ -54,6 +54,13 @@ Since 2026-11-27, at the maintainer's request, 2.0 is finished on a branch of it
 - **`main`** holds the releases.
 
 The "Build and test" workflow runs on pushes to all three; "Linux packages" runs on pushes to `dev` and `beta`.
+
+Since 2026-12-03, at the maintainer's request, the languages in progress can be tested from one build. It is not decided which of them ship in 2.1:
+- **`lang-pl`** (Polish) and **`lang-es-419`** (Latin American Spanish) each hold the work on their language. A fix for a language is committed there.
+- **`lang-wip`** has both, for testing. Only merges, the resolution of their conflicts and the build number are committed there: after a fix, `git checkout lang-wip && git merge lang-pl` (or `lang-es-419`). It is never merged back into a language's branch.
+- The builds for the maintainer's devices come from `lang-wip`, and the build number is raised there alone (Android refuses a lower one).
+- A language ships when its native listeners have accepted it. If both ship, `lang-wip` goes into `dev`, its conflicts already resolved; if one does, its own branch goes.
+- A push of these branches starts no workflow: `gh workflow run build.yml --ref lang-wip`.
 
 ## Architecture
 
