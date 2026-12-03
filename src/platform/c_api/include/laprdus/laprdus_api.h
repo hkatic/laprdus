@@ -820,6 +820,8 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_load_dictionary_from_memory(
  * entries for every language (after them; the user's dictionaries of
  * laprdus_load_user_dictionaries come before them).
  * Keeps existing entries and adds new ones from the file.
+ * The bundled entries for every language do not reach Spanish, so these do not
+ * either; a user's dictionary for every language does.
  * @param handle Engine handle.
  * @param dictionary_path Path to the dictionary JSON file.
  * @return LAPRDUS_OK on success, error code on failure.

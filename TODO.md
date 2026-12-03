@@ -33,6 +33,7 @@ In order:
     - [x] Linux (6c7fa31): `laprdus.conf`, the package descriptions, the tarball's README. The module lists Mateo, Gabriel and Rafael for `es` and for any Spanish region. Its tests pass, and the binary, driven over its own protocol on the Mac, speaks es, es-MX and es-PA. Laprdus is not made the default module for Spanish. Not run: Speech Dispatcher itself, Orca, the packages (no distribution build was asked for).
 11. [x] The documents (`docs/spanish.md`, `.claude/rules/spanish.md`, the counts in `CLAUDE.md`), the listening set (20 examples, `tools/formant/spanish_listening.py`) and the measuring script `tools/formant/spanish_corpus.py`: 311eb97.
 12. [x] The fixed numbers of the languages in the SAPI5 token keys, Spanish 6 (this commit). The 64 keys of the other languages are the same; clippy passes for `x86_64-pc-windows-msvc`. Not run: the unit tests of `tokens.rs`, which need Windows.
+13. [x] Amounts of money with one point and three digits are thousands (`$1.500` had been *uno punto quinientos pesos*); the header and `docs/spanish.md` say how the dictionaries for every language apply (this commit).
 
 The maintainer's decisions of 2026-12-03, on Polish and the release (suggested at the maintainer's request, approved):
 
@@ -42,12 +43,12 @@ The maintainer's decisions of 2026-12-03, on Polish and the release (suggested a
 - **At that merge**: Polish goes into `token_number()` with 5; the Apple component version (`Config/LaprdusVoices-Info.plist`) rises above 131331, the higher of the two branches' numbers.
 - **The letter-sounds switch** stays visible with Spanish, where it does nothing, until the merge brings `Language::spells_by_sound()`. Hiding it is a condition for shipping Spanish. If Spanish ships without Polish, the switch's part of `lang-pl` (96f0e37, 5be161d) is needed first: ask the maintainer before porting it.
 
-For the maintainer to decide:
+The maintainer's decisions of 2026-12-03, on reading:
 
-- **The number locale**: the point is the decimal sign and the comma groups thousands (CLDR es-419), as Mexico and Panama write. Several South American countries write them the other way round.
-- **A user's `user.json` for every language applies to Spanish**; entries a host adds with `laprdus_append_dictionary()` do not, and accent entries without a language do not.
+- **The number locale**: the point is the decimal sign and the comma groups thousands (CLDR es-419), as Mexico and Panama write. No setting for the region before someone asks. In an amount of money one point before exactly three digits is thousands.
+- **A user's `user.json` for every language applies to Spanish**; entries a host adds with `laprdus_append_dictionary()` do not (none of our programs calls it), and accent entries without a language do not.
 
-Questions for native listeners (Panama and at least one other region; nobody has been contacted): the listening set in `docs/spanish.md`, section 10, and the regional differences in section 8, first of all the *j*, the final *n* and *s*. The sample sentences in the Android and Apple apps need a review too.
+Questions for native listeners (Panama and at least one other region; nobody has been contacted): the listening set in `docs/spanish.md`, section 10, and the regional differences in section 8, first of all the *j*, the final *n* and *s*. The sample sentences in the Android and Apple apps need a review too. For a listener of a country that writes the decimal comma: should `1.500 kg` and `1.500 personas` be thousands?
 
 Not done, by decision or for want of a source: `docs/spanish.md`, section 9. The largest is the reading of brand names and English words (*Facebook*, *Google*): a `data/es/dictionary.json` would be its place.
 

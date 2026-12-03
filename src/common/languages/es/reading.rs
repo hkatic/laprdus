@@ -7,7 +7,8 @@
 //! round, so what only one convention can mean is read by that one
 //! (`1.234.567`, `1.234,56`), and only a lone sign is read by the locale:
 //! `3,14` *tres coma catorce*, `3.14` *tres punto catorce*, `1,234` thousands,
-//! `1.234` a decimal. `docs/spanish.md` lists what is left out.
+//! `1.234` a decimal, but in an amount of money thousands
+//! ([`Number::of_money()`]). `docs/spanish.md` lists what is left out.
 
 use super::numerals::{self, Form};
 use super::{phonemize, stress, syllables, words};
@@ -86,6 +87,13 @@ const CURRENCIES: &[(&str, &str, &str, &str)] = &[
     ("£", "libra", "libras", "penique"),
     ("¥", "yen", "yenes", "sen"),
 ];
+
+/// The nouns of the currencies that `CURRENCIES` has no sign for, in
+/// countries that write the decimal comma (`docs/spanish.md`, section 8).
+const OTHER_CURRENCIES: &[&str] = &["bolivianos", "bolívares", "colones", "guaraníes"];
+
+/// What an amount is counted in after its number: `$1.325 millones`.
+const MAGNITUDES: &[&str] = &["mil", "millón", "millones", "billón", "billones"];
 
 /// Feminine nouns whose ending does not say so, as they follow a number.
 const FEMININE: &[&str] = &[
@@ -282,6 +290,25 @@ struct Number {
     /// The decimal sign and what follows it.
     decimal: Option<(char, String)>,
     end: usize,
+}
+
+impl Number {
+    /// The number as an amount of money: one point before exactly three
+    /// digits groups thousands, `$1.500` *mil quinientos pesos*. That is an
+    /// everyday price where the comma is the decimal sign, and a price has two
+    /// decimals where the point is. Our decision of 2026-12-03, not a rule of
+    /// the DPD; the cost is a price with three decimals. `$0.985` stays a
+    /// decimal.
+    fn of_money(self) -> Number {
+        match &self.decimal {
+            Some(('.', group))
+                if group.len() == 3 && (1..=3).contains(&self.whole.len()) && !self.whole.starts_with('0') =>
+            {
+                Number { whole: format!("{}{group}", self.whole), decimal: None, end: self.end }
+            }
+            _ => self,
+        }
+    }
 }
 
 struct Reader<'a> {
@@ -534,14 +561,18 @@ impl Reader<'_> {
     /// The number at `i`, with a unit, a currency or a noun after it, or the
     /// end of a range.
     fn number(&mut self, i: usize) -> usize {
-        let number = self.parse(i);
+        let mut number = self.parse(i);
         let mut end = number.end;
-        let singular = number.decimal.is_none() && number.whole.trim_start_matches('0') == "1";
         let after = self.skip_space(end);
+        let noun = self.word(after);
+        if one_of(&noun, OTHER_CURRENCIES) || CURRENCIES.iter().any(|(_, _, many, _)| one_of(&noun, &[many])) {
+            number = number.of_money();
+        }
+        let singular = number.decimal.is_none() && number.whole.trim_start_matches('0') == "1";
         if let Some(&(sign, one, many, hundredth)) = CURRENCIES.iter().find(|(sign, ..)| {
             self.has(after, sign) && !self.at(after + sign.chars().count()).is_some_and(char::is_alphanumeric)
         }) {
-            let words = self.amount(&number, one, many, hundredth);
+            let words = self.amount(&number.of_money(), one, many, hundredth);
             self.write(&words);
             return after + sign.chars().count();
         }
@@ -643,7 +674,11 @@ impl Reader<'_> {
         if !self.digit(start) {
             return None;
         }
-        let number = self.parse(start);
+        let mut number = self.parse(start);
+        // $1.325 millones: three decimals are nothing unusual there.
+        if !one_of(&self.word(self.skip_space(number.end)), MAGNITUDES) {
+            number = number.of_money();
+        }
         let words = self.amount(&number, one, many, hundredth);
         self.write(&words);
         Some(self.finish(number.end))

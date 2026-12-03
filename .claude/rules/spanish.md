@@ -26,7 +26,7 @@ paths:
 - **Hooks of `Rules`**, whose defaults change nothing: `normalize()`, `rewrite_text()`, `letter_sounds()` (false: letters by name alone), `uses_shared_dictionaries()` (false: the Croatian ones for every language do not reach Spanish), and of `Grammar`: `read_text()`, `cardinal()`. `LanguageWords::shares_letter_names()` is false, so *jota, ese, uve* stay out of the other languages.
 - **Order**: `text.rs` (NFC, abbreviations, a space before a glued ¿ or ¡) → `reading.rs` / `numerals.rs` → clauses → `phonemize.rs` → `syllables.rs` → `stress.rs` → `allophones.rs` (over the whole breath group, so *un vaso* and *la vaca* need no rule).
 - **The r sounds**: one contact for the tap, two or three for the trill at every rate; no contact or opening under 10 ms, because the control tracks are averaged over five frames of 2 ms. The trill takes its excess from the vowels beside it.
-- **Numbers** follow CLDR es-419 (point decimal, comma thousands); several countries write them the other way round.
+- **Numbers** follow CLDR es-419 (point decimal, comma thousands); several countries write them the other way round. An amount of money with one point before exactly three digits is thousands (`Number::of_money()` in `reading.rs`: `$1.500`, `1.500 pesos`), not before *millones*, not with a leading zero.
 - **User entries**: `accents_es.json`, or `accents.json` with `"language": "es"` (an apostrophe before the stressed vowel, or the accent). An entry without a language is South Slavic notation and does not apply.
 
 ## Open towards `lang-pl`

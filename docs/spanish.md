@@ -93,7 +93,7 @@ A nasal takes the place of the next consonant: [m] before p, b, m; [ɱ] before f
 
 **The user's accent entries** for Spanish are those of `accents_es.json`, or of `accents.json` with `"language": "es"`: one apostrophe before the stressed vowel (`"v'ideo"`), or the accent itself (`"vídeo"`). An entry without a language is in the notation of the South Slavic lexicons and does not apply to Spanish.
 
-**Dictionaries.** The bundled pronunciation, spelling and emoji dictionaries for every language are Croatian and do not reach Spanish (`Rules::uses_shared_dictionaries()`). Spanish has `emoji_es.json` alone. A user's `user.json` for every language does apply.
+**Dictionaries.** The bundled pronunciation, spelling and emoji dictionaries for every language are Croatian and do not reach Spanish (`Rules::uses_shared_dictionaries()`). Spanish has `emoji_es.json` alone. A user's `user.json` for every language does apply (the maintainer's decision of 2026-12-03: it is what "all languages" says, and Slovenian works the same way), after the entries of `user_es.json`. So a respelling meant for Croatian (*Fejzbuk*) is read in Spanish too while it stands in `user.json`; choosing Croatian in the dictionary editor puts it into `user_hr.json`. What a host adds with `laprdus_append_dictionary()` goes to the bundled entries for every language and does not reach Spanish.
 
 ## 4. The sounds and their sources
 
@@ -162,6 +162,7 @@ Sources: DPD "números", "cardinales", "ordinales", "uno", "ciento", "mil", "fec
 |-------|---------|--|
 | Cardinals | long scale: *mil millones, un billón, un trillón*; *un, una, uno*, *veintiún libros, veintiuna personas*, *cien, ciento uno*; *un millón de pesos* | DPD |
 | Decimal sign | CLDR es-419: the **point**; the comma groups thousands. `3.14` *tres punto catorce*, `3,14` *tres coma catorce*, `1,234` thousands, `1.234` a decimal. Repeated groups of three are thousands with either sign; with both signs the last is the decimal | a decision, see 8 |
+| One point in money | thousands before exactly three digits: `$1.500`, `1.500 €`, `1.500 pesos` *mil quinientos pesos*, `US$12.500`; everywhere else a decimal (`1.500 kg`, `1.500 personas`), and so `$0.985` and `$1.325 millones` | a decision (2026-12-03): prices have two decimals. A price with three decimals is read wrong |
 | Ordinals | `1.º` *primero*, `1.er piso` and `1.º piso` *primer piso*, `3.ª` *tercera*; 18.º *decimoctavo*, 21.º *vigesimoprimero* | DPD |
 | Roman numerals | I to XXXIX where the word before asks for them (*siglo XXI, Felipe II*) | *Ortografía* |
 | Times | `12:05` *doce y cinco*, `14:00 h` *catorce horas*, `12:05:30` *doce horas cinco minutos y treinta segundos*, `00:15` *cero horas quince* | DPD "hora"; wording ours |
@@ -257,6 +258,8 @@ Logged, not averaged in. Each is a question for listeners. "Not sourced" is what
 
 - **Brand names and English words** are read by Spanish spelling: *Facebook* [fa.se.β̞o.ˈok], *Google*, *Apple*, *WhatsApp*. Spanish has no bundled pronunciation dictionary; `data/es/dictionary.json` would be its place. *marketing* is stressed on *ke* (DPD *márquetin*).
 - English and German names keep the default Spanish stress; English *j, g, sh* have no reading of their own.
+- `1.500 kg` and `1.500 personas` are decimals, which is wrong where the comma is the decimal sign: a question for listeners of such a country.
+- The first number of `1.500 a 2.000 pesos` has no currency next to it and stays a decimal. `₡`, `Gs.` and `Bs.` and codes such as COP and CLP are not known as currencies.
 - *1/2 taza* is *un medio taza*; *m.* and *c/* are not expanded.
 - Regional hiatuses (*guion*) are not offered.
 - No merging of vowels across words, only shortening.
