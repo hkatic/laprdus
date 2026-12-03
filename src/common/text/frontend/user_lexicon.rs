@@ -3,7 +3,7 @@
 use super::letters::chars;
 use super::notation::{LexEntry, for_each_form, parse_lex_entry};
 use crate::language::Language;
-use crate::languages::{self, sl};
+use crate::languages::{self, es, sl};
 use std::sync::Arc;
 
 /// The user's accent lexicon.
@@ -22,10 +22,12 @@ use std::sync::Arc;
 ///
 /// "word" is a word, a stem ("*") or a paradigm ("|"); "verb" a whole stem
 /// ("st'e:m=classes") or a root with a long ije ("root:classes[:prefixes]");
-/// "language" ("hr", "sr", "bs", "sl") limits an entry to one language. A
+/// "language" ("hr", "sr", "bs", "sl", "es") limits an entry to one language. A
 /// Slovenian "word" is written in the notation of [`sl::lexicon::Lexicon`]
 /// (mésto, člôvek, p'əs, d'é:la*); an entry without a language is used for
-/// Slovenian too when it reads in that notation.
+/// Slovenian too when it reads in that notation. A Spanish "word" is written
+/// in the notation of [`es::lexicon::Lexicon`] (v'ideo), and only an entry
+/// that names Spanish is Spanish.
 ///
 /// Every entry is checked when the file is parsed, and a malformed one is
 /// skipped and counted, so a typo can neither crash the engine nor silently
@@ -38,6 +40,8 @@ pub struct UserLexicon {
     pub(crate) verbs: Vec<VerbEntry>,
     /// The entries for Slovenian, in its notation.
     pub(crate) slovenian: sl::lexicon::Lexicon,
+    /// The entries for Spanish, in its notation.
+    pub(crate) spanish: es::lexicon::Lexicon,
 }
 
 /// What [`UserLexicon::parse`] made of the file.
@@ -175,6 +179,21 @@ impl UserLexicon {
                 continue;
             }
 
+            // So is a Spanish one
+            if language == "es" {
+                if word.is_empty() {
+                    report.reject(&verb, "Spanish has word entries only");
+                } else if lexicon.spanish.len() >= Self::MAX_WORDS {
+                    report.reject(&word, "too many words");
+                } else {
+                    match lexicon.spanish.add(&word) {
+                        Ok(()) => report.words += 1,
+                        Err(why) => report.reject(&word, why),
+                    }
+                }
+                continue;
+            }
+
             if !word.is_empty() {
                 let marked = chars(&word);
                 if language.is_empty() {
@@ -234,7 +253,7 @@ impl UserLexicon {
     }
 
     pub fn is_empty(&self) -> bool {
-        self.words.is_empty() && self.verbs.is_empty() && self.slovenian.is_empty()
+        self.words.is_empty() && self.verbs.is_empty() && self.slovenian.is_empty() && self.spanish.is_empty()
     }
 }
 

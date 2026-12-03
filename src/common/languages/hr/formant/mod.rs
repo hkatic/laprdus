@@ -154,9 +154,9 @@ pub mod voices {
     use crate::voice::Voice;
 
     /// The default voice. Its names in hr, sr, bs, sl (the maintainer's of
-    /// 2026-12-01).
+    /// 2026-12-01) and es.
     pub static ZVONKO: Voice =
-        Voice::formant(&super::ZVONKO, &["Zvonko", "Milorad", "Senad", "Boštjan"], Language::Croatian);
+        Voice::formant(&super::ZVONKO, &["Zvonko", "Milorad", "Senad", "Boštjan", "Mateo"], Language::Croatian);
     pub static ORGULJAS: Voice = ZVONKO.preset(&super::ORGULJAS, "Orguljaš - Vila Velebita");
     pub static DALMACIJA_KLAPA: Voice = ZVONKO.preset(&super::DALMACIJA_KLAPA, "Dalmacija Klapa");
     pub static LIKA_VELEBIT: Voice = ZVONKO.preset(&super::LIKA_VELEBIT, "Lika Velebit");

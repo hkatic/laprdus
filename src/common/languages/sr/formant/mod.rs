@@ -112,7 +112,7 @@ pub mod voices {
 
     /// Its names in hr, sr, bs, sl (the maintainer's of 2026-12-01).
     pub static STOJAN: Voice =
-        Voice::formant(&super::STOJAN, &["Krešimir", "Stojan", "Enes", "Matjaž"], Language::Serbian);
+        Voice::formant(&super::STOJAN, &["Krešimir", "Stojan", "Enes", "Matjaž", "Gabriel"], Language::Serbian);
     pub static TRUBAC: Voice = STOJAN.preset(&super::TRUBAC, "Trubač - Kreće se lađa francuska");
     pub static HARMONIKAS: Voice = STOJAN.preset(&super::HARMONIKAS, "Harmonikaš - Kreće se lađa francuska");
     pub static SOLUNAC: Voice = STOJAN.preset(&super::SOLUNAC, "Solunac");

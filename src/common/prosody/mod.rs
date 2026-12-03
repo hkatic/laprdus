@@ -4,6 +4,7 @@
 pub mod intonation;
 
 use crate::formant::phones::Phone;
+use crate::language::Language;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ClauseKind {
@@ -34,6 +35,9 @@ pub struct Utterance {
     pub sentence_initial: bool,
     /// Made by the Slovenian front end.
     pub slovenian: bool,
+    /// The language whose own realization (`formant::realization`) renders
+    /// the phones; `None` for the rules of `ClauseBuilder`.
+    pub realized_by: Option<Language>,
     /// Ends at a short pause inside the clause ([`split_at_breaks`]).
     pub minor_break: bool,
     /// ... the pause between two items: [`item_break_pause_ms`].
@@ -52,6 +56,7 @@ impl Default for Utterance {
             isolated_sound: false,
             sentence_initial: true,
             slovenian: false,
+            realized_by: None,
             minor_break: false,
             item_break: false,
             continued: false,
@@ -138,6 +143,7 @@ pub fn split_at_breaks(utt: &Utterance) -> Vec<Utterance> {
             isolated_sound: false,
             sentence_initial: utt.sentence_initial && begin == 0,
             slovenian: utt.slovenian,
+            realized_by: utt.realized_by,
             minor_break: i < n,
             item_break: i < n && utt.phones[i].item_break,
             continued: begin > 0,

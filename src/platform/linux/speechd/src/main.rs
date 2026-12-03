@@ -729,11 +729,15 @@ mod tests {
     #[test]
     fn the_voice_list_names_each_voice_in_its_languages() {
         let all = voice_list(None, None);
-        assert_eq!(all.lines().count(), 64, "{all}");
+        assert_eq!(all.lines().count(), 67, "{all}");
         let slovenian = voice_list(Some("sl"), None);
         assert_eq!(slovenian.lines().count(), 13, "{slovenian}");
         assert!(slovenian.contains("200-Boštjan\tsl-SI\tzvonko\n"), "{slovenian}");
         assert!(!slovenian.contains("josip") && !slovenian.contains("djedo"), "{slovenian}");
+        assert_eq!(
+            voice_list(Some("es"), None),
+            "200-Mateo\tes-419\tzvonko\n200-Gabriel\tes-419\tstojan\n200-Rafael\tes-419\tmirsad\n"
+        );
         let croatian = voice_list(Some("hr-HR"), None);
         assert_eq!(croatian.lines().count(), 17, "{croatian}");
         assert!(croatian.contains("200-Krešimir\thr-HR\tstojan\n"), "{croatian}");

@@ -321,9 +321,13 @@ impl Engine {
     }
 
     /// Whether the voice in use does not speak the language spoken now.
-    /// Recordings loaded without a voice id speak every language.
+    /// Recordings loaded without a voice id speak every language whose sounds
+    /// recordings have: not Spanish, whose phones are the formant voices'.
     fn standing_in(&self) -> bool {
-        self.voice.is_some_and(|voice| !voice.speaks(self.language))
+        match self.voice {
+            Some(voice) => !voice.speaks(self.language),
+            None => matches!(self.backend, Backend::Recorded(_)) && self.language == Language::Spanish,
+        }
     }
 
     /// The parameters the synthesizer speaking now gets: the stand-in has the

@@ -163,13 +163,16 @@ mod tests {
     #[test]
     fn one_token_for_every_voice_in_every_language_it_speaks() {
         let tokens = tokens();
-        assert_eq!(tokens.len(), 64);
+        assert_eq!(tokens.len(), 67);
         let count = |language| tokens.iter().filter(|token| token.language == language).count();
-        assert_eq!(Language::ALL.map(count), [17, 17, 17, 13]);
+        assert_eq!(Language::ALL.map(count), [17, 17, 17, 13, 3]);
         let token = |key: &str| tokens.iter().find(|token| token.key == key).unwrap_or_else(|| panic!("{key}"));
         assert_eq!(token("Laprdus_100_hr_zvonko").name, "Laprdus Zvonko - Croatian");
         assert_eq!(token("Laprdus_106_hr_stojan").name, "Laprdus Krešimir - Croatian");
         assert_eq!(token("Laprdus_400_sl_zvonko").name, "Laprdus Boštjan - Slovenian");
+        assert_eq!(token("Laprdus_500_es_zvonko").name, "Laprdus Mateo - Spanish");
+        assert_eq!(token("Laprdus_506_es_stojan").name, "Laprdus Gabriel - Spanish");
+        assert_eq!(token("Laprdus_507_es_mirsad").name, "Laprdus Rafael - Spanish");
         assert_eq!(token("Laprdus_204_sr_djedo").name, "Laprdus Đedo - Serbian");
         assert_eq!(token("Laprdus_409_sl_dalmacija_klapa").name, "Laprdus Dalmacija Klapa - Slovenian");
         assert!(!tokens.iter().any(|token| token.language == Language::Slovenian && !token.voice.is_formant()));
@@ -183,7 +186,7 @@ mod tests {
         keys.dedup();
         names.sort();
         names.dedup();
-        assert_eq!((keys.len(), names.len()), (64, 64));
+        assert_eq!((keys.len(), names.len()), (67, 67));
         assert!(keys.iter().all(|key| key.is_ascii() && !key.contains(['\\', ' '])));
     }
 
@@ -201,7 +204,7 @@ mod tests {
 
         register(&tokens_key, CLSID).expect("registered");
         let keys: Vec<String> = tokens_key.keys().unwrap().collect();
-        assert_eq!(keys.len(), 65, "{keys:?}");
+        assert_eq!(keys.len(), 68, "{keys:?}");
         assert!(keys.contains(&"Other".to_owned()) && !keys.contains(&"LaprdusCroatian".to_owned()));
         let baba = tokens_key.open(r"Laprdus_303_bs_baba\Attributes").unwrap();
         assert_eq!(baba.get_string("Name").unwrap(), "Laprdus Baba - Bosnian");
@@ -219,7 +222,7 @@ mod tests {
 
         // Again: the same tokens; then all of ours away
         register(&tokens_key, CLSID).expect("registered again");
-        assert_eq!(tokens_key.keys().unwrap().count(), 65);
+        assert_eq!(tokens_key.keys().unwrap().count(), 68);
         remove(&tokens_key, CLSID, |_| false).expect("removed");
         assert_eq!(tokens_key.keys().unwrap().collect::<Vec<_>>(), ["Other"]);
         windows_registry::CURRENT_USER.remove_tree(&root).unwrap();

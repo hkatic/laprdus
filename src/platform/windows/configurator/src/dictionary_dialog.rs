@@ -41,6 +41,7 @@ fn language_name(language: Language) -> u16 {
         Language::Serbian => IDS_ACCENT_LANG_SR,
         Language::Bosnian => IDS_ACCENT_LANG_BS,
         Language::Slovenian => IDS_ACCENT_LANG_SL,
+        Language::Spanish => IDS_ACCENT_LANG_ES,
     }
 }
 

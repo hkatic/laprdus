@@ -506,7 +506,7 @@ def test_dialogs(exe, tables, shots):
                 # are of that language, shown and fixed in the entry dialog
                 languages = user32.GetDlgItem(dictionaries, IDC_DICT_LANG_COMBO)
                 count = user32.SendMessageW(languages, 0x0146, 0, 0)  # CB_GETCOUNT
-                check("%s dictionaries: every language and one for each" % tag, count == 5, count)
+                check("%s dictionaries: every language and one for each" % tag, count == 6, count)
                 user32.SendMessageW(languages, 0x014E, 4, 0)  # CB_SETCURSEL: Slovenian
                 user32.PostMessageW(dictionaries, WM_COMMAND, IDC_DICT_LANG_COMBO | (1 << 16), languages)
                 time.sleep(0.2)

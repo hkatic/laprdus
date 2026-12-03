@@ -170,6 +170,11 @@ impl Ph {
         self.class() == PhClass::Vowel
     }
 
+    /// A vowel or the glide of a Spanish diphthong.
+    pub(crate) fn is_spanish_vowel(self) -> bool {
+        matches!(self, Ph::EsA | Ph::EsE | Ph::EsI | Ph::EsO | Ph::EsU | Ph::EsJ | Ph::EsW)
+    }
+
     /// Obstruents take part in voicing assimilation; sonorants and /v/ do not.
     pub fn is_obstruent(self) -> bool {
         matches!(self.class(), PhClass::Stop | PhClass::Affricate | PhClass::Fricative)

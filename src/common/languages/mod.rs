@@ -104,6 +104,7 @@ pub(crate) fn rules(language: Language) -> &'static dyn Rules {
         Language::Serbian => &sr::Serbian,
         Language::Bosnian => &bs::Bosnian,
         Language::Slovenian => &sl::Slovenian,
+        Language::Spanish => &es::Spanish,
     }
 }
 
