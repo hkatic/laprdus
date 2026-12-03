@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # LaprdusTTS NVDA SynthDriver
-# Croatian/Serbian/Bosnian/Slovenian/Polish text-to-speech synthesizer for NVDA
+# Croatian/Serbian/Bosnian/Slovenian/Polish/Spanish text-to-speech synthesizer for NVDA
 # Compatible with NVDA 2019.3 to 2026.1
 
 import queue as Queue
@@ -40,9 +40,9 @@ _DEBUG_LOG_PATH = _os.path.join(_tempfile.gettempdir(), "laprdus_debug.log") if 
 # (see _default_language). Since 2026-12-01 a voice speaks the languages it
 # has a name in: Zvonko, Stojan and Mirsad every language under a name of
 # each (Stojan is Krešimir in Croatian, Zvonko Boštjan in Slovenian and
-# Janusz in Polish), the singing voices every language, Josip, Detence,
-# Baba and Đedo Croatian, Serbian and Bosnian. The voice list follows the
-# Language setting.
+# Janusz in Polish, Mateo in Spanish), the singing voices every language but
+# Spanish, Josip, Detence, Baba and Đedo Croatian, Serbian and Bosnian. The
+# voice list follows the Language setting.
 DEFAULT_VOICE = "zvonko"
 
 # The languages of the engine, as NVDA language codes, in the
@@ -54,6 +54,8 @@ LANGUAGES = OrderedDict([
     ("bs", "Bosanski"),
     ("sl", "Slovenščina"),
     ("pl", "Polski"),
+    # Latin American Spanish (es-419), one profile for every tag of Spanish
+    ("es", "Español"),
 ])
 DEFAULT_LANGUAGE = "hr"
 
@@ -64,6 +66,7 @@ _LANGUAGE_ALIASES = {
     "bos": "bs",
     "slv": "sl",
     "pol": "pl",
+    "spa": "es",
 }
 
 # Voice ids of earlier versions and the ids that replaced them. The DLL
@@ -243,7 +246,7 @@ def _language_from_tag(tag):
 
 def _default_language():
     """Language of a new installation: NVDA's language when Laprdus speaks
-    it (Croatian, Serbian, Bosnian, Slovenian or Polish), otherwise Croatian.
+    it (Croatian, Serbian, Bosnian, Slovenian, Polish or Spanish), otherwise Croatian.
 
     NVDA saves the language the user picks, so this only applies until then.
     """
@@ -687,9 +690,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
     # Supported settings - MUST be a tuple
     # Base settings always available, in the order NVDA's voice settings and
     # synth settings ring show them. The language (Croatian, Serbian, Bosnian,
-    # Slovenian, Polish) is chosen separately from the voice and comes first:
-    # the voice list shows the voices of that language, under their names in
-    # it.
+    # Slovenian, Polish, Spanish) is chosen separately from the voice and comes
+    # first: the voice list shows the voices of that language, under their names
+    # in it.
     _baseSettings = [
         _language_setting(),
         synthDriverHandler.SynthDriver.VoiceSetting(),
@@ -747,10 +750,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
     # Supported speech commands - use set literal. LangChangeCommand
     # (NVDA's automatic language switching) switches among Croatian,
-    # Serbian, Bosnian, Slovenian and Polish for the text that follows it;
-    # other languages fall back to the Language setting. The voice never
-    # changes: in a language it does not speak (Josip in Slovenian or Polish)
-    # the engine has Zvonko speak that text.
+    # Serbian, Bosnian, Slovenian, Polish and Spanish for the text that follows
+    # it; other languages fall back to the Language setting. The voice never
+    # changes: in a language it does not speak (Josip in Slovenian, Polish or
+    # Spanish) the engine has Zvonko speak that text.
     # PitchCommand makes NVDA send its capital pitch change (the "Capital
     # pitch change percentage" of the voice settings) around a spelled
     # capital letter; without it NVDA sets that change to zero for this
@@ -1282,7 +1285,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             "char_mode": False,
             "pendingIndex": None,  # Index that will be associated with the NEXT text
             # Language of the text from here on: None is the Language
-            # setting; a LangChangeCommand for Croatian, Serbian, Bosnian, Slovenian or Polish
+            # setting; a LangChangeCommand for one of the engine's languages
             # sets it for the rest of the utterance (the next utterance
             # starts from the setting again), one for any other language,
             # or with None, returns to the setting, as the synthesizer B driver does

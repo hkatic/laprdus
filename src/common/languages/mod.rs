@@ -11,6 +11,7 @@
 //! [`crate::language::Language`], and one line to [`rules`].
 
 pub mod bs;
+pub mod es;
 pub mod hr;
 pub mod pl;
 pub mod sl;
@@ -19,6 +20,7 @@ pub mod sr;
 #[cfg(test)]
 mod tests;
 
+use crate::formant::realization::Realization;
 use crate::language::Language;
 use crate::prosody::Utterance;
 use crate::text::Punctuation;
@@ -56,15 +58,30 @@ pub(crate) trait Rules: Sync {
         None
     }
 
+    /// How the phones of a language with a sound of its own are rendered, for
+    /// the utterances that name the language in `Utterance::realized_by`;
+    /// `None` for the values of `ClauseBuilder`.
+    fn realization(&self) -> Option<&'static dyn Realization> {
+        None
+    }
+
     /// Whether the letters of the language may be spelled by their sounds
     /// ("bə", "zə"): only where the spelling is phonemic, a letter for a
     /// sound, as in Croatian, Serbian, Bosnian and Slovenian. A language
     /// whose letters do not stand for one sound each (Polish; English, if it
-    /// comes) is spelled by the names of its letters whatever the spelling
-    /// mode says, and the settings screens hide the switch while it is the
-    /// language chosen (the maintainer's rule of 2026-12-02, after the Polish
-    /// tester's report: "spelling in Polish goes with a vowel: be, gie, zet").
+    /// comes) and Spanish are spelled by the names of their letters whatever
+    /// the spelling mode says, and the settings screens hide the switch while
+    /// one of them is the language chosen (the maintainer's rule of
+    /// 2026-12-02, after the Polish tester's report: "spelling in Polish goes
+    /// with a vowel: be, gie, zet").
     fn letter_sounds(&self) -> bool {
+        true
+    }
+
+    /// Whether the bundled dictionaries for every language (pronunciation,
+    /// spelling, emoji), whose entries are Croatian, apply while the language
+    /// is spoken. Its own bundled ones and all of the user's always do.
+    fn uses_shared_dictionaries(&self) -> bool {
         true
     }
 
@@ -133,6 +150,7 @@ pub(crate) fn rules(language: Language) -> &'static dyn Rules {
         Language::Bosnian => &bs::Bosnian,
         Language::Slovenian => &sl::Slovenian,
         Language::Polish => &pl::Polish,
+        Language::Spanish => &es::Spanish,
     }
 }
 
@@ -171,6 +189,11 @@ impl Frontend {
     /// ([`Rules::letter_sounds`]); the names otherwise, in every mode.
     pub fn letter_sounds(&self) -> bool {
         self.rules.letter_sounds()
+    }
+
+    /// Whether the bundled dictionaries for every language apply.
+    pub fn uses_shared_dictionaries(&self) -> bool {
+        self.rules.uses_shared_dictionaries()
     }
 
     /// Marks the clauses of a text for what the front end, which sees one

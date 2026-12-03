@@ -91,11 +91,16 @@ class LaprdusTTSEngineEndToEndTest {
         assertNotNull("getVoices() must not fail for the connected engine", voices)
         val names = voices!!.map { it.name }
         // One system voice per voice and language it speaks: 17 voices in hr,
-        // sr and bs, 13 in sl and in pl (the recorded voices do not speak them)
-        assertEquals("77 system voices expected, got $names", 77, names.size)
+        // sr and bs, 13 in sl and in pl (the recorded voices do not speak them),
+        // 3 in es (the singing ones do not either)
+        assertEquals("80 system voices expected, got $names", 80, names.size)
         for (id in VOICE_IDS) {
-            for (language in listOf("hr", "sr", "bs", "sl", "pl")) {
-                val expected = language !in setOf("sl", "pl") || id !in RECORDED_VOICE_IDS
+            for (language in listOf("hr", "sr", "bs", "sl", "pl", "es")) {
+                val expected = when (language) {
+                    "sl", "pl" -> id !in RECORDED_VOICE_IDS
+                    "es" -> id in SPANISH_VOICE_IDS
+                    else -> true
+                }
                 assertEquals("voice '$id-$language' in $names", expected, names.contains("$id-$language"))
             }
         }
@@ -105,6 +110,8 @@ class LaprdusTTSEngineEndToEndTest {
         assertEquals(Locale.forLanguageTag("bs-BA"), bosnianJosip.locale)
         val polishZvonko = voices.first { it.name == "zvonko-pl" }
         assertEquals(Locale.forLanguageTag("pl-PL"), polishZvonko.locale)
+        val spanishZvonko = voices.first { it.name == "zvonko-es" }
+        assertEquals(Locale.forLanguageTag("es-419"), spanishZvonko.locale)
     }
 
     @Test
@@ -332,6 +339,9 @@ class LaprdusTTSEngineEndToEndTest {
 
         /** The recorded voices, which speak Croatian, Serbian and Bosnian. */
         val RECORDED_VOICE_IDS = setOf("josip", "detence", "baba", "djedo")
+
+        /** The voices that speak Spanish (2026-12-03). */
+        val SPANISH_VOICE_IDS = setOf("zvonko", "stojan", "mirsad")
 
         /** The 17 voice ids of the registry, in its order. */
         val VOICE_IDS = listOf(

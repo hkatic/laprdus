@@ -324,7 +324,7 @@ mod tests {
         assert_eq!(Kind::Emoji.file_name(Some(Language::Serbian)), "emoji_sr.json");
         assert_eq!(Kind::Accents.file_name(Some(Language::Bosnian)), "accents_bs.json");
         assert_eq!(Kind::Main.file_name(Some(Language::Polish)), "user_pl.json");
-        assert_eq!(accent_languages(), ["", "hr", "sr", "bs", "sl", "pl"]);
+        assert_eq!(accent_languages(), ["", "hr", "sr", "bs", "sl", "pl", "es"]);
         // Every file the editor writes is one the engine reads
         let read = UserConfig::dictionary_files();
         for kind in Kind::ALL {

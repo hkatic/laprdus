@@ -111,6 +111,40 @@ fn recording_for(ph: Ph) -> Option<Sound> {
         Ph::SoftS => Derived::SoftS.fallback(),
         Ph::SoftZ => Derived::SoftZ.fallback(),
         Ph::DzPl => Derived::Dz.fallback(),
+        // Spanish has no recordings: the recorded voices do not speak it, and
+        // the engine's stand-in does (`Engine::standing_in()`).
+        Ph::EsA
+        | Ph::EsE
+        | Ph::EsI
+        | Ph::EsO
+        | Ph::EsU
+        | Ph::EsJ
+        | Ph::EsW
+        | Ph::EsP
+        | Ph::EsT
+        | Ph::EsK
+        | Ph::EsB
+        | Ph::EsD
+        | Ph::EsG
+        | Ph::EsBh
+        | Ph::EsDh
+        | Ph::EsGh
+        | Ph::EsYe
+        | Ph::EsYeStop
+        | Ph::EsCh
+        | Ph::EsF
+        | Ph::EsS
+        | Ph::EsX
+        | Ph::EsM
+        | Ph::EsMf
+        | Ph::EsNt
+        | Ph::EsN
+        | Ph::EsNj
+        | Ph::EsNg
+        | Ph::EsNy
+        | Ph::EsL
+        | Ph::EsTap
+        | Ph::EsTrill => return None,
     })
 }
 

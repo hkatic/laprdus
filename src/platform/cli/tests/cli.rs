@@ -159,12 +159,21 @@ fn cli_lists_voices_with_l() {
     // Names from the registry, UTF-8, in each language a voice speaks
     assert!(output.contains("Đedo (hr, sr, bs)"), "{output}");
     assert!(output.contains("Dalmacija Klapa (hr, sr, bs, sl, pl)"), "{output}");
-    assert!(output.contains("Zvonko (hr), Milorad (sr), Senad (bs), Boštjan (sl), Janusz (pl)"), "{output}");
-    assert!(output.contains("Krešimir (hr), Stojan (sr), Enes (bs), Matjaž (sl), Franciszek (pl)"), "{output}");
-    assert!(output.contains("Ante (hr), Aleksandar (sr), Mirsad (bs), Jernej (sl), Piotr (pl)"), "{output}");
+    assert!(
+        output.contains("Zvonko (hr), Milorad (sr), Senad (bs), Boštjan (sl), Janusz (pl), Mateo (es)"),
+        "{output}"
+    );
+    assert!(
+        output.contains("Krešimir (hr), Stojan (sr), Enes (bs), Matjaž (sl), Franciszek (pl), Gabriel (es)"),
+        "{output}"
+    );
+    assert!(
+        output.contains("Ante (hr), Aleksandar (sr), Mirsad (bs), Jernej (sl), Piotr (pl), Rafael (es)"),
+        "{output}"
+    );
     // ... and the note that the language is chosen apart from the voice
     assert!(output.contains("A voice speaks the languages it is named in"), "{output}");
-    assert!(output.contains("-L hr|sr|bs|sl|pl"), "{output}");
+    assert!(output.contains("-L hr|sr|bs|sl|pl|es"), "{output}");
     // --list is the same listing; -L is the language now
     let (list_code, list_output) = scratch.run(&["--list"]);
     assert_eq!(list_code, 0, "{list_output}");
@@ -178,7 +187,9 @@ fn cli_chooses_the_language_with_l() {
     let output_file = scratch.file("language.wav");
 
     // Every language with the default voice
-    for language in ["hr", "sr", "bs", "sl", "pl", "sr-RS", "HR_HR", "bos", "slv", "sl-SI", "pol", "pl-PL"] {
+    for language in
+        ["hr", "sr", "bs", "sl", "pl", "es", "sr-RS", "HR_HR", "bos", "slv", "sl-SI", "pol", "pl-PL", "es-419", "es-PA"]
+    {
         let _ = std::fs::remove_file(&output_file);
         let (exit_code, output) = scratch.write(&["-L", language], &output_file, "1000");
         assert_eq!(exit_code, 0, "{language}: {output}");
@@ -214,6 +225,18 @@ fn cli_chooses_the_language_with_l() {
     assert_ne!(refused_code, 0, "{refused}");
     assert!(refused.contains("josip does not speak Polish"), "{refused}");
     assert!(refused.contains("zvonko (Janusz)") && refused.contains("stojan (Franciszek)"), "{refused}");
+
+    // Spanish has the formant voices alone, and the presets are not among them
+    let (refused_code, refused) = scratch.write(&["-v", "josip", "-L", "es-419"], &output_file, "Hola");
+    assert_ne!(refused_code, 0, "{refused}");
+    assert!(refused.contains("josip does not speak Spanish"), "{refused}");
+    assert!(refused.contains("zvonko (Mateo), stojan (Gabriel), mirsad (Rafael)"), "{refused}");
+    assert!(!refused.contains("singing presets"), "{refused}");
+    let (refused_code, _) = scratch.write(&["-v", "orguljas", "-L", "es"], &output_file, "Hola");
+    assert_ne!(refused_code, 0);
+    let (exit_code, output) = scratch.write(&["-w", "-v", "zvonko", "-L", "es"], &output_file, "¿Cómo está Rafael?");
+    assert_eq!(exit_code, 0, "{output}");
+    assert!(output.contains("Language: es-419") && file_size(&output_file) > 20_000, "{output}");
 
     // Verbose output names the language in use
     let (exit_code, output) = scratch.write(&["-w", "-v", "josip", "-L", "bs"], &output_file, "Test");

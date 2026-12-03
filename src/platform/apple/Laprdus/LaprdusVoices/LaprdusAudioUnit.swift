@@ -50,12 +50,12 @@ public class LaprdusAudioUnit: AVSpeechSynthesisProviderAudioUnit {
 
     // MARK: - Voices
 
-    /// One system voice per voice and language it speaks (77: 17 in
-    /// Croatian, Serbian and Bosnian, 13 in Slovenian and in Polish), and
-    /// the entry the host picks names both. The system shows the language
-    /// itself, so the name is the voice's name in that language from the
-    /// registry ("Krešimir" for stojan in Croatian, "Janusz" for zvonko in
-    /// Polish).
+    /// One system voice per voice and language it speaks (80: 17 in
+    /// Croatian, Serbian and Bosnian, 13 in Slovenian and in Polish, 3 in
+    /// Spanish), and the entry the host picks names both. The system shows
+    /// the language itself, so the name is the voice's name in that language
+    /// from the registry ("Krešimir" for stojan in Croatian, "Janusz" for
+    /// zvonko in Polish).
     public override var speechVoices: [AVSpeechSynthesisProviderVoice] {
         get {
             VoiceCatalog.providerVoices.map { entry in

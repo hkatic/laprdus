@@ -6,6 +6,14 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Polish and Spanish in one build: `lang-wip` (2026-12-03)
+
+The maintainer's request of 2026-12-03: both languages in progress in one build, so that they can be tested without changing branches. The rules are in `CLAUDE.md`, "Branches".
+
+1. [x] `lang-es-419` (ed02349) merged into a branch from `lang-pl` (74f3421): six languages, 80 voices by language (17, 17, 17, 13, 13, 3), Polish before Spanish, the letter-sounds switch hidden for both, build 54 (this commit). The audio is the one of the branches: 77,039 renderings of hr, sr, bs and sl as at 4fc253b, 408,960 of Polish as on `lang-pl`, 389,048 of Spanish as on `lang-es-419`, none different (text, spelling, announcements, with and without a user's dictionaries). The tests of the engine, the C API, the CLI and the Speech Dispatcher module pass, the 341 unit tests of Android and the 62 of Apple (simulator), the Python tests that run on the Mac; of the NVDA driver test the four cases fail that fail on the Mac without this work too. Not run before this commit: the Windows tests.
+2. [ ] Build 54 on the Mac, the iPhone and the S22.
+3. [ ] "Build and test" by hand for `lang-wip`.
+
 ## Polish: the tester's second report (2026-12-02)
 
 The Polish tester's second report (I-25), relayed by the maintainer in Croatian; the same report has the Slovenian l (I-24). In English: "In words that call for softening, with li, ni, ti, di, si, zi, the softening is sometimes not quite pronounced; it happens at random. Also klient is stressed wrong and its li is not softened at all: not kljent but something like kljient, with a soft l that is not quite the Croatian lj." The maintainer: "I don't speak Polish, so check out resources."
@@ -47,6 +55,56 @@ Questions:
 - For the Polish tester: examples of the words where the softening comes and goes (speed is not the cause: at rates 0.5 to 2 the softening holds in a sentence; only at rate 2 with acceleration 2, an i of 20 ms, is it short). Build 52 builds ti, di, si, zi, ci, dzi, ni as eSpeak NG does: does li, ni, ti, di, si, zi sound soft now, and klient as kljient? Build 53 also says single words with RHVoice's melody (high from the start, falling in the stressed syllable): does the stress of klient, lato, ulica, pianino sound where it is?
 - For the Polish tester: p, b, m, f, w before i are softened now (I-26); k, g, ch, r before i are not (the maintainer's scope; after k and ch the i is high from the start in ours as in Zosia's and Olaf's). Do pi, bi, mi, wi, fi sound right now, and do ki, gi, chi, ri sound hard?
 - For the Polish tester: klienta has WSJP's stress on -jen-, where the pitch of Apple's Zosia and of KaMan (Lingua Libre) falls from the i of kli; KaMan's loudest and longest stretch is the e of -jen-. Is klienta right?
+
+## Latin American Spanish, es-419 (2026-12-03)
+
+The maintainer's request of 2026-12-03: an initial Latin American Spanish for the formant voices, written from scratch from Spanish sources, on the local branch `lang-es-419` (from `dev` at 4fc253b). GitHub issue 1 is the background. Zvonko is Mateo in Spanish, Stojan Gabriel, Mirsad Rafael. The details are in `docs/spanish.md` and `.claude/rules/spanish.md`.
+
+Decisions:
+- The maintainer's: every platform is wired in this round; one local commit per verified step; no push, no installation, no release.
+- The singing presets and the recorded voices do not speak Spanish: the stand-in, Zvonko (Mateo), speaks for them.
+- After every step that touches shared code, 77,039 renderings in hr, sr, bs and sl are compared with those of 4fc253b.
+
+In order:
+
+1. [x] The baseline: the workspace tests pass at 4fc253b; its renderings are kept outside the repository.
+2. [x] The Spanish phones, apart from every other language's: c863848.
+3. [x] The language, the names and the voices: a50b54f.
+4. [x] The shared hooks, with defaults that change nothing (done before 3, which needs them): 019d882.
+5. [x] The front end: syllables, stress, sounds, sandhi; `examples/spanish_phones.rs`: a50b54f.
+6. [x] The acoustics and the melody, through `formant/realization.rs` (74ca61e, the stress test 2878d69). Contact counts of the tap and the trill at 1x, 2x and 3x are in `tests/formant.rs`. F3 of o and u and the levels of several consonants are measured on 13 Colombian men of OpenSLR 72. Whisper (small) reads 25 sentences with a character error of 3.4, 2.5 and 3.0 % (Mateo, Gabriel, Rafael) at 1x, eSpeak's es-419 with 4.0 %; the same sentences served to find faults, so they are no held-out test, and a recognizer is no listener. Every figure is in `docs/spanish.md`, section 7.
+7. [x] Numbers, signs, letters, abbreviations: a50b54f.
+8. [x] The user's accent entries and the emoji names (`data/es/emoji.json`, CLDR es-419 and es; Unicode License V3, whose notice is in the file; made by `tools/formant/spanish_emoji.py`): 9264680.
+9. [x] The CLI and the C API: help, the refusal text, the header's comments, tests of real audio: 868a3af.
+10. [x] The platforms. Nothing is installed, so no platform is called supported yet: the checks below are tests and builds.
+    - [x] NVDA and SAPI5 (e71a48a): the language list, the date filter, the four manuals and `docs/laprdus.md`, the add-on's description. The NVDA driver test runs on the Mac against the C API library: every Spanish case passes; the four cases that fail there fail at 4fc253b too. The Windows crates and their tests pass clippy for `x86_64-pc-windows-msvc`, and `windres` compiles both `.rc` files. Not run: the Windows tests themselves, NVDA and SAPI5 on Windows.
+    - [x] Android (deec67d): the codes (`spa-419` at the framework's boundary, as libcore's `Locale.getISO3Country()` gives it), the names in four interface languages, the samples, 67 system voices. The 340 unit tests, lint (no errors), the debug build and the build of the instrumented tests pass, and the APK carries `emoji_es.json`. Not run: the instrumented tests, TalkBack and the phone, because nothing is installed.
+    - [x] Apple (96a9fbc): the language list, 67 system voices, the names in four interface languages, the demo text, `emoji_es.json` in both targets, the component version 131331 (above `lang-pl`'s 131330). The 61 unit tests pass in an iPhone simulator; both targets type-check for macOS with `swiftc`. No macOS app was built, because Xcode registers a built app with the system and could replace the installed voices. Open: whether VoiceOver and Spoken Content offer a voice whose language is `es-419` under the Spanish regions (es-MX, es-PA), which only an installation shows.
+    - [x] Linux (6c7fa31): `laprdus.conf`, the package descriptions, the tarball's README. The module lists Mateo, Gabriel and Rafael for `es` and for any Spanish region. Its tests pass, and the binary, driven over its own protocol on the Mac, speaks es, es-MX and es-PA. Laprdus is not made the default module for Spanish. Not run: Speech Dispatcher itself, Orca, the packages (no distribution build was asked for).
+11. [x] The documents (`docs/spanish.md`, `.claude/rules/spanish.md`, the counts in `CLAUDE.md`), the listening set (20 examples, `tools/formant/spanish_listening.py`) and the measuring script `tools/formant/spanish_corpus.py`: 311eb97.
+12. [x] The fixed numbers of the languages in the SAPI5 token keys, Spanish 6: 16c6085. The 64 keys of the other languages are the same; clippy passes for `x86_64-pc-windows-msvc`. Not run: the unit tests of `tokens.rs`, which need Windows.
+13. [x] Amounts of money with one point and three digits are thousands (`$1.500` had been *uno punto quinientos pesos*); the header and `docs/spanish.md` say how the dictionaries for every language apply: 5ef4a3a.
+14. [x] Faults of the first version of the amounts, found while 13 was checked: the minus of `-$1,500` was not spoken, `$5 millones` was *cinco pesos millones*, *balboas, lempiras, córdobas* counted as feminine: 59485e4.
+15. [x] The open questions on reading, decided by the Spanish sources at the maintainer's request (DPD "números", "fraccionarios", "acento"): `1.500 kg` and `1.500 personas` stay decimals, `$0.50` is *cincuenta centavos*, `1/2 taza` *media taza* (this commit). Two readings depart from the DPD and stay: `$1.500` (decided with the maintainer) and `1,500` as thousands (CLDR es-419).
+
+The maintainer's decisions of 2026-12-03, on Polish and the release (suggested at the maintainer's request, approved):
+
+- **Token numbers**: Polish keeps 5, Spanish takes 6, and a language's number no longer follows from its place in the list, so either language can ship first or alone.
+- **What ships in 2.1** is decided at the freeze: a language ships when its native listeners have accepted it. Spanish needs one listener from Panama and one from another region; otherwise it goes into the version after.
+- **The branches** (the maintainer's request of later that day, in place of the merge order first agreed): `lang-wip` has Polish and Spanish for testing; each language is worked on in its own branch; the rules are in `CLAUDE.md`, "Branches". If both ship, `lang-wip` goes into `dev`; if one does, its own branch goes.
+- **At the merge into `lang-wip`** (done): Polish is in `token_number()` with 5; the Apple component version (`Config/LaprdusVoices-Info.plist`) is 131332, above the two branches' numbers.
+- **The letter-sounds switch** is hidden with Spanish on `lang-wip`, through `Language::spells_by_sound()`; on `lang-es-419` alone it stays visible and does nothing. Hiding it is a condition for shipping Spanish. If Spanish ships without Polish, the switch's part of `lang-pl` (96f0e37, 5be161d) is needed first: ask the maintainer before porting it.
+
+The maintainer's decisions of 2026-12-03, on reading:
+
+- **The number locale**: the point is the decimal sign and the comma groups thousands (CLDR es-419), as Mexico and Panama write. No setting for the region before someone asks. In an amount of money one point before exactly three digits is thousands.
+- **A user's `user.json` for every language applies to Spanish**; entries a host adds with `laprdus_append_dictionary()` do not (none of our programs calls it), and accent entries without a language do not.
+
+Questions for native listeners (Panama and at least one other region; nobody has been contacted): the listening set in `docs/spanish.md`, section 10, and the regional differences in section 8, first of all the *j*, the final *n* and *s*. The sample sentences in the Android and Apple apps need a review too.
+
+Not done, by decision or for want of a source: `docs/spanish.md`, section 9. The largest is the reading of brand names and English words (*Facebook*, *Google*): a `data/es/dictionary.json` would be its place.
+
+The emoji dictionaries of Croatian and Slovenian come from CLDR too and carry no licence notice (older than Spanish, left alone; found 2026-12-03).
 
 ## Slovenian: the clear l (2026-12-02)
 

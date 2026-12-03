@@ -117,6 +117,19 @@ pub(crate) trait Grammar: Sync {
 
     /// A number with a decimal comma, in words.
     fn decimal(&self, r: &NumberReader, whole: &str, fraction: &str) -> String;
+
+    /// The whole text with its numbers in words, for a language that reads
+    /// its numbers by rules of its own; `by_digit` in the digit mode. `None`
+    /// leaves the text to the shared paths.
+    fn read_text(&self, _text: &str, _by_digit: bool) -> Option<String> {
+        None
+    }
+
+    /// A number written with digits alone, in words, for a language whose
+    /// number words the shared [`Numerals`] cannot describe.
+    fn cardinal(&self, _number: &str) -> Option<String> {
+        None
+    }
 }
 
 /// Reads the numbers of a text in one language.
@@ -238,6 +251,9 @@ impl NumberReader {
     /// Convert all numbers in text to words (whole number mode): "123" ->
     /// "sto dvadeset tri".
     pub fn convert_numbers(&self, text: &str) -> String {
+        if let Some(read) = self.grammar.read_text(text, false) {
+            return read;
+        }
         // A date written with slashes, hyphens, the year first or a Roman
         // month is read as the dotted one
         let text = &*dates::normalize(text);
@@ -395,6 +411,9 @@ impl NumberReader {
     /// Convert all numbers in text to words digit by digit: "123" -> "jedan
     /// dva tri".
     pub fn convert_digits(&self, text: &str) -> String {
+        if let Some(read) = self.grammar.read_text(text, true) {
+            return read;
+        }
         let text = &*dates::normalize(text);
         let t = Text(text);
         let length = t.len();

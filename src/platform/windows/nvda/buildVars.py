@@ -24,9 +24,9 @@ addon_info = AddonInfo(
     # Add-on description
     # Translators: Long description to be shown for this add-on
     addon_description=_("""Text-to-speech synthesizer for NVDA.
-Laprdus speaks Croatian, Serbian, Bosnian, Slovenian and Polish: the rule-based voices Zvonko (the default), Stojan and Mirsad, named in each language, speak all five,
+Laprdus speaks Croatian, Serbian, Bosnian, Slovenian, Polish and Latin American Spanish: the rule-based voices Zvonko (the default), Stojan and Mirsad, named in each language, speak all six,
 the recorded voice Josip and the presets Detence, Baba and Đedo Croatian, Serbian and Bosnian, and the ten singing voices Orguljaš, Dalmacija Klapa,
-Trubač, Harmonikaš, Sevdalija, Sazlija, Lika Velebit, Solunac, Sarajevo Bembaša and Bećarac all five.
+Trubač, Harmonikaš, Sevdalija, Sazlija, Lika Velebit, Solunac, Sarajevo Bembaša and Bećarac all but Spanish.
 The language is a separate setting, with word stress and natural sentence melody in every voice."""),
     # version
     addon_version="2.1.0",

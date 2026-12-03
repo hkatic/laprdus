@@ -267,7 +267,7 @@ fn c_api_lists_voices() {
 
     assert_eq!(default_voice(), "zvonko");
     // SAFETY: no arguments.
-    assert_eq!(unsafe { laprdus_get_language_count() }, 5);
+    assert_eq!(unsafe { laprdus_get_language_count() }, 6);
 }
 
 /// C API initializes with voice
@@ -497,21 +497,22 @@ fn old_voice_ids_load_the_renamed_voices() {
     assert!(voice_info_by_id(None).is_err());
 }
 
-/// The five languages are listed and Zvonko is the default voice
+/// The languages are listed and Zvonko is the default voice
 #[test]
-fn the_five_languages_are_listed_and_zvonko_is_the_default_voice() {
+fn the_languages_are_listed_and_zvonko_is_the_default_voice() {
     assert_eq!(default_voice(), "zvonko");
     let zvonko = voice_info_by_id(Some(&default_voice())).expect("the default voice");
     assert!(zvonko.data_filename.is_null());
 
     // SAFETY: no arguments.
-    assert_eq!(unsafe { laprdus_get_language_count() }, 5);
-    const EXPECTED: [(&str, &str, u16, &str, &str); 5] = [
+    assert_eq!(unsafe { laprdus_get_language_count() }, 6);
+    const EXPECTED: [(&str, &str, u16, &str, &str); 6] = [
         ("hr-HR", "hr", 0x041A, "Croatian", "Hrvatski"),
         ("sr-RS", "sr", 0x081A, "Serbian", "Srpski"),
         ("bs-BA", "bs", 0x141A, "Bosnian", "Bosanski"),
         ("sl-SI", "sl", 0x0424, "Slovenian", "Slovenščina"),
         ("pl-PL", "pl", 0x0415, "Polish", "Polski"),
+        ("es-419", "es", 0x580A, "Spanish", "Español"),
     ];
     // SAFETY: all zero is a valid value of the structure (pointers and an integer).
     let mut info: LaprdusLanguageInfo = unsafe { std::mem::zeroed() };
@@ -527,13 +528,13 @@ fn the_five_languages_are_listed_and_zvonko_is_the_default_voice() {
     // SAFETY: an index past the end and a NULL out pointer are what the call
     // is asked to refuse.
     unsafe {
-        assert_eq!(laprdus_get_language_info(5, &mut info), LAPRDUS_ERROR_INVALID_PARAMETER);
+        assert_eq!(laprdus_get_language_info(6, &mut info), LAPRDUS_ERROR_INVALID_PARAMETER);
         assert_eq!(laprdus_get_language_info(0, null_mut()), LAPRDUS_ERROR_INVALID_PARAMETER);
     }
 
     // Every voice's native language is one of the first four: no voice is
-    // natively Slovenian or Polish; the formant voices and the singing
-    // presets speak them when asked
+    // natively Slovenian, Polish or Spanish; the formant voices speak them
+    // when asked, the singing presets Slovenian and Polish
     // SAFETY: no arguments.
     for i in 0..unsafe { laprdus_get_voice_count() } {
         let code = text(voice_info(i).expect("a voice").language_code);
@@ -589,11 +590,11 @@ fn the_language_is_chosen_by_a_tag() {
 #[test]
 fn a_voice_has_a_name_in_each_language_it_speaks() {
     for (id, names) in [
-        ("zvonko", ["Zvonko", "Milorad", "Senad", "Boštjan", "Janusz"]),
-        ("stojan", ["Krešimir", "Stojan", "Enes", "Matjaž", "Franciszek"]),
-        ("mirsad", ["Ante", "Aleksandar", "Mirsad", "Jernej", "Piotr"]),
+        ("zvonko", ["Zvonko", "Milorad", "Senad", "Boštjan", "Janusz", "Mateo"]),
+        ("stojan", ["Krešimir", "Stojan", "Enes", "Matjaž", "Franciszek", "Gabriel"]),
+        ("mirsad", ["Ante", "Aleksandar", "Mirsad", "Jernej", "Piotr", "Rafael"]),
     ] {
-        for (tag, name) in ["hr", "sr-RS", "bosanski", "sl", "polski"].into_iter().zip(names) {
+        for (tag, name) in ["hr", "sr-RS", "bosanski", "sl", "polski", "es-419"].into_iter().zip(names) {
             assert_eq!(voice_name(Some(id), Some(tag)).as_deref(), Some(name), "{id} {tag}");
             assert_eq!(voice_speaks(Some(id), Some(tag)), 1, "{id} {tag}");
         }
@@ -611,9 +612,11 @@ fn a_voice_has_a_name_in_each_language_it_speaks() {
         assert_eq!(voice_name(Some(id), Some("pl")), None, "{id}");
     }
     assert_eq!(voice_name(Some("djed"), Some("hr")).as_deref(), Some("Đedo"));
-    // The singing presets: every language, one name
+    // The singing presets: one name, and not in Spanish
     assert_eq!(voice_name(Some("klapa"), Some("sl")).as_deref(), Some("Dalmacija Klapa"));
     assert_eq!(voice_name(Some("klapa"), Some("pl")).as_deref(), Some("Dalmacija Klapa"));
+    assert_eq!(voice_speaks(Some("klapa"), Some("es-419")), 0);
+    assert_eq!(voice_name(Some("klapa"), Some("es")), None);
     // Unknown voices and languages, and NULL
     assert_eq!(voice_name(Some("nobody"), Some("hr")), None);
     assert_eq!(voice_name(Some("zvonko"), Some("de")), None);
@@ -1419,4 +1422,37 @@ fn dictionaries_are_loaded_in_layers_by_language() {
     for dir in [bundled, user, empty] {
         let _ = std::fs::remove_dir_all(dir);
     }
+}
+
+/// Spanish through the C API (2026-12-03): audio of every voice that has it,
+/// one profile behind every tag of Spanish, the voice's other languages as
+/// they were, and Zvonko speaking for a recorded voice.
+#[test]
+fn spanish_is_spoken_through_the_c_api() {
+    let text = "¿Cómo está Rafael? El perro corre, pero no salta.";
+    let mut said = Vec::new();
+    for id in ["zvonko", "stojan", "mirsad"] {
+        let engine = Engine::formant(id);
+        let croatian = engine.speak("Dobar dan.");
+        assert_eq!(engine.set_language(Some("es-419")), LAPRDUS_OK);
+        assert_eq!(engine.language(), "es-419");
+        assert_eq!(engine.speaking_voice().as_deref(), Some(id));
+        let audio = engine.speak(text);
+        assert!(audio.len() > 22050 && audio.iter().any(|&sample| sample.abs() > 5000), "{id}");
+        assert_eq!(audio, engine.speak(text), "{id} is not deterministic");
+        for tag in ["es", "es-MX", "es-PA", "es-ES", "spa", "Spanish", "español"] {
+            assert_eq!(engine.set_language(Some(tag)), LAPRDUS_OK, "{tag}");
+            assert_eq!(engine.speak(text), audio, "{tag}");
+        }
+        assert_eq!(engine.set_language(Some("")), LAPRDUS_OK);
+        assert_eq!(engine.speak("Dobar dan."), croatian, "{id}");
+        said.push(audio);
+    }
+    assert!(said[0] != said[1] && said[1] != said[2] && said[0] != said[2]);
+
+    let josip = Engine::new();
+    assert_eq!(josip.set_voice("josip", &data_dir()), LAPRDUS_OK);
+    assert_eq!(josip.set_language(Some("es-419")), LAPRDUS_OK);
+    assert_eq!(josip.speaking_voice().as_deref(), Some("zvonko"));
+    assert_eq!(josip.speak(text), said[0]);
 }

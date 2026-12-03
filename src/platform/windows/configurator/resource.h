@@ -251,5 +251,7 @@
 #define IDS_BASS_LABEL              1273
 #define IDS_TREBLE_LABEL            1274
 #define IDS_MID_LABEL               1275
+// Spanish in the lists of languages (2026-12-03)
+#define IDS_ACCENT_LANG_ES          1276
 
 #endif // LAPRDUS_CONFIG_RESOURCE_H

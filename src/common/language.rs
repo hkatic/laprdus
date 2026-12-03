@@ -14,43 +14,49 @@ pub enum Language {
     Bosnian,
     Slovenian,
     Polish,
+    /// Latin American Spanish, one profile for every region
+    /// (`languages/es`).
+    Spanish,
 }
 
 impl Language {
     /// How many languages there are.
-    pub const COUNT: usize = 5;
+    pub const COUNT: usize = 6;
     pub const ALL: [Language; Self::COUNT] =
-        [Self::Croatian, Self::Serbian, Self::Bosnian, Self::Slovenian, Self::Polish];
+        [Self::Croatian, Self::Serbian, Self::Bosnian, Self::Slovenian, Self::Polish, Self::Spanish];
 
-    /// Language and region: "hr-HR", "sr-RS", "bs-BA", "sl-SI", "pl-PL".
+    /// Language and region: "hr-HR", "sr-RS", "bs-BA", "sl-SI", "pl-PL",
+    /// "es-419" (419 is the UN M49 code of Latin America and the Caribbean,
+    /// RFC 5646 2.2.4).
     pub fn code(self) -> &'static str {
-        ["hr-HR", "sr-RS", "bs-BA", "sl-SI", "pl-PL"][self as usize]
+        ["hr-HR", "sr-RS", "bs-BA", "sl-SI", "pl-PL", "es-419"][self as usize]
     }
 
-    /// ISO 639-1 code alone: "hr", "sr", "bs", "sl", "pl".
+    /// ISO 639-1 code alone: "hr", "sr", "bs", "sl", "pl", "es".
     pub fn short_code(self) -> &'static str {
         &self.code()[..2]
     }
 
-    /// Windows language identifier (Serbian and Bosnian: Latin script).
+    /// Windows language identifier (Serbian and Bosnian: Latin script;
+    /// Spanish: es-419, [MS-LCID] 2.2, Windows 8.1 and later).
     pub fn lcid(self) -> u16 {
-        [0x041A, 0x081A, 0x141A, 0x0424, 0x0415][self as usize]
+        [0x041A, 0x081A, 0x141A, 0x0424, 0x0415, 0x580A][self as usize]
     }
 
     pub fn english_name(self) -> &'static str {
-        ["Croatian", "Serbian", "Bosnian", "Slovenian", "Polish"][self as usize]
+        ["Croatian", "Serbian", "Bosnian", "Slovenian", "Polish", "Spanish"][self as usize]
     }
 
     /// The language's own name of itself (Latin script).
     pub fn native_name(self) -> &'static str {
-        ["Hrvatski", "Srpski", "Bosanski", "Slovenščina", "Polski"][self as usize]
+        ["Hrvatski", "Srpski", "Bosanski", "Slovenščina", "Polski", "Español"][self as usize]
     }
 
     /// Whether the letters of the language may be spelled by their sounds:
     /// Croatian, Serbian, Bosnian and Slovenian, whose spelling is phonemic.
-    /// Polish is spelled by the names of its letters in every spelling mode,
-    /// and the settings screens hide the switch while it is the language
-    /// chosen.
+    /// Polish and Spanish are spelled by the names of their letters in every
+    /// spelling mode, and the settings screens hide the switch while one of
+    /// them is the language chosen.
     pub fn spells_by_sound(self) -> bool {
         crate::languages::rules(self).letter_sounds()
     }
@@ -58,10 +64,12 @@ impl Language {
     /// Parses a language tag or name in any case: "hr", "hr-HR", "hr_HR",
     /// "hrv", "sr-Latn-RS", "sr-Cyrl", "srp", "bs", "bos", "sl", "sl-SI",
     /// "slv", "pl", "pl-PL", "pol", "Croatian", "hrvatski", "Slovenian",
-    /// "Slovene", "slovenščina", "Polish", "polski". Only the first subtag of
-    /// a tag counts.
+    /// "Slovene", "slovenščina", "Polish", "polski", "es", "es-419", "spa",
+    /// "Spanish", "español". Only the first subtag of a tag counts: "es-MX",
+    /// "es-PA" and "es-ES" are the one Spanish profile there is, not
+    /// pronunciations of their own.
     pub fn parse(tag: &str) -> Option<Self> {
-        const NAMES: [(&str, Language); 14] = [
+        const NAMES: [(&str, Language); 18] = [
             ("polish", Language::Polish),
             ("polski", Language::Polish),
             ("croatian", Language::Croatian),
@@ -76,6 +84,10 @@ impl Language {
             ("slovensko", Language::Slovenian),
             ("slovenscina", Language::Slovenian),
             ("slovenščina", Language::Slovenian),
+            ("spanish", Language::Spanish),
+            ("español", Language::Spanish),
+            ("espanol", Language::Spanish),
+            ("castellano", Language::Spanish),
         ];
         let subtag = tag.split(['-', '_', '.', '@']).next().unwrap_or_default().to_ascii_lowercase();
         match subtag.as_str() {
@@ -84,6 +96,7 @@ impl Language {
             "bs" | "bos" => Some(Self::Bosnian),
             "sl" | "slv" => Some(Self::Slovenian),
             "pl" | "pol" => Some(Self::Polish),
+            "es" | "spa" => Some(Self::Spanish),
             code if code.len() == 2 || code.len() == 3 => None,
             _ => {
                 let name = tag.to_ascii_lowercase();
@@ -120,6 +133,15 @@ mod tests {
             ("pol", Polish),
             ("Polish", Polish),
             ("POLSKI", Polish),
+            ("es", Spanish),
+            ("es-419", Spanish),
+            ("es_419.UTF-8", Spanish),
+            ("es-MX", Spanish),
+            ("es-PA", Spanish),
+            ("es-ES", Spanish),
+            ("spa", Spanish),
+            ("Spanish", Spanish),
+            ("español", Spanish),
         ] {
             assert_eq!(Language::parse(tag), Some(language), "{tag}");
         }
@@ -129,6 +151,7 @@ mod tests {
         assert_eq!((Slovenian.short_code(), Slovenian.lcid(), Bosnian.code()), ("sl", 0x0424, "bs-BA"));
         assert_eq!((Polish.code(), Polish.short_code(), Polish.lcid()), ("pl-PL", "pl", 0x0415));
         assert_eq!((Polish.english_name(), Polish.native_name()), ("Polish", "Polski"));
-        assert_eq!(Language::ALL.map(|language| language as usize), [0, 1, 2, 3, 4]);
+        assert_eq!((Spanish.short_code(), Spanish.lcid(), Spanish.code()), ("es", 0x580A, "es-419"));
+        assert_eq!(Language::ALL.map(|language| language as usize), [0, 1, 2, 3, 4, 5]);
     }
 }

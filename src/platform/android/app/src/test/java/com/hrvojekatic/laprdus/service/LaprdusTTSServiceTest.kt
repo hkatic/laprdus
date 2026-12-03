@@ -20,6 +20,9 @@ class LaprdusTTSServiceTest {
     /** Croatian, Serbian and Bosnian: the languages of the recorded voices. */
     private fun recorded(name: String) = mapOf("hr" to name, "sr" to name, "bs" to name)
 
+    /** A singing preset's languages: every one but Spanish. */
+    private fun singing(name: String) = recorded(name) + mapOf("sl" to name, "pl" to name)
+
     /**
      * The registry's 17 voices, as the engine reports them, with their names
      * in the languages they speak (2026-12-01).
@@ -30,21 +33,21 @@ class LaprdusTTSServiceTest {
         VoiceInfo("baba", "Baba", "hr-HR", "Female", "Senior", 1.2f, "josip", false, recorded("Baba")),
         VoiceInfo("djedo", "\u0110edo", "sr-RS", "Male", "Senior", 0.75f, "josip", false, recorded("\u0110edo")),
         VoiceInfo("zvonko", "Zvonko", "hr-HR", "Male", "Adult", 1.0f, null, true,
-            mapOf("hr" to "Zvonko", "sr" to "Milorad", "bs" to "Senad", "sl" to "Bo\u0161tjan", "pl" to "Janusz")),
+            mapOf("hr" to "Zvonko", "sr" to "Milorad", "bs" to "Senad", "sl" to "Bo\u0161tjan", "pl" to "Janusz", "es" to "Mateo")),
         VoiceInfo("stojan", "Stojan", "sr-RS", "Male", "Adult", 1.0f, null, true,
-            mapOf("hr" to "Kre\u0161imir", "sr" to "Stojan", "bs" to "Enes", "sl" to "Matja\u017e", "pl" to "Franciszek")),
+            mapOf("hr" to "Kre\u0161imir", "sr" to "Stojan", "bs" to "Enes", "sl" to "Matja\u017e", "pl" to "Franciszek", "es" to "Gabriel")),
         VoiceInfo("mirsad", "Mirsad", "bs-BA", "Male", "Adult", 1.0f, null, true,
-            mapOf("hr" to "Ante", "sr" to "Aleksandar", "bs" to "Mirsad", "sl" to "Jernej", "pl" to "Piotr")),
-        VoiceInfo("orguljas", "Orgulja\u0161 - Vila Velebita", "hr-HR", "Male", "Adult", 1.0f, "zvonko", true),
-        VoiceInfo("dalmacija_klapa", "Dalmacija Klapa", "hr-HR", "Male", "Adult", 1.0f, "zvonko", true),
-        VoiceInfo("trubac", "Truba\u010d - Kre\u0107e se la\u0111a francuska", "sr-RS", "Male", "Adult", 1.0f, "stojan", true),
-        VoiceInfo("harmonikas", "Harmonika\u0161 - Kre\u0107e se la\u0111a francuska", "sr-RS", "Male", "Adult", 1.0f, "stojan", true),
-        VoiceInfo("sevdalija", "Sevdalija - Kad ja po\u0111oh na Bemba\u0161u", "bs-BA", "Male", "Adult", 1.0f, "mirsad", true),
-        VoiceInfo("sazlija", "Sazlija - Kad ja po\u0111oh na Bemba\u0161u", "bs-BA", "Male", "Adult", 1.0f, "mirsad", true),
-        VoiceInfo("lika_velebit", "Lika Velebit", "hr-HR", "Male", "Adult", 1.0f, "zvonko", true),
-        VoiceInfo("solunac", "Solunac", "sr-RS", "Male", "Adult", 1.0f, "stojan", true),
-        VoiceInfo("sarajevo_bembasa", "Sarajevo Bemba\u0161a", "bs-BA", "Male", "Adult", 1.0f, "mirsad", true),
-        VoiceInfo("becarac", "Be\u0107arac", "hr-HR", "Male", "Adult", 1.0f, "zvonko", true)
+            mapOf("hr" to "Ante", "sr" to "Aleksandar", "bs" to "Mirsad", "sl" to "Jernej", "pl" to "Piotr", "es" to "Rafael")),
+        VoiceInfo("orguljas", "Orgulja\u0161 - Vila Velebita", "hr-HR", "Male", "Adult", 1.0f, "zvonko", true, singing("Orgulja\u0161 - Vila Velebita")),
+        VoiceInfo("dalmacija_klapa", "Dalmacija Klapa", "hr-HR", "Male", "Adult", 1.0f, "zvonko", true, singing("Dalmacija Klapa")),
+        VoiceInfo("trubac", "Truba\u010d - Kre\u0107e se la\u0111a francuska", "sr-RS", "Male", "Adult", 1.0f, "stojan", true, singing("Truba\u010d - Kre\u0107e se la\u0111a francuska")),
+        VoiceInfo("harmonikas", "Harmonika\u0161 - Kre\u0107e se la\u0111a francuska", "sr-RS", "Male", "Adult", 1.0f, "stojan", true, singing("Harmonika\u0161 - Kre\u0107e se la\u0111a francuska")),
+        VoiceInfo("sevdalija", "Sevdalija - Kad ja po\u0111oh na Bemba\u0161u", "bs-BA", "Male", "Adult", 1.0f, "mirsad", true, singing("Sevdalija - Kad ja po\u0111oh na Bemba\u0161u")),
+        VoiceInfo("sazlija", "Sazlija - Kad ja po\u0111oh na Bemba\u0161u", "bs-BA", "Male", "Adult", 1.0f, "mirsad", true, singing("Sazlija - Kad ja po\u0111oh na Bemba\u0161u")),
+        VoiceInfo("lika_velebit", "Lika Velebit", "hr-HR", "Male", "Adult", 1.0f, "zvonko", true, singing("Lika Velebit")),
+        VoiceInfo("solunac", "Solunac", "sr-RS", "Male", "Adult", 1.0f, "stojan", true, singing("Solunac")),
+        VoiceInfo("sarajevo_bembasa", "Sarajevo Bemba\u0161a", "bs-BA", "Male", "Adult", 1.0f, "mirsad", true, singing("Sarajevo Bemba\u0161a")),
+        VoiceInfo("becarac", "Be\u0107arac", "hr-HR", "Male", "Adult", 1.0f, "zvonko", true, singing("Be\u0107arac"))
     )
 
     // ==========================================================================
@@ -222,9 +225,9 @@ class LaprdusTTSServiceTest {
     @Test
     fun `there is one system voice per voice and language it speaks`() {
         val names = VoiceName.all(VOICES).map { it.name }
-        // 17 voices in Croatian, Serbian and Bosnian, 13 in Slovenian and
-        // in Polish
-        assertEquals(77, names.size)
+        // 17 voices in Croatian, Serbian and Bosnian, 13 in Slovenian and in
+        // Polish, 3 in Spanish
+        assertEquals(80, names.size)
         assertTrue("zvonko-hr" in names)
         assertTrue("zvonko-sr" in names)
         assertTrue("zvonko-bs" in names)
@@ -238,6 +241,7 @@ class LaprdusTTSServiceTest {
         assertTrue("dalmacija_klapa-pl" in names)
         assertFalse("josip-pl" in names)
         assertFalse("djedo-pl" in names)
+        assertEquals(listOf("zvonko-es", "stojan-es", "mirsad-es"), names.filter { it.endsWith("-es") })
         assertEquals("no duplicates", names.size, names.toSet().size)
     }
 
@@ -257,6 +261,8 @@ class LaprdusTTSServiceTest {
         assertEquals("Franciszek", stojan.nameIn("pl"))
         assertFalse(josip.speaks("pl"))
         assertTrue(klapa.speaks("pl"))
+        assertFalse(klapa.speaks("es"))
+        assertEquals("Gabriel", stojan.nameIn("es"))
     }
 
     @Test
@@ -267,6 +273,7 @@ class LaprdusTTSServiceTest {
         // ... and djedo-pl, josip-pl, which the first Polish test builds offered
         assertEquals(VoiceName("zvonko", "pl"), VoiceName.parse("djedo-pl", VOICES))
         assertEquals(VoiceName("zvonko", "pl"), VoiceName.parse("josip-pl", VOICES))
+        assertEquals(VoiceName("zvonko", "es"), VoiceName.parse("dalmacija_klapa-es", VOICES))
     }
 
     @Test
@@ -320,6 +327,7 @@ class LaprdusTTSServiceTest {
         assertEquals("zvonko-bs", selection.defaultVoiceNameFor("bos"))
         assertEquals("zvonko-sl", selection.defaultVoiceNameFor("slv"))
         assertEquals("zvonko-pl", selection.defaultVoiceNameFor("pol"))
+        assertEquals("zvonko-es", selection.defaultVoiceNameFor("spa"))
         // An unsupported system locale must not turn the saved Slovenian
         // fallback into a Croatian voice when Android initializes a client.
         assertEquals("zvonko-sl", selection.defaultVoiceNameFor("en", "sl"))

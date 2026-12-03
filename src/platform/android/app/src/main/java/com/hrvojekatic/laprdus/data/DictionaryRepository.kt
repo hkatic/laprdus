@@ -46,7 +46,7 @@ enum class DictionaryType(val fileName: String) {
     ACCENTS(LaprdusStorage.ACCENT_LEXICON_FILE_NAME);
 
     /**
-     * The file of this type for one language ("hr", "sr", "bs" or "sl"):
+     * The file of this type for one language ("hr", "sr", "bs", "sl" or "es"):
      * `user.json` and "sl" give `user_sl.json`. Null is the file for every
      * language, [fileName] itself.
      */
@@ -78,8 +78,8 @@ data class DictionaryEntry(
      */
     val verb: Boolean = false,
     /**
-     * Accent lexicon only: "hr", "sr", "bs", "sl" or "pl" limits the entry to
-     * one language; "" is every language (in the file of one language: that
+     * Accent lexicon only: "hr", "sr", "bs", "sl", "pl" or "es" limits the entry
+     * to one language; "" is every language (in the file of one language: that
      * language).
      */
     val language: String = ""
@@ -185,7 +185,7 @@ class DictionaryRepository internal constructor(
      * Load a dictionary from file; later saves and deletions go to the same
      * file.
      * @param type The type of dictionary to load
-     * @param language "hr", "sr", "bs" or "sl" for the file of that language
+     * @param language "hr", "sr", "bs", "sl" or "es" for the file of that language
      *   (`user_sl.json`), null for the file for every language (`user.json`)
      * @return Result containing the list of entries or an error
      */

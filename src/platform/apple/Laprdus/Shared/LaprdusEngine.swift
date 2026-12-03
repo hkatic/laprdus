@@ -69,7 +69,8 @@ final class LaprdusEngine: @unchecked Sendable {
         laprdus_get_version().map { String(cString: $0) } ?? "unknown"
     }
 
-    /// The languages of the engine: Croatian, Serbian, Bosnian, Slovenian, Polish.
+    /// The languages of the engine: Croatian, Serbian, Bosnian, Slovenian,
+    /// Polish, Spanish.
     static var languages: [Language] { Language.all }
 
     /// Voice of a new installation: Zvonko, for every language.
@@ -89,7 +90,7 @@ final class LaprdusEngine: @unchecked Sendable {
         queue.sync { currentVoiceID }
     }
 
-    /// Language spoken at the moment ("hr-HR", "sr-RS", "bs-BA", "sl-SI" or "pl-PL"): the one
+    /// Language spoken at the moment ("hr-HR", "sr-RS", "bs-BA", "sl-SI", "pl-PL" or "es-419"): the one
     /// chosen with setLanguage, else the voice's native language.
     var currentLanguage: String {
         queue.sync { laprdus_get_language(handle).map { String(cString: $0) } ?? "hr-HR" }
@@ -148,7 +149,7 @@ final class LaprdusEngine: @unchecked Sendable {
         currentVoiceID = laprdus_get_current_voice(handle).map { String(cString: $0) } ?? voiceID
         // The bundled dictionaries are reloaded after every switch:
         // internal.json, spelling.json and emoji.json of the resources, each
-        // with the files of single languages next to it (emoji_sl.json).
+        // with the files of single languages next to it (emoji_sl.json, emoji_es.json).
         _ = laprdus_load_bundled_dictionaries(handle, resourcePath)
         performLoadUserDictionaries(state)
     }

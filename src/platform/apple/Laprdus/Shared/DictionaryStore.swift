@@ -18,7 +18,7 @@ struct DictionaryEntry: Identifiable, Hashable {
     /// empty) is a "verb" (`ur'e:d=i<p`, `dijel:i`) rather than a "word"
     /// (`kontr'o:l*`, `sign'a:l|a|u|om`).
     var isVerb = false
-    /// Accent lexicon only: "hr", "sr", "bs", "sl" or "pl" limits the entry to one
+    /// Accent lexicon only: "hr", "sr", "bs", "sl", "pl" or "es" limits the entry to one
     /// language; "" is every language.
     var language = ""
 }

@@ -34,7 +34,7 @@ data class SettingsUiState(
     val isLoading: Boolean = true,
     val availableVoices: List<VoiceInfo> = emptyList(),
     val selectedVoiceId: String = SettingsRepository.DEFAULT_VOICE,
-    /** The chosen language ("hr", "sr", "bs", "sl" or "pl"); the voice list shows its voices. */
+    /** The chosen language ("hr", "sr", "bs", "sl", "pl" or "es"); the voice list shows its voices. */
     val language: String = SettingsRepository.DEFAULT_LANGUAGE,
     val speed: Float = SettingsRepository.DEFAULT_SPEED,
     val pitch: Float = SettingsRepository.DEFAULT_PITCH,

@@ -1,5 +1,6 @@
 //! Phone inventory and acoustic targets (Croatian, Serbian, Bosnian,
-//! Slovenian).
+//! Slovenian). The phones of Latin American Spanish are here by name alone:
+//! their targets are in `languages/es/phones.rs`.
 //!
 //! Vowel formants follow the measurements of adult male speakers of standard
 //! Croatian (Bakran & Stamenković 1990; Bakran 1996, "Zvučna slika hrvatskoga
@@ -15,6 +16,7 @@
 //! it; docs/formant.md records the sources.
 
 use super::klatt::{NOISE_PEAKS, PARALLEL_FORMANTS};
+use crate::languages::es;
 
 /// Phones of standard Croatian/Serbian/Bosnian, including the allophones the
 /// synthesizer produces on its own ([ŋ], [ɕ], [ʑ], [ɣ], [dz], schwa), and the
@@ -119,10 +121,64 @@ pub enum Ph {
     NjPl,
     /// Polish i, fronter than the Croatian one (as `SoftS` is to `Sj`, to `I`).
     IPl,
+
+    // Latin American Spanish. Phones of their own, down to the vowels, with
+    // the targets of `languages/es/phones.rs` and the realization of
+    // `languages/es/realization.rs`; no other language uses them.
+    EsA,
+    EsE,
+    EsI,
+    EsO,
+    EsU,
+    /// The glide of a diphthong [j] (bien, aire).
+    EsJ,
+    /// The glide of a diphthong [w] (bueno, causa), and hu- (hueso).
+    EsW,
+    EsP,
+    /// Dental.
+    EsT,
+    EsK,
+    /// b, v after a pause or a nasal.
+    EsB,
+    /// Dental, after a pause, n or l.
+    EsD,
+    EsG,
+    /// b, v elsewhere [β̞].
+    EsBh,
+    /// d elsewhere [ð̞].
+    EsDh,
+    /// g elsewhere [ɣ̞].
+    EsGh,
+    /// y, ll [ʝ].
+    EsYe,
+    /// y, ll after a pause, n or l [ɟʝ].
+    EsYeStop,
+    EsCh,
+    EsF,
+    EsS,
+    /// j, g before e and i [x].
+    EsX,
+    EsM,
+    /// n before f [ɱ].
+    EsMf,
+    /// n before t, d (dental).
+    EsNt,
+    EsN,
+    /// n before ch, y, ll (palatalized).
+    EsNj,
+    /// n before k, g, j [ŋ].
+    EsNg,
+    /// ñ [ɲ].
+    EsNy,
+    EsL,
+    /// r: one contact.
+    EsTap,
+    /// rr, and r at the start of a word or after n, l, s.
+    EsTrill,
 }
 
 impl Ph {
-    pub const COUNT: usize = Ph::IPl as usize + 1;
+    pub const COUNT: usize = Ph::EsTrill as usize + 1;
 
     /// Acoustic definition of the phone.
     pub fn def(self) -> &'static PhDef {
@@ -135,6 +191,11 @@ impl Ph {
 
     pub fn is_vowel(self) -> bool {
         self.class() == PhClass::Vowel
+    }
+
+    /// A vowel or the glide of a Spanish diphthong.
+    pub(crate) fn is_spanish_vowel(self) -> bool {
+        matches!(self, Ph::EsA | Ph::EsE | Ph::EsI | Ph::EsO | Ph::EsU | Ph::EsJ | Ph::EsW)
     }
 
     /// Obstruents take part in voicing assimilation; sonorants and /v/ do not.
@@ -771,6 +832,13 @@ const fn table() -> [PhDef; Ph::COUNT] {
         TJ_NOISE,
         0.0,
     );
+
+    // ---- Latin American Spanish ----
+    let mut i = 0;
+    while i < es::phones::ALL.len() {
+        t[es::phones::ALL[i] as usize] = es::phones::phone(es::phones::ALL[i]);
+        i += 1;
+    }
 
     t
 }

@@ -108,10 +108,10 @@ struct EngineTests {
     }
 
     @Test func languagesComeFromTheEngine() throws {
-        #expect(Language.all.map(\.code) == ["hr-HR", "sr-RS", "bs-BA", "sl-SI", "pl-PL"])
-        #expect(Language.all.map(\.shortCode) == ["hr", "sr", "bs", "sl", "pl"])
-        #expect(Language.all.map(\.englishName) == ["Croatian", "Serbian", "Bosnian", "Slovenian", "Polish"])
-        #expect(LaprdusEngine.languages.count == 5)
+        #expect(Language.all.map(\.code) == ["hr-HR", "sr-RS", "bs-BA", "sl-SI", "pl-PL", "es-419"])
+        #expect(Language.all.map(\.shortCode) == ["hr", "sr", "bs", "sl", "pl", "es"])
+        #expect(Language.all.map(\.englishName) == ["Croatian", "Serbian", "Bosnian", "Slovenian", "Polish", "Spanish"])
+        #expect(LaprdusEngine.languages.count == 6)
         #expect(Language.language(matching: "sr")?.code == "sr-RS")
         #expect(Language.language(matching: "bs_BA")?.code == "bs-BA")
         #expect(Language.language(matching: "sl")?.code == "sl-SI")
@@ -119,6 +119,10 @@ struct EngineTests {
         #expect(Language.language(matching: "pl")?.code == "pl-PL")
         #expect(Language.language(matching: "pl_PL")?.code == "pl-PL")
         #expect(Language.language(matching: "sr-Latn-RS")?.code == "sr-RS")
+        // One Latin American profile for every Spanish tag (2026-12-03)
+        for tag in ["es", "es-419", "es_419", "es-MX", "es-PA", "es-ES"] {
+            #expect(Language.language(matching: tag)?.code == "es-419")
+        }
         #expect(Language.language(matching: "HR-hr")?.code == "hr-HR")
         #expect(Language.language(matching: "en-US") == nil)
         #expect(Language.language(matching: "") == nil)
@@ -165,6 +169,10 @@ struct EngineTests {
         try engine.setLanguage("pl")
         #expect(engine.currentLanguage == "pl-PL")
         #expect(try engine.synthesize("Dzień dobry, jak się masz?").samples.count > 0)
+        try engine.setLanguage("es")
+        #expect(engine.currentLanguage == "es-419")
+        let spanish = try engine.synthesize("1000 i 200").samples
+        #expect(!spanish.isEmpty && spanish != croatian && spanish != serbian)
         try engine.setLanguage("bs")
         #expect(throws: LaprdusEngineError.self) {
             try engine.setLanguage("xx-YY")
@@ -176,10 +184,11 @@ struct EngineTests {
     /// entry naming both, and the identifiers map back to what they name.
     @Test func providerVoicesCoverEveryVoiceInEveryLanguageItSpeaks() throws {
         let entries = VoiceCatalog.providerVoices
-        #expect(entries.count == 77)
-        #expect(Set(entries.map(\.identifier)).count == 77)
+        #expect(entries.count == 80)
+        #expect(Set(entries.map(\.identifier)).count == 80)
         for language in Language.all {
-            #expect(entries.filter { $0.language == language }.count == (["sl", "pl"].contains(language.shortCode) ? 13 : 17))
+            let voices = ["sl": 13, "pl": 13, "es": 3][language.shortCode] ?? 17
+            #expect(entries.filter { $0.language == language }.count == voices)
         }
         #expect(!entries.contains { $0.identifier == "com.hrvojekatic.laprdus.josip.sl" })
         #expect(entries.first?.identifier == "com.hrvojekatic.laprdus.josip.hr")
@@ -187,8 +196,12 @@ struct EngineTests {
         #expect(entries.contains { $0.identifier == "com.hrvojekatic.laprdus.sarajevo_bembasa.bs" })
         #expect(entries.contains { $0.identifier == "com.hrvojekatic.laprdus.zvonko.sl" })
         #expect(!entries.contains { $0.identifier == "com.hrvojekatic.laprdus.josip.pl" })
-        #expect(entries.last?.identifier == "com.hrvojekatic.laprdus.becarac.pl")
+        #expect(entries.last?.identifier == "com.hrvojekatic.laprdus.mirsad.es")
         #expect(entries.contains { $0.identifier == "com.hrvojekatic.laprdus.zvonko.pl" })
+        #expect(entries.contains { $0.identifier == "com.hrvojekatic.laprdus.becarac.pl" })
+        #expect(entries.filter { $0.language.shortCode == "es" }.map { $0.voice.name(in: $0.language) }
+            == ["Mateo", "Gabriel", "Rafael"])
+        #expect(VoiceCatalog.providerVoice(forIdentifier: "com.hrvojekatic.laprdus.becarac.es")?.voice.id == "zvonko")
         // Josip in Slovenian, kept by a host from before 2026-12-01: Zvonko
         let josipSlovenian = try #require(VoiceCatalog.providerVoice(forIdentifier: "com.hrvojekatic.laprdus.josip.sl"))
         #expect(josipSlovenian.voice.id == "zvonko")
@@ -484,7 +497,7 @@ struct DictionaryStoreTests {
         #expect(DictionaryType.accents.fileName(for: bosnian) == "accents_bs.json")
         #expect(DictionaryStore.languages.count == Language.all.count + 1)
         #expect(DictionaryStore.languages[0] == nil)
-        #expect(DictionaryStore.languages.compactMap { $0 }.map(\.shortCode) == ["hr", "sr", "bs", "sl", "pl"])
+        #expect(DictionaryStore.languages.compactMap { $0 }.map(\.shortCode) == ["hr", "sr", "bs", "sl", "pl", "es"])
 
         let (store, dir) = try makeStore()
         defer { try? FileManager.default.removeItem(at: dir) }

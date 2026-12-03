@@ -196,6 +196,7 @@ struct DictionaryEditView: View {
                 Text("Bosnian").tag("bs")
                 Text("Slovenian").tag("sl")
                 Text("Polish").tag("pl")
+                Text("Spanish").tag("es")
             }
             .disabled(fixedLanguage != nil)
             LabeledField(label: String(localized: "Comment (optional)"), isMissing: false) {

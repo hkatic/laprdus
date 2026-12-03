@@ -26,6 +26,7 @@ use crate::text::frontend::{LanguageWords, UserLexicon, is_letter_name, letter_n
 use crate::text::numbers::{NumberReader, restore_carried_points};
 use crate::voice::{self, Synthesis, Voice};
 use crate::{SAMPLE_RATE, silence};
+use std::borrow::Cow;
 use std::fmt;
 use std::ops::ControlFlow;
 use std::path::{Path, PathBuf};
@@ -320,9 +321,13 @@ impl Engine {
     }
 
     /// Whether the voice in use does not speak the language spoken now.
-    /// Recordings loaded without a voice id speak every language.
+    /// Recordings loaded without a voice id speak every language whose sounds
+    /// recordings have: not Spanish, whose phones are the formant voices'.
     fn standing_in(&self) -> bool {
-        self.voice.is_some_and(|voice| !voice.speaks(self.language))
+        match self.voice {
+            Some(voice) => !voice.speaks(self.language),
+            None => matches!(self.backend, Backend::Recorded(_)) && self.language == Language::Spanish,
+        }
     }
 
     /// The parameters the synthesizer speaking now gets: the stand-in has the
@@ -451,8 +456,7 @@ impl Engine {
     /// Synthesizes text.
     pub fn synthesize(&mut self, text: &str) -> Result<Vec<i16>, Error> {
         self.cancel.clear();
-        let text = self.frontend.normalize(text);
-        self.speak_text(&text, None)
+        self.speak_text(text, None)
     }
 
     /// Synthesizes text and hands the audio over clause by clause, in chunks
@@ -468,8 +472,7 @@ impl Engine {
         mut callback: impl FnMut(&[i16]) -> ControlFlow<()>,
     ) -> Result<(), Error> {
         self.cancel.clear();
-        let text = self.frontend.normalize(text);
-        let text = &*text;
+        let text = &*self.frontend.normalize(text);
         let chunk = (SAMPLE_RATE * chunk_ms / 1000) as usize;
         if let Some(announcement) = Announcement::of(text, &self.frontend) {
             // Short: synthesized whole, then handed over in chunks.
@@ -509,6 +512,7 @@ impl Engine {
         if text.is_empty() {
             return Ok(Vec::new()); // valid, just no audio
         }
+        let text = &*self.frontend.normalize(text);
         if sink.is_none()
             && let Some(announcement) = Announcement::of(text, &self.frontend)
         {
@@ -540,13 +544,14 @@ impl Engine {
         // (the NVDA add-on, past NVDA's Slovenian symbol table) is a period
         // again before anything reads the text.
         let mut text = restore_carried_points(text).into_owned();
+        let shared = self.frontend.uses_shared_dictionaries();
         // The user's emoji entries, of the language spoken and for every
         // language, then the bundled ones in the same order.
         if self.params.emoji_enabled {
             let layers: Vec<&EmojiDictionary> = self
                 .user_emoji
                 .layers(self.language)
-                .chain(self.emoji.layers(self.language))
+                .chain(self.emoji.layers_shared(self.language, shared))
                 .filter(|layer| !layer.is_empty())
                 .collect();
             text = replace_emojis(&text, &layers);
@@ -559,14 +564,15 @@ impl Engine {
         // until then, and such a user entry never applied). An entry marked
         // for some languages (`DictionaryEntry::languages`) applies, in any
         // layer, only while one of them is spoken.
-        for layer in self.user_dictionary.layers(self.language).chain(self.dictionary.layers(self.language)) {
+        let bundled = self.dictionary.layers_shared(self.language, shared);
+        for layer in self.user_dictionary.layers(self.language).chain(bundled) {
             if !layer.is_empty() {
                 text = layer.apply_in(&text, self.language);
             }
         }
-        // What the language reads in its own way: Polish abbreviations and
-        // Roman numerals
-        if let std::borrow::Cow::Owned(rewritten) = self.frontend.rewrite_text(&text) {
+        // What the language reads in its own way: Polish and Spanish
+        // abbreviations, Polish Roman numerals
+        if let Cow::Owned(rewritten) = self.frontend.rewrite_text(&text) {
             text = rewritten;
         }
         match self.params.number_mode {
@@ -663,8 +669,7 @@ impl Engine {
     /// its length (ms) returned, for a host that times the gap itself.
     pub fn synthesize_spelled(&mut self, text: &str, final_pause: bool) -> Result<(Vec<i16>, u32), Error> {
         self.cancel.clear();
-        let text = self.frontend.normalize(text);
-        self.spell(&text, final_pause)
+        self.spell(text, final_pause)
     }
 
     fn spell(&mut self, text: &str, final_pause: bool) -> Result<(Vec<i16>, u32), Error> {
@@ -674,6 +679,7 @@ impl Engine {
 
         let mut audio = Vec::new();
         let mut final_pause_ms = 0;
+        let text = &*self.frontend.normalize(text);
         let mut characters = text.chars().peekable();
         let mut buffer = [0; 4];
         while let Some(character) = characters.next() {
@@ -705,11 +711,25 @@ impl Engine {
     /// none. The user's spelling entries win, except that in sound mode an
     /// entry that is merely a letter's name gives way to the sound.
     fn spell_character(&mut self, character: &str) -> Result<Vec<i16>, Error> {
+        let language = self.language;
+        let user = self.user_spelling.layers(language).find_map(|layer| layer.find(character)).map(str::to_owned);
+        if !self.frontend.uses_shared_dictionaries() {
+            // Spanish: names alone, in both modes, and the language's own for
+            // every letter; the folding and the names below are those of the
+            // other languages. (Polish has no letter sounds either, but reads
+            // its letters below.)
+            let text = user
+                .or_else(|| self.frontend.spelled_name(character).map(str::to_owned))
+                .or_else(|| {
+                    let mut bundled = self.spelling.layers_shared(language, false);
+                    bundled.find_map(|layer| layer.find(character)).map(str::to_owned)
+                })
+                .unwrap_or_else(|| character.to_owned());
+            return self.speak_text(&text, None);
+        }
         let words = self.frontend.words();
         let alphabet = words.alphabet();
         let letter = character.chars().next().map(|c| letter_of(c, words)).unwrap_or_default();
-        let language = self.language;
-        let user = self.user_spelling.layers(language).find_map(|layer| layer.find(character)).map(str::to_owned);
         let user_is_a_letter_name =
             || user.as_deref().is_some_and(|user| is_letter_name(&letter, &user.chars().collect::<Vec<_>>(), language));
         // The letters of other alphabets (q, x and y in Croatian) are named

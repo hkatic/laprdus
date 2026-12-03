@@ -135,7 +135,7 @@ fn the_users_lexicon_counts_what_it_takes_and_what_it_skips() {
     for (json, error) in [
         (r#"{"entries":[{"verb":"xyz"}]}"#, "xyz: expected root:classes[:prefixes] with a long ije (i a t e)"),
         (r#"{"entries":[{"verb":"zatrub=i"}]}"#, "zatrub=i: expected st'e:m=classes (i a t u e n < p P)"),
-        (r#"{"entries":[{"word":"a'a","language":"de"}]}"#, "de: unknown language (hr, sr, bs, sl, pl)"),
+        (r#"{"entries":[{"word":"a'a","language":"de"}]}"#, "de: unknown language (hr, sr, bs, sl, pl, es)"),
         (r#"{"entries":[{"word":"a'a","verb":"b"}]}"#, "a'a: both word and verb"),
         (r#"{"entries":[{"verb":"dijel:i","language":"sl"}]}"#, "dijel:i: Slovenian has word entries only"),
         (r#"{"entries":[{"comment":"x"}]}"#, r#"{"comment":"x"}: neither word nor verb"#),

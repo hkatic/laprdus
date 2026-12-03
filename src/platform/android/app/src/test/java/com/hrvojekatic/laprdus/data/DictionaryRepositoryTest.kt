@@ -311,8 +311,8 @@ class DictionaryRepositoryTest {
         val names = DictionaryType.entries.flatMap { type ->
             (listOf<String?>(null) + Language.ALL).map { type.fileName(it) }
         }
-        // Four types, for every language and each of the five
-        assertEquals(24, names.size)
+        // Four types, for every language and each of the six
+        assertEquals(28, names.size)
         assertEquals(names.size, names.toSet().size)
     }
 

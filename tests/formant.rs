@@ -108,22 +108,27 @@ fn existing_voices_keep_their_place_in_the_registry() {
 fn every_voice_has_a_name_in_each_language_it_speaks() {
     // The maintainer's request of 2026-12-01: the formant voices are named
     // in each language, the recorded voices speak Croatian, Serbian and
-    // Bosnian, the singing presets every language under one name. Polish
-    // names of the maintainer's of 2026-12-01: Janusz, Franciszek, Piotr.
-    const NAMES: [(&str, [Option<&str>; 5]); 6] = [
-        ("zvonko", [Some("Zvonko"), Some("Milorad"), Some("Senad"), Some("Boštjan"), Some("Janusz")]),
-        ("stojan", [Some("Krešimir"), Some("Stojan"), Some("Enes"), Some("Matjaž"), Some("Franciszek")]),
-        ("mirsad", [Some("Ante"), Some("Aleksandar"), Some("Mirsad"), Some("Jernej"), Some("Piotr")]),
-        ("josip", [Some("Josip"), Some("Josip"), Some("Josip"), None, None]),
-        ("djedo", [Some("Đedo"), Some("Đedo"), Some("Đedo"), None, None]),
-        ("becarac", [Some("Bećarac"), Some("Bećarac"), Some("Bećarac"), Some("Bećarac"), Some("Bećarac")]),
+    // Bosnian, the singing presets those, Slovenian and Polish under one
+    // name. Polish names of the maintainer's of 2026-12-01: Janusz,
+    // Franciszek, Piotr. Spanish (2026-12-03) has the three formant voices
+    // alone.
+    const NAMES: [(&str, [Option<&str>; 6]); 6] = [
+        ("zvonko", [Some("Zvonko"), Some("Milorad"), Some("Senad"), Some("Boštjan"), Some("Janusz"), Some("Mateo")]),
+        (
+            "stojan",
+            [Some("Krešimir"), Some("Stojan"), Some("Enes"), Some("Matjaž"), Some("Franciszek"), Some("Gabriel")],
+        ),
+        ("mirsad", [Some("Ante"), Some("Aleksandar"), Some("Mirsad"), Some("Jernej"), Some("Piotr"), Some("Rafael")]),
+        ("josip", [Some("Josip"), Some("Josip"), Some("Josip"), None, None, None]),
+        ("djedo", [Some("Đedo"), Some("Đedo"), Some("Đedo"), None, None, None]),
+        ("becarac", [Some("Bećarac"), Some("Bećarac"), Some("Bećarac"), Some("Bećarac"), Some("Bećarac"), None]),
     ];
     for (id, names) in NAMES {
         let voice = voice::find(id).unwrap();
         assert_eq!(Language::ALL.map(|language| voice.name_in(language)), names, "{id}");
     }
     let counts = Language::ALL.map(|language| voice::voices_for(language).count());
-    assert_eq!(counts, [17, 17, 17, 13, 13]);
+    assert_eq!(counts, [17, 17, 17, 13, 13, 3]);
     // The stand-in speaks every language: the default voice
     for language in Language::ALL {
         assert_eq!(voice::stand_in(language).id, "zvonko");
@@ -163,19 +168,20 @@ fn old_voice_ids_load_the_renamed_voices() {
 }
 
 #[test]
-fn the_five_languages_are_listed_and_zvonko_is_the_default_voice() {
+fn the_languages_are_listed_and_zvonko_is_the_default_voice() {
     assert_eq!(voice::DEFAULT_VOICE_ID, "zvonko");
     let zvonko = voice::find(voice::DEFAULT_VOICE_ID).expect("the default voice");
     assert_eq!(voice::default_voice(), zvonko);
     assert_eq!(zvonko.data_file(), None);
 
-    assert_eq!(Language::ALL.len(), 5);
-    const EXPECTED: [(&str, &str, u16, &str, &str); 5] = [
+    assert_eq!(Language::ALL.len(), 6);
+    const EXPECTED: [(&str, &str, u16, &str, &str); 6] = [
         ("hr-HR", "hr", 0x041A, "Croatian", "Hrvatski"),
         ("sr-RS", "sr", 0x081A, "Serbian", "Srpski"),
         ("bs-BA", "bs", 0x141A, "Bosnian", "Bosanski"),
         ("sl-SI", "sl", 0x0424, "Slovenian", "Slovenščina"),
         ("pl-PL", "pl", 0x0415, "Polish", "Polski"),
+        ("es-419", "es", 0x580A, "Spanish", "Español"),
     ];
     for (language, (code, short_code, lcid, english, native)) in Language::ALL.into_iter().zip(EXPECTED) {
         assert_eq!(language.code(), code);
@@ -185,7 +191,7 @@ fn the_five_languages_are_listed_and_zvonko_is_the_default_voice() {
         assert_eq!(language.native_name(), native, "{code}");
     }
 
-    // Every voice's native language is one of the four
+    // Every voice's native language is one of the first four
     for voice in VOICES {
         assert!(["hr-HR", "sr-RS", "bs-BA", "sl-SI"].contains(&voice.language.code()), "{}", voice.id);
     }
@@ -6425,4 +6431,260 @@ fn bass_midrange_and_treble_shape_every_voice_and_50_leaves_it_alone() {
     // The formant voices' plain output stays under their knee of 0.8
     check_tone("zvonko", text, (32000.0f32 * 0.8) as i32 + 1);
     check_tone("dalmacija_klapa", text, (32000.0f32 * 0.8) as i32 + 1);
+}
+
+// =============================================================================
+// Latin American Spanish (es-419)
+// =============================================================================
+
+/// The formant voices, whose names in Spanish are Mateo, Gabriel and Rafael.
+const SPANISH_VOICES: [(&str, &str); 3] = [("zvonko", "Mateo"), ("stojan", "Gabriel"), ("mirsad", "Rafael")];
+
+fn spanish(voice: &str) -> Speaker {
+    let mut speaker = Speaker::new(voice);
+    assert!(speaker.set_language("es-419"), "{voice}");
+    speaker
+}
+
+/// The level every 1 ms in dB under the loudest, over a window of one glottal
+/// period: a shorter or longer one beats with the period.
+fn level_track(audio: &[i16], period: usize) -> Vec<f64> {
+    let energy: Vec<f64> =
+        (0..audio.len().saturating_sub(period)).step_by(22).map(|start| energy_at(audio, start, period)).collect();
+    let top = energy.iter().copied().fold(1.0, f64::max);
+    energy.iter().map(|e| 10.0 * ((e + 1.0) / top).log10()).collect()
+}
+
+/// The valleys of a level track that lie `depth` dB under the highest level
+/// on both of their sides (up to the next deeper valley): the contacts of an r
+/// between vowels. The fades at the ends have no far side and do not count.
+fn contacts(level: &[f64], depth: f64) -> usize {
+    let mut count = 0;
+    let mut high = f64::NEG_INFINITY;
+    let mut low = f64::INFINITY;
+    for &db in level {
+        if low.is_infinite() {
+            // Climbing, or on the way down from the last peak.
+            high = high.max(db);
+            if db <= high - depth {
+                low = db;
+            }
+        } else if db >= low + depth {
+            count += 1;
+            (high, low) = (db, f64::INFINITY);
+        } else {
+            low = low.min(db);
+        }
+    }
+    count
+}
+
+#[test]
+fn spanish_is_spoken_by_the_three_formant_voices_under_spanish_names() {
+    for (id, name) in SPANISH_VOICES {
+        let voice = voice::find(id).unwrap_or_else(|| panic!("{id} is not registered"));
+        assert_eq!(voice.id, id);
+        assert_eq!(voice.name_in(Language::Spanish), Some(name));
+        let mut speaker = spanish(id);
+        assert_eq!(speaker.language_code(), "es-419");
+        assert_eq!(speaker.voice_id(), id);
+        let audio = speaker.say("¿Cómo está Rafael?");
+        assert!(audio.len() > 10_000 && rms(&audio) > 300.0, "{id}: {} samples", audio.len());
+        assert_eq!(audio, speaker.say("¿Cómo está Rafael?"), "{id} is not deterministic");
+        assert_eq!(audio, spanish(id).say("¿Cómo está Rafael?"), "{id}: a new engine speaks otherwise");
+    }
+    let said: Vec<Vec<i16>> = SPANISH_VOICES.iter().map(|(id, _)| spanish(id).say("El perro corre.")).collect();
+    assert!(said[0] != said[1] && said[1] != said[2] && said[0] != said[2], "two voices sound alike");
+    // The pitch is each voice's own: Gabriel the lowest, Rafael the highest.
+    let pitch: Vec<f64> = SPANISH_VOICES.iter().map(|(id, _)| pitch_hz(&spanish(id).say("mamá"))).collect();
+    assert!(pitch[1] < pitch[0] && pitch[0] < pitch[2], "{pitch:?}");
+}
+
+#[test]
+fn the_other_languages_of_a_voice_are_untouched_by_spanish() {
+    for (id, _) in SPANISH_VOICES {
+        let mut speaker = Speaker::new(id);
+        let before = speaker.say("Dobar dan, kako ste?");
+        assert!(speaker.set_language("es-419"));
+        speaker.say("Buenos días.");
+        assert!(speaker.set_language(""));
+        assert_eq!(before, speaker.say("Dobar dan, kako ste?"), "{id}");
+    }
+}
+
+#[test]
+fn spanish_is_streamed_clause_by_clause_as_one_buffer() {
+    for (id, _) in SPANISH_VOICES {
+        let text = "Buenos días, ¿cómo está usted? ¡Qué bueno verlo! El perro corre, pero no salta.";
+        let mut speaker = spanish(id);
+        let whole = speaker.say(text);
+        let mut streamed = Vec::new();
+        let mut chunks = 0;
+        speaker
+            .synthesize_streaming(text, 50, &mut |audio: &[i16]| {
+                chunks += 1;
+                streamed.extend_from_slice(audio);
+                ControlFlow::Continue(())
+            })
+            .unwrap();
+        assert!(chunks > 4, "{id}: {chunks} chunks");
+        assert_eq!(whole, streamed, "{id}");
+    }
+}
+
+/// pero and perro, caro and carro: the tap is one contact of the tongue tip
+/// and the trill two or more, at any rate. Counted in a monotone an octave
+/// up, whose glottal periods are shorter than a contact.
+#[test]
+fn the_tap_has_one_contact_and_the_trill_more_at_every_rate() {
+    let mut failures = Failures::new();
+    for (id, base) in [("zvonko", 112.0), ("stojan", 98.0), ("mirsad", 124.0)] {
+        for speed in [1.0, 2.0, 3.0] {
+            let mut speaker = spanish(id);
+            speaker.set_speed(speed);
+            speaker.set_user_pitch(2.0);
+            speaker.set_inflection_level(0.0);
+            let period = (22050.0f64 / (2.0 * base)).round() as usize;
+            for (tap, trill) in [("ara", "arra"), ("caro", "carro"), ("pero", "perro")] {
+                // From the first vowel on: the burst of c and p, and the gap
+                // before the voice, are no contact of the r.
+                let mut count = |word: &str| {
+                    let level = level_track(&speaker.say(word), period);
+                    let vowel = level.iter().position(|&db| db > -3.0).unwrap_or(0);
+                    contacts(&level[vowel..], 5.0)
+                };
+                let (one, more) = (count(tap), count(trill));
+                info!("{id} {speed}x {tap} {one} {trill} {more}");
+                failures.check(one == 1 && more >= 2, || {
+                    format!("{id} at {speed}x: {tap} has {one} contacts, {trill} {more}")
+                });
+            }
+        }
+    }
+    failures.finish();
+}
+
+/// The energy of every vowel of a word whose vowels are parted by voiceless
+/// consonants: the stretches where the sound under 600 Hz, which a burst or a
+/// hiss hardly reaches, is within 14 dB of its loudest.
+fn vowel_energies(audio: &[i16]) -> Vec<f64> {
+    let keep = (-2.0 * std::f64::consts::PI * 600.0 / 22050.0).exp();
+    let (mut first, mut second) = (0.0, 0.0);
+    let low: Vec<f64> = audio
+        .iter()
+        .map(|&sample| {
+            first = keep * first + (1.0 - keep) * f64::from(sample);
+            second = keep * second + (1.0 - keep) * first;
+            second * second
+        })
+        .collect();
+    // 10 ms, more than a glottal period of the three voices, every 1 ms.
+    let levels: Vec<f64> = low.windows(220).step_by(22).map(|window| window.iter().sum()).collect();
+    let floor = levels.iter().copied().fold(0.0, f64::max) / 25.0;
+    let mut vowels: Vec<f64> = Vec::new();
+    let mut inside = false;
+    for level in levels {
+        if level > floor && !inside {
+            vowels.push(0.0);
+        }
+        inside = level > floor;
+        if inside {
+            *vowels.last_mut().unwrap() += level;
+        }
+    }
+    vowels
+}
+
+/// Words told apart by the stress alone (crítico, critico, criticó): a vowel
+/// has more energy (length and level) next to the word's other vowels where it
+/// is the stressed one than where it is not, even with the melody switched off
+/// (inflection 0), at any rate. The vowels are parted by voiceless consonants,
+/// so that each can be measured by itself; words with pr or tr are left out
+/// for the short vowel before their tap. The 81 leads measured on 2026-12-03
+/// were 1.9 to 4.0 dB; the floor of 1.5 guards against the loss of the cue and
+/// is no threshold of hearing (a first guess of 2 dB missed the least of them,
+/// pacificó by Mirsad at 3x, by 0.1). Whether listeners hear the words apart
+/// is a question for them.
+#[test]
+fn stress_is_heard_without_the_melody_and_at_fast_rates() {
+    // With the index of the first word's stressed vowel.
+    const TRIPLES: [(usize, [&str; 3]); 3] = [
+        (0, ["crítico", "critico", "criticó"]),
+        (1, ["pacífico", "pacifico", "pacificó"]),
+        (2, ["específico", "especifico", "especificó"]),
+    ];
+    let mut failures = Failures::new();
+    for (id, _) in SPANISH_VOICES {
+        for speed in [1.0, 2.0, 3.0] {
+            let mut speaker = spanish(id);
+            speaker.set_speed(speed);
+            speaker.set_inflection_level(0.0);
+            for (first, words) in TRIPLES {
+                let vowels: Vec<Vec<f64>> = words.iter().map(|word| vowel_energies(&speaker.say(word))).collect();
+                let counts: Vec<usize> = vowels.iter().map(Vec::len).collect();
+                if counts != [first + 3; 3] {
+                    failures.check(false, || format!("{id} at {speed}x: {words:?} have {counts:?} vowels"));
+                    continue;
+                }
+                for stressed in 0..3 {
+                    let level = |word: &Vec<f64>| {
+                        let vowel = word[first + stressed];
+                        10.0 * (vowel / (word.iter().sum::<f64>() - vowel)).log10()
+                    };
+                    let levels: Vec<f64> = vowels.iter().map(level).collect();
+                    let others = (0..3).filter(|&word| word != stressed).map(|word| levels[word]);
+                    let lead = levels[stressed] - others.fold(f64::NEG_INFINITY, f64::max);
+                    info!("{id} {speed}x {}: {levels:.1?} dB, ahead by {lead:.1}", words[stressed]);
+                    failures.check(lead > 1.5, || {
+                        format!("{id} at {speed}x: the stressed vowel of {} is ahead by {lead:.1} dB", words[stressed])
+                    });
+                }
+            }
+        }
+    }
+    failures.finish();
+}
+
+#[test]
+fn punctuation_alone_changes_the_melody_of_spanish() {
+    for (id, _) in SPANISH_VOICES {
+        let mut speaker = spanish(id);
+        let end = |speaker: &mut Speaker, text: &str| pitch_hz_in(&speaker.say(text), 0.72, 1.0);
+        let statement = end(&mut speaker, "Viene mañana.");
+        let question = end(&mut speaker, "¿Viene mañana?");
+        info!("{id}: statement {statement:.0} Hz, question {question:.0} Hz at the end");
+        assert!(question > 1.2 * statement, "{id}: {statement:.0} Hz and {question:.0} Hz");
+        assert_ne!(speaker.say("Viene mañana."), speaker.say("¡Viene mañana!"), "{id}");
+        assert_ne!(speaker.say("¡Viene mañana!"), speaker.say("¿Viene mañana?"), "{id}");
+        // The marks at the head alone, the typographical ones included, say
+        // nothing by themselves.
+        assert!(!speaker.say("¿Viene mañana?").is_empty());
+    }
+}
+
+/// Spanish names its emoji from emoji_es.json; those of the other languages,
+/// Croatian, never reach it.
+#[test]
+fn spanish_names_its_emoji_from_emoji_es_json() {
+    let mut speaker = spanish("zvonko");
+    assert!(speaker.load_emoji_dictionary_file(&dictionary_or("LAPRDUS_EMOJI", "emoji.json")));
+    speaker.set_emoji_enabled(true);
+    for (emoji, text) in [("😀", "cara sonriendo"), ("🐶", "cara de perro"), ("❤️", "corazón rojo")] {
+        assert_eq!(speaker.say(emoji), speaker.say(text), "{emoji}");
+    }
+    // Every emoji of the file for all languages has a Spanish name.
+    let entries = |file: &str| {
+        let json = std::fs::read_to_string(dictionary(file)).unwrap();
+        let file: serde_json::Value = serde_json::from_str(&json).unwrap();
+        let entries = file["entries"].as_array().unwrap().clone();
+        entries.into_iter().map(|entry| entry["emoji"].as_str().unwrap().to_owned()).collect::<Vec<_>>()
+    };
+    assert_eq!(entries("emoji.json"), entries("emoji_es.json"));
+    // With the Spanish file gone the Croatian names are not read instead.
+    let mut bare = spanish("zvonko");
+    let croatian = std::fs::read_to_string(dictionary("emoji.json")).unwrap();
+    assert!(bare.load_emoji_dictionary(&croatian));
+    bare.set_emoji_enabled(true);
+    assert!(bare.say("😀") != speaker.say("nasmijano lice"));
+    assert_ne!(bare.say("Hola 😀"), bare.say("Hola nasmijano lice"));
 }

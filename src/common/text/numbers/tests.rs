@@ -15,6 +15,11 @@ fn item() -> String {
 /// ... and the mark after the letters of a designation.
 const CODE: char = LETTER_CODE_MARK;
 
+/// The languages that share the telephone numbers of `phone.rs` (groups as
+/// cardinals, the pause after the subscriber's third digit). Spanish reads its
+/// own (`languages/es/reading.rs`).
+const GROUPED_TELEPHONES: [Language; 4] = [Croatian, Serbian, Bosnian, Slovenian];
+
 fn numbers(language: Language, text: &str) -> String {
     NumberReader::new(language).convert_numbers(text)
 }
@@ -88,7 +93,7 @@ fn telephone_groups_honor_the_number_mode_in_every_language() {
         ("+3858001234", "+ 385|800|1234"),
         ("+80012345678", "+ 800|1234|5678"),
     ];
-    for language in Language::ALL {
+    for language in GROUPED_TELEPHONES {
         let n = NumberReader::new(language);
         for by_digit in [false, true] {
             let convert = |text: &str| if by_digit { n.convert_digits(text) } else { n.convert_numbers(text) };
@@ -138,7 +143,7 @@ fn telephone_numbers_whose_plus_sign_a_screen_reader_took() {
         ("381 11 123 4567", "381|11|123|4567"),
         ("381 64 123 4567", "381|64|123|4567"),
     ];
-    for language in Language::ALL {
+    for language in GROUPED_TELEPHONES {
         let n = NumberReader::new(language);
         for by_digit in [false, true] {
             let convert = |text: &str| if by_digit { n.convert_digits(text) } else { n.convert_numbers(text) };

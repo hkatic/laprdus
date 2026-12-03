@@ -124,7 +124,8 @@ pub trait LanguageWords {
     /// š, is merely the letter's name in all four, whichever of them it was
     /// written for, and gives way to the letter's sound when letters are
     /// spelled by their sounds. A language whose names are something else in
-    /// the others (the Polish zet, gie, jot) keeps them to itself.
+    /// the others (the Polish zet, gie, jot, the Spanish jota, ese, uve) keeps
+    /// them to itself.
     fn shares_letter_names(&self) -> bool {
         true
     }

@@ -100,11 +100,11 @@ class LaprdusVoiceInfo(ctypes.Structure):
 class LaprdusLanguageInfo(ctypes.Structure):
     """Language information structure (laprdus_get_language_info)."""
     _fields_ = [
-        ("code", ctypes.c_char_p),          # "hr-HR", "sr-RS", "bs-BA", "sl-SI", "pl-PL"
-        ("short_code", ctypes.c_char_p),    # "hr", "sr", "bs", "sl", "pl"
-        ("lcid", ctypes.c_uint16),          # 0x041A, 0x081A, 0x141A
-        ("english_name", ctypes.c_char_p),  # "Croatian", "Serbian", "Bosnian", "Slovenian", "Polish"
-        ("native_name", ctypes.c_char_p),   # "Hrvatski", "Srpski", "Bosanski", "Slovenščina", "Polski"
+        ("code", ctypes.c_char_p),          # "hr-HR", "sr-RS", "bs-BA", "sl-SI", "pl-PL", "es-419"
+        ("short_code", ctypes.c_char_p),    # "hr", "sr", "bs", "sl", "pl", "es"
+        ("lcid", ctypes.c_uint16),          # 0x041A, 0x081A, 0x141A, 0x0424, 0x0415, 0x580A
+        ("english_name", ctypes.c_char_p),  # "Croatian", "Serbian", "Bosnian", "Slovenian", "Polish", "Spanish"
+        ("native_name", ctypes.c_char_p),   # "Hrvatski", "Srpski", "Bosanski", "Slovenščina", "Polski", "Español"
     ]
 
 
@@ -650,7 +650,7 @@ def get_language_count():
 
 def get_language_info(index):
     """
-    Get language information by index (0 Croatian, 1 Serbian, 2 Bosnian, 3 Slovenian, 4 Polish).
+    Get language information by index (0 Croatian, 1 Serbian, 2 Bosnian, 3 Slovenian, 4 Polish, 5 Spanish).
 
     Returns:
         dict with keys code ("hr-HR"), short_code ("hr"), lcid,

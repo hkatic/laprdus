@@ -57,7 +57,8 @@ fn volume_of(volume: i32) -> f32 {
 
 /// The dictionaries installed with the voices, as every platform loads
 /// them: pronunciation, spelling, and the emoji names with the Slovenian
-/// and Polish ones next to them (`emoji_sl.json`, `emoji_pl.json`, found by
+/// and Polish and Spanish ones next to them (`emoji_sl.json`, `emoji_pl.json`,
+/// `emoji_es.json`, found by
 /// the engine).
 fn load_bundled_dictionaries(engine: &mut Engine, data_dir: &Path) {
     // internal.json, spelling.json, emoji.json and the files of single
@@ -173,7 +174,10 @@ fn voice_list(language: Option<&str>, variant: Option<&str>) -> String {
         for spoken in voice.languages() {
             let code = spoken.code();
             let wanted = language.is_none_or(|language| {
-                language.eq_ignore_ascii_case(code) || language.eq_ignore_ascii_case(spoken.short_code())
+                language.eq_ignore_ascii_case(code)
+                    || language.eq_ignore_ascii_case(spoken.short_code())
+                    // One Spanish for every region: es-PA and es-MX are it too
+                    || (spoken == Language::Spanish && Language::parse(language) == Some(spoken))
             }) && variant.is_none_or(|variant| variant.eq_ignore_ascii_case(voice.id));
             if let Some(name) = voice.name_in(spoken).filter(|_| wanted) {
                 list += &format!("200-{name}\t{code}\t{}\n", voice.id);
@@ -184,7 +188,7 @@ fn voice_list(language: Option<&str>, variant: Option<&str>) -> String {
 }
 
 /// The voice of an SSIP voice type: the same for every language (a client
-/// may set the voice before the language). In Slovenian and Polish, which
+/// may set the voice before the language). In Slovenian, Polish and Spanish, which
 /// the recorded voices do not speak, Zvonko speaks for MALE2, MALE3, FEMALE1
 /// and CHILD_MALE.
 fn symbolic_voice(voice_type: &str) -> Option<&'static str> {
@@ -705,9 +709,9 @@ mod tests {
 
     #[test]
     fn the_polish_voices_are_listed_and_polish_is_taken_back() {
-        // Five languages; in Polish the 13 voices that speak it, under their
+        // In Polish the 13 voices that speak it, under their
         // Polish names (the maintainer's of 2026-12-01: Zvonko is Janusz).
-        assert_eq!(Language::ALL.len(), 5);
+        assert_eq!(Language::ALL.len(), 6);
         for language in ["pl", "pl-PL", "PL-pl"] {
             let polish = voice_list(Some(language), None);
             assert_eq!(polish.lines().count(), 13, "{language}: {polish}");
@@ -762,11 +766,18 @@ mod tests {
     #[test]
     fn the_voice_list_names_each_voice_in_its_languages() {
         let all = voice_list(None, None);
-        assert_eq!(all.lines().count(), 77, "{all}");
+        assert_eq!(all.lines().count(), 80, "{all}");
         let slovenian = voice_list(Some("sl"), None);
         assert_eq!(slovenian.lines().count(), 13, "{slovenian}");
         assert!(slovenian.contains("200-Boštjan\tsl-SI\tzvonko\n"), "{slovenian}");
         assert!(!slovenian.contains("josip") && !slovenian.contains("djedo"), "{slovenian}");
+        assert_eq!(
+            voice_list(Some("es"), None),
+            "200-Mateo\tes-419\tzvonko\n200-Gabriel\tes-419\tstojan\n200-Rafael\tes-419\tmirsad\n"
+        );
+        for region in ["es-419", "es-MX", "es-PA", "es_ES"] {
+            assert_eq!(voice_list(Some(region), None), voice_list(Some("es"), None), "{region}");
+        }
         let croatian = voice_list(Some("hr-HR"), None);
         assert_eq!(croatian.lines().count(), 17, "{croatian}");
         assert!(croatian.contains("200-Krešimir\thr-HR\tstojan\n"), "{croatian}");

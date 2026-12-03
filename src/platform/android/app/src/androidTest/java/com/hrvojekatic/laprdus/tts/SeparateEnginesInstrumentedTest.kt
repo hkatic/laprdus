@@ -101,6 +101,25 @@ class SeparateEnginesInstrumentedTest {
     }
 
     @Test
+    fun spanishIsSpokenByTheSameVoice() {
+        val app = LaprdusTTS.app
+        try {
+            assertTrue(app.setVoice("zvonko", assets))
+            val text = "Buenos días, ¿cómo está?"
+            assertTrue(app.setLanguage("hr"))
+            val croatian = app.synthesize(text)
+            assertTrue(app.setLanguage("es-419"))
+            assertEquals("es", app.spokenLanguage)
+            val spanish = app.synthesize(text)
+            assertNotNull(croatian)
+            assertNotNull(spanish)
+            assertTrue("the Spanish front end gives other sounds", !croatian!!.contentEquals(spanish!!))
+        } finally {
+            app.setLanguage(null)
+        }
+    }
+
+    @Test
     fun aLanguageChosenOnOneEngineDoesNotChangeTheOther() {
         val app = LaprdusTTS.app
         val service = LaprdusTTS.service

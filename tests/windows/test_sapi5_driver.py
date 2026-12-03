@@ -448,7 +448,7 @@ def main():
         check("a bookmark after a stop is not reported", stopped.events == [], f"{stopped.events}")
 
         for language, sample in (("sr", "Имам 2000 динара."), ("bs", "Imam 2000 maraka."), ("sl", "Imam 2 uri časa."),
-                             ("pl", "Mam 2000 złotych.")):
+                                 ("pl", "Mam 2000 złotych."), ("es", "Son las 12:05.")):
             engine, token = engine_for(language)
             check(f"a token of language {language} speaks {language}",
                   speak(engine, Site(), (SPVA_SPEAK, sample, 0)) == reference.render(language, sample))
@@ -458,7 +458,7 @@ def main():
         # VoiceId is the voice (Stojan in Croatian is Krešimir), and
         # voice.default of settings.json no longer chooses a SAPI5 voice
         for voice, language, sample in (("stojan", "hr", "Imam 2000 kuna."), ("mirsad", "sl", "Imam 2 uri časa."),
-                                      ("stojan", "pl", "Mam 2000 złotych.")):
+                                        ("stojan", "pl", "Mam 2000 złotych."), ("stojan", "es", "Son las 12:05.")):
             engine, token = engine_for(language, voice)
             check(f"a token of {voice} in {language} speaks with {voice}",
                   speak(engine, Site(), (SPVA_SPEAK, sample, 0)) == reference.render(language, sample, voice=voice))

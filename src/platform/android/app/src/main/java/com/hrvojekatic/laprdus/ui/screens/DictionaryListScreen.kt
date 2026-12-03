@@ -430,6 +430,7 @@ internal fun accentLanguageName(code: String): String = when (code) {
     "bs" -> stringResource(R.string.language_bosnian)
     "sl" -> stringResource(R.string.language_slovenian)
     "pl" -> stringResource(R.string.language_polish)
+    "es" -> stringResource(R.string.language_spanish)
     "" -> stringResource(R.string.dict_accent_language_all)
     else -> code
 }

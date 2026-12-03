@@ -37,7 +37,7 @@ enum SettingsKey {
 /// by the speech extension (which has no UI and no observation needs).
 struct SettingsSnapshot: Sendable {
     var defaultVoice = VoiceCatalog.defaultVoiceID
-    /// Language spoken in the app: "hr-HR", "sr-RS", "bs-BA", "sl-SI" or "pl-PL".
+    /// Language spoken in the app: "hr-HR", "sr-RS", "bs-BA", "sl-SI", "pl-PL" or "es-419".
     /// The system voices take their language from the voice the host picked.
     var language = VoiceCatalog.defaultLanguageCode
     var speed: Float = 1.0
