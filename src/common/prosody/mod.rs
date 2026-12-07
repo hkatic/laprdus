@@ -21,6 +21,39 @@ pub enum ClauseKind {
     Exclamation,
 }
 
+/// The sizes of the boundary movements a language's melody has where they
+/// are not those of read Croatian ([`intonation`]). The default is the
+/// model's own values, which Croatian, Serbian, Bosnian and Slovenian keep;
+/// a front end sets another (Polish: `languages/pl/melody.rs`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Melody {
+    /// The fall after the last accent of a statement, in semitones under the
+    /// level (times the voice's pitch range).
+    pub statement_fall: f32,
+    /// ... of an exclamation.
+    pub exclamation_fall: f32,
+    /// Whether a question with a question word ends going up. Where it does
+    /// not, a question of two words or more ends as a statement does: the
+    /// last accent falls in its syllable (with `Utterance::falling_nucleus`)
+    /// and the voice comes down by `statement_fall`; a question word said
+    /// alone ("Co?") keeps the rise.
+    pub wh_question_rises: bool,
+}
+
+impl Melody {
+    /// The values of the model, tuned on read Croatian.
+    pub const SHARED: Melody = Melody { statement_fall: 4.5, exclamation_fall: 5.5, wh_question_rises: true };
+}
+
+impl Default for Melody {
+    fn default() -> Self {
+        Self::SHARED
+    }
+}
+
+// The values are constants of the front ends, never NaN.
+impl Eq for Melody {}
+
 /// One clause as phones.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Utterance {
@@ -51,6 +84,8 @@ pub struct Utterance {
     /// The language whose own realization (`formant::realization`) renders
     /// the phones; `None` for the rules of `ClauseBuilder`.
     pub realized_by: Option<Language>,
+    /// The sizes of the clause's boundary movements (Polish sets its own).
+    pub melody: Melody,
     /// Ends at a short pause inside the clause ([`split_at_breaks`]).
     pub minor_break: bool,
     /// ... the pause between two items: [`item_break_pause_ms`].
@@ -72,6 +107,7 @@ impl Default for Utterance {
             falling_nucleus: false,
             long_final_nasal: false,
             realized_by: None,
+            melody: Melody::SHARED,
             minor_break: false,
             item_break: false,
             continued: false,
@@ -161,6 +197,7 @@ pub fn split_at_breaks(utt: &Utterance) -> Vec<Utterance> {
             falling_nucleus: utt.falling_nucleus,
             long_final_nasal: utt.long_final_nasal,
             realized_by: utt.realized_by,
+            melody: utt.melody,
             minor_break: i < n,
             item_break: i < n && utt.phones[i].item_break,
             continued: begin > 0,

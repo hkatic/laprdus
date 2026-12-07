@@ -120,7 +120,12 @@ impl Intonation {
         let accents: Vec<usize> = (0..syls.len()).filter(|&s| syls[s].stressed && syls[s].timed()).collect();
 
         let kind = utt.kind;
-        let question = matches!(kind, ClauseKind::YesNoQuestion | ClauseKind::WhQuestion);
+        let words = utt.phones.last().map_or(0, |phone| i32::from(phone.word) + 1);
+        // A question with a question word ends as a statement does where the
+        // language's melody says so (`Melody::wh_question_rises`, Polish); a
+        // question word said alone ("Co?") keeps its rise.
+        let wh_falls = kind == ClauseKind::WhQuestion && !utt.melody.wh_question_rises && words > 1;
+        let question = matches!(kind, ClauseKind::YesNoQuestion | ClauseKind::WhQuestion) && !wh_falls;
         let mut range = pitch_range * if kind == ClauseKind::Exclamation { 1.35 } else { 1.0 };
         // A lone syllable (a letter name while spelling, "da", "ne") has no
         // room for a full sentence melody: squeezed into it, the movement is a
@@ -135,15 +140,15 @@ impl Intonation {
         // In a short clause the end is all there is to tell a question from a
         // statement; up to five words get the full final rise, longer clauses
         // gradually less.
-        let words = utt.phones.last().map_or(0, |phone| i32::from(phone.word) + 1);
         let brevity = ((9.0 - words as f32) / 4.0).clamp(0.4, 1.0);
         let final_index = syls.len() as i32 - 1;
         // Whether the stretch before the first accent is raised (see below).
         let sentence_onset = utt.sentence_initial && accents.len() >= 2;
         // Whether the last accent falls in its own syllable
         // (`Utterance::falling_nucleus`): only at the end of a statement.
-        let falling_nucleus =
-            utt.falling_nucleus && matches!(kind, ClauseKind::Statement | ClauseKind::Exclamation) && !utt.minor_break;
+        let falling_nucleus = utt.falling_nucleus
+            && (matches!(kind, ClauseKind::Statement | ClauseKind::Exclamation) || wh_falls)
+            && !utt.minor_break;
 
         // The syllable that carries a question's rise.
         let question_syl: Option<usize> = match (kind, accents.last()) {
@@ -156,7 +161,7 @@ impl Intonation {
             ),
             // "Što?", "A gdje?", "Tko je to?": the last accent is the last
             // syllable, so the final rise is that accent's own.
-            (ClauseKind::WhQuestion, Some(&last)) if last as i32 == final_index => Some(last),
+            (ClauseKind::WhQuestion, Some(&last)) if last as i32 == final_index && !wh_falls => Some(last),
             _ => None,
         };
 
@@ -364,7 +369,11 @@ impl Intonation {
                     bumps.push(Bump::new([(rise_from, 0.0), (top_at, lift), (total, lift)]));
                 }
             } else {
-                bumps.push(fall_after_nucleus(if kind == ClauseKind::Exclamation { 5.5 } else { 4.5 }));
+                bumps.push(fall_after_nucleus(if kind == ClauseKind::Exclamation {
+                    utt.melody.exclamation_fall
+                } else {
+                    utt.melody.statement_fall
+                }));
             }
         }
 
@@ -400,6 +409,8 @@ impl Intonation {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::formant::phones::Phone;
+    use crate::prosody::Melody;
 
     /// "lato" said alone: a stressed syllable (onset 8-60 ms, vowel 60-180)
     /// and an unstressed one (180-330), 360 ms of sound.
@@ -410,6 +421,60 @@ mod tests {
 
     fn peak_ms(intonation: &Intonation) -> f32 {
         (0..360).map(|t| t as f32).max_by(|a, b| intonation.at(*a).total_cmp(&intonation.at(*b))).unwrap_or(0.0)
+    }
+
+    /// A language's own boundary movements (`Melody`, Polish 2026-12-07):
+    /// the default is the model's own values, a smaller statement fall ends
+    /// the clause higher, and a wh-question that does not rise ends as a
+    /// statement does.
+    #[test]
+    fn a_melody_of_its_own_sets_the_boundary_movements_2026_12_07() {
+        assert_eq!(Melody::SHARED, Melody { statement_fall: 4.5, exclamation_fall: 5.5, wh_question_rises: true });
+        assert_eq!(Utterance::default().melody, Melody::SHARED);
+        let own = Melody { statement_fall: 1.0, exclamation_fall: 1.2, wh_question_rises: false };
+        let with = |kind, melody| {
+            Intonation::new(
+                &Utterance { kind, falling_nucleus: true, melody, ..Utterance::default() },
+                &LATO,
+                360.0,
+                1.0,
+            )
+        };
+        // the end of a statement 3.5 semitones higher, the peak where it was
+        let (shared, polish) = (with(ClauseKind::Statement, Melody::SHARED), with(ClauseKind::Statement, own));
+        assert!((polish.at(330.0) - shared.at(330.0) - 3.5).abs() < 0.01);
+        assert!((polish.at(42.0) - shared.at(42.0)).abs() < 0.01);
+        assert!(polish.at(42.0) - polish.at(330.0) > 4.0, "the statement still falls");
+        // an exclamation by its own value
+        let (shared, polish) = (with(ClauseKind::Exclamation, Melody::SHARED), with(ClauseKind::Exclamation, own));
+        assert!((polish.at(330.0) - shared.at(330.0) - 1.35 * 4.3).abs() < 0.01);
+        // a wh-question ("Gdzie lato?": a question word, 0-120 ms, then lato
+        // 120 ms later): the model's ends over its statement, the other one
+        // falls in its last stressed syllable and ends where its statement
+        // ends; a question word said alone keeps its rise
+        let gdzie_lato = [
+            Syllable { s0: 0.0, t0: 40.0, t1: 120.0, stressed: true, accent: Accent::Neutral, prominence: 2, word: 0 },
+            Syllable { word: 1, s0: 128.0, t0: 180.0, t1: 300.0, ..LATO[0] },
+            Syllable { word: 1, s0: 300.0, t0: 360.0, t1: 450.0, ..LATO[1] },
+        ];
+        let mut phones = vec![Phone::default(); 2];
+        phones[1].word = 1;
+        let two = |kind, melody| {
+            let utt = Utterance { kind, falling_nucleus: true, melody, phones: phones.clone(), ..Utterance::default() };
+            Intonation::new(&utt, &gdzie_lato, 480.0, 1.0)
+        };
+        let (rising, falling) = (two(ClauseKind::WhQuestion, Melody::SHARED), two(ClauseKind::WhQuestion, own));
+        assert!(rising.at(450.0) > two(ClauseKind::Statement, Melody::SHARED).at(450.0) + 5.0);
+        let statement = two(ClauseKind::Statement, own);
+        assert!((300..480).all(|t| (falling.at(t as f32) - statement.at(t as f32)).abs() < 0.01));
+        assert!(falling.at(60.0) - falling.at(450.0) > 4.0);
+        let alone = with(ClauseKind::WhQuestion, own);
+        assert!((0..360).all(|t| alone.at(t as f32) == with(ClauseKind::WhQuestion, Melody::SHARED).at(t as f32)));
+        // a yes/no question and a comma are the model's whatever the melody
+        for kind in [ClauseKind::YesNoQuestion, ClauseKind::Continuation] {
+            let (a, b) = (with(kind, Melody::SHARED), with(kind, own));
+            assert!((0..360).all(|t| a.at(t as f32) == b.at(t as f32)), "{kind:?}");
+        }
     }
 
     #[test]

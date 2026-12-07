@@ -5523,12 +5523,21 @@ fn polish_soft_syllables_are_built_as_espeak_builds_them() {
         assert!(speaker.set_language("hr"));
         let croatian: Vec<f64> =
             ["tir", "sito", "ćiša"].iter().map(|w| fall_from_the_onset_hz(&speaker.say(w))).collect();
-        let croatian_i = band_centroid_hz(&speaker.say("iii"), 2000, 1700.0, 3400.0);
+        // The i on a level pitch: the centroid of a voiced vowel in one
+        // 1024-sample frame moves with its harmonics (the Polish melody of
+        // 2026-12-07 raised the pitch there by 2 Hz and moved it by 28 Hz)
+        let level_i = |speaker: &mut Speaker| {
+            speaker.set_inflection_level(0.0);
+            let i = band_centroid_hz(&speaker.say("iii"), 2000, 1700.0, 3400.0);
+            speaker.set_inflection_level(0.5);
+            i
+        };
+        let croatian_i = level_i(&mut speaker);
         let croatian_nj = band_centroid_hz(&speaker.say("njic"), 300, 1200.0, 3000.0);
         assert!(speaker.set_language("pl"));
         let polish: Vec<f64> =
             ["tir", "sito", "cisza"].iter().map(|w| fall_from_the_onset_hz(&speaker.say(w))).collect();
-        let polish_i = band_centroid_hz(&speaker.say("iii"), 2000, 1700.0, 3400.0);
+        let polish_i = level_i(&mut speaker);
         let polish_nj = band_centroid_hz(&speaker.say("nic"), 300, 1200.0, 3000.0);
         let klient = fall_from_the_onset_hz(&speaker.say("klient"));
         let soft_o = f2_at_the_vowel_onset_hz(&speaker.say("siok"));
@@ -5585,6 +5594,49 @@ fn polish_words_said_alone_fall_in_their_stressed_syllable_2026_12_03() {
             let (peak, ms) = (pitch_peak_ms(&audio), audio.len() as f64 / 22.05);
             assert!((0.0..0.2 * ms).contains(&peak), "{voice} {word}: the pitch peak at {peak:.0} of {ms:.0} ms");
         }
+    }
+}
+
+/// The end of a Polish statement and the Polish wh-question (2026-12-07; "The
+/// end of a Polish statement and the wh-question" in 4b of docs/formant.md).
+/// With the fall of read Croatian a Polish statement ended 5.9 semitones under
+/// its median and a word said alone fell 9-10 semitones to 81-85 Hz; Polish
+/// men reading the same sentences (FLEURS) end 2.0 under their median, Olaf
+/// of Lingua Libre falls 3-6 over a word said alone. A wh-question falls as a
+/// statement does (Grabe and Karpiński 2003: 50 % of Polish wh-questions end
+/// in ML), a yes/no question still rises. Croatian, Serbian, Bosnian and
+/// Slovenian keep the model's values (`polish_clauses_carry_the_polish_melody_2026_12_07`
+/// and the old/new run of `tools/golden/golden.py`).
+#[test]
+fn polish_statements_end_as_polish_speakers_end_them_2026_12_07() {
+    let semitones = |a: f64, b: f64| 12.0 * (a / b).log2();
+    // The pitch at the end: the loudest window of the last third, the vowel
+    // before the long final nasal (`final_pitch_hz` takes an octave in the n
+    // of Franciszek's klient)
+    let end_of = |audio: &[i16]| pitch_hz_in(audio, 0.65, 1.0);
+    for voice in FORMANT_VOICES {
+        let mut speaker = Speaker::new(voice);
+        assert!(speaker.set_language("pl"));
+        // said alone: high at the stress, down by 4-8 semitones, not 9-10
+        for word in ["lato", "ulica", "klient", "samochód"] {
+            let audio = speaker.say(word);
+            let fall = semitones(peak_pitch_hz(&audio), end_of(&audio));
+            assert!((3.0..8.0).contains(&fall), "{voice} {word}: falls by {fall:.1} semitones");
+        }
+        let statement = speaker.say("To jest mój klient.");
+        let (top, end) = (peak_pitch_hz(&statement), end_of(&statement));
+        let wh = speaker.say("Kiedy wracasz?");
+        let (wh_top, wh_end) = (peak_pitch_hz(&wh), end_of(&wh));
+        let question = peak_pitch_hz_in(&speaker.say("Czy to jest twój klient?"), 0.65, 1.0);
+        let context = format!(
+            "{voice}: statement {top:.0} to {end:.0} Hz, wh-question {wh_top:.0} to {wh_end:.0} Hz, \
+             yes/no question ends at {question:.0} Hz"
+        );
+        info!("{context}");
+        assert!((2.0..7.0).contains(&semitones(top, end)), "{context}");
+        // the wh-question falls to where a statement ends
+        assert!(semitones(wh_top, wh_end) > 3.0 && semitones(wh_end, end).abs() < 2.0, "{context}");
+        assert!(semitones(question, end) > 5.0, "{context}");
     }
 }
 

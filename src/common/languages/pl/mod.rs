@@ -12,6 +12,7 @@ pub mod abbreviations;
 mod apart;
 pub mod frontend;
 pub mod lexicon;
+pub mod melody;
 pub mod nouns;
 pub mod numerals;
 pub mod phonemize;
