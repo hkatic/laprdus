@@ -3,7 +3,7 @@
 use crate::formant::phones::{Accent, Ph};
 use crate::language::Language;
 use crate::languages::Frontend;
-use crate::prosody::{ClauseKind, Utterance};
+use crate::prosody::{ClauseKind, Melody, Utterance};
 use crate::text::numbers::NumberReader;
 use crate::text::{Frontend as _, Punctuation};
 
@@ -387,6 +387,35 @@ fn question_words_open_a_wh_question() {
     assert_eq!(read(&frontend, "Gdzie mieszkasz", Punctuation::Question).kind, ClauseKind::WhQuestion);
     assert_eq!(read(&frontend, "Czy to prawda", Punctuation::Question).kind, ClauseKind::YesNoQuestion);
     assert_eq!(read(&frontend, "To prawda", Punctuation::Question).kind, ClauseKind::YesNoQuestion);
+}
+
+/// Every Polish clause carries the Polish melody (`melody.rs`): the shallow
+/// fall that ends a statement and the falling wh-question; the other
+/// languages keep the model's own values (2026-12-07)
+#[test]
+fn polish_clauses_carry_the_polish_melody_2026_12_07() {
+    let frontend = polish();
+    for (text, punct, kind) in [
+        ("To jest twój klient", Punctuation::Period, ClauseKind::Statement),
+        ("To jest twój klient", Punctuation::Exclamation, ClauseKind::Exclamation),
+        ("To jest twój klient", Punctuation::Question, ClauseKind::YesNoQuestion),
+        ("Czy to jest twój klient", Punctuation::Question, ClauseKind::YesNoQuestion),
+        ("Kiedy wracasz", Punctuation::Question, ClauseKind::WhQuestion),
+        ("Kupiłem chleb", Punctuation::Comma, ClauseKind::Continuation),
+        ("klient", Punctuation::Period, ClauseKind::Statement),
+    ] {
+        let utterance = read(&frontend, text, punct);
+        assert_eq!(utterance.kind, kind, "{text}");
+        assert_eq!(utterance.melody, super::melody::MELODY, "{text}");
+    }
+    const {
+        assert!(!super::melody::MELODY.wh_question_rises);
+        assert!(super::melody::MELODY.statement_fall < Melody::SHARED.statement_fall);
+    }
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian, Language::Slovenian] {
+        let other = Frontend::new(language);
+        assert_eq!(read(&other, "To je to", Punctuation::Period).melody, Melody::SHARED, "{language:?}");
+    }
 }
 
 /// Text of any kind is read without a panic

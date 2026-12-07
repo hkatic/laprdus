@@ -11,6 +11,13 @@ Testers are named by role only.
 
 ## Open
 
+### I-34 Polish: godz. after a number is read as godzina whatever the number
+
+- **Where:** Polish, the abbreviations and units (`abbreviations.rs`, `nouns.rs`, `tables/units.txt`)
+- **Reported:** found on 2026-12-07 while checking I-33's paragraph.
+- **Was:** `3 godz.` is read *trzy godzina*, `po 3 godz.` *po trzy godzina*, `5 godz. pracy` *pięć godzina pracy*, `ok. 3 godz.` *około trzy godzina*; the full word agrees (`ok. 3 godzin` *około trzech godzin*, `3 godziny`), and so do `min.` and `km` (`5 min.` *pięć minut*, `ok. 3 km` *około trzech kilometrów*). `o godz. 14:30` is right (*o godzinie czternastej trzydzieści*).
+- **Wanted:** `godz.` after a number in the number's case and agreement, as the units are (the forms from SGJP, the abbreviation from the RJP's *Zasady pisowni*, 6.1-6.3). Not fixed: a separate change from I-33.
+
 ### I-23 Android: a dictionary written while the speech service was not running was not heard
 
 - **Where:** Android, the speech service
@@ -19,6 +26,24 @@ Testers are named by role only.
 - **Wanted:** a new service reads the dictionaries written since its engine last read them. The fix goes on `beta` (it is a 2.0 bug), then into `dev` and `lang-pl`.
 
 ## Fixed, waiting for confirmation
+
+### I-33 Polish: the intonation was low at the end of every statement; wh-questions rose
+
+- **Where:** Polish, every voice (Janusz, Franciszek, Piotr; the singing presets do not use the speech melody)
+- **Reported:** the maintainer, 2026-12-07: the Polish voice's intonation is slightly low and less natural than in the other Laprdus languages; it should sound like native Polish, not Polish with Croatian melody.
+- **Was (measured on build 53, `lang-pl` at 74f3421):**
+  - The voice as a whole is not low: on the 129 sentences of the Polish dev set of FLEURS that men read, Janusz's median pitch is 115 Hz, the 243 native recordings' 121.5 Hz, and the sentences start alike; Croatian and Slovenian sentences of the same kinds have the same median.
+  - The end of every statement is: Janusz ended 5.9 semitones under his median and lay level at the bottom for 145 ms; the native men end 2.0 under theirs (the middle half -2.9 to -0.9), level for 45 ms. The fall of read Croatian (4.5 semitones), completed inside the Polish stressed syllable before the last, left the last syllable at the bottom of the range.
+  - A word said alone fell 9-10 semitones to 81-85 Hz (klient's median 87 Hz; Croatian klijent 120); Olaf of Lingua Libre falls 4-7 and ends near his median.
+  - Every wh-question ended going up; Grabe and Karpiński 2003 find 50 % of Polish wh-questions falling (ML), 38.9 % rising.
+  - Exclamations fell to 69-70 Hz.
+- **Now:**
+  - `languages/pl/melody.rs` sets `Utterance::melody` (`prosody::Melody`; its default, `Melody::SHARED`, is the old values, kept by hr, sr, bs, sl): a statement falls 1.0 semitone under the level, an exclamation 1.22 (provisional), and a wh-question falls as a statement does (a question word said alone, *Co?*, keeps its rise). Yes/no questions (with czy and without), commas, the accents, the sentence start, the base pitch and every duration are as they were.
+  - FLEURS sentences end 2.4 semitones under Janusz's median (-2.7 to -2.2); words said alone fall 5.4-6.6 semitones and end at 100-104 Hz (klient's median 105 Hz); Kiedy wracasz? ends falling (100 Hz, was rising to 127); the exclamation ends at 97 Hz. The same at rate 2.
+  - Croatian, Serbian, Bosnian and Slovenian do not change (old/new run of `golden.py` against build 53: 68,207 renderings and the 656 hooks identical). The corpus read in Polish moved in 8,895 of 9,066 texts, 731 of 733 numbers, 885 of 907 names, 1,857 of 2,299 spelled texts; every Polish rendering has its old length.
+  - Tests: `a_melody_of_its_own_sets_the_boundary_movements_2026_12_07` (`intonation.rs`), `polish_clauses_carry_the_polish_melody_2026_12_07` (`pl/tests.rs`), `polish_statements_end_as_polish_speakers_end_them_2026_12_07` (`tests/formant.rs`). The measurements, the sources and what was tried and left out are in "The end of a Polish statement and the wh-question" in 4b of `docs/formant.md`.
+- **Fixed in:** see the commit "Polish: the end of a statement and the wh-question (I-33)"
+- **To confirm:** the maintainer and the Polish tester, with the listening set in `build/polish-listening/` (`LISTENING.md`): do statements end naturally and finished, do wh-questions sound natural falling, which of the fall variants 0.5-2.0 sounds most Polish.
 
 ### I-26 Polish: p, b, m, f, w before i were hard
 

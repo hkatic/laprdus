@@ -6,6 +6,31 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Polish: the intonation (2026-12-07)
+
+The maintainer's report of 2026-12-07 (I-33): the Polish voice's intonation is slightly low and less natural than in the other languages; it should sound like native Polish, not Croatian melody, timing or phonetics. Slovenian only as a benchmark inside the engine; no blanket pitch offset; names, ids, timbre and settings unchanged; nothing installed or sent to testers in this round (committed, pushed and merged into `lang-wip` at the maintainer's word).
+
+Sources:
+- Grabe and Karpiński 2003 (15th ICPhS): the nuclear contours of Polish declaratives, wh-questions, yes/no questions with and without czy (Table 1).
+- Żygis, Pape, Jesus and Jaskuła 2014 (Speech Prosody 7): the final vowel of a polar question and a statement.
+- Measured native speech: FLEURS's Polish dev set (243 recordings of 129 sentences by men; CC BY 4.0), Olaf of Lingua Libre (10 words; CC BY-SA).
+
+In order:
+
+1. [x] Measured: the median, range, start and rate of Polish match the native men; the end of statements does not (-5.9 against -2.0 semitones under the median), words said alone fall 9-10 semitones, wh-questions rise (4b of `docs/formant.md`)
+2. [x] `Utterance::melody` and `languages/pl/melody.rs`: the Polish statement fall 1.0, exclamation 1.22, falling wh-questions (a question word alone keeps its rise); the tests; the documents (see the commit "Polish: the end of a statement and the wh-question (I-33)")
+3. [x] An old/new run of `golden.py`: hr, sr, bs, sl and the hooks identical (68,863 of 68,863); the corpus read in Polish moved in 8,895 of 9,066 texts, all 30,682 Polish renderings at their old length; `cargo test --release --workspace --locked` 369 passed
+4. [x] The listening set (`build/polish-listening/LISTENING.md`, 30 pairs, FLEURS and Lingua Libre recordings, the variants 0.5-2.0) for the maintainer and the Polish tester; not yet listened to by anyone
+5. [ ] `lang-pl` pushed, merged into `lang-wip`
+6. [ ] Builds on the devices: only when the maintainer asks (not in this round)
+7. [ ] I-34, `godz.` after a number: a separate change
+
+Questions:
+- For the maintainer and the Polish tester: does a statement end naturally and sound finished; which fall of `build/polish-listening/variants/` (0.5, 1.0, 1.5, 2.0) sounds most Polish?
+- For the Polish tester: Grabe and Karpiński found 38.9 % of wh-questions rising (two of six speakers always). Does Kiedy wracasz? sound right falling, or should it rise?
+- For the Polish tester: Durand et al. 2002 (cited by Grabe and Karpiński) describe a rise at the start of czy-questions as well as at the end; ours rises at the end only. Is the start of Czy to jest twój klient? natural?
+- For the Polish tester: Polish exclamations were not measured; is To jest twój klient! natural?
+
 ## Polish: the tester's second report (2026-12-02)
 
 The Polish tester's second report (I-25), relayed by the maintainer in Croatian; the same report has the Slovenian l (I-24). In English: "In words that call for softening, with li, ni, ti, di, si, zi, the softening is sometimes not quite pronounced; it happens at random. Also klient is stressed wrong and its li is not softened at all: not kljent but something like kljient, with a soft l that is not quite the Croatian lj." The maintainer: "I don't speak Polish, so check out resources."

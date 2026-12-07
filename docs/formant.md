@@ -7505,6 +7505,113 @@ melody of every statement's last accent changed. Spelling by name: em, en
 and eń are said alone, so their nasal grew from 65-80 to 120-150 ms
 (RHVoice's men: 160-230) and the alphabet takes 1.5 % longer.
 
+### The end of a Polish statement and the wh-question (I-33)
+
+The maintainer's report of 2026-12-07: the Polish voice's intonation is
+slightly low and less natural than in the other languages. Measured before
+anything was changed (build 53, `lang-pl` at 74f3421, Janusz, every setting
+at its default, a fresh configuration):
+
+- **The voice as a whole is not low.** Over the 129 sentences of the Polish
+  dev set of Google's FLEURS (CC BY 4.0) that men read, Janusz's median pitch
+  is 115 Hz, the 243 men's recordings 121.5 Hz (the middle half 99-142);
+  his 10th and 90th percentiles lie 1.4 semitones under and 1.7 over his
+  median, theirs 1.8 and 2.4; the sentence starts alike (the highest point
+  of the first 150 ms 3.4 semitones over the median in both); he reads 5.6
+  syllables a second of speech at rate 1.0, they 5.9. Croatian and Slovenian
+  sentences of the same kinds have the same median (114-126 Hz). A higher
+  base pitch would have been the wrong cure.
+- **The end of every statement is.** The same sentences end 5.9 semitones
+  under Janusz's median (the middle half -6.2 to -5.6), and the last 145 ms
+  lie level within a semitone of the end; the men end 2.0 semitones under
+  theirs (-2.9 to -0.9; -2.2 with the pitch tracked down to 40 Hz, so creak
+  hides no deeper end), level for 45 ms. Their pitch comes down gradually,
+  1.0 semitone under the median half a second before the end, 2.0 at it;
+  Janusz's stayed level until 300 ms before the end, then fell 5.5 semitones
+  in 200 ms. The fall of read Croatian (4.5 semitones under the level, the
+  model's `fall_after_nucleus`), which the Polish stressed syllable before
+  the last completes inside its own vowel (`falling_nucleus`, I-25), left
+  the last syllable, and the long final n, at the bottom of the range.
+- **A word said alone** fell 9-10 semitones, from 136-147 Hz to 81-85 Hz:
+  klient's median pitch was 87 Hz (Croatian klijent 120, Slovenian stranka
+  123). Olaf of Lingua Libre falls 4.3 semitones over lato, 6.2 over rzeka,
+  6.6 over ulica and ends at 98-118 Hz, near his median; monosyllables
+  (chleb, kot, pies, trzy) fell as far as his already.
+- **Every wh-question ended going up** (Kiedy wracasz? +0.4 semitones over
+  its median at the end). Grabe and Karpiński 2003 ("Universal and
+  language-specific aspects of intonation in English and Polish", 15th
+  ICPhS, Table 1; six speakers of standard Polish): Polish wh-questions end
+  in ML in 50 % and LH in 38.9 % (two of the six always rose, two always
+  fell); declaratives in ML in 79.2 % (the nuclear syllable lower than a
+  high before it, then low), HL 10.4 %; yes/no questions with czy LH
+  66.7 %, MH 27.8 %; without czy LH 94.4 %, MH 5.6 %. Żygis, Pape, Jesus and
+  Jaskuła 2014 (Speech Prosody 7, 16 speakers of standard Polish, Widzi ten
+  bluszcz? and Widzi ten bluszcz.): the last vowel of the question rises by
+  81 Hz in men, the statement's falls by 17 Hz, with no difference in
+  length. Our yes/no questions, with czy and without, rose 7.5 semitones over
+  the last two syllables, as they should, and are unchanged.
+
+Now (`languages/pl/melody.rs`, the hook `Utterance::melody` of type
+`prosody::Melody`, whose default `Melody::SHARED` holds the model's own
+values for Croatian, Serbian, Bosnian and Slovenian):
+
+- A Polish statement ends with a fall of 1.0 semitone under the level
+  (`statement_fall`; Croatian 4.5), from the peak of its last accent, which
+  stays where I-25 put it. Over the FLEURS sentences Janusz now ends 2.4
+  semitones under his median (the middle half -2.7 to -2.2; the men -2.9 to
+  -0.9) after a last movement of 3-4 semitones. The value was chosen from
+  0.5, 1.0, 1.5 and 2.0 (ends -1.9, -2.4, -2.9 and -3.4): 0.5 matches the
+  men's median end best, 1.0 keeps more of the fall a statement needs to
+  sound finished; the listening set has all four for a native listener.
+- An exclamation falls by the same share of the Croatian value (1.22
+  semitones; it fell to 69-70 Hz, now 97). No Polish measurement of
+  exclamations was at hand: the value is provisional.
+- A wh-question falls at its end as a statement does
+  (`wh_question_rises: false`): its question word keeps the high start the
+  model gives it (Grabe and Karpiński: "a very strong prominence occurred
+  early in the phrase ... especially strong in wh-questions"), its last
+  accent falls in its syllable, and it ends where a statement ends. A
+  question word said alone (*Co?*, *Gdzie?*) keeps the model's rise: one
+  word is all the question there is, and Grabe and Karpiński's
+  wh-questions were sentences. The rise (LH) of the other 38.9 % is a
+  question for the Polish tester.
+- Words said alone fall 5.4-6.6 semitones (lato, rzeka, ulica, samochód,
+  klient) and end at 100-104 Hz; klient's median is 105 Hz.
+
+Measured and left as it is: the men are lower than Janusz in the half second
+before the end (the mean of -500 to -250 ms 1.34 semitones under the median
+against his 0.41; the ML of Grabe and Karpiński: a nucleus lower than the
+high before it). Lowering the peak of the last accent of a statement after
+another accent brought that window to -0.81 (60 % of the peak) and -1.08
+(30 %), but took the highest point of the last 600 ms from +0.70 to +0.24
+and +0.02 semitones over the median, where the men's is +1.38, and weakens
+the pitch of the last word's stress that I-25 had to restore for klient:
+not done. Durations, segments and levels are untouched (a pitch change only:
+every rendering has the same length as before, at every rate).
+
+Not changed, and checked: the stress of matematyka (ma-te-MA-ty-ka) and
+zrobiliśmy (zro-BI-li-śmy; Dunaj 2006, § 19.1 and 19.3), the phones of
+kasa, kasza, Kasia, cena, czeka, cień, dzwon, dżem, dzień, trzy, szczotka,
+źdźbło [ʑdʑbwɔ], wstrząs [fstʂɔw̃s], ręka [rɛŋka], ząb [zɔmp], wąż [vɔw̃ʂ],
+idę [idɛ], chleb [xlɛp], chleba, prośba [prɔʑba]. Found on the way and not
+part of this change: `godz.` after a number is read *godzina* whatever the
+number and case (3 godz. *trzy godzina*, po 3 godz. *po trzy godzina*,
+5 godz. *pięć godzina*), where `min.` and `km` agree (I-34).
+
+**Tests.** `a_melody_of_its_own_sets_the_boundary_movements_2026_12_07`
+(the model: the default is the old values; a smaller fall ends a statement
+3.5 semitones higher with its peak where it was; a wh-question that does
+not rise ends where its statement ends, a question word alone keeps its
+rise; yes/no questions and commas are the model's whatever the melody), `polish_clauses_carry_the_polish_melody_2026_12_07`
+(every Polish clause carries it, the other four languages the model's),
+`polish_statements_end_as_polish_speakers_end_them_2026_12_07` in
+`tests/formant.rs` (the three voices: words said alone fall 3-8 semitones,
+a statement 2-7 from its peak, a wh-question falls to where the statement
+ends, a yes/no question ends over 5 semitones above it).
+`polish_soft_syllables_are_built_as_espeak_builds_them` measures its i on a
+level pitch now: the centroid of one frame of a voiced vowel moves with its
+harmonics, and a pitch 2 Hz higher there moved it by 28 Hz.
+
 ### Letters to sounds (`phonemize.rs`)
 
 Dunaj 2006, section by section (the test table `the_polish_phones` in
@@ -7884,9 +7991,11 @@ their tempo (`Voice::nominal_wpm()`), so the top of a 2.0 slider is
   semitones; now *tem* is 1.5 to 2 semitones above *po*),
 - a boundary movement chosen by the punctuation that ended the clause:
   - statement: a drop of 4.5 semitones completed within 180 ms of the last
-    accent, after which the voice stays low,
+    accent, after which the voice stays low (Polish 1.0, inside the stressed
+    vowel: `Utterance::melody`, "The end of a Polish statement and the
+    wh-question" in 4b),
   - exclamation: wider movements throughout, a raised first and last accent
-    and a drop of 5.5 semitones,
+    and a drop of 5.5 semitones (Polish 1.22),
   - comma, semicolon, colon: a fall of 1.5 semitones after the last accent
     and a rise of 2.5 on the last syllable (from the middle of the last
     accent when that is the last syllable), so the clause ends about at the
@@ -7897,7 +8006,9 @@ their tempo (`Voice::nominal_wpm()`), so the top of a 2.0 slider is
     Serbian questions); the focused word is the one before *li* if there is
     one, otherwise the last one,
   - wh-question: the highest peak on the question word, the statement's drop
-    after the last accent, and then a rise on the last syllable,
+    after the last accent, and then a rise on the last syllable (Polish: no
+    rise, it ends as a statement does, unless the question word is all
+    there is),
   - every question ends going up (see below),
 - small segmental effects (high vowels slightly higher, a dip in voiced
   obstruents, a raised onset after voiceless ones).
@@ -8344,7 +8455,15 @@ Croatian speaker 11.1%; synthesizer B (Croatian) 23.2%; Josip 33.1%.
   PWN and of the University of Gdańsk; *Słownik gramatyczny języka polskiego*
   (SGJP, Morfeusz 2); W. Jassem, *Archives of Acoustics* 17/2 (1992); P.
   Nowak, *Vowel reduction in Polish* (2006); the Unicode CLDR 49 Polish
-  annotations; WikiPron (a cross-check). See "4b. Polish".
+  annotations; WikiPron (a cross-check); for the melody E. Grabe, M.
+  Karpiński, "Universal and language-specific aspects of intonation in
+  English and Polish", 15th ICPhS, Barcelona 2003; M. Żygis, D. Pape, L. M.
+  T. Jesus, M. Jaskuła, "Intended intonation of statements and polar
+  questions in Polish in whispered, semi-whispered and normal speech modes",
+  Speech Prosody 7, 2014, pp. 678-682; G. Demenko, A. Wagner, M. Jilka, B.
+  Möbius, SSW6 2007; the Polish dev set of A. Conneau et al., FLEURS (Google,
+  2022, CC BY 4.0) and the Lingua Libre recordings of Olaf (CC BY-SA) as
+  measured native speech. See "4b. Polish".
 - Slovenian: *Slovenski pravopis 2001, Pravila* (SAZU and ZRC SAZU; the
   PDF on Fran.si), §§ 7-11 (letter names, number names), 253 and 536
   (numbers), 615-744 (vowels, l, v, the schwa, assimilation), 896-911 and
