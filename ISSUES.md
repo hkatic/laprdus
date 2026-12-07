@@ -15,7 +15,7 @@ None.
 
 ## Fixed, waiting for confirmation
 
-The six Spanish entries below come from one report and were mended together, each measured against native words. The figures are in `docs/spanish.md`, section 7. Nobody has listened to them yet. To confirm, for all six: native listeners, with the A/B rows of `tools/formant/spanish_contrasts.py`.
+The six Spanish entries below come from one report and were mended together, each measured against native words. A second look the same day mended s, t and k and withdrew two open points. The figures are in `docs/spanish.md`, section 7. Nobody has listened to them yet. To confirm, for all six: native listeners, with the A/B rows of `tools/formant/spanish_contrasts.py`.
 
 ### I-27 Spanish: f heard as ch and as j, j as f
 
@@ -51,7 +51,7 @@ The six Spanish entries below come from one report and were mended together, eac
 - **Was:** after i, the approximant d was a glide of 47 ms, then came a vowel and then the tap. The native d and tap form one dip of 16-18 dB.
 - **Now:** no vowel between an approximant and the tap. The d and the tap are one dip; the word is 30 ms shorter.
 - **Fixed in:** 51318c6
-- **To confirm:** rows D01-D06. The d is still about 50 ms, where the native one is about 30.
+- **To confirm:** rows D01-D06. The second look measured the native *dr* again: it is not shorter than ours, so the d keeps its length.
 
 ### I-31 Spanish: cua heard as coa
 
@@ -62,14 +62,24 @@ The six Spanish entries below come from one report and were mended together, eac
 - **Fixed in:** 51318c6
 - **To confirm:** rows E01-E06.
 
-### I-32 Spanish: a hard, glottalized ca
+### I-32 Spanish: a hard, glottalized ca; pa, ta, sa too prominent
 
 - **Where:** Spanish (es-419), Mateo, Gabriel and Rafael, on every platform
 - **Reported:** a Spanish-speaking contributor on GitHub issue 1, 2026-12-07, relayed by the maintainer: *ca* sounded hard; *pa, ta, sa* too prominent.
-- **Was:** after k the vowel came in within 10 ms (native 15), and the breath between burst and voice was 24 dB under the vowel (native 18). The p bursts were 10 dB weaker than the native ones, and the s matched the Colombian level, so neither was too prominent.
-- **Now:** after k a louder breath, which goes on while the vowel's voice rises over 14 ms: 13 ms to 3 dB under the top, the breath at −20 dB. p, t and s are not changed.
-- **Fixed in:** 51318c6
-- **To confirm:** rows F01-F07. Open: the narrow k burst (centre 1.6 kHz, native 4.2); t and s were not measured.
+- **Was:**
+  - After k the vowel came in within 10 ms (native 15), and the breath between burst and voice was 24 dB under the vowel (native 18).
+  - The s stood at its top from edge to edge: it rose and fell in 16 and 14 ms (native 26 and 28 in 168 read sentences), with no dip before the vowel after it (13 dB under the vowel, native 21). Its top matched the native.
+  - The burst of t lay at 3.5-3.7 kHz, where the ear is sharpest; the native bursts of 15 words have theirs at 5-8 kHz.
+  - The burst of k before a and o was 2 dB over the native.
+- **Now:**
+  - After k a louder breath, which goes on while the vowel's voice rises over 14 ms: 13 ms to 3 dB under the top, the breath at −20 dB (51318c6).
+  - The s rises and falls in 28 and 28 ms (after a pause it starts at its top, as before), dips 22 dB under the vowel before the next one, and keeps its top.
+  - The burst of t is highest at 5-8 kHz, at the same level.
+  - The burst of k before a and o is 15.4 dB under the vowel (native 15.7); before e, i and [w], unmeasured, it stays.
+  - The k burst was not narrow after all: measured over 0.5-8 kHz, the band of the engine's friction, the native ones lie under 1.5 kHz as ours do.
+  - p is not changed: its native bursts could not be measured cleanly.
+- **Fixed in:** 51318c6; s, t and k in the second look, this commit
+- **To confirm:** rows F01-F10.
 
 ### I-24 Slovenian: the l was the dark Croatian one
 

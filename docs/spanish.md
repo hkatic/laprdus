@@ -113,7 +113,7 @@ The rows are in `es/phones.rs`, the segments, durations and levels in `es/realiz
 
 | IPA | Realization | Published or measured | Provisional |
 |-----|-------------|-----------------------|-------------|
-| p t̪ k | closure, burst, voice onset after 15.2, 16.2, 29.7 ms; after k louder breath, which goes on while the voice of the vowel rises over 14 ms | onset times: Williams 1977, Peru, as Philologia Hispalensis 36/1 (2022), Table 3 gives them; the breath and the rise after k: section 7 | loci, burst spectra, the rise before e and i |
+| p t̪ k | closure, burst, voice onset after 15.2, 16.2, 29.7 ms; the burst of t highest at 5-8 kHz, that of k 15 dB under the vowel; after k louder breath, which goes on while the voice of the vowel rises over 14 ms | onset times: Williams 1977, Peru, as Philologia Hispalensis 36/1 (2022), Table 3 gives them; the spectrum of t's burst, the level of k's, the breath and the rise after k: section 7 | loci, the peaks of the bursts, the rise before e and i; d shares the burst of t, unmeasured |
 | b d̪ ɡ | voiced closure and release; at the head of a phrase 65, 84, 73 ms of voicing before the release | voicing lead: Avelino | loci, levels |
 | β̞ ð̞ ɣ̞ | continuants without closure or burst, deeper before a stressed vowel | no closure, no burst: Avelino | levels, formants |
 | k ɡ ɣ̞ x ŋ | the place of a velar follows the vowel or glide it is released into (also through r or l), or the vowel before it where it closes a syllable (*signo, magnesio*) | coarticulation with the vowels next to it: Avelino; the native g after i and o: section 7 | that a coda takes the vowel before it |
@@ -121,7 +121,7 @@ The rows are in `es/phones.rs`, the segments, durations and levels in `es/realiz
 | ɟʝ | voiced affricate | closure and friction: Pineda | spectrum |
 | tʃ | closure 50, friction 65 ms | durations: Pineda; level and centre: Colombia | peaks |
 | f | friction from about 5 to 8 kHz, none through the formants, 24 dB under the vowel; it grows over its first 40 % | level, spectrum and the slow onset: section 7; no friction through the formants: Klatt 1980, II F (the transfer function of [f] has no prominent resonant peaks, so it takes the bypass) | the peaks, the share of the onset |
-| s | laminal, centre 5.7 kHz | level and centre: Colombia | peaks |
+| s | laminal, centre 5.7 kHz; after a voiced sound the friction rises from half its top over its first 30 %, after a pause it starts at its top; it falls over its last 30 % | level and centre: Colombia; the rise, the fall and the dips beside it: section 7 | peaks, the steps of the rise and fall |
 | x | friction through the formants of the vowel or glide after it (low before [w]: *juego*) | [x]: Avelino | level, spectrum |
 | m ɱ n̪ n nʲ ŋ ɲ | murmur | places: Avelino; tilt: Colombia | murmurs, loci |
 | l | clear | level: Colombia | formants |
@@ -220,7 +220,7 @@ Only F3 of o and u is used. F1 and F2 stay those of Lima. F3 depends on the ceil
 | m | −3.3, ours −2.0 | −24.2, ours −35.3 | |
 | x | −5.6, ours −22.4 | −22.3, ours −20.6 | |
 
-Left as they are: the dips of the approximants (the alignment makes them shallow), m (duller than the recordings), and x (the Colombian *j* is a weak [h], a regional difference).
+Left as they are: the dips of the approximants (the alignment makes them shallow), m (duller than the recordings), and x (the Colombian *j* is a weak [h], a regional difference). The dip of s is the first version's: the shape of s was mended in the second look at the report of 2026-12-07 below, measured on whole sentences without alignment.
 
 **Speech recognition.** Whisper "small" transcribed 25 sentences of ours; the figure is the character error without accents, punctuation and case.
 
@@ -265,7 +265,7 @@ A contributor on GitHub issue 1 heard *f* as *ch* and as *j* (*fecha, frases, of
 | k: burst re the vowel | −17.2 dB | −16.2 | −14.8 |
 | k: between burst and voice | −18.1 dB | −24.1 | −20.2 |
 | k: the vowel 10 ms into the voice; to 3 dB under its top | −10.3 dB; 15 ms | −6.3; 10 | −11.1; 13 |
-| k: burst centre | 4196 Hz | 1623 | 1624, not changed |
+| k: burst centre (1-10.5 kHz; see the second look below) | 4196 Hz | 1623 | 1624, not changed |
 | p: burst re the vowel; the vowel to 3 dB under its top | −11.3 dB; 16 ms | −21.4; 16 | not changed |
 
 - **f.** All friction goes through the 8 kHz low-pass of every voice (`FRICATION_CUTOFF`), so the native energy above 8 kHz cannot be had without changing the other languages. The peak lies under that cutoff instead.
@@ -274,9 +274,46 @@ A contributor on GitHub issue 1 heard *f* as *ch* and as *j* (*fecha, frases, of
   - A slower opening of F1 after k changed nothing in the level.
 - **Not borne out.**
   - The tap between vowels is not too shallow: −11.7 dB, Colombia −8.9 (the first table).
-  - The s is not too loud: −8.5 dB above 2.5 kHz, Colombia −8.2.
+  - The s is not too loud: −8.5 dB above 2.5 kHz, Colombia −8.2. Its top is right; its shape was not (the second look below).
   - The bursts of p are weaker than the native ones, not stronger.
-- **Not measured.** t and s at the head of a word: their recordings had not arrived.
+- **Not measured** in this first look: t and s at the head of a word, whose recordings had not arrived. They are in the second look below.
+
+### The report of 2026-12-07: a second look at s, t, k and p
+
+The report also found *pa, ta, sa* too prominent and *ca* hard. The first look above had left t and s unmeasured, the k burst open, and the s and p as they were. The t and s words had arrived since. `tools/formant/spanish_native.py` repeats every figure here. The baseline is 659d244.
+
+- **How.**
+  - *Sentences*: the 168 of OpenSLR 72, 73 and 75 below, each read by Mateo at its speaker's rate. A stretch of hiss is found without alignment: at least 30 ms where the 3.5-8 kHz band is louder than the band under 1.5 kHz, with voice within 50 ms on both sides. Fewer stretches are found in the recordings (310 against 516). An s that is aspirated, as in Venezuela and on the Peruvian coast (section 8), or voiced before a voiced consonant (section 9) is not a stretch of hiss.
+  - *Words*: the first 6 ms of the burst, the spectrum over 0.5-8 kHz, the band our friction has (`FRICATION_CUTOFF`). A word is left out where the voice begins within 3 ms or after 70 ms of the burst, or the burst lies 35 dB under the vowel.
+
+| | Native | 659d244 | Now |
+|--|--|--|--|
+| s in sentences: rise, fall (from 20 to 3 dB under its top) | 26, 28 ms | 16, 14 | 28, 28 |
+| s: lowest level before its top, after it (dB re the vowel) | −12.6, −21.2 | −11.5, −12.9 | −14.6, −21.8 |
+| s: top of the 3.5-8 kHz band re the vowel | −7.3 dB | −6.6 | −7.2 |
+| s at the head of 15 words: rise; length; level re the vowel | 54 ms; 179 ms; −4.0 dB | 16; 96; −10.4 | 12; 92; −10.4 |
+| t at the head of 15 words: burst bands 0.5-1.5, 1.5-3, 3-5, 5-8 kHz, dB re the whole | −11.5, −6.4, −11.6, −3.3 | −12.2, −9.8, −1.6, −8.1 | −14.8, −5.9, −11.8, −1.9 |
+| t: burst re the vowel | −13.8 dB | −18.4 | −18.0 |
+| k before a and o, 10 words: burst re the vowel | −15.7 dB | −13.6 | −15.4 |
+| k: burst bands, as for t | −0.6, −24.5, −18.1, −15.5 | −0.9, −8.6, −14.1, −20.6 | −0.8, −8.8, −14.4, −21.0 |
+| p at the head of 12 words: burst re the vowel; its bands | −10.2 dB; −1.2, −9.8, −16.1, −16.4 | −18.6; −3.4, −7.5, −6.5, −8.6 | not changed |
+
+- **s.** Its top was right. Its shape was not: the hiss stood at its top from edge to edge, with nothing between it and the vowel after it, a block of hiss. Now, after a voiced sound, the friction rises from half its top over the first 30 % of the s, and it always falls over the last 30 %, in steps that the smoothing of the tracks makes a ramp.
+  - After a pause or a voiceless consonant the s starts at its top, as before. The native s at the head of an isolated word is twice as long as ours and 6 dB louder: careful speech, not taken. A rise on our shorter, quieter s left too little of it. The phoneme recognizer below heard the s of *seda, silla, suma, sol* half as often.
+  - In the recordings the voice of a vowel goes on into the s after it. Copied, that voice cost the s between vowels (*queso, desde, casa, piso*) with the same recognizer, and the dip before the top is within 2 dB of the native without it: it is left out.
+- **t.** Its energy lay at 3.5-3.7 kHz, the band the ear is sharpest in (see "The hiss where the ear is sharpest" in `docs/formant.md`). It is now highest at 5-8 kHz, with a lower peak at 1.5-3 kHz, as in the recordings. The level stays where it was. The native bursts are 4 dB louder, but the report heard *ta* as too prominent.
+- **k.** The "narrow burst" of the first look (centre 1.6 kHz, native 4.2) is withdrawn. That centre was taken over 1-10.5 kHz, so it counted the native energy above 8 kHz, where our friction has none, and the noise of the recordings. Over 0.5-8 kHz the native bursts before a and o have most of their energy under 1.5 kHz, as ours do (centres 1319 and 1324 Hz). Their level was 2 dB over the native: lowered before a and o (`K_BURST_BEFORE_A_O` in `es/realization.rs`), where it was measured. Before e, i and [w] it keeps its level, unmeasured. The measure of the first look gives −16.6 now, native −17.2.
+- **p.** Not changed. The native bursts are louder under 1.5 kHz, but at 3-8 kHz they lie at the level of ours (about −26 dB re the vowel). Where the voice begins within a few milliseconds, as with the speaker from Venezuela (3-5 ms), it falls inside the 6 ms of the burst; the low thump of the others may be breath on a close microphone. Neither is a part of p to copy, and without a clean measurement the p stays.
+- **Measured again, not changed.**
+  - The tap of *gr, br* at rate 1.0: the dip is 14.2 dB deep (native 13.1) and 6 ms wide (native 7). F2 before the contact lies 200-400 Hz under the native, but that of the l of *gl, bl* by as much, so tap and l keep the native order.
+  - The d of *dr*: the first look gave the native d as about 30 ms against our 50. Measured as the stretch 10 dB under the vowels around it, the native *dr* (*madrileño, padres, hiedra, adrenalina*) lasts 10-68 ms, ours 15-21. That point is withdrawn.
+  - j at the head of a word: −18.2 dB re the vowel, native −20.6 (their [h]).
+  - f: −23.5 dB, native −23.5; rise 44 ms, native 49.
+- **Speech recognition.**
+  - Whisper "small" over the 168 sentences, Mateo at each speaker's rate: character error 4.08 % for 659d244, 4.25 % now. The same build with every rate 2 % faster or slower gives 3.81 and 3.84 %: the recognizer's scatter is wider than any difference between the versions tried. Whisper cannot judge a change of this size.
+  - A phoneme recognizer (`facebook/wav2vec2-xlsr-53-espeak-cv-ft`, as `tools/formant/phones.py` uses it) on 48 words and 11 sentences, in the three voices at rates 1.0 and 1.5, counting the s, t and k it hears against those written. 659d244: s 332 of 396, t 197 of 204, k 72 of 222 (343-346, 198-199 and 78-81 at rates 2 % off). Now: s 334, t 195, k 69.
+  - With a rise after a pause too, the s fell to 303; with the old burst of t, t was 199 and Whisper's error 4.34 %; with the old level of k, k was 73. It hears k where an a stands next to it (*casa, capa, cama, saco, taco, boca*) and t or p where none does (*coche, cuna, poco, rico*), in either version: section 9.
+- **The other languages.** 57 renderings are sample for sample those of 659d244: Zvonko, Stojan, Mirsad and Orguljaš in hr, sr, bs and sl, Josip in hr, sr and bs. Everything changed is in `es/`.
 
 ### Melody, 168 read sentences (2026-12-07)
 
@@ -333,15 +370,14 @@ Logged, not averaged in. Each is a question for listeners. "Not sourced" is what
 - The emoji dictionaries of Croatian (`data/hr/emoji.json`) and Slovenian are also from CLDR and carry no licence notice. That is older than Spanish and was left alone.
 - **¿ and ¡ in NVDA.** NVDA's Spanish symbol table (`symbols.dic` of `es`) speaks ¿ and ¡ at the level "all" and keeps them at no other level, so at the usual levels NVDA removes them before the driver sees the text. *Juan ¿cuándo vienes?* then arrives as *Juan cuándo vienes?* and is read as a yes/no question, since the question word is not the first stressed word of the clause. Read from the table, not seen in NVDA. A carrier like the one the add-on uses for the Slovenian period would need a test in NVDA first.
 - After the report of 2026-12-07 (section 7):
-  - The k burst is narrow, with its centre at 1.6 kHz against the native 4.2.
-  - The d of *dr* lasts about 50 ms, where the native one lasts about 30.
   - The melody is still narrower than the native reading.
-  - f has nothing above 8 kHz.
-  - t and s at the head of a word are not measured.
+  - f has nothing above 8 kHz, nor have s and t: the friction of every voice stops there.
+  - The burst of d shares the spectrum of t's without a measurement of its own.
+  - The phoneme recognizer of the second look hears our k as t or p where no a stands next to it (*coche, cuna, poco, rico*), in 659d244 as now. Neither the transitions nor the burst before o, u and after i have been measured against native words.
 
 ## 10. Listening set
 
-`tools/formant/spanish_contrasts.py` renders the examples of the report of 2026-12-07 with their controls (A f, j, ch; B tap and l; C g before a nasal; D d before the tap; E the glide of *cua*; F ca, pa, ta, sa; G the rest of the system; P the melody, with *Juan ¿cuándo vienes?* and *Juan cuándo vienes?*) in two builds, the three voices and two rates, and writes plain-text rows: what was expected, what the listener heard in A and in B, which is preferred. A and B are in random order; the key is a separate file.
+`tools/formant/spanish_contrasts.py` renders the examples of the report of 2026-12-07 with their controls (A f, j, ch; B tap and l; C g before a nasal; D d before the tap; E the glide of *cua*; F ca, pa, ta, sa, with s at the head of words and in a sentence, and t before every vowel; G the rest of the system; P the melody, with *Juan ¿cuándo vienes?* and *Juan cuándo vienes?*) in two builds, the three voices and two rates, and writes plain-text rows: what was expected, what the listener heard in A and in B, which is preferred. A and B are in random order; the key is a separate file.
 
 `tools/formant/spanish_listening.py` renders every row in the three voices to `build/spanish-listening/` (ignored by git), the rows marked 2x at twice the rate too. They are meant for native listeners from Panama and at least one other region of Latin America. Ask each for the country, whether every word was understood at the first hearing, and what sounded foreign or wrong (pronunciation, intelligibility, rhythm). Log the answers by region.
 
@@ -400,5 +436,7 @@ cargo test --release --test formant spanish                            # audio
 python tools/formant/spanish_listening.py                              # the listening set
 python tools/formant/spanish_contrasts.py render OUT old=DIR new=DIR   # the rows of the report of 2026-12-07, two builds
 python tools/formant/spanish_corpus.py align CORPUS OUT                # section 7
+python tools/formant/spanish_native.py hiss SENTENCES.tsv OUT          # s in read sentences (section 7, the second look)
+python tools/formant/spanish_native.py bursts WORDS.tsv OUT            # p, t, k at the head of a word
 python tools/formant/spanish_emoji.py                                  # data/es/emoji.json
 ```
