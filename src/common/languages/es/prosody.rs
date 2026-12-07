@@ -11,17 +11,25 @@
 //! downstep of 0.78-0.89 and the fall to the bottom of the range. The heights
 //! in semitones for an exclamation and a comma are provisional, and so is the
 //! share of the light words.
+//!
+//! The heights of the peaks and lows, and the high held until shortly before
+//! the next accent, are measured on 168 read sentences of Colombian, Peruvian
+//! and Venezuelan men (OpenSLR 72, 73 and 75, Guevara-Rukoz et al. 2020), in
+//! semitones around each speaker's median: the lows before the accents lie
+//! 3.7 under it and the peaks 5.2 over it in every region, where Mateo had 1.4
+//! and 3.6. The voice's median stays where it was (section 7 of
+//! `docs/spanish.md`).
 
 use crate::prosody::intonation::Syllable;
 use crate::prosody::{ClauseKind, Utterance};
 
 /// The first peak of a statement over the voice's mid pitch, and the share of
 /// it each later one keeps over the line of the valleys.
-const FIRST_PEAK: f32 = 3.6;
+const FIRST_PEAK: f32 = 4.8;
 const DOWNSTEP: f32 = 0.82;
 /// The valleys before the accents: where they begin, and what they lose to
 /// the end of the clause.
-const VALLEY: f32 = -0.8;
+const VALLEY: f32 = -2.0;
 const VALLEY_DECLINE: f32 = 1.6;
 /// The bottom of a statement's last fall: 76-80 Hz for a man of about 110
 /// (Prieto & Shih).
@@ -31,6 +39,15 @@ const RISE_MS: f32 = 185.0;
 /// What a light word (no, es, muy, the first stress of -mente) has of an
 /// accent.
 const LIGHT: f32 = 0.35;
+/// The high of an accent before the last is held, at this share of its
+/// height over the next low, until this long before the next accent, and falls
+/// to that low there (the native sentences: the fall comes in the syllable
+/// before the next stressed one, not right after the peak).
+const HELD: f32 = 0.75;
+const FALL_MS: f32 = 110.0;
+/// Where a clause begins (as before the lows were measured: the start of a
+/// clause is the voice's own).
+const ONSET: f32 = -0.5;
 
 struct Heights {
     first: f32,
@@ -46,13 +63,14 @@ pub(super) fn melody(utt: &Utterance, syllables: &[Syllable], total_ms: f32, spe
     let mut heights = match utt.kind {
         ClauseKind::Statement => Heights { first: FIRST_PEAK, last: -2.6, end: BOTTOM },
         // Wider, and the last accent rises before it falls.
-        ClauseKind::Exclamation => Heights { first: 5.2, last: 3.4, end: BOTTOM },
+        ClauseKind::Exclamation => Heights { first: 6.4, last: 3.4, end: BOTTOM },
         // The voice stays up at a comma.
         ClauseKind::Continuation => Heights { first: FIRST_PEAK, last: -0.6, end: 2.4 },
         // Low on the last accent, then up by 4-6 semitones (range 5-7).
-        ClauseKind::YesNoQuestion => Heights { first: 3.8, last: -1.4, end: 4.8 },
-        // High on the question word, then down by the end (range 5-6).
-        ClauseKind::WhQuestion => Heights { first: 4.6, last: -0.4, end: -1.6 },
+        ClauseKind::YesNoQuestion => Heights { first: 5.0, last: -1.4, end: 4.8 },
+        // High on the question word, then down by the end (range 5-6); the
+        // end 3.0-4.2 semitones under the median in the three regions.
+        ClauseKind::WhQuestion => Heights { first: 5.2, last: -1.2, end: -3.6 },
     };
     // A clause that goes on a sentence starts lower, and so does one after a
     // short pause.
@@ -65,9 +83,9 @@ pub(super) fn melody(utt: &Utterance, syllables: &[Syllable], total_ms: f32, spe
     let valley = |t: f32| VALLEY - VALLEY_DECLINE * t / total_ms.max(1.0);
     let Some((&(nuclear, last), earlier)) = accents.split_last() else {
         // Unstressed words alone: level, with the boundary.
-        return vec![(0.0, 0.0), (total_ms * 0.5, valley(0.0)), (total_ms, heights.end.clamp(-2.5, 2.5))];
+        return vec![(0.0, 0.0), (total_ms * 0.5, ONSET - 0.3), (total_ms, heights.end.clamp(-2.5, 2.5))];
     };
-    let mut points = vec![(0.0, valley(0.0) + 0.3)];
+    let mut points = vec![(0.0, ONSET)];
     let mut peak = heights.first;
     let mut strong = 0;
     for (k, &(index, syllable)) in earlier.iter().enumerate() {
@@ -85,6 +103,10 @@ pub(super) fn melody(utt: &Utterance, syllables: &[Syllable], total_ms: f32, spe
         points.push((syllable.t0, low.max(if focus { 0.5 * peak } else { low })));
         let height = if light && !focus { low + LIGHT * (peak - low) } else { peak };
         points.push((top, height));
+        let late = room - FALL_MS / speed.max(0.25);
+        if (!light || focus) && late > top + 20.0 {
+            points.push((late, low + HELD * (height - low)));
+        }
         if !light || focus {
             strong += 1;
             peak = low + DOWNSTEP * (peak - low);

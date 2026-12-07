@@ -15,6 +15,56 @@ None.
 
 ## Fixed, waiting for confirmation
 
+The six Spanish entries below come from one report and were mended together, each measured against native words. The figures are in `docs/spanish.md`, section 7. Nobody has listened to them yet. To confirm, for all six: native listeners, with the A/B rows of `tools/formant/spanish_contrasts.py`.
+
+### I-27 Spanish: f heard as ch and as j, j as f
+
+- **Where:** Spanish (es-419), Mateo, Gabriel and Rafael, on every platform
+- **Reported:** a Spanish-speaking contributor on GitHub issue 1, 2026-12-07, relayed by the maintainer: *fecha* heard as "checha", *frases* as "chrases", *oficial* as "ojicial", *juego* as "fuego".
+- **Was:** f had the spectrum of ch, peaking at 3-5 kHz, 10 dB weaker, and it started in 12 ms. The native f is 23.5 dB under the vowel, lies above 5 kHz and grows over 49 ms. The x of *juego* took the palatal colour of the e across the w.
+- **Now:** f without friction through the formants (Klatt 1980, II F), its peaks at 6.6-8 kHz, 24 dB under the vowel, growing over 44 ms. A velar takes its place from the glide after it, so the x of *juego* is low, as in *jota*.
+- **To confirm:** rows A01-A11.
+
+### I-28 Spanish: the tap of gr, br heard as l
+
+- **Where:** Spanish (es-419), Mateo, Gabriel and Rafael, on every platform
+- **Reported:** a Spanish-speaking contributor on GitHub issue 1, 2026-12-07, relayed by the maintainer: *gratuito* heard as "glatuito"; *breatines*.
+- **Was:** at rate 1.0 the tap of a cluster already dipped as deep as the native ones (14.2 against 13.1 dB). The vowel before it had the native colour too. At rate 2.5 the dip came up to 8.4 dB, near the l's 7.0.
+- **Now:** the contact of a tap is never shorter than 14 ms: at rate 2.5 the dip is 10.3 dB, and the l stays at 6.9. Rate 1.0 is unchanged.
+- **To confirm:** rows B01-B09, at the listener's own rate.
+
+### I-29 Spanish: the g of gn and gm lost
+
+- **Where:** Spanish (es-419), Mateo, Gabriel and Rafael, on every platform
+- **Reported:** a Spanish-speaking contributor on GitHub issue 1, 2026-12-07, relayed by the maintainer: *rognes* heard as "roines"; *segmento, magnesio*.
+- **Was:** the g took its place from the vowel after the nasal. It was a palatal glide after o and a (F2 about 2130 Hz), and back after i (1361).
+- **Now:** a velar that closes a syllable takes its place from the vowel before it. After i, F2 is 2304 (native 2050-2240); after o, 1357 (native 930-1200).
+- **To confirm:** rows C01-C06.
+
+### I-30 Spanish: the d of dr lost
+
+- **Where:** Spanish (es-419), Mateo, Gabriel and Rafael, on every platform
+- **Reported:** a Spanish-speaking contributor on GitHub issue 1, 2026-12-07, relayed by the maintainer: *midrange* heard as "mirange" (an English word read by Spanish rules; *madre, padre, piedra* are the controls).
+- **Was:** after i, the approximant d was a glide of 47 ms, then came a vowel and then the tap. The native d and tap form one dip of 16-18 dB.
+- **Now:** no vowel between an approximant and the tap. The d and the tap are one dip; the word is 30 ms shorter.
+- **To confirm:** rows D01-D06. The d is still about 50 ms, where the native one is about 30.
+
+### I-31 Spanish: cua heard as coa
+
+- **Where:** Spanish (es-419), Mateo, Gabriel and Rafael, on every platform
+- **Reported:** a Spanish-speaking contributor on GitHub issue 1, 2026-12-07, relayed by the maintainer: *cuadro* heard as "coadro".
+- **Was:** the k took its place from the a beyond the w. The voice began at F2 1100-1370 Hz, above *co-*.
+- **Now:** the k takes its place from the w. F2 starts at 960-1030, under *co-* (979-1061), as in the native words (median 961).
+- **To confirm:** rows E01-E06.
+
+### I-32 Spanish: a hard, glottalized ca
+
+- **Where:** Spanish (es-419), Mateo, Gabriel and Rafael, on every platform
+- **Reported:** a Spanish-speaking contributor on GitHub issue 1, 2026-12-07, relayed by the maintainer: *ca* sounded hard; *pa, ta, sa* too prominent.
+- **Was:** after k the vowel came in within 10 ms (native 15), and the breath between burst and voice was 24 dB under the vowel (native 18). The p bursts were 10 dB weaker than the native ones, and the s matched the Colombian level, so neither was too prominent.
+- **Now:** after k a louder breath, which goes on while the vowel's voice rises over 14 ms: 13 ms to 3 dB under the top, the breath at −20 dB. p, t and s are not changed.
+- **To confirm:** rows F01-F07. Open: the narrow k burst (centre 1.6 kHz, native 4.2); t and s were not measured.
+
 ### I-24 Slovenian: the l was the dark Croatian one
 
 - **Where:** Slovenian, every formant voice

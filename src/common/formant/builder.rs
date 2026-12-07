@@ -1238,8 +1238,19 @@ impl<'a> ClauseBuilder<'a> {
             let mut seg = self.segs[i];
             let def = seg.ph.def();
             let ci = ctx[i];
-            let mut cv = match ci {
-                Some(ci) if ci != i => self.vowel_target(&self.segs[ci]),
+            // A language with a realization of its own may name another sound
+            // as the context (Spanish: the glide of "cuadro", the vowel before
+            // the g of "signo"); nothing changes for the other languages.
+            let phone = usize::try_from(seg.phone).ok().filter(|&phone| phone < self.utt.phones.len());
+            let named = self
+                .realization
+                .zip(phone)
+                .and_then(|(own, phone)| own.context(self.utt, phone))
+                .and_then(|phone| self.segs.iter().position(|other| other.phone == phone as i32));
+            let mut cv = match (named, ci) {
+                (Some(cs), _) if is_full_vowel(&self.segs[cs]) => self.vowel_target(&self.segs[cs]),
+                (Some(cs), _) => self.segs[cs].ph.def().f.map(|f| f * scale),
+                (None, Some(ci)) if ci != i => self.vowel_target(&self.segs[ci]),
                 _ => schwa,
             };
 
@@ -1280,7 +1291,8 @@ impl<'a> ClauseBuilder<'a> {
                 loc[2] = if cv[1] > 1500.0 * scale { loc[1] + 450.0 * scale } else { 2050.0 * scale };
             }
 
-            let place = self.realization.and_then(|own| own.place(seg.ph, ci.map(|ci| self.segs[ci].ph.def().f)));
+            let place =
+                self.realization.and_then(|own| own.place(seg.ph, named.or(ci).map(|c| self.segs[c].ph.def().f)));
             if let Some(place) = place {
                 loc[1] = place[0] * scale;
                 loc[2] = place[1] * scale;

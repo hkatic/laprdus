@@ -22,10 +22,11 @@ paths:
 
 ## How it is connected
 
-- **`Realization`** (`src/common/formant/realization.rs`): Spanish implements durations, segments, velar place, opening, levels and melody in `es/realization.rs` and `es/prosody.rs`. `Utterance::realized_by` names the language, and `Rules::realization()` defaults to `None`. The old path of `ClauseBuilder` runs untouched without it: every other language must stay sample for sample what it was (compare renderings with a build of the commit before, all voices and settings).
+- **`Realization`** (`src/common/formant/realization.rs`): Spanish implements durations, segments, the context and place of the velars (`context()`: the vowel or glide a velar is released into, else the vowel before it), opening, levels and melody in `es/realization.rs` and `es/prosody.rs`. `Utterance::realized_by` names the language, and `Rules::realization()` defaults to `None`. The old path of `ClauseBuilder` runs untouched without it: every other language must stay sample for sample what it was (compare renderings with a build of the commit before, all voices and settings).
 - **Hooks of `Rules`**, whose defaults change nothing: `normalize()`, `rewrite_text()`, `letter_sounds()` (false: letters by name alone), `uses_shared_dictionaries()` (false: the Croatian ones for every language do not reach Spanish), and of `Grammar`: `read_text()`, `cardinal()`. `LanguageWords::shares_letter_names()` is false, so *jota, ese, uve* stay out of the other languages.
 - **Order**: `text.rs` (NFC, abbreviations, a space before a glued ¿ or ¡) → `reading.rs` / `numerals.rs` → clauses → `phonemize.rs` → `syllables.rs` → `stress.rs` → `allophones.rs` (over the whole breath group, so *un vaso* and *la vaca* need no rule).
-- **The r sounds**: one contact for the tap, two or three for the trill at every rate; no contact or opening under 10 ms, because the control tracks are averaged over five frames of 2 ms. The trill takes its excess from the vowels beside it.
+- **The r sounds**: one contact for the tap, two or three for the trill at every rate; no contact or opening under 10 ms, because the control tracks are averaged over five frames of 2 ms, and no tap contact under 14 ms (at 10 a cluster tap flattened towards an l at fast rates). The trill takes its excess from the vowels beside it. No vowel stands between an approximant and the tap (*madre*).
+- **The melody** keeps the voice's median pitch: deeper lows need the high held until shortly before the next accent, or the voice drops (section 7 of `docs/spanish.md`). Measure the median in Hz with any change of heights.
 - **Numbers** follow CLDR es-419 (point decimal, comma thousands); several countries write them the other way round. An amount of money with one point before exactly three digits is thousands (`Number::of_money()` in `reading.rs`: `$1.500`, `1.500 pesos`), not before *millones*, not with a leading zero.
 - **User entries**: `accents_es.json`, or `accents.json` with `"language": "es"` (an apostrophe before the stressed vowel, or the accent). An entry without a language is South Slavic notation and does not apply.
 
@@ -44,4 +45,5 @@ cargo test --release --lib es::                 # text to IPA, numbers
 cargo test --release --test formant             # audio, with the contact counts and the stress cue
 cargo run --release --example spanish_phones -- "¿Cómo está Rafael?"
 python tools/formant/spanish_listening.py       # the listening set, in build/spanish-listening
+python tools/formant/spanish_contrasts.py render OUT old=DIR new=DIR   # A/B rows of the report of 2026-12-07
 ```
