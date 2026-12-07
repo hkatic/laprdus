@@ -8,7 +8,7 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 
 ## Polish: the intonation (2026-12-07)
 
-The maintainer's report of 2026-12-07 (I-33): the Polish voice's intonation is slightly low and less natural than in the other languages; it should sound like native Polish, not Croatian melody, timing or phonetics. Slovenian only as a benchmark inside the engine; no blanket pitch offset; names, ids, timbre and settings unchanged; nothing installed or sent to testers in this round (committed, pushed and merged into `lang-wip` at the maintainer's word).
+The maintainer's report of 2026-12-07 (I-33): the Polish voice's intonation is slightly low and less natural than in the other languages; it should sound like native Polish, not Croatian melody, timing or phonetics. Slovenian only as a benchmark inside the engine; no blanket pitch offset; names, ids, timbre and settings unchanged; nothing sent to testers (committed, pushed, merged into `lang-wip` and built for the devices at the maintainer's word).
 
 Sources:
 - Grabe and Karpiński 2003 (15th ICPhS): the nuclear contours of Polish declaratives, wh-questions, yes/no questions with and without czy (Table 1).
@@ -22,7 +22,7 @@ In order:
 3. [x] An old/new run of `golden.py`: hr, sr, bs, sl and the hooks identical (68,863 of 68,863); the corpus read in Polish moved in 8,895 of 9,066 texts, all 30,682 Polish renderings at their old length; `cargo test --release --workspace --locked` 369 passed
 4. [x] The listening set (`build/polish-listening/LISTENING.md`, 30 pairs, FLEURS and Lingua Libre recordings, the variants 0.5-2.0) for the maintainer and the Polish tester; not yet listened to by anyone
 5. [x] `lang-pl` pushed, merged into `lang-wip`
-6. [ ] Builds on the devices: only when the maintainer asks (not in this round)
+6. [x] Build 57 (d8ffee9) on the Mac, the iPhone and the S22: see `lang-wip`, items 8 and 9
 7. [ ] I-34, `godz.` after a number: a separate change
 
 Questions:
@@ -70,6 +70,8 @@ The maintainer's request of 2026-12-03: both languages in progress in one build,
 5. [x] Build 55 on the Mac, the iPhone and the S22. The Mac's notarized build 54 is kept in `build/previous-Laprdus-build54.app`; the Mac lists Mateo, Gabriel and Rafael (es_419) from the new extension, and Mateo speaks through `say`. On the S22 the app starts, the crash log is empty and TalkBack's engine is still Laprdus; the instrumented tests were not run, because no Android code changed. Before an Apple build the staged dictionaries must be those of `lang-wip` (`cargo xtask data`): the project names `emoji_pl.json`, and Gradle had taken the folder of `lang-es-419` for up to date. Nobody has listened to the round yet.
 6. [x] The second look at the Spanish report (s, t, k: de511d1, tracking 41709b1) merged (d187b1e) without conflicts, build 56 (b519d34). hr, sr, bs, sl and Polish render as before the merge (69 renderings: Zvonko, Stojan, Mirsad and Orguljaš in all five, Josip in hr, sr and bs); Spanish as on `lang-es-419` (18 renderings). `cargo test --release --workspace --locked` passes (392 tests). "Build and test" by hand for b519d34: all six jobs pass.
 7. [x] Build 56 on the Mac, the iPhone and the S22. The Mac lists Mateo, Gabriel and Rafael (es_419), and Mateo speaks through `say`. On the S22 the app starts, the crash log is empty and TalkBack's engine is still Laprdus; the instrumented tests were not run, because no Android code changed. Nobody has listened to the round yet.
+8. [x] The end of a Polish statement (I-33, 5e43f5f, tracking df24847) merged (8f470e1), build 57 (d8ffee9). Conflicts in `src/common/prosody/mod.rs` (`Utterance` keeps both hooks, `realized_by` and `melody`), `ISSUES.md` and `TODO.md` (both sides kept). Rendered by `golden.py` through the C API libraries: hr, sr, bs, sl (68,863 renderings with the hooks) and Spanish (30,682) as before the merge, Polish as on `lang-pl` (30,682). `cargo test --release --workspace --locked` passes (395 tests). "Build and test" by hand for d8ffee9: all six jobs pass.
+9. [x] Build 57 on the Mac, the iPhone and the S22. The Mac's Janusz (`say`) ends *To jest twój klient.* at 102 Hz (build 56: 83) and *Kiedy wracasz?* falling, at 100 Hz. On the S22 the app starts, the crash log is empty and TalkBack's engine is still Laprdus; the instrumented tests were not run, because no Android code changed. Nobody has listened to the round yet.
 
 ## Polish: the tester's second report (2026-12-02)
 
