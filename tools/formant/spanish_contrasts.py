@@ -93,6 +93,9 @@ EXAMPLES = [
     ("F05", "F", "native", "la capa, una pata, esa tapa, la sala", "unstressed before stressed"),
     ("F06", "F", "native", "Toca la tapa de la caja con cuidado.", "a sentence of k, t, p"),
     ("F07", "F", "native", "casa, taza, papa, saca", "[ka] [t̪a] [pa] [sa]"),
+    ("F08", "F", "native", "sopa, seda, silla, suma", "[s] at the head of a word"),
+    ("F09", "F", "native", "Sus hermanos siempre visitan a sus suegros.", "[s] in a sentence"),
+    ("F10", "F", "native", "taco, tela, tila, toro, tubo", "[t̪] before every vowel"),
     # G. the surrounding system
     ("G01", "G", "system", "niño, guitarra, vergüenza", "[ˈni.ɲo] [ɡi.ˈt̪a.ra] [β̞eɾ.ˈɣ̞wen.sa]"),
     ("G02", "G", "system", "caza, casa", "[ˈka.sa] twice (seseo)"),

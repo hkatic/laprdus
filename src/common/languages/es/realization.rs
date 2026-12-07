@@ -46,12 +46,39 @@ const VOWEL_BEFORE_TAP_VOICELESS_MS: f32 = 22.0;
 /// Libre; section 7 of docs/spanish.md). We had 24 dB and 10 ms, and p's 16 ms
 /// already. Before e and i the same, unmeasured (provisional).
 const K_ASPIRATION: f32 = 0.30;
+/// Before a and o the burst of k lies 15 dB under the vowel, as in ten native
+/// words that begin with ca or co (Lingua Libre; section 7 of
+/// docs/spanish.md); at the row's level it was 2 dB over them. Before e, i and
+/// [w] it has not been measured and keeps the row's level.
+const K_BURST_BEFORE_A_O: f32 = 0.73;
 /// The voice of the vowel after k rises from this share over this long.
 const K_VOWEL_ONSET: f32 = 0.4;
 const K_VOWEL_ONSET_MS: f32 = 14.0;
 
 /// The friction of f over the first 40 % of it, as a share of the rest.
 const F_ONSET_SHARE: f32 = 0.35;
+
+/// The friction of s grows and dies away. In 310 hissing stretches of 168 read
+/// sentences (OpenSLR 72, 73 and 75; Colombian, Peruvian and Venezuelan men)
+/// it rises from 20 to 3 dB under its top in 26 ms and falls in 28; the level
+/// stays within 13 dB of the vowel's where a vowel runs into the s, and dips
+/// to 21 dB under it between the s and the vowel after it. Ours had risen and
+/// fallen in 16 and 14 ms, the hiss at its top from edge to edge, with no dip
+/// before the vowel (13 dB): a block of hiss, heard as too prominent. Now 28
+/// and 28 ms, 15 dB and 22 dB, with the top where it was, and where the
+/// Colombian s has it (section 7 of docs/spanish.md). The shares and steps
+/// (smoothed into a ramp) are ours.
+const S_RISE_SHARE: f32 = 0.3;
+const S_FALL_SHARE: f32 = 0.3;
+/// The friction over the three steps of the rise after a voiced sound. After
+/// a pause or a voiceless consonant the s starts at its top: the native s at
+/// the head of a word is twice as long as ours and 7 dB louder, and a rise on
+/// ours left too little of it (a phoneme recognizer heard seda, silla, suma
+/// with an s half as often). The voice of the vowel going on into the s, as
+/// it does in the recordings, cost the s between vowels as well, and is left
+/// out.
+const S_RISE: [f32; 3] = [0.55, 0.75, 0.9];
+const S_FALL: [f32; 3] = [0.8, 0.45, 0.22];
 
 /// The silence of a voiceless closure nothing stands before: it is not heard,
 /// and the word would only come late.
@@ -271,8 +298,9 @@ impl Realization for Spanish {
                     closure = closure.min(INITIAL_SILENCE_MS);
                 }
                 out.push(Sound { b1: Some(220.0), noise: true, ..Sound::new(ph, Part::Closure, closure) });
+                let k_before_a_o = ph == Ph::EsK && next.is_some_and(|next| matches!(next.ph, Ph::EsA | Ph::EsO));
                 out.push(Sound {
-                    burst: def.af * if coda { 0.6 } else { 1.0 },
+                    burst: def.af * if coda { 0.6 } else { 1.0 } * if k_before_a_o { K_BURST_BEFORE_A_O } else { 1.0 },
                     burst_decay: match ph {
                         Ph::EsK => 9.0,
                         _ if before_pause => 12.0,
@@ -324,6 +352,17 @@ impl Realization for Spanish {
                 let ramp = 0.4 * ms;
                 out.push(Sound { af: F_ONSET_SHARE * def.af, noise: true, ..plain(ramp) });
                 out.push(Sound { af: def.af, noise: true, ..plain(ms - ramp) });
+            }
+
+            PhClass::Fricative if ph == Ph::EsS => {
+                let after_voice = previous.is_some_and(|previous| previous.ph.def().voiced);
+                let rise: &[f32] = if after_voice { &S_RISE } else { &[] };
+                let rise_ms = if after_voice { S_RISE_SHARE * ms } else { 0.0 };
+                let fall_ms = S_FALL_SHARE * ms;
+                let friction = |share: f32, ms: f32| Sound { af: share * def.af, noise: true, ..plain(ms) };
+                out.extend(rise.iter().map(|&share| friction(share, rise_ms / rise.len() as f32)));
+                out.push(friction(1.0, ms - rise_ms - fall_ms));
+                out.extend(S_FALL.iter().map(|&share| friction(share, fall_ms / S_FALL.len() as f32)));
             }
 
             PhClass::Fricative => {

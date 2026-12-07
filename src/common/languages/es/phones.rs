@@ -216,8 +216,13 @@ pub(crate) const fn phone(ph: Ph) -> PhDef {
     // A labial release is a weak click with most of its energy low
     // (provisional).
     const LABIAL: [[f32; 3]; 3] = [[400.0, 600.0, 0.7], [3800.0, 3000.0, 0.0], [6000.0, 3000.0, 0.0]];
-    // A laminal dental release: diffuse, rising (provisional).
-    const DENTAL: [[f32; 3]; 3] = [[3700.0, 1700.0, 0.8], [5800.0, 2200.0, 0.3], [7800.0, 2500.0, 0.0]];
+    // A laminal dental release: diffuse, its energy highest at 5-8 kHz, and
+    // under it at 1.5-3 kHz, 3-5 kHz 8 dB lower, as in the first 6 ms of the
+    // bursts of 15 native words that begin with t (Lingua Libre, three men;
+    // section 7 of docs/spanish.md). Ours had its top at 3.5-3.7 kHz, the
+    // band the ear is sharpest in. The peaks' frequencies and widths are
+    // provisional; d shares them, unmeasured.
+    const DENTAL: [[f32; 3]; 3] = [[2600.0, 1400.0, 0.4], [5400.0, 2000.0, 0.45], [7000.0, 2000.0, 1.0]];
     const VELAR: [[f32; 3]; 3] = [[1900.0, 400.0, 0.0], [3500.0, 1100.0, 0.0], [5500.0, 2000.0, 0.06]];
     match ph {
         // ---- Vowels: F1, F2 Chládková 2011 (Lima); F3 Godínez 1978 (i, e, a)
@@ -239,11 +244,12 @@ pub(crate) const fn phone(ph: Ph) -> PhDef {
         Ph::EsP => noisy(obstruent(Stop, false, [800.0, 2150.0], 0.65, 86.0, 38.0), 0.40, [0.0; 3], LABIAL, 0.16),
         Ph::EsB => noisy(obstruent(Stop, true, [800.0, 2150.0], 0.65, 56.0, 38.0), 0.36, [0.0; 3], LABIAL, 0.14),
         Ph::EsT => {
-            noisy(obstruent(Stop, false, [1600.0, 2650.0], 0.42, 77.0, 42.0), 0.26, [0.3, 0.4, 0.8], DENTAL, 0.05)
+            noisy(obstruent(Stop, false, [1600.0, 2650.0], 0.42, 77.0, 42.0), 0.26, [0.25, 0.3, 0.1], DENTAL, 0.04)
         }
         Ph::EsD => {
-            noisy(obstruent(Stop, true, [1600.0, 2650.0], 0.42, 53.0, 42.0), 0.24, [0.3, 0.4, 0.8], DENTAL, 0.05)
+            noisy(obstruent(Stop, true, [1600.0, 2650.0], 0.42, 53.0, 42.0), 0.24, [0.25, 0.3, 0.1], DENTAL, 0.04)
         }
+        // Before a and o the burst is lower (`segments()` in realization.rs).
         Ph::EsK => {
             noisy(obstruent(Stop, false, [1700.0, 2200.0], 0.45, 81.0, 55.0), 0.75, [1.0, 0.25, 0.1], VELAR, 0.01)
         }

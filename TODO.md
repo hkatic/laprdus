@@ -19,10 +19,19 @@ A Spanish-speaking contributor's report on GitHub issue 1, relayed by the mainta
 7. [x] The melody: peaks and lows measured on 168 read sentences of OpenSLR 72, 73 and 75, the high held until 110 ms before the next accent, a question with a question word ending lower. The voice's median stays (110.8 → 110.5 Hz): 51318c6.
 8. [x] Checks: `cargo test --release --workspace --locked`, the Spanish suites and clippy pass; the NVDA driver test on the Mac has the same four failures with the baseline library as with the new one: 51318c6.
 
+The second look, the same day, at the maintainer's request to make sure that every point of the report is done. Each point was measured again against the native words and the 168 read sentences (`docs/spanish.md`, section 7, "a second look"; `tools/formant/spanish_native.py`):
+
+9. [x] I-32 s: after a voiced sound it rises over 30 % of its length, and it always falls over 30 %, as in the read sentences, with a dip before the vowel after it; its top stays; a phoneme recognizer hears it as often as before: de511d1.
+10. [x] I-32 t: the burst is highest at 5-8 kHz, as in the native words, at the same level: de511d1.
+11. [x] I-32 k: the burst before a and o 2 dB lower, to the native level; the "narrow burst" withdrawn (a measure over 1-10.5 kHz): de511d1.
+12. [x] Measured again and left: p (no clean native measurement), the tap of *gr, br* at rate 1.0, the d of *dr* (the "50 against 30 ms" withdrawn), j and f at the head of a word: de511d1.
+13. [x] Checks: hr, sr, bs and sl render as before (57 renderings); the Spanish unit and audio tests and the workspace tests pass; Whisper over the 168 sentences and a phoneme recognizer on s, t, k: de511d1.
+
 Open:
 - A listener from Panama and one from another region, for rows A to P. Nobody has been contacted.
 - NVDA removes ¿ at the usual punctuation levels, so *Juan ¿cuándo vienes?* is read as a yes/no question (`docs/spanish.md`, section 9). Before any change, look in NVDA at what reaches the driver.
-- The narrow k burst, the length of the d of *dr*, f above 8 kHz, and t and s at the head of a word (not measured).
+- f, s and t above 8 kHz; the burst of d, unmeasured, shares t's.
+- k where no a stands next to it (*coche, cuna, poco, rico*) is heard as t or p by a phoneme recognizer, before this round as now (`docs/spanish.md`, section 9): measure the transitions and the burst against native words; nobody has reported it.
 - The end of a yes/no question varies by region (section 8): no change without listeners.
 
 ## Polish and Spanish in one build: `lang-wip` (2026-12-03)
