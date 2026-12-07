@@ -42,7 +42,7 @@ Testers are named by role only.
   - FLEURS sentences end 2.4 semitones under Janusz's median (-2.7 to -2.2); words said alone fall 5.4-6.6 semitones and end at 100-104 Hz (klient's median 105 Hz); Kiedy wracasz? ends falling (100 Hz, was rising to 127); the exclamation ends at 97 Hz. The same at rate 2.
   - Croatian, Serbian, Bosnian and Slovenian do not change (old/new run of `golden.py` against build 53: 68,207 renderings and the 656 hooks identical). The corpus read in Polish moved in 8,895 of 9,066 texts, 731 of 733 numbers, 885 of 907 names, 1,857 of 2,299 spelled texts; every Polish rendering has its old length.
   - Tests: `a_melody_of_its_own_sets_the_boundary_movements_2026_12_07` (`intonation.rs`), `polish_clauses_carry_the_polish_melody_2026_12_07` (`pl/tests.rs`), `polish_statements_end_as_polish_speakers_end_them_2026_12_07` (`tests/formant.rs`). The measurements, the sources and what was tried and left out are in "The end of a Polish statement and the wh-question" in 4b of `docs/formant.md`.
-- **Fixed in:** see the commit "Polish: the end of a statement and the wh-question (I-33)"
+- **Fixed in:** 5e43f5f
 - **To confirm:** the maintainer and the Polish tester, with the listening set in `build/polish-listening/` (`LISTENING.md`): do statements end naturally and finished, do wh-questions sound natural falling, which of the fall variants 0.5-2.0 sounds most Polish.
 
 ### I-26 Polish: p, b, m, f, w before i were hard

@@ -18,10 +18,10 @@ Sources:
 In order:
 
 1. [x] Measured: the median, range, start and rate of Polish match the native men; the end of statements does not (-5.9 against -2.0 semitones under the median), words said alone fall 9-10 semitones, wh-questions rise (4b of `docs/formant.md`)
-2. [x] `Utterance::melody` and `languages/pl/melody.rs`: the Polish statement fall 1.0, exclamation 1.22, falling wh-questions (a question word alone keeps its rise); the tests; the documents (see the commit "Polish: the end of a statement and the wh-question (I-33)")
+2. [x] `Utterance::melody` and `languages/pl/melody.rs`: the Polish statement fall 1.0, exclamation 1.22, falling wh-questions (a question word alone keeps its rise); the tests; the documents (5e43f5f)
 3. [x] An old/new run of `golden.py`: hr, sr, bs, sl and the hooks identical (68,863 of 68,863); the corpus read in Polish moved in 8,895 of 9,066 texts, all 30,682 Polish renderings at their old length; `cargo test --release --workspace --locked` 369 passed
 4. [x] The listening set (`build/polish-listening/LISTENING.md`, 30 pairs, FLEURS and Lingua Libre recordings, the variants 0.5-2.0) for the maintainer and the Polish tester; not yet listened to by anyone
-5. [ ] `lang-pl` pushed, merged into `lang-wip`
+5. [x] `lang-pl` pushed, merged into `lang-wip`
 6. [ ] Builds on the devices: only when the maintainer asks (not in this round)
 7. [ ] I-34, `godz.` after a number: a separate change
 
