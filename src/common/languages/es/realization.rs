@@ -27,12 +27,31 @@ const TRILL_OPENING_MS: f32 = 14.0;
 /// tracks are averaged over five frames of 2 ms, and a shorter one would not
 /// be left in the sound.
 const CONTACT_FLOOR_MS: f32 = 10.0;
+/// The contact of a tap keeps more at fast rates: at 10 ms the dip of the
+/// cluster tap (gratuito, brazo) had come up from 14 dB to 8 at rate 2.5,
+/// where the l of gloria and blusa lies at 7, and the tap could be heard as
+/// an l (section 7 of docs/spanish.md). Provisional.
+const TAP_CONTACT_FLOOR_MS: f32 = 14.0;
 const OPENING_FLOOR_MS: f32 = 10.0;
 
 /// The vowel between a consonant and the tap (prado, brazo): 31 ms after a
 /// voiced consonant, 22 after a voiceless one (Schmeiser).
 const VOWEL_BEFORE_TAP_VOICED_MS: f32 = 31.0;
 const VOWEL_BEFORE_TAP_VOICELESS_MS: f32 = 22.0;
+
+/// After the release of k the breath is louder and the vowel comes in more
+/// slowly than after p: between the burst and the voice 18 dB under the
+/// vowel, and 15 ms from the onset of the voice to 3 dB under the vowel's top,
+/// in ten native words before a and o (three Latin American men, Lingua
+/// Libre; section 7 of docs/spanish.md). We had 24 dB and 10 ms, and p's 16 ms
+/// already. Before e and i the same, unmeasured (provisional).
+const K_ASPIRATION: f32 = 0.30;
+/// The voice of the vowel after k rises from this share over this long.
+const K_VOWEL_ONSET: f32 = 0.4;
+const K_VOWEL_ONSET_MS: f32 = 14.0;
+
+/// The friction of f over the first 40 % of it, as a share of the rest.
+const F_ONSET_SHARE: f32 = 0.35;
 
 /// The silence of a voiceless closure nothing stands before: it is not heard,
 /// and the word would only come late.
@@ -162,7 +181,16 @@ impl Realization for Spanish {
                     (false, 0) => (0.82, 2.0),
                     (false, _) => (0.85, 1.5),
                 };
-                out.push(Sound { has_target: true, av: def.av * level, tilt, ..plain(ms) });
+                let after_k = previous.is_some_and(|previous| previous.ph == Ph::EsK);
+                let onset = if after_k { at_rate(K_VOWEL_ONSET_MS, 6.0, speed).min(0.4 * ms) } else { 0.0 };
+                if onset > 0.0 {
+                    // The breath of the release goes on while the voice comes
+                    // in, so there is no gap between them.
+                    let av = def.av * level * K_VOWEL_ONSET;
+                    let ah = K_ASPIRATION;
+                    out.push(Sound { has_target: true, av, ah, tilt, av_end: 1.0 / K_VOWEL_ONSET, ..plain(onset) });
+                }
+                out.push(Sound { has_target: true, av: def.av * level, tilt, ..plain(ms - onset) });
             }
 
             PhClass::Glide | PhClass::Liquid => {
@@ -251,7 +279,7 @@ impl Realization for Spanish {
                         Ph::EsT => 5.5,
                         _ => 4.5,
                     },
-                    ah: if ph == Ph::EsK { 0.14 } else { 0.10 },
+                    ah: if ph == Ph::EsK { K_ASPIRATION } else { 0.10 },
                     noise: true,
                     ..Sound::new(ph, Part::Release, release)
                 });
@@ -287,6 +315,17 @@ impl Realization for Spanish {
                 });
             }
 
+            PhClass::Fricative if ph == Ph::EsF => {
+                // The friction of f builds up gradually, as the lip comes to
+                // the teeth: from 20 to 3 dB under its top in 49 ms at the
+                // head of a word (median of 14 words of three Latin American
+                // men, Lingua Libre; section 7 of docs/spanish.md), against
+                // the 2 ms of ch. The share and its level are provisional.
+                let ramp = 0.4 * ms;
+                out.push(Sound { af: F_ONSET_SHARE * def.af, noise: true, ..plain(ramp) });
+                out.push(Sound { af: def.af, noise: true, ..plain(ms - ramp) });
+            }
+
             PhClass::Fricative => {
                 out.push(Sound { af: def.af, ah: def.ah, noise: true, ..plain(ms) });
             }
@@ -304,6 +343,39 @@ impl Realization for Spanish {
             let place = (620.0 + 0.78 * f2).clamp(1100.0, 2300.0);
             [place, if f2 > 1500.0 { place + 450.0 } else { 2250.0 }]
         })
+    }
+
+    /// The sound a velar takes its place from: the vowel or glide it is
+    /// released into (the [w] of cuadro, juego, agua), through an r or l of
+    /// its onset (grupo, clase); the vowel before it where it closes a
+    /// syllable (the g of signo, magnesio, segmento: across the nasal, the
+    /// vowel after it had made [ɣ̞] after o and a a palatal glide, and after i
+    /// a back one). A velar nasal shares the place of the velar after it.
+    /// Coarticulation of a velar with the vowels next to it, not with one
+    /// beyond another consonant: Avelino (the allophones and where they stand);
+    /// that the context of a coda is the vowel before it is our reading
+    /// (provisional).
+    fn context(&self, utt: &Utterance, i: usize) -> Option<usize> {
+        let phones = &utt.phones;
+        let velar = |k: usize| phones.get(k).is_some_and(|p| matches!(p.ph, Ph::EsK | Ph::EsG | Ph::EsGh | Ph::EsX));
+        let nasal = phones.get(i).is_some_and(|p| p.ph == Ph::EsNg);
+        if nasal && velar(i + 1) {
+            return self.context(utt, i + 1);
+        }
+        if !velar(i) && !nasal {
+            return None;
+        }
+        let vocalic = |k: usize| phones.get(k).is_some_and(|p| p.ph.is_spanish_vowel());
+        let liquid = |k: usize| phones.get(k).is_some_and(|p| matches!(p.ph, Ph::EsTap | Ph::EsTrill | Ph::EsL));
+        if vocalic(i + 1) {
+            Some(i + 1)
+        } else if liquid(i + 1) && vocalic(i + 2) {
+            Some(i + 2)
+        } else if i > 0 && vocalic(i - 1) {
+            Some(i - 1)
+        } else {
+            None
+        }
     }
 
     /// The lips open fastest (provisional).
@@ -362,8 +434,13 @@ fn rhotic(phone: &Phone, previous: Option<&Phone>, next: Option<&Phone>, ms: f32
         out.push(release(at_rate(8.0, 4.0, speed), 0.8));
         return;
     }
-    let closed = at_rate(TAP_CONTACT_MS, 0.0, speed).max(CONTACT_FLOOR_MS);
-    if !beside_vowel {
+    let closed = at_rate(TAP_CONTACT_MS, 0.0, speed).max(TAP_CONTACT_FLOOR_MS);
+    // After an approximant the tongue goes on into the contact: d and r are
+    // one short dip in the native hidratar, hidráulico and adrenalina, with
+    // no vowel between them. A vowel there had made the d of midrange a glide
+    // of the i (heard as "mirange"; section 7 of docs/spanish.md).
+    let approximant = previous.is_some_and(|previous| matches!(previous.ph, Ph::EsBh | Ph::EsDh | Ph::EsGh));
+    if !beside_vowel && !approximant {
         let vowel = if is_voiceless(previous) { VOWEL_BEFORE_TAP_VOICELESS_MS } else { VOWEL_BEFORE_TAP_VOICED_MS };
         out.push(vocalic(at_rate(vowel, 12.0, speed), 0.75));
     }

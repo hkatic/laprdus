@@ -6,6 +6,25 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Spanish: the report of 2026-12-07 (I-27 to I-32)
+
+A Spanish-speaking contributor's report on GitHub issue 1, relayed by the maintainer with the order of the work: evidence first, then small independent changes, each measured against native words. Committed on `lang-es-419` and merged into `lang-wip` at the maintainer's request (2026-12-07). The figures are in `docs/spanish.md`, section 7.
+
+1. [x] Evidence: a native reference for every reported example, and the A/B rows of `tools/formant/spanish_contrasts.py` (A to G and the melody P, three voices, rates 1.0 and 1.7): 51318c6.
+2. [x] I-27 f, j, ch: the f row and its slow onset; a velar's place from the glide after it: 51318c6.
+3. [x] I-29 and I-31, the g of *gn*, the k of *cua*: `Realization::context()`, a hook whose default changes nothing. hr, sr, bs and sl were compared old/new: 22 renderings, all the same samples: 51318c6.
+4. [x] I-28 the tap of a cluster at fast rates: a contact floor of 14 ms: 51318c6.
+5. [x] I-30 the d of *dr*: no vowel between an approximant and the tap: 51318c6.
+6. [x] I-32 the hard *ca*: the breath and the rise of the vowel after k: 51318c6.
+7. [x] The melody: peaks and lows measured on 168 read sentences of OpenSLR 72, 73 and 75, the high held until 110 ms before the next accent, a question with a question word ending lower. The voice's median stays (110.8 → 110.5 Hz): 51318c6.
+8. [x] Checks: `cargo test --release --workspace --locked`, the Spanish suites and clippy pass; the NVDA driver test on the Mac has the same four failures with the baseline library as with the new one: 51318c6.
+
+Open:
+- A listener from Panama and one from another region, for rows A to P. Nobody has been contacted.
+- NVDA removes ¿ at the usual punctuation levels, so *Juan ¿cuándo vienes?* is read as a yes/no question (`docs/spanish.md`, section 9). Before any change, look in NVDA at what reaches the driver.
+- The narrow k burst, the length of the d of *dr*, f above 8 kHz, and t and s at the head of a word (not measured).
+- The end of a yes/no question varies by region (section 8): no change without listeners.
+
 ## Polish and Spanish in one build: `lang-wip` (2026-12-03)
 
 The maintainer's request of 2026-12-03: both languages in progress in one build, so that they can be tested without changing branches. The rules are in `CLAUDE.md`, "Branches".

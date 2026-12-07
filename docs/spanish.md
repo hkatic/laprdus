@@ -113,22 +113,23 @@ The rows are in `es/phones.rs`, the segments, durations and levels in `es/realiz
 
 | IPA | Realization | Published or measured | Provisional |
 |-----|-------------|-----------------------|-------------|
-| p t̪ k | closure, burst, voice onset after 15.2, 16.2, 29.7 ms | onset times: Williams 1977, Peru, as Philologia Hispalensis 36/1 (2022), Table 3 gives them | loci, burst spectra |
+| p t̪ k | closure, burst, voice onset after 15.2, 16.2, 29.7 ms; after k louder breath, which goes on while the voice of the vowel rises over 14 ms | onset times: Williams 1977, Peru, as Philologia Hispalensis 36/1 (2022), Table 3 gives them; the breath and the rise after k: section 7 | loci, burst spectra, the rise before e and i |
 | b d̪ ɡ | voiced closure and release; at the head of a phrase 65, 84, 73 ms of voicing before the release | voicing lead: Avelino | loci, levels |
-| β̞ ð̞ ɣ̞ | continuants without closure or burst, deeper before a stressed vowel | no closure, no burst: Avelino | levels, formants; the velar takes its place from the vowel |
+| β̞ ð̞ ɣ̞ | continuants without closure or burst, deeper before a stressed vowel | no closure, no burst: Avelino | levels, formants |
+| k ɡ ɣ̞ x ŋ | the place of a velar follows the vowel or glide it is released into (also through r or l), or the vowel before it where it closes a syllable (*signo, magnesio*) | coarticulation with the vowels next to it: Avelino; the native g after i and o: section 7 | that a coda takes the vowel before it |
 | ʝ | continuant with a trace of friction | level: Colombia | spectrum |
 | ɟʝ | voiced affricate | closure and friction: Pineda | spectrum |
 | tʃ | closure 50, friction 65 ms | durations: Pineda; level and centre: Colombia | peaks |
-| f | | | spectrum, level |
+| f | friction from about 5 to 8 kHz, none through the formants, 24 dB under the vowel; it grows over its first 40 % | level, spectrum and the slow onset: section 7; no friction through the formants: Klatt 1980, II F (the transfer function of [f] has no prominent resonant peaks, so it takes the bypass) | the peaks, the share of the onset |
 | s | laminal, centre 5.7 kHz | level and centre: Colombia | peaks |
-| x | friction through the vowel's own formants | [x]: Avelino | level, spectrum |
+| x | friction through the formants of the vowel or glide after it (low before [w]: *juego*) | [x]: Avelino | level, spectrum |
 | m ɱ n̪ n nʲ ŋ ɲ | murmur | places: Avelino; tilt: Colombia | murmurs, loci |
 | l | clear | level: Colombia | formants |
-| ɾ | one contact of 22 ms | 20-30 ms, one occlusion: Avelino; level of the contact: Colombia | opening formants |
+| ɾ | one contact of 22 ms, 14 at the least | 20-30 ms, one occlusion: Avelino; level of the contact: Colombia; the floor: section 7 | opening formants, the floor |
 | r | two or three contacts of 16 ms | 77 ms in all: Pineda; level of the contacts: Colombia | number and length of the openings |
-| Cɾ | a vowel of 31 ms after a voiced consonant, 22 after a voiceless one | Schmeiser 2020 | |
+| Cɾ | a vowel of 31 ms after a voiced consonant, 22 after a voiceless one; none after an approximant (*madre, midrange*) | Schmeiser 2020; none after an approximant: section 7 | |
 
-**pero and perro at speed.** The tap has one contact at every rate, the trill two or three. No contact or opening is shorter than 10 ms, and what the trill takes beyond its share comes from the vowels beside it, so the tempo holds.
+**pero and perro at speed.** The tap has one contact at every rate, the trill two or three. The contact of the tap is never shorter than 14 ms, so that at fast rates a tap in a cluster does not flatten into an l (section 7); no other contact or opening is shorter than 10 ms, and what the trill takes beyond its share comes from the vowels beside it, so the tempo holds.
 
 **Vowels of two words in contact** (*de España, la abuela*) keep their quality and lose a quarter of their time, two equal ones almost half (provisional). They are not merged into one syllable.
 
@@ -144,15 +145,17 @@ The melody (`es/prosody.rs`) is drawn in semitones around the voice's own pitch;
 
 | Clause | Shape | Source |
 |--------|-------|--------|
-| Statement | rising accents, the peak after the stressed syllable, each lower than the one before; low fall at the end | Hualde & Prieto 2015 (L+>H*, L* L%); rise of 170-203 ms, downstep 0.78-0.89, last 76-80 Hz: Prieto & Shih 1995, Mexico City |
+| Statement | rising accents, the peak after the stressed syllable, each lower than the one before; the high held until 110 ms before the next accent, then down to its low; low fall at the end | Hualde & Prieto 2015 (L+>H*, L* L%); rise of 170-203 ms, downstep 0.78-0.89, last 76-80 Hz: Prieto & Shih 1995, Mexico City; the heights of peaks and lows and the held high: section 7 |
 | Yes/no question | low last accent, then a rise of about 5 semitones | Mendoza, *Borealis* 12(1), Table 3 |
-| Question with a question word | high on the word, then down | the same |
+| Question with a question word | high on the word, then down to 3.6 semitones under the voice's pitch | the same; the end: section 7 |
 | Exclamation | wider, the last accent rises before it falls | heights provisional |
 | Comma | the voice stays up | heights provisional |
 
 *¿* and *¡* are not spoken in running text. They tell where the question or exclamation begins, also inside a clause and across a comma.
 
-Measured on Zvonko (Praat): a statement ends at 82 Hz; a yes/no question is low and then rises to 142 Hz; a question with a question word begins high and ends near 110 Hz.
+Measured on Mateo (2026-12-07, autocorrelation): *Viene mañana.* begins at 104 Hz, peaks at 145 and ends at 83; *¿Viene mañana?* rises to 143; *¿Cuándo viene mañana?* begins at 125 and ends at 92; *¡Viene mañana!* peaks at 158. Before the heights were measured (d9b0691) the peaks were 135, 142 and 149 Hz and the question with a question word ended at 103; the beginnings and the statement's end are the same.
+
+The heights are semitones around the voice's own pitch, so the voice keeps its pitch: over the 168 sentences of section 7 Mateo's median is 110.5 Hz, against 110.8 before.
 
 ## 6. Reading numbers, dates, signs and letters
 
@@ -235,6 +238,64 @@ Left as they are: the dips of the approximants (the alignment makes them shallow
 
 **Phonemes against eSpeak NG es-419** (an independent check, not ground truth): of the 3,544 distinct words of the Colombian sentence list, 29 have other phonemes and 12 another count of syllables after the stress, after folding the allophones. They are loanwords and names (*Facebook, Google, sushi, Hawái*), *exacto* and *Texas*, where ours follows DPD, and words such as *barrio*, where only the count of the diphthong differs.
 
+### The report of 2026-12-07: isolated words
+
+A contributor on GitHub issue 1 heard *f* as *ch* and as *j* (*fecha, frases, oficial*), *j* as *f* (*juego*), *gr* as *gl* (*gratuito*), the *g* of *gn* lost (*rognes*), the *d* of *dr* lost (*midrange*), *cua* as *coa* (*cuadro*) and a hard *ca* (`ISSUES.md`, I-27 to I-32). Each was measured against native words before anything changed.
+
+- **References.** Lingua Libre (CC BY-SA 4.0): the Spanish words of three men, from Venezuela, Bogotá and Lima, 9 to 15 words for each feature. The figures come from the MP3 copies Wikimedia Commons makes (144 kbps), because the original files were refused by rate limiting. Nothing of them is in the repository.
+- **What they are.** Careful isolated words: a stop where running speech has an approximant (the *d* of *cátedra*), and the *j* of these speakers is the regional [h] (section 8), so *j* was not tuned to them.
+- **Ours.** Mateo at rate 1.0, the same words or words of the same shape, measured with the same scripts. The baseline is d9b0691.
+
+| | Native | d9b0691 | Now |
+|--|--|--|--|
+| f at the head of a word: level re the vowel | −23.5 dB | −19.0 | −23.9 |
+| f: centre (1-10.5 kHz), peak | 7045, 9475 Hz | 4174, 3187 | 5339, 6632 |
+| f: from 20 to 3 dB under its top | 49 ms | 12 | 44 |
+| ch: level, centre, rise | −1.5 dB, 5397 Hz, 15 ms | −7.5, 4539, 2 | not changed |
+| x before [we] (*juego, juez*): peak | | 3273-3359 Hz, the colour of the e across the w | 775, as in *jota* |
+| g after i (*digno, maligno*): F2 | 2050-2240 Hz | 1341-1361 (*signo, digno*) | 2304 |
+| g after o (*dogmático*): F2 | 930-1200 Hz | 1638 (*dogma*), 2129 (*rognes*) | 1325, 1357 |
+| k + [w] (*cuadra, cuajo, cuenta*): F2 8 ms into the voice | 727-1006 Hz, median 961, under *co-* (about 1000-1050) | 1099-1368, over *co-* | 960-1033, under *co-* (979-1061) |
+| tap of *gr, br*: depth of its dip | 13.1 dB | 14.2 | 13.5 |
+| the same at rate 2.5 (the l of *gl, bl*) | | 8.4 (7.0) | 10.3 (6.9) |
+| l of *gl, bl, pl*: depth | 7.4 dB | 8.2 | 8.4 |
+| the vowel before the tap of *gr, br*: F1 over the F1 of the vowel after | about 0.8 | 0.78 | 0.79 |
+| d and tap after a vowel (*hidratar, hidráulico*) | one dip of 16-18 dB, about 30 ms | in *midrange* a glide of 47 ms at −9 to −13 dB, a vowel back at −7, the tap at −17 | one dip, down to −19 |
+| k before a, o: voice onset time | 31 ms | 30 | 34 |
+| k: burst re the vowel | −17.2 dB | −16.2 | −14.8 |
+| k: between burst and voice | −18.1 dB | −24.1 | −20.2 |
+| k: the vowel 10 ms into the voice; to 3 dB under its top | −10.3 dB; 15 ms | −6.3; 10 | −11.1; 13 |
+| k: burst centre | 4196 Hz | 1623 | 1624, not changed |
+| p: burst re the vowel; the vowel to 3 dB under its top | −11.3 dB; 16 ms | −21.4; 16 | not changed |
+
+- **f.** All friction goes through the 8 kHz low-pass of every voice (`FRICATION_CUTOFF`), so the native energy above 8 kHz cannot be had without changing the other languages. The peak lies under that cutoff instead.
+- **Tried and taken back.**
+  - The vowel before a cluster tap was given the colour of the vowel after it. F1 then reached 0.90-0.95 of that vowel's, against the native 0.8: the baseline had been right.
+  - A slower opening of F1 after k changed nothing in the level.
+- **Not borne out.**
+  - The tap between vowels is not too shallow: −11.7 dB, Colombia −8.9 (the first table).
+  - The s is not too loud: −8.5 dB above 2.5 kHz, Colombia −8.2.
+  - The bursts of p are weaker than the native ones, not stronger.
+- **Not measured.** t and s at the head of a word: their recordings had not arrived.
+
+### Melody, 168 read sentences (2026-12-07)
+
+OpenSLR 72, 73 and 75 (read Colombian, Peruvian and Venezuelan Spanish, men; Guevara-Rukoz et al. 2020; CC BY-SA 4.0): 72 statements, 48 yes/no questions and 48 questions with a question word. They were chosen by their punctuation and first word, so a few in the second group have a question word inside. Mateo read each at the speaker's rate. Pitch by autocorrelation, in semitones around each recording's median, smoothed by a running median of 60 ms. Medians over the sentences:
+
+| | Native | d9b0691 | Now |
+|--|--|--|--|
+| 95th and 5th percentile | 4.4, −4.1 | 3.1, −1.7 | 4.0, −2.5 |
+| Highest point in the first 60 % | 5.2 | 3.6 | 4.6 |
+| Lowest point between 10 and 80 % | −3.7 | −1.4 | −2.3 |
+| Mean step every 125 ms | 1.30 | 0.63 | 0.84 |
+| End of a statement, a yes/no question, a question word | −4.6, −2.7, −3.7 | −4.2, 3.3, −1.3 | −4.0, 2.8, −2.7 |
+| Median pitch | 125.5 Hz (the speakers) | 110.8 Hz | 110.5 Hz |
+
+- The lows, the peaks and the end of a question with a question word are alike in the three regions: lows of −3.2 to −4.2 in each, ends of −3.0 to −4.2. The end of a yes/no question is not (section 8).
+- In the native sentences the high stays until the syllable before the next stressed one, and falls there (*Los cabecillas de la banda*: 4.0, 4.2, 4.6, then −1.9). Ours had fallen slowly from the peak to the next low, so the lows were never deep.
+- Deeper lows alone took the median from 110.8 to 105.8 Hz. With the held high it stays where it was.
+- Ours is still narrower than the native reading. These are read isolated sentences of volunteers, not running speech; only listeners can say whether more is better.
+
 ## 8. Regional differences
 
 Logged, not averaged in. Each is a question for listeners. "Not sourced" is what is commonly said of the area and was not looked up in a study: it must not become a rule before it is.
@@ -249,7 +310,7 @@ Logged, not averaged in. Each is a question for listeners. "Not sourced" is what
 | n before a pause | [n] | [ŋ] in the Caribbean and Panama | not sourced |
 | y | [ʝ] | [ʒ], [ʃ] on the Río de la Plata | not sourced |
 | ch | [tʃ] | [ʃ] in parts of Panama and northern Mexico | not sourced |
-| Yes/no question | rises (Mexico) | may fall in the Caribbean | not sourced |
+| Yes/no question | rises (Mexico) | the read sentences of section 7 end 0.8 semitones over the speaker's median in Colombia, 1.8 in Peru and 5.7 under in Venezuela (ours 3.3 over); said to fall in the Caribbean | Mendoza; section 7, a hint and no rule |
 | `$` | *pesos* | *dólares* where the dollar is the currency | not sourced |
 | # | *numeral* | *gato, almohadilla* | not sourced |
 
@@ -270,8 +331,17 @@ Logged, not averaged in. Each is a question for listeners. "Not sourced" is what
 - The sample sentences in the apps need a native speaker's review.
 - No Spanish interface and no Spanish manual.
 - The emoji dictionaries of Croatian (`data/hr/emoji.json`) and Slovenian are also from CLDR and carry no licence notice. That is older than Spanish and was left alone.
+- **¿ and ¡ in NVDA.** NVDA's Spanish symbol table (`symbols.dic` of `es`) speaks ¿ and ¡ at the level "all" and keeps them at no other level, so at the usual levels NVDA removes them before the driver sees the text. *Juan ¿cuándo vienes?* then arrives as *Juan cuándo vienes?* and is read as a yes/no question, since the question word is not the first stressed word of the clause. Read from the table, not seen in NVDA. A carrier like the one the add-on uses for the Slovenian period would need a test in NVDA first.
+- After the report of 2026-12-07 (section 7):
+  - The k burst is narrow, with its centre at 1.6 kHz against the native 4.2.
+  - The d of *dr* lasts about 50 ms, where the native one lasts about 30.
+  - The melody is still narrower than the native reading.
+  - f has nothing above 8 kHz.
+  - t and s at the head of a word are not measured.
 
 ## 10. Listening set
+
+`tools/formant/spanish_contrasts.py` renders the examples of the report of 2026-12-07 with their controls (A f, j, ch; B tap and l; C g before a nasal; D d before the tap; E the glide of *cua*; F ca, pa, ta, sa; G the rest of the system; P the melody, with *Juan ¿cuándo vienes?* and *Juan cuándo vienes?*) in two builds, the three voices and two rates, and writes plain-text rows: what was expected, what the listener heard in A and in B, which is preferred. A and B are in random order; the key is a separate file.
 
 `tools/formant/spanish_listening.py` renders every row in the three voices to `build/spanish-listening/` (ignored by git), the rows marked 2x at twice the rate too. They are meant for native listeners from Panama and at least one other region of Latin America. Ask each for the country, whether every word was understood at the first hearing, and what sounded foreign or wrong (pronunciation, intelligibility, rhythm). Log the answers by region.
 
@@ -310,6 +380,7 @@ Logged, not averaged in. Each is a question for listeners. "Not sourced" is what
 - L. Williams 1977, through *Philologia Hispalensis* 36/1 (2022), Table 3.
 - B. Schmeiser 2020 (the vowel between a consonant and the tap).
 - J. I. Hualde, P. Prieto, "Intonational variation in Spanish", 2015; P. Prieto, C. Shih 1995; Mendoza, *Borealis* 12(1), Table 3.
+- D. H. Klatt, "Software for a cascade/parallel formant synthesizer", *JASA* 67(3), 1980, section II F: [f, v, θ, ð, p, b] have no prominent resonant peaks and take the bypass path.
 - Microsoft, MS-LCID, Appendix A.
 
 **Data in the repository**
@@ -318,7 +389,7 @@ Logged, not averaged in. Each is a question for listeners. "Not sourced" is what
 |------|------|---------|
 | `data/es/emoji.json` | Unicode CLDR annotations, es_419 and es | Unicode License V3; the notice is in the file |
 
-**Used outside the repository:** OpenSLR 72 (CC BY-SA 4.0; figures only), eSpeak NG (GPLv3; run as a program to compare, no code or tables taken), Whisper "small" (run as a recognizer).
+**Used outside the repository:** OpenSLR 72, 73 and 75 (CC BY-SA 4.0; figures only), the Spanish words of Lingua Libre on Wikimedia Commons (CC BY-SA 4.0; figures only), eSpeak NG (GPLv3; run as a program to compare, no code or tables taken), Whisper "small" (run as a recognizer).
 
 ## 12. Tools and tests
 
@@ -327,6 +398,7 @@ cargo run --release --example spanish_phones -- "¿Cómo está Rafael?"   # IPA,
 cargo test --release --lib es::                                        # the front end and the numbers
 cargo test --release --test formant spanish                            # audio
 python tools/formant/spanish_listening.py                              # the listening set
+python tools/formant/spanish_contrasts.py render OUT old=DIR new=DIR   # the rows of the report of 2026-12-07, two builds
 python tools/formant/spanish_corpus.py align CORPUS OUT                # section 7
 python tools/formant/spanish_emoji.py                                  # data/es/emoji.json
 ```

@@ -288,12 +288,17 @@ pub(crate) const fn phone(ph: Ph) -> PhDef {
         ),
 
         // ---- Fricatives. Durations Pineda; spectra and levels provisional.
+        // f: no friction through the formants, whose transfer function has no
+        // prominent resonant peaks (Klatt 1980, II F); the peaks under the 8 kHz
+        // cutoff of the friction and the level, 24 dB under the vowel, after
+        // native words (Lingua Libre; docs/spanish.md, section 7). The peaks'
+        // frequencies and widths are provisional.
         Ph::EsF => noisy(
             obstruent(Fricative, false, [1050.0, 2250.0], 0.70, 88.0, 36.0),
-            0.085,
-            [0.3, 0.4, 0.5],
-            [[2300.0, 2500.0, 0.6], [4600.0, 3000.0, 1.0], [7200.0, 3000.0, 0.4]],
-            0.10,
+            0.065,
+            [0.0; 3],
+            [[1900.0, 2200.0, 0.5], [7100.0, 1800.0, 1.0], [7950.0, 1200.0, 0.3]],
+            0.06,
         ),
         // s: laminal, the s of most of Latin America (seseo; RAE/ASALE, DPD,
         // "seseo"). Level and centre of the friction Colombia (-8 dB, 5.7 kHz).

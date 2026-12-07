@@ -106,6 +106,14 @@ pub trait Realization: Sync {
     /// that vowel's own F1 to F3; `None` for the loci of the phone's row.
     fn place(&self, ph: Ph, vowel: Option<[f32; 3]>) -> Option<[f32; 2]>;
 
+    /// The phone whose sound colours consonant `i` (its place and the
+    /// formants it moves to), where that is not the nearest full vowel after
+    /// it: a glide it is released into, or the vowel before a consonant that
+    /// closes a syllable. `None` keeps the nearest full vowel.
+    fn context(&self, _utt: &Utterance, _i: usize) -> Option<usize> {
+        None
+    }
+
     /// After the release of a stop: how far F1 is open at the edge, and the ms
     /// it takes for the rest.
     fn opening(&self, ph: Ph) -> (f32, f32);
