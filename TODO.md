@@ -21,11 +21,11 @@ A Spanish-speaking contributor's report on GitHub issue 1, relayed by the mainta
 
 The second look, the same day, at the maintainer's request to make sure that every point of the report is done. Each point was measured again against the native words and the 168 read sentences (`docs/spanish.md`, section 7, "a second look"; `tools/formant/spanish_native.py`):
 
-9. [x] I-32 s: after a voiced sound it rises over 30 % of its length, and it always falls over 30 %, as in the read sentences, with a dip before the vowel after it; its top stays; a phoneme recognizer hears it as often as before: this commit.
-10. [x] I-32 t: the burst is highest at 5-8 kHz, as in the native words, at the same level: this commit.
-11. [x] I-32 k: the burst before a and o 2 dB lower, to the native level; the "narrow burst" withdrawn (a measure over 1-10.5 kHz): this commit.
-12. [x] Measured again and left: p (no clean native measurement), the tap of *gr, br* at rate 1.0, the d of *dr* (the "50 against 30 ms" withdrawn), j and f at the head of a word: this commit.
-13. [x] Checks: hr, sr, bs and sl render as before (57 renderings); the Spanish unit and audio tests and the workspace tests pass; Whisper over the 168 sentences and a phoneme recognizer on s, t, k: this commit.
+9. [x] I-32 s: after a voiced sound it rises over 30 % of its length, and it always falls over 30 %, as in the read sentences, with a dip before the vowel after it; its top stays; a phoneme recognizer hears it as often as before: de511d1.
+10. [x] I-32 t: the burst is highest at 5-8 kHz, as in the native words, at the same level: de511d1.
+11. [x] I-32 k: the burst before a and o 2 dB lower, to the native level; the "narrow burst" withdrawn (a measure over 1-10.5 kHz): de511d1.
+12. [x] Measured again and left: p (no clean native measurement), the tap of *gr, br* at rate 1.0, the d of *dr* (the "50 against 30 ms" withdrawn), j and f at the head of a word: de511d1.
+13. [x] Checks: hr, sr, bs and sl render as before (57 renderings); the Spanish unit and audio tests and the workspace tests pass; Whisper over the 168 sentences and a phoneme recognizer on s, t, k: de511d1.
 
 Open:
 - A listener from Panama and one from another region, for rows A to P. Nobody has been contacted.

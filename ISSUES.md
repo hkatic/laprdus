@@ -78,7 +78,7 @@ The six Spanish entries below come from one report and were mended together, eac
   - The burst of k before a and o is 15.4 dB under the vowel (native 15.7); before e, i and [w], unmeasured, it stays.
   - The k burst was not narrow after all: measured over 0.5-8 kHz, the band of the engine's friction, the native ones lie under 1.5 kHz as ours do.
   - p is not changed: its native bursts could not be measured cleanly.
-- **Fixed in:** 51318c6; s, t and k in the second look, this commit
+- **Fixed in:** 51318c6; s, t and k in the second look, de511d1
 - **To confirm:** rows F01-F10.
 
 ### I-24 Slovenian: the l was the dark Croatian one
