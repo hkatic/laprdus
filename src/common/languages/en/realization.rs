@@ -648,16 +648,49 @@ impl Realization for English {
                     f: Some(f),
                     ..Sound::new(ph, Part::Plain, ms)
                 };
-                match vowel.end {
-                    // A vowel that moves: its two ends, each half of its
-                    // time. The sources measured them at a fifth or a quarter
-                    // and at three quarters or four fifths of the vowel, and
-                    // that is where two halves reach their own formants
-                    Some(end) => {
+                match (vowel.end, acoustics::steady_ends(ph, ms)) {
+                    // A diphthong: its steady start, the glide, a line from
+                    // the one end to the other, and its steady end (G68).
+                    // The two parts of the glide have no target of their
+                    // own: the builder draws a line through each, and they
+                    // meet half way. A steady end too short to be one is the
+                    // end of the glide
+                    (Some(end), Some((steady_start, steady_end))) => {
+                        let apart = steady_end >= 15.0 / speed.max(1.0);
+                        let steady_end = if apart { steady_end } else { 0.0 };
+                        let glide = ms - steady_start - steady_end;
+                        // Before a pause the builder fades the second half of
+                        // the last part, which here is a few milliseconds:
+                        // the parts before it fade as one vowel would, from
+                        // its middle on
+                        let fade = self.levels().final_fade;
+                        let level = |at: f32| {
+                            if next.is_none() { 1.0 - fade * (2.0 * at / ms - 1.0).clamp(0.0, 1.0) } else { 1.0 }
+                        };
+                        let mut from = 0.0;
+                        let mut push = |time: f32, f: [f32; 3], has_target: bool, last: bool| {
+                            let here = level(from);
+                            let then = if last { here } else { level(from + time) };
+                            out.push(Sound { has_target, av: av * here, av_end: then / here, ..part(time, f) });
+                            from += time;
+                        };
+                        push(steady_start, vowel.start, true, false);
+                        push(glide / 2.0, vowel.start, false, false);
+                        push(glide / 2.0, end, false, !apart);
+                        if apart {
+                            push(steady_end, end, true, true);
+                        }
+                    }
+                    // Another vowel that moves: its two ends, each half of
+                    // its time. The sources measured them at a fifth or a
+                    // quarter and at three quarters or four fifths of the
+                    // vowel, and that is where two halves reach their own
+                    // formants
+                    (Some(end), None) => {
                         out.push(part(ms / 2.0, vowel.start));
                         out.push(part(ms / 2.0, end));
                     }
-                    None => out.push(part(ms, vowel.start)),
+                    (None, _) => out.push(part(ms, vowel.start)),
                 }
             }
 

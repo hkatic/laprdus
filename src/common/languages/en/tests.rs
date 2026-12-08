@@ -7,8 +7,9 @@
 //! how the audio sounds: that is for listeners.
 
 use super::accent::Accent;
-use super::{frontend, phones_of};
+use super::{frontend, phones, phones_of, realization};
 use crate::formant::phones::Ph;
+use crate::formant::realization::{Part, Realization, Sound};
 use crate::language::Language;
 use crate::languages::Frontend;
 use crate::prosody::ClauseKind;
@@ -559,4 +560,150 @@ fn the_verification_tables_are_what_the_engine_says() {
         }
     }
     assert!(wrong.is_empty(), "{} rows, the first: {:#?}", wrong.len(), &wrong[..wrong.len().min(8)]);
+}
+
+// ---------------------------------------------------------------------------
+// The sounds: what the realization hands the builder for a word. The numbers
+// are those of `realization.rs`, `phones.rs` and `acoustics.rs`, where their
+// sources are named; these tests check that a word gets them. They say
+// nothing of how it sounds.
+// ---------------------------------------------------------------------------
+
+/// The sounds of every phone of a text at a rate.
+fn sounds(text: &str, accent: Accent, speed: f32) -> Vec<Vec<Sound>> {
+    let own = match accent {
+        Accent::Us => &realization::US,
+        Accent::Gb => &realization::GB,
+        Accent::Au => &realization::AU,
+    };
+    let utt = frontend::process(&chars(text), Punctuation::Period, accent, None);
+    let ms = own.durations(&utt, speed);
+    (0..utt.phones.len())
+        .map(|i| {
+            let mut out = Vec::new();
+            own.segments(&utt, i, ms[i], speed, &mut out);
+            assert!(out.iter().all(|sound| sound.ms > 0.0), "{text}: a sound of no time in {:?}", utt.phones[i].ph);
+            out
+        })
+        .collect()
+}
+
+fn time(sounds: &[Sound]) -> f32 {
+    sounds.iter().map(|sound| sound.ms).sum()
+}
+
+/// The time from the release of the stop that begins a text to the voice.
+fn voice_onset_of(text: &str, accent: Accent, speed: f32) -> f32 {
+    let all = sounds(text, accent, speed);
+    let stop = all.iter().find(|phone| phone[0].part == Part::Closure).expect("a stop");
+    stop.iter().filter(|sound| sound.part != Part::Closure).map(|sound| sound.ms).sum()
+}
+
+#[test]
+fn p_t_and_k_have_their_breath_and_lose_it_after_s() {
+    let near = |text: &str, accent: Accent, ms: f32| {
+        let has = voice_onset_of(text, accent, 1.0);
+        assert!((has - ms).abs() < 1.0, "{text}: {has:.1} ms to the voice, not {ms:.1}");
+    };
+    // Before a stressed vowel (LA67; MI19 scaled)
+    near("pie", Accent::Us, 35.0);
+    near("tie", Accent::Us, 48.0);
+    near("key", Accent::Us, 55.0);
+    near("tie", Accent::Au, 54.0);
+    near("buy", Accent::Us, 10.0);
+    near("guy", Accent::Us, 20.0);
+    // After s, and before r, l and w (K73b Table VII-1)
+    near("spy", Accent::Us, 35.0 * 11.0 / 47.0);
+    near("sky", Accent::Us, 55.0 * 30.0 / 70.0);
+    near("try", Accent::Us, 48.0 * 93.0 / 64.0);
+    near("play", Accent::Us, 35.0 * 61.0 / 47.0);
+    near("queen", Accent::Us, 55.0 * 93.0 / 70.0);
+    near("dry", Accent::Us, 10.0 * 23.0 / 14.0);
+    // The r after t keeps a little of its voice (K73a Table XIX-3)
+    let tree = sounds("tree", Accent::Us, 1.0);
+    assert!((time(&tree[1]) - 27.0).abs() < 1.0, "the r of tree: {:.1} ms", time(&tree[1]));
+    // The breath of a faster voice shortens by the root of the rate
+    let fast = voice_onset_of("tie", Accent::Us, 3.0);
+    assert!((fast - 48.0 / 3.0f32.sqrt()).abs() < 1.0, "tie at three times the rate: {fast:.1} ms");
+}
+
+#[test]
+fn a_vowel_is_shorter_before_p_t_k_than_before_b_d_g() {
+    for accent in [Accent::Us, Accent::Gb, Accent::Au] {
+        for (short, long) in [("seat", "seed"), ("back", "bag"), ("rope", "robe")] {
+            let vowel = |text: &str| time(&sounds(text, accent, 1.0)[1]);
+            let (short_ms, long_ms) = (vowel(short), vowel(long));
+            assert!(short_ms < 0.8 * long_ms, "{accent:?}: {short} {short_ms:.0} ms, {long} {long_ms:.0} ms");
+        }
+    }
+}
+
+#[test]
+fn m_n_and_ng_differ_in_the_antiresonance_of_their_murmur() {
+    for accent in [Accent::Us, Accent::Gb, Accent::Au] {
+        let zero = |text: &str| sounds(text, accent, 1.0).last().expect("phones")[0].zero.map(|zero| zero[0]);
+        assert_eq!(zero("sum"), Some(1000.0), "{accent:?}");
+        assert_eq!(zero("sun"), Some(1700.0), "{accent:?}");
+        assert_eq!(zero("sung"), None, "{accent:?}");
+    }
+}
+
+#[test]
+fn the_burst_of_k_and_g_follows_the_vowel() {
+    let burst = |text: &str| {
+        let all = sounds(text, Accent::Us, 1.0);
+        let release = all[0].iter().find(|sound| sound.part == Part::Release).copied().expect("a release");
+        release.spectrum
+    };
+    // Before a front vowel the row's burst, before the others the one at
+    // the second formant (K80 p. 987; Z76 p. 119)
+    assert_eq!(burst("key"), None);
+    assert_eq!(burst("gate"), None);
+    assert_eq!(burst("call"), Some(phones::VELAR_BACK_BURST));
+    assert_eq!(burst("goose"), Some(phones::VELAR_BACK_BURST));
+    assert_eq!(burst("tea"), None);
+    // ... and so does where the second formant sets out (F94)
+    assert!(phones::velar_onset(997.0) < 1400.0 && phones::velar_onset(2322.0) > 2250.0);
+}
+
+#[test]
+fn a_diphthong_glides_between_two_steady_ends() {
+    for accent in [Accent::Us, Accent::Gb, Accent::Au] {
+        for text in ["time", "town", "boys", "make", "home"] {
+            let vowel = &sounds(text, accent, 1.0)[1];
+            assert!(vowel.len() >= 3, "{accent:?} {text}: {} parts", vowel.len());
+            assert!(vowel[0].has_target && !vowel[1].has_target && !vowel[2].has_target, "{accent:?} {text}");
+            // The glide has two fifths of the longest vowel there is, the
+            // one of "boys" alone, and most of FACE and GOAT
+            let glide = vowel[1].ms + vowel[2].ms;
+            let least = if matches!(text, "make" | "home") { 0.6 } else { 0.4 };
+            assert!(glide > least * time(vowel), "{accent:?} {text}: the glide is {glide:.0} of {:.0} ms", time(vowel));
+            assert_ne!(vowel[1].f, vowel[2].f, "{accent:?} {text}");
+        }
+    }
+    // PRICE and CHOICE begin with a steady stretch, FACE and GOAT all but
+    // without one (G68 Table I)
+    let start = |text: &str| {
+        let vowel = &sounds(text, Accent::Us, 1.0)[1];
+        vowel[0].ms / time(vowel)
+    };
+    assert!(start("time") > 0.2 && start("boys") > 0.25, "{:.2} {:.2}", start("time"), start("boys"));
+    assert!(start("make") < 0.16 && start("home") < 0.16, "{:.2} {:.2}", start("make"), start("home"));
+    // Before a pause the vowel fades from its middle on, as one sound would
+    let last = &sounds("my", Accent::Us, 1.0)[1];
+    assert!(last[0].av > last[last.len() - 1].av, "my: {:?}", last.iter().map(|sound| sound.av).collect::<Vec<_>>());
+}
+
+#[test]
+fn every_sound_keeps_some_time_at_the_fastest_rates() {
+    for accent in [Accent::Us, Accent::Gb, Accent::Au] {
+        for speed in [2.0f32, 3.0, 4.0] {
+            for text in ["The quick brown fox jumps over the lazy dog.", "Strengths and sixths, twelfths, rhythms."] {
+                for phone in sounds(text, accent, speed) {
+                    let ms = time(&phone);
+                    assert!(ms >= 4.0, "{accent:?} x{speed} {text}: {:?} has {ms:.1} ms", phone[0].ph);
+                }
+            }
+        }
+    }
 }

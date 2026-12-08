@@ -6123,6 +6123,34 @@ fn english_speaker(code: &str, speed: f32) -> Speaker {
 }
 
 #[test]
+fn english_m_and_n_are_told_apart_by_their_murmur() {
+    // The murmur of m has its antiresonance near 1 kHz and a pole at 1360 Hz
+    // above it, that of n has it at 1700 Hz (Fujimura's analysis; the values
+    // and their pages are in `src/common/languages/en/phones.rs`): between
+    // 1.2 and 2 kHz m keeps what n loses. Measured on the last 90 ms of a
+    // word, which a final m or n fills. It says nothing of whether a
+    // listener tells them apart.
+    let mut checks = Failures::new();
+    for code in ENGLISH {
+        let mut speaker = english_speaker(code, 1.0);
+        let mut upper = |text: &str| {
+            let audio = speaker.say(text);
+            let peak = audio.iter().map(|&x| i32::from(x).abs()).max().unwrap_or(0);
+            let end = audio.iter().rposition(|&x| i32::from(x).abs() * 20 > peak).unwrap_or(0);
+            let murmur = &audio[end.saturating_sub(1984)..end];
+            let spectrum = power_spectrum(murmur);
+            band_db(&spectrum, 1200.0, 2000.0) - band_db(&spectrum, 300.0, 1200.0)
+        };
+        for (with_m, with_n) in [("sum", "sun"), ("seem", "seen"), ("term", "turn")] {
+            let (m, n) = (upper(with_m), upper(with_n));
+            info!("{code}: 1.2-2 kHz against 0.3-1.2 kHz: {with_m} {m:.1} dB, {with_n} {n:.1} dB");
+            checks.check(m > n + 4.0, || format!("{code}: {with_m} {m:.1} dB, {with_n} {n:.1} dB"));
+        }
+    }
+    checks.finish();
+}
+
+#[test]
 fn english_punctuation_alone_changes_the_melody_in_every_accent() {
     // The same words as a statement, a question and an exclamation, and the
     // two questions that are told by their words; measured on the audio, at

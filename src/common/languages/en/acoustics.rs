@@ -50,6 +50,48 @@ const fn moving(ipa: &'static str, start: [f32; 3], end: [f32; 3], inherent: f32
     Vowel { start, end: Some(end), inherent, shortest, ipa }
 }
 
+/// How the time of a diphthong is divided: the steady start and the steady
+/// end of a vowel that lasts `ms`; the glide between them has the rest.
+///
+/// Gay 1968 (G68: Haskins SR-15/16 pp. 97-109, the preprint of JASA 44:1570;
+/// Table I, p. 100: five men of the New York City area, CVC words in
+/// sentences, at three rates of their own) has, slow, moderate and fast, the
+/// whole diphthong, its steady start and its steady end in ms: ɔɪ 249, 90,
+/// 29; 179, 57, 14; 112, 21, none. aɪ 217, 66, 28; 157, 39, 22; 105, 17,
+/// none. aʊ 216, 33, 32; 153, 21, 20; 106, 6, 2. eɪ 203, 9, 22; 134, 4, 18;
+/// 91, none, 7. oʊ 203, 13, 18; 147, 6, 11; 95, 2, none. "Only /ɔɪ, aɪ/
+/// contain relatively prominent steady states, at onset. Offset steady
+/// states are considerably shorter" (p. 99). Between two of his rates the
+/// times follow the line through them, beyond the slow one that line goes
+/// on, and under the fast one they shrink with the vowel.
+///
+/// The start keeps at least 15 % of the vowel, the time the formants need
+/// out of the consonant before it (provisional). The British and Australian
+/// vowels of the same five lexical sets have the same division: no source
+/// read has theirs (provisional). The other vowels that move (NEAR, CURE and
+/// the like) have none here and are made of two halves.
+pub(super) fn steady_ends(ph: Ph, ms: f32) -> Option<(f32, f32)> {
+    // [whole, steady start, steady end] at the slow, the moderate and the fast rate
+    let rates: [[f32; 3]; 3] = match ph {
+        Ph::EnChoice => [[249.0, 90.0, 29.0], [179.0, 57.0, 14.0], [112.0, 21.0, 0.0]],
+        Ph::EnPrice => [[217.0, 66.0, 28.0], [157.0, 39.0, 22.0], [105.0, 17.0, 0.0]],
+        Ph::EnMouth => [[216.0, 33.0, 32.0], [153.0, 21.0, 20.0], [106.0, 6.0, 2.0]],
+        Ph::EnFace => [[203.0, 9.0, 22.0], [134.0, 4.0, 18.0], [91.0, 0.0, 7.0]],
+        Ph::EnGoat => [[203.0, 13.0, 18.0], [147.0, 6.0, 11.0], [95.0, 2.0, 0.0]],
+        _ => return None,
+    };
+    let [slow, moderate, fast] = rates;
+    let at = |k: usize| {
+        if ms < fast[0] {
+            fast[k] * ms / fast[0]
+        } else {
+            let (a, b) = if ms < moderate[0] { (fast, moderate) } else { (moderate, slow) };
+            a[k] + (b[k] - a[k]) * (ms - a[0]) / (b[0] - a[0])
+        }
+    };
+    Some((at(1).clamp(0.15 * ms, 0.5 * ms), at(2).clamp(0.0, 0.25 * ms)))
+}
+
 /// The dark l (feel, milk): K80's l before a vowel (310, 1050, 2880 Hz)
 /// moved by the ratio of Espy-Wilson's l after a vowel to her l before one
 /// (EW92 Table VI: F1 465 to 399, F2 898 to 1074, F3 2630 to 2553).
