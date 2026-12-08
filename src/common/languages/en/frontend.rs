@@ -865,6 +865,36 @@ fn connect(items: &mut [Item], accent: Accent) {
     }
 }
 
+/// The -teen numbers are stressed on -teen "in most cases", and on their
+/// first syllable when the next word is stressed near its first syllable:
+/// *ˌfourˈteen*, *ˌfourˈteen eˈleven*, but *ˈfourteen ˈpeople*, *ˈnineteen
+/// ˈninety* (Wiktionary, "thirteen" to "nineteen": General American,
+/// Received Pronunciation, UK and US; `tools/english/accents.tsv`). The -teen
+/// keeps its full vowel and its t (/ˈθɝt.tin/), so this runs after the tap.
+/// A word stressed near its first syllable is taken as one whose first
+/// syllable has the main stress; a function word in its weak form, a pause
+/// or the end of the clause leave the number as it is.
+fn shift_teen(items: &mut [Item]) {
+    const TEENS: [&str; 7] = ["thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+    for i in 0..items.len().saturating_sub(1) {
+        let next = &items[i + 1];
+        let next_main_first = next.pause.is_none()
+            && next.kind == ItemKind::Word
+            && !(next.function.is_some() && !next.strong)
+            && next.sounds.sounds.iter().find(|sound| sound.is_nucleus()).is_some_and(|sound| sound.stress == 1);
+        if items[i].kind != ItemKind::Word || !TEENS.contains(&items[i].text.as_str()) || !next_main_first {
+            continue;
+        }
+        let mut nuclei = items[i].sounds.sounds.iter_mut().filter(|sound| sound.is_nucleus());
+        if let Some(first) = nuclei.next() {
+            first.stress = 1;
+        }
+        for later in nuclei {
+            later.stress = 0;
+        }
+    }
+}
+
 /// Whether the first syllable of a word is stressed.
 fn first_syllable_is_stressed(item: &Item) -> bool {
     !(item.function.is_some() && !item.strong)
@@ -1142,6 +1172,7 @@ pub(super) fn process(text: &[char], punct: Punctuation, accent: Accent, user: O
     let (mut items, marked) = tokenize(text, accent);
     read_items(&mut items, accent, user);
     connect(&mut items, accent);
+    shift_teen(&mut items);
     // A clause before a name called after it has the tune of its sentence
     let punct = match marked {
         Some('Q') => Punctuation::Question,

@@ -191,7 +191,7 @@ bow	split	b'W	b'o
 bras	split	br'Bs	br'Bz	S:z
 brewery	split	br'u@ry	br'9ry	UW:ʊə ER:-
 brisbane	split	br'Izb%en	br'Izb@n	EY:ə
-britney	split	br'itn%y	br'Itny	IY:ɪ
+britney	split	br'itny	br'Itny	IY:ɪ
 broccoli	split	br'Qk@ly	br'Qkly	
 brochure	split	broS'9r	br'oS@r	stress UH:ə
 brochures	split	broS'9rz	br'oS@rz	stress UH:ə
@@ -256,7 +256,7 @@ chandelier	split	Sand@l'7r	S%and'Il7r	stress stress
 characterization	split	k%ar@kt@rIz'eS@n	k%arakt@rYz'eS@n	IH:aɪ
 chassis	split	c'asy	S'asy	CH:ʃ
 chevrolet	split	S%Evr@l'e	S'Evrol%e	stress stress
-chevy	split	S'Ev%y	c'Evy	
+chevy	split	S'Evy	c'Evy	
 chimpanzee	split	cImp'anzy	c%Impanz'y	stress stress
 chiswick	split	c'IzwIk	c'IzIk	W:-
 chocolate	split	c'Ckl@t	c'Ck@l@t	-:ə
@@ -515,7 +515,7 @@ enhancement	split	Enh'Bnsm@nt	Inh'Bnsm@nt
 enhancements	split	Enh'Bnsm@nts	Inh'Bnsm@nts	EH:ɪ
 enhancing	split	Enh'BnsIN	Inh'BnsIN	EH:ɪ
 enlarge	split	%Enl'ArJ	Inl'ArJ	
-enquiry	split	Inkw'Yr%y	Inkw'Y@ry	-:ə
+enquiry	split	Inkw'Yry	Inkw'Y@ry	-:ə
 ensures	split	EnS'9rz	InS'Orz	
 entail	split	Ent'el	Int'el	EH:ɪ
 enthusiast	split	EnT'uzy%ast	InT'uzI%ast	EH:ɪ
@@ -738,7 +738,7 @@ inline	split	%Inl'Yn	'InlYn	stress stress
 innate	split	%In'et	'Inet	
 innovative	split	'In@v%etIv	'In@v@tIv	
 inquire	split	%Inkw'Yr	Inkw'Y@r	-:ə
-inquiry	split	%Inkw'Yr%y	Inkw'Y@ry	-:ə
+inquiry	split	%Inkw'Yry	Inkw'Y@ry	-:ə
 inspire	split	%Insp'Yr	Insp'Y@r	-:ə
 insulation	split	%Insj@l'eS@n	%InsjUl'eS@n	AH:ʊ
 insulin	split	'Insj@l@n	'InsjUlIn	AH:ʊ
@@ -834,7 +834,7 @@ liberal	split	l'Ib%3r@l	l'Ibr@l	ER:ə
 liberals	split	l'Ib%3r@lz	l'Ibr@lz	ER:ə
 liberation	split	l%Ib%3r'eS@n	l%Ib@r'eS@n	ER:ə
 libraries	split	l'Ybr8r%yz	l'Ybr@ryz	EH:ə
-library	split	l'Ybrar%y	l'Ybr@ry	EH:ə
+library	split	l'Ybrary	l'Ybr@ry	EH:ə
 lichtenstein	split	l'Ikt@nst%in	l'Ikt@nst%Yn	IY:aɪ
 lieu	split	l'u	lj'u	
 lieutenant	split	lut'En@nt	lEft'En@nt	UW:ɛ -:f
@@ -973,7 +973,7 @@ nineteenth	split	n'Ynt'inT	nYnt'inT	stress
 ninja	split	n'InJ@	nInJ@	stress
 nirvana	split	n7rv'An@	n3rv'An@	
 nissan	split	n'isAn	n'Isan	
-nobody	split	n'ob%Qd%y	n'ob@dy	
+nobody	split	n'ob%Qdy	n'ob@dy	
 nominate	split	n'Qm@n@t	n'QmIn%et	AH:eɪ
 nominee	split	n%Qm@n'y	n%QmIny	stress
 nordic	split	n'OrdIk	'OrdIk	N:-
@@ -1136,7 +1136,7 @@ raw	split	r'A	r'O	AA:ɔː
 read	split	r'Ed	r'id	
 real	split	r'il	r'7l	IY:ɪə
 realities	split	r%i'al@t%yz	rI'alItyz	IY:ɪ
-reality	split	r%i'al@t%y	rI'alIty	IY:ɪ
+reality	split	r%i'al@ty	rI'alIty	IY:ɪ
 really	split	r'Ily	r'7ly	IH:ɪə
 reasonable	split	r'iz@n@b@l	r'izn@b@l	
 rebels	split	r'Eb@lz	rIb'Elz	
@@ -1289,7 +1289,7 @@ speculation	split	sp%Ekj@l'eS@n	sp%EkjUl'eS@n	AH:ʊ
 spiral	split	sp'Yr@l	sp'Y@r@l	-:ə
 spire	split	sp'Yr	sp'Y@r	-:ə
 spiritual	split	sp'IrIc%u@l	sp'IrIcju@l	-:j UW:ʊə AH:-
-spirituality	split	sp%IrIc%u'al@t%y	sp%IrIcU'alIty	UW:ʊ
+spirituality	split	sp%IrIc%u'al@ty	sp%IrIcU'alIty	UW:ʊ
 squirrel	split	skw'3r@l	skw'Ir@l	ER:ɪ
 stadia	split	st'edyA	st'edy@	IY:- AA:ɪə
 standby	split	st'andb'Y	st'andb%Y	stress
@@ -1366,7 +1366,7 @@ thereof	split	D%8r'Vv	D%8r'Qv	AH:ɒ
 theta	split	T'et@	T'it@	EY:iː
 thirteen	split	T'3rt'in	T'3rt%in	stress
 thirteenth	split	T'3rt'inT	T3rt'inT	stress
-thirty	split	T'3rd%y	T'3rty	D:t
+thirty	split	T'3rdy	T'3rty	D:t
 this	split	D'Is	DIs	
 thorough	split	T'Vro	T'Vr@	OW:ə
 thoroughly	split	T'Vroly	T'Vr@ly	OW:ə
@@ -1498,1226 +1498,1224 @@ you	split	j'u	j@
 your	split	j'9r	j@r	
 yourselves	split	j9rs'Elvz	j@rs'Elvz	
 yous	split	j'us	j'uz	S:z
-abbotstown	several main stresses	'ab@tst'Wn		
-abbottstown	several main stresses	'ab@tst'Wn		
-abs	several main stresses	'eb'i'Es		U
-ac	several main stresses	'es'i		
+abbotstown	several main stresses: the last	'ab@tst'Wn	%ab@tst'Wn	
+abbottstown	several main stresses: the last	'ab@tst'Wn	%ab@tst'Wn	
+abs	several main stresses: the last	'eb'i'Es	%eb%i'Es	U
+ac	several main stresses: the last	'es'i	%es'i	
 accredit	no main stress	@kr%Ed@t	@kr'Ed@t	
-ach	several main stresses	'es'i'ec		
-actuaries	several main stresses	'akc%u'8r%iz		
-actuary	several main stresses	'akcu'8r%i		
-actuate	several main stresses	'akc%u'et		
-addresses	several main stresses	'adr'EsIz		U
-adoptee	several main stresses	@d'Qpt'i		
-adoptees	several main stresses	@d'Qpt'iz		
-afroamerican	several main stresses	'afro@m'Er@k@n		
-afroamericans	several main stresses	'afro@m'Er@k@nz		
-afrocentric	several main stresses	'afros'EntrIk		
-agee	several main stresses	'eJ'i		
-agematsu	several main stresses	'ag@m'atsu		
-ailee	several main stresses	'el'i		
-aimee	several main stresses	'em'i		
-alliedsignal	several main stresses	'al%Yds'Ign@l		
-alliedsignal's	several main stresses	'al%Yds'Ign@lz		
-alongside	several main stresses	@l'CNs'Yd		U
-amc	several main stresses	'e%Ems'i		
-amd	several main stresses	'e%Emd'i		
-amphitheater	several main stresses	'amf@Ty'et@r		U
-amphitheaters	several main stresses	'amf@Ty'et@rz		
-amphitheatre	several main stresses	'amf@Ty'et@r		
-amphitheatres	several main stresses	'amf@Ty'et@rz		
-amputee	several main stresses	'ampj@t'i		
-amputees	several main stresses	'ampj@t'iz		
-anchormen	several main stresses	'aNk@rm'En		
-anfal	several main stresses	'e'En'Ef'e'El		
+ach	several main stresses: the last	'es'i'ec	%es%i'ec	
+actuaries	several main stresses: the last	'akc%u'8r%iz	%akc%u'8r%iz	
+actuary	several main stresses: Wiktionary	'akcu'8ry	'akcu%8ry	
+actuate	several main stresses: Wiktionary	'akc%u'et	'akc%u%et	
+addresses	several main stresses: Britfone	'adr'EsIz	%adr'EsIz	U
+adoptee	several main stresses: Wiktionary	@d'Qpt'i	@d%Qpt'i	
+adoptees	several main stresses: the last	@d'Qpt'iz	@d%Qpt'iz	
+afroamerican	several main stresses: the last	'afro@m'Er@k@n	%afro@m'Er@k@n	
+afroamericans	several main stresses: the last	'afro@m'Er@k@nz	%afro@m'Er@k@nz	
+afrocentric	several main stresses: the last	'afros'EntrIk	%afros'EntrIk	
+agee	several main stresses: the last	'eJ'i	%eJ'i	
+agematsu	several main stresses: the last	'ag@m'atsu	%ag@m'atsu	
+ailee	several main stresses: the last	'el'i	%el'i	
+aimee	several main stresses: the last	'em'i	%em'i	
+alliedsignal	several main stresses: the last	'al%Yds'Ign@l	%al%Yds'Ign@l	
+alliedsignal's	several main stresses: the last	'al%Yds'Ign@lz	%al%Yds'Ign@lz	
+alongside	several main stresses: Wiktionary	@l'CNs'Yd	@l%CNs'Yd	U
+amc	several main stresses: the last	'e%Ems'i	%e%Ems'i	
+amd	several main stresses: the last	'e%Emd'i	%e%Emd'i	
+amphitheater	several main stresses: the last	'amf@Ty'et@r	%amf@Ty'et@r	U
+amphitheaters	several main stresses: the last	'amf@Ty'et@rz	%amf@Ty'et@rz	
+amphitheatre	several main stresses: Wiktionary	'amf@Ty'et@r	'amf@Ty%et@r	
+amphitheatres	several main stresses: the last	'amf@Ty'et@rz	%amf@Ty'et@rz	
+amputee	several main stresses: the last	'ampj@t'i	%ampj@t'i	
+amputees	several main stresses: the last	'ampj@t'iz	%ampj@t'iz	
+anchormen	several main stresses: the last	'aNk@rm'En	%aNk@rm'En	
+anfal	several main stresses: the last	'e'En'Ef'e'El	%e%En%Ef%e'El	
 angst	no main stress	%aNst	'aNst	GA
-antiabortion	several main stresses	'anty@b'OrS@n		
-anticrime	several main stresses	'antykr'Ym		
-antilock	several main stresses	'antyl'Qk		
+antiabortion	several main stresses: the last	'anty@b'OrS@n	%anty@b'OrS@n	
+anticrime	several main stresses: the last	'antykr'Ym	%antykr'Ym	
+antilock	several main stresses: the last	'antyl'Qk	%antyl'Qk	
 antipode	no main stress	%antIp%od	'antIp%od	
 antipodes	no main stress	%antIp%odyz	%ant'Ip%odyz	U
-antismoking	several main stresses	'antysm'okIN		
-aol	several main stresses	'e'o'El		
-apc	several main stresses	'ep'is'i		
-apc's	several main stresses	'ep'is'iz		
-archbishop	several main stresses	'Arcb'IS@p		U
-archdiocese	several main stresses	'Arcd'Y@s@s		
-archenemy	several main stresses	'Arc'En@my		
-archetypal	several main stresses	'Arkt'Yp@l		
-arduino	several main stresses	'Ardw'ino		
-aretsky	several main stresses	8r'Etsk'i		
-arianespace	several main stresses	%8ry'ansp'es		
-artsy	several main stresses	'Arts'i		
-asap	several main stresses	'e'Es'ep'i		
-asynchronous	several main stresses	'es'INkr@n@s		
-ataxia	several main stresses	'et'aksy@		
-ataxia's	several main stresses	'et'aksy@z		
-atm	several main stresses	'et%i'Em		
-atp	several main stresses	'et'ip'i		
-attendee	several main stresses	@t'End'i		
-attendees	several main stresses	@t'End'iz		
-atx	several main stresses	'et'i'Eks		
-auctioneers	several main stresses	'OkS@n'7rz		
-auditorium	several main stresses	'OdIt'Ory@m		GA
-aujourd'hui	several main stresses	'oZOrdw'i		
-aujourd'hui's	several main stresses	'oZOrdw'iz		
-autospa	several main stresses	'Ot'osp@		
-backstage	several main stresses	b'akst'eJ		
-backwoods	several main stresses	b'akw'Udz		
-backwoodsman	several main stresses	b'akw'Udzm@n		
+antismoking	several main stresses: the last	'antysm'okIN	%antysm'okIN	
+aol	several main stresses: the last	'e'o'El	%e%o'El	
+apc	several main stresses: the last	'ep'is'i	%ep%is'i	
+apc's	several main stresses: the last	'ep'is'iz	%ep%is'iz	
+archbishop	several main stresses: Britfone	'Arcb'IS@p	%Arcb'IS@p	U
+archdiocese	several main stresses: Wiktionary	'Arcd'Y@s@s	%Arcd'Y@s@s	
+archenemy	several main stresses: the last	'Arc'En@my	%Arc'En@my	
+archetypal	several main stresses: the last	'Arkt'Yp@l	%Arkt'Yp@l	
+arduino	several main stresses: the last	'Ardw'ino	%Ardw'ino	
+aretsky	several main stresses: the last	8r'Etsk'i	8r%Etsk'i	
+arianespace	several main stresses: the last	%8ry'ansp'es	%8ry%ansp'es	
+artsy	several main stresses: Wiktionary	'Arts'i	'Arts%i	
+asap	several main stresses: the last	'e'Es'ep'i	%e%Es%ep'i	
+asynchronous	several main stresses: Wiktionary	'es'INkr@n@s	%es'INkr@n@s	
+ataxia	several main stresses: the last	'et'aksy@	%et'aksy@	
+ataxia's	several main stresses: the last	'et'aksy@z	%et'aksy@z	
+atm	several main stresses: the last	'et%i'Em	%et%i'Em	
+atp	several main stresses: the last	'et'ip'i	%et%ip'i	
+attendee	several main stresses: the last	@t'End'i	@t%End'i	
+attendees	several main stresses: the last	@t'End'iz	@t%End'iz	
+atx	several main stresses: the last	'et'i'Eks	%et%i'Eks	
+auctioneers	several main stresses: the last	'OkS@n'7rz	%OkS@n'7rz	
+auditorium	several main stresses: Wiktionary	'OdIt'Ory@m	%OdIt'Ory@m	GA
+aujourd'hui	several main stresses: the last	'oZOrdw'i	%oZOrdw'i	
+aujourd'hui's	several main stresses: the last	'oZOrdw'iz	%oZOrdw'iz	
+autospa	several main stresses: the last	'Ot'osp@	%Ot'osp@	
+backstage	several main stresses: the last	b'akst'eJ	b%akst'eJ	
+backwoods	several main stresses: Wiktionary	b'akw'Udz	b'akw%Udz	
+backwoodsman	several main stresses: the last	b'akw'Udzm@n	b%akw'Udzm@n	
 balak	no main stress	b%Al@k	b'Al@k	
-ballcock	several main stresses	b'Olk'Qk		
-ballcocks	several main stresses	b'Olk'Qks		
-ballyhoo	several main stresses	b'alyh'u		
-ballyhooed	several main stresses	b'alyh'ud		
-bankvermont	several main stresses	b'aNkv@rm'Qnt		
-bankworcester	several main stresses	b'aNkw'3rc%Est@r		
-barbaree	several main stresses	b'Arb@r'i		
-barbee	several main stresses	b'Arb'i		
-barnette	several main stresses	b'Arn'Et		
-baseball	several main stresses	b'esb'Ol		U
-baseball's	several main stresses	b'esb'Olz		
-baseballs	several main stresses	b'esb'Olz		
-bellyaching	several main stresses	b'El%i'ek%IN		
-berlet's	several main stresses	b'3rl'Ets		
-bestseller	several main stresses	b'Ests'El@r		
-bestsellers	several main stresses	b'Ests'El@rz		U
-bestselling	several main stresses	b'Ests'ElIN		
-bibbee	several main stresses	b'Ib'i		
-bidirectional	several main stresses	b'Id@r'EkS@n@l		
-birdfeather	several main stresses	b'3rdf'ED@r		
-birdfeather's	several main stresses	b'3rdf'ED@rz		
-birdfeathers	several main stresses	b'3rdf'ED@rz		
-birdfeeder	several main stresses	b'3rdf'id@r		
-birdfeeder's	several main stresses	b'3rdf'id@rz		
-birdfeeders	several main stresses	b'3rdf'id@rz		
-bitcoin	several main stresses	b'Itk'Xn		
-bitcoins	several main stresses	b'Itk'Xnz		
-blockchain	several main stresses	bl'Qkc'en		
-bmw	several main stresses	b'i%Emd'Vb@lju		
-boathouse	several main stresses	b'oth'Ws		
-bobbette	several main stresses	b'Qb'Et		
-bodenstein	several main stresses	b'od@nst'Yn		
-bodensteiner	several main stresses	b'od@nst'Yn@r		
-bongjin	several main stresses	b'CNJ'In		
-bookcellar	several main stresses	b'Uks'El@r		
-bookcellars	several main stresses	b'Uks'El@rz		
-bornstein	several main stresses	b'Ornst'Yn		
-bouygues	several main stresses	b'XZ'e		
-boyette	several main stresses	b'X'Et		
-breadcrumb	several main stresses	br'Edkr'Vm		
-bronchoscope	several main stresses	br'Qnk@sk'op		
-brustoloni	several main stresses	br'ustol'ony		
-bt	several main stresses	b'it'i		
-bta	several main stresses	b'it'i'e		
-burnette	several main stresses	b'3rn'Et		
-bushee	several main stresses	b'US'i		
-businesspeople	several main stresses	b'Izn@sp'ip@l		
-businessperson	several main stresses	b'Izn@sp'3rs@n		
-businesswomen	several main stresses	b'Izn@sw'om@n		
-buzzfeed	several main stresses	b'Vzf'id		
-byu	several main stresses	b'iw'Yj'u		
-caltex	several main stresses	k'Vlt'Eks		
-candee	several main stresses	k'and'i		
-cantv	several main stresses	k'ant'iv'i		
-careplus	several main stresses	k'8rpl'Vs		
-carryanne	several main stresses	k'ary'an		
-cartee	several main stresses	k'Art'i		
+ballcock	several main stresses: Wiktionary	b'Olk'Qk	b'Olk%Qk	
+ballcocks	several main stresses: the last	b'Olk'Qks	b%Olk'Qks	
+ballyhoo	several main stresses: the last	b'alyh'u	b%alyh'u	
+ballyhooed	several main stresses: the last	b'alyh'ud	b%alyh'ud	
+bankvermont	several main stresses: the last	b'aNkv@rm'Qnt	b%aNkv@rm'Qnt	
+bankworcester	several main stresses: the last	b'aNkw'3rc%Est@r	b%aNkw'3rc%Est@r	
+barbaree	several main stresses: the last	b'Arb@r'i	b%Arb@r'i	
+barbee	several main stresses: the last	b'Arb'i	b%Arb'i	
+barnette	several main stresses: the last	b'Arn'Et	b%Arn'Et	
+baseball	several main stresses: Wiktionary	b'esb'Ol	b'esb%Ol	U
+baseball's	several main stresses: the last	b'esb'Olz	b%esb'Olz	
+baseballs	several main stresses: the last	b'esb'Olz	b%esb'Olz	
+bellyaching	several main stresses: the last	b'El%i'ek%IN	b%El%i'ek%IN	
+berlet's	several main stresses: the last	b'3rl'Ets	b%3rl'Ets	
+bestseller	several main stresses: the last	b'Ests'El@r	b%Ests'El@r	
+bestsellers	several main stresses: Britfone	b'Ests'El@rz	b'Ests%El@rz	U
+bestselling	several main stresses: the last	b'Ests'ElIN	b%Ests'ElIN	
+bibbee	several main stresses: the last	b'Ib'i	b%Ib'i	
+bidirectional	several main stresses: the last	b'Id@r'EkS@n@l	b%Id@r'EkS@n@l	
+birdfeather	several main stresses: the last	b'3rdf'ED@r	b%3rdf'ED@r	
+birdfeather's	several main stresses: the last	b'3rdf'ED@rz	b%3rdf'ED@rz	
+birdfeathers	several main stresses: the last	b'3rdf'ED@rz	b%3rdf'ED@rz	
+birdfeeder	several main stresses: the last	b'3rdf'id@r	b%3rdf'id@r	
+birdfeeder's	several main stresses: the last	b'3rdf'id@rz	b%3rdf'id@rz	
+birdfeeders	several main stresses: the last	b'3rdf'id@rz	b%3rdf'id@rz	
+bitcoin	several main stresses: Wiktionary	b'Itk'Xn	b'Itk%Xn	
+bitcoins	several main stresses: the last	b'Itk'Xnz	b%Itk'Xnz	
+blockchain	several main stresses: the last	bl'Qkc'en	bl%Qkc'en	
+bmw	several main stresses: the last	b'i%Emd'Vb@lju	b%i%Emd'Vb@lju	
+boathouse	several main stresses: Wiktionary	b'oth'Ws	b'oth%Ws	
+bobbette	several main stresses: the last	b'Qb'Et	b%Qb'Et	
+bodenstein	several main stresses: the last	b'od@nst'Yn	b%od@nst'Yn	
+bodensteiner	several main stresses: the last	b'od@nst'Yn@r	b%od@nst'Yn@r	
+bongjin	several main stresses: the last	b'CNJ'In	b%CNJ'In	
+bookcellar	several main stresses: the last	b'Uks'El@r	b%Uks'El@r	
+bookcellars	several main stresses: the last	b'Uks'El@rz	b%Uks'El@rz	
+bornstein	several main stresses: the last	b'Ornst'Yn	b%Ornst'Yn	
+bouygues	several main stresses: the last	b'XZ'e	b%XZ'e	
+boyette	several main stresses: the last	b'X'Et	b%X'Et	
+breadcrumb	several main stresses: Wiktionary	br'Edkr'Vm	br'Edkr%Vm	
+bronchoscope	several main stresses: the last	br'Qnk@sk'op	br%Qnk@sk'op	
+brustoloni	several main stresses: the last	br'ustol'ony	br%ustol'ony	
+bt	several main stresses: the last	b'it'i	b%it'i	
+bta	several main stresses: the last	b'it'i'e	b%it%i'e	
+burnette	several main stresses: the last	b'3rn'Et	b%3rn'Et	
+bushee	several main stresses: the last	b'US'i	b%US'i	
+businesspeople	several main stresses: the last	b'Izn@sp'ip@l	b%Izn@sp'ip@l	
+businessperson	several main stresses: the last	b'Izn@sp'3rs@n	b%Izn@sp'3rs@n	
+businesswomen	several main stresses: Wiktionary	b'Izn@sw'om@n	b'Izn@sw%om@n	
+buzzfeed	several main stresses: the last	b'Vzf'id	b%Vzf'id	
+byu	several main stresses: the last	b'iw'Yj'u	b%iw%Yj'u	
+caltex	several main stresses: the last	k'Vlt'Eks	k%Vlt'Eks	
+candee	several main stresses: the last	k'and'i	k%and'i	
+cantv	several main stresses: the last	k'ant'iv'i	k%ant%iv'i	
+careplus	several main stresses: the last	k'8rpl'Vs	k%8rpl'Vs	
+carryanne	several main stresses: the last	k'ary'an	k%ary'an	
+cartee	several main stresses: the last	k'Art'i	k%Art'i	
 cascade	no main stress	k%ask%ed	k%ask'ed	GA
-ccs	several main stresses	s'is'i'Es		
-cctv	several main stresses	s'is%it'iv%i		
-cdrom	several main stresses	s'id'7r'Qm		
-cdroms	several main stresses	s'id'7r'Qmz		
-ceasefire	several main stresses	s'isf'Y@r		
-ceasefires	several main stresses	s'isf'Y@rz		
-ceo	several main stresses	s'i%i'o		
-cfo	several main stresses	s'i%Ef'o		
-changchun	several main stresses	c'ANc'Un		
-changsho	several main stresses	c'aNS'o		
-chengxiang	several main stresses	c'ENSj'AN		
-chenxiang	several main stresses	c'EnSj'AN		
+ccs	several main stresses: the last	s'is'i'Es	s%is%i'Es	
+cctv	several main stresses: the last	s'is%it'iv%i	s%is%it'iv%i	
+cdrom	several main stresses: the last	s'id'7r'Qm	s%id%7r'Qm	
+cdroms	several main stresses: the last	s'id'7r'Qmz	s%id%7r'Qmz	
+ceasefire	several main stresses: the last	s'isf'Y@r	s%isf'Y@r	
+ceasefires	several main stresses: the last	s'isf'Y@rz	s%isf'Y@rz	
+ceo	several main stresses: the last	s'i%i'o	s%i%i'o	
+cfo	several main stresses: the last	s'i%Ef'o	s%i%Ef'o	
+changchun	several main stresses: the last	c'ANc'Un	c%ANc'Un	
+changsho	several main stresses: the last	c'aNS'o	c%aNS'o	
+chengxiang	several main stresses: the last	c'ENSj'AN	c%ENSj'AN	
+chenxiang	several main stresses: the last	c'EnSj'AN	c%EnSj'AN	
 chicked	no main stress	cIkt	c'Ikt	
-chiengmai	several main stresses	c'ENm'Y		
-chitterchatter	several main stresses	c'It@rc'at@r		
-chlorofluorocarbons	several main stresses	kl'Crofl'Crok'ArbQnz		
-chongqing	several main stresses	c'CNk'IN		
-chopsuey	several main stresses	c'Qps'uy		
+chiengmai	several main stresses: the last	c'ENm'Y	c%ENm'Y	
+chitterchatter	several main stresses: the last	c'It@rc'at@r	c%It@rc'at@r	
+chlorofluorocarbons	several main stresses: the last	kl'Crofl'Crok'ArbQnz	kl%Crofl%Crok'ArbQnz	
+chongqing	several main stresses: the last	c'CNk'IN	c%CNk'IN	
+chopsuey	several main stresses: the last	c'Qps'uy	c%Qps'uy	
 chujitsuya	no main stress	c%uJyts%ujA	c'uJyts%ujA	
-cia	several main stresses	s'i'Y'e		
+cia	several main stresses: the last	s'i'Y'e	s%i%Y'e	
 cingular	no main stress	s%Ingul%3r	s'Ingul%3r	
-classaction	several main stresses	kl'as'akS@n		
-classactions	several main stresses	kl'as'akS@nz		
-clevetrust	several main stresses	kl'ivtr'Vst		
-closeup	several main stresses	kl'os'Vp		
-closeups	several main stresses	kl'os'Vps		
-clothestime	several main stresses	kl'oDzt'Ym		
-cmu	several main stresses	s'i'Emj'u		
-cnbc's	several main stresses	s'i'Enb'is'iz		
-cnn	several main stresses	s'i'En'En		
-cnn's	several main stresses	s'i'En'Enz		
-cnnfn	several main stresses	s'i'En'En'Ef'En		
-coagulation	several main stresses	ko'agj@l'eS@n		
-coate	several main stresses	k'o'et		
-coates	several main stresses	k'o'ets		
-coauthor	several main stresses	k'o'AT@r		
-coauthored	several main stresses	k'o'AT@rd		
-coauthoring	several main stresses	k'o'AT@rIN		
-coauthors	several main stresses	k'o'AT@rz		
-coaxial	several main stresses	k'o'aksy@l		
-cocom	several main stresses	k'ok'Qm		
-codag	several main stresses	k'od'ag		
-coday	several main stresses	k'od'e		
-coeducational	several main stresses	k'o'EJ@k'eS@n@l		
-cofer	several main stresses	k'of'3r		
-cofield	several main stresses	k'of'ild		
-cofounder	several main stresses	k'of'Wnd@r		
-cogenerate	several main stresses	k'oJ'En@r%et		
-cogenerated	several main stresses	k'oJ'En@r%etId		
-cogeneration	several main stresses	k'oJ'En@r'eS@n		
-cohill	several main stresses	k'oh'Il		
-colab	several main stresses	k'ol'ab		
-colaw	several main stresses	k'ol'O		
-colee	several main stresses	k'ol'i		
-colette	several main stresses	k'ol'Et		
-comair	several main stresses	k'Qm'8r		
-comiskey	several main stresses	k'omIsk'i		
-commerzbank's	several main stresses	k'Qm@rzb'aNks		
-compusa	several main stresses	k'Qmpj'u'Es'e		
-compusa's	several main stresses	k'Qmpj'u'Es'ez		
-contrabassoon	several main stresses	k'Qntr@bas'un		
-copayment	several main stresses	k'op'em@nt		
-copayments	several main stresses	k'op'em@nts		
-coppee	several main stresses	k'Qp'i		
-coprocessor	several main stresses	k'opr'QsEs@r		
-coprocessors	several main stresses	k'opr'QsEs@rz		
-corath	several main stresses	k'Or'aT		
-corette	several main stresses	k'Or'Et		
-cornfields	several main stresses	k'Ornf'ildz		
-coronet	several main stresses	k'Cr@n'Et		
-coronets	several main stresses	k'Or@n'Ets		
-cosme	several main stresses	k'ozm'e		
-councilmen	several main stresses	k'Wns@lm'En		
-covault	several main stresses	k'ov'Olt		
-coworker	several main stresses	k'ow'3rk@r		
-coworkers	several main stresses	k'ow'3rk@rz		
-cps	several main stresses	s'ip%i'Es		
-crm	several main stresses	s'i'Ar'Em		
-crosstalk	several main stresses	kr'Cst'Ok		
-crybaby	several main stresses	kr'Yb'eby		
-csi	several main stresses	s'i%Es'Y		
-cspan	several main stresses	s'isp'an		
-cspi	several main stresses	s'i'Esp'i'Y		
-csv	several main stresses	s'i'Esv'i		
-cuffee	several main stresses	k'Vf'i		
-cuperose	several main stresses	k'up@r'oz		
-curlee	several main stresses	k'3rl'i		
-cxc	several main stresses	s'i'Ekss'i		
-d'alessandrini	several main stresses	d%Al%Es'Andr'in%i		
-d'etude	several main stresses	d'Etj'ud		
-da's	several main stresses	d'i'ez		
-dansforth	several main stresses	d'ansf'OrT		
-dansforth's	several main stresses	d'ansf'OrTs		
-datapoint	several main stresses	d'et@p'Xnt		
-datapoint's	several main stresses	d'et@p'Xnts		
-datapoints	several main stresses	d'et@p'Xnts		
-debrecen	several main stresses	d'Ebr'EtsIn		
-debutante	several main stresses	d'Ebj@t'Ant		
-debutantes	several main stresses	d'Ebj@t'Ants		
-deedee	several main stresses	d'id'i		
+classaction	several main stresses: the last	kl'as'akS@n	kl%as'akS@n	
+classactions	several main stresses: the last	kl'as'akS@nz	kl%as'akS@nz	
+clevetrust	several main stresses: the last	kl'ivtr'Vst	kl%ivtr'Vst	
+closeup	several main stresses: the last	kl'os'Vp	kl%os'Vp	
+closeups	several main stresses: the last	kl'os'Vps	kl%os'Vps	
+clothestime	several main stresses: the last	kl'oDzt'Ym	kl%oDzt'Ym	
+cmu	several main stresses: the last	s'i'Emj'u	s%i%Emj'u	
+cnbc's	several main stresses: the last	s'i'Enb'is'iz	s%i%Enb%is'iz	
+cnn	several main stresses: the last	s'i'En'En	s%i%En'En	
+cnn's	several main stresses: the last	s'i'En'Enz	s%i%En'Enz	
+cnnfn	several main stresses: the last	s'i'En'En'Ef'En	s%i%En%En%Ef'En	
+coagulation	several main stresses: Wiktionary	ko'agj@l'eS@n	ko%agj@l'eS@n	
+coate	several main stresses: the last	k'o'et	k%o'et	
+coates	several main stresses: the last	k'o'ets	k%o'ets	
+coauthor	several main stresses: the last	k'o'AT@r	k%o'AT@r	
+coauthored	several main stresses: the last	k'o'AT@rd	k%o'AT@rd	
+coauthoring	several main stresses: the last	k'o'AT@rIN	k%o'AT@rIN	
+coauthors	several main stresses: the last	k'o'AT@rz	k%o'AT@rz	
+coaxial	several main stresses: the last	k'o'aksy@l	k%o'aksy@l	
+cocom	several main stresses: the last	k'ok'Qm	k%ok'Qm	
+codag	several main stresses: the last	k'od'ag	k%od'ag	
+coday	several main stresses: the last	k'od'e	k%od'e	
+coeducational	several main stresses: the last	k'o'EJ@k'eS@n@l	k%o%EJ@k'eS@n@l	
+cofer	several main stresses: the last	k'of'3r	k%of'3r	
+cofield	several main stresses: the last	k'of'ild	k%of'ild	
+cofounder	several main stresses: the last	k'of'Wnd@r	k%of'Wnd@r	
+cogenerate	several main stresses: the last	k'oJ'En@r%et	k%oJ'En@r%et	
+cogenerated	several main stresses: the last	k'oJ'En@r%etId	k%oJ'En@r%etId	
+cogeneration	several main stresses: the last	k'oJ'En@r'eS@n	k%oJ%En@r'eS@n	
+cohill	several main stresses: the last	k'oh'Il	k%oh'Il	
+colab	several main stresses: the last	k'ol'ab	k%ol'ab	
+colaw	several main stresses: the last	k'ol'O	k%ol'O	
+colee	several main stresses: the last	k'ol'i	k%ol'i	
+colette	several main stresses: the last	k'ol'Et	k%ol'Et	
+comair	several main stresses: the last	k'Qm'8r	k%Qm'8r	
+comiskey	several main stresses: the last	k'omIsk'i	k%omIsk'i	
+commerzbank's	several main stresses: the last	k'Qm@rzb'aNks	k%Qm@rzb'aNks	
+compusa	several main stresses: the last	k'Qmpj'u'Es'e	k%Qmpj%u%Es'e	
+compusa's	several main stresses: the last	k'Qmpj'u'Es'ez	k%Qmpj%u%Es'ez	
+contrabassoon	several main stresses: the last	k'Qntr@bas'un	k%Qntr@bas'un	
+copayment	several main stresses: the last	k'op'em@nt	k%op'em@nt	
+copayments	several main stresses: the last	k'op'em@nts	k%op'em@nts	
+coppee	several main stresses: the last	k'Qp'i	k%Qp'i	
+coprocessor	several main stresses: the last	k'opr'QsEs@r	k%opr'QsEs@r	
+coprocessors	several main stresses: the last	k'opr'QsEs@rz	k%opr'QsEs@rz	
+corath	several main stresses: the last	k'Or'aT	k%Or'aT	
+corette	several main stresses: the last	k'Or'Et	k%Or'Et	
+cornfields	several main stresses: the last	k'Ornf'ildz	k%Ornf'ildz	
+coronet	several main stresses: the last	k'Cr@n'Et	k%Cr@n'Et	
+coronets	several main stresses: the last	k'Or@n'Ets	k%Or@n'Ets	
+cosme	several main stresses: the last	k'ozm'e	k%ozm'e	
+councilmen	several main stresses: the last	k'Wns@lm'En	k%Wns@lm'En	
+covault	several main stresses: the last	k'ov'Olt	k%ov'Olt	
+coworker	several main stresses: Wiktionary	k'ow'3rk@r	k%ow'3rk@r	
+coworkers	several main stresses: the last	k'ow'3rk@rz	k%ow'3rk@rz	
+cps	several main stresses: the last	s'ip%i'Es	s%ip%i'Es	
+crm	several main stresses: the last	s'i'Ar'Em	s%i%Ar'Em	
+crosstalk	several main stresses: the last	kr'Cst'Ok	kr%Cst'Ok	
+crybaby	several main stresses: the last	kr'Yb'eby	kr%Yb'eby	
+csi	several main stresses: the last	s'i%Es'Y	s%i%Es'Y	
+cspan	several main stresses: the last	s'isp'an	s%isp'an	
+cspi	several main stresses: the last	s'i'Esp'i'Y	s%i%Esp%i'Y	
+csv	several main stresses: the last	s'i'Esv'i	s%i%Esv'i	
+cuffee	several main stresses: the last	k'Vf'i	k%Vf'i	
+cuperose	several main stresses: the last	k'up@r'oz	k%up@r'oz	
+curlee	several main stresses: the last	k'3rl'i	k%3rl'i	
+cxc	several main stresses: the last	s'i'Ekss'i	s%i%Ekss'i	
+d'alessandrini	several main stresses: the last	d%Al%Es'Andr'in%i	d%Al%Es%Andr'in%i	
+d'etude	several main stresses: the last	d'Etj'ud	d%Etj'ud	
+da's	several main stresses: the last	d'i'ez	d%i'ez	
+dansforth	several main stresses: the last	d'ansf'OrT	d%ansf'OrT	
+dansforth's	several main stresses: the last	d'ansf'OrTs	d%ansf'OrTs	
+datapoint	several main stresses: the last	d'et@p'Xnt	d%et@p'Xnt	
+datapoint's	several main stresses: the last	d'et@p'Xnts	d%et@p'Xnts	
+datapoints	several main stresses: the last	d'et@p'Xnts	d%et@p'Xnts	
+debrecen	several main stresses: the last	d'Ebr'EtsIn	d%Ebr'EtsIn	
+debutante	several main stresses: Wiktionary	d'Ebj@t'Ant	d%Ebj@t'Ant	
+debutantes	several main stresses: the last	d'Ebj@t'Ants	d%Ebj@t'Ants	
+deedee	several main stresses: the last	d'id'i	d%id'i	
 deinstitutionalize	no main stress	d%i%InstItj%uS@n@l%Yz	d'i%InstItj%uS@n@l%Yz	
 delacroix	no main stress	d@l@krw@	d'@l@krw@	
-dell'aquila	several main stresses	d'El@kw'il@		
-devotees	several main stresses	d'Ev@t'iz		
-dfw	several main stresses	d'i'Efd'Vb@lj'u		
-dharamsala	several main stresses	d'Ar@ms'Al%A		
+dell'aquila	several main stresses: the last	d'El@kw'il@	d%El@kw'il@	
+devotees	several main stresses: the last	d'Ev@t'iz	d%Ev@t'iz	
+dfw	several main stresses: the last	d'i'Efd'Vb@lj'u	d%i%Efd%Vb@lj'u	
+dharamsala	several main stresses: the last	d'Ar@ms'Al%A	d%Ar@ms'Al%A	
 dilate	no main stress	d%Yl%et	d%Yl'et	GA
 dilated	no main stress	d%Yl%etId	d%Yl'etId	GA
-dillydally	several main stresses	d'Ilyd'aly		
-directv	several main stresses	d@r'Ekt'iv'i		
-dislocation	several main stresses	dIsl'ok'eS@n		
-dislocations	several main stresses	dIsl'ok'eS@nz		
-disputation	several main stresses	dIspj'ut'eS@n		
-dj	several main stresses	d'iJ'e		
-dk	several main stresses	d'ik'e		
-dna	several main stresses	d'i%En'e		
-domino	several main stresses	d'QmIn'o		GA
-dongmei	several main stresses	d'oNm'Y		
-doorenbos	several main stresses	d'9rEnb'os		
-doubtfire	several main stresses	d'Wtf'Y@r		
-doubtfire's	several main stresses	d'Wtf'Y@rz		
-doubtfires	several main stresses	d'Wtf'Y@rz		
-doucette	several main stresses	d'us'Et		
-downgrade	several main stresses	d'Wngr'ed		
-downgraded	several main stresses	d'Wngr'ed@d		
-downgrades	several main stresses	d'Wngr'edz		
-downgrading	several main stresses	d'Wngr'edIN		
-downhill	several main stresses	d'Wnh'Il		
-downrange	several main stresses	d'Wnr'enJ		
-downstairs	several main stresses	d'Wnst'8rz		U
-downstream	several main stresses	d'Wnstr'im		
-downtown	several main stresses	d'Wnt'Wn		U
-downtown's	several main stresses	d'Wnt'Wnz		
-downtowns	several main stresses	d'Wnt'Wnz		
-downvote	several main stresses	d'Wnv'ot		
-downvoted	several main stresses	d'Wnv'otId		
-downvotes	several main stresses	d'Wnv'ots		
-downvoting	several main stresses	d'Wnv'otIN		
-dqalpha	several main stresses	d'ikj'u'alf@		
-draftee	several main stresses	dr'aft'i		
-draftees	several main stresses	dr'aft'iz		
-dss	several main stresses	d'i'Es'Es		
-dsv	several main stresses	d'i'Esv'i		
-dui	several main stresses	d'ij'u'Y		
-duodenal	several main stresses	dj'u@d'in@l		
-dupee	several main stresses	dj'up'i		
-duration	several main stresses	dj'Ur'eS@n		U
-durations	several main stresses	d'9r'eS@nz		
-duree	several main stresses	d'9r'i		
-dwi	several main stresses	d'id'Vb@lj'u'Y		
+dillydally	several main stresses: the last	d'Ilyd'aly	d%Ilyd'aly	
+directv	several main stresses: the last	d@r'Ekt'iv'i	d@r%Ekt%iv'i	
+dislocation	several main stresses: Wiktionary	dIsl'ok'eS@n	dIsl%ok'eS@n	
+dislocations	several main stresses: the last	dIsl'ok'eS@nz	dIsl%ok'eS@nz	
+disputation	several main stresses: Wiktionary	dIspj'ut'eS@n	dIspj%ut'eS@n	
+dj	several main stresses: the last	d'iJ'e	d%iJ'e	
+dk	several main stresses: the last	d'ik'e	d%ik'e	
+dna	several main stresses: the last	d'i%En'e	d%i%En'e	
+domino	several main stresses: Wiktionary	d'QmIn'o	d'QmIn%o	GA
+dongmei	several main stresses: the last	d'oNm'Y	d%oNm'Y	
+doorenbos	several main stresses: the last	d'9rEnb'os	d%9rEnb'os	
+doubtfire	several main stresses: the last	d'Wtf'Y@r	d%Wtf'Y@r	
+doubtfire's	several main stresses: the last	d'Wtf'Y@rz	d%Wtf'Y@rz	
+doubtfires	several main stresses: the last	d'Wtf'Y@rz	d%Wtf'Y@rz	
+doucette	several main stresses: the last	d'us'Et	d%us'Et	
+downgrade	several main stresses: the last	d'Wngr'ed	d%Wngr'ed	
+downgraded	several main stresses: the last	d'Wngr'ed@d	d%Wngr'ed@d	
+downgrades	several main stresses: the last	d'Wngr'edz	d%Wngr'edz	
+downgrading	several main stresses: the last	d'Wngr'edIN	d%Wngr'edIN	
+downhill	several main stresses: the last	d'Wnh'Il	d%Wnh'Il	
+downrange	several main stresses: the last	d'Wnr'enJ	d%Wnr'enJ	
+downstairs	several main stresses: Wiktionary	d'Wnst'8rz	d%Wnst'8rz	U
+downstream	several main stresses: the last	d'Wnstr'im	d%Wnstr'im	
+downtown	several main stresses: Wiktionary	d'Wnt'Wn	d'Wnt%Wn	U
+downtown's	several main stresses: the last	d'Wnt'Wnz	d%Wnt'Wnz	
+downtowns	several main stresses: the last	d'Wnt'Wnz	d%Wnt'Wnz	
+downvote	several main stresses: Wiktionary	d'Wnv'ot	d'Wnv%ot	
+downvoted	several main stresses: the last	d'Wnv'otId	d%Wnv'otId	
+downvotes	several main stresses: the last	d'Wnv'ots	d%Wnv'ots	
+downvoting	several main stresses: the last	d'Wnv'otIN	d%Wnv'otIN	
+dqalpha	several main stresses: the last	d'ikj'u'alf@	d%ikj%u'alf@	
+draftee	several main stresses: the last	dr'aft'i	dr%aft'i	
+draftees	several main stresses: the last	dr'aft'iz	dr%aft'iz	
+dss	several main stresses: the last	d'i'Es'Es	d%i%Es'Es	
+dsv	several main stresses: the last	d'i'Esv'i	d%i%Esv'i	
+dui	several main stresses: the last	d'ij'u'Y	d%ij%u'Y	
+duodenal	several main stresses: Wiktionary	dj'u@d'in@l	dj%u@d'in@l	
+dupee	several main stresses: the last	dj'up'i	dj%up'i	
+duration	several main stresses: Wiktionary	dj'Ur'eS@n	dj%Ur'eS@n	U
+durations	several main stresses: the last	d'9r'eS@nz	d%9r'eS@nz	
+duree	several main stresses: the last	d'9r'i	d%9r'i	
+dwi	several main stresses: the last	d'id'Vb@lj'u'Y	d%id%Vb@lj%u'Y	
 dye	no main stress	dY	d'Y	GA
 dyed	no main stress	dYd	d'Yd	GA
 dyes	no main stress	dYz	d'Yz	GA
-eap	several main stresses	'i'ep'i		
-easygoing	several main stresses	'izyg'oIN		
-eeo	several main stresses	'i'i'o		
-ekk	several main stresses	'ik'ek'e		
-elnozahy	several main stresses	%Eln'oz'Ahy		
-emcee	several main stresses	'Ems'i		
-emdr	several main stresses	'i'Emd'i'Ar		
-ems	several main stresses	'i'Em'Es		U
-endara	several main stresses	'End'Ar@		
+eap	several main stresses: the last	'i'ep'i	%i%ep'i	
+easygoing	several main stresses: the last	'izyg'oIN	%izyg'oIN	
+eeo	several main stresses: the last	'i'i'o	%i%i'o	
+ekk	several main stresses: the last	'ik'ek'e	%ik%ek'e	
+elnozahy	several main stresses: the last	%Eln'oz'Ahy	%Eln%oz'Ahy	
+emcee	several main stresses: the last	'Ems'i	%Ems'i	
+emdr	several main stresses: the last	'i'Emd'i'Ar	%i%Emd%i'Ar	
+ems	several main stresses: the last	'i'Em'Es	%i%Em'Es	U
+endara	several main stresses: the last	'End'Ar@	%End'Ar@	
 endometrial	no main stress	%Endom%Etry@l	'Endom%Etry@l	
-engineer	several main stresses	'EnJ@n'7r		U
-engineering	several main stresses	'EnJ@n'7rIN		U
-engineers	several main stresses	'EnJ@n'7rz		U
-engineers'	several main stresses	'EnJ@n'7rz		
-enrollee	several main stresses	Enr'ol'i		
-enrollees	several main stresses	Enr'ol'iz		
-eosinophilia	several main stresses	%i@s'In@f'Ilj@		
-eosinophilic	several main stresses	%i@s'In@f'IlIk		
+engineer	several main stresses: Wiktionary	'EnJ@n'7r	%EnJ@n'7r	U
+engineering	several main stresses: Wiktionary	'EnJ@n'7rIN	%EnJ@n'7rIN	U
+engineers	several main stresses: Wiktionary	'EnJ@n'7rz	%EnJ@n'7rz	U
+engineers'	several main stresses: the last	'EnJ@n'7rz	%EnJ@n'7rz	
+enrollee	several main stresses: the last	Enr'ol'i	Enr%ol'i	
+enrollees	several main stresses: the last	Enr'ol'iz	Enr%ol'iz	
+eosinophilia	several main stresses: the last	%i@s'In@f'Ilj@	%i@s%In@f'Ilj@	
+eosinophilic	several main stresses: the last	%i@s'In@f'IlIk	%i@s%In@f'IlIk	
 er	no main stress	@r	'@r	
-esme	several main stresses	'Ezm'e		
-espn	several main stresses	'i'Esp'i'En		
-etcetera	several main stresses	'Ets'Et@r@		U
-ethos	several main stresses	'iT'Qs		GA
-eurocommercial	several main stresses	j'urok@m'3rS@l		
-euromobiliare	several main stresses	j'uromobIl'8r		
-euromobiliare's	several main stresses	j'uromobIl'8rz		
-europewide	several main stresses	j'9r@pw'Yd		
-eurosterling	several main stresses	j'urost'3rlIN		
-eurotunnel	several main stresses	j'urot'Vn@l		
-evenhanded	several main stresses	'iv@nh'andId		
-everette	several main stresses	'Ev@r'Et		
-everyday	several main stresses	'Evryd'e		U
-exbroker	several main stresses	'Eksbr'ok@r		
-exbroker's	several main stresses	'Eksbr'ok@rz		
-exbrokers	several main stresses	'Eksbr'ok@rz		
-excellencies	several main stresses	'Eksl'Ensyz		
-excellency	several main stresses	'Eksl'Ensy		U
+esme	several main stresses: the last	'Ezm'e	%Ezm'e	
+espn	several main stresses: the last	'i'Esp'i'En	%i%Esp%i'En	
+etcetera	several main stresses: Britfone	'Ets'Et@r@	%Ets'Et@r@	U
+ethos	several main stresses: Wiktionary	'iT'Qs	'iT%Qs	GA
+eurocommercial	several main stresses: the last	j'urok@m'3rS@l	j%urok@m'3rS@l	
+euromobiliare	several main stresses: the last	j'uromobIl'8r	j%uromobIl'8r	
+euromobiliare's	several main stresses: the last	j'uromobIl'8rz	j%uromobIl'8rz	
+europewide	several main stresses: the last	j'9r@pw'Yd	j%9r@pw'Yd	
+eurosterling	several main stresses: the last	j'urost'3rlIN	j%urost'3rlIN	
+eurotunnel	several main stresses: the last	j'urot'Vn@l	j%urot'Vn@l	
+evenhanded	several main stresses: the last	'iv@nh'andId	%iv@nh'andId	
+everette	several main stresses: the last	'Ev@r'Et	%Ev@r'Et	
+everyday	several main stresses: Britfone	'Evryd'e	%Evryd'e	U
+exbroker	several main stresses: the last	'Eksbr'ok@r	%Eksbr'ok@r	
+exbroker's	several main stresses: the last	'Eksbr'ok@rz	%Eksbr'ok@rz	
+exbrokers	several main stresses: the last	'Eksbr'ok@rz	%Eksbr'ok@rz	
+excellencies	several main stresses: the last	'Eksl'Ensyz	%Eksl'Ensyz	
+excellency	several main stresses: the last	'Eksl'Ensy	%Eksl'Ensy	U
 expressionless	no main stress	Ikspr%ES@nlIs	Ikspr'ES@nlIs	
-extravesated	several main stresses	'Ekstr%av@s'et@d		
-eyeshadow	several main stresses	'YS'ado		
-eyewitness	several main stresses	'Yw'Itn@s		
-facedown	several main stresses	f'esd'Wn		
-fainthearted	several main stresses	f'enth'ArtId		
-faraway	several main stresses	f'Ar@w'e		
-farfetched	several main stresses	f'Arf'Ect		
-farsighted	several main stresses	f'Ars'Yt@d		
-fayette	several main stresses	f'e'Et		
-fbi	several main stresses	'Efb'i'Y		
-fbi's	several main stresses	'Efb'i'Yz		
-fedex	several main stresses	f'Ed'Eks		
-festspielhaus	several main stresses	f'Estsp'ilh%Ws		
-finnair	several main stresses	f'In'8r		
-firstborn	several main stresses	f'3rstb'Orn		
-fleuri	several main stresses	fl'3rr'i		
-flightsafety	several main stresses	fl'Yts'efty		
-flintstone	several main stresses	fl'Intst'on		
-flintstones	several main stresses	fl'Intst'onz		
-fm	several main stresses	'Ef'Em		
-foobar	several main stresses	f'ub'Ar		
-foodservice	several main stresses	f'uds'3rvIs		
-foree	several main stresses	f'Or'i		
-foregone	several main stresses	f'Org'Cn		U
-formulate	several main stresses	f'OrmjUl'et		GA
-forthcoming	several main stresses	f'OrTk'VmIN		U
-forthright	several main stresses	f'OrTr'Yt		
-forthrightly	several main stresses	f'OrTr'Ytly		
-forthrightness	several main stresses	f'OrTr'Ytn@s		
-forthwith	several main stresses	f'OrTw'IT		
-foursquare	several main stresses	f'Orskw'8r		
-fourteen	several main stresses	f'Ort'in		U
-fourteens	several main stresses	f'Ort'inz		
-fourteenth	several main stresses	f'Ort'inT		U
-fourthquarter	several main stresses	f'OrTkw'Ort@r		
-franchisee	several main stresses	fr'anc%Yz'i		
-freemason	several main stresses	fr'im'es@n		
-freemasonry	several main stresses	fr'im'es@nry		
-freethinker	several main stresses	fr'iT'INk@r		
-freethinkers	several main stresses	fr'iT'INk@rz		
-fyi	several main stresses	f'Orj'Or%Inf@rm'eS@n		
-gaitskill	several main stresses	g'etsk'Il		
+extravesated	several main stresses: the last	'Ekstr%av@s'et@d	%Ekstr%av@s'et@d	
+eyeshadow	several main stresses: the last	'YS'ado	%YS'ado	
+eyewitness	several main stresses: the last	'Yw'Itn@s	%Yw'Itn@s	
+facedown	several main stresses: the last	f'esd'Wn	f%esd'Wn	
+fainthearted	several main stresses: the last	f'enth'ArtId	f%enth'ArtId	
+faraway	several main stresses: the last	f'Ar@w'e	f%Ar@w'e	
+farfetched	several main stresses: the last	f'Arf'Ect	f%Arf'Ect	
+farsighted	several main stresses: the last	f'Ars'Yt@d	f%Ars'Yt@d	
+fayette	several main stresses: the last	f'e'Et	f%e'Et	
+fbi	several main stresses: the last	'Efb'i'Y	%Efb%i'Y	
+fbi's	several main stresses: the last	'Efb'i'Yz	%Efb%i'Yz	
+fedex	several main stresses: the last	f'Ed'Eks	f%Ed'Eks	
+festspielhaus	several main stresses: the last	f'Estsp'ilh%Ws	f%Estsp'ilh%Ws	
+finnair	several main stresses: the last	f'In'8r	f%In'8r	
+firstborn	several main stresses: the last	f'3rstb'Orn	f%3rstb'Orn	
+fleuri	several main stresses: the last	fl'3rr'i	fl%3rr'i	
+flightsafety	several main stresses: the last	fl'Yts'efty	fl%Yts'efty	
+flintstone	several main stresses: the last	fl'Intst'on	fl%Intst'on	
+flintstones	several main stresses: the last	fl'Intst'onz	fl%Intst'onz	
+fm	several main stresses: the last	'Ef'Em	%Ef'Em	
+foobar	several main stresses: the last	f'ub'Ar	f%ub'Ar	
+foodservice	several main stresses: the last	f'uds'3rvIs	f%uds'3rvIs	
+foree	several main stresses: the last	f'Or'i	f%Or'i	
+foregone	several main stresses: Britfone	f'Org'Cn	f%Org'Cn	U
+formulate	several main stresses: the last	f'OrmjUl'et	f%OrmjUl'et	GA
+forthcoming	several main stresses: Wiktionary	f'OrTk'VmIN	f%OrTk'VmIN	U
+forthright	several main stresses: the last	f'OrTr'Yt	f%OrTr'Yt	
+forthrightly	several main stresses: the last	f'OrTr'Ytly	f%OrTr'Ytly	
+forthrightness	several main stresses: the last	f'OrTr'Ytn@s	f%OrTr'Ytn@s	
+forthwith	several main stresses: the last	f'OrTw'IT	f%OrTw'IT	
+foursquare	several main stresses: the last	f'Orskw'8r	f%Orskw'8r	
+fourteen	several main stresses: Britfone	f'Ort'in	f'Ort%in	U
+fourteens	several main stresses: the last	f'Ort'inz	f%Ort'inz	
+fourteenth	several main stresses: Wiktionary	f'Ort'inT	f%Ort'inT	U
+fourthquarter	several main stresses: the last	f'OrTkw'Ort@r	f%OrTkw'Ort@r	
+franchisee	several main stresses: the last	fr'anc%Yz'i	fr%anc%Yz'i	
+freemason	several main stresses: the last	fr'im'es@n	fr%im'es@n	
+freemasonry	several main stresses: the last	fr'im'es@nry	fr%im'es@nry	
+freethinker	several main stresses: the last	fr'iT'INk@r	fr%iT'INk@r	
+freethinkers	several main stresses: the last	fr'iT'INk@rz	fr%iT'INk@rz	
+fyi	several main stresses: the last	f'Orj'Or%Inf@rm'eS@n	f%Orj%Or%Inf@rm'eS@n	
+gaitskill	several main stresses: the last	g'etsk'Il	g%etsk'Il	
 gasify	no main stress	g%as@f%Y	g'as@f%Y	
-gassee	several main stresses	g'as'i		
-gdp	several main stresses	g'id'ip'i		
-geagea	several main stresses	J'i@J'i@		
-genemedicine	several main stresses	J'En@m'Ed@s@n		
+gassee	several main stresses: the last	g'as'i	g%as'i	
+gdp	several main stresses: the last	g'id'ip'i	g%id%ip'i	
+geagea	several main stresses: the last	J'i@J'i@	J%i@J'i@	
+genemedicine	several main stresses: the last	J'En@m'Ed@s@n	J%En@m'Ed@s@n	
 generalise	no main stress	JEn@r@lYz	J'En@r@lYz	
 generalize	no main stress	JEn@r@lYz	J'En@r@lYz	GA
 germ	no main stress	J3rm	J'3rm	GA
-giaconda's	several main stresses	J'i@k'Qnd@z		
-ginting	several main stresses	J'Int'IN		
+giaconda's	several main stresses: the last	J'i@k'Qnd@z	J%i@k'Qnd@z	
+ginting	several main stresses: the last	J'Int'IN	J%Int'IN	
 gmbh	no main stress	g@m	g'@m	
-gnc	several main stresses	J'i'Ens'i		
-goatee	several main stresses	g'ot'y		U
-goforth	several main stresses	g'of'OrT		
-goksel	several main stresses	g'Cks'Vl		
-goldade	several main stresses	g'old'ed		
-golombek	several main stresses	g'Cl@mb'Ek		
-goodspeed's	several main stresses	g'Udsp'idz		
-goodwill	several main stresses	g'Udw'Il		
-goree	several main stresses	g'Or'i		
-govpx	several main stresses	g'Vvp%i'Eks		
-gps	several main stresses	g'ipy'Es		
-grachov	several main stresses	gr'Ac'Cv		
-grandmaison	several main stresses	gr'andm%Yz'Qn		
-grandmaster	several main stresses	gr'andm'Bst@r		
-grandnephew	several main stresses	gr'andn'Efju		
-grandnephews	several main stresses	gr'andn'Efjuz		
-granduncle	several main stresses	gr'and'VNk@l		
-granduncles	several main stresses	gr'and'VNk@lz		
-grassroot	several main stresses	gr'asr'ut		
-grassroots	several main stresses	gr'asr'uts		
+gnc	several main stresses: the last	J'i'Ens'i	J%i%Ens'i	
+goatee	several main stresses: Wiktionary	g'ot'y	g%ot'y	U
+goforth	several main stresses: the last	g'of'OrT	g%of'OrT	
+goksel	several main stresses: the last	g'Cks'Vl	g%Cks'Vl	
+goldade	several main stresses: the last	g'old'ed	g%old'ed	
+golombek	several main stresses: the last	g'Cl@mb'Ek	g%Cl@mb'Ek	
+goodspeed's	several main stresses: the last	g'Udsp'idz	g%Udsp'idz	
+goodwill	several main stresses: Wiktionary	g'Udw'Il	g%Udw'Il	
+goree	several main stresses: the last	g'Or'i	g%Or'i	
+govpx	several main stresses: the last	g'Vvp%i'Eks	g%Vvp%i'Eks	
+gps	several main stresses: the last	g'ipy'Es	g%ipy'Es	
+grachov	several main stresses: the last	gr'Ac'Cv	gr%Ac'Cv	
+grandmaison	several main stresses: the last	gr'andm%Yz'Qn	gr%andm%Yz'Qn	
+grandmaster	several main stresses: the last	gr'andm'Bst@r	gr%andm'Bst@r	
+grandnephew	several main stresses: the last	gr'andn'Efju	gr%andn'Efju	
+grandnephews	several main stresses: the last	gr'andn'Efjuz	gr%andn'Efjuz	
+granduncle	several main stresses: the last	gr'and'VNk@l	gr%and'VNk@l	
+granduncles	several main stresses: the last	gr'and'VNk@lz	gr%and'VNk@lz	
+grassroot	several main stresses: the last	gr'asr'ut	gr%asr'ut	
 greedier	no main stress	gr%idy@r	gr'idy@r	
 greediest	no main stress	gr%idyIst	gr'idyIst	
-gretzky	several main stresses	gr'Etsk'i		
+gretzky	several main stresses: the last	gr'Etsk'i	gr%Etsk'i	
 grit	no main stress	grIt	gr'It	GA
-guandjo	several main stresses	gw'QnJ'o		
-guandjo's	several main stresses	gw'QnJ'oz		
-guandjong	several main stresses	gw'QnJ'oN		
-guandjong's	several main stresses	gw'QnJ'oNz		
-guangdong	several main stresses	gw'aNd'CN		
-guncotton	several main stresses	g'Vnk'Qt@n		
-gutsy	several main stresses	g'Vts'i		
-hadoop	several main stresses	h'ad'up		
-halfway	several main stresses	h'Bfw'e		U
-handheld	several main stresses	h'andh'Eld		U
-handmade	several main stresses	h'andm'ed		U
-handpick	several main stresses	h'andp'Ik		
-handpicked	several main stresses	h'andp'Ikt		
-handwoven	several main stresses	h'andw'ov@n		
-handymen	several main stresses	h'andym'En		
-hardcore	several main stresses	h'Ardk'Or		U
-hardee	several main stresses	h'Ard'i		
-hardee's	several main stresses	h'Ard'iz		
-harpercollins	several main stresses	h'Arp@rk'ClInz		
-hassebrock	several main stresses	h'asIbr'Qk		
-hbo	several main stresses	'ecby'o		
-hbox	several main stresses	'ecb'Cks		
-hces	several main stresses	'ecs'i'i'Es		
-headfirst	several main stresses	h'Edf'3rst		
-headmaster	several main stresses	h'Edm'Bst@r		U
-headmasters	several main stresses	h'Edm'Bst@rz		
-henceforth	several main stresses	h'Ensf'OrT		
-herewith	several main stresses	h'7rw'IT		
+guandjo	several main stresses: the last	gw'QnJ'o	gw%QnJ'o	
+guandjo's	several main stresses: the last	gw'QnJ'oz	gw%QnJ'oz	
+guandjong	several main stresses: the last	gw'QnJ'oN	gw%QnJ'oN	
+guandjong's	several main stresses: the last	gw'QnJ'oNz	gw%QnJ'oNz	
+guangdong	several main stresses: the last	gw'aNd'CN	gw%aNd'CN	
+guncotton	several main stresses: the last	g'Vnk'Qt@n	g%Vnk'Qt@n	
+gutsy	several main stresses: Wiktionary	g'Vts'i	g'Vts%i	
+hadoop	several main stresses: the last	h'ad'up	h%ad'up	
+halfway	several main stresses: Wiktionary	h'Bfw'e	h%Bfw'e	U
+handheld	several main stresses: Britfone	h'andh'Eld	h'andh%Eld	U
+handmade	several main stresses: Wiktionary	h'andm'ed	h'andm%ed	U
+handpick	several main stresses: the last	h'andp'Ik	h%andp'Ik	
+handpicked	several main stresses: the last	h'andp'Ikt	h%andp'Ikt	
+handwoven	several main stresses: Wiktionary	h'andw'ov@n	h'andw%ov@n	
+handymen	several main stresses: the last	h'andym'En	h%andym'En	
+hardcore	several main stresses: Britfone	h'Ardk'Or	h'Ardk%Or	U
+hardee	several main stresses: the last	h'Ard'i	h%Ard'i	
+hardee's	several main stresses: the last	h'Ard'iz	h%Ard'iz	
+harpercollins	several main stresses: the last	h'Arp@rk'ClInz	h%Arp@rk'ClInz	
+hassebrock	several main stresses: the last	h'asIbr'Qk	h%asIbr'Qk	
+hbo	several main stresses: the last	'ecby'o	%ecby'o	
+hbox	several main stresses: the last	'ecb'Cks	%ecb'Cks	
+hces	several main stresses: the last	'ecs'i'i'Es	%ecs%i%i'Es	
+headfirst	several main stresses: the last	h'Edf'3rst	h%Edf'3rst	
+headmaster	several main stresses: Wiktionary	h'Edm'Bst@r	h'Edm%Bst@r	U
+headmasters	several main stresses: Wiktionary	h'Edm'Bst@rz	h'Edm%Bst@rz	
+henceforth	several main stresses: the last	h'Ensf'OrT	h%Ensf'OrT	
+herewith	several main stresses: the last	h'7rw'IT	h%7rw'IT	
 hers	no main stress	h3rz	h'3rz	
-hesheng	several main stresses	h'ES'EN		
-hfdf	several main stresses	'ec'Efd'i'Ef		
-hgh	several main stresses	'ecJ'i'ec		
-hiaa	several main stresses	'ec'Y'e'e		
-highyield	several main stresses	h'Yj'ild		
-hipbone	several main stresses	h'Ipb'on		
-hipbones	several main stresses	h'Ipb'onz		
-hipolito	several main stresses	'ipol'ito		
+hesheng	several main stresses: the last	h'ES'EN	h%ES'EN	
+hfdf	several main stresses: the last	'ec'Efd'i'Ef	%ec%Efd%i'Ef	
+hgh	several main stresses: the last	'ecJ'i'ec	%ecJ%i'ec	
+hiaa	several main stresses: the last	'ec'Y'e'e	%ec%Y%e'e	
+highyield	several main stresses: the last	h'Yj'ild	h%Yj'ild	
+hipbone	several main stresses: the last	h'Ipb'on	h%Ipb'on	
+hipbones	several main stresses: the last	h'Ipb'onz	h%Ipb'onz	
+hipolito	several main stresses: the last	'ipol'ito	%ipol'ito	
 hiss	no main stress	hIs	h'Is	GA
-hitherto	several main stresses	h'ID%3rt'u		U
-hiv	several main stresses	'ec'Yv'i		
+hitherto	several main stresses: Britfone	h'ID%3rt'u	h%ID%3rt'u	U
+hiv	several main stresses: the last	'ec'Yv'i	%ec%Yv'i	
 hm	weak form left out	h@m	hm	
-hoho	several main stresses	h'oh'o		
-hohos	several main stresses	h'oh'oz		
-hohum	several main stresses	h'oh'Vm		
-homegrown	several main stresses	h'omgr'on		
-homemade	several main stresses	h'omm'ed		
-homeporting	several main stresses	h'omp'OrtIN		
+hoho	several main stresses: the last	h'oh'o	h%oh'o	
+hohos	several main stresses: the last	h'oh'oz	h%oh'oz	
+hohum	several main stresses: the last	h'oh'Vm	h%oh'Vm	
+homegrown	several main stresses: the last	h'omgr'on	h%omgr'on	
+homemade	several main stresses: Wiktionary	h'omm'ed	h%omm'ed	
+homeporting	several main stresses: the last	h'omp'OrtIN	h%omp'OrtIN	
 homosporous	no main stress	h%omosp%3r@s	h'omosp%3r@s	
-hongwei	several main stresses	h'CNw'e		
-hospitable	several main stresses	h'Qsp'It@b@l		
-howdydoody	several main stresses	h'Wdyd'udy		
-hp	several main stresses	'ecp'i		
-hr	several main stresses	'ec'Ar		
-hsbc	several main stresses	'ec'Esb'is'i		
-huaneng	several main stresses	hw'Qn'EN		
-hydeia	several main stresses	h'Yd'e@		
+hongwei	several main stresses: the last	h'CNw'e	h%CNw'e	
+hospitable	several main stresses: the last	h'Qsp'It@b@l	h%Qsp'It@b@l	
+howdydoody	several main stresses: the last	h'Wdyd'udy	h%Wdyd'udy	
+hp	several main stresses: the last	'ecp'i	%ecp'i	
+hr	several main stresses: the last	'ec'Ar	%ec'Ar	
+hsbc	several main stresses: the last	'ec'Esb'is'i	%ec%Esb%is'i	
+huaneng	several main stresses: the last	hw'Qn'EN	hw%Qn'EN	
+hydeia	several main stresses: the last	h'Yd'e@	h%Yd'e@	
 hye	no main stress	hY	h'Y	
-hyndai	several main stresses	h'Ind'Y		
-icloud	several main stresses	'Ykl'Wd		
-ids	several main stresses	'Yd'iz		
-ilyaronoff	several main stresses	'IljAr'CnCf		
-immunoperoxidase	several main stresses	'ImjunopEr'CksId%ez		
-impregnation	several main stresses	%Impr'Egn'eS@n		
+hyndai	several main stresses: the last	h'Ind'Y	h%Ind'Y	
+icloud	several main stresses: the last	'Ykl'Wd	%Ykl'Wd	
+ids	several main stresses: the last	'Yd'iz	%Yd'iz	
+ilyaronoff	several main stresses: the last	'IljAr'CnCf	%IljAr'CnCf	
+immunoperoxidase	several main stresses: the last	'ImjunopEr'CksId%ez	%ImjunopEr'CksId%ez	
+impregnation	several main stresses: Wiktionary	%Impr'Egn'eS@n	%Impr%Egn'eS@n	
 in's	no main stress	Inz	'Inz	
-incantation	several main stresses	%Ink'ant'eS@n		
-incarnation	several main stresses	%Ink'Arn'eS@n		
-indexation	several main stresses	'Ind%Eks'eS@n		
-indianola	several main stresses	'Indy@n'ol@		
-indosuez	several main stresses	'Indosu'ez		
-inductee	several main stresses	%Ind'Vkt'i		
-inductees	several main stresses	%Ind'Vkt'iz		
+incantation	several main stresses: the last	%Ink'ant'eS@n	%Ink%ant'eS@n	
+incarnation	several main stresses: Wiktionary	%Ink'Arn'eS@n	%Ink%Arn'eS@n	
+indexation	several main stresses: the last	'Ind%Eks'eS@n	%Ind%Eks'eS@n	
+indianola	several main stresses: the last	'Indy@n'ol@	%Indy@n'ol@	
+indosuez	several main stresses: the last	'Indosu'ez	%Indosu'ez	
+inductee	several main stresses: the last	%Ind'Vkt'i	%Ind%Vkt'i	
+inductees	several main stresses: the last	%Ind'Vkt'iz	%Ind%Vkt'iz	
 inference	no main stress	Infr@rns	'Infr@rns	GA
-infestation	several main stresses	%Inf'Est'eS@n		
-infographic	several main stresses	'Infogr'afIk		
-inshore	several main stresses	'InS'Or		
+infestation	several main stresses: the last	%Inf'Est'eS@n	%Inf%Est'eS@n	
+infographic	several main stresses: the last	'Infogr'afIk	%Infogr'afIk	
+inshore	several main stresses: the last	'InS'Or	%InS'Or	
 instagram	no main stress	%Inst@gr%am	'Inst@gr%am	
-intergenerational	several main stresses	%Int@rJ'En@r'eS@n@l		
-intermixing	several main stresses	'Int@rm'IksIN		
-interrelationship	several main stresses	'Int@rryl'eS@nSIp		
-intuitive	several main stresses	%Intj'u'ItIv		GA
-ip	several main stresses	'Yp'i		
-iq	several main stresses	'Ykj'u		
-iq's	several main stresses	'Ykj'uz		
-irs	several main stresses	'Y%Ar'Es		
+intergenerational	several main stresses: the last	%Int@rJ'En@r'eS@n@l	%Int@rJ%En@r'eS@n@l	
+intermixing	several main stresses: the last	'Int@rm'IksIN	%Int@rm'IksIN	
+interrelationship	several main stresses: Wiktionary	'Int@rryl'eS@nSIp	%Int@rryl'eS@nSIp	
+intuitive	several main stresses: Wiktionary	%Intj'u'ItIv	%Intj'u%ItIv	GA
+ip	several main stresses: the last	'Yp'i	%Yp'i	
+iq	several main stresses: the last	'Ykj'u	%Ykj'u	
+iq's	several main stresses: the last	'Ykj'uz	%Ykj'uz	
+irs	several main stresses: the last	'Y%Ar'Es	%Y%Ar'Es	
 isn't	no main stress	Iz@nt	'Iz@nt	GA
-japanimation	several main stresses	J@p'anIm'eS@n		
-jaycee	several main stresses	J'es'i		
-jaycees	several main stresses	J'es'iz		
-jessee	several main stresses	J'Es'i		
-jfk	several main stresses	J'i%Efk'e		
-jiawen	several main stresses	J'iw'En		
-jifeng	several main stresses	J'if'EN		
-jna	several main stresses	J'e'En'e		
-jonbenet	several main stresses	J'Cnb@n'e		
-jonbenet's	several main stresses	J'Cnb@n'es		
+japanimation	several main stresses: the last	J@p'anIm'eS@n	J@p%anIm'eS@n	
+jaycee	several main stresses: the last	J'es'i	J%es'i	
+jaycees	several main stresses: the last	J'es'iz	J%es'iz	
+jessee	several main stresses: the last	J'Es'i	J%Es'i	
+jfk	several main stresses: the last	J'i%Efk'e	J%i%Efk'e	
+jiawen	several main stresses: the last	J'iw'En	J%iw'En	
+jifeng	several main stresses: the last	J'if'EN	J%if'EN	
+jna	several main stresses: the last	J'e'En'e	J%e%En'e	
+jonbenet	several main stresses: the last	J'Cnb@n'e	J%Cnb@n'e	
+jonbenet's	several main stresses: the last	J'Cnb@n'es	J%Cnb@n'es	
 just	weak form left out	J@st	J'Vst	
-jyishane	several main stresses	J'iS'en		
-kafkaesque	several main stresses	k'Afk@'Esk		
-kagarlitsky	several main stresses	k%ag@rl'Itsk'i		
-kamehameha	several main stresses	k@m'e@m'e@		
-kamehameha's	several main stresses	k@m'e@m'e@z		
-karatsu	several main stresses	k@r'ats'u		
-karlheinz	several main stresses	k'Arlh'Ynz		
-kellyanne	several main stresses	k'Ely'an		
-kendavis	several main stresses	k'End'evIs		
-kickstarter	several main stresses	k'Ikst'Art@r		
-kiribati	several main stresses	k%Ir'Ib'Aty		
-kissee	several main stresses	k'Is'i		
-kkk	several main stresses	k'ek'ek'e		
-knbc	several main stresses	k'e'Enb'is'i		
-knin	several main stresses	k'e'En'Y'En		
-komatani	several main stresses	k'Cm@t'An%i		
-komatsu	several main stresses	kom'Ats'u		
-kowtow	several main stresses	k'Wt'W		
-kpmg	several main stresses	k'ep'i'EmJ'I		
-kuomintang	several main stresses	kw'om%Int'aN		
-kuomintang's	several main stresses	kw'om%Int'aNz		
+jyishane	several main stresses: the last	J'iS'en	J%iS'en	
+kafkaesque	several main stresses: the last	k'Afk@'Esk	k%Afk@'Esk	
+kagarlitsky	several main stresses: the last	k%ag@rl'Itsk'i	k%ag@rl%Itsk'i	
+kamehameha	several main stresses: the last	k@m'e@m'e@	k@m%e@m'e@	
+kamehameha's	several main stresses: the last	k@m'e@m'e@z	k@m%e@m'e@z	
+karatsu	several main stresses: the last	k@r'ats'u	k@r%ats'u	
+karlheinz	several main stresses: the last	k'Arlh'Ynz	k%Arlh'Ynz	
+kellyanne	several main stresses: the last	k'Ely'an	k%Ely'an	
+kendavis	several main stresses: the last	k'End'evIs	k%End'evIs	
+kickstarter	several main stresses: the last	k'Ikst'Art@r	k%Ikst'Art@r	
+kiribati	several main stresses: the last	k%Ir'Ib'Aty	k%Ir%Ib'Aty	
+kissee	several main stresses: the last	k'Is'i	k%Is'i	
+kkk	several main stresses: the last	k'ek'ek'e	k%ek%ek'e	
+knbc	several main stresses: the last	k'e'Enb'is'i	k%e%Enb%is'i	
+knin	several main stresses: the last	k'e'En'Y'En	k%e%En%Y'En	
+komatani	several main stresses: the last	k'Cm@t'An%i	k%Cm@t'An%i	
+komatsu	several main stresses: the last	kom'Ats'u	kom%Ats'u	
+kowtow	several main stresses: the last	k'Wt'W	k%Wt'W	
+kpmg	several main stresses: the last	k'ep'i'EmJ'I	k%ep%i%EmJ'I	
+kuomintang	several main stresses: the last	kw'om%Int'aN	kw%om%Int'aN	
+kuomintang's	several main stresses: the last	kw'om%Int'aNz	kw%om%Int'aNz	
 kuril	no main stress	k@r@l	k'@r@l	
-kwh	several main stresses	k'ed'Vb@lju'ec		
-laidlaw's	several main stresses	l'edl'Oz		
-landrover	several main stresses	l'andr'ov@r		
-landsat	several main stresses	l'ands'at		
-landsend	several main stresses	l'andz'End		
-lapd	several main stresses	'El'ep'id'i		
-lapd's	several main stresses	'El'ep'id'iz		
-laryngoscopic	several main stresses	lAr'Ing@sk'QpIk		
-laryngoscopical	several main stresses	lAr'Ing@sk'Qp%Ik@l		
-laryngoscopicaly	several main stresses	lAr'Ing@sk'Qp%Ik@l%i		
-lawmakers'	several main stresses	l'Om'ek@rz		
-lawmen	several main stresses	l'Om'En		
-lcs	several main stresses	'Els'i'Es		
+kwh	several main stresses: the last	k'ed'Vb@lju'ec	k%ed%Vb@lju'ec	
+laidlaw's	several main stresses: the last	l'edl'Oz	l%edl'Oz	
+landrover	several main stresses: the last	l'andr'ov@r	l%andr'ov@r	
+landsat	several main stresses: the last	l'ands'at	l%ands'at	
+landsend	several main stresses: the last	l'andz'End	l%andz'End	
+lapd	several main stresses: the last	'El'ep'id'i	%El%ep%id'i	
+lapd's	several main stresses: the last	'El'ep'id'iz	%El%ep%id'iz	
+laryngoscopic	several main stresses: the last	lAr'Ing@sk'QpIk	lAr%Ing@sk'QpIk	
+laryngoscopical	several main stresses: the last	lAr'Ing@sk'Qp%Ik@l	lAr%Ing@sk'Qp%Ik@l	
+laryngoscopicaly	several main stresses: the last	lAr'Ing@sk'Qp%Ik@ly	lAr%Ing@sk'Qp%Ik@ly	
+lawmakers'	several main stresses: the last	l'Om'ek@rz	l%Om'ek@rz	
+lawmen	several main stresses: the last	l'Om'En	l%Om'En	
+lcs	several main stresses: the last	'Els'i'Es	%Els%i'Es	
 le	no main stress	l@	l'@	
-ledlow	several main stresses	l'Edl'o		
-ledwell	several main stresses	l'Edw'El		
-ledwith	several main stresses	l'Edw'IT		
-leggette	several main stresses	l'Eg'Et		
-lemonade	several main stresses	l'Em@n'ed		U
+ledlow	several main stresses: the last	l'Edl'o	l%Edl'o	
+ledwell	several main stresses: the last	l'Edw'El	l%Edw'El	
+ledwith	several main stresses: the last	l'Edw'IT	l%Edw'IT	
+leggette	several main stresses: the last	l'Eg'Et	l%Eg'Et	
+lemonade	several main stresses: Wiktionary	l'Em@n'ed	l'Em@n%ed	U
 lenient	no main stress	liny@nt	l'iny@nt	GA
-lifelong	several main stresses	l'Yfl'CN		
-lightweight	several main stresses	l'Ytw'et		U
+lifelong	several main stresses: the last	l'Yfl'CN	l%Yfl'CN	
+lightweight	several main stresses: Britfone	l'Ytw'et	l'Ytw%et	U
 liner	no main stress	l%Yn@r	l'Yn@r	GA
-ljubliana	several main stresses	lj'ub@lj'An@		
+ljubliana	several main stresses: the last	lj'ub@lj'An@	lj%ub@lj'An@	
 llc	no main stress	%El%Els%i	'El%Els%i	
 llorens	no main stress	lCrEnz	l'CrEnz	
-longshoremen	several main stresses	l'CNS'OrmIn		
-longshoremen's	several main stresses	l'CNS'OrmInz		
-lopsided	several main stresses	l'Qps'YdId		
-loree	several main stresses	l'Or'i		
-lovette	several main stresses	l'Vv'Et		
-lowborn	several main stresses	l'ob'Orn		
-lp	several main stresses	'Elp'i		
-lpn	several main stresses	'Elp'i'En		
-ls	several main stresses	'El'Es		
-lucette	several main stresses	l'us'Et		
-lukewarm	several main stresses	l'ukw'Orm		
-lukoil	several main stresses	l'uk'Xl		
+longshoremen	several main stresses: the last	l'CNS'OrmIn	l%CNS'OrmIn	
+longshoremen's	several main stresses: the last	l'CNS'OrmInz	l%CNS'OrmInz	
+lopsided	several main stresses: Wiktionary	l'Qps'YdId	l'Qps%YdId	
+loree	several main stresses: the last	l'Or'i	l%Or'i	
+lovette	several main stresses: the last	l'Vv'Et	l%Vv'Et	
+lowborn	several main stresses: the last	l'ob'Orn	l%ob'Orn	
+lp	several main stresses: the last	'Elp'i	%Elp'i	
+lpn	several main stresses: the last	'Elp'i'En	%Elp%i'En	
+ls	several main stresses: the last	'El'Es	%El'Es	
+lucette	several main stresses: the last	l'us'Et	l%us'Et	
+lukewarm	several main stresses: the last	l'ukw'Orm	l%ukw'Orm	
+lukoil	several main stresses: the last	l'uk'Xl	l%uk'Xl	
 lurk	no main stress	l3rk	l'3rk	GA
-macalpine	several main stresses	m@k'alp'Yn		
+macalpine	several main stresses: the last	m@k'alp'Yn	m@k%alp'Yn	
 machain	no main stress	m@c%en	m@c'en	
-magten	several main stresses	m'agt'En		
-malloseismic	several main stresses	m'Alos'YzmIk		
+magten	several main stresses: the last	m'agt'En	m%agt'En	
+malloseismic	several main stresses: the last	m'Alos'YzmIk	m%Alos'YzmIk	
 manasion	no main stress	m%an@S@n	m'an@S@n	
 manasion's	no main stress	m%an@S@nz	m'an@S@nz	
-maniatis	several main stresses	m'any'AtIs		
-mankind	several main stresses	m'ank'Ynd		U
-mankind's	several main stresses	m'ank'Yndz		
-mankinds	several main stresses	m'ank'Yndz		
-manmade	several main stresses	m'anm'ed		
+maniatis	several main stresses: the last	m'any'AtIs	m%any'AtIs	
+mankind	several main stresses: Britfone	m'ank'Ynd	m%ank'Ynd	U
+mankind's	several main stresses: the last	m'ank'Yndz	m%ank'Yndz	
+mankinds	several main stresses: the last	m'ank'Yndz	m%ank'Yndz	
+manmade	several main stresses: the last	m'anm'ed	m%anm'ed	
 manza	no main stress	mAnz@	m'Anz@	
-marcade	several main stresses	m'Ark'ed		
-markee	several main stresses	m'Ark'i		
+marcade	several main stresses: the last	m'Ark'ed	m%Ark'ed	
+markee	several main stresses: the last	m'Ark'i	m%Ark'i	
 marketers	no main stress	m%Ark@t@rz	m'Ark@t@rz	
-marybeth	several main stresses	m'8ryb'ET		
-massmutual	several main stresses	m'asmj'ucu@l		
-maxicare	several main stresses	m'aksyk'8r		
-mba	several main stresses	'Emb'i'e		
-mbank	several main stresses	'Emb'aNk		
+marybeth	several main stresses: the last	m'8ryb'ET	m%8ryb'ET	
+massmutual	several main stresses: the last	m'asmj'ucu@l	m%asmj'ucu@l	
+maxicare	several main stresses: the last	m'aksyk'8r	m%aksyk'8r	
+mba	several main stresses: the last	'Emb'i'e	%Emb%i'e	
+mbank	several main stresses: the last	'Emb'aNk	%Emb'aNk	
 mc	no main stress	mIk	m'Ik	
-mckelvie	several main stresses	m'ak@lv'i		
+mckelvie	several main stresses: the last	m'ak@lv'i	m%ak@lv'i	
 mckree	no main stress	m@kry	m'@kry	
-meadowland	several main stresses	m'Edol'and		
-meadowlands	several main stresses	m'Edol'andz		
-mealo	several main stresses	m'i@l'o		
-medfact	several main stresses	m'Edf'akt		
-medfacts	several main stresses	m'Edf'akts		
-medfirst	several main stresses	m'Edf'3rst		
-mediamark	several main stresses	m'idy@m'Ark		
-megaplex	several main stresses	m'Eg@pl'Eks		
-mendell	several main stresses	m'End'El		
-menees	several main stresses	m'En'iz		
-metall	several main stresses	m'Et'Ol		
-metallatz	several main stresses	m'Et'al@ts		
-metrocolor	several main stresses	m'Etrok'Vl@r		
-mh	several main stresses	'Em'ec		
+meadowland	several main stresses: the last	m'Edol'and	m%Edol'and	
+meadowlands	several main stresses: the last	m'Edol'andz	m%Edol'andz	
+mealo	several main stresses: the last	m'i@l'o	m%i@l'o	
+medfact	several main stresses: the last	m'Edf'akt	m%Edf'akt	
+medfacts	several main stresses: the last	m'Edf'akts	m%Edf'akts	
+medfirst	several main stresses: the last	m'Edf'3rst	m%Edf'3rst	
+mediamark	several main stresses: the last	m'idy@m'Ark	m%idy@m'Ark	
+megaplex	several main stresses: the last	m'Eg@pl'Eks	m%Eg@pl'Eks	
+mendell	several main stresses: the last	m'End'El	m%End'El	
+menees	several main stresses: the last	m'En'iz	m%En'iz	
+metall	several main stresses: the last	m'Et'Ol	m%Et'Ol	
+metallatz	several main stresses: the last	m'Et'al@ts	m%Et'al@ts	
+metrocolor	several main stresses: the last	m'Etrok'Vl@r	m%Etrok'Vl@r	
+mh	several main stresses: the last	'Em'ec	%Em'ec	
 mhm	no main stress	@mh@m	'@mh@m	
 miccosukee	no main stress	m%Ik@s%uk%i	m'Ik@s%uk%i	
 micheline	no main stress	m%IS@l@n	m'IS@l@n	
 microamerica	no main stress	m%Ykro@m%ErIk@	m'Ykro@m%ErIk@	
-microchip	several main stresses	m'Ykr%oc'Ip		
-microchips	several main stresses	m'Ykr%oc'Ips		
-microcomputer	several main stresses	m'Ykr%ok@mpj'ut@r		
-microcomputers	several main stresses	m'Ykr%ok@mpj'ut@rz		
-microcredit	several main stresses	m'Ykr%okr'EdIt		
-microfossil	several main stresses	m'Ykr%of'Qs@l		
-microfossils	several main stresses	m'Ykr%of'Qs@lz		
-microsoft	several main stresses	m'Ykr%os'Cft		U
-microsoft's	several main stresses	m'Ykr%os'Cfts		
-microsystems	several main stresses	m'Ykr%os'Ist@mz		
-microtubule	several main stresses	m'Ykr%otj'ubjul		
-microtubules	several main stresses	m'Ykr%otj'ubjulz		
-microware	several main stresses	m'Ykr%ow'8r		
-midair	several main stresses	m'Id'8r		
-midcourse	several main stresses	m'Idk'Ors		
-midpriced	several main stresses	m'Idpr'Yst		
-midseason	several main stresses	m'Ids'iz@n		
-midshipman	several main stresses	m'IdS'Ipm@n		
-midshipman's	several main stresses	m'IdS'Ipm@nz		
-midshipmen	several main stresses	m'IdS'IpmEn		
-midshipmen's	several main stresses	m'IdS'IpmEnz		
-midsummer	several main stresses	m'Ids'Vm@r		
-midwinter	several main stresses	m'Idw'Int@r		
-midwinter's	several main stresses	m'Idw'Int@rz		
-minicars	several main stresses	m'Inyk'Arz		
-minimills	several main stresses	m'Inym'Ilz		
-miniscribe	several main stresses	m'Inyskr'Yb		
-minivan	several main stresses	m'Inyv'an		
-minivans	several main stresses	m'Inyv'anz		
-minteer	several main stresses	m'Int'7r		
-miscalculation	several main stresses	mIsk'alkj@l'eS@n		
-miscalculations	several main stresses	mIsk'alkj@l'eS@nz		
-miscavige	several main stresses	mIsk'av'IJ		
-miscount	several main stresses	m'Isk'Wnt		
-misdeed	several main stresses	m'Isd'id		
-misprint	several main stresses	m'Ispr'Int		
-misprinted	several main stresses	m'Ispr'Int@d		
-misprints	several main stresses	m'Ispr'Ints		
-mit	several main stresses	'Em'Yt'i		
-mixology	several main stresses	m'Iks'Cl@g%i		
-mj's	several main stresses	'EmJ'ez		
-mme	several main stresses	'Em'Em'i		
+microchip	several main stresses: Wiktionary	m'Ykr%oc'Ip	m'Ykr%oc%Ip	
+microchips	several main stresses: the last	m'Ykr%oc'Ips	m%Ykr%oc'Ips	
+microcomputer	several main stresses: the last	m'Ykr%ok@mpj'ut@r	m%Ykr%ok@mpj'ut@r	
+microcomputers	several main stresses: the last	m'Ykr%ok@mpj'ut@rz	m%Ykr%ok@mpj'ut@rz	
+microcredit	several main stresses: the last	m'Ykr%okr'EdIt	m%Ykr%okr'EdIt	
+microfossil	several main stresses: the last	m'Ykr%of'Qs@l	m%Ykr%of'Qs@l	
+microfossils	several main stresses: the last	m'Ykr%of'Qs@lz	m%Ykr%of'Qs@lz	
+microsoft	several main stresses: Britfone	m'Ykr%os'Cft	m'Ykr%os%Cft	U
+microsoft's	several main stresses: the last	m'Ykr%os'Cfts	m%Ykr%os'Cfts	
+microsystems	several main stresses: the last	m'Ykr%os'Ist@mz	m%Ykr%os'Ist@mz	
+microtubule	several main stresses: the last	m'Ykr%otj'ubjul	m%Ykr%otj'ubjul	
+microtubules	several main stresses: the last	m'Ykr%otj'ubjulz	m%Ykr%otj'ubjulz	
+microware	several main stresses: the last	m'Ykr%ow'8r	m%Ykr%ow'8r	
+midair	several main stresses: Wiktionary	m'Id'8r	m%Id'8r	
+midcourse	several main stresses: the last	m'Idk'Ors	m%Idk'Ors	
+midpriced	several main stresses: the last	m'Idpr'Yst	m%Idpr'Yst	
+midseason	several main stresses: the last	m'Ids'iz@n	m%Ids'iz@n	
+midshipman	several main stresses: the last	m'IdS'Ipm@n	m%IdS'Ipm@n	
+midshipman's	several main stresses: the last	m'IdS'Ipm@nz	m%IdS'Ipm@nz	
+midshipmen	several main stresses: the last	m'IdS'IpmEn	m%IdS'IpmEn	
+midshipmen's	several main stresses: the last	m'IdS'IpmEnz	m%IdS'IpmEnz	
+midsummer	several main stresses: the last	m'Ids'Vm@r	m%Ids'Vm@r	
+midwinter	several main stresses: the last	m'Idw'Int@r	m%Idw'Int@r	
+midwinter's	several main stresses: the last	m'Idw'Int@rz	m%Idw'Int@rz	
+minicars	several main stresses: the last	m'Inyk'Arz	m%Inyk'Arz	
+minimills	several main stresses: the last	m'Inym'Ilz	m%Inym'Ilz	
+miniscribe	several main stresses: the last	m'Inyskr'Yb	m%Inyskr'Yb	
+minivan	several main stresses: the last	m'Inyv'an	m%Inyv'an	
+minivans	several main stresses: the last	m'Inyv'anz	m%Inyv'anz	
+minteer	several main stresses: the last	m'Int'7r	m%Int'7r	
+miscalculation	several main stresses: the last	mIsk'alkj@l'eS@n	mIsk%alkj@l'eS@n	
+miscalculations	several main stresses: the last	mIsk'alkj@l'eS@nz	mIsk%alkj@l'eS@nz	
+miscavige	several main stresses: the last	mIsk'av'IJ	mIsk%av'IJ	
+miscount	several main stresses: the last	m'Isk'Wnt	m%Isk'Wnt	
+misdeed	several main stresses: the last	m'Isd'id	m%Isd'id	
+misprint	several main stresses: the last	m'Ispr'Int	m%Ispr'Int	
+misprinted	several main stresses: the last	m'Ispr'Int@d	m%Ispr'Int@d	
+misprints	several main stresses: the last	m'Ispr'Ints	m%Ispr'Ints	
+mit	several main stresses: the last	'Em'Yt'i	%Em%Yt'i	
+mixology	several main stresses: the last	m'Iks'Cl@gy	m%Iks'Cl@gy	
+mj's	several main stresses: the last	'EmJ'ez	%EmJ'ez	
+mme	several main stresses: the last	'Em'Em'i	%Em%Em'i	
 mogayon	no main stress	mogAj@n	m'ogAj@n	
 mogayon's	no main stress	mogAj@nz	m'ogAj@nz	
-momigliano	several main stresses	mom'Igly'Ano		
-mothballing	several main stresses	m'CTb'OlIN		
+momigliano	several main stresses: the last	mom'Igly'Ano	mom%Igly'Ano	
+mothballing	several main stresses: the last	m'CTb'OlIN	m%CTb'OlIN	
 moustache	no main stress	m@st%BS	m'@st%BS	GA
-mpg	several main stresses	'Emp'iJ'i		
-mph	several main stresses	'Emp'i'ec		
-mtv	several main stresses	'Emt'iv'i		
-mulligatawny	several main stresses	m'VlIg@t'Any		
-multifoods	several main stresses	m'Vltyf'udz		
-multimarket	several main stresses	m'Vltym'ArkIt		
-multistate	several main stresses	m'Vltyst'et		
-multiyear	several main stresses	m'Vltyj'7r		
+mpg	several main stresses: the last	'Emp'iJ'i	%Emp%iJ'i	
+mph	several main stresses: the last	'Emp'i'ec	%Emp%i'ec	
+mtv	several main stresses: the last	'Emt'iv'i	%Emt%iv'i	
+mulligatawny	several main stresses: the last	m'VlIg@t'Any	m%VlIg@t'Any	
+multifoods	several main stresses: the last	m'Vltyf'udz	m%Vltyf'udz	
+multimarket	several main stresses: the last	m'Vltym'ArkIt	m%Vltym'ArkIt	
+multistate	several main stresses: the last	m'Vltyst'et	m%Vltyst'et	
+multiyear	several main stresses: the last	m'Vltyj'7r	m%Vltyj'7r	
 murmansk	no main stress	m@rmansk	m@rm'ansk	
-musee	several main stresses	mj'uz'i		
+musee	several main stresses: the last	mj'uz'i	mj%uz'i	
 mutatant	no main stress	mjut@nt	mj'ut@nt	
-myanmar	several main stresses	mj'Anm'Ar		U
-myanmar's	several main stresses	mj'Anm'Arz		
-nanchang	several main stresses	n'anc'aN		
-nationair	several main stresses	n'eS@n'8r		
-nationwide	several main stresses	n'eS@nw'Yd		U
-nationwide's	several main stresses	n'eS@nw'Ydz		
-naturalisation	several main stresses	n'ac@r@l@z'eS@n		U
-naturalisation	several main stresses	n'ac@r@lYz'eS@n		GA
-naturalization	several main stresses	n'ac@r@l@z'eS@n		U
-naturalization	several main stresses	n'ac@r@lYz'eS@n		GA
-navigation	several main stresses	n'av@g'eS@n		U
-nba	several main stresses	'Enb%i'e		
-nbc	several main stresses	'Enb%is'i		
-nbc's	several main stresses	'Enb%is'iz		
-nearby	several main stresses	n'7rb'Y		U
-newfound	several main stresses	n'uf'Wnd		
-neworld	several main stresses	n'Ew'3rld		
-nfc	several main stresses	'En'Efs'i		
-nfl	several main stresses	'En%Ef'El		
-nineteen	several main stresses	n'Ynt'in		U
-nineteenth	several main stresses	n'Ynt'inT		U
+myanmar	several main stresses: Britfone	mj'Anm'Ar	mj'Anm%Ar	U
+myanmar's	several main stresses: the last	mj'Anm'Arz	mj%Anm'Arz	
+nanchang	several main stresses: the last	n'anc'aN	n%anc'aN	
+nationair	several main stresses: the last	n'eS@n'8r	n%eS@n'8r	
+nationwide	several main stresses: Britfone	n'eS@nw'Yd	n'eS@nw%Yd	U
+nationwide's	several main stresses: the last	n'eS@nw'Ydz	n%eS@nw'Ydz	
+naturalisation	several main stresses: the last	n'ac@r@l@z'eS@n	n%ac@r@l@z'eS@n	U
+naturalisation	several main stresses: the last	n'ac@r@lYz'eS@n	n%ac@r@lYz'eS@n	GA
+naturalization	several main stresses: the last	n'ac@r@l@z'eS@n	n%ac@r@l@z'eS@n	U
+naturalization	several main stresses: the last	n'ac@r@lYz'eS@n	n%ac@r@lYz'eS@n	GA
+navigation	several main stresses: Britfone	n'av@g'eS@n	n%av@g'eS@n	U
+nba	several main stresses: the last	'Enb%i'e	%Enb%i'e	
+nbc	several main stresses: the last	'Enb%is'i	%Enb%is'i	
+nbc's	several main stresses: the last	'Enb%is'iz	%Enb%is'iz	
+nearby	several main stresses: Britfone	n'7rb'Y	n'7rb%Y	U
+neworld	several main stresses: the last	n'Ew'3rld	n%Ew'3rld	
+nfc	several main stresses: the last	'En'Efs'i	%En%Efs'i	
+nfl	several main stresses: the last	'En%Ef'El	%En%Ef'El	
+nineteen	several main stresses: Britfone	n'Ynt'in	n'Ynt%in	U
+nineteenth	several main stresses: Britfone	n'Ynt'inT	n%Ynt'inT	U
 ninja	no main stress	nInJ@	n'InJ@	GA
 nominee	no main stress	n%QmIny	n%QmIn'y	GA
-nonbank	several main stresses	n'Qnb'aNk		
-nonbanking	several main stresses	n'Qnb'aNkIN		
-nonbinding	several main stresses	n'Qnb'YndIN		
-nonbuilding	several main stresses	n'Qnb'IldIN		
-nonbusiness	several main stresses	n'Qnb'Izn@s		
-noncash	several main stresses	n'Qnk'aS		
-nonchalance	several main stresses	n'QnS@l'Ans		
-nonchalantly	several main stresses	n'QnS@l'Antly		
-noncommercial	several main stresses	n'Qnk@m'3rS@l		
-noncommittal	several main stresses	n'Qnk@m'It@l		
-noncommunist	several main stresses	n'Qnk'QmjunIst		
-noncommunists	several main stresses	n'Qnk'QmjunIsts		
-noncore	several main stresses	n'Qnk'Or		
-nondescript	several main stresses	n'QndIskr'Ipt		
-nondirect	several main stresses	n'Qnd@r'Ekt		
-nondiscriminatory	several main stresses	n'QndIskr'Im@n@t%Ory		U
-nondiscriminatory	several main stresses	n'QndIskr'Im@n@t@ry		GA
-nondollar	several main stresses	n'Qnd'Ql@r		
-nonesuch	several main stresses	n'Vns'Vc		
-nonevent	several main stresses	n'QnIv'Ent		
-nonexecutive	several main stresses	n'QnIgz'Ekj@tIv		
-nonfarm	several main stresses	n'Qnf'Arm		
-nonfat	several main stresses	n'Qnf'at		
-nonfatal	several main stresses	n'Qnf'et@l		
-nonfood	several main stresses	n'Qnf'ud		
-nonjet	several main stresses	n'QnJ'Et		
-nonjets	several main stresses	n'QnJ'Ets		
-nonnative	several main stresses	n'Qn'etIv		
-nonnatives	several main stresses	n'Qn'etIvz		
-nonnuclear	several main stresses	n'Qnj'ukl%i@r		
-nonoperating	several main stresses	n'Qn'Cp@r%etIN		
-nonprofits	several main stresses	n'Qnpr'QfIts		
-nonsmokers'	several main stresses	n'Qnsm'ok@rz		
-nonsmoking	several main stresses	n'Qnsm'okIN		
-nonwhite	several main stresses	n'Qnw'Yt		
-nonwhites	several main stresses	n'Qnw'Yts		
-nonwoven	several main stresses	n'Qnw'ovIn		
-nonwovens	several main stresses	n'Qnw'ov@nz		
-npr	several main stresses	'Enp'i'Ar		
-npr's	several main stresses	'Enp'i'Arz		
+nonbank	several main stresses: the last	n'Qnb'aNk	n%Qnb'aNk	
+nonbanking	several main stresses: the last	n'Qnb'aNkIN	n%Qnb'aNkIN	
+nonbinding	several main stresses: the last	n'Qnb'YndIN	n%Qnb'YndIN	
+nonbuilding	several main stresses: the last	n'Qnb'IldIN	n%Qnb'IldIN	
+nonbusiness	several main stresses: the last	n'Qnb'Izn@s	n%Qnb'Izn@s	
+noncash	several main stresses: the last	n'Qnk'aS	n%Qnk'aS	
+nonchalance	several main stresses: the last	n'QnS@l'Ans	n%QnS@l'Ans	
+nonchalantly	several main stresses: the last	n'QnS@l'Antly	n%QnS@l'Antly	
+noncommercial	several main stresses: the last	n'Qnk@m'3rS@l	n%Qnk@m'3rS@l	
+noncommittal	several main stresses: Wiktionary	n'Qnk@m'It@l	n%Qnk@m'It@l	
+noncommunist	several main stresses: the last	n'Qnk'QmjunIst	n%Qnk'QmjunIst	
+noncommunists	several main stresses: the last	n'Qnk'QmjunIsts	n%Qnk'QmjunIsts	
+noncore	several main stresses: the last	n'Qnk'Or	n%Qnk'Or	
+nondescript	several main stresses: the last	n'QndIskr'Ipt	n%QndIskr'Ipt	
+nondirect	several main stresses: the last	n'Qnd@r'Ekt	n%Qnd@r'Ekt	
+nondiscriminatory	several main stresses: the last	n'QndIskr'Im@n@t%Ory	n%QndIskr'Im@n@t%Ory	U
+nondiscriminatory	several main stresses: the last	n'QndIskr'Im@n@t@ry	n%QndIskr'Im@n@t@ry	GA
+nondollar	several main stresses: the last	n'Qnd'Ql@r	n%Qnd'Ql@r	
+nonesuch	several main stresses: the last	n'Vns'Vc	n%Vns'Vc	
+nonevent	several main stresses: the last	n'QnIv'Ent	n%QnIv'Ent	
+nonexecutive	several main stresses: the last	n'QnIgz'Ekj@tIv	n%QnIgz'Ekj@tIv	
+nonfarm	several main stresses: the last	n'Qnf'Arm	n%Qnf'Arm	
+nonfat	several main stresses: Wiktionary	n'Qnf'at	n%Qnf'at	
+nonfatal	several main stresses: the last	n'Qnf'et@l	n%Qnf'et@l	
+nonfood	several main stresses: the last	n'Qnf'ud	n%Qnf'ud	
+nonjet	several main stresses: the last	n'QnJ'Et	n%QnJ'Et	
+nonjets	several main stresses: the last	n'QnJ'Ets	n%QnJ'Ets	
+nonnative	several main stresses: the last	n'Qn'etIv	n%Qn'etIv	
+nonnatives	several main stresses: the last	n'Qn'etIvz	n%Qn'etIvz	
+nonnuclear	several main stresses: the last	n'Qnj'ukl%i@r	n%Qnj'ukl%i@r	
+nonoperating	several main stresses: the last	n'Qn'Cp@r%etIN	n%Qn'Cp@r%etIN	
+nonprofits	several main stresses: the last	n'Qnpr'QfIts	n%Qnpr'QfIts	
+nonsmokers'	several main stresses: the last	n'Qnsm'ok@rz	n%Qnsm'ok@rz	
+nonsmoking	several main stresses: the last	n'Qnsm'okIN	n%Qnsm'okIN	
+nonwhite	several main stresses: the last	n'Qnw'Yt	n%Qnw'Yt	
+nonwhites	several main stresses: the last	n'Qnw'Yts	n%Qnw'Yts	
+nonwoven	several main stresses: the last	n'Qnw'ovIn	n%Qnw'ovIn	
+nonwovens	several main stresses: the last	n'Qnw'ov@nz	n%Qnw'ov@nz	
+npr	several main stresses: the last	'Enp'i'Ar	%Enp%i'Ar	
+npr's	several main stresses: the last	'Enp'i'Arz	%Enp%i'Arz	
 nusbaum	no main stress	n@sbWm	n@sb'Wm	
-nvhome	several main stresses	'Env'ih'om		
-nvhomes	several main stresses	'Env'ih'omz		
-nvidia	several main stresses	'Env'Idy@		
+nvhome	several main stresses: the last	'Env'ih'om	%Env%ih'om	
+nvhomes	several main stresses: the last	'Env'ih'omz	%Env%ih'omz	
+nvidia	several main stresses: the last	'Env'Idy@	%Env'Idy@	
 nympho	no main stress	n%Imfo	n'Imfo	
-oad	several main stresses	'o'ed'i		
-oas	several main stresses	'o'e'Es		
-odp	several main stresses	'od'ip'i		
-ofc	several main stresses	'o'Efs'i		
-offbeat	several main stresses	'Cfb'it		
-offhand	several main stresses	'Cfh'and		
-offseason	several main stresses	'Cfs'iz@n		
-offshorable	several main stresses	'CfS'Or%Vb@l		
-offshore	several main stresses	'CfS'Or		U
-offshored	several main stresses	'CfS'Ord		
-offstage	several main stresses	'Cfst'eJ		
-oilmen	several main stresses	'Xlm'En		
-oj	several main stresses	'oJ'e		
-ok	several main stresses	'ok'e		
-olivette	several main stresses	'QlIv'Et		
+oad	several main stresses: the last	'o'ed'i	%o%ed'i	
+oas	several main stresses: the last	'o'e'Es	%o%e'Es	
+odp	several main stresses: the last	'od'ip'i	%od%ip'i	
+ofc	several main stresses: the last	'o'Efs'i	%o%Efs'i	
+offbeat	several main stresses: the last	'Cfb'it	%Cfb'it	
+offhand	several main stresses: Wiktionary	'Cfh'and	%Cfh'and	
+offseason	several main stresses: the last	'Cfs'iz@n	%Cfs'iz@n	
+offshorable	several main stresses: the last	'CfS'Or%Vb@l	%CfS'Or%Vb@l	
+offshore	several main stresses: Britfone	'CfS'Or	'CfS%Or	U
+offshored	several main stresses: the last	'CfS'Ord	%CfS'Ord	
+offstage	several main stresses: the last	'Cfst'eJ	%Cfst'eJ	
+oilmen	several main stresses: the last	'Xlm'En	%Xlm'En	
+oj	several main stresses: the last	'oJ'e	%oJ'e	
+ok	several main stresses: Wiktionary	'ok'e	%ok'e	
+olivette	several main stresses: the last	'QlIv'Et	%QlIv'Et	
 olmert	no main stress	olm@rt	'olm@rt	
-onetime	several main stresses	w'Vnt'Ym		
-onex	several main stresses	w'Vn'Eks		
-onex's	several main stresses	w'Vn'EksIz		
-oneyear	several main stresses	w'Vnj'7r		
-onsite	several main stresses	'Qns'Yt		
-operationally	several main stresses	'Qp@r'eS@n@ly		
-optation	several main stresses	'Qpt'eS@n		
-ostankino	several main stresses	'Qst@nk'Ino		
-otherworldly	several main stresses	'VD@rw'3rldly		
-outdistance	several main stresses	'Wtd'Ist@ns		
-outdistanced	several main stresses	'Wtd'Ist@nst		
-outdistances	several main stresses	'Wtd'Ist@nsIz		
-outdistancing	several main stresses	'Wtd'Ist@nsIN		
-outdone	several main stresses	'Wtd'Vn		
-outdoors	several main stresses	'Wtd'Orz		U
-outdoorsman	several main stresses	'Wtd'Orzm@n		
-outperforms	several main stresses	'Wtp@rf'Ormz		
-outright	several main stresses	'Wtr'Yt		
-outside	several main stresses	'Wts'Yd		U
-outsides	several main stresses	'Wts'Ydz		
-outspoken	several main stresses	'Wtsp'ok@n		
-overabundance	several main stresses	'ov@r@b'Vnd@ns		
-overactive	several main stresses	'ov@r'aktIv		
-overallotment	several main stresses	'ov@r@l'Qtm@nt		
-overallotments	several main stresses	'ov@r@l'Qtm@nts		
-overbearing	several main stresses	'ov@rb'8rIN		
-overbought	several main stresses	'ov@rb'Ot		
-overbuilt	several main stresses	'ov@rb'Ilt		
-overburden	several main stresses	'ov@rb'3rd@n		
-overburdened	several main stresses	'ov@rb'3rd@nd		
-overcame	several main stresses	'ov@rk'em		U
-overcapacity	several main stresses	'ov@rk@p'as@ty		
-overcharged	several main stresses	'ov@rc'ArJd		
-overclock	several main stresses	'ov@rkl'Ck		
-overclocking	several main stresses	'ov@rkl'CkIN		
-overdo	several main stresses	'ov@rd'u		
-overdoing	several main stresses	'ov@rd'uIN		
-overdone	several main stresses	'ov@rd'Vn		
-overdrawn	several main stresses	'ov@rdr'On		
-overdue	several main stresses	'ov@rdj'u		
-overeating	several main stresses	'ov@r'itIN		
-overemphasise	several main stresses	'ov@r'Emf@s%Yz		
-overemphasised	several main stresses	'ov@r'Emf@s%Yzd		
-overemphasises	several main stresses	'ov@r'Emf@s%YzIz		
-overemphasising	several main stresses	'ov@r'Emf@s%YzIN		
-overemphasize	several main stresses	'ov@r'Emf@s%Yz		
-overemphasized	several main stresses	'ov@r'Emf@s%Yzd		
-overemphasizes	several main stresses	'ov@r'Emf@s%YzIz		
-overemphasizing	several main stresses	'ov@r'Emf@s%YzIN		
-overhead	several main stresses	'ov@rh'Ed		U
-overhear	several main stresses	'ov@rh'7r		
-overheard	several main stresses	'ov@rh'3rd		
-overhears	several main stresses	'ov@rh'7rz		
-overleveraged	several main stresses	'ov@rl'EvrIJd		
-overmatched	several main stresses	'ov@rm'act		
-overnight	several main stresses	'ov@rn'Yt		U
-overnite	several main stresses	'ov@rn'Yt		
-overpaid	several main stresses	'ov@rp'ed		
-overplay	several main stresses	'ov@rpl'e		
-overplayed	several main stresses	'ov@rpl'ed		
-overplaying	several main stresses	'ov@rpl'eIN		
-overplays	several main stresses	'ov@rpl'ez		
-overpowering	several main stresses	'ov@rp'WrIN		
-overproduce	several main stresses	'ov@rpr@dj'us		
-overproduced	several main stresses	'ov@rpr@dj'ust		
-overproducer	several main stresses	'ov@rpr@dj'us@r		
-overproducers	several main stresses	'ov@rpr@dj'us@rz		
-overproduction	several main stresses	'ov@rpr@d'VkS@n		
-overran	several main stresses	'ov@rr'an		
-overreact	several main stresses	'ov@rry'akt		
-overreacts	several main stresses	'ov@rry'akts		
-overregulate	several main stresses	'ov@rr'Egj@l%et		
-overregulates	several main stresses	'ov@rr'Egj@l%ets		
-overrepresent	several main stresses	'ov@rr%Epr@z'Ent		
-overrepresented	several main stresses	'ov@rr%Epr@z'EntId		
-overridden	several main stresses	'ov@rr'Id@n		
-overripe	several main stresses	'ov@rr'Yp		
-overrode	several main stresses	'ov@rr'od		
-overseas	several main stresses	'ov@rs'iz		U
-overseer	several main stresses	'ov@rs'i@r		
-overshadow	several main stresses	'ov@rS'ado		
-overshadowing	several main stresses	'ov@rS'adoIN		
-overshadows	several main stresses	'ov@rS'adoz		
-oversold	several main stresses	'ov@rs'old		
-overspent	several main stresses	'ov@rsp'Ent		
-overstock	several main stresses	'ov@rst'Qk		
-overstocked	several main stresses	'ov@rst'Qkt		
-overstrom	several main stresses	'ov@rstr'Qm		
-overwhelmability	several main stresses	%ov@rw'Elm@b'Il@ty		
-oxymoron	several main stresses	%Qks'im'CrQn		
-painewebber	several main stresses	p'enw'Eb@r		
-painewebber's	several main stresses	p'enw'Eb@rz		
-pancontinental	several main stresses	p'ank%Qnt@n'Ent@l		
-panelization	several main stresses	p'an@l@z'eS@n		U
-panelization	several main stresses	p'an@lYz'eS@n		GA
-panellisation	several main stresses	p'an@l@z'eS@n		U
-panellisation	several main stresses	p'an@lYz'eS@n		GA
-panellization	several main stresses	p'an@l@z'eS@n		U
-panellization	several main stresses	p'an@lYz'eS@n		GA
-panfile	several main stresses	p'anf'Yl		
-paramore	several main stresses	p'E@m'Or		
-partee	several main stresses	p'Art'i		
-pattee	several main stresses	p'at'i		
-pawnee	several main stresses	p'On'i		
-pawnees	several main stresses	p'On'iz		
-payette	several main stresses	p'e'Et		
-pc	several main stresses	p'is'i		
-pc's	several main stresses	p'is'iz		
-pcs	several main stresses	p'is'iz		
-peking	several main stresses	p'ik'IN		
-pennbancorp	several main stresses	p'Enb'ank%Orp		
+onetime	several main stresses: the last	w'Vnt'Ym	w%Vnt'Ym	
+onex	several main stresses: the last	w'Vn'Eks	w%Vn'Eks	
+onex's	several main stresses: the last	w'Vn'EksIz	w%Vn'EksIz	
+oneyear	several main stresses: the last	w'Vnj'7r	w%Vnj'7r	
+onsite	several main stresses: the last	'Qns'Yt	%Qns'Yt	
+operationally	several main stresses: the last	'Qp@r'eS@n@ly	%Qp@r'eS@n@ly	
+optation	several main stresses: the last	'Qpt'eS@n	%Qpt'eS@n	
+ostankino	several main stresses: the last	'Qst@nk'Ino	%Qst@nk'Ino	
+otherworldly	several main stresses: Wiktionary	'VD@rw'3rldly	%VD@rw'3rldly	
+outdistance	several main stresses: the last	'Wtd'Ist@ns	%Wtd'Ist@ns	
+outdistanced	several main stresses: the last	'Wtd'Ist@nst	%Wtd'Ist@nst	
+outdistances	several main stresses: the last	'Wtd'Ist@nsIz	%Wtd'Ist@nsIz	
+outdistancing	several main stresses: the last	'Wtd'Ist@nsIN	%Wtd'Ist@nsIN	
+outdone	several main stresses: the last	'Wtd'Vn	%Wtd'Vn	
+outdoors	several main stresses: Britfone	'Wtd'Orz	'Wtd%Orz	U
+outdoorsman	several main stresses: the last	'Wtd'Orzm@n	%Wtd'Orzm@n	
+outperforms	several main stresses: the last	'Wtp@rf'Ormz	%Wtp@rf'Ormz	
+outright	several main stresses: the last	'Wtr'Yt	%Wtr'Yt	
+outside	several main stresses: Britfone	'Wts'Yd	'Wts%Yd	U
+outsides	several main stresses: the last	'Wts'Ydz	%Wts'Ydz	
+outspoken	several main stresses: the last	'Wtsp'ok@n	%Wtsp'ok@n	
+overabundance	several main stresses: Wiktionary	'ov@r@b'Vnd@ns	%ov@r@b'Vnd@ns	
+overactive	several main stresses: the last	'ov@r'aktIv	%ov@r'aktIv	
+overallotment	several main stresses: the last	'ov@r@l'Qtm@nt	%ov@r@l'Qtm@nt	
+overallotments	several main stresses: the last	'ov@r@l'Qtm@nts	%ov@r@l'Qtm@nts	
+overbearing	several main stresses: the last	'ov@rb'8rIN	%ov@rb'8rIN	
+overbought	several main stresses: the last	'ov@rb'Ot	%ov@rb'Ot	
+overbuilt	several main stresses: the last	'ov@rb'Ilt	%ov@rb'Ilt	
+overburden	several main stresses: the last	'ov@rb'3rd@n	%ov@rb'3rd@n	
+overburdened	several main stresses: the last	'ov@rb'3rd@nd	%ov@rb'3rd@nd	
+overcame	several main stresses: Wiktionary	'ov@rk'em	%ov@rk'em	U
+overcapacity	several main stresses: the last	'ov@rk@p'as@ty	%ov@rk@p'as@ty	
+overcharged	several main stresses: the last	'ov@rc'ArJd	%ov@rc'ArJd	
+overclock	several main stresses: the last	'ov@rkl'Ck	%ov@rkl'Ck	
+overclocking	several main stresses: the last	'ov@rkl'CkIN	%ov@rkl'CkIN	
+overdo	several main stresses: Wiktionary	'ov@rd'u	%ov@rd'u	
+overdoing	several main stresses: the last	'ov@rd'uIN	%ov@rd'uIN	
+overdone	several main stresses: Wiktionary	'ov@rd'Vn	%ov@rd'Vn	
+overdrawn	several main stresses: Wiktionary	'ov@rdr'On	%ov@rdr'On	
+overdue	several main stresses: Wiktionary	'ov@rdj'u	%ov@rdj'u	
+overeating	several main stresses: the last	'ov@r'itIN	%ov@r'itIN	
+overemphasise	several main stresses: the last	'ov@r'Emf@s%Yz	%ov@r'Emf@s%Yz	
+overemphasised	several main stresses: the last	'ov@r'Emf@s%Yzd	%ov@r'Emf@s%Yzd	
+overemphasises	several main stresses: the last	'ov@r'Emf@s%YzIz	%ov@r'Emf@s%YzIz	
+overemphasising	several main stresses: the last	'ov@r'Emf@s%YzIN	%ov@r'Emf@s%YzIN	
+overemphasize	several main stresses: the last	'ov@r'Emf@s%Yz	%ov@r'Emf@s%Yz	
+overemphasized	several main stresses: the last	'ov@r'Emf@s%Yzd	%ov@r'Emf@s%Yzd	
+overemphasizes	several main stresses: the last	'ov@r'Emf@s%YzIz	%ov@r'Emf@s%YzIz	
+overemphasizing	several main stresses: the last	'ov@r'Emf@s%YzIN	%ov@r'Emf@s%YzIN	
+overhead	several main stresses: Britfone	'ov@rh'Ed	'ov@rh%Ed	U
+overhear	several main stresses: Wiktionary	'ov@rh'7r	%ov@rh'7r	
+overheard	several main stresses: Wiktionary	'ov@rh'3rd	%ov@rh'3rd	
+overhears	several main stresses: the last	'ov@rh'7rz	%ov@rh'7rz	
+overleveraged	several main stresses: the last	'ov@rl'EvrIJd	%ov@rl'EvrIJd	
+overmatched	several main stresses: the last	'ov@rm'act	%ov@rm'act	
+overnight	several main stresses: Britfone	'ov@rn'Yt	'ov@rn%Yt	U
+overnite	several main stresses: the last	'ov@rn'Yt	%ov@rn'Yt	
+overpaid	several main stresses: the last	'ov@rp'ed	%ov@rp'ed	
+overplay	several main stresses: the last	'ov@rpl'e	%ov@rpl'e	
+overplayed	several main stresses: the last	'ov@rpl'ed	%ov@rpl'ed	
+overplaying	several main stresses: the last	'ov@rpl'eIN	%ov@rpl'eIN	
+overplays	several main stresses: the last	'ov@rpl'ez	%ov@rpl'ez	
+overpowering	several main stresses: the last	'ov@rp'WrIN	%ov@rp'WrIN	
+overproduce	several main stresses: the last	'ov@rpr@dj'us	%ov@rpr@dj'us	
+overproduced	several main stresses: the last	'ov@rpr@dj'ust	%ov@rpr@dj'ust	
+overproducer	several main stresses: the last	'ov@rpr@dj'us@r	%ov@rpr@dj'us@r	
+overproducers	several main stresses: the last	'ov@rpr@dj'us@rz	%ov@rpr@dj'us@rz	
+overproduction	several main stresses: the last	'ov@rpr@d'VkS@n	%ov@rpr@d'VkS@n	
+overran	several main stresses: Wiktionary	'ov@rr'an	%ov@rr'an	
+overreact	several main stresses: Wiktionary	'ov@rry'akt	%ov@rry'akt	
+overreacts	several main stresses: the last	'ov@rry'akts	%ov@rry'akts	
+overregulate	several main stresses: the last	'ov@rr'Egj@l%et	%ov@rr'Egj@l%et	
+overregulates	several main stresses: the last	'ov@rr'Egj@l%ets	%ov@rr'Egj@l%ets	
+overrepresent	several main stresses: the last	'ov@rr%Epr@z'Ent	%ov@rr%Epr@z'Ent	
+overrepresented	several main stresses: the last	'ov@rr%Epr@z'EntId	%ov@rr%Epr@z'EntId	
+overridden	several main stresses: Wiktionary	'ov@rr'Id@n	%ov@rr'Id@n	
+overripe	several main stresses: the last	'ov@rr'Yp	%ov@rr'Yp	
+overrode	several main stresses: Wiktionary	'ov@rr'od	%ov@rr'od	
+overseas	several main stresses: Wiktionary	'ov@rs'iz	%ov@rs'iz	U
+overseer	several main stresses: the last	'ov@rs'i@r	%ov@rs'i@r	
+overshadow	several main stresses: Wiktionary	'ov@rS'ado	%ov@rS'ado	
+overshadowing	several main stresses: the last	'ov@rS'adoIN	%ov@rS'adoIN	
+overshadows	several main stresses: the last	'ov@rS'adoz	%ov@rS'adoz	
+oversold	several main stresses: Wiktionary	'ov@rs'old	%ov@rs'old	
+overspent	several main stresses: the last	'ov@rsp'Ent	%ov@rsp'Ent	
+overstock	several main stresses: the last	'ov@rst'Qk	%ov@rst'Qk	
+overstocked	several main stresses: the last	'ov@rst'Qkt	%ov@rst'Qkt	
+overstrom	several main stresses: the last	'ov@rstr'Qm	%ov@rstr'Qm	
+overwhelmability	several main stresses: the last	%ov@rw'Elm@b'Il@ty	%ov@rw%Elm@b'Il@ty	
+oxymoron	several main stresses: Wiktionary	%Qks'im'CrQn	%Qks%im'CrQn	
+painewebber	several main stresses: the last	p'enw'Eb@r	p%enw'Eb@r	
+painewebber's	several main stresses: the last	p'enw'Eb@rz	p%enw'Eb@rz	
+pancontinental	several main stresses: the last	p'ank%Qnt@n'Ent@l	p%ank%Qnt@n'Ent@l	
+panelization	several main stresses: the last	p'an@l@z'eS@n	p%an@l@z'eS@n	U
+panelization	several main stresses: the last	p'an@lYz'eS@n	p%an@lYz'eS@n	GA
+panellisation	several main stresses: the last	p'an@l@z'eS@n	p%an@l@z'eS@n	U
+panellisation	several main stresses: the last	p'an@lYz'eS@n	p%an@lYz'eS@n	GA
+panellization	several main stresses: the last	p'an@l@z'eS@n	p%an@l@z'eS@n	U
+panellization	several main stresses: the last	p'an@lYz'eS@n	p%an@lYz'eS@n	GA
+panfile	several main stresses: the last	p'anf'Yl	p%anf'Yl	
+paramore	several main stresses: the last	p'E@m'Or	p%E@m'Or	
+partee	several main stresses: the last	p'Art'i	p%Art'i	
+pattee	several main stresses: the last	p'at'i	p%at'i	
+pawnee	several main stresses: the last	p'On'i	p%On'i	
+pawnees	several main stresses: the last	p'On'iz	p%On'iz	
+payette	several main stresses: the last	p'e'Et	p%e'Et	
+pc	several main stresses: the last	p'is'i	p%is'i	
+pc's	several main stresses: the last	p'is'iz	p%is'iz	
+pcs	several main stresses: the last	p'is'iz	p%is'iz	
+peking	several main stresses: the last	p'ik'IN	p%ik'IN	
+pennbancorp	several main stresses: the last	p'Enb'ank%Orp	p%Enb'ank%Orp	
 per	weak form left out	p@r	p'3r	
-peterpaul	several main stresses	p'it@rp'Ol		
-petree	several main stresses	p'Etr'i		
-pettee	several main stresses	p'Et'i		
-pga	several main stresses	p'iJ'i'e		
-pga's	several main stresses	p'iJ'i'ez		
-pgm	several main stresses	p'iJ'i'Em		
-ph	several main stresses	p'i'ec		
-phd	several main stresses	p'i%ecd'i		
-phenfen	several main stresses	f'Enf'En		
-phlcorp	several main stresses	p'i'ec'Elk'Orp		
-photofinishing	several main stresses	f'otof'InISIN		
-photoop	several main stresses	f'oto'Cp		
-photovoltaics	several main stresses	f'otovolt'eIks		
-php	several main stresses	p'i'ecp'i		
-piggee	several main stresses	p'Ig'i		
-pitchmen	several main stresses	p'Icm'En		
-pitiesalpetriere	several main stresses	pytj'esAlpEtry'8r		
-plainclothes	several main stresses	pl'enkl'oz		
-pm	several main stresses	p'i'Em		
+peterpaul	several main stresses: the last	p'it@rp'Ol	p%it@rp'Ol	
+petree	several main stresses: the last	p'Etr'i	p%Etr'i	
+pettee	several main stresses: the last	p'Et'i	p%Et'i	
+pga	several main stresses: the last	p'iJ'i'e	p%iJ%i'e	
+pga's	several main stresses: the last	p'iJ'i'ez	p%iJ%i'ez	
+pgm	several main stresses: the last	p'iJ'i'Em	p%iJ%i'Em	
+ph	several main stresses: the last	p'i'ec	p%i'ec	
+phd	several main stresses: the last	p'i%ecd'i	p%i%ecd'i	
+phenfen	several main stresses: the last	f'Enf'En	f%Enf'En	
+phlcorp	several main stresses: the last	p'i'ec'Elk'Orp	p%i%ec%Elk'Orp	
+photofinishing	several main stresses: the last	f'otof'InISIN	f%otof'InISIN	
+photoop	several main stresses: the last	f'oto'Cp	f%oto'Cp	
+photovoltaics	several main stresses: the last	f'otovolt'eIks	f%otovolt'eIks	
+php	several main stresses: the last	p'i'ecp'i	p%i%ecp'i	
+piggee	several main stresses: the last	p'Ig'i	p%Ig'i	
+pitchmen	several main stresses: the last	p'Icm'En	p%Icm'En	
+pitiesalpetriere	several main stresses: the last	pytj'esAlpEtry'8r	pytj%esAlpEtry'8r	
+plainclothes	several main stresses: the last	pl'enkl'oz	pl%enkl'oz	
+pm	several main stresses: the last	p'i'Em	p%i'Em	
 polyglot	no main stress	p%Ql%iglQt	p'Ql%iglQt	
-pomerance	several main stresses	p'Qm@r'ans		
-pomeranz	several main stresses	p'Qm@r'ans		
+pomerance	several main stresses: the last	p'Qm@r'ans	p%Qm@r'ans	
+pomeranz	several main stresses: the last	p'Qm@r'ans	p%Qm@r'ans	
 pooch	no main stress	puc	p'uc	GA
-portee	several main stresses	p'Ort'i		
-portugalia	several main stresses	p%Orc'ug'ely@		
-postwar	several main stresses	p'ostw'Or		
-powerpc	several main stresses	p'W@rp'is'i		
-powerpcs	several main stresses	p'W@rp'is'iz		
-powerpcs'	several main stresses	p'W@rp'is'iz		
-ppm	several main stresses	p'ip'i'Em		
-pr	several main stresses	p'i'Ar		
-praxair	several main stresses	pr'aks'8r		
-precook	several main stresses	pr'ik'Uk		
-predates	several main stresses	pr'id'ets		
-preexist	several main stresses	pr'iIgz'Ist		
-preexisted	several main stresses	pr'iIgz'IstId		
-preexisting	several main stresses	pr'iIgz'IstIN		
-preexists	several main stresses	pr'iIgz'Ists		
-prefab	several main stresses	pr'if'ab		
-prefabs	several main stresses	pr'if'abz		
-premarket	several main stresses	pr'im'Ark@t		
+portee	several main stresses: the last	p'Ort'i	p%Ort'i	
+portugalia	several main stresses: the last	p%Orc'ug'ely@	p%Orc%ug'ely@	
+postwar	several main stresses: the last	p'ostw'Or	p%ostw'Or	
+powerpc	several main stresses: the last	p'W@rp'is'i	p%W@rp%is'i	
+powerpcs	several main stresses: the last	p'W@rp'is'iz	p%W@rp%is'iz	
+powerpcs'	several main stresses: the last	p'W@rp'is'iz	p%W@rp%is'iz	
+ppm	several main stresses: the last	p'ip'i'Em	p%ip%i'Em	
+pr	several main stresses: the last	p'i'Ar	p%i'Ar	
+praxair	several main stresses: the last	pr'aks'8r	pr%aks'8r	
+precook	several main stresses: the last	pr'ik'Uk	pr%ik'Uk	
+predates	several main stresses: the last	pr'id'ets	pr%id'ets	
+preexist	several main stresses: the last	pr'iIgz'Ist	pr%iIgz'Ist	
+preexisted	several main stresses: the last	pr'iIgz'IstId	pr%iIgz'IstId	
+preexisting	several main stresses: the last	pr'iIgz'IstIN	pr%iIgz'IstIN	
+preexists	several main stresses: the last	pr'iIgz'Ists	pr%iIgz'Ists	
+prefab	several main stresses: the last	pr'if'ab	pr%if'ab	
+prefabs	several main stresses: the last	pr'if'abz	pr%if'abz	
+premarket	several main stresses: the last	pr'im'Ark@t	pr%im'Ark@t	
 preordered	no main stress	pr%iOrd@rd	pr'iOrd@rd	
-presplit	several main stresses	pr'ispl'It		
-pretax	several main stresses	pr'it'aks		
+presplit	several main stresses: the last	pr'ispl'It	pr%ispl'It	
+pretax	several main stresses: the last	pr'it'aks	pr%it'aks	
 priciest	no main stress	pr%YsyIst	pr'YsyIst	
-primenews	several main stresses	pr'Ymn'uz		
-privatisation	several main stresses	pr'Yv@t@z'eS@n		U
-privatisations	several main stresses	pr'Yv@t@z'eS@nz		U
-privatisations	several main stresses	pr'Yv@tYz'eS@nz		GA
-privatization	several main stresses	pr'Yv@t@z'eS@n		U
-privatizations	several main stresses	pr'Yv@t@z'eS@nz		U
-privatizations	several main stresses	pr'Yv@tYz'eS@nz		GA
-procreate	several main stresses	pr'okry'et		
-procreated	several main stresses	pr'okry'etId		
-procreates	several main stresses	pr'okry'ets		
-procreating	several main stresses	pr'okry'etIN		
-procreation	several main stresses	pr'okry'eS@n		
-prorate	several main stresses	pr'or'et		
-proteome	several main stresses	pr'ot%i'om		
-ptsd	several main stresses	p%it'i%Esd'i		
-pudong	several main stresses	pj'ud'CN		
-purebred	several main stresses	pj'9rbr'Ed		
-purebreds	several main stresses	pj'9rbr'Edz		
-pussyfoot	several main stresses	p'Usyf'Ut		
-pussyfooted	several main stresses	p'Usyf'UtId		
-pussyfooting	several main stresses	p'Usyf'UtIN		
-pussyfoots	several main stresses	p'Usyf'Uts		
-pyongyang	several main stresses	pj'CNj'aN		
-pyongyang's	several main stresses	pj'CNj'aNz		
-qingdao	several main stresses	c'INd'W		
-qingming	several main stresses	k'INm'IN		
+primenews	several main stresses: the last	pr'Ymn'uz	pr%Ymn'uz	
+privatisation	several main stresses: Britfone	pr'Yv@t@z'eS@n	pr%Yv@t@z'eS@n	U
+privatisations	several main stresses: the last	pr'Yv@t@z'eS@nz	pr%Yv@t@z'eS@nz	U
+privatisations	several main stresses: the last	pr'Yv@tYz'eS@nz	pr%Yv@tYz'eS@nz	GA
+privatization	several main stresses: Wiktionary	pr'Yv@t@z'eS@n	pr%Yv@t@z'eS@n	U
+privatizations	several main stresses: the last	pr'Yv@t@z'eS@nz	pr%Yv@t@z'eS@nz	U
+privatizations	several main stresses: the last	pr'Yv@tYz'eS@nz	pr%Yv@tYz'eS@nz	GA
+procreate	several main stresses: the last	pr'okry'et	pr%okry'et	
+procreated	several main stresses: the last	pr'okry'etId	pr%okry'etId	
+procreates	several main stresses: the last	pr'okry'ets	pr%okry'ets	
+procreating	several main stresses: the last	pr'okry'etIN	pr%okry'etIN	
+procreation	several main stresses: the last	pr'okry'eS@n	pr%okry'eS@n	
+prorate	several main stresses: the last	pr'or'et	pr%or'et	
+proteome	several main stresses: Wiktionary	pr'ot%i'om	pr'ot%i%om	
+ptsd	several main stresses: the last	p%it'i%Esd'i	p%it%i%Esd'i	
+pudong	several main stresses: the last	pj'ud'CN	pj%ud'CN	
+purebred	several main stresses: the last	pj'9rbr'Ed	pj%9rbr'Ed	
+purebreds	several main stresses: the last	pj'9rbr'Edz	pj%9rbr'Edz	
+pussyfoot	several main stresses: Wiktionary	p'Usyf'Ut	p'Usyf%Ut	
+pussyfooted	several main stresses: the last	p'Usyf'UtId	p%Usyf'UtId	
+pussyfooting	several main stresses: the last	p'Usyf'UtIN	p%Usyf'UtIN	
+pussyfoots	several main stresses: the last	p'Usyf'Uts	p%Usyf'Uts	
+pyongyang	several main stresses: the last	pj'CNj'aN	pj%CNj'aN	
+pyongyang's	several main stresses: the last	pj'CNj'aNz	pj%CNj'aNz	
+qingdao	several main stresses: the last	c'INd'W	c%INd'W	
+qingming	several main stresses: the last	k'INm'IN	k%INm'IN	
 quaeda	no main stress	k%edA	k'edA	
-quicksilver	several main stresses	kw'Iks'Ilv@r		
-quiksilver	several main stresses	kw'Iks'Ilv@r		
-quintuplet	several main stresses	kw'Int'Vpl@t		
-quintuplets	several main stresses	kw'Int'Vpl@ts		
-rabbitears	several main stresses	r'abIt'7rz		
-rajkumar	several main stresses	r'AZkum'Ar		
-randell	several main stresses	r'and'El		
-ranee	several main stresses	r'an'i		
-rangel	several main stresses	r'anJ'El		
-ransdell	several main stresses	r'anzd'El		
-raphaela	several main stresses	r'afY'El@		
-ratterree	several main stresses	r'at@r'i		
-razzmatazz	several main stresses	r'azm@t'az		
-reactivate	several main stresses	r'i'akt@v%et		
-reactivated	several main stresses	r'i'akt@v%etId		
-reactivating	several main stresses	r'i'aktIv%etIN		
-reaganesque	several main stresses	r'eg@n'Esk		
-realisation	several main stresses	r'il@z'eS@n		U
-realisation	several main stresses	r'ilYz'eS@n		GA
-realisations	several main stresses	r'il@z'eS@nz		U
-realisations	several main stresses	r'ilYz'eS@nz		GA
-realization	several main stresses	r'il@z'eS@n		U
-realization	several main stresses	r'ilYz'eS@n		GA
-realizations	several main stresses	r'il@z'eS@nz		U
-realizations	several main stresses	r'ilYz'eS@nz		GA
-reallowance	several main stresses	r'i@l'W@ns		
+quicksilver	several main stresses: Wiktionary	kw'Iks'Ilv@r	kw'Iks%Ilv@r	
+quiksilver	several main stresses: the last	kw'Iks'Ilv@r	kw%Iks'Ilv@r	
+quintuplet	several main stresses: Wiktionary	kw'Int'Vpl@t	kw%Int'Vpl@t	
+quintuplets	several main stresses: the last	kw'Int'Vpl@ts	kw%Int'Vpl@ts	
+rabbitears	several main stresses: the last	r'abIt'7rz	r%abIt'7rz	
+rajkumar	several main stresses: the last	r'AZkum'Ar	r%AZkum'Ar	
+randell	several main stresses: the last	r'and'El	r%and'El	
+ranee	several main stresses: the last	r'an'i	r%an'i	
+rangel	several main stresses: the last	r'anJ'El	r%anJ'El	
+ransdell	several main stresses: the last	r'anzd'El	r%anzd'El	
+raphaela	several main stresses: the last	r'afY'El@	r%afY'El@	
+ratterree	several main stresses: the last	r'at@r'i	r%at@r'i	
+razzmatazz	several main stresses: the last	r'azm@t'az	r%azm@t'az	
+reactivate	several main stresses: the last	r'i'akt@v%et	r%i'akt@v%et	
+reactivated	several main stresses: the last	r'i'akt@v%etId	r%i'akt@v%etId	
+reactivating	several main stresses: the last	r'i'aktIv%etIN	r%i'aktIv%etIN	
+reaganesque	several main stresses: the last	r'eg@n'Esk	r%eg@n'Esk	
+realisation	several main stresses: the last	r'il@z'eS@n	r%il@z'eS@n	U
+realisation	several main stresses: the last	r'ilYz'eS@n	r%ilYz'eS@n	GA
+realisations	several main stresses: the last	r'il@z'eS@nz	r%il@z'eS@nz	U
+realisations	several main stresses: the last	r'ilYz'eS@nz	r%ilYz'eS@nz	GA
+realization	several main stresses: the last	r'il@z'eS@n	r%il@z'eS@n	U
+realization	several main stresses: Wiktionary	r'ilYz'eS@n	r%ilYz'eS@n	GA
+realizations	several main stresses: the last	r'il@z'eS@nz	r%il@z'eS@nz	U
+realizations	several main stresses: the last	r'ilYz'eS@nz	r%ilYz'eS@nz	GA
+reallowance	several main stresses: the last	r'i@l'W@ns	r%i@l'W@ns	
 reapply	no main stress	r%i@plY	r'i@plY	
-rearm	several main stresses	r'i'Arm		
-rearming	several main stresses	r'i'ArmIN		
-reattach	several main stresses	r'i@t'ac		
-reattached	several main stresses	r'i@t'act		
-reborn	several main stresses	r'ib'Orn		
-receptech	several main stresses	r'is%Ept'Ek		
-receptivity	several main stresses	r'is%Ept'IvIty		
-recheck	several main stresses	r'ic'Ek		
-rechristen	several main stresses	r'ikr'Is@n		
-rechristened	several main stresses	r'ikr'Is@nd		
-redheads	several main stresses	r'Edh'Edz		
+rearm	several main stresses: the last	r'i'Arm	r%i'Arm	
+rearming	several main stresses: the last	r'i'ArmIN	r%i'ArmIN	
+reattach	several main stresses: the last	r'i@t'ac	r%i@t'ac	
+reattached	several main stresses: the last	r'i@t'act	r%i@t'act	
+reborn	several main stresses: the last	r'ib'Orn	r%ib'Orn	
+receptech	several main stresses: the last	r'is%Ept'Ek	r%is%Ept'Ek	
+receptivity	several main stresses: the last	r'is%Ept'IvIty	r%is%Ept'IvIty	
+recheck	several main stresses: the last	r'ic'Ek	r%ic'Ek	
+rechristen	several main stresses: the last	r'ikr'Is@n	r%ikr'Is@n	
+rechristened	several main stresses: the last	r'ikr'Is@nd	r%ikr'Is@nd	
+redheads	several main stresses: the last	r'Edh'Edz	r%Edh'Edz	
 reeducation	no main stress	ry%Edj@k%eS@n	ry'Edj@k%eS@n	
-regeneration	several main stresses	ryJ'En@r'eS@n		
+regeneration	several main stresses: the last	ryJ'En@r'eS@n	ryJ%En@r'eS@n	
 rehab	no main stress	ryhab	r'yhab	U
-relocation	several main stresses	r%il'ok'eS@n		U
-relocations	several main stresses	r%il'ok'eS@nz		
-remake	several main stresses	r'im'ek		
-remakes	several main stresses	r'im'eks		
-remaking	several main stresses	r'im'ekIN		
-rematch	several main stresses	r'im'ac		
-renomination	several main stresses	r'in%Qm@n'eS@n		
-reread	several main stresses	r'7r'id		
-rereading	several main stresses	r'7r'idIN		
-rerun	several main stresses	r'7r'Vn		
-rerunning	several main stresses	r'7r'VnIN		
-reruns	several main stresses	r'7r'Vnz		
-retake	several main stresses	r'it'ek		
-retest	several main stresses	r'it'Est		
-retests	several main stresses	r'it'Ests		
-retiree	several main stresses	ryt'Yr'i		
-retirees	several main stresses	ryt'Yr'iz		
-reto	several main stresses	r'it'u		
-revaluation	several main stresses	ryv'alju'eS@n		
-richardsonsmith	several main stresses	r'Ic@rds@nsm'IT		
+relocation	several main stresses: Britfone	r%il'ok'eS@n	r%il%ok'eS@n	U
+relocations	several main stresses: the last	r%il'ok'eS@nz	r%il%ok'eS@nz	
+remake	several main stresses: the last	r'im'ek	r%im'ek	
+remakes	several main stresses: the last	r'im'eks	r%im'eks	
+remaking	several main stresses: the last	r'im'ekIN	r%im'ekIN	
+rematch	several main stresses: the last	r'im'ac	r%im'ac	
+renomination	several main stresses: the last	r'in%Qm@n'eS@n	r%in%Qm@n'eS@n	
+reread	several main stresses: the last	r'7r'id	r%7r'id	
+rereading	several main stresses: the last	r'7r'idIN	r%7r'idIN	
+rerun	several main stresses: Wiktionary	r'7r'Vn	r'7r%Vn	
+rerunning	several main stresses: the last	r'7r'VnIN	r%7r'VnIN	
+reruns	several main stresses: the last	r'7r'Vnz	r%7r'Vnz	
+retake	several main stresses: the last	r'it'ek	r%it'ek	
+retest	several main stresses: the last	r'it'Est	r%it'Est	
+retests	several main stresses: the last	r'it'Ests	r%it'Ests	
+retiree	several main stresses: the last	ryt'Yr'i	ryt%Yr'i	
+retirees	several main stresses: the last	ryt'Yr'iz	ryt%Yr'iz	
+reto	several main stresses: the last	r'it'u	r%it'u	
+revaluation	several main stresses: the last	ryv'alju'eS@n	ryv%alju'eS@n	
+richardsonsmith	several main stresses: the last	r'Ic@rds@nsm'IT	r%Ic@rds@nsm'IT	
 richaud	no main stress	rIS%od	rIS'od	
-rippee	several main stresses	r'Ip'i		
-robertshaw	several main stresses	r'Qb'3rtS'O		
-rock'n'roll	several main stresses	r'Qk@nr'ol		
-rosettes	several main stresses	r'oz'Ets		
-roughshod	several main stresses	r'VfS'Qd		
-rpf	several main stresses	'Arp'i'Ef		
-rpm	several main stresses	'Arp'i'Em		
-rsvp	several main stresses	'Ar'Esv'ip'i		
-rte	several main stresses	'Art'i'i		
-rustproof	several main stresses	r'Vstpr'uf		
-rustproofing	several main stresses	r'Vstpr'ufIN		
-safekeeping	several main stresses	s'efk'ipIN		
-sarcastic	several main stresses	sArk'ast'Ik		GA
+rippee	several main stresses: the last	r'Ip'i	r%Ip'i	
+robertshaw	several main stresses: the last	r'Qb'3rtS'O	r%Qb%3rtS'O	
+rock'n'roll	several main stresses: the last	r'Qk@nr'ol	r%Qk@nr'ol	
+rosettes	several main stresses: the last	r'oz'Ets	r%oz'Ets	
+roughshod	several main stresses: Wiktionary	r'VfS'Qd	r'VfS%Qd	
+rpf	several main stresses: the last	'Arp'i'Ef	%Arp%i'Ef	
+rpm	several main stresses: the last	'Arp'i'Em	%Arp%i'Em	
+rsvp	several main stresses: the last	'Ar'Esv'ip'i	%Ar%Esv%ip'i	
+rte	several main stresses: the last	'Art'i'i	%Art%i'i	
+rustproof	several main stresses: the last	r'Vstpr'uf	r%Vstpr'uf	
+rustproofing	several main stresses: the last	r'Vstpr'ufIN	r%Vstpr'ufIN	
+safekeeping	several main stresses: the last	s'efk'ipIN	s%efk'ipIN	
+sarcastic	several main stresses: Wiktionary	sArk'ast'Ik	sArk'ast%Ik	GA
 sarin	no main stress	sArIn	s'ArIn	
 sathyavagiswaran	no main stress	saTj@v%AgIsw%Ar@n	saTj@v'AgIsw%Ar@n	
-satterfield	several main stresses	s'at@rf'ild		
-satterlee	several main stresses	s'at@rl'i		
-satterwhite	several main stresses	s'at@rw'Yt		
-scalability	several main stresses	sk'el@b'IlIty		
-sdn	several main stresses	'Esd'i'En		
-sepultura	several main stresses	s'EpUlt'9rU		
-sepultura's	several main stresses	s'EpUlt'9rUz		
-seventeen	several main stresses	s'Ev@nt'in		U
-seventeenth	several main stresses	s'Ev@nt'inT		U
+satterfield	several main stresses: the last	s'at@rf'ild	s%at@rf'ild	
+satterlee	several main stresses: the last	s'at@rl'i	s%at@rl'i	
+satterwhite	several main stresses: the last	s'at@rw'Yt	s%at@rw'Yt	
+scalability	several main stresses: Wiktionary	sk'el@b'IlIty	sk%el@b'IlIty	
+sdn	several main stresses: the last	'Esd'i'En	%Esd%i'En	
+sepultura	several main stresses: the last	s'EpUlt'9rU	s%EpUlt'9rU	
+sepultura's	several main stresses: the last	s'EpUlt'9rUz	s%EpUlt'9rUz	
+seventeen	several main stresses: Britfone	s'Ev@nt'in	s'Ev@nt%in	U
+seventeenth	several main stresses: Britfone	s'Ev@nt'inT	s%Ev@nt'inT	U
 sham	no main stress	Sam	S'am	GA
-shanghai	several main stresses	S'aNh'Y		U
-shanghai's	several main stresses	S'aNh'Yz		
-shippee	several main stresses	S'Ip'i		
-shortlived	several main stresses	S'Ortl'Ivd		
-shortsighted	several main stresses	S'Orts'YtId		
-shortsightedness	several main stresses	S'Orts'YtIdnIs		
-shortwave	several main stresses	S'Ortw'ev		
-shougang	several main stresses	S'Wg'AN		
-shultz's	several main stresses	S'Ults'Iz		
-sightsee	several main stresses	s'Yts'i		
-sightseeing	several main stresses	s'Yts'iIN		
-sightseer	several main stresses	s'Yts'i@r		
-sightseers	several main stresses	s'Yts'i@rz		
-silverplate	several main stresses	s'Ilv@rpl'et		
+shanghai	several main stresses: Britfone	S'aNh'Y	S%aNh'Y	U
+shanghai's	several main stresses: the last	S'aNh'Yz	S%aNh'Yz	
+shippee	several main stresses: the last	S'Ip'i	S%Ip'i	
+shortlived	several main stresses: the last	S'Ortl'Ivd	S%Ortl'Ivd	
+shortsighted	several main stresses: the last	S'Orts'YtId	S%Orts'YtId	
+shortsightedness	several main stresses: the last	S'Orts'YtIdnIs	S%Orts'YtIdnIs	
+shortwave	several main stresses: Wiktionary	S'Ortw'ev	S'Ortw%ev	
+shougang	several main stresses: the last	S'Wg'AN	S%Wg'AN	
+shultz's	several main stresses: the last	S'Ults'Iz	S%Ults'Iz	
+sightsee	several main stresses: the last	s'Yts'i	s%Yts'i	
+sightseeing	several main stresses: the last	s'Yts'iIN	s%Yts'iIN	
+sightseer	several main stresses: the last	s'Yts'i@r	s%Yts'i@r	
+sightseers	several main stresses: the last	s'Yts'i@rz	s%Yts'i@rz	
+silverplate	several main stresses: the last	s'Ilv@rpl'et	s%Ilv@rpl'et	
 silwan	no main stress	s%IlwQn	s'IlwQn	
-simeone	several main stresses	s'Imy'Vn		
-singularity	several main stresses	s'INgj@l'8r@ty		
-sixteens	several main stresses	s'Ikst'inz		
-sixteenths	several main stresses	s'Ikst'inTs		
-smartass	several main stresses	sm'Art'Bs		
-smithee	several main stresses	sm'IT'i		
+simeone	several main stresses: the last	s'Imy'Vn	s%Imy'Vn	
+singularity	several main stresses: the last	s'INgj@l'8r@ty	s%INgj@l'8r@ty	
+sixteens	several main stresses: the last	s'Ikst'inz	s%Ikst'inz	
+sixteenths	several main stresses: the last	s'Ikst'inTs	s%Ikst'inTs	
+smartass	several main stresses: the last	sm'Art'Bs	sm%Art'Bs	
+smithee	several main stresses: the last	sm'IT'i	sm%IT'i	
 sniff	no main stress	snIf	sn'If	GA
-soco	several main stresses	s'ok'o		
-soco's	several main stresses	s'ok'oz		
-softspoken	several main stresses	s'Cftsp'ok@n		
-somewhat	several main stresses	s'Vmw'Vt		U
-sportschannel	several main stresses	sp'Ortsc'an@l		
-ss	several main stresses	'Es'Es		
-ssn	several main stresses	'Es'Es'En		
-stadtmiller	several main stresses	St'atm'Il@r		
-standby	several main stresses	st'andb'Y		U
-stateside	several main stresses	st'ets'Yd		
-stds	several main stresses	'Est'id'iz		
-steinborn	several main stresses	st'Ynb'Orn		
-stepchildren	several main stresses	st'Epc'Ildr@n		
-stillborn	several main stresses	st'Ilb'Orn		
-stjohn	several main stresses	s'entJ'Qn		
-straightforward	several main stresses	str'etf'Orw@rd		U
-subacute	several main stresses	s'Vb@kj'ut		
-subchapter	several main stresses	s'Vbc'apt@r		
-subcommittee	several main stresses	s'Vbk@m'Ity		U
-subcommittee's	several main stresses	s'Vbk@m'Ityz		
-subcommittees	several main stresses	s'Vbk@m'Ityz		
-subnotebook	several main stresses	s'Vbn'otb%Uk		
-suhua	several main stresses	s'uhw'Q		
-sunamerica	several main stresses	s'Vn@m'Er@k@		
-suntory	several main stresses	s'Vnt'Ory		
-supergiant	several main stresses	s'up@rJ'Y@nt		
+soco	several main stresses: the last	s'ok'o	s%ok'o	
+soco's	several main stresses: the last	s'ok'oz	s%ok'oz	
+softspoken	several main stresses: the last	s'Cftsp'ok@n	s%Cftsp'ok@n	
+somewhat	several main stresses: Wiktionary	s'Vmw'Vt	s'Vmw%Vt	U
+sportschannel	several main stresses: the last	sp'Ortsc'an@l	sp%Ortsc'an@l	
+ss	several main stresses: the last	'Es'Es	%Es'Es	
+ssn	several main stresses: the last	'Es'Es'En	%Es%Es'En	
+stadtmiller	several main stresses: the last	St'atm'Il@r	St%atm'Il@r	
+standby	several main stresses: Britfone	st'andb'Y	st'andb%Y	U
+stateside	several main stresses: the last	st'ets'Yd	st%ets'Yd	
+stds	several main stresses: the last	'Est'id'iz	%Est%id'iz	
+steinborn	several main stresses: the last	st'Ynb'Orn	st%Ynb'Orn	
+stepchildren	several main stresses: the last	st'Epc'Ildr@n	st%Epc'Ildr@n	
+stillborn	several main stresses: the last	st'Ilb'Orn	st%Ilb'Orn	
+stjohn	several main stresses: the last	s'entJ'Qn	s%entJ'Qn	
+straightforward	several main stresses: Britfone	str'etf'Orw@rd	str%etf'Orw@rd	U
+subacute	several main stresses: the last	s'Vb@kj'ut	s%Vb@kj'ut	
+subchapter	several main stresses: the last	s'Vbc'apt@r	s%Vbc'apt@r	
+subcommittee	several main stresses: Britfone	s'Vbk@m'Ity	s'Vbk@m%Ity	U
+subcommittee's	several main stresses: the last	s'Vbk@m'Ityz	s%Vbk@m'Ityz	
+subcommittees	several main stresses: the last	s'Vbk@m'Ityz	s%Vbk@m'Ityz	
+subnotebook	several main stresses: the last	s'Vbn'otb%Uk	s%Vbn'otb%Uk	
+suhua	several main stresses: the last	s'uhw'Q	s%uhw'Q	
+sunamerica	several main stresses: the last	s'Vn@m'Er@k@	s%Vn@m'Er@k@	
+suntory	several main stresses: the last	s'Vnt'Ory	s%Vnt'Ory	
+supergiant	several main stresses: the last	s'up@rJ'Y@nt	s%up@rJ'Y@nt	
 supplemented	no main stress	s%Vpl@m%EntId	s'Vpl@m%EntId	
-surveymonkey	several main stresses	s'3rv%em'VNky		
-suu	several main stresses	'Esj'uj'u		
-svp	several main stresses	sv'ip'i		
-swanee	several main stresses	sw'Qn'i		
-sybase's	several main stresses	s'Yb'esIz		
-tac	several main stresses	t'i'es'i		
-taekwondo	several main stresses	t'akw%Qnd'o		
-tagamet	several main stresses	t'ag@m'Et		
-taiwan	several main stresses	t'Yw'An		U
-taiwan's	several main stresses	t'Yw'Qnz		
-taiwanese	several main stresses	t'YwQn'iz		
-takecare	several main stresses	t'ek'8r		
-tangqui	several main stresses	t'aNkw'i		
-tb	several main stresses	t'ib'i		
-tcas	several main stresses	t'is'i'e'Es		
-techcrunch	several main stresses	t'Eckr'Vnc		
+surveymonkey	several main stresses: the last	s'3rv%em'VNky	s%3rv%em'VNky	
+suu	several main stresses: the last	'Esj'uj'u	%Esj%uj'u	
+svp	several main stresses: the last	sv'ip'i	sv%ip'i	
+swanee	several main stresses: the last	sw'Qn'i	sw%Qn'i	
+sybase's	several main stresses: the last	s'Yb'esIz	s%Yb'esIz	
+tac	several main stresses: the last	t'i'es'i	t%i%es'i	
+taekwondo	several main stresses: Wiktionary	t'akw%Qnd'o	t%akw%Qnd'o	
+tagamet	several main stresses: the last	t'ag@m'Et	t%ag@m'Et	
+taiwan	several main stresses: Britfone	t'Yw'An	t%Yw'An	U
+taiwan's	several main stresses: the last	t'Yw'Qnz	t%Yw'Qnz	
+taiwanese	several main stresses: the last	t'YwQn'iz	t%YwQn'iz	
+takecare	several main stresses: the last	t'ek'8r	t%ek'8r	
+tangqui	several main stresses: the last	t'aNkw'i	t%aNkw'i	
+tb	several main stresses: the last	t'ib'i	t%ib'i	
+tcas	several main stresses: the last	t'is'i'e'Es	t%is%i%e'Es	
+techcrunch	several main stresses: the last	t'Eckr'Vnc	t%Eckr'Vnc	
 tejan	no main stress	teJ@n	t'eJ@n	
-telecharge	several main stresses	t'El@c'ArJ		
-telepicture	several main stresses	t'El@p'Ikc@r		
-telepictures	several main stresses	t'El@p'Ikc@rz		
-teleport	several main stresses	t'El@p'Ort		
-teleport's	several main stresses	t'El@p'Orts		
-teleprobe	several main stresses	t'El@pr'ob		
-telequest	several main stresses	t'El@kw'Est		
-telerate	several main stresses	t'El@r'et		
-teletext	several main stresses	t'El@t'Ekst		U
-televisa	several main stresses	t'El@v'iz@		
-telewest	several main stresses	t'El@w'Est		
-texstyrene	several main stresses	t'Ekst'Yr%in		
-th	several main stresses	t'i'ec		
-thankyou	several main stresses	T'aNkj'u		U
-thereby	several main stresses	D'8rb'Y		U
-therriault	several main stresses	T'Ery'o		
-thirteen	several main stresses	T'3rt'in		U
-thirteenth	several main stresses	T'3rt'inT		U
-thirteenths	several main stresses	T'3rt'inTs		
-thoroughbred	several main stresses	T'3robr'Ed		
-thoroughbreds	several main stresses	T'3robr'Edz		
-thorvald	several main stresses	T'Orv'Ald		
-tightfisted	several main stresses	t'Ytf'IstId		
-tiki	several main stresses	t'ik'i		
-timezone	several main stresses	t'Ymz'on		
+telecharge	several main stresses: the last	t'El@c'ArJ	t%El@c'ArJ	
+telepicture	several main stresses: the last	t'El@p'Ikc@r	t%El@p'Ikc@r	
+telepictures	several main stresses: the last	t'El@p'Ikc@rz	t%El@p'Ikc@rz	
+teleport	several main stresses: the last	t'El@p'Ort	t%El@p'Ort	
+teleport's	several main stresses: the last	t'El@p'Orts	t%El@p'Orts	
+teleprobe	several main stresses: the last	t'El@pr'ob	t%El@pr'ob	
+telequest	several main stresses: the last	t'El@kw'Est	t%El@kw'Est	
+telerate	several main stresses: the last	t'El@r'et	t%El@r'et	
+teletext	several main stresses: Britfone	t'El@t'Ekst	t'El@t%Ekst	U
+televisa	several main stresses: the last	t'El@v'iz@	t%El@v'iz@	
+telewest	several main stresses: the last	t'El@w'Est	t%El@w'Est	
+texstyrene	several main stresses: the last	t'Ekst'Yr%in	t%Ekst'Yr%in	
+th	several main stresses: the last	t'i'ec	t%i'ec	
+thankyou	several main stresses: Britfone	T'aNkj'u	T'aNkj%u	U
+thereby	several main stresses: Wiktionary	D'8rb'Y	D%8rb'Y	U
+therriault	several main stresses: the last	T'Ery'o	T%Ery'o	
+thirteen	several main stresses: Britfone	T'3rt'in	T'3rt%in	U
+thirteenth	several main stresses: Wiktionary	T'3rt'inT	T%3rt'inT	U
+thirteenths	several main stresses: the last	T'3rt'inTs	T%3rt'inTs	
+thoroughbred	several main stresses: the last	T'3robr'Ed	T%3robr'Ed	
+thoroughbreds	several main stresses: the last	T'3robr'Edz	T%3robr'Edz	
+thorvald	several main stresses: the last	T'Orv'Ald	T%Orv'Ald	
+tightfisted	several main stresses: the last	t'Ytf'IstId	t%Ytf'IstId	
+tiki	several main stresses: the last	t'ik'i	t%ik'i	
+timezone	several main stresses: the last	t'Ymz'on	t%Ymz'on	
 tonsil	no main stress	t%Qns@l	t'Qns@l	
-tootsie	several main stresses	t'uts'i		
-trackback	several main stresses	tr'akb'ak		
-trackbacks	several main stresses	tr'akb'aks		
-trainee	several main stresses	tr'en'i		U
-trainees	several main stresses	tr'en'iz		
-transchannel	several main stresses	tr'Vnsc'an@l		
-transchannel's	several main stresses	tr'Vnsc'an@lz		
-transgender	several main stresses	tr'anzJ'End@r		
-transpark	several main stresses	tr'ansp'Ark		
-transrapid	several main stresses	tr'anzr'apId		
-travelocity	several main stresses	tr'av@l'Qs@ty		
-travelodge	several main stresses	tr'av@l'QJ		
-tribasa	several main stresses	tr'Yb'as@		
-ts	several main stresses	t'i'Es		
-tt's	several main stresses	t'it'iz		
+tootsie	several main stresses: Wiktionary	t'uts'i	t'uts%i	
+trackback	several main stresses: the last	tr'akb'ak	tr%akb'ak	
+trackbacks	several main stresses: the last	tr'akb'aks	tr%akb'aks	
+trainee	several main stresses: Britfone	tr'en'i	tr%en'i	U
+trainees	several main stresses: the last	tr'en'iz	tr%en'iz	
+transchannel	several main stresses: the last	tr'Vnsc'an@l	tr%Vnsc'an@l	
+transchannel's	several main stresses: the last	tr'Vnsc'an@lz	tr%Vnsc'an@lz	
+transgender	several main stresses: Wiktionary	tr'anzJ'End@r	tr%anzJ'End@r	
+transpark	several main stresses: the last	tr'ansp'Ark	tr%ansp'Ark	
+transrapid	several main stresses: the last	tr'anzr'apId	tr%anzr'apId	
+travelocity	several main stresses: the last	tr'av@l'Qs@ty	tr%av@l'Qs@ty	
+travelodge	several main stresses: the last	tr'av@l'QJ	tr%av@l'QJ	
+tribasa	several main stresses: the last	tr'Yb'as@	tr%Yb'as@	
+ts	several main stresses: the last	t'i'Es	t%i'Es	
+tt's	several main stresses: the last	t'it'iz	t%it'iz	
 tuhan	no main stress	tjuh@n	tj'uh@n	
-tv	several main stresses	t'iv'i		
-tv's	several main stresses	t'iv'iz		
-tvs	several main stresses	t'iv'iz		
-twofold	several main stresses	t'uf'old		
-twothirds	several main stresses	t'uT'3rdz		
-ui	several main stresses	j'u'Y		
-ul	several main stresses	j'u'El		
-ulaanbaatar	several main stresses	%ul'Anb@t'Ar		
+tv	several main stresses: the last	t'iv'i	t%iv'i	
+tv's	several main stresses: the last	t'iv'iz	t%iv'iz	
+tvs	several main stresses: the last	t'iv'iz	t%iv'iz	
+twofold	several main stresses: Wiktionary	t'uf'old	t'uf%old	
+twothirds	several main stresses: the last	t'uT'3rdz	t%uT'3rdz	
+ui	several main stresses: the last	j'u'Y	j%u'Y	
+ul	several main stresses: the last	j'u'El	j%u'El	
+ulaanbaatar	several main stresses: the last	%ul'Anb@t'Ar	%ul%Anb@t'Ar	
 um	weak form left out	@m	'Vm	
-umass	several main stresses	j'um'Bs		
-umpteen	several main stresses	'Vmpt'in		
-unborn	several main stresses	'Vnb'Orn		
-uncouth	several main stresses	'Vnk'uT		
-underemploy	several main stresses	'Vnd@rImpl'X		
-underemployed	several main stresses	'Vnd@rImpl'Xd		
-underestimate	several main stresses	'Vnd@r'Est@m%et		
-underestimated	several main stresses	'Vnd@r'Est@m%etId		
-underhanded	several main stresses	'Vnd@rh'andId		
-underpaid	several main stresses	'Vnd@rp'ed		
-underprivileged	several main stresses	'Vnd@rpr'Ivl@Jd		
-underreporting	several main stresses	'Vnd@rrIp'OrtIN		
-undervaluation	several main stresses	'Vnd@rv%alju'eS@n		
-underwithheld	several main stresses	'Vnd@rw%ITh'Eld		
-underwriting	several main stresses	'Vnd@rr'YtIN		
-unitedbank	several main stresses	j%un'YtIdb'aNk		
+umass	several main stresses: the last	j'um'Bs	j%um'Bs	
+umpteen	several main stresses: Wiktionary	'Vmpt'in	'Vmpt%in	
+unborn	several main stresses: the last	'Vnb'Orn	%Vnb'Orn	
+uncouth	several main stresses: the last	'Vnk'uT	%Vnk'uT	
+underemploy	several main stresses: the last	'Vnd@rImpl'X	%Vnd@rImpl'X	
+underemployed	several main stresses: the last	'Vnd@rImpl'Xd	%Vnd@rImpl'Xd	
+underestimate	several main stresses: Wiktionary	'Vnd@r'Est@m%et	%Vnd@r'Est@m%et	
+underestimated	several main stresses: the last	'Vnd@r'Est@m%etId	%Vnd@r'Est@m%etId	
+underhanded	several main stresses: the last	'Vnd@rh'andId	%Vnd@rh'andId	
+underpaid	several main stresses: the last	'Vnd@rp'ed	%Vnd@rp'ed	
+underprivileged	several main stresses: the last	'Vnd@rpr'Ivl@Jd	%Vnd@rpr'Ivl@Jd	
+underreporting	several main stresses: the last	'Vnd@rrIp'OrtIN	%Vnd@rrIp'OrtIN	
+undervaluation	several main stresses: the last	'Vnd@rv%alju'eS@n	%Vnd@rv%alju'eS@n	
+underwithheld	several main stresses: the last	'Vnd@rw%ITh'Eld	%Vnd@rw%ITh'Eld	
+underwriting	several main stresses: the last	'Vnd@rr'YtIN	%Vnd@rr'YtIN	
+unitedbank	several main stresses: the last	j%un'YtIdb'aNk	j%un%YtIdb'aNk	
 unpaved	no main stress	%Vp%evd	'Vp%evd	
-unquote	several main stresses	'Vnkw'ot		U
+unquote	several main stresses: Britfone	'Vnkw'ot	%Vnkw'ot	U
 unrehearsed	no main stress	@nr%ih%3rst	@nr'ih%3rst	
 unreimbursed	no main stress	@nr%iImb%3rst	@nr'iImb%3rst	
-uphill	several main stresses	'Vph'Il		
-upside	several main stresses	'Vps'Yd		U
-upsize	several main stresses	'Vps'Yz		
-upsizing	several main stresses	'Vps'YzIN		
-upstaged	several main stresses	'Vpst'eJd		
-upstate	several main stresses	'Vpst'et		
-upstream	several main stresses	'Vpstr'im		
-uptown	several main stresses	'Vpt'Wn		
-upvote	several main stresses	'Vpv'ot		
-upvoted	several main stresses	'Vpv'otId		
-upvotes	several main stresses	'Vpv'ots		
-upvoting	several main stresses	'Vpv'otIN		
-uriarte	several main stresses	j'3ry'Arty		
-urls	several main stresses	j'u'Ar'Elz		
-usa's	several main stresses	j'u'Es'ez		
-usaid	several main stresses	j%u'Es'ed		
-usb	several main stresses	j'u'Esb'i		
-usmc	several main stresses	j'u'Es'Ems'i		
-ustrust	several main stresses	j'u'Estr'Vst		
-uv	several main stresses	j'uv'i		
-valoree	several main stresses	v'al@r'i		
-vanetten	several main stresses	v'an'Et@n		
-vendee	several main stresses	v'End'i		
-videotape	several main stresses	v'Idyot'ep		
-videotaped	several main stresses	v'Idyot'ept		
-videotapes	several main stresses	v'Idyot'eps		
-vietcong	several main stresses	vy'Etk'CN		
-viverette	several main stresses	v'Iv@r'Et		
-vivisepulture	several main stresses	v'Ivys'Ep@lc@r		
-vrba	several main stresses	v'3rb'A		
-vs	several main stresses	v'i'Es		
-waddill	several main stresses	w'Od'Il		
-wagaman	several main stresses	w'ag'Vm@n		
-welbilt	several main stresses	w'Elb'Ilt		
-welbilt's	several main stresses	w'Elb'Ilts		
-wellborn	several main stresses	w'Elb'Orn		
-wenfan	several main stresses	w'Enf'an		
-wentworth	several main stresses	w'Entw'3rT		
-westair	several main stresses	w'Est'8r		
-westdeutsche	several main stresses	w'Estd'Xc		
-westside	several main stresses	w'Ests'Yd		
+uphill	several main stresses: the last	'Vph'Il	%Vph'Il	
+upside	several main stresses: Britfone	'Vps'Yd	'Vps%Yd	U
+upsize	several main stresses: the last	'Vps'Yz	%Vps'Yz	
+upsizing	several main stresses: the last	'Vps'YzIN	%Vps'YzIN	
+upstaged	several main stresses: the last	'Vpst'eJd	%Vpst'eJd	
+upstate	several main stresses: the last	'Vpst'et	%Vpst'et	
+upstream	several main stresses: Wiktionary	'Vpstr'im	%Vpstr'im	
+uptown	several main stresses: the last	'Vpt'Wn	%Vpt'Wn	
+upvote	several main stresses: Wiktionary	'Vpv'ot	'Vpv%ot	
+upvoted	several main stresses: the last	'Vpv'otId	%Vpv'otId	
+upvotes	several main stresses: the last	'Vpv'ots	%Vpv'ots	
+upvoting	several main stresses: the last	'Vpv'otIN	%Vpv'otIN	
+uriarte	several main stresses: the last	j'3ry'Arty	j%3ry'Arty	
+urls	several main stresses: the last	j'u'Ar'Elz	j%u%Ar'Elz	
+usa's	several main stresses: the last	j'u'Es'ez	j%u%Es'ez	
+usaid	several main stresses: the last	j%u'Es'ed	j%u%Es'ed	
+usb	several main stresses: the last	j'u'Esb'i	j%u%Esb'i	
+usmc	several main stresses: the last	j'u'Es'Ems'i	j%u%Es%Ems'i	
+ustrust	several main stresses: the last	j'u'Estr'Vst	j%u%Estr'Vst	
+uv	several main stresses: the last	j'uv'i	j%uv'i	
+valoree	several main stresses: the last	v'al@r'i	v%al@r'i	
+vanetten	several main stresses: the last	v'an'Et@n	v%an'Et@n	
+vendee	several main stresses: the last	v'End'i	v%End'i	
+videotape	several main stresses: the last	v'Idyot'ep	v%Idyot'ep	
+videotaped	several main stresses: the last	v'Idyot'ept	v%Idyot'ept	
+videotapes	several main stresses: the last	v'Idyot'eps	v%Idyot'eps	
+vietcong	several main stresses: the last	vy'Etk'CN	vy%Etk'CN	
+viverette	several main stresses: the last	v'Iv@r'Et	v%Iv@r'Et	
+vivisepulture	several main stresses: the last	v'Ivys'Ep@lc@r	v%Ivys'Ep@lc@r	
+vrba	several main stresses: the last	v'3rb'A	v%3rb'A	
+vs	several main stresses: the last	v'i'Es	v%i'Es	
+waddill	several main stresses: the last	w'Od'Il	w%Od'Il	
+wagaman	several main stresses: the last	w'ag'Vm@n	w%ag'Vm@n	
+welbilt	several main stresses: the last	w'Elb'Ilt	w%Elb'Ilt	
+welbilt's	several main stresses: the last	w'Elb'Ilts	w%Elb'Ilts	
+wellborn	several main stresses: the last	w'Elb'Orn	w%Elb'Orn	
+wenfan	several main stresses: the last	w'Enf'an	w%Enf'an	
+wentworth	several main stresses: the last	w'Entw'3rT	w%Entw'3rT	
+westair	several main stresses: the last	w'Est'8r	w%Est'8r	
+westdeutsche	several main stresses: the last	w'Estd'Xc	w%Estd'Xc	
+westside	several main stresses: Wiktionary	w'Ests'Yd	w'Ests%Yd	
 weyerhaeuser's	no main stress	w%8rh%Wz@rz	w'8rh%Wz@rz	
 whats	no main stress	w@ts	w'@ts	
-whereupon	several main stresses	w'8r@p'Qn		
-whitehair	several main stresses	w'Yth'8r		
+whereupon	several main stresses: the last	w'8r@p'Qn	w%8r@p'Qn	
+whitehair	several main stresses: the last	w'Yth'8r	w%Yth'8r	
 who've	no main stress	huv	h'uv	
-whoopee	several main stresses	w'up'i		
-widespread	several main stresses	w'Ydspr'Ed		U
-wiesenthal	several main stresses	w'is@nT'Al		
-wilhemina	several main stresses	w'IlhEm'in%A		
-withee	several main stresses	w'IT'i		
-wordperfect	several main stresses	w'3rdp'3rfEkt		
-workaround	several main stresses	w'3rk@r'Wnd		
-worldnews	several main stresses	w'3rldn'uz		
-worldwide	several main stresses	w'3rldw'Yd		U
-worthwhile	several main stresses	w'3rTw'Yl		U
-wrongdoer	several main stresses	r'CNd'u@r		
-wrongdoers	several main stresses	r'CNd'u@rz		
-ws	several main stresses	d'Vb@lju'Es		
-xiaogang	several main stresses	Z'Wg'aN		
-xiaoping	several main stresses	Z'Wp'IN		
-xiaoping's	several main stresses	Z'Wp'INz		
-xiaoyun	several main stresses	S'Wj'un		
-xinjiang	several main stresses	z'InJy'aN		
-xudong	several main stresses	z'ud'CN		
-xuemei	several main stresses	z'um'Y		
-xyvision	several main stresses	z'Yv'IZ@n		
+whoopee	several main stresses: the last	w'up'i	w%up'i	
+widespread	several main stresses: Britfone	w'Ydspr'Ed	w'Ydspr%Ed	U
+wiesenthal	several main stresses: the last	w'is@nT'Al	w%is@nT'Al	
+wilhemina	several main stresses: the last	w'IlhEm'in%A	w%IlhEm'in%A	
+withee	several main stresses: the last	w'IT'i	w%IT'i	
+wordperfect	several main stresses: the last	w'3rdp'3rfEkt	w%3rdp'3rfEkt	
+workaround	several main stresses: Wiktionary	w'3rk@r'Wnd	w'3rk@r%Wnd	
+worldnews	several main stresses: the last	w'3rldn'uz	w%3rldn'uz	
+worldwide	several main stresses: Britfone	w'3rldw'Yd	w'3rldw%Yd	U
+worthwhile	several main stresses: Britfone	w'3rTw'Yl	w%3rTw'Yl	U
+wrongdoer	several main stresses: the last	r'CNd'u@r	r%CNd'u@r	
+wrongdoers	several main stresses: the last	r'CNd'u@rz	r%CNd'u@rz	
+ws	several main stresses: the last	d'Vb@lju'Es	d%Vb@lju'Es	
+xiaogang	several main stresses: the last	Z'Wg'aN	Z%Wg'aN	
+xiaoping	several main stresses: the last	Z'Wp'IN	Z%Wp'IN	
+xiaoping's	several main stresses: the last	Z'Wp'INz	Z%Wp'INz	
+xiaoyun	several main stresses: the last	S'Wj'un	S%Wj'un	
+xinjiang	several main stresses: the last	z'InJy'aN	z%InJy'aN	
+xudong	several main stresses: the last	z'ud'CN	z%ud'CN	
+xuemei	several main stresses: the last	z'um'Y	z%um'Y	
+xyvision	several main stresses: the last	z'Yv'IZ@n	z%Yv'IZ@n	
 y'all	no main stress	j%Ol	j'Ol	U
-yabbadabbadoo	several main stresses	j'ab@d'ab@d'u		
-yakutakay	several main stresses	j'Ak%utAk'e		
-yalin	several main stresses	j'Al'In		
-yangsheng	several main stresses	j'ANS'EN		
-yangtze	several main stresses	j'aNkts'i		
-yaohan	several main stresses	j'Wh'An		
-yearlong	several main stresses	j'7rl'CN		
-yenching	several main stresses	j'Enc'IN		
-yongbyon	several main stresses	j'CNbj'Cn		
-yongbyon's	several main stresses	j'CNbj'Cnz		
-yuichi	several main stresses	j'uc'i		
-zhejiang	several main stresses	Z'iJ'AN		
-zhuhai	several main stresses	Z'uh'Y		
+yabbadabbadoo	several main stresses: the last	j'ab@d'ab@d'u	j%ab@d%ab@d'u	
+yakutakay	several main stresses: the last	j'Ak%utAk'e	j%Ak%utAk'e	
+yalin	several main stresses: the last	j'Al'In	j%Al'In	
+yangsheng	several main stresses: the last	j'ANS'EN	j%ANS'EN	
+yangtze	several main stresses: the last	j'aNkts'i	j%aNkts'i	
+yaohan	several main stresses: the last	j'Wh'An	j%Wh'An	
+yearlong	several main stresses: the last	j'7rl'CN	j%7rl'CN	
+yenching	several main stresses: the last	j'Enc'IN	j%Enc'IN	
+yongbyon	several main stresses: the last	j'CNbj'Cn	j%CNbj'Cn	
+yongbyon's	several main stresses: the last	j'CNbj'Cnz	j%CNbj'Cnz	
+yuichi	several main stresses: the last	j'uc'i	j%uc'i	
+zhejiang	several main stresses: the last	Z'iJ'AN	Z%iJ'AN	
+zhuhai	several main stresses: the last	Z'uh'Y	Z%uh'Y	

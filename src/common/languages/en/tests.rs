@@ -172,6 +172,48 @@ fn stress_moves_with_the_word_and_its_use() {
 }
 
 #[test]
+fn a_teen_number_is_stressed_on_teen_but_on_its_start_before_a_word_stressed_at_its_start() {
+    // Wiktionary, "thirteen" to "nineteen" (`tools/english/accents.tsv`):
+    // -teen "in most cases", the first syllable before a word stressed near
+    // its first syllable; the -teen keeps its t and its full vowel
+    check(&[
+        ("she is fourteen", "ʃi ɪz ˌfɔɹ.ˈtin", "ʃi ɪz ˌfɔː.ˈtiːn", "ʃi əz ˌfoː.ˈtiːn"),
+        ("fourteen people", "ˈfɔɹ.tin ˈpi.pl̩", "ˈfɔː.tiːn ˈpiː.pl̩", "ˈfoː.tiːn ˈpiː.pl̩"),
+        ("fourteen percent", "ˌfɔɹ.ˈtin pɚ.ˈsɛnt", "ˌfɔː.ˈtiːn pə.ˈsɛnt", "ˌfoː.ˈtiːn pə.ˈsent"),
+        ("eighteen of them", "ˌeɪ.ˈtin əv ðəm", "ˌeɪ.ˈtiːn əv ðəm", "ˌæɪ.ˈtiːn əv ðəm"),
+        ("in 1984", "ɪn ˈnaɪn.tin ˈeɪ.ɾi ˈfɔɹ", "ɪn ˈnaɪn.tiːn ˈeɪ.ti ˈfɔː", "ən ˈnɑen.tiːn ˈæɪ.ɾi ˈfoː"),
+        ("fifteen minutes", "ˈfɪf.tin ˈmɪ.nəts", "ˈfɪf.tiːn ˈmɪ.nɪts", "ˈfɪf.tiːn ˈmɪ.nəts"),
+        // thirty has no stress on -ty, and the American tap
+        ("thirty three", "ˈθɝ.ɾi ˈθɹi", "ˈθɜː.ti ˈθɹiː", "ˈθɜː.ɾi ˈθɹiː"),
+    ]);
+    same(&[("14 people", "fourteen people"), ("she is 14", "she is fourteen")]);
+}
+
+#[test]
+fn a_word_has_one_main_stress_where_its_sources_put_it() {
+    // CMUdict writes two in compounds and letter names; the one that stays
+    // is the other sources' (`tools/english/lexicon.py`): Britfone's,
+    // Wiktionary's, else the last. NVDA says "navigation" at every landmark
+    check(&[
+        ("navigation", "ˌnæ.və.ˈɡeɪ.ʃən", "ˌna.vɪ.ˈɡeɪ.ʃən", "ˌnæ.vɪ.ˈɡæɪ.ʃən"),
+        ("baseball", "ˈbeɪs.ˌbɔl", "ˈbeɪs.ˌbɔːl", "ˈbæɪs.ˌboːl"),
+        // (written small: in capitals TV is two letters, two words)
+        ("tv", "ˌti.ˈvi", "ˌtiː.ˈviː", "ˌtiː.ˈviː"),
+        ("outside", "ˌaʊt.ˈsaɪd", "ˌaʊt.ˈsaɪd", "ˌæɔt.ˈsɑed"),
+        // and the vowel of happY at the end has none (CMUdict's IY2)
+        ("company", "ˈkʌm.pə.ni", "ˈkʌm.pə.ni", "ˈkɐm.pə.ni"),
+        // the American yod is gone before the main stress too
+        ("tutorial", "tu.ˈtɔ.ɹi.əl", "tjuː.ˈtɔː.ɹi.əl", "tjʉː.ˈtoː.ɹi.əl"),
+    ]);
+    for language in Language::ENGLISH {
+        let each = said("navigation engineering everyday", language);
+        for word in each.split(' ') {
+            assert_eq!(word.matches('ˈ').count(), 1, "{}: {word}", language.code());
+        }
+    }
+}
+
+#[test]
 fn words_written_alike_are_told_apart_by_their_clause() {
     check(&[
         ("lead the way", "ˈlid ðə ˈweɪ", "ˈliːd ðə ˈweɪ", "ˈliːd ðə ˈwæɪ"),
@@ -228,7 +270,7 @@ fn a_token_in_mixed_case_is_said_as_its_parts_written_apart() {
         ("iPhone", "ˈaɪ ˈfoʊn", "ˈaɪ ˈfəʊn", "ˈɑe ˈfəʉn"),
         ("macOS", "ˈmæk ˈoʊ ˈɛs", "ˈmak ˈəʊ ˈɛs", "ˈmæk ˈəʉ ˈes"),
         ("eBay", "ˈi ˈbeɪ", "ˈiː ˈbeɪ", "ˈiː ˈbæɪ"),
-        ("IPv6Address", "ˈaɪ.ˈpi ˈvi ˈsɪks ˈæ.ˌdɹɛs", "ˈaɪ.ˈpiː ˈviː ˈsɪks ə.ˈdɹɛs", "ˈɑe.ˈpiː ˈviː ˈsɪks ə.ˈdɹes"),
+        ("IPv6Address", "ˌaɪ.ˈpi ˈvi ˈsɪks ˈæ.ˌdɹɛs", "ˌaɪ.ˈpiː ˈviː ˈsɪks ə.ˈdɹɛs", "ˌɑe.ˈpiː ˈviː ˈsɪks ə.ˈdɹes"),
         // Capitals are letters, small letters the word
         ("US", "ˈju ˈɛs", "ˈjuː ˈɛs", "ˈjʉː ˈes"),
         ("us", "ˈʌs", "ˈʌs", "ˈɐs"),

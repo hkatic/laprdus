@@ -125,9 +125,23 @@ fn plain_vowel(sym: u8, accent: Accent) -> Ph {
 }
 
 /// The consonants after which American English has lost the yod before a
-/// stressed vowel (tune, due, new, suit, presume, lewd, enthusiasm).
+/// stressed vowel (tune, due, new, suit, presume, lewd, enthusiasm), and
+/// before an unstressed one that comes before the main stress with no stress
+/// before it (stupidity, tutorial, nutrition, numeric; [`pretonic`]).
 fn drops_yod_after(sym: u8) -> bool {
     matches!(sym, b't' | b'd' | b'n' | b's' | b'z' | b'l' | b'T')
+}
+
+/// Whether the vowel at `at` stands before the main stress of the form, with
+/// no stressed vowel before it. CMUdict, read 2026-12-09: after t, d, n, s,
+/// z, l, th and before such an unstressed u it has no yod in 340 words and
+/// one in 9 (tuition, valuation); after a stressed vowel the yod is kept
+/// about as often as not (continuation, evaluation; 20 and 26), and there the
+/// form keeps what it has. After the main stress it keeps it (menu, annual,
+/// continue).
+fn pretonic(form: &[Dia], at: usize) -> bool {
+    form[..at].iter().all(|sound| !sound.is_vowel() || sound.stress == 0)
+        && form[at + 1..].iter().any(|sound| sound.is_vowel() && sound.stress == 1)
 }
 
 /// The consonants after which a weak `@l` is one syllabic l (bottle, middle,
@@ -179,7 +193,9 @@ pub(super) fn sounds(form: &[Dia], accent: Accent) -> Word {
                 }
                 b'j' if accent == Accent::Us
                     && drops_yod_after(before)
-                    && at(i + 1).is_some_and(|next| next.stress != 0 && matches!(next.sym, b'u' | b'9')) => {}
+                    && at(i + 1).is_some_and(|next| {
+                        matches!(next.sym, b'u' | b'9') && (next.stress != 0 || pretonic(form, i + 1))
+                    }) => {}
                 sym => word.sounds.push(Sound::consonant(consonant(sym))),
             }
             i += 1;

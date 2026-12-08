@@ -68,8 +68,28 @@ def arpabet_ipa(phones):
     return "".join(out)
 
 
+def unstressed_happy(word, phones):
+    """A pronunciation without CMUdict's secondary stress on the vowel of happY at the end of a word
+    spelled -y or -ie after the main stress (company, probably, ability, thirty: K AH1 M P AH0 N IY2).
+
+    The dictionary writes IY2 there in 552 words and IY0 in thousands like them. Of the 552, Wiktionary
+    has a British or American row for 74 spelled -y or -ie (read 2026-12-09): 68 put no stress on the
+    last syllable, 4 put a secondary stress on an earlier one (actuary) and one, latchkey, on the last,
+    a word of its own; words in -ee (oversee, manatee) are left as they are, and so is -key."""
+    if (
+        phones
+        and phones[-1] == ("IY", 2)
+        and (word.endswith("y") or word.endswith("ie"))
+        and not word.endswith("key")
+        and any(stress == 1 for _, stress in phones[:-1])
+    ):
+        return phones[:-1] + [("IY", 0)]
+    return phones
+
+
 def read_cmudict(path):
-    """word -> list of pronunciations, in the file's order; and word -> its comment."""
+    """word -> list of pronunciations, in the file's order; and word -> its comment. The vowel of happY
+    at the end of a word loses CMUdict's secondary stress (`unstressed_happy`)."""
     entries, comments = {}, {}
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -82,7 +102,7 @@ def read_cmudict(path):
             word, _, pron = line.strip().partition(" ")
             if "(" in word:
                 word = word[: word.index("(")]
-            entries.setdefault(word, []).append(parse_arpabet(pron))
+            entries.setdefault(word, []).append(unstressed_happy(word, parse_arpabet(pron)))
             if comment:
                 comments[word] = comment.strip()
     return entries, comments

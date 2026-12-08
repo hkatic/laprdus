@@ -46,6 +46,12 @@ sentence, the word's part of it). The status of a row:
     predicted   no source has the word in this accent: the engine's form comes
                 from another accent's by rule, or from the letter-to-sound rules
 
+An unresolved row says first, among the variants, where the trace and its
+sources part: "in: text to phones" (a sound differs), "in: stress assignment"
+(the sounds agree, the stress does not), "in: weak form" or "in: weak vowel"
+(a reduced form or vowel no source confirms). Whether the audio realizes the
+trace well is a listener's question and is never written here.
+
 Nothing here is a listener's judgement, and "verified" means only that two
 written sources and the engine agree on the sounds and the main stress. The
 first source is not independent of the engine's lexicon, which was made from
@@ -256,7 +262,7 @@ def table_of(accent, locale, dictionary, rows, said, sources):
         else:
             actual, after = part_of(line, context, word)
         if actual is None:
-            lines.append("\t".join([word, context, "", line, "-", "-", "-", "the words of the sentence could not be told apart", "unresolved"]))
+            lines.append("\t".join([word, context, "", line, "-", "-", "-", "in: text to phones; the words of the sentence could not be told apart", "unresolved"]))
             counts["unresolved"] += 1
             continue
         compared = actual
@@ -341,6 +347,19 @@ def table_of(accent, locale, dictionary, rows, said, sources):
             status = "predicted"
         if others:
             notes.insert(0, "also " + " ~ ".join(others))
+        if status == "unresolved":
+            # Where the engine's trace and a source part: a sound (text to phones), the stress alone
+            # (stress assignment), or a weak form or vowel no source confirms. What the audio makes of
+            # the trace (acoustic realization) is for a listener, not for this table.
+            if "differ" in verdicts:
+                kind = "in: text to phones"
+            elif "stress" in verdicts:
+                kind = "in: stress assignment"
+            elif unlisted:
+                kind = "in: weak form"
+            else:
+                kind = "in: weak vowel"
+            notes.insert(0, kind)
         counts[status] += 1
         if status in ("verified", "single") and "(no accent named) agree" in cell_2:
             counts[f"{status}, by a Wiktionary row that names no accent"] += 1

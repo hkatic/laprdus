@@ -251,8 +251,8 @@ def read_accents(path):
             if line.startswith("#") or not line.strip():
                 continue
             word, accents, form, standing, source = line.rstrip("\n").split("\t")[:5]
-            if not source.strip() or standing not in ("V", "S") or not accents or set(accents) - set("UGA"):
-                sys.exit(f"accents.tsv: {word}: a row needs its accents, V or S, and its source")
+            if not source.strip() or standing not in ("V", "S", "D") or not accents or set(accents) - set("UGA"):
+                sys.exit(f"accents.tsv: {word}: a row needs its accents, V, S or D, and its source")
             out[word].append((accents, parse_dia(form), standing))
     return out
 
@@ -594,11 +594,61 @@ def main():
         if changed:
             entries[word] = (tiers, fixed)
             stats["forms given the main stress their source lacks"] += 1
-        # Several main stresses are the source's too (compounds and letter
-        # names, and a few slips): they stay and are listed
-        for tags, form in forms:
-            if sum(stress == 1 for _, stress in form) > 1:
-                review.append((word, "several main stresses", dia_string(form), "", tags))
+        # Several main stresses (CMUdict writes two in compounds and letter
+        # names, 1,518 words) would give a word two accents of the melody.
+        # The one that stays is where the word's other sources put their one
+        # main stress, if on one of them: for an American form Wiktionary's
+        # American rows, then Britfone; for a British or shared form Britfone,
+        # then Wiktionary's. Else the last: of the CMUdict words with two whose
+        # Wiktionary rows agree on one, 61 have it on the last and 42 on the
+        # first (baseball, downtown; read 2026-12-09). The others become
+        # secondary stresses, and the choice goes to the review queue.
+        fixed, changed = [], False
+        for tags, form in entries[word][1]:
+            vowels = [stress for _, stress in form if stress is not None]
+            mains = [n for n, stress in enumerate(vowels) if stress == 1]
+            if len(mains) < 2:
+                fixed.append((tags, form))
+                continue
+
+            def from_britfone():
+                for pron in brit.get(word, ()):
+                    theirs = [stress for _, stress in pron if stress is not None]
+                    if len(theirs) == len(vowels) and theirs.count(1) == 1 and theirs.index(1) in mains:
+                        return theirs.index(1)
+                return None
+
+            def from_wiktionary(accents):
+                votes = set()
+                for accent in accents:
+                    for ipa in american_rows.get(word, {}).get(accent, ()):
+                        for reading in wiktionary.variants(ipa):
+                            tokens, main = wiktionary.key(reading, accent)
+                            if main is None:
+                                continue
+                            nuclei = [k for k, token in enumerate(tokens) if token[0] in wiktionary.VOWEL_START]
+                            if len(nuclei) == len(vowels) and main in nuclei:
+                                votes.add(nuclei.index(main))
+                return votes.pop() if len(votes) == 1 and next(iter(votes)) in mains else None
+
+            if tags == "U":
+                found = [(from_wiktionary("U"), "Wiktionary"), (from_britfone(), "Britfone")]
+            else:
+                found = [(from_britfone(), "Britfone"), (from_wiktionary("GU" if not tags else "G"), "Wiktionary")]
+            choice, why = next(((at, why) for at, why in found if at is not None), (mains[-1], "the last"))
+            vowel, new_form = -1, []
+            for dia, stress in form:
+                if stress is not None:
+                    vowel += 1
+                    if stress == 1 and vowel != choice:
+                        stress = 2
+                new_form.append((dia, stress))
+            review.append((word, f"several main stresses: {why}", dia_string(form), dia_string(new_form), tags))
+            stats[f"forms with several main stresses, one kept by {why}"] += 1
+            fixed.append((tags, new_form))
+            changed = True
+        if changed:
+            entries[word] = (entries[word][0], fixed)
 
     rows = []
     for word in sorted(entries):

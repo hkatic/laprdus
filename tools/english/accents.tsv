@@ -7,6 +7,13 @@
 # General Australian has the vowel of PALM, not of TRAP, in these BATH words before n and a consonant,
 # where dance, chance, plant, example and demand have TRAP for most speakers (mapping.rs,
 # `australian_trap_in_bath`).
+# The standing D is for a form no source of that accent has: the row's form is another accent's,
+# which the lexical sets carry over (the Australian -teen numbers below), as for a derived form.
+#
+# The -teen numbers are stressed on -teen "in most cases" and on the first syllable when the next word
+# is stressed near its first syllable (Wiktionary); the table has the first, and the front end makes
+# the second (`shift_teen()` in frontend.rs). CMUdict gives four of them two main stresses and three
+# one, Britfone a main stress on the first syllable.
 # word	accents	form	standing	source
 can't	A	k'Ant	V	Macquarie University, "Phonemic (broad) transcription of Australian English": the sentence of /ɐː/ words "It's rather hard to laugh when your fast car can't pass a large farm cart"; Wiktionary "can't": /kɐːnt/ Australia, New Zealand
 aunt	A	'Ant	S	Wiktionary "aunt": [ɐːnt] Australia, New Zealand
@@ -16,3 +23,25 @@ gigahertz	UGA	g'Ig@h%3rts	S	Wiktionary "gigabyte": /ˈɡɪɡəbaɪt/ UK, US, for
 hertz	UGA	h'3rts	S	Wiktionary "hertz": /hɜːts/ UK, /hɝts/ US (CMUdict has the surname, with the vowel of square)
 megahertz	UGA	m'Eg@h%3rts	S	Wiktionary "hertz" for its second part, as above; the first part is CMUdict's
 kilohertz	UGA	k'Il@h%3rts	S	Wiktionary "kilohertz": /ˈkɪləhɜːts/ Australia; the second part as hertz above
+thirty	U	T'3rty	S	Wiktionary "thirty": /ˈθɝti/, [ˈθɝɾi] General American; CMUdict's TH ER1 D IY2 and TH ER1 T IY2 put a secondary stress on -ty, which no other number has
+thirteen	U	T%3rt'in	S	Wiktionary "thirteen": /ˌθɝtˈtin/ General American, in most cases
+thirteen	G	T%3rt'in	S	Wiktionary "thirteen": /ˌθɜːˈtiːn/ Received Pronunciation, in most cases
+thirteen	A	T%3rt'in	D	the British row above, through the correspondences (Wiktionary has no Australian row)
+fourteen	U	f%Ort'in	S	Wiktionary "fourteen": /ˌfɔɹtˈtin/ US, next word stressed after the first syllable
+fourteen	G	f%Ort'in	S	Wiktionary "fourteen": /ˌfɔːˈtiːn/ UK, next word stressed after the first syllable
+fourteen	A	f%Ort'in	D	the British row above, through the correspondences
+fifteen	UG	fIft'in	S	Wiktionary "fifteen": /fɪfˈtiːn/ UK, US, next word stressed after the first syllable
+fifteen	A	f%Ift'in	D	the British row above, through the correspondences, with a secondary stress on fif-: its vowel is full (Wiktionary writes no ə), and Australian English says a weak ɪ as ə
+sixteen	UG	s%Ikst'in	S	Wiktionary "sixteen": /ˌsɪksˈtiːn/ UK, US, next word stressed after the first syllable
+sixteen	A	s%Ikst'in	D	the British row above, through the correspondences
+seventeen	UG	s%Ev@nt'in	S	Wiktionary "seventeen": /ˌsɛv.ənˈtiːn/ UK, US, next word stressed after the first syllable
+seventeen	A	s%Ev@nt'in	D	the British row above, through the correspondences
+eighteen	U	%et'in	S	Wiktionary "eighteen": /ˌeɪ(t)ˈtin/ General American, next word stressed after the first syllable
+eighteen	G	%et'in	S	Wiktionary "eighteen": /ˌeɪˈtiːn/ Received Pronunciation, next word stressed after the first syllable
+eighteen	A	%et'in	D	the British row above, through the correspondences
+nineteen	U	n%Ynt'in	S	Wiktionary "nineteen": /ˌnaɪnˈtin/ General American, next word stressed after the first syllable
+nineteen	G	nYnt'in	S	Wiktionary "nineteen": /naɪnˈtiːn/ Received Pronunciation, next word stressed after the first syllable
+nineteen	A	nYnt'in	D	the British row above, through the correspondences
+duration	U	d@r'eS@n	S	Wiktionary "duration": /dəˈɹeɪ.ʃən/ General American (and /djəˈɹeɪ.ʃən/); CMUdict's D UH1 R EY1 SH AH0 N has no yod either, and two main stresses
+outside	UG	%Wts'Yd	S	Wiktionary "outside": /aʊtˈsaɪd/ (the row of the noun; no accent named), /ˈaʊt.saɪd/ the adjective; CMUdict AW1 T S AY1 D stresses both. The preposition and the adverb, the frequent uses, are said as the noun's row has it, with the stress on -side
+outside	A	%Wts'Yd	D	the row above, through the correspondences
