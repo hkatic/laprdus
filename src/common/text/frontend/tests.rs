@@ -72,7 +72,7 @@ fn letters_have_the_names_of_their_language() {
         ("b", "   ", false),
         ("1", "", false),
     ] {
-        assert_eq!(is_letter_name(&chars(letter), &chars(text)), is_name, "{letter} {text:?}");
+        assert_eq!(is_letter_name(&chars(letter), &chars(text), Language::Croatian), is_name, "{letter} {text:?}");
     }
 }
 
@@ -328,7 +328,7 @@ fn no_text_makes_a_front_end_panic() {
                 let _ = frontend.letter_sound(&text);
             }
             for language in Language::ALL {
-                let _ = is_letter_name(&letter, &text);
+                let _ = is_letter_name(&letter, &text, language);
                 let _ = letter_name(&text, language);
             }
         }

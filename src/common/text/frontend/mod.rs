@@ -24,6 +24,70 @@ pub use user_lexicon::{Report, UserLexicon};
 
 use crate::formant::phones::{Accent, Ph, Phone};
 
+/// The letters of a language as the shared tokenizer and the spelling see
+/// them.
+pub struct Alphabet {
+    /// Letters of the language besides a to z and č, ć, đ, š, ž, taken as
+    /// they are written (Polish ą, ę, ó, ł ...), before a letter with an
+    /// accent mark is taken as its base letter with the mark and a letter of
+    /// another alphabet is rewritten.
+    pub letters: &'static [char],
+    /// The letters that are vowels.
+    pub vowels: &'static [char],
+    /// Letters of other alphabets, which are spelled by their names also
+    /// when letters are spelled by their sounds. Where w is one of them, its
+    /// name is two words (duplo ve, dvojni ve) and www is read with the name
+    /// of v ([`Alphabet::w_is_a_letter`]).
+    pub foreign: &'static [char],
+    /// Whether an r between consonants carries a syllable (prst, krv), so
+    /// that a word without a vowel letter is a word and no abbreviation.
+    pub syllabic_r: bool,
+    /// The consonant a letter stands for when it is sounded alone, given as
+    /// `spelling_letter()` gives it (one letter, or two that are one letter
+    /// of the alphabet: lj, nj, dž); `Ph::Sil` for anything else.
+    pub consonant: fn(&[char]) -> Ph,
+}
+
+impl Alphabet {
+    /// The alphabets of Croatian, Serbian, Bosnian and Slovenian as the
+    /// shared code knows them: a to z with č, ć, đ, š, ž; q, w, x, y foreign;
+    /// lj, nj, dž letters of their own; the syllabic r.
+    pub const SOUTH_SLAVIC: Alphabet = Alphabet {
+        letters: &[],
+        vowels: &['a', 'e', 'i', 'o', 'u'],
+        foreign: &['q', 'w', 'x', 'y'],
+        syllabic_r: true,
+        consonant: letters::letter_consonant,
+    };
+
+    /// A letter of the alphabet's own beyond a to z and č, ć, đ, š, ž, or
+    /// one of those.
+    pub fn is_letter(&self, c: char) -> bool {
+        letters::is_base_letter(c) || self.letters.contains(&c)
+    }
+
+    /// A vowel letter of the alphabet.
+    pub fn is_vowel(&self, c: char) -> bool {
+        self.vowels.contains(&c)
+    }
+
+    /// A letter of another alphabet (as `spelling_letter()` gives it).
+    pub fn is_foreign(&self, letter: &[char]) -> bool {
+        matches!(letter, [c] if self.foreign.contains(c))
+    }
+
+    /// Whether w is a letter of the language, with a sound and a one-word
+    /// name (Polish wu), and not a foreign one.
+    pub fn w_is_a_letter(&self) -> bool {
+        !self.foreign.contains(&'w')
+    }
+
+    /// A consonant letter, or two letters that are one consonant letter.
+    pub fn is_consonant(&self, letter: &[char]) -> bool {
+        (self.consonant)(letter) != Ph::Sil
+    }
+}
+
 /// What the tokenizer and the reading of letters and abbreviations ask of a
 /// language.
 pub trait LanguageWords {
@@ -36,6 +100,14 @@ pub trait LanguageWords {
     fn is_enclitic(&self, w: &[char]) -> bool;
     /// A preposition of one consonant, which leans on the next word (s, k).
     fn is_consonant_preposition(&self, w: &[char]) -> bool;
+    /// Whether a preposition of one consonant leans on this word, the next
+    /// one. Not on an enclitic (unless it is also a full pronoun) and not on
+    /// a proclitic but ne (s ne malo truda): before those the consonant is a
+    /// letter (S i M).
+    fn preposition_leans_on(&self, w: &[char]) -> bool {
+        let enclitic = self.is_enclitic(w) && !self.is_pronoun_after_preposition(w);
+        !enclitic && !(self.is_proclitic(w) && !letters::eq(w, "ne"))
+    }
     /// An enclitic's spelling that is also the full pronoun a preposition
     /// takes (Slovenian v vas, k nam): a consonant preposition leans on it
     /// as on any word. No language but Slovenian says so.
@@ -43,8 +115,37 @@ pub trait LanguageWords {
         false
     }
     /// A real word of two letters, vowel and consonant, which in capitals is
-    /// not an abbreviation (ON, IZ).
+    /// not an abbreviation (ON, IZ), where the shared rules of
+    /// `tokenizer::needs_spelling()` decide.
     fn is_short_word(&self, w: &[char]) -> bool;
+    /// Whether the names of this language's letters are letter names also
+    /// while another language is spoken. Croatian, Serbian, Bosnian and
+    /// Slovenian share theirs: a user's spelling entry "be" for b, or "ša" for
+    /// š, is merely the letter's name in all four, whichever of them it was
+    /// written for, and gives way to the letter's sound when letters are
+    /// spelled by their sounds. A language whose names are something else in
+    /// the others (the Polish zet, gie, jot, the Spanish jota, ese, uve) keeps
+    /// them to itself.
+    fn shares_letter_names(&self) -> bool {
+        true
+    }
+    /// The letters of the language.
+    fn alphabet(&self) -> &'static Alphabet {
+        &Alphabet::SOUTH_SLAVIC
+    }
+    /// Whether a word is read letter by letter as an abbreviation
+    /// (`Some(true)`) or as a word (`Some(false)`), where the language
+    /// decides it; `None` leaves it to the shared rules of
+    /// `tokenizer::needs_spelling()`.
+    fn spells_out(&self, _word: &Word) -> Option<bool> {
+        None
+    }
+    /// The letter a character stands for when it is spelled, where the
+    /// language has one of its own (Polish ż, which the shared rules fold
+    /// to ž); `None` leaves it to `letters::spelling_letter()`.
+    fn spelling_letter(&self, _c: char) -> Option<Vec<char>> {
+        None
+    }
 }
 
 /// No real word is this long; splitting keeps one runaway token from

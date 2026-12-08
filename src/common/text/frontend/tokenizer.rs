@@ -3,10 +3,10 @@
 //! written with inner capitals.
 
 use super::letters::{
-    accented, chars, combining_mark, consonant_phone, ends_with, ends_with_any, eq, foreign, has_inner_syllabic_r,
-    has_vowel, is_base_letter, is_one_of, is_vowel_letter, to_lower,
+    accented, chars, combining_mark, ends_with, ends_with_any, eq, foreign, has_inner_syllabic_r, is_one_of,
+    is_vowel_letter, to_lower,
 };
-use super::{LanguageWords, MAX_WORD_LETTERS, Word};
+use super::{Alphabet, LanguageWords, MAX_WORD_LETTERS, Word};
 use crate::formant::phones::Ph;
 use crate::text::marks::{ITEM_BREAK_MARK, LETTER_CODE_MARK, MINOR_BREAK_MARK};
 
@@ -66,6 +66,9 @@ impl Tokenizer {
 /// The words of a clause, with the symbols that are read by name wherever
 /// they stand as the words of their names.
 pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
+    // The letters of the language: a to z and č, ć, đ, š, ž, and its own
+    let alphabet = language.alphabet();
+    let is_letter = |c: char| alphabet.is_letter(c);
     let mut t = Tokenizer {
         words: Vec::new(),
         current: Word::empty(),
@@ -79,10 +82,10 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
     let letter_at = |pos: Option<usize>, want_upper: bool| {
         pos.and_then(|pos| text.get(pos)).is_some_and(|&raw| {
             let lower = to_lower(raw);
-            is_base_letter(lower) && (lower != raw) == want_upper
+            is_letter(lower) && (lower != raw) == want_upper
         })
     };
-    let letters_from = |pos: usize| text[pos..].iter().take_while(|&&c| is_base_letter(to_lower(c))).count();
+    let letters_from = |pos: usize| text[pos..].iter().take_while(|&&c| is_letter(to_lower(c))).count();
     // Names written with a capital inside, after small letters, are made
     // of words, and each part is read as a word of its own: Eleven Labs,
     // Chat GPT, Power Point. Only after two small letters, so not after a
@@ -111,7 +114,7 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
         if letters != 1 || !letter_at(pos.checked_sub(1), true) {
             return false;
         }
-        let small: String = text[pos + 1..].iter().take_while(|&&c| is_base_letter(c) && to_lower(c) == c).collect();
+        let small: String = text[pos + 1..].iter().take_while(|&&c| is_letter(c) && to_lower(c) == c).collect();
         small.chars().count() >= 3
             && !["j", "ov", "ev"].iter().any(|start| small.starts_with(start))
             && !["ama", "ima"].contains(&small.as_str())
@@ -139,7 +142,7 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
             continue;
         }
 
-        if is_base_letter(c) {
+        if is_letter(c) {
             if upper && initial_break(t.current.w.len(), pos) {
                 t.current.code = true;
                 t.flush();
@@ -223,9 +226,13 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
 /// "hr"): a syllabic r stands inside a word (prst, vrt, krv) or at its head
 /// (rt, rđa), never alone at the end after consonants.
 pub fn needs_spelling(word: &Word, language: &dyn LanguageWords) -> bool {
+    if let Some(spells) = language.spells_out(word) {
+        return spells;
+    }
+    let alphabet = language.alphabet();
     let w = &word.w[..];
-    let vowel = has_vowel(w);
-    if !vowel && !has_inner_syllabic_r(w) {
+    let vowel = w.iter().any(|&c| alphabet.is_vowel(c) || c == 'y');
+    if !vowel && !(alphabet.syllabic_r && has_inner_syllabic_r(w)) {
         return true;
     }
     // RTV, RTL, RTS: capitals without a vowel that open with r and two more
@@ -237,7 +244,7 @@ pub fn needs_spelling(word: &Word, language: &dyn LanguageWords) -> bool {
     if !word.all_caps || w.len() > 5 {
         return false;
     }
-    let v = |i: usize| is_vowel_letter(w[i]);
+    let v = |i: usize| alphabet.is_vowel(w[i]);
     match w.len() {
         1 => !v(0),
         // CV; VC that is no word; VV, CC
@@ -268,8 +275,7 @@ fn leaning_preposition(tokens: &[Word], t: usize, language: &dyn LanguageWords) 
         return false;
     };
     // s ne malo truda
-    let enclitic = language.is_enclitic(&next.w) && !language.is_pronoun_after_preposition(&next.w);
-    if next.w.len() == 1 || enclitic || (language.is_proclitic(&next.w) && !eq(&next.w, "ne")) {
+    if next.w.len() == 1 || !language.preposition_leans_on(&next.w) {
         return false;
     }
     if !token.all_caps || t == 0 || token.after_opening {
@@ -286,20 +292,20 @@ fn leaning_preposition(tokens: &[Word], t: usize, language: &dyn LanguageWords) 
 /// A consonant letter standing alone as a word (b, s, њ): what a screen
 /// reader reports as a character ("veliko slovo B", "Obrisano B", "B
 /// deleted"). Not one before a hyphen, which is part of a compound
-/// (S-klasa, k-pop), and not q, x, y, named in both spelling modes, or w,
-/// whose name is two words (expand_words()).
-fn lone_consonant_letter(token: &Word) -> bool {
-    !token.before_hyphen
-        && (is_one_of(&token.w, &["lj", "nj", "dž"]) || (token.w.len() == 1 && consonant_phone(token.w[0]) != Ph::Sil))
+/// (S-klasa, k-pop), and not a letter of another alphabet, named in both
+/// spelling modes (q, x, y; w, whose name is two words: expand_words()).
+fn lone_consonant_letter(token: &Word, alphabet: &Alphabet) -> bool {
+    !token.before_hyphen && alphabet.is_consonant(&token.w)
 }
 
 /// The letters read one by one, each with its accent, in the prefix of a web
 /// address in any case: a listener's report of November 2026, "ha te te pe es"
 /// for https, "ef te pe" for ftp and "ve ve ve" for www, in every language; the
-/// usual reading of www names the v, not the w. `None` for any other word.
-fn address_letters(w: &[char]) -> Option<Vec<char>> {
+/// usual reading of www names the v, not the w, where w is a foreign letter
+/// whose name is two words. `None` for any other word.
+fn address_letters(w: &[char], alphabet: &Alphabet) -> Option<Vec<char>> {
     if eq(w, "www") {
-        Some(chars("vvv"))
+        Some(if alphabet.w_is_a_letter() { w.to_vec() } else { chars("vvv") })
     } else {
         is_one_of(w, &["http", "https", "ftp", "ftps", "sftp"]).then(|| w.to_vec())
     }
@@ -353,6 +359,7 @@ fn expand_token(
     letter_sounds: bool,
     words: &mut Vec<Word>,
 ) {
+    let alphabet = language.alphabet();
     let keep = |token: &mut Word, words: &mut Vec<Word>| words.push(std::mem::take(token));
     let as_sound = |token: &mut Word| {
         token.letter_sound = true;
@@ -373,13 +380,14 @@ fn expand_token(
     if token.is_marked() {
         return keep(token, words);
     }
-    if let Some(letters) = address_letters(&token.w) {
+    if let Some(letters) = address_letters(&token.w, alphabet) {
         push_letter_names(&letters, language, words, |word| word.own_accent = true);
         return;
     }
     // w alone is two words, "dvojni ve", "duplo ve"; by sounds the second
-    // is the sound of the v: "dvojni və", "duplo və" (the same report)
-    if eq(&token.w, "w") && !token.before_hyphen {
+    // is the sound of the v: "dvojni və", "duplo və" (the same report). In a
+    // language whose letter it is, w is a letter like any other.
+    if eq(&token.w, "w") && !token.before_hyphen && !alphabet.w_is_a_letter() {
         let first = push_letter_names(&token.w, language, words, |word| word.own_accent = true);
         if letter_sounds && words.len() > first {
             let mut sound = Word::new(&['v']);
@@ -398,19 +406,19 @@ fn expand_token(
     // heard as "Marijana 17"), U21 began with the preposition u and
     // S22, at the head of a clause, with the preposition s.
     if token.code && !eq(&token.w, "w") {
-        if token.w.len() == 1 && letter_sounds && consonant_phone(token.w[0]) != Ph::Sil {
+        if token.w.len() == 1 && letter_sounds && alphabet.is_consonant(&token.w) {
             as_sound(token);
             return keep(token, words);
         }
         let start = push_letter_names(&token.w, language, words, |_| ());
         return begin_word(words, start);
     }
-    if letter_sounds && !leaning && lone_consonant_letter(token) {
+    if letter_sounds && !leaning && lone_consonant_letter(token, alphabet) {
         // A full word of its own, never a clitic (see letter_name)
         as_sound(token);
         return keep(token, words);
     }
-    if token.w.len() == 2 && lone_consonant_letter(token) {
+    if token.w.len() == 2 && lone_consonant_letter(token, alphabet) {
         // A digraph alone is one letter (Њ, nj): "nje", not "en je"
         let start = words.len();
         split_words(language.letter_name(&token.w), words);
@@ -472,12 +480,14 @@ pub fn rewrite_foreign(word: &mut Word) {
 /// when it is spelled. The full schwa vowel, which both kinds of voices
 /// render inside running speech (the recorded voices by their e).
 pub fn phonemize_letter_sound(word: &mut Word) {
-    let consonant = match word.w.as_slice() {
-        ['l', 'j'] => Ph::Lj,
-        ['n', 'j'] => Ph::Nj,
-        ['d', 'ž'] => Ph::Dzh,
-        [c, ..] => consonant_phone(*c),
-        [] => Ph::Sil,
+    phonemize_letter_sound_in(word, &Alphabet::SOUTH_SLAVIC);
+}
+
+/// [`phonemize_letter_sound`] with the letters of a language's alphabet.
+pub fn phonemize_letter_sound_in(word: &mut Word, alphabet: &Alphabet) {
+    let consonant = match (alphabet.consonant)(&word.w) {
+        Ph::Sil => word.w.first().map_or(Ph::Sil, |&c| (alphabet.consonant)(&[c])),
+        ph => ph,
     };
     word.add_phone(consonant, 0, false);
     word.add_phone(Ph::Ax, word.w.len().saturating_sub(1), true);

@@ -98,6 +98,13 @@ impl<D: Default> Layered<D> {
         self.languages.get(&language).into_iter().chain(std::iter::once(&self.global))
     }
 
+    /// [`layers`](Self::layers), without the one for every language unless
+    /// `shared`: the bundled dictionaries of a language that does not use the
+    /// Croatian ones.
+    pub fn layers_shared(&self, language: Language, shared: bool) -> impl Iterator<Item = &D> {
+        self.languages.get(&language).into_iter().chain(shared.then_some(&self.global))
+    }
+
     pub fn clear(&mut self) {
         self.global = D::default();
         self.languages.clear();
