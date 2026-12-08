@@ -311,6 +311,16 @@ def _configure_functions(lib):
     if hasattr(lib, "laprdus_voice_speaks"):
         lib.laprdus_voice_speaks.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
         lib.laprdus_voice_speaks.restype = ctypes.c_int
+    # Whether a language can be spelled by the sounds of its letters
+    # (2026-12-02). A library without it (none the add-on ships) is treated
+    # as one that spells every language by sound.
+    if hasattr(lib, "laprdus_language_spells_by_sound"):
+        lib.laprdus_language_spells_by_sound.argtypes = [ctypes.c_char_p]
+        lib.laprdus_language_spells_by_sound.restype = ctypes.c_int
+    # Which of the three English accents a tag means (2026-12-08)
+    if hasattr(lib, "laprdus_resolve_language"):
+        lib.laprdus_resolve_language.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p]
+        lib.laprdus_resolve_language.restype = ctypes.c_char_p
 
     # Language selection
     lib.laprdus_get_language_count.argtypes = []
@@ -617,6 +627,46 @@ def voice_speaks(voice_id, language):
     if not hasattr(lib, "laprdus_voice_speaks"):
         return True
     return lib.laprdus_voice_speaks(_utf8(voice_id), _utf8(language)) == 1
+
+
+def language_spells_by_sound(language):
+    """Whether the engine can spell a language ("hr", "pl" ...) by the sounds
+    of its letters: only a language spelled phonemically (Croatian, Serbian,
+    Bosnian, Slovenian). Polish is spelled by the letter names whatever the
+    spelling mode says (the maintainer's rule of 2026-12-02)."""
+    lib = _load_library()
+    if not hasattr(lib, "laprdus_language_spells_by_sound"):
+        return True
+    return lib.laprdus_language_spells_by_sound(_utf8(language)) == 1
+
+
+def resolve_language(tag, chosen_english=None, system_region=None):
+    """The code of the language a tag means ("en-GB" for "en_GB", "hr-HR" for
+    "hr"), or None for one the engine does not speak. English is three
+    languages here, its reference accents: English with a region is the
+    accent of that region, or the one nearest to it, and English alone ("en")
+    is `chosen_english`, the English the user chose in the settings, else the
+    accent of `system_region` ("US", "GB", "AU"), else American
+    (laprdus_resolve_language)."""
+    lib = _load_library()
+    if not hasattr(lib, "laprdus_resolve_language"):
+        return None
+    return _decode_str(lib.laprdus_resolve_language(_utf8(tag), _utf8(chosen_english), _utf8(system_region)))
+
+
+def system_region():
+    """The region of the user's regional format in Windows ("GB" of "en-GB"),
+    which says how the user writes a date; None where Windows does not say."""
+    try:
+        name = ctypes.create_unicode_buffer(85)
+        if not ctypes.windll.kernel32.GetUserDefaultLocaleName(name, 85):
+            return None
+        for part in name.value.replace("_", "-").split("-")[1:]:
+            if len(part) == 2 and part.isalpha():
+                return part.upper()
+    except Exception:
+        pass
+    return None
 
 
 def get_default_voice():

@@ -408,6 +408,15 @@ fn a_telephone_number_is_said_figure_by_figure_in_its_groups() {
         ("dial 999", "dial nine nine nine", "dial nine nine nine"),
         ("call 101", "call one zero one", "call one oh one"),
     ]);
+    // The plus as the word a screen reader writes for it
+    check(&[
+        (
+            "plus 44 20 7946 0958",
+            "plus four four| two zero| seven nine four six| zero nine five eight",
+            "plus double four| two oh| seven nine four six| oh nine five eight",
+        ),
+        ("two plus 2 is 4", "two plus two is four", "two plus two is four"),
+    ]);
     assert_eq!(said("call 000", AU), "call triple zero");
     assert_eq!(said("call 000", US), "call zero zero zero");
 
@@ -459,4 +468,27 @@ fn what_is_no_telephone_number_stays_a_number() {
             "five hundred and fifty five one thousand two hundred and thirty four items",
         ),
     ]);
+}
+
+/// English text that came through NVDA: where the screen reader has neither
+/// named nor dropped a symbol, the text that reaches the engine is read as
+/// the written one is (`tests/nvda/english_text.tsv`, whose third column the
+/// add-on's test checks).
+#[test]
+fn text_that_came_through_a_screen_reader_is_read_as_written() {
+    let table = include_str!("../../../../../tests/nvda/english_text.tsv");
+    let mut same = 0;
+    for line in table.lines().filter(|line| !line.is_empty() && !line.starts_with('#')) {
+        let fields: Vec<&str> = line.split('\t').collect();
+        let [level, written, reaches, verdict] = fields[..] else { panic!("{line}") };
+        if verdict != "same" {
+            assert_eq!(verdict, "differs", "{line}");
+            continue;
+        }
+        same += 1;
+        for accent in [US, GB, AU] {
+            assert_eq!(said(reaches, accent), said(written, accent), "{accent:?}, level {level}: {written}");
+        }
+    }
+    assert!(same >= 25, "{same}");
 }

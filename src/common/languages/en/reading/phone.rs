@@ -20,6 +20,11 @@
 //!
 //! An extension after the number is said as one: ext. 123, x123.
 //!
+//! The plus may come as the word: a screen reader that names symbols writes
+//! "plus 44 20 7946 0958" for +44 20 7946 0958 before the text gets here
+//! (NVDA's English table from the level "some" up), and the add-on's speech
+//! filter writes the same where NVDA would drop the sign.
+//!
 //! How the figures are said:
 //!
 //! - British: 0 is "oh" and two equal figures are "double" ("British people
@@ -98,8 +103,17 @@ fn extension_at(chars: &[char], i: usize) -> Option<(usize, usize)> {
 /// A telephone number at `i`, where a word begins: where it ends and its
 /// words.
 pub(super) fn at(chars: &[char], i: usize, accent: Accent) -> Option<(usize, String)> {
-    let plus = chars.get(i) == Some(&'+');
-    let mut j = if plus { i + 1 } else { i };
+    let sign = chars.get(i) == Some(&'+');
+    // The word a screen reader wrote for the sign
+    let word = !sign
+        && chars[i..].starts_with(&['p', 'l', 'u', 's', ' '])
+        && chars.get(i + 5).is_some_and(char::is_ascii_digit);
+    let plus = sign || word;
+    let mut j = match (sign, word) {
+        (true, _) => i + 1,
+        (_, true) => i + 5,
+        _ => i,
+    };
     let mut groups: Vec<String> = Vec::new();
     let mut separators: Vec<char> = Vec::new();
     let mut parenthesis = false;
@@ -163,7 +177,10 @@ pub(super) fn at(chars: &[char], i: usize, accent: Accent) -> Option<(usize, Str
     }
     // The short numbers figure by figure, without "double": "999, which is
     // always nine nine nine" ("English numerals"). The Australian emergency
-    // number has a name of its own, Triple Zero.
+    // number has a name of its own: "Triple Zero (000) is the primary
+    // emergency telephone number for Australia", and its recorded greeting
+    // says "You have dialled emergency Triple Zero" ("000 (emergency
+    // telephone number)", Wikipedia, read 2026-12-08).
     if groups.len() == 1 && SHORT_NUMBERS.contains(&first) && !plus {
         let words = match (first, accent) {
             ("000", Accent::Au) => "triple zero".to_string(),

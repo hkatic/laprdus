@@ -47,10 +47,11 @@ def _speakModule():
     return None
 
 
-def _speechContext(speaks, level=None):
+def _speechContext(speaks, level=None, english=None):
     """NVDA's settings for _speechFilter.filter_sequence() and filter_text(),
     read for one sequence or text; `level` is the punctuation level NVDA
-    processes the text at, when it is known (else the user's)."""
+    processes the text at, when it is known (else the user's); `english`
+    tells which text Laprdus speaks in English (laprdus_english())."""
     import config
     import speech
     conf = config.conf["speech"]
@@ -81,6 +82,7 @@ def _speechContext(speaks, level=None):
         keeps_period=keepsPeriod,
         speaks=speaks,
         lang_change=LangChangeCommand,
+        english=english,
     )
 
 
@@ -127,10 +129,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         sequence is left as it is."""
         try:
             import synthDriverHandler
-            speaks = _speechFilter.laprdus_speaker(synthDriverHandler.getSynth())
+            synth = synthDriverHandler.getSynth()
+            speaks = _speechFilter.laprdus_speaker(synth)
             if speaks is None:
                 return speechSequence
-            return _speechFilter.filter_sequence(speechSequence, _speechContext(speaks))
+            english = _speechFilter.laprdus_english(synth)
+            return _speechFilter.filter_sequence(speechSequence, _speechContext(speaks, english=english))
         except Exception:
             log.debugWarning("Laprdus: the speech filter failed", exc_info=True)
             return speechSequence
@@ -145,10 +149,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             return text
         try:
             import synthDriverHandler
-            speaks = _speechFilter.laprdus_speaker(synthDriverHandler.getSynth())
+            synth = synthDriverHandler.getSynth()
+            speaks = _speechFilter.laprdus_speaker(synth)
             if speaks is None:
                 return text
-            return _speechFilter.filter_text(text, locale or "", _speechContext(speaks, symbolLevel))
+            english = _speechFilter.laprdus_english(synth)
+            return _speechFilter.filter_text(text, locale or "", _speechContext(speaks, symbolLevel, english))
         except Exception:
             log.debugWarning("Laprdus: the speech filter failed", exc_info=True)
             return text
