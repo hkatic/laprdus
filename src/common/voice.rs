@@ -66,6 +66,12 @@ pub enum Synthesis {
     Formant(&'static FormantVoice),
 }
 
+/// The languages of the singing presets. A new language is not added by
+/// itself: whether the presets sing it is the maintainer's decision (Spanish
+/// has none, December 2026).
+pub static PRESET_LANGUAGES: [Language; 4] =
+    [Language::Croatian, Language::Serbian, Language::Bosnian, Language::Slovenian];
+
 /// One voice of the engine.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Voice {
@@ -152,13 +158,14 @@ impl Voice {
         }
     }
 
-    /// A singing preset of this formant voice: every language, one name.
+    /// A singing preset of this formant voice: the languages of
+    /// [`PRESET_LANGUAGES`], one name.
     pub const fn preset(&self, speaker: &'static FormantVoice, name: &'static str) -> Self {
         Self {
             id: speaker.id,
             display_name: name,
             names: None,
-            languages: None,
+            languages: Some(&PRESET_LANGUAGES),
             base_voice_id: Some(self.id),
             synthesis: Synthesis::Formant(speaker),
             ..*self
@@ -332,9 +339,9 @@ mod tests {
             assert_eq!(voice.name_in(voice.language), Some(voice.display_name), "{}", voice.id);
             assert!(voice.speaks(voice.language), "{}", voice.id);
         }
-        // The singing presets speak every language under one name.
+        // The singing presets speak their four languages under one name.
         let klapa = find("dalmacija_klapa").unwrap();
-        assert!(Language::ALL.iter().all(|&language| klapa.name_in(language) == Some("Dalmacija Klapa")));
+        assert!(PRESET_LANGUAGES.iter().all(|&language| klapa.name_in(language) == Some("Dalmacija Klapa")));
         assert_eq!(find("trubac").unwrap().name_in(Croatian), Some("Trubač - Kreće se lađa francuska"));
     }
 

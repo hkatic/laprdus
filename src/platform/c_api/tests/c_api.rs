@@ -874,6 +874,23 @@ fn spelling_mode_works_with_formant_voices() {
     }
 }
 
+/// Polish is spelled by the names of its letters in both spelling modes, so
+/// the settings screens ask which languages may be spelled by their sounds
+#[test]
+fn only_a_phonemic_spelling_is_spelled_by_sounds() {
+    let spells_by_sound = |tag: Option<&str>| {
+        let tag = tag.map(c);
+        // SAFETY: a C string or NULL.
+        unsafe { laprdus_language_spells_by_sound(tag.as_ref().map_or(null(), |tag| tag.as_ptr())) }
+    };
+    for tag in ["hr", "sr-Latn-RS", "bs_BA", "sl", "Slovenian"] {
+        assert_eq!(spells_by_sound(Some(tag)), 1, "{tag}");
+    }
+    for tag in [None, Some(""), Some("klingon")] {
+        assert_eq!(spells_by_sound(tag), LAPRDUS_ERROR_INVALID_PARAMETER, "{tag:?}");
+    }
+}
+
 /// A host may leave the final silence of spelled text out and get its length
 #[test]
 fn spelled_text_may_leave_its_final_pause_to_the_host() {

@@ -19,8 +19,8 @@ Decisions (the maintainer's, 2026-12-08):
 
 In order:
 
-1. [ ] The baseline: the library of 4fc253b and its renderings of hr, sr, bs and sl, kept outside the repository; every later commit that touches shared code is compared with it (`golden.py render`, `diff`).
-2. [ ] The hooks, in seven commits: the golden tool; the numerals; the alphabet and the letters; the dictionary layers; the rules and the engine; the realization; the voices, the token numbers and the letter-sounds switch.
+1. [x] The baseline: the library of 4fc253b and its renderings of hr, sr, bs and sl, kept outside the repository; every later commit that touches shared code is compared with it (`golden.py render`, `diff`). 68,863 renderings; `lang-wip`'s own library renders all of them as 4fc253b does (1e96173).
+2. [x] The hooks, in five commits, each with no rendering of hr, sr, bs or sl changed: the golden tool (1e96173); the numerals (c47bdb2); the alphabet and the letters, the dictionary layers, the rules and the engine, which do not compile apart (ea52ba3); the realization (6f57cd9); the singing presets' languages, the fixed token numbers and the question whether a language is spelled by sounds, in the engine, the C API and the JNI library (this commit). The settings screens hide the switch with item 5, where each platform gets English. Left on `lang-wip`: every test that names Polish or Spanish, and the Polish parts of the builder and of the intonation model.
 3. [ ] English from text to phones for a first set of words, in three accents.
 4. [ ] The three languages in the registry, the names, the first audio.
 5. [ ] Every platform lists, selects, keeps and resolves the three locales.

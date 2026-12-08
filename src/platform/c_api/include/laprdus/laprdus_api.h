@@ -557,6 +557,17 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_set_language(
  */
 LAPRDUS_API const char* LAPRDUS_CALL laprdus_get_language(LaprdusHandle handle);
 
+/**
+ * Whether the letters of a language may be spelled by their sounds: 1 for
+ * Croatian, Serbian, Bosnian and Slovenian, whose spelling is phonemic; 0 for
+ * Polish, which is spelled by the names of its letters in both spelling modes.
+ * A settings screen hides its "letters by their sounds" switch while such a
+ * language is the one chosen. Needs no handle.
+ * @param language A language tag or name, as laprdus_set_language() takes it.
+ * @return 1 or 0, or LAPRDUS_ERROR_INVALID_PARAMETER for NULL or an unknown tag.
+ */
+LAPRDUS_API int LAPRDUS_CALL laprdus_language_spells_by_sound(const char* language);
+
 // =============================================================================
 // Synthesis Functions
 // =============================================================================
@@ -1180,10 +1191,12 @@ typedef enum {
 } LaprdusSpellingMode;
 
 /**
- * Choose whether spelled letters are read by their names (the default) or
- * by their sounds. Letter names follow the language spoken. The
+ * Choose whether spelled letters are read by their sounds (the default) or
+ * by their names. Letter names follow the language spoken. The
  * foreign letters q, w, x and y, digits, punctuation and symbols are read by
- * name in both modes.
+ * name in both modes, and so is every letter of a language whose spelling is
+ * not phonemic (Polish: see laprdus_language_spells_by_sound()); the mode set
+ * here is kept for the other languages.
  * @param handle Engine handle.
  * @param mode Spelling mode.
  * @return LAPRDUS_OK on success, error code on failure.
