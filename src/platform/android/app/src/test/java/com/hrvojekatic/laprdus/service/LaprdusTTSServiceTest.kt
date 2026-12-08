@@ -20,6 +20,12 @@ class LaprdusTTSServiceTest {
     /** Croatian, Serbian and Bosnian: the languages of the recorded voices. */
     private fun recorded(name: String) = mapOf("hr" to name, "sr" to name, "bs" to name)
 
+    /** A singing preset's languages: every one but English. */
+    private fun singing(name: String) = recorded(name) + mapOf("sl" to name)
+
+    /** The three accents of English, where a voice has one name. */
+    private fun english(name: String) = mapOf("en_us" to name, "en_gb" to name, "en_au" to name)
+
     /**
      * The registry's 17 voices, as the engine reports them, with their names
      * in the languages they speak (2026-12-01).
@@ -30,21 +36,21 @@ class LaprdusTTSServiceTest {
         VoiceInfo("baba", "Baba", "hr-HR", "Female", "Senior", 1.2f, "josip", false, recorded("Baba")),
         VoiceInfo("djedo", "\u0110edo", "sr-RS", "Male", "Senior", 0.75f, "josip", false, recorded("\u0110edo")),
         VoiceInfo("zvonko", "Zvonko", "hr-HR", "Male", "Adult", 1.0f, null, true,
-            mapOf("hr" to "Zvonko", "sr" to "Milorad", "bs" to "Senad", "sl" to "Bo\u0161tjan")),
+            mapOf("hr" to "Zvonko", "sr" to "Milorad", "bs" to "Senad", "sl" to "Bo\u0161tjan") + english("Michael")),
         VoiceInfo("stojan", "Stojan", "sr-RS", "Male", "Adult", 1.0f, null, true,
-            mapOf("hr" to "Kre\u0161imir", "sr" to "Stojan", "bs" to "Enes", "sl" to "Matja\u017e")),
+            mapOf("hr" to "Kre\u0161imir", "sr" to "Stojan", "bs" to "Enes", "sl" to "Matja\u017e") + english("John")),
         VoiceInfo("mirsad", "Mirsad", "bs-BA", "Male", "Adult", 1.0f, null, true,
-            mapOf("hr" to "Ante", "sr" to "Aleksandar", "bs" to "Mirsad", "sl" to "Jernej")),
-        VoiceInfo("orguljas", "Orgulja\u0161 - Vila Velebita", "hr-HR", "Male", "Adult", 1.0f, "zvonko", true),
-        VoiceInfo("dalmacija_klapa", "Dalmacija Klapa", "hr-HR", "Male", "Adult", 1.0f, "zvonko", true),
-        VoiceInfo("trubac", "Truba\u010d - Kre\u0107e se la\u0111a francuska", "sr-RS", "Male", "Adult", 1.0f, "stojan", true),
-        VoiceInfo("harmonikas", "Harmonika\u0161 - Kre\u0107e se la\u0111a francuska", "sr-RS", "Male", "Adult", 1.0f, "stojan", true),
-        VoiceInfo("sevdalija", "Sevdalija - Kad ja po\u0111oh na Bemba\u0161u", "bs-BA", "Male", "Adult", 1.0f, "mirsad", true),
-        VoiceInfo("sazlija", "Sazlija - Kad ja po\u0111oh na Bemba\u0161u", "bs-BA", "Male", "Adult", 1.0f, "mirsad", true),
-        VoiceInfo("lika_velebit", "Lika Velebit", "hr-HR", "Male", "Adult", 1.0f, "zvonko", true),
-        VoiceInfo("solunac", "Solunac", "sr-RS", "Male", "Adult", 1.0f, "stojan", true),
-        VoiceInfo("sarajevo_bembasa", "Sarajevo Bemba\u0161a", "bs-BA", "Male", "Adult", 1.0f, "mirsad", true),
-        VoiceInfo("becarac", "Be\u0107arac", "hr-HR", "Male", "Adult", 1.0f, "zvonko", true)
+            mapOf("hr" to "Ante", "sr" to "Aleksandar", "bs" to "Mirsad", "sl" to "Jernej") + english("Chris")),
+        VoiceInfo("orguljas", "Orgulja\u0161 - Vila Velebita", "hr-HR", "Male", "Adult", 1.0f, "zvonko", true, singing("Orgulja\u0161 - Vila Velebita")),
+        VoiceInfo("dalmacija_klapa", "Dalmacija Klapa", "hr-HR", "Male", "Adult", 1.0f, "zvonko", true, singing("Dalmacija Klapa")),
+        VoiceInfo("trubac", "Truba\u010d - Kre\u0107e se la\u0111a francuska", "sr-RS", "Male", "Adult", 1.0f, "stojan", true, singing("Truba\u010d - Kre\u0107e se la\u0111a francuska")),
+        VoiceInfo("harmonikas", "Harmonika\u0161 - Kre\u0107e se la\u0111a francuska", "sr-RS", "Male", "Adult", 1.0f, "stojan", true, singing("Harmonika\u0161 - Kre\u0107e se la\u0111a francuska")),
+        VoiceInfo("sevdalija", "Sevdalija - Kad ja po\u0111oh na Bemba\u0161u", "bs-BA", "Male", "Adult", 1.0f, "mirsad", true, singing("Sevdalija - Kad ja po\u0111oh na Bemba\u0161u")),
+        VoiceInfo("sazlija", "Sazlija - Kad ja po\u0111oh na Bemba\u0161u", "bs-BA", "Male", "Adult", 1.0f, "mirsad", true, singing("Sazlija - Kad ja po\u0111oh na Bemba\u0161u")),
+        VoiceInfo("lika_velebit", "Lika Velebit", "hr-HR", "Male", "Adult", 1.0f, "zvonko", true, singing("Lika Velebit")),
+        VoiceInfo("solunac", "Solunac", "sr-RS", "Male", "Adult", 1.0f, "stojan", true, singing("Solunac")),
+        VoiceInfo("sarajevo_bembasa", "Sarajevo Bemba\u0161a", "bs-BA", "Male", "Adult", 1.0f, "mirsad", true, singing("Sarajevo Bemba\u0161a")),
+        VoiceInfo("becarac", "Be\u0107arac", "hr-HR", "Male", "Adult", 1.0f, "zvonko", true, singing("Be\u0107arac"))
     )
 
     // ==========================================================================
@@ -166,16 +172,28 @@ class LaprdusTTSServiceTest {
     }
 
     @Test
-    fun `English language code en is not a native language`() {
-        assertNull(Language.fromTag("en"))
+    fun `a language Laprdus does not speak is none of its languages`() {
+        assertNull(Language.fromTag("de"))
     }
 
     @Test
     fun `unknown language still reports availability so engine is never skipped`() {
         // TTS settings and screen readers probe with the device locale;
         // LANG_NOT_SUPPORTED would make them disable the engine entirely
-        val level = getLanguageSupportLevel("en", "US")
+        val level = getLanguageSupportLevel("de", "DE")
         assertEquals(TextToSpeech.LANG_AVAILABLE, level)
+    }
+
+    @Test
+    fun `English has full support in the countries of its three accents`() {
+        for (country in listOf("US", "USA", "GB", "GBR", "AU", "AUS", "gbr")) {
+            assertEquals(country, TextToSpeech.LANG_COUNTRY_AVAILABLE, getLanguageSupportLevel("eng", country))
+            assertEquals(country, TextToSpeech.LANG_COUNTRY_AVAILABLE, getLanguageSupportLevel("en", country))
+        }
+        // Another country, or none, gets an English all the same
+        assertEquals(TextToSpeech.LANG_AVAILABLE, getLanguageSupportLevel("eng", "NZL"))
+        assertEquals(TextToSpeech.LANG_AVAILABLE, getLanguageSupportLevel("eng", null))
+        assertEquals(TextToSpeech.LANG_AVAILABLE, getLanguageSupportLevel("en", ""))
     }
 
     @Test
@@ -216,8 +234,9 @@ class LaprdusTTSServiceTest {
     @Test
     fun `there is one system voice per voice and language it speaks`() {
         val names = VoiceName.all(VOICES).map { it.name }
-        // 17 voices in Croatian, Serbian and Bosnian, 13 in Slovenian
-        assertEquals(64, names.size)
+        // 17 voices in Croatian, Serbian and Bosnian, 13 in Slovenian, 3 in
+        // each of the three Englishes
+        assertEquals(73, names.size)
         assertTrue("zvonko-hr" in names)
         assertTrue("zvonko-sr" in names)
         assertTrue("zvonko-bs" in names)
@@ -227,6 +246,12 @@ class LaprdusTTSServiceTest {
         assertTrue("dalmacija_klapa-sl" in names)
         assertFalse("josip-sl" in names)
         assertFalse("djedo-sl" in names)
+        // English: Michael, John and Chris alone, in each accent
+        for (accent in listOf("en_us", "en_gb", "en_au")) {
+            assertEquals(
+                listOf("zvonko-$accent", "stojan-$accent", "mirsad-$accent"), names.filter { it.endsWith("-$accent") }
+            )
+        }
         assertEquals("no duplicates", names.size, names.toSet().size)
     }
 
@@ -241,6 +266,16 @@ class LaprdusTTSServiceTest {
         val klapa = VOICES.first { it.id == "dalmacija_klapa" }
         assertTrue(klapa.speaks("sl"))
         assertEquals("Dalmacija Klapa", klapa.nameIn("sl"))
+        // English (2026-12-08): Michael, John, Chris in every accent; no
+        // recorded voice and no singing preset
+        for (accent in Language.ENGLISH) {
+            assertEquals("Michael", VOICES.first { it.id == "zvonko" }.nameIn(accent))
+            assertEquals("John", stojan.nameIn(accent))
+            assertEquals("Chris", VOICES.first { it.id == "mirsad" }.nameIn(accent))
+            assertFalse(josip.speaks(accent))
+            assertFalse(klapa.speaks(accent))
+            assertEquals(3, VOICES.count { it.speaks(accent) })
+        }
     }
 
     @Test
@@ -248,6 +283,9 @@ class LaprdusTTSServiceTest {
         // An app may have saved josip-sl before 2026-12-01
         assertEquals(VoiceName("zvonko", "sl"), VoiceName.parse("josip-sl", VOICES))
         assertEquals(VoiceName("zvonko", "sl"), VoiceName.parse("djed-sl", VOICES))
+        // No recorded voice and no singing preset speaks English
+        assertEquals(VoiceName("zvonko", "en_gb"), VoiceName.parse("josip-en_gb", VOICES))
+        assertEquals(VoiceName("zvonko", "en_us"), VoiceName.parse("dalmacija_klapa-en_us", VOICES))
     }
 
     @Test
@@ -256,6 +294,11 @@ class LaprdusTTSServiceTest {
         assertEquals(VoiceName("djedo", "sr"), VoiceName.parse("djedo-sr", VOICES))
         assertEquals(VoiceName("lika_velebit", "bs"), VoiceName.parse("lika_velebit-bs", VOICES))
         assertEquals(VoiceName("josip", "bs"), VoiceName.parse("josip-bs", VOICES))
+        // A voice of English is named with its accent: the id ends at the last hyphen
+        assertEquals(VoiceName("stojan", "en_gb"), VoiceName.parse("stojan-en_gb", VOICES))
+        assertEquals(VoiceName("mirsad", "en_au"), VoiceName.parse("mirsad-en_au", VOICES))
+        assertEquals("zvonko-en_us", VoiceName("zvonko", "en_us").name)
+        for (name in VoiceName.all(VOICES)) assertEquals(name, VoiceName.parse(name.name, VOICES))
         assertEquals("zvonko-sr", VoiceName("zvonko", "sr").name)
     }
 
@@ -301,13 +344,34 @@ class LaprdusTTSServiceTest {
         assertEquals("zvonko-sl", selection.defaultVoiceNameFor("slv"))
         // An unsupported system locale must not turn the saved Slovenian
         // fallback into a Croatian voice when Android initializes a client.
-        assertEquals("zvonko-sl", selection.defaultVoiceNameFor("en", "sl"))
-        assertEquals("zvonko-hr", selection.defaultVoiceNameFor("en", "hr"))
+        assertEquals("zvonko-sl", selection.defaultVoiceNameFor("de", "sl"))
+        assertEquals("zvonko-hr", selection.defaultVoiceNameFor("de", "hr"))
 
         selection.setConfiguredVoice("josip")
         assertEquals("josip-sr", selection.defaultVoiceNameFor("sr", voices = VOICES))
         // Josip does not speak Slovenian: the default voice does
         assertEquals("zvonko-sl", selection.defaultVoiceNameFor("sl", voices = VOICES))
+    }
+
+    @Test
+    fun `the default voice of English is of the accent asked for`() {
+        val selection = SpeechSelection("stojan")
+        assertEquals("stojan-en_gb", selection.defaultVoiceNameFor("eng-GBR", voices = VOICES))
+        assertEquals("stojan-en_au", selection.defaultVoiceNameFor("eng-AUS", voices = VOICES))
+        assertEquals("stojan-en_us", selection.defaultVoiceNameFor("en-US", voices = VOICES))
+        // English alone: the English of the settings, else of the device's
+        // region, else American
+        assertEquals(
+            "stojan-en_au",
+            selection.defaultVoiceNameFor("eng", "hr", VOICES, chosenEnglish = "en_au", systemRegion = "GB")
+        )
+        assertEquals(
+            "stojan-en_gb", selection.defaultVoiceNameFor("eng", "hr", VOICES, chosenEnglish = "hr", systemRegion = "GB")
+        )
+        assertEquals("stojan-en_us", selection.defaultVoiceNameFor("eng", "hr", VOICES))
+        // A recorded voice does not speak English: the default voice does
+        selection.setConfiguredVoice("baba")
+        assertEquals("zvonko-en_gb", selection.defaultVoiceNameFor("eng-GBR", voices = VOICES))
     }
 
     @Test
@@ -326,9 +390,23 @@ class LaprdusTTSServiceTest {
     @Test
     fun `loading an unspoken language keeps the current language`() {
         val selection = SpeechSelection("zvonko", "sr")
-        assertNull(selection.requestLanguage("eng"))
+        assertNull(selection.requestLanguage("deu"))
         assertEquals("sr", selection.requestedLanguage)
         assertEquals("zvonko", selection.voiceId)
+    }
+
+    @Test
+    fun `loading English takes the accent of its country and keeps the configured voice`() {
+        val selection = SpeechSelection("josip", "hr")
+        assertEquals("en_gb", selection.requestLanguage("eng-GBR"))
+        assertEquals("en_gb", selection.requestedLanguage)
+        assertEquals("josip", selection.voiceId)
+        assertEquals("en_au", selection.requestLanguage("eng-AUS", chosenEnglish = "en_us", systemRegion = "GB"))
+        // English alone: the user's English, else the device's, else American
+        assertEquals("en_gb", selection.requestLanguage("eng", chosenEnglish = "en_gb", systemRegion = "US"))
+        assertEquals("en_au", selection.requestLanguage("eng", chosenEnglish = "sl", systemRegion = "AU"))
+        assertEquals("en_us", selection.requestLanguage("eng", chosenEnglish = "sl", systemRegion = "DE"))
+        assertEquals("en_us", selection.requestLanguage("eng"))
     }
 
     @Test
@@ -352,14 +430,37 @@ class LaprdusTTSServiceTest {
     }
 
     @Test
+    fun `a request for English speaks the accent of its country`() {
+        val selection = SpeechSelection("zvonko", "hr")
+        val croatian = Locale("hr", "HR")
+        assertEquals("en_us", selection.languageFor("eng-USA", false, "hr", croatian))
+        assertEquals("en_gb", selection.languageFor("eng-GBR", false, "en_au", croatian))
+        assertEquals("en_au", selection.languageFor("eng-AUS", false, "hr", Locale.US))
+        // English alone: the English of the Language setting ...
+        assertEquals("en_gb", selection.languageFor("eng", false, "en_gb", Locale.US))
+        // ... else that of the device's region, where it is one of the three ...
+        assertEquals("en_au", selection.languageFor("eng", false, "hr", Locale("hr", "AU")))
+        assertEquals("en_gb", selection.languageFor("eng", false, "sl", Locale.UK))
+        // ... else American
+        assertEquals("en_us", selection.languageFor("eng", false, "hr", croatian))
+        // A request without a language on an English phone
+        assertEquals("en_gb", selection.languageFor(null, false, "hr", Locale.UK))
+        assertEquals("en_au", selection.languageFor("", false, "sl", Locale("en", "AU")))
+        // Forced: the setting, whatever is asked for
+        assertEquals("hr", selection.languageFor("eng-GBR", true, "hr", Locale.UK))
+        assertEquals("en_au", selection.languageFor("hrv", true, "en_au", croatian))
+        assertEquals("en_au", selection.languageFor("eng-GBR", true, "en_au", croatian))
+    }
+
+    @Test
     fun `requests without a supported locale follow the system and saved fallback`() {
         val selection = SpeechSelection("zvonko", "hr")
         // A different client's language must not leak into these requests.
         selection.requestLanguage("sr")
-        for (tag in listOf(null, "", "eng")) {
+        for (tag in listOf(null, "", "deu")) {
             assertEquals("sl", selection.languageFor(tag, false, "hr", Locale("sl", "SI")))
             assertEquals("hr", selection.languageFor(tag, false, "sl", Locale("hr", "HR")))
-            assertEquals("sl", selection.languageFor(tag, false, "sl", Locale.US))
+            assertEquals("sl", selection.languageFor(tag, false, "sl", Locale.GERMANY))
             assertEquals("sl", selection.languageFor(tag, true, "sl", Locale("hr", "HR")))
         }
         // Re-evaluate the system locale for each request, without restarting.
@@ -415,6 +516,13 @@ class LaprdusTTSServiceTest {
             }
             "sr", "srp" -> {
                 if (normalizedCountry == "rs" || normalizedCountry == "srb") {
+                    TextToSpeech.LANG_COUNTRY_AVAILABLE
+                } else {
+                    TextToSpeech.LANG_AVAILABLE
+                }
+            }
+            "en", "eng" -> {
+                if (Language.isEnglishCountry(country)) {
                     TextToSpeech.LANG_COUNTRY_AVAILABLE
                 } else {
                     TextToSpeech.LANG_AVAILABLE

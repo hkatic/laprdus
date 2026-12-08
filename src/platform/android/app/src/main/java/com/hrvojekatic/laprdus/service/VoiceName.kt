@@ -10,6 +10,10 @@ import com.hrvojekatic.laprdus.tts.VoiceInfo
  * Bosnian, 13 in Slovenian, which the recorded voices do not speak. The
  * names keep the ids (stojan-hr is Krešimir), so that what apps saved stays
  * valid.
+ *
+ * English is three languages, its accents (2026-12-08), each with Michael,
+ * John and Chris alone: `zvonko-en_us`, `stojan-en_gb`, `mirsad-en_au`, nine
+ * more names. A name says its accent: `zvonko-en` is no voice.
  */
 data class VoiceName(val voiceId: String, val language: String) {
 
@@ -36,7 +40,9 @@ data class VoiceName(val voiceId: String, val language: String) {
             if (name.isNullOrBlank()) return null
             val dash = name.lastIndexOf('-')
             if (dash > 0) {
-                val language = Language.fromTag(name.substring(dash + 1))
+                val tag = name.substring(dash + 1)
+                // English without its accent names no voice
+                val language = if (Language.isEnglishWithoutAccent(tag)) null else Language.fromTag(tag)
                 val voice = find(name.substring(0, dash), voices)
                 if (language != null && voice != null) {
                     return VoiceName(if (voice.speaks(language)) voice.id else VoiceInfo.STAND_IN_ID, language)

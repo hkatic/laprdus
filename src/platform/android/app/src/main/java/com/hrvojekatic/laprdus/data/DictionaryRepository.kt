@@ -48,11 +48,12 @@ enum class DictionaryType(val fileName: String) {
     /**
      * The file of this type for one language ("hr", "sr", "bs" or "sl"):
      * `user.json` and "sl" give `user_sl.json`. Null is the file for every
-     * language, [fileName] itself.
+     * language, [fileName] itself. English has one set of files for its
+     * three accents: "en", and "en_gb" too, give `user_en.json`.
      */
     fun fileName(language: String?): String =
         if (language == null) fileName
-        else "${fileName.substringBeforeLast('.')}_$language.${fileName.substringAfterLast('.')}"
+        else "${fileName.substringBeforeLast('.')}_${Language.dictionaryCode(language)}.${fileName.substringAfterLast('.')}"
 }
 
 /**
@@ -192,7 +193,7 @@ class DictionaryRepository internal constructor(
     suspend fun loadDictionary(type: DictionaryType, language: String? = null): Result<List<DictionaryEntry>> =
         withContext(Dispatchers.IO) {
             mutex.withLock {
-                if (language != null && !Language.isValid(language)) {
+                if (language != null && language !in Language.DICTIONARIES) {
                     return@withLock Result.failure(IllegalArgumentException("Unknown language: $language"))
                 }
                 currentType = type

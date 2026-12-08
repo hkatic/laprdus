@@ -22,6 +22,11 @@
     <string name="language_serbian">Srpski</string>
     <string name="language_bosnian">Bosanski</string>
     <string name="language_slovenian">Slovenački</string>
+    <!-- English is three languages, its accents; the dictionaries are one set for the three -->
+    <string name="language_english">Engleski</string>
+    <string name="language_english_us">Engleski (SAD)</string>
+    <string name="language_english_gb">Engleski (Ujedinjeno Kraljevstvo)</string>
+    <string name="language_english_au">Engleski (Australija)</string>
 
     <!-- Voice attributes -->
     <string name="gender_male">Muški</string>

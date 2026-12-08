@@ -303,14 +303,20 @@ class DictionaryRepositoryTest {
         assertEquals("spelling_hr.json", DictionaryType.SPELLING.fileName("hr"))
         assertEquals("emoji_sr.json", DictionaryType.EMOJI.fileName("sr"))
         assertEquals("accents_bs.json", DictionaryType.ACCENTS.fileName("bs"))
+        // English: one set of files for its three accents
+        assertEquals("user_en.json", DictionaryType.MAIN.fileName("en"))
+        assertEquals("accents_en.json", DictionaryType.ACCENTS.fileName("en_gb"))
+        assertEquals(setOf("emoji_en.json"), Language.ENGLISH.map { DictionaryType.EMOJI.fileName(it) }.toSet())
     }
 
     @Test
     fun `every type and language has a file of its own`() {
         val names = DictionaryType.entries.flatMap { type ->
-            (listOf<String?>(null) + Language.ALL).map { type.fileName(it) }
+            (listOf<String?>(null) + Language.DICTIONARIES).map { type.fileName(it) }
         }
-        assertEquals(20, names.size)
+        // Four types, for every language and each of the five with files of
+        // their own (English once)
+        assertEquals(24, names.size)
         assertEquals(names.size, names.toSet().size)
     }
 

@@ -67,6 +67,12 @@ data class SettingsUiState(
     val spellingSpeed: Int = SettingsRepository.DEFAULT_SPELLING_SPEED,
     /** True when letters are spelled by their sounds (the default) instead of their names. */
     val letterSounds: Boolean = SettingsRepository.DEFAULT_SPELLING_MODE == SettingsRepository.SPELLING_MODE_SOUNDS,
+    /**
+     * The languages the engine spells by the letter names whatever
+     * [letterSounds] says (Polish; `LaprdusTTS.languageSpellsBySound`): the
+     * switch is not shown while one of them is spoken.
+     */
+    val lettersByNameLanguages: Set<String> = emptySet(),
     // Dictionary settings
     val userDictionariesEnabled: Boolean = SettingsRepository.DEFAULT_USER_DICTIONARIES_ENABLED,
     val error: String? = null,
@@ -194,6 +200,9 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val voices = withContext(Dispatchers.Default) { tts.getAllVoices() }
+                val byName = withContext(Dispatchers.Default) {
+                    Language.ALL.filterNot { LaprdusTTS.languageSpellsBySound(it) }.toSet()
+                }
                 var wpmVoice: String? = null
                 var wpm = 0f
                 settings.allSettings.distinctUntilChanged().collect { saved ->
@@ -205,6 +214,7 @@ class SettingsViewModel @Inject constructor(
                         state.copy(
                             isLoading = false,
                             availableVoices = voices,
+                            lettersByNameLanguages = byName,
                             selectedVoiceId = saved.defaultVoice,
                             language = saved.language,
                             speed = saved.speed,

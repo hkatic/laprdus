@@ -151,12 +151,17 @@ class SettingsRepositoryTest {
         assertEquals("bs", repository.language.first())
         repository.setLanguage("hrv")
         assertEquals("hr", repository.language.first())
+        // English is saved as its accent
+        repository.setLanguage("en_gb")
+        assertEquals("en_gb", repository.language.first())
+        repository.setLanguage("en-AU")
+        assertEquals("en_au", repository.language.first())
     }
 
     @Test
     fun `setLanguage ignores a language Laprdus does not speak`() = runTest {
         repository.setLanguage("sr")
-        repository.setLanguage("en")
+        repository.setLanguage("de")
         repository.setLanguage("")
         assertEquals("sr", repository.language.first())
     }

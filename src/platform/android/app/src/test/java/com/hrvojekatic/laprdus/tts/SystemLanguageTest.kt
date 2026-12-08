@@ -31,8 +31,12 @@ class SystemLanguageTest {
             // A running process must see a changed system language too.
             setSystemLocales(Locale("bs", "BA"))
             assertEquals("bs", Language.deviceLanguage(SystemLanguage.locale(context)))
-            setSystemLocales(Locale.US)
+            setSystemLocales(Locale.GERMANY)
             assertEquals("sl", Language.effective(false, "sl", SystemLanguage.locale(context)))
+            // An English system speaks the English of its region
+            setSystemLocales(Locale.UK)
+            assertEquals("en_gb", Language.deviceLanguage(SystemLanguage.locale(context)))
+            assertEquals("en_gb", Language.effective(false, "sl", SystemLanguage.locale(context)))
         } finally {
             @Suppress("DEPRECATION")
             system.updateConfiguration(original, system.displayMetrics)

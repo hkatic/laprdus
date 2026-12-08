@@ -827,8 +827,9 @@ class SettingsRepository internal constructor(
     }
 
     /**
-     * Flow of the spelling mode: [SPELLING_MODE_NAMES] (default) reads
-     * letters by their names, [SPELLING_MODE_SOUNDS] by their sounds.
+     * Flow of the spelling mode: [SPELLING_MODE_SOUNDS] (the default) reads
+     * letters by their sounds, [SPELLING_MODE_NAMES] by their names. Polish
+     * is read by the names either way (`LaprdusTTS.languageSpellsBySound`).
      */
     val spellingMode: Flow<String> = prefs
         .map { preferences ->

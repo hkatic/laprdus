@@ -173,7 +173,7 @@ class LaprdusTTSServiceInstrumentedTest {
             // Tags are accepted; unknown languages are refused and change nothing
             assertTrue(tts.setLanguage("bs-BA"))
             assertEquals("bs", tts.spokenLanguage)
-            assertFalse(tts.setLanguage("en"))
+            assertFalse(tts.setLanguage("de"))
             assertEquals("bs", tts.spokenLanguage)
 
             // Serbian and Croatian number words differ: 200 is "dvjesto" / "dvesta"
