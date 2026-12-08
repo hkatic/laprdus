@@ -3366,6 +3366,118 @@ fn slovenian_names_its_emoji_from_emoji_sl_json() {
     assert!(speaker.say("\u{1F600}") == bare.say("režeči obraz"));
 }
 
+#[test]
+fn english_spells_by_the_names_of_each_accent() {
+    // A spelled character is the name it has in the accent, said as a word:
+    // every letter in both cases, the digits, the signs. English has no
+    // letter sounds, so both spelling modes give the same audio. The Croatian
+    // spelling dictionary is loaded and must not be heard.
+    let mut checks = Failures::new();
+    let spelling = dictionary_or("LAPRDUS_SPELLING", "spelling.json");
+    const LETTERS: [&str; 26] = [
+        "ay",
+        "bee",
+        "see",
+        "dee",
+        "ee",
+        "eff",
+        "gee",
+        "aitch",
+        "eye",
+        "jay",
+        "kay",
+        "el",
+        "em",
+        "en",
+        "oh",
+        "pee",
+        "cue",
+        "are",
+        "ess",
+        "tee",
+        "you",
+        "vee",
+        "double you",
+        "ex",
+        "why",
+        "zee",
+    ];
+    // A spelled character ends in its pause: the sound alone is compared
+    let sound = |audio: &[i16]| audio.iter().rposition(|&x| x.unsigned_abs() > 50).map_or(0, |last| last + 1);
+    for code in ENGLISH {
+        let (mut speaker, mut bare) = (english_speaker(code, 1.0), english_speaker(code, 1.0));
+        assert!(speaker.load_spelling_dictionary_file(&spelling));
+        let american = code == "en-US";
+        for (index, word) in LETTERS.iter().enumerate() {
+            let small = char::from(b'a' + index as u8).to_string();
+            let word = if small == "z" && !american { "zed" } else { word };
+            let spelled = speaker.spell(&small);
+            checks.check(!spelled.is_empty(), || format!("{code}: {small} is silent"));
+            checks.check(spelled == speaker.spell(&small.to_uppercase()), || {
+                format!("{code}: {small} and its capital differ")
+            });
+            speaker.set_spelling_mode(SpellingMode::LetterNames);
+            checks.check(spelled == speaker.spell(&small), || format!("{code}: {small} differs by the spelling mode"));
+            speaker.set_spelling_mode(SpellingMode::LetterSounds);
+            // The name is a word of the lexicon in all but a few cases; where
+            // it is, the letter sounds like the word spoken alone
+            if !matches!(small.as_str(), "a" | "h" | "o" | "w") {
+                let (spelled, said) = (sound(&spelled), sound(&bare.say(word)));
+                let alike = spelled.abs_diff(said) * 5 < spelled;
+                checks.check(alike, || format!("{code}: {small} is not as long as \"{word}\" ({spelled}, {said})"));
+            }
+        }
+        for (sign, us, other) in [
+            (".", "period", "full stop"),
+            ("!", "exclamation point", "exclamation mark"),
+            ("#", "number sign", "hash"),
+            ("(", "left parenthesis", "left bracket"),
+            ("@", "at", "at"),
+            ("7", "seven", "seven"),
+            (" ", "space", "space"),
+        ] {
+            let word = if american { us } else { other };
+            let (spelled, said) = (sound(&speaker.spell(sign)), sound(&bare.say(word)));
+            let alike = spelled.abs_diff(said) * 5 < spelled.max(1);
+            checks.check(alike, || format!("{code}: {sign:?} is not as long as \"{word}\" ({spelled}, {said})"));
+        }
+    }
+    // zee and zed
+    let (mut us, mut gb, mut au) =
+        (english_speaker("en-US", 1.0), english_speaker("en-GB", 1.0), english_speaker("en-AU", 1.0));
+    checks.check(us.spell("z") != gb.spell("z") && us.spell("z") != au.spell("z"), || {
+        "z is the same in every accent".to_owned()
+    });
+    checks.finish();
+}
+
+#[test]
+fn english_names_its_emoji_from_emoji_en_json_each_accent_by_its_own_names() {
+    // The names of the Unicode CLDR for en, en_001, en_GB and en_AU
+    // (`tools/english/emoji.py`); the Croatian names are never used
+    let path = dictionary_or("LAPRDUS_EMOJI", "emoji.json");
+    let (mut speaker, mut bare) = (Speaker::empty(), Speaker::empty());
+    assert!(speaker.load_emoji_dictionary_file(&path));
+    speaker.set_emoji_enabled(true);
+    for (code, face, vegetable, vehicle) in [
+        ("en-US", "grinning face", "eggplant", "pickup truck"),
+        ("en-GB", "grinning face", "aubergine", "pickup truck"),
+        ("en-AU", "grinning face", "aubergine", "ute"),
+    ] {
+        assert!(speaker.set_language(code) && bare.set_language(code), "{code}");
+        assert!(speaker.say("\u{1F600}") == bare.say(face), "{code}: the face");
+        assert!(
+            speaker.say("An \u{1F346} and a \u{1F6FB}.") == bare.say(&format!("An {vegetable} and a {vehicle}.")),
+            "{code}"
+        );
+    }
+    // The user's entry wins
+    assert!(
+        speaker.append_emoji_dictionary("{ \"entries\": [ { \"grapheme\": \"\u{1F600}\", \"phoneme\": \"smile\" } ] }")
+    );
+    assert!(speaker.say("\u{1F600}") == bare.say("smile"));
+}
+
 /// Bundled OK and NLO replacements are case insensitive whole words
 #[test]
 fn bundled_ok_and_nlo_replacements_are_case_insensitive_whole_words() {

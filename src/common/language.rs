@@ -80,6 +80,17 @@ impl Language {
         &self.code()[..2]
     }
 
+    /// The languages a dictionary entry's tag is for (`"languages": ["en",
+    /// "sl"]`): every language of a dictionary code ("en" is the three
+    /// English accents), else the one [`parse`](Self::parse) finds ("en-GB",
+    /// "Slovenian"); none for a tag that names no language.
+    pub fn tagged(tag: &str) -> impl Iterator<Item = Self> {
+        let code = tag.trim().to_ascii_lowercase();
+        let shared: Vec<Self> = Self::ALL.into_iter().filter(|language| language.dictionary_code() == code).collect();
+        let one = if shared.is_empty() { Self::parse(tag) } else { None };
+        shared.into_iter().chain(one)
+    }
+
     /// Whether the language is English in one of its accents.
     pub fn is_english(self) -> bool {
         matches!(self, Self::EnglishUs | Self::EnglishGb | Self::EnglishAu)
@@ -347,6 +358,12 @@ mod tests {
         let codes = Language::ENGLISH.map(|language| (language.code(), language.short_code(), language.lcid()));
         assert_eq!(codes, [("en-US", "en_us", 0x0409), ("en-GB", "en_gb", 0x0809), ("en-AU", "en_au", 0x0C09)]);
         assert!(Language::ENGLISH.iter().all(|language| language.dictionary_code() == "en" && language.is_english()));
+        // A dictionary entry's tag: "en" is every accent, a region one
+        assert_eq!(Language::tagged("en").collect::<Vec<_>>(), Language::ENGLISH.to_vec());
+        assert_eq!(Language::tagged("en-GB").collect::<Vec<_>>(), [Language::EnglishGb]);
+        assert_eq!(Language::tagged("SL").collect::<Vec<_>>(), [Language::Slovenian]);
+        assert_eq!(Language::tagged("Croatian").collect::<Vec<_>>(), [Language::Croatian]);
+        assert_eq!(Language::tagged("xx").count(), 0);
         assert_eq!(Language::ALL[..4], [Croatian, Serbian, Bosnian, Slovenian]);
         // Every language is found again by each of its codes and names.
         for language in Language::ALL {

@@ -174,7 +174,7 @@ else
 fi
 
 # Test dictionaries
-for DICTIONARY in internal.json spelling.json emoji.json emoji_sl.json; do
+for DICTIONARY in internal.json spelling.json emoji.json emoji_sl.json emoji_en.json; do
     if [ -f "${DATA_DIR}/${DICTIONARY}" ]; then
         pass "Dictionary ${DICTIONARY} exists"
     else
