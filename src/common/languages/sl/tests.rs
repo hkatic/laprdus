@@ -1512,7 +1512,7 @@ fn a_short_pause_inside_a_clause_splits_it_into_parts() {
     let time = sl.process(&chars("dvanajst \u{FDD0} enaindvajset"), Punctuation::Period, true);
     assert_eq!(breaks(&time), [1]);
     assert_eq!(split_at_breaks(&time).len(), 2);
-    assert!(split_at_breaks(&time)[1].slovenian);
+    assert!(split_at_breaks(&time)[1].accent_weak_words);
 }
 
 /// A listener's report of 2026-11-18: Minimiraj is stressed on its third

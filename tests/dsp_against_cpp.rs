@@ -82,7 +82,7 @@ fn utterance(flags: &str, phones: &str) -> Utterance {
         syllable_count: flags[1],
         focus_word: flags[2],
         isolated_sound: flags[3] == 1,
-        slovenian: flags[4] == 1,
+        accent_weak_words: flags[4] == 1,
         ..Utterance::default()
     }
 }

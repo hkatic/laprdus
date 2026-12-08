@@ -93,7 +93,7 @@ pub fn letter_sound(letter: &[char]) -> Utterance {
 /// One clause of Slovenian text to phones. `user` has the user's accent
 /// entries for Slovenian, which win over the built-in lexicon.
 pub fn process(marked_text: &[char], punct: Punctuation, letter_sounds: bool, user: Option<&Lexicon>) -> Utterance {
-    let mut utt = Utterance { slovenian: true, ..Utterance::default() };
+    let mut utt = Utterance { accent_weak_words: true, ..Utterance::default() };
     // The engine's marks: a clause opening with da, naj, kako ... follows; the
     // sentence ends in a question mark or an exclamation mark; the clause is
     // an address (Pero, kje si?)

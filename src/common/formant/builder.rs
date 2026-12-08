@@ -7,6 +7,7 @@
 
 use super::klatt::{FRAME_MS, Frame, NOISE_PEAKS};
 use super::phones::{NoiseSpec, Ph, PhClass, PhDef, Phone, needs_vowel_separation};
+use super::realization::{Part, Realization, Sound};
 use super::singing::Note;
 use super::voice::FormantVoice;
 use crate::math::pow2f;
@@ -177,6 +178,9 @@ struct Seg {
     noise: Option<NoiseSpec>,
     /// Leaves its left boundary slowly (the vowel after nj).
     slow_onset: bool,
+    /// The voicing at its end, as a share of `av` (a language with a
+    /// realization of its own; 1 elsewhere).
+    av_end: f32,
 }
 
 /// The notes one syllable is sung on, and the rest after them.
@@ -250,6 +254,8 @@ pub struct ClauseBuilder<'a> {
     ph: &'a [Phone],
     melody: Option<Melody<'a>>,
     singing: bool,
+    /// The language's own realization; `None` for the values of this file.
+    realization: Option<&'static dyn Realization>,
     tempo: f32,
     speed: f32,
     total_ms: f32,
@@ -282,6 +288,7 @@ impl<'a> ClauseBuilder<'a> {
             ph: &utt.phones,
             melody,
             singing,
+            realization: utt.realized_by.and_then(|language| crate::languages::rules(language).realization()),
             tempo,
             speed,
             total_ms: 0.0,
@@ -366,6 +373,13 @@ impl<'a> ClauseBuilder<'a> {
 
     fn assign_durations(&mut self) {
         let utt = self.utt;
+        if let Some(own) = self.realization {
+            self.dur = own.durations(utt, self.speed);
+            if self.singing {
+                self.fit_durations_to_notes();
+            }
+            return;
+        }
         let last_syl = utt.syllable_count - 1;
         let final_stretch = if utt.minor_break {
             MINOR_BREAK_STRETCH
@@ -665,6 +679,7 @@ impl<'a> ClauseBuilder<'a> {
             f0_shift: 0.0,
             noise: None,
             slow_onset: false,
+            av_end: 1.0,
         });
         self.segs.last_mut().expect("a segment was just pushed")
     }
@@ -715,9 +730,51 @@ impl<'a> ClauseBuilder<'a> {
         seg.noise = Some(noise);
     }
 
+    /// The segments of a language with a realization of its own.
+    fn add_realized(&mut self, own: &dyn Realization) {
+        let mut sounds = Vec::new();
+        for i in 0..self.ph.len() {
+            sounds.clear();
+            own.segments(self.utt, i, self.dur[i], self.speed, &mut sounds);
+            for &sound in &sounds {
+                let noise = sound.noise.then(|| self.noise_for(sound.ph));
+                let tilt = self.voice.tilt + sound.tilt;
+                let kind = match sound.part {
+                    Part::Plain => SegKind::Plain,
+                    Part::Closure => SegKind::Closure,
+                    Part::Release => SegKind::Release,
+                };
+                let Sound { has_target, abrupt, av, ah, af, burst, burst_decay, nasal, f0_shift, av_end, .. } = sound;
+                let seg = self.add_seg(sound.ph, kind, i, sound.ms);
+                let bw = [sound.b1.unwrap_or(seg.bw[0]), seg.bw[1], seg.bw[2]];
+                *seg = Seg {
+                    has_target,
+                    abrupt,
+                    av,
+                    ah,
+                    af,
+                    burst,
+                    burst_decay,
+                    tilt,
+                    nasal,
+                    f0_shift,
+                    noise,
+                    bw,
+                    av_end,
+                    ..*seg
+                };
+            }
+        }
+    }
+
     fn expand_segments(&mut self) {
         let voice = self.voice;
-        for (i, p) in self.ph.iter().enumerate() {
+        if let Some(own) = self.realization {
+            self.add_realized(own);
+        }
+        // The values of this file, for every other language.
+        let phones = if self.realization.is_some() { &[] } else { self.ph };
+        for (i, p) in phones.iter().enumerate() {
             let def = p.ph.def();
             let prev = self.phone_at(i as i32 - 1);
             let next = self.phone_at(i as i32 + 1);
@@ -1130,6 +1187,9 @@ impl<'a> ClauseBuilder<'a> {
 
     fn vowel_target(&self, seg: &Seg) -> [f32; 3] {
         let def = seg.ph.def();
+        if self.realization.is_some() {
+            return def.f.map(|f| f * self.voice.formant_scale);
+        }
         let p = self.phone_at(seg.phone);
         // Unstressed vowels are slightly centralized; BCS has no real vowel
         // reduction, so the effect is kept small.
@@ -1178,8 +1238,19 @@ impl<'a> ClauseBuilder<'a> {
             let mut seg = self.segs[i];
             let def = seg.ph.def();
             let ci = ctx[i];
-            let mut cv = match ci {
-                Some(ci) if ci != i => self.vowel_target(&self.segs[ci]),
+            // A language with a realization of its own may name another sound
+            // as the context (Spanish: the glide of "cuadro", the vowel before
+            // the g of "signo"); nothing changes for the other languages.
+            let phone = usize::try_from(seg.phone).ok().filter(|&phone| phone < self.utt.phones.len());
+            let named = self
+                .realization
+                .zip(phone)
+                .and_then(|(own, phone)| own.context(self.utt, phone))
+                .and_then(|phone| self.segs.iter().position(|other| other.phone == phone as i32));
+            let mut cv = match (named, ci) {
+                (Some(cs), _) if is_full_vowel(&self.segs[cs]) => self.vowel_target(&self.segs[cs]),
+                (Some(cs), _) => self.segs[cs].ph.def().f.map(|f| f * scale),
+                (None, Some(ci)) if ci != i => self.vowel_target(&self.segs[ci]),
                 _ => schwa,
             };
 
@@ -1220,6 +1291,13 @@ impl<'a> ClauseBuilder<'a> {
                 loc[2] = if cv[1] > 1500.0 * scale { loc[1] + 450.0 * scale } else { 2050.0 * scale };
             }
 
+            let place =
+                self.realization.and_then(|own| own.place(seg.ph, named.or(ci).map(|c| self.segs[c].ph.def().f)));
+            if let Some(place) = place {
+                loc[1] = place[0] * scale;
+                loc[2] = place[1] * scale;
+            }
+
             seg.coart = def.coart;
             if seg.has_target {
                 // Sonorants take colour from the vowels on both sides; the
@@ -1243,6 +1321,11 @@ impl<'a> ClauseBuilder<'a> {
                     let base = def.f[k] * scale;
                     let colour = if k == 0 { def.tgt_coart * 0.5 } else { def.tgt_coart };
                     seg.tgt[k] = base + colour * (mix[k] - base);
+                    // A place the language works out from the vowel already
+                    // has the vowel's colour.
+                    if k > 0 && place.is_some() {
+                        seg.tgt[k] = loc[k];
+                    }
                     if k == 0 && final_l {
                         seg.tgt[0] = FINAL_L_F1 * scale;
                     }
@@ -1324,7 +1407,12 @@ impl<'a> ClauseBuilder<'a> {
                 // 330 Hz here), and the rest follows within a few
                 // milliseconds. With F1 held low the vowel swelled over
                 // 20-30 ms and p, b, d sounded soft.
-                if k == 0 && x_dominates && x.kind == SegKind::Release && x.ph.class() == PhClass::Stop {
+                let stop_release = k == 0 && x_dominates && x.kind == SegKind::Release;
+                if let Some(own) = self.realization.filter(|_| stop_release && x.ph.class() == PhClass::Stop) {
+                    let (snap, ms) = own.opening(x.ph);
+                    v = x.anchor[0] + snap * (y.own[0] - x.anchor[0]);
+                    t_other = t_other.min(self.transition_rate(ms));
+                } else if k == 0 && x_dominates && x.kind == SegKind::Release && x.ph.class() == PhClass::Stop {
                     // After p and b the vowel snaps in, as in synthesizer B
                     // and the Klatt voice (full level within 6-8 ms).
                     let labial = matches!(x.ph, Ph::P | Ph::B);
@@ -1422,6 +1510,7 @@ impl<'a> ClauseBuilder<'a> {
         // down along the clause and drops on the last syllable of a statement.
         let last_syl = utt.syllable_count - 1;
         let falling_end = utt.kind == ClauseKind::Statement;
+        let own_levels = self.realization.map(|own| own.levels());
 
         let nsegs = self.segs.len();
         for (si, seg) in self.segs.iter().enumerate() {
@@ -1444,7 +1533,13 @@ impl<'a> ClauseBuilder<'a> {
                 // The voice bar of b, d, g weakens over the second half of the
                 // closure (by 10-15 dB in the recordings, 7 dB here), so the
                 // release stands out against it.
-                if seg.kind == SegKind::Closure && seg.av > 0.0 && seg.ph.class() == PhClass::Stop && seg.dur > 0.0 {
+                if own_levels.is_some() {
+                    av[idx] *= 1.0 + (seg.av_end - 1.0) * t / seg.dur.max(1.0);
+                } else if seg.kind == SegKind::Closure
+                    && seg.av > 0.0
+                    && seg.ph.class() == PhClass::Stop
+                    && seg.dur > 0.0
+                {
                     let fade = if seg.ph == Ph::B { 0.35 } else { 0.55 };
                     av[idx] *= 1.0 - fade * (2.0 * t / seg.dur - 1.0).clamp(0.0, 1.0);
                     if seg.ph == Ph::D {
@@ -1473,7 +1568,8 @@ impl<'a> ClauseBuilder<'a> {
                         // the transient of the stop release in front
                         let fall = f32::min(12.0, seg.dur * 0.3);
                         let remain = seg.dur - t;
-                        let attack = if t < 6.0 { AFFRICATE_ATTACK } else { 1.0 };
+                        let attack = own_levels.map_or(AFFRICATE_ATTACK, |own| own.affricate_attack);
+                        let attack = if t < 6.0 { attack } else { 1.0 };
                         seg.burst * attack * if remain < fall { remain / fall } else { 1.0 }
                     };
                 }
@@ -1482,7 +1578,16 @@ impl<'a> ClauseBuilder<'a> {
                 }
 
                 let mut gain = 1.0;
-                if !self.singing {
+                if let Some(own) = own_levels.filter(|_| !self.singing) {
+                    gain = 1.0 - own.decline * (seg.start + t) / self.total_ms.max(1.0);
+                    if falling_end && utt.syllable_count > 1 && p.is_some_and(|p| i32::from(p.syllable) == last_syl) {
+                        gain *= own.final_gain;
+                        tilt[idx] += own.final_tilt;
+                    }
+                    if last_seg && seg.av > 0.0 && seg.dur > 0.0 {
+                        gain *= 1.0 - own.final_fade * (2.0 * t / seg.dur - 1.0).max(0.0);
+                    }
+                } else if !self.singing {
                     gain = 1.0 - 0.12 * (seg.start + t) / self.total_ms.max(1.0);
                     if falling_end && utt.syllable_count > 1 && p.is_some_and(|p| i32::from(p.syllable) == last_syl) {
                         gain *= 0.84;
@@ -1504,7 +1609,7 @@ impl<'a> ClauseBuilder<'a> {
         // voice dips briefly at the join, as at a soft glottal onset. This
         // also keeps one-vowel words distinct next to /j/. No extra time is
         // added, and vowels within a word and sung legato stay joined.
-        if !self.singing {
+        if !self.singing && self.realization.is_none() {
             for pair in self.segs.windows(2) {
                 let (x, y) = (&pair[0], &pair[1]);
                 if x.kind != SegKind::Plain || y.kind != SegKind::Plain {
@@ -1829,12 +1934,19 @@ impl<'a> ClauseBuilder<'a> {
             return self.build_sung_pitch();
         }
         let count = self.frames.len();
-        let intonation = Intonation::new(self.utt, &self.collect_syllables(), self.total_ms, self.voice.pitch_range);
+        let syllables = self.collect_syllables();
+        let own = self.realization.map(|own| own.melody(self.utt, &syllables, self.total_ms, self.speed));
+        let intonation = Intonation::new(self.utt, &syllables, self.total_ms, self.voice.pitch_range);
         // The melody, and the segmental effects on pitch.
         let mut st: Vec<f32> = (0..count)
             .map(|j| {
                 let shift = usize::try_from(self.seg_of_frame[j]).map_or(0.0, |si| self.segs[si].f0_shift);
-                intonation.at(self.frame_time(j)) + shift
+                let t = self.frame_time(j);
+                shift
+                    + match &own {
+                        Some(points) => self.voice.pitch_range * on_line(points, t),
+                        None => intonation.at(t),
+                    }
             })
             .collect();
 
@@ -1850,7 +1962,8 @@ impl<'a> ClauseBuilder<'a> {
             }
             let j0 = self.lead + frame_of(seg.start);
             for j in j0..(j0 + 30).min(count as i32) {
-                st[j as usize] += 0.9 * (-((j - j0) as f32 * FRAME_MS) / 18.0).exp();
+                let rise = self.realization.map_or(0.9, |own| own.levels().voiceless_pitch);
+                st[j as usize] += rise * (-((j - j0) as f32 * FRAME_MS) / 18.0).exp();
             }
         }
 
@@ -1862,6 +1975,16 @@ impl<'a> ClauseBuilder<'a> {
         for (frame, st) in self.frames.iter_mut().zip(st) {
             frame.f0 = (base * pow2f(level * st / 12.0)).clamp(45.0, 480.0);
         }
+    }
+}
+
+/// The height at `t` of a line through points in rising time.
+fn on_line(points: &[(f32, f32)], t: f32) -> f32 {
+    let after = points.partition_point(|&(time, _)| time <= t);
+    match (after.checked_sub(1).and_then(|i| points.get(i)), points.get(after)) {
+        (Some(&(t0, st0)), Some(&(t1, st1))) => st0 + (st1 - st0) * (t - t0) / (t1 - t0).max(1.0),
+        (Some(&(_, st)), None) | (None, Some(&(_, st))) => st,
+        (None, None) => 0.0,
     }
 }
 

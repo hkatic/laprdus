@@ -113,7 +113,7 @@ fn awkward_clauses_do_not_panic() {
         let user = (round % 3 == 0).then_some(&user.slovenian);
         for letter_sounds in [false, true] {
             let utt = process(&text, punct, letter_sounds, user);
-            assert!(utt.slovenian);
+            assert!(utt.accent_weak_words);
             // The words of the phones are in order, and every stressed phone
             // carries a syllable (the r of a syllabic r with its schwa)
             assert!(utt.phones.windows(2).all(|pair| pair[0].word <= pair[1].word), "{text:?}");
