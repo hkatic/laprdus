@@ -1,29 +1,29 @@
 {
  "en-US": {
-  "rows": 2092,
-  "verified": 1878,
-  "verified, by a Wiktionary row that names no accent": 605,
+  "rows": 2112,
+  "verified": 1898,
+  "verified, by a Wiktionary row that names no accent": 616,
   "single": 168,
   "single, by a Wiktionary row that names no accent": 3,
   "unresolved": 41,
   "predicted": 5
  },
  "en-GB": {
-  "rows": 2092,
-  "verified": 1878,
-  "verified, by a Wiktionary row that names no accent": 614,
-  "single": 123,
+  "rows": 2112,
+  "verified": 1897,
+  "verified, by a Wiktionary row that names no accent": 625,
+  "single": 124,
   "single, by a Wiktionary row that names no accent": 19,
   "unresolved": 78,
   "predicted": 13
  },
  "en-AU": {
-  "rows": 2092,
+  "rows": 2112,
   "verified": 22,
   "verified, by a Wiktionary row that names no accent": 12,
-  "single": 1116,
-  "single, by a Wiktionary row that names no accent": 563,
+  "single": 1132,
+  "single, by a Wiktionary row that names no accent": 574,
   "unresolved": 198,
-  "predicted": 756
+  "predicted": 760
  }
 }

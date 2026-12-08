@@ -91,3 +91,38 @@ michael	-	-
 sarah	-	-
 blorfing	-	-
 zentrify	-	-
+# Minimal pairs for the contrasts the coverage matrix (`matrix.py`) found without one among the confirmed
+# rows: n and ng, v and w, th and dh, ch and j, s and sh, f and th, d and dh, b and v, l and r; the vowels
+# of fairy and ferry, of full and fool, of Mary, merry and marry
+sin	-	-
+sing	-	-
+thin	-	-
+thing	-	-
+win	-	-
+wing	-	-
+vine	-	-
+wine	-	-
+vest	-	-
+west	-	-
+thigh	-	-
+thy	-	-
+ether	-	-
+either	-	-
+cheap	-	-
+jeep	-	-
+choke	-	-
+joke	-	-
+sip	-	-
+ship	-	-
+fin	-	-
+den	-	-
+then	-	-
+berry	-	-
+very	-	-
+light	-	-
+right	-	-
+ferry	-	-
+fairy	-	-
+full	-	-
+fool	-	-
+mary	-	-
