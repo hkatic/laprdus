@@ -177,7 +177,6 @@ pub(super) fn by_digit(digits: &str) -> String {
 /// A year: nineteen ninety-nine, two thousand, two thousand and five (twenty
 /// oh five is as usual; the first is what a number of that size is called),
 /// twenty twenty-seven, nineteen hundred, nineteen oh five.
-#[cfg_attr(not(test), allow(dead_code))] // the dates of `reading.rs` are next to use it
 pub(super) fn year(digits: &str, accent: Accent) -> String {
     let Some(n) = digits.parse::<usize>().ok().filter(|n| (1000..=2999).contains(n) && digits.len() == 4) else {
         return cardinal(digits, accent);

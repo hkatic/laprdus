@@ -42,7 +42,11 @@ In order:
 8. [ ] The melody of each accent.
    - A first version is in (the tunes by kind of clause and accent); no test of it yet, and its numbers are not checked against the sources.
 9. [ ] Numbers, dates, times, money, telephone numbers, abbreviations, words written together.
-   - In: cardinals (with the British and Australian *and*), ordinals, digits inside a token, abbreviations, words written together. Left: dates by locale, times, money, telephone numbers.
+   - In (1e2112c): cardinals (with the British and Australian *and*), ordinals, digits inside a token, abbreviations, words written together.
+   - In (this commit), `en/reading/`: dates (03/04/2027 is March the fourth in American English and the third of April in British and Australian; the ISO form; the month written out; figures that are no date in the locale's order stay figures and are never read in another order; the 29th of February only in a leap year), times of day, money, telephone numbers (every figure and the plus said, in the written groups, with an extension; British and Australian "oh" and "double", American "zero"), years and decades, ranges, identifiers, units. The tests read every ordinal from 1st to 1,000th with its right and its wrong endings, and telephone numbers from the ranges kept free for fiction in each country.
+   - Sources: the usage is from Wikipedia's articles on date and time notation in the three countries, on English numerals and on the names of 0, read on 2026-12-08; the regulators' own pages on the fiction ranges could not be opened (Ofcom refused, ACMA and NANPA timed out), so the ranges are from the article that cites them.
+   - Unresolved, for native listeners: how Australians say a date and a telephone number (they are read as in British English), "zero" or "oh" in American numbers, 00:30 outside American usage.
+   - Left: what NVDA's symbol levels leave of a date before the engine sees it, and the speech filter for English.
 10. [ ] Letters, signs, emoji.
    - In: the letter names of each accent (zee, zed), letters written one by one (A B C). Left: the signs' table by locale, emoji.
 11. [ ] The documents, the listening set, the changelog.

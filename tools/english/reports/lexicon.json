@@ -5,13 +5,14 @@
   "American dictionary only, British ending derived": 354,
   "British dictionary only": 467,
   "a form for each accent": 1576,
-  "entries": 126709,
-  "forms given the main stress their source lacks": 91,
-  "forms of one accent by hand (accents.tsv)": 4,
+  "entries": 126711,
+  "forms given the main stress their source lacks": 88,
+  "forms of one accent by hand (accents.tsv)": 8,
   "heteronyms": 106,
   "one form, both dictionaries": 13112,
   "spelling variants (VarCon)": 1315,
-  "table bytes": 2123396
+  "table bytes": 2123185,
+  "weak forms left out for the word's full form": 3
  },
  "pairs outside the correspondences": {
   "stress": 315,

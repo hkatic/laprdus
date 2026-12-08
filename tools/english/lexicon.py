@@ -393,6 +393,22 @@ def main():
         tiers, forms = entries[word]
         if word in weak_words or word.startswith("'"):
             continue
+        # A weak form beside a full one (Britfone's just, per, um with a
+        # schwa and no stress) is no form to cite: the word's other form is
+        # the form of every accent
+        if len(forms) == 2 and all(tags in ("U", "GA") for tags, _ in forms):
+            weak = [
+                all(stress != 1 and (stress is None or dia in "@y") for dia, stress in form)
+                and any(stress is not None for _, stress in form)
+                for _, form in forms
+            ]
+            if weak[0] != weak[1]:
+                kept = forms[0 if weak[1] else 1][1]
+                review.append((word, "weak form left out", dia_string(forms[weak.index(True)][1]), dia_string(kept), ""))
+                tiers = "".join("S" if tier == "S" else tier for tier in tiers)
+                entries[word] = (tiers, [("", kept)])
+                stats["weak forms left out for the word's full form"] += 1
+                continue
         fixed, changed = [], False
         for tags, form in forms:
             stresses = [stress for _, stress in form if stress is not None]
