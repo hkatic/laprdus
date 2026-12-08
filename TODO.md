@@ -6,6 +6,32 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## English: en-US, en-GB, en-AU (2026-12-08)
+
+The maintainer's request of 2026-12-08: formant English for three reference accents, General American, contemporary Standard Southern British English and General Australian, each a language of its own, written from scratch (phones, lexicon, letter-to-sound rules, stress, timing, melody). The work is on `lang-en`, which started at `dev` 4fc253b; it is merged into `lang-wip` at the end.
+
+Decisions (the maintainer's, 2026-12-08):
+- The three formant voices are Michael (`zvonko`), John (`stojan`) and Chris (`mirsad`) in every English locale, and they are the only voices listed for English: no singing presets, no recorded voices.
+- English without a region is the English locale chosen in the settings, else the system's region when it is US, GB or AU, else en-US.
+- `lang-en` takes the hooks of `lang-pl` and `lang-es-419` that belong to no language (the realization, the language's own reading of text and numbers, letters by their names, the fixed token numbers), in `lang-wip`'s wording, without Polish or Spanish.
+- An English system, and a text marked as English, are spoken in English, as with every language Laprdus speaks. The changelog says so.
+- Open data only: published measurements by DOI and table, own measurements on recordings anyone can download. Restricted dictionaries are looked up, never copied.
+
+In order:
+
+1. [ ] The baseline: the library of 4fc253b and its renderings of hr, sr, bs and sl, kept outside the repository; every later commit that touches shared code is compared with it (`golden.py render`, `diff`).
+2. [ ] The hooks, in seven commits: the golden tool; the numerals; the alphabet and the letters; the dictionary layers; the rules and the engine; the realization; the voices, the token numbers and the letter-sounds switch.
+3. [ ] English from text to phones for a first set of words, in three accents.
+4. [ ] The three languages in the registry, the names, the first audio.
+5. [ ] Every platform lists, selects, keeps and resolves the three locales.
+6. [ ] The lexicon and its pipeline, the rules for unseen words, heteronyms, weak forms.
+7. [ ] The sounds of each accent, from measurements.
+8. [ ] The melody of each accent.
+9. [ ] Numbers, dates, times, money, telephone numbers, abbreviations, words written together.
+10. [ ] Letters, signs, emoji.
+11. [ ] The documents, the listening set, the changelog.
+12. [ ] Push, the merge into `lang-wip`, the proofs, the builds for the devices.
+
 ## Slovenian: the clear l (2026-12-02)
 
 A tester's report of 2026-12-02 (I-24), relayed by the maintainer in Croatian. In English: "Slovenian has a small bug: zaposlenost, zaposlenosti. In live speech the l is soft as well; surely in more words. RHVoice can do it, Laprdus cannot. Maybe Slovenian has another realization of a soft l: check." The same report has the Polish soft consonants, which are on `lang-pl` (I-25).
