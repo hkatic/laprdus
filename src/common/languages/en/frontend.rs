@@ -987,15 +987,18 @@ fn avoids_nucleus(item: &Item) -> bool {
     matches!(item.text.as_str(), "one" | "ones") && item.kind == ItemKind::Word
 }
 
-/// The word that carries the nucleus: the one marked as the focus, else the
-/// last word that is not a function word, else the last word said in its
-/// strong form, else the last word.
+/// The word that carries the nucleus: the one marked as the focus (of a
+/// marked stretch of several words its last word that is no function word,
+/// as in a clause without a mark), else the last word that is not a function
+/// word, else the last word said in its strong form, else the last word.
 fn nucleus_of(items: &[Item]) -> Option<usize> {
-    if let Some(focus) = items.iter().position(|item| item.focus) {
-        return Some(focus);
-    }
     let spoken = |item: &Item| !item.sounds.sounds.is_empty() && item.kind != ItemKind::Plural;
     let content = |item: &Item| item.is_content() && spoken(item);
+    if let Some(first) = items.iter().position(|item| item.focus) {
+        let marked = items[first..].iter().take_while(|item| item.focus).count();
+        let last = items[first..first + marked].iter().rposition(content);
+        return Some(first + last.unwrap_or(0));
+    }
     let Some(last) = items.iter().rposition(content) else {
         return items.iter().rposition(|item| item.strong && spoken(item)).or_else(|| items.iter().rposition(spoken));
     };

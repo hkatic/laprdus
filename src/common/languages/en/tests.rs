@@ -11,6 +11,7 @@ use super::{frontend, phones_of};
 use crate::formant::phones::Ph;
 use crate::language::Language;
 use crate::languages::Frontend;
+use crate::prosody::ClauseKind;
 use crate::text::frontend::UserLexicon;
 use crate::text::{Frontend as _, Punctuation};
 
@@ -354,4 +355,139 @@ fn how_a_word_is_known_is_told_apart() {
     assert_eq!(standing_of("water", AU), Some("derived"));
     assert_eq!(standing_of("can't", AU), Some("verified"));
     assert_eq!(standing_of("water", Language::Croatian), None);
+}
+
+/// What the melody is made from, for each clause of a text: the kind of the
+/// clause, its tune and the word (counted among the words said) that carries
+/// the main accent, with how much it stands out.
+fn melody_of(text: &str, language: Language) -> Vec<(ClauseKind, u8, u16, u8)> {
+    let accent = Accent::of(language).expect("an English locale");
+    let rules = crate::languages::rules(language);
+    let chars = chars(text);
+    let mut clauses = crate::text::clauses::split_clauses(&chars);
+    rules.mark_clauses(&mut clauses);
+    clauses
+        .iter()
+        .map(|clause| {
+            let utterance = frontend::process(&clause.text, clause.punct, accent, None);
+            let top = utterance.phones.iter().max_by_key(|phone| phone.prominence).expect("a clause with sounds");
+            (utterance.kind, utterance.tune, top.word, top.prominence)
+        })
+        .collect()
+}
+
+const FOCUS: char = crate::text::marks::FOCUS_MARK;
+
+#[test]
+fn punctuation_and_word_order_choose_the_tune() {
+    use frontend::tune;
+    for language in Language::ENGLISH {
+        let one = |text: &str| {
+            let clauses = melody_of(text, language);
+            assert_eq!(clauses.len(), 1, "{text}");
+            (clauses[0].0, clauses[0].1)
+        };
+        let code = language.code();
+        // The same words, three sentences
+        assert_eq!(one("You finished the report."), (ClauseKind::Statement, tune::PLAIN), "{code}");
+        assert_eq!(one("You finished the report?"), (ClauseKind::YesNoQuestion, tune::DECLARATIVE_QUESTION), "{code}");
+        assert_eq!(one("You finished the report!"), (ClauseKind::Exclamation, tune::PLAIN), "{code}");
+        // A question word, and the order of a question
+        assert_eq!(one("When did you finish the report?"), (ClauseKind::WhQuestion, tune::PLAIN), "{code}");
+        assert_eq!(one("Did you finish the report?"), (ClauseKind::YesNoQuestion, tune::PLAIN), "{code}");
+        // A question inside a statement is no question
+        assert_eq!(one("I asked when you finished the report."), (ClauseKind::Statement, tune::PLAIN), "{code}");
+        assert_eq!(
+            one("She wondered whether you finished the report."),
+            (ClauseKind::Statement, tune::PLAIN),
+            "{code}"
+        );
+
+        // The items of a list, and the sentence's own end after them
+        let list: Vec<u8> = melody_of("We bought apples, pears, and plums.", language).iter().map(|c| c.1).collect();
+        assert_eq!(list, [tune::LIST_ITEM, tune::LIST_ITEM, tune::PLAIN], "{code}");
+        // A name called after a sentence; the sentence keeps its own tune
+        let called = melody_of("Where are you going, Willy?", language);
+        assert_eq!((called[0].0, called[1].1), (ClauseKind::WhQuestion, tune::VOCATIVE), "{code}");
+        // A tag after a statement, which falls before it
+        let tag = melody_of("It is late, isn't it?", language);
+        assert_eq!((tag[0].1, tag[1].1), (tune::FALL, tune::TAG), "{code}");
+    }
+}
+
+#[test]
+fn the_australian_rise_is_for_a_statement_that_goes_on_and_never_for_its_end() {
+    use frontend::tune;
+    let rising = |text: &str, language: Language| -> Vec<bool> {
+        melody_of(text, language).iter().map(|clause| clause.1 == tune::HIGH_RISE).collect()
+    };
+    let story = "We walked to the old station, and then the train arrived.";
+    // A clause of some length before a joining word, never the last
+    assert_eq!(rising(story, AU), [true, false]);
+    // American and British have no such tune
+    assert!(rising(story, US).iter().all(|&rise| !rise));
+    assert!(rising(story, GB).iter().all(|&rise| !rise));
+    // Not on a sentence of one clause, a short item of a list, a question or
+    // an exclamation
+    for text in [
+        "You finished the report.",
+        "The report is finished.",
+        "We bought apples, pears, and plums.",
+        "She went to the shop, bought some milk, and then she walked home.",
+        "We walked to the old station, and then did the train arrive?",
+        "It was late, and we left.",
+        "Did you finish the report?",
+        "You finished the report!",
+        "Yes, I did.",
+    ] {
+        assert!(rising(text, AU).iter().all(|&rise| !rise), "{text}");
+    }
+}
+
+#[test]
+fn the_main_accent_is_on_the_last_word_with_content_or_on_the_marked_one() {
+    use frontend::prominence;
+    for language in Language::ENGLISH {
+        let nucleus = |text: &str| {
+            let clauses = melody_of(text, language);
+            (clauses[0].2, clauses[0].3)
+        };
+        let code = language.code();
+        // you finished the REPORT
+        assert_eq!(nucleus("You finished the report."), (3, prominence::NUCLEUS), "{code}");
+        // "one" stands for a noun said before and takes no accent
+        assert_eq!(nucleus("I asked for the red one."), (4, prominence::NUCLEUS), "{code}");
+        // A function word at the end does not take it either
+        assert_eq!(nucleus("I gave the report to him."), (3, prominence::NUCLEUS), "{code}");
+        // The mark moves it, and the word stands out more
+        assert_eq!(nucleus(&format!("I {FOCUS}asked for the red one.")), (1, prominence::FOCUS), "{code}");
+        assert_eq!(nucleus(&format!("I asked for the {FOCUS}red one.")), (4, prominence::FOCUS), "{code}");
+        assert_eq!(nucleus(&format!("{FOCUS}You finished the report.")), (0, prominence::FOCUS), "{code}");
+        // Of a marked stretch, its last word with content
+        assert_eq!(
+            nucleus(&format!("I asked for {FOCUS}the {FOCUS}red {FOCUS}car today.")),
+            (5, prominence::FOCUS),
+            "{code}"
+        );
+        // Capital letters are no mark: the words are the same, and so is
+        // the accent
+        assert_eq!(nucleus("I ASKED for the red one."), nucleus("I asked for the red one."), "{code}");
+        assert_eq!(said("I ASKED for the red one.", language), said("I asked for the red one.", language), "{code}");
+        // The mark changes no sound
+        assert_eq!(
+            said(&format!("I {FOCUS}asked for the red one."), language),
+            said("I asked for the red one.", language),
+            "{code}"
+        );
+    }
+}
+
+#[test]
+fn a_host_marks_the_words_it_was_told_to_emphasize() {
+    use crate::text::marks::mark_focus;
+    assert_eq!(mark_focus("red"), format!("{FOCUS}red"));
+    assert_eq!(mark_focus(" red car "), format!(" {FOCUS}red {FOCUS}car "));
+    assert_eq!(mark_focus("\"red\", 2 of them"), format!("\"red\", {FOCUS}2 {FOCUS}of {FOCUS}them"));
+    assert_eq!(mark_focus(""), "");
+    assert_eq!(mark_focus(" - "), " - ");
 }

@@ -912,6 +912,27 @@ struct SSMLParserTests {
         #expect(utterance.parts == [text("Dobar dan", rate: 1.5, pitch: 0.75)])
     }
 
+    /// What a host emphasizes carries the main accent of an English sentence:
+    /// the words inside <emphasis> get the engine's mark, the sentence stays
+    /// one part, and for the other languages the element changes nothing.
+    @Test func emphasisMarksTheFocusForEnglish() {
+        let ssml = "<speak>I asked for the <emphasis>red</emphasis> one, <emphasis level=\"strong\">not the blue</emphasis> one.</speak>"
+        let mark = String(SSMLParser.focusMark)
+        #expect(mark.unicodeScalars.map(\.value) == [0xFDD3])
+        #expect(SSMLParser.parse(ssml, focus: true).parts
+            == [text("I asked for the \(mark)red one, \(mark)not \(mark)the \(mark)blue one.")])
+        #expect(SSMLParser.parse(ssml).parts == [text("I asked for the red one, not the blue one.")])
+        // No emphasis asked for, a spelled stretch, and a word that goes on
+        // after the element
+        #expect(SSMLParser.parse("<speak><emphasis level=\"none\">red</emphasis> one</speak>", focus: true).parts
+            == [text("red one")])
+        #expect(SSMLParser.parse("<speak>un<emphasis>read</emphasis></speak>", focus: true).parts == [text("unread")])
+        let spelled = SSMLParser.parse(
+            "<speak><emphasis><say-as interpret-as=\"characters\">ab</say-as></emphasis></speak>", focus: true
+        )
+        #expect(spelled.speech.first?.text == "ab")
+    }
+
     /// Reading markup or source code aloud must not let a literal rate="..."
     /// in the spoken text change how fast the text is read.
     @Test func ignoresAttributesInSpokenText() {

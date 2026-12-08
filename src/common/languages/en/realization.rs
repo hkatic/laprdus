@@ -344,8 +344,12 @@ impl English {
                 let before_vowel = next.is_some_and(|next| next.ph.is_vowel());
                 rule(if is_liquid_or_glide(ph) && before_vowel { 10.0 } else { 70.0 });
             }
-            // 8. A vowel with emphasis
-            if syllabic && at.level >= prominence::FOCUS {
+            // 8. A vowel with emphasis: the word a host marked, and the main
+            // accent of an exclamation ("the more emphatic or excited
+            // versions being higher pitched, louder, and slower", LP84
+            // p. 169)
+            let exclaimed = utt.kind == ClauseKind::Exclamation && at.level >= prominence::NUCLEUS;
+            if syllabic && (at.level >= prominence::FOCUS || exclaimed) {
                 rule(140.0);
             }
             // 9. A vowel by what follows it in the word
@@ -701,7 +705,8 @@ impl Realization for English {
 //
 // - **Southern British** (PAT Tables A.1 and A.3, eight men reading prose):
 //   the first peak of a sentence 13.7 st above the low, later peaks 9.7, the
-//   valleys between them 2.9. Statements fall (93.8 %), with falls before
+//   valleys between them 3.0 (the means of H-F, M-F and of H-F less H-L over
+//   the eight English men of the table in semitones: 13.66, 9.75, 3.02). Statements fall (93.8 %), with falls before
 //   the nucleus too (H*L, 45.8 %); questions have level peaks before it; a
 //   yes/no question most often has a falling accent (72.2 %) and a rise at
 //   its end (55.6 %): the fall-rise; a question with a statement's word
@@ -734,9 +739,15 @@ impl Realization for English {
 //   rising statement is kept to one context (`tune::HIGH_RISE`). All
 //   provisional.
 //
+// - **Exclamations** (every accent): the statement's tune with every peak
+//   3.3 st higher and the lows where they are, and the vowel of the main
+//   accent longer (LP84, CB18, RS20; see `EXCLAMATION_RISE`). What was
+//   measured are "What a ...!" exclamations and renditions of growing
+//   emphasis, not statements written with an exclamation mark.
+//
 // Unmeasured in everything read, and so provisional for every accent: the
-// height of the rise at a comma, exclamations (the statement's tune with the
-// raised peak of a focus), and how low a low accent is in British English.
+// height of the rise at a comma, and how low a low accent is in British
+// English.
 
 /// The voice's own pitch above the low a statement ends on (st).
 const BASE_ABOVE_LOW: f32 = 5.5;
@@ -776,7 +787,7 @@ fn heights(accent: Accent) -> Heights {
         peak_begin: 9.7,
         peak_end: 9.7,
         valley_under_peak: 0.0,
-        valley_floor: 2.9,
+        valley_floor: 3.0,
         // provisional
         low_accent: 2.0,
         // provisional: no measured rise
@@ -809,8 +820,20 @@ pub(super) const AUSTRALIAN_RISING_STATEMENTS: bool = true;
 /// The rise of the Australian high rise above its accent: "approximately 40%
 /// higher" (Halliday, in FGW).
 const HIGH_RISE: f32 = 5.8;
-/// The raised peak of a focus (XX05), and of an exclamation (provisional).
+/// The raised peak of a focus (XX05).
 const FOCUS_RISE: f32 = 2.8;
+/// The raised peaks of an exclamation: the word an exclamation is about
+/// peaks at 262 Hz where that of a statement peaks at 216 Hz, 3.3 st
+/// (CB18, 4.1.3: seventeen speakers of Southern British English, "What a
+/// ...!" against statements, said sincerely). Nothing measured was read for
+/// a statement written with an exclamation mark, nor for American or
+/// Australian English: the same height for all (provisional).
+const EXCLAMATION_RISE: f32 = 3.3;
+/// The voice a last syllable needs for a fall and a rise after it (ms): two
+/// movements of some 4 st at the speed a voice moves (Xu and Sun 2002, in
+/// XX05 p. 174: 4.4 st at 35.4 st/s, 124 ms each) do not fit in less, at
+/// whatever rate.
+const FALL_RISE_ROOM: f32 = 180.0;
 
 /// What happens from the nucleus to the end of the clause.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -863,10 +886,17 @@ fn ending(accent: Accent, utt: &Utterance, h: &Heights, top: f32) -> Ending {
 
 /// The times of the syllables: where each begins and ends, by the durations
 /// of the phones, set against the times the builder gives of their nuclei.
-fn syllable_spans(own: &English, utt: &Utterance, syllables: &[Syllable], speed: f32) -> Vec<(f32, f32)> {
+///
+/// The third time is where the syllable's voice ends: the end of its vowel
+/// and of the sonorants after it. The measurements that place a peak at a
+/// share of the syllable were made on syllables of sonorants alone (XX05),
+/// so the share is taken of this stretch: at nine tenths of "asked" there is
+/// no voice to carry a peak.
+fn syllable_spans(own: &English, utt: &Utterance, syllables: &[Syllable], speed: f32) -> Vec<(f32, f32, f32)> {
     let ms = own.durations(utt, speed);
-    let mut spans = vec![(f32::MAX, f32::MIN); syllables.len()];
+    let mut spans = vec![(f32::MAX, f32::MIN, f32::MIN); syllables.len()];
     let mut nucleus_start = vec![-1.0f32; syllables.len()];
+    let mut voiced = vec![false; syllables.len()];
     let mut t = 0.0;
     for (phone, ms) in utt.phones.iter().zip(&ms) {
         if let Some(span) = usize::try_from(phone.syllable).ok().and_then(|s| spans.get_mut(s)) {
@@ -875,6 +905,12 @@ fn syllable_spans(own: &English, utt: &Utterance, syllables: &[Syllable], speed:
             let s = phone.syllable as usize;
             if phone.nucleus && nucleus_start[s] < 0.0 {
                 nucleus_start[s] = t;
+                voiced[s] = true;
+            }
+            if voiced[s] && (phone.nucleus || is_sonorant(phone.ph)) {
+                span.2 = t + ms;
+            } else if nucleus_start[s] >= 0.0 {
+                voiced[s] = false;
             }
         }
         t += ms;
@@ -888,9 +924,10 @@ fn syllable_spans(own: &English, utt: &Utterance, syllables: &[Syllable], speed:
         .map_or(0.0, |(syllable, start)| syllable.t0 - start);
     for (span, syllable) in spans.iter_mut().zip(syllables) {
         if span.0 > span.1 {
-            *span = (syllable.t0, syllable.t1);
+            *span = (syllable.t0, syllable.t1, syllable.t1);
         } else {
-            *span = (span.0 + shift, span.1 + shift);
+            let voice_end = if span.2 > span.0 { span.2 } else { span.1 };
+            *span = (span.0 + shift, span.1 + shift, voice_end + shift);
         }
     }
     spans
@@ -930,7 +967,13 @@ fn melody(own: &English, utt: &Utterance, syllables: &[Syllable], total_ms: f32,
         h.peak_begin + (h.peak_end - h.peak_begin) * x
     };
     let valley = |t: f32| (top(t) - h.valley_under_peak).min(h.valley_floor);
-    let first_peak = if utt.sentence_initial && !utt.continued { h.first_peak + longer } else { h.resumed_peak };
+    // An exclamation: every peak higher, the lows where they are ("the peak
+    // values increase dramatically, while the low values remain more nearly
+    // constant", LP84 p. 178, of more emphatic renditions), with a rise to
+    // the main accent (RS20: exclamations had L+H* accents and "extra-high
+    // targets"; Palmer 1922 p. 77: "an intensified nucleus")
+    let lift = if utt.kind == ClauseKind::Exclamation { EXCLAMATION_RISE } else { 0.0 };
+    let first_peak = lift + if utt.sentence_initial && !utt.continued { h.first_peak + longer } else { h.resumed_peak };
 
     let mut points: Vec<(f32, f32)> = Vec::new();
     let push = |points: &mut Vec<(f32, f32)>, t: f32, st: f32| {
@@ -945,9 +988,9 @@ fn melody(own: &English, utt: &Utterance, syllables: &[Syllable], total_ms: f32,
     let prenuclear: Vec<usize> = accents.iter().copied().filter(|&s| Some(s) != nucleus).collect();
     for (k, &s) in prenuclear.iter().enumerate() {
         let syllable = &syllables[s];
-        let (begin, end) = spans[s];
-        let length = (end - begin).max(1.0);
-        let peak = if k == 0 { first_peak } else { top(syllable.t0) };
+        let (begin, _, voice_end) = spans[s];
+        let length = (voice_end - begin).max(1.0);
+        let peak = if k == 0 { first_peak } else { top(syllable.t0) + lift };
         let next_syllable = timed.iter().copied().find(|&other| other > s);
         match accent {
             Accent::Us => {
@@ -995,22 +1038,44 @@ fn melody(own: &English, utt: &Utterance, syllables: &[Syllable], total_ms: f32,
         return finish(points, total_ms);
     };
     let syllable = &syllables[s];
-    let (begin, end) = spans[s];
-    let length = (end - begin).max(1.0);
+    let (begin, _, voice_end) = spans[s];
+    let length = (voice_end - begin).max(1.0);
     let is_last = s == last_syllable;
     let only = prenuclear.is_empty();
-    let mut peak = if only && utt.sentence_initial && !utt.continued {
-        (first_peak + top(syllable.t0)) / 2.0
+    let focused = syllable.prominence >= prominence::FOCUS;
+    let mut peak = if only && focused {
+        // A focus on the first accent stands above the height that accent
+        // has without it (the focus raises a peak wherever it stands, XX05
+        // Table 1), not above the lower height of a nucleus
+        first_peak.max(top(syllable.t0))
+    } else if only && utt.sentence_initial && !utt.continued {
+        (first_peak + top(syllable.t0) + lift) / 2.0
     } else {
-        top(syllable.t0)
+        top(syllable.t0) + lift
     };
-    if syllable.prominence >= prominence::FOCUS || utt.kind == ClauseKind::Exclamation {
+    if focused {
         peak += FOCUS_RISE;
     }
     let ending = ending(accent, utt, &h, peak);
     // The low the pitch falls to after the nucleus, before the last low of
     // the sentence (provisional: 1.5 st above it)
     let low = 1.5;
+
+    // Where the voice of the clause ends: a movement of the pitch is done by
+    // then, since nothing carries it through a voiceless end. On a short
+    // last syllable the movement is made faster and whole, not cut off:
+    // Southern British English "compresses" (G04, GP02 Figure 4: Cambridge);
+    // for the other two accents nothing was read, and they do the same
+    // (provisional).
+    let voice_stop = spans[last_syllable].2.clamp(1.0, (total_ms - 1.0).max(1.0));
+    // A fall in the last syllable arrives a little before the voice ends, so
+    // that its low is heard
+    let fall_done = voice_stop - (0.25 * (voice_stop - syllable.t0)).clamp(0.0, 25.0);
+    let fall_time = match accent {
+        Accent::Us => 200.0,
+        Accent::Gb => 120.0,
+        Accent::Au => 160.0,
+    } * pace;
 
     // Where the peak of the nucleus lies
     let peak_at = match accent {
@@ -1027,13 +1092,15 @@ fn melody(own: &English, utt: &Utterance, syllables: &[Syllable], total_ms: f32,
         Accent::Gb => syllable.t0 + if is_last { 18.0 } else { 32.0 } * pace,
         Accent::Au => syllable.t0 + 0.4 * (syllable.t1 - syllable.t0),
     };
+    // In the last syllable a falling peak comes early enough for its fall
+    let falls = matches!(ending, Ending::Fall | Ending::FallRise(_));
+    let peak_at = if is_last && falls { peak_at.min(fall_done - fall_time).max(begin) } else { peak_at };
     // ... and when the fall after it is done
     let fall_end = match accent {
-        Accent::Us => peak_at + 200.0 * pace,
-        Accent::Gb => syllable.t1.max(peak_at + 120.0 * pace),
-        Accent::Au => peak_at + 160.0 * pace,
+        Accent::Gb => syllable.t1.max(peak_at + fall_time),
+        _ => peak_at + fall_time,
     }
-    .min(total_ms - 1.0);
+    .min(if is_last { fall_done } else { total_ms - 1.0 });
     // A rise at the end takes the last syllable, or the last third of what
     // is left after the nucleus
     let rise_from = |after: f32| {
@@ -1045,46 +1112,86 @@ fn melody(own: &English, utt: &Utterance, syllables: &[Syllable], total_ms: f32,
         .min(total_ms - 2.0)
     };
 
+    // Where the rise to the peak begins: at the place the accent's sources
+    // give, or earlier where the rise would be faster than a voice rises, d
+    // semitones at 10.8 + 5.6 d st/s at the most (Xu and Sun 2002, as XX05
+    // p. 174 quotes them). The early peak of a British nucleus is reached by
+    // a rise through the syllable before it.
+    let rise_at = |at: f32, from: f32| {
+        let d = (peak - from).max(0.0);
+        at.min(peak_at - 1000.0 * d / (10.8 + 5.6 * d))
+    };
+    let before = valley(begin).min(peak - 1.4);
+
     match ending {
         Ending::Fall => {
             if !only || accent != Accent::Gb {
-                push(&mut points, begin + 0.067 * length, valley(begin).min(peak - 1.4));
+                push(&mut points, rise_at(begin + 0.067 * length, before), before);
             } else {
-                push(&mut points, begin, valley(begin));
+                push(&mut points, rise_at(begin, valley(begin)), valley(begin));
             }
             push(&mut points, peak_at, peak);
             push(&mut points, fall_end, low);
             push(&mut points, total_ms, 0.0);
         }
         Ending::Plateau => {
-            push(&mut points, begin + 0.067 * length, valley(begin).min(peak - 1.4));
+            push(&mut points, rise_at(begin + 0.067 * length, before), before);
             push(&mut points, peak_at, peak);
             push(&mut points, total_ms, peak - 1.0);
         }
         Ending::FallRise(to) => {
-            push(&mut points, begin, valley(begin));
+            push(&mut points, rise_at(begin, valley(begin)), valley(begin));
             push(&mut points, peak_at, peak);
-            let from = rise_from(fall_end);
-            push(&mut points, fall_end.min(from), low);
-            push(&mut points, from, low);
-            push(&mut points, total_ms, to);
+            let short = is_last && voice_stop - syllable.t0 < FALL_RISE_ROOM;
+            if short && utt.kind == ClauseKind::YesNoQuestion {
+                // No room for a fall and a rise. A question keeps the rise,
+                // from a low accent (the second pattern of the British
+                // yes/no question, L*H H%, G04 Table 5)
+                points.pop();
+                points.pop();
+                push(&mut points, syllable.t0, h.low_accent);
+                push(&mut points, syllable.t0 + 0.3 * (voice_stop - syllable.t0), h.low_accent);
+                push(&mut points, voice_stop, to);
+                push(&mut points, total_ms, to);
+            } else if short {
+                // A clause that goes on keeps its accent and falls no
+                // further than where the rise would have ended: a fall that
+                // is not finished (provisional)
+                push(&mut points, voice_stop, to);
+                push(&mut points, total_ms, to);
+            } else if is_last {
+                // The whole movement in one syllable: the fall takes the
+                // voice up to its last third, the rise that third
+                let turn = voice_stop - 0.35 * (voice_stop - syllable.t0);
+                push(&mut points, turn.max(peak_at + 1.0), low);
+                push(&mut points, voice_stop, to);
+                push(&mut points, total_ms, to);
+            } else {
+                let from = rise_from(fall_end).min(voice_stop - 2.0);
+                push(&mut points, fall_end.min(from), low);
+                push(&mut points, from, low);
+                push(&mut points, voice_stop, to);
+                push(&mut points, total_ms, to);
+            }
         }
         Ending::LowRise(to) => {
             // The pitch comes down to the accent and stays low through its
             // vowel
             push(&mut points, syllable.t0, h.low_accent);
-            let from = if is_last { syllable.t0 + 0.4 * (syllable.t1 - syllable.t0) } else { syllable.t1 };
+            let from = if is_last { syllable.t0 + 0.4 * (voice_stop - syllable.t0) } else { syllable.t1 };
             push(&mut points, from, h.low_accent);
             if accent == Accent::Us && to > 8.0 && !is_last {
                 // "a high plateau followed by an additional rise at the very
                 // end" (PH90 p. 280)
-                push(&mut points, (total_ms - 80.0 * pace).max(from + 2.0), to - 2.0);
+                push(&mut points, (voice_stop - 80.0 * pace).max(from + 2.0), to - 2.0);
             }
+            push(&mut points, voice_stop, to);
             push(&mut points, total_ms, to);
         }
         Ending::HighRise(to) => {
-            push(&mut points, begin + 0.067 * length, valley(begin).min(peak - 1.4));
+            push(&mut points, rise_at(begin + 0.067 * length, before), before);
             push(&mut points, peak_at, peak);
+            push(&mut points, voice_stop, to.max(peak + 1.0));
             push(&mut points, total_ms, to.max(peak + 1.0));
         }
         Ending::None => {

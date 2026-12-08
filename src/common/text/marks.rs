@@ -36,6 +36,23 @@ pub const ITEM_BREAK_MARK: char = '\u{FDD2}';
 /// melody has no such accent passes it over. Capital letters never mean it.
 pub const FOCUS_MARK: char = '\u{FDD3}';
 
+/// `text` with [`FOCUS_MARK`] before each of its words: what a host writes
+/// for a stretch it was told to emphasize. A word begins at a letter or a
+/// figure after a blank or at the head of the text; what is there already is
+/// kept as it is.
+pub fn mark_focus(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 8);
+    let mut at_head = true;
+    for c in text.chars() {
+        if at_head && c.is_alphanumeric() {
+            out.push(FOCUS_MARK);
+        }
+        at_head = c.is_whitespace();
+        out.push(c);
+    }
+    out
+}
+
 /// After the words of a clause, followed by one letter: the tune of the
 /// clause where `Rules::mark_clauses()`, which sees the clauses around it,
 /// knows more than the clause shows (an item of a list, a name called after

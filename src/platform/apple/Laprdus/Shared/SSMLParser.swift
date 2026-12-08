@@ -73,7 +73,17 @@ enum SSMLParser {
     /// Longest silence a single <break> may ask for.
     private static let longestBreak = 10.0
 
-    static func parse(_ ssml: String) -> SSMLUtterance {
+    /// The engine's mark before a word the host emphasizes (`FOCUS_MARK` in
+    /// `src/common/text/marks.rs`; `tests/c_api.rs` of the C API holds the
+    /// two together).
+    /// U+FDD3 is a noncharacter, which a Swift literal cannot hold.
+    static let focusMark = Character(Unicode.Scalar(0xFDD3 as UInt32)!)
+
+    /// `focus`: write the engine's focus mark before the words inside
+    /// `<emphasis>` (not `level="none"`), so that the sentence's main accent
+    /// falls there. Asked for by a voice that speaks English, whose melody
+    /// has such an accent; without it the element changes nothing.
+    static func parse(_ ssml: String, focus: Bool = false) -> SSMLUtterance {
         var utterance = SSMLUtterance()
         guard let regex = try? NSRegularExpression(pattern: "<[^>]+>") else { return utterance }
 
@@ -85,6 +95,8 @@ enum SSMLParser {
         // the content change the speech rate.
         var prosody = [SSMLSpeech()]
         var sayAs: [Bool] = []
+        var emphasis: [Bool] = []
+        var atWordHead = true
         var run = ""
         var runStyle = SSMLSpeech()
         var phraseEnded = false
@@ -117,7 +129,19 @@ enum SSMLParser {
                 flush()
                 runStyle = current
             }
-            run += text
+            guard focus, emphasis.contains(true), !current.spellOut else {
+                run += text
+                atWordHead = text.last?.isWhitespace ?? atWordHead
+                return
+            }
+            // A word begins at a letter or a figure after a blank
+            for character in text {
+                if atWordHead, character.isLetter || character.isNumber {
+                    run.append(focusMark)
+                }
+                atWordHead = character.isWhitespace
+                run.append(character)
+            }
         }
 
         var position = ssml.startIndex
@@ -155,6 +179,12 @@ enum SSMLParser {
                     if !sayAs.isEmpty { sayAs.removeLast() }
                 } else if !selfClosing {
                     sayAs.append(firstAttribute("interpret-as", inTags: [tag])?.lowercased() == "characters")
+                }
+            case "emphasis":
+                if closing {
+                    if !emphasis.isEmpty { emphasis.removeLast() }
+                } else if !selfClosing {
+                    emphasis.append(firstAttribute("level", inTags: [tag])?.lowercased() != "none")
                 }
             case "break":
                 if !closing {

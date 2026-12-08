@@ -6092,3 +6092,207 @@ fn bass_midrange_and_treble_shape_every_voice_and_50_leaves_it_alone() {
     check_tone("zvonko", text, (32000.0f32 * 0.8) as i32 + 1);
     check_tone("dalmacija_klapa", text, (32000.0f32 * 0.8) as i32 + 1);
 }
+
+// ---------------------------------------------------------------------------
+// English: the melody of each accent
+// ---------------------------------------------------------------------------
+
+fn semitones(hz: f64, reference: f64) -> f64 {
+    12.0 * (hz / reference).log2()
+}
+
+/// The audio of each clause of a text, as the engine hands them over.
+fn clauses_of(speaker: &mut Speaker, text: &str) -> Vec<Vec<i16>> {
+    let mut clauses = Vec::new();
+    speaker
+        .synthesize_streaming(text, 0, |chunk| {
+            clauses.push(chunk.to_vec());
+            std::ops::ControlFlow::Continue(())
+        })
+        .expect("streamed audio");
+    clauses
+}
+
+const ENGLISH: [&str; 3] = ["en-US", "en-GB", "en-AU"];
+
+fn english_speaker(code: &str, speed: f32) -> Speaker {
+    let mut speaker = Speaker::new("zvonko");
+    assert!(speaker.set_language(code), "{code}");
+    speaker.set_speed(speed);
+    speaker
+}
+
+#[test]
+fn english_punctuation_alone_changes_the_melody_in_every_accent() {
+    // The same words as a statement, a question and an exclamation, and the
+    // two questions that are told by their words; measured on the audio, at
+    // a normal, a fast and a very fast rate. What a tune is in each accent is
+    // in `src/common/languages/en/realization.rs`, with its sources; this
+    // checks that the tunes arrive in the sound. It says nothing of how
+    // natural they are.
+    let mut checks = Failures::new();
+    for code in ENGLISH {
+        for speed in [1.0f32, 2.0, 3.0] {
+            let mut speaker = english_speaker(code, speed);
+            let statement = speaker.say("You finished the report.");
+            let low = final_pitch_hz(&statement);
+            let end = |audio: &[i16]| semitones(final_pitch_hz(audio), low);
+            let fall = semitones(peak_pitch_hz(&statement), low);
+            let asked = end(&speaker.say("You finished the report?"));
+            let yes_no = end(&speaker.say("Did you finish the report?"));
+            let wh = end(&speaker.say("When did you finish the report?"));
+            let embedded = end(&speaker.say("I asked when you finished the report."));
+            info!(
+                "{code} x{speed}: statement falls {fall:.1} st to {low:.0} Hz; ends above it: declarative question \
+                 {asked:+.1}, yes/no {yes_no:+.1}, wh {wh:+.1}, embedded {embedded:+.1} st"
+            );
+            // A statement falls from its peaks to its end, in Australian
+            // English as in the others
+            checks.check(fall >= 5.0, || format!("{code} x{speed}: the statement falls {fall:.1} st"));
+            // The same words with a question mark end high
+            checks.check(asked >= 3.0, || format!("{code} x{speed}: the declarative question ends {asked:+.1} st"));
+            // A yes/no question rises at its end
+            checks.check(yes_no >= 2.5, || format!("{code} x{speed}: the yes/no question ends {yes_no:+.1} st"));
+            // A question with a question word falls like a statement, and a
+            // question inside a statement is a statement
+            checks.check(wh.abs() <= 2.0, || format!("{code} x{speed}: the wh-question ends {wh:+.1} st"));
+            checks.check(embedded.abs() <= 2.0, || {
+                format!("{code} x{speed}: the embedded question ends {embedded:+.1} st")
+            });
+
+            // An exclamation: the peaks higher, the end as low, the main
+            // accent longer
+            let exclaimed = speaker.say("You finished the report!");
+            let higher = semitones(peak_pitch_hz(&exclaimed), peak_pitch_hz(&statement));
+            let longer = exclaimed.len() as f64 / statement.len() as f64;
+            let ends = end(&exclaimed);
+            info!("{code} x{speed}: the exclamation peaks {higher:+.1} st, ends {ends:+.1} st, lasts {longer:.3}");
+            // (at three times the rate the 93 ms windows of the measurement
+            // no longer hold a peak alone)
+            let needed = if speed > 2.5 { 1.0 } else { 2.0 };
+            checks.check(higher >= needed, || format!("{code} x{speed}: the exclamation peaks {higher:+.1} st"));
+            checks.check(ends.abs() <= 2.0, || format!("{code} x{speed}: the exclamation ends {ends:+.1} st"));
+            checks.check(longer > 1.02, || format!("{code} x{speed}: the exclamation lasts {longer:.3}"));
+        }
+    }
+    checks.finish();
+}
+
+#[test]
+fn english_accents_have_melodies_of_their_own() {
+    // Not one melody moved up or down: the heights and the tunes differ
+    // where the sources of each accent differ.
+    let say = |code: &str, text: &str| english_speaker(code, 1.0).say(text);
+    let statement = "You finished the report.";
+    let question = "Did you finish the report?";
+    let (us, gb, au) = (say("en-US", statement), say("en-GB", statement), say("en-AU", statement));
+    // The first peak of a British sentence stands higher above its low
+    // (13.7 st, against 10.9 in the American measurements)
+    let span = |audio: &[i16]| semitones(peak_pitch_hz(audio), final_pitch_hz(audio));
+    info!("statement span: US {:.1}, GB {:.1}, AU {:.1} st", span(&us), span(&gb), span(&au));
+    assert!(span(&gb) >= span(&us) + 1.5, "GB {:.1} st, US {:.1} st", span(&gb), span(&us));
+    // An American yes/no question rises from a low accent to the top of the
+    // range; the British fall-rise ends lower; the Australian high rise ends
+    // above the peaks of its own clause
+    let end_above_low = |code: &str| {
+        let question = say(code, question);
+        (
+            semitones(final_pitch_hz(&question), final_pitch_hz(&say(code, statement))),
+            semitones(final_pitch_hz(&question), peak_pitch_hz_in(&question, 0.0, 0.7)),
+        )
+    };
+    let (us_q, gb_q, au_q) = (end_above_low("en-US"), end_above_low("en-GB"), end_above_low("en-AU"));
+    info!(
+        "yes/no question, end above the statement's low and above its own peaks: US {us_q:.1?}, GB {gb_q:.1?}, AU {au_q:.1?}"
+    );
+    assert!(us_q.0 >= gb_q.0 + 1.5, "US {:.1} st, GB {:.1} st", us_q.0, gb_q.0);
+    assert!(au_q.1 >= 0.5, "AU ends {:.1} st above its peaks", au_q.1);
+    assert!(gb_q.1 <= -3.0, "GB ends {:.1} st above its peaks", gb_q.1);
+    // The three are three renderings, in sound as in melody
+    assert!(us != gb && gb != au && us != au);
+}
+
+#[test]
+fn english_lists_go_on_and_the_australian_rise_is_never_a_sentences_end() {
+    let mut checks = Failures::new();
+    for code in ENGLISH {
+        for speed in [1.0f32, 2.0] {
+            let mut speaker = english_speaker(code, speed);
+            // The items of a list end above the end of the sentence
+            let list = clauses_of(&mut speaker, "We bought apples, pears, and plums.");
+            assert_eq!(list.len(), 3, "{code}");
+            let low = final_pitch_hz(&list[2]);
+            let items: Vec<f64> = list[..2].iter().map(|item| semitones(final_pitch_hz(item), low)).collect();
+            info!("{code} x{speed}: the items of a list end {items:.1?} st above the sentence's end");
+            checks.check(items.iter().all(|&item| item >= 2.0), || format!("{code} x{speed}: list items {items:.1?}"));
+
+            // A statement that goes on: the Australian high rise ends far
+            // above the others' comma, and the sentence still ends low
+            let story = clauses_of(&mut speaker, "We walked to the old station, and then the train arrived.");
+            assert_eq!(story.len(), 2, "{code}");
+            let goes_on = semitones(final_pitch_hz(&story[0]), final_pitch_hz(&story[1]));
+            info!("{code} x{speed}: the clause that goes on ends {goes_on:+.1} st above the sentence's end");
+            match code {
+                "en-AU" => checks.check(goes_on >= 9.0, || format!("{code} x{speed}: the high rise {goes_on:+.1} st")),
+                _ => checks
+                    .check((1.0..9.0).contains(&goes_on), || format!("{code} x{speed}: the comma {goes_on:+.1} st")),
+            }
+            // No sentence ends on that rise: statements of one clause and of
+            // several, short answers
+            for text in [
+                "The report is finished.",
+                "We walked to the old station, and then the train arrived.",
+                "Yes, I did.",
+                "It was late, and we left.",
+            ] {
+                let audio = speaker.say(text);
+                let fall = semitones(peak_pitch_hz(&audio), final_pitch_hz(&audio));
+                checks.check(fall >= 4.0, || format!("{code} x{speed}: \"{text}\" ends {fall:.1} st under its peak"));
+            }
+        }
+    }
+    checks.finish();
+}
+
+#[test]
+fn english_focus_moves_the_main_accent_and_capitals_do_not() {
+    // "I asked for the RED one" against "I ASKED for the red one": the word a
+    // host marks (SSML's <emphasis>, SAPI's <emph>) carries the main accent.
+    // Capital letters are no mark.
+    const FOCUS: char = laprdus::text::marks::FOCUS_MARK;
+    let mut checks = Failures::new();
+    for code in ENGLISH {
+        for speed in [1.0f32, 2.0] {
+            let mut speaker = english_speaker(code, speed);
+            let plain = speaker.say("I asked for the red one.");
+            let asked = speaker.say(&format!("I {FOCUS}asked for the red one."));
+            let red = speaker.say(&format!("I asked for the {FOCUS}red one."));
+            // Capitals change nothing
+            checks.check(speaker.say("I ASKED for the red one.") == plain, || format!("{code} x{speed}: ASKED"));
+            checks.check(speaker.say("I asked for the RED one.") == plain, || format!("{code} x{speed}: RED"));
+
+            // The marked word's peak stands above the same word unmarked,
+            // early in the clause for "asked" ...
+            let early = |audio: &[i16]| peak_pitch_hz_in(audio, 0.0, 0.45);
+            let late = |audio: &[i16]| peak_pitch_hz_in(audio, 0.5, 0.9);
+            let asked_rise = semitones(early(&asked), early(&plain));
+            let red_rise = semitones(late(&red), late(&plain));
+            // ... and after a focus the rest of the clause stays low
+            let after = semitones(late(&asked), late(&plain));
+            let longer = (asked.len() as f64 / plain.len() as f64, red.len() as f64 / plain.len() as f64);
+            info!(
+                "{code} x{speed}: asked {asked_rise:+.1} st, red {red_rise:+.1} st, after the early focus {after:+.1} st, \
+                 lengths {:.3} and {:.3} of the plain clause",
+                longer.0, longer.1
+            );
+            checks.check(asked_rise >= 1.0, || format!("{code} x{speed}: asked {asked_rise:+.1} st"));
+            checks.check(red_rise >= 1.0, || format!("{code} x{speed}: red {red_rise:+.1} st"));
+            checks.check(after <= -1.0, || format!("{code} x{speed}: after the focus {after:+.1} st"));
+            // The marked word is a little longer (XX05: its stressed
+            // syllable 223 ms against 195)
+            checks.check(longer.0 > 1.0 && longer.1 > 1.0, || format!("{code} x{speed}: lengths {longer:?}"));
+            checks.check(asked != red, || format!("{code} x{speed}: the two marks"));
+        }
+    }
+    checks.finish();
+}

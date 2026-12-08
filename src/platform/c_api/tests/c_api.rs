@@ -1483,3 +1483,16 @@ fn dictionaries_are_loaded_in_layers_by_language() {
         let _ = std::fs::remove_dir_all(dir);
     }
 }
+
+#[test]
+fn the_focus_mark_is_the_one_the_hosts_write() {
+    // The Apple extension writes the mark itself for SSML's <emphasis>
+    // (`SSMLParser.focusMark` in src/platform/apple/Laprdus/Shared/SSMLParser.swift):
+    // change the two together.
+    assert_eq!(laprdus::text::marks::FOCUS_MARK, '\u{FDD3}');
+    let swift = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../apple/Laprdus/Shared/SSMLParser.swift"),
+    )
+    .expect("the Apple SSML parser");
+    assert!(swift.contains("static let focusMark = Character(Unicode.Scalar(0xFDD3 as UInt32)!)"));
+}

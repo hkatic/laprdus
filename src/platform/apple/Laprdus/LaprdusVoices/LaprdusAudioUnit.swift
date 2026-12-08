@@ -84,7 +84,13 @@ public class LaprdusAudioUnit: AVSpeechSynthesisProviderAudioUnit {
         // must not be heard afterwards.
         let request = renderState.beginRequest()
         let settings = SettingsSnapshot.load()
-        let utterance = SSMLParser.parse(speechRequest.ssmlRepresentation)
+        // The host always picks a concrete voice on Apple platforms
+        // (Spoken Content / VoiceOver), and its identifier names the
+        // voice and the language, so honor both.
+        let (voiceID, languageCode) = resolve(identifier: speechRequest.voice.identifier, settings: settings)
+        // English puts its main accent on what the host emphasizes
+        let english = Language.language(matching: languageCode)?.isAccent ?? false
+        let utterance = SSMLParser.parse(speechRequest.ssmlRepresentation, focus: english)
         // What the host asked for, without the text itself. Read it with
         // `log show --info --predicate 'subsystem == "com.hrvojekatic.laprdus"'`.
         Self.log.info("""
@@ -101,10 +107,6 @@ public class LaprdusAudioUnit: AVSpeechSynthesisProviderAudioUnit {
         do {
             let engine = try ensureEngine()
 
-            // The host always picks a concrete voice on Apple platforms
-            // (Spoken Content / VoiceOver), and its identifier names the
-            // voice and the language, so honor both.
-            let (voiceID, languageCode) = resolve(identifier: speechRequest.voice.identifier, settings: settings)
             let dictionaries = DictionaryStore()
                 .dictionaryState(userDictionariesEnabled: settings.userDictionariesEnabled)
             if engine.currentVoice != voiceID || !engine.isInitialized {

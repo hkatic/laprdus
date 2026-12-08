@@ -35,6 +35,7 @@ mod tokens;
 use laprdus::config::{UserConfig, UserSettings};
 use laprdus::engine::{Engine, Error};
 use laprdus::language::Language;
+use laprdus::text::marks::mark_focus;
 use laprdus::{SAMPLE_RATE, silence};
 use std::cell::Cell;
 use std::ffi::c_void;
@@ -169,9 +170,14 @@ const BLANKS: [char; 4] = [' ', '\t', '\r', '\n'];
 /// run of its own and ends the text before it, so that its event is sent
 /// where it stands in the audio.
 ///
+/// With `focus`, the words of a fragment under `<emph>` (`EmphAdj`, SAPI SDK,
+/// `SPVSTATE`) get the engine's focus mark, and the sentence stays one run:
+/// English puts its main accent there. The caller asks for it only where the
+/// voice speaks English, so no other language sees a mark.
+///
 /// # Safety
 /// `fragment` must be null or the head of a valid fragment list.
-unsafe fn runs_of(mut fragment: *const SPVTEXTFRAG) -> Vec<Run> {
+unsafe fn runs_of(mut fragment: *const SPVTEXTFRAG, focus: bool) -> Vec<Run> {
     let mut runs: Vec<Run> = Vec::new();
     // SAFETY: the caller's list is valid, and each text has the length given.
     while let Some(frag) = unsafe { fragment.as_ref() } {
@@ -195,6 +201,7 @@ unsafe fn runs_of(mut fragment: *const SPVTEXTFRAG) -> Vec<Run> {
             let piece = String::from_utf16_lossy(unsafe {
                 std::slice::from_raw_parts(frag.pTextStart.0, frag.ulTextLen as usize)
             });
+            let piece = if focus && !spell && frag.State.EmphAdj != 0 { mark_focus(&piece) } else { piece };
             let blank = piece.trim_matches(BLANKS).is_empty();
             let joined = match runs.last_mut() {
                 Some(Run::Text { text, spell: spelled, prosody: last }) if *spelled == spell => {
@@ -498,7 +505,7 @@ impl ISpTTSEngine_Impl for Driver_Impl {
             }
 
             // SAFETY: SAPI hands a valid fragment list.
-            let runs = unsafe { runs_of(fragments) };
+            let runs = unsafe { runs_of(fragments, voice.engine.language().is_english()) };
             voice.speak(&runs, site)
         })
     }
