@@ -181,6 +181,15 @@ struct Seg {
     /// The voicing at its end, as a share of `av` (a language with a
     /// realization of its own; 1 elsewhere).
     av_end: f32,
+    /// F1 to F3 where they are not those of the phone's row (`Sound::f`).
+    f: Option<[f32; 3]>,
+}
+
+impl Seg {
+    /// The segment's own F1 to F3: the realization's, or the phone's row.
+    fn row_f(&self) -> [f32; 3] {
+        self.f.unwrap_or(self.ph.def().f)
+    }
 }
 
 /// The notes one syllable is sung on, and the rest after them.
@@ -680,6 +689,7 @@ impl<'a> ClauseBuilder<'a> {
             noise: None,
             slow_onset: false,
             av_end: 1.0,
+            f: None,
         });
         self.segs.last_mut().expect("a segment was just pushed")
     }
@@ -744,7 +754,8 @@ impl<'a> ClauseBuilder<'a> {
                     Part::Closure => SegKind::Closure,
                     Part::Release => SegKind::Release,
                 };
-                let Sound { has_target, abrupt, av, ah, af, burst, burst_decay, nasal, f0_shift, av_end, .. } = sound;
+                let Sound { has_target, abrupt, av, ah, af, burst, burst_decay, nasal, f0_shift, av_end, f, .. } =
+                    sound;
                 let seg = self.add_seg(sound.ph, kind, i, sound.ms);
                 let bw = [sound.b1.unwrap_or(seg.bw[0]), seg.bw[1], seg.bw[2]];
                 *seg = Seg {
@@ -761,6 +772,7 @@ impl<'a> ClauseBuilder<'a> {
                     noise,
                     bw,
                     av_end,
+                    f,
                     ..*seg
                 };
             }
@@ -1188,7 +1200,7 @@ impl<'a> ClauseBuilder<'a> {
     fn vowel_target(&self, seg: &Seg) -> [f32; 3] {
         let def = seg.ph.def();
         if self.realization.is_some() {
-            return def.f.map(|f| f * self.voice.formant_scale);
+            return seg.row_f().map(|f| f * self.voice.formant_scale);
         }
         let p = self.phone_at(seg.phone);
         // Unstressed vowels are slightly centralized; BCS has no real vowel
@@ -1249,7 +1261,7 @@ impl<'a> ClauseBuilder<'a> {
                 .and_then(|phone| self.segs.iter().position(|other| other.phone == phone as i32));
             let mut cv = match (named, ci) {
                 (Some(cs), _) if is_full_vowel(&self.segs[cs]) => self.vowel_target(&self.segs[cs]),
-                (Some(cs), _) => self.segs[cs].ph.def().f.map(|f| f * scale),
+                (Some(cs), _) => self.segs[cs].row_f().map(|f| f * scale),
                 (None, Some(ci)) if ci != i => self.vowel_target(&self.segs[ci]),
                 _ => schwa,
             };
@@ -1291,8 +1303,7 @@ impl<'a> ClauseBuilder<'a> {
                 loc[2] = if cv[1] > 1500.0 * scale { loc[1] + 450.0 * scale } else { 2050.0 * scale };
             }
 
-            let place =
-                self.realization.and_then(|own| own.place(seg.ph, named.or(ci).map(|c| self.segs[c].ph.def().f)));
+            let place = self.realization.and_then(|own| own.place(seg.ph, named.or(ci).map(|c| self.segs[c].row_f())));
             if let Some(place) = place {
                 loc[1] = place[0] * scale;
                 loc[2] = place[1] * scale;
@@ -1318,7 +1329,7 @@ impl<'a> ClauseBuilder<'a> {
                 };
                 let final_l = matches!(seg.ph, Ph::L | Ph::ClearL) && self.phone_at(seg.phone + 1).is_none();
                 for k in 0..3 {
-                    let base = def.f[k] * scale;
+                    let base = seg.row_f()[k] * scale;
                     let colour = if k == 0 { def.tgt_coart * 0.5 } else { def.tgt_coart };
                     seg.tgt[k] = base + colour * (mix[k] - base);
                     // A place the language works out from the vowel already

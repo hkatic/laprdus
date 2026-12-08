@@ -38,6 +38,12 @@ pub struct UserSettings {
     /// The voice of the command-line program (empty = Zvonko); the language
     /// is the host's choice (CLI -L). SAPI5 takes both from its token.
     pub default_voice: String,
+    /// The English a host gets that asks for English without saying which
+    /// (`Language::resolve`): "en-US", "en-GB" or "en-AU"; empty = the
+    /// system's region, else American. Read by the command-line program and
+    /// the Speech Dispatcher module; the other platforms keep the choice in
+    /// their own settings.
+    pub english: String,
     // The force switches: use the Laprdus value instead of the host's.
     pub force_speed: bool,
     pub force_pitch: bool,
@@ -53,6 +59,13 @@ impl Default for UserSettings {
 }
 
 impl UserSettings {
+    /// The language a host's tag means for this user: English without a
+    /// region is the English chosen here (`voice.english`), else that of the
+    /// system's region, else American ([`Language::resolve`]).
+    pub fn resolve_language(&self, tag: &str) -> Option<Language> {
+        Language::resolve(tag, Language::parse(&self.english), Language::system_region().as_deref())
+    }
+
     /// The voice character pitch is not a setting: the voice definition has it.
     pub fn to_voice_params(&self) -> VoiceParams {
         let mut params = VoiceParams {
@@ -101,6 +114,7 @@ impl UserSettings {
             spelling_mode: params.spelling_mode,
             spelling_speed: params.spelling_speed,
             default_voice: String::new(),
+            english: String::new(),
             force_speed: false,
             force_pitch: false,
             force_volume: false,
@@ -123,6 +137,9 @@ impl UserSettings {
 
         let mut settings = Self {
             default_voice: text("voice", "default").to_owned(),
+            english: Language::parse(text("voice", "english"))
+                .filter(|language| language.is_english())
+                .map_or_else(String::new, |language| language.code().to_owned()),
             speed: number("speech", "speed", 1.0).clamp(FORMANT_SPEED_MIN, FORMANT_SPEED_MAX),
             user_pitch: number("speech", "pitch", 1.0).clamp(FORMANT_USER_PITCH_MIN, FORMANT_USER_PITCH_MAX),
             volume: number("speech", "volume", 1.0).clamp(0.0, 1.0),
@@ -220,7 +237,7 @@ impl UserSettings {
         ];
         let json = values.iter().fold(SETTINGS_TEMPLATE.to_owned(), |json, (key, value)| json.replace(key, value));
         // Last, so that nothing in a voice id is taken for a placeholder.
-        json.replace("{voice}", &text(&self.default_voice))
+        json.replace("{english}", &text(&self.english)).replace("{voice}", &text(&self.default_voice))
     }
 }
 
@@ -249,6 +266,7 @@ const SETTINGS_TEMPLATE: &str = r#"{
 
     "_help": {
         "voice.default": "Voice ID: zvonko (default), stojan, mirsad, josip, detence, baba, djedo, or a singing preset orguljas, dalmacija_klapa, trubac, harmonikas, sevdalija, sazlija, lika_velebit, solunac, sarajevo_bembasa, becarac. A voice speaks the languages it is named in (laprdus -l); the language comes from the host (SAPI5 voice token, NVDA language setting, CLI -L)",
+        "voice.english": "The English spoken when a program asks for English without a region: en-US (General American), en-GB (Standard Southern British) or en-AU (General Australian). Empty: the region of the system, else en-US. Used by the command-line program (-L en) and Speech Dispatcher",
         "speech.speed": "Speech rate from 0.5 (slow) to 2.0 (fast), default 1.0; formant voices accept 0.25 to 4.0",
         "speech.pitch": "Voice pitch from 0.5 (low) to 2.0 (high), default 1.0; formant voices accept 0.25 to 4.0",
         "speech.volume": "Volume from 0.0 (silent) to 1.0 (full), default 1.0",
@@ -277,7 +295,8 @@ const SETTINGS_TEMPLATE: &str = r#"{
     },
 
     "voice": {
-        "default": {voice}
+        "default": {voice},
+        "english": {english}
     },
 
     "speech": {
@@ -351,7 +370,7 @@ impl UserConfig {
             .into_iter()
             .flat_map(|kind| {
                 std::iter::once(None)
-                    .chain(Language::ALL.map(Some))
+                    .chain(Language::DICTIONARIES.map(Some))
                     .map(move |language| language_file(kind.user_file(), language))
             })
             .collect()
@@ -446,6 +465,7 @@ mod tests {
     fn settings_survive_a_round_trip() {
         let settings = UserSettings {
             default_voice: "djedo".into(),
+            english: "en-AU".into(),
             speed: 1.5,
             user_pitch: 0.75,
             volume_boost: true,

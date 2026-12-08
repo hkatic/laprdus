@@ -551,7 +551,8 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_set_language(
 );
 
 /**
- * Language spoken at the moment, as "hr-HR", "sr-RS", "bs-BA" or "sl-SI".
+ * Language spoken at the moment, as "hr-HR", "sr-RS", "bs-BA", "sl-SI",
+ * "en-US", "en-GB" or "en-AU".
  * @param handle Engine handle.
  * @return Language code, or NULL for an invalid handle.
  */
@@ -567,6 +568,30 @@ LAPRDUS_API const char* LAPRDUS_CALL laprdus_get_language(LaprdusHandle handle);
  * @return 1 or 0, or LAPRDUS_ERROR_INVALID_PARAMETER for NULL or an unknown tag.
  */
 LAPRDUS_API int LAPRDUS_CALL laprdus_language_spells_by_sound(const char* language);
+
+/**
+ * The language a host's tag means, where English without a region is the
+ * user's own choice among the three English accents: "en-US" (General
+ * American), "en-GB" (Standard Southern British) and "en-AU" (General
+ * Australian) are three languages here. English with a region is the accent
+ * of that region, or the reference accent nearest to it ("en-NZ" is "en-AU",
+ * "en-IE" "en-GB", "en-CA" "en-US": a choice of the engine's, not a claim
+ * about those accents); English alone ("en", "eng", "English", "en-001") is
+ * chosen_english when that names an English accent, else the accent of
+ * system_region when it is "US", "GB" or "AU", else "en-US". Every other tag
+ * is what laprdus_set_language() makes of it. Needs no handle.
+ * @param language A language tag or name, as laprdus_set_language() takes it.
+ * @param chosen_english The English the user chose in the settings ("en-GB"),
+ *        or NULL.
+ * @param system_region The region of the system ("AU"), or NULL.
+ * @return The language's code (static, UTF-8), which laprdus_set_language()
+ *         takes, or NULL for NULL or an unknown tag.
+ */
+LAPRDUS_API const char* LAPRDUS_CALL laprdus_resolve_language(
+    const char* language,
+    const char* chosen_english,
+    const char* system_region
+);
 
 // =============================================================================
 // Synthesis Functions

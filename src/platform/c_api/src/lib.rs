@@ -789,6 +789,14 @@ api! {
         }
     }
 
+    fn laprdus_resolve_language(language: *const c_char, chosen_english: *const c_char, system_region: *const c_char) -> *const c_char = std::ptr::null() => {
+        let chosen = string(chosen_english).and_then(|tag| Language::parse(&tag));
+        let region = string(system_region).filter(|region| !region.is_empty());
+        string(language)
+            .and_then(|tag| Language::resolve(&tag, chosen, region.as_deref()))
+            .map_or(std::ptr::null(), |language| c_str(language.code()))
+    }
+
     // Pronunciation dictionary
 
     fn laprdus_load_dictionary(handle: LaprdusHandle, dictionary_path: *const c_char) -> LaprdusError = LAPRDUS_ERROR_LOAD_FAILED => {

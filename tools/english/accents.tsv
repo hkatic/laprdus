@@ -1,0 +1,14 @@
+# Words whose form in one accent the lexical sets do not give: the accents the row is for (U American,
+# G British, A Australian), the form (dia.py's notation) and where it is from. lexicon.py puts the form
+# before the word's others, for those accents alone, with the standing S (one source of that accent) or
+# V (two). A word that is in no dictionary needs rows for the three accents. Nothing here is written
+# from memory: every row names what was read.
+#
+# General Australian has the vowel of PALM, not of TRAP, in these BATH words before n and a consonant,
+# where dance, chance, plant, example and demand have TRAP for most speakers (mapping.rs,
+# `australian_trap_in_bath`).
+# word	accents	form	standing	source
+can't	A	k'Ant	V	Macquarie University, "Phonemic (broad) transcription of Australian English": the sentence of /ɐː/ words "It's rather hard to laugh when your fast car can't pass a large farm cart"; Wiktionary "can't": /kɐːnt/ Australia, New Zealand
+aunt	A	'Ant	S	Wiktionary "aunt": [ɐːnt] Australia, New Zealand
+shan't	A	S'Ant	S	Wiktionary "shan't": /ʃɐːnt/ Australia, New Zealand
+shan't	UG	S'Bnt	S	Wiktionary "shan't": /ʃænt/ US, /ʃɑːnt/ Received Pronunciation (the word is in neither dictionary)

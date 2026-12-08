@@ -199,7 +199,7 @@ fn asset(env: &mut JNIEnv, manager: &JObject, path: &str) -> Option<Vec<u8>> {
 /// Windows installations that no APK has.
 fn bundled_dictionary_names() -> impl Iterator<Item = String> {
     Kind::ALL.into_iter().filter_map(Kind::bundled_file).flat_map(|name| {
-        std::iter::once(None).chain(Language::ALL.map(Some)).map(move |language| language_file(name, language))
+        std::iter::once(None).chain(Language::DICTIONARIES.map(Some)).map(move |language| language_file(name, language))
     })
 }
 

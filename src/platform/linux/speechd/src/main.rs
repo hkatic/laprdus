@@ -14,6 +14,7 @@
 //! are relative (0 is normal), so they scale the rate and pitch of the
 //! user's `settings.json`.
 
+use laprdus::config::UserConfig;
 use laprdus::engine::{CancelHandle, Engine, Error};
 use laprdus::language::Language;
 use laprdus::voice::{self, DEFAULT_VOICE_ID, VOICES, Voice};
@@ -165,14 +166,18 @@ fn find_voice(name: &str) -> Option<&'static Voice> {
 
 /// The lines of `LIST VOICES`: every voice in each language it speaks, under
 /// its name in that language, the id as the variant; only a language and a
-/// variant asked for.
+/// variant asked for. English is three languages, "en-US", "en-GB" and
+/// "en-AU": "en" lists the voices of the three, a tag with a region those of
+/// its accent.
 fn voice_list(language: Option<&str>, variant: Option<&str>) -> String {
     let mut list = String::new();
     for voice in VOICES {
         for spoken in voice.languages() {
             let code = spoken.code();
             let wanted = language.is_none_or(|language| {
-                language.eq_ignore_ascii_case(code) || language.eq_ignore_ascii_case(spoken.short_code())
+                language.eq_ignore_ascii_case(code)
+                    || language.eq_ignore_ascii_case(spoken.short_code())
+                    || language.eq_ignore_ascii_case(spoken.dictionary_code())
             }) && variant.is_none_or(|variant| variant.eq_ignore_ascii_case(voice.id));
             if let Some(name) = voice.name_in(spoken).filter(|_| wanted) {
                 list += &format!("200-{name}\t{code}\t{}\n", voice.id);
@@ -241,6 +246,8 @@ struct Module {
     configured_speed: f32,
     configured_pitch: f32,
     configured_inflection: f32,
+    /// The English the user chose (`voice.english` of settings.json).
+    english: Option<Language>,
     spelling_mode: bool,
     debug: bool,
     speaking: bool,
@@ -333,8 +340,11 @@ impl Module {
             // The language is switched and the voice kept (Zvonko speaks for
             // it in a language it does not speak); a language Laprdus does
             // not speak changes nothing.
+            // English without a region ("en") is the English the user
+            // chose (`voice.english` of settings.json), else that of the
+            // system's region, else American.
             "language" if !unset => {
-                if let Some(language) = Language::parse(value) {
+                if let Some(language) = Language::resolve(value, self.english, Language::system_region().as_deref()) {
                     self.engine.set_language(Some(language));
                 }
             }
@@ -612,6 +622,7 @@ fn main() -> ExitCode {
         configured_speed: 1.0,
         configured_pitch: 1.0,
         configured_inflection: 0.5,
+        english: None,
         spelling_mode: false,
         debug: false,
         speaking: false,
@@ -627,7 +638,11 @@ fn main() -> ExitCode {
     // The user's settings from ~/.config/Laprdus: rate, pitch, pauses,
     // dictionaries on top of the bundled ones. The server's rate and pitch
     // are relative to them.
-    module.engine.load_user_config();
+    let mut config = UserConfig::new();
+    if config.load_settings() {
+        module.engine.apply_user_config(&config);
+        module.english = Language::parse(&config.settings.english);
+    }
     let params = module.engine.params();
     (module.configured_speed, module.configured_pitch, module.configured_inflection) =
         (params.speed, params.user_pitch, params.inflection_level);
@@ -716,6 +731,10 @@ mod tests {
             ("Milorad", "zvonko"),
             ("Aleksandar", "mirsad"),
             ("MATJAZ", "stojan"),
+            // English (2026-12-08)
+            ("Michael", "zvonko"),
+            ("john", "stojan"),
+            ("CHRIS", "mirsad"),
         ] {
             assert_eq!(find_voice(name).map(|voice| voice.id), Some(id), "{name}");
         }
@@ -729,7 +748,20 @@ mod tests {
     #[test]
     fn the_voice_list_names_each_voice_in_its_languages() {
         let all = voice_list(None, None);
-        assert_eq!(all.lines().count(), 64, "{all}");
+        assert_eq!(all.lines().count(), 73, "{all}");
+        // English: Michael, John and Chris alone, in each of the three accents
+        let english = voice_list(Some("en"), None);
+        assert_eq!(
+            english,
+            "200-Michael\ten-US\tzvonko\n200-Michael\ten-GB\tzvonko\n200-Michael\ten-AU\tzvonko\n\
+             200-John\ten-US\tstojan\n200-John\ten-GB\tstojan\n200-John\ten-AU\tstojan\n\
+             200-Chris\ten-US\tmirsad\n200-Chris\ten-GB\tmirsad\n200-Chris\ten-AU\tmirsad\n"
+        );
+        assert_eq!(
+            voice_list(Some("en-GB"), None),
+            "200-Michael\ten-GB\tzvonko\n200-John\ten-GB\tstojan\n200-Chris\ten-GB\tmirsad\n"
+        );
+        assert_eq!(voice_list(Some("en_au"), Some("mirsad")), "200-Chris\ten-AU\tmirsad\n");
         let slovenian = voice_list(Some("sl"), None);
         assert_eq!(slovenian.lines().count(), 13, "{slovenian}");
         assert!(slovenian.contains("200-Boštjan\tsl-SI\tzvonko\n"), "{slovenian}");

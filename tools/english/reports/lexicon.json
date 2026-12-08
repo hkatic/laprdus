@@ -1,0 +1,141 @@
+{
+ "counts": {
+  "... of them with a guessed set": 83148,
+  "American dictionary only": 109884,
+  "American dictionary only, British ending derived": 354,
+  "British dictionary only": 467,
+  "a form for each accent": 1576,
+  "entries": 126709,
+  "forms given the main stress their source lacks": 91,
+  "forms of one accent by hand (accents.tsv)": 4,
+  "heteronyms": 106,
+  "one form, both dictionaries": 13112,
+  "spelling variants (VarCon)": 1315,
+  "table bytes": 2123396
+ },
+ "pairs outside the correspondences": {
+  "stress": 315,
+  "AH:ʊ": 116,
+  "AH:-": 79,
+  "AE:ə": 60,
+  "EH:ə": 57,
+  "UW:ʊə": 47,
+  "IY:-": 38,
+  "-:ə": 38,
+  "AA:æ": 38,
+  "AA:ɔː": 35,
+  "-:j": 32,
+  "EH:ɪ": 32,
+  "AA:ə": 31,
+  "W:-": 30,
+  "OW:ə": 27,
+  "S:z": 24,
+  "ER:ɪə": 23,
+  "AO:ə": 23,
+  "IY:ɪ": 22,
+  "AH:ɒ": 21,
+  "AH:aɪ": 20,
+  "Y:-": 20,
+  "JH:d": 18,
+  "AH:ʊə": 17,
+  "OW:ɒ": 17,
+  "ER:ɪ": 15,
+  "AH:ɪə": 14,
+  "ER:-": 13,
+  "HH:-": 12,
+  "IH:iː": 11,
+  "AH:æ": 10,
+  "AH:eɪ": 10,
+  "UH:uː": 10,
+  "IH:aɪ": 10,
+  "ER:ʊ": 9,
+  "UW:ʊ": 9,
+  "AA:əʊ": 9,
+  "ER:aɪ": 9,
+  "EY:ə": 8,
+  "AH:ɛ": 8,
+  "EH:-": 7,
+  "AY:ɪ": 7,
+  "ER:ə": 7,
+  "EH:iː": 7,
+  "Z:s": 6,
+  "CH:ʃ": 6,
+  "AE:eɪ": 6,
+  "TH:ð": 6,
+  "-:h": 6,
+  "IY:eɪ": 5,
+  "IH:ɪə": 5,
+  "-:t": 5,
+  "ER:ɑː": 5,
+  "UH:ə": 5,
+  "IY:ɪə": 5,
+  "UW:-": 5,
+  "D:-": 4,
+  "-:ɹ": 4,
+  "ZH:z": 4,
+  "EY:iː": 4
+ },
+ "guessed sets on words both dictionaries have": {
+  "3": {
+   "right": 478,
+   "wrong": 0
+  },
+  "7": {
+   "right": 116,
+   "wrong": 0
+  },
+  "8": {
+   "right": 165,
+   "wrong": 11
+  },
+  "A": {
+   "right": 444,
+   "wrong": 6
+  },
+  "B": {
+   "right": 99,
+   "wrong": 94
+  },
+  "C": {
+   "right": 130,
+   "wrong": 56
+  },
+  "E": {
+   "right": 2069,
+   "wrong": 2
+  },
+  "I": {
+   "right": 4400,
+   "wrong": 8
+  },
+  "O": {
+   "right": 679,
+   "wrong": 2
+  },
+  "Q": {
+   "right": 1030,
+   "wrong": 12
+  },
+  "V": {
+   "right": 917,
+   "wrong": 11
+  },
+  "a": {
+   "right": 1638,
+   "wrong": 47
+  }
+ },
+ "BATH words": 214,
+ "heteronym uses the dictionaries have no form for": [
+  "consort n",
+  "entrance v",
+  "absent v",
+  "august j",
+  "designate n",
+  "designate j",
+  "initiate n",
+  "initiate j",
+  "house v",
+  "sewer m"
+ ]
+}

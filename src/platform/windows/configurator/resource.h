@@ -251,5 +251,8 @@
 #define IDS_BASS_LABEL              1273
 #define IDS_TREBLE_LABEL            1274
 #define IDS_MID_LABEL               1275
+// 1276 is IDS_ACCENT_LANG_ES on the branch of Spanish (lang-es-419)
+// English in the lists of languages (2026-12-08)
+#define IDS_ACCENT_LANG_EN          1277
 
 #endif // LAPRDUS_CONFIG_RESOURCE_H

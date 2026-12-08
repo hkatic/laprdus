@@ -46,9 +46,11 @@ impl Kind {
 }
 
 /// Language codes of an accent entry, in the order of the entry dialog's
-/// combo box: "" is every language, then the engine's languages.
+/// combo box: "" is every language, then the engine's languages ("en" is
+/// English in its three accents; an entry for one of them, "en_gb", is
+/// written by hand and kept).
 pub fn accent_languages() -> Vec<&'static str> {
-    std::iter::once("").chain(Language::ALL.map(Language::short_code)).collect()
+    std::iter::once("").chain(Language::DICTIONARIES.map(Language::dictionary_code)).collect()
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -323,11 +325,13 @@ mod tests {
         assert_eq!(Kind::Spelling.file_name(Some(Language::Croatian)), "spelling_hr.json");
         assert_eq!(Kind::Emoji.file_name(Some(Language::Serbian)), "emoji_sr.json");
         assert_eq!(Kind::Accents.file_name(Some(Language::Bosnian)), "accents_bs.json");
-        assert_eq!(accent_languages(), ["", "hr", "sr", "bs", "sl"]);
+        assert_eq!(accent_languages(), ["", "hr", "sr", "bs", "sl", "en"]);
+        assert_eq!(Kind::Accents.file_name(Some(Language::EnglishGb)), "accents_en.json");
         // Every file the editor writes is one the engine reads
         let read = UserConfig::dictionary_files();
         for kind in Kind::ALL {
             for language in std::iter::once(None).chain(Language::ALL.map(Some)) {
+                // (the three English accents name the same file)
                 assert!(read.contains(&kind.file_name(language)), "{}", kind.file_name(language));
             }
         }

@@ -2,7 +2,8 @@
 //! (the maintainer's request of 2026-12-01), named "Laprdus <name> -
 //! <language>": "Laprdus Krešimir - Croatian", "Laprdus Boštjan - Slovenian",
 //! "Laprdus Đedo - Serbian". 17 in Croatian, Serbian and Bosnian, 13 in
-//! Slovenian (the recorded voices do not speak it).
+//! Slovenian (the recorded voices do not speak it), and three in each of the
+//! three English accents: "Laprdus Michael - English (United Kingdom)".
 //!
 //! The registration of the library writes them (`DllRegisterServer`, which
 //! the installer calls for both libraries: each writes the registry view of
@@ -38,8 +39,11 @@ pub struct Token {
 impl Token {
     /// The default voice, marked as the vendor's preferred one so that SAPI
     /// picks it for a language when it chooses among the Laprdus tokens.
+    /// Not in English: Windows has English voices of its own, and a Laprdus
+    /// voice does not put itself before them where a program asks SAPI for
+    /// "an English voice".
     pub fn preferred(&self) -> bool {
-        self.voice.id == DEFAULT_VOICE_ID
+        self.voice.id == DEFAULT_VOICE_ID && !self.language.is_english()
     }
 }
 
@@ -53,6 +57,10 @@ fn token_number(language: Language) -> u32 {
         Language::Serbian => 2,
         Language::Bosnian => 3,
         Language::Slovenian => 4,
+        // 5 and 6 are Polish and Spanish (the branches lang-pl, lang-es-419)
+        Language::EnglishUs => 7,
+        Language::EnglishGb => 8,
+        Language::EnglishAu => 9,
     }
 }
 
@@ -177,9 +185,9 @@ mod tests {
     #[test]
     fn one_token_for_every_voice_in_every_language_it_speaks() {
         let tokens = tokens();
-        assert_eq!(tokens.len(), 64);
+        assert_eq!(tokens.len(), 73);
         let count = |language| tokens.iter().filter(|token| token.language == language).count();
-        assert_eq!(Language::ALL.map(count), [17, 17, 17, 13]);
+        assert_eq!(Language::ALL.map(count), [17, 17, 17, 13, 3, 3, 3]);
         let token = |key: &str| tokens.iter().find(|token| token.key == key).unwrap_or_else(|| panic!("{key}"));
         assert_eq!(token("Laprdus_100_hr_zvonko").name, "Laprdus Zvonko - Croatian");
         assert_eq!(token("Laprdus_106_hr_stojan").name, "Laprdus Krešimir - Croatian");
@@ -187,17 +195,30 @@ mod tests {
         assert_eq!(token("Laprdus_204_sr_djedo").name, "Laprdus Đedo - Serbian");
         assert_eq!(token("Laprdus_409_sl_dalmacija_klapa").name, "Laprdus Dalmacija Klapa - Slovenian");
         assert!(!tokens.iter().any(|token| token.language == Language::Slovenian && !token.voice.is_formant()));
-        // Each language begins with the default voice; keys and names are unique
+        // English: Michael, John and Chris in each accent, and nobody else
+        assert_eq!(token("Laprdus_700_en_us_zvonko").name, "Laprdus Michael - English (United States)");
+        assert_eq!(token("Laprdus_706_en_us_stojan").name, "Laprdus John - English (United States)");
+        assert_eq!(token("Laprdus_707_en_us_mirsad").name, "Laprdus Chris - English (United States)");
+        assert_eq!(token("Laprdus_800_en_gb_zvonko").name, "Laprdus Michael - English (United Kingdom)");
+        assert_eq!(token("Laprdus_806_en_gb_stojan").name, "Laprdus John - English (United Kingdom)");
+        assert_eq!(token("Laprdus_907_en_au_mirsad").name, "Laprdus Chris - English (Australia)");
+        // Each language begins with the default voice, which is the vendor's
+        // preferred one but in English; keys and names are unique
         for language in Language::ALL {
             let first = tokens.iter().find(|token| token.language == language).unwrap();
-            assert!(first.preferred(), "{language:?}");
+            assert_eq!(first.voice.id, DEFAULT_VOICE_ID, "{language:?}");
+            assert_eq!(first.preferred(), !language.is_english(), "{language:?}");
+        }
+        // The language a token names is the language the driver speaks
+        for token in &tokens {
+            assert_eq!(Language::parse(token.language.short_code()), Some(token.language), "{}", token.key);
         }
         let mut keys: Vec<&str> = tokens.iter().map(|token| token.key.as_str()).collect();
         let mut names: Vec<&str> = tokens.iter().map(|token| token.name.as_str()).collect();
         keys.dedup();
         names.sort();
         names.dedup();
-        assert_eq!((keys.len(), names.len()), (64, 64));
+        assert_eq!((keys.len(), names.len()), (73, 73));
         assert!(keys.iter().all(|key| key.is_ascii() && !key.contains(['\\', ' '])));
     }
 
@@ -206,7 +227,7 @@ mod tests {
     #[test]
     fn every_language_keeps_its_token_number() {
         let numbers = Language::ALL.map(|language| (language.short_code(), token_number(language)));
-        assert_eq!(numbers, [("hr", 1), ("sr", 2), ("bs", 3), ("sl", 4)]);
+        assert_eq!(numbers, [("hr", 1), ("sr", 2), ("bs", 3), ("sl", 4), ("en_us", 7), ("en_gb", 8), ("en_au", 9)]);
     }
 
     #[test]

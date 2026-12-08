@@ -108,21 +108,38 @@ fn existing_voices_keep_their_place_in_the_registry() {
 fn every_voice_has_a_name_in_each_language_it_speaks() {
     // The maintainer's request of 2026-12-01: the formant voices are named
     // in each language, the recorded voices speak Croatian, Serbian and
-    // Bosnian, the singing presets every language under one name.
-    const NAMES: [(&str, [Option<&str>; 4]); 6] = [
-        ("zvonko", [Some("Zvonko"), Some("Milorad"), Some("Senad"), Some("Boštjan")]),
-        ("stojan", [Some("Krešimir"), Some("Stojan"), Some("Enes"), Some("Matjaž")]),
-        ("mirsad", [Some("Ante"), Some("Aleksandar"), Some("Mirsad"), Some("Jernej")]),
-        ("josip", [Some("Josip"), Some("Josip"), Some("Josip"), None]),
-        ("djedo", [Some("Đedo"), Some("Đedo"), Some("Đedo"), None]),
-        ("becarac", [Some("Bećarac"), Some("Bećarac"), Some("Bećarac"), Some("Bećarac")]),
+    // Bosnian, the singing presets those and Slovenian under one name.
+    // English (2026-12-08; the maintainer's names Michael, John and Chris,
+    // the same in the three accents) has the three formant voices alone.
+    const E: [&str; 3] = ["Michael", "John", "Chris"];
+    const NAMES: [(&str, [Option<&str>; 7]); 6] = [
+        (
+            "zvonko",
+            [Some("Zvonko"), Some("Milorad"), Some("Senad"), Some("Boštjan"), Some(E[0]), Some(E[0]), Some(E[0])],
+        ),
+        (
+            "stojan",
+            [Some("Krešimir"), Some("Stojan"), Some("Enes"), Some("Matjaž"), Some(E[1]), Some(E[1]), Some(E[1])],
+        ),
+        (
+            "mirsad",
+            [Some("Ante"), Some("Aleksandar"), Some("Mirsad"), Some("Jernej"), Some(E[2]), Some(E[2]), Some(E[2])],
+        ),
+        ("josip", [Some("Josip"), Some("Josip"), Some("Josip"), None, None, None, None]),
+        ("djedo", [Some("Đedo"), Some("Đedo"), Some("Đedo"), None, None, None, None]),
+        ("becarac", [Some("Bećarac"), Some("Bećarac"), Some("Bećarac"), Some("Bećarac"), None, None, None]),
     ];
     for (id, names) in NAMES {
         let voice = voice::find(id).unwrap();
         assert_eq!(Language::ALL.map(|language| voice.name_in(language)), names, "{id}");
     }
     let counts = Language::ALL.map(|language| voice::voices_for(language).count());
-    assert_eq!(counts, [17, 17, 17, 13]);
+    assert_eq!(counts, [17, 17, 17, 13, 3, 3, 3]);
+    // English lists Michael, John and Chris and nothing else
+    for language in Language::ENGLISH {
+        let listed: Vec<&str> = voice::voices_for(language).filter_map(|voice| voice.name_in(language)).collect();
+        assert_eq!(listed, E, "{}", language.code());
+    }
     // The stand-in speaks every language: the default voice
     for language in Language::ALL {
         assert_eq!(voice::stand_in(language).id, "zvonko");
@@ -162,18 +179,21 @@ fn old_voice_ids_load_the_renamed_voices() {
 }
 
 #[test]
-fn the_four_languages_are_listed_and_zvonko_is_the_default_voice() {
+fn the_languages_are_listed_and_zvonko_is_the_default_voice() {
     assert_eq!(voice::DEFAULT_VOICE_ID, "zvonko");
     let zvonko = voice::find(voice::DEFAULT_VOICE_ID).expect("the default voice");
     assert_eq!(voice::default_voice(), zvonko);
     assert_eq!(zvonko.data_file(), None);
 
-    assert_eq!(Language::ALL.len(), 4);
-    const EXPECTED: [(&str, &str, u16, &str, &str); 4] = [
+    assert_eq!(Language::ALL.len(), 7);
+    const EXPECTED: [(&str, &str, u16, &str, &str); 7] = [
         ("hr-HR", "hr", 0x041A, "Croatian", "Hrvatski"),
         ("sr-RS", "sr", 0x081A, "Serbian", "Srpski"),
         ("bs-BA", "bs", 0x141A, "Bosnian", "Bosanski"),
         ("sl-SI", "sl", 0x0424, "Slovenian", "Slovenščina"),
+        ("en-US", "en_us", 0x0409, "English (United States)", "English (United States)"),
+        ("en-GB", "en_gb", 0x0809, "English (United Kingdom)", "English (United Kingdom)"),
+        ("en-AU", "en_au", 0x0C09, "English (Australia)", "English (Australia)"),
     ];
     for (language, (code, short_code, lcid, english, native)) in Language::ALL.into_iter().zip(EXPECTED) {
         assert_eq!(language.code(), code);
@@ -183,7 +203,7 @@ fn the_four_languages_are_listed_and_zvonko_is_the_default_voice() {
         assert_eq!(language.native_name(), native, "{code}");
     }
 
-    // Every voice's native language is one of the four
+    // Every voice's native language is one of the first four
     for voice in VOICES {
         assert!(["hr-HR", "sr-RS", "bs-BA", "sl-SI"].contains(&voice.language.code()), "{}", voice.id);
     }
@@ -356,9 +376,25 @@ fn the_language_is_chosen_apart_from_the_voice() {
         assert!(speaker.set_language(tag), "{tag}");
         assert_eq!(speaker.language_code(), "sl-SI", "{tag}");
     }
+    // English: the region chooses the accent, and without one it is American
+    for (tag, code) in [
+        ("en-US", "en-US"),
+        ("en_GB", "en-GB"),
+        ("EN-au", "en-AU"),
+        ("en_us", "en-US"),
+        ("en", "en-US"),
+        ("English", "en-US"),
+        ("English (United Kingdom)", "en-GB"),
+        ("en-NZ", "en-AU"),
+        ("en-IE", "en-GB"),
+        ("en-CA", "en-US"),
+    ] {
+        assert!(speaker.set_language(tag), "{tag}");
+        assert_eq!(speaker.language_code(), code, "{tag}");
+    }
     assert!(speaker.set_language("bs"));
     assert!(!speaker.set_language("de"));
-    assert!(!speaker.set_language("english"));
+    assert!(!speaker.set_language("french"));
     assert_eq!(speaker.language_code(), "bs-BA");
     assert!(speaker.say("2000") == zvonko_bosnian);
 }

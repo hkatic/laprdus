@@ -24,7 +24,7 @@ use laprdus::prosody::{ClauseKind, Utterance, split_at_breaks};
 use laprdus::silence;
 use std::path::{Path, PathBuf};
 
-const PHONES: [Ph; Ph::COUNT] = {
+const PHONES: [Ph; Ph::ClearL as usize + 1] = {
     use Ph::*;
     [
         Sil, A, E, I, O, U, Schwa, Eh, Oh, Ee, Oo, Ax, W, J, V, L, Lj, M, N, Nj, Ng, R, P, B, T, D, K, G, C, Dz, Ch,

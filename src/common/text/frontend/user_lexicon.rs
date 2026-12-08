@@ -3,7 +3,8 @@
 use super::letters::chars;
 use super::notation::{LexEntry, for_each_form, parse_lex_entry};
 use crate::language::Language;
-use crate::languages::{self, sl};
+use crate::languages::{self, en, sl};
+use std::collections::HashMap;
 use std::sync::Arc;
 
 /// The user's accent lexicon.
@@ -38,6 +39,11 @@ pub struct UserLexicon {
     pub(crate) verbs: Vec<VerbEntry>,
     /// The entries for Slovenian, in its notation.
     pub(crate) slovenian: sl::lexicon::Lexicon,
+    /// The entries for English: a word in small letters and how it is said,
+    /// in the notation of `languages/en/dia.rs`, with the accents it is for
+    /// (bits as in [`WordEntry::languages`]). The last entry of a word for an
+    /// accent is used.
+    pub(crate) english: HashMap<String, Vec<(u16, String)>>,
 }
 
 /// What [`UserLexicon::parse`] made of the file.
@@ -68,7 +74,7 @@ pub(crate) struct WordEntry {
     pub entry: LexEntry,
     pub stem: bool,
     /// Bit per [`Language`], 0 = all.
-    pub languages: u8,
+    pub languages: u16,
 }
 
 #[derive(Clone, Debug)]
@@ -76,12 +82,37 @@ pub(crate) struct VerbEntry {
     /// The entry as written; each language that can use it reads it by its
     /// own verb rules.
     pub text: Vec<char>,
-    pub languages: u8,
+    pub languages: u16,
 }
 
+const _: () = assert!(Language::COUNT <= u16::BITS as usize);
+
 /// The bit of a language in an entry's `languages`.
-pub(crate) fn language_bit(language: Language) -> u8 {
-    1 << language as u8
+pub(crate) fn language_bit(language: Language) -> u16 {
+    1 << language as u16
+}
+
+/// The languages a code in an entry names: a language's short code, or the
+/// code of its dictionary files, which for English is the three accents
+/// ("en"; "en_gb" is one of them). 0 for a code no language has.
+fn languages_of(code: &str) -> u16 {
+    Language::ALL
+        .into_iter()
+        .filter(|language| language.short_code() == code || language.dictionary_code() == code)
+        .fold(0, |bits, language| bits | language_bit(language))
+}
+
+/// Every code an entry may name.
+fn language_codes() -> String {
+    let mut codes: Vec<&str> = Vec::new();
+    for language in Language::ALL {
+        for code in [language.dictionary_code(), language.short_code()] {
+            if !codes.contains(&code) {
+                codes.push(code);
+            }
+        }
+    }
+    codes.join(", ")
 }
 
 impl UserLexicon {
@@ -130,29 +161,46 @@ impl UserLexicon {
         for object in json_entries(json.as_bytes()) {
             let mut language = json_string(object, "language");
             if let Some(implied) = implied {
+                let file = languages_of(implied.dictionary_code());
                 if language.is_empty() {
-                    language = implied.short_code().to_owned();
-                } else if language != implied.short_code() {
+                    language = implied.dictionary_code().to_owned();
+                } else if languages_of(&language) == 0 || languages_of(&language) & !file != 0 {
                     report.reject(
                         &language,
-                        &format!("an entry for another language in the file of {}", implied.short_code()),
+                        &format!("an entry for another language in the file of {}", implied.dictionary_code()),
                     );
                     continue;
                 }
             }
             let languages = if language.is_empty() {
                 0
-            } else if let Some(&known) = Language::ALL.iter().find(|known| known.short_code() == language) {
-                language_bit(known)
+            } else if languages_of(&language) != 0 {
+                languages_of(&language)
             } else {
-                let codes: Vec<&str> = Language::ALL.iter().map(|known| known.short_code()).collect();
-                report.reject(&language, &format!("unknown language ({})", codes.join(", ")));
+                report.reject(&language, &format!("unknown language ({})", language_codes()));
                 continue;
             };
             let word = json_string(object, "word");
             let verb = json_string(object, "verb");
             if !word.is_empty() && !verb.is_empty() {
                 report.reject(&word, "both word and verb");
+                continue;
+            }
+
+            // An English entry is a word and how it is said: "tomato=t@m'Ato"
+            if languages != 0 && languages & !languages_of("en") == 0 {
+                if word.is_empty() {
+                    report.reject(&verb, "English has word entries only");
+                    continue;
+                }
+                match en::user_entry(&word) {
+                    Err(why) => report.reject(&word, why),
+                    Ok(_) if lexicon.english.len() >= Self::MAX_WORDS => report.reject(&word, "too many words"),
+                    Ok((spelling, form)) => {
+                        lexicon.english.entry(spelling).or_default().push((languages, form));
+                        report.words += 1;
+                    }
+                }
                 continue;
             }
 
@@ -234,7 +282,7 @@ impl UserLexicon {
     }
 
     pub fn is_empty(&self) -> bool {
-        self.words.is_empty() && self.verbs.is_empty() && self.slovenian.is_empty()
+        self.words.is_empty() && self.verbs.is_empty() && self.slovenian.is_empty() && self.english.is_empty()
     }
 }
 

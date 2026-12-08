@@ -65,12 +65,13 @@ impl Kind {
 
 /// The name of a file of one language, next to the file for every language
 /// it belongs to: `user.json` and Slovenian give `user_sl.json`; `None`, the
-/// name itself.
+/// name itself. The three English accents share one file, `user_en.json`
+/// ([`Language::dictionary_code`]).
 pub fn language_file(name: &str, language: Option<Language>) -> String {
     match (language, name.rsplit_once('.')) {
         (None, _) => name.to_owned(),
-        (Some(language), Some((stem, extension))) => format!("{stem}_{}.{extension}", language.short_code()),
-        (Some(language), None) => format!("{name}_{}", language.short_code()),
+        (Some(language), Some((stem, extension))) => format!("{stem}_{}.{extension}", language.dictionary_code()),
+        (Some(language), None) => format!("{name}_{}", language.dictionary_code()),
     }
 }
 

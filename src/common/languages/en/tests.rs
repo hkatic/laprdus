@@ -1,0 +1,357 @@
+//! Tests of the English front end: what each of the three accents makes of a
+//! text, as the trace of `phones_of()` (the IPA, `ˈ` and `ˌ` before a
+//! stressed syllable, `.` between syllables, `‖` between clauses).
+//!
+//! These are assertions about the engine's phones and stress, each row read
+//! against the sources `docs/english.md` names for it. They say nothing about
+//! how the audio sounds: that is for listeners.
+
+use super::accent::Accent;
+use super::{frontend, phones_of};
+use crate::formant::phones::Ph;
+use crate::language::Language;
+use crate::languages::Frontend;
+use crate::text::frontend::UserLexicon;
+use crate::text::{Frontend as _, Punctuation};
+
+const US: Language = Language::EnglishUs;
+const GB: Language = Language::EnglishGb;
+const AU: Language = Language::EnglishAu;
+
+fn chars(text: &str) -> Vec<char> {
+    text.chars().collect()
+}
+
+fn said(text: &str, language: Language) -> String {
+    phones_of(text, language).expect("an English locale")
+}
+
+/// Rows of (text, en-US, en-GB, en-AU).
+fn check(rows: &[(&str, &str, &str, &str)]) {
+    for &(text, us, gb, au) in rows {
+        assert_eq!(said(text, US), us, "en-US: {text}");
+        assert_eq!(said(text, GB), gb, "en-GB: {text}");
+        assert_eq!(said(text, AU), au, "en-AU: {text}");
+    }
+}
+
+/// Rows of two texts that are said the same way in every accent.
+fn same(rows: &[(&str, &str)]) {
+    for &(one, other) in rows {
+        for language in Language::ENGLISH {
+            assert_eq!(said(one, language), said(other, language), "{}: {one} / {other}", language.code());
+        }
+    }
+}
+
+#[test]
+fn every_english_locale_reaches_its_own_rules_and_no_other_languages_phone() {
+    let text = chars("The quick brown fox was far away, in the bath");
+    let first_english = Ph::EnKit as usize;
+    let mut traces = Vec::new();
+    for language in Language::ENGLISH {
+        let frontend = Frontend::new(language);
+        let utterance = frontend.process(&text, Punctuation::Period, false);
+        // Rendered by English's own realization, in this accent
+        assert_eq!(utterance.realized_by, Some(language), "{}", language.code());
+        assert!(!utterance.phones.is_empty());
+        for phone in &utterance.phones {
+            assert!(
+                phone.ph == Ph::Sil || phone.ph as usize >= first_english,
+                "{}: {:?} is no phone of English",
+                language.code(),
+                phone.ph
+            );
+        }
+        // Letters are named whatever the spelling mode: English has no
+        // letter sounds
+        assert!(!frontend.letter_sounds());
+        assert_eq!(
+            frontend.process(&chars("b"), Punctuation::Period, true),
+            frontend.process(&chars("b"), Punctuation::Period, false)
+        );
+        traces.push(said("The quick brown fox was far away, in the bath", language));
+    }
+    // Three accents, three readings
+    assert!(traces[0] != traces[1] && traces[1] != traces[2] && traces[0] != traces[2], "{traces:?}");
+
+    // And the other way: no other language gets an English phone or English's realization
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian, Language::Slovenian] {
+        let utterance = Frontend::new(language).process(&text, Punctuation::Period, false);
+        assert_eq!(utterance.realized_by, None, "{}", language.code());
+        assert!(utterance.phones.iter().all(|phone| (phone.ph as usize) < first_english), "{}", language.code());
+        assert_eq!(phones_of("far away", language), None);
+    }
+}
+
+#[test]
+fn r_after_a_vowel_is_american_and_links_in_british_and_australian() {
+    check(&[
+        ("car", "ˈkɑɹ", "ˈkɑː", "ˈkɐː"),
+        ("hard", "ˈhɑɹd", "ˈhɑːd", "ˈhɐːd"),
+        // The linking r before a vowel, and none before a consonant
+        ("far away", "ˈfɑɹ ə.ˈweɪ", "ˈfɑːɹ ə.ˈweɪ", "ˈfɐːɹ ə.ˈwæɪ"),
+        ("far from", "ˈfɑɹ ˈfɹʌm", "ˈfɑː ˈfɹɒm", "ˈfɐː ˈfɹɔm"),
+        ("better off", "ˈbɛ.ɾɚ ˈɔf", "ˈbɛ.təɹ ˈɒf", "ˈbe.ɾəɹ ˈɔf"),
+        // No r where the spelling has none
+        ("law and order", "ˈlɔ ənd ˈɔɹ.ɾɚ", "ˈlɔː ənd ˈɔː.də", "ˈloː ənd ˈoː.ɾə"),
+        (
+            "the car is hard to start",
+            "ðə ˈkɑɹ ɪz ˈhɑɹd tə ˈstɑɹt",
+            "ðə ˈkɑːɹ ɪz ˈhɑːd tə ˈstɑːt",
+            "ðə ˈkɐːɹ əz ˈhɐːd tə ˈstɐːt",
+        ),
+        ("near square cure", "ˈnɪɹ ˈskwɛɹ ˈkjʊɹ", "ˈnɪə ˈskwɛː ˈkjʊə", "ˈnɪə ˈskweː ˈkjʊə"),
+    ]);
+}
+
+#[test]
+fn the_vowels_of_the_lexical_sets_are_each_accents_own() {
+    check(&[
+        // BATH: the Australian dance, plant and chance keep the vowel of
+        // TRAP, can't and aunt do not (`tools/english/accents.tsv`)
+        ("bath dance can't", "ˈbæθ ˈdæns ˈkænt", "ˈbɑːθ ˈdɑːns ˈkɑːnt", "ˈbɐːθ ˈdæns ˈkɐːnt"),
+        ("aunt plant chance", "ˈænt ˈplænt ˈtʃæns", "ˈɑːnʔ ˈplɑːnʔ ˈtʃɑːns", "ˈɐːnt ˈplænt ˈtʃæns"),
+        ("goat", "ˈɡoʊt", "ˈɡəʊt", "ˈɡəʉt"),
+        ("face", "ˈfeɪs", "ˈfeɪs", "ˈfæɪs"),
+        ("price", "ˈpɹaɪs", "ˈpɹaɪs", "ˈpɹɑes"),
+        ("trap lot strut", "ˈtɹæp ˈlɑt ˈstɹʌt", "ˈtɹap ˈlɒʔ ˈstɹʌt", "ˈtɹæp ˈlɔt ˈstɹɐt"),
+        ("fleece goose choice", "ˈflis ˈɡus ˈtʃɔɪs", "ˈfliːs ˈɡuːs ˈtʃɔɪs", "ˈfliːs ˈɡʉːs ˈtʃoɪs"),
+        ("happy comma letter", "ˈhæ.pi ˈkɑ.mə ˈlɛ.ɾɚ", "ˈha.pi ˈkɒ.mə ˈlɛ.tə", "ˈhæ.pi ˈkɔ.mə ˈle.ɾə"),
+        // The j of new, tune, duty: not American
+        ("new tune duty", "ˈnu ˈtun ˈdu.ɾi", "ˈnjuː ˈtjuːn ˈdjuː.ti", "ˈnjʉː ˈtjʉːn ˈdjʉː.ɾi"),
+        // Words no set tells: each accent's own form
+        (
+            "tomato schedule either",
+            "tə.ˈmeɪ.ˌɾoʊ ˈskɛ.dʒʊl ˈi.ðɚ",
+            "tə.ˈmɑː.ˌtəʊ ˈʃɛ.dʒuːl ˈaɪ.ðə",
+            "tə.ˈmɐː.ˌɾəʉ ˈʃe.dʒʉːl ˈɑe.ðə",
+        ),
+    ]);
+}
+
+#[test]
+fn t_and_d_between_vowels_are_a_tap_in_american_and_australian() {
+    check(&[
+        ("ladder latter water", "ˈlæ.ɾɚ ˈlæ.ɾɚ ˈwɔ.ɾɚ", "ˈla.də ˈla.tə ˈwɔː.tə", "ˈlæ.ɾə ˈlæ.ɾə ˈwoː.ɾə"),
+        ("better butter city", "ˈbɛ.ɾɚ ˈbʌ.ɾɚ ˈsɪ.ɾi", "ˈbɛ.tə ˈbʌ.tə ˈsɪ.ti", "ˈbe.ɾə ˈbɐ.ɾə ˈsɪ.ɾi"),
+        ("bottle little", "ˈbɑ.ɾl̩ ˈlɪ.ɾl̩", "ˈbɒ.tl̩ ˈlɪ.tl̩", "ˈbɔ.ɾl̩ ˈlɪ.ɾl̩"),
+        // Before a syllabic n the glottal stop, in all three
+        ("button", "ˈbʌʔ.n̩", "ˈbʌʔ.n̩", "ˈbɐʔ.n̩"),
+        // Across words
+        ("get it", "ˈɡɛɾ ɪt", "ˈɡɛt ɪt", "ˈɡeɾ ət"),
+        ("what a day", "ˈwʌɾ ə ˈdeɪ", "ˈwɒt ə ˈdeɪ", "ˈwɔɾ ə ˈdæɪ"),
+        // Before the last vowel of tomato and photo, which is not reduced
+        (
+            "tomato potato photo",
+            "tə.ˈmeɪ.ˌɾoʊ pə.ˈteɪ.ˌɾoʊ ˈfoʊ.ˌɾoʊ",
+            "tə.ˈmɑː.ˌtəʊ pə.ˈteɪ.ˌtəʊ ˈfəʊ.ˌtəʊ",
+            "tə.ˈmɐː.ˌɾəʉ pə.ˈtæɪ.ˌɾəʉ ˈfəʉ.ˌɾəʉ",
+        ),
+        // Never before a stressed vowel inside a word
+        ("attack return", "ə.ˈtæk ɹɪ.ˈtɝn", "ə.ˈtak ɹɪ.ˈtɜːn", "ə.ˈtæk ɹə.ˈtɜːn"),
+    ]);
+}
+
+#[test]
+fn stress_moves_with_the_word_and_its_use() {
+    check(&[
+        ("record the record", "ɹɪ.ˈkɔɹd ðə ˈɹɛ.kɚd", "ɹɪ.ˈkɔːd ðə ˈɹɛ.kəd", "ɹɪ.ˈkoːd ðə ˈɹe.kəd"),
+        ("to record a record", "tə ɹɪ.ˈkɔɹɾ ə ˈɹɛ.kɚd", "tə ɹɪ.ˈkɔːd ə ˈɹɛ.kəd", "tə ɹɪ.ˈkoːɾ ə ˈɹe.kəd"),
+        (
+            "photograph photography",
+            "ˈfoʊ.ɾə.ˌɡɹæf fə.ˈtɑ.ɡɹə.fi",
+            "ˈfəʊ.tə.ˌɡɹɑːf fə.ˈtɒ.ɡɹə.fi",
+            "ˈfəʉ.ɾə.ˌɡɹɐːf fə.ˈtɔ.ɡɹə.fi",
+        ),
+    ]);
+}
+
+#[test]
+fn words_written_alike_are_told_apart_by_their_clause() {
+    check(&[
+        ("lead the way", "ˈlid ðə ˈweɪ", "ˈliːd ðə ˈweɪ", "ˈliːd ðə ˈwæɪ"),
+        ("a lead pipe", "ə ˈlɛd ˈpaɪp", "ə ˈlɛd ˈpaɪp", "ə ˈled ˈpɑep"),
+        ("I will read it", "aɪ wɪl ˈɹiɾ ɪt", "aɪ wɪl ˈɹiːd ɪt", "ɑe wəl ˈɹiːɾ ət"),
+        ("I read it yesterday", "aɪ ˈɹɛɾ ɪʔ ˈjɛ.stɚ.ˌdeɪ", "aɪ ˈɹɛd ɪʔ ˈjɛ.stə.di", "ɑe ˈɹeɾ əʔ ˈje.stə.ɾi"),
+        ("She has read it", "ʃi həz ˈɹɛɾ ɪt", "ʃi həz ˈɹɛd ɪt", "ʃi həz ˈɹeɾ ət"),
+        ("the wind blows", "ðə ˈwɪnd ˈbloʊz", "ðə ˈwɪnd ˈbləʊz", "ðə ˈwɪnd ˈbləʉz"),
+        ("wind the clock", "ˈwaɪnd ðə ˈklɑk", "ˈwaɪnd ðə ˈklɒk", "ˈwɑend ðə ˈklɔk"),
+        ("though through rough cough", "ˈðoʊ ˈθɹu ˈɹʌf ˈkɑf", "ˈðəʊ ˈθɹuː ˈɹʌf ˈkɒf", "ˈðəʉ ˈθɹʉː ˈɹɐf ˈkɔf"),
+    ]);
+}
+
+#[test]
+fn to_can_and_the_are_weak_where_they_lean_on_a_word() {
+    check(&[
+        // to: a schwa before a consonant, its vowel before a vowel
+        ("I want to go", "aɪ ˈwɑnt tə ˈɡoʊ", "aɪ ˈwɒnʔ tə ˈɡəʊ", "ɑe ˈwɔnt tə ˈɡəʉ"),
+        ("I want to eat", "aɪ ˈwɑnt tu ˈit", "aɪ ˈwɒnʔ tuː ˈiːt", "ɑe ˈwɔnt tʉː ˈiːt"),
+        // can: weak before its verb, strong where the clause ends on it
+        ("I can go", "aɪ kən ˈɡoʊ", "aɪ kən ˈɡəʊ", "ɑe kən ˈɡəʉ"),
+        ("Yes, I can.", "ˈjɛs ‖ aɪ ˈkæn", "ˈjɛs ‖ aɪ ˈkan", "ˈjes ‖ ɑe ˈkæn"),
+        ("fish and chips", "ˈfɪʃ ən ˈtʃɪps", "ˈfɪʃ ən ˈtʃɪps", "ˈfɪʃ ən ˈtʃɪps"),
+        ("the apple", "ði ˈæ.pl̩", "ði ˈa.pl̩", "ði ˈæ.pl̩"),
+        ("the car", "ðə ˈkɑɹ", "ðə ˈkɑː", "ðə ˈkɐː"),
+    ]);
+}
+
+#[test]
+fn a_token_in_mixed_case_is_said_as_its_parts_written_apart() {
+    same(&[
+        ("BVIAccessibility", "B V I accessibility"),
+        ("bviAccessibility", "B V I accessibility"),
+        ("camelCase", "camel case"),
+        ("screenReaderSettings", "screen reader settings"),
+        ("NVDASettings", "N V D A settings"),
+        ("XMLHttpRequest", "X M L H T T P request"),
+        ("XMLHTTPRequest", "X M L H T T P request"),
+        ("screenReader", "screen reader"),
+        ("ScreenReader", "screen reader"),
+        ("PDFViewer", "P D F viewer"),
+        ("exportPDF", "export P D F"),
+        ("parseHTTPHeader", "parse H T T P header"),
+        ("NASAResearch", "NASA research"),
+        ("HTML5Parser", "H T M L five parser"),
+        ("NVDA_settings", "N V D A settings"),
+        ("SAVE NOW", "save now"),
+    ]);
+    check(&[
+        ("iPhone", "ˈaɪ ˈfoʊn", "ˈaɪ ˈfəʊn", "ˈɑe ˈfəʉn"),
+        ("macOS", "ˈmæk ˈoʊ ˈɛs", "ˈmak ˈəʊ ˈɛs", "ˈmæk ˈəʉ ˈes"),
+        ("eBay", "ˈi ˈbeɪ", "ˈiː ˈbeɪ", "ˈiː ˈbæɪ"),
+        ("IPv6Address", "ˈaɪ.ˈpi ˈvi ˈsɪks ˈæ.ˌdɹɛs", "ˈaɪ.ˈpiː ˈviː ˈsɪks ə.ˈdɹɛs", "ˈɑe.ˈpiː ˈviː ˈsɪks ə.ˈdɹes"),
+        // Capitals are letters, small letters the word
+        ("US", "ˈju ˈɛs", "ˈjuː ˈɛs", "ˈjʉː ˈes"),
+        ("us", "ˈʌs", "ˈʌs", "ˈɐs"),
+        ("IT", "ˈaɪ ˈti", "ˈaɪ ˈtiː", "ˈɑe ˈtiː"),
+        ("it", "ˈɪt", "ˈɪt", "ˈɪt"),
+    ]);
+    // HTTP is letter by letter
+    assert!(said("XMLHttpRequest", US).starts_with("ˈɛks ˈɛm ˈɛl ˈeɪtʃ ˈti ˈti ˈpi "));
+}
+
+#[test]
+fn letters_written_one_by_one_are_letters() {
+    check(&[
+        ("Z", "ˈzi", "ˈzɛd", "ˈzed"),
+        ("z", "ˈzi", "ˈzɛd", "ˈzed"),
+        ("A B C", "ˈeɪ ˈbi ˈsi", "ˈeɪ ˈbiː ˈsiː", "ˈæɪ ˈbiː ˈsiː"),
+        ("B V I", "ˈbi ˈvi ˈaɪ", "ˈbiː ˈviː ˈaɪ", "ˈbiː ˈviː ˈɑe"),
+        ("x y z", "ˈɛks ˈwaɪ ˈzi", "ˈɛks ˈwaɪ ˈzɛd", "ˈeks ˈwɑe ˈzed"),
+    ]);
+    same(&[("a b c", "A B C"), ("A B", "a b")]);
+    // The article and the pronoun stay what they are
+    for language in Language::ENGLISH {
+        assert!(said("I got a B", language).contains(" ə ˈbi"), "{}", language.code());
+        assert!(said("A cat", language).starts_with("ə "), "{}", language.code());
+        assert!(said("Am I a fool", language).contains(" ə "), "{}", language.code());
+    }
+}
+
+#[test]
+fn a_word_in_no_dictionary_is_read_as_a_word() {
+    // Two words of the lexicon written as one: the first carries the stress
+    check(&[("touchscreen", "ˈtʌtʃ.ˌskɹin", "ˈtʌtʃ.ˌskɹiːn", "ˈtɐtʃ.ˌskɹiːn")]);
+    for language in Language::ENGLISH {
+        // The letter-to-sound rules: one word with one main stress, and no
+        // stress on -ing
+        for word in ["blorfing", "quibbleton", "zyntax", "Hrvoje", "Tbilisi"] {
+            let trace = said(word, language);
+            assert!(!trace.contains(' '), "{}: {word} is spelled: {trace}", language.code());
+            assert_eq!(trace.matches('ˈ').count(), 1, "{}: {word}: {trace}", language.code());
+        }
+        assert!(said("blorfing", language).starts_with('ˈ'), "{}", language.code());
+        // Letters without a vowel are spelled
+        assert_eq!(said("nvda", language), said("N V D A", language));
+        assert_eq!(said("mkdir", language).matches(' ').count(), 4);
+    }
+}
+
+#[test]
+fn the_users_own_word_is_said_in_the_accents_it_names() {
+    let json = r#"{ "entries": [
+        { "word": "tomato=t'omet@", "language": "en_gb" },
+        { "word": "the=D'i", "language": "en" }
+    ] }"#;
+    let (lexicon, report) = UserLexicon::parse(json);
+    assert_eq!((report.words, report.rejected), (2, 0), "{}", report.first_error);
+    let read = |accent: Accent, user: Option<&UserLexicon>| {
+        frontend::trace(&frontend::process(&chars("the tomato"), Punctuation::Period, accent, user), accent)
+    };
+    // British alone has the user's tomato; the user's word wins over a
+    // function word in every accent
+    assert_eq!(read(Accent::Gb, Some(&lexicon)), "ˈðiː ˈtəʊ.meɪ.tə");
+    assert_eq!(read(Accent::Au, Some(&lexicon)), "ˈðiː tə.ˈmɐː.ˌɾəʉ");
+    assert_eq!(read(Accent::Gb, None), "ðə tə.ˈmɑː.ˌtəʊ");
+
+    // Through the front door, as the engine does it
+    let mut british = Frontend::new(GB);
+    let plain = british.process(&chars("tomato"), Punctuation::Period, false);
+    british.set_user_lexicon(Some(lexicon));
+    assert_ne!(british.process(&chars("tomato"), Punctuation::Period, false), plain);
+}
+
+#[test]
+fn a_number_is_said_as_the_accent_says_it() {
+    same(&[("21", "twenty-one"), ("1st", "first")]);
+    assert_eq!(said("105", US), said("one hundred five", US));
+    assert_eq!(said("105", GB), said("one hundred and five", GB));
+    assert_eq!(said("105", AU), said("one hundred and five", AU));
+}
+
+#[test]
+fn every_entry_of_the_lexicon_can_be_said_in_every_accent() {
+    use super::{dia, function, lexicon, mapping};
+    let mut words = 0;
+    let mut before = String::new();
+    for (word, entry) in lexicon::entries() {
+        words += 1;
+        assert!(before < word, "{before} before {word}: the table is sorted");
+        assert_eq!(lexicon::lookup(&word), Some(entry), "{word}");
+        for accent in Accent::ALL {
+            let forms: Vec<_> = entry.forms(accent).collect();
+            assert!(!forms.is_empty(), "{word} has no form for {accent:?}");
+            for (form, uses) in forms {
+                assert!(uses.bytes().all(|tag| b"nvjpm".contains(&tag)), "{word}: {uses}");
+                let said = mapping::sounds(&dia::parse(form), accent);
+                assert!(said.sounds.iter().all(|sound| sound.ph as usize >= Ph::EnKit as usize), "{word}: {form}");
+                if !form.bytes().any(dia::is_vowel) {
+                    // hm, sh, 's: nothing to stress
+                    assert!(form.bytes().all(dia::is_consonant), "{word}: {form}");
+                    continue;
+                }
+                assert!(dia::is_form(form), "{word}: {form}");
+                assert!(said.sounds.iter().any(|sound| sound.is_nucleus()), "{word}: {form} in {accent:?}");
+                // A main stress, but for the words with a weak form, which
+                // the table of function words reads, and the clipped ones
+                // ('em, 'cause)
+                let stressed = form.bytes().any(|c| c == dia::PRIMARY);
+                assert!(stressed || function::find(&word).is_some() || word.starts_with('\''), "{word}: {form}");
+            }
+        }
+        before = word;
+    }
+    assert_eq!(words, lexicon::len());
+    assert!(words > 100_000);
+}
+
+#[test]
+fn how_a_word_is_known_is_told_apart() {
+    use super::standing_of;
+    for (word, standing) in [
+        ("the", "function"),
+        ("water", "confirmed"),
+        ("tomato", "single"),
+        ("touchscreen", "compound"),
+        ("blorfing", "rules"),
+        ("nvda", "spelled"),
+    ] {
+        assert_eq!(standing_of(word, US), Some(standing), "{word}");
+    }
+    // No dictionary of Australian English was read: its forms come from the
+    // others by rule, but for the few a source gives by hand
+    assert_eq!(standing_of("water", AU), Some("derived"));
+    assert_eq!(standing_of("can't", AU), Some("verified"));
+    assert_eq!(standing_of("water", Language::Croatian), None);
+}

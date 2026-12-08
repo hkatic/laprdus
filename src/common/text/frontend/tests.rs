@@ -3,6 +3,7 @@
 
 use super::letters::{chars, to_lower};
 use super::notation::parse_lex_entry;
+use super::user_lexicon::language_bit;
 use super::{UserLexicon, is_foreign_letter, is_letter_name, letter_name, spelling_letter};
 use crate::formant::phones::{Accent, Ph};
 use crate::language::Language;
@@ -124,7 +125,10 @@ fn the_users_lexicon_counts_what_it_takes_and_what_it_skips() {
     for (json, error) in [
         (r#"{"entries":[{"verb":"xyz"}]}"#, "xyz: expected root:classes[:prefixes] with a long ije (i a t e)"),
         (r#"{"entries":[{"verb":"zatrub=i"}]}"#, "zatrub=i: expected st'e:m=classes (i a t u e n < p P)"),
-        (r#"{"entries":[{"word":"a'a","language":"de"}]}"#, "de: unknown language (hr, sr, bs, sl)"),
+        (
+            r#"{"entries":[{"word":"a'a","language":"de"}]}"#,
+            "de: unknown language (hr, sr, bs, sl, en, en_us, en_gb, en_au)",
+        ),
         (r#"{"entries":[{"word":"a'a","verb":"b"}]}"#, "a'a: both word and verb"),
         (r#"{"entries":[{"verb":"dijel:i","language":"sl"}]}"#, "dijel:i: Slovenian has word entries only"),
         (r#"{"entries":[{"comment":"x"}]}"#, r#"{"comment":"x"}: neither word nor verb"#),
@@ -145,6 +149,45 @@ fn the_users_lexicon_counts_what_it_takes_and_what_it_skips() {
         let (lexicon, report) = UserLexicon::parse(json);
         assert!(lexicon.is_empty() && report.words == 0 && report.verbs == 0, "{json}");
     }
+}
+
+#[test]
+fn the_users_lexicon_takes_english_words_for_every_accent_or_one() {
+    // "en" is the three accents; one accent may have a word its own way
+    let json = r#"{ "entries": [
+        { "word": "Tomato = t@m'Ato", "language": "en" },
+        { "word": "tomato=t@m'eto", "language": "en_us" },
+        { "word": "tomato", "language": "en" },
+        { "word": "tomato=tmt", "language": "en" },
+        { "word": "tomato=t@mAto", "language": "en_gb" },
+        { "word": "to mato=t@m'Ato", "language": "en_au" },
+        { "verb": "tomato=t@m'Ato", "language": "en" },
+    ] }"#;
+    let (lexicon, report) = UserLexicon::parse(json);
+    assert_eq!((report.words, report.verbs, report.rejected), (2, 0, 5));
+    assert_eq!(report.first_error, "tomato: an English entry is written word=pronunciation");
+    let all = Language::ENGLISH.iter().fold(0, |bits, &language| bits | language_bit(language));
+    assert_eq!(
+        lexicon.english["tomato"],
+        [(all, "t@m'Ato".to_string()), (language_bit(Language::EnglishUs), "t@m'eto".to_string())]
+    );
+    assert!(lexicon.words.is_empty() && lexicon.verbs.is_empty());
+
+    // The file of English: an entry without a language is for the three
+    // accents, one for an accent stays that accent's, another language's is
+    // refused; and the file of another language refuses an English entry
+    let english = r#"{ "entries": [
+        { "word": "data=d'At@" },
+        { "word": "data=d'et@", "language": "en_us" },
+        { "word": "data=d'a:ta", "language": "hr" },
+    ] }"#;
+    let (lexicon, report) = UserLexicon::parse_files(&[("accents_en.json", english, Some(Language::EnglishUs))]);
+    assert_eq!((report.words, report.rejected), (2, 1));
+    assert!(report.first_error.contains("an entry for another language in the file of en"), "{}", report.first_error);
+    assert_eq!(lexicon.english["data"].len(), 2);
+    let (lexicon, report) = UserLexicon::parse_files(&[("accents_sl.json", english, Some(Language::Slovenian))]);
+    assert_eq!((report.words, report.rejected), (0, 3), "{}", report.first_error);
+    assert!(lexicon.english.is_empty());
 }
 
 #[test]

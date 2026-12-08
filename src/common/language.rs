@@ -13,35 +13,114 @@ pub enum Language {
     Serbian,
     Bosnian,
     Slovenian,
+    /// English in the reference accent General American (`languages/en`).
+    EnglishUs,
+    /// English in the reference accent Standard Southern British.
+    EnglishGb,
+    /// English in the reference accent General Australian.
+    EnglishAu,
 }
 
 impl Language {
     /// How many languages there are.
-    pub const COUNT: usize = 4;
-    pub const ALL: [Language; Self::COUNT] = [Self::Croatian, Self::Serbian, Self::Bosnian, Self::Slovenian];
+    pub const COUNT: usize = 7;
+    pub const ALL: [Language; Self::COUNT] = [
+        Self::Croatian,
+        Self::Serbian,
+        Self::Bosnian,
+        Self::Slovenian,
+        Self::EnglishUs,
+        Self::EnglishGb,
+        Self::EnglishAu,
+    ];
 
-    /// Language and region: "hr-HR", "sr-RS", "bs-BA", "sl-SI".
+    /// The three English reference accents.
+    pub const ENGLISH: [Language; 3] = [Self::EnglishUs, Self::EnglishGb, Self::EnglishAu];
+
+    /// One language for each set of dictionary files (`user_sl.json`,
+    /// `accents_en.json`; [`dictionary_code`](Self::dictionary_code)): the
+    /// three English accents share one set, and the first of them stands for
+    /// it here.
+    pub const DICTIONARIES: [Language; 5] =
+        [Self::Croatian, Self::Serbian, Self::Bosnian, Self::Slovenian, Self::EnglishUs];
+
+    /// Language and region: "hr-HR", "sr-RS", "bs-BA", "sl-SI", "en-US",
+    /// "en-GB", "en-AU".
     pub fn code(self) -> &'static str {
-        ["hr-HR", "sr-RS", "bs-BA", "sl-SI"][self as usize]
+        match self {
+            Self::Croatian => "hr-HR",
+            Self::Serbian => "sr-RS",
+            Self::Bosnian => "bs-BA",
+            Self::Slovenian => "sl-SI",
+            Self::EnglishUs => "en-US",
+            Self::EnglishGb => "en-GB",
+            Self::EnglishAu => "en-AU",
+        }
     }
 
-    /// ISO 639-1 code alone: "hr", "sr", "bs", "sl".
+    /// The short code a platform's keys and a host's options name the
+    /// language by: the ISO 639-1 code alone, "hr", "sr", "bs", "sl", and for
+    /// English, which is three languages here, the code with its region,
+    /// "en_us", "en_gb", "en_au". The files of a language's dictionaries are
+    /// named by [`dictionary_code`](Self::dictionary_code).
     pub fn short_code(self) -> &'static str {
+        match self {
+            Self::EnglishUs => "en_us",
+            Self::EnglishGb => "en_gb",
+            Self::EnglishAu => "en_au",
+            _ => &self.code()[..2],
+        }
+    }
+
+    /// The code in the names of a language's dictionary files (`user_sl.json`,
+    /// `emoji_en.json`, `accents_en.json`) and of its data folder: the ISO
+    /// 639-1 code. The three English accents share one set of files; an entry
+    /// may be for some of them alone.
+    pub fn dictionary_code(self) -> &'static str {
         &self.code()[..2]
+    }
+
+    /// Whether the language is English in one of its accents.
+    pub fn is_english(self) -> bool {
+        matches!(self, Self::EnglishUs | Self::EnglishGb | Self::EnglishAu)
     }
 
     /// Windows language identifier (Serbian and Bosnian: Latin script).
     pub fn lcid(self) -> u16 {
-        [0x041A, 0x081A, 0x141A, 0x0424][self as usize]
+        match self {
+            Self::Croatian => 0x041A,
+            Self::Serbian => 0x081A,
+            Self::Bosnian => 0x141A,
+            Self::Slovenian => 0x0424,
+            Self::EnglishUs => 0x0409,
+            Self::EnglishGb => 0x0809,
+            Self::EnglishAu => 0x0C09,
+        }
     }
 
     pub fn english_name(self) -> &'static str {
-        ["Croatian", "Serbian", "Bosnian", "Slovenian"][self as usize]
+        match self {
+            Self::Croatian => "Croatian",
+            Self::Serbian => "Serbian",
+            Self::Bosnian => "Bosnian",
+            Self::Slovenian => "Slovenian",
+            Self::EnglishUs => "English (United States)",
+            Self::EnglishGb => "English (United Kingdom)",
+            Self::EnglishAu => "English (Australia)",
+        }
     }
 
     /// The language's own name of itself (Latin script).
     pub fn native_name(self) -> &'static str {
-        ["Hrvatski", "Srpski", "Bosanski", "Slovenščina"][self as usize]
+        match self {
+            Self::Croatian => "Hrvatski",
+            Self::Serbian => "Srpski",
+            Self::Bosnian => "Bosanski",
+            Self::Slovenian => "Slovenščina",
+            Self::EnglishUs => "English (United States)",
+            Self::EnglishGb => "English (United Kingdom)",
+            Self::EnglishAu => "English (Australia)",
+        }
     }
 
     /// Whether the letters of the language may be spelled by their sounds:
@@ -53,12 +132,110 @@ impl Language {
         crate::languages::rules(self).letter_sounds()
     }
 
+    /// The English accent of a region, given as the region subtag of a
+    /// language tag in any case ("US", "gb", "AU"; "UK" is taken for GB).
+    /// For a region that is none of the three, the reference accent nearest
+    /// to how English is taught and spoken there, by the table below: **an
+    /// unvalidated choice**, made so that such a system gets English at all,
+    /// not a claim that Canadian is American or that New Zealand English is
+    /// Australian. `None` for a region the table does not have.
+    pub fn english_of_region(region: &str) -> Option<Self> {
+        // Rhotic North American English and the Philippines with American;
+        // New Zealand and the Pacific with Australian; Ireland, South Asia,
+        // Africa, Singapore, Hong Kong and the Caribbean with British.
+        const NEAREST: [(&str, Language); 24] = [
+            ("US", Language::EnglishUs),
+            ("GB", Language::EnglishGb),
+            ("UK", Language::EnglishGb),
+            ("AU", Language::EnglishAu),
+            ("CA", Language::EnglishUs),
+            ("PH", Language::EnglishUs),
+            ("PR", Language::EnglishUs),
+            ("NZ", Language::EnglishAu),
+            ("FJ", Language::EnglishAu),
+            ("PG", Language::EnglishAu),
+            ("IE", Language::EnglishGb),
+            ("IN", Language::EnglishGb),
+            ("PK", Language::EnglishGb),
+            ("ZA", Language::EnglishGb),
+            ("NG", Language::EnglishGb),
+            ("KE", Language::EnglishGb),
+            ("GH", Language::EnglishGb),
+            ("SG", Language::EnglishGb),
+            ("MY", Language::EnglishGb),
+            ("HK", Language::EnglishGb),
+            ("MT", Language::EnglishGb),
+            ("JM", Language::EnglishGb),
+            ("TT", Language::EnglishGb),
+            ("ZW", Language::EnglishGb),
+        ];
+        NEAREST.iter().find(|(known, _)| known.eq_ignore_ascii_case(region)).map(|&(_, language)| language)
+    }
+
+    /// The region of a language tag: the first subtag of two letters after
+    /// the language ("en-US", "en_GB.UTF-8", "en-Latn-AU"; "001" and "150"
+    /// are no regions here).
+    fn region_of(tag: &str) -> Option<&str> {
+        tag.split(['-', '_', '.', '@'])
+            .skip(1)
+            .find(|subtag| subtag.len() == 2 && subtag.bytes().all(|b| b.is_ascii_alphabetic()))
+    }
+
+    /// The region of the system as the environment names it (`LC_ALL`,
+    /// `LC_MESSAGES`, `LANG`, the first that is set: "en_AU.UTF-8" is "AU"),
+    /// for [`resolve`](Self::resolve) on Linux and macOS. `None` where none
+    /// of them names a region, as on Windows; a platform with an interface
+    /// of its own for the region (Android, Apple, NVDA) passes that instead.
+    pub fn system_region() -> Option<String> {
+        ["LC_ALL", "LC_MESSAGES", "LANG"]
+            .into_iter()
+            .filter_map(|name| std::env::var(name).ok())
+            .find(|value| !value.is_empty())
+            .and_then(|value| Self::region_of(&value).map(str::to_ascii_uppercase))
+    }
+
+    /// Whether a tag or name says English without saying which: "en", "eng",
+    /// "en-001", "English"; and with a region none of the reference accents
+    /// is near ("en-XX").
+    pub fn is_english_without_accent(tag: &str) -> bool {
+        let subtag = tag.split(['-', '_', '.', '@']).next().unwrap_or_default();
+        if subtag.eq_ignore_ascii_case("en") || subtag.eq_ignore_ascii_case("eng") {
+            return Self::region_of(tag).and_then(Self::english_of_region).is_none();
+        }
+        tag.eq_ignore_ascii_case("english")
+    }
+
+    /// The language a host asked for by `tag`, where English without a region
+    /// is the user's own choice among the three accents.
+    ///
+    /// The maintainer's order of 2026-12-08: English with a region is that
+    /// region's accent ([`english_of_region`](Self::english_of_region));
+    /// English alone is `chosen`, the English the user chose in the settings,
+    /// when there is one; else the accent of `system_region`, the region of
+    /// the system, when it is the United States, the United Kingdom or
+    /// Australia; else General American. Every other tag is what
+    /// [`parse`](Self::parse) says.
+    pub fn resolve(tag: &str, chosen: Option<Language>, system_region: Option<&str>) -> Option<Self> {
+        if !Self::is_english_without_accent(tag) {
+            return Self::parse(tag);
+        }
+        let own = |region: &str| ["US", "GB", "UK", "AU"].iter().any(|known| known.eq_ignore_ascii_case(region));
+        chosen
+            .filter(|language| language.is_english())
+            .or_else(|| system_region.filter(|region| own(region)).and_then(Self::english_of_region))
+            .or(Some(Self::EnglishUs))
+    }
+
     /// Parses a language tag or name in any case: "hr", "hr-HR", "hr_HR",
     /// "hrv", "sr-Latn-RS", "sr-Cyrl", "srp", "bs", "bos", "sl", "sl-SI",
-    /// "slv", "Croatian", "hrvatski", "Slovenian", "Slovene", "slovenščina".
-    /// Only the first subtag of a tag counts.
+    /// "slv", "Croatian", "hrvatski", "Slovenian", "Slovene", "slovenščina",
+    /// "en-US", "en_GB", "en-AU", "en_us", "English (Australia)". Only the
+    /// first subtag of a tag counts, but for English, whose region chooses
+    /// the accent; English without a region ("en", "eng", "English") is
+    /// General American here, and [`resolve`](Self::resolve) is what a host
+    /// that knows the user's choice calls.
     pub fn parse(tag: &str) -> Option<Self> {
-        const NAMES: [(&str, Language); 12] = [
+        const NAMES: [(&str, Language); 27] = [
             ("croatian", Language::Croatian),
             ("hrvatski", Language::Croatian),
             ("serbian", Language::Serbian),
@@ -71,6 +248,21 @@ impl Language {
             ("slovensko", Language::Slovenian),
             ("slovenscina", Language::Slovenian),
             ("slovenščina", Language::Slovenian),
+            ("english", Language::EnglishUs),
+            ("english (united states)", Language::EnglishUs),
+            ("english (us)", Language::EnglishUs),
+            ("american english", Language::EnglishUs),
+            ("us english", Language::EnglishUs),
+            ("english (united kingdom)", Language::EnglishGb),
+            ("english (uk)", Language::EnglishGb),
+            ("english (gb)", Language::EnglishGb),
+            ("british english", Language::EnglishGb),
+            ("uk english", Language::EnglishGb),
+            ("english (australia)", Language::EnglishAu),
+            ("english (au)", Language::EnglishAu),
+            ("australian english", Language::EnglishAu),
+            ("english (great britain)", Language::EnglishGb),
+            ("australian", Language::EnglishAu),
         ];
         let subtag = tag.split(['-', '_', '.', '@']).next().unwrap_or_default().to_ascii_lowercase();
         match subtag.as_str() {
@@ -78,6 +270,7 @@ impl Language {
             "sr" | "srp" => Some(Self::Serbian),
             "bs" | "bos" => Some(Self::Bosnian),
             "sl" | "slv" => Some(Self::Slovenian),
+            "en" | "eng" => Some(Self::region_of(tag).and_then(Self::english_of_region).unwrap_or(Self::EnglishUs)),
             code if code.len() == 2 || code.len() == 3 => None,
             _ => {
                 let name = tag.to_ascii_lowercase();
@@ -111,9 +304,79 @@ mod tests {
         ] {
             assert_eq!(Language::parse(tag), Some(language), "{tag}");
         }
-        for tag in ["", "en", "bo", "srb", "sla", "deutsch", "hrvatski-HR"] {
+        for tag in ["", "bo", "srb", "sla", "deutsch", "hrvatski-HR", "de-US"] {
             assert_eq!(Language::parse(tag), None, "{tag}");
         }
         assert_eq!((Slovenian.short_code(), Slovenian.lcid(), Bosnian.code()), ("sl", 0x0424, "bs-BA"));
+    }
+
+    /// The region of an English tag chooses the accent, and each of the three
+    /// is a language of its own with its own codes.
+    #[test]
+    fn english_is_three_languages() {
+        for (tag, language) in [
+            ("en-US", EnglishUs),
+            ("en_US.UTF-8", EnglishUs),
+            ("EN-us", EnglishUs),
+            ("en_us", EnglishUs),
+            ("eng-US", EnglishUs),
+            ("en-GB", EnglishGb),
+            ("en_gb", EnglishGb),
+            ("en-UK", EnglishGb),
+            ("en-Latn-GB", EnglishGb),
+            ("en-AU", EnglishAu),
+            ("en_AU@euro", EnglishAu),
+            ("English (United States)", EnglishUs),
+            ("english (united kingdom)", EnglishGb),
+            ("English (Australia)", EnglishAu),
+            ("British English", EnglishGb),
+            // Without a region: General American, the last resort
+            ("en", EnglishUs),
+            ("eng", EnglishUs),
+            ("en-001", EnglishUs),
+            ("English", EnglishUs),
+            // The nearest reference accent of another region
+            ("en-CA", EnglishUs),
+            ("en-NZ", EnglishAu),
+            ("en-IE", EnglishGb),
+            ("en-IN", EnglishGb),
+            ("en-ZA", EnglishGb),
+        ] {
+            assert_eq!(Language::parse(tag), Some(language), "{tag}");
+        }
+        let codes = Language::ENGLISH.map(|language| (language.code(), language.short_code(), language.lcid()));
+        assert_eq!(codes, [("en-US", "en_us", 0x0409), ("en-GB", "en_gb", 0x0809), ("en-AU", "en_au", 0x0C09)]);
+        assert!(Language::ENGLISH.iter().all(|language| language.dictionary_code() == "en" && language.is_english()));
+        assert_eq!(Language::ALL[..4], [Croatian, Serbian, Bosnian, Slovenian]);
+        // Every language is found again by each of its codes and names.
+        for language in Language::ALL {
+            for name in [language.code(), language.short_code(), language.english_name(), language.native_name()] {
+                assert_eq!(Language::parse(name), Some(language), "{name}");
+            }
+        }
+    }
+
+    /// English without a region: the user's choice, then the system's region
+    /// when it is one of the three, then General American.
+    #[test]
+    fn english_without_a_region_is_the_users_choice() {
+        for tag in ["en", "eng", "English", "en-001", "EN", "en-XX"] {
+            assert_eq!(Language::resolve(tag, Some(EnglishAu), Some("GB")), Some(EnglishAu), "{tag}");
+            assert_eq!(Language::resolve(tag, None, Some("GB")), Some(EnglishGb), "{tag}");
+            assert_eq!(Language::resolve(tag, None, Some("au")), Some(EnglishAu), "{tag}");
+            // A system elsewhere does not choose: Croatia, Canada
+            assert_eq!(Language::resolve(tag, None, Some("HR")), Some(EnglishUs), "{tag}");
+            assert_eq!(Language::resolve(tag, None, Some("CA")), Some(EnglishUs), "{tag}");
+            assert_eq!(Language::resolve(tag, None, None), Some(EnglishUs), "{tag}");
+            // A choice that is no English is no choice
+            assert_eq!(Language::resolve(tag, Some(Croatian), None), Some(EnglishUs), "{tag}");
+        }
+        // A region in the tag wins over both
+        assert_eq!(Language::resolve("en-GB", Some(EnglishAu), Some("US")), Some(EnglishGb));
+        assert_eq!(Language::resolve("en-NZ", Some(EnglishUs), Some("US")), Some(EnglishAu));
+        // Other languages are untouched
+        assert_eq!(Language::resolve("hr-HR", Some(EnglishAu), Some("AU")), Some(Croatian));
+        assert_eq!(Language::resolve("sl", None, None), Some(Slovenian));
+        assert_eq!(Language::resolve("de", Some(EnglishAu), None), None);
     }
 }

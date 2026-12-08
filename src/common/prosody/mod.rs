@@ -46,6 +46,11 @@ pub struct Utterance {
     pub item_break: bool,
     /// Goes on after such a pause.
     pub continued: bool,
+    /// The tune of the clause where the language's own melody tells more
+    /// kinds apart than [`ClauseKind`] does (English: a list item, a tag
+    /// question, a question with a statement's word order); the language
+    /// defines the numbers, and 0 is the tune of the kind.
+    pub tune: u8,
 }
 
 impl Default for Utterance {
@@ -62,6 +67,7 @@ impl Default for Utterance {
             minor_break: false,
             item_break: false,
             continued: false,
+            tune: 0,
         }
     }
 }
@@ -149,6 +155,8 @@ pub fn split_at_breaks(utt: &Utterance) -> Vec<Utterance> {
             minor_break: i < n,
             item_break: i < n && utt.phones[i].item_break,
             continued: begin > 0,
+            // The tune belongs to the end of the clause
+            tune: if i == n { utt.tune } else { 0 },
         });
         begin = i;
     }

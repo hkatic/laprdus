@@ -266,7 +266,7 @@ fn c_api_lists_voices() {
 
     assert_eq!(default_voice(), "zvonko");
     // SAFETY: no arguments.
-    assert_eq!(unsafe { laprdus_get_language_count() }, 4);
+    assert_eq!(unsafe { laprdus_get_language_count() }, 7);
 }
 
 /// C API initializes with voice
@@ -496,20 +496,23 @@ fn old_voice_ids_load_the_renamed_voices() {
     assert!(voice_info_by_id(None).is_err());
 }
 
-/// The four languages are listed and Zvonko is the default voice
+/// The languages are listed and Zvonko is the default voice
 #[test]
-fn the_four_languages_are_listed_and_zvonko_is_the_default_voice() {
+fn the_languages_are_listed_and_zvonko_is_the_default_voice() {
     assert_eq!(default_voice(), "zvonko");
     let zvonko = voice_info_by_id(Some(&default_voice())).expect("the default voice");
     assert!(zvonko.data_filename.is_null());
 
     // SAFETY: no arguments.
-    assert_eq!(unsafe { laprdus_get_language_count() }, 4);
-    const EXPECTED: [(&str, &str, u16, &str, &str); 4] = [
+    assert_eq!(unsafe { laprdus_get_language_count() }, 7);
+    const EXPECTED: [(&str, &str, u16, &str, &str); 7] = [
         ("hr-HR", "hr", 0x041A, "Croatian", "Hrvatski"),
         ("sr-RS", "sr", 0x081A, "Serbian", "Srpski"),
         ("bs-BA", "bs", 0x141A, "Bosnian", "Bosanski"),
         ("sl-SI", "sl", 0x0424, "Slovenian", "Slovenščina"),
+        ("en-US", "en_us", 0x0409, "English (United States)", "English (United States)"),
+        ("en-GB", "en_gb", 0x0809, "English (United Kingdom)", "English (United Kingdom)"),
+        ("en-AU", "en_au", 0x0C09, "English (Australia)", "English (Australia)"),
     ];
     // SAFETY: all zero is a valid value of the structure (pointers and an integer).
     let mut info: LaprdusLanguageInfo = unsafe { std::mem::zeroed() };
@@ -525,16 +528,94 @@ fn the_four_languages_are_listed_and_zvonko_is_the_default_voice() {
     // SAFETY: an index past the end and a NULL out pointer are what the call
     // is asked to refuse.
     unsafe {
-        assert_eq!(laprdus_get_language_info(4, &mut info), LAPRDUS_ERROR_INVALID_PARAMETER);
+        assert_eq!(laprdus_get_language_info(7, &mut info), LAPRDUS_ERROR_INVALID_PARAMETER);
         assert_eq!(laprdus_get_language_info(0, null_mut()), LAPRDUS_ERROR_INVALID_PARAMETER);
     }
 
-    // Every voice's native language is one of the four
+    // Every voice's native language is one of the first four: no voice is
+    // English by birth
     // SAFETY: no arguments.
     for i in 0..unsafe { laprdus_get_voice_count() } {
         let code = text(voice_info(i).expect("a voice").language_code);
         assert!(["hr-HR", "sr-RS", "bs-BA", "sl-SI"].contains(&code.as_str()), "{code}");
     }
+}
+
+/// English is three languages: the region chooses the accent, English alone
+/// is the user's choice, then the system's region, then American; and only
+/// Michael, John and Chris speak it
+#[test]
+fn english_is_three_accents_and_three_voices() {
+    let resolve = |tag: &str, chosen: Option<&str>, region: Option<&str>| -> Option<String> {
+        let tag = CString::new(tag).unwrap();
+        let chosen = chosen.map(|chosen| CString::new(chosen).unwrap());
+        let region = region.map(|region| CString::new(region).unwrap());
+        // SAFETY: C strings that live through the call, or NULL.
+        let code = unsafe {
+            laprdus_resolve_language(
+                tag.as_ptr(),
+                chosen.as_ref().map_or(std::ptr::null(), |chosen| chosen.as_ptr()),
+                region.as_ref().map_or(std::ptr::null(), |region| region.as_ptr()),
+            )
+        };
+        (!code.is_null()).then(|| text(code))
+    };
+    for (tag, chosen, region, code) in [
+        ("en-US", None, None, Some("en-US")),
+        ("en_GB", Some("en-AU"), Some("US"), Some("en-GB")),
+        ("en-AU", Some("en-US"), Some("GB"), Some("en-AU")),
+        ("en", None, None, Some("en-US")),
+        ("en", Some("en-GB"), Some("AU"), Some("en-GB")),
+        ("en", None, Some("AU"), Some("en-AU")),
+        ("English", None, Some("gb"), Some("en-GB")),
+        ("en-001", None, Some("DE"), Some("en-US")),
+        ("eng", Some("hr"), None, Some("en-US")),
+        ("en-NZ", Some("en-US"), None, Some("en-AU")),
+        ("en-IE", None, None, Some("en-GB")),
+        ("en-CA", Some("en-GB"), None, Some("en-US")),
+        ("sl", Some("en-GB"), Some("AU"), Some("sl-SI")),
+        ("de", Some("en-GB"), Some("AU"), None),
+    ] {
+        assert_eq!(resolve(tag, chosen, region).as_deref(), code, "{tag} {chosen:?} {region:?}");
+    }
+    // SAFETY: NULL is what the call is asked to refuse.
+    assert!(unsafe { laprdus_resolve_language(std::ptr::null(), std::ptr::null(), std::ptr::null()) }.is_null());
+
+    let name = |voice: &str, tag: &str| -> Option<String> {
+        let (voice, tag) = (CString::new(voice).unwrap(), CString::new(tag).unwrap());
+        // SAFETY: C strings that live through the call.
+        let name = unsafe { laprdus_get_voice_name(voice.as_ptr(), tag.as_ptr()) };
+        (!name.is_null()).then(|| text(name))
+    };
+    for tag in ["en-US", "en-GB", "en-AU"] {
+        assert_eq!(name("zvonko", tag).as_deref(), Some("Michael"), "{tag}");
+        assert_eq!(name("stojan", tag).as_deref(), Some("John"), "{tag}");
+        assert_eq!(name("mirsad", tag).as_deref(), Some("Chris"), "{tag}");
+        for voice in ["josip", "detence", "baba", "djedo", "orguljas", "dalmacija_klapa", "becarac", "solunac"] {
+            assert_eq!(name(voice, tag), None, "{voice} {tag}");
+        }
+    }
+
+    // The language set changes what is said: the same digits, three readings
+    let engine = Engine::formant("zvonko");
+    let mut heard = Vec::new();
+    for tag in ["hr", "en-US", "en-GB", "en-AU"] {
+        assert_eq!(engine.set_language(Some(tag)), LAPRDUS_OK, "{tag}");
+        heard.push(engine.speak("The car is hard to start: 105."));
+    }
+    for (i, first) in heard.iter().enumerate() {
+        assert!(!first.is_empty());
+        for second in &heard[i + 1..] {
+            assert!(first != second);
+        }
+    }
+    // A recorded voice does not speak English: Michael speaks for it
+    let engine = Engine::new();
+    assert_eq!(engine.set_voice("josip", &data_dir()), LAPRDUS_OK);
+    assert_eq!(engine.set_language(Some("en-GB")), LAPRDUS_OK);
+    assert_eq!(engine.voice(), "josip");
+    // SAFETY: a live handle.
+    assert_eq!(text(unsafe { laprdus_get_speaking_voice(engine.0) }), "zvonko");
 }
 
 // =============================================================================
@@ -568,7 +649,7 @@ fn the_language_is_chosen_by_a_tag() {
     }
     assert_eq!(engine.set_language(Some("bs")), LAPRDUS_OK);
     assert_eq!(engine.set_language(Some("de")), LAPRDUS_ERROR_INVALID_PARAMETER);
-    assert_eq!(engine.set_language(Some("english")), LAPRDUS_ERROR_INVALID_PARAMETER);
+    assert_eq!(engine.set_language(Some("french")), LAPRDUS_ERROR_INVALID_PARAMETER);
     assert_eq!(engine.language(), "bs-BA");
     assert!(engine.speak("2000") == zvonko_bosnian);
     // SAFETY: a NULL handle is what the calls are asked to refuse.

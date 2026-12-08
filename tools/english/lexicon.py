@@ -56,6 +56,7 @@ from letters import Aligner, letter_of_each_sound  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 TABLE = ROOT / "src/common/languages/en/tables/lexicon.txt"
 HERE = Path(__file__).resolve().parent
+FUNCTION_WORDS = HERE.parents[1] / "src/common/languages/en/function.rs"
 
 SOURCE_FILES = {
     "cmudict": "cmudict/cmudict.dict",
@@ -190,6 +191,20 @@ def read_heteronyms(path):
             word, tag, pattern = line.split("\t")[:3]
             pattern = pattern.replace("@first", FIRST_STRESS).replace("@later", LATER_STRESS)
             out[word].append((tag, re.compile(pattern)))
+    return out
+
+
+def read_accents(path):
+    """word -> [(accents, form, standing)]: the hand rows of `accents.tsv`."""
+    out = defaultdict(list)
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("#") or not line.strip():
+                continue
+            word, accents, form, standing, source = line.rstrip("\n").split("\t")[:5]
+            if not source.strip() or standing not in ("V", "S") or not accents or set(accents) - set("UGA"):
+                sys.exit(f"accents.tsv: {word}: a row needs its accents, V or S, and its source")
+            out[word].append((accents, parse_dia(form), standing))
     return out
 
 
@@ -355,6 +370,62 @@ def main():
             continue
         entries[word] = (entries.get(word, ("SSD", None))[0], forms)
         stats["heteronyms"] += 1
+
+    # Forms of single accents the sets do not give: before the word's others
+    for word, own in read_accents(HERE / "accents.tsv").items():
+        if word not in entries and set("".join(accents for accents, _, _ in own)) != set("UGA"):
+            sys.exit(f"accents.tsv: {word} is in no dictionary and needs a form for each accent")
+        tiers, forms = entries.get(word, ("DDD", []))
+        tiers = list(tiers)
+        for accents, _, standing in own:
+            for accent in accents:
+                tiers["UGA".index(accent)] = standing
+        entries[word] = ("".join(tiers), [(accents, form) for accents, form, _ in own] + list(forms))
+        stats["forms of one accent by hand (accents.tsv)"] += len(own)
+
+    # One main stress for every word that has no weak form. Both dictionaries
+    # have entries without one (Britfone: dye, cascade, germ; CMUdict:
+    # endometrial, reapply): the stress of the word's other form where the
+    # syllables match, else the first secondary stress, the first vowel that
+    # is not weak, the first vowel. They go to the review queue.
+    weak_words = set(re.findall(r'(?:\bword\(|word: )"([a-z\']+)"', FUNCTION_WORDS.read_text(encoding="utf-8")))
+    for word in sorted(entries):
+        tiers, forms = entries[word]
+        if word in weak_words or word.startswith("'"):
+            continue
+        fixed, changed = [], False
+        for tags, form in forms:
+            stresses = [stress for _, stress in form if stress is not None]
+            if not stresses or 1 in stresses:
+                fixed.append((tags, form))
+                continue
+            others = [[stress for _, stress in other if stress is not None] for _, other in forms]
+            pattern = next((other for other in others if len(other) == len(stresses) and 1 in other), None)
+            if pattern is not None:
+                at = pattern.index(1)
+            elif 2 in stresses:
+                at = stresses.index(2)
+            else:
+                vowels = [dia for dia, stress in form if stress is not None]
+                at = next((i for i, dia in enumerate(vowels) if dia not in "@y"), 0)
+            vowel, new_form = -1, []
+            for dia, stress in form:
+                if stress is not None:
+                    vowel += 1
+                    if vowel == at:
+                        stress = 1
+                new_form.append((dia, stress))
+            review.append((word, "no main stress", dia_string(form), dia_string(new_form), tags))
+            fixed.append((tags, new_form))
+            changed = True
+        if changed:
+            entries[word] = (tiers, fixed)
+            stats["forms given the main stress their source lacks"] += 1
+        # Several main stresses are the source's too (compounds and letter
+        # names, and a few slips): they stay and are listed
+        for tags, form in forms:
+            if sum(stress == 1 for _, stress in form) > 1:
+                review.append((word, "several main stresses", dia_string(form), "", tags))
 
     rows = []
     for word in sorted(entries):

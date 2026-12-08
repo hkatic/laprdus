@@ -1020,7 +1020,7 @@ impl Engine {
         self.user_spelling.load_with(Kind::Spelling.user_file(), &mut read, SpellingDictionary::append);
         self.user_emoji.load_with(Kind::Emoji.user_file(), &mut read, EmojiDictionary::append);
         let mut accents = Vec::new();
-        for language in std::iter::once(None).chain(Language::ALL.map(Some)) {
+        for language in std::iter::once(None).chain(Language::DICTIONARIES.map(Some)) {
             let name = language_file(Kind::Accents.user_file(), language);
             if let Some(json) = read(&name) {
                 accents.push((name, json.trim_start_matches('\u{FEFF}').to_owned(), language));
@@ -1428,7 +1428,8 @@ mod tests {
         let config = configuration("times", &[("user.json", USER)]);
         let before = config.modified_times();
         assert_eq!(before.len(), UserConfig::files().len());
-        assert_eq!(UserConfig::files().len(), 1 + 4 * (1 + Language::COUNT));
+        assert_eq!(UserConfig::files().len(), 1 + 4 * (1 + Language::DICTIONARIES.len()));
+        assert!(UserConfig::files().iter().any(|name| name == "accents_en.json"));
         std::fs::write(config.path("accents_sl.json").unwrap(), r#"{"entries": []}"#).unwrap();
         assert_ne!(config.modified_times(), before);
         std::fs::remove_file(config.path("accents_sl.json").unwrap()).unwrap();

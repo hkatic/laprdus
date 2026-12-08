@@ -41,13 +41,26 @@ fn language_name(language: Language) -> u16 {
         Language::Serbian => IDS_ACCENT_LANG_SR,
         Language::Bosnian => IDS_ACCENT_LANG_BS,
         Language::Slovenian => IDS_ACCENT_LANG_SL,
+        // One set of dictionary files for the three accents
+        Language::EnglishUs | Language::EnglishGb | Language::EnglishAu => IDS_ACCENT_LANG_EN,
     }
 }
 
 /// The languages of the combo boxes: every language (`None`), then the
-/// engine's.
+/// engine's, each with dictionary files of its own (English once: its three
+/// accents share `user_en.json`, `accents_en.json`).
 fn languages() -> impl Iterator<Item = Option<Language>> {
-    std::iter::once(None).chain(Language::ALL.map(Some))
+    std::iter::once(None).chain(Language::DICTIONARIES.map(Some))
+}
+
+/// The language code of an entry in the file of `language`: the entry's own
+/// where it names a language of that file (an English entry for one accent,
+/// "en_gb", in `accents_en.json`), else the file's.
+fn code_in_file(language: Language, entry: &str) -> String {
+    match Language::parse(entry) {
+        Some(own) if !entry.is_empty() && own.dictionary_code() == language.dictionary_code() => entry.to_owned(),
+        _ => language.dictionary_code().to_owned(),
+    }
 }
 
 /// The name of a combo box's language: "All languages", "Croatian" ...
@@ -77,7 +90,7 @@ const ACCENT_TEXTS: [(u16, u16); 7] = [
 /// The name of an accent entry's language; a code the engine does not know
 /// (a hand-edited file) is shown as itself.
 fn accent_language_name(code: &str) -> String {
-    match languages().find(|language| language.map_or("", Language::short_code) == code) {
+    match languages().find(|language| language.map_or("", Language::dictionary_code) == code) {
         Some(language) => language_choice(language),
         None => code.to_owned(),
     }
@@ -383,7 +396,8 @@ impl EntryEditor {
             combo.add_choice(&language_choice(language));
         }
         let codes = accent_languages();
-        let code = self.file_language.map_or(entry.language.clone(), |language| language.short_code().to_owned());
+        let code =
+            self.file_language.map_or(entry.language.clone(), |language| code_in_file(language, &entry.language));
         let known = codes.iter().position(|&known| known == code);
         if known.is_none() {
             combo.add_choice(&entry.language);
@@ -412,7 +426,7 @@ impl EntryEditor {
         entry.grapheme = text.text().trim_matches([' ', '\t', '\r', '\n']).to_owned();
         entry.verb = dialog.item(IDC_ACCENT_KIND_COMBO).choice() == Some(1);
         if let Some(language) = self.file_language {
-            entry.language = language.short_code().to_owned();
+            entry.language = code_in_file(language, &entry.language);
         } else if let Some(code) =
             dialog.item(IDC_ACCENT_LANG_COMBO).choice().and_then(|index| accent_languages().get(index).copied())
         {

@@ -332,9 +332,9 @@ mod tests {
     fn the_formant_voices_are_named_in_every_language() {
         use Language::*;
         let names = |id| Language::ALL.map(|language| find(id).unwrap().name_in(language).unwrap());
-        assert_eq!(names("zvonko"), ["Zvonko", "Milorad", "Senad", "Boštjan"]);
-        assert_eq!(names("stojan"), ["Krešimir", "Stojan", "Enes", "Matjaž"]);
-        assert_eq!(names("mirsad"), ["Ante", "Aleksandar", "Mirsad", "Jernej"]);
+        assert_eq!(names("zvonko"), ["Zvonko", "Milorad", "Senad", "Boštjan", "Michael", "Michael", "Michael"]);
+        assert_eq!(names("stojan"), ["Krešimir", "Stojan", "Enes", "Matjaž", "John", "John", "John"]);
+        assert_eq!(names("mirsad"), ["Ante", "Aleksandar", "Mirsad", "Jernej", "Chris", "Chris", "Chris"]);
         for voice in VOICES {
             assert_eq!(voice.name_in(voice.language), Some(voice.display_name), "{}", voice.id);
             assert!(voice.speaks(voice.language), "{}", voice.id);
@@ -355,7 +355,8 @@ mod tests {
             assert_eq!(voice.name_in(Serbian), Some(voice.display_name), "{id}");
         }
         let counts = Language::ALL.map(|language| voices_for(language).count());
-        assert_eq!(counts, [17, 17, 17, 13]);
+        // English has the three formant voices alone: Michael, John, Chris
+        assert_eq!(counts, [17, 17, 17, 13, 3, 3, 3]);
         assert!(voices_for(Slovenian).all(|voice| voice.is_formant()));
         for language in Language::ALL {
             assert!(stand_in(language).speaks(language));
