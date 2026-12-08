@@ -581,6 +581,30 @@ fn english_is_three_accents_and_three_voices() {
     // SAFETY: NULL is what the call is asked to refuse.
     assert!(unsafe { laprdus_resolve_language(std::ptr::null(), std::ptr::null(), std::ptr::null()) }.is_null());
 
+    // One set of dictionary files for the three accents
+    let dictionary = |tag: &str| -> Option<String> {
+        let tag = CString::new(tag).unwrap();
+        // SAFETY: a C string that lives through the call.
+        let code = unsafe { laprdus_get_dictionary_code(tag.as_ptr()) };
+        (!code.is_null()).then(|| text(code))
+    };
+    for (tag, code) in [
+        ("en-US", Some("en")),
+        ("en_gb", Some("en")),
+        ("en-AU", Some("en")),
+        ("en", Some("en")),
+        ("hr", Some("hr")),
+        ("sr-RS", Some("sr")),
+        ("bs", Some("bs")),
+        ("slv", Some("sl")),
+        ("de", None),
+        ("", None),
+    ] {
+        assert_eq!(dictionary(tag).as_deref(), code, "{tag}");
+    }
+    // SAFETY: NULL is what the call is asked to refuse.
+    assert!(unsafe { laprdus_get_dictionary_code(std::ptr::null()) }.is_null());
+
     let name = |voice: &str, tag: &str| -> Option<String> {
         let (voice, tag) = (CString::new(voice).unwrap(), CString::new(tag).unwrap());
         // SAFETY: C strings that live through the call.

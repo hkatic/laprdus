@@ -593,6 +593,17 @@ LAPRDUS_API const char* LAPRDUS_CALL laprdus_resolve_language(
     const char* system_region
 );
 
+/**
+ * The code in the names of a language's dictionary files: "sl" for
+ * user_sl.json, emoji_sl.json and accents_sl.json. The three English accents
+ * share one set of files, "en" (user_en.json), so a dictionary editor lists
+ * English once; an accent entry may still name one accent by its short code
+ * ("en_gb"). Needs no handle.
+ * @param language A language tag or name, as laprdus_set_language() takes it.
+ * @return The code (static, UTF-8), or NULL for NULL or an unknown tag.
+ */
+LAPRDUS_API const char* LAPRDUS_CALL laprdus_get_dictionary_code(const char* language);
+
 // =============================================================================
 // Synthesis Functions
 // =============================================================================

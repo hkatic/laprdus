@@ -24,7 +24,7 @@
     <string name="language_slovenian">Slovenski</string>
     <!-- English is three languages, its accents; the dictionaries are one set for the three -->
     <string name="language_english">Engleski</string>
-    <string name="language_english_us">Engleski (SAD)</string>
+    <string name="language_english_us">Engleski (Sjedinjene Američke Države)</string>
     <string name="language_english_gb">Engleski (Ujedinjeno Kraljevstvo)</string>
     <string name="language_english_au">Engleski (Australija)</string>
 

@@ -49,6 +49,12 @@ struct DictionaryEditView: View {
     /// every language (and for the other dictionaries).
     private var fixedLanguage: String? {
         guard isAccents, let fileLanguage else { return nil }
+        // An English entry written by hand for one accent ("en_gb" in
+        // accents_en.json) keeps it: the engine reads it for that accent
+        if let own = entry?.language, own != fileLanguage.shortCode,
+           Language.dictionary(matching: own)?.shortCode == fileLanguage.shortCode {
+            return own
+        }
         return fileLanguage.shortCode
     }
 
@@ -195,6 +201,11 @@ struct DictionaryEditView: View {
                 Text("Serbian").tag("sr")
                 Text("Bosnian").tag("bs")
                 Text("Slovenian").tag("sl")
+                Text("English").tag("en")
+                // An entry for one accent of English, written by hand
+                if language.hasPrefix("en_") {
+                    Text(accentLanguageName(language)).tag(language)
+                }
             }
             .disabled(fixedLanguage != nil)
             LabeledField(label: String(localized: "Comment (optional)"), isMissing: false) {

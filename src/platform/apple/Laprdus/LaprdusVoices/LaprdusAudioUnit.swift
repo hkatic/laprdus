@@ -50,8 +50,9 @@ public class LaprdusAudioUnit: AVSpeechSynthesisProviderAudioUnit {
 
     // MARK: - Voices
 
-    /// One system voice per voice and language it speaks (64: 17 in
-    /// Croatian, Serbian and Bosnian, 13 in Slovenian), and the entry the
+    /// One system voice per voice and language it speaks (73: 17 in
+    /// Croatian, Serbian and Bosnian, 13 in Slovenian, 3 in each of American,
+    /// British and Australian English), and the entry the
     /// host picks names both. The system shows the language itself, so the
     /// name is the voice's name in that language from the registry
     /// ("Krešimir" for stojan in Croatian).

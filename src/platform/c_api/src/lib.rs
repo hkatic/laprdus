@@ -797,6 +797,12 @@ api! {
             .map_or(std::ptr::null(), |language| c_str(language.code()))
     }
 
+    fn laprdus_get_dictionary_code(language: *const c_char) -> *const c_char = std::ptr::null() => {
+        string(language)
+            .and_then(|tag| Language::parse(&tag))
+            .map_or(std::ptr::null(), |language| c_str(language.dictionary_code()))
+    }
+
     // Pronunciation dictionary
 
     fn laprdus_load_dictionary(handle: LaprdusHandle, dictionary_path: *const c_char) -> LaprdusError = LAPRDUS_ERROR_LOAD_FAILED => {
