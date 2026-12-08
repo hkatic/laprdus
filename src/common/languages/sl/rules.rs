@@ -8,7 +8,7 @@ use crate::prosody::Utterance;
 use crate::text::Punctuation;
 use crate::text::clauses::Clause;
 use crate::text::frontend::{LanguageWords, UserLexicon};
-use crate::text::numbers::cardinal::{Numerals, ScaleAgreement};
+use crate::text::numbers::cardinal::{Numerals, SOUTH_SLAVIC_SCALES, ScaleAgreement};
 use crate::text::numbers::scan::{Out, Text, Unit, join_parts};
 use crate::text::numbers::{Grammar, NumberReader};
 use std::sync::Arc;
@@ -119,10 +119,12 @@ static NUMERALS: Numerals = Numerals {
     million: ["lijon", "lijona", "lijoni", "lijonov"],
     // ena milijarda, dve milijardi (dual), tri/štiri milijarde, pet milijard
     milliard: ["lijarda", "lijardi", "lijarde", "lijard"],
+    scales: SOUTH_SLAVIC_SCALES,
     feminine_thousand: false,
     // The unit of a compound numeral: enaindvajset, dvaindvajset,
     // triindvajset, štiriindvajset ... (Slovenski pravopis 2001, § 536)
     ones_first: true,
+    plural_after_compound_one: false,
     // One to four agree with the scale word: en tisoč, dva tisoč, tri tisoč,
     // štiri tisoč; en milijon, dva milijona, trije milijoni, štirje
     // milijoni; ena milijarda, dve milijardi, tri milijarde, štiri milijarde
