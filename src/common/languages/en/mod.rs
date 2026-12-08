@@ -98,6 +98,61 @@ pub fn rules_len() -> usize {
     g2p::len()
 }
 
+/// A form of the lexicon as an accent says the word alone, before anything
+/// its neighbours do to it: the sounds in the accent's own symbols, `ˈ` and
+/// `ˌ` before a stressed vowel, a syllabic consonant with its mark, `(ɹ)`
+/// after a word whose r is said only before a vowel.
+fn spoken(form: &str, accent: accent::Accent) -> String {
+    let word = mapping::sounds(&dia::parse(form), accent);
+    let mut out = String::new();
+    for sound in &word.sounds {
+        match sound.stress {
+            1 => out.push('ˈ'),
+            2 => out.push('ˌ'),
+            _ => {}
+        }
+        if sound.ph.is_vowel() {
+            out.push_str(acoustics::vowel(sound.ph, accent).ipa);
+        } else {
+            out.push_str(phones::name(sound.ph));
+            if sound.syllabic {
+                out.push('\u{329}');
+            }
+        }
+    }
+    if word.linking_r {
+        out.push_str("(ɹ)");
+    }
+    out
+}
+
+/// The forms the lexicon has for a word in an accent, each as `spoken()`
+/// writes it. Empty for a word that is not in the lexicon. For
+/// `english_phones --forms` and `tools/english/wiktionary.py`, which lays
+/// them beside a dictionary's.
+pub fn forms_of(word: &str, language: Language) -> Vec<String> {
+    let Some(accent) = accent::Accent::of(language) else {
+        return Vec::new();
+    };
+    lexicon::lookup(word)
+        .map(|entry| entry.forms(accent).map(|(form, _)| spoken(form, accent)).collect())
+        .unwrap_or_default()
+}
+
+/// A form in the lexicon's notation (`dia.rs`) as an accent says it
+/// (`spoken()`), or nothing where it is no form. For `english_phones --map`.
+pub fn map_form(form: &str, language: Language) -> Option<String> {
+    let accent = accent::Accent::of(language)?;
+    dia::is_form(form).then(|| spoken(form, accent))
+}
+
+/// The entry of a word as the table has it: the standing of its form in the
+/// three accents (a letter each, `tools/english/lexicon.py`) and its forms.
+/// For `english_phones --forms`.
+pub fn entry_of(word: &str) -> Option<String> {
+    lexicon::lookup(word).map(|entry| entry.text())
+}
+
 /// How the pronunciation of a word, given in small letters, is known in an
 /// accent: for the reports and the verification tables, which keep what two
 /// sources agree on apart from what one has and from what is predicted.

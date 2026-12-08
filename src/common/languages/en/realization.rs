@@ -416,8 +416,18 @@ impl English {
 }
 
 // ---------------------------------------------------------------------------
-// Levels (provisional until they are measured against the sources; the
-// friction is set by `tools/english/levels.py` against JWW00 Table V)
+// Levels. The fricatives are set against JWW00 Table V (p. 1259: the rms of
+// the whole noise less that of the vowel where it is loudest; twenty
+// speakers of American English) with `tools/english/levels.py`, which
+// measures the engine's output the same way: f -20.8, v -13.1, θ -21.9,
+// ð -14.0, s -11.0, z -9.0, ʃ -9.9, ʒ -8.3 dB; the engine has them within
+// 1 dB. The friction of a voiced one is that of its voiceless partner less
+// what JWW00's "relative amplitude" gives (Fig. 7: z 0.3 dB over s, ʒ 1.8
+// under ʃ, v 2.9 under f, ð the same as θ), and its voice makes up the rest
+// of its level, which comes to 13 dB under the vowel, K80's AV 47 against
+// 60 (p. 986). Nothing was read for British or Australian fricatives: the
+// same levels. The bursts, the breath and h are provisional: no measured
+// level was read.
 // ---------------------------------------------------------------------------
 
 /// The voice of a vowel by how much its syllable stands out (provisional).
@@ -432,14 +442,14 @@ fn vowel_level(level: u8) -> f32 {
 /// The friction and the voice of a fricative.
 fn friction(ph: Ph) -> (f32, f32) {
     match ph {
-        Ph::EnS => (0.30, 0.0),
-        Ph::EnSh => (0.34, 0.0),
-        Ph::EnF => (0.085, 0.0),
-        Ph::EnTh => (0.075, 0.0),
-        Ph::EnZ => (0.21, 0.30),
-        Ph::EnZh => (0.24, 0.30),
-        Ph::EnV => (0.035, 0.38),
-        Ph::EnDh => (0.03, 0.36),
+        Ph::EnS => (0.43, 0.0),
+        Ph::EnSh => (0.53, 0.0),
+        Ph::EnF => (0.056, 0.0),
+        Ph::EnTh => (0.054, 0.0),
+        Ph::EnZ => (0.43, 0.30),
+        Ph::EnZh => (0.43, 0.37),
+        Ph::EnV => (0.040, 0.22),
+        Ph::EnDh => (0.054, 0.23),
         _ => (0.0, 0.0),
     }
 }
@@ -459,6 +469,11 @@ fn burst(ph: Ph) -> (f32, f32) {
 
 const ASPIRATION: f32 = 0.16;
 const VOICE_BAR: f32 = 0.30;
+/// The voice of a closed mouth has "significant energy only at the first and
+/// second harmonics" (K80 p. 978, of the voice bars of b, d, g): the
+/// steepest source this synthesizer makes but for 10 dB (its tilt is counted
+/// at 3 kHz).
+const BAR_TILT: f32 = 30.0;
 
 impl Realization for English {
     fn durations(&self, utt: &Utterance, speed: f32) -> Vec<f32> {
@@ -493,6 +508,13 @@ impl Realization for English {
         let next_is_vowel = next.is_some_and(Ph::is_vowel);
         let row = ph.def();
         let voiced_before = previous.is_some_and(is_voiced);
+        // The voice of a closed b, d, g or of the closure of j lasts between
+        // two voiced sounds; before a pause or a voiceless sound it dies in
+        // the closure ("voiced stops do not typically display periodicity
+        // during closure except in intervocalic environments", CP07 p. 343;
+        // the voicing "is often very weak or even undetectable", RO04
+        // p. 240; nothing read for American English: the same, provisional)
+        let bar_end = if next.is_some_and(is_voiced) { 0.4 } else { 0.0 };
 
         match row.cls {
             PhClass::Vowel => {
@@ -576,7 +598,12 @@ impl Realization for English {
                 let friction_share = if voiced { 0.3 } else { 0.46 };
                 let friction_ms = ms * friction_share;
                 let bar = if voiced && voiced_before { VOICE_BAR } else { 0.0 };
-                out.push(Sound { av: bar, av_end: 0.4, tilt: 10.0, ..Sound::new(ph, Part::Closure, ms - friction_ms) });
+                out.push(Sound {
+                    av: bar,
+                    av_end: bar_end,
+                    tilt: BAR_TILT,
+                    ..Sound::new(ph, Part::Closure, ms - friction_ms)
+                });
                 out.push(Sound {
                     burst: if voiced { 0.24 } else { 0.32 },
                     av: if voiced { 0.2 } else { 0.0 },
@@ -602,14 +629,19 @@ impl Realization for English {
                 let level = if next.is_none() { level * 0.6 } else { level };
                 match release {
                     Release::None => {
-                        out.push(Sound { av: bar, av_end: 0.4, tilt: 10.0, ..Sound::new(ph, Part::Closure, ms) });
+                        out.push(Sound {
+                            av: bar,
+                            av_end: bar_end,
+                            tilt: BAR_TILT,
+                            ..Sound::new(ph, Part::Closure, ms)
+                        });
                     }
                     Release::Short(_) => {
                         let burst_ms = release_ms.max(5.0).min(ms * 0.5);
                         out.push(Sound {
                             av: bar,
-                            av_end: 0.4,
-                            tilt: 10.0,
+                            av_end: bar_end,
+                            tilt: BAR_TILT,
                             ..Sound::new(ph, Part::Closure, ms - burst_ms)
                         });
                         out.push(Sound {

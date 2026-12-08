@@ -342,8 +342,9 @@ fn how_a_word_is_known_is_told_apart() {
     use super::standing_of;
     for (word, standing) in [
         ("the", "function"),
-        ("water", "confirmed"),
-        ("tomato", "single"),
+        ("water", "verified"),
+        ("tables", "confirmed"),
+        ("waterfall", "single"),
         ("touchscreen", "compound"),
         ("blorfing", "rules"),
         ("nvda", "spelled"),
@@ -351,8 +352,10 @@ fn how_a_word_is_known_is_told_apart() {
         assert_eq!(standing_of(word, US), Some(standing), "{word}");
     }
     // No dictionary of Australian English was read: its forms come from the
-    // others by rule, but for the few a source gives by hand
-    assert_eq!(standing_of("water", AU), Some("derived"));
+    // others by rule, and have a source where Wiktionary labels the same
+    // form Australian (one source), or where a second one was read by hand
+    assert_eq!(standing_of("tables", AU), Some("derived"));
+    assert_eq!(standing_of("water", AU), Some("single"));
     assert_eq!(standing_of("can't", AU), Some("verified"));
     assert_eq!(standing_of("water", Language::Croatian), None);
 }

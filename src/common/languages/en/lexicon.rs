@@ -75,6 +75,11 @@ pub(super) struct Entry {
 }
 
 impl Entry {
+    /// The entry as the table writes it: the three standings and the forms.
+    pub(super) fn text(&self) -> String {
+        format!("{}{}", String::from_utf8_lossy(&self.tiers), self.forms)
+    }
+
     pub(super) fn tier(&self, accent: Accent) -> Tier {
         Tier::of(self.tiers[accent.index()])
     }

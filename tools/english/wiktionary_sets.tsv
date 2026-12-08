@@ -1,0 +1,203 @@
+# Forms one lexical set away from the lexicon's that Wiktionary's row for an accent asks for, where no
+# dictionary of that accent has the word: word, * (the form of the whole entry; the forms of the accents
+# that have a source stay what they are) or A (a form for Australian English alone), the accent whose
+# row it is, the form, the row. Written by wiktionary.py; read by lexicon.py.
+abo	A	A	'abo	Wiktionary Australia: /ˈæb.əʉ/ /ˈæb.əʉ/
+advancing	*	G	@dv'BnsIN	Wiktionary Received Pronunciation: /ədˈvɑːnsɪŋ/ /ədˈvɑːnsɪŋ/
+aerobatic	*	G	%8r@b'atIk	Wiktionary Received Pronunciation: /ˌɛːɹ.əˈbæ.tɪk/ /ˌɛːɹ.əʊˈ-/
+aerobic	*	G	8r'obIk	Wiktionary Received Pronunciation: /ɛəˈɹəʊ.bɪk/
+aerodynamic	*	A	%8rodYn'amIk	Wiktionary Australia: /ˌeːɹəʉdɑeˈnæmɪk/
+aerodynamic	*	G	%8rodYn'amIk	Wiktionary Received Pronunciation: /ˌɛəɹəʊdaɪˈnæmɪk/
+aft	*	G	'Bft	Wiktionary Received Pronunciation: /ɑːft/ /ɑːft/ /ɑːft/
+afterlife	*	G	'Bft@rl%Yf	Wiktionary Received Pronunciation: /ˈɑːftəˌlaɪf/
+aghast	*	G	@g'Bst	Wiktionary Received Pronunciation: /əˈɡɑːst/
+agoraphobia	*	A	@g%Or@f'oby@	Wiktionary Australia: /əˌɡoː.ɹəˈfəʉ.biː.ə/
+agoraphobia	*	G	@g%Or@f'oby@	Wiktionary Received Pronunciation: /ˌæɡ.ə.ɹəˈfəʊ.bi.ə/ /əˌɡɔː.ɹəˈfəʊ.bi.ə/
+ailurophile	*	G	el'Ur@fYl	Wiktionary Received Pronunciation: /aɪˈljʊəɹəˌfaɪl/ /aɪˈlʊɹəˌfaɪl/ /eɪˈlʊɹəˌfaɪl/
+alexanders	*	G	%alIgz'Bnd@rz	Wiktionary Received Pronunciation: /ˌælɪɡˈzɑːndəz/ /ˌælɪɡˈzɑːndəz/
+almoner	A	A	'alm@n@r	Wiktionary Australia: /ˈæl.mə.nə/ /ˈɐː.mə-/
+alt	*	G	'Qlt	Wiktionary Received Pronunciation: /ɔːlt/ /ɒlt/ /ɔːlt/ /ɒlt/ /ɔːlt/ /ɒlt/ /ɔːlt/ /ɒlt/ /ɔːlt/ /ɒlt/
+alternation	*	G	'Clt@rn%eS@n	Wiktionary Received Pronunciation: /ˈɒl.tə(ɹ)ˌneɪ.ʃən/
+amoral	*	G	em'Cr@l	Wiktionary Received Pronunciation: /eɪˈmɒɹ.əl/
+aneurism	*	G	'anjUr%Iz@m	Wiktionary Received Pronunciation: /ˈan.jʊɹ.ɪz.əm/
+aneurysm	*	G	'anjUr%Iz@m	Wiktionary Received Pronunciation: /ˈan.jʊɹ.ɪz.əm/
+answerable	*	G	'Bns@r@b@l	Wiktionary Received Pronunciation: /ˈɑːnsəɹəb(ə)l/ /ˈɑːnsɹəb(ə)l/
+apparently	A	A	@p'ar@ntly	Wiktionary Australia: /əˈpæɹəntli/
+aromatic	*	A	%ar@m'atIk	Wiktionary Australia: /ˌæɹ.əˈmæt.ɪk/ [ˌæɹ.əˈmæɾ.ɪk] /ˌæɹ.əˈmæt.ɪk/ [ˌæɹ.əˈmæɾ.ɪk]
+aromatic	*	G	%ar@m'atIk	Wiktionary Received Pronunciation: /ˌæɹ.əˈmæt.ɪk/ /ˌæɹ.əˈmæt.ɪk/
+badass	*	G	b'ad%as	Wiktionary Received Pronunciation: /ˈbædæs/ /ˈbædæs/
+bast	*	G	b'Bst	Wiktionary Received Pronunciation: /bɑːst/ /bɑːst/ /bɑːst/
+bathrobe	*	G	b'BTr%ob	Wiktionary Received Pronunciation: /ˈbɑːθ.ɹəʊb/
+blancmange	*	G	bl@m'QnJ	Wiktionary Received Pronunciation: /bləˈmɒndʒ/ /bləˈmɒnʒ/
+bolero	*	A	bol'8ro	Wiktionary Australia: /bəʉ̯ˈleː.ɹəʉ̯/ /bə-/ /bəʉ̯ˈleː.ɹəʉ̯/ /bə-/
+bolero	*	G	bol'8ro	Wiktionary Received Pronunciation: /bəʊ̯ˈlɛə̯.ɹəʊ̯/ /bəʊ̯ˈlɛː.ɹəʊ̯/ /bəʊ̯ˈleə̯.ɹəʊ̯/ /bə-/ /bəʊ̯ˈlɛə̯.ɹəʊ̯/ /bəʊ̯ˈlɛː.ɹəʊ̯/ /bəʊ̯ˈleə̯.ɹəʊ̯/ /bə-/
+burrow	*	G	b'Vro	Wiktionary Received Pronunciation: /ˈbʌɹəʊ/ /ˈbʌɹəʊ/
+cabana	*	G	k@b'Bn@	Wiktionary Received Pronunciation: /kəˈbɑːnə/
+caldera	*	G	k%ald'8r@	Wiktionary Received Pronunciation: /kælˈdɛə.ɹə/ /ˈkɔːl.də.ɹə/
+calving	*	G	k'BvIN	Wiktionary Received Pronunciation: /ˈkɑːvɪŋ/ /ˈkɑːvɪŋ/
+carat	*	G	k'ar@t	Wiktionary Received Pronunciation: /ˈkæ.ɹət/
+caravel	*	G	k'ar@v%El	Wiktionary Received Pronunciation: /ˈkæɹəvɛl/ /ˌkæɹəˈvɛl/
+carotene	*	G	k'ar@t%in	Wiktionary Received Pronunciation: /ˈkæɹ.əˌtiːn/
+caste	*	G	k'Bst	Wiktionary Received Pronunciation: /kɑːst/
+castor	*	G	k'Bst@r	Wiktionary Received Pronunciation: /ˈkɑːs.tə/ /ˈkɑːs.tə/ /ˈkɑːs.tə/
+chariot	*	G	c'ary@t	Wiktionary Received Pronunciation: /ˈt͡ʃæɹi.ət/ /ˈt͡ʃæɹi.ət/
+charismatic	*	G	karIzm'atIk	Wiktionary Received Pronunciation: /ˌkæɹɪzˈmætɪk/ /ˌkæɹɪzˈmætɪk/
+chlorine	*	G	kl'Oryn	Wiktionary Received Pronunciation: /ˈklɔːɹiːn/
+choreograph	*	G	k'Cry@gr%af	Wiktionary Received Pronunciation: /ˈkɒɹiəɡɹɑːf/ /ˈkɒɹiəɡɹæf/
+choreography	*	G	k%Cry'Qgr@fy	Wiktionary Received Pronunciation: /ˌkɒɹiˈɒɡɹəfi/
+choric	*	G	k'CrIk	Wiktionary Received Pronunciation: /ˈkɒɹɪk/
+chorus	A	A	k'Or@s	Wiktionary Australia: /ˈkoːɹəs/ /ˈkoːɹəs/
+classmate	*	G	kl'Bsm%et	Wiktionary Received Pronunciation: /ˈklɑːs.meɪt/
+claustrophobia	*	G	kl%Cstr@f'oby@	Wiktionary Received Pronunciation: /ˌklɒs.trəˈfəʊ.bi.ə/
+cognition	A	A	kOgn'IS@n	Wiktionary Australia: /koɡˈnɪʃ.ən/
+commandment	*	G	k@m'Bndm@nt	Wiktionary Received Pronunciation: /kəˈmɑːndmənt/
+commando	*	G	k@m'Bnd%o	Wiktionary Received Pronunciation: /kəˈmɑːndəʊ/
+consumerism	*	G	k@nsj'um@r%Iz@m	Wiktionary Received Pronunciation: /kənˈsjumərɪzm̩/
+coriander	*	G	k%Cry'and@r	Wiktionary Received Pronunciation: /ˌkɒ.ɹiˈæn.də/
+coroner	*	G	k'Cr@n@r	Wiktionary Received Pronunciation: /ˈkɒ.ɹə.nə(ɹ)/
+coronet	*	G	k'Cr@n'Et	Wiktionary Received Pronunciation: /ˈkɒɹənɪt/ /kɒɹəˈnɛt/
+courant	*	A	k'Ur@nt	Wiktionary Australia: /ˈkʊ.ɹənt/ /ˈkʊ.ɹənt/
+courant	*	G	k'Ur@nt	Wiktionary Received Pronunciation: /ˈkʊ.ɹənt/ /ˈkʊ.ɹənt/
+craftsman	*	G	kr'Bftsm@n	Wiktionary Received Pronunciation: /ˈkɹɑːftsmən/
+currying	*	G	k'VryIN	Wiktionary Received Pronunciation: /ˈkʌɹiɪŋ/ /ˈkʌɹiɪŋ/ /ˈkʌɹiɪŋ/
+dal	*	G	d'Bl	Wiktionary Received Pronunciation: /dɑːl/
+declarative	*	G	dIkl'ar@tIv	Wiktionary Received Pronunciation: /dɪˈklæɹ.ə.tɪv/ /dɪˈklæɹ.ə.tɪv/
+delirious	*	G	dIl'7ry@s	Wiktionary Received Pronunciation: /dɪˈlɪə̯.ɹi.əs/
+derail	*	G	dIr'el	Wiktionary Received Pronunciation: /ˌdiːˈɹeɪl/ /dɪˈɹeɪl/ /ˌdiːˈɹeɪl/ /dɪˈɹeɪl/ /dəˈɹeɪl/ /ˌdiːˈɹeɪl/ /dɪˈɹeɪl/ /ˌdiːˈɹeɪl/ /dɪˈɹeɪl/ /dəˈɹeɪl/
+derange	*	G	dIr'enJ	Wiktionary Received Pronunciation: /dɪˈɹeɪnd͡ʒ/
+deranged	*	G	dIr'enJd	Wiktionary Received Pronunciation: /dɪˈɹeɪnd͡ʒd/ /dɪˈɹeɪnd͡ʒd/
+deride	*	G	dIr'Yd	Wiktionary Received Pronunciation: /dɪˈɹaɪd/
+dewar	*	G	dj'u@r	Wiktionary Received Pronunciation: /ˈdjuː.ə/
+diamante	*	G	d%Y@m'Qnty	Wiktionary Received Pronunciation: /daɪəˈmɒnti/ /daɪəˈmɒnti/
+dilution	*	G	dYlj'uS@n	Wiktionary Received Pronunciation: /daɪˈljuːʃən/
+draughtsman	*	G	dr'Bftsm@n	Wiktionary Received Pronunciation: /ˈdɹɑːftsmən/ /ˈdɹɑːftsmən/
+duh	A	A	d'V	Wiktionary Australia: /dʌ/
+duper	*	G	d'up@r	Wiktionary Received Pronunciation: /ˈduː.pə(ɹ)/ /ˈduː.pə(ɹ)/
+enclave	*	G	'Qnkl%ev	Wiktionary Received Pronunciation: /ˈɛnkleɪv/ /ˈɛŋkleɪv/ /ˈɒ̃kleɪv/ /ˈɒnkleɪv/ /ˈɒŋkleɪv/ /ˈɛnkleɪv/ /ˈɛŋkleɪv/ /ˈɒ̃kleɪv/ /ˈɒnkleɪv/ /ˈɒŋkleɪv/
+entrepreneurial	*	A	%Qntr@pr@n'3ry@l	Wiktionary Australia: /ˌɔn.tɹə.pɹəˈnɜː.ɹi.əl/
+entrepreneurial	*	G	%Qntr@pr@n'3ry@l	Wiktionary Received Pronunciation: /ˌɒn.tɹə.pɹəˈnɜː.ɹi.əl/
+entrepreneurship	*	G	%Qntr@pr@n'3rSIp	Wiktionary Received Pronunciation: /ˌɒn.tɹə.pɹəˈnɜːʃɪp/
+erection	*	G	Ir'EkS@n	Wiktionary Received Pronunciation: /ɪˈɹɛkʃən/
+erratic	*	G	Ir'atIk	Wiktionary Received Pronunciation: /ɪˈɹætɪk/ /ɪˈɹætɪk/
+exuberance	*	G	Igzj'ub@r@ns	Wiktionary Received Pronunciation: /ɪɡˈzjuːbəɹəns/ /ˈɛɡˈzjuː-/ /ɪkˈsjuː-/ /ɛkˈsjuː-/
+eyrie	*	G	'8ry	Wiktionary Received Pronunciation: /ˈɪə.ɹi/ /ˈaɪ.ɹi/ /ˈɛː.ɹi/
+fiance	*	G	fy'Qns%e	Wiktionary Received Pronunciation: /fiˈɒ̃seɪ/ /fiˈɒnseɪ/
+flabbergast	*	G	fl'ab@rg%Bst	Wiktionary Received Pronunciation: /ˈflæbə(ˌ)ɡɑːst/ /ˈflæbə(ˌ)ɡɑːst/
+flasks	*	G	fl'Bsks	Wiktionary Received Pronunciation: /flɑːsks/ /flɑːsks/
+florin	*	G	fl'CrIn	Wiktionary Received Pronunciation: /ˈflɒɹɪn/
+forage	*	G	f'CrIJ	Wiktionary Received Pronunciation: /ˈfɒɹ.ɪd͡ʒ/ /ˈfɒɹ.ɪd͡ʒ/
+forint	*	G	f'CrInt	Wiktionary Received Pronunciation: /ˈfɒ.ɹɪnt/
+freelancer	*	G	fr'il%Bns@r	Wiktionary Received Pronunciation: /ˈfɹiː.lɑːn.sə/
+furrow	*	G	f'Vro	Wiktionary Received Pronunciation: /ˈfʌɹəʊ/ /ˈfʌɹəʊ/
+gast	*	G	g'Bst	Wiktionary Received Pronunciation: /ɡɑːst/
+glancing	*	G	gl'BnsIN	Wiktionary Received Pronunciation: /ˈɡlɑːn.sɪŋ/ /ˈɡlɑːn.sɪŋ/ /ˈɡlɑːn.sɪŋ/
+glory	A	A	gl'Ory	Wiktionary Australia: /ˈɡloː.ɹi/ /ˈɡloː.ɹi/
+graff	*	G	gr'Bf	Wiktionary Received Pronunciation: /ɡɹɑːf/ /ɡɹɑːf/ /ɡɹɑːf/ /ɡɹɑːf/ /ɡɹɑːf/ /ɡɹɑːf/
+haft	*	G	h'Bft	Wiktionary Received Pronunciation: /hɑːft/ /hɑːft/ /hɑːft/ /hɑːft/
+heuristics	*	G	hjUr'IstIks	Wiktionary Received Pronunciation: /hjuˈɹɪstɪks/ /hjʊˈɹɪstɪks/ /hjuˈɹɪstɪks/ /hjʊˈɹɪstɪks/
+historiography	*	G	hIst%Cry'Qgr@fy	Wiktionary Received Pronunciation: /hɪˌstɒɹiˈɒɡɹəfi/
+hurrying	*	G	h'VryIN	Wiktionary Received Pronunciation: /ˈhʌɹi.ɪŋ/ /ˈhʌɹi.ɪŋ/
+hydraulics	*	G	hYdr'ClIks	Wiktionary Received Pronunciation: /haɪˈdɹɒlɪks/
+immoral	*	G	%Im'Cr@l	Wiktionary Received Pronunciation: /ɪˈmɒɹəl/
+implantation	*	G	%ImplBnt'eS@n	Wiktionary Received Pronunciation: /ɪmplɑːnˈteɪʃ(ə)n/
+insurer	*	G	%InS'Ur@r	Wiktionary Received Pronunciation: /ɪnˈʃʊ.ɹə/
+kanji	A	A	k'AnJy	Wiktionary Australia: /ˈkaːnd͡ʒi/
+larynx	*	G	l'arINks	Wiktionary Received Pronunciation: /ˈlæ.ɹɪŋks/
+macchia	*	G	m'Bky@	Wiktionary Received Pronunciation: /ˈmɑːkiə/
+maneuver	*	G	m@n'uv@r	Wiktionary Received Pronunciation: /məˈnuːvə/ /məˈnuːvə/
+marish	*	G	m'arIS	Wiktionary Received Pronunciation: /ˈmaɹɪʃ/ /ˈmaɹɪʃ/
+masterman	*	G	m'Bst@rm@n	Wiktionary Received Pronunciation: /ˈmɑː.stəˌmən/
+mastermind	*	G	m'Bst@rm%Ynd	Wiktionary Received Pronunciation: /ˈmɑː.stə.mʌɪnd/ /ˈmɑː.stə.mʌɪnd/
+masterpiece	*	G	m'Bst@rp%is	Wiktionary Received Pronunciation: /ˈmɑːstəˌpiːs/
+mildew	*	G	m'Ildj%u	Wiktionary Received Pronunciation: /ˈmɪl.djuː/ /ˈmɪl.djuː/
+moralize	*	G	m'Cr@l%Yz	Wiktionary Received Pronunciation: /ˈmɒ.ɹə.laɪz/
+morally	*	G	m'Cr@ly	Wiktionary Received Pronunciation: /ˈmɒɹəli/
+morals	*	G	m'Cr@lz	Wiktionary Received Pronunciation: /ˈmɒɹəlz/ /ˈmɒɹəlz/
+neuroses	*	A	nUr'osyz	Wiktionary Australia: /n(j)ʊˈɹəʉ̯.siːz/
+neuroses	*	G	nUr'osyz	Wiktionary Received Pronunciation: /n(j)ʊˈɹəʊ̯.siːz/
+newfangled	*	G	nj%uf'aNg@ld	Wiktionary Received Pronunciation: /ˌnjuːˈfæŋ.ɡəld/
+oral	A	A	'Or@l	Wiktionary Australia: /ˈoː.ɹəl/ /ˈoː.ɹəl/
+oration	*	G	Cr'eS@n	Wiktionary Received Pronunciation: /ɒˈɹeɪʃən/ /ɒˈɹeɪʃən/
+orator	*	G	'Cr@t@r	Wiktionary Received Pronunciation: /ˈɒ.ɹə.tə(ɹ)/
+oratory	*	G	'Cr@t@ry	Wiktionary Received Pronunciation: /ˈɒɹət(ə)ɹi/ /ˈɒɹət(ə)ɹi/
+orogenic	*	G	%Cr@J'EnIk	Wiktionary Received Pronunciation: /ɒɹə(ʊ)ˈdʒɛnɪk/
+parable	*	G	p'ar@b@l	Wiktionary Received Pronunciation: /ˈpaɹəbəl/ /ˈpaɹəbəl/ /ˈpaɹəbəl/
+parachute	*	G	p'ar@S%ut	Wiktionary Received Pronunciation: /ˈpæɹəʃuːt/ /ˈpæɹəʃuːt/
+paradoxical	*	G	p%ar@d'QksIk@l	Wiktionary Received Pronunciation: /ˌpæɹəˈdɒksɪkəl/
+parakeet	*	G	p'ar@k%it	Wiktionary Received Pronunciation: /ˈpaɹəkiːt/ /ˌpaɹəˈkiːt/
+paralegal	*	G	p%ar@l'ig@l	Wiktionary Received Pronunciation: /ˌpæɹəˈliːɡl̩/
+parallelism	*	G	p'ar@l%El%Iz@m	Wiktionary Received Pronunciation: /ˈpaɹəlɛlɪz(ə)m/
+paralyze	*	A	p'ar@l%Yz	Wiktionary Australia: /ˈpæɹəlɑez/
+paralyze	*	G	p'ar@l%Yz	Wiktionary Received Pronunciation: /ˈpæɹəlaɪz/
+paramecium	*	G	p%ar@m'isy@m	Wiktionary Received Pronunciation: /ˌpæ.ɹəˈmiː.si.əm/
+parametric	*	A	p%ar@m'EtrIk	Wiktionary Australia: /pæɹ.əˈmet.ɹɪk/ [pæɹ.əˈmet͡ʃ.ɹɪk] /pæɹ.əˈmet.ɹɪk/ [pæɹ.əˈmet͡ʃ.ɹɪk]
+parametric	*	G	p%ar@m'EtrIk	Wiktionary Received Pronunciation: /pæɹ.əˈmɛt.ɹɪk/ [pæɹ.əˈmɛt͡ʃ.ɹɪk] /pæɹ.əˈmɛt.ɹɪk/ [pæɹ.əˈmɛt͡ʃ.ɹɪk]
+paramount	*	G	p'ar@m%Wnt	Wiktionary Received Pronunciation: /ˈpæɹəmaʊnt/ /ˈpæɹəmaʊnt/
+paraphrase	*	G	p'ar@fr%ez	Wiktionary Received Pronunciation: /ˈpæɹəfɹeɪz/ /ˈpæɹəfɹeɪz/
+parasite	*	G	p'ar@s%Yt	Wiktionary Received Pronunciation: /ˈpæɹəˌsaɪt/ /ˈpæɹəˌsaɪt/
+parasitic	*	A	p%ar@s'ItIk	Wiktionary Australia: /ˌpæɹ.əˈsɪt.ɪk/ [ˌpæɹ.əˈsɪɾ.ɪk] /ˌpæɹ.əˈsɪt.ɪk/ [ˌpæɹ.əˈsɪɾ.ɪk]
+parasitic	*	G	p%ar@s'ItIk	Wiktionary Received Pronunciation: /ˌpæɹ.əˈsɪt.ɪk/ /ˌpæɹ.əˈsɪt.ɪk/
+parasympathetic	*	G	p%ar@s%Imp@T'EtIk	Wiktionary Received Pronunciation: /ˌpa.ɹə.sɪm.pəˈθɛt.ɪk/ /ˌpa.ɹə.sɪm.pəˈθɛt.ɪk/
+paratrooper	*	G	p'ar@tr%up@r	Wiktionary Received Pronunciation: /ˈpæɹətɹuːpə/
+pasteurise	*	G	p'Bsc@r%Yz	Wiktionary Received Pronunciation: /ˈpɑːstʃəɹaɪz/
+pasteurize	*	G	p'Bsc@r%Yz	Wiktionary Received Pronunciation: /ˈpɑːstʃəɹaɪz/
+pasture	*	G	p'Bsc@r	Wiktionary Received Pronunciation: /ˈpɑːst͡ʃə/ /ˈpæs-/ [-tjə] /ˈpɑːst͡ʃə/ /ˈpæs-/ [-tjə]
+pathfinder	*	G	p'BTf%Ynd@r	Wiktionary Received Pronunciation: /ˈpɑːθfaɪndə/
+penury	*	G	p'EnjUry	Wiktionary Received Pronunciation: /ˈpɛnjʊɹi/
+petunia	*	G	p@t'uny@	Wiktionary Received Pronunciation: /pəˈtʲuːni.ə/ /pəˈtʲuːni.ə/
+phantasmagoria	*	G	fant%azm@g'Cry@	Wiktionary Received Pronunciation: /ˌfæntæzməˈɡɒɹi.ə/
+pharynx	*	G	f'arINks	Wiktionary Received Pronunciation: /ˈfa.ɹɪŋks/
+phonograph	*	G	f'on@gr%Bf	Wiktionary Received Pronunciation: /ˈfəʊnəˌɡɹɑːf/ /ˈfəʊnəˌɡɹɑːf/
+plantings	*	G	pl'BntINz	Wiktionary Received Pronunciation: /ˈplɑːntɪŋz/
+prance	*	G	pr'Bns	Wiktionary Received Pronunciation: /ˈpɹɑːns/ [ˈpʰɹʷɑːns] /ˈpɹɑːns/ [ˈpʰɹʷɑːns]
+prioritize	*	G	prY'Cr@t%Yz	Wiktionary Received Pronunciation: /pɹaɪˈɒɹ.ə.taɪz/ [pɹaɪˈɒɹ.taɪz]
+psychopath	*	G	s'Ykop%aT	Wiktionary Received Pronunciation: /ˈsaɪkəʊpæθ/ /ˈsaɪkəpæθ/
+pure	A	A	pj'Or	Wiktionary Australia: /ˈpjʉː.ə/ /ˈpjoː/ /ˈpjʉː.ə/ /ˈpjoː/ /ˈpjʉː.ə/ /ˈpjoː/ /ˈpjʉː.ə/ /ˈpjoː/
+pursuit	A	A	p@rs'ut	Wiktionary Australia: /pəˈʃʉːt/ /pəˈsʉːt/
+quarantine	*	G	kw'Cr@nt%in	Wiktionary Received Pronunciation: /ˈkwɒɹ.ən.tiːn/ /ˈkwɒrn̩tiːn/ /ˈkwɒɹ.ən.tiːn/ /ˈkwɒrn̩tiːn/ /ˈkwɒɹ.ən.tiːn/ /ˈkwɒrn̩tiːn/
+quarrel	*	G	kw'Cr@l	Wiktionary Received Pronunciation: /ˈkwɒɹ(ə)l/ /ˈkwɒɹ(ə)l/ /ˈkwɒɹ(ə)l/
+quarrelsome	*	G	kw'Cr@ls@m	Wiktionary Received Pronunciation: /ˈkwɒɹəlsəm/
+quorums	*	G	kw'Or@mz	Wiktionary Received Pronunciation: /ˈkwɔː.ɹəmz/
+rascal	*	G	r'Bsk@l	Wiktionary Received Pronunciation: /ˈɹɑːskl̩/ /ˈɹɑːskl̩/
+rath	*	G	r'BT	Wiktionary Received Pronunciation: /ɹɑːθ/
+rationale	*	G	r%aS@n'Bl	Wiktionary Received Pronunciation: /ˌɹæʃ.əˈnɑːl/ /ˌɹæʃ.əˈnɑːl/
+real	A	A	r'Il	Wiktionary Australia: /ɹiːl/ /ˈɹiː.əl/ /ɹɪl/ [ɹɪɫ] /ɹiːl/ /ˈɹiː.əl/ /ɹɪl/ [ɹɪɫ] /ɹiːl/ /ˈɹiː.əl/ /ɹɪl/ [ɹɪɫ]
+reassume	*	G	ry@sj'um	Wiktionary Received Pronunciation: /ɹiːəˈsjuːm/
+recurrent	*	A	rIk'Vr@nt	Wiktionary Australia: /ɹɪˈkʌɹənt/
+recurrent	*	G	rIk'Vr@nt	Wiktionary Received Pronunciation: /ɹɪˈkʌɹənt/
+remand	*	G	rIm'Bnd	Wiktionary Received Pronunciation: /ɹɪˈmɑːnd/ /ɹɪˈmɑːnd/
+rendezvous	*	G	r'QndIv%u	Wiktionary Received Pronunciation: /ˈɹɒndɪˌvuː/ /ˈɹɒndeɪ̯ˌvuː/ /ˈɹɒndɪˌvuː/ /ˈɹɒndeɪ̯ˌvuː/
+resumed	*	G	rIzj'umd	Wiktionary Received Pronunciation: /ɹɪˈzjuːmd/
+sample	A	A	s'Amp@l	Wiktionary Australia: /ˈsæːm.pəl/ /ˈsaːm.pəl/ /ˈsæːm.pəl/ /ˈsaːm.pəl/
+sass	*	G	s'as	Wiktionary Received Pronunciation: /sæs/ /sæs/
+sassy	*	G	s'asy	Wiktionary Received Pronunciation: /ˈsasi/
+schmaltz	*	G	Sm'Qlts	Wiktionary Received Pronunciation: /ʃmɒlts/ /ʃmɔːlts/
+sectarianism	*	G	sEkt'Ery@n%Iz@m	Wiktionary Received Pronunciation: /sɛkˈtɛɹ.i.ən.ɪz.əm/
+shanti	*	G	S'Bnty	Wiktionary Received Pronunciation: /ʃɑːnti/ /ʃɑːnti/
+slander	*	G	sl'Bnd@r	Wiktionary Received Pronunciation: /ˈslɑːndə/ /ˈslɑːndə/
+stimulation	A	A	st%Imjul'eS@n	Wiktionary Australia: /stɪm.jʉːˈlæɪ.ʃən/
+storage	A	A	st'OrIJ	Wiktionary Australia: /ˈstoː.ɹɪd͡ʒ/ /ˈstoː.ɹɪd͡ʒ/
+stratum	*	G	str'Bt@m	Wiktionary Received Pronunciation: /ˈstɹɑː.təm/ /ˈstɹeɪ.təm/
+suave	*	G	sw'Av	Wiktionary Received Pronunciation: /swɑːv/ /swɑːv/
+surreptitiously	*	G	s%Vr@pt'IS@sly	Wiktionary Received Pronunciation: /sʌɹəpˈtɪʃəsli/
+surrogacy	*	G	s'Vr@g@sy	Wiktionary Received Pronunciation: /ˈsʌɹəɡəsi/
+taro	*	G	t'aro	Wiktionary Received Pronunciation: /ˈtæɹəʊ/
+there're	*	G	D'8r@r	Wiktionary Received Pronunciation: /ˈðɛəˌɹə(ɹ)/
+thereabouts	*	G	D%8r@b'Wts	Wiktionary Received Pronunciation: /ðɛəɹəˈbaʊts/ /ˈðɛəɹəbaʊts/ /ˈðɛəɹəbaʊts/
+thereon	*	G	D8r'Cn	Wiktionary Received Pronunciation: /ðɛəˈɹɒn/
+thereupon	*	G	D%8r@p'Qn	Wiktionary Received Pronunciation: /ˌðɛəɹəˈpɒn/
+thew	*	G	Tj'u	Wiktionary Received Pronunciation: /θjuː/ /θjuː/
+thoroughness	*	G	T'Vron@s	Wiktionary Received Pronunciation: /ˈθʌɹənəs/ /ˈθʌɹəʊnəs/
+tranche	*	G	tr'Bnc	Wiktionary Received Pronunciation: /tɹɑ̃ʃ/ /tɹɑːnʃ/ /tɹɑːnt͡ʃ/ /tɹɑ̃ʃ/ /tɹɑːnʃ/ /tɹɑːnt͡ʃ/
+transferable	A	A	trAnsf'3r@b@l	Wiktionary Australia: /trɑːnsˈfɜːrəbl̩/ /ˈtrɑːnsf(ə)rəbl̩/ /ˈtrænsf(ə)rəbl̩/
+transferable	*	G	trBnsf'3r@b@l	Wiktionary Received Pronunciation: /trɑːnsˈfɜːrəbl̩/ /ˈtrɑːnsf(ə)rəbl̩/ /ˈtrænsf(ə)rəbl̩/
+transported	*	G	trBnsp'OrtId	Wiktionary Received Pronunciation: /tɹænzˈpɔːtɪd/ /tɹɑːnˈspɔːtɪd/ /tɹænzˈpɔːtɪd/ /tɹɑːnˈspɔːtɪd/
+trough	*	G	tr'Cf	Wiktionary Received Pronunciation: /tɹɒf/ /tɹɒf/
+unanswerable	*	G	%Vn'Bns@r@b@l	Wiktionary Received Pronunciation: /ʌnˈɑːnsəɹəb(ə)l/ /ʌnˈɑːnsəɹəb(ə)l/
+wally	*	G	w'Cly	Wiktionary Received Pronunciation: /ˈwɒli/
+wanton	*	G	w'Cnt@n	Wiktionary Received Pronunciation: /ˈwɒntən/ /ˈwɒntən/ /ˈwɒntən/ /ˈwɒntən/
+warrantless	*	G	w'Cr@ntl@s	Wiktionary Received Pronunciation: /ˈwɒɹəntləs/
+wat	*	G	w'Ct	Wiktionary Received Pronunciation: /wat/ /wɒt/ /wæ(ː)t/ /wæ(ː)t/ /wæ(ː)t/
+wherein	*	G	w8r'In	Wiktionary Received Pronunciation: /wɛəˈɹɪn/ /wɛəˈɹɪn/
+whereupon	*	G	w'8r@p'Qn	Wiktionary Received Pronunciation: /ˌwɛərəˈpɒn/
+wog	*	U	w'Cg	Wiktionary General American: /wɔɡ/ /wɔɡ/ /wɔɡ/ /wɔɡ/

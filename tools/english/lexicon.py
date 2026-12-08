@@ -383,6 +383,54 @@ def main():
         entries[word] = ("".join(tiers), [(accents, form) for accents, form, _ in own] + list(forms))
         stats["forms of one accent by hand (accents.tsv)"] += len(own)
 
+    # Wiktionary, the second source (`wiktionary.py check --write`). First the forms one lexical set
+    # away that its row for an accent asks for, where no dictionary of that accent has the word: the
+    # entry's form (the accents that have a source say it as before), or a form for Australian English
+    # alone. Wiktionary is then that accent's one source.
+    mended = set()
+    sets_path = HERE / "wiktionary_sets.tsv"
+    for line in sets_path.read_text(encoding="utf-8").splitlines() if sets_path.exists() else ():
+        fields = line.split("\t")
+        if line.startswith("#") or len(fields) != 5 or fields[0] not in entries:
+            continue
+        word, scope, accent, form, _ = fields
+        tiers, forms = entries[word]
+        k = "UGA".index(accent)
+        if tiers[k] != "D" or any(tags.strip("UGA") for tags, _ in forms):
+            continue
+        if scope == "*":
+            at = next((i for i, (tags, _) in enumerate(forms) if not tags or accent in tags), None)
+            if at is None:
+                continue
+            forms = list(forms)
+            forms[at] = (forms[at][0], parse_dia(form))
+        else:
+            forms = [(accent, parse_dia(form))] + list(forms)
+        entries[word] = (tiers[:k] + "S" + tiers[k + 1 :], forms)
+        mended.add((word, accent))
+        stats["sets taken from Wiktionary, " + {"U": "American", "G": "British", "A": "Australian"}[accent]] += 1
+    # Then the standing of every form it agrees with: a second source where the accent had one, a
+    # first one where the form was derived from another accent's
+    agree_path = HERE / "wiktionary_agree.tsv"
+    for line in agree_path.read_text(encoding="utf-8").splitlines() if agree_path.exists() else ():
+        fields = line.split("\t")
+        if line.startswith("#") or len(fields) != 2 or fields[0] not in entries:
+            continue
+        word, accents = fields
+        tiers, forms = entries[word]
+        tiers = list(tiers)
+        for accent in accents:
+            k = "UGA".index(accent)
+            if (word, accent) in mended:
+                continue
+            if tiers[k] in "CS":
+                tiers[k] = "V"
+                stats["forms Wiktionary confirms, " + {"U": "American", "G": "British", "A": "Australian"}[accent]] += 1
+            elif tiers[k] == "D":
+                tiers[k] = "S"
+                stats["derived forms Wiktionary has, " + {"U": "American", "G": "British", "A": "Australian"}[accent]] += 1
+        entries[word] = ("".join(tiers), forms)
+
     # One main stress for every word that has no weak form. Both dictionaries
     # have entries without one (Britfone: dye, cascade, germ; CMUdict:
     # endometrial, reapply): the stress of the word's other form where the
@@ -450,6 +498,9 @@ def main():
         rows.append((word, value))
     text = front_code(rows)
 
+    for word in entries:
+        for accent, tier in zip(("American", "British", "Australian"), entries[word][0]):
+            stats[f"standing {tier}, {accent}"] += 1
     stats["entries"] = len(rows)
     stats["table bytes"] = len(text.encode("utf-8"))
     args.report.mkdir(parents=True, exist_ok=True)

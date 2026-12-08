@@ -1,0 +1,23 @@
+{
+ "A": {
+  "agree": 2658,
+  "differ": 602,
+  "not in the lexicon": 769,
+  "stress": 31,
+  "weak": 639
+ },
+ "G": {
+  "agree": 12326,
+  "differ": 2072,
+  "not in the lexicon": 15765,
+  "stress": 202,
+  "weak": 1354
+ },
+ "U": {
+  "agree": 13006,
+  "differ": 1682,
+  "not in the lexicon": 14550,
+  "stress": 189,
+  "weak": 1390
+ }
+}

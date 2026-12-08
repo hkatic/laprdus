@@ -33,6 +33,30 @@ fn main() {
             }
             return;
         }
+        if arg == "--forms" {
+            // The lexicon's forms of every word of the input in the three
+            // accents, as each is said alone
+            use std::io::{BufRead, Write};
+            let mut out = std::io::stdout().lock();
+            for word in std::io::stdin().lock().lines().map_while(Result::ok) {
+                let word = word.trim().to_lowercase();
+                let forms = Language::ENGLISH.map(|language| en::forms_of(&word, language).join(" | "));
+                let _ = writeln!(out, "{word}\t{}\t{}", forms.join("\t"), en::entry_of(&word).unwrap_or_default());
+            }
+            return;
+        }
+        if arg == "--map" {
+            // Every form of the input (the lexicon's notation) as the three
+            // accents say it
+            use std::io::{BufRead, Write};
+            let mut out = std::io::stdout().lock();
+            for form in std::io::stdin().lock().lines().map_while(Result::ok) {
+                let form = form.trim();
+                let said = Language::ENGLISH.map(|language| en::map_form(form, language).unwrap_or_default());
+                let _ = writeln!(out, "{form}\t{}", said.join("\t"));
+            }
+            return;
+        }
         if arg == "--known" {
             use std::io::{BufRead, Write};
             let mut out = std::io::stdout().lock();
