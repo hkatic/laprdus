@@ -15,7 +15,13 @@ before six vowels) is printed beside the engine's values:
     f -20.8   v -13.1   th -21.9   dh -14.0   s -11.0   z -9.0   sh -9.9   zh -8.3
 
 The stops are measured the same way, the burst and the breath after it
-apart, and h as a whole. Usage:
+apart, and h as a whole; and the burst as Zue (1976, MIT thesis, Table 5.I;
+"Z76") measured it in three men: the rms of the first 10 to 15 ms of the
+release under the loudest of the utterance:
+
+    p -27.6   t -16.6   k -17.2   b -28.0   d -15.8   g -16.6
+
+Usage:
 
     levels.py CLI [--data data/voices] [--locale en-US] [--voice zvonko] [--rate 1.0]
 
@@ -32,6 +38,10 @@ import wave
 
 # Jongman, Wayland and Wong 2000, Table V: noise minus vowel, dB
 JWW00 = {"f": -20.8, "v": -13.1, "th": -21.9, "dh": -14.0, "s": -11.0, "z": -9.0, "sh": -9.9, "zh": -8.3}
+
+# Zue 1976 (MIT thesis; "Z76"), Table 5.I, p. 113: the rms of the burst of a stop before a stressed
+# vowel, three men, fifteen vowels, in dB under the loudest of the utterance
+Z76 = {"ENP": -27.6, "ENT": -16.6, "ENK": -17.2, "ENB": -28.0, "END": -15.8, "ENG": -16.6}
 
 # The consonant, the name of its phone in the builder's table, and words
 # that begin with it before different vowels
@@ -82,6 +92,20 @@ def rms_db(samples, rate, start_ms, stop_ms):
     return 10 * math.log10(power) if power > 0 else -120.0
 
 
+def lowpass(samples, rate, cutoff, taps=101):
+    """The samples under a frequency: a windowed sinc."""
+    middle = taps // 2
+    kernel = []
+    for k in range(taps):
+        x = k - middle
+        ideal = 2.0 * cutoff / rate if x == 0 else math.sin(2.0 * math.pi * cutoff * x / rate) / (math.pi * x)
+        kernel.append(ideal * (0.54 - 0.46 * math.cos(2.0 * math.pi * k / (taps - 1))))
+    total = sum(kernel)
+    kernel = [v / total for v in kernel]
+    padded = [0.0] * middle + [float(v) for v in samples] + [0.0] * middle
+    return [sum(kernel[k] * padded[n + k] for k in range(taps)) for n in range(len(samples))]
+
+
 def loudest_db(samples, rate, start_ms, stop_ms, window_ms=25.0):
     """The loudest 25 ms between two times."""
     best, at = -120.0, start_ms
@@ -109,7 +133,17 @@ def measure(args, phone, word):
     if j >= len(segments):
         return None
     vowel = loudest_db(samples, rate, segments[j][0], segments[j][0] + segments[j][1])
-    return {label: rms_db(samples, rate, a, b) - vowel for label, (a, b) in parts.items()}
+    levels = {label: rms_db(samples, rate, a, b) - vowel for label, (a, b) in parts.items()}
+    if "release" in parts and phone in Z76:
+        # As Zue measured the burst: the first 10 to 15 ms of the release (here 12.5, or the whole
+        # burst where b, d or g has a shorter one), against the loudest stretch of the utterance
+        # (his window is not given: 12.5 ms too), in his band, which ended at 5 kHz. Whether his
+        # waveform was pre-emphasized he does not say: here it is not.
+        band = lowpass(samples, rate, 5000.0)
+        start, stop = parts["release"]
+        whole = loudest_db(band, rate, 0.0, len(band) * 1000.0 / rate, window_ms=12.5)
+        levels["as Z76"] = rms_db(band, rate, start, min(start + 12.5, stop)) - whole
+    return levels
 
 
 def main():
@@ -135,6 +169,8 @@ def main():
             continue
         text = "  ".join("%s %6.1f" % (label, total / count) for label, total in sums.items())
         target = "   JWW00 %.1f" % JWW00[name] if name in JWW00 else ""
+        if phone in Z76:
+            target = "   Z76 %.1f" % Z76[phone]
         print("  %-3s %s%s" % (name, text, target))
 
 

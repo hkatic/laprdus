@@ -11,7 +11,7 @@
 use super::accent::Accent;
 use super::acoustics::{self, DARK_L, FINAL_R, FINAL_SCHWA_AU};
 use super::frontend::{prominence, tune};
-use crate::formant::phones::{Ph, PhClass, Phone};
+use crate::formant::phones::{NoiseSpec, Ph, PhClass, Phone};
 use crate::formant::realization::{Levels, Part, Realization, Sound};
 use crate::prosody::intonation::Syllable;
 use crate::prosody::{ClauseKind, Utterance};
@@ -205,6 +205,86 @@ fn voice_onset(ph: Ph, stressed: bool, accent: Accent) -> f32 {
     }
 }
 
+/// What the time from the release of a stop to the voice is before r, l or
+/// w of what it is before a vowel. K73b Table VII-1 (p. 126; three men, five
+/// words each in a sentence frame): p 47 ms, pr 60, pl 61; t 64, tr 93, tw
+/// 104; k 70, kr 85, kl 77, kw 93; b 7, br 12, bl 9; d 14, dr 23; g 23, gr
+/// 32, gl 23. A cluster he did not measure, and every stop before j, has the
+/// mean of its stop's (provisional).
+fn cluster_onset(stop: Ph, next: Ph) -> f32 {
+    match (stop, next) {
+        (Ph::EnP, Ph::EnR) => 60.0 / 47.0,
+        (Ph::EnP, Ph::EnL) => 61.0 / 47.0,
+        (Ph::EnP, _) => 1.29,
+        (Ph::EnT, Ph::EnR) => 93.0 / 64.0,
+        (Ph::EnT, Ph::EnW) => 104.0 / 64.0,
+        (Ph::EnT, _) => 1.54,
+        (Ph::EnK, Ph::EnR) => 85.0 / 70.0,
+        (Ph::EnK, Ph::EnL) => 77.0 / 70.0,
+        (Ph::EnK, Ph::EnW) => 93.0 / 70.0,
+        (Ph::EnK, _) => 1.21,
+        (Ph::EnB, Ph::EnR) => 12.0 / 7.0,
+        (Ph::EnB, Ph::EnL) => 9.0 / 7.0,
+        (Ph::EnB, _) => 1.5,
+        (Ph::EnD, _) => 23.0 / 14.0,
+        (Ph::EnG, Ph::EnR) => 32.0 / 23.0,
+        (Ph::EnG, Ph::EnL) => 1.0,
+        (Ph::EnG, _) => 1.2,
+        _ => 1.0,
+    }
+}
+
+/// The same after s: sp 11 ms, spr 18, spl 16; st 23, str 37; sk 30, skr 35,
+/// skw 39 (K73b Table VII-1).
+fn cluster_onset_after_s(stop: Ph, next: Ph) -> f32 {
+    match (stop, next) {
+        (Ph::EnP, Ph::EnR) => 18.0 / 11.0,
+        (Ph::EnP, _) => 16.0 / 11.0,
+        (Ph::EnT, _) => 37.0 / 23.0,
+        (Ph::EnK, Ph::EnR) => 35.0 / 30.0,
+        (Ph::EnK, _) => 39.0 / 30.0,
+        _ => 1.0,
+    }
+}
+
+/// What the time from the release to the voice of p, t, k after s is of
+/// their own without it: sp 11 of p 47 ms, st 23 of t 64, sk 30 of k 70
+/// (K73b Table VII-1): "a brief interval of aspiration was frequently seen
+/// in these nominally voiceless consonants, whereas no such interval was
+/// found in the voiced-stop data" (p. 127).
+fn onset_after_s(stop: Ph) -> f32 {
+    match stop {
+        Ph::EnP => 11.0 / 47.0,
+        Ph::EnT => 23.0 / 64.0,
+        _ => 30.0 / 70.0,
+    }
+}
+
+/// The share of the time from the release to the voice that is the burst,
+/// the friction where the stop was made, before the breath: K73b Table VII-3
+/// (p. 127) has the burst of t 24 ms of its 64, tr 31 of 93, tw 22 of 104; k
+/// 37 of 70, kr 41 of 85, kl 23 of 77, kw 20 of 93. The burst of p could not
+/// be told from its breath there: three tenths (provisional).
+fn burst_share(stop: Ph, next: Option<Ph>) -> f32 {
+    match (stop, next) {
+        (Ph::EnT, Some(Ph::EnR)) => 31.0 / 93.0,
+        (Ph::EnT, Some(Ph::EnW)) => 22.0 / 104.0,
+        (Ph::EnT, _) => 24.0 / 64.0,
+        (Ph::EnK, Some(Ph::EnR)) => 41.0 / 85.0,
+        (Ph::EnK, Some(Ph::EnL)) => 23.0 / 77.0,
+        (Ph::EnK, Some(Ph::EnW)) => 20.0 / 93.0,
+        (Ph::EnK, _) => 37.0 / 70.0,
+        _ => 0.3,
+    }
+}
+
+/// What is left with the voice of an r, l or w after the breath of p, t or
+/// k (ms): K73a Table XIX-3 (p. 256) has the sound with the burst and the
+/// breath before it, pr 97 ms, tr 125, kr 108, pl 83, kl 95, tw 135, kw 117
+/// (the same words and men as K73b), and less K73b's times to the voice
+/// that leaves 37, 32, 23, 22, 18, 31 and 24 ms: 27 in the mean.
+const VOICED_REST: f32 = 27.0;
+
 /// How a stop ends.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Release {
@@ -217,6 +297,21 @@ enum Release {
 }
 
 impl English {
+    /// The burst of k and g has its strongest part at the second formant
+    /// where the vowel of their syllable is not front
+    /// (`phones::VELAR_BACK_BURST`), and the row's elsewhere.
+    fn burst_spectrum(&self, utt: &Utterance, place: &[Place], i: usize) -> Option<NoiseSpec> {
+        if !matches!(utt.phones[i].ph, Ph::EnK | Ph::EnG) {
+            return None;
+        }
+        let nucleus = place[i].nucleus;
+        let carrier = utt.phones.get(nucleus).filter(|carrier| carrier.ph.is_vowel())?;
+        let vowel = acoustics::vowel(carrier.ph, self.accent);
+        // The end of the vowel the stop closes, the start of the one it opens
+        let beside = if i > nucleus { vowel.end.unwrap_or(vowel.start) } else { vowel.start };
+        (beside[1] < FRONT_VOWEL_F2).then_some(super::phones::VELAR_BACK_BURST)
+    }
+
     /// How the stop at `i` ends, with the time its release takes at the
     /// normal rate.
     fn release(&self, utt: &Utterance, place: &[Place], i: usize) -> Release {
@@ -235,25 +330,28 @@ impl English {
         if held {
             return Release::None;
         }
-        if is_voiced_stop(ph) {
-            return Release::Short(voice_onset(ph, true, self.accent));
-        }
-        // After s in one syllable p, t and k have no breath (spin, stay,
-        // sky): the short lag of b, d, g (provisional: no source read)
-        if previous == Some(Ph::EnS) && place[i].first != i {
-            let like = match ph {
-                Ph::EnP => Ph::EnB,
-                Ph::EnT => Ph::EnD,
-                _ => Ph::EnG,
-            };
-            return Release::Short(voice_onset(like, true, self.accent));
-        }
-        let stressed = place[i].level >= prominence::SECONDARY && i < place[i].nucleus;
-        let full = stressed || place[i].word_initial;
-        // At the end of a syllable the breath is short (provisional: half)
         let onset = i < place[i].nucleus;
+        // The r, l, w or j the stop begins a syllable with
+        let glide = phones.get(i + 1).filter(|next| onset && !next.word_start && is_liquid_or_glide(next.ph));
+        if is_voiced_stop(ph) {
+            let vot = voice_onset(ph, true, self.accent);
+            return Release::Short(glide.map_or(vot, |next| vot * cluster_onset(ph, next.ph)));
+        }
+        // After s in one syllable p, t and k have next to no breath (spin,
+        // stay, sky)
+        if previous == Some(Ph::EnS) && place[i].first != i {
+            let vot = voice_onset(ph, true, self.accent) * onset_after_s(ph);
+            return Release::Short(glide.map_or(vot, |next| vot * cluster_onset_after_s(ph, next.ph)));
+        }
+        let stressed = place[i].level >= prominence::SECONDARY && onset;
+        let full = stressed || place[i].word_initial;
         let vot = voice_onset(ph, full, self.accent);
-        Release::Aspirated(if onset { vot } else { vot * 0.5 })
+        // At the end of a syllable the breath is short (provisional: half)
+        Release::Aspirated(match glide {
+            Some(next) => vot * cluster_onset(ph, next.ph),
+            None if onset => vot,
+            None => vot * 0.5,
+        })
     }
 
     /// The inherent and the shortest duration of the phone at `i` (K79 Table
@@ -426,8 +524,8 @@ impl English {
 // under ʃ, v 2.9 under f, ð the same as θ), and its voice makes up the rest
 // of its level, which comes to 13 dB under the vowel, K80's AV 47 against
 // 60 (p. 986). Nothing was read for British or Australian fricatives: the
-// same levels. The bursts, the breath and h are provisional: no measured
-// level was read.
+// same levels. The bursts are set against Z76 (`burst()`). The breath and
+// h are provisional: no measured level was read.
 // ---------------------------------------------------------------------------
 
 /// The voice of a vowel by how much its syllable stands out (provisional).
@@ -454,18 +552,33 @@ fn friction(ph: Ph) -> (f32, f32) {
     }
 }
 
-/// The burst of a stop: its level and how fast it dies away (ms).
+/// The burst of a stop: its level and how fast it dies away (ms). The
+/// levels are set against Z76 Table 5.I (p. 113; three men, the stop before
+/// fifteen stressed vowels in a sentence frame): the rms of "the first 10 to
+/// 15 msec of the stop release ... normalized by the maximum RMS amplitude
+/// for each utterance" (p. 106), p -27.6 dB, t -16.6, k -17.2, b -28.0, d
+/// -15.8, g -16.6: "no significant difference ... between voiced and
+/// voiceless stops", and "the labial bursts are weaker, by about 12 dB"
+/// (p. 112). `tools/english/levels.py` measures the engine the same way and
+/// finds them within 1 dB, but for b, whose voice begins inside those 10 ms
+/// here: it has the level that gives p's rms over its own shorter burst.
+/// The times are provisional.
 fn burst(ph: Ph) -> (f32, f32) {
     match ph {
-        Ph::EnP => (0.22, 4.0),
-        Ph::EnB => (0.16, 4.0),
-        Ph::EnT => (0.50, 6.0),
-        Ph::EnD => (0.32, 6.0),
-        Ph::EnK => (0.42, 9.0),
-        Ph::EnG => (0.28, 9.0),
+        Ph::EnP => (0.059, 4.0),
+        Ph::EnB => (0.083, 4.0),
+        Ph::EnT => (0.60, 6.0),
+        Ph::EnD => (0.85, 6.0),
+        Ph::EnK => (0.49, 9.0),
+        Ph::EnG => (0.885, 9.0),
         _ => (0.0, 0.0),
     }
 }
+
+/// A vowel is front for a velar beside it from this F2 up: between the
+/// vowels K80 and Z76 call front and the others (the men's ɛ has 1799 Hz in
+/// H95, ʌ 1200, ɑ 1333, ɝ 1379).
+const FRONT_VOWEL_F2: f32 = 1600.0;
 
 const ASPIRATION: f32 = 0.16;
 const VOICE_BAR: f32 = 0.30;
@@ -481,16 +594,21 @@ impl Realization for English {
         let mut ms: Vec<f32> = self.rule_durations(utt, &place).into_iter().map(|ms| ms / speed).collect();
         // K79 counts the breath after p, t, k as time of the sound after
         // them (and gives that sound 25 ms for it, rule 11); here the stop
-        // carries its release, so the time moves to it, as far as half of
-        // the sound after it
+        // carries its release, so the time moves to it: as far as half of a
+        // vowel after it, and of an r, l, w or j all but `VOICED_REST`
         for i in 0..ms.len() {
             let release = if is_stop(utt.phones[i].ph) { self.release(utt, &place, i) } else { Release::None };
             if !matches!(release, Release::Aspirated(_)) {
                 continue;
             }
             let time = Self::release_ms(release, speed);
-            if utt.phones.get(i + 1).is_some_and(|next| is_sonorant(next.ph)) {
-                ms[i + 1] -= (ms[i + 1] * 0.5).min(time);
+            if let Some(next) = utt.phones.get(i + 1).filter(|next| is_sonorant(next.ph)) {
+                let spare = if is_liquid_or_glide(next.ph) && !next.nucleus {
+                    (ms[i + 1] - VOICED_REST / speed).max(0.0)
+                } else {
+                    ms[i + 1] * 0.5
+                };
+                ms[i + 1] -= spare.min(time);
             }
             ms[i] += time;
         }
@@ -567,7 +685,14 @@ impl Realization for English {
 
             PhClass::Nasal => {
                 let av = row.av * if phone.nucleus { 1.2 } else { 1.0 };
-                out.push(Sound { has_target: true, abrupt: true, av, nasal: 1.0, ..Sound::new(ph, Part::Plain, ms) });
+                out.push(Sound {
+                    has_target: true,
+                    abrupt: true,
+                    av,
+                    nasal: 1.0,
+                    zero: super::phones::murmur_zero(ph),
+                    ..Sound::new(ph, Part::Plain, ms)
+                });
             }
 
             // The tap of water and ladder: the tongue touches the ridge for
@@ -627,6 +752,7 @@ impl Realization for English {
                 let (level, decay) = burst(ph);
                 // Before a pause the release is faint (provisional)
                 let level = if next.is_none() { level * 0.6 } else { level };
+                let spectrum = self.burst_spectrum(utt, &place, i);
                 match release {
                     Release::None => {
                         out.push(Sound {
@@ -648,17 +774,22 @@ impl Realization for English {
                             burst: level,
                             burst_decay: decay,
                             noise: true,
+                            spectrum,
                             ..Sound::new(ph, Part::Release, burst_ms)
                         });
                     }
                     Release::Aspirated(_) => {
-                        let burst_ms = (release_ms * 0.3).clamp(4.0, 12.0).min(ms * 0.3);
+                        let burst_ms = (release_ms * burst_share(ph, next)).max(4.0).min(ms * 0.4);
                         let breath_ms = (release_ms - burst_ms).max(0.0);
                         out.push(Sound::new(ph, Part::Closure, (ms - burst_ms - breath_ms).max(1.0)));
                         out.push(Sound {
                             burst: level,
-                            burst_decay: decay,
+                            // The friction lasts as long as the burst does:
+                            // it has fallen to a third by its end
+                            // (provisional)
+                            burst_decay: decay.max(burst_ms),
                             noise: true,
+                            spectrum,
                             ..Sound::new(ph, Part::Release, burst_ms)
                         });
                         if breath_ms > 0.0 {
@@ -674,16 +805,16 @@ impl Realization for English {
         }
     }
 
-    /// The place of k, g and ŋ follows the vowel. K80 (Table III) gives it
-    /// before front vowels: F2 1990, F3 2850 Hz, the phone's row. Before the
-    /// others no source was read: F2 400 Hz above the vowel's and F3 at 2400
+    /// The place of k, g and ŋ follows the vowel: F2 by F94's values
+    /// (`phones::velar_onset()`); F3 is K80's 2850 Hz before front vowels
+    /// (Table III) and, with no source read, 2400 before the others
     /// (provisional).
     fn place(&self, ph: Ph, vowel: Option<[f32; 3]>) -> Option<[f32; 2]> {
         if !matches!(ph, Ph::EnK | Ph::EnG | Ph::EnNg) {
             return None;
         }
         let f2 = vowel?[1];
-        (f2 < 1600.0).then_some([f2 + 400.0, 2400.0])
+        Some([super::phones::velar_onset(f2), if f2 < FRONT_VOWEL_F2 { 2400.0 } else { ph.def().loc[2] }])
     }
 
     /// A consonant takes its colour from the sound that carries its own

@@ -946,6 +946,29 @@ pub fn final_pitch_hz(audio: &[i16]) -> f64 {
     fallback_hz
 }
 
+/// The audio under about 1 kHz: twice the mean of 1 ms. The voice keeps its
+/// pitch there and the burst of a final t, which lies above 2 kHz, is all but
+/// gone: [`final_pitch_hz`] measures 35 ms at a time, and where a short last
+/// vowel and the burst after it fall into one window it would find the window
+/// not periodic enough and look for the pitch earlier in the vowel.
+pub fn voice_band(audio: &[i16]) -> Vec<i16> {
+    const SPAN: usize = 22;
+    let mean = |input: &[f64]| -> Vec<f64> {
+        let mut out = vec![0.0; input.len()];
+        let mut sum = 0.0;
+        for i in 0..input.len() {
+            sum += input[i];
+            if i >= SPAN {
+                sum -= input[i - SPAN];
+            }
+            out[i] = sum / SPAN as f64;
+        }
+        out
+    };
+    let once = mean(&audio.iter().map(|&x| f64::from(x)).collect::<Vec<_>>());
+    mean(&once).into_iter().map(|x| x.round() as i16).collect()
+}
+
 /// The pitch where the voice of the last vowel ends: the last 35 ms window
 /// that is within 6 dB of the loudest and periodic. [`final_pitch_hz`] goes
 /// on to the last sound of any level, and after a final b, d or g whose

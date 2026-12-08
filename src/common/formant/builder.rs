@@ -183,6 +183,8 @@ struct Seg {
     av_end: f32,
     /// F1 to F3 where they are not those of the phone's row (`Sound::f`).
     f: Option<[f32; 3]>,
+    /// An antiresonance and its pole while the segment lasts (`Sound::zero`).
+    zero: Option<[f32; 4]>,
 }
 
 impl Seg {
@@ -324,7 +326,35 @@ impl<'a> ClauseBuilder<'a> {
         if *TRACE.get_or_init(|| std::env::var_os("LAPRDUS_TRACE_SEGMENTS").is_some()) {
             self.trace_segments();
         }
+        static TRACE_FRAMES: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        if *TRACE_FRAMES.get_or_init(|| std::env::var_os("LAPRDUS_TRACE_FRAMES").is_some()) {
+            self.trace_frames();
+        }
         self.frames
+    }
+
+    /// Debug aid: every frame on stderr, with its time in the rendered clause:
+    /// the formants, the voicing, breath and friction, and the nasal share, so
+    /// that a transition measured in the output can be compared with the one
+    /// that was asked for.
+    fn trace_frames(&self) {
+        eprintln!("frames (ms from the clause start):");
+        eprintln!("     ms     f1     f2     f3     f4    av    ah    af nasal   zero");
+        for (j, fr) in self.frames.iter().enumerate() {
+            eprintln!(
+                "  {:5.0}  {:5.0}  {:5.0}  {:5.0}  {:5.0} {:5.2} {:5.2} {:5.2} {:5.2}  {:5.0}",
+                j as f32 * FRAME_MS,
+                fr.f[0],
+                fr.f[1],
+                fr.f[2],
+                fr.f[3],
+                fr.av,
+                fr.ah,
+                fr.af,
+                fr.nasal,
+                fr.zero[0]
+            );
+        }
     }
 
     /// Debug aid: the segment table on stderr, with the time of each segment
@@ -690,13 +720,15 @@ impl<'a> ClauseBuilder<'a> {
             slow_onset: false,
             av_end: 1.0,
             f: None,
+            zero: None,
         });
         self.segs.last_mut().expect("a segment was just pushed")
     }
 
-    fn noise_for(&self, ph: Ph) -> NoiseSpec {
+    /// The noise of a phone, or the spectrum a sound brings with it.
+    fn noise_for(&self, ph: Ph, own: Option<NoiseSpec>) -> NoiseSpec {
         let voice = self.voice;
-        let mut spec = ph.def().noise;
+        let mut spec = own.unwrap_or(ph.def().noise);
         let shift = match ph {
             Ph::Ch | Ph::Dzh => voice.hard_palatal_shift * voice.hard_affricate_shift,
             Ph::Sh | Ph::Zh => voice.hard_palatal_shift,
@@ -733,7 +765,7 @@ impl<'a> ClauseBuilder<'a> {
     /// The vocalic stretch after a contact, with the faint transient of the
     /// tongue tip leaving the ridge.
     fn r_release(&mut self, phone: usize, ms: f32, level: f32) {
-        let noise = self.noise_for(Ph::R);
+        let noise = self.noise_for(Ph::R, None);
         let seg = self.r_vocoid(phone, ms, level);
         seg.burst = Ph::R.def().af;
         seg.burst_decay = 3.0;
@@ -747,15 +779,16 @@ impl<'a> ClauseBuilder<'a> {
             sounds.clear();
             own.segments(self.utt, i, self.dur[i], self.speed, &mut sounds);
             for &sound in &sounds {
-                let noise = sound.noise.then(|| self.noise_for(sound.ph));
+                let noise = sound.noise.then(|| self.noise_for(sound.ph, sound.spectrum));
                 let tilt = self.voice.tilt + sound.tilt;
                 let kind = match sound.part {
                     Part::Plain => SegKind::Plain,
                     Part::Closure => SegKind::Closure,
                     Part::Release => SegKind::Release,
                 };
-                let Sound { has_target, abrupt, av, ah, af, burst, burst_decay, nasal, f0_shift, av_end, f, .. } =
-                    sound;
+                let Sound {
+                    has_target, abrupt, av, ah, af, burst, burst_decay, nasal, f0_shift, av_end, f, zero, ..
+                } = sound;
                 let seg = self.add_seg(sound.ph, kind, i, sound.ms);
                 let bw = [sound.b1.unwrap_or(seg.bw[0]), seg.bw[1], seg.bw[2]];
                 *seg = Seg {
@@ -773,6 +806,7 @@ impl<'a> ClauseBuilder<'a> {
                     bw,
                     av_end,
                     f,
+                    zero,
                     ..*seg
                 };
             }
@@ -832,7 +866,7 @@ impl<'a> ClauseBuilder<'a> {
                     // at the default spelling speed) into a hum like the
                     // murmur of m or n.
                     let len = if p.ph == Ph::V && prev.is_none() { d.min(INITIAL_V_MS) } else { d };
-                    let noise = (def.af > 0.0).then(|| self.noise_for(p.ph));
+                    let noise = (def.af > 0.0).then(|| self.noise_for(p.ph, None));
                     let seg = self.add_seg(p.ph, SegKind::Plain, i, len);
                     seg.has_target = true;
                     seg.av = def.av;
@@ -982,7 +1016,7 @@ impl<'a> ClauseBuilder<'a> {
                         });
                     }
 
-                    let noise = Some(self.noise_for(p.ph));
+                    let noise = Some(self.noise_for(p.ph, None));
                     let cl = self.add_seg(p.ph, SegKind::Closure, i, closure);
                     if voiced {
                         // Voice bar: low-frequency murmur during the closure,
@@ -1096,7 +1130,7 @@ impl<'a> ClauseBuilder<'a> {
                         closure = closure.min(if voiced { INITIAL_VOICE_BAR_MS } else { INITIAL_CLOSURE_MS });
                     }
 
-                    let noise = Some(self.noise_for(p.ph));
+                    let noise = Some(self.noise_for(p.ph, None));
                     let cl = self.add_seg(p.ph, SegKind::Closure, i, closure);
                     if voiced {
                         cl.av = 0.60;
@@ -1116,7 +1150,7 @@ impl<'a> ClauseBuilder<'a> {
                 }
 
                 PhClass::Fricative => {
-                    let noise = Some(self.noise_for(p.ph));
+                    let noise = Some(self.noise_for(p.ph, None));
                     let seg = self.add_seg(p.ph, SegKind::Plain, i, d);
                     seg.noise = noise;
                     let strength = if matches!(p.ph, Ph::H | Ph::Gh) { voice.h_strength } else { 1.0 };
@@ -1513,6 +1547,7 @@ impl<'a> ClauseBuilder<'a> {
             (vec![0f32; count], vec![0f32; count], vec![0f32; count], vec![0f32; count]);
         let mut tilt = vec![voice.tilt; count];
         let mut nasal = vec![0f32; count];
+        let mut zero = vec![[0f32; 4]; count];
         let mut level = vec![1f32; count];
         self.seg_of_frame = vec![-1; count];
         let mut noise_seg = vec![-1i32; count];
@@ -1570,6 +1605,9 @@ impl<'a> ClauseBuilder<'a> {
                 af[idx] = seg.af;
                 tilt[idx] = seg.tilt;
                 nasal[idx] = seg.nasal;
+                if let Some(own) = seg.zero {
+                    zero[idx] = [own[0] * voice.formant_scale, own[1], own[2] * voice.formant_scale, own[3]];
+                }
 
                 if seg.burst > 0.0 {
                     burst[idx] = if seg.burst_decay > 0.0 {
@@ -1777,6 +1815,7 @@ impl<'a> ClauseBuilder<'a> {
                     fr.tilt += extra_tilt;
                 }
                 fr.nasal = nasal[idx];
+                fr.zero = zero[idx];
                 fr.oq = voice.open_quotient;
 
                 if let Some(spec) = usize::try_from(noise_seg[idx]).ok().and_then(|ns| self.segs[ns].noise) {

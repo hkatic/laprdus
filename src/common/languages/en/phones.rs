@@ -219,13 +219,15 @@ const fn approximant(cls: PhClass, f: [f32; 3], bw: [f32; 3], colour: f32, tr_ou
     }
 }
 
-/// A nasal: the murmur's F1 to F3 and bandwidths (K80), and the F2 and F3
-/// its neighbours start from with the share of the vowel in them.
-const fn nasal(murmur: [f32; 3], bw: [f32; 3], locus: [f32; 2], slope: [f32; 2], dur: f32, min: f32) -> PhDef {
+/// A nasal: the murmur's F1 to F4 (an F4 of 0 is the voice's own) and the
+/// bandwidths of the first three, and the F2 and F3 its neighbours start
+/// from with the share of the vowel in them.
+const fn nasal(murmur: [f32; 4], bw: [f32; 3], locus: [f32; 2], slope: [f32; 2], dur: f32, min: f32) -> PhDef {
     PhDef {
         cls: PhClass::Nasal,
         voiced: true,
-        f: murmur,
+        f: [murmur[0], murmur[1], murmur[2]],
+        f4: if murmur[3] > 0.0 { murmur[3] } else { SILENT.f4 },
         loc: [murmur[0], locus[0], locus[1]],
         coart: [0.0, slope[0], slope[1]],
         bw,
@@ -307,17 +309,80 @@ const ALVEOLAR_F2: f32 = 1752.0;
 const ALVEOLAR_SLOPE: f32 = 0.517;
 const PALATAL_F2: f32 = 2008.0;
 const PALATAL_SLOPE: f32 = 0.505;
-// The stops have the lines of the fricatives made at the same place until
-// they are measured (provisional). F3 and its share of the vowel: K80's F3,
-// the share provisional.
+// The stops and n have lines of their own. SS96 Table 1 (p. 940), twenty-two
+// men, the vowel after the consonant in "Say CVt again": t 0.23 and 1495 Hz,
+// d at its burst 0.26 and 1418 Hz (the two where the formants set out, which
+// is where the builder starts them; at the first pulse of the voice d has
+// 0.40 and 1117 Hz, the line of the tap, which has no burst), n at the end
+// of its murmur 0.48 and 899 Hz. The loci are intercept / (1 - slope).
+const T_F2: f32 = 1942.0;
+const T_SLOPE: f32 = 0.23;
+const D_F2: f32 = 1916.0;
+const D_SLOPE: f32 = 0.26;
+const TAP_F2: f32 = 1862.0;
+const TAP_SLOPE: f32 = 0.40;
+const N_F2: f32 = 1729.0;
+const N_SLOPE: f32 = 0.48;
+// b: F94 Table 2 (p. 604), ten speakers, five of them men: 0.80 and 244.3
+// Hz, and the men's part of that as for the fricatives made with the lips
+// (0.908): 222 Hz. p and m have the line of b: no source read has theirs
+// (provisional).
+const BILABIAL_F2: f32 = 1109.0;
+const BILABIAL_SLOPE: f32 = 0.80;
+// F3 and its share of the vowel: K80's F3, the share provisional.
 const F3_SLOPE: f32 = 0.5;
 // F1 is low while the mouth is closed or narrowed, whatever the vowel: K80's
 // F1 of each consonant, a fifth of the way to the vowel (provisional).
 const F1_SLOPE: f32 = 0.2;
-// The velars before front vowels (K80); `Realization::place()` moves them
-// with the vowel.
+// The velars before front vowels (K80); `velar_onset()` moves them with the
+// vowel.
 const VELAR_F2: f32 = 1990.0;
 const VELAR_F3: f32 = 2850.0;
+
+/// The F2 a vowel sets out from after k and g, and ends at before them and
+/// before ŋ, by its own F2. F94's appendix (p. 610; ten speakers, five of
+/// them men) has F2 at the onset and in the middle of the vowel after g:
+/// 1916 and 1608 Hz (ʌ), 1885 and 1468 (ɑ), 1573 and 1289 (ɔ), 1966 and 1708
+/// (uw); 2596 and 2630 (iy), 2385 and 2168 (ɪ), 2436 and 2421 (ey), 2308 and
+/// 1912 (æ): the line "is considerably flatter in the context of front as
+/// compared with back vowels" (p. 602). The two lines fitted to these are
+/// 0.905 F2 + 462 and 0.375 F2 + 1575; the men's intercepts are 0.924 of
+/// everybody's (the mean of JWW00's four places, Table IV: no velar is
+/// among them), 426 and 1455 Hz, and the lines meet at 1942 Hz. After k no
+/// source was read, and none for the end of a vowel before a velar: the
+/// same lines (provisional).
+pub(super) fn velar_onset(vowel_f2: f32) -> f32 {
+    if vowel_f2 < 1942.0 { 0.905 * vowel_f2 + 426.0 } else { 0.375 * vowel_f2 + 1455.0 }
+}
+
+/// The burst of k and g before a vowel that is not front: "the second
+/// formant is a front cavity resonance for velars before nonfront vowels
+/// and A2 should be set to about 60 dB" (K80 p. 987), 7 dB over the third
+/// formant's 53 of the row, which is "appropriate only ... before front
+/// vowels". Z76 found the burst of k at 2720 Hz before front vowels, 1770
+/// before back unrounded and 1250 before back rounded ones (p. 119; three
+/// men), where the second formant sets out (`velar_onset()`: 1250 Hz before
+/// a vowel of 910).
+pub(super) const VELAR_BACK_BURST: NoiseSpec =
+    shaped([1.0, 0.45, 0.14], [3750.0, 4900.0, 6500.0], [700.0, 1000.0, 1600.0], [0.18, 0.18, 0.0]);
+
+/// The antiresonance of a nasal's murmur and the pole that comes with it:
+/// the frequency and bandwidth of each (Hz). The antiresonance lies at 750
+/// to 1250 Hz in m and at 1450 to 2700 in n (FU62 in R82 Table 1): "typical
+/// of the /n/ configuration, the antiresonance occurs at 1700 cps", and in
+/// m "in the vicinity of the second pole" (FU61 p. 186); its bandwidth "is
+/// much wider for /n/ (typically 500 cps) than for /m/ (mostly 100 cps, or
+/// less)" (p. 188). The pole is the one of FU62's that the row does not
+/// have: 1360 Hz in m, 1450 in n; its bandwidth is the third pole's
+/// (provisional). The antiresonance of ŋ lies above 3000 Hz, over the poles
+/// that tell it, and is left out.
+pub(super) const fn murmur_zero(ph: Ph) -> Option<[f32; 4]> {
+    match ph {
+        Ph::EnM => Some([1000.0, 100.0, 1360.0, 250.0]),
+        Ph::EnN => Some([1700.0, 500.0, 1450.0, 250.0]),
+        _ => None,
+    }
+}
 
 /// The row of an English phone.
 pub(crate) const fn phone(ph: Ph) -> PhDef {
@@ -373,26 +438,34 @@ pub(crate) const fn phone(ph: Ph) -> PhDef {
         // vowel. The dark one is `acoustics::DARK_L`.
         Ph::EnL => approximant(Liquid, [310.0, 1050.0, 2880.0], [50.0, 100.0, 280.0], 0.25, 40.0, 80.0, 40.0),
 
-        // ---- nasals: the murmur of K80 Table III; the loci of the stops made at the same place ----
+        // ---- nasals ----
+        // The murmur. The lowest resonance is K80's: F1 480 with the nasal
+        // pole at 270 and its zero at 450 (FU62 has the lowest pole at 280
+        // to 300). Above it the poles of FU62, three men, as R82 Table 1
+        // reprints them: m 950-980, 1360, 1950; n 1000, 1450, 2000; ŋ
+        // 950-1150, 1700-2200, 2300-3000 (the middles here). The closed
+        // mouth of m and n is a side branch: it puts an antiresonance and
+        // one more pole among these (`murmur_zero()`, which has the pole the
+        // row leaves out), and "the location of the antiresonance ... can be
+        // regarded as the most important factor that separates the nasals"
+        // (FU61 p. 188). No pole of m or n is given above 2000 Hz: their
+        // fourth formant stays the voice's. Bandwidths: the third pole "200
+        // cps to 300 cps, or more" (FU61 p. 188); the second K80's. The loci:
+        // n its own (SS96), m that of b, ŋ that of the velars.
         Ph::EnM => nasal(
-            [480.0, 1270.0, 2130.0],
-            [40.0, 200.0, 200.0],
-            [LABIAL_F2, 2150.0],
-            [LABIAL_SLOPE, F3_SLOPE],
+            [480.0, 965.0, 1950.0, 0.0],
+            [40.0, 200.0, 250.0],
+            [BILABIAL_F2, 2150.0],
+            [BILABIAL_SLOPE, F3_SLOPE],
             70.0,
             60.0,
         ),
-        Ph::EnN => nasal(
-            [480.0, 1340.0, 2470.0],
-            [40.0, 300.0, 300.0],
-            [ALVEOLAR_F2, 2600.0],
-            [ALVEOLAR_SLOPE, F3_SLOPE],
-            65.0,
-            35.0,
-        ),
-        // K80 has no ŋ: the murmur's F1 of m and n, the place of the velars
-        // (provisional)
-        Ph::EnNg => nasal([480.0, 1300.0, 2300.0], [40.0, 300.0, 300.0], [VELAR_F2, VELAR_F3], [0.0, 0.0], 80.0, 50.0),
+        Ph::EnN => {
+            nasal([480.0, 1000.0, 2000.0, 0.0], [40.0, 300.0, 250.0], [N_F2, 2600.0], [N_SLOPE, F3_SLOPE], 65.0, 35.0)
+        }
+        Ph::EnNg => {
+            nasal([480.0, 1050.0, 1950.0, 2650.0], [40.0, 300.0, 250.0], [VELAR_F2, VELAR_F3], [0.0, 0.0], 80.0, 50.0)
+        }
 
         // ---- fricatives: F1, F3 and bandwidths of K80 Table III; F2 and its slope of JWW00 ----
         // f and v: K80 lets all of the noise bypass the resonators (AB 57);
@@ -529,8 +602,8 @@ pub(crate) const fn phone(ph: Ph) -> PhDef {
         Ph::EnP => obstruent(
             Stop,
             false,
-            [400.0, LABIAL_F2, 2150.0],
-            [F1_SLOPE, LABIAL_SLOPE, F3_SLOPE],
+            [400.0, BILABIAL_F2, 2150.0],
+            [F1_SLOPE, BILABIAL_SLOPE, F3_SLOPE],
             [300.0, 150.0, 220.0],
             35.0,
             85.0,
@@ -540,42 +613,45 @@ pub(crate) const fn phone(ph: Ph) -> PhDef {
         Ph::EnB => obstruent(
             Stop,
             true,
-            [200.0, LABIAL_F2, 2150.0],
-            [F1_SLOPE, LABIAL_SLOPE, F3_SLOPE],
+            [200.0, BILABIAL_F2, 2150.0],
+            [F1_SLOPE, BILABIAL_SLOPE, F3_SLOPE],
             [60.0, 110.0, 130.0],
             35.0,
             80.0,
             50.0,
             flat(7000.0, 0.0),
         ),
-        // t: A3 30, A4 45, A5 57, A6 63: the burst rises with frequency to
-        // the top of K80's band; the share above it is provisional
+        // t: the burst is "rather broad-band" and lies "primarily ... above
+        // 2,000 Hz" (Z76 p. 111); its strongest frequency is 3,900 Hz before
+        // a vowel that is neither rounded nor r-coloured (p. 112; three men,
+        // in a band that ended at 5 kHz, as K80's: A3 30, A4 45, A5 57, A6
+        // 63). The shares above the peak are provisional.
         Ph::EnT => obstruent(
             Stop,
             false,
-            [400.0, ALVEOLAR_F2, 2600.0],
-            [F1_SLOPE, ALVEOLAR_SLOPE, F3_SLOPE],
+            [400.0, T_F2, 2600.0],
+            [F1_SLOPE, T_SLOPE, F3_SLOPE],
             [300.0, 120.0, 250.0],
             40.0,
             65.0,
             40.0,
-            shaped([0.0, 0.02, 0.13], [3750.0, 4900.0, 6500.0], [700.0, 1000.0, 1600.0], [0.5, 1.0, 0.7]),
+            shaped([0.0, 0.02, 0.13], [3900.0, 4900.0, 6500.0], [700.0, 1000.0, 1600.0], [1.0, 0.7, 0.5]),
         ),
-        // d: A3 47, A4 60, A5 62, A6 60
+        // d: A3 47, A4 60, A5 62, A6 60; the strongest frequency 3,530 Hz
+        // before a vowel that is neither rounded nor r-coloured (Z76 p. 115)
         Ph::EnD => obstruent(
             Stop,
             true,
-            [200.0, ALVEOLAR_F2, 2600.0],
-            [F1_SLOPE, ALVEOLAR_SLOPE, F3_SLOPE],
+            [200.0, D_F2, 2600.0],
+            [F1_SLOPE, D_SLOPE, F3_SLOPE],
             [60.0, 100.0, 170.0],
             40.0,
             65.0,
             40.0,
-            shaped([0.0, 0.18, 0.8], [3750.0, 4900.0, 6500.0], [700.0, 1000.0, 1600.0], [1.0, 0.8, 0.4]),
+            shaped([0.0, 0.18, 0.8], [3530.0, 4900.0, 6500.0], [700.0, 1000.0, 1600.0], [1.0, 0.8, 0.4]),
         ),
-        // k and g: A3 53, A4 43, A5 45, A6 45 before front vowels, and the
-        // second formant as strong as that (A2 about 60) before the others;
-        // one row serves both until the builder can be told (provisional)
+        // k and g before front vowels: A2 0, A3 53, A4 43, A5 45, A6 45.
+        // Before the others the burst is `VELAR_BACK_BURST`.
         Ph::EnK => obstruent(
             Stop,
             false,
@@ -585,7 +661,7 @@ pub(crate) const fn phone(ph: Ph) -> PhDef {
             50.0,
             65.0,
             50.0,
-            shaped([0.6, 1.0, 0.32], [3750.0, 4900.0, 6500.0], [700.0, 1000.0, 1600.0], [0.4, 0.4, 0.0]),
+            shaped([0.0, 1.0, 0.32], [3750.0, 4900.0, 6500.0], [700.0, 1000.0, 1600.0], [0.4, 0.4, 0.0]),
         ),
         Ph::EnG => obstruent(
             Stop,
@@ -596,15 +672,15 @@ pub(crate) const fn phone(ph: Ph) -> PhDef {
             50.0,
             65.0,
             50.0,
-            shaped([0.6, 1.0, 0.32], [3750.0, 4900.0, 6500.0], [700.0, 1000.0, 1600.0], [0.4, 0.4, 0.0]),
+            shaped([0.0, 1.0, 0.32], [3750.0, 4900.0, 6500.0], [700.0, 1000.0, 1600.0], [0.4, 0.4, 0.0]),
         ),
         // The tap of "water" and "ladder" in General American and Australian
         // English: the place of d, a contact of 20 to 40 ms (K79; HJS10)
         Ph::EnFlap => obstruent(
             Tap,
             true,
-            [300.0, ALVEOLAR_F2, 2600.0],
-            [0.5, ALVEOLAR_SLOPE, F3_SLOPE],
+            [300.0, TAP_F2, 2600.0],
+            [0.5, TAP_SLOPE, F3_SLOPE],
             [60.0, 100.0, 170.0],
             20.0,
             20.0,

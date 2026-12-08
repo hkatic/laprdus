@@ -6135,8 +6135,10 @@ fn english_punctuation_alone_changes_the_melody_in_every_accent() {
         for speed in [1.0f32, 2.0, 3.0] {
             let mut speaker = english_speaker(code, speed);
             let statement = speaker.say("You finished the report.");
-            let low = final_pitch_hz(&statement);
-            let end = |audio: &[i16]| semitones(final_pitch_hz(audio), low);
+            // The sentences end in a t, whose burst is no part of the tune
+            let voiced_end = |audio: &[i16]| final_pitch_hz(&voice_band(audio));
+            let low = voiced_end(&statement);
+            let end = |audio: &[i16]| semitones(voiced_end(audio), low);
             let fall = semitones(voiced_peak_pitch_hz(&statement), low);
             let asked = end(&speaker.say("You finished the report?"));
             let yes_no = end(&speaker.say("Did you finish the report?"));
