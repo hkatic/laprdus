@@ -14,31 +14,28 @@ acceptance	split	aks'Ept@ns	@ks'Ept@ns	AE:ə
 accepted	split	aks'EptId	@ks'EptId	AE:ə
 accepting	split	aks'EptIN	@ks'EptIN	AE:ə
 accepts	split	aks'Epts	@ks'Epts	AE:ə
-accessible	split	aks'EsIb@l	@ks'EsIb@l	AE:ə
+accessible	split	aks'Es@b@l	@ks'EsIb@l	AE:ə
 accountability	split	@k'Wnt@b%IlIty	@kWnt@b'IlIty	stress stress
 accumulate	split	@kj'umj@l%et	@kj'umjUl%et	AH:ʊ
 accumulation	split	@kj%umj@l'eS@n	@kj%umjUl'eS@n	AH:ʊ
 accuracy	split	'akj@r@sy	'akjUr@sy	ER:ʊ
-accurate	split	'akj@rIt	'akjUrIt	ER:ʊ
-accurately	split	'akj@rItly	'akjUrItly	ER:ʊ
+accurate	split	'akj@r@t	'akjUrIt	ER:ʊ
+accurately	split	'akj@r@tly	'akjUrItly	ER:ʊ
 accusation	split	%akj@z'eS@n	%akjuz'eS@n	AH:ʊ
 acknowledge	split	akn'QlIJ	@kn'QlIJ	AE:ə
 acknowledged	split	akn'QlIJd	@kn'QlIJd	AE:ə
 acknowledgement	split	akn'QlIJm@nt	@kn'QlIJm@nt	AE:ə
 acknowledgment	split	akn'QlIJm@nt	@kn'QlIJm@nt	AE:ə
-actual	split	'akc@w@l	'akc9l	AH:- W:- AH:ʊə
-actually	split	'akc%u@ly	'akc9ly	UW:ʊə AH:-
+actual	split	'akc@w@l	'akcu@l	AH:- W:- AH:ʊə
 additional	split	@d'IS@n@l	@d'ISn@l	
 additionally	split	@d'IS@n%Vly	@d'ISn@ly	AH:ə
 address	split	'adr%Es	@dr'Es	AE:ə stress
 addresses	split	'adr'EsIz	@dr'EsIz	AE:ə
 adhesive	split	adh'isIv	@dh'isIv	AE:ə
 adidas	split	@d'id@s	'adId@s	AH:æ IY:ɪ
-adirondack	split	%ad@r'Qndak	%adIr'Qndak	ER:ɪ
 administration	split	adm%InIstr'eS@n	@dm%InIstr'eS@n	AE:ə
-administrative	split	@dm'InIstr%etIv	@dm'InIstr@tIv	EY:ə
+administrative	split	@dm'In@str%etIv	@dm'InIstr@tIv	EY:ə
 administrators	split	adm'InIstr%et@rz	@dm'InIstr%et@rz	AE:ə
-admiration	split	%adm@r'eS@n	%admIr'eS@n	ER:ɪ
 admire	split	adm'Yr	@dm'Y@r	AE:ə -:ə
 admission	split	adm'IS@n	@dm'IS@n	AE:ə
 admittedly	split	adm'ItIdly	@dm'ItIdly	AE:ə
@@ -50,7 +47,7 @@ adventurous	split	adv'Enc@r@s	@dv'Enc@r@z	AE:ə S:z
 adversary	split	'adv@rs%ary	'adv@rs@ry	EH:ə
 adverse	split	adv'3rs	'adv3rs	
 advert	split	'adv3rt	adv'3rt	stress stress
-advertisement	split	adv'3rtIzm@nt	@dv'3rtIsm@nt	AE:ə
+advertisement	split	adv'3rt@zm@nt	@dv'3rtIsm@nt	AE:ə
 advertisements	split	'adv3rt%Yzm@nts	@dv'3rtIsm@nts	AE:ə stress AY:ɪ
 advice	split	adv'Ys	@dv'Ys	AE:ə
 advise	split	adv'Yz	@dv'Yz	AE:ə
@@ -60,12 +57,12 @@ advisers	split	adv'Yz@rz	@dv'Yz@rz	AE:ə
 advisor	split	adv'Yz@r	@dv'Yz@r	AE:ə
 advisors	split	adv'Yz@rz	@dv'Yz@rz	AE:ə
 advisory	split	adv'Yz@ry	@dv'Yz@ry	AE:ə
-advocate	split	'adv@kIt	'adv@k%et	
+advocate	split	'adv@k@t	'adv@k%et	
 aerospace	split	'8rosp%es	'8r@sp%es	OW:ə
 aesthetic	split	EsT'EtIk	IsT'EtIk	
-affiliates	split	@f'IlI@ts	@f'IlI%ets	AH:eɪ
-africa	split	'afrIkA	'afrIk@	AA:ə
-aggregate	split	'agrIgIt	'agrIg%et	
+affiliates	split	@f'Ily@ts	@f'IlI%ets	AH:eɪ
+africa	split	'afr@kA	'afrIk@	AA:ə
+aggregate	split	'agr@g@t	'agrIg%et	
 agile	split	'aJ@l	'aJYl	AH:aɪ
 aldeburgh	split	'aldb%3rg	'Olbr@r	AE:ɔː D:- -:ɹ ER:ə G:-
 algae	split	'alJy	'algy	JH:g
@@ -74,41 +71,36 @@ allied	split	@l'Yd	'al%Yd
 allies	split	'alYz	@l'Yz	
 ally	split	'alY	@l'Y	
 alongside	split	@l'CNs'Yd	@l'CNs%Yd	stress
-alternate	split	'Olt@rnIt	'Olt@rn%et	
+alternate	split	'Olt@rn@t	'Olt@rn%et	
 althorp	split	'alTOrp	'OlTOrp	AE:ɔː
-aluminium	split	@lj'umIn@m	%aljUm'In7m	AH:æ UW:ʊ stress AH:ɪə
+aluminium	split	@lj'umIn@m	%aljUm'Iny@m	AH:æ UW:ʊ stress AH:ɪə
 always	split	'Olw%ez	'OlwIz	
 amateur	split	'am@t%3r	'am@t@r	stress stress
 amazon	split	'am@z%Qn	'am@z@n	AA:ə
-ambiguous	split	amb'Igju@s	amb'Igj9s	UW:ʊə AH:-
 ambulance	split	'ambj@l@ns	'ambjUl@ns	AH:ʊ
 amok	split	@m'Vk	@m'Qk	AH:ɒ
-amphitheater	split	'amfITy'et@r	%amfIT'7t@r	stress IY:- EY:ɪə
+amphitheater	split	'amf@Ty'et@r	%amfIT'7t@r	stress IY:- EY:ɪə
 an	split	'an	@n	
 ana	split	'An@	'an@	
-anaesthesia	split	%anIsT'iZ@	%anIsT'iz7	ZH:z AH:ɪə
-analyses	split	@n'alIs%iz	'an@l%Yzyz	
+anaesthesia	split	%an@sT'iZ@	%anIsT'izy@	ZH:z AH:ɪə
+analyses	split	@n'al@s%iz	'an@l%Yzyz	
 ancient	split	'enc@nt	'enS@nt	CH:ʃ
-ancillary	split	'ansIl%ary	ans'Il@ry	stress stress EH:ə
-andrea	split	'andr%i@	'andr7	stress IY:eɪ
+ancillary	split	'ans@l%ary	ans'Il@ry	stress stress EH:ə
+andrea	split	'andr%i@	'andry@	stress IY:eɪ
 anemone	split	'anIm%on	@n'Em@ny	AE:ə IH:ɛ OW:ə -:i
-anesthesia	split	%anIsT'iZ@	%anIsT'iz7	ZH:z AH:ɪə
+anesthesia	split	%anIsT'iZ@	%anIsT'izy@	ZH:z AH:ɪə
 angst	split	'ANkst	%aNst	AA:æ K:-
 anime	split	%anIm'e	'anIm%e	stress stress
 annotated	split	%an@t'etId	'an@t%etId	stress stress
-annual	split	'anju@l	'anj9l	UW:ʊə AH:-
-annually	split	'anju@ly	'anj9ly	UW:ʊə AH:-
 annul	split	'anVl	@n'Vl	AE:ə stress
 antigua	split	ant'igw@	ant'ig@	
 antipodes	split	%antIp%odyz	ant'Ip@d%yz	stress OW:ə
 antonio	split	ant'on%io	ant'onIo	IY:ɪ
 anxious	split	'aNkS@s	'aNS@s	
-anybody	split	'EnIb@dy	'EnIb%Qdy	
-anyone	split	'EnIw%Vn	'EnIw@n	
-appropriate	split	@pr'oprI@t	@pr'opr7t	AH:eɪ
-appropriately	split	@pr'opryItly	@pr'opr7tly	IY:- IH:ɪə
-approximate	split	@pr'QksImIt	@pr'QksIm%et	
-approximation	split	@pr%QksIm'eS@n	@pr'QksIm%eS@n	stress stress
+anybody	split	'Enyb@dy	'EnIb%Qdy	
+anyone	split	'Enyw%Vn	'EnIw@n	
+approximate	split	@pr'Qks@m@t	@pr'QksIm%et	
+approximation	split	@pr%Qks@m'eS@n	@pr'QksIm%eS@n	stress stress
 aquatic	split	@kw'QtIk	@kw'atIk	
 arbitrary	split	'ArbItr%ary	'ArbItr@ry	EH:ə
 archbishop	split	'Arcb'IS@p	Arcb'IS@p	stress
@@ -124,45 +116,34 @@ asbestos	split	asb'Est@s	asb'EstQs
 asia	split	'eZ@	'eS@	
 asian	split	'eZ@n	'eS@n	
 asphalt	split	'asf%Olt	'asfalt	AO:æ
-aspiration	split	%asp@r'eS@n	%aspIr'eS@n	ER:ɪ
-aspirations	split	%asp@r'eS@nz	%aspIr'eS@nz	ER:ɪ
 aspire	split	@sp'Yr	@sp'Y@r	-:ə
-associate	split	@s'osI@t	@s'oSI%et	AH:eɪ
-associates	split	@s'osI@ts	@s'oSI%ets	AH:eɪ
-asymmetric	split	%esIm'EtrIk	%asIm'EtrIk	
+associate	split	@s'osy@t	@s'oSI%et	AH:eɪ
+associates	split	@s'osy@ts	@s'oSI%ets	AH:eɪ
+asymmetric	split	%es@m'EtrIk	%asIm'EtrIk	
 asymptotic	split	'asImpt%CtIk	%asImt'CtIk	stress P:- stress
 at	split	'at	@t	
-atlases	split	atl'es@z	'atl@s@s	stress EY:ə Z:s
+atlases	split	atl'esIz	'atl@s@s	stress EY:ə Z:s
 attributed	split	@tr'Ibj@tId	@tr'IbjUtId	AH:ʊ
 aubergine	split	'Ob@rJ%in	'ob@rJ%in	AO:əʊ
 auburn	split	'Ab@rn	'Ob@rn	AA:ɔː
 auckland	split	'Akl@nd	'Okl@nd	AA:ɔː
-auction	split	'AkS@n	'OkS@n	AA:ɔː
-auctions	split	'AkS@nz	'OkS@nz	AA:ɔː
 audi	split	'Ody	'Wdy	AO:aʊ
-audience	split	'Ad7ns	'Od7ns	AA:ɔː
-audiences	split	'Ad7nsIz	'Od7nsIz	AA:ɔː
-audio	split	'AdI%o	'OdI%o	AA:ɔː
+audio	split	'Ady%o	'OdI%o	AA:ɔː
 audition	split	Ad'IS@n	Od'IS@n	AA:ɔː
-auditorium	split	%OdIt'Or7m	'OdIt'Or7m	stress
-auditors	split	'AdIt@rz	'OdIt@rz	AA:ɔː
-august	split	'Ag@st	'Og@st	AA:ɔː
+auditorium	split	%Od@t'Ory@m	'OdIt'Ory@m	stress
+auditors	split	'Ad@t@rz	'OdIt@rz	AA:ɔː
 aurora	split	@r'Or@	Or'Or@	ER:ɔː
-australia	split	Cstr'elj@	Cstr'el7	Y:- AH:ɪə
-australian	split	Cstr'elj@n	Cstr'el7n	Y:- AH:ɪə
+australia	split	Cstr'elj@	Cstr'ely@	Y:- AH:ɪə
+australian	split	Cstr'elj@n	Cstr'ely@n	Y:- AH:ɪə
 authentic	split	@T'EntIk	OT'EntIk	AH:ɔː
-authorities	split	@T'CrItyz	OT'CrItyz	AH:ɔː
-authority	split	@T'CrIty	OT'CrIty	AH:ɔː
+authorities	split	@T'Cr@tyz	OT'CrItyz	AH:ɔː
+authority	split	@T'Cr@ty	OT'CrIty	AH:ɔː
 authorization	split	%OT@r@z'eS@n	%OT@rYz'eS@n	AH:aɪ
 automobile	split	'Ot@mob%il	%Ot@m@b'il	stress OW:ə stress
 auxiliary	split	Agz'Ilj@ry	Ogz'Ilj@ry	AA:ɔː
 average	split	'av@rIJ	'avrIJ	
 avon	split	'evQn	'ev@n	AA:ə
-awe	split	'A	'O	AA:ɔː
-awesome	split	'As@m	'Os@m	AA:ɔː
-awful	split	'Af@l	'Of@l	AA:ɔː
 awfully	split	'Afly	'Ofly	AA:ɔː
-awkward	split	'Akw@rd	'Okw@rd	AA:ɔː
 awning	split	'AnIN	'OnIN	AA:ɔː
 axes	split	'aks%Iz	'aksiz	IH:iː
 ayrshire	split	'e@rS%Y@r	'8rS@r	EY:ɛə ER:- AY:-
@@ -178,7 +159,7 @@ baroque	split	b@r'ok	b@r'Qk
 barrier	split	b'ary@r	b'ar7r	IY:- ER:ɪə
 barriers	split	b'ary@rz	b'ar7rz	IY:- ER:ɪə
 baseball	split	b'esb'Ol	b'esb%Ol	stress
-bayesian	split	b'eZIn	b'ez7n	ZH:z IH:ɪə
+bayesian	split	b'eZIn	b'ezy@n	ZH:z IH:ɪə
 be	split	b'i	bI	
 beaulieu	split	b%olj'U	bj'uly	-:j OW:uː Y:- UH:i
 beaux	split	b'o	b'oz	-:z
@@ -194,16 +175,14 @@ bestsellers	split	b'Ests'El@rz	b'Ests%El@rz	stress
 beta	split	b'et@	b'it@	EY:iː
 beverage	split	b'Ev@rIJ	b'EvrIJ	
 beyond	split	bI'Qnd	bIj'Qnd	-:j
-bibliographic	split	b%IblI'Qgr%AfIk	b%IblIogr'afIk	AA:əʊ AA:æ
+bibliographic	split	b%Ibly'Qgr%AfIk	b%IblIogr'afIk	AA:əʊ AA:æ
 bios	split	b'Yos	b'YQs	OW:ɒ
 birmingham	split	b'3rmINh%am	b'3rmIN@m	HH:- AE:ə
-bisexual	split	b%Ys'EkSu@l	bYs'EkS9l	UW:ʊə AH:-
 blackberry	split	bl'akb%Ery	bl'akb@ry	EH:ə
 blueberry	split	bl'ub%Ery	bl'ubry	EH:ə
 bollocks	split	b'ClCks	b'Cl@ks	AO:ə
-boolean	split	bul'7n	b'ul7n	stress
+boolean	split	bul'y@n	b'uly@n	stress
 borough	split	b'Vr%o	b'Vr@	OW:ə
-bought	split	b'Qt	b'Ot	AA:ɔː
 boulevard	split	b'Ul@v%Ard	b'ul@v%Ard	UH:uː
 boundaries	split	b'Wnd@ryz	b'Wndryz	
 boundary	split	b'Wnd@ry	b'Wndry	
@@ -228,7 +207,6 @@ burundi	split	b@r'Vndy	bUr'Undy	ER:ʊ AH:ʊ
 businessmen	split	b'IznIsm%En	b'IznIsm@n	EH:ə
 bustling	split	b'Vs@lIN	b'VslIN	AH:-
 cadbury	split	k'adb%Ery	k'adb@ry	EH:ə
-cadre	split	k'Bdry	k'Bdr@	IY:ə
 cafe	split	k@f'e	k'afe	AH:æ stress
 caffeine	split	kaf'in	k'afI%in	stress stress
 calculate	split	k'alkj@l%et	k'alkjUl%et	AH:ʊ
@@ -243,14 +221,14 @@ camera	split	k'am@r@	k'amr@
 cameras	split	k'am@r@z	k'amr@z	
 can	split	k'an	k@n	
 canberra	split	k%anb'Er@	k'anb@r@	stress EH:ə
-candidate	split	k'andIdet	k'andIdIt	
-candidates	split	k'andIdets	k'andIdIts	
+candidate	split	k'and@det	k'andIdIt	
+candidates	split	k'and@dets	k'andIdIts	
 canterbury	split	k'ant@rb%Ery	k'ant@rbry	EH:-
-capillary	split	k'apIl%ary	k@p'Il@ry	AE:ə stress EH:ə
+capillary	split	k'ap@l%ary	k@p'Il@ry	AE:ə stress EH:ə
 cappuccino	split	k%ap%uc'ino	k%apUc'ino	UW:ʊ
 capri	split	k'apry	k@pr'i	
 capsule	split	k'aps@l	k'apsul	AH:uː
-cardiovascular	split	k%ArdIov'askj@l@r	k%ArdIov'askjUl@r	AH:ʊ
+cardiovascular	split	k%Ardyov'askj@l@r	k%ArdIov'askjUl@r	AH:ʊ
 caribbean	split	k@r'Iby@n	k%arIb'i@n	ER:æ stress stress
 carla	split	k'ArlA	k'Arl@	AA:ə
 carlos	split	k'Arlos	k'ArlQs	OW:ɒ
@@ -259,32 +237,23 @@ carrier	split	k'ary@r	k'ar7r	IY:- ER:ɪə
 carriers	split	k'ary@rz	k'ar7rz	IY:- ER:ɪə
 cars	split	k'Arz	k'Az	
 cascade	split	kask'ed	k%ask%ed	stress
-casual	split	k'aZ@w@l	k'aZ9l	AH:- W:- AH:ʊə
-casually	split	k'aZ@w@ly	k'aZ9ly	AH:- W:- AH:ʊə
-casualties	split	k'aZ@w@ltyz	k'aZj9ltyz	AH:- W:- -:j AH:ʊə
-casualty	split	k'aZ@w@lty	k'aZj9lty	AH:- W:- -:j AH:ʊə
+casual	split	k'aZ@w@l	k'aZu@l	AH:- W:- AH:ʊə
+casually	split	k'aZ@w@ly	k'aZu@ly	AH:- W:- AH:ʊə
+casualties	split	k'aZ@w@ltyz	k'aZju@ltyz	AH:- W:- -:j AH:ʊə
+casualty	split	k'aZ@w@lty	k'aZju@lty	AH:- W:- -:j AH:ʊə
 cataclysm	split	k'at@kl%Is@m	k'at@kl%Iz@m	S:z
-categories	split	k'atIg%Oryz	k'atIg@ryz	AO:ə
-category	split	k'atIg%Ory	k'atIg@ry	AO:ə
-catherine	split	k'aT@rIn	k'aTrIn	
-caught	split	k'At	k'Ot	AA:ɔː
-cauliflower	split	k'AlIfl%W@r	k'OlIfl%W@r	AA:ɔː
-caulk	split	k'Ak	k'Ok	AA:ɔː
-cause	split	k'Az	k'Oz	AA:ɔː
-caused	split	k'Azd	k'Ozd	AA:ɔː
-causes	split	k'AzIz	k'OzIz	AA:ɔː
-causing	split	k'AzIN	k'OzIN	AA:ɔː
-caution	split	k'AS@n	k'OS@n	AA:ɔː
-caveat	split	k'evI%at	k'avI%at	
+categories	split	k'at@g%Oryz	k'atIg@ryz	AO:ə
+category	split	k'at@g%Ory	k'atIg@ry	AO:ə
+catherine	split	k'aT@r@n	k'aTrIn	
+cauliflower	split	k'Al@fl%W@r	k'OlIfl%W@r	AA:ɔː
+caveat	split	k'evy%at	k'avI%at	
 cellular	split	s'Elj@l@r	s'EljUl@r	AH:ʊ
 cemetery	split	s'Em@t%Ery	s'Em@try	EH:-
-ceramic	split	s@r'amIk	sIr'amIk	ER:ɪ
-ceremony	split	s'ErIm%ony	s'ErIm@ny	OW:ə
-certificates	split	s@rt'IfIkIts	s@rt'IfIk%ets	
-chalk	split	c'Ak	c'Ok	AA:ɔː
+ceremony	split	s'Er@m%ony	s'ErIm@ny	OW:ə
+certificates	split	s@rt'IfIk@ts	s@rt'IfIk%ets	
 chancellor	split	c'Bns@l@r	c'Bnsl@r	
-chandelier	split	SandIl'7r	S%and'Il7r	stress stress
-characterization	split	k%arIkt@rIz'eS@n	k%arakt@rYz'eS@n	IH:aɪ
+chandelier	split	Sand@l'7r	S%and'Il7r	stress stress
+characterization	split	k%ar@kt@rIz'eS@n	k%arakt@rYz'eS@n	IH:aɪ
 chassis	split	c'asy	S'asy	CH:ʃ
 chevrolet	split	S%Evr@l'e	S'Evrol%e	stress stress
 chevy	split	S'Ev%y	c'Evy	
@@ -293,11 +262,11 @@ chiswick	split	c'IzwIk	c'IzIk	W:-
 chocolate	split	c'Ckl@t	c'Ck@l@t	-:ə
 chocolates	split	c'Ckl@ts	c'Ck@l@ts	-:ə
 chorale	split	k@r'Bl	kQr'Bl	ER:ɒ
-christianity	split	kr%IscI'anIty	kr%IstI'anIty	CH:t
+christianity	split	kr%Iscy'anIty	kr%IstI'anIty	CH:t
 circular	split	s'3rkj@l@r	s'3rkjUl@r	AH:ʊ
 circulate	split	s'3rkj@l%et	s'3rkjUl%et	AH:ʊ
 circulation	split	s'3rkj@l%eS@n	s%3rkjUl'eS@n	stress AH:ʊ stress
-civilization	split	s%IvIlIz'eS@n	s%IvIlYz'eS@n	IH:aɪ
+civilization	split	s%Iv@lIz'eS@n	s%IvIlYz'eS@n	IH:aɪ
 clerk	split	kl'3rk	kl'Ark	ER:ɑː
 cliche	split	klyS'e	kl'ySe	stress stress
 clothes	split	kl'oDz	kl'oz	
@@ -305,23 +274,22 @@ coincide	split	k%oIns'Yd	ko'Ins%Yd	stress stress
 coincides	split	k%oIns'Ydz	ko'Ins%Ydz	stress stress
 colin	split	k'olIn	k'QlIn	OW:ɒ
 collaborative	split	k@l'ab@r%etIv	k@l'ab@r@tIv	EY:ə
-colombia	split	k@l'Vmb7	k@l'Qmb7	AH:ɒ
+colombia	split	k@l'Vmby@	k@l'Qmby@	AH:ɒ
 combative	split	k@mb'atIv	k'Qmb@tIv	AH:ɒ AE:ə
 comfortable	split	k'Vmf@rt@b@l	k'Vmfrt@b@l	
 comfortably	split	k'Vmf@rt@bly	k'Vmfrt@bly	ER:-
 commentary	split	k'Qm@nt%ary	k'Qm@nt@ry	EH:ə
 communism	split	k'Qmj@n%Iz@m	k'QmjUn%Iz@m	AH:ʊ
-communist	split	k'Qmj@nIst	k'QmjUnIst	AH:ʊ
-communists	split	k'Qmj@nIsts	k'QmjUnIsts	AH:ʊ
-complementary	split	k%QmplIm'Entry	k%QmplIm'Ent@ry	-:ə
+communist	split	k'Qmj@n@st	k'QmjUnIst	AH:ʊ
+communists	split	k'Qmj@n@sts	k'QmjUnIsts	AH:ʊ
+complementary	split	k%Qmpl@m'Entry	k%QmplIm'Ent@ry	-:ə
 complex	split	k'QmplEks	k@mpl'Eks	
-compliment	split	k'QmplImEnt	k'QmplIm@nt	stress stress
-composite	split	k@mp'QzIt	k'Qmp@zIt	AH:ɒ AA:ə
+compliment	split	k'Qmpl@mEnt	k'QmplIm@nt	stress stress
+composite	split	k@mp'Qz@t	k'Qmp@zIt	AH:ɒ AA:ə
 compost	split	k'Qmpost	k'QmpQst	OW:ɒ
 computation	split	k%Qmpj@t'eS@n	k%QmpjUt'eS@n	AH:ʊ
 comrade	split	k'Qmr%ad	k'Qmr%ed	AE:eɪ
-concatenate	split	k@nk'atIn%et	kQnk'atIn%et	AH:ɒ
-conceptual	split	k@ns'Epcu@l	k@ns'Epc9l	UW:ʊə AH:-
+concatenate	split	k@nk'at@n%et	kQnk'atIn%et	AH:ɒ
 concord	split	k'Qnk%Ord	k'QNk%Ord	N:ŋ
 concrete	split	k@nkr'it	k@Nkr'it	N:ŋ
 condom	split	k'Qnd@m	k'QndQm	
@@ -337,15 +305,10 @@ conflicts	split	k@nfl'Ikts	k'QnflIkts
 confound	split	kQnf'Wnd	k@nf'Wnd	AA:ə
 congress	split	k'QNgr@s	k'QNgrEs	AH:ɛ
 consecutive	split	k@ns'Ekj@tIv	k@ns'EkjUtIv	AH:ʊ
-consequences	split	k'QnsIkw%EnsIz	k'QnsIkw@nsIz	EH:ə
+consequences	split	k'Qns@kw%Ens@z	k'QnsIkw@nsIz	EH:ə
 conservatory	split	k@ns'3rv@tOry	k@ns'3rv@t@ry	AO:ə
 consoles	split	k@ns'olz	k'Qnsolz	
-consortium	split	k@ns'OrS7m	k@ns'Ort7m	SH:t
-conspicuous	split	k@nsp'Ikju@s	k@nsp'Ikj9s	UW:ʊə AH:-
-constituencies	split	k@nst'Icu@nsyz	k@nst'Ic9nsyz	UW:ʊə AH:-
-constituency	split	k@nst'Icu@nsy	k@nst'Ic9nsy	UW:ʊə AH:-
-constituent	split	k@nst'Icu@nt	k@nst'Ic9nt	UW:ʊə AH:-
-constituents	split	k@nst'Icu@nts	k@nst'Ic9nts	UW:ʊə AH:-
+consortium	split	k@ns'OrSy@m	k@ns'Orty@m	SH:t
 construct	split	k@nstr'Vkt	k'QnstrVkt	
 consumption	split	k@ns'VmpS@n	k@ns'VmS@n	
 contact	split	k'Qnt%akt	k@nt'akt	
@@ -355,35 +318,31 @@ contemporaries	split	k@nt'Emp@r%8ryz	k@nt'Emp@r@ryz	EH:ə
 contemporary	split	k@nt'Emp@r%ary	k@nt'Emp@r@ry	EH:ə
 content	split	k'QntEnt	k@nt'Ent	
 contents	split	k'QntEnts	k@nt'Ents	
-continually	split	k@nt'Inju@ly	k@nt'Inj9ly	UW:ʊə AH:-
-continuously	split	k@nt'Inju@sly	k@nt'Inj9sly	UW:ʊə AH:-
-continuum	split	k@nt'Inju@m	k@nt'Inj9m	UW:ʊə AH:-
 contract	split	k'Qntr%akt	k@ntr'akt	
 contracting	split	k'QntraktIN	k@ntr'aktIN	AA:ə stress
 contracts	split	k'Qntr%akts	k@ntr'akts	
-contractual	split	k@ntr'akcu@l	k@ntr'akc9l	UW:ʊə AH:-
 contrary	split	k'Qntrary	k'Qntr@ry	EH:ə
 contrast	split	k'QntrBst	k@ntr'Bst	
 contrasts	split	k'QntrBsts	k@ntr'Bsts	
 contributor	split	k@ntr'Ibj@t@r	k@ntr'IbjUt@r	AH:ʊ
 contributors	split	k@ntr'Ibj@t@rz	k@ntr'IbjUt@rz	AH:ʊ
-convenience	split	k@nv'inj@ns	k@nv'in7ns	Y:- AH:ɪə
-convenient	split	k@nv'inj@nt	k@nv'in7nt	Y:- AH:ɪə
+convenience	split	k@nv'inj@ns	k@nv'iny@ns	Y:- AH:ɪə
+convenient	split	k@nv'inj@nt	k@nv'iny@nt	Y:- AH:ɪə
 conversely	split	k'Qnv@rsly	k@nv'3rsly	
 convict	split	k'QnvIkt	k@nv'Ikt	
 cooperative	split	ko'Qp@r%etIv	ko'Qp@r@tIv	EY:ə
-coordinate	split	ko'OrdInIt	ko'OrdIn%et	
+coordinate	split	ko'Ord@n@t	ko'OrdIn%et	
 copier	split	k'Qpy@r	k'Qp7r	IY:- ER:ɪə
 coronary	split	k'Cr@n%ary	k'Cr@n@ry	EH:ə
-corporate	split	k'Orp@rIt	k'OrprIt	
-corridor	split	k'CrId@r	k'CrIdOr	ER:ɔː
+corporate	split	k'Orp@r@t	k'OrprIt	
+corridor	split	k'Cr@d@r	k'CrIdOr	ER:ɔː
 cosmos	split	k'Qzmos	k'QzmQs	OW:ɒ
 costa	split	k'CstA	k'Cst@	AA:ə
 costume	split	kQstj'um	k'Qstjum	stress stress
 costumes	split	kQstj'umz	k'Qstjumz	stress stress
 councilor	split	k'Wns@l@r	k'Wnsl@r	
 councilors	split	k'Wns@l@rz	k'Wnsl@rz	
-countess	split	k'WntIs	k'WntEs	
+countess	split	k'Wnt@s	k'WntEs	
 courier	split	k'Vry@r	k'Ur7r	ER:ʊ IY:- ER:ɪə
 coventry	split	k'Vv@ntry	k'Qv@ntry	
 coverage	split	k'Vv@rIJ	k'VvrIJ	
@@ -409,25 +368,25 @@ debut	split	debj'u	d'ebju	stress stress
 decade	split	dEk'ed	d'Eked	stress stress
 decades	split	dEk'edz	d'Ekedz	stress stress
 decode	split	dIk'od	dik'od	IH:iː
-decoded	split	dIk'odId	dik'odId	IH:iː
+decoded	split	dIk'od@d	dik'odId	IH:iː
 decor	split	dIk'Or	d'ekOr	IH:eɪ stress
-decoy	split	dIk'X	d'ikX	
+decoy	split	d@k'X	d'ikX	
 decrease	split	dIkr'is	d'ikr%is	
 decreased	split	dIkr'ist	d'ikr%ist	
 default	split	dIf'Olt	d'ifOlt	
 deflection	split	dIfl'EkS@n	rIfl'EkS@n	D:ɹ
 deity	split	d'i@ty	d'eIty	AH:-
-delegate	split	d'ElIg%et	d'ElIgIt	
-delegates	split	d'ElIg%ets	d'ElIgIts	
-deliberate	split	dIl'Ib@rIt	dIl'IbrIt	
-deliberately	split	dIl'Ib@rItly	dIl'IbrItly	
+delegate	split	d'El@g%et	d'ElIgIt	
+delegates	split	d'El@g%ets	d'ElIgIts	
+deliberate	split	dIl'Ib@r@t	dIl'IbrIt	
+deliberately	split	dIl'Ib@r@tly	dIl'IbrItly	
 demolition	split	d%Em@l'IS@n	d%ImQl'IS@n	EH:ɪ AH:ɒ
 departmental	split	dIp%Artm'En@l	d%ipArtm'Ent@l	IH:iː -:t
 depot	split	d'ipo	d'Epo	IY:ɛ
 deputies	split	d'Epj@tyz	d'Epjutyz	AH:ʊ
 deputy	split	d'Epj@ty	d'Epjuty	AH:ʊ
 derby	split	d'3rby	d'Arby	
-derbyshire	split	d'3rbIS%3r	d'ArbIS@r	ER:ɑː ER:ə
+derbyshire	split	d'3rbyS%3r	d'ArbIS@r	ER:ɑː ER:ə
 desert	split	d'Ez@rt	dIz'3rt	
 desirable	split	dIz'Yr@b@l	dIz'Y@r@b@l	-:ə
 desperately	split	d'Esp@r@tly	d'Espr@tly	
@@ -447,14 +406,13 @@ diamonds	split	d'Ym@ndz	d'Y@m@ndz	-:ə
 dictionaries	split	d'IkS@n%8ryz	d'IkS@n@ryz	EH:ə
 dictionary	split	d'IkS@n%ary	d'IkS@n@ry	EH:ə
 did	split	d'Id	dId	
-didn't	split	d'Id@nt	d'Idnt	AH:-
 diesel	split	d'is@l	d'iz@l	S:z
 dietary	split	d'Y@t%ary	d'Y@t@ry	EH:ə
 difference	split	d'If@r@ns	d'Ifr@ns	
 differences	split	d'If@r@nsIz	d'Ifr@nsIz	
 different	split	d'If@r@nt	d'Ifr@nt	
-differentiate	split	d%If@r'EnSI%et	d%If@rEncI'et	stress SH:tʃ stress
-differentiation	split	dIf@r%EnSI'eS@n	d%If@rEncI'eS@n	SH:tʃ
+differentiate	split	d%If@r'EnSy%et	d%If@rEncI'et	stress SH:tʃ stress
+differentiation	split	dIf@r%EnSy'eS@n	d%If@rEncI'eS@n	SH:tʃ
 dilate	split	d%Yl'et	d%Yl%et	stress
 dilated	split	d%Yl'etId	d%Yl%etId	stress
 dimension	split	dIm'EnS@n	dYm'EnS@n	
@@ -463,7 +421,7 @@ dimensions	split	dIm'EnS@nz	dYm'EnS@nz
 diploma	split	dIpl'omA	dIpl'om@	AA:ə
 dire	split	d'Yr	d'Y@r	-:ə
 direct	split	d@r'Ekt	dYr'Ekt	ER:aɪ
-directed	split	d@r'EktId	dYr'EktId	ER:aɪ
+directed	split	d@r'Ekt@d	dYr'EktId	ER:aɪ
 direction	split	d@r'EkS@n	dYr'EkS@n	ER:aɪ
 directions	split	d@r'EkS@nz	dYr'EkS@nz	ER:aɪ
 directive	split	d@r'EktIv	dYr'EktIv	ER:aɪ
@@ -472,11 +430,11 @@ director	split	d@r'Ekt@r	dYr'Ekt@r	ER:aɪ
 directors	split	d@r'Ekt@rz	dYr'Ekt@rz	ER:aɪ
 directory	split	d@r'Ekt@ry	dYr'Ekt@ry	ER:aɪ
 discharge	split	dIsc'ArJ	d'Isc%ArJ	
-disciplinary	split	d'IsIplIn%ary	d'IsIpl%In@ry	EH:ə
+disciplinary	split	d'Is@pl@n%ary	d'IsIpl%In@ry	EH:ə
 discount	split	dIsk'Wnt	d'IskWnt	
 discounts	split	dIsk'Wnts	d'Isk%Wnts	
 discovery	split	dIsk'Vv@ry	dIsk'Vvry	
-distributed	split	dIstr'Ibj@tId	dIstr'IbjUtId	AH:ʊ
+distributed	split	dIstr'Ibj@t@d	dIstr'IbjUtId	AH:ʊ
 distributor	split	dIstr'Ibj@t@r	dIstr'IbjUt@r	AH:ʊ
 distributors	split	dIstr'Ibj@t@rz	dIstr'IbjUt@rz	AH:ʊ
 diversity	split	dIv'3rsIty	dYv'3rsIty	IH:aɪ
@@ -484,12 +442,12 @@ divert	split	dYv'3rt	d'Yv3rt	stress stress
 document	split	d'Qkj@mEnt	d'QkjumEnt	AH:ʊ
 documentary	split	d%Qkj@m'Ent@ry	d%Qkjum'Ent@ry	AH:ʊ
 documentation	split	d%Qkj@mEnt'eS@n	d%QkjumEnt'eS@n	AH:ʊ
-documented	split	d'Qkj@m%EntId	d'Qkjum%EntId	AH:ʊ
+documented	split	d'Qkj@m%Ent@d	d'Qkjum%EntId	AH:ʊ
 documents	split	d'Qkj@m@nts	d'QkjumEnts	AH:ʊ
 doer	split	d'ur	d'u@r	-:ə
 does	split	d'Vz	d@z	
 domain	split	dom'en	d@m'en	
-domino	split	d'QmIn%o	d'QmIn'o	stress
+domino	split	d'Qm@n%o	d'QmIn'o	stress
 doreen	split	dOr'in	d@r'in	AO:ə
 doth	split	d'CT	d'uT	AO:uː
 doughty	split	d'Oty	d'Wty	AO:aʊ
@@ -505,10 +463,10 @@ dyed	split	d'Yd	dYd	stress
 dyes	split	d'Yz	dYz	stress
 dynasty	split	d'Yn@sty	d'In@sty	AY:ɪ
 earlier	split	'3rly@r	'3rl7r	IY:- ER:ɪə
-ecclesiastical	split	Ikl%izI'astIk@l	IklIzI'astIk@l	IY:ɪ
+ecclesiastical	split	Ikl%izy'astIk@l	IklIzI'astIk@l	IY:ɪ
 economic	split	%Ek@n'QmIk	%ik@n'QmIk	
 economics	split	%Ek@n'QmIks	%ik@n'QmIks	
-edinburgh	split	'EdInb@ro	'EdInbr@r	-:ɹ OW:-
+edinburgh	split	'Ed@nb@ro	'EdInbr@r	-:ɹ OW:-
 educate	split	'EJ@k%et	'Edjuk%et	JH:d -:j AH:ʊ
 educated	split	'EJ@k%etId	'Edjuk%etId	JH:d -:j AH:ʊ
 education	split	%EJ@k'eS@n	%Edjuk'eS@n	JH:d -:j AH:ʊ
@@ -518,9 +476,9 @@ eh	split	'E	'e	EH:eɪ
 eighteen	split	et'in	'etin	
 eighteenth	split	et'inT	'etinT	
 either	split	'iD@r	'YD@r	
-elaborate	split	Il'abrIt	Il'ab@rIt	-:ə
-elasticity	split	%il%ast'IsIty	Ilast'IsIty	
-elementary	split	%ElIm'Entry	%ElIm'Ent@rry	
+elaborate	split	Il'abr@t	Il'ab@rIt	-:ə
+elasticity	split	%il%ast'Is@ty	Ilast'IsIty	
+elementary	split	%El@m'Entry	%ElIm'Ent@rry	
 ely	split	'ilY	'ily	AY:i
 email	split	ym'el	'ymel	stress stress
 emails	split	ym'elz	'ymelz	stress stress
@@ -528,7 +486,6 @@ embankment	split	Emb'aNkm@nt	Imb'aNkm@nt	EH:ɪ
 embark	split	Emb'Ark	Imb'Ark	
 embed	split	Imb'Ed	Emb'Ed	IH:ɛ
 embroiled	split	Embr'Xld	Imbr'Xld	EH:ɪ
-emirates	split	'Em@rIts	'EmIrIts	ER:ɪ
 employ	split	Empl'X	Impl'X	
 ems	split	'i'Em'Es	'Emz	IY:- EH:- S:z
 enabled	split	En'eb@ld	In'eb@ld	
@@ -540,7 +497,7 @@ encoded	split	Enk'odId	Ink'odId	EH:ɪ
 encoding	split	Enk'odIN	Ink'odIN	
 encompass	split	Enk'Vmp@s	Ink'Vmp@s	EH:ɪ
 encourages	split	Enk'VrIJIz	Ink'VrIJIz	
-encyclopedia	split	Ins%Ykl@p'id7	Ens%Yklop'id7	
+encyclopedia	split	Ins%Ykl@p'idy@	Ens%Yklop'idy@	
 endow	split	End'W	Ind'W	EH:ɪ
 endurance	split	'Endj@r@ns	Indj'9r@ns	EH:ɪ ER:ʊə
 endure	split	Endj'9r	Indj'9r	EH:ɪ
@@ -548,9 +505,9 @@ enforcement	split	Enf'Orsm@nt	Inf'Orsm@nt	EH:ɪ
 engage	split	Eng'eJ	Ing'eJ	
 engaged	split	Eng'eJd	Ing'eJd	
 engagement	split	Eng'eJm@nt	Ing'eJm@nt	EH:ɪ
-engineer	split	'EnJIn'7r	%EnJIn'7r	stress
-engineering	split	'EnJIn'7rIN	%EnJIn'7rIN	stress
-engineers	split	'EnJIn'7rz	%EnJIn'7rz	stress
+engineer	split	'EnJ@n'7r	%EnJIn'7r	stress
+engineering	split	'EnJ@n'7rIN	%EnJIn'7rIN	stress
+engineers	split	'EnJ@n'7rz	%EnJIn'7rz	stress
 englishmen	split	%ENl'ISm@n	'INglISm@n	EH:ɪ -:g stress
 enhance	split	Enh'Bns	Inh'Bns	
 enhanced	split	Enh'Bnst	Inh'Bnst	
@@ -559,12 +516,12 @@ enhancements	split	Enh'Bnsm@nts	Inh'Bnsm@nts	EH:ɪ
 enhancing	split	Enh'BnsIN	Inh'BnsIN	EH:ɪ
 enlarge	split	%Enl'ArJ	Inl'ArJ	
 enquiry	split	Inkw'Yr%y	Inkw'Y@ry	-:ə
-ensures	split	EnS'9rz	InS'9rz	
+ensures	split	EnS'9rz	InS'Orz	
 entail	split	Ent'el	Int'el	EH:ɪ
-enthusiast	split	EnT'uzI%ast	InT'uzI%ast	EH:ɪ
+enthusiast	split	EnT'uzy%ast	InT'uzI%ast	EH:ɪ
 envisage	split	Env'IzIJ	Inv'IzIJ	EH:ɪ
 envisaged	split	Env'IzIJd	Inv'IzIJd	EH:ɪ
-epidemiology	split	%EpId%EmI'Ql@Jy	%EpId%imI'Ql@Jy	EH:iː
+epidemiology	split	%Ep@d%Emy'Ql@Jy	%EpId%imI'Ql@Jy	EH:iː
 epoch	split	'Ep@k	'ipQk	EH:iː AH:ɒ
 era	split	'Er@	'7r@	EH:ɪə
 erase	split	Ir'es	Ir'ez	S:z
@@ -579,11 +536,10 @@ essentials	split	Es'EnS@lz	Is'EnS@lz	EH:ɪ
 etcetera	split	'Ets'Et@r@	Its'Et@r@	EH:ɪ
 ethos	split	'iTQs	'iT'Qs	stress
 eva	split	'ev@	'iv@	EY:iː
-evelyn	split	'Ev@lIn	'iv@lIn	
-eventual	split	Iv'Encu@l	Iv'Enc9l	UW:ʊə AH:-
-eventually	split	Iv'Enc@w@ly	Iv'Enc9ly	AH:- W:- AH:ʊə
+evelyn	split	'Ev@l@n	'iv@lIn	
+eventually	split	Iv'Enc@w@ly	Iv'Encu@ly	AH:- W:- AH:ʊə
 every	split	'Ev@ry	'Evry	
-everyday	split	'EvrId'e	%EvrId'e	stress
+everyday	split	'Evryd'e	%EvrId'e	stress
 evolution	split	%Ev@l'uS@n	%iv@l'uS@n	
 evolutionary	split	%Ev@l'uS@n%ary	%Ev@l'uS@n@ry	EH:ə
 ewell	split	j'u@l	j'ul	AH:-
@@ -593,21 +549,19 @@ excess	split	'Eks%Es	Iks'Es
 executive	split	Igz'Ekj@tIv	Igz'EkjUtIv	AH:ʊ
 executives	split	Igz'Ekj@tIvz	Igz'EkjUtIvz	AH:ʊ
 exhale	split	Eksh'el	Eks'el	HH:-
-expiration	split	%Eksp@r'eS@n	%EkspIr'eS@n	ER:ɪ
 expire	split	Iksp'Yr	Iksp'Y@r	-:ə
 expired	split	Iksp'Yrd	Iksp'Y@rd	-:ə
 exploit	split	'Ekspl%Xt	Ikspl'Xt	
 exterior	split	Ikst'7ry@r	Ikst'7r7r	IY:- ER:ɪə
-extraordinary	split	%Ekstr@'OrdIn%ary	Ikstr'OrdIn@ry	EH:ə
+extraordinary	split	%Ekstr@'Ord@n%ary	Ikstr'OrdIn@ry	EH:ə
 extreme	split	Ekstr'im	Ikstr'im	
 extremely	split	Ekstr'imly	Ikstr'imly	
 fabulous	split	f'abj@l@s	f'abjUl@s	AH:ʊ
-facet	split	f'asIt	f'esIt	AE:eɪ
-factual	split	f'akcu@l	f'akc9l	UW:ʊə AH:-
+facet	split	f'as@t	f'esIt	AE:eɪ
 fallen	split	f'Al@n	f'Ol@n	AA:ɔː
 falling	split	f'AlIN	f'OlIN	AA:ɔː
 familiar	split	f@m'Ilj@r	f@m'Il7r	Y:- ER:ɪə
-families	split	f'amIlyz	f'amlyz	
+families	split	f'am@lyz	f'amlyz	
 family	split	f'am@ly	f'amly	
 fashionable	split	f'aS@n@b@l	f'aSn@b@l	
 favorable	split	f'ev@r@b@l	f'evr@b@l	
@@ -621,10 +575,10 @@ fifteen	split	fIft'in	f'Iftin
 figure	split	f'Igj@r	f'Ig@r	Y:-
 figured	split	f'Igj@rd	f'Ig@rd	Y:-
 figures	split	f'Igj@rz	f'Ig@rz	Y:-
-finance	split	fIn'ans	f'Yn%ans	
+finance	split	f@n'ans	f'Yn%ans	
 finances	split	fIn'ansIz	f'Yn%ansIz	
-financial	split	fIn'anS@l	f%Yn'anS@l	
-financing	split	fIn'ansIN	f'Yn%ansIN	
+financial	split	f@n'anS@l	f%Yn'anS@l	
+financing	split	f@n'ansIN	f'Yn%ansIN	
 finland	split	f'Inl%and	f'Inl@nd	AE:ə
 firewall	split	f'YrwQl	f'Yrw%Ol	AA:ɔː
 firing	split	f'YrIN	f'Y@rrIN	-:ə
@@ -655,11 +609,11 @@ from	split	fr'Vm	fr'Qm	AH:ɒ
 frome	split	fr'om	fr'um	OW:uː
 frontier	split	frVnt'7r	fr'Vnt7r	
 frustrate	split	fr'Vstr%et	frVstr'et	stress stress
-frustrated	split	fr'Vstr%etId	frVstr'etId	stress stress
+frustrated	split	fr'Vstr%et@d	frVstr'etId	stress stress
 frustrating	split	fr'Vstr%etIN	frVstr'etIN	stress stress
 fundraising	split	f'Vndr%esIN	f'Vndr%ezIN	S:z
 fungi	split	f'VnJY	f'VNgY	N:ŋ JH:g
-furthest	split	f'3rTIst	f'3rDIst	TH:ð
+furthest	split	f'3rT@st	f'3rDIst	TH:ð
 futile	split	fj'ut@l	fj'utYl	AH:aɪ
 galloway	split	g'alow%e	g'al@w%e	OW:ə
 gambling	split	g'amb@lIN	g'amblIN	AH:-
@@ -668,20 +622,19 @@ garages	split	g@r'AZIz	g'arAZIz	ER:æ stress
 gardening	split	g'Ard@nIN	g'ArdnIN	
 gees	split	J'is	g'iz	JH:g S:z
 geese	split	g'is	g'iz	S:z
-genealogy	split	J%inI'Al@Jy	J%inI'al@Jy	AA:æ
+genealogy	split	J%iny'Al@Jy	J%inI'al@Jy	AA:æ
 general	split	J'En@r@l	J'Enr@l	
 generalization	split	J%En@r@lIz'eS@n	J%En@r@lYz'eS@n	IH:aɪ
 generalize	split	J'En@r@l%Yz	JEn@r@lYz	stress
 generally	split	J'En@r@ly	J'Enr@ly	
 genetically	split	J@n'EtIkly	J@n'EtIk@ly	-:ə
-genuine	split	J'Enj@wIn	J'EnjUIn	AH:ʊ W:-
-genuinely	split	J'Enj@wInly	J'EnjUInly	AH:ʊ W:-
+genuine	split	J'Enj@w@n	J'EnjUIn	AH:ʊ W:-
+genuinely	split	J'Enj@w@nly	J'EnjUInly	AH:ʊ W:-
 geordie	split	J'i@rdy	J'Ordy	IY:ɔː ER:-
 germ	split	J'3rm	J3rm	stress
 germaine	split	Z@rm'en	J@rm'en	ZH:dʒ
 giggling	split	g'Ig@lIN	g'IglIN	AH:-
 gillingham	split	g'IlINh%am	g'IlIN@m	HH:- AE:ə
-giraffe	split	J@r'Bf	JIr'Bf	ER:ɪ
 giveth	split	g'IvET	g'Iv@T	EH:ə
 glasgow	split	gl'Bsk%o	gl'Bzg%o	S:z K:g
 globalization	split	gl%ob@lIz'eS@n	gl%ob@lYz'eS@n	IH:aɪ
@@ -689,7 +642,7 @@ glucose	split	gl'uk%os	gl'uk%oz
 goatee	split	g'ot'y	g'oty	stress
 gorbachev	split	g'Orb@cEv	g'Orb@c%Cf	EH:ɒ V:f
 governmental	split	g'Vv@rm%Ent@l	g%Vv@rnm'Ent@l	stress stress
-gradual	split	gr'aJu@l	gr'adj9l	JH:d -:j UW:ʊə AH:-
+gradual	split	gr'aJu@l	gr'adju@l	JH:d -:j UW:ʊə AH:-
 gradually	split	gr'aJu@ly	gr'adjuly	JH:d -:j AH:-
 graduate	split	gr'aJ@w@t	gr'adju%et	JH:d -:j AH:- W:- AH:ʊə
 graduated	split	gr'aJu%etId	gr'adju%etId	JH:d -:j
@@ -704,7 +657,6 @@ grandpa	split	gr'andp%A	gr'amp%A
 grandson	split	gr'ands%Vn	gr'ans%Vn	
 gras	split	gr'Bs	gr'A	S:-
 grit	split	gr'It	grIt	stress
-groundwater	split	gr'Wndw%Qt@r	gr'Wndw%Ot@r	AA:ɔː
 guyana	split	g%Y'An@	g%Y'an@	AA:æ
 gymnast	split	J'Imn@st	J'Imnast	AH:æ
 had	split	h'ad	h@d	
@@ -738,16 +690,17 @@ historically	split	hIst'CrIk@ly	hIst'CrIkly
 histories	split	h'Ist@ryz	h'Istryz	
 history	split	h'Ist@ry	h'Istry	
 hitherto	split	h'ID%3rt'u	h%ID@rt'u	stress ER:ə
-homage	split	'QmIJ	h'QmIJ	-:h
-homogeneity	split	h%Qm@JIn'iIty	h%om@JIn'iIty	
-homosexual	split	h%omos'EkS%Vw@l	h%Qmos'EkS9l	AH:ʊə W:- AH:-
+hm	split	hm	h@m	
+homage	split	'Qm@J	h'QmIJ	-:h
+homogeneity	split	h%Qm@J@n'i@ty	h%om@JIn'iIty	
+homosexual	split	h%omos'EkS%Vw@l	h%Qmos'EkSu@l	AH:ʊə W:- AH:-
 honorary	split	'Qn@r%ary	'Qn@r@ry	EH:ə
 hoofs	split	h'Ufs	h'ufs	UH:uː
 hooves	split	h'Uvz	h'uvz	UH:uː
 hostile	split	h'Qst@l	h'QstYl	AH:aɪ
 hough	split	h'Vf	h'Qk	
 hourly	split	'Wrly	'W@rly	-:ə
-houses	split	h'WsIz	h'WzIz	S:z
+houses	split	h'Ws@z	h'WzIz	S:z
 hovel	split	h'Vv@l	h'Qv@l	AH:ɒ
 hover	split	h'Vv@r	h'Qv@r	AH:ɒ
 hovercraft	split	h'Vv@rkr%Bft	h'Qv@rkr%Bft	AH:ɒ
@@ -756,35 +709,29 @@ ideal	split	Yd'il	Yd'7l	IY:ɪə
 ideally	split	Yd'ily	Yd'7ly	IY:ɪə
 ideals	split	Yd'ilz	Yd'7lz	IY:ɪə
 if	split	'If	If	
-imaginary	split	%Im'aJIn%ary	Im'aJIn@ry	EH:ə
+imaginary	split	%Im'aJ@n%ary	Im'aJIn@ry	EH:ə
 impact	split	%Imp'akt	'Impakt	
 impacts	split	%Imp'akts	'Impakts	
 impasse	split	%Imp'Bs	amp'Bs	
-implement	split	'ImplIm@nt	'ImplIm%Ent	
+implement	split	'Impl@m@nt	'ImplIm%Ent	
 import	split	%Imp'Ort	'Imp%Ort	
 imports	split	%Imp'Orts	'Imp%Orts	
-inappropriate	split	%In@pr'opryIt	%In@pr'opr7t	IY:- IH:ɪə
 inbound	split	%Inb'Wnd	'Inb%Wnd	stress stress
-incarnate	split	%Ink'ArnIt	Ink'Arnet	
+incarnate	split	%Ink'Arn@t	Ink'Arnet	
 incidentally	split	%InsId'Ent@ly	%InsId'Ently	
-incongruous	split	%INk'CNru@s	Ink'CNgr9s	NG:n -:g UW:ʊə AH:-
+incongruous	split	%INk'CNru@s	Ink'CNgru@s	NG:n -:g UW:ʊə AH:-
 increase	split	%Inkr'is	'Inkr%is	
 indifference	split	%Ind'If@r@ns	Ind'Ifr@ns	
-indirect	split	%Ind@r'Ekt	%IndIr'Ekt	ER:ɪ
-indirectly	split	%Ind@r'Ektl%y	IndIr'Ektly	ER:ɪ
-individual	split	%IndIv'IJ@w@l	%IndIv'Idj9l	JH:d -:j AH:- W:- AH:ʊə
-individually	split	%IndIv'IJu@ly	%IndIv'Idj9ly	JH:d -:j UW:ʊə AH:-
-individuals	split	%IndIv'IJ@w@lz	%IndIv'Idj9lz	JH:d -:j AH:- W:- AH:ʊə
+individual	split	%Ind@v'IJ@w@l	%IndIv'Idju@l	JH:d -:j AH:- W:- AH:ʊə
+individually	split	%IndIv'IJu@ly	%IndIv'Idju@ly	JH:d -:j UW:ʊə AH:-
+individuals	split	%Ind@v'IJ@w@lz	%IndIv'Idju@lz	JH:d -:j AH:- W:- AH:ʊə
 indonesia	split	%Indon'iZ@	%Ind@n'iZ@	OW:ə
 indonesian	split	%Indon'iZ@n	%Ind@n'iZ@n	
-industrialization	split	%Ind%Vstr7lIz'eS@n	Ind%Vstr7lYz'eS@n	IH:aɪ
+industrialization	split	%Ind%Vstry@lIz'eS@n	Ind%Vstry@lYz'eS@n	IH:aɪ
 inference	split	'Inf@r@ns	Infr@rns	stress
 inferior	split	%Inf'7ry@r	Inf'7r7r	IY:- ER:ɪə
-influence	split	'Influ@ns	'Infl9ns	UW:ʊə AH:-
-influenced	split	'Influ@nst	'Infl9nst	UW:ʊə AH:-
-influences	split	'Infl%u@nsIz	'Infl9nsIz	UW:ʊə AH:-
 inherent	split	Inh'7r@nt	Inh'Er@nt	
-inhibition	split	%InhIb'IS@n	%InIb'IS@n	HH:-
+inhibition	split	%Inh@b'IS@n	%InIb'IS@n	HH:-
 injunction	split	%InJ'VNkS@n	InJ'VNS@n	
 inlay	split	'Inl%e	Inl'e	
 inline	split	%Inl'Yn	'InlYn	stress stress
@@ -792,30 +739,27 @@ innate	split	%In'et	'Inet
 innovative	split	'In@v%etIv	'In@v@tIv	
 inquire	split	%Inkw'Yr	Inkw'Y@r	-:ə
 inquiry	split	%Inkw'Yr%y	Inkw'Y@ry	-:ə
-inspiration	split	%Insp@r'eS@n	%InspIr'eS@n	ER:ɪ
 inspire	split	%Insp'Yr	Insp'Y@r	-:ə
 insulation	split	%Insj@l'eS@n	%InsjUl'eS@n	AH:ʊ
-insulin	split	'Insj@lIn	'InsjUlIn	AH:ʊ
+insulin	split	'Insj@l@n	'InsjUlIn	AH:ʊ
 intel	split	%Int'El	'IntEl	stress stress
-intellectual	split	%Int@l'Ekcu@l	%Int@l'Ekc9l	UW:ʊə AH:-
 intention	split	%Int'Enc@n	Int'EnS@n	CH:ʃ
 intentions	split	%Int'Enc@nz	Int'EnS@nz	CH:ʃ
 interestingly	split	'Int@r%EstINly	'IntrIstINly	ER:- EH:ɪ
 interior	split	%Int'7ry@r	Int'7r7r	IY:- ER:ɪə
-intermediate	split	%Int@rm'idyIt	%Int@rm'id7t	IY:- IH:ɪə
 intern	split	'Int3rn	Int'3rn	
 internationally	split	%Int@rn'aS@n@ly	%Int@rn'aSn@ly	
 interstate	split	%Int@rst'et	'Int@rst%et	stress stress
 into	split	'Intu	Int@	
 intrigue	split	%Intr'ig	'Intryg	
-intuitive	split	%Intj'uItIv	%Intj'u'ItIv	stress
-invalid	split	'Inv@lId	Inv'alId	
+intuitive	split	%Intj'u@tIv	%Intj'u'ItIv	stress
+invalid	split	'Inv@l@d	Inv'alId	
 invaluable	split	%Inv'alj@b@l	Inv'aljUb@l	AH:ʊ
 inventory	split	%Inv@nt'Ory	'Inv@nt@ry	stress AO:ə
 inverness	split	'Inv@rn%Es	%Inv@rn'Es	stress stress
 inverse	split	%Inv'3rs	'Inv3rs	
 iowa	split	'Y@w@	'Yo@	AH:əʊ W:-
-iranian	split	%Ir'An7n	Ir'en7n	
+iranian	split	%Ir'Any@n	Ir'eny@n	
 irregular	split	%Ir'Egj@l@r	Ir'EgjUl@r	AH:ʊ
 is	split	'Iz	Iz	
 islam	split	%Isl'Am	'Izl%Am	
@@ -831,11 +775,10 @@ jacqueline	split	J'akw@lIn	J'aklIn	W:-
 jacques	split	Z'Ak	J'ak	ZH:dʒ AA:æ
 jaguar	split	J'agw%Ar	J'agj9r	-:j W:- AA:ʊə
 january	split	J'anju%ary	J'anj9ry	UW:- EH:ʊə
-joseph	split	J'osIf	J'ozIf	S:z
-joshua	split	J'QS%u@	J'QS9	UW:ʊə AH:-
+joseph	split	J'os@f	J'ozIf	S:z
 juan	split	w'An	hw'An	-:h
 judiciary	split	Jud'ISy%ary	Jud'IS@ry	IY:- EH:ə
-julia	split	J'ulj@	J'ul7	Y:- AH:ɪə
+julia	split	J'ulj@	J'uly@	Y:- AH:ɪə
 julian	split	J'uljy@n	J'ulj@n	IY:-
 july	split	J%ul'Y	J@l'Y	UW:ə
 just	split	J'Vst	J@st	
@@ -848,8 +791,8 @@ kentucky	split	k@nt'Vky	kEnt'Vky	AH:ɛ
 keswick	split	k'Esw%Ik	k'EzIk	S:- W:z
 kiev	split	k%i'Ev	k'iEv	stress stress
 kilo	split	k'Il%o	k'il%o	IH:iː
-kilometer	split	kIl'QmIt@r	k'Il@m%it@r	
-kilometers	split	kIl'Qm%Vt@rz	k'Il@m%it@rz	AH:ɪ
+kilometer	split	k@l'Qm@t@r	k'Il@m%it@r	
+kilometers	split	k@l'Qm%Vt@rz	k'Il@m%it@rz	AH:ɪ
 kilometre	split	k%Il'Cm%Vt@r	k'Il@m%it@r	AH:ɪ
 kilometres	split	k%Il'Cm%Vt@rz	k'Il@m%it@rz	AH:ɪ
 kinda	split	k'Ind@	k'Ynd@	IH:aɪ
@@ -875,18 +818,18 @@ lead	split	l'Ed	l'id
 leant	split	l'i@nt	l'Ent	IY:ɛ AH:-
 leaped	split	l'Ept	l'ipt	EH:iː
 legendary	split	l'EJ@nd%ary	l'EJ@nd@ry	EH:ə
-legislative	split	l'EJIsl%etIv	l'EJIsl@tIv	EY:ə
+legislative	split	l'EJ@sl%etIv	l'EJIsl@tIv	EY:ə
 lemonade	split	l'Em@n'ed	l%Em@n'ed	stress
 length	split	l'ENkT	l'ENT	
 lengths	split	l'ENkTs	l'ENTs	
-lenient	split	l'in7nt	lin7nt	stress
+lenient	split	l'iny@nt	liny@nt	stress
 leprechaun	split	l'Ep@rkWn	l'Epr@rk%On	-:ɹ AW:ɔː
 lesley	split	l'Esly	l'Ezly	S:z
 leslie	split	l'Esly	l'Ezly	S:z
 lesotho	split	lEs'oTo	lIs'utU	EH:ɪ OW:uː TH:t OW:ʊ
 lever	split	l'Ev@r	l'iv@r	EH:iː
 levy	split	l'Evy	l'ivY	
-liaison	split	lI'ez%Qn	lI'ez@n	
+liaison	split	ly'ez%Qn	lI'ez@n	
 liberal	split	l'Ib%3r@l	l'Ibr@l	ER:ə
 liberals	split	l'Ib%3r@lz	l'Ibr@lz	ER:ə
 liberation	split	l%Ib%3r'eS@n	l%Ib@r'eS@n	ER:ə
@@ -905,12 +848,12 @@ linguist	split	l'INgwIst	lINgw'Ist	stress stress
 listening	split	l'Is@nIN	l'IsnIN	
 literally	split	l'It@r@ly	l'Itr@ly	
 literary	split	l'It@r%ary	l'It@r@ry	EH:ə
-lithuania	split	l%ITj@w'en7	l%ITjU'en7	AH:ʊ W:-
+lithuania	split	l%ITj@w'eny@	l%ITjU'eny@	AH:ʊ W:-
 live	split	l'Yv	l'Iv	
 lordship	split	l'OrdSIp	l'OrSIp	D:-
 lorraine	split	l@r'en	lQr'en	ER:ɒ
-lothian	split	l'QT7n	l'oD7n	AA:əʊ TH:ð
-louis	split	l'uys	l'uy	S:-
+lothian	split	l'QTy@n	l'oDy@n	AA:əʊ TH:ð
+louis	split	l'uIs	l'uy	S:-
 lure	split	l'9r	lj'9r	
 lurk	split	l'3rk	l3rk	stress
 luxembourg	split	l'Vks@mb%Org	l'Vks@mb%3rg	AO:ɜː
@@ -918,7 +861,7 @@ luxury	split	l'VgZ@ry	l'VkS@ry	G:k ZH:ʃ
 machinery	split	m@S'in@ry	m@S'inry	
 macho	split	m'Aco	m'aco	AA:æ
 madagascar	split	m%ad@g'ask@r	m%adag'ask@r	AH:æ
-mafia	split	m'Af7	m'af7	AA:æ
+mafia	split	m'Afy@	m'afy@	AA:æ
 mainland	split	m'enl%and	m'enl@nd	AE:ə
 maintenance	split	m'ent@n@ns	m'entn@ns	
 maldives	split	m'Old%Yvz	m'Oldivz	AY:iː
@@ -931,9 +874,6 @@ manipulate	split	m@n'Ipj@l%et	m@n'IpjUl%et	AH:ʊ
 manipulation	split	m@n%Ipj@l'eS@n	m@n%IpjUl'eS@n	AH:ʊ
 mankind	split	m'ank'Ynd	m%ank'Ynd	stress
 mansfield	split	m'anzf%ild	m'ansf%ild	Z:s
-manual	split	m'anju@l	m'anj9l	UW:ʊə AH:-
-manually	split	m'anju@ly	m'anj9ly	UW:ʊə AH:-
-manuals	split	m'anju@lz	m'anj9lz	UW:ʊə AH:-
 manufacture	split	m%anj@f'akc@r	m%anjUf'akc@r	AH:ʊ
 manufactured	split	m%anj@f'akc@rd	m%anjUf'akc@rd	AH:ʊ
 manufacturer	split	m%anj@f'akc@r@r	m%anjUf'akc@r@r	AH:ʊ
@@ -943,8 +883,8 @@ manuscript	split	m'anj@skr%Ipt	m'anjUskr%Ipt	AH:ʊ
 marathon	split	m'ar@T%Qn	m'ar@T@n	AA:ə
 margaret	split	m'Arg@rIt	m'Argr@t	
 margarine	split	m'ArJ@r@n	m'ArJ@r%in	AH:iː
-marijuana	split	m%arIw'An@	m%arIhw'An@	-:h
-mario	split	m'ArIo	m'arIo	AA:æ
+marijuana	split	m%ar@w'An@	m%arIhw'An@	-:h
+mario	split	m'Aryo	m'arIo	AA:æ
 marshmallow	split	m'ArSm%Elo	m'ArSm%alo	EH:æ
 massif	split	mas'if	m'asif	stress stress
 matrices	split	m'etrIsIz	m'etrIs%iz	IH:iː
@@ -956,7 +896,7 @@ maxwell	split	m'aksw%El	m'aksw@l	EH:ə
 mayor	split	m'e@r	m'8r	EY:ɛə ER:-
 mazda	split	m'Azd@	m'azd@	AA:æ
 medieval	split	mId'iv@l	mEd'iv@l	IH:ɛ
-memorabilia	split	m%Em@r@b'ilj@	m%Em@r@b'il7	Y:- AH:ɪə
+memorabilia	split	m%Em@r@b'ilj@	m%Em@r@b'ily@	Y:- AH:ɪə
 mercury	split	m'3rkj@ry	m'3rkjUry	ER:ʊ
 meta	split	m'it@	m'Et@	IY:ɛ
 meteorology	split	m%ity@r'Ql@Jy	m%it7r'Ql@Jy	IY:- ER:ɪə
@@ -965,9 +905,9 @@ midi	split	m'idy	m'Idy	IY:ɪ
 midland	split	m'Idl%and	m'Idl@nd	AE:ə
 midlands	split	m'Idl%andz	m'Idl@ndz	AE:ə
 migrate	split	m'Ygr%et	mYgr'et	stress stress
-milan	split	mIl'An	mIl'an	AA:æ
-military	split	m'IlIt%ary	m'IlIt@ry	EH:ə
-miniature	split	m'InI@c%9r	m'InIc@r	AH:- UH:ə
+milan	split	m@l'An	mIl'an	AA:æ
+military	split	m'Il@t%ary	m'IlIt@ry	EH:ə
+miniature	split	m'Iny@c%9r	m'InIc@r	AH:- UH:ə
 mire	split	m'Yr	m'Y@r	-:ə
 miserable	split	m'Iz@r@b@l	m'Izr@b@l	
 missile	split	m'Is@l	m'IsYl	AH:aɪ
@@ -978,7 +918,7 @@ mobiles	split	m'ob@lz	m'obYlz	AH:aɪ
 mocha	split	m'ok@	m'Qk@	OW:ɒ
 modem	split	m'od@m	m'odEm	AH:ɛ
 modems	split	m'od@mz	m'odEmz	AH:ɛ
-moderate	split	m'Qd@rIt	m'Qd@r%et	
+moderate	split	m'Qd@r@t	m'Qd@r%et	
 modular	split	m'QJ@l@r	m'QdjUl@r	JH:d -:j AH:ʊ
 moldova	split	m%old'ov@	m%Qld'ov@	OW:ɒ
 molecular	split	m@l'Ekj@l@r	m@l'EkjUl@r	AH:ʊ
@@ -986,16 +926,16 @@ momentum	split	mom'Ent@m	m@m'Ent@m
 monarch	split	m'Qn%Ark	m'Qn@rk	AA:ə
 monarchs	split	m'Qn%Arks	m'Qn@rks	AA:ə
 monarchy	split	m'QnArky	m'Qn@rky	AA:ə
-monetary	split	m'QnIt%ary	m'VnIt@ry	AA:ɐ EH:ə
-montenegro	split	m%QntIn'egro	m%QntIn'igro	EY:iː
+monetary	split	m'Qn@t%ary	m'VnIt@ry	AA:ɐ EH:ə
+montenegro	split	m%Qnt@n'egro	m%QntIn'igro	EY:iː
 montgomery	split	mQntg'Vmry	m@ntg'Vm@ry	AA:ə -:ə
-montreal	split	m%VntrI'Ol	m%QntrI'Ol	AH:ɒ
+montreal	split	m%Vntry'Ol	m%QntrI'Ol	AH:ɒ
 monumental	split	m%Qnj@m'Ent@l	m%Qnjum'Ent@l	AH:ʊ
 moped	split	m'opt	m'opEd	
 morale	split	m@r'Bl	mQr'Bl	ER:ɒ
 moray	split	m@r'e	mCr'e	ER:ɒ
 mosaic	split	moz'eIk	m@z'ek	IH:-
-moses	split	m'ozIs	m'ozIz	S:z
+moses	split	m'oz@s	m'ozIz	S:z
 motherfucker	split	m'VD@rf%Vk@r	m%VD@rf'Vk@r	stress stress
 motherfuckers	split	m'VD@rf%Vk@rz	m%VD@rf'Vk@rz	stress stress
 moustache	split	m'Vst%BS	m@st%BS	AH:ə
@@ -1004,18 +944,17 @@ mozart	split	m'ozArt	m'otsArt
 mu	split	m'u	mj'u	-:j
 multinational	split	m%Vlt%Yn'aS@n@l	m%VltIn'aS@n@l	AY:ɪ
 mutate	split	mj'ut%et	mjut'et	stress stress
-mutual	split	mj'ucu@l	mj'uc9l	UW:ʊə AH:-
 myanmar	split	mj'Anm'Ar	mj'anmAr	AA:æ stress
 nah	split	n'A	n'a	AA:æ
 narrator	split	n'aret@r	n@r'et@r	EH:ə stress
 national	split	n'aS@n@l	n'aSn@l	
-nationalist	split	n'aS@n@lIst	n'aSn@lIst	
+nationalist	split	n'aS@n@l@st	n'aSn@lIst	
 nationally	split	n'aS@n@ly	n'aSn@ly	
 nationwide	split	n'eS@nw'Yd	n'eS@nw%Yd	stress
 natural	split	n'ac@r@l	n'acr@l	
 naturally	split	n'ac@r@ly	n'acr@ly	
-nauseous	split	n'OS@s	n'Oz7s	SH:z AH:ɪə
-navigation	split	n'avIg'eS@n	n%avIg'eS@n	stress
+nauseous	split	n'OS@s	n'Ozy@s	SH:z AH:ɪə
+navigation	split	n'av@g'eS@n	n%avIg'eS@n	stress
 nearby	split	n'7rb'Y	n'7rb%Y	stress
 nebula	split	n'Ebj@l@	n'EbjUl@	AH:ʊ
 nebulous	split	n'Ebj@l@s	n'EbjUl@s	AH:ʊ
@@ -1035,8 +974,8 @@ ninja	split	n'InJ@	nInJ@	stress
 nirvana	split	n7rv'An@	n3rv'An@	
 nissan	split	n'isAn	n'Isan	
 nobody	split	n'ob%Qd%y	n'ob@dy	
-nominate	split	n'QmIn@t	n'QmIn%et	AH:eɪ
-nominee	split	n%QmIn'y	n%QmIny	stress
+nominate	split	n'Qm@n@t	n'QmIn%et	AH:eɪ
+nominee	split	n%Qm@n'y	n%QmIny	stress
 nordic	split	n'OrdIk	'OrdIk	N:-
 normally	split	n'Orm@ly	n'Ormly	
 norwich	split	n'CrwIc	n'CrIc	W:-
@@ -1051,7 +990,7 @@ occupational	split	Qkj@p'eS@n@l	QkjUp'eS@n@l	AH:ʊ
 occupations	split	%Qkj@p'eS@nz	%QkjUp'eS@nz	AH:ʊ
 occupied	split	'Qkj@p%Yd	'QkjUp%Yd	AH:ʊ
 occupy	split	'Qkj@p%Y	'QkjUp%Y	AH:ʊ
-oceania	split	%oS%i'Bnj@	%oSI'Bn7	IY:ɪ Y:- AH:ɪə
+oceania	split	%oS%i'Bnj@	%oSI'Bny@	IY:ɪ Y:- AH:ɪə
 octopus	split	'Qkt@p%Us	'Qkt@p@s	UH:ə
 of	split	'Vv	@v	AH:ɒ
 offering	split	'Cf@rIN	'CfrIN	
@@ -1061,21 +1000,21 @@ olympic	split	ol'ImpIk	@l'ImpIk	OW:ə
 olympics	split	ol'ImpIks	@l'ImpIks	OW:ə
 olympus	split	ol'Imp@s	@l'Imp@s	OW:ə
 omega	split	om'Eg@	'omIg@	stress EH:ɪ
-omniscient	split	Qmn'IS@nt	Qmn'Is7nt	SH:s AH:ɪə
+omniscient	split	Qmn'IS@nt	Qmn'Isy@nt	SH:s AH:ɪə
 oomph	split	'umf	'Umf	UW:ʊ
-optimization	split	QptIm@z'eS@n	%QptImYz'eS@n	AH:aɪ
+optimization	split	Qpt@m@z'eS@n	%QptImYz'eS@n	AH:aɪ
 or	split	'Or	Or	
 orangutan	split	Or'aN@tan	Or%aNUt'an	stress AH:ʊ stress
 ordeal	split	Ord'il	'Ordil	stress stress
-ordinary	split	'OrdIn%ary	'OrdIn@ry	EH:ə
+ordinary	split	'Ord@n%ary	'OrdIn@ry	EH:ə
 oregano	split	%Cr'Eg@n%o	%CrIg'Ano	EH:ɪ AH:ɑː
 organisation	split	%Org@nIz'eS@n	%Org@nYz'eS@n	IH:aɪ
 organisations	split	%Org@nIz'eS@nz	%Org@nYz'eS@nz	IH:aɪ
 organization	split	%Org@n@z'eS@n	%Org@nYz'eS@n	AH:aɪ
 organizational	split	%Org@n@z'eS@n@l	%Org@nYz'eS@n@l	AH:aɪ
 organizations	split	%Org@n@z'eS@nz	%Org@nYz'eS@nz	AH:aɪ
-orient	split	'OrI%Ent	'Or7nt	
-originally	split	@r'IJIn@ly	@r'IJn@ly	
+orient	split	'Ory%Ent	'Ory@nt	
+originally	split	@r'IJ@n@ly	@r'IJn@ly	
 ottawa	split	'Qt@w%Q	'Qt@w@	AA:ə
 outdoors	split	'Wtd'Orz	'Wtd%Orz	stress
 outside	split	'Wts'Yd	'WtsYd	stress
@@ -1091,10 +1030,9 @@ packard	split	p'ak@rd	p'akArd	ER:ɑː
 pageant	split	p'aJ@nt	p'eJ@nt	AE:eɪ
 paintball	split	p'entb%Al	p'entb%Ol	AA:ɔː
 papa	split	p'Ap%V	p@p'A	AA:ə AH:ɑː
-papua	split	p'apju@	p'apj9	UW:ʊə AH:-
 paraguay	split	p'ar@gw%e	p'ar@gw%Y	EY:aɪ
-paraphernalia	split	p%ar@f@n'elj@	p%ar@f@n'el7	Y:- AH:ɪə
-parmesan	split	p'ArmIz%An	p'ArmIz%an	AA:æ
+paraphernalia	split	p%ar@f@n'elj@	p%ar@f@n'ely@	Y:- AH:ɪə
+parmesan	split	p'Arm@z%An	p'ArmIz%an	AA:æ
 parse	split	p'Ars	p'Arz	S:z
 participle	split	p'ArtIs%Ip@l	pArt'IsIp@l	stress stress
 particular	split	p@rt'Ikj@l@r	p@rt'IkjUl@r	AH:ʊ
@@ -1104,8 +1042,8 @@ pate	split	p'et	p'ate
 paths	split	p'BDz	p'BTs	
 pauline	split	pOl'in	p'Olin	stress stress
 paypal	split	p'ep%Vl	p'ep%al	AH:æ
-pecan	split	pIk'An	p'ik@n	AA:æ
-peninsula	split	pIn'Insj@l@	pIn'InsjUl@	AH:ʊ
+pecan	split	p@k'An	p'ik@n	AA:æ
+peninsula	split	p@n'Insj@l@	pIn'InsjUl@	AH:ʊ
 per	split	p'3r	p@r	
 perfect	split	p@rf'Ekt	p'3rf%Ikt	
 perfume	split	p@rfj'um	p'3rfjum	
@@ -1113,32 +1051,28 @@ peripheral	split	p@r'If@r@l	p@r'Ifr@l
 permit	split	p@rm'It	p'3rm%It	
 permits	split	p@rm'Its	p'3rm%Its	
 personally	split	p'3rs@n@ly	p'3rs@nly	
-perspiration	split	p%3rsp@r'eS@n	p%3rspIr'eS@n	ER:ɪ
 perspire	split	p@rsp'Yr	p@rsp'Y@r	-:ə
 peterborough	split	p'it@rb@ro	p'it@rb@r@	OW:ə
 petrol	split	p'Etrol	p'Etr@l	OW:ə
 peugeot	split	pjuZ'o	p'3Zo	Y:- UW:ɜː stress
-phenomenon	split	fIn'QmIn%Qn	fIn'QmIn@n	AA:ə
+phenomenon	split	f@n'Qm@n%Qn	fIn'QmIn@n	AA:ə
 phonological	split	f%on@l'QJIk@l	f%Qn@l'QJIk@l	OW:ɒ
 physically	split	f'IzIk@ly	f'IzIkly	
 piranha	split	pIr'Bnh@	pIr'Bn@	HH:-
 plaid	split	pl'ad	pl'ed	AE:eɪ
 plateau	split	plat'o	pl'ato	stress stress
 platinum	split	pl'atn@m	pl'atIn@m	-:ɪ
-platypus	split	pl'atIp%Us	pl'atIp@s	UH:ə
+platypus	split	pl'at@p%Us	pl'atIp@s	UH:ə
 pokemon	split	p'okem@n	p'okIm%Qn	EY:ɪ AH:ɒ
 polyhedron	split	p%Ql%ih'idr@n	p%QlIh'idr@n	IY:ɪ
 ponce	split	p'onse	p'Qns	OW:ɒ EY:-
 pooch	split	p'uc	puc	stress
 poof	split	p'uf	p'Uf	UW:ʊ
-poor	split	p'9r	p'Or	
-poorer	split	p'9r@r	p'Or@r	
-poorly	split	p'9rly	p'Orly	
 popular	split	p'Qpj@l@r	p'QpjUl@r	AH:ʊ
-popularity	split	p%Qpj@l'arIty	p%QpjUl'arIty	AH:ʊ
+popularity	split	p%Qpj@l'ar@ty	p%QpjUl'arIty	AH:ʊ
 population	split	p%Qpj@l'eS@n	p%QpjUl'eS@n	AH:ʊ
 populations	split	p%Qpj@l'eS@nz	p%QpjUl'eS@nz	AH:ʊ
-porcelain	split	p'Ors@lIn	p'OrslIn	
+porcelain	split	p'Ors@l@n	p'OrslIn	
 porsche	split	p'OrS@	p'OrS	
 portugal	split	p'Orc@g@l	p'OrcUg@l	AH:ʊ
 portuguese	split	p'Orc@g%iz	p%OrcUg'iz	stress AH:ʊ stress
@@ -1146,42 +1080,42 @@ postcard	split	p'ostk%Ard	p'osk%Ard
 postcards	split	p'ostk%Ardz	p'osk%Ardz	
 practitioner	split	prakt'IS@n@r	prakt'ISn@r	
 practitioners	split	prakt'IS@n@rz	prakt'ISn@rz	
-predecessor	split	pr'EdIs%Es@r	pr'idIs%Es@r	EH:iː
+predecessor	split	pr'Ed@s%Es@r	pr'idIs%Es@r	EH:iː
 preferably	split	pr'Ef@r@bly	pr'Efr@bly	
 preference	split	pr'Ef@r@ns	pr'Efr@ns	
-preliminary	split	prIl'ImIn%ary	prIl'ImIn@ry	EH:ə
+preliminary	split	prIl'Im@n%ary	prIl'ImIn@ry	EH:ə
 premier	split	prEm'7r	pr'Em7r	stress stress
 premiere	split	prEm'7r	pr'EmI%8r	stress stress
 present	split	pr'Ez@nt	prIz'Ent	
 presents	split	pr'Ez@nts	prIz'Ents	
-preset	split	prIs'Et	pr'ysEt	
-president	split	pr'EzId%Ent	pr'EzId@nt	EH:ə
-primarily	split	prYm'ErIly	pr'Ym@rIly	
+preset	split	prys'Et	pr'ysEt	
+president	split	pr'Ez@d%Ent	pr'EzId@nt	EH:ə
+primarily	split	prYm'Er@ly	pr'Ym@rIly	
 primary	split	pr'Ym%ary	pr'Ym@ry	EH:ə
 prisoner	split	pr'Iz@n@r	pr'Izn@r	
 prisoners	split	pr'Iz@n@rz	pr'Izn@rz	
-privatisation	split	pr'YvIt@z'eS@n	pr%YvItYz'eS@n	stress AH:aɪ
-privatization	split	pr'YvIt@z'eS@n	pr%YvItYz'eS@n	stress AH:aɪ
+privatisation	split	pr'Yv@t@z'eS@n	pr%YvItYz'eS@n	stress AH:aɪ
+privatization	split	pr'Yv@t@z'eS@n	pr%YvItYz'eS@n	stress AH:aɪ
 proceedings	split	pros'idINz	pr@s'idINz	OW:ə
 process	split	pr'Qs%Es	pr'os%Es	AA:əʊ
 processed	split	pr'QsEst	pr'osEst	AA:əʊ
-processes	split	pr'QsEsIz	pr'osEsIz	AA:əʊ
+processes	split	pr'QsEs@z	pr'osEsIz	AA:əʊ
 processing	split	pr'QsEsIN	pr'osEsIN	AA:əʊ
 processor	split	pr'Qs%Es@r	pr'os%Es@r	AA:əʊ
 processors	split	pr'Qs%Es@rz	pr'os%Es@rz	AA:əʊ
 proclaim	split	prokl'em	pr@kl'em	OW:ə
 procurement	split	prokj'9rm@nt	pr@kj'9rm@nt	OW:ə
-productivity	split	pr%odVkt'IvIty	pr%QdVkt'IvIty	OW:ɒ
+productivity	split	pr%odVkt'Iv@ty	pr%QdVkt'IvIty	OW:ɒ
 profound	split	prof'Wnd	pr@f'Wnd	OW:ə
 profoundly	split	prof'Wndly	pr@f'Wndly	OW:ə
 progress	split	pr'Qgr%Es	pr'ogr%Es	AA:əʊ
 progressively	split	prQgr'EsIvly	pr@gr'EsIvly	AA:ə
 promptly	split	pr'Qmptly	pr'Qmply	
-pronunciation	split	pron%VnsI'eS@n	pr@n%VnsI'eS@n	OW:ə
+pronunciation	split	pron%Vnsy'eS@n	pr@n%VnsI'eS@n	OW:ə
 proprietary	split	pr@pr'Y@t%ary	pr@pr'Y@t@ry	EH:ə
 protests	split	pr'ot%Ests	pr@t'Ests	
 psalm	split	s'Alm	s'Am	L:-
-psychiatrist	split	s@k'Y@trIst	sYk'Y@trIst	AH:aɪ
+psychiatrist	split	s@k'Y@tr@st	sYk'Y@trIst	AH:aɪ
 puma	split	p'um@	pj'um@	-:j
 puree	split	pj9r'e	pj'9re	stress stress
 purity	split	pj'9rIty	pj'9rIy	T:-
@@ -1190,7 +1124,7 @@ pylon	split	p'Yl%Qn	p'Yl@n
 python	split	p'YTQn	p'YT@n	AA:ə
 qatar	split	k%Vt'Ar	k%at'Ar	stress stress
 quagmire	split	kw'agm%Y@r	kw'Qgm%Y@r	
-qualitative	split	kw'QlIt%etIv	kw'QlIt@tIv	
+qualitative	split	kw'Ql@t%etIv	kw'QlIt@tIv	
 quantitative	split	kw'QntIt%etIv	kw'QntIt@tIv	EY:ə
 queensland	split	kw'inzl%and	kw'inzl@nd	
 quinoa	split	k%in'o@	k'inwA	stress stress
@@ -1201,8 +1135,8 @@ rational	split	r'aS@n@l	r'aSn@l
 raw	split	r'A	r'O	AA:ɔː
 read	split	r'Ed	r'id	
 real	split	r'il	r'7l	IY:ɪə
-realities	split	r%i'alIt%yz	rI'alItyz	IY:ɪ
-reality	split	r%i'alIt%y	rI'alIty	IY:ɪ
+realities	split	r%i'al@t%yz	rI'alItyz	IY:ɪ
+reality	split	r%i'al@t%y	rI'alIty	IY:ɪ
 really	split	r'Ily	r'7ly	IH:ɪə
 reasonable	split	r'iz@n@b@l	r'izn@b@l	
 rebels	split	r'Eb@lz	rIb'Elz	
@@ -1210,14 +1144,14 @@ recall	split	r'ik%Ol	rIk'Ol
 recalls	split	r'ik%Olz	rIk'Olz	
 recess	split	rIs'Es	r'isEs	
 record	split	rIk'Ord	r'EkOrd	
-records	split	rIk'Ordz	r'EkOrdz	
-recycling	split	rIs'Yk@lIN	rIs'YklIN	AH:-
+records	split	r@k'Ordz	r'EkOrdz	
+recycling	split	rys'Yk@lIN	rIs'YklIN	AH:-
 reference	split	r'Ef@r@ns	r'Efr@ns	
 referenced	split	r'Ef@r@nst	r'Efr@nst	
 references	split	r'Ef@r@nsIz	r'Efr@nsIz	
 referral	split	rIf'3r@l	rIf'Er@l	ER:ɛ
 referrals	split	rIf'3r@lz	rIf'Er@lz	ER:ɛ
-refinance	split	r%ifIn'ans	r%if'Ynans	
+refinance	split	r%if@n'ans	r%if'Ynans	
 refit	split	ryf'It	r'yf%It	
 refund	split	rIf'Vnd	r'if%Vnd	
 regime	split	r@Z'im	reZ'im	AH:eɪ
@@ -1229,17 +1163,17 @@ regulation	split	r%Egj@l'eS@n	r%EgjUl'eS@n	AH:ʊ
 regulations	split	r%Egj@l'eS@nz	r%EgjUl'eS@nz	AH:ʊ
 regulatory	split	r'Egj@l@t%Ory	r'EgjUl@t@ry	AH:ʊ AO:ə
 rehab	split	ryhab	r'yh%ab	stress
-rehabilitation	split	r%ih@b%IlIt'eS@n	r%i@bIlIt'eS@n	HH:-
+rehabilitation	split	r%ih@b%Il@t'eS@n	r%i@bIlIt'eS@n	HH:-
 relocation	split	r%il'ok'eS@n	rIlok'eS@n	IY:ɪ stress
 remembering	split	rIm'Emb@rIN	rIm'EmbrIN	
-remit	split	rIm'It	r'ymIt	
+remit	split	rym'It	r'ymIt	
 renaissance	split	r%En@s'Ans	r@n'es@ns	EH:ə AH:eɪ AA:ə
 renault	split	r@n'o	r'Eno	AH:ɛ stress
 replace	split	r%ipl'es	rIpl'es	IY:ɪ
 replaced	split	r%ipl'est	rIpl'est	IY:ɪ
 reported	split	r%ip'OrtId	rIp'OrtId	IY:ɪ
-repository	split	rIp'QzIt%Ory	rIp'QzIt@ry	AO:ə
-representations	split	r%EprIz@nt'eS@nz	r%EprIzEnt'eS@nz	AH:ɛ
+repository	split	ryp'Qz@t%Ory	rIp'QzIt@ry	AO:ə
+representations	split	r%Epr@z@nt'eS@nz	r%EprIzEnt'eS@nz	AH:ɛ
 reprint	split	rypr'Int	r'yprInt	
 reprints	split	rypr'Ints	r'yprInts	
 reputation	split	r%Epj@t'eS@n	r%EpjUt'eS@n	AH:ʊ
@@ -1248,8 +1182,8 @@ requirement	split	rIkw'Yrm@nt	rIkw'Y@rm@nt	-:ə
 requirements	split	rIkw'Yrm@nts	rIkw'Y@rm@nts	-:ə
 researcher	split	r'is3rc@r	rIs'3rc@r	IY:ɪ stress
 researchers	split	r'is3rc@rz	rIs'3rc@rz	IY:ɪ stress
-reset	split	rIs'Et	r'isEt	
-residual	split	rIz'IJu@l	rIz'Idj9l	JH:d -:j UW:ʊə AH:-
+reset	split	rys'Et	r'isEt	
+residual	split	rIz'IJu@l	rIz'Idju@l	JH:d -:j UW:ʊə AH:-
 resource	split	r'isOrs	rIs'Ors	
 resources	split	r'isOrsIz	rIs'OrsIz	IY:ɪ stress
 respiratory	split	r'Esp@r@t%Ory	rIsp'Ir@t@ry	AO:ə
@@ -1264,7 +1198,6 @@ review	split	r%ivj'u	rIvj'u	IY:ɪ
 revolutionary	split	r%Ev@l'uS@n%ary	r%Ev@l'uS@n@ry	EH:ə
 reykjavik	split	r'Ekj@vIk	r'ekj@v%ik	EH:eɪ
 ridiculous	split	rId'Ikj@l@s	rId'IkjUl@s	AH:ʊ
-ritual	split	r'Icu@l	r'Ic9l	UW:ʊə AH:-
 rochester	split	r'Qc%Est@r	r'QcIst@r	EH:ɪ
 romance	split	rom'ans	r'omans	stress stress
 romantic	split	rom'antIk	r@m'antIk	
@@ -1274,14 +1207,14 @@ rouse	split	r'Ws	r'Wz	S:z
 routing	split	r'WtIN	r'utIN	
 rumbling	split	r'Vmb@lIN	r'VmblIN	AH:-
 rwanda	split	r@w'Qnd@	rU'and@	AH:ʊ W:- AA:æ
-sacrilegious	split	s%akrIl'EJ@s	s%akr'IlIJ@s	stress EH:ɪ
+sacrilegious	split	s%akr@l'EJIs	s%akr'IlIJ@s	stress EH:ɪ
 saddam	split	s'Ad@m	sad'am	AA:æ AH:æ
 sainsbury	split	s'ensbEry	s'enzbry	S:z EH:-
 salisbury	split	s'alzb@ry	s'Olzb@ry	AE:ɔː
 salsa	split	s'Ols@	s'als@	AO:æ
 salvation	split	salv'eS@n	s@lv'eS@n	AE:ə
 samba	split	s'Amb@	s'amb@	AA:æ
-samuel	split	s'amjul	s'amj9l	UW:ʊə
+samuel	split	s'amjul	s'amju@l	UW:ʊə
 samurai	split	s'amUr%Y	s'amjUr%Y	
 sanction	split	s'aNkS@n	s'aNS@n	
 sanctions	split	s'aNkS@nz	s'aNS@nz	
@@ -1291,11 +1224,11 @@ sandwiches	split	s'andwIcIz	s'anwIcIz	D:-
 sanyo	split	s'Anjo	s'anjo	AA:æ
 sarajevo	split	s%Ar@j'evo	s%ar@j'evo	AA:æ
 sarcastic	split	sArk'astIk	sArk'ast'Ik	stress
-saskatchewan	split	sask'acIw%On	sask'acIw@n	AO:ə
+saskatchewan	split	sask'ac@w%On	sask'acIw@n	AO:ə
 saudi	split	s'Ody	s'Wdy	
 scarborough	split	sk'Arb%3ro	sk'Arb@r@	ER:ə OW:ə
-scenario	split	sIn'8rIo	sIn'ArIo	EH:ɑː
-scenarios	split	sIn'8rIoz	sIn'ArIoz	EH:ɑː
+scenario	split	sIn'8ryo	sIn'ArIo	EH:ɑː
+scenarios	split	sIn'8ryoz	sIn'ArIoz	EH:ɑː
 schedule	split	sk'EJUl	S'EJul	UH:uː
 scheduled	split	sk'EJUld	S'EJuld	UH:uː
 schedules	split	sk'EJUlz	S'EJulz	UH:uː
@@ -1303,17 +1236,15 @@ scheduling	split	sk'EJUlIN	S'EJulIN	UH:uː
 scuba	split	sk'ub@	skj'ub@	-:j
 secondary	split	s'Ek@nd%ary	s'Ek@nd@ry	EH:ə
 seconded	split	s'Ek@ndId	sIk'QndId	EH:ɪ AH:ɒ
-secretaries	split	s'EkrIt%8ryz	s'EkrIt@ryz	EH:ə
-secretary	split	s'EkrIt%ary	s'EkrIt@ry	EH:ə
+secretaries	split	s'Ekr@t%8ryz	s'EkrIt@ryz	EH:ə
+secretary	split	s'Ekr@t%ary	s'EkrIt@ry	EH:ə
 secular	split	s'Ekj@l@r	s'EkjUl@r	AH:ʊ
 sega	split	s'ig@	s'eg@	IY:eɪ
 segue	split	s'Eg	s'Egwe	-:w -:eɪ
 separate	split	s'Ep@r%et	s'EprIt	
-separately	split	s'Ep@rItly	s'EprItly	
+separately	split	s'Ep@r@tly	s'EprItly	
 seventeen	split	s'Ev@nt'in	s'Ev@ntin	stress
 seventeenth	split	s'Ev@nt'inT	sEv@nt'inT	stress
-sexual	split	s'EkSu@l	s'EkS9l	UW:ʊə AH:-
-sexually	split	s'EkSu@ly	s'EkS9ly	UW:ʊə AH:-
 shall	split	S'al	S@l	
 sham	split	S'am	Sam	stress
 shanghai	split	S'aNh'Y	SaNh'Y	stress
@@ -1326,31 +1257,30 @@ sieve	split	s'Iv	s'iv	IH:iː
 simpler	split	s'Imp@l@r	s'Impl@r	AH:-
 simulate	split	s'Imj@l@t	s'ImjUl%et	AH:ʊ AH:eɪ
 simulation	split	s%Imj@l'eS@n	s%ImjUl'eS@n	AH:ʊ
-simultaneously	split	s%Ym@lt'en7sly	s%Im@lt'en7sly	AY:ɪ
+simultaneously	split	s%Ym@lt'eny@sly	s%Im@lt'eny@sly	AY:ɪ
 singular	split	s'INgj@l@r	s'INgjUl@r	AH:ʊ
-situate	split	s'Icu%et	s'Ic9t	UW:- EY:ʊə
-situated	split	s'Icu%etId	s'Ic9tId	UW:- EY:ʊə
+situate	split	s'Icu%et	s'Icu@t	UW:- EY:ʊə
+situated	split	s'Icu%etId	s'Icu@tId	UW:- EY:ʊə
 sixteen	split	sIkst'in	s'Ikstin	
 skopje	split	sk'Cpj%E	sk'Cpje	EH:eɪ
 sleight	split	sl'Yt	sl'et	AY:eɪ
 sloth	split	sl'oT	sl'QT	OW:ɒ
 slough	split	sl'Vf	sl'W	
-slovakia	split	sl%ov'Ak%7	sl%ov'ak7	AA:æ
+slovakia	split	sl%ov'Ak%y@	sl%ov'aky@	AA:æ
 sniff	split	sn'If	snIf	stress
 snooker	split	sn'Uk@r	sn'uk@r	UH:uː
-sofia	split	sof'7	s'of7	stress
-soften	split	s'Qf@n	s'Qft@n	-:t
+sofia	split	sof'y@	s'ofy@	stress
+soften	split	s'Cf@n	s'Cft@n	-:t
 software	split	s'Cftw%8r	s'Cfw%8r	
 solely	split	s'o@ly	s'olly	-:l AH:-
 soma	split	s'omA	s'om@	AA:ə
-somalia	split	s@m'Al7	som'Al7	AH:əʊ
+somalia	split	s@m'Aly@	som'Aly@	AH:əʊ
 somebody	split	s'Vmb%Qdy	s'Vmb@dy	
 somewhat	split	s'Vmw'Vt	s%Vmw'Qt	stress AH:ɒ
 soot	split	s'Ut	s'ut	UH:uː
 souvenir	split	s%uv@n'7r	s'uv@n%7r	
 sow	split	s'W	s'o	
 sowed	split	s'Wd	s'od	AW:əʊ
-spawn	split	sp'An	sp'On	AA:ɔː
 specially	split	sp'ES@ly	sp'ESly	
 spectacular	split	spEkt'akj@l@r	spEkt'akjUl@r	AH:ʊ
 spectator	split	sp'Ektet@r	spEkt'et@r	stress stress
@@ -1358,10 +1288,10 @@ spectators	split	sp'Ektet@rz	spEkt'et@rz	stress stress
 speculation	split	sp%Ekj@l'eS@n	sp%EkjUl'eS@n	AH:ʊ
 spiral	split	sp'Yr@l	sp'Y@r@l	-:ə
 spire	split	sp'Yr	sp'Y@r	-:ə
-spiritual	split	sp'IrIc%u@l	sp'IrIcj9l	-:j UW:ʊə AH:-
-spirituality	split	sp%IrIc%u'alIt%y	sp%IrIcU'alIty	UW:ʊ
+spiritual	split	sp'IrIc%u@l	sp'IrIcju@l	-:j UW:ʊə AH:-
+spirituality	split	sp%IrIc%u'al@t%y	sp%IrIcU'alIty	UW:ʊ
 squirrel	split	skw'3r@l	skw'Ir@l	ER:ɪ
-stadia	split	st'edyA	st'ed7	IY:- AA:ɪə
+stadia	split	st'edyA	st'edy@	IY:- AA:ɪə
 standby	split	st'andb'Y	st'andb%Y	stress
 stationery	split	st'eS@n%Ery	st'eS@n@ry	EH:ə
 statistically	split	st@t'IstIk@ly	st@t'IstIkly	AH:-
@@ -1400,8 +1330,7 @@ surmise	split	s3rm'Yz	s'3rmYz
 swathe	split	sw'QD	sw'eD	AA:eɪ
 swaziland	split	sw'AzIl@nd	sw'AzIland	AH:æ
 syntactic	split	s%Int'aktIk	s'Int%aktIk	stress stress
-syntheses	split	s'InTIs%is	s'InTIsiz	S:z
-syringe	split	s@r'InJ	sIr'InJ	ER:ɪ
+syntheses	split	s'InT@s%is	s'InTIsiz	S:z
 syrup	split	s'3r@p	s'Ir@p	ER:ɪ
 taboo	split	tab'u	t@b'u	AE:ə
 taiwan	split	t'Yw'An	tYw'An	stress
@@ -1413,17 +1342,17 @@ tear	split	t'8r	t'7r
 tears	split	t'8rz	t'7rz	
 technically	split	t'EknIk@ly	t'EknIkly	
 telephony	split	t'El@f%ony	tIl'Ef@ny	EH:ɪ AH:ɛ OW:ə
-teletext	split	t'ElIt'Ekst	t'ElIt%Ekst	stress
-template	split	t'EmplIt	t'Emplet	
-templates	split	t'EmplIts	t'Emplets	
-temporarily	split	t%Emp@r'arIly	t'Empr@rrIly	stress -:ɹ EH:-
+teletext	split	t'El@t'Ekst	t'ElIt%Ekst	stress
+template	split	t'Empl@t	t'Emplet	
+templates	split	t'Empl@ts	t'Emplets	
+temporarily	split	t%Emp@r'ar@ly	t'Empr@rrIly	stress -:ɹ EH:-
 temporary	split	t'Emp@r%ary	t'Emp@r@ry	EH:ə
 tensions	split	t'Enc@nz	t'EnS@nz	CH:ʃ
 tern	split	t'3rnz	t'3rn	Z:-
 terrier	split	t'Ery@r	t'Er7r	IY:- ER:ɪə
-territories	split	t'ErIt%Oryz	t'ErIt@ryz	AO:ə
+territories	split	t'Er@t%Oryz	t'ErIt@ryz	AO:ə
 territory	split	t'ErIt%Ory	t'ErIt@ry	AO:ə
-testimony	split	t'EstIm%ony	t'EstIm@ny	OW:ə
+testimony	split	t'Est@m%ony	t'EstIm@ny	OW:ə
 than	split	D'an	D@n	
 thanksgiving	split	T%aNksg'IvIN	T'aNksg%IvIN	stress stress
 thankyou	split	T'aNkj'u	T'aNkju	stress
@@ -1441,7 +1370,7 @@ thirty	split	T'3rd%y	T'3rty	D:t
 this	split	D'Is	DIs	
 thorough	split	T'Vro	T'Vr@	OW:ə
 thoroughly	split	T'Vroly	T'Vr@ly	OW:ə
-threatening	split	Tr'EtInIN	Tr'EtnIN	
+threatening	split	Tr'Et@nIN	Tr'EtnIN	
 thursday	split	T'3rzd%e	T'3rzdy	
 thursdays	split	T'3rzdez	T'3rzdyz	
 thyroid	split	T'YrXd	D'Yr%Xd	TH:ð
@@ -1452,7 +1381,6 @@ to	split	t'u	t@
 tomato	split	t@m'et%o	t@m'At%o	EY:ɑː
 tomatoes	split	t@m'etoz	t@m'Atoz	EY:ɑː
 tottenham	split	t'Qt@n@m	t'Qtn@m	
-tournaments	split	t'9rn@m@nts	t'Orn@m@nts	
 traditionally	split	tr@d'IS@n@ly	tr@d'ISn@ly	
 trainee	split	tr'en'i	tren'i	stress
 transfers	split	transf'3rz	tr'ansf3rz	
@@ -1461,16 +1389,16 @@ translated	split	tranzl'etId	tr%ansl'etId	Z:s
 translation	split	tranzl'eS@n	tr%ansl'eS@n	
 translations	split	tranzl'eS@nz	tr%ansl'eS@nz	
 transplant	split	transpl'Bnt	tr'anspl%Bnt	
-transsexual	split	trans'EkSju@l	tranzs'EkS9l	-:z Y:- UW:ʊə AH:-
+transsexual	split	trans'EkSju@l	tranzs'EkSu@l	-:z Y:- UW:ʊə AH:-
 travelling	split	tr'av@lIN	tr'avlIN	
 trial	split	tr'Y@l	tr'Yl	
 trials	split	tr'Y@lz	tr'Ylz	
 triathlon	split	tr%Y'aTl@n	trY'aTlQn	AH:ɒ
-tribunal	split	trIbj'un@l	trYbj'un@l	
+tribunal	split	tr@bj'un@l	trYbj'un@l	
 troll	split	tr'ol	tr'Ql	
 trying	split	tr'YIN	tr'YN	
 tuesdays	split	tj'uzd%ez	tj'uzdyz	
-tunisia	split	tj%un'iZ@	tj%un'Iz7	IY:ɪ ZH:z AH:ɪə
+tunisia	split	tj%un'iZ@	tj%un'Izy@	IY:ɪ ZH:z AH:ɪə
 turbulent	split	t'3rbj@l@nt	t'3rbjUl@nt	AH:ʊ
 twang	split	tw'QN	tw'aN	AA:æ
 twat	split	tw'Qt	tw'at	AA:æ
@@ -1478,32 +1406,30 @@ tyre	split	t'Yr	t'Y@r	-:ə
 uganda	split	jug'andA	jug'and@	AA:ə
 um	split	'Vm	@m	stress
 unacceptable	split	%Vnaks'Ept@b@l	%Vn@ks'Ept@b@l	AE:ə
-undergraduate	split	%Vnd@rgr'aJ@w@t	%Vnd@rgr'adj9t	JH:d -:j AH:- W:- AH:ʊə
+undergraduate	split	%Vnd@rgr'aJ@w@t	%Vnd@rgr'adju@t	JH:d -:j AH:- W:- AH:ʊə
 underline	split	'Vnd@rl%Yn	%Vnd@rl'Yn	
 undermine	split	'Vnd@rm%Yn	%Vnd@rm'Yn	stress stress
 unite	split	j'un%Yt	jun'Yt	stress stress
 unnecessary	split	Vnn'Es@s%ary	Vnn'Es@s@ry	EH:ə
 unquote	split	'Vnkw'ot	%Vnkw'ot	stress
-unusual	split	Vnj'uZ%u@l	Vnj'uZ9l	UW:ʊə AH:-
-unusually	split	Vnj'uZ%u@ly	Vnj'uZ9ly	UW:ʊə AH:-
 update	split	Vpd'et	'Vpd%et	
 updates	split	Vpd'ets	'Vpd%ets	
 upgrade	split	Vpgr'ed	'Vpgr%ed	
 upgrades	split	Vpgr'edz	'Vpgr%edz	
 upright	split	Vpr'Yt	'Vpr%Yt	stress stress
 upside	split	'Vps'Yd	'Vps%Yd	stress
-uranium	split	j@r'en7m	jUr'en7m	ER:ʊ
+uranium	split	j@r'eny@m	jUr'eny@m	ER:ʊ
 uranus	split	j'ur@n@s	jUr'en@s	UW:ʊ
 uruguay	split	j'9r@gw%e	j'9r@gw%Y	EY:aɪ
-usual	split	j'uZ@w@l	j'uZ9l	AH:- W:- AH:ʊə
-usually	split	j'uZ@w@ly	j'uZ9ly	AH:- W:- AH:ʊə
+usual	split	j'uZ@w@l	j'uZu@l	AH:- W:- AH:ʊə
+usually	split	j'uZ@w@ly	j'uZu@ly	AH:- W:- AH:ʊə
 usurp	split	j%us'3rp	juz'3rp	
 utah	split	j'ut%O	j'ut%A	
-utilization	split	j%utIl@z'eS@n	j%utIlYz'eS@n	AH:aɪ
+utilization	split	j%ut@l@z'eS@n	j%utIlYz'eS@n	AH:aɪ
 uzbekistan	split	uzb'EkIst%Bn	uzb%EkIst'Bn	stress stress
 vaccine	split	v%aks'in	v'aksin	stress stress
 valet	split	val'e	v'ale	stress stress
-valium	split	v'el7m	v'al7m	EY:æ
+valium	split	v'ely@m	v'aly@m	EY:æ
 valuable	split	v'alj@b@l	v'aljub@l	AH:ʊ
 vampire	split	v'ampYr	v'ampY@r	-:ə
 vase	split	v'es	v'As	EY:ɑː
@@ -1512,22 +1438,19 @@ vehicle	split	v'ihIk@l	v'iIk@l	HH:-
 vehicles	split	v'ihIk@lz	v'iIk@lz	HH:-
 vera	split	v'Er@	v'7r@	EH:ɪə
 versatile	split	v'3rs@t@l	v'3rs@t%Yl	AH:aɪ
-veterinary	split	v'EtrIn%ary	v'Et@rIn@ry	-:ə EH:ə
+veterinary	split	v'Etr@n%ary	v'Et@rIn@ry	-:ə EH:ə
 viagra	split	vy'agr@	vY'agr@	IY:aɪ
 victory	split	v'Ikt@ry	v'Iktry	
 vietnam	split	vy%Etn'Am	vj%Etn'am	-:j IY:- AA:æ
 vietnamese	split	vy%EtnAm'is	vj%Etn@m'iz	-:j IY:- AA:ə S:z
-vilnius	split	v'IlnI@s	v'Iln7s	AH:ʊ
 violent	split	v'Y@l@nt	v'Yl@nt	
-virtual	split	v'3rcu@l	v'3rc9l	UW:ʊə AH:-
-virtually	split	v'3rcu@ly	v'3rc9ly	UW:ʊə AH:-
-visual	split	v'IZ@w@l	v'IZ9l	AH:- W:- AH:ʊə
-visualization	split	v%IZw@l@z'eS@n	v%IZ9lYz'eS@n	W:- AH:ʊə AH:aɪ
-vitamin	split	v'Yt@mIn	v'It@mIn	AY:ɪ
-vitamins	split	v'Yt@mInz	v'It@mInz	AY:ɪ
+visual	split	v'IZ@w@l	v'IZu@l	AH:- W:- AH:ʊə
+visualization	split	v%IZw@l@z'eS@n	v%IZu@lYz'eS@n	W:- AH:ʊə AH:aɪ
+vitamin	split	v'Yt@m@n	v'It@mIn	AY:ɪ
+vitamins	split	v'Yt@m@nz	v'It@mInz	AY:ɪ
 vocabulary	split	vok'abj@l%ary	vok'abjUl@ry	AH:ʊ EH:ə
 voluntary	split	v'Ql@ntary	v'Ql@nt@ry	EH:ə
-voluptuous	split	v@l'Vpc@w@s	v@l'Vptj9s	CH:t -:j AH:- W:- AH:ʊə
+voluptuous	split	v@l'Vpc@w@s	v@l'Vptju@s	CH:t -:j AH:- W:- AH:ʊə
 volvo	split	v'olvo	v'Qlvo	OW:ɒ
 voyeur	split	v%Xj'ur	vwY'3r	Y:- UW:ɜː
 walkman	split	w'Okm%an	w'Okm@n	
@@ -1546,7 +1469,7 @@ what	split	w'Vt	w'Qt	AH:ɒ
 whatever	split	w%Vt'Ev@r	w%Qt'Ev@r	AH:ɒ
 whatsoever	split	w%Vtso'Ev@r	w%Qtso'Ev@r	AH:ɒ
 widespread	split	w'Ydspr'Ed	w'Ydspr%Ed	stress
-wikipedia	split	w'IkIp%id%7	w%IkIp'id7	stress stress
+wikipedia	split	w'Ikyp%id%y@	w%IkIp'idy@	stress stress
 will	split	w'Il	w@l	
 wiltshire	split	w'Ilc%Yr	w'Ilc@r	AY:ə
 winchester	split	w'Inc%Est@r	w'IncIst@r	EH:ɪ
@@ -1599,7 +1522,7 @@ alliedsignal's	several main stresses	'al%Yds'Ign@lz
 alongside	several main stresses	@l'CNs'Yd		U
 amc	several main stresses	'e%Ems'i		
 amd	several main stresses	'e%Emd'i		
-amphitheater	several main stresses	'amfITy'et@r		U
+amphitheater	several main stresses	'amf@Ty'et@r		U
 amphitheaters	several main stresses	'amf@Ty'et@rz		
 amphitheatre	several main stresses	'amf@Ty'et@r		
 amphitheatres	several main stresses	'amf@Ty'et@rz		
@@ -1635,7 +1558,7 @@ attendee	several main stresses	@t'End'i
 attendees	several main stresses	@t'End'iz		
 atx	several main stresses	'et'i'Eks		
 auctioneers	several main stresses	'OkS@n'7rz		
-auditorium	several main stresses	'OdIt'Or7m		GA
+auditorium	several main stresses	'OdIt'Ory@m		GA
 aujourd'hui	several main stresses	'oZOrdw'i		
 aujourd'hui's	several main stresses	'oZOrdw'iz		
 autospa	several main stresses	'Ot'osp@		
@@ -1864,9 +1787,9 @@ emdr	several main stresses	'i'Emd'i'Ar
 ems	several main stresses	'i'Em'Es		U
 endara	several main stresses	'End'Ar@		
 endometrial	no main stress	%Endom%Etry@l	'Endom%Etry@l	
-engineer	several main stresses	'EnJIn'7r		U
-engineering	several main stresses	'EnJIn'7rIN		U
-engineers	several main stresses	'EnJIn'7rz		U
+engineer	several main stresses	'EnJ@n'7r		U
+engineering	several main stresses	'EnJ@n'7rIN		U
+engineers	several main stresses	'EnJ@n'7rz		U
 engineers'	several main stresses	'EnJ@n'7rz		
 enrollee	several main stresses	Enr'ol'i		
 enrollees	several main stresses	Enr'ol'iz		
@@ -1885,7 +1808,7 @@ eurosterling	several main stresses	j'urost'3rlIN
 eurotunnel	several main stresses	j'urot'Vn@l		
 evenhanded	several main stresses	'iv@nh'andId		
 everette	several main stresses	'Ev@r'Et		
-everyday	several main stresses	'EvrId'e		U
+everyday	several main stresses	'Evryd'e		U
 exbroker	several main stresses	'Eksbr'ok@r		
 exbroker's	several main stresses	'Eksbr'ok@rz		
 exbrokers	several main stresses	'Eksbr'ok@rz		
@@ -2009,6 +1932,7 @@ hipolito	several main stresses	'ipol'ito
 hiss	no main stress	hIs	h'Is	GA
 hitherto	several main stresses	h'ID%3rt'u		U
 hiv	several main stresses	'ec'Yv'i		
+hm	weak form left out	h@m	hm	
 hoho	several main stresses	h'oh'o		
 hohos	several main stresses	h'oh'oz		
 hohum	several main stresses	h'oh'Vm		
@@ -2105,11 +2029,11 @@ ledwell	several main stresses	l'Edw'El
 ledwith	several main stresses	l'Edw'IT		
 leggette	several main stresses	l'Eg'Et		
 lemonade	several main stresses	l'Em@n'ed		U
-lenient	no main stress	lin7nt	l'in7nt	GA
+lenient	no main stress	liny@nt	l'iny@nt	GA
 lifelong	several main stresses	l'Yfl'CN		
 lightweight	several main stresses	l'Ytw'et		U
 liner	no main stress	l%Yn@r	l'Yn@r	GA
-ljubliana	several main stresses	lj'ublj'An@		
+ljubliana	several main stresses	lj'ub@lj'An@		
 llc	no main stress	%El%Els%i	'El%Els%i	
 llorens	no main stress	lCrEnz	l'CrEnz	
 longshoremen	several main stresses	l'CNS'OrmIn		
@@ -2234,7 +2158,7 @@ naturalisation	several main stresses	n'ac@r@l@z'eS@n		U
 naturalisation	several main stresses	n'ac@r@lYz'eS@n		GA
 naturalization	several main stresses	n'ac@r@l@z'eS@n		U
 naturalization	several main stresses	n'ac@r@lYz'eS@n		GA
-navigation	several main stresses	n'avIg'eS@n		U
+navigation	several main stresses	n'av@g'eS@n		U
 nba	several main stresses	'Enb%i'e		
 nbc	several main stresses	'Enb%is'i		
 nbc's	several main stresses	'Enb%is'iz		
@@ -2466,10 +2390,10 @@ presplit	several main stresses	pr'ispl'It
 pretax	several main stresses	pr'it'aks		
 priciest	no main stress	pr%YsyIst	pr'YsyIst	
 primenews	several main stresses	pr'Ymn'uz		
-privatisation	several main stresses	pr'YvIt@z'eS@n		U
+privatisation	several main stresses	pr'Yv@t@z'eS@n		U
 privatisations	several main stresses	pr'Yv@t@z'eS@nz		U
 privatisations	several main stresses	pr'Yv@tYz'eS@nz		GA
-privatization	several main stresses	pr'YvIt@z'eS@n		U
+privatization	several main stresses	pr'Yv@t@z'eS@n		U
 privatizations	several main stresses	pr'Yv@t@z'eS@nz		U
 privatizations	several main stresses	pr'Yv@tYz'eS@nz		GA
 procreate	several main stresses	pr'okry'et		
@@ -2653,7 +2577,7 @@ teleport's	several main stresses	t'El@p'Orts
 teleprobe	several main stresses	t'El@pr'ob		
 telequest	several main stresses	t'El@kw'Est		
 telerate	several main stresses	t'El@r'et		
-teletext	several main stresses	t'ElIt'Ekst		U
+teletext	several main stresses	t'El@t'Ekst		U
 televisa	several main stresses	t'El@v'iz@		
 telewest	several main stresses	t'El@w'Est		
 texstyrene	several main stresses	t'Ekst'Yr%in		

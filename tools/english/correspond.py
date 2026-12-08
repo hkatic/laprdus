@@ -177,6 +177,7 @@ class Pair:
         self.us_merged = set()  # American schwa that is one vowel with the vowel before it
         self.gb_sets = {}  # British vowel -> its set
         self.gb_r = set()  # British phone an r stands after
+        self.gb_split = set()  # British unstressed ɪə that is two weak vowels
         self.odd = []  # what is not one sound in two accents
         for k, (i, j) in enumerate(pairs):
             if i is not None and j is not None:
@@ -218,9 +219,17 @@ class Pair:
                     and us[previous[0]][0] in ("IY", "IH")
                     and gb[previous[1]][0] == "ɪə"
                 ):
-                    self.us_sets[raw[previous[0]]] = "7"
-                    self.gb_sets[previous[1]] = "7"
-                    self.us_merged.add(raw[i])
+                    if gb[previous[1]][1]:
+                        # Under the stress the two are one vowel, NEAR
+                        self.us_sets[raw[previous[0]]] = "7"
+                        self.gb_sets[previous[1]] = "7"
+                        self.us_merged.add(raw[i])
+                    else:
+                        # Without it the British ɪə is the two weak vowels the American form
+                        # writes (media, serious, India): "i ... before vowels", Roach 2004 p. 242
+                        self.us_sets[raw[previous[0]]] = "y"
+                        self.us_sets[raw[i]] = "@"
+                        self.gb_split.add(previous[1])
                     self.odd = [note for note in self.odd if note not in ("IY:ɪə", "IH:ɪə")]
                     continue
                 self.odd.append(f"{symbol}:-")

@@ -49,61 +49,87 @@ pub(super) fn read(word: &str) -> Option<String> {
         return None;
     }
     let rules = rules();
-    let mut form = String::new();
-    // Where the sounds of each letter begin in the form
-    let mut starts = Vec::with_capacity(letters.len() + 1);
+    // The sounds of each letter
+    let mut sounds: Vec<&str> = Vec::with_capacity(letters.len());
     let mut key = String::with_capacity(16);
     for i in 0..letters.len() {
-        starts.push(form.len());
-        for (before, after) in LEVELS {
-            key.clear();
-            // The letters before, with # for the start of the word
-            if before > 0 {
-                if i < before {
-                    key.push('#');
-                    key.push_str(&word[..i]);
-                } else {
-                    key.push_str(&word[i - before..i]);
-                }
-            }
-            key.push('|');
-            key.push(letters[i] as char);
-            key.push('|');
-            // The letters after, with # for the end
-            if after > 0 {
-                let rest = &word[i + 1..];
-                if rest.len() < after {
-                    key.push_str(rest);
-                    key.push('#');
-                } else {
-                    key.push_str(&rest[..after]);
-                }
-            }
-            if let Some(sounds) = rules.get(key.as_str()) {
-                form.push_str(sounds);
-                break;
-            }
-        }
+        sounds.push(LEVELS.iter().find_map(|&level| rule(rules, word, i, level, &mut key)).unwrap_or(""));
     }
-    starts.push(form.len());
+    let vowel = |sounds: &str| sounds.bytes().any(dia::is_vowel);
+    let full = |sounds: &str| sounds.bytes().any(|symbol| dia::is_vowel(symbol) && !WEAK.contains(&symbol));
+    let unmarked = |sounds: &str| -> String {
+        sounds.chars().filter(|&c| c != dia::PRIMARY as char && c != dia::SECONDARY as char).collect()
+    };
+    let mut pieces: Vec<String> = sounds.iter().map(|sounds| sounds.to_string()).collect();
     // The ending -ing carries no stress where the word has a vowel before it
     // (the rules stress it where they read every vowel before it as weak)
     let mut ending = false;
+    let mut stem = letters.len();
     for suffix in ["ing", "ings"] {
         if !word.ends_with(suffix) {
             continue;
         }
         let at = letters.len() - suffix.len();
-        if form[..starts[at]].bytes().any(dia::is_vowel) {
-            let unmarked: String = form[starts[at]..starts[at + 1]]
-                .chars()
-                .filter(|&c| c != dia::PRIMARY as char && c != dia::SECONDARY as char)
-                .collect();
-            form.replace_range(starts[at]..starts[at + 1], &unmarked);
+        if pieces[..at].iter().any(|sounds| vowel(sounds)) {
+            pieces[at] = unmarked(&pieces[at]);
             ending = true;
+            stem = at;
         }
     }
+    // A word whose every vowel the rules read as weak has none that can carry
+    // its stress (blorf with the vowel of tailor): its first such letter is
+    // read again by its narrower surroundings, down to the first that give it
+    // a full vowel
+    let marked = pieces.iter().any(|sounds| sounds.bytes().any(|c| c == dia::PRIMARY || c == dia::SECONDARY));
+    if !marked && !pieces[..stem].iter().any(|sounds| full(sounds)) {
+        for (i, piece) in pieces.iter_mut().enumerate().take(stem) {
+            if !piece.bytes().any(|symbol| WEAK.contains(&symbol)) {
+                continue;
+            }
+            let again =
+                LEVELS.iter().find_map(|&level| rule(rules, word, i, level, &mut key).filter(|found| full(found)));
+            if let Some(found) = again {
+                *piece = unmarked(found);
+                break;
+            }
+        }
+    }
+    let form = pieces.concat();
     one_stress(&form, ending)
+}
+
+/// What the rules of one level say of the letter at `i`: the letters before
+/// it with `#` for the start of the word, the letter, the letters after with
+/// `#` for the end.
+fn rule(
+    rules: &HashMap<&'static str, &'static str>,
+    word: &str,
+    i: usize,
+    (before, after): (usize, usize),
+    key: &mut String,
+) -> Option<&'static str> {
+    key.clear();
+    if before > 0 {
+        if i < before {
+            key.push('#');
+            key.push_str(&word[..i]);
+        } else {
+            key.push_str(&word[i - before..i]);
+        }
+    }
+    key.push('|');
+    key.push(word.as_bytes()[i] as char);
+    key.push('|');
+    if after > 0 {
+        let rest = &word[i + 1..];
+        if rest.len() < after {
+            key.push_str(rest);
+            key.push('#');
+        } else {
+            key.push_str(&rest[..after]);
+        }
+    }
+    rules.get(key.as_str()).copied()
 }
 
 /// The form with exactly one main stress: the last of several stays and the
@@ -180,6 +206,11 @@ mod tests {
         // An ending's vowel is not the one chosen
         assert_eq!(one_stress("bl@rfIN", true).as_deref(), Some("bl'@rfIN"));
         assert_eq!(one_stress("sIN", true).as_deref(), Some("s'IN"));
-        {}
+        // No word is stressed on a weak vowel where its letters have a full
+        // one to give
+        for word in ["blorf", "blorfing", "storking"] {
+            let form = read(word).unwrap_or_default();
+            assert!(!form.contains("'@") && !form.contains("'y"), "{word}: {form}");
+        }
     }
 }

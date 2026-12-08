@@ -158,11 +158,29 @@ def read_word(rules, word):
     # The ending -ing carries no stress where the word has a vowel before it
     # (the rules stress it where they read every vowel before it as weak)
     ending = False
+    stem = len(word)
     for suffix in ("ing", "ings"):
         at = len(word) - len(suffix)
         if word.endswith(suffix) and any(c in VOWELS for sounds in out[:at] for c in sounds):
             out[at] = plain(out[at])
-            ending = True
+            ending, stem = True, at
+    # A word whose every vowel the rules read as weak has none that can carry its stress (blorf with
+    # the vowel of tailor): its first such letter is read again by its narrower surroundings, down to
+    # the first that give it a full vowel
+    marked = any(c in (PRIMARY, SECONDARY) for sounds in out for c in sounds)
+    if not marked and not any(c in VOWELS and c not in WEAK for sounds in out[:stem] for c in sounds):
+        for i in range(stem):
+            if not any(c in WEAK for c in out[i]):
+                continue
+            full = None
+            for before, after in LEVELS:
+                found = rules.get(key_of(word, i, before, after))
+                if found is not None and any(c in VOWELS and c not in WEAK for c in found):
+                    full = found
+                    break
+            if full is not None:
+                out[i] = plain(full)
+                break
     return one_stress("".join(out), ending)
 
 

@@ -507,7 +507,15 @@ fn use_after(previous: Option<&str>, word: &str, next: Option<&str>, past_clause
             "level",
             "levels",
         ];
-        return next.filter(|next| of_lead.contains(next)).map(|_| Use::Other);
+        if next.is_some_and(|next| of_lead.contains(&next)) {
+            return Some(Use::Other);
+        }
+        // and what something is made of or likened to, where no noun follows
+        // for lead to describe (made of lead, as heavy as lead; not the role
+        // of lead singer). Not measured on a corpus: provisional
+        let stuff = matches!(previous, Some("of" | "as" | "molten" | "contains" | "contain" | "containing"));
+        let alone = next.is_none_or(|next| function::find(next).is_some());
+        return (stuff && alone).then_some(Use::Other);
     }
     match previous {
         // The first word of a clause before an article or a pronoun is a
@@ -555,7 +563,16 @@ pub(super) fn pronounce_known(
             {
                 Some(Use::Adjective)
             } else {
-                use_after(previous, word, next, past_clause)
+                // After an article a word that has no noun's form is the
+                // adjective before its noun (a live show, a close friend)
+                use_after(previous, word, next, past_clause).map(|wanted| {
+                    if wanted == Use::Noun && !entry.has_use(accent, Use::Noun) && entry.has_use(accent, Use::Adjective)
+                    {
+                        Use::Adjective
+                    } else {
+                        wanted
+                    }
+                })
             }
         } else {
             None

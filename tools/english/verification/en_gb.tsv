@@ -1,0 +1,2094 @@
+# How en-GB says the words of words.tsv, described.tsv and frequent.txt, beside its sources. Written by tools/english/verify.py: do not edit.
+# word	context	expected	actual	source 1	source 2	source 3	variants	status
+car	-	kˈɑː ~ kɑː	ˈkɑː	Britfone agree	Wiktionary agree	-		verified
+hard	-	hˈɑːd ~ hɑːd	ˈhɑːd	Britfone agree	Wiktionary agree	-		verified
+far away	-		ˈfɑːɹ ə.ˈweɪ	-	-	-		predicted
+bath	-	bˈɑːθ	ˈbɑːθ	Britfone agree	Wiktionary (no accent named) differ	-	also bæθ	unresolved
+dance	-	dˈɑːns ~ dɑːns	ˈdɑːns	Britfone agree	Wiktionary agree	-		verified
+can't	-	kˈɑːnt ~ kɑːnt	ˈkɑːnt	Britfone agree	Wiktionary agree	-		verified
+goat	-	gˈəʊt ~ ɡəʊt ~ ɡoːt	ˈɡəʊt	Britfone agree	Wiktionary agree	-		verified
+face	-	fˈeɪs ~ feɪ̯s	ˈfeɪs	Britfone agree	Wiktionary agree	-		verified
+price	-	pɹˈaɪs ~ ˈpɹaɪ̯s	ˈpɹaɪs	Britfone agree	Wiktionary agree	-		verified
+ladder	-	lˈædə ~ ˈlad.ə	ˈla.də	Britfone agree	Wiktionary agree	-		verified
+latter	-	lˈætə	ˈla.tə	Britfone agree	-	-		single
+water	-	wˈɔːtə ~ ˈwɔː.tə ~ ˈwɔː.ʔə ~ ˈwa.tɐ ~ ˈwa.tə	ˈwɔː.tə	Britfone agree	Wiktionary agree	-		verified
+record	They broke the record.	ɹˈɛkɔːd ~ ɹɪkˈɔːd ~ ˈɹɛk.ɔːd	ˈɹɛ.kɔːd	Britfone agree	Wiktionary agree	-		verified
+record	Please record the meeting.	ɹˈɛkɔːd ~ ɹɪkˈɔːd ~ ɹɪˈkɔːd	ɹɪ.ˈkɔːd	Britfone agree	Wiktionary agree	-		verified
+photograph	-	fˈəʊtəgɹˌɑːf ~ ˈfəʊ.təˌɡɹɑːf	ˈfəʊ.tə.ˌɡɹɑːf	Britfone agree	Wiktionary agree	-		verified
+photography	-	fətˈɒgɹəfi ~ fəˈtɒɡ.ɹə.fi	fə.ˈtɒ.ɡɹə.fi	Britfone agree	Wiktionary agree	-		verified
+to	I want to go home.	tə ~ tʊ ~ tˈuː	tə	Britfone agree	-	Roach 2004, p. 244: tʊ, weak	also tʊ	single
+to	Who did you give it to?	tə ~ tʊ ~ tˈuː	ˈtuː	Britfone agree	-	-		single
+can	I can see it.	kən ~ kˈæn ~ kæn ~ kən	kən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+can	Yes, I can.	kən ~ kˈæn ~ kæn ~ kən	ˈkan	Britfone agree	Wiktionary agree	-		verified
+and	bread and butter		ən	Britfone has no such weak form	Wiktionary has no such weak form	Roach 2004, p. 244: ənd ən ænd, agree	also ənd ~ ˈænd ~ ˈænd ~ ˈənd	single
+of	a cup of tea	əv ~ ˈɒv	əv	Britfone agree	Wiktionary has no such weak form	Roach 2004, p. 244: əv, agree	also ɒv	verified
+for	This is for you.	fə ~ fˈɔː ~ fɔː ~ fə	fə	Britfone agree	Wiktionary agree	Wells 2011, strong and weak: fɔː fə, agree		verified
+was	It was late.	wəz ~ wˈɒz ~ wəz ~ wɒz ~ wʌz	wəz	Britfone agree	Wiktionary agree	Roach 2004, p. 244: wəz, agree		verified
+were	They were late.	wə(ɹ) ~ wɜː ~ wɔː ~ wɛr	wə	Britfone has no such weak form	Wiktionary agree	Roach 2004, p. 244: wə, agree	also wˈɜː	verified
+at	Look at this.	ət ~ ˈæt ~ æt ~ ət	əʔ	Britfone agree	Wiktionary (no accent named) agree	Wells 2011, strong and weak; Roach 2004, p. 244: æt ət, agree	ʔ for t before a consonant	verified
+from	I come from London.	ˈfɹɒm ~ ˈfɹəm	fɹəm	Britfone has no such weak form	Wiktionary agree	Wells 2011, strong and weak: frɒm frəm, agree	also fɹˈɒm	verified
+them	I saw them today.	ðəm ~ ðˈɛm ~ ˈðɛm ~ ðəm	ðəm	Britfone agree	Wiktionary (no accent named) agree	Wells 2011, strong and weak: ðem ðəm, agree		verified
+that	I know that it works.	ðət ~ ðˈæt ~ ðət ~ ðæt	ðət	Britfone agree	Wiktionary agree	Roach 2004, p. 244: ðət, agree		verified
+than	It is bigger than mine.	ðən ~ ðˈæn ~ ðæn ~ ðɛn ~ ðən	ðən	Britfone agree	Wiktionary (no accent named) agree	Roach 2004, p. 244: ðən, agree		verified
+as	It is as good as new.	ˈæz ~ əz ~ əz ~ æz ~ ˈæs ~ ˈæz	əz	Britfone agree	Wiktionary agree	Roach 2004, p. 244: əz, agree		verified
+but	small but strong	ˈbʌt ~ bət	bəʔ	Britfone has no such weak form	Wiktionary (no accent named) agree	Roach 2004, p. 244: bət, agree	also bˈɐt; ʔ for t before a consonant	verified
+us	Tell us more.	əs ~ əz ~ ʌs	əs	Britfone has no such weak form	Wiktionary agree	Wells 2011, strong and weak: ʌs əs, agree	also ˈɐs	verified
+are	Where are you?	ə ~ ˈɑː ~ ə ~ ɑː ~ aː ~ ɛə ~ ɛː	ə	Britfone agree	Wiktionary agree	Wells 2011, strong and weak: ɑː ə, agree		verified
+the	the book	ðə ~ ði ~ ðˈiː ~ ðə ~ ði ~ ðiː	ðə	Britfone agree	Wiktionary agree	Roach 2004, p. 244: ðə ði, agree		verified
+the	the apple	ðə ~ ði ~ ðˈiː ~ ðə ~ ði ~ ðiː	ði	Britfone agree	Wiktionary agree	Roach 2004, p. 244: ðə ði, agree		verified
+lead	They lead the way.	lˈiːd ~ lˈɛd ~ ˈliːd	ˈliːd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+lead	The pipe is made of lead.	lˈiːd ~ lˈɛd ~ lɛd	ˈlɛd	Britfone agree	Wiktionary agree	-		verified
+read	I read every day.	ɹˈiːd ~ ɹˈɛd ~ ɹiːd	ˈɹiːd	Britfone agree	Wiktionary agree	-		verified
+read	I read it yesterday.	ɹˈiːd ~ ɹˈɛd ~ ɹɛd	ˈɹɛd	Britfone agree	Wiktionary agree	-		verified
+wind	The wind is cold.	wˈɪnd ~ wˈaɪnd ~ ˈwɪnd	ˈwɪnd	Britfone agree	Wiktionary agree	-		verified
+wind	Wind the clock.	wˈɪnd ~ wˈaɪnd ~ waɪnd	ˈwaɪnd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+live	We live here.	lˈɪv ~ lˈaɪv ~ ˈlɪv	ˈlɪv	Britfone agree	Wiktionary (no accent named) agree	-		verified
+live	It is a live show.	lˈɪv ~ lˈaɪv ~ ˈlaɪ̯v	ˈlaɪv	Britfone agree	Wiktionary (no accent named) agree	-		verified
+tear	A tear ran down her face.	tˈɪə ~ tˈɛə ~ tɪə	ˈtɪə	Britfone agree	Wiktionary agree	-		verified
+tear	Do not tear the page.	tˈɪə ~ tˈɛə ~ tɛə	ˈtɛː	Britfone agree	Wiktionary agree	-		verified
+though	-	ðˈəʊ ~ ðəʊ	ˈðəʊ	Britfone agree	Wiktionary agree	-		verified
+through	-	θɹˈuː ~ θɹuː ~ θɹʌf	ˈθɹuː	Britfone agree	Wiktionary agree	-		verified
+rough	-	ɹˈɐf ~ ɹʌf	ˈɹʌf	Britfone agree	Wiktionary agree	-		verified
+cough	-	kˈɒf ~ kɒf ~ kɔːf	ˈkɒf	Britfone agree	Wiktionary agree	-		verified
+ship	-	ʃˈɪp ~ ˈʃɪp	ˈʃɪp	Britfone agree	Wiktionary (no accent named) agree	-		verified
+sheep	-	ʃˈiːp ~ ˈʃiːp	ˈʃiːp	Britfone agree	Wiktionary (no accent named) agree	-		verified
+bit	-	bˈɪt ~ ˈbɪt	ˈbɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+beat	-	bˈiːt ~ biːt	ˈbiːt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+bed	-	bˈɛd ~ bɛd	ˈbɛd	Britfone agree	Wiktionary agree	-		verified
+bad	-	bˈæd ~ bæd	ˈbad	Britfone agree	Wiktionary agree	-		verified
+cot	-	kˈɒt ~ kɒt	ˈkɒt	Britfone agree	Wiktionary agree	-		verified
+caught	-	kˈɔːt	ˈkɔːt	Britfone agree	-	-		single
+pull	-	pˈʊl ~ pʊl ~ pəl	ˈpʊl	Britfone agree	Wiktionary agree	-		verified
+pool	-	pˈuːl ~ puːl	ˈpuːl	Britfone agree	Wiktionary agree	-		verified
+cat	-	kˈæt ~ ˈkæt	ˈkat	Britfone agree	Wiktionary agree	-		verified
+cut	-	kˈɐt ~ kʌt	ˈkʌt	Britfone agree	Wiktionary agree	Roach 2004, p. 242: ʌ, agree		verified
+hat	-	hˈæt ~ hat	ˈhat	Britfone agree	Wiktionary agree	-		verified
+heart	-	hˈɑːt ~ hɑːt	ˈhɑːt	Britfone agree	Wiktionary agree	-		verified
+luck	-	lˈɐk ~ lʌk	ˈlʌk	Britfone agree	Wiktionary agree	-		verified
+look	-	lˈʊk ~ lʊk	ˈlʊk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+merry	-	mˈɛɹi ~ ˈmɛɹi	ˈmɛ.ɹi	Britfone agree	Wiktionary agree	-		verified
+marry	-	mˈæɹi ~ ˈmæɹi	ˈma.ɹi	Britfone agree	Wiktionary agree	-		verified
+pour	-	pˈɔː ~ pɔː	ˈpɔː	Britfone agree	Wiktionary agree	-		verified
+poor	-	pˈɔː ~ pˈʊə	ˈpɔː	Britfone agree	Wiktionary differ	Roach 2004, p. 242: ʊə, differ	also pʉːɹ ~ puːɐ ~ ʊə	unresolved
+paw	-	pˈɔː ~ pɔː(ɹ)	ˈpɔː	Britfone agree	Wiktionary agree	Roach 2004, p. 242: ɔː, agree		verified
+tune	-	tjˈuːn ~ tjuːn ~ tʃuːn	ˈtjuːn	Britfone agree	Wiktionary agree	-		verified
+new	-	njˈuː ~ njuː	ˈnjuː	Britfone agree	Wiktionary agree	-		verified
+tomato	-	təmˈɑːtˌəʊ ~ təˈmɑː.təʊ	tə.ˈmɑː.ˌtəʊ	Britfone agree	Wiktionary agree	-		verified
+schedule	-	ʃˈɛdʒuːl ~ skˈɛdʒuːl ~ ˈʃɛd͡ʒuːl ~ ˈskɛd͡ʒ.uːl ~ ˈʃɛdj.uːl ~ ˈskɛdj.uːl	ˈʃɛ.dʒuːl	Britfone agree	Wiktionary agree	-		verified
+garage	-	gˈæɹɑːʒ ~ gˈæɹɪdʒ ~ ˈɡæ.ɹɪdʒ ~ ˈɡæ.ɹɑːʒ ~ ˈɡæ.ɹɑːdʒ ~ ɡ(ə)ˈɹɑ(d)ʒ	ˈɡa.ɹɑːʒ	Britfone agree	Wiktionary agree	-		verified
+privacy	-	pɹˈaɪvəsi ~ pɹˈɪvəsi ~ ˈpɹɪv.ə.si ~ ˈpɹaɪ.və.si	ˈpɹaɪ.və.si	Britfone agree	Wiktionary agree	-		verified
+vitamin	-	vˈɪtəmɪn ~ ˈvɪt.ə.mɪn	ˈvɪ.tə.mɪn	Britfone agree	Wiktionary agree	-		verified
+laboratory	-	ləbˈɒɹətəɹi ~ ləˈbɒɹət(ə)ɹi	lə.ˈbɒ.ɹə.tə.ɹi	Britfone agree	Wiktionary agree	-		verified
+advertisement	-	ədvˈɜːtɪsmənt ~ ədvˈɜːtɪzmənt ~ ədˈvɜːtɪsmənt ~ ˈædvəˌtaɪzmənt	əd.ˈvɜː.tɪ.smənt	Britfone agree	Wiktionary agree	-		verified
+london	-	lˈɐndən ~ ˈlʌn.dən	ˈlʌn.dən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+sydney	-	sˈɪdni	ˈsɪd.ni	Britfone agree	-	-		single
+melbourne	-	mˈɛlbən ~ ˈmɛl.bən ~ ˈmɛl.bɔːn	ˈmɛl.bən	Britfone agree	Wiktionary agree	-		verified
+chicago	-	ʃɪkˈɑːgəʊ ~ ʃɪˈkɑː.ɡəʊ	ʃɪ.ˈkɑː.ɡəʊ	Britfone agree	Wiktionary agree	-		verified
+michael	-	mˈaɪkəl ~ ˈmaɪkəl	ˈmaɪ.kl̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+sarah	-	sˈɛəɹə ~ ˈsɛː.ɹə	ˈsɛː.ɹə	Britfone agree	Wiktionary agree	-		verified
+blorfing	-		ˈblɔː.fɪŋ	-	-	-		predicted
+zentrify	-		zn̩.tɹə.ˈfaɪ	-	-	-		predicted
+bet	-	bˈɛt ~ bɛt	ˈbɛt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+bat	-	bˈæt ~ bæt	ˈbat	Britfone agree	Wiktionary agree	-		verified
+foot	-	fˈʊt ~ fʊt	ˈfʊt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+hut	-	hˈɐt ~ hʌt	ˈhʌt	Britfone agree	Wiktionary agree	-		verified
+hot	-	hˈɒt ~ hɒt	ˈhɒt	Britfone agree	Wiktionary agree	-		verified
+bait	-	bˈeɪt ~ beɪt	ˈbeɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+bite	-	bˈaɪt ~ baɪt	ˈbaɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+hurt	-	hˈɜːt ~ hɜːt ~ høːt ~ hʌɾt	ˈhɜːt	Britfone agree	Wiktionary agree	-		verified
+boot	-	bˈuːt ~ buːt	ˈbuːt	Britfone agree	Wiktionary agree	-		verified
+boat	-	bˈəʊt ~ bəʊ̯t	ˈbəʊt	Britfone agree	Wiktionary agree	-		verified
+bought	-	bˈɔːt ~ ˈbɔːt	ˈbɔːt	Britfone agree	Wiktionary agree	-		verified
+bout	-	bˈaʊt ~ ˈbaʊt	ˈbaʊt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+pit	-	pˈɪt ~ pɪt	ˈpɪt	Britfone agree	Wiktionary agree	Roach 2004, p. 242: ɪ, agree		verified
+pet	-	pˈɛt ~ pɛt	ˈpɛt	Britfone agree	Wiktionary (no accent named) agree	Roach 2004, p. 242: e, agree		verified
+pat	-	pˈæt ~ pæt	ˈpat	Britfone agree	Wiktionary (no accent named) agree	Roach 2004, p. 242: æ, agree		verified
+pot	-	pˈɒt ~ pɒt	ˈpɒt	Britfone agree	Wiktionary agree	Roach 2004, p. 242: ɒ, agree		verified
+put	-	pˈʊt ~ pʊt ~ pʌt	ˈpʊt	Britfone agree	Wiktionary agree	Roach 2004, p. 242: ʊ, agree		verified
+key	-	kˈiː ~ kiː	ˈkiː	Britfone agree	Wiktionary agree	Roach 2004, p. 242: iː, agree		verified
+half	-	hˈɑːf ~ ˈhɑːf	ˈhɑːf	Britfone agree	Wiktionary agree	Roach 2004, p. 242: ɑː, agree		verified
+coo	-	kuː	ˈkuː	-	Wiktionary agree	Roach 2004, p. 242: uː, agree		verified
+cur	-	kɜː	ˈkɜː	-	Wiktionary agree	Roach 2004, p. 242: ɜː, agree		verified
+bay	-	bˈeɪ ~ ˈbeɪ̯	ˈbeɪ	Britfone agree	Wiktionary agree	Roach 2004, p. 242: eɪ, agree		verified
+buy	-	bˈaɪ ~ baɪ	ˈbaɪ	Britfone agree	Wiktionary (no accent named) agree	Roach 2004, p. 242: aɪ, agree		verified
+boy	-	bˈɔɪ ~ bɔɪ	ˈbɔɪ	Britfone agree	Wiktionary agree	Roach 2004, p. 242: ɔɪ, agree		verified
+go	-	gˈəʊ ~ ɡəʊ ~ ɡə ~ ɡu ~ ɡæn ~ ɡo ~ ɡoː	ˈɡəʊ	Britfone agree	Wiktionary agree	Roach 2004, p. 242: əʊ, agree		verified
+cow	-	kˈaʊ	ˈkaʊ	Britfone agree	-	Roach 2004, p. 242: aʊ, agree		verified
+peer	-	pˈɪə ~ pɪə ~ pɪə̯ ~ piː.ə	ˈpɪə	Britfone agree	Wiktionary agree	Roach 2004, p. 242: ɪə, agree		verified
+pear	-	pˈɛə ~ pɛə	ˈpɛː	Britfone agree	Wiktionary agree	Roach 2004, p. 242: eə, agree		verified
+bead	-	bˈiːd ~ ˈbiːd	ˈbiːd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+bid	-	bˈɪd ~ bɪd	ˈbɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+bud	-	bˈɐd ~ bʌd	ˈbʌd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+pod	-	pˈɒd ~ ˈpɒd	ˈpɒd	Britfone agree	Wiktionary agree	-		verified
+board	-	bˈɔːd	ˈbɔːd	Britfone agree	-	-		single
+good	-	gˈʊd ~ ɡʊd	ˈɡʊd	Britfone agree	Wiktionary agree	-		verified
+booed	-	buːd	ˈbuːd	-	Wiktionary (no accent named) agree	-		single
+bird	-	bˈɜːd ~ ˈbɜːd ~ ˈbɐːd	ˈbɜːd	Britfone agree	Wiktionary agree	-		verified
+bayed	-	beɪd	ˈbeɪd	-	Wiktionary (no accent named) agree	-		single
+bide	-	bˈaɪd ~ baɪd	ˈbaɪd	Britfone agree	Wiktionary agree	-		verified
+bowed	-	baʊd ~ bəʊd	ˈbaʊd	-	Wiktionary (no accent named) agree	-		single
+loud	-	lˈaʊd ~ ˈlaʊ̯d	ˈlaʊd	Britfone agree	Wiktionary agree	-		verified
+bode	-	bˈəʊd ~ bəʊd	ˈbəʊd	Britfone agree	Wiktionary agree	-		verified
+boyd	-	bɔɪd	ˈbɔɪd	-	Wiktionary (no accent named) agree	-		single
+beard	-	bˈɪəd ~ bɪəd	ˈbɪəd	Britfone agree	Wiktionary agree	-		verified
+bared	-	bɛə(ɹ)d	ˈbɛːd	-	Wiktionary (no accent named) agree	-		single
+cared	-	kˈɛəd ~ kɛəd	ˈkɛːd	Britfone agree	Wiktionary agree	-		verified
+the	-	ðə ~ ði ~ ðˈiː ~ ðə ~ ði ~ ðiː	ˈðiː	Britfone agree	Wiktionary agree	-		verified
+to	-	tə ~ tʊ ~ tˈuː	ˈtuː	Britfone agree	-	-		single
+and	-	ənd ~ ˈænd ~ ˈænd ~ ˈənd	ˈand	Britfone agree	Wiktionary agree	-		verified
+of	-	əv ~ ˈɒv ~ ɒv	ˈɒv	Britfone agree	Wiktionary agree	-		verified
+a	-	ə ~ ˈeɪ ~ eɪ ~ æ ~ ɑː ~ ə ~ ʌ ~ ɑ ~ ɔ ~ ˈʌ	ˈeɪ	Britfone agree	Wiktionary agree	-		verified
+in	-	ɪn ~ ˈɪn ~ ən ~ ɪn	ˈɪn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+i	-	ˈaɪ ~ ə ~ aɪ ~ ɪ ~ i ~ iː	ˈaɪ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+is	-	ɪz ~ ˈɪz ~ ɪz	ˈɪz	Britfone agree	Wiktionary agree	-		verified
+for	-	fə ~ fˈɔː ~ fɔː ~ fə	ˈfɔː	Britfone agree	Wiktionary agree	-		verified
+that	-	ðət ~ ðˈæt ~ ðət ~ ðæt	ˈðat	Britfone agree	Wiktionary agree	-		verified
+you	-	jə ~ jʊ ~ jˈuː ~ ju ~ jɪ ~ jə ~ juː ~ (j)iː ~ jʉ	ˈjuː	Britfone agree	Wiktionary agree	-		verified
+it	-	ɪt ~ ˈɪt ~ ɪt	ˈɪt	Britfone agree	Wiktionary agree	-		verified
+on	-	ˈɒn ~ ɒn	ˈɒn	Britfone agree	Wiktionary agree	-		verified
+with	-	wɪð ~ wɪθ ~ wˈɪð ~ wˈɪθ ~ wɪð	ˈwɪð	Britfone agree	Wiktionary agree	-		verified
+this	-	ðɪs ~ ðˈɪs ~ ðɪs	ˈðɪs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+was	-	wəz ~ wˈɒz ~ wəz ~ wɒz ~ wʌz	ˈwɒz	Britfone agree	Wiktionary agree	-		verified
+be	-	bɪ ~ bˈiː ~ ˈbiː ~ bi ~ bə ~ bɪ ~ beɪ	ˈbiː	Britfone agree	Wiktionary (no accent named) agree	-		verified
+as	-	ˈæz ~ əz ~ əz ~ æz ~ ˈæs ~ ˈæz	ˈaz	Britfone agree	Wiktionary agree	-		verified
+are	-	ə ~ ˈɑː ~ ə ~ ɑː ~ aː ~ ɛə ~ ɛː	ˈɑː	Britfone agree	Wiktionary agree	-		verified
+have	-	həv ~ hˈæv ~ ˈhæv ~ ˈ(h)əv	ˈhav	Britfone agree	Wiktionary agree	-		verified
+at	-	ət ~ ˈæt ~ æt ~ ət	ˈat	Britfone agree	Wiktionary (no accent named) agree	-		verified
+he	-	hˈiː ~ ˈhiː ~ (h)i ~ (h)ɪ ~ heɪ	ˈhiː	Britfone agree	Wiktionary (no accent named) agree	-		verified
+not	-	nˈɒt ~ nɒt	ˈnɒt	Britfone agree	Wiktionary agree	-		verified
+by	-	bˈaɪ ~ baɪ	ˈbaɪ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+but	-	bˈɐt ~ ˈbʌt ~ bət	ˈbʌt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+from	-	fɹˈɒm ~ ˈfɹɒm ~ ˈfɹəm	ˈfɹɒm	Britfone agree	Wiktionary agree	-		verified
+my	-	mˈaɪ ~ maɪ ~ mə ~ mɪ ~ mi	ˈmaɪ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+or	-	ɔː ~ ˈɔː ~ ə(ɹ) ~ ɔː(ɹ)	ˈɔː	Britfone agree	Wiktionary agree	-		verified
+we	-	wˈiː ~ wiː ~ wə	ˈwiː	Britfone agree	Wiktionary agree	-		verified
+an	-	ən ~ ˈæn ~ ˈæn ~ ən	ˈan	Britfone agree	Wiktionary (no accent named) agree	-		verified
+your	-	jə ~ jˈʊə ~ jˈɔː	ˈjɔː	Britfone agree	Wiktionary differ	-	also jə(ɹ)	unresolved
+all	-	ˈɔːl ~ ɔːl ~ aːl ~ aː ~ ɔl	ˈɔːl	Britfone agree	Wiktionary agree	-		verified
+so	-	sˈəʊ ~ səʊ ~ sə	ˈsəʊ	Britfone agree	Wiktionary agree	-		verified
+his	-	hɪz ~ hˈɪz ~ ɪz ~ hɪz	ˈhɪz	Britfone agree	Wiktionary agree	-		verified
+they	-	ðˈeɪ ~ ˈðeɪ̯	ˈðeɪ	Britfone agree	Wiktionary agree	-		verified
+me	-	mˈiː ~ miː	ˈmiː	Britfone agree	Wiktionary agree	-		verified
+if	-	ɪf ~ ˈɪf ~ ɪf ~ ɪv	ˈɪf	Britfone agree	Wiktionary (no accent named) agree	-		verified
+one	-	wˈɐn ~ wʌn	ˈwʌn	Britfone agree	Wiktionary agree	-		verified
+can	-	kən ~ kˈæn ~ kæn ~ kən	ˈkan	Britfone agree	Wiktionary agree	-		verified
+will	-	wəl ~ wˈɪl ~ wɪl	ˈwɪl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+just	-	dʒəst ~ dʒˈɐst ~ d͡ʒʌst ~ d͡ʒəs(t)	ˈdʒʌst	Britfone agree	Wiktionary agree	-		verified
+like	-	lˈaɪk ~ laɪ̯k	ˈlaɪk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+about	-	əbˈaʊt ~ əˈbaʊ̯t	ə.ˈbaʊt	Britfone agree	Wiktionary agree	-		verified
+up	-	ˈɐp ~ ʌp	ˈʌp	Britfone agree	Wiktionary agree	-		verified
+out	-	ˈaʊt	ˈaʊt	Britfone agree	Wiktionary differ	-	also ˈäʊ̯t ~ ˈuːt ~ ˈʌʉt	unresolved
+what	-	wˈɒt ~ wɒt ~ ʍɒt	ˈwɒt	Britfone agree	Wiktionary agree	-		verified
+has	-	həz ~ hˈæz ~ hæz ~ həz ~ əz	ˈhaz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+when	-	wˈɛn ~ ʍɛn ~ w̥ɛn ~ ʍɪn	ˈwɛn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+more	-	mˈɔː	ˈmɔː	Britfone agree	Wiktionary (no accent named) differ	-	also ˈmɔː.ɹeɪ	unresolved
+do	-	dˈuː ~ də ~ dʊ ~ duː ~ dəʊ	ˈduː	Britfone agree	Wiktionary (no accent named) agree	-		verified
+no	-	nˈəʊ ~ nəʊ ~ no ~ noː ~ niː ~ næ ~ nɜː ~ nɑː	ˈnəʊ	Britfone agree	Wiktionary agree	-		verified
+were	-	wˈɜː ~ wə(ɹ) ~ wɜː ~ wɔː ~ wɛr	ˈwɜː	Britfone agree	Wiktionary agree	-		verified
+who	-	hˈuː ~ huː	ˈhuː	Britfone agree	Wiktionary agree	-		verified
+had	-	həd ~ hˈæd ~ hæd ~ həd ~ əd	ˈhad	Britfone agree	Wiktionary (no accent named) agree	-		verified
+it's	-	ɪts	ˈɪts	-	Wiktionary (no accent named) agree	-		single
+their	-	ðˈɛə ~ ðɛə ~ ðeɹ	ˈðɛː	Britfone agree	Wiktionary agree	-		verified
+there	-	ðˈɛə ~ ðə(ɹ) ~ ðɛə(ɹ) ~ ðɛː(ɹ) ~ ðɛː ~ ðɐ ~ ðeɹ	ˈðɛː	Britfone agree	Wiktionary agree	-		verified
+her	-	hɜː ~ hˈɜː ~ hɜː ~ ɜː ~ hə ~ ə ~ hɔː ~ æ ~ ɐ ~ hɛr ~ hər ~ ər	ˈhɜː	Britfone agree	Wiktionary agree	-		verified
+which	-	wˈɪtʃ ~ wɪt͡ʃ ~ ʍɪt͡ʃ	ˈwɪtʃ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+time	-	tˈaɪm ~ taɪm	ˈtaɪm	Britfone agree	Wiktionary agree	-		verified
+get	-	gˈɛt ~ ɡɛt	ˈɡɛt	Britfone agree	Wiktionary agree	-		verified
+been	-	bɪn ~ bˈiːn ~ bˈɪn ~ bɪn ~ biːn ~ bɛn	ˈbiːn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+would	-	wˈʊd ~ wəd ~ əd ~ wʊd	ˈwʊd	Britfone agree	Wiktionary agree	-		verified
+she	-	ʃˈiː ~ ʃiː	ˈʃiː	Britfone agree	Wiktionary agree	-		verified
+people	-	pˈiːpəl ~ ˈpiː.pəl	ˈpiː.pl̩	Britfone agree	Wiktionary agree	-		verified
+how	-	hˈaʊ ~ haʊ ~ huː	ˈhaʊ	Britfone agree	Wiktionary agree	-		verified
+don't	-	dˈəʊnt ~ dəʊnt ~ dʌnt	ˈdəʊnt	Britfone agree	Wiktionary agree	-		verified
+some	-	sˈɐm ~ sʌm	ˈsʌm	Britfone agree	Wiktionary agree	-		verified
+also	-	ˈɔːlsəʊ ~ ˈɔːl.səʊ	ˈɔːl.səʊ	Britfone agree	Wiktionary agree	-		verified
+them	-	ðəm ~ ðˈɛm ~ ˈðɛm ~ ðəm	ˈðɛm	Britfone agree	Wiktionary (no accent named) agree	-		verified
+now	-	nˈaʊ ~ naʊ	ˈnaʊ	Britfone agree	Wiktionary agree	-		verified
+other	-	ˈɐðə ~ ˈʌðə ~ ʊðə ~ ˈʌðəɹ	ˈʌ.ðə	Britfone agree	Wiktionary agree	-		verified
+i'm	-	aɪm ~ aːm ~ əm ~ ʌm	ˈaɪm	-	Wiktionary agree	-		single
+its	-	ɪts ~ ˈɪts ~ ɪts	ˈɪts	Britfone agree	Wiktionary (no accent named) agree	-		verified
+our	-		ˈaʊ	Britfone differ	Wiktionary differ	-	also ˈaʊə ~ ˈaʊə(ɹ) ~ ɑː(ɹ) ~ ˈwɔː ~ wɐ ~ wə	unresolved
+than	-	ðən ~ ðˈæn ~ ðæn ~ ðɛn ~ ðən	ˈðan	Britfone agree	Wiktionary (no accent named) agree	-		verified
+only	-	ˈəʊnli ~ ˈoʊn.li ~ ˈəʊn.li ~ ˈəʊn.i	ˈəʊn.li	Britfone agree	Wiktionary agree	-		verified
+after	-	ˈɑːftə ~ ˈɑːftə	ˈɑːf.tə	Britfone agree	Wiktionary agree	-		verified
+first	-	fˈɜːst ~ fɜːst ~ fɔːst ~ fɪrst ~ fʌrst ~ føːst	ˈfɜːst	Britfone agree	Wiktionary agree	-		verified
+him	-	ɪm ~ hˈɪm ~ ˈhɪm ~ əm	ˈhɪm	Britfone agree	Wiktionary agree	-		verified
+into	-	ɪntə ~ ɪntˈuː ~ ˈɪntuː ~ ˈɪn.tuː ~ ˈɪn.tiː	ˈɪn.tuː	Britfone agree	Wiktionary agree	-		verified
+know	-	nˈəʊ ~ nəʊ ~ no ~ nou ~ naː	ˈnəʊ	Britfone agree	Wiktionary agree	-		verified
+see	-	sˈiː ~ siː	ˈsiː	Britfone agree	Wiktionary agree	-		verified
+two	-	tˈuː ~ tu	ˈtuː	Britfone agree	Wiktionary agree	-		verified
+make	-	mˈeɪk ~ meɪk	ˈmeɪk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+over	-	ˈəʊvə ~ ˈəʊ̯.və ~ ˈaʊæː ~ ˈoː.və	ˈəʊ.və	Britfone agree	Wiktionary agree	-		verified
+think	-	θˈɪŋk ~ ˈθɪŋk	ˈθɪŋk	Britfone agree	Wiktionary agree	-		verified
+any	-	ˈɛni ~ ɛni	ˈɛ.ni	Britfone agree	Wiktionary agree	-		verified
+then	-	ðˈɛn ~ ðɛn	ˈðɛn	Britfone agree	Wiktionary agree	-		verified
+could	-	kˈʊd ~ kəd ~ kʊd	ˈkʊd	Britfone agree	Wiktionary agree	-		verified
+back	-	bˈæk ~ bæk	ˈbak	Britfone agree	Wiktionary agree	-		verified
+these	-	ðˈiːz ~ ðiːz	ˈðiːz	Britfone agree	Wiktionary agree	-		verified
+us	-	ˈɐs ~ əs ~ əz ~ ʌs	ˈʌs	Britfone agree	Wiktionary agree	-		verified
+want	-	wˈɒnt ~ wɒnt	ˈwɒnt	Britfone agree	Wiktionary agree	-		verified
+because	-	bɪkˈɒz ~ bɪkˈəz ~ bɪkəz ~ bɪˈkɒz ~ bɪˈkʌz ~ bɪˈkɔːs	bɪ.ˈkɒz	Britfone agree	Wiktionary agree	-		verified
+well	-	wˈɛl ~ ˈwɛl ~ ˈwɛʊ̯ ~ ˈwəl ~ ˈweɪ	ˈwɛl	Britfone agree	Wiktionary agree	-		verified
+said	-	sˈɛd ~ sɛd	ˈsɛd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+way	-	wˈeɪ ~ weɪ	ˈweɪ	Britfone agree	Wiktionary agree	-		verified
+most	-	mˈəʊst ~ ˈməʊst	ˈməʊst	Britfone agree	Wiktionary agree	-		verified
+much	-	mˈɐtʃ ~ mʌt͡ʃ	ˈmʌtʃ	Britfone agree	Wiktionary agree	-		verified
+very	-	vˈɛɹi ~ ˈvɛɹi	ˈvɛ.ɹi	Britfone agree	Wiktionary agree	-		verified
+where	-	wˈɛə ~ ˈʍɛə	ˈwɛː	Britfone agree	Wiktionary agree	-		verified
+even	-	ˈiːvən ~ ˈiːvən	ˈiː.vən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+should	-	ʃˈʊd ~ ʃəd ~ ʃʊd	ˈʃʊd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+may	-	mˈeɪ ~ meɪ	ˈmeɪ	Britfone agree	Wiktionary agree	-		verified
+here	-	hˈɪə ~ hɪə̯	ˈhɪə	Britfone agree	Wiktionary agree	-		verified
+need	-	nˈiːd ~ niːd	ˈniːd	Britfone agree	Wiktionary agree	-		verified
+really	-	ɹˈɪəli ~ ˈɹɪə.li	ˈɹɪə.li	Britfone agree	Wiktionary agree	-		verified
+did	-	dɪd ~ dˈɪd ~ dɪd	ˈdɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+right	-	ɹˈaɪt ~ ɹaɪt ~ ɹiːt ~ ɾʌɪt ~ ɾaɪt	ˈɹaɪt	Britfone agree	Wiktionary agree	-		verified
+work	-	wˈɜːk ~ wɜː(ɹ)k ~ wɜːk	ˈwɜːk	Britfone agree	Wiktionary agree	-		verified
+year	-	jˈɪə ~ jˈɜː ~ jɪə	ˈjɪə	Britfone agree	Wiktionary agree	-		verified
+years	-	jˈɪəz ~ jˈɜːz ~ jɪəz	ˈjɪəz	Britfone agree	Wiktionary agree	-		verified
+being	-	bˈiːɪŋ ~ ˈbiː.ɪŋ ~ ˈbiːŋ	ˈbiː.ɪŋ	Britfone agree	Wiktionary agree	-		verified
+day	-	dˈeɪ ~ deɪ̯	ˈdeɪ	Britfone agree	Wiktionary agree	-		verified
+too	-	tˈuː ~ tuː	ˈtuː	Britfone agree	Wiktionary agree	-		verified
+going	-	gˈəʊɪŋ ~ ˈɡəʊ.ɪŋ ~ ˈɡuː.ɪŋ ~ ˈɡæn.ɪn	ˈɡəʊ.ɪŋ	Britfone agree	Wiktionary agree	-		verified
+before	-	bɪfˈɔː ~ bɪˈfɔː	bɪ.ˈfɔː	Britfone agree	Wiktionary agree	-		verified
+off	-	ˈɒf ~ ɒf	ˈɒf	Britfone agree	Wiktionary agree	-		verified
+why	-	wˈaɪ ~ ʍaɪ̯	ˈwaɪ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+made	-	mˈeɪd ~ meɪd	ˈmeɪd	Britfone agree	Wiktionary agree	-		verified
+still	-	stˈɪl ~ ˈstɪl	ˈstɪl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+take	-	tˈeɪk ~ ˈteɪ̯k	ˈteɪk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+got	-	gˈɒt ~ ɡɒt	ˈɡɒt	Britfone agree	Wiktionary agree	-		verified
+many	-	mˈɛni ~ ˈmɛni	ˈmɛ.ni	Britfone agree	Wiktionary agree	-		verified
+never	-	nˈɛvə ~ ˈnɛv.ə	ˈnɛ.və	Britfone agree	Wiktionary agree	-		verified
+those	-	ðˈəʊz ~ ðəʊz	ˈðəʊz	Britfone agree	Wiktionary agree	-		verified
+life	-	lˈaɪf ~ ˈlaɪ̯f	ˈlaɪf	Britfone agree	Wiktionary (no accent named) agree	-		verified
+say	-	sˈeɪ ~ seɪ	ˈseɪ	Britfone agree	Wiktionary agree	-		verified
+world	-	wˈɜːld ~ wɜːld	ˈwɜːld	Britfone agree	Wiktionary agree	-		verified
+down	-	dˈaʊn ~ daʊ̯n	ˈdaʊn	Britfone agree	Wiktionary agree	-		verified
+great	-	gɹˈeɪt ~ ˈɡɹeɪt ~ ˈɡɹɛt	ˈɡɹeɪt	Britfone agree	Wiktionary agree	-		verified
+you're	-	jʊə(ɹ) ~ juːə(ɹ) ~ jə(ɹ)	ˈjʊə	-	Wiktionary agree	-		single
+last	-	lˈɑːst ~ lɑːst	ˈlɑːst	Britfone agree	Wiktionary agree	-		verified
+that's	-	ðəts ~ ðæts	ˈðats	-	Wiktionary (no accent named) agree	-		single
+while	-	wˈaɪl ~ ʍaɪl ~ waɪl	ˈwaɪl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+best	-	bˈɛst ~ bɛst	ˈbɛst	Britfone agree	Wiktionary agree	-		verified
+such	-	sˈɐtʃ ~ sʌt͡ʃ	ˈsʌtʃ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+love	-	lˈɐv ~ lʌv	ˈlʌv	Britfone agree	Wiktionary agree	-		verified
+man	-	mˈæn ~ ˈmæn	ˈman	Britfone agree	Wiktionary agree	-		verified
+home	-	hˈəʊm ~ həʊm	ˈhəʊm	Britfone agree	Wiktionary agree	-		verified
+long	-	lˈɒŋ ~ lɒŋ ~ lɔːŋ ~ lʊŋɡ ~ laŋ	ˈlɒŋ	Britfone agree	Wiktionary agree	-		verified
+something	-	sˈɐmθɪŋ ~ ˈsʌm.θɪŋ	ˈsʌm.θɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+use	-	jˈuːs ~ jˈuːz ~ juːs ~ juːz	ˈjuːz	Britfone agree	Wiktionary agree	-		verified
+same	-	sˈeɪm ~ seɪm	ˈseɪm	Britfone agree	Wiktionary agree	-		verified
+used	-	jˈuːzd ~ juːzd ~ juːst	ˈjuːzd	Britfone agree	Wiktionary agree	-		verified
+both	-	bˈəʊθ ~ boʊθ ~ bəʊθ	ˈbəʊθ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+every	-	ˈɛvɹi ~ ˈɛvəɹi ~ ˈɛv.(ə.)ɹi	ˈɛv.ɹi	Britfone agree	Wiktionary agree	-		verified
+am	-	ˈæm ~ əm ~ æm	ˈam	Britfone agree	Wiktionary agree	-		verified
+come	-	kˈɐm ~ kʌm	ˈkʌm	Britfone agree	Wiktionary agree	-		verified
+part	-	pˈɑːt ~ pɑːt	ˈpɑːt	Britfone agree	Wiktionary agree	-		verified
+state	-	stˈeɪt ~ steɪt	ˈsteɪt	Britfone agree	Wiktionary agree	-		verified
+three	-	θɹˈiː ~ θɹiː ~ fɹiː	ˈθɹiː	Britfone agree	Wiktionary agree	-		verified
+around	-	əɹˈaʊnd ~ əˈɹaʊnd	ə.ˈɹaʊnd	Britfone agree	Wiktionary agree	-		verified
+between	-	bɪtwˈiːn ~ bɪˈtwiːn	bɪ.ˈtwiːn	Britfone agree	Wiktionary agree	-		verified
+always	-	ˈɔːlwɪz ~ ˈɔːlwˌeɪz ~ ˈɔːl.weɪz ~ ˈɔː.weɪz ~ ˈɔːl.wɪz ~ ˈaː.wɪz	ˈɔːl.wɪz	Britfone agree	Wiktionary agree	-		verified
+better	-	bˈɛtə	ˈbɛ.tə	Britfone agree	-	-		single
+find	-	fˈaɪnd ~ ˈfaɪ̯nd	ˈfaɪnd	Britfone agree	Wiktionary agree	-		verified
+help	-	hˈɛlp ~ hɛlp	ˈhɛlp	Britfone agree	Wiktionary agree	-		verified
+high	-	hˈaɪ ~ haɪ	ˈhaɪ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+little	-	lˈɪtəl ~ ˈlɪ.tl̩	ˈlɪ.tl̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+old	-	ˈəʊld ~ əʊld	ˈəʊld	Britfone agree	Wiktionary agree	-		verified
+since	-	sˈɪns ~ sɪn(t)s	ˈsɪns	Britfone agree	Wiktionary (no accent named) agree	-		verified
+another	-	ənˈɐðə ~ əˈnʌð.ə(ɹ) ~ ænˈʌð.ə(ɹ)	ə.ˈnʌ.ðə	Britfone agree	Wiktionary agree	-		verified
+does	-	dəz ~ dˈɐz ~ dˈəʊz ~ dəz ~ dʌz ~ dəʊz	ˈdʌz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+own	-	ˈəʊn ~ əʊn	ˈəʊn	Britfone agree	Wiktionary agree	-		verified
+things	-	θˈɪŋz ~ ˈθɪŋz	ˈθɪŋz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+under	-	ˈɐndə ~ ˈʌndə ~ ˈʊndə ~ ˈʊndɐ ~ ˈʌndəɾ	ˈʌn.də	Britfone agree	Wiktionary agree	-		verified
+during	-	djˈʊəɹɪŋ ~ ˈdjʊə.ɹɪŋ ~ ˈd͡ʒʊə.ɹɪŋ	ˈdjʊə.ɹɪŋ	Britfone agree	Wiktionary agree	-		verified
+game	-	gˈeɪm ~ ɡeɪm	ˈɡeɪm	Britfone agree	Wiktionary (no accent named) agree	-		verified
+i've	-	aɪv ~ əv	ˈaɪv	-	Wiktionary (no accent named) agree	-		single
+thing	-	θˈɪŋ ~ θɪŋ ~ fɪŋ	ˈθɪŋ	Britfone agree	Wiktionary agree	-		verified
+give	-	gˈɪv ~ ˈɡɪv	ˈɡɪv	Britfone agree	Wiktionary (no accent named) agree	-		verified
+house	-	hˈaʊs ~ haʊ̯s ~ haʊz ~ haʊs	ˈhaʊs	Britfone agree	Wiktionary agree	-		verified
+place	-	plˈeɪs ~ ˈpleɪ̯s	ˈpleɪs	Britfone agree	Wiktionary agree	-		verified
+school	-	skˈuːl ~ skuːl	ˈskuːl	Britfone agree	Wiktionary agree	-		verified
+again	-	əgˈɛn ~ əgˈeɪn ~ əˈɡɛn ~ əˈɡeɪn	ə.ˈɡɛn	Britfone agree	Wiktionary agree	-		verified
+next	-	nˈɛkst ~ nɛkst	ˈnɛkst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+each	-	ˈiːtʃ ~ iːt͡ʃ	ˈiːtʃ	Britfone agree	Wiktionary agree	-		verified
+mr	-		ˈmɪ.stə	-	-	-		predicted
+without	-	wɪðˈaʊt ~ wɪθˈaʊt ~ wɪðˈaʊt ~ wɪθˈaʊt	wɪ.ˈðaʊt	Britfone agree	Wiktionary agree	-		verified
+against	-	əgˈɛnst ~ əgˈeɪnst ~ əˈɡɛnst	ə.ˈɡɛnst	Britfone agree	Wiktionary agree	-		verified
+didn't	-	ˈdɪdn̩t	ˈdɪ.dn̩t	Britfone differ	Wiktionary (no accent named) agree	-	also dˈɪdnt	unresolved
+end	-	ˈɛnd ~ ɛnd	ˈɛnd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+found	-	fˈaʊnd ~ ˈfaʊ̯nd	ˈfaʊnd	Britfone agree	Wiktionary agree	-		verified
+must	-	mˈɐst ~ məst ~ məs ~ mʌst	ˈmʌst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+show	-	ʃˈəʊ ~ ʃəʊ	ˈʃəʊ	Britfone agree	Wiktionary agree	-		verified
+big	-	bˈɪg ~ bɪɡ	ˈbɪɡ	Britfone agree	Wiktionary agree	-		verified
+feel	-	fˈiːl ~ fiːl	ˈfiːl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+sure	-	ʃˈɔː	ˈʃɔː	Britfone agree	Wiktionary differ	-	also ʃʊə ~ ʃʉɾ ~ ʃʉɹ ~ ʃuːɐ	unresolved
+team	-	tˈiːm ~ ˈtiːm	ˈtiːm	Britfone agree	Wiktionary (no accent named) agree	-		verified
+ever	-	ˈɛvə ~ ˈɛvə(ɹ)	ˈɛ.və	Britfone agree	Wiktionary (no accent named) agree	-		verified
+family	-	fˈæmli ~ fˈæməli ~ ˈfæm(ɪ)li	ˈfam.li	Britfone agree	Wiktionary agree	-		verified
+keep	-	kˈiːp ~ kiːp	ˈkiːp	Britfone agree	Wiktionary (no accent named) agree	-		verified
+might	-	mˈaɪt ~ maɪt	ˈmaɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+please	-	plˈiːz ~ pliːz	ˈpliːz	Britfone agree	Wiktionary agree	-		verified
+money	-	mˈɐni ~ ˈmʌn.i	ˈmʌ.ni	Britfone agree	Wiktionary agree	-		verified
+free	-	fɹˈiː ~ fɹiː	ˈfɹiː	Britfone agree	Wiktionary agree	-		verified
+second	-	sˈɛkənd ~ sɪkˈɒnd ~ ˈsɛk.ənd ~ ˈsɛk.(ə)nd ~ səˈkɒnd	ˈsɛ.kənd	Britfone agree	Wiktionary agree	-		verified
+someone	-	sˈɐmwˌɐn ~ ˈsʌmwʌn	ˈsʌm.ˌwʌn	Britfone agree	Wiktionary agree	-		verified
+away	-	əˈweɪ	ə.ˈweɪ	Britfone differ	Wiktionary agree	-	also əwˈeɪ	unresolved
+left	-	lˈɛft ~ ˈlɛft	ˈlɛft	Britfone agree	Wiktionary agree	-		verified
+number	-	nˈɐmbə ~ ˈnʌmbər ~ ˈnʌmə	ˈnʌm.bə	Britfone agree	Wiktionary (no accent named) agree	-		verified
+city	-	sˈɪti ~ ˈsɪti ~ sɪtɪ	ˈsɪ.ti	Britfone agree	Wiktionary (no accent named) agree	-		verified
+days	-	dˈeɪz ~ ˈdeɪz	ˈdeɪz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+lot	-	lˈɒt ~ lɒt	ˈlɒt	Britfone agree	Wiktionary agree	-		verified
+name	-	nˈeɪm ~ neɪm ~ n(j)ɑmeɪ	ˈneɪm	Britfone agree	Wiktionary agree	-		verified
+night	-	nˈaɪt ~ naɪ̯t	ˈnaɪt	Britfone agree	Wiktionary agree	-		verified
+play	-	plˈeɪ	ˈpleɪ	Britfone agree	-	-		single
+until	-	ɐntˈɪl ~ ʌnˈtɪl ~ ənˈtɪl ~ ʊnˈtɪl	ʌn.ˈtɪl	Britfone agree	Wiktionary agree	-		verified
+company	-	kˈɐmpəni ~ ˈkʌmp(ə)ni	ˈkʌm.pə.ˌni	Britfone agree	Wiktionary agree	-		verified
+doing	-	dˈuːɪŋ ~ ˈduːɪŋ ~ dɔɪŋ	ˈduː.ɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+few	-	fjˈuː ~ fjuː	ˈfjuː	Britfone agree	Wiktionary (no accent named) agree	-		verified
+he's	-	ˈhiːz	ˈhiːz	-	Wiktionary agree	-		single
+let	-	lˈɛt ~ lɛt	ˈlɛt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+real	-	ɹˈɪəl	ˈɹɪəl	Britfone agree	Wiktionary differ	-	also ɹiːl ~ ˈɹiː.əl ~ ɹɪl ~ ɹeɪˈɑːl	unresolved
+called	-	kˈɔːld ~ kɔːld ~ qʰud ~ kaːld ~ kɔld	ˈkɔːld	Britfone agree	Wiktionary agree	-		verified
+different	-	dˈɪfɹənt ~ dˈɪfəɹənt ~ ˈdɪf.ə.ɹənt ~ ˈdɪf.ɹənt	ˈdɪ.fɹənt	Britfone agree	Wiktionary agree	-		verified
+having	-	hˈævɪŋ ~ ˈhævɪŋ ~ ˈhævɪŋɡ	ˈha.vɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+set	-	sˈɛt ~ sɛt	ˈsɛt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+thought	-	θˈɔːt ~ θɔːt	ˈθɔːt	Britfone agree	Wiktionary agree	-		verified
+done	-	dˈɐn ~ dʌn ~ dəʊn	ˈdʌn	Britfone agree	Wiktionary agree	-		verified
+however	-	hˌaʊˈɛvə ~ haʊˈɛvə	ˌhaʊ.ˈɛ.və	Britfone agree	Wiktionary agree	-		verified
+getting	-	gˈɛtɪŋ ~ ˈɡɛtɪŋ	ˈɡɛ.tɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+god	-	gˈɒd ~ ɡɒd	ˈɡɒd	Britfone agree	Wiktionary agree	-		verified
+government	-	gˈɐvəmənt ~ gˈɐvənmənt ~ ˈɡʌv.ə.mənt ~ ˈɡʌv.ən.mənt ~ ˈɡʌv.mənt	ˈɡʌ.və.mənt	Britfone agree	Wiktionary agree	-		verified
+group	-	gɹˈuːp ~ ɡɹuːp	ˈɡɹuːp	Britfone agree	Wiktionary agree	-		verified
+looking	-	lˈʊkɪŋ ~ ˈlʊkɪŋ	ˈlʊ.kɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+public	-	pˈɐblɪk ~ ˈpʌb.lɪk	ˈpʌ.blɪk	Britfone agree	Wiktionary agree	-		verified
+top	-	tˈɒp ~ tɒp	ˈtɒp	Britfone agree	Wiktionary agree	-		verified
+women	-	wˈɪmɪn ~ ˈwɪmɪn ~ ˈwɪmən	ˈwɪ.mɪn	Britfone agree	Wiktionary agree	-		verified
+business	-	bˈɪznɪs ~ ˈbɪz.nɪs ~ ˈbɪz.nɪz	ˈbɪz.nɪs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+care	-	kˈɛə ~ kɛə	ˈkɛː	Britfone agree	Wiktionary agree	-		verified
+start	-	stˈɑːt ~ stɑːt	ˈstɑːt	Britfone agree	Wiktionary agree	-		verified
+system	-	sˈɪstəm ~ ˈsɪstəm	ˈsɪ.stəm	Britfone agree	Wiktionary (no accent named) agree	-		verified
+times	-	tˈaɪmz ~ taɪmz	ˈtaɪmz	Britfone agree	Wiktionary agree	-		verified
+week	-	wˈiːk ~ wiːk	ˈwiːk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+already	-	ɔːlɹˈɛdi ~ ɔːlˈɹɛdi	ɔːl.ˈɹɛ.di	Britfone agree	Wiktionary agree	-		verified
+anything	-	ˈɛnɪθˌɪŋ ~ ˈɛn.ɪ.θɪŋ ~ ˈɛn.i.θɪŋ	ˈɛ.nɪ.ˌθɪŋ	Britfone agree	Wiktionary agree	-		verified
+case	-	kˈeɪs ~ keɪs	ˈkeɪs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+nothing	-	nˈɐθɪŋ ~ ˈnʌθɪŋ	ˈnʌ.θɪŋ	Britfone agree	Wiktionary agree	-		verified
+person	-	pˈɜːsən ~ ˈpɜː.sən	ˈpɜː.sn̩	Britfone agree	Wiktionary agree	-		verified
+today	-	tədˈeɪ ~ tuːdˈeɪ	tə.ˈdeɪ	Britfone agree	Wiktionary weak	-	also tʊˈdeɪ	single
+change	-	tʃˈeɪndʒ ~ ˈt͡ʃeɪnd͡ʒ	ˈtʃeɪndʒ	Britfone agree	Wiktionary agree	-		verified
+enough	-	ɪnˈɐf ~ ɪˈnʌf	ɪ.ˈnʌf	Britfone agree	Wiktionary agree	-		verified
+everything	-	ˈɛvɹɪθˌɪŋ	ˈɛv.ɹɪ.ˌθɪŋ	Britfone agree	Wiktionary (no accent named) weak	-	also ˈɛv(ə)ɹiˌθɪŋ	single
+full	-	fˈʊl ~ fʊl	ˈfʊl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+live	-	lˈɪv ~ lˈaɪv ~ ˈlɪv ~ ˈlaɪ̯v	ˈlɪv	Britfone agree	Wiktionary (no accent named) agree	-		verified
+making	-	mˈeɪkɪŋ ~ ˈmeɪkɪŋ	ˈmeɪ.kɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+point	-	pˈɔɪnt ~ pɔɪnt	ˈpɔɪnt	Britfone agree	Wiktionary agree	-		verified
+read	-	ɹˈiːd ~ ɹˈɛd ~ ɹiːd ~ ɹɛd	ˈɹiːd	Britfone agree	Wiktionary agree	-		verified
+there's	-	ðəz ~ ðɛəz	ˈðɛːz	-	Wiktionary agree	-		single
+told	-	tˈəʊld ~ təʊld ~ tɛlt ~ tɛld	ˈtəʊld	Britfone agree	Wiktionary agree	-		verified
+yet	-	jˈɛt ~ jɛt	ˈjɛt	Britfone agree	Wiktionary agree	-		verified
+doesn't	-	dˈɐzənt ~ ˈdʌz.ənt	ˈdʌ.zn̩t	Britfone agree	Wiktionary agree	-		verified
+four	-	fˈɔː	ˈfɔː	Britfone agree	Wiktionary (no accent named) differ	-	also foɹ	unresolved
+mean	-	mˈiːn ~ miːn	ˈmiːn	Britfone agree	Wiktionary agree	-		verified
+once	-	wˈɐns ~ wʌn(t)s ~ wɒn(t)s	ˈwʌns	Britfone agree	Wiktionary agree	-		verified
+support	-	səpˈɔːt ~ səˈpɔːt	sə.ˈpɔːt	Britfone agree	Wiktionary agree	-		verified
+tell	-	tˈɛl ~ tɛl	ˈtɛl	Britfone agree	Wiktionary agree	-		verified
+including	-	ɪnklˈuːdɪŋ ~ ɪnˈkluːdɪŋ ~ ɪŋˈkluːdɪŋ	ˌɪn.ˈkluː.dɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+music	-	mjˈuːzɪk ~ ˈmjuːzɪk	ˈmjuː.zɪk	Britfone agree	Wiktionary agree	-		verified
+power	-	pˈaʊə ~ ˈpaʊ̯ə̯ ~ ˈpaʊ̯.ə ~ ˈpuː.ɐ	ˈpaʊ.ə	Britfone agree	Wiktionary agree	-		verified
+seen	-	sˈiːn ~ siːn	ˈsiːn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+states	-	stˈeɪts ~ steɪts	ˈsteɪts	Britfone agree	Wiktionary (no accent named) agree	-		verified
+stop	-	stˈɒp ~ stɒp ~ stɑp	ˈstɒp	Britfone agree	Wiktionary agree	-		verified
+based	-	bˈeɪst ~ beɪst	ˈbeɪst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+believe	-	bɪlˈiːv ~ bɪˈliːv	bɪ.ˈliːv	Britfone agree	Wiktionary agree	-		verified
+call	-	kˈɔːl ~ kɔːl ~ kɔl ~ kaːl	ˈkɔːl	Britfone agree	Wiktionary agree	-		verified
+head	-	hˈɛd ~ hɛd	ˈhɛd	Britfone agree	Wiktionary agree	-		verified
+men	-	mˈɛn ~ mɛn	ˈmɛn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+national	-	nˈæʃnəl ~ nˈæʃənəl	ˈnaʃ.nl̩	Britfone agree	Wiktionary differ	-	also ˈnaʃ.ə.nəl ~ ˈnaʃ.n̩əl	unresolved
+small	-	smˈɔːl ~ smɔːl ~ smɔl ~ smaːl	ˈsmɔːl	Britfone agree	Wiktionary agree	-		verified
+took	-	tˈʊk ~ tʊk	ˈtʊk	Britfone agree	Wiktionary agree	-		verified
+white	-	wˈaɪt ~ ˈʍaɪt	ˈwaɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+came	-	kˈeɪm ~ ˈkeɪ̯m	ˈkeɪm	Britfone agree	Wiktionary agree	-		verified
+far	-	fˈɑː ~ fɑː	ˈfɑː	Britfone agree	Wiktionary agree	-		verified
+job	-	dʒˈɒb ~ dʒˈəʊb ~ d͡ʒɒb	ˈdʒɒb	Britfone agree	Wiktionary agree	-		verified
+side	-	sˈaɪd ~ ˈsaɪ̯d	ˈsaɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+try	-	tɹˈaɪ ~ tɹaɪ	ˈtɹaɪ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+went	-	wˈɛnt ~ wɛnt	ˈwɛnt	Britfone agree	Wiktionary agree	-		verified
+yes	-	jˈɛs ~ jɛs	ˈjɛs	Britfone agree	Wiktionary agree	-		verified
+actually	-		ˈak.ˌtʃuː.ə.li	Britfone differ	Wiktionary differ	-	also ˈæktʃʊəli ~ ˈæk(t)ʃᵿli ~ ˈæk(t)ʃʊəli	unresolved
+american	-	əmˈɛɹɪkən	ə.ˈmɛ.ɹɪ.kən	Britfone agree	-	-		single
+later	-	lˈeɪtə ~ ˈleɪ.tə	ˈleɪ.tə	Britfone agree	Wiktionary agree	-		verified
+less	-	lˈɛs ~ lɛs	ˈlɛs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+line	-	lˈaɪn ~ laɪn	ˈlaɪn	Britfone agree	Wiktionary agree	-		verified
+order	-	ˈɔːdə ~ ˈɔː.də	ˈɔː.də	Britfone agree	Wiktionary agree	-		verified
+party	-	pˈɑːti ~ ˈpɑːti	ˈpɑː.ti	Britfone agree	Wiktionary agree	-		verified
+run	-	ɹˈɐn ~ ɹʌn	ˈɹʌn	Britfone agree	Wiktionary agree	-		verified
+says	-	sˈɛz ~ sɛz ~ seɪz	ˈsɛz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+service	-	sˈɜːvɪs ~ ˈsɜː.vɪs	ˈsɜː.vɪs	Britfone agree	Wiktionary agree	-		verified
+country	-	kˈɐntɹi ~ ˈkʌntɹi	ˈkʌn.tɹi	Britfone agree	Wiktionary agree	-		verified
+open	-	ˈəʊpən ~ ˈəʊ.pən ~ ˈɒ.pɪn	ˈəʊ.pən	Britfone agree	Wiktionary agree	-		verified
+season	-	sˈiːzən	ˈsiː.zn̩	Britfone agree	-	-		single
+shit	-	ʃˈɪt ~ ʃɪt	ˈʃɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+thank	-	θˈæŋk ~ ˈθæŋk ~ ˈðæŋk ~ ˈθeɪŋk ~ ˈðeɪŋk	ˈθaŋk	Britfone agree	Wiktionary agree	-		verified
+children	-	tʃˈɪldɹən ~ ˈt͡ʃɪldɹən	ˈtʃɪl.dɹən	Britfone agree	Wiktionary agree	-		verified
+everyone	-	ˈɛvɹɪwˌɐn	ˈɛv.ɹɪ.ˌwʌn	Britfone agree	Wiktionary (no accent named) weak	-	also ˈɛv.ɹiː.wʌn ~ ˈɛv.ɹi.wʌn	single
+general	-	dʒˈɛnɹəl ~ dʒˈɛnəɹəl ~ ˈd͡ʒɛn.(ə.)ɹəl	ˈdʒɛn.ɹəl	Britfone agree	Wiktionary agree	-		verified
+they're	-	ðɛə ~ ðɛː ~ ðeɪə ~ ðɐ ~ ðeɹ ~ ðɚ	ˈðɛː	-	Wiktionary agree	-		single
+trying	-	tɹˈaɪŋ ~ tɹˈaɪɪŋ	ˈtɹaɪŋ	Britfone agree	Wiktionary (no accent named) differ	-	also ˈtɹaɪ.ɪŋ	unresolved
+united	-	juːnˈaɪtɪd ~ juːˈnaɪtɪd ~ jʊˈnaɪtɪd	juː.ˈnaɪ.tɪd	Britfone agree	Wiktionary agree	-		verified
+using	-	jˈuːzɪŋ ~ ˈjuː.zɪŋ	ˈjuː.zɪŋ	Britfone agree	Wiktionary agree	-		verified
+area	-	ˈɛəɹi.ə ~ ˈeɹi.ə	ˈɛː.ɹi.ə	Britfone differ	Wiktionary agree	-	also ˈɛəɹɪə	unresolved
+black	-	blˈæk ~ blæk	ˈblak	Britfone agree	Wiktionary agree	-		verified
+following	-	fˈɒləʊɪŋ ~ ˈfɒləʊɪŋ ~ ˈfɒləɪn	ˈfɒ.ləʊ.ɪŋ	Britfone agree	Wiktionary agree	-		verified
+law	-	lˈɔː ~ lɔː ~ laː ~ lɔ	ˈlɔː	Britfone agree	Wiktionary agree	-		verified
+makes	-	mˈeɪks ~ meɪks	ˈmeɪks	Britfone agree	Wiktionary (no accent named) agree	-		verified
+together	-	təgˈɛðə ~ tʊˈɡɛð.ə ~ təˈɡɛð.ə	tə.ˈɡɛ.ðə	Britfone agree	Wiktionary agree	-		verified
+war	-	wˈɔː ~ wɔː	ˈwɔː	Britfone agree	Wiktionary agree	-		verified
+whole	-	hˈəʊl ~ həʊl	ˈhəʊl	Britfone agree	Wiktionary agree	-		verified
+five	-	fˈaɪv ~ ˈfaɪ̯v	ˈfaɪv	Britfone agree	Wiktionary (no accent named) agree	-		verified
+kind	-	kˈaɪnd ~ kaɪnd	ˈkaɪnd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+maybe	-	mˈeɪbi ~ ˈmeɪ.bi	ˈmeɪ.bi	Britfone agree	Wiktionary (no accent named) agree	-		verified
+per	-	pə ~ pˈɜː ~ pɜː	ˈpɜː	Britfone agree	Wiktionary agree	-		verified
+president	-	pɹˈɛzɪdənt ~ ˈpɹɛz.ɪ.dənt	ˈpɹɛ.zɪ.dn̩t	Britfone agree	Wiktionary agree	-		verified
+story	-	stˈɔːɹi ~ ˈstɔː.ɹi	ˈstɔː.ɹi	Britfone agree	Wiktionary agree	-		verified
+working	-	wˈɜːkɪŋ ~ ˈwɜːkɪŋ	ˈwɜː.kɪŋ	Britfone agree	Wiktionary agree	-		verified
+course	-	kˈɔːs	ˈkɔːs	Britfone agree	-	-		single
+games	-	gˈeɪmz ~ ɡeɪmz	ˈɡeɪmz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+health	-	hˈɛlθ ~ ˈhɛlθ	ˈhɛlθ	Britfone agree	Wiktionary agree	-		verified
+hope	-	hˈəʊp ~ həʊp	ˈhəʊp	Britfone agree	Wiktionary agree	-		verified
+important	-	ɪmpˈɔːtənt ~ ɪmˈpɔː.tənt	ˌɪm.ˈpɔːʔ.n̩t	Britfone agree	Wiktionary agree	-	ʔ for t before a consonant	verified
+least	-	lˈiːst ~ liːst	ˈliːst	Britfone agree	Wiktionary agree	-		verified
+means	-	mˈiːnz ~ miːnz	ˈmiːnz	Britfone agree	Wiktionary agree	-		verified
+news	-	njˈuːz ~ njuːz	ˈnjuːz	Britfone agree	Wiktionary agree	-		verified
+within	-	wɪðˈɪn ~ wɪθˈɪn ~ wɪðˈɪn	wɪ.ˈðɪn	Britfone agree	Wiktionary agree	-		verified
+able	-	ˈeɪbəl ~ ˈeɪ.bl̩	ˈeɪ.bl̩	Britfone agree	Wiktionary agree	-		verified
+book	-	bˈʊk ~ bʊk	ˈbʊk	Britfone agree	Wiktionary agree	-		verified
+early	-	ˈɜːli ~ ˈɜːli	ˈɜː.li	Britfone agree	Wiktionary agree	-		verified
+friends	-	fɹˈɛndz ~ fɹɛn(d)z	ˈfɹɛndz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+i'll	-	aɪ̯l ~ ɑːl ~ əl ~ ʌl	ˈaɪl	-	Wiktionary agree	-		single
+information	-	ˌɪnfəmˈeɪʃən ~ ˌɪn.fəˈmeɪ.ʃn̩	ˌɪn.fə.ˈmeɪ.ʃən	Britfone agree	Wiktionary agree	-		verified
+local	-	lˈəʊkəl ~ ˈləʊ.kl̩	ˈləʊ.kl̩	Britfone agree	Wiktionary agree	-		verified
+oh	-	ˈəʊ ~ əʊ	ˈəʊ	Britfone agree	Wiktionary agree	-		verified
+post	-	pˈəʊst ~ pəʊst	ˈpəʊst	Britfone agree	Wiktionary agree	-		verified
+thanks	-	θˈæŋks ~ ˈθæŋks	ˈθaŋks	Britfone agree	Wiktionary (no accent named) agree	-		verified
+video	-	ˈvɪd.i.əʊ	ˈvɪ.di.əʊ	Britfone differ	Wiktionary agree	-	also vˈɪdɪəʊ	unresolved
+young	-	jˈɐŋ ~ jʌŋ	ˈjʌŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+ago	-	əgˈəʊ ~ əˈɡəʊ	ə.ˈɡəʊ	Britfone agree	Wiktionary agree	-		verified
+others	-	ˈɐðəz ~ ˈʌðəz	ˈʌ.ðəz	Britfone agree	Wiktionary agree	-		verified
+social	-	sˈəʊʃəl ~ ˈsəʊ.ʃəl	ˈsəʊ.ʃl̩	Britfone agree	Wiktionary agree	-		verified
+talk	-	tˈɔːk ~ tɔːk ~ tɔk ~ taːk	ˈtɔːk	Britfone agree	Wiktionary agree	-		verified
+court	-	kˈɔːt ~ ˈkɔːt	ˈkɔːt	Britfone agree	Wiktionary agree	-		verified
+fact	-	fˈækt ~ fækt	ˈfakt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+given	-	gˈɪvən ~ ˈɡɪvən	ˈɡɪ.vən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+guys	-	gˈaɪz ~ ɡaɪz	ˈɡaɪz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+hand	-	hˈænd ~ hænd	ˈhand	Britfone agree	Wiktionary agree	-		verified
+isn't	-	ɪzənt ~ ˈɪzənt ~ ˈɪz.ənt	ˈɪ.zn̩t	Britfone agree	Wiktionary agree	-		verified
+level	-	lˈɛvəl ~ ˈlɛvəl	ˈlɛ.vl̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+mind	-	mˈaɪnd ~ maɪnd	ˈmaɪnd	Britfone agree	Wiktionary agree	-		verified
+often	-	ˈɒfən ~ ˈɒftən ~ ˈɒfən ~ ˈɒftən	ˈɒ.fən	Britfone agree	Wiktionary agree	-		verified
+single	-	sˈɪŋgəl ~ ˈsɪŋɡl̩	ˈsɪŋ.ɡl̩	Britfone agree	Wiktionary agree	-		verified
+become	-	bɪkˈɐm	bɪ.ˈkʌm	Britfone agree	-	-		single
+body	-	bˈɒdi ~ ˈbɒdi	ˈbɒ.di	Britfone agree	Wiktionary agree	-		verified
+coming	-	kˈɐmɪŋ ~ ˈkʌmɪŋ	ˈkʌ.mɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+control	-	kəntɹˈəʊl ~ kənˈtɹəʊl	kən.ˈtɹəʊl	Britfone agree	Wiktionary agree	-		verified
+death	-	dˈɛθ ~ dɛθ	ˈdɛθ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+food	-	fˈuːd ~ fuːd	ˈfuːd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+guy	-	gˈaɪ ~ ɡaɪ	ˈɡaɪ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+hours	-	ˈaʊəz ~ ˈaʊə(ɹ)z	ˈaʊ.əz	Britfone agree	Wiktionary agree	-		verified
+office	-	ˈɒfɪs ~ ˈɒf.ɪs	ˈɒ.fɪs	Britfone agree	Wiktionary agree	-		verified
+pay	-	pˈeɪ ~ peɪ	ˈpeɪ	Britfone agree	Wiktionary agree	-		verified
+problem	-	pɹˈɒbləm ~ ˈpɹɒbləm	ˈpɹɒ.bləm	Britfone agree	Wiktionary agree	-		verified
+south	-	sˈaʊθ ~ ˈsaʊ̯θ	ˈsaʊθ	Britfone agree	Wiktionary agree	-		verified
+true	-	tɹˈuː ~ tɹuː	ˈtɹuː	Britfone agree	Wiktionary agree	-		verified
+we're	-	wɪə ~ wə	ˈwɪə	-	Wiktionary agree	-		single
+almost	-	ˈɔːlmˌəʊst ~ ˈɔːl.məʊst ~ ɔːlˈməʊst	ˈɔːl.ˌməʊst	Britfone agree	Wiktionary agree	-		verified
+fuck	-	fˈɐk ~ fʌk	ˈfʌk	Britfone agree	Wiktionary agree	-		verified
+history	-	hˈɪstɹi ~ hˈɪstəɹi ~ ˈhɪs.tə.ɹi ~ ˈhɪs.tɹi	ˈhɪ.stɹi	Britfone agree	Wiktionary agree	-		verified
+known	-	nˈəʊn ~ nəʊn ~ naːn	ˈnəʊn	Britfone agree	Wiktionary agree	-		verified
+large	-	lˈɑːdʒ ~ lɑːd͡ʒ	ˈlɑːdʒ	Britfone agree	Wiktionary agree	-		verified
+lost	-	lˈɒst ~ lɒst	ˈlɒst	Britfone agree	Wiktionary agree	-		verified
+research	-	ɹɪsˈɜːtʃ ~ ɹˈiːsɜːtʃ ~ ˈɹiːsɜːt͡ʃ ~ ɹɪˈsɜːt͡ʃ	ɹɪ.ˈsɜːtʃ	Britfone agree	Wiktionary agree	-		verified
+room	-	ɹˈuːm ~ ɹʊm ~ ɹuːm	ˈɹuːm	Britfone agree	Wiktionary agree	-		verified
+several	-	sˈɛvɹəl ~ sˈɛvəɹəl ~ ˈsɛv.(ə.)ɹəl	ˈsɛv.ɹəl	Britfone agree	Wiktionary agree	-		verified
+started	-	stˈɑːtɪd ~ ˈstɑːtɪd	ˈstɑː.tɪd	Britfone agree	Wiktionary agree	-		verified
+taking	-	tˈeɪkɪŋ ~ ˈteɪkɪŋ	ˈteɪ.kɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+university	-	jˌuːnɪvˈɜːsɪti	ˌjuː.nɪ.ˈvɜː.sɪ.ti	Britfone agree	Wiktionary weak	-	also junɪˈvɜːsəti	single
+win	-	wˈɪn ~ ˈwɪn	ˈwɪn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+wrong	-	ɹˈɒŋ ~ ˈɹɒŋ ~ ɹaŋ	ˈɹɒŋ	Britfone agree	Wiktionary agree	-		verified
+along	-	əlˈɒŋ ~ əˈlɒŋ ~ əˈlæŋ	ə.ˈlɒŋ	Britfone agree	Wiktionary agree	-		verified
+anyone	-	ˈɛnɪwən ~ ˈɛnɪwˌɐn	ˈɛ.nɪ.wən	Britfone agree	Wiktionary (no accent named) weak	-	also ˈɛ.niˌwʌn ~ ˈæ.niˌwʌn	single
+else	-	ˈɛls ~ ɛls	ˈɛls	Britfone agree	Wiktionary agree	-		verified
+girl	-	gˈɜːl ~ ˈɡɜːl ~ ˈɡɪəl	ˈɡɜːl	Britfone agree	Wiktionary agree	-		verified
+john	-	dʒˈɒn ~ ˈd͡ʒɒn	ˈdʒɒn	Britfone agree	Wiktionary agree	-		verified
+matter	-	mˈætə ~ ˈmætə	ˈma.tə	Britfone agree	Wiktionary agree	-		verified
+pretty	-	pɹˈɪti ~ ˈpɹɪt.i	ˈpɹɪ.ti	Britfone agree	Wiktionary agree	-		verified
+remember	-	ɹɪmˈɛmbə ~ ɹɪˈmɛm.bə	ɹɪ.ˈmɛm.bə	Britfone agree	Wiktionary agree	-		verified
+air	-	ˈɛə ~ ɛə̯	ˈɛː	Britfone agree	Wiktionary agree	-		verified
+friend	-	fɹˈɛnd ~ fɹɛnd	ˈfɹɛnd	Britfone agree	Wiktionary agree	-		verified
+hit	-	hˈɪt ~ hɪt	ˈhɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+needs	-	nˈiːdz ~ niːdz	ˈniːdz	Britfone agree	Wiktionary agree	-		verified
+nice	-	nˈaɪs ~ nˈiːs ~ naɪ̯s	ˈnaɪs	Britfone agree	Wiktionary agree	-		verified
+playing	-	plˈeɪɪŋ ~ ˈpleɪ.ɪŋ	ˈpleɪ.ɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+probably	-	pɹˈɒbəbli ~ ˈpɹɒb.ə.bli	ˈpɹɒ.bə.ˌbli	Britfone agree	Wiktionary agree	-		verified
+saying	-	sˈeɪɪŋ ~ ˈseɪ.ɪŋ	ˈseɪ.ɪŋ	Britfone agree	Wiktionary agree	-		verified
+understand	-	ˌɐndəstˈænd ~ ˌʌndəˈstænd ~ ˌʊndəˈstand ~ ˌəndəˈstand ~ ˌʌndəɾˈstand	ˌʌn.də.ˈstand	Britfone agree	Wiktionary agree	-		verified
+yeah	-	jˈɛə ~ jɛ(ə) ~ jaː ~ jæ(.ə)	ˈjɛː	Britfone agree	Wiktionary (no accent named) agree	-		verified
+york	-	jˈɔːk ~ jɔː(ɹ)k	ˈjɔːk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+class	-	klˈɑːs ~ klɑːs	ˈklɑːs	Britfone agree	Wiktionary agree	-		verified
+close	-	klˈəʊs ~ klˈəʊz ~ ˈkləʊz ~ ˈklɵʊ̯z ~ kləʊs	ˈkləʊz	Britfone agree	Wiktionary agree	-		verified
+comes	-	kˈɐmz ~ kʌmz ~ ˈkəʊmiːz ~ ˈkəʊmɪs	ˈkʌmz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+i'd	-	aɪd	ˈaɪd	-	Wiktionary (no accent named) agree	-		single
+idea	-	aɪdˈɪə ~ aɪ̯ˈdɪə̯	aɪ.ˈdɪə	Britfone agree	Wiktionary agree	-		verified
+international	-	ˌɪntənˈæʃənəl ~ ˌɪn.təˈnæʃ.(ə.)n(ə)l	ˌɪn.tə.ˈna.ʃə.nl̩	Britfone agree	Wiktionary agree	-		verified
+looks	-	lˈʊks ~ lʊks	ˈlʊks	Britfone agree	Wiktionary (no accent named) agree	-		verified
+past	-	pˈɑːst ~ pɑːst	ˈpɑːst	Britfone agree	Wiktionary agree	-		verified
+possible	-	pˈɒsɪbəl	ˈpɒ.sɪ.bl̩	Britfone agree	Wiktionary weak	-	also ˈpɒs.ə.bəl	single
+wanted	-	wˈɒntɪd ~ ˈwɒn.tɪd	ˈwɒn.tɪd	Britfone agree	Wiktionary agree	-		verified
+cause	-	kˈɔːz ~ kɔːz	ˈkɔːz	Britfone agree	Wiktionary agree	-		verified
+due	-	djˈuː ~ djuː ~ dʒuː	ˈdjuː	Britfone agree	Wiktionary agree	-		verified
+happy	-	hˈæpi ~ ˈhæpi	ˈha.pi	Britfone agree	Wiktionary agree	-		verified
+human	-	hjˈuːmən ~ ˈhjuː.mən	ˈhjuː.mən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+members	-	mˈɛmbəz ~ ˈmɛm.bəz	ˈmɛm.bəz	Britfone agree	Wiktionary agree	-		verified
+months	-	mˈɐnθs ~ mʌnθs	ˈmʌnθs	Britfone agree	Wiktionary agree	-		verified
+move	-	mˈuːv ~ muːv	ˈmuːv	Britfone agree	Wiktionary (no accent named) agree	-		verified
+question	-	kwˈɛstʃən ~ ˈkwɛs.tʃən ~ ˈkwɛs.tjən ~ ˈkwɛʃ.tʃən	ˈkwɛs.tʃən	Britfone agree	Wiktionary agree	-		verified
+series	-	sˈɪəɹiːz ~ ˈsɪə.ɹiːz ~ ˈsɪː.ɹiːz	ˈsɪə.ɹiz	Britfone agree	Wiktionary agree	-		verified
+wait	-	wˈeɪt ~ weɪt	ˈweɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+woman	-	wˈʊmən ~ ˈwʊmən	ˈwʊ.mən	Britfone agree	Wiktionary agree	-		verified
+ask	-	ˈɑːsk ~ ɑːsk ~ ask ~ ɑːks	ˈɑːsk	Britfone agree	Wiktionary agree	-		verified
+community	-	kəmjˈuːnɪti ~ kəˈmjuːnɪ.ti	kə.ˈmjuː.nɪ.ti	Britfone agree	Wiktionary agree	-		verified
+data	-	dˈeɪtə ~ dˈɑːtə ~ ˈdɑːtə ~ ˈdeɪtə	ˈdeɪ.tə	Britfone agree	Wiktionary agree	-		verified
+late	-	lˈeɪt ~ leɪt	ˈleɪt	Britfone agree	Wiktionary agree	-		verified
+leave	-	lˈiːv ~ ˈliːv	ˈliːv	Britfone agree	Wiktionary (no accent named) agree	-		verified
+north	-	nˈɔːθ ~ nɔːθ	ˈnɔːθ	Britfone agree	Wiktionary agree	-		verified
+saw	-	sˈɔː ~ sɔː	ˈsɔː	Britfone agree	Wiktionary agree	-		verified
+special	-	spˈɛʃəl ~ ˈspɛʃ.əl	ˈspɛ.ʃl̩	Britfone agree	Wiktionary agree	-		verified
+watch	-	wˈɒtʃ ~ ˈwɒt͡ʃ	ˈwɒtʃ	Britfone agree	Wiktionary agree	-		verified
+won't	-	wˈəʊnt ~ wəʊnt ~ ˈwɪnɪt	ˈwəʊnt	Britfone agree	Wiktionary agree	-		verified
+either	-	ˈaɪðə ~ ˈiːðə ~ ˈaɪ.ðə ~ ˈiː.ðə	ˈaɪ.ðə	Britfone agree	Wiktionary agree	-		verified
+fucking	-	fˈɐkɪŋ	ˈfʌ.kɪŋ	Britfone agree	-	-		single
+future	-	fjˈuːtʃə ~ ˈfjuː.t͡ʃəː	ˈfjuː.tʃə	Britfone agree	Wiktionary agree	-		verified
+light	-	lˈaɪt ~ laɪt	ˈlaɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+low	-	lˈəʊ ~ ˈləʊ ~ ˈlo ~ ˈlou ~ ləʊ ~ laʊ	ˈləʊ	Britfone agree	Wiktionary agree	-		verified
+million	-	mˈɪljən ~ ˈmɪl.jən	ˈmɪ.ljən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+morning	-	mˈɔːnɪŋ ~ ˈmɔːnɪŋ	ˈmɔː.nɪŋ	Britfone agree	Wiktionary agree	-		verified
+police	-	pəlˈiːs ~ pəˈliːs	pə.ˈliːs	Britfone agree	Wiktionary agree	-		verified
+short	-	ʃˈɔːt	ˈʃɔːt	Britfone agree	-	-		single
+stay	-	stˈeɪ ~ steɪ	ˈsteɪ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+taken	-	tˈeɪkən ~ ˈteɪ.kn̩	ˈteɪ.kən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+age	-	ˈeɪdʒ ~ eɪd͡ʒ	ˈeɪdʒ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+deal	-	dˈiːl ~ ˈdiːl	ˈdiːl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+rather	-	ɹˈɑːðə ~ ˈɹɑː.ðə(ɹ) ~ ˌɹɑːˈðɜː(ɹ)	ˈɹɑː.ðə	Britfone agree	Wiktionary agree	-		verified
+reason	-	ɹˈiːzən ~ ˈɹiːzən	ˈɹiː.zn̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+red	-	ɹˈɛd ~ ɹɛd	ˈɹɛd	Britfone agree	Wiktionary agree	-		verified
+report	-	ɹɪpˈɔːt ~ ɹɪˈpɔːt	ɹɪ.ˈpɔːt	Britfone agree	Wiktionary agree	-		verified
+soon	-	sˈuːn ~ suːn	ˈsuːn	Britfone agree	Wiktionary agree	-		verified
+third	-	θˈɜːd ~ θɜːd ~ fɜːd	ˈθɜːd	Britfone agree	Wiktionary agree	-		verified
+turn	-	tˈɜːn ~ tɜːn ~ tɔːn	ˈtɜːn	Britfone agree	Wiktionary agree	-		verified
+whether	-	wˈɛðə ~ ˈwɛðə(ɹ) ~ ˈʍɛðə(ɹ)	ˈwɛ.ðə	Britfone agree	Wiktionary (no accent named) agree	-		verified
+among	-	əmˈɐŋ ~ əˈmʌŋ	ə.ˈmʌŋ	Britfone agree	Wiktionary agree	-		verified
+check	-	tʃˈɛk ~ t͡ʃɛk	ˈtʃɛk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+development	-	dɪvˈɛləpmənt ~ dɪˈvɛl.əp.mənt	dɪ.ˈvɛ.ləp.mənt	Britfone agree	Wiktionary agree	-		verified
+form	-	fˈɔːm ~ fɔːm	ˈfɔːm	Britfone agree	Wiktionary agree	-		verified
+further	-	fˈɜːðə ~ ˈfɜːðə	ˈfɜː.ðə	Britfone agree	Wiktionary agree	-		verified
+minutes	-	mˈɪnɪts ~ ˈmɪnɪts	ˈmɪ.nɪts	Britfone agree	Wiktionary (no accent named) agree	-		verified
+myself	-	mˌaɪsˈɛlf ~ maɪˈsɛlf ~ məˈsɛlf	ˌmaɪ.ˈsɛlf	Britfone agree	Wiktionary agree	-		verified
+services	-	sˈɜːvɪsɪz ~ ˈsɜː.vɪ.sɪz	ˈsɜː.vɪ.sɪz	Britfone agree	Wiktionary agree	-		verified
+yourself	-	jəsˈɛlf ~ jʊəsˈɛlf ~ jɔːsˈɛlf ~ jəˈsɛlf ~ jʊəˈsɛlf	jə.ˈsɛlf	Britfone agree	Wiktionary agree	-		verified
+act	-	ˈækt ~ ækt	ˈakt	Britfone agree	Wiktionary agree	-		verified
+although	-	ˌɔːlðˈəʊ ~ ɔːlˈðəʊ	ˌɔːl.ˈðəʊ	Britfone agree	Wiktionary agree	-		verified
+asked	-	ˈɑːskt ~ ˈɑːskt ~ ˈɑːst	ˈɑːskt	Britfone agree	Wiktionary agree	-		verified
+child	-	tʃˈaɪld ~ tʃaɪld	ˈtʃaɪld	Britfone agree	Wiktionary agree	-		verified
+fire	-	fˈaɪə ~ ˈfaɪ.ə	ˈfaɪ.ə	Britfone agree	Wiktionary agree	-		verified
+fun	-	fˈɐn ~ fʌn	ˈfʌn	Britfone agree	Wiktionary agree	-		verified
+living	-	lˈɪvɪŋ ~ ˈlɪvɪŋ	ˈlɪ.vɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+major	-	mˈeɪdʒə ~ ˈmeɪ.d͡ʒə(ɹ)	ˈmeɪ.dʒə	Britfone agree	Wiktionary (no accent named) agree	-		verified
+media	-	ˈmiː.di.ə ~ ˈmɛ.di.ə ~ ˈmiːdiə	ˈmiː.di.ə	Britfone differ	Wiktionary agree	-	also mˈiːdɪə	unresolved
+phone	-	fˈəʊn ~ ˈfəʊ̯n	ˈfəʊn	Britfone agree	Wiktionary agree	-		verified
+players	-	plˈeɪəz ~ ˈpleɪəz	ˈpleɪ.əz	Britfone agree	Wiktionary agree	-		verified
+art	-	ˈɑːt ~ ɑːt ~ ət	ˈɑːt	Britfone agree	Wiktionary agree	-		verified
+behind	-	bɪhˈaɪnd ~ bɪˈhaɪnd ~ bəˈhaɪnd	bɪ.ˈhaɪnd	Britfone agree	Wiktionary agree	-		verified
+building	-	bˈɪldɪŋ ~ ˈbɪl.dɪŋ	ˈbɪl.dɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+easy	-	ˈiːzi	ˈiː.zi	Britfone agree	-	-		single
+gonna	-	gˈɒnə	ˈɡɒ.nə	Britfone agree	Wiktionary differ	-	also ɡən.ə	unresolved
+market	-	mˈɑːkɪt ~ ˈmɑːkɪt	ˈmɑː.kɪt	Britfone agree	Wiktionary agree	-		verified
+near	-	nˈɪə ~ nɪə	ˈnɪə	Britfone agree	Wiktionary agree	-		verified
+non	-	nˈɒn ~ nɒn	ˈnɒn	Britfone agree	Wiktionary agree	-		verified
+plan	-	plˈæn ~ plæn	ˈplan	Britfone agree	Wiktionary agree	-		verified
+political	-	pəlˈɪtɪkəl ~ pəˈlɪt.ɪ.kəl	pə.ˈlɪ.tɪ.kl̩	Britfone agree	Wiktionary agree	-		verified
+quite	-	kwˈaɪt ~ kwaɪ̯t ~ ˈkiːteɪ	ˈkwaɪt	Britfone agree	Wiktionary agree	-		verified
+six	-	sˈɪks ~ sɪks	ˈsɪks	Britfone agree	Wiktionary (no accent named) agree	-		verified
+talking	-	tˈɔːkɪŋ ~ ˈtɔːkɪŋ	ˈtɔː.kɪŋ	Britfone agree	Wiktionary agree	-		verified
+west	-	wˈɛst ~ wɛst	ˈwɛst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+works	-	wˈɜːks ~ wɜːks	ˈwɜːks	Britfone agree	Wiktionary agree	-		verified
+according	-	əkˈɔːdɪŋ ~ əˈkɔː.dɪŋ	ə.ˈkɔː.dɪŋ	Britfone agree	Wiktionary agree	-		verified
+available	-	əvˈeɪləbəl ~ əˈveɪ.lə.bəl	ə.ˈveɪ.lə.bl̩	Britfone agree	Wiktionary agree	-		verified
+education	-		ˌɛ.djuː.ˈkeɪ.ʃən	Britfone weak	Wiktionary weak	-	also ˌɛdjʊkˈeɪʃən ~ ˌɛd͡ʒ.ʊˈkeɪ.ʃən ~ ˌɛd.jʊˈkeɪ.ʃən	unresolved
+final	-	fˈaɪnəl ~ ˈfaɪnl̩	ˈfaɪ.nl̩	Britfone agree	Wiktionary agree	-		verified
+former	-	fˈɔːmə ~ ˈfɔː.mə	ˈfɔː.mə	Britfone agree	Wiktionary agree	-		verified
+front	-	fɹˈɐnt ~ fɹʌnt	ˈfɹʌnt	Britfone agree	Wiktionary agree	-		verified
+kids	-	kˈɪdz ~ kɪdz	ˈkɪdz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+list	-	lˈɪst ~ lɪst	ˈlɪst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+ready	-	ɹˈɛdi ~ ˈɹɛd.i	ˈɹɛ.di	Britfone agree	Wiktionary agree	-		verified
+sometimes	-	səmtˈaɪmz ~ sˈɐmtˌaɪmz	səm.ˈtaɪmz	Britfone agree	Wiktionary (no accent named) differ	-	also ˈsʌm.taɪmz	unresolved
+son	-	sˈɐn ~ sʌn ~ sɒn	ˈsʌn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+street	-	stɹˈiːt ~ stɹiːt	ˈstɹiːt	Britfone agree	Wiktionary agree	-		verified
+wasn't	-	wˈɒzənt ~ ˈwɒz.ənt	ˈwɒ.zn̩t	Britfone agree	Wiktionary agree	-		verified
+bring	-	bɹˈɪŋ ~ ˈbɹɪŋ ~ ʙɹɪŋ	ˈbɹɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+college	-	kˈɒlɪdʒ ~ ˈkɒl.ɪdʒ	ˈkɒ.lɪdʒ	Britfone agree	Wiktionary agree	-		verified
+current	-	kˈɐɹənt ~ ˈkʌɹənt	ˈkʌ.ɹənt	Britfone agree	Wiktionary agree	-		verified
+example	-	ɪgzˈɑːmpəl ~ ɪɡˈzɑːm.pəl	ɪɡ.ˈzɑːm.pl̩	Britfone agree	Wiktionary agree	-		verified
+experience	-	ɪkˈspɪə.ɹi.ən(t)s ~ ɪkˈspiːɹi.ən(t)s ~ ɪkˈspi.ɾe.ən(t)s ~ ɪkˈspiːɾi.ən(t)s	ɪk.ˈspɪə.ɹi.əns	Britfone differ	Wiktionary agree	-	also ɪkspˈɪəɹɪəns	unresolved
+heard	-	hˈɜːd ~ ˈhɜːd ~ hɔːd	ˈhɜːd	Britfone agree	Wiktionary agree	-		verified
+meet	-	mˈiːt ~ miːt	ˈmiːt	Britfone agree	Wiktionary agree	-		verified
+program	-	pɹˈəʊgɹˌæm ~ ˈpɹəʊ̯ˌɡɹæm	ˈpɹəʊ.ˌɡɹam	Britfone agree	Wiktionary agree	-		verified
+type	-	tˈaɪp ~ taɪp	ˈtaɪp	Britfone agree	Wiktionary (no accent named) agree	-		verified
+baby	-	bˈeɪbi ~ ˈbeɪ.bi	ˈbeɪ.bi	Britfone agree	Wiktionary agree	-		verified
+chance	-	tʃˈɑːns ~ t͡ʃɑːns	ˈtʃɑːns	Britfone agree	Wiktionary agree	-		verified
+father	-	fˈɑːðə ~ ˈfɑː.ðə(ɹ) ~ ˈfɑː.və(ɹ) ~ ˈfa.ðɚ	ˈfɑː.ðə	Britfone agree	Wiktionary agree	-		verified
+march	-	mˈɑːtʃ ~ mɑːtʃ	ˈmɑːtʃ	Britfone agree	Wiktionary agree	-		verified
+process	-	pɹˈəʊsˌɛs ~ ˈpɹəʊ.sɛs ~ pɹəˈsɛs	ˈpɹəʊ.ˌsɛs	Britfone agree	Wiktionary agree	-		verified
+she's	-	ʃiːz	ˈʃiːz	-	Wiktionary (no accent named) agree	-		single
+song	-	sˈɒŋ ~ sɒŋ	ˈsɒŋ	Britfone agree	Wiktionary agree	-		verified
+study	-	stˈɐdi ~ ˈstʌd.i	ˈstʌ.di	Britfone agree	Wiktionary agree	-		verified
+word	-	wˈɜːd ~ wɜːd	ˈwɜːd	Britfone agree	Wiktionary agree	-		verified
+across	-	əkɹˈɒs ~ əˈkɹɒs	ə.ˈkɹɒs	Britfone agree	Wiktionary agree	-		verified
+action	-	ˈækʃən	ˈak.ʃən	Britfone agree	Wiktionary differ	-	also ˈækʃən̩	unresolved
+clear	-	klˈɪə ~ ˈklɪə	ˈklɪə	Britfone agree	Wiktionary agree	-		verified
+gave	-	gˈeɪv ~ ɡeɪv	ˈɡeɪv	Britfone agree	Wiktionary agree	-		verified
+gets	-	gˈɛts ~ ɡɛts ~ ɡɪts	ˈɡɛts	Britfone agree	Wiktionary (no accent named) agree	-		verified
+himself	-	hɪmsˈɛlf ~ hɪmˈsɛlf ~ ɪ̈mˈsɛlf	hɪm.ˈsɛlf	Britfone agree	Wiktionary (no accent named) agree	-		verified
+month	-	mˈɐnθ ~ mʌnθ	ˈmʌnθ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+outside	-	ˈaʊtsaɪd ~ aʊtsˈaɪd ~ aʊtˈsaɪd ~ ˈaʊt.saɪd	ˈaʊt.saɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+self	-	sˈɛlf ~ ˈsɛlf	ˈsɛlf	Britfone agree	Wiktionary (no accent named) agree	-		verified
+students	-	stjˈuːdənts ~ ˈstjuːdn̩ts	ˈstjuː.dn̩ts	Britfone agree	Wiktionary agree	-		verified
+words	-	wˈɜːdz ~ wɜːdz	ˈwɜːdz	Britfone agree	Wiktionary agree	-		verified
+cost	-	kˈɒst ~ kɒst	ˈkɒst	Britfone agree	Wiktionary agree	-		verified
+dr	-		ˈdɹaɪv	-	-	-		predicted
+field	-	fˈiːld ~ ˈfi(ː)ld	ˈfiːld	Britfone agree	Wiktionary (no accent named) agree	-		verified
+held	-	hˈɛld ~ ˈhɛld	ˈhɛld	Britfone agree	Wiktionary (no accent named) agree	-		verified
+instead	-	ɪnstˈɛd ~ ɪnˈstɛd	ˌɪn.ˈstɛd	Britfone agree	Wiktionary agree	-		verified
+main	-	mˈeɪn ~ meɪn	ˈmeɪn	Britfone agree	Wiktionary agree	-		verified
+moment	-	mˈəʊmənt ~ ˈməʊmənt	ˈməʊ.mənt	Britfone agree	Wiktionary agree	-		verified
+mother	-	mˈɐðə ~ ˈmʌð.ə ~ ˈmʌv.ə ~ ˈmʌð.əɹ ~ ˈmʊð.ə ~ ˈmɒθə(ɹ)	ˈmʌ.ðə	Britfone agree	Wiktionary agree	-		verified
+road	-	ɹˈəʊd	ˈɹəʊd	Britfone agree	-	-		single
+seems	-	sˈiːmz ~ siːmz	ˈsiːmz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+thinking	-	θˈɪŋkɪŋ ~ ˈθɪŋkɪŋ	ˈθɪŋ.kɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+town	-	tˈaʊn ~ ˈtaʊ̯n	ˈtaʊn	Britfone agree	Wiktionary agree	-		verified
+wants	-	wˈɒnts ~ wɒnts	ˈwɒnts	Britfone agree	Wiktionary agree	-		verified
+de	-		ˈdiː	-	Wiktionary (no accent named) differ	-	also ˈdɛ	unresolved
+department	-	dɪpˈɑːtmənt ~ dɪˈpɑːtm(ə)nt	dɪ.ˈpɑːʔ.mənt	Britfone agree	Wiktionary agree	-	ʔ for t before a consonant	verified
+energy	-	ˈɛnədʒi ~ ˈɛnəd͡ʒi	ˈɛ.nə.dʒi	Britfone agree	Wiktionary agree	-		verified
+fight	-	fˈaɪt ~ faɪt	ˈfaɪt	Britfone agree	Wiktionary agree	-		verified
+fine	-	fˈaɪn ~ ˈfaɪ̯n ~ faɪn ~ ˈfiːneɪ	ˈfaɪn	Britfone agree	Wiktionary agree	-		verified
+force	-	fˈɔːs	ˈfɔːs	Britfone agree	-	-		single
+hear	-	hˈɪə ~ ˈhɪə	ˈhɪə	Britfone agree	Wiktionary agree	-		verified
+issue	-	ˈɪʃuː ~ ˈɪʃuː ~ ˈɪsjuː ~ ˈɪʃjuː	ˈɪ.ʃuː	Britfone agree	Wiktionary agree	-		verified
+played	-	plˈeɪd ~ pleɪd	ˈpleɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+points	-	pˈɔɪnts ~ pɔɪnts	ˈpɔɪnts	Britfone agree	Wiktionary (no accent named) agree	-		verified
+re	-	ɹˈeɪ ~ ɹˈiː ~ ɹiː ~ ɹeɪ	ˈɹeɪ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+rest	-	ɹˈɛst ~ ɹɛst	ˈɹɛst	Britfone agree	Wiktionary agree	-		verified
+results	-	ɹɪzˈɐlts ~ ɹɪˈzʌlts	ɹɪ.ˈzʌlts	Britfone agree	Wiktionary (no accent named) agree	-		verified
+running	-	ɹˈɐnɪŋ ~ ˈɹʌnɪŋ	ˈɹʌ.nɪŋ	Britfone agree	Wiktionary agree	-		verified
+shows	-	ʃˈəʊz ~ ʃəʊz	ˈʃəʊz	Britfone agree	Wiktionary agree	-		verified
+space	-	spˈeɪs ~ speɪs	ˈspeɪs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+summer	-	sˈɐmə ~ ˈsʌmə	ˈsʌ.mə	Britfone agree	Wiktionary agree	-		verified
+term	-	tˈɜːm ~ tɜːm	ˈtɜːm	Britfone agree	Wiktionary agree	-		verified
+wife	-	wˈaɪf ~ waɪf	ˈwaɪf	Britfone agree	Wiktionary (no accent named) agree	-		verified
+america	-	əmˈɛɹɪkə	ə.ˈmɛ.ɹɪ.kə	Britfone agree	-	-		single
+beautiful	-	bjˈuːtɪfəl ~ ˈbjuːtɪ.fəl ~ ˈbjuːtɪ.fʊl	ˈbjuː.tɪ.fl̩	Britfone agree	Wiktionary agree	-		verified
+date	-	dˈeɪt ~ deɪt	ˈdeɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+goes	-	gˈəʊz ~ ɡəʊz ~ ɡænz ~ ɡʊz	ˈɡəʊz	Britfone agree	Wiktionary agree	-		verified
+killed	-	kˈɪld ~ kɪld	ˈkɪld	Britfone agree	Wiktionary agree	-		verified
+land	-	lˈænd ~ lænd	ˈland	Britfone agree	Wiktionary (no accent named) agree	-		verified
+miss	-	mˈɪs ~ mɪs	ˈmɪs	Britfone agree	Wiktionary agree	-		verified
+project	-	pɹˈɒdʒɛkt ~ pɹədʒˈɛkt ~ ˈpɹɒd͡ʒ.ɛkt ~ pɹəˈd͡ʒɛkt	ˈpɹɒ.dʒɛkt	Britfone agree	Wiktionary agree	-		verified
+sex	-	sˈɛks ~ ˈsɛks	ˈsɛks	Britfone agree	Wiktionary agree	-		verified
+shot	-	ʃˈɒt ~ ʃɒt	ˈʃɒt	Britfone agree	Wiktionary agree	-		verified
+site	-	sˈaɪt ~ saɪt	ˈsaɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+strong	-	stɹˈɒŋ ~ stɹɒŋ	ˈstɹɒŋ	Britfone agree	Wiktionary agree	-		verified
+you'll	-	ˈjuːl ~ ˈjuːəl ~ jʊl	ˈjuːl	-	Wiktionary agree	-		single
+account	-	əkˈaʊnt	ə.ˈkaʊnt	Britfone agree	-	-		single
+co	-	kˈəʊ ~ kəʊ	ˈkəʊ	Britfone agree	Wiktionary agree	-		verified
+especially	-	ɪspˈɛʃli ~ ɪspˈɛʃəli ~ ɪˈspɛʃ.(ə.)li ~ əˈspɛʃ.(ə.)li ~ ɛsˈpɛʃ.(ə.)li	ɪ.ˈspɛʃ.li	Britfone agree	Wiktionary (no accent named) agree	-		verified
+eyes	-	ˈaɪz ~ aɪz	ˈaɪz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+include	-	ɪnklˈuːd ~ ɪnˈkluːd	ˌɪn.ˈkluːd	Britfone agree	Wiktionary agree	-		verified
+june	-	dʒˈuːn ~ d͡ʒuːn ~ d͡ʒjuːn	ˈdʒuːn	Britfone agree	Wiktionary agree	-		verified
+parents	-	pˈɛəɹənts ~ ˈpɛə.ɹənts	ˈpɛː.ɹənts	Britfone agree	Wiktionary agree	-		verified
+period	-	ˈpɪə.ɹi.əd	ˈpɪə.ɹi.əd	Britfone differ	Wiktionary agree	-	also pˈɪəɹɪəd	unresolved
+position	-	pəzˈɪʃən ~ pəˈzɪʃ.ən	pə.ˈzɪ.ʃən	Britfone agree	Wiktionary agree	-		verified
+record	-	ɹˈɛkɔːd ~ ɹɪkˈɔːd ~ ˈɹɛk.ɔːd ~ ɹɪˈkɔːd	ˈɹɛ.kɔːd	Britfone agree	Wiktionary agree	-		verified
+similar	-	sˈɪmɪlə ~ ˈsɪm.ɪ.lə ~ ˈsɪm.ə.lə	ˈsɪ.mɪ.lə	Britfone agree	Wiktionary agree	-		verified
+total	-	tˈəʊtəl ~ ˈtəʊ.tl̩	ˈtəʊ.tl̩	Britfone agree	Wiktionary agree	-		verified
+above	-	əbˈɐv ~ əˈbʌv	ə.ˈbʌv	Britfone agree	Wiktionary agree	-		verified
+club	-	klˈɐb ~ klʌb	ˈklʌb	Britfone agree	Wiktionary agree	-		verified
+common	-	kˈɒmən ~ ˈkɒmən	ˈkɒ.mən	Britfone agree	Wiktionary agree	-		verified
+died	-	dˈaɪd ~ daɪd	ˈdaɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+film	-	fˈɪlm ~ fɪlm	ˈfɪlm	Britfone agree	Wiktionary (no accent named) agree	-		verified
+happened	-	hˈæpənd ~ ˈhæpənd	ˈha.pənd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+knew	-	njˈuː ~ ˈnjuː	ˈnjuː	Britfone agree	Wiktionary agree	-		verified
+lead	-	lˈiːd ~ lˈɛd ~ lɛd ~ ˈliːd	ˈliːd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+likely	-	lˈaɪkli ~ ˈlaɪkli	ˈlaɪ.kli	Britfone agree	Wiktionary (no accent named) agree	-		verified
+military	-	mˈɪlɪtəɹi ~ ˈmɪlɪt(ə)ɹi	ˈmɪ.lɪ.tə.ɹi	Britfone agree	Wiktionary agree	-		verified
+perfect	-	pˈɜːfˌɪkt ~ pəfˈɛkt ~ ˈpɜː.fɪkt ~ pəˈfɛkt	ˈpɜː.ˌfɪkt	Britfone agree	Wiktionary agree	-		verified
+personal	-	pˈɜːsənəl ~ ˈpɜː.sə.nəl ~ ˈpɜːs.nəl	ˈpɜː.sə.nl̩	Britfone agree	Wiktionary agree	-		verified
+security	-	sɪkjˈʊəɹɪti ~ sɪˈkjʊəɹɪti	sɪ.ˈkjʊə.ɹɪ.ti	Britfone agree	Wiktionary agree	-		verified
+share	-	ʃˈɛə ~ ʃɛə	ˈʃɛː	Britfone agree	Wiktionary agree	-		verified
+st	-		ˈstɹiːt	-	-	-		predicted
+tv	-	tiviː	ˈtiː.ˈviː	-	Wiktionary agree	-		single
+what's	-		ˈwʌts	-	Wiktionary differ	-	also wɒts	unresolved
+won	-	wˈɐn ~ wˈɒn ~ wʌn ~ wɒn	ˈwʌn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+april	-	ˈeɪpɹəl ~ ˈeɪ.pɹɪl ~ ˈeɪ.pɹəl	ˈeɪ.pɹəl	Britfone agree	Wiktionary agree	-		verified
+center	-	sˈɛntə ~ ˈsɛn.təː	ˈsɛn.tə	Britfone agree	Wiktionary agree	-		verified
+county	-	kˈaʊnti ~ ˈkaʊnti ~ ˈkuːntɪ	ˈkaʊn.ti	Britfone agree	Wiktionary agree	-		verified
+couple	-	kˈɐpəl ~ ˈkʌp.əl	ˈkʌ.pl̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+dead	-	dˈɛd ~ dɛd	ˈdɛd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+english	-	ˈɪŋglɪʃ	ˈɪŋ.ɡlɪʃ	Britfone agree	-	-		single
+happen	-	hˈæpən ~ ˈhæpən	ˈha.pən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+hold	-	hˈəʊld ~ həʊld ~ hold ~ hould ~ haːd ~ haʊld	ˈhəʊld	Britfone agree	Wiktionary agree	-		verified
+industry	-	ˈɪndəstɹi ~ ˈɪn.də.stɹi	ˈɪn.də.stɹi	Britfone agree	Wiktionary agree	-		verified
+inside	-	ɪnsˈaɪd ~ ˈɪnsˌaɪd ~ ˈɪnsaɪd ~ ˌɪnˈsaɪd	ˌɪn.ˈsaɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+issues	-	ˈɪʃuːz ~ ˈɪsjuːz ~ ˈɪʃ(j)uːz	ˈɪ.ʃuːz	Britfone agree	Wiktionary agree	-		verified
+online	-	ˈɒnlˌaɪn ~ ˈɒnlaɪn ~ ɒnˈlaɪn	ˈɒn.ˌlaɪn	Britfone agree	Wiktionary agree	-		verified
+player	-	plˈeɪə ~ ˈpleɪ.ə(ɹ)	ˈpleɪ.ə	Britfone agree	Wiktionary agree	-		verified
+private	-	pɹˈaɪvɪt ~ ˈpɹaɪ.vɪt ~ ˈpɹaɪ.vət	ˈpɹaɪ.vɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+problems	-	pɹˈɒbləmz ~ ˈpɹɒbləmz	ˈpɹɒ.bləmz	Britfone agree	Wiktionary agree	-		verified
+return	-	ɹɪtˈɜːn ~ ɹɪˈtɜːn	ɹɪ.ˈtɜːn	Britfone agree	Wiktionary agree	-		verified
+rights	-	ɹˈaɪts ~ ɹaɪts	ˈɹaɪts	Britfone agree	Wiktionary (no accent named) agree	-		verified
+sense	-	sˈɛns ~ sɛns ~ sɛnts	ˈsɛns	Britfone agree	Wiktionary (no accent named) agree	-		verified
+star	-	stˈɑː ~ stɑː(ɹ)	ˈstɑː	Britfone agree	Wiktionary agree	-		verified
+test	-	tˈɛst ~ tɛst	ˈtɛst	Britfone agree	Wiktionary agree	-		verified
+view	-	vjˈuː ~ vjuː ~ vɪu̯	ˈvjuː	Britfone agree	Wiktionary (no accent named) agree	-		verified
+weeks	-	wˈiːks ~ wiːks	ˈwiːks	Britfone agree	Wiktionary (no accent named) agree	-		verified
+break	-	bɹˈeɪk ~ bɹeɪk	ˈbɹeɪk	Britfone agree	Wiktionary agree	-		verified
+british	-	bɹˈɪtɪʃ ~ ˈbɹɪtɪʃ	ˈbɹɪ.tɪʃ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+companies	-	kˈɐmpəniz ~ ˈkʌmp(ə)niz	ˈkʌm.pə.ˌniz	Britfone agree	Wiktionary agree	-		verified
+event	-	ɪvˈɛnt ~ ɪˈvɛnt	ɪ.ˈvɛnt	Britfone agree	Wiktionary agree	-		verified
+higher	-	hˈaɪə ~ ˈhaɪ.ə ~ haɪə	ˈhaɪ.ə	Britfone agree	Wiktionary agree	-		verified
+hour	-	ˈaʊə ~ aʊə ~ aː(ɹ) ~ uːɐ	ˈaʊ.ə	Britfone agree	Wiktionary agree	-		verified
+member	-	mˈɛmbə ~ ˈmɛm.bə	ˈmɛm.bə	Britfone agree	Wiktionary agree	-		verified
+middle	-	mˈɪdəl ~ ˈmɪdl̩	ˈmɪ.dl̩	Britfone agree	Wiktionary agree	-		verified
+needed	-	nˈiːdɪd ~ ˈniː.dɪd	ˈniː.dɪd	Britfone agree	Wiktionary agree	-		verified
+present	-	pɹɪzˈɛnt ~ pɹˈɛzənt ~ ˈpɹɛz.ənt ~ pɹɪˈzɛnt ~ pɹiːˈsɛnt	ˈpɹɛ.zn̩t	Britfone agree	Wiktionary agree	-		verified
+result	-	ɹɪzˈɐlt ~ ɹɪˈzʌlt	ɹɪ.ˈzʌlt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+sorry	-	sˈɒɹi ~ ˈsɒɹi	ˈsɒ.ɹi	Britfone agree	Wiktionary agree	-		verified
+takes	-	tˈeɪks ~ teɪks	ˈteɪks	Britfone agree	Wiktionary (no accent named) agree	-		verified
+training	-	tɹˈeɪnɪŋ ~ ˈtɹeɪnɪŋ	ˈtɹeɪ.nɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+wish	-	wˈɪʃ ~ wɪʃ	ˈwɪʃ	Britfone agree	Wiktionary agree	-		verified
+wouldn't	-	wˈʊdənt ~ ˈwʊdn̩t	ˈwʊ.dn̩t	Britfone agree	Wiktionary agree	-		verified
+answer	-	ˈɑːnsə ~ ˈɑːn.sə ~ ˈæn.sə	ˈɑːn.sə	Britfone agree	Wiktionary agree	-		verified
+design	-	dɪzˈaɪn ~ dɪˈzaɪn	dɪ.ˈzaɪn	Britfone agree	Wiktionary agree	-		verified
+finally	-	fˈaɪnəli ~ ˈfaɪ.nə.li ~ ˈfaɪn.li	ˈfaɪ.nə.li	Britfone agree	Wiktionary agree	-		verified
+girls	-	gˈɜːlz ~ ɡɜːlz	ˈɡɜːlz	Britfone agree	Wiktionary agree	-		verified
+gold	-	gˈəʊld ~ ɡəʊld	ˈɡəʊld	Britfone agree	Wiktionary agree	-		verified
+gone	-	gˈɒn ~ ɡɒn	ˈɡɒn	Britfone agree	Wiktionary agree	-		verified
+guess	-	gˈɛs ~ ɡɛs	ˈɡɛs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+interest	-	ˈɪntɹɪst ~ ˈɪntəɹɪst ~ ˈɪn.tɹɛst ~ ˈɪn.t(ə.)ɹɪst	ˈɪn.tɹɪst	Britfone agree	Wiktionary agree	-		verified
+july	-	dʒəlˈaɪ ~ dʒˌʊlˈaɪ ~ d͡ʒʊˈlaɪ ~ d͡ʒuˈlaɪ ~ d͡ʒəˈlaɪ	dʒə.ˈlaɪ	Britfone agree	Wiktionary agree	-		verified
+king	-	kˈɪŋ ~ ˈkɪŋ ~ ˈkɪŋɡ	ˈkɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+learn	-	lˈɜːn ~ lɜːn	ˈlɜːn	Britfone agree	Wiktionary agree	-		verified
+policy	-	pˈɒlɪsi ~ ˈpɒl.ə.si ~ ˈpɒl.ɪ.si	ˈpɒ.lɪ.si	Britfone agree	Wiktionary agree	-		verified
+society	-	səsˈaɪəti ~ səˈsaɪ.ə.ti	sə.ˈsaɪ.ə.ti	Britfone agree	Wiktionary agree	-		verified
+added	-	ˈædɪd ~ ˈæd.əd ~ ˈæd.ɪd	ˈa.dɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+al	-	ˈæl ~ æl ~ ɑːl	ˈal	Britfone agree	Wiktionary (no accent named) agree	-		verified
+alone	-	əlˈəʊn ~ əˈləʊn ~ əˈlɛːn ~ əˈlon ~ əˈloːn	ə.ˈləʊn	Britfone agree	Wiktionary agree	-		verified
+average	-	ˈævɹɪdʒ ~ ˈævəɹɪdʒ ~ ˈæv.(ə.)ɹɪd͡ʒ	ˈav.ɹɪdʒ	Britfone agree	Wiktionary agree	-		verified
+bank	-	bˈæŋk ~ ˈbæŋk	ˈbaŋk	Britfone agree	Wiktionary agree	-		verified
+brought	-	bɹˈɔːt ~ bɹɔːt	ˈbɹɔːt	Britfone agree	Wiktionary agree	-		verified
+certain	-	sˈɜːtən ~ ˈsɜː.tən ~ ˈsɜː.tn̩	ˈsɜːʔ.n̩	Britfone agree	Wiktionary agree	-	ʔ for t before a consonant	verified
+church	-	tʃˈɜːtʃ ~ t͡ʃɜːt͡ʃ	ˈtʃɜːtʃ	Britfone agree	Wiktionary agree	-		verified
+east	-	ˈiːst ~ iːst	ˈiːst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+hands	-	hˈændz ~ hæn(d)z	ˈhandz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+let's	-	lˈɛts ~ lɛts	ˈlɛts	Britfone agree	Wiktionary (no accent named) agree	-		verified
+longer	-	lˈɒŋgə ~ ˈlɒŋ.ɡə ~ ˈlɒŋ.ə	ˈlɒŋ.ɡə	Britfone agree	Wiktionary agree	-		verified
+medical	-	mˈɛdɪkəl ~ ˈmɛdɪkl̩	ˈmɛ.dɪ.kl̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+movie	-	mˈuːvi ~ ˈmuːvi	ˈmuː.vi	Britfone agree	Wiktionary (no accent named) agree	-		verified
+original	-	əɹˈɪdʒɪnəl ~ əˈɹɪd͡ʒ.ɪ.nəl ~ əˈɹɪd͡ʒ.ə.nəl ~ əˈɹɪd͡ʒ.nəl	ə.ˈɹɪ.dʒɪ.nl̩	Britfone agree	Wiktionary agree	-		verified
+park	-	pˈɑːk ~ pɑɹk ~ pɑːk	ˈpɑːk	Britfone agree	Wiktionary agree	-		verified
+performance	-	pəfˈɔːməns ~ pəˈfɔː.mən(t)s	pə.ˈfɔː.məns	Britfone agree	Wiktionary agree	-		verified
+press	-	pɹˈɛs ~ pɹɛs	ˈpɹɛs	Britfone agree	Wiktionary agree	-		verified
+received	-	ɹɪsˈiːvd ~ ɹɪˈsiːvd	ɹɪ.ˈsiːvd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+role	-	ɹˈəʊl ~ ɹəʊl	ˈɹəʊl	Britfone agree	Wiktionary agree	-		verified
+sent	-	sˈɛnt ~ sɛnt	ˈsɛnt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+themselves	-	ðəmsˈɛlvz ~ ðɛmsˈɛlvz ~ ðɛmˈsɛlvz ~ ðəmˈsɛlvz	ðəm.ˈsɛlvz	Britfone agree	Wiktionary agree	-		verified
+tried	-	tɹˈaɪd ~ tɹaɪd	ˈtɹaɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+worked	-	wˈɜːkt ~ wɜːkt	ˈwɜːkt	Britfone agree	Wiktionary agree	-		verified
+worth	-	wˈɜːθ ~ ˈwɜːθ	ˈwɜːθ	Britfone agree	Wiktionary agree	-		verified
+areas	-		ˈɛː.ɹi.əz	Britfone differ	-	-	also ˈɛəɹɪəz	unresolved
+became	-	bɪkˈeɪm ~ bɪˈkeɪm	bɪ.ˈkeɪm	Britfone agree	Wiktionary (no accent named) agree	-		verified
+bill	-	bˈɪl ~ ˈbɪl	ˈbɪl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+books	-	bˈʊks ~ bʊks	ˈbʊks	Britfone agree	Wiktionary (no accent named) agree	-		verified
+cool	-	kˈuːl ~ kuːl	ˈkuːl	Britfone agree	Wiktionary agree	-		verified
+director	-	daɪɹˈɛktə ~ dɪɹˈɛktə ~ dɪˈɹɛk.tə(ɹ) ~ daɪˈɹɛk.tə(ɹ) ~ daɪ̯əˈɹɛk.tə(ɹ)	daɪ.ˈɹɛk.tə	Britfone agree	Wiktionary agree	-		verified
+exactly	-	ɪgzˈæktli ~ ɪɡˈzæk(t).li	ɪɡ.ˈzakt.li	Britfone agree	Wiktionary (no accent named) agree	-		verified
+giving	-	gˈɪvɪŋ ~ ˈɡɪvɪŋ	ˈɡɪ.vɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+ground	-	gɹˈaʊnd ~ ɡɹaʊnd	ˈɡɹaʊnd	Britfone agree	Wiktionary agree	-		verified
+meeting	-	mˈiːtɪŋ ~ ˈmiːtɪŋ	ˈmiː.tɪŋ	Britfone agree	Wiktionary agree	-		verified
+provide	-	pɹəvˈaɪd ~ pɹəˈvaɪd	pɹə.ˈvaɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+questions	-	kwˈɛstʃənz ~ ˈkwɛst͡ʃənz	ˈkwɛs.tʃənz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+relationship	-	ɹɪlˈeɪʃənʃˌɪp ~ ɹɪˈleɪʃ(ə)nˌʃɪp	ɹɪ.ˈleɪ.ʃən.ˌʃɪp	Britfone agree	Wiktionary agree	-		verified
+september	-	sɛptˈɛmbə ~ sɛpˈtɛmbə ~ səpˈtɛmbə	sɛp.ˈtɛm.bə	Britfone agree	Wiktionary agree	-		verified
+sound	-	sˈaʊnd ~ ˈsaʊ̯nd	ˈsaʊnd	Britfone agree	Wiktionary agree	-		verified
+source	-	sˈɔːs ~ sɔːs	ˈsɔːs	Britfone agree	Wiktionary agree	-		verified
+usually	-		ˈjuː.ʒuː.ə.li	Britfone differ	Wiktionary differ	-	also jˈuːʒʊəli ~ ˈjuːʒʊəli ~ ˈjuːʒli ~ ˈjuːʒəli	unresolved
+value	-	vˈæljuː ~ ˈvæl.juː	ˈva.ljuː	Britfone agree	Wiktionary agree	-		verified
+evidence	-	ˈɛvɪdəns ~ ˈɛv.ɪ.dəns ~ ˈɛv.ə.dəns	ˈɛ.vɪ.dn̩s	Britfone agree	Wiktionary agree	-		verified
+follow	-	fˈɒləʊ ~ ˈfɒləʊ ~ ˈfɒlə ~ ˈfɔlo	ˈfɒ.ləʊ	Britfone agree	Wiktionary agree	-		verified
+lives	-	lˈɪvz ~ lˈaɪvz ~ lɪvz ~ laɪvz	ˈlɪvz	Britfone agree	Wiktionary agree	-		verified
+official	-	əfˈɪʃəl ~ əˈfɪʃəl	ə.ˈfɪ.ʃl̩	Britfone agree	Wiktionary agree	-		verified
+ok	-	ˌəʊˈkeɪ	ˈəʊ.ˈkeɪ	-	Wiktionary agree	-		single
+production	-	pɹədˈɐkʃən ~ pɹəˈdʌkʃn̩	pɹə.ˈdʌk.ʃən	Britfone agree	Wiktionary agree	-		verified
+rate	-	ɹˈeɪt ~ ɹeɪt	ˈɹeɪt	Britfone agree	Wiktionary agree	-		verified
+reading	-	ɹˈiːdɪŋ ~ ɹˈɛdɪŋ ~ ˈɹiːdɪŋ	ˈɹiː.dɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+round	-	ɹˈaʊnd ~ ˈɹaʊ̯nd ~ ɹʊnd ~ ɹuːnd	ˈɹaʊnd	Britfone agree	Wiktionary agree	-		verified
+save	-	sˈeɪv ~ seɪv	ˈseɪv	Britfone agree	Wiktionary agree	-		verified
+stand	-	stˈænd ~ stænd	ˈstand	Britfone agree	Wiktionary agree	-		verified
+stuff	-	stˈɐf ~ stʌf	ˈstʌf	Britfone agree	Wiktionary agree	-		verified
+tax	-	tˈæks ~ tæks	ˈtaks	Britfone agree	Wiktionary (no accent named) agree	-		verified
+whatever	-	wˌɒtˈɛvə ~ ʍɒtˈɛv.ə ~ wɒtˈɛv.ə	ˌwɒ.ˈtɛ.və	Britfone agree	Wiktionary agree	-		verified
+amount	-	əmˈaʊnt ~ əˈmaʊnt	ə.ˈmaʊnt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+blue	-	blˈuː ~ bluː	ˈbluː	Britfone agree	Wiktionary agree	-		verified
+countries	-	kˈɐntɹiz ~ ˈkʌntɹiz	ˈkʌn.tɹiz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+david	-	dˈeɪvɪd ~ ˈdeɪvɪd ~ ˈdeɪvəd	ˈdeɪ.vɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+drive	-	dɹˈaɪv ~ dɹaɪv	ˈdɹaɪv	Britfone agree	Wiktionary agree	-		verified
+eat	-	ˈiːt ~ iːt	ˈiːt	Britfone agree	Wiktionary agree	-		verified
+fall	-	fˈɔːl ~ fɔːl ~ fɔl ~ faːl	ˈfɔːl	Britfone agree	Wiktionary agree	-		verified
+fast	-	fˈɑːst ~ fɑːst	ˈfɑːst	Britfone agree	Wiktionary agree	-		verified
+federal	-	fˈɛdɹəl ~ fˈɛdəɹəl	ˈfɛ.dɹəl	Britfone agree	Wiktionary differ	-	also ˈfɛdəɹəl	unresolved
+feeling	-	fˈiːlɪŋ ~ ˈfiː.lɪŋ	ˈfiː.lɪŋ	Britfone agree	Wiktionary agree	-		verified
+felt	-	fˈɛlt ~ ˈfɛlt	ˈfɛlt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+green	-	gɹˈiːn ~ ɡɹiːn	ˈɡɹiːn	Britfone agree	Wiktionary agree	-		verified
+league	-	lˈiːg ~ liːɡ	ˈliːɡ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+management	-	mˈænɪdʒmənt ~ ˈmæn.ɪdʒ.mənt	ˈma.nɪdʒ.mənt	Britfone agree	Wiktionary agree	-		verified
+match	-	mˈætʃ ~ mæt͡ʃ	ˈmatʃ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+model	-	mˈɒdəl ~ ˈmɒd.l̩	ˈmɒ.dl̩	Britfone agree	Wiktionary agree	-		verified
+picture	-	pˈɪktʃə ~ ˈpɪk.t͡ʃə	ˈpɪk.tʃə	Britfone agree	Wiktionary agree	-		verified
+size	-	sˈaɪz ~ saɪz	ˈsaɪz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+step	-	stˈɛp ~ stɛp	ˈstɛp	Britfone agree	Wiktionary agree	-		verified
+trust	-	tɹˈɐst ~ tɹʌst	ˈtɹʌst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+you've	-	juːv ~ jʊv ~ jəv	ˈjuːv	-	Wiktionary agree	-		single
+central	-	sˈɛntɹəl ~ ˈsɛntɹ(ə)l	ˈsɛn.tɹəl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+changes	-	tʃˈeɪndʒɪz ~ ˈt͡ʃeɪnd͡ʒɪz	ˈtʃeɪn.dʒɪz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+england	-	ˈɪŋglənd ~ ˈɪŋ.ɡlənd	ˈɪŋ.ɡlənd	Britfone agree	Wiktionary agree	-		verified
+forward	-	fˈɔːwəd ~ ˈfɔːwəd	ˈfɔː.wəd	Britfone agree	Wiktionary agree	-		verified
+groups	-	gɹˈuːps ~ ɡɹuːps	ˈɡɹuːps	Britfone agree	Wiktionary (no accent named) agree	-		verified
+hey	-	hˈeɪ ~ heɪ	ˈheɪ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+mom	-	mˈɒm ~ mɒm	ˈmɒm	Britfone agree	Wiktionary agree	-		verified
+page	-	pˈeɪdʒ ~ peɪd͡ʒ	ˈpeɪdʒ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+paid	-	pˈeɪd ~ peɪd	ˈpeɪd	Britfone agree	Wiktionary agree	-		verified
+range	-	ɹˈeɪndʒ ~ ˈɹeɪnd͡ʒ	ˈɹeɪndʒ	Britfone agree	Wiktionary agree	-		verified
+review	-	ɹɪvjˈuː ~ ɹɪˈvjuː	ɹɪ.ˈvjuː	Britfone agree	Wiktionary agree	-		verified
+science	-	sˈaɪəns ~ ˈsaɪ.əns	ˈsaɪ.əns	Britfone agree	Wiktionary (no accent named) agree	-		verified
+trade	-	tɹˈeɪd ~ tɹeɪd	ˈtɹeɪd	Britfone agree	Wiktionary agree	-		verified
+uk	-		ˌjuː.ˈkeɪ	-	-	-		predicted
+upon	-	əpˈɒn ~ əˈpɒn	ə.ˈpɒn	Britfone agree	Wiktionary agree	-		verified
+various	-	ˈvɛəɹi.əs	ˈvɛː.ɹi.əs	Britfone differ	Wiktionary agree	-	also vˈɛəɹɪəs	unresolved
+attention	-	ətˈɛnʃən ~ əˈtɛn.ʃn̩	ə.ˈtɛn.ʃən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+brother	-	bɹˈɐðə ~ ˈbɹʌðə	ˈbɹʌ.ðə	Britfone agree	Wiktionary agree	-		verified
+cannot	-	kˈænɒt ~ ˈkænɒt ~ ˌkænˈɒt	ˈka.nɒt	Britfone agree	Wiktionary agree	-		verified
+character	-	kˈæɹɪktə ~ ˈkæɹ.ɪk.tə	ˈka.ɹɪk.tə	Britfone agree	Wiktionary agree	-		verified
+chief	-	tʃˈiːf ~ t͡ʃiːf	ˈtʃiːf	Britfone agree	Wiktionary (no accent named) agree	-		verified
+cup	-	kˈɐp ~ ˈkʌp	ˈkʌp	Britfone agree	Wiktionary agree	-		verified
+football	-	fˈʊtbˌɔːl ~ ˈfʊt.bɔːl	ˈfʊʔ.ˌbɔːl	Britfone agree	Wiktionary agree	-	ʔ for t before a consonant	verified
+hate	-	hˈeɪt ~ heɪt	ˈheɪt	Britfone agree	Wiktionary agree	-		verified
+haven't	-	hˈævənt ~ ˈhæv.n̩t	ˈha.vənt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+james	-	dʒˈeɪmz ~ d͡ʒeɪmz	ˈdʒeɪmz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+led	-	lˈɛd ~ ˈlɛd	ˈlɛd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+looked	-	lˈʊkt ~ lʊkt	ˈlʊkt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+lower	-	lˈəʊə ~ ˈləʊ.ə ~ ˈlaʊə ~ ˈlaʊ.ə	ˈləʊ.ə	Britfone agree	Wiktionary agree	-		verified
+natural	-	nˈætʃɹəl ~ nˈætʃəɹəl ~ ˈnæt͡ʃ.(ə.)ɹəl	ˈnatʃ.ɹəl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+october	-	ɒktˈəʊbə ~ ɒkˈtəʊ.bə	ɒk.ˈtəʊ.bə	Britfone agree	Wiktionary agree	-		verified
+property	-	pɹˈɒpəti ~ ˈpɹɒp.ə.ti	ˈpɹɒ.pə.ti	Britfone agree	Wiktionary agree	-		verified
+quality	-	kwˈɒlɪti ~ ˈkwɒlɪti	ˈkwɒ.lɪ.ti	Britfone agree	Wiktionary agree	-		verified
+send	-	sˈɛnd ~ sɛnd	ˈsɛnd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+style	-	stˈaɪl ~ staɪl	ˈstaɪl	Britfone agree	Wiktionary agree	-		verified
+vote	-	vˈəʊt ~ vəʊt	ˈvəʊt	Britfone agree	Wiktionary agree	-		verified
+amazing	-	əmˈeɪzɪŋ ~ əˈmeɪ.zɪŋ ~ əˈmeɪ.zɪnɡ	ə.ˈmeɪ.zɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+august	-	ˈɔːgəst	ˈɔː.ɡəst	Britfone agree	Wiktionary differ	-	also ɔːˈɡʌst	unresolved
+blood	-	blˈɐd ~ blʌd	ˈblʌd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+china	-	tʃˈaɪnə ~ ˈt͡ʃaɪ̯nə	ˈtʃaɪ.nə	Britfone agree	Wiktionary (no accent named) agree	-		verified
+complete	-	kəmplˈiːt ~ kəmˈpliːt ~ kɒmˈpliːt	kəm.ˈpliːt	Britfone agree	Wiktionary agree	-		verified
+dog	-	dˈɒg ~ dɒɡ	ˈdɒɡ	Britfone agree	Wiktionary agree	-		verified
+economic	-	ˌiːkənˈɒmɪk ~ ˌɛkənˈɒmɪk ~ ˌiːkəˈnɒmɪk	ˌiː.kə.ˈnɒ.mɪk	Britfone agree	Wiktionary agree	-		verified
+hell	-	hˈɛl ~ hɛl	ˈhɛl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+involved	-	ɪnvˈɒlvd ~ ɪnˈvɒlvd	ˌɪn.ˈvɒlvd	Britfone agree	Wiktionary agree	-		verified
+itself	-	ɪtsˈɛlf ~ ɪtˈsɛlf	ˌɪt.ˈsɛlf	Britfone agree	Wiktionary agree	-		verified
+language	-	lˈæŋgwɪdʒ ~ ˈlæŋ.ɡwɪd͡ʒ	ˈlaŋ.ɡwɪdʒ	Britfone agree	Wiktionary agree	-		verified
+lord	-	lˈɔːd ~ lɔːd	ˈlɔːd	Britfone agree	Wiktionary agree	-		verified
+november	-	nəʊvˈɛmbə ~ nəʊˈvɛmbə ~ nəˈvɛmbə	nəʊ.ˈvɛm.bə	Britfone agree	Wiktionary agree	-		verified
+oil	-	ˈɔɪl ~ ɔɪl	ˈɔɪl	Britfone agree	Wiktionary agree	-		verified
+related	-	ɹɪlˈeɪtɪd ~ ɹɪˈleɪtɪd	ɹɪ.ˈleɪ.tɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+serious	-	ˈsɪə.ɹi.əs ~ ˈsɪː.ɹi.əs	ˈsɪə.ɹi.əs	Britfone differ	Wiktionary agree	-	also sˈɪəɹɪəs	unresolved
+stage	-	stˈeɪdʒ ~ steɪd͡ʒ ~ stɑːʒ	ˈsteɪdʒ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+terms	-	tˈɜːmz ~ tɜːmz	ˈtɜːmz	Britfone agree	Wiktionary agree	-		verified
+title	-	tˈaɪtəl ~ ˈtaɪ̯.təl ~ ˈtaɪ̯.ɾəl	ˈtaɪ.tl̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+add	-	ˈæd ~ æd	ˈad	Britfone agree	Wiktionary (no accent named) agree	-		verified
+article	-	ˈɑːtɪkəl ~ ˈɑːtɪkl̩	ˈɑː.tɪ.kl̩	Britfone agree	Wiktionary agree	-		verified
+attack	-	ətˈæk ~ əˈtæk	ə.ˈtak	Britfone agree	Wiktionary agree	-		verified
+born	-	bˈɔːn	ˈbɔːn	Britfone agree	-	-		single
+couldn't	-	kˈʊdənt ~ ˈkʊd.n̩t	ˈkʊ.dn̩t	Britfone agree	Wiktionary (no accent named) agree	-		verified
+damn	-	dˈæm ~ ˈdæm	ˈdam	Britfone agree	Wiktionary agree	-		verified
+decided	-	dɪsˈaɪdɪd	ˌdɪ.ˈsaɪ.dɪd	Britfone agree	-	-		single
+decision	-	dɪsˈɪʒən ~ dɪˈsɪʒn̩	dɪ.ˈsɪ.ʒən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+enjoy	-	ɛndʒˈɔɪ ~ ɪndʒˈɔɪ ~ ɛnˈd͡ʒɔɪ ~ ɪnˈd͡ʒɔɪ ~ ənˈd͡ʒɔɪ	ˌɛn.ˈdʒɔɪ	Britfone agree	Wiktionary agree	-		verified
+entire	-	ɪntˈaɪə ~ ɪnˈtaɪə ~ ənˈtaɪə	ɪn.ˈtaɪ.ə	Britfone agree	Wiktionary agree	-		verified
+french	-	fɹˈɛntʃ ~ fɹɛnt͡ʃ	ˈfɹɛntʃ	Britfone agree	Wiktionary agree	-		verified
+january	-	dʒˈænjʊəɹi ~ ˈd͡ʒæn.jʊ.ə.ɹi ~ ˈd͡ʒæn.jə.ɹi	ˈdʒa.njʊə.ɹi	Britfone agree	Wiktionary agree	-		verified
+kill	-	kˈɪl ~ ˈkɪl	ˈkɪl	Britfone agree	Wiktionary agree	-		verified
+met	-	mˈɛt ~ mɛt	ˈmɛt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+perhaps	-	pəhˈæps ~ pəˈhæps ~ pəˈɹæps ~ ˈpɹæps	pə.ˈhaps	Britfone agree	Wiktionary agree	-		verified
+release	-	ɹɪlˈiːs ~ ɹəˈliːs ~ ɹɪˈliːs ~ ɹiˈliːs ~ ɹiːˈliːs	ɹɪ.ˈliːs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+situation	-		ˌsɪ.tʃuː.ˈeɪ.ʃən	Britfone weak	Wiktionary differ	-	also sˌɪtʃʊˈeɪʃən ~ ˌsɪt.juːˈeɪ.ʃən ~ ˌsɪt.juˈeɪ.ʃən	unresolved
+technology	-	tɛknˈɒlədʒi ~ tɛkˈnɒl.ə.dʒi	tɛk.ˈnɒ.lə.dʒi	Britfone agree	Wiktionary agree	-		verified
+turned	-	tˈɜːnd ~ tɜːnd	ˈtɜːnd	Britfone agree	Wiktionary agree	-		verified
+website	-	wˈɛbsˌaɪt ~ ˈwɛb(ˌ)saɪt	ˈwɛb.ˌsaɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+written	-	ɹˈɪtən ~ ˈɹɪ.tn̩	ˈɹɪʔ.n̩	Britfone agree	Wiktionary (no accent named) agree	-	ʔ for t before a consonant	verified
+choice	-	tʃˈɔɪs ~ tʃɔɪs	ˈtʃɔɪs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+code	-	kˈəʊd ~ kəʊd	ˈkəʊd	Britfone agree	Wiktionary agree	-		verified
+considered	-	kənsˈɪdəd ~ kənˈsɪdəd	kən.ˈsɪ.dəd	Britfone agree	Wiktionary agree	-		verified
+continue	-	kəntˈɪnjuː ~ kənˈtɪn.juː	kən.ˈtɪ.njuː	Britfone agree	Wiktionary agree	-		verified
+council	-	kˈaʊnsəl ~ ˈkaʊn.səl	ˈkaʊn.sl̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+cover	-	kˈɐvə ~ ˈkʌvə	ˈkʌ.və	Britfone agree	Wiktionary agree	-		verified
+currently	-	kˈɐɹəntli ~ ˈkʌɹ.ənt.li	ˈkʌ.ɹənʔ.li	Britfone agree	Wiktionary agree	-	ʔ for t before a consonant	verified
+door	-	dˈɔː ~ dɔː	ˈdɔː	Britfone agree	Wiktionary agree	-		verified
+election	-	ɪlˈɛkʃən ~ ɪˈlɛkʃ(ə)n	ɪ.ˈlɛk.ʃən	Britfone agree	Wiktionary agree	-		verified
+european	-	jˌʊəɹəpˈiːən ~ (ˌ)jʊə.ɹəˈpiː.ən ~ (ˌ)jʊə.ɹəˈpɪ.ən	ˌjʊə.ɹə.ˈpiː.ən	Britfone agree	Wiktionary agree	-		verified
+events	-	ɪvˈɛnts ~ ɪˈvɛnts	ɪ.ˈvɛnts	Britfone agree	Wiktionary agree	-		verified
+financial	-	fˌaɪnˈænʃəl ~ fɪnˈænʃəl ~ faɪˈnæn.ʃəl ~ fɪˈnæn.ʃəl	ˌfaɪ.ˈnan.ʃl̩	Britfone agree	Wiktionary agree	-		verified
+foreign	-	fˈɒɹɪn ~ ˈfɒɹɪn ~ ˈfɒɹən	ˈfɒ.ɹɪn	Britfone agree	Wiktionary agree	-		verified
+hair	-	hˈɛə ~ ˈhɛə	ˈhɛː	Britfone agree	Wiktionary agree	-		verified
+increase	-	ˈɪnkɹˌiːs ~ ɪnkɹˈiːs ~ ɪnˈkɹiːs ~ ˈɪnkɹiːs	ˌɪn.ˈkɹiːs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+legal	-	lˈiːgəl ~ ˈliː.ɡəl	ˈliː.ɡl̩	Britfone agree	Wiktionary agree	-		verified
+lose	-	lˈuːz ~ luːz	ˈluːz	Britfone agree	Wiktionary agree	-		verified
+pick	-	pˈɪk ~ pɪk	ˈpɪk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+race	-	ɹˈeɪs ~ ɹeɪs	ˈɹeɪs	Britfone agree	Wiktionary agree	-		verified
+seem	-	sˈiːm ~ ˈsiːm	ˈsiːm	Britfone agree	Wiktionary (no accent named) agree	-		verified
+seven	-	sˈɛvən ~ ˈsɛvən	ˈsɛ.vən	Britfone agree	Wiktionary agree	-		verified
+sign	-	sˈaɪn ~ saɪn	ˈsaɪn	Britfone agree	Wiktionary agree	-		verified
+simple	-	sˈɪmpəl ~ ˈsɪm.pəl	ˈsɪm.pl̩	Britfone agree	Wiktionary agree	-		verified
+simply	-	sˈɪmpli ~ ˈsɪmpli	ˈsɪm.pli	Britfone agree	Wiktionary agree	-		verified
+staff	-	stˈɑːf ~ stɑːf ~ stæf	ˈstɑːf	Britfone agree	Wiktionary (no accent named) agree	-		verified
+super	-	sˈuːpə ~ ˈsuːpə	ˈsuː.pə	Britfone agree	Wiktionary agree	-		verified
+union	-	jˈuːnjən ~ ˈjuː.njən ~ ˈjuː.ni.ən	ˈjuː.njən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+walk	-	wˈɔːk ~ wɔːk ~ waːk ~ wɔk	ˈwɔːk	Britfone agree	Wiktionary agree	-		verified
+washington	-	wˈɒʃɪŋtən ~ ˈwɒʃɪŋtən	ˈwɒ.ʃɪŋ.tən	Britfone agree	Wiktionary agree	-		verified
+began	-	bɪgˈæn ~ bɪˈɡæn	bɪ.ˈɡan	Britfone agree	Wiktionary agree	-		verified
+built	-	bˈɪlt ~ ˈbɪlt	ˈbɪlt	Britfone agree	Wiktionary agree	-		verified
+career	-	kəɹˈɪə ~ kəˈɹɪə	kə.ˈɹɪə	Britfone agree	Wiktionary agree	-		verified
+changed	-	tʃˈeɪndʒd ~ t͡ʃeɪnd͡ʒd	ˈtʃeɪndʒd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+crazy	-	kɹˈeɪzi ~ ˈkɹeɪ.zi	ˈkɹeɪ.zi	Britfone agree	Wiktionary agree	-		verified
+daily	-	dˈeɪli ~ ˈdeɪli	ˈdeɪ.li	Britfone agree	Wiktionary (no accent named) agree	-		verified
+daughter	-	dˈɔːtə ~ ˈdɔːtə	ˈdɔː.tə	Britfone agree	Wiktionary agree	-		verified
+december	-	dɪsˈɛmbə ~ dɪˈsɛmbə	dɪ.ˈsɛm.bə	Britfone agree	Wiktionary agree	-		verified
+die	-	dˈaɪ ~ daɪ	ˈdaɪ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+difficult	-	dˈɪfɪkəlt ~ ˈdɪfɪkəlt	ˈdɪ.fɪ.kl̩t	Britfone agree	Wiktionary (no accent named) agree	-		verified
+figure	-	fˈɪgə ~ ˈfɪɡə	ˈfɪ.ɡə	Britfone agree	Wiktionary agree	-		verified
+hospital	-	hˈɒspˌɪtəl ~ ˈhɒs.pɪ.tl̩	ˈhɒ.ˌspɪ.tl̩	Britfone agree	Wiktionary agree	-		verified
+knows	-	nˈəʊz ~ nəʊz ~ naːz	ˈnəʊz	Britfone agree	Wiktionary agree	-		verified
+loss	-	lˈɒs ~ lɒs	ˈlɒs	Britfone agree	Wiktionary agree	-		verified
+modern	-	mˈɒdən ~ ˈmɒd.ən	ˈmɒ.dən	Britfone agree	Wiktionary agree	-		verified
+ones	-	wˈɐnz ~ wʌnz	ˈwʌnz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+paper	-	pˈeɪpə ~ ˈpeɪ̯.pə	ˈpeɪ.pə	Britfone agree	Wiktionary agree	-		verified
+parts	-	pˈɑːts ~ pɑːts	ˈpɑːts	Britfone agree	Wiktionary agree	-		verified
+popular	-	pˈɒpjʊlə ~ ˈpɒp.jʊ.lə	ˈpɒ.pjʊ.lə	Britfone agree	Wiktionary agree	-		verified
+published	-	pˈɐblɪʃt ~ ˈpʌblɪʃt	ˈpʌ.blɪʃt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+safe	-	sˈeɪf ~ ˈseɪ̯f	ˈseɪf	Britfone agree	Wiktionary (no accent named) agree	-		verified
+starting	-	stˈɑːtɪŋ ~ ˈstɑːtɪŋ	ˈstɑː.tɪŋ	Britfone agree	Wiktionary agree	-		verified
+systems	-	sˈɪstəmz ~ ˈsɪstəmz	ˈsɪ.stəmz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+version	-	vˈɜːʒən ~ ˈvɜːʒn̩ ~ ˈvɜːʃn̩	ˈvɜː.ʒən	Britfone agree	Wiktionary agree	-		verified
+voice	-	vˈɔɪs ~ vɔɪs	ˈvɔɪs	Britfone agree	Wiktionary agree	-		verified
+whose	-	hˈuːz ~ huːz	ˈhuːz	Britfone agree	Wiktionary agree	-		verified
+writing	-	ɹˈaɪtɪŋ ~ ˈɹaɪtɪŋ	ˈɹaɪ.tɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+army	-	ˈɑːmi ~ ˈɑː.mi	ˈɑː.mi	Britfone agree	Wiktionary agree	-		verified
+australia	-	ɒˈstɹeɪ.liː.ə ~ ɒˈstɹeɪ.li.jə	ɒ.ˈstɹeɪ.li.ə	Britfone differ	Wiktionary agree	-	also ɒstɹˈeɪlɪə	unresolved
+earth	-	ˈɜːθ ~ ɜːθ ~ ɜːf	ˈɜːθ	Britfone agree	Wiktionary agree	-		verified
+forget	-	fəgˈɛt ~ fəˈɡɛt	fə.ˈɡɛt	Britfone agree	Wiktionary agree	-		verified
+goal	-	gˈəʊl ~ ɡəʊl	ˈɡəʊl	Britfone agree	Wiktionary agree	-		verified
+huge	-	hjˈuːdʒ ~ hjuːd͡ʒ	ˈhjuːdʒ	Britfone agree	Wiktionary agree	-		verified
+internet	-	ˈɪntənˌɛt ~ ˈɪn.təˌnɛt ~ ˈɪntəˌnɛt ~ ˌɪntəˈnɛt	ˈɪn.tə.ˌnɛt	Britfone agree	Wiktionary agree	-		verified
+listen	-	lˈɪsən ~ ˈlɪsən	ˈlɪ.sn̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+okay	-	ˌəʊkˈeɪ ~ ˌəʊˈkeɪ ~ əˈkeɪ	ˌəʊ.ˈkeɪ	Britfone agree	Wiktionary agree	-		verified
+practice	-	pɹˈæktɪs ~ ˈpɹæktɪs	ˈpɹak.tɪs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+rules	-	ɹˈuːlz ~ ˈɹuːlz	ˈɹuːlz	Britfone agree	Wiktionary agree	-		verified
+sea	-	sˈiː ~ siː	ˈsiː	Britfone agree	Wiktionary (no accent named) agree	-		verified
+sir	-	sˈɜː ~ sɜː ~ sə(ɹ)	ˈsɜː	Britfone agree	Wiktionary agree	-		verified
+success	-	səksˈɛs ~ səkˈsɛs	sək.ˈsɛs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+towards	-	təˈwɔːdz	tə.ˈwɔːdz	Britfone differ	Wiktionary agree	-	also təwˈɔːdz ~ tˈɔːdz	unresolved
+waiting	-	wˈeɪtɪŋ ~ ˈweɪtɪŋ	ˈweɪ.tɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+ways	-	wˈeɪz ~ weɪz	ˈweɪz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+access	-	ˈæksˌɛs ~ ˈæksɛs ~ əkˈsɛs	ˈak.ˌsɛs	Britfone agree	Wiktionary agree	-		verified
+aren't	-	ˈɑːnt ~ ɑːnt	ˈɑːnt	Britfone agree	Wiktionary agree	-		verified
+base	-	bˈeɪs ~ beɪs	ˈbeɪs	Britfone agree	Wiktionary agree	-		verified
+below	-	bɪlˈəʊ ~ bɪˈləʊ ~ bɪˈlaː	bɪ.ˈləʊ	Britfone agree	Wiktionary agree	-		verified
+created	-	kɹiːˈeɪtɪd ~ kɹiːˈeɪ̯t.ɪd	kɹi.ˈeɪ.tɪd	Britfone agree	Wiktionary agree	-		verified
+deep	-	dˈiːp ~ diːp	ˈdiːp	Britfone agree	Wiktionary (no accent named) agree	-		verified
+followed	-	fˈɒləʊd ~ ˈfɒl.əʊd ~ ˈfɒl.əd	ˈfɒ.ləʊd	Britfone agree	Wiktionary agree	-		verified
+la	-	lˈɑː ~ lɑː	ˈlɑː	Britfone agree	Wiktionary (no accent named) agree	-		verified
+lol	-	lˈɒl	ˈlɒl	Britfone agree	-	-		single
+mark	-	mˈɑːk ~ mɑːk	ˈmɑːk	Britfone agree	Wiktionary agree	-		verified
+missing	-	mˈɪsɪŋ ~ ˈmɪsɪŋ	ˈmɪ.sɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+offer	-	ˈɒfə ~ ˈɒfə ~ ˈɔfəɾ	ˈɒ.fə	Britfone agree	Wiktionary agree	-		verified
+pass	-	pˈɑːs ~ pɑːs ~ pæs	ˈpɑːs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+professional	-	pɹəfˈɛʃənəl ~ pɹəˈfɛʃ.ə.nəl	pɹə.ˈfɛ.ʃə.nl̩	Britfone agree	Wiktionary agree	-		verified
+released	-	ɹɪlˈiːst ~ ɹɪˈliːst	ɹɪ.ˈliːst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+risk	-	ɹˈɪsk ~ ɹɪsk	ˈɹɪsk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+schools	-	skˈuːlz ~ skuːlz	ˈskuːlz	Britfone agree	Wiktionary agree	-		verified
+sleep	-	slˈiːp ~ sliːp	ˈsliːp	Britfone agree	Wiktionary (no accent named) agree	-		verified
+table	-	tˈeɪbəl ~ ˈteɪbl̩	ˈteɪ.bl̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+ten	-	tˈɛn ~ tɛn	ˈtɛn	Britfone agree	Wiktionary agree	-		verified
+truth	-	tɹˈuːθ ~ tɹuːθ	ˈtɹuːθ	Britfone agree	Wiktionary agree	-		verified
+ball	-	bˈɔːl ~ bɔːl ~ bɔl ~ baːl	ˈbɔːl	Britfone agree	Wiktionary agree	-		verified
+box	-	bˈɒks ~ bɒks	ˈbɒks	Britfone agree	Wiktionary agree	-		verified
+build	-	bˈɪld ~ bɪld	ˈbɪld	Britfone agree	Wiktionary (no accent named) agree	-		verified
+card	-	kˈɑːd	ˈkɑːd	Britfone agree	-	-		single
+cases	-	kˈeɪsɪz ~ ˈkeɪsɪz	ˈkeɪ.sɪz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+dark	-	dˈɑːk ~ dɑːk	ˈdɑːk	Britfone agree	Wiktionary agree	-		verified
+district	-	dˈɪstɹɪkt ~ ˈdɪstɹɪkt	ˈdɪ.stɹɪkt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+europe	-	jˈʊəɹəp ~ ˈjʊə.ɹəp ~ ˈjɔː.ɹəp	ˈjʊə.ɹəp	Britfone agree	Wiktionary agree	-		verified
+george	-	dʒˈɔːdʒ ~ dʒɔːdʒ	ˈdʒɔːdʒ	Britfone agree	Wiktionary agree	-		verified
+india	-	ˈɪndiːə	ˈɪn.di.ə	Britfone differ	Wiktionary agree	-	also ˈɪndɪə	unresolved
+mine	-	mˈaɪn ~ maɪ̯n	ˈmaɪn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+minister	-	mˈɪnɪstə ~ ˈmɪn.ɪs.tə	ˈmɪ.nɪ.stə	Britfone agree	Wiktionary agree	-		verified
+note	-	nˈəʊt ~ nəʊ̯t	ˈnəʊt	Britfone agree	Wiktionary agree	-		verified
+percent	-	pəsˈɛnt ~ pəˈsɛnt	pə.ˈsɛnt	Britfone agree	Wiktionary agree	-		verified
+piece	-	pˈiːs ~ piːs	ˈpiːs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+products	-	pɹˈɒdɐkts ~ ˈpɹɒd.əkts ~ ˈpɹɒd.ʌkts	ˈpɹɒ.dʌkts	Britfone agree	Wiktionary agree	-		verified
+recent	-	ɹˈiːsənt ~ ˈɹiː.sənt	ˈɹiː.sn̩t	Britfone agree	Wiktionary agree	-		verified
+seeing	-	sˈiːɪŋ ~ ˈsiː.ɪŋ	ˈsiː.ɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+straight	-	stɹˈeɪt ~ stɹeɪt	ˈstɹeɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+visit	-	vˈɪzɪt ~ ˈvɪzɪt	ˈvɪ.zɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+wall	-	wˈɔːl ~ wɔːl ~ wɔl ~ waːl	ˈwɔːl	Britfone agree	Wiktionary agree	-		verified
+wanna	-	wˈɒnə	ˈwɒ.nə	Britfone agree	-	-		single
+we've	-	wiːv	ˈwiːv	-	Wiktionary agree	-		single
+wrote	-	ɹˈəʊt ~ ɹəʊt	ˈɹəʊt	Britfone agree	Wiktionary agree	-		verified
+allowed	-	əlˈaʊd ~ əˈlaʊd	ə.ˈlaʊd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+boys	-	bˈɔɪz ~ bɔɪz	ˈbɔɪz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+culture	-	kˈɐltʃə	ˈkʌl.tʃə	Britfone agree	-	-		single
+etc	-	ˌɛt ˈsɛt(ə)ɹə	ˌɛt.ˈsɛ.tə.ɹə	-	Wiktionary (no accent named) agree	-		single
+fans	-	fˈænz ~ fænz	ˈfanz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+february	-	fˈɛbjʊəɹi ~ fˈɛbɹʊəɹi ~ ˈfɛb.ɹʊ.ə.ɹi ~ ˈfɛb.j(ʊ.)ə.ɹi ~ ˈfɛb.ɹə.ɹi ~ ˈfɛb.ɹi	ˈfɛ.bjʊə.ɹi	Britfone agree	Wiktionary agree	-		verified
+gives	-	gˈɪvz ~ ɡɪvz	ˈɡɪvz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+growth	-	gɹˈəʊθ ~ ɡɹəʊθ	ˈɡɹəʊθ	Britfone agree	Wiktionary agree	-		verified
+included	-	ɪnklˈuːdɪd ~ ɪnˈkluːdɪd	ɪn.ˈkluː.dɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+married	-	mˈæɹid	ˈma.ɹid	Britfone agree	Wiktionary weak	-	also ˈmæɹ.ɪd	single
+officer	-	ˈɒfɪsə ~ ˈɒf.ɪ.sə	ˈɒ.fɪ.sə	Britfone agree	Wiktionary agree	-		verified
+pain	-	pˈeɪn ~ peɪ̯n	ˈpeɪn	Britfone agree	Wiktionary agree	-		verified
+paul	-	pˈɔːl ~ pɔːl	ˈpɔːl	Britfone agree	Wiktionary agree	-		verified
+places	-	plˈeɪsɪz ~ ˈpleɪsɪz	ˈpleɪ.sɪz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+respect	-	ɹɪspˈɛkt ~ ɹɪˈspɛkt	ɹɪ.ˈspɛkt	Britfone agree	Wiktionary agree	-		verified
+response	-	ɹɪspˈɒns ~ ɹɪˈspɒns	ɹɪ.ˈspɒns	Britfone agree	Wiktionary agree	-		verified
+river	-	ɹˈɪvə ~ ˈɹɪvə ~ ˈɹaɪvə	ˈɹɪ.və	Britfone agree	Wiktionary agree	-		verified
+rock	-	ɹˈɒk ~ ɹɒk	ˈɹɒk	Britfone agree	Wiktionary agree	-		verified
+shall	-	ʃəl ~ ʃˈæl ~ ʃæl ~ ʃəl	ˈʃal	Britfone agree	Wiktionary agree	-		verified
+speak	-	spˈiːk ~ spiːk	ˈspiːk	Britfone agree	Wiktionary agree	-		verified
+specific	-	spɪsˈɪfɪk ~ spɪˈsɪf.ɪk	spɪ.ˈsɪ.fɪk	Britfone agree	Wiktionary agree	-		verified
+standard	-	stˈændəd ~ ˈstændəd	ˈstan.dəd	Britfone agree	Wiktionary agree	-		verified
+tonight	-	tənˈaɪt ~ təˈnaɪt	tə.ˈnaɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+write	-	ɹˈaɪt ~ ɹaɪt	ˈɹaɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+album	-	ˈælbəm ~ ˈælbəm	ˈal.bəm	Britfone agree	Wiktionary agree	-		verified
+century	-	sˈɛntʃəɹi	ˈsɛn.tʃə.ɹi	Britfone agree	Wiktionary weak	-	also ˈsɛn.t͡ʃʊɹ.i ~ ˈsɛnt͡ʃ.ɹi	single
+charge	-	tʃˈɑːdʒ ~ ˈt͡ʃɑːd͡ʒ	ˈtʃɑːdʒ	Britfone agree	Wiktionary agree	-		verified
+cold	-	kˈəʊld ~ kəʊld ~ kold ~ kould ~ kaːd ~ kaʊld	ˈkəʊld	Britfone agree	Wiktionary agree	-		verified
+create	-	kɹiːˈeɪt ~ kɹiːˈeɪt	kɹi.ˈeɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+effect	-	ɪfˈɛkt ~ ɪˈfɛkt	ɪ.ˈfɛkt	Britfone agree	Wiktionary agree	-		verified
+eight	-	ˈeɪt ~ eɪt	ˈeɪt	Britfone agree	Wiktionary agree	-		verified
+except	-	ɪksˈɛpt ~ ɪkˈsɛpt ~ ɛkˈsɛpt	ɪk.ˈsɛpt	Britfone agree	Wiktionary agree	-		verified
+eye	-	ˈaɪ ~ ˈaɪ̯	ˈaɪ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+funny	-	fˈɐni ~ ˈfʌni	ˈfʌ.ni	Britfone agree	Wiktionary agree	-		verified
+ii	-		ˈaɪ.ˈaɪ	-	-	-		predicted
+limited	-	lˈɪmɪtɪd ~ ˈlɪm.ɪ.tɪd	ˈlɪ.mɪ.tɪd	Britfone agree	Wiktionary agree	-		verified
+moving	-	mˈuːvɪŋ ~ ˈmuːvɪŋ	ˈmuː.vɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+network	-	nˈɛtwˌɜːk ~ ˈnɛt.wɜːk	ˈnɛ.ˌtwɜːk	Britfone agree	Wiktionary agree	-		verified
+peace	-	pˈiːs ~ ˈpiːs	ˈpiːs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+provided	-	pɹəvˈaɪdɪd ~ pɹəˈvaɪdɪd	pɹə.ˈvaɪ.dɪd	Britfone agree	Wiktionary agree	-		verified
+recently	-	ɹˈiːsəntli ~ ˈɹiːsənt.li	ˈɹiː.sn̩ʔ.li	Britfone agree	Wiktionary agree	-	ʔ for t before a consonant	verified
+required	-	ɹɪkwˈaɪəd ~ ɹɪˈkwaɪəd	ɹɪ.ˈkwaɪ.əd	Britfone agree	Wiktionary agree	-		verified
+sales	-	sˈeɪlz ~ seɪlz	ˈseɪlz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+spent	-	spˈɛnt ~ spɛnt	ˈspɛnt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+store	-	stˈɔː ~ stɔː	ˈstɔː	Britfone agree	Wiktionary agree	-		verified
+student	-	stjˈuːdənt ~ ˈstjuː.dn̩t ~ ˈst͡ʃuː.dn̩t	ˈstjuː.dn̩t	Britfone agree	Wiktionary (no accent named) agree	-		verified
+tomorrow	-	təmˈɒɹˌəʊ ~ təˈmɒɹəʊ ~ ðəˈmɒɹæ ~ təˈmɔɹo ~ təˈmɒɹou	tə.ˈmɒ.ˌɹəʊ	Britfone agree	Wiktionary agree	-		verified
+track	-	tɹˈæk ~ ˈtɹæk	ˈtɹak	Britfone agree	Wiktionary (no accent named) agree	-		verified
+via	-	vˈaɪə ~ vˈiːə ~ ˈvaɪə ~ ˈviː.ə	ˈvaɪ.ə	Britfone agree	Wiktionary (no accent named) agree	-		verified
+watching	-	wˈɒtʃɪŋ ~ ˈwɒtʃɪŋ	ˈwɒ.tʃɪŋ	Britfone agree	Wiktionary agree	-		verified
+weight	-	wˈeɪt ~ weɪt	ˈweɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+addition	-	ədˈɪʃən ~ əˈdɪʃ.ən	ə.ˈdɪ.ʃən	Britfone agree	Wiktionary agree	-		verified
+ahead	-	əhˈɛd ~ əˈhɛd	ə.ˈhɛd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+allow	-	əlˈaʊ ~ əˈlaʊ	ə.ˈlaʊ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+anti	-	ˈænti ~ ˈænti ~ ˈantɪ ~ ˈanti ~ ˈante	ˈan.ˌti	Britfone agree	Wiktionary agree	-		verified
+association	-	əˌsəʊʃiˈeɪʃn̩ ~ əˌsəʊsiˈeɪʃn̩	ə.ˌsəʊ.si.ˈeɪ.ʃən	Britfone weak	Wiktionary agree	-	also əsˌəʊsɪˈeɪʃən ~ əsˌəʊʃɪˈeɪʃən	single
+brown	-	bɹˈaʊn ~ bɹaʊ̯n	ˈbɹaʊn	Britfone agree	Wiktionary agree	-		verified
+capital	-	kˈæpɪtəl ~ ˈkæpɪtəl	ˈka.pɪ.tl̩	Britfone agree	Wiktionary agree	-		verified
+chinese	-	tʃaɪnˈiːz ~ t͡ʃaɪˈniːz ~ ˈt͡ʃaɪniːz	tʃaɪ.ˈniːz	Britfone agree	Wiktionary agree	-		verified
+committee	-	kəmˈɪti ~ kəˈmɪt.i ~ ˌkɒm.ɪˈtiː	kə.ˈmɪ.ti	Britfone agree	Wiktionary agree	-		verified
+conference	-	kˈɒnfɹəns ~ kˈɒnfəɹəns ~ ˈkɒn.f(ə.)ɹəns	ˈkɒn.fɹəns	Britfone agree	Wiktionary agree	-		verified
+difference	-	dˈɪfɹəns ~ dˈɪfəɹəns ~ ˈdɪf.(ə.)ɹəns	ˈdɪ.fɹəns	Britfone agree	Wiktionary agree	-		verified
+double	-	dˈɐbəl ~ ˈdʌb.əl	ˈdʌ.bl̩	Britfone agree	Wiktionary agree	-		verified
+expect	-	ɪkspˈɛkt ~ ɪkˈspɛkt ~ ɛkˈspɛkt	ɪk.ˈspɛkt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+gas	-	gˈæs ~ ɡæs	ˈɡas	Britfone agree	Wiktionary agree	-		verified
+island	-	ˈaɪlənd ~ ˈaɪ.lənd	ˈaɪ.lənd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+moved	-	mˈuːvd ~ muːvd	ˈmuːvd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+normal	-	nˈɔːməl ~ ˈnɔː.məl	ˈnɔː.ml̩	Britfone agree	Wiktionary agree	-		verified
+plans	-	plˈænz ~ plænz	ˈplanz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+population	-	pˌɒpjʊlˈeɪʃən ~ ˌpɒp.jʊˈleɪ.ʃən ~ ˌpɒp.juːˈleɪ.ʃən	ˌpɒ.pjʊ.ˈleɪ.ʃən	Britfone agree	Wiktionary agree	-		verified
+potential	-	pətˈɛnʃəl ~ pəˈtɛnʃəl	pə.ˈtɛn.ʃl̩	Britfone agree	Wiktionary agree	-		verified
+pressure	-	pɹˈɛʃə ~ ˈpɹɛʃə	ˈpɹɛ.ʃə	Britfone agree	Wiktionary agree	-		verified
+radio	-	ˈɹeɪ.diˌəʊ	ˈɹeɪ.di.ˌəʊ	Britfone differ	Wiktionary agree	-	also ɹˈeɪdɪˌəʊ	unresolved
+russian	-	ɹˈɐʃən ~ ˈɹʌʃ(ə)n	ˈɹʌ.ʃən	Britfone agree	Wiktionary agree	-		verified
+station	-	stˈeɪʃən ~ ˈsteɪʃən	ˈsteɪ.ʃən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+text	-	tˈɛkst ~ tɛkst	ˈtɛkst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+treatment	-	tɹˈiːtmənt ~ ˈtɹiːtmənt	ˈtɹiːʔ.mənt	Britfone agree	Wiktionary (no accent named) agree	-	ʔ for t before a consonant	verified
+western	-	wˈɛstən ~ ˈwɛstən	ˈwɛ.stən	Britfone agree	Wiktionary agree	-		verified
+ass	-	ˈɑːs	ˈɑːs	Britfone agree	-	-		single
+beginning	-	bɪgˈɪnɪŋ ~ bɪˈɡɪn.ɪŋ	bɪ.ˈɡɪ.nɪŋ	Britfone agree	Wiktionary agree	-		verified
+california	-	kˌælɪfˈɔːnjə	ˌka.lɪ.ˈfɔː.njə	Britfone agree	Wiktionary differ	-	also ˌkælɪˈfɔːni.ə	unresolved
+campaign	-	kæmpˈeɪn ~ kæmˈpeɪn ~ kəmˈpeɪn	kam.ˈpeɪn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+certainly	-	sˈɜːtənli ~ ˈsɜː.tn̩.li	ˈsɜːʔ.n̩.li	Britfone agree	Wiktionary agree	-	ʔ for t before a consonant	verified
+completely	-	kəmplˈiːtli ~ kəmˈpliːtli	kəm.ˈpliːʔ.li	Britfone agree	Wiktionary (no accent named) agree	-	ʔ for t before a consonant	verified
+content	-	kəntˈɛnt ~ kˈɒntɛnt ~ kənˈtɛnt ~ ˈkɒn.tɛnt ~ ˈkɔn.tɛnt	ˈkɒn.tɛnt	Britfone agree	Wiktionary agree	-		verified
+credit	-	kɹˈɛdɪt ~ ˈkɹɛdɪt	ˈkɹɛ.dɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+cross	-	kɹˈɒs ~ kɹɒs	ˈkɹɒs	Britfone agree	Wiktionary agree	-		verified
+described	-	dɪskɹˈaɪbd ~ dɪˈskɹaɪbd ~ dəˈskɹaɪbd	dɪ.ˈskɹaɪbd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+despite	-	dɪspˈaɪt ~ dɪˈspaɪt	dɪ.ˈspaɪt	Britfone agree	Wiktionary agree	-		verified
+female	-	fˈiːmˌeɪl ~ ˈfiː.meɪl	ˈfiː.ˌmeɪl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+focus	-	fˈəʊkəs ~ ˈfəʊ̯.kəs	ˈfəʊ.kəs	Britfone agree	Wiktionary agree	-		verified
+hi	-	hˈaɪ ~ haɪ	ˈhaɪ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+husband	-	hˈɐzbənd ~ ˈhʌzbənd	ˈhʌz.bənd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+ice	-	ˈaɪs ~ aɪs	ˈaɪs	Britfone agree	Wiktionary agree	-		verified
+individual	-		ˌɪn.dɪ.ˈvɪ.djuː.əl	Britfone differ	Wiktionary differ	-	also ˌɪndɪvˈɪdjʊəl ~ ɪndɪˈvɪd͡ʒʊəl ~ ɪndɪˈvɪd͡ʒʊl ~ ɪndɪˈvɪdjʊəl ~ ɪndɪˈvɪdjʊl	unresolved
+interesting	-	ˈɪntɹɪstɪŋ ~ ˈɪntəɹɪstɪŋ	ˈɪn.tɹɪ.stɪŋ	Britfone agree	Wiktionary weak	-	also ˈɪntɹəstɪŋ ~ ˈɪntɹɛstɪŋ	single
+join	-	dʒˈɔɪn ~ ˈd͡ʒɔɪn	ˈdʒɔɪn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+kept	-	kˈɛpt ~ ˈkɛpt	ˈkɛpt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+leading	-	lˈiːdɪŋ ~ ˈliːdɪŋ ~ ˈlɛdɪŋ	ˈliː.dɪŋ	Britfone agree	Wiktionary agree	-		verified
+loved	-	lˈɐvd ~ lʌvd	ˈlʌvd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+message	-	mˈɛsɪdʒ ~ ˈmɛs.ɪdʒ	ˈmɛ.sɪdʒ	Britfone agree	Wiktionary agree	-		verified
+miles	-	mˈaɪlz ~ maɪlz	ˈmaɪlz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+nearly	-	nˈɪəli ~ ˈnɪəli	ˈnɪə.li	Britfone agree	Wiktionary agree	-		verified
+particular	-	pətˈɪkjʊlə ~ pəˈtɪk.jʊ.lə	pə.ˈtɪ.kjʊ.lə	Britfone agree	Wiktionary agree	-		verified
+previous	-		ˈpɹiː.vi.əs	Britfone differ	Wiktionary differ	-	also pɹˈiːvɪəs ~ ˈpɹiː.vɪəs	unresolved
+quickly	-	kwˈɪkli ~ ˈkwɪk.li	ˈkwɪ.kli	Britfone agree	Wiktionary (no accent named) agree	-		verified
+region	-	ɹˈiːdʒən ~ ˈɹiːd͡ʒən	ˈɹiː.dʒən	Britfone agree	Wiktionary agree	-		verified
+reported	-	ɹɪpˈɔːtɪd ~ ɹɪˈpɔːtɪd	ɹɪ.ˈpɔː.tɪd	Britfone agree	Wiktionary agree	-		verified
+section	-	sˈɛkʃən ~ ˈsɛkʃən	ˈsɛk.ʃən	Britfone agree	Wiktionary agree	-		verified
+sort	-	sˈɔːt ~ sɔːt	ˈsɔːt	Britfone agree	Wiktionary agree	-		verified
+speed	-	spˈiːd ~ spiːd	ˈspiːd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+travel	-	tɹˈævəl ~ ˈtɹævəl	ˈtɹa.vl̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+consider	-	kənsˈɪdə ~ kənˈsɪd.ə	kən.ˈsɪ.də	Britfone agree	Wiktionary agree	-		verified
+contact	-	kəntˈækt ~ kˈɒntˌækt ~ ˈkɒntækt ~ kənˈtækt	kən.ˈtakt	Britfone agree	Wiktionary agree	-		verified
+drop	-	dɹˈɒp ~ dɹɒp	ˈdɹɒp	Britfone agree	Wiktionary agree	-		verified
+fair	-	fˈɛə ~ ˈfɛə	ˈfɛː	Britfone agree	Wiktionary agree	-		verified
+feet	-	fˈiːt ~ ˈfiːt	ˈfiːt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+jesus	-	dʒˈiːzəs ~ ˈd͡ʒiːzəs ~ ˈd͡ʒiːˌzʌs	ˈdʒiː.zəs	Britfone agree	Wiktionary agree	-		verified
+kid	-	kˈɪd ~ ˈkɪd	ˈkɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+link	-	lˈɪŋk ~ ˈlɪŋk	ˈlɪŋk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+positive	-	pˈɒzɪtɪv	ˈpɒ.zɪ.tɪv	Britfone agree	-	-		single
+sale	-	sˈeɪl	ˈseɪl	Britfone agree	Wiktionary (no accent named) differ	-	also seːl	unresolved
+throughout	-	θɹuːˈaʊt ~ θɹuːˈaʊt	θɹuː.ˈaʊt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+tour	-	tˈʊə ~ tʊə(ɹ) ~ tʉːɹ ~ tuːɐ	ˈtʊə	Britfone agree	Wiktionary agree	-		verified
+welcome	-	wˈɛlkəm ~ ˈwɛl.kəm	ˈwɛl.kəm	Britfone agree	Wiktionary agree	-		verified
+absolutely	-	ˌæbsəlˈuːtli ~ ˈæb.səˌl(j)uːt.li ~ ˌæb.səˈl(j)uːt.li	ˌab.sə.ˈluːʔ.li	Britfone agree	Wiktionary agree	-	ʔ for t before a consonant	verified
+additional	-	ədˈɪʃnəl ~ ədˈɪʃənəl	ə.ˈdɪʃ.nl̩	Britfone agree	Wiktionary differ	-	also əˈdɪ.ʃə.nəl	unresolved
+beyond	-	bɪjˈɒnd ~ bɪˈjɒnd	bɪ.ˈjɒnd	Britfone agree	Wiktionary agree	-		verified
+conditions	-	kəndˈɪʃənz ~ kənˈdɪʃənz	kən.ˈdɪ.ʃənz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+earlier	-	ˈɜːlɪə ~ ˈɜː.lɪə	ˈɜː.lɪə	Britfone agree	Wiktionary agree	-		verified
+extra	-	ˈɛkstɹə ~ ˈɛkstɹə	ˈɛk.stɹə	Britfone agree	Wiktionary (no accent named) agree	-		verified
+forces	-	fˈɔːsɪz ~ ˈfɔː.sɪz	ˈfɔː.sɪz	Britfone agree	Wiktionary agree	-		verified
+immediately	-	ɪˈmiː.di.ət.li	ˌɪ.ˈmiː.ˌdi.əʔ.li	Britfone differ	Wiktionary agree	-	also ɪmˈiːdɪətli; ʔ for t before a consonant	unresolved
+jobs	-	dʒˈɒbz ~ d͡ʒɒbz	ˈdʒɒbz	Britfone agree	Wiktionary agree	-		verified
+leaving	-	lˈiːvɪŋ ~ ˈliːvɪŋ	ˈliː.vɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+minute	-	mˈɪnɪt ~ maɪnjˈuːt ~ ˈmɪnɪt	ˈmɪ.nɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+nature	-	nˈeɪtʃə ~ ˈneɪ̯.tʃə(ɹ) ~ ˈneɪ̯.tʃə	ˈneɪ.tʃə	Britfone agree	Wiktionary agree	-		verified
+numbers	-	nˈɐmbəz ~ ˈnʌmbəz	ˈnʌm.bəz	Britfone agree	Wiktionary agree	-		verified
+quick	-	kwˈɪk ~ kwɪk	ˈkwɪk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+sell	-	sˈɛl ~ sɛl	ˈsɛl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+significant	-	sɪgnˈɪfɪkənt ~ sɪɡˈnɪf.ɪ.kənt	sɪɡ.ˈnɪ.fɪ.kənt	Britfone agree	Wiktionary agree	-		verified
+studies	-	stˈɐdiz ~ ˈstʌdiz	ˈstʌ.diz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+unless	-	ɐnlˈɛs ~ ənˈlɛs ~ ʌnˈlɛs	ʌn.ˈlɛs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+winning	-	wˈɪnɪŋ ~ ˈwɪnɪŋ	ˈwɪ.nɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+agree	-	əgɹˈiː ~ əˈɡɹiː	ə.ˈɡɹiː	Britfone agree	Wiktionary agree	-		verified
+canada	-	kˈænədə	ˈka.nə.də	Britfone agree	Wiktionary (no accent named) differ	-	also kəˈnɑːdə	unresolved
+clean	-	klˈiːn ~ kliːn	ˈkliːn	Britfone agree	Wiktionary agree	-		verified
+computer	-	kəmpjˈuːtə ~ kəmˈpjuː.tə	kəm.ˈpjuː.tə	Britfone agree	Wiktionary agree	-		verified
+construction	-	kənstɹˈɐkʃən ~ kənˈstɹʌkʃən	kən.ˈstɹʌk.ʃən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+episode	-	ˈɛpɪsˌəʊd ~ ˈɛp.ɪ.səʊd	ˈɛ.pɪ.ˌsəʊd	Britfone agree	Wiktionary agree	-		verified
+favorite	-	fˈeɪvɹɪt ~ fˈeɪvəɹɪt ~ ˈfeɪv.ɹɪt	ˈfeɪv.ɹɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+income	-	ˈɪnkˌɐm ~ ˈɪnˌkʌm	ˈɪn.ˌkʌm	Britfone agree	Wiktionary (no accent named) agree	-		verified
+justice	-	dʒˈɐstɪs ~ ˈd͡ʒʌs.tɪs	ˈdʒʌ.stɪs	Britfone agree	Wiktionary agree	-		verified
+levels	-	lˈɛvəlz	ˈlɛ.vl̩z	Britfone agree	-	-		single
+manager	-	mˈænɪdʒə ~ ˈmæn.ɪ.dʒə	ˈma.nɪ.dʒə	Britfone agree	Wiktionary agree	-		verified
+movement	-	mˈuːvmənt ~ ˈmuːv.mənt	ˈmuːv.mənt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+photo	-	fˈəʊtˌəʊ ~ ˈfəʊ̯.təʊ̯ ~ ˈfo.to ~ ˈfoː.toː	ˈfəʊ.ˌtəʊ	Britfone agree	Wiktionary agree	-		verified
+posted	-	pˈəʊstɪd ~ ˈpəʊstɪd	ˈpəʊ.stɪd	Britfone agree	Wiktionary agree	-		verified
+safety	-	sˈeɪfti ~ ˈseɪfti	ˈseɪf.ti	Britfone agree	Wiktionary (no accent named) agree	-		verified
+san	-	sˈæn ~ ˈsæn	ˈsan	Britfone agree	Wiktionary agree	-		verified
+scene	-	sˈiːn ~ siːn	ˈsiːn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+sold	-	sˈəʊld ~ səʊld ~ sɛlt	ˈsəʊld	Britfone agree	Wiktionary agree	-		verified
+sounds	-	sˈaʊndz	ˈsaʊndz	Britfone agree	Wiktionary (no accent named) differ	-	also saʊnz	unresolved
+spend	-	spˈɛnd ~ spɛnd	ˈspɛnd	Britfone agree	Wiktionary agree	-		verified
+statement	-	stˈeɪtmənt ~ ˈsteɪtm(ə)nt	ˈsteɪʔ.mənt	Britfone agree	Wiktionary agree	-	ʔ for t before a consonant	verified
+sun	-	sˈɐn ~ sʌn	ˈsʌn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+teams	-	tˈiːmz ~ tiːmz	ˈtiːmz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+ability	-	əbˈɪlɪti ~ əˈbɪl.ə.ti ~ əˈbɪl.ɪ.ti	ə.ˈbɪ.lɪ.ti	Britfone agree	Wiktionary (no accent named) agree	-		verified
+announced	-	ənˈaʊnst	ə.ˈnaʊnst	Britfone agree	-	-		single
+asking	-	ˈɑːskɪŋ ~ ˈɑːskɪŋ	ˈɑː.skɪŋ	Britfone agree	Wiktionary agree	-		verified
+calling	-	kˈɔːlɪŋ ~ ˈkɔːlɪŋ ~ kaːlɪn	ˈkɔː.lɪŋ	Britfone agree	Wiktionary agree	-		verified
+coach	-	kˈəʊtʃ ~ kəʊt͡ʃ	ˈkəʊtʃ	Britfone agree	Wiktionary agree	-		verified
+collection	-	kəlˈɛkʃən ~ kəˈlɛkʃən	kə.ˈlɛk.ʃən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+continued	-	kəntˈɪnjuːd ~ kənˈtɪn.juːd	kən.ˈtɪ.njuːd	Britfone agree	Wiktionary agree	-		verified
+costs	-	kˈɒsts ~ ˈkɒsts	ˈkɒsts	Britfone agree	Wiktionary agree	-		verified
+definitely	-	dˈɛfɪnɪtli ~ ˈdɛf.ɪ.nɪt.li ~ ˈdɛf.ə.nɪt.li ~ ˈdɛf.nɪt.li	ˈdɛ.fɪ.nɪʔ.li	Britfone agree	Wiktionary agree	-	ʔ for t before a consonant	verified
+designed	-	dɪzˈaɪnd ~ dɪˈzaɪnd	dɪ.ˈzaɪnd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+expected	-	ɪkspˈɛktɪd ~ ɪkˈspɛk.tɪd	ɪk.ˈspɛk.tɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+friday	-	fɹˈaɪdi ~ fɹˈaɪdˌeɪ	ˈfɹaɪ.di	Britfone agree	Wiktionary differ	-	also ˈfɹaɪ.deɪ	unresolved
+gun	-	gˈɐn ~ ˈɡʌn	ˈɡʌn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+happens	-	hˈæpənz ~ ˈhæpənz	ˈha.pənz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+heavy	-	hˈɛvi ~ ˈhɛv.i ~ ˈhiːvi	ˈhɛ.vi	Britfone agree	Wiktionary agree	-		verified
+includes	-	ɪnklˈuːdz ~ ɪnˈkluːdz	ˌɪn.ˈkluːdz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+knowledge	-	nˈɒlɪdʒ ~ ˈnɒl.ɪdʒ	ˈnɒ.lɪdʒ	Britfone agree	Wiktionary agree	-		verified
+particularly	-	pətˈɪkjʊləli	pə.ˈtɪ.kjʊ.lə.li	Britfone agree	Wiktionary weak	-	also pəˈtɪkjələli	single
+search	-	sˈɜːtʃ ~ sɜːt͡ʃ	ˈsɜːtʃ	Britfone agree	Wiktionary agree	-		verified
+subject	-	səbdʒˈɛkt ~ sˈɐbdʒɪkt ~ ˈsʌb.d͡ʒɛkt ~ ˈsʌb.d͡ʒɪkt ~ səbˈd͡ʒɛkt ~ sʌbˈd͡ʒɛkt	ˈsʌb.dʒɪkt	Britfone agree	Wiktionary agree	-		verified
+train	-	tɹˈeɪn ~ ˈtɹeɪn	ˈtɹeɪn	Britfone agree	Wiktionary agree	-		verified
+wide	-	wˈaɪd ~ waɪd	ˈwaɪd	Britfone agree	Wiktionary agree	-		verified
+wow	-	wˈaʊ ~ waʊ	ˈwaʊ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+author	-	ˈɔːθə ~ ˈɔː.θə	ˈɔː.θə	Britfone agree	Wiktionary agree	-		verified
+centre	-	sˈɛntə ~ ˈsɛntəː	ˈsɛn.tə	Britfone agree	Wiktionary agree	-		verified
+claim	-	klˈeɪm ~ kleɪm	ˈkleɪm	Britfone agree	Wiktionary (no accent named) agree	-		verified
+dad	-	dˈæd ~ dæd	ˈdad	Britfone agree	Wiktionary (no accent named) agree	-		verified
+developed	-	dɪvˈɛləpt ~ dɪˈvɛləpt	dɪ.ˈvɛ.ləpt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+fear	-	fˈɪə ~ fɪə	ˈfɪə	Britfone agree	Wiktionary agree	-		verified
+fit	-	fˈɪt ~ fɪt	ˈfɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+generally	-	dʒˈɛnɹəli ~ dʒˈɛnəɹəli ~ ˈd͡ʒɛn.ɹə.li ~ ˈd͡ʒɛn.ə.ɹə.li	ˈdʒɛn.ɹə.li	Britfone agree	Wiktionary agree	-		verified
+german	-	dʒˈɜːmən ~ ˈd͡ʒɜː.mən	ˈdʒɜː.mən	Britfone agree	Wiktionary agree	-		verified
+global	-	glˈəʊbəl ~ ˈɡləʊ.bəl	ˈɡləʊ.bl̩	Britfone agree	Wiktionary agree	-		verified
+goals	-	gˈəʊlz ~ ɡəʊlz ~ ɡɔʊlz	ˈɡəʊlz	Britfone agree	Wiktionary agree	-		verified
+gotta	-	gˈɒtə ~ ˈɡɒtə	ˈɡɒ.tə	Britfone agree	Wiktionary agree	-		verified
+hotel	-	həʊtˈɛl ~ həʊˈtɛl ~ əʊˈtɛl ~ hɒˈtɛl	həʊ.ˈtɛl	Britfone agree	Wiktionary agree	-		verified
+interested	-	ˈɪntɹɪstɪd ~ ˈɪntəɹɪstɪd	ˈɪn.tɹɪ.stɪd	Britfone agree	Wiktionary weak	-	also ˈɪn.t(ə.)ɹɛs.tɪd ~ ˈɪn.t(ə.)ɹəs.tɪd	single
+judge	-	dʒˈɐdʒ ~ d͡ʒʌd͡ʒ	ˈdʒʌdʒ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+lady	-	lˈeɪdi ~ ˈleɪ.di	ˈleɪ.di	Britfone agree	Wiktionary agree	-		verified
+leader	-	lˈiːdə ~ ˈliː.də(ɹ)	ˈliː.də	Britfone agree	Wiktionary agree	-		verified
+letter	-	lˈɛtə ~ ˈlɛtə	ˈlɛ.tə	Britfone agree	Wiktionary agree	-		verified
+lines	-	lˈaɪnz ~ laɪnz	ˈlaɪnz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+material	-	məˈtɪə.ɹi.əl	mə.ˈtɪə.ɹi.əl	Britfone differ	Wiktionary agree	-	also mətˈɪəɹɪəl	unresolved
+named	-	nˈeɪmd ~ neɪmd	ˈneɪmd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+nobody	-	nˈəʊbədi ~ nˈəʊbˌɒdi ~ ˈnəʊ.bɒd.i ~ ˈnəʊ.bə.di	ˈnəʊ.bə.di	Britfone agree	Wiktionary agree	-		verified
+opportunity	-	ˌɒpətjˈuːnɪti	ˌɒ.pə.ˈtjuː.nɪ.ti	Britfone agree	Wiktionary weak	-	also ˌɒp.əˈtjuː.nɪ.tɪ	single
+plus	-	plˈɐs ~ ˈplʌs	ˈplʌs	Britfone agree	Wiktionary agree	-		verified
+pre	-	ˈpɹi	ˈpɹiː	-	Wiktionary (no accent named) agree	-		single
+product	-	pɹˈɒdɐkt ~ ˈpɹɒd.əkt ~ ˈpɹɒd.ʌkt	ˈpɹɒ.dʌkt	Britfone agree	Wiktionary agree	-		verified
+regular	-	ɹˈɛgjʊlə ~ ˈɹɛɡjʊlə	ˈɹɛ.ɡjʊ.lə	Britfone agree	Wiktionary agree	-		verified
+secretary	-	sˈɛkɹɪtəɹi	ˈsɛ.kɹɪ.tə.ɹi	Britfone agree	Wiktionary weak	-	also ˈsɛk.ɹə.tə.ɹi ~ ˈsɛk.ɹə.tɹi	single
+sister	-	sˈɪstə ~ ˈsɪs.tə(ɹ)	ˈsɪ.stə	Britfone agree	Wiktionary agree	-		verified
+stories	-	stˈɔːɹiz ~ ˈstɔː.ɹiz	ˈstɔː.ɹiz	Britfone agree	Wiktionary agree	-		verified
+unit	-	jˈuːnɪt ~ ˈjuː.nɪt ~ ˈ(j)ɪu̯.nɪt	ˈjuː.nɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+workers	-	wˈɜːkəz ~ ˈwɜː.kəz	ˈwɜː.kəz	Britfone agree	Wiktionary agree	-		verified
+annual	-	ˈæn.ju.əl ~ ˈæn.jəl	ˈa.njuː.əl	Britfone differ	Wiktionary agree	-	also ˈænjʊəl	unresolved
+anymore	-	ˌɛnɪmˈɔː	ˌɛ.nɪ.ˈmɔː	Britfone agree	Wiktionary weak	-	also ˌɛn.iˈmɔː	single
+bar	-	bˈɑː ~ bɑː	ˈbɑː	Britfone agree	Wiktionary agree	-		verified
+battle	-	bˈætəl ~ ˈbætl̩	ˈba.tl̩	Britfone agree	Wiktionary agree	-		verified
+brain	-	bɹˈeɪn ~ ˈbɹeɪ̯n	ˈbɹeɪn	Britfone agree	Wiktionary agree	-		verified
+contract	-	kəntɹˈækt ~ kˈɒntɹˌækt ~ ˈkɒntɹækt ~ kənˈtɹækt	ˈkɒn.ˌtɹakt	Britfone agree	Wiktionary agree	-		verified
+degree	-	dɪgɹˈiː ~ dɪˈɡɹiː	dɪ.ˈɡɹiː	Britfone agree	Wiktionary (no accent named) agree	-		verified
+families	-	fˈæmliz ~ fˈæmɪliz	ˈfam.liz	Britfone agree	-	-		single
+features	-	fˈiːtʃəz ~ ˈfiːtʃəz	ˈfiː.tʃəz	Britfone agree	Wiktionary agree	-		verified
+finished	-	fˈɪnɪʃt ~ ˈfɪnɪʃt	ˈfɪ.nɪʃt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+floor	-	flˈɔː	ˈflɔː	Britfone agree	-	-		single
+france	-	fɹˈɑːns ~ fɹɑːns	ˈfɹɑːns	Britfone agree	Wiktionary agree	-		verified
+growing	-	gɹˈəʊɪŋ ~ ˈɡɹəʊɪŋ	ˈɡɹəʊ.ɪŋ	Britfone agree	Wiktionary agree	-		verified
+image	-	ˈɪmɪdʒ ~ ˈɪm.ɪd͡ʒ	ˈɪ.mɪdʒ	Britfone agree	Wiktionary agree	-		verified
+insurance	-	ɪnʃˈɔːɹəns	ɪn.ˈʃɔː.ɹəns	Britfone agree	Wiktionary differ	-	also ɪnˈʃʊə.ɹəns	unresolved
+majority	-	mədʒˈɒɹɪti ~ məˈd͡ʒɒ.ɹɪti	mə.ˈdʒɒ.ɹɪ.ti	Britfone agree	Wiktionary agree	-		verified
+meant	-	mˈɛnt ~ mɛnt	ˈmɛnt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+opening	-	ˈəʊpənɪŋ ~ ˈəʊ.pə.nɪŋ	ˈəʊ.pə.nɪŋ	Britfone agree	Wiktionary agree	-		verified
+opinion	-	əpˈɪnjən ~ əˈpɪn.jən	ə.ˈpɪ.njən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+physical	-	fˈɪzɪkəl ~ ˈfɪz.ɪ.kəl	ˈfɪ.zɪ.kl̩	Britfone agree	Wiktionary agree	-		verified
+pro	-	pɹˈəʊ ~ pɹəʊ	ˈpɹəʊ	Britfone agree	Wiktionary agree	-		verified
+reach	-	ɹˈiːtʃ ~ ɹiːt͡ʃ	ˈɹiːtʃ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+rule	-	ɹˈuːl ~ ɹuːl	ˈɹuːl	Britfone agree	Wiktionary agree	-		verified
+seriously	-	ˈsɪə.ɹi.əs.li ~ ˈsɪə.ɹəs.li	ˈsɪə.ɹi.ə.sli	Britfone differ	Wiktionary agree	-	also sˈɪəɹɪəsli	unresolved
+sports	-	spˈɔːts ~ spɔːɹts	ˈspɔːts	Britfone agree	Wiktionary (no accent named) agree	-		verified
+stupid	-	stjˈuːpɪd ~ ˈstjuːpɪd ~ ˈstjʉpɪd ~ ˈstɪʊpɪd	ˈstjuː.pɪd	Britfone agree	Wiktionary agree	-		verified
+successful	-	səksˈɛsfəl ~ səkˈsɛs.fəl	sək.ˈsɛ.sfl̩	Britfone agree	Wiktionary agree	-		verified
+active	-	ˈæktɪv ~ ˈæk.tɪv	ˈak.tɪv	Britfone agree	Wiktionary (no accent named) agree	-		verified
+administration	-	ədmˌɪnɪstɹˈeɪʃən ~ ədˌmɪn.ɪˈstɹeɪ.ʃən	əd.ˌmɪ.nɪ.ˈstɹeɪ.ʃən	Britfone agree	Wiktionary agree	-		verified
+approach	-	əpɹˈəʊtʃ ~ əˈpɹəʊt͡ʃ	ə.ˈpɹəʊtʃ	Britfone agree	Wiktionary agree	-		verified
+australian	-	ɒsˈtɹeɪ.liː.ən ~ ɒsˈtɹeɪ.li.jən	ɒ.ˈstɹeɪ.li.ən	Britfone differ	Wiktionary agree	-	also ɒstɹˈeɪlɪən	unresolved
+biggest	-	bˈɪgɪst ~ ˈbɪɡ.ɪst	ˈbɪ.ɡɪst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+cancer	-	kˈænsə ~ ˈkænsə	ˈkan.sə	Britfone agree	Wiktionary agree	-		verified
+civil	-	sˈɪvəl ~ ˈsɪv.əl	ˈsɪ.vl̩	Britfone agree	Wiktionary agree	-		verified
+defense	-	dɪfˈɛns ~ dɪˈfɛns	dɪ.ˈfɛns	Britfone agree	Wiktionary agree	-		verified
+direction	-	daɪɹˈɛkʃən ~ dɪɹˈɛkʃən ~ dɪˈɹɛk.ʃən ~ daɪˈɹɛk.ʃən	daɪ.ˈɹɛk.ʃən	Britfone agree	Wiktionary agree	-		verified
+independent	-	ˌɪndɪpˈɛndənt ~ ˌɪn.dɪˈpɛn.dənt	ˌɪn.dɪ.ˈpɛn.dənt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+master	-	mˈɑːstə ~ ˈmɑːstə	ˈmɑː.stə	Britfone agree	Wiktionary agree	-		verified
+none	-	nˈɐn ~ nʌn ~ nɒn ~ nəʊn	ˈnʌn	Britfone agree	Wiktionary agree	-		verified
+reasons	-	ɹˈiːzənz ~ ˈɹiː.zənz	ˈɹiː.zn̩z	Britfone agree	Wiktionary (no accent named) agree	-		verified
+russia	-	ɹˈɐʃə ~ ˈɹʌʃə	ˈɹʌ.ʃə	Britfone agree	Wiktionary agree	-		verified
+stock	-	stˈɒk ~ stɒk	ˈstɒk	Britfone agree	Wiktionary agree	-		verified
+trump	-	tɹˈɐmp ~ tɹʌmp	ˈtɹʌmp	Britfone agree	Wiktionary (no accent named) agree	-		verified
+weekend	-	wˈiːkˌɛnd ~ wiːˈkɛnd ~ ˈwiːˌkɛnd	ˈwiː.ˌkɛnd	Britfone agree	Wiktionary agree	-		verified
+wonder	-	wˈɐndə ~ ˈwʌndə	ˈwʌn.də	Britfone agree	Wiktionary agree	-		verified
+worst	-	wˈɜːst ~ wɜːst ~ wɔːst	ˈwɜːst	Britfone agree	Wiktionary agree	-		verified
+africa	-	ˈæfɹɪkə ~ ˈæfɹɪkə	ˈa.fɹɪ.kə	Britfone agree	Wiktionary agree	-		verified
+awesome	-	ˈɔːsəm ~ ˈɔːsəm	ˈɔː.səm	Britfone agree	Wiktionary agree	-		verified
+band	-	bˈænd ~ bænd	ˈband	Britfone agree	Wiktionary agree	-		verified
+beach	-	bˈiːtʃ ~ biːt͡ʃ	ˈbiːtʃ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+cash	-	kˈæʃ ~ kæʃ	ˈkaʃ	Britfone agree	Wiktionary agree	-		verified
+clearly	-	klˈɪəli ~ ˈklɪəli	ˈklɪə.li	Britfone agree	Wiktionary agree	-		verified
+commercial	-	kəmˈɜːʃəl ~ kəˈmɜː.ʃəl	kə.ˈmɜː.ʃl̩	Britfone agree	Wiktionary agree	-		verified
+compared	-	kəmpˈɛəd ~ kəmˈpɛəd	kəm.ˈpɛːd	Britfone agree	Wiktionary agree	-		verified
+effort	-	ˈɛfət ~ ˈɛf.ət	ˈɛ.fət	Britfone agree	Wiktionary agree	-		verified
+ended	-	ˈɛndɪd ~ ˈɛndɪd	ˈɛn.dɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+fan	-	fˈæn ~ fæn	ˈfan	Britfone agree	Wiktionary agree	-		verified
+fighting	-	fˈaɪtɪŋ ~ ˈfaɪ.tɪŋ	ˈfaɪ.tɪŋ	Britfone agree	Wiktionary agree	-		verified
+imagine	-	ɪmˈædʒɪn	ɪ.ˈma.dʒɪn	Britfone agree	-	-		single
+impact	-	ˈɪmpækt ~ ɪmpˈækt ~ ˈɪmpækt ~ ɪmˈpækt	ˈɪm.pakt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+lack	-	lˈæk ~ læk	ˈlak	Britfone agree	Wiktionary agree	-		verified
+latest	-	lˈeɪtɪst ~ ˈleɪ.tɪst	ˈleɪ.tɪst	Britfone agree	Wiktionary agree	-		verified
+learning	-	lˈɜːnɪŋ ~ ˈlɜːnɪŋ	ˈlɜː.nɪŋ	Britfone agree	Wiktionary agree	-		verified
+multiple	-	mˈɐltɪpəl ~ ˈmʌltɪpəl	ˈmʌl.tɪ.pl̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+older	-	ˈəʊldə ~ ˈəʊldə	ˈəʊl.də	Britfone agree	Wiktionary agree	-		verified
+operation	-	ˌɒpəɹˈeɪʃən ~ ˌɒp.əˈɹeɪ.ʃən	ˌɒ.pə.ˈɹeɪ.ʃən	Britfone agree	Wiktionary agree	-		verified
+organization	-	ˌɔːgənaɪzˈeɪʃən ~ ˌɔː.ɡə.naɪˈzeɪ.ʃən	ˌɔː.ɡə.naɪ.ˈzeɪ.ʃən	Britfone agree	Wiktionary agree	-		verified
+passed	-	pˈɑːst ~ pɑːst	ˈpɑːst	Britfone agree	Wiktionary agree	-		verified
+pictures	-	pˈɪktʃəz ~ ˈpɪk.(t)ʃəz	ˈpɪk.tʃəz	Britfone agree	Wiktionary agree	-		verified
+protect	-	pɹətˈɛkt ~ pɹəˈtɛkt	pɹə.ˈtɛkt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+secret	-	sˈiːkɹɪt ~ ˈsiː.kɹɪt	ˈsiː.kɹɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+senior	-	sˈiːnjə ~ ˈsiːnjə(ɹ)	ˈsiː.njə	Britfone agree	Wiktionary agree	-		verified
+spring	-	spɹˈɪŋ ~ ˈspɹɪŋ	ˈspɹɪŋ	Britfone agree	Wiktionary agree	-		verified
+sunday	-	sˈɐndi ~ sˈɐndˌeɪ ~ ˈsʌn.deɪ ~ ˈsʌn.di	ˈsʌn.di	Britfone agree	Wiktionary (no accent named) agree	-		verified
+telling	-	tˈɛlɪŋ ~ ˈtɛlɪŋ	ˈtɛ.lɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+wear	-	wˈɛə ~ wɛə	ˈwɛː	Britfone agree	Wiktionary agree	-		verified
+activities	-	æktˈɪvɪtiz ~ ækˈtɪv.ɪ.tiz ~ ækˈtɪv.ə.tiz	ak.ˈtɪ.vɪ.tiz	Britfone agree	Wiktionary agree	-		verified
+address	-	ədɹˈɛs ~ əˈdɹɛs	ə.ˈdɹɛs	Britfone agree	Wiktionary agree	-		verified
+analysis	-	ənˈælɪsɪs ~ əˈnælɪsɪs	ə.ˈna.lɪ.sɪs	Britfone agree	Wiktionary agree	-		verified
+anyway	-	ˈɛnɪwˌeɪ	ˈɛ.nɪ.ˌweɪ	Britfone agree	Wiktionary (no accent named) weak	-	also ˈɛniweɪ	single
+calls	-	kˈɔːlz ~ kɔːlz	ˈkɔːlz	Britfone agree	Wiktionary agree	-		verified
+choose	-	tʃˈuːz ~ t͡ʃuːz	ˈtʃuːz	Britfone agree	Wiktionary agree	-		verified
+christmas	-	kɹˈɪsməs ~ ˈkɹɪsməs	ˈkɹɪ.sməs	Britfone agree	Wiktionary agree	-		verified
+color	-	kˈɐlə ~ ˈkʌl.ə ~ ˈkʌl.ə(ɹ)	ˈkʌ.lə	Britfone agree	Wiktionary agree	-		verified
+commission	-	kəmˈɪʃən ~ kəˈmɪʃən	kə.ˈmɪ.ʃən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+competition	-	kˌɒmpɪtˈɪʃən	ˌkɒm.pɪ.ˈtɪ.ʃən	Britfone agree	Wiktionary weak	-	also ˌkɒm.pəˈtɪʃ.ən	single
+details	-	dˈiːteɪlz ~ ˈdiːteɪlz ~ dɪˈteɪlz	ˈdiː.teɪlz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+direct	-	daɪɹˈɛkt ~ dɪɹˈɛkt ~ daɪˈɹɛkt ~ dɪˈɹɛkt ~ dəˈɹɛkt	daɪ.ˈɹɛkt	Britfone agree	Wiktionary agree	-		verified
+dream	-	dɹˈiːm ~ dɹiːm	ˈdɹiːm	Britfone agree	Wiktionary agree	-		verified
+easily	-	ˈiːzɪli ~ ˈiː.zɪ.li	ˈiː.zɪ.li	Britfone agree	Wiktionary agree	-		verified
+finish	-	fˈɪnɪʃ ~ ˈfɪnɪʃ	ˈfɪ.nɪʃ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+grand	-	gɹˈænd ~ ˈɡɹænd	ˈɡɹand	Britfone agree	Wiktionary agree	-		verified
+here's	-	hɪə(ɹ)z	ˈhɪəz	-	Wiktionary agree	-		single
+increased	-	ɪnkɹˈiːst ~ ɪnˈkɹiːst	ˌɪn.ˈkɹiːst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+indian	-		ˈɪn.di.ən	Britfone differ	Wiktionary differ	-	also ˈɪndɪən ~ ˈɪn.dɪ.ən	unresolved
+literally	-	lˈɪtɹəli ~ lˈɪtəɹəli ~ ˈlɪ.tə.ɹə.li ~ ˈlɪ.tɹə.li	ˈlɪ.tɹə.li	Britfone agree	Wiktionary agree	-		verified
+marriage	-	mˈæɹɪdʒ ~ ˈmæɹɪd͡ʒ	ˈma.ɹɪdʒ	Britfone agree	Wiktionary agree	-		verified
+names	-	nˈeɪmz ~ neɪmz	ˈneɪmz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+necessary	-	nˈɛsəsəɹi	ˈnɛ.sə.sə.ɹi	Britfone agree	Wiktionary differ	-	also ˈnɛs.ə.sɹi ~ ˈnɛs.əˌsɛ.ɹi	unresolved
+patients	-	pˈeɪʃənts	ˈpeɪ.ʃənts	Britfone agree	-	-		single
+resources	-	ɹɪsˈɔːsɪz ~ ɹɪzˈɔːsɪz	ɹɪ.ˈsɔː.sɪz	Britfone agree	-	-		single
+rich	-	ɹˈɪtʃ ~ ˈɹɪt͡ʃ	ˈɹɪtʃ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+skin	-	skˈɪn ~ skɪn	ˈskɪn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+speaking	-	spˈiːkɪŋ ~ ˈspiː.kɪŋ	ˈspiː.kɪŋ	Britfone agree	Wiktionary agree	-		verified
+supposed	-	səpˈəʊzd ~ səˈpəʊzd ~ səˈpəʊ.zɪd ~ səˈpəʊst	sə.ˈpəʊzd	Britfone agree	Wiktionary agree	-		verified
+sweet	-	swˈiːt ~ swiːt	ˈswiːt	Britfone agree	Wiktionary agree	-		verified
+thus	-	ðˈɐs ~ ˈðʌs	ˈðʌs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+touch	-	tˈɐtʃ ~ tʌt͡ʃ	ˈtʌtʃ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+yesterday	-	jˈɛstədi ~ jˈɛstədˌeɪ	ˈjɛ.stə.di	Britfone agree	Wiktionary weak	-	also ˈjɛstədeɪ ~ ˈjɛstədɪ ~ ˈjɪstədə	single
+closed	-	klˈəʊzd ~ kləʊzd	ˈkləʊzd	Britfone agree	Wiktionary agree	-		verified
+congress	-	kˈɒŋgɹɛs ~ ˈkɒŋˌɡɹɛs ~ kənˈɡɹɛs ~ kəŋˈɡɹɛs	ˈkɒŋ.ɡɹɛs	Britfone agree	Wiktionary agree	-		verified
+damage	-	dˈæmɪdʒ ~ ˈdæmɪd͡ʒ	ˈda.mɪdʒ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+directly	-	daɪɹˈɛktli ~ dɪɹˈɛktli ~ dɪˈɹɛk(t).li ~ daɪˈɹɛk(t).li	daɪ.ˈɹɛkt.li	Britfone agree	Wiktionary agree	-		verified
+disease	-	dɪzˈiːz ~ dɪˈziːz	dɪ.ˈziːz	Britfone agree	Wiktionary agree	-		verified
+doctor	-	dˈɒktə ~ ˈdɒktə(ɹ)	ˈdɒk.tə	Britfone agree	Wiktionary agree	-		verified
+doubt	-	dˈaʊt ~ daʊt	ˈdaʊt	Britfone agree	Wiktionary agree	-		verified
+drink	-	dɹˈɪŋk ~ ˈdɹɪŋk	ˈdɹɪŋk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+driving	-	dɹˈaɪvɪŋ ~ ˈdɹaɪvɪŋ	ˈdɹaɪ.vɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+established	-	ɪstˈæblɪʃt ~ ɪˈstæb.lɪʃt	ɪ.ˈsta.blɪʃt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+facebook	-	ˈfeɪsˌbʊk	ˈfeɪs.ˌbʊk	-	Wiktionary (no accent named) agree	-		single
+feels	-	fˈiːlz ~ fiːlz	ˈfiːlz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+fish	-	fˈɪʃ ~ fɪʃ	ˈfɪʃ	Britfone agree	Wiktionary agree	-		verified
+gay	-	gˈeɪ ~ ɡeɪ	ˈɡeɪ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+germany	-	dʒˈɜːməni ~ ˈd͡ʒɜː.mə.ni	ˈdʒɜː.mə.ni	Britfone agree	Wiktionary agree	-		verified
+glad	-	glˈæd ~ ɡlæd	ˈɡlad	Britfone agree	Wiktionary agree	-		verified
+greater	-	gɹˈeɪtə ~ ˈɡɹeɪtə	ˈɡɹeɪ.tə	Britfone agree	Wiktionary agree	-		verified
+grow	-	gɹˈəʊ ~ ˈɡɹəʊ ~ ˈɡɹɵ̞ʊ ~ ˈɡɾou̯ ~ ˈɡɾoʊ̯ ~ ˈɡɾəu̯	ˈɡɹəʊ	Britfone agree	Wiktionary agree	-		verified
+largest	-	lˈɑːdʒɪst ~ ˈlɑːd͡ʒɪst	ˈlɑː.dʒɪst	Britfone agree	Wiktionary agree	-		verified
+machine	-	məʃˈiːn ~ məˈʃiːn	mə.ˈʃiːn	Britfone agree	Wiktionary agree	-		verified
+notice	-	nˈəʊtɪs ~ ˈnəʊ.tɪs	ˈnəʊ.tɪs	Britfone agree	Wiktionary agree	-		verified
+overall	-	ˈəʊvəɹɔːl ~ ˌəʊ.vəˈɹɔːl ~ ˈəʊ.və.ɹɔːl	ˈəʊ.və.ˌɹɔːl	Britfone agree	Wiktionary agree	-		verified
+planning	-	plˈænɪŋ ~ ˈplænɪŋ	ˈpla.nɪŋ	Britfone agree	Wiktionary agree	-		verified
+professor	-	pɹəfˈɛsə ~ pɹəˈfɛs.ə	pɹə.ˈfɛ.sə	Britfone agree	Wiktionary agree	-		verified
+programs	-	pɹˈəʊgɹˌæmz ~ ˈpɹəʊ.ɡɹæmz	ˈpɹəʊ.ˌɡɹamz	Britfone agree	Wiktionary agree	-		verified
+records	-	ɹˈɛkɔːdz ~ ɹɪkˈɔːdz ~ ˈɹɛkɔːdz ~ ɹəˈkɔːdz	ˈɹɛ.kɔːdz	Britfone agree	Wiktionary agree	-		verified
+reports	-	ɹɪpˈɔːts ~ ɹɪˈpɔːts	ɹɪ.ˈpɔːts	Britfone agree	Wiktionary agree	-		verified
+shown	-	ʃˈəʊn ~ ʃəʊn	ˈʃəʊn	Britfone agree	Wiktionary agree	-		verified
+sit	-	sˈɪt ~ sɪt	ˈsɪt	Britfone agree	Wiktionary agree	-		verified
+trip	-	tɹˈɪp ~ tɹɪp	ˈtɹɪp	Britfone agree	Wiktionary agree	-		verified
+associated	-	əˈsəʊʃieɪtɪd ~ əˈsəʊsieɪtɪd	ə.ˈsəʊ.si.ˌeɪ.tɪd	Britfone weak	Wiktionary agree	-	also əsˈəʊsɪˌeɪtɪd ~ əsˈəʊʃɪˌeɪtɪd	single
+basic	-	bˈeɪsɪk ~ ˈbeɪsɪk	ˈbeɪ.sɪk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+captain	-	kˈæptɪn ~ ˈkæp.tɪn ~ ˈkæp.tən	ˈkap.tɪn	Britfone agree	Wiktionary agree	-		verified
+carry	-	kˈæɹi ~ ˈkæɹ.i	ˈka.ɹi	Britfone agree	Wiktionary agree	-		verified
+cars	-	kˈɑːz ~ ˈkɑːz	ˈkɑːz	Britfone agree	Wiktionary agree	-		verified
+crime	-	kɹˈaɪm ~ kɹaɪm	ˈkɹaɪm	Britfone agree	Wiktionary agree	-		verified
+effective	-	ɪfˈɛktɪv	ɪ.ˈfɛk.tɪv	Britfone agree	-	-		single
+effects	-	ɪfˈɛkts ~ ɪˈfɛkts	ɪ.ˈfɛkts	Britfone agree	Wiktionary agree	-		verified
+explain	-	ɪksplˈeɪn ~ ɪkˈspleɪn ~ ɛkˈspleɪn	ɪk.ˈspleɪn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+fully	-	fˈʊli ~ ˈfʊli	ˈfʊ.li	Britfone agree	Wiktionary agree	-		verified
+highly	-	hˈaɪli ~ ˈhaɪli	ˈhaɪ.li	Britfone agree	Wiktionary (no accent named) agree	-		verified
+holding	-	hˈəʊldɪŋ ~ ˈhəʊldɪŋ	ˈhəʊl.dɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+japan	-	dʒəpˈæn ~ d͡ʒəˈpæn	dʒə.ˈpan	Britfone agree	Wiktionary (no accent named) agree	-		verified
+laws	-	lˈɔːz ~ lɔːz	ˈlɔːz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+male	-	mˈeɪl ~ meɪl	ˈmeɪl	Britfone agree	Wiktionary agree	-		verified
+mrs	-	ˈmɪs.ɪz	ˈmɪ.sɪz	-	Wiktionary agree	-		single
+parties	-	pˈɑːtiz ~ ˈpɑːtiz	ˈpɑː.tiz	Britfone agree	Wiktionary agree	-		verified
+plant	-	plˈɑːnt ~ plɑːnt	ˈplɑːnt	Britfone agree	Wiktionary agree	-		verified
+reality	-	ɹiːˈælɪti	ɹi.ˈa.lɪ.ti	Britfone weak	Wiktionary agree	-	also ɹɪˈælɪti	single
+smith	-	smˈɪθ ~ smɪθ	ˈsmɪθ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+spot	-	spˈɒt ~ spɒt	ˈspɒt	Britfone agree	Wiktionary agree	-		verified
+texas	-	tˈɛksəs ~ ˈtɛk.səs	ˈtɛk.səs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+we'll	-	wiːl ~ wɪl ~ wəl	ˈwiːl	-	Wiktionary agree	-		single
+winter	-	wˈɪntə ~ ˈwɪntə	ˈwɪn.tə	Britfone agree	Wiktionary agree	-		verified
+worse	-	wˈɜːs ~ wɜːs ~ wɔːs	ˈwɜːs	Britfone agree	Wiktionary agree	-		verified
+advice	-	ədvˈaɪs ~ ədˈvaɪs	əd.ˈvaɪs	Britfone agree	Wiktionary agree	-		verified
+agreement	-	əgɹˈiːmənt ~ əˈɡɹiːmənt	ə.ˈɡɹiː.mənt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+ain't	-	ˈeɪnt ~ eɪnt	ˈeɪnt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+award	-	əˈwɔːd	ə.ˈwɔːd	Britfone differ	Wiktionary agree	-	also əwˈɔːd	unresolved
+block	-	blˈɒk ~ blɒk	ˈblɒk	Britfone agree	Wiktionary agree	-		verified
+broken	-	bɹˈəʊkən ~ ˈbɹəʊ.kn̩	ˈbɹəʊ.kən	Britfone agree	Wiktionary agree	-		verified
+caused	-	kˈɔːzd ~ kɔːzd	ˈkɔːzd	Britfone agree	Wiktionary agree	-		verified
+challenge	-	tʃˈælɪndʒ ~ ˈt͡ʃæl.ɪnd͡ʒ ~ ˈt͡ʃæl.ənd͡ʒ	ˈtʃa.lɪndʒ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+characters	-	kˈæɹɪktəz	ˈka.ɹɪk.təz	Britfone agree	Wiktionary weak	-	also ˈkæɹəktəz	single
+christian	-	kɹˈɪstʃən ~ ˈkɹɪʃt͡ʃən ~ ˈkɹɪstiən ~ ˈkɹɪst͡ʃən	ˈkɹɪs.tʃən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+comment	-	kˈɒmɛnt ~ ˈkɒmɛnt	ˈkɒ.mɛnt	Britfone agree	Wiktionary agree	-		verified
+equipment	-	ɪkwˈɪpmənt	ɪ.ˈkwɪp.mənt	Britfone agree	-	-		single
+eventually	-	ɪˈvɛn.t͡ʃuː.ə.li ~ ɪˈvɛn.t͡ʃʊ.li ~ ɪˈvɛn.tjʊ.li	ɪ.ˈvɛn.tʃuː.ə.li	Britfone differ	Wiktionary agree	-	also ɪvˈɛntʃʊəli	unresolved
+helped	-	hˈɛlpt ~ hɛlpt	ˈhɛlpt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+holy	-	hˈəʊli ~ ˈhəʊli	ˈhəʊ.li	Britfone agree	Wiktionary agree	-		verified
+killing	-	kˈɪlɪŋ ~ ˈkɪl.ɪŋ	ˈkɪ.lɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+lived	-	lˈɪvd ~ lɪvd	ˈlɪvd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+lots	-	lˈɒts ~ lɒts	ˈlɒts	Britfone agree	Wiktionary agree	-		verified
+nation	-	nˈeɪʃən ~ ˈneɪʃən	ˈneɪ.ʃən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+otherwise	-	ˈɐðəwˌaɪz ~ ˈʌð.əˌwaɪz	ˈʌ.ðə.ˌwaɪz	Britfone agree	Wiktionary agree	-		verified
+peter	-	pˈiːtə ~ ˈpiːtə	ˈpiː.tə	Britfone agree	Wiktionary agree	-		verified
+prices	-	pɹˈaɪsɪz ~ ˈpɹaɪsɪz	ˈpɹaɪ.sɪz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+primary	-	pɹˈaɪməɹi ~ ˈpɹaɪ.m(ə.)ɹi	ˈpɹaɪ.mə.ɹi	Britfone agree	Wiktionary agree	-		verified
+purpose	-	pˈɜːpəs ~ ˈpɜː.pəs	ˈpɜː.pəs	Britfone agree	Wiktionary agree	-		verified
+rates	-	ɹˈeɪts ~ ɹeɪts	ˈɹeɪts	Britfone agree	Wiktionary (no accent named) agree	-		verified
+responsible	-	ɹɪspˈɒnsɪbəl	ɹɪ.ˈspɒn.sɪ.bl̩	Britfone agree	Wiktionary weak	-	also ɹɪˈspɒn.sə.bəl	single
+shop	-	ʃˈɒp ~ ʃɒp	ˈʃɒp	Britfone agree	Wiktionary agree	-		verified
+showing	-	ʃˈəʊɪŋ ~ ˈʃəʊɪŋ	ˈʃəʊ.ɪŋ	Britfone agree	Wiktionary agree	-		verified
+sick	-	sˈɪk ~ ˈsɪk	ˈsɪk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+teacher	-	tˈiːtʃə ~ ˈtiː.t͡ʃəː	ˈtiː.tʃə	Britfone agree	Wiktionary agree	-		verified
+theory	-	θˈɪəɹi ~ ˈθɪə.ɹi	ˈθɪə.ɹi	Britfone agree	Wiktionary agree	-		verified
+uses	-	jˈuːsɪz ~ jˈuːzɪz ~ ˈjuː.sɪz ~ ˈjuː.zɪz	ˈjuː.sɪz	Britfone agree	Wiktionary agree	-		verified
+william	-	wˈɪljəm ~ ˈwɪl.i.əm ~ ˈwɪl.jəm	ˈwɪ.ljəm	Britfone agree	Wiktionary (no accent named) agree	-		verified
+agency	-	ˈeɪdʒənsi ~ ˈeɪ.d͡ʒən.si	ˈeɪ.dʒən.si	Britfone agree	Wiktionary (no accent named) agree	-		verified
+avoid	-	əvˈɔɪd ~ əˈvɔɪd	ə.ˈvɔɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+camera	-	kˈæmɹə ~ kˈæməɹə ~ ˈkæməɹə ~ ˈkæmɹə	ˈkam.ɹə	Britfone agree	Wiktionary agree	-		verified
+catch	-	kˈætʃ ~ kæt͡ʃ	ˈkatʃ	Britfone agree	Wiktionary agree	-		verified
+cell	-	sˈɛl ~ sɛl	ˈsɛl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+coast	-	kˈəʊst ~ kəʊst	ˈkəʊst	Britfone agree	Wiktionary agree	-		verified
+comments	-	kˈɒmɛnts ~ ˈkɒmɛnts	ˈkɒ.mɛnts	Britfone agree	Wiktionary agree	-		verified
+drug	-	dɹˈɐg ~ ˈdɹʌɡ	ˈdɹʌɡ	Britfone agree	Wiktionary agree	-		verified
+economy	-	ɪkˈɒnəmi ~ ɪˈkɒ.nə.mi ~ iːˈkɒ.nə.mi	ɪ.ˈkɒ.nə.mi	Britfone agree	Wiktionary agree	-		verified
+environment	-	ɪnvˈaɪɹənmənt ~ ɪnˈvaɪ.ɹə.mənt ~ ɪnˈvaɪ.ɹən.mənt	ɪn.ˈvaɪ.ɹən.mənt	Britfone agree	Wiktionary agree	-		verified
+executive	-	ɪgzˈɛkjʊtɪv ~ ɪɡˈzɛkjʊtɪv ~ ɛɡˈzɛkjʊtɪv	ɪɡ.ˈzɛ.kjʊ.tɪv	Britfone agree	Wiktionary agree	-		verified
+hall	-	hˈɔːl ~ hɔːl	ˈhɔːl	Britfone agree	Wiktionary agree	-		verified
+mass	-	mˈæs ~ mæs ~ mɑːs	ˈmas	Britfone agree	Wiktionary agree	-		verified
+meaning	-	mˈiːnɪŋ ~ ˈmiː.nɪŋ	ˈmiː.nɪŋ	Britfone agree	Wiktionary agree	-		verified
+mission	-	mˈɪʃən ~ ˈmɪʃ.ən	ˈmɪ.ʃən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+nine	-	nˈaɪn ~ naɪn	ˈnaɪn	Britfone agree	Wiktionary agree	-		verified
+officers	-	ˈɒfɪsəz ~ ˈɒf.ɪ.səz	ˈɒ.fɪ.səz	Britfone agree	Wiktionary agree	-		verified
+operations	-	ˌɒpəɹˈeɪʃənz ~ ˌɒp.əˈɹeɪ.ʃənz	ˌɒ.pə.ˈɹeɪ.ʃənz	Britfone agree	Wiktionary agree	-		verified
+politics	-	pˈɒlɪtˌɪks ~ ˈpɒl.ɪ.tɪks ~ ˈpɒl.ə.tɪks	ˈpɒ.lɪ.ˌtɪks	Britfone agree	Wiktionary agree	-		verified
+pop	-	pˈɒp ~ pɒp	ˈpɒp	Britfone agree	Wiktionary agree	-		verified
+produced	-	pɹədjˈuːst ~ pɹəˈd͡ʒuːst ~ pɹəˈdjuːst	pɹə.ˈdjuːst	Britfone agree	Wiktionary agree	-		verified
+ran	-	ɹˈæn ~ ɹæn ~ ɾan	ˈɹan	Britfone agree	Wiktionary agree	-		verified
+saturday	-	sˈætədi ~ sˈætədˌeɪ ~ ˈsæt.ə.deɪ ~ ˈsæt.ə.di ~ ˈsæt.ə.də	ˈsa.tə.di	Britfone agree	Wiktionary agree	-		verified
+status	-	stˈeɪtəs ~ ˈsteɪ.təs	ˈsteɪ.təs	Britfone agree	Wiktionary agree	-		verified
+therefore	-	ðˈɛəfˌɔː	ˈðɛː.ˌfɔː	Britfone agree	-	-		single
+trial	-	tɹˈaɪl ~ tɹˈaɪəl	ˈtɹaɪl	Britfone agree	Wiktionary (no accent named) differ	-	also ˈtɹaɪəl	unresolved
+truly	-	tɹˈuːli ~ ˈtɹuːli	ˈtɹuː.li	Britfone agree	Wiktionary (no accent named) agree	-		verified
+weather	-	wˈɛðə ~ ˈwɛðə	ˈwɛ.ðə	Britfone agree	Wiktionary agree	-		verified
+activity	-	æktˈɪvɪti ~ ækˈtɪv.ɪ.ti	ak.ˈtɪ.vɪ.ti	Britfone agree	Wiktionary agree	-		verified
+app	-	ˈæp ~ æp	ˈap	Britfone agree	Wiktionary agree	-		verified
+application	-	ˌæplɪkˈeɪʃən ~ ˌæp.lɪˈkeɪ.ʃən ~ ˌæp.ləˈkeɪ.ʃən	ˌa.plɪ.ˈkeɪ.ʃən	Britfone agree	Wiktionary agree	-		verified
+claims	-	klˈeɪmz ~ kleɪmz	ˈkleɪmz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+coffee	-	kˈɒfi ~ ˈkɒfi	ˈkɒ.fi	Britfone agree	Wiktionary agree	-		verified
+complex	-	kəmplˈɛks ~ kˈɒmplɛks ~ ˈkɒmplɛks ~ kəmˈplɛks	kəm.ˈplɛks	Britfone agree	Wiktionary agree	-		verified
+condition	-	kəndˈɪʃən ~ kənˈdɪʃ(ə)n	kən.ˈdɪ.ʃən	Britfone agree	Wiktionary agree	-		verified
+division	-	dɪvˈɪʒən ~ dɪˈvɪʒn̩	dɪ.ˈvɪ.ʒən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+evening	-	ˈiːvnɪŋ ~ ˈiːv.nɪŋ ~ ˈiːvənɪŋ	ˈiːv.nɪŋ	Britfone agree	Wiktionary agree	-		verified
+flight	-	flˈaɪt ~ ˈflaɪ̯t	ˈflaɪt	Britfone agree	Wiktionary agree	-		verified
+freedom	-	fɹˈiːdəm ~ ˈfɹiːdəm	ˈfɹiː.dəm	Britfone agree	Wiktionary agree	-		verified
+google	-	gˈuːgəl ~ ˈɡuː.ɡəl	ˈɡuː.ɡl̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+heat	-	hˈiːt ~ ˈhiːt ~ hiːt ~ hɛt	ˈhiːt	Britfone agree	Wiktionary agree	-		verified
+highest	-	hˈaɪɪst ~ ˈhaɪ.ɪst	ˈhaɪ.ɪst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+interview	-	ˈɪntəvjˌuː ~ ˈɪn.tə.vjuː	ˈɪn.tə.ˌvjuː	Britfone agree	Wiktionary agree	-		verified
+library	-	lˈaɪbɹəɹi ~ ˈlaɪ.bɹi ~ ˈlaɪ.bɹə.ɹi	ˈlaɪ.bɹə.ɹi	Britfone agree	Wiktionary agree	-		verified
+located	-	lˈəʊkˌeɪtɪd	ˈləʊ.ˌkeɪ.tɪd	Britfone agree	Wiktionary stress	-	also ləʊˈkeɪtɪd ~ ləˈkeɪtɪd	unresolved
+location	-	ləʊkˈeɪʃən ~ ləʊˈkeɪʃən	ləʊ.ˈkeɪ.ʃən	Britfone agree	Wiktionary agree	-		verified
+murder	-	mˈɜːdə ~ ˈmɜːdə(ɹ)	ˈmɜː.də	Britfone agree	Wiktionary agree	-		verified
+obama	-	əʊˈbɑː.mə	ˌəʊ.ˈbɑː.mə	-	Wiktionary agree	-		single
+offered	-	ˈɒfəd ~ ˈɒfəd ~ ˈɔfəɾd	ˈɒ.fəd	Britfone agree	Wiktionary agree	-		verified
+putting	-	pˈʊtɪŋ ~ pˈɐtɪŋ ~ ˈpʊtɪŋ ~ ˈpʌtɪŋ	ˈpʊ.tɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+queen	-	kwˈiːn ~ kwiːn	ˈkwiːn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+seconds	-	sˈɛkəndz ~ sɪkˈɒndz ~ ˈsɛkəndz	ˈsɛ.kəndz	Britfone agree	Wiktionary agree	-		verified
+showed	-	ʃˈəʊd ~ ˈʃəʊd	ˈʃəʊd	Britfone agree	Wiktionary agree	-		verified
+sitting	-	sˈɪtɪŋ ~ ˈsɪtɪŋ	ˈsɪ.tɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+standing	-	stˈændɪŋ ~ ˈstændɪŋ	ˈstan.dɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+stars	-	stˈɑːz ~ stɑːz	ˈstɑːz	Britfone agree	Wiktionary agree	-		verified
+walking	-	wˈɔːkɪŋ ~ ˈwɔː.kɪŋ ~ ˈwaːk.ɪn	ˈwɔː.kɪŋ	Britfone agree	Wiktionary agree	-		verified
+accept	-	əksˈɛpt ~ əkˈsɛpt ~ ækˈsɛpt	ək.ˈsɛpt	Britfone agree	Wiktionary agree	-		verified
+actual	-	ˈækʃuəl ~ ˈækʃəl ~ ˈæktʃuəl ~ ˈæktʃəl	ˈak.tʃuː.əl	Britfone differ	Wiktionary (no accent named) agree	-	also ˈæktʃʊəl	unresolved
+appear	-	əpˈɪə ~ əˈpɪə	ə.ˈpɪə	Britfone agree	Wiktionary agree	-		verified
+attempt	-	ətˈɛmpt ~ əˈtɛm(p)t	ə.ˈtɛmpt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+broke	-	bɹˈəʊk ~ ˈbɹəʊ̯k ~ bɹɒk	ˈbɹəʊk	Britfone agree	Wiktionary agree	-		verified
+channel	-	tʃˈænəl ~ ˈt͡ʃænəl	ˈtʃa.nl̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+distance	-	dˈɪstəns ~ ˈdɪst(ə)n(t)s	ˈdɪ.stn̩s	Britfone agree	Wiktionary agree	-		verified
+eating	-	ˈiːtɪŋ ~ ˈiːtɪŋ	ˈiː.tɪŋ	Britfone agree	Wiktionary agree	-		verified
+exchange	-	ɪkstʃˈeɪndʒ ~ ɛksˈt͡ʃeɪnd͡ʒ ~ ɪksˈt͡ʃeɪnd͡ʒ	ɪks.ˈtʃeɪndʒ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+fat	-	fˈæt ~ fæt	ˈfat	Britfone agree	Wiktionary agree	-		verified
+fell	-	fˈɛl ~ fɛl	ˈfɛl	Britfone agree	Wiktionary agree	-		verified
+finding	-	fˈaɪndɪŋ ~ ˈfaɪndɪŋ	ˈfaɪn.dɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+glass	-	glˈɑːs ~ ɡlɑːs	ˈɡlɑːs	Britfone agree	Wiktionary agree	-		verified
+learned	-	lˈɜːnd ~ lˈɜːnɪd ~ ˈlɜːnɪd ~ ˈlɜːnd ~ lɜːnd	ˈlɜːnd	Britfone agree	Wiktionary agree	-		verified
+losing	-	lˈuːzɪŋ ~ ˈluːzɪŋ	ˈluː.zɪŋ	Britfone agree	Wiktionary agree	-		verified
+mobile	-	mˈəʊbaɪl ~ ˈməʊ.baɪl	ˈməʊ.baɪl	Britfone agree	Wiktionary agree	-		verified
+northern	-	nˈɔːðən ~ ˈnɔː.ðən	ˈnɔː.ðən	Britfone agree	Wiktionary agree	-		verified
+opened	-	ˈəʊpənd ~ ˈəʊpənd	ˈəʊ.pənd	Britfone agree	Wiktionary agree	-		verified
+placed	-	plˈeɪst ~ pleɪst	ˈpleɪst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+powerful	-	pˈaʊəfəl ~ ˈpaʊəfl̩	ˈpaʊ.ə.fl̩	Britfone agree	Wiktionary agree	-		verified
+prior	-	pɹˈaɪə ~ ˈpɹaɪ.ə	ˈpɹaɪ.ə	Britfone agree	Wiktionary agree	-		verified
+protection	-	pɹətˈɛkʃən ~ pɹəˈtɛkʃn̩	pɹə.ˈtɛk.ʃən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+reached	-	ɹˈiːtʃt ~ ɹiːt͡ʃt	ˈɹiːtʃt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+receive	-	ɹɪsˈiːv ~ ɹɪˈsiːv	ɹɪ.ˈsiːv	Britfone agree	Wiktionary agree	-		verified
+religious	-	ɹɪlˈɪdʒəs	ɹɪ.ˈlɪ.dʒəs	Britfone agree	-	-		single
+ride	-	ɹˈaɪd ~ ɹaɪd	ˈɹaɪd	Britfone agree	Wiktionary agree	-		verified
+robert	-	ɹˈɒbət ~ ˈɹɒb.ət	ˈɹɒ.bət	Britfone agree	Wiktionary agree	-		verified
+royal	-	ɹˈɔɪəl ~ ˈɹɔɪ̯.əl	ˈɹɔɪ.əl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+screen	-	skɹˈiːn ~ ˈskɹiːn	ˈskɹiːn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+serve	-	sˈɜːv ~ sɜːv	ˈsɜːv	Britfone agree	Wiktionary agree	-		verified
+signed	-	sˈaɪnd ~ saɪnd	ˈsaɪnd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+slow	-	slˈəʊ ~ sləʊ	ˈsləʊ	Britfone agree	Wiktionary agree	-		verified
+species	-	spˈiːʃiz ~ ˈspiːʃiːz ~ ˈspiːsiːz	ˈspiː.ʃiz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+speech	-	spˈiːtʃ ~ spiːt͡ʃ	ˈspiːtʃ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+traffic	-	tɹˈæfɪk ~ ˈtɹæfɪk	ˈtɹa.fɪk	Britfone agree	Wiktionary agree	-		verified
+tree	-	tɹˈiː ~ tɹiː	ˈtɹiː	Britfone agree	Wiktionary (no accent named) agree	-		verified
+types	-	tˈaɪps ~ taɪps	ˈtaɪps	Britfone agree	Wiktionary (no accent named) agree	-		verified
+vs	-		ˈviː.ˈɛs	-	-	-		predicted
+wearing	-	wˈɛəɹɪŋ ~ ˈwɛəɹɪŋ ~ ˈwɛːɹɪŋɡ ~ ˈweɾɪŋ ~ ˈwɛːɾɪŋ	ˈwɛː.ɹɪŋ	Britfone agree	Wiktionary agree	-		verified
+who's	-	huːz ~ ʍuːz	ˈhuːz	-	Wiktionary (no accent named) agree	-		single
+whom	-	hˈuːm ~ huːm	ˈhuːm	Britfone agree	Wiktionary agree	-		verified
+wonderful	-	wˈɐndəfəl ~ ˈwʌndəfl̩	ˈwʌn.də.fl̩	Britfone agree	Wiktionary agree	-		verified
+agreed	-	əgɹˈiːd ~ əˈɡɹiːd	ə.ˈɡɹiːd	Britfone agree	Wiktionary agree	-		verified
+airport	-	ˈɛəpˌɔːt ~ ˈɛə.pɔːt	ˈɛː.ˌpɔːt	Britfone agree	Wiktionary agree	-		verified
+animals	-	ˈænɪməlz ~ ˈæn.ɪ.məlz	ˈa.nɪ.ml̩z	Britfone agree	Wiktionary (no accent named) agree	-		verified
+appears	-	əpˈɪəz ~ əˈpɪəz	ə.ˈpɪəz	Britfone agree	Wiktionary agree	-		verified
+begin	-	bɪgˈɪn ~ bɪˈɡɪn ~ bəˈɡɪn ~ biˈɡɪn	bɪ.ˈɡɪn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+benefits	-	bˈɛnɪfɪts ~ ˈbɛn.ɪ.fɪts	ˈbɛ.nɪ.fɪts	Britfone agree	Wiktionary agree	-		verified
+bottom	-	bˈɒtəm ~ ˈbɒt.əm	ˈbɒ.təm	Britfone agree	Wiktionary agree	-		verified
+cities	-	sˈɪtiz ~ ˈsɪtiz	ˈsɪ.tiz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+demand	-	dɪmˈɑːnd ~ dɪˈmɑːnd	dɪ.ˈmɑːnd	Britfone agree	Wiktionary agree	-		verified
+engine	-	ˈɛndʒɪn ~ ˈɛnd͡ʒɪn	ˈɛn.dʒɪn	Britfone agree	Wiktionary agree	-		verified
+everybody	-	ˈɛvɹɪbˌɒdi	ˈɛv.ɹɪ.ˌbɒ.di	Britfone agree	Wiktionary weak	-	also ˈɛv.ɹi.bɒ.di ~ ˈɛv.ɹiː.bə.di	single
+famous	-	fˈeɪməs ~ ˈfeɪ.məs	ˈfeɪ.məs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+ideas	-	aɪdˈɪəz ~ aɪˈdɪəz	aɪ.ˈdɪəz	Britfone agree	Wiktionary agree	-		verified
+investment	-	ɪnvˈɛstmənt ~ ɪnˈvɛstmənt ~ ɪnˈvɛsmənt	ˌɪn.ˈvɛst.mənt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+keeping	-	kˈiːpɪŋ ~ ˈkiːpɪŋ	ˈkiː.pɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+lie	-	lˈaɪ ~ laɪ̯	ˈlaɪ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+notes	-	nˈəʊts ~ nəʊts	ˈnəʊts	Britfone agree	Wiktionary agree	-		verified
+partner	-	pˈɑːtnə ~ ˈpɑːt.nə(ɹ)	ˈpɑːʔ.nə	Britfone agree	Wiktionary agree	-	ʔ for t before a consonant	verified
+plays	-	plˈeɪz ~ pleɪz	ˈpleɪz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+raised	-	ɹˈeɪzd ~ ɹeɪzd	ˈɹeɪzd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+runs	-	ɹˈɐnz ~ ɹʌnz	ˈɹʌnz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+sad	-	sˈæd ~ ˈsæd	ˈsad	Britfone agree	Wiktionary (no accent named) agree	-		verified
+solution	-	səlˈuːʃən ~ səˈl(j)uːʃən	sə.ˈluː.ʃən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+songs	-	sˈɒŋz ~ sɒŋz	ˈsɒŋz	Britfone agree	Wiktionary agree	-		verified
+sources	-	sˈɔːsɪz ~ ˈsɔː.sɪz	ˈsɔː.sɪz	Britfone agree	Wiktionary agree	-		verified
+southern	-	sˈɐðən ~ ˈsʌðən	ˈsʌ.ðən	Britfone agree	Wiktionary agree	-		verified
+square	-	skwˈɛə ~ skwɛə(ɹ) ~ skweə̯	ˈskwɛː	Britfone agree	Wiktionary agree	-		verified
+stopped	-	stˈɒpt ~ stɒpt	ˈstɒpt	Britfone agree	Wiktionary agree	-		verified
+structure	-	stɹˈɐktʃə ~ ˈstɹʌk(t)ʃə	ˈstɹʌk.tʃə	Britfone agree	Wiktionary agree	-		verified
+thomas	-	tˈɒməs ~ ˈtɒm.əs	ˈtɒ.məs	Britfone agree	Wiktionary agree	-		verified
+traditional	-	tɹədˈɪʃənəl ~ tɹəˈdɪʃ.ə.nəl ~ tɹəˈdɪʃ.nəl	tɹə.ˈdɪ.ʃə.nl̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+twice	-	twˈaɪs ~ twaɪs	ˈtwaɪs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+wind	-	wˈɪnd ~ wˈaɪnd ~ ˈwɪnd ~ waɪnd	ˈwɪnd	Britfone agree	Wiktionary agree	-		verified
+worry	-	wˈɐɹi ~ ˈwʌɹ.i	ˈwʌ.ɹi	Britfone agree	Wiktionary agree	-		verified
+americans	-	əmˈɛɹɪkənz	ə.ˈmɛ.ɹɪ.kənz	Britfone agree	-	-		single
+appeared	-	əpˈɪəd ~ əˈpɪəd	ə.ˈpɪəd	Britfone agree	Wiktionary agree	-		verified
+becomes	-	bɪkˈɐmz ~ bɪˈkʌmz ~ bəˈkʌmz	bɪ.ˈkʌmz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+brand	-	bɹˈænd ~ ˈbɹænd	ˈbɹand	Britfone agree	Wiktionary agree	-		verified
+bus	-	bˈɐs ~ bʌs	ˈbʌs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+cent	-	sˈɛnt ~ sɛnt	ˈsɛnt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+count	-	kˈaʊnt ~ kaʊnt	ˈkaʊnt	Britfone agree	Wiktionary agree	-		verified
+covered	-	kˈɐvəd ~ ˈkʌvə(ɹ)d	ˈkʌ.vəd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+critical	-	kɹˈɪtɪkəl ~ ˈkɹɪt.ɪ.kəl	ˈkɹɪ.tɪ.kl̩	Britfone agree	Wiktionary agree	-		verified
+digital	-	dˈɪdʒɪtəl ~ ˈdɪd͡ʒɪtl̩	ˈdɪ.dʒɪ.tl̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+forced	-	fˈɔːst ~ fɔːst	ˈfɔːst	Britfone agree	Wiktionary agree	-		verified
+fourth	-	fˈɔːθ ~ fɔːθ	ˈfɔːθ	Britfone agree	Wiktionary agree	-		verified
+fresh	-	fɹˈɛʃ ~ fɹɛʃ	ˈfɹɛʃ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+lake	-	lˈeɪk ~ leɪk	ˈleɪk	Britfone agree	Wiktionary agree	-		verified
+mental	-	mˈɛntəl ~ ˈmɛn.təl	ˈmɛn.tl̩	Britfone agree	Wiktionary agree	-		verified
+mentioned	-	mˈɛnʃənd ~ ˈmɛnʃənd	ˈmɛn.ʃənd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+missed	-	mˈɪst ~ mɪst	ˈmɪst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+mostly	-	mˈəʊstli ~ ˈməʊstli	ˈməʊst.li	Britfone agree	Wiktionary agree	-		verified
+mouth	-	mˈaʊθ ~ maʊθ ~ maʊð	ˈmaʊθ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+owner	-	ˈəʊnə ~ ˈəʊnə	ˈəʊ.nə	Britfone agree	Wiktionary agree	-		verified
+photos	-	fˈəʊtˌəʊz	ˈfəʊ.ˌtəʊz	Britfone agree	-	-		single
+previously	-	ˈpɹiːvi.əsli	ˈpɹiː.vi.ə.sli	Britfone differ	Wiktionary agree	-	also pɹˈiːvɪəsli	unresolved
+realize	-	ɹˈɪəlˌaɪz ~ ˈɹɪə.laɪz	ˈɹɪə.ˌlaɪz	Britfone agree	Wiktionary agree	-		verified
+remain	-	ɹɪmˈeɪn ~ ɹɪˈmeɪn	ɹɪ.ˈmeɪn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+scale	-	skˈeɪl ~ skeɪl	ˈskeɪl	Britfone agree	Wiktionary agree	-		verified
+score	-	skˈɔː ~ skɔː	ˈskɔː	Britfone agree	Wiktionary agree	-		verified
+separate	-	sˈɛpɹɪt ~ sˈɛpəɹɪt ~ sˈɛpəɹˌeɪt	ˈsɛ.pə.ˌɹeɪt	Britfone agree	-	-		single
+smart	-	smˈɑːt ~ smɑːt	ˈsmɑːt	Britfone agree	Wiktionary agree	-		verified
+starts	-	stˈɑːts ~ stɑːts	ˈstɑːts	Britfone agree	Wiktionary (no accent named) agree	-		verified
+surface	-	sˈɜːfɪs ~ ˈsɜː.fɪs	ˈsɜː.fɪs	Britfone agree	Wiktionary agree	-		verified
+throw	-	θɹˈəʊ ~ θɹəʊ	ˈθɹəʊ	Britfone agree	Wiktionary agree	-		verified
+tom	-	tˈɒm ~ tɒm	ˈtɒm	Britfone agree	Wiktionary agree	-		verified
+totally	-	tˈəʊtəli ~ ˈtəʊ.tə.li	ˈtəʊ.tə.li	Britfone agree	Wiktionary agree	-		verified
+twitter	-	twˈɪtə ~ ˈtwɪtə	ˈtwɪ.tə	Britfone agree	Wiktionary agree	-		verified
+views	-	vjˈuːz ~ vjuːz	ˈvjuːz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+wedding	-	wˈɛdɪŋ ~ ˈwɛdɪŋ	ˈwɛ.dɪŋ	Britfone agree	Wiktionary agree	-		verified
+you'd	-	juːd ~ jʊd ~ jəd	ˈjuːd	-	Wiktionary agree	-		single
+acting	-	ˈæktɪŋ ~ ˈæk.tɪŋ	ˈak.tɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+actions	-	ˈækʃənz ~ ˈæk.ʃənz	ˈak.ʃənz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+african	-	ˈæfɹɪkən ~ ˈæf.ɹɪ.kən	ˈa.fɹɪ.kən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+arms	-	ˈɑːmz ~ ɑːmz	ˈɑːmz	Britfone agree	Wiktionary agree	-		verified
+benefit	-	bˈɛnɪfɪt ~ ˈbɛn.ɪ.fɪt	ˈbɛ.nɪ.fɪt	Britfone agree	Wiktionary agree	-		verified
+budget	-	bˈɐdʒɪt ~ ˈbʌd͡ʒ.ɪt	ˈbʌ.dʒɪt	Britfone agree	Wiktionary agree	-		verified
+click	-	klˈɪk ~ klɪk	ˈklɪk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+estate	-	ɪstˈeɪt ~ ɪˈsteɪt	ɪ.ˈsteɪt	Britfone agree	Wiktionary agree	-		verified
+failed	-	fˈeɪld ~ feɪld	ˈfeɪld	Britfone agree	Wiktionary (no accent named) agree	-		verified
+faith	-	fˈeɪθ ~ feɪθ	ˈfeɪθ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+fashion	-	fˈæʃən ~ ˈfæʃ.ən	ˈfa.ʃən	Britfone agree	Wiktionary agree	-		verified
+feature	-	fˈiːtʃə ~ ˈfiː.t͡ʃəː	ˈfiː.tʃə	Britfone agree	Wiktionary agree	-		verified
+fund	-	fˈɐnd ~ ˈfʌnd	ˈfʌnd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+generation	-	dʒˌɛnəɹˈeɪʃən ~ ˌd͡ʒɛnəˈɹeɪʃən	ˌdʒɛ.nə.ˈɹeɪ.ʃən	Britfone agree	Wiktionary agree	-		verified
+hearing	-	hˈɪəɹɪŋ ~ ˈhɪə.ɹɪŋ ~ ˈhɪː.ɹɪŋ	ˈhɪə.ɹɪŋ	Britfone agree	Wiktionary agree	-		verified
+hill	-	hˈɪl ~ hɪl	ˈhɪl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+jack	-	dʒˈæk ~ ˈd͡ʒæk	ˈdʒak	Britfone agree	Wiktionary (no accent named) agree	-		verified
+larger	-	lˈɑːdʒə ~ ˈlɑː.d͡ʒə	ˈlɑː.dʒə	Britfone agree	Wiktionary agree	-		verified
+louis	-	lˈuːi ~ ˈluː.i	ˈluː.i	Britfone agree	Wiktionary agree	-		verified
+metal	-	mˈɛtəl ~ ˈmɛ.təl	ˈmɛ.tl̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+mid	-	mɪd	ˈmɪd	-	Wiktionary (no accent named) agree	-		single
+paris	-	pˈæɹɪs ~ ˈpæɹɪs	ˈpa.ɹɪs	Britfone agree	Wiktionary agree	-		verified
+profile	-	pɹˈəʊfˌaɪl ~ ˈpɹəʊ.faɪl	ˈpɹəʊ.ˌfaɪl	Britfone agree	Wiktionary agree	-		verified
+push	-	pˈʊʃ ~ pʊʃ ~ pʌʃ	ˈpʊʃ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+returned	-	ɹɪtˈɜːnd	ɹɪ.ˈtɜːnd	Britfone agree	Wiktionary differ	-	also ɹɪˈtəːnd	unresolved
+rose	-	ɹˈəʊz ~ ɹəʊz	ˈɹəʊz	Britfone agree	Wiktionary agree	-		verified
+seat	-	sˈiːt ~ siːt	ˈsiːt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+seemed	-	sˈiːmd ~ siːmd	ˈsiːmd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+sexual	-	sɛk.ʃuː.əl ~ sɛk.sju.əl ~ sɛks.jəl	ˈsɛk.ʃuː.əl	Britfone differ	Wiktionary agree	-	also sˈɛkʃʊəl	unresolved
+shouldn't	-	ʃˈʊdənt ~ ˈʃʊdənt	ˈʃʊ.dn̩t	Britfone agree	Wiktionary agree	-		verified
+target	-	tˈɑːgɪt ~ ˈtɑː.ɡɪt	ˈtɑː.ɡɪt	Britfone agree	Wiktionary agree	-		verified
+understanding	-	ˌɐndəstˈændɪŋ ~ ʌndəˈstandɪŋ	ˌʌn.də.ˈstan.dɪŋ	Britfone agree	Wiktionary agree	-		verified
+village	-	vˈɪlɪdʒ ~ ˈvɪlɪd͡ʒ	ˈvɪ.lɪdʒ	Britfone agree	Wiktionary agree	-		verified
+agent	-	ˈeɪdʒənt ~ ˈeɪ̯d͡ʒənt	ˈeɪ.dʒənt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+animal	-	ˈænɪməl ~ ˈænɪməl	ˈa.nɪ.ml̩	Britfone agree	Wiktionary agree	-		verified
+apply	-	əplˈaɪ ~ əˈplaɪ ~ ˈæp(ə)li	ə.ˈplaɪ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+authority	-	ɔːθˈɒɹɪti ~ ɔːˈθɒɹəti ~ ɔːˈθɒɹɪti	ɔː.ˈθɒ.ɹɪ.ti	Britfone agree	Wiktionary agree	-		verified
+basis	-	bˈeɪsɪs ~ ˈbeɪ.sɪs	ˈbeɪ.sɪs	Britfone agree	Wiktionary agree	-		verified
+becoming	-	bɪkˈɐmɪŋ ~ bɪˈkʌm.ɪŋ	bɪ.ˈkʌ.mɪŋ	Britfone agree	Wiktionary agree	-		verified
+chris	-	kɹˈɪs ~ kɹɪs	ˈkɹɪs	Britfone agree	Wiktionary (no accent named) agree	-		verified
+draw	-	dɹˈɔː ~ dɹɔː	ˈdɹɔː	Britfone agree	Wiktionary agree	-		verified
+dude	-	dˈuːd ~ d(j)uːd	ˈduːd	Britfone agree	Wiktionary agree	-		verified
+employees	-	ɛmplˈɔɪiz ~ ɪmplˈɔɪiz ~ ˌɛmplɔɪˈiːz ~ ˌɛmˈplɔɪiːz	ɛm.ˈplɔɪ.iz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+enter	-	ˈɛntə ~ ˈɛntə(ɹ)	ˈɛn.tə	Britfone agree	Wiktionary agree	-		verified
+ex	-	ˈɛks ~ ɛks	ˈɛks	Britfone agree	Wiktionary (no accent named) agree	-		verified
+follows	-	fˈɒləʊz ~ ˈfɒl.əʊz ~ ˈfɒl.əz	ˈfɒ.ləʊz	Britfone agree	Wiktionary agree	-		verified
+foundation	-	faʊndˈeɪʃən ~ ˌfaʊ̯nˈdeɪ̯ʃən	faʊn.ˈdeɪ.ʃən	Britfone agree	Wiktionary agree	-		verified
+gain	-	gˈeɪn ~ ɡeɪn	ˈɡeɪn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+http	-		ˌeɪtʃ.ˌtiː.ˌtiː.ˈpiː	-	-	-		predicted
+individuals	-		ˌɪn.dɪ.ˈvɪ.djuː.əlz	Britfone differ	Wiktionary (no accent named) differ	-	also ˌɪndɪvˈɪdjʊəlz ~ ˌɪndɪˈvɪd͡ʒuəlz	unresolved
+japanese	-	dʒˌæpənˈiːz ~ ˌdʒæp.əˈniːz	ˌdʒa.pə.ˈniːz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+leaders	-	lˈiːdəz ~ ˈliː.dəz	ˈliː.dəz	Britfone agree	Wiktionary agree	-		verified
+memory	-	mˈɛməɹi ~ ˈmɛm.ə.ɹi ~ ˈmɛm.ɹi	ˈmɛ.mə.ɹi	Britfone agree	Wiktionary agree	-		verified
+prime	-	pɹˈaɪm ~ pɹaɪ̯m ~ pɹiːm	ˈpɹaɪm	Britfone agree	Wiktionary (no accent named) agree	-		verified
+projects	-	pɹˈɒdʒɛkts ~ pɹədʒˈɛkts ~ ˈpɹɒd͡ʒ.ɛkts ~ pɹəˈd͡ʒɛkts	ˈpɹɒ.dʒɛkts	Britfone agree	Wiktionary agree	-		verified
+ring	-	ɹˈɪŋ ~ ɹɪŋ	ˈɹɪŋ	Britfone agree	Wiktionary agree	-		verified
+rise	-	ɹˈaɪz ~ ɹaɪz ~ ɹaɪs	ˈɹaɪz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+selling	-	sˈɛlɪŋ ~ ˈsɛlɪŋ	ˈsɛ.lɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+served	-	sˈɜːvd ~ sɜːvd	ˈsɜːvd	Britfone agree	Wiktionary agree	-		verified
+silver	-	sˈɪlvə ~ ˈsɪl.və	ˈsɪl.və	Britfone agree	Wiktionary agree	-		verified
+soul	-	sˈəʊl ~ səʊl	ˈsəʊl	Britfone agree	Wiktionary agree	-		verified
+spread	-	spɹˈɛd ~ spɹɛd ~ spɹiːd	ˈspɹɛd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+supply	-	səplˈaɪ ~ səˈplaɪ ~ ˈsʌp.li	sə.ˈplaɪ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+waste	-	wˈeɪst ~ ˈweɪ̯st	ˈweɪst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+weird	-	wˈɪəd ~ ˈwɪə(ɹ)d ~ ˈwiːə(ɹ)d	ˈwɪəd	Britfone agree	Wiktionary agree	-		verified
+adult	-	ədˈɐlt ~ ˈædɐlt	ə.ˈdʌlt	Britfone agree	Wiktionary differ	-	also ˈæd.ʌlt ~ ˈæd.əlt	unresolved
+apparently	-	əpˈɛəɹəntli	ə.ˈpɛː.ɹənʔ.li	Britfone agree	Wiktionary differ	-	also əˈpæɹəntli; ʔ for t before a consonant	unresolved
+artist	-	ˈɑːtɪst ~ ˈɑːtɪst	ˈɑː.tɪst	Britfone agree	Wiktionary agree	-		verified
+chairman	-	tʃˈɛəmən ~ ˈtʃɛːmən	ˈtʃɛː.mən	Britfone agree	Wiktionary agree	-		verified
+edition	-	ɪdˈɪʃən ~ ɪˈdɪʃ(ə)n	ɪ.ˈdɪ.ʃən	Britfone agree	Wiktionary agree	-		verified
+engineering	-	ˌɛndʒɪnˈɪəɹɪŋ ~ ˌɛn(d)ʒɪˈnɪə.ɹɪŋ	ˌɛn.dʒɪ.ˈnɪə.ɹɪŋ	Britfone agree	Wiktionary agree	-		verified
+grade	-	gɹˈeɪd ~ ɡɹeɪd	ˈɡɹeɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+happening	-	hˈæpnɪŋ ~ hˈæpənɪŋ	ˈhap.nɪŋ	Britfone agree	Wiktionary differ	-	also ˈhæpɪnɪŋ ~ ˈhæpənɪŋ	unresolved
+healthy	-	hˈɛlθi ~ ˈhɛl.θi	ˈhɛl.θi	Britfone agree	Wiktionary agree	-		verified
+institute	-	ˈɪnstɪtjˌuːt	ˈɪn.stɪ.ˌtjuːt	Britfone agree	-	-		single
+method	-	mˈɛθəd ~ ˈmɛθəd	ˈmɛ.θəd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+mike	-	mˈaɪk ~ ˈmaɪk	ˈmaɪk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+monday	-	mˈɐndi ~ mˈɐndˌeɪ ~ ˈmʌn.deɪ ~ ˈmʌn.di	ˈmʌn.di	Britfone agree	Wiktionary (no accent named) agree	-		verified
+nations	-	nˈeɪʃənz ~ ˈneɪʃənz	ˈneɪ.ʃənz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+obviously	-	ˈɒ(b).vi.əs.li ~ ˈɒ(b).vjəs.li	ˈɒb.vi.ə.sli	Britfone differ	Wiktionary agree	-	also ˈɒbvɪəsli	unresolved
+option	-	ˈɒpʃən ~ ˈɒpʃən	ˈɒp.ʃən	Britfone agree	Wiktionary agree	-		verified
+prison	-	pɹˈɪzən ~ ˈpɹɪzn̩	ˈpɹɪ.zn̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+provides	-	pɹəvˈaɪdz ~ pɹəˈvaɪdz	pɹə.ˈvaɪdz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+remains	-	ɹɪmˈeɪnz ~ ɹɪˈmeɪnz	ɹɪ.ˈmeɪnz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+senate	-	sˈɛnɪt ~ ˈsɛnɪt	ˈsɛ.nɪt	Britfone agree	Wiktionary agree	-		verified
+smaller	-	smˈɔːlə ~ ˈsmɔː.lə	ˈsmɔː.lə	Britfone agree	Wiktionary agree	-		verified
+somebody	-	sˈɐmbədi ~ sˈɐmbˌɒdi ~ ˈsʌmˌbɒdi ~ ˈsʌmˌbədi	ˈsʌm.bə.di	Britfone agree	Wiktionary agree	-		verified
+stone	-	stˈəʊn ~ stəʊ̯n	ˈstəʊn	Britfone agree	Wiktionary agree	-		verified
+strength	-	stɹˈɛŋθ ~ stɹˈɛŋkθ ~ stɹɛŋ(k)θ	ˈstɹɛŋθ	Britfone agree	Wiktionary agree	-		verified
+users	-	jˈuːzəz	ˈjuː.zəz	Britfone agree	-	-		single
+wild	-	wˈaɪld ~ ˈwaɪ̯ld	ˈwaɪld	Britfone agree	Wiktionary (no accent named) agree	-		verified
+window	-	wˈɪndəʊ ~ ˈwɪndəʊ ~ ˈwɪndo ~ ˈwɪndou ~ ˈwɪndə	ˈwɪn.dəʊ	Britfone agree	Wiktionary agree	-		verified
+winner	-	wˈɪnə ~ ˈwɪnə	ˈwɪ.nə	Britfone agree	Wiktionary agree	-		verified
+arrived	-	əɹˈaɪvd ~ əˈɹaɪvd	ə.ˈɹaɪvd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+bag	-	bˈæg ~ bæɡ	ˈbaɡ	Britfone agree	Wiktionary agree	-		verified
+camp	-	kˈæmp ~ ˈkæmp	ˈkamp	Britfone agree	Wiktionary (no accent named) agree	-		verified
+cast	-	kˈɑːst ~ kɑːst	ˈkɑːst	Britfone agree	Wiktionary agree	-		verified
+christ	-	kɹˈaɪst ~ kɹaɪst	ˈkɹaɪst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+continues	-	kəntˈɪnjuːz ~ kənˈtɪn.juːz	kən.ˈtɪ.njuːz	Britfone agree	Wiktionary agree	-		verified
+correct	-	kəɹˈɛkt ~ kəˈɹɛkt	kə.ˈɹɛkt	Britfone agree	Wiktionary agree	-		verified
+dangerous	-	dˈeɪndʒəɹəs ~ ˈdeɪn.ʒ(ə.)ɹəs ~ ˈdeɪn.d͡ʒ(ə.)ɹəs	ˈdeɪn.dʒə.ɹəs	Britfone agree	Wiktionary agree	-		verified
+ed	-	ɛd	ˈɛd	-	Wiktionary (no accent named) agree	-		single
+extremely	-	ɪkstɹˈiːmli ~ ɛkstɹˈiːmli ~ ɪksˈtɹiːmli	ɪk.ˈstɹiːm.li	Britfone agree	Wiktionary agree	-		verified
+firm	-	fˈɜːm ~ fɜːm	ˈfɜːm	Britfone agree	Wiktionary agree	-		verified
+greatest	-	gɹˈeɪtɪst ~ ˈɡɹeɪ.tɪst	ˈɡɹeɪ.tɪst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+handle	-	hˈændəl ~ ˈhæn.d(ə)l	ˈhan.dl̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+improve	-	ɪmpɹˈuːv ~ ɪmˈpɹuːv	ˌɪm.ˈpɹuːv	Britfone agree	Wiktionary (no accent named) agree	-		verified
+indeed	-	ɪndˈiːd ~ ɪnˈdiːd	ˌɪn.ˈdiːd	Britfone agree	Wiktionary agree	-		verified
+leaves	-	lˈiːvz ~ liːvz	ˈliːvz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+movies	-	mˈuːviz	ˈmuː.viz	Britfone agree	-	-		single
+negative	-	nˈɛgətɪv ~ ˈnɛɡ.ə.tɪv	ˈnɛ.ɡə.tɪv	Britfone agree	Wiktionary agree	-		verified
+prevent	-	pɹɪvˈɛnt ~ pɹɪˈvɛnt	pɹɪ.ˈvɛnt	Britfone agree	Wiktionary agree	-		verified
+removed	-	ɹɪmˈuːvd ~ ɹɪˈmuːvd	ɹɪ.ˈmuːvd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+richard	-	ɹˈɪtʃəd ~ ˈɹɪt͡ʃ.əd	ˈɹɪ.tʃəd	Britfone agree	Wiktionary agree	-		verified
+spirit	-	spˈɪɹɪt ~ ˈspɪɹɪt	ˈspɪ.ɹɪt	Britfone agree	Wiktionary agree	-		verified
+television	-	tˈɛlɪvˌɪʒən ~ tˌɛlɪvˈɪʒən ~ ˈtɛlɪˌvɪʒən ~ ˈtɛləˌvɪʒən ~ ˌtɛlɪˈvɪʒən ~ ˌtɛləˈvɪʒən	ˈtɛ.lɪ.ˌvɪ.ʒən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+till	-	tˈɪl ~ tɪl	ˈtɪl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+trouble	-	tɹˈɐbəl ~ ˈt͡ʃɹʌbəl ~ ˈtɹʌbəl	ˈtɹʌ.bl̩	Britfone agree	Wiktionary agree	-		verified
+usa	-		ˌjuː.ˌɛ.ˈseɪ	-	-	-		predicted
+videos	-		ˈvɪ.di.əʊz	Britfone differ	-	-	also vˈɪdɪəʊz	unresolved
+advantage	-	ədvˈɑːntɪdʒ ~ ədˈvɑːn.tɪd͡ʒ	əd.ˈvɑːn.tɪdʒ	Britfone agree	Wiktionary agree	-		verified
+apart	-	əpˈɑːt ~ əˈpɑːt	ə.ˈpɑːt	Britfone agree	Wiktionary agree	-		verified
+aware	-	əˈwɛə	ə.ˈwɛː	Britfone differ	Wiktionary agree	-	also əwˈɛə	unresolved
+customers	-	kˈɐstəməz ~ ˈkʌstəməz	ˈkʌ.stə.məz	Britfone agree	Wiktionary agree	-		verified
+decide	-	dɪsˈaɪd ~ dɪˈsaɪd	ˌdɪ.ˈsaɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+dinner	-	dˈɪnə ~ ˈdɪnə	ˈdɪ.nə	Britfone agree	Wiktionary agree	-		verified
+dollars	-	dˈɒləz ~ ˈdɒl.əz ~ ˈdɔː.ləz	ˈdɒ.ləz	Britfone agree	Wiktionary agree	-		verified
+eastern	-	ˈiːstən ~ ˈiː.stən	ˈiː.stən	Britfone agree	Wiktionary agree	-		verified
+fifth	-	fˈɪfθ ~ fɪfθ	ˈfɪfθ	Britfone agree	Wiktionary agree	-		verified
+function	-	fˈɐŋkʃən ~ ˈfʌŋ(k)ʃən ~ ˈfʌŋkʃn̩	ˈfʌŋk.ʃən	Britfone agree	Wiktionary agree	-		verified
+gift	-	gˈɪft ~ ɡɪft	ˈɡɪft	Britfone agree	Wiktionary agree	-		verified
+helping	-	hˈɛlpɪŋ ~ ˈhɛlpɪŋ	ˈhɛl.pɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+herself	-	hɜːsˈɛlf ~ hɜːˈsɛlf ~ (h)əsɛlf ~ æˈsɛl ~ ɐˈsɛl	hɜː.ˈsɛlf	Britfone agree	Wiktionary agree	-		verified
+impossible	-	ɪmpˈɒsɪbəl ~ ɪmˈpɒs.ɪ.bəl ~ ɪmˈpɒs.ə.bəl	ɪm.ˈpɒ.sɪ.bl̩	Britfone agree	Wiktionary agree	-		verified
+influence	-	ˈɪn.flu.əns	ˈɪn.fluː.əns	Britfone differ	Wiktionary agree	-	also ˈɪnflʊəns	unresolved
+items	-	ˈaɪtəmz ~ ˈaɪ.təmz	ˈaɪ.təmz	Britfone agree	Wiktionary agree	-		verified
+joe	-	dʒˈəʊ ~ d͡ʒəʊ	ˈdʒəʊ	Britfone agree	Wiktionary agree	-		verified
+los	-		ˈləʊs	-	Wiktionary differ	-	also lɒs	unresolved
+marketing	-	mˈɑːkɪtɪŋ ~ ˈmɑːkɪtɪŋ	ˈmɑː.kɪ.tɪŋ	Britfone agree	Wiktionary agree	-		verified
+mary	-	mˈɛəɹi ~ ˈmɛɚ.i	ˈmɛː.ɹi	Britfone agree	Wiktionary (no accent named) agree	-		verified
+materials	-		mə.ˈtɪə.ɹi.əlz	Britfone differ	Wiktionary differ	-	also mətˈɪəɹɪəlz ~ məˈtɪəɹɪəlz	unresolved
+nor	-	nˈɔː ~ nɔː	ˈnɔː	Britfone agree	Wiktionary agree	-		verified
+produce	-	pɹədjˈuːs ~ pɹˈɒdjuːs ~ pɹəˈd͡ʒuːs ~ pɹəˈdjuːs ~ ˈpɹɒd͡ʒuːs ~ ˈpɹɒdjuːs	pɹə.ˈdjuːs	Britfone agree	Wiktionary agree	-		verified
+progress	-	pɹˈəʊgɹˌɛs ~ pɹəgɹˈɛs ~ ˈpɹəʊ.ɡɹɛs ~ pɹəˈɡɹɛs	ˈpɹəʊ.ˌɡɹɛs	Britfone agree	Wiktionary agree	-		verified
+proud	-	pɹˈaʊd ~ ˈpɹaʊ̯d	ˈpɹaʊd	Britfone agree	Wiktionary agree	-		verified
+require	-	ɹɪkwˈaɪə ~ ɹɪˈkwaɪə	ɹɪ.ˈkwaɪ.ə	Britfone agree	Wiktionary agree	-		verified
+shooting	-	ʃˈuːtɪŋ ~ ˈʃuːtɪŋ	ˈʃuː.tɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+shut	-	ʃˈɐt ~ ʃʌt	ˈʃʌt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+standards	-	stˈændədz ~ ˈstændədz	ˈstan.dədz	Britfone agree	Wiktionary agree	-		verified
+tells	-	tˈɛlz ~ tɛlz	ˈtɛlz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+thinks	-	θˈɪŋks ~ θɪŋks	ˈθɪŋks	Britfone agree	Wiktionary (no accent named) agree	-		verified
+van	-	vˈæn ~ væn	ˈvan	Britfone agree	Wiktionary agree	-		verified
+wood	-	wˈʊd ~ wʊd	ˈwʊd	Britfone agree	Wiktionary agree	-		verified
+background	-	bˈækgɹˌaʊnd ~ ˈbæk.(ɡ)ɹaʊnd	ˈbak.ˌɡɹaʊnd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+birth	-	bˈɜːθ ~ bɜːθ ~ bɜːð	ˈbɜːθ	Britfone agree	Wiktionary agree	-		verified
+bridge	-	bɹˈɪdʒ ~ bɹɪd͡ʒ	ˈbɹɪdʒ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+carried	-	kˈæɹid	ˈka.ɹid	Britfone agree	Wiktionary weak	-	also ˈkæɹ.ɪd	single
+charles	-	tʃˈɑːlz ~ t͡ʃɑːlz	ˈtʃɑːlz	Britfone agree	Wiktionary agree	-		verified
+classes	-	klˈɑːsɪz ~ ˈklɑːsɪz ~ ˈklæsiːz	ˈklɑː.sɪz	Britfone agree	Wiktionary agree	-		verified
+completed	-	kəmplˈiːtɪd ~ kəmˈpliːtɪd	kəm.ˈpliː.tɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+concept	-	kˈɒnsɛpt ~ ˈkɒn.sɛpt	ˈkɒn.sɛpt	Britfone agree	Wiktionary agree	-		verified
+copy	-	kˈɒpi ~ ˈkɒpi	ˈkɒ.pi	Britfone agree	Wiktionary agree	-		verified
+dear	-	dˈɪə ~ dɪə	ˈdɪə	Britfone agree	Wiktionary agree	-		verified
+dogs	-	dˈɒgz ~ dɒɡz	ˈdɒɡz	Britfone agree	Wiktionary agree	-		verified
+drugs	-	dɹˈɐgz ~ dɹʌɡz	ˈdɹʌɡz	Britfone agree	Wiktionary agree	-		verified
+efforts	-	ˈɛfəts ~ ˈɛf.əts	ˈɛ.fəts	Britfone agree	Wiktionary agree	-		verified
+garden	-	gˈɑːdən ~ ˈɡɑː.d(ə)n	ˈɡɑː.dn̩	Britfone agree	Wiktionary agree	-		verified
+host	-	hˈəʊst ~ həʊst	ˈhəʊst	Britfone agree	Wiktionary agree	-		verified
+housing	-	hˈaʊzɪŋ ~ ˈhaʊzɪŋ ~ ˈhaʊsɪŋ	ˈhaʊ.zɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+inc	-	ˈɪŋk	ˈɪŋk	Britfone agree	-	-		single
+israel	-	ˈɪzɹeɪl ~ ˈɪzɹɪəl	ˈɪz.ɹeɪl	Britfone agree	Wiktionary (no accent named) differ	-	also ˈɪz.ɹeɪ.əl ~ ˈɪz.ɹi.əl	unresolved
+journal	-	dʒˈɜːnəl ~ ˈd͡ʒɜːnəl	ˈdʒɜː.nl̩	Britfone agree	Wiktionary agree	-		verified
+labor	-	lˈeɪbə	ˈleɪ.bə	Britfone agree	-	-		single
+leadership	-	lˈiːdəʃˌɪp ~ ˈliːdə(ɹ)ʃɪp	ˈliː.də.ˌʃɪp	Britfone agree	Wiktionary (no accent named) agree	-		verified
+length	-	lˈɛŋθ ~ lˈɛŋkθ ~ lɛŋ(k)θ ~ lɛn(t)θ	ˈlɛŋθ	Britfone agree	Wiktionary agree	-		verified
+lucky	-	lˈɐki ~ ˈlʌki	ˈlʌ.ki	Britfone agree	Wiktionary agree	-		verified
+neither	-	nˈaɪðə ~ nˈiːðə ~ ˈnaɪ.ðə ~ ˈniː.ðə	ˈnaɪ.ðə	Britfone agree	Wiktionary agree	-		verified
+onto	-	ˈɒntuː ~ ˈɒn.tuː ~ ˈɒn.tə ~ ˈɒn.tʊ	ˈɒn.tuː	Britfone agree	Wiktionary agree	-		verified
+patient	-	pˈeɪʃənt ~ ˈpeɪ̯ʃənt	ˈpeɪ.ʃənt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+possibly	-	pˈɒsɪbli	ˈpɒ.sɪ.bli	Britfone agree	Wiktionary weak	-	also ˈpɒs.ə.bli	single
+prove	-	pɹˈuːv ~ ˈpɹuːv ~ pɹəʊv	ˈpɹuːv	Britfone agree	Wiktionary agree	-		verified
+rare	-	ɹˈɛə ~ ɹɛə	ˈɹɛː	Britfone agree	Wiktionary agree	-		verified
+setting	-	sˈɛtɪŋ ~ ˈsɛtɪŋ	ˈsɛ.tɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+skills	-	skˈɪlz ~ skɪlz	ˈskɪlz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+software	-	sˈɒfwˌɛə ~ sˈɒftwˌɛə ~ ˈsɒf(t)ˌwɛə	ˈsɒf.ˌwɛː	Britfone agree	Wiktionary agree	-		verified
+thousands	-	θˈaʊzəndz ~ ˈθaʊzn̩dz	ˈθaʊ.zn̩dz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+tough	-	tˈɐf ~ tʌf	ˈtʌf	Britfone agree	Wiktionary agree	-		verified
+units	-	jˈuːnɪts ~ ˈjuː.nɪts	ˈjuː.nɪts	Britfone agree	Wiktionary (no accent named) agree	-		verified
+ad	-	ˈæd ~ æd	ˈad	Britfone agree	Wiktionary (no accent named) agree	-		verified
+alive	-	əlˈaɪv ~ əˈlaɪv	ə.ˈlaɪv	Britfone agree	Wiktionary (no accent named) agree	-		verified
+apple	-	ˈæpəl ~ ˈæpəl	ˈa.pl̩	Britfone agree	Wiktionary agree	-		verified
+balance	-	bˈæləns ~ ˈbæləns	ˈba.ləns	Britfone agree	Wiktionary (no accent named) agree	-		verified
+birthday	-	bˈɜːθdˌeɪ ~ ˈbɜːθ.deɪ ~ ˈbɜːθ.dei	ˈbɜːθ.ˌdeɪ	Britfone agree	Wiktionary agree	-		verified
+bitch	-	bˈɪtʃ ~ bɪt͡ʃ	ˈbɪtʃ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+boss	-	bˈɒs ~ bɒs	ˈbɒs	Britfone agree	Wiktionary agree	-		verified
+cards	-	kˈɑːdz ~ kɑːdz	ˈkɑːdz	Britfone agree	Wiktionary agree	-		verified
+changing	-	tʃˈeɪndʒɪŋ ~ ˈt͡ʃeɪnd͡ʒɪŋ	ˈtʃeɪn.dʒɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+connection	-	kənˈɛkʃən ~ kəˈnɛkʃ(ə)n	kə.ˈnɛk.ʃən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+dress	-	dɹˈɛs ~ dɹes	ˈdɹɛs	Britfone agree	Wiktionary agree	-		verified
+easier	-	ˈiːziːə ~ ˈiː.zi.ə	ˈiː.zi.ə	Britfone agree	Wiktionary agree	-		verified
+fellow	-	fˈɛləʊ ~ ˈfɛ.ləʊ ~ ˈfɛ.lo ~ ˈfɛ.lou	ˈfɛ.ləʊ	Britfone agree	Wiktionary agree	-		verified
+florida	-	flˈɒɹɪdə ~ ˈflɒɹɪdə ~ ˈflɒɹədə	ˈflɒ.ɹɪ.də	Britfone agree	Wiktionary agree	-		verified
+horse	-	hˈɔːs ~ hɔːs	ˈhɔːs	Britfone agree	Wiktionary agree	-		verified
+knowing	-	nˈəʊɪŋ ~ ˈnəʊɪŋ	ˈnəʊ.ɪŋ	Britfone agree	Wiktionary agree	-		verified
+liked	-	lˈaɪkt ~ laɪkt	ˈlaɪkt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+magic	-	mˈædʒɪk ~ ˈmad͡ʒɪk	ˈma.dʒɪk	Britfone agree	Wiktionary agree	-		verified
+managed	-	mˈænɪdʒd ~ ˈmæn.ɪd͡ʒd	ˈma.nɪdʒd	Britfone agree	Wiktionary agree	-		verified
+map	-	mˈæp ~ mæp	ˈmap	Britfone agree	Wiktionary agree	-		verified
+net	-	nˈɛt ~ nɛt	ˈnɛt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+owned	-	ˈəʊnd ~ əʊnd	ˈəʊnd	Britfone agree	Wiktionary agree	-		verified
+request	-	ɹɪkwˈɛst ~ ɹɪˈkwɛst	ɹɪ.ˈkwɛst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+stick	-	stˈɪk ~ stɪk	ˈstɪk	Britfone agree	Wiktionary agree	-		verified
+they've	-	ðeɪv	ˈðeɪv	-	Wiktionary (no accent named) agree	-		single
+turns	-	tˈɜːnz ~ tɜːnz	ˈtɜːnz	Britfone agree	Wiktionary agree	-		verified
+vehicle	-	vˈiːɪkəl ~ ˈviː.ɪ.kəl ~ ˈvɪə̯.kəl	ˈviː.ɪ.kl̩	Britfone agree	Wiktionary agree	-		verified
+volume	-	vˈɒljuːm ~ ˈvɒl.juːm ~ ˈvɒl.jʊm	ˈvɒ.ljuːm	Britfone agree	Wiktionary agree	-		verified
+wake	-	wˈeɪk ~ ˈweɪ̯k	ˈweɪk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+aid	-	ˈeɪd ~ eɪd	ˈeɪd	Britfone agree	Wiktionary agree	-		verified
+beauty	-	bjˈuːti ~ ˈbjuːti	ˈbjuː.ti	Britfone agree	Wiktionary agree	-		verified
+believed	-	bɪlˈiːvd ~ bɪˈliːvd	bɪ.ˈliːvd	Britfone agree	Wiktionary agree	-		verified
+billion	-	bˈɪljən ~ ˈbɪljən	ˈbɪ.ljən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+busy	-	bˈɪzi ~ ˈbɪz.i	ˈbɪ.zi	Britfone agree	Wiktionary (no accent named) agree	-		verified
+buying	-	bˈaɪɪŋ ~ ˈbaɪ.ɪŋ	ˈbaɪ.ɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+cells	-	sˈɛlz ~ sɛlz	ˈsɛlz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+concerned	-	kənsˈɜːnd ~ kənˈsɜːnd	kən.ˈsɜːnd	Britfone agree	Wiktionary agree	-		verified
+conversation	-	kˌɒnvəsˈeɪʃən ~ ˌkɒn.vəˈseɪ.ʃn̩	ˌkɒn.və.ˈseɪ.ʃən	Britfone agree	Wiktionary agree	-		verified
+corner	-	kˈɔːnə ~ ˈkɔː.nə(ɹ)	ˈkɔː.nə	Britfone agree	Wiktionary agree	-		verified
+criminal	-	kɹˈɪmɪnəl ~ ˈkɹɪm.ɪ.nəl ~ ˈkɹɪm.ə.nəl	ˈkɹɪ.mɪ.nl̩	Britfone agree	Wiktionary agree	-		verified
+cultural	-	kˈɐltʃəɹəl	ˈkʌl.tʃə.ɹəl	Britfone agree	Wiktionary weak	-	also ˈkʌl.tʃ(ʊ.)ɹəl	single
+develop	-	dɪvˈɛləp ~ dɪˈvɛl.əp	dɪ.ˈvɛ.ləp	Britfone agree	Wiktionary agree	-		verified
+driver	-	dɹˈaɪvə ~ ˈdɹaɪ.və	ˈdɹaɪ.və	Britfone agree	Wiktionary agree	-		verified
+ends	-	ˈɛndz ~ ɛndz	ˈɛndz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+existing	-	ɪgzˈɪstɪŋ ~ ɪɡˈzɪstɪŋ	ɪɡ.ˈzɪ.stɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+farm	-	fˈɑːm ~ ˈfɑːm	ˈfɑːm	Britfone agree	Wiktionary agree	-		verified
+file	-	fˈaɪl ~ faɪl	ˈfaɪl	Britfone agree	Wiktionary agree	-		verified
+fix	-	fˈɪks ~ fɪks	ˈfɪks	Britfone agree	Wiktionary agree	-		verified
+fly	-	flˈaɪ ~ flaɪ	ˈflaɪ	Britfone agree	Wiktionary agree	-		verified
+frank	-	fɹˈæŋk ~ fɹæŋk	ˈfɹaŋk	Britfone agree	Wiktionary agree	-		verified
+guide	-	gˈaɪd ~ ɡaɪd	ˈɡaɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+images	-	ˈɪmɪdʒɪz ~ ˈɪmɪd͡ʒɪz	ˈɪ.mɪ.dʒɪz	Britfone agree	Wiktionary agree	-		verified
+investigation	-	ɪnvˌɛstɪgˈeɪʃən ~ ɪnˌvɛs.tɪˈɡeɪ.ʃən	ɪn.ˌvɛ.stɪ.ˈɡeɪ.ʃən	Britfone agree	Wiktionary agree	-		verified
+mexico	-	mˈɛksɪkˌəʊ ~ ˈmɛk.sɪ.kəʊ	ˈmɛk.sɪ.ˌkəʊ	Britfone agree	Wiktionary agree	-		verified
+operating	-	ˈɒpəɹˌeɪtɪŋ ~ ˈɒpəɹeɪtɪŋ	ˈɒ.pə.ˌɹeɪ.tɪŋ	Britfone agree	Wiktionary agree	-		verified
+paying	-	pˈeɪɪŋ ~ ˈpeɪ.ɪŋ	ˈpeɪ.ɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+presented	-	pɹɪzˈɛntɪd ~ pɹɪˈzɛntɪd	pɹɪ.ˈzɛn.tɪd	Britfone agree	Wiktionary agree	-		verified
+raise	-	ɹˈeɪz ~ ɹeɪz	ˈɹeɪz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+responsibility	-	ɹɪspˌɒnsɪbˈɪlɪti	ɹɪ.ˌspɒn.sɪ.ˈbɪ.lɪ.ti	Britfone agree	Wiktionary weak	-	also ɹɪˌspɒn.səˈbɪl.ɪ.ti	single
+roll	-	ɹˈəʊl ~ ɹəʊl	ˈɹəʊl	Britfone agree	Wiktionary agree	-		verified
+slightly	-	slˈaɪtli ~ ˈslaɪtli	ˈslaɪʔ.li	Britfone agree	Wiktionary (no accent named) agree	-	ʔ for t before a consonant	verified
+suggest	-	sədʒˈɛst ~ səˈd͡ʒɛst	sə.ˈdʒɛst	Britfone agree	Wiktionary agree	-		verified
+surprise	-	səpɹˈaɪz ~ sə(ː)ˈpɹaɪ̯z ~ sɚˈpɹaːz	sə.ˈpɹaɪz	Britfone agree	Wiktionary agree	-		verified
+technical	-	tˈɛknɪkəl ~ ˈtɛk.nɪk.əl	ˈtɛk.nɪ.kl̩	Britfone agree	Wiktionary agree	-		verified
+thoughts	-	θˈɔːts ~ θɔːts	ˈθɔːts	Britfone agree	Wiktionary agree	-		verified
+treat	-	tɹˈiːt ~ tɹiːt	ˈtɹiːt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+unique	-	juːnˈiːk ~ juːˈniːk	juː.ˈniːk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+variety	-	vəɹˈaɪəti	və.ˈɹaɪ.ə.ti	Britfone agree	Wiktionary weak	-	also vəˈɹaɪ.ɪ.ti	single
+violence	-	vˈaɪələns ~ ˈvaɪ(ə)lən(t)s	ˈvaɪ.ə.ləns	Britfone agree	Wiktionary (no accent named) agree	-		verified
+weapons	-	wˈɛpənz ~ ˈwɛpənz	ˈwɛ.pənz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+yours	-	jˈʊəz ~ jˈɔːz ~ jɔːz ~ jʊəz ~ jəz	ˈjʊəz	Britfone agree	Wiktionary agree	-		verified
+youth	-	jˈuːθ ~ juːθ	ˈjuːθ	Britfone agree	Wiktionary agree	-		verified
+appreciate	-	əˈpɹiː.ʃi.eɪt ~ əˈpɹiː.si.eɪt ~ əˈpɹɪʃ.i.eɪt	ə.ˈpɹiː.ʃi.ˌeɪt	Britfone weak	Wiktionary agree	-	also əpɹˈiːʃɪˌeɪt	single
+bigger	-	bˈɪgə ~ ˈbɪɡəː	ˈbɪ.ɡə	Britfone agree	Wiktionary agree	-		verified
+breaking	-	bɹˈeɪkɪŋ ~ ˈbɹeɪkɪŋ	ˈbɹeɪ.kɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+discovered	-	dɪskˈɐvəd ~ dɪsˈkʌvəd	dɪ.ˈskʌ.vəd	Britfone agree	Wiktionary agree	-		verified
+dont	-		ˈdɒnt	-	-	-		predicted
+dry	-	dɹˈaɪ ~ ˈdɹaɪ̯	ˈdɹaɪ	Britfone agree	Wiktionary agree	-		verified
+edge	-	ˈɛdʒ ~ ɛd͡ʒ	ˈɛdʒ	Britfone agree	Wiktionary agree	-		verified
+evil	-	ˈiːvəl ~ ˈiːvəl	ˈiː.vl̩	Britfone agree	Wiktionary agree	-		verified
+excited	-	ɪksˈaɪtɪd ~ ɪkˈsaɪ.tɪd	ɪk.ˈsaɪ.tɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+forever	-	fəɹˈɛvə ~ fəˈɹɛvə(ɹ)	fə.ˈɹɛ.və	Britfone agree	Wiktionary agree	-		verified
+funds	-	fˈɐndz ~ fʌndz	ˈfʌndz	Britfone agree	Wiktionary agree	-		verified
+helps	-	hˈɛlps ~ hɛlps	ˈhɛlps	Britfone agree	Wiktionary (no accent named) agree	-		verified
+henry	-	hˈɛnɹi ~ ˈhɛn.ɹi	ˈhɛn.ɹi	Britfone agree	Wiktionary (no accent named) agree	-		verified
+injury	-	ˈɪndʒəɹi ~ ˈɪn.d͡ʒə.ɹi ~ ˈɪn.d͡ʒɹi	ˈɪn.dʒə.ɹi	Britfone agree	Wiktionary agree	-		verified
+iron	-	ˈaɪən ~ ˈaɪ.ən	ˈaɪ.ən	Britfone agree	Wiktionary agree	-		verified
+lovely	-	lˈɐvli ~ ˈlʌv.li	ˈlʌv.li	Britfone agree	Wiktionary (no accent named) agree	-		verified
+mad	-	mˈæd ~ ˈmæd	ˈmad	Britfone agree	Wiktionary (no accent named) agree	-		verified
+magazine	-	mˈægəzˌiːn ~ ˌmæɡəˈziːn ~ ˈmæɡəˌziːn	ˈma.ɡə.ˌziːn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+martin	-	mˈɑːtɪn ~ ˈmɑː.tɪn	ˈmɑː.tɪn	Britfone agree	Wiktionary agree	-		verified
+models	-	mˈɒdəlz ~ ˈmɒd.l̩z	ˈmɒ.dl̩z	Britfone agree	Wiktionary agree	-		verified
+offers	-	ˈɒfəz ~ ˈɒfəz ~ ˈɔfəɾz	ˈɒ.fəz	Britfone agree	Wiktionary agree	-		verified
+ordered	-	ˈɔːdəd ~ ˈɔː.dəd	ˈɔː.dəd	Britfone agree	Wiktionary agree	-		verified
+parliament	-	pˈɑːləmənt ~ ˈpɑːləmənt ~ ˈpɑːlɪmənt	ˈpɑː.lə.mənt	Britfone agree	Wiktionary agree	-		verified
+prepared	-	pɹɪpˈɛəd ~ pɹɪˈpɛəd	pɹɪ.ˈpɛːd	Britfone agree	Wiktionary agree	-		verified
+reference	-	ɹˈɛfɹəns ~ ɹˈɛfəɹəns ~ ˈɹɛf.(ə.)ɹəns	ˈɹɛ.fɹəns	Britfone agree	Wiktionary agree	-		verified
+religion	-	ɹɪlˈɪdʒən ~ ɹɪˈlɪd͡ʒ.ən	ɹɪ.ˈlɪ.dʒən	Britfone agree	Wiktionary agree	-		verified
+sites	-	sˈaɪts ~ saɪts	ˈsaɪts	Britfone agree	Wiktionary (no accent named) agree	-		verified
+somewhere	-	sˈɐmwˌɛə ~ ˈsʌm.wɛː ~ ˈsʌm.wɛə ~ ˈsʌm.ʍɛə	ˈsʌm.ˌwɛː	Britfone agree	Wiktionary agree	-		verified
+stated	-	stˈeɪtɪd ~ ˈsteɪtɪd	ˈsteɪ.tɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+strategy	-	stɹˈætɪdʒi	ˈstɹa.tɪ.dʒi	Britfone agree	Wiktionary weak	-	also ˈstɹæt.ɪ.d͡ʒɪ	single
+teachers	-	tˈiːtʃəz ~ ˈtiː.t͡ʃəːz	ˈtiː.tʃəz	Britfone agree	Wiktionary agree	-		verified
+web	-	wˈɛb ~ wɛb	ˈwɛb	Britfone agree	Wiktionary (no accent named) agree	-		verified
+wine	-	wˈaɪn ~ ˈwaɪ̯n	ˈwaɪn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+accounts	-	əkˈaʊnts ~ əˈkaʊnts	ə.ˈkaʊnts	Britfone agree	Wiktionary (no accent named) agree	-		verified
+angeles	-		ˈan.dʒə.lɪs	-	-	-		predicted
+arm	-	ˈɑːm ~ ɑːm	ˈɑːm	Britfone agree	Wiktionary agree	-		verified
+audience	-	ˈɔːdi.əns	ˈɔː.di.əns	Britfone differ	Wiktionary agree	-	also ˈɔːdɪəns	unresolved
+blog	-	blˈɒg ~ blɒɡ ~ blɔɡ ~ blɑɡ	ˈblɒɡ	Britfone agree	Wiktionary agree	-		verified
+closer	-	klˈəʊsə ~ klˈəʊzə ~ ˈkləʊ.sə ~ ˈkləʊ.zə	ˈkləʊ.sə	Britfone agree	Wiktionary agree	-		verified
+core	-	kˈɔː ~ kɔː	ˈkɔː	Britfone agree	Wiktionary agree	-		verified
+democratic	-	dˌɛməkɹˈætɪk ~ ˌdɛməˈkɹætɪk	ˌdɛ.mə.ˈkɹa.tɪk	Britfone agree	Wiktionary agree	-		verified
+description	-	dɪskɹˈɪpʃən ~ dɪˈskɹɪpʃən ~ dəˈskɹɪpʃən	dɪ.ˈskɹɪp.ʃən	Britfone agree	Wiktionary (no accent named) agree	-		verified
+dropped	-	dɹˈɒpt ~ dɹɒpt	ˈdɹɒpt	Britfone agree	Wiktionary agree	-		verified
+excellent	-	ˈɛksələnt ~ ˈɛk.sə.lənt ~ ˈɛk.sɪ.lənt ~ ˈɛks.lənt	ˈɛk.sə.lənt	Britfone agree	Wiktionary agree	-		verified
+exist	-	ɪgzˈɪst	ɪɡ.ˈzɪst	Britfone agree	-	-		single
+figures	-	fˈɪgəz ~ ˈfɪɡəz	ˈfɪ.ɡəz	Britfone agree	Wiktionary agree	-		verified
+forms	-	fˈɔːmz ~ fɔːmz	ˈfɔːmz	Britfone agree	Wiktionary agree	-		verified
+guard	-	gˈɑːd ~ ɡɑːd	ˈɡɑːd	Britfone agree	Wiktionary agree	-		verified
+honest	-	ˈɒnɪst ~ ˈɒn.ɪst	ˈɒ.nɪst	Britfone agree	Wiktionary agree	-		verified
+issued	-	ˈɪʃuːd ~ ˈɪsjuːd ~ ˈɪʃjuːd ~ ˈɪʃuːd	ˈɪ.ʃuːd	Britfone agree	Wiktionary agree	-		verified
+joined	-	dʒˈɔɪnd ~ ˈd͡ʒɔɪnd	ˈdʒɔɪnd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+jones	-	dʒˈəʊnz	ˈdʒəʊnz	Britfone agree	-	-		single
+lee	-	lˈiː ~ liː	ˈliː	Britfone agree	Wiktionary (no accent named) agree	-		verified
+lies	-	lˈaɪz ~ laɪz	ˈlaɪz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+likes	-	lˈaɪks ~ laɪks	ˈlaɪks	Britfone agree	Wiktionary (no accent named) agree	-		verified
+medicine	-	mˈɛdɪsɪn ~ ˈmɛd.ɪ.s(ɪ)n ~ ˈmɛd.s(ɪ)n	ˈmɛ.dɪ.sɪn	Britfone agree	Wiktionary agree	-		verified
+mention	-	mˈɛnʃən ~ ˈmɛnʃn̩	ˈmɛn.ʃən	Britfone agree	Wiktionary agree	-		verified
+mountain	-	mˈaʊntɪn ~ ˈmaʊn.tɪn ~ ˈmuːn.tɪn	ˈmaʊn.tɪn	Britfone agree	Wiktionary agree	-		verified
+nuclear	-	njˈuːklɪə ~ ˈnjuː.klɪə(ɹ)	ˈnjuː.klɪə	Britfone agree	Wiktionary agree	-		verified
+orders	-	ˈɔːdəz ~ ˈɔː.dəz	ˈɔː.dəz	Britfone agree	Wiktionary agree	-		verified
+port	-	pˈɔːt	ˈpɔːt	Britfone agree	-	-		single
+presence	-	pɹˈɛzəns ~ ˈpɹɛ.zəns	ˈpɹɛ.zn̩s	Britfone agree	Wiktionary agree	-		verified
+reaction	-	ɹiˈækʃən	ɹi.ˈak.ʃən	Britfone weak	Wiktionary (no accent named) agree	-	also ɹɪˈækʃən	single
+reduce	-	ɹɪdjˈuːs ~ ɹɪˈd͡ʒuːs ~ ɹɪˈdjuːs	ɹɪ.ˈdjuːs	Britfone agree	Wiktionary agree	-		verified
+shoot	-	ʃˈuːt ~ ʃuːt	ˈʃuːt	Britfone agree	Wiktionary agree	-		verified
+sides	-	sˈaɪdz ~ saɪdz	ˈsaɪdz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+solid	-	sˈɒlɪd ~ ˈsɒl.ɪd	ˈsɒ.lɪd	Britfone agree	Wiktionary agree	-		verified
+spanish	-	spˈænɪʃ ~ ˈspæn.ɪʃ	ˈspa.nɪʃ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+sport	-	spˈɔːt	ˈspɔːt	Britfone agree	-	-		single
+steps	-	stˈɛps ~ stɛps	ˈstɛps	Britfone agree	Wiktionary (no accent named) agree	-		verified
+stress	-	stɹˈɛs ~ ˈstɹɛs ~ ˈʃt͡ʃɹɛs	ˈstɹɛs	Britfone agree	Wiktionary agree	-		verified
+taste	-	tˈeɪst ~ teɪst	ˈteɪst	Britfone agree	Wiktionary (no accent named) agree	-		verified
+tea	-	tˈiː ~ tiː	ˈtiː	Britfone agree	Wiktionary agree	-		verified
+victory	-	vˈɪktɹi ~ vˈɪktəɹi ~ ˈvɪk.tə.ɹi ~ ˈvɪk.tɹi	ˈvɪk.tɹi	Britfone agree	Wiktionary agree	-		verified
+afternoon	-	ˌɑːftənˈuːn ~ ˌɑːf.təˈnuːn	ˌɑːf.tə.ˈnuːn	Britfone agree	Wiktionary agree	-		verified
+assistant	-	əsˈɪstənt ~ əˈsɪstənt	ə.ˈsɪ.stn̩t	Britfone agree	Wiktionary (no accent named) agree	-		verified
+britain	-	bɹˈɪtən ~ ˈbɹɪt.ən	ˈbɹɪʔ.n̩	Britfone agree	Wiktionary agree	-	ʔ for t before a consonant	verified
+citizens	-	sˈɪtɪzənz ~ ˈsɪt.ɪ.zənz	ˈsɪ.tɪ.zn̩z	Britfone agree	Wiktionary (no accent named) agree	-		verified
+classic	-	klˈæsɪk ~ ˈklæsɪk	ˈkla.sɪk	Britfone agree	Wiktionary agree	-		verified
+clothes	-	klˈəʊz ~ klˈəʊðz ~ kləʊ(ð)z ~ kləʊðz	ˈkləʊz	Britfone agree	Wiktionary agree	-		verified
+decisions	-	dɪsˈɪʒənz ~ dɪˈsɪʒənz	dɪ.ˈsɪ.ʒənz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+electric	-	ɪlˈɛktɹɪk ~ ɪˈlɛktɹɪk	ɪ.ˈlɛk.tɹɪk	Britfone agree	Wiktionary agree	-		verified
+emergency	-	ɪmˈɜːdʒənsi ~ ɪˈmɜː(ɹ).dʒən.si	ɪ.ˈmɜː.dʒən.si	Britfone agree	Wiktionary agree	-		verified
+entered	-	ˈɛntəd ~ ˈɛntə(ɹ)d	ˈɛn.təd	Britfone agree	Wiktionary agree	-		verified
+entirely	-	ɪntˈaɪəli ~ ɪnˈtaɪəli	ɪn.ˈtaɪ.ə.li	Britfone agree	Wiktionary agree	-		verified
+facts	-	fˈækts	ˈfakts	Britfone agree	-	-		single
+failure	-	fˈeɪljə ~ ˈfeɪ.ljə	ˈfeɪ.ljə	Britfone agree	Wiktionary agree	-		verified
+festival	-	fˈɛstɪvəl ~ ˈfɛstɪvəl	ˈfɛ.stɪ.vl̩	Britfone agree	Wiktionary agree	-		verified
+flat	-	flˈæt ~ ˈflæt	ˈflat	Britfone agree	Wiktionary agree	-		verified
+fuel	-	fjˈuːəl ~ fjˈʊəl ~ ˈfjuːəl ~ ˈfjuːl	ˈfjuː.əl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+harry	-	hˈæɹi ~ ˈhæɹi	ˈha.ɹi	Britfone agree	Wiktionary agree	-		verified
+hello	-	hɛlˈəʊ ~ həlˈəʊ ~ hˈɛləʊ	hɛ.ˈləʊ	Britfone agree	Wiktionary differ	-	also həˈləʊ ~ haˈlaʊ	unresolved
+houses	-	hˈaʊzɪz ~ ˈhaʊzɪz ~ ˈhaʊsɪz	ˈhaʊ.zɪz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+ill	-	ˈɪl ~ ɪl	ˈɪl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+initial	-	ɪnˈɪʃəl ~ ɪˈnɪʃ.əl	ˌɪ.ˈnɪ.ʃl̩	Britfone agree	Wiktionary (no accent named) agree	-		verified
+introduced	-	ˌɪntɹədjˈuːst ~ ˌɪntɹəˈdjuːst	ˌɪn.tɹə.ˈdjuːst	Britfone agree	Wiktionary agree	-		verified
+johnson	-	dʒˈɒnsən ~ ˈd͡ʒɒnsən	ˈdʒɒn.sən	Britfone agree	Wiktionary agree	-		verified
+kick	-	kˈɪk ~ kɪk	ˈkɪk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+links	-	lˈɪŋks ~ lɪŋks	ˈlɪŋks	Britfone agree	Wiktionary agree	-		verified
+mail	-	mˈeɪl ~ meɪl	ˈmeɪl	Britfone agree	Wiktionary agree	-		verified
+massive	-	mˈæsɪv ~ ˈmæs.ɪv	ˈma.sɪv	Britfone agree	Wiktionary agree	-		verified
+matters	-	mˈætəz ~ ˈmæt.əz	ˈma.təz	Britfone agree	Wiktionary agree	-		verified
+pair	-	pˈɛə ~ pɛə	ˈpɛː	Britfone agree	Wiktionary agree	-		verified
+picked	-	pˈɪkt ~ pɪkt	ˈpɪkt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+pieces	-	pˈiːsɪz ~ ˈpiːsɪz	ˈpiː.sɪz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+plane	-	plˈeɪn ~ pleɪn	ˈpleɪn	Britfone agree	Wiktionary (no accent named) agree	-		verified
+plenty	-	plˈɛnti ~ ˈplɛnti	ˈplɛn.ti	Britfone agree	Wiktionary agree	-		verified
+prince	-	pɹˈɪns ~ pɹɪns	ˈpɹɪns	Britfone agree	Wiktionary (no accent named) agree	-		verified
+proper	-	pɹˈɒpə ~ ˈpɹɒpə	ˈpɹɒ.pə	Britfone agree	Wiktionary agree	-		verified
+providing	-	pɹəvˈaɪdɪŋ ~ pɹəˈvaɪdɪŋ	pɹə.ˈvaɪ.dɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+quarter	-	kwˈɔːtə ~ kˈɔːtə ~ ˈk(w)ɔːtə	ˈkwɔː.tə	Britfone agree	Wiktionary agree	-		verified
+regional	-	ɹˈiːdʒənəl ~ ˈɹiː.d͡ʒə.nəl ~ ˈɹiːd͡ʒ.nəl	ˈɹiː.dʒə.nl̩	Britfone agree	Wiktionary agree	-		verified
+scott	-	skˈɒt ~ skɒt	ˈskɒt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+session	-	sˈɛʃən ~ ˈsɛ.ʃən	ˈsɛ.ʃən	Britfone agree	Wiktionary agree	-		verified
+shape	-	ʃˈeɪp ~ ˈʃeɪ̯p	ˈʃeɪp	Britfone agree	Wiktionary (no accent named) agree	-		verified
+sky	-	skˈaɪ ~ skaɪ	ˈskaɪ	Britfone agree	Wiktionary agree	-		verified
+teaching	-	tˈiːtʃɪŋ ~ ˈtiːt͡ʃɪŋ	ˈtiː.tʃɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+toward	-	təˈwɔːd	tə.ˈwɔːd	Britfone differ	Wiktionary agree	-	also təwˈɔːd	unresolved
+transfer	-	tɹænsfˈɜː ~ tɹˈænsfɜː ~ tɹɑːnsˈfɜː ~ tɹænsˈfɜː ~ ˈtɹɑːns.fɜː ~ ˈtɹæns.fɜː	tɹan.ˈsfɜː	Britfone agree	Wiktionary agree	-		verified
+upper	-	ˈɐpə ~ ˈʌpə	ˈʌ.pə	Britfone agree	Wiktionary agree	-		verified
+useful	-	jˈuːsfəl ~ ˈjuːsfəl	ˈjuː.sfl̩	Britfone agree	Wiktionary agree	-		verified
+valley	-	vˈæli ~ ˈvæli	ˈva.li	Britfone agree	Wiktionary agree	-		verified
+watched	-	wˈɒtʃt ~ wɒtʃt	ˈwɒtʃt	Britfone agree	Wiktionary agree	-		verified
+willing	-	wˈɪlɪŋ ~ ˈwɪlɪŋ	ˈwɪ.lɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+windows	-	wˈɪndəʊz ~ ˈwɪndəʊz	ˈwɪn.dəʊz	Britfone agree	Wiktionary agree	-		verified
+zone	-	zˈəʊn ~ zəʊn	ˈzəʊn	Britfone agree	Wiktionary agree	-		verified
+accident	-	ˈæksɪdənt ~ ˈæk.sɪ.dənt	ˈak.sɪ.dn̩t	Britfone agree	Wiktionary agree	-		verified
+advanced	-	ədvˈɑːnst ~ ədˈvɑːnst	əd.ˈvɑːnst	Britfone agree	Wiktionary agree	-		verified
+alternative	-	ɔːltˈɜːnətɪv ~ ɒlˈtɜː.nə.tɪv ~ ɔːlˈtɜː.nə.tɪv	ɔːl.ˈtɜː.nə.tɪv	Britfone agree	Wiktionary agree	-		verified
+anywhere	-	ˈɛnɪwˌɛə ~ ˈɛnɪwɛə ~ ˈɛn.iː.(h)wɛə(ɹ)	ˈɛ.nɪ.ˌwɛː	Britfone agree	Wiktionary agree	-		verified
+articles	-	ˈɑːtɪkəlz ~ ˈɑːtɪkəlz	ˈɑː.tɪ.kl̩z	Britfone agree	Wiktionary agree	-		verified
+awards	-	əˈwɔːdz	ə.ˈwɔːdz	Britfone differ	Wiktionary agree	-	also əwˈɔːdz	unresolved
+bear	-	bˈɛə ~ bɛə ~ bɛː ~ beɾ ~ bɪə	ˈbɛː	Britfone agree	Wiktionary agree	-		verified
+bringing	-	bɹˈɪŋɪŋ ~ ˈbɹɪŋɪŋ	ˈbɹɪŋ.ɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+capacity	-	kəpˈæsɪti ~ kəˈpæsɪti	kə.ˈpa.sɪ.ti	Britfone agree	Wiktionary agree	-		verified
+cheap	-	tʃˈiːp ~ ˈt͡ʃiːp	ˈtʃiːp	Britfone agree	Wiktionary (no accent named) agree	-		verified
+climate	-	klˈaɪmɪt ~ ˈklaɪ.mɪt	ˈklaɪ.mɪt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+communities	-	kəmjˈuːnɪtiz ~ kəˈmjuːnɪtiz	kə.ˈmjuː.nɪ.tiz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+discussion	-	dɪskˈɐʃən ~ dɪˈskʌʃ.ən	dɪ.ˈskʌ.ʃən	Britfone agree	Wiktionary agree	-		verified
+drinking	-	dɹˈɪŋkɪŋ ~ ˈdɹɪŋk.ɪŋ ~ ˈdɹɪnk.ɪnɡ	ˈdɹɪŋ.kɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+duty	-	djˈuːti ~ ˈdjuː.ti ~ ˈd͡ʒuː.ti	ˈdjuː.ti	Britfone agree	Wiktionary agree	-		verified
+fantastic	-	fæntˈæstɪk ~ fænˈtæs.tɪk	fan.ˈta.stɪk	Britfone agree	Wiktionary (no accent named) agree	-		verified
+feelings	-	fˈiːlɪŋz ~ ˈfiː.lɪŋz	ˈfiː.lɪŋz	Britfone agree	Wiktionary agree	-		verified
+flying	-	flˈaɪɪŋ ~ ˈflaɪ.ɪŋ	ˈflaɪ.ɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+governor	-	gˈɐvənə ~ ˈɡʌv(ə)nə	ˈɡʌ.və.nə	Britfone agree	Wiktionary agree	-		verified
+hasn't	-	hˈæzənt ~ ˈhæz.n̩t	ˈha.zn̩t	Britfone agree	Wiktionary (no accent named) agree	-		verified
+hundred	-	hˈɐndɹəd ~ hˈɐndɹɪd ~ ˈhʌn.dɹəd ~ ˈhʌnəɹt	ˈhʌn.dɹəd	Britfone agree	Wiktionary agree	-		verified
+industrial	-	ɪnˈdʌs.tɹi.əl	ˌɪn.ˈdʌ.stɹi.əl	Britfone differ	Wiktionary agree	-	also ɪndˈɐstɹɪəl	unresolved
+joint	-	dʒˈɔɪnt ~ d͡ʒɔɪnt	ˈdʒɔɪnt	Britfone agree	Wiktionary (no accent named) agree	-		verified
+mix	-	mˈɪks ~ ˈmɪks	ˈmɪks	Britfone agree	Wiktionary (no accent named) agree	-		verified
+museum	-	mjuːzˈɪəm	mjuː.ˈzɪəm	Britfone agree	Wiktionary differ	-	also mjuːˈziːəm	unresolved
+options	-	ˈɒpʃənz	ˈɒp.ʃənz	Britfone agree	-	-		single
+path	-	pˈɑːθ ~ pɑːθ ~ pæθ	ˈpɑːθ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+plants	-	plˈɑːnts ~ plɑːnts	ˈplɑːnts	Britfone agree	Wiktionary agree	-		verified
+policies	-	pˈɒlɪsiz ~ ˈpɒl.ə.siz ~ ˈpɒl.ɪ.siz	ˈpɒ.lɪ.siz	Britfone agree	Wiktionary agree	-		verified
+promise	-	pɹˈɒmɪs ~ ˈpɹɒmɪs	ˈpɹɒ.mɪs	Britfone agree	Wiktionary agree	-		verified
+proposed	-	pɹəpˈəʊzd ~ pɹəˈpəʊzd	pɹə.ˈpəʊzd	Britfone agree	Wiktionary agree	-		verified
+purchase	-	pˈɜːtʃɪs ~ ˈpɜːtʃɪs	ˈpɜː.tʃɪs	Britfone agree	Wiktionary agree	-		verified
+rain	-	ɹˈeɪn ~ ɹeɪn	ˈɹeɪn	Britfone agree	Wiktionary agree	-		verified
+remove	-	ɹɪmˈuːv ~ ɹɪˈmuːv	ɹɪ.ˈmuːv	Britfone agree	Wiktionary agree	-		verified
+signs	-	sˈaɪnz ~ saɪnz	ˈsaɪnz	Britfone agree	Wiktionary (no accent named) agree	-		verified
+spending	-	spˈɛndɪŋ ~ ˈspɛndɪŋ	ˈspɛn.dɪŋ	Britfone agree	Wiktionary (no accent named) agree	-		verified
+steel	-	stˈiːl ~ stiːl	ˈstiːl	Britfone agree	Wiktionary (no accent named) agree	-		verified
+steve	-	stˈiːv ~ stiːv	ˈstiːv	Britfone agree	Wiktionary (no accent named) agree	-		verified
+supporting	-	səpˈɔːtɪŋ ~ səˈpɔːtɪŋ	sə.ˈpɔː.tɪŋ	Britfone agree	Wiktionary agree	-		verified
+terrible	-	tˈɛɹɪbəl ~ ˈtɛɹəbəl ~ ˈtɛɹɪbəl	ˈtɛ.ɹɪ.bl̩	Britfone agree	Wiktionary agree	-		verified
+they'll	-	ðeɪl ~ ðɛl	ˈðeɪl	-	Wiktionary (no accent named) agree	-		single
+tired	-	tˈaɪəd	ˈtaɪ.əd	Britfone agree	-	-		single
+treated	-	tɹˈiːtɪd ~ ˈtɹiːtɪd	ˈtɹiː.tɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+turning	-	tˈɜːnɪŋ ~ ˈtɜː.nɪŋ	ˈtɜː.nɪŋ	Britfone agree	Wiktionary agree	-		verified
+vice	-	vˈaɪs ~ vaɪs	ˈvaɪs	Britfone agree	Wiktionary agree	-		verified
+warm	-	wˈɔːm ~ wɔːm ~ waːm	ˈwɔːm	Britfone agree	Wiktionary agree	-		verified
+afraid	-	əfɹˈeɪd ~ əˈfɹeɪd	ə.ˈfɹeɪd	Britfone agree	Wiktionary (no accent named) agree	-		verified
+arts	-	ˈɑːts ~ ɑːts	ˈɑːts	Britfone agree	Wiktionary agree	-		verified
+beer	-	bˈɪə ~ ˈbɪə̯ ~ ˈbiː.ə	ˈbɪə	Britfone agree	Wiktionary agree	-		verified
+border	-	bˈɔːdə	ˈbɔː.də	Britfone agree	-	-		single
+canadian	-	kəˈneɪ.di.ən	kə.ˈneɪ.di.ən	Britfone differ	Wiktionary agree	-	also kənˈeɪdɪən	unresolved
+command	-	kəmˈɑːnd ~ kəˈmɑːnd	kə.ˈmɑːnd	Britfone agree	Wiktionary agree	-		verified
+crew	-	kɹˈuː ~ kɹuː	ˈkɹuː	Britfone agree	Wiktionary agree	-		verified
+crowd	-	kɹˈaʊd ~ ˈkɹaʊ̯d	ˈkɹaʊd	Britfone agree	Wiktionary agree	-		verified
+dating	-	dˈeɪtɪŋ ~ ˈdeɪt.ɪŋ	ˈdeɪ.tɪŋ	Britfone agree	Wiktionary agree	-		verified
+dick	-	dˈɪk ~ dɪk	ˈdɪk	Britfone agree	Wiktionary (no accent named) agree	-		verified

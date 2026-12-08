@@ -13,6 +13,12 @@
 //! lexicon's notation (an empty line where they give none):
 //! `tools/english/g2p.py --engine` compares that with its own reading.
 //!
+//! With `--texts` it reads texts the same way and prints each with what the
+//! three accents make of it (`tools/english/verify.py`); with `--forms` words,
+//! and the forms the lexicon has for each in the three accents with its
+//! entry; with `--map` forms in the lexicon's notation, and what each is in
+//! the three accents (`tools/english/wiktionary.py`).
+//!
 //! With `--known` it reads words the same way and prints for each how its
 //! pronunciation is known in en-US, en-GB and en-AU (`en::standing_of()`):
 //! the reports count the words of a text by it.
@@ -54,6 +60,17 @@ fn main() {
                 let form = form.trim();
                 let said = Language::ENGLISH.map(|language| en::map_form(form, language).unwrap_or_default());
                 let _ = writeln!(out, "{form}\t{}", said.join("\t"));
+            }
+            return;
+        }
+        if arg == "--texts" {
+            // Every line of the input as the three accents say it, with
+            // what its sentence makes of each word
+            use std::io::{BufRead, Write};
+            let mut out = std::io::stdout().lock();
+            for text in std::io::stdin().lock().lines().map_while(Result::ok) {
+                let said = Language::ENGLISH.map(|language| en::phones_of(&text, language).unwrap_or_default());
+                let _ = writeln!(out, "{text}\t{}", said.join("\t"));
             }
             return;
         }

@@ -1,21 +1,21 @@
 {
- "words the rules are made from": 117127,
- "rules": 36896,
- "table bytes": 390018,
+ "words the rules are made from": 115636,
+ "rules": 35834,
+ "table bytes": 378197,
  "held out": {
-  "words": 12116,
-  "rules made without them": 33596,
-  "read exactly as the dictionary has them": 0.4569,
-  "the same but for the stress": 0.521,
-  "sounds wrong (added, left out or changed) of the dictionary's": 0.1091,
-  "given no vowel": 79,
+  "words": 11974,
+  "rules made without them": 32714,
+  "read exactly as the dictionary has them": 0.4729,
+  "the same but for the stress": 0.5378,
+  "sounds wrong (added, left out or changed) of the dictionary's": 0.1056,
+  "given no vowel": 80,
   "exact by syllables (5 = five or more)": {
    "0": 0.0,
-   "1": 0.7161,
-   "2": 0.515,
-   "3": 0.3134,
-   "4": 0.2972,
-   "5": 0.3588
+   "1": 0.7466,
+   "2": 0.5315,
+   "3": 0.3209,
+   "4": 0.3076,
+   "5": 0.3762
   }
  }
 }

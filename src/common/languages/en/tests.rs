@@ -157,8 +157,10 @@ fn t_and_d_between_vowels_are_a_tap_in_american_and_australian() {
 #[test]
 fn stress_moves_with_the_word_and_its_use() {
     check(&[
-        ("record the record", "ɹɪ.ˈkɔɹd ðə ˈɹɛ.kɚd", "ɹɪ.ˈkɔːd ðə ˈɹɛ.kəd", "ɹɪ.ˈkoːd ðə ˈɹe.kəd"),
-        ("to record a record", "tə ɹɪ.ˈkɔɹɾ ə ˈɹɛ.kɚd", "tə ɹɪ.ˈkɔːd ə ˈɹɛ.kəd", "tə ɹɪ.ˈkoːɾ ə ˈɹe.kəd"),
+        // (the noun has the weak vowel of comma in American English and the
+        // vowel of north in the British dictionaries, Britfone and Wiktionary)
+        ("record the record", "ɹɪ.ˈkɔɹd ðə ˈɹɛ.kɚd", "ɹɪ.ˈkɔːd ðə ˈɹɛ.kɔːd", "ɹɪ.ˈkoːd ðə ˈɹe.koːd"),
+        ("to record a record", "tə ɹɪ.ˈkɔɹɾ ə ˈɹɛ.kɚd", "tə ɹɪ.ˈkɔːd ə ˈɹɛ.kɔːd", "tə ɹɪ.ˈkoːɾ ə ˈɹe.koːd"),
         (
             "photograph photography",
             "ˈfoʊ.ɾə.ˌɡɹæf fə.ˈtɑ.ɡɹə.fi",
@@ -173,12 +175,16 @@ fn words_written_alike_are_told_apart_by_their_clause() {
     check(&[
         ("lead the way", "ˈlid ðə ˈweɪ", "ˈliːd ðə ˈweɪ", "ˈliːd ðə ˈwæɪ"),
         ("a lead pipe", "ə ˈlɛd ˈpaɪp", "ə ˈlɛd ˈpaɪp", "ə ˈled ˈpɑep"),
+        ("a live show", "ə ˈlaɪv ˈʃoʊ", "ə ˈlaɪv ˈʃəʊ", "ə ˈlɑev ˈʃəʉ"),
+        ("we live here", "wi ˈlɪv ˈhɪɹ", "wi ˈlɪv ˈhɪə", "wi ˈlɪv ˈhɪə"),
+        ("made of lead", "ˈmeɪɾ əv ˈlɛd", "ˈmeɪd əv ˈlɛd", "ˈmæɪɾ əv ˈled"),
+        ("the role of lead singer", "ðə ˈɹoʊl əv ˈlid ˈsɪŋ.ɚ", "ðə ˈɹəʊl əv ˈliːd ˈsɪŋ.ə", "ðə ˈɹəʉl əv ˈliːd ˈsɪŋ.ə"),
         ("I will read it", "aɪ wɪl ˈɹiɾ ɪt", "aɪ wɪl ˈɹiːd ɪt", "ɑe wəl ˈɹiːɾ ət"),
         ("I read it yesterday", "aɪ ˈɹɛɾ ɪʔ ˈjɛ.stɚ.ˌdeɪ", "aɪ ˈɹɛd ɪʔ ˈjɛ.stə.di", "ɑe ˈɹeɾ əʔ ˈje.stə.ɾi"),
         ("She has read it", "ʃi həz ˈɹɛɾ ɪt", "ʃi həz ˈɹɛd ɪt", "ʃi həz ˈɹeɾ ət"),
         ("the wind blows", "ðə ˈwɪnd ˈbloʊz", "ðə ˈwɪnd ˈbləʊz", "ðə ˈwɪnd ˈbləʉz"),
         ("wind the clock", "ˈwaɪnd ðə ˈklɑk", "ˈwaɪnd ðə ˈklɒk", "ˈwɑend ðə ˈklɔk"),
-        ("though through rough cough", "ˈðoʊ ˈθɹu ˈɹʌf ˈkɑf", "ˈðəʊ ˈθɹuː ˈɹʌf ˈkɒf", "ˈðəʉ ˈθɹʉː ˈɹɐf ˈkɔf"),
+        ("though through rough cough", "ˈðoʊ ˈθɹu ˈɹʌf ˈkɔf", "ˈðəʊ ˈθɹuː ˈɹʌf ˈkɒf", "ˈðəʉ ˈθɹʉː ˈɹɐf ˈkɔf"),
     ]);
 }
 
@@ -493,4 +499,64 @@ fn a_host_marks_the_words_it_was_told_to_emphasize() {
     assert_eq!(mark_focus("\"red\", 2 of them"), format!("\"red\", {FOCUS}2 {FOCUS}of {FOCUS}them"));
     assert_eq!(mark_focus(""), "");
     assert_eq!(mark_focus(" - "), " - ");
+}
+
+/// The verification tables (`tools/english/verification/en_us.tsv`, `en_gb.tsv`,
+/// `en_au.tsv`, written by `tools/english/verify.py`) lay what the engine says
+/// beside its sources. Every row's `actual` must be what the engine says now:
+/// a verified row is a pronunciation two written sources agree with, and a
+/// change that moves one fails here; a change that moves another row asks
+/// for the tables to be made again, and its status to be looked at.
+#[test]
+fn the_verification_tables_are_what_the_engine_says() {
+    let tables = [
+        (US, "en-US", include_str!("../../../../tools/english/verification/en_us.tsv")),
+        (GB, "en-GB", include_str!("../../../../tools/english/verification/en_gb.tsv")),
+        (AU, "en-AU", include_str!("../../../../tools/english/verification/en_au.tsv")),
+    ];
+    let words = |text: &str| -> Vec<String> {
+        text.split_whitespace()
+            .map(|piece| piece.trim_matches(|c: char| !c.is_alphanumeric() && c != '\'').to_lowercase())
+            .collect()
+    };
+    let mut wrong = Vec::new();
+    for (language, code, table) in tables {
+        let mut rows = 0;
+        let mut verified = 0;
+        for line in table.lines().filter(|line| !line.starts_with('#') && !line.is_empty()) {
+            let fields: Vec<&str> = line.split('\t').collect();
+            assert_eq!(fields.len(), 9, "{code}: {line}");
+            let (word, context, actual, status) = (fields[0], fields[1], fields[3], fields[8]);
+            assert!(matches!(status, "verified" | "single" | "unresolved" | "predicted"), "{code}: {line}");
+            rows += 1;
+            verified += usize::from(status == "verified");
+            let text = if context == "-" { word } else { context };
+            let said = super::phones_of(text, language).unwrap_or_default();
+            let found = if context == "-" {
+                said.clone()
+            } else {
+                // The word's part of the sentence
+                let tokens: Vec<&str> =
+                    said.split_whitespace().filter(|token| !matches!(*token, "|" | "\u{2016}")).collect();
+                let (all, target) = (words(context), words(word));
+                (0..all.len())
+                    .find(|&at| all[at..].starts_with(&target))
+                    .filter(|_| tokens.len() == all.len())
+                    .map(|at| tokens[at..at + target.len()].join(" "))
+                    .unwrap_or_default()
+            };
+            if found != actual {
+                wrong.push(format!(
+                    "{code} {status}: {word} ({context}): the table has {actual}, the engine says {found}"
+                ));
+            }
+        }
+        // The tables are whole: the words the request named, the described
+        // ones and the two thousand frequent ones
+        assert!(rows > 2000, "{code}: {rows} rows");
+        if language != AU {
+            assert!(verified > 1500, "{code}: {verified} verified rows");
+        }
+    }
+    assert!(wrong.is_empty(), "{} rows, the first: {:#?}", wrong.len(), &wrong[..wrong.len().min(8)]);
 }

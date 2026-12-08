@@ -45,6 +45,29 @@ def parse_arpabet(text):
     return phones
 
 
+# ARPAbet in the IPA: a change of notation (AH without stress is the weak vowel, ER the r-coloured one)
+ARPABET_IPA = {
+    "AA": "ɑ", "AE": "æ", "AO": "ɔ", "AW": "aʊ", "AY": "aɪ", "EH": "ɛ", "EY": "eɪ", "IH": "ɪ", "IY": "i", "OW": "oʊ",
+    "OY": "ɔɪ", "UH": "ʊ", "UW": "u", "B": "b", "CH": "tʃ", "D": "d", "DH": "ð", "F": "f", "G": "ɡ", "HH": "h",
+    "JH": "dʒ", "K": "k", "L": "l", "M": "m", "N": "n", "NG": "ŋ", "P": "p", "R": "ɹ", "S": "s", "SH": "ʃ", "T": "t",
+    "TH": "θ", "V": "v", "W": "w", "Y": "j", "Z": "z", "ZH": "ʒ",
+}  # fmt: skip
+
+
+def arpabet_ipa(phones):
+    """A pronunciation of CMUdict ([(symbol, stress)]) in the IPA, `ˈ` and `ˌ` before the stressed vowel."""
+    out = []
+    for symbol, stress in phones:
+        if symbol == "AH":
+            sound = "ʌ" if stress else "ə"
+        elif symbol == "ER":
+            sound = "ɝ" if stress else "ɚ"
+        else:
+            sound = ARPABET_IPA[symbol]
+        out.append(("ˈ" if stress == 1 else "ˌ" if stress == 2 else "") + sound)
+    return "".join(out)
+
+
 def read_cmudict(path):
     """word -> list of pronunciations, in the file's order; and word -> its comment."""
     entries, comments = {}, {}

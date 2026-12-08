@@ -208,6 +208,14 @@ pub(super) fn sounds(form: &[Dia], accent: Accent) -> Word {
             }
         }
 
+        // A weak close vowel before another vowel is that of happy in every
+        // accent, whichever way a dictionary writes it (video, radio, react:
+        // "i ... before vowels and in final position", RO04 p. 242)
+        if here.sym == b'I' && stress == 0 && vowel_at(i + 1) {
+            word.sounds.push(Sound::vowel(Ph::EnHappy, 0));
+            i += 1;
+            continue;
+        }
         if accent.rhotic() {
             american_vowel(&mut word, here.sym, stress, r_next, r_then_vowel, &mut i);
             continue;
@@ -270,11 +278,12 @@ fn american_vowel(word: &mut Word, sym: u8, stress: u8, r_next: bool, r_then_vow
     }
 }
 
-/// CURE in the accents without r after a vowel. In the speech of today poor,
-/// sure and tour have the vowel of THOUGHT in both; after a yod (cure, pure,
-/// curious) the older diphthong is kept as the reference.
-fn cure_without_r(_accent: Accent, before: u8) -> Ph {
-    if before == b'j' { Ph::EnCure } else { Ph::EnThought }
+/// CURE in the accents without r after a vowel: the diphthong. The words
+/// that have the vowel of THOUGHT in today's speech (sure, poor, moor, your)
+/// are written with it in the lexicon, word by word as the British
+/// dictionary has them; tour, tourist, jury and cure keep the diphthong there.
+fn cure_without_r(_accent: Accent, _before: u8) -> Ph {
+    Ph::EnCure
 }
 
 /// Whether a BATH word has the vowel of TRAP in General Australian: before a

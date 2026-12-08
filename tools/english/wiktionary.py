@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Wiktionary as a second source of the English pronunciations.
 
-    python3 tools/english/wiktionary.py extract DUMP.jsonl.gz wiktionary.tsv
+    python3 tools/english/wiktionary.py extract DUMP.jsonl.gz wiktionary.tsv [--every wiktionary_all.tsv]
     python3 tools/english/wiktionary.py check wiktionary.tsv --engine PROGRAM [--report DIR] [--write]
 
 `extract` reads the English entries of a Wiktextract dump (kaikki.org; the text
@@ -57,8 +57,12 @@ ACCENTS = "UGA"
 VOWEL_START = set("iɪeɛæaɑɒɔoʊuʌɐəɜʉ")
 
 
-def extract(dump, out):
+def extract(dump, out, every=None):
+    """`out`: the rows labelled with one of the three accents and nothing else. `every`, where given:
+    every English pronunciation with all it is labelled with (word, part of speech, the number of its
+    etymology, labels, note, IPA), which `verify.py` reads for what a word is in a use."""
     kept = 0
+    wide = open(every, "w", encoding="utf-8") if every else None
     with gzip.open(dump, "rt", encoding="utf-8") as lines, open(out, "w", encoding="utf-8") as table:
         for line in lines:
             try:
@@ -70,12 +74,17 @@ def extract(dump, out):
                 continue
             for sound in entry.get("sounds", ()):
                 ipa, tags = sound.get("ipa"), set(sound.get("tags") or ())
+                if wide and ipa:
+                    fields = [word, entry.get("pos", ""), str(entry.get("etymology_number") or ""), ",".join(sorted(tags)), sound.get("note") or "", ipa]
+                    wide.write("\t".join(field.replace("\t", " ").replace("\n", " ") for field in fields) + "\n")
                 if not ipa or not tags or tags - ALSO:
                     continue
                 accents = "".join(a for a in ACCENTS if tags & LABELS[a])
                 if accents:
                     table.write("\t".join([word, entry.get("pos", ""), accents, ipa]) + "\n")
                     kept += 1
+    if wide:
+        wide.close()
     print(kept, "pronunciations with a label of one of the three accents", file=sys.stderr)
 
 
@@ -109,15 +118,17 @@ COMMON = [
     ("ɻ", "ɹ"), ("r", "ɹ"), ("ɫ", "l"), ("g", "ɡ"), ("ʍ", "w"), ("hw", "w"),
     ("ɘ", "ə"), ("ɨ", "ɪ"), ("ᵻ", "ɪ"), ("ᵿ", "ʊ"), ("ʔ", "t"), ("ʤ", "dʒ"), ("ʧ", "tʃ"), ("ɵ", "ʊ"),
 ]
+# (ɛɚ, ɪɚ, ʊɚ, aɪɚ, aʊɚ are one editor's writing of what the next writes ɛɹ, ɪɹ, ʊɹ, aɪɹ, aʊɹ: care, clear, fire, our)
 US = [
-    ("ː", ""), ("ɜɹ", "əɹ"), ("ʌɹ", "əɹ"), ("ɐ", "ʌ"), ("a", "A"), ("Aɪ", "aɪ"), ("Aʊ", "aʊ"), ("A", "ɑ"),
+    ("ː", ""), ("ɛəɹ", "ɛɹ"), ("ɪəɹ", "ɪɹ"), ("ʊəɹ", "ʊɹ"), ("ɔəɹ", "ɔɹ"), ("aɪəɹ", "aɪɹ"), ("aʊəɹ", "aʊɹ"),
+    ("ɜɹ", "əɹ"), ("ʌɹ", "əɹ"), ("ɐ", "ʌ"), ("a", "A"), ("Aɪ", "aɪ"), ("Aʊ", "aʊ"), ("A", "ɑ"),
     ("ɒ", "ɑ"), ("e", "E"), ("Eɪ", "eɪ"), ("E", "eɪ"), ("o", "O"), ("Oʊ", "oʊ"), ("O", "oʊ"),
     ("iɹ", "ɪɹ"), ("eɪɹ", "ɛɹ"), ("æɹ", "ɛɹ"), ("uɹ", "ʊɹ"), ("oʊɹ", "ɔɹ"), ("ɑɹ", "ɑɹ"),
 ]
 # S is SQUARE, written ɛː, ɛə or eə
 GB = [
     ("(ɹ)", ""), ("ɛː", "S"), ("ɛə", "S"), ("eə", "S"), ("ː", ""), ("e", "E"), ("Eɪ", "eɪ"), ("E", "ɛ"), ("ɛɪ", "eɪ"),
-    ("æ", "a"), ("ɐ", "ʌ"), ("oʊ", "əʊ"), ("əw", "əʊ"), ("ʌɪ", "aɪ"), ("ɑɪ", "aɪ"), ("əɹ", "ə"), ("ɜɹ", "ɜ"), ("ʉ", "u"),
+    ("æ", "a"), ("ɐ", "ʌ"), ("oʊ", "əʊ"), ("əw", "əʊ"), ("ʌɪ", "aɪ"), ("ɑɪ", "aɪ"), ("ʉ", "u"),
 ]
 # Mitchell and Delbridge's symbols in Harrington, Cox and Evans's
 AU_MD = [
@@ -126,8 +137,9 @@ AU_MD = [
 ]
 AU_MARKS_HCE = ("ʉ", "ɐ", "æɪ", "ɑe", "æɔ", "oː", "eː", "oɪ")
 AU_MARKS_MD = ("ɒ", "ʌ", "aɪ", "eɪ", "aʊ", "ɔɪ", "ɔː", "ɑː", "uː", "əʊ", "oʊ", "ɑɪ")
-# A plain a is the open central vowel in the Australian rows: STRUT short, PALM long
-AU = [("(ɹ)", ""), ("ɛ", "e"), ("iː", "i"), ("ʉː", "ʉ"), ("ɜː", "ɜ"), ("oː", "o"), ("əɹ", "ə"), ("ɜɹ", "ɜ"), ("a", "ɐ")]
+# A plain a is the open central vowel in the Australian rows: STRUT short, PALM long. The vowel of
+# mouth is written æʊ in many of Wiktionary's Australian rows and æɔ by Harrington, Cox and Evans
+AU = [("(ɹ)", ""), ("ɛ", "e"), ("iː", "i"), ("ʉː", "ʉ"), ("ɜː", "ɜ"), ("oː", "o"), ("æʊ", "æɔ"), ("a", "ɐ")]
 TOKENS = sorted(
     ["eɪ", "oʊ", "aɪ", "aʊ", "ɔɪ", "əʊ", "ɪə", "ʊə", "æɪ", "əʉ", "ɑe", "æɔ", "oɪ", "ɐː", "eː", "tʃ", "dʒ"], key=len, reverse=True
 )
@@ -147,6 +159,9 @@ def variants(ipa):
 def key(ipa, accent):
     """The sounds of a transcription, brought to one writing of the accent, and the vowel that has the main stress."""
     text = unicodedata.normalize("NFC", ipa).strip("/[]")
+    if accent == "A":
+        # The marks of a narrower writing (/ˈpɹɑ̟ɪ̯s/ price) stand between the letters the two notations are told by
+        text = "".join(c for c in text if not (unicodedata.combining(c) and c in STRIP))
     if accent == "A" and not any(mark in text for mark in AU_MARKS_HCE) and any(mark in text for mark in AU_MARKS_MD):
         for old, new in AU_MD:
             text = text.replace(old, new)
@@ -156,6 +171,10 @@ def key(ipa, accent):
     text = "".join(c if c == "ˈ" or c not in STRIP else "" for c in text)
     marked = text.find("ˈ") if stress >= 0 else -1
     text = text.replace("ˈ", "\0")
+    if accent != "U":
+        # No r but before a vowel: ɚ and ɝ, written out above, lose theirs, around keeps its own
+        text = text.replace("(ɹ)", "")
+        text = re.sub(r"ɹ(?!\x00?[%s])" % "".join(VOWEL_START), "", text)
     for old, new in {"U": US, "G": GB, "A": AU}[accent]:
         text = text.replace(old, new)
     tokens, main, i = [], None, 0
@@ -361,6 +380,7 @@ def main():
     one = sub.add_parser("extract")
     one.add_argument("dump")
     one.add_argument("out")
+    one.add_argument("--every", help="also write every English pronunciation with its labels here")
     two = sub.add_parser("check")
     two.add_argument("table")
     two.add_argument("--engine", required=True)
@@ -369,7 +389,7 @@ def main():
     two.add_argument("--top", type=int, default=30)
     args = ap.parse_args()
     if args.command == "extract":
-        extract(args.dump, args.out)
+        extract(args.dump, args.out, args.every)
     else:
         check(args)
 

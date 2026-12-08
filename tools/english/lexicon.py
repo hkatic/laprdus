@@ -40,11 +40,13 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
+import wiktionary  # noqa: E402
 from correspond import Pair  # noqa: E402
 from dia import (  # noqa: E402
     ARPA_CONSONANTS,
     GB_CONSONANTS,
     GB_DIRECT,
+    arpabet_ipa,
     dia_string,
     parse_dia,
     read_britfone,
@@ -68,6 +70,9 @@ SOURCE_FILES = {
 SOURCE_HASHES = {
     "cmudict": "81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22",
     "britfone": "59f197e98520856d1cc88e380beb54e4314d8712efc4d588b6778819c502d920",
+    # `wiktionary.py extract` of the Wiktextract dump of kaikki.org of 30 October 2026
+    # (kaikki-English.jsonl.gz, sha256 4d03b6cba283744756c57ff661c2c6cbfe34fcf8ff513a966576cf7d97e91a99)
+    "wiktionary": "79a4d01b97c3e21f0bc4152d6c8f224d1b882c5c1cc4dde800de0bd93a56e12d",
 }
 
 WORD = re.compile(r"[a-z']+\Z")
@@ -89,6 +94,11 @@ def american(word, us, pair, spelling, known_r_final, bath):
             out.append((ARPA_CONSONANTS[symbol], None))
             continue
         dia = pair.us_sets.get(i) if pair else None
+        if dia and dia in WEAK_VOWELS and not stress:
+            # A weak vowel is each dictionary's own: possible has the vowel of
+            # comma in CMUdict and of kit in Britfone, anything that of happy
+            # and of kit
+            dia = AMERICAN_WEAK.get(symbol, dia)
         yod = bool(pair) and i in pair.us_yod
         if dia is None:
             dia = guess_set(us, i, spelling, known_r_final)
@@ -109,27 +119,66 @@ def british(word, gb, pair):
     """The form of a British pronunciation; the sets and the r an American
     form told, the rest the set each British vowel most often is."""
     out = []
+    r_at_end = not pair and word.endswith(("r", "re")) and gb and gb[-1][0] in ("ɑː", "ɔː", "ɜː", "ɪə", "ɛə", "ʊə", "ə")
     for j, (symbol, stress) in enumerate(gb):
+        r_after = (pair and j in pair.gb_r) or (r_at_end and j == len(gb) - 1) or (j + 1 < len(gb) and gb[j + 1][0] == "ɹ")
         if stress is None:
+            # Britfone writes a syllabic n, l or m as the consonant alone (didn't d ɪ d n t,
+            # national n æ ʃ n ə l): between two consonants, or after one at the end, it has
+            # the weak vowel every other form of the lexicon writes before it
+            before = gb[j - 1][1] is None if j else False
+            after = j + 1 == len(gb) or gb[j + 1][1] is None
+            if symbol in ("n", "l", "m") and before and after and gb[j - 1][0] not in ("ɹ", "l", "n", "m", "ŋ"):
+                out.append(("@", 0))
             out.append((GB_CONSONANTS[symbol], None))
+        elif symbol in ("ɪə", "ʊə") and not stress and not r_after:
+            # Without stress and with no r after them, ɪə and ʊə are two weak vowels and not
+            # the diphthongs of near and cure: media, serious, actual, usually ("i" and "u ...
+            # before vowels", Roach 2004 p. 242; Wiktionary writes /ˈmiː.di.ə/, /ˈæk.tʃu.əl/)
+            out.append(("y" if symbol == "ɪə" else "u", 0))
+            out.append(("@", 0))
         else:
             dia = pair.gb_sets.get(j) if pair else None
+            if dia and dia in WEAK_VOWELS and not stress and GB_DIRECT[symbol] in WEAK_VOWELS:
+                dia = GB_DIRECT[symbol]
+            if dia == "9" and symbol == "ɔː":
+                # sure, poor, moor: the dictionary's own vowel, that of north, where tour and
+                # cure keep the diphthong
+                dia = "O"
             out.append((dia or GB_DIRECT[symbol], stress))
         if pair and j in pair.gb_r:
             out.append(("r", None))
-    if not pair and word.endswith(("r", "re")) and gb and gb[-1][0] in ("ɑː", "ɔː", "ɜː", "ɪə", "ɛə", "ʊə", "ə"):
+    if r_at_end:
         out.append(("r", None))
     return out
 
 
-def same(a, b):
+# The vowels of weak syllables, and which of them an American weak vowel is
+WEAK_VOWELS = "I@y"
+AMERICAN_WEAK = {"AH": "@", "IH": "I", "IY": "y"}
+
+
+def same(a, b, weak=False):
     """Whether two forms are one, secondary stress aside (the dictionaries
-    mark it by different rules)."""
+    mark it by different rules); with `weak`, also where they differ only in
+    which weak vowel an unstressed syllable has."""
 
     def plain(form):
         return [(dia, 1 if stress == 1 else (None if stress is None else 0)) for dia, stress in form]
 
-    return plain(a) == plain(b)
+    a, b = plain(a), plain(b)
+    if not weak:
+        return a == b
+
+    def one(x, y):
+        if x == y:
+            return True
+        if x[1] == y[1] == 0 and x[0] in WEAK_VOWELS and y[0] in WEAK_VOWELS:
+            return True
+        # sure, poor: CURE in the American dictionary, the vowel of north in the British one
+        return x[1] == y[1] and {x[0], y[0]} == {"9", "O"}
+
+    return len(a) == len(b) and all(one(x, y) for x, y in zip(a, b))
 
 
 # What British English does with an American form, for words only CMUdict
@@ -246,8 +295,58 @@ def main():
     brit = read_britfone(args.sources / SOURCE_FILES["britfone"])
     varcon = read_varcon(args.sources / SOURCE_FILES["varcon"])
     heteronyms = read_heteronyms(HERE / "heteronyms.tsv")
+    american_rows = wiktionary.read_rows(args.sources / SOURCE_FILES["wiktionary"])
     cmu = {word: prons for word, prons in cmu.items() if WORD.match(word)}
     brit = {word: prons for word, prons in brit.items() if WORD.match(word)}
+
+    def second_source_first(word, us_list, gb):
+        """CMUdict's forms with, in the first place, a later one of them that a
+        second source has where it does not have the first. Only two kinds of
+        later form are looked at: the one that keeps the vowel of THOUGHT
+        where the first has the merged one (`caught K AA1 T`, then
+        `K AO1 T`; the reference accent keeps the two apart, as CMUdict's
+        first forms of taught, law and water do), and the one with the other
+        weak vowel (`service S ER1 V AH0 S`, then `S ER1 V IH0 S`). The second
+        source is the British form for the first kind (its vowel says which
+        set the word is in) and, for both, Wiktionary's General American
+        transcription. Nothing else moves a later form forward: the first of
+        either, route, data stays, and so does won beside the won of Korea."""
+        first = us_list[0]
+        theirs = None
+        for other in us_list[1:]:
+            if len(other) != len(first) or other == first:
+                continue
+            thought = weak = False
+            for a, b in zip(first, other):
+                if a == b:
+                    continue
+                if a[0] == "AA" and b[0] == "AO" and a[1] == b[1]:
+                    thought = True
+                elif {a[0], b[0]} == {"AH", "IH"} and a[1] == b[1] == 0:
+                    weak = True
+                else:
+                    thought = weak = False
+                    break
+            if not thought and not weak:
+                continue
+            if thought and not weak and gb is not None and Pair(other, gb).cost < Pair(first, gb).cost:
+                return [other] + [form for form in us_list if form is not other]
+            if theirs is None:
+                theirs = [wiktionary.key(reading, "U") for ipa in american_rows.get(word, {}).get("U", ()) for reading in wiktionary.variants(ipa)]
+            if theirs:
+                said_first = wiktionary.compare([wiktionary.key(arpabet_ipa(first), "U")], theirs)[0]
+                said_other = wiktionary.compare([wiktionary.key(arpabet_ipa(other), "U")], theirs)[0]
+                if said_other == "agree" and said_first != "agree":
+                    return [other] + [form for form in us_list if form is not other]
+        return us_list
+
+    later_forms = 0
+    for word in list(cmu):
+        if len(cmu[word]) > 1:
+            moved = second_source_first(word, cmu[word], brit[word][0] if word in brit else None)
+            later_forms += moved is not cmu[word]
+            cmu[word] = moved
+
 
     # Which letters spell which sounds, from the American dictionary itself
     aligner = Aligner()
@@ -295,6 +394,7 @@ def main():
 
     entries = {}  # word -> (tiers, [(tags, form)])
     stats = Counter()
+    stats["American form from CMUdict's later form, which a second source has"] = later_forms
     odd_pairs = Counter()
     guess_check = Counter()
     review = []
@@ -316,6 +416,9 @@ def main():
             if same(us_form, gb_form):
                 entries[word] = ("CCD", [("", us_form)])
                 stats["one form, both dictionaries"] += 1
+            elif same(us_form, gb_form, weak=True):
+                entries[word] = ("CCD", [("U", us_form), ("GA", gb_form)])
+                stats["one form but for its weak vowels or the vowel of sure, both dictionaries"] += 1
             else:
                 entries[word] = ("SSD", [("U", us_form), ("GA", gb_form)])
                 stats["a form for each accent"] += 1
@@ -349,23 +452,29 @@ def main():
     # Heteronyms: the forms of the dictionaries, told apart by their use
     missing_uses = []
     for word, uses in heteronyms.items():
-        candidates = []
+        american_forms, british_forms = [], []
         for us in cmu.get(word, []):
             spelling = spelling_of(word, us)
             pair = best_pair([us], brit[word]) if word in brit else None
             form, _ = american(word, us, pair, spelling, known_r_final, bath)
-            candidates.append(form)
+            american_forms.append(form)
         for gb in brit.get(word, []):
             pair = best_pair(cmu[word], [gb]) if word in cmu else None
-            candidates.append(british(word, gb, pair))
+            british_forms.append(british(word, gb, pair))
         forms = []
         for tag, pattern in uses:
-            found = next((form for form in candidates if pattern.search(dia_string(form))), None)
-            if found is None:
+            us_found = next((form for form in american_forms if pattern.search(dia_string(form))), None)
+            gb_found = next((form for form in british_forms if pattern.search(dia_string(form))), None)
+            if us_found is None and gb_found is None:
                 # The dictionaries have one form of the word: it stays an ordinary entry
-                missing_uses.append((word, tag, " ".join(dia_string(c) for c in candidates)))
-                continue
-            forms.append((tag, found))
+                missing_uses.append((word, tag, " ".join(dia_string(c) for c in american_forms + british_forms)))
+            elif us_found is not None and gb_found is not None and not same(us_found, gb_found):
+                # Each dictionary's own form of the use: the weak vowels, and what the sets do
+                # not tell (the noun record has the vowel of comma in CMUdict, of north in Britfone)
+                forms.append(("U" + tag, us_found))
+                forms.append(("GA" + tag, gb_found))
+            else:
+                forms.append((tag, us_found if us_found is not None else gb_found))
         if len({dia_string(form) for _, form in forms}) < 2:
             continue
         entries[word] = (entries.get(word, ("SSD", None))[0], forms)
