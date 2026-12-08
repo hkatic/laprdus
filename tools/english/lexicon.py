@@ -1,0 +1,395 @@
+#!/usr/bin/env python3
+"""Builds the English pronunciation table of the engine,
+`src/common/languages/en/tables/lexicon.txt`, from open dictionaries.
+
+    python3 tools/english/lexicon.py SOURCES [--report DIR] [--check]
+
+SOURCES is a folder with the files named in `SOURCE_FILES` (docs/english.md says
+where each comes from, its version, hash and licence):
+
+- CMUdict (General American; BSD 2-clause): the American form of a word.
+- Britfone 3.0.1 (Standard Southern British; MIT): the British form.
+- VarCon of SCOWL (spelling variants; a permissive licence of its own): the
+  British and Australian spelling of an American word.
+- Wiktionary through Wiktextract (CC BY-SA 4.0), read by `wiktionary.py` into
+  `wiktionary.tsv`: a second source for each accent and the only one with
+  General Australian labels. It decides nothing by itself: it confirms a form
+  or sends the word to the review queue.
+
+One diaphonemic form serves the three accents (`dia.py`); a word whose American
+and British forms are not one word in two accents has a form for each. Every
+entry carries the standing of its form in each accent:
+
+    V  two sources of that accent agree (the dictionary and Wiktionary)
+    C  one source of that accent, and the other accent's dictionary agrees
+       through the lexical sets
+    S  one source of that accent
+    D  derived from another accent's form: no source of this accent
+
+The forms the engine's own rules give for a word that is in no source are a
+fifth standing, known only at run time.
+"""
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+from correspond import Pair  # noqa: E402
+from dia import (  # noqa: E402
+    ARPA_CONSONANTS,
+    GB_CONSONANTS,
+    GB_DIRECT,
+    dia_string,
+    parse_dia,
+    read_britfone,
+    read_cmudict,
+)
+from guess import Spelling, guess_set, guess_yod  # noqa: E402
+from letters import Aligner, letter_of_each_sound  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+TABLE = ROOT / "src/common/languages/en/tables/lexicon.txt"
+HERE = Path(__file__).resolve().parent
+
+SOURCE_FILES = {
+    "cmudict": "cmudict/cmudict.dict",
+    "britfone": "britfone/britfone.main.3.0.1.csv",
+    "varcon": "varcon/varcon.txt",
+    "wiktionary": "wiktextract/wiktionary.tsv",
+}
+# The hashes of the files the checked-in table was built from.
+SOURCE_HASHES = {
+    "cmudict": "81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22",
+    "britfone": "59f197e98520856d1cc88e380beb54e4314d8712efc4d588b6778819c502d920",
+}
+
+WORD = re.compile(r"[a-z']+\Z")
+FIRST_STRESS = r"^[pbtdkgcJfvTDszSZhmnNlrjw]*'"
+LATER_STRESS = r"^[^']*[IEaQVU@iuAO3yeoYWXBC789][^']*'"
+BLOCK = 16
+INFLECTIONS = ("", "s", "es", "ed", "d", "ing", "er", "ers", "est", "ly", "'s", "y", "ier", "iest", "ness", "less")
+
+
+def american(word, us, pair, spelling, known_r_final, bath):
+    """The form of an American pronunciation; the sets a British form told,
+    the rest guessed from the spelling. Returns the form and how many of its
+    sets were guessed."""
+    out, guessed = [], 0
+    for i, (symbol, stress) in enumerate(us):
+        if pair and i in pair.us_merged:
+            continue
+        if stress is None:
+            out.append((ARPA_CONSONANTS[symbol], None))
+            continue
+        dia = pair.us_sets.get(i) if pair else None
+        yod = bool(pair) and i in pair.us_yod
+        if dia is None:
+            dia = guess_set(us, i, spelling, known_r_final)
+            if dia == "a" and symbol == "AE" and bath(word, spelling.letter_at[i] if spelling.letter_at else -1):
+                dia = "B"
+            guessed += dia in "QACOB78aEIV3" and symbol in ("AA", "AE", "AO", "EH", "IH", "IY", "ER")
+        if not pair:
+            yod = guess_yod(us, i, spelling)
+        if yod:
+            out.append(("j", None))
+        out.append((dia, stress))
+        if symbol == "ER":
+            out.append(("r", None))
+    return out, guessed
+
+
+def british(word, gb, pair):
+    """The form of a British pronunciation; the sets and the r an American
+    form told, the rest the set each British vowel most often is."""
+    out = []
+    for j, (symbol, stress) in enumerate(gb):
+        if stress is None:
+            out.append((GB_CONSONANTS[symbol], None))
+        else:
+            dia = pair.gb_sets.get(j) if pair else None
+            out.append((dia or GB_DIRECT[symbol], stress))
+        if pair and j in pair.gb_r:
+            out.append(("r", None))
+    if not pair and word.endswith(("r", "re")) and gb and gb[-1][0] in ("ɑː", "ɔː", "ɜː", "ɪə", "ɛə", "ʊə", "ə"):
+        out.append(("r", None))
+    return out
+
+
+def same(a, b):
+    """Whether two forms are one, secondary stress aside (the dictionaries
+    mark it by different rules)."""
+
+    def plain(form):
+        return [(dia, 1 if stress == 1 else (None if stress is None else 0)) for dia, stress in form]
+
+    return plain(a) == plain(b)
+
+
+# What British English does with an American form, for words only CMUdict
+# has: the reduced -ary, -ery, -ory and -mony (military, territory, ceremony),
+# -ile with PRICE (missile, fertile) and -ization with PRICE.
+BRITISH_ENDINGS = [
+    (re.compile(r"(?:ary|ery|ory|aries|eries|ories)\Z"), re.compile(r"%[8EaO]r(y|yz)\Z"), r"@r\1"),
+    (re.compile(r"(?:mony|monies)\Z"), re.compile(r"m%on(y|yz)\Z"), r"m@n\1"),
+    (re.compile(r"(?:ile|iles)\Z"), re.compile(r"(?<=[tsdgbrpv])@l(z?)\Z"), r"Yl\1"),
+    (re.compile(r"i[sz]ations?\Z"), re.compile(r"[@I]z'eS@n(z?)\Z"), r"Yz'eS@n\1"),
+]
+
+
+def british_of_american(word, form):
+    """The British form of a word only the American dictionary has, where an
+    ending is said differently; None where it is the same form."""
+    text = dia_string(form)
+    for spelled, said, replacement in BRITISH_ENDINGS:
+        if spelled.search(word) and said.search(text):
+            changed = said.sub(replacement, text)
+            if "'" in changed:
+                return parse_dia(changed)
+    return None
+
+
+def read_varcon(path):
+    """British or Australian spelling -> the American spelling of the word."""
+    variants = {}
+    with open(path, encoding="iso-8859-1") as f:  # VarCon is Latin-1
+        for line in f:
+            line = line.split("#")[0].split("|")[0].strip()
+            if not line or ":" not in line:
+                continue
+            american_word, others = None, []
+            for part in line.split(" / "):
+                tags, _, word = part.partition(":")
+                word = word.strip()
+                tags = tags.split()
+                if "A" in tags:
+                    american_word = american_word or word
+                for tag in tags:
+                    if tag in ("B", "D", "Z") and word:
+                        others.append(word)
+            if american_word:
+                for other in others:
+                    if other != american_word:
+                        variants.setdefault(other, american_word)
+    return variants
+
+
+def read_heteronyms(path):
+    """word -> [(tag, pattern of the form)]."""
+    out = defaultdict(list)
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.split("#")[0].rstrip()
+            if not line.strip():
+                continue
+            word, tag, pattern = line.split("\t")[:3]
+            pattern = pattern.replace("@first", FIRST_STRESS).replace("@later", LATER_STRESS)
+            out[word].append((tag, re.compile(pattern)))
+    return out
+
+
+def front_code(rows):
+    """Sorted (word, value) rows as the table's text: blocks of `BLOCK` rows,
+    the first of each written whole after `!`, the others as the length of
+    the prefix shared with the row before (one character from `0` up) and the
+    rest of the word."""
+    lines, previous = [], ""
+    for k, (word, value) in enumerate(rows):
+        if k % BLOCK == 0:
+            lines.append(f"!{word}\t{value}")
+        else:
+            shared = 0
+            while shared < min(len(word), len(previous), 40) and word[shared] == previous[shared]:
+                shared += 1
+            lines.append(f"{chr(48 + shared)}{word[shared:]}\t{value}")
+        previous = word
+    return "\n".join(lines) + "\n"
+
+
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("sources", type=Path)
+    parser.add_argument("--report", type=Path, default=HERE / "reports")
+    parser.add_argument("--check", action="store_true", help="fail if the table would change")
+    args = parser.parse_args()
+
+    for name, digest in SOURCE_HASHES.items():
+        found = sha256(args.sources / SOURCE_FILES[name])
+        if found != digest:
+            sys.exit(f"{name}: sha256 {found}, the table was built from {digest}")
+
+    cmu, comments = read_cmudict(args.sources / SOURCE_FILES["cmudict"])
+    brit = read_britfone(args.sources / SOURCE_FILES["britfone"])
+    varcon = read_varcon(args.sources / SOURCE_FILES["varcon"])
+    heteronyms = read_heteronyms(HERE / "heteronyms.tsv")
+    cmu = {word: prons for word, prons in cmu.items() if WORD.match(word)}
+    brit = {word: prons for word, prons in brit.items() if WORD.match(word)}
+
+    # Which letters spell which sounds, from the American dictionary itself
+    aligner = Aligner()
+    aligner.train([(word, tuple(s for s, _ in prons[0])) for word, prons in cmu.items()])
+
+    def spelling_of(word, us):
+        layout = aligner.align(word, tuple(s for s, _ in us))
+        return Spelling(word, letter_of_each_sound(layout) if layout else None)
+
+    r_final = {
+        word for word, prons in cmu.items() if len(prons[0]) >= 1 and (prons[0][-1][0] == "ER" or (len(prons[0]) >= 2 and prons[0][-1][0] == "R" and prons[0][-2][1]))
+    }
+
+    def known_r_final(word):
+        return word in r_final
+
+    def best_pair(us_list, gb_list):
+        pairs = [Pair(us, gb) for us in us_list for gb in gb_list]
+        return min(pairs, key=lambda pair: pair.cost)
+
+    # The BATH words: American AE, British ɑː
+    bath_words = set()
+    for word in set(cmu) & set(brit):
+        us = cmu[word][0]
+        pair = best_pair([us], brit[word])
+        if any(dia == "B" for dia in pair.us_sets.values()):
+            bath_words.add(word)
+
+    def bath(word, letter):
+        """Whether the a at `letter` of a word only CMUdict has lies in a BATH
+        word it is made of: a BATH word and an ending, or a word, a BATH word
+        and an ending (bathtub is not seen; grasses, afterwards, repasted are)."""
+        if letter < 0:
+            return False
+        for ending in INFLECTIONS:
+            if ending and not word.endswith(ending):
+                continue
+            stem = word[: len(word) - len(ending)] if ending else word
+            for start in range(0, max(1, len(stem) - 2)):
+                head, tail = stem[:start], stem[start:]
+                if tail in bath_words and (not head or head in cmu) and start <= letter < len(stem):
+                    if head or ending:
+                        return True
+        return False
+
+    entries = {}  # word -> (tiers, [(tags, form)])
+    stats = Counter()
+    odd_pairs = Counter()
+    guess_check = Counter()
+    review = []
+
+    for word in sorted(set(cmu) | set(brit)):
+        us_list, gb_list = cmu.get(word), brit.get(word)
+        if us_list and gb_list:
+            us1, gb1 = us_list[0], gb_list[0]
+            spelling = spelling_of(word, us1)
+            pair_us = best_pair([us1], gb_list)
+            pair_gb = best_pair(us_list, [gb1])
+            us_form, _ = american(word, us1, pair_us, spelling, known_r_final, bath)
+            gb_form = british(word, gb1, pair_gb)
+            # How well the spelling alone would have guessed the sets
+            alone, _ = american(word, us1, None, spelling, known_r_final, bath)
+            for (a, _), (b, _) in zip(alone, us_form) if len(alone) == len(us_form) else ():
+                if b in "QACOB78aEIV3" and a in "QACOB78aEIV3" and not pair_us.odd:
+                    guess_check[(b, a == b)] += 1
+            if same(us_form, gb_form):
+                entries[word] = ("CCD", [("", us_form)])
+                stats["one form, both dictionaries"] += 1
+            else:
+                entries[word] = ("SSD", [("U", us_form), ("GA", gb_form)])
+                stats["a form for each accent"] += 1
+                for note in pair_us.odd:
+                    odd_pairs[note] += 1
+                review.append((word, "split", dia_string(us_form), dia_string(gb_form), " ".join(pair_us.odd)))
+        elif us_list:
+            us1 = us_list[0]
+            spelling = spelling_of(word, us1)
+            us_form, guessed = american(word, us1, None, spelling, known_r_final, bath)
+            gb_form = british_of_american(word, us_form)
+            if gb_form:
+                entries[word] = ("SDD", [("U", us_form), ("GA", gb_form)])
+                stats["American dictionary only, British ending derived"] += 1
+            else:
+                entries[word] = ("SDD", [("", us_form)])
+                stats["American dictionary only"] += 1
+            stats["... of them with a guessed set"] += bool(guessed)
+        else:
+            gb_form = british(word, gb_list[0], None)
+            entries[word] = ("DSD", [("", gb_form)])
+            stats["British dictionary only"] += 1
+
+    # British and Australian spellings of American words
+    for other, american_word in sorted(varcon.items()):
+        if WORD.match(other) and other not in entries and american_word in entries:
+            tiers, forms = entries[american_word]
+            entries[other] = (tiers, forms)
+            stats["spelling variants (VarCon)"] += 1
+
+    # Heteronyms: the forms of the dictionaries, told apart by their use
+    missing_uses = []
+    for word, uses in heteronyms.items():
+        candidates = []
+        for us in cmu.get(word, []):
+            spelling = spelling_of(word, us)
+            pair = best_pair([us], brit[word]) if word in brit else None
+            form, _ = american(word, us, pair, spelling, known_r_final, bath)
+            candidates.append(form)
+        for gb in brit.get(word, []):
+            pair = best_pair(cmu[word], [gb]) if word in cmu else None
+            candidates.append(british(word, gb, pair))
+        forms = []
+        for tag, pattern in uses:
+            found = next((form for form in candidates if pattern.search(dia_string(form))), None)
+            if found is None:
+                # The dictionaries have one form of the word: it stays an ordinary entry
+                missing_uses.append((word, tag, " ".join(dia_string(c) for c in candidates)))
+                continue
+            forms.append((tag, found))
+        if len({dia_string(form) for _, form in forms}) < 2:
+            continue
+        entries[word] = (entries.get(word, ("SSD", None))[0], forms)
+        stats["heteronyms"] += 1
+
+    rows = []
+    for word in sorted(entries):
+        tiers, forms = entries[word]
+        value = tiers + "|".join((f"{tags}:" if tags else "") + dia_string(form) for tags, form in forms)
+        rows.append((word, value))
+    text = front_code(rows)
+
+    stats["entries"] = len(rows)
+    stats["table bytes"] = len(text.encode("utf-8"))
+    args.report.mkdir(parents=True, exist_ok=True)
+    report = {
+        "counts": dict(sorted(stats.items())),
+        "pairs outside the correspondences": dict(odd_pairs.most_common(60)),
+        "guessed sets on words both dictionaries have": {
+            dia: {"right": guess_check[(dia, True)], "wrong": guess_check[(dia, False)]}
+            for dia in sorted({key[0] for key in guess_check})
+        },
+        "BATH words": len(bath_words),
+        "heteronym uses the dictionaries have no form for": [" ".join(row[:2]) for row in missing_uses],
+    }
+    (args.report / "lexicon.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    with open(args.report / "review.tsv", "w", encoding="utf-8") as f:
+        f.write("word\twhy\tAmerican\tBritish\tpairs\n")
+        for row in review:
+            f.write("\t".join(row) + "\n")
+    print(json.dumps(report, ensure_ascii=False, indent=1))
+
+    if args.check:
+        if not TABLE.exists() or TABLE.read_text(encoding="utf-8") != text:
+            sys.exit(f"{TABLE} is not what the sources give")
+        return
+    TABLE.parent.mkdir(parents=True, exist_ok=True)
+    TABLE.write_text(text, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

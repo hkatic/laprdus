@@ -25,6 +25,7 @@ In order:
 4. [ ] The three languages in the registry, the names, the first audio.
 5. [ ] Every platform lists, selects, keeps and resolves the three locales.
 6. [ ] The lexicon and its pipeline, the rules for unseen words, heteronyms, weak forms.
+   - Begun, not finished: `tools/english/lexicon.py` (with `dia.py`, `correspond.py`, `letters.py`, `guess.py`, `heteronyms.tsv`) builds one diaphonemic table from CMUdict and Britfone 3.0.1, with VarCon's spellings: 126,708 entries on its first run, 13,112 of them one form confirmed by both dictionaries, 1,576 with a form for each accent, 109,884 from the American dictionary alone. The table is not checked in and nothing reads it yet. Still to do here: Wiktionary as the second source and the only one with Australian labels, the review queue, the standing of each form per accent, the rules for unseen words, and the Rust side.
 7. [ ] The sounds of each accent, from measurements.
 8. [ ] The melody of each accent.
 9. [ ] Numbers, dates, times, money, telephone numbers, abbreviations, words written together.
