@@ -58,7 +58,7 @@ Wersja 2.0
 
 ### 1.1 Czym jest Laprdus?
 
-Laprdus to syntezator mowy (TTS - Text-to-Speech, zamiana tekstu na mowę) dla języka chorwackiego, serbskiego, bośniackiego, słoweńskiego, polskiego i hiszpańskiego (w odmianie latynoamerykańskiej). Jego pierwotne głosy korzystają z syntezy konkatenacyjnej: tworzą mowę, łącząc wcześniej nagrane jednostki fonemowe, a głosy formantowe obliczają mowę w całości według reguł, bez żadnych nagrań. Głosy formantowe mówią we wszystkich sześciu językach, każdy pod własną nazwą w każdym z nich, a głosy pierwotne po chorwacku, serbsku i bośniacku. Choć Laprdus nie dorównuje jakością nowoczesnym neuronowym systemom TTS, oferuje wysoką wydajność i minimalne zużycie pamięci.
+Laprdus to syntezator mowy (TTS - Text-to-Speech, zamiana tekstu na mowę) dla języka chorwackiego, serbskiego, bośniackiego, słoweńskiego, polskiego, hiszpańskiego (w odmianie latynoamerykańskiej) i angielskiego. Jego pierwotne głosy korzystają z syntezy konkatenacyjnej: tworzą mowę, łącząc wcześniej nagrane jednostki fonemowe, a głosy formantowe obliczają mowę w całości według reguł, bez żadnych nagrań. Głosy formantowe mówią we wszystkich siedmiu językach, każdy pod własną nazwą w każdym z nich, a głosy pierwotne po chorwacku, serbsku i bośniacku. Po angielsku mówią w trzech wzorcowych odmianach wymowy, z których każda ma własne reguły wymowy, głoski i intonację: amerykańskiej (General American), brytyjskiej (Standard Southern British) i australijskiej (General Australian). Choć Laprdus nie dorównuje jakością nowoczesnym neuronowym systemom TTS, oferuje wysoką wydajność i minimalne zużycie pamięci.
 
 Laprdus powstał po to, aby użytkownicy czytników ekranu mieli bezpłatny, prosty i szybki dostęp do komputerów i urządzeń mobilnych w swoim języku ojczystym.
 
@@ -85,8 +85,8 @@ Laprdus jest dostępny na następujących platformach:
 
 Laprdus oferuje następujące funkcje:
 
-- Mowa w języku chorwackim, serbskim, bośniackim, słoweńskim, polskim i hiszpańskim latynoamerykańskim (obsługiwane są alfabet łaciński i cyrylica)
-- Siedemnaście głosów (jeden podstawowy, trzy pochodne, trzy formantowe i dziesięć śpiewających): głosy formantowe mówią we wszystkich sześciu językach (chorwackim, serbskim, bośniackim, słoweńskim, polskim i hiszpańskim), pod własną nazwą w każdym z nich, śpiewające we wszystkich oprócz hiszpańskiego, a głosy podstawowe i pochodne po chorwacku, serbsku i bośniacku; język wybierasz niezależnie od głosu
+- Mowa w języku chorwackim, serbskim, bośniackim, słoweńskim, polskim, hiszpańskim latynoamerykańskim i angielskim (obsługiwane są alfabet łaciński i cyrylica; angielski w wymowie amerykańskiej, brytyjskiej i australijskiej)
+- Siedemnaście głosów (jeden podstawowy, trzy pochodne, trzy formantowe i dziesięć śpiewających): głosy formantowe mówią we wszystkich siedmiu językach (chorwackim, serbskim, bośniackim, słoweńskim, polskim, hiszpańskim i angielskim), pod własną nazwą w każdym z nich, śpiewające we wszystkich oprócz hiszpańskiego i angielskiego, a głosy podstawowe i pochodne po chorwacku, serbsku i bośniacku; język wybierasz niezależnie od głosu
 - Regulacja szybkości mowy
 - Regulacja wysokości głosu
 - Regulacja głośności
@@ -143,8 +143,9 @@ Aby zainstalować Laprdusa w systemie Windows, wykonaj następujące kroki:
     - Laprdus Boštjan - Slovenian
     - Laprdus Janusz - Polish
     - Laprdus Mateo - Spanish
+    - Laprdus Michael - English (United Kingdom)
 
-    Jest ich 80: Zvonko, Stojan i Mirsad we wszystkich sześciu językach, dziesięć głosów śpiewających we wszystkich oprócz hiszpańskiego, a Josip, Detence, Baba i Đedo po chorwacku, serbsku i bośniacku. Zvonko, Stojan i Mirsad mają w każdym języku własną nazwę, więc Krešimir to Stojan mówiący po chorwacku, Boštjan to Zvonko mówiący po słoweńsku, a Janusz to Zvonko mówiący po polsku (zobacz [6.1](#61-dostępne-głosy)). Wybrany głos SAPI5 określa zarówno głos, jak i język. Podczas instalacji, aktualizacji i naprawy instalator usuwa głosy zarejestrowane przez wcześniejsze wersje (po jednym dla każdego języka, a jeszcze wcześniej po jednym dla każdego głosu Laprdus); jeśli jeden z nich był domyślnym głosem systemu Windows, zostaje nim Zvonko w tym samym języku.
+    Jest ich 89: Zvonko, Stojan i Mirsad po chorwacku, serbsku, bośniacku, słoweńsku, polsku, hiszpańsku i w każdej z trzech odmian angielskiego, dziesięć głosów śpiewających we wszystkich językach oprócz hiszpańskiego i angielskiego, a Josip, Detence, Baba i Đedo po chorwacku, serbsku i bośniacku. Zvonko, Stojan i Mirsad mają w każdym języku własną nazwę, więc Krešimir to Stojan mówiący po chorwacku, Boštjan to Zvonko mówiący po słoweńsku, Janusz to Zvonko mówiący po polsku, a Michael, John i Chris to Zvonko, Stojan i Mirsad mówiący po angielsku (zobacz [6.1](#61-dostępne-głosy)). Wybrany głos SAPI5 określa zarówno głos, jak i język. Podczas instalacji, aktualizacji i naprawy instalator usuwa głosy zarejestrowane przez wcześniejsze wersje (po jednym dla każdego języka, a jeszcze wcześniej po jednym dla każdego głosu Laprdus); jeśli jeden z nich był domyślnym głosem systemu Windows, zostaje nim Zvonko w tym samym języku.
 
 ### 2.2 Dodatek do NVDA
 
@@ -334,6 +335,9 @@ laprdus -v djedo "Zdravo svete!"
 laprdus -L sr "Zdravo svete!"
 laprdus -v djedo -L hr "Dobar dan svima!"
 
+# Angielski w jednej z trzech odmian wymowy: en-US (amerykańska), en-GB (brytyjska), en-AU (australijska)
+laprdus -L en-GB "Good morning, everyone!"
+
 # Zmień szybkość mowy
 laprdus -r 1.5 "Brži govor"
 
@@ -352,7 +356,7 @@ echo "Tekst" | laprdus
 | Opcja | Opis |
 |--------|------|
 | `-v, --voice` | Wybór głosu (zvonko (domyślny), stojan, mirsad, josip, detence, baba, djedo lub głos śpiewający: orguljas, dalmacija_klapa, trubac, harmonikas, sevdalija, sazlija, lika_velebit, solunac, sarajevo_bembasa, becarac) |
-| `-L, --language` | Język: `hr`, `sr`, `bs`, `sl`, `pl` lub `es`, jeden z tych, w których głos mówi (`laprdus -l` je wymienia; Josip i głosy od niego pochodzące nie mówią po słoweńsku, po polsku ani po hiszpańsku, a głosy śpiewające po hiszpańsku); bez tej opcji głos mówi w swoim języku rodzimym |
+| `-L, --language` | Język: `hr`, `sr`, `bs`, `sl`, `pl`, `es`, `en-US`, `en-GB` lub `en-AU`, jeden z tych, w których głos mówi (`laprdus -l` je wymienia; Josip i głosy od niego pochodzące nie mówią po słoweńsku, po polsku, po hiszpańsku ani po angielsku, a głosy śpiewające ani po hiszpańsku, ani po angielsku); samo `en` to angielski ustawiony jako `english` w sekcji `voice` pliku `settings.json`, w przeciwnym razie angielski regionu systemu (`LC_ALL`, `LC_MESSAGES` lub `LANG`), jeśli są to Stany Zjednoczone, Wielka Brytania lub Australia, a jeśli nie, amerykański; angielski innego regionu to najbliższa z trzech odmian wymowy (`en-NZ` australijska, `en-IE` brytyjska, `en-CA` amerykańska); bez tej opcji głos mówi w swoim języku rodzimym |
 | `-r, --speech-rate` | Szybkość mowy (0.5-2.0, domyślnie: 1.0; głosy formantowe 0.25-4.0) |
 | `-p, --speech-pitch` | Wysokość głosu (0.5-2.0, domyślnie: 1.0; głosy formantowe 0.25-4.0) |
 | `-I, --inflection` | Poziom intonacji, 0-100 (domyślnie: 50; 0 to mowa monotonna) |
@@ -389,8 +393,8 @@ Gdy używasz Laprdusa z czytnikiem ekranu NVDA, ustawienia głosu możesz zmieni
 1. Otwórz menu NVDA (NVDA+N)
 2. Wybierz podmenu Ustawienia, a następnie Ustawienia... > kategoria Mowa
 3. W tym oknie znajdziesz:
-    - Język (chorwacki, serbski, bośniacki, słoweński, polski lub hiszpański)
-    - Głos (głosy wybranego języka, pod nazwami, jakie w nim mają: 17 w chorwackim, serbskim i bośniackim, 13 w słoweńskim i w polskim, 3 w hiszpańskim, jak w [6.1](#61-dostępne-głosy); domyślny jest Zvonko)
+    - Język (chorwacki, serbski, bośniacki, słoweński, polski, hiszpański lub angielski: Stany Zjednoczone, Wielka Brytania lub Australia)
+    - Głos (głosy wybranego języka, pod nazwami, jakie w nim mają: 17 w chorwackim, serbskim i bośniackim, 13 w słoweńskim i w polskim, 3 w hiszpańskim i po 3 w każdej odmianie angielskiego (Michael, John i Chris), jak w [6.1](#61-dostępne-głosy); domyślny jest Zvonko)
     - Prędkość
     - Wysokość
     - Modulacja (poziom melodii zdania, zobacz [4.6](#46-intonacja))
@@ -402,18 +406,20 @@ Gdy używasz Laprdusa z czytnikiem ekranu NVDA, ustawienia głosu możesz zmieni
 
 **Ustawienia przejmowane jednorazowo z Konfiguratora Laprdus.** Wzmocnienie głośności, literowanie liter ich dźwiękami, czytanie liczb cyfra po cyfrze, trzy pauzy i szybkość literowania są własnymi ustawieniami NVDA, które NVDA zapisuje tak jak inne ustawienia głosu (także w profilach konfiguracji). Ma je również Konfigurator Laprdus, a do tej wersji dodatek używał jego wartości. Aby nic, co tam ustawiono, nie przepadło, dodatek przejmuje każde z tych ustawień z Konfiguratora (`settings.json`) jeden raz: wtedy, gdy NVDA po raz pierwszy nie ma jego zapisanej wartości, na przykład po zainstalowaniu tej wersji. Potem zmieniaj je w ustawieniach głosu NVDA: wartości tych ustawień w Konfiguratorze dotyczą tylko programów korzystających z SAPI5. Jeśli przywrócisz konfigurację NVDA do ustawień fabrycznych, dodatek przejmie je z Konfiguratora jeszcze raz. Jakość głosu oraz tony niskie, średnie i wysokie zawsze były własnymi ustawieniami NVDA i nie są przejmowane z Konfiguratora. Czytanie emoji, przełączniki wymuszające szybkość, wysokość i głośność Laprdusa oraz słowniki użytkownika nadal ustawia się w Konfiguratorze, tak samo dla NVDA i dla SAPI5.
 
-**Język jest niezależny od głosu.** Język wybierasz na osobnej liście rozwijanej „Język”, która znajduje się przed głosem, jak w syntezatorze B, a lista „Głos” pokazuje głosy tego języka, pod nazwami, jakie w nim mają. Zvonko, Stojan i Mirsad mówią we wszystkich sześciu językach i w każdym mają własną nazwę: Stojan po chorwacku nazywa się Krešimir, Zvonko po słoweńsku Boštjan, po polsku Janusz, a po hiszpańsku Mateo. Głosy śpiewające mówią we wszystkich językach oprócz hiszpańskiego pod tymi samymi nazwami, a Josip, Detence, Baba i Đedo po chorwacku, serbsku i bośniacku. Gdy wybierzesz inny język, lista głosów od razu się zmienia; jeśli twój głos nie mówi w nowym języku (Josip, gdy wybierzesz słoweński, polski lub hiszpański), głosem staje się Zvonko. Język określa reguły wymowy, słownik akcentów, nazwy liter przy literowaniu i słowa oznaczające liczby (*tisuća*, *milijun* po chorwacku; *hiljada*, *milion* po serbsku i bośniacku; *tisoč*, *milijon* po słoweńsku; *tysiąc*, *milion* po polsku, gdzie liczebniki zgadzają się z rzeczownikiem w przypadku i rodzaju): dzięki temu Josip może mówić po serbsku, a Stojan po chorwacku, słoweńsku lub polsku. Po nowej instalacji Laprdus mówi w języku NVDA, jeśli jest to chorwacki, serbski, bośniacki, słoweński lub polski, a w przeciwnym razie po chorwacku; wybrany przez ciebie język NVDA zapamiętuje tak jak inne ustawienia. Ustawienie Język znajduje się też w pierścieniu ustawień syntezatora (Ctrl+NVDA+strzałki). NVDA nazywa słowniki głosu od nazwy głosu, więc słownik głosu Stojana po serbsku nie jest słownikiem Krešimira po chorwacku.
+**Język jest niezależny od głosu.** Język wybierasz na osobnej liście rozwijanej „Język”, która znajduje się przed głosem, jak w syntezatorze B, a lista „Głos” pokazuje głosy tego języka, pod nazwami, jakie w nim mają. Zvonko, Stojan i Mirsad mówią we wszystkich siedmiu językach i w każdym mają własną nazwę: Stojan po chorwacku nazywa się Krešimir, Zvonko po słoweńsku Boštjan, po polsku Janusz, po hiszpańsku Mateo, a po angielsku Michael. Głosy śpiewające mówią we wszystkich językach oprócz hiszpańskiego i angielskiego pod tymi samymi nazwami, a Josip, Detence, Baba i Đedo po chorwacku, serbsku i bośniacku. Gdy wybierzesz inny język, lista głosów od razu się zmienia; jeśli twój głos nie mówi w nowym języku (Josip, gdy wybierzesz słoweński, polski, hiszpański lub angielski), głosem staje się Zvonko. Język określa reguły wymowy, słownik akcentów, nazwy liter przy literowaniu i słowa oznaczające liczby (*tisuća*, *milijun* po chorwacku; *hiljada*, *milion* po serbsku i bośniacku; *tisoč*, *milijon* po słoweńsku; *tysiąc*, *milion* po polsku, gdzie liczebniki zgadzają się z rzeczownikiem w przypadku i rodzaju; *thousand*, *million* po angielsku): dzięki temu Josip może mówić po serbsku, a Stojan po chorwacku, słoweńsku lub polsku. Po nowej instalacji Laprdus mówi w języku NVDA, jeśli go obsługuje (po angielsku w wymowie regionu z formatu regionalnego systemu Windows, gdy są to Stany Zjednoczone, Wielka Brytania lub Australia, inaczej w wymowie amerykańskiej), a w przeciwnym razie po chorwacku; wybrany przez ciebie język NVDA zapamiętuje tak jak inne ustawienia. Ustawienie Język znajduje się też w pierścieniu ustawień syntezatora (Ctrl+NVDA+strzałki). NVDA nazywa słowniki głosu od nazwy głosu, więc słownik głosu Stojana po serbsku nie jest słownikiem Krešimira po chorwacku.
 
-**Automatyczna zmiana języka.** Gdy w ustawieniach mowy NVDA włączona jest opcja „Automatycznie zmieniaj język, gdy wspierane”, Laprdus czyta tekst oznaczony jako chorwacki, serbski, bośniacki, słoweński, polski lub hiszpański w tym języku, tym samym głosem; jeśli ten głos nie mówi w tym języku (tekst słoweński, polski lub hiszpański przy głosie Josip), ten tekst czyta Zvonko. Tekst w każdym innym języku czyta w języku wybranym przez ciebie. Wybrany przez ciebie głos nigdy się nie zmienia.
+**Automatyczna zmiana języka.** Gdy w ustawieniach mowy NVDA włączona jest opcja „Automatycznie zmieniaj język, gdy wspierane”, Laprdus czyta tekst oznaczony jako chorwacki, serbski, bośniacki, słoweński, polski, hiszpański lub angielski w tym języku, tym samym głosem; jeśli ten głos nie mówi w tym języku (tekst słoweński, polski, hiszpański lub angielski przy głosie Josip), ten tekst czyta Zvonko. Tekst oznaczony jako angielski Stanów Zjednoczonych, Wielkiej Brytanii lub Australii czyta w tej wymowie, a angielski innego regionu w najbliższej z trzech (Nowa Zelandia: australijska; Irlandia, Indie, Republika Południowej Afryki: brytyjska; Kanada: amerykańska); angielski bez podanego regionu czyta w odmianie angielskiego wybranej na liście „Język”, a jeśli wybrano tam inny język, w wymowie regionu z formatu regionalnego systemu Windows (inaczej w amerykańskiej). Tekst w każdym innym języku czyta w języku wybranym przez ciebie. Wybrany przez ciebie głos nigdy się nie zmienia.
 
 **Daty i liczby w języku słoweńskim.** Słoweńska tabela symboli NVDA na niższych poziomach interpunkcji zamienia kropkę między cyframi na spację, a na wyższych na słowo „pika”, i na niższych poziomach pomija łącznik oraz myślnik, natomiast tabele chorwacka, serbska i bośniacka je zachowują. Z każdą wersją NVDA, z którą działa dodatek (od 2019.3, w tym NVDA 2023.3.4 w systemach Windows 7 i 8), dodatek przekazuje Laprdusowi daty („18.11.2026”, „18/11/2026”), godziny („ob 8.30”), liczby dziesiętne („3.14”) i słowa z łącznikiem („2-krat”) tak, jak zostały zapisane, również wtedy, gdy NVDA mówi głosami SAPI5 Laprdus. W języku słoweńskim dodatek zachowuje łącznik i myślnik także dla innych syntezatorów.
+
+**Daty i numery telefonów w języku angielskim.** Angielska tabela symboli NVDA wymawia ukośnik i znak plus na każdym poziomie interpunkcji oprócz najniższego, na którym zamienia je na spację, więc 03/04/2027 dotarłoby do Laprdusa jako trzy liczby, a numer telefonu bez plusa. Dlatego na tym poziomie dodatek zapisuje ukośniki daty z czterocyfrowym rokiem jako łączniki, a plus numeru telefonu jako słowo „plus”, aby Laprdus odczytał je jako datę i numer telefonu; części daty w tekście angielskim nie rozdziela spacjami, jak robi to w pozostałych językach. Laprdus czyta datę w kolejności angielskiego, w którym mówi: w amerykańskim najpierw miesiąc, w brytyjskim i australijskim najpierw dzień, więc 03/04/2027 to po amerykańsku 4 marca, a w dwóch pozostałych odmianach 3 kwietnia.
 
 ### 3.4 Aplikacja na Androida
 
 Aplikacja Laprdus na Androida ma ekran ustawień, na którym możesz:
 
 1. Wybrać głos (lista pokazuje głosy języka mowy, pod nazwami, jakie w nim mają)
-2. Wybrać język (chorwacki, serbski, bośniacki, słoweński, polski lub hiszpański) mowy w samej aplikacji; mowa, o którą proszą inne aplikacje i TalkBack, jest w języku, którego żądają, chyba że włączona jest opcja „Wymuś język”
+2. Wybrać język (chorwacki, serbski, bośniacki, słoweński, polski, hiszpański lub angielski: Stany Zjednoczone, Wielka Brytania lub Australia) mowy w samej aplikacji; mowa, o którą proszą inne aplikacje i TalkBack, jest w języku, którego żądają, chyba że włączona jest opcja „Wymuś język”
 3. Zmienić szybkość mowy
 4. Zmienić wysokość głosu
 5. Zmienić głośność
@@ -496,6 +502,8 @@ Laprdus może czytać liczby na dwa sposoby:
 
 Czytanie słowne obsługuje liczby do centyliona (10^303) i używa poprawnych form gramatycznych wybranego języka.
 
+**Angielski** czyta liczby, daty, godziny, kwoty pieniężne i numery telefonów tak, jak w odmianie wymowy, w której mówi: *one hundred and five* w angielskim brytyjskim i australijskim, a *one hundred five* w amerykańskim, daty z miesiącem na pierwszym miejscu w amerykańskim, a z dniem na pierwszym miejscu w brytyjskim i australijskim, numery telefonów cyfra po cyfrze w ich grupach (*double oh seven* w brytyjskim i australijskim).
+
 W NVDA czytanie cyfra po cyfrze to pole wyboru „Czytaj liczby cyfra po cyfrze” w ustawieniach głosu NVDA (zobacz [3.3](#33-ustawienia-nvda)).
 
 ### 4.6 Intonacja
@@ -521,7 +529,9 @@ Gdy czytnik ekranu literuje tekst lub wypowiada znaki podczas pisania, Laprdus c
 - **Nazwami liter**: *a, be, ce, če, će, de, dže, đe, e, ef, ge, ha, i, je, ka, el, elj, em, en, enj, o, pe, er, es, eš, te, u, ve, ze, že*; litery obce *ku, duplo ve, iks, ipsilon*. Są to nazwy z ortografii chorwackiej, obowiązujące także w języku bośniackim. W języku serbskim każdy głos stosuje się do decyzji Komisji ds. Standaryzacji Języka Serbskiego: *lje, nje* i *ša* zamiast *elj, enj* i *eš*, pozostałe litery tak samo, zarówno w cyrylicy, jak i w alfabecie łacińskim (*Љ* to *lje*, *Ш* to *ša*). W języku słoweńskim obowiązują nazwy zgodne ze słownikiem ortograficznym Slovenski pravopis: te same nazwy dla 25 liter słoweńskiego alfabetu, *dvojni ve* dla W oraz *mehki če* i *mehki dže* dla Ć i Đ. W języku polskim obowiązują nazwy Rady Języka Polskiego i słownika SGJP: *a, ą, be, ce, cie, de, e, ę, ef, gie, ha, i, jot, ka, el, eł, em, en, eń, o, pe, er, es, eś, te, u, wu, igrek* (y)*, zet, ziet* (ź)*, żet* (ż); litery obce *ku* (q), *fau* (v), *iks* (x); *ó* to *u kreska*, jak nazywa ją RHVoice. Nazwy zależą od wybranego języka, a nie od głosu: Josip po serbsku mówi *lje*, Stojan po chorwacku *elj*.
 - **Głoskami** (domyślnie): zamiast nazwy Laprdus wypowiada głoskę, którą oznacza litera, tak jak dziecko uczące się czytać i tak jak literuje chorwacki głos syntezatora B: spółgłoskę z krótką neutralną samogłoską (*bə, cə, čə, fə, sə, mə*), a samogłoski jako samogłoski. Litery obce *q, w, x* i *y* nie należą do alfabetu chorwackiego, serbskiego, bośniackiego ani słoweńskiego, więc i tu są czytane nazwami (*ku, duplo ve, iks, ipsilon*). Po polsku litery są zawsze literowane nazwami (zob. niżej), a po hiszpańsku również (*be, ce, uve, ye, zeta*). Alfabet słoweński nie ma liter *ć* i *đ*, więc w języku słoweńskim przeliterowane lub wpisane *ć* to *mehki ć*, a *đ* to *mehki đ*, z literą wymówioną jako głoska; w wyrazach (*Katić*, *Đurić*) czyta się je jak dotąd. Nazwy angielskie i angielska wymowa nie są używane.
 
-Tryb literowania ustawia przełącznik „Literuj litery ich dźwiękami (b, c, d) zamiast nazw (be, ce, de)” (w aplikacji na Androida „Litery jako głoski”), w nowej instalacji włączony, w ustawieniach zaawansowanych (Windows: grupa Opcje w Konfiguratorze; Android: sekcja Czytanie; Apple: sekcja Zaawansowane; NVDA: ustawienia głosu NVDA; wiersz poleceń: `-m`). Dotyczy literowania, pisania i litery, która w komunikacie stoi samodzielnie; słowa są nadal wypowiadane normalnie. W obu trybach cyfry, znaki interpunkcyjne i symbole są czytane swoimi nazwami ze słownika literowania. Szybkość literowania opisano w sekcji [4.4](#44-pauzy). Wyjątkami są polski i hiszpański: w języku polskim litera nie zawsze oznacza jedną głoskę (*cz, sz, rz, ch*, *ó* i *u*), dlatego litery obu języków są zawsze literowane nazwami, niezależnie od ustawienia przełącznika. Gdy wybranym językiem jest jeden z nich, przełącznika nie ma w ustawieniach głosu NVDA ani w ustawieniach na Androidzie i urządzeniach Apple, ani w Konfiguratorze z interfejsem po polsku; dla pozostałych języków przełącznik zachowuje swoją wartość.
+Tryb literowania ustawia przełącznik „Literuj litery ich dźwiękami (b, c, d) zamiast nazw (be, ce, de)” (w aplikacji na Androida „Litery jako głoski”), w nowej instalacji włączony, w ustawieniach zaawansowanych (Windows: grupa Opcje w Konfiguratorze; Android: sekcja Czytanie; Apple: sekcja Zaawansowane; NVDA: ustawienia głosu NVDA; wiersz poleceń: `-m`). Dotyczy literowania, pisania i litery, która w komunikacie stoi samodzielnie; słowa są nadal wypowiadane normalnie. W obu trybach cyfry, znaki interpunkcyjne i symbole są czytane swoimi nazwami ze słownika literowania. Szybkość literowania opisano w sekcji [4.4](#44-pauzy). Wyjątkami są polski i hiszpański (a także angielski, zobacz niżej): w języku polskim litera nie zawsze oznacza jedną głoskę (*cz, sz, rz, ch*, *ó* i *u*), dlatego litery obu języków są zawsze literowane nazwami, niezależnie od ustawienia przełącznika. Gdy wybranym językiem jest jeden z nich, przełącznika nie ma w ustawieniach głosu NVDA ani w ustawieniach na Androidzie i urządzeniach Apple, ani w Konfiguratorze z interfejsem po polsku; dla pozostałych języków przełącznik zachowuje swoją wartość.
+
+**Angielski** jest zawsze literowany nazwami liter, niezależnie od ustawienia przełącznika: głoska, którą oznacza angielska litera, zależy od słowa, w którym stoi. Ustawienia głosu NVDA oraz aplikacje na Androida i urządzenia Apple nie pokazują przełącznika, gdy wybranym językiem jest angielski. *z* to *zee* w angielskim amerykańskim, a *zed* w brytyjskim i australijskim.
 
 **Wielkie litery.** Jeśli czytnik ekranu jest ustawiony tak, aby oznajmiać wielkie litery słowem („veliko N” w NVDA, „veliko slovo N” w TalkBack, „veliko početno slovo N” w VoiceOver, „cap N” po angielsku), Laprdus wypowiada to słowo normalnie, a literę literuje jak każdą inną: nazwą lub głoską, zgodnie z wybranym trybem, i z szybkością literowania. NVDA najczęściej oznacza wielkie litery wyższym głosem: ustawienie „Wyższy głos dla wielkich liter” w ustawieniach głosu (domyślnie 30) podnosi wysokość literowanej wielkiej litery, a następny znak lub słowo wraca do wysokości ustawionej suwakiem. Dotyczy to również sytuacji, gdy włączone jest wymuszanie wysokości głosu Laprdusa: zmiana jest wtedy liczona od środka suwaka wysokości NVDA.
 
@@ -583,7 +593,7 @@ Laprdus używa trzech rodzajów słowników, z których każdy ma swoje zadanie,
 | **Słownik emoji** | `emoji.json` | Zamienia emoji na opis tekstowy |
 | **Słownik akcentów** | `accents.json` | Określa akcent, długość i ton słów w głosach formantowych (zobacz [5.11](#511-słownik-akcentów-accentsjson)) |
 
-**Słowniki dla jednego języka.** Każdy z tych słowników może mieć też plik tylko dla jednego języka, z kodem języka w nazwie: `user_hr.json`, `user_sr.json`, `user_bs.json`, `user_sl.json` i `user_pl.json`, a w ten sam sposób `spelling_sl.json`, `emoji_sr.json` lub `accents_bs.json`. Plik bez kodu dotyczy wszystkich języków. Gdy Laprdus mówi w danym języku, najpierw stosowane są wpisy z pliku tego języka, potem z pliku dla wszystkich języków, a twoje wpisy zawsze mają pierwszeństwo przed wbudowanymi, więc twój wpis dla danego słowa wygrywa z własną wymową Laprdusa. W Konfiguratorze Laprdus plik wybierasz listą Język obok typu słownika (zobacz [5.6](#56-edycja-słowników-w-systemie-windows-konfigurator-laprdus)); aplikacja na Androida i aplikacja na iPhone'a, iPada i Maca oferują ten sam wybór w swoich edytorach słowników.
+**Słowniki dla jednego języka.** Każdy z tych słowników może mieć też plik tylko dla jednego języka, z kodem języka w nazwie: `user_hr.json`, `user_sr.json`, `user_bs.json`, `user_sl.json` i `user_pl.json`, a w ten sam sposób `spelling_sl.json`, `emoji_sr.json` lub `accents_bs.json`. Angielski ma jeden zestaw dla wszystkich trzech odmian wymowy: `user_en.json`, `emoji_en.json`, `accents_en.json` i tak dalej. Plik bez kodu dotyczy wszystkich języków. Gdy Laprdus mówi w danym języku, najpierw stosowane są wpisy z pliku tego języka, potem z pliku dla wszystkich języków, a twoje wpisy zawsze mają pierwszeństwo przed wbudowanymi, więc twój wpis dla danego słowa wygrywa z własną wymową Laprdusa. W Konfiguratorze Laprdus plik wybierasz listą Język obok typu słownika (zobacz [5.6](#56-edycja-słowników-w-systemie-windows-konfigurator-laprdus)); aplikacja na Androida i aplikacja na iPhone'a, iPada i Maca oferują ten sam wybór w swoich edytorach słowników.
 
 ### 5.2 Lokalizacja plików słowników
 
@@ -877,7 +887,7 @@ Konfigurator Laprdus zapewnia graficzny interfejs do łatwego zarządzania słow
     - **Słownik emoji** - do zamiany emoji na tekst
     - **Słownik akcentów** - do akcentu, długości i tonu słowa, dla wszystkich jego form naraz (zapis opisano w [5.11](#511-słownik-akcentów-accentsjson))
 4. Strzałką w dół wybierz żądany typ słownika
-5. Obok niej lista **Język** wybiera plik: *Wszystkie języki* edytuje słownik dla wszystkich języków, a Chorwacki, Serbski, Bośniacki, Słoweński, Polski lub Hiszpański słownik tylko tego języka (zobacz [5.1](#51-rodzaje-słowników)). Gdy zmienisz typ lub język, Konfigurator najpierw zapisuje dotychczas edytowany słownik
+5. Obok niej lista **Język** wybiera plik: *Wszystkie języki* edytuje słownik dla wszystkich języków, a Chorwacki, Serbski, Bośniacki, Słoweński, Polski, Hiszpański lub Angielski słownik tylko tego języka, angielski jeden wspólny dla trzech odmian wymowy (zobacz [5.1](#51-rodzaje-słowników)). Gdy zmienisz typ lub język, Konfigurator najpierw zapisuje dotychczas edytowany słownik
 
 **Dodawanie nowego wpisu:**
 
@@ -915,7 +925,7 @@ Gdy wybrany jest słownik akcentów, okno wpisu ma inne pola:
 
 - **Wpis:** słowo, temat, lista form lub czasownik ze znakami akcentu, w zapisie opisanym w [5.11](#511-słownik-akcentów-accentsjson), na przykład `kontr'o:l*` lub `ur'e:d=i<p`
 - **Rodzaj wpisu:** *Słowo* (słowo, temat z `*` lub formy z `|`) albo *Czasownik* (cały temat ze znakiem `=` i klasą albo rdzeń z długim *ije*)
-- **Język:** *Wszystkie języki* albo chorwacki, serbski, bośniacki, słoweński, polski lub hiszpański, jeśli wpis dotyczy tylko jednego języka; w słowniku akcentów jednego języka pole pokazuje ten język i nie można go zmienić
+- **Język:** *Wszystkie języki* albo chorwacki, serbski, bośniacki, słoweński, polski, hiszpański lub angielski, jeśli wpis dotyczy tylko jednego języka; w słowniku akcentów jednego języka pole pokazuje ten język i nie można go zmienić
 - **Komentarz:** opcjonalna notatka, na przykład formy, które obejmuje wpis
 
 Pod polami wyświetla się krótkie przypomnienie znaków. Wpis jest sprawdzany według tych samych reguł, według których czyta go Laprdus: Konfigurator odrzuca wpis bez znaku akcentu, z dwoma akcentami lub z nieznaną klasą czasownika i informuje, co jest nie tak, więc do pliku nie może trafić wpis, który zostałby pominięty przy wczytywaniu. Powielanie nie zmienia tekstu wpisu.
@@ -952,7 +962,7 @@ Dotknij listy rozwijanej i wybierz żądany typ.
     - **Komentarz (opcjonalnie):** opis wpisu (na przykład „Sieć społecznościowa”)
 3. Dotknij przycisku **„Zapisz”** u dołu ekranu
 
-Dla słownika akcentów ekran wpisu ma pola **Wpis** (słowo, temat, formy lub czasownik z akcentem, na przykład `kontr'o:l*`), **Rodzaj wpisu** (słowo lub czasownik), **Język** (wszystkie języki lub jeden z sześciu) i **Komentarz (opcjonalnie)**, a pod nimi przypomnienie znaków. Aplikacja odrzuca nieprawidłowy wpis i pokazuje przyczynę pod polem.
+Dla słownika akcentów ekran wpisu ma pola **Wpis** (słowo, temat, formy lub czasownik z akcentem, na przykład `kontr'o:l*`), **Rodzaj wpisu** (słowo lub czasownik), **Język** (wszystkie języki lub jeden z siedmiu) i **Komentarz (opcjonalnie)**, a pod nimi przypomnienie znaków. Aplikacja odrzuca nieprawidłowy wpis i pokazuje przyczynę pod polem.
 
 **Krok 4: Edytuj istniejący wpis**
 
@@ -1215,7 +1225,7 @@ Dzięki temu wpisowi słowa takie jak „information” będą wymawiane z „š
     - Linux: `~/.config/Laprdus/`
 
 6. **Wpis jest w pliku innego języka**
-    - Wpis w `user_sl.json` działa tylko wtedy, gdy Laprdus mówi po słoweńsku; wpisy dla wszystkich języków należą do `user.json`
+    - Wpis w `user_sl.json` działa tylko wtedy, gdy Laprdus mówi po słoweńsku, a wpis w `user_en.json` wtedy, gdy mówi po angielsku w dowolnej z trzech odmian wymowy; wpisy dla wszystkich języków należą do `user.json`
     - W Konfiguratorze sprawdź listę Język obok typu słownika
 
 #### Problem: Słowo jest zastępowane w niewłaściwych miejscach
@@ -1339,7 +1349,7 @@ Przykładowy plik:
 
 - `word`: słowo, temat (`*`) lub lista form (`|`).
 - `verb`: czasownik. Zapisz cały temat z akcentem bezokolicznika, znak `=` i klasę: `i` dla czasowników na -iti/-im, `a` dla -ati/-am, `u` dla -nuti/-nem, `t` dla -ati z innym tematem w czasie teraźniejszym i `e` dla tego tematu (`pok'a:z=t` i `pok'a:ž=e`). Po klasie mogą stać oznaczenia: `<` przesuwa akcent o jedną sylabę wstecz w czasie teraźniejszym, `p` także w imiesłowie biernym (tak mówią Stojan i Mirsad; Zvonko zachowuje akcent bezokolicznika), a `n` oznacza tryb rozkazujący identyczny z formą rzeczownika (potvrdi, uredi), który dlatego jest czytany jako czasownik tylko na początku zdania. Czasownik z długim *ije* w rdzeniu zapisuje się jako `korijen:vrsta` (rdzeń:klasa) i obowiązuje on z każdym przedrostkiem.
-- `language`: `hr`, `sr`, `bs`, `sl`, `pl` lub `es` ogranicza wpis do tego języka, niezależnie od tego, który głos mówi; bez tego pola wpis dotyczy wszystkich języków oprócz hiszpańskiego (słoweńskiego i polskiego wtedy, gdy da się go odczytać w ich zapisie); hiszpański używa tylko wpisów, w których jest podany (tylko słowa, z jednym apostrofem przed akcentowaną samogłoską: `v'ideo`). Wpis słoweński zapisuje się w notacji słowników słoweńskich (`mésto`, `člôvek`, `p'əs`, `d'é:la*`): akut oznacza długą akcentowaną samogłoskę (zamknięte é, ó), cyrkumfleks długie otwarte ê, ô, grawis krótką akcentowaną samogłoskę, `ə` szwę, a `w` głoskę l wymawianą jak u (bíw). Wpis polski jest zawsze słowem (w języku polskim nie ma wpisów czasowników) i zapisuje się go we własnej notacji: `'` przed akcentowaną samogłoską (`matem'atyka`, `men'u`); `-` między dwiema literami oznaczającymi dwie głoski tam, gdzie reguły odczytałyby jedną (`mar-znąć`: r i z, a nie rz; `pod-ziemny`; `s-inus`: s, a nie ś; `ne-utralny`: dwie samogłoski, a nie dwugłoska); pisownia, znak równości i wymowa, gdy litery czyta się inaczej, niż są zapisane (`jury=ż'iri`); `*` na końcu sprawia, że wpis jest tematem dla każdego słowa zaczynającego się od tych liter (`mar-zn*`: marznąć, marzniesz).
+- `language`: `hr`, `sr`, `bs`, `sl`, `pl`, `es` lub `en` ogranicza wpis do tego języka (`en` to angielski we wszystkich trzech odmianach wymowy, `en_us`, `en_gb` i `en_au` tylko w jednej z nich), niezależnie od tego, który głos mówi; bez tego pola wpis dotyczy wszystkich języków oprócz hiszpańskiego i angielskiego (słoweńskiego i polskiego wtedy, gdy da się go odczytać w ich zapisie), które używają tylko wpisów, w których są podane (w hiszpańskim tylko słowa, z jednym apostrofem przed akcentowaną samogłoską: `v'ideo`). Wpis słoweński zapisuje się w notacji słowników słoweńskich (`mésto`, `člôvek`, `p'əs`, `d'é:la*`): akut oznacza długą akcentowaną samogłoskę (zamknięte é, ó), cyrkumfleks długie otwarte ê, ô, grawis krótką akcentowaną samogłoskę, `ə` szwę, a `w` głoskę l wymawianą jak u (bíw). Wpis polski jest zawsze słowem (w języku polskim nie ma wpisów czasowników) i zapisuje się go we własnej notacji: `'` przed akcentowaną samogłoską (`matem'atyka`, `men'u`); `-` między dwiema literami oznaczającymi dwie głoski tam, gdzie reguły odczytałyby jedną (`mar-znąć`: r i z, a nie rz; `pod-ziemny`; `s-inus`: s, a nie ś; `ne-utralny`: dwie samogłoski, a nie dwugłoska); pisownia, znak równości i wymowa, gdy litery czyta się inaczej, niż są zapisane (`jury=ż'iri`); `*` na końcu sprawia, że wpis jest tematem dla każdego słowa zaczynającego się od tych liter (`mar-zn*`: marznąć, marzniesz). Wpisy angielskie opisano niżej.
 - `comment`: notatka dla ciebie; Laprdus jej nie czyta.
 
 Dokładna forma ma pierwszeństwo przed tematem, dłuższy temat przed krótszym, a twój wpis przed wbudowanym. Znaki akcentu zapisane w samym tekście albo w zamienniku słownika głównego (`telèfon`) mają pierwszeństwo przed wszystkim.
@@ -1350,13 +1360,34 @@ Nieprawidłowy wpis (bez znaku akcentu, z dwoma akcentami, z nieznaną literą l
 laprdus -v zvonko "kontrola, signala, uredio"
 ```
 
+**Angielski.** Angielski poprawia się wpisami dla całych słów, w `accents_en.json` lub z polem `language`; czasowniki, tematy i listy form nie dotyczą angielskiego. Wpis angielski to słowo, znak `=` i jego wymowa, po jednym znaku na każdą głoskę, z `'` przed akcentowaną samogłoską i `%` przed samogłoską z akcentem pobocznym. Samogłoski nazywają się od słów zbiorów leksykalnych J. C. Wellsa (*Accents of English*, 1982), dzięki czemu jeden wpis służy wszystkim trzem odmianom wymowy: Laprdus tworzy z niego samogłoski każdej odmiany, a `r` zapisane tam, gdzie ma je angielski amerykański, w brytyjskim i australijskim nie jest wymawiane, gdy nie następuje po nim samogłoska. START zapisuje się jako `Ar`, NORTH i FORCE jako `Or`, NURSE jako `3r`, a końcówkę słowa *letter* jako `@r`. Wpis bez `'` albo ze znakiem, którego notacja nie zna, jest pomijany; wpisu możesz posłuchać poleceniem `laprdus -L en-US "tomato"`. Słowo, którego odmiany wymowy różnią się w sposób, którego zbiory nie obejmują, dostaje wpis dla jednej odmiany:
+
+```json
+{
+    "version": "1.0",
+    "entries": [
+        { "word": "tomato=t@m'Ato", "language": "en", "comment": "PALM, jak w angielskim brytyjskim i australijskim" },
+        { "word": "tomato=t@m'eto", "language": "en_us", "comment": "FACE w angielskim amerykańskim" }
+    ]
+}
+```
+
+```text
+I KIT      E DRESS    a TRAP     Q LOT      V STRUT    U FOOT     @ commA
+i FLEECE   u GOOSE    A PALM     O THOUGHT  3 NURSE    y happY
+e FACE     o GOAT     Y PRICE    W MOUTH    X CHOICE
+B BATH     C CLOTH    7 NEAR     8 SQUARE   9 CURE
+p b t d k g   c (tʃ)  J (dʒ)   f v T (θ) D (ð) s z S (ʃ) Z (ʒ) h
+m n N (ŋ) l r j w
+```
+
 **Edycja:** słownik akcentów edytuje się tak jak inne słowniki: w Konfiguratorze Laprdus w systemie Windows (przycisk **Słowniki...**, typ słownika *Słownik akcentów*, zobacz [5.6](#56-edycja-słowników-w-systemie-windows-konfigurator-laprdus)), w aplikacji na Androida ([5.7](#57-edycja-słowników-na-androidzie)) oraz w aplikacji na iPhone'a, iPada i Maca (karta Słowniki, typ *Słownik akcentów*). Każdy wpis ma pola Wpis, Rodzaj wpisu (słowo lub czasownik), Język i Komentarz, a edytor sprawdza go według tych samych reguł, według których czyta go Laprdus, więc nieprawidłowego wpisu nie da się zapisać. Plik nadal możesz edytować ręcznie ([5.8](#58-ręczna-edycja-plików-json-zaawansowane)); aplikacje na Androida i urządzenia Apple czytają go z tego samego folderu co inne słowniki, gdy słowniki użytkownika są włączone.
 
 ## 6. Głosy
 
 ### 6.1 Dostępne głosy
 
-Laprdus zawiera siedemnaście głosów - jeden podstawowy, trzy pochodne, trzy formantowe i dziesięć śpiewających. **Głos mówi w tych językach, w których ma nazwę.** Głosy formantowe Zvonko, Stojan i Mirsad mówią we wszystkich sześciu językach i w każdym mają własną nazwę (kolumna „Języki i nazwy”), głosy śpiewające mówią we wszystkich oprócz hiszpańskiego pod tymi samymi nazwami, a głosy podstawowe i pochodne po chorwacku, serbsku i bośniacku; gdy od głosu zażąda się języka, w którym nie mówi (tekst słoweński, polski lub hiszpański przy głosie Josip), ten tekst czyta Zvonko. Głos określa tylko brzmienie; język (chorwacki, serbski, bośniacki, słoweński, polski lub hiszpański) określa reguły wymowy, słownik akcentów, słowa oznaczające liczby (*tisuća* / *hiljada* / *tisoč* / *tysiąc*) i nazwy liter przy literowaniu, a wybiera się go niezależnie od głosu, na każdej platformie w inny sposób (zobacz [6.3](#63-wybór-głosu)). *Język rodzimy* w tabeli to język, w którym głos mówi, gdy nie zażądano innego. **Domyślnym głosem jest Zvonko**, na wszystkich platformach i dla wszystkich języków. Identyfikator głosu (w kolumnie Identyfikator) jest taki sam w każdym języku i celowo zapisany bez znaków diakrytycznych, aby głosy bezpiecznie rejestrowały się na każdej platformie; identyfikatory z wcześniejszych wersji (`djed`, `klapa`, `pjevac`, `pevac`, `solist`) nadal działają w zapisanych ustawieniach i skryptach. Głos Vlado z wcześniejszych wersji został usunięty: tam, gdzie był wybrany (`vlado`), mówi Josip.
+Laprdus zawiera siedemnaście głosów - jeden podstawowy, trzy pochodne, trzy formantowe i dziesięć śpiewających. **Głos mówi w tych językach, w których ma nazwę.** Głosy formantowe Zvonko, Stojan i Mirsad mówią we wszystkich siedmiu językach, po angielsku w każdej z trzech odmian wymowy, i w każdym mają własną nazwę (kolumna „Języki i nazwy”), głosy śpiewające mówią we wszystkich oprócz hiszpańskiego i angielskiego pod tymi samymi nazwami, a głosy podstawowe i pochodne po chorwacku, serbsku i bośniacku; gdy od głosu zażąda się języka, w którym nie mówi (tekst słoweński, polski, hiszpański lub angielski przy głosie Josip), ten tekst czyta Zvonko. Głos określa tylko brzmienie; język (chorwacki, serbski, bośniacki, słoweński, polski, hiszpański lub angielski) określa reguły wymowy, słownik akcentów, słowa oznaczające liczby (*tisuća* / *hiljada* / *tisoč* / *tysiąc* / *thousand*) i nazwy liter przy literowaniu, a wybiera się go niezależnie od głosu, na każdej platformie w inny sposób (zobacz [6.3](#63-wybór-głosu)). *Język rodzimy* w tabeli to język, w którym głos mówi, gdy nie zażądano innego. **Domyślnym głosem jest Zvonko**, na wszystkich platformach i dla wszystkich języków. Identyfikator głosu (w kolumnie Identyfikator) jest taki sam w każdym języku i celowo zapisany bez znaków diakrytycznych, aby głosy bezpiecznie rejestrowały się na każdej platformie; identyfikatory z wcześniejszych wersji (`djed`, `klapa`, `pjevac`, `pevac`, `solist`) nadal działają w zapisanych ustawieniach i skryptach. Głos Vlado z wcześniejszych wersji został usunięty: tam, gdzie był wybrany (`vlado`), mówi Josip.
 
 | Głos | Identyfikator | Rodzaj | Język rodzimy | Języki i nazwy | Opis |
 |------|--------|-------|---------------|------|------|
@@ -1364,19 +1395,19 @@ Laprdus zawiera siedemnaście głosów - jeden podstawowy, trzy pochodne, trzy f
 | **Detence** | `detence` | Pochodny | Chorwacki | chorwacki, serbski, bośniacki | Głos dziecka. Pochodzi od głosu Josip, ma podwyższoną wysokość. |
 | **Baba** | `baba` | Pochodny | Chorwacki | chorwacki, serbski, bośniacki | Głos starszej kobiety. Pochodzi od głosu Josip, ma lekko podwyższoną wysokość. |
 | **Đedo** | `djedo` | Pochodny | Serbski | chorwacki, serbski, bośniacki | Głos starszego mężczyzny. Pochodzi od głosu Josip, ma obniżoną wysokość. |
-| **Zvonko** | `zvonko` | Formantowy | Chorwacki | chorwacki *Zvonko*, serbski *Milorad*, bośniacki *Senad*, słoweński *Boštjan*, polski *Janusz*, hiszpański *Mateo* | Głos męski. Mowa jest generowana według reguł, bez nagrań. Głos domyślny. |
-| **Stojan** | `stojan` | Formantowy | Serbski | chorwacki *Krešimir*, serbski *Stojan*, bośniacki *Enes*, słoweński *Matjaž*, polski *Franciszek*, hiszpański *Gabriel* | Głos męski, głębszy i ciemniejszy. Mowa jest generowana według reguł, bez nagrań. |
-| **Mirsad** | `mirsad` | Formantowy | Bośniacki | chorwacki *Ante*, serbski *Aleksandar*, bośniacki *Mirsad*, słoweński *Jernej*, polski *Piotr*, hiszpański *Rafael* | Głos męski, wyższy i bardziej melodyjny. Mowa jest generowana według reguł, bez nagrań. |
-| **Orguljaš - Vila Velebita** | `orguljas` | Śpiewający | Chorwacki | we wszystkich oprócz hiszpańskiego, ta sama nazwa | Zvonko przy organach: śpiewa *Vila Velebita*. |
-| **Dalmacija Klapa** | `dalmacija_klapa` | Śpiewający | Chorwacki | we wszystkich oprócz hiszpańskiego, ta sama nazwa | Zvonko jako cała klapa: śpiewa *Vila Velebita*. |
-| **Lika Velebit** | `lika_velebit` | Śpiewający | Chorwacki | we wszystkich oprócz hiszpańskiego, ta sama nazwa | Zvonko śpiewa własnym głosem, na własnej wysokości: *Vila Velebita*. |
-| **Trubač - Kreće se lađa francuska** | `trubac` | Śpiewający | Serbski | we wszystkich oprócz hiszpańskiego, ta sama nazwa | Stojan jako trąbka: śpiewa *Kreće se lađa francuska*. |
-| **Harmonikaš - Kreće se lađa francuska** | `harmonikas` | Śpiewający | Serbski | we wszystkich oprócz hiszpańskiego, ta sama nazwa | Stojan jako akordeon: śpiewa *Kreće se lađa francuska*. |
-| **Solunac** | `solunac` | Śpiewający | Serbski | we wszystkich oprócz hiszpańskiego, ta sama nazwa | Stojan śpiewa własnym głosem: *Kreće se lađa francuska*. |
-| **Sevdalija - Kad ja pođoh na Bembašu** | `sevdalija` | Śpiewający | Bośniacki | we wszystkich oprócz hiszpańskiego, ta sama nazwa | Mirsad śpiewa sevdah: *Kad ja pođoh na Bembašu*. |
-| **Sazlija - Kad ja pođoh na Bembašu** | `sazlija` | Śpiewający | Bośniacki | we wszystkich oprócz hiszpańskiego, ta sama nazwa | Mirsad jako saz: śpiewa *Kad ja pođoh na Bembašu*. |
-| **Sarajevo Bembaša** | `sarajevo_bembasa` | Śpiewający | Bośniacki | we wszystkich oprócz hiszpańskiego, ta sama nazwa | Mirsad śpiewa własnym głosem: *Kad ja pođoh na Bembašu*. |
-| **Bećarac** | `becarac` | Śpiewający | Chorwacki | we wszystkich oprócz hiszpańskiego, ta sama nazwa | Zvonko śpiewa bećarac własnym głosem: każdy dziesięciozgłoskowy dwuwiersz pasuje do melodii. |
+| **Zvonko** | `zvonko` | Formantowy | Chorwacki | chorwacki *Zvonko*, serbski *Milorad*, bośniacki *Senad*, słoweński *Boštjan*, polski *Janusz*, hiszpański *Mateo*, angielski *Michael* | Głos męski. Mowa jest generowana według reguł, bez nagrań. Głos domyślny. |
+| **Stojan** | `stojan` | Formantowy | Serbski | chorwacki *Krešimir*, serbski *Stojan*, bośniacki *Enes*, słoweński *Matjaž*, polski *Franciszek*, hiszpański *Gabriel*, angielski *John* | Głos męski, głębszy i ciemniejszy. Mowa jest generowana według reguł, bez nagrań. |
+| **Mirsad** | `mirsad` | Formantowy | Bośniacki | chorwacki *Ante*, serbski *Aleksandar*, bośniacki *Mirsad*, słoweński *Jernej*, polski *Piotr*, hiszpański *Rafael*, angielski *Chris* | Głos męski, wyższy i bardziej melodyjny. Mowa jest generowana według reguł, bez nagrań. |
+| **Orguljaš - Vila Velebita** | `orguljas` | Śpiewający | Chorwacki | we wszystkich oprócz hiszpańskiego i angielskiego, ta sama nazwa | Zvonko przy organach: śpiewa *Vila Velebita*. |
+| **Dalmacija Klapa** | `dalmacija_klapa` | Śpiewający | Chorwacki | we wszystkich oprócz hiszpańskiego i angielskiego, ta sama nazwa | Zvonko jako cała klapa: śpiewa *Vila Velebita*. |
+| **Lika Velebit** | `lika_velebit` | Śpiewający | Chorwacki | we wszystkich oprócz hiszpańskiego i angielskiego, ta sama nazwa | Zvonko śpiewa własnym głosem, na własnej wysokości: *Vila Velebita*. |
+| **Trubač - Kreće se lađa francuska** | `trubac` | Śpiewający | Serbski | we wszystkich oprócz hiszpańskiego i angielskiego, ta sama nazwa | Stojan jako trąbka: śpiewa *Kreće se lađa francuska*. |
+| **Harmonikaš - Kreće se lađa francuska** | `harmonikas` | Śpiewający | Serbski | we wszystkich oprócz hiszpańskiego i angielskiego, ta sama nazwa | Stojan jako akordeon: śpiewa *Kreće se lađa francuska*. |
+| **Solunac** | `solunac` | Śpiewający | Serbski | we wszystkich oprócz hiszpańskiego i angielskiego, ta sama nazwa | Stojan śpiewa własnym głosem: *Kreće se lađa francuska*. |
+| **Sevdalija - Kad ja pođoh na Bembašu** | `sevdalija` | Śpiewający | Bośniacki | we wszystkich oprócz hiszpańskiego i angielskiego, ta sama nazwa | Mirsad śpiewa sevdah: *Kad ja pođoh na Bembašu*. |
+| **Sazlija - Kad ja pođoh na Bembašu** | `sazlija` | Śpiewający | Bośniacki | we wszystkich oprócz hiszpańskiego i angielskiego, ta sama nazwa | Mirsad jako saz: śpiewa *Kad ja pođoh na Bembašu*. |
+| **Sarajevo Bembaša** | `sarajevo_bembasa` | Śpiewający | Bośniacki | we wszystkich oprócz hiszpańskiego i angielskiego, ta sama nazwa | Mirsad śpiewa własnym głosem: *Kad ja pođoh na Bembašu*. |
+| **Bećarac** | `becarac` | Śpiewający | Chorwacki | we wszystkich oprócz hiszpańskiego i angielskiego, ta sama nazwa | Zvonko śpiewa bećarac własnym głosem: każdy dziesięciozgłoskowy dwuwiersz pasuje do melodii. |
 
 ### 6.2 Głosy podstawowe i pochodne
 
@@ -1388,14 +1419,14 @@ Laprdus zawiera siedemnaście głosów - jeden podstawowy, trzy pochodne, trzy f
 - **Baba** używa fonemów Josipa z wysokością 1,2x (nieco wyższy głos)
 - **Đedo** używa fonemów Josipa z wysokością 0,75x (niższy głos)
 
-Głosy podstawowe i pochodne mówią po chorwacku, serbsku i bośniacku: Josip po serbsku mówi *hiljada* i literuje *lje*, Đedo po chorwacku mówi *tisuća* i *elj*. Nie są przeznaczone do słoweńskiego, polskiego ani hiszpańskiego: gdy wybrany jest jeden z tych języków, zamiast nich mówi Zvonko (po słoweńsku Boštjan, po polsku Janusz, po hiszpańsku Mateo).
+Głosy podstawowe i pochodne mówią po chorwacku, serbsku i bośniacku: Josip po serbsku mówi *hiljada* i literuje *lje*, Đedo po chorwacku mówi *tisuća* i *elj*. Nie są przeznaczone do słoweńskiego, polskiego, hiszpańskiego ani angielskiego: gdy wybrany jest jeden z tych języków, zamiast nich mówi Zvonko (po słoweńsku Boštjan, po polsku Janusz, po hiszpańsku Mateo, po angielsku Michael).
 
 **Głosy formantowe** (Zvonko, Stojan, Mirsad) nie korzystają z nagrań. Mowa jest w całości obliczana według reguł, jak w klasycznych syntezatorach formantowych: z tekstu ustalane są głoski, akcent i intonacja zdania, a następnie dźwięk generuje syntezator formantowy. Dzięki temu te głosy:
 
 - nie potrzebują plików z danymi głosu
 - pozostają czyste i zrozumiałe przy bardzo dużych szybkościach, ponieważ szybkość i wysokość nie powstają przez późniejszą obróbkę dźwięku
 - mają intonację zdania (stwierdzenie, pytanie, przecinek, wykrzyknienie)
-- wymawiają liczby, jak wszystkie głosy, zgodnie z wybranym językiem (chorwacki: *tisuća*, *milijun*; serbski: *hiljada*, *milion*, *dvesta*; bośniacki: *hiljada*, *milion*, *dvjesto*; słoweński: *tisoč*, *milijon*, *enaindvajset*; polski: *tysiąc*, *milion*, *dwadzieścia jeden*; hiszpański: *mil*, *millón*, *veintiuno*)
+- wymawiają liczby, jak wszystkie głosy, zgodnie z wybranym językiem (chorwacki: *tisuća*, *milijun*; serbski: *hiljada*, *milion*, *dvesta*; bośniacki: *hiljada*, *milion*, *dvjesto*; słoweński: *tisoč*, *milijon*, *enaindvajset*; polski: *tysiąc*, *milion*, *dwadzieścia jeden*; hiszpański: *mil*, *millón*, *veintiuno*; angielski: *thousand*, *million*, a w brytyjskim i australijskim *one hundred and five*)
 
 Jeśli głos formantowy zaakcentuje słowo na niewłaściwej sylabie, możesz ustawić akcent w słowniku wymowy zwykłymi znakami akcentu, na przykład `telèfon`, `gláva`, `kȕća` lub `grȃd`.
 
@@ -1405,7 +1436,7 @@ Jeśli głos formantowy zaakcentuje słowo na niewłaściwej sylabie, możesz us
 
 #### Windows SAPI5
 
-SAPI5 oferuje każdy głos Laprdus raz dla każdego języka, w którym mówi, łącznie 80 głosów, a nazwa każdego z nich to Laprdus, nazwa głosu w danym języku i nazwa języka: Laprdus Zvonko - Croatian, Laprdus Krešimir - Croatian (Stojan), Laprdus Boštjan - Slovenian (Zvonko), Laprdus Janusz - Polish (Zvonko), Laprdus Đedo - Serbian i tak dalej. Głos SAPI5 określa zarówno głos, jak i język; Konfigurator Laprdus nie ma wyboru głosu, a jego ustawienia dotyczą wszystkich głosów. Domyślnym głosem jest Zvonko.
+SAPI5 oferuje każdy głos Laprdus raz dla każdego języka, w którym mówi, łącznie 89 głosów, a nazwa każdego z nich to Laprdus, nazwa głosu w danym języku i nazwa języka: Laprdus Zvonko - Croatian, Laprdus Krešimir - Croatian (Stojan), Laprdus Boštjan - Slovenian (Zvonko), Laprdus Janusz - Polish (Zvonko), Laprdus Michael - English (United Kingdom) (Zvonko), Laprdus Đedo - Serbian i tak dalej. Głos SAPI5 określa zarówno głos, jak i język; Konfigurator Laprdus nie ma wyboru głosu, a jego ustawienia dotyczą wszystkich głosów. Domyślnym głosem jest Zvonko.
 
 1. Otwórz Panel sterowania
 2. Wybierz „Ułatwienia dostępu” > „Rozpoznawanie mowy” > „Zamiana tekstu na mowę”
@@ -1420,8 +1451,8 @@ W NVDA głos i język wybierasz osobno (zobacz [3.3](#33-ustawienia-nvda)); list
 
 1. Otwórz menu NVDA (NVDA+N)
 2. Wybierz Ustawienia > Ustawienia... > Mowa
-3. Na liście rozwijanej „Język” wybierz chorwacki, serbski, bośniacki, słoweński, polski lub hiszpański
-4. Na liście rozwijanej „Głos” wybierz żądany głos (głosy tego języka: 17 w chorwackim, serbskim i bośniackim, 13 w słoweńskim i w polskim, 3 w hiszpańskim)
+3. Na liście rozwijanej „Język” wybierz chorwacki, serbski, bośniacki, słoweński, polski, hiszpański lub jedną z trzech odmian angielskiego (English (United States), English (United Kingdom), English (Australia))
+4. Na liście rozwijanej „Głos” wybierz żądany głos (głosy tego języka: 17 w chorwackim, serbskim i bośniackim, 13 w słoweńskim i w polskim, 3 w hiszpańskim i po 3 w każdej odmianie angielskiego)
 5. Naciśnij „OK” lub „Zastosuj”
 
 **Metoda 2: Pierścień ustawień syntezatora**
@@ -1429,11 +1460,11 @@ W NVDA głos i język wybierasz osobno (zobacz [3.3](#33-ustawienia-nvda)); list
 1. Naciskaj Ctrl+NVDA+strzałka w lewo lub w prawo, aż dojdziesz do ustawienia „Głos” lub „Język”, a następnie strzałką w górę lub w dół zmień wartość
 2. Albo naciśnij Ctrl+NVDA+V, aby otworzyć okno ustawień głosu
 
-Jeśli włączona jest opcja NVDA „Automatycznie zmieniaj język, gdy wspierane”, Laprdus sam przełącza się między chorwackim, serbskim, bośniackim, słoweńskim, polskim i hiszpańskim zgodnie z językiem tekstu, nie zmieniając głosu; jeśli głos nie mówi w tym języku, ten tekst czyta Zvonko.
+Jeśli włączona jest opcja NVDA „Automatycznie zmieniaj język, gdy wspierane”, Laprdus sam przełącza się między chorwackim, serbskim, bośniackim, słoweńskim, polskim, hiszpańskim i trzema odmianami angielskiego zgodnie z językiem tekstu, nie zmieniając głosu; jeśli głos nie mówi w tym języku, ten tekst czyta Zvonko.
 
 #### Linux (Speech Dispatcher)
 
-Speech Dispatcher wyświetla każdy głos dla każdego języka, w którym mówi, pod nazwą, jaką ma w tym języku (Stojan figuruje pod chorwackim jako Krešimir), a głos można wybrać dowolną z jego nazw. Język żądania (`-l`) określa język, a głos (`-y`) pozostaje tym, który wybrano; gdy nie wybrano głosu, mówi Zvonko, we wszystkich sześciu językach. Głosy symboliczne są takie same dla wszystkich języków: MALE1 to Zvonko, MALE2 Josip, MALE3 Đedo, FEMALE1 Baba, CHILD_MALE Detence; w słoweńskim, polskim i hiszpańskim, w których głosy nagrane nie mówią, zamiast nich mówi Zvonko.
+Speech Dispatcher wyświetla każdy głos dla każdego języka, w którym mówi, pod nazwą, jaką ma w tym języku (Stojan figuruje pod chorwackim jako Krešimir), a głos można wybrać dowolną z jego nazw. Język żądania (`-l`) określa język, a głos (`-y`) pozostaje tym, który wybrano; gdy nie wybrano głosu, mówi Zvonko, w każdym języku. Angielski to trzy języki, `en-US`, `en-GB` i `en-AU`; samo `-l en` to angielski ustawiony jako `english` w sekcji `voice` pliku `settings.json`, w przeciwnym razie wymowa regionu systemu, jeśli są to Stany Zjednoczone, Wielka Brytania lub Australia, a jeśli nie, angielski amerykański. Głosy symboliczne są takie same dla wszystkich języków: MALE1 to Zvonko, MALE2 Josip, MALE3 Đedo, FEMALE1 Baba, CHILD_MALE Detence; w słoweńskim, polskim, hiszpańskim i angielskim, w których głosy nagrane nie mówią, zamiast nich mówi Zvonko.
 
 ```bash
 # Wyświetl dostępne głosy
@@ -1449,6 +1480,7 @@ spd-say -o laprdus -l hr -y Đedo "Đedo govori hrvatski"
 spd-say -o laprdus -l bs "Zvonko govori bosanski"
 spd-say -o laprdus -l sl "Zvonko govori slovensko"
 spd-say -o laprdus -l pl "Zvonko mówi po polsku"
+spd-say -o laprdus -l en-GB -y John "John speaks British English"
 ```
 
 Aby na stałe zmienić głos w czytniku ekranu Orca:
@@ -1458,7 +1490,7 @@ Aby na stałe zmienić głos w czytniku ekranu Orca:
 
 #### Android
 
-Laprdus udostępnia systemowi każdy głos pod każdym językiem, w którym mówi (80 głosów systemowych: Josip i głosy od niego pochodzące nie są dostępne pod słoweńskim, polskim i hiszpańskim, a głosy śpiewające pod hiszpańskim). Język, którego żąda TalkBack lub inna aplikacja, określa język, a głos pozostaje tym wybranym w aplikacji (jeśli nie mówi w tym języku, mówi Zvonko); domyślny jest Zvonko.
+Laprdus udostępnia systemowi każdy głos pod każdym językiem, w którym mówi (89 głosów systemowych: Josip i głosy od niego pochodzące nie są dostępne pod słoweńskim, polskim, hiszpańskim i angielskim, a głosy śpiewające pod hiszpańskim i angielskim). Język, którego żąda TalkBack lub inna aplikacja, określa język, a głos pozostaje tym wybranym w aplikacji (jeśli nie mówi w tym języku, mówi Zvonko); domyślny jest Zvonko.
 
 1. Otwórz aplikację Laprdus
 2. Dotknij „Ustawienia Laprdusa”

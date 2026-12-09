@@ -1,5 +1,11 @@
 # Laprdus for iPhone, iPad and Mac — What's New
 
+## Version 2.1.0 — in development
+
+- English is now a supported language, in three accents with their own pronunciation, sounds and melody: American, British and Australian English. Zvonko, Stojan and Mirsad are listed under the three Englishes as Michael, John and Chris, for VoiceOver and Spoken Content, and the Language setting offers them for the in-app playback. The recorded and singing voices don't speak English; Zvonko (Michael) speaks it for them.
+- English reads numbers, dates, times, money and telephone numbers the way of its accent (*one hundred and five* in British and Australian English; dates month first in American English, day first in the others), and it is spelled by the letter names only: the letter-sounds switch is hidden while English is spoken. *z* is *zee* in American English and *zed* in British and Australian English.
+- The Dictionaries tab has English in its language choice: one dictionary of each kind for the three accents.
+
 ## Version 2.0.0 (build 14) — in development
 
 - Three new voices synthesized entirely by rule, with no recordings: Zvonko, Stojan and Mirsad. They stay clear and intelligible at very high speech rates. Zvonko is the default voice; a voice you have chosen yourself is never replaced. Josip, Detence, Baba and Đedo remain available.

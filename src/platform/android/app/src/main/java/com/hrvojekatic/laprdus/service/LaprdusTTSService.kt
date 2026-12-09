@@ -565,6 +565,16 @@ class LaprdusTTSService : TextToSpeechService() {
                     TextToSpeech.LANG_AVAILABLE
                 }
             }
+            // English (2026-12-08): the country chooses the accent, General
+            // American, Standard Southern British or General Australian;
+            // another country gets the accent nearest to it, or the user's
+            "en", "eng" -> {
+                if (Language.isEnglishCountry(country)) {
+                    TextToSpeech.LANG_COUNTRY_AVAILABLE
+                } else {
+                    TextToSpeech.LANG_AVAILABLE
+                }
+            }
             else -> TextToSpeech.LANG_AVAILABLE
         }
     }
@@ -590,7 +600,8 @@ class LaprdusTTSService : TextToSpeechService() {
      */
     override fun onLoadLanguage(lang: String, country: String?, variant: String?): Int {
         val available = onIsLanguageAvailable(lang, country, variant)
-        val language = selection.requestLanguage(lang)
+        val chosen = (cachedSettings ?: SettingsRepository.TTSSettings()).language
+        val language = selection.requestLanguage(Language.tag(lang, country), chosen, systemLocale().country)
 
         return try {
             if (!ensureConfiguredVoiceLoaded()) {
@@ -705,8 +716,8 @@ class LaprdusTTSService : TextToSpeechService() {
     ): String {
         val settings = cachedSettings ?: SettingsRepository.TTSSettings()
         return selection.defaultVoiceNameFor(
-            lang, Language.effective(settings.forceLanguage, settings.language, systemLocale()),
-            tts?.getAllVoices() ?: emptyList()
+            Language.tag(lang, country), Language.effective(settings.forceLanguage, settings.language, systemLocale()),
+            tts?.getAllVoices() ?: emptyList(), settings.language, systemLocale().country
         )
     }
 
@@ -830,7 +841,8 @@ class LaprdusTTSService : TextToSpeechService() {
                 // when the language is forced. Zvonko speaks for a voice that
                 // does not speak it.
                 val language = selection.languageFor(
-                    request.language, settings.forceLanguage, settings.language, systemLocale()
+                    Language.tag(request.language, request.country),
+                    settings.forceLanguage, settings.language, systemLocale()
                 )
                 engine.setLanguage(language)
                 spokenLanguage = language

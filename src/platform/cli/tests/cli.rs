@@ -53,6 +53,13 @@ impl Scratch {
     /// returns its exit code and what it printed, standard output and
     /// standard error together.
     fn run<S: AsRef<std::ffi::OsStr>>(&self, arguments: &[S]) -> (i32, String) {
+        self.run_in("C", arguments)
+    }
+
+    /// [`run`](Self::run) on a system whose locale is `locale`
+    /// ("en_AU.UTF-8"): its region chooses the accent of an English that
+    /// names none.
+    fn run_in<S: AsRef<std::ffi::OsStr>>(&self, locale: &str, arguments: &[S]) -> (i32, String) {
         let output = Command::new(env!("CARGO_BIN_EXE_laprdus"))
             .arg("-D")
             .arg(data_dir())
@@ -60,6 +67,9 @@ impl Scratch {
             // A configuration directory of the test's own.
             .env("APPDATA", self.0.join("config"))
             .env("XDG_CONFIG_HOME", self.0.join("config"))
+            .env_remove("LC_ALL")
+            .env_remove("LC_MESSAGES")
+            .env("LANG", locale)
             .stdin(Stdio::null())
             .stderr(Stdio::piped())
             .stdout(Stdio::piped())
@@ -171,9 +181,16 @@ fn cli_lists_voices_with_l() {
         output.contains("Ante (hr), Aleksandar (sr), Mirsad (bs), Jernej (sl), Piotr (pl), Rafael (es)"),
         "{output}"
     );
+    assert!(output.contains("Dalmacija Klapa (hr, sr, bs, sl, pl)\n"), "{output}");
     // ... and the note that the language is chosen apart from the voice
     assert!(output.contains("A voice speaks the languages it is named in"), "{output}");
-    assert!(output.contains("-L hr|sr|bs|sl|pl|es"), "{output}");
+    assert!(output.contains("-L hr|sr|bs|sl|pl|es|en-US|en-GB|en-AU"), "{output}");
+    // English: the three formant voices under one name in the three accents,
+    // and no recorded voice or singing preset
+    assert!(output.contains("Mateo (es), Michael (en-US, en-GB, en-AU)"), "{output}");
+    assert!(output.contains("Gabriel (es), John (en-US, en-GB, en-AU)"), "{output}");
+    assert!(output.contains("Rafael (es), Chris (en-US, en-GB, en-AU)"), "{output}");
+    assert_eq!(output.matches("en-GB").count(), 4, "{output}");
     // --list is the same listing; -L is the language now
     let (list_code, list_output) = scratch.run(&["--list"]);
     assert_eq!(list_code, 0, "{list_output}");
@@ -262,6 +279,85 @@ fn cli_chooses_the_language_with_l() {
     let (exit_code, output) = scratch.write(&["-L", "de"], &output_file, "Test");
     assert_ne!(exit_code, 0, "{output}");
     assert!(output.contains("Unknown language"), "{output}");
+}
+
+/// English is three languages: the region is the accent, and English alone
+/// is the user's choice, then the system's region, then American
+#[test]
+fn cli_speaks_english_in_three_accents() {
+    let scratch = Scratch::new("english");
+    let output_file = scratch.file("english.wav");
+    let language_of = |output: &str| -> String {
+        let line = output.lines().find(|line| line.starts_with("Language: ")).unwrap_or_default();
+        line.trim_start_matches("Language: ").to_owned()
+    };
+
+    // The region chooses the accent, in any spelling of the tag
+    for (tag, code) in [
+        ("en-US", "en-US"),
+        ("en_GB", "en-GB"),
+        ("EN-au", "en-AU"),
+        ("en_gb", "en-GB"),
+        ("en-NZ", "en-AU"),
+        ("en-IE", "en-GB"),
+        ("en-CA", "en-US"),
+    ] {
+        let (exit_code, output) = scratch.write(&["-w", "-L", tag], &output_file, "The car is hard to start.");
+        assert_eq!(exit_code, 0, "{tag}: {output}");
+        assert_eq!(language_of(&output), code, "{tag}: {output}");
+    }
+
+    // The three accents say the same text three ways, and none as Croatian
+    let mut sizes = Vec::new();
+    for tag in ["hr", "en-US", "en-GB", "en-AU"] {
+        let (exit_code, output) = scratch.write(&["-L", tag], &output_file, "Water, bath, 105.");
+        assert_eq!(exit_code, 0, "{tag}: {output}");
+        sizes.push(std::fs::read(&output_file).expect("the file written"));
+    }
+    for (i, first) in sizes.iter().enumerate() {
+        assert!(sizes[i + 1..].iter().all(|second| first != second), "two languages gave the same audio");
+    }
+
+    // English alone: American where nothing says otherwise ...
+    let english = |locale: &str| -> String {
+        let all: Vec<&std::ffi::OsStr> = ["-w", "-L", "en", "-o"]
+            .iter()
+            .map(AsRef::as_ref)
+            .chain([output_file.as_os_str(), "Test".as_ref()])
+            .collect();
+        let (exit_code, output) = scratch.run_in(locale, &all);
+        assert_eq!(exit_code, 0, "{locale}: {output}");
+        language_of(&output)
+    };
+    assert_eq!(english("C"), "en-US");
+    assert_eq!(english("hr_HR.UTF-8"), "en-US");
+    // ... the accent of the system's region where that is one of the three ...
+    assert_eq!(english("en_AU.UTF-8"), "en-AU");
+    assert_eq!(english("en_GB.UTF-8"), "en-GB");
+    assert_eq!(english("en_US.UTF-8"), "en-US");
+    // (New Zealand is no reference accent: a region that names none is American)
+    assert_eq!(english("en_NZ.UTF-8"), "en-US");
+    // ... and the user's own choice before the system's
+    let settings = scratch.0.join("config").join("Laprdus");
+    std::fs::create_dir_all(&settings).expect("the settings directory");
+    std::fs::write(settings.join("settings.json"), r#"{ "voice": { "english": "en-GB" } }"#).expect("settings.json");
+    assert_eq!(english("en_AU.UTF-8"), "en-GB");
+    assert_eq!(english("C"), "en-GB");
+
+    // Michael, John and Chris speak English; a recorded voice or a singing
+    // preset named with -v is refused, with the three and no presets
+    for (voice, name) in [("zvonko", "Michael"), ("stojan", "John"), ("mirsad", "Chris")] {
+        let (exit_code, output) = scratch.write(&["-w", "-v", voice, "-L", "en-AU"], &output_file, "Test");
+        assert_eq!(exit_code, 0, "{voice}: {output}");
+        assert!(!output.contains("Speaking:") || output.contains(&format!("({name})")), "{voice}: {output}");
+    }
+    for voice in ["josip", "baba", "becarac", "dalmacija_klapa"] {
+        let (exit_code, output) = scratch.write(&["-v", voice, "-L", "en-GB"], &output_file, "Test");
+        assert_ne!(exit_code, 0, "{voice}: {output}");
+        assert!(output.contains(&format!("{voice} does not speak English (United Kingdom)")), "{output}");
+        assert!(output.contains("zvonko (Michael), stojan (John), mirsad (Chris)"), "{output}");
+        assert!(!output.contains("singing presets"), "{output}");
+    }
 }
 
 /// CLI fails gracefully without text

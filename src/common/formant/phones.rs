@@ -17,6 +17,7 @@
 
 use super::klatt::{NOISE_PEAKS, PARALLEL_FORMANTS};
 use crate::languages::es;
+use crate::languages::en;
 
 /// Phones of standard Croatian/Serbian/Bosnian, including the allophones the
 /// synthesizer produces on its own ([ŋ], [ɕ], [ʑ], [ɣ], [dz], schwa), and the
@@ -175,10 +176,81 @@ pub enum Ph {
     EsTap,
     /// rr, and r at the start of a word or after n, l, s.
     EsTrill,
+
+    // English (`languages/en`): the vowels by the lexical set they are in an
+    // accent (J. C. Wells, Accents of English, 1982), which each of the three
+    // accents realizes in its own way, and the consonants. Their rows are in
+    // `languages/en/phones.rs`; none of the phones above is used for English.
+    EnKit,
+    EnDress,
+    EnTrap,
+    /// The rounded LOT of British and Australian English; American LOT is
+    /// `EnPalm`.
+    EnLot,
+    EnStrut,
+    EnFoot,
+    EnFleece,
+    EnGoose,
+    EnPalm,
+    EnThought,
+    /// American [ɝ], British and Australian [ɜː].
+    EnNurse,
+    EnFace,
+    EnGoat,
+    EnPrice,
+    EnChoice,
+    EnMouth,
+    /// The centring diphthongs and long vowels of the accents without r
+    /// after a vowel: near, square, cure.
+    EnNear,
+    EnSquare,
+    EnCure,
+    /// commA.
+    EnSchwa,
+    /// The unstressed close vowel of happY.
+    EnHappy,
+    /// American lettER [ɚ].
+    EnErr,
+    EnP,
+    EnB,
+    EnT,
+    EnD,
+    EnK,
+    EnG,
+    /// [tʃ].
+    EnCh,
+    /// [dʒ].
+    EnJh,
+    EnF,
+    EnV,
+    /// [θ].
+    EnTh,
+    /// [ð].
+    EnDh,
+    EnS,
+    EnZ,
+    /// [ʃ].
+    EnSh,
+    /// [ʒ].
+    EnZh,
+    EnH,
+    EnM,
+    EnN,
+    /// [ŋ].
+    EnNg,
+    EnL,
+    /// The approximant [ɹ].
+    EnR,
+    EnJ,
+    EnW,
+    /// The tap [ɾ] of American and Australian t and d between vowels.
+    EnFlap,
+    /// The glottal stop [ʔ].
+    EnGlottal,
 }
 
 impl Ph {
-    pub const COUNT: usize = Ph::EsTrill as usize + 1;
+    pub const COUNT: usize = Ph::EnGlottal as usize + 1;
 
     /// Acoustic definition of the phone.
     pub fn def(self) -> &'static PhDef {
@@ -837,6 +909,13 @@ const fn table() -> [PhDef; Ph::COUNT] {
     let mut i = 0;
     while i < es::phones::ALL.len() {
         t[es::phones::ALL[i] as usize] = es::phones::phone(es::phones::ALL[i]);
+        i += 1;
+    }
+
+    // ---- English ----
+    let mut i = 0;
+    while i < en::phones::ALL.len() {
+        t[en::phones::ALL[i] as usize] = en::phones::phone(en::phones::ALL[i]);
         i += 1;
     }
 

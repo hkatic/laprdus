@@ -1,0 +1,21 @@
+{
+ "words the rules are made from": 115635,
+ "rules": 36056,
+ "table bytes": 380837,
+ "held out": {
+  "words": 11974,
+  "rules made without them": 32904,
+  "read exactly as the dictionary has them": 0.4765,
+  "the same but for the stress": 0.5394,
+  "sounds wrong (added, left out or changed) of the dictionary's": 0.1047,
+  "given no vowel": 67,
+  "exact by syllables (5 = five or more)": {
+   "0": 0.0,
+   "1": 0.7518,
+   "2": 0.5342,
+   "3": 0.3266,
+   "4": 0.3067,
+   "5": 0.381
+  }
+ }
+}

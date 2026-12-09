@@ -111,24 +111,80 @@ fn every_voice_has_a_name_in_each_language_it_speaks() {
     // Bosnian, the singing presets those, Slovenian and Polish under one
     // name. Polish names of the maintainer's of 2026-12-01: Janusz,
     // Franciszek, Piotr. Spanish (2026-12-03) has the three formant voices
-    // alone.
-    const NAMES: [(&str, [Option<&str>; 6]); 6] = [
-        ("zvonko", [Some("Zvonko"), Some("Milorad"), Some("Senad"), Some("Boštjan"), Some("Janusz"), Some("Mateo")]),
+    // alone, and so has English (2026-12-08; the maintainer's names Michael,
+    // John and Chris, the same in the three accents).
+    const E: [&str; 3] = ["Michael", "John", "Chris"];
+    const NAMES: [(&str, [Option<&str>; 9]); 6] = [
+        (
+            "zvonko",
+            [
+                Some("Zvonko"),
+                Some("Milorad"),
+                Some("Senad"),
+                Some("Boštjan"),
+                Some("Janusz"),
+                Some("Mateo"),
+                Some(E[0]),
+                Some(E[0]),
+                Some(E[0]),
+            ],
+        ),
         (
             "stojan",
-            [Some("Krešimir"), Some("Stojan"), Some("Enes"), Some("Matjaž"), Some("Franciszek"), Some("Gabriel")],
+            [
+                Some("Krešimir"),
+                Some("Stojan"),
+                Some("Enes"),
+                Some("Matjaž"),
+                Some("Franciszek"),
+                Some("Gabriel"),
+                Some(E[1]),
+                Some(E[1]),
+                Some(E[1]),
+            ],
         ),
-        ("mirsad", [Some("Ante"), Some("Aleksandar"), Some("Mirsad"), Some("Jernej"), Some("Piotr"), Some("Rafael")]),
-        ("josip", [Some("Josip"), Some("Josip"), Some("Josip"), None, None, None]),
-        ("djedo", [Some("Đedo"), Some("Đedo"), Some("Đedo"), None, None, None]),
-        ("becarac", [Some("Bećarac"), Some("Bećarac"), Some("Bećarac"), Some("Bećarac"), Some("Bećarac"), None]),
+        (
+            "mirsad",
+            [
+                Some("Ante"),
+                Some("Aleksandar"),
+                Some("Mirsad"),
+                Some("Jernej"),
+                Some("Piotr"),
+                Some("Rafael"),
+                Some(E[2]),
+                Some(E[2]),
+                Some(E[2]),
+            ],
+        ),
+        ("josip", [Some("Josip"), Some("Josip"), Some("Josip"), None, None, None, None, None, None]),
+        ("djedo", [Some("Đedo"), Some("Đedo"), Some("Đedo"), None, None, None, None, None, None]),
+        (
+            "becarac",
+            [
+                Some("Bećarac"),
+                Some("Bećarac"),
+                Some("Bećarac"),
+                Some("Bećarac"),
+                Some("Bećarac"),
+                None,
+                None,
+                None,
+                None,
+            ],
+        ),
     ];
     for (id, names) in NAMES {
         let voice = voice::find(id).unwrap();
         assert_eq!(Language::ALL.map(|language| voice.name_in(language)), names, "{id}");
     }
     let counts = Language::ALL.map(|language| voice::voices_for(language).count());
-    assert_eq!(counts, [17, 17, 17, 13, 13, 3]);
+    assert_eq!(counts, [17, 17, 17, 13, 13, 3, 3, 3, 3]);
+    // English lists Michael, John and Chris and nothing else
+    for language in Language::ENGLISH {
+        let listed: Vec<&str> = voice::voices_for(language).filter_map(|voice| voice.name_in(language)).collect();
+        assert_eq!(listed, E, "{}", language.code());
+    }
     // The stand-in speaks every language: the default voice
     for language in Language::ALL {
         assert_eq!(voice::stand_in(language).id, "zvonko");
@@ -174,14 +230,17 @@ fn the_languages_are_listed_and_zvonko_is_the_default_voice() {
     assert_eq!(voice::default_voice(), zvonko);
     assert_eq!(zvonko.data_file(), None);
 
-    assert_eq!(Language::ALL.len(), 6);
-    const EXPECTED: [(&str, &str, u16, &str, &str); 6] = [
+    assert_eq!(Language::ALL.len(), 9);
+    const EXPECTED: [(&str, &str, u16, &str, &str); 9] = [
         ("hr-HR", "hr", 0x041A, "Croatian", "Hrvatski"),
         ("sr-RS", "sr", 0x081A, "Serbian", "Srpski"),
         ("bs-BA", "bs", 0x141A, "Bosnian", "Bosanski"),
         ("sl-SI", "sl", 0x0424, "Slovenian", "Slovenščina"),
         ("pl-PL", "pl", 0x0415, "Polish", "Polski"),
         ("es-419", "es", 0x580A, "Spanish", "Español"),
+        ("en-US", "en_us", 0x0409, "English (United States)", "English (United States)"),
+        ("en-GB", "en_gb", 0x0809, "English (United Kingdom)", "English (United Kingdom)"),
+        ("en-AU", "en_au", 0x0C09, "English (Australia)", "English (Australia)"),
     ];
     for (language, (code, short_code, lcid, english, native)) in Language::ALL.into_iter().zip(EXPECTED) {
         assert_eq!(language.code(), code);
@@ -364,9 +423,25 @@ fn the_language_is_chosen_apart_from_the_voice() {
         assert!(speaker.set_language(tag), "{tag}");
         assert_eq!(speaker.language_code(), "sl-SI", "{tag}");
     }
+    // English: the region chooses the accent, and without one it is American
+    for (tag, code) in [
+        ("en-US", "en-US"),
+        ("en_GB", "en-GB"),
+        ("EN-au", "en-AU"),
+        ("en_us", "en-US"),
+        ("en", "en-US"),
+        ("English", "en-US"),
+        ("English (United Kingdom)", "en-GB"),
+        ("en-NZ", "en-AU"),
+        ("en-IE", "en-GB"),
+        ("en-CA", "en-US"),
+    ] {
+        assert!(speaker.set_language(tag), "{tag}");
+        assert_eq!(speaker.language_code(), code, "{tag}");
+    }
     assert!(speaker.set_language("bs"));
     assert!(!speaker.set_language("de"));
-    assert!(!speaker.set_language("english"));
+    assert!(!speaker.set_language("french"));
     assert_eq!(speaker.language_code(), "bs-BA");
     assert!(speaker.say("2000") == zvonko_bosnian);
 }
@@ -3505,6 +3580,118 @@ fn polish_names_its_emoji_and_spells_its_marks() {
     assert!(dictionary.dictionary().load_file(&dictionary_or("LAPRDUS_DICTIONARY", "internal.json")));
     assert!(dictionary.set_language("pl"));
     assert!(dictionary.say("ZG") == bare.say("ZG"));
+}
+
+#[test]
+fn english_spells_by_the_names_of_each_accent() {
+    // A spelled character is the name it has in the accent, said as a word:
+    // every letter in both cases, the digits, the signs. English has no
+    // letter sounds, so both spelling modes give the same audio. The Croatian
+    // spelling dictionary is loaded and must not be heard.
+    let mut checks = Failures::new();
+    let spelling = dictionary_or("LAPRDUS_SPELLING", "spelling.json");
+    const LETTERS: [&str; 26] = [
+        "ay",
+        "bee",
+        "see",
+        "dee",
+        "ee",
+        "eff",
+        "gee",
+        "aitch",
+        "eye",
+        "jay",
+        "kay",
+        "el",
+        "em",
+        "en",
+        "oh",
+        "pee",
+        "cue",
+        "are",
+        "ess",
+        "tee",
+        "you",
+        "vee",
+        "double you",
+        "ex",
+        "why",
+        "zee",
+    ];
+    // A spelled character ends in its pause: the sound alone is compared
+    let sound = |audio: &[i16]| audio.iter().rposition(|&x| x.unsigned_abs() > 50).map_or(0, |last| last + 1);
+    for code in ENGLISH {
+        let (mut speaker, mut bare) = (english_speaker(code, 1.0), english_speaker(code, 1.0));
+        assert!(speaker.load_spelling_dictionary_file(&spelling));
+        let american = code == "en-US";
+        for (index, word) in LETTERS.iter().enumerate() {
+            let small = char::from(b'a' + index as u8).to_string();
+            let word = if small == "z" && !american { "zed" } else { word };
+            let spelled = speaker.spell(&small);
+            checks.check(!spelled.is_empty(), || format!("{code}: {small} is silent"));
+            checks.check(spelled == speaker.spell(&small.to_uppercase()), || {
+                format!("{code}: {small} and its capital differ")
+            });
+            speaker.set_spelling_mode(SpellingMode::LetterNames);
+            checks.check(spelled == speaker.spell(&small), || format!("{code}: {small} differs by the spelling mode"));
+            speaker.set_spelling_mode(SpellingMode::LetterSounds);
+            // The name is a word of the lexicon in all but a few cases; where
+            // it is, the letter sounds like the word spoken alone
+            if !matches!(small.as_str(), "a" | "h" | "o" | "w") {
+                let (spelled, said) = (sound(&spelled), sound(&bare.say(word)));
+                let alike = spelled.abs_diff(said) * 5 < spelled;
+                checks.check(alike, || format!("{code}: {small} is not as long as \"{word}\" ({spelled}, {said})"));
+            }
+        }
+        for (sign, us, other) in [
+            (".", "period", "full stop"),
+            ("!", "exclamation point", "exclamation mark"),
+            ("#", "number sign", "hash"),
+            ("(", "left parenthesis", "left bracket"),
+            ("@", "at", "at"),
+            ("7", "seven", "seven"),
+            (" ", "space", "space"),
+        ] {
+            let word = if american { us } else { other };
+            let (spelled, said) = (sound(&speaker.spell(sign)), sound(&bare.say(word)));
+            let alike = spelled.abs_diff(said) * 5 < spelled.max(1);
+            checks.check(alike, || format!("{code}: {sign:?} is not as long as \"{word}\" ({spelled}, {said})"));
+        }
+    }
+    // zee and zed
+    let (mut us, mut gb, mut au) =
+        (english_speaker("en-US", 1.0), english_speaker("en-GB", 1.0), english_speaker("en-AU", 1.0));
+    checks.check(us.spell("z") != gb.spell("z") && us.spell("z") != au.spell("z"), || {
+        "z is the same in every accent".to_owned()
+    });
+    checks.finish();
+}
+
+#[test]
+fn english_names_its_emoji_from_emoji_en_json_each_accent_by_its_own_names() {
+    // The names of the Unicode CLDR for en, en_001, en_GB and en_AU
+    // (`tools/english/emoji.py`); the Croatian names are never used
+    let path = dictionary_or("LAPRDUS_EMOJI", "emoji.json");
+    let (mut speaker, mut bare) = (Speaker::empty(), Speaker::empty());
+    assert!(speaker.load_emoji_dictionary_file(&path));
+    speaker.set_emoji_enabled(true);
+    for (code, face, vegetable, vehicle) in [
+        ("en-US", "grinning face", "eggplant", "pickup truck"),
+        ("en-GB", "grinning face", "aubergine", "pickup truck"),
+        ("en-AU", "grinning face", "aubergine", "ute"),
+    ] {
+        assert!(speaker.set_language(code) && bare.set_language(code), "{code}");
+        assert!(speaker.say("\u{1F600}") == bare.say(face), "{code}: the face");
+        assert!(
+            speaker.say("An \u{1F346} and a \u{1F6FB}.") == bare.say(&format!("An {vegetable} and a {vehicle}.")),
+            "{code}"
+        );
+    }
+    // The user's entry wins
+    assert!(
+        speaker.append_emoji_dictionary("{ \"entries\": [ { \"grapheme\": \"\u{1F600}\", \"phoneme\": \"smile\" } ] }")
+    );
+    assert!(speaker.say("\u{1F600}") == bare.say("smile"));
 }
 
 /// Bundled OK and NLO replacements are case insensitive whole words
@@ -6739,4 +6926,247 @@ fn spanish_names_its_emoji_from_emoji_es_json() {
     bare.set_emoji_enabled(true);
     assert!(bare.say("😀") != speaker.say("nasmijano lice"));
     assert_ne!(bare.say("Hola 😀"), bare.say("Hola nasmijano lice"));
+}
+
+// ---------------------------------------------------------------------------
+// English: the melody of each accent
+// ---------------------------------------------------------------------------
+
+fn semitones(hz: f64, reference: f64) -> f64 {
+    12.0 * (hz / reference).log2()
+}
+
+/// The audio of each clause of a text, as the engine hands them over.
+fn clauses_of(speaker: &mut Speaker, text: &str) -> Vec<Vec<i16>> {
+    let mut clauses = Vec::new();
+    speaker
+        .synthesize_streaming(text, 0, |chunk| {
+            clauses.push(chunk.to_vec());
+            std::ops::ControlFlow::Continue(())
+        })
+        .expect("streamed audio");
+    clauses
+}
+
+const ENGLISH: [&str; 3] = ["en-US", "en-GB", "en-AU"];
+
+fn english_speaker(code: &str, speed: f32) -> Speaker {
+    let mut speaker = Speaker::new("zvonko");
+    assert!(speaker.set_language(code), "{code}");
+    speaker.set_speed(speed);
+    speaker
+}
+
+#[test]
+fn english_m_and_n_are_told_apart_by_their_murmur() {
+    // The murmur of m has its antiresonance near 1 kHz and a pole at 1360 Hz
+    // above it, that of n has it at 1700 Hz (Fujimura's analysis; the values
+    // and their pages are in `src/common/languages/en/phones.rs`): between
+    // 1.2 and 2 kHz m keeps what n loses. Measured on the last 90 ms of a
+    // word, which a final m or n fills. It says nothing of whether a
+    // listener tells them apart.
+    let mut checks = Failures::new();
+    for code in ENGLISH {
+        let mut speaker = english_speaker(code, 1.0);
+        let mut upper = |text: &str| {
+            let audio = speaker.say(text);
+            let peak = audio.iter().map(|&x| i32::from(x).abs()).max().unwrap_or(0);
+            let end = audio.iter().rposition(|&x| i32::from(x).abs() * 20 > peak).unwrap_or(0);
+            let murmur = &audio[end.saturating_sub(1984)..end];
+            let spectrum = power_spectrum(murmur);
+            band_db(&spectrum, 1200.0, 2000.0) - band_db(&spectrum, 300.0, 1200.0)
+        };
+        for (with_m, with_n) in [("sum", "sun"), ("seem", "seen"), ("term", "turn")] {
+            let (m, n) = (upper(with_m), upper(with_n));
+            info!("{code}: 1.2-2 kHz against 0.3-1.2 kHz: {with_m} {m:.1} dB, {with_n} {n:.1} dB");
+            checks.check(m > n + 4.0, || format!("{code}: {with_m} {m:.1} dB, {with_n} {n:.1} dB"));
+        }
+    }
+    checks.finish();
+}
+
+#[test]
+fn english_punctuation_alone_changes_the_melody_in_every_accent() {
+    // The same words as a statement, a question and an exclamation, and the
+    // two questions that are told by their words; measured on the audio, at
+    // a normal, a fast and a very fast rate. What a tune is in each accent is
+    // in `src/common/languages/en/realization.rs`, with its sources; this
+    // checks that the tunes arrive in the sound. It says nothing of how
+    // natural they are.
+    let mut checks = Failures::new();
+    for code in ENGLISH {
+        for speed in [1.0f32, 2.0, 3.0] {
+            let mut speaker = english_speaker(code, speed);
+            let statement = speaker.say("You finished the report.");
+            // The sentences end in a t, whose burst is no part of the tune
+            let voiced_end = |audio: &[i16]| final_pitch_hz(&voice_band(audio));
+            let low = voiced_end(&statement);
+            let end = |audio: &[i16]| semitones(voiced_end(audio), low);
+            let fall = semitones(voiced_peak_pitch_hz(&statement), low);
+            let asked = end(&speaker.say("You finished the report?"));
+            let yes_no = end(&speaker.say("Did you finish the report?"));
+            let wh = end(&speaker.say("When did you finish the report?"));
+            let embedded = end(&speaker.say("I asked when you finished the report."));
+            info!(
+                "{code} x{speed}: statement falls {fall:.1} st to {low:.0} Hz; ends above it: declarative question \
+                 {asked:+.1}, yes/no {yes_no:+.1}, wh {wh:+.1}, embedded {embedded:+.1} st"
+            );
+            // A statement falls from its peaks to its end, in Australian
+            // English as in the others
+            checks.check(fall >= 5.0, || format!("{code} x{speed}: the statement falls {fall:.1} st"));
+            // The same words with a question mark end high
+            checks.check(asked >= 3.0, || format!("{code} x{speed}: the declarative question ends {asked:+.1} st"));
+            // A yes/no question rises at its end
+            checks.check(yes_no >= 2.5, || format!("{code} x{speed}: the yes/no question ends {yes_no:+.1} st"));
+            // A question with a question word falls like a statement, and a
+            // question inside a statement is a statement
+            checks.check(wh.abs() <= 2.0, || format!("{code} x{speed}: the wh-question ends {wh:+.1} st"));
+            checks.check(embedded.abs() <= 2.0, || {
+                format!("{code} x{speed}: the embedded question ends {embedded:+.1} st")
+            });
+
+            // An exclamation: the peaks higher, the end as low, the main
+            // accent longer
+            let exclaimed = speaker.say("You finished the report!");
+            let higher = semitones(voiced_peak_pitch_hz(&exclaimed), voiced_peak_pitch_hz(&statement));
+            let longer = exclaimed.len() as f64 / statement.len() as f64;
+            let ends = end(&exclaimed);
+            info!("{code} x{speed}: the exclamation peaks {higher:+.1} st, ends {ends:+.1} st, lasts {longer:.3}");
+            // (at three times the rate the 93 ms windows of the measurement
+            // no longer hold a peak alone)
+            let needed = if speed > 2.5 { 1.0 } else { 2.0 };
+            checks.check(higher >= needed, || format!("{code} x{speed}: the exclamation peaks {higher:+.1} st"));
+            checks.check(ends.abs() <= 2.0, || format!("{code} x{speed}: the exclamation ends {ends:+.1} st"));
+            checks.check(longer > 1.02, || format!("{code} x{speed}: the exclamation lasts {longer:.3}"));
+        }
+    }
+    checks.finish();
+}
+
+#[test]
+fn english_accents_have_melodies_of_their_own() {
+    // Not one melody moved up or down: the heights and the tunes differ
+    // where the sources of each accent differ.
+    let say = |code: &str, text: &str| english_speaker(code, 1.0).say(text);
+    let statement = "You finished the report.";
+    let question = "Did you finish the report?";
+    let (us, gb, au) = (say("en-US", statement), say("en-GB", statement), say("en-AU", statement));
+    // The first peak of a British sentence stands higher above its low
+    // (13.7 st, against 10.9 in the American measurements)
+    let span = |audio: &[i16]| semitones(voiced_peak_pitch_hz(audio), final_pitch_hz(audio));
+    info!("statement span: US {:.1}, GB {:.1}, AU {:.1} st", span(&us), span(&gb), span(&au));
+    assert!(span(&gb) >= span(&us) + 1.5, "GB {:.1} st, US {:.1} st", span(&gb), span(&us));
+    // An American yes/no question rises from a low accent to the top of the
+    // range; the British fall-rise ends lower; the Australian high rise ends
+    // above the peaks of its own clause
+    let end_above_low = |code: &str| {
+        let question = say(code, question);
+        (
+            semitones(final_pitch_hz(&question), final_pitch_hz(&say(code, statement))),
+            semitones(final_pitch_hz(&question), voiced_peak_pitch_hz_in(&question, 0.0, 0.7)),
+        )
+    };
+    let (us_q, gb_q, au_q) = (end_above_low("en-US"), end_above_low("en-GB"), end_above_low("en-AU"));
+    info!(
+        "yes/no question, end above the statement's low and above its own peaks: US {us_q:.1?}, GB {gb_q:.1?}, AU {au_q:.1?}"
+    );
+    assert!(us_q.0 >= gb_q.0 + 1.5, "US {:.1} st, GB {:.1} st", us_q.0, gb_q.0);
+    assert!(au_q.1 >= 0.5, "AU ends {:.1} st above its peaks", au_q.1);
+    assert!(gb_q.1 <= -3.0, "GB ends {:.1} st above its peaks", gb_q.1);
+    // The three are three renderings, in sound as in melody
+    assert!(us != gb && gb != au && us != au);
+}
+
+#[test]
+fn english_lists_go_on_and_the_australian_rise_is_never_a_sentences_end() {
+    let mut checks = Failures::new();
+    for code in ENGLISH {
+        for speed in [1.0f32, 2.0] {
+            let mut speaker = english_speaker(code, speed);
+            // The items of a list end above the end of the sentence
+            // (items that end in a vowel or a sonorant: `final_pitch_hz()`
+            // reads the last stretch that is clearly a voice, which the z of
+            // "apples" at its measured level is not, and the last of the l
+            // before it lies half way up the rise)
+            let list = clauses_of(&mut speaker, "We need flour, sugar, and honey.");
+            assert_eq!(list.len(), 3, "{code}");
+            let low = final_pitch_hz(&list[2]);
+            let items: Vec<f64> = list[..2].iter().map(|item| semitones(final_pitch_hz(item), low)).collect();
+            info!("{code} x{speed}: the items of a list end {items:.1?} st above the sentence's end");
+            checks.check(items.iter().all(|&item| item >= 1.5), || format!("{code} x{speed}: list items {items:.1?}"));
+
+            // A statement that goes on: the Australian high rise ends far
+            // above the others' comma, and the sentence still ends low
+            let story = clauses_of(&mut speaker, "We walked to the old station, and then the train arrived.");
+            assert_eq!(story.len(), 2, "{code}");
+            let goes_on = semitones(final_pitch_hz(&story[0]), final_pitch_hz(&story[1]));
+            info!("{code} x{speed}: the clause that goes on ends {goes_on:+.1} st above the sentence's end");
+            match code {
+                "en-AU" => checks.check(goes_on >= 9.0, || format!("{code} x{speed}: the high rise {goes_on:+.1} st")),
+                _ => checks
+                    .check((1.0..9.0).contains(&goes_on), || format!("{code} x{speed}: the comma {goes_on:+.1} st")),
+            }
+            // No sentence ends on that rise: statements of one clause and of
+            // several, short answers
+            for text in [
+                "The report is finished.",
+                "We walked to the old station, and then the train arrived.",
+                "Yes, I did.",
+                "It was late, and we left.",
+            ] {
+                let audio = speaker.say(text);
+                // (the end of the voice two ways, and the lower: after the
+                // d of "did", whose voice dies in the closure, the last
+                // sound is the ringing of the closed mouth, and in
+                // "finished" the last loud vowel is not the last)
+                let last = final_pitch_hz(&audio).min(final_vowel_pitch_hz(&audio));
+                let fall = semitones(voiced_peak_pitch_hz(&audio), last);
+                checks.check(fall >= 4.0, || format!("{code} x{speed}: \"{text}\" ends {fall:.1} st under its peak"));
+            }
+        }
+    }
+    checks.finish();
+}
+
+#[test]
+fn english_focus_moves_the_main_accent_and_capitals_do_not() {
+    // "I asked for the RED one" against "I ASKED for the red one": the word a
+    // host marks (SSML's <emphasis>, SAPI's <emph>) carries the main accent.
+    // Capital letters are no mark.
+    const FOCUS: char = laprdus::text::marks::FOCUS_MARK;
+    let mut checks = Failures::new();
+    for code in ENGLISH {
+        for speed in [1.0f32, 2.0] {
+            let mut speaker = english_speaker(code, speed);
+            let plain = speaker.say("I asked for the red one.");
+            let asked = speaker.say(&format!("I {FOCUS}asked for the red one."));
+            let red = speaker.say(&format!("I asked for the {FOCUS}red one."));
+            // Capitals change nothing
+            checks.check(speaker.say("I ASKED for the red one.") == plain, || format!("{code} x{speed}: ASKED"));
+            checks.check(speaker.say("I asked for the RED one.") == plain, || format!("{code} x{speed}: RED"));
+
+            // The marked word's peak stands above the same word unmarked,
+            // early in the clause for "asked" ...
+            let early = |audio: &[i16]| voiced_peak_pitch_hz_in(audio, 0.0, 0.45);
+            let late = |audio: &[i16]| voiced_peak_pitch_hz_in(audio, 0.5, 0.9);
+            let asked_rise = semitones(early(&asked), early(&plain));
+            let red_rise = semitones(late(&red), late(&plain));
+            // ... and after a focus the rest of the clause stays low
+            let after = semitones(late(&asked), late(&plain));
+            let longer = (asked.len() as f64 / plain.len() as f64, red.len() as f64 / plain.len() as f64);
+            info!(
+                "{code} x{speed}: asked {asked_rise:+.1} st, red {red_rise:+.1} st, after the early focus {after:+.1} st, \
+                 lengths {:.3} and {:.3} of the plain clause",
+                longer.0, longer.1
+            );
+            checks.check(asked_rise >= 1.0, || format!("{code} x{speed}: asked {asked_rise:+.1} st"));
+            checks.check(red_rise >= 1.0, || format!("{code} x{speed}: red {red_rise:+.1} st"));
+            checks.check(after <= -1.0, || format!("{code} x{speed}: after the focus {after:+.1} st"));
+            // The marked word is a little longer (XX05: its stressed
+            // syllable 223 ms against 195)
+            checks.check(longer.0 > 1.0 && longer.1 > 1.0, || format!("{code} x{speed}: lengths {longer:?}"));
+            checks.check(asked != red, || format!("{code} x{speed}: the two marks"));
+        }
+    }
+    checks.finish();
 }

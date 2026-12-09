@@ -56,8 +56,15 @@ LANGUAGES = OrderedDict([
     ("pl", "Polski"),
     # Latin American Spanish (es-419), one profile for every tag of Spanish
     ("es", "Español"),
+    # English is three languages, its reference accents: General American,
+    # Standard Southern British and General Australian (2026-12-08)
+    ("en_us", "English (United States)"),
+    ("en_gb", "English (United Kingdom)"),
+    ("en_au", "English (Australia)"),
 ])
 DEFAULT_LANGUAGE = "hr"
+# English where nothing says which: the engine's own choice
+DEFAULT_ENGLISH = "en_us"
 
 # Three-letter ISO codes a LangChangeCommand or a saved setting might carry
 _LANGUAGE_ALIASES = {
@@ -67,6 +74,7 @@ _LANGUAGE_ALIASES = {
     "slv": "sl",
     "pol": "pl",
     "spa": "es",
+    "eng": "en",
 }
 
 # Voice ids of earlier versions and the ids that replaced them. The DLL
@@ -226,13 +234,39 @@ def _default_voice():
     return DEFAULT_VOICE
 
 
-def _language_from_tag(tag):
-    """The Laprdus language ("hr", "sr", "bs", "sl", "pl") a language tag asks for,
-    or None when it is empty or one Laprdus does not speak.
+def _english_from_tag(tag, chosen_english=None):
+    """Which English ("en_us", "en_gb", "en_au") an English tag asks for.
+
+    The engine decides (laprdus_resolve_language): English with a region is
+    the accent of that region ("en_GB"), or the reference accent nearest to
+    it ("en_NZ" is Australian); English alone ("en") is `chosen_english`,
+    the English of the Language setting when that is an English, else the
+    accent of the region of Windows, else American.
+    """
+    code = None
+    try:
+        from . import _laprdus
+        code = _laprdus.resolve_language(str(tag).strip(), chosen_english, _laprdus.system_region())
+    except Exception:
+        # No library yet
+        code = None
+    language = (code or "").lower().replace("-", "_")
+    if language in LANGUAGES and language.startswith("en"):
+        return language
+    return chosen_english if chosen_english in LANGUAGES else DEFAULT_ENGLISH
+
+
+def _language_from_tag(tag, chosen_english=None):
+    """The Laprdus language ("hr", "sr", "bs", "sl", "pl", "es", "en_us",
+    "en_gb", "en_au") a language tag asks for, or None when it is empty or one
+    Laprdus does not speak.
 
     Accepts NVDA's forms ("hr", "hr_HR", "sr_Latn", "bs_BA", "sl_SI", "pl"),
     BCP 47 ones ("hr-HR", "sr-Latn-RS") and ISO 639-2 codes ("hrv", "srp",
     "bos", "slv", "pol").
+    English is the accent of its region, and without one what
+    _english_from_tag() says (`chosen_english`: the Language setting when it
+    is an English).
     """
     if not tag:
         return None
@@ -241,12 +275,21 @@ def _language_from_tag(tag):
     except Exception:
         return None
     primary = _LANGUAGE_ALIASES.get(primary, primary)
+    if primary == "en":
+        return _english_from_tag(tag, chosen_english)
     return primary if primary in LANGUAGES else None
+
+
+def _is_english(language):
+    """Whether a language of LANGUAGES is one of the English accents."""
+    return bool(language) and str(language).startswith("en")
 
 
 def _default_language():
     """Language of a new installation: NVDA's language when Laprdus speaks
-    it (Croatian, Serbian, Bosnian, Slovenian, Polish or Spanish), otherwise Croatian.
+    it (Croatian, Serbian, Bosnian, Slovenian, Polish, Spanish, or English in
+    the accent of the region of Windows' regional format, else American),
+    otherwise Croatian.
 
     NVDA saves the language the user picks, so this only applies until then.
     """
@@ -1340,7 +1383,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                 # The text so far keeps its language; what follows gets the
                 # new one. The voice does not change.
                 flush()
-                state["lang"] = _language_from_tag(item.lang)
+                state["lang"] = _language_from_tag(item.lang, self._chosenEnglish())
                 _debug_log("Language changed to %s (requested %s)" % (
                     state["lang"] or "setting (%s)" % self._language, item.lang))
 
@@ -2044,8 +2087,22 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         "hr", "sr", "bs", "sl" or "pl" (NVDA saves it as speech.laprdus.language)."""
         return self._language
 
+    def _chosenEnglish(self):
+        """The English of the Language setting, which English without a
+        region is spoken in ("en" in a LangChangeCommand), or None while the
+        setting is another language."""
+        language = getattr(self, "_language", None)
+        return language if _is_english(language) else None
+
+    def languageSpoken(self, tag=None):
+        """The language ("hr", "en_gb") the driver speaks the text after a
+        LangChangeCommand for `tag` in: the tag's, or the Language setting
+        for None and for a language Laprdus does not speak. The add-on's
+        speech filter asks (globalPlugins/laprdus/_speechFilter.py)."""
+        return _language_from_tag(tag, self._chosenEnglish()) or self._language
+
     def _set_language(self, value):
-        lang = _language_from_tag(value)
+        lang = _language_from_tag(value, self._chosenEnglish())
         if lang is None:
             log.warning("LaprdusTTS: unknown language %r, keeping %s" % (value, self._language))
             return
@@ -2343,7 +2400,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         try:
             import config
             section = config.conf["speech"][self.name]
-            savedLanguage = _language_from_tag(section["language"])
+            savedLanguage = _language_from_tag(section["language"], self._chosenEnglish())
             savedVoice = _normalize_voice_id(section["voice"])
         except Exception:
             return
@@ -2387,7 +2444,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             description = None
             if languageHandler is not None:
                 try:
-                    description = languageHandler.getLanguageDescription(code)
+                    # NVDA writes a region in capitals ("en_GB" for "en_gb")
+                    parts = code.split("_")
+                    locale = "_".join(parts[:1] + [part.upper() for part in parts[1:]])
+                    description = languageHandler.getLanguageDescription(locale)
                 except Exception:
                     description = None
             if not description:

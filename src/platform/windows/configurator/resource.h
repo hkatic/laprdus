@@ -253,5 +253,7 @@
 #define IDS_MID_LABEL               1275
 // Spanish in the lists of languages (2026-12-03)
 #define IDS_ACCENT_LANG_ES          1276
+// English in the lists of languages (2026-12-08)
+#define IDS_ACCENT_LANG_EN          1277
 
 #endif // LAPRDUS_CONFIG_RESOURCE_H

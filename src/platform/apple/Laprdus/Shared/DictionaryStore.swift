@@ -53,8 +53,10 @@ enum DictionaryType: String, CaseIterable, Identifiable {
     func fileName(for language: Language?) -> String {
         let name: String = fileName
         guard let language else { return name }
-        guard let dot = name.lastIndex(of: ".") else { return "\(name)_\(language.shortCode)" }
-        return "\(name[..<dot])_\(language.shortCode)\(name[dot...])"
+        // English's three accents share one set of files ("user_en.json")
+        let code = language.dictionaryCode
+        guard let dot = name.lastIndex(of: ".") else { return "\(name)_\(code)" }
+        return "\(name[..<dot])_\(code)\(name[dot...])"
     }
 }
 
@@ -73,10 +75,11 @@ final class DictionaryStore: @unchecked Sendable {
     }
 
     /// The languages a dictionary has a file for: every language (nil),
-    /// then each of the engine's languages.
+    /// then each of the engine's languages (English once: its three accents
+    /// share their files).
     static var languages: [Language?] {
         var result: [Language?] = [nil]
-        for language in Language.all {
+        for language in Language.dictionaries {
             result.append(language)
         }
         return result
@@ -112,7 +115,7 @@ final class DictionaryStore: @unchecked Sendable {
                     let comment = raw["comment"] as? String ?? ""
                     var language = raw["language"] as? String ?? ""
                     if language.isEmpty, let fileLanguage {
-                        language = fileLanguage.shortCode
+                        language = fileLanguage.dictionaryCode
                     }
                     var result: [DictionaryEntry] = []
                     if let word = raw["word"] as? String, !word.isEmpty {

@@ -322,11 +322,14 @@ impl Engine {
 
     /// Whether the voice in use does not speak the language spoken now.
     /// Recordings loaded without a voice id speak every language whose sounds
-    /// recordings have: not Spanish, whose phones are the formant voices'.
+    /// recordings have: not one with a realization of its own
+    /// (`Rules::realization()`), whose phones are the formant voices'.
     fn standing_in(&self) -> bool {
         match self.voice {
             Some(voice) => !voice.speaks(self.language),
-            None => matches!(self.backend, Backend::Recorded(_)) && self.language == Language::Spanish,
+            None => {
+                matches!(self.backend, Backend::Recorded(_)) && languages::rules(self.language).realization().is_some()
+            }
         }
     }
 
@@ -1017,7 +1020,7 @@ impl Engine {
         self.user_spelling.load_with(Kind::Spelling.user_file(), &mut read, SpellingDictionary::append);
         self.user_emoji.load_with(Kind::Emoji.user_file(), &mut read, EmojiDictionary::append);
         let mut accents = Vec::new();
-        for language in std::iter::once(None).chain(Language::ALL.map(Some)) {
+        for language in std::iter::once(None).chain(Language::DICTIONARIES.map(Some)) {
             let name = language_file(Kind::Accents.user_file(), language);
             if let Some(json) = read(&name) {
                 accents.push((name, json.trim_start_matches('\u{FEFF}').to_owned(), language));
@@ -1218,6 +1221,7 @@ mod tests {
             assert_eq!(Announcement::of(text, &croatian), None, "{text}");
         }
     }
+
     use crate::language::Language::{Croatian, Serbian, Slovenian};
 
     /// A configuration directory of one test with these files in it, read.
@@ -1455,7 +1459,8 @@ mod tests {
         let config = configuration("times", &[("user.json", USER)]);
         let before = config.modified_times();
         assert_eq!(before.len(), UserConfig::files().len());
-        assert_eq!(UserConfig::files().len(), 1 + 4 * (1 + Language::COUNT));
+        assert_eq!(UserConfig::files().len(), 1 + 4 * (1 + Language::DICTIONARIES.len()));
+        assert!(UserConfig::files().iter().any(|name| name == "accents_en.json"));
         std::fs::write(config.path("accents_sl.json").unwrap(), r#"{"entries": []}"#).unwrap();
         assert_ne!(config.modified_times(), before);
         std::fs::remove_file(config.path("accents_sl.json").unwrap()).unwrap();

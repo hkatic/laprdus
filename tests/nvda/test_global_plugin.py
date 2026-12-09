@@ -21,6 +21,10 @@ What is covered:
 - Slovenian, at every punctuation level: the periods between digits of
   dates, times, decimals, thousands and addresses are carried, no other;
 - Croatian: nothing is carried;
+- English: no date is spaced; at the level "none" the slashes of a date go
+  on as hyphens and the plus of a telephone number as the word, and what
+  NVDA's English table makes of the text is what tests/nvda/english_text.tsv
+  says reaches the engine;
 - automatic language switching: a Slovenian stretch inside Croatian text is
   carried; a stretch SAPI gives another vendor's voice is left alone;
 - applying the filter twice is applying it once;
@@ -53,7 +57,7 @@ _package = types.ModuleType("globalPlugins")
 _package.__path__ = [os.path.join(ADDON, "globalPlugins")]
 sys.modules["globalPlugins"] = _package
 import globalPlugins.laprdus as plugin  # noqa: E402
-from globalPlugins.laprdus import _dates, _speechFilter, _symbols  # noqa: E402
+from globalPlugins.laprdus import _dates, _english, _speechFilter, _symbols  # noqa: E402
 from speech.commands import IndexCommand, LangChangeCommand  # noqa: E402
 
 CARRIER = "\u2024"
@@ -85,6 +89,9 @@ OTHER_HR = S.VoiceInfo(r"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices\Tok
                        "Another Croatian voice", "hr_HR")
 OTHER_PL = S.VoiceInfo(r"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices\Tokens\OtherPolish",
                        "Another Polish voice", "pl_PL")
+# Laprdus's English voices (2026-12-08): three accents, three languages
+LAPRDUS_EN_GB = S.VoiceInfo(r"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices\Tokens\Laprdus_800_en_gb_zvonko",
+                            "Laprdus Michael - English (United Kingdom)", "en_GB")
 
 
 def settings(level=0, language="sl_SI", auto_language=True, auto_dialect=False):
@@ -220,7 +227,12 @@ def test_language_switching():
     check("without an English voice Laprdus speaks the English stretch: its date is spaced",
           out[1] == "18. 11. 2026 3.14")
     out = filtered(laprdus, english)
-    check("the Laprdus driver speaks the English stretch too", out[1] == "18. 11. 2026 3.14")
+    check("the Laprdus driver speaks the English stretch in English: its date is not spaced",
+          out[1] == "18-11-2026 3.14")
+    installed = Synth("sapi5", LAPRDUS_SL.id, [LAPRDUS_SL, LAPRDUS_EN_GB, OTHER_EN])
+    out = filtered(installed, english)
+    check("with a Laprdus voice of English installed the English stretch is Laprdus's, in English",
+          out[1] == "18-11-2026 3.14" and out[3] == "3%s14" % CARRIER)
     croatian = Synth("sapi5", LAPRDUS_SL.id, [LAPRDUS_SL, OTHER_HR])
     out = filtered(croatian, [LangChangeCommand("hr"), "18/11/2026"])
     check("a Croatian stretch goes to the Laprdus Croatian voice", out[1] == "18. 11. 2026")
@@ -228,6 +240,146 @@ def test_language_switching():
     for tag in ("pl", "pl_PL", "pol"):
         out = filtered(polish, [LangChangeCommand(tag), "18/11/2026"])
         check("a Polish stretch (%s) goes to the Laprdus Polish voice" % tag, out[1] == "18. 11. 2026")
+    live.terminate()
+
+
+class EnglishDriver(Synth):
+    """The add-on's driver as the filter sees it: its Language setting, and
+    which language it speaks a stretch in (languageSpoken() of the driver)."""
+
+    def __init__(self, language):
+        Synth.__init__(self, "laprdus", "zvonko")
+        self.language = language
+
+    def languageSpoken(self, tag=None):
+        primary = str(tag or "").lower().replace("-", "_").split("_")[0]
+        if primary == "en":
+            region = str(tag).lower().replace("-", "_").split("_")[1:]
+            return "en_" + region[0] if region else (self.language if self.language.startswith("en") else "en_us")
+        return primary if primary in ("hr", "sr", "bs", "sl") else self.language
+
+
+# What NVDA's English table (source/locale/en/symbols.dic of NVDA, read
+# 2026-12-08) does to the symbols of a date, a time, an amount and a telephone
+# number: (replacement, level, preserve), as characterProcessing applies them
+_NVDA_ENGLISH = {
+    "/": ("slash", 100, "never"),
+    "+": ("plus", 100, "never"),
+    "%": ("percent", 100, "never"),
+    "#": ("number", 100, "never"),
+    "-": ("dash", 200, "always"),
+    "(": ("left paren", 200, "always"),
+    ")": ("right paren", 200, "always"),
+    ":": ("colon", 200, "norep"),
+    "$": ("dollar", 300, "norep"),
+    "\u00a3": ("pound", 300, "norep"),
+    ",": ("comma", 300, "always"),
+}
+
+
+def nvda_english(text, level):
+    """`text` after NVDA's symbol processing with its English table at
+    `level`, for the symbols above; a period before a digit is the table's
+    decimal point, which is always kept. _regexpRepl() of NVDA's
+    characterProcessing.py: the replacement from the symbol's level up, the
+    symbol itself where it is preserved, else a space."""
+    out = []
+    for i, c in enumerate(text):
+        row = _NVDA_ENGLISH.get(c)
+        if c == "-" and i + 1 < len(text) and text[i + 1].isdigit() and (i == 0 or not text[i - 1].isalnum()):
+            # The table's "negative number"
+            out.append(" minus ")
+        elif row is None:
+            out.append(c)
+        else:
+            replacement, symbol_level, preserve = row
+            kept = preserve == "always" or (preserve == "norep" and level < symbol_level)
+            suffix = c if kept else " "
+            out.append(" %s%s" % (replacement, suffix) if level >= symbol_level else suffix)
+    return "".join(out)
+
+
+def english_vectors():
+    """The rows of english_text.tsv: level, the text as written, what reaches
+    the engine."""
+    rows = []
+    with open(os.path.join(HERE, "english_text.tsv"), encoding="utf-8") as f:
+        for line in f:
+            line = line.rstrip("\n")
+            if line and not line.startswith("#"):
+                level, written, reaches = line.split("\t")[:3]
+                rows.append((int(level), written, reaches))
+    return rows
+
+
+def test_english():
+    """English text keeps what its dates and telephone numbers need
+    (_english.py), and is never given the spaced dates of the other
+    languages."""
+    live = plugin.GlobalPlugin()
+    kept = _english.kept
+    for text, expected in (
+        ("03/04/2027", "03-04-2027"),
+        ("3/4/2027", "3-4-2027"),
+        ("on 03/04/2027 at 5pm", "on 03-04-2027 at 5pm"),
+        ("13/04/2027", "13-04-2027"),
+        ("+44 20 7946 0958", "plus 44 20 7946 0958"),
+        ("+1 (212) 555-0123", "plus 1 (212) 555-0123"),
+        ("+441632960123", "plus 441632960123"),
+        ("call +61 2 5550 1234 now", "call plus 61 2 5550 1234 now"),
+    ):
+        check("English, level none: %a goes on as %a, got %a" % (text, expected, kept(text)), kept(text) == expected)
+        check("English, level some: %a is NVDA's" % text, kept(text, 100) == text)
+        check("English: %a twice is once" % text, kept(kept(text)) == kept(text))
+    for text in (
+        # A year of two figures, and what is no date and no telephone number
+        "3/4/27", "1/2", "24/7", "50/50", "km/h", "1/2/2027/3", "A03/04/2027", "03/04/2027.5", "03/04/0027",
+        "+5", "+1234567", "2+2", "a+44 20 7946 0958", "++44 20 7946 0958",
+        # What NVDA's table keeps by itself
+        "2027-03-04", "03.04.2027", "10:30", "$5.99", "(212) 555-0123", "Hello.",
+    ):
+        check("English: %a is left alone, got %a" % (text, kept(text)), kept(text) == text)
+
+    # Through the filter: the driver with an English Language setting, and
+    # one that speaks Croatian and gets an English stretch
+    for level in (0, 100, 200, 300):
+        settings(level, "en_GB")
+        british = EnglishDriver("en_gb")
+        out = filtered(british, ["03/04/2027 and 18.11.2026"])
+        expected = "03-04-2027 and 18.11.2026" if level == 0 else "03/04/2027 and 18.11.2026"
+        check("level %d: the English driver's date is English's, and no period is carried" % level, out[0] == expected)
+    settings(0, "hr_HR")
+    croatian = EnglishDriver("hr")
+    out = filtered(croatian, ["18/11/2026", LangChangeCommand("en_US"), "11/18/2026", LangChangeCommand("hr"), "18/11/2026"])
+    check("an English stretch in Croatian text is English's, the Croatian text is spaced",
+          [out[0], out[2], out[4]] == ["18. 11. 2026", "11-18-2026", "18. 11. 2026"])
+    settings(0, "hr_HR", auto_language=False)
+    out = filtered(croatian, ["18/11/2026", LangChangeCommand("en_US"), "11/18/2026"])
+    check("without automatic language switching the driver speaks its own language", out[2] == "18. 11. 2026")
+    # NVDA's language is another one than the driver's (the voice's language is not trusted)
+    settings(0, "sl_SI", auto_language=False)
+    out = filtered(EnglishDriver("en_au"), ["03/04/2027 3.14"])
+    check("the driver speaks English while NVDA processes Slovenian: English's date, the period carried",
+          out[0] == "03-04-2027 3%s14" % CARRIER)
+    # SAPI5 with a Laprdus English voice
+    settings(0, "en_GB")
+    sapi = Synth("sapi5", LAPRDUS_EN_GB.id, [LAPRDUS_EN_GB, LAPRDUS_HR, OTHER_EN])
+    check("sapi5 with a Laprdus English voice: English's date", filtered(sapi, ["03/04/2027"]) == ["03-04-2027"])
+    out = filtered(sapi, [LangChangeCommand("hr"), "18/11/2026"])
+    check("sapi5, a Croatian stretch under a Laprdus English voice is spaced", out[1] == "18. 11. 2026")
+    other = Synth("sapi5", OTHER_EN.id, [LAPRDUS_EN_GB, OTHER_EN])
+    text = ["03/04/2027"]
+    check("sapi5 with another vendor's English voice is left alone", filtered(other, text) is text)
+
+    # What reaches the engine: the filter, then NVDA's English table
+    british = EnglishDriver("en_gb")
+    rows = english_vectors()
+    check("english_text.tsv has its rows", len(rows) >= 40)
+    for level, written, reaches in rows:
+        settings(level, "en_GB")
+        out = nvda_english(filtered(british, [written])[0], level)
+        out = " ".join(out.split())
+        check("level %d: %a reaches the engine as %a, got %a" % (level, written, reaches, out), out == reaches)
     live.terminate()
 
 
@@ -637,6 +789,7 @@ if __name__ == "__main__":
     test_slovenian()
     test_croatian()
     test_spanish()
+    test_english()
     test_language_switching()
     test_idempotent()
     test_dates()

@@ -8,7 +8,7 @@
 //! `Rules::realization()` and sets `Utterance::realized_by`. The builder asks
 //! it at each stage, and nothing of the other languages' path runs.
 
-use super::phones::Ph;
+use super::phones::{NoiseSpec, Ph};
 use crate::prosody::Utterance;
 use crate::prosody::intonation::Syllable;
 
@@ -24,7 +24,7 @@ pub enum Part {
 }
 
 /// One acoustic segment as the realization describes it. Levels are those of
-/// `Frame`; frequencies come from the phone's row.
+/// `Frame`; frequencies come from the phone's row, unless `f` gives them.
 #[derive(Clone, Copy, Debug)]
 pub struct Sound {
     pub ph: Ph,
@@ -53,6 +53,19 @@ pub struct Sound {
     pub b1: Option<f32>,
     /// The voicing left at the end of the segment, as a share of `av`.
     pub av_end: f32,
+    /// F1 to F3 of the segment where they are not those of the phone's row:
+    /// a language whose accents say one phone differently (the English
+    /// vowels), and the parts of a diphthong.
+    pub f: Option<[f32; 3]>,
+    /// An antiresonance of the tract while the segment lasts, and the
+    /// resonance that comes with it: the frequency and bandwidth of each
+    /// (Hz). The closed mouth of a nasal is a side branch that takes the
+    /// sound out near one frequency and adds a pole beside it, and where
+    /// the two lie tells the nasals apart.
+    pub zero: Option<[f32; 4]>,
+    /// The spectrum of the segment's noise where it is not the phone's own
+    /// (with `noise`): a burst that changes with the vowel after it.
+    pub spectrum: Option<NoiseSpec>,
 }
 
 impl Sound {
@@ -74,6 +87,9 @@ impl Sound {
             noise: false,
             b1: None,
             av_end: 1.0,
+            f: None,
+            zero: None,
+            spectrum: None,
         }
     }
 }

@@ -305,7 +305,8 @@ private fun DictionaryLanguageSelector(
     DictionaryDropdown(
         label = stringResource(R.string.dict_language_label),
         selectLabel = stringResource(R.string.cd_dict_language_dropdown_desc),
-        options = (listOf<String?>(null) + Language.ALL).map { it to accentLanguageName(it.orEmpty()) },
+        // English once: its three accents share their dictionary files
+        options = (listOf<String?>(null) + Language.DICTIONARIES).map { it to accentLanguageName(it.orEmpty()) },
         selected = selectedLanguage,
         onSelected = onLanguageSelected,
         modifier = modifier
@@ -431,6 +432,11 @@ internal fun accentLanguageName(code: String): String = when (code) {
     "sl" -> stringResource(R.string.language_slovenian)
     "pl" -> stringResource(R.string.language_polish)
     "es" -> stringResource(R.string.language_spanish)
+    // English in its three accents, and an entry written by hand for one
+    Language.ENGLISH_DICTIONARIES -> stringResource(R.string.language_english)
+    Language.ENGLISH_US -> stringResource(R.string.language_english_us)
+    Language.ENGLISH_GB -> stringResource(R.string.language_english_gb)
+    Language.ENGLISH_AU -> stringResource(R.string.language_english_au)
     "" -> stringResource(R.string.dict_accent_language_all)
     else -> code
 }

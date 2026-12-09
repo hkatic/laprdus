@@ -19,6 +19,11 @@
     <string name="language_slovenian">Słoweński</string>
     <string name="language_polish">Polski</string>
     <string name="language_spanish">Hiszpański</string>
+    <!-- English is three languages, its accents; the dictionaries are one set for the three -->
+    <string name="language_english">Angielski</string>
+    <string name="language_english_us">Angielski (Stany Zjednoczone)</string>
+    <string name="language_english_gb">Angielski (Wielka Brytania)</string>
+    <string name="language_english_au">Angielski (Australia)</string>
 
     <!-- Voice attributes -->
     <string name="gender_male">Męski</string>

@@ -65,12 +65,13 @@ impl Kind {
 
 /// The name of a file of one language, next to the file for every language
 /// it belongs to: `user.json` and Slovenian give `user_sl.json`; `None`, the
-/// name itself.
+/// name itself. The three English accents share one file, `user_en.json`
+/// ([`Language::dictionary_code`]).
 pub fn language_file(name: &str, language: Option<Language>) -> String {
     match (language, name.rsplit_once('.')) {
         (None, _) => name.to_owned(),
-        (Some(language), Some((stem, extension))) => format!("{stem}_{}.{extension}", language.short_code()),
-        (Some(language), None) => format!("{name}_{}", language.short_code()),
+        (Some(language), Some((stem, extension))) => format!("{stem}_{}.{extension}", language.dictionary_code()),
+        (Some(language), None) => format!("{name}_{}", language.dictionary_code()),
     }
 }
 
@@ -126,6 +127,7 @@ impl<D: Default> Layered<D> {
         let loaded = read(name).is_some_and(|json| load(&mut self.global, &json));
         for language in Language::ALL {
             if let Some(json) = read(&language_file(name, Some(language))) {
+                let json = for_language(json, language);
                 let mut dictionary = D::default();
                 if load(&mut dictionary, &json) {
                     self.languages.insert(language, dictionary);
@@ -142,6 +144,24 @@ impl<D: Default> Layered<D> {
         let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
         self.load_with(&name, &mut |name| read(&directory.join(name)), load)
     }
+}
+
+/// A language file's content without the entries that name other languages
+/// (`"languages": ["en-GB", "en-AU"]`): the three English accents share
+/// their files (`emoji_en.json`), and an emoji is an *eggplant* in one and an
+/// *aubergine* in the others. A file in which no entry names a language, as
+/// every file of a language with one accent, is returned as it is.
+fn for_language(json: String, language: Language) -> String {
+    if !json.contains("\"languages\"") {
+        return json;
+    }
+    let Ok(Value::Object(mut file)) = serde_json::from_str::<Value>(&json) else { return json };
+    let Some(Value::Array(entries)) = file.get_mut("entries") else { return json };
+    entries.retain(|entry| match entry.get("languages").and_then(Value::as_array) {
+        Some(tags) => tags.iter().filter_map(Value::as_str).flat_map(Language::tagged).any(|named| named == language),
+        None => true,
+    });
+    Value::Object(file).to_string()
 }
 
 /// The entry objects of a dictionary file; empty when it cannot be parsed.
@@ -169,4 +189,30 @@ fn pairs<'a>(entries: &'a [Value], from: &'a [&str], to: &'a [&str]) -> impl Ite
 pub(crate) fn read(path: &Path) -> Option<String> {
     let text = std::fs::read_to_string(path).ok()?;
     Some(text.strip_prefix('\u{FEFF}').map(str::to_owned).unwrap_or(text))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_language_file_may_hold_entries_for_single_accents() {
+        let file = r#"{"entries": [
+            {"emoji": "A", "text": "all"},
+            {"emoji": "B", "text": "american", "languages": ["en-US"]},
+            {"emoji": "B", "text": "other", "languages": ["en-GB", "en-AU"]},
+            {"emoji": "C", "text": "english", "languages": ["en"]},
+            {"emoji": "D", "text": "nobody", "languages": ["xx"]}]}"#;
+        let texts = |language: Language| -> Vec<String> {
+            let kept = entries(&for_language(file.to_owned(), language));
+            kept.iter().map(|entry| entry["text"].as_str().unwrap_or_default().to_owned()).collect()
+        };
+        assert_eq!(texts(Language::EnglishUs), ["all", "american", "english"]);
+        assert_eq!(texts(Language::EnglishGb), ["all", "other", "english"]);
+        assert_eq!(texts(Language::EnglishAu), ["all", "other", "english"]);
+        assert_eq!(texts(Language::Slovenian), ["all"]);
+        // A file that names no language is the text it was
+        let plain = r#"{ "entries": [ { "emoji": "A", "text": "all" } ] }"#;
+        assert_eq!(for_language(plain.to_owned(), Language::EnglishGb), plain);
+    }
 }

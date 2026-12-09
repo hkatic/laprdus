@@ -177,7 +177,7 @@ class LaprdusTTSServiceInstrumentedTest {
             // Tags are accepted; unknown languages are refused and change nothing
             assertTrue(tts.setLanguage("bs-BA"))
             assertEquals("bs", tts.spokenLanguage)
-            assertFalse(tts.setLanguage("en"))
+            assertFalse(tts.setLanguage("de"))
             assertEquals("bs", tts.spokenLanguage)
             assertTrue(tts.setLanguage("pl-PL"))
             assertEquals("pl", tts.spokenLanguage)

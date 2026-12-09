@@ -34,7 +34,7 @@ struct DictionaryListView: View {
                 .accessibilityHint(Text("Select dictionary type"))
                 Picker("Language", selection: $selectedLanguage) {
                     Text("All languages").tag("")
-                    ForEach(Language.all) { language in
+                    ForEach(Language.dictionaries) { language in
                         Text(language.localizedName).tag(language.shortCode)
                     }
                 }
@@ -177,7 +177,7 @@ struct DictionaryListView: View {
     /// The language of the dictionary file, nil for the file for every
     /// language.
     private var fileLanguage: Language? {
-        selectedLanguage.isEmpty ? nil : Language.language(matching: selectedLanguage)
+        selectedLanguage.isEmpty ? nil : Language.dictionary(matching: selectedLanguage)
     }
 
     // MARK: Store operations
@@ -254,6 +254,11 @@ func accentLanguageName(_ code: String) -> String {
     case "sl": return String(localized: "Slovenian")
     case "pl": return String(localized: "Polish")
     case "es": return String(localized: "Spanish")
+    // English in its three accents, and an entry written by hand for one
+    case "en": return String(localized: "English")
+    case "en_us": return String(localized: "English (United States)")
+    case "en_gb": return String(localized: "English (United Kingdom)")
+    case "en_au": return String(localized: "English (Australia)")
     case "": return String(localized: "All languages")
     default: return code
     }

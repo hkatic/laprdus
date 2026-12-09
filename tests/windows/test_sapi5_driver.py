@@ -209,16 +209,18 @@ class Site(COMObject):
 
 def fragments(*parts):
     """A fragment list from (action, text or milliseconds, pitch[, rate[,
-    volume]]) tuples: the XML's pitch, rate and volume adjustments, which
-    are 0, 0 and 100 (per cent) when SAPI's XML sets none."""
+    volume[, emphasis]]]) tuples: the XML's pitch, rate and volume
+    adjustments and its emphasis, which are 0, 0, 100 (per cent) and 0 when
+    SAPI's XML sets none."""
     frags = [SPVTEXTFRAG() for _ in parts]
     for index, (frag, part) in enumerate(zip(frags, parts)):
         action, value, pitch = part[:3]
-        rate, volume = (tuple(part[3:]) + (0, 100)[len(part) - 3:])[:2]
+        rate, volume, emphasis = (tuple(part[3:]) + (0, 100, 0)[len(part) - 3:])[:3]
         frag.State.eAction = action
         frag.State.PitchAdj.MiddleAdj = pitch
         frag.State.RateAdj = rate
         frag.State.Volume = volume
+        frag.State.EmphAdj = emphasis
         if action == SPVA_SILENCE:
             frag.State.SilenceMSecs = value
         else:
@@ -453,6 +455,27 @@ def main():
             check(f"a token of language {language} speaks {language}",
                   speak(engine, Site(), (SPVA_SPEAK, sample, 0)) == reference.render(language, sample))
         check("the languages differ", reference.render("hr", "2000") != reference.render("sr", "2000"))
+
+        # English: each accent is a language of its own, and what SAPI's XML
+        # emphasizes (<emph>, the fragment's EmphAdj) carries the main accent
+        # of its sentence: the driver writes the engine's focus mark (U+FDD3)
+        # before those words. The other languages have no such accent and get
+        # no mark.
+        mark = "\ufdd3"
+        for language in ("en_us", "en_gb", "en_au"):
+            engine, token = engine_for(language)
+            plain = speak(engine, Site(), (SPVA_SPEAK, "I asked for the red one.", 0))
+            check(f"a token of language {language} speaks it", plain == reference.render(language, "I asked for the red one."))
+            emphasized = speak(engine, Site(), (SPVA_SPEAK, "I asked for the ", 0), (SPVA_SPEAK, "red", 0, 0, 100, 1),
+                               (SPVA_SPEAK, " one.", 0))
+            check(f"{language}: an emphasized word carries the main accent",
+                  emphasized == reference.render(language, f"I asked for the {mark}red one.") and emphasized != plain)
+        check("the three accents differ",
+              len({reference.render(language, "I can't dance in the bath.") for language in ("en_us", "en_gb", "en_au")}) == 3)
+        engine, token = engine_for("hr")
+        check("emphasis changes nothing in a language without that accent",
+              speak(engine, Site(), (SPVA_SPEAK, "Tražio sam ", 0), (SPVA_SPEAK, "crveni", 0, 0, 100, 1), (SPVA_SPEAK, ".", 0))
+              == reference.render("hr", "Tražio sam crveni."))
 
         # One token per voice and language since 2026-12-01: the token's
         # VoiceId is the voice (Stojan in Croatian is Krešimir), and

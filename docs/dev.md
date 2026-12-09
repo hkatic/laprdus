@@ -364,6 +364,13 @@ in `src/common/language.rs`; `Language::parse()` parses tags and names):
 | 1 | sr-RS | sr | 0x081A | Serbian | Srpski |
 | 2 | bs-BA | bs | 0x141A | Bosnian | Bosanski |
 | 3 | sl-SI | sl | 0x0424 | Slovenian | Slovenščina |
+| 4 | pl-PL | pl | 0x0415 | Polish | Polski |
+| 5 | es-419 | es | 0x580A | Spanish | Español |
+| 6 | en-US | en_us | 0x0409 | English (United States) | English (United States) |
+| 7 | en-GB | en_gb | 0x0809 | English (United Kingdom) | English (United Kingdom) |
+| 8 | en-AU | en_au | 0x0C09 | English (Australia) | English (Australia) |
+
+The three Englishes share one set of dictionary files (`Language::dictionary_code()` "en"), and "en" alone is resolved to one of them (`Language::resolve()`, C API `laprdus_resolve_language()`).
 
 ### 2.6 Dictionary System (`src/common/dictionary/`)
 
@@ -371,7 +378,7 @@ Three dictionary types for text transformation, plus the user's accent
 lexicon. The sources are per language: `data/hr/dictionary.json`,
 `spelling.json` and `emoji.json` are the dictionaries for every language,
 and a language's own `data/<code>/dictionary.json`, `spelling.json` and
-`emoji.json` (today `data/sl/emoji.json` and `data/es/emoji.json`) are used while it is spoken.
+`emoji.json` (today `data/sl/emoji.json`, `data/pl/emoji.json`, `data/es/emoji.json` and `data/en/emoji.json`, the last for the three Englishes) are used while it is spoken.
 `cargo xtask data` stages them in `data/dictionary/` under the names the
 platforms ship (`internal.json`, `spelling.json`, `emoji.json`, and
 `internal_<code>.json`, `spelling_<code>.json`, `emoji_<code>.json`), which
@@ -783,7 +790,8 @@ One voice token for every voice in every language it speaks (since
 voice before that), named "Laprdus <name> - <language>": "Laprdus Zvonko -
 Croatian", "Laprdus Krešimir - Croatian", "Laprdus Boštjan - Slovenian",
 "Laprdus Đedo - Serbian"; 17 in Croatian, Serbian and Bosnian, 13 in
-Slovenian and in Polish, 3 in Spanish, 80 in all. `DllRegisterServer` writes them (`src/tokens.rs`),
+Slovenian and in Polish, 3 in Spanish and in each English ("Laprdus Michael - English
+(United Kingdom)"), 89 in all. `DllRegisterServer` writes them (`src/tokens.rs`),
 in the registry view of its own architecture, after removing every other
 token of the class; `DllUnregisterServer` removes them; the installer
 registers both libraries (`regserver`). A token's key is
@@ -882,7 +890,7 @@ service sets a request's rate and pitch and synthesizes.
 - Implements `TextToSpeechService`
 - Hilt dependency injection
 - Jetpack Compose settings UI
-- Offers every voice for each locale it speaks: 80 system voices named `<id>-<lang>` (`zvonko-sr`; the recorded voices have no `-sl`, `-pl` or `-es`). The requested locale sets the engine language (`Engine::set_language()` through the JNI library), the voice stays the one configured in the app (Zvonko speaks for it in a language it does not speak), and the default voice is `zvonko`. The settings screen lists the voices of the language spoken under their names in it (`VoiceInfo.names`). The app has a Language setting for its in-app playback; "Force language" means: ignore the requested language and speak the one chosen in Laprdus settings
+- Offers every voice for each locale it speaks: 89 system voices named `<id>-<lang>` (`zvonko-sr`, `stojan-en_gb`; the recorded voices have no `-sl`, `-pl`, `-es` or English ones, the singing presets no `-es` or English ones). The requested locale sets the engine language (`Engine::set_language()` through the JNI library), the voice stays the one configured in the app (Zvonko speaks for it in a language it does not speak), and the default voice is `zvonko`. The settings screen lists the voices of the language spoken under their names in it (`VoiceInfo.names`). The app has a Language setting for its in-app playback; "Force language" means: ignore the requested language and speak the one chosen in Laprdus settings
 
 **Build Requirements:**
 - The Rust toolchain with the four Android targets, cargo-ndk and the NDK (the linker); Gradle's `buildNativeLibrary` task runs `cargo ndk ... build --release -p laprdus-android`, so the library is optimized in debug builds of the app too

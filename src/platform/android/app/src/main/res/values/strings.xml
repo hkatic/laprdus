@@ -24,6 +24,11 @@
     <string name="language_slovenian">Slovenian</string>
     <string name="language_polish">Polish</string>
     <string name="language_spanish">Spanish</string>
+    <!-- English is three languages, its accents; the dictionaries are one set for the three -->
+    <string name="language_english">English</string>
+    <string name="language_english_us">English (United States)</string>
+    <string name="language_english_gb">English (United Kingdom)</string>
+    <string name="language_english_au">English (Australia)</string>
 
     <!-- Voice attributes -->
     <string name="gender_male">Male</string>
@@ -235,6 +240,7 @@
     <string name="preview_sample_text_sl" translatable="false">Dober dan. Sem Laprdus, rojen sem bil leta 2026 in veseli me, da se lahko spoznava! 😁\nKako si? ❤\n</string>
     <string name="preview_sample_text_pl" translatable="false">Dzień dobry. Jestem Laprdus, urodziłem się w 2026 roku i miło mi, że możemy się poznać! 😁\nJak się masz? ❤\n</string>
     <string name="preview_sample_text_es" translatable="false">¡Buenos días! Soy Laprdus, nací en 2026 y me alegra que podamos conocernos. 😁\n¿Cómo estás? ❤\n</string>
+    <string name="preview_sample_text_en" translatable="false">Hello. I am Laprdus, I was born in 2026, and I am glad we can meet! 😁\nHow are you? ❤\n</string>
 
     <!-- Short samples returned to system TTS settings ("Listen to an example"). -->
     <string name="tts_sample_text_hr" translatable="false">Ovo je primjer govora na hrvatskom jeziku.</string>
@@ -243,4 +249,5 @@
     <string name="tts_sample_text_sl" translatable="false">To je primer govora v slovenskem jeziku.</string>
     <string name="tts_sample_text_pl" translatable="false">To jest przykład mowy w języku polskim.</string>
     <string name="tts_sample_text_es" translatable="false">Este es un ejemplo de habla en español.</string>
+    <string name="tts_sample_text_en" translatable="false">This is an example of speech in English.</string>
 </resources>

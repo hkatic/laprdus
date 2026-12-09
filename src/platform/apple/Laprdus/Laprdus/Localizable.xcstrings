@@ -1119,6 +1119,94 @@
         }
       }
     },
+    "English" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engleski"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engleski"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angleščina"
+          }
+        }
+      }
+    },
+    "English (Australia)" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engleski (Australija)"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engleski (Australija)"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angleščina (Avstralija)"
+          }
+        }
+      }
+    },
+    "English (United Kingdom)" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engleski (Ujedinjeno Kraljevstvo)"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engleski (Ujedinjeno Kraljevstvo)"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angleščina (Združeno kraljestvo)"
+          }
+        }
+      }
+    },
+    "English (United States)" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engleski (Sjedinjene Američke Države)"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engleski (Sjedinjene Države)"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angleščina (Združene države Amerike)"
+          }
+        }
+      }
+    },
     "Enter text you want to hear…" : {
       "localizations" : {
         "hr" : {

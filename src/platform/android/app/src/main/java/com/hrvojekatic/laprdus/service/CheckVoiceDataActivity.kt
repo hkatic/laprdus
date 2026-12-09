@@ -27,7 +27,9 @@ class CheckVoiceDataActivity : Activity() {
         val returnData = Intent().apply {
             putStringArrayListExtra(
                 TextToSpeech.Engine.EXTRA_AVAILABLE_VOICES,
-                arrayListOf("hrv-HRV", "srp-SRB", "bos-BIH", "slv-SVN", "pol-POL", "spa-419")
+                arrayListOf(
+                    "hrv-HRV", "srp-SRB", "bos-BIH", "slv-SVN", "pol-POL", "spa-419", "eng-USA", "eng-GBR", "eng-AUS",
+                )
             )
             putStringArrayListExtra(
                 TextToSpeech.Engine.EXTRA_UNAVAILABLE_VOICES,

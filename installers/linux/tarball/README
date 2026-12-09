@@ -1,8 +1,9 @@
-LaprdusTTS - Croatian/Serbian/Bosnian/Slovenian/Polish/Spanish Text-to-Speech Engine
-====================================================================================
+LaprdusTTS - Croatian/Serbian/Bosnian/Slovenian/Polish/Spanish/English Text-to-Speech Engine
+============================================================================================
 
 This package contains LaprdusTTS, a text-to-speech engine for Croatian,
-Serbian, Bosnian, Slovenian, Polish and Latin American Spanish.
+Serbian, Bosnian, Slovenian, Polish, Latin American Spanish and English
+(American, British and Australian).
 
 Installation
 ------------
@@ -27,6 +28,7 @@ Command-line:
   laprdus -L sl "Dober dan, kako ste?"
   laprdus -L pl "Dzień dobry, jak się masz?"
   laprdus -L es "Buenos días, ¿cómo está?"
+  laprdus -L en-GB "Good morning, how are you?"
   laprdus -i document.txt -o speech.wav
   laprdus --bass 60 --mid 45 --treble 40 "Dobar dan!"
                                   (bass, midrange and treble 0-100,
@@ -41,18 +43,21 @@ Speech Dispatcher (for Orca):
 Voices
 ------
 
-Choose the language with -L hr|sr|bs|sl|pl|es (without -L a voice speaks
-its native language). The formant voices speak every language under a
-name of each; the recorded voices speak Croatian, Serbian and Bosnian,
-and Zvonko speaks Slovenian, Polish and Spanish for them. Zvonko is the
-default voice. laprdus -l lists them all.
+Choose the language with -L hr|sr|bs|sl|pl|es|en-US|en-GB|en-AU (without -L
+a voice speaks its native language). The formant voices speak every
+language under a name of each; the recorded voices speak Croatian, Serbian
+and Bosnian, and Zvonko speaks Slovenian, Polish, Spanish and English for
+them. Zvonko is the default voice. laprdus -l lists them all.
 
   zvonko   - Zvonko (hr), Milorad (sr), Senad (bs), Boštjan (sl),
-             Janusz (pl), Mateo (es); formant synthesis, the default voice
+             Janusz (pl), Mateo (es), Michael (en-US, en-GB, en-AU);
+             formant synthesis, the default voice
   stojan   - Krešimir (hr), Stojan (sr), Enes (bs), Matjaž (sl),
-             Franciszek (pl), Gabriel (es); formant synthesis
+             Franciszek (pl), Gabriel (es), John (en-US, en-GB, en-AU);
+             formant synthesis
   mirsad   - Ante (hr), Aleksandar (sr), Mirsad (bs), Jernej (sl),
-             Piotr (pl), Rafael (es); formant synthesis
+             Piotr (pl), Rafael (es), Chris (en-US, en-GB, en-AU);
+             formant synthesis
   josip    - Josip (hr, sr, bs); recorded
   detence  - Detence (hr, sr, bs); recorded, child
   baba     - Baba (hr, sr, bs); recorded, female senior
@@ -60,7 +65,14 @@ default voice. laprdus -l lists them all.
   orguljas, dalmacija_klapa, lika_velebit, becarac, trubac, harmonikas,
   solunac, sevdalija, sazlija, sarajevo_bembasa
            - ten singing voices of the formant voices, every language
-             but Spanish
+             but Spanish and English
+
+English is three languages, its accents: -L en-US (General American),
+-L en-GB (Standard Southern British) and -L en-AU (General Australian).
+Only the formant voices speak them, as Michael (zvonko), John (stojan) and
+Chris (mirsad). -L en alone is the English of "english" under "voice" in
+settings.json, else the accent of the system's region when that is US, GB
+or AU, else American.
 
 User settings and dictionaries
 ------------------------------

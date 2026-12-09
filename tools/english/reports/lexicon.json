@@ -1,0 +1,170 @@
+{
+ "counts": {
+  "... of them with a guessed set": 83159,
+  "American dictionary only": 109883,
+  "American dictionary only, British ending derived": 355,
+  "American form from CMUdict's later form, which a second source has": 241,
+  "British dictionary only": 467,
+  "a form for each accent": 1499,
+  "derived forms Wiktionary has, American": 63,
+  "derived forms Wiktionary has, Australian": 2728,
+  "derived forms Wiktionary has, British": 5934,
+  "entries": 126711,
+  "forms Wiktionary confirms, American": 13220,
+  "forms Wiktionary confirms, Australian": 3,
+  "forms Wiktionary confirms, British": 6527,
+  "forms given the main stress their source lacks": 88,
+  "forms of one accent by hand (accents.tsv)": 30,
+  "forms with several main stresses, one kept by Britfone": 42,
+  "forms with several main stresses, one kept by Wiktionary": 95,
+  "forms with several main stresses, one kept by the last": 992,
+  "heteronyms": 107,
+  "kind: headword": 97319,
+  "kind: inflected form": 28077,
+  "kind: spelling variant": 1315,
+  "one form but for its weak vowels or the vowel of sure, both dictionaries": 1551,
+  "one form, both dictionaries": 11638,
+  "sets taken from Wiktionary, American": 1,
+  "sets taken from Wiktionary, Australian": 28,
+  "sets taken from Wiktionary, British": 175,
+  "spelling variants (VarCon)": 1315,
+  "standing C, American": 7465,
+  "standing C, British": 7383,
+  "standing D, American": 404,
+  "standing D, Australian": 123948,
+  "standing D, British": 105404,
+  "standing S, American": 105622,
+  "standing S, Australian": 2759,
+  "standing S, British": 7397,
+  "standing V, American": 13220,
+  "standing V, Australian": 4,
+  "standing V, British": 6527,
+  "table bytes": 2147008,
+  "weak forms left out for the word's full form": 4
+ },
+ "pairs outside the correspondences": {
+  "stress": 315,
+  "AH:ʊ": 115,
+  "AE:ə": 60,
+  "EH:ə": 57,
+  "AH:-": 44,
+  "-:ə": 38,
+  "AA:æ": 38,
+  "IY:-": 35,
+  "-:j": 32,
+  "EH:ɪ": 32,
+  "AA:ə": 31,
+  "W:-": 30,
+  "OW:ə": 27,
+  "S:z": 24,
+  "ER:ɪə": 23,
+  "AO:ə": 23,
+  "IY:ɪ": 22,
+  "AH:ɒ": 21,
+  "AH:aɪ": 20,
+  "Y:-": 20,
+  "JH:d": 18,
+  "AH:ʊə": 17,
+  "OW:ɒ": 17,
+  "AA:ɔː": 15,
+  "AH:ɪə": 14,
+  "ER:-": 13,
+  "UW:ʊə": 13,
+  "HH:-": 12,
+  "IH:iː": 11,
+  "AH:æ": 10,
+  "UH:uː": 10,
+  "IH:aɪ": 10,
+  "ER:ʊ": 9,
+  "AH:eɪ": 9,
+  "UW:ʊ": 9,
+  "AA:əʊ": 9,
+  "ER:aɪ": 9,
+  "EY:ə": 8,
+  "AH:ɛ": 8,
+  "EH:-": 7,
+  "AY:ɪ": 7,
+  "ER:ə": 7,
+  "EH:iː": 7,
+  "Z:s": 6,
+  "CH:ʃ": 6,
+  "AE:eɪ": 6,
+  "TH:ð": 6,
+  "-:h": 6,
+  "IY:eɪ": 5,
+  "-:t": 5,
+  "ER:ɑː": 5,
+  "UH:ə": 5,
+  "IY:ɪə": 5,
+  "UW:-": 5,
+  "D:-": 4,
+  "-:ɹ": 4,
+  "ZH:z": 4,
+  "EY:iː": 4,
+  "ER:ɒ": 4,
+  "N:ŋ": 4
+ },
+ "guessed sets on words both dictionaries have": {
+  "3": {
+   "right": 482,
+   "wrong": 0
+  },
+  "7": {
+   "right": 141,
+   "wrong": 0
+  },
+  "8": {
+   "right": 184,
+   "wrong": 12
+  },
+  "A": {
+   "right": 450,
+   "wrong": 6
+  },
+  "B": {
+   "right": 99,
+   "wrong": 95
+  },
+  "C": {
+   "right": 137,
+   "wrong": 60
+  },
+  "E": {
+   "right": 2089,
+   "wrong": 2
+  },
+  "I": {
+   "right": 4639,
+   "wrong": 8
+  },
+  "O": {
+   "right": 712,
+   "wrong": 2
+  },
+  "Q": {
+   "right": 1030,
+   "wrong": 12
+  },
+  "V": {
+   "right": 921,
+   "wrong": 11
+  },
+  "a": {
+   "right": 1665,
+   "wrong": 48
+  }
+ },
+ "BATH words": 214,
+ "heteronym uses the dictionaries have no form for": [
+  "consort n",
+  "entrance v",
+  "absent v",
+  "august j",
+  "designate n",
+  "designate j",
+  "initiate n",
+  "initiate j",
+  "house v",
+  "sewer m"
+ ]
+}

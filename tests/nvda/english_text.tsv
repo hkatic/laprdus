@@ -1,0 +1,64 @@
+# English text on its way through NVDA to the engine.
+#
+# NVDA processes the symbols of a text by its English table before any
+# synthesizer gets it (source/locale/en/symbols.dic and _regexpRepl() of
+# source/characterProcessing.py in NVDA's repository, read 2026-12-08); the
+# add-on's speech filter runs before that (globalPlugins/laprdus/_english.py).
+#
+# Columns: NVDA's punctuation level (0 none, 100 some, 200 most, 300 all), the
+# text as written, the text that reaches the engine, and "same" where the
+# engine must read that text exactly as it reads the written one, "differs"
+# where NVDA has named or dropped a symbol, as it does for every synthesizer.
+#
+# tests/nvda/test_global_plugin.py checks the third column (the filter, then
+# a model of NVDA's table); src/common/languages/en/reading/tests.rs checks
+# the fourth in the three locales.
+0	03/04/2027	03-04-2027	same
+0	3/4/2027	3-4-2027	same
+0	13/04/2027	13-04-2027	differs
+0	on 03/04/2027 at 5pm	on 03-04-2027 at 5pm	same
+0	3/4/27	3 4 27	differs
+0	2027-03-04	2027-03-04	same
+0	03.04.2027	03.04.2027	same
+0	March 4, 2027	March 4, 2027	same
+0	4 March 2027	4 March 2027	same
+0	10:30 am	10:30 am	same
+0	14:00	14:00	same
+0	$5.99	$5.99	same
+0	£3.50	£3.50	same
+0	1,234,567	1,234,567	same
+0	3.14	3.14	same
+0	-5	minus 5	same
+0	+44 20 7946 0958	plus 44 20 7946 0958	same
+0	+1 (212) 555-0123	plus 1 (212) 555-0123	same
+0	+61 2 5550 1234	plus 61 2 5550 1234	same
+0	+441632960123	plus 441632960123	same
+0	(212) 555-0123	(212) 555-0123	same
+0	212-555-0123	212-555-0123	same
+0	020 7946 0958	020 7946 0958	same
+0	(02) 5550 1234	(02) 5550 1234	same
+0	1/2	1 2	differs
+0	50%	50	differs
+0	#1234	1234	differs
+100	03/04/2027	03 slash 04 slash 2027	differs
+100	2027-03-04	2027-03-04	same
+100	03.04.2027	03.04.2027	same
+100	10:30 am	10:30 am	same
+100	$5.99	$5.99	same
+100	-5	minus 5	same
+100	+44 20 7946 0958	plus 44 20 7946 0958	same
+100	+1 (212) 555-0123	plus 1 (212) 555-0123	same
+100	(212) 555-0123	(212) 555-0123	same
+100	212-555-0123	212-555-0123	same
+100	1/2	1 slash 2	differs
+100	50%	50 percent	differs
+100	#1234	number 1234	differs
+200	03/04/2027	03 slash 04 slash 2027	differs
+200	2027-03-04	2027 dash-03 dash-04	differs
+200	10:30 am	10 colon 30 am	differs
+200	(212) 555-0123	left paren(212 right paren) 555 dash-0123	differs
+200	$5.99	$5.99	same
+200	+44 20 7946 0958	plus 44 20 7946 0958	same
+300	$5.99	dollar 5.99	differs
+300	1,234,567	1 comma,234 comma,567	differs
+300	+44 20 7946 0958	plus 44 20 7946 0958	same

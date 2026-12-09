@@ -11,6 +11,10 @@
 //! real time that is, and the time until the first clause of the paragraph is
 //! handed over by the streaming synthesis. Then the time of a change of voice
 //! and of language. The best of several runs is printed: the least disturbed.
+//!
+//! Then English, whose lexicon (2 MB) and rules are read when an English
+//! text is first spoken in the process: that first phrase is timed once, as
+//! a screen reader meets it, and then each accent as above.
 
 use laprdus::engine::Engine;
 use laprdus::language::Language;
@@ -24,6 +28,14 @@ const PARAGRAPH: &str = "Jutros je na zagrebačkom Glavnom kolodvoru vlak iz Spl
     šalteri su bili zatvoreni, a ploča s polascima pokazivala je samo crtice. Tek oko 8:30 stigla je obavijest \
     da je kvar na pruzi kod Karlovca otklonjen i da će vlak stići za 15 minuta! Ljudi su odahnuli, kupili kavu \
     i novine, pa nastavili čekati, ovaj put malo mirnije.";
+
+const ENGLISH_PHRASE: &str = "Settings, button";
+const ENGLISH_PARAGRAPH: &str = "This morning the train from Edinburgh was forty minutes late, and the passengers \
+    waited patiently on the platform. Did anyone know why? Nobody said a thing: the announcements were silent, \
+    the ticket office was closed, and the departure board showed nothing but dashes. Only at about 8:30 did a \
+    notice arrive that the fault on the line near Preston had been cleared and that the train would arrive in \
+    15 minutes! People breathed a sigh of relief, bought coffee and a newspaper, and went on waiting, a little \
+    more calmly this time.";
 
 fn best(runs: usize, mut run: impl FnMut() -> Duration) -> Duration {
     (0..runs).map(|_| run()).min().unwrap_or_default()
@@ -115,4 +127,50 @@ fn main() {
         .0
     });
     println!("language hr -> sr: {:.2} ms", ms(language));
+
+    // English: the first phrase of the process reads the lexicon and the
+    // rules; nothing English has been spoken before this point
+    let mut engine = Engine::new();
+    engine.set_voice("zvonko", data).expect("the voice loads");
+    engine.set_language(Some(Language::EnglishUs));
+    let (first, _) = timed(|| engine.synthesize(ENGLISH_PHRASE).expect("audio"));
+    println!("english, first phrase of the process (reads the lexicon): {:.2} ms", ms(first));
+    for language in Language::ENGLISH {
+        engine.set_language(Some(language));
+        let phrase = best(200, || timed(|| engine.synthesize(ENGLISH_PHRASE).expect("audio")).0);
+        let mut samples = 0;
+        let paragraph = best(10, || {
+            let (time, audio) = timed(|| engine.synthesize(ENGLISH_PARAGRAPH).expect("audio"));
+            samples = audio.len();
+            time
+        });
+        let first_clause = best(10, || {
+            let start = Instant::now();
+            let mut first = None;
+            let _ = engine.synthesize_streaming(ENGLISH_PARAGRAPH, 0, |_| {
+                first = Some(start.elapsed());
+                ControlFlow::Break(())
+            });
+            first.unwrap_or_default()
+        });
+        let seconds = samples as f64 / f64::from(laprdus::SAMPLE_RATE);
+        println!(
+            "{:8} phrase {:6.3} ms | paragraph {:7.2} ms for {seconds:5.2} s ({:5.0}x real time) | first clause {:6.2} ms",
+            language.code(),
+            ms(phrase),
+            ms(paragraph),
+            seconds / paragraph.as_secs_f64(),
+            ms(first_clause),
+        );
+    }
+    let english = best(20, || {
+        engine.set_language(Some(Language::Croatian));
+        engine.synthesize(PHRASE).expect("audio");
+        timed(|| {
+            engine.set_language(Some(Language::EnglishGb));
+            engine.synthesize(ENGLISH_PHRASE).expect("audio");
+        })
+        .0
+    });
+    println!("language hr -> en-GB: {:.2} ms", ms(english));
 }

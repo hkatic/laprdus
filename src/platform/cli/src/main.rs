@@ -76,10 +76,15 @@ Options:
                              Available: the voices and singing presets
                              listed below
   -L, --language CODE        Language to speak: hr (Croatian), sr (Serbian),
-                             bs (Bosnian), sl (Slovenian), pl (Polish) or es
-                             (Latin American Spanish, es-419); hr-HR and the
-                             like are accepted. Without -L the voice speaks
-                             its native language (-l lists it)
+                             bs (Bosnian), sl (Slovenian), pl (Polish), es
+                             (Latin American Spanish, es-419), or English in
+                             one of three accents: en-US (General American),
+                             en-GB (Southern British), en-AU (Australian);
+                             hr-HR and the like are accepted. en alone is
+                             the accent of voice.english in settings.json,
+                             else that of the system's region, else en-US.
+                             Without -L the voice speaks its native
+                             language (-l lists it)
   -r, --speech-rate RATE     Speech rate 0.5-2.0 (default: 1.0);
                              formant voices accept 0.25-4.0
   -p, --speech-pitch PITCH   Speech pitch 0.5-2.0 (default: 1.0);
@@ -132,14 +137,16 @@ Examples:
   {program} -L sl \"Dober dan, kako ste?\"
   {program} -L pl \"Dzień dobry, jak się masz?\"
   {program} -L es \"¿Cómo está usted?\"
+  {program} -L en-GB \"Good morning, how are you?\"
+  {program} -v stojan -L en-AU \"John speaks Australian English.\"
   {program} -i document.txt -o speech.wav
   echo \"Jedan, dva, tri\" | {program}
 
 Voices, with their names in the languages they speak:
 {voices}
 Singing presets (formant voices that sing the text to a folk song, in hr,
-sr, bs and sl, under one name; -r sets the tempo, -p transposes, -I sets
-the vibrato):
+sr, bs, sl and pl, under one name; -r sets the tempo, -p transposes, -I
+sets the vibrato):
 {presets}",
         version = Engine::version(),
         data_dir = default_data_dir().display(),
@@ -148,16 +155,23 @@ the vibrato):
     )
 }
 
+/// The code -L takes for a language, as the help and the lists write it:
+/// "hr", "sl", and for English, whose region is its accent, "en-GB".
+fn option_code(language: Language) -> &'static str {
+    if language.is_english() { language.code() } else { language.short_code() }
+}
+
 /// A voice's names in the languages it speaks, the languages that share a
 /// name together: "Krešimir (hr), Stojan (sr), Enes (bs), Matjaž (sl),
-/// Franciszek (pl)", "Josip (hr, sr, bs)".
+/// Franciszek (pl), Gabriel (es), John (en-US, en-GB, en-AU)", "Josip (hr, sr,
+/// bs)".
 fn names_of(voice: &Voice) -> String {
     let mut names: Vec<(&str, Vec<&str>)> = Vec::new();
     for language in voice.languages() {
         let name = voice.name_in(language).unwrap_or(voice.display_name);
         match names.iter_mut().find(|(known, _)| *known == name) {
-            Some((_, codes)) => codes.push(language.short_code()),
-            None => names.push((name, vec![language.short_code()])),
+            Some((_, codes)) => codes.push(option_code(language)),
+            None => names.push((name, vec![option_code(language)])),
         }
     }
     let names: Vec<String> = names.iter().map(|(name, codes)| format!("{name} ({})", codes.join(", "))).collect();
@@ -205,9 +219,9 @@ fn preset_lines() -> String {
     lines
 }
 
-/// The language codes for -L: "hr|sr|bs|sl|pl".
+/// The language codes for -L: "hr|sr|bs|sl|pl|es|en-US|en-GB|en-AU".
 fn language_codes() -> String {
-    Language::ALL.map(Language::short_code).join("|")
+    Language::ALL.map(option_code).join("|")
 }
 
 fn list_voices() -> String {
@@ -228,7 +242,7 @@ fn list_voices() -> String {
     }
     list + &format!(
         "\nA voice speaks the languages it is named in: choose one with -L {}.\n\
-         The singing presets speak hr, sr, bs and sl.\n",
+         The singing presets speak hr, sr, bs, sl and pl.\n",
         language_codes()
     )
 }
@@ -458,7 +472,10 @@ fn speak(mut options: Options, config: Option<&UserConfig>) -> Result<(), String
         .set_voice(&options.voice, &data_dir)
         .map_err(|error| format!("Failed to set voice '{}': {error}", options.voice))?;
     if let Some(tag) = &options.language {
-        let language = Language::parse(tag)
+        // English without a region is the user's choice (`voice.english`),
+        // else that of the system's region, else American
+        let chosen = config.and_then(|config| Language::parse(&config.settings.english));
+        let language = Language::resolve(tag, chosen, Language::system_region().as_deref())
             .ok_or(format!("Unknown language '{tag}' (use {})", language_codes().replace('|', ", ")))?;
         // A voice named on the command line in a language it does not speak
         // is refused; one from the user's settings is spoken for by Zvonko,

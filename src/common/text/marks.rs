@@ -29,3 +29,33 @@ pub const LETTER_CODE_MARK: char = '\u{FDD1}';
 /// pause between the two (a listener's report through NVDA in Excel,
 /// November 2026).
 pub const ITEM_BREAK_MARK: char = '\u{FDD2}';
+
+/// Before a word: the word the sentence is about, which carries its main
+/// accent whatever its place (I *asked* for the red one). A host writes it
+/// for an emphasis it was given (SSML's `<emphasis>`); a language whose
+/// melody has no such accent passes it over. Capital letters never mean it.
+pub const FOCUS_MARK: char = '\u{FDD3}';
+
+/// `text` with [`FOCUS_MARK`] before each of its words: what a host writes
+/// for a stretch it was told to emphasize. A word begins at a letter or a
+/// figure after a blank or at the head of the text; what is there already is
+/// kept as it is.
+pub fn mark_focus(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 8);
+    let mut at_head = true;
+    for c in text.chars() {
+        if at_head && c.is_alphanumeric() {
+            out.push(FOCUS_MARK);
+        }
+        at_head = c.is_whitespace();
+        out.push(c);
+    }
+    out
+}
+
+/// After the words of a clause, followed by one letter: the tune of the
+/// clause where `Rules::mark_clauses()`, which sees the clauses around it,
+/// knows more than the clause shows (an item of a list, a name called after
+/// a sentence). The language that writes it defines the letters and reads
+/// them in its own front end.
+pub const TUNE_MARK: char = '\u{FDD4}';

@@ -110,6 +110,8 @@ struct Language: Identifiable, Hashable {
         switch shortCode {
         case "pl":
             return "Dzień dobry. Jestem Laprdus, urodziłem się w 2026 roku i miło mi, że możemy się poznać! 😁\nJak się masz? ❤\n"
+        case "en_us", "en_gb", "en_au":
+            return "Hello. I am Laprdus, I was born in 2026, and I am glad we can meet! 😁\nHow are you? ❤\n"
         case "sl":
             return "Dober dan. Sem Laprdus, rojen sem bil leta 2026 in veseli me, da se lahko spoznava! 😁\nKako si? ❤\n"
         case "es":
@@ -129,13 +131,19 @@ struct Language: Identifiable, Hashable {
         case "sl": return String(localized: "Slovenian")
         case "pl": return String(localized: "Polish")
         case "es": return String(localized: "Spanish")
+        // English is three languages, its accents; "en" is English as the
+        // language of a dictionary file, which the three share
+        case "en_us": return String(localized: "English (United States)")
+        case "en_gb": return String(localized: "English (United Kingdom)")
+        case "en_au": return String(localized: "English (Australia)")
+        case "en": return String(localized: "English")
         default: return String(localized: "Croatian")
         }
     }
 
     /// Whether the engine can spell this language by the sounds of its
     /// letters: only a language spelled phonemically (Croatian, Serbian,
-    /// Bosnian, Slovenian). Polish and Spanish are spelled by the letter names whatever
+    /// Bosnian, Slovenian). Polish, Spanish and English are spelled by the letter names whatever
     /// the switch says (the maintainer's rule of 2026-12-02), so the settings
     /// do not show the switch while one of them is the language spoken. An unknown
     /// language shows it, as before.
@@ -143,8 +151,47 @@ struct Language: Identifiable, Hashable {
         laprdus_language_spells_by_sound(shortCode) != 0
     }
 
+    /// The code in the names of the language's dictionary files
+    /// ("user_sl.json"): its short code, but for the three English accents,
+    /// which share one set of files, "en" (laprdus_get_dictionary_code).
+    var dictionaryCode: String {
+        laprdus_get_dictionary_code(shortCode).map { String(cString: $0) } ?? shortCode
+    }
+
+    /// Whether the language is one accent of a language with several: an
+    /// English. Its dictionary files are not its own alone.
+    var isAccent: Bool { dictionaryCode != shortCode }
+
+    /// The languages that have dictionary files of their own, in the
+    /// engine's order: every language, with English once ("en", named
+    /// "English"), since its three accents share their files.
+    static let dictionaries: [Language] = {
+        var languages: [Language] = []
+        for language in all {
+            let code = language.dictionaryCode
+            guard !languages.contains(where: { $0.shortCode == code }) else { continue }
+            if code == language.shortCode {
+                languages.append(language)
+            } else {
+                // "English (United States)" without its region
+                let name = language.englishName.components(separatedBy: " (").first ?? language.englishName
+                languages.append(Language(code: code, shortCode: code, englishName: name))
+            }
+        }
+        return languages
+    }()
+
+    /// The language of a dictionary file by the code in the file's name
+    /// ("sl", "en"); an accent's code ("en_gb") gives the language whose
+    /// files it shares. Nil for anything else.
+    static func dictionary(matching code: String) -> Language? {
+        if let own = dictionaries.first(where: { $0.shortCode == code }) { return own }
+        guard let accent = all.first(where: { $0.shortCode == code }) else { return nil }
+        return dictionaries.first { $0.shortCode == accent.dictionaryCode }
+    }
+
     /// The languages in the engine's order: Croatian, Serbian, Bosnian,
-    /// Slovenian, Polish, Spanish.
+    /// Slovenian, Polish, Spanish, and English in its three accents.
     static let all: [Language] = {
         var languages: [Language] = []
         for index in 0..<laprdus_get_language_count() {
@@ -167,7 +214,9 @@ struct Language: Identifiable, Hashable {
 
     /// The language a tag names: its code, its short code, or any tag that
     /// starts with the short code ("hr_HR", "sr-Latn-RS", "bs-Latn"), in
-    /// any case. Nil for anything else.
+    /// any case. Nil for anything else. An English is named with its accent
+    /// ("en-GB", "en_gb"): English alone is no language here, and
+    /// [spoken(for:chosenEnglish:region:)] says which it is for the user.
     static func language(matching tag: String) -> Language? {
         let lowered = tag.lowercased().replacingOccurrences(of: "_", with: "-")
         if let exact = all.first(where: { $0.code.lowercased() == lowered }) { return exact }
@@ -177,11 +226,38 @@ struct Language: Identifiable, Hashable {
         }
     }
 
+    /// The language a tag of the system means for the user, by the engine's
+    /// rule (laprdus_resolve_language): English with a region is that
+    /// region's accent, or the reference accent nearest to it ("en-NZ" is
+    /// Australian); English alone is `chosenEnglish`, the English the user
+    /// chose, when it is one; else the accent of `region`, the region of the
+    /// device, when that is the United States, the United Kingdom or
+    /// Australia; else American. Every other tag is the language it names.
+    /// Nil for a language Laprdus does not speak.
+    static func spoken(for tag: String, chosenEnglish: String? = nil, region: String? = nil) -> Language? {
+        guard let code = laprdus_resolve_language(tag, chosenEnglish, region) else { return nil }
+        let resolved = String(cString: code)
+        return all.first { $0.code == resolved }
+    }
+
+    /// The region of the device ("AU"), which chooses the accent of English
+    /// written without one.
+    static var deviceRegion: String? {
+        Locale.current.region?.identifier
+    }
+
     /// Language of a new installation: the first of the user's preferred
     /// languages that Laprdus speaks, Croatian otherwise.
     static var defaultCode: String {
-        for tag in Locale.preferredLanguages {
-            if let language = language(matching: tag) { return language.code }
+        defaultCode(preferred: Locale.preferredLanguages, region: deviceRegion)
+    }
+
+    /// The first of `preferred` that Laprdus speaks, Croatian otherwise; an
+    /// English among them is the accent of its region, of the device's
+    /// region, or American.
+    static func defaultCode(preferred: [String], region: String?) -> String {
+        for tag in preferred {
+            if let language = spoken(for: tag, region: region) { return language.code }
         }
         return croatian.code
     }
@@ -334,8 +410,10 @@ enum VoiceCatalog {
 
     /// The system voices: every voice in every language it speaks, grouped
     /// by language (the voices of Croatian, then of Serbian, Bosnian,
-    /// Slovenian, Polish and Spanish): 80, the recorded voices not in
-    /// Slovenian, Polish and Spanish, the singing ones not in Spanish.
+    /// Slovenian, Polish and Spanish, then of the three Englishes): 89, the
+    /// recorded voices not in Slovenian, Polish, Spanish and English, the
+    /// singing ones not in Spanish and English; in English Michael, John and
+    /// Chris alone.
     static let providerVoices: [ProviderVoice] = {
         Language.all.flatMap { language in
             voices(for: language).map { ProviderVoice(voice: $0, language: language) }

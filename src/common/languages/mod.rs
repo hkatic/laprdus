@@ -11,6 +11,7 @@
 //! [`crate::language::Language`], and one line to [`rules`].
 
 pub mod bs;
+pub mod en;
 pub mod es;
 pub mod hr;
 pub mod pl;
@@ -151,6 +152,9 @@ pub(crate) fn rules(language: Language) -> &'static dyn Rules {
         Language::Slovenian => &sl::Slovenian,
         Language::Polish => &pl::Polish,
         Language::Spanish => &es::Spanish,
+        Language::EnglishUs => &en::US,
+        Language::EnglishGb => &en::GB,
+        Language::EnglishAu => &en::AU,
     }
 }
 

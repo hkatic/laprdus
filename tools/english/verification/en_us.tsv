@@ -1,0 +1,2114 @@
+# How en-US says the words of words.tsv, described.tsv and frequent.txt, beside its sources. Written by tools/english/verify.py: do not edit.
+# word	context	expected	actual	source 1	source 2	source 3	variants	status
+car	-	kˈɑɹ ~ kɑɹ	ˈkɑɹ	CMUdict agree	Wiktionary agree	-		verified
+hard	-	hˈɑɹd ~ hɑɹd	ˈhɑɹd	CMUdict agree	Wiktionary agree	-		verified
+far away	-		ˈfɑɹ ə.ˈweɪ	-	-	-		predicted
+bath	-	bˈæθ ~ bæθ	ˈbæθ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+dance	-	dˈæns ~ dæns	ˈdæns	CMUdict agree	Wiktionary agree	-		verified
+can't	-	kˈænt ~ kænt	ˈkænt	CMUdict agree	Wiktionary agree	-		verified
+goat	-	ɡˈoʊt ~ ɡoʊt	ˈɡoʊt	CMUdict agree	Wiktionary agree	-		verified
+face	-	fˈeɪs ~ feɪ̯s	ˈfeɪs	CMUdict agree	Wiktionary agree	-		verified
+price	-	pɹˈaɪs ~ ˈpɹaɪ̯s	ˈpɹaɪs	CMUdict agree	Wiktionary agree	-		verified
+ladder	-	lˈædɚ ~ ˈlæd.ɚ	ˈlæ.ɾɚ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+latter	-	lˈætɚ ~ ˈlæt.ɚ	ˈlæ.ɾɚ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+water	-	wˈɔtɚ ~ ˈwɔ.tɚ ~ ˈwʊ.tɚ	ˈwɔ.ɾɚ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+record	They broke the record.	ɹəkˈɔɹd ~ ɹˈɛkɚd ~ ɹɪkˈɔɹd ~ ˈɹɛk.ɚd ~ ˈɹɛk.ɔɹd	ˈɹɛ.kɚd	CMUdict agree	Wiktionary agree	-		verified
+record	Please record the meeting.	ɹəkˈɔɹd ~ ɹˈɛkɚd ~ ɹɪkˈɔɹd ~ ɹɪˈkɔɹd	ɹɪ.ˈkɔɹd	CMUdict agree	Wiktionary agree	-		verified
+photograph	-	fˈoʊtəɡɹˌæf ~ ˈfoʊ.təˌɡɹæf	ˈfoʊ.ɾə.ˌɡɹæf	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+photography	-	fətˈɑɡɹəfi ~ fəˈtɑ.ɡɹə.fi	fə.ˈtɑ.ɡɹə.fi	CMUdict agree	Wiktionary agree	-		verified
+to	I want to go home.	tˈu ~ tɪ ~ tə	tə	CMUdict agree	-	-		single
+to	Who did you give it to?	tˈu ~ tɪ ~ tə	ˈtu	CMUdict agree	-	-		single
+can	I can see it.	kˈæn ~ kən ~ kæn ~ kɛn ~ kən	kən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+can	Yes, I can.	kˈæn ~ kən ~ kæn ~ kɛn ~ kən	ˈkæn	CMUdict agree	Wiktionary agree	-		verified
+and	bread and butter		ən	CMUdict has no such weak form	Wiktionary has no such weak form	-	in: weak form; also ənd ~ ˈænd ~ ˈænd ~ ˈənd	unresolved
+of	a cup of tea		əv	CMUdict has no such weak form	Wiktionary has no such weak form	-	in: weak form; also ˈʌv ~ ʌv	unresolved
+for	This is for you.	fˈɔɹ ~ fɚ ~ fɹɚ ~ foɹ ~ fɚ	fɚ	CMUdict agree	Wiktionary agree	-		verified
+was	It was late.	wˈɑz ~ wəz ~ wəz ~ wʌz ~ wɑz	wəz	CMUdict agree	Wiktionary agree	-		verified
+were	They were late.	wˈɝ ~ wɚ ~ wɝ	wɚ	CMUdict agree	Wiktionary agree	-		verified
+at	Look at this.	æt ~ ət	ət	CMUdict has no such weak form	Wiktionary (no accent named) agree	-	also ˈæt	single
+from	I come from London.	ˈfɹʌm ~ ˈfɹəm	fɹəm	CMUdict has no such weak form	Wiktionary agree	-	also fɹˈʌm	single
+them	I saw them today.	ðˈɛm ~ ðəm ~ ˈðɛm ~ ðəm	ðəm	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+that	I know that it works.	ðˈæt ~ ðət ~ ðət ~ ðæt	ðəɾ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+than	It is bigger than mine.	ðˈæn ~ ðən ~ ðæn ~ ðɛn ~ ðən	ðən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+as	It is as good as new.	əz ~ æz ~ ˈæs ~ ˈæz	əz	CMUdict has no such weak form	Wiktionary agree	-	also ˈæz ~ ˈɛz	single
+but	small but strong	ˈbʌt ~ bət	bət	CMUdict has no such weak form	Wiktionary (no accent named) agree	-	also bˈʌt	single
+us	Tell us more.	əs ~ ʌs	əs	CMUdict has no such weak form	Wiktionary agree	-	also ˈʌs ~ jˌuˈɛs	single
+are	Where are you?	ˈɑɹ ~ ɚ ~ ɚ ~ ɑɹ ~ ɛəɹ ~ ɛɹ	ɚ	CMUdict agree	Wiktionary agree	-		verified
+the	the book	ðə ~ ðˈʌ ~ ði ~ ðə ~ ði	ðə	CMUdict agree	Wiktionary agree	-		verified
+the	the apple	ðə ~ ðˈʌ ~ ði ~ ðə ~ ði	ði	CMUdict agree	Wiktionary agree	-		verified
+lead	They lead the way.	lˈɛd ~ lˈid ~ ˈliːd	ˈlid	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+lead	The pipe is made of lead.	lˈɛd ~ lˈid ~ lɛd	ˈlɛd	CMUdict agree	Wiktionary agree	-		verified
+read	I read every day.	ɹˈɛd ~ ɹˈid ~ ɹid	ˈɹid	CMUdict agree	Wiktionary agree	-		verified
+read	I read it yesterday.	ɹˈɛd ~ ɹˈid ~ ɹɛd	ˈɹɛɾ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+wind	The wind is cold.	wˈaɪnd ~ wˈɪnd ~ ˈwɪnd	ˈwɪnd	CMUdict agree	Wiktionary agree	-		verified
+wind	Wind the clock.	wˈaɪnd ~ wˈɪnd ~ waɪnd	ˈwaɪnd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+live	We live here.	lˈaɪv ~ lˈɪv ~ ˈlɪv	ˈlɪv	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+live	It is a live show.	lˈaɪv ~ lˈɪv ~ ˈlaɪ̯v	ˈlaɪv	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+tear	A tear ran down her face.	tˈɛɹ ~ tˈɪɹ ~ tɪəɹ	ˈtɪɹ	CMUdict agree	Wiktionary agree	-		verified
+tear	Do not tear the page.	tˈɛɹ ~ tˈɪɹ ~ tɛɹ	ˈtɛɹ	CMUdict agree	Wiktionary agree	-		verified
+though	-	ðˈoʊ ~ ðoʊ	ˈðoʊ	CMUdict agree	Wiktionary agree	-		verified
+through	-	θɹˈu ~ θɹu ~ θɹʌf ~ θɹuː	ˈθɹu	CMUdict agree	Wiktionary agree	-		verified
+rough	-	ɹˈʌf ~ ɹʌf	ˈɹʌf	CMUdict agree	Wiktionary agree	-		verified
+cough	-	kˈɑf ~ kˈɔf ~ kɔf	ˈkɔf	CMUdict agree	Wiktionary agree	-		verified
+ship	-	ʃˈɪp ~ ˈʃɪp	ˈʃɪp	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+sheep	-	ʃˈip ~ ˈʃiːp	ˈʃip	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+bit	-	bˈɪt ~ ˈbɪt	ˈbɪt	CMUdict agree	Wiktionary (no accent named) agree	ANAE Table 2.1, p. 11: ɪ, agree		verified
+beat	-	bˈit ~ biːt	ˈbit	CMUdict agree	Wiktionary (no accent named) agree	ANAE Table 2.1, p. 11: i, agree		verified
+bed	-	bˈɛd ~ bɛd	ˈbɛd	CMUdict agree	Wiktionary agree	-		verified
+bad	-	bˈæd ~ bæd	ˈbæd	CMUdict agree	Wiktionary agree	-		verified
+cot	-	kˈɑt ~ kɑt	ˈkɑt	CMUdict agree	Wiktionary agree	-		verified
+caught	-	kˈɑt ~ kˈɔt ~ kɔt	ˈkɔt	CMUdict agree	Wiktionary agree	-		verified
+pull	-	pˈʊl ~ pʊl	ˈpʊl	CMUdict agree	Wiktionary agree	-		verified
+pool	-	pˈul ~ pul	ˈpul	CMUdict agree	Wiktionary agree	-		verified
+cat	-	kˈæt ~ ˈkæt	ˈkæt	CMUdict agree	Wiktionary agree	-		verified
+cut	-	kˈʌt ~ kʌt	ˈkʌt	CMUdict agree	Wiktionary agree	-		verified
+hat	-	hˈæt ~ hæt ~ hæ̞ʔ	ˈhæt	CMUdict agree	Wiktionary agree	-		verified
+heart	-	hˈɑɹt ~ hɑɹt	ˈhɑɹt	CMUdict agree	Wiktionary agree	-		verified
+luck	-	lˈʌk ~ lʌk	ˈlʌk	CMUdict agree	Wiktionary agree	-		verified
+look	-	lˈʊk ~ lʊk	ˈlʊk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+merry	-	mˈɛɹi ~ ˈmɛɹi	ˈmɛ.ɹi	CMUdict agree	Wiktionary agree	-		verified
+marry	-	mˈɛɹi ~ ˈmæɹi	ˈmɛ.ɹi	CMUdict agree	Wiktionary agree	-		verified
+pour	-	pˈɔɹ ~ poɹ	ˈpɔɹ	CMUdict agree	Wiktionary agree	-		verified
+poor	-	pˈuɹ ~ pʊɚ ~ pʊɹ	ˈpʊɹ	CMUdict agree	Wiktionary agree	-		verified
+paw	-	pˈɔ ~ pɔ	ˈpɔ	CMUdict agree	Wiktionary agree	-		verified
+tune	-	tˈun ~ tuːn	ˈtun	CMUdict agree	Wiktionary agree	-		verified
+new	-	nˈu ~ njˈu ~ nu	ˈnu	CMUdict agree	Wiktionary agree	-		verified
+tomato	-	təmˈeɪtˌoʊ ~ təmˈɑtˌoʊ ~ təˈmeɪ.toʊ	tə.ˈmeɪ.ˌɾoʊ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+schedule	-	skˈɛdʒʊl ~ skˈɛdʒul ~ ˈskɛd͡ʒ.ʊl ~ ˈskɛd͡ʒ.(u)(ə)l	ˈskɛ.dʒʊl	CMUdict agree	Wiktionary agree	-		verified
+garage	-	ɡɚˈɑʒ ~ ɡəˈɹɑʒ ~ ɡəˈɹɑdʒ ~ ɡɹɑʒ ~ ɡɹɑdʒ	ɡɚ.ˈɑʒ	CMUdict agree	Wiktionary agree	-		verified
+privacy	-	pɹˈaɪvəsi ~ ˈpɹaɪ.və.si	ˈpɹaɪ.və.si	CMUdict agree	Wiktionary agree	-		verified
+vitamin	-	vˈaɪtəmən	ˈvaɪ.ɾə.mən	CMUdict agree	Wiktionary weak	-	also ˈvaɪ.tə.mɪn; ɾ for t or d between vowels	single
+laboratory	-	lˈæbɹətˌɔɹi ~ ˈlæb(ə)ɹəˌtɔɹi	ˈlæ.bɹə.ˌtɔ.ɹi	CMUdict agree	Wiktionary agree	-		verified
+advertisement	-	ædvˈɝtəzmənt ~ ˌædvɚtˈaɪzmənt	æd.ˈvɝ.ɾəz.mənt	CMUdict agree	Wiktionary differ	-	in: text to phones; also ˈædvɚˌtaɪzmənt ~ ˌædvɚˈtaɪzmənt ~ ədˈvɝtɪzmənt; ɾ for t or d between vowels	unresolved
+london	-	lˈʌndən ~ ˈlʌn.dən	ˈlʌn.dən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+sydney	-	sˈɪdni	ˈsɪd.ni	CMUdict agree	-	-		single
+melbourne	-	mˈɛlbɚn ~ mˈɛlbɔn ~ ˈmɛl.bɚn	ˈmɛl.bɚn	CMUdict agree	Wiktionary agree	-		verified
+chicago	-	ʃəkˈɑɡˌoʊ	ʃə.ˈkɑ.ˌɡoʊ	CMUdict agree	Wiktionary weak	-	also ʃɪˈkɑ.ɡoʊ ~ ʃɪˈkɔ.ɡoʊ	single
+michael	-	mˈaɪkəl ~ ˈmaɪkəl	ˈmaɪ.kl̩	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+sarah	-	sˈɛɹə ~ ˈsɛɚ.ə	ˈsɛ.ɹə	CMUdict agree	Wiktionary agree	-		verified
+blorfing	-		ˈblɔɹ.fɪŋ	-	-	-		predicted
+zentrify	-		zn̩.tɹə.ˈfaɪ	-	-	-		predicted
+sin	-	sˈɪn ~ ˈsɪn ~ sɪn ~ siːn	ˈsɪn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+sing	-	sˈɪŋ ~ ˈsɪŋ	ˈsɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+thin	-	θˈɪn ~ ˈθɪn	ˈθɪn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+thing	-	θˈɪŋ ~ θɪŋ	ˈθɪŋ	CMUdict agree	Wiktionary agree	-		verified
+win	-	wˈɪn ~ ˈwɪn	ˈwɪn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+wing	-	wˈɪŋ ~ wɪŋ	ˈwɪŋ	CMUdict agree	Wiktionary agree	-		verified
+vine	-	vˈaɪn ~ ˈvaɪ̯n	ˈvaɪn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+wine	-	wˈaɪn ~ ˈwaɪ̯n	ˈwaɪn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+vest	-	vˈɛst ~ vɛst	ˈvɛst	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+west	-	wˈɛst ~ wɛst	ˈwɛst	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+thigh	-	θˈaɪ ~ θaɪ	ˈθaɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+thy	-	ðˈaɪ ~ ˈðaɪ̯	ˈðaɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+ether	-	ˈiθɚ ~ ˈi.θɚ	ˈi.θɚ	CMUdict agree	Wiktionary agree	-		verified
+either	-	ˈiðɚ ~ ˈaɪðɚ ~ ˈaɪ.ðɚ ~ ˈi.ðɚ	ˈi.ðɚ	CMUdict agree	Wiktionary agree	-		verified
+cheap	-	tʃˈip ~ ˈt͡ʃiːp	ˈtʃip	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+jeep	-	dʒˈip ~ d͡ʒiːp	ˈdʒip	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+choke	-	tʃˈoʊk ~ t͡ʃoʊk	ˈtʃoʊk	CMUdict agree	Wiktionary agree	-		verified
+joke	-	dʒˈoʊk ~ ˈd͡ʒoʊ̯k ~ ˈd͡ʒɔʊ̯k	ˈdʒoʊk	CMUdict agree	Wiktionary agree	-		verified
+sip	-	sˈɪp ~ sɪp	ˈsɪp	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+ship	-	ʃˈɪp ~ ˈʃɪp	ˈʃɪp	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+fin	-	fˈɪn ~ fɪn	ˈfɪn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+den	-	dˈɛn ~ ˈdɛn	ˈdɛn	CMUdict agree	Wiktionary agree	-		verified
+then	-	ðˈɛn ~ ðɛn	ˈðɛn	CMUdict agree	Wiktionary agree	-		verified
+berry	-	bˈɛɹi ~ ˈbɛɹi	ˈbɛ.ɹi	CMUdict agree	Wiktionary agree	-		verified
+very	-	vˈɛɹi ~ ˈvɛɹi	ˈvɛ.ɹi	CMUdict agree	Wiktionary agree	-		verified
+light	-	lˈaɪt ~ laɪt	ˈlaɪt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+right	-	ɹˈaɪt ~ ɹaɪt ~ ɹeɪt	ˈɹaɪt	CMUdict agree	Wiktionary agree	-		verified
+ferry	-	fˈɛɹi ~ ˈfɛɹi	ˈfɛ.ɹi	CMUdict agree	Wiktionary agree	-		verified
+fairy	-	fˈɛɹi ~ ˈfɛəɹi	ˈfɛ.ɹi	CMUdict agree	Wiktionary agree	-		verified
+full	-	fˈʊl ~ fʊl	ˈfʊl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+fool	-	fˈul ~ ful	ˈful	CMUdict agree	Wiktionary agree	-		verified
+mary	-	mˈɛɹi ~ ˈmɛɚ.i	ˈmɛ.ɹi	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+bet	-	bˈɛt ~ bɛt	ˈbɛt	CMUdict agree	Wiktionary (no accent named) agree	ANAE Table 2.1, p. 11: ɛ, agree		verified
+bat	-	bˈæt ~ bæt	ˈbæt	CMUdict agree	Wiktionary agree	ANAE Table 2.1, p. 11: æ, agree		verified
+foot	-	fˈʊt ~ fʊt	ˈfʊt	CMUdict agree	Wiktionary (no accent named) agree	ANAE Table 2.1, p. 11: ʊ, agree		verified
+hut	-	hˈʌt ~ hʌt	ˈhʌt	CMUdict agree	Wiktionary agree	ANAE Table 2.1, p. 11: ʌ, agree		verified
+hot	-	hˈɑt ~ hɑt	ˈhɑt	CMUdict agree	Wiktionary agree	ANAE Table 2.1, p. 11: ɑ, agree		verified
+bait	-	bˈeɪt ~ beɪt	ˈbeɪt	CMUdict agree	Wiktionary (no accent named) agree	ANAE Table 2.1, p. 11: e, agree		verified
+bite	-	bˈaɪt ~ baɪt	ˈbaɪt	CMUdict agree	Wiktionary (no accent named) agree	ANAE Table 2.1, p. 11: ai, agree		verified
+hurt	-	hˈɝt ~ hɝt	ˈhɝt	CMUdict agree	Wiktionary agree	ANAE Table 2.1, p. 11: ɜ, agree		verified
+boot	-	bˈut ~ but	ˈbut	CMUdict agree	Wiktionary agree	ANAE Table 2.1, p. 11: u, agree		verified
+boat	-	bˈoʊt ~ boʊ̯t	ˈboʊt	CMUdict agree	Wiktionary agree	ANAE Table 2.1, p. 11: o, agree		verified
+bought	-	bˈɑt ~ bˈɔt ~ ˈbɔt	ˈbɔt	CMUdict agree	Wiktionary agree	ANAE Table 2.1, p. 11: ɔ, agree		verified
+bout	-	bˈaʊt ~ ˈbaʊt	ˈbaʊt	CMUdict agree	Wiktionary (no accent named) agree	ANAE Table 2.1, p. 11: au, agree		verified
+pit	-	pˈɪt ~ pɪt	ˈpɪt	CMUdict agree	Wiktionary agree	-		verified
+pet	-	pˈɛt ~ pɛt	ˈpɛt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+pat	-	pˈæt ~ pæt	ˈpæt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+pot	-	pˈɑt ~ pɑt	ˈpɑt	CMUdict agree	Wiktionary agree	-		verified
+put	-	pˈʊt ~ pʊt ~ pʌt	ˈpʊt	CMUdict agree	Wiktionary agree	-		verified
+key	-	kˈi ~ ki	ˈki	CMUdict agree	Wiktionary agree	-		verified
+half	-	hˈæf ~ ˈhæf	ˈhæf	CMUdict agree	Wiktionary agree	-		verified
+coo	-	kˈu ~ ku	ˈku	CMUdict agree	Wiktionary agree	-		verified
+cur	-	kˈɝ ~ kɝ	ˈkɝ	CMUdict agree	Wiktionary agree	-		verified
+bay	-	bˈeɪ ~ ˈbeɪ̯	ˈbeɪ	CMUdict agree	Wiktionary agree	-		verified
+buy	-	bˈaɪ ~ baɪ	ˈbaɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+boy	-	bˈɔɪ ~ bɔɪ	ˈbɔɪ	CMUdict agree	Wiktionary agree	-		verified
+go	-	ɡˈoʊ ~ ɡoʊ	ˈɡoʊ	CMUdict agree	Wiktionary agree	-		verified
+cow	-	kˈaʊ ~ kaʊ	ˈkaʊ	CMUdict agree	Wiktionary agree	-		verified
+peer	-	pˈɪɹ ~ pɪɹ ~ pi.ɚ	ˈpɪɹ	CMUdict agree	Wiktionary agree	-		verified
+pear	-	pˈɛɹ ~ pɛɹ	ˈpɛɹ	CMUdict agree	Wiktionary agree	-		verified
+bead	-	bˈid ~ ˈbiːd	ˈbid	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+bid	-	bˈɪd ~ bɪd	ˈbɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+bud	-	bˈʌd ~ bʌd	ˈbʌd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+pod	-	pˈɑd ~ ˈpɑd	ˈpɑd	CMUdict agree	Wiktionary agree	-		verified
+board	-	bˈɔɹd	ˈbɔɹd	CMUdict agree	-	-		single
+good	-	ɡˈʊd ~ ɡɪd ~ ɡʊd	ˈɡʊd	CMUdict agree	Wiktionary agree	-		verified
+booed	-	bˈud ~ buːd	ˈbud	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+bird	-	bˈɝd ~ ˈbɝd ~ ˈbɚ̞d	ˈbɝd	CMUdict agree	Wiktionary agree	-		verified
+bayed	-	bˈeɪd ~ beɪd	ˈbeɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+bide	-	bˈaɪd ~ baɪd	ˈbaɪd	CMUdict agree	Wiktionary agree	-		verified
+bowed	-	bˈaʊd ~ bˈoʊd ~ baʊd ~ boʊd	ˈbaʊd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+loud	-	lˈaʊd ~ ˈlaʊ̯d	ˈlaʊd	CMUdict agree	Wiktionary agree	-		verified
+bode	-	bˈoʊd ~ boʊd	ˈboʊd	CMUdict agree	Wiktionary agree	-		verified
+boyd	-	bˈɔɪd ~ bɔɪd	ˈbɔɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+beard	-	bˈɪɹd ~ bɪɹd ~ biɚd	ˈbɪɹd	CMUdict agree	Wiktionary agree	-		verified
+bared	-	bˈɛɹd ~ bɛə(ɹ)d	ˈbɛɹd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+cared	-	kˈɛɹd ~ kɛɹd	ˈkɛɹd	CMUdict agree	Wiktionary agree	-		verified
+the	-	ðə ~ ðˈʌ ~ ði ~ ðə ~ ði	ˈði	CMUdict agree	Wiktionary agree	-		verified
+to	-	tˈu ~ tɪ ~ tə	ˈtu	CMUdict agree	-	-		single
+and	-	ənd ~ ˈænd ~ ˈænd ~ ˈənd	ˈænd	CMUdict agree	Wiktionary agree	-		verified
+of	-	ˈʌv ~ ʌv	ˈʌv	CMUdict agree	Wiktionary agree	-		verified
+a	-	ə ~ ˈeɪ ~ eɪ ~ æ ~ ɑː ~ ə ~ ˈʌ	ˈeɪ	CMUdict agree	Wiktionary agree	-		verified
+in	-	ɪn ~ ˈɪn ~ ən ~ ɪn	ˈɪn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+i	-	ˈaɪ ~ ə ~ aɪ ~ ɪ ~ i ~ iː	ˈaɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+is	-	ˈɪz ~ ɪz ~ ɪz	ˈɪz	CMUdict agree	Wiktionary agree	-		verified
+for	-	fˈɔɹ ~ fɚ ~ fɹɚ ~ foɹ ~ fɚ	ˈfɔɹ	CMUdict agree	Wiktionary agree	-		verified
+that	-	ðˈæt ~ ðət ~ ðət ~ ðæt	ˈðæt	CMUdict agree	Wiktionary agree	-		verified
+you	-	jˈu ~ jə ~ jɪ ~ ju	ˈju	CMUdict agree	Wiktionary agree	-		verified
+it	-	ˈɪt ~ ɪt ~ ɪt ~ ət	ˈɪt	CMUdict agree	Wiktionary agree	-		verified
+on	-	ˈɑn ~ ˈɔn	ˈɑn	CMUdict agree	-	-		single
+with	-	wˈɪð ~ wˈɪθ ~ wɪθ ~ wɪð ~ wɪθ ~ wɪð	ˈwɪð	CMUdict agree	Wiktionary agree	-		verified
+this	-	ðˈɪs ~ ðɪs ~ ðɪs	ˈðɪs	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+was	-	wˈɑz ~ wəz ~ wəz ~ wʌz ~ wɑz	ˈwɑz	CMUdict agree	Wiktionary agree	-		verified
+be	-	bˈi ~ bi ~ ˈbiː ~ bi ~ bə ~ bɪ ~ beɪ	ˈbi	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+as	-	ˈæz ~ ˈɛz ~ əz ~ æz ~ ˈæs ~ ˈæz	ˈæz	CMUdict agree	Wiktionary agree	-		verified
+are	-	ˈɑɹ ~ ɚ ~ ɚ ~ ɑɹ ~ ɛəɹ ~ ɛɹ	ˈɑɹ	CMUdict agree	Wiktionary agree	-		verified
+have	-	hˈæv ~ ˈhæv ~ ˈ(h)əv	ˈhæv	CMUdict agree	Wiktionary agree	-		verified
+at	-	ˈæt ~ æt ~ ət	ˈæt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+he	-	hˈi ~ ˈhiː ~ (h)i ~ (h)ɪ ~ heɪ	ˈhi	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+not	-	nˈɑt ~ nɑt	ˈnɑt	CMUdict agree	Wiktionary agree	-		verified
+by	-	bˈaɪ ~ baɪ	ˈbaɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+but	-	bˈʌt ~ ˈbʌt ~ bət	ˈbʌt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+from	-	fɹˈʌm ~ ˈfɹʌm ~ ˈfɹəm	ˈfɹʌm	CMUdict agree	Wiktionary agree	-		verified
+my	-	mˈaɪ ~ maɪ ~ mə	ˈmaɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+or	-	ˈɔɹ ~ ɚ ~ ɚ ~ oɹ ~ ɑɹ ~ ʔɹ ~ ʌɹ	ˈɔɹ	CMUdict agree	Wiktionary agree	-		verified
+we	-	wˈi ~ wi ~ wə	ˈwi	CMUdict agree	Wiktionary agree	-		verified
+an	-	ˈæn ~ ən ~ ˈæn ~ ən	ˈæn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+your	-	jˈɔɹ ~ jˈʊɹ ~ joɹ ~ jʊɹ ~ jɝ ~ jɚ ~ jɪɹ	ˈjɔɹ	CMUdict agree	Wiktionary agree	-		verified
+all	-	ˈɔl ~ ɔl ~ ɒl	ˈɔl	CMUdict agree	Wiktionary agree	-		verified
+so	-	sˈoʊ ~ sə ~ soʊ	ˈsoʊ	CMUdict agree	Wiktionary agree	-		verified
+his	-	hˈɪz ~ hɪz ~ ɪz ~ hɪz	ˈhɪz	CMUdict agree	Wiktionary agree	-		verified
+they	-	ðˈeɪ ~ ˈðeɪ̯	ˈðeɪ	CMUdict agree	Wiktionary agree	-		verified
+me	-	mˈi ~ mi	ˈmi	CMUdict agree	Wiktionary agree	-		verified
+if	-	ˈɪf ~ ɪf ~ ɪf ~ ɪv	ˈɪf	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+one	-	wˈʌn ~ wʌn	ˈwʌn	CMUdict agree	Wiktionary agree	-		verified
+can	-	kˈæn ~ kən ~ kæn ~ kɛn ~ kən	ˈkæn	CMUdict agree	Wiktionary agree	-		verified
+will	-	wˈɪl ~ wəl ~ wɪl	ˈwɪl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+just	-	dʒˈʌst ~ dʒɪst ~ d͡ʒʌst ~ d͡ʒəs(t)	ˈdʒʌst	CMUdict agree	Wiktionary agree	-		verified
+like	-	lˈaɪk ~ laɪ̯k	ˈlaɪk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+about	-	əbˈaʊt ~ əˈbaʊ̯t	ə.ˈbaʊt	CMUdict agree	Wiktionary agree	-		verified
+up	-	ˈʌp ~ ʌp	ˈʌp	CMUdict agree	Wiktionary agree	-		verified
+out	-	ˈaʊt ~ ˈaʊ̯t	ˈaʊt	CMUdict agree	Wiktionary agree	-		verified
+what	-	wˈʌt ~ hwˈʌt ~ ʍɒt ~ ʍʌt	ˈwʌt	CMUdict agree	Wiktionary agree	-		verified
+has	-	hˈæz ~ həz ~ hæz ~ həz ~ əz	ˈhæz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+when	-	wˈɛn ~ hwˈɛn ~ wˈɪn ~ hwˈɪn ~ ʍɛn ~ w̥ɛn ~ ʍɪn	ˈwɛn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+more	-	mˈɔɹ	ˈmɔɹ	CMUdict agree	Wiktionary (no accent named) differ	-	in: text to phones; also ˈmɔː.ɹeɪ	unresolved
+do	-	dˈu ~ də ~ dʊ ~ duː ~ doʊ	ˈdu	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+no	-	nˈoʊ ~ noʊ	ˈnoʊ	CMUdict agree	Wiktionary agree	-		verified
+were	-	wˈɝ ~ wɚ ~ wɝ	ˈwɝ	CMUdict agree	Wiktionary agree	-		verified
+who	-	hˈu ~ hu	ˈhu	CMUdict agree	Wiktionary agree	-		verified
+had	-	hˈæd ~ hæd ~ həd ~ əd	ˈhæd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+it's	-	ˈɪts ~ ɪts ~ ɪts	ˈɪts	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+their	-	ðˈɛɹ ~ ðɛɚ ~ ðɚ	ˈðɛɹ	CMUdict agree	Wiktionary agree	-		verified
+there	-	ðˈɛɹ ~ ðɚ ~ ðɛɚ ~ ðɛɹ	ˈðɛɹ	CMUdict agree	Wiktionary agree	-		verified
+her	-	hˈɝ ~ hɚ ~ hɝ ~ hɚ ~ ɚ	ˈhɝ	CMUdict agree	Wiktionary agree	-		verified
+which	-	wˈɪtʃ ~ hwˈɪtʃ ~ wɪt͡ʃ ~ ʍɪt͡ʃ	ˈwɪtʃ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+time	-	tˈaɪm ~ taɪm	ˈtaɪm	CMUdict agree	Wiktionary agree	-		verified
+get	-	ɡˈɛt ~ ɡˈɪt ~ ɡɛt	ˈɡɛt	CMUdict agree	Wiktionary agree	-		verified
+been	-	bˈɪn ~ bən ~ bɪn ~ bɪn ~ biːn ~ bɛn	ˈbɪn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+would	-	wˈʊd ~ wəd ~ əd ~ wʊd	ˈwʊd	CMUdict agree	Wiktionary agree	-		verified
+she	-	ʃˈi ~ ʃi	ˈʃi	CMUdict agree	Wiktionary agree	-		verified
+people	-	pˈipəl ~ ˈpi.pəl	ˈpi.pl̩	CMUdict agree	Wiktionary agree	-		verified
+how	-	hˈaʊ ~ haʊ	ˈhaʊ	CMUdict agree	Wiktionary agree	-		verified
+don't	-	dˈoʊnt ~ dˈoʊn ~ doʊnt ~ dʌnt	ˈdoʊnt	CMUdict agree	Wiktionary agree	-		verified
+some	-	sˈʌm ~ sʌm ~ səm	ˈsʌm	CMUdict agree	Wiktionary agree	-		verified
+also	-	ˈɔlsoʊ ~ ˈɔl.soʊ	ˈɔl.soʊ	CMUdict agree	Wiktionary agree	-		verified
+them	-	ðˈɛm ~ ðəm ~ ˈðɛm ~ ðəm	ˈðɛm	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+now	-	nˈaʊ ~ naʊ	ˈnaʊ	CMUdict agree	Wiktionary agree	-		verified
+other	-	ˈʌðɚ ~ ˈʌðɚ	ˈʌ.ðɚ	CMUdict agree	Wiktionary agree	-		verified
+i'm	-	ˈaɪm ~ əm ~ a(ɪ)m ~ əm ~ ʌm	ˈaɪm	CMUdict agree	Wiktionary agree	-		verified
+its	-	ˈɪts ~ ɪts ~ ɪts ~ ɪʔ.s	ˈɪts	CMUdict agree	Wiktionary agree	-		verified
+our	-	ˈaʊɚ ~ ˈaʊɹ ~ ˈɑɹ ~ ˈaʊɚ ~ ɑɹ ~ æwɝ ~ ɑːɹ	ˈaʊɹ	CMUdict agree	Wiktionary agree	-		verified
+than	-	ðˈæn ~ ðən ~ ðæn ~ ðɛn ~ ðən	ˈðæn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+only	-	ˈoʊnli ~ ˈoʊn.li	ˈoʊn.li	CMUdict agree	Wiktionary agree	-		verified
+after	-	ˈæftɚ ~ ˈæftəɹ	ˈæf.tɚ	CMUdict agree	Wiktionary agree	-		verified
+first	-	fˈɝst ~ fɚst	ˈfɝst	CMUdict agree	Wiktionary agree	-		verified
+him	-	hˈɪm ~ ɪm ~ ˈhɪm ~ əm	ˈhɪm	CMUdict agree	Wiktionary agree	-		verified
+into	-	ˈɪntu ~ ɪntˈu ~ ɪntə ~ ˈɪn.tu	ˈɪn.tu	CMUdict agree	Wiktionary agree	-		verified
+know	-	nˈoʊ ~ noʊ	ˈnoʊ	CMUdict agree	Wiktionary agree	-		verified
+see	-	sˈi ~ si	ˈsi	CMUdict agree	Wiktionary agree	-		verified
+two	-	tˈu ~ tu	ˈtu	CMUdict agree	Wiktionary agree	-		verified
+make	-	mˈeɪk ~ meɪk	ˈmeɪk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+over	-	ˈoʊvɚ ~ ˈoʊ̯.vɚ	ˈoʊ.vɚ	CMUdict agree	Wiktionary agree	-		verified
+think	-	θˈɪŋk ~ ˈθɪŋk	ˈθɪŋk	CMUdict agree	Wiktionary agree	-		verified
+any	-	ˈɛni ~ ɛni	ˈɛ.ni	CMUdict agree	Wiktionary agree	-		verified
+could	-	kˈʊd ~ kəd ~ kʊd	ˈkʊd	CMUdict agree	Wiktionary agree	-		verified
+back	-	bˈæk ~ bæk	ˈbæk	CMUdict agree	Wiktionary agree	-		verified
+these	-	ðˈiz ~ ðiz	ˈðiz	CMUdict agree	Wiktionary agree	-		verified
+us	-	ˈʌs ~ jˌuˈɛs ~ əs ~ ʌs	ˈʌs	CMUdict agree	Wiktionary agree	-		verified
+want	-	wˈɑnt ~ wˈɔnt ~ wɑnt ~ wʌnt ~ wɔnt ~ wɒnt	ˈwɑnt	CMUdict agree	Wiktionary agree	-		verified
+because	-	bɪkˈɔz ~ bɪkˈʌz ~ bɪkˈɑz ~ bɪkəz ~ bɪkəz ~ biˈkɔz ~ biˈkʌz ~ bəˈkɔz ~ bəˈkʌz ~ bɪˈkɔz ~ bɪˈkʌz	bɪ.ˈkɔz	CMUdict agree	Wiktionary agree	-		verified
+well	-	wˈɛl ~ ˈwɛl ~ ˈwəl ~ ˈweɪ	ˈwɛl	CMUdict agree	Wiktionary agree	-		verified
+said	-	sˈɛd ~ sɛd	ˈsɛd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+way	-	wˈeɪ ~ weɪ	ˈweɪ	CMUdict agree	Wiktionary agree	-		verified
+most	-	mˈoʊst ~ mˈoʊs ~ ˈmoʊst	ˈmoʊst	CMUdict agree	Wiktionary agree	-		verified
+much	-	mˈʌtʃ ~ mʌt͡ʃ	ˈmʌtʃ	CMUdict agree	Wiktionary agree	-		verified
+where	-	wˈɛɹ ~ hwˈɛɹ ~ ˈʍɛɚ	ˈwɛɹ	CMUdict agree	Wiktionary agree	-		verified
+even	-	ˈivɪn	ˈi.vɪn	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈiːvən	single
+should	-	ʃˈʊd ~ ʃəd ~ ʃʊd	ˈʃʊd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+may	-	mˈeɪ ~ meɪ	ˈmeɪ	CMUdict agree	Wiktionary agree	-		verified
+here	-	hˈiɹ ~ hɪɹ ~ hiɹ	ˈhɪɹ	CMUdict agree	Wiktionary agree	-		verified
+need	-	nˈid ~ nid	ˈnid	CMUdict agree	Wiktionary agree	-		verified
+really	-	ɹˈɪli ~ ɹˈili ~ ˈɹɪl.i ~ ˈɹi.li ~ ˈɹi.ə.li	ˈɹɪ.li	CMUdict agree	Wiktionary agree	-		verified
+did	-	dˈɪd ~ dɪd ~ dɪd	ˈdɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+work	-	wˈɝk ~ wɜː(ɹ)k ~ wɝk	ˈwɝk	CMUdict agree	Wiktionary agree	-		verified
+year	-	jˈɪɹ ~ ˈjɪɚ	ˈjɪɹ	CMUdict agree	Wiktionary agree	-		verified
+years	-	jˈɪɹz ~ jɚz ~ jɪɹz	ˈjɪɹz	CMUdict agree	Wiktionary agree	-		verified
+being	-	bˈiɪŋ ~ ˈbi.ɪŋ	ˈbi.ɪŋ	CMUdict agree	Wiktionary agree	-		verified
+day	-	dˈeɪ ~ deɪ̯	ˈdeɪ	CMUdict agree	Wiktionary agree	-		verified
+too	-	tˈu ~ tu	ˈtu	CMUdict agree	Wiktionary agree	-		verified
+going	-	ɡˈoʊɪŋ ~ ɡˈoʊɪn ~ ˈɡoʊ.ɪŋ ~ ˈɡɔɪŋ	ˈɡoʊ.ɪŋ	CMUdict agree	Wiktionary agree	-		verified
+before	-	bɪfˈɔɹ ~ bˌifˈɔɹ ~ bɪˈfoɹ ~ biˈfoɹ ~ bəˈfoɹ	bɪ.ˈfɔɹ	CMUdict agree	Wiktionary agree	-		verified
+off	-	ˈɔf ~ ɔf	ˈɔf	CMUdict agree	Wiktionary agree	-		verified
+why	-	wˈaɪ ~ hwˈaɪ ~ ʍaɪ̯	ˈwaɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+made	-	mˈeɪd ~ meɪd	ˈmeɪd	CMUdict agree	Wiktionary agree	-		verified
+still	-	stˈɪl ~ ˈstɪl	ˈstɪl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+take	-	tˈeɪk ~ ˈteɪ̯k	ˈteɪk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+got	-	ɡˈɑt ~ ɡɑt ~ ɡʌt ~ ɡɒt	ˈɡɑt	CMUdict agree	Wiktionary agree	-		verified
+many	-	mˈɛni ~ ˈmɛni	ˈmɛ.ni	CMUdict agree	Wiktionary agree	-		verified
+never	-	nˈɛvɚ ~ ˈnɛv.ɚ	ˈnɛ.vɚ	CMUdict agree	Wiktionary agree	-		verified
+those	-	ðˈoʊz ~ ðoʊz	ˈðoʊz	CMUdict agree	Wiktionary agree	-		verified
+life	-	lˈaɪf ~ ˈlaɪ̯f	ˈlaɪf	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+say	-	sˈeɪ ~ seɪ	ˈseɪ	CMUdict agree	Wiktionary agree	-		verified
+world	-	wˈɝld ~ wɝld	ˈwɝld	CMUdict agree	Wiktionary agree	-		verified
+down	-	dˈaʊn ~ daʊ̯n	ˈdaʊn	CMUdict agree	Wiktionary agree	-		verified
+great	-	ɡɹˈeɪt ~ ˈɡɹeɪt ~ ˈɡɹɛt	ˈɡɹeɪt	CMUdict agree	Wiktionary agree	-		verified
+you're	-	jˈʊɹ ~ jˈuɹ ~ jʊɹ ~ joɹ ~ jɚ	ˈjʊɹ	CMUdict agree	Wiktionary agree	-		verified
+last	-	lˈæst ~ lˈæs ~ læst	ˈlæst	CMUdict agree	Wiktionary agree	-		verified
+that's	-	ðˈæts ~ ðəts ~ ðæts	ˈðæts	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+while	-	wˈaɪl ~ hwˈaɪl ~ ʍaɪl ~ waɪl ~ wæl ~ wɑl	ˈwaɪl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+best	-	bˈɛst ~ bɛst	ˈbɛst	CMUdict agree	Wiktionary agree	-		verified
+such	-	sˈʌtʃ ~ sʌt͡ʃ	ˈsʌtʃ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+love	-	lˈʌv ~ lʌv	ˈlʌv	CMUdict agree	Wiktionary agree	-		verified
+man	-	mˈæn ~ ˈmæn	ˈmæn	CMUdict agree	Wiktionary agree	-		verified
+home	-	hˈoʊm ~ hoʊm	ˈhoʊm	CMUdict agree	Wiktionary agree	-		verified
+long	-	lˈɔŋ	ˈlɔŋ	CMUdict agree	-	-		single
+something	-	sˈʌmθɪŋ ~ ˈsʌm.θɪŋ	ˈsʌm.θɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+use	-	jˈus ~ jˈuz ~ jus ~ juz	ˈjuz	CMUdict agree	Wiktionary agree	-		verified
+same	-	sˈeɪm ~ seɪm	ˈseɪm	CMUdict agree	Wiktionary agree	-		verified
+used	-	jˈuzd ~ juzd ~ just	ˈjuzd	CMUdict agree	Wiktionary agree	-		verified
+both	-	bˈoʊθ ~ boʊθ ~ bəʊθ	ˈboʊθ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+every	-	ˈɛvɚi ~ ˈɛvɹi ~ ˈɛv.(ə.)ɹi	ˈɛ.vɚ.i	CMUdict agree	Wiktionary agree	-		verified
+am	-	ˈæm ~ ˈeɪˈɛm ~ əm ~ æm	ˈæm	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+come	-	kˈʌm ~ kʌm	ˈkʌm	CMUdict agree	Wiktionary agree	-		verified
+part	-	pˈɑɹt ~ pɑɹt	ˈpɑɹt	CMUdict agree	Wiktionary agree	-		verified
+state	-	stˈeɪt ~ steɪt	ˈsteɪt	CMUdict agree	Wiktionary agree	-		verified
+three	-	θɹˈi ~ θɹiː	ˈθɹi	CMUdict agree	Wiktionary agree	-		verified
+around	-	ɚˈaʊnd ~ ɚˈaʊn ~ əˈɹaʊnd	ɚ.ˈaʊnd	CMUdict agree	Wiktionary agree	-		verified
+between	-	bɪtwˈin ~ bitwˈin ~ bəˈtwin ~ bɪˈtwin ~ biˈtwin	bɪ.ˈtwin	CMUdict agree	Wiktionary agree	-		verified
+always	-	ˈɔlwˌeɪz ~ ˈɔlwiz ~ ˈɔl.weɪz ~ ˈɔl.wɪz ~ ˈɔl.wəz ~ ˈɔ.weɪz ~ ˈɔ(l).wiz ~ ˈɔləs ~ ˈɔ(l).wis	ˈɔl.ˌweɪz	CMUdict agree	Wiktionary agree	-		verified
+better	-	bˈɛtɚ	ˈbɛ.ɾɚ	CMUdict agree	-	-	ɾ for t or d between vowels	single
+find	-	fˈaɪnd ~ ˈfaɪ̯nd	ˈfaɪnd	CMUdict agree	Wiktionary agree	-		verified
+help	-	hˈɛlp ~ hɛlp	ˈhɛlp	CMUdict agree	Wiktionary agree	-		verified
+high	-	hˈaɪ ~ haɪ	ˈhaɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+little	-	lˈɪtəl ~ ˈlɪ.tl̩	ˈlɪ.ɾl̩	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+old	-	ˈoʊld ~ ˈoʊld	ˈoʊld	CMUdict agree	Wiktionary agree	-		verified
+since	-	sˈɪns ~ sɪn(t)s	ˈsɪns	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+another	-	ənˈʌðɚ ~ əˈnʌð.ɚ ~ ænˈʌð.ɚ	ə.ˈnʌ.ðɚ	CMUdict agree	Wiktionary agree	-		verified
+does	-	dˈʌz ~ dɪz ~ dəz ~ dʌz ~ doʊz	ˈdʌz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+own	-	ˈoʊn ~ oʊn	ˈoʊn	CMUdict agree	Wiktionary agree	-		verified
+things	-	θˈɪŋz ~ ˈθɪŋz	ˈθɪŋz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+under	-	ˈʌndɚ ~ ˈʌndɚ	ˈʌn.dɚ	CMUdict agree	Wiktionary agree	-		verified
+during	-	dˈʊɹɪŋ ~ djˈʊɹɪŋ ~ dˈɝɪŋ ~ ˈd(j)ʊɚ.ɪŋ ~ ˈd(j)ɝ.ɪŋ	ˈdʊ.ɹɪŋ	CMUdict agree	Wiktionary agree	-		verified
+game	-	ɡˈeɪm ~ ɡeɪm	ˈɡeɪm	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+i've	-	ˈaɪv ~ aɪv ~ əv	ˈaɪv	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+give	-	ɡˈɪv ~ ˈɡɪv	ˈɡɪv	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+house	-	hˈaʊs ~ haʊ̯s ~ haʊz ~ haʊs	ˈhaʊs	CMUdict agree	Wiktionary agree	-		verified
+place	-	plˈeɪs ~ ˈpleɪ̯s ~ ˈpleːs	ˈpleɪs	CMUdict agree	Wiktionary agree	-		verified
+school	-	skˈul ~ skul	ˈskul	CMUdict agree	Wiktionary agree	-		verified
+again	-	əɡˈɛn ~ əɡˈeɪn ~ əˈɡɛn	ə.ˈɡɛn	CMUdict agree	Wiktionary agree	-		verified
+next	-	nˈɛkst ~ nˈɛks ~ nɛkst	ˈnɛkst	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+each	-	ˈitʃ ~ it͡ʃ	ˈitʃ	CMUdict agree	Wiktionary agree	-		verified
+mr	-	mˈɪstɚ	ˈmɪ.stɚ	CMUdict agree	-	-		single
+without	-	wɪθˈaʊt ~ wɪðˈaʊt ~ wɪθˈaʊt ~ wɪðˈaʊt ~ wɪˈθaʊt ~ wɪˈðaʊt	wɪ.ˈθaʊt	CMUdict agree	Wiktionary agree	-		verified
+against	-	əɡˈɛnst ~ əɡˈeɪnst ~ əˈɡɛnst	ə.ˈɡɛnst	CMUdict agree	Wiktionary agree	-		verified
+didn't	-	dˈɪdənt ~ dˈɪdnt ~ dˈɪdən ~ dˈɪnt ~ ˈdɪdn̩t	ˈdɪ.dn̩t	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+end	-	ˈɛnd ~ ɛnd	ˈɛnd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+found	-	fˈaʊnd ~ ˈfaʊ̯nd	ˈfaʊnd	CMUdict agree	Wiktionary agree	-		verified
+must	-	mˈʌst ~ məst ~ məs ~ mʌst	ˈmʌst	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+show	-	ʃˈoʊ ~ ʃoʊ	ˈʃoʊ	CMUdict agree	Wiktionary agree	-		verified
+big	-	bˈɪɡ ~ bɪɡ	ˈbɪɡ	CMUdict agree	Wiktionary agree	-		verified
+feel	-	fˈil ~ fiːl	ˈfil	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+sure	-	ʃˈʊɹ ~ ʃʊɹ	ˈʃʊɹ	CMUdict agree	Wiktionary agree	-		verified
+team	-	tˈim ~ ˈtiːm	ˈtim	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+ever	-	ˈɛvɚ ~ ˈɛvə(ɹ)	ˈɛ.vɚ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+family	-	fˈæməli ~ fˈæmli	ˈfæ.mə.li	CMUdict agree	-	-		single
+keep	-	kˈip ~ kiːp	ˈkip	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+might	-	mˈaɪt ~ maɪt	ˈmaɪt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+please	-	plˈiz ~ pliz	ˈpliz	CMUdict agree	Wiktionary agree	-		verified
+money	-	mˈʌni ~ ˈmʌn.i	ˈmʌ.ni	CMUdict agree	Wiktionary agree	-		verified
+free	-	fɹˈi ~ fɹi	ˈfɹi	CMUdict agree	Wiktionary agree	-		verified
+second	-	sˈɛkənd ~ ˈsɛk.ənd ~ ˈsɛk.ənt ~ ˈsɛk.ən ~ ˈsɛk.(ə)nd ~ ˈsɛk.(ə)nt ~ səˈkɑnd	ˈsɛ.kənd	CMUdict agree	Wiktionary agree	-		verified
+someone	-	sˈʌmwˌʌn ~ ˈsʌmwʌn	ˈsʌm.ˌwʌn	CMUdict agree	Wiktionary agree	-		verified
+away	-	əwˈeɪ ~ əˈweɪ	ə.ˈweɪ	CMUdict agree	Wiktionary agree	-		verified
+left	-	lˈɛft ~ ˈɫɛft	ˈlɛft	CMUdict agree	Wiktionary agree	-		verified
+number	-	nˈʌmbɚ ~ ˈnʌmbər ~ ˈnʌmɚ	ˈnʌm.bɚ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+city	-	sˈɪti ~ ˈsɪti ~ ˈsɪt.i	ˈsɪ.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+days	-	dˈeɪz ~ ˈdeɪz	ˈdeɪz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+lot	-	lˈɑt ~ lˈɔt ~ lɑt	ˈlɑt	CMUdict agree	Wiktionary agree	-		verified
+name	-	nˈeɪm ~ neɪm ~ n(j)ɑmeɪ	ˈneɪm	CMUdict agree	Wiktionary agree	-		verified
+night	-	nˈaɪt ~ naɪ̯t	ˈnaɪt	CMUdict agree	Wiktionary agree	-		verified
+play	-	plˈeɪ ~ pleɪ̯	ˈpleɪ	CMUdict agree	Wiktionary agree	-		verified
+until	-	ʌnˈtɪl ~ ənˈtɪl	ʌn.ˈtɪl	CMUdict weak	Wiktionary agree	-	also əntˈɪl	single
+company	-	kˈʌmpəni ~ ˈkʌmpəni	ˈkʌm.pə.ni	CMUdict agree	Wiktionary agree	-		verified
+doing	-	dˈuɪŋ ~ ˈduːɪŋ ~ dɔɪŋ	ˈdu.ɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+few	-	fjˈu ~ fjuː	ˈfju	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+he's	-	hˈiz ~ ˈhiz ~ ˈiz	ˈhiz	CMUdict agree	Wiktionary agree	-		verified
+let	-	lˈɛt ~ lɛt	ˈlɛt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+real	-	ɹˈil ~ ˈɹi.əl ~ ɹil ~ ɹɪl ~ ɹeɪˈɑl	ˈɹil	CMUdict agree	Wiktionary agree	-		verified
+called	-	kˈɔld ~ kɔld ~ kɔəd	ˈkɔld	CMUdict agree	Wiktionary agree	-		verified
+different	-	dˈɪfɚənt ~ dˈɪfɹənt ~ ˈdɪf.ə.ɹənt ~ ˈdɪf.ɹənt	ˈdɪ.fɚ.ənt	CMUdict agree	Wiktionary agree	-		verified
+having	-	hˈævɪŋ ~ ˈhævɪŋ ~ ˈhævɪŋɡ	ˈhæ.vɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+set	-	sˈɛt ~ sɛt	ˈsɛt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+thought	-	θˈɔt ~ θɔt	ˈθɔt	CMUdict agree	Wiktionary agree	-		verified
+done	-	dˈʌn ~ dʌn ~ dəʊn	ˈdʌn	CMUdict agree	Wiktionary agree	-		verified
+however	-	hˌaʊˈɛvɚ ~ haʊˈɛvɚ	ˌhaʊ.ˈɛ.vɚ	CMUdict agree	Wiktionary agree	-		verified
+getting	-	ɡˈɛtɪŋ ~ ɡˈɪtɪŋ ~ ˈɡɛtɪŋ	ˈɡɛ.ɾɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+god	-	ɡˈɑd ~ ɡɑd	ˈɡɑd	CMUdict agree	Wiktionary agree	-		verified
+government	-	ɡˈʌvɚmənt ~ ɡˈʌvɚnmənt ~ ˈɡʌv.ɚ(n).mənt	ˈɡʌ.vɚ.mənt	CMUdict agree	Wiktionary agree	-		verified
+group	-	ɡɹˈup ~ ɡɹup	ˈɡɹup	CMUdict agree	Wiktionary agree	-		verified
+looking	-	lˈʊkɪŋ ~ ˈlʊkɪŋ	ˈlʊ.kɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+public	-	pˈʌblɪk ~ ˈpʌb.lɪk	ˈpʌ.blɪk	CMUdict agree	Wiktionary agree	-		verified
+top	-	tˈɑp ~ tˈɔp ~ tɑp	ˈtɑp	CMUdict agree	Wiktionary agree	-		verified
+women	-	wˈɪmən ~ ˈwɪmɪn ~ ˈwɪmən	ˈwɪ.mən	CMUdict agree	Wiktionary agree	-		verified
+business	-	bˈɪznəs ~ bˈɪznɪs	ˈbɪz.nəs	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈbɪz.nɪs ~ ˈbɪz.nɪz	single
+care	-	kˈɛɹ ~ kɛɚ	ˈkɛɹ	CMUdict agree	Wiktionary agree	-		verified
+start	-	stˈɑɹt ~ stɑɹt	ˈstɑɹt	CMUdict agree	Wiktionary agree	-		verified
+system	-	sˈɪstəm ~ ˈsɪstəm	ˈsɪ.stəm	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+times	-	tˈaɪmz ~ taɪmz	ˈtaɪmz	CMUdict agree	Wiktionary agree	-		verified
+week	-	wˈik ~ wiːk	ˈwik	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+already	-	ɔlɹˈɛdi ~ ɔɹˈɛdi ~ ɔlˈɹɛdi	ɔl.ˈɹɛ.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+anything	-	ˈɛniθˌɪŋ ~ ˈɛn.i.θɪŋ	ˈɛ.ni.ˌθɪŋ	CMUdict agree	Wiktionary agree	-		verified
+case	-	kˈeɪs ~ keɪs	ˈkeɪs	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+nothing	-	nˈʌθɪŋ ~ ˈnʌθɪŋ	ˈnʌ.θɪŋ	CMUdict agree	Wiktionary agree	-		verified
+person	-	pˈɝsən ~ ˈpɝ.sən	ˈpɝ.sn̩	CMUdict agree	Wiktionary agree	-		verified
+today	-	tədˈeɪ ~ tudˈeɪ ~ təˈdeɪ	tə.ˈdeɪ	CMUdict agree	Wiktionary agree	-		verified
+change	-	tʃˈeɪndʒ ~ ˈt͡ʃeɪnd͡ʒ	ˈtʃeɪndʒ	CMUdict agree	Wiktionary agree	-		verified
+enough	-	ɪnˈʌf ~ inˈʌf ~ ɪˈnʌf	ɪ.ˈnʌf	CMUdict agree	Wiktionary agree	-		verified
+everything	-	ˈɛvɹiθˌɪŋ ~ ˈɛv(ə)ɹiˌθɪŋ	ˈɛv.ɹi.ˌθɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+live	-	lˈaɪv ~ lˈɪv ~ ˈlɪv ~ ˈlaɪ̯v	ˈlɪv	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+making	-	mˈeɪkɪŋ ~ ˈmeɪkɪŋ	ˈmeɪ.kɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+point	-	pˈɔɪnt ~ pɔɪnt	ˈpɔɪnt	CMUdict agree	Wiktionary agree	-		verified
+read	-	ɹˈɛd ~ ɹˈid ~ ɹid ~ ɹɛd	ˈɹid	CMUdict agree	Wiktionary agree	-		verified
+there's	-	ðˈɛɹz ~ ðəɹz ~ ðɛəɹz ~ ðɛɹz	ˈðɛɹz	CMUdict agree	Wiktionary agree	-		verified
+told	-	tˈoʊld ~ toʊld	ˈtoʊld	CMUdict agree	Wiktionary agree	-		verified
+yet	-	jˈɛt ~ jɛt	ˈjɛt	CMUdict agree	Wiktionary agree	-		verified
+doesn't	-	dˈʌzənt ~ dˈʌzən ~ ˈdʌz.ənt ~ ˈdʌd.ənt	ˈdʌ.zn̩t	CMUdict agree	Wiktionary agree	-		verified
+four	-	fˈɔɹ ~ foɹ	ˈfɔɹ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+mean	-	mˈin ~ min	ˈmin	CMUdict agree	Wiktionary agree	-		verified
+once	-	wˈʌns ~ wʌn(t)s	ˈwʌns	CMUdict agree	Wiktionary agree	-		verified
+support	-	səpˈɔɹt ~ səˈpoɹt	sə.ˈpɔɹt	CMUdict agree	Wiktionary agree	-		verified
+tell	-	tˈɛl ~ tɛl	ˈtɛl	CMUdict agree	Wiktionary agree	-		verified
+including	-	ˌɪnklˈudɪŋ ~ ɪnˈkluːdɪŋ ~ ɪŋˈkluːdɪŋ	ˌɪn.ˈklu.ɾɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+music	-	mjˈuzɪk ~ ˈmju.zɪk	ˈmju.zɪk	CMUdict agree	Wiktionary agree	-		verified
+power	-	pˈaʊɚ ~ ˈpaʊ̯.ɚ ~ ˈpaʊ̯ɹ	ˈpaʊ.ɚ	CMUdict agree	Wiktionary agree	-		verified
+seen	-	sˈin ~ siːn	ˈsin	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+states	-	stˈeɪts ~ steɪts	ˈsteɪts	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+stop	-	stˈɑp ~ stɑp	ˈstɑp	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+based	-	bˈeɪst ~ beɪst	ˈbeɪst	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+believe	-	bɪlˈiv ~ bɪˈliv	bɪ.ˈliv	CMUdict agree	Wiktionary agree	-		verified
+call	-	kˈɔl ~ kɔl	ˈkɔl	CMUdict agree	Wiktionary agree	-		verified
+head	-	hˈɛd ~ hɛd	ˈhɛd	CMUdict agree	Wiktionary agree	-		verified
+men	-	mˈɛn ~ mɛn	ˈmɛn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+national	-	nˈæʃənəl ~ nˈæʃnəl ~ ˈnæʃ.ə.nəl ~ ˈnæʃ.n̩əl	ˈnæ.ʃə.nl̩	CMUdict agree	Wiktionary agree	-		verified
+small	-	smˈɔl ~ smɔl	ˈsmɔl	CMUdict agree	Wiktionary agree	-		verified
+took	-	tˈʊk ~ tʊk	ˈtʊk	CMUdict agree	Wiktionary agree	-		verified
+white	-	wˈaɪt ~ hwˈaɪt ~ ˈʍaɪt	ˈwaɪt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+came	-	kˈeɪm ~ ˈkeɪ̯m ~ ˈkeːm	ˈkeɪm	CMUdict agree	Wiktionary agree	-		verified
+far	-	fˈɑɹ ~ fɑɹ	ˈfɑɹ	CMUdict agree	Wiktionary agree	-		verified
+job	-	dʒˈɑb ~ dʒˈoʊb ~ d͡ʒɑb	ˈdʒɑb	CMUdict agree	Wiktionary agree	-		verified
+side	-	sˈaɪd ~ ˈsaɪ̯d	ˈsaɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+try	-	tɹˈaɪ ~ tɹaɪ	ˈtɹaɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+went	-	wˈɛnt ~ wɛnt	ˈwɛnt	CMUdict agree	Wiktionary agree	-		verified
+yes	-	jˈɛs ~ jɛs	ˈjɛs	CMUdict agree	Wiktionary agree	-		verified
+actually	-	ˈæktʃˌuəli ~ ˈæktʃli ~ ˈækʃəli ~ ˈæk.t͡ʃ(u.)(ə.)li ~ ˈæk.ʃ(u.)(ə.)li	ˈæk.ˌtʃu.ə.li	CMUdict agree	Wiktionary agree	-		verified
+american	-	əmˈɛɹəkən ~ əmˈɛɹɪkən ~ əˈmɛɹɪkən ~ əˈmɛɹəkən ~ əˈmɛɹkən ~ əˈmɝ.əkən	ə.ˈmɛ.ɹə.kən	CMUdict agree	Wiktionary agree	-		verified
+later	-	lˈeɪtɚ ~ ˈleɪ.tɚ	ˈleɪ.ɾɚ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+less	-	lˈɛs ~ lɛs	ˈlɛs	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+line	-	lˈaɪn ~ laɪn	ˈlaɪn	CMUdict agree	Wiktionary agree	-		verified
+order	-	ˈɔɹdɚ ~ ˈoɹ.dɚ	ˈɔɹ.ɾɚ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+party	-	pˈɑɹti ~ ˈpɑɹti	ˈpɑɹ.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+run	-	ɹˈʌn ~ ɹʌn	ˈɹʌn	CMUdict agree	Wiktionary agree	-		verified
+says	-	sˈɛz ~ sˈɪz ~ sɛz ~ seɪz	ˈsɛz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+service	-	sˈɝvəs ~ sˈɝvɪs ~ ˈsɝ.vɪs	ˈsɝ.vɪs	CMUdict agree	Wiktionary agree	-		verified
+country	-	kˈʌntɹi ~ ˈkʌntɹi	ˈkʌn.tɹi	CMUdict agree	Wiktionary agree	-		verified
+open	-	ˈoʊpən ~ ˈoʊ.pən	ˈoʊ.pən	CMUdict agree	Wiktionary agree	-		verified
+season	-	sˈizən	ˈsi.zn̩	CMUdict agree	-	-		single
+shit	-	ʃˈɪt ~ ʃɪt	ˈʃɪt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+thank	-	θˈæŋk	ˈθæŋk	CMUdict agree	Wiktionary (no accent named) differ	-	in: text to phones; also ˈðæŋk ~ ˈθeɪŋk ~ ˈðeɪŋk	unresolved
+children	-	tʃˈɪldɹən ~ ˈt͡ʃɪldɹən	ˈtʃɪl.dɹən	CMUdict agree	Wiktionary agree	-		verified
+everyone	-	ˈɛvɹiwˌʌn ~ ˈɛv.ɹiː.wʌn ~ ˈɛv.ɹi.wʌn	ˈɛv.ɹi.ˌwʌn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+general	-	dʒˈɛnɚəl ~ dʒˈɛnɹəl ~ ˈd͡ʒɛn.(ə.)ɹəl	ˈdʒɛ.nɚ.əl	CMUdict agree	Wiktionary agree	-		verified
+they're	-	ðˈɛɹ ~ ðeɪɚ ~ ðɛɚ ~ ðɚ	ˈðɛɹ	CMUdict agree	Wiktionary agree	-		verified
+trying	-	tɹˈaɪɪŋ ~ tɹˈaɪŋ ~ ˈtɹaɪ.ɪŋ	ˈtɹaɪ.ɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+united	-	junˈaɪtɪd ~ juˈnaɪtɪd ~ jʊˈnaɪtɪd	ju.ˈnaɪ.ɾɪd	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+using	-	jˈuzɪŋ ~ ˈju.zɪŋ	ˈju.zɪŋ	CMUdict agree	Wiktionary agree	-		verified
+area	-	ˈɛɹiə ~ ˈeɹi.ə	ˈɛ.ɹi.ə	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+black	-	blˈæk ~ blæk	ˈblæk	CMUdict agree	Wiktionary agree	-		verified
+following	-	fˈɑloʊɪŋ ~ ˈfɑloʊɪŋ	ˈfɑ.loʊ.ɪŋ	CMUdict agree	Wiktionary agree	-		verified
+law	-	lˈɔ ~ lˈɑ ~ lɔ	ˈlɔ	CMUdict agree	Wiktionary agree	-		verified
+makes	-	mˈeɪks ~ meɪks	ˈmeɪks	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+together	-	təɡˈɛðɚ ~ tʊˈɡɛðɚ ~ təˈɡɛðɚ	tə.ˈɡɛ.ðɚ	CMUdict agree	Wiktionary agree	-		verified
+war	-	wˈɔɹ ~ wɔɹ ~ woɹ	ˈwɔɹ	CMUdict agree	Wiktionary agree	-		verified
+whole	-	hˈoʊl ~ hoʊl	ˈhoʊl	CMUdict agree	Wiktionary agree	-		verified
+five	-	fˈaɪv ~ ˈfaɪ̯v	ˈfaɪv	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+kind	-	kˈaɪnd ~ kaɪnd	ˈkaɪnd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+maybe	-	mˈeɪbi ~ ˈmeɪ.bi	ˈmeɪ.bi	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+per	-	pˈɝ ~ pɝ	ˈpɝ	CMUdict agree	Wiktionary agree	-		verified
+president	-	pɹˈɛzədˌɛnt ~ pɹˈɛzɪdənt	ˈpɹɛ.zə.ˌdɛnt	CMUdict agree	Wiktionary differ	-	in: text to phones; also ˈpɹɛz.ɪ.dənt	unresolved
+story	-	stˈɔɹi ~ ˈstɔɹ.i	ˈstɔ.ɹi	CMUdict agree	Wiktionary agree	-		verified
+working	-	wˈɝkɪŋ ~ ˈwɝkɪŋ	ˈwɝ.kɪŋ	CMUdict agree	Wiktionary agree	-		verified
+course	-	kˈɔɹs	ˈkɔɹs	CMUdict agree	-	-		single
+games	-	ɡˈeɪmz ~ ɡeɪmz	ˈɡeɪmz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+health	-	hˈɛlθ ~ ˈhɛlθ	ˈhɛlθ	CMUdict agree	Wiktionary agree	-		verified
+hope	-	hˈoʊp ~ hoʊp	ˈhoʊp	CMUdict agree	Wiktionary agree	-		verified
+important	-	ˌɪmpˈɔɹtənt ~ ɪmˈpɔɹ.tənt ~ ɪmˈpɔɹ.ɾənt	ˌɪm.ˈpɔɹʔ.n̩t	CMUdict agree	Wiktionary agree	-	ʔ for t before a consonant	verified
+least	-	lˈist ~ list	ˈlist	CMUdict agree	Wiktionary agree	-		verified
+means	-	mˈinz ~ minz	ˈminz	CMUdict agree	Wiktionary agree	-		verified
+news	-	nˈuz ~ njˈuz ~ nuːz ~ nuz	ˈnuz	CMUdict agree	Wiktionary agree	-		verified
+within	-	wɪðˈɪn ~ wɪθˈɪn ~ wɪðˈɪn ~ wɪˈθɪn	wɪ.ˈðɪn	CMUdict agree	Wiktionary agree	-		verified
+able	-	ˈeɪbəl ~ ˈeɪ.bl̩	ˈeɪ.bl̩	CMUdict agree	Wiktionary agree	-		verified
+book	-	bˈʊk ~ bʊk	ˈbʊk	CMUdict agree	Wiktionary agree	-		verified
+early	-	ˈɝli ~ ˈɝli ~ ɚ̞li	ˈɝ.li	CMUdict agree	Wiktionary agree	-		verified
+friends	-	fɹˈɛndz ~ fɹˈɛnz ~ fɹɛn(d)z	ˈfɹɛndz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+i'll	-	ˈaɪl ~ aɪ̯l ~ ɑːl ~ əl ~ ʌl	ˈaɪl	CMUdict agree	Wiktionary agree	-		verified
+information	-	ˌɪnfɚmˈeɪʃən ~ ɪnfˈɔɹmˈeɪʃən ~ ˌɪn.fɚˈmeɪ.ʃn̩	ˌɪn.fɚ.ˈmeɪ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+local	-	lˈoʊkəl ~ ˈloʊ.kl̩	ˈloʊ.kl̩	CMUdict agree	Wiktionary agree	-		verified
+oh	-	ˈoʊ ~ oʊ	ˈoʊ	CMUdict agree	Wiktionary agree	-		verified
+post	-	pˈoʊst ~ poʊst	ˈpoʊst	CMUdict agree	Wiktionary agree	-		verified
+thanks	-	θˈæŋks ~ ˈθæŋks	ˈθæŋks	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+video	-	vˈɪdioʊ ~ ˈvɪd.i.oʊ	ˈvɪ.ɾi.oʊ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+young	-	jˈʌŋ ~ jʌŋ	ˈjʌŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+ago	-	əɡˈoʊ ~ əˈɡoʊ	ə.ˈɡoʊ	CMUdict agree	Wiktionary agree	-		verified
+others	-	ˈʌðɚz ~ ˈʌðɚz	ˈʌ.ðɚz	CMUdict agree	Wiktionary agree	-		verified
+social	-	sˈoʊʃəl ~ ˈsoʊ.ʃəl	ˈsoʊ.ʃl̩	CMUdict agree	Wiktionary agree	-		verified
+talk	-	tˈɔk ~ tɔk ~ tɔʊ̯k	ˈtɔk	CMUdict agree	Wiktionary agree	-		verified
+court	-	kˈɔɹt ~ ˈkɔɹt	ˈkɔɹt	CMUdict agree	Wiktionary agree	-		verified
+fact	-	fˈækt ~ fækt	ˈfækt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+given	-	ɡˈɪvən ~ ɡˈɪvɪn ~ ˈɡɪvən	ˈɡɪ.vən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+guys	-	ɡˈaɪz ~ ɡaɪz	ˈɡaɪz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+hand	-	hˈænd ~ hænd	ˈhænd	CMUdict agree	Wiktionary agree	-		verified
+isn't	-	ˈɪzənt ~ ɪzənt ~ ˈɪzən ~ ˈɪz.ənt	ˈɪ.zn̩t	CMUdict agree	Wiktionary agree	-		verified
+level	-	lˈɛvəl ~ ˈlɛvəl	ˈlɛ.vl̩	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+mind	-	mˈaɪnd ~ maɪnd	ˈmaɪnd	CMUdict agree	Wiktionary agree	-		verified
+often	-	ˈɔfən ~ ˈɔftən ~ ˈɔfən ~ ˈɔftən	ˈɔ.fən	CMUdict agree	Wiktionary agree	-		verified
+single	-	sˈɪŋɡəl ~ ˈsɪŋɡəl	ˈsɪŋ.ɡl̩	CMUdict agree	Wiktionary agree	-		verified
+become	-	bɪkˈʌm ~ bɪˈkʌm ~ biˈkʌm ~ bəˈkʌm	bɪ.ˈkʌm	CMUdict agree	Wiktionary agree	-		verified
+body	-	bˈɑdi ~ ˈbɑdi	ˈbɑ.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+coming	-	kˈʌmɪŋ ~ ˈkʌmɪŋ	ˈkʌ.mɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+control	-	kəntɹˈoʊl ~ kənˈtɹoʊl	kən.ˈtɹoʊl	CMUdict agree	Wiktionary agree	-		verified
+death	-	dˈɛθ ~ dɛθ	ˈdɛθ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+food	-	fˈud ~ fuːd	ˈfud	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+guy	-	ɡˈaɪ ~ ɡaɪ	ˈɡaɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+hours	-	ˈaʊɚz ~ ˈaʊɹz ~ ˈaʊɚz	ˈaʊ.ɚz	CMUdict agree	Wiktionary agree	-		verified
+office	-	ˈɔfɪs ~ ˈɔ.fɪs	ˈɔ.fɪs	CMUdict agree	Wiktionary agree	-		verified
+pay	-	pˈeɪ ~ peɪ	ˈpeɪ	CMUdict agree	Wiktionary agree	-		verified
+problem	-	pɹˈɑbləm ~ ˈpɹɑbləm	ˈpɹɑ.bləm	CMUdict agree	Wiktionary agree	-		verified
+south	-	sˈaʊθ ~ ˈsaʊ̯θ	ˈsaʊθ	CMUdict agree	Wiktionary agree	-		verified
+true	-	tɹˈu ~ tɹuː	ˈtɹu	CMUdict agree	Wiktionary agree	-		verified
+we're	-	wˈiɹ ~ wˈɪɹ ~ wˈɝ ~ wɪɚ ~ wɪɹ ~ wɚ ~ wɛɚ	ˈwɪɹ	CMUdict agree	Wiktionary agree	-		verified
+almost	-	ˈɔlmˌoʊst ~ ˈɔl.moʊst ~ ˈɑl.moʊst ~ ˈoʊ.moʊst	ˈɔl.ˌmoʊst	CMUdict agree	Wiktionary agree	-		verified
+fuck	-	fˈʌk ~ fʌk	ˈfʌk	CMUdict agree	Wiktionary agree	-		verified
+history	-	hˈɪstɚi ~ hˈɪstɹi ~ ˈhɪs.tə.ɹi ~ ˈhɪs.tɹi	ˈhɪ.stɚ.i	CMUdict agree	Wiktionary agree	-		verified
+known	-	nˈoʊn ~ noʊn	ˈnoʊn	CMUdict agree	Wiktionary agree	-		verified
+large	-	lˈɑɹdʒ ~ lɑɹd͡ʒ	ˈlɑɹdʒ	CMUdict agree	Wiktionary agree	-		verified
+lost	-	lˈɔst ~ lɔst	ˈlɔst	CMUdict agree	Wiktionary agree	-		verified
+research	-	ɹisˈɝtʃ ~ ɹˈisɚtʃ ~ ˈɹiˌsɝt͡ʃ ~ ɹiˈsɝt͡ʃ	ɹi.ˈsɝtʃ	CMUdict agree	Wiktionary agree	-		verified
+room	-	ɹˈum ~ ɹum	ˈɹum	CMUdict agree	Wiktionary agree	-		verified
+several	-	sˈɛvɹəl ~ sˈɛvɚəl ~ ˈsɛv.(ə.)ɹəl	ˈsɛv.ɹəl	CMUdict agree	Wiktionary agree	-		verified
+started	-	stˈɑɹtɪd	ˈstɑɹ.ɾɪd	CMUdict agree	-	-	ɾ for t or d between vowels	single
+taking	-	tˈeɪkɪŋ ~ ˈteɪkɪŋ	ˈteɪ.kɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+university	-	jˌunəvˈɝsəti	ˌju.nə.ˈvɝ.sə.ɾi	CMUdict agree	Wiktionary weak	-	also junɪˈvɝsəti ~ junɪˈvɝsɪti; ɾ for t or d between vowels	single
+wrong	-	ɹˈɔŋ ~ ˈɹɔŋ	ˈɹɔŋ	CMUdict agree	Wiktionary agree	-		verified
+along	-	əlˈɔŋ ~ əˈlɔŋ	ə.ˈlɔŋ	CMUdict agree	Wiktionary agree	-		verified
+anyone	-	ˈɛniwˌʌn ~ ˈɛniwən ~ ˈɛ.niˌwʌn ~ ˈæ.niˌwʌn ~ ˈɛ.ni.wʌn	ˈɛ.ni.ˌwʌn	CMUdict agree	Wiktionary agree	-		verified
+else	-	ˈɛls ~ ɛls	ˈɛls	CMUdict agree	Wiktionary agree	-		verified
+girl	-	ɡˈɝl ~ ˈɡɜɹl	ˈɡɝl	CMUdict agree	Wiktionary agree	-		verified
+john	-	dʒˈɑn ~ ˈd͡ʒɑn	ˈdʒɑn	CMUdict agree	Wiktionary agree	-		verified
+matter	-	mˈætɚ ~ ˈmætɚ	ˈmæ.ɾɚ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+pretty	-	pɹˈɪti ~ ˈpɹɪt.i	ˈpɹɪ.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+remember	-	ɹɪmˈɛmbɚ ~ ɹimˈɛmbɚ ~ ɹɪˈmɛm.bɚ ~ ɹəˈmɛm.bɚ	ɹɪ.ˈmɛm.bɚ	CMUdict agree	Wiktionary agree	-		verified
+air	-	ˈɛɹ ~ ɛɚ	ˈɛɹ	CMUdict agree	Wiktionary agree	-		verified
+friend	-	fɹˈɛnd ~ fɹɛnd	ˈfɹɛnd	CMUdict agree	Wiktionary agree	-		verified
+hit	-	hˈɪt ~ hɪt	ˈhɪt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+needs	-	nˈidz ~ nidz	ˈnidz	CMUdict agree	Wiktionary agree	-		verified
+nice	-	nˈaɪs ~ nˈis ~ naɪ̯s	ˈnaɪs	CMUdict agree	Wiktionary agree	-		verified
+playing	-	plˈeɪɪŋ ~ ˈpleɪ.ɪŋ	ˈpleɪ.ɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+probably	-	pɹˈɑbəbli ~ pɹˈɑbli ~ ˈpɹɑ.bə.bli	ˈpɹɑ.bə.bli	CMUdict agree	Wiktionary agree	-		verified
+saying	-	sˈeɪɪŋ ~ ˈseɪ.ɪŋ	ˈseɪ.ɪŋ	CMUdict agree	Wiktionary agree	-		verified
+understand	-	ˌʌndɚstˈænd ~ ˌʌndɚˈstænd	ˌʌn.dɚ.ˈstænd	CMUdict agree	Wiktionary agree	-		verified
+yeah	-	jˈæ ~ jɛ(ə) ~ jaː ~ jæ(.ə)	ˈjæ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+york	-	jˈɔɹk ~ jɔː(ɹ)k	ˈjɔɹk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+class	-	klˈæs ~ klæs ~ kleəs	ˈklæs	CMUdict agree	Wiktionary agree	-		verified
+close	-	klˈoʊs ~ klˈoʊz ~ ˈkloʊ̯z ~ ˈklɔʊ̯z ~ kloʊs	ˈkloʊz	CMUdict agree	Wiktionary agree	-		verified
+comes	-	kˈʌmz ~ kʌmz ~ ˈkəʊmiːz ~ ˈkəʊmɪs	ˈkʌmz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+i'd	-	ˈaɪd ~ aɪd	ˈaɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+idea	-	aɪdˈiə ~ aɪ̯ˈdi.ə ~ aɪ̯ˈdiə ~ aːˈdɪɹ	aɪ.ˈdi.ə	CMUdict agree	Wiktionary agree	-		verified
+international	-	ˌɪntɚnˈæʃənəl ~ ˌɪnɚnˈæʃənəl ~ ˌɪn.(t)ɚˈnæʃ.(ə.)n(ə)l	ˌɪn.tɚ.ˈnæ.ʃə.nl̩	CMUdict agree	Wiktionary agree	-		verified
+looks	-	lˈʊks ~ lʊks	ˈlʊks	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+past	-	pˈæst ~ pæst	ˈpæst	CMUdict agree	Wiktionary agree	-		verified
+possible	-	pˈɑsəbəl	ˈpɑ.sə.bl̩	CMUdict agree	-	-		single
+wanted	-	wˈɔntɪd	ˈwɔn.tɪd	CMUdict agree	Wiktionary differ	-	in: text to phones; also ˈwɑn.tɪd ~ ˈwɑ.nɪd	unresolved
+cause	-	kˈɑz ~ kˈɔz ~ kɔz	ˈkɔz	CMUdict agree	Wiktionary agree	-		verified
+due	-	dˈu ~ djˈu ~ du	ˈdu	CMUdict agree	Wiktionary agree	-		verified
+happy	-	hˈæpi ~ ˈhæpi	ˈhæ.pi	CMUdict agree	Wiktionary agree	-		verified
+human	-	hjˈumən ~ jˈumən ~ ˈhjuː.mən	ˈhju.mən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+members	-	mˈɛmbɚz ~ ˈmɛm.bɚz	ˈmɛm.bɚz	CMUdict agree	Wiktionary agree	-		verified
+months	-	mˈʌnθs ~ mʌnθs	ˈmʌnθs	CMUdict agree	Wiktionary agree	-		verified
+move	-	mˈuv ~ muːv	ˈmuv	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+question	-	kwˈɛstʃən ~ kwˈɛʃən ~ ˈkwɛs.tʃən ~ ˈkwɛs.tjən ~ ˈkwɛʃ.tʃən ~ ˈkwɛʃ.tən	ˈkwɛs.tʃən	CMUdict agree	Wiktionary agree	-		verified
+series	-	sˈɪɹiz ~ ˈsɪɹ.iz ~ ˈsiɹ.iz	ˈsɪ.ɹiz	CMUdict agree	Wiktionary agree	-		verified
+wait	-	wˈeɪt ~ weɪt	ˈweɪt	CMUdict agree	Wiktionary agree	-		verified
+woman	-	wˈʊmən ~ ˈwʊmən	ˈwʊ.mən	CMUdict agree	Wiktionary agree	-		verified
+ask	-	ˈæsk ~ æsk	ˈæsk	CMUdict agree	Wiktionary agree	-		verified
+community	-	kəmjˈunəti ~ kəmjˈunɪti ~ k(ə)ˈmju.nə.ti	kə.ˈmju.nə.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+data	-	dˈeɪtə ~ dˈætə ~ ˈdeɪtə ~ ˈdætə	ˈdeɪ.ɾə	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+late	-	lˈeɪt ~ leɪt	ˈleɪt	CMUdict agree	Wiktionary agree	-		verified
+leave	-	lˈiv ~ ˈliːv	ˈliv	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+north	-	nˈɔɹθ ~ noɹθ	ˈnɔɹθ	CMUdict agree	Wiktionary agree	-		verified
+saw	-	sˈɔ ~ sɔ	ˈsɔ	CMUdict agree	Wiktionary agree	-		verified
+special	-	spˈɛʃəl ~ ˈspɛʃ.əl	ˈspɛ.ʃl̩	CMUdict agree	Wiktionary agree	-		verified
+watch	-	wˈɑtʃ ~ wˈɔtʃ ~ ˈwɑt͡ʃ ~ ˈwɔt͡ʃ	ˈwɑtʃ	CMUdict agree	Wiktionary agree	-		verified
+won't	-	wˈoʊnt ~ woʊnt	ˈwoʊnt	CMUdict agree	Wiktionary agree	-		verified
+fucking	-	fˈʌkɪŋ ~ ˈfʌkɪŋ ~ ˈfʌkɪn	ˈfʌ.kɪŋ	CMUdict agree	Wiktionary agree	-		verified
+future	-	fjˈutʃɚ ~ ˈfju.t͡ʃɚ	ˈfju.tʃɚ	CMUdict agree	Wiktionary agree	-		verified
+low	-	lˈoʊ ~ ˈloʊ ~ loʊ ~ laʊ	ˈloʊ	CMUdict agree	Wiktionary agree	-		verified
+million	-	mˈɪljən ~ ˈmɪl.jən	ˈmɪ.ljən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+morning	-	mˈɔɹnɪŋ ~ ˈmoɹnɪŋ	ˈmɔɹ.nɪŋ	CMUdict agree	Wiktionary agree	-		verified
+police	-	pəlˈis ~ pəˈlis	pə.ˈlis	CMUdict agree	Wiktionary agree	-		verified
+short	-	ʃˈɔɹt	ˈʃɔɹt	CMUdict agree	-	-		single
+stay	-	stˈeɪ ~ steɪ	ˈsteɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+taken	-	tˈeɪkən ~ ˈteɪ.kn̩	ˈteɪ.kən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+age	-	ˈeɪdʒ ~ eɪd͡ʒ	ˈeɪdʒ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+deal	-	dˈil ~ ˈdiːl	ˈdil	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+rather	-	ɹˈæðɚ ~ ɹˈʌðɚ ~ ˈɹæðɚ	ˈɹæ.ðɚ	CMUdict agree	Wiktionary agree	-		verified
+reason	-	ɹˈizən ~ ˈɹiːzən	ˈɹi.zn̩	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+red	-	ɹˈɛd ~ ɹɛd	ˈɹɛd	CMUdict agree	Wiktionary agree	-		verified
+report	-	ɹipˈɔɹt ~ ɹɪpˈɔɹt	ɹi.ˈpɔɹt	CMUdict agree	Wiktionary weak	-	also ɹɪˈpoɹt ~ ɹəˈpoɹt	single
+soon	-	sˈun ~ sun	ˈsun	CMUdict agree	Wiktionary agree	-		verified
+third	-	θˈɝd ~ θɝd	ˈθɝd	CMUdict agree	Wiktionary agree	-		verified
+turn	-	tˈɝn ~ tɜɹn	ˈtɝn	CMUdict agree	Wiktionary agree	-		verified
+whether	-	wˈɛðɚ ~ hwˈɛðɚ ~ ˈwɛðə(ɹ) ~ ˈʍɛðə(ɹ)	ˈwɛ.ðɚ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+among	-	əmˈʌŋ ~ əˈmʌŋ	ə.ˈmʌŋ	CMUdict agree	Wiktionary agree	-		verified
+check	-	tʃˈɛk ~ t͡ʃɛk	ˈtʃɛk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+development	-	dɪvˈɛləpmənt ~ dɪˈvɛl.əp.mənt	dɪ.ˈvɛ.ləp.mənt	CMUdict agree	Wiktionary agree	-		verified
+form	-	fˈɔɹm ~ fɔɹm	ˈfɔɹm	CMUdict agree	Wiktionary agree	-		verified
+further	-	fˈɝðɚ ~ ˈfɝ.ðɚ	ˈfɝ.ðɚ	CMUdict agree	Wiktionary agree	-		verified
+minutes	-	mˈɪnəts	ˈmɪ.nəts	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈmɪnɪts	single
+myself	-	mˌaɪsˈɛlf ~ maɪˈsɛlf ~ məˈsɛlf	ˌmaɪ.ˈsɛlf	CMUdict agree	Wiktionary agree	-		verified
+services	-	sˈɝvəsəz ~ sˈɝvɪsɪz ~ ˈsɝ.vɪ.sɪz	ˈsɝ.vɪ.sɪz	CMUdict agree	Wiktionary agree	-		verified
+yourself	-	jɚsˈɛlf ~ jʊɹsˈɛlf ~ jˈɔɹsɛlf ~ jɚˈsɛlf ~ jɔɹˈsɛlf ~ jʊɹˈsɛlf	jɚ.ˈsɛlf	CMUdict agree	Wiktionary agree	-		verified
+act	-	ˈækt ~ ækt	ˈækt	CMUdict agree	Wiktionary agree	-		verified
+although	-	ˌɔlðˈoʊ ~ ɔlˈðoʊ	ˌɔl.ˈðoʊ	CMUdict agree	Wiktionary agree	-		verified
+asked	-	ˈæskt ~ ˈæst ~ ˈæskt ~ ˈæst	ˈæskt	CMUdict agree	Wiktionary agree	-		verified
+child	-	tʃˈaɪld ~ tʃaɪld	ˈtʃaɪld	CMUdict agree	Wiktionary agree	-		verified
+fire	-	fˈaɪɚ ~ fˈaɪɹ ~ ˈfaɪ.ɚ ~ ˈfaɪɹ	ˈfaɪ.ɚ	CMUdict agree	Wiktionary agree	-		verified
+fun	-	fˈʌn ~ fʌn	ˈfʌn	CMUdict agree	Wiktionary agree	-		verified
+living	-	lˈɪvɪŋ ~ ˈlɪvɪŋ	ˈlɪ.vɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+major	-	mˈeɪdʒɚ ~ ˈmeɪ.d͡ʒə(ɹ)	ˈmeɪ.dʒɚ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+media	-	mˈidiə ~ ˈmi.di.ə ~ ˈmidi.ə	ˈmi.ɾi.ə	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+phone	-	fˈoʊn ~ ˈfoʊ̯n ~ ˈfɔʊ̯n	ˈfoʊn	CMUdict agree	Wiktionary agree	-		verified
+players	-	plˈeɪɚz ~ ˈpleɪɚz	ˈpleɪ.ɚz	CMUdict agree	Wiktionary agree	-		verified
+art	-	ˈɑɹt ~ ɑɹt ~ əɹt	ˈɑɹt	CMUdict agree	Wiktionary agree	-		verified
+behind	-	bɪhˈaɪnd ~ ˈbiˌhaɪnd ~ biˈhaɪnd ~ bɪˈhaɪnd ~ bəˈhaɪnd	bɪ.ˈhaɪnd	CMUdict agree	Wiktionary agree	-		verified
+building	-	bˈɪldɪŋ ~ ˈbɪl.dɪŋ	ˈbɪl.dɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+easy	-	ˈizi	ˈi.zi	CMUdict agree	-	-		single
+gonna	-	ɡˈɑnə	ˈɡɑ.nə	CMUdict agree	Wiktionary differ	-	in: text to phones; also ˈɡʌn.ə ~ ˈɡɔn.ə ~ ɡən.ə	unresolved
+market	-	mˈɑɹkət ~ mˈɑɹkɪt	ˈmɑɹ.kət	CMUdict agree	Wiktionary weak	-	also ˈmɑɹkɪt	single
+near	-	nˈɪɹ ~ nɪɹ	ˈnɪɹ	CMUdict agree	Wiktionary agree	-		verified
+non	-	nˈɑn ~ nɑn	ˈnɑn	CMUdict agree	Wiktionary agree	-		verified
+plan	-	plˈæn ~ plæn	ˈplæn	CMUdict agree	Wiktionary agree	-		verified
+political	-	pəlˈɪtəkəl ~ pəlˈɪtɪkəl ~ pəˈlɪt.ɪ.kəl ~ pəˈlɪt.ə.kəl	pə.ˈlɪ.ɾə.kl̩	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+quite	-	kwˈaɪt ~ kwaɪ̯t	ˈkwaɪt	CMUdict agree	Wiktionary agree	-		verified
+six	-	sˈɪks ~ sɪks	ˈsɪks	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+talking	-	tˈɔkɪŋ ~ ˈtɔkɪŋ ~ ˈtɔkɪn	ˈtɔ.kɪŋ	CMUdict agree	Wiktionary agree	-		verified
+works	-	wˈɝks ~ wɝks	ˈwɝks	CMUdict agree	Wiktionary agree	-		verified
+according	-	əkˈɔɹdɪŋ ~ əˈkɔɹ.dɪŋ	ə.ˈkɔɹ.ɾɪŋ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+available	-	əvˈeɪləbəl ~ əˈveɪ.lə.bəl	ə.ˈveɪ.lə.bl̩	CMUdict agree	Wiktionary agree	-		verified
+education	-	ˌɛdʒəkˈeɪʃən ~ ˌɛdʒjukˈeɪʃən ~ ˌɛd͡ʒ.əˈkeɪ.ʃən ~ ˌɛd͡ʒ.ɪˈkeɪ.ʃən ~ ˌɛd͡ʒ.ʊˈkeɪ.ʃən	ˌɛ.dʒə.ˈkeɪ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+final	-	fˈaɪnəl ~ ˈfaɪn(ə)l	ˈfaɪ.nl̩	CMUdict agree	Wiktionary agree	-		verified
+former	-	fˈɔɹmɚ ~ ˈfɔɹ.mɚ	ˈfɔɹ.mɚ	CMUdict agree	Wiktionary agree	-		verified
+front	-	fɹˈʌnt ~ fɹʌnt	ˈfɹʌnt	CMUdict agree	Wiktionary agree	-		verified
+kids	-	kˈɪdz ~ kɪdz	ˈkɪdz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+list	-	lˈɪst ~ lɪst	ˈlɪst	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+ready	-	ɹˈɛdi ~ ˈɹɛd.i	ˈɹɛ.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+sometimes	-	səmtˈaɪmz ~ sˈʌmtˌaɪmz	səm.ˈtaɪmz	CMUdict agree	Wiktionary (no accent named) differ	-	in: text to phones; also ˈsʌm.taɪmz	unresolved
+son	-	sˈʌn ~ sʌn ~ sɒn	ˈsʌn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+street	-	stɹˈit ~ stɹit	ˈstɹit	CMUdict agree	Wiktionary agree	-		verified
+wasn't	-	wˈɑzənt ~ wˈʌzənt	ˈwɑ.zn̩t	CMUdict agree	Wiktionary differ	-	in: text to phones; also ˈwʌz.ənt	unresolved
+bring	-	bɹˈɪŋ ~ ˈbɹɪŋ ~ ʙɹɪŋ	ˈbɹɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+college	-	kˈɑlɪdʒ ~ ˈkɑ.lɪdʒ	ˈkɑ.lɪdʒ	CMUdict agree	Wiktionary agree	-		verified
+current	-	kˈɝənt ~ kˈɝnt ~ kˈɑɹənt ~ ˈkʌɹɪnt ~ ˈkʌɹənt	ˈkɝ.ənt	CMUdict agree	Wiktionary agree	-		verified
+example	-	ɪɡzˈæmpəl ~ ɪɡˈzæm.pəl	ɪɡ.ˈzæm.pl̩	CMUdict agree	Wiktionary agree	-		verified
+experience	-	ɪkspˈɪɹiəns ~ ɪkˈspɪɹ.i.ən(t)s	ɪk.ˈspɪ.ɹi.əns	CMUdict agree	Wiktionary agree	-		verified
+heard	-	hˈɝd ~ ˈhɝd	ˈhɝd	CMUdict agree	Wiktionary agree	-		verified
+meet	-	mˈit ~ mit	ˈmit	CMUdict agree	Wiktionary agree	-		verified
+program	-	pɹˈoʊɡɹˌæm ~ ˈpɹoʊ̯ˌɡɹæm	ˈpɹoʊ.ˌɡɹæm	CMUdict agree	Wiktionary agree	-		verified
+type	-	tˈaɪp ~ taɪp	ˈtaɪp	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+baby	-	bˈeɪbi ~ ˈbeɪ.bi	ˈbeɪ.bi	CMUdict agree	Wiktionary agree	-		verified
+chance	-	tʃˈæns ~ t͡ʃæns	ˈtʃæns	CMUdict agree	Wiktionary agree	-		verified
+father	-	fˈɑðɚ ~ ˈfɑ.ðɚ	ˈfɑ.ðɚ	CMUdict agree	Wiktionary agree	-		verified
+march	-	mˈɑɹtʃ ~ mɑɹt͡ʃ	ˈmɑɹtʃ	CMUdict agree	Wiktionary agree	-		verified
+process	-	pɹˈɑsˌɛs ~ pɹˈɔsˌɛs ~ ˈpɹɑ.sɛs ~ pɹəˈsɛs	ˈpɹɑ.ˌsɛs	CMUdict agree	Wiktionary agree	-		verified
+she's	-	ʃˈiz ~ ʃiːz	ˈʃiz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+song	-	sˈɔŋ ~ sɔŋ	ˈsɔŋ	CMUdict agree	Wiktionary agree	-		verified
+study	-	stˈʌdi ~ ˈstʌd.i	ˈstʌ.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+word	-	wˈɝd ~ wɜɹd	ˈwɝd	CMUdict agree	Wiktionary agree	-		verified
+across	-	əkɹˈɔs ~ əˈkɹɔs	ə.ˈkɹɔs	CMUdict agree	Wiktionary agree	-		verified
+action	-	ˈækʃən ~ ˈækʃən	ˈæk.ʃən	CMUdict agree	Wiktionary agree	-		verified
+clear	-	klˈɪɹ ~ ˈklɪɚ	ˈklɪɹ	CMUdict agree	Wiktionary agree	-		verified
+gave	-	ɡˈeɪv ~ ɡeɪv	ˈɡeɪv	CMUdict agree	Wiktionary agree	-		verified
+gets	-	ɡˈɛts ~ ɡˈɪts ~ ɡɛts ~ ɡɪts	ˈɡɛts	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+himself	-	hɪmsˈɛlf ~ hɪmˈsɛlf ~ ɪ̈mˈsɛlf	hɪm.ˈsɛlf	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+month	-	mˈʌnθ ~ mʌnθ	ˈmʌnθ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+outside	-	ˈaʊtsˈaɪd ~ aʊtˈsaɪd ~ ˈaʊt.saɪd	ˌaʊt.ˈsaɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+self	-	sˈɛlf ~ ˈsɛlf	ˈsɛlf	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+students	-	stˈudənts ~ ˈstudn̩ts	ˈstu.dn̩ts	CMUdict agree	Wiktionary agree	-		verified
+words	-	wˈɝdz ~ wɜɹdz	ˈwɝdz	CMUdict agree	Wiktionary agree	-		verified
+cost	-	kˈɑst ~ kˈɔst ~ kɔst	ˈkɔst	CMUdict agree	Wiktionary agree	-		verified
+dr	-	dɹˈaɪv ~ dˈɑktɚ	ˈdɹaɪv	CMUdict agree	-	-		single
+field	-	fˈild ~ ˈfi(ː)ld	ˈfild	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+held	-	hˈɛld ~ ˈhɛld	ˈhɛld	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+instead	-	ˌɪnstˈɛd ~ ɪnˈstɛd	ˌɪn.ˈstɛd	CMUdict agree	Wiktionary agree	-		verified
+main	-	mˈeɪn ~ meɪn	ˈmeɪn	CMUdict agree	Wiktionary agree	-		verified
+moment	-	mˈoʊmənt ~ ˈmoʊmənt ~ ˈmolmɛnt	ˈmoʊ.mənt	CMUdict agree	Wiktionary agree	-		verified
+mother	-	mˈʌðɚ ~ ˈmʌðɚ ~ ˈmɒθə(ɹ)	ˈmʌ.ðɚ	CMUdict agree	Wiktionary agree	-		verified
+road	-	ɹˈoʊd ~ ɹod	ˈɹoʊd	CMUdict agree	Wiktionary agree	-		verified
+seems	-	sˈimz ~ siːmz	ˈsimz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+thinking	-	θˈɪŋkɪŋ ~ ˈθɪŋkɪŋ	ˈθɪŋ.kɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+town	-	tˈaʊn ~ ˈtaʊ̯n	ˈtaʊn	CMUdict agree	Wiktionary agree	-		verified
+wants	-	wˈɑnts ~ wˈɔnts ~ wɑnts ~ wɔnts ~ wʌnts	ˈwɑnts	CMUdict agree	Wiktionary agree	-		verified
+de	-	dˈi ~ dˈeɪ ~ də	ˈdi	CMUdict agree	Wiktionary (no accent named) differ	-	in: text to phones; also ˈdɛ	unresolved
+department	-	dɪpˈɑɹtmənt ~ dɪˈpɑɹtmənt	dɪ.ˈpɑɹt.mənt	CMUdict agree	Wiktionary agree	-		verified
+energy	-	ˈɛnɚdʒi ~ ˈɛnɚd͡ʒi	ˈɛ.nɚ.dʒi	CMUdict agree	Wiktionary agree	-		verified
+fight	-	fˈaɪt	ˈfaɪt	CMUdict agree	Wiktionary differ	-	in: text to phones; also fəɪt	unresolved
+fine	-	fˈaɪn ~ fˈɪnə ~ ˈfaɪ̯n ~ faɪn ~ ˈfiːneɪ	ˈfaɪn	CMUdict agree	Wiktionary agree	-		verified
+force	-	fˈɔɹs	ˈfɔɹs	CMUdict agree	-	-		single
+hear	-	hˈiɹ ~ ˈhɪɚ	ˈhɪɹ	CMUdict agree	Wiktionary agree	-		verified
+issue	-	ˈɪʃu ~ ˈɪʃ(j)u	ˈɪ.ʃu	CMUdict agree	Wiktionary agree	-		verified
+played	-	plˈeɪd ~ pleɪd	ˈpleɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+points	-	pˈɔɪnts ~ pɔɪnts	ˈpɔɪnts	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+re	-	ɹˈeɪ ~ ɹˈi ~ ɹiː ~ ɹeɪ	ˈɹeɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+rest	-	ɹˈɛst ~ ɹɛst	ˈɹɛst	CMUdict agree	Wiktionary agree	-		verified
+results	-	ɹɪzˈʌlts ~ ɹizˈʌlts ~ ɹɪˈzʌlts	ɹɪ.ˈzʌlts	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+running	-	ɹˈʌnɪŋ ~ ˈɹʌnɪŋ	ˈɹʌ.nɪŋ	CMUdict agree	Wiktionary agree	-		verified
+shows	-	ʃˈoʊz ~ ʃoʊz	ˈʃoʊz	CMUdict agree	Wiktionary agree	-		verified
+space	-	spˈeɪs ~ speɪs	ˈspeɪs	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+summer	-	sˈʌmɚ ~ ˈsʌmɚ	ˈsʌ.mɚ	CMUdict agree	Wiktionary agree	-		verified
+term	-	tˈɝm ~ tɜɹm	ˈtɝm	CMUdict agree	Wiktionary agree	-		verified
+wife	-	wˈaɪf ~ waɪf	ˈwaɪf	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+america	-	əmˈɛɹəkə ~ əmˈɛɹɪkə ~ əˈmɛɹɪkə ~ əˈmɛɹəkə ~ əˈmɛɹkə	ə.ˈmɛ.ɹə.kə	CMUdict agree	Wiktionary agree	-		verified
+beautiful	-	bjˈutəfəl	ˈbju.ɾə.fl̩	CMUdict agree	Wiktionary weak	-	also ˈbju.tɪ.fəl; ɾ for t or d between vowels	single
+date	-	dˈeɪt ~ deɪt	ˈdeɪt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+goes	-	ɡˈoʊz ~ ɡoʊz	ˈɡoʊz	CMUdict agree	Wiktionary agree	-		verified
+killed	-	kˈɪld ~ kɪld	ˈkɪld	CMUdict agree	Wiktionary agree	-		verified
+land	-	lˈænd ~ lænd	ˈlænd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+miss	-	mˈɪs ~ mɪs	ˈmɪs	CMUdict agree	Wiktionary agree	-		verified
+project	-	pɹˈɑdʒɛkt ~ pɹədʒˈɛkt ~ ˈpɹɑˌd͡ʒɛkt ~ ˈpɹɑ.d͡ʒɪkt ~ pɹəˈd͡ʒɛkt	ˈpɹɑ.dʒɛkt	CMUdict agree	Wiktionary agree	-		verified
+sex	-	sˈɛks ~ ˈsɛks	ˈsɛks	CMUdict agree	Wiktionary agree	-		verified
+shot	-	ʃˈɑt ~ ʃɑt	ˈʃɑt	CMUdict agree	Wiktionary agree	-		verified
+site	-	sˈaɪt ~ saɪt	ˈsaɪt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+strong	-	stɹˈɔŋ ~ stɹɔŋ	ˈstɹɔŋ	CMUdict agree	Wiktionary agree	-		verified
+you'll	-	jˈul ~ ˈjul ~ ˈjʊl ~ jəl	ˈjul	CMUdict agree	Wiktionary agree	-		verified
+account	-	əkˈaʊnt ~ əˈkaʊnt	ə.ˈkaʊnt	CMUdict agree	Wiktionary agree	-		verified
+co	-	kˈoʊ ~ koʊ	ˈkoʊ	CMUdict agree	Wiktionary agree	-		verified
+especially	-	əspˈɛʃli ~ əspˈɛʃəli ~ ɪˈspɛʃ.(ə.)li ~ əˈspɛʃ.(ə.)li ~ ɛsˈpɛʃ.(ə.)li	ə.ˈspɛʃ.li	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+eyes	-	ˈaɪz ~ aɪz	ˈaɪz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+include	-	ˌɪnklˈud ~ ɪnˈkluːd	ˌɪn.ˈklud	CMUdict agree	Wiktionary agree	-		verified
+june	-	dʒˈun ~ d͡ʒun	ˈdʒun	CMUdict agree	Wiktionary agree	-		verified
+parents	-	pˈɛɹənts ~ ˈpɛɹ.ənts ~ ˈpæɹ.ənts	ˈpɛ.ɹənts	CMUdict agree	Wiktionary agree	-		verified
+period	-	pˈɪɹiəd ~ ˈpɪɚ.i.əd ~ ˈpɪɹ.i.əd	ˈpɪ.ɹi.əd	CMUdict agree	Wiktionary agree	-		verified
+position	-	pəzˈɪʃən ~ pəˈzɪʃ.ən	pə.ˈzɪ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+record	-	ɹəkˈɔɹd ~ ɹˈɛkɚd ~ ɹɪkˈɔɹd ~ ˈɹɛk.ɚd ~ ˈɹɛk.ɔɹd ~ ɹɪˈkɔɹd	ˈɹɛ.kɚd	CMUdict agree	Wiktionary agree	-		verified
+similar	-	sˈɪməlɚ ~ ˈsɪm.ə.lɚ ~ ˈsɪm.lɚ	ˈsɪ.mə.lɚ	CMUdict agree	Wiktionary agree	-		verified
+total	-	tˈoʊtəl ~ ˈtoʊ.tl̩	ˈtoʊ.ɾl̩	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+above	-	əbˈʌv ~ əˈbʌv	ə.ˈbʌv	CMUdict agree	Wiktionary agree	-		verified
+club	-	klˈʌb ~ klʌb	ˈklʌb	CMUdict agree	Wiktionary agree	-		verified
+common	-	kˈɑmən ~ ˈkɑmən ~ ˈkɑmɪn	ˈkɑ.mən	CMUdict agree	Wiktionary agree	-		verified
+died	-	dˈaɪd ~ daɪd	ˈdaɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+film	-	fˈɪlm ~ fɪlm	ˈfɪlm	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+happened	-	hˈæpənd ~ ˈhæpənd	ˈhæ.pənd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+knew	-	nˈu ~ njˈu ~ ˈn(j)u	ˈnu	CMUdict agree	Wiktionary agree	-		verified
+lead	-	lˈɛd ~ lˈid ~ lɛd ~ ˈliːd	ˈlid	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+likely	-	lˈaɪkli ~ ˈlaɪkli	ˈlaɪ.kli	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+military	-	mˈɪlətˌɛɹi ~ mˈɪlɪtˌɛɹi ~ ˈmɪlɪtɛɹi ~ ˈmɪləˌtɛɹi	ˈmɪ.lə.ˌtɛ.ɹi	CMUdict agree	Wiktionary agree	-		verified
+perfect	-	pɚfˈɛkt ~ pˈɝfˌɪkt ~ ˈpɝ.fɪkt ~ pɚˈfɛkt	ˈpɝ.ˌfɪkt	CMUdict agree	Wiktionary agree	-		verified
+personal	-	pˈɝsɪnəl	ˈpɝ.sɪ.nl̩	CMUdict agree	Wiktionary weak	-	also ˈpɝ.sə.nəl ~ ˈpɝs.nəl	single
+security	-	sɪkjˈʊɹəti	sɪ.ˈkjʊ.ɹə.ɾi	CMUdict agree	Wiktionary weak	-	also səˈkjʊɹ.ɪti; ɾ for t or d between vowels	single
+share	-	ʃˈɛɹ ~ ʃɛɚ	ˈʃɛɹ	CMUdict agree	Wiktionary agree	-		verified
+st	-	stɹˈit ~ sˈeɪnt	ˈstɹit	CMUdict agree	-	-		single
+tv	-	tˈivˈi ~ tˌɛləvˈɪʒən ~ tivi	ˌti.ˈvi	CMUdict agree	Wiktionary agree	-		verified
+what's	-	wˈʌts ~ hwˈʌts ~ wʌts ~ wɑts ~ ʍʌts ~ ʍɑts	ˈwʌts	CMUdict agree	Wiktionary agree	-		verified
+won	-	wˈʌn ~ wˈɑn ~ wʌn ~ wɑn	ˈwʌn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+april	-	ˈeɪpɹəl ~ ˈeɪ.pɹəl	ˈeɪ.pɹəl	CMUdict agree	Wiktionary agree	-		verified
+center	-	sˈɛntɚ ~ sˈɛnɚ ~ ˈsɛn.tɚ	ˈsɛn.tɚ	CMUdict agree	Wiktionary agree	-		verified
+county	-	kˈaʊnti ~ kˈaʊni ~ ˈkaʊn(t)i	ˈkaʊn.ti	CMUdict agree	Wiktionary agree	-		verified
+couple	-	kˈʌpəl ~ ˈkʌp.əl	ˈkʌ.pl̩	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+dead	-	dˈɛd ~ dɛd	ˈdɛd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+english	-	ˈɪŋɡlɪʃ ~ ˈɪŋlɪʃ ~ ˈɪŋ.ɡlɪʃ	ˈɪŋ.ɡlɪʃ	CMUdict agree	Wiktionary agree	-		verified
+happen	-	hˈæpən ~ ˈhæpən	ˈhæ.pən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+hold	-	hˈoʊld ~ hoʊld	ˈhoʊld	CMUdict agree	Wiktionary agree	-		verified
+industry	-	ˈɪndəstɹi ~ ˈɪn.də.stɹi	ˈɪn.də.stɹi	CMUdict agree	Wiktionary agree	-		verified
+inside	-	ˌɪnsˈaɪd ~ ˈɪnsˌaɪd ~ ˈɪnsaɪd ~ ˌɪnˈsaɪd	ˌɪn.ˈsaɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+issues	-	ˈɪʃuz ~ ˈɪʃ(j)uz	ˈɪ.ʃuz	CMUdict agree	Wiktionary agree	-		verified
+online	-	ˈɔnlˌaɪn	ˈɔn.ˌlaɪn	CMUdict agree	-	-		single
+player	-	plˈeɪɚ ~ ˈpleɪ.ɚ	ˈpleɪ.ɚ	CMUdict agree	Wiktionary agree	-		verified
+private	-	pɹˈaɪvət ~ ˈpɹaɪ.vɪt ~ ˈpɹaɪ.vət	ˈpɹaɪ.vət	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+problems	-	pɹˈɑbləmz ~ ˈpɹɑbləmz	ˈpɹɑ.bləmz	CMUdict agree	Wiktionary agree	-		verified
+return	-	ɹɪtˈɝn ~ ɹitˈɝn ~ ɹɪˈtɝn	ɹɪ.ˈtɝn	CMUdict agree	Wiktionary agree	-		verified
+rights	-	ɹˈaɪts ~ ɹaɪts	ˈɹaɪts	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+sense	-	sˈɛns ~ sɛns ~ sɛnts	ˈsɛns	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+star	-	stˈɑɹ ~ stɑɹ	ˈstɑɹ	CMUdict agree	Wiktionary agree	-		verified
+test	-	tˈɛst ~ tɛst	ˈtɛst	CMUdict agree	Wiktionary agree	-		verified
+view	-	vjˈu ~ vjuː ~ vɪu̯	ˈvju	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+weeks	-	wˈiks ~ wiːks	ˈwiks	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+break	-	bɹˈeɪk ~ bɹeɪk	ˈbɹeɪk	CMUdict agree	Wiktionary agree	-		verified
+british	-	bɹˈɪtɪʃ ~ ˈbɹɪtɪʃ	ˈbɹɪ.ɾɪʃ	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+companies	-	kˈʌmpənˌiz ~ ˈkʌmpəniz	ˈkʌm.pə.ˌniz	CMUdict agree	Wiktionary agree	-		verified
+event	-	ɪvˈɛnt ~ ivˈɛnt ~ ɪˈvɛnt	ɪ.ˈvɛnt	CMUdict agree	Wiktionary agree	-		verified
+higher	-	hˈaɪɚ ~ ˈhaɪ.ɚ ~ haɪɹ	ˈhaɪ.ɚ	CMUdict agree	Wiktionary agree	-		verified
+hour	-	ˈaʊɚ ~ ˈaʊɹ ~ aʊɚ	ˈaʊ.ɚ	CMUdict agree	Wiktionary agree	-		verified
+member	-	mˈɛmbɚ ~ ˈmɛm.bɚ	ˈmɛm.bɚ	CMUdict agree	Wiktionary agree	-		verified
+middle	-	mˈɪdəl ~ ˈmɪdl̩	ˈmɪ.ɾl̩	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+needed	-	nˈidəd ~ nˈidɪd ~ ˈni.dɪd	ˈni.ɾɪd	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+present	-	pɹˈɛzənt ~ pɹizˈɛnt ~ pɚzˈɛnt ~ ˈpɹɛz.ənt ~ pɹɪˈzɛnt ~ pɹiˈzɛnt ~ pɹiˈsɛnt	ˈpɹɛ.zn̩t	CMUdict agree	Wiktionary agree	-		verified
+result	-	ɹɪzˈʌlt ~ ɹizˈʌlt ~ ɹɪˈzʌlt	ɹɪ.ˈzʌlt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+sorry	-	sˈɑɹi ~ ˈsɑɹi	ˈsɑ.ɹi	CMUdict agree	Wiktionary agree	-		verified
+takes	-	tˈeɪks ~ teɪks	ˈteɪks	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+training	-	tɹˈeɪnɪŋ ~ ˈtɹeɪnɪŋ	ˈtɹeɪ.nɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+wish	-	wˈɪʃ ~ wɪʃ	ˈwɪʃ	CMUdict agree	Wiktionary agree	-		verified
+wouldn't	-	wˈʊdənt ~ ˈwʊdn̩t	ˈwʊ.dn̩t	CMUdict agree	Wiktionary agree	-		verified
+answer	-	ˈænsɚ ~ ˈæn.sɚ	ˈæn.sɚ	CMUdict agree	Wiktionary agree	-		verified
+design	-	dɪzˈaɪn ~ dɪˈzaɪn	dɪ.ˈzaɪn	CMUdict agree	Wiktionary agree	-		verified
+finally	-	fˈaɪnəli ~ ˈfaɪ.nə.li ~ ˈfaɪn.li	ˈfaɪ.nə.li	CMUdict agree	Wiktionary agree	-		verified
+girls	-	ɡˈɝlz ~ ɡɝlz	ˈɡɝlz	CMUdict agree	Wiktionary agree	-		verified
+gold	-	ɡˈoʊld ~ ɡoʊld	ˈɡoʊld	CMUdict agree	Wiktionary agree	-		verified
+gone	-	ɡˈɔn ~ ɡɔn	ˈɡɔn	CMUdict agree	Wiktionary agree	-		verified
+guess	-	ɡˈɛs ~ ɡɛs	ˈɡɛs	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+interest	-	ˈɪntɹəst ~ ˈɪntɹɪst ~ ˈɪntɚəst ~ ˈɪntɚɪst ~ ˈɪn.tɹɛst ~ ˈɪn.tɚ.ɛst ~ ˈɪn.tɚ.əst ~ ˈɪn.tɹəst ~ ˈɪn.tɚst	ˈɪn.tɹəst	CMUdict agree	Wiktionary agree	-		verified
+july	-	dʒˌulˈaɪ ~ dʒəlˈaɪ ~ d͡ʒəˈlaɪ ~ d͡ʒuˈlaɪ	ˌdʒu.ˈlaɪ	CMUdict agree	Wiktionary agree	-		verified
+king	-	kˈɪŋ ~ ˈkɪŋ	ˈkɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+learn	-	lˈɝn ~ lɝn	ˈlɝn	CMUdict agree	Wiktionary agree	-		verified
+policy	-	pˈɑləsi	ˈpɑ.lə.si	CMUdict agree	-	-		single
+society	-	səsˈaɪəti ~ səˈsaɪ.ə.ti	sə.ˈsaɪ.ə.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+added	-	ˈædəd ~ ˈædɪd ~ ˈæd.əd ~ ˈæd.ɪd	ˈæ.ɾəd	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+al	-	ˈæl ~ æl ~ ɑːl	ˈæl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+alone	-	əlˈoʊn ~ əˈloʊn	ə.ˈloʊn	CMUdict agree	Wiktionary agree	-		verified
+average	-	ˈævɚɪdʒ ~ ˈævɹədʒ ~ ˈævɹɪdʒ ~ ˈæv.ɚ.ɪd͡ʒ ~ ˈæv.ɹɪd͡ʒ	ˈæ.vɚ.ɪdʒ	CMUdict agree	Wiktionary agree	-		verified
+bank	-	bˈæŋk ~ ˈbæŋk ~ ˈbeɪ̯ŋk ~ ˈbɛ̃ŋk	ˈbæŋk	CMUdict agree	Wiktionary agree	-		verified
+brought	-	bɹˈɔt ~ bɹɔt	ˈbɹɔt	CMUdict agree	Wiktionary agree	-		verified
+certain	-	sˈɝtən ~ ˈsɝ.tən ~ ˈsɝ.tn̩ ~ ˈsɝ.ʔn̩	ˈsɝʔ.n̩	CMUdict agree	Wiktionary agree	-	ʔ for t before a consonant	verified
+church	-	tʃˈɝtʃ ~ t͡ʃɝt͡ʃ	ˈtʃɝtʃ	CMUdict agree	Wiktionary agree	-		verified
+east	-	ˈist ~ iːst	ˈist	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+hands	-	hˈændz ~ hˈænz ~ hæn(d)z	ˈhændz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+let's	-	lˈɛts ~ lɛts	ˈlɛts	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+longer	-	lˈɔŋɡɚ ~ ˈlɔŋ.ɡɚ ~ ˈlɔŋ.ɚ	ˈlɔŋ.ɡɚ	CMUdict agree	Wiktionary agree	-		verified
+medical	-	mˈɛdəkəl ~ mˈɛdɪkəl	ˈmɛ.ɾə.kl̩	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈmɛdɪkl̩; ɾ for t or d between vowels	single
+movie	-	mˈuvi ~ ˈmuːvi	ˈmu.vi	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+original	-	ɚˈɪdʒənəl ~ əˈɹɪd͡ʒ.ɪ.nəl ~ əˈɹɪd͡ʒ.ə.nəl ~ əˈɹɪd͡ʒ.nəl	ɚ.ˈɪ.dʒə.nl̩	CMUdict agree	Wiktionary agree	-		verified
+park	-	pˈɑɹk ~ pɑɹk	ˈpɑɹk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+performance	-	pɚfˈɔɹməns ~ pɚˈfɔɹ.mən(t)s	pɚ.ˈfɔɹ.məns	CMUdict agree	Wiktionary agree	-		verified
+press	-	pɹˈɛs ~ pɹɛs	ˈpɹɛs	CMUdict agree	Wiktionary agree	-		verified
+received	-	ɹəsˈivd ~ ɹɪsˈivd ~ ɹisˈivd	ɹə.ˈsivd	CMUdict agree	Wiktionary (no accent named) weak	-	also ɹɪˈsiːvd	single
+role	-	ɹˈoʊl	ˈɹoʊl	CMUdict agree	-	-		single
+sent	-	sˈɛnt ~ sɛnt	ˈsɛnt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+themselves	-	ðɛmsˈɛlvz ~ ðəmsˈɛlvz ~ ðɛmˈsɛlvz ~ ðəmˈsɛlvz	ðɛm.ˈsɛlvz	CMUdict agree	Wiktionary agree	-		verified
+tried	-	tɹˈaɪd ~ tɹaɪd	ˈtɹaɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+worked	-	wˈɝkt ~ wɝkt	ˈwɝkt	CMUdict agree	Wiktionary agree	-		verified
+worth	-	wˈɝθ ~ wɝθ	ˈwɝθ	CMUdict agree	Wiktionary agree	-		verified
+areas	-	ˈɛɹiəz	ˈɛ.ɹi.əz	CMUdict agree	-	-		single
+became	-	bɪkˈeɪm ~ bikˈeɪm ~ bɪˈkeɪm	bɪ.ˈkeɪm	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+bill	-	bˈɪl ~ ˈbɪl	ˈbɪl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+books	-	bˈʊks ~ bʊks	ˈbʊks	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+cool	-	kˈul ~ kul	ˈkul	CMUdict agree	Wiktionary agree	-		verified
+director	-	dɚˈɛktɚ ~ daɪɹˈɛktɚ ~ diɹˈɛktɚ ~ dɪɹˈɛktɚ	dɚ.ˈɛk.tɚ	CMUdict agree	Wiktionary weak	-	also dɪˈɹɛk.tɚ ~ daɪˈɹɛk.tɚ	single
+exactly	-	ɪɡzˈæktli ~ ɪɡˈzæk(t).li	ɪɡ.ˈzækt.li	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+giving	-	ɡˈɪvɪŋ ~ ˈɡɪvɪŋ	ˈɡɪ.vɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+ground	-	ɡɹˈaʊnd ~ ɡɹaʊnd	ˈɡɹaʊnd	CMUdict agree	Wiktionary agree	-		verified
+meeting	-	mˈitɪŋ ~ ˈmitɪŋ	ˈmi.ɾɪŋ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+provide	-	pɹəvˈaɪd ~ pɹəˈvaɪd	pɹə.ˈvaɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+questions	-	kwˈɛstʃənz ~ ˈkwɛst͡ʃənz	ˈkwɛs.tʃənz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+relationship	-	ɹilˈeɪʃənʃˌɪp	ɹi.ˈleɪ.ʃən.ˌʃɪp	CMUdict agree	Wiktionary weak	-	also ɹɪˈleɪʃ(ə)nˌʃɪp	single
+september	-	sɛptˈɛmbɚ ~ sɛpˈtɛmbɚ ~ səpˈtɛmbɚ	sɛp.ˈtɛm.bɚ	CMUdict agree	Wiktionary agree	-		verified
+sound	-	sˈaʊnd ~ ˈsaʊ̯nd	ˈsaʊnd	CMUdict agree	Wiktionary agree	-		verified
+source	-	sˈɔɹs ~ sɔɹs	ˈsɔɹs	CMUdict agree	Wiktionary agree	-		verified
+usually	-	jˈuʒəwəli ~ jˈuʒəli	ˈju.ʒə.wə.li	CMUdict agree	Wiktionary differ	-	in: text to phones; also ˈjuːʒʊəli ~ ˈjuːʒli ~ ˈjuːʒəli ~ ˈju.ʒu.(ə.)li ~ ˈju.ʒə.li	unresolved
+value	-	vˈælju ~ ˈvæl.ju	ˈvæ.lju	CMUdict agree	Wiktionary agree	-		verified
+evidence	-	ˈɛvədəns ~ ˈɛv.ɪ.dəns ~ ˈɛv.ə.dəns	ˈɛ.və.dn̩s	CMUdict agree	Wiktionary agree	-		verified
+follow	-	fˈɑloʊ	ˈfɑ.loʊ	CMUdict agree	-	-		single
+lives	-	lˈɪvz ~ lˈaɪvz ~ lɪvz ~ laɪvz	ˈlɪvz	CMUdict agree	Wiktionary agree	-		verified
+official	-	əfˈɪʃəl ~ əˈfɪʃəl	ə.ˈfɪ.ʃl̩	CMUdict agree	Wiktionary agree	-		verified
+ok	-	ˈoʊkˈeɪ ~ ˌoʊˈkeɪ	ˌoʊ.ˈkeɪ	CMUdict agree	Wiktionary agree	-		verified
+production	-	pɹədˈʌkʃən ~ pɹoʊdˈʌkʃən ~ pɚdˈʌkʃən ~ pɹəˈdʌkʃən	pɹə.ˈdʌk.ʃən	CMUdict agree	Wiktionary agree	-		verified
+rate	-	ɹˈeɪt ~ ɹeɪt	ˈɹeɪt	CMUdict agree	Wiktionary agree	-		verified
+reading	-	ɹˈidɪŋ ~ ɹˈɛdɪŋ ~ ˈɹiːdɪŋ	ˈɹi.ɾɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+round	-	ɹˈaʊnd ~ ˈɹaʊ̯nd	ˈɹaʊnd	CMUdict agree	Wiktionary agree	-		verified
+save	-	sˈeɪv ~ seɪv	ˈseɪv	CMUdict agree	Wiktionary agree	-		verified
+stand	-	stˈænd ~ stænd	ˈstænd	CMUdict agree	Wiktionary agree	-		verified
+stuff	-	stˈʌf ~ stʌf	ˈstʌf	CMUdict agree	Wiktionary agree	-		verified
+tax	-	tˈæks ~ tæks	ˈtæks	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+whatever	-	wˌʌtˈɛvɚ ~ hwˌʌtˈɛvɚ ~ wʌtˈɛv.ɚ	ˌwʌ.ˈtɛ.vɚ	CMUdict agree	Wiktionary agree	-		verified
+amount	-	əmˈaʊnt ~ əˈmaʊnt	ə.ˈmaʊnt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+blue	-	blˈu ~ blu	ˈblu	CMUdict agree	Wiktionary agree	-		verified
+countries	-	kˈʌntɹiz ~ ˈkʌntɹiz	ˈkʌn.tɹiz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+david	-	dˈeɪvɪd ~ ˈdeɪvɪd ~ ˈdeɪvəd	ˈdeɪ.vɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+drive	-	dɹˈaɪv ~ dɹaɪv	ˈdɹaɪv	CMUdict agree	Wiktionary agree	-		verified
+eat	-	ˈit ~ it	ˈit	CMUdict agree	Wiktionary agree	-		verified
+fall	-	fˈɔl ~ fˈɑl ~ fɔl	ˈfɔl	CMUdict agree	Wiktionary agree	-		verified
+fast	-	fˈæst ~ fæst	ˈfæst	CMUdict agree	Wiktionary agree	-		verified
+federal	-	fˈɛdɚəl ~ fˈɛdɹəl ~ ˈfɛdəɹəl	ˈfɛ.ɾɚ.əl	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+feeling	-	fˈilɪŋ ~ ˈfi.lɪŋ	ˈfi.lɪŋ	CMUdict agree	Wiktionary agree	-		verified
+felt	-	fˈɛlt ~ ˈfɛlt	ˈfɛlt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+green	-	ɡɹˈin ~ ɡɹin	ˈɡɹin	CMUdict agree	Wiktionary agree	-		verified
+league	-	lˈiɡ ~ liːɡ	ˈliɡ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+management	-	mˈænədʒmənt ~ mˈænɪdʒmənt ~ ˈmæn.ɪdʒ.mənt	ˈmæ.nɪdʒ.mənt	CMUdict agree	Wiktionary agree	-		verified
+match	-	mˈætʃ ~ mæt͡ʃ	ˈmætʃ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+model	-	mˈɑdəl	ˈmɑ.ɾl̩	CMUdict agree	-	-	ɾ for t or d between vowels	single
+picture	-	pˈɪktʃɚ ~ ˈpɪk.t͡ʃɚ	ˈpɪk.tʃɚ	CMUdict agree	Wiktionary agree	-		verified
+size	-	sˈaɪz ~ saɪz	ˈsaɪz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+step	-	stˈɛp ~ stɛp	ˈstɛp	CMUdict agree	Wiktionary agree	-		verified
+trust	-	tɹˈʌst ~ tɹʌst	ˈtɹʌst	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+you've	-	jˈuv ~ juv ~ jʊv ~ jəv	ˈjuv	CMUdict agree	Wiktionary agree	-		verified
+central	-	sˈɛntɹəl ~ ˈsɛntɹ(ə)l	ˈsɛn.tɹəl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+changes	-	tʃˈeɪndʒəz ~ tʃˈeɪndʒɪz	ˈtʃeɪn.dʒəz	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈt͡ʃeɪnd͡ʒɪz	single
+england	-	ˈɪŋɡlənd ~ ˈɪŋ.ɡlənd ~ ˈɪŋ.lənd	ˈɪŋ.ɡlənd	CMUdict agree	Wiktionary agree	-		verified
+forward	-	fˈɔɹwɚd ~ ˈfɔɹwəɹd	ˈfɔɹ.wɚd	CMUdict agree	Wiktionary agree	-		verified
+groups	-	ɡɹˈups ~ ɡɹuːps	ˈɡɹups	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+hey	-	hˈeɪ ~ heɪ	ˈheɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+mom	-	mˈɑm ~ mɑm	ˈmɑm	CMUdict agree	Wiktionary agree	-		verified
+page	-	pˈeɪdʒ ~ peɪd͡ʒ	ˈpeɪdʒ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+paid	-	pˈeɪd ~ peɪd	ˈpeɪd	CMUdict agree	Wiktionary agree	-		verified
+range	-	ɹˈeɪndʒ ~ ˈɹeɪnd͡ʒ	ˈɹeɪndʒ	CMUdict agree	Wiktionary agree	-		verified
+review	-	ɹˌivjˈu	ˌɹi.ˈvju	CMUdict agree	Wiktionary weak	-	also ɹɪˈvju	single
+science	-	sˈaɪəns ~ ˈsaɪ.əns	ˈsaɪ.əns	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+trade	-	tɹˈeɪd ~ tɹeɪd	ˈtɹeɪd	CMUdict agree	Wiktionary agree	-		verified
+uk	-	jˌukˈeɪ	ˌju.ˈkeɪ	CMUdict agree	-	-		single
+upon	-	əpˈɑn	ə.ˈpɑn	CMUdict agree	Wiktionary differ	-	in: text to phones; also əˈpɔn	unresolved
+various	-	vˈɛɹiəs ~ ˈvɛəɹi.əs ~ ˈvæɹi.əs	ˈvɛ.ɹi.əs	CMUdict agree	Wiktionary agree	-		verified
+attention	-	ətˈɛnʃən ~ əˈtɛn.ʃn̩	ə.ˈtɛn.ʃən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+brother	-	bɹˈʌðɚ ~ ˈbɹʌðɚ	ˈbɹʌ.ðɚ	CMUdict agree	Wiktionary agree	-		verified
+cannot	-	kˈænɑt ~ kənˈɑt ~ ˈkænɑt ~ kəˈnɑt	ˈkæ.nɑt	CMUdict agree	Wiktionary agree	-		verified
+character	-	kˈɛɹɪktɚ	ˈkɛ.ɹɪk.tɚ	CMUdict agree	Wiktionary weak	-	also ˈkæɹ(ə)ktɚ	single
+chief	-	tʃˈif ~ t͡ʃiːf	ˈtʃif	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+cup	-	kˈʌp ~ ˈkʌp	ˈkʌp	CMUdict agree	Wiktionary agree	-		verified
+football	-	fˈʊtbˌɔl ~ ˈfʊt.bɔl	ˈfʊt.ˌbɔl	CMUdict agree	Wiktionary agree	-		verified
+hate	-	hˈeɪt ~ heɪt	ˈheɪt	CMUdict agree	Wiktionary agree	-		verified
+haven't	-	hˈævənt ~ hˈævən ~ ˈhæv.n̩t	ˈhæ.vənt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+james	-	dʒˈeɪmz ~ d͡ʒeɪmz	ˈdʒeɪmz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+led	-	lˈɛd ~ ˈlɛd	ˈlɛd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+looked	-	lˈʊkt ~ lʊkt	ˈlʊkt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+lower	-	lˈoʊɚ ~ ˈloʊ.ɚ ~ ˈlaʊɚ ~ ˈlaʊ.ɚ	ˈloʊ.ɚ	CMUdict agree	Wiktionary agree	-		verified
+natural	-	nˈætʃɚəl ~ nˈætʃɹəl ~ ˈnæt͡ʃ.(ə.)ɹəl	ˈnæ.tʃɚ.əl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+october	-	ɑktˈoʊbɚ ~ ɑkˈtoʊ.bəɹ	ɑk.ˈtoʊ.bɚ	CMUdict agree	Wiktionary agree	-		verified
+property	-	pɹˈɑpɚti	ˈpɹɑ.pɚ.ɾi	CMUdict agree	-	-	ɾ for t or d between vowels	single
+quality	-	kwˈɑləti ~ ˈkwɑləti	ˈkwɑ.lə.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+send	-	sˈɛnd ~ sɛnd	ˈsɛnd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+style	-	stˈaɪl ~ staɪl	ˈstaɪl	CMUdict agree	Wiktionary agree	-		verified
+vote	-	vˈoʊt ~ voʊt	ˈvoʊt	CMUdict agree	Wiktionary agree	-		verified
+amazing	-	əmˈeɪzɪŋ ~ əˈmeɪ.zɪŋ ~ əˈmeɪ.zɪnɡ	ə.ˈmeɪ.zɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+august	-	ˈɑɡəst ~ ˈɔɡəst	ˈɔ.ɡəst	CMUdict agree	Wiktionary differ	-	in: text to phones; also ɔˈɡʌst	unresolved
+blood	-	blˈʌd ~ blʌd	ˈblʌd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+china	-	tʃˈaɪnə ~ ˈt͡ʃaɪ̯nə	ˈtʃaɪ.nə	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+complete	-	kəmplˈit ~ kəmˈpliːt	kəm.ˈplit	CMUdict agree	Wiktionary agree	-		verified
+dog	-	dˈɔɡ	ˈdɔɡ	CMUdict agree	-	-		single
+economic	-	ˌɛkənˈɑmɪk ~ ˌikənˈɑmɪk	ˌɛ.kə.ˈnɑ.mɪk	CMUdict agree	-	-		single
+hell	-	hˈɛl ~ hɛl	ˈhɛl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+involved	-	ˌɪnvˈɑlvd ~ ɪnˈvɑlvd	ˌɪn.ˈvɑlvd	CMUdict agree	Wiktionary agree	-		verified
+itself	-	ˌɪtsˈɛlf ~ ɪtˈsɛlf	ˌɪt.ˈsɛlf	CMUdict agree	Wiktionary agree	-		verified
+language	-	lˈæŋɡwədʒ ~ lˈæŋɡwɪdʒ ~ ˈlæŋ.ɡwɪd͡ʒ	ˈlæŋ.ɡwɪdʒ	CMUdict agree	Wiktionary agree	-		verified
+lord	-	lˈɔɹd ~ loɹd	ˈlɔɹd	CMUdict agree	Wiktionary agree	-		verified
+november	-	noʊvˈɛmbɚ ~ noʊˈvɛmbɚ	noʊ.ˈvɛm.bɚ	CMUdict agree	Wiktionary agree	-		verified
+oil	-	ˈɔɪl ~ ɔɪl	ˈɔɪl	CMUdict agree	Wiktionary agree	-		verified
+related	-	ɹɪlˈeɪtɪd ~ ɹˌilˈeɪtɪd ~ ɹilˈeɪtɪd ~ ɹɪˈleɪtɪd	ɹɪ.ˈleɪ.ɾɪd	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+serious	-	sˈɪɹiəs ~ ˈsɪə.ɹi.əs ~ ˈsiɹ.i.əs	ˈsɪ.ɹi.əs	CMUdict agree	Wiktionary agree	-		verified
+stage	-	stˈeɪdʒ ~ steɪd͡ʒ ~ stɑːʒ	ˈsteɪdʒ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+terms	-	tˈɝmz ~ tɝmz	ˈtɝmz	CMUdict agree	Wiktionary agree	-		verified
+title	-	tˈaɪtəl ~ ˈtaɪ̯.təl ~ ˈtaɪ̯.ɾəl	ˈtaɪ.ɾl̩	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+add	-	ˈæd ~ æd	ˈæd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+article	-	ˈɑɹtəkəl ~ ˈɑɹtɪkəl ~ ˈɑɹtɪkəl ~ ˈɑɹtəkl̩	ˈɑɹ.ɾə.kl̩	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+attack	-	ətˈæk ~ əˈtæk	ə.ˈtæk	CMUdict agree	Wiktionary agree	-		verified
+born	-	bˈɔɹn	ˈbɔɹn	CMUdict agree	-	-		single
+couldn't	-	kˈʊdənt ~ kˈʊdən ~ ˈkʊd.n̩t	ˈkʊ.dn̩t	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+damn	-	dˈæm ~ ˈdæm	ˈdæm	CMUdict agree	Wiktionary agree	-		verified
+decided	-	dˌɪsˈaɪdɪd	ˌdɪ.ˈsaɪ.ɾɪd	CMUdict agree	-	-	ɾ for t or d between vowels	single
+decision	-	dɪsˈɪʒən ~ dɪˈsɪʒn̩	dɪ.ˈsɪ.ʒən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+enjoy	-	ˌɛndʒˈɔɪ ~ ɪndʒˈɔɪ ~ ɛnˈd͡ʒɔɪ ~ ɪnˈd͡ʒɔɪ ~ ənˈd͡ʒɔɪ	ˌɛn.ˈdʒɔɪ	CMUdict agree	Wiktionary agree	-		verified
+entire	-	ɪntˈaɪɚ ~ ɪnˈtaɪɚ ~ ənˈtaɪɚ	ɪn.ˈtaɪ.ɚ	CMUdict agree	Wiktionary agree	-		verified
+french	-	fɹˈɛntʃ ~ fɹɛnt͡ʃ	ˈfɹɛntʃ	CMUdict agree	Wiktionary agree	-		verified
+january	-	dʒˈænjuˌɛɹi ~ ˈd͡ʒæn.juˌɛɹi ~ ˈd͡ʒæn.juˌæɹi	ˈdʒæ.nju.ˌɛ.ɹi	CMUdict agree	Wiktionary agree	-		verified
+kill	-	kˈɪl ~ ˈkɪl	ˈkɪl	CMUdict agree	Wiktionary agree	-		verified
+met	-	mˈɛt ~ mɛt	ˈmɛt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+perhaps	-	pɚhˈæps ~ pɚˈhæps	pɚ.ˈhæps	CMUdict agree	Wiktionary agree	-		verified
+release	-	ɹilˈis ~ ɹəˈliːs ~ ɹɪˈliːs ~ ɹiˈliːs ~ ɹiːˈliːs	ɹi.ˈlis	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+situation	-	sˌɪtʃuˈeɪʃən ~ ˌsɪt.juːˈeɪ.ʃən ~ ˌsɪt.juˈeɪ.ʃən ~ ˌsɪ.t͡ʃuˈ(w)eɪ.ʃən	ˌsɪ.tʃu.ˈeɪ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+technology	-	tɛknˈɑlədʒi ~ tɛkˈnɑ.lə.dʒi	tɛk.ˈnɑ.lə.dʒi	CMUdict agree	Wiktionary agree	-		verified
+turned	-	tˈɝnd ~ tɝnd	ˈtɝnd	CMUdict agree	Wiktionary agree	-		verified
+website	-	wˈɛbsˌaɪt ~ ˈwɛb(ˌ)saɪt	ˈwɛb.ˌsaɪt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+written	-	ɹˈɪtən ~ ˈɹɪ.tn̩	ˈɹɪʔ.n̩	CMUdict agree	Wiktionary (no accent named) agree	-	ʔ for t before a consonant	verified
+choice	-	tʃˈɔɪs ~ tʃɔɪs	ˈtʃɔɪs	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+code	-	kˈoʊd ~ koʊd	ˈkoʊd	CMUdict agree	Wiktionary agree	-		verified
+considered	-	kənsˈɪdɚd ~ kənˈsɪdɚd	kən.ˈsɪ.ɾɚd	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+continue	-	kəntˈɪnju ~ kənˈtɪn.ju	kən.ˈtɪ.nju	CMUdict agree	Wiktionary agree	-		verified
+council	-	kˈaʊnsəl ~ ˈkaʊn.səl	ˈkaʊn.sl̩	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+cover	-	kˈʌvɚ ~ ˈkʌvɚ	ˈkʌ.vɚ	CMUdict agree	Wiktionary agree	-		verified
+currently	-	kˈɝəntli ~ ˈkʌɹ ənt.li ~ kɝ.ənt.li	ˈkɝ.ənt.li	CMUdict agree	Wiktionary agree	-		verified
+door	-	dˈɔɹ ~ doɹ	ˈdɔɹ	CMUdict agree	Wiktionary agree	-		verified
+election	-	ɪlˈɛkʃən ~ ɪˈlɛkʃ(ə)n	ɪ.ˈlɛk.ʃən	CMUdict agree	Wiktionary agree	-		verified
+european	-	jˌʊɹəpˈiən ~ ˌjʊɹ.əˈpi.ən ~ ˌjɝ.əˈpi.ən	ˌjʊ.ɹə.ˈpi.ən	CMUdict agree	Wiktionary agree	-		verified
+events	-	ɪvˈɛnts ~ ivˈɛnts ~ ɪˈvɛnts	ɪ.ˈvɛnts	CMUdict agree	Wiktionary agree	-		verified
+financial	-	fənˈænʃəl ~ fɪnˈænʃəl ~ fˌaɪnˈænʃəl	fə.ˈnæn.ʃl̩	CMUdict agree	Wiktionary differ	-	in: text to phones; also faɪˈnæn.ʃəl	unresolved
+foreign	-	fˈɔɹən ~ fˈɑɹən ~ ˈfɔɹɪn ~ ˈfɔɹən ~ ˈfɑɹɪn	ˈfɔ.ɹən	CMUdict agree	Wiktionary agree	-		verified
+hair	-	hˈɛɹ ~ ˈhɛɚ	ˈhɛɹ	CMUdict agree	Wiktionary agree	-		verified
+increase	-	ˌɪnkɹˈis ~ ˈɪnkɹˌis ~ ɪnˈkɹiːs ~ ˈɪnkɹiːs	ˌɪn.ˈkɹis	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+legal	-	lˈiɡəl ~ ˈli.ɡəl	ˈli.ɡl̩	CMUdict agree	Wiktionary agree	-		verified
+lose	-	lˈuz ~ luz	ˈluz	CMUdict agree	Wiktionary agree	-		verified
+pick	-	pˈɪk ~ pɪk	ˈpɪk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+race	-	ɹˈeɪs ~ ɹeɪs	ˈɹeɪs	CMUdict agree	Wiktionary agree	-		verified
+seem	-	sˈim ~ ˈsiːm	ˈsim	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+seven	-	sˈɛvən ~ ˈsɛvən	ˈsɛ.vən	CMUdict agree	Wiktionary agree	-		verified
+sign	-	sˈaɪn ~ saɪn	ˈsaɪn	CMUdict agree	Wiktionary agree	-		verified
+simple	-	sˈɪmpəl ~ ˈsɪm.pəl	ˈsɪm.pl̩	CMUdict agree	Wiktionary agree	-		verified
+simply	-	sˈɪmpli ~ ˈsɪmpli	ˈsɪm.pli	CMUdict agree	Wiktionary agree	-		verified
+staff	-	stˈæf ~ stɑːf ~ stæf	ˈstæf	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+super	-	sˈupɚ ~ ˈsupɚ	ˈsu.pɚ	CMUdict agree	Wiktionary agree	-		verified
+union	-	jˈunjən ~ ˈjuː.njən ~ ˈjuː.ni.ən	ˈju.njən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+walk	-	wˈɔk ~ wˈɑk ~ wɔk	ˈwɔk	CMUdict agree	Wiktionary agree	-		verified
+washington	-	wˈɑʃɪŋtən ~ wˈɔʃɪŋtən ~ ˈwɑʃɪŋtən ~ ˈwɔʃɪŋtən ~ wɔɹʃɪŋtən	ˈwɑ.ʃɪŋ.tən	CMUdict agree	Wiktionary agree	-		verified
+began	-	bɪɡˈæn ~ biɡˈæn ~ bɪˈɡæn	bɪ.ˈɡæn	CMUdict agree	Wiktionary agree	-		verified
+built	-	bˈɪlt ~ ˈbɪlt	ˈbɪlt	CMUdict agree	Wiktionary agree	-		verified
+career	-	kɚˈɪɹ ~ kəˈɹɪɹ	kɚ.ˈɪɹ	CMUdict agree	Wiktionary agree	-		verified
+changed	-	tʃˈeɪndʒd ~ t͡ʃeɪnd͡ʒd	ˈtʃeɪndʒd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+crazy	-	kɹˈeɪzi ~ ˈkɹeɪ.zi	ˈkɹeɪ.zi	CMUdict agree	Wiktionary agree	-		verified
+daily	-	dˈeɪli ~ ˈdeɪli	ˈdeɪ.li	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+daughter	-	dˈɔtɚ ~ ˈdɔ.tɚ	ˈdɔ.ɾɚ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+december	-	dɪsˈɛmbɚ ~ dɪˈsɛm.bɚ	dɪ.ˈsɛm.bɚ	CMUdict agree	Wiktionary agree	-		verified
+die	-	dˈaɪ ~ daɪ	ˈdaɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+difficult	-	dˈɪfəkəlt	ˈdɪ.fə.kl̩t	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈdɪfɪkəlt	single
+figure	-	fˈɪɡjɚ ~ ˈfɪɡɚ ~ ˈfɪɡjɚ	ˈfɪ.ɡjɚ	CMUdict agree	Wiktionary agree	-		verified
+hospital	-	hˈɑspˌɪtəl ~ ˈhɑs.pɪ.tl̩ ~ ˈhɑs.pɪ.ɾl̩	ˈhɑ.ˌspɪ.ɾl̩	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+knows	-	nˈoʊz ~ noʊz	ˈnoʊz	CMUdict agree	Wiktionary agree	-		verified
+loss	-	lˈɔs ~ lɔs	ˈlɔs	CMUdict agree	Wiktionary agree	-		verified
+modern	-	mˈɑdɚn ~ ˈmɑ.dɚn	ˈmɑ.ɾɚn	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+ones	-	wˈʌnz ~ wʌnz	ˈwʌnz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+paper	-	pˈeɪpɚ ~ ˈpeɪ̯.pəɹ	ˈpeɪ.pɚ	CMUdict agree	Wiktionary agree	-		verified
+parts	-	pˈɑɹts ~ pɑːɹts	ˈpɑɹts	CMUdict agree	Wiktionary agree	-		verified
+popular	-	pˈɑpjəlɚ ~ ˈpɑ.pjə.lɚ	ˈpɑ.pjə.lɚ	CMUdict agree	Wiktionary agree	-		verified
+published	-	pˈʌblɪʃt ~ ˈpʌblɪʃt	ˈpʌ.blɪʃt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+safe	-	sˈeɪf ~ ˈseɪ̯f	ˈseɪf	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+starting	-	stˈɑɹtɪŋ ~ ˈstɑɹtɪŋ	ˈstɑɹ.ɾɪŋ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+systems	-	sˈɪstəmz ~ ˈsɪstəmz	ˈsɪ.stəmz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+version	-	vˈɝʒən ~ ˈvɝʒən	ˈvɝ.ʒən	CMUdict agree	Wiktionary agree	-		verified
+voice	-	vˈɔɪs ~ vɔɪs	ˈvɔɪs	CMUdict agree	Wiktionary agree	-		verified
+whose	-	hˈuz ~ huːz	ˈhuz	CMUdict agree	Wiktionary agree	-		verified
+writing	-	ɹˈaɪtɪŋ ~ ˈɹaɪtɪŋ	ˈɹaɪ.ɾɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+army	-	ˈɑɹmi ~ ˈɑɹ.mi	ˈɑɹ.mi	CMUdict agree	Wiktionary agree	-		verified
+australia	-	ɔstɹˈeɪljə ~ ɔˈstɹeɪl.jə ~ ɔˈstɹeɪl.i.ə	ɔ.ˈstɹeɪ.ljə	CMUdict agree	Wiktionary agree	-		verified
+earth	-	ˈɝθ ~ ɝθ	ˈɝθ	CMUdict agree	Wiktionary agree	-		verified
+forget	-	fɚɡˈɛt ~ fɔɹɡˈɛt ~ fɚˈɡɛt	fɚ.ˈɡɛt	CMUdict agree	Wiktionary agree	-		verified
+goal	-	ɡˈoʊl ~ ɡoʊl	ˈɡoʊl	CMUdict agree	Wiktionary agree	-		verified
+huge	-	hjˈudʒ ~ jˈudʒ ~ hjud͡ʒ	ˈhjudʒ	CMUdict agree	Wiktionary agree	-		verified
+internet	-	ˈɪntɚnˌɛt ~ ˈɪn.(t)ɚˌnɛt ~ ˈɪntɚˌnɛt ~ ˌɪntɚˈnɛt	ˈɪn.tɚ.ˌnɛt	CMUdict agree	Wiktionary agree	-		verified
+listen	-	lˈɪsən ~ ˈlɪsən	ˈlɪ.sn̩	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+okay	-	ˌoʊkˈeɪ ~ ˌoʊˈkeɪ ~ əˈkeɪ	ˌoʊ.ˈkeɪ	CMUdict agree	Wiktionary agree	-		verified
+practice	-	pɹˈæktəs ~ pɹˈæktɪs	ˈpɹæk.təs	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈpɹæktɪs	single
+rules	-	ɹˈulz ~ ˈɹulz	ˈɹulz	CMUdict agree	Wiktionary agree	-		verified
+sea	-	sˈi ~ siː	ˈsi	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+sir	-	sˈɝ ~ sɜɹ ~ səɹ ~ sə(ɹ)	ˈsɝ	CMUdict agree	Wiktionary agree	-		verified
+success	-	səksˈɛs ~ səkˈsɛs	sək.ˈsɛs	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+towards	-	təwˈɔɹdz ~ tˈɔɹdz	tə.ˈwɔɹdz	CMUdict agree	Wiktionary weak	-	also tʊˈwɔɹdz ~ ˈtɔɹdz ~ ˈtoʊɚdz	single
+waiting	-	wˈeɪtɪŋ ~ ˈweɪtɪŋ	ˈweɪ.ɾɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+ways	-	wˈeɪz ~ weɪz	ˈweɪz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+access	-	ˈæksˌɛs ~ ˈækˌsɛs ~ əkˈsɛs	ˈæk.ˌsɛs	CMUdict agree	Wiktionary agree	-		verified
+aren't	-	ˈɑɹənt ~ ˈɑɹnt ~ ɑɹ(ə)nt	ˈɑ.ɹənt	CMUdict agree	Wiktionary agree	-		verified
+base	-	bˈeɪs ~ beɪs	ˈbeɪs	CMUdict agree	Wiktionary agree	-		verified
+below	-	bɪlˈoʊ ~ bilˈoʊ ~ bɪˈloʊ	bɪ.ˈloʊ	CMUdict agree	Wiktionary agree	-		verified
+created	-	kɹiˈeɪtəd ~ kɹiˈeɪtɪd ~ kɹiˈeɪ̯t.ɪd	kɹi.ˈeɪ.ɾɪd	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+deep	-	dˈip ~ diːp	ˈdip	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+followed	-	fˈɑloʊd	ˈfɑ.loʊd	CMUdict agree	-	-		single
+la	-	lˈɑ ~ lɑː	ˈlɑ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+lol	-	lˈɔl	ˈlɔl	CMUdict agree	-	-		single
+mark	-	mˈɑɹk ~ mɑɹk	ˈmɑɹk	CMUdict agree	Wiktionary agree	-		verified
+missing	-	mˈɪsɪŋ ~ ˈmɪsɪŋ	ˈmɪ.sɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+offer	-	ˈɔfɚ ~ ˈɔfɚ	ˈɔ.fɚ	CMUdict agree	Wiktionary agree	-		verified
+pass	-	pˈæs ~ pɑːs ~ pæs	ˈpæs	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+professional	-	pɹəfˈɛʃənəl ~ pɹəˈfɛʃ.ə.nəl	pɹə.ˈfɛ.ʃə.nl̩	CMUdict agree	Wiktionary agree	-		verified
+released	-	ɹilˈist	ɹi.ˈlist	CMUdict agree	Wiktionary (no accent named) weak	-	also ɹɪˈliːst	single
+risk	-	ɹˈɪsk ~ ɹɪsk	ˈɹɪsk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+schools	-	skˈulz ~ skulz	ˈskulz	CMUdict agree	Wiktionary agree	-		verified
+sleep	-	slˈip ~ sliːp	ˈslip	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+table	-	tˈeɪbəl ~ ˈteɪbl̩	ˈteɪ.bl̩	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+ten	-	tˈɛn ~ tɛn	ˈtɛn	CMUdict agree	Wiktionary agree	-		verified
+truth	-	tɹˈuθ ~ tɹuθ	ˈtɹuθ	CMUdict agree	Wiktionary agree	-		verified
+ball	-	bˈɔl ~ bɔl	ˈbɔl	CMUdict agree	Wiktionary agree	-		verified
+box	-	bˈɑks ~ bɑks	ˈbɑks	CMUdict agree	Wiktionary agree	-		verified
+build	-	bˈɪld ~ bɪld	ˈbɪld	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+card	-	kˈɑɹd ~ kɑɹd	ˈkɑɹd	CMUdict agree	Wiktionary agree	-		verified
+cases	-	kˈeɪsəz ~ kˈeɪsɪz	ˈkeɪ.səz	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈkeɪsɪz	single
+dark	-	dˈɑɹk ~ dɑɹk	ˈdɑɹk	CMUdict agree	Wiktionary agree	-		verified
+district	-	dˈɪstɹɪkt ~ ˈdɪstɹɪkt	ˈdɪ.stɹɪkt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+europe	-	jˈʊɹəp ~ ˈjʊɚ.əp ~ ˈjɝ.əp	ˈjʊ.ɹəp	CMUdict agree	Wiktionary agree	-		verified
+george	-	dʒˈɔɹdʒ	ˈdʒɔɹdʒ	CMUdict agree	-	-		single
+india	-	ˈɪndiə ~ ˈɪndi.ə	ˈɪn.di.ə	CMUdict agree	Wiktionary agree	-		verified
+mine	-	mˈaɪn ~ maɪ̯n	ˈmaɪn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+minister	-	mˈɪnəstɚ ~ mˈɪnɪstɚ ~ ˈmɪn.əˌstɚ	ˈmɪ.nə.stɚ	CMUdict agree	Wiktionary agree	-		verified
+note	-	nˈoʊt ~ noʊ̯t	ˈnoʊt	CMUdict agree	Wiktionary agree	-		verified
+percent	-	pɚsˈɛnt ~ pɚˈsɛnt	pɚ.ˈsɛnt	CMUdict agree	Wiktionary agree	-		verified
+piece	-	pˈis ~ piːs	ˈpis	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+products	-		ˈpɹɑ.ɾʌkts	CMUdict weak	-	-	in: weak vowel; also pɹˈɑdəkts ~ pɹˈɑdəks; ɾ for t or d between vowels	unresolved
+recent	-	ɹˈisənt ~ ˈɹi.sənt	ˈɹi.sn̩t	CMUdict agree	Wiktionary agree	-		verified
+seeing	-	sˈiɪŋ ~ ˈsiː.ɪŋ	ˈsi.ɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+straight	-	stɹˈeɪt ~ stɹeɪt	ˈstɹeɪt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+visit	-	vˈɪzɪt ~ ˈvɪzɪt	ˈvɪ.zɪt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+wall	-	wˈɔl ~ wɔl	ˈwɔl	CMUdict agree	Wiktionary agree	-		verified
+wanna	-	wˈɑnə	ˈwɑ.nə	CMUdict agree	-	-		single
+we've	-	wˈiv ~ wiv	ˈwiv	CMUdict agree	Wiktionary agree	-		verified
+wrote	-	ɹˈoʊt ~ ɹoʊt	ˈɹoʊt	CMUdict agree	Wiktionary agree	-		verified
+allowed	-	əlˈaʊd ~ əˈlaʊd	ə.ˈlaʊd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+boys	-	bˈɔɪz ~ bɔɪz	ˈbɔɪz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+culture	-	kˈʌltʃɚ ~ ˈkʌlt͡ʃɚ	ˈkʌl.tʃɚ	CMUdict agree	Wiktionary agree	-		verified
+etc	-	ˌɛtsˈɛtɚə ~ ˌɛt ˈsɛt(ə)ɹə	ˌɛt.ˈsɛ.ɾɚ.ə	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+fans	-	fˈænz ~ fænz	ˈfænz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+february	-	fˈɛbjəwˌɛɹi ~ fˈɛbɹuˌɛɹi	ˈfɛ.bjə.ˌwɛ.ɹi	CMUdict agree	Wiktionary differ	-	in: text to phones; also ˈfɛb.ɹuˌɛɹi ~ ˈfɛb.juˌɛ(ə)ɹi	unresolved
+gives	-	ɡˈɪvz ~ ɡɪvz	ˈɡɪvz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+growth	-	ɡɹˈoʊθ ~ ɡɹoʊθ	ˈɡɹoʊθ	CMUdict agree	Wiktionary agree	-		verified
+included	-	ˌɪnklˈudəd ~ ˌɪnklˈudɪd	ˌɪn.ˈklu.ɾəd	CMUdict agree	Wiktionary (no accent named) weak	-	also ɪnˈkluːdɪd; ɾ for t or d between vowels	single
+married	-	mˈɛɹid ~ ˈmæɹ.id	ˈmɛ.ɹid	CMUdict agree	Wiktionary agree	-		verified
+officer	-	ˈɔfəsɚ ~ ˈɔfɪsɚ ~ ˈɔ.fɪ.sɚ	ˈɔ.fɪ.sɚ	CMUdict agree	Wiktionary agree	-		verified
+pain	-	pˈeɪn ~ peɪ̯n	ˈpeɪn	CMUdict agree	Wiktionary agree	-		verified
+paul	-	pˈɔl ~ pɔl	ˈpɔl	CMUdict agree	Wiktionary agree	-		verified
+places	-	plˈeɪsəz ~ plˈeɪsɪz	ˈpleɪ.səz	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈpleɪsɪz	single
+respect	-	ɹɪspˈɛkt ~ ɹispˈɛkt ~ ɹɪˈspɛkt	ɹɪ.ˈspɛkt	CMUdict agree	Wiktionary agree	-		verified
+response	-	ɹɪspˈɑns ~ ɹispˈɑns ~ ɹɪˈspɑns	ɹɪ.ˈspɑns	CMUdict agree	Wiktionary agree	-		verified
+river	-	ɹˈɪvɚ ~ ˈɹɪvɚ ~ ˈɹaɪvɚ	ˈɹɪ.vɚ	CMUdict agree	Wiktionary agree	-		verified
+rock	-	ɹˈɑk ~ ɹɑk	ˈɹɑk	CMUdict agree	Wiktionary agree	-		verified
+shall	-	ʃˈæl ~ ʃæl ~ ʃəl	ˈʃæl	CMUdict agree	Wiktionary agree	-		verified
+speak	-	spˈik ~ spik	ˈspik	CMUdict agree	Wiktionary agree	-		verified
+specific	-	spəsˈɪfɪk ~ spɪsˈɪfɪk ~ spɪˈsɪf.ɪk ~ spəˈsɪf.ɪk	spə.ˈsɪ.fɪk	CMUdict agree	Wiktionary agree	-		verified
+standard	-	stˈændɚd ~ ˈstændɚd	ˈstæn.dɚd	CMUdict agree	Wiktionary agree	-		verified
+tonight	-	tənˈaɪt ~ tʊnˈaɪt ~ təˈnaɪt	tə.ˈnaɪt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+write	-	ɹˈaɪt ~ ɹaɪt ~ ɹəɪt	ˈɹaɪt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+album	-	ˈælbəm ~ ˈælbəm	ˈæl.bəm	CMUdict agree	Wiktionary agree	-		verified
+century	-	sˈɛntʃɚi ~ ˈsɛn.(t)ʃ(ə.)ɹi	ˈsɛn.tʃɚ.i	CMUdict agree	Wiktionary agree	-		verified
+charge	-	tʃˈɑɹdʒ ~ ˈt͡ʃɑɹd͡ʒ	ˈtʃɑɹdʒ	CMUdict agree	Wiktionary agree	-		verified
+cold	-	kˈoʊld ~ koʊld ~ kɔːld	ˈkoʊld	CMUdict agree	Wiktionary agree	-		verified
+create	-	kɹiˈeɪt ~ kɹiːˈeɪt	kɹi.ˈeɪt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+effect	-	ɪfˈɛkt ~ ˈifɛkt ~ əfˈɛkt ~ ɪˈfɛkt	ɪ.ˈfɛkt	CMUdict agree	Wiktionary agree	-		verified
+eight	-	ˈeɪt ~ eɪt	ˈeɪt	CMUdict agree	Wiktionary agree	-		verified
+except	-	ɪksˈɛpt ~ ɪkˈsɛpt	ɪk.ˈsɛpt	CMUdict agree	Wiktionary agree	-		verified
+eye	-	ˈaɪ ~ ˈaɪ̯	ˈaɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+funny	-	fˈʌni ~ ˈfʌni	ˈfʌ.ni	CMUdict agree	Wiktionary agree	-		verified
+ii	-		ˈɪ	-	-	-		predicted
+limited	-	lˈɪmətəd ~ lˈɪmɪtɪd ~ ˈlɪm.ɪ.tɪd	ˈlɪ.mɪ.ɾɪd	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+moving	-	mˈuvɪŋ ~ ˈmuːvɪŋ	ˈmu.vɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+network	-	nˈɛtwˌɝk ~ ˈnɛt.wɝk	ˈnɛ.ˌtwɝk	CMUdict agree	Wiktionary agree	-		verified
+peace	-	pˈis ~ ˈpiːs	ˈpis	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+provided	-	pɹəvˈaɪdɪd	pɹə.ˈvaɪ.ɾɪd	CMUdict agree	-	-	ɾ for t or d between vowels	single
+recently	-	ɹˈisəntli ~ ɹˈisənli ~ ˈɹi.sənt.li	ˈɹi.sn̩t.li	CMUdict agree	Wiktionary agree	-		verified
+required	-	ɹikwˈaɪɚd ~ ɹikwˈaɪɹd	ɹi.ˈkwaɪ.ɚd	CMUdict agree	Wiktionary weak	-	also ɹɪˈkwaɪɹd	single
+sales	-	sˈeɪlz ~ seɪlz	ˈseɪlz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+spent	-	spˈɛnt ~ spɛnt	ˈspɛnt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+store	-	stˈɔɹ ~ stɔɹ	ˈstɔɹ	CMUdict agree	Wiktionary agree	-		verified
+student	-	stˈudənt ~ ˈstjuː.dn̩t ~ ˈstu.dn̩t	ˈstu.dn̩t	CMUdict agree	Wiktionary agree	-		verified
+tomorrow	-	təmˈɑɹˌoʊ ~ tumˈɑɹˌoʊ ~ təˈmɑɹoʊ ~ tʊˈmɑɹoʊ ~ təˈmɒɹoʊ ~ təˈmɑɹə	tə.ˈmɑ.ˌɹoʊ	CMUdict agree	Wiktionary agree	-		verified
+track	-	tɹˈæk ~ ˈtɹæk	ˈtɹæk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+via	-	vˈaɪə ~ vˈiə ~ ˈvaɪə ~ ˈviː.ə	ˈvaɪ.ə	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+watching	-	wˈɑtʃɪŋ ~ ˈwɑt͡ʃɪŋ	ˈwɑ.tʃɪŋ	CMUdict agree	Wiktionary agree	-		verified
+weight	-	wˈeɪt ~ weɪt	ˈweɪt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+addition	-	ədˈɪʃən ~ əˈdɪʃ.ən	ə.ˈdɪ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+ahead	-	əhˈɛd ~ əˈhɛd	ə.ˈhɛd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+allow	-	əlˈaʊ ~ əˈlaʊ	ə.ˈlaʊ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+anti	-	ˈæntˌi ~ ˈæntˌaɪ	ˈæn.ˌti	CMUdict agree	Wiktionary differ	-	in: text to phones; also ˈæntaɪ	unresolved
+association	-	əsˌoʊsiˈeɪʃən ~ əsˌoʊʃiˈeɪʃən ~ əˌsoʊʃiˈeɪʃən ~ əˌsoʊsiˈeɪʃən	ə.ˌsoʊ.si.ˈeɪ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+brown	-	bɹˈaʊn ~ bɹaʊ̯n	ˈbɹaʊn	CMUdict agree	Wiktionary agree	-		verified
+capital	-	kˈæpətəl ~ kˈæpɪtəl ~ ˈkæpɪtəl	ˈkæ.pɪ.ɾl̩	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+chinese	-	tʃaɪnˈiz ~ ˌt͡ʃaɪˈniz ~ ˈt͡ʃaɪˌniz	tʃaɪ.ˈniz	CMUdict agree	Wiktionary agree	-		verified
+committee	-	kəmˈɪti ~ kəˈmɪt.i ~ ˌkɑ.mɪˈtiː	kə.ˈmɪ.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+conference	-	kˈɑnfɚəns ~ kˈɑnfɹəns ~ ˈkɑn.f(ə.)ɹəns	ˈkɑn.fɚ.əns	CMUdict agree	Wiktionary agree	-		verified
+difference	-	dˈɪfɚəns ~ dˈɪfɹəns ~ ˈdɪf.(ə.)ɹəns	ˈdɪ.fɚ.əns	CMUdict agree	Wiktionary agree	-		verified
+double	-	dˈʌbəl ~ ˈdʌb.əl	ˈdʌ.bl̩	CMUdict agree	Wiktionary agree	-		verified
+expect	-	ɪkspˈɛkt ~ ɪkˈspɛkt ~ ɛkˈspɛkt	ɪk.ˈspɛkt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+gas	-	ɡˈæs ~ ɡæs	ˈɡæs	CMUdict agree	Wiktionary agree	-		verified
+island	-	ˈaɪlənd ~ ˈaɪ.lənd	ˈaɪ.lənd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+moved	-	mˈuvd ~ muːvd	ˈmuvd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+normal	-	nˈɔɹməl ~ ˈnoɹ.məl	ˈnɔɹ.ml̩	CMUdict agree	Wiktionary agree	-		verified
+plans	-	plˈænz ~ plænz	ˈplænz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+population	-	pˌɑpjəlˈeɪʃən ~ ˌpɑ.pjəˈleɪ.ʃən	ˌpɑ.pjə.ˈleɪ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+potential	-	pətˈɛnʃəl ~ pəˈtɛnʃəl	pə.ˈtɛn.ʃl̩	CMUdict agree	Wiktionary agree	-		verified
+pressure	-	pɹˈɛʃɚ ~ ˈpɹɛʃɚ	ˈpɹɛ.ʃɚ	CMUdict agree	Wiktionary agree	-		verified
+radio	-	ɹˈeɪdiˌoʊ ~ ˈɹeɪ.diˌoʊ	ˈɹeɪ.ɾi.ˌoʊ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+russian	-	ɹˈʌʃən ~ ˈɹʌʃ(ə)n	ˈɹʌ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+station	-	stˈeɪʃən ~ ˈsteɪʃən	ˈsteɪ.ʃən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+text	-	tˈɛkst ~ tɛkst	ˈtɛkst	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+treatment	-	tɹˈitmənt ~ ˈtɹiːtmənt	ˈtɹit.mənt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+western	-	wˈɛstɚn ~ hwˈɛstɚn ~ ˈwɛstɚn	ˈwɛ.stɚn	CMUdict agree	Wiktionary agree	-		verified
+ass	-	ˈæs ~ æs	ˈæs	CMUdict agree	Wiktionary agree	-		verified
+beginning	-	bɪɡˈɪnɪŋ ~ bɪˈɡɪn.ɪŋ	bɪ.ˈɡɪ.nɪŋ	CMUdict agree	Wiktionary agree	-		verified
+california	-	kˌæləfˈɔɹnjə ~ ˌkælɪˈfoɹnjə ~ ˌkælɪˈfoɹni.ə ~ ˌkæləˈfoɹnjə ~ ˌkæləˈfoɹni.ə	ˌkæ.lə.ˈfɔɹ.njə	CMUdict agree	Wiktionary agree	-		verified
+campaign	-	kæmpˈeɪn ~ kæmˈpeɪn ~ kəmˈpeɪn	kæm.ˈpeɪn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+certainly	-	sˈɝtənli ~ ˈsɝ.tn̩.li	ˈsɝʔ.n̩.li	CMUdict agree	Wiktionary agree	-	ʔ for t before a consonant	verified
+completely	-	kəmplˈitli ~ kəmˈpliːtli	kəm.ˈplit.li	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+content	-	kˈɑntɛnt ~ kəntˈɛnt ~ kənˈtɛnt ~ ˈkɑn.tɛnt	ˈkɑn.tɛnt	CMUdict agree	Wiktionary agree	-		verified
+credit	-	kɹˈɛdət ~ kɹˈɛdɪt	ˈkɹɛ.ɾət	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈkɹɛdɪt; ɾ for t or d between vowels	single
+cross	-	kɹˈɔs ~ kɹɔs ~ kɹɒs	ˈkɹɔs	CMUdict agree	Wiktionary agree	-		verified
+described	-	dɪskɹˈaɪbd ~ dɪˈskɹaɪbd ~ dəˈskɹaɪbd	dɪ.ˈskɹaɪbd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+despite	-	dɪspˈaɪt	dɪ.ˈspaɪt	CMUdict agree	-	-		single
+female	-	fˈimˌeɪl ~ ˈfiː.meɪl	ˈfi.ˌmeɪl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+focus	-	fˈoʊkəs ~ fˈoʊkɪs ~ ˈfoʊ̯.kəs	ˈfoʊ.kəs	CMUdict agree	Wiktionary agree	-		verified
+hi	-	hˈaɪ ~ haɪ	ˈhaɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+husband	-	hˈʌzbənd ~ ˈhʌzbənd	ˈhʌz.bənd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+ice	-	ˈaɪs ~ aɪs	ˈaɪs	CMUdict agree	Wiktionary agree	-		verified
+individual	-	ˌɪndəvˈɪdʒəwəl	ˌɪn.də.ˈvɪ.dʒə.wəl	CMUdict agree	Wiktionary differ	-	in: text to phones; also ˌɪndɪˈvɪd͡ʒ(u)əl	unresolved
+interesting	-	ˈɪntɹəstɪŋ ~ ˈɪntɹɪstɪŋ ~ ˈɪntɚəstɪŋ ~ ˈɪntɚɪstɪŋ ~ ˈɪntəɹəstɪŋ ~ ˈɪntɹɛstɪŋ ~ ˈɪntɹɪstɪŋ ~ ˈɪn(t)əɹɛstɪŋ ~ ˈɪnt͡ʃɹɛstɪŋ	ˈɪn.tɹɪ.stɪŋ	CMUdict agree	Wiktionary agree	-		verified
+join	-	dʒˈɔɪn ~ ˈd͡ʒɔɪn	ˈdʒɔɪn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+kept	-	kˈɛpt ~ kˈæpt ~ ˈkɛpt	ˈkɛpt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+leading	-	lˈidɪŋ ~ ˈlidɪŋ ~ ˈlɛdɪŋ	ˈli.ɾɪŋ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+loved	-	lˈʌvd ~ lʌvd	ˈlʌvd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+message	-	mˈɛsədʒ ~ mˈɛsɪdʒ	ˈmɛ.sədʒ	CMUdict agree	Wiktionary weak	-	also ˈmɛs.ɪdʒ	single
+miles	-	mˈaɪlz ~ mˈaɪəlz ~ maɪlz	ˈmaɪlz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+nearly	-	nˈɪɹli ~ ˈnɪɹli	ˈnɪɹ.li	CMUdict agree	Wiktionary agree	-		verified
+particular	-	pɚtˈɪkjəlɚ ~ pˌɑtˈɪkjəlɚ	pɚ.ˈtɪ.kjə.lɚ	CMUdict agree	Wiktionary differ	-	in: text to phones; also pɑrˈtɪk.jə.lɚ ~ pəˈtɪk.jə.lɚ	unresolved
+previous	-	pɹˈiviəs ~ ˈpɹi.vi.əs	ˈpɹi.vi.əs	CMUdict agree	Wiktionary agree	-		verified
+quickly	-	kwˈɪkli ~ ˈkwɪk.li	ˈkwɪ.kli	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+region	-	ɹˈidʒən ~ ˈɹi.d͡ʒən	ˈɹi.dʒən	CMUdict agree	Wiktionary agree	-		verified
+reported	-	ɹˌipˈɔɹtɪd ~ ɹɪpˈɔɹtɪd	ˌɹi.ˈpɔɹ.ɾɪd	CMUdict agree	Wiktionary weak	-	also ɹɪˈpɔɹtɪd; ɾ for t or d between vowels	single
+section	-	sˈɛkʃən ~ ˈsɛkʃən	ˈsɛk.ʃən	CMUdict agree	Wiktionary agree	-		verified
+sort	-	sˈɔɹt ~ soɹt	ˈsɔɹt	CMUdict agree	Wiktionary agree	-		verified
+speed	-	spˈid ~ spiːd	ˈspid	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+travel	-	tɹˈævəl ~ ˈtɹævəl	ˈtɹæ.vl̩	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+consider	-	kənsˈɪdɚ ~ kənˈsɪd.əɹ	kən.ˈsɪ.ɾɚ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+contact	-	kˈɑntˌækt ~ ˈkɑntækt ~ kənˈtækt	ˈkɑn.ˌtækt	CMUdict agree	Wiktionary agree	-		verified
+drop	-	dɹˈɑp ~ dɹˈɔp ~ dɹɑp	ˈdɹɑp	CMUdict agree	Wiktionary agree	-		verified
+fair	-	fˈɛɹ ~ ˈfɛɚ	ˈfɛɹ	CMUdict agree	Wiktionary agree	-		verified
+feet	-	fˈit ~ ˈfiːt	ˈfit	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+jesus	-	dʒˈizəs ~ ˈd͡ʒizəs	ˈdʒi.zəs	CMUdict agree	Wiktionary agree	-		verified
+kid	-	kˈɪd ~ ˈkɪd	ˈkɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+link	-	lˈɪŋk ~ ˈlɪŋk	ˈlɪŋk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+positive	-	pˈɑzətɪv	ˈpɑ.zə.ɾɪv	CMUdict agree	Wiktionary weak	-	also ˈpɑzɪtɪv; ɾ for t or d between vowels	single
+sale	-	sˈeɪl ~ seːl	ˈseɪl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+throughout	-	θɹuˈaʊt ~ θɹuːˈaʊt	θɹu.ˈaʊt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+tour	-	tˈʊɹ ~ tʊɚ ~ tʊɹ	ˈtʊɹ	CMUdict agree	Wiktionary agree	-		verified
+welcome	-	wˈɛlkəm ~ ˈwɛl.kəm	ˈwɛl.kəm	CMUdict agree	Wiktionary agree	-		verified
+absolutely	-	ˌæbsəlˈutli ~ ˌæb.səˈlut.li ~ ˈæb.səˌlut.li	ˌæb.sə.ˈlut.li	CMUdict agree	Wiktionary agree	-		verified
+additional	-	ədˈɪʃənəl ~ ədˈɪʃnəl ~ əˈdɪ.ʃə.nəl	ə.ˈdɪ.ʃə.nl̩	CMUdict agree	Wiktionary agree	-		verified
+beyond	-	biˈ(j)ɑnd	bi.ˈɑnd	CMUdict weak	Wiktionary agree	-	also bɪˈɑnd ~ bˌiˈɔnd ~ bɪˈɔnd	single
+conditions	-	kəndˈɪʃənz ~ kənˈdɪʃənz	kən.ˈdɪ.ʃənz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+earlier	-	ˈɝliɚ ~ ˈɝliɚ	ˈɝ.li.ɚ	CMUdict agree	Wiktionary agree	-		verified
+extra	-	ˈɛkstɹə ~ ˈɛkstɹə	ˈɛk.stɹə	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+forces	-	fˈɔɹsɪz ~ ˈfoɹ.sɪz	ˈfɔɹ.sɪz	CMUdict agree	Wiktionary agree	-		verified
+immediately	-	ˌɪmˈidˌiətli	ˌɪ.ˈmi.ˌdi.ət.li	CMUdict agree	Wiktionary weak	-	also ɪˈmi.di.ɪt.li ~ əˈmi.di.ət.li	single
+jobs	-	dʒˈɑbz ~ d͡ʒɑbz	ˈdʒɑbz	CMUdict agree	Wiktionary agree	-		verified
+leaving	-	lˈivɪŋ ~ ˈliːvɪŋ	ˈli.vɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+minute	-	mˈɪnət ~ maɪnˈut ~ maɪnjˈut	ˈmɪ.nət	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈmɪnɪt	single
+nature	-	nˈeɪtʃɚ ~ ˈneɪ̯.tʃə(ɹ) ~ ˈneɪ̯.t͡ʃəɹ	ˈneɪ.tʃɚ	CMUdict agree	Wiktionary agree	-		verified
+numbers	-	nˈʌmbɚz ~ ˈnʌmbɚz	ˈnʌm.bɚz	CMUdict agree	Wiktionary agree	-		verified
+quick	-	kwˈɪk ~ kwɪk	ˈkwɪk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+sell	-	sˈɛl ~ sɛl	ˈsɛl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+significant	-	səɡnˈɪfɪkənt ~ sɪɡnˈɪfɪkənt ~ sɪɡˈnɪf.ɪ.kənt ~ sɪɡˈnɪf.ə.kənt	sɪɡ.ˈnɪ.fɪ.kənt	CMUdict agree	Wiktionary agree	-		verified
+studies	-	stˈʌdiz ~ ˈstʌdiz	ˈstʌ.ɾiz	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+unless	-	ənˈlɛs ~ ʌnˈlɛs	ʌn.ˈlɛs	CMUdict weak	Wiktionary (no accent named) agree	-	also ənlˈɛs	single
+winning	-	wˈɪnɪŋ ~ ˈwɪnɪŋ	ˈwɪ.nɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+agree	-	əɡɹˈi ~ əˈɡɹi	ə.ˈɡɹi	CMUdict agree	Wiktionary agree	-		verified
+canada	-	kˈænədə	ˈkæ.nə.ɾə	CMUdict agree	Wiktionary (no accent named) differ	-	in: text to phones; also kəˈnɑːdə; ɾ for t or d between vowels	unresolved
+clean	-	klˈin ~ kliːn	ˈklin	CMUdict agree	Wiktionary agree	-		verified
+computer	-	kəmpjˈutɚ ~ kəmˈpju.tɚ	kəm.ˈpju.ɾɚ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+construction	-	kənstɹˈʌkʃən ~ kənˈstɹʌkʃən	kən.ˈstɹʌk.ʃən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+episode	-	ˈɛpəsˌoʊd ~ ˈɛpɪsˌoʊd ~ ˈɛp.ə.soʊd	ˈɛ.pə.ˌsoʊd	CMUdict agree	Wiktionary agree	-		verified
+favorite	-	fˈeɪvɚɪt ~ fˈeɪvɹət	ˈfeɪ.vɚ.ɪt	CMUdict agree	Wiktionary (no accent named) differ	-	in: text to phones; also ˈfeɪv.ɹɪt	unresolved
+income	-	ˈɪnkˌʌm ~ ˈɪnˌkʌm	ˈɪn.ˌkʌm	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+justice	-	dʒˈʌstəs ~ dʒˈʌstɪs ~ ˈd͡ʒʌs.tɪs	ˈdʒʌ.stɪs	CMUdict agree	Wiktionary agree	-		verified
+levels	-	lˈɛvəlz	ˈlɛ.vl̩z	CMUdict agree	-	-		single
+manager	-	mˈænədʒɚ ~ mˈænɪdʒɚ ~ ˈmæn.ə.dʒəɹ	ˈmæ.nə.dʒɚ	CMUdict agree	Wiktionary agree	-		verified
+movement	-	mˈuvmənt ~ ˈmuːv.mənt	ˈmuv.mənt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+photo	-	fˈoʊtˌoʊ ~ ˈfoʊ̯.toʊ̯ ~ ˈfɔʊ̯.tɔʊ̯ ~ ˈfoʊ̯.ɾoʊ̯ ~ ˈfɔʊ̯.ɾɔʊ̯	ˈfoʊ.ˌɾoʊ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+posted	-	pˈoʊstɪd ~ ˈpoʊstɪd	ˈpoʊ.stɪd	CMUdict agree	Wiktionary agree	-		verified
+safety	-	sˈeɪfti ~ ˈseɪfti	ˈseɪf.ti	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+san	-	sˈæn ~ ˈsæn	ˈsæn	CMUdict agree	Wiktionary agree	-		verified
+scene	-	sˈin ~ siːn	ˈsin	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+sold	-	sˈoʊld ~ soʊld	ˈsoʊld	CMUdict agree	Wiktionary agree	-		verified
+sounds	-	sˈaʊndz ~ sˈaʊnz	ˈsaʊndz	CMUdict agree	Wiktionary (no accent named) differ	-	in: text to phones; also saʊnz	unresolved
+spend	-	spˈɛnd ~ spɛnd	ˈspɛnd	CMUdict agree	Wiktionary agree	-		verified
+statement	-	stˈeɪtmənt ~ ˈsteɪtmənt	ˈsteɪt.mənt	CMUdict agree	Wiktionary agree	-		verified
+sun	-	sˈʌn ~ sʌn	ˈsʌn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+teams	-	tˈimz ~ tiːmz	ˈtimz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+ability	-	əbˈɪləti ~ əˈbɪl.ə.ti ~ əˈbɪl.ɪ.ti	ə.ˈbɪ.lə.ɾi	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+announced	-	ənˈaʊnst	ə.ˈnaʊnst	CMUdict agree	-	-		single
+asking	-	ˈæskɪŋ ~ ˈæskɪŋ	ˈæ.skɪŋ	CMUdict agree	Wiktionary agree	-		verified
+calling	-	kˈɔlɪŋ ~ ˈkɔlɪŋ	ˈkɔ.lɪŋ	CMUdict agree	Wiktionary agree	-		verified
+coach	-	kˈoʊtʃ ~ koʊt͡ʃ	ˈkoʊtʃ	CMUdict agree	Wiktionary agree	-		verified
+collection	-	kəlˈɛkʃən ~ kəˈlɛkʃən	kə.ˈlɛk.ʃən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+continued	-	kəntˈɪnjud ~ kənˈtɪn.jud	kən.ˈtɪ.njud	CMUdict agree	Wiktionary agree	-		verified
+costs	-	kˈɑsts ~ kˈɔsts ~ ˈkɔsts	ˈkɔsts	CMUdict agree	Wiktionary agree	-		verified
+definitely	-	dˈɛfənətli	ˈdɛ.fə.nət.li	CMUdict agree	Wiktionary weak	-	also ˈdɛf.ɪ.nɪt.li ~ ˈdɛf.ə.nɪt.li ~ ˈdɛf.nɪt.li	single
+designed	-	dɪzˈaɪnd ~ dɪˈzaɪnd	dɪ.ˈzaɪnd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+expected	-	ɪkspˈɛktəd ~ ɪkspˈɛktɪd	ɪk.ˈspɛk.təd	CMUdict agree	Wiktionary (no accent named) weak	-	also ɪkˈspɛk.tɪd	single
+friday	-	fɹˈaɪdi ~ fɹˈaɪdˌeɪ	ˈfɹaɪ.ɾi	CMUdict agree	Wiktionary differ	-	in: text to phones; also ˈfɹaɪ.deɪ; ɾ for t or d between vowels	unresolved
+gun	-	ɡˈʌn ~ ˈɡʌn	ˈɡʌn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+happens	-	hˈæpənz ~ ˈhæpənz	ˈhæ.pənz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+heavy	-	hˈɛvi ~ ˈhɛv.i ~ ˈhiːvi	ˈhɛ.vi	CMUdict agree	Wiktionary agree	-		verified
+includes	-	ˌɪnklˈudz ~ ɪnˈkluːdz	ˌɪn.ˈkludz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+knowledge	-	nˈɑlədʒ ~ nˈɑlɪdʒ ~ ˈnɑ.lɪdʒ	ˈnɑ.lɪdʒ	CMUdict agree	Wiktionary agree	-		verified
+particularly	-	pˌɑɹtˈɪkjəlɚli ~ pɚtˈɪkjəlɚli	ˌpɑɹ.ˈtɪ.kjə.lɚ.li	CMUdict agree	Wiktionary differ	-	in: text to phones; also pɚˈtɪkjəlɚli ~ pəˈtɪkjəlɚli ~ pɚˈtɪkjɚli	unresolved
+search	-	sˈɝtʃ ~ sɝt͡ʃ	ˈsɝtʃ	CMUdict agree	Wiktionary agree	-		verified
+subject	-	səbdʒˈɛkt ~ sˈʌbdʒɪkt	ˈsʌb.dʒɪkt	CMUdict agree	Wiktionary (no accent named) differ	-	in: text to phones; also ˈsʌb.d͡ʒɛkt ~ səbˈd͡ʒɛkt ~ sʌbˈd͡ʒɛkt	unresolved
+train	-	tɹˈeɪn ~ ˈtɹeɪn	ˈtɹeɪn	CMUdict agree	Wiktionary agree	-		verified
+wide	-	wˈaɪd ~ waɪd	ˈwaɪd	CMUdict agree	Wiktionary agree	-		verified
+wow	-	wˈaʊ ~ waʊ	ˈwaʊ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+author	-	ˈɔθɚ ~ ˈɔ.θɚ	ˈɔ.θɚ	CMUdict agree	Wiktionary agree	-		verified
+centre	-	sˈɛntɚ ~ ˈsɛntɚ ~ ˈsɛɾ̃ɚ	ˈsɛn.tɚ	CMUdict agree	Wiktionary agree	-		verified
+claim	-	klˈeɪm ~ kleɪm	ˈkleɪm	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+dad	-	dˈæd ~ dæd	ˈdæd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+developed	-	dɪvˈɛləpt ~ dɪˈvɛləpt	dɪ.ˈvɛ.ləpt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+fear	-	fˈɪɹ ~ fɪɚ	ˈfɪɹ	CMUdict agree	Wiktionary agree	-		verified
+fit	-	fˈɪt ~ fɪt	ˈfɪt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+generally	-	dʒˈɛnɚəli ~ dʒˈɛnɹəli ~ ˈd͡ʒɛn.ɚ.li ~ ˈd͡ʒɛn.ɚ.ə.li ~ ˈd͡ʒɛn.ɹə.li	ˈdʒɛ.nɚ.ə.li	CMUdict agree	Wiktionary agree	-		verified
+german	-	dʒˈɝmən ~ ˈd͡ʒɝ.mən	ˈdʒɝ.mən	CMUdict agree	Wiktionary agree	-		verified
+global	-	ɡlˈoʊbəl ~ ˈɡloʊ.bəl	ˈɡloʊ.bl̩	CMUdict agree	Wiktionary agree	-		verified
+goals	-	ɡˈoʊlz ~ ɡoʊlz	ˈɡoʊlz	CMUdict agree	Wiktionary agree	-		verified
+gotta	-	ɡˈɑtə ~ ˈɡɑtə	ˈɡɑ.ɾə	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+hotel	-	hoʊtˈɛl	hoʊ.ˈtɛl	CMUdict agree	-	-		single
+interested	-	ˈɪntɹəstɪd ~ ˈɪntɹɪstɪd ~ ˈɪntɚəstəd ~ ˈɪntɚɪstɪd ~ ˈɪn.(t)əˌɹɛs.tɪd ~ ˈɪn.tɹəs.tɪd	ˈɪn.tɹə.stɪd	CMUdict agree	Wiktionary agree	-		verified
+judge	-	dʒˈʌdʒ ~ d͡ʒʌd͡ʒ	ˈdʒʌdʒ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+lady	-	lˈeɪdi ~ ˈleɪ.di	ˈleɪ.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+leader	-	lˈidɚ ~ ˈli.dɚ	ˈli.ɾɚ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+letter	-	lˈɛtɚ ~ ˈlɛtɚ	ˈlɛ.ɾɚ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+lines	-	lˈaɪnz ~ laɪnz	ˈlaɪnz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+material	-	mətˈɪɹiəl ~ məˈtɪɹ.i.əl	mə.ˈtɪ.ɹi.əl	CMUdict agree	Wiktionary agree	-		verified
+named	-	nˈeɪmd ~ neɪmd	ˈneɪmd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+nobody	-	nˈoʊbˌɑdi ~ nˈoʊbədi ~ ˈnoʊˌbʌd.i ~ ˈnoʊ.bɑ.di ~ ˈnoʊ.bə.di	ˈnoʊ.ˌbɑ.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+opportunity	-	ˌɑpɚtˈunəti ~ ˌɑ.pɚˈt(j)u.nə.ti	ˌɑ.pɚ.ˈtu.nə.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+plus	-	plˈʌs ~ ˈplʌs	ˈplʌs	CMUdict agree	Wiktionary agree	-		verified
+pre	-	pɹˈi ~ ˈpɹi	ˈpɹi	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+product	-	ˈpɹɑ.dəkt ~ ˈpɹɑ.dʌkt	ˈpɹɑ.ɾʌkt	CMUdict weak	Wiktionary agree	-	also pɹˈɑdəkt; ɾ for t or d between vowels	single
+regular	-	ɹˈɛɡjəlɚ ~ ɹˈeɪɡjəlɚ ~ ˈɹɛɡjəlɚ ~ ˈɹɛɡl̩ɚ	ˈɹɛ.ɡjə.lɚ	CMUdict agree	Wiktionary agree	-		verified
+secretary	-	sˈɛkɹətˌɛɹi ~ ˈsɛk.(ɹ)əˌtɛɹ.i	ˈsɛ.kɹə.ˌtɛ.ɹi	CMUdict agree	Wiktionary agree	-		verified
+sister	-	sˈɪstɚ ~ ˈsɪs.tɚ	ˈsɪ.stɚ	CMUdict agree	Wiktionary agree	-		verified
+stories	-	stˈɔɹiz ~ ˈstɔɹ.iz	ˈstɔ.ɹiz	CMUdict agree	Wiktionary agree	-		verified
+unit	-	jˈunət ~ jˈunɪt	ˈju.nət	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈjuː.nɪt ~ ˈ(j)ɪu̯.nɪt	single
+workers	-	wˈɝkɚz ~ ˈwɝ.kɚz	ˈwɝ.kɚz	CMUdict agree	Wiktionary agree	-		verified
+annual	-	ˈænjuəl ~ ˈæn.ju.əl ~ ˈæn.jəl	ˈæ.nju.əl	CMUdict agree	Wiktionary agree	-		verified
+anymore	-	ˌɛnimˈɔɹ ~ ˌɛn.iˈmoɹ	ˌɛ.ni.ˈmɔɹ	CMUdict agree	Wiktionary agree	-		verified
+bar	-	bˈɑɹ ~ bɑɹ	ˈbɑɹ	CMUdict agree	Wiktionary agree	-		verified
+battle	-	bˈætəl ~ ˈbætl̩	ˈbæ.ɾl̩	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+brain	-	bɹˈeɪn ~ ˈbɹeɪ̯n	ˈbɹeɪn	CMUdict agree	Wiktionary agree	-		verified
+contract	-	kˈɑntɹˌækt ~ kəntɹˈækt ~ ˈkɑntɹækt ~ kənˈtɹækt	ˈkɑn.ˌtɹækt	CMUdict agree	Wiktionary agree	-		verified
+degree	-	dɪɡɹˈi ~ dɪˈɡɹiː	dɪ.ˈɡɹi	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+families	-	fˈæməliz ~ fˈæmliz	ˈfæ.mə.liz	CMUdict agree	-	-		single
+features	-	fˈitʃɚz ~ ˈfit͡ʃɚz	ˈfi.tʃɚz	CMUdict agree	Wiktionary agree	-		verified
+finished	-	fˈɪnɪʃt ~ ˈfɪnɪʃt	ˈfɪ.nɪʃt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+floor	-	flˈɔɹ	ˈflɔɹ	CMUdict agree	-	-		single
+france	-	fɹˈæns ~ fɹæns	ˈfɹæns	CMUdict agree	Wiktionary agree	-		verified
+growing	-	ɡɹˈoʊɪŋ ~ ˈɡɹoʊɪŋ	ˈɡɹoʊ.ɪŋ	CMUdict agree	Wiktionary agree	-		verified
+image	-	ˈɪmədʒ ~ ˈɪmɪdʒ	ˈɪ.mədʒ	CMUdict agree	Wiktionary weak	-	also ˈɪm.ɪd͡ʒ	single
+insurance	-	ˌɪnʃˈʊɹəns ~ ɪnˈʃʊɹ.əns ~ ɪnˈʃɜɹ.əns	ˌɪn.ˈʃʊ.ɹəns	CMUdict agree	Wiktionary agree	-		verified
+majority	-	mədʒˈɔɹəti	mə.ˈdʒɔ.ɹə.ɾi	CMUdict agree	Wiktionary weak	-	also məˈd͡ʒɑ.ɹɪti ~ məˈd͡ʒɔɹ.ɪti; ɾ for t or d between vowels	single
+meant	-	mˈɛnt ~ mɛnt	ˈmɛnt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+opening	-	ˈoʊpənɪŋ ~ ˈoʊ.pə.nɪŋ	ˈoʊ.pə.nɪŋ	CMUdict agree	Wiktionary agree	-		verified
+opinion	-	əpˈɪnjən ~ əˈpɪn.jən	ə.ˈpɪ.njən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+physical	-	fˈɪzɪkəl ~ ˈfɪz.ɪ.kəl	ˈfɪ.zɪ.kl̩	CMUdict agree	Wiktionary agree	-		verified
+pro	-	pɹˈoʊ ~ pɹoʊ	ˈpɹoʊ	CMUdict agree	Wiktionary agree	-		verified
+reach	-	ɹˈitʃ ~ ɹiːt͡ʃ	ˈɹitʃ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+rule	-	ɹˈul ~ ɹul	ˈɹul	CMUdict agree	Wiktionary agree	-		verified
+seriously	-	sˈɪɹiəsli ~ ˈsɪɹ.i.əs.li ~ ˈsiɹ.i.əs.li	ˈsɪ.ɹi.ə.sli	CMUdict agree	Wiktionary agree	-		verified
+sports	-	spˈɔɹts ~ spɔːɹts	ˈspɔɹts	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+stupid	-	stˈupəd ~ stˈupɪd ~ ˈstupɪd	ˈstu.pɪd	CMUdict agree	Wiktionary agree	-		verified
+successful	-	səksˈɛsfəl ~ səkˈsɛs.fəl	sək.ˈsɛ.sfl̩	CMUdict agree	Wiktionary agree	-		verified
+active	-	ˈæktɪv ~ ˈæk.tɪv	ˈæk.tɪv	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+administration	-	ædmˌɪnɪstɹˈeɪʃən	æd.ˌmɪ.nɪ.ˈstɹeɪ.ʃən	CMUdict agree	Wiktionary differ	-	in: text to phones; also ədˌmɪn.əˈstɹeɪ.ʃən	unresolved
+approach	-	əpɹˈoʊtʃ ~ əˈpɹoʊt͡ʃ	ə.ˈpɹoʊtʃ	CMUdict agree	Wiktionary agree	-		verified
+australian	-	ɔstɹˈeɪljən ~ ɔˈstɹeɪljən	ɔ.ˈstɹeɪ.ljən	CMUdict agree	Wiktionary agree	-		verified
+biggest	-	bˈɪɡəst	ˈbɪ.ɡəst	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈbɪɡ.ɪst	single
+cancer	-	kˈænsɚ ~ ˈkænsɚ	ˈkæn.sɚ	CMUdict agree	Wiktionary agree	-		verified
+civil	-	sˈɪvəl ~ ˈsɪv.əl	ˈsɪ.vl̩	CMUdict agree	Wiktionary agree	-		verified
+defense	-	dɪfˈɛns ~ dɪˈfɛns ~ ˈdiːˌfɛns	dɪ.ˈfɛns	CMUdict agree	Wiktionary agree	-		verified
+direction	-	dɚˈɛkʃən ~ diɹˈɛkʃɪn ~ daɪɹˈɛkʃɪn ~ dɪɹˈɛkʃɪn	dɚ.ˈɛk.ʃən	CMUdict agree	Wiktionary weak	-	also dɪˈɹɛk.ʃən ~ daɪˈɹɛk.ʃən	single
+independent	-	ˌɪndɪpˈɛndənt ~ ˌɪn.dɪˈpɛn.dənt	ˌɪn.dɪ.ˈpɛn.dənt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+master	-	mˈæstɚ ~ ˈmæstɚ	ˈmæ.stɚ	CMUdict agree	Wiktionary agree	-		verified
+none	-	nˈʌn ~ nʌn ~ nɒn ~ noʊn	ˈnʌn	CMUdict agree	Wiktionary agree	-		verified
+reasons	-	ɹˈizənz ~ ˈɹiː.zənz	ˈɹi.zn̩z	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+russia	-	ɹˈʌʃə ~ ˈɹʌʃə	ˈɹʌ.ʃə	CMUdict agree	Wiktionary agree	-		verified
+stock	-	stˈɑk ~ stɑk	ˈstɑk	CMUdict agree	Wiktionary agree	-		verified
+trump	-	tɹˈʌmp ~ tɹʌmp	ˈtɹʌmp	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+weekend	-	wˈikˌɛnd ~ wˈikˌɪnd ~ ˈwiˌkɛnd	ˈwi.ˌkɛnd	CMUdict agree	Wiktionary agree	-		verified
+wonder	-	wˈʌndɚ ~ ˈwʌndɚ	ˈwʌn.dɚ	CMUdict agree	Wiktionary agree	-		verified
+worst	-	wˈɝst ~ wɜɹst	ˈwɝst	CMUdict agree	Wiktionary agree	-		verified
+africa	-	ˈæfɹəkɑ ~ ˈæfɹɪkə ~ ˈæfɚkə	ˈæ.fɹə.kɑ	CMUdict agree	Wiktionary differ	-	in: text to phones; also ˈæfɹɪkə	unresolved
+awesome	-	ˈɑsəm ~ ˈɔsəm ~ ˈɔ.səm	ˈɔ.səm	CMUdict agree	Wiktionary agree	-		verified
+band	-	bˈænd ~ bænd	ˈbænd	CMUdict agree	Wiktionary agree	-		verified
+beach	-	bˈitʃ ~ biːt͡ʃ	ˈbitʃ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+cash	-	kˈæʃ ~ kæʃ	ˈkæʃ	CMUdict agree	Wiktionary agree	-		verified
+clearly	-	klˈɪɹli ~ ˈklɪɚli	ˈklɪɹ.li	CMUdict agree	Wiktionary agree	-		verified
+commercial	-	kəmˈɝʃəl ~ kəˈmɝ.ʃəl	kə.ˈmɝ.ʃl̩	CMUdict agree	Wiktionary agree	-		verified
+compared	-	kəmpˈɛɹd ~ kəmˈpɛɹd	kəm.ˈpɛɹd	CMUdict agree	Wiktionary agree	-		verified
+effort	-	ˈɛfɚt ~ ˈɛf.ɚt	ˈɛ.fɚt	CMUdict agree	Wiktionary agree	-		verified
+ended	-	ˈɛndəd ~ ˈɛndɪd	ˈɛn.dəd	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈɛndɪd	single
+fan	-	fˈæn ~ fæn	ˈfæn	CMUdict agree	Wiktionary agree	-		verified
+fighting	-	fˈaɪtɪŋ ~ ˈfaɪ.tɪŋ	ˈfaɪ.ɾɪŋ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+imagine	-	ˌɪmˈædʒən	ˌɪ.ˈmæ.dʒən	CMUdict agree	-	-		single
+impact	-	ˌɪmpˈækt ~ ˈɪmpækt ~ ˈɪmpækt ~ ɪmˈpækt	ˈɪm.pækt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+lack	-	lˈæk ~ læk	ˈlæk	CMUdict agree	Wiktionary agree	-		verified
+latest	-	lˈeɪtəst	ˈleɪ.ɾəst	CMUdict agree	Wiktionary weak	-	also ˈleɪ.tɪst; ɾ for t or d between vowels	single
+learning	-	lˈɝnɪŋ ~ ˈlɝnɪŋ	ˈlɝ.nɪŋ	CMUdict agree	Wiktionary agree	-		verified
+multiple	-	mˈʌltəpəl	ˈmʌl.tə.pl̩	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈmʌltɪpəl	single
+older	-	ˈoʊldɚ ~ ˈoʊldɚ	ˈoʊl.dɚ	CMUdict agree	Wiktionary agree	-		verified
+operation	-	ˌɑpɚˈeɪʃən	ˌɑ.pɚ.ˈeɪ.ʃən	CMUdict agree	-	-		single
+organization	-	ˌɔɹɡənəzˈeɪʃən	ˌɔɹ.ɡə.nə.ˈzeɪ.ʃən	CMUdict agree	Wiktionary weak	-	also ˌoɹ.ɡə.nɪˈzeɪ.ʃən ~ ˌoɹ.ɡə.naɪˈzeɪ.ʃən	single
+passed	-	pˈæst ~ pæst	ˈpæst	CMUdict agree	Wiktionary agree	-		verified
+pictures	-	pˈɪktʃɚz ~ ˈpɪk.(t)ʃɚz	ˈpɪk.tʃɚz	CMUdict agree	Wiktionary agree	-		verified
+protect	-	pɹətˈɛkt ~ pɹəˈtɛkt	pɹə.ˈtɛkt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+secret	-	sˈikɹət ~ sˈikɹɪt	ˈsi.kɹət	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈsiː.kɹɪt	single
+senior	-	sˈinjɚ ~ ˈsinjɚ	ˈsi.njɚ	CMUdict agree	Wiktionary agree	-		verified
+spring	-	spɹˈɪŋ ~ spɚˈɪŋ ~ ˈspɹɪŋ	ˈspɹɪŋ	CMUdict agree	Wiktionary agree	-		verified
+sunday	-	sˈʌndˌeɪ ~ sˈʌndi ~ ˈsʌn.deɪ ~ ˈsʌn.di	ˈsʌn.ˌdeɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+telling	-	tˈɛlɪŋ ~ ˈtɛlɪŋ	ˈtɛ.lɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+wear	-	wˈɛɹ ~ wɛ(ə)ɹ	ˈwɛɹ	CMUdict agree	Wiktionary agree	-		verified
+activities	-	æktˈɪvətiz ~ æktˈɪvɪtiz ~ ækˈtɪv.ɪ.tiz ~ ækˈtɪv.ə.tiz	æk.ˈtɪ.və.ɾiz	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+address	-	ˈædɹˌɛs ~ ədɹˈɛs ~ əˈdɹɛs ~ ˈædɹɛs	ˈæ.ˌdɹɛs	CMUdict agree	Wiktionary agree	-		verified
+analysis	-	ənˈæləsəs ~ ənˈælɪsɪs ~ əˈnælɪsɪs ~ əˈnæləsɪs	ə.ˈnæ.lɪ.sɪs	CMUdict agree	Wiktionary agree	-		verified
+anyway	-	ˈɛniwˌeɪ ~ ˈɛniweɪ	ˈɛ.ni.ˌweɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+calls	-	kˈɔlz ~ kɔlz	ˈkɔlz	CMUdict agree	Wiktionary agree	-		verified
+choose	-	tʃˈuz ~ t͡ʃuz	ˈtʃuz	CMUdict agree	Wiktionary agree	-		verified
+christmas	-	kɹˈɪsməs ~ ˈkɹɪsməs	ˈkɹɪ.sməs	CMUdict agree	Wiktionary agree	-		verified
+color	-	kˈʌlɚ ~ kˈɔlɚ ~ ˈkʌl.ɚ	ˈkʌ.lɚ	CMUdict agree	Wiktionary agree	-		verified
+commission	-	kəmˈɪʃən ~ kəˈmɪʃən	kə.ˈmɪ.ʃən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+competition	-	kˌɑmpətˈɪʃən ~ ˌkɑm.pəˈtɪʃ.ən	ˌkɑm.pə.ˈtɪ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+details	-	dɪtˈeɪlz ~ dˈiteɪlz ~ ˈdiːteɪlz ~ dɪˈteɪlz	dɪ.ˈteɪlz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+direct	-	dɚˈɛkt ~ daɪɹˈɛkt ~ dɪɹˈɛkt ~ daɪˈɹɛkt ~ dɪˈɹɛkt ~ dəˈɹɛkt	dɚ.ˈɛkt	CMUdict agree	Wiktionary agree	-		verified
+dream	-	dɹˈim ~ dɹim	ˈdɹim	CMUdict agree	Wiktionary agree	-		verified
+easily	-	ˈizəli ~ ˈi.zɪ.li ~ ˈi.zə.li	ˈi.zə.li	CMUdict agree	Wiktionary agree	-		verified
+finish	-	fˈɪnɪʃ ~ ˈfɪnɪʃ	ˈfɪ.nɪʃ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+grand	-	ɡɹˈænd ~ ˈɡɹænd	ˈɡɹænd	CMUdict agree	Wiktionary agree	-		verified
+here's	-	hˈɪɹz ~ hɪɹz	ˈhɪɹz	CMUdict agree	Wiktionary agree	-		verified
+increased	-	ˌɪnkɹˈist ~ ˈɪnkɹˌist ~ ɪnˈkɹiːst	ˌɪn.ˈkɹist	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+indian	-	ˈɪndiən ~ ˈɪn.di.ən	ˈɪn.di.ən	CMUdict agree	Wiktionary agree	-		verified
+literally	-	lˈɪtɚəli ~ lˈɪtɹəli ~ ˈlɪ.tə.ɹə.li ~ ˈlɪ.tɹə.li ~ ˈlɪ.təɹ.li	ˈlɪ.ɾɚ.ə.li	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+marriage	-	mˈɛɹɪdʒ ~ ˈmæɹɪd͡ʒ	ˈmɛ.ɹɪdʒ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+names	-	nˈeɪmz ~ neɪmz	ˈneɪmz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+necessary	-	nˈɛsəsˌɛɹi ~ ˈnɛs.əˌsɛ.ɹi	ˈnɛ.sə.ˌsɛ.ɹi	CMUdict agree	Wiktionary agree	-		verified
+patients	-	pˈeɪʃənts ~ pˈeɪʃənz	ˈpeɪ.ʃənts	CMUdict agree	-	-		single
+resources	-	ɹˈisɔɹsɪz ~ ˈɹi.sɔɹsɪz ~ ɹɪˈzɔɹsɪz	ˈɹi.sɔɹ.sɪz	CMUdict agree	Wiktionary agree	-		verified
+rich	-	ɹˈɪtʃ ~ ˈɹɪt͡ʃ	ˈɹɪtʃ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+skin	-	skˈɪn ~ skɪn	ˈskɪn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+speaking	-	spˈikɪŋ ~ ˈspi.kɪŋ	ˈspi.kɪŋ	CMUdict agree	Wiktionary agree	-		verified
+supposed	-	səpˈoʊzd ~ səˈpoʊzd ~ səˈpoʊ.zɪd ~ səˈpoʊst ~ əspoʊst	sə.ˈpoʊzd	CMUdict agree	Wiktionary agree	-		verified
+sweet	-	swˈit ~ swit	ˈswit	CMUdict agree	Wiktionary agree	-		verified
+thus	-	ðˈʌs ~ ˈðʌs	ˈðʌs	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+touch	-	tˈʌtʃ ~ tʌt͡ʃ	ˈtʌtʃ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+yesterday	-	jˈɛstɚdˌeɪ ~ jˈɛstɚdi	ˈjɛ.stɚ.ˌdeɪ	CMUdict agree	Wiktionary differ	-	in: text to phones; also ˈjɛstɹdeɪ ~ ˈjɛstɹdi	unresolved
+closed	-	klˈoʊzd ~ kloʊzd	ˈkloʊzd	CMUdict agree	Wiktionary agree	-		verified
+congress	-	kˈɑŋɡɹəs ~ ˈkɑŋɡɹəs ~ kənˈɡɹɛs ~ kəŋˈɡɹɛs	ˈkɑŋ.ɡɹəs	CMUdict agree	Wiktionary agree	-		verified
+damage	-	dˈæmədʒ ~ dˈæmɪdʒ	ˈdæ.mədʒ	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈdæmɪd͡ʒ	single
+directly	-	dɚˈɛktli ~ diɹˈɛkli ~ daɪɹˈɛkli ~ dɪɹˈɛkli	dɚ.ˈɛkt.li	CMUdict agree	Wiktionary weak	-	also dɪˈɹɛk(t).li ~ daɪˈɹɛk(t).li	single
+disease	-	dɪzˈiz ~ dɪˈziz ~ dəˈziz	dɪ.ˈziz	CMUdict agree	Wiktionary agree	-		verified
+doctor	-	dˈɑktɚ ~ dˈɔktɚ ~ ˈdɑktɚ	ˈdɑk.tɚ	CMUdict agree	Wiktionary agree	-		verified
+doubt	-	dˈaʊt ~ daʊt	ˈdaʊt	CMUdict agree	Wiktionary agree	-		verified
+drink	-	dɹˈɪŋk ~ ˈdɹɪŋk	ˈdɹɪŋk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+driving	-	dɹˈaɪvɪŋ ~ ˈdɹaɪvɪŋ	ˈdɹaɪ.vɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+established	-	ɪstˈæblɪʃt ~ ɪˈstæb.lɪʃt	ɪ.ˈstæ.blɪʃt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+facebook	-	fˈeɪsbˌʊk ~ ˈfeɪsˌbʊk	ˈfeɪs.ˌbʊk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+feels	-	fˈilz ~ fiːlz	ˈfilz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+fish	-	fˈɪʃ ~ fɪʃ	ˈfɪʃ	CMUdict agree	Wiktionary agree	-		verified
+gay	-	ɡˈeɪ ~ ɡeɪ	ˈɡeɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+germany	-	dʒˈɝməni ~ ˈd͡ʒɝ.mə.ni	ˈdʒɝ.mə.ni	CMUdict agree	Wiktionary agree	-		verified
+glad	-	ɡlˈæd ~ ɡlæd	ˈɡlæd	CMUdict agree	Wiktionary agree	-		verified
+greater	-	ɡɹˈeɪtɚ ~ ˈɡɹeɪtɚ	ˈɡɹeɪ.ɾɚ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+grow	-	ɡɹˈoʊ ~ ˈɡɹoʊ ~ ˈɡɹɔʊ̯ ~ ˈɡɹɜʊ̯ ~ ˈɡɹəʊ̯ ~ ˈɡɹɘʊ̯	ˈɡɹoʊ	CMUdict agree	Wiktionary agree	-		verified
+largest	-	lˈɑɹdʒəst	ˈlɑɹ.dʒəst	CMUdict agree	Wiktionary weak	-	also ˈlɑɹd͡ʒɪst	single
+machine	-	məʃˈin ~ məˈʃin	mə.ˈʃin	CMUdict agree	Wiktionary agree	-		verified
+notice	-	nˈoʊtəs ~ nˈoʊtɪs ~ ˈnoʊ.tɪs	ˈnoʊ.ɾɪs	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+overall	-	ˈoʊvɚˌɔl ~ ˌoʊ.vɚˈɔl ~ ˈoʊ.vɚ.ɔl	ˈoʊ.vɚ.ˌɔl	CMUdict agree	Wiktionary agree	-		verified
+planning	-	plˈænɪŋ ~ ˈplænɪŋ	ˈplæ.nɪŋ	CMUdict agree	Wiktionary agree	-		verified
+professor	-	pɹəfˈɛsɚ ~ pɹəˈfɛs.ɚ	pɹə.ˈfɛ.sɚ	CMUdict agree	Wiktionary agree	-		verified
+programs	-	pɹˈoʊɡɹˌæmz ~ ˈpɹoʊ.ɡɹæmz	ˈpɹoʊ.ˌɡɹæmz	CMUdict agree	Wiktionary agree	-		verified
+records	-	ɹəkˈɔɹdz ~ ɹˈɛkɚdz ~ ɹɪkˈɔɹdz ~ ˈɹɛkɚdz ~ ɹəˈkɔɹdz	ɹə.ˈkɔɹdz	CMUdict agree	Wiktionary agree	-		verified
+reports	-	ɹɪpˈɔɹts ~ ɹipˈɔɹts ~ ɹɪˈpɔɹts	ɹɪ.ˈpɔɹts	CMUdict agree	Wiktionary agree	-		verified
+shown	-	ʃˈoʊn ~ ʃoʊn	ˈʃoʊn	CMUdict agree	Wiktionary agree	-		verified
+sit	-	sˈɪt ~ sɪt	ˈsɪt	CMUdict agree	Wiktionary agree	-		verified
+trip	-	tɹˈɪp ~ tɹɪp	ˈtɹɪp	CMUdict agree	Wiktionary agree	-		verified
+associated	-	əsˈoʊsiˌeɪtɪd ~ əsˈoʊʃiˌeɪtɪd ~ əˈsoʊʃieɪtɪd ~ əˈsoʊsieɪtɪd	ə.ˈsoʊ.si.ˌeɪ.ɾɪd	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+basic	-	bˈeɪsɪk ~ ˈbeɪsɪk	ˈbeɪ.sɪk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+captain	-	kˈæptən ~ ˈkæp.tən	ˈkæp.tn̩	CMUdict agree	Wiktionary agree	-		verified
+carry	-	kˈæɹi ~ kˈɛɹi ~ ˈkæɹ.i	ˈkɛ.ɹi	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+cars	-	kˈɑɹz ~ kˈɑz ~ ˈkɑɹz	ˈkɑɹz	CMUdict agree	Wiktionary agree	-		verified
+crime	-	kɹˈaɪm ~ kɹaɪm	ˈkɹaɪm	CMUdict agree	Wiktionary agree	-		verified
+effective	-	ɪfˈɛktɪv ~ ˈifɛktɪv	ɪ.ˈfɛk.tɪv	CMUdict agree	-	-		single
+effects	-	ɪfˈɛkts ~ ˈifɛkts ~ ɪˈfɛkts	ɪ.ˈfɛkts	CMUdict agree	Wiktionary agree	-		verified
+explain	-	ɪksplˈeɪn ~ ɪkˈspleɪn ~ ɛkˈspleɪn	ɪk.ˈspleɪn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+fully	-	fˈʊli ~ ˈfʊli	ˈfʊ.li	CMUdict agree	Wiktionary agree	-		verified
+highly	-	hˈaɪli ~ ˈhaɪli	ˈhaɪ.li	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+holding	-	hˈoʊldɪŋ	ˈhoʊl.dɪŋ	CMUdict agree	Wiktionary (no accent named) differ	-	in: text to phones; also ˈhəʊldɪŋ	unresolved
+japan	-	dʒəpˈæn ~ d͡ʒəˈpæn	dʒə.ˈpæn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+laws	-	lˈɔz ~ lɔːz	ˈlɔz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+male	-	mˈeɪl ~ meɪl	ˈmeɪl	CMUdict agree	Wiktionary agree	-		verified
+mrs	-	mˈɪsɪz ~ ˈmɪs.ɪz	ˈmɪ.sɪz	CMUdict agree	Wiktionary agree	-		verified
+parties	-	pˈɑɹtiz ~ ˈpɑɹtiz	ˈpɑɹ.ɾiz	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+plant	-	plˈænt ~ plænt	ˈplænt	CMUdict agree	Wiktionary agree	-		verified
+reality	-	ɹˌiˈæləti ~ ɹiˈæləti	ˌɹi.ˈæ.lə.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+smith	-	smˈɪθ ~ smɪθ	ˈsmɪθ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+spot	-	spˈɑt ~ spɑt	ˈspɑt	CMUdict agree	Wiktionary agree	-		verified
+texas	-	tˈɛksəs ~ ˈtɛk.səs	ˈtɛk.səs	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+we'll	-	wˈil ~ wˈɪl ~ wil ~ wi.əl ~ wɪl ~ wəl	ˈwil	CMUdict agree	Wiktionary agree	-		verified
+winter	-	wˈɪntɚ ~ ˈwɪntɚ ~ ˈwɪɾ̃ɚ ~ ˈwɪn̆ɚ	ˈwɪn.tɚ	CMUdict agree	Wiktionary agree	-		verified
+worse	-	wˈɝs ~ wɝs	ˈwɝs	CMUdict agree	Wiktionary agree	-		verified
+advice	-	ædvˈaɪs ~ ədvˈaɪs	æd.ˈvaɪs	CMUdict agree	Wiktionary differ	-	in: text to phones; also ədˈvaɪs	unresolved
+agreement	-	əɡɹˈimənt ~ əˈɡɹiːmənt	ə.ˈɡɹi.mənt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+ain't	-	ˈeɪnt ~ eɪnt	ˈeɪnt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+award	-	əwˈɔɹd ~ əˈwɔɹd	ə.ˈwɔɹd	CMUdict agree	Wiktionary agree	-		verified
+block	-	blˈɑk ~ blɑk	ˈblɑk	CMUdict agree	Wiktionary agree	-		verified
+broken	-	bɹˈoʊkən ~ ˈbɹoʊ.kɪn ~ ˈbɹoʊ.kən	ˈbɹoʊ.kən	CMUdict agree	Wiktionary agree	-		verified
+caused	-	kˈɑzd ~ kˈɔzd ~ kɔzd	ˈkɔzd	CMUdict agree	Wiktionary agree	-		verified
+challenge	-	tʃˈæləndʒ ~ ˈt͡ʃæl.ɪnd͡ʒ ~ ˈt͡ʃæl.ənd͡ʒ	ˈtʃæ.ləndʒ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+characters	-	kˈæɹəktɚz ~ kˈɛɹəktɚz ~ ˈkɛɹəktɚz ~ ˈkʰæɹəktɚz	ˈkɛ.ɹək.tɚz	CMUdict agree	Wiktionary agree	-		verified
+christian	-	kɹˈɪstʃən ~ kɹˈɪstʃɪn ~ ˈkɹɪʃt͡ʃən ~ ˈkɹɪstiən ~ ˈkɹɪst͡ʃən	ˈkɹɪs.tʃən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+comment	-	kˈɑmɛnt ~ ˈkɑmɛnt	ˈkɑ.mɛnt	CMUdict agree	Wiktionary agree	-		verified
+equipment	-	ɪkwˈɪpmənt	ɪ.ˈkwɪp.mənt	CMUdict agree	-	-		single
+eventually	-	ɪvˈɛntʃəwəli ~ ɪvˈɛnʃəli ~ ivˈɛntʃəwəli ~ ivˈɛnʃəli	ɪ.ˈvɛn.tʃə.wə.li	CMUdict agree	Wiktionary differ	-	in: text to phones; also ɪˈvɛn.t͡ʃu.ə.li ~ ɪˈvɛn.t͡ʃu.li ~ ɪˈvɛn.t͡ʃə.li	unresolved
+helped	-	hˈɛlpt ~ hɛlpt	ˈhɛlpt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+holy	-	hˈoʊli ~ ˈhoʊli	ˈhoʊ.li	CMUdict agree	Wiktionary agree	-		verified
+killing	-	kˈɪlɪŋ ~ ˈkɪl.ɪŋ	ˈkɪ.lɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+lived	-	lˈɪvd ~ lˈaɪvd ~ lɪvd	ˈlɪvd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+lots	-	lˈɑts ~ lɑts	ˈlɑts	CMUdict agree	Wiktionary agree	-		verified
+nation	-	nˈeɪʃən ~ ˈneɪʃən	ˈneɪ.ʃən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+otherwise	-	ˈʌðɚwˌaɪz ~ ˈʌð.ɚˌwaɪz	ˈʌ.ðɚ.ˌwaɪz	CMUdict agree	Wiktionary agree	-		verified
+peter	-	pˈitɚ ~ ˈpitɚ	ˈpi.ɾɚ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+prices	-	pɹˈaɪsəz ~ pɹˈaɪsɪz	ˈpɹaɪ.səz	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈpɹaɪsɪz	single
+primary	-	pɹˈaɪmˌɛɹi ~ ˈpɹaɪˌmɛɹ.i ~ ˈpɹaɪ.mə.ɹi	ˈpɹaɪ.ˌmɛ.ɹi	CMUdict agree	Wiktionary agree	-		verified
+purpose	-	pˈɝpəs ~ ˈpɝ.pəs	ˈpɝ.pəs	CMUdict agree	Wiktionary agree	-		verified
+rates	-	ɹˈeɪts ~ ɹeɪts	ˈɹeɪts	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+responsible	-	ɹispˈɑnsəbəl	ɹi.ˈspɑn.sə.bl̩	CMUdict agree	Wiktionary weak	-	also ɹɪˈspɑn.sə.bəl	single
+shop	-	ʃˈɑp ~ ʃɑp	ˈʃɑp	CMUdict agree	Wiktionary agree	-		verified
+showing	-	ʃˈoʊɪŋ ~ ˈʃoʊɪŋ	ˈʃoʊ.ɪŋ	CMUdict agree	Wiktionary agree	-		verified
+sick	-	sˈɪk ~ ˈsɪk	ˈsɪk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+teacher	-	tˈitʃɚ ~ ˈti.t͡ʃɚ	ˈti.tʃɚ	CMUdict agree	Wiktionary agree	-		verified
+theory	-	θˈɪɹi ~ θˈiɚi ~ ˈθɪ.ɹi ~ ˈθi.ə.ɹi ~ ˈθɪɚ.i ~ ˈθi.ɹi	ˈθɪ.ɹi	CMUdict agree	Wiktionary agree	-		verified
+uses	-	jˈusəz ~ jˈusɪz ~ jˈuzəz ~ jˈuzɪz ~ ˈju.sɪz ~ ˈju.zɪz	ˈju.sɪz	CMUdict agree	Wiktionary agree	-		verified
+william	-	wˈɪljəm ~ ˈwɪl.i.əm ~ ˈwɪl.jəm	ˈwɪ.ljəm	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+agency	-	ˈeɪdʒənsi ~ ˈeɪ.d͡ʒən.si	ˈeɪ.dʒən.si	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+avoid	-	əvˈɔɪd ~ əˈvɔɪd	ə.ˈvɔɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+camera	-	kˈæmɚə ~ kˈæmɹə ~ ˈkæməɹə ~ ˈkæmɚ.ə ~ ˈkæmɹə	ˈkæ.mɚ.ə	CMUdict agree	Wiktionary agree	-		verified
+catch	-	kˈætʃ ~ kæt͡ʃ ~ kɛt͡ʃ	ˈkætʃ	CMUdict agree	Wiktionary agree	-		verified
+cell	-	sˈɛl ~ sɛl	ˈsɛl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+coast	-	kˈoʊst ~ koʊst	ˈkoʊst	CMUdict agree	Wiktionary agree	-		verified
+comments	-	kˈɑmɛnts ~ ˈkɑmɛnts	ˈkɑ.mɛnts	CMUdict agree	Wiktionary agree	-		verified
+drug	-	dɹˈʌɡ ~ ˈdɹʌɡ	ˈdɹʌɡ	CMUdict agree	Wiktionary agree	-		verified
+economy	-	ɪkˈɑnəmi ~ ikˈɑnəmi	ɪ.ˈkɑ.nə.mi	CMUdict agree	-	-		single
+environment	-	ɪnvˈaɪɹənmənt	ɪn.ˈvaɪ.ɹən.mənt	CMUdict agree	Wiktionary differ	-	in: text to phones; also ɪnˈvaɪ.ɚn.mənt ~ ɪnˈvaɪ.ɚ.mənt	unresolved
+executive	-	ɪɡzˈɛkjətɪv ~ ɪɡˈzɛkjətɪv	ɪɡ.ˈzɛ.kjə.ɾɪv	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+hall	-	hˈɔl ~ hɔl	ˈhɔl	CMUdict agree	Wiktionary agree	-		verified
+mass	-	mˈæs ~ mæs	ˈmæs	CMUdict agree	Wiktionary agree	-		verified
+meaning	-	mˈinɪŋ ~ ˈmi.nɪŋ	ˈmi.nɪŋ	CMUdict agree	Wiktionary agree	-		verified
+mission	-	mˈɪʃən ~ ˈmɪʃ.ən	ˈmɪ.ʃən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+nine	-	nˈaɪn ~ naɪn	ˈnaɪn	CMUdict agree	Wiktionary agree	-		verified
+officers	-	ˈɔfəsɚz ~ ˈɔfɪsɚz ~ ˈɔ.fɪ.sɚz	ˈɔ.fɪ.sɚz	CMUdict agree	Wiktionary agree	-		verified
+operations	-	ˌɑpɚˈeɪʃənz	ˌɑ.pɚ.ˈeɪ.ʃənz	CMUdict agree	-	-		single
+politics	-	pˈɑlətˌɪks	ˈpɑ.lə.ˌtɪks	CMUdict agree	-	-		single
+pop	-	pˈɑp ~ pɑp	ˈpɑp	CMUdict agree	Wiktionary agree	-		verified
+produced	-	pɹədˈust ~ pɹəˈdust	pɹə.ˈdust	CMUdict agree	Wiktionary agree	-		verified
+ran	-	ɹˈæn ~ ɹæn	ˈɹæn	CMUdict agree	Wiktionary agree	-		verified
+saturday	-	sˈætɚdi ~ sˈætˌɪdˌeɪ ~ ˈsæt.ɚ.deɪ ~ ˈsæt.ɚ.di	ˈsæ.ɾɚ.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+status	-	stˈætəs ~ stˈeɪtəs ~ ˈsteɪt.əs ~ ˈstæt.əs	ˈstæ.ɾəs	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+therefore	-	ðˈɛɹfˌɔɹ	ˈðɛɹ.ˌfɔɹ	CMUdict agree	-	-		single
+trial	-	tɹˈaɪəl ~ tɹˈaɪl ~ ˈtɹaɪəl	ˈtɹaɪ.əl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+truly	-	tɹˈuli ~ ˈtɹuːli	ˈtɹu.li	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+weather	-	wˈɛðɚ ~ ˈwɛðɚ	ˈwɛ.ðɚ	CMUdict agree	Wiktionary agree	-		verified
+activity	-	æktˈɪvəti ~ æktˈɪvɪti	æk.ˈtɪ.və.ɾi	CMUdict agree	Wiktionary weak	-	also ækˈtɪv.ɪ.ti; ɾ for t or d between vowels	single
+app	-	ˈæp ~ æp	ˈæp	CMUdict agree	Wiktionary agree	-		verified
+application	-	ˌæpləkˈeɪʃən ~ ˌæp.lɪˈkeɪ.ʃən ~ ˌæp.ləˈkeɪ.ʃən	ˌæ.plə.ˈkeɪ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+claims	-	klˈeɪmz ~ kleɪmz	ˈkleɪmz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+coffee	-	kˈɑfi ~ kˈɔfi ~ ˈkɔfi	ˈkɔ.fi	CMUdict agree	Wiktionary agree	-		verified
+complex	-	kˈɑmplɛks ~ kəmplˈɛks ~ kɑmˈplɛks ~ ˈkɑmˌplɛks	ˈkɑm.plɛks	CMUdict agree	Wiktionary agree	-		verified
+condition	-	kəndˈɪʃən ~ kənˈdɪʃ(ə)n	kən.ˈdɪ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+division	-	dɪvˈɪʒən ~ dɪˈvɪʒn̩	dɪ.ˈvɪ.ʒən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+evening	-	ˈivnɪŋ ~ ˈiv.nɪŋ ~ ˈiːvənɪŋ	ˈiv.nɪŋ	CMUdict agree	Wiktionary agree	-		verified
+flight	-	flˈaɪt ~ ˈflaɪ̯t	ˈflaɪt	CMUdict agree	Wiktionary agree	-		verified
+freedom	-	fɹˈidəm ~ ˈfɹi.dəm	ˈfɹi.ɾəm	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+google	-	ɡˈuɡəl ~ ˈɡuː.ɡəl	ˈɡu.ɡl̩	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+heat	-	hˈit ~ ˈhiːt ~ hit ~ hɛt	ˈhit	CMUdict agree	Wiktionary agree	-		verified
+highest	-	hˈaɪəst	ˈhaɪ.əst	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈhaɪ.ɪst	single
+interview	-	ˈɪntɚvjˌu ~ ˈɪn.(t)ɚ.vju	ˈɪn.tɚ.ˌvju	CMUdict agree	Wiktionary agree	-		verified
+library	-	lˈaɪbɹɛɹi ~ ˈlaɪˌbɹɛɹ.i ~ ˈlaɪ.bɹəɹ.i	ˈlaɪ.bɹɛ.ɹi	CMUdict agree	Wiktionary agree	-		verified
+located	-	lˈoʊkˌeɪtəd ~ lˈoʊkˌeɪd	ˈloʊ.ˌkeɪ.ɾəd	CMUdict agree	Wiktionary weak	-	also ˈloʊkeɪtɪd ~ loʊˈkeɪtɪd; ɾ for t or d between vowels	single
+location	-	loʊkˈeɪʃən ~ loʊˈkeɪʃən	loʊ.ˈkeɪ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+murder	-	mˈɝdɚ ~ ˈmɝ.dɚ	ˈmɝ.ɾɚ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+obama	-	ˌoʊbˈɑmə ~ oʊˈbɑ.mə	ˌoʊ.ˈbɑ.mə	CMUdict agree	Wiktionary agree	-		verified
+offered	-	ˈɔfɚd ~ ˈɔfɚd	ˈɔ.fɚd	CMUdict agree	Wiktionary agree	-		verified
+putting	-	pˈʌtɪŋ ~ pˈʊtɪŋ ~ ˈpʊtɪŋ ~ ˈpʌtɪŋ	ˈpʌ.ɾɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+queen	-	kwˈin ~ kwiːn	ˈkwin	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+seconds	-	sˈɛkəndz ~ ˈsɛk.əndz ~ ˈsɛk.ənts	ˈsɛ.kəndz	CMUdict agree	Wiktionary agree	-		verified
+showed	-	ʃˈoʊd ~ ˈʃoʊd	ˈʃoʊd	CMUdict agree	Wiktionary agree	-		verified
+sitting	-	sˈɪtɪŋ ~ ˈsɪtɪŋ	ˈsɪ.ɾɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+standing	-	stˈændɪŋ ~ ˈstændɪŋ	ˈstæn.dɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+stars	-	stˈɑɹz ~ stɑɹz	ˈstɑɹz	CMUdict agree	Wiktionary agree	-		verified
+walking	-	wˈɔkɪŋ ~ ˈwɔ.kɪŋ	ˈwɔ.kɪŋ	CMUdict agree	Wiktionary agree	-		verified
+accept	-	æksˈɛpt ~ əksˈɛpt ~ əkˈsɛpt ~ ækˈsɛpt ~ ɪkˈsɛpt	æk.ˈsɛpt	CMUdict agree	Wiktionary agree	-		verified
+actual	-	ˈæktʃəwəl ~ ˈækʃəl	ˈæk.tʃə.wəl	CMUdict agree	Wiktionary (no accent named) differ	-	in: text to phones; also ˈækʃuəl ~ ˈækʃəl ~ ˈæktʃuəl ~ ˈæktʃəl	unresolved
+appear	-	əpˈɪɹ ~ əˈpɪɹ	ə.ˈpɪɹ	CMUdict agree	Wiktionary agree	-		verified
+attempt	-	ətˈɛmpt ~ əˈtɛm(p)t	ə.ˈtɛmpt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+broke	-	bɹˈoʊk ~ ˈbɹoʊ̯k ~ ˈbɹɔʊ̯k	ˈbɹoʊk	CMUdict agree	Wiktionary agree	-		verified
+channel	-	tʃˈænəl ~ ˈt͡ʃænəl ~ ˈt͡ʃeə̯nəl ~ ˈt͡ʃɛə̯nəl	ˈtʃæ.nl̩	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+distance	-	dˈɪstəns ~ ˈdɪst(ə)n(t)s	ˈdɪ.stn̩s	CMUdict agree	Wiktionary agree	-		verified
+eating	-	ˈitɪŋ ~ ˈi.tɪŋ	ˈi.ɾɪŋ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+exchange	-	ɪkstʃˈeɪndʒ ~ ɛksˈt͡ʃeɪnd͡ʒ ~ ɪksˈt͡ʃeɪnd͡ʒ	ɪks.ˈtʃeɪndʒ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+fat	-	fˈæt ~ fæt	ˈfæt	CMUdict agree	Wiktionary agree	-		verified
+fell	-	fˈɛl ~ fɛl	ˈfɛl	CMUdict agree	Wiktionary agree	-		verified
+finding	-	fˈaɪndɪŋ ~ ˈfaɪndɪŋ	ˈfaɪn.dɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+glass	-	ɡlˈæs ~ ɡlæs	ˈɡlæs	CMUdict agree	Wiktionary agree	-		verified
+learned	-	lˈɝnd ~ lˈɝnɪd ~ ˈlɝnɪd ~ ˈlɝnd ~ lɝnd	ˈlɝnd	CMUdict agree	Wiktionary agree	-		verified
+losing	-	lˈuzɪŋ ~ ˈluzɪŋ	ˈlu.zɪŋ	CMUdict agree	Wiktionary agree	-		verified
+mobile	-	mˈoʊbəl ~ ˈmoʊ.bəl ~ ˈmoʊ.bil ~ ˈmoʊ.baɪl	ˈmoʊ.bl̩	CMUdict agree	Wiktionary agree	-		verified
+northern	-	nˈɔɹðɚn ~ ˈnɔɹ.ðɚn	ˈnɔɹ.ðɚn	CMUdict agree	Wiktionary agree	-		verified
+opened	-	ˈoʊpənd ~ ˈoʊpənd	ˈoʊ.pənd	CMUdict agree	Wiktionary agree	-		verified
+placed	-	plˈeɪst ~ pleɪst	ˈpleɪst	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+powerful	-	pˈaʊɚfəl ~ ˈpaʊɚfl̩	ˈpaʊ.ɚ.fl̩	CMUdict agree	Wiktionary agree	-		verified
+prior	-	pɹˈaɪɚ ~ ˈpɹaɪ.(ə)ɹ	ˈpɹaɪ.ɚ	CMUdict agree	Wiktionary agree	-		verified
+protection	-	pɹətˈɛkʃən ~ pɹəˈtɛkʃn̩	pɹə.ˈtɛk.ʃən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+reached	-	ɹˈitʃt ~ ɹiːt͡ʃt	ˈɹitʃt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+receive	-	ɹəsˈiv ~ ɹɪsˈiv ~ ɹisˈiv ~ ɹɪˈsiv	ɹɪ.ˈsiv	CMUdict agree	Wiktionary agree	-		verified
+religious	-	ɹɪlˈɪdʒəs ~ ɹilˈɪdʒəs	ɹɪ.ˈlɪ.dʒəs	CMUdict agree	-	-		single
+ride	-	ɹˈaɪd ~ ɹaɪd	ˈɹaɪd	CMUdict agree	Wiktionary agree	-		verified
+robert	-	ɹˈɑbɚt ~ ˈɹɑ.bɚt	ˈɹɑ.bɚt	CMUdict agree	Wiktionary agree	-		verified
+royal	-	ɹˈɔɪəl ~ ˈɹɔɪ̯.əl	ˈɹɔɪ.əl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+screen	-	skɹˈin ~ ˈskɹiːn	ˈskɹin	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+serve	-	sˈɝv ~ sɝv	ˈsɝv	CMUdict agree	Wiktionary agree	-		verified
+signed	-	sˈaɪnd ~ saɪnd	ˈsaɪnd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+slow	-	slˈoʊ ~ sloʊ	ˈsloʊ	CMUdict agree	Wiktionary agree	-		verified
+species	-	spˈiʃiz ~ ˈspiːʃiːz ~ ˈspiːsiːz	ˈspi.ʃiz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+speech	-	spˈitʃ ~ spiːt͡ʃ	ˈspitʃ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+traffic	-	tɹˈæfɪk ~ ˈtɹæfɪk	ˈtɹæ.fɪk	CMUdict agree	Wiktionary agree	-		verified
+tree	-	tɹˈi ~ tɹiː	ˈtɹi	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+types	-	tˈaɪps ~ taɪps	ˈtaɪps	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+vs	-	vˈiˈɛs	ˌvi.ˈɛs	CMUdict agree	-	-		single
+wearing	-	wˈɛɹɪŋ ~ ˈweɹɪŋ	ˈwɛ.ɹɪŋ	CMUdict agree	Wiktionary agree	-		verified
+who's	-	hˈuz ~ huːz ~ ʍuːz	ˈhuz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+whom	-	hˈum ~ hum	ˈhum	CMUdict agree	Wiktionary agree	-		verified
+wonderful	-	wˈʌndɚfəl ~ ˈwʌndɚfl̩	ˈwʌn.dɚ.fl̩	CMUdict agree	Wiktionary agree	-		verified
+agreed	-	əɡɹˈid ~ əˈɡɹid	ə.ˈɡɹid	CMUdict agree	Wiktionary agree	-		verified
+airport	-	ˈɛɹpˌɔɹt ~ ˈɛɹ.pɔɹt	ˈɛɹ.ˌpɔɹt	CMUdict agree	Wiktionary agree	-		verified
+animals	-	ˈænəməlz	ˈæ.nə.ml̩z	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈæn.ɪ.məlz	single
+appears	-	əpˈɪɹz ~ əˈpɪɹz	ə.ˈpɪɹz	CMUdict agree	Wiktionary agree	-		verified
+begin	-	bɪɡˈɪn ~ bɪˈɡɪn ~ bəˈɡɪn ~ biˈɡɪn	bɪ.ˈɡɪn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+benefits	-	bˈɛnəfɪts ~ ˈbɛn.ɪˌfɪts ~ ˈbɛn.əˌfɪts	ˈbɛ.nə.fɪts	CMUdict agree	Wiktionary agree	-		verified
+bottom	-	bˈɑtəm ~ ˈbɑ.təm	ˈbɑ.ɾəm	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+cities	-	sˈɪtiz ~ ˈsɪtiz	ˈsɪ.ɾiz	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+demand	-	dɪmˈænd ~ dɪˈmænd ~ dəˈmænd	dɪ.ˈmænd	CMUdict agree	Wiktionary agree	-		verified
+engine	-	ˈɛndʒən ~ ˈɪndʒən	ˈɛn.dʒən	CMUdict agree	Wiktionary weak	-	also ˈɛnd͡ʒɪn	single
+everybody	-	ˈɛvɹibˌɑdi ~ ˈɛv.ɹiˌbɑ.di ~ ˈɛv.ɹi(ˌ)bə.di	ˈɛv.ɹi.ˌbɑ.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+famous	-	fˈeɪməs ~ ˈfeɪ.məs	ˈfeɪ.məs	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+ideas	-	aɪdˈiəz ~ aɪ̯ˈdi.əz ~ aːˈdɪɹz	aɪ.ˈdi.əz	CMUdict agree	Wiktionary agree	-		verified
+investment	-	ˌɪnvˈɛstmənt ~ ˌɪnvˈɛsmənt ~ ɪnˈvɛstmənt ~ ɪnˈvɛsmənt	ˌɪn.ˈvɛst.mənt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+keeping	-	kˈipɪŋ ~ ˈkiːpɪŋ	ˈki.pɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+lie	-	lˈaɪ ~ laɪ̯	ˈlaɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+notes	-	nˈoʊts ~ noʊts	ˈnoʊts	CMUdict agree	Wiktionary agree	-		verified
+partner	-	pˈɑɹtnɚ ~ ˈpɑɹt.nɚ	ˈpɑɹt.nɚ	CMUdict agree	Wiktionary agree	-		verified
+plays	-	plˈeɪz ~ pleɪz	ˈpleɪz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+raised	-	ɹˈeɪzd ~ ɹeɪzd	ˈɹeɪzd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+runs	-	ɹˈʌnz ~ ɹʌnz	ˈɹʌnz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+sad	-	sˈæd ~ ˈsæd	ˈsæd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+solution	-	səlˈuʃən ~ səˈl(j)uːʃən	sə.ˈlu.ʃən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+songs	-	sˈɔŋz ~ sɔŋz	ˈsɔŋz	CMUdict agree	Wiktionary agree	-		verified
+sources	-	sˈɔɹsəz	ˈsɔɹ.səz	CMUdict agree	Wiktionary weak	-	also ˈsɔɹ.sɪz	single
+southern	-	sˈʌðɚn ~ ˈsʌðɚn	ˈsʌ.ðɚn	CMUdict agree	Wiktionary agree	-		verified
+square	-	skwˈɛɹ ~ skwɛə(ɹ) ~ skweə̯	ˈskwɛɹ	CMUdict agree	Wiktionary agree	-		verified
+stopped	-	stˈɑpt ~ stɑpt	ˈstɑpt	CMUdict agree	Wiktionary agree	-		verified
+structure	-	stɹˈʌktʃɚ ~ ˈstɹʌkt͡ʃɚ	ˈstɹʌk.tʃɚ	CMUdict agree	Wiktionary agree	-		verified
+thomas	-	tˈɑməs ~ ˈtɑ.məs	ˈtɑ.məs	CMUdict agree	Wiktionary agree	-		verified
+traditional	-	tɹədˈɪʃənəl ~ tɹəˈdɪʃ.ə.nəl ~ tɹəˈdɪʃ.nəl	tɹə.ˈdɪ.ʃə.nl̩	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+twice	-	twˈaɪs ~ twaɪs	ˈtwaɪs	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+wind	-	wˈaɪnd ~ wˈɪnd ~ ˈwɪnd ~ waɪnd	ˈwɪnd	CMUdict agree	Wiktionary agree	-		verified
+worry	-	wˈɝi	ˈwɝ.i	CMUdict agree	-	-		single
+americans	-	əmˈɛɹəkənz ~ əmˈɛɹɪkənz	ə.ˈmɛ.ɹə.kənz	CMUdict agree	-	-		single
+appeared	-	əpˈɪɹd ~ əˈpɪɹd	ə.ˈpɪɹd	CMUdict agree	Wiktionary agree	-		verified
+becomes	-	bɪkˈʌmz ~ bɪˈkʌmz ~ bəˈkʌmz	bɪ.ˈkʌmz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+brand	-	bɹˈænd ~ ˈbɹænd	ˈbɹænd	CMUdict agree	Wiktionary agree	-		verified
+bus	-	bˈʌs ~ bʌs	ˈbʌs	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+cent	-	sˈɛnt ~ sɛnt	ˈsɛnt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+count	-	kˈaʊnt ~ kaʊnt	ˈkaʊnt	CMUdict agree	Wiktionary agree	-		verified
+covered	-	kˈʌvɚd ~ ˈkʌvə(ɹ)d	ˈkʌ.vɚd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+critical	-	kɹˈɪtɪkəl ~ ˈkɹɪt.ɪ.kəl	ˈkɹɪ.ɾɪ.kl̩	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+digital	-	dˈɪdʒətəl ~ dˈɪdʒɪtəl	ˈdɪ.dʒə.ɾl̩	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈdɪd͡ʒɪtl̩; ɾ for t or d between vowels	single
+forced	-	fˈɔɹst ~ foɹst	ˈfɔɹst	CMUdict agree	Wiktionary agree	-		verified
+fourth	-	fˈɔɹθ ~ fɔɹθ	ˈfɔɹθ	CMUdict agree	Wiktionary agree	-		verified
+fresh	-	fɹˈɛʃ ~ fɹɛʃ	ˈfɹɛʃ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+lake	-	lˈeɪk ~ leɪk	ˈleɪk	CMUdict agree	Wiktionary agree	-		verified
+mental	-	mˈɛntəl ~ ˈmɛn.təl	ˈmɛn.tl̩	CMUdict agree	Wiktionary agree	-		verified
+mentioned	-	mˈɛnʃənd ~ ˈmɛnʃənd	ˈmɛn.ʃənd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+missed	-	mˈɪst ~ mɪst	ˈmɪst	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+mostly	-	mˈoʊstli ~ mˈoʊsli ~ ˈmoʊstli ~ ˈmoʊsli	ˈmoʊst.li	CMUdict agree	Wiktionary agree	-		verified
+mouth	-	mˈaʊθ ~ maʊθ ~ maʊð	ˈmaʊθ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+owner	-	ˈoʊnɚ ~ ˈoʊnɚ	ˈoʊ.nɚ	CMUdict agree	Wiktionary agree	-		verified
+photos	-	fˈoʊtˌoʊz	ˈfoʊ.ˌtoʊz	CMUdict agree	-	-		single
+previously	-	pɹˈiviəsli ~ ˈpɹivi.əsli	ˈpɹi.vi.ə.sli	CMUdict agree	Wiktionary agree	-		verified
+realize	-	ɹˈiəlˌaɪz ~ ˈɹi(.ə)ˌlaɪz ~ ˈɹɪə.laɪz	ˈɹi.ə.ˌlaɪz	CMUdict agree	Wiktionary agree	-		verified
+remain	-	ɹɪmˈeɪn ~ ɹimˈeɪn ~ ɹɪˈmeɪn	ɹɪ.ˈmeɪn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+scale	-	skˈeɪl ~ skeɪl	ˈskeɪl	CMUdict agree	Wiktionary agree	-		verified
+score	-	skˈɔɹ ~ skoɹ	ˈskɔɹ	CMUdict agree	Wiktionary agree	-		verified
+separate	-	sˈɛpɚˌeɪt ~ sˈɛpɚɪt ~ sˈɛpɹət ~ ˈsɛp.əˌɹeɪt ~ ˈsɛpˌɹeɪt ~ ˈsɛp.ɚˌeɪt	ˈsɛ.pɚ.ˌeɪt	CMUdict agree	Wiktionary agree	-		verified
+smart	-	smˈɑɹt ~ smɑɹt	ˈsmɑɹt	CMUdict agree	Wiktionary agree	-		verified
+starts	-	stˈɑɹts	ˈstɑɹts	CMUdict agree	Wiktionary (no accent named) differ	-	in: text to phones; also stɑːts	unresolved
+surface	-	sˈɝfəs	ˈsɝ.fəs	CMUdict agree	Wiktionary weak	-	also ˈsɝ.fɪs	single
+throw	-	θɹˈoʊ ~ θɹoʊ	ˈθɹoʊ	CMUdict agree	Wiktionary agree	-		verified
+tom	-	tˈɑm ~ tɑm	ˈtɑm	CMUdict agree	Wiktionary agree	-		verified
+totally	-	tˈoʊtəli ~ ˈtoʊ.tə.li	ˈtoʊ.ɾə.li	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+twitter	-	twˈɪtɚ ~ ˈtwɪtɚ ~ ˈtwɪɾɚ	ˈtwɪ.ɾɚ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+views	-	vjˈuz ~ vjuːz	ˈvjuz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+wedding	-	wˈɛdɪŋ ~ ˈwɛdɪŋ	ˈwɛ.ɾɪŋ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+you'd	-	jˈud ~ jˈʊd ~ jud ~ jʊd ~ jəd	ˈjud	CMUdict agree	Wiktionary agree	-		verified
+acting	-	ˈæktɪŋ ~ ˈæk.tɪŋ	ˈæk.tɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+actions	-	ˈækʃənz ~ ˈæk.ʃənz	ˈæk.ʃənz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+african	-	ˈæfɹəkən ~ ˈæfɹɪkən	ˈæ.fɹə.kən	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈæf.ɹɪ.kən	single
+arms	-	ˈɑɹmz ~ ɑɹmz	ˈɑɹmz	CMUdict agree	Wiktionary agree	-		verified
+benefit	-	bˈɛnəfɪt ~ ˈbɛn.ɪˌfɪt ~ ˈbɛn.əˌfɪt	ˈbɛ.nə.fɪt	CMUdict agree	Wiktionary agree	-		verified
+budget	-	bˈʌdʒɪt ~ ˈbʌd͡ʒ.ɪt ~ ˈbʌd͡ʒ.ət	ˈbʌ.dʒɪt	CMUdict agree	Wiktionary agree	-		verified
+click	-	klˈɪk ~ klɪk	ˈklɪk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+estate	-	ɪstˈeɪt ~ ɪˈsteɪt	ɪ.ˈsteɪt	CMUdict agree	Wiktionary agree	-		verified
+failed	-	fˈeɪld ~ feɪld	ˈfeɪld	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+faith	-	fˈeɪθ ~ feɪθ	ˈfeɪθ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+fashion	-	fˈæʃən ~ ˈfæʃ.ən	ˈfæ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+feature	-	fˈitʃɚ ~ ˈfi.t͡ʃɚ	ˈfi.tʃɚ	CMUdict agree	Wiktionary agree	-		verified
+fund	-	fˈʌnd ~ ˈfʌnd	ˈfʌnd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+generation	-	dʒˌɛnɚˈeɪʃən ~ ˌd͡ʒɛnəˈɹeɪʃən	ˌdʒɛ.nɚ.ˈeɪ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+hearing	-	hˈiɹɪŋ ~ ˈhɪɹ.ɪŋ	ˈhɪ.ɹɪŋ	CMUdict agree	Wiktionary agree	-		verified
+hill	-	hˈɪl ~ hɪl	ˈhɪl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+jack	-	dʒˈæk ~ ˈd͡ʒæk	ˈdʒæk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+larger	-	lˈɑɹdʒɚ ~ ˈlɑɹ.d͡ʒɚ	ˈlɑɹ.dʒɚ	CMUdict agree	Wiktionary agree	-		verified
+louis	-	lˈuɪs ~ lˈui ~ ˈluː.i ~ ˈlu.ɪs ~ ˈlu.əs	ˈlu.ɪs	CMUdict agree	Wiktionary agree	-		verified
+metal	-	mˈɛtəl ~ ˈmɛ.təl	ˈmɛ.ɾl̩	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+mid	-	mˈɪd ~ mɪd	ˈmɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+paris	-	pˈɛɹɪs ~ pˈæɹɪs ~ ˈpæɹɪs	ˈpɛ.ɹɪs	CMUdict agree	Wiktionary agree	-		verified
+profile	-	pɹˈoʊfˌaɪl ~ ˈpɹoʊ.faɪl	ˈpɹoʊ.ˌfaɪl	CMUdict agree	Wiktionary agree	-		verified
+push	-	pˈʊʃ ~ pʊʃ ~ pʌʃ	ˈpʊʃ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+returned	-	ɹɪtˈɝnd ~ ɹitˈɝnd ~ ɹɪˈtɝnd	ɹɪ.ˈtɝnd	CMUdict agree	Wiktionary agree	-		verified
+rose	-	ɹˈoʊz ~ ɹoʊz	ˈɹoʊz	CMUdict agree	Wiktionary agree	-		verified
+seat	-	sˈit ~ siːt	ˈsit	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+seemed	-	sˈimd ~ siːmd	ˈsimd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+sexual	-	sˈɛkʃuəl ~ sɛk.ʃu.əl ~ sɛk.ʃəl	ˈsɛk.ʃu.əl	CMUdict agree	Wiktionary agree	-		verified
+shouldn't	-	ʃˈʊdənt ~ ˈʃʊdənt	ˈʃʊ.dn̩t	CMUdict agree	Wiktionary agree	-		verified
+target	-	tˈɑɹɡət ~ tˈɝɡət	ˈtɑɹ.ɡət	CMUdict agree	Wiktionary weak	-	also ˈtɑɹ.ɡɪt	single
+understanding	-	ˌʌndɚstˈændɪŋ ~ ˌʌndɚˈstændɪŋ	ˌʌn.dɚ.ˈstæn.dɪŋ	CMUdict agree	Wiktionary agree	-		verified
+village	-	vˈɪlədʒ ~ vˈɪlɪdʒ ~ ˈvɪlɪd͡ʒ	ˈvɪ.lɪdʒ	CMUdict agree	Wiktionary agree	-		verified
+agent	-	ˈeɪdʒənt ~ ˈeɪ̯d͡ʒənt	ˈeɪ.dʒənt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+animal	-	ˈænəməl ~ ˈænəməl ~ ˈænɪməl	ˈæ.nə.ml̩	CMUdict agree	Wiktionary agree	-		verified
+apply	-	əplˈaɪ ~ əˈplaɪ ~ ˈæp(ə)li	ə.ˈplaɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+authority	-	əθˈɔɹəti ~ əˈθɔɹədi ~ əˈθɔɹəti ~ əˈθɔɹti ~ əˈθɑɹəti ~ əˈθɑɹti	ə.ˈθɔ.ɹə.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+basis	-	bˈeɪsəs ~ bˈeɪsɪs ~ ˈbeɪ.sɪs	ˈbeɪ.sɪs	CMUdict agree	Wiktionary agree	-		verified
+becoming	-	bɪkˈʌmɪŋ ~ bɪˈkʌm.ɪŋ ~ bəˈkʌm.ɪŋ	bɪ.ˈkʌ.mɪŋ	CMUdict agree	Wiktionary agree	-		verified
+chris	-	kɹˈɪs ~ kɹɪs	ˈkɹɪs	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+draw	-	dɹˈɔ ~ dɹɔ	ˈdɹɔ	CMUdict agree	Wiktionary agree	-		verified
+dude	-	dˈud ~ duːd	ˈdud	CMUdict agree	Wiktionary agree	-		verified
+employees	-	ɛmplˈɔɪiz ~ ɪmplˈɔɪiz ~ ˌɛmplɔɪˈiːz ~ ˌɛmˈplɔɪiːz	ɛm.ˈplɔɪ.iz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+enter	-	ˈɛntɚ ~ ˈɛnɚ ~ ˈɛntɚ	ˈɛn.tɚ	CMUdict agree	Wiktionary agree	-		verified
+ex	-	ˈɛks ~ ɛks	ˈɛks	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+follows	-	fˈɑloʊz ~ ˈfɑ.loʊz	ˈfɑ.loʊz	CMUdict agree	Wiktionary agree	-		verified
+foundation	-	faʊndˈeɪʃən ~ ˌfaʊ̯nˈdeɪ̯ʃən	faʊn.ˈdeɪ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+gain	-	ɡˈeɪn ~ ɡeɪn	ˈɡeɪn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+http	-	ˌeɪtʃtˌitˌipˈi	ˌeɪtʃ.ˌti.ˌti.ˈpi	CMUdict agree	-	-		single
+individuals	-	ˌɪndəvˈɪdʒəwəlz	ˌɪn.də.ˈvɪ.dʒə.wəlz	CMUdict agree	Wiktionary (no accent named) differ	-	in: text to phones; also ˌɪndɪˈvɪd͡ʒuəlz	unresolved
+japanese	-	dʒˌæpənˈiz ~ ˌdʒæp.əˈniːz	ˌdʒæ.pə.ˈniz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+leaders	-	lˈidɚz ~ ˈli.dɚz	ˈli.ɾɚz	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+memory	-	mˈɛmɚi ~ ˈmɛm.ə.ɹi ~ ˈmɛm.ɹi	ˈmɛ.mɚ.i	CMUdict agree	Wiktionary agree	-		verified
+prime	-	pɹˈaɪm ~ pɹaɪ̯m ~ pɹiːm	ˈpɹaɪm	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+projects	-	pɹˈɑdʒɛkts ~ pɹədʒˈɛkts ~ pɹˈɑdʒɛks ~ pɹədʒˈɛks ~ ˈpɹɑˌd͡ʒɛkts ~ ˈpɹɑ.d͡ʒɪ̈kts ~ pɹəˈd͡ʒɛkts	ˈpɹɑ.dʒɛkts	CMUdict agree	Wiktionary agree	-		verified
+ring	-	ɹˈɪŋ ~ ɹɪŋ	ˈɹɪŋ	CMUdict agree	Wiktionary agree	-		verified
+rise	-	ɹˈaɪz ~ ɹaɪz ~ ɹaɪs	ˈɹaɪz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+selling	-	sˈɛlɪŋ ~ ˈsɛlɪŋ	ˈsɛ.lɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+served	-	sˈɝvd ~ sɝvd	ˈsɝvd	CMUdict agree	Wiktionary agree	-		verified
+silver	-	sˈɪlvɚ ~ ˈsɪl.vɚ	ˈsɪl.vɚ	CMUdict agree	Wiktionary agree	-		verified
+soul	-	sˈoʊl ~ soʊl	ˈsoʊl	CMUdict agree	Wiktionary agree	-		verified
+spread	-	spɹˈɛd ~ spɹɛd ~ spɹid	ˈspɹɛd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+supply	-	səplˈaɪ ~ səˈplaɪ ~ ˈsʌp.li	sə.ˈplaɪ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+waste	-	wˈeɪst ~ ˈweɪ̯st	ˈweɪst	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+weird	-	wˈɪɹd ~ ˈwiɚd ~ ˈwɪɚd	ˈwɪɹd	CMUdict agree	Wiktionary agree	-		verified
+adult	-	ədˈʌlt ~ ˈædəlt ~ əˈdʌlt ~ ˈæd.əlt	ə.ˈdʌlt	CMUdict agree	Wiktionary agree	-		verified
+apparently	-	əpˈɛɹəntli ~ əˈpæɹəntli	ə.ˈpɛ.ɹənt.li	CMUdict agree	Wiktionary agree	-		verified
+artist	-	ˈɑɹtəst ~ ˈɑɹtɪst ~ ˈɑɹ.tɪst	ˈɑɹ.ɾɪst	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+chairman	-	tʃˈɛɹmən ~ ˈtʃɛɹ.mən	ˈtʃɛɹ.mən	CMUdict agree	Wiktionary agree	-		verified
+edition	-	ədˈɪʃən ~ ɪdˈɪʃən ~ ɪˈdɪʃ(ə)n	ɪ.ˈdɪ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+engineering	-	ˈɛndʒənˈɪɹɪŋ	ˌɛn.dʒə.ˈnɪ.ɹɪŋ	CMUdict agree	Wiktionary weak	-	also ˌɛn.d͡ʒɪˈnɪ(ə)ɹ.ɪŋ	single
+grade	-	ɡɹˈeɪd ~ ɡɹeɪd	ˈɡɹeɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+happening	-	hˈæpənɪŋ ~ hˈæpnɪŋ ~ ˈhæpɪnɪŋ ~ ˈhæpənɪŋ	ˈhæ.pə.nɪŋ	CMUdict agree	Wiktionary agree	-		verified
+healthy	-	hˈɛlθi ~ ˈhɛl.θi	ˈhɛl.θi	CMUdict agree	Wiktionary agree	-		verified
+institute	-	ˈɪnstətˌut	ˈɪn.stə.ˌtut	CMUdict agree	-	-		single
+method	-	mˈɛθəd ~ ˈmɛθəd	ˈmɛ.θəd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+mike	-	mˈaɪk ~ ˈmaɪk	ˈmaɪk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+monday	-	mˈʌndi ~ mˈʌndˌeɪ ~ ˈmʌn.deɪ ~ ˈmʌn.di	ˈmʌn.di	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+nations	-	nˈeɪʃənz ~ ˈneɪʃənz	ˈneɪ.ʃənz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+obviously	-	ˈɑbviəsli ~ ˈɑ(b).vi(.)əs.li	ˈɑb.vi.ə.sli	CMUdict agree	Wiktionary agree	-		verified
+option	-	ˈɑpʃən ~ ˈɔpʃən ~ ˈɑpʃən	ˈɑp.ʃən	CMUdict agree	Wiktionary agree	-		verified
+prison	-	pɹˈɪzən ~ ˈpɹɪzn̩	ˈpɹɪ.zn̩	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+provides	-	pɹəvˈaɪdz ~ pɹəˈvaɪdz	pɹə.ˈvaɪdz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+remains	-	ɹɪmˈeɪnz ~ ɹimˈeɪnz ~ ɹɪˈmeɪnz	ɹɪ.ˈmeɪnz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+senate	-	sˈɛnət ~ sˈɛnɪt ~ ˈsɛnət ~ ˈsɛnɪt	ˈsɛ.nət	CMUdict agree	Wiktionary agree	-		verified
+smaller	-	smˈɔlɚ ~ ˈsmɔ.lɚ	ˈsmɔ.lɚ	CMUdict agree	Wiktionary agree	-		verified
+somebody	-	sˈʌmbˌɑdi ~ sˈʌmbədi ~ ˈsʌmbˌʌdi ~ ˈsʌmˌbɑdi ~ ˈsʌmˌbədi	ˈsʌm.ˌbɑ.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+stone	-	stˈoʊn ~ stoʊ̯n	ˈstoʊn	CMUdict agree	Wiktionary agree	-		verified
+strength	-	stɹˈɛŋkθ ~ stɹˈɛŋθ	ˈstɹɛŋkθ	CMUdict agree	-	-		single
+users	-	jˈuzɚz ~ ˈjuzɚz	ˈju.zɚz	CMUdict agree	Wiktionary agree	-		verified
+wild	-	wˈaɪld ~ ˈwaɪ̯ld	ˈwaɪld	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+window	-	wˈɪndoʊ ~ ˈwɪndoʊ	ˈwɪn.doʊ	CMUdict agree	Wiktionary agree	-		verified
+winner	-	wˈɪnɚ ~ ˈwɪnɚ	ˈwɪ.nɚ	CMUdict agree	Wiktionary agree	-		verified
+arrived	-	ɚˈaɪvd ~ əˈɹaɪvd	ɚ.ˈaɪvd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+bag	-	bˈæɡ ~ bæɡ	ˈbæɡ	CMUdict agree	Wiktionary agree	-		verified
+camp	-	kˈæmp ~ ˈkæmp ~ ˈkeə̯mp ~ ˈkɛə̯mp	ˈkæmp	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+cast	-	kˈæst ~ kæst	ˈkæst	CMUdict agree	Wiktionary agree	-		verified
+christ	-	kɹˈaɪst ~ kɹaɪst	ˈkɹaɪst	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+continues	-	kəntˈɪnjuz ~ kənˈtɪn.juz	kən.ˈtɪ.njuz	CMUdict agree	Wiktionary agree	-		verified
+correct	-	kɚˈɛkt ~ kəˈɹɛkt	kɚ.ˈɛkt	CMUdict agree	Wiktionary agree	-		verified
+dangerous	-	dˈeɪndʒɚəs ~ ˈdeɪn.d͡ʒ(ə.)ɹəs ~ ˈdeɪn.d͡ʒɚ.əs ~ ˈdeɪn.d͡ʒɚs ~ ˈdeɪn.ʒɹəs	ˈdeɪn.dʒɚ.əs	CMUdict agree	Wiktionary agree	-		verified
+ed	-	ˈɛd ~ ɛd	ˈɛd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+extremely	-	ɛkstɹˈimli	ɛk.ˈstɹim.li	CMUdict agree	Wiktionary differ	-	in: text to phones; also ɪksˈtɹimli	unresolved
+firm	-	fˈɝm ~ fɜɹm	ˈfɝm	CMUdict agree	Wiktionary agree	-		verified
+greatest	-	ɡɹˈeɪtəst	ˈɡɹeɪ.ɾəst	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈɡɹeɪ.tɪst; ɾ for t or d between vowels	single
+handle	-	hˈændəl ~ ˈhæn.d(ə)l	ˈhæn.dl̩	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+improve	-	ˌɪmpɹˈuv ~ ɪmˈpɹuːv	ˌɪm.ˈpɹuv	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+indeed	-	ˌɪndˈid ~ ɪnˈdid	ˌɪn.ˈdid	CMUdict agree	Wiktionary agree	-		verified
+leaves	-	lˈivz ~ liːvz	ˈlivz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+movies	-	mˈuviz	ˈmu.viz	CMUdict agree	-	-		single
+negative	-	nˈɛɡətɪv ~ ˈnɛɡ.ə.tɪv	ˈnɛ.ɡə.ɾɪv	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+prevent	-	pɹɪvˈɛnt ~ pɹivˈɛnt ~ pɹɪˈvɛnt	pɹɪ.ˈvɛnt	CMUdict agree	Wiktionary agree	-		verified
+removed	-	ɹimˈuvd	ɹi.ˈmuvd	CMUdict agree	Wiktionary (no accent named) weak	-	also ɹɪˈmuːvd	single
+richard	-	ɹˈɪtʃɚd ~ ˈɹɪt͡ʃ.ɚd	ˈɹɪ.tʃɚd	CMUdict agree	Wiktionary agree	-		verified
+spirit	-	spˈɪɹət ~ spˈɪɹɪt ~ ˈspɪɹɪt ~ ˈspiɹɪt	ˈspɪ.ɹɪt	CMUdict agree	Wiktionary agree	-		verified
+television	-	tˈɛləvˌɪʒən ~ ˈtɛlɪˌvɪʒən ~ ˈtɛləˌvɪʒən ~ ˌtɛlɪˈvɪʒən ~ ˌtɛləˈvɪʒən	ˈtɛ.lə.ˌvɪ.ʒən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+till	-	tˈɪl ~ tɪl	ˈtɪl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+trouble	-	tɹˈʌbəl ~ ˈt͡ʃɹʌbəl ~ ˈtɹʌbəl	ˈtɹʌ.bl̩	CMUdict agree	Wiktionary agree	-		verified
+usa	-	jˌuˌɛsˈeɪ	ˌju.ˌɛ.ˈseɪ	CMUdict agree	-	-		single
+videos	-	vˈɪdioʊz	ˈvɪ.ɾi.oʊz	CMUdict agree	-	-	ɾ for t or d between vowels	single
+advantage	-	ædvˈæntɪdʒ	æd.ˈvæn.tɪdʒ	CMUdict agree	Wiktionary differ	-	in: text to phones; also ədˈvæn.tɪd͡ʒ	unresolved
+apart	-	əpˈɑɹt ~ əˈpɑɹt	ə.ˈpɑɹt	CMUdict agree	Wiktionary agree	-		verified
+aware	-	əwˈɛɹ ~ əˈwɛɹ	ə.ˈwɛɹ	CMUdict agree	Wiktionary agree	-		verified
+customers	-	kˈʌstəmɚz ~ ˈkʌstəmɚz	ˈkʌ.stə.mɚz	CMUdict agree	Wiktionary agree	-		verified
+decide	-	dˌɪsˈaɪd ~ dɪˈsaɪd	ˌdɪ.ˈsaɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+dinner	-	dˈɪnɚ ~ ˈdɪnɚ	ˈdɪ.nɚ	CMUdict agree	Wiktionary agree	-		verified
+dollars	-	dˈɑlɚz ~ dˈɔlɚz ~ ˈdɑ.lɚz	ˈdɑ.lɚz	CMUdict agree	Wiktionary agree	-		verified
+eastern	-	ˈistɚn ~ ˈi.stɚn	ˈi.stɚn	CMUdict agree	Wiktionary agree	-		verified
+fifth	-	fˈɪfθ ~ fˈɪθ ~ fɪfθ	ˈfɪfθ	CMUdict agree	Wiktionary agree	-		verified
+function	-	fˈʌŋkʃən ~ ˈfʌŋkʃən	ˈfʌŋk.ʃən	CMUdict agree	Wiktionary agree	-		verified
+gift	-	ɡˈɪft ~ ɡɪft	ˈɡɪft	CMUdict agree	Wiktionary agree	-		verified
+helping	-	hˈɛlpɪŋ ~ ˈhɛlpɪŋ	ˈhɛl.pɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+herself	-	hɚsˈɛlf ~ hɝˈsɛlf ~ ɚsɛlf	hɝ.ˈsɛlf	CMUdict agree	Wiktionary agree	-		verified
+impossible	-	ˌɪmpˈɑsəbəl ~ ɪmˈpɑ.sə.bəl	ˌɪm.ˈpɑ.sə.bl̩	CMUdict agree	Wiktionary agree	-		verified
+influence	-	ˈɪnfluəns ~ ˈɪn.flu.əns	ˈɪn.flu.əns	CMUdict agree	Wiktionary agree	-		verified
+items	-	ˈaɪtəmz ~ ˈaɪ.təmz	ˈaɪ.ɾəmz	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+joe	-	dʒˈoʊ ~ d͡ʒoʊ	ˈdʒoʊ	CMUdict agree	Wiktionary agree	-		verified
+los	-	lˈoʊs ~ lˈɔs	ˈloʊs	CMUdict agree	Wiktionary differ	-	in: text to phones; also lɑs	unresolved
+marketing	-	mˈɑɹkətɪŋ	ˈmɑɹ.kə.ɾɪŋ	CMUdict agree	Wiktionary weak	-	also ˈmɑɹkɪtɪŋ; ɾ for t or d between vowels	single
+materials	-	mətˈɪɹiəlz ~ məˈtɪɹi.əlz	mə.ˈtɪ.ɹi.əlz	CMUdict agree	Wiktionary agree	-		verified
+nor	-	nˈɔɹ ~ nɔɹ	ˈnɔɹ	CMUdict agree	Wiktionary agree	-		verified
+produce	-	pɹədˈus ~ pɹˈoʊdus ~ pɹəˈdus ~ ˈpɹoʊ.dus ~ ˈpɹɑ.dus	pɹə.ˈdus	CMUdict agree	Wiktionary agree	-		verified
+progress	-	pɹˈɑɡɹˌɛs ~ pɹəɡɹˈɛs ~ pɹoʊɡɹˈɛs ~ ˈpɹɑ.ɡɹɛs ~ pɹəˈɡɹɛs	ˈpɹɑ.ˌɡɹɛs	CMUdict agree	Wiktionary agree	-		verified
+proud	-	pɹˈaʊd ~ ˈpɹaʊ̯d	ˈpɹaʊd	CMUdict agree	Wiktionary agree	-		verified
+require	-	ɹˌikwˈaɪɚ ~ ɹikwˈaɪɹ ~ ɹɪkwˈaɪɚ	ˌɹi.ˈkwaɪ.ɚ	CMUdict agree	Wiktionary weak	-	also ɹɪˈkwaɪɹ	single
+shooting	-	ʃˈutɪŋ ~ ˈʃuːtɪŋ	ˈʃu.ɾɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+shut	-	ʃˈʌt ~ ʃʌt	ˈʃʌt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+standards	-	stˈændɚdz ~ ˈstændɚdz	ˈstæn.dɚdz	CMUdict agree	Wiktionary agree	-		verified
+tells	-	tˈɛlz ~ tɛlz	ˈtɛlz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+thinks	-	θˈɪŋks ~ θɪŋks	ˈθɪŋks	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+van	-	vˈæn ~ væn	ˈvæn	CMUdict agree	Wiktionary agree	-		verified
+wood	-	wˈʊd ~ wʊd	ˈwʊd	CMUdict agree	Wiktionary agree	-		verified
+background	-	bˈækɡɹˌaʊnd ~ ˈbæk.(ɡ)ɹaʊnd	ˈbæk.ˌɡɹaʊnd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+birth	-	bˈɝθ ~ bɜɹθ ~ bɝð	ˈbɝθ	CMUdict agree	Wiktionary agree	-		verified
+bridge	-	bɹˈɪdʒ ~ bɹɪd͡ʒ	ˈbɹɪdʒ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+carried	-	kˈæɹid ~ kˈɛɹid ~ ˈkæɹ.id ~ ˈkɛɹ.id	ˈkɛ.ɹid	CMUdict agree	Wiktionary agree	-		verified
+charles	-	tʃˈɑɹlz ~ tʃˈɑɹəlz ~ t͡ʃɑɹlz ~ t͡ʃɑ˞lz	ˈtʃɑɹlz	CMUdict agree	Wiktionary agree	-		verified
+classes	-	klˈæsəz ~ klˈæsɪz ~ ˈklæsɪz ~ ˈklæsiːz	ˈklæ.sɪz	CMUdict agree	Wiktionary agree	-		verified
+completed	-	kəmplˈitəd ~ kəmplˈitɪd	kəm.ˈpli.ɾəd	CMUdict agree	Wiktionary (no accent named) weak	-	also kəmˈpliːtɪd; ɾ for t or d between vowels	single
+concept	-	kˈɑnsɛpt ~ ˈkɑn.sɛpt	ˈkɑn.sɛpt	CMUdict agree	Wiktionary agree	-		verified
+copy	-	kˈɑpi ~ ˈkɑpi	ˈkɑ.pi	CMUdict agree	Wiktionary agree	-		verified
+dear	-	dˈɪɹ ~ dɪɹ	ˈdɪɹ	CMUdict agree	Wiktionary agree	-		verified
+dogs	-	dˈɑɡz ~ dˈɔɡz ~ dɔɡz	ˈdɔɡz	CMUdict agree	Wiktionary agree	-		verified
+drugs	-	dɹˈʌɡz ~ dɹʌɡz	ˈdɹʌɡz	CMUdict agree	Wiktionary agree	-		verified
+efforts	-	ˈɛfɚts ~ ˈɛf.ɚts	ˈɛ.fɚts	CMUdict agree	Wiktionary agree	-		verified
+garden	-	ɡˈɑɹdən ~ ˈɡɑɹ.d(ə)n	ˈɡɑɹ.dn̩	CMUdict agree	Wiktionary agree	-		verified
+host	-	hˈoʊst ~ hoʊst	ˈhoʊst	CMUdict agree	Wiktionary agree	-		verified
+housing	-	hˈaʊzɪŋ ~ ˈhaʊzɪŋ ~ ˈhaʊsɪŋ	ˈhaʊ.zɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+inc	-	ˈɪŋk	ˈɪŋk	CMUdict agree	-	-		single
+israel	-	ˈɪzɹiəl ~ ˈɪzɹeɪl ~ ˈɪz.ɹeɪ.əl ~ ˈɪz.ɹi.əl ~ ˈɪz.ɹeɪl	ˈɪz.ɹi.əl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+journal	-	dʒˈɝnəl ~ ˈd͡ʒɝnəl	ˈdʒɝ.nl̩	CMUdict agree	Wiktionary agree	-		verified
+labor	-	lˈeɪbɚ ~ ˈleɪ.bɚ	ˈleɪ.bɚ	CMUdict agree	Wiktionary agree	-		verified
+leadership	-	lˈidɚʃˌɪp ~ ˈliːdə(ɹ)ʃɪp	ˈli.ɾɚ.ˌʃɪp	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+length	-	lˈɛŋkθ ~ lˈɛŋθ ~ lɛŋ(k)θ ~ lɛn(t)θ	ˈlɛŋkθ	CMUdict agree	Wiktionary agree	-		verified
+lucky	-	lˈʌki ~ ˈlʌki	ˈlʌ.ki	CMUdict agree	Wiktionary agree	-		verified
+neither	-	nˈiðɚ ~ nˈaɪðɚ ~ ˈnaɪ.ðɚ ~ ˈni.ðɚ	ˈni.ðɚ	CMUdict agree	Wiktionary agree	-		verified
+onto	-	ˈɑntu ~ ˈɔntu	ˈɑn.tu	CMUdict agree	-	-		single
+patient	-	pˈeɪʃənt ~ ˈpeɪ̯ʃənt	ˈpeɪ.ʃənt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+possibly	-	pˈɑsəbli	ˈpɑ.sə.bli	CMUdict agree	-	-		single
+prove	-	pɹˈuv ~ ˈpɹuv	ˈpɹuv	CMUdict agree	Wiktionary agree	-		verified
+rare	-	ɹˈɛɹ ~ ɹɛɚ ~ ɹɛɹ	ˈɹɛɹ	CMUdict agree	Wiktionary agree	-		verified
+setting	-	sˈɛtɪŋ ~ ˈsɛtɪŋ	ˈsɛ.ɾɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+skills	-	skˈɪlz ~ skɪlz	ˈskɪlz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+software	-	sˈɔftwˌɛɹ ~ sˈɔfwˌɛɹ ~ ˈsɔf(t)ˌwɛɹ	ˈsɔf.ˌtwɛɹ	CMUdict agree	Wiktionary agree	-		verified
+thousands	-	θˈaʊzəndz ~ θˈaʊzənz ~ ˈθaʊzn̩dz	ˈθaʊ.zn̩dz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+tough	-	tˈʌf ~ tʌf	ˈtʌf	CMUdict agree	Wiktionary agree	-		verified
+units	-	jˈunəts ~ jˈunɪts	ˈju.nəts	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈjuː.nɪts	single
+ad	-	ˈæd ~ æd	ˈæd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+alive	-	əlˈaɪv ~ əˈlaɪv	ə.ˈlaɪv	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+apple	-	ˈæpəl ~ ˈæpəl	ˈæ.pl̩	CMUdict agree	Wiktionary agree	-		verified
+balance	-	bˈæləns ~ ˈbæləns	ˈbæ.ləns	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+birthday	-	bˈɝθdˌeɪ ~ ˈbɝθˌdeɪ	ˈbɝθ.ˌdeɪ	CMUdict agree	Wiktionary agree	-		verified
+bitch	-	bˈɪtʃ ~ bɪt͡ʃ	ˈbɪtʃ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+boss	-	bˈɑs ~ bˈɔs ~ bɔs	ˈbɔs	CMUdict agree	Wiktionary agree	-		verified
+cards	-	kˈɑɹdz ~ kɑɹdz	ˈkɑɹdz	CMUdict agree	Wiktionary agree	-		verified
+changing	-	tʃˈeɪndʒɪŋ ~ ˈt͡ʃeɪnd͡ʒɪŋ	ˈtʃeɪn.dʒɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+connection	-	kənˈɛkʃən ~ kəˈnɛkʃ(ə)n	kə.ˈnɛk.ʃən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+dress	-	dɹˈɛs	ˈdɹɛs	CMUdict agree	-	-		single
+easier	-	ˈiziɚ ~ ˈi.zi.ɚ	ˈi.zi.ɚ	CMUdict agree	Wiktionary agree	-		verified
+fellow	-	fˈɛloʊ ~ ˈfɛ.loʊ	ˈfɛ.loʊ	CMUdict agree	Wiktionary agree	-		verified
+florida	-	flˈɔɹədə ~ flˈɔɹɪdə ~ flˈɑɹədə ~ flˈɑɹɪdə ~ ˈfloɹɪdə ~ ˈfloɹədə ~ ˈfloɹdə	ˈflɔ.ɹə.ɾə	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+horse	-	hˈɔɹs ~ hoɹs	ˈhɔɹs	CMUdict agree	Wiktionary agree	-		verified
+knowing	-	nˈoʊɪŋ ~ ˈnoʊɪŋ	ˈnoʊ.ɪŋ	CMUdict agree	Wiktionary agree	-		verified
+liked	-	lˈaɪkt ~ laɪkt	ˈlaɪkt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+magic	-	mˈædʒɪk ~ ˈmæd͡ʒɪk	ˈmæ.dʒɪk	CMUdict agree	Wiktionary agree	-		verified
+managed	-	mˈænədʒd ~ mˈænɪdʒd	ˈmæ.nədʒd	CMUdict agree	-	-		single
+map	-	mˈæp ~ mæp	ˈmæp	CMUdict agree	Wiktionary agree	-		verified
+net	-	nˈɛt ~ nɛt	ˈnɛt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+owned	-	ˈoʊnd ~ oʊnd	ˈoʊnd	CMUdict agree	Wiktionary agree	-		verified
+request	-	ɹɪkwˈɛst ~ ɹikwˈɛst ~ ɹɪˈkwɛst	ɹɪ.ˈkwɛst	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+stick	-	stˈɪk ~ stɪk	ˈstɪk	CMUdict agree	Wiktionary agree	-		verified
+they've	-	ðˈeɪv ~ ðeɪv	ˈðeɪv	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+turns	-	tˈɝnz ~ tɝnz	ˈtɝnz	CMUdict agree	Wiktionary agree	-		verified
+vehicle	-	vˈihɪkəl ~ vˈiɪkəl ~ ˈvi.ə.kəl ~ ˈviˌ(h)ɪ.kəl	ˈvi.hɪ.kl̩	CMUdict agree	Wiktionary agree	-		verified
+volume	-	vˈɑljum ~ ˈvɑl.jum ~ ˈvɑl.jəm	ˈvɑ.ljum	CMUdict agree	Wiktionary agree	-		verified
+wake	-	wˈeɪk ~ ˈweɪ̯k	ˈweɪk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+aid	-	ˈeɪd	ˈeɪd	CMUdict agree	-	-		single
+beauty	-	bjˈuti ~ ˈbjuti	ˈbju.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+believed	-	bɪlˈivd ~ bɪˈlivd	bɪ.ˈlivd	CMUdict agree	Wiktionary agree	-		verified
+billion	-	bˈɪljən ~ ˈbɪljən	ˈbɪ.ljən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+busy	-	bˈɪzi ~ ˈbɪz.i	ˈbɪ.zi	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+buying	-	bˈaɪɪŋ ~ ˈbaɪ.ɪŋ	ˈbaɪ.ɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+cells	-	sˈɛlz ~ sɛlz	ˈsɛlz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+concerned	-	kənsˈɝnd ~ kənˈsɝnd	kən.ˈsɝnd	CMUdict agree	Wiktionary agree	-		verified
+conversation	-	kˌɑnvɚsˈeɪʃən ~ ˌkɑn.vəɹˈseɪ.ʃən	ˌkɑn.vɚ.ˈseɪ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+corner	-	kˈɔɹnɚ ~ ˈkɔɹ.nɚ	ˈkɔɹ.nɚ	CMUdict agree	Wiktionary agree	-		verified
+criminal	-	kɹˈɪmənəl ~ ˈkɹɪm.ɪ.nəl ~ ˈkɹɪm.ə.nəl	ˈkɹɪ.mə.nl̩	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+cultural	-	kˈʌltʃɚəl ~ ˈkʌl.tʃ(ə.)ɹəl	ˈkʌl.tʃɚ.əl	CMUdict agree	Wiktionary agree	-		verified
+develop	-	dɪvˈɛləp ~ dɪˈvɛl.əp	dɪ.ˈvɛ.ləp	CMUdict agree	Wiktionary agree	-		verified
+driver	-	dɹˈaɪvɚ ~ ˈdɹaɪvɚ	ˈdɹaɪ.vɚ	CMUdict agree	Wiktionary agree	-		verified
+ends	-	ˈɛndz ~ ɛndz	ˈɛndz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+existing	-	ɪɡzˈɪstɪŋ ~ ɪɡˈzɪstɪŋ	ɪɡ.ˈzɪ.stɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+farm	-	fˈɑɹm ~ ˈfɑɹm	ˈfɑɹm	CMUdict agree	Wiktionary agree	-		verified
+file	-	fˈaɪl ~ faɪl	ˈfaɪl	CMUdict agree	Wiktionary agree	-		verified
+fix	-	fˈɪks ~ fɪks	ˈfɪks	CMUdict agree	Wiktionary agree	-		verified
+fly	-	flˈaɪ ~ flaɪ	ˈflaɪ	CMUdict agree	Wiktionary agree	-		verified
+frank	-	fɹˈæŋk ~ fɹæŋk	ˈfɹæŋk	CMUdict agree	Wiktionary agree	-		verified
+guide	-	ɡˈaɪd ~ ɡaɪd	ˈɡaɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+images	-	ˈɪmədʒəz ~ ˈɪmɪdʒɪz	ˈɪ.mə.dʒəz	CMUdict agree	Wiktionary weak	-	also ˈɪmɪd͡ʒɪz	single
+investigation	-	ˌɪnvˌɛstəɡˈeɪʃən ~ ɪnˌvɛs.tɪˈɡeɪ.ʃən ~ ɪnˌvɛs.təˈɡeɪ.ʃən	ˌɪn.ˌvɛ.stə.ˈɡeɪ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+mexico	-	mˈɛksəkˌoʊ	ˈmɛk.sə.ˌkoʊ	CMUdict agree	Wiktionary weak	-	also ˈmɛk.sɪ.koʊ	single
+operating	-	ˈɑpɚˌeɪtɪŋ ~ ˈɔpɚˌeɪtɪŋ ~ ˈɑpəɹeɪtɪŋ	ˈɑ.pɚ.ˌeɪ.ɾɪŋ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+paying	-	pˈeɪɪŋ ~ ˈpeɪ.ɪŋ	ˈpeɪ.ɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+presented	-	pɹizˈɛntɪd ~ pɚzˈɛntəd ~ pɹizˈɛnəd ~ pɚzˈɛnəd	pɹi.ˈzɛn.tɪd	CMUdict agree	Wiktionary weak	-	also pɹɪˈzɛntɪd	single
+raise	-	ɹˈeɪz ~ ɹeɪz	ˈɹeɪz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+responsibility	-	ɹispˌɑnsəbˈɪləti	ɹi.ˌspɑn.sə.ˈbɪ.lə.ɾi	CMUdict agree	Wiktionary weak	-	also ɹɪˌspɑn.səˈbɪl.ə.ti; ɾ for t or d between vowels	single
+roll	-	ɹˈoʊl	ˈɹoʊl	CMUdict agree	-	-		single
+slightly	-	slˈaɪtli ~ ˈslaɪtli	ˈslaɪt.li	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+suggest	-	sədʒˈɛst ~ sə(ɡ)ˈd͡ʒɛst	sə.ˈdʒɛst	CMUdict agree	Wiktionary agree	-		verified
+surprise	-	sɚpɹˈaɪz ~ səpɹˈaɪz ~ sɚˈpɹaɪ̯z ~ səˈpɹaɪ̯z ~ sɚˈpɹaːz	sɚ.ˈpɹaɪz	CMUdict agree	Wiktionary agree	-		verified
+technical	-	tˈɛknɪkəl ~ ˈtɛk.nɪk.əl	ˈtɛk.nɪ.kl̩	CMUdict agree	Wiktionary agree	-		verified
+thoughts	-	θˈɔts ~ θɔts	ˈθɔts	CMUdict agree	Wiktionary agree	-		verified
+treat	-	tɹˈit ~ tɹiːt	ˈtɹit	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+unique	-	junˈik ~ juːˈniːk	ju.ˈnik	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+variety	-	vɚˈaɪəti ~ vəˈɹaɪ.ə.ti	vɚ.ˈaɪ.ə.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+violence	-	vˈaɪələns ~ ˈvaɪ(ə)lən(t)s	ˈvaɪ.ə.ləns	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+weapons	-	wˈɛpənz ~ ˈwɛpənz	ˈwɛ.pənz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+yours	-	jˈʊɹz ~ jˈɔɹz ~ jɚz ~ joɹz ~ jʊɚz ~ jɝz ~ jɚz	ˈjʊɹz	CMUdict agree	Wiktionary agree	-		verified
+youth	-	jˈuθ ~ juθ	ˈjuθ	CMUdict agree	Wiktionary agree	-		verified
+appreciate	-	əpɹˈiʃiˌeɪt ~ əˈpɹiː.ʃi.eɪt ~ əˈpɹiː.si.eɪt ~ əˈpɹɪʃ.i.eɪt	ə.ˈpɹi.ʃi.ˌeɪt	CMUdict agree	Wiktionary agree	-		verified
+bigger	-	bˈɪɡɚ ~ ˈbɪɡɚ	ˈbɪ.ɡɚ	CMUdict agree	Wiktionary agree	-		verified
+breaking	-	bɹˈeɪkɪŋ ~ ˈbɹeɪkɪŋ	ˈbɹeɪ.kɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+discovered	-	dɪskˈʌvɚd ~ dɪsˈkʌvɚd	dɪ.ˈskʌ.vɚd	CMUdict agree	Wiktionary agree	-		verified
+dont	-		ˈdɑnt	-	-	-		predicted
+dry	-	dɹˈaɪ ~ ˈdɹaɪ̯	ˈdɹaɪ	CMUdict agree	Wiktionary agree	-		verified
+edge	-	ˈɛdʒ ~ ɛd͡ʒ	ˈɛdʒ	CMUdict agree	Wiktionary agree	-		verified
+evil	-	ˈivəl ~ ˈiːvəl	ˈi.vl̩	CMUdict agree	Wiktionary agree	-		verified
+excited	-	ɪksˈaɪtəd ~ ɪksˈaɪtɪd	ɪk.ˈsaɪ.ɾəd	CMUdict agree	Wiktionary (no accent named) weak	-	also ɪkˈsaɪ.tɪd; ɾ for t or d between vowels	single
+forever	-	fɚˈɛvɚ ~ fəˈɹɛvɚ ~ fɚˈɛvɚ ~ fɔɹˈɛvɚ	fɚ.ˈɛ.vɚ	CMUdict agree	Wiktionary agree	-		verified
+funds	-	fˈʌndz ~ fʌndz	ˈfʌndz	CMUdict agree	Wiktionary agree	-		verified
+helps	-	hˈɛlps ~ hɛlps	ˈhɛlps	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+henry	-	hˈɛnɹi ~ ˈhɛn.ɹi	ˈhɛn.ɹi	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+injury	-	ˈɪndʒɚi ~ ˈɪn.d͡ʒɚ.i ~ ˈɪn.d͡ʒɹi	ˈɪn.dʒɚ.i	CMUdict agree	Wiktionary agree	-		verified
+iron	-	ˈaɪɚn ~ ˈaɪ.ɚn	ˈaɪ.ɚn	CMUdict agree	Wiktionary agree	-		verified
+lovely	-	lˈʌvli ~ ˈlʌv.li	ˈlʌv.li	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+mad	-	mˈæd ~ ˈmæd	ˈmæd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+magazine	-	mˈæɡəzˌin ~ ˌmæɡəˈziːn ~ ˈmæɡəˌziːn	ˈmæ.ɡə.ˌzin	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+martin	-	mˈɑɹtən ~ mˈɑɹtɪn ~ ˈmɑɹ.tɪn ~ ˈmɑɹ.tən	ˈmɑɹʔ.n̩	CMUdict agree	Wiktionary agree	-	ʔ for t before a consonant	verified
+models	-	mˈɑdəlz ~ ˈmɑ.dl̩z	ˈmɑ.ɾl̩z	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+offers	-	ˈɔfɚz ~ ˈɔfɚz	ˈɔ.fɚz	CMUdict agree	Wiktionary agree	-		verified
+ordered	-	ˈɔɹdɚd ~ ˈoɹ.dɚd	ˈɔɹ.ɾɚd	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+parliament	-	pˈɑɹləmənt ~ ˈpɑɹləmənt	ˈpɑɹ.lə.mənt	CMUdict agree	Wiktionary agree	-		verified
+prepared	-	pɹipˈɛɹd	pɹi.ˈpɛɹd	CMUdict agree	Wiktionary weak	-	also pɹɪˈpɛɹd ~ pɹəˈpɛɹd	single
+reference	-	ɹˈɛfɚəns ~ ɹˈɛfɹəns ~ ˈɹɛf.(ə.)ɹəns	ˈɹɛ.fɚ.əns	CMUdict agree	Wiktionary agree	-		verified
+religion	-	ɹɪlˈɪdʒən ~ ɹilˈɪdʒən ~ ɹɪˈlɪd͡ʒ.ən	ɹɪ.ˈlɪ.dʒən	CMUdict agree	Wiktionary agree	-		verified
+sites	-	sˈaɪts ~ saɪts	ˈsaɪts	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+somewhere	-	sˈʌmwˌɛɹ ~ ˈsʌm.wɛɹ ~ ˈsʌm.ʍɛɹ	ˈsʌm.ˌwɛɹ	CMUdict agree	Wiktionary agree	-		verified
+stated	-	stˈeɪtɪd ~ ˈsteɪtɪd	ˈsteɪ.ɾɪd	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+strategy	-	stɹˈætədʒi ~ ˈstɹæt.ɪ.d͡ʒi ~ ˈstɹæt.ə.d͡ʒi	ˈstɹæ.ɾə.dʒi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+teachers	-	tˈitʃɚz ~ ˈti.t͡ʃɚz	ˈti.tʃɚz	CMUdict agree	Wiktionary agree	-		verified
+web	-	wˈɛb ~ wɛb	ˈwɛb	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+accounts	-	əkˈaʊnts ~ əˈkaʊnts	ə.ˈkaʊnts	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+angeles	-	ˈændʒəlɪs	ˈæn.dʒə.lɪs	CMUdict agree	-	-		single
+arm	-	ˈɑɹm ~ ɑɹm	ˈɑɹm	CMUdict agree	Wiktionary agree	-		verified
+audience	-	ˈɑdiəns ~ ˈɔdiəns ~ ˈɔ.di.əns	ˈɔ.ɾi.əns	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+blog	-	blˈɔɡ ~ blɔɡ ~ blɑɡ	ˈblɔɡ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+closer	-	klˈoʊsɚ ~ klˈoʊzɚ ~ ˈkloʊ.sɚ ~ ˈkloʊ.zɚ	ˈkloʊ.sɚ	CMUdict agree	Wiktionary agree	-		verified
+core	-	kˈɔɹ ~ koɹ	ˈkɔɹ	CMUdict agree	Wiktionary agree	-		verified
+democratic	-	dˌɛməkɹˈætɪk ~ ˌdɛməˈkɹætɪk	ˌdɛ.mə.ˈkɹæ.ɾɪk	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+description	-	dɪskɹˈɪpʃən ~ dɪˈskɹɪpʃən ~ dəˈskɹɪpʃən	dɪ.ˈskɹɪp.ʃən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+dropped	-	dɹˈɑpt ~ dɹɑpt	ˈdɹɑpt	CMUdict agree	Wiktionary agree	-		verified
+excellent	-	ˈɛksələnt ~ ˈɛk.sə.lənt ~ ˈɛks.lənt	ˈɛk.sə.lənt	CMUdict agree	Wiktionary agree	-		verified
+exist	-	ɪɡzˈɪst	ɪɡ.ˈzɪst	CMUdict agree	-	-		single
+figures	-	fˈɪɡjɚz ~ ˈfɪɡjɚz ~ ˈfɪɡɚz	ˈfɪ.ɡjɚz	CMUdict agree	Wiktionary agree	-		verified
+forms	-	fˈɔɹmz ~ fɔɹmz	ˈfɔɹmz	CMUdict agree	Wiktionary agree	-		verified
+guard	-	ɡˈɑɹd ~ ɡɑɹd	ˈɡɑɹd	CMUdict agree	Wiktionary agree	-		verified
+honest	-	ˈɑnəst ~ ˈɑ.nɪst ~ ˈɑ.nəst	ˈɑ.nəst	CMUdict agree	Wiktionary agree	-		verified
+issued	-	ˈɪʃud ~ ˈɪʃud ~ ˈɪʃjud	ˈɪ.ʃud	CMUdict agree	Wiktionary agree	-		verified
+joined	-	dʒˈɔɪnd ~ ˈd͡ʒɔɪnd	ˈdʒɔɪnd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+jones	-	dʒˈoʊnz ~ d͡ʒoʊnz	ˈdʒoʊnz	CMUdict agree	Wiktionary agree	-		verified
+lee	-	lˈi ~ liː	ˈli	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+lies	-	lˈaɪz ~ laɪz	ˈlaɪz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+likes	-	lˈaɪks ~ laɪks	ˈlaɪks	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+medicine	-	mˈɛdəsən	ˈmɛ.ɾə.sn̩	CMUdict agree	Wiktionary weak	-	also ˈmɛd.ɪ.sɪn; ɾ for t or d between vowels	single
+mention	-	mˈɛnʃən ~ ˈmɛnʃən	ˈmɛn.ʃən	CMUdict agree	Wiktionary agree	-		verified
+mountain	-	mˈaʊntən ~ ˈmaʊn.t(ə)n	ˈmaʊn.tən	CMUdict agree	Wiktionary agree	-		verified
+nuclear	-	nˈukliɚ ~ ˈn(j)u.kli.ɚ	ˈnu.kli.ɚ	CMUdict agree	Wiktionary agree	-		verified
+orders	-	ˈɔɹdɚz ~ ˈoɹ.dɚz	ˈɔɹ.ɾɚz	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+port	-	pˈɔɹt ~ poɹt	ˈpɔɹt	CMUdict agree	Wiktionary agree	-		verified
+presence	-	pɹˈɛzəns ~ ˈpɹɛ.zəns	ˈpɹɛ.zn̩s	CMUdict agree	Wiktionary agree	-		verified
+reaction	-	ɹiˈækʃən ~ ɹiˈækʃən	ɹi.ˈæk.ʃən	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+reduce	-	ɹədˈus ~ ɹɪdˈus ~ ɹidˈus ~ ɹɪˈd(j)us	ɹɪ.ˈdus	CMUdict agree	Wiktionary agree	-		verified
+shoot	-	ʃˈut ~ ʃut	ˈʃut	CMUdict agree	Wiktionary agree	-		verified
+sides	-	sˈaɪdz ~ saɪdz	ˈsaɪdz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+solid	-	sˈɑləd	ˈsɑ.ləd	CMUdict agree	Wiktionary weak	-	also ˈsɑ.lɪd	single
+spanish	-	spˈænɪʃ ~ ˈspæn.ɪʃ	ˈspæ.nɪʃ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+sport	-	spˈɔɹt	ˈspɔɹt	CMUdict agree	-	-		single
+steps	-	stˈɛps ~ stɛps	ˈstɛps	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+stress	-	stɹˈɛs ~ stɹɛs	ˈstɹɛs	CMUdict agree	Wiktionary agree	-		verified
+taste	-	tˈeɪst ~ teɪst	ˈteɪst	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+tea	-	tˈi ~ ti	ˈti	CMUdict agree	Wiktionary agree	-		verified
+victory	-	vˈɪktɚi ~ vˈɪktɹi ~ ˈvɪk.tə.ɹi ~ ˈvɪk.tɹi	ˈvɪk.tɚ.i	CMUdict agree	Wiktionary agree	-		verified
+afternoon	-	ˌæftɚnˈun ~ ˌæf.tɚˈnun	ˌæf.tɚ.ˈnun	CMUdict agree	Wiktionary agree	-		verified
+assistant	-	əsˈɪstənt ~ əˈsɪstənt	ə.ˈsɪ.stn̩t	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+britain	-	bɹˈɪtən ~ ˈbɹɪt.ən	ˈbɹɪʔ.n̩	CMUdict agree	Wiktionary agree	-	ʔ for t before a consonant	verified
+citizens	-	sˈɪtəzənz ~ sˈɪtɪzənz	ˈsɪ.ɾə.zn̩z	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈsɪt.ɪ.zənz; ɾ for t or d between vowels	single
+classic	-	klˈæsɪk ~ ˈklæsɪk	ˈklæ.sɪk	CMUdict agree	Wiktionary agree	-		verified
+clothes	-	klˈoʊðz ~ klˈoʊz ~ kloʊ(ð)z ~ kloʊðz	ˈkloʊðz	CMUdict agree	Wiktionary agree	-		verified
+decisions	-	dɪsˈɪʒənz ~ dɪˈsɪʒənz	dɪ.ˈsɪ.ʒənz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+electric	-	ɪlˈɛktɹɪk ~ ɪˈlɛktɹɪk ~ əˈlɛktɹɪk ~ iˈlɛktɹɪk	ɪ.ˈlɛk.tɹɪk	CMUdict agree	Wiktionary agree	-		verified
+emergency	-	ɪmˈɝdʒənsi ~ ˈimɚdʒənsi ~ ɪˈmɝ.d͡ʒən.si ~ iˈmɝ.d͡ʒən.si ~ əˈmɝ.d͡ʒən.si	ɪ.ˈmɝ.dʒən.si	CMUdict agree	Wiktionary agree	-		verified
+entered	-	ˈɛntɚd ~ ˈɛnɚd	ˈɛn.tɚd	CMUdict agree	-	-		single
+entirely	-	ɪntˈaɪɚli ~ ɪnˈtaɪɹli	ɪn.ˈtaɪ.ɚ.li	CMUdict agree	Wiktionary agree	-		verified
+facts	-	fˈækts ~ fˈæks ~ ˈfækts	ˈfækts	CMUdict agree	Wiktionary agree	-		verified
+failure	-	fˈeɪljɚ ~ ˈfeɪl.jəɹ	ˈfeɪ.ljɚ	CMUdict agree	Wiktionary agree	-		verified
+festival	-	fˈɛstəvəl ~ fˈɛstɪvəl ~ ˈfɛstəvəl ~ ˈfɛstɪvəl	ˈfɛ.stə.vl̩	CMUdict agree	Wiktionary agree	-		verified
+flat	-	flˈæt ~ ˈflæt	ˈflæt	CMUdict agree	Wiktionary agree	-		verified
+fuel	-	fjˈuəl ~ fjˈul ~ ˈfjuːəl ~ ˈfjuːl	ˈfju.əl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+harry	-	hˈɛɹi ~ ˈhæɹi	ˈhɛ.ɹi	CMUdict agree	Wiktionary agree	-		verified
+hello	-	həlˈoʊ ~ hɛlˈoʊ	hə.ˈloʊ	CMUdict agree	Wiktionary differ	-	in: text to phones; also hɛˈloʊ ~ ˈhɛloʊ	unresolved
+houses	-	hˈaʊsəz ~ hˈaʊsɪz	ˈhaʊ.səz	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈhaʊzɪz ~ ˈhaʊsɪz	single
+ill	-	ˈɪl ~ ɪl	ˈɪl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+initial	-	ˌɪnˈɪʃəl ~ ɪˈnɪʃ.əl	ˌɪ.ˈnɪ.ʃl̩	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+introduced	-	ˌɪntɹədˈust ~ ˌɪntɹoʊdˈust ~ ˌɪntɹəˈduːst	ˌɪn.tɹə.ˈdust	CMUdict agree	Wiktionary agree	-		verified
+johnson	-	dʒˈɑnsən ~ ˈd͡ʒɑnsən	ˈdʒɑn.sən	CMUdict agree	Wiktionary agree	-		verified
+kick	-	kˈɪk ~ kɪk	ˈkɪk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+links	-	lˈɪŋks	ˈlɪŋks	CMUdict agree	-	-		single
+mail	-	mˈeɪl ~ meɪl	ˈmeɪl	CMUdict agree	Wiktionary agree	-		verified
+massive	-	mˈæsɪv ~ ˈmæs.ɪv	ˈmæ.sɪv	CMUdict agree	Wiktionary agree	-		verified
+matters	-	mˈætɚz ~ ˈmæt.ɚz	ˈmæ.ɾɚz	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+pair	-	pˈɛɹ ~ pɛɹ	ˈpɛɹ	CMUdict agree	Wiktionary agree	-		verified
+picked	-	pˈɪkt ~ pɪkt	ˈpɪkt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+pieces	-	pˈisəz ~ pˈisɪz	ˈpi.səz	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈpiːsɪz	single
+plane	-	plˈeɪn ~ pleɪn	ˈpleɪn	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+plenty	-	plˈɛnti ~ plˈɛni ~ ˈplɛnti	ˈplɛn.ti	CMUdict agree	Wiktionary agree	-		verified
+prince	-	pɹˈɪns ~ pɹɪns	ˈpɹɪns	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+proper	-	pɹˈɑpɚ ~ ˈpɹɑpɚ	ˈpɹɑ.pɚ	CMUdict agree	Wiktionary agree	-		verified
+providing	-	pɹəvˈaɪdɪŋ ~ pɹəˈvaɪdɪŋ	pɹə.ˈvaɪ.ɾɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+quarter	-	kwˈɔɹtɚ ~ ˈk(w)oɹ.tɚ	ˈkwɔɹ.ɾɚ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+regional	-	ɹˈidʒənəl ~ ˈɹi.d͡ʒə.nəl ~ ˈɹid͡ʒ.nəl	ˈɹi.dʒə.nl̩	CMUdict agree	Wiktionary agree	-		verified
+scott	-	skˈɑt ~ skɒt	ˈskɑt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+session	-	sˈɛʃən ~ ˈsɛ.ʃən	ˈsɛ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+shape	-	ʃˈeɪp ~ ˈʃeɪ̯p	ˈʃeɪp	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+sky	-	skˈaɪ ~ skaɪ	ˈskaɪ	CMUdict agree	Wiktionary agree	-		verified
+teaching	-	tˈitʃɪŋ ~ ˈtiːt͡ʃɪŋ	ˈti.tʃɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+toward	-	təwˈɔɹd ~ tˈɔɹd ~ tɔɹd ~ ˈtwɔɹd ~ təˈwɔɹd	tə.ˈwɔɹd	CMUdict agree	Wiktionary agree	-		verified
+transfer	-	tɹænsfˈɝ ~ tɹˈænsfɚ ~ tɹænsˈfɚ ~ ˈtɹæns.fɚ	tɹæn.ˈsfɝ	CMUdict agree	Wiktionary agree	-		verified
+upper	-	ˈʌpɚ ~ ˈʌpɚ	ˈʌ.pɚ	CMUdict agree	Wiktionary agree	-		verified
+useful	-	jˈusfəl ~ ˈjusfəl	ˈju.sfl̩	CMUdict agree	Wiktionary agree	-		verified
+valley	-	vˈæli ~ ˈvæli	ˈvæ.li	CMUdict agree	Wiktionary agree	-		verified
+watched	-	wˈɑtʃt ~ wˈɔtʃt ~ wɑt͡ʃt	ˈwɑtʃt	CMUdict agree	Wiktionary agree	-		verified
+willing	-	wˈɪlɪŋ ~ ˈwɪlɪŋ	ˈwɪ.lɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+windows	-	wˈɪndoʊz ~ ˈwɪndoʊz	ˈwɪn.doʊz	CMUdict agree	Wiktionary agree	-		verified
+zone	-	zˈoʊn ~ zoʊn	ˈzoʊn	CMUdict agree	Wiktionary agree	-		verified
+accident	-	ˈæksədənt ~ ˈæk.sə.dənt ~ ˈæk.sɪ.dənt	ˈæk.sə.dn̩t	CMUdict agree	Wiktionary agree	-		verified
+advanced	-	ədvˈænst ~ ədˈvænst	əd.ˈvænst	CMUdict agree	Wiktionary agree	-		verified
+alternative	-	ɔltˈɝnətɪv	ɔl.ˈtɝ.nə.ɾɪv	CMUdict agree	-	-	ɾ for t or d between vowels	single
+anywhere	-	ˈɛniwˌɛɹ ~ ˈɛnihwˌɛɹ ~ ˈɛn.i.(h)wɛɹ	ˈɛ.ni.ˌwɛɹ	CMUdict agree	Wiktionary agree	-		verified
+articles	-	ˈɑɹtəkəlz ~ ˈɑɹtɪkəlz ~ ˈɑɹtɪkəlz	ˈɑɹ.ɾɪ.kl̩z	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+awards	-	əwˈɔɹdz ~ əˈwɔɹdz	ə.ˈwɔɹdz	CMUdict agree	Wiktionary agree	-		verified
+bear	-	bˈɛɹ ~ bɛɚ ~ ˈbɛɹ ~ bɪɚ	ˈbɛɹ	CMUdict agree	Wiktionary agree	-		verified
+bringing	-	bɹˈɪŋɪŋ ~ ˈbɹɪŋɪŋ	ˈbɹɪŋ.ɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+capacity	-	kəpˈæsəti ~ kəpˈæsɪti ~ kəˈpæsɪti	kə.ˈpæ.sɪ.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+climate	-	klˈaɪmət ~ klˈaɪmɪt	ˈklaɪ.mət	CMUdict agree	Wiktionary (no accent named) weak	-	also ˈklaɪ.mɪt	single
+communities	-	kəmjˈunətiz ~ kəmjˈunɪtiz	kə.ˈmju.nə.ɾiz	CMUdict agree	Wiktionary (no accent named) weak	-	also kəˈmjuːnɪtiz; ɾ for t or d between vowels	single
+discussion	-	dɪskˈʌʃən ~ dɪˈskʌʃ.ən	dɪ.ˈskʌ.ʃən	CMUdict agree	Wiktionary agree	-		verified
+drinking	-	dɹˈɪŋkɪŋ ~ ˈdɹɪŋk.ɪŋ ~ ˈdɹɪnk.ɪnɡ	ˈdɹɪŋ.kɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+duty	-	dˈuti ~ djˈuti ~ ˈdu.ti ~ ˈdu.ɾi	ˈdu.ɾi	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+fantastic	-	fæntˈæstɪk ~ fænˈtæs.tɪk	fæn.ˈtæ.stɪk	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+feelings	-	fˈilɪŋz ~ ˈfi.lɪŋz	ˈfi.lɪŋz	CMUdict agree	Wiktionary agree	-		verified
+flying	-	flˈaɪɪŋ ~ ˈflaɪ.ɪŋ	ˈflaɪ.ɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+governor	-	ɡˈʌvɚnɚ ~ ˈɡʌvɚnɚ ~ ˈɡʌvənə ~ ˈɡʌvənɚ	ˈɡʌ.vɚ.nɚ	CMUdict agree	Wiktionary agree	-		verified
+hasn't	-	hˈæzənt ~ ˈhæz.n̩t	ˈhæ.zn̩t	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+hundred	-	hˈʌndɹəd ~ hˈʌndɹɪd ~ hˈʌnɚd ~ hˈʌndɚd ~ ˈhʌn.dɹəd ~ ˈhʌnəɹt	ˈhʌn.dɹəd	CMUdict agree	Wiktionary agree	-		verified
+industrial	-	ˌɪndˈʌstɹiəl ~ ɪnˈdʌs.tɹi.əl	ˌɪn.ˈdʌ.stɹi.əl	CMUdict agree	Wiktionary agree	-		verified
+joint	-	dʒˈɔɪnt ~ d͡ʒɔɪnt	ˈdʒɔɪnt	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+mix	-	mˈɪks ~ ˈmɪks	ˈmɪks	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+museum	-	mjuzˈiəm ~ mjˈuziəm ~ mjuˈziəm	mju.ˈzi.əm	CMUdict agree	Wiktionary agree	-		verified
+options	-	ˈɑpʃənz ~ ˈɔpʃənz	ˈɑp.ʃənz	CMUdict agree	-	-		single
+path	-	pˈæθ ~ pɑːθ ~ pæθ	ˈpæθ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+plants	-	plˈænts ~ plænts	ˈplænts	CMUdict agree	Wiktionary agree	-		verified
+policies	-	pˈɑləsiz ~ ˈpɑ.lə.siz ~ ˈpɑl.siz	ˈpɑ.lə.siz	CMUdict agree	Wiktionary agree	-		verified
+promise	-	pɹˈɑməs	ˈpɹɑ.məs	CMUdict agree	Wiktionary weak	-	also ˈpɹɑmɪs	single
+proposed	-	pɹəpˈoʊzd ~ pɹəˈpoʊzd	pɹə.ˈpoʊzd	CMUdict agree	Wiktionary agree	-		verified
+purchase	-	pˈɝtʃəs ~ ˈpɜɹ.tʃəs	ˈpɝ.tʃəs	CMUdict agree	Wiktionary agree	-		verified
+rain	-	ɹˈeɪn ~ ɹeɪn	ˈɹeɪn	CMUdict agree	Wiktionary agree	-		verified
+remove	-	ɹimˈuv	ɹi.ˈmuv	CMUdict agree	Wiktionary weak	-	also ɹɪˈmuv	single
+signs	-	sˈaɪnz ~ saɪnz	ˈsaɪnz	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+spending	-	spˈɛndɪŋ ~ ˈspɛndɪŋ	ˈspɛn.dɪŋ	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+steel	-	stˈil ~ stiːl	ˈstil	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+steve	-	stˈiv ~ stiːv	ˈstiv	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+supporting	-	səpˈɔɹtɪŋ ~ səˈpɔɹtɪŋ	sə.ˈpɔɹ.ɾɪŋ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+terrible	-	tˈɛɹəbəl ~ ˈtɛɹəbəl ~ ˈtɛɹɪbəl	ˈtɛ.ɹə.bl̩	CMUdict agree	Wiktionary agree	-		verified
+they'll	-	ðˈeɪl ~ ðeɪl ~ ðɛl	ˈðeɪl	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+tired	-	tˈaɪɚd	ˈtaɪ.ɚd	CMUdict agree	-	-		single
+treated	-	tɹˈitɪd ~ ˈtɹiːtɪd	ˈtɹi.ɾɪd	CMUdict agree	Wiktionary (no accent named) agree	-	ɾ for t or d between vowels	verified
+turning	-	tˈɝnɪŋ ~ ˈtɝ.nɪŋ	ˈtɝ.nɪŋ	CMUdict agree	Wiktionary agree	-		verified
+vice	-	vˈaɪs ~ vaɪs	ˈvaɪs	CMUdict agree	Wiktionary agree	-		verified
+warm	-	wˈɔɹm ~ wɔɹm	ˈwɔɹm	CMUdict agree	Wiktionary agree	-		verified
+afraid	-	əfɹˈeɪd ~ əˈfɹeɪd	ə.ˈfɹeɪd	CMUdict agree	Wiktionary (no accent named) agree	-		verified
+arts	-	ˈɑɹts ~ ɑɹts	ˈɑɹts	CMUdict agree	Wiktionary agree	-		verified
+beer	-	bˈɪɹ ~ ˈbɪɚ ~ ˈbi.ɚ	ˈbɪɹ	CMUdict agree	Wiktionary agree	-		verified
+border	-	bˈɔɹdɚ	ˈbɔɹ.ɾɚ	CMUdict agree	-	-	ɾ for t or d between vowels	single
+canadian	-	kənˈeɪdiən ~ kəˈneɪ.di.ən	kə.ˈneɪ.ɾi.ən	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+command	-	kəmˈænd ~ kəˈmænd	kə.ˈmænd	CMUdict agree	Wiktionary agree	-		verified
+crew	-	kɹˈu ~ kɹu	ˈkɹu	CMUdict agree	Wiktionary agree	-		verified
+crowd	-	kɹˈaʊd ~ ˈkɹaʊ̯d	ˈkɹaʊd	CMUdict agree	Wiktionary agree	-		verified
+dating	-	dˈeɪtɪŋ ~ ˈdeɪt.ɪŋ	ˈdeɪ.ɾɪŋ	CMUdict agree	Wiktionary agree	-	ɾ for t or d between vowels	verified
+dick	-	dˈɪk ~ dɪk	ˈdɪk	CMUdict agree	Wiktionary (no accent named) agree	-		verified

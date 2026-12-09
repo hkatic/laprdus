@@ -69,7 +69,7 @@ pub enum Synthesis {
 
 /// The languages of the singing presets. A new language is not added by
 /// itself: whether the presets sing it is the maintainer's decision (Spanish
-/// has none, December 2026).
+/// and English have none, December 2026).
 pub static PRESET_LANGUAGES: [Language; 5] =
     [Language::Croatian, Language::Serbian, Language::Bosnian, Language::Slovenian, Language::Polish];
 
@@ -333,9 +333,9 @@ mod tests {
     fn the_formant_voices_are_named_in_every_language() {
         use Language::*;
         let names = |id| Language::ALL.map(|language| find(id).unwrap().name_in(language).unwrap());
-        assert_eq!(names("zvonko"), ["Zvonko", "Milorad", "Senad", "Boštjan", "Janusz", "Mateo"]);
-        assert_eq!(names("stojan"), ["Krešimir", "Stojan", "Enes", "Matjaž", "Franciszek", "Gabriel"]);
-        assert_eq!(names("mirsad"), ["Ante", "Aleksandar", "Mirsad", "Jernej", "Piotr", "Rafael"]);
+        assert_eq!(names("zvonko"), ["Zvonko", "Milorad", "Senad", "Boštjan", "Janusz", "Mateo", "Michael", "Michael", "Michael"]);
+        assert_eq!(names("stojan"), ["Krešimir", "Stojan", "Enes", "Matjaž", "Franciszek", "Gabriel", "John", "John", "John"]);
+        assert_eq!(names("mirsad"), ["Ante", "Aleksandar", "Mirsad", "Jernej", "Piotr", "Rafael", "Chris", "Chris", "Chris"]);
         for voice in VOICES {
             assert_eq!(voice.name_in(voice.language), Some(voice.display_name), "{}", voice.id);
             assert!(voice.speaks(voice.language), "{}", voice.id);
@@ -358,7 +358,9 @@ mod tests {
             assert_eq!(voice.name_in(Serbian), Some(voice.display_name), "{id}");
         }
         let counts = Language::ALL.map(|language| voices_for(language).count());
-        assert_eq!(counts, [17, 17, 17, 13, 13, 3]);
+        // Spanish and English have the three formant voices alone: Mateo,
+        // Gabriel, Rafael; Michael, John, Chris
+        assert_eq!(counts, [17, 17, 17, 13, 13, 3, 3, 3, 3]);
         let spanish: Vec<_> = voices_for(Spanish).map(|voice| voice.id).collect();
         assert_eq!(spanish, ["zvonko", "stojan", "mirsad"]);
         assert!(voices_for(Slovenian).all(|voice| voice.is_formant()));

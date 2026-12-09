@@ -2,6 +2,36 @@
 
 Ova datoteka navodi što se za korisnike promijenilo između objavljenih inačica Laprdusa, na svim platformama. Promjene učinjene tijekom razvoja jedne inačice (alfa, beta i RC izdanja) ne navode se zasebno: svaki unos opisuje objavljenu inačicu u cjelini.
 
+## Inačica 2.1
+
+### Sve platforme
+
+- Engleski je novi podržani jezik, u tri referentna izgovora, svaki s vlastitim izgovorom, glasovima i rečeničnom melodijom: američki engleski (General American), britanski engleski (Standard Southern British) i australski engleski (General Australian). Zvonko, Stojan i Mirsad govore ga pod imenima Michael, John i Chris. Snimljeni i pjevajući glasovi ne govore engleski: kad su odabrani, umjesto njih engleski govori Zvonko (Michael).
+- Engleski brojeve, datume, vrijeme, novčane iznose i telefonske brojeve čita na način izgovora kojim se govori: *one hundred and five* u britanskom i australskom, a *one hundred five* u američkom engleskom; datum s mjesecom na prvom mjestu u američkom, a s danom na prvom mjestu u britanskom i australskom engleskom (03/04/2027 na američkom je 4. ožujka, a na druga dva 3. travnja), dok brojke koje tim redom nisu datum ostaju brojke; telefonski broj znamenku po znamenku u njegovim skupinama, s *oh* i *double* u britanskom i australskom. Kratice poput *Mr.* i *e.g.* čitaju se puno i ne završavaju rečenicu.
+- Riječi pisane zajedno čitaju se kao njihovi dijelovi (*BVIAccessibility* je *B V I accessibility*), a izjava, pitanje, usklik i stavke popisa imaju melodiju svog izgovora; australski porast čuje se gdje se rečenica nastavlja, nikad na njezinu kraju. Emodžiji imaju engleske nazive, riječima svakog izgovora (*eggplant* i *aubergine*).
+- Engleski se slovka samo nazivima slova, što god kaže prekidač „Slovkaj slova glasovima”, a postavke ne prikazuju prekidač dok je engleski odabrani jezik. *z* je *zee* u američkom, a *zed* u britanskom i australskom engleskom.
+- Engleski bez regije, kako ga mnogi programi traže, engleski je koji ste odabrali u postavkama, inače onaj regije vašeg sustava kad je to SAD, Ujedinjeno Kraljevstvo ili Australija, inače američki. Engleski druge regije izgovara se u najbližem od tri izgovora (Novi Zeland: australski; Irska, Indija, Južnoafrička Republika: britanski; Kanada: američki).
+- Nadogradnja ne mijenja nijednu vašu postavku. Postojeća instalacija prati vaš sustav, kao i za svaki jezik koji Laprdus govori: gdje vaš sustav, čitač ekrana ili program traži engleski, Laprdus sad govori engleski, a dosad je umjesto njega govorio hrvatski ili jezik odabran u Laprdusu.
+- Engleski ima svoje rječnike izgovora, slovkanja, emodžija i naglasaka, jedan skup za sva tri izgovora, a unos se može ograničiti na jedan izgovor. Engleski unos naglasnog rječnika je riječ i njezin izgovor u zapisu opisanom u korisničkom priručniku.
+
+### Windows (SAPI5 i NVDA)
+
+- SAPI5 registrira Michaela, Johna i Chrisa na svakom od tri engleska, devet glasova više („Laprdus Michael - English (United Kingdom)”). Ne postavljaju se sami za zadani engleski glas Windowsa.
+- NVDA: postavka Jezik ima English (United States), English (United Kingdom) i English (Australia), svaki s Michaelom, Johnom i Chrisom. Uz NVDA-ovu automatsku promjenu jezika tekst označen kao engleski izgovara se u izgovoru svoje regije, a engleski bez regije na engleskom koji ste odabrali, inače u izgovoru regije regionalnog formata Windowsa. Na najnižoj razini interpunkcije, na kojoj NVDA-ova engleska tablica simbola kosu crtu i plus zamjenjuje razmacima, dodatak engleski datum i telefonski broj čuva tako da se čitaju kao datum i telefonski broj.
+- Uređivač rječnika u Laprdus Konfiguratoru ima engleski u popisu Jezik: jedan rječnik za sva tri izgovora.
+
+### Linux
+
+- Naredbeni program prima `-L en-US`, `-L en-GB`, `-L en-AU` i `-L en`, a Speech Dispatcher navodi Michaela, Johna i Chrisa pod en-US, en-GB i en-AU (`spd-say -l en-GB -y John`). Engleski bez regije postavka je `english` pod `voice` u `settings.json`, inače onaj lokalizacije sustava, inače američki.
+
+### Android
+
+- Laprdus sustavu nudi Michaela, Johna i Chrisa pod američkim, britanskim i australskim engleskim (devet glasova sustava više), a postavka Jezik ima tri engleska. Uz isključeno „Prisilno koristi jezik” i telefon na engleskom aplikacija i TalkBack sad govore engleski, u izgovoru regije telefona.
+
+### iPhone, iPad i Mac
+
+- Michael, John i Chris navedeni su pod američkim, britanskim i australskim engleskim u Izgovorenom sadržaju i u VoiceOverovim postavkama glasa, a izbornik Jezik u aplikaciji ima tri engleska.
+
 ## Inačica 2.0
 
 ### Sve platforme

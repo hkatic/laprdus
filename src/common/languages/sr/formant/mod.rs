@@ -110,10 +110,11 @@ pub mod voices {
     use crate::language::Language;
     use crate::voice::Voice;
 
-    /// Its names in hr, sr, bs, sl and pl (the maintainer's of 2026-12-01).
+    /// Its names in hr, sr, bs, sl and pl (the maintainer's of 2026-12-01), es,
+    /// and en-US, en-GB, en-AU (the maintainer's of 2026-12-08).
     pub static STOJAN: Voice = Voice::formant(
         &super::STOJAN,
-        &["Krešimir", "Stojan", "Enes", "Matjaž", "Franciszek", "Gabriel"],
+        &["Krešimir", "Stojan", "Enes", "Matjaž", "Franciszek", "Gabriel", "John", "John", "John"],
         Language::Serbian,
     );
     pub static TRUBAC: Voice = STOJAN.preset(&super::TRUBAC, "Trubač - Kreće se lađa francuska");

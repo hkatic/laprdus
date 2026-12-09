@@ -661,5 +661,8 @@ private fun languageName(language: String): String = when (language) {
     Language.SLOVENIAN -> stringResource(R.string.language_slovenian)
     Language.POLISH -> stringResource(R.string.language_polish)
     Language.SPANISH -> stringResource(R.string.language_spanish)
+    Language.ENGLISH_US -> stringResource(R.string.language_english_us)
+    Language.ENGLISH_GB -> stringResource(R.string.language_english_gb)
+    Language.ENGLISH_AU -> stringResource(R.string.language_english_au)
     else -> stringResource(R.string.language_croatian)
 }

@@ -4,7 +4,8 @@
 ; Voice data is shared between architectures to avoid duplication
 ; Registers one SAPI5 voice for every Laprdus voice in every language it
 ; speaks ("Laprdus Krešimir - Croatian", "Laprdus Boštjan - Slovenian",
-; "Laprdus Janusz - Polish": 80 voices): the drivers write them when Setup
+; "Laprdus Janusz - Polish", "Laprdus Michael - English (United Kingdom)": 89
+; voices): the drivers write them when Setup
 ; registers them (regserver below; src/platform/windows/sapi5/src/tokens.rs),
 ; each the registry view of its own architecture, and remove them when they
 ; are unregistered. Tokens of earlier versions (one per language, one per

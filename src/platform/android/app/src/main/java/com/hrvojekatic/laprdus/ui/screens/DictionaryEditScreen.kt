@@ -85,7 +85,10 @@ fun DictionaryEditScreen(
     var caseSensitive by remember { mutableStateOf(entry?.caseSensitive ?: false) }
     var wholeWord by remember { mutableStateOf(entry?.wholeWord ?: true) }
     var verb by remember { mutableStateOf(entry?.verb ?: false) }
-    var language by remember { mutableStateOf(fileLanguage ?: entry?.language ?: "") }
+    // In the file of one language the entry is of that language; an English
+    // entry written by hand for one accent ("en_gb" in accents_en.json) keeps it
+    val ownLanguage = entry?.language?.takeIf { fileLanguage != null && Language.dictionaryCode(it) == fileLanguage }
+    var language by remember { mutableStateOf(ownLanguage ?: fileLanguage ?: entry?.language ?: "") }
 
     // Validation state
     var graphemeError by remember { mutableStateOf(false) }
@@ -189,7 +192,7 @@ fun DictionaryEditScreen(
                             grapheme = text,
                             phoneme = "",
                             verb = verb,
-                            language = fileLanguage ?: language,
+                            language = ownLanguage ?: fileLanguage ?: language,
                             comment = comment.trim()
                         )
                         // The engine's own parser decides whether the entry
@@ -413,7 +416,8 @@ private fun AccentEntryForm(
     AccentDropdown(
         label = stringResource(R.string.dict_accent_language),
         selectLabel = stringResource(R.string.cd_dict_accent_language_dropdown_desc),
-        options = (listOf("") + Language.ALL).map { it to accentLanguageName(it) },
+        options = (listOf("") + Language.DICTIONARIES + listOfNotNull(language.takeIf { Language.isEnglish(it) }))
+            .map { it to accentLanguageName(it) },
         selected = language,
         onSelected = onLanguageChange,
         enabled = !languageFixed

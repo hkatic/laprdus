@@ -200,7 +200,7 @@ impl PronunciationDictionary {
             let languages = entry
                 .get("languages")
                 .and_then(Value::as_array)
-                .map(|tags| tags.iter().filter_map(Value::as_str).filter_map(Language::parse).collect());
+                .map(|tags| tags.iter().filter_map(Value::as_str).flat_map(Language::tagged).collect());
             self.add(DictionaryEntry {
                 grapheme: field("grapheme"),
                 phoneme: field("phoneme"),

@@ -145,6 +145,55 @@ fn recording_for(ph: Ph) -> Option<Sound> {
         | Ph::EsL
         | Ph::EsTap
         | Ph::EsTrill => return None,
+        // English has no recordings: the recorded voices do not speak it.
+        Ph::EnKit
+        | Ph::EnDress
+        | Ph::EnTrap
+        | Ph::EnLot
+        | Ph::EnStrut
+        | Ph::EnFoot
+        | Ph::EnFleece
+        | Ph::EnGoose
+        | Ph::EnPalm
+        | Ph::EnThought
+        | Ph::EnNurse
+        | Ph::EnFace
+        | Ph::EnGoat
+        | Ph::EnPrice
+        | Ph::EnChoice
+        | Ph::EnMouth
+        | Ph::EnNear
+        | Ph::EnSquare
+        | Ph::EnCure
+        | Ph::EnSchwa
+        | Ph::EnHappy
+        | Ph::EnErr
+        | Ph::EnP
+        | Ph::EnB
+        | Ph::EnT
+        | Ph::EnD
+        | Ph::EnK
+        | Ph::EnG
+        | Ph::EnCh
+        | Ph::EnJh
+        | Ph::EnF
+        | Ph::EnV
+        | Ph::EnTh
+        | Ph::EnDh
+        | Ph::EnS
+        | Ph::EnZ
+        | Ph::EnSh
+        | Ph::EnZh
+        | Ph::EnH
+        | Ph::EnM
+        | Ph::EnN
+        | Ph::EnNg
+        | Ph::EnL
+        | Ph::EnR
+        | Ph::EnJ
+        | Ph::EnW
+        | Ph::EnFlap
+        | Ph::EnGlottal => return None,
     })
 }
 
