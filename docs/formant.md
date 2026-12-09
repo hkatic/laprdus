@@ -4380,6 +4380,32 @@ that *l* and *v* become.
 - **Syllabic r** is [ər] wherever r has no vowel next to it, including
   before j (*prst*, *vrt*, *Trst*, *rdeč*, *rjav*, *četrtek*); *i* before
   another vowel is [ij] (*pacient*, *radio*, *socialen*: § 701).
+  **Its release (December 2026).** A tester heard *nova vrsta* as *nova
+  vsta* (`ISSUES.md` I-39). Croatian renders its syllabic r as a schwa, a
+  contact of the tongue tip and a second, weaker schwa; the Slovenian [ər]
+  is the schwa `AX` and an r marked `nucleus_tail`, and the builder gave
+  that r a lone 18 ms contact, so the s came right after the dip.
+  Measured frame by frame (5 ms frames of 20 ms), Apple's
+  Slovenian Tina has after the contact 20-40 ms of voice, mostly 25-30,
+  some 6-7 dB under the schwa, before the next consonant, in *vrsta, vrt,
+  prst, črka, smrt, vrstica* alike. The builder now adds a release vocoid
+  of 30 ms (before the rate) at level 0.55 after the contact of a syllabic
+  r that has no second schwa, which only Slovenian has
+  (`SL_SYLLABIC_R_RELEASE_MS`, `SL_SYLLABIC_R_RELEASE_LEVEL` in
+  `formant/builder.rs`); Boštjan's *vrsta* has 30-35 ms of it, 4-6 dB
+  under the schwa. The phoneme recognizer of `tools/formant/phones.py`, on
+  20 words with a syllabic r in the three voices at rates 1.0 and 1.7,
+  plain and high-passed at 500 Hz (240 trials): an r heard 16 times
+  before, 54 with 24 ms, 62 with 30 ms, 65 with 34 ms (longer than Tina);
+  a louder release (0.62) did worse, 48. Zvonko's Croatian syllabic r:
+  59; Tina 40 of 40, Apple's Croatian Lana 25 of 40. Croatian, Serbian and
+  Bosnian are sample for sample what they were: an old/new run of
+  `golden.py` changes 336 of 45,700 renderings, all Slovenian, each with a
+  syllabic r (written, or in a number's word: *prvi*, *četrti*). OptiLEX writes an
+  unstressed *vr* as [u@r] (*u@rst"i:tsa*); SP 2001 has [vərt] and SSKJ²
+  and SP give *vrstíca* no transcription, so the [v] stays. Test:
+  `the_slovenian_syllabic_r_is_released_before_a_consonant` in
+  `tests/formant.rs`.
 - **The schwa** written *e* (§ 703-744): the fleeting vowel of an
   unstressed final *-er, -el, -en, -ek, -ec* after a consonant (*veter*,
   *misel*, *lačen*, *petek*, *konec*), of *-ev* after k or t (*cerkev*,

@@ -5216,6 +5216,43 @@ fn the_slovenian_l_is_clear() {
     }
 }
 
+/// The voice between a contact and the first hissing frame (zero-crossing
+/// rate above 0.25), in ms: in the 60 ms before the hiss, the 5 ms frames
+/// within 12 dB of the loudest frame after the last one more than 14 dB
+/// under it. In vrsta it is the release of the syllabic r's contact.
+fn voiced_before_hiss_ms(audio: &[i16]) -> f64 {
+    let hop = 22050 * 5 / 1000;
+    let n = 2 * hop;
+    let frames: Vec<(f64, f64)> = (0..audio.len().saturating_sub(n))
+        .step_by(hop)
+        .map(|s| (frame_energy(audio, s, n), zero_crossing_rate(&audio[s..s + n])))
+        .collect();
+    let loudest = frames.iter().map(|f| f.0).fold(0.0, f64::max);
+    let hiss = frames.iter().position(|f| f.1 > 0.25 && f.0 > loudest * 1e-4).expect("a hissing frame");
+    let before = &frames[hiss.saturating_sub(12)..hiss];
+    let Some(contact) = before.iter().rposition(|f| f.0 < loudest * 10f64.powf(-1.4)) else { return 0.0 };
+    before[contact + 1..].iter().filter(|f| f.0 > loudest * 10f64.powf(-1.2)).count() as f64 * 5.0
+}
+
+#[test]
+fn the_slovenian_syllabic_r_is_released_before_a_consonant() {
+    // A tester's report of 2026-12-09: "nova vrsta" heard as "nova vsta".
+    // The Slovenian [ər] had only the tongue's contact after its schwa, and
+    // the s came right after it; Apple's Slovenian voice has about 25-30 ms
+    // of voice some 7 dB under the schwa after the contact before the next
+    // consonant (vrsta, vrt, prst, črka, smrt, vrstica), as Croatian has its
+    // second schwa
+    for voice in FORMANT_VOICES {
+        let mut speaker = Speaker::new(voice);
+        assert!(speaker.set_language("sl"));
+        for text in ["vrsta", "nova vrsta", "prst"] {
+            let ms = voiced_before_hiss_ms(&speaker.say(text));
+            info!("{voice} {text}: {ms:.0} ms of voice before the s");
+            assert!(ms >= 15.0, "{voice} {text}: {ms:.0} ms");
+        }
+    }
+}
+
 #[test]
 fn a_voiceless_stop_before_a_pause_is_released_audibly() {
     // The release is all that is heard of a final stop: it has to outlast

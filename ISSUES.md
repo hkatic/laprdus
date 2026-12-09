@@ -23,12 +23,6 @@ Testers are named by role only.
 - **Reported:** the Slovenian tester, 2026-12-09: "the stress goes to the i, the second part gets it; it should be on the o: dvópičje, not dvopíčje"
 - **Was:** dvopíčje, podpíčje. Sloleks and OptiLEX give both words two accents (dvópíčje, pòdpíčje), and the engine takes the last as the main stress.
 
-### I-39 Slovenian: the r of a syllabic r is hardly heard
-
-- **Where:** Slovenian, every formant voice
-- **Reported:** the Slovenian tester, 2026-12-09: "nova vrsta", although written right, is heard as "nova vsta"; the r is blurred.
-- **Found:** the front end gives [ʋə̀rsta], as the dictionaries have it. The builder renders the r of the schwa and r as one tongue contact of 18 ms with nothing after it, so before the s almost no r is left.
-
 ### I-40 Slovenian: words Sloleks's hand-checked part lacks, and homographs
 
 - **Where:** Slovenian
@@ -44,6 +38,15 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-39 Slovenian: the r of a syllabic r is hardly heard
+
+- **Where:** Slovenian, every formant voice
+- **Reported:** the Slovenian tester, 2026-12-09: "nova vrsta", although written right, is heard as "nova vsta"; the r is blurred.
+- **Found:** the front end gives [ʋə̀rsta], as the dictionaries have it. The builder renders the r of the schwa and r as one tongue contact of 18 ms with nothing after it, so before the s almost no r is left.
+- **Now:** after the contact, a release vocoid of 30 ms (before the rate) about 5 dB under the schwa, as Apple's Slovenian voice has before the next consonant (20-40 ms, 6-7 dB under, in vrsta, vrt, prst, črka, smrt, vrstica). Only Slovenian: Croatian, Serbian and Bosnian have their second schwa there and are sample for sample what they were. The phoneme recognizer hears an r in 62 of 240 trials of 20 such words (16 before; Zvonko's Croatian syllabic r 59). Test: `the_slovenian_syllabic_r_is_released_before_a_consonant` in `tests/formant.rs`.
+- **Fixed in:** this commit
+- **To confirm:** the Slovenian tester
+
 ### I-36 Names stressed differently in small letters (Croatian, Serbian, Bosnian)
 
 - **Where:** Croatian, Serbian, Bosnian
@@ -55,7 +58,7 @@ Testers are named by role only.
   - katić = Katić = KATIĆ (Kátić); knin, drina, velebit, vladimir, rovinju likewise. Bar and bar, Prózor and prozor, Púla and pula, Vera and vera (Serbian) keep the common word written small.
   - Measured: 53 forms of the corpus words move in Croatian, 47 in Serbian and Bosnian, every one a name; golden.py old/new: 9 of 45,700 renderings differ, each a name written small.
   - Tests: `a_word_that_is_only_a_name_is_the_name_in_any_case` (`src/common/languages/tests.rs`), `place_names_follow_the_dictionaries_in_their_case_forms` (`tests/formant.rs`).
-- **Fixed in:** this commit
+- **Fixed in:** 06d640f
 - **To confirm:** the maintainer, the Croatian and the Slovenian testers
 
 ### I-35 Croatian: započeto, otključan, zaključan, heroj, zec, zečevi
