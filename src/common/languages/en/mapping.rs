@@ -1,6 +1,7 @@
 //! What each accent makes of a form of the lexicon: the sounds of one word
 //! said alone. What words do to one another (the r that links, the tap of
-//! "get a", the weak forms) is `connected.rs`.
+//! "get a", the glottal stop) is `connect()` in `frontend.rs`, the weak forms
+//! `function.rs`.
 //!
 //! The sources of every choice are named in `docs/english.md`, "The accents".
 
