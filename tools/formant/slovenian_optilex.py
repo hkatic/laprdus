@@ -540,7 +540,10 @@ def merge(optilex_path, forms_path, out_path, log_path=None):
         for line in f:
             parts = line.rstrip('\n').split('\t')
             rows.append(parts)
-            if len(parts) >= 10 and parts[2] == 'AUTOMATIC' and 'type=proper' not in parts[4]:
+            # a common word written small: not a name, nor RAM, Srečko or
+            # Rudo, which Sloleks does not tag as proper
+            if len(parts) >= 10 and parts[2] == 'AUTOMATIC' and 'type=proper' not in parts[4] \
+                    and parts[0][:1].islower():
                 lemma_forms[(parts[0], parts[1])].add(parts[6].lower())
     covered = {key for key, forms in lemma_forms.items()
                if key[0].lower() in optilex and 5 * sum(1 for f in forms if f in optilex) >= 4 * len(forms)}
@@ -663,8 +666,9 @@ def homographs(merged_path, optilex_path, report_path, exe=None):
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
     def plain(acc):
+        # only the accents: the caron of č, š, ž stays
         return unicodedata.normalize('NFC', ''.join(
-            c for c in unicodedata.normalize('NFD', acc) if not unicodedata.combining(c)))
+            c for c in unicodedata.normalize('NFD', acc) if c not in '\u0300\u0301\u0302\u030f\u0311'))
     readings = {}       # spelling -> place -> [ff, {accented forms}, {lemma (msd)}]
     variants = set()    # spellings a row of which has two places
     with open(merged_path, encoding='utf-8') as f:

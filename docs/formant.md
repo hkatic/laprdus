@@ -5548,7 +5548,9 @@ I-39; the syllabic r is under "Syllabic r" above).
   (*naglási, odgôvori, gôsti*) needs a verb in its clause, so in a clause
   with no other verb (no form of *biti* but the reflexive *si*, nothing of
   `FINITE_VERBS`) the spelling is now the verb, unless the word before it
-  agrees with the noun (*ti, te, vsi* ...), is a conjunction (*Vprašanja in
+  agrees with the noun (*ti, te, vsi* ..., and the numerals *trije* and
+  *štirje*, also written as digits, *3 gosti*: a review of the round found
+  them missing), is a conjunction (*Vprašanja in
   odgovori*) or a degree word (*dokaj gosti*, the adjective). The head of a
   clause is left to the lexicon (the noun; the imperative *naglási* is spelled
   and stressed the same). Only the spellings whose other reading is mostly a
@@ -5740,13 +5742,14 @@ OptiLEX only the stress: the place, and the quality and length of the
 stressed vowel; every other sound of a form, its schwas and its [w], stays
 the one of Sloleks's transcription. It touches only the lemmas of
 network-accented common words whose citation form and four of five forms
-OptiLEX lists (4,714), and of those only the forms it lists:
+OptiLEX lists (4,709), and of those only the forms it lists; only lemmas
+written small (Sloleks does not tag *RAM*, *Srečko* or *Rudo* as names):
 
-- 84,790 rows where one of OptiLEX's readings stresses the vowel the network
+- 84,703 rows where one of OptiLEX's readings stresses the vowel the network
   stresses keep their reading and are marked OPTILEX, which the generator
   takes like a hand-accented form, whatever the lemma's frequency (until
   then only network lemmas of frequency 100 or more);
-- 31,788 rows where its readings stress one other vowel take that stress;
+- 31,744 rows where its readings stress one other vowel take that stress;
 - 98 rows where they stress two other vowels (the readings of two words,
   which OptiLEX does not tell apart) and 1,014 whose transcription cannot be
   set against the spelling (*surferjev*, which OptiLEX writes the English
@@ -5772,17 +5775,17 @@ Croatian sentences read in Slovenian (*gubitka*, *rekao*) reach new stems.
 Two audits came with it, and neither changed the engine this round:
 
 - **Homographs** (`slovenian_optilex.py homographs merged.tsv optilex.tsv
-  report.tsv examples/slovenian_stress`): 3,421 spellings whose
+  report.tsv examples/slovenian_stress`): 4,393 spellings whose
   hand-accented or OptiLEX forms are stressed in more than one place, each
-  form by its first accentuation and the place of its last accent (16,013
+  form by its first accentuation and the place of its last accent (22,094
   more have two accentuations of one form, variants such as *sícer* and
-  *sicèr*, which are not homographs). 1,606 of them are read by context
+  *sicèr*, which are not homographs). 2,053 of them are read by context
   already (`verb_noun.txt`, the imperative tables, or a word the rules
-  name), and they carry 1.91 of the 2.16 million Gigafida occurrences of
-  the readings other than a spelling's commonest. Of the 1,815 read one way
+  name), and they carry 2.29 of the 2.57 million Gigafida occurrences of
+  the readings other than a spelling's commonest. Of the 2,340 read one way
   only, the commonest are *model* (modél, módel), *zlato*, *zlata*, *sedel*
-  (sedél of sedeti, sédel of sesti), *voda*/*vodá*, *nalog*, *sveta*,
-  *domov*, *srca*, *prsti*; the first hundred went to the tester before any
+  (sedél of sedeti, sédel of sesti), *voda*/*vodá*, *nalog*, *pošten*,
+  *sveta*, *domov*, *srca*; the first hundred went to the tester before any
   rule is written for them.
 - **The sounds.** OptiLEX's schwa for an unstressed e is not taken (above).
   A final l or v as [u̯], set against the engine on every OptiLEX form in

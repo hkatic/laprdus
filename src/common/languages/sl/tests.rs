@@ -1764,6 +1764,10 @@ fn slovenian_testers_report_of_2026_12_09() {
             ("Na knjigo odgovori s knjigo", "na knj'i:gO OdgOvOr'i: s knj'i:gO"),
             ("Vprašanja in odgovori", "upraš'a:nja in Odg'O:vOri"),
             ("Naši gosti", "n'a:ši g'O:sti"),
+            // After trije and štirje, which agree with it, also as digits
+            // (found in the review of the round)
+            ("Trije gosti", "tr'i:jE g'O:sti"),
+            ("štirje odgovori", "št'i:rjE Odg'O:vOri"),
             // Not after a degree word, nor for the feminine nouns and the
             // adjectives of the table
             ("Bili so svetli in dokaj gosti", "bil'i: sO sv'E:tli in d'ó:kaj g'O:sti"),

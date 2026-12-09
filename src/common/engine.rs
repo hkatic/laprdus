@@ -1020,8 +1020,14 @@ impl Announcement {
 
 /// The words of an announcement, without the end of a sentence.
 fn announcement_tokens(text: &str) -> Vec<&str> {
-    let text = text.trim_end_matches([' ', '\t', '\n', '\r', '.']);
-    text.split([' ', '\t', '\n', '\r']).filter(|token| !token.is_empty()).collect()
+    const SPACE: [char; 4] = [' ', '\t', '\n', '\r'];
+    let text = text.trim_end_matches(SPACE);
+    let mut trimmed = text.trim_end_matches([' ', '\t', '\n', '\r', '.']);
+    // After Samsung's "Izbrisano:" a period is the deleted character
+    if trimmed.ends_with(':') && trimmed.len() < text.len() {
+        trimmed = &text[..text[trimmed.len()..].find('.').map_or(text.len(), |k| trimmed.len() + k + 1)];
+    }
+    trimmed.split(SPACE).filter(|token| !token.is_empty()).collect()
 }
 
 /// A word lowercased, Cyrillic in Latin letters; None for anything but letters.
@@ -1146,6 +1152,10 @@ mod tests {
             ("Избрисано: ш", announcement("Избрисано:", "ш", "")),
             ("Besedilo »č« je izbrisano", announcement("Besedilo", "č", "je izbrisano")),
             ("Besedilo »»« je izbrisano", announcement("Besedilo", "»", "je izbrisano")),
+            // A deleted period after the colon is the character
+            ("Izbrisano: .", announcement("Izbrisano:", ".", "")),
+            ("Izbrisano: ..", announcement("Izbrisano:", ".", "")),
+            ("Tekst . je izbrisan.", announcement("Tekst", ".", "je izbrisan")),
             ("Izbrisano: zarez", None),
             ("Izbrisano m", None),
             ("Izbrisano", None),

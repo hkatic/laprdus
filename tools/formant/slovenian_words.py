@@ -917,7 +917,9 @@ def l_suffix(stem_note, ending):
     by the rules)."""
     spans = letter_spans(unicodedata.normalize('NFC', stem_note))
     plain = [PLAIN_OF.get(sp[0], sp[0]) + sp[1:].replace(GRAVE, '') for sp in spans]
-    if ending.startswith('išč') and len(plain) >= 2 and plain[-1] == 'l' and plain[-2] in LONG_CLOSE:
+    # read_notation() of the engine reads ə as e and w, ł as l
+    letters = [{'ə': 'e', 'w': 'l', 'ł': 'l'}.get(x, x) for x in plain]
+    if ending.startswith('išč') and len(letters) >= 2 and letters[-1] == 'l' and letters[-2] in LONG_CLOSE:
         return ''.join(plain), 'í' + ending[1:]
     if len(ending) < 2 or ending[0] != 'l':
         return stem_note, None

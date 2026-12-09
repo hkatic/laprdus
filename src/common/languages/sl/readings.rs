@@ -724,13 +724,13 @@ pub fn context_reading(
         // 2026-12-09): a masculine noun's plural (naglási, odgôvori, gôsti)
         // needs a verb in its clause (Afriški naglasi so zanimivi), so where
         // the clause has no other, the spelling is the verb. Not after a word
-        // that agrees with the noun (ti naglasi), a conjunction (Vprašanja in
+        // that agrees with the noun (ti naglasi, trije gosti, 3 odgovori), a conjunction (Vprašanja in
         // odgovori) or a degree word, which comes before the adjective
         // (dokaj gosti); si is the reflexive here (si ga deli). Not for the
         // feminine nouns and the adjectives of the table: a genitive (brez
         // moči) or an adjective (so ravni, svetli) needs no verb of its own.
         // SUK 1.1: 2,352 to 2,358 of 2,680 tokens of the 315 spellings in -i
-        const AGREEING: &[&str] = &["ti", "te", "ta", "tile", "tele", "oba", "obe", "vsi", "vse"];
+        const AGREEING: &[&str] = &["ti", "te", "ta", "tile", "tele", "oba", "obe", "vsi", "vse", "trije", "štirje"];
         const JOINING: &[&str] = &["in", "ter", "ali", "pa", "oziroma", "ne", "niti"];
         const DEGREE: &[&str] =
             &["zelo", "dokaj", "precej", "nekoliko", "izredno", "povsem", "popolnoma", "skrajno", "silno"];
