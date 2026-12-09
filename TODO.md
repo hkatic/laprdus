@@ -6,6 +6,29 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## The feedback folder (2026-12-09)
+
+The maintainer's folder of testers' feedback and notes (outside the repository), in Croatian. New: a Croatian tester's accents (I-35), the maintainer's rule that letter case must not change the stress, in every language (I-36, I-41), and the Slovenian tester's report of 2026-12-09 (I-37 to I-40). The folder's general notes repeat I-4 to I-8, fixed on 2026-11-26.
+
+Decisions (the maintainer's, 2026-12-09):
+- A word that is only a name reads as the name in small letters and in all capitals too; a word that is also a common word keeps the common word in small letters and is the name with a capital inside a sentence, as today.
+- The general notes are the old reports: check them again, and log on the phone what TalkBack sends when a character is deleted.
+- Everything goes on `beta`, then `beta` into `dev`, `dev` into `lang-pl`, `lang-en` and `lang-es-419`, and those into `lang-wip`; build 59 from `lang-wip` on the Mac, the iPhone and the S22; every branch pushed once the tests and the merge proofs pass.
+- The Croatian list is Croatian only (the folder's rule); Serbian and Bosnian are unchanged.
+
+In order:
+
+1. [ ] Croatian: započeto, otključan, zaključan, heroj, zec, zečevi (I-35)
+2. [ ] Names in any case: Croatian, Serbian, Bosnian (I-36)
+3. [ ] Slovenian: naglasi (I-37)
+4. [ ] Slovenian: dvopičje, podpičje (I-38)
+5. [ ] Slovenian: the syllabic r (I-39)
+6. [ ] Slovenian: OptiLEX and the rest of Sloleks; the homographs (I-40). Sources compared on Fran before one wins; Sloleks's hand-checked entries are never overridden wholesale
+7. [ ] Names in any case: Slovenian (I-41), after 6
+8. [ ] The general notes again (I-4 to I-8): šok, HSignal, MP3; on the S22, what TalkBack sends for Backspace and Delete
+9. [ ] Documents; questions for the testers in their folders
+10. [ ] The full check, the merges, build 59 on the devices, the push
+
 ## Slovenian: the clear l (2026-12-02)
 
 A tester's report of 2026-12-02 (I-24), relayed by the maintainer in Croatian. In English: "Slovenian has a small bug: zaposlenost, zaposlenosti. In live speech the l is soft as well; surely in more words. RHVoice can do it, Laprdus cannot. Maybe Slovenian has another realization of a soft l: check." The same report has the Polish soft consonants, which are on `lang-pl` (I-25).

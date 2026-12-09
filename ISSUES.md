@@ -11,7 +11,52 @@ Testers are named by role only.
 
 ## Open
 
-None.
+### I-35 Croatian: započeto, otključan, zaključan, heroj, zec, zečevi
+
+- **Where:** Croatian only
+- **Reported:** a Croatian tester, 2026-12-08, relayed by the maintainer
+- **Tester's notation:** a mark before the syllable that must be stressed, a double mark where it must also be long; every case and tense of the word unless said otherwise
+- **Wanted:** započeto on za; otključan on o; zaključan on za; heroj on he, and heroji, herojima, heroju, herojem, heroja long on ro; zec long; zečev, zečevi, zečevima, zečeve on the first syllable; katić long on ka (see I-36)
+- **HJP:** zapòčēti, prid. rad. zȁpočeo, prid. trp. zȁpočēt; otkljùčati, prid. trp. ȍtključān; zakljùčati, prid. trp. zȁključān; hèrōj, G herója; zȇc, N mn zȅčevi. The tester and HJP agree on every word.
+- **Found:** heroj and the verbs in -ključati are not in the lexicon; `zap'oč|eti|et|…` gives zapòčet; zȇc and zȅčevi are in the lexicon already (to be measured: the length of the e as heard)
+
+### I-36 Names stressed differently in small letters (Croatian, Serbian, Bosnian)
+
+- **Where:** Croatian, Serbian, Bosnian
+- **Reported:** the maintainer, 2026-12-08, with the Slovenian report I-41: "Everything must be stressed the same whatever the letters it is written in; that is the rule for Croatian, Serbian and Bosnian too, not only Slovenian." The Croatian tester's list of the same day has katić, written small.
+- **Was:** the tables of place names and personal names are read only for a word written with a capital, not in all capitals: Katić is Kátić, katić and KATIĆ are not.
+- **Wanted (the maintainer's decision of 2026-12-09):** a word that is only a name reads as the name in small letters and in all capitals too; a word that is also a common word keeps the common word in small letters and is the name with a capital inside a sentence, as today.
+
+### I-37 Slovenian: naglasi inside a sentence was the noun
+
+- **Where:** Slovenian
+- **Reported:** the Slovenian tester, 2026-12-09: "Laprdus večino besed naglasi pravilno": naglasi should be stressed on the i, it is on the a. At the head of a sentence, and as the noun (Afriški naglasi so zanimivi), on the a.
+- **Was:** naglási in "Laprdus večino besed naglasi pravilno". The third person in -i of a verb whose noun is spelled the same is the verb only after a subject pronoun (on, ona, kdo …) or a how-adverb before it.
+
+### I-38 Slovenian: dvopičje and podpičje stressed on the second part
+
+- **Where:** Slovenian; also the names of the colon and the semicolon
+- **Reported:** the Slovenian tester, 2026-12-09: "the stress goes to the i, the second part gets it; it should be on the o: dvópičje, not dvopíčje"
+- **Was:** dvopíčje, podpíčje. Sloleks and OptiLEX give both words two accents (dvópíčje, pòdpíčje), and the engine takes the last as the main stress.
+
+### I-39 Slovenian: the r of a syllabic r is hardly heard
+
+- **Where:** Slovenian, every formant voice
+- **Reported:** the Slovenian tester, 2026-12-09: "nova vrsta", although written right, is heard as "nova vsta"; the r is blurred.
+- **Found:** the front end gives [ʋə̀rsta], as the dictionaries have it. The builder renders the r of the schwa and r as one tongue contact of 18 ms with nothing after it, so before the s almost no r is left.
+
+### I-40 Slovenian: words Sloleks's hand-checked part lacks, and homographs
+
+- **Where:** Slovenian
+- **Reported:** the Slovenian tester, 2026-12-09: "Look at what Laprdus left out of Sloleks, the homographs as well as the ordinary words with their accents. Fill what Sloleks lacks from OptiLEX. Decide the accents of what is missing, and the conditions of each reading, on strong sources."
+- **Found:** the tables hold every hand-accented Sloleks lemma and those of the neural network's of frequency 100 or more; the rest is read by rules. OptiLEX (Slovar izgovarjav OptiLEX, ZRC SAZU 2022, CC BY-SA 4.0) has the 698,357 forms of the headwords of SSKJ² with their pronunciation.
+
+### I-41 Slovenian: names stressed differently in small letters
+
+- **Where:** Slovenian
+- **Reported:** the Slovenian tester, 2026-12-08: Kristina is stressed right only with a capital letter, wrong in small letters; everything must be stressed the same whatever the letters (I-36 for the other languages).
+- **Was:** "kristina", "KRISTINA" and "videl sem kristino" on the first syllable (the stem of a common word), Kristina inside a sentence on the second.
+- **Wanted:** as I-36.
 
 ## Fixed, waiting for confirmation
 
