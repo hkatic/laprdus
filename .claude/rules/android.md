@@ -85,7 +85,7 @@ What Samsung TalkBack 16 says (`TalkBackSpeechTest`): "Uključeno, Slova kao gla
 
 **Letters as sounds is not shown in Polish** (2026-12-02, `.claude/rules/spelling.md`): the ViewModel asks the engine once (`LaprdusTTS.languageSpellsBySound`, JNI `nativeLanguageSpellsBySound`) and keeps the languages spelled by names in `SettingsUiState.lettersByNameLanguages`; `ReadingSection` leaves the switch out while the language spoken (`followedLanguage ?: uiState.language`, as the voice section) is one of them. Tests: `SettingsScreenAccessibilityTest.spellingSwitch_*`, `PolishSpeechInstrumentedTest.polishLettersAreNamedWithLetterSoundsOn`.
 
-TalkBack says a typed character as a single grapheme (the service spells it, `isSingleGrapheme()`), a capital letter and a deleted character as text ("veliko slovo N", "Tekst w je izbrisan"): the engine recognizes those two messages itself and spells their character (`.claude/rules/spelling.md`), so nothing in Kotlin needs to know them. `SpeechRequestLog` shows exactly what TalkBack sent.
+TalkBack says a typed character as a single grapheme (the service spells it, `isSingleGrapheme()`), a capital letter and a deleted character as text ("veliko slovo N", "Tekst w je izbrisan"; Samsung's TalkBack also "Izbrisano: w", "Besedilo »w« je izbrisano"): the engine recognizes those two messages itself and spells their character (`.claude/rules/spelling.md`), so nothing in Kotlin needs to know them. `SpeechRequestLog` shows exactly what TalkBack sent.
 
 ### Android storage layout (Direct Boot)
 

@@ -10,8 +10,10 @@ Bosnian lexicons, src/common/languages/{hr,sr,bs}/tables/places.txt and
 persons.txt: one entry per line in the notation of the lexicon
 (lexicon/entries.rs), first the entries the three languages share, then the
 language's own, which win (Lexicon::build() in lexicon/mod.rs reads them in
-order). The front end uses these entries only for words written with a
-capital letter, and a personal name wins over a place of the same spelling.
+order). A personal name wins over a place of the same spelling. The front
+end uses an entry for a word written with a capital letter, and also for a
+word written small or all in capitals when the entry's form is only a name:
+"+" marks it (the maintainer's rule of 2026-12-08, ISSUES.md I-36).
 
 Each row of places.tsv is one place for one or more languages:
 
@@ -58,17 +60,36 @@ forms the rules of the front end got wrong; see "Place names" and "Personal
 names" in docs/formant.md. Two names may not give one spelling two accents:
 the script reports such a pair and leaves the form out.
 
+A form is only a name ("+") when it is not marked "=" and no form of its
+name is a common word written small: one the Hunspell dictionary of
+Croatian or Bosnian accepts (LibreOffice's hr_HR, bs_BA), or one the
+Serbian (sr-Latn) accepts together with another form of the same name, or
+a nominative Hrvatski jezični portal has as a common word (pȕla beside
+Púla, which Hunspell does not know).
+Kátić: katić is only a name; Vȇra is not, vera and vere being common words.
+The Serbian dictionary lists many places small, with the suffixes of their
+adjectives but without their cases (drina, zagreb, knin), which do not make
+them common words. The verdicts are kept in
+tools/formant/proper_names_common.tsv (each form written small, and the
+dictionaries that accept it), so that the tables are made without
+Hunspell; a form missing from it stops the script. WRITTEN_COMMON holds
+the spellings that are common in writing though no dictionary has them.
+
 Usage:
-    python tools/formant/proper_names.py [languages dir]
+    python tools/formant/proper_names.py [languages dir] [--hunspell DIR]
 
     writes <languages dir>/{hr,sr,bs}/tables/places.txt and persons.txt
-    (default: src/common/languages)
+    (default: src/common/languages). With --hunspell, DIR holds hr_HR,
+    sr-Latn and bs_BA (.dic and .aff, https://github.com/LibreOffice/dictionaries)
+    and the cache of verdicts is made anew (pip install spylls), HJP asked
+    for every nominative (about 20 minutes the first time).
 """
 import os, re, sys, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TSV = os.path.join(ROOT, 'tools', 'formant', 'places.tsv')
 PERSONS_TSV = os.path.join(ROOT, 'tools', 'formant', 'persons.tsv')
+COMMON_TSV = os.path.join(ROOT, 'tools', 'formant', 'proper_names_common.tsv')
 LANGUAGES = os.path.join(ROOT, 'src', 'common', 'languages')
 
 GRAVE, ACUTE, DGRAVE, IBREVE, MACRON, CIRC = '̀', '́', '̏', '̑', '̄', '̂'
@@ -455,8 +476,74 @@ def read_persons(path):
     return rows
 
 
+# Spellings that are common words in writing though no dictionary has them:
+# neda for ne da (neda mi se), frequent in informal text
+WRITTEN_COMMON = {'neda'}
+
+
+def hjp_common(word):
+    """Whether Hrvatski jezični portal has the word, written small, as a
+    common word (pȕla beside Púla): a headword of its answer spelled so,
+    without its accents. The lookup of verb_accents.py, cached in
+    ~/.cache/laprdus-hjp."""
+    from verb_accents import lookup
+    answer = lookup(word)
+    if ': ' not in answer:
+        return False
+    heads = answer.split(': ', 1)[1].split(' : ', 1)[0]
+    def plain_letters(token):
+        out = []
+        for ch in unicodedata.normalize('NFD', token):
+            if unicodedata.combining(ch) and not (ch == '\u030c' or (ch == '\u0301' and out and out[-1] in 'cC')):
+                continue
+            out.append(ch)
+        return unicodedata.normalize('NFC', ''.join(out))
+    return any(plain_letters(t) == word for t in re.findall(r'[^\s,()〈〉;]+', heads))
+
+
+def hunspell_verdicts(spellings, nominatives, hunspell_dir):
+    """For each spelling written small, the dictionaries that know it as a
+    common word, as a string such as "hs": h, s, b the Hunspell dictionaries
+    hr_HR, sr-Latn, bs_BA, and j HJP, asked for the nominatives only; "" for
+    none. From the cache, or made anew and written to it when hunspell_dir
+    is given."""
+    if hunspell_dir:
+        from spylls.hunspell import Dictionary
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        dictionaries = [(code, Dictionary.from_files(os.path.join(hunspell_dir, name)))
+                        for code, name in (('h', 'hr_HR'), ('s', 'sr-Latn'), ('b', 'bs_BA'))]
+        verdicts = {w: ''.join(code for code, d in dictionaries if d.lookup(w)) +
+                    ('j' if w in nominatives and hjp_common(w) else '')
+                    for w in sorted(spellings)}
+        with open(COMMON_TSV, 'w', encoding='utf-8', newline='\n') as f:
+            f.write('# A form of the tables of names written small, and the dictionaries\n'
+                    '# that know it as a common word: h, s, b the Hunspell dictionaries\n'
+                    '# hr_HR, sr-Latn, bs_BA, j Hrvatski jezični portal (asked for the\n'
+                    '# nominatives only); - none. Made by proper_names.py --hunspell.\n')
+            f.write(''.join('%s\t%s\n' % (w, v or '-') for w, v in verdicts.items()))
+        return verdicts
+    verdicts = {}
+    with open(COMMON_TSV, encoding='utf-8') as f:
+        for line in f:
+            if line.startswith('#') or not line.strip():
+                continue
+            w, v = line.rstrip('\n').split('\t')
+            verdicts[w] = v.strip('-')
+    missing = sorted(set(spellings) - set(verdicts))
+    if missing:
+        sys.exit('%s lacks %d forms (%s ...): run with --hunspell DIR' %
+                 (COMMON_TSV, len(missing), ', '.join(missing[:5])))
+    return verdicts
+
+
 def main():
-    out_root = sys.argv[1] if len(sys.argv) > 1 else LANGUAGES
+    args = sys.argv[1:]
+    hunspell_dir = None
+    if '--hunspell' in args:
+        i = args.index('--hunspell')
+        hunspell_dir = args[i + 1]
+        args = args[:i] + args[i + 2:]
+    out_root = args[0] if args else LANGUAGES
     # (kind, name) -> language -> (lex forms without and with the length
     # after the accent, mid); kind is "place" or "person"
     by_name = {}
@@ -515,11 +602,39 @@ def main():
         return mid is True or (bool(mid) and plain(f) in mid)
     mid_plain = {plain(f) for langs in by_name.values()
                  for short, full, mid in langs.values() for f in short if is_mid(mid, f)}
+    # A form that is only a name ("+"): not "=", and no Hunspell dictionary
+    # of the three knows it written small
+    spellings = {plain(f).lower() for langs in by_name.values()
+                 for short, full, mid in langs.values() for f in short + full}
+    nominatives = set()
+    for row in read_rows(TSV) + read_persons(PERSONS_TSV):
+        for w in row['nom'].replace('-', ' ').split():
+            form = analyse(w)
+            nominatives.add((form.plain if form else w).lower())
+    verdicts = hunspell_verdicts(spellings, nominatives, hunspell_dir)
+
+    # A name is not only a name when one of its forms is a common word:
+    # Croatian or Bosnian Hunspell knows it, or Serbian Hunspell knows it and
+    # another form of the name too. The Serbian dictionary also lists many
+    # places small with their adjectives' suffixes (drina, zagreb, knin) but
+    # not their cases; a common word comes with its cases (vera, vere, veri).
+    # Then none of the name's forms is only a name: Hunspell may know one
+    # form of a common word and not another.
+    def common_in(forms):
+        serbian = [w for w in forms if 's' in verdicts[w]]
+        return [w for w in forms
+                if w in WRITTEN_COMMON or any(c in verdicts[w] for c in 'hbj') or len(serbian) > 1]
+    not_only = set()
+    for langs in by_name.values():
+        forms = {plain(f).lower() for short, full, mid in langs.values() for f in short + full}
+        if common_in(sorted(forms)):
+            not_only |= forms
 
     def emit(forms, mid):
         marked = [f for f in forms if plain(f) in mid_plain]
-        other = [f for f in forms if f not in marked]
-        return ['=' + e for e in group(marked)] + group(other)
+        only = [f for f in forms if f not in marked and plain(f).lower() not in not_only]
+        other = [f for f in forms if f not in marked and f not in only]
+        return ['=' + e for e in group(marked)] + ['+' + e for e in group(only)] + group(other)
 
     tables = {}
     for kind, prefix in (('place', 'PLACES'), ('person', 'PERSONS')):
@@ -544,9 +659,10 @@ def main():
     # Towns, villages and regions (places.txt) and given names and surnames
     # (persons.txt) whose case forms the rules get wrong, with the accents of
     # the dictionaries (see "Place names" and "Personal names" in
-    # docs/formant.md). Used only for words written with a capital letter;
-    # "=" marks a name spelled like a common word, not used for the first
-    # word of a clause. One entry per line: the entries all three languages
+    # docs/formant.md). Used for words written with a capital letter; "="
+    # marks a name spelled like a common word, not used for the first word
+    # of a clause; "+" a form that is only a name, also used for a word
+    # written small or all in capitals. One entry per line: the entries all three languages
     # share, then the language's own, so that its own win (Lexicon::build()
     # of lexicon/mod.rs reads the lines in order and a later line overrides
     # an earlier one of the same spelling). The files have no comments: every

@@ -6,6 +6,39 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## The feedback folder (2026-12-09)
+
+The maintainer's folder of testers' feedback and notes (outside the repository), in Croatian. New: a Croatian tester's accents (I-35), the maintainer's rule that letter case must not change the stress, in every language (I-36, I-41), and the Slovenian tester's report of 2026-12-09 (I-37 to I-40). The folder's general notes repeat I-4 to I-8, fixed on 2026-11-26.
+
+Decisions (the maintainer's, 2026-12-09):
+- A word that is only a name reads as the name in small letters and in all capitals too; a word that is also a common word keeps the common word in small letters and is the name with a capital inside a sentence, as today.
+- The general notes are the old reports: check them again, and log on the phone what TalkBack sends when a character is deleted.
+- Everything goes on `beta`, then `beta` into `dev`, `dev` into `lang-pl`, `lang-en` and `lang-es-419`, and those into `lang-wip`; build 59 from `lang-wip` on the Mac, the iPhone and the S22; every branch pushed once the tests and the merge proofs pass.
+- The Croatian list is Croatian only (the folder's rule); Serbian and Bosnian are unchanged.
+
+In order:
+
+1. [x] Croatian: započeto, otključan, zaključan, heroj, zec, zečevi (I-35): 5ad51d7
+2. [x] Names in any case: Croatian, Serbian, Bosnian (I-36): 06d640f
+3. [x] Slovenian: naglasi (I-37): 7537d87
+4. [x] Slovenian: dvopičje, podpičje (I-38): 7537d87
+5. [x] Slovenian: the syllabic r (I-39): 56ada59
+6. [x] Slovenian: OptiLEX and the rest of Sloleks; the homographs (I-40). Sources compared on Fran before one wins; Sloleks's hand-checked entries are never overridden wholesale: 6632754
+   - [x] OptiLEX's stress in the network-accented forms it covers (Fran: 105 of 120 for OptiLEX)
+   - [x] The homographs audited; the top 100 read one way only go to the tester (no rule this round)
+   - [x] The sounds audited: OptiLEX's schwa not taken; the genitive plural in -l (del, pravil) stays [l], asked
+7. [x] Names in any case: Slovenian (I-41), before 6, whose Fran checks were still running; it takes OptiLEX's common words from the PDF: 7db7b06
+   Found with it: words in capitals with a syllabic r were spelled letter by letter in every language (I-42): 8611710
+8. [ ] The general notes again (I-4 to I-8): šok, HSignal, MP3; on the S22, what TalkBack sends for Backspace and Delete
+   - [x] I-5 to I-8 hold on the current code (their tests pass; HSignal "ha sìgnal", ESignal "e sìgnal")
+   - [x] Samsung's TalkBack 16.0.01.0, read from its APK: Google's templates and its own "Izbrisano: %s", "Besedilo »%s« je izbrisano", now recognized: 6cffbf6
+   - [ ] Log on the phone what it sends for Backspace and Delete in hr, sr, bs, sl (the phone was locked)
+9. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-09.txt` in the Slovenian and the Croatian folder): 39ed0ad
+10. [ ] The full check, the merges, build 59 on the devices, the push
+   - [x] `beta`: workspace tests (327), the NVDA driver through the runner (all but the 4 checks that need %APPDATA%), Windows-target clippy (one old warning), the golden corpus of hr, sr, bs, sl unchanged by 9baaee8
+   - [x] An independent review of the round: five findings, all fixed in 9baaee8 (trije/štirje before a masculine plural, a deleted period after Izbrisano:, the homograph audit without č/š/ž, capitalized lemmas in the merge, the generator's mirror of -išče)
+   - [ ] The merges, Android and Apple on `lang-wip`, build 59 on the Mac, the iPhone and the S22, the push
+
 ## English: en-US, en-GB, en-AU (2026-12-08)
 
 The maintainer's request of 2026-12-08: formant English for three reference accents, General American, contemporary Standard Southern British English and General Australian, each a language of its own, written from scratch (phones, lexicon, letter-to-sound rules, stress, timing, melody). The work is on `lang-en`, which started at `dev` 4fc253b; it is merged into `lang-wip` at the end.
@@ -502,10 +535,18 @@ The tests `tests/dsp_against_cpp.rs`, `tests/frontend_against_cpp.rs` and `tests
 
 ## Questions waiting for an answer
 
-- **For the Slovenian listener (next round):**
+- **For the Slovenian tester** (asked on 2026-12-09, `Slovenian Testers Feedback/pitanja_2026-12-09.txt`):
+  - The 11,408 words with two accents (najlépši, mèdnárodno): the stronger part the second, as now, or the first, as dvópičje and pòdpičje (I-38)?
+  - The final l of a genitive plural (del, pravil, vozil, šol): [l], as now and in Sloleks, or [u̯], as OptiLEX writes it? SSKJ² and SP say nothing (I-40).
+  - The 100 commonest homographs read one way only (model, zlato, sedel, voda, nalog, sveta, srca ...): which need context, and by what (I-40)?
+  - podpičje and dvopičje as the tester wrote them, against SSKJ²/SP's two accents and eSSKJ's podpíčje: confirm (I-38).
   - `ob 8:00 do 9:00` is read "ob osmih do devete". Should it be "ob osmih do devetih", like `ob 8:30–9:00`?
   - Should "nič pet" also go after od, pred, po and med? Today `od 8:05` is "od osme in pet minut" and `pred 10:05` "pred deseto in pet minut". The maintainer asked to change only *do* for now.
   - `od 8:05 do 16:00` is read "od osmih in pet minut do šestnajstih".
+- **For the Croatian tester** (asked on 2026-12-09, `Croatian Testers Feedback/pitanja_2026-12-09.txt`):
+  - zec is long since October 2026 (e 195 ms alone, 155 ms in "Vidim zeca"; a short zȅc 115 ms): long enough (I-35)?
+  - HRT is read as a word, like the dog *hrt*: should it be spelled, ha-er-te?
+
 - **For the Polish tester (their first report, 2026-12-02):** the maintainer answered the first questions on 2026-12-02: "for now, apply the rules from RHVoice; afterwards, we'll see". To listen to, where RHVoice and WSJP read otherwise and Laprdus follows RHVoice for now:
   - q as "ku" (quiz "kuuis", quad, tequila, sequel, Iraq "iraku"); quasi, quorum, aqua with "kf", as RHVoice's list has them.
   - statua "statuwa", stressed on "tu" (WSJP: [stAtua]).

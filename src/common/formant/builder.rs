@@ -95,6 +95,15 @@ const VOICED_SIBILANT_TILT: f32 = 10.0;
 const V_DEVOICED_AV: f32 = 0.5;
 const V_DEVOICED_AF: f32 = 1.5;
 
+/// The release vocoid after the contact of the Slovenian syllabic r, which
+/// has no second schwa (2026-12-09): its length before the rate, and its
+/// level, as Apple's Slovenian Tina has it before the next consonant (20-40
+/// ms, mostly 25-30, some 6-7 dB under the schwa). The phoneme recognizer
+/// of tools/formant/phones.py heard an r in 16 of 240 trials of 20 words
+/// before, 54 with 24 ms, 62 with 30 (Zvonko's Croatian syllabic r: 59).
+const SL_SYLLABIC_R_RELEASE_MS: f32 = 30.0;
+const SL_SYLLABIC_R_RELEASE_LEVEL: f32 = 0.55;
+
 // d, a little harder than b and g: a weaker voice bar that fades just before
 // the release (to 40% over 15 ms), a stronger burst with less voicing under
 // it, the vowel opening as fast as after p and b, and at the start of a
@@ -997,6 +1006,17 @@ impl<'a> ClauseBuilder<'a> {
                     if p.nucleus_tail {
                         // syllabic r: one contact between its two vocoids
                         self.r_contact(i);
+                        // Slovenian [ər] has no vocoid of its own after the
+                        // contact (Croatian has its second schwa): a release
+                        // as Apple's Slovenian Tina has before the next
+                        // consonant, about 30 ms some 6-7 dB under the schwa
+                        // (vrsta, vrt, prst, črka, smrt, vrstica), without
+                        // which the lone contact went unheard before the s
+                        // ("nova vrsta" heard as "nova vsta"; a listener's
+                        // report of 2026-12-09)
+                        if !next.is_some_and(|n| n.nucleus_tail) {
+                            self.r_release(i, SL_SYLLABIC_R_RELEASE_MS, SL_SYLLABIC_R_RELEASE_LEVEL);
+                        }
                     } else if prev_vowel && next_vowel && !p.word_start {
                         self.r_vocoid(i, 8.0, 0.72);
                         self.r_contact(i);
