@@ -1988,7 +1988,7 @@ pub fn clause_reading(clause: &Clause, i: usize) -> Option<&'static str> {
         // častí, vestí); pêči, the infinitive, is the stem's, so only a cue
         // makes it the noun's ending
         let Some(readings) = verb_noun_readings(w) else { return Some(reading) };
-        return match context_reading(clause, i, readings.participle, readings.noun_percent) {
+        return match context_reading(clause, i, readings.participle, readings.noun_percent, readings.masculine_plural) {
             VerbOrNoun::Verb => None,
             _ => genitive_i_reading(clause, i, eq(w, "peči")),
         };

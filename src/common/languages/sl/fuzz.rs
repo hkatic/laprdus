@@ -192,7 +192,13 @@ fn word_functions_take_any_letters() {
             if let Some(reading) = readings::clause_reading(&clause, i) {
                 readings::clause_reading_is_content(clause_words.get(i).map_or(&[], Vec::as_slice), reading);
             }
-            readings::context_reading(&clause, i, round % 2 == 0, (round % 4 != 0).then_some((round % 101) as u8));
+            readings::context_reading(
+                &clause,
+                i,
+                round % 2 == 0,
+                (round % 4 != 0).then_some((round % 101) as u8),
+                round % 3 == 0,
+            );
         }
     }
     assert!(words::spelled_name("").is_none() && words::symbol_name('\0').is_none());

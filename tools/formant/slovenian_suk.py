@@ -11,9 +11,10 @@ MULTEXT-East/JOS tag in Slovenian for every token).
     python3 tools/formant/slovenian_suk.py read SUK_DIR FORMS OUT.tsv [EXE]
     python3 tools/formant/slovenian_suk.py score ROWS.tsv EXPECTED.tsv
     python3 tools/formant/slovenian_suk.py moved OLD.tsv NEW.tsv
+    python3 tools/formant/slovenian_suk.py score-all ROWS.tsv SLOLEKS_FORMS.tsv
 
 `read` takes every sentence with one of the spellings FORMS (comma-separated,
-or @FILE with one per line; any case), runs it through the engine
+or @FILE with one per line; any case; * for every sentence), runs it through the engine
 (examples/slovenian_stress.rs, built with `cargo build --release --example
 slovenian_stress`; EXE names another build) and writes one row per token:
 
@@ -31,6 +32,17 @@ has a row per reading, the first that matches a token decides:
 
 and a token no row matches is not counted. `moved` lists the tokens two
 runs of `read` read differently: every one of them is to be looked at.
+
+`score-all` scores every token of ROWS (`read` with *) whose spelling, lemma
+and tag have a hand-accented (MANUAL) form in the extract of Sloleks
+(slovenian_words.py extract): whether the engine stresses the vowel that
+form's transcription stresses, counted from the end of the word (the
+engine reads an initial v before a consonant as the vowel u, Sloleks as
+[ʍ]), any of its forms where it has several. It is the measure of the
+lexicon as a whole: on the sentences of SUK 1.1 without numbers and
+symbols, 408,827 of 412,131 tokens (99.20 %) in December 2026. (The 99.4 %
+of October 2026 in docs/formant.md is another count: the stressed
+syllables of 297,000 content words.)
 """
 import glob
 import os
@@ -68,11 +80,11 @@ def sentences(suk_dir):
 
 
 def read(suk_dir, forms, out_path, exe):
-    wanted = set(w.lower() for w in forms)
+    wanted = None if forms == ['*'] else set(w.lower() for w in forms)
     picked = []
     left_out = 0
     for sent_id, text, tokens in sentences(suk_dir):
-        if not any(t[0].lower() in wanted for t in tokens):
+        if wanted is not None and not any(t[0].lower() in wanted for t in tokens):
             continue
         if not all(t[0].isalpha() or all(c in PUNCTUATION for c in t[0]) for t in tokens) or '\t' in text:
             left_out += 1
@@ -90,7 +102,7 @@ def read(suk_dir, forms, out_path, exe):
                 miscounted += 1
                 continue
             for k, ((spelling, lemma, tag), ph) in enumerate(zip(words, phones)):
-                if spelling.lower() in wanted:
+                if wanted is None or spelling.lower() in wanted:
                     out.write('\t'.join([spelling, lemma, tag, ph, sent_id, str(k), text]) + '\n')
                     rows += 1
     print('sentences', len(picked), 'with a number or symbol (left out)', left_out,
@@ -135,6 +147,53 @@ def moved(old_path, new_path):
             print('\t'.join([row[0], row[1], row[2], before[3] + ' -> ' + row[3], row[6]]))
 
 
+ENGINE_VOWELS = set('aeiouEOéóə')
+
+
+def engine_place(phones):
+    """The vowels after the stressed one in the example's phones of a word
+    (krist'i:na: 1), or None without a stress."""
+    k = phones.rfind("'")
+    if k < 0:
+        return None
+    return sum(1 for c in phones[k + 2:] if c in ENGINE_VOWELS)
+
+
+def sloleks_place(ipa, simplify_ipa):
+    """The same for a transcription of Sloleks (its last stress)."""
+    simp = simplify_ipa(ipa)
+    if simp is None or simp[1] < 0:
+        return None
+    reduced, stress = simp[0], simp[1]
+    # Sloleks puts the mark before a [u̯] that opens the syllable
+    while reduced[stress] == 'W' and any(c in 'aiuEeOo@' for c in reduced[stress + 1:]):
+        stress = next(k for k in range(stress + 1, len(reduced)) if reduced[k] in 'aiuEeOo@')
+    return sum(1 for c in reduced[stress + 1:] if c in 'aiuEeOo@')
+
+
+def score_all(rows_path, forms_path):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from slovenian_words import simplify_ipa
+    manual = {}
+    with open(forms_path, encoding='utf-8') as f:
+        for line in f:
+            parts = line.rstrip('\n').split('\t')
+            if len(parts) < 10 or parts[2] != 'MANUAL':
+                continue
+            places = {sloleks_place(ipa, simplify_ipa) for ipa in parts[9].split('|')} - {None}
+            if places:
+                manual.setdefault((parts[6].lower(), parts[0], parts[5]), set()).update(places)
+    right = total = 0
+    for row in rows_of(rows_path):
+        spelling, lemma, tag, phones = row[:4]
+        places = manual.get((spelling.lower(), lemma, tag))
+        if not places or "'" not in phones:
+            continue
+        total += 1
+        right += engine_place(phones) in places
+    print('stressed as the hand-accented Sloleks: %d of %d tokens, %.2f %%' % (right, total, 100 * right / max(total, 1)))
+
+
 def main():
     args = sys.argv[1:]
     if len(args) >= 4 and args[0] == 'read':
@@ -147,6 +206,8 @@ def main():
         read(args[1], forms, args[3], args[4] if len(args) > 4 else EXE)
     elif len(args) == 3 and args[0] == 'score':
         score(args[1], args[2])
+    elif len(args) == 3 and args[0] == 'score-all':
+        score_all(args[1], args[2])
     elif len(args) == 3 and args[0] == 'moved':
         moved(args[1], args[2])
     else:

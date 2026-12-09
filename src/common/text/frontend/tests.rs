@@ -372,3 +372,24 @@ fn the_shared_alphabet_keeps_the_letters_as_they_were() {
     assert_eq!(tokens.iter().map(|word| string(&word.w)).collect::<Vec<_>>(), ["idę", "łódź"]);
     assert!(tokens.iter().all(|word| word.marks.iter().all(|&mark| mark == 0)));
 }
+
+/// A word of four or five capitals with a syllabic r after its first letter
+/// is read as it is in small letters, not spelled letter by letter, in every
+/// language (ISSUES.md I-42: VRSTA had been "ve er es te a"); acronyms of
+/// three consonants stay spelled.
+#[test]
+fn a_syllabic_r_in_capitals_is_no_acronym() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian, Language::Slovenian] {
+        let frontend = Frontend::new(language);
+        let read = |text: &str| {
+            let utt = frontend.process(&chars(text), Punctuation::Period, false);
+            utt.phones.iter().map(|p| (p.ph, p.stressed, p.is_long, p.word_start)).collect::<Vec<_>>()
+        };
+        for word in ["VRSTA", "ČRKA", "KRKA", "SRBI", "ŽRTEV", "PRST", "TRST", "GRGAR"] {
+            assert_eq!(read(word), read(&word.to_lowercase()), "{language:?} {word}");
+        }
+        for acronym in ["SRDF", "NVDA", "HDMI"] {
+            assert_ne!(read(acronym), read(&acronym.to_lowercase()), "{language:?} {acronym}");
+        }
+    }
+}
