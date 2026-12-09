@@ -18,8 +18,8 @@ Decisions (the maintainer's, 2026-12-09):
 
 In order:
 
-1. [x] Croatian: započeto, otključan, zaključan, heroj, zec, zečevi (I-35): this commit (its hash follows in the next)
-2. [ ] Names in any case: Croatian, Serbian, Bosnian (I-36)
+1. [x] Croatian: započeto, otključan, zaključan, heroj, zec, zečevi (I-35): 5ad51d7
+2. [x] Names in any case: Croatian, Serbian, Bosnian (I-36): this commit
 3. [ ] Slovenian: naglasi (I-37)
 4. [ ] Slovenian: dvopičje, podpičje (I-38)
 5. [ ] Slovenian: the syllabic r (I-39)

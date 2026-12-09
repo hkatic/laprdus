@@ -3990,10 +3990,12 @@ The forms are in `src/common/languages/{hr,sr,bs}/tables/places.txt`
 place with its accented nominative and genitive, gender, the voices it is
 for and the source). To add or correct a place, edit the TSV and run the
 script.
-The table is used only for **words written with a capital letter**, so a
+The table is used for **words written with a capital letter**, so a
 village does not change the common word it is named after (*Púla* /
 *pȕla*, *Bȃr* / *bȁr*), and not in text written all in capitals (a
-heading or a button, "ZATVORI PROZOR", is not the town *Prózor*). The
+heading or a button, "ZATVORI PROZOR", is not the town *Prózor*). A place
+or a person none of whose forms is a common word is read from the table in
+any case (see "Names in any case" below). The
 user's own accent entries, stems included, come before it. A place spelled
 like a frequent word (among the 50,000 commonest forms of the Croatian,
 Serbian and Bosnian subtitle frequency lists, or any word of HJP when the
@@ -4079,9 +4081,9 @@ but *Nòvāk, Nòvāka*) get only their nominative unless a dictionary gives
 the genitive; Pètar's possible cases still count when another name has the
 same spelling (*Pétra*, the woman's name, gives way to *Pètra*).
 
-The table of names is used like the table of places, only for words
-written with a capital letter, and a name wins over a place of the same
-spelling. A name spelled like a frequent common word of another
+The table of names is used like the table of places, for words written
+with a capital letter and, for a name that is only a name, in any case;
+a name wins over a place of the same spelling. A name spelled like a frequent common word of another
 accent is not used for the first word of a clause: every case form that is
 among the 50,000 commonest words (*Ìde, Ìdi* of *Ìda* against *ide, idi*;
 *Lȗke, Lȗku*; *Máti* of *Máte*), and the nominative when it is among the
@@ -4089,6 +4091,40 @@ among the 50,000 commonest words (*Ìde, Ìdi* of *Ìda* against *ide, idi*;
 of HJP with another accent (*Áli*, *ali*). Names the lexicon already had
 from the listener's corrections (*Zvónko*, *Vládo*, *Ìsaković*,
 *Spàsojević*, *Enída* ...) are not touched.
+
+**Names in any case (December 2026).** A Slovenian tester found that
+*Kristína* was right only with a capital, and asked that the stress not
+depend on the case of the letters, in Croatian, Serbian and Bosnian too
+(`ISSUES.md` I-36, with I-41 for Slovenian); a Croatian tester's list had
+*katić* written small with the accent of *Kátić*. The maintainer's rule
+(8 December 2026): a word that is only a name is the name in small letters
+and in capitals too; a name spelled like a common word keeps the common
+word in small letters and is the name with a capital inside a sentence, as
+before. `proper_names.py` marks `+` the forms of a name none of whose
+forms is a common word, and `Lexicon::proper_any` holds them. A form is a
+common word when the Hunspell dictionary of Croatian or Bosnian
+(LibreOffice's `hr_HR`, `bs_BA`) accepts it written small, or the Serbian
+one (`sr-Latn`) accepts it and another form of the same name (that
+dictionary lists many places small with the suffixes of their adjectives
+but not their cases: *drina*, *zagreb*, *knin*), or HJP has the
+nominative as a common word (*pȕla* beside *Púla*, which Hunspell does not
+know); and *neda*, *ne da* written as one word, is one too. One common form
+is enough for the whole name, since Hunspell may know one form of a common
+word and not another. The verdicts are kept in
+`tools/formant/proper_names_common.tsv`, so the tables are made without
+Hunspell or HJP. The table of a form that is only a name is not used where
+the built-in lexicon has the spelling, nor for a letter's name. 3,507 forms
+of the Croatian tables are only names, 3,503 of the Serbian and Bosnian.
+Every word of the golden corpus, `docs/laprdus.md`, the Croatian changelog
+and the tests' strings, read as written, small and in capitals, old against
+new: 53 forms move in Croatian and 47 in Serbian and Bosnian, every one a
+name (*Kátić, Knȋn, Drína, Velèbit, Vlàdimir, Rȁdomīr, Ilìdža, u
+Zvorníku*). An old/new run of `golden.py`: 9 of 45,700 renderings differ,
+each a name written small (*dženana*, the *velebit* of the voice id
+`lika_velebit`, *rimac*). Tests: `a_word_that_is_only_a_name_is_the_name_in_any_case`
+in `src/common/languages/tests.rs`, and
+`place_names_follow_the_dictionaries_in_their_case_forms` in
+`tests/formant.rs`.
 
 Two-part Slavic names in *-mir*, *-dar* and *-zar* (*Rȁdomīr, Vlàdimir,
 Krȅšimir, Tȉhomir, Bȍžidār, Svȅtozār*) are a rule of their own

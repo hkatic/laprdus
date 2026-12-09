@@ -11,13 +11,6 @@ Testers are named by role only.
 
 ## Open
 
-### I-36 Names stressed differently in small letters (Croatian, Serbian, Bosnian)
-
-- **Where:** Croatian, Serbian, Bosnian
-- **Reported:** the maintainer, 2026-12-08, with the Slovenian report I-41: "Everything must be stressed the same whatever the letters it is written in; that is the rule for Croatian, Serbian and Bosnian too, not only Slovenian." The Croatian tester's list of the same day has katić, written small.
-- **Was:** the tables of place names and personal names are read only for a word written with a capital, not in all capitals: Katić is Kátić, katić and KATIĆ are not.
-- **Wanted (the maintainer's decision of 2026-12-09):** a word that is only a name reads as the name in small letters and in all capitals too; a word that is also a common word keeps the common word in small letters and is the name with a capital inside a sentence, as today.
-
 ### I-37 Slovenian: naglasi inside a sentence was the noun
 
 - **Where:** Slovenian
@@ -51,6 +44,20 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-36 Names stressed differently in small letters (Croatian, Serbian, Bosnian)
+
+- **Where:** Croatian, Serbian, Bosnian
+- **Reported:** the maintainer, 2026-12-08, with the Slovenian report I-41: "Everything must be stressed the same whatever the letters it is written in; that is the rule for Croatian, Serbian and Bosnian too, not only Slovenian." The Croatian tester's list of the same day has katić, written small.
+- **Was:** the tables of place names and personal names are read only for a word written with a capital, not in all capitals: Katić is Kátić, katić and KATIĆ are not.
+- **Wanted (the maintainer's decision of 2026-12-09):** a word that is only a name reads as the name in small letters and in all capitals too; a word that is also a common word keeps the common word in small letters and is the name with a capital inside a sentence, as today.
+- **Now:**
+  - `proper_names.py` marks `+` the forms of a name none of whose forms is a common word (Hunspell hr_HR or bs_BA; Serbian sr-Latn only when it also knows another form of the name, since it lists many places small, drina, zagreb; HJP for the nominative: pȕla beside Púla; neda, ne da written as one word); the verdicts are cached in `tools/formant/proper_names_common.tsv`. `Lexicon::proper_any` holds them, and `clause.rs` of hr, sr and bs reads the table for them in any case, unless the built-in lexicon has the spelling or the word is a letter's name.
+  - katić = Katić = KATIĆ (Kátić); knin, drina, velebit, vladimir, rovinju likewise. Bar and bar, Prózor and prozor, Púla and pula, Vera and vera (Serbian) keep the common word written small.
+  - Measured: 53 forms of the corpus words move in Croatian, 47 in Serbian and Bosnian, every one a name; golden.py old/new: 9 of 45,700 renderings differ, each a name written small.
+  - Tests: `a_word_that_is_only_a_name_is_the_name_in_any_case` (`src/common/languages/tests.rs`), `place_names_follow_the_dictionaries_in_their_case_forms` (`tests/formant.rs`).
+- **Fixed in:** this commit
+- **To confirm:** the maintainer, the Croatian and the Slovenian testers
+
 ### I-35 Croatian: započeto, otključan, zaključan, heroj, zec, zečevi
 
 - **Where:** Croatian only
@@ -66,7 +73,7 @@ Testers are named by role only.
   - katić written small: I-36.
   - Serbian and Bosnian unchanged. An old/new run of the front end over every word of the golden corpus, `docs/laprdus.md`, the Croatian changelog and the tests' strings changes exactly these forms.
   - Test: `a_croatian_testers_accents_of_2026_12_08` of `src/common/languages/tests.rs`.
-- **Fixed in:** see TODO.md
+- **Fixed in:** 5ad51d7
 - **To confirm:** the Croatian tester
 
 ### I-24 Slovenian: the l was the dark Croatian one

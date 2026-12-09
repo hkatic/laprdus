@@ -828,9 +828,10 @@ fn health_list_homographs_use_bounded_cues_and_preserve_overrides() {
     assert_eq!(nuclei(&read(&custom, "bez duše"))[1].accent, F);
     assert_eq!(nuclei(&read(&custom, "više zaštita"))[2].accent, R);
     assert!(nuclei(&read(&custom, "Dženana"))[1].is_long);
-    // The name table remains capitalization-sensitive and Croatian-only.
-    assert!(nuclei(&read(&frontend, "dženana"))[0].stressed);
-    assert!(nuclei(&read(&frontend, "DŽENANA"))[0].stressed);
+    // The table's Dženána is Croatian's alone; it is only a name, so it is
+    // read in any case (ISSUES.md I-36; until 2026-12-09 with a capital only)
+    assert!(nuclei(&read(&frontend, "dženana"))[1].stressed);
+    assert!(nuclei(&read(&frontend, "DŽENANA"))[1].stressed);
     assert!(nuclei(&read(&Frontend::new(Language::Bosnian), "Dženana"))[0].stressed);
 }
 
@@ -1767,6 +1768,44 @@ fn a_croatian_testers_accents_of_2026_12_08() {
         assert!(nuclei(&read(&frontend, "heroja"))[0].stressed, "{language:?}");
         assert!(nuclei(&read(&frontend, "započeto"))[2].stressed, "{language:?}");
     }
+}
+
+/// A word that is only a name is the name in any case (ISSUES.md I-36, the
+/// maintainer's rule of 2026-12-08: katić = Katić = KATIĆ); a name spelled
+/// like a common word is the name only with a capital inside a sentence.
+#[test]
+fn a_word_that_is_only_a_name_is_the_name_in_any_case() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        // Kátić, Rovínj, Knȋn, Velèbit: no form of theirs is a common word
+        for (small, capital, caps) in [
+            ("katić", "Katić", "KATIĆ"),
+            ("u rovinju", "u Rovinju", "U ROVINJU"),
+            ("iz knina", "iz Knina", "IZ KNINA"),
+            ("velebit", "Velebit", "VELEBIT"),
+        ] {
+            let name = phones_of(&read(&frontend, capital));
+            assert_eq!(phones_of(&read(&frontend, small)), name, "{language:?} {small}");
+            assert_eq!(phones_of(&read(&frontend, caps)), name, "{language:?} {caps}");
+        }
+        let vowels = nuclei(&read(&frontend, "katić"));
+        assert!(vowels[0].stressed && vowels[0].is_long && vowels[0].accent == R, "{language:?}");
+        // Bȃr and bar, Prózor and prozor, Púla and pȕla (HJP); neda, ne da
+        // written as one word
+        for (small, capital) in
+            [("u baru", "u Baru"), ("u prozoru", "u Prozoru"), ("u puli", "u Puli"), ("da neda", "da Neda")]
+        {
+            assert_ne!(
+                phones_of(&read(&frontend, small)),
+                phones_of(&read(&frontend, capital)),
+                "{language:?} {small}"
+            );
+        }
+        assert_eq!(phones_of(&read(&frontend, "ZATVORI PROZOR")), phones_of(&read(&frontend, "zatvori prozor")));
+    }
+    // vera is a common word in Serbian (Vȇra, vȅra)
+    let frontend = Frontend::new(Language::Serbian);
+    assert_ne!(phones_of(&read(&frontend, "u veri")), phones_of(&read(&frontend, "u Veri")));
 }
 
 /// Collected homographs use nearby grammatical cues

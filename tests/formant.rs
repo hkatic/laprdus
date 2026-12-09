@@ -3227,10 +3227,14 @@ fn place_names_follow_the_dictionaries_in_their_case_forms() {
         ("mirsad", "u Visokom", "u Vìsokom"),
     ];
     let mut speaker = check_accents_by_voice(CASES);
-    // Only a word written with a capital letter is a place; a place spelled
-    // like a frequent word is not used for the first word of a sentence
+    // A place spelled like a common word is a place only with a capital
+    // letter, and not for the first word of a sentence; one that is only a
+    // name is the place in any case (ISSUES.md I-36)
     speaker.set_voice("zvonko").expect("zvonko");
-    assert!(speaker.say("Pula") != speaker.say("pula"));
+    assert!(speaker.say("u Baru") != speaker.say("u baru"));
+    assert!(speaker.say("u Puli") != speaker.say("u puli"));
+    assert!(speaker.say("u Rovinju") == speaker.say("u rovinju"));
+    assert!(speaker.say("u Rovinju") == speaker.say("U ROVINJU"));
     assert!(speaker.say("Bar ću doći.") == speaker.say("bar ću doći."));
     assert!(speaker.say("Visoko je.") == speaker.say("visoko je."));
     assert!(speaker.say("Ruda je skupa.") == speaker.say("ruda je skupa."));
