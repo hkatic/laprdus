@@ -25,6 +25,7 @@ In order:
 5. [x] Slovenian: the syllabic r (I-39): 56ada59
 6. [ ] Slovenian: OptiLEX and the rest of Sloleks; the homographs (I-40). Sources compared on Fran before one wins; Sloleks's hand-checked entries are never overridden wholesale
 7. [x] Names in any case: Slovenian (I-41), before 6, whose Fran checks were still running; it takes OptiLEX's common words from the PDF: this commit
+   Found with it: words in capitals with a syllabic r were spelled letter by letter in every language (I-42): this commit
 8. [ ] The general notes again (I-4 to I-8): šok, HSignal, MP3; on the S22, what TalkBack sends for Backspace and Delete
 9. [ ] Documents; questions for the testers in their folders
 10. [ ] The full check, the merges, build 59 on the devices, the push

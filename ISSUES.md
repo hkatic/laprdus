@@ -19,6 +19,14 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-42 Words in capitals with a syllabic r spelled letter by letter
+
+- **Where:** Croatian, Serbian, Bosnian, Slovenian
+- **Found:** while checking I-41, 2026-12-09: VRSTA, ČRKA, PRST, SRBI, KRKA, TRST in capitals were spelled letter by letter ("ve er es te a"), in every language; the same words in small letters, and SMRT, TRG, VRT in capitals, were read as words. The rule for four or five capitals (NVDA, HDMI: three consonants that cannot open a word) took a syllabic r after the first letter for such a cluster. Under the maintainer's rule that the letters must not change the reading (I-36, I-41).
+- **Now:** a syllabic r after the first letter, with a vowel later or before a final st, keeps the word (`needs_spelling()` in `src/common/text/frontend/tokenizer.rs`). SUK 1.1, every token of this shape in capitals (48): 44 words, of which the 40 that were spelled are read now as in small letters (KRKA, KRŠKO, VRSTO, ŽRTEV, VRHU; PRVA, PRVE, PRVI were words already), and 4 acronyms, of which SRDF stays spelled and PRSPO, CRPOV are read as words. The golden corpus has no such word: all four languages render as before. Test: `a_syllabic_r_in_capitals_is_no_acronym` in `src/common/text/frontend/tests.rs`.
+- **Fixed in:** this commit
+- **To confirm:** the Slovenian tester
+
 ### I-41 Slovenian: names stressed differently in small letters
 
 - **Where:** Slovenian

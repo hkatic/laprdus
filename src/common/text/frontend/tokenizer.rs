@@ -245,8 +245,16 @@ pub fn needs_spelling(word: &Word, language: &dyn LanguageWords) -> bool {
         // TRG, KRV; CVC, CVV; VCV; CCV are words, VCC and VVC are not
         3 => vowel && !(!v(0) && v(1)) && !(v(0) && !v(1) && v(2)) && !(!v(0) && !v(1) && v(2)),
         // NVDA, HDMI: three consonants that cannot open a word. Native
-        // clusters end in a sonorant (STRAH, SKLOP, STVAR) and stay words.
-        _ => !v(0) && !v(1) && !v(2) && !matches!(w[2], 'r' | 'l' | 'v' | 'j'),
+        // clusters end in a sonorant (STRAH, SKLOP, STVAR) and stay words,
+        // and so does a syllabic r after the first letter with a vowel
+        // later (VRSTA, ČRKA, KRKA, SRBI, ŽRTEV) or before a final st (PRST,
+        // TRST, KRST); SRDF stays an acronym (ISSUES.md I-42: 44 words and
+        // 4 acronyms of this shape in capitals in the Slovenian corpus SUK
+        // 1.1, two of them read as words now, PRSPO and CRPOV)
+        _ => {
+            let syllabic_r = w[1] == 'r' && (vowel || w.ends_with(&['s', 't']));
+            !v(0) && !v(1) && !v(2) && !matches!(w[2], 'r' | 'l' | 'v' | 'j') && !syllabic_r
+        }
     }
 }
 

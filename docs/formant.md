@@ -1834,8 +1834,17 @@ language (`rules()`, the `Frontend` there).
   *npr.* *na primjer*, *km* *kilometara* before): they are read as written,
   and a word whose only syllable would be a final *r* (*dr, mr, str, npr*)
   is spelled, as no native word ends in a syllabic r after consonants alone
-  (*prst, vrt, rt* keep theirs). The colon of a web address (*https://*) is
-  silent, like the slashes.
+  (*prst, vrt, rt* keep theirs). A token of four or five capitals whose
+  first three letters are consonants is spelled (*NVDA, HDMI*) unless they
+  open a native cluster ending in a sonorant (*STRAH, SKLOP*) or the second
+  is a syllabic r with a vowel later or before a final *st* (*VRSTA, ČRKA,
+  KRKA, SRBI, PRST*; `ISSUES.md` I-42, December 2026: such words in
+  capitals had been spelled in every language, found while checking that
+  the letters do not change the stress, I-41; in the Slovenian corpus SUK
+  1.1 the shape is a word 44 times, 40 of them spelled until then, and an
+  acronym 4 times, of which *SRDF* stays spelled and *PRSPO*, *CRPOV* are
+  read as words now). The colon of
+  a web address (*https://*) is silent, like the slashes.
   The prepositions *s* and *k* are the exception: before another word they
   are words (*s njom*, *k meni*), alone they are letters. A capital *S* or
   *K* is the preposition where a capital says nothing, at the head of a
