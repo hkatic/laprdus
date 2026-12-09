@@ -32,7 +32,9 @@ stands in the clause.
         noun's nominative).
     verb_noun.txt: spelling <TAB> the verb's reading <TAB> the other reading
         <TAB> flags: "l" when the verb's reading is the l-participle, then
-        the share in percent of a genitive plural in -l when there is one.
+        the share in percent of a genitive plural in -l when there is one;
+        "m" when the other reading is mostly a masculine noun's plural
+        (naglasi).
 
     python3 tools/formant/slovenian_tables.py [tables dir]
 
@@ -185,9 +187,12 @@ def write_sorted_lines(out_dir, filename, rows):
     return len(rows)
 
 
-def verb_noun_value(verb, nominal, participle, percent):
-    """The value of a line of verb_noun.txt (readings.rs reads it)."""
-    flags = ('l' if participle else '') + (str(percent) if percent >= 0 else '')
+def verb_noun_value(verb, nominal, participle, percent, masculine=False):
+    """The value of a line of verb_noun.txt (readings.rs reads it): the
+    flags are l, the verb's reading is the l-participle, and the share of
+    the genitive plural in percent, or m, the other reading is mostly a
+    masculine noun's plural."""
+    flags = ('l' if participle else '') + (str(percent) if percent >= 0 else '') + ('m' if masculine else '')
     return '%s\t%s\t%s' % (verb, nominal, flags)
 
 

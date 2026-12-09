@@ -495,6 +495,13 @@ CORRECTIONS = {
                    'posodobita': 'posodobíta', 'posodobimo': 'posodobímo', 'posodobite': 'posodobíte',
                    'posodobijo': 'posodobíjo', 'posodobil': 'posodobíw', 'posodobila': 'posodobíla',
                    'posodobilo': 'posodobílo', 'posodobili': 'posodobíli', 'posodobile': 'posodobíle'},
+    # dvopičje and podpičje on the first part alone in every form, as the
+    # Slovenian tester asked (2026-12-09: "dvópičje, not dvopíčje"); SSKJ²
+    # and SP 2001 give two accents, dvópíčje (ọ̑ȋ) and pòdpíčje (ȍȋ), which
+    # the engine reads with the main stress on the last, and eSSKJ
+    # dvópíčje in dvopíčje but podpíčje
+    'dvopičje': {'*': 'dvópič'},
+    'podpičje': {'*': 'pòdpič'},
     # vprašati on its first syllable in every form, as a Slovenian listener
     # asked (2026-11-03): SP 2001 vprášati tudi vprašáti, vprášal -ála tudi
     # vprášala, SSKJ² "tudi vprášala"; Sloleks puts vprašála first for this
@@ -984,6 +991,8 @@ def build(forms_path, manual_min, auto_min, form_min):
     """The reading of every spelling (by its most frequent form) and the
     stems, from the Sloleks forms: (lemma count, truth, stems)."""
     genitive_plural = defaultdict(int)      # spelling -> ff of its nouns' genitive plurals
+    masculine_plural = defaultdict(int)     # ... of masculine nouns' plurals in -i (naglasi)
+    nominal_forms = defaultdict(int)        # ... of its nouns', adjectives' and adverbs' forms
     lemmas = {}         # (lemma, cat) -> dict(freq, forms{orth: [note, ff, graded, proper]})
     skipped = 0
     with open(forms_path, encoding='utf-8') as f:
@@ -1046,6 +1055,11 @@ def build(forms_path, manual_min, auto_min, form_min):
                 # A noun's genitive plural in -l (obvestíl, vozíl, sêdel)
                 if msd.startswith('So') and msd[3:5] == 'mr':
                     genitive_plural[orth] += ff
+                # A masculine noun's nominative or instrumental plural
+                # (naglási, z naglási)
+                if msd.startswith('Somm') and msd[4:5] in ('i', 'o'):
+                    masculine_plural[orth] += ff
+                nominal_forms[orth] += ff
             else:
                 word_class = ''
             form = entry['forms'].setdefault(orth, {}).setdefault(
@@ -1136,7 +1150,8 @@ def build(forms_path, manual_min, auto_min, form_min):
     # a listener's obvéstiw and obvestíl), so those are listed too.
     # spelling -> (verb's notation, other notation, participle, the share of
     # the genitive plural in percent of this spelling's uses, or -1 if the
-    # other reading is not a genitive plural)
+    # other reading is not a genitive plural, whether the other reading is
+    # mostly a masculine noun's plural: naglási beside the verb's naglasí)
     verb_noun = {}
     for orth, classes in by_class.items():
         if 'N' not in classes:
@@ -1167,7 +1182,8 @@ def build(forms_path, manual_min, auto_min, form_min):
             percent = -1
             if participle and genitive_plural[orth] >= 20:
                 percent = 100 * genitive_plural[orth] // (genitive_plural[orth] + total)
-            verb_noun[orth] = (verb, nominal, participle, percent)
+            masculine = not participle and 2 * masculine_plural[orth] > nominal_forms[orth]
+            verb_noun[orth] = (verb, nominal, participle, percent, masculine)
     names = {'weights': names_w, 'lemma': names_lemma, 'note_lemma': note_lemma, 'common': common_w,
              'adjective': adjective_w, 'unnamed': unnamed}
     return len(lemmas), truth, stems, verb_noun, names
@@ -1641,7 +1657,7 @@ def generate(forms_path, out_dir, manual_min=50, auto_min=2000, form_min=3, hand
     food = food_forms(forms_path, read_word_list(food_path)) if food_path else []
     print('food forms', len(food), file=sys.stderr)
     verb_noun_rows = []
-    for key, (verb, nominal, participle, percent) in verb_noun.items():
+    for key, (verb, nominal, participle, percent, masculine) in verb_noun.items():
         if participle and key.endswith('l'):
             # The participle's final l is [w] and the other word's [l],
             # unless the dictionaries mark [-u\u032f] for that word too
@@ -1651,7 +1667,7 @@ def generate(forms_path, out_dir, manual_min=50, auto_min=2000, form_min=3, hand
             lemma = names['note_lemma'].get((key, nominal), key)
             if nominal.endswith('l') and lemma not in marked and key not in marked:
                 nominal = nominal[:-1] + '\u0142'
-        verb_noun_rows.append((key, slovenian_tables.verb_noun_value(verb, nominal, participle, percent)))
+        verb_noun_rows.append((key, slovenian_tables.verb_noun_value(verb, nominal, participle, percent, masculine)))
 
     # The word forms of lemma_count lemmas of Sloleks 3.1 (CJVT, University
     # of Ljubljana; CLARIN.SI, http://hdl.handle.net/11356/2080; CC BY-SA

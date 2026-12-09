@@ -293,7 +293,13 @@ pub fn process(marked_text: &[char], punct: Punctuation, letter_sounds: bool, us
                     content_reading[i] = true;
                 }
             } else if let Some(readings) = readings::verb_noun_readings(&word.w) {
-                reading = match readings::context_reading(&clause, i, readings.participle, readings.noun_percent) {
+                reading = match readings::context_reading(
+                    &clause,
+                    i,
+                    readings.participle,
+                    readings.noun_percent,
+                    readings.masculine_plural,
+                ) {
                     VerbOrNoun::Verb => Some(readings.verb),
                     VerbOrNoun::Nominal => Some(readings.nominal),
                     VerbOrNoun::Lexicon => None,

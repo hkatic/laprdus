@@ -1745,3 +1745,38 @@ fn the_slovenian_l_is_the_clear_one_2026_12_02() {
     let hr = Frontend::new(Language::Croatian);
     assert!(ph_of(&hr.process(&chars("ala"), Punctuation::Period, false)).contains(&Ph::L));
 }
+
+/// The Slovenian tester's report of 2026-12-09 (ISSUES.md I-37 to I-39)
+#[test]
+fn slovenian_testers_report_of_2026_12_09() {
+    let frontend = slovenian();
+    check(
+        &frontend,
+        &[
+            // naglasí the verb inside a sentence that has no other verb, naglási
+            // the noun's plural, which needs one, and at the head of a sentence
+            ("Laprdus večino besed naglasi pravilno", "l'a:pərdus vEč'i:nO bEs'é:t naglas'i: prav'i:lnO"),
+            ("Afriški naglasi so zanimivi", "'a:friški nagl'a:si sO zanim'i:vi"),
+            ("Naglasi so zanimivi", "nagl'a:si sO zanim'i:vi"),
+            ("Naglasi besedo", "nagl'a:si bEs'é:dO"),
+            ("Ti naglasi so lepi", "t'i: nagl'a:si sO l'é:pi"),
+            // The same for the other masculine plurals of the table (SUK 1.1)
+            ("Na knjigo odgovori s knjigo", "na knj'i:gO OdgOvOr'i: s knj'i:gO"),
+            ("Vprašanja in odgovori", "upraš'a:nja in Odg'O:vOri"),
+            ("Naši gosti", "n'a:ši g'O:sti"),
+            // Not after a degree word, nor for the feminine nouns and the
+            // adjectives of the table
+            ("Bili so svetli in dokaj gosti", "bil'i: sO sv'E:tli in d'ó:kaj g'O:sti"),
+            ("Brez moči", "brEz mOč'i:"),
+            // dvópičje and pòdpičje on the first part alone, in every form (the
+            // tester: "dvópičje, not dvopíčje"; SSKJ² and SP 2001 dvópíčje,
+            // pòdpíčje), also as the names of the colon and the semicolon
+            ("Na koncu je dvopičje", "na k'O:ncu jE dv'ó:pičjE"),
+            ("Brez dvopičja", "brEz dv'ó:pičja"),
+            ("Z dvopičjem", "z dv'ó:pičjEm"),
+            ("Postavi podpičje", "pOst'a:vi p'OtpičjE"),
+            ("Pred podpičjem", "prEt p'OtpičjEm"),
+        ],
+    );
+    assert_eq!(phones(&frontend, "dvopičje"), phones(&frontend, "Dvopičje"));
+}

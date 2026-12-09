@@ -11,18 +11,6 @@ Testers are named by role only.
 
 ## Open
 
-### I-37 Slovenian: naglasi inside a sentence was the noun
-
-- **Where:** Slovenian
-- **Reported:** the Slovenian tester, 2026-12-09: "Laprdus večino besed naglasi pravilno": naglasi should be stressed on the i, it is on the a. At the head of a sentence, and as the noun (Afriški naglasi so zanimivi), on the a.
-- **Was:** naglási in "Laprdus večino besed naglasi pravilno". The third person in -i of a verb whose noun is spelled the same is the verb only after a subject pronoun (on, ona, kdo …) or a how-adverb before it.
-
-### I-38 Slovenian: dvopičje and podpičje stressed on the second part
-
-- **Where:** Slovenian; also the names of the colon and the semicolon
-- **Reported:** the Slovenian tester, 2026-12-09: "the stress goes to the i, the second part gets it; it should be on the o: dvópičje, not dvopíčje"
-- **Was:** dvopíčje, podpíčje. Sloleks and OptiLEX give both words two accents (dvópíčje, pòdpíčje), and the engine takes the last as the main stress.
-
 ### I-40 Slovenian: words Sloleks's hand-checked part lacks, and homographs
 
 - **Where:** Slovenian
@@ -38,13 +26,31 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-37 Slovenian: naglasi inside a sentence was the noun
+
+- **Where:** Slovenian
+- **Reported:** the Slovenian tester, 2026-12-09: "Laprdus večino besed naglasi pravilno": naglasi should be stressed on the i, it is on the a. At the head of a sentence, and as the noun (Afriški naglasi so zanimivi), on the a.
+- **Was:** naglási in "Laprdus večino besed naglasi pravilno". The third person in -i of a verb whose noun is spelled the same is the verb only after a subject pronoun (on, ona, kdo …) or a how-adverb before it.
+- **Now:** a masculine noun's plural (naglási, odgôvori, gôsti) needs a verb in its clause, so where the clause has no other verb the spelling is the verb (naglasí), unless the word before agrees with the noun, is a conjunction or a degree word; the head of a clause stays the noun. Only the 139 spellings Sloleks's tags mark as mostly a masculine plural (`m` in `tables/verb_noun.txt`): the rule over all 315 spellings in -i lost 7 tokens on SUK. SUK 1.1: 2,352 → 2,358 of 2,680; 8 tokens moved, 7 to the tagged verb, 1 away (a list in brackets). Test: `slovenian_testers_report_of_2026_12_09`.
+- **Fixed in:** this commit
+- **To confirm:** the Slovenian tester
+
+### I-38 Slovenian: dvopičje and podpičje stressed on the second part
+
+- **Where:** Slovenian; also the names of the colon and the semicolon
+- **Reported:** the Slovenian tester, 2026-12-09: "the stress goes to the i, the second part gets it; it should be on the o: dvópičje, not dvopíčje"
+- **Was:** dvopíčje, podpíčje. Sloleks and OptiLEX give both words two accents (dvópíčje, pòdpíčje), and the engine takes the last as the main stress.
+- **Now:** dvópičje and pòdpičje, one accent on the first part in every form, as the tester wrote it, also as the names of the colon and the semicolon (`CORRECTIONS` of `slovenian_words.py`; only the two stems of `tables/stems.txt` changed). SSKJ² and SP 2001 give two accents (dvópíčje, pòdpíčje); eSSKJ dvópíčje in dvopíčje, but podpíčje alone, from which the tester departs. The 11,408 other entries with two accents are unchanged: a question for the tester.
+- **Fixed in:** this commit
+- **To confirm:** the Slovenian tester
+
 ### I-39 Slovenian: the r of a syllabic r is hardly heard
 
 - **Where:** Slovenian, every formant voice
 - **Reported:** the Slovenian tester, 2026-12-09: "nova vrsta", although written right, is heard as "nova vsta"; the r is blurred.
 - **Found:** the front end gives [ʋə̀rsta], as the dictionaries have it. The builder renders the r of the schwa and r as one tongue contact of 18 ms with nothing after it, so before the s almost no r is left.
 - **Now:** after the contact, a release vocoid of 30 ms (before the rate) about 5 dB under the schwa, as Apple's Slovenian voice has before the next consonant (20-40 ms, 6-7 dB under, in vrsta, vrt, prst, črka, smrt, vrstica). Only Slovenian: Croatian, Serbian and Bosnian have their second schwa there and are sample for sample what they were. The phoneme recognizer hears an r in 62 of 240 trials of 20 such words (16 before; Zvonko's Croatian syllabic r 59). Test: `the_slovenian_syllabic_r_is_released_before_a_consonant` in `tests/formant.rs`.
-- **Fixed in:** this commit
+- **Fixed in:** 56ada59
 - **To confirm:** the Slovenian tester
 
 ### I-36 Names stressed differently in small letters (Croatian, Serbian, Bosnian)

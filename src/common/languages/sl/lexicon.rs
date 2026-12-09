@@ -111,9 +111,12 @@ const HAND_ENTRIES: &[&str] = &[
     // of names had read Hrvoje as the oblique case of a name in -oj, Hrvóje,
     // Cigója, and Katić on its last syllable). The forms of the Slovenian
     // declension of a masculine name, Hrvoje also as Jože, Jožeta, and the
-    // possessive adjectives; the stem for anything else
+    // possessive adjectives; the stem for anything else. Hrvoj too, a name
+    // of its own in Sloleks (Hrvòj, accented by its network), which the stem
+    // has read so since that day: as a whole form, so that the generator,
+    // which lists every form a stem misreads, does not bring hrvòj back
     "hŕvoj*",
-    "hŕvoj|e|a|u|em|i|ih|ema|eta|etu|etom|eti|etih|etoma|ev|eva|evo|evi|eve|evega|evemu|evem|evih|evim|evimi|evima",
+    "hŕvoj||e|a|u|em|i|ih|ema|eta|etu|etom|eti|etih|etoma|ev|eva|evo|evi|eve|evega|evemu|evem|evih|evim|evimi|evima",
     "hŕvojetov||a|o|i|e|ega|emu|em|ih|im|imi|ima",
     "kátić||a|u|em|i|e|ev|ih|ema|eva|evo|evi|eve|evega|evemu|evem|evih|evim|evimi|evima",
     "žívjo", "zarádi", "médtem", "anglésk*", "laprdus=láprdus*",

@@ -5524,6 +5524,61 @@ SSKJ², SP and the Collocations Dictionary of Modern Slovene at CJVT (Kolokacije
   Slovenian date rows of `src/common/text/numbers/tests.rs`, and the listener's
   sentences as audio in `tests/formant.rs` (`READINGS`, `NUMERALS`).
 
+**The Slovenian tester's report of 9 December 2026** (`ISSUES.md` I-37 to
+I-39; the syllabic r is under "Syllabic r" above).
+
+- *naglasi* (I-37): "Laprdus večino besed naglasi pravilno" had the noun's
+  *naglási*; the tester wants the verb *naglasí* inside a sentence and
+  *naglási* at its head and as the noun (*Afriški naglasi so zanimivi*). The
+  third person in *-i* of `context_reading()` was the verb only after a
+  subject pronoun or a how-adverb before it. A masculine noun's plural
+  (*naglási, odgôvori, gôsti*) needs a verb in its clause, so in a clause
+  with no other verb (no form of *biti* but the reflexive *si*, nothing of
+  `FINITE_VERBS`) the spelling is now the verb, unless the word before it
+  agrees with the noun (*ti, te, vsi* ...), is a conjunction (*Vprašanja in
+  odgovori*) or a degree word (*dokaj gosti*, the adjective). The head of a
+  clause is left to the lexicon (the noun; the imperative *naglási* is spelled
+  and stressed the same). Only the spellings whose other reading is mostly a
+  masculine noun's nominative or instrumental plural: the generator marks
+  them `m` in `tables/verb_noun.txt` from Sloleks's tags (`Somm` with case
+  `i` or `o`), 139 of the 315 non-participle spellings in *-i*. The rule over
+  all of them lost 7 tokens on SUK: a feminine genitive (*brez moči*) or an
+  adjective (*so ravni, svetli*) needs no verb of its own. SUK 1.1, every
+  sentence with one of the 315 spellings: 2,352 → 2,358 of 2,680 right; 8
+  tokens moved, all read: *naslovi, gosti* (twice), *odgovori* (twice),
+  *spoji, dopusti* to the tagged verb, and *Bojan Stopar (bobni)* away from
+  the noun, a list in brackets that reads like a verb without them.
+  GaMS (asked as in November) took *naglasi* in the tester's sentence for a
+  noun, though the clause then has no verb, and in *Afriški naglasi so
+  zanimivi* for the noun too; *odgovori* of the Zlobec sentence for the verb,
+  stressed on its first syllable (SSKJ² *odgovoríti -ím*: the last), and
+  *dokaj gosti* for the adjective. It decided nothing.
+- *dvopičje* and *podpičje* (I-38): "the stress goes to the i, the second part
+  gets it; it should be on the o: dvópičje, not dvopíčje". SSKJ² and SP 2001
+  give both words two accents, *dvópíčje* (ọ̑ȋ) and *pòdpíčje* (ȍȋ), which
+  the engine reads with the main stress on the last, as it does every
+  compound of two accents (*nàjlépši*); eSSKJ has *dvópíčje in dvopíčje* and
+  *podpíčje* alone. The tester's spelling has one accent, on the first part,
+  and is followed: `CORRECTIONS` in `slovenian_words.py`, *dvópič-* and
+  *pòdpič-* in every form (*dv'ó:pičjE, p'OtpičjE*); only the two stems of
+  `tables/stems.txt` changed. The names of the colon and the semicolon are
+  the same words. For *podpičje* this departs from eSSKJ, which puts its one
+  accent on the *i*. The lexicon has 11,408 entries with two accents more
+  (*nè-, nàd-, pòd-, sò-, sámo-, prèd-, próti-, dvó-, trí-, prá-* ...); they
+  are unchanged; whether they should go the same way is a question for the
+  tester.
+
+  An old/new run of `golden.py` for the two: 640 of 45,700 renderings differ,
+  all Slovenian, each with a colon or a semicolon read by its name (the
+  corpus has many: the notation's length marks, *25:00*, *A1:B5*) or one of
+  the 139 spellings. The tables regenerate byte for byte from Sloleks 3.1
+  (checked on this round: 14 of 15 did, and `forms.txt` lacked one form,
+  *hrvòj*, which Sloleks has as a name of its own and the generator listed
+  because the hand stem *hŕvoj\** reads it otherwise; *hŕvoj* is a whole hand
+  form now, which reads as before). Tests:
+  `slovenian_testers_report_of_2026_12_09` in
+  `src/common/languages/sl/tests.rs`.
+
 Clitics (Toporišič: the monosyllabic prepositions and conjunctions, *ne*,
 *naj*, the forms of *biti* and the future auxiliary, *bi*, the short
 pronouns) lose their stress and length; *ti* and *mi* at the head or the end

@@ -281,18 +281,23 @@ pub struct VerbNounReadings {
     pub participle: bool,
     /// The share of a genitive plural in -l, in percent of Gigafida.
     pub noun_percent: Option<u8>,
+    /// The other reading is mostly a masculine noun's plural in -i
+    /// (naglási beside the verb's naglasí).
+    pub masculine_plural: bool,
 }
 
 /// The two readings of a verb/noun spelling; `None` for any other spelling.
 pub fn verb_noun_readings(w: &[char]) -> Option<VerbNounReadings> {
     let mut fields = table::lookup(VERB_NOUN, &key(w))?.split('\t');
     let (verb, nominal, flags) = (fields.next()?, fields.next()?, fields.next()?);
-    let percent = flags.strip_prefix('l').unwrap_or(flags);
+    let masculine_plural = flags.ends_with('m');
+    let percent = flags.strip_prefix('l').unwrap_or(flags).trim_end_matches('m');
     Some(VerbNounReadings {
         verb: chars(verb),
         nominal: chars(nominal),
         participle: flags.starts_with('l'),
         noun_percent: percent.parse().ok(),
+        masculine_plural,
     })
 }
 
@@ -497,7 +502,13 @@ fn participle_or_genitive(clause: &Clause, i: usize, noun_percent: u8) -> VerbOr
 /// that is a participle and a noun's genitive plural (`noun_percent`:
 /// obvéstil, obvestíl) is told by its auxiliary. Of the clause only the
 /// words, `before_complement` and `exclamation` are looked at.
-pub fn context_reading(clause: &Clause, i: usize, participle: bool, noun_percent: Option<u8>) -> VerbOrNoun {
+pub fn context_reading(
+    clause: &Clause,
+    i: usize,
+    participle: bool,
+    noun_percent: Option<u8>,
+    masculine_plural: bool,
+) -> VerbOrNoun {
     const BITI: &[&str] = &[
         "sem", "si", "je", "sva", "sta", "smo", "ste", "so", "nisem", "nisi", "ni", "nisva", "nista", "nismo", "niste",
         "niso", "bi", "bom", "boš", "bo", "bova", "bosta", "bomo", "boste", "bodo", "bil", "bila", "bilo", "bili",
@@ -694,6 +705,32 @@ pub fn context_reading(clause: &Clause, i: usize, participle: bool, noun_percent
         ];
         let plural = words.iter().any(|x| is_one_of(x, PLURAL));
         if !plural && (is_one_of(prev, HOW) || words[..i].iter().any(|x| is_one_of(x, SUBJECTS))) {
+            return VerbOrNoun::Verb;
+        }
+        // Laprdus večino besed naglasi pravilno (a listener's report of
+        // 2026-12-09): a masculine noun's plural (naglási, odgôvori, gôsti)
+        // needs a verb in its clause (Afriški naglasi so zanimivi), so where
+        // the clause has no other, the spelling is the verb. Not after a word
+        // that agrees with the noun (ti naglasi), a conjunction (Vprašanja in
+        // odgovori) or a degree word, which comes before the adjective
+        // (dokaj gosti); si is the reflexive here (si ga deli). Not for the
+        // feminine nouns and the adjectives of the table: a genitive (brez
+        // moči) or an adjective (so ravni, svetli) needs no verb of its own.
+        // SUK 1.1: 2,352 to 2,358 of 2,680 tokens of the 315 spellings in -i
+        const AGREEING: &[&str] = &["ti", "te", "ta", "tile", "tele", "oba", "obe", "vsi", "vse"];
+        const JOINING: &[&str] = &["in", "ter", "ali", "pa", "oziroma", "ne", "niti"];
+        const DEGREE: &[&str] =
+            &["zelo", "dokaj", "precej", "nekoliko", "izredno", "povsem", "popolnoma", "skrajno", "silno"];
+        let another_verb = words
+            .iter()
+            .enumerate()
+            .any(|(j, x)| j != i && ((is_one_of(x, BITI) && !eq(x, "si")) || is_finite_verb(x)));
+        if masculine_plural
+            && !another_verb
+            && !is_one_of(prev, AGREEING)
+            && !is_one_of(prev, JOINING)
+            && !is_one_of(prev, DEGREE)
+        {
             return VerbOrNoun::Verb;
         }
         // Einhard trdi, da ...: a verb of saying or thinking before its

@@ -713,7 +713,7 @@ dvojémk#ójezíč,nik-ost#ojíc'n'šk#ójk&moč&nic(k)ov'onóg(st&č(ic
 dvójčkov%kalíčnic#okanál#ókáp)nic&ilométrsk&ís&lík*n#oklópnik#ókolés+nik'mponênt&ótnik&rák#okrátnik
 dvókríl*nik'óž&ŕp&ultúrnost%lastník,šk.t&ét)nic+k&ítrsk(č#olíčnež*ic#ólíčnost
 dvolóm#óm&éseč,nik)t&etráš-ev&étrsk&i'nút#omljív*k*ost#ómotór+nik%nadstróp
-dvónaménsk#onivójsk#ónóg(ž*k*nik%odstót%ós%pasôv+nic&íč&lást#opodróč#ópól&oménsk-ost
+dvónaménsk#onivójsk#ónóg(ž*k*nik%odstót%ós%pasôv+nic&ič&lást#opodróč#ópól&oménsk-ost
 dvópotéznik&redmét-nost&ŕst%r#oràk#órakov&ám#orán(ic(sk(čič#órazréd,nic-ost(séž
 dvórazséžnost&éd#orépk#óréz)nost(čj&i#oríšč%ján)k)ov#órjenj#orljív*ost#órnik)ov
 dvórôgeljnik(č&óž&sk&š(ak*ov#oržák#óséd)ež,nic.k&klopč&léd&mér*nost
@@ -2936,7 +2936,7 @@ podóbnikov$obnják$óbnost$obopís"òdobráz"odobríka"òdoddél"odódrj"òdods
 podôlgast$olgovátost&níc$ólsk$ôlž$omáčen,j*i&ačít"òdomréž"odónavsk&r$oráva*nj&ín%sébnost
 pòdosvetlít"odozoré$óč(nik$očnják%živét,ost'ívlja-nj"òdpalúb"odpázduh%éc%epélnik%étnik%ečán+ov
 podpéšk%íh(a(n%ihovál,k+nj%íkča+nje'ra%irajóč'ál*k%íran*j*k
-podpís(an(nic*k+ov%isovál,k+nj"òdpíč"odplanín&át)ar)i&ê&éčj&ú
+podpís(an(nic*k+ov%isovál,k+nj"òdpič"odplanín&át)ar)i&ê&éčj&ú
 podplúdb(tb%ódj%odróč"òdpogláv'lkôvnic.k/ov'ménk"odpór(nic*k*štv"òdporóčnic.k'stáj
 pòdpostávk'vêljnik(préč.nost(ršínsk"odpošténjak"òdpredsédnic/k0ov*ednikovánj*édnišk"odprêsk"òdpritísk)líč.j'oblém
 pòdprográm(jékt"odpŕs(j(nic'tj(ost"òdprvák+inj+ov%rahljálnik"odrást)j'vj(k)in

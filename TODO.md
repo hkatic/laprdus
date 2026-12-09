@@ -20,9 +20,9 @@ In order:
 
 1. [x] Croatian: započeto, otključan, zaključan, heroj, zec, zečevi (I-35): 5ad51d7
 2. [x] Names in any case: Croatian, Serbian, Bosnian (I-36): 06d640f
-3. [ ] Slovenian: naglasi (I-37)
-4. [ ] Slovenian: dvopičje, podpičje (I-38)
-5. [x] Slovenian: the syllabic r (I-39): this commit
+3. [x] Slovenian: naglasi (I-37): this commit
+4. [x] Slovenian: dvopičje, podpičje (I-38): this commit
+5. [x] Slovenian: the syllabic r (I-39): 56ada59
 6. [ ] Slovenian: OptiLEX and the rest of Sloleks; the homographs (I-40). Sources compared on Fran before one wins; Sloleks's hand-checked entries are never overridden wholesale
 7. [ ] Names in any case: Slovenian (I-41), after 6
 8. [ ] The general notes again (I-4 to I-8): šok, HSignal, MP3; on the S22, what TalkBack sends for Backspace and Delete
