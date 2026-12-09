@@ -18,8 +18,15 @@ a schwa and which l is [w].
 
 Usage (the tables in the repository are made with these values):
     python3 tools/formant/slovenian_words.py extract SLOLEKS_DIR forms.tsv 0
-    python3 tools/formant/slovenian_words.py generate forms.tsv \\
+    python3 tools/formant/slovenian_optilex.py extract OPTILEX.pdf optilex.tsv
+    python3 tools/formant/slovenian_optilex.py merge optilex.tsv forms.tsv merged.tsv
+    python3 tools/formant/slovenian_words.py generate merged.tsv \\
         --manual-min 0 --auto-min 100 --form-min 1 [--names-report FILE]
+
+The merge puts the stress of OptiLEX (Slovar izgovarjav OptiLEX, ZRC SAZU
+2022, DOI 10.3986/9789610506720, CC BY-SA 4.0) into the network-accented
+forms of the extract and marks them OPTILEX, which generate takes like the
+hand-accented ones (see merge() of slovenian_optilex.py).
 
 `extract` streams the XML once into a TSV of word forms (13 GB of XML,
 about four minutes; the last argument is the lowest lemma frequency kept);
@@ -905,12 +912,15 @@ def l_suffix(stem_note, ending):
     """stress_derived_l_suffix() of sl/phonemize.rs: a stem ending in
     a vowel before -lc, -lk, -ln, -ls, -lt (bralec, napajalnik) carries the
     stress on that vowel, long (and close), wherever its own was; before
-    -lišč on the i (gledalíšče). Returns the stem's notation and the
-    ending's (None: by the rules)."""
-    if len(ending) < 2 or ending[0] != 'l':
-        return stem_note, None
+    -lišč on the i (gledalíšče), also after a stem that ends in the l
+    (mirovál + išče). Returns the stem's notation and the ending's (None:
+    by the rules)."""
     spans = letter_spans(unicodedata.normalize('NFC', stem_note))
     plain = [PLAIN_OF.get(sp[0], sp[0]) + sp[1:].replace(GRAVE, '') for sp in spans]
+    if ending.startswith('išč') and len(plain) >= 2 and plain[-1] == 'l' and plain[-2] in LONG_CLOSE:
+        return ''.join(plain), 'í' + ending[1:]
+    if len(ending) < 2 or ending[0] != 'l':
+        return stem_note, None
     if not plain or plain[-1] not in LONG_CLOSE:
         return stem_note, None
     if ending.startswith('lišč'):
@@ -1011,7 +1021,9 @@ def build(forms_path, manual_min, auto_min, form_min):
             # Krístina "Krista's", beside the name Kristína)
             if lemma[:1].islower() and 'type=proper' not in _feats:
                 written_small[orth.lower()] += ff
-            if status == 'MANUAL':
+            # A form whose stress OptiLEX gives or confirms (OPTILEX, written
+            # by slovenian_optilex.py merge) is taken like a hand-accented one
+            if status in ('MANUAL', 'OPTILEX'):
                 if freq < manual_min:
                     continue
             elif freq < auto_min:

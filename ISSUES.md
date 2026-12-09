@@ -11,20 +11,25 @@ Testers are named by role only.
 
 ## Open
 
+None.
+
+## Fixed, waiting for confirmation
+
 ### I-40 Slovenian: words Sloleks's hand-checked part lacks, and homographs
 
 - **Where:** Slovenian
 - **Reported:** the Slovenian tester, 2026-12-09: "Look at what Laprdus left out of Sloleks, the homographs as well as the ordinary words with their accents. Fill what Sloleks lacks from OptiLEX. Decide the accents of what is missing, and the conditions of each reading, on strong sources."
 - **Found:** the tables hold every hand-accented Sloleks lemma and those of the neural network's of frequency 100 or more; the rest is read by rules. OptiLEX (Slovar izgovarjav OptiLEX, ZRC SAZU 2022, CC BY-SA 4.0) has the 698,357 forms of the headwords of SSKJ² with their pronunciation.
-
-## Fixed, waiting for confirmation
+- **Now:** the network-accented forms of the 4,714 Sloleks lemmas OptiLEX covers (their citation form and 4 of 5 forms) take OptiLEX's stress: the place and the quality and length of the stressed vowel, every other sound staying Sloleks's (OptiLEX reduces an unstressed e to a schwa where SSKJ² does not). Before that, 120 of the 3,100 spellings where the two disagree were looked up on Fran, with the rule set first: 105 sided with OptiLEX, 2 with the network, 10 with both, 3 were not there (`tools/formant/slovenian_optilex_checks.tsv`); OptiLEX agrees with the hand-accented forms on the place of the stress in 97.95 % of them, which stay first. `tools/formant/slovenian_optilex.py` reads the PDF and merges; the tables regenerate byte for byte from the PDF and Sloleks. forms 95,128 → 96,218, stems 79,671 → 81,278. SUK 1.1, every sentence without numbers: 21 tokens moved, each to the dictionaries' reading where Fran has the word (algébrski, nikógaršnji, évribor, ávtoodpádov ...); the hand-accented measure 408,826 → 408,827 of 412,131. mirovališče, which a new stem had taken off -íšče, keeps it by the rule of -lišče, extended to a stem ending in its l. Croatian, Serbian and Bosnian render as before. The homographs: 3,421 spellings stressed in two places, 1,606 read by context; the commonest 100 of the others (model, zlato, sedel, voda, nalog, sveta, srca ...) are a question for the tester, as is the final l of a genitive plural (del, pravil: [u̯] in OptiLEX, [l] here and in Sloleks; neither SSKJ² nor SP says).
+- **Fixed in:** this commit
+- **To confirm:** the Slovenian tester
 
 ### I-42 Words in capitals with a syllabic r spelled letter by letter
 
 - **Where:** Croatian, Serbian, Bosnian, Slovenian
 - **Found:** while checking I-41, 2026-12-09: VRSTA, ČRKA, PRST, SRBI, KRKA, TRST in capitals were spelled letter by letter ("ve er es te a"), in every language; the same words in small letters, and SMRT, TRG, VRT in capitals, were read as words. The rule for four or five capitals (NVDA, HDMI: three consonants that cannot open a word) took a syllabic r after the first letter for such a cluster. Under the maintainer's rule that the letters must not change the reading (I-36, I-41).
 - **Now:** a syllabic r after the first letter, with a vowel later or before a final st, keeps the word (`needs_spelling()` in `src/common/text/frontend/tokenizer.rs`). SUK 1.1, every token of this shape in capitals (48): 44 words, of which the 40 that were spelled are read now as in small letters (KRKA, KRŠKO, VRSTO, ŽRTEV, VRHU; PRVA, PRVE, PRVI were words already), and 4 acronyms, of which SRDF stays spelled and PRSPO, CRPOV are read as words. The golden corpus has no such word: all four languages render as before. Test: `a_syllabic_r_in_capitals_is_no_acronym` in `src/common/text/frontend/tests.rs`.
-- **Fixed in:** this commit
+- **Fixed in:** 8611710
 - **To confirm:** the Slovenian tester
 
 ### I-41 Slovenian: names stressed differently in small letters
@@ -33,7 +38,7 @@ Testers are named by role only.
 - **Reported:** the Slovenian tester, 2026-12-08: Kristina is stressed right only with a capital letter, wrong in small letters; everything must be stressed the same whatever the letters (I-36 for the other languages).
 - **Was:** "kristina", "KRISTINA" and "videl sem kristino" on the first syllable (the lexicon's krístina, the possessive "Krista's"), Kristina inside a sentence on the second.
 - **Now:** a spelling of the tables of names that no common word has is the name in small letters and in capitals too, at the head of a clause as well: kristína, KRISTINA, v bohínju (the maintainer's rule of 2026-12-08). A name spelled like a common word keeps the common word in small letters (v murski soboti sobóti, pero, roman, vera, samo). The generated `tables/name_only.txt`: 1,732 of the 2,471 spellings, those no form of a Sloleks lemma written small has (form frequency above 0), nor OptiLEX (641, kept in `tools/formant/slovenian_names_common.tsv`), nor the hand entries; cafe, des and kat left out after SUK. SUK 1.1, the 817 sentences with such a spelling as written, small and in capitals: every word that moved is a proper noun. The golden corpus is unchanged in all four languages. Test: `slovenian_names_in_any_letters_2026_12_09`.
-- **Fixed in:** this commit
+- **Fixed in:** 7db7b06
 - **To confirm:** the Slovenian tester
 
 ### I-37 Slovenian: naglasi inside a sentence was the noun
@@ -297,7 +302,7 @@ Testers are named by role only.
 - **Wanted:** the deleted character spoken as when spelling or typing on the keyboard (spelling mode, spelling speed, the user's spelling entries)
 - **Notes:** TalkBack's templates (`template_text_removed`) are "Tekst %1$s izbrisan" (hr; the phone says "Tekst %1$s je izbrisan"), "Текст %1$s је избрисан" / "Tekst %1$s je izbrisan" (sr), "%1$s je izbrisan" (bs) and "Besedilo %1$s je izbrisano" (sl). A deleted symbol arrives as its name.
 - **Now:** the engine recognizes these messages (one character between the template's words) and spells the character as when spelling or typing; the words around it are read as text. A deleted word stays text.
-- **2026-12-09:** the TalkBack on the S22 is Samsung's (16.0.01.0). The strings of its APK, read from the phone: `template_text_removed` as Google's above (hr "Tekst %1$s izbrisan", without je; "Tekst w je izbrisan" is the Serbian Latin wording), and a template of its own, `read_out_deleted`: "Izbrisano: %s" (hr, sr Latin, bs), "Избрисано: %s" (sr), "Besedilo »%s« je izbrisano" (sl), which the engine now recognizes too (this commit; the colon is required, so "Izbrisano m" stays text with a lone letter). Still open: which of the two TalkBack sends for Backspace and for Delete, logged on the phone, which was locked.
+- **2026-12-09:** the TalkBack on the S22 is Samsung's (16.0.01.0). The strings of its APK, read from the phone: `template_text_removed` as Google's above (hr "Tekst %1$s izbrisan", without je; "Tekst w je izbrisan" is the Serbian Latin wording), and a template of its own, `read_out_deleted`: "Izbrisano: %s" (hr, sr Latin, bs), "Избрисано: %s" (sr), "Besedilo »%s« je izbrisano" (sl), which the engine now recognizes too (6cffbf6; the colon is required, so "Izbrisano m" stays text with a lone letter). Still open: which of the two TalkBack sends for Backspace and for Delete, logged on the phone, which was locked.
 - **Fixed in:** e63237e
 - **To confirm:** on the phone, what TalkBack really sends (the debug build's `SpeechRequestLog`), then the maintainer by ear
 

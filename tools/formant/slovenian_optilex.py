@@ -12,6 +12,22 @@ page; a form with two readings has two transcriptions, separated by a comma.
     python3 tools/formant/slovenian_optilex.py extract OPTILEX.pdf OUT.tsv [--sloleks FORMS.tsv]
     python3 tools/formant/slovenian_optilex.py compare OUT.tsv FORMS.tsv [DISAGREE.tsv]
     python3 tools/formant/slovenian_optilex.py names-common OUT.tsv
+    python3 tools/formant/slovenian_optilex.py merge OUT.tsv FORMS.tsv MERGED.tsv [LOG.tsv]
+    python3 tools/formant/slovenian_optilex.py homographs MERGED.tsv OUT.tsv REPORT.tsv [EXE]
+
+`homographs` lists the spellings that the hand-accented forms of Sloleks and
+OptiLEX stress in more than one place (zíma and zimá, gôri and gorí), with
+the Gigafida frequency of each reading, whether the front end reads the
+spelling by its context (a table of verb/noun or imperative readings, or a
+word the Rust rules of src/common/languages/sl name), and where the engine
+stresses it alone (EXE: examples/slovenian_stress); ranked by the frequency
+of the readings other than the commonest, which a spelling always read one
+way gets wrong.
+
+`merge` writes the extract of Sloleks (slovenian_words.py extract) with the
+stress of OptiLEX in its network-accented (AUTOMATIC) common forms, which
+slovenian_words.py generate then reads like the forms of Sloleks; see
+merge() below.
 
 `names-common` writes tools/formant/slovenian_names_common.tsv: the
 spellings of the tables of names (names.txt, names_inside.txt of
@@ -351,6 +367,229 @@ def compare(optilex_path, forms_path, disagree_path=None):
         out.close()
 
 
+def ipa_positions(ipa):
+    """simplify_ipa() of slovenian_words.py, with the place in `ipa` of every
+    symbol of the reduced string: (reduced, positions), or None."""
+    import slovenian_words as sw
+    out, where = [], []
+    i = 0
+    while i < len(ipa):
+        ch = ipa[i]
+        if ch in 'ˈː' or ch in sw.RELEASE or ch in '.ˌ':
+            i += 1
+            continue
+        if ch == '\u032f':
+            if out and out[-1] == 'u':
+                out[-1] = 'W'
+            i += 1
+            continue
+        if ch in sw.IPA_MAP:
+            sym = sw.IPA_MAP[ch]
+        elif ch in 'ptkbdɡgszʃʒfxɣʦʣʧʤcʒhɕʑ':
+            sym = 'C'
+        else:
+            return None
+        out.append(sym)
+        where.append(i)
+        i += 1
+    return ''.join(out), where
+
+
+def letter_of(al, index):
+    """The letter whose production in an alignment holds reduced symbol
+    `index`, and the symbol's offset in that production."""
+    p = 0
+    for letter, prod in enumerate(al):
+        if p <= index < p + len(prod):
+            return letter, index - p
+        p += len(prod)
+    return None, None
+
+
+QUALITY_IPA = {'a': 'a', 'i': 'i', 'u': 'u', 'E': 'ɛ', 'e': 'e', 'O': 'ɔ', 'o': 'o', '@': 'ə'}
+
+
+def optilex_accents(orth, mrpa):
+    """The accents of one transcription of OptiLEX: [(letter, vowel, long)]
+    in the order of the word, or None when it cannot be aligned with the
+    spelling. The vowel is a symbol of the reduced string (a e E ... @)."""
+    import slovenian_words as sw
+    marks = [k for k, c in enumerate(mrpa) if c == '"']
+    if not 1 <= len(marks) <= 2:
+        return None
+    accents = []
+    for k in marks:
+        one = mrpa.replace('"', '')
+        one = one[:k - sum(1 for m in marks if m < k)] + '"' + one[k - sum(1 for m in marks if m < k):]
+        simp = sw.simplify_ipa(mrpa_to_ipa(one))
+        if simp is None or simp[1] < 0:
+            return None
+        reduced, stress, longs = simp
+        al = sw.align(orth, reduced)
+        if al is None:
+            return None
+        letter, _ = letter_of(al, stress)
+        if letter is None:
+            return None
+        accents.append((letter, reduced[stress], stress in longs))
+    return accents
+
+
+def accented_spelling(orth, accents):
+    """The spelling with the dictionaries' accents (Sloleks's column of
+    accentuations): acute long (close e, o), circumflex long open e, o, grave
+    short, ŕ a stressed syllabic r; None for an accent no letter can carry."""
+    out = list(orth)
+    for letter, vowel, long in accents:
+        ch = orth[letter]
+        if ch == 'r':
+            out[letter] = 'ŕ'
+        elif ch in 'aiu':
+            out[letter] = ({'a': 'á', 'i': 'í', 'u': 'ú'} if long else {'a': 'à', 'i': 'ì', 'u': 'ù'})[ch]
+        elif ch in 'eo':
+            if not long or vowel == '@':
+                out[letter] = {'e': 'è', 'o': 'ò'}[ch]
+            elif vowel in 'eo':
+                out[letter] = {'e': 'é', 'o': 'ó'}[ch]
+            else:
+                out[letter] = {'e': 'ê', 'o': 'ô'}[ch]
+        else:
+            return None
+    return ''.join(out)
+
+
+def restressed_ipa(orth, ipa, accents):
+    """Sloleks's transcription `ipa` of `orth` with its stress and length
+    marks moved to the accents of OptiLEX, and the quality of each stressed
+    vowel OptiLEX's; every other sound stays Sloleks's (the schwas and the
+    [w], which OptiLEX writes otherwise: it reduces an unstressed e to a
+    schwa where SSKJ² and the hand-accented Sloleks keep [ɛ], mórjəm, svétəm).
+    None when the transcription cannot be aligned with the spelling."""
+    import slovenian_words as sw
+    plain = ipa.replace('ˈ', '').replace('ː', '')
+    found = ipa_positions(plain)
+    if found is None:
+        return None
+    reduced, where = found
+    al = sw.align(orth, reduced)
+    if al is None:
+        return None
+    starts = []
+    p = 0
+    for prod in al:
+        starts.append(p)
+        p += len(prod)
+    chars = list(plain)
+    inserts = {}
+    for letter, vowel, long in accents:
+        prod = al[letter]
+        offsets = [k for k, sym in enumerate(prod) if sym in VOWELS]
+        if not offsets:
+            # OptiLEX's vowel where Sloleks has none (a syllabic r it
+            # writes without its schwa): the reading cannot be carried over
+            return None
+        index = starts[letter] + offsets[0]
+        at = where[index]
+        if orth[letter] != 'r':
+            chars[at] = QUALITY_IPA[vowel]
+        inserts[at] = long
+    out = []
+    for k, ch in enumerate(chars):
+        if k in inserts:
+            out.append('ˈ')
+        out.append(ch)
+        if inserts.get(k):
+            out.append('ː')
+    return ''.join(out)
+
+
+def merge(optilex_path, forms_path, out_path, log_path=None):
+    """The extract of Sloleks with the stress of OptiLEX in its
+    network-accented (AUTOMATIC) common forms. Fran sided with OptiLEX
+    against the network in 105 of 120 disagreements and with the network in
+    2 (slovenian_optilex_checks.tsv), and OptiLEX agrees with the hand-
+    accented (MANUAL) forms on the place of the stress in 97.95 % of them,
+    so the order is MANUAL, OptiLEX, AUTOMATIC. Only lemmas whose citation
+    form and four of five forms OptiLEX lists are touched (a spelling of
+    another word is not taken for a form of this one); of their forms
+    OptiLEX lists:
+      - where one of its readings stresses the vowel the network stresses,
+        the form keeps Sloleks's reading and its status becomes OPTILEX, so
+        that slovenian_words.py takes it whatever the lemma's frequency
+        (until now only network lemmas of frequency 100 or more);
+      - where its readings stress one other vowel, the form takes that
+        stress, with the quality and length of the stressed vowel, and keeps
+        every other sound of Sloleks's transcription (restressed_ipa());
+      - where they stress more than one other vowel (the readings of two
+        words, which OptiLEX does not tell apart), the form stays AUTOMATIC,
+        and the log lists it.
+    The hand-accented forms, the names and the lemmas OptiLEX does not cover
+    are written as they are."""
+    import os
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    optilex = {}
+    with open(optilex_path, encoding='utf-8') as f:
+        for line in f:
+            form, *readings = line.rstrip('\n').split('\t')
+            readings = [r for r in readings if ' ' not in r]
+            if readings and form.islower():
+                optilex[form] = readings
+    rows = []
+    lemma_forms = collections.defaultdict(set)
+    with open(forms_path, encoding='utf-8') as f:
+        for line in f:
+            parts = line.rstrip('\n').split('\t')
+            rows.append(parts)
+            if len(parts) >= 10 and parts[2] == 'AUTOMATIC' and 'type=proper' not in parts[4]:
+                lemma_forms[(parts[0], parts[1])].add(parts[6].lower())
+    covered = {key for key, forms in lemma_forms.items()
+               if key[0].lower() in optilex and 5 * sum(1 for f in forms if f in optilex) >= 4 * len(forms)}
+    tally = collections.Counter()
+    log = open(log_path, 'w', encoding='utf-8') if log_path else None
+    with open(out_path, 'w', encoding='utf-8', newline='\n') as out:
+        for parts in rows:
+            if (len(parts) < 10 or parts[2] != 'AUTOMATIC' or (parts[0], parts[1]) not in covered
+                    or parts[6].lower() not in optilex):
+                out.write('\t'.join(parts) + '\n')
+                continue
+            orth = parts[6].lower()
+            accs, ipas = parts[8].split('|'), parts[9].split('|')
+            readings = optilex[orth]
+            places = {}
+            for r in readings:
+                sig = signature(mrpa_to_ipa(last_stress(r)))
+                if sig:
+                    places.setdefault(sig[0], r)
+            own = [k for k, ipa in enumerate(ipas) if (signature(ipa) or (None,))[0] in places]
+            if own:
+                # Confirmed: the accentuations OptiLEX confirms
+                keep = [k for k in range(len(accs)) if k < len(ipas) and k in own] or own
+                parts[8] = '|'.join(accs[k] for k in keep if k < len(accs))
+                parts[9] = '|'.join(ipas[k] for k in keep)
+                parts[2] = 'OPTILEX'
+                tally['confirmed'] += 1
+            elif len(places) == 1:
+                reading = next(iter(places.values()))
+                accents = optilex_accents(orth, reading)
+                ipa = restressed_ipa(orth, ipas[0], accents) if accents else None
+                spelling = accented_spelling(orth, accents) if accents else None
+                if ipa and spelling:
+                    parts[8], parts[9], parts[2] = spelling, ipa, 'OPTILEX'
+                    tally['restressed'] += 1
+                else:
+                    tally['not carried over'] += 1
+                    if log:
+                        log.write('\t'.join(['unaligned', parts[0], orth, parts[8], parts[9], reading]) + '\n')
+            else:
+                tally['ambiguous'] += 1
+                if log:
+                    log.write('\t'.join(['ambiguous', parts[0], orth, parts[8], parts[9]] + readings) + '\n')
+            out.write('\t'.join(parts) + '\n')
+    if log:
+        log.close()
+    print('lemmas covered', len(covered), 'of', len(lemma_forms), dict(tally))
+
+
 def names_common(optilex_path):
     import os
     here = os.path.dirname(os.path.abspath(__file__))
@@ -372,6 +611,125 @@ def names_common(optilex_path):
     print(len(common), 'spellings written to', path)
 
 
+def context_spellings(root):
+    """The spellings the Slovenian front end reads by their context: the
+    first column of verb_noun.txt, the imperative tables, and every word
+    in quotation marks in the rules (clause.rs, readings.rs, frontend.rs,
+    marks.rs of src/common/languages/sl)."""
+    import os
+    import re
+    import slovenian_tables as t
+    sl = os.path.join(root, 'src', 'common', 'languages', 'sl')
+    found = set()
+    with open(os.path.join(sl, 'tables', 'verb_noun.txt'), encoding='utf-8') as f:
+        found.update(line.split('\t', 1)[0] for line in f if line.strip())
+    for name in ('imperatives.txt', 'head_imperatives.txt'):
+        with open(os.path.join(sl, 'tables', name), 'rb') as f:
+            found.update(t.plain_key(e) for e in t.decode_front_coded(f.read()))
+    for name in ('clause.rs', 'readings.rs', 'frontend.rs', 'marks.rs'):
+        with open(os.path.join(sl, name), encoding='utf-8') as f:
+            found.update(re.findall(r'"([a-zčšž]+)"', f.read()))
+    return found
+
+
+def accent_place(acc):
+    """The vowels after the last accented letter of an accented spelling
+    (mèdnárodno: 2), or None without an accent."""
+    import unicodedata
+    letters = []
+    for c in unicodedata.normalize('NFD', acc):
+        if unicodedata.combining(c):
+            if letters and c in '\u0300\u0301\u0302\u0311':
+                letters[-1][1] = True
+        else:
+            letters.append([c, False])
+    marked = [k for k, (_, m) in enumerate(letters) if m]
+    if not marked:
+        return None
+    return sum(1 for c, _ in letters[marked[-1] + 1:] if c in 'aeiou')
+
+
+def homographs(merged_path, optilex_path, report_path, exe=None):
+    """See the module's docstring. A row of Sloleks (a lemma's form) is read
+    by its first accentuation that spells it, as slovenian_words.py reads
+    it; a second one there (sícer tudi sicèr) is a variant of the same
+    form, counted apart, not a homograph. The place is that of the last
+    accent of the accented spelling, the engine's main stress (mèdnárodno:
+    the á; Sloleks's transcription marks only the first of two)."""
+    import os
+    import subprocess
+    import unicodedata
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+    def plain(acc):
+        return unicodedata.normalize('NFC', ''.join(
+            c for c in unicodedata.normalize('NFD', acc) if not unicodedata.combining(c)))
+    readings = {}       # spelling -> place -> [ff, {accented forms}, {lemma (msd)}]
+    variants = set()    # spellings a row of which has two places
+    with open(merged_path, encoding='utf-8') as f:
+        for line in f:
+            lemma, cat, status, freq, feats, msd, orth, ff, accs, ipas = line.rstrip('\n').split('\t')
+            if status not in ('MANUAL', 'OPTILEX') or 'proper' in feats or not orth.islower():
+                continue
+            places = []
+            for acc in accs.split('|'):
+                place = accent_place(acc) if plain(acc) == orth else None
+                if place is not None:
+                    places.append((place, acc))
+            if not places:
+                continue
+            if len({p for p, _ in places}) > 1:
+                variants.add(orth)
+            place, acc = places[0]
+            r = readings.setdefault(orth, {}).setdefault(place, [0, set(), set()])
+            r[0] += int(ff)
+            r[1].add(acc)
+            r[2].add('%s %s' % (lemma, msd))
+    also = {}           # spelling -> OptiLEX's transcriptions with a place none of the rows has
+    with open(optilex_path, encoding='utf-8') as f:
+        for line in f:
+            form, *mrpas = line.rstrip('\n').split('\t')
+            if form not in readings:
+                continue
+            for m in mrpas:
+                sig = signature(mrpa_to_ipa(last_stress(m))) if ' ' not in m else None
+                if sig is not None and sig[0] not in readings[form]:
+                    also.setdefault(form, []).append(m)
+    multi = {o: r for o, r in readings.items() if len(r) > 1}
+    context = context_spellings(root)
+    engine = {}
+    if exe:
+        out = subprocess.run([exe], input='\n'.join(sorted(multi)) + '\n', capture_output=True, text=True).stdout
+        for line in out.splitlines():
+            word, _, phones = line.partition('\t')
+            k = phones.rfind("'")
+            if k >= 0:
+                engine[word] = sum(1 for c in phones[k + 2:] if c in 'aeiouEOə')
+
+    def minority(r):
+        return sum(sorted(x[0] for x in r.values())[:-1])
+    rows = sorted(multi.items(), key=lambda kv: (-minority(kv[1]), kv[0]))
+    with open(report_path, 'w', encoding='utf-8', newline='\n') as out:
+        out.write('spelling\tfrequency\tother readings\tby context\tvariants\tengine alone\treadings\t'
+                  'OptiLEX also\n')
+        for orth, r in rows:
+            total = sum(x[0] for x in r.values())
+            desc = ' | '.join('%s %d %s' % ('/'.join(sorted(x[1])), x[0], ', '.join(sorted(x[2])[:4]))
+                              for _, x in sorted(r.items(), key=lambda kv: -kv[1][0]))
+            place = engine.get(orth)
+            alone = '' if place is None else '/'.join(sorted(r[place][1])) if place in r else 'another place'
+            out.write('\t'.join([orth, str(total), str(minority(r)), 'yes' if orth in context else 'no',
+                                  'yes' if orth in variants else 'no', alone, desc,
+                                  ' '.join(also.get(orth, []))]) + '\n')
+    by_context = [o for o in multi if o in context]
+    print('spellings whose forms are stressed in two or more places', len(multi), '(read by context',
+          len(by_context), '); Gigafida frequency of the readings other than the commonest %d, of it in'
+          ' spellings read by context %d; spellings with a variant of one form %d'
+          % (sum(minority(r) for r in multi.values()), sum(minority(multi[o]) for o in by_context),
+             len(variants)))
+
+
 def main(argv):
     if len(argv) >= 4 and argv[1] == 'extract':
         sloleks = argv[argv.index('--sloleks') + 1] if '--sloleks' in argv else None
@@ -382,8 +740,14 @@ def main(argv):
                 if r[1] is not None and len(r) > 2:
                     f.write('\t'.join([r[1]] + transcriptions(' '.join(r[2:]))) + '\n')
         return 0 if check(rows, sloleks) else 1
+    if len(argv) >= 5 and argv[1] == 'merge':
+        merge(argv[2], argv[3], argv[4], argv[5] if len(argv) > 5 else None)
+        return 0
     if len(argv) >= 3 and argv[1] == 'names-common':
         names_common(argv[2])
+        return 0
+    if len(argv) >= 5 and argv[1] == 'homographs':
+        homographs(argv[2], argv[3], argv[4], argv[5] if len(argv) > 5 else None)
         return 0
     if len(argv) >= 4 and argv[1] == 'compare':
         compare(argv[2], argv[3], argv[4] if len(argv) > 4 else None)

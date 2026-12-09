@@ -1,11 +1,14 @@
 //! The Slovenian pronunciation lexicon: its notation, the generated tables
 //! of Sloleks 3.1 (CJVT, University of Ljubljana; CLARIN.SI,
-//! hdl 11356/2080; CC BY-SA 4.0) and the hand-written entries.
+//! hdl 11356/2080; CC BY-SA 4.0) with the stress of OptiLEX in its
+//! network-accented forms (Slovar izgovarjav OptiLEX, ZRC SAZU 2022,
+//! DOI 10.3986/9789610506720; CC BY-SA 4.0), and the hand-written entries.
 //!
 //! Sources (see "Slovenian" in `docs/formant.md`): SSKJ and the Slovenski
 //! pravopis on Fran.si for the accents of the hand-written words, and the
-//! Sloleks lexicon for the generated tables in `tables/`, which
-//! `tools/formant/slovenian_words.py` writes.
+//! Sloleks lexicon and OptiLEX for the generated tables in `tables/`, which
+//! `tools/formant/slovenian_words.py` writes (`slovenian_optilex.py merge`
+//! puts OptiLEX into the extract of Sloleks it reads).
 
 use crate::text::frontend::letters::{MARK_LONG, MARK_STRESS, is_base_letter, is_vowel_letter};
 use std::cmp::Ordering;
@@ -477,7 +480,7 @@ mod tests {
 
     #[test]
     fn every_entry_of_the_generated_tables_is_found_and_reads() {
-        for (table, count) in [(FORMS, 95_128), (STEMS, 79_671)] {
+        for (table, count) in [(FORMS, 96_218), (STEMS, 81_278)] {
             let all = entries(table);
             assert_eq!(all.len(), count);
             for entry in &all {
