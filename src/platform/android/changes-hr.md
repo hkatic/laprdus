@@ -1,5 +1,12 @@
 # Laprdus za Android — Što je novo
 
+## Verzija 2.1.0 — u razvoju
+
+- Engleski je novi podržani jezik, u tri izgovora s vlastitim izgovorom, glasovima i melodijom: američki, britanski i australski engleski. Sustav navodi Zvonka, Stojana i Mirsada pod tri engleska kao Michaela, Johna i Chrisa (73 glasa sustava), a postavka Jezik nudi ih za gumb Izgovori. Snimljeni i pjevajući glasovi ne govore engleski; umjesto njih govori Zvonko (Michael).
+- Uz isključeno „Prisilno koristi jezik” i telefon na engleskom aplikacija i TalkBack sad govore engleski, u izgovoru regije telefona (druga regija dobiva najbliži od tri: Novi Zeland australski, Irska i Indija britanski, Kanada američki). Nadogradnja ne mijenja vaše postavke.
+- Engleski brojeve, datume, vrijeme, novac i telefonske brojeve čita na način svog izgovora (*one hundred and five* u britanskom i australskom; datumi s mjesecom na prvom mjestu u američkom, s danom u ostalima), a slovka se samo nazivima slova: prekidač „Slova kao glasovi” skriven je dok se govori engleski. *z* je *zee* u američkom, a *zed* u britanskom i australskom engleskom.
+- Zaslon Rječnici ima engleski u popisu Jezik: po jedan rječnik svake vrste za sva tri izgovora.
+
 ## Verzija 2.0.0 (build 12) — u razvoju
 
 - Tri nova glasa koji se u cijelosti sintetiziraju po pravilima, bez snimaka: Zvonko, Stojan i Mirsad. Ostaju čisti i razumljivi i pri vrlo velikim brzinama govora. Zvonko je zadani glas, za svaki jezik. Josip, Detence, Baba i Đedo i dalje su dostupni.

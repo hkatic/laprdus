@@ -280,7 +280,9 @@ def _is_english(language):
 
 def _default_language():
     """Language of a new installation: NVDA's language when Laprdus speaks
-    it (Croatian, Serbian, Bosnian or Slovenian), otherwise Croatian.
+    it (Croatian, Serbian, Bosnian, Slovenian, or English in the accent of
+    the region of Windows' regional format, else American), otherwise
+    Croatian.
 
     NVDA saves the language the user picks, so this only applies until then.
     """
