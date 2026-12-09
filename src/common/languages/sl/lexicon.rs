@@ -1,11 +1,14 @@
 //! The Slovenian pronunciation lexicon: its notation, the generated tables
 //! of Sloleks 3.1 (CJVT, University of Ljubljana; CLARIN.SI,
-//! hdl 11356/2080; CC BY-SA 4.0) and the hand-written entries.
+//! hdl 11356/2080; CC BY-SA 4.0) with the stress of OptiLEX in its
+//! network-accented forms (Slovar izgovarjav OptiLEX, ZRC SAZU 2022,
+//! DOI 10.3986/9789610506720; CC BY-SA 4.0), and the hand-written entries.
 //!
 //! Sources (see "Slovenian" in `docs/formant.md`): SSKJ and the Slovenski
 //! pravopis on Fran.si for the accents of the hand-written words, and the
-//! Sloleks lexicon for the generated tables in `tables/`, which
-//! `tools/formant/slovenian_words.py` writes.
+//! Sloleks lexicon and OptiLEX for the generated tables in `tables/`, which
+//! `tools/formant/slovenian_words.py` writes (`slovenian_optilex.py merge`
+//! puts OptiLEX into the extract of Sloleks it reads).
 
 use crate::text::frontend::letters::{MARK_LONG, MARK_STRESS, is_base_letter, is_vowel_letter};
 use std::cmp::Ordering;
@@ -111,9 +114,12 @@ const HAND_ENTRIES: &[&str] = &[
     // of names had read Hrvoje as the oblique case of a name in -oj, Hrvóje,
     // Cigója, and Katić on its last syllable). The forms of the Slovenian
     // declension of a masculine name, Hrvoje also as Jože, Jožeta, and the
-    // possessive adjectives; the stem for anything else
+    // possessive adjectives; the stem for anything else. Hrvoj too, a name
+    // of its own in Sloleks (Hrvòj, accented by its network), which the stem
+    // has read so since that day: as a whole form, so that the generator,
+    // which lists every form a stem misreads, does not bring hrvòj back
     "hŕvoj*",
-    "hŕvoj|e|a|u|em|i|ih|ema|eta|etu|etom|eti|etih|etoma|ev|eva|evo|evi|eve|evega|evemu|evem|evih|evim|evimi|evima",
+    "hŕvoj||e|a|u|em|i|ih|ema|eta|etu|etom|eti|etih|etoma|ev|eva|evo|evi|eve|evega|evemu|evem|evih|evim|evimi|evima",
     "hŕvojetov||a|o|i|e|ega|emu|em|ih|im|imi|ima",
     "kátić||a|u|em|i|e|ev|ih|ema|eva|evo|evi|eve|evega|evemu|evem|evih|evim|evimi|evima",
     "žívjo", "zarádi", "médtem", "anglésk*", "laprdus=láprdus*",
@@ -474,7 +480,7 @@ mod tests {
 
     #[test]
     fn every_entry_of_the_generated_tables_is_found_and_reads() {
-        for (table, count) in [(FORMS, 95_128), (STEMS, 79_671)] {
+        for (table, count) in [(FORMS, 96_218), (STEMS, 81_278)] {
             let all = entries(table);
             assert_eq!(all.len(), count);
             for entry in &all {

@@ -240,7 +240,7 @@ pub(super) static ENTRIES: &[&str] = &[
     // ---- Irregular verbs whose commands are everywhere on a screen ----
     // započeti, preuzeti, oduzeti...: zapòčni, preùzmi; pronaći: pronáđi;
     // prevesti: prevèla. (The present of these is in the Croatian table.)
-    "zap'oč|eti|et|ni|nimo|nite", "pre'uz|eti|et|mi|mimo|mite",
+    "zap'oč|eti|ni|nimo|nite", "pre'uz|eti|et|mi|mimo|mite",
     "od'uz|eti|et|mi|mimo|mite", "pod'uz|eti|et|mi|mimo|mite",
     "za'uz|eti|mi|mimo|mite", "pron'a:đ|i|imo|ite",
     // zauzeti is the exception among them: the dictionaries' zȁuzēt (also
@@ -1506,4 +1506,22 @@ pub(super) static ENTRIES: &[&str] = &[
     // Control, the key, on its first syllable (the tester). The English
     // table, shared with Serbian and Bosnian, has contról
     "c^ontrol||a|u|om",
+
+    // A Croatian tester's list of 2026-12-08 (ISSUES.md I-35): where the
+    // stress goes, and where the stressed vowel must be long, in every form.
+    // HJP (checked 2026-12-09) agrees with the tester on every word.
+    // HJP zapòčēti, prid. rad. zȁpočeo, prid. trp. zȁpočēt: both participles
+    // on the prefix (the infinitive's entry above had given zapòčet). The
+    // spelling započeti stays the infinitive, and the present keeps zapòčnem
+    "z^apoč|eo|ela|elo|eli|ele|et|eta|eto|ete|etu|etom|etog|etoga|etoj|etih|etim|etima|etome|etomu",
+    // HJP otkljùčati, zakljùčati (the rules read their other forms so), with
+    // the passive participles ȍtključān, zȁključān
+    "^otključ|an|ana|ano|ani|ane|anu|anom|anog|anoga|anoj|anih|anim|anima|anome|anomu",
+    "z^aključ|an|ana|ano|ani|ane|anu|anom|anog|anoga|anoj|anih|anim|anima|anome|anomu",
+    // HJP hèrōj, G herója; the tester: the other cases long on ro (heroja,
+    // heroju, herojem, heroji, herojima). HJP hèrōjskī, herójstvo
+    "h/eroj", "her/o:j|a|u|em|i|e|ima", "h/erojsk*", "her/o:jstv*",
+    // zȇc and zȅčevi are above; the tester: zečev too on the first
+    // syllable, and the possessive adjective zȅčev (not in HJP) like it
+    "z^ečev||o|u|om|og|oga|oj|ome|omu|ih|im",
 ];
