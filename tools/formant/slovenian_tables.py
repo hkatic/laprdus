@@ -20,19 +20,22 @@ followed by the rest of its bytes. The entries themselves have only bytes of
 no '*'.
 
 Sorted lines (final_l.txt, given_names.txt, definite_adjectives.txt,
-food.txt, verb_noun.txt, neuter_o.txt, noun_a.txt, finite_verbs.txt, participles.txt; read by
+food.txt, verb_noun.txt, neuter_o.txt, noun_a.txt, finite_verbs.txt, participles.txt,
+name_only.txt; read by
 lookup() and contains() of src/common/text/table.rs): `key` or `key<TAB>value`, sorted by
 the key in code point order; the key is the spelling, lowercase, as the word
 stands in the clause.
     final_l.txt, given_names.txt, definite_adjectives.txt, neuter_o.txt,
-    finite_verbs.txt, participles.txt: the spelling alone.
+    finite_verbs.txt, participles.txt, name_only.txt: the spelling alone.
     food.txt: spelling <TAB> cases (1 nominative | 2 accusative | 4 genitive).
     noun_a.txt: spelling <TAB> kind (1 a masculine noun's animate accusative
         or a masculine or neuter noun's genitive singular, 2 a masculine
         noun's nominative).
     verb_noun.txt: spelling <TAB> the verb's reading <TAB> the other reading
         <TAB> flags: "l" when the verb's reading is the l-participle, then
-        the share in percent of a genitive plural in -l when there is one.
+        the share in percent of a genitive plural in -l when there is one;
+        "m" when the other reading is mostly a masculine noun's plural
+        (naglasi).
 
     python3 tools/formant/slovenian_tables.py [tables dir]
 
@@ -56,7 +59,8 @@ MAX_SHARED = 63
 FRONT_CODED = ('forms.txt', 'stems.txt', 'names.txt', 'names_inside.txt', 'head_imperatives.txt',
                'imperatives.txt')
 SORTED_LINES = ('final_l.txt', 'given_names.txt', 'definite_adjectives.txt', 'food.txt',
-                'verb_noun.txt', 'neuter_o.txt', 'noun_a.txt', 'finite_verbs.txt', 'participles.txt')
+                'verb_noun.txt', 'neuter_o.txt', 'noun_a.txt', 'finite_verbs.txt', 'participles.txt',
+                'name_only.txt')
 
 # The notation's letters and the plain letters they stand for (notation_letter()
 # of sl/lexicon.rs); compare_key() skips * ' : and the combining grave
@@ -185,9 +189,12 @@ def write_sorted_lines(out_dir, filename, rows):
     return len(rows)
 
 
-def verb_noun_value(verb, nominal, participle, percent):
-    """The value of a line of verb_noun.txt (readings.rs reads it)."""
-    flags = ('l' if participle else '') + (str(percent) if percent >= 0 else '')
+def verb_noun_value(verb, nominal, participle, percent, masculine=False):
+    """The value of a line of verb_noun.txt (readings.rs reads it): the
+    flags are l, the verb's reading is the l-participle, and the share of
+    the genitive plural in percent, or m, the other reading is mostly a
+    masculine noun's plural."""
+    flags = ('l' if participle else '') + (str(percent) if percent >= 0 else '') + ('m' if masculine else '')
     return '%s\t%s\t%s' % (verb, nominal, flags)
 
 

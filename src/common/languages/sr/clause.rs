@@ -162,15 +162,24 @@ fn analyze(frontend: &Frontend, word: &mut Word, first: bool, at_head: bool) {
         }
         let user_stem = frontend.user_stem_matches(&word.w);
         // Place names and personal names (the tables of towns, villages,
-        // regions, names and surnames) only for a word written with a
-        // capital letter, so that a village or a name spelled like a
-        // common word does not change that word (Púla, pȕla; Mȋrna,
-        // mìrna); not in text written all in capitals, where a capital
-        // says nothing (ZATVORI PROZOR). The first word of a clause has
-        // its capital anyway: there a name spelled like a common word
-        // (Bȃr, bar) and a word of the built-in lexicon keep the common
-        // reading. A stem of the user's comes before the tables.
-        if entry.is_none() && !word.user_accent && !command_at_head && word.capitalized && !word.all_caps && !user_stem
+        // regions, names and surnames) for a word written with a capital
+        // letter, so that a village or a name spelled like a common word
+        // does not change that word (Púla, pȕla; Mȋrna, mìrna); not in text
+        // written all in capitals, where a capital says nothing (ZATVORI
+        // PROZOR). The first word of a clause has its capital anyway: there
+        // a name spelled like a common word (Bȃr, bar) and a word of the
+        // built-in lexicon keep the common reading. A form that is only a
+        // name is the name in any case (katić, KATIĆ: the maintainer's rule
+        // of 2026-12-08, ISSUES.md I-36), unless the built-in lexicon has
+        // the spelling or the word is a letter's name. A stem of the user's
+        // comes before the tables.
+        let name_only =
+            lexicon.proper_any.contains(&word.w) && !lexicon.exact.contains_key(&word.w) && !word.letter_name;
+        if entry.is_none()
+            && !word.user_accent
+            && !command_at_head
+            && ((word.capitalized && !word.all_caps) || name_only)
+            && !user_stem
         {
             let clause_start = first || word.after_opening;
             if !(clause_start && (lexicon.exact.contains_key(&word.w) || lexicon.proper_mid.contains(&word.w))) {

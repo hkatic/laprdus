@@ -16,9 +16,10 @@
 //! villages and regions and given names and surnames of Croatia, Bosnia and
 //! Herzegovina, Serbia, Montenegro, North Macedonia and Slovenia whose case
 //! forms the rules get wrong, with the accents of the dictionaries. They are
-//! used only for words written with a capital letter; "=" before an entry
-//! marks a name spelled like a common word, not used for the first word of a
-//! clause. One entry per line, in the notation.
+//! used for words written with a capital letter; "=" before an entry marks a
+//! name spelled like a common word, not used for the first word of a clause,
+//! and "+" a form that is only a name, used in any case (katić, KATIĆ). One
+//! entry per line, in the notation.
 
 mod entries;
 mod verbs;
@@ -38,10 +39,14 @@ pub type Entries = HashMap<Vec<char>, LexEntry>;
 pub struct Lexicon {
     pub exact: Entries,
     pub stems: Entries,
-    /// Places and persons: capitalized words only.
+    /// Places and persons: capitalized words, and the forms of
+    /// `proper_any` in any case.
     pub proper: Entries,
     /// ... and not first in a clause.
     pub proper_mid: HashSet<Vec<char>>,
+    /// Forms that are only a name ("+" in the tables): the name also when
+    /// written small or all in capitals (katić, KATIĆ; ISSUES.md I-36).
+    pub proper_any: HashSet<Vec<char>>,
 }
 
 impl Lexicon {
@@ -63,22 +68,32 @@ impl Lexicon {
             for entry in table.lines() {
                 for_each_form(&chars(entry), |form| {
                     // "=" before an entry: a name spelled like a common word, not
-                    // used for the first word of a clause
-                    let (mid, form) = match form {
-                        ['=', rest @ ..] => (true, rest),
-                        _ => (false, form),
+                    // used for the first word of a clause; "+": a form that is
+                    // only a name, used in any case
+                    let (mark, form) = match form {
+                        ['=' | '+', rest @ ..] => (Some(form[0]), rest),
+                        _ => (None, form),
                     };
                     if let Ok(parsed) = parse_lex_entry(form)
                         && !parsed.stem
                     {
-                        if mid {
-                            lexicon.proper_mid.insert(parsed.plain.clone()); // never cleared by a later entry
+                        match mark {
+                            Some('=') => {
+                                lexicon.proper_mid.insert(parsed.plain.clone()); // never cleared by a later entry
+                            }
+                            Some(_) => {
+                                lexicon.proper_any.insert(parsed.plain.clone());
+                            }
+                            None => {}
                         }
                         lexicon.proper.insert(parsed.plain, parsed.entry);
                     }
                 });
             }
         }
+        // A spelling that is a common word in any entry is not only a name
+        let Lexicon { proper_mid, proper_any, .. } = &mut lexicon;
+        proper_any.retain(|form| !proper_mid.contains(form));
         lexicon
     }
 

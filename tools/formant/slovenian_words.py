@@ -18,20 +18,29 @@ a schwa and which l is [w].
 
 Usage (the tables in the repository are made with these values):
     python3 tools/formant/slovenian_words.py extract SLOLEKS_DIR forms.tsv 0
-    python3 tools/formant/slovenian_words.py generate forms.tsv \\
+    python3 tools/formant/slovenian_optilex.py extract OPTILEX.pdf optilex.tsv
+    python3 tools/formant/slovenian_optilex.py merge optilex.tsv forms.tsv merged.tsv
+    python3 tools/formant/slovenian_words.py generate merged.tsv \\
         --manual-min 0 --auto-min 100 --form-min 1 [--names-report FILE]
+
+The merge puts the stress of OptiLEX (Slovar izgovarjav OptiLEX, ZRC SAZU
+2022, DOI 10.3986/9789610506720, CC BY-SA 4.0) into the network-accented
+forms of the extract and marks them OPTILEX, which generate takes like the
+hand-accented ones (see merge() of slovenian_optilex.py).
 
 `extract` streams the XML once into a TSV of word forms (13 GB of XML,
 about four minutes; the last argument is the lowest lemma frequency kept);
-`generate` writes the fifteen tables into src/common/languages/sl/tables (or
+`generate` writes the sixteen tables into src/common/languages/sl/tables (or
 into the folder named after forms.tsv), reading HAND_ENTRIES from
 src/common/languages/sl/lexicon.rs of this repository so that every form is
 checked as the engine will look it up (lexicon_reading() of
 sl/phonemize.rs, Lexicon::find_exact() and find_stem() of sl/lexicon.rs:
 the Reader below does the same; change them together), and the lists
 slovenian_places.tsv, slovenian_persons.tsv, slovenian_given_names.tsv,
-slovenian_final_w.tsv, slovenian_commands.tsv and slovenian_food.tsv next
-to this script. Entries are in the notation of the Slovenian lexicon (the
+slovenian_final_w.tsv, slovenian_commands.tsv, slovenian_food.tsv and
+slovenian_names_common.tsv (the spellings of the tables of names that
+OptiLEX, Slovar izgovarjav OptiLEX, ZRC SAZU 2022, CC BY-SA 4.0, lists as
+common words; written by slovenian_optilex.py) next to this script. Entries are in the notation of the Slovenian lexicon (the
 header of sl/lexicon.rs): the accented letters of the dictionaries, ə for
 the schwa written e, w for an l pronounced [w]; a stem covers its forms
 whose ending the rules of unstressed endings read correctly. The formats of
@@ -495,6 +504,13 @@ CORRECTIONS = {
                    'posodobita': 'posodobíta', 'posodobimo': 'posodobímo', 'posodobite': 'posodobíte',
                    'posodobijo': 'posodobíjo', 'posodobil': 'posodobíw', 'posodobila': 'posodobíla',
                    'posodobilo': 'posodobílo', 'posodobili': 'posodobíli', 'posodobile': 'posodobíle'},
+    # dvopičje and podpičje on the first part alone in every form, as the
+    # Slovenian tester asked (2026-12-09: "dvópičje, not dvopíčje"); SSKJ²
+    # and SP 2001 give two accents, dvópíčje (ọ̑ȋ) and pòdpíčje (ȍȋ), which
+    # the engine reads with the main stress on the last, and eSSKJ
+    # dvópíčje in dvopíčje but podpíčje
+    'dvopičje': {'*': 'dvópič'},
+    'podpičje': {'*': 'pòdpič'},
     # vprašati on its first syllable in every form, as a Slovenian listener
     # asked (2026-11-03): SP 2001 vprášati tudi vprašáti, vprášal -ála tudi
     # vprášala, SSKJ² "tudi vprášala"; Sloleks puts vprašála first for this
@@ -896,12 +912,17 @@ def l_suffix(stem_note, ending):
     """stress_derived_l_suffix() of sl/phonemize.rs: a stem ending in
     a vowel before -lc, -lk, -ln, -ls, -lt (bralec, napajalnik) carries the
     stress on that vowel, long (and close), wherever its own was; before
-    -lišč on the i (gledalíšče). Returns the stem's notation and the
-    ending's (None: by the rules)."""
-    if len(ending) < 2 or ending[0] != 'l':
-        return stem_note, None
+    -lišč on the i (gledalíšče), also after a stem that ends in the l
+    (mirovál + išče). Returns the stem's notation and the ending's (None:
+    by the rules)."""
     spans = letter_spans(unicodedata.normalize('NFC', stem_note))
     plain = [PLAIN_OF.get(sp[0], sp[0]) + sp[1:].replace(GRAVE, '') for sp in spans]
+    # read_notation() of the engine reads ə as e and w, ł as l
+    letters = [{'ə': 'e', 'w': 'l', 'ł': 'l'}.get(x, x) for x in plain]
+    if ending.startswith('išč') and len(letters) >= 2 and letters[-1] == 'l' and letters[-2] in LONG_CLOSE:
+        return ''.join(plain), 'í' + ending[1:]
+    if len(ending) < 2 or ending[0] != 'l':
+        return stem_note, None
     if not plain or plain[-1] not in LONG_CLOSE:
         return stem_note, None
     if ending.startswith('lišč'):
@@ -984,6 +1005,9 @@ def build(forms_path, manual_min, auto_min, form_min):
     """The reading of every spelling (by its most frequent form) and the
     stems, from the Sloleks forms: (lemma count, truth, stems)."""
     genitive_plural = defaultdict(int)      # spelling -> ff of its nouns' genitive plurals
+    masculine_plural = defaultdict(int)     # ... of masculine nouns' plurals in -i (naglasi)
+    nominal_forms = defaultdict(int)        # ... of its nouns', adjectives' and adverbs' forms
+    written_small = defaultdict(int)        # ... of the forms of lemmas written small (every one)
     lemmas = {}         # (lemma, cat) -> dict(freq, forms{orth: [note, ff, graded, proper]})
     skipped = 0
     with open(forms_path, encoding='utf-8') as f:
@@ -994,7 +1018,14 @@ def build(forms_path, manual_min, auto_min, form_min):
             lemma, cat, status, freq, _feats, msd, orth, ff, accs, ipas = parts[:10]
             freq = int(freq)
             ff = int(ff)
-            if status == 'MANUAL':
+            # A common word, whatever its frequency: not a name, nor a word
+            # made of one and written with a capital (the possessive Krístin,
+            # Krístina "Krista's", beside the name Kristína)
+            if lemma[:1].islower() and 'type=proper' not in _feats:
+                written_small[orth.lower()] += ff
+            # A form whose stress OptiLEX gives or confirms (OPTILEX, written
+            # by slovenian_optilex.py merge) is taken like a hand-accented one
+            if status in ('MANUAL', 'OPTILEX'):
                 if freq < manual_min:
                     continue
             elif freq < auto_min:
@@ -1046,6 +1077,11 @@ def build(forms_path, manual_min, auto_min, form_min):
                 # A noun's genitive plural in -l (obvestíl, vozíl, sêdel)
                 if msd.startswith('So') and msd[3:5] == 'mr':
                     genitive_plural[orth] += ff
+                # A masculine noun's nominative or instrumental plural
+                # (naglási, z naglási)
+                if msd.startswith('Somm') and msd[4:5] in ('i', 'o'):
+                    masculine_plural[orth] += ff
+                nominal_forms[orth] += ff
             else:
                 word_class = ''
             form = entry['forms'].setdefault(orth, {}).setdefault(
@@ -1136,7 +1172,8 @@ def build(forms_path, manual_min, auto_min, form_min):
     # a listener's obvéstiw and obvestíl), so those are listed too.
     # spelling -> (verb's notation, other notation, participle, the share of
     # the genitive plural in percent of this spelling's uses, or -1 if the
-    # other reading is not a genitive plural)
+    # other reading is not a genitive plural, whether the other reading is
+    # mostly a masculine noun's plural: naglási beside the verb's naglasí)
     verb_noun = {}
     for orth, classes in by_class.items():
         if 'N' not in classes:
@@ -1167,8 +1204,10 @@ def build(forms_path, manual_min, auto_min, form_min):
             percent = -1
             if participle and genitive_plural[orth] >= 20:
                 percent = 100 * genitive_plural[orth] // (genitive_plural[orth] + total)
-            verb_noun[orth] = (verb, nominal, participle, percent)
+            masculine = not participle and 2 * masculine_plural[orth] > nominal_forms[orth]
+            verb_noun[orth] = (verb, nominal, participle, percent, masculine)
     names = {'weights': names_w, 'lemma': names_lemma, 'note_lemma': note_lemma, 'common': common_w,
+             'written_small': written_small,
              'adjective': adjective_w, 'unnamed': unnamed}
     return len(lemmas), truth, stems, verb_noun, names
 
@@ -1486,7 +1525,7 @@ def read_word_list(path):
 
 def generate(forms_path, out_dir, manual_min=50, auto_min=2000, form_min=3, hand_path=None,
              places_path=None, names_report=None, given_names_path=None, final_w_path=None,
-             commands_path=None, food_path=None):
+             commands_path=None, food_path=None, names_common_path=None):
     """Writes the tables into out_dir. hand_path: the source with HAND_ENTRIES
     (sl/lexicon.rs)."""
     lemma_count, truth, stems, verb_noun, names = build(forms_path, manual_min, auto_min, form_min)
@@ -1641,7 +1680,7 @@ def generate(forms_path, out_dir, manual_min=50, auto_min=2000, form_min=3, hand
     food = food_forms(forms_path, read_word_list(food_path)) if food_path else []
     print('food forms', len(food), file=sys.stderr)
     verb_noun_rows = []
-    for key, (verb, nominal, participle, percent) in verb_noun.items():
+    for key, (verb, nominal, participle, percent, masculine) in verb_noun.items():
         if participle and key.endswith('l'):
             # The participle's final l is [w] and the other word's [l],
             # unless the dictionaries mark [-u\u032f] for that word too
@@ -1651,7 +1690,7 @@ def generate(forms_path, out_dir, manual_min=50, auto_min=2000, form_min=3, hand
             lemma = names['note_lemma'].get((key, nominal), key)
             if nominal.endswith('l') and lemma not in marked and key not in marked:
                 nominal = nominal[:-1] + '\u0142'
-        verb_noun_rows.append((key, slovenian_tables.verb_noun_value(verb, nominal, participle, percent)))
+        verb_noun_rows.append((key, slovenian_tables.verb_noun_value(verb, nominal, participle, percent, masculine)))
 
     # The word forms of lemma_count lemmas of Sloleks 3.1 (CJVT, University
     # of Ljubljana; CLARIN.SI, http://hdl.handle.net/11356/2080; CC BY-SA
@@ -1681,6 +1720,24 @@ def generate(forms_path, out_dir, manual_min=50, auto_min=2000, form_min=3, hand
     lines(out_dir, 'final_l.txt', final_l)
     # Given names, lowercase (slovenian_given_names.tsv)
     lines(out_dir, 'given_names.txt', given)
+    # The spellings of the tables of names that are only names, read as the
+    # name in small letters and in capitals too (kristina, KRISTINA; the
+    # maintainer's rule of 2026-12-08): no form of a common word of Sloleks
+    # in use is spelled so (a form of frequency 0 is not one: péter
+    # "fivefold" beside Péter), nor a form of OptiLEX, which lists the forms
+    # of SSKJ²'s headwords (slovenian_names_common.tsv, written by
+    # slovenian_optilex.py), nor a whole form of HAND_ENTRIES
+    # The words in use that neither knows, found on SUK 1.1, where every
+    # sentence with one of these spellings was read as written, in small
+    # letters and in capitals: cafe the common noun (rock cafe, Somei), des
+    # the German article (Nj), kat (Somei)
+    in_use = {'cafe', 'des', 'kat'}
+    optilex_common = set(read_word_list(names_common_path))
+    name_only = [orth for orth in sorted(set(names_any) | set(names_mid), key=lambda k: [ord(c) for c in k])
+                 if not names['written_small'].get(orth) and orth not in optilex_common
+                 and orth not in hand_exact and orth not in in_use]
+    print('name-only spellings', len(name_only), file=sys.stderr)
+    lines(out_dir, 'name_only.txt', name_only)
     # Masculine definite adjectives in -i, of frequency 10 or more, without
     # those known by their ending (is_adjective_ending())
     lines(out_dir, 'definite_adjectives.txt', adjectives)
@@ -1738,7 +1795,8 @@ def main(argv):
                  os.path.join(root, 'tools', 'formant', 'slovenian_given_names.tsv'),
                  os.path.join(root, 'tools', 'formant', 'slovenian_final_w.tsv'),
                  os.path.join(root, 'tools', 'formant', 'slovenian_commands.tsv'),
-                 os.path.join(root, 'tools', 'formant', 'slovenian_food.tsv'))
+                 os.path.join(root, 'tools', 'formant', 'slovenian_food.tsv'),
+                 os.path.join(root, 'tools', 'formant', 'slovenian_names_common.tsv'))
     else:
         print(__doc__, file=sys.stderr)
         return 2

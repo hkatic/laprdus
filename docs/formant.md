@@ -1834,8 +1834,17 @@ language (`rules()`, the `Frontend` there).
   *npr.* *na primjer*, *km* *kilometara* before): they are read as written,
   and a word whose only syllable would be a final *r* (*dr, mr, str, npr*)
   is spelled, as no native word ends in a syllabic r after consonants alone
-  (*prst, vrt, rt* keep theirs). The colon of a web address (*https://*) is
-  silent, like the slashes.
+  (*prst, vrt, rt* keep theirs). A token of four or five capitals whose
+  first three letters are consonants is spelled (*NVDA, HDMI*) unless they
+  open a native cluster ending in a sonorant (*STRAH, SKLOP*) or the second
+  is a syllabic r with a vowel later or before a final *st* (*VRSTA, ČRKA,
+  KRKA, SRBI, PRST*; `ISSUES.md` I-42, December 2026: such words in
+  capitals had been spelled in every language, found while checking that
+  the letters do not change the stress, I-41; in the Slovenian corpus SUK
+  1.1 the shape is a word 44 times, 40 of them spelled until then, and an
+  acronym 4 times, of which *SRDF* stays spelled and *PRSPO*, *CRPOV* are
+  read as words now). The colon of
+  a web address (*https://*) is silent, like the slashes.
   The prepositions *s* and *k* are the exception: before another word they
   are words (*s njom*, *k meni*), alone they are letters. A capital *S* or
   *K* is the preposition where a capital says nothing, at the head of a
@@ -1976,6 +1985,32 @@ The golden corpus, old against new library (the `formant`, `names` and
 one of these words (*zarez* 30 times as a word and in 66 decimals, *red*
 10, *kraj* 4, *prazna* 4, *ta* 3). Test:
 `a_croatian_testers_accents_of_2026_11_26` in
+`src/common/languages/tests.rs`.
+
+**A Croatian tester's second list, 8 December 2026.**
+
+Eight words, with the same marks (`ISSUES.md` I-35): *započeto*,
+*otključan*, *zaključan* and *heroj* on the first syllable, *heroji*,
+*herojima*, *heroju*, *herojem*, *heroja* long on *ro*, *zec* long, *zečev*,
+*zečevi*, *zečevima*, *zečeve* on the first syllable, *katić* long on *ka*.
+HJP (looked up on 9 December 2026) agrees with the tester on every word:
+
+| Word | HJP | Was | Now |
+|------|-----|-----|-----|
+| započeti | *zapòčēti*, prid. rad. *zȁpočeo*, prid. trp. *zȁpočēt* | *započéto*, *zapòčet*; *započeo* with no tone | both participles *zȁpočet…*, *zȁpočeo…* in every form; *započeti* stays the infinitive, the present keeps *zapòčnem* |
+| otključati, zaključati | *otkljùčati*, *ȍtključān*; *zakljùčati*, *zȁključān* | the participle on *klju* | *ȍtključan*, *zȁključan* in every form; the verbs as before |
+| heroj | *hèrōj*, G *herója*; *hèrōjskī*, *herójstvo* | the rules' first syllable, no tone, no length | *hèroj*, *herója*, *heróju*, *herójem*, *heróji*, *herójima*; *hèrojskī*, *herójstvo* |
+| zec | *zȇc*, N mn *zȅčevi* | already so | *zečev* and the possessive adjective *zȅčev* (not in HJP) like *zȅčevi* |
+
+*zec* has been long and falling since October 2026. Measured on Zvonko,
+its *e* is 195 ms alone against 115 ms for a short *zȅc*, and about
+155 ms in *Vidim zeca*; Apple's Croatian voice Lana has 140 and 110 ms. It
+is not changed, and the tester is asked where they heard it short.
+*katić* written small is `ISSUES.md` I-36. Only the Croatian table changed;
+Serbian and Bosnian read every word as before. An old/new run of the front
+end over every word of the golden corpus, `docs/laprdus.md`, the Croatian
+changelog and the tests' strings changes exactly the forms above. Test:
+`a_croatian_testers_accents_of_2026_12_08` in
 `src/common/languages/tests.rs`.
 
 **Ispuna, Hrvata, vatrogasci, kafanica, laganica, muškarci, policajci and nisi,
@@ -3964,10 +3999,12 @@ The forms are in `src/common/languages/{hr,sr,bs}/tables/places.txt`
 place with its accented nominative and genitive, gender, the voices it is
 for and the source). To add or correct a place, edit the TSV and run the
 script.
-The table is used only for **words written with a capital letter**, so a
+The table is used for **words written with a capital letter**, so a
 village does not change the common word it is named after (*Púla* /
 *pȕla*, *Bȃr* / *bȁr*), and not in text written all in capitals (a
-heading or a button, "ZATVORI PROZOR", is not the town *Prózor*). The
+heading or a button, "ZATVORI PROZOR", is not the town *Prózor*). A place
+or a person none of whose forms is a common word is read from the table in
+any case (see "Names in any case" below). The
 user's own accent entries, stems included, come before it. A place spelled
 like a frequent word (among the 50,000 commonest forms of the Croatian,
 Serbian and Bosnian subtitle frequency lists, or any word of HJP when the
@@ -4053,9 +4090,9 @@ but *Nòvāk, Nòvāka*) get only their nominative unless a dictionary gives
 the genitive; Pètar's possible cases still count when another name has the
 same spelling (*Pétra*, the woman's name, gives way to *Pètra*).
 
-The table of names is used like the table of places, only for words
-written with a capital letter, and a name wins over a place of the same
-spelling. A name spelled like a frequent common word of another
+The table of names is used like the table of places, for words written
+with a capital letter and, for a name that is only a name, in any case;
+a name wins over a place of the same spelling. A name spelled like a frequent common word of another
 accent is not used for the first word of a clause: every case form that is
 among the 50,000 commonest words (*Ìde, Ìdi* of *Ìda* against *ide, idi*;
 *Lȗke, Lȗku*; *Máti* of *Máte*), and the nominative when it is among the
@@ -4063,6 +4100,40 @@ among the 50,000 commonest words (*Ìde, Ìdi* of *Ìda* against *ide, idi*;
 of HJP with another accent (*Áli*, *ali*). Names the lexicon already had
 from the listener's corrections (*Zvónko*, *Vládo*, *Ìsaković*,
 *Spàsojević*, *Enída* ...) are not touched.
+
+**Names in any case (December 2026).** A Slovenian tester found that
+*Kristína* was right only with a capital, and asked that the stress not
+depend on the case of the letters, in Croatian, Serbian and Bosnian too
+(`ISSUES.md` I-36, with I-41 for Slovenian); a Croatian tester's list had
+*katić* written small with the accent of *Kátić*. The maintainer's rule
+(8 December 2026): a word that is only a name is the name in small letters
+and in capitals too; a name spelled like a common word keeps the common
+word in small letters and is the name with a capital inside a sentence, as
+before. `proper_names.py` marks `+` the forms of a name none of whose
+forms is a common word, and `Lexicon::proper_any` holds them. A form is a
+common word when the Hunspell dictionary of Croatian or Bosnian
+(LibreOffice's `hr_HR`, `bs_BA`) accepts it written small, or the Serbian
+one (`sr-Latn`) accepts it and another form of the same name (that
+dictionary lists many places small with the suffixes of their adjectives
+but not their cases: *drina*, *zagreb*, *knin*), or HJP has the
+nominative as a common word (*pȕla* beside *Púla*, which Hunspell does not
+know); and *neda*, *ne da* written as one word, is one too. One common form
+is enough for the whole name, since Hunspell may know one form of a common
+word and not another. The verdicts are kept in
+`tools/formant/proper_names_common.tsv`, so the tables are made without
+Hunspell or HJP. The table of a form that is only a name is not used where
+the built-in lexicon has the spelling, nor for a letter's name. 3,507 forms
+of the Croatian tables are only names, 3,503 of the Serbian and Bosnian.
+Every word of the golden corpus, `docs/laprdus.md`, the Croatian changelog
+and the tests' strings, read as written, small and in capitals, old against
+new: 53 forms move in Croatian and 47 in Serbian and Bosnian, every one a
+name (*Kátić, Knȋn, Drína, Velèbit, Vlàdimir, Rȁdomīr, Ilìdža, u
+Zvorníku*). An old/new run of `golden.py`: 9 of 45,700 renderings differ,
+each a name written small (*dženana*, the *velebit* of the voice id
+`lika_velebit`, *rimac*). Tests: `a_word_that_is_only_a_name_is_the_name_in_any_case`
+in `src/common/languages/tests.rs`, and
+`place_names_follow_the_dictionaries_in_their_case_forms` in
+`tests/formant.rs`.
 
 Two-part Slavic names in *-mir*, *-dar* and *-zar* (*Rȁdomīr, Vlàdimir,
 Krȅšimir, Tȉhomir, Bȍžidār, Svȅtozār*) are a rule of their own
@@ -4318,6 +4389,32 @@ that *l* and *v* become.
 - **Syllabic r** is [ər] wherever r has no vowel next to it, including
   before j (*prst*, *vrt*, *Trst*, *rdeč*, *rjav*, *četrtek*); *i* before
   another vowel is [ij] (*pacient*, *radio*, *socialen*: § 701).
+  **Its release (December 2026).** A tester heard *nova vrsta* as *nova
+  vsta* (`ISSUES.md` I-39). Croatian renders its syllabic r as a schwa, a
+  contact of the tongue tip and a second, weaker schwa; the Slovenian [ər]
+  is the schwa `AX` and an r marked `nucleus_tail`, and the builder gave
+  that r a lone 18 ms contact, so the s came right after the dip.
+  Measured frame by frame (5 ms frames of 20 ms), Apple's
+  Slovenian Tina has after the contact 20-40 ms of voice, mostly 25-30,
+  some 6-7 dB under the schwa, before the next consonant, in *vrsta, vrt,
+  prst, črka, smrt, vrstica* alike. The builder now adds a release vocoid
+  of 30 ms (before the rate) at level 0.55 after the contact of a syllabic
+  r that has no second schwa, which only Slovenian has
+  (`SL_SYLLABIC_R_RELEASE_MS`, `SL_SYLLABIC_R_RELEASE_LEVEL` in
+  `formant/builder.rs`); Boštjan's *vrsta* has 30-35 ms of it, 4-6 dB
+  under the schwa. The phoneme recognizer of `tools/formant/phones.py`, on
+  20 words with a syllabic r in the three voices at rates 1.0 and 1.7,
+  plain and high-passed at 500 Hz (240 trials): an r heard 16 times
+  before, 54 with 24 ms, 62 with 30 ms, 65 with 34 ms (longer than Tina);
+  a louder release (0.62) did worse, 48. Zvonko's Croatian syllabic r:
+  59; Tina 40 of 40, Apple's Croatian Lana 25 of 40. Croatian, Serbian and
+  Bosnian are sample for sample what they were: an old/new run of
+  `golden.py` changes 336 of 45,700 renderings, all Slovenian, each with a
+  syllabic r (written, or in a number's word: *prvi*, *četrti*). OptiLEX writes an
+  unstressed *vr* as [u@r] (*u@rst"i:tsa*); SP 2001 has [vərt] and SSKJ²
+  and SP give *vrstíca* no transcription, so the [v] stays. Test:
+  `the_slovenian_syllabic_r_is_released_before_a_consonant` in
+  `tests/formant.rs`.
 - **The schwa** written *e* (§ 703-744): the fleeting vowel of an
   unstressed final *-er, -el, -en, -ek, -ec* after a consonant (*veter*,
   *misel*, *lačen*, *petek*, *konec*), of *-ev* after k or t (*cerkev*,
@@ -4353,17 +4450,19 @@ Toporišič's rules), so the lexicon carries most of the load:
    short (*otròk*). A word with two accents (*nàjlépši*) has its main stress
    on the last of them.
 2. **The lexicon.** The tables in `src/common/languages/sl/tables/`
-   (`forms.txt` and `stems.txt`, the lexicon, and eleven word lists the rules
-   of context read; each is a static of the module named after its file,
+   (`forms.txt` and `stems.txt`, the lexicon, and fourteen word lists the
+   rules of context and of names read; each is a static of the module named after its file,
    `FINAL_L` for `final_l.txt`) are generated by
    `tools/formant/slovenian_words.py` from Sloleks 3.1 (CJVT, University of
-   Ljubljana; CLARIN.SI, http://hdl.handle.net/11356/2080; CC BY-SA 4.0):
+   Ljubljana; CLARIN.SI, http://hdl.handle.net/11356/2080; CC BY-SA 4.0),
+   with the stress of OptiLEX (ZRC SAZU 2022, CC BY-SA 4.0) in its
+   network-accented forms since December 2026:
    the word forms of 101,000 lemmas, every one of the 100,000 entries whose
    accents were corrected by hand and the neural-net accented rest from a
    Gigafida 2.0 lemma frequency of 100 (`--manual-min 0 --auto-min 100
    --form-min 1`; until 2026-10-30 only the 25,000 most frequent lemmas,
    which left *karambol*, *zobobol* and their like to the rules). It holds
-   80,000 stems, each for a paradigm whose forms the rules of unstressed
+   81,000 stems, each for a paradigm whose forms the rules of unstressed
    endings read correctly (*déla\**: délam, délal, délala), and 96,000
    whole forms for the rest (*jêzik*, *jezíka*; *člôvek*, *človéka*), and
    the tables of names (see "Names" below). The
@@ -4376,6 +4475,8 @@ Toporišič's rules), so the lexicon carries most of the load:
    form gives the stress, the length and the quality; the IPA of Sloleks
    (an automatic grapheme-to-phoneme system) is used only for what the
    accented form does not show, which *e* is a schwa and which *l* is [w].
+   Since December 2026 the network-accented forms take the stress of
+   OptiLEX where it covers them (see "OptiLEX" below).
 
    How the generator decides, since 2026-10-30:
 
@@ -5436,6 +5537,63 @@ SSKJ², SP and the Collocations Dictionary of Modern Slovene at CJVT (Kolokacije
   Slovenian date rows of `src/common/text/numbers/tests.rs`, and the listener's
   sentences as audio in `tests/formant.rs` (`READINGS`, `NUMERALS`).
 
+**The Slovenian tester's report of 9 December 2026** (`ISSUES.md` I-37 to
+I-39; the syllabic r is under "Syllabic r" above).
+
+- *naglasi* (I-37): "Laprdus večino besed naglasi pravilno" had the noun's
+  *naglási*; the tester wants the verb *naglasí* inside a sentence and
+  *naglási* at its head and as the noun (*Afriški naglasi so zanimivi*). The
+  third person in *-i* of `context_reading()` was the verb only after a
+  subject pronoun or a how-adverb before it. A masculine noun's plural
+  (*naglási, odgôvori, gôsti*) needs a verb in its clause, so in a clause
+  with no other verb (no form of *biti* but the reflexive *si*, nothing of
+  `FINITE_VERBS`) the spelling is now the verb, unless the word before it
+  agrees with the noun (*ti, te, vsi* ..., and the numerals *trije* and
+  *štirje*, also written as digits, *3 gosti*: a review of the round found
+  them missing), is a conjunction (*Vprašanja in
+  odgovori*) or a degree word (*dokaj gosti*, the adjective). The head of a
+  clause is left to the lexicon (the noun; the imperative *naglási* is spelled
+  and stressed the same). Only the spellings whose other reading is mostly a
+  masculine noun's nominative or instrumental plural: the generator marks
+  them `m` in `tables/verb_noun.txt` from Sloleks's tags (`Somm` with case
+  `i` or `o`), 139 of the 315 non-participle spellings in *-i*. The rule over
+  all of them lost 7 tokens on SUK: a feminine genitive (*brez moči*) or an
+  adjective (*so ravni, svetli*) needs no verb of its own. SUK 1.1, every
+  sentence with one of the 315 spellings: 2,352 → 2,358 of 2,680 right; 8
+  tokens moved, all read: *naslovi, gosti* (twice), *odgovori* (twice),
+  *spoji, dopusti* to the tagged verb, and *Bojan Stopar (bobni)* away from
+  the noun, a list in brackets that reads like a verb without them.
+  GaMS (asked as in November) took *naglasi* in the tester's sentence for a
+  noun, though the clause then has no verb, and in *Afriški naglasi so
+  zanimivi* for the noun too; *odgovori* of the Zlobec sentence for the verb,
+  stressed on its first syllable (SSKJ² *odgovoríti -ím*: the last), and
+  *dokaj gosti* for the adjective. It decided nothing.
+- *dvopičje* and *podpičje* (I-38): "the stress goes to the i, the second part
+  gets it; it should be on the o: dvópičje, not dvopíčje". SSKJ² and SP 2001
+  give both words two accents, *dvópíčje* (ọ̑ȋ) and *pòdpíčje* (ȍȋ), which
+  the engine reads with the main stress on the last, as it does every
+  compound of two accents (*nàjlépši*); eSSKJ has *dvópíčje in dvopíčje* and
+  *podpíčje* alone. The tester's spelling has one accent, on the first part,
+  and is followed: `CORRECTIONS` in `slovenian_words.py`, *dvópič-* and
+  *pòdpič-* in every form (*dv'ó:pičjE, p'OtpičjE*); only the two stems of
+  `tables/stems.txt` changed. The names of the colon and the semicolon are
+  the same words. For *podpičje* this departs from eSSKJ, which puts its one
+  accent on the *i*. The lexicon has 11,408 entries with two accents more
+  (*nè-, nàd-, pòd-, sò-, sámo-, prèd-, próti-, dvó-, trí-, prá-* ...); they
+  are unchanged; whether they should go the same way is a question for the
+  tester.
+
+  An old/new run of `golden.py` for the two: 640 of 45,700 renderings differ,
+  all Slovenian, each with a colon or a semicolon read by its name (the
+  corpus has many: the notation's length marks, *25:00*, *A1:B5*) or one of
+  the 139 spellings. The tables regenerate byte for byte from Sloleks 3.1
+  (checked on this round: 14 of 15 did, and `forms.txt` lacked one form,
+  *hrvòj*, which Sloleks has as a name of its own and the generator listed
+  because the hand stem *hŕvoj\** reads it otherwise; *hŕvoj* is a whole hand
+  form now, which reads as before). Tests:
+  `slovenian_testers_report_of_2026_12_09` in
+  `src/common/languages/sl/tests.rs`.
+
 Clitics (Toporišič: the monosyllabic prepositions and conjunctions, *ne*,
 *naj*, the forms of *biti* and the future auxiliary, *bi*, the short
 pronouns) lose their stress and length; *ti* and *mi* at the head or the end
@@ -5484,10 +5642,12 @@ of the table decides. The neural network's accents of Sloleks for these
 names (*Akrapóvič*, *Laškevíč*: 864 lemmas of frequency 100 or more
 marked AUTOMATIC) are not taken; the hand-accented ones stay.
 
-**The tables of names**, consulted only for a word with a capital letter
+**The tables of names**, consulted for a word with a capital letter
 (not in text written all in capitals) before the context readings
 (`name_reading()` in `sl/readings.rs`, the generated tables `NAMES` and
-`NAMES_INSIDE`, `tables/names.txt` and `names_inside.txt`). The lexicon is looked up
+`NAMES_INSIDE`, `tables/names.txt` and `names_inside.txt`), and for a
+spelling that is only a name in any letters (see "Names in any letters"
+below). The lexicon is looked up
 in small letters, and since 2026-10-30 a name never takes a spelling a
 common word has there (until then a name counted a tenth of a common word
 and could still win: *jelena* read as the name *Jêlena*, not *jeléna* "of
@@ -5531,6 +5691,157 @@ word or that the lexicon reads otherwise:
   gives no frequencies). Of the 735 words of places SP and Sloleks both
   accent, they agree on 713. SP covers about a sixth of the 5,700
   settlement names; the rest are left to the lexicon and the rules.
+
+**OptiLEX (December 2026).** The tester asked (`ISSUES.md` I-40) that what
+the lexicon leaves out of Sloleks be looked at, and filled from OptiLEX
+(Slovar izgovarjav OptiLEX: Jerneja Žganec Gros, Tanja Mirtič, Miroslav
+Romih, Kozma Ahačič; ZRC SAZU, Inštitut za slovenski jezik Frana Ramovša,
+Ljubljana 2022; DOI 10.3986/9789610506720; CC BY-SA 4.0): the 698,357
+inflected forms of the headwords of SSKJ², each with its pronunciation in
+MRPA (`"` before a stressed vowel, `:` after a long one, `E O` open, `e o`
+close, `@` the schwa, `U` [u̯]). It is a PDF of 3,514 pages, three columns
+a page; `tools/formant/slovenian_optilex.py extract` reads it with poppler's
+`pdftotext -bbox` (every word with its place, so a column and a reading
+wrapped to the next line are put back together) and checks what it read: the
+preface's count of forms, the alphabetical order, a closed set of letters
+and MRPA symbols, one or two stresses in every transcription, and the share
+of forms also in Sloleks per band of 100 pages, where a page read wrong
+would show as a dip.
+
+`compare` set it against Sloleks, form by form, on the place of the stress
+counted from the end of the word (OptiLEX writes an initial *v* before a
+consonant as the vowel [u], Sloleks as [ʍ]) and, where the place agrees, the
+quality and length of the stressed vowel:
+
+- the 601,928 forms of Sloleks's hand-accented (MANUAL) entries: the same
+  place in 97.95 % of them, 99.39 % by Gigafida frequency. Where the two
+  disagree, OptiLEX is often the one that is wrong (*storíl*, *ugotovíl*
+  against SSKJ²'s *stóril*; *ênkrat*; *želél*), and the hand-accented forms
+  stay first;
+- the 25,538 network-accented (AUTOMATIC) forms with no hand-accented
+  spelling: the same place in 87.86 %, 93.14 % by frequency; 3,100 differ.
+
+Of those 3,100, 120 were looked up on Fran, 40 from each band of frequency
+(10 or more, 1 to 9, 0), with the rule set before: OptiLEX goes before the
+network if Fran sides with it at least two to one. Fran sided with OptiLEX
+105 times, with the network twice (*sosežig*, which SSKJ² accents twice,
+*sòsežíg*), with both 10 times (variants: *grózdnat* and *grozdnàt*), and
+had 3 words not at all (`tools/formant/slovenian_optilex_checks.tsv`). The
+network's errors are systematic: an adjective's stress a syllable to the
+right (*davíšnji* for *dávišnji*, *trapistóvski*), a verb's on the ending
+(*dotiskáli* for *dotískali*), a negated participle without its *nè-*, and
+one accent where SSKJ² has two (*prèdzímski*, *ávtoodpàd*). So the order is
+MANUAL, OptiLEX, AUTOMATIC.
+
+What OptiLEX is not taken for: it reduces an unstressed *e* to a schwa
+where SSKJ² and the hand-accented forms keep [ɛ] (with the stress in the
+same place: in *-em* 22,600 forms, *mórjəm*, *svétəm*; inside a word
+10,187, *aristotelski*; in *-ev* 4,376; in *-en* 1,184), which is its
+convention, not the norm the voices follow. `merge` therefore takes from
+OptiLEX only the stress: the place, and the quality and length of the
+stressed vowel; every other sound of a form, its schwas and its [w], stays
+the one of Sloleks's transcription. It touches only the lemmas of
+network-accented common words whose citation form and four of five forms
+OptiLEX lists (4,709), and of those only the forms it lists; only lemmas
+written small (Sloleks does not tag *RAM*, *Srečko* or *Rudo* as names):
+
+- 84,703 rows where one of OptiLEX's readings stresses the vowel the network
+  stresses keep their reading and are marked OPTILEX, which the generator
+  takes like a hand-accented form, whatever the lemma's frequency (until
+  then only network lemmas of frequency 100 or more);
+- 31,744 rows where its readings stress one other vowel take that stress;
+- 98 rows where they stress two other vowels (the readings of two words,
+  which OptiLEX does not tell apart) and 1,014 whose transcription cannot be
+  set against the spelling (*surferjev*, which OptiLEX writes the English
+  way) stay as they were.
+
+The tables grew by 16 KB (forms 95,128 → 96,218, stems 79,671 → 81,278).
+All of SUK 1.1 through the last build and this one (616,395 tokens of the
+sentences without numbers and symbols): the tokens that match a
+hand-accented form of the same lemma and tag are stressed as it 408,826 and
+408,827 times of 412,131 (99.20 %, `slovenian_suk.py score-all`), and 21
+tokens move, every one to the reading of the dictionaries where Fran has the
+word (*algébrski*, *nikógaršnji*, *razdolžújemo*, *preplášeno*,
+*pojenjújejo*, *milosŕčju*, *prešprícali*, *évribor*, *ávtoodpádov*). The
+first run had moved a 22nd, *mirovališče*: the new stem *mirovál\** of the
+adjective *mirovalen* caught it and took the stress off *-íšče*;
+`stress_derived_l_suffix()` (and `l_suffix()` of the generator, which
+mirrors it) now gives the í of *-išče* after a stem that ends in its l as it
+did after a stem before *-lišče* (*mirovalíšče*; *obratovalíšče* and
+*poskuševalíšče* no longer need to be listed whole). The golden corpus:
+Croatian, Serbian and Bosnian as before; in Slovenian 7 renderings of
+Croatian sentences read in Slovenian (*gubitka*, *rekao*) reach new stems.
+
+Two audits came with it, and neither changed the engine this round:
+
+- **Homographs** (`slovenian_optilex.py homographs merged.tsv optilex.tsv
+  report.tsv examples/slovenian_stress`): 4,393 spellings whose
+  hand-accented or OptiLEX forms are stressed in more than one place, each
+  form by its first accentuation and the place of its last accent (22,094
+  more have two accentuations of one form, variants such as *sícer* and
+  *sicèr*, which are not homographs). 2,053 of them are read by context
+  already (`verb_noun.txt`, the imperative tables, or a word the rules
+  name), and they carry 2.29 of the 2.57 million Gigafida occurrences of
+  the readings other than a spelling's commonest. Of the 2,340 read one way
+  only, the commonest are *model* (modél, módel), *zlato*, *zlata*, *sedel*
+  (sedél of sedeti, sédel of sesti), *voda*/*vodá*, *nalog*, *pošten*,
+  *sveta*, *domov*, *srca*; the first hundred went to the tester before any
+  rule is written for them.
+- **The sounds.** OptiLEX's schwa for an unstressed e is not taken (above).
+  A final l or v as [u̯], set against the engine on every OptiLEX form in
+  -l or -v that Sloleks counts: the only pattern above 0.1 % of the tokens
+  is the genitive plural of a noun in -lo or -la (*del*, *vozil*,
+  *zdravil*, *pravil*, *letal*: 4.8 % of the tokens in -l), [u̯] in OptiLEX
+  and [l] in the engine and in Sloleks's transcription. Neither SSKJ² nor
+  SP 2001 says how those forms are pronounced (their entries mark [u̯] only
+  in the head word), so the rule of the plan, act where the dictionaries
+  side with OptiLEX in 8 of 10 samples, keeps [l]; the question went to
+  the tester. The rest is below 0.1 %: *tal*, *dol*, *bal*, *spol* (a noun
+  and another word's [u̯] in one spelling) and the final v and l after u
+  (*barv*, *zasul*), where OptiLEX writes the vowel [u].
+
+To make the tables, `slovenian_optilex.py extract OptiLEX.pdf optilex.tsv`
+and `merge optilex.tsv forms.tsv merged.tsv` between the `extract` of
+Sloleks and `generate merged.tsv` (see "Checking" below); an empty
+OptiLEX gives the extract of Sloleks byte for byte. The PDF is at the DOI
+above (16.9 MB).
+
+**Names in any letters (December 2026).** The tester found *Kristína*
+(SP 2001 Kristína -e) right only with a capital: *kristina*, *KRISTINA*
+and *videl sem kristino* were read on the first syllable, as the
+lexicon's whole form *krístina*, the possessive "Krista's" (Sloleks
+*Krístin*). The maintainer's rule of 8 December 2026, the same as for
+Croatian, Serbian and Bosnian (`ISSUES.md` I-36, I-41): a word that is only
+a name is the name in small letters and in capitals too, anywhere in the
+clause; a name spelled like a common word keeps the common word in small
+letters (*v murski soboti* sobóti, *pero*, *roman*, *vera*, *samo*). The
+generated `tables/name_only.txt` (`is_name_only()` in `sl/readings.rs`)
+holds the spellings of the two tables of names that are no common word:
+no form of a lemma of Sloleks written small has the spelling with a form
+frequency above 0, whatever the lemma's own frequency (a form of frequency
+0 is no word in use: *péter* "fivefold" beside *Péter*; a lemma written
+with a capital is a name's word, as the possessive *Krístin*), no form of OptiLEX (Slovar izgovarjav OptiLEX, ZRC
+SAZU 2022, CC BY-SA 4.0: every form of the headwords of SSKJ²; the 641
+spellings of the tables it lists, *triglav*, *zoran*, *afrika*, *ženeva*,
+are kept in `tools/formant/slovenian_names_common.tsv`, which
+`slovenian_optilex.py names-common` writes from the PDF, so the tables are
+made without it), no whole form of `HAND_ENTRIES`, and not *cafe*, *des*,
+*kat*, found below. 1,732 of the 2,471 spellings are only names. Such a
+spelling takes the tables' reading in small letters and in capitals, at the
+head of a clause too (where `NAMES_INSIDE` is otherwise not read: a common
+word could be meant there, and here none can); a user's accent entry still
+wins. Measured on SUK 1.1: every sentence with one of these spellings (817)
+read as written, in small letters and in capitals through the last build and
+this one, the words that moved listed with their tags. As written, 9
+sentences moved, each at a proper noun written small; in small letters and
+in capitals 291 each, each at a proper noun but *Novomeščanov*, the
+possessive of a name, which now reads as written with its capital. The first
+run had found *cafe* (rock cafe), the German *des* and *kat*, now left out.
+The 1,072 spellings whose reading moves inside a clause in small letters were
+read one by one: each is a name taking the reading of the tables
+(*bohínju*, *Ambrúsa*, *Apolónija*, *Kristína*). The golden corpus has no such
+word: all four languages render as before. Test:
+`slovenian_names_in_any_letters_2026_12_09` in `sl/tests.rs`.
 
 **The audit of the tables of names (2026-11-18).** The generated tables were
 read against the entries of Slovenski pravopis 2001 they come from. Four
@@ -5691,7 +6002,8 @@ generator's check of every form did not know that a stem before *-lc*,
 (`stress_derived_l_suffix()`), so *popôlnoma* read through the stem *popô\**
 came out *popólnoma* unnoticed (`l_suffix()` of the generator now mirrors it). On the
 corpus below the stressed syllable stays at 99.40 % and the quality and
-length at 99.84 %; the table has 96,000 forms and 80,000 stems.
+length at 99.84 %; the table has 96,000 forms and 80,000 stems (81,000
+since OptiLEX, December 2026).
 
 **Surnames in -e** (a listener's report of 2026-11-02: *Jani Perše, Drago
 Lekše, Vesna Smode*, "all surnames in -e are stressed on the last, open e"):
@@ -6320,15 +6632,19 @@ compound numerals. The generator is run with
 
 ```bash
 python3 tools/formant/slovenian_words.py extract /path/to/Sloleks.3.1 forms.tsv 0
-python3 tools/formant/slovenian_words.py generate forms.tsv \
+python3 tools/formant/slovenian_optilex.py extract /path/to/OptiLEX.pdf optilex.tsv
+python3 tools/formant/slovenian_optilex.py merge optilex.tsv forms.tsv merged.tsv
+python3 tools/formant/slovenian_words.py generate merged.tsv \
     --manual-min 0 --auto-min 100 --form-min 1 [--names-report names.tsv]
 ```
 
 (the first step streams 13 GB of XML in about four minutes; the 275 MB zip
-is `Sloleks.3.1.zip` at the handle above; `generate` takes a minute and
-writes the fifteen tables into `src/common/languages/sl/tables/`, reading
-`HAND_ENTRIES` of `src/common/languages/sl/lexicon.rs` and the two SP files of
-names in `tools/formant/`; `--names-report` lists every entry of the
+is `Sloleks.3.1.zip` at the handle above; the second reads the 16.9 MB PDF
+of OptiLEX in half a minute and the third merges in another, see "OptiLEX"
+above; `generate` takes two minutes and
+writes the sixteen tables into `src/common/languages/sl/tables/`, reading
+`HAND_ENTRIES` of `src/common/languages/sl/lexicon.rs`, the two SP files of
+names in `tools/formant/` and `slovenian_names_common.tsv`; `--names-report` lists every entry of the
 tables of names with the lexicon's reading and the frequencies of the name
 and the common word, which is how the tables were reviewed). The SP files
 were made from Fran.si: the search page

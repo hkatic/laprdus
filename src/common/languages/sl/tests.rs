@@ -1745,3 +1745,83 @@ fn the_slovenian_l_is_the_clear_one_2026_12_02() {
     let hr = Frontend::new(Language::Croatian);
     assert!(ph_of(&hr.process(&chars("ala"), Punctuation::Period, false)).contains(&Ph::L));
 }
+
+/// The Slovenian tester's report of 2026-12-09 (ISSUES.md I-37 to I-39)
+#[test]
+fn slovenian_testers_report_of_2026_12_09() {
+    let frontend = slovenian();
+    check(
+        &frontend,
+        &[
+            // naglasí the verb inside a sentence that has no other verb, naglási
+            // the noun's plural, which needs one, and at the head of a sentence
+            ("Laprdus večino besed naglasi pravilno", "l'a:pərdus vEč'i:nO bEs'é:t naglas'i: prav'i:lnO"),
+            ("Afriški naglasi so zanimivi", "'a:friški nagl'a:si sO zanim'i:vi"),
+            ("Naglasi so zanimivi", "nagl'a:si sO zanim'i:vi"),
+            ("Naglasi besedo", "nagl'a:si bEs'é:dO"),
+            ("Ti naglasi so lepi", "t'i: nagl'a:si sO l'é:pi"),
+            // The same for the other masculine plurals of the table (SUK 1.1)
+            ("Na knjigo odgovori s knjigo", "na knj'i:gO OdgOvOr'i: s knj'i:gO"),
+            ("Vprašanja in odgovori", "upraš'a:nja in Odg'O:vOri"),
+            ("Naši gosti", "n'a:ši g'O:sti"),
+            // After trije and štirje, which agree with it, also as digits
+            // (found in the review of the round)
+            ("Trije gosti", "tr'i:jE g'O:sti"),
+            ("štirje odgovori", "št'i:rjE Odg'O:vOri"),
+            // Not after a degree word, nor for the feminine nouns and the
+            // adjectives of the table
+            ("Bili so svetli in dokaj gosti", "bil'i: sO sv'E:tli in d'ó:kaj g'O:sti"),
+            ("Brez moči", "brEz mOč'i:"),
+            // dvópičje and pòdpičje on the first part alone, in every form (the
+            // tester: "dvópičje, not dvopíčje"; SSKJ² and SP 2001 dvópíčje,
+            // pòdpíčje), also as the names of the colon and the semicolon
+            ("Na koncu je dvopičje", "na k'O:ncu jE dv'ó:pičjE"),
+            ("Brez dvopičja", "brEz dv'ó:pičja"),
+            ("Z dvopičjem", "z dv'ó:pičjEm"),
+            ("Postavi podpičje", "pOst'a:vi p'OtpičjE"),
+            ("Pred podpičjem", "prEt p'OtpičjEm"),
+        ],
+    );
+    assert_eq!(phones(&frontend, "dvopičje"), phones(&frontend, "Dvopičje"));
+}
+
+/// The tester's report of 2026-12-08 (ISSUES.md I-41): Kristina was stressed
+/// right only with a capital. A spelling of the tables of names that no common
+/// word has (`tables/name_only.txt`) is the name in small letters and in
+/// capitals too, at the head of a clause and inside it; a name spelled like a
+/// common word keeps the common word in small letters (the maintainer's rule
+/// of 2026-12-08, as I-36 for Croatian, Serbian and Bosnian).
+#[test]
+fn slovenian_names_in_any_letters_2026_12_09() {
+    let frontend = slovenian();
+    check(
+        &frontend,
+        &[
+            // SP 2001 Kristína -e
+            ("Videl sem Kristino", "v'i:dEw səm krist'i:nO"),
+            ("Videl sem kristino", "v'i:dEw səm krist'i:nO"),
+            ("VIDEL SEM KRISTINO", "v'i:dEw səm krist'i:nO"),
+            ("kristina", "krist'i:na"),
+            ("KRISTINA", "krist'i:na"),
+            ("kristina je prišla", "krist'i:na jE prišl'a"),
+            // SP 2001 Bôhinj Bohínja
+            ("v bohinju", "u bOh'i:nju"),
+            ("V BOHINJU", "u bOh'i:nju"),
+            // Common words keep their reading in small letters: sobóta, peró,
+            // román, véra, samó
+            ("v murski soboti", "u m'u:rski sOb'ó:ti"),
+            ("v Murski Soboti", "u m'u:rski s'ó:bOti"),
+            ("pero", "pEr'ó:"),
+            ("roman", "rOm'a:n"),
+            ("vera", "v'é:ra"),
+            ("samo", "sam'ó:"),
+        ],
+    );
+    for (small, capital) in [("kristina", "Kristina"), ("bohinj", "Bohinj"), ("peter", "Peter"), ("irina", "Irina")] {
+        for text in [format!("videl sem {small}"), format!("{small} je tu")] {
+            let written = text.replace(small, capital);
+            assert_eq!(phones(&frontend, &text), phones(&frontend, &written), "{text}");
+            assert_eq!(phones(&frontend, &text), phones(&frontend, &text.to_uppercase()), "{text}");
+        }
+    }
+}

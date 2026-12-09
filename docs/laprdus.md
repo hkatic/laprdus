@@ -1839,6 +1839,13 @@ Laprdus je slobodan program pod licencom GNU GPL v3. Naglasak engleskih riječi 
 >
 > THIS SOFTWARE IS PROVIDED BY CARNEGIE MELLON UNIVERSITY "AS IS" AND ANY EXPRESSED OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL CARNEGIE MELLON UNIVERSITY NOR ITS EMPLOYEES BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+Naglasak slovenskih riječi glasovi uzimaju iz tablica izrađenih iz dvaju slovenskih rječnika, oba pod licencom Creative Commons Imenovanje-Dijeli pod istim uvjetima 4.0 (CC BY-SA 4.0):
+
+- Sloleks 3.1, leksikon oblika slovenskih riječi (Centar za jezične resurse i tehnologije Sveučilišta u Ljubljani, CJVT; CLARIN.SI, http://hdl.handle.net/11356/2080);
+- OptiLEX, Slovar izgovarjav (Jerneja Žganec Gros, Tanja Mirtič, Miroslav Romih, Kozma Ahačič; ZRC SAZU, Inštitut za slovenski jezik Frana Ramovša, Ljubljana 2022, DOI 10.3986/9789610506720).
+
+Tablice se nalaze u izvornom kodu programa (`src/common/languages/sl/tables/`), a način na koji su izrađene opisan je u dokumentaciji za razvoj.
+
 ---
 
 Zadnja izmjena: kolovoz 2026.

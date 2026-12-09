@@ -13,12 +13,12 @@ besni	besní	bêsni
 besnim	besním	bêsnim	
 bistri	bistrí	bístri	
 bistrim	bistrím	bístrim	
-blagoslovi	blagosloví	blagoslôvi	
+blagoslovi	blagosloví	blagoslôvi	m
 blažil	blažíw	blažíł	l7
 blebeta	blebetá	blebéta	
 blede	blêde	bléde	
 bledi	bledí	blédi	
-bobni	bobní	bóbni	
+bobni	bobní	bóbni	m
 bodel	bôdəw	bôdəw	l
 bodri	bodrí	bódri	
 bodril	bodríw	bodríł	l22
@@ -26,17 +26,17 @@ bogate	bogaté	bogáte
 bogati	bogatí	bogáti	
 bogatim	bogatím	bogátim	
 boje	bojé	bóje	
-boji	bojí	bôji	
+boji	bojí	bôji	m
 boli	bolí	bóli	
-bori	borí	bôri	
+bori	borí	bôri	m
 brbota	brbotá	brbôta	
 brede	brêde	bréde	
 bremeni	bremení	breméni	
 brenkal	brénkaw	brenkáł	l18
 brenkala	brénkala	brenkála	l
-bresti	brêsti	brésti	
+bresti	brêsti	brésti	m
 brisala	brísala	brisála	l
-brsti	brstí	bŕsti	
+brsti	brstí	bŕsti	m
 brusil	brúsiw	brusíł	l11
 brzi	brzí	bŕzi	
 buči	bučí	búči	
@@ -44,7 +44,7 @@ cedil	cedíw	cedíł	l14
 cepeta	cepetá	cepéta	
 cmoka	cmoká	cmôka	
 cokla	coklá	cókla	
-cveti	cvetí	cvéti	
+cveti	cvetí	cvéti	m
 dani	daní	dáni	
 danim	daním	dánim	
 debeli	debelí	debéli	
@@ -58,13 +58,13 @@ divja	divjá	dívja
 dobe	dobé	dôbe	
 dobi	dobí	dôbi	
 doda	dodá	dóda	
-dogovori	dogovorí	dogôvori	
-doleti	doletí	doléti	
+dogovori	dogovorí	dogôvori	m
+doleti	doletí	doléti	m
 določil	dolóčiw	določíł	l31
 doni	doní	dóni	
-donosi	donósi	donôsi	
+donosi	donósi	donôsi	m
 dopolnil	dopôlniw	dopolníł	l13
-dopusti	dopustí	dopústi	
+dopusti	dopustí	dopústi	m
 draži	dráži	draží	
 dražil	drážiw	dražíł	l38
 dreka	dreká	drêka	
@@ -78,7 +78,7 @@ dvigala	dvígala	dvigála	l
 dvigali	dvígali	dvigáli	l
 dvigalo	dvígalo	dvigálo	l
 frfota	frfotá	frfôta	
-gasi	gasí	gási	
+gasi	gasí	gási	m
 gasil	gasíw	gasíł	l13
 gibal	gíbaw	gibáł	l26
 gibala	gíbala	gibála	l
@@ -86,28 +86,28 @@ gibali	gíbali	gibáli	l
 gibalo	gíbalo	gibálo	l
 gladil	gládiw	gladíł	l5
 gladila	gládila	gladíla	l
-glasi	glasí	glási	
+glasi	glasí	glási	m
 glasil	glasíw	glasíł	l22
 gnil	gníw	gníw	l
 gnojil	gnojíw	gnojíł	l94
-goli	golí	góli	
+goli	golí	góli	m
 goljufa	goljufá	goljúfa	
-goni	góni	gôni	
+goni	góni	gôni	m
 gonil	gôniw	goníł	l67
 gori	gorí	gôri	
-gosti	gostí	gôsti	
+gosti	gostí	gôsti	m
 gostil	gostíw	gostíł	l10
 gostim	gostím	góstim	
-govori	govorí	gôvori	
+govori	govorí	gôvori	m
 govoril	govóriw	govoríł	l1
 grdi	grdí	gŕdi	
 gredo	gredò	grêdo	
 grel	gréw	gréł	l4
-grmi	grmí	gŕmi	
+grmi	grmí	gŕmi	m
 grozi	grozí	grôzi	
-hiti	hití	híti	
+hiti	hití	híti	m
 hladil	hladíw	hladíł	l6
-hlapi	hlapí	hlápi	
+hlapi	hlapí	hlápi	m
 hlačam	hlačám	hláčam	
 hotel	hôtew	hotéł	l
 hrabri	hrabrí	hrábri	
@@ -116,29 +116,29 @@ hranila	hránila	hraníla	l
 hranili	hránili	hraníli	l
 hranilo	hránilo	hranílo	l
 hromi	hromí	hrômi	
-hrumi	hrumí	hrúmi	
+hrumi	hrumí	hrúmi	m
 igra	igrá	ígra	
 igram	igrám	ígram	
 ihti	ihtí	íhti	
 iskri	iskrí	ískri	
-izbori	izborí	izbôri	
+izbori	izborí	izbôri	m
 izdaj	izdàj	izdáj	
-izgovori	izgovorí	izgôvori	
+izgovori	izgovorí	izgôvori	m
 izgube	izgubé	izgúbe	
 izgubi	izgubí	izgúbi	
 izkopa	izkopá	izkópa	
-izleti	izletí	izléti	
+izleti	izletí	izléti	m
 izločala	izlóčala	izločála	l
 izločil	izlóčiw	izločíł	l3
-izpusti	izpustí	izpústi	
+izpusti	izpustí	izpústi	m
 izrazita	izrázita	izrazíta	
 izrazite	izrázite	izrazíte	
 izraziti	izráziti	izrazíti	
 izročil	izróčiw	izročíł	l4
-izstreli	izstrelí	izstréli	
+izstreli	izstrelí	izstréli	m
 iztekle	iztêkle	iztékle	l
 izteklo	iztêklo	iztéklo	l
-izvozi	izvózi	izvôzi	
+izvozi	izvózi	izvôzi	m
 jasni	jasní	jásni	
 jezi	jezí	jézi	
 jezika	jeziká	jezíka	
@@ -157,7 +157,7 @@ karate	kárate	karaté
 kasni	kasní	kásni	
 keglja	kegljá	kéglja	
 kesa	kesá	kèsa	
-kipi	kipí	kípi	
+kipi	kipí	kípi	m
 kisli	kislí	kísli	
 kislim	kislím	kíslim	
 klepeta	klepetá	klepéta	
@@ -166,7 +166,7 @@ klobasa	klobasá	klobása
 klobasam	klobasám	klobásam	
 klofuta	klofutá	klofúta	
 koklja	kokljá	kóklja	
-kolovrati	kolovráti	kolôvrati	
+kolovrati	kolovráti	kolôvrati	m
 kopal	kópaw	kopáł	l2
 kopni	kopní	kôpni	
 kopnim	kopním	kôpnim	
@@ -174,7 +174,7 @@ kosil	kósiw	kosíł	l51
 kosila	kósila	kosíla	l
 kosili	kósili	kosíli	l
 kosilo	kósilo	kosílo	l
-koti	kotí	kóti	
+koti	kotí	kóti	m
 košati	košatí	košáti	
 krepil	krepíw	krepíł	l20
 kril	kríw	kríł	l82
@@ -186,7 +186,7 @@ krmila	kŕmila	krmíla	l
 krmili	kŕmili	krmíli	l
 krmilo	kŕmilo	krmílo	l
 krohota	krohotá	krohôta	
-kroji	krojí	krôji	
+kroji	krojí	krôji	m
 kroma	króma	krôma	
 kroti	krotí	króti	
 krpati	kŕpati	krpáti	
@@ -224,11 +224,11 @@ lokal	lókaw	lokáł	l
 lokala	lókala	lokála	l
 lokale	lókale	lokále	l
 lokali	lókali	lokáli	l
-lomi	lómi	lômi	
+lomi	lómi	lômi	m
 lomil	lômiw	lomíł	l32
 lopne	lôpne	lópne	
 love	lové	lôve	
-lovi	loví	lôvi	
+lovi	loví	lôvi	m
 ločil	lóčiw	ločíł	l60
 loščila	lóščila	loščíla	l
 mahal	máhaw	maháł	l5
@@ -262,7 +262,7 @@ mečem	méčem	mêčem
 mečka	mečká	mêčka	
 mešal	méšaw	mešáł	l2
 miril	miríw	miríł	l11
-mojstri	mojstrí	mójstri	
+mojstri	mojstrí	mójstri	m
 mokri	mokrí	môkri	
 mokrim	mokrím	môkrim	
 mora	móra	môra	
@@ -278,27 +278,27 @@ mrtvi	mrtví	mŕtvi
 mrtvim	mrtvím	mŕtvim	
 nabijalo	nabíjalo	nabijálo	l
 nadomestil	nadomestíw	nadomestíł	l26
-naglasi	naglasí	naglási	
+naglasi	naglasí	naglási	m
 nagniti	nágniti	nagníti	
-nagovori	nagovorí	nagôvori	
+nagovori	nagovorí	nagôvori	m
 nagradi	nagradí	nagrádi	
 najem	najém	najèm	
-nakloni	naklóni	naklôni	
-naleti	naletí	naléti	
-nanosi	nanósi	nanôsi	
+nakloni	naklóni	naklôni	m
+naleti	naletí	naléti	m
+nanosi	nanósi	nanôsi	m
 napenjala	napénjala	napenjála	l
 napenjalo	napénjalo	napenjálo	l
-napoji	napojí	napôji	
+napoji	napojí	napôji	m
 napoti	napotí	napóti	
 napotil	napótiw	napotíł	l2
 naravna	naravná	narávna	
 naročil	naróčiw	naročíł	l38
-nasadi	nasadí	nasádi	
+nasadi	nasadí	nasádi	m
 naslanjala	naslánjala	naslanjála	l
 naslanjalo	naslánjalo	naslanjálo	l
-nasloni	naslóni	naslôni	
-naslovi	nasloví	naslôvi	
-navali	navalí	naváli	
+nasloni	naslóni	naslôni	m
+naslovi	nasloví	naslôvi	m
+navali	navalí	naváli	m
 navijal	navíjaw	navijáł	l1
 navijala	navíjala	navijála	l
 navijalo	navíjalo	navijálo	l
@@ -320,7 +320,7 @@ noči	nočí	nôči
 obešal	obéšaw	obešáł	l5
 obešala	obéšala	obešála	l
 obešalo	obéšalo	obešálo	l
-oblati	obláti	óblati	
+oblati	obláti	óblati	m
 oblačil	obláčiw	oblačíł	l98
 oblačila	obláčila	oblačíla	l
 oblačili	obláčili	oblačíli	l
@@ -329,45 +329,45 @@ oblega	obléga	óblega
 obnemogle	obnemôgle	obnemógle	l
 obnemogli	obnemôgli	obnemógli	l
 obnovi	obnoví	obnôvi	
-oboli	obolí	óboli	
+oboli	obolí	óboli	m
 obori	oborí	obóri	
 obrede	obrêde	obréde	
 obresti	obrêsti	obrésti	
 obstoja	obstója	obstôja	
-obstoji	obstojí	obstôji	
+obstoji	obstojí	obstôji	m
 obuval	obúvaw	obuváł	l72
 obuvala	obúvala	obuvála	l
 obuvali	obúvali	obuváli	l
 obuvalo	obúvalo	obuválo	l
 obvestil	obvéstiw	obvestíł	l30
-obvozi	obvózi	obvôzi	
+obvozi	obvózi	obvôzi	m
 oddaj	oddàj	oddáj	
 odevala	odévala	odevála	l
-odgovori	odgovorí	odgôvori	
-odkloni	odklóni	odklôni	
-odklopi	odklópi	odklôpi	
-odleti	odletí	odléti	
-odlomi	odlómi	odlômi	
+odgovori	odgovorí	odgôvori	m
+odkloni	odklóni	odklôni	m
+odklopi	odklópi	odklôpi	m
+odleti	odletí	odléti	m
+odlomi	odlómi	odlômi	m
 odmikala	odmíkala	odmikála	l
 odpirala	odpírala	odpirála	l
 odpiralo	odpíralo	odpirálo	l
 odprem	odprèm	odprém	
 odpremo	odprêmo	odprémo	
-odpusti	odpustí	odpústi	
+odpusti	odpustí	odpústi	m
 odre	odrè	ódre	
-odredi	odredí	odrédi	
-odstreli	odstrelí	odstréli	
+odredi	odredí	odrédi	m
+odstreli	odstrelí	odstréli	m
 odvajal	odvájaw	odvajáł	l31
 odvajala	odvájala	odvajála	l
 odvajali	odvájali	odvajáli	l
 odvajalo	odvájalo	odvajálo	l
 odvrti	odvrtí	odvŕti	
-oglasi	oglasí	oglási	
+oglasi	oglasí	oglási	m
 ogledal	oglédaw	ogledáł	l6
 ogledala	oglédala	ogledála	l
 ogledali	oglédali	ogledáli	l
 ogledalo	oglédalo	ogledálo	l
-ogovori	ogovorí	ogôvori	
+ogovori	ogovorí	ogôvori	m
 ogradi	ogradí	ográdi	
 ogreval	ogrévaw	ogreváł	l6
 ogrevala	ogrévala	ogrevála	l
@@ -378,13 +378,13 @@ ogrinjala	ogrínjala	ogrinjála	l
 ogrinjali	ogrínjali	ogrinjáli	l
 ogrinjalo	ogrínjalo	ogrinjálo	l
 okoliša	okolíša	okóliša	
-okoliši	okolíši	okóliši	
-okrasi	okrasí	okrási	
+okoliši	okolíši	okóliši	m
+okrasi	okrasí	okrási	m
 okrasti	okrásti	ókrasti	
 okrogli	okroglí	okrógli	
 omamil	omámiw	omamíł	l25
 omamila	omámila	omamíla	l
-omeji	omejí	omêji	
+omeji	omejí	omêji	m
 omete	omête	ométe	
 onesnaževal	onesnaževàw	onesnaževáł	l46
 opel	opéw	ópəł	l
@@ -438,8 +438,8 @@ piskala	pískala	piskála	l
 piskalo	pískalo	piskálo	l
 plakata	plákata	plakáta	
 plakate	plákate	plakáte	
-plakati	plákati	plakáti	
-plameni	plamení	plaméni	
+plakati	plákati	plakáti	m
+plameni	plamení	plaméni	m
 planete	plánete	planéte	
 plašila	plášila	plašíla	l
 plašilo	plášilo	plašílo	l
@@ -451,19 +451,19 @@ plete	plête	pléte
 plezal	plézaw	plezáł	l2
 plezala	plézala	plezála	l
 plezalo	plézalo	plezálo	l
-plodi	plodí	plódi	
+plodi	plodí	plódi	m
 pobudi	pobudí	pobúdi	
 poceni	pocení	pocéni	
 poda	podá	pôda	
-podi	podí	pôdi	
+podi	podí	pôdi	m
 podlega	podléga	pôdlega	
 podleže	podléže	pôdleže	
-podoji	podojí	podôji	
-podredi	podredí	pòdrédi	
-pogoji	pogojí	pogóji	
+podoji	podojí	podôji	m
+podredi	podredí	pòdrédi	m
+pogoji	pogojí	pogóji	m
 pogosti	pogostí	pogósti	
 pogostim	pogostím	pogóstim	
-pogovori	pogovorí	pogôvori	
+pogovori	pogovorí	pogôvori	m
 pogrebe	pogrêbe	pogrébe	
 pogubi	pogubí	pogúbi	
 pojasnil	pojásniw	pojasníł	l2
@@ -475,8 +475,8 @@ pojenja	pojénja	pojênja
 pokala	pókala	pokála	l
 pokale	pókale	pokále	l
 pokali	pókali	pokáli	l
-pokloni	poklóni	poklôni	
-poklopi	poklópi	poklôpi	
+pokloni	poklóni	poklôni	m
+poklopi	poklópi	poklôpi	m
 pokopa	pokopá	pokópa	
 pokori	pokorí	pokóri	
 pokrival	pokrívaw	pokriváł	l17
@@ -488,7 +488,7 @@ polegli	polégli	polêgli	l
 poleni	polení	poléni	
 poleti	poletí	poléti	
 polnil	pôlniw	polníł	l22
-polomi	polómi	polômi	
+polomi	polómi	polômi	m
 polomijo	polómijo	polomíjo	
 pomagal	pomágaw	pomagáł	l1
 pomagala	pomágala	pomagála	l
@@ -501,11 +501,11 @@ pomikalo	pomíkalo	pomikálo	l
 pomiril	pomíriw	pomiríł	l1
 pomirjeval	pomirjevàw	pomirjeváł	l65
 pomladi	pomladí	pomládi	
-pomoli	pomóli	pomôli	
-pomori	pomorí	pomôri	
+pomoli	pomóli	pomôli	m
+pomori	pomorí	pomôri	m
 pomoči	pomóči	pomočí	
-ponori	ponorí	ponôri	
-ponosi	ponósi	ponôsi	
+ponori	ponorí	ponôri	m
+ponosi	ponósi	ponôsi	m
 ponovi	ponoví	ponôvi	
 pooblastil	pooblástiw	pooblastíł	l85
 popa	pópa	pôpa	
@@ -513,21 +513,21 @@ popravil	popráviw	popravíł	l9
 popravila	poprávila	popravíla	l
 popravili	poprávili	popravíli	l
 popravilo	poprávilo	popravílo	l
-popusti	popustí	popústi	
+popusti	popustí	popústi	m
 poračuna	poračúna	pòračúna	
 porekel	porékəw	porêkəł	l8
-porodi	porodí	poródi	
+porodi	porodí	poródi	m
 poročil	poróčiw	poročíł	l47
 posladka	posladká	posládka	
 postelje	postélje	póstelje	
-posti	postí	pôsti	
-postroji	postrojí	postrôji	
+posti	postí	pôsti	m
+postroji	postrojí	postrôji	m
 posvaril	posváriw	posvaríł	l1
 potekle	potêkle	potékle	l
 potekli	potêkli	potékli	l
 poteče	potêče	potéče	
 poti	potí	póti	
-potopi	potopí	potópi	
+potopi	potopí	potópi	m
 potrdil	potŕdiw	potrdíł	l2
 povabil	povábiw	povabíł	l1
 povesti	povêsti	povésti	
@@ -553,20 +553,20 @@ predaj	predàj	predáj
 predal	predáw	predáł	l
 predani	predaní	predáni	
 predel	predéw	predéł	l
-predeli	predelí	predéli	
-preglasi	preglasí	preglási	
-pregovori	pregovorí	pregôvori	
+predeli	predelí	predéli	m
+preglasi	preglasí	preglási	m
+pregovori	pregovorí	pregôvori	m
 pregradi	pregradí	pregrádi	
 pregrinjal	pregrínjaw	pregrinjáł	l49
 pregrinjala	pregrínjala	pregrinjála	l
 pregrinjali	pregrínjali	pregrinjáli	l
 pregrinjalo	pregrínjalo	pregrinjálo	l
-prehladi	prehladí	prehládi	
+prehladi	prehladí	prehládi	m
 preje	prejé	prêje	
 prekinjala	prekínjala	prekinjála	l
 prekopa	prekopá	prekópa	
-preleti	preletí	preléti	
-prelomi	prelómi	prelômi	
+preleti	preletí	preléti	m
+prelomi	prelómi	prelômi	m
 premami	premámi	prémami	
 premeni	premení	preméni	
 premore	premóre	premôre	
@@ -576,7 +576,7 @@ prenašal	prenášaw	prenašáł	l1
 prenašala	prenášala	prenašála	l
 prenašalo	prenášalo	prenašálo	l
 prenovi	prenoví	prenôvi	
-preparati	prepárati	preparáti	
+preparati	prepárati	preparáti	m
 preplete	preplête	prepléte	
 prepozna	prepozná	prepôzna	
 prepusti	prepustí	prepústi	
@@ -587,8 +587,8 @@ presvetli	presvetlí	presvêtli
 pretepe	pretêpe	pretépe	
 preteče	pretêče	pretéče	
 preteči	pretêči	pretéči	
-prevali	prevalí	preváli	
-prevozi	prevózi	prevôzi	
+prevali	prevalí	preváli	m
+prevozi	prevózi	prevôzi	m
 prevrete	prevrête	prevréte	
 prevzgoji	prevzgojí	prevzgóji	
 prešle	prešlè	prêšle	l
@@ -597,18 +597,18 @@ preži	preží	préži
 prežive	preživé	prežíve	
 preživi	preživí	prežívi	
 preživim	preživím	prežívim	
-pribori	priborí	pribôri	
+pribori	priborí	pribôri	m
 prideta	prídeta	pridéta	
 prijemala	prijémala	prijemála	l
-prikloni	priklóni	priklôni	
-prileti	priletí	priléti	
+prikloni	priklóni	priklôni	m
+prileti	priletí	priléti	m
 pripetim	pripetím	pripétim	
 priporočil	priporóčiw	priporočíł	l41
-pripusti	pripustí	pripústi	
+pripusti	pripustí	pripústi	m
 prispeta	prispêta	prispéta	
 prižigala	prižígala	prižigála	l
 proda	prodá	próda	
-proglasi	proglasí	proglási	
+proglasi	proglasí	proglási	m
 proslavi	proslaví	proslávi	
 pršil	pršíw	pršíł	l75
 puhal	púhaw	puháł	l11
@@ -621,17 +621,17 @@ rastel	rástəw	rástəw	l
 rastem	rástem	rastém	
 rasti	rásti	rastí	
 ravna	ravná	rávna	
-razglasi	razglasí	razglási	
-razgovori	razgovorí	razgôvori	
-razkroji	razkrojí	razkrôji	
+razglasi	razglasí	razglási	m
+razgovori	razgovorí	razgôvori	m
+razkroji	razkrojí	razkrôji	m
 razkužil	razkúžiw	razkužíł	l34
 razkužila	razkúžila	razkužíla	l
 razkužili	razkúžili	razkužíli	l
 razpel	razpéw	razpéł	l8
 razplete	razplête	razpléte	
-razporedi	razporedí	razporédi	
+razporedi	razporedí	razporédi	m
 razpršil	razpŕšiw	razpršíł	l14
-razpusti	razpustí	razpústi	
+razpusti	razpustí	razpústi	m
 razredčil	razrédčiw	razredčíł	l10
 razredčila	razrédčila	razredčíla	l
 razredčilo	razrédčilo	razredčílo	l
@@ -642,7 +642,7 @@ računali	račúnali	računáli	l
 računalo	račúnalo	računálo	l
 rdeči	rdečí	rdéči	
 rdečim	rdečím	rdéčim	
-redi	redí	rédi	
+redi	redí	rédi	m
 redčil	rédčiw	redčíł	l55
 redčila	rédčila	redčíla	l
 rezal	rézaw	rezáł	l2
@@ -661,7 +661,7 @@ rjavi	rjaví	rjávi
 rjavim	rjavím	rjávim	
 rodil	rodíw	rodíł	l1
 rogati	rógati	rogáti	
-roji	rojí	rôji	
+roji	rojí	rôji	m
 ropota	ropotá	ropôta	
 ropotal	ropotàw	ropotáł	l9
 rosi	rosí	rôsi	
@@ -687,7 +687,7 @@ sežeta	séžeta	sežéta
 sivi	siví	sívi	
 sivim	sivím	sívim	
 skali	skalí	skáli	
-skloni	sklóni	sklôni	
+skloni	sklóni	sklôni	m
 skrivala	skrívala	skrivála	l
 skrivalo	skrívalo	skriválo	l
 slabi	slabí	slábi	
@@ -698,7 +698,7 @@ slavi	slaví	slávi
 slepi	slepí	slépi	
 slepil	slepíw	slepíł	l28
 slepim	slepím	slépim	
-sloni	sloní	slôni	
+sloni	sloní	slôni	m
 smeje	smêje	smejé	
 smeti	sméti	smetí	
 smoli	smolí	smôli	
@@ -719,14 +719,14 @@ spiralo	spíralo	spirálo	l
 splavila	splávila	splavíla	l
 splete	splête	spléte	
 spodbudi	spodbudí	spodbúdi	
-spodleti	spodletí	spodléti	
-spoji	spojí	spôji	
+spodleti	spodletí	spodléti	m
+spoji	spojí	spôji	m
 sporočil	sporóčiw	sporočíł	l24
-spoti	spotí	spóti	
+spoti	spotí	spóti	m
 spravila	správila	spravíla	l
 spravilo	správilo	spravílo	l
 spuste	spusté	spúste	
-spusti	spustí	spústi	
+spusti	spustí	spústi	m
 spuščala	spúščala	spuščála	l
 spuščalo	spúščalo	spuščálo	l
 sramoti	sramotí	sramôti	
@@ -745,7 +745,7 @@ stopal	stópaw	stopáł	l63
 stopala	stópala	stopála	l
 stopali	stópali	stopáli	l
 stopalo	stópalo	stopálo	l
-stopi	stopí	stópi	
+stopi	stopí	stópi	m
 stopica	stopíca	stópica	
 strašil	strašíw	strašíł	l26
 strdi	stŕdi	strdí	
@@ -756,19 +756,19 @@ strgali	stŕgali	strgáli	l
 strgalo	stŕgalo	strgálo	l
 strmi	strmí	stŕmi	
 strmim	strmím	stŕmim	
-stroji	strojí	strôji	
+stroji	strojí	strôji	m
 sunite	súnite	suníte	
-suniti	súniti	suníti	
+suniti	súniti	suníti	m
 suši	suší	súši	
 sušil	sušíw	sušíł	l20
 svaril	svaríw	svaríł	l35
 svetil	svétiw	svetíł	l59
 svetli	svetlí	svêtli	
 svetlim	svetlím	svêtlim	
-tabori	taborí	tábori	
+tabori	taborí	tábori	m
 taca	tacá	táca	
 talil	talíw	talíł	l32
-temelji	temeljí	têmelji	
+temelji	temeljí	têmelji	m
 temni	temní	tèmni	
 temnim	temním	tèmnim	
 tesni	tesní	têsni	
@@ -781,7 +781,7 @@ tipala	típala	tipála	l
 tipali	típali	tipáli	l
 tipalo	típalo	tipálo	l
 tipkala	típkala	tipkála	l
-tiči	tičí	tíči	
+tiči	tičí	tíči	m
 tolažil	tolážiw	tolažíł	l4
 tolažila	tolážila	tolažíla	l
 tolažilo	tolážilo	tolažílo	l
@@ -800,22 +800,22 @@ trobil	tróbiw	trobíł	l73
 turbopuhala	turbopúhala	turbopuhála	l
 turbopuhalo	turbopúhalo	turbopuhálo	l
 ujemi	ujêmi	ujémi	
-ukloni	uklóni	uklôni	
-ulovi	uloví	ulôvi	
-umori	umorí	umôri	
+ukloni	uklóni	uklôni	m
+ulovi	uloví	ulôvi	m
+umori	umorí	umôri	m
 uspaval	uspávaw	uspaváł	l55
 uspavala	uspávala	uspavála	l
 uspavali	uspávali	uspaváli	l
 uspavalo	uspávalo	uspaválo	l
 ustanovi	ustanoví	ustanôvi	
 utaji	utají	utáji	
-utopi	utopí	utópi	
-uvozi	uvózi	uvôzi	
+utopi	utopí	utópi	m
+uvozi	uvózi	uvôzi	m
 učil	učíw	učíł	l12
 vabil	vábiw	vabíł	l44
-vali	valí	váli	
-valovi	valoví	valôvi	
-vari	varí	vári	
+vali	valí	váli	m
+valovi	valoví	valôvi	m
+vari	varí	vári	m
 varoval	varovàw	varováł	l7
 vede	vêde	véde	
 vedo	vedó	védo	
@@ -827,18 +827,18 @@ veselim	veselím	vesélim
 vesla	veslá	vêsla	
 vesti	vésti	vestí	
 vezem	vézem	vezém	
-večeri	večerí	večéri	
+večeri	večerí	večéri	m
 veže	véže	vêže	
 vihra	vihrá	víhra	
 vil	víw	víł	l67
 vlivalo	vlívalo	vliválo	l
-vlomi	vlómi	vlômi	
+vlomi	vlómi	vlômi	m
 vodene	vodené	vódene	
 vodeni	vodení	vódeni	
 vodenim	vodením	vódenim	
 vodi	vódi	vôdi	
 vodil	vôdiw	vodíł	l2
-voli	vóli	vôli	
+voli	vóli	vôli	m
 volil	vôliw	volíł	l47
 vozil	vôziw	vozíł	l73
 vozla	vozlá	vôzla	
@@ -850,30 +850,30 @@ vrsti	vrstí	vŕsti
 vrtal	vŕtaw	vrtáł	l4
 vrtala	vŕtala	vrtála	l
 vrtalo	vŕtalo	vrtálo	l
-vrti	vrtí	vŕti	
+vrti	vrtí	vŕti	m
 vrtnarijo	vrtnárijo	vrtnaríjo	
 vrši	vrší	vŕši	
 vtikala	vtíkala	vtikála	l
 vzgoji	vzgojí	vzgóji	
-vzleti	vzletí	vzléti	
+vzleti	vzletí	vzléti	m
 vzpodbudi	vzpodbudí	vzpodbúdi	
 zadosti	zadostí	zadôsti	
 zagotovil	zagotôviw	zagotovíł	l2
-zagovori	zagovorí	zagôvori	
+zagovori	zagovorí	zagôvori	m
 zagrinjalo	zagrínjalo	zagrinjálo	l
 zajemala	zajémala	zajemála	l
 zajemalo	zajémalo	zajemálo	l
-zaleti	zaletí	zaléti	
-zalomi	zalómi	zalômi	
+zaleti	zaletí	zaléti	m
+zalomi	zalómi	zalômi	m
 zamete	zamête	zaméte	
 zamudi	zamudí	zamúdi	
-zanosi	zanósi	zanôsi	
+zanosi	zanósi	zanôsi	m
 zapirala	zapírala	zapirála	l
 zapiralo	zapíralo	zapirálo	l
 zaplete	zaplête	zapléte	
 zaroti	zarotí	zaróti	
 zasedi	zasedí	zasédi	
-zasloni	zaslóni	zaslôni	
+zasloni	zaslóni	zaslôni	m
 zastirala	zastírala	zastirála	l
 zatikal	zatíkaw	zatikáł	l26
 zatikalo	zatíkalo	zatikálo	l
@@ -883,7 +883,7 @@ zdravil	zdráviw	zdravíł	l95
 zdravila	zdrávila	zdravíla	l
 zdravili	zdrávili	zdravíli	l
 zdravilo	zdrávilo	zdravílo	l
-zdrsi	zdrsí	zdŕsi	
+zdrsi	zdrsí	zdŕsi	m
 zeleni	zelení	zelêni	
 zelenim	zelením	zelênim	
 zgodi	zgodí	zgódi	
@@ -891,14 +891,14 @@ zgubi	zgubí	zgúbi
 zijal	zijàw	zijáł	l18
 zlati	zlatí	zláti	
 zlatim	zlatím	zlátim	
-zleti	zletí	zléti	
-zlomi	zlómi	zlômi	
+zleti	zletí	zléti	m
+zlomi	zlómi	zlômi	m
 zmede	zmêde	zméde	
 zobati	zóbati	zobáti	
 zori	zorí	zôri	
-zveni	zvení	zvéni	
+zveni	zvení	zvéni	m
 zvesti	zvêsti	zvésti	
-čepi	čepí	čêpi	
+čepi	čepí	čêpi	m
 česna	česná	čêsna	
 čistil	čístiw	čistíł	l67
 čistila	čístila	čistíla	l
@@ -922,9 +922,9 @@ zvesti	zvêsti	zvésti
 šibi	šibí	šíbi	
 škripala	škrípala	škripála	l
 škripalo	škrípalo	škripálo	l
-šotori	šotorí	šotóri	
+šotori	šotorí	šotóri	m
 štorklja	štorkljá	štórklja	
-šumi	šumí	šúmi	
+šumi	šumí	šúmi	m
 žalosti	žalostí	žálosti	
 žela	žéla	žêla	l
 žele	žéle	želé	l

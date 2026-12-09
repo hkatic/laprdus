@@ -3263,10 +3263,14 @@ fn place_names_follow_the_dictionaries_in_their_case_forms() {
         ("mirsad", "u Visokom", "u Vìsokom"),
     ];
     let mut speaker = check_accents_by_voice(CASES);
-    // Only a word written with a capital letter is a place; a place spelled
-    // like a frequent word is not used for the first word of a sentence
+    // A place spelled like a common word is a place only with a capital
+    // letter, and not for the first word of a sentence; one that is only a
+    // name is the place in any case (ISSUES.md I-36)
     speaker.set_voice("zvonko").expect("zvonko");
-    assert!(speaker.say("Pula") != speaker.say("pula"));
+    assert!(speaker.say("u Baru") != speaker.say("u baru"));
+    assert!(speaker.say("u Puli") != speaker.say("u puli"));
+    assert!(speaker.say("u Rovinju") == speaker.say("u rovinju"));
+    assert!(speaker.say("u Rovinju") == speaker.say("U ROVINJU"));
     assert!(speaker.say("Bar ću doći.") == speaker.say("bar ću doći."));
     assert!(speaker.say("Visoko je.") == speaker.say("visoko je."));
     assert!(speaker.say("Ruda je skupa.") == speaker.say("ruda je skupa."));
@@ -5360,6 +5364,43 @@ fn the_slovenian_l_is_clear() {
     }
 }
 
+/// The voice between a contact and the first hissing frame (zero-crossing
+/// rate above 0.25), in ms: in the 60 ms before the hiss, the 5 ms frames
+/// within 12 dB of the loudest frame after the last one more than 14 dB
+/// under it. In vrsta it is the release of the syllabic r's contact.
+fn voiced_before_hiss_ms(audio: &[i16]) -> f64 {
+    let hop = 22050 * 5 / 1000;
+    let n = 2 * hop;
+    let frames: Vec<(f64, f64)> = (0..audio.len().saturating_sub(n))
+        .step_by(hop)
+        .map(|s| (frame_energy(audio, s, n), zero_crossing_rate(&audio[s..s + n])))
+        .collect();
+    let loudest = frames.iter().map(|f| f.0).fold(0.0, f64::max);
+    let hiss = frames.iter().position(|f| f.1 > 0.25 && f.0 > loudest * 1e-4).expect("a hissing frame");
+    let before = &frames[hiss.saturating_sub(12)..hiss];
+    let Some(contact) = before.iter().rposition(|f| f.0 < loudest * 10f64.powf(-1.4)) else { return 0.0 };
+    before[contact + 1..].iter().filter(|f| f.0 > loudest * 10f64.powf(-1.2)).count() as f64 * 5.0
+}
+
+#[test]
+fn the_slovenian_syllabic_r_is_released_before_a_consonant() {
+    // A tester's report of 2026-12-09: "nova vrsta" heard as "nova vsta".
+    // The Slovenian [ər] had only the tongue's contact after its schwa, and
+    // the s came right after it; Apple's Slovenian voice has about 25-30 ms
+    // of voice some 7 dB under the schwa after the contact before the next
+    // consonant (vrsta, vrt, prst, črka, smrt, vrstica), as Croatian has its
+    // second schwa
+    for voice in FORMANT_VOICES {
+        let mut speaker = Speaker::new(voice);
+        assert!(speaker.set_language("sl"));
+        for text in ["vrsta", "nova vrsta", "prst"] {
+            let ms = voiced_before_hiss_ms(&speaker.say(text));
+            info!("{voice} {text}: {ms:.0} ms of voice before the s");
+            assert!(ms >= 15.0, "{voice} {text}: {ms:.0} ms");
+        }
+    }
+}
+
 #[test]
 fn a_voiceless_stop_before_a_pause_is_released_audibly() {
     // The release is all that is heard of a final stop: it has to outlast
@@ -5690,7 +5731,8 @@ fn a_character_talkback_says_was_deleted_is_spelled() {
     // TalkBack's message for a deleted character, "Tekst w je izbrisan"
     // (the maintainer's report of 2026-11-25), "Tekst W izbrisan",
     // "Текст ш је избрисан", "x je izbrisan", "Besedilo č je izbrisano",
-    // "b deleted": the words are spoken, the character is spelled as when
+    // "b deleted", and Samsung's "Izbrisano: a", "Besedilo »č« je
+    // izbrisano": the words are spoken, the character is spelled as when
     // spelling or typing, in the spelling mode and at the spelling speed.
     // A vowel is the letter, not the conjunction a.
     fn joined(speaker: &mut Speaker, before: &str, character: &str, after: &str) -> Vec<i16> {
@@ -5700,7 +5742,7 @@ fn a_character_talkback_says_was_deleted_is_spelled() {
         audio
     }
     // voice, language, text, before, character, after
-    const CASES: [(&str, &str, &str, &str, &str, &str); 9] = [
+    const CASES: [(&str, &str, &str, &str, &str, &str); 12] = [
         ("zvonko", "hr", "Tekst w je izbrisan", "Tekst", "w", "je izbrisan"),
         ("zvonko", "hr", "Tekst W izbrisan", "Tekst", "W", "izbrisan"),
         ("zvonko", "hr", "Tekst a je izbrisan", "Tekst", "a", "je izbrisan"),
@@ -5710,6 +5752,9 @@ fn a_character_talkback_says_was_deleted_is_spelled() {
         ("mirsad", "bs", "x je izbrisan", "", "x", "je izbrisan"),
         ("zvonko", "sl", "Besedilo č je izbrisano", "Besedilo", "č", "je izbrisano"),
         ("zvonko", "hr", "Tekst Š je izbrisan", "Tekst", "Š", "je izbrisan"),
+        ("zvonko", "hr", "Izbrisano: a", "Izbrisano:", "a", ""),
+        ("stojan", "sr", "Избрисано: ш", "Избрисано:", "ш", ""),
+        ("zvonko", "sl", "Besedilo »č« je izbrisano", "Besedilo", "č", "je izbrisano"),
     ];
     let mut speaker = Speaker::empty();
     for mode in [SpellingMode::LetterSounds, SpellingMode::LetterNames] {
