@@ -297,6 +297,7 @@ Testers are named by role only.
 - **Wanted:** the deleted character spoken as when spelling or typing on the keyboard (spelling mode, spelling speed, the user's spelling entries)
 - **Notes:** TalkBack's templates (`template_text_removed`) are "Tekst %1$s izbrisan" (hr; the phone says "Tekst %1$s je izbrisan"), "Текст %1$s је избрисан" / "Tekst %1$s je izbrisan" (sr), "%1$s je izbrisan" (bs) and "Besedilo %1$s je izbrisano" (sl). A deleted symbol arrives as its name.
 - **Now:** the engine recognizes these messages (one character between the template's words) and spells the character as when spelling or typing; the words around it are read as text. A deleted word stays text.
+- **2026-12-09:** the TalkBack on the S22 is Samsung's (16.0.01.0). The strings of its APK, read from the phone: `template_text_removed` as Google's above (hr "Tekst %1$s izbrisan", without je; "Tekst w je izbrisan" is the Serbian Latin wording), and a template of its own, `read_out_deleted`: "Izbrisano: %s" (hr, sr Latin, bs), "Избрисано: %s" (sr), "Besedilo »%s« je izbrisano" (sl), which the engine now recognizes too (this commit; the colon is required, so "Izbrisano m" stays text with a lone letter). Still open: which of the two TalkBack sends for Backspace and for Delete, logged on the phone, which was locked.
 - **Fixed in:** e63237e
 - **To confirm:** on the phone, what TalkBack really sends (the debug build's `SpeechRequestLog`), then the maintainer by ear
 

@@ -5583,7 +5583,8 @@ fn a_character_talkback_says_was_deleted_is_spelled() {
     // TalkBack's message for a deleted character, "Tekst w je izbrisan"
     // (the maintainer's report of 2026-11-25), "Tekst W izbrisan",
     // "Текст ш је избрисан", "x je izbrisan", "Besedilo č je izbrisano",
-    // "b deleted": the words are spoken, the character is spelled as when
+    // "b deleted", and Samsung's "Izbrisano: a", "Besedilo »č« je
+    // izbrisano": the words are spoken, the character is spelled as when
     // spelling or typing, in the spelling mode and at the spelling speed.
     // A vowel is the letter, not the conjunction a.
     fn joined(speaker: &mut Speaker, before: &str, character: &str, after: &str) -> Vec<i16> {
@@ -5593,7 +5594,7 @@ fn a_character_talkback_says_was_deleted_is_spelled() {
         audio
     }
     // voice, language, text, before, character, after
-    const CASES: [(&str, &str, &str, &str, &str, &str); 9] = [
+    const CASES: [(&str, &str, &str, &str, &str, &str); 12] = [
         ("zvonko", "hr", "Tekst w je izbrisan", "Tekst", "w", "je izbrisan"),
         ("zvonko", "hr", "Tekst W izbrisan", "Tekst", "W", "izbrisan"),
         ("zvonko", "hr", "Tekst a je izbrisan", "Tekst", "a", "je izbrisan"),
@@ -5603,6 +5604,9 @@ fn a_character_talkback_says_was_deleted_is_spelled() {
         ("mirsad", "bs", "x je izbrisan", "", "x", "je izbrisan"),
         ("zvonko", "sl", "Besedilo č je izbrisano", "Besedilo", "č", "je izbrisano"),
         ("zvonko", "hr", "Tekst Š je izbrisan", "Tekst", "Š", "je izbrisan"),
+        ("zvonko", "hr", "Izbrisano: a", "Izbrisano:", "a", ""),
+        ("stojan", "sr", "Избрисано: ш", "Избрисано:", "ш", ""),
+        ("zvonko", "sl", "Besedilo »č« je izbrisano", "Besedilo", "č", "je izbrisano"),
     ];
     let mut speaker = Speaker::empty();
     for mode in [SpellingMode::LetterSounds, SpellingMode::LetterNames] {

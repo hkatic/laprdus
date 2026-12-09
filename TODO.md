@@ -27,6 +27,9 @@ In order:
 7. [x] Names in any case: Slovenian (I-41), before 6, whose Fran checks were still running; it takes OptiLEX's common words from the PDF: this commit
    Found with it: words in capitals with a syllabic r were spelled letter by letter in every language (I-42): this commit
 8. [ ] The general notes again (I-4 to I-8): šok, HSignal, MP3; on the S22, what TalkBack sends for Backspace and Delete
+   - [x] I-5 to I-8 hold on the current code (their tests pass; HSignal "ha sìgnal", ESignal "e sìgnal")
+   - [x] Samsung's TalkBack 16.0.01.0, read from its APK: Google's templates and its own "Izbrisano: %s", "Besedilo »%s« je izbrisano", now recognized: this commit
+   - [ ] Log on the phone what it sends for Backspace and Delete in hr, sr, bs, sl (the phone was locked)
 9. [ ] Documents; questions for the testers in their folders
 10. [ ] The full check, the merges, build 59 on the devices, the push
 
