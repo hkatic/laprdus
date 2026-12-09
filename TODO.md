@@ -95,6 +95,167 @@ In order:
    - 2026-12-09, this commit: English in the four NVDA manuals (the three accents and how one is chosen, Michael, John and Chris, 73 voices on SAPI5, Android and Apple, `-L en-US|en-GB|en-AU|en`, the NVDA language list and automatic switching, dates and telephone numbers through NVDA, numbers by accent, letters by name alone, the English dictionaries and the notation of an English accent entry, the singing and recorded voices that do not speak English, Speech Dispatcher) and in `docs/laprdus.md`; `test_manuals.py` passes. The changelogs (`docs/changelog-en.md`, `-hr.md`: a section for 2.1, which says that an existing installation follows the system) and the Android and Apple notes.
 12. [x] Push, the merge into `lang-wip`, the proofs, the builds for the devices: `lang-en` pushed at f8c82c2, merged into `lang-wip` (eca8361) with the proofs, build 58 (cdeaac5) on the Mac, the iPhone and the S22 (`TODO.md` of `lang-wip`, items 10 and 11). The first "Build and test" of the merge found the SAPI5 registration test, which runs only on Windows, still counting 65 tokens: 74, and an English token is checked to be no preferred voice (68f8ad2, merged as 13d078e).
 
+## Polish: the intonation (2026-12-07)
+
+The maintainer's report of 2026-12-07 (I-33): the Polish voice's intonation is slightly low and less natural than in the other languages; it should sound like native Polish, not Croatian melody, timing or phonetics. Slovenian only as a benchmark inside the engine; no blanket pitch offset; names, ids, timbre and settings unchanged; nothing sent to testers (committed, pushed, merged into `lang-wip` and built for the devices at the maintainer's word).
+
+Sources:
+- Grabe and Karpiński 2003 (15th ICPhS): the nuclear contours of Polish declaratives, wh-questions, yes/no questions with and without czy (Table 1).
+- Żygis, Pape, Jesus and Jaskuła 2014 (Speech Prosody 7): the final vowel of a polar question and a statement.
+- Measured native speech: FLEURS's Polish dev set (243 recordings of 129 sentences by men; CC BY 4.0), Olaf of Lingua Libre (10 words; CC BY-SA).
+
+In order:
+
+1. [x] Measured: the median, range, start and rate of Polish match the native men; the end of statements does not (-5.9 against -2.0 semitones under the median), words said alone fall 9-10 semitones, wh-questions rise (4b of `docs/formant.md`)
+2. [x] `Utterance::melody` and `languages/pl/melody.rs`: the Polish statement fall 1.0, exclamation 1.22, falling wh-questions (a question word alone keeps its rise); the tests; the documents (5e43f5f)
+3. [x] An old/new run of `golden.py`: hr, sr, bs, sl and the hooks identical (68,863 of 68,863); the corpus read in Polish moved in 8,895 of 9,066 texts, all 30,682 Polish renderings at their old length; `cargo test --release --workspace --locked` 369 passed
+4. [x] The listening set (`build/polish-listening/LISTENING.md`, 30 pairs, FLEURS and Lingua Libre recordings, the variants 0.5-2.0) for the maintainer and the Polish tester; not yet listened to by anyone
+5. [x] `lang-pl` pushed, merged into `lang-wip`
+6. [x] Build 57 (d8ffee9) on the Mac, the iPhone and the S22: see `lang-wip`, items 8 and 9
+7. [ ] I-34, `godz.` after a number: a separate change
+
+Questions:
+- For the maintainer and the Polish tester: does a statement end naturally and sound finished; which fall of `build/polish-listening/variants/` (0.5, 1.0, 1.5, 2.0) sounds most Polish?
+- For the Polish tester: Grabe and Karpiński found 38.9 % of wh-questions rising (two of six speakers always). Does Kiedy wracasz? sound right falling, or should it rise?
+- For the Polish tester: Durand et al. 2002 (cited by Grabe and Karpiński) describe a rise at the start of czy-questions as well as at the end; ours rises at the end only. Is the start of Czy to jest twój klient? natural?
+- For the Polish tester: Polish exclamations were not measured; is To jest twój klient! natural?
+
+## Spanish: the report of 2026-12-07 (I-27 to I-32)
+
+A Spanish-speaking contributor's report on GitHub issue 1, relayed by the maintainer with the order of the work: evidence first, then small independent changes, each measured against native words. Committed on `lang-es-419` and merged into `lang-wip` at the maintainer's request (2026-12-07). The figures are in `docs/spanish.md`, section 7.
+
+1. [x] Evidence: a native reference for every reported example, and the A/B rows of `tools/formant/spanish_contrasts.py` (A to G and the melody P, three voices, rates 1.0 and 1.7): 51318c6.
+2. [x] I-27 f, j, ch: the f row and its slow onset; a velar's place from the glide after it: 51318c6.
+3. [x] I-29 and I-31, the g of *gn*, the k of *cua*: `Realization::context()`, a hook whose default changes nothing. hr, sr, bs and sl were compared old/new: 22 renderings, all the same samples: 51318c6.
+4. [x] I-28 the tap of a cluster at fast rates: a contact floor of 14 ms: 51318c6.
+5. [x] I-30 the d of *dr*: no vowel between an approximant and the tap: 51318c6.
+6. [x] I-32 the hard *ca*: the breath and the rise of the vowel after k: 51318c6.
+7. [x] The melody: peaks and lows measured on 168 read sentences of OpenSLR 72, 73 and 75, the high held until 110 ms before the next accent, a question with a question word ending lower. The voice's median stays (110.8 → 110.5 Hz): 51318c6.
+8. [x] Checks: `cargo test --release --workspace --locked`, the Spanish suites and clippy pass; the NVDA driver test on the Mac has the same four failures with the baseline library as with the new one: 51318c6.
+
+The second look, the same day, at the maintainer's request to make sure that every point of the report is done. Each point was measured again against the native words and the 168 read sentences (`docs/spanish.md`, section 7, "a second look"; `tools/formant/spanish_native.py`):
+
+9. [x] I-32 s: after a voiced sound it rises over 30 % of its length, and it always falls over 30 %, as in the read sentences, with a dip before the vowel after it; its top stays; a phoneme recognizer hears it as often as before: de511d1.
+10. [x] I-32 t: the burst is highest at 5-8 kHz, as in the native words, at the same level: de511d1.
+11. [x] I-32 k: the burst before a and o 2 dB lower, to the native level; the "narrow burst" withdrawn (a measure over 1-10.5 kHz): de511d1.
+12. [x] Measured again and left: p (no clean native measurement), the tap of *gr, br* at rate 1.0, the d of *dr* (the "50 against 30 ms" withdrawn), j and f at the head of a word: de511d1.
+13. [x] Checks: hr, sr, bs and sl render as before (57 renderings); the Spanish unit and audio tests and the workspace tests pass; Whisper over the 168 sentences and a phoneme recognizer on s, t, k: de511d1.
+
+Open:
+- A listener from Panama and one from another region, for rows A to P. Nobody has been contacted.
+- NVDA removes ¿ at the usual punctuation levels, so *Juan ¿cuándo vienes?* is read as a yes/no question (`docs/spanish.md`, section 9). Before any change, look in NVDA at what reaches the driver.
+- f, s and t above 8 kHz; the burst of d, unmeasured, shares t's.
+- k where no a stands next to it (*coche, cuna, poco, rico*) is heard as t or p by a phoneme recognizer, before this round as now (`docs/spanish.md`, section 9): measure the transitions and the burst against native words; nobody has reported it.
+- The end of a yes/no question varies by region (section 8): no change without listeners.
+
+## The languages in progress in one build: `lang-wip` (2026-12-03)
+
+The maintainer's request of 2026-12-03: both languages in progress in one build, so that they can be tested without changing branches; English joined them on 2026-12-09 (item 10). The rules are in `CLAUDE.md`, "Branches".
+
+1. [x] `lang-es-419` (ed02349) merged into a branch from `lang-pl` (74f3421): six languages, 80 voices by language (17, 17, 17, 13, 13, 3), Polish before Spanish, the letter-sounds switch hidden for both, build 54 (9b3c600). The audio is the one of the branches: 77,039 renderings of hr, sr, bs and sl as at 4fc253b, 408,960 of Polish as on `lang-pl`, 389,048 of Spanish as on `lang-es-419`, none different (text, spelling, announcements, with and without a user's dictionaries). The tests of the engine, the C API, the CLI and the Speech Dispatcher module pass, the 341 unit tests of Android and the 62 of Apple (simulator), the Python tests that run on the Mac; of the NVDA driver test the four cases fail that fail on the Mac without this work too. Not run before this commit: the Windows tests.
+2. [x] Build 54 on the Mac, the iPhone and the S22. The Mac lists Janusz, Franciszek, Piotr (pl_PL) and Mateo, Gabriel, Rafael (es_419), and each speaks through `say`. On the S22 the eight classes that do not need the screen pass (64 tests), the crash log empty, the settings unchanged. Nobody has listened to Spanish in VoiceOver, TalkBack or NVDA yet.
+3. [x] "Build and test" by hand for `lang-wip`: all six jobs pass at 50a06bc, the SAPI5 and NVDA driver tests (64-bit and 32-bit), the Configurator test and the unit tests of `tokens.rs` on Windows among them. The first run (2d4427d) failed on one stale count in the Configurator test (50a06bc).
+4. [x] The Spanish round of 2026-12-07 (I-27 to I-32, 659d244) merged (ce73e75), build 55 (a261e92). Conflicts in `ISSUES.md` and `TODO.md` only, both sides kept. hr, sr, bs, sl and Polish render as before the merge (42 renderings: the three formant voices in five languages at rates 1.0 and 2.0, Josip, Detence, Đedo and a singing preset in hr, sr and bs); Spanish as on `lang-es-419` (the 384 rows of `tools/formant/spanish_contrasts.py`). `cargo test --release --workspace --locked` passes (392 tests). "Build and test" by hand for a261e92: all six jobs pass, the Windows programs, the NVDA add-on and the installer among them.
+5. [x] Build 55 on the Mac, the iPhone and the S22. The Mac's notarized build 54 is kept in `build/previous-Laprdus-build54.app`; the Mac lists Mateo, Gabriel and Rafael (es_419) from the new extension, and Mateo speaks through `say`. On the S22 the app starts, the crash log is empty and TalkBack's engine is still Laprdus; the instrumented tests were not run, because no Android code changed. Before an Apple build the staged dictionaries must be those of `lang-wip` (`cargo xtask data`): the project names `emoji_pl.json`, and Gradle had taken the folder of `lang-es-419` for up to date. Nobody has listened to the round yet.
+6. [x] The second look at the Spanish report (s, t, k: de511d1, tracking 41709b1) merged (d187b1e) without conflicts, build 56 (b519d34). hr, sr, bs, sl and Polish render as before the merge (69 renderings: Zvonko, Stojan, Mirsad and Orguljaš in all five, Josip in hr, sr and bs); Spanish as on `lang-es-419` (18 renderings). `cargo test --release --workspace --locked` passes (392 tests). "Build and test" by hand for b519d34: all six jobs pass.
+7. [x] Build 56 on the Mac, the iPhone and the S22. The Mac lists Mateo, Gabriel and Rafael (es_419), and Mateo speaks through `say`. On the S22 the app starts, the crash log is empty and TalkBack's engine is still Laprdus; the instrumented tests were not run, because no Android code changed. Nobody has listened to the round yet.
+8. [x] The end of a Polish statement (I-33, 5e43f5f, tracking df24847) merged (8f470e1), build 57 (d8ffee9). Conflicts in `src/common/prosody/mod.rs` (`Utterance` keeps both hooks, `realized_by` and `melody`), `ISSUES.md` and `TODO.md` (both sides kept). Rendered by `golden.py` through the C API libraries: hr, sr, bs, sl (68,863 renderings with the hooks) and Spanish (30,682) as before the merge, Polish as on `lang-pl` (30,682). `cargo test --release --workspace --locked` passes (395 tests). "Build and test" by hand for d8ffee9: all six jobs pass.
+9. [x] Build 57 on the Mac, the iPhone and the S22. The Mac's Janusz (`say`) ends *To jest twój klient.* at 102 Hz (build 56: 83) and *Kiedy wracasz?* falling, at 100 Hz. On the S22 the app starts, the crash log is empty and TalkBack's engine is still Laprdus; the instrumented tests were not run, because no Android code changed. Nobody has listened to the round yet.
+10. [x] `lang-en` (f8c82c2) merged: nine languages in the engine's order (hr, sr, bs, sl, pl, es, en-US, en-GB, en-AU), 89 voices by language (17, 17, 17, 13, 13, 3, 3, 3, 3), SAPI5 token numbers 1 to 9. Conflicts in 80 files, resolved by union; checked by hand where Git merged silently: one `token_number()` with nine arms (Git had kept both branches' functions), the stand-in for every language with a realization of its own (Spanish, English), Polish's linear onset and softened l beside English's `f`, `zero` and `spectrum`, the singing presets hr, sr, bs, sl and pl, the Polish names of English (Android, the Configurator's "Angielski"), the Apple extension's component version 131334, the five manuals and the guide (merged by an agent, `tests/nvda/test_manuals.py` passes), the release notes' counts ("nine voices more", true on both branches). Rendered by `golden.py` through the C API libraries: hr, sr, bs, sl as at 4fc253b (68,863 of 68,863), Polish and Spanish as on `lang-wip` before the merge (43,409 of 43,409), the three Englishes as on `lang-en` (56,136 of 56,136), none different. `cargo test --release --workspace --locked`: 460 passed (a Speech Dispatcher test still counted six languages); clippy for the Windows target clean; Android's 351 unit tests and lint pass (nothing new in lint); the Apple unit tests pass in the simulator (one check still wanted Spanish last); the NVDA driver test through the Mac's ctypes runner passes but for the four checks that need `%APPDATA%` (two checks wanted Spanish last). The Polish texts added (the add-on's description, the manual's English paragraphs, "Angielski") wait for the Polish tester.
+11. [ ] Build 58 on the Mac, the iPhone and the S22, the non-UI instrumented classes on the S22 (`EnglishSpeechInstrumentedTest` among them); "Build and test" by hand for `lang-wip`.
+
+## Polish: the tester's second report (2026-12-02)
+
+The Polish tester's second report (I-25), relayed by the maintainer in Croatian; the same report has the Slovenian l (I-24). In English: "In words that call for softening, with li, ni, ti, di, si, zi, the softening is sometimes not quite pronounced; it happens at random. Also klient is stressed wrong and its li is not softened at all: not kljent but something like kljient, with a soft l that is not quite the Croatian lj." The maintainer: "I don't speak Polish, so check out resources."
+
+Decisions:
+- The maintainer's scope: soft l, t, d before i, the soft si and zi of WSJP's hyphen class, and a check of ń ś ź ć dź. p, b, m, w, f, k, g, ch, r before i are measured only, reported, and turned into a question for the tester.
+- klient: the tester's build is not known, so both the soft l and the stress are checked against real speech.
+- 2026-12-02, after the comparison with eSpeak NG: p, b, m, f, w before i are softened too, once other trusted sources confirm it (I-26; the maintainer: "Yep, but also check other trusted Polish sources to confirm correctness").
+- In the approved plan: `Ph::LPl`, a clear l of Polish's own; a `palatalized` mark on a phone, set by the Polish front end alone, which the builder renders as a raised F2 and F3 and a palatal onset of the vowel after it.
+- 2026-12-02, after build 51, the maintainer: "I don't see any difference in the word klient. Re-read the tester's message and compare with eSpeak's phoneme pronunciations as I told you. Don't do just partial work." I-25 reopened: every syllable of the report against eSpeak NG's phonemes, with Olaf as the check of real speech; eSpeak's rule for the vowel after a soft consonant, its ń and its i, and real speech where eSpeak has nothing (the soft l) or is a design of its own (the levels).
+- 2026-12-02, after build 52, the maintainer: "there's still wrong pronunciation of klient comparing to other Polish synths." I-25 reopened again: klient segment by segment against RHVoice (the tester's own synthesizer, its Polish voices run in a container), eSpeak NG, Zosia and Olaf, melody and lengths included, not only the formants; a difference every reference shares is carried over for Polish, one where they disagree is left and reported.
+
+Sources:
+- Stolarski 2010, "Palatalization of consonants in Polish before /i/ and /j/": palatalization before i is obligatory; F2 of l 1584 Hz before a, o, e, u, 1820 before j, 1980 before i.
+- Jassem 1973: [lʲ] about 2200 Hz, [ʎ] about 2400 Hz. Kosiel 1970: the l at 1550-1750 Hz.
+- WSJP, *Zasady opracowania* § 2.5: the hyphen marks a softened (zmiękczona) consonant, not a soft one: sinus [s-inus], cito [c-ito], zirytowany [z-irytowany].
+- Nowak 2006: F2 of a vowel after a palatalized consonant about 270 Hz higher (front vowels), up to 407 Hz after the palatals (back vowels).
+- PolFon (after Maciołek and Tambor 2012): [lʲ] lis, [tʲ] tir, gratis, and pʲ bʲ mʲ fʲ vʲ kʲ gʲ xʲ rʲ.
+- Measured: Apple's Zosia; Janusz. The male speakers of Lingua Libre (Olaf, KaMan, Poemat) are listed, but Wikimedia refused the downloads on 2026-12-02 ("Too many requests", HTTP 429): to be fetched later, slowly.
+
+In order:
+
+1. [x] The measurements: Zosia against Janusz, class by class (the table in "The clear l and the softened consonants", 4b of `docs/formant.md`; 4516be6)
+2. [x] The clear Polish l: `Ph::LPl`, F2 1380 Hz (4516be6)
+3. [x] l, t, d before i; the hard si, zi; ń ś ź ć dź: `Phone::palatalized`, set by `soften()`; a raised l and a palatal vowel onset in the builder (4516be6). ś and š measured as far apart as in Zosia: no change
+4. [x] klient: the soft l, and the stress against Zosia's pitch: kli-jent, peak on kli, unchanged (4516be6)
+5. [x] Tests, documents; an old/new run of `golden.py`: all 68,207 renderings of hr, sr, bs and sl and the 656 of the hooks the same; the corpus read in Polish moves in 6,026 of 13,005 (4516be6). The WikiPron cross-check folds ʲ; not run (`pol_latn_broad.tsv` is not on the Mac)
+6. [x] Builds on the Mac, the iPhone and the S22: build 50 installed on all three, `lang-pl` pushed. The Mac's Janusz (VoiceOver) measured: the l of klient and lis 1650-1730 Hz, las 1340-1360. On the S22 the eight classes that do not need the screen pass (63 tests); with the phone unlocked, at the maintainer's request, `SettingsScreenAccessibilityTest` passes (29); `TalkBackSpeechTest` failed twice on "no spelling switch", because the phone is set to Polish, whose screen hides the switch: the test now speaks Croatian for its run while the chosen language is spelled by names and puts the language back. Then it passes but for one toggle back not saved within 5 s after the long walk; `spellingSwitchFollowsItsState` alone passes twice. The phone's settings end as they were (Polish, forced). These two classes run only when the maintainer asks (2026-12-02: they take time)
+7. [x] Lingua Libre's male speakers (Olaf, KaMan, Poemat), fetched slowly on the second try (in `~/git/laprdus-sources/polish/lingualibre/` with `FILES.txt`): they confirm build 50 on a man's voice (Olaf's softened l half way from his a to his i, as Janusz's; t, s before i high from the onset; the frictions of s, ś, š); no change to the engine. The measurements are in 4b of `docs/formant.md`
+8. [x] eSpeak NG 1.52.0's Polish compared at the maintainer's request (53f59ff): its front end is no model (kljent, a soft ź in zip, no soft l); its sounds agree with ours but for the i after p and f
+9. [x] p, b, m, f, w before i (I-26, 3111153): Stolarski 2010 and the *Encyklopedia języka polskiego* 1991 confirm it (the sources and measurements in "The softened labials (I-26)", 4b of `docs/formant.md`); `soften()` marks them, the i after them and a j after any softened consonant start at their own F2. An old/new run of `golden.py`: all 68,207 renderings of hr, sr, bs and sl and the 656 of the hooks the same; the corpus read in Polish moves in 2,355 of 13,005
+10. [x] Build 51 on the Mac, the iPhone and the S22, `lang-pl` pushed. The Mac's Janusz (VoiceOver, `say`): the i of pić and film at 2140-2160 Hz from the onset, the j of pies at 2126. On the S22 the eight classes that do not need the screen pass (63 tests), the crash log empty
+11. [x] The soft syllables as eSpeak NG builds them (I-25, second round; c74528e): measured in eSpeak, build 51 and Olaf with `tools/formant/softness.py` (the tables in "The soft consonants as eSpeak NG builds them", 4b of `docs/formant.md`). Build 51 left the i after t, d, dź flat and after s, z, ć high for one frame, its ń was the Croatian nj, its i the Croatian one. Now: eSpeak's rule for the vowel after ń ś ź ć dź and a softened t d s z (half the way to 2700 Hz, 400-600 Hz up, F3 200 up, linear over 50 ms), ń ś ź ć dź marked before i too, a Polish ń (`NjPl`, its murmur at the i) and a Polish i (`IPl`, 2350 Hz: Olaf 2349, eSpeak 2320), the i after the soft l rising from it without a peak (Olaf), the l and ń at Olaf's levels. An old/new run of `golden.py` against build 51: all 68,207 renderings of hr, sr, bs and sl and the 656 of the hooks the same; the corpus read in Polish moves in 9,424 of 13,005
+12. [x] Build 52 on the Mac, the iPhone and the S22, `lang-pl` pushed. The Mac's Janusz (VoiceOver's voice, through `say`): the i of tir, sito, zima, cisza, dziki 280-470 Hz over its own at the onset and falling back, the i of nic level at 2345 Hz, klient's soft l at 1710-1760 Hz rising into its i at 2300 (build 51: +60-170 Hz for one frame, nic's murmur at 1720). On the S22 the eight classes that do not need the screen pass (63 tests), the crash log empty
+13. [x] klient against the other Polish synthesizers (I-25, third round; 620bf8c): RHVoice's Polish voices in a container (the recipe in `tools/formant/lone_words.py`), Olaf, KaMan, Zosia, eSpeak NG, and Demenko et al. 2007 for the peak (the tables in "The melody of a word said alone, the final n and the j of klient", 4b of `docs/formant.md`). The last accent of a statement falls in its stressed syllable from a peak early in it, a word said alone starts high; the final nasal of a statement twice as long; the j after the Polish i a glide toward the next vowel. An old/new run of `golden.py` against build 52: hr, sr, bs, sl (68,207 renderings) and the hooks (656) identical; Polish moved in 731 of 733 numbers, 8,900 of 9,066 texts, 886 of 907 names, 1,857 of 2,299 spelled texts (the letter names em, en, eń: nasal 65-80 to 120-150 ms, RHVoice 160-230)
+14. [x] Build 53 on the Mac, the iPhone and the S22, `lang-pl` pushed. The Mac's Janusz (`say`) peaks at 5 % of klient, 10 % of lato, 13 % of ulica, klient's n 105 ms. On the S22 the eight classes that do not need the screen pass (63 tests), the crash log empty
+
+Questions:
+- For the Polish tester: examples of the words where the softening comes and goes (speed is not the cause: at rates 0.5 to 2 the softening holds in a sentence; only at rate 2 with acceleration 2, an i of 20 ms, is it short). Build 52 builds ti, di, si, zi, ci, dzi, ni as eSpeak NG does: does li, ni, ti, di, si, zi sound soft now, and klient as kljient? Build 53 also says single words with RHVoice's melody (high from the start, falling in the stressed syllable): does the stress of klient, lato, ulica, pianino sound where it is?
+- For the Polish tester: p, b, m, f, w before i are softened now (I-26); k, g, ch, r before i are not (the maintainer's scope; after k and ch the i is high from the start in ours as in Zosia's and Olaf's). Do pi, bi, mi, wi, fi sound right now, and do ki, gi, chi, ri sound hard?
+- For the Polish tester: klienta has WSJP's stress on -jen-, where the pitch of Apple's Zosia and of KaMan (Lingua Libre) falls from the i of kli; KaMan's loudest and longest stretch is the e of -jen-. Is klienta right?
+
+## Latin American Spanish, es-419 (2026-12-03)
+
+The maintainer's request of 2026-12-03: an initial Latin American Spanish for the formant voices, written from scratch from Spanish sources, on the local branch `lang-es-419` (from `dev` at 4fc253b). GitHub issue 1 is the background. Zvonko is Mateo in Spanish, Stojan Gabriel, Mirsad Rafael. The details are in `docs/spanish.md` and `.claude/rules/spanish.md`.
+
+Decisions:
+- The maintainer's: every platform is wired in this round; one local commit per verified step; no push, no installation, no release.
+- The singing presets and the recorded voices do not speak Spanish: the stand-in, Zvonko (Mateo), speaks for them.
+- After every step that touches shared code, 77,039 renderings in hr, sr, bs and sl are compared with those of 4fc253b.
+
+In order:
+
+1. [x] The baseline: the workspace tests pass at 4fc253b; its renderings are kept outside the repository.
+2. [x] The Spanish phones, apart from every other language's: c863848.
+3. [x] The language, the names and the voices: a50b54f.
+4. [x] The shared hooks, with defaults that change nothing (done before 3, which needs them): 019d882.
+5. [x] The front end: syllables, stress, sounds, sandhi; `examples/spanish_phones.rs`: a50b54f.
+6. [x] The acoustics and the melody, through `formant/realization.rs` (74ca61e, the stress test 2878d69). Contact counts of the tap and the trill at 1x, 2x and 3x are in `tests/formant.rs`. F3 of o and u and the levels of several consonants are measured on 13 Colombian men of OpenSLR 72. Whisper (small) reads 25 sentences with a character error of 3.4, 2.5 and 3.0 % (Mateo, Gabriel, Rafael) at 1x, eSpeak's es-419 with 4.0 %; the same sentences served to find faults, so they are no held-out test, and a recognizer is no listener. Every figure is in `docs/spanish.md`, section 7.
+7. [x] Numbers, signs, letters, abbreviations: a50b54f.
+8. [x] The user's accent entries and the emoji names (`data/es/emoji.json`, CLDR es-419 and es; Unicode License V3, whose notice is in the file; made by `tools/formant/spanish_emoji.py`): 9264680.
+9. [x] The CLI and the C API: help, the refusal text, the header's comments, tests of real audio: 868a3af.
+10. [x] The platforms. Nothing is installed, so no platform is called supported yet: the checks below are tests and builds.
+    - [x] NVDA and SAPI5 (e71a48a): the language list, the date filter, the four manuals and `docs/laprdus.md`, the add-on's description. The NVDA driver test runs on the Mac against the C API library: every Spanish case passes; the four cases that fail there fail at 4fc253b too. The Windows crates and their tests pass clippy for `x86_64-pc-windows-msvc`, and `windres` compiles both `.rc` files. Not run: the Windows tests themselves, NVDA and SAPI5 on Windows.
+    - [x] Android (deec67d): the codes (`spa-419` at the framework's boundary, as libcore's `Locale.getISO3Country()` gives it), the names in four interface languages, the samples, 67 system voices. The 340 unit tests, lint (no errors), the debug build and the build of the instrumented tests pass, and the APK carries `emoji_es.json`. Not run: the instrumented tests, TalkBack and the phone, because nothing is installed.
+    - [x] Apple (96a9fbc): the language list, 67 system voices, the names in four interface languages, the demo text, `emoji_es.json` in both targets, the component version 131331 (above `lang-pl`'s 131330). The 61 unit tests pass in an iPhone simulator; both targets type-check for macOS with `swiftc`. No macOS app was built, because Xcode registers a built app with the system and could replace the installed voices. Open: whether VoiceOver and Spoken Content offer a voice whose language is `es-419` under the Spanish regions (es-MX, es-PA), which only an installation shows.
+    - [x] Linux (6c7fa31): `laprdus.conf`, the package descriptions, the tarball's README. The module lists Mateo, Gabriel and Rafael for `es` and for any Spanish region. Its tests pass, and the binary, driven over its own protocol on the Mac, speaks es, es-MX and es-PA. Laprdus is not made the default module for Spanish. Not run: Speech Dispatcher itself, Orca, the packages (no distribution build was asked for).
+11. [x] The documents (`docs/spanish.md`, `.claude/rules/spanish.md`, the counts in `CLAUDE.md`), the listening set (20 examples, `tools/formant/spanish_listening.py`) and the measuring script `tools/formant/spanish_corpus.py`: 311eb97.
+12. [x] The fixed numbers of the languages in the SAPI5 token keys, Spanish 6: 16c6085. The 64 keys of the other languages are the same; clippy passes for `x86_64-pc-windows-msvc`. Not run: the unit tests of `tokens.rs`, which need Windows.
+13. [x] Amounts of money with one point and three digits are thousands (`$1.500` had been *uno punto quinientos pesos*); the header and `docs/spanish.md` say how the dictionaries for every language apply: 5ef4a3a.
+14. [x] Faults of the first version of the amounts, found while 13 was checked: the minus of `-$1,500` was not spoken, `$5 millones` was *cinco pesos millones*, *balboas, lempiras, córdobas* counted as feminine: 59485e4.
+15. [x] The open questions on reading, decided by the Spanish sources at the maintainer's request (DPD "números", "fraccionarios", "acento"): `1.500 kg` and `1.500 personas` stay decimals, `$0.50` is *cincuenta centavos*, `1/2 taza` *media taza*: ed02349. Two readings depart from the DPD and stay: `$1.500` (decided with the maintainer) and `1,500` as thousands (CLDR es-419).
+
+The maintainer's decisions of 2026-12-03, on Polish and the release (suggested at the maintainer's request, approved):
+
+- **Token numbers**: Polish keeps 5, Spanish takes 6, and a language's number no longer follows from its place in the list, so either language can ship first or alone.
+- **What ships in 2.1** is decided at the freeze: a language ships when its native listeners have accepted it. Spanish needs one listener from Panama and one from another region; otherwise it goes into the version after.
+- **The branches** (the maintainer's request of later that day, in place of the merge order first agreed): `lang-wip` has Polish and Spanish for testing; each language is worked on in its own branch; the rules are in `CLAUDE.md`, "Branches". If both ship, `lang-wip` goes into `dev`; if one does, its own branch goes.
+- **At the merge into `lang-wip`** (done): Polish is in `token_number()` with 5; the Apple component version (`Config/LaprdusVoices-Info.plist`) is 131332, above the two branches' numbers.
+- **The letter-sounds switch** is hidden with Spanish on `lang-wip`, through `Language::spells_by_sound()`; on `lang-es-419` alone it stays visible and does nothing. Hiding it is a condition for shipping Spanish. If Spanish ships without Polish, the switch's part of `lang-pl` (96f0e37, 5be161d) is needed first: ask the maintainer before porting it.
+
+The maintainer's decisions of 2026-12-03, on reading:
+
+- **The number locale**: the point is the decimal sign and the comma groups thousands (CLDR es-419), as Mexico and Panama write. No setting for the region before someone asks. In an amount of money one point before exactly three digits is thousands.
+- **A user's `user.json` for every language applies to Spanish**; entries a host adds with `laprdus_append_dictionary()` do not (none of our programs calls it), and accent entries without a language do not.
+
+Questions for native listeners (Panama and at least one other region; nobody has been contacted): the listening set in `docs/spanish.md`, section 10, and the regional differences in section 8, first of all the *j*, the final *n* and *s*. The sample sentences in the Android and Apple apps need a review too.
+
+Not done, by decision or for want of a source: `docs/spanish.md`, section 9. The largest is the reading of brand names and English words (*Facebook*, *Google*): a `data/es/dictionary.json` would be its place.
+
+The emoji dictionaries of Croatian and Slovenian come from CLDR too and carry no licence notice (older than Spanish, left alone; found 2026-12-03).
+
 ## Slovenian: the clear l (2026-12-02)
 
 A tester's report of 2026-12-02 (I-24), relayed by the maintainer in Croatian. In English: "Slovenian has a small bug: zaposlenost, zaposlenosti. In live speech the l is soft as well; surely in more words. RHVoice can do it, Laprdus cannot. Maybe Slovenian has another realization of a soft l: check." The same report has the Polish soft consonants, which are on `lang-pl` (I-25).
