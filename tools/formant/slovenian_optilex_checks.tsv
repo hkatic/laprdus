@@ -1,0 +1,134 @@
+# Which source is right where OptiLEX and the network-accented (AUTOMATIC)
+# forms of Sloleks 3.1 put the stress in different places: a sample of 120 of
+# the 3,100 spellings where they disagree (slovenian_optilex.py compare),
+# 40 from each band of the spelling's frequency in Sloleks (10 or more: 143
+# spellings; 1 to 9: 1,333; 0: 1,624), drawn with seed 20261209, each looked
+# up on Fran (SSKJ², Slovenski pravopis 2001, eSSKJ) on 2026-12-09. Set
+# before the look-ups: OptiLEX goes before AUTOMATIC if Fran sides with it at
+# least 2:1 (and it agrees with the hand-accented forms on the place of the
+# stress in at least 97 percent of them: 97.95); otherwise only where nothing
+# ships. Verdicts: OPTILEX 105, SLOLEKS 2, BOTH (the dictionaries give both)
+# 10, NOT_IN_FRAN 3. So slovenian_optilex.py merge puts OptiLEX's stress
+# into the AUTOMATIC forms.
+# band, form, lemma, Sloleks AUTOMATIC, OptiLEX (MRPA), the Fran dictionary,
+# its entry, verdict, note
+freq>=10	nadlegovan	nadlegovan (adjective)	nadlegóvan	nad_llEgOv"a:n	Pravopis	nadlegováti -újem ... -án -ána	OPTILEX	Participle of nadlegovati: nadlegován, stress on -á- (adjective itself not on Fran).
+freq>=10	oskrbniška	oskrbniški (adjective)	oskŕbniška	Osk@rbn"i:Ska	SSKJ² / Pravopis	oskrbníški -a -o (ȋ)	OPTILEX	Stem stress on -í- throughout.
+freq>=10	preambiciozne	preambiciozen (adjective)	preambicíozne	prEambitsi"o:znE	SSKJ² / Pravopis (base ambiciózen)	ambiciózen -zna -o (ọ̑)	OPTILEX	preambiciozen is not on Fran (lemma or form); by the base adjective ambiciózen: preambiciózne, stress on -ó-; Sloleks -cí- wrong. Prefix pre- not in dispute.
+freq>=10	vlačugarsko	vlačugarski (adjective); vlačugarsko (adverb)	vlačugársko	ulatS"u:garskO	SSKJ² / Pravopis	vlačúgarski -a -o (ȗ)	OPTILEX	vlačúgarsko; OptiLEX's u for v ignored.
+freq>=10	kompostovko	kompostovka (noun)	kompostóvko	kOmp"o:stOUkO	SSKJ² / Pravopis	kompóstovka -e ž (ọ̑)	OPTILEX	Stress on -pó- in every case.
+freq>=10	neworleanške	neworleanški (adjective)	neworleánške	nju"o:rlijEnSkE	SSKJ² / Pravopis	SSKJ²: neworleanški tudi neworleanski [prva oblika njúórli(e)nški; druga oblika njúorleánski] (ȗ-ọ̑; ȗ-ȃ); SP: newórleanški -a -o (ọ̑)	OPTILEX	The š-form is njúórli(e)nški / newórleanški: stress on o; Sloleks's -leán- belongs only to the variant neworleanski (with s).
+freq>=10	dotiskali	dotiskati (verb)	dotiskáli	dOt"i:skali	SSKJ² / Pravopis	dotískati -am dov. (í) ... dotískan	OPTILEX	l-participle keeps the stem stress: dotískali.
+freq>=10	dvorjanske	dvorjanski (adjective)	dvórjanske	dvOrj"a:nskE	SSKJ² / Pravopis	dvorjánski -a -o (ȃ)	OPTILEX	Stress on -já-.
+freq>=10	žingali	žingati (verb)	žingáli	Z"i:Ngali	SSKJ² / Pravopis	žíngati -am nedov. (ȋ)	OPTILEX	l-participle keeps the stem stress: žíngali.
+freq>=10	trapistovski	trapistovski (adjective)	trapistóvski	trap"i:stOUski	SSKJ² / Pravopis	trapístovski -a -o (ȋ)	OPTILEX	Stress on -pí-.
+freq>=10	davišnjim	davišnji (adjective)	davíšnjim	d"a:viSnjim	SSKJ² / Pravopis	dávišnji -a -e (á; ȃ)	OPTILEX	Stress on the first syllable dá-.
+freq>=10	gangrenozno	gangrenozen (adjective); gangrenozno (adverb)	gangrénozno / gangrênozno	gaNgrEn"o:znO	SSKJ² / Pravopis	gangrenózen -zna -o (ọ̑)	OPTILEX	Neuter/adverb gangrenózno; Sloleks's first reading gangrénozno is wrong (its second gangrênozno too).
+freq>=10	surferjev	surfer (noun)	surfèrjev	s"@rfErj@U	SSKJ²	surfer -ja [sə̀rfer] m (ə̏)	OPTILEX	Stressed schwa on the first syllable; the possessive surferjev keeps it (sə̀rferjev, derived, not listed separately).
+freq>=10	grozdnate	grozdnat (adjective)	grózdnate	grOzd_nn"a:tE	SSKJ² / Pravopis	grózdnat -a -o in grozdnàt -áta -o (ọ̑; ȁ ā)	BOTH	Two variants: grózdnate (Sloleks) and grozdnáte (OptiLEX).
+freq>=10	saturnalij	saturnalija (noun)	saturnalíj	saturn"a:lij	SSKJ² / Pravopis	saturnálije -lij ž mn. (á ȃ)	OPTILEX	The word is listed as the plurale tantum saturnálije; genitive saturnálij, stress on -ná-.
+freq>=10	predzimski	predzimski (adjective)	prédzimski	pr"Edz"i:mski	SSKJ² / Pravopis	prèdzímski -a -o (ȅ-í)	OPTILEX	Double accent prèd-zím; OptiLEX marks both, Sloleks only the first.
+freq>=10	ničnostno	ničnosten (adjective)	ničnóstno	n"i:tSnOst_nnO	SSKJ²	níčnosten -tna -o (ī)	OPTILEX	Stress on ní-.
+freq>=10	nekogaršnjo	nekogaršnji (adjective)	nekogáršnjo	nEk"o:garSnjO	SSKJ²	nekógaršnji -a -e zaim. (ọ̄)	OPTILEX	Stress on -kó-.
+freq>=10	birman	birman (noun)	birmán	b"i:rman	-	SSKJ²: bírmati -am ... bírman -a -o	NOT_IN_FRAN	No noun birman in SSKJ²/SP; the form exists only as the participle bírman of bírmati (OptiLEX's stress), a different word.
+freq>=10	sosežig	sosežig (noun)	sosežíg / sòsežíg	s"OsEZik	SSKJ²	sòsežíg -a m (ȍ-ȋ)	SLOLEKS	Double accent sò-žíg; Sloleks's second reading sòsežíg matches exactly (its first only -íg); OptiLEX has only the first accent (s"Os...).
+freq>=10	udušeno	udušen (adjective); udušeno (adverb)	udúšeno	uduS"E:nO	Pravopis	udušèn -êna -o (ȅ é é); udušêno nač. prisl. (é)	OPTILEX	Neuter and adverb udušêno: stress on -šé-, as OptiLEX; Sloleks -dú- is the stress of the l-participle udúšil, not of the adjective.
+freq>=10	modulacijski	modulacijski (adjective)	modulácijski	mOdulats"i:jski	SSKJ² / Pravopis	modulacíjski -a -o (ȋ)	OPTILEX	Stress on -cí-.
+freq>=10	bengalični	bengaličen (adjective)	bengalíčni	bENg"a:litSni	SSKJ² / Pravopis	bengáličen -čna -o (á); bengálični -a -o (á)	OPTILEX	Stress on -gá-.
+freq>=10	davišnji	davišnji (adjective)	davíšnji	d"a:viSnji	SSKJ² / Pravopis	dávišnji -a -e (á; ȃ)	OPTILEX	Stress on dá-.
+freq>=10	preambiciozna	preambiciozen (adjective)	preambicíozna	prEambitsi"o:zna	SSKJ² / Pravopis (base ambiciózen)	ambiciózen -zna -o (ọ̑)	OPTILEX	preambiciozen is not on Fran (lemma or form); by the base adjective ambiciózen: preambiciózna, stress on -ó-; Sloleks -cí- wrong.
+freq>=10	polževke	polževka (noun)	polžévke	p"O:UZEUkE	SSKJ² / eSSKJ	pôlževka -e [pou̯žeu̯ka] ž (ó)	OPTILEX	Stress on pô-.
+freq>=10	bisernate	bisernat (adjective)	bisérnate	b"i:s@rnatE	SSKJ² / eSSKJ	bísernat -a -o (ȋ)	OPTILEX	Stress on bí-.
+freq>=10	sosežiga	sosežig (noun); sosežigati (verb)	sosežíga / sòsežíga	s"OsEZiga	SSKJ²	sòsežíg -a m (ȍ-ȋ); Sprotni: sòsežígati	SLOLEKS	Genitive of sòsežíg (or present of sòsežígati, Sprotni slovar only): double accent; Sloleks's second reading matches, OptiLEX has only the first accent.
+freq>=10	protipredlog	protipredlog (noun)	protipredlóg	pr"o:tipr"E:d_llOk	SSKJ² / Pravopis	prótiprêdlog -óga m (ọ̑-é ọ̑-ọ́)	OPTILEX	Nominative has a double accent pró-prê; OptiLEX marks both; Sloleks's -lóg is the stress of the oblique cases (-óga) only.
+freq>=10	dantejevsko	dantejevski (adjective)	dantêjevsko	d"a:ntEjEUskO	SSKJ² / Pravopis	dántejevski -a -o (ȃ)	OPTILEX	Stress on dá-; Sloleks -têj- wrong.
+freq>=10	polslano	polslan (adjective)	pólslano	p"O:Usl"a:nO	SSKJ² / Pravopis	pôlslán -a -o [pou̯slan] (ȏ-ȃ ȏ-á)	OPTILEX	Double accent pôl-slá-; OptiLEX marks both, Sloleks only pól-.
+freq>=10	spihani	spihan (adjective)	spihàni	sp"i:xani	SSKJ² / Pravopis	spíhati -am ... spíhan -a -o (í)	OPTILEX	Stress on spí- in every form.
+freq>=10	nadlak	nadlak (noun)	nádlak	n"ad_ll"a:k	SSKJ²	nàdlák -a m (ȁ-ȃ)	OPTILEX	Double accent nàd-lák; OptiLEX marks both, Sloleks only nád-.
+freq>=10	davišnjem	davišnji (adjective)	davíšnjem	d"a:viSnj@m	SSKJ² / Pravopis	dávišnji -a -e (á; ȃ)	OPTILEX	Stress on dá-.
+freq>=10	oskrbniške	oskrbniški (adjective)	oskŕbniške	Osk@rbn"i:SkE	SSKJ² / Pravopis	oskrbníški -a -o (ȋ)	OPTILEX	Stress on -ní-.
+freq>=10	žeparskih	žeparski (adjective)	žepárskih	Z"E:parskix	SSKJ² / Pravopis	žêparski -a -o (ȇ)	OPTILEX	Stress on žê-.
+freq>=10	ruševnati	ruševnat (adjective)	rušévnati	r"u:S@Unati	SSKJ² / Pravopis	rúševnat -a -o (ú)	OPTILEX	Stress on rú-.
+freq>=10	nadlegovane	nadlegovan (adjective)	nadlegóvane	nad_llEgOv"a:nE	Pravopis	nadlegováti -újem ... -án -ána	OPTILEX	Participle nadlegován -ána: stress on -vá-.
+freq>=10	mafin	mafin (noun)	mafín	m"a:fin	SSKJ²	máfin tudi muffin -a [máfin] m (ȃ)	OPTILEX	Stress on má-.
+freq>=10	komplotov	komplot (noun)	kómplòtov	kOmpl"o:tOU	SSKJ² / Pravopis	komplót -a m (ọ̑)	OPTILEX	Stress on -pló- throughout (komplótov); Sloleks kómplòtov adds a spurious accent on the first syllable.
+freq 1-9	herbicidnem	herbiciden (adjective)	herbícidnem	xErbits"i:d_nn@m	SSKJ² / Pravopis	herbicíden -dna -o (ȋ); herbicídni -a -o (ȋ)	OPTILEX	Stress on -cí-.
+freq 1-9	prevrten	prevrten (adjective)	prevŕten	prEU@rt"En	Pravopis	prevrtéti -ím dov.; drugo gl. vrteti; vrtéti -ím ... -èn -êna	OPTILEX	Participle prevrtèn: stress on the last syllable; Sloleks prevŕten fits no verb (prevŕtati gives prevŕtan).
+freq 1-9	nekogaršnjih	nekogaršnji (adjective)	nekogáršnjih	nEk"o:garSnjix	SSKJ²	nekógaršnji -a -e zaim. (ọ̄)	OPTILEX	Stress on -kó-.
+freq 1-9	pripiskalo	pripiskati (verb)	pripiskálo	prip"i:skalO	SSKJ² / Pravopis	pripískati -am dov. -al -ala tudi -ála (í); SSKJ²: tudi pripiskála	BOTH	Neuter follows the feminine: pripískalo (OptiLEX) tudi pripiskálo (Sloleks).
+freq 1-9	raznetila	raznetiti (verb)	raznetíla	razn"e:tila	SSKJ² / Pravopis	raznétiti -im, tudi raznetíti in raznétiti -im (ẹ́ ẹ̄; ī ẹ́); SP netiti: -il -ila in nétil -íla	BOTH	Main variant raznétila (OptiLEX); variant raznetíti gives raznetíla (Sloleks).
+freq 1-9	umetnjakarski	umetnjakarski (adjective)	umetnjakárski	umEt_nnj"a:karski	SSKJ² / Pravopis	umetnjákarski -a -o (ȃ)	OPTILEX	Stress on -njá-.
+freq 1-9	ekspozicijske	ekspozicijski (adjective)	ekspozícijske	EkspOzits"i:jskE	SSKJ² / Pravopis	ekspozicíjski -a -o in ekspozícijski -a -o (ȋ; í)	BOTH	Two variants: -cíj- (OptiLEX) and -zíc- (Sloleks).
+freq 1-9	glissandu	glissand (noun)	glíssandu	glis"a:ndu	Pravopis / SSKJ²	SP: glissándo1 -a [glisa] m (ȃ); SSKJ²: glissando [glisándo] ... glissando -a m	OPTILEX	Lemma glissand not on Fran; glissandu is the dat./loc. of glissándo -a m: stress on -sá-.
+freq 1-9	sadežnih	sadežen (adjective)	sadéžnih	s"a:dEZnix	SSKJ² / Pravopis	sádežen -žna -o (ȃ); sádežni	OPTILEX	Stress on sá-.
+freq 1-9	betelovo	betelov (adjective)	betélovo	b"e:tElOvO	SSKJ²	bételov -a -o (ẹ̑)	OPTILEX	Stress on bé-.
+freq 1-9	vlačugarske	vlačugarski (adjective)	vlačugárske	ulatS"u:garskE	SSKJ² / Pravopis	vlačúgarski -a -o (ȗ)	OPTILEX	Stress on -čú-; OptiLEX's u for v ignored.
+freq 1-9	francjožefovski	francjožefovski (adjective)	francjožefóvski	frantsj"o:ZEfOUski	SSKJ² / Pravopis	francjóžefovski -a -o (ọ̑)	OPTILEX	Stress on -jó-.
+freq 1-9	sposobnostni	sposobnosten (adjective)	sposobnôstni	spOs"o:bnOst_nni	SSKJ² / Pravopis	sposóbnosten -tna -o (ọ́); sposóbnostni -a -o (ọ́)	OPTILEX	Stress on -só-; Sloleks -nôst- wrong.
+freq 1-9	nezglajeno	nezglajen (adjective)	nezglájeno	n"Ezglaj"E:nO	Pravopis	nèzglájen -a -o tudi nèzglajèn -êna -o (ȅȃ; ȅȅ ȅé ȅé)	BOTH	Main variant nèzglájeno (Sloleks's -glá-, without the nè), variant nèzglajêno (OptiLEX's nè + -jê- exactly). SSKJ² only refers to neizglajen.
+freq 1-9	samoizpovedno	samoizpoveden (adjective); samoizpovedno (adverb)	samoizpovédno	s"a:mOisp"O:vEd_nnO	SSKJ² / Pravopis	sámoizpôveden -dna -o (ȃ-ȏ)	OPTILEX	Double accent sá-pô; OptiLEX marks both, Sloleks only -vé-, which is wrong.
+freq 1-9	francjožefovskim	francjožefovski (adjective)	francjožefóvskim	frantsj"o:ZEfOUskim	SSKJ² / Pravopis	francjóžefovski -a -o (ọ̑)	OPTILEX	Stress on -jó-.
+freq 1-9	orfejskega	orfejski (adjective)	orfêjskega	"o:rfEjskEga	SSKJ² / Pravopis	órfejski -a -o (ọ̑)	OPTILEX	Stress on ó-.
+freq 1-9	ustnatih	ustnat (adjective)	ústnatih	ust_nn"a:tix	SSKJ² / Pravopis	ustnàt -áta -o (ȁ ā); SP ustnáti -a -o (á)	OPTILEX	Oblique forms on -ná-: ustnátih; Sloleks ús- wrong.
+freq 1-9	štemala	štemati (verb)	štémala	St@m"a:la	SSKJ²	štemáti -ám [štəmati] nedov. (á ȃ) ... štemán -a -o	OPTILEX	-áti -ám (á ȃ) verb: feminine l-participle štemála; Sloleks's first-syllable stress has no support (the e is a schwa).
+freq 1-9	neposušeno	neposušen (adjective)	neposúšeno	n"EpOsuS"E:nO	SSKJ² / Pravopis	nèposušèn -êna -o (ȅ-ȅ ȅ-é)	OPTILEX	Neuter nèposušêno: double accent nè-šê; OptiLEX marks both, Sloleks -sú- wrong.
+freq 1-9	pirotske	pirotski (adjective)	pirótske	p"i:rOtskE	SSKJ² / Pravopis	pírotski -a -o (ȋ)	OPTILEX	Stress on pí-.
+freq 1-9	davišnja	davišnji (adjective)	davíšnja	d"a:viSnja	SSKJ² / Pravopis	dávišnji -a -e (á; ȃ)	OPTILEX	Stress on dá-.
+freq 1-9	dvostolpnim	dvostolpen (adjective)	dvóstolpnim	dv"o:st"O:lpnim	SSKJ² / Pravopis	dvóstôlpen -pna -o (ọ̑-ȏ); dvóstôlpni	OPTILEX	Double accent dvó-stôl; OptiLEX marks both, Sloleks only dvó-.
+freq 1-9	vročeglavim	vročeglav (adjective)	vročéglavim	urOtSEgl"a:vim	SSKJ² / Pravopis	vročeglàv -áva -o tudi vročegláv -a -o (ȁ á á; ȃ)	OPTILEX	Both variants have -glá- in the oblique forms; Sloleks -čé- wrong.
+freq 1-9	ruševnatem	ruševnat (adjective)	rušévnatem	r"u:S@Unat@m	SSKJ² / Pravopis	rúševnat -a -o (ú)	OPTILEX	Stress on rú-.
+freq 1-9	neosedlanih	neosedlan (adjective)	neosèdlanih	n"EOsEd_ll"a:nix	SSKJ² / Pravopis	nèosedlán -a -o (ȅ-á)	OPTILEX	Double accent nè-lá; OptiLEX marks both, Sloleks -sè- wrong.
+freq 1-9	zagozdnica	zagozdnica (noun)	zagozdníca	zag"o:zd_nnitsa	SSKJ² / Pravopis	zagózdnica -e ž (ọ̑)	OPTILEX	Stress on -gó-.
+freq 1-9	bizmutovih	bizmutov (adjective)	bizmútovih	b"i:zmutOvix	SSKJ²	bízmutov tudi bísmutov -a -o (ȋ)	OPTILEX	Stress on bí-.
+freq 1-9	gangrenozna	gangrenozen (adjective)	gangrénozna	gaNgrEn"o:zna	SSKJ² / Pravopis	gangrenózen -zna -o (ọ̑)	OPTILEX	Stress on -nó-.
+freq 1-9	lilijasta	lilijast (adjective)	lilíjasta	l"i:lijasta	SSKJ² / Pravopis	lílijast -a -o (í)	OPTILEX	Stress on lí-.
+freq 1-9	patinasti	patinast (adjective)	patínasti	p"a:tinasti	SSKJ² / Pravopis	pátinast -a -o (ȃ)	OPTILEX	Stress on pá-.
+freq 1-9	dvooko	dvook (adjective)	dvóoko	dv"o:"o:kO	SSKJ² / Pravopis	dvóók -a -o (ọ̑-ọ̑ ọ̑-ọ̄); SP (ọ̑ọ̑ ọ̑ó ọ̑ọ́; ọ̑ọ̑)	OPTILEX	Double accent dvó-ó; OptiLEX marks both, Sloleks only dvó-.
+freq 1-9	šepetavo	šepetav (adjective)	šepétavo	SEpEt"a:vO	SSKJ² / Pravopis	šepetàv -áva -o (ȁ á á)	OPTILEX	Neuter šepetávo: stress on -tá-; Sloleks -pé- wrong.
+freq 1-9	pritrkal	pritrkati (verb)	pritrkál	prit"@rkaU	SSKJ² / Pravopis	pritŕkati -am dov. (r̄ ȓ)	OPTILEX	Stress on the syllabic r: pritŕkal; Sloleks -kál wrong.
+freq 1-9	derviška	derviški (adjective)	dervíška	d"E:rviSka	SSKJ² / Pravopis	dêrviški -a -o (ȇ)	OPTILEX	Stress on dê-.
+freq 1-9	oddeljene	oddeljen (adjective)	oddéljene	OddElj"E:nE	SSKJ²	oddelíti -ím dov., oddélil (ī í) ... oddeljèn -êna -o	OPTILEX	Participle oddeljèn -êna: oddeljêne; Sloleks -dél- is the l-participle's stress, not the adjective's.
+freq 1-9	tribunskimi	tribunski (adjective)	tríbunskimi	trib"u:nskimi	SSKJ²	tribúnski -a -o (ȗ)	OPTILEX	Stress on -bú-.
+freq 1-9	ohomotana	ohomotan (adjective)	ohomótana	OxOmOt"a:na	SSKJ² / Pravopis	ohomotán -a -o (á)	OPTILEX	Stress on -tá-.
+freq 1-9	samoizpovednih	samoizpoveden (adjective)	samoizpovédnih	s"a:mOisp"O:vEd_nnix	SSKJ² / Pravopis	sámoizpôveden -dna -o (ȃ-ȏ)	OPTILEX	Double accent sá-pô; OptiLEX marks both, Sloleks only -vé-, which is wrong.
+freq 1-9	ponesrečenčevi	ponesrečenčev (adjective)	ponesrečénčevi	pOnEsr"e:tS@ntSEvi	SSKJ² / Pravopis	ponesréčenčev -a -o (ẹ̑)	OPTILEX	Stress on -ré-.
+freq 0	pritrobite	pritrobiti (verb)	pritrobíte	pritr"o:bitE	SSKJ² / Pravopis	pritrobíti in pritróbiti -im dov. (ī ọ́); SP trobiti: tróbi -te in -íte	BOTH	Present 2pl pritróbite (OptiLEX) in both variants; imperative pritróbite in pritrobíte (Sloleks's).
+freq 0	štemamo	štemati (verb)	štémamo	St@m"a:mO	SSKJ²	štemáti -ám [štəmati] nedov. (á ȃ)	OPTILEX	Present štemȃmo, stress on -má-.
+freq 0	uhljatim	uhljat (adjective)	úhljatim	uxlj"a:tim	SSKJ² / Pravopis	uhljàt -áta -o (ȁ ā)	OPTILEX	Oblique forms on -já-: uhljátim; Sloleks úh- wrong.
+freq 0	zemljenem	zemljen (adjective)	zémljenem	zEmlj"e:n@m	SSKJ² / Pravopis	zemljén -a -o (ẹ̄)	OPTILEX	Stress on -ljé-.
+freq 0	prečrkovane	prečrkovan (adjective)	prečrkóvane	prEtS@rkOv"a:nE	Pravopis	prečrkován -a -o (á)	OPTILEX	Stress on -vá-; not in SSKJ².
+freq 0	odvisnostnima	odvisnosten (adjective)	odvisnóstnima	Odv"i:snOst_nnima	SSKJ² / Pravopis	odvísnosten -tna -o (í)	OPTILEX	Stress on -ví-.
+freq 0	pirotskemu	pirotski (adjective)	pirótskemu	p"i:rOtskEmu	SSKJ² / Pravopis	pírotski -a -o (ȋ)	OPTILEX	Stress on pí-.
+freq 0	razbičajva	razbičati (verb)	razbičájva	razb"i:tSajva	SSKJ² / Pravopis	razbíčati -am dov. (ī ȋ)	OPTILEX	Stem stress -bí- in every form: razbíčajva.
+freq 0	zaroštam	zaroštati (verb)	zaroštám	zar"o:Stam	SSKJ² / Pravopis	SSKJ²: zaróštati1 -am (ọ̑); zaroštáti2 -ám tudi zaróštati -am (á ȃ; ọ̑); SP: zaróštati -am (ọ̑)	BOTH	Two homographs: 'add roux' zaróštam (OptiLEX, also SP); 'rattle' zaroštám (Sloleks) tudi zaróštam.
+freq 0	nestrjenima	nestrjen (adjective)	nestŕjenima	n"Est@rj"E:nima	SSKJ² / Pravopis	nèstŕjen -a -o tudi nèstrjèn -êna -o (ȅ-ŕ; ȅ-ȅ ȅ-é)	BOTH	Main variant nèstŕjenima (Sloleks's -ŕ-, without the nè), variant nèstrjênima (OptiLEX's nè + -jê- exactly).
+freq 0	protihitlerjevskem	protihitlerjevski (adjective)	protíhitlerjevskem	pr"o:tix"i:t_llErjEUsk@m	SSKJ² / Pravopis	SSKJ²: prótihítlerjevski -a -o (ọ̑-í); SP: protihítlerjevski -a -o (í)	OPTILEX	SSKJ² double accent pró-hí (OptiLEX marks both), SP only -hí-; Sloleks -tí- wrong.
+freq 0	loparsko	loparski (adjective)	lóparsko	lOp"a:rskO	SSKJ² / Pravopis	lopárski -a -o (á)	OPTILEX	Stress on -pá-.
+freq 0	zagozdnic	zagozdnica (noun)	zagozdníc	zag"o:zd_nnits	SSKJ² / Pravopis	zagózdnica -e ž (ọ̑)	OPTILEX	Genitive plural zagózdnic: stress on -gó-.
+freq 0	seronegativnem	seronegativen (adjective)	seronegatívnem	s"E:rOn"e:gatiUn@m	SSKJ² / Pravopis	SSKJ²: sêronégativen in sêronegatíven -vna -o (ȇ-ẹ̑; ȇ-ȋ); SP: sêronégativen (ȇẹ̑)	BOTH	SSKJ² gives both: sêronégativnem (OptiLEX, exactly, and the only SP form) and sêronegatívnem (Sloleks's -tív-, without the sê).
+freq 0	odležan	odležan (adjective)	ódležan	Od_llEZ"a:n	SSKJ² / Pravopis	odležáti -ím ... odležán -a -o (á)	OPTILEX	Stress on -žá-.
+freq 0	bismarckovskim	bismarckovski (adjective)	bismarckóvskim	b"i:smarkOUskim	SSKJ² / Pravopis	bísmarckovski -a -o [bísmarkou̯ski] (ȋ)	OPTILEX	Stress on bí-.
+freq 0	cimetastimi	cimetast (adjective)	cimétastimi	ts"i:mEtastimi	SSKJ² / Pravopis	címetast -a -o (ī; SP í; ȋ)	OPTILEX	Stress on cí-.
+freq 0	prešajta	prešati (verb)	prešájta	pr"e:Sajta	SSKJ² / Pravopis	préšati -am nedov. (ẹ́)	OPTILEX	Stem stress: préšajta.
+freq 0	zaklonit	zakloniti (verb)	zaklonít	zakl"O:nit	Pravopis	zakloníti -klónim dov. zaklôni -íte; zaklônil -íla, zaklônit	OPTILEX	Supine zaklônit: stress on -klô-; Sloleks -nít wrong.
+freq 0	pribučim	pribučiti (verb)	pribúčim	pributS"i:m	-	SSKJ²/SP have only pribučáti -ím dov. (á í)	NOT_IN_FRAN	pribučiti is not in SSKJ²/SP; the same spelling is the present of pribučáti -ím, pribučím (OptiLEX's stress), which may be the real lemma.
+freq 0	razušila	razušiti (verb)	razúšila	razuS"i:la	SSKJ² / Pravopis	razušíti -ím tudi razúšiti -im dov. ... razúšil -íla tudi -il -ila	BOTH	Main variant razušíla (OptiLEX), variant razúšila (Sloleks).
+freq 0	pritrkaj	pritrkati (verb)	pritrkáj	prit"@rkaj	SSKJ² / Pravopis	pritŕkati -am dov. (r̄ ȓ)	OPTILEX	Imperative pritŕkaj: stress on the syllabic r; Sloleks -káj wrong.
+freq 0	privoznima	privozen (adjective)	prívoznima	priv"o:znima	SSKJ² / Pravopis	privózen in privôzen -zna -o (ọ̄; ó)	OPTILEX	Both variants stress -vó-/-vô-; Sloleks prí- wrong.
+freq 0	preveličajmo	preveličati (verb)	preveličájmo	prEvEl"i:tSajmO	SSKJ² / Pravopis	prevelíčati -am dov. (ȋ)	OPTILEX	Stem stress -lí-: prevelíčajmo.
+freq 0	razčeperita	razčeperiti (verb)	razčeperíta	rastSEp"e:rita	SSKJ² / Pravopis	razčepériti -im dov. (ẹ́ ẹ̑)	OPTILEX	Present/imperative razčepérita; Sloleks -rí- wrong.
+freq 0	razopaži	razopažiti (verb)	razopaží	razOp"a:Zi	SSKJ² / Pravopis	razopážiti -im dov. (á ȃ)	OPTILEX	Present/imperative razopáži; Sloleks -ží wrong.
+freq 0	razdišavite	razdišaviti (verb)	razdišavíte	razdiS"a:vitE	SSKJ² / Pravopis	razdišáviti -im dov. (ā ȃ)	OPTILEX	Stem stress -šá-: razdišávite.
+freq 0	pripokali	pripokati (verb)	pripokáli	prip"o:kali	SSKJ² / Pravopis	pripókati -am dov. (ọ́ ọ̑)	OPTILEX	Stem stress -pó-: pripókali.
+freq 0	razbičala	razbičati (verb)	razbičála	razb"i:tSala	SSKJ² / Pravopis	razbíčati -am dov. (ī ȋ) ... razbíčan -a -o	OPTILEX	Stem stress -bí-: razbíčala.
+freq 0	srebrnolasemu	srebrnolas (adjective)	srebrnólasemu	srEb@rnOl"a:sEmu	SSKJ² / Pravopis	srebrnolás -a -o in srebrnolàs -ása -o (ȃ; ȁ á á)	OPTILEX	Both variants have -lá- in the oblique forms; Sloleks -nó- wrong.
+freq 0	izcejen	izcejen (adjective)	izcêjen	istsEj"En	SSKJ²	izcedíti -ím ... izcejèn tudi scejèn -êna -o	OPTILEX	Masculine izcejèn: stress on the last syllable; Sloleks izcêjen wrong.
+freq 0	pribučite	pribučiti (verb)	pribúčite	pributS"i:tE	-	SSKJ²/SP have only pribučáti -ím dov. (á í)	NOT_IN_FRAN	pribučiti is not in SSKJ²/SP; the same spelling is the present/imperative of pribučáti -ím, pribučíte (OptiLEX's stress), which may be the real lemma.
+freq 0	rubežnima	rubežen (adjective)	rubêžnima	r"u:bEZnima	SSKJ² / Pravopis	rúbežen2 -žna -o (ȗ); rúbežni	OPTILEX	Stress on rú-.
+freq 0	elektroinštalaterskemu	elektroinštalaterski (adjective)	elektroinštálaterskemu	El"e:ktrOinStalat"E:rskEmu	SSKJ² / Pravopis	eléktroinštalatêrski tudi eléktroinstalatêrski -a -o (ẹ̑-ȇ)	OPTILEX	Double accent elé-têr; OptiLEX marks both, Sloleks -štá- wrong.
+freq 0	enojamborno	enojamboren (adjective)	enojambórno	"E:nOj"a:mbOrnO	SSKJ² / Pravopis	ênojámboren -rna -o (ē-ā)	OPTILEX	Double accent ê-já; OptiLEX marks both, Sloleks -bór- wrong.
+freq 0	razgonetiva	razgonetiti (verb)	razgonetíva	razgOn"e:tiva	SSKJ² / Pravopis	razgonétiti -im dov. (ẹ̄ ẹ̑)	OPTILEX	Stem stress -né-: razgonétiva.
+freq 0	primešetariš	primešetariti (verb)	primešetaríš	primESEt"a:riS	SSKJ² / Pravopis	primešetáriti -im dov. (á ȃ)	OPTILEX	Present primešetáriš.
+freq 0	zoprvata	zoprvati (verb)	zoprváta	z"o:p@rvata	SSKJ²	zóprvati -am nedov. (ọ̑)	OPTILEX	Stem stress zó-: zóprvata.
+freq 0	razopažiti	razopažiti (verb)	razopažíti	razOp"a:Ziti	SSKJ² / Pravopis	razopážiti -im dov. (á ȃ)	OPTILEX	Infinitive razopážiti.
+freq 0	citronine	citronin (adjective)	citroníne	tsitr"o:ninE	SSKJ² / Pravopis	citrónin -a -o (ọ̑) [adjective]; SP also citronín -a m, kem.	OPTILEX	The adjective is citrónine; Sloleks's -ní- is the stress of the chemistry noun citronín (whose acc. pl. is also citronine), not of the adjective lemma given.

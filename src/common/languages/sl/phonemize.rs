@@ -728,10 +728,22 @@ fn finish_word(a: &Analysis, wp: &mut WordPhones) {
 /// (zagánjati but zaganjálnik, napájati / napajálnik, bráti / brálec,
 /// gledáti / gledálec, poslúšati / poslušálec, učíti / učílnica, spáti /
 /// spálnica), or to the í of -lišče (glédati / gledalíšče). SSKJ gives every
-/// one of these with that accent.
+/// one of these with that accent. Also a stem that ends in the l itself
+/// before -išče (mirovál* + išče, mirovalíšče: the stem of the participle
+/// and of the adjective mirovalen, December 2026).
 fn stress_derived_l_suffix(ending: &[char], a: &mut Analysis) {
     let stem = a.notation_letters;
     let [.., before] = a.plain[..stem.min(a.plain.len())] else { return };
+    let after_l = matches!(a.plain[..stem.min(a.plain.len())], [.., vowel, 'l'] if is_vowel_letter(vowel));
+    if after_l && starts_with(ending, "išč") {
+        for f in &mut a.flags {
+            *f &= !(F_STRESS | F_LONG | F_CLOSE | F_OPEN);
+        }
+        if let Some(f) = a.flags.get_mut(stem) {
+            *f |= F_STRESS | F_LONG;
+        }
+        return;
+    }
     if ending.len() < 2 || ending[0] != 'l' || !is_vowel_letter(before) {
         return;
     }

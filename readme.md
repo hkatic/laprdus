@@ -559,6 +559,12 @@ The stress of English words (`src/common/languages/{hr,sr,bs}/tables/english.txt
 Carnegie Mellon University, under a BSD-style licence; its full notice is in `english.rs` next to those tables and in
 section 8.4 of the [user guide](docs/laprdus.md).
 
+The stress of Slovenian words (`src/common/languages/sl/tables/`) is derived from two Slovenian dictionaries, both
+under CC BY-SA 4.0: [Sloleks 3.1](http://hdl.handle.net/11356/2080) (CJVT, University of Ljubljana; CLARIN.SI) and
+OptiLEX, Slovar izgovarjav (Jerneja Žganec Gros, Tanja Mirtič, Miroslav Romih, Kozma Ahačič; ZRC SAZU, Ljubljana 2022,
+DOI [10.3986/9789610506720](https://doi.org/10.3986/9789610506720)). How the tables are made is described in
+"4a. Slovenian" of [docs/formant.md](docs/formant.md).
+
 ## Author
 
 **Hrvoje Katić**

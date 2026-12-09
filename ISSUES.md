@@ -15,6 +15,91 @@ None.
 
 ## Fixed, waiting for confirmation
 
+### I-40 Slovenian: words Sloleks's hand-checked part lacks, and homographs
+
+- **Where:** Slovenian
+- **Reported:** the Slovenian tester, 2026-12-09: "Look at what Laprdus left out of Sloleks, the homographs as well as the ordinary words with their accents. Fill what Sloleks lacks from OptiLEX. Decide the accents of what is missing, and the conditions of each reading, on strong sources."
+- **Found:** the tables hold every hand-accented Sloleks lemma and those of the neural network's of frequency 100 or more; the rest is read by rules. OptiLEX (Slovar izgovarjav OptiLEX, ZRC SAZU 2022, CC BY-SA 4.0) has the 698,357 forms of the headwords of SSKJ² with their pronunciation.
+- **Now:** the network-accented forms of the 4,709 Sloleks lemmas written small that OptiLEX covers (their citation form and 4 of 5 forms) take OptiLEX's stress: the place and the quality and length of the stressed vowel, every other sound staying Sloleks's (OptiLEX reduces an unstressed e to a schwa where SSKJ² does not). Before that, 120 of the 3,100 spellings where the two disagree were looked up on Fran, with the rule set first: 105 sided with OptiLEX, 2 with the network, 10 with both, 3 were not there (`tools/formant/slovenian_optilex_checks.tsv`); OptiLEX agrees with the hand-accented forms on the place of the stress in 97.95 % of them, which stay first. `tools/formant/slovenian_optilex.py` reads the PDF and merges; the tables regenerate byte for byte from the PDF and Sloleks. forms 95,128 → 96,218, stems 79,671 → 81,278. SUK 1.1, every sentence without numbers: 21 tokens moved, each to the dictionaries' reading where Fran has the word (algébrski, nikógaršnji, évribor, ávtoodpádov ...); the hand-accented measure 408,826 → 408,827 of 412,131. mirovališče, which a new stem had taken off -íšče, keeps it by the rule of -lišče, extended to a stem ending in its l. Croatian, Serbian and Bosnian render as before. The homographs: 4,393 spellings stressed in two places, 2,053 read by context; the commonest 100 of the others (model, zlato, sedel, voda, nalog, sveta, srca ...) are a question for the tester, as is the final l of a genitive plural (del, pravil: [u̯] in OptiLEX, [l] here and in Sloleks; neither SSKJ² nor SP says).
+- **Fixed in:** 6632754
+- **To confirm:** the Slovenian tester
+
+### I-42 Words in capitals with a syllabic r spelled letter by letter
+
+- **Where:** Croatian, Serbian, Bosnian, Slovenian
+- **Found:** while checking I-41, 2026-12-09: VRSTA, ČRKA, PRST, SRBI, KRKA, TRST in capitals were spelled letter by letter ("ve er es te a"), in every language; the same words in small letters, and SMRT, TRG, VRT in capitals, were read as words. The rule for four or five capitals (NVDA, HDMI: three consonants that cannot open a word) took a syllabic r after the first letter for such a cluster. Under the maintainer's rule that the letters must not change the reading (I-36, I-41).
+- **Now:** a syllabic r after the first letter, with a vowel later or before a final st, keeps the word (`needs_spelling()` in `src/common/text/frontend/tokenizer.rs`). SUK 1.1, every token of this shape in capitals (48): 44 words, of which the 40 that were spelled are read now as in small letters (KRKA, KRŠKO, VRSTO, ŽRTEV, VRHU; PRVA, PRVE, PRVI were words already), and 4 acronyms, of which SRDF stays spelled and PRSPO, CRPOV are read as words. The golden corpus has no such word: all four languages render as before. Test: `a_syllabic_r_in_capitals_is_no_acronym` in `src/common/text/frontend/tests.rs`.
+- **Fixed in:** 8611710
+- **To confirm:** the Slovenian tester
+
+### I-41 Slovenian: names stressed differently in small letters
+
+- **Where:** Slovenian
+- **Reported:** the Slovenian tester, 2026-12-08: Kristina is stressed right only with a capital letter, wrong in small letters; everything must be stressed the same whatever the letters (I-36 for the other languages).
+- **Was:** "kristina", "KRISTINA" and "videl sem kristino" on the first syllable (the lexicon's krístina, the possessive "Krista's"), Kristina inside a sentence on the second.
+- **Now:** a spelling of the tables of names that no common word has is the name in small letters and in capitals too, at the head of a clause as well: kristína, KRISTINA, v bohínju (the maintainer's rule of 2026-12-08). A name spelled like a common word keeps the common word in small letters (v murski soboti sobóti, pero, roman, vera, samo). The generated `tables/name_only.txt`: 1,732 of the 2,471 spellings, those no form of a Sloleks lemma written small has (form frequency above 0), nor OptiLEX (641, kept in `tools/formant/slovenian_names_common.tsv`), nor the hand entries; cafe, des and kat left out after SUK. SUK 1.1, the 817 sentences with such a spelling as written, small and in capitals: every word that moved is a proper noun. The golden corpus is unchanged in all four languages. Test: `slovenian_names_in_any_letters_2026_12_09`.
+- **Fixed in:** 7db7b06
+- **To confirm:** the Slovenian tester
+
+### I-37 Slovenian: naglasi inside a sentence was the noun
+
+- **Where:** Slovenian
+- **Reported:** the Slovenian tester, 2026-12-09: "Laprdus večino besed naglasi pravilno": naglasi should be stressed on the i, it is on the a. At the head of a sentence, and as the noun (Afriški naglasi so zanimivi), on the a.
+- **Was:** naglási in "Laprdus večino besed naglasi pravilno". The third person in -i of a verb whose noun is spelled the same is the verb only after a subject pronoun (on, ona, kdo …) or a how-adverb before it.
+- **Now:** a masculine noun's plural (naglási, odgôvori, gôsti) needs a verb in its clause, so where the clause has no other verb the spelling is the verb (naglasí), unless the word before agrees with the noun (ti, vsi, and trije, štirje, also as digits: 3 gosti, 4 odgovori, which a review of the round found read as the verb), is a conjunction or a degree word; the head of a clause stays the noun. Only the 139 spellings Sloleks's tags mark as mostly a masculine plural (`m` in `tables/verb_noun.txt`): the rule over all 315 spellings in -i lost 7 tokens on SUK. SUK 1.1: 2,352 → 2,358 of 2,680; 8 tokens moved, 7 to the tagged verb, 1 away (a list in brackets). Test: `slovenian_testers_report_of_2026_12_09`.
+- **Fixed in:** 7537d87; trije and štirje before the noun: 9baaee8
+- **To confirm:** the Slovenian tester
+
+### I-38 Slovenian: dvopičje and podpičje stressed on the second part
+
+- **Where:** Slovenian; also the names of the colon and the semicolon
+- **Reported:** the Slovenian tester, 2026-12-09: "the stress goes to the i, the second part gets it; it should be on the o: dvópičje, not dvopíčje"
+- **Was:** dvopíčje, podpíčje. Sloleks and OptiLEX give both words two accents (dvópíčje, pòdpíčje), and the engine takes the last as the main stress.
+- **Now:** dvópičje and pòdpičje, one accent on the first part in every form, as the tester wrote it, also as the names of the colon and the semicolon (`CORRECTIONS` of `slovenian_words.py`; only the two stems of `tables/stems.txt` changed). SSKJ² and SP 2001 give two accents (dvópíčje, pòdpíčje); eSSKJ dvópíčje in dvopíčje, but podpíčje alone, from which the tester departs. The 11,408 other entries with two accents are unchanged: a question for the tester.
+- **Fixed in:** 7537d87
+- **To confirm:** the Slovenian tester
+
+### I-39 Slovenian: the r of a syllabic r is hardly heard
+
+- **Where:** Slovenian, every formant voice
+- **Reported:** the Slovenian tester, 2026-12-09: "nova vrsta", although written right, is heard as "nova vsta"; the r is blurred.
+- **Found:** the front end gives [ʋə̀rsta], as the dictionaries have it. The builder renders the r of the schwa and r as one tongue contact of 18 ms with nothing after it, so before the s almost no r is left.
+- **Now:** after the contact, a release vocoid of 30 ms (before the rate) about 5 dB under the schwa, as Apple's Slovenian voice has before the next consonant (20-40 ms, 6-7 dB under, in vrsta, vrt, prst, črka, smrt, vrstica). Only Slovenian: Croatian, Serbian and Bosnian have their second schwa there and are sample for sample what they were. The phoneme recognizer hears an r in 62 of 240 trials of 20 such words (16 before; Zvonko's Croatian syllabic r 59). Test: `the_slovenian_syllabic_r_is_released_before_a_consonant` in `tests/formant.rs`.
+- **Fixed in:** 56ada59
+- **To confirm:** the Slovenian tester
+
+### I-36 Names stressed differently in small letters (Croatian, Serbian, Bosnian)
+
+- **Where:** Croatian, Serbian, Bosnian
+- **Reported:** the maintainer, 2026-12-08, with the Slovenian report I-41: "Everything must be stressed the same whatever the letters it is written in; that is the rule for Croatian, Serbian and Bosnian too, not only Slovenian." The Croatian tester's list of the same day has katić, written small.
+- **Was:** the tables of place names and personal names are read only for a word written with a capital, not in all capitals: Katić is Kátić, katić and KATIĆ are not.
+- **Wanted (the maintainer's decision of 2026-12-09):** a word that is only a name reads as the name in small letters and in all capitals too; a word that is also a common word keeps the common word in small letters and is the name with a capital inside a sentence, as today.
+- **Now:**
+  - `proper_names.py` marks `+` the forms of a name none of whose forms is a common word (Hunspell hr_HR or bs_BA; Serbian sr-Latn only when it also knows another form of the name, since it lists many places small, drina, zagreb; HJP for the nominative: pȕla beside Púla; neda, ne da written as one word); the verdicts are cached in `tools/formant/proper_names_common.tsv`. `Lexicon::proper_any` holds them, and `clause.rs` of hr, sr and bs reads the table for them in any case, unless the built-in lexicon has the spelling or the word is a letter's name.
+  - katić = Katić = KATIĆ (Kátić); knin, drina, velebit, vladimir, rovinju likewise. Bar and bar, Prózor and prozor, Púla and pula, Vera and vera (Serbian) keep the common word written small.
+  - Measured: 53 forms of the corpus words move in Croatian, 47 in Serbian and Bosnian, every one a name; golden.py old/new: 9 of 45,700 renderings differ, each a name written small.
+  - Tests: `a_word_that_is_only_a_name_is_the_name_in_any_case` (`src/common/languages/tests.rs`), `place_names_follow_the_dictionaries_in_their_case_forms` (`tests/formant.rs`).
+- **Fixed in:** 06d640f
+- **To confirm:** the maintainer, the Croatian and the Slovenian testers
+
+### I-35 Croatian: započeto, otključan, zaključan, heroj, zec, zečevi
+
+- **Where:** Croatian only
+- **Reported:** a Croatian tester, 2026-12-08, relayed by the maintainer
+- **Tester's notation:** a mark before the syllable that must be stressed, a double mark where it must also be long; every case and tense of the word unless said otherwise
+- **Wanted:** započeto on za; otključan on o; zaključan on za; heroj on he, and heroji, herojima, heroju, herojem, heroja long on ro; zec long; zečev, zečevi, zečevima, zečeve on the first syllable; katić long on ka (see I-36)
+- **HJP:** zapòčēti, prid. rad. zȁpočeo, prid. trp. zȁpočēt; otkljùčati, prid. trp. ȍtključān; zakljùčati, prid. trp. zȁključān; hèrōj, G herója; zȇc, N mn zȅčevi. The tester and HJP agree on every word.
+- **Was:** započeto, započeta on the e, započet on the o; otključan and zaključan on klju; heroj and its cases on the first syllable with no length (it was in no lexicon); zečev and zečevo with no tone.
+- **Now:**
+  - zȁpočet, zȁpočeto, zȁpočeo … (both participles, every form); otkljùčati and zakljùčati with ȍtključan and zȁključan in every form; hèroj, then herója, heróju, herójem, heróji, herójima (and hèrojskī, herójstvo, HJP); zȅčev and the possessive adjective zȅčev like zȅčevi.
+  - The spelling započeti stays the infinitive (zapòčeti), and the present keeps zapòčnem.
+  - zec has been long and falling since October 2026. Measured: its e is 195 ms alone against 115 ms for a short zȅc, and about 155 ms in "Vidim zeca" (Apple's Croatian voice: 140 and 110 ms). Not changed; the question to the tester is in TODO.md.
+  - katić written small: I-36.
+  - Serbian and Bosnian unchanged. An old/new run of the front end over every word of the golden corpus, `docs/laprdus.md`, the Croatian changelog and the tests' strings changes exactly these forms.
+  - Test: `a_croatian_testers_accents_of_2026_12_08` of `src/common/languages/tests.rs`.
+- **Fixed in:** 5ad51d7
+- **To confirm:** the Croatian tester
+
 ### I-24 Slovenian: the l was the dark Croatian one
 
 - **Where:** Slovenian, every formant voice
@@ -217,6 +302,7 @@ None.
 - **Wanted:** the deleted character spoken as when spelling or typing on the keyboard (spelling mode, spelling speed, the user's spelling entries)
 - **Notes:** TalkBack's templates (`template_text_removed`) are "Tekst %1$s izbrisan" (hr; the phone says "Tekst %1$s je izbrisan"), "Текст %1$s је избрисан" / "Tekst %1$s je izbrisan" (sr), "%1$s je izbrisan" (bs) and "Besedilo %1$s je izbrisano" (sl). A deleted symbol arrives as its name.
 - **Now:** the engine recognizes these messages (one character between the template's words) and spells the character as when spelling or typing; the words around it are read as text. A deleted word stays text.
+- **2026-12-09:** the TalkBack on the S22 is Samsung's (16.0.01.0). The strings of its APK, read from the phone: `template_text_removed` as Google's above (hr "Tekst %1$s izbrisan", without je; "Tekst w je izbrisan" is the Serbian Latin wording), and a template of its own, `read_out_deleted`: "Izbrisano: %s" (hr, sr Latin, bs), "Избрисано: %s" (sr), "Besedilo »%s« je izbrisano" (sl), which the engine now recognizes too (6cffbf6; the colon is required, so "Izbrisano m" stays text with a lone letter). A deleted period after the colon, "Izbrisano: .", is the character (9baaee8; it had been trimmed as the end of a sentence). Still open: which of the two TalkBack sends for Backspace and for Delete, logged on the phone, which was locked.
 - **Fixed in:** e63237e
 - **To confirm:** on the phone, what TalkBack really sends (the debug build's `SpeechRequestLog`), then the maintainer by ear
 

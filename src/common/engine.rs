@@ -1020,14 +1020,25 @@ impl Announcement {
 
 /// The words of an announcement, without the end of a sentence.
 fn announcement_tokens(text: &str) -> Vec<&str> {
-    let text = text.trim_end_matches([' ', '\t', '\n', '\r', '.']);
-    text.split([' ', '\t', '\n', '\r']).filter(|token| !token.is_empty()).collect()
+    const SPACE: [char; 4] = [' ', '\t', '\n', '\r'];
+    let text = text.trim_end_matches(SPACE);
+    let mut trimmed = text.trim_end_matches([' ', '\t', '\n', '\r', '.']);
+    // After Samsung's "Izbrisano:" a period is the deleted character
+    if trimmed.ends_with(':') && trimmed.len() < text.len() {
+        trimmed = &text[..text[trimmed.len()..].find('.').map_or(text.len(), |k| trimmed.len() + k + 1)];
+    }
+    trimmed.split(SPACE).filter(|token| !token.is_empty()).collect()
 }
 
 /// A word lowercased, Cyrillic in Latin letters; None for anything but letters.
 fn plain_word(word: &str) -> Option<String> {
     let letters: Vec<Vec<char>> = word.chars().map(spelling_letter).collect();
     (!letters.iter().any(Vec::is_empty)).then(|| letters.concat().into_iter().collect::<String>())
+}
+
+/// A quotation mark of the four languages or of English.
+fn is_quote(c: char) -> bool {
+    matches!(c, '»' | '«' | '„' | '“' | '”' | '‚' | '‘' | '’' | '"' | '\'')
 }
 
 /// A screen reader announces a capital letter as a word or two and the
@@ -1058,18 +1069,22 @@ fn split_capital_announcement(text: &str) -> Option<Announcement> {
 /// "Tekst w je izbrisan", so the je is optional), "Текст %1$s је избрисан"
 /// and "Tekst %1$s je izbrisan" (Serbian), "%1$s je izbrisan" (Bosnian),
 /// "Besedilo %1$s je izbrisano" (Slovenian), "%1$s deleted" (English), in
-/// TalkBack's `strings_compositor.xml`. The maintainer's report of
+/// TalkBack's `strings_compositor.xml`; Samsung's TalkBack (16.0.01.0, the
+/// strings of its APK) has these and its own `read_out_deleted`: "Izbrisano:
+/// %s" (Croatian, Serbian Latin, Bosnian), "Избрисано: %s" (Serbian),
+/// "Besedilo »%s« je izbrisano" (Slovenian), "%s deleted". The maintainer's report of
 /// 2026-11-25: the character was read as running text ("Tekst w je
 /// izbrisan" with the w as duplo ve at the speech rate, a deleted a as the
 /// conjunction), and must sound as when spelling or typing. Only one
 /// character: a deleted word stays text.
 fn split_deletion_announcement(text: &str) -> Option<Announcement> {
     // The words before and after the character, lowercased, Cyrillic in Latin
-    const TEMPLATES: [(&[&str], &[&str]); 6] = [
+    const TEMPLATES: [(&[&str], &[&str]); 7] = [
         (&["tekst"], &["izbrisan"]),
         (&["tekst"], &["je", "izbrisan"]),
         (&[], &["je", "izbrisan"]),
         (&["besedilo"], &["je", "izbrisano"]),
+        (&["izbrisano:"], &[]),
         (&[], &["deleted"]),
         (&["text"], &["deleted"]),
     ];
@@ -1078,13 +1093,26 @@ fn split_deletion_announcement(text: &str) -> Option<Announcement> {
         if tokens.len() != before.len() + 1 + after.len() {
             return None;
         }
-        let character = tokens[before.len()];
+        // The character, without the quotation marks around it (»w«)
+        let token = tokens[before.len()];
+        let quoted: Vec<char> = token.chars().collect();
+        let character = match quoted[..] {
+            [open, ref inner @ .., close] if !inner.is_empty() && is_quote(open) && is_quote(close) => {
+                &token[open.len_utf8()..token.len() - close.len_utf8()]
+            }
+            _ => token,
+        };
         let mut chars = character.chars();
         if chars.next().is_none() || chars.next().is_some() {
             return None;
         }
+        // A word, with its colon where the template has one (Izbrisano: w;
+        // Izbrisano m is text with a lone letter in it)
         let words_match = |words: &[&str], expected: &[&str]| {
-            words.iter().zip(expected).all(|(word, expected)| plain_word(word).is_some_and(|word| word == *expected))
+            words.iter().zip(expected).all(|(word, expected)| match expected.strip_suffix(':') {
+                Some(expected) => word.strip_suffix(':').and_then(plain_word).is_some_and(|word| word == expected),
+                None => plain_word(word).is_some_and(|word| word == *expected),
+            })
         };
         (words_match(&tokens[..before.len()], before) && words_match(&tokens[before.len() + 1..], after)).then(|| {
             Announcement {
@@ -1119,6 +1147,19 @@ mod tests {
             ("x je izbrisan", announcement("", "x", "je izbrisan")),
             ("Besedilo č je izbrisano", announcement("Besedilo", "č", "je izbrisano")),
             ("b deleted", announcement("", "b", "deleted")),
+            // Samsung's TalkBack
+            ("Izbrisano: w", announcement("Izbrisano:", "w", "")),
+            ("Избрисано: ш", announcement("Избрисано:", "ш", "")),
+            ("Besedilo »č« je izbrisano", announcement("Besedilo", "č", "je izbrisano")),
+            ("Besedilo »»« je izbrisano", announcement("Besedilo", "»", "je izbrisano")),
+            // A deleted period after the colon is the character
+            ("Izbrisano: .", announcement("Izbrisano:", ".", "")),
+            ("Izbrisano: ..", announcement("Izbrisano:", ".", "")),
+            ("Tekst . je izbrisan.", announcement("Tekst", ".", "je izbrisan")),
+            ("Izbrisano: zarez", None),
+            ("Izbrisano m", None),
+            ("Izbrisano", None),
+            ("Besedilo »ab« je izbrisano", None),
             ("Tekst zarez je izbrisan", None),
             ("Tekst ab je izbrisan", None),
             ("Tekst w je izbrisan iz dokumenta", None),
