@@ -244,7 +244,8 @@ mod tests {
 
         register(&tokens_key, CLSID).expect("registered");
         let keys: Vec<String> = tokens_key.keys().unwrap().collect();
-        assert_eq!(keys.len(), 65, "{keys:?}");
+        // Ours, 73, and the other vendor's
+        assert_eq!(keys.len(), 74, "{keys:?}");
         assert!(keys.contains(&"Other".to_owned()) && !keys.contains(&"LaprdusCroatian".to_owned()));
         let baba = tokens_key.open(r"Laprdus_303_bs_baba\Attributes").unwrap();
         assert_eq!(baba.get_string("Name").unwrap(), "Laprdus Baba - Bosnian");
@@ -259,10 +260,14 @@ mod tests {
             ("stojan".into(), "hr".into())
         );
         assert!(tokens_key.open(r"Laprdus_400_sl_zvonko\Attributes").unwrap().get_string("VendorPreferred").is_ok());
+        // English: no Laprdus voice is the preferred one
+        let michael = tokens_key.open(r"Laprdus_700_en_us_zvonko\Attributes").unwrap();
+        assert_eq!(michael.get_string("Name").unwrap(), "Laprdus Michael - English (United States)");
+        assert!(michael.get_string("VendorPreferred").is_err());
 
         // Again: the same tokens; then all of ours away
         register(&tokens_key, CLSID).expect("registered again");
-        assert_eq!(tokens_key.keys().unwrap().count(), 65);
+        assert_eq!(tokens_key.keys().unwrap().count(), 74);
         remove(&tokens_key, CLSID, |_| false).expect("removed");
         assert_eq!(tokens_key.keys().unwrap().collect::<Vec<_>>(), ["Other"]);
         windows_registry::CURRENT_USER.remove_tree(&root).unwrap();
