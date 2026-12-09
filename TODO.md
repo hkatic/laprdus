@@ -33,8 +33,11 @@ In order:
    - [x] I-5 to I-8 hold on the current code (their tests pass; HSignal "ha sìgnal", ESignal "e sìgnal")
    - [x] Samsung's TalkBack 16.0.01.0, read from its APK: Google's templates and its own "Izbrisano: %s", "Besedilo »%s« je izbrisano", now recognized: 6cffbf6
    - [ ] Log on the phone what it sends for Backspace and Delete in hr, sr, bs, sl (the phone was locked)
-9. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-09.txt` in the Slovenian and the Croatian folder): this commit
+9. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-09.txt` in the Slovenian and the Croatian folder): 39ed0ad
 10. [ ] The full check, the merges, build 59 on the devices, the push
+   - [x] `beta`: workspace tests (327), the NVDA driver through the runner (all but the 4 checks that need %APPDATA%), Windows-target clippy (one old warning), the golden corpus of hr, sr, bs, sl unchanged by 9baaee8
+   - [x] An independent review of the round: five findings, all fixed in 9baaee8 (trije/štirje before a masculine plural, a deleted period after Izbrisano:, the homograph audit without č/š/ž, capitalized lemmas in the merge, the generator's mirror of -išče)
+   - [ ] The merges, Android and Apple on `lang-wip`, build 59 on the Mac, the iPhone and the S22, the push
 
 ## Slovenian: the clear l (2026-12-02)
 
