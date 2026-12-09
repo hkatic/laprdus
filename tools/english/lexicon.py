@@ -279,6 +279,48 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def plain(form):
+    """A form's sounds without its stress marks."""
+    return dia_string(form).replace("'", "").replace("%", "")
+
+
+def base_of(word, entries):
+    """The entry `word` is a regular inflection of: another entry plus -s, -es, -'s, -ed, -ing, or the
+    -er and -est of a comparison, with the spelling changes of English (a final e dropped, a consonant
+    doubled, y to i), whose first form begins with the first form of that entry. None for a headword.
+    The sounds are asked too, so that need is not nee plus -d; an -er or -est form counts only where the
+    lexicon has its partner (heftier and heftiest), so that stringer, an agent noun, and the name
+    Henninger are no comparatives. An irregular form (went, children, mice) counts as a headword, and a
+    name that looks like a plural (Owens beside Owen) as an inflection: this is a count by spelling and
+    sound, not by grammar."""
+    candidates = []
+    if word.endswith("'s"):
+        candidates.append(word[:-2])
+    for ending in ("ies", "ied"):
+        if word.endswith(ending):
+            candidates.append(word[: -len(ending)] + "y")
+    for ending, partner in (("ier", "iest"), ("iest", "ier")):
+        if word.endswith(ending) and word[: -len(ending)] + partner in entries:
+            candidates.append(word[: -len(ending)] + "y")
+    for ending in ("s", "es", "ed", "ing", "er", "est"):
+        if word.endswith(ending) and len(word) > len(ending) + 2:
+            stem = word[: -len(ending)]
+            if ending in ("er", "est") and stem + {"er": "est", "est": "er"}[ending] not in entries:
+                continue
+            candidates += [stem, stem + "e"]
+            if len(stem) > 2 and stem[-1] == stem[-2]:
+                candidates.append(stem[:-1])
+    if word.endswith("d"):
+        candidates.append(word[:-1])
+    if word.endswith("r") and word[:-1] + "st" in entries:
+        candidates.append(word[:-1])
+    sounds = plain(entries[word][1][0][1])
+    for base in candidates:
+        if len(base) >= 3 and base != word and base in entries and sounds.startswith(plain(entries[base][1][0][1])):
+            return base
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("sources", type=Path)
@@ -443,10 +485,12 @@ def main():
             stats["British dictionary only"] += 1
 
     # British and Australian spellings of American words
+    variants = set()
     for other, american_word in sorted(varcon.items()):
         if WORD.match(other) and other not in entries and american_word in entries:
             tiers, forms = entries[american_word]
             entries[other] = (tiers, forms)
+            variants.add(other)
             stats["spelling variants (VarCon)"] += 1
 
     # Heteronyms: the forms of the dictionaries, told apart by their use
@@ -660,6 +704,11 @@ def main():
     for word in entries:
         for accent, tier in zip(("American", "British", "Australian"), entries[word][0]):
             stats[f"standing {tier}, {accent}"] += 1
+    for word in entries:
+        if word in variants:
+            continue
+        stats["kind: inflected form" if base_of(word, entries) else "kind: headword"] += 1
+    stats["kind: spelling variant"] = len(variants)
     stats["entries"] = len(rows)
     stats["table bytes"] = len(text.encode("utf-8"))
     args.report.mkdir(parents=True, exist_ok=True)
