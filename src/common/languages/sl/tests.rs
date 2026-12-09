@@ -1780,3 +1780,44 @@ fn slovenian_testers_report_of_2026_12_09() {
     );
     assert_eq!(phones(&frontend, "dvopičje"), phones(&frontend, "Dvopičje"));
 }
+
+/// The tester's report of 2026-12-08 (ISSUES.md I-41): Kristina was stressed
+/// right only with a capital. A spelling of the tables of names that no common
+/// word has (`tables/name_only.txt`) is the name in small letters and in
+/// capitals too, at the head of a clause and inside it; a name spelled like a
+/// common word keeps the common word in small letters (the maintainer's rule
+/// of 2026-12-08, as I-36 for Croatian, Serbian and Bosnian).
+#[test]
+fn slovenian_names_in_any_letters_2026_12_09() {
+    let frontend = slovenian();
+    check(
+        &frontend,
+        &[
+            // SP 2001 Kristína -e
+            ("Videl sem Kristino", "v'i:dEw səm krist'i:nO"),
+            ("Videl sem kristino", "v'i:dEw səm krist'i:nO"),
+            ("VIDEL SEM KRISTINO", "v'i:dEw səm krist'i:nO"),
+            ("kristina", "krist'i:na"),
+            ("KRISTINA", "krist'i:na"),
+            ("kristina je prišla", "krist'i:na jE prišl'a"),
+            // SP 2001 Bôhinj Bohínja
+            ("v bohinju", "u bOh'i:nju"),
+            ("V BOHINJU", "u bOh'i:nju"),
+            // Common words keep their reading in small letters: sobóta, peró,
+            // román, véra, samó
+            ("v murski soboti", "u m'u:rski sOb'ó:ti"),
+            ("v Murski Soboti", "u m'u:rski s'ó:bOti"),
+            ("pero", "pEr'ó:"),
+            ("roman", "rOm'a:n"),
+            ("vera", "v'é:ra"),
+            ("samo", "sam'ó:"),
+        ],
+    );
+    for (small, capital) in [("kristina", "Kristina"), ("bohinj", "Bohinj"), ("peter", "Peter"), ("irina", "Irina")] {
+        for text in [format!("videl sem {small}"), format!("{small} je tu")] {
+            let written = text.replace(small, capital);
+            assert_eq!(phones(&frontend, &text), phones(&frontend, &written), "{text}");
+            assert_eq!(phones(&frontend, &text), phones(&frontend, &text.to_uppercase()), "{text}");
+        }
+    }
+}

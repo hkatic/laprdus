@@ -229,9 +229,12 @@ pub fn process(marked_text: &[char], punct: Punctuation, letter_sounds: bool, us
             // in capitals, and at the head of a clause only when the name
             // is the commoner word (name_reading()), unless the clause is an
             // address (Pero, kje si?) or a capitalized word follows, a
-            // surname (Pero Novak je prišel)
-            let name = (word.capitalized && !word.all_caps)
-                .then(|| readings::name_reading(&word.w, clause_head))
+            // surname (Pero Novak je prišel). A spelling that is only a name
+            // is the name in any letters and anywhere (kristina, KRISTINA,
+            // v bohinju; the maintainer's rule of 2026-12-08)
+            let name_only = readings::is_name_only(&word.w);
+            let name = ((word.capitalized && !word.all_caps) || name_only)
+                .then(|| readings::name_reading(&word.w, clause_head && !name_only))
                 .flatten()
                 .or_else(|| {
                     (capitalized[i] && i > 0 && !rewritten[i] && !rewritten[i - 1])

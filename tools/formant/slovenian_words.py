@@ -23,15 +23,17 @@ Usage (the tables in the repository are made with these values):
 
 `extract` streams the XML once into a TSV of word forms (13 GB of XML,
 about four minutes; the last argument is the lowest lemma frequency kept);
-`generate` writes the fifteen tables into src/common/languages/sl/tables (or
+`generate` writes the sixteen tables into src/common/languages/sl/tables (or
 into the folder named after forms.tsv), reading HAND_ENTRIES from
 src/common/languages/sl/lexicon.rs of this repository so that every form is
 checked as the engine will look it up (lexicon_reading() of
 sl/phonemize.rs, Lexicon::find_exact() and find_stem() of sl/lexicon.rs:
 the Reader below does the same; change them together), and the lists
 slovenian_places.tsv, slovenian_persons.tsv, slovenian_given_names.tsv,
-slovenian_final_w.tsv, slovenian_commands.tsv and slovenian_food.tsv next
-to this script. Entries are in the notation of the Slovenian lexicon (the
+slovenian_final_w.tsv, slovenian_commands.tsv, slovenian_food.tsv and
+slovenian_names_common.tsv (the spellings of the tables of names that
+OptiLEX, Slovar izgovarjav OptiLEX, ZRC SAZU 2022, CC BY-SA 4.0, lists as
+common words; written by slovenian_optilex.py) next to this script. Entries are in the notation of the Slovenian lexicon (the
 header of sl/lexicon.rs): the accented letters of the dictionaries, ə for
 the schwa written e, w for an l pronounced [w]; a stem covers its forms
 whose ending the rules of unstressed endings read correctly. The formats of
@@ -993,6 +995,7 @@ def build(forms_path, manual_min, auto_min, form_min):
     genitive_plural = defaultdict(int)      # spelling -> ff of its nouns' genitive plurals
     masculine_plural = defaultdict(int)     # ... of masculine nouns' plurals in -i (naglasi)
     nominal_forms = defaultdict(int)        # ... of its nouns', adjectives' and adverbs' forms
+    written_small = defaultdict(int)        # ... of the forms of lemmas written small (every one)
     lemmas = {}         # (lemma, cat) -> dict(freq, forms{orth: [note, ff, graded, proper]})
     skipped = 0
     with open(forms_path, encoding='utf-8') as f:
@@ -1003,6 +1006,11 @@ def build(forms_path, manual_min, auto_min, form_min):
             lemma, cat, status, freq, _feats, msd, orth, ff, accs, ipas = parts[:10]
             freq = int(freq)
             ff = int(ff)
+            # A common word, whatever its frequency: not a name, nor a word
+            # made of one and written with a capital (the possessive Krístin,
+            # Krístina "Krista's", beside the name Kristína)
+            if lemma[:1].islower() and 'type=proper' not in _feats:
+                written_small[orth.lower()] += ff
             if status == 'MANUAL':
                 if freq < manual_min:
                     continue
@@ -1185,6 +1193,7 @@ def build(forms_path, manual_min, auto_min, form_min):
             masculine = not participle and 2 * masculine_plural[orth] > nominal_forms[orth]
             verb_noun[orth] = (verb, nominal, participle, percent, masculine)
     names = {'weights': names_w, 'lemma': names_lemma, 'note_lemma': note_lemma, 'common': common_w,
+             'written_small': written_small,
              'adjective': adjective_w, 'unnamed': unnamed}
     return len(lemmas), truth, stems, verb_noun, names
 
@@ -1502,7 +1511,7 @@ def read_word_list(path):
 
 def generate(forms_path, out_dir, manual_min=50, auto_min=2000, form_min=3, hand_path=None,
              places_path=None, names_report=None, given_names_path=None, final_w_path=None,
-             commands_path=None, food_path=None):
+             commands_path=None, food_path=None, names_common_path=None):
     """Writes the tables into out_dir. hand_path: the source with HAND_ENTRIES
     (sl/lexicon.rs)."""
     lemma_count, truth, stems, verb_noun, names = build(forms_path, manual_min, auto_min, form_min)
@@ -1697,6 +1706,24 @@ def generate(forms_path, out_dir, manual_min=50, auto_min=2000, form_min=3, hand
     lines(out_dir, 'final_l.txt', final_l)
     # Given names, lowercase (slovenian_given_names.tsv)
     lines(out_dir, 'given_names.txt', given)
+    # The spellings of the tables of names that are only names, read as the
+    # name in small letters and in capitals too (kristina, KRISTINA; the
+    # maintainer's rule of 2026-12-08): no form of a common word of Sloleks
+    # in use is spelled so (a form of frequency 0 is not one: péter
+    # "fivefold" beside Péter), nor a form of OptiLEX, which lists the forms
+    # of SSKJ²'s headwords (slovenian_names_common.tsv, written by
+    # slovenian_optilex.py), nor a whole form of HAND_ENTRIES
+    # The words in use that neither knows, found on SUK 1.1, where every
+    # sentence with one of these spellings was read as written, in small
+    # letters and in capitals: cafe the common noun (rock cafe, Somei), des
+    # the German article (Nj), kat (Somei)
+    in_use = {'cafe', 'des', 'kat'}
+    optilex_common = set(read_word_list(names_common_path))
+    name_only = [orth for orth in sorted(set(names_any) | set(names_mid), key=lambda k: [ord(c) for c in k])
+                 if not names['written_small'].get(orth) and orth not in optilex_common
+                 and orth not in hand_exact and orth not in in_use]
+    print('name-only spellings', len(name_only), file=sys.stderr)
+    lines(out_dir, 'name_only.txt', name_only)
     # Masculine definite adjectives in -i, of frequency 10 or more, without
     # those known by their ending (is_adjective_ending())
     lines(out_dir, 'definite_adjectives.txt', adjectives)
@@ -1754,7 +1781,8 @@ def main(argv):
                  os.path.join(root, 'tools', 'formant', 'slovenian_given_names.tsv'),
                  os.path.join(root, 'tools', 'formant', 'slovenian_final_w.tsv'),
                  os.path.join(root, 'tools', 'formant', 'slovenian_commands.tsv'),
-                 os.path.join(root, 'tools', 'formant', 'slovenian_food.tsv'))
+                 os.path.join(root, 'tools', 'formant', 'slovenian_food.tsv'),
+                 os.path.join(root, 'tools', 'formant', 'slovenian_names_common.tsv'))
     else:
         print(__doc__, file=sys.stderr)
         return 2

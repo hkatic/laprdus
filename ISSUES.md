@@ -17,14 +17,16 @@ Testers are named by role only.
 - **Reported:** the Slovenian tester, 2026-12-09: "Look at what Laprdus left out of Sloleks, the homographs as well as the ordinary words with their accents. Fill what Sloleks lacks from OptiLEX. Decide the accents of what is missing, and the conditions of each reading, on strong sources."
 - **Found:** the tables hold every hand-accented Sloleks lemma and those of the neural network's of frequency 100 or more; the rest is read by rules. OptiLEX (Slovar izgovarjav OptiLEX, ZRC SAZU 2022, CC BY-SA 4.0) has the 698,357 forms of the headwords of SSKJ² with their pronunciation.
 
+## Fixed, waiting for confirmation
+
 ### I-41 Slovenian: names stressed differently in small letters
 
 - **Where:** Slovenian
 - **Reported:** the Slovenian tester, 2026-12-08: Kristina is stressed right only with a capital letter, wrong in small letters; everything must be stressed the same whatever the letters (I-36 for the other languages).
-- **Was:** "kristina", "KRISTINA" and "videl sem kristino" on the first syllable (the stem of a common word), Kristina inside a sentence on the second.
-- **Wanted:** as I-36.
-
-## Fixed, waiting for confirmation
+- **Was:** "kristina", "KRISTINA" and "videl sem kristino" on the first syllable (the lexicon's krístina, the possessive "Krista's"), Kristina inside a sentence on the second.
+- **Now:** a spelling of the tables of names that no common word has is the name in small letters and in capitals too, at the head of a clause as well: kristína, KRISTINA, v bohínju (the maintainer's rule of 2026-12-08). A name spelled like a common word keeps the common word in small letters (v murski soboti sobóti, pero, roman, vera, samo). The generated `tables/name_only.txt`: 1,732 of the 2,471 spellings, those no form of a Sloleks lemma written small has (form frequency above 0), nor OptiLEX (641, kept in `tools/formant/slovenian_names_common.tsv`), nor the hand entries; cafe, des and kat left out after SUK. SUK 1.1, the 817 sentences with such a spelling as written, small and in capitals: every word that moved is a proper noun. The golden corpus is unchanged in all four languages. Test: `slovenian_names_in_any_letters_2026_12_09`.
+- **Fixed in:** this commit
+- **To confirm:** the Slovenian tester
 
 ### I-37 Slovenian: naglasi inside a sentence was the noun
 
@@ -32,7 +34,7 @@ Testers are named by role only.
 - **Reported:** the Slovenian tester, 2026-12-09: "Laprdus večino besed naglasi pravilno": naglasi should be stressed on the i, it is on the a. At the head of a sentence, and as the noun (Afriški naglasi so zanimivi), on the a.
 - **Was:** naglási in "Laprdus večino besed naglasi pravilno". The third person in -i of a verb whose noun is spelled the same is the verb only after a subject pronoun (on, ona, kdo …) or a how-adverb before it.
 - **Now:** a masculine noun's plural (naglási, odgôvori, gôsti) needs a verb in its clause, so where the clause has no other verb the spelling is the verb (naglasí), unless the word before agrees with the noun, is a conjunction or a degree word; the head of a clause stays the noun. Only the 139 spellings Sloleks's tags mark as mostly a masculine plural (`m` in `tables/verb_noun.txt`): the rule over all 315 spellings in -i lost 7 tokens on SUK. SUK 1.1: 2,352 → 2,358 of 2,680; 8 tokens moved, 7 to the tagged verb, 1 away (a list in brackets). Test: `slovenian_testers_report_of_2026_12_09`.
-- **Fixed in:** this commit
+- **Fixed in:** 7537d87
 - **To confirm:** the Slovenian tester
 
 ### I-38 Slovenian: dvopičje and podpičje stressed on the second part
@@ -41,7 +43,7 @@ Testers are named by role only.
 - **Reported:** the Slovenian tester, 2026-12-09: "the stress goes to the i, the second part gets it; it should be on the o: dvópičje, not dvopíčje"
 - **Was:** dvopíčje, podpíčje. Sloleks and OptiLEX give both words two accents (dvópíčje, pòdpíčje), and the engine takes the last as the main stress.
 - **Now:** dvópičje and pòdpičje, one accent on the first part in every form, as the tester wrote it, also as the names of the colon and the semicolon (`CORRECTIONS` of `slovenian_words.py`; only the two stems of `tables/stems.txt` changed). SSKJ² and SP 2001 give two accents (dvópíčje, pòdpíčje); eSSKJ dvópíčje in dvopíčje, but podpíčje alone, from which the tester departs. The 11,408 other entries with two accents are unchanged: a question for the tester.
-- **Fixed in:** this commit
+- **Fixed in:** 7537d87
 - **To confirm:** the Slovenian tester
 
 ### I-39 Slovenian: the r of a syllabic r is hardly heard
