@@ -20,7 +20,7 @@ android {
         applicationId = "com.hrvojekatic.laprdus"
         minSdk = 24
         targetSdk = 37
-        versionCode = 57
+        versionCode = 58
         versionName = "2.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
