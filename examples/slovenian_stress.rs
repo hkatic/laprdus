@@ -16,8 +16,13 @@
 //! ```text
 //!     cargo run --release --example slovenian_stress < sentences.txt
 //! ```
+//!
+//! An optional argument names another language (`hr`, `sr`, `bs`): its front
+//! end reads the lines, and the mark before a stressed nucleus also gives its
+//! tone, as the lexicon writes it: `^` falling, `/` rising, `'` neutral (the
+//! Slovenian output, which has no tones, is unchanged).
 
-use laprdus::formant::phones::Ph;
+use laprdus::formant::phones::{Accent, Ph};
 use laprdus::language::Language;
 use laprdus::languages::Frontend;
 use laprdus::text::clauses::split_clauses;
@@ -31,8 +36,13 @@ const NAMES: [&str; Ph::COUNT] = [
 ];
 
 fn main() -> std::io::Result<()> {
-    let frontend = Frontend::new(Language::Slovenian);
-    let numbers = NumberReader::new(Language::Slovenian);
+    let language = match std::env::args().nth(1) {
+        Some(tag) => Language::parse(&tag).unwrap_or_else(|| panic!("unknown language {tag}")),
+        None => Language::Slovenian,
+    };
+    let tones = language != Language::Slovenian;
+    let frontend = Frontend::new(language);
+    let numbers = NumberReader::new(language);
     let mut out = std::io::BufWriter::new(std::io::stdout().lock());
     for line in std::io::stdin().lock().lines() {
         let line = line?;
@@ -56,7 +66,11 @@ fn main() -> std::io::Result<()> {
                     word = Some(phone.word);
                 }
                 if phone.nucleus && phone.stressed {
-                    row.push('\'');
+                    row.push(match phone.accent {
+                        Accent::Falling if tones => '^',
+                        Accent::Rising if tones => '/',
+                        _ => '\'',
+                    });
                 }
                 row.push_str(NAMES[phone.ph as usize]);
                 if phone.nucleus && phone.is_long {

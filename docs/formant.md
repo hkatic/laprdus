@@ -1978,6 +1978,32 @@ one of these words (*zarez* 30 times as a word and in 66 decimals, *red*
 `a_croatian_testers_accents_of_2026_11_26` in
 `src/common/languages/tests.rs`.
 
+**A Croatian tester's second list, 8 December 2026.**
+
+Eight words, with the same marks (`ISSUES.md` I-35): *započeto*,
+*otključan*, *zaključan* and *heroj* on the first syllable, *heroji*,
+*herojima*, *heroju*, *herojem*, *heroja* long on *ro*, *zec* long, *zečev*,
+*zečevi*, *zečevima*, *zečeve* on the first syllable, *katić* long on *ka*.
+HJP (looked up on 9 December 2026) agrees with the tester on every word:
+
+| Word | HJP | Was | Now |
+|------|-----|-----|-----|
+| započeti | *zapòčēti*, prid. rad. *zȁpočeo*, prid. trp. *zȁpočēt* | *započéto*, *zapòčet*; *započeo* with no tone | both participles *zȁpočet…*, *zȁpočeo…* in every form; *započeti* stays the infinitive, the present keeps *zapòčnem* |
+| otključati, zaključati | *otkljùčati*, *ȍtključān*; *zakljùčati*, *zȁključān* | the participle on *klju* | *ȍtključan*, *zȁključan* in every form; the verbs as before |
+| heroj | *hèrōj*, G *herója*; *hèrōjskī*, *herójstvo* | the rules' first syllable, no tone, no length | *hèroj*, *herója*, *heróju*, *herójem*, *heróji*, *herójima*; *hèrojskī*, *herójstvo* |
+| zec | *zȇc*, N mn *zȅčevi* | already so | *zečev* and the possessive adjective *zȅčev* (not in HJP) like *zȅčevi* |
+
+*zec* has been long and falling since October 2026. Measured on Zvonko,
+its *e* is 195 ms alone against 115 ms for a short *zȅc*, and about
+155 ms in *Vidim zeca*; Apple's Croatian voice Lana has 140 and 110 ms. It
+is not changed, and the tester is asked where they heard it short.
+*katić* written small is `ISSUES.md` I-36. Only the Croatian table changed;
+Serbian and Bosnian read every word as before. An old/new run of the front
+end over every word of the golden corpus, `docs/laprdus.md`, the Croatian
+changelog and the tests' strings changes exactly the forms above. Test:
+`a_croatian_testers_accents_of_2026_12_08` in
+`src/common/languages/tests.rs`.
+
 **Ispuna, Hrvata, vatrogasci, kafanica, laganica, muškarci, policajci and nisi,
 12 October 2026.**
 

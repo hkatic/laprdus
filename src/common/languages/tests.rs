@@ -1723,6 +1723,52 @@ fn a_croatian_testers_accents_of_2026_11_26() {
     }
 }
 
+/// A Croatian tester's list of 2026-12-08 (ISSUES.md I-35): započeto,
+/// otključan, zaključan, heroj, zec, zečevi, with every form of each. HJP
+/// agrees with the tester on every word.
+#[test]
+fn a_croatian_testers_accents_of_2026_12_08() {
+    #[rustfmt::skip]
+    let cases: &[(&str, usize, Accent, bool)] = &[
+        // HJP zȁpočēt, zȁpočeo; the infinitive and the imperative stay
+        ("započeto", 0, F, false), ("započet", 0, F, false),
+        ("započeta", 0, F, false), ("započetog", 0, F, false),
+        ("započeo", 0, F, false), ("započela", 0, F, false),
+        ("započeti", 1, R, false), ("započni", 1, R, false),
+        // HJP ȍtključān, zȁključān; otkljùčati, zakljùčati
+        ("otključan", 0, F, false), ("otključano", 0, F, false),
+        ("otključanog", 0, F, false), ("otključati", 1, R, false),
+        ("zaključan", 0, F, false), ("Zaključano", 0, F, false),
+        ("zaključanih", 0, F, false), ("zaključati", 1, R, false),
+        // HJP hèrōj, herója; the tester: long on ro in the other cases
+        ("heroj", 0, R, false), ("heroja", 1, R, true),
+        ("heroju", 1, R, true), ("herojem", 1, R, true),
+        ("heroji", 1, R, true), ("herojima", 1, R, true),
+        ("herojski", 0, R, false), ("herojstvo", 1, R, true),
+        // HJP zȇc, zȅčevi; zečev and the possessive adjective like them
+        ("zec", 0, F, true), ("zeca", 0, F, true),
+        ("zečevi", 0, F, false), ("zečevima", 0, F, false),
+        ("zečeve", 0, F, false), ("zečev", 0, F, false),
+        ("zečevo", 0, F, false),
+        // Not taken by the new entries
+        ("heroina", 2, R, false),
+    ];
+    let frontend = Frontend::new(Language::Croatian);
+    for &(text, stress, tone, long_vowel) in cases {
+        let vowels = nuclei(&read(&frontend, text));
+        assert_eq!(stressed_count(&vowels), 1, "{text}");
+        assert!(vowels[stress].stressed, "{text}");
+        assert_eq!(vowels[stress].accent, tone, "{text}");
+        assert_eq!(vowels[stress].is_long, long_vowel, "{text}");
+    }
+    // Serbian and Bosnian keep their readings: the list is Croatian
+    for language in [Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        assert!(nuclei(&read(&frontend, "heroja"))[0].stressed, "{language:?}");
+        assert!(nuclei(&read(&frontend, "započeto"))[2].stressed, "{language:?}");
+    }
+}
+
 /// Collected homographs use nearby grammatical cues
 #[test]
 fn collected_homographs_use_nearby_grammatical_cues() {

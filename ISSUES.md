@@ -11,15 +11,6 @@ Testers are named by role only.
 
 ## Open
 
-### I-35 Croatian: započeto, otključan, zaključan, heroj, zec, zečevi
-
-- **Where:** Croatian only
-- **Reported:** a Croatian tester, 2026-12-08, relayed by the maintainer
-- **Tester's notation:** a mark before the syllable that must be stressed, a double mark where it must also be long; every case and tense of the word unless said otherwise
-- **Wanted:** započeto on za; otključan on o; zaključan on za; heroj on he, and heroji, herojima, heroju, herojem, heroja long on ro; zec long; zečev, zečevi, zečevima, zečeve on the first syllable; katić long on ka (see I-36)
-- **HJP:** zapòčēti, prid. rad. zȁpočeo, prid. trp. zȁpočēt; otkljùčati, prid. trp. ȍtključān; zakljùčati, prid. trp. zȁključān; hèrōj, G herója; zȇc, N mn zȅčevi. The tester and HJP agree on every word.
-- **Found:** heroj and the verbs in -ključati are not in the lexicon; `zap'oč|eti|et|…` gives zapòčet; zȇc and zȅčevi are in the lexicon already (to be measured: the length of the e as heard)
-
 ### I-36 Names stressed differently in small letters (Croatian, Serbian, Bosnian)
 
 - **Where:** Croatian, Serbian, Bosnian
@@ -59,6 +50,24 @@ Testers are named by role only.
 - **Wanted:** as I-36.
 
 ## Fixed, waiting for confirmation
+
+### I-35 Croatian: započeto, otključan, zaključan, heroj, zec, zečevi
+
+- **Where:** Croatian only
+- **Reported:** a Croatian tester, 2026-12-08, relayed by the maintainer
+- **Tester's notation:** a mark before the syllable that must be stressed, a double mark where it must also be long; every case and tense of the word unless said otherwise
+- **Wanted:** započeto on za; otključan on o; zaključan on za; heroj on he, and heroji, herojima, heroju, herojem, heroja long on ro; zec long; zečev, zečevi, zečevima, zečeve on the first syllable; katić long on ka (see I-36)
+- **HJP:** zapòčēti, prid. rad. zȁpočeo, prid. trp. zȁpočēt; otkljùčati, prid. trp. ȍtključān; zakljùčati, prid. trp. zȁključān; hèrōj, G herója; zȇc, N mn zȅčevi. The tester and HJP agree on every word.
+- **Was:** započeto, započeta on the e, započet on the o; otključan and zaključan on klju; heroj and its cases on the first syllable with no length (it was in no lexicon); zečev and zečevo with no tone.
+- **Now:**
+  - zȁpočet, zȁpočeto, zȁpočeo … (both participles, every form); otkljùčati and zakljùčati with ȍtključan and zȁključan in every form; hèroj, then herója, heróju, herójem, heróji, herójima (and hèrojskī, herójstvo, HJP); zȅčev and the possessive adjective zȅčev like zȅčevi.
+  - The spelling započeti stays the infinitive (zapòčeti), and the present keeps zapòčnem.
+  - zec has been long and falling since October 2026. Measured: its e is 195 ms alone against 115 ms for a short zȅc, and about 155 ms in "Vidim zeca" (Apple's Croatian voice: 140 and 110 ms). Not changed; the question to the tester is in TODO.md.
+  - katić written small: I-36.
+  - Serbian and Bosnian unchanged. An old/new run of the front end over every word of the golden corpus, `docs/laprdus.md`, the Croatian changelog and the tests' strings changes exactly these forms.
+  - Test: `a_croatian_testers_accents_of_2026_12_08` of `src/common/languages/tests.rs`.
+- **Fixed in:** see TODO.md
+- **To confirm:** the Croatian tester
 
 ### I-24 Slovenian: the l was the dark Croatian one
 
