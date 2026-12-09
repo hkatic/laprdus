@@ -23,7 +23,7 @@ In order:
 3. [x] Slovenian: naglasi (I-37): 7537d87
 4. [x] Slovenian: dvopičje, podpičje (I-38): 7537d87
 5. [x] Slovenian: the syllabic r (I-39): 56ada59
-6. [x] Slovenian: OptiLEX and the rest of Sloleks; the homographs (I-40). Sources compared on Fran before one wins; Sloleks's hand-checked entries are never overridden wholesale: this commit
+6. [x] Slovenian: OptiLEX and the rest of Sloleks; the homographs (I-40). Sources compared on Fran before one wins; Sloleks's hand-checked entries are never overridden wholesale: 6632754
    - [x] OptiLEX's stress in the network-accented forms it covers (Fran: 105 of 120 for OptiLEX)
    - [x] The homographs audited; the top 100 read one way only go to the tester (no rule this round)
    - [x] The sounds audited: OptiLEX's schwa not taken; the genitive plural in -l (del, pravil) stays [l], asked
@@ -33,7 +33,7 @@ In order:
    - [x] I-5 to I-8 hold on the current code (their tests pass; HSignal "ha sìgnal", ESignal "e sìgnal")
    - [x] Samsung's TalkBack 16.0.01.0, read from its APK: Google's templates and its own "Izbrisano: %s", "Besedilo »%s« je izbrisano", now recognized: 6cffbf6
    - [ ] Log on the phone what it sends for Backspace and Delete in hr, sr, bs, sl (the phone was locked)
-9. [ ] Documents; questions for the testers in their folders
+9. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-09.txt` in the Slovenian and the Croatian folder): this commit
 10. [ ] The full check, the merges, build 59 on the devices, the push
 
 ## Slovenian: the clear l (2026-12-02)
@@ -229,10 +229,17 @@ In the order the maintainer asked for:
 
 ## Questions waiting for an answer
 
-- **For the Slovenian listener (next round):**
+- **For the Slovenian tester** (asked on 2026-12-09, `Slovenian Testers Feedback/pitanja_2026-12-09.txt`):
+  - The 11,408 words with two accents (najlépši, mèdnárodno): the stronger part the second, as now, or the first, as dvópičje and pòdpičje (I-38)?
+  - The final l of a genitive plural (del, pravil, vozil, šol): [l], as now and in Sloleks, or [u̯], as OptiLEX writes it? SSKJ² and SP say nothing (I-40).
+  - The 100 commonest homographs read one way only (model, zlato, sedel, voda, nalog, sveta, srca ...): which need context, and by what (I-40)?
+  - podpičje and dvopičje as the tester wrote them, against SSKJ²/SP's two accents and eSSKJ's podpíčje: confirm (I-38).
   - `ob 8:00 do 9:00` is read "ob osmih do devete". Should it be "ob osmih do devetih", like `ob 8:30–9:00`?
   - Should "nič pet" also go after od, pred, po and med? Today `od 8:05` is "od osme in pet minut" and `pred 10:05` "pred deseto in pet minut". The maintainer asked to change only *do* for now.
   - `od 8:05 do 16:00` is read "od osmih in pet minut do šestnajstih".
+- **For the Croatian tester** (asked on 2026-12-09, `Croatian Testers Feedback/pitanja_2026-12-09.txt`):
+  - zec is long since October 2026 (e 195 ms alone, 155 ms in "Vidim zeca"; a short zȅc 115 ms): long enough (I-35)?
+  - HRT is read as a word, like the dog *hrt*: should it be spelled, ha-er-te?
 - **For the maintainer:**
   - Croatian: four words follow the tester against HJP, each stressed one syllable after HJP's rising accent: instrumént (HJP instrùment), pauzíra (paùzīrām), pozícija (pòzīcija), umétanje (ùmetānje). Keep them, or ask the tester again?
   - Croatian: *kraj* is long now (HJP krȃj, the noun), also where it is the preposition, which HJP has short (krȁj kuće).
