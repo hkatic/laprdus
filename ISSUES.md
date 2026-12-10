@@ -21,7 +21,7 @@ Testers are named by role only.
 - **Wanted:** pozórnost, the second syllable long, in every case.
 - **HJP and Školski rječnik** (looked up 2026-12-10): pozórnōst, G pozórnosti, I pozórnošću / pozórnosti, the rising tone; HJP nepozórnōst the same. pozornica, the stage, read on the first syllable too, is pozórnica, G mn pozórnīcā in both. The adjective is on the first syllable in both (HJP pózōran, Školski pòzōran).
 - **Now:** exact paradigms in Croatian's own part of `hr/lexicon/entries.rs`, with the rising tone: pozórnost, pozórnosti, pozórnošću, pozórnostima; nepozórnost in the same forms; pozórnica in every case. In any letters (Pozornost, POZORNOST). The adjective, Serbian and Bosnian as before; the front end over 23,852 words reads every other word as before. Test: `pozornost_is_long_on_the_second_syllable` in `src/common/languages/tests.rs`.
-- **Fixed in:** this commit
+- **Fixed in:** b681a45
 - **To confirm:** the maintainer
 
 ### I-48 Croatian: ljubimci and narudžba

@@ -12,7 +12,7 @@ The maintainer confirmed ljubìmica, short (question 16 of the Croatian tester's
 
 In order:
 
-1. [x] Croatian: pozornost and nepozornost in every form, and pozornica by the dictionaries (I-49): this commit
+1. [x] Croatian: pozornost and nepozornost in every form, and pozornica by the dictionaries (I-49): b681a45
 2. [ ] The workspace tests, the merges, the push
 
 ## The feedback folder (2026-12-10, afternoon)
