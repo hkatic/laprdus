@@ -8,7 +8,7 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 
 ## The feedback folder (2026-12-10)
 
-The maintainer's folder again, in Croatian. New: a Croatian tester's second list of accents, copied texts with about 110 marked words and a list of 32 (I-43, Croatian only); fourteen pronunciations of technical words for the bundled dictionary, for every language (I-46); the Croatian tester's answers of 2026-12-09 (zec is long enough; HRT in capitals is the broadcaster, I-45); the Slovenian tester's report that app names are stressed on the middle syllable (I-47). Found on the way: nijedan read "njedan" (I-44). The Slovenian questions of 2026-12-09 are not answered yet.
+The maintainer's folder again, in Croatian. New: a Croatian tester's third list of accents, copied texts with about 110 marked words and a list of 32 (I-43, Croatian only); fourteen pronunciations of technical words for the bundled dictionary, for every language (I-46); the Croatian tester's answers of 2026-12-09 (zec is long enough; HRT in capitals is the broadcaster, I-45); the Slovenian tester's report that app names are stressed on the middle syllable (I-47). Found on the way: nijedan read "njedan" (I-44). The Slovenian questions of 2026-12-09 are not answered yet.
 
 Decisions (the maintainer's, 2026-12-10):
 - Slovenian app names: the named ones, every name the bundled dictionary rewrites, and about 20 other common app names, each with the stress of its English pronunciation; Slovenian only.
@@ -17,12 +17,12 @@ Decisions (the maintainer's, 2026-12-10):
 
 In order:
 
-1. [x] Croatian: the tester's second list, every form of each word (I-43): this commit
+1. [x] Croatian: the tester's third list, every form of each word (I-43): this commit
 2. [x] nijedan in Croatian, Serbian and Bosnian (I-44): this commit
 3. [x] HRT in capitals spelled, in Croatian (I-45): this commit
 4. [x] The fourteen technical words in the bundled dictionary (I-46): this commit
 5. [x] Slovenian app names (I-47): this commit
-6. [ ] Documents; questions for the testers in their folders (`pitanja_2026-12-10.txt`)
+6. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-10.txt`): this commit
 7. [ ] The full check, an independent review, the merges, build 60 on the devices, the push
 
 ## The feedback folder (2026-12-09)

@@ -42,7 +42,7 @@ Testers are named by role only.
 - **Fixed in:** this commit
 - **To confirm:** the Croatian tester
 
-### I-43 Croatian: a tester's second list of accents
+### I-43 Croatian: a tester's third list of accents
 
 - **Where:** Croatian only (the folder's rule)
 - **Reported:** the Croatian tester, 2026-12-10, relayed by the maintainer: texts copied from social media with about 110 wrongly stressed words marked, and a list of 32 more. The notation: a mark before the syllable that must be stressed, a double mark where it must also be long; every case and tense of each word unless said otherwise.
