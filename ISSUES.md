@@ -13,6 +13,17 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-49 Croatian: pozornost
+
+- **Where:** Croatian only, like the tester's words of the same day
+- **Reported:** the maintainer, 2026-12-10 (evening): "pozornost" on the second syllable, with a long o.
+- **Was:** the default accent, short and on the first syllable, in every form: pȍzornost.
+- **Wanted:** pozórnost, the second syllable long, in every case.
+- **HJP and Školski rječnik** (looked up 2026-12-10): pozórnōst, G pozórnosti, I pozórnošću / pozórnosti, the rising tone; HJP nepozórnōst the same. pozornica, the stage, read on the first syllable too, is pozórnica, G mn pozórnīcā in both. The adjective is on the first syllable in both (HJP pózōran, Školski pòzōran).
+- **Now:** exact paradigms in Croatian's own part of `hr/lexicon/entries.rs`, with the rising tone: pozórnost, pozórnosti, pozórnošću, pozórnostima; nepozórnost in the same forms; pozórnica in every case. In any letters (Pozornost, POZORNOST). The adjective, Serbian and Bosnian as before; the front end over 23,852 words reads every other word as before. Test: `pozornost_is_long_on_the_second_syllable` in `src/common/languages/tests.rs`.
+- **Fixed in:** this commit
+- **To confirm:** the maintainer
+
 ### I-48 Croatian: ljubimci and narudžba
 
 - **Where:** Croatian only (the folder's rule)
@@ -20,7 +31,7 @@ Testers are named by role only.
 - **Was:** both read with the default accent, short and on the first syllable, in every form: ljȕbimci, nȁrudžba.
 - **Wanted:** ljubímci, the second syllable long, and nárudžba, the first syllable long, in every case.
 - **HJP and Školski rječnik** (looked up 2026-12-10): ljubímac, G ljubímca, N mn ljubímci, the rising tone, as the tester; they move the vocative and the genitive plural to the first syllable (V ljȕbīmče, G mn ljùbīmācā), which the tester's "every case" does not. nárudžba, G nárudžbē, G mn nárudžābā / nárūdžbā / nárudžbī: the tester's reading, with the rising tone. The feminine ljubìmica and narudžbènica, read on the first syllable too, are ljubìmica and narudžbènica in both.
-- **Now:** exact paradigms in Croatian's own part of `hr/lexicon/entries.rs`, with HJP's rising tone: ljubímac, ljubímca, ljubímcu, ljubímcem, ljubímci, ljubímce, ljubímcima, and at the tester's word the vocative ljubímče and the genitive plural ljubímaca; nárudžba, nárudžbe, nárudžbi, nárudžbu, nárudžbo, nárudžbom, nárudžbama, nárudžaba; the feminine ljubìmica and narudžbènica as the two dictionaries have them. Not a stem, which would have taken the verb's ljȗbīm, ljȗbīmo. In any letters (Ljubimci, NARUDŽBA). Old against new: the front end over 23,852 words (the golden corpus, the documents, every string of the language sources and tests, eSpeak's Croatian list) changes only the forms of these four words, in Croatian; Serbian and Bosnian read every word as before; every rendering of the golden corpus is the same (it has none of the words). Test: `ljubimci_and_narudzba_are_long_in_every_form` in `src/common/languages/tests.rs`.
+- **Now:** exact paradigms in Croatian's own part of `hr/lexicon/entries.rs`, with HJP's rising tone: ljubímac, ljubímca, ljubímcu, ljubímcem, ljubímci, ljubímce, ljubímcima, and at the tester's word the vocative ljubímče and the genitive plural ljubímaca; nárudžba, nárudžbe, nárudžbi, nárudžbu, nárudžbo, nárudžbom, nárudžbama, nárudžaba; the feminine ljubìmica and narudžbènica as the two dictionaries have them (ljubìmica, short, confirmed by the maintainer the same evening). Not a stem, which would have taken the verb's ljȗbīm, ljȗbīmo. In any letters (Ljubimci, NARUDŽBA). Old against new: the front end over 23,852 words (the golden corpus, the documents, every string of the language sources and tests, eSpeak's Croatian list) changes only the forms of these four words, in Croatian; Serbian and Bosnian read every word as before; every rendering of the golden corpus is the same (it has none of the words). Test: `ljubimci_and_narudzba_are_long_in_every_form` in `src/common/languages/tests.rs`.
 - **Fixed in:** 0ec6daf
 - **To confirm:** the Croatian tester
 
