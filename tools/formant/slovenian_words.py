@@ -636,7 +636,12 @@ def hand_entries(source_path):
         entry = unicodedata.normalize('NFC', entry)
         if '|' in entry:
             parts = entry.split('|')
-            forms = [parts[0] + p for p in parts[1:]]
+            if '=' in parts[0]:
+                # spelling=pronunciation|ending: the ending on both sides
+                spelling, pron = parts[0].split('=', 1)
+                forms = [spelling + p.rstrip('*') + '=' + pron + p for p in parts[1:]]
+            else:
+                forms = [parts[0] + p for p in parts[1:]]
         else:
             forms = [entry]
         for form in forms:

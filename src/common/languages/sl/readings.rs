@@ -131,8 +131,22 @@ impl<'a> Clause<'a> {
 /// where any word has a capital, so only a name more frequent than the
 /// common word is read. `None` when the lexicon's reading holds.
 pub fn name_reading(w: &[char], clause_head: bool) -> Option<Vec<char>> {
-    find_in_table(NAMES, w).or_else(|| if clause_head { None } else { find_in_table(NAMES_INSIDE, w) })
+    find_in_table(NAMES, w).or_else(|| {
+        if clause_head {
+            return None;
+        }
+        find_in_table(NAMES_INSIDE, w).or_else(|| {
+            APP_NAMES_INSIDE.iter().find(|&&(spelling, _)| eq(w, spelling)).map(|&(_, pron)| pron.chars().collect())
+        })
+    })
 }
+
+/// App names spelled like a common word, the name with a capital inside a
+/// clause (Na Telegramu): télegram as English stresses it (CMUdict), the e
+/// long and close as in ménedžer, against the telegrám of SSKJ² and SP 2001
+/// (the Slovenian tester's report of 2026-12-10, ISSUES.md I-47)
+const APP_NAMES_INSIDE: &[(&str, &str)] =
+    &[("telegram", "télegram"), ("telegrama", "télegrama"), ("telegramu", "télegramu"), ("telegramom", "télegramom")];
 
 /// Whether a spelling of the tables of names is only a name, so read as the
 /// name in small letters and in capitals too (kristina, KRISTINA, v bohinju;
