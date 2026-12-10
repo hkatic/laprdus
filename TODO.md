@@ -13,7 +13,10 @@ The maintainer confirmed ljubìmica, short (question 16 of the Croatian tester's
 In order:
 
 1. [x] Croatian: pozornost and nepozornost in every form, and pozornica by the dictionaries (I-49): b681a45
-2. [ ] The workspace tests, the merges, the push
+2. [x] The workspace tests, the merges, the push
+   - [x] Tests: beta 335, lang-pl 383, lang-en 401, lang-es-419 361, lang-wip 474, all passed; the front end over 23,852 words reads every other word as before, in hr, sr and bs
+   - [x] Merges without conflicts: dev 4f80052, lang-pl 3954d4f, lang-en 4059722, lang-es-419 3403494, lang-wip ec056bc, c7309f2, 36a57dc; each branch's change to src and docs is beta's, line for line
+   - [x] No build: the maintainer's decision; the devices keep build 61
 
 ## The feedback folder (2026-12-10, afternoon)
 
