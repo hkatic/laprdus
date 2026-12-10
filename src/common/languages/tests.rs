@@ -1933,6 +1933,52 @@ fn a_croatian_testers_accents_of_2026_12_10() {
     }
 }
 
+/// The Croatian tester's two words of 2026-12-10, afternoon (ISSUES.md
+/// I-48): ljubímci and nárudžba, long, in every form, the vocative and the
+/// genitive plural of ljubimac included (HJP and Školski rječnik have them
+/// on the first syllable); the feminine ljubìmica and narudžbènica as the
+/// dictionaries have them. Serbian and Bosnian, and the verb ljȗbīm, as
+/// before.
+#[test]
+fn ljubimci_and_narudzba_are_long_in_every_form() {
+    let frontend = Frontend::new(Language::Croatian);
+    #[rustfmt::skip]
+    let cases: &[(&str, usize, bool)] = &[
+        ("ljubimac", 1, true), ("ljubimca", 1, true), ("ljubimcu", 1, true), ("ljubimče", 1, true),
+        ("ljubimcem", 1, true), ("ljubimci", 1, true), ("ljubimaca", 1, true), ("ljubimcima", 1, true),
+        ("ljubimce", 1, true), ("Ljubimci", 1, true), ("LJUBIMCI", 1, true),
+        ("ljubimica", 1, false), ("ljubimice", 1, false), ("ljubimicom", 1, false), ("ljubimicama", 1, false),
+        ("narudžba", 0, true), ("narudžbe", 0, true), ("narudžbi", 0, true), ("narudžbu", 0, true),
+        ("narudžbo", 0, true), ("narudžbom", 0, true), ("narudžbama", 0, true), ("narudžaba", 0, true),
+        ("Narudžba", 0, true), ("NARUDŽBA", 0, true),
+        ("narudžbenica", 2, false), ("narudžbenicu", 2, false), ("narudžbenicama", 2, false),
+    ];
+    for &(text, stress, long_vowel) in cases {
+        let vowels = nuclei(&read(&frontend, text));
+        assert_eq!(stressed_count(&vowels), 1, "{text}");
+        assert!(vowels[stress].stressed, "{text}");
+        assert_eq!(vowels[stress].accent, R, "{text}");
+        assert_eq!(vowels[stress].is_long, long_vowel, "{text}");
+    }
+    // In a sentence, and the verb ljubiti, which a stem would have taken
+    let vowels = nuclei(&read(&frontend, "Kućni ljubimci su dobrodošli"));
+    assert!(vowels[3].stressed && vowels[3].is_long && vowels[3].accent == R);
+    let vowels = nuclei(&read(&frontend, "Vaša narudžba je poslana"));
+    assert!(vowels[2].stressed && vowels[2].is_long && vowels[2].accent == R);
+    for verb in ["ljubim", "ljubimo"] {
+        let vowels = nuclei(&read(&frontend, verb));
+        assert!(vowels[0].stressed && vowels[0].is_long, "{verb}");
+    }
+    // Serbian and Bosnian keep their readings: the list is Croatian
+    for language in [Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        for word in ["ljubimci", "narudžba"] {
+            let vowels = nuclei(&read(&frontend, word));
+            assert!(vowels[0].stressed && !vowels[0].is_long, "{language:?} {word}");
+        }
+    }
+}
+
 /// A word that is only a name is the name in any case (ISSUES.md I-36, the
 /// maintainer's rule of 2026-12-08: katić = Katić = KATIĆ); a name spelled
 /// like a common word is the name only with a capital inside a sentence.

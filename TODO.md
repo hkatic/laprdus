@@ -6,6 +6,18 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## The feedback folder (2026-12-10, afternoon)
+
+The Croatian tester's list was replaced in the afternoon by two words: ljubimci and narudžba, every form (I-48, Croatian only). Nothing else in the folder is new: the questions of 2026-12-09 (Slovenian, 7 to 12) and 2026-12-10 (both testers) have no answers yet, and the Slovenian list is the app names of I-47.
+
+The maintainer's decisions of the morning hold: Croatian only, on `beta`, then `beta` into `dev`, `dev` into `lang-pl`, `lang-en` and `lang-es-419`, and those into `lang-wip`; build 61 from `lang-wip` on the Mac, the iPhone and the S22.
+
+In order:
+
+1. [x] Croatian: ljubimac and narudžba in every form, and the feminine ljubimica and narudžbenica by the dictionaries (I-48): 0ec6daf
+2. [x] The questions file of 2026-12-10 for the Croatian tester: the two words added (items 14 and 15), and ljubimica asked (16); the morning's questions of both testers listed below: this commit
+3. [ ] The full check (workspace tests, the golden corpus old against new), the merges, build 61 on the devices, the push
+
 ## The feedback folder (2026-12-10)
 
 The maintainer's folder again, in Croatian. New: a Croatian tester's third list of accents, copied texts with about 110 marked words and a list of 32 (I-43, Croatian only); fourteen pronunciations of technical words for the bundled dictionary, for every language (I-46); the Croatian tester's answers of 2026-12-09 (zec is long enough; HRT in capitals is the broadcaster, I-45); the Slovenian tester's report that app names are stressed on the middle syllable (I-47). Found on the way: nijedan read "njedan" (I-44). The Slovenian questions of 2026-12-09 are not answered yet.
@@ -23,9 +35,11 @@ In order:
 4. [x] The fourteen technical words in the bundled dictionary (I-46): 4c574cb
 5. [x] Slovenian app names (I-47): cb169ee
 6. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-10.txt`): 25f0151
-7. [ ] The full check, an independent review, the merges, build 60 on the devices, the push
+7. [x] The full check, an independent review, the merges, build 60 on the devices, the push
    - [x] An independent review of the round: five findings, all fixed in 930b0dd (second commands after i, samo, molim vas read as the present; nijednu; the twins of napad, pravo, tragedija, svjetonazor; Windows, the possessives of Google and YouTube; this file's commits). Found with it: the dictionary's Vindous had made Slovenian Windows meni the verb
    - [x] The golden corpus, old against new: every difference is a word of the round (Croatian: the list, HRT, nijedan; Serbian and Bosnian: the dictionary's boost and iPhone; Slovenian: the app names and the same two)
+   - [x] The merges: `beta` into `dev` (28506b0; the two differ in the version files of 2.1.0 alone), `dev` into `lang-pl` (03a9bf4), `lang-en` (d9f5afe) and `lang-es-419` (39be4e4), those into `lang-wip` (fb88f13, b04c561, 0842dea). On `lang-pl`, `lang-en` and `lang-wip` the fourteen technical words carry `"languages"`: hr, sr, bs, sl like every bundled entry there (tested in Polish and English); `lang-es-419` has no such field, and every bundled entry is Spanish too there, as before. `lang-wip`'s change equals `dev`'s file by file but for the conflict resolutions and the two branch tests; every branch passes the workspace tests; `lang-wip` renders hr, sr, bs, sl as `beta` does (golden corpus, every set)
+   - [x] Build 60 from `lang-wip` (718661d) on the Mac (/Applications, the app and the extension at 60, the extension registered from there), the iPhone (2.1.0 build 60) and the S22 (versionCode 60; the non-UI instrumented classes pass); the six branches pushed; "Build and test" passed on `beta`, `dev` and `lang-wip` (runs 48533796126, 48533796203, 48534482102; on `beta` the Android job had first failed to download the Gradle plugin foojay-resolver-convention and passed when run again), "Linux packages" on `beta` and `dev` (48533796200, 48533796197)
 
 ## The feedback folder (2026-12-09)
 
@@ -332,6 +346,18 @@ In the order the maintainer asked for:
 
 ## Questions waiting for an answer
 
+- **For the Croatian tester** (asked on 2026-12-10, `Croatian Testers Feedback/pitanja_2026-12-10.txt`):
+  - pročitati: only the imperative on the first syllable (pròčitajte), as now, or the present too (pròčitām)? (I-43)
+  - buust and PiiSii sound as one long vowel whose end is softer: right, or should they be one long vowel (bûst, Pî Sî)? (I-46)
+  - The technical words' case forms (iPhonea, na iPhoneu, Windowsa): as written, as now, or as Ajfona, na Ajfonu, Vindousa? (I-46)
+  - pravo and prav: the adjective before a noun (prava stvar, u pravom trenutku) as the noun's právo, as now, or prȃva, prȃvom? (I-43)
+  - ljubimica: ljubìmica, short, as the dictionaries and now, or long like ljubímci? (I-48; added in the afternoon)
+- **For the Slovenian tester** (asked on 2026-12-10, `Slovenian Testers Feedback/pitanja_2026-12-10.txt`):
+  - Copilot: with its c, as now, Kopilot, or Kopajlot? (I-47)
+  - iOS and macOS on the last syllable, as English and now, or on the first? (I-47)
+  - Telegram opening a sentence: the telegram, as now, or always the app with a capital? (I-47)
+  - WinTalker on the second syllable, Vintóker, as the maintainer asked, or on the first? (I-47)
+  - Other app names stressed on the wrong syllable? (I-47)
 - **For the Slovenian tester** (asked on 2026-12-09, `Slovenian Testers Feedback/pitanja_2026-12-09.txt`):
   - The 11,408 words with two accents (najlépši, mèdnárodno): the stronger part the second, as now, or the first, as dvópičje and pòdpičje (I-38)?
   - The final l of a genitive plural (del, pravil, vozil, šol): [l], as now and in Sloleks, or [u̯], as OptiLEX writes it? SSKJ² and SP say nothing (I-40).
