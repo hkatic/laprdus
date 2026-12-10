@@ -1472,9 +1472,21 @@ fn nijedan_is_three_syllables_in_every_form() {
     for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
         let frontend = Frontend::new(language);
         let stress = if language == Language::Croatian { 0 } else { 1 };
-        for text in ["nijedan", "nijedna", "nijedno", "nijednog", "nijednoj", "nijednim", "nijedanput", "Nijedan"] {
+        for text in [
+            "nijedan",
+            "nijedna",
+            "nijedno",
+            "nijednu",
+            "nijednog",
+            "nijednoj",
+            "nijednim",
+            "nijedanput",
+            "Nijedan",
+            "Nijednu stvar",
+        ] {
             let vowels = nuclei(&read(&frontend, text));
-            assert_eq!(vowels.len(), if text == "nijedanput" { 4 } else { 3 }, "{language:?} {text}");
+            let count = if matches!(text, "nijedanput" | "Nijednu stvar") { 4 } else { 3 };
+            assert_eq!(vowels.len(), count, "{language:?} {text}");
             assert_eq!(vowels[0].ph, Ph::I, "{language:?} {text}");
             assert!(vowels[stress].stressed, "{language:?} {text}");
             assert_eq!(vowels[stress].accent, R, "{language:?} {text}");
@@ -1867,7 +1879,11 @@ fn a_croatian_testers_accents_of_2026_12_10() {
     // In a clause: the locative after a preposition (u grádu, u míru), and
     // the third person of a verb whose Croatian present shifts against the
     // command at the head of a clause (Rat zàvrši, da zàvrši, ali ne
-    // zàvrši; Zavŕši! and Ne izgúbi nadu stay)
+    // zàvrši; Zavŕši! and Ne izgúbi nadu stay). A second command after a
+    // conjunction in a clause that opened with one, and a command after
+    // "samo" or "slobodno" opening the clause or after "molim vas", stay
+    // commands (the review of the round: Otvori postavke i isključi
+    // obavijesti), while On samo ùključi, On vas ùključi are the present
     #[rustfmt::skip]
     let in_clause: &[(&str, usize, Accent, bool)] = &[
         ("u gradu", 1, R, true), ("u miru", 1, R, true),
@@ -1875,6 +1891,14 @@ fn a_croatian_testers_accents_of_2026_12_10() {
         ("ali ne završi nužno", 3, R, false), ("On uključi svjetlo", 1, R, false),
         ("da podijeli", 1, R, false),
         ("Završi", 1, R, true), ("Ne izgubi nadu", 2, R, false), ("Uključi svjetlo", 1, R, true),
+        ("Otvori postavke i isključi obavijesti", 8, R, true), ("Pritisni tipku i uključi zvuk", 7, R, true),
+        ("Odaberi datoteku i podijeli je", 10, R, true), ("Samo isključi zvuk", 3, R, true),
+        ("Molim vas proslijedi poruku", 4, R, true), ("Molim te proslijedi poruku", 4, R, true),
+        ("Uključi svjetlo i isključi zvuk", 7, R, true), ("On samo uključi svjetlo", 3, R, false),
+        ("On vas uključi u razgovor", 2, R, false), ("Ivan dođe i uključi svjetlo", 5, R, false),
+        ("Nakon napada", 2, R, true), ("Bojim se napada", 3, R, true), ("On me napada", 2, R, false),
+        ("On me stalno napada", 4, R, false), ("Neću se pravdati", 3, Accent::Falling, true),
+        ("Novi korisnik dođe i uključi svjetlo", 8, R, false), ("Kliknite na gumb i uključi zvuk", 7, R, true),
     ];
     for &(text, stress, tone, long_vowel) in in_clause {
         let vowels = nuclei(&read(&frontend, text));
@@ -1891,7 +1915,8 @@ fn a_croatian_testers_accents_of_2026_12_10() {
         ("napravi", 0, R, false), ("stranci", 0, Accent::Neutral, false), ("jako", 0, Accent::Neutral, false),
         ("pusti", 0, Accent::Neutral, false), ("razlikovati", 0, R, true), ("usud", 0, Accent::Neutral, false),
         ("zamjenik", 0, R, false), ("karakterističan", 3, R, false), ("elementaran", 3, R, false),
-        ("pojedinaca", 2, R, false),
+        ("pojedinaca", 2, R, false), ("tragedijski", 1, R, false), ("tragedijskog", 1, R, false),
+        ("svjetonazorski", 0, Accent::Neutral, false), ("svjetonazorskih", 0, Accent::Neutral, false),
     ];
     for &(text, stress, tone, long_vowel) in unchanged {
         let vowels = nuclei(&read(&frontend, text));

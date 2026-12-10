@@ -1865,6 +1865,13 @@ fn slovenian_app_names_on_the_first_syllable_2026_12_10() {
             ("Microsoftovih", "m'a:jkrOsOftOvih"),
             ("V Gmailu", "u dž'i:mEilu"),
             ("V Outlooku", "w 'a:utluku"),
+            ("Na Windowsu", "na v'i:ndOusu"),
+            ("Googlove storitve", "g'u:glOvE stOr'i:tvE"),
+            ("YouTubov kanal", "j'u:tjubOw kan'a:l"),
+            ("Na Netflixu", "na n'é:tfliksu"),
+            // The menu of Windows, also as the dictionary spells it
+            ("Windows meni", "v'i:ndOus mEn'i:"),
+            ("Kliknite na Vindous meni", "kl'i:knitE na v'i:ndOus mEn'i:"),
             // The other names the dictionary rewrites
             ("Džimeil", "dž'i:mEil"),
             ("Majkrosoft", "m'a:jkrOsOft"),

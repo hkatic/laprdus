@@ -133,7 +133,8 @@ const HAND_ENTRIES: &[&str] = &[
     // them (Mesindžer, ČetDžipiti, Majkrosoft ...) or as the text does, with
     // the Slovenian case endings (the dictionary passes Messengerja on as
     // Mesindžerja) and the Croatian ones it also makes. Vintóker (WinTalker)
-    // as the maintainer asked for it in the bundled dictionary. The app
+    // on its second syllable, as the maintainer asked for it (vin-TO-ker, the
+    // Croatian accent lexicon's; Slovenian had read víntokər). The app
     // Telegram, spelled like the telegrám of SSKJ², is in name_reading().
     "mésindžer||ja|ju|jem|ji|jev|jih|jema|je|a|u|e|om",
     "vintóker||ja|ju|jem|ji|jev|jih|jema|je|a|u|e|om",
@@ -148,9 +149,10 @@ const HAND_ENTRIES: &[&str] = &[
     // Facebooku, Facebookove, YouTubu), with the dictionary's sounds; the
     // ending goes on both sides of the =. Keys are spelled as the lexicon
     // sees them, x, y and w rewritten (Spotify spotifi, Firefox firefoks,
-    // Power pover, Whatsapp vhatsapp, YouTube joutube)
+    // Power pover, Whatsapp vhatsapp, YouTube joutube, Windows vindovs)
     "facebook=féjzbuk||a|u|om|ov|ova|ove|ovega|ovem|ovemu|ovi|ovih|ovim|ovimi|ovo", "microsoft=májkrosoft||a|u|om|ov|ova|ove|ovega|ovem|ovemu|ovi|ovih|ovim|ovimi|ovo", "vhatsapp=vátsap||a|u|om",
-    "joutub=jútjub|a|u|om", "googl=gúgl|a|u|om", "gmail=džímeił||a|u|om", "outlook=áutluk||a|u|om",
+    "joutub=jútjub|a|u|om|ov|ova|ove|ovega|ovem|ovemu|ovi|ovih|ovim|ovimi|ovo", "googl=gúgl|a|u|om|ov|ova|ove|ovega|ovem|ovemu|ovi|ovih|ovim|ovimi|ovo",
+    "gmail=džímeił||a|u|om", "outlook=áutluk||a|u|om", "vindovs=víndous||a|u|om",
     // The unstressed e of an English -er is a full e, and the noun goes
     // by -ja, as kompjúter -ja [kompjúter], skéner, póster, láser of SSKJ²
     // and SP 2001

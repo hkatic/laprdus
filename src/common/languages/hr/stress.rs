@@ -35,13 +35,31 @@ const fn index(k: usize) -> i32 {
 }
 
 /// The rules for one word.
+/// The -i of a verb whose Croatian present shifts (`!`: zàvršīm, ùključīm)
+/// is the third person present (zàvrši) or the command (zavŕši). At the head
+/// of a clause it is the command (Zavŕši!, Ne izgúbi nadu); past it the
+/// present (Rat zàvrši, On ùključi svjetlo), unless the words before say
+/// otherwise.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum VerbCue {
+    /// No word before says.
+    #[default]
+    None,
+    /// After "da", or after a "ne" that does not open the clause, even where
+    /// the clause has not left its head (da zàvrši, ali ne zàvrši).
+    Present,
+    /// After "samo", "molim vas/te", "slobodno", or a conjunction in a clause
+    /// that opened with a command: a second command (Pritisni tipku i
+    /// uključi zvuk, Samo isključi zvuk, Molim vas proslijedi poruku).
+    Command,
+}
+
 pub struct StressRules<'a> {
     w: &'a [char],
     opens_clause: bool,
-    /// After "da", or after a "ne" that does not open the clause: the -i of a
-    /// verb whose Croatian present shifts is the third person (da zàvrši,
-    /// ali ne zàvrši), not the command.
-    present_cue: bool,
+    /// What the words before say of the -i of a verb whose Croatian present
+    /// shifts, past the head of its clause: see `VerbCue`.
+    verb_cue: VerbCue,
     user_verbs: Option<&'a [VerbRoot]>,
     capitalized: bool,
     /// The letter of each syllable's nucleus.
@@ -57,16 +75,16 @@ impl<'a> StressRules<'a> {
         Self {
             w: &word.w,
             opens_clause,
-            present_cue: false,
+            verb_cue: VerbCue::None,
             user_verbs,
             capitalized: word.capitalized && !word.all_caps,
             letters: word.nucleus_letters(),
         }
     }
 
-    /// See `present_cue`.
-    pub fn with_present_cue(mut self, present_cue: bool) -> Self {
-        self.present_cue = present_cue;
+    /// See `VerbCue`.
+    pub fn with_verb_cue(mut self, verb_cue: VerbCue) -> Self {
+        self.verb_cue = verb_cue;
         self
     }
 
@@ -1091,8 +1109,13 @@ impl<'a> StressRules<'a> {
                     // head (HJP; a Croatian tester, 2026-12-10, ISSUES.md
                     // I-43)
                     if !root.noun_twin || self.opens_clause {
-                        let present =
-                            root.shifts_everywhere && !root.noun_twin && (!self.opens_clause || self.present_cue);
+                        let present = root.shifts_everywhere
+                            && !root.noun_twin
+                            && match self.verb_cue {
+                                VerbCue::Present => true,
+                                VerbCue::Command => false,
+                                VerbCue::None => !self.opens_clause,
+                            };
                         form = Some(if present { Present } else { Plain });
                     }
                 } else if is(&["im", "iš"]) || (is(&["e"]) && !root.noun_twin) {

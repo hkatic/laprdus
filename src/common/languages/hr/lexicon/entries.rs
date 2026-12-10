@@ -1551,7 +1551,9 @@ pub(super) static ENTRIES: &[&str] = &[
     "str^a:nk|a|e|u|om|ama", "str^a:naka",
     "vl^a:sništv|o|a|u|om|ima",
     "s/a:vjest||i|ima", "s/a:vješću",
-    // HJP právo, the noun
+    // HJP právo, the noun. prava, pravo, pravu, pravom are also forms of the
+    // adjective prȃv (prava stvar, u pravom trenutku): the noun wins, as for
+    // every such twin; both are long, the tone differs
     "pr/a:v|o|a|u|om|ima",
     "z^a:stav|a|e|i|u|o|om|ama",
     // HJP smétati, prez. smȇtām
@@ -1559,9 +1561,13 @@ pub(super) static ENTRIES: &[&str] = &[
     "sm^e:t|am|aš|a|amo|ate|aju",
     // HJP jȃk, odr. jȃkī; jako, the adverb, is left as it was
     "j^a:k||a|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    // HJP nápad. napada is also the present of napádati (HJP nàpadām):
+    // the noun wins, but after an object clitic it is the verb (On me
+    // napada; homographs() in clause.rs)
     "n/a:pad||a|u|om|i|e|ima",
-    // HJP prȃvda, prȃvdati (se), prȃvdām
-    "pr^a:vd*",
+    // HJP prȃvda, prȃvdati (se), prȃvdām, prȃvdānje (four letters past the
+    // stem, which a stem does not reach)
+    "pr^a:vd*", "pr^a:vda:nj|e|a|u|em|ima",
     // HJP spȏl, N mn spólovi
     "sp^o:l||a|u|om", "sp/o:lov|i|a|e|ima",
     "b/u:đenj|e|a|u|em|ima",
@@ -1613,7 +1619,9 @@ pub(super) static ENTRIES: &[&str] = &[
     "op/a:snost*", "op/a:snošću",
     // HJP krìtērij; the tester: kritérij, in every case
     "krit/e:rij*",
-    "svjeton/a:zor*",
+    // HJP svjetonázor; the noun's forms only (a stem would take
+    // svjetonazorski and not svjetonazorskih)
+    "svjeton/a:zor||a|u|om|i|e|ima",
     "pr/i:mjer|ak|ka|ku|kom|ci|ke|cima|aka",
     "pojed/i:n|ac|ca|cu|cem|ci|ce|cima",
     "pojed/inačan", "pojed/inačn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
@@ -1682,7 +1690,9 @@ pub(super) static ENTRIES: &[&str] = &[
     "g^ospodo",
     "vj^erojat|an|na|no|ni|ne|nu|nog|noga|nom|nome|nomu|noj|nih|nim|nima",
     "n/atjecanj|e|a|u|em|ima",
-    "tr/agedij*",
+    // HJP tràgēdija; the noun's forms only (a stem would take tragedijski
+    // and not tragedijskog)
+    "tr/age:dij|a|e|i|u|o|om|ama",
     "b^ezgranič|an|na|no|ni|ne|nu|nog|noga|nom|nome|nomu|noj|nih|nim|nima",
     "p^održan||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "p^aramet|ar|ra|ru|rom|ri|re|rima|ara",
@@ -1691,7 +1701,7 @@ pub(super) static ENTRIES: &[&str] = &[
     // the imperative alone (the present as HJP has it)
     "pr/očitaj||te|mo",
     // HJP nijèdan; the tester: nìjedan (ISSUES.md I-44)
-    "n/ijed|an|na|no|nog|noga|nom|nome|nomu|noj|ni|ne|nih|nim|nima|anput",
+    "n/ijed|an|na|no|nog|noga|nom|nome|nomu|noj|nu|ni|ne|nih|nim|nima|anput",
     // HJP pokušávati, prez. pokùšāvām: the -av- present's rule gave
     // pokušávām
     "pok/ušav|am|aš|a|amo|ate|aju",

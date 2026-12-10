@@ -2046,19 +2046,41 @@ after a preposition for *gradu* and *miru* (*u grádu*, *u míru*; *grȃdu*,
 *mȋru* elsewhere); *Severína* and *Séve* in the Croatian table of names.
 The third person in *-i* of a verb whose Croatian present shifts is the
 present, except at the head of a clause, where it is the imperative; *da*
-and a *ne* that does not open the clause are a cue for the present
-(`present_cue` in `hr/clause.rs` and `hr/stress.rs`): *Rat zàvrši*, *da
-zàvrši*, *ali ne zàvrši*, but *Zavŕši!* and *Ne izgúbi nadu*. Kept as they
+and a *ne* that does not open the clause are a cue for the present: *Rat
+zàvrši*, *da zàvrši*, *ali ne zàvrši*, but *Zavŕši!* and *Ne izgúbi nadu*.
+A second command stays a command: after a conjunction in a clause that
+opened with a word shaped like a command (*Otvori postavke i isključi
+obavijesti*, *Pritisni tipku i uključi zvuk*), after *samo* or *slobodno*
+opening the clause and after *molim vas* (*Samo isključi zvuk*, *Molim vas
+proslijedi poruku*); *On samo ùključi*, *Ivan dođe i ùključi*, *Novi
+korisnik dođe i ùključi* stay the present (pronouns, determiners and the
+adjectives that most often open a sentence are no command; a name in *-i*
+is taken for one, *Toni dođe i uključi*, and the verb after it is read as
+before the round, like the command). The review of the round found that without these cues every
+such verb in mid-clause had become the present, among them the `!` verbs
+of earlier rounds (*uključiti*, *isključiti*, *podijeliti*, *proslijediti*,
+*rasporediti*), which interface text uses as commands; the golden corpus
+has no such sentence. `VerbCue` in `hr/stress.rs`, set by `process()` in
+`hr/clause.rs`. Kept as they
 were: the words of another kind spelled like a form of the list (the verb
 *napraviti*, *stranci*, the adverb *jako*, *pustiti*, *razlikovati*, *usud*,
 *zamjenik*, *karakterističan*, *elementaran*) and *pojedinaca*, which the
-tester left unmarked. All 153 marked words read as marked.
+tester left unmarked. Twins the new entries take too, named in the
+lexicon: *prava, pravo, pravu, pravom* of the adjective *prȃv* take the
+noun's *právo*, as the noun wins for every such twin (both long, the tone
+differs); *napada* is the noun's *nápada*, and the present *nàpadā* of
+*napádati* (HJP *nàpadām*) after an object clitic, right before it or
+before an adverb (*On me napada*, *On me stalno napada*; *Bojim se napada*
+is the noun). *tragedija* and *svjetonazor* are exact paradigms: as stems
+they had taken *tragedijski* and *svjetonazorski* but not *tragedijskog*
+and *svjetonazorskih* (a stem reaches three letters further). All 153
+marked words read as marked.
 
 *nijedan* (`ISSUES.md` I-44, found on the way) had been read with the long
 *ije* of a jat, "njédan", in every form and in the three languages: *ni-*
 before *jedan* is no jat (`is_ije_diphthong()` of `hr/`, `sr/` and
 `bs/phonemize.rs`; the jat words in *nij-*, *nijem*, *nijekati*, do not go
-on with *-ed*). *HRT* in capitals is the broadcaster, spelled *ha-er-te*
+on with *-ed*), *nijednu* included. *HRT* in capitals is the broadcaster, spelled *ha-er-te*
 (the tester's answer of 9 December; `ISSUES.md` I-45): a language may name
 words that in capitals are spelled though they could be read
 (`LanguageWords::is_acronym()`, asked first by `needs_spelling()` in
@@ -5693,8 +5715,9 @@ with the stress of its English pronunciation, in Slovenian only.
   *díscord*, *dròpboks*, *réddit*; the keys are spelled as the lexicon sees
   them, with *x*, *y* and *w* rewritten (*spotifi*, *firefoks*, *pover*).
   The bundled dictionary rewrites only the whole word, so *Facebook*,
-  *Microsoft*, *WhatsApp*, *YouTube*, *Google*, *Gmail* and *Outlook* have
-  their case forms and possessives spelled the English way too, with the
+  *Microsoft*, *WhatsApp*, *YouTube*, *Google*, *Gmail*, *Outlook* and
+  *Windows* have their case forms spelled the English way too, and
+  *Facebook*, *Microsoft*, *Google* and *YouTube* their possessives, with the
   dictionary's sounds (SUK 1.1 has *Microsofta*, *pri Microsoftu*,
   *Microsoftovih*, *Facebooka*, *na Facebooku*, *Facebookove*, *YouTubu*,
   *Googla*). A form list after *spelling=pronunciation* now puts the ending
@@ -5710,14 +5733,25 @@ with the stress of its English pronunciation, in Slovenian only.
   *télegram* is read only with a capital inside a clause (*Pošlji na
   Telegram*, *na Telegramu*; `APP_NAMES_INSIDE`, `name_reading()` in
   `sl/readings.rs`); *Telegram je prišel* and *telegram* stay *telegrám*.
-- **Kept**: *Vintóker* (the maintainer's wish), *Netflix*, *Glovo*, *Wolt*,
+- **WinTalker** is *Vintóker*, on its second syllable as the maintainer
+  asked for it (*vin-TO-ker*, the Croatian accent lexicon's *Vintòker*, and
+  the English stress of *talker*); Slovenian had read it on the first,
+  *víntokər*. A question for the tester.
+- **Netflix** was right alone; its case forms now follow it (*na Netflixu*
+  had been *netflíksu*).
+- **Kept**: *Glovo*, *Wolt*,
   *Bolt*, *Android* (SSKJ² *andróid*), *Signal* (*signál*). *Copilot* keeps
   its *c*, read [ts]: a question for the tester.
 
 The tables regenerate byte for byte. SUK 1.1, every sentence through the
 build before and this one: 66 tokens move, all forms of *Facebook* (17),
 *Microsoft* (41), *Twitter* (6) and *Google* (2), each to the first
-syllable. Tests: `slovenian_app_names_on_the_first_syllable_2026_12_10` in
+syllable. The golden corpus, every set rendered by the library and the
+dictionary before the round and after it: 28 Slovenian renderings differ,
+each with one of these names or their forms (*Instagram*, *Messenger*,
+*ChatGPT*, *TikTok*, *WinTalker*, *gmail*) or a word the bundled dictionary
+gained in the same round (*boost*, *iPhone*). Tests:
+`slovenian_app_names_on_the_first_syllable_2026_12_10` in
 `src/common/languages/sl/tests.rs`,
 `slovenian_app_names_through_the_bundled_dictionary` in `tests/formant.rs`.
 

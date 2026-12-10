@@ -3491,12 +3491,17 @@ fn slovenian_app_names_through_the_bundled_dictionary() {
         ("Lookout", "Lukaut"),
         ("Gemini", "Džeminai"),
         ("Windows", "Vindous"),
+        ("Na Windowsu", "Na Vindousu"),
+        ("Windows meni se odpre", "Vindous meni se odpre"),
     ] {
         failures.check(speaker.say(written) == bare.say(rewritten), || format!("{written} is not {rewritten}"));
     }
     failures.finish();
     // Not a form: the rule does not take a word that only begins so
     assert!(speaker.say("Messengerjevka") == bare.say("Messengerjevka"));
+    // The menu of Windows: the meni rule knows the dictionary's Vindous
+    // (the menu mení, not the verb méni)
+    assert!(speaker.say("Windows meni") == bare.say("Vindovs meni"));
 }
 
 #[test]

@@ -6,7 +6,7 @@ use super::english::{english_entry, english_rule, english_spelling, english_word
 use super::frontend::Frontend;
 use super::lexicon::Entries;
 use super::phonemize::{phonemize, syllable_count};
-use super::stress::{StressResult, StressRules};
+use super::stress::{StressResult, StressRules, VerbCue};
 use super::words::{COUNTING_NUMBERS, ENCLITICS, FUNCTION_WORDS, PROCLITICS, QUESTION_WORDS, Words};
 use crate::formant::phones::{Accent, Ph, Phone};
 use crate::prosody::Utterance;
@@ -125,7 +125,7 @@ fn split_tiflo(frontend: &Frontend, words: Vec<Word>) -> Vec<Word> {
 /// The phones and the lexical stress of one word. `first` says the word
 /// opens the clause, `at_head` that only words a command may follow stand
 /// before it.
-fn analyze(frontend: &Frontend, word: &mut Word, first: bool, at_head: bool, present_cue: bool) {
+fn analyze(frontend: &Frontend, word: &mut Word, first: bool, at_head: bool, verb_cue: VerbCue) {
     let lexicon = frontend.lexicon;
     let user_verbs = frontend.user_verbs();
     phonemize(word);
@@ -190,7 +190,7 @@ fn analyze(frontend: &Frontend, word: &mut Word, first: bool, at_head: bool, pre
             && let Some(verbs) = user_verbs
         {
             let mut r = StressResult::default();
-            if StressRules::new(word, at_head, user_verbs).with_present_cue(present_cue).verb_form_in(verbs, &mut r) {
+            if StressRules::new(word, at_head, user_verbs).with_verb_cue(verb_cue).verb_form_in(verbs, &mut r) {
                 apply(word, r);
                 word.user_accent = true;
             }
@@ -269,7 +269,7 @@ fn analyze(frontend: &Frontend, word: &mut Word, first: bool, at_head: bool, pre
     // 3. Suffix rules, 4. default: first syllable; an English word by
     // the English rules
     if word.stress.is_none() && english_shape {
-        let native = StressRules::new(word, at_head, user_verbs).with_present_cue(present_cue).derivation();
+        let native = StressRules::new(word, at_head, user_verbs).with_verb_cue(verb_cue).derivation();
         if native.nucleus >= 0 {
             apply(word, native);
         } else {
@@ -281,7 +281,7 @@ fn analyze(frontend: &Frontend, word: &mut Word, first: bool, at_head: bool, pre
         }
     }
     if word.stress.is_none() {
-        let rules = StressRules::new(word, at_head, user_verbs).with_present_cue(present_cue);
+        let rules = StressRules::new(word, at_head, user_verbs).with_verb_cue(verb_cue);
         let mut r = rules.strong();
         if r.nucleus < 0 {
             r = rules.weak();
@@ -367,6 +367,28 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>]) {
         {
             word.stress = Some(1);
             word.accent = Accent::Rising;
+        }
+    }
+    // nápada, the noun's genitive (the lexicon), versus nàpadā, the present
+    // of napádati (HJP nàpadām), after an object clitic, right before it or
+    // before an adverb: On me napada, On me stalno napada, Stalno ih napada.
+    // Not after se: Bojim se napada is the noun
+    const OBJECT_CLITICS: &[&str] = &["me", "te", "ga", "ju", "nas", "vas", "ih"];
+    for i in 1..count {
+        let word = &mut words[i];
+        if fixed(word) || !eq(&word.w, "napada") || word.nuclei.len() != 3 {
+            continue;
+        }
+        let adverb = |w: &[char]| {
+            is_one_of(w, &["uvijek", "opet", "još", "već", "sad", "sada", "i"]) || (w.len() > 3 && ends_with(w, "no"))
+        };
+        if is_one_of(&spelling[i - 1], OBJECT_CLITICS)
+            || (i > 1 && adverb(&spelling[i - 1]) && is_one_of(&spelling[i - 2], OBJECT_CLITICS))
+        {
+            word.stress = Some(0);
+            word.accent = Accent::Rising;
+            word.set_long(0, false);
+            word.set_long(2, true);
         }
     }
 
@@ -747,17 +769,54 @@ pub(super) fn process(frontend: &Frontend, text: &[char], punct: Punctuation, le
         "ne", "i", "a", "pa", "te", "ili", "ali", "da", "zatim", "onda", "sada", "sad", "molim", "molimo", "odmah",
         "prvo", "nemoj",
     ];
+    // Words a command opening its clause is spelled like, though they are
+    // none: pronouns, determiners and the adjectives that most often open a
+    // sentence. A name in -i (Toni dođe i uključi) still counts as a command;
+    // the -i after it is then read as before the round of 2026-12-10, like
+    // the command
+    #[rustfmt::skip] // rows of words
+    const NOT_COMMANDS: &[&str] = &[
+        "svi", "oni", "ovi", "mi", "vi", "ti", "koji", "neki", "svaki", "sami", "ljudi", "dani", "naši", "vaši", "moj",
+        "tvoj", "svoj", "taj", "ovaj", "onaj", "kraj", "broj", "čiji", "nikoji", "ikoji", "isti", "drugi", "prvi",
+        "treći", "zadnji", "posljednji", "sljedeći", "ostali", "novi", "stari", "mladi", "veliki", "mali", "glavni",
+        "jedini", "pravi", "dobri", "cijeli", "mnogi", "brojni", "pojedini", "određeni",
+    ];
     let mut opens_clause = true;
+    // The clause opened with a word shaped like a command (Otvori, Pritisni,
+    // Daj, Odaberite)
+    let mut command_clause = false;
     let mut previous: Vec<char> = Vec::new();
+    let mut before_previous: Vec<char> = Vec::new();
+    let mut previous_at_head = false;
     for (i, word) in words.iter_mut().enumerate() {
         let at_head = opens_clause;
         opens_clause &= is_one_of(&word.w, OPENERS);
-        // da zàvrši, ali ne zàvrši: the third person, not the command,
-        // though the clause has not yet left its head ("Ne izgubi" alone
-        // stays the command); see StressRules::present_cue
-        let present_cue = is_one_of(&previous, &["da"]) || (is_one_of(&previous, &["ne"]) && i > 1);
-        analyze(frontend, word, i == 0, at_head, present_cue);
-        previous.clone_from(&word.w);
+        // da zàvrši, ali ne zàvrši: the third person, though the clause has
+        // not yet left its head ("Ne izgubi" alone stays the command). The
+        // command after "samo" or "slobodno" opening the clause, after
+        // "molim vas", and after a conjunction in a clause that opened with
+        // a command (Samo isključi zvuk, Molim vas proslijedi poruku,
+        // Pritisni tipku i uključi zvuk; but On samo ùključi, On vas ùključi:
+        // the review of the round of 2026-12-10); see VerbCue
+        let verb_cue = if is_one_of(&previous, &["da"]) || (is_one_of(&previous, &["ne"]) && i > 1) {
+            VerbCue::Present
+        } else if (previous_at_head && is_one_of(&previous, &["samo", "slobodno"]))
+            || (eq(&previous, "vas") && is_one_of(&before_previous, &["molim", "molimo"]))
+            || (command_clause && is_one_of(&previous, &["i", "pa", "te", "ili", "a"]))
+        {
+            VerbCue::Command
+        } else {
+            VerbCue::None
+        };
+        analyze(frontend, word, i == 0, at_head, verb_cue);
+        if at_head && !opens_clause {
+            let w = &word.w;
+            command_clause = w.len() > 2
+                && ["i", "ite", "imo", "j", "jte", "jmo"].iter().any(|ending| ends_with(w, ending))
+                && !is_one_of(w, NOT_COMMANDS);
+        }
+        before_previous = std::mem::replace(&mut previous, word.w.clone());
+        previous_at_head = at_head;
     }
     let count = words.len();
     let spelling: Vec<Vec<char>> = words.iter().map(|word| word.w.clone()).collect();
