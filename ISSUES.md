@@ -11,19 +11,6 @@ Testers are named by role only.
 
 ## Open
 
-### I-43 Croatian: a tester's second list of accents
-
-- **Where:** Croatian only (the folder's rule)
-- **Reported:** the Croatian tester, 2026-12-10, relayed by the maintainer: texts copied from social media with about 110 wrongly stressed words marked, and a list of 32 more. The notation: a mark before the syllable that must be stressed, a double mark where it must also be long; every case and tense of each word unless said otherwise.
-- **Was:** most of the words had the default first-syllable accent with no length and no tone (drúženje, opásnost, státus, vjȇrnīk read short and on the wrong syllable); some verbs kept the infinitive's accent where the tester wants the dictionary's (govòrim, pokušávaš, zamìšljam, pročìtajte). Already right: organizáciji, inicijatívama, instalírate, deinstalírate, rúke.
-- **HJP** (looked up 2026-12-10) agrees with the tester on most words and gives the tone; the tester departs from it on kriterij (HJP krìtērij), the length of stranka, gležanj, potrošnja, natjerati, raspravljati, nijedan (nijèdan), element (elèment), varijanta (varìjanta), mjenjačnica (mjènjāčnica), muškaraca (mùškārācā), udobnost (ȕdobnōst), vjerodostojnost (vjerodostójnōst), ustaštvo (ȕstāštvo), pročitajte (pročìtajte). The tester's description is the specification.
-
-### I-44 nijedan read "njedan"
-
-- **Where:** Croatian, Serbian, Bosnian
-- **Found:** with I-43, 2026-12-10: nijedan and every form of it (nijedna, nijednoj, nijedanput) are read with the long *ije* of a jat, n + j + long e, "njédan". The prefix *ni-* before *jedan* is no jat.
-- **Wanted (the maintainer's answer, 2026-12-10):** the sounds fixed in the three languages; Croatian with the tester's stress (nìjedan), Serbian and Bosnian with their dictionaries'.
-
 ### I-45 HRT in capitals is the broadcaster
 
 - **Where:** Croatian only
@@ -45,6 +32,25 @@ Testers are named by role only.
 - **Wanted (the maintainer's answer, 2026-12-10):** the named apps, every name the bundled dictionary rewrites, and about 20 other common app names, each with the stress of its English pronunciation; Slovenian only.
 
 ## Fixed, waiting for confirmation
+
+### I-43 Croatian: a tester's second list of accents
+
+- **Where:** Croatian only (the folder's rule)
+- **Reported:** the Croatian tester, 2026-12-10, relayed by the maintainer: texts copied from social media with about 110 wrongly stressed words marked, and a list of 32 more. The notation: a mark before the syllable that must be stressed, a double mark where it must also be long; every case and tense of each word unless said otherwise.
+- **Was:** most of the words had the default first-syllable accent with no length and no tone (drúženje, opásnost, státus, vjȇrnīk read short and on the wrong syllable); some verbs kept the infinitive's accent where the tester wants the dictionary's (govòrim, pokušávaš, zamìšljam, pročìtajte). Already right: organizáciji, inicijatívama, instalírate, deinstalírate, rúke.
+- **HJP** (looked up 2026-12-10) agrees with the tester on most words and gives the tone; the tester departs from it on kriterij (HJP krìtērij), the length of stranka, gležanj, potrošnja, natjerati, raspravljati, nijedan (nijèdan), element (elèment), varijanta (varìjanta), mjenjačnica (mjènjāčnica), muškaraca (mùškārācā), udobnost (ȕdobnōst), vjerodostojnost (vjerodostójnōst), ustaštvo (ȕstāštvo), pročitajte (pročìtajte). The tester's description is the specification.
+- **Now:** every marked word in every form: exact paradigms and stems in Croatian's own part of `hr/lexicon/entries.rs`, the verbs in `hr/lexicon/verbs.rs` (the Croatian shift `!` added to govoriti, razgovarati, izgubiti, izgovoriti, odrediti, pomaknuti, završiti, iznenaditi, razočarati, frustrirati; first-syllable verbs obaviti, poginuti, podsjetiti, nakupiti, suprotstaviti, natjerati, raspravljati; namijeniti with na- only), the locative after a preposition for gradu and miru (u grádu, u míru; grȃdu, mȋru elsewhere), and Severína and Séve in the Croatian table of names (Severin keeps only its nominative in Croatian). The third person in -i of a verb whose Croatian present shifts is the present except at the head of a clause, and after *da* or a *ne* that does not open it: Rat zàvrši, da zàvrši, ali ne zàvrši, but Zavŕši! and Ne izgúbi nadu. pročitati: only the imperative follows the tester (pròčitajte); the present stays pročìtām, as HJP has it, a question for the tester. Kept as they were: the words of another kind spelled like a form of the list (the verb napraviti, stranci, the adverb jako, pustiti, razlikovati, usud, zamjenik, karakterističan, elementaran) and pojedinaca, which the tester left unmarked. All 153 marked words of the texts and the list read as marked (završi on its own is the command). The golden corpus and the word lists of the last rounds, old against new: only these words move; Serbian and Bosnian render as before. Test: `a_croatian_testers_accents_of_2026_12_10` in `src/common/languages/tests.rs`.
+- **Fixed in:** this commit
+- **To confirm:** the Croatian tester
+
+### I-44 nijedan read "njedan"
+
+- **Where:** Croatian, Serbian, Bosnian
+- **Found:** with I-43, 2026-12-10: nijedan and every form of it (nijedna, nijednoj, nijedanput) are read with the long *ije* of a jat, n + j + long e, "njédan". The prefix *ni-* before *jedan* is no jat.
+- **Wanted (the maintainer's answer, 2026-12-10):** the sounds fixed in the three languages; Croatian with the tester's stress (nìjedan), Serbian and Bosnian with their dictionaries'.
+- **Now:** *ni-* before *jedan* is no jat (`is_ije_diphthong()` of `hr/`, `sr/` and `bs/phonemize.rs`): three syllables in every form. Croatian nìjedan (the tester), Serbian and Bosnian nijèdan (HJP, Wiktionary's Serbo-Croatian нијѐдан). Test: `nijedan_is_three_syllables_in_every_form`.
+- **Fixed in:** this commit
+- **To confirm:** the Croatian tester
 
 ### I-40 Slovenian: words Sloleks's hand-checked part lacks, and homographs
 

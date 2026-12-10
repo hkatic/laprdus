@@ -125,7 +125,7 @@ fn split_tiflo(frontend: &Frontend, words: Vec<Word>) -> Vec<Word> {
 /// The phones and the lexical stress of one word. `first` says the word
 /// opens the clause, `at_head` that only words a command may follow stand
 /// before it.
-fn analyze(frontend: &Frontend, word: &mut Word, first: bool, at_head: bool) {
+fn analyze(frontend: &Frontend, word: &mut Word, first: bool, at_head: bool, present_cue: bool) {
     let lexicon = frontend.lexicon;
     let user_verbs = frontend.user_verbs();
     phonemize(word);
@@ -190,7 +190,7 @@ fn analyze(frontend: &Frontend, word: &mut Word, first: bool, at_head: bool) {
             && let Some(verbs) = user_verbs
         {
             let mut r = StressResult::default();
-            if StressRules::new(word, at_head, user_verbs).verb_form_in(verbs, &mut r) {
+            if StressRules::new(word, at_head, user_verbs).with_present_cue(present_cue).verb_form_in(verbs, &mut r) {
                 apply(word, r);
                 word.user_accent = true;
             }
@@ -269,7 +269,7 @@ fn analyze(frontend: &Frontend, word: &mut Word, first: bool, at_head: bool) {
     // 3. Suffix rules, 4. default: first syllable; an English word by
     // the English rules
     if word.stress.is_none() && english_shape {
-        let native = StressRules::new(word, at_head, user_verbs).derivation();
+        let native = StressRules::new(word, at_head, user_verbs).with_present_cue(present_cue).derivation();
         if native.nucleus >= 0 {
             apply(word, native);
         } else {
@@ -281,7 +281,7 @@ fn analyze(frontend: &Frontend, word: &mut Word, first: bool, at_head: bool) {
         }
     }
     if word.stress.is_none() {
-        let rules = StressRules::new(word, at_head, user_verbs);
+        let rules = StressRules::new(word, at_head, user_verbs).with_present_cue(present_cue);
         let mut r = rules.strong();
         if r.nucleus < 0 {
             r = rules.weak();
@@ -433,7 +433,7 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>]) {
         let mut rising = false;
         if is(&[
             "satu", "radu", "daru", "vlasti", "bolu", "boli", "strani", "vijesti", "čari", "glasu", "repu", "zvuku",
-            "stanu", "stvari", "padu", "danu", "viru", "vragu", "mraku", "zraku",
+            "stanu", "stvari", "padu", "danu", "viru", "vragu", "mraku", "zraku", "gradu", "miru",
         ]) {
             // "na boli", "na vijesti", "u vijesti" are the accusative
             // (žaliti se na bȏli, reagirati na vijȇsti, ući u vijȇsti)
@@ -748,10 +748,16 @@ pub(super) fn process(frontend: &Frontend, text: &[char], punct: Punctuation, le
         "prvo", "nemoj",
     ];
     let mut opens_clause = true;
+    let mut previous: Vec<char> = Vec::new();
     for (i, word) in words.iter_mut().enumerate() {
         let at_head = opens_clause;
         opens_clause &= is_one_of(&word.w, OPENERS);
-        analyze(frontend, word, i == 0, at_head);
+        // da zàvrši, ali ne zàvrši: the third person, not the command,
+        // though the clause has not yet left its head ("Ne izgubi" alone
+        // stays the command); see StressRules::present_cue
+        let present_cue = is_one_of(&previous, &["da"]) || (is_one_of(&previous, &["ne"]) && i > 1);
+        analyze(frontend, word, i == 0, at_head, present_cue);
+        previous.clone_from(&word.w);
     }
     let count = words.len();
     let spelling: Vec<Vec<char>> = words.iter().map(|word| word.w.clone()).collect();

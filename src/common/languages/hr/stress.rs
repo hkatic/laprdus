@@ -38,6 +38,10 @@ const fn index(k: usize) -> i32 {
 pub struct StressRules<'a> {
     w: &'a [char],
     opens_clause: bool,
+    /// After "da", or after a "ne" that does not open the clause: the -i of a
+    /// verb whose Croatian present shifts is the third person (da zàvrši,
+    /// ali ne zàvrši), not the command.
+    present_cue: bool,
     user_verbs: Option<&'a [VerbRoot]>,
     capitalized: bool,
     /// The letter of each syllable's nucleus.
@@ -53,10 +57,17 @@ impl<'a> StressRules<'a> {
         Self {
             w: &word.w,
             opens_clause,
+            present_cue: false,
             user_verbs,
             capitalized: word.capitalized && !word.all_caps,
             letters: word.nucleus_letters(),
         }
+    }
+
+    /// See `present_cue`.
+    pub fn with_present_cue(mut self, present_cue: bool) -> Self {
+        self.present_cue = present_cue;
+        self
     }
 
     /// Verbs keep the accent of the infinitive on their root in the other
@@ -1074,9 +1085,15 @@ impl<'a> StressRules<'a> {
                 } else if is(&["i"]) {
                     // "Potvrdi", "Uredi", "Otvori" at the head of a clause
                     // are commands; elsewhere (u potvrdi, uredi su...) the
-                    // noun has priority.
+                    // noun has priority. A verb whose Croatian present
+                    // shifts (`!`) has its third person apart from the
+                    // command: Rat zàvrši, da zàvrši, but Zavŕši! at the
+                    // head (HJP; a Croatian tester, 2026-12-10, ISSUES.md
+                    // I-43)
                     if !root.noun_twin || self.opens_clause {
-                        form = Some(Plain);
+                        let present =
+                            root.shifts_everywhere && !root.noun_twin && (!self.opens_clause || self.present_cue);
+                        form = Some(if present { Present } else { Plain });
                     }
                 } else if is(&["im", "iš"]) || (is(&["e"]) && !root.noun_twin) {
                     form = Some(Present);

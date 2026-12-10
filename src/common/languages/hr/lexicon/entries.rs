@@ -868,8 +868,9 @@ pub(super) static ENTRIES: &[&str] = &[
     // and shortens the accent, V singular has initial short falling.
     "vatrog/a:s|ac|ca|cu|cem|ci|ce|cima",
     "vatr/ogasaca", "v^atrogašče",
-    "mušk/a:r|ac|ca|cu|cem|ci|ce|cima",
-    "m/uškaraca", "m^uškarče",
+    // G plural muškáraca, long on ka like the other cases: a Croatian
+    // tester, 2026-12-10 (ISSUES.md I-43); HJP mùškārācā
+    "mušk/a:r|ac|ca|cu|cem|ci|ce|cima|aca", "m^uškarče",
     "polic/a:j|ac|ca|cu|cem|ci|ce|cima",
     "pol/icajaca", "p^olicajče",
     // HJP explicitly lists all six negative presents with long rising i.
@@ -1202,7 +1203,8 @@ pub(super) static ENTRIES: &[&str] = &[
     "medijat/e:k|a|e|i|u|o|om|ama", "medijat/e:ci",
     "r^o:tor||a|u|e|om|i|ima",
     "akt/i:vnost||i|ima", "akt/i:vnošću",
-    "el/ement||a|u|e|om|i|ima", "el/emenata",
+    // HJP elèment; a Croatian tester, 2026-12-10 (ISSUES.md I-43): èlement
+    "/element||a|u|e|om|i|ima", "/elemenata",
     // Prefer ŠR snȉmka (HJP snȋmka); G pl snȉmākā / snȋmkā / snȉmkī.
     // The homographic snȋmkā is selected by the existing case-cue pass.
     "sn^imk|a|e|i|u|o|om|ama", "sn^imci", "sn^imaka",
@@ -1524,4 +1526,188 @@ pub(super) static ENTRIES: &[&str] = &[
     // zȇc and zȅčevi are above; the tester: zečev too on the first
     // syllable, and the possessive adjective zȅčev (not in HJP) like it
     "z^ečev||o|u|om|og|oga|oj|ome|omu|ih|im",
+
+    // A Croatian tester's second list, 2026-12-10 (ISSUES.md I-43): copied
+    // texts with the wrongly stressed words marked, and a list. The tester
+    // gives the syllable, and where it must be long; HJP (checked
+    // 2026-12-10) the tone, and the length under a single mark. Where the
+    // tester departs from HJP a comment says so (docs/formant.md, "Stress").
+    // Every form of each word; a spelling that is also a commoner word of
+    // another kind is left out, and named.
+    //
+    // A long first syllable. HJP drúžēnje, státus, vjȇrnīk, vjȇrnica,
+    // šútjeti and šútīm, šútnja
+    "dr/u:ženj|e|a|u|em|ima",
+    "st/a:tus||a|u|om|i|e|ima",
+    "vj^e:rni|k|ka|ku|kom|ke|ci|cima|če",
+    "vj^e:rnic|a|e|i|u|o|om|ama",
+    "š/u:t|jeti|im|iš|i|imo|ite|e|io|jela|jelo|jeli|jele|eći",
+    "š/u:tnj|a|e|i|u|o|om|ama",
+    // HJP nȃprava; napravi and naprave are napraviti
+    "n^a:prav|a|u|om|ama",
+    // HJP zȃmjena (zamjenik is in its own entry above)
+    "z^a:mjen|a|e|i|u|o|om|ama",
+    // HJP strȁnka; the tester: long. stranci are the foreigners
+    "str^a:nk|a|e|u|om|ama", "str^a:naka",
+    "vl^a:sništv|o|a|u|om|ima",
+    "s/a:vjest||i|ima", "s/a:vješću",
+    // HJP právo, the noun
+    "pr/a:v|o|a|u|om|ima",
+    "z^a:stav|a|e|i|u|o|om|ama",
+    // HJP smétati, prez. smȇtām
+    "sm/e:t|ati|ao|ala|alo|ali|ale|anje|ajući",
+    "sm^e:t|am|aš|a|amo|ate|aju",
+    // HJP jȃk, odr. jȃkī; jako, the adverb, is left as it was
+    "j^a:k||a|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "n/a:pad||a|u|om|i|e|ima",
+    // HJP prȃvda, prȃvdati (se), prȃvdām
+    "pr^a:vd*",
+    // HJP spȏl, N mn spólovi
+    "sp^o:l||a|u|om", "sp/o:lov|i|a|e|ima",
+    "b/u:đenj|e|a|u|em|ima",
+    "m/r:žnj|a|e|i|u|o|om|ama",
+    // HJP mȋr; u míru by the locative rule (clause.rs)
+    "m^i:r||a|u|om",
+    "n/a:lik",
+    // HJP hrábar, odr. hrȃbrī, hrȃbro
+    "hr/a:bar", "hr^a:br|i|a|o|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "j/u:h|a|e|i|u|o|om|ama", "j/u:si",
+    // HJP pȗst; pusti and puste are pustiti
+    "p^u:st||a|o|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    // HJP révan, odr. rȇvnī
+    "r/e:van", "r^e:vn|o|a|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    // drȃg: the forms the entries above lack
+    "dr^a:g|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "d^a:van", "d^a:vn|i|a|o|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "n/a:rod||a|u|om|e|i|ima",
+    "l/o:pov||a|u|om|e|i|ima|če",
+    // HJP krȋž, G kríža, N mn kríževi; krížati, prez. krȋžām
+    "kr^i:ž", "kr/i:ž|a|u|em|evi|eva|eve|evima",
+    "kr/i:ža|ti|o|la|lo|li|le|nje|nja|nju|njem|jući",
+    "kr^i:ž|am|aš|amo|ate|aju",
+    // HJP rúka, D L rúci
+    "r/u:ci",
+    // HJP čȋn, N mn čȉnovi
+    "č^i:n||a|u|om", "č^inov|i|a|e|ima",
+    "k^r:vn|i|a|o|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    // HJP glȅžanj; the tester: long
+    "gl^e:žanj", "gl^e:žnj|a|u|em|evi|eva|eve|evima",
+    // HJP pláćati, gl. im. pláćānje
+    "pl/a:ćanj|e|a|u|em|ima",
+    "št/e:dnj|a|e|i|u|o|om|ama",
+    // HJP cȋlj, N mn cȉljevi
+    "c^i:lj||a|u|em", "c^iljev|i|a|e|ima",
+    "r/a:zvoj||a|u|em|i|e|ima",
+    // HJP rázlika (razlikovati and razlikuje are their own)
+    "r/a:zlik|a|e|u|om|ama", "r/a:zlici",
+    "rj^e:čni|k|ka|ku|kom|ke|ci|cima|če",
+    "pr/i:rod|an|na|no|ni|ne|nu|nog|noga|nom|nome|nomu|noj|nih|nim|nima",
+    "f/a:z|a|e|i|u|om|ama",
+    // HJP kȏd, N mn kódovi; kod alone is the preposition
+    "k^o:d|a|u|om", "k/o:dov|i|a|e|ima",
+    // HJP grȃd; u grádu by the locative rule
+    "gr^a:d|a|u|om",
+    //
+    // The stress later in the word. HJP opásnōst, svjetonázor, prímjerak
+    // (G prímjērka), pojedínac (N mn pojedínci) beside pojedìnačan
+    "op/a:snost*", "op/a:snošću",
+    // HJP krìtērij; the tester: kritérij, in every case
+    "krit/e:rij*",
+    "svjeton/a:zor*",
+    "pr/i:mjer|ak|ka|ku|kom|ci|ke|cima|aka",
+    "pojed/i:n|ac|ca|cu|cem|ci|ce|cima",
+    "pojed/inačan", "pojed/inačn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "kom/unjar|a|e|i|u|o|om|ama",
+    // HJP ȕstāštvo; the tester: ustàštvo
+    "ust/aštv|o|a|u|om",
+    // HJP vjerodòstōjan, vjerodostójnōst; the tester: vjerodòstojnost
+    "vjerod/ostojan",
+    "vjerod/ostojn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima|ost|osti|ošću|ostima",
+    "sirom/a:štv|o|a|u|om",
+    // HJP raspolágati, gl. im. raspolágānje
+    "raspol/a:ganj|e|a|u|em|ima",
+    "simb/olik|a|e|u|om|ama", "simb/olici",
+    // HJP rekvìzīt, G rekvizíta; the tester: rekvizít, as the other cases
+    "rekviz/i:t||a|u|om|i|e|ima",
+    // HJP prepoznávati, prez. prepòznajēm
+    "prep/oznaj|em|eš|e|emo|ete|u|ući",
+    // HJP jùnāk, G junáka, N mn junáci; junáštvo
+    "j/unak", "jun/a:k|a|u|om|e", "jun/a:c|i|ima",
+    "jun/a:štv|o|a|u|om",
+    // HJP nostàlgičār, jugonostàlgičār
+    "nost/algičar||a|u|em|i|e|ima|ka|ke|ki|ku|kom|kama",
+    "jugonost/algičar||a|u|em|i|e|ima|ka|ke|ki|ku|kom|kama",
+    "etik/e:t|a|e|i|u|om|ama",
+    "reč/enic|a|e|i|u|o|om|ama",
+    "ev/anđelj|e|a|u|em|ima",
+    // HJP rùkāv, G rukáva (the stem r/u:k* above would take rukav)
+    "r/ukav", "ruk/a:v|a|u|om|i|e|ima",
+    "dobr/ot|a|e|i|u|o|om|ama",
+    // komentarisati, which HJP lacks, like komentírati
+    "koment/ariš|em|eš|e|emo|ete|u|ući", "koment/arisa|ti|o|la|lo|li|le|nje",
+    // HJP kavàna, G mn kavánā
+    "kav/an|a|e|i|u|o|om|ama",
+    // HJP ȕdobnōst; the tester: udóbnost
+    "ud/o:bnost*", "ud/o:bnošću",
+    "pjev/ačic|a|e|i|u|o|om|ama",
+    "pol/itičar||a|u|em|i|e|ima|ka|ke|ki|ku|kom|kama",
+    // HJP mjènjāčnica; the tester: mjenjàčnica
+    "mjenj/ačnic|a|e|i|u|om|ama",
+    // HJP varìjanta; the tester: varijànta
+    "varij/ant|a|e|i|u|om|ama", "varij/anata",
+    "in/ačic|a|e|i|u|om|ama",
+    // HJP nedostátak, N mn nedostáci, G mn nedòstātākā; the tester:
+    // nedostátaka
+    "nedost/a:t|ak|ka|ku|kom|ke|aka", "nedost/a:c|i|ima",
+    // HJP karàkter (karakterističan and the others are their own)
+    "kar/akter||a|u|om|i|e|ima",
+    // HJP potròšnja; the tester: long
+    "potr/o:šnj|a|e|i|u|om|ama",
+    // HJP fònēm, G fonéma; slògān, G slogána
+    "f/onem", "fon/e:m|a|u|om|i|e|ima",
+    "sl/ogan", "slog/a:n|a|u|om|i|e|ima",
+    // HJP preùzimati, gl. im. preùzimānje; nestabílnōst; božànskī;
+    // samopròglāšen; anksióznōst
+    "pre/uzimanj|e|a|u|em|ima",
+    "nestab/i:lnost*", "nestab/i:lnošću",
+    "bož/ansk|i|a|o|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "samopr/oglašen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "anksi/o:znost*", "anksi/o:znošću",
+    //
+    // A short first syllable. HJP ȁnksiōzan, V gȍspodo, vjȅrojātno,
+    // nàtjecānje, tràgēdija, bȅzgraničan, pȍdržān (podŕžati), pȁrametar,
+    // cèntimetar: the entries of the list of common words above had
+    // gospòdo, vjeròjatno, centìmetar
+    "^anksioz|an|na|no|ni|ne|nu|nog|noga|nom|nome|nomu|noj|nih|nim|nima",
+    "g^ospodo",
+    "vj^erojat|an|na|no|ni|ne|nu|nog|noga|nom|nome|nomu|noj|nih|nim|nima",
+    "n/atjecanj|e|a|u|em|ima",
+    "tr/agedij*",
+    "b^ezgranič|an|na|no|ni|ne|nu|nog|noga|nom|nome|nomu|noj|nih|nim|nima",
+    "p^održan||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "p^aramet|ar|ra|ru|rom|ri|re|rima|ara",
+    "c/entimet|ar|ra|ru|rom|ri|re|rima|ara",
+    // HJP pročìtati, pročìtām, imp. pročìtāj; the tester: pròčitajte, so
+    // the imperative alone (the present as HJP has it)
+    "pr/očitaj||te|mo",
+    // HJP nijèdan; the tester: nìjedan (ISSUES.md I-44)
+    "n/ijed|an|na|no|nog|noga|nom|nome|nomu|noj|ni|ne|nih|nim|nima|anput",
+    // HJP pokušávati, prez. pokùšāvām: the -av- present's rule gave
+    // pokušávām
+    "pok/ušav|am|aš|a|amo|ate|aju",
+    // HJP zamíšljati, prez. zàmīšljām
+    "zam/i:šlja|ti|o|la|lo|li|le|nje|nja|nju|njem",
+    "z/amišlj|am|aš|a|amo|ate|aju",
+    // HJP nàvirati, prez. nàvirēm
+    "n/avir|ati|ao|ala|alo|ali|ale|em|eš|e|emo|ete|u|anje",
+    // HJP kȁmenovati, prez. kȁmenujēm; the tester's kamenjuju beside it
+    "k^amenov|ati|ao|ala|alo|ali|ale|anje|anja", "k^amenuj|em|eš|e|emo|ete|u|ući",
+    "k^amenj|uju|ujem|uješ|uje|ujemo|ujete|evati|evao|evala|evali",
+    // HJP prikòvati, prez. prìkujēm, prid. trp. prȉkovān; the tester:
+    // prìkovale
+    "pr/ikov|ao|ala|alo|ali|ale", "pr/ikuj|em|eš|e|emo|ete|u",
+    "pr^ikovan||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    // The tester: Severína (tables/persons.txt), so her possessive
+    // Severínin
+    "sever/i:nin||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
 ];

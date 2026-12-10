@@ -1134,7 +1134,9 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("potvrđeno", "potvŕđeno"),
         ("objavi", "objávi"),
         ("prijavi", "prijávi"),
-        ("pročitaj", "pročìtaj"),
+        // A Croatian tester, 2026-12-10 (ISSUES.md I-43): pròčitajte, so
+        // the imperative; HJP pročìtāj
+        ("pročitaj", "pròčitaj"),
         ("pročitao", "pročìtao"),
         ("pokreni", "pokréni"),
         ("pokrenuo", "pokrénuo"),
@@ -2440,9 +2442,11 @@ fn battery_and_reading_list_accents_follow_the_croatian_dictionaries() {
         ("pročitamo", "pročìtamo"),
         ("pročitate", "pročìtate"),
         ("pročitaju", "pročìtaju"),
-        ("pročitaj", "pročìtaj"),
-        ("pročitajmo", "pročìtajmo"),
-        ("pročitajte", "pročìtajte"),
+        // The imperative after a Croatian tester, 2026-12-10 (ISSUES.md
+        // I-43): pròčitajte; the present as the dictionaries have it
+        ("pročitaj", "pròčitaj"),
+        ("pročitajmo", "pròčitajmo"),
+        ("pročitajte", "pròčitajte"),
         ("pročitao", "pročìtao"),
         ("pročitala", "pročìtala"),
         ("pročitali", "pročìtali"),

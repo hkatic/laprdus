@@ -24,6 +24,9 @@ pub(crate) static IJE_VERBS: &[&str] = &[
     // The restricted prefix preserves the treatment of naslijediti etc.
     // https://hjp.znanje.hr/index.php?show=search_by_id&id=dl5lWRA%3D
     "slijed:i!:pro",
+    // HJP namijéniti, prez. nàmijēnīm, prid. trp. nàmijēnjen; a Croatian
+    // tester, 2026-12-10 (ISSUES.md I-43): nàmijenjene
+    "mijen:i!:na",
     "dijel:i", "mijen:i", "lijep:i", "cijen:i", "bijed:i", "slijed:i",
     "vrijed:i", "zlijed:i", "trijeb:i", "riješ:i", "liječ:i", "slijep:i",
     "bijel:i", "cijel:i", "mijet:i", "svijetl:i", "rijed:i", "prijet:i",
@@ -100,7 +103,7 @@ pub(crate) static VERBS: &[&str] = &[
     "dog/a:đ=a<!",
     // ŠR/HJP nàmignuti, nàmignēm, nàmigni, nàmignuo.
     "n/amig=u",
-    "ur'e:d=i<pn", "odr'e:d=i<pn", "nar'e:d=i<p", "sr'e:d=i", "preur'e:d=i<p",
+    "ur'e:d=i<pn", "odr'e:d=i<pn!", "nar'e:d=i<p", "sr'e:d=i", "preur'e:d=i<p",
     "uklj'u:č=i<p!", "isklj'u:č=i<p!", "zaklj'u:č=i<p!", "priklj'u:č=i<p!",
     "odl'u:č=i<p", "na'uč=i<p", "pro'uč=i<p", "po'uč=i<p", "ur'u:č=i<p",
     "nar'u:č=i<p", "por'u:č=i<p", "prepor'u:č=i<p", "ispor'u:č=i<p",
@@ -109,7 +112,7 @@ pub(crate) static VERBS: &[&str] = &[
     "spr'e:m=i", "pripr'e:m=i<pn", "opr'e:m=i<pn", "otv'or=i<pn",
     "zatv'or=i<pn", "pretv'or=i<p", "ostv'a:r=i<p", "ukl'on=i<p",
     "pokl'on=i<pn", "pon'ov=i<p", "obn'ov=i<pn", "odgov'o:r=i<pn",
-    "dogov'or=i<pn", "izgov'or=i<pn", "progov'or=i<", "gov'or=i<n",
+    "dogov'or=i<pn", "izgov'or=i<pn!", "progov'or=i<", "gov'or=i<n!",
     "dozv'ol=i<pn", "omog'u:ć=i<p", "onemog'u:ć=i<p", "za'ustav=in",
     "usp'ostav=in", "zab'orav=in", "obj'a:v=i<pn", "prij'a:v=i<pn",
     "odj'a:v=i<pn", "naj'a:v=i<pn", "izj'a:v=i<pn", "j'a:v=i", "poj'a:v=i<n",
@@ -126,7 +129,7 @@ pub(crate) static VERBS: &[&str] = &[
     "s/astav=in",
     "zabr'a:n=i<pn", "obr'a:n=i<pn", "br'a:n=i", "od'obr=i<p", "izb'a:c=i<p",
     "ub'a:c=i<p", "preb'a:c=i<p", "odb'a:c=i<p", "nab'a:c=i<p", "zab'a:c=i<p",
-    "b'a:c=i", "izv'r:š=i<p", "zav'r:š=i<p", "dov'r:š=i<p", "izr'a:d=i<pn",
+    "b'a:c=i", "izv'r:š=i<p", "zav'r:š=i<p!", "dov'r:š=i<p", "izr'a:d=i<pn",
     "obr'a:d=i<pn", "ur'a:d=i<p", "zar'a:d=i<pn", "odr'a:d=i<p",
     "prer'a:d=i<pn", "nagr'a:d=i<pn", "ugr'a:d=i<p", "izgr'a:d=i<p",
     "sagr'a:d=i<p", "gr'a:d=i", "pohr'a:n=i<pn", "sahr'a:n=i<pn", "hr'a:n=i",
@@ -150,17 +153,17 @@ pub(crate) static VERBS: &[&str] = &[
     "pov'e:z=tp", "pov'e:ž=e<", "zav'e:z=tp", "zav'e:ž=e<", "priv'e:z=tp",
     "priv'e:ž=e<", "odv'e:z=tp", "odv'e:ž=e<", "sv'e:z=t", "sv'e:ž=e",
     "obv'e:z=tp", "obv'e:ž=e<", "pokr'e:=u<p", "okr'e:=u<p", "zakr'e:=u<p",
-    "skr'e:=u", "preokr'e:=u<p", "pom'ak=u<p", "odm'ak=u<p", "prim'ak=u<p",
+    "skr'e:=u", "preokr'e:=u<p", "pom'ak=u<p!", "odm'ak=u<p", "prim'ak=u<p",
     "razm'ak=u<p!", "dod'i:r=u<p", "dot'ak=u<p", "spom'e:=u<p", "napom'e:=u<pn",
     "iz'ostav=i", "up'u:t=i<pn", "stv'a:r=a", "otv'a:r=a<", "zatv'a:r=a<",
-    "pretv'a:r=a<", "odgov'a:r=a<", "razgov'a:r=a<", "dogov'a:r=a<",
+    "pretv'a:r=a<", "odgov'a:r=a<", "razgov'a:r=a<!", "dogov'a:r=a<",
     "izgov'a:r=a<", "pon'a:vlj=a<", "obn'a:vlj=a<", "pripr'e:m=a<n",
     "spr'e:m=a", "opr'e:m=a<n", "premj'e:št=a<", "namj'e:št=a<", "pre'usmjer=i",
     "z'a:mjer=i", "iskor'ist=i<p", "sl'u:ž=i", "posl'u:ž=i<p", "zasl'u:ž=i<p",
     "zam'ol=i<p", "don'os=i<n", "odn'os=i<n", "pren'os=i<", "un'os=i<n",
     "izn'os=i<n", "podn'os=i<", "uv'od=i<n", "izv'od=i<n", "prev'od=i<",
     "prov'od=i<n", "dov'od=i<n", "nav'od=i<n", "h'o:d=a", "pron'alaz=i",
-    "sn'i:m=i", "sn'i:m=a", "presn'i:m=i<p", "izg'ub=i<p", "prob'u:d=i<p",
+    "sn'i:m=i", "sn'i:m=a", "presn'i:m=i<p", "izg'ub=i<p!", "prob'u:d=i<p",
     "razl'ož=i<p", "ul'ož=i<p", "pol'ož=i<p", "predl'ož=i<p", "izl'ož=i<p",
     "zal'ož=i<p", "odl'ož=i<p", "pril'ož=i<p", "nal'ož=i<p", "upoz'or=i<p",
     "pom'i:r=i<p", "sm'i:r=i", "um'i:r=i<p", "pož'u:r=i<", "prov'a:l=i<pn",
@@ -292,4 +295,19 @@ pub(crate) static VERBS: &[&str] = &[
     // https://rjecnik.hr/search/?q=nastradati&strict=yes
     // https://rjecnik.hr/search/?q=prostirati&strict=yes
     "nastr/a:d=a<!", "pr/ostir=te",
+    // A Croatian tester's second list, 2026-12-10 (ISSUES.md I-43), with
+    // HJP. The verbs above that now carry ! are of it too: zàvršīm and
+    // zàvršen, ìzgubīm and ìzgubljen, izgòvoren, gòvorīm, òdrēdīm and
+    // òdređen, pòmaknēm, razgòvārām. HJP iznenáditi, iznènādīm, iznènāđen;
+    // razočárati, razòčārām, razòčārān; frustrírati, frùstrīrām, frùstrīrān
+    "iznen'a:d=i<p!", "razoč'a:r=a<p!", "frustr'i:r=a<p!",
+    // HJP òbaviti, pòginuti, pòdsjetiti, nàkupiti, supròtstaviti in every
+    // form; nàtjerati and ràspravljati, which the tester wants long
+    "/obav=i", "p/ogi=u", "p/odsjet=i", "n/akup=i", "supr/otstav=i",
+    "n/a:tjer=a", "r/a:spravlj=a",
+    // HJP zagovárati (zagòvārām), ogovárati (ogòvārām), protíviti se
+    // (pròtīvīm), zavíriti (zàvīrīm), usúditi se (ùsūdīm): the tester has
+    // zagovárām, protívīm, zavírite, usúdila, the Croatian present keeping
+    // the infinitive's accent
+    "zagov'a:r=a<", "ogov'a:r=a<", "prot'i:v=i<", "zav'i:r=i<", "us'u:d=i<",
 ];

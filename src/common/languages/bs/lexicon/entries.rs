@@ -931,4 +931,9 @@ pub(super) static ENTRIES: &[&str] = &[
     // The eleventh list: zànāt, zànātskī, pȋsāmā, dètālj, dètāljan, dȅtāljno
     "z/ana:t", "z/ana:tsk*", "p^i:sa:ma:", "d/eta:lj", "d/eta:ljan",
     "d/eta:ljn|a|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "d^eta:ljno",
+
+    // nijedan, three syllables since the jat rule leaves ni- before jedan
+    // alone (ISSUES.md I-44): nijèdan, Wiktionary's Serbo-Croatian entry
+    // (нијѐдан), as HJP has it
+    "nij/ed|an|na|no|nog|noga|nom|nome|nomu|noj|ni|ne|nih|nim|nima|anput",
 ];
