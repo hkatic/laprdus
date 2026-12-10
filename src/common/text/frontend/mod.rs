@@ -145,6 +145,12 @@ pub trait LanguageWords {
     fn spelling_letter(&self, _c: char) -> Option<Vec<char>> {
         None
     }
+    /// A word that in capitals is an abbreviation spelled by its letters,
+    /// though it could be read (Croatian HRT, hrt). No language but
+    /// Croatian has one.
+    fn is_acronym(&self, _w: &[char]) -> bool {
+        false
+    }
 }
 
 /// No real word is this long; splitting keeps one runaway token from
