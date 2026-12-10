@@ -23,11 +23,11 @@ In order:
 4. [x] The fourteen technical words in the bundled dictionary (I-46): 4c574cb
 5. [x] Slovenian app names (I-47): cb169ee
 6. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-10.txt`): 25f0151
-7. [ ] The full check, an independent review, the merges, build 60 on the devices, the push
+7. [x] The full check, an independent review, the merges, build 60 on the devices, the push
    - [x] An independent review of the round: five findings, all fixed in 930b0dd (second commands after i, samo, molim vas read as the present; nijednu; the twins of napad, pravo, tragedija, svjetonazor; Windows, the possessives of Google and YouTube; this file's commits). Found with it: the dictionary's Vindous had made Slovenian Windows meni the verb
    - [x] The golden corpus, old against new: every difference is a word of the round (Croatian: the list, HRT, nijedan; Serbian and Bosnian: the dictionary's boost and iPhone; Slovenian: the app names and the same two)
    - [x] The merges: `beta` into `dev` (28506b0; the two differ in the version files of 2.1.0 alone), `dev` into `lang-pl` (03a9bf4), `lang-en` (d9f5afe) and `lang-es-419` (39be4e4), those into `lang-wip` (fb88f13, b04c561, 0842dea). On `lang-pl`, `lang-en` and `lang-wip` the fourteen technical words carry `"languages"`: hr, sr, bs, sl like every bundled entry there (tested in Polish and English); `lang-es-419` has no such field, and every bundled entry is Spanish too there, as before. `lang-wip`'s change equals `dev`'s file by file but for the conflict resolutions and the two branch tests; every branch passes the workspace tests; `lang-wip` renders hr, sr, bs, sl as `beta` does (golden corpus, every set)
-   - [ ] Build 60 from `lang-wip` on the Mac, the iPhone and the S22; the push; CI
+   - [x] Build 60 from `lang-wip` (718661d) on the Mac (/Applications, the app and the extension at 60, the extension registered from there), the iPhone (2.1.0 build 60) and the S22 (versionCode 60; the non-UI instrumented classes pass); the six branches pushed; "Build and test" passed on `beta`, `dev` and `lang-wip` (runs 48533796126, 48533796203, 48534482102; on `beta` the Android job had first failed to download the Gradle plugin foojay-resolver-convention and passed when run again), "Linux packages" on `beta` and `dev` (48533796200, 48533796197)
 
 ## The feedback folder (2026-12-09)
 
