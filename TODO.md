@@ -24,7 +24,7 @@ In order:
 5. [x] Slovenian app names (I-47): cb169ee
 6. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-10.txt`): 25f0151
 7. [ ] The full check, an independent review, the merges, build 60 on the devices, the push
-   - [x] An independent review of the round: five findings, all fixed in this commit (second commands after i, samo, molim vas read as the present; nijednu; the twins of napad, pravo, tragedija, svjetonazor; Windows, the possessives of Google and YouTube; this file's commits). Found with it: the dictionary's Vindous had made Slovenian Windows meni the verb
+   - [x] An independent review of the round: five findings, all fixed in 930b0dd (second commands after i, samo, molim vas read as the present; nijednu; the twins of napad, pravo, tragedija, svjetonazor; Windows, the possessives of Google and YouTube; this file's commits). Found with it: the dictionary's Vindous had made Slovenian Windows meni the verb
    - [x] The golden corpus, old against new: every difference is a word of the round (Croatian: the list, HRT, nijedan; Serbian and Bosnian: the dictionary's boost and iPhone; Slovenian: the app names and the same two)
 
 ## The feedback folder (2026-12-09)
