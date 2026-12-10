@@ -231,6 +231,9 @@ pub fn needs_spelling(word: &Word, language: &dyn LanguageWords) -> bool {
     }
     let alphabet = language.alphabet();
     let w = &word.w[..];
+    if word.all_caps && w.len() > 1 && language.is_acronym(w) {
+        return true;
+    }
     let vowel = w.iter().any(|&c| alphabet.is_vowel(c) || c == 'y');
     if !vowel && !(alphabet.syllabic_r && has_inner_syllabic_r(w)) {
         return true;

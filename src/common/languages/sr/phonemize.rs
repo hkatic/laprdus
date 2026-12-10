@@ -70,6 +70,12 @@ fn is_ije_diphthong(w: &[char], i: usize) -> bool {
     if starts_with(w, "danijel") || starts_with(w, "gabrijel") {
         return false;
     }
+    // ni- before jedan (nijèdan, nijèdna, nijèdanput), no jat: the long ije
+    // had made it "njédan" (ISSUES.md I-44). The jat words in nij- (nijem,
+    // nijekati) do not go on with -ed
+    if starts_with(w, "nijed") {
+        return false;
+    }
     // Passive -bi-jen belongs to biti 'hit', not to the long reflex of
     // jat: obìjen/ubìjen and their inflections have separate i and e.
     // Restrict this to verbal prefixes; bijel/bijedan retain their jat.

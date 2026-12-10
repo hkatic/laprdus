@@ -436,3 +436,29 @@ fn a_syllabic_r_in_capitals_is_no_acronym() {
         }
     }
 }
+
+/// HRT in capitals is the Croatian radio-television, spelled ha-er-te; hrt
+/// and Hrt are the greyhound (the Croatian tester's answer of 2026-12-09,
+/// ISSUES.md I-45). Croatian only.
+#[test]
+fn hrt_in_capitals_is_spelled_in_croatian() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian, Language::Slovenian] {
+        let frontend = Frontend::new(language);
+        let read = |text: &str| {
+            let utt = frontend.process(&chars(text), Punctuation::Period, false);
+            utt.phones.iter().map(|p| (p.ph, p.stressed, p.is_long, p.word_start)).collect::<Vec<_>>()
+        };
+        assert_eq!(read("Hrt"), read("hrt"), "{language:?}");
+        if language == Language::Croatian {
+            // Three letter names, each a stressed word of its own
+            let letters = read("HRT");
+            let sounds: Vec<Ph> = letters.iter().map(|p| p.0).collect();
+            assert_eq!(sounds, [Ph::H, Ph::A, Ph::E, Ph::R, Ph::T, Ph::E], "{language:?}");
+            assert_eq!(letters.iter().filter(|p| p.1).count(), 3, "{language:?}");
+            assert_eq!(letters.iter().filter(|p| p.3).count(), 3, "{language:?}");
+            assert_eq!(read("Gledam HRT")[read("Gledam").len()..], letters[..], "{language:?}");
+        } else {
+            assert_eq!(read("HRT"), read("hrt"), "{language:?}");
+        }
+    }
+}

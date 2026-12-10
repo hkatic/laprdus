@@ -179,4 +179,11 @@ impl LanguageWords for Words {
     fn is_short_word(&self, w: &[char]) -> bool {
         is_short_vc_word(w)
     }
+
+    fn is_acronym(&self, w: &[char]) -> bool {
+        // HRT in capitals is the Croatian radio-television, hrt and Hrt the
+        // greyhound: the Croatian tester's answer of 2026-12-09 (ISSUES.md
+        // I-45), against the rule that the letters do not change the reading
+        is_one_of(w, &["hrt"])
+    }
 }

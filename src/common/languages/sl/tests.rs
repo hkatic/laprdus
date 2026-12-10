@@ -705,7 +705,8 @@ fn slovenian_listeners_report_of_november_2026() {
         &[
             // afna is the noun, also the name of @; the verb only next to se
             ("afna", "'a:fna"),
-            ("janez afna gmail", "j'a:nEs 'a:fna gma'il"),
+            // gmail as the bundled dictionary's Džimeil (I-47, 2026-12-10)
+            ("janez afna gmail", "j'a:nEs 'a:fna dž'i:mEil"),
             ("To se afna", "t'ó: sE afn'a:"),
             // lahko: the adjective with evidence for it, otherwise the modal
             ("Jesti moraš lahko hrano", "j'é:sti m'ó:raš l'a:hkO hr'a:nO"),
@@ -1824,5 +1825,106 @@ fn slovenian_names_in_any_letters_2026_12_09() {
             assert_eq!(phones(&frontend, &text), phones(&frontend, &written), "{text}");
             assert_eq!(phones(&frontend, &text), phones(&frontend, &text.to_uppercase()), "{text}");
         }
+    }
+}
+
+/// The Slovenian tester's report of 2026-12-10 (ISSUES.md I-47): the names
+/// of apps on the syllable English stresses, mostly the first ("`messenger,
+/// chat`gpt, `Instagram, `TikTok, `Facebook, `Whatsapp"), as the bundled
+/// dictionary spells them or as they are written, in every case and in any
+/// letters. The app Telegram only with a capital inside a clause: the
+/// telegram of SSKJ² is telegrám
+#[test]
+fn slovenian_app_names_on_the_first_syllable_2026_12_10() {
+    let frontend = slovenian();
+    check(
+        &frontend,
+        &[
+            // Named by the tester, in the dictionary's spelling
+            ("Mesindžer", "m'é:sindžEr"),
+            ("Pišem na Mesindžer", "p'i:šEm na m'é:sindžEr"),
+            ("Na Mesindžerju", "na m'é:sindžErju"),
+            ("Z Mesindžerjem", "z m'é:sindžErjEm"),
+            ("ČetDžipiti", "č'é:t dž'i:piti"),
+            ("Vprašaj ČetDžipiti", "upr'a:šaj č'é:t dž'i:piti"),
+            ("Instagram", "'i:nstagram"),
+            ("Na Instagramu", "na 'i:nstagramu"),
+            ("TikTok", "t'i:ktOk"),
+            ("Fejzbuk", "f'é:jzbuk"),
+            ("Watsap", "v'a:tsap"),
+            // Their case forms, in the dictionary's spelling and as written
+            // in English (SUK 1.1: na Facebooku, Microsofta, Facebookove)
+            ("Na Fejzbuku", "na f'é:jzbuku"),
+            ("Na Facebooku", "na f'é:jzbuku"),
+            ("Facebookove strani", "f'é:jzbukOvE stran'i:"),
+            ("Na TikToku", "na t'i:ktOku"),
+            ("Na Whatsappu", "na v'a:tsapu"),
+            ("Na WhatsAppu", "na v'a:tsapu"),
+            ("Na YouTubu", "na j'u:tjubu"),
+            ("Na Googlu", "na g'u:glu"),
+            ("Pri Microsoftu", "pri m'a:jkrOsOftu"),
+            ("Microsoftovih", "m'a:jkrOsOftOvih"),
+            ("V Gmailu", "u dž'i:mEilu"),
+            ("V Outlooku", "w 'a:utluku"),
+            ("Na Windowsu", "na v'i:ndOusu"),
+            ("Googlove storitve", "g'u:glOvE stOr'i:tvE"),
+            ("YouTubov kanal", "j'u:tjubOw kan'a:l"),
+            ("Na Netflixu", "na n'é:tfliksu"),
+            // The menu of Windows, also as the dictionary spells it
+            ("Windows meni", "v'i:ndOus mEn'i:"),
+            ("Kliknite na Vindous meni", "kl'i:knitE na v'i:ndOus mEn'i:"),
+            // The other names the dictionary rewrites
+            ("Džimeil", "dž'i:mEil"),
+            ("Majkrosoft", "m'a:jkrOsOft"),
+            ("Autluk", "'a:utluk"),
+            ("Lukaut", "l'u:kaut"),
+            ("Džeminai", "dž'é:minai"),
+            ("Vindous", "v'i:ndOus"),
+            ("V Vindousu", "u v'i:ndOusu"),
+            ("AjOEs", "ajO'Es"),
+            ("MekOEs", "m'é:k O'Es"),
+            // WinTalker as the maintainer asked for it
+            ("Vintoker", "vint'ó:kEr"),
+            ("Z Vintokerjem", "z vint'ó:kErjEm"),
+            // Common apps as they are written
+            ("Spotify", "sp'ó:tifi"),
+            ("Odprl sem Spotify", "Otp'ərw səm sp'ó:tifi"),
+            ("Na Spotifyju", "na sp'ó:tifiju"),
+            ("Firefox", "f'i:rEfOks"),
+            ("V Firefoxu", "u f'i:rEfOksu"),
+            ("Copilot", "c'ó:pilOt"),
+            ("Pinterest", "p'i:ntErEst"),
+            ("Uber", "'u:bEr"),
+            ("Z Uberjem", "z 'u:bErjEm"),
+            ("PowerPoint", "p'ó:vEr pO'i:nt"),
+            ("Netflix", "n'é:tfliks"),
+            ("Na Netflixu", "na n'é:tfliksu"),
+            ("Twitter", "tv'i:ttEr"),
+            ("Na Twitterju", "na tv'i:ttErju"),
+            ("Discord", "d'i:scOrt"),
+            ("Na Discordu", "na d'i:scOrdu"),
+            ("Dropbox", "dr'ObbOks"),
+            ("Na Dropboxu", "na dr'ObbOksu"),
+            ("Reddit", "r'é:ddit"),
+            ("Na Redditu", "na r'é:dditu"),
+            ("Viber", "v'i:bEr"),
+            ("Na Viberju", "na v'i:bErju"),
+            ("Glovo", "gl'ó:vO"),
+            ("Wolt", "v'ó:lt"),
+            ("Bolt", "b'Olt"),
+            // Telegram: the app with a capital inside a clause, else the
+            // telegram; the co-pilot kept
+            ("Pošlji na Telegram", "p'O:šlji na t'é:lEgram"),
+            ("Na Telegramu", "na t'é:lEgramu"),
+            ("Telegram je prišel", "tElEgr'a:m jE priš'əw"),
+            ("Poslal sem telegram", "pOsl'aw səm tElEgr'a:m"),
+            ("kopilot", "kOpil'ó:t"),
+        ],
+    );
+    // Small letters and capitals read as the name does
+    for name in ["Mesindžer", "Instagram", "Spotify", "Firefox", "Majkrosoft", "Vindous", "Pinterest"] {
+        let reading = phones(&frontend, name);
+        assert_eq!(phones(&frontend, &name.to_lowercase()), reading, "{name}");
+        assert_eq!(phones(&frontend, &name.to_uppercase()), reading, "{name}");
     }
 }

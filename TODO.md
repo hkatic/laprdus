@@ -6,6 +6,27 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## The feedback folder (2026-12-10)
+
+The maintainer's folder again, in Croatian. New: a Croatian tester's third list of accents, copied texts with about 110 marked words and a list of 32 (I-43, Croatian only); fourteen pronunciations of technical words for the bundled dictionary, for every language (I-46); the Croatian tester's answers of 2026-12-09 (zec is long enough; HRT in capitals is the broadcaster, I-45); the Slovenian tester's report that app names are stressed on the middle syllable (I-47). Found on the way: nijedan read "njedan" (I-44). The Slovenian questions of 2026-12-09 are not answered yet.
+
+Decisions (the maintainer's, 2026-12-10):
+- Slovenian app names: the named ones, every name the bundled dictionary rewrites, and about 20 other common app names, each with the stress of its English pronunciation; Slovenian only.
+- nijedan: the sounds fixed in Croatian, Serbian and Bosnian; Croatian takes the tester's stress, Serbian and Bosnian their dictionaries'.
+- As on 2026-12-09: everything on `beta`, then `beta` into `dev`, `dev` into `lang-pl`, `lang-en` and `lang-es-419`, and those into `lang-wip`; the Croatian list is Croatian only; build 60 from `lang-wip` on the Mac, the iPhone and the S22.
+
+In order:
+
+1. [x] Croatian: the tester's third list, every form of each word (I-43): 2f02db9
+2. [x] nijedan in Croatian, Serbian and Bosnian (I-44): 2f02db9
+3. [x] HRT in capitals spelled, in Croatian (I-45): d4011bd
+4. [x] The fourteen technical words in the bundled dictionary (I-46): 4c574cb
+5. [x] Slovenian app names (I-47): cb169ee
+6. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-10.txt`): 25f0151
+7. [ ] The full check, an independent review, the merges, build 60 on the devices, the push
+   - [x] An independent review of the round: five findings, all fixed in 930b0dd (second commands after i, samo, molim vas read as the present; nijednu; the twins of napad, pravo, tragedija, svjetonazor; Windows, the possessives of Google and YouTube; this file's commits). Found with it: the dictionary's Vindous had made Slovenian Windows meni the verb
+   - [x] The golden corpus, old against new: every difference is a word of the round (Croatian: the list, HRT, nijedan; Serbian and Bosnian: the dictionary's boost and iPhone; Slovenian: the app names and the same two)
+
 ## The feedback folder (2026-12-09)
 
 The maintainer's folder of testers' feedback and notes (outside the repository), in Croatian. New: a Croatian tester's accents (I-35), the maintainer's rule that letter case must not change the stress, in every language (I-36, I-41), and the Slovenian tester's report of 2026-12-09 (I-37 to I-40). The folder's general notes repeat I-4 to I-8, fixed on 2026-11-26.
@@ -544,10 +565,6 @@ The tests `tests/dsp_against_cpp.rs`, `tests/frontend_against_cpp.rs` and `tests
   - `ob 8:00 do 9:00` is read "ob osmih do devete". Should it be "ob osmih do devetih", like `ob 8:30–9:00`?
   - Should "nič pet" also go after od, pred, po and med? Today `od 8:05` is "od osme in pet minut" and `pred 10:05` "pred deseto in pet minut". The maintainer asked to change only *do* for now.
   - `od 8:05 do 16:00` is read "od osmih in pet minut do šestnajstih".
-- **For the Croatian tester** (asked on 2026-12-09, `Croatian Testers Feedback/pitanja_2026-12-09.txt`):
-  - zec is long since October 2026 (e 195 ms alone, 155 ms in "Vidim zeca"; a short zȅc 115 ms): long enough (I-35)?
-  - HRT is read as a word, like the dog *hrt*: should it be spelled, ha-er-te?
-
 - **For the Polish tester (their first report, 2026-12-02):** the maintainer answered the first questions on 2026-12-02: "for now, apply the rules from RHVoice; afterwards, we'll see". To listen to, where RHVoice and WSJP read otherwise and Laprdus follows RHVoice for now:
   - q as "ku" (quiz "kuuis", quad, tequila, sequel, Iraq "iraku"); quasi, quorum, aqua with "kf", as RHVoice's list has them.
   - statua "statuwa", stressed on "tu" (WSJP: [stAtua]).

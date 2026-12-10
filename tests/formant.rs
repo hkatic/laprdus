@@ -1364,7 +1364,9 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("potvrđeno", "potvŕđeno"),
         ("objavi", "objávi"),
         ("prijavi", "prijávi"),
-        ("pročitaj", "pročìtaj"),
+        // A Croatian tester, 2026-12-10 (ISSUES.md I-43): pròčitajte, so
+        // the imperative; HJP pročìtāj
+        ("pročitaj", "pròčitaj"),
         ("pročitao", "pročìtao"),
         ("pokreni", "pokréni"),
         ("pokrenuo", "pokrénuo"),
@@ -2670,9 +2672,11 @@ fn battery_and_reading_list_accents_follow_the_croatian_dictionaries() {
         ("pročitamo", "pročìtamo"),
         ("pročitate", "pročìtate"),
         ("pročitaju", "pročìtaju"),
-        ("pročitaj", "pročìtaj"),
-        ("pročitajmo", "pročìtajmo"),
-        ("pročitajte", "pročìtajte"),
+        // The imperative after a Croatian tester, 2026-12-10 (ISSUES.md
+        // I-43): pròčitajte; the present as the dictionaries have it
+        ("pročitaj", "pròčitaj"),
+        ("pročitajmo", "pròčitajmo"),
+        ("pročitajte", "pròčitajte"),
         ("pročitao", "pročìtao"),
         ("pročitala", "pročìtala"),
         ("pročitali", "pročìtali"),
@@ -3579,11 +3583,12 @@ fn polish_names_its_emoji_and_spells_its_marks() {
     // Punctuation spelled by its Polish names
     assert!(speaker.spell(".") == bare.say("kropka"));
     assert!(speaker.spell("?") == bare.say("pytajnik"));
-    // The bundled entries are not Polish: ZG is no Ze Ge
+    // The bundled entries are not Polish: ZG is no Ze Ge, iPhone no Ajfon
     let mut dictionary = Speaker::empty();
     assert!(dictionary.dictionary().load_file(&dictionary_or("LAPRDUS_DICTIONARY", "internal.json")));
     assert!(dictionary.set_language("pl"));
     assert!(dictionary.say("ZG") == bare.say("ZG"));
+    assert!(dictionary.say("iPhone") == bare.say("iPhone"));
 }
 
 #[test]
@@ -3764,6 +3769,104 @@ fn foreign_app_names_keep_their_pronunciation_and_stress_in_case_forms() {
             assert!(speaker.say(text) == bare.say(text), "{voice}: {text}");
         }
     }
+}
+
+/// The fourteen technical words of a Croatian tester's list of 2026-12-10
+/// (ISSUES.md I-46), for every language, whole words only and whatever the
+/// letters: each sounds like the tester's spelling, in small letters, as
+/// written and in capitals, next to punctuation, and a longer word that
+/// begins with one is left alone.
+#[test]
+fn technical_words_of_the_bundled_dictionary_in_every_language() {
+    let mut speaker = Speaker::empty();
+    assert!(speaker.dictionary().load_file(&dictionary_or("LAPRDUS_DICTIONARY", "internal.json")));
+    const CASES: &[(&str, &str)] = &[
+        ("iOS", "AjOEs"),
+        ("MacOS", "MekOEs"),
+        ("mac", "Mek"),
+        ("VoiceOver", "VoisOver"),
+        ("TestFlight", "TestFlait"),
+        ("iPhone", "Ajfon"),
+        ("iPad", "Ajped"),
+        ("iPadOS", "AjPedOEs"),
+        ("iPod", "Ajpod"),
+        ("boost", "buust"),
+        ("play", "plej"),
+        ("Windows", "Vindous"),
+        ("PC", "PiiSii"),
+        ("github", "GitHab"),
+    ];
+    let mut bare = Speaker::empty();
+    for language in ["hr", "sr", "bs", "sl"] {
+        speaker.set_voice("zvonko").expect("zvonko");
+        assert!(speaker.set_language(language), "{language}");
+        bare.set_voice("zvonko").expect("zvonko");
+        assert!(bare.set_language(language), "{language}");
+        let mut failures = Failures::new();
+        for &(word, replacement) in CASES {
+            let wanted = bare.say(replacement);
+            for text in [word.to_string(), word.to_lowercase(), word.to_uppercase()] {
+                let audio = speaker.say(&text);
+                failures.check(audio == wanted, || format!("{language}: {text} is not {replacement}"));
+            }
+            let wanted = bare.say(&format!("({replacement}) i {replacement}."));
+            let audio = speaker.say(&format!("({word}) i {word}."));
+            failures.check(audio == wanted, || format!("{language}: ({word}) i {word}."));
+        }
+        failures.finish();
+        for text in ["playlist", "macro", "boosted", "Windowsima", "PCja", "iPhonea"] {
+            assert!(speaker.say(text) == bare.say(text), "{language}: {text}");
+        }
+    }
+}
+
+/// The Slovenian tester's report of 2026-12-10 (ISSUES.md I-47): in
+/// Slovenian the names the bundled dictionary rewrites reach the lexicon's
+/// readings on the first syllable, Messenger and WinTalker with their
+/// Slovenian case endings too (the readings themselves are checked in
+/// `slovenian_app_names_on_the_first_syllable_2026_12_10`)
+#[test]
+fn slovenian_app_names_through_the_bundled_dictionary() {
+    let mut speaker = Speaker::empty();
+    assert!(speaker.dictionary().load_file(&dictionary_or("LAPRDUS_DICTIONARY", "internal.json")));
+    let mut bare = Speaker::empty();
+    for s in [&mut speaker, &mut bare] {
+        s.set_voice("zvonko").expect("zvonko");
+        assert!(s.set_language("sl"));
+    }
+    let mut failures = Failures::new();
+    for (written, rewritten) in [
+        ("Messenger", "Mesindžer"),
+        ("Pišem na Messenger.", "Pišem na Mesindžer."),
+        ("Messengerja", "Mesindžerja"),
+        ("Na Messengerju", "Na Mesindžerju"),
+        ("z Messengerjem", "z Mesindžerjem"),
+        ("Messengerji", "Mesindžerji"),
+        ("Messengerjev", "Mesindžerjev"),
+        ("v Messengerjih", "v Mesindžerjih"),
+        ("z Messengerjema", "z Mesindžerjema"),
+        ("Messengerje", "Mesindžerje"),
+        ("z WinTalkerjem", "z Vintokerjem"),
+        ("ChatGPT", "ČetDžipiti"),
+        ("Facebook", "Fejzbuk"),
+        ("Whatsapp", "Watsap"),
+        ("Microsoft", "Majkrosoft"),
+        ("Gmail", "Džimeil"),
+        ("Outlook", "Autluk"),
+        ("Lookout", "Lukaut"),
+        ("Gemini", "Džeminai"),
+        ("Windows", "Vindous"),
+        ("Na Windowsu", "Na Vindousu"),
+        ("Windows meni se odpre", "Vindous meni se odpre"),
+    ] {
+        failures.check(speaker.say(written) == bare.say(rewritten), || format!("{written} is not {rewritten}"));
+    }
+    failures.finish();
+    // Not a form: the rule does not take a word that only begins so
+    assert!(speaker.say("Messengerjevka") == bare.say("Messengerjevka"));
+    // The menu of Windows: the meni rule knows the dictionary's Vindous
+    // (the menu mení, not the verb méni)
+    assert!(speaker.say("Windows meni") == bare.say("Vindovs meni"));
 }
 
 #[test]
