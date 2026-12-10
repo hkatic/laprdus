@@ -1979,6 +1979,41 @@ fn ljubimci_and_narudzba_are_long_in_every_form() {
     }
 }
 
+/// The maintainer's word of 2026-12-10, evening (ISSUES.md I-49):
+/// pozórnost, the second syllable long, in every form, and nepozórnost;
+/// pozórnica as HJP and Školski rječnik have it. The adjective, Serbian
+/// and Bosnian as before.
+#[test]
+fn pozornost_is_long_on_the_second_syllable() {
+    let frontend = Frontend::new(Language::Croatian);
+    #[rustfmt::skip]
+    let cases: &[(&str, usize)] = &[
+        ("pozornost", 1), ("pozornosti", 1), ("pozornošću", 1), ("pozornostima", 1),
+        ("Pozornost", 1), ("POZORNOST", 1),
+        ("nepozornost", 2), ("nepozornosti", 2), ("nepozornošću", 2),
+        ("pozornica", 1), ("pozornice", 1), ("pozornici", 1), ("pozornicu", 1), ("pozornicom", 1),
+        ("pozornicama", 1),
+    ];
+    for &(text, stress) in cases {
+        let vowels = nuclei(&read(&frontend, text));
+        assert_eq!(stressed_count(&vowels), 1, "{text}");
+        assert!(vowels[stress].stressed, "{text}");
+        assert_eq!(vowels[stress].accent, R, "{text}");
+        assert!(vowels[stress].is_long, "{text}");
+    }
+    let vowels = nuclei(&read(&frontend, "Molim vašu pozornost"));
+    assert!(vowels[5].stressed && vowels[5].is_long && vowels[5].accent == R);
+    for adjective in ["pozoran", "pozorno", "pozorni"] {
+        assert!(nuclei(&read(&frontend, adjective))[0].stressed, "{adjective}");
+    }
+    // Serbian and Bosnian keep their readings: the word is Croatian
+    for language in [Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        let vowels = nuclei(&read(&frontend, "pozornost"));
+        assert!(vowels[0].stressed && !vowels[0].is_long, "{language:?}");
+    }
+}
+
 /// A word that is only a name is the name in any case (ISSUES.md I-36, the
 /// maintainer's rule of 2026-12-08: katić = Katić = KATIĆ); a name spelled
 /// like a common word is the name only with a capital inside a sentence.
