@@ -1736,4 +1736,15 @@ pub(super) static ENTRIES: &[&str] = &[
     // syllable, is narudžbènica in HJP
     "n/a:rudžb|a|e|i|u|o|om|ama", "n/a:rudžaba",
     "narudžb/enic|a|e|i|u|o|om|ama",
+
+    // The maintainer, 2026-12-10, evening (ISSUES.md I-49): pozórnost, the
+    // second syllable, a long o. HJP and Školski rječnik: pozórnōst, G
+    // pozórnosti, I pozórnošću / pozórnosti, the rising tone; nepozórnōst
+    // the same. pozornica, which the default had on the first syllable
+    // too, is pozórnica, G mn pozórnīcā in both (the stage; Školski's
+    // pòzōrnica, a woman of the rank pozornik, is rare). The adjective
+    // stays on the first syllable (HJP pózōran, Školski pòzōran)
+    "poz/o:rnost||i|ima", "poz/o:rnošću",
+    "nepoz/o:rnost||i|ima", "nepoz/o:rnošću",
+    "poz/o:rnic|a|e|i|u|o|om|ama",
 ];
