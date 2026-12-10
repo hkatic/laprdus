@@ -682,10 +682,13 @@ fn meni_reading(clause: &Clause, i: usize) -> Option<&'static str> {
     // NVDA meni) and the name of a menu after it, in small letters (meni start,
     // Meni orodja); not a word that can be the subject of what happens to me
     // (aplikacija meni ne dela, Meni pomoč ni potrebna)
-    // (the spellings are those after rewrite_foreign(): x = ks, w = v)
+    // (the spellings are those after rewrite_foreign(): x = ks, w = v; and
+    // vindous, which the bundled dictionary makes of Windows since ISSUES.md
+    // I-46)
     const MENU_KINDS: &[&str] =
-        &["kontekst", "contekst", "start", "nvda", "jaws", "vindovs", "podmeni", "popup", "sistemski"];
-    const MENU_NAMES_AFTER: &[&str] = &["start", "nvda", "jaws", "kontekst", "contekst", "vindovs", "orodja"];
+        &["kontekst", "contekst", "start", "nvda", "jaws", "vindovs", "vindous", "podmeni", "popup", "sistemski"];
+    const MENU_NAMES_AFTER: &[&str] =
+        &["start", "nvda", "jaws", "kontekst", "contekst", "vindovs", "vindous", "orodja"];
     // A verb that gives, brings, shows or tells to someone, after the
     // pronoun: Meni daj žogo, meni prinesi kavo, Meni podari ljubezen
     #[rustfmt::skip] // rows of words

@@ -502,7 +502,6 @@ S/a:lih||a|u|om
 +S/eliškar
 +S/e:njanin||a|u|om
 +S^e:rgij|e|a|u|em
-+S^everin||a|u|om
 +S/i:b|e|i|u|om
 +Sid/o:nij|a|e|i|u|om
 +S/i:m|a|e|i|u|om
@@ -679,6 +678,9 @@ B/a:r|e|i
 +Dr^agojević||a|u|em
 +Džen/an|a|e|i|u|om
 +Ljep/osav|a|e|i|u|om
++S/e:ve
++S^everin
++Sever/i:n|a|e|i|u|om
 +V^elimir|a|e|i|u|om
 =Vl/adimire
 +Vl/adimir|a|i|u|om

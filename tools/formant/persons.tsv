@@ -471,7 +471,10 @@ Sebastijan	m	hr,sr,bs	Sebàstijan	-	=Sebastijana	HJP
 Seliškar	p	hr,sr,bs	Sèliškar	-	-	HJP
 Senjanin	p	hr,sr,bs	Sénjanin	-	-	HJP
 Sergije	m	hr,sr,bs	Sȇrgije	-	-	HJP
-Severin	m	hr,sr,bs	Sȅverīn	-	-	HJP
+Severin	m	hr	Sȅverīn	-	-	HJP	Severina,Severinu,Severinom
+Severin	m	sr,bs	Sȅverīn	-	-	HJP
+Severina	ž	hr	Severína	-	-	Croatian tester 2026-12-10: long i; rising by the rule of an inner syllable
+Seve	ž	hr	Séve	-	-	Croatian tester 2026-12-10: long e; rising as Síbe (HJP)
 Sibe	m	hr,sr,bs	Síbe	Síbe	-	HJP
 Sidonija	ž	hr,sr,bs	Sidónija	-	-	HJP
 Sima	m	hr,sr,bs	Síma	-	-	Vuk

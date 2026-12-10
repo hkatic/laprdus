@@ -2013,6 +2013,98 @@ changelog and the tests' strings changes exactly the forms above. Test:
 `a_croatian_testers_accents_of_2026_12_08` in
 `src/common/languages/tests.rs`.
 
+**A Croatian tester's third list, 10 December 2026.**
+
+Texts copied from social media with about 110 wrongly stressed words
+marked, and a list of 32 more (`ISSUES.md` I-43), in the marks of 8
+December: a mark before the syllable that must be stressed, a double one
+where it must also be long, every case and tense of the word. HJP (looked
+up on 10 December 2026) gives the tone and, where the tester's mark is
+single, the length. It agrees with the tester on most words; where they
+part, the tester's description is the specification:
+
+| Word | HJP | The tester, and now |
+|------|-----|---------------------|
+| kriterij | *krìtērij* | *kritérij* in every case |
+| stranka, gležanj, potrošnja, natjerati, raspravljati | short | long: *strȃnka*, *glȇžanj*, *potróšnja*, *nátjerati*, *ráspravljati* |
+| nijedan | *nijèdan* | *nìjedan* in Croatian; Serbian and Bosnian keep *nijèdan* (HJP, Wiktionary's нијѐдан) |
+| element | *elèment* | *èlement* (exact forms; *elementaran* is not touched) |
+| varijanta, mjenjačnica | *varìjanta*, *mjènjāčnica* | *varijànta*, *mjenjàčnica* |
+| muškarac, G pl | *mùškārācā* | *muškáraca* |
+| udobnost, vjerodostojnost, ustaštvo | *ȕdobnōst*, *vjerodostójnōst*, *ȕstāštvo* | *udóbnōst*, *vjerodòstojnost*, *ustàštvo* |
+| pročitati, the imperative | *pročìtajte* | *pròčitajte*; the present stays *pročìtām*, as HJP has it (the tester marked only the imperative; a question for them) |
+| rekvizit | *rekvìzīt* | *rekvizít* |
+
+How: exact paradigms and stems in Croatian's own part of
+`hr/lexicon/entries.rs`; the verbs in `hr/lexicon/verbs.rs`, where `!`
+makes the dictionaries' backward shift of the present hold in Croatian
+too (govoriti *gòvorīm*, razgovarati, izgubiti, izgovoriti, odrediti,
+pomaknuti, završiti, iznenaditi, razočarati, frustrirati), first-syllable
+verbs (obaviti, poginuti, podsjetiti, nakupiti, suprotstaviti, natjerati,
+raspravljati) and *namijeniti* with *na-* only (*nàmijenjen*); the locative
+after a preposition for *gradu* and *miru* (*u grádu*, *u míru*; *grȃdu*,
+*mȋru* elsewhere); *Severína* and *Séve* in the Croatian table of names.
+The third person in *-i* of a verb whose Croatian present shifts is the
+present, except at the head of a clause, where it is the imperative; *da*
+and a *ne* that does not open the clause are a cue for the present: *Rat
+zàvrši*, *da zàvrši*, *ali ne zàvrši*, but *Zavŕši!* and *Ne izgúbi nadu*.
+A second command stays a command: after a conjunction in a clause that
+opened with a word shaped like a command (*Otvori postavke i isključi
+obavijesti*, *Pritisni tipku i uključi zvuk*), after *samo* or *slobodno*
+opening the clause and after *molim vas* (*Samo isključi zvuk*, *Molim vas
+proslijedi poruku*); *On samo ùključi*, *Ivan dođe i ùključi*, *Novi
+korisnik dođe i ùključi* stay the present (pronouns, determiners and the
+adjectives that most often open a sentence are no command; a name in *-i*
+is taken for one, *Toni dođe i uključi*, and the verb after it is read as
+before the round, like the command). The review of the round found that without these cues every
+such verb in mid-clause had become the present, among them the `!` verbs
+of earlier rounds (*uključiti*, *isključiti*, *podijeliti*, *proslijediti*,
+*rasporediti*), which interface text uses as commands; the golden corpus
+has no such sentence. `VerbCue` in `hr/stress.rs`, set by `process()` in
+`hr/clause.rs`. Kept as they
+were: the words of another kind spelled like a form of the list (the verb
+*napraviti*, *stranci*, the adverb *jako*, *pustiti*, *razlikovati*, *usud*,
+*zamjenik*, *karakterističan*, *elementaran*) and *pojedinaca*, which the
+tester left unmarked. Twins the new entries take too, named in the
+lexicon: *prava, pravo, pravu, pravom* of the adjective *prȃv* take the
+noun's *právo*, as the noun wins for every such twin (both long, the tone
+differs); *napada* is the noun's *nápada*, and the present *nàpadā* of
+*napádati* (HJP *nàpadām*) after an object clitic, right before it or
+before an adverb (*On me napada*, *On me stalno napada*; *Bojim se napada*
+is the noun). *tragedija* and *svjetonazor* are exact paradigms: as stems
+they had taken *tragedijski* and *svjetonazorski* but not *tragedijskog*
+and *svjetonazorskih* (a stem reaches three letters further). All 153
+marked words read as marked.
+
+*nijedan* (`ISSUES.md` I-44, found on the way) had been read with the long
+*ije* of a jat, "njédan", in every form and in the three languages: *ni-*
+before *jedan* is no jat (`is_ije_diphthong()` of `hr/`, `sr/` and
+`bs/phonemize.rs`; the jat words in *nij-*, *nijem*, *nijekati*, do not go
+on with *-ed*), *nijednu* included. *HRT* in capitals is the broadcaster, spelled *ha-er-te*
+(the tester's answer of 9 December; `ISSUES.md` I-45): a language may name
+words that in capitals are spelled though they could be read
+(`LanguageWords::is_acronym()`, asked first by `needs_spelling()` in
+`text/frontend/tokenizer.rs`; Croatian names *hrt*), an exception to the
+maintainer's rule that letter case does not change the reading, at the
+tester's word; *hrt* and *Hrt* stay the greyhound. The tester's fourteen
+technical words (`ISSUES.md` I-46: *iOS* AjOEs, *iPhone* Ajfon, *Windows*
+Vindous, *PC* PiiSii ...) are entries of the bundled dictionary for every
+language, whole words only. Measured on Zvonko, the doubled vowel of
+*buust* sounds as one: the first *u* about 100 ms, the second 5 dB softer
+for about 60 ms, with no dip between them.
+
+Checked old against new: the front end over every word of the golden
+corpus and of the word lists of the last rounds changes only these words
+and their forms in Croatian (84 words, 45 lines), *nijedan* and *nijednom*
+in Serbian and Bosnian; 45 of the corpus's 9,040 lines read differently in
+Croatian, each by one of the words, and none in Serbian or Bosnian. Tests:
+`a_croatian_testers_accents_of_2026_12_10` and
+`nijedan_is_three_syllables_in_every_form` in
+`src/common/languages/tests.rs`, `hrt_in_capitals_is_spelled_in_croatian`
+in `src/common/text/frontend/tests.rs`,
+`technical_words_of_the_bundled_dictionary_in_every_language` in
+`tests/formant.rs`.
+
 **Ispuna, Hrvata, vatrogasci, kafanica, laganica, muškarci, policajci and nisi,
 12 October 2026.**
 
@@ -5593,6 +5685,75 @@ I-39; the syllabic r is under "Syllabic r" above).
   form now, which reads as before). Tests:
   `slovenian_testers_report_of_2026_12_09` in
   `src/common/languages/sl/tests.rs`.
+
+**App names, 10 December 2026** (`ISSUES.md` I-47). The tester: "Laprdus
+stresses many foreign app names on the middle syllable instead of the
+first: \`messenger, chat\`gpt, \`Instagram, \`TikTok, \`Facebook,
+\`Whatsapp...". A word in no table takes the second-last syllable, and
+Slovenian has no rules for English words, so *instágram*, *mesíndžer* (the
+bundled dictionary's *Mesindžer*) and the *GPT* of *ChatGPT* (*Čet
+Džipiti*), *džipíti*. The maintainer asked for the named apps, every name
+the bundled dictionary rewrites and about twenty other common apps, each
+with the stress of its English pronunciation, in Slovenian only.
+
+- **The stress**: the syllable English stresses, from CMUdict (*Messenger*
+  M EH1 S AH0 N JH ER0, *Spotify* S P AO1 T AH0 F AY2, *Telegram* T EH1 L
+  AH0 G R AE2 M ...) and Wiktionary (*macOS* /ˌmækoʊˈɛs/, whose last
+  syllable *ajoès*, *mék oès* follow). Every name here but these two has it
+  on the first.
+- **The vowel**: Fran has none of the names; the English loans of SSKJ²
+  and SP 2001 have the stressed e and o long and close (*ménedžer*, *ténis*,
+  *véstern*, *séndvič*, *džéz*; *pilót*, *krós*), and so have these. An
+  unstressed English *-er* is a full e and the noun goes by *-ja*:
+  *kompjúter -ja [kompjúter]*, *skéner*, *póster*, *láser -ja* (*Twitter*,
+  *Viber* had a schwa).
+- **Where**: whole forms in `HAND_ENTRIES` (`sl/lexicon.rs`), with the
+  Slovenian case forms: *mésindžer*, *džípiti*, *ínstagram*, *tíktok*,
+  *féjzbuk*, *vátsap*, *jútjub*, *gúgl*, *džímeił*, *májkrosoft*, *áutluk*,
+  *lúkaut*, *víndous*, *spótifi*, *fírefoks*, *cópilot*, *pínterest*,
+  *úber*, *póver* (*PowerPoint*), *tvítter*, *víber*, *nétfliks*,
+  *díscord*, *dròpboks*, *réddit*; the keys are spelled as the lexicon sees
+  them, with *x*, *y* and *w* rewritten (*spotifi*, *firefoks*, *pover*).
+  The bundled dictionary rewrites only the whole word, so *Facebook*,
+  *Microsoft*, *WhatsApp*, *YouTube*, *Google*, *Gmail*, *Outlook* and
+  *Windows* have their case forms spelled the English way too, and
+  *Facebook*, *Microsoft*, *Google* and *YouTube* their possessives, with the
+  dictionary's sounds (SUK 1.1 has *Microsofta*, *pri Microsoftu*,
+  *Microsoftovih*, *Facebooka*, *na Facebooku*, *Facebookove*, *YouTubu*,
+  *Googla*). A form list after *spelling=pronunciation* now puts the ending
+  on both sides (*facebook=féjzbuk|a* is *facebooka=féjzbuka*; it had given
+  every form the same key), in `Lexicon::add()` and in
+  `slovenian_words.py`, which mirrors it. The possessives are whole forms:
+  under a hand stem *facebookov\** the generator had listed Sloleks's
+  network-accented *faceboókov* whole, and a whole form of the table wins
+  over a stem. *Messenger* and *WinTalker* take the Slovenian endings in the
+  bundled dictionary (*Messengerja*, *z Messengerjem*), the longer endings
+  first: the whole-word check does not take a match back for a shorter one.
+- **Telegram** is spelled like *telegrám* (SSKJ², SP 2001), so the app's
+  *télegram* is read only with a capital inside a clause (*Pošlji na
+  Telegram*, *na Telegramu*; `APP_NAMES_INSIDE`, `name_reading()` in
+  `sl/readings.rs`); *Telegram je prišel* and *telegram* stay *telegrám*.
+- **WinTalker** is *Vintóker*, on its second syllable as the maintainer
+  asked for it (*vin-TO-ker*, the Croatian accent lexicon's *Vintòker*, and
+  the English stress of *talker*); Slovenian had read it on the first,
+  *víntokər*. A question for the tester.
+- **Netflix** was right alone; its case forms now follow it (*na Netflixu*
+  had been *netflíksu*).
+- **Kept**: *Glovo*, *Wolt*,
+  *Bolt*, *Android* (SSKJ² *andróid*), *Signal* (*signál*). *Copilot* keeps
+  its *c*, read [ts]: a question for the tester.
+
+The tables regenerate byte for byte. SUK 1.1, every sentence through the
+build before and this one: 66 tokens move, all forms of *Facebook* (17),
+*Microsoft* (41), *Twitter* (6) and *Google* (2), each to the first
+syllable. The golden corpus, every set rendered by the library and the
+dictionary before the round and after it: 28 Slovenian renderings differ,
+each with one of these names or their forms (*Instagram*, *Messenger*,
+*ChatGPT*, *TikTok*, *WinTalker*, *gmail*) or a word the bundled dictionary
+gained in the same round (*boost*, *iPhone*). Tests:
+`slovenian_app_names_on_the_first_syllable_2026_12_10` in
+`src/common/languages/sl/tests.rs`,
+`slovenian_app_names_through_the_bundled_dictionary` in `tests/formant.rs`.
 
 Clitics (Toporišič: the monosyllabic prepositions and conjunctions, *ne*,
 *naj*, the forms of *biti* and the future auxiliary, *bi*, the short

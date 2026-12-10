@@ -224,6 +224,9 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
 /// (rt, rđa), never alone at the end after consonants.
 pub fn needs_spelling(word: &Word, language: &dyn LanguageWords) -> bool {
     let w = &word.w[..];
+    if word.all_caps && w.len() > 1 && language.is_acronym(w) {
+        return true;
+    }
     let vowel = has_vowel(w);
     if !vowel && !has_inner_syllabic_r(w) {
         return true;
