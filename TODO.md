@@ -34,11 +34,11 @@ In order:
    - [x] Samsung's TalkBack 16.0.01.0, read from its APK: Google's templates and its own "Izbrisano: %s", "Besedilo »%s« je izbrisano", now recognized: 6cffbf6
    - [ ] Log on the phone what it sends for Backspace and Delete in hr, sr, bs, sl (the phone was locked)
 9. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-09.txt` in the Slovenian and the Croatian folder): 39ed0ad
-10. [ ] The full check, the merges, build 59 on the devices, the push
+10. [x] The full check, the merges, build 59 on the devices, the push
    - [x] `beta`: workspace tests (327), the NVDA driver through the runner (all but the 4 checks that need %APPDATA%), Windows-target clippy (one old warning), the golden corpus of hr, sr, bs, sl unchanged by 9baaee8
    - [x] An independent review of the round: five findings, all fixed in 9baaee8 (trije/štirje before a masculine plural, a deleted period after Izbrisano:, the homograph audit without č/š/ž, capitalized lemmas in the merge, the generator's mirror of -išče)
    - [x] The merges: `beta` into `dev` (1b75ab4; the engine, tools, tests, data and documents of the two are identical, they differ in the version files of 2.1.0 alone), `dev` into `lang-pl` (810c778), `lang-en` (44dc653) and `lang-es-419` (d5232dc), and those into `lang-wip` (6102b65, 2139869, c060692). Each branch: the workspace tests (`lang-pl` 375, `lang-en` 393, `lang-es-419` 353, `lang-wip` 466, none failed), its own language's renderings as before the merge, hr, sr, bs and sl's as on `beta`; `lang-wip`'s change from the merges is `beta`'s change to `dev`, file for file, except the deletion matcher of `engine.rs` (with `lang-en`'s language argument) and the order of TODO.md; the NVDA driver through the runner on `lang-wip` (262 checks, the 4 that need %APPDATA% fail on the Mac)
-   - [ ] Build 59 from `lang-wip` on the Mac, the iPhone and the S22; the push
+   - [x] Build 59 from `lang-wip` (fc677cc) on the Mac (/Applications, the app and the extension at 59, the extension registered from there), the iPhone (2.1.0 build 59) and the S22 (versionCode 59); the six branches pushed; "Build and test" passed on `beta`, `dev` and `lang-wip` (runs 48422546310, 48422545939, 48422642146), "Linux packages" on `beta` and `dev` (48422546372, 48422545936)
 
 ## English: en-US, en-GB, en-AU (2026-12-08)
 
