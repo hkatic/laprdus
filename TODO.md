@@ -15,11 +15,12 @@ The maintainer's decisions of the morning hold: Croatian only, on `beta`, then `
 In order:
 
 1. [x] Croatian: ljubimac and narudžba in every form, and the feminine ljubimica and narudžbenica by the dictionaries (I-48): 0ec6daf
-2. [x] The questions file of 2026-12-10 for the Croatian tester: the two words added (items 14 and 15), and ljubimica asked (16); the morning's questions of both testers listed below: this commit
-3. [ ] The full check (workspace tests, the golden corpus old against new), the merges, build 61 on the devices, the push
+2. [x] The questions file of 2026-12-10 for the Croatian tester: the two words added (items 14 and 15), and ljubimica asked (16); the morning's questions of both testers listed below: 5fc84e5
+3. [x] The full check (workspace tests, the golden corpus old against new), the merges, build 61 on the devices, the push
    - [x] `beta`: the workspace tests (334, none failed); the golden corpus old against new, every set: no rendering changed (it has none of the words); the front end over 23,852 words, old against new: only the forms of ljubimac, ljubimica, narudžba and narudžbenica move, in Croatian
    - [x] The merges, none with a conflict: `beta` into `dev` (1b539b0; the two differ in the version files of 2.1.0 alone), `dev` into `lang-pl`, `lang-en` and `lang-es-419`, those into `lang-wip` (897cd20, 66deded, 2bb5502). `lang-wip`'s change equals `dev`'s file by file (TODO.md but for item 7 of the morning, which `lang-wip` already had); `lang-wip` passes the workspace tests (473)
-   - [ ] Build 61 from `lang-wip` on the Mac, the iPhone and the S22; the push; CI
+   - [x] Build 61 from `lang-wip` (f3d9bfd) on the Mac (/Applications, the app and the extension at 61, the extension registered from there), the iPhone (2.1.0 build 61) and the S22 (versionCode 61, an empty crash log; the seven non-UI instrumented classes pass one by one, 45 tests); `lang-pl` (382), `lang-en` (400) and `lang-es-419` (360) pass the workspace tests; the six branches pushed; "Build and test" passed on `beta`, `dev` and `lang-wip` (runs 48572959627, 48572962476, 48573065810), "Linux packages" on `beta` and `dev` (48572959623, 48572962966)
+   - Found on the way: run together in one `am instrument` call, the seven classes fail `LaprdusTTSEngineEndToEndTest.aSlovenianUserEntryAppliesInSlovenianOnly` ("the entry of user_sl.json is not applied in Slovenian"), twice in a row; alone and with its own class it passes. State left by an earlier class; not looked into
 
 ## The feedback folder (2026-12-10)
 
