@@ -11,7 +11,38 @@ Testers are named by role only.
 
 ## Open
 
-None.
+### I-43 Croatian: a tester's second list of accents
+
+- **Where:** Croatian only (the folder's rule)
+- **Reported:** the Croatian tester, 2026-12-10, relayed by the maintainer: texts copied from social media with about 110 wrongly stressed words marked, and a list of 32 more. The notation: a mark before the syllable that must be stressed, a double mark where it must also be long; every case and tense of each word unless said otherwise.
+- **Was:** most of the words had the default first-syllable accent with no length and no tone (drúženje, opásnost, státus, vjȇrnīk read short and on the wrong syllable); some verbs kept the infinitive's accent where the tester wants the dictionary's (govòrim, pokušávaš, zamìšljam, pročìtajte). Already right: organizáciji, inicijatívama, instalírate, deinstalírate, rúke.
+- **HJP** (looked up 2026-12-10) agrees with the tester on most words and gives the tone; the tester departs from it on kriterij (HJP krìtērij), the length of stranka, gležanj, potrošnja, natjerati, raspravljati, nijedan (nijèdan), element (elèment), varijanta (varìjanta), mjenjačnica (mjènjāčnica), muškaraca (mùškārācā), udobnost (ȕdobnōst), vjerodostojnost (vjerodostójnōst), ustaštvo (ȕstāštvo), pročitajte (pročìtajte). The tester's description is the specification.
+
+### I-44 nijedan read "njedan"
+
+- **Where:** Croatian, Serbian, Bosnian
+- **Found:** with I-43, 2026-12-10: nijedan and every form of it (nijedna, nijednoj, nijedanput) are read with the long *ije* of a jat, n + j + long e, "njédan". The prefix *ni-* before *jedan* is no jat.
+- **Wanted (the maintainer's answer, 2026-12-10):** the sounds fixed in the three languages; Croatian with the tester's stress (nìjedan), Serbian and Bosnian with their dictionaries'.
+
+### I-45 HRT in capitals is the broadcaster
+
+- **Where:** Croatian only
+- **Reported:** the Croatian tester's answer of 2026-12-09 (asked whether HRT should be read as the word *hrt* or spelled): "as the word is fine, except when written in all capitals, because then it means the Croatian radio-television".
+- **Was:** HRT in capitals is read as the word *hrt*, like the dog, as hrt and Hrt.
+- **Wanted:** HRT in capitals spelled by the letters' names, ha-er-te; hrt and Hrt stay the word. This is an exception to the maintainer's rule that the letters do not change the reading (I-36, I-41, I-42), at the tester's word.
+
+### I-46 Technical words in the bundled dictionary
+
+- **Where:** Croatian, Serbian, Bosnian, Slovenian
+- **Reported:** the Croatian tester's list of 2026-12-10, for the four languages, whole words only, whatever the letters: iOS = AjOEs, MacOS = MekOEs, mac = Mek, VoiceOver = VoisOver, TestFlight = TestFlait, iPhone = Ajfon, iPad = Ajped, iPadOS = AjPedOEs, iPod = Ajpod, boost = buust, play = plej, Windows = Vindous, PC = PiiSii, github = GitHab.
+- **Was:** read by the letters as written: "ios", "macos", "voiceover", "testflikht", "iphone", "boost", "plaj", "vindovs", PC spelled "pe ce".
+
+### I-47 Slovenian: app names stressed on the middle syllable
+
+- **Where:** Slovenian
+- **Reported:** the Slovenian tester, 2026-12-10: "Foreign app names: Laprdus stresses many of them on the middle syllable instead of the first. It must be `messenger, chat`gpt, `Instagram, `TikTok, `Facebook, `Whatsapp..."
+- **Was:** a word in no Slovenian table takes the second-last syllable, and Slovenian has no rules for English words: instágram, mesíndžer (the bundled Mesindžer), the GPT of ChatGPT džipíti (Čet Džipiti), and also telegrám, spotífi, firéfoks, copílot, pinterést, ubér, majkrósoft, džiméil, džeminái, lukáut, and the new Vindous vindóus. Facebook (Fejzbuk), WhatsApp (Watsap) and TikTok were already on the first syllable.
+- **Wanted (the maintainer's answer, 2026-12-10):** the named apps, every name the bundled dictionary rewrites, and about 20 other common app names, each with the stress of its English pronunciation; Slovenian only.
 
 ## Fixed, waiting for confirmation
 
@@ -93,7 +124,7 @@ None.
 - **Now:**
   - zȁpočet, zȁpočeto, zȁpočeo … (both participles, every form); otkljùčati and zakljùčati with ȍtključan and zȁključan in every form; hèroj, then herója, heróju, herójem, heróji, herójima (and hèrojskī, herójstvo, HJP); zȅčev and the possessive adjective zȅčev like zȅčevi.
   - The spelling započeti stays the infinitive (zapòčeti), and the present keeps zapòčnem.
-  - zec has been long and falling since October 2026. Measured: its e is 195 ms alone against 115 ms for a short zȅc, and about 155 ms in "Vidim zeca" (Apple's Croatian voice: 140 and 110 ms). Not changed; the question to the tester is in TODO.md.
+  - zec has been long and falling since October 2026. Measured: its e is 195 ms alone against 115 ms for a short zȅc, and about 155 ms in "Vidim zeca" (Apple's Croatian voice: 140 and 110 ms). Not changed; the tester answered on 2026-12-09 that it is long enough.
   - katić written small: I-36.
   - Serbian and Bosnian unchanged. An old/new run of the front end over every word of the golden corpus, `docs/laprdus.md`, the Croatian changelog and the tests' strings changes exactly these forms.
   - Test: `a_croatian_testers_accents_of_2026_12_08` of `src/common/languages/tests.rs`.
