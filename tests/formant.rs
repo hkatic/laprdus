@@ -3701,6 +3701,15 @@ fn english_names_its_emoji_from_emoji_en_json_each_accent_by_its_own_names() {
         speaker.append_emoji_dictionary("{ \"entries\": [ { \"grapheme\": \"\u{1F600}\", \"phoneme\": \"smile\" } ] }")
     );
     assert!(speaker.say("\u{1F600}") == bare.say("smile"));
+    // The bundled respellings are for the four South Slavic languages:
+    // iPhone and Windows stay English
+    let mut dictionary = Speaker::empty();
+    assert!(dictionary.dictionary().load_file(&dictionary_or("LAPRDUS_DICTIONARY", "internal.json")));
+    assert!(dictionary.set_language("en-US"));
+    assert!(bare.set_language("en-US"));
+    for text in ["iPhone", "Windows", "OK"] {
+        assert!(dictionary.say(text) == bare.say(text), "{text}");
+    }
 }
 
 /// Bundled OK and NLO replacements are case insensitive whole words
