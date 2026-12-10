@@ -11,13 +11,6 @@ Testers are named by role only.
 
 ## Open
 
-### I-45 HRT in capitals is the broadcaster
-
-- **Where:** Croatian only
-- **Reported:** the Croatian tester's answer of 2026-12-09 (asked whether HRT should be read as the word *hrt* or spelled): "as the word is fine, except when written in all capitals, because then it means the Croatian radio-television".
-- **Was:** HRT in capitals is read as the word *hrt*, like the dog, as hrt and Hrt.
-- **Wanted:** HRT in capitals spelled by the letters' names, ha-er-te; hrt and Hrt stay the word. This is an exception to the maintainer's rule that the letters do not change the reading (I-36, I-41, I-42), at the tester's word.
-
 ### I-46 Technical words in the bundled dictionary
 
 - **Where:** Croatian, Serbian, Bosnian, Slovenian
@@ -32,6 +25,16 @@ Testers are named by role only.
 - **Wanted (the maintainer's answer, 2026-12-10):** the named apps, every name the bundled dictionary rewrites, and about 20 other common app names, each with the stress of its English pronunciation; Slovenian only.
 
 ## Fixed, waiting for confirmation
+
+### I-45 HRT in capitals is the broadcaster
+
+- **Where:** Croatian only
+- **Reported:** the Croatian tester's answer of 2026-12-09 (asked whether HRT should be read as the word *hrt* or spelled): "as the word is fine, except when written in all capitals, because then it means the Croatian radio-television".
+- **Was:** HRT in capitals is read as the word *hrt*, like the dog, as hrt and Hrt.
+- **Wanted:** HRT in capitals spelled by the letters' names, ha-er-te; hrt and Hrt stay the word. This is an exception to the maintainer's rule that the letters do not change the reading (I-36, I-41, I-42), at the tester's word.
+- **Now:** a language may name words that in capitals are spelled though they could be read (`LanguageWords::is_acronym()`, checked first by `needs_spelling()` in `src/common/text/frontend/tokenizer.rs`); Croatian names *hrt* (`hr/words.rs`). HRT, HRT-a, GLEDAM HRT: ha-er-te, three letter names; hrt and Hrt the greyhound. Serbian, Bosnian and Slovenian unchanged; in the golden corpus three Croatian lines change, each to the spelled HRT (jedan na HRT dva, na HRT2, HRT1). Test: `hrt_in_capitals_is_spelled_in_croatian` in `src/common/text/frontend/tests.rs`.
+- **Fixed in:** this commit
+- **To confirm:** the Croatian tester
 
 ### I-43 Croatian: a tester's second list of accents
 
