@@ -6,6 +6,18 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## The feedback folder (2026-12-10, afternoon)
+
+The Croatian tester's list was replaced in the afternoon by two words: ljubimci and narudžba, every form (I-48, Croatian only). Nothing else in the folder is new: the questions of 2026-12-09 (Slovenian, 7 to 12) and 2026-12-10 (both testers) have no answers yet, and the Slovenian list is the app names of I-47.
+
+The maintainer's decisions of the morning hold: Croatian only, on `beta`, then `beta` into `dev`, `dev` into `lang-pl`, `lang-en` and `lang-es-419`, and those into `lang-wip`; build 61 from `lang-wip` on the Mac, the iPhone and the S22.
+
+In order:
+
+1. [x] Croatian: ljubimac and narudžba in every form, and the feminine ljubimica and narudžbenica by the dictionaries (I-48): 0ec6daf
+2. [x] The questions file of 2026-12-10 for the Croatian tester: the two words added (items 14 and 15), and ljubimica asked (16); the morning's questions of both testers listed below: this commit
+3. [ ] The full check (workspace tests, the golden corpus old against new), the merges, build 61 on the devices, the push
+
 ## The feedback folder (2026-12-10)
 
 The maintainer's folder again, in Croatian. New: a Croatian tester's third list of accents, copied texts with about 110 marked words and a list of 32 (I-43, Croatian only); fourteen pronunciations of technical words for the bundled dictionary, for every language (I-46); the Croatian tester's answers of 2026-12-09 (zec is long enough; HRT in capitals is the broadcaster, I-45); the Slovenian tester's report that app names are stressed on the middle syllable (I-47). Found on the way: nijedan read "njedan" (I-44). The Slovenian questions of 2026-12-09 are not answered yet.
@@ -559,6 +571,18 @@ The tests `tests/dsp_against_cpp.rs`, `tests/frontend_against_cpp.rs` and `tests
 
 ## Questions waiting for an answer
 
+- **For the Croatian tester** (asked on 2026-12-10, `Croatian Testers Feedback/pitanja_2026-12-10.txt`):
+  - pročitati: only the imperative on the first syllable (pròčitajte), as now, or the present too (pròčitām)? (I-43)
+  - buust and PiiSii sound as one long vowel whose end is softer: right, or should they be one long vowel (bûst, Pî Sî)? (I-46)
+  - The technical words' case forms (iPhonea, na iPhoneu, Windowsa): as written, as now, or as Ajfona, na Ajfonu, Vindousa? (I-46)
+  - pravo and prav: the adjective before a noun (prava stvar, u pravom trenutku) as the noun's právo, as now, or prȃva, prȃvom? (I-43)
+  - ljubimica: ljubìmica, short, as the dictionaries and now, or long like ljubímci? (I-48; added in the afternoon)
+- **For the Slovenian tester** (asked on 2026-12-10, `Slovenian Testers Feedback/pitanja_2026-12-10.txt`):
+  - Copilot: with its c, as now, Kopilot, or Kopajlot? (I-47)
+  - iOS and macOS on the last syllable, as English and now, or on the first? (I-47)
+  - Telegram opening a sentence: the telegram, as now, or always the app with a capital? (I-47)
+  - WinTalker on the second syllable, Vintóker, as the maintainer asked, or on the first? (I-47)
+  - Other app names stressed on the wrong syllable? (I-47)
 - **For the Slovenian tester** (asked on 2026-12-09, `Slovenian Testers Feedback/pitanja_2026-12-09.txt`):
   - The 11,408 words with two accents (najlépši, mèdnárodno): the stronger part the second, as now, or the first, as dvópičje and pòdpičje (I-38)?
   - The final l of a genitive plural (del, pravil, vozil, šol): [l], as now and in Sloleks, or [u̯], as OptiLEX writes it? SSKJ² and SP say nothing (I-40).

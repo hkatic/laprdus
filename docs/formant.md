@@ -2105,6 +2105,23 @@ in `src/common/text/frontend/tests.rs`,
 `technical_words_of_the_bundled_dictionary_in_every_language` in
 `tests/formant.rs`.
 
+**Two more words of the same tester, 10 December 2026, afternoon.**
+
+*lju``bimci* and *``narudžba* (`ISSUES.md` I-48), in the same marks:
+*ljubímci* and *nárudžba*, long, in every form. Both had the default
+accent, short and on the first syllable. HJP and Školski rječnik (looked
+up the same day) agree on the place, the length and the rising tone
+(*ljubímac*, G *ljubímca*, N pl *ljubímci*; *nárudžba*, G *nárudžbē*, G pl
+*nárudžābā*, *nárūdžbā*, *nárudžbī*), but move the vocative and the
+genitive plural of *ljubimac* to the first syllable (*ljȕbīmče*,
+*ljùbīmācā*); the tester asks for every form, so those are *ljubímče* and
+*ljubímaca*. The feminine *ljubìmica* and *narudžbènica*, also read on the
+first syllable by the default, are as the two dictionaries have them.
+Exact paradigms in Croatian's own part of `hr/lexicon/entries.rs`: a stem
+*ljubim-* would have taken the verb's *ljȗbīm*, *ljȗbīmo*. Serbian and
+Bosnian are unchanged. Test: `ljubimci_and_narudzba_are_long_in_every_form`
+in `src/common/languages/tests.rs`.
+
 **Ispuna, Hrvata, vatrogasci, kafanica, laganica, muškarci, policajci and nisi,
 12 October 2026.**
 
