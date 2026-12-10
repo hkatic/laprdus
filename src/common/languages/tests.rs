@@ -107,8 +107,9 @@ fn kolica_to_dragojevic_keep_sourced_accents_in_their_ordinary_forms() {
         (&["tiskara", "tiskare", "tiskari", "tiskaru", "tiskarom", "tiskarama"], 0, F, false),
         (&["podizanje", "podizanja", "podizanju", "podizanjem", "podizanjima",
           "podizati", "podižem", "podižu", "podiži", "podizao", "podizan"], 0, R, false),
+        // HJP elèment; a Croatian tester, 2026-12-10 (ISSUES.md I-43): èlement
         (&["element", "elementa", "elementu", "elementom", "elementi",
-          "elemenata", "elementima"], 1, R, false),
+          "elemenata", "elementima"], 0, R, false),
         (&["stanje", "stanja", "stanju", "stanjem", "stanjima"], 0, R, true),
         (&["raspoloživ", "raspoloživa", "raspoloživo", "raspoloživu",
           "raspoloživi", "raspoloživoga", "raspoloživima"], 2, R, false),
@@ -166,7 +167,8 @@ fn collected_croatian_words_retain_sourced_accents_through_inflection() {
         (&["vatrogašče"], 0, F, false),
         (&["muškarac", "muškarca", "muškarcu", "muškarcem", "muškarci",
           "muškarce", "muškarcima", "Muškarci", "MUŠKARCI"], 1, R, true),
-        (&["muškaraca"], 0, R, false),
+        // A Croatian tester, 2026-12-10 (ISSUES.md I-43): muškáraca
+        (&["muškaraca"], 1, R, true),
         (&["muškarče"], 0, F, false),
         (&["policajac", "policajca", "policajcu", "policajcem", "policajci",
           "policajce", "policajcima", "Policajci", "POLICAJCI"], 2, R, true),
@@ -211,7 +213,7 @@ fn collected_accents_survive_phrases_homographs_and_user_overrides() {
         ("Ispuni obrazac", 0, 0, R, false), ("Molim ispuni obrazac", 1, 0, R, false),
         ("jednog Hrvata", 1, 1, R, true), ("pet Hrvata", 1, 1, R, true),
         ("hrabri vatrogasci", 1, 2, R, true), ("pet vatrogasaca", 1, 1, R, false),
-        ("ovi muškarci", 1, 1, R, true), ("pet muškaraca", 1, 0, R, false),
+        ("ovi muškarci", 1, 1, R, true), ("pet muškaraca", 1, 1, R, true),
         ("ovi policajci", 1, 2, R, true), ("pet policajaca", 1, 1, R, false),
         ("ti nisi sam", 1, 0, R, true), ("zašto nisi došao", 1, 0, R, true),
         ("kafanica laganica", 0, 2, R, true), ("kafanica laganica", 1, 2, R, true),
@@ -515,7 +517,8 @@ fn collected_croatian_accents_retain_quantity_tone_and_inflection() {
         ("pojedinoj", 4, 0, F, false), ("pojedinih", 4, 0, F, false),
         ("pojedinima", 5, 0, F, false), ("POJEDINI", 4, 0, F, false),
         ("pojèdini", 4, 1, R, false),
-        ("pojedinac", 4, 2, R, false), ("pojedinca", 4, 2, R, false),
+        // HJP pojedínac; a Croatian tester, 2026-12-10: pojedínci
+        ("pojedinac", 4, 2, R, true), ("pojedinca", 4, 2, R, true),
         ("vještinu", 3, 1, R, false), ("Vještinu", 3, 1, R, false),
         ("vještina", 3, 1, R, false), ("vještine", 3, 1, R, false),
         ("vještini", 3, 1, R, false), ("vještinom", 3, 1, R, false),
@@ -1073,7 +1076,7 @@ fn collected_nouns_preserve_dictionary_tone_length_and_inflection() {
         ("rotor", 2, 0, F, true), ("rotorima", 4, 0, F, true),
         ("aktivnost", 3, 1, R, true), ("aktivnošću", 4, 1, R, true),
         ("aktivnostima", 5, 1, R, true),
-        ("element", 3, 1, R, false), ("elemenata", 5, 1, R, false),
+        ("element", 3, 0, R, false), ("elemenata", 5, 0, R, false),
         ("snimka", 2, 0, F, false), ("snimci", 2, 0, F, false),
         ("snimkama", 3, 0, F, false), ("snimaka", 3, 0, F, false),
         ("dodira", 3, 0, F, false), ("dodirima", 4, 0, F, false),
@@ -1461,6 +1464,41 @@ fn biti_participles_keep_hiatus_without_breaking_the_jat_reflex() {
     assert!(!vowels[2].is_long);
 }
 
+/// nijedan is ni + jedan, three syllables, not the long ije of jat that had
+/// made it "njédan" (ISSUES.md I-44), in every form and language; nìjedan in
+/// Croatian (the tester), nijèdan in Serbian and Bosnian (HJP, Wiktionary)
+#[test]
+fn nijedan_is_three_syllables_in_every_form() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        let stress = if language == Language::Croatian { 0 } else { 1 };
+        for text in [
+            "nijedan",
+            "nijedna",
+            "nijedno",
+            "nijednu",
+            "nijednog",
+            "nijednoj",
+            "nijednim",
+            "nijedanput",
+            "Nijedan",
+            "Nijednu stvar",
+        ] {
+            let vowels = nuclei(&read(&frontend, text));
+            let count = if matches!(text, "nijedanput" | "Nijednu stvar") { 4 } else { 3 };
+            assert_eq!(vowels.len(), count, "{language:?} {text}");
+            assert_eq!(vowels[0].ph, Ph::I, "{language:?} {text}");
+            assert!(vowels[stress].stressed, "{language:?} {text}");
+            assert_eq!(vowels[stress].accent, R, "{language:?} {text}");
+            assert!(!vowels[stress].is_long, "{language:?} {text}");
+        }
+        // Other words with ije read as before
+        for (text, count) in [("nije", 2), ("snijeg", 1), ("namijenjen", 3)] {
+            assert_eq!(nuclei(&read(&frontend, text)).len(), count, "{language:?} {text}");
+        }
+    }
+}
+
 /// Testament to nogomet families follow the checked Croatian paradigms
 #[test]
 fn testament_to_nogomet_families_follow_the_checked_croatian_paradigms() {
@@ -1767,6 +1805,131 @@ fn a_croatian_testers_accents_of_2026_12_08() {
         let frontend = Frontend::new(language);
         assert!(nuclei(&read(&frontend, "heroja"))[0].stressed, "{language:?}");
         assert!(nuclei(&read(&frontend, "započeto"))[2].stressed, "{language:?}");
+    }
+}
+
+/// A Croatian tester's second list of 2026-12-10 (ISSUES.md I-43): the words
+/// marked in copied texts and a list, with the syllable and where it is long
+/// from the tester, the tone (and the length under a single mark) from HJP.
+/// Where the tester departs from HJP, docs/formant.md ("Stress") names it.
+#[test]
+fn a_croatian_testers_accents_of_2026_12_10() {
+    #[rustfmt::skip]
+    let cases: &[(&str, usize, Accent, bool)] = &[
+        ("druženje", 0, R, true), ("druženja", 0, R, true), ("status", 0, R, true),
+        ("statusa", 0, R, true), ("vjernik", 0, F, true), ("vjernici", 0, F, true),
+        ("Vjernica", 0, F, true), ("šutjeti", 0, R, true), ("šutim", 0, R, true),
+        ("šutnjom", 0, R, true), ("naprava", 0, F, true), ("zamjenu", 0, F, true),
+        ("stranku", 0, F, true), ("stranaka", 0, F, true), ("vlasništvo", 0, F, true),
+        ("savjest", 0, R, true), ("savjesti", 0, R, true), ("pravo", 0, R, true),
+        ("zastavama", 0, F, true), ("smetati", 0, R, true), ("smeta", 0, F, true),
+        ("jak", 0, F, true), ("jakom", 0, F, true), ("napad", 0, R, true), ("pravdu", 0, F, true),
+        ("pravdati", 0, F, true), ("spol", 0, F, true), ("spolovi", 0, R, true),
+        ("buđenja", 0, R, true), ("mržnju", 0, R, true), ("mir", 0, F, true), ("mira", 0, F, true),
+        ("nalik", 0, R, true), ("hrabar", 0, R, true), ("hrabri", 0, F, true), ("juhe", 0, R, true),
+        ("pust", 0, F, true), ("pusto", 0, F, true), ("revno", 0, F, true), ("drage", 0, F, true),
+        ("davnim", 0, F, true), ("narod", 0, R, true), ("lopovi", 0, R, true), ("križ", 0, F, true),
+        ("križa", 0, R, true), ("križali", 0, R, true), ("križam", 0, F, true),
+        ("ruci", 0, R, true), ("čin", 0, F, true), ("krvnu", 0, F, true), ("gležanj", 0, F, true),
+        ("plaćanja", 0, R, true), ("štednja", 0, R, true), ("cilj", 0, F, true),
+        ("razvoj", 0, R, true), ("razlika", 0, R, true), ("rječnike", 0, F, true),
+        ("prirodna", 0, R, true), ("fazi", 0, R, true), ("kodu", 0, F, true), ("gradu", 0, F, true),
+        ("opasnost", 1, R, true), ("anksioznost", 2, R, true), ("kriterij", 1, R, true),
+        ("kriterijima", 1, R, true), ("svjetonazoru", 2, R, true), ("primjerak", 0, R, true),
+        ("primjerka", 0, R, true), ("pojedinci", 2, R, true), ("pojedinačno", 2, R, false),
+        ("komunjara", 1, R, false), ("ustaštvo", 1, R, false), ("vjerodostojnost", 2, R, false),
+        ("siromaštvu", 2, R, true), ("raspolaganju", 2, R, true), ("simboliku", 1, R, false),
+        ("rekvizit", 2, R, true), ("rekvizita", 2, R, true), ("junak", 0, R, false),
+        ("junaka", 1, R, true), ("junaci", 1, R, true), ("junaštvo", 1, R, true),
+        ("muškaraca", 1, R, true), ("jugonostalgičara", 3, R, false), ("etikete", 2, R, true),
+        ("rečenicu", 1, R, false), ("Evanđelje", 1, R, false), ("rukav", 0, R, false),
+        ("rukava", 1, R, true), ("rukavima", 1, R, true), ("dobrote", 1, R, false),
+        ("kavani", 1, R, false), ("udobnosti", 1, R, true), ("pjevačica", 1, R, false),
+        ("političara", 1, R, false), ("mjenjačnica", 1, R, false), ("varijanta", 2, R, false),
+        ("inačica", 1, R, false), ("nedostatak", 2, R, true), ("nedostaci", 2, R, true),
+        ("nedostataka", 2, R, true), ("karaktera", 1, R, false), ("potrošnja", 1, R, true),
+        ("foneme", 1, R, true), ("fonem", 0, R, false), ("slogan", 0, R, false),
+        ("sloganima", 1, R, true), ("preuzimanju", 1, R, false), ("nestabilnost", 2, R, true),
+        ("Božansko", 1, R, false), ("samoproglašenih", 2, R, false), ("anksiozan", 0, F, false),
+        ("gospodo", 0, F, false), ("vjerojatno", 0, F, false), ("natjecanje", 0, R, false),
+        ("tragedija", 0, R, false), ("element", 0, R, false), ("bezgranično", 0, F, false),
+        ("podržana", 0, F, false), ("parametara", 0, F, false), ("centimetre", 0, R, false),
+        ("nijedan", 0, R, false), ("nijednoj", 0, R, false), ("pokušavaš", 1, R, false),
+        ("zamišljam", 0, R, false), ("naviru", 0, R, false), ("kamenjuju", 0, F, false),
+        ("prikovale", 0, R, false), ("govorim", 0, R, false), ("razgovaramo", 1, R, false),
+        ("izgubljen", 0, R, false), ("izgovoreni", 1, R, false), ("određenih", 0, R, false),
+        ("pomaknemo", 0, R, false), ("završim", 0, R, false), ("iznenađeni", 1, R, false),
+        ("razočaran", 1, R, false), ("frustriran", 0, R, false), ("obaviti", 0, R, false),
+        ("poginuti", 0, R, false), ("podsjetiti", 0, R, false), ("nakupile", 0, R, false),
+        ("natjerati", 0, R, true), ("raspravljati", 0, R, true), ("namijenjene", 0, R, false),
+        ("pročitajte", 0, R, false), ("pročitam", 1, R, false), ("zagovaram", 2, R, true),
+        ("protivim", 1, R, true), ("zavirite", 1, R, true), ("usudila", 1, R, true),
+        ("prepoznajemo", 1, R, false), ("ogovaranja", 2, R, true), ("komentarišu", 2, R, false),
+        ("suprotstaviti", 1, R, false), ("Severina", 2, R, true), ("Severinu", 2, R, true),
+        ("Severinina", 2, R, true), ("Seve", 0, R, true),
+    ];
+    let frontend = Frontend::new(Language::Croatian);
+    for &(text, stress, tone, long_vowel) in cases {
+        let vowels = nuclei(&read(&frontend, text));
+        assert_eq!(stressed_count(&vowels), 1, "{text}");
+        assert!(vowels[stress].stressed, "{text}");
+        assert_eq!(vowels[stress].accent, tone, "{text}");
+        assert_eq!(vowels[stress].is_long, long_vowel, "{text}");
+    }
+    // In a clause: the locative after a preposition (u grádu, u míru), and
+    // the third person of a verb whose Croatian present shifts against the
+    // command at the head of a clause (Rat zàvrši, da zàvrši, ali ne
+    // zàvrši; Zavŕši! and Ne izgúbi nadu stay). A second command after a
+    // conjunction in a clause that opened with one, and a command after
+    // "samo" or "slobodno" opening the clause or after "molim vas", stay
+    // commands (the review of the round: Otvori postavke i isključi
+    // obavijesti), while On samo ùključi, On vas ùključi are the present
+    #[rustfmt::skip]
+    let in_clause: &[(&str, usize, Accent, bool)] = &[
+        ("u gradu", 1, R, true), ("u miru", 1, R, true),
+        ("Rat završi", 1, R, false), ("da završi prije dnevnika", 1, R, false),
+        ("ali ne završi nužno", 3, R, false), ("On uključi svjetlo", 1, R, false),
+        ("da podijeli", 1, R, false),
+        ("Završi", 1, R, true), ("Ne izgubi nadu", 2, R, false), ("Uključi svjetlo", 1, R, true),
+        ("Otvori postavke i isključi obavijesti", 8, R, true), ("Pritisni tipku i uključi zvuk", 7, R, true),
+        ("Odaberi datoteku i podijeli je", 10, R, true), ("Samo isključi zvuk", 3, R, true),
+        ("Molim vas proslijedi poruku", 4, R, true), ("Molim te proslijedi poruku", 4, R, true),
+        ("Uključi svjetlo i isključi zvuk", 7, R, true), ("On samo uključi svjetlo", 3, R, false),
+        ("On vas uključi u razgovor", 2, R, false), ("Ivan dođe i uključi svjetlo", 5, R, false),
+        ("Nakon napada", 2, R, true), ("Bojim se napada", 3, R, true), ("On me napada", 2, R, false),
+        ("On me stalno napada", 4, R, false), ("Neću se pravdati", 3, Accent::Falling, true),
+        ("Novi korisnik dođe i uključi svjetlo", 8, R, false), ("Kliknite na gumb i uključi zvuk", 7, R, true),
+    ];
+    for &(text, stress, tone, long_vowel) in in_clause {
+        let vowels = nuclei(&read(&frontend, text));
+        assert!(vowels[stress].stressed, "{text}");
+        assert_eq!(vowels[stress].accent, tone, "{text}");
+        assert_eq!(vowels[stress].is_long, long_vowel, "{text}");
+    }
+    // Left as they were: words of another kind spelled like a form of the
+    // list (the verb napraviti, stranci the foreigners, the adverb jako,
+    // pustiti, razlikovati, usud, zamjenik, karakterističan, elementaran),
+    // and pojedinaca, which the tester left unmarked
+    #[rustfmt::skip]
+    let unchanged: &[(&str, usize, Accent, bool)] = &[
+        ("napravi", 0, R, false), ("stranci", 0, Accent::Neutral, false), ("jako", 0, Accent::Neutral, false),
+        ("pusti", 0, Accent::Neutral, false), ("razlikovati", 0, R, true), ("usud", 0, Accent::Neutral, false),
+        ("zamjenik", 0, R, false), ("karakterističan", 3, R, false), ("elementaran", 3, R, false),
+        ("pojedinaca", 2, R, false), ("tragedijski", 1, R, false), ("tragedijskog", 1, R, false),
+        ("svjetonazorski", 0, Accent::Neutral, false), ("svjetonazorskih", 0, Accent::Neutral, false),
+    ];
+    for &(text, stress, tone, long_vowel) in unchanged {
+        let vowels = nuclei(&read(&frontend, text));
+        assert_eq!(stressed_count(&vowels), 1, "{text}");
+        assert!(vowels[stress].stressed, "{text}");
+        assert_eq!(vowels[stress].accent, tone, "{text}");
+        assert_eq!(vowels[stress].is_long, long_vowel, "{text}");
+    }
+    // Serbian and Bosnian keep their readings: the list is Croatian
+    for language in [Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        assert!(nuclei(&read(&frontend, "vjerodostojnost"))[0].stressed, "{language:?}");
+        assert!(nuclei(&read(&frontend, "Rat završi"))[2].stressed, "{language:?}");
     }
 }
 

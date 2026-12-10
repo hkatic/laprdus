@@ -502,7 +502,6 @@ S/a:lih||a|u|om
 +S/eliškar
 +S/e:njanin||a|u|om
 +S^e:rgij|e|a|u|em
-+S^everin||a|u|om
 +S/i:b|e|i|u|om
 +Sid/o:nij|a|e|i|u|om
 +S/i:m|a|e|i|u|om

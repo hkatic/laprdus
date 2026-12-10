@@ -52,6 +52,12 @@ pub trait LanguageWords {
     /// A real word of two letters, vowel and consonant, which in capitals is
     /// not an abbreviation (ON, IZ).
     fn is_short_word(&self, w: &[char]) -> bool;
+    /// A word that in capitals is an abbreviation spelled by its letters,
+    /// though it could be read (Croatian HRT, hrt). No language but
+    /// Croatian has one.
+    fn is_acronym(&self, _w: &[char]) -> bool {
+        false
+    }
 }
 
 /// No real word is this long; splitting keeps one runaway token from
