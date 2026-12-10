@@ -1720,4 +1720,20 @@ pub(super) static ENTRIES: &[&str] = &[
     // The tester: Severína (tables/persons.txt), so her possessive
     // Severínin
     "sever/i:nin||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+
+    // The same tester, 2026-12-10, afternoon (ISSUES.md I-48): ljubímci and
+    // nárudžba, long, in every form. HJP and Školski rječnik give the rising
+    // tone: ljubímac, G ljubímca, N mn ljubímci; they move the vocative and
+    // the genitive plural to the first syllable (V ljȕbīmče, G mn
+    // ljùbīmācā), which the tester's every form does not. Exact forms: a
+    // stem would take the verb's ljubim, ljubimo (ljȗbīm)
+    "ljub/i:m|ac|ca|cu|cem|ci|ce|cima|aca", "ljub/i:mče",
+    // HJP, Školski ljubìmica, G mn ljubìmīcā: the feminine, which the
+    // default had on the first syllable too
+    "ljub/imic|a|e|i|u|o|om|ama",
+    // HJP, Školski nárudžba, G nárudžbē, G mn nárudžābā / nárūdžbā /
+    // nárudžbī; narudžbenica, which the default had on the first
+    // syllable, is narudžbènica in HJP
+    "n/a:rudžb|a|e|i|u|o|om|ama", "n/a:rudžaba",
+    "narudžb/enic|a|e|i|u|o|om|ama",
 ];
