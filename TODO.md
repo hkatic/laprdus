@@ -14,7 +14,7 @@ The maintainer's decisions of the morning hold: Croatian only, on `beta`, then `
 
 In order:
 
-1. [ ] Croatian: ljubimac and narudžba in every form, and the feminine ljubimica and narudžbenica by the dictionaries (I-48)
+1. [x] Croatian: ljubimac and narudžba in every form, and the feminine ljubimica and narudžbenica by the dictionaries (I-48): this commit
 2. [ ] The questions file of 2026-12-10 for the Croatian tester: the two words added
 3. [ ] The full check (workspace tests, the golden corpus old against new), the merges, build 61 on the devices, the push
 
