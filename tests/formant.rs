@@ -3406,6 +3406,55 @@ fn foreign_app_names_keep_their_pronunciation_and_stress_in_case_forms() {
     }
 }
 
+/// The fourteen technical words of a Croatian tester's list of 2026-12-10
+/// (ISSUES.md I-46), for every language, whole words only and whatever the
+/// letters: each sounds like the tester's spelling, in small letters, as
+/// written and in capitals, next to punctuation, and a longer word that
+/// begins with one is left alone.
+#[test]
+fn technical_words_of_the_bundled_dictionary_in_every_language() {
+    let mut speaker = Speaker::empty();
+    assert!(speaker.dictionary().load_file(&dictionary_or("LAPRDUS_DICTIONARY", "internal.json")));
+    const CASES: &[(&str, &str)] = &[
+        ("iOS", "AjOEs"),
+        ("MacOS", "MekOEs"),
+        ("mac", "Mek"),
+        ("VoiceOver", "VoisOver"),
+        ("TestFlight", "TestFlait"),
+        ("iPhone", "Ajfon"),
+        ("iPad", "Ajped"),
+        ("iPadOS", "AjPedOEs"),
+        ("iPod", "Ajpod"),
+        ("boost", "buust"),
+        ("play", "plej"),
+        ("Windows", "Vindous"),
+        ("PC", "PiiSii"),
+        ("github", "GitHab"),
+    ];
+    let mut bare = Speaker::empty();
+    for language in ["hr", "sr", "bs", "sl"] {
+        speaker.set_voice("zvonko").expect("zvonko");
+        assert!(speaker.set_language(language), "{language}");
+        bare.set_voice("zvonko").expect("zvonko");
+        assert!(bare.set_language(language), "{language}");
+        let mut failures = Failures::new();
+        for &(word, replacement) in CASES {
+            let wanted = bare.say(replacement);
+            for text in [word.to_string(), word.to_lowercase(), word.to_uppercase()] {
+                let audio = speaker.say(&text);
+                failures.check(audio == wanted, || format!("{language}: {text} is not {replacement}"));
+            }
+            let wanted = bare.say(&format!("({replacement}) i {replacement}."));
+            let audio = speaker.say(&format!("({word}) i {word}."));
+            failures.check(audio == wanted, || format!("{language}: ({word}) i {word}."));
+        }
+        failures.finish();
+        for text in ["playlist", "macro", "boosted", "Windowsima", "PCja", "iPhonea"] {
+            assert!(speaker.say(text) == bare.say(text), "{language}: {text}");
+        }
+    }
+}
+
 #[test]
 fn english_words_are_stressed_where_english_stresses_them() {
     // A word with a capital after small letters is read as its parts,

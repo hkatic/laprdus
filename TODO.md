@@ -20,7 +20,7 @@ In order:
 1. [x] Croatian: the tester's second list, every form of each word (I-43): this commit
 2. [x] nijedan in Croatian, Serbian and Bosnian (I-44): this commit
 3. [x] HRT in capitals spelled, in Croatian (I-45): this commit
-4. [ ] The fourteen technical words in the bundled dictionary (I-46)
+4. [x] The fourteen technical words in the bundled dictionary (I-46): this commit
 5. [ ] Slovenian app names (I-47)
 6. [ ] Documents; questions for the testers in their folders (`pitanja_2026-12-10.txt`)
 7. [ ] The full check, an independent review, the merges, build 60 on the devices, the push

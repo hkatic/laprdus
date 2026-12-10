@@ -11,12 +11,6 @@ Testers are named by role only.
 
 ## Open
 
-### I-46 Technical words in the bundled dictionary
-
-- **Where:** Croatian, Serbian, Bosnian, Slovenian
-- **Reported:** the Croatian tester's list of 2026-12-10, for the four languages, whole words only, whatever the letters: iOS = AjOEs, MacOS = MekOEs, mac = Mek, VoiceOver = VoisOver, TestFlight = TestFlait, iPhone = Ajfon, iPad = Ajped, iPadOS = AjPedOEs, iPod = Ajpod, boost = buust, play = plej, Windows = Vindous, PC = PiiSii, github = GitHab.
-- **Was:** read by the letters as written: "ios", "macos", "voiceover", "testflikht", "iphone", "boost", "plaj", "vindovs", PC spelled "pe ce".
-
 ### I-47 Slovenian: app names stressed on the middle syllable
 
 - **Where:** Slovenian
@@ -25,6 +19,15 @@ Testers are named by role only.
 - **Wanted (the maintainer's answer, 2026-12-10):** the named apps, every name the bundled dictionary rewrites, and about 20 other common app names, each with the stress of its English pronunciation; Slovenian only.
 
 ## Fixed, waiting for confirmation
+
+### I-46 Technical words in the bundled dictionary
+
+- **Where:** Croatian, Serbian, Bosnian, Slovenian
+- **Reported:** the Croatian tester's list of 2026-12-10, for the four languages, whole words only, whatever the letters: iOS = AjOEs, MacOS = MekOEs, mac = Mek, VoiceOver = VoisOver, TestFlight = TestFlait, iPhone = Ajfon, iPad = Ajped, iPadOS = AjPedOEs, iPod = Ajpod, boost = buust, play = plej, Windows = Vindous, PC = PiiSii, github = GitHab.
+- **Was:** read by the letters as written: "ios", "macos", "voiceover", "testflikht", "iphone", "boost", "plaj", "vindovs", PC spelled "pe ce".
+- **Now:** the fourteen entries in `data/hr/dictionary.json`, the bundled dictionary for every language, as the tester wrote them, case-insensitive and whole words only (iPhonea, playlist, macro, boosted, Windowsima, PCja stay as they were). The doubled vowels of buust and PiiSii are read as two vowels by the front ends, but sound as one: Zvonko holds the first u of buust for about 100 ms and the second 5 dB softer for about 60 ms, with no dip between them, as a long vowel whose end falls (written bȗst, the vowel would hold its level for 170 ms); kept as written, a question for the tester. In the golden corpus four lines change, each by its word: two English sentences with boost, iPhone, iphone. Test: `technical_words_of_the_bundled_dictionary_in_every_language` in `tests/formant.rs`.
+- **Fixed in:** this commit
+- **To confirm:** the Croatian tester
 
 ### I-45 HRT in capitals is the broadcaster
 
