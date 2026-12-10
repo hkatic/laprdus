@@ -6,6 +6,15 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## The maintainer's word (2026-12-10, evening)
+
+The maintainer confirmed ljubìmica, short (question 16 of the Croatian tester's file), and asked for pozornost on the second syllable, long (I-49). On `beta`, then into `dev`, the three language branches and `lang-wip`, and pushed; no new build number (the maintainer's decision).
+
+In order:
+
+1. [x] Croatian: pozornost and nepozornost in every form, and pozornica by the dictionaries (I-49): b681a45
+2. [ ] The workspace tests, the merges, the push
+
 ## The feedback folder (2026-12-10, afternoon)
 
 The Croatian tester's list was replaced in the afternoon by two words: ljubimci and narudžba, every form (I-48, Croatian only). Nothing else in the folder is new: the questions of 2026-12-09 (Slovenian, 7 to 12) and 2026-12-10 (both testers) have no answers yet, and the Slovenian list is the app names of I-47.
@@ -273,7 +282,6 @@ In the order the maintainer asked for:
   - buust and PiiSii sound as one long vowel whose end is softer: right, or should they be one long vowel (bûst, Pî Sî)? (I-46)
   - The technical words' case forms (iPhonea, na iPhoneu, Windowsa): as written, as now, or as Ajfona, na Ajfonu, Vindousa? (I-46)
   - pravo and prav: the adjective before a noun (prava stvar, u pravom trenutku) as the noun's právo, as now, or prȃva, prȃvom? (I-43)
-  - ljubimica: ljubìmica, short, as the dictionaries and now, or long like ljubímci? (I-48; added in the afternoon)
 - **For the Slovenian tester** (asked on 2026-12-10, `Slovenian Testers Feedback/pitanja_2026-12-10.txt`):
   - Copilot: with its c, as now, Kopilot, or Kopajlot? (I-47)
   - iOS and macOS on the last syllable, as English and now, or on the first? (I-47)

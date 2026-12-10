@@ -2120,7 +2120,22 @@ first syllable by the default, are as the two dictionaries have them.
 Exact paradigms in Croatian's own part of `hr/lexicon/entries.rs`: a stem
 *ljubim-* would have taken the verb's *ljȗbīm*, *ljȗbīmo*. Serbian and
 Bosnian are unchanged. Test: `ljubimci_and_narudzba_are_long_in_every_form`
-in `src/common/languages/tests.rs`.
+in `src/common/languages/tests.rs`. The maintainer confirmed *ljubìmica*,
+short, the same evening.
+
+**Pozornost, the maintainer, 10 December 2026, evening.**
+
+*pozornost* on the second syllable, a long *o* (`ISSUES.md` I-49), in
+Croatian, like the tester's two words before it. It had the default
+accent, short and on the first syllable. HJP and Školski rječnik agree:
+*pozórnōst*, G *pozórnosti*, I *pozórnošću* / *pozórnosti*, the rising
+tone; HJP *nepozórnōst* the same. *pozornica*, the stage, also read on
+the first syllable, is *pozórnica*, G pl *pozórnīcā* in both (Školski's
+*pòzōrnica*, a woman of the rank *pozornik*, is rare and gives way). The
+adjective stays on the first syllable, as both have it (HJP *pózōran*,
+Školski *pòzōran*, definite *pòzōrnī*). Exact paradigms in Croatian's own
+part of `hr/lexicon/entries.rs`; Serbian and Bosnian are unchanged. Test:
+`pozornost_is_long_on_the_second_syllable` in `src/common/languages/tests.rs`.
 
 **Ispuna, Hrvata, vatrogasci, kafanica, laganica, muškarci, policajci and nisi,
 12 October 2026.**
