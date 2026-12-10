@@ -94,18 +94,18 @@
             "comment": "Social media platform"
         },
         {
-            "grapheme": "Messenger(a|u|e|om)?",
+            "grapheme": "Messenger(jema|jem|jev|jih|ji|ja|ju|je|om|a|u|e)?",
             "phoneme": "Mesindžer$1",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "Messaging app and Croatian case endings; first-syllable stress in the accent lexicon"
+            "comment": "Messaging app with its Croatian and Slovenian case endings, the longer endings first (the match is not taken back for a shorter one); first-syllable stress in the accent lexicons"
         },
         {
-            "grapheme": "WinTalker(a|u|e|om)?",
+            "grapheme": "WinTalker(jema|jem|jev|jih|ji|ja|ju|je|om|a|u|e)?",
             "phoneme": "Vintoker$1",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "Speech synthesizer and Croatian case endings; user-requested vin-TO-ker in the accent lexicon"
+            "comment": "Speech synthesizer with its Croatian and Slovenian case endings, the longer endings first; user-requested vin-TO-ker in the accent lexicons"
         },
         {
             "grapheme": "Teams",

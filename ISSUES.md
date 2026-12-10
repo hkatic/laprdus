@@ -11,14 +11,17 @@ Testers are named by role only.
 
 ## Open
 
+## Fixed, waiting for confirmation
+
 ### I-47 Slovenian: app names stressed on the middle syllable
 
 - **Where:** Slovenian
 - **Reported:** the Slovenian tester, 2026-12-10: "Foreign app names: Laprdus stresses many of them on the middle syllable instead of the first. It must be `messenger, chat`gpt, `Instagram, `TikTok, `Facebook, `Whatsapp..."
 - **Was:** a word in no Slovenian table takes the second-last syllable, and Slovenian has no rules for English words: instágram, mesíndžer (the bundled Mesindžer), the GPT of ChatGPT džipíti (Čet Džipiti), and also telegrám, spotífi, firéfoks, copílot, pinterést, ubér, majkrósoft, džiméil, džeminái, lukáut, and the new Vindous vindóus. Facebook (Fejzbuk), WhatsApp (Watsap) and TikTok were already on the first syllable.
 - **Wanted (the maintainer's answer, 2026-12-10):** the named apps, every name the bundled dictionary rewrites, and about 20 other common app names, each with the stress of its English pronunciation; Slovenian only.
-
-## Fixed, waiting for confirmation
+- **Now:** whole forms in `HAND_ENTRIES` of `sl/lexicon.rs`, on the syllable English stresses (CMUdict; Wiktionary /ˌmækoʊˈɛs/ for macOS: ajoès, mék oès), the stressed e and o long and close as in the English loans of SP 2001 (ménedžer, ténis, séndvič, džéz; pilót, krós); Fran has none of the names. The dictionary's spellings and the English ones with their Slovenian case forms: mésindžer, džípiti, ínstagram, tíktok, féjzbuk, vátsap, jútjub, gúgl, džímeil, májkrosoft, áutluk, lúkaut, víndous; Facebook, Microsoft, WhatsApp, YouTube, Google, Gmail, Outlook in the forms the dictionary does not rewrite (na Facebooku, Microsofta, Microsoftovih, na YouTubu; SUK 1.1 has them), with the dictionary's sounds; spótifi, fírefoks, cópilot, pínterest, úber, póver (PowerPoint), tvítter, víber, nétfliks, díscord, dròpboks, réddit, each with its case forms; the unstressed e of an English -er is a full e and the noun goes by -ja, as kompjúter -ja [kompjúter], skéner, póster, láser of SSKJ² and SP 2001 (Twitter, Viber had a schwa). Telegram, spelled like the telegrám of SSKJ², is télegram only with a capital inside a clause (Pošlji na Telegram, na Telegramu; Telegram je prišel and telegram stay telegrám: `APP_NAMES_INSIDE` in `sl/readings.rs`). Messenger and WinTalker take the Slovenian endings in the bundled dictionary too (Messengerja, Messengerjem: Mesindžerja ...), the longer endings first, since the whole-word check does not take a match back. Vintóker stays as the maintainer asked; Netflix, Glovo, Wolt, Bolt, Android (SSKJ² andróid) and Signal were right and are kept. Copilot keeps its c, read [ts] as before: a question for the tester. A form list after spelling=pronunciation now puts the ending on both sides (`facebook=féjzbuk|a` is facebooka=féjzbuka; it gave every form the same key), in `Lexicon::add()` and in `slovenian_words.py`, which mirrors it. The generated tables regenerate byte for byte. SUK 1.1, all sentences through the old and the new build: the 66 tokens that move are forms of Facebook, Microsoft, Twitter and Google, each to the first syllable. Tests: `slovenian_app_names_on_the_first_syllable_2026_12_10` in `sl/tests.rs`, `slovenian_app_names_through_the_bundled_dictionary` in `tests/formant.rs`.
+- **Fixed in:** this commit
+- **To confirm:** the Slovenian tester
 
 ### I-46 Technical words in the bundled dictionary
 

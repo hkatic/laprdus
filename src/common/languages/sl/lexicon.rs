@@ -123,6 +123,40 @@ const HAND_ENTRIES: &[&str] = &[
     "hŕvojetov||a|o|i|e|ega|emu|em|ih|im|imi|ima",
     "kátić||a|u|em|i|e|ev|ih|ema|eva|evo|evi|eve|evega|evemu|evem|evih|evim|evimi|evima",
     "žívjo", "zarádi", "médtem", "anglésk*", "laprdus=láprdus*",
+    // App names, on the syllable English stresses (CMUdict; Wiktionary
+    // /ˌmækoʊˈɛs/ for macOS), the stressed e and o long and close as in the
+    // English loans of SP 2001 (ménedžer, ténis, véstern, séndvič, džéz;
+    // pilót, krós): the Slovenian tester's report of 2026-12-10, ISSUES.md
+    // I-47 ("`messenger, chat`gpt, `Instagram"), and the maintainer's answer,
+    // the named apps, the names the bundled dictionary rewrites and about 20
+    // common apps. Fran has none of them. Spelled as the dictionary writes
+    // them (Mesindžer, ČetDžipiti, Majkrosoft ...) or as the text does, with
+    // the Slovenian case endings (the dictionary passes Messengerja on as
+    // Mesindžerja) and the Croatian ones it also makes. Vintóker (WinTalker)
+    // as the maintainer asked for it in the bundled dictionary. The app
+    // Telegram, spelled like the telegrám of SSKJ², is in name_reading().
+    "mésindžer||ja|ju|jem|ji|jev|jih|jema|je|a|u|e|om",
+    "vintóker||ja|ju|jem|ji|jev|jih|jema|je|a|u|e|om",
+    // The possessive adjectives as whole forms: Sloleks's network-accented
+    // faceboókov would come back as a form of the table under a hand stem
+    "džípiti", "ínstagram||a|u|om|i|ov|ih|e|oma", "tíktok||a|u|om",
+    "féjzbuk||a|u|om|ov|ova|ove|ovega|ovem|ovemu|ovi|ovih|ovim|ovimi|ovo", "vátsap||a|u|om", "jútjub||a|u|om", "gúgl||a|u|om",
+    "džímeił||a|u|om", "májkrosoft||a|u|om|ov|ova|ove|ovega|ovem|ovemu|ovi|ovih|ovim|ovimi|ovo", "áutluk||a|u|om", "lúkaut", "víndous||a|u|om",
+    "ajoès", "oès",
+    // The case forms the dictionary does not rewrite, written in English
+    // (SUK 1.1: Microsofta, Microsoftu, Microsoftovih, Facebooka, na
+    // Facebooku, Facebookove, YouTubu), with the dictionary's sounds; the
+    // ending goes on both sides of the =. Keys are spelled as the lexicon
+    // sees them, x, y and w rewritten (Spotify spotifi, Firefox firefoks,
+    // Power pover, Whatsapp vhatsapp, YouTube joutube)
+    "facebook=féjzbuk||a|u|om|ov|ova|ove|ovega|ovem|ovemu|ovi|ovih|ovim|ovimi|ovo", "microsoft=májkrosoft||a|u|om|ov|ova|ove|ovega|ovem|ovemu|ovi|ovih|ovim|ovimi|ovo", "vhatsapp=vátsap||a|u|om",
+    "joutub=jútjub|a|u|om", "googl=gúgl|a|u|om", "gmail=džímeił||a|u|om", "outlook=áutluk||a|u|om",
+    // The unstressed e of an English -er is a full e, and the noun goes
+    // by -ja, as kompjúter -ja [kompjúter], skéner, póster, láser of SSKJ²
+    // and SP 2001
+    "spótifi||ja|ju|jem", "fírefoks||a|u|om", "cópilot||a|u|om", "pínterest||a|u|om", "úber||ja|ju|jem",
+    "póver", "tvítter||ja|ju|jem", "víber||ja|ju|jem", "nétfliks||a|u|om", "díscord||a|u|om",
+    "dròpboks||a|u|om", "réddit||a|u|om",
 ];
 
 /// The flags a notation letter carries, and the plain letter it stands for;
@@ -306,7 +340,8 @@ pub(super) fn find_in_table(table: &str, key: &[char]) -> Option<Vec<char>> {
 ///             either part (zač|éti|éla|nèm; an empty ending is the bare prefix)
 ///   =         spelling=pronunciation, when the pronunciation cannot be
 ///             turned back into the spelling (vse=wsè is not needed: v is by
-///             rule; hotel=hotél is)
+///             rule; hotel=hotél is); with a form list the ending goes on
+///             both sides (facebook=féjzbuk|a|u: facebooka=féjzbuka ...)
 /// ```
 ///
 /// The spelling the entry is for is the entry without its marks (ə -> e,
@@ -383,15 +418,26 @@ impl Lexicon {
             entries.insert(entry.key, entry.pron);
             true
         };
-        // A form list: prefix|ending|ending; marks may sit in either part
+        // A form list: prefix|ending|ending; marks may sit in either part.
+        // After spelling=pronunciation the ending goes on both sides
+        // (facebook=féjzbuk|a is facebooka=féjzbuka), without a stem's *
+        // on the spelling
         let mut parts = marked.split(|&c| c == '|');
         let prefix = parts.next().unwrap_or_default();
         if prefix.len() == marked.len() {
             return insert(marked);
         }
+        let spelling = prefix.iter().position(|&c| c == '=').map(|eq| prefix.split_at(eq));
         let mut ok = true;
         for ending in parts {
-            ok &= insert(&[prefix, ending].concat());
+            let form = match spelling {
+                Some((spelling, pron)) => {
+                    let bare = ending.strip_suffix(&['*']).unwrap_or(ending);
+                    [spelling, bare, pron, ending].concat()
+                }
+                None => [prefix, ending].concat(),
+            };
+            ok &= insert(&form);
         }
         ok
     }
@@ -540,5 +586,12 @@ mod tests {
         assert!(!lexicon.add(&chars("zač|eti|éla")));
         assert!(!lexicon.add(&chars("mesto")));
         assert!(lexicon.find_stem(&chars("začela"), None).is_none() && !lexicon.is_empty());
+        // A form list after spelling=pronunciation: the ending on both sides
+        assert!(lexicon.add(&chars("facebook=féjzbuk||a|ov*")));
+        assert_eq!(lexicon.find_exact(&chars("facebook")), Some(chars("féjzbuk")));
+        assert_eq!(lexicon.find_exact(&chars("facebooka")), Some(chars("féjzbuka")));
+        assert_eq!(lexicon.find_exact(&chars("facebookov")), None);
+        let (length, pron) = lexicon.find_stem(&chars("facebookove"), None).expect("the stem facebookov*");
+        assert_eq!((length, pron), (10, chars("féjzbukov")));
     }
 }

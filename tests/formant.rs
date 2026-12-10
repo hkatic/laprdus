@@ -3455,6 +3455,50 @@ fn technical_words_of_the_bundled_dictionary_in_every_language() {
     }
 }
 
+/// The Slovenian tester's report of 2026-12-10 (ISSUES.md I-47): in
+/// Slovenian the names the bundled dictionary rewrites reach the lexicon's
+/// readings on the first syllable, Messenger and WinTalker with their
+/// Slovenian case endings too (the readings themselves are checked in
+/// `slovenian_app_names_on_the_first_syllable_2026_12_10`)
+#[test]
+fn slovenian_app_names_through_the_bundled_dictionary() {
+    let mut speaker = Speaker::empty();
+    assert!(speaker.dictionary().load_file(&dictionary_or("LAPRDUS_DICTIONARY", "internal.json")));
+    let mut bare = Speaker::empty();
+    for s in [&mut speaker, &mut bare] {
+        s.set_voice("zvonko").expect("zvonko");
+        assert!(s.set_language("sl"));
+    }
+    let mut failures = Failures::new();
+    for (written, rewritten) in [
+        ("Messenger", "Mesindžer"),
+        ("Pišem na Messenger.", "Pišem na Mesindžer."),
+        ("Messengerja", "Mesindžerja"),
+        ("Na Messengerju", "Na Mesindžerju"),
+        ("z Messengerjem", "z Mesindžerjem"),
+        ("Messengerji", "Mesindžerji"),
+        ("Messengerjev", "Mesindžerjev"),
+        ("v Messengerjih", "v Mesindžerjih"),
+        ("z Messengerjema", "z Mesindžerjema"),
+        ("Messengerje", "Mesindžerje"),
+        ("z WinTalkerjem", "z Vintokerjem"),
+        ("ChatGPT", "ČetDžipiti"),
+        ("Facebook", "Fejzbuk"),
+        ("Whatsapp", "Watsap"),
+        ("Microsoft", "Majkrosoft"),
+        ("Gmail", "Džimeil"),
+        ("Outlook", "Autluk"),
+        ("Lookout", "Lukaut"),
+        ("Gemini", "Džeminai"),
+        ("Windows", "Vindous"),
+    ] {
+        failures.check(speaker.say(written) == bare.say(rewritten), || format!("{written} is not {rewritten}"));
+    }
+    failures.finish();
+    // Not a form: the rule does not take a word that only begins so
+    assert!(speaker.say("Messengerjevka") == bare.say("Messengerjevka"));
+}
+
 #[test]
 fn english_words_are_stressed_where_english_stresses_them() {
     // A word with a capital after small letters is read as its parts,
