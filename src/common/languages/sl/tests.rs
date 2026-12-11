@@ -1927,3 +1927,24 @@ fn slovenian_app_names_on_the_first_syllable_2026_12_10() {
         assert_eq!(phones(&frontend, &name.to_uppercase()), reading, "{name}");
     }
 }
+
+/// The case forms the bundled dictionary gives the technical words since
+/// 2026-12-11 (ISSUES.md I-54), on the first syllable as their nominatives;
+/// VoiceOver's genitive in -ja only as the part of a word with inner
+/// capitals, since overja alone is the verb overjati (the review of I-54)
+#[test]
+fn slovenian_case_forms_of_the_technical_words_2026_12_11() {
+    let frontend = slovenian();
+    check(
+        &frontend,
+        &[
+            ("Na Ajfonu", "na 'a:jfOnu"),
+            ("Nimam Ajfona", "n'i:mam 'a:jfOna"),
+            ("V Vindousih", "u v'i:ndOusih"),
+            ("Na Ajpedu", "na 'a:jpEdu"),
+            ("Z VoisOverjem", "z v'ó:is 'ó:vErjEm"),
+            ("Brez VoisOverja", "brEz v'ó:is 'ó:vErja"),
+            ("Notar overja podpis", "nOt'a:r Ov'é:rja pOtp'i:s"),
+        ],
+    );
+}

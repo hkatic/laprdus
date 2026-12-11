@@ -404,11 +404,17 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>]) {
     // modifier in -ih (svih vremena, poznatih imena), and for imena after
     // a word of quantity (pet imena, nekoliko imena), which leaves the
     // countless vremena alone (malo vremena). A bare su before it is not a
-    // cue: Imali su vremena is the genitive singular.
+    // cue: Imali su vremena is the genitive singular, and su after it is none
+    // after a word of quantity (Puno vremena su proveli). ona is "she" as
+    // often as "those": a modifier only after a preposition (u ona vremena;
+    // Ona vremena nema).
+    const QUANTITY: &[&str] = &[
+        "koliko", "nekoliko", "toliko", "puno", "mnogo", "više", "manje", "dosta", "malo", "previše", "premalo",
+        "nimalo", "imalo", "nešto",
+    ];
     const NEUTER_PLURAL: &[&str] = &[
         "ta",
         "ova",
-        "ona",
         "sva",
         "neka",
         "mnoga",
@@ -501,20 +507,23 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>]) {
         }
         let previous = i.checked_sub(1).map(|at| &spelling[at][..]);
         // A modifier before su: kakva su vremena
-        let modifier = match previous {
-            Some(su) if eq(su, "su") => i.checked_sub(2).map(|at| &spelling[at][..]),
-            other => other,
+        let modifier_at = match previous {
+            Some(su) if eq(su, "su") => i.checked_sub(2),
+            _ => i.checked_sub(1),
         };
+        let modifier = modifier_at.map(|at| &spelling[at][..]);
+        let after_preposition = |at: usize| {
+            at.checked_sub(1).is_some_and(|before| is_one_of(&spelling[before], &["u", "na", "za", "kroz", "uz", "po"]))
+        };
+        let those = modifier.is_some_and(|w| eq(w, "ona")) && modifier_at.is_some_and(after_preposition);
+        let quantity = previous.is_some_and(|w| is_one_of(w, QUANTITY));
         let long_plural = modifier.is_some_and(genitive_plural)
-            || (imena
-                && previous.is_some_and(|w| {
-                    is_one_of(w, COUNTING_NUMBERS)
-                        || is_one_of(w, &["koliko", "nekoliko", "toliko", "puno", "mnogo", "više", "manje", "dosta"])
-                }));
+            || (imena && previous.is_some_and(|w| is_one_of(w, COUNTING_NUMBERS) || is_one_of(w, QUANTITY)));
         let plural = long_plural
             || modifier.is_some_and(neuter_plural)
+            || those
             || previous.is_some_and(|w| is_one_of(w, &["na", "u", "uz", "kroz"]))
-            || spelling.get(i + 1).is_some_and(|next| eq(next, "su"));
+            || (!quantity && spelling.get(i + 1).is_some_and(|next| eq(next, "su")));
         if plural {
             let word = &mut words[i];
             word.stress = Some(1);
@@ -630,6 +639,57 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>]) {
             || (ends_with(w, "je") && !ends_with(w, "ije"))
             || is_one_of(w, &["vrijeme", "ime", "srce", "lice", "more", "sunce", "dijete", "rame", "sjeme", "pleme"])
     };
+    // Past je only the nouns of the set phrases (Prava je istina, šteta,
+    // sramota; Pravo je čudo, pitanje): a predicate there agrees with the
+    // noun právo (Pravo je ukinuto, Pravo je sveto)
+    const AFTER_JE_NEUTER: &[&str] = &[
+        "čudo",
+        "vrijeme",
+        "pitanje",
+        "mjesto",
+        "zadovoljstvo",
+        "umijeće",
+        "olakšanje",
+        "osvježenje",
+        "iznenađenje",
+        "uživanje",
+        "blago",
+        "bogatstvo",
+        "otkriće",
+        "carstvo",
+        "ludilo",
+        "prokletstvo",
+        "remek-djelo",
+    ];
+    // The noun's genitive after a noun that governs it (zaštita prava,
+    // ostvarivanje prava; a verbal noun in -anje, -enje, not a present such
+    // as počinje), and its object after imati (Imaš pravo ovdje biti:
+    // every token of hr500k after a form of imati or nemati is the noun)
+    const GOVERNING: &[&str] = &[
+        "zaštita",
+        "zaštite",
+        "zaštitu",
+        "zaštiti",
+        "zaštitom",
+        "povreda",
+        "povrede",
+        "povredu",
+        "povredi",
+        "povredom",
+        "nositelj",
+        "nositelja",
+        "nositelji",
+        "prijenos",
+        "prijenosa",
+        "gubitak",
+        "gubitka",
+        "stjecanje",
+    ];
+    const HAVE: &[&str] = &[
+        "imam", "imaš", "ima", "imamo", "imate", "imaju", "imao", "imala", "imalo", "imali", "imale", "imati",
+        "imajući", "nemam", "nemaš", "nema", "nemamo", "nemate", "nemaju", "nemao", "nemala", "nemalo", "nemali",
+        "nemale", "nemati",
+    ];
     let law = |w: &[char]| {
         ends_with_any(w, &["sko", "čko", "ško", "ćko"])
             || (w.len() >= 5 && ends_with(w, "no") && !is_one_of(w, &["jedno", "njeno", "svakodnevno"]))
@@ -640,7 +700,8 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>]) {
             continue;
         }
         // "Prava je šteta", "Pravo je čudo": the noun past je
-        let at = i + 1 + usize::from(spelling.get(i + 1).is_some_and(|w| eq(w, "je")));
+        let past_je = spelling.get(i + 1).is_some_and(|w| eq(w, "je"));
+        let at = i + 1 + usize::from(past_je);
         let Some(next) = spelling.get(at).map(|w| &w[..]).filter(|w| content(w)) else {
             continue;
         };
@@ -648,7 +709,21 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>]) {
             continue;
         }
         let previous = i.checked_sub(1).map(|at| &spelling[at][..]);
-        let adjective = if eq(&words[i].w, "pravom") {
+        let governed = previous.is_some_and(|w| {
+            is_one_of(w, GOVERNING)
+                || is_one_of(w, HAVE)
+                || (w.len() >= 6
+                    && ends_with_any(w, &["anje", "enje", "anja", "enja", "anju", "enju", "anjem", "enjem"]))
+        });
+        let adjective = if governed {
+            false
+        } else if past_je {
+            if eq(&words[i].w, "pravo") {
+                is_one_of(next, AFTER_JE_NEUTER)
+            } else {
+                eq(&words[i].w, "prava") && (is_one_of(next, FEMININE) || feminine_i(next) || eq(next, "sramota"))
+            }
+        } else if eq(&words[i].w, "pravom") {
             ends_with_any(next, &["u", "om", "em", "im", "oj", "ome", "omu"])
                 && !previous.is_some_and(|w| is_one_of(w, &["s", "sa"]))
         } else if eq(&words[i].w, "pravu") {

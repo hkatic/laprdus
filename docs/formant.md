@@ -2192,10 +2192,12 @@ the singular (*vrȅmena*, *vrȅmenu*, *vrȅmenom*, *ȉmena* ...) and
 and *imena* as the plural where the clause shows it:
 
 - a neuter plural modifier right before, or before *su* (*ova*, *stara*,
-  *kakva su*, *recesijska*, *najznačajnija*);
+  *kakva su*, *recesijska*, *najznačajnija*); *ona*, also "she", only
+  after a preposition (*u ona vremena*; *Ona vremena nema*);
 - a preposition that takes the accusative right before (*na*, *u*, *uz*,
   *kroz*);
-- *su* right after (*Vremena su teška*);
+- *su* right after (*Vremena su teška*), but not after a word of quantity
+  (*Puno vremena su proveli*);
 - the genitive plural, long, after a modifier in *-ih* (*svih vremena*,
   *poznatih imena*), and for *imena* alone after a word of quantity (*pet
   imena*, *nekoliko imena*; *malo vremena* stays the singular).
@@ -2228,7 +2230,13 @@ a feminine noun its ending (*-ija, -ica, -ina, -oba, -ota, -ća, -ada,
 -ava, -iza, -ika*, not *-nika*) or a list shows, never before *manjina*,
 *žena* and the genitives that follow the noun (*prava radnika*, *pravo
 glasa*). A function word, a verb or the end of the clause after the form
-leaves the noun. The adjective's forms no noun or verb shares (*pravog*,
+leaves the noun, and so do a form of *imati* or *nemati* before it (*Imaš
+pravo ovdje biti*: every such token of hr500k is the noun) and a noun that
+governs its genitive (*zaštita prava osoba*, *ostvarivanje prava*: a
+verbal noun in *-anje*, *-enje*, not a present such as *počinje*). Past
+*je* only the nouns of the set phrases (*Prava je istina*, *šteta*,
+*sramota*; *Pravo je čudo*, *pitanje*): a predicate there agrees with the
+noun (*Pravo je ukinuto*, *Pravo je sveto*). The adjective's forms no noun or verb shares (*pravog*,
 *pravoj*, *pravih* ...) are *prȃv-* in the lexicon; *pravi*, *prave*,
 *pravim*, also forms of *praviti*, stay as they were (a question for the
 tester). Measured on hr500k (320 tokens of the four forms, each clause
@@ -2263,7 +2271,9 @@ moved the stress to the ending (*ajfóna*, *vindoúsih*), so `HAND_ENTRIES`
 has the forms on the first syllable, as I-47 put the nominatives (*ájfon*,
 *ájped*, *ájpod*, *gíthab*, *fláit*, *búust*, *víndous* with every
 Slovenian ending; *óver* by *-ja* and without *-i* and *-e*, which are
-forms of *overíti*; *VoiceOver* alone now has the full *e* of I-47's
+forms of *overíti*, its genitive *Overja* only as the part of a word with
+inner capitals (*VoisOverja*), because *overja* alone is the present of
+*overjati* (*Notar overja podpis*); *VoiceOver* alone now has the full *e* of I-47's
 English *-er* where it had a schwa). Test:
 `technical_words_of_the_bundled_dictionary_in_every_language` in
 `tests/formant.rs`.

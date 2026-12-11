@@ -160,12 +160,15 @@ const MASCULINE_O: &[&str] = &[
 
 /// The neuter nouns in -e that do not end in -je: the rest of the words in -e
 /// before a number are mostly feminine genitives (minute, ure, litre, mjere,
-/// teme, karte), which the endings -me, -te, -re had taken for neuters.
+/// teme, karte, svađe, ulice), which the endings -me, -te, -re, -đe had taken
+/// for neuters.
 #[rustfmt::skip]
 const NEUTER_E: &[&str] = &[
     "ime", "vrijeme", "vreme", "rame", "sjeme", "seme", "pleme", "tjeme", "vime", "breme", "dugme",
     "dijete", "dete", "tele", "pile", "mače", "pače", "unuče", "štene", "ždrijebe", "ždrebe", "uže",
     "more", "srce", "sunce", "lice", "proljeće", "proleće",
+    "oruđe", "posuđe", "suđe", "zviježđe", "zvežđe", "drvce", "zrnce", "jajce", "smeće", "voće", "povrće",
+    "drveće", "cvijeće", "cveće", "pruće",
 ];
 
 /// The feminine genitives in -je, -lje, -nje (not -ije), among the neuters

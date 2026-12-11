@@ -1969,7 +1969,7 @@ fn a_croatian_testers_accents_of_2026_12_11() {
         ("pozoran", 0, R, true), ("pozorno", 0, R, true), ("pozorni", 0, R, true), ("pozornog", 0, R, true),
         ("pridjev", 0, R, true), ("pridjeva", 0, R, true), ("pridjevima", 0, R, true),
         ("naglašeni", 0, R, false), ("naglašen", 0, R, false), ("naglašenog", 0, R, false),
-        ("padež", 0, R, true), ("padeža", 0, R, true), ("padežima", 0, R, true),
+        ("padež", 0, R, true), ("padeža", 0, R, true), ("padežem", 0, R, true), ("padežima", 0, R, true),
         ("oblici", 1, R, true), ("oblicima", 1, R, true), ("oblike", 1, R, true),
         ("nijedanput", 2, R, false), ("ugrađenom", 0, R, false), ("ugrađen", 0, R, false),
         ("dopuna", 0, F, false), ("dopune", 0, F, false), ("dopunom", 0, F, false),
@@ -1999,6 +1999,9 @@ fn a_croatian_testers_accents_of_2026_12_11() {
     let in_clause: &[(&str, usize, Accent, bool)] = &[
         ("Kristijana nema", 0, R, false), ("Vidio sam Kristijana", 4, R, false),
         ("u svim oblicima", 3, R, true), ("To je duboka tuga", 5, F, true),
+        // the noun dȍpuna inside a clause; at its head the imperative of
+        // dopuniti, as before (the review of I-51)
+        ("Nema dopune", 2, F, false),
     ];
     for &(text, stress, tone, long_vowel) in in_clause {
         let vowels = nuclei(&read(&frontend, text));
@@ -2009,8 +2012,10 @@ fn a_croatian_testers_accents_of_2026_12_11() {
     // The singular of oblik stays (the maintainer's decision), and the
     // verbs beside the new entries keep their accents
     #[rustfmt::skip]
-    let unchanged: &[(&str, usize, Accent)] =
-        &[("oblik", 0, N), ("obliku", 0, N), ("oblikom", 0, N), ("ostaviti", 0, R), ("promatrati", 1, R)];
+    let unchanged: &[(&str, usize, Accent)] = &[
+        ("oblik", 0, N), ("obliku", 0, N), ("oblikom", 0, N), ("ostaviti", 0, R), ("promatrati", 1, R),
+        ("Dopuni tekst", 0, N),
+    ];
     for &(text, stress, tone) in unchanged {
         let vowels = nuclei(&read(&frontend, text));
         assert!(vowels[stress].stressed && vowels[stress].accent == tone, "{text}");
@@ -2043,6 +2048,9 @@ fn vremena_and_imena_by_number() {
         ("uz imena članova", 1, true, false), ("recesijska vremena", 4, true, false),
         ("svih vremena", 1, true, true), ("glagolskih vremena", 3, true, true),
         ("pet imena", 1, true, true), ("nekoliko imena", 4, true, true),
+        // su after a word of quantity, and ona "she" (the review of I-52)
+        ("Puno vremena su proveli", 2, false, false), ("Malo vremena su imali", 2, false, false),
+        ("Ona vremena nema", 2, false, false), ("u ona vremena", 3, true, false),
     ];
     for &(text, at, plural, long_vowel) in cases {
         let vowels = nuclei(&read(&frontend, text));
@@ -2083,6 +2091,11 @@ fn the_adjective_prav_before_a_noun() {
         ("prava i obveze", 0, false), ("s pravom kažemo", 0, false), ("prava radnika", 0, false),
         ("pravo glasa", 0, false), ("međunarodno pravo", 5, false), ("Ti si u pravu", 3, false),
         ("pravo koristiti", 0, false), ("Pravo je temelj države", 0, false), ("po pravu", 1, false),
+        // a predicate past je, a governing noun, imati (the review of I-53)
+        ("Pravo je ukinuto", 0, false), ("Pravo je sveto", 0, false), ("Pravo je opće", 0, false),
+        ("Zaštita prava osoba", 3, false), ("Imaš pravo ovdje biti", 2, false),
+        ("Imaš pravo malo odmoriti", 2, false), ("Ona je prava osoba", 3, true),
+        ("Prava je sramota", 0, true),
     ];
     for &(text, at, adjective) in cases {
         let vowels = nuclei(&read(&frontend, text));

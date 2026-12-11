@@ -157,10 +157,11 @@ const HAND_ENTRIES: &[&str] = &[
     // endings since 2026-12-11 (a Croatian tester's answer, ISSUES.md
     // I-54: iPhonea Ajfona, na iPadu Ajpedu), on the first syllable as their
     // nominatives (I-47); VoiceOver's Over by -ja like the English -er
-    // nouns above, and not over-i, over-e, forms of overíti
+    // nouns above, and not over-i, over-e, forms of overíti, nor overja,
+    // overjati's (Vois|Overja is read in frontend.rs, as a camel part)
     "ájfon||a|u|om|i|ov|ih|e|oma", "ájped||a|u|om|i|ov|ih|e|oma", "ájpod||a|u|om|i|ov|ih|e|oma",
     "gíthab||a|u|om|i|ov|ih|e|oma", "fláit||a|u|om|i|ov|ih|e|oma", "búust||a|u|om|e",
-    "óver||ja|ju|jem|ji|jev|jih|jema|je|a|u|om",
+    "óver||ju|jem|ji|jev|jih|jema|je|a|u|om",
     // The unstressed e of an English -er is a full e, and the noun goes
     // by -ja, as kompjúter -ja [kompjúter], skéner, póster, láser of SSKJ²
     // and SP 2001

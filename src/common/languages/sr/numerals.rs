@@ -160,12 +160,15 @@ const MASCULINE_O: &[&str] = &[
 
 /// The neuter nouns in -e that do not end in -je: the rest of the words in -e
 /// before a number are mostly feminine genitives (minute, ure, litre, mjere,
-/// teme, karte), which the endings -me, -te, -re had taken for neuters.
+/// teme, karte, svađe, ulice), which the endings -me, -te, -re, -đe had taken
+/// for neuters.
 #[rustfmt::skip]
 const NEUTER_E: &[&str] = &[
     "ime", "vrijeme", "vreme", "rame", "sjeme", "seme", "pleme", "tjeme", "vime", "breme", "dugme",
     "dijete", "dete", "tele", "pile", "mače", "pače", "unuče", "štene", "ždrijebe", "ždrebe", "uže",
     "more", "srce", "sunce", "lice", "proljeće", "proleće",
+    "oruđe", "posuđe", "suđe", "zviježđe", "zvežđe", "drvce", "zrnce", "jajce", "smeće", "voće", "povrće",
+    "drveće", "cvijeće", "cveće", "pruće",
 ];
 
 /// The feminine genitives in -je, -lje, -nje (not -ije), among the neuters
@@ -519,8 +522,9 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
     // A feminine a-stem by its stem, whatever the preposition: jedne minute,
     // jednom minutom, jednoj minuti, za jednu minutu
     // minut is a masculine noun in Serbian (s jednim minutom, u jednom minutu):
-    // only the feminine genitive minute is minuta's
-    match feminine_a_ending(next).filter(|&end| end == "e" || !next.starts_with("minut")) {
+    // only the genitive minute and the dative and locative minuti are
+    // minuta's alone
+    match feminine_a_ending(next).filter(|&end| end == "e" || end == "i" || !next.starts_with("minut")) {
         Some("e") => return Some("jedne"),
         Some("om") => return Some("jednom"),
         Some("i") => return Some("jednoj"),

@@ -318,14 +318,22 @@ fn one_agrees_with_a_feminine_noun_in_e() {
             let two = if language == Serbian { "dve" } else { "dvije" };
             assert_eq!(numbers(language, text), expected.replace("TWO", two), "{text} {language:?}");
         }
-        // Serbian minut is masculine: s jednim minutom
-        let (with, alone) = if language == Serbian {
-            ("s jednim minutom", "jedan minuti")
-        } else {
-            ("s jednom minutom", "jednoj minuti")
-        };
+        // Serbian minut is masculine: s jednim minutom; minuti is minuta's
+        // dative and locative in every language (minut has minutu)
+        let with = if language == Serbian { "s jednim minutom" } else { "s jednom minutom" };
         assert_eq!(numbers(language, "s 1 minutom"), with, "{language:?}");
-        assert_eq!(numbers(language, "1 minuti"), alone, "{language:?}");
+        assert_eq!(numbers(language, "1 minuti"), "jednoj minuti", "{language:?}");
+        // the neuters in -đe, -će, -ce among the feminine genitives
+        for (text, expected) in [
+            ("1 oruđe", "jedno oruđe"),
+            ("1 posuđe", "jedno posuđe"),
+            ("1 drvce", "jedno drvce"),
+            ("1 smeće", "jedno smeće"),
+            ("1 svađe", "jedne svađe"),
+            ("1 ulice", "jedne ulice"),
+        ] {
+            assert_eq!(numbers(language, text), expected, "{text} {language:?}");
+        }
         assert_eq!(numbers(language, "1 urom"), "jednom urom", "{language:?}");
     }
 }

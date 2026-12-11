@@ -36,7 +36,7 @@ Testers are named by role only.
 - **Reported:** the Croatian tester's answer to question 12 of 2026-12-10: the case forms too, iPhonea Ajfona, na iPhoneu na Ajfonu, Windowsa Vindousa, u Windowsima u Vindousima, na iPadu na Ajpedu.
 - **Was:** the fourteen entries of I-46 match the whole word only; iPhonea, Windowsima are read by their letters ("iphonea", "vindovsima").
 - **Now:** nine entries of `data/hr/dictionary.json` take the Croatian and Slovenian endings, the longer first (iPhone also without its e, iPad, iPod, Windows, TestFlight, github `(oma|ima|ih|ov|om|a|u|e|i)?`, VoiceOver also the -ja endings, boost `(om|a|u|e)?`, play `(em|a|u)?`): iPhonea Ajfona, na iPadu Ajpedu, u Windowsima u Vindousima; iPhones, playlist, player, boosted, iPadOS and Windows-aplikacija as before. mac is left out (maca, macu), and PC and the -OS systems, written with a hyphen (PC-a): after every acronym the hyphenated ending is read as a word (USB-a u es be a), a question for the testers. Croatian reads the forms on the first syllable already; Slovenian `HAND_ENTRIES` put them there (ájfon, ájped, ájpod, gíthab, fláit, búust, víndous; óver by -ja). Test: `technical_words_of_the_bundled_dictionary_in_every_language`; `docs/formant.md`, "The technical words in their case forms"; both changelogs.
-- **Fixed in:** this commit
+- **Fixed in:** e232efe, and this commit (the review: the Slovenian verb overja, of overjati, is no longer VoiceOver's genitive, which is read only inside VoisOverja)
 - **To confirm:** the Croatian tester; the Slovenian forms the Slovenian tester
 
 ### I-53 Croatian: the adjective prav before a noun
@@ -45,7 +45,7 @@ Testers are named by role only.
 - **Reported:** the Croatian tester's answer to question 13 of 2026-12-10: the adjective before a noun is prȃva, prȃvom (To je prava stvar, u pravom trenutku).
 - **Was:** prava, pravo, pravu, pravom take the noun's právo everywhere (I-43).
 - **Now:** `homographs()` (`hr/clause.rs`) reads the adjective prȃva, prȃvo, prȃvu, prȃvom (HJP prȃvī) where the next word, or the word after je, is a noun the form agrees with (by ending, with lists of feminine nouns and i-stems), not after s (s pravom) or an adjective of law (međunarodno pravo), never before the noun's genitive complements; the adjective's own forms pravog, pravoj, pravih ... are prȃv- in the lexicon; pravi, prave, pravim (also praviti) as before, a question for the tester. Measured on hr500k, every token read: about 72 of 80 adjectives before a noun found, one noun of about 235 read as the adjective. Test: `the_adjective_prav_before_a_noun`; `docs/formant.md`, "The adjective prȃvī before a noun".
-- **Fixed in:** 1fc0f93
+- **Fixed in:** 1fc0f93, and this commit (the review: the noun in Pravo je ukinuto, Zaštita prava osoba, Imaš pravo ovdje biti)
 - **To confirm:** the Croatian tester
 
 ### I-52 Croatian: vremena and imena, plural and genitive singular
@@ -54,7 +54,7 @@ Testers are named by role only.
 - **Reported:** the Croatian tester, 2026-12-10 (answer 17): *vremena* as a plural (kakva su vremena) on the second syllable, as the genitive singular (imam li vremena, malo vremena) on the first; *imena* as a plural on the second, as the genitive singular (nečijeg imena) on the first.
 - **Was:** both on the first syllable everywhere, with no length (vr'emena, 'imena), vremenima and imenima too.
 - **Now:** the lexicon has the singular, HJP's vrȅmena, vrȅmenu, vrȅmenom, ȉmena, ȉmenu, ȉmenom, and the plural vremènima, imènima; `homographs()` (`hr/clause.rs`) reads vremena and imena as the plural vremèna, imèna after a neuter plural modifier (also before su: kakva su vremena), after na, u, uz, kroz, before su, and as the long G pl vreména, iména after a modifier in -ih and, for imena, after a word of quantity. Measured on hr500k: all 193 genitives singular kept, 27 of 36 plurals found (the nine missed are objects of verbs). Test: `vremena_and_imena_by_number`; `docs/formant.md`, "Vremena and imena, by number".
-- **Fixed in:** 5f3cf45
+- **Fixed in:** 5f3cf45, and this commit (the review: the singular in Puno vremena su proveli, Ona vremena nema)
 - **To confirm:** the Croatian tester
 
 ### I-51 Croatian: a tester's fourth list, and the words of the questions file
@@ -66,7 +66,7 @@ Testers are named by role only.
 - **Also reported** (the answer to question 17 of 2026-12-10, words heard while Laprdus read the questions file): pozoran and pozorno long on the first syllable; pridjev first syllable, long i; naglašeni first, short a; padež first, long a; oblici second, long i (the plural only: the maintainer, 2026-12-11); nijedanput on *dan*; ugrađenom, dopuna, elementaran first; popis, opis first, long o; primjer first, long i; množina second; stranci first, long a; naziv long a; genitivu and the names of the other cases first, instrumental on the third, dativ first with a long a; Severina with a long i.
 - **Was:** every word but instrumental and Severina on the default or another accent: short on the first syllable (naslov, nasilje, tema, pridjev, padež, popis, opis, primjer, naziv, stranci, oblici, množina, zgroženi, grozno, stvarno, pozoran), on the second or later (elipsa and zaboravljaju on the first; promatram, postaviti, postavljati, naglašeni, ugrađenom, dopuna on the second; elementaran on the a; genitivu, akuzativ and the other case names on the i or a), *túga* long rising with the peak heard on *-ga*, *Kristijana* at a clause's head the female name kristijána, *Kristijanovim* on *-ja-*, nijedanput on the first syllable.
 - **Now:** exact paradigms in Croatian's own part of `hr/lexicon/entries.rs` with HJP's tone (looked up 2026-12-11; a short vowel the tester wants long keeps its tone: pȏvijest, pópis, ópis), the verbs pòstaviti, pòstavljati, zabòravljati, promátrati (pròmātrām) in `hr/lexicon/verbs.rs`; tȗga falling and the female Kristijana like the male name, both questions back to the tester; oblíci, oblícima, oblíke and the singular òblik. Old against new over 32,301 words: 121 Croatian readings move, each a form of one of the words; Serbian and Bosnian none. Two older tests followed the dictionaries and now follow the tester (elementaran; Zvonko's povijest and tuga in the sixth listener list). Test: `a_croatian_testers_accents_of_2026_12_11`; `docs/formant.md`, "The tester's fourth list".
-- **Fixed in:** 2d1f0ac
+- **Fixed in:** 2d1f0ac, and this commit (the review: padežem, not padežom; the imperative Dopuni tekst as before)
 - **To confirm:** the Croatian tester
 
 ### I-50 One before a feminine noun in -e: "jedno minute"
@@ -75,7 +75,7 @@ Testers are named by role only.
 - **Reported:** the maintainer, 2026-12-11: "1 minute" is read *jedno minute*, not *jedne minute*; check how a numeral agrees with the word after it.
 - **Found:** the number converter guesses the noun's gender from its ending (`agreeing_form()` of `hr/`, `sr/`, `bs/numerals.rs`): every word in -me, -te, -re, -đe counts as a neuter in -e (`is_neuter_e()`), so the feminine genitives minute, ure, litre, mjere, teme, karte get *jedno*, unless a genitive preposition stands right before the number (prije 1 minute is right). 1 minutom and 1 minuti have no feminine form either (jedan).
 - **Now:** the feminine a-stems the ordinals already knew (`FEMININE_A`: godina, minuta, sekunda, ura, kuća, škola, žena ...) decide by their stem in every case: 1 minute and 1 ure jedne, 1 minutom jednom, 1 minuti jednoj, za 1 minutu jednu (Serbian *minut* is masculine but for its feminine genitive: s jednim minutom). A word in -e is a neuter only in -je, -lje, -nje (not -ije, nor the feminine genitives zemlje, nedjelje, volje, želje, boje ...), in -ište, or when it is one of the neuters listed (ime, vrijeme, rame, sjeme, pleme, dijete, tele, pile, mače, uže, more, srce, sunce, lice, proljeće ...); finale, rezime, kafe and the like are masculine (jedan finale). A preposition before a word of degree governs too (prije otprilike 1 minute, za samo 1 minutu). The same in `hr/`, `sr/` and `bs/numerals.rs`. Old against new, the front end over the golden corpus: one line moves in each language, *v 1 uri* (Slovenian text read in Croatian) jednoj uri. Tests: `one_agrees_with_a_feminine_noun_in_e` in `src/common/text/numbers/tests.rs`, rows in `croatian_serbian_and_bosnian_numerals_agree_with_their_nouns` (`tests/formant.rs`).
-- **Fixed in:** b50a7d6
+- **Fixed in:** b50a7d6, and this commit (the review: jedno oruđe, posuđe, drvce, smeće; Serbian 1 minuti jednoj minuti)
 - **To confirm:** the maintainer
 
 ### I-48 Croatian: ljubimci and narudžba

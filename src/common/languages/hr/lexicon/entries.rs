@@ -1778,7 +1778,7 @@ pub(super) static ENTRIES: &[&str] = &[
     "p/o:zor|an|na|no|ni|ne|nog|noga|nom|nome|nomu|noj|nu|nih|nim|nima",
     // HJP prídjev, pádež, náziv, dátīv
     "pr/i:djev||a|u|om|i|e|ima",
-    "p/a:dež||a|u|om|i|e|ima",
+    "p/a:dež||a|u|em|i|e|ima",
     "n/a:ziv||a|u|om|i|e|ima",
     "d/a:tiv||a|u|om|i|e|ima",
     // HJP nàglāšen, ùgrāđen: the passive participles' adjectives

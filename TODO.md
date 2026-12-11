@@ -21,7 +21,7 @@ In order:
 2. [x] Croatian: the tester's fourth list and the words of answer 17 (I-51): 2d1f0ac
 3. [x] Croatian: vremena and imena, the plural and the genitive singular (I-52): 5f3cf45
 4. [x] Croatian: prava, pravo before a noun the adjective (I-53): 1fc0f93
-5. [x] The technical words in their case forms (I-54): this commit
+5. [x] The technical words in their case forms (I-54): e232efe
 6. [ ] The r of the Slavic languages (I-55)
 7. [ ] Slovenian: the long a (I-56)
 8. [ ] Documents; questions for the testers in their folders (`pitanja_2026-12-11.txt`)
