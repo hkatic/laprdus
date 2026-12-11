@@ -11,11 +11,14 @@ Testers are named by role only.
 
 ## Open
 
+### I-57 Croatian: napredak and paket
 
-
-
-
-
+- **Where:** Croatian only (the folder's rule)
+- **Reported:** the Croatian tester's list of 2026-12-11, evening (`accentuation.txt` in the maintainer's folder): *``napretka*, *``napredak*, *pa``keta*: in the tester's marks the stressed syllable, long, in every form.
+- **Was:** both read with the default accent, short and on the first syllable, in every form: nȁpredak, nȁpretka, pȁketa, pȁketi.
+- **Wanted:** nápredak, nápretka, the first syllable long; pakéta, the second syllable long; in every case.
+- **HJP and Školski rječnik** (looked up 2026-12-11): nàpredak, G nàpretka, N mn nàpreci (Školski nàpretci), G mn nàpredākā, short rising: the tester's place, without the length they ask for. pàkēt, G pakéta, N mn pakéti, G mn pakétā: the tester's pakéta, with the bare nominative on the first syllable. The diminutive pakètić, read on the first syllable too, is pakètić in both. napredan, napredovati and paketni are first-syllable words in both (nàpredan, nàpredovati, pàkētnī), as the engine reads them.
+- **Decided** (the maintainer, 2026-12-11): the bare *paket* stays pàket, as the dictionaries have it; the other forms are pakéta.
 
 ## Fixed, waiting for confirmation
 

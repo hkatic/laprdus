@@ -6,6 +6,20 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## The feedback folder (2026-12-11, evening)
+
+The Croatian tester's `accentuation.txt` was replaced in the evening by three words: ``napretka, ``napredak and pa``keta, long, in every form (I-57, Croatian only). Nothing else in the folder is new: the general notes are empty, the Slovenian notes are this morning's (I-47, I-55, I-56), and no question of 2026-12-09, 2026-12-10 or 2026-12-11 has an answer yet.
+
+Decisions (the maintainer's, 2026-12-11, evening):
+- The bare *paket* stays pàket, as in HJP and Školski rječnik; the other forms are pakéta at the tester's word.
+- As before: on `beta`, then `beta` into `dev`, `dev` into `lang-pl`, `lang-en` and `lang-es-419`, and those into `lang-wip`; build 63 from `lang-wip` on the Mac, the iPhone and the S22; the six branches pushed.
+
+In order:
+
+1. [ ] Croatian: napredak in every form, long on the first syllable; paket's forms with an ending, long on the second; pakètić by the dictionaries (I-57)
+2. [ ] The questions file of 2026-12-11 for the Croatian tester: the three words added
+3. [ ] The full check (workspace tests, the front end and the golden corpus old against new), the merges, build 63 on the devices, the push
+
 ## The feedback folder (2026-12-11)
 
 The maintainer's folder again, in Croatian. New: the maintainer's note that "1 minute" is read *jedno minute* (I-50, hr, sr, bs); the Croatian tester's fourth list, and the words they heard wrong while Laprdus read them the questions file (I-51); their answers of 2026-12-10: pročitati, buust and PiiSii, ljubimica as they are (questions 10, 11, 16), the technical words in their case forms too (12, I-54), *prav* before a noun the adjective prȃva (13, I-53), pozornost right (17), vremena and imena by number (I-52); the Slovenian tester's two notes: an r more Slavic than Spanish or Italian, in every Slavic language, without losing it again (I-55), and a long a a little shorter in Slovenian (I-56). The Slovenian questions of 2026-12-09 and 2026-12-10 have no answers yet.
