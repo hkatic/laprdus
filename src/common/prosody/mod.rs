@@ -37,6 +37,10 @@ pub struct Utterance {
     /// sevéda) gets the accent of a content word ([`intonation`]), where the
     /// language's front end sets it.
     pub accent_weak_words: bool,
+    /// A stressed long a keeps `SL_LONG_A_SHARE` of its length in the
+    /// formant builder (Slovenian sets it: Srebot-Rejec 1988 measured it at
+    /// 1.67 times the unstressed a, not Croatian's 1.90).
+    pub short_long_a: bool,
     /// The language whose own realization (`formant::realization`) renders
     /// the phones; `None` for the rules of `ClauseBuilder`.
     pub realized_by: Option<Language>,
@@ -63,6 +67,7 @@ impl Default for Utterance {
             isolated_sound: false,
             sentence_initial: true,
             accent_weak_words: false,
+            short_long_a: false,
             realized_by: None,
             minor_break: false,
             item_break: false,
@@ -151,6 +156,7 @@ pub fn split_at_breaks(utt: &Utterance) -> Vec<Utterance> {
             isolated_sound: false,
             sentence_initial: utt.sentence_initial && begin == 0,
             accent_weak_words: utt.accent_weak_words,
+            short_long_a: utt.short_long_a,
             realized_by: utt.realized_by,
             minor_break: i < n,
             item_break: i < n && utt.phones[i].item_break,

@@ -142,7 +142,7 @@ const HAND_ENTRIES: &[&str] = &[
     // faceboókov would come back as a form of the table under a hand stem
     "džípiti", "ínstagram||a|u|om|i|ov|ih|e|oma", "tíktok||a|u|om",
     "féjzbuk||a|u|om|ov|ova|ove|ovega|ovem|ovemu|ovi|ovih|ovim|ovimi|ovo", "vátsap||a|u|om", "jútjub||a|u|om", "gúgl||a|u|om",
-    "džímeił||a|u|om", "májkrosoft||a|u|om|ov|ova|ove|ovega|ovem|ovemu|ovi|ovih|ovim|ovimi|ovo", "áutluk||a|u|om", "lúkaut", "víndous||a|u|om",
+    "džímeił||a|u|om", "májkrosoft||a|u|om|ov|ova|ove|ovega|ovem|ovemu|ovi|ovih|ovim|ovimi|ovo", "áutluk||a|u|om", "lúkaut", "víndous||a|u|om|i|ov|ih|e|oma",
     "ajoès", "oès",
     // The case forms the dictionary does not rewrite, written in English
     // (SUK 1.1: Microsofta, Microsoftu, Microsoftovih, Facebooka, na
@@ -152,7 +152,16 @@ const HAND_ENTRIES: &[&str] = &[
     // Power pover, Whatsapp vhatsapp, YouTube joutube, Windows vindovs)
     "facebook=féjzbuk||a|u|om|ov|ova|ove|ovega|ovem|ovemu|ovi|ovih|ovim|ovimi|ovo", "microsoft=májkrosoft||a|u|om|ov|ova|ove|ovega|ovem|ovemu|ovi|ovih|ovim|ovimi|ovo", "vhatsapp=vátsap||a|u|om",
     "joutub=jútjub|a|u|om|ov|ova|ove|ovega|ovem|ovemu|ovi|ovih|ovim|ovimi|ovo", "googl=gúgl|a|u|om|ov|ova|ove|ovega|ovem|ovemu|ovi|ovih|ovim|ovimi|ovo",
-    "gmail=džímeił||a|u|om", "outlook=áutluk||a|u|om", "vindovs=víndous||a|u|om",
+    "gmail=džímeił||a|u|om", "outlook=áutluk||a|u|om", "vindovs=víndous||a|u|om|i|ov|ih|e|oma",
+    // The case forms of the names the bundled dictionary rewrites with their
+    // endings since 2026-12-11 (a Croatian tester's answer, ISSUES.md
+    // I-54: iPhonea Ajfona, na iPadu Ajpedu), on the first syllable as their
+    // nominatives (I-47); VoiceOver's Over by -ja like the English -er
+    // nouns above, and not over-i, over-e, forms of overíti, nor overja,
+    // overjati's (Vois|Overja is read in frontend.rs, as a camel part)
+    "ájfon||a|u|om|i|ov|ih|e|oma", "ájped||a|u|om|i|ov|ih|e|oma", "ájpod||a|u|om|i|ov|ih|e|oma",
+    "gíthab||a|u|om|i|ov|ih|e|oma", "fláit||a|u|om|i|ov|ih|e|oma", "búust||a|u|om|e",
+    "óver||ju|jem|ji|jev|jih|jema|je|a|u|om",
     // The unstressed e of an English -er is a full e, and the noun goes
     // by -ja, as kompjúter -ja [kompjúter], skéner, póster, láser of SSKJ²
     // and SP 2001

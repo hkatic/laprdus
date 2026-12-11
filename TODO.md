@@ -6,14 +6,41 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## The feedback folder (2026-12-11)
+
+The maintainer's folder again, in Croatian. New: the maintainer's note that "1 minute" is read *jedno minute* (I-50, hr, sr, bs); the Croatian tester's fourth list, and the words they heard wrong while Laprdus read them the questions file (I-51); their answers of 2026-12-10: pročitati, buust and PiiSii, ljubimica as they are (questions 10, 11, 16), the technical words in their case forms too (12, I-54), *prav* before a noun the adjective prȃva (13, I-53), pozornost right (17), vremena and imena by number (I-52); the Slovenian tester's two notes: an r more Slavic than Spanish or Italian, in every Slavic language, without losing it again (I-55), and a long a a little shorter in Slovenian (I-56). The Slovenian questions of 2026-12-09 and 2026-12-10 have no answers yet.
+
+Decisions (the maintainer's, 2026-12-11):
+- The new r in every Slavic language: Croatian, Serbian, Bosnian and Slovenian on `beta`, Polish through the merge; Spanish and English keep theirs.
+- oblici: the plural only (oblíci, oblícima, oblíke); the singular stays òblik.
+- As before: everything on `beta`, then `beta` into `dev`, `dev` into `lang-pl`, `lang-en` and `lang-es-419`, and those into `lang-wip`; the Croatian list is Croatian only; build 62 from `lang-wip` on the Mac, the iPhone and the S22; the six branches pushed once the tests and the merge proofs pass.
+
+In order:
+
+1. [x] hr, sr, bs: one before a feminine noun in -e, 1 minute (I-50): b50a7d6
+2. [x] Croatian: the tester's fourth list and the words of answer 17 (I-51): 2d1f0ac
+3. [x] Croatian: vremena and imena, the plural and the genitive singular (I-52): 5f3cf45
+4. [x] Croatian: prava, pravo before a noun the adjective (I-53): 1fc0f93
+5. [x] The technical words in their case forms (I-54): e232efe
+6. [x] The r of the Slavic languages (I-55): d6763bd
+7. [x] Slovenian: the long a (I-56): d6763bd
+8. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-11.txt`, with listening files in `zvuk_2026-12-11/`: the r before and after, and an A/B of one tap or a short trill at the start of a word after a vowel): d6763bd
+9. [ ] The full check, an independent review, the merges, build 62 on the devices, the push
+   - [x] An independent review of I-50 to I-54: six findings, all fixed in ed95db8 (the neuters in -đe, -će, -ce and Serbian 1 minuti; padežem and the imperative dopuni; vremena after a word of quantity and ona; pravo je with a predicate, imati and governing nouns; the Slovenian verb overja)
+   - [x] The workspace tests on `beta` pass; the golden corpus, old (e232efe) against new: Josip's 9,066 renderings unchanged, every hr, sr and bs difference has an r in its spoken words (dolar, tri, četiri and razmak count), and the Slovenian ones without an r come from the long a alone (250 of 1,493 rendered by a build without the shorter a: all equal to old)
+   - [x] An independent review of I-55 and I-56: no fault in the code; fixed in this commit: a lone letter R after a vowel (Slovenian "veliki R", "Obrisano R") had the shortest r and now has the word-start form; the acoustic test's "still a contact" could pass on a stop's dip, so the segments of each r are tested in `builder.rs`; the docs' lengths of táta and téta were the words', and not every rendering with an r changed
+
 ## The maintainer's word (2026-12-10, evening)
 
 The maintainer confirmed ljubìmica, short (question 16 of the Croatian tester's file), and asked for pozornost on the second syllable, long (I-49). On `beta`, then into `dev`, the three language branches and `lang-wip`, and pushed; no new build number (the maintainer's decision).
 
 In order:
 
-1. [x] Croatian: pozornost and nepozornost in every form, and pozornica by the dictionaries (I-49): b681a45
-2. [ ] The workspace tests, the merges, the push
+1. [x] Croatian: pozornost and nepozornost in every form, and pozornica by the dictionaries (I-49): b681a45; the Croatian tester confirmed it on 2026-12-10 (answer 17)
+2. [x] The workspace tests, the merges, the push
+   - [x] Tests: beta 335, lang-pl 383, lang-en 401, lang-es-419 361, lang-wip 474, all passed; the front end over 23,852 words reads every other word as before, in hr, sr and bs
+   - [x] Merges without conflicts: dev 4f80052, lang-pl 3954d4f, lang-en 4059722, lang-es-419 3403494, lang-wip ec056bc, c7309f2, 36a57dc; each branch's change to src and docs is beta's, line for line
+   - [x] No build: the maintainer's decision; the devices keep build 61
 
 ## The feedback folder (2026-12-10, afternoon)
 
@@ -24,8 +51,10 @@ The maintainer's decisions of the morning hold: Croatian only, on `beta`, then `
 In order:
 
 1. [x] Croatian: ljubimac and narudžba in every form, and the feminine ljubimica and narudžbenica by the dictionaries (I-48): 0ec6daf
-2. [x] The questions file of 2026-12-10 for the Croatian tester: the two words added (items 14 and 15), and ljubimica asked (16); the morning's questions of both testers listed below: this commit
-3. [ ] The full check (workspace tests, the golden corpus old against new), the merges, build 61 on the devices, the push
+2. [x] The questions file of 2026-12-10 for the Croatian tester: the two words added (items 14 and 15), and ljubimica asked (16); the morning's questions of both testers listed below: 5fc84e5
+3. [x] The full check (workspace tests, the golden corpus old against new), the merges, build 61 on the devices, the push
+   - [x] Build 61 from `lang-wip` (f3d9bfd) on the Mac (/Applications, the app and the extension at 61, the extension registered from there), the iPhone (2.1.0 build 61) and the S22 (versionCode 61, an empty crash log; the seven non-UI instrumented classes pass one by one, 45 tests); `lang-pl` (382), `lang-en` (400) and `lang-es-419` (360) pass the workspace tests; the six branches pushed; "Build and test" passed on `beta`, `dev` and `lang-wip` (runs 48572959627, 48572962476, 48573065810), "Linux packages" on `beta` and `dev` (48572959623, 48572962966)
+   - Found on the way: run together in one `am instrument` call, the seven classes fail `LaprdusTTSEngineEndToEndTest.aSlovenianUserEntryAppliesInSlovenianOnly` ("the entry of user_sl.json is not applied in Slovenian"), twice in a row; alone and with its own class it passes. State left by an earlier class; not looked into
 
 ## The feedback folder (2026-12-10)
 
@@ -366,11 +395,6 @@ In the order the maintainer asked for:
 
 ## Questions waiting for an answer
 
-- **For the Croatian tester** (asked on 2026-12-10, `Croatian Testers Feedback/pitanja_2026-12-10.txt`):
-  - pročitati: only the imperative on the first syllable (pròčitajte), as now, or the present too (pròčitām)? (I-43)
-  - buust and PiiSii sound as one long vowel whose end is softer: right, or should they be one long vowel (bûst, Pî Sî)? (I-46)
-  - The technical words' case forms (iPhonea, na iPhoneu, Windowsa): as written, as now, or as Ajfona, na Ajfonu, Vindousa? (I-46)
-  - pravo and prav: the adjective before a noun (prava stvar, u pravom trenutku) as the noun's právo, as now, or prȃva, prȃvom? (I-43)
 - **For the Slovenian tester** (asked on 2026-12-10, `Slovenian Testers Feedback/pitanja_2026-12-10.txt`):
   - Copilot: with its c, as now, Kopilot, or Kopajlot? (I-47)
   - iOS and macOS on the last syllable, as English and now, or on the first? (I-47)

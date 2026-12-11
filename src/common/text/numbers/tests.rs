@@ -285,6 +285,64 @@ fn croatian_serbian_bosnian_ordinal_cases() {
     }
 }
 
+/// One agrees with a feminine noun in -e and its other cases (the
+/// maintainer's report of 2026-12-11, ISSUES.md I-50: "1 minute" was *jedno
+/// minute*), with or without a preposition, also past a word of degree; the
+/// neuters in -e stay neuter.
+#[test]
+fn one_agrees_with_a_feminine_noun_in_e() {
+    for language in [Croatian, Serbian, Bosnian] {
+        for (text, expected) in [
+            ("1 minute", "jedne minute"),
+            ("prije 1 minute", "prije jedne minute"),
+            ("prije otprilike 1 minute", "prije otprilike jedne minute"),
+            ("1 ure", "jedne ure"),
+            ("1 sekunde", "jedne sekunde"),
+            ("1 godine", "jedne godine"),
+            ("1 škole", "jedne škole"),
+            ("1 litre", "jedne litre"),
+            ("1 karte", "jedne karte"),
+            ("1 teme", "jedne teme"),
+            ("1 zemlje", "jedne zemlje"),
+            ("za 1 minutu", "za jednu minutu"),
+            ("u 1 minuti", "u jednoj minuti"),
+            ("1 minuta", "jedna minuta"),
+            ("2 minute", "TWO minute"),
+            ("1 dijete", "jedno dijete"),
+            ("1 ime", "jedno ime"),
+            ("1 vrijeme", "jedno vrijeme"),
+            ("1 srce", "jedno srce"),
+            ("1 more", "jedno more"),
+            ("1 polje", "jedno polje"),
+            ("1 pitanje", "jedno pitanje"),
+            ("1 igralište", "jedno igralište"),
+            ("1 finale", "jedan finale"),
+            ("1 selo", "jedno selo"),
+            ("1 stol", "jedan stol"),
+        ] {
+            let two = if language == Serbian { "dve" } else { "dvije" };
+            assert_eq!(numbers(language, text), expected.replace("TWO", two), "{text} {language:?}");
+        }
+        // Serbian minut is masculine: s jednim minutom; minuti is minuta's
+        // dative and locative in every language (minut has minutu)
+        let with = if language == Serbian { "s jednim minutom" } else { "s jednom minutom" };
+        assert_eq!(numbers(language, "s 1 minutom"), with, "{language:?}");
+        assert_eq!(numbers(language, "1 minuti"), "jednoj minuti", "{language:?}");
+        // the neuters in -đe, -će, -ce among the feminine genitives
+        for (text, expected) in [
+            ("1 oruđe", "jedno oruđe"),
+            ("1 posuđe", "jedno posuđe"),
+            ("1 drvce", "jedno drvce"),
+            ("1 smeće", "jedno smeće"),
+            ("1 svađe", "jedne svađe"),
+            ("1 ulice", "jedne ulice"),
+        ] {
+            assert_eq!(numbers(language, text), expected, "{text} {language:?}");
+        }
+        assert_eq!(numbers(language, "1 urom"), "jednom urom", "{language:?}");
+    }
+}
+
 #[test]
 fn currency_formats_normalize_grouping_signs_and_affixes() {
     let amount = "dvije tisuće sto pedeset zarez nula nula";
