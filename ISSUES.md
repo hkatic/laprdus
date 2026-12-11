@@ -11,18 +11,51 @@ Testers are named by role only.
 
 ## Open
 
+### I-50 One before a feminine noun in -e: "jedno minute"
+
+- **Where:** Croatian, Serbian, Bosnian
+- **Reported:** the maintainer, 2026-12-11: "1 minute" is read *jedno minute*, not *jedne minute*; check how a numeral agrees with the word after it.
+- **Found:** the number converter guesses the noun's gender from its ending (`agreeing_form()` of `hr/`, `sr/`, `bs/numerals.rs`): every word in -me, -te, -re, -đe counts as a neuter in -e (`is_neuter_e()`), so the feminine genitives minute, ure, litre, mjere, teme, karte get *jedno*, unless a genitive preposition stands right before the number (prije 1 minute is right). 1 minutom and 1 minuti have no feminine form either (jedan).
+
+### I-51 Croatian: a tester's fourth list, and the words of the questions file
+
+- **Where:** Croatian only (the folder's rule)
+- **Reported:** the Croatian tester, 2026-12-11, relayed by the maintainer. A mark before the syllable that must be stressed, a double mark where it must also be long; every case and tense unless said otherwise:
+  - Kristijan: the genitive and accusative Kristijana, and Kristijanovim, on the first syllable;
+  - long, on the first syllable: tuga, zgroženi, grozno, naslov, nasilje, tema, povijest, stvarno; on the first syllable: promatram, postavljati, postaviti; on the second: elipsa, zaboravljaju.
+- **Also reported** (the answer to question 17 of 2026-12-10, words heard while Laprdus read the questions file): pozoran and pozorno long on the first syllable; pridjev first syllable, long i; naglašeni first, short a; padež first, long a; oblici second, long i (the plural only: the maintainer, 2026-12-11); nijedanput on *dan*; ugrađenom, dopuna, elementaran first; popis, opis first, long o; primjer first, long i; množina second; stranci first, long a; naziv long a; genitivu and the names of the other cases first, instrumental on the third, dativ first with a long a; Severina with a long i.
+
+### I-52 Croatian: vremena and imena, plural and genitive singular
+
+- **Where:** Croatian only
+- **Reported:** the Croatian tester, 2026-12-10 (answer 17): *vremena* as a plural (kakva su vremena) on the second syllable, as the genitive singular (imam li vremena, malo vremena) on the first; *imena* as a plural on the second, as the genitive singular (nečijeg imena) on the first.
+- **Was:** both on the first syllable everywhere, with no length (vr'emena, 'imena), vremenima and imenima too.
+
+### I-53 Croatian: the adjective prav before a noun
+
+- **Where:** Croatian only
+- **Reported:** the Croatian tester's answer to question 13 of 2026-12-10: the adjective before a noun is prȃva, prȃvom (To je prava stvar, u pravom trenutku).
+- **Was:** prava, pravo, pravu, pravom take the noun's právo everywhere (I-43).
+
+### I-54 The technical words in their case forms
+
+- **Where:** Croatian, Serbian, Bosnian (the bundled dictionary is every language's)
+- **Reported:** the Croatian tester's answer to question 12 of 2026-12-10: the case forms too, iPhonea Ajfona, na iPhoneu na Ajfonu, Windowsa Vindousa, u Windowsima u Vindousima, na iPadu na Ajpedu.
+- **Was:** the fourteen entries of I-46 match the whole word only; iPhonea, Windowsima are read by their letters ("iphonea", "vindovsima").
+
+### I-55 The r is Spanish or Italian
+
+- **Where:** Croatian, Serbian, Bosnian, Slovenian; Polish on `lang-pl` (the maintainer, 2026-12-11)
+- **Reported:** the Slovenian tester, 2026-12-11: "the r should be more Slavic than Spanish or Italian in the Slavic languages (Croatian, Serbian, Slovenian, Bosnian, Polish); only take care that it does not get lost in speech, which we solved recently" (I-39).
+- **Found:** the r's model was measured on Italian and Spanish *ara, arra, cara* and a recorded Croatian speaker (`docs/formant.md`, "r"): contacts 20 dB under the vowel, as deep as a Spanish trill, and two of them at the start of a word and before a consonant or a pause.
+
+### I-56 Slovenian: the long a is drawn out
+
+- **Where:** Slovenian
+- **Reported:** the Slovenian tester, 2026-12-11: "the long a could be a little shorter; it sounds more Bosnian than Slovenian, a little drawn out".
+- **Found:** Slovenian has the vowel lengths of Croatian (nothing Slovenian was measured), and nearly every Slovenian stressed vowel is long (×1.90 of the inherent length: 152 ms for an a inside a clause, before the rate).
+
 ## Fixed, waiting for confirmation
-
-### I-49 Croatian: pozornost
-
-- **Where:** Croatian only, like the tester's words of the same day
-- **Reported:** the maintainer, 2026-12-10 (evening): "pozornost" on the second syllable, with a long o.
-- **Was:** the default accent, short and on the first syllable, in every form: pȍzornost.
-- **Wanted:** pozórnost, the second syllable long, in every case.
-- **HJP and Školski rječnik** (looked up 2026-12-10): pozórnōst, G pozórnosti, I pozórnošću / pozórnosti, the rising tone; HJP nepozórnōst the same. pozornica, the stage, read on the first syllable too, is pozórnica, G mn pozórnīcā in both. The adjective is on the first syllable in both (HJP pózōran, Školski pòzōran).
-- **Now:** exact paradigms in Croatian's own part of `hr/lexicon/entries.rs`, with the rising tone: pozórnost, pozórnosti, pozórnošću, pozórnostima; nepozórnost in the same forms; pozórnica in every case. In any letters (Pozornost, POZORNOST). The adjective, Serbian and Bosnian as before; the front end over 23,852 words reads every other word as before. Test: `pozornost_is_long_on_the_second_syllable` in `src/common/languages/tests.rs`.
-- **Fixed in:** b681a45
-- **To confirm:** the maintainer
 
 ### I-48 Croatian: ljubimci and narudžba
 
@@ -50,7 +83,7 @@ Testers are named by role only.
 - **Where:** Croatian, Serbian, Bosnian, Slovenian
 - **Reported:** the Croatian tester's list of 2026-12-10, for the four languages, whole words only, whatever the letters: iOS = AjOEs, MacOS = MekOEs, mac = Mek, VoiceOver = VoisOver, TestFlight = TestFlait, iPhone = Ajfon, iPad = Ajped, iPadOS = AjPedOEs, iPod = Ajpod, boost = buust, play = plej, Windows = Vindous, PC = PiiSii, github = GitHab.
 - **Was:** read by the letters as written: "ios", "macos", "voiceover", "testflikht", "iphone", "boost", "plaj", "vindovs", PC spelled "pe ce".
-- **Now:** the fourteen entries in `data/hr/dictionary.json`, the bundled dictionary for every language, as the tester wrote them, case-insensitive and whole words only (iPhonea, playlist, macro, boosted, Windowsima, PCja stay as they were). The doubled vowels of buust and PiiSii are read as two vowels by the front ends, but sound as one: Zvonko holds the first u of buust for about 100 ms and the second 5 dB softer for about 60 ms, with no dip between them, as a long vowel whose end falls (written bȗst, the vowel would hold its level for 170 ms); kept as written, a question for the tester. In the golden corpus four lines change, each by its word: two English sentences with boost, iPhone, iphone. Test: `technical_words_of_the_bundled_dictionary_in_every_language` in `tests/formant.rs`.
+- **Now:** the fourteen entries in `data/hr/dictionary.json`, the bundled dictionary for every language, as the tester wrote them, case-insensitive and whole words only (iPhonea, playlist, macro, boosted, Windowsima, PCja stay as they were). The doubled vowels of buust and PiiSii are read as two vowels by the front ends, but sound as one: Zvonko holds the first u of buust for about 100 ms and the second 5 dB softer for about 60 ms, with no dip between them, as a long vowel whose end falls (written bȗst, the vowel would hold its level for 170 ms); kept as written (the tester's answer of 2026-12-10: right so). In the golden corpus four lines change, each by its word: two English sentences with boost, iPhone, iphone. Test: `technical_words_of_the_bundled_dictionary_in_every_language` in `tests/formant.rs`.
 - **Fixed in:** 4c574cb
 - **To confirm:** the Croatian tester
 
@@ -70,7 +103,7 @@ Testers are named by role only.
 - **Reported:** the Croatian tester, 2026-12-10, relayed by the maintainer: texts copied from social media with about 110 wrongly stressed words marked, and a list of 32 more. The notation: a mark before the syllable that must be stressed, a double mark where it must also be long; every case and tense of each word unless said otherwise.
 - **Was:** most of the words had the default first-syllable accent with no length and no tone (drúženje, opásnost, státus, vjȇrnīk read short and on the wrong syllable); some verbs kept the infinitive's accent where the tester wants the dictionary's (govòrim, pokušávaš, zamìšljam, pročìtajte). Already right: organizáciji, inicijatívama, instalírate, deinstalírate, rúke.
 - **HJP** (looked up 2026-12-10) agrees with the tester on most words and gives the tone; the tester departs from it on kriterij (HJP krìtērij), the length of stranka, gležanj, potrošnja, natjerati, raspravljati, nijedan (nijèdan), element (elèment), varijanta (varìjanta), mjenjačnica (mjènjāčnica), muškaraca (mùškārācā), udobnost (ȕdobnōst), vjerodostojnost (vjerodostójnōst), ustaštvo (ȕstāštvo), pročitajte (pročìtajte). The tester's description is the specification.
-- **Now:** every marked word in every form: exact paradigms and stems in Croatian's own part of `hr/lexicon/entries.rs`, the verbs in `hr/lexicon/verbs.rs` (the Croatian shift `!` added to govoriti, razgovarati, izgubiti, izgovoriti, odrediti, pomaknuti, završiti, iznenaditi, razočarati, frustrirati; first-syllable verbs obaviti, poginuti, podsjetiti, nakupiti, suprotstaviti, natjerati, raspravljati; namijeniti with na- only), the locative after a preposition for gradu and miru (u grádu, u míru; grȃdu, mȋru elsewhere), and Severína and Séve in the Croatian table of names (Severin keeps only its nominative in Croatian). The third person in -i of a verb whose Croatian present shifts is the present except at the head of a clause, and after *da* or a *ne* that does not open it: Rat zàvrši, da zàvrši, ali ne zàvrši, but Zavŕši! and Ne izgúbi nadu. A second command stays a command (the review of the round: it had made the present of every such verb in mid-clause, uključiti, isključiti, podijeliti, proslijediti, rasporediti ... included): after a conjunction in a clause that opened with a command (Otvori postavke i isključi obavijesti, Pritisni tipku i uključi zvuk), after samo or slobodno opening the clause, and after molim vas (Samo isključi zvuk, Molim vas proslijedi poruku); On samo ùključi, Ivan dođe i ùključi, Novi korisnik dođe i ùključi stay the present (`VerbCue` in `hr/stress.rs`); a name in -i opening the clause (Toni dođe i uključi) is taken for a command, and the verb after it reads as before the round. pročitati: only the imperative follows the tester (pròčitajte); the present stays pročìtām, as HJP has it, a question for the tester. Kept as they were: the words of another kind spelled like a form of the list (the verb napraviti, stranci, the adverb jako, pustiti, razlikovati, usud, zamjenik, karakterističan, elementaran) and pojedinaca, which the tester left unmarked. Twins the new entries also take, named in the lexicon: prava, pravo, pravu, pravom of the adjective prȃv take the noun's právo (the noun wins, as for every such twin; both long, the tone differs); napada is the noun nápada, and the present nàpadā of napádati after an object clitic (On me napada, On me stalno napada; Bojim se napada stays the noun). tragedija and svjetonazor are exact paradigms, not stems, which had taken tragedijski and svjetonazorski but not tragedijskog and svjetonazorskih; prȃvdānje joins prȃvdati. All 153 marked words of the texts and the list read as marked (završi on its own is the command). The golden corpus and the word lists of the last rounds, old against new: only these words move; Serbian and Bosnian render as before. Test: `a_croatian_testers_accents_of_2026_12_10` in `src/common/languages/tests.rs`.
+- **Now:** every marked word in every form: exact paradigms and stems in Croatian's own part of `hr/lexicon/entries.rs`, the verbs in `hr/lexicon/verbs.rs` (the Croatian shift `!` added to govoriti, razgovarati, izgubiti, izgovoriti, odrediti, pomaknuti, završiti, iznenaditi, razočarati, frustrirati; first-syllable verbs obaviti, poginuti, podsjetiti, nakupiti, suprotstaviti, natjerati, raspravljati; namijeniti with na- only), the locative after a preposition for gradu and miru (u grádu, u míru; grȃdu, mȋru elsewhere), and Severína and Séve in the Croatian table of names (Severin keeps only its nominative in Croatian). The third person in -i of a verb whose Croatian present shifts is the present except at the head of a clause, and after *da* or a *ne* that does not open it: Rat zàvrši, da zàvrši, ali ne zàvrši, but Zavŕši! and Ne izgúbi nadu. A second command stays a command (the review of the round: it had made the present of every such verb in mid-clause, uključiti, isključiti, podijeliti, proslijediti, rasporediti ... included): after a conjunction in a clause that opened with a command (Otvori postavke i isključi obavijesti, Pritisni tipku i uključi zvuk), after samo or slobodno opening the clause, and after molim vas (Samo isključi zvuk, Molim vas proslijedi poruku); On samo ùključi, Ivan dođe i ùključi, Novi korisnik dođe i ùključi stay the present (`VerbCue` in `hr/stress.rs`); a name in -i opening the clause (Toni dođe i uključi) is taken for a command, and the verb after it reads as before the round. pročitati: only the imperative follows the tester (pròčitajte); the present stays pročìtām, as HJP has it (the tester's answer of 2026-12-10: right so). Kept as they were: the words of another kind spelled like a form of the list (the verb napraviti, stranci, the adverb jako, pustiti, razlikovati, usud, zamjenik, karakterističan, elementaran) and pojedinaca, which the tester left unmarked. Twins the new entries also take, named in the lexicon: prava, pravo, pravu, pravom of the adjective prȃv take the noun's právo (the noun wins, as for every such twin; both long, the tone differs); napada is the noun nápada, and the present nàpadā of napádati after an object clitic (On me napada, On me stalno napada; Bojim se napada stays the noun). tragedija and svjetonazor are exact paradigms, not stems, which had taken tragedijski and svjetonazorski but not tragedijskog and svjetonazorskih; prȃvdānje joins prȃvdati. All 153 marked words of the texts and the list read as marked (završi on its own is the command). The golden corpus and the word lists of the last rounds, old against new: only these words move; Serbian and Bosnian render as before. Test: `a_croatian_testers_accents_of_2026_12_10` in `src/common/languages/tests.rs`.
 - **Fixed in:** 2f02db9, and 930b0dd (the review: second commands, the twins)
 - **To confirm:** the Croatian tester
 
