@@ -16,19 +16,26 @@ Testers are named by role only.
 
 
 
-### I-55 The r is Spanish or Italian
 
-- **Where:** Croatian, Serbian, Bosnian, Slovenian; Polish on `lang-pl` (the maintainer, 2026-12-11)
-- **Reported:** the Slovenian tester, 2026-12-11: "the r should be more Slavic than Spanish or Italian in the Slavic languages (Croatian, Serbian, Slovenian, Bosnian, Polish); only take care that it does not get lost in speech, which we solved recently" (I-39).
-- **Found:** the r's model was measured on Italian and Spanish *ara, arra, cara* and a recorded Croatian speaker (`docs/formant.md`, "r"): contacts 20 dB under the vowel, as deep as a Spanish trill, and two of them at the start of a word and before a consonant or a pause.
+## Fixed, waiting for confirmation
 
 ### I-56 Slovenian: the long a is drawn out
 
 - **Where:** Slovenian
 - **Reported:** the Slovenian tester, 2026-12-11: "the long a could be a little shorter; it sounds more Bosnian than Slovenian, a little drawn out".
 - **Found:** Slovenian has the vowel lengths of Croatian (nothing Slovenian was measured), and nearly every Slovenian stressed vowel is long (×1.90 of the inherent length: 152 ms for an a inside a clause, before the rate).
+- **Now:** the stressed long a of Slovenian keeps 0.88 of its length (`SL_LONG_A_SHARE` in `builder.rs`, `assign_durations()`, gated to Slovenian): Srebot-Rejec (1988) measured the Slovenian stressed long a at 1.67 times the unstressed one, Croatian's model has 1.90. táta's a is now shorter than téta's e in Slovenian (383 against 393 ms), not in Croatian (401 against 389); hr, sr and bs sample for sample. The other long vowels (1.5 times in the same measurements) are left alone, a question for the tester. Whisper: no measurable cost (0.449 against 0.452 without it, both sets). Test: `the_slovenian_stressed_long_a_is_shorter_than_croatians`; `docs/formant.md` 4a; `.claude/rules/slovenian.md`; both changelogs.
+- **Fixed in:** this commit
+- **To confirm:** the Slovenian tester (questions 5 and 6 of 2026-12-11)
 
-## Fixed, waiting for confirmation
+### I-55 The r is Spanish or Italian
+
+- **Where:** Croatian, Serbian, Bosnian, Slovenian; Polish on `lang-pl` (the maintainer, 2026-12-11)
+- **Reported:** the Slovenian tester, 2026-12-11: "the r should be more Slavic than Spanish or Italian in the Slavic languages (Croatian, Serbian, Slovenian, Bosnian, Polish); only take care that it does not get lost in speech, which we solved recently" (I-39).
+- **Found:** the r's model was measured on Italian and Spanish *ara, arra, cara* and a recorded Croatian speaker (`docs/formant.md`, "r"): contacts 20 dB under the vowel, as deep as a Spanish trill, and two of them at the start of a word and before a consonant or a pause.
+- **Now:** one tongue-tip contact at every r that is not syllabic (`PhClass::Tap` in `builder.rs`, `R_CONTACT_MS` 18 ms): 0.10 between vowels, across a word boundary too, and after a consonant; 0.06 after a 40 ms onset at the start of a word after a consonant or a pause; 0.07 before a consonant or a pause; a j after the r counts as its vowel (rijeka). The syllabic r keeps I-39's release. Measured on 150 FLEURS sentences of each of hr, sr, sl: speakers have one contact or none, medians 4.7, 4.2, 5.3 dB deep; the voices now 5.2-7.3. The phoneme recognizer heard the r in 58 and 48 of 168 trials in hr and sl (54 and 42 before); Whisper on the 149 and 147 FLEURS dev sentences: 406 of 721 Slovenian words with an r right (395 before), 459 of 704 Croatian (472 before), mostly an r at the start of a word after a vowel heard as v (krokodilska rijeka as vijeka); a short trill there won back a few words and lost as many others, a question for both testers with listening files. Every formant rendering with an r changed, in every language; Josip's none. Test: `the_r_is_one_tap_in_every_place`; `docs/formant.md`, "/r/"; both changelogs.
+- **Fixed in:** this commit
+- **To confirm:** the Slovenian tester (questions 4 and 8 of 2026-12-11), the Croatian tester (question 13)
 
 ### I-54 The technical words in their case forms
 

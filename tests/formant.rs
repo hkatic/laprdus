@@ -5051,6 +5051,30 @@ fn short_sad_and_the_long_pronoun_ti_keep_their_lengths() {
 }
 
 #[test]
+fn the_slovenian_stressed_long_a_is_shorter_than_croatians() {
+    // A native speaker's report of 2026-12-11: the Slovenian long a a little
+    // too long, "Bosnian". Srebot-Rejec (1988) measured the stressed long a
+    // at 1.67 times the unstressed one on average, not Croatian's 1.90, so
+    // it keeps 0.88 of its length (SL_LONG_A_SHARE in builder.rs). Before,
+    // táta was longer than téta in both languages (the a's own length; 401
+    // against 393 ms in Slovenian); now the Slovenian a is the shorter one
+    // (383 against 393), the Croatian one is not (401 against 389).
+    for voice in FORMANT_VOICES {
+        let mut speaker = Speaker::new(voice);
+        info!("{voice}");
+        for (text, other) in [("táta", "téta"), ("Táta je doma.", "Téta je doma.")] {
+            assert!(speaker.set_language("sl"), "{voice}");
+            let sl = ms(&speaker.say(text)) - ms(&speaker.say(other));
+            assert!(speaker.set_language("hr"), "{voice}");
+            let hr = ms(&speaker.say(text)) - ms(&speaker.say(other));
+            info!("{text}: Slovenian {sl:.0} ms, Croatian {hr:.0} ms against {other}");
+            assert!(sl <= -5.0, "{voice} {text}: {sl}");
+            assert!(hr >= 8.0, "{voice} {text}: {hr}");
+        }
+    }
+}
+
+#[test]
 fn a_word_of_one_vowel_is_a_syllable_of_its_own() {
     // The conjunctions i and a and the prepositions u and o used to be
     // shortened as clitics and once more next to a vowel, and were lost
@@ -5392,6 +5416,72 @@ fn the_slovenian_syllabic_r_is_released_before_a_consonant() {
             let ms = voiced_before_hiss_ms(&speaker.say(text));
             info!("{voice} {text}: {ms:.0} ms of voice before the s");
             assert!(ms >= 15.0, "{voice} {text}: {ms:.0} ms");
+        }
+    }
+}
+
+/// The short dips of the level in a word, the tongue-tip contacts of its
+/// r among them: (time in ms, depth in dB) of each local minimum of a 10 ms
+/// energy every 1 ms that lies at least 6 dB under the louder level on both
+/// sides within 15 ms and is at most 30 ms wide at half its depth, within
+/// 30 dB of the loudest frame (tools/formant/rhotics.py measures the same).
+fn level_dips(audio: &[i16]) -> Vec<(usize, f64)> {
+    const WINDOW: usize = 220;
+    const HOP: usize = 22;
+    let db: Vec<f64> = (0..audio.len().saturating_sub(WINDOW))
+        .step_by(HOP)
+        .map(|k| 10.0 * (frame_energy(audio, k, WINDOW) + 1e-9).log10())
+        .collect();
+    let top = db.iter().copied().fold(f64::MIN, f64::max);
+    let mut found: Vec<(usize, f64)> = Vec::new();
+    for k in 15..db.len().saturating_sub(15) {
+        if db[k] < top - 30.0 || db[k] > db[k - 1] || db[k] > db[k + 1] {
+            continue;
+        }
+        let left = db[k - 15..k].iter().copied().fold(f64::MIN, f64::max);
+        let right = db[k + 1..k + 16].iter().copied().fold(f64::MIN, f64::max);
+        let depth = left.min(right) - db[k];
+        if depth < 6.0 {
+            continue;
+        }
+        let half = db[k] + depth / 2.0;
+        let (mut a, mut b) = (k, k);
+        while a > 0 && db[a - 1] < half {
+            a -= 1;
+        }
+        while b + 1 < db.len() && db[b + 1] < half {
+            b += 1;
+        }
+        if b - a + 1 > 30 || found.last().is_some_and(|&(t, _)| k - t < 6) {
+            continue;
+        }
+        found.push((k, depth));
+    }
+    found
+}
+
+#[test]
+fn the_r_is_one_tap_in_every_place() {
+    // A native speaker's report of 2026-12-11: the r should be Slavic, not
+    // Spanish or Italian, and not lost again (I-39). Croatian, Serbian and
+    // Slovenian speakers have one contact at an r, or none (150 FLEURS
+    // sentences of each language); the voices had two, about 35 ms apart,
+    // at the start of a word, before a consonant and before a pause, the
+    // trill of the Italian and Spanish recordings the r was first modelled
+    // on. Now one contact in every place, before j too (rijeka, perje), and
+    // still a contact: no two dips a trill's period apart (25-50 ms), at
+    // least one after the first 40 ms.
+    for voice in FORMANT_VOICES {
+        let mut speaker = Speaker::new(voice);
+        for language in ["hr", "sr", "sl"] {
+            assert!(speaker.set_language(language), "{voice} {language}");
+            for word in ["rano", "karta", "dar", "mir", "parti", "more", "rijeka", "perje"] {
+                let dips = level_dips(&speaker.say(word));
+                info!("{voice} {language} {word}: {dips:?}");
+                let trill = dips.windows(2).any(|w| (25..=50).contains(&(w[1].0 - w[0].0)));
+                assert!(!trill, "{voice} {language} {word}: {dips:?}");
+                assert!(dips.iter().any(|&(t, _)| t >= 40), "{voice} {language} {word}: {dips:?}");
+            }
         }
     }
 }

@@ -22,10 +22,13 @@ In order:
 3. [x] Croatian: vremena and imena, the plural and the genitive singular (I-52): 5f3cf45
 4. [x] Croatian: prava, pravo before a noun the adjective (I-53): 1fc0f93
 5. [x] The technical words in their case forms (I-54): e232efe
-6. [ ] The r of the Slavic languages (I-55)
-7. [ ] Slovenian: the long a (I-56)
-8. [ ] Documents; questions for the testers in their folders (`pitanja_2026-12-11.txt`)
+6. [x] The r of the Slavic languages (I-55): this commit
+7. [x] Slovenian: the long a (I-56): this commit
+8. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-11.txt`, with listening files in `zvuk_2026-12-11/`: the r before and after, and an A/B of one tap or a short trill at the start of a word after a vowel): this commit
 9. [ ] The full check, an independent review, the merges, build 62 on the devices, the push
+   - [x] An independent review of I-50 to I-54: six findings, all fixed in ed95db8 (the neuters in -đe, -će, -ce and Serbian 1 minuti; padežem and the imperative dopuni; vremena after a word of quantity and ona; pravo je with a predicate, imati and governing nouns; the Slovenian verb overja)
+   - [x] The workspace tests on `beta` pass; the golden corpus, old (e232efe) against new: Josip's 9,066 renderings unchanged, every hr, sr and bs difference has an r in its spoken words (dolar, tri, četiri and razmak count), and the Slovenian ones without an r come from the long a alone (250 of 1,493 rendered by a build without the shorter a: all equal to old)
+   - [ ] An independent review of I-55 and I-56
 
 ## The maintainer's word (2026-12-10, evening)
 

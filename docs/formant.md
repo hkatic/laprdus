@@ -131,18 +131,85 @@ Points specific to Croatian/Serbian/Bosnian:
 - /t d/ are **dental**; their burst is strongest at 3.5-4.5 kHz. After a
   fricative a stop keeps a silent gap of its own, and before a pause it is
   released audibly (see "Stops" below).
-- **/r/** is a vocalic stretch only 4-8 dB below the vowels with brief
-  (about 15 ms, 20 dB deep) tongue-tip contacts, each followed by a faint
-  release transient; F3 drops about 300 Hz below the vowel's around it. Between
-  vowels and after a consonant there is one contact (a tap), at the start of
-  an utterance and before a consonant or a pause two (a short trill with a
-  period of about 35 ms); with a single contact the lone vocalic onset of an
-  initial /r/ was heard as /v/. This was measured on the
-  recorded speaker and on synthesizer A (Italian and Spanish *ara*, *arra*,
-  *cara*): both keep the vowel nearly full between contacts. The earlier
-  version, a 60 ms stretch 20 dB down with two contacts and no F3 movement,
-  was heard as a muffled /l/ or /d/. Syllabic r is vocoid + contact + weaker
-  vocoid.
+- **/r/** is a vocalic stretch only 4-8 dB below the vowels with **one**
+  brief (18 ms) tongue-tip contact in every place, followed by a faint
+  release transient; F3 drops about 300 Hz below the vowel's around it.
+  Syllabic r is vocoid + contact + weaker vocoid.
+  **A tap, not a trill (December 2026).** A native Slovenian speaker heard
+  the r as Spanish or Italian, in all the Slavic languages, and asked that
+  it stay audible (`ISSUES.md` I-55; I-39 had been an r lost before an s).
+  It had been modelled on Italian and Spanish *ara*, *arra*, *cara*
+  (synthesizer A) and the recorded speaker: contacts about 15 ms long and 20
+  dB deep, two of them (a trill with a period of about 35 ms) at the start
+  of an utterance and before a consonant or a pause. Measured now on
+  native speech: the r's of 150 sentences of the FLEURS dev set (Google,
+  CC BY 4.0) of each of hr_hr, sr_rs and sl_si, found by the phoneme
+  recognizer of `tools/formant/phones.py` (its frames give each r's place)
+  and measured by `tools/formant/rhotics.py` (the level of the 100-4000 Hz
+  band period by period, every 2 ms; a dip 4-35 ms wide at half its depth,
+  at least 3 dB under both sides) between the phones on either side,
+  Zvonko on the same sentences through the same steps:
+
+  | where the r is | native hr: no dip / 1 / 2+ | sl | sr | Zvonko before |
+  |----------------|----------------------------|----|----|---------------|
+  | between vowels | 21 / 74 / 4 % | 20 / 75 / 5 | 50 / 47 / 2 | 1 / 67 / 32 |
+  | after a pause | 20 / 73 / 7 | 17 / 83 / 0 | 50 / 50 / 0 | 0 / 36 / 64 |
+  | after a consonant | 47 / 44 / 9 | 35 / 52 / 13 | 63 / 34 / 4 | 5 / 90 / 5 |
+  | before a consonant | 51 / 36 / 13 | 32 / 45 / 23 | 70 / 25 / 5 | 10 / 37 / 53 |
+  | before a pause | 29 / 71 / 0 | 50 / 50 / 0 | 71 / 21 / 7 | 0 / 0 / 100 |
+
+  The deepest dip next to vowels had a median of 4.7 dB in Croatian, 4.2
+  in Serbian and 5.3 in Slovenian, 12-16 ms wide; Zvonko's 7.4, 10 ms
+  wide. Apple's Croatian Lana and Slovenian Tina agree (one dip of 3-8 dB),
+  and their r is heard by the recognizer 24 and 28 times of 28. Lana's
+  initial r is a vocoid of 45-50 ms at nearly the vowel's level before its
+  contact (*riba*, *ruka*), her r after a consonant about 35 ms of it
+  (*trava*); Tina's final r one deep contact and a weak release (*dar*),
+  Lana's none. The builder now gives every r that is not syllabic one
+  contact (`R_CONTACT_MS` 18 ms). Between vowels, across a word boundary
+  too (*većina riječi*), and after a consonant the contact keeps the old
+  level, `Ph::R.def().av` 0.10; at the start of a word after a consonant or
+  a pause it is deeper, `R_CONTACT_INITIAL_AV` 0.06, after a vocalic onset
+  of 40 ms (it was 8 ms and two contacts), and before a consonant or a
+  pause `R_CONTACT_CODA_AV` 0.07 (two contacts at 0.10 before). A j after
+  the r counts as its vowel (*rijeka*, *riječ*, *rješenje*, Slovenian
+  *perje*): with the weak contact and release of a coda, Whisper heard the
+  r of *rijeka* as v. The syllabic r keeps its contact and the release of
+  I-39. In the same 50 Croatian sentences rhotics.py now finds one dip at
+  almost every r: 7.3 dB deep between vowels, 5.9 after a consonant, 5.7
+  before one, 5.2 before a pause; the Slovenian speakers' medians lie
+  between 3.4 and 6.9, the Croatian between 4.3 and 5.2.
+  Kept to what the recognizers still hear. The phoneme recognizer, on 28
+  words with the r in every place in Croatian and 28 in Slovenian, three
+  voices at rates 1.0 and 1.7 (`phones.py --classes r --words ...`), heard
+  an r in 58 and 48 of 168 trials (54 and 42 before). Whisper (small, on
+  the 149 Croatian and 147 Slovenian sentences of the FLEURS dev set in
+  Zvonko's voice) got 406 of the 721 Slovenian words with an r right (395
+  before) and 459 of the 704 Croatian (472 before; word error rates 0.449
+  against 0.451 and 0.306 against 0.302); the words without an r moved by
+  5 to 10, which is the noise of the measure. The Croatian loss is mostly
+  an r at the start of a word after a vowel, heard as v: *krokodilska
+  rijeka* as *vijeka*, *većina riječi* as *vječi*, *ili rezervni* as
+  *vezerni* (47 of 76 such words right, 53 before). The variants tried
+  there did not remove it: a deeper contact after a 20 or 40 ms onset, a
+  longer vocalic release before the j, and the old short trill (two
+  contacts) at the start of a word after a vowel or before j, which won
+  back 2 to 6 of these words with Whisper while losing as many others;
+  speakers have one contact there (170 of 228 r's between vowels in the
+  FLEURS sentences, two or more in 11). Whether *rijeka* and *nudi
+  rešitev* want one tap or a short trill is a question for the testers.
+  Other variants left out: a shallower contact, 0.15 (closer to the
+  speakers), was heard as v between vowels (*nubero* as *numevo*,
+  *dvorišče* as *dvovišče*); one contact at the old depth at the start of
+  a word lost the initial r of *rano*; a short onset there (12-16 ms) lost
+  recognizer trials; a louder vocoid was heard as the English ɹ (*trava*
+  as *dɹava*); 0.20 before a pause lost the final one (*dar* as *dal*).
+  With a single contact and the 8 ms onset the lone vocalic onset of an
+  initial /r/ had been heard as /v/; the earlier version, a 60 ms stretch
+  20 dB down with two contacts and no F3 movement, as a muffled /l/ or
+  /d/. Test: `the_r_is_one_tap_in_every_place` in `tests/formant.rs` (no
+  two dips 25-50 ms apart in *rano, karta, dar, mir, parti, more, rijeka,
+  perje*, three voices, hr, sr, sl).
 - **/j/** is a real constriction, not a weak /i/: F1 about 270 Hz (synthesizer A
   250-300, the recorded speaker 250-400), F2 near 2000 Hz between two a's,
   and F3 at 3050 Hz, well above the vowels' 2500-2700. The high F3 is what
@@ -4695,6 +4762,26 @@ that *l* and *v* become.
   part of the word after it (*od orača*, *iz okna*); *s, z* before *š, ž, č*
   (*s časom* [ščasom]); *n* before k, g, h is [ŋ]; identical consonants
   across a clitic boundary merge.
+- **The length of the stressed long a (December 2026).** A native speaker
+  heard the Slovenian long a as a little too long, "Bosnian", drawn out
+  (`ISSUES.md` I-56). The voices gave Slovenian Croatian's lengths: every
+  stressed long vowel 1.90 times its base. Srebot-Rejec (1988, *Word Accent
+  and Vowel Duration in Standard Slovene*, 3.7.1.3-3.7.3.3; nonsense words of
+  the shape of real ones, three speakers) measured the stressed long vowels
+  against the same vowel before the stress: á 2.00, 1.62 and 1.40 times
+  (16.8 : 8.4, 12.5 : 7.7 and 8.8 : 6.3 cs), 1.67 on average, the largest
+  ratio of the vowels (í 1.43, 1.15, 1.08; all vowels 1.82, 1.46, 1.30,
+  1.53 on average); Petek et al. (ICSLP 1996) found the long/short contrast
+  of stressed vowels kept only by the a. A Slovenian stressed long a now
+  keeps 0.88 of its length (`SL_LONG_A_SHARE` in `formant/builder.rs`;
+  1.90 x 0.88 = 1.67), so Boštjan's *táta* is 10 ms shorter than his *téta*
+  (383 against 393 ms; 401 ms, 8 ms longer, before), and *Táta je domá.*
+  42 ms shorter, while Croatian *táta* stays 12 ms longer than *téta*. The other vowels were left as they are, as the
+  report asked about the a alone; by the same measurements they would keep
+  0.80 of their length, a question for the listener. Croatian, Serbian and
+  Bosnian are sample for sample what they were. Test:
+  `the_slovenian_stressed_long_a_is_shorter_than_croatians` in
+  `tests/formant.rs`.
 
 ### Stress
 

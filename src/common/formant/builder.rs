@@ -94,6 +94,31 @@ const V_DEVOICED_AF: f32 = 1.5;
 const SL_SYLLABIC_R_RELEASE_MS: f32 = 30.0;
 const SL_SYLLABIC_R_RELEASE_LEVEL: f32 = 0.55;
 
+/// The tongue-tip contact of an r that is not syllabic: its length before
+/// the rate, and the voice left under it where the voices had a second
+/// contact. Croatian, Serbian and Slovenian speakers have one contact in
+/// every place, or none, and a shallow one: in 150 FLEURS sentences of each
+/// language the deepest dip at an r had a median of 4.7, 4.2 and 5.3 dB
+/// (rhotics.py's measure), Zvonko's two contacts 7.4. Between vowels and
+/// after a consonant the one contact keeps `Ph::R.def().av`, 0.10: at 0.15
+/// Whisper heard it as v (nubero as numevo, dvorišče as dvovišče). At the
+/// start of a word after a consonant or a pause, and before a consonant or
+/// a pause, the one contact is deeper than the two were, 0.06 and 0.07:
+/// there the phoneme recognizer heard the r in 58 and 48 of 168 trials in
+/// Croatian and Slovenian, 54 and 42 with the two contacts.
+const R_CONTACT_MS: f32 = 18.0;
+const R_CONTACT_INITIAL_AV: f32 = 0.06;
+const R_CONTACT_CODA_AV: f32 = 0.07;
+
+/// The share of its length a stressed long a keeps in Slovenian (a native
+/// speaker's report of 2026-12-11: the long a a little too long, "Bosnian").
+/// Srebot-Rejec (1988, Word Accent and Vowel Duration in Standard Slovene,
+/// 3.7.1.3-3.7.3.3) measured the stressed long a of three speakers at 2.00,
+/// 1.62 and 1.40 times the a before the stress, 1.67 on average, the
+/// largest ratio of the vowels; the other vowels average 1.53. The voices
+/// give every stressed long vowel 1.90, Croatian's: 1.90 x 0.88 = 1.67.
+const SL_LONG_A_SHARE: f32 = 0.88;
+
 // d, a little harder than b and g: a weaker voice bar that fades just before
 // the release (to 40% over 15 ms), a stronger burst with less voicing under
 // it, the vowel opening as fast as after p and b, and at the start of a
@@ -434,6 +459,9 @@ impl<'a> ClauseBuilder<'a> {
                         if p.word_syllables == 1 && p.is_long {
                             factor *= 1.12;
                         }
+                        if utt.slovenian && p.is_long && p.ph == Ph::A {
+                            factor *= SL_LONG_A_SHARE;
+                        }
                     } else if p.vowel_word {
                         factor = VOWEL_WORD_LENGTH;
                     } else {
@@ -704,12 +732,12 @@ impl<'a> ClauseBuilder<'a> {
         seg
     }
 
-    /// A tongue-tip contact of an r.
-    fn r_contact(&mut self, phone: usize) {
-        let dur = self.rate(18.0, 10.0);
+    /// A tongue-tip contact of an r, the voice left at `av` under it.
+    fn r_contact(&mut self, phone: usize, ms: f32, av: f32) {
+        let dur = self.rate(ms, 10.0);
         let tilt = self.voice.tilt + 6.0;
         let seg = self.add_seg(Ph::R, SegKind::Plain, phone, dur);
-        seg.av = Ph::R.def().av;
+        seg.av = av;
         seg.tilt = tilt;
         seg.f0_shift = -0.3;
     }
@@ -808,18 +836,27 @@ impl<'a> ClauseBuilder<'a> {
                 }
 
                 PhClass::Tap => {
-                    // /r/ is a vocalic stretch only a few dB below the vowels,
-                    // interrupted by brief tongue-tip contacts of about 15 ms,
-                    // each followed by a faint release transient. Between
-                    // vowels there is a single contact (a tap); next to a
-                    // consonant or a pause two (a short trill, period about
-                    // 35 ms). A long weak stretch is heard as /l/ or /d/, a
-                    // silent gap as /d/.
+                    // /r/ is a vocalic stretch only a few dB below the vowels
+                    // and one brief tongue-tip contact, followed by a faint
+                    // release transient, in every place: the r of Croatian,
+                    // Serbian and Slovenian speech is a tap, not a trill
+                    // (2026-12-11, a native speaker's report that the r
+                    // sounded Spanish or Italian; measured on 150 FLEURS
+                    // sentences of each language, see "/r/" in
+                    // docs/formant.md). Two contacts at the start of a word
+                    // and before a consonant or a pause were the trill of
+                    // the Italian and Spanish recordings the r was first
+                    // modelled on. A long weak stretch is heard as /l/ or
+                    // /d/, a silent gap as /d/.
                     let prev_vowel = prev.is_some_and(|n| n.ph.is_vowel());
-                    let next_vowel = next.is_some_and(|n| n.ph.is_vowel());
+                    // an r before j is an r before its vowel (rijeka, riječ,
+                    // rješenje, perje): as before a consonant, with the weak
+                    // contact and release of a coda, Whisper heard it as v
+                    // (vijeka, vjeći)
+                    let next_vowel = next.is_some_and(|n| n.ph.is_vowel() || n.ph == Ph::J);
                     if p.nucleus_tail {
                         // syllabic r: one contact between its two vocoids
-                        self.r_contact(i);
+                        self.r_contact(i, R_CONTACT_MS, Ph::R.def().av);
                         // Slovenian [ər] has no vocoid of its own after the
                         // contact (Croatian has its second schwa): a release
                         // as Apple's Slovenian Tina has before the next
@@ -831,32 +868,38 @@ impl<'a> ClauseBuilder<'a> {
                         if !next.is_some_and(|n| n.nucleus_tail) {
                             self.r_release(i, SL_SYLLABIC_R_RELEASE_MS, SL_SYLLABIC_R_RELEASE_LEVEL);
                         }
-                    } else if prev_vowel && next_vowel && !p.word_start {
+                    } else if prev_vowel && next_vowel {
+                        // between vowels, across a word boundary too (većina
+                        // riječi)
                         self.r_vocoid(i, 8.0, 0.72);
-                        self.r_contact(i);
+                        self.r_contact(i, R_CONTACT_MS, Ph::R.def().av);
                         self.r_release(i, 12.0, 0.72);
                     } else if next_vowel && prev.is_some() && !p.word_start {
                         // after a consonant: a full vocalic onset (the
-                        // svarabhakti vowel of "kra"), one contact
+                        // svarabhakti vowel of "kra")
                         self.r_vocoid(i, 20.0, 0.74);
-                        self.r_contact(i);
+                        self.r_contact(i, R_CONTACT_MS, Ph::R.def().av);
                         self.r_release(i, 10.0, 0.72);
                     } else if next_vowel {
-                        // at the start of a word: two contacts, or the lone
-                        // vocalic onset is heard as /v/ ("rastu")
-                        self.r_vocoid(i, if prev_vowel { 6.0 } else { 8.0 }, 0.70);
-                        self.r_contact(i);
-                        self.r_release(i, 16.0, 0.70);
-                        self.r_contact(i);
-                        self.r_release(i, 10.0, 0.72);
+                        // at the start of a word after a consonant or a
+                        // pause: a long vocalic onset before the contact, as
+                        // Apple's Croatian Lana has (45-50 ms in riba, ruka);
+                        // with the 8 ms it had, one contact was heard as /l/
+                        // or /v/ ("rastu")
+                        self.r_vocoid(i, 40.0, 0.70);
+                        self.r_contact(i, R_CONTACT_MS, R_CONTACT_INITIAL_AV);
+                        self.r_release(i, 12.0, 0.70);
                     } else {
-                        // before a consonant or a pause: short trill
-                        self.r_vocoid(i, if prev_vowel { 10.0 } else { 18.0 }, 0.68);
-                        self.r_contact(i);
-                        self.r_release(i, 18.0, 0.66);
-                        self.r_contact(i);
-                        let (ms, level) = if next.is_some() { (16.0, 0.62) } else { (26.0, 0.45) };
-                        self.r_release(i, ms, level);
+                        // before a consonant or a pause; before a pause a
+                        // long weak release, as Apple's Slovenian Tina has in
+                        // dar
+                        self.r_vocoid(i, if prev_vowel { 14.0 } else { 22.0 }, 0.68);
+                        self.r_contact(i, R_CONTACT_MS, R_CONTACT_CODA_AV);
+                        if next.is_some() {
+                            self.r_release(i, 18.0, 0.62);
+                        } else {
+                            self.r_release(i, 30.0, 0.45);
+                        }
                     }
                 }
 
