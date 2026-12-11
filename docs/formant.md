@@ -2137,6 +2137,48 @@ adjective stays on the first syllable, as both have it (HJP *pózōran*,
 part of `hr/lexicon/entries.rs`; Serbian and Bosnian are unchanged. Test:
 `pozornost_is_long_on_the_second_syllable` in `src/common/languages/tests.rs`.
 
+**The tester's fourth list, and the words heard in the questions file,
+11 December 2026.**
+
+The Croatian tester's list of 11 December and the words they heard wrong
+while Laprdus read them the questions of 10 December (answer 17)
+(`ISSUES.md` I-51), in the same marks, every form. The tone is HJP's
+(looked up on 11 December); where the tester asks for a long vowel HJP
+has short, a short falling becomes long falling and a short rising long
+rising, as with *strȃnka* before.
+
+| Asked for | Was | Now (HJP) |
+|-----------|-----|-----------|
+| *zgroženi*, *grozno* long, first syllable | short | *zgrȏžen-* (HJP *zgrȍžen*), *grȏzno*, *grȏzan* in every form |
+| *naslov*, *nasilje*, *tema* long, first | short | *náslov*, *násīlje*, *téma* |
+| *povijest* long, first | *pȍvijēst* | *pȏvijēst* (*povijesni* stays *pȍvijesnī*) |
+| *stvarno* long, first | short | *stvȃrno*, *stvȃran* in every form |
+| *tuga* long, first | *túga*, the peak heard on *-ga* | *tȗga*, every form: a question back to the tester |
+| *promatram*, *postavljati*, *postaviti* first syllable | *promàtrām*, *postàvljati* | *pròmātrām* (the infinitive, the participles and the 3rd plural keep *promátrati*, *promátrajū*), *pòstaviti*, *pòstavljati* and their forms (verbs in `hr/lexicon/verbs.rs`) |
+| *elipsa*, *zaboravljaju* second | first | *elìpsa*; *zabòravljati* |
+| *Kristijana*, *Kristijanovim* first | the female name *Kristijána* at a clause's head, the possessive on *-ja-* | *Krìstijan* and *Krìstijanov* in every form; the female name reads the same way now (a question back to the tester) |
+| *pozoran*, *pozorno* long, first | short | *pózoran*, every form (HJP *pózōran*) |
+| *pridjev*, *padež*, *popis*, *opis*, *primjer*, *naziv* long, first | short | *prídjev*, *pádež*, *pópis*, *ópis*, *prímjer*, *náziv* (HJP *pòpis*, *òpis* short) |
+| *naglašeni*, *ugrađenom* first, short | on the second | *nàglašen-*, *ùgrađen-* (HJP's passive participles) |
+| *dopuna*, *elementaran* first | on the second, on the *a* | *dȍpuna*, *ȅlementāran* |
+| *oblici* second, long | first | *oblíci*, *oblícima*, *oblíke*, the plural only (the maintainer's decision; the singular stays *ȍblīk*) |
+| *nijedanput* on *dan* | first | *nijedànpūt* |
+| *množina* second | first | *množìna* |
+| *stranci* first, long | short | *stránci* (*stránac*, G pl *strȃnācā*) |
+| the case names first, *instrumental* third, *dativ* long | on the *i* or *a* | *gȅnitīv*, *ȁkuzatīv*, *lȍkatīv*, *vȍkatīv*, *nȍminatīv*, *dátīv*; *instrumental* already on the third (HJP *ȉnstrumentāl*: the tester decides) |
+| *Severina* long | already *Severína* | unchanged, tested |
+
+Exact paradigms in Croatian's own part of `hr/lexicon/entries.rs`; a
+stem would also have taken derived words with accents of their own. Old
+against new over 32,301 words of the corpus, the documents, the tests,
+the testers' files and the tables of names: 121 Croatian readings move,
+each a form of one of the words, and none in Serbian or Bosnian. Two
+earlier tests asked for the old readings and now follow the tester:
+*elementaran* (2026-11-26, the collected nouns) and, in the sixth listener
+list of October, Zvonko's *pȍvijest* and *túga*. Test:
+`a_croatian_testers_accents_of_2026_12_11` in
+`src/common/languages/tests.rs`.
+
 **Ispuna, Hrvata, vatrogasci, kafanica, laganica, muškarci, policajci and nisi,
 12 October 2026.**
 

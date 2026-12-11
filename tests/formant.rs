@@ -2779,7 +2779,8 @@ fn the_sixth_listener_list_follows_the_dictionaries_in_every_voice() {
         ("zvonko", "plaćenik", "plȃćenik"),
         ("zvonko", "plaćenici", "plȃćenici"),
         ("zvonko", "plačenik", "plȃčenik"),
-        ("zvonko", "povijest", "pȍvijest"),
+        // The Croatian tester, 2026-12-11 (ISSUES.md I-51): long, pȏvijest
+        ("zvonko", "povijest", "pȏvijest"),
         ("zvonko", "povijesni", "pȍvijesni"),
         ("zvonko", "ostavština", "ostávština"),
         ("zvonko", "ostavštinom", "ostávštinom"),
@@ -2850,8 +2851,10 @@ fn the_sixth_listener_list_follows_the_dictionaries_in_every_voice() {
         ("zvonko", "neprekosnoven", "neprekosnòven"),
         ("zvonko", "krhotina", "kr̀hotina"),
         ("zvonko", "krhotinama", "kr̀hotinama"),
-        ("zvonko", "tuga", "túga"),
-        ("zvonko", "tuzi", "túzi"),
+        // The Croatian tester, 2026-12-11 (I-51): long on the first
+        // syllable, which the rising túga was not heard as
+        ("zvonko", "tuga", "tȗga"),
+        ("zvonko", "tuzi", "tȗzi"),
         ("zvonko", "tužno", "túžno"),
         ("stojan", "tužno", "tȗžno"),
         ("zvonko", "tužan", "túžan"),

@@ -12,13 +12,6 @@ Testers are named by role only.
 ## Open
 
 
-### I-51 Croatian: a tester's fourth list, and the words of the questions file
-
-- **Where:** Croatian only (the folder's rule)
-- **Reported:** the Croatian tester, 2026-12-11, relayed by the maintainer. A mark before the syllable that must be stressed, a double mark where it must also be long; every case and tense unless said otherwise:
-  - Kristijan: the genitive and accusative Kristijana, and Kristijanovim, on the first syllable;
-  - long, on the first syllable: tuga, zgroženi, grozno, naslov, nasilje, tema, povijest, stvarno; on the first syllable: promatram, postavljati, postaviti; on the second: elipsa, zaboravljaju.
-- **Also reported** (the answer to question 17 of 2026-12-10, words heard while Laprdus read the questions file): pozoran and pozorno long on the first syllable; pridjev first syllable, long i; naglašeni first, short a; padež first, long a; oblici second, long i (the plural only: the maintainer, 2026-12-11); nijedanput on *dan*; ugrađenom, dopuna, elementaran first; popis, opis first, long o; primjer first, long i; množina second; stranci first, long a; naziv long a; genitivu and the names of the other cases first, instrumental on the third, dativ first with a long a; Severina with a long i.
 
 ### I-52 Croatian: vremena and imena, plural and genitive singular
 
@@ -51,6 +44,18 @@ Testers are named by role only.
 - **Found:** Slovenian has the vowel lengths of Croatian (nothing Slovenian was measured), and nearly every Slovenian stressed vowel is long (×1.90 of the inherent length: 152 ms for an a inside a clause, before the rate).
 
 ## Fixed, waiting for confirmation
+
+### I-51 Croatian: a tester's fourth list, and the words of the questions file
+
+- **Where:** Croatian only (the folder's rule)
+- **Reported:** the Croatian tester, 2026-12-11, relayed by the maintainer. A mark before the syllable that must be stressed, a double mark where it must also be long; every case and tense unless said otherwise:
+  - Kristijan: the genitive and accusative Kristijana, and Kristijanovim, on the first syllable;
+  - long, on the first syllable: tuga, zgroženi, grozno, naslov, nasilje, tema, povijest, stvarno; on the first syllable: promatram, postavljati, postaviti; on the second: elipsa, zaboravljaju.
+- **Also reported** (the answer to question 17 of 2026-12-10, words heard while Laprdus read the questions file): pozoran and pozorno long on the first syllable; pridjev first syllable, long i; naglašeni first, short a; padež first, long a; oblici second, long i (the plural only: the maintainer, 2026-12-11); nijedanput on *dan*; ugrađenom, dopuna, elementaran first; popis, opis first, long o; primjer first, long i; množina second; stranci first, long a; naziv long a; genitivu and the names of the other cases first, instrumental on the third, dativ first with a long a; Severina with a long i.
+- **Was:** every word but instrumental and Severina on the default or another accent: short on the first syllable (naslov, nasilje, tema, pridjev, padež, popis, opis, primjer, naziv, stranci, oblici, množina, zgroženi, grozno, stvarno, pozoran), on the second or later (elipsa and zaboravljaju on the first; promatram, postaviti, postavljati, naglašeni, ugrađenom, dopuna on the second; elementaran on the a; genitivu, akuzativ and the other case names on the i or a), *túga* long rising with the peak heard on *-ga*, *Kristijana* at a clause's head the female name kristijána, *Kristijanovim* on *-ja-*, nijedanput on the first syllable.
+- **Now:** exact paradigms in Croatian's own part of `hr/lexicon/entries.rs` with HJP's tone (looked up 2026-12-11; a short vowel the tester wants long keeps its tone: pȏvijest, pópis, ópis), the verbs pòstaviti, pòstavljati, zabòravljati, promátrati (pròmātrām) in `hr/lexicon/verbs.rs`; tȗga falling and the female Kristijana like the male name, both questions back to the tester; oblíci, oblícima, oblíke and the singular òblik. Old against new over 32,301 words: 121 Croatian readings move, each a form of one of the words; Serbian and Bosnian none. Two older tests followed the dictionaries and now follow the tester (elementaran; Zvonko's povijest and tuga in the sixth listener list). Test: `a_croatian_testers_accents_of_2026_12_11`; `docs/formant.md`, "The tester's fourth list".
+- **Fixed in:** this commit
+- **To confirm:** the Croatian tester
 
 ### I-50 One before a feminine noun in -e: "jedno minute"
 

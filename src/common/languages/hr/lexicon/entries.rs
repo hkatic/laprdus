@@ -1747,4 +1747,67 @@ pub(super) static ENTRIES: &[&str] = &[
     "poz/o:rnost||i|ima", "poz/o:rnošću",
     "nepoz/o:rnost||i|ima", "nepoz/o:rnošću",
     "poz/o:rnic|a|e|i|u|o|om|ama",
+
+    // The Croatian tester's fourth list, 2026-12-11 (ISSUES.md I-51), and the
+    // words they heard wrong while Laprdus read them the questions file of
+    // 2026-12-10 (answer 17); every form. The tone is HJP's (looked up
+    // 2026-12-11); where the tester wants a long vowel HJP has short, a
+    // short falling becomes long falling, a short rising long rising.
+    // HJP grȏzan, grȏzno; zgròziti, prid. trp. zgrȍžen (the tester: long)
+    "gr^o:z|an|na|no|ni|ne|nog|noga|nom|nome|nomu|noj|nu|nih|nim|nima",
+    "zgr^o:žen||a|o|i|e|og|oga|om|ome|omu|oj|u|ih|im|ima",
+    // HJP elìpsa; náslov; násīlje; téma
+    "el/ips|a|e|i|u|o|om|ama",
+    "n/a:slov||a|u|om|i|e|ima",
+    "n/a:silj|e|a|u|em|ima",
+    "t/e:m|a|e|i|u|o|om|ama",
+    // HJP pȍvijēst (the tester: long); stvȃran, stvȃrno
+    "p^o:vijest||i|ima", "p^o:viješću",
+    "stv^a:r|an|na|no|ni|ne|nog|noga|nom|nome|nomu|noj|nu|nih|nim|nima",
+    // HJP túga had been the entry: the tester heard it neither long nor on
+    // the first syllable, as the rising peak falls on -ga; the falling tone
+    // keeps the peak on tu (a question for the tester)
+    "t^u:g|a|e|u|om|ama", "t^u:zi",
+    // Kristijan (Krìstijan, the table of names) in every form, at the head
+    // of a clause too, where the female name kristijána (the shared part)
+    // had read Kristijana; the female name reads so now as well (a question
+    // for the tester); and the possessive Krìstijanov
+    "kr/istijan||a|u|om|e|i|ima",
+    "kr/istijanov||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    // HJP pózōran (the definite pòzōrnī), the tester: long in every form
+    "p/o:zor|an|na|no|ni|ne|nog|noga|nom|nome|nomu|noj|nu|nih|nim|nima",
+    // HJP prídjev, pádež, náziv, dátīv
+    "pr/i:djev||a|u|om|i|e|ima",
+    "p/a:dež||a|u|om|i|e|ima",
+    "n/a:ziv||a|u|om|i|e|ima",
+    "d/a:tiv||a|u|om|i|e|ima",
+    // HJP nàglāšen, ùgrāđen: the passive participles' adjectives
+    "n/aglašen||a|o|i|e|og|oga|om|ome|omu|oj|u|ih|im|ima",
+    "/ugrađen||a|o|i|e|og|oga|om|ome|omu|oj|u|ih|im|ima",
+    // HJP ȍblīk, N mn ȍblīci; the tester oblíci: the plural only, the
+    // maintainer's decision of 2026-12-11 (the singular stays òblik)
+    "obl/i:c|i|ima", "obl/i:ke",
+    // HJP nijedànpūt (the tester: on dan); Croatian's nìjedan stays
+    "nijed/anput",
+    // HJP dȍpuna; pòpis, òpis (the tester: long); prímjer; množìna
+    "d^opun|a|e|i|u|o|om|ama",
+    "p/o:pis||a|u|om|i|e|ima",
+    "/o:pis||a|u|om|i|e|ima",
+    "pr/i:mjer||a|u|om|i|e|ima",
+    "množ/in|a|e|i|u|o|om|ama",
+    // HJP ȅlementāran (it had been on the a)
+    "^elementar|an|na|no|ni|ne|nog|noga|nom|nome|nomu|noj|nu|nih|nim|nima",
+    // HJP stránac, N mn stránci, G mn strȃnācā; stranci is also the dative
+    // of stranka (strȃnka): the tester, long on the first syllable
+    "str/a:n|ac|ca|cu|cem|ci|ce|cima", "str^a:naca",
+    // The names of the cases on the first syllable: HJP gȅnitīv, ȁkuzatīv,
+    // lȍkatīv, vȍkatīv, nȍminatīv; instrumental, which HJP has on the
+    // first syllable (ȉnstrumentāl), on the third, as the tester said and
+    // the rules read it
+    "g^enitiv||a|u|om|i|e|ima",
+    "^akuzativ||a|u|om|i|e|ima",
+    "l^okativ||a|u|om|i|e|ima",
+    "v^okativ||a|u|om|i|e|ima",
+    "n^ominativ||a|u|om|i|e|ima",
+    "instrum/ental||a|u|om|i|e|ima",
 ];

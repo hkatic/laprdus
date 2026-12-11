@@ -278,6 +278,10 @@ pub(crate) static VERBS: &[&str] = &[
     // presents are exact entries), òstavljati òstavljānje
     "n/aprav=i", "p/omic=t", "p/omič=e", "sp/a:j=a", "d/i:s=t", "d/i:š=e",
     "/ostavlj=a",
+    // The Croatian tester, 2026-12-11 (ISSUES.md I-51): HJP pòstaviti,
+    // prid. trp. pòstavljen; pòstavljati; zabòravljati, zabòravljām;
+    // promátrati, prez. pròmātrām
+    "p/ostav=i", "p/ostavlj=a", "zab/oravlj=a", "prom'a:tr=a<!",
     // The tenth list, in every voice as the dictionaries have them:
     // prìtisnuti, prìtisnēm, prìtisni, prìtisnuo, prìtisnūt; pritískati,
     // pritískao, but prìtiskām and prìtīšćēm; ujedíniti, ujedíni,
