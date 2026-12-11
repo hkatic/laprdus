@@ -2192,6 +2192,63 @@ fn pozornost_is_long_on_the_second_syllable() {
     }
 }
 
+/// The Croatian tester's three words of 2026-12-11, evening (ISSUES.md
+/// I-57): nápredak, nápretka, long on the first syllable, and pakéta, long
+/// on the second, in every form; the bare paket stays pàket, as HJP and
+/// Školski rječnik have it (the maintainer's decision); pakètić and
+/// nàpredovati as the two dictionaries have them. Serbian and Bosnian as
+/// before.
+#[test]
+fn napredak_and_paket_follow_the_tester_in_every_form() {
+    let frontend = Frontend::new(Language::Croatian);
+    #[rustfmt::skip]
+    let cases: &[(&str, usize, bool)] = &[
+        ("napredak", 0, true), ("napretka", 0, true), ("napretku", 0, true), ("napretkom", 0, true),
+        ("napretci", 0, true), ("napreci", 0, true), ("napredaka", 0, true), ("napretke", 0, true),
+        ("napretcima", 0, true), ("naprecima", 0, true), ("Napredak", 0, true), ("NAPRETKA", 0, true),
+        ("paketa", 1, true), ("paketu", 1, true), ("paketom", 1, true), ("paketi", 1, true),
+        ("pakete", 1, true), ("paketima", 1, true), ("Paketi", 1, true), ("PAKETA", 1, true),
+        ("paketić", 1, false), ("paketića", 1, false), ("paketiću", 1, false), ("paketićem", 1, false),
+        ("paketići", 1, false), ("paketiće", 1, false), ("paketićima", 1, false),
+        ("napredovati", 0, false), ("napredovao", 0, false), ("napredovala", 0, false),
+        ("napredovanje", 0, false), ("napredovanja", 0, false), ("napredujem", 0, false),
+    ];
+    for &(text, stress, long_vowel) in cases {
+        let vowels = nuclei(&read(&frontend, text));
+        assert_eq!(stressed_count(&vowels), 1, "{text}");
+        assert!(vowels[stress].stressed, "{text}");
+        assert_eq!(vowels[stress].accent, R, "{text}");
+        assert_eq!(vowels[stress].is_long, long_vowel, "{text}");
+    }
+    // The bare paket on the first syllable, short, as before, in any letters
+    for word in ["paket", "Paket", "PAKET"] {
+        let vowels = nuclei(&read(&frontend, word));
+        assert!(vowels[0].stressed && !vowels[0].is_long, "{word}");
+    }
+    // In a sentence
+    let vowels = nuclei(&read(&frontend, "Vidim napredak"));
+    assert!(vowels[2].stressed && vowels[2].is_long && vowels[2].accent == R);
+    let vowels = nuclei(&read(&frontend, "Nema napretka"));
+    assert!(vowels[2].stressed && vowels[2].is_long && vowels[2].accent == R);
+    let vowels = nuclei(&read(&frontend, "Poslao sam dva paketa"));
+    assert!(vowels[6].stressed && vowels[6].is_long && vowels[6].accent == R);
+    let vowels = nuclei(&read(&frontend, "Stigao je paket"));
+    assert!(vowels[4].stressed && !vowels[4].is_long);
+    // The adjectives napredan and paketni keep the first syllable
+    for word in ["napredan", "napredno", "paketni", "paketnog"] {
+        let vowels = nuclei(&read(&frontend, word));
+        assert!(vowels[0].stressed && !vowels[0].is_long, "{word}");
+    }
+    // Serbian and Bosnian keep their readings: the list is Croatian
+    for language in [Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        for word in ["napredak", "napretka", "paketa", "paketi"] {
+            let vowels = nuclei(&read(&frontend, word));
+            assert!(vowels[0].stressed && !vowels[0].is_long, "{language:?} {word}");
+        }
+    }
+}
+
 /// A word that is only a name is the name in any case (ISSUES.md I-36, the
 /// maintainer's rule of 2026-12-08: katić = Katić = KATIĆ); a name spelled
 /// like a common word is the name only with a capital inside a sentence.
