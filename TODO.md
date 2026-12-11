@@ -19,6 +19,9 @@ In order:
 1. [x] Croatian: napredak in every form, long on the first syllable; paket's forms with an ending, long on the second; pakètić and nàpredovati by the dictionaries (I-57): 82e2c2f
 2. [x] The questions file of 2026-12-11 for the Croatian tester: the three words added, with pakètić and nàpredovati (items 14 to 16 of an evening section; no question, the maintainer decided paket)
 3. [ ] The full check (workspace tests, the front end and the golden corpus old against new), the merges, build 63 on the devices, the push
+   - [x] `beta`: the workspace tests (344, none failed); the front end over 23,852 words, old against new: only paketi, paketima and paketom move (the list has no other form of the words), in Croatian; the golden corpus old against new, every set: no rendering changed (its one form of the words, *napreduje*, was right before)
+   - [x] The merges, without conflicts but for `ISSUES.md` on `lang-pl` (its open I-34 and I-23 kept): `beta` into `dev` (dc149b7; the two differ in the version files of 2.1.0 alone), `dev` into `lang-pl` (31afd24), `lang-en` (b4fae4e) and `lang-es-419` (e55c432), those into `lang-wip` (a35cdc0, 77a4820, 673ed8d). Each branch's change to `src` and `docs` is `beta`'s, line for line. The workspace tests: `lang-pl` 392, `lang-en` 410, `lang-es-419` 370, `lang-wip` 483, none failed
+   - [ ] Build 63 from `lang-wip` on the Mac, the iPhone and the S22; the push; CI
 
 ## The feedback folder (2026-12-11)
 
