@@ -23,6 +23,7 @@ Usage:
     phones.py [--classes v,l,nj,d,n,m,z,ž,s,š,c,č,ć,đ,t,k,p,b,g,f,h,r,j] [--voices josip,djedo]
               [--rates 1.0,1.5,2.0] [--data data/voices] [--letters] CLI [CLI2 ...]
     phones.py --say "<a macOS voice>" --classes nj
+    phones.py --classes r --language sl --words "riba roka vrsta" CLI
 
 Requires numpy, scipy, torch, transformers (the model is about 1.2 GB and
 is downloaded on first use).
@@ -148,10 +149,17 @@ def main():
     ap.add_argument("--language", default=None,
                     help="language to speak (hr, sr, bs; CLI -L); default: the voice's native one")
     ap.add_argument("--rates", default="1.0,1.7")
+    ap.add_argument("--missed", type=int, default=40, help="how many missed items to list per class")
+    ap.add_argument("--words", default=None,
+                    help="words to say instead of the class's own items (one class only)")
     ap.add_argument("--letters", action="store_true", help="spelled letters instead of words")
     ap.add_argument("--say", default=None, help="a macOS voice to check instead of the CLI")
     args = ap.parse_args()
     classes = args.classes.split(",")
+    if args.words:
+        if len(classes) != 1:
+            sys.exit("--words needs exactly one class")
+        ITEMS[classes[0]] = args.words
     rec = Recognizer()
     tmp = tempfile.mkdtemp()
     wav = os.path.join(tmp, "x.wav")
@@ -199,7 +207,7 @@ def main():
                         check(cls, word, *read(wav))
         print(f"{src}: " + "  ".join(f"{c} {v[0]}/{v[1]}" for c, v in score.items()), flush=True)
         for c, v in missed.items():
-            print(f"    {c:3s} " + " ".join(v[:40]), flush=True)
+            print(f"    {c:3s} " + " ".join(v[:args.missed]), flush=True)
 
 
 if __name__ == "__main__":

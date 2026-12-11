@@ -93,7 +93,7 @@ pub fn letter_sound(letter: &[char]) -> Utterance {
 /// One clause of Slovenian text to phones. `user` has the user's accent
 /// entries for Slovenian, which win over the built-in lexicon.
 pub fn process(marked_text: &[char], punct: Punctuation, letter_sounds: bool, user: Option<&Lexicon>) -> Utterance {
-    let mut utt = Utterance { accent_weak_words: true, ..Utterance::default() };
+    let mut utt = Utterance { accent_weak_words: true, short_long_a: true, ..Utterance::default() };
     // The engine's marks: a clause opening with da, naj, kako ... follows; the
     // sentence ends in a question mark or an exclamation mark; the clause is
     // an address (Pero, kje si?)
@@ -281,8 +281,14 @@ pub fn process(marked_text: &[char], punct: Punctuation, letter_sounds: bool, us
                 && !spellings.iter().skip(i + 2).take(2).any(plural_verb);
             let commanded =
                 if (asked || reflexive) && head.is_none() { readings::imperative_reading(&word.w) } else { None };
+            // VoiceOver's genitive, Vois|Overja from the bundled dictionary,
+            // as the part of a word with inner capitals only: overja alone
+            // is the verb overjati (Notar overja podpis)
+            let over = (word.camel && eq(&word.w, "overja")).then(|| chars("óverja"));
             if name.is_some() {
                 reading = name;
+            } else if over.is_some() {
+                reading = over;
             } else if let Some(head) = head {
                 reading = Some(head.pron);
             } else if commanded.is_some() {

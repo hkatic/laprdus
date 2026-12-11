@@ -131,18 +131,90 @@ Points specific to Croatian/Serbian/Bosnian:
 - /t d/ are **dental**; their burst is strongest at 3.5-4.5 kHz. After a
   fricative a stop keeps a silent gap of its own, and before a pause it is
   released audibly (see "Stops" below).
-- **/r/** is a vocalic stretch only 4-8 dB below the vowels with brief
-  (about 15 ms, 20 dB deep) tongue-tip contacts, each followed by a faint
-  release transient; F3 drops about 300 Hz below the vowel's around it. Between
-  vowels and after a consonant there is one contact (a tap), at the start of
-  an utterance and before a consonant or a pause two (a short trill with a
-  period of about 35 ms); with a single contact the lone vocalic onset of an
-  initial /r/ was heard as /v/. This was measured on the
-  recorded speaker and on synthesizer A (Italian and Spanish *ara*, *arra*,
-  *cara*): both keep the vowel nearly full between contacts. The earlier
-  version, a 60 ms stretch 20 dB down with two contacts and no F3 movement,
-  was heard as a muffled /l/ or /d/. Syllabic r is vocoid + contact + weaker
-  vocoid.
+- **/r/** is a vocalic stretch only 4-8 dB below the vowels with **one**
+  brief (18 ms) tongue-tip contact in every place, followed by a faint
+  release transient; F3 drops about 300 Hz below the vowel's around it.
+  Syllabic r is vocoid + contact + weaker vocoid.
+  **A tap, not a trill (December 2026).** A native Slovenian speaker heard
+  the r as Spanish or Italian, in all the Slavic languages, and asked that
+  it stay audible (`ISSUES.md` I-55; I-39 had been an r lost before an s).
+  It had been modelled on Italian and Spanish *ara*, *arra*, *cara*
+  (synthesizer A) and the recorded speaker: contacts about 15 ms long and 20
+  dB deep, two of them (a trill with a period of about 35 ms) at the start
+  of an utterance and before a consonant or a pause. Measured now on
+  native speech: the r's of 150 sentences of the FLEURS dev set (Google,
+  CC BY 4.0) of each of hr_hr, sr_rs and sl_si, found by the phoneme
+  recognizer of `tools/formant/phones.py` (its frames give each r's place)
+  and measured by `tools/formant/rhotics.py` (the level of the 100-4000 Hz
+  band period by period, every 2 ms; a dip 4-35 ms wide at half its depth,
+  at least 3 dB under both sides) between the phones on either side,
+  Zvonko on the same sentences through the same steps:
+
+  | where the r is | native hr: no dip / 1 / 2+ | sl | sr | Zvonko before |
+  |----------------|----------------------------|----|----|---------------|
+  | between vowels | 21 / 74 / 4 % | 20 / 75 / 5 | 50 / 47 / 2 | 1 / 67 / 32 |
+  | after a pause | 20 / 73 / 7 | 17 / 83 / 0 | 50 / 50 / 0 | 0 / 36 / 64 |
+  | after a consonant | 47 / 44 / 9 | 35 / 52 / 13 | 63 / 34 / 4 | 5 / 90 / 5 |
+  | before a consonant | 51 / 36 / 13 | 32 / 45 / 23 | 70 / 25 / 5 | 10 / 37 / 53 |
+  | before a pause | 29 / 71 / 0 | 50 / 50 / 0 | 71 / 21 / 7 | 0 / 0 / 100 |
+
+  The deepest dip next to vowels had a median of 4.7 dB in Croatian, 4.2
+  in Serbian and 5.3 in Slovenian, 12-16 ms wide; Zvonko's 7.4, 10 ms
+  wide. Apple's Croatian Lana and Slovenian Tina agree (one dip of 3-8 dB),
+  and their r is heard by the recognizer 24 and 28 times of 28. Lana's
+  initial r is a vocoid of 45-50 ms at nearly the vowel's level before its
+  contact (*riba*, *ruka*), her r after a consonant about 35 ms of it
+  (*trava*); Tina's final r one deep contact and a weak release (*dar*),
+  Lana's none. The builder now gives every r that is not syllabic one
+  contact (`R_CONTACT_MS` 18 ms). Between vowels, across a word boundary
+  too (*većina riječi*), and after a consonant the contact keeps the old
+  level, `Ph::R.def().av` 0.10; at the start of a word after a consonant or
+  a pause it is deeper, `R_CONTACT_INITIAL_AV` 0.06, after a vocalic onset
+  of 40 ms (it was 8 ms and two contacts), and before a consonant or a
+  pause `R_CONTACT_CODA_AV` 0.07 (two contacts at 0.10 before). A j after
+  the r counts as its vowel (*rijeka*, *riječ*, *rješenje*, Slovenian
+  *perje*), not a coda with its weak contact and release; and a lone letter
+  spoken by its sound, *rə* ("Obrisano R", Slovenian "veliki R"), has the
+  form of a word's start after a pause wherever it stands, the form it has
+  when spelled (between vowels it had the shortest r, 38 ms). The syllabic
+  r keeps its contact and the release of I-39; an r inside a word between
+  vowels or after a consonant is rendered as before. In the same 50 Croatian sentences rhotics.py now finds one dip at
+  almost every r: 7.3 dB deep between vowels, 5.9 after a consonant, 5.7
+  before one, 5.2 before a pause; the Slovenian speakers' medians lie
+  between 3.4 and 6.9, the Croatian between 4.3 and 5.2.
+  Kept to what the recognizers still hear. The phoneme recognizer, on 28
+  words with the r in every place in Croatian and 28 in Slovenian, three
+  voices at rates 1.0 and 1.7 (`phones.py --classes r --words ...`), heard
+  an r in 58 and 48 of 168 trials (54 and 42 before). Whisper (small, on
+  the 149 Croatian and 147 Slovenian sentences of the FLEURS dev set in
+  Zvonko's voice) got 406 of the 721 Slovenian words with an r right (395
+  before) and 459 of the 704 Croatian (472 before; word error rates 0.449
+  against 0.451 and 0.306 against 0.302); the words without an r moved by
+  5 to 10, which is the noise of the measure. The Croatian loss is mostly
+  an r at the start of a word after a vowel, heard as v: *krokodilska
+  rijeka* as *vijeka*, *većina riječi* as *vječi*, *ili rezervni* as
+  *vezerni* (47 of 76 such words right, 53 before). The variants tried
+  there did not remove it: a deeper contact after a 20 or 40 ms onset, a
+  longer vocalic release before the j, and the old short trill (two
+  contacts) at the start of a word after a vowel or before j, which won
+  back 2 to 6 of these words with Whisper while losing as many others;
+  speakers have one contact there (170 of 228 r's between vowels in the
+  FLEURS sentences, two or more in 11). Whether *rijeka* and *nudi
+  rešitev* want one tap or a short trill is a question for the testers.
+  Other variants left out: a shallower contact, 0.15 (closer to the
+  speakers), was heard as v between vowels (*nubero* as *numevo*,
+  *dvorišče* as *dvovišče*); one contact at the old depth at the start of
+  a word lost the initial r of *rano*; a short onset there (12-16 ms) lost
+  recognizer trials; a louder vocoid was heard as the English ɹ (*trava*
+  as *dɹava*); 0.20 before a pause lost the final one (*dar* as *dal*).
+  With a single contact and the 8 ms onset the lone vocalic onset of an
+  initial /r/ had been heard as /v/; the earlier version, a 60 ms stretch
+  20 dB down with two contacts and no F3 movement, as a muffled /l/ or
+  /d/. Tests: `every_r_has_one_contact_at_the_level_of_its_place` in
+  `formant/builder.rs` (the segments of each r: one contact, at the level
+  of its place) and `the_r_is_one_tap_in_every_place` in `tests/formant.rs`
+  (no two dips 25-50 ms apart in *rano, karta, dar, mir, parti, more,
+  rijeka, perje*, three voices, hr, sr, sl).
 - **/j/** is a real constriction, not a weak /i/: F1 about 270 Hz (synthesizer A
   250-300, the recorded speaker 250-400), F2 near 2000 Hz between two a's,
   and F3 at 3050 Hz, well above the vowels' 2500-2700. The high F3 is what
@@ -2136,6 +2208,147 @@ adjective stays on the first syllable, as both have it (HJP *pózōran*,
 Školski *pòzōran*, definite *pòzōrnī*). Exact paradigms in Croatian's own
 part of `hr/lexicon/entries.rs`; Serbian and Bosnian are unchanged. Test:
 `pozornost_is_long_on_the_second_syllable` in `src/common/languages/tests.rs`.
+
+**The tester's fourth list, and the words heard in the questions file,
+11 December 2026.**
+
+The Croatian tester's list of 11 December and the words they heard wrong
+while Laprdus read them the questions of 10 December (answer 17)
+(`ISSUES.md` I-51), in the same marks, every form. The tone is HJP's
+(looked up on 11 December); where the tester asks for a long vowel HJP
+has short, a short falling becomes long falling and a short rising long
+rising, as with *strȃnka* before.
+
+| Asked for | Was | Now (HJP) |
+|-----------|-----|-----------|
+| *zgroženi*, *grozno* long, first syllable | short | *zgrȏžen-* (HJP *zgrȍžen*), *grȏzno*, *grȏzan* in every form |
+| *naslov*, *nasilje*, *tema* long, first | short | *náslov*, *násīlje*, *téma* |
+| *povijest* long, first | *pȍvijēst* | *pȏvijēst* (*povijesni* stays *pȍvijesnī*) |
+| *stvarno* long, first | short | *stvȃrno*, *stvȃran* in every form |
+| *tuga* long, first | *túga*, the peak heard on *-ga* | *tȗga*, every form: a question back to the tester |
+| *promatram*, *postavljati*, *postaviti* first syllable | *promàtrām*, *postàvljati* | *pròmātrām* (the infinitive, the participles and the 3rd plural keep *promátrati*, *promátrajū*), *pòstaviti*, *pòstavljati* and their forms (verbs in `hr/lexicon/verbs.rs`) |
+| *elipsa*, *zaboravljaju* second | first | *elìpsa*; *zabòravljati* |
+| *Kristijana*, *Kristijanovim* first | the female name *Kristijána* at a clause's head, the possessive on *-ja-* | *Krìstijan* and *Krìstijanov* in every form; the female name reads the same way now (a question back to the tester) |
+| *pozoran*, *pozorno* long, first | short | *pózoran*, every form (HJP *pózōran*) |
+| *pridjev*, *padež*, *popis*, *opis*, *primjer*, *naziv* long, first | short | *prídjev*, *pádež*, *pópis*, *ópis*, *prímjer*, *náziv* (HJP *pòpis*, *òpis* short) |
+| *naglašeni*, *ugrađenom* first, short | on the second | *nàglašen-*, *ùgrađen-* (HJP's passive participles) |
+| *dopuna*, *elementaran* first | on the second, on the *a* | *dȍpuna*, *ȅlementāran* |
+| *oblici* second, long | first | *oblíci*, *oblícima*, *oblíke*, the plural only (the maintainer's decision; the singular stays *ȍblīk*) |
+| *nijedanput* on *dan* | first | *nijedànpūt* |
+| *množina* second | first | *množìna* |
+| *stranci* first, long | short | *stránci* (*stránac*, G pl *strȃnācā*) |
+| the case names first, *instrumental* third, *dativ* long | on the *i* or *a* | *gȅnitīv*, *ȁkuzatīv*, *lȍkatīv*, *vȍkatīv*, *nȍminatīv*, *dátīv*; *instrumental* already on the third (HJP *ȉnstrumentāl*: the tester decides) |
+| *Severina* long | already *Severína* | unchanged, tested |
+
+Exact paradigms in Croatian's own part of `hr/lexicon/entries.rs`; a
+stem would also have taken derived words with accents of their own. Old
+against new over 32,301 words of the corpus, the documents, the tests,
+the testers' files and the tables of names: 121 Croatian readings move,
+each a form of one of the words, and none in Serbian or Bosnian. Two
+earlier tests asked for the old readings and now follow the tester:
+*elementaran* (2026-11-26, the collected nouns) and, in the sixth listener
+list of October, Zvonko's *pȍvijest* and *túga*. Test:
+`a_croatian_testers_accents_of_2026_12_11` in
+`src/common/languages/tests.rs`.
+
+**Vremena and imena, by number, 11 December 2026.**
+
+The same tester, answer 17 of 10 December (`ISSUES.md` I-52): *vremena*
+as the plural (*kakva su vremena*) on the second syllable, as the
+genitive singular (*imam li vremena*, *malo vremena*) on the first;
+*imena* the same (*nečijeg imena*). Both had been on the first syllable
+everywhere, short. HJP: *vrijéme*, G *vrȅmena*, N pl *vremèna*, G pl
+*vreména*; *ȉme*, G *ȉmena*, N pl *imèna*, G pl *iména*. The lexicon has
+the singular (*vrȅmena*, *vrȅmenu*, *vrȅmenom*, *ȉmena* ...) and
+*vremènima*, *imènima*; `homographs()` in `hr/clause.rs` reads *vremena*
+and *imena* as the plural where the clause shows it:
+
+- a neuter plural modifier right before, or before *su* (*ova*, *stara*,
+  *kakva su*, *recesijska*, *najznačajnija*); *ona*, also "she", only
+  after a preposition (*u ona vremena*; *Ona vremena nema*);
+- a preposition that takes the accusative right before (*na*, *u*, *uz*,
+  *kroz*);
+- *su* right after (*Vremena su teška*), but not after a word of quantity
+  (*Puno vremena su proveli*);
+- the genitive plural, long, after a modifier in *-ih* (*svih vremena*,
+  *poznatih imena*), and for *imena* alone after a word of quantity (*pet
+  imena*, *nekoliko imena*; *malo vremena* stays the singular).
+
+A bare *su* before the word is no cue (*Imali su vremena* is the genitive
+singular). Measured on hr500k (CLARIN.SI, hdl 11356/1183, CC BY-SA 4.0),
+the clause of each of the 229 tokens read by the front end against the
+corpus's tags: *vremena* is the genitive singular in 168 of 182 tokens,
+*imena* in 25 of 47. All 193 genitives singular keep that reading, and 27
+of the 36 plurals are found, 15 of 22 N/A and 12 of 14 G pl; the nine
+missed are objects of verbs (*sadržavati imena kandidata*, *daje imena*),
+which no local cue shows. Serbian and Bosnian are unchanged. Test:
+`vremena_and_imena_by_number` in `src/common/languages/tests.rs`.
+
+**The adjective prȃvī before a noun, 11 December 2026.**
+
+*prava*, *pravo*, *pravu*, *pravom* are forms of the noun *právo* and of
+the adjective *prȃvī* (HJP: *istinski, izvoran*, with *prava stvar* among
+its examples), the same length, another tone; Laprdus read the noun
+everywhere. The Croatian tester's answer of 10 December (question 13,
+`ISSUES.md` I-53): the adjective before a noun, *To je prava stvar*, *u
+pravom trenutku*. `homographs()` in `hr/clause.rs` reads the adjective
+where the next word, or the word after *je* (*Prava je šteta*), is a noun
+it agrees with: *pravom* before *-u, -om, -em, -im, -oj* (not *s pravom*);
+*pravu* before *-u* or a feminine i-stem (*pravu ljubav*); *pravo* before
+a neuter noun in *-o* (not an adverb in *-no, -ko, -vo*) or in *-nje, -će,
+-lje, -je* or one of ten neuters in *-e* (*vrijeme*, *ime*), not after an
+adjective of law (*međunarodno pravo*, *autorsko pravo*); *prava* before
+a feminine noun its ending (*-ija, -ica, -ina, -oba, -ota, -ća, -ada,
+-ava, -iza, -ika*, not *-nika*) or a list shows, never before *manjina*,
+*žena* and the genitives that follow the noun (*prava radnika*, *pravo
+glasa*). A function word, a verb or the end of the clause after the form
+leaves the noun, and so do a form of *imati* or *nemati* before it (*Imaš
+pravo ovdje biti*: every such token of hr500k is the noun) and a noun that
+governs its genitive (*zaštita prava osoba*, *ostvarivanje prava*: a
+verbal noun in *-anje*, *-enje*, not a present such as *počinje*). Past
+*je* only the nouns of the set phrases (*Prava je istina*, *šteta*,
+*sramota*; *Pravo je čudo*, *pitanje*): a predicate there agrees with the
+noun (*Pravo je ukinuto*, *Pravo je sveto*). The adjective's forms no noun or verb shares (*pravog*,
+*pravoj*, *pravih* ...) are *prȃv-* in the lexicon; *pravi*, *prave*,
+*pravim*, also forms of *praviti*, stay as they were (a question for the
+tester). Measured on hr500k (320 tokens of the four forms, each clause
+read by the front end): the corpus's tags are unreliable here
+(*međunarodno pravo*, *pravo na rad* tagged as the adjective, *Prava je
+istina* as the noun), so every token whose reading differs from its tag
+was read: the rule finds about 72 of the 80 adjectives before a noun and
+reads one noun of about 235 as the adjective (*posebnih prava riječ je
+o*). Serbian and Bosnian are unchanged. Test:
+`the_adjective_prav_before_a_noun` in `src/common/languages/tests.rs`.
+
+**The technical words in their case forms, 11 December 2026.**
+
+The Croatian tester's answer of 10 December (question 12, `ISSUES.md`
+I-54): the case forms of the technical words too, *iPhonea* *Ajfona*, *na
+iPhoneu*, *Windowsa*, *u Windowsima*, *na iPadu*. The entries of I-46 had
+matched the whole word only, and a case form was read by the letters
+(*iphonea*, *vindovsa*). Nine of them take the endings of Croatian and
+Slovenian now, as *Messenger* does, the longer endings first, since the
+whole-word check is made after the regex matches: *iPhone* (also written
+without its *e*, *iPhona*), *iPad*, *iPod*, *Windows*, *TestFlight*,
+*github* `(oma|ima|ih|ov|om|a|u|e|i)?`, *VoiceOver* the same and the *-ja*
+endings of an English *-er* (*VoiceOverja*), *boost* `(om|a|u|e)?`, *play*
+`(em|a|u)?`. A longer English word fails the boundary and is left alone
+(*iPhones*, *playlist*, *player*, *boosted*), and so is *iPadOS*, which
+its own entry reads. *mac* is left out (its endings would take *maca*,
+*macu*), and *PC* and the systems in *-OS*, whose forms are written with
+a hyphen (*PC-a*, *iOS-a*): there, as after every acronym (*USB-a* *u es be
+a*), the ending is read as a word of its own, a question for the testers.
+Croatian reads every new form on the first syllable already; Slovenian
+moved the stress to the ending (*ajfóna*, *vindoúsih*), so `HAND_ENTRIES`
+has the forms on the first syllable, as I-47 put the nominatives (*ájfon*,
+*ájped*, *ájpod*, *gíthab*, *fláit*, *búust*, *víndous* with every
+Slovenian ending; *óver* by *-ja* and without *-i* and *-e*, which are
+forms of *overíti*, its genitive *Overja* only as the part of a word with
+inner capitals (*VoisOverja*), because *overja* alone is the present of
+*overjati* (*Notar overja podpis*); *VoiceOver* alone now has the full *e* of I-47's
+English *-er* where it had a schwa). Test:
+`technical_words_of_the_bundled_dictionary_in_every_language` in
+`tests/formant.rs`.
 
 **Ispuna, Hrvata, vatrogasci, kafanica, laganica, muškarci, policajci and nisi,
 12 October 2026.**
@@ -4554,6 +4767,29 @@ that *l* and *v* become.
   part of the word after it (*od orača*, *iz okna*); *s, z* before *š, ž, č*
   (*s časom* [ščasom]); *n* before k, g, h is [ŋ]; identical consonants
   across a clitic boundary merge.
+- **The length of the stressed long a (December 2026).** A native speaker
+  heard the Slovenian long a as a little too long, "Bosnian", drawn out
+  (`ISSUES.md` I-56). The voices gave Slovenian Croatian's lengths: the
+  stressed long vowel of a word of more than one syllable 1.90 times its
+  base. Srebot-Rejec (1988, *Word Accent
+  and Vowel Duration in Standard Slovene*, 3.7.1.3-3.7.3.3; nonsense words of
+  the shape of real ones, three speakers) measured the stressed long vowels
+  against the same vowel before the stress: á 2.00, 1.62 and 1.40 times
+  (16.8 : 8.4, 12.5 : 7.7 and 8.8 : 6.3 cs), 1.67 on average, the largest
+  ratio of the vowels (í 1.43, 1.15, 1.08; all vowels 1.82, 1.46, 1.30,
+  1.53 on average); Petek et al. (ICSLP 1996) found the long/short contrast
+  of stressed vowels kept only by the a. A Slovenian stressed long a now
+  keeps 0.88 of its length (`SL_LONG_A_SHARE` in `formant/builder.rs`;
+  1.90 x 0.88 = 1.67), also after the factors of a function word and of a
+  word of one syllable (the a of *kaj* 139 ms instead of 158): the stressed
+  a of Boštjan's *táta* now lasts 134 ms against the 145 of the é of *téta*
+  (153 before; the words 383 against 393 ms), while Croatian keeps 153
+  against 141. The other vowels were left as they are, as the report asked
+  about the a alone; by the same measurements they would keep 0.80 of
+  their length, a question for the listener. Croatian, Serbian and
+  Bosnian are sample for sample what they were. Test:
+  `the_slovenian_stressed_long_a_is_shorter_than_croatians` in
+  `tests/formant.rs`.
 
 ### Stress
 

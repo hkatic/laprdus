@@ -217,8 +217,9 @@ pub(crate) static VERBS: &[&str] = &[
     // udára, ìspune not račúne, ìskače not koláče, spȁda not čokoláda;
     // odmárati, zamárati follow their accent. (The present of umrijeti,
     // ùmire, is in the lexicon: as a stem it would take umíri, umíriti.)
-    // HJP ìspuniti; ìspuni is also the D/L of Croatian ȉspuna.
-    "'udar=a", "/ispun=in", "n'apun=i", "d'opun=i", "p'opun=i",
+    // HJP ìspuniti; ìspuni is also the D/L of Croatian ȉspuna, and dopuni
+    // of dȍpuna (I-51).
+    "'udar=a", "/ispun=in", "n'apun=i", "d'opun=in", "p'opun=i",
     "'iskak=t", "'iskač=e", "'uskak=t", "'uskač=e",
     "z'aplak=t", "z'aplač=e", "sp'ad=a", "odm'a:r=a<", "zam'a:r=a<",
     "um'a:r=a<", "raz'a:r=a<",
@@ -278,6 +279,10 @@ pub(crate) static VERBS: &[&str] = &[
     // presents are exact entries), òstavljati òstavljānje
     "n/aprav=i", "p/omic=t", "p/omič=e", "sp/a:j=a", "d/i:s=t", "d/i:š=e",
     "/ostavlj=a",
+    // The Croatian tester, 2026-12-11 (ISSUES.md I-51): HJP pòstaviti,
+    // prid. trp. pòstavljen; pòstavljati; zabòravljati, zabòravljām;
+    // promátrati, prez. pròmātrām
+    "p/ostav=i", "p/ostavlj=a", "zab/oravlj=a", "prom'a:tr=a<!",
     // The tenth list, in every voice as the dictionaries have them:
     // prìtisnuti, prìtisnēm, prìtisni, prìtisnuo, prìtisnūt; pritískati,
     // pritískao, but prìtiskām and prìtīšćēm; ujedíniti, ujedíni,
