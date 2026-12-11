@@ -5056,9 +5056,10 @@ fn the_slovenian_stressed_long_a_is_shorter_than_croatians() {
     // too long, "Bosnian". Srebot-Rejec (1988) measured the stressed long a
     // at 1.67 times the unstressed one on average, not Croatian's 1.90, so
     // it keeps 0.88 of its length (SL_LONG_A_SHARE in builder.rs). Before,
-    // táta was longer than téta in both languages (the a's own length; 401
-    // against 393 ms in Slovenian); now the Slovenian a is the shorter one
-    // (383 against 393), the Croatian one is not (401 against 389).
+    // the stressed a of táta was longer than the e of téta in both languages
+    // (153 against 145 ms in Slovenian, 153 against 141 in Croatian; the
+    // words 401 against 393 and 389); now the Slovenian a is the shorter one
+    // (134 against 145; the words 383 against 393), the Croatian as before.
     for voice in FORMANT_VOICES {
         let mut speaker = Speaker::new(voice);
         info!("{voice}");
@@ -5424,7 +5425,9 @@ fn the_slovenian_syllabic_r_is_released_before_a_consonant() {
 /// r among them: (time in ms, depth in dB) of each local minimum of a 10 ms
 /// energy every 1 ms that lies at least 6 dB under the louder level on both
 /// sides within 15 ms and is at most 30 ms wide at half its depth, within
-/// 30 dB of the loudest frame (tools/formant/rhotics.py measures the same).
+/// 30 dB of the loudest frame. A simpler measure than tools/formant/rhotics.py
+/// (the whole band, voiced or not, no least width), enough to tell one
+/// contact from a trill's two; the dips of stops count too.
 fn level_dips(audio: &[i16]) -> Vec<(usize, f64)> {
     const WINDOW: usize = 220;
     const HOP: usize = 22;
@@ -5468,9 +5471,11 @@ fn the_r_is_one_tap_in_every_place() {
     // sentences of each language); the voices had two, about 35 ms apart,
     // at the start of a word, before a consonant and before a pause, the
     // trill of the Italian and Spanish recordings the r was first modelled
-    // on. Now one contact in every place, before j too (rijeka, perje), and
-    // still a contact: no two dips a trill's period apart (25-50 ms), at
-    // least one after the first 40 ms.
+    // on. Now one contact in every place, before j too (rijeka, perje): no
+    // two dips a trill's period apart (25-50 ms). That each r keeps its one
+    // contact, at the level of its place, is checked on the segments by
+    // `every_r_has_one_contact_at_the_level_of_its_place` in builder.rs: a
+    // dip here may be a stop's.
     for voice in FORMANT_VOICES {
         let mut speaker = Speaker::new(voice);
         for language in ["hr", "sr", "sl"] {
@@ -5480,7 +5485,6 @@ fn the_r_is_one_tap_in_every_place() {
                 info!("{voice} {language} {word}: {dips:?}");
                 let trill = dips.windows(2).any(|w| (25..=50).contains(&(w[1].0 - w[0].0)));
                 assert!(!trill, "{voice} {language} {word}: {dips:?}");
-                assert!(dips.iter().any(|&(t, _)| t >= 40), "{voice} {language} {word}: {dips:?}");
             }
         }
     }

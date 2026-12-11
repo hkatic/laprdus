@@ -173,9 +173,12 @@ Points specific to Croatian/Serbian/Bosnian:
   of 40 ms (it was 8 ms and two contacts), and before a consonant or a
   pause `R_CONTACT_CODA_AV` 0.07 (two contacts at 0.10 before). A j after
   the r counts as its vowel (*rijeka*, *riječ*, *rješenje*, Slovenian
-  *perje*): with the weak contact and release of a coda, Whisper heard the
-  r of *rijeka* as v. The syllabic r keeps its contact and the release of
-  I-39. In the same 50 Croatian sentences rhotics.py now finds one dip at
+  *perje*), not a coda with its weak contact and release; and a lone letter
+  spoken by its sound, *rə* ("Obrisano R", Slovenian "veliki R"), has the
+  form of a word's start after a pause wherever it stands, the form it has
+  when spelled (between vowels it had the shortest r, 38 ms). The syllabic
+  r keeps its contact and the release of I-39; an r inside a word between
+  vowels or after a consonant is rendered as before. In the same 50 Croatian sentences rhotics.py now finds one dip at
   almost every r: 7.3 dB deep between vowels, 5.9 after a consonant, 5.7
   before one, 5.2 before a pause; the Slovenian speakers' medians lie
   between 3.4 and 6.9, the Croatian between 4.3 and 5.2.
@@ -207,9 +210,11 @@ Points specific to Croatian/Serbian/Bosnian:
   With a single contact and the 8 ms onset the lone vocalic onset of an
   initial /r/ had been heard as /v/; the earlier version, a 60 ms stretch
   20 dB down with two contacts and no F3 movement, as a muffled /l/ or
-  /d/. Test: `the_r_is_one_tap_in_every_place` in `tests/formant.rs` (no
-  two dips 25-50 ms apart in *rano, karta, dar, mir, parti, more, rijeka,
-  perje*, three voices, hr, sr, sl).
+  /d/. Tests: `every_r_has_one_contact_at_the_level_of_its_place` in
+  `formant/builder.rs` (the segments of each r: one contact, at the level
+  of its place) and `the_r_is_one_tap_in_every_place` in `tests/formant.rs`
+  (no two dips 25-50 ms apart in *rano, karta, dar, mir, parti, more,
+  rijeka, perje*, three voices, hr, sr, sl).
 - **/j/** is a real constriction, not a weak /i/: F1 about 270 Hz (synthesizer A
   250-300, the recorded speaker 250-400), F2 near 2000 Hz between two a's,
   and F3 at 3050 Hz, well above the vowels' 2500-2700. The high F3 is what
@@ -4764,8 +4769,9 @@ that *l* and *v* become.
   across a clitic boundary merge.
 - **The length of the stressed long a (December 2026).** A native speaker
   heard the Slovenian long a as a little too long, "Bosnian", drawn out
-  (`ISSUES.md` I-56). The voices gave Slovenian Croatian's lengths: every
-  stressed long vowel 1.90 times its base. Srebot-Rejec (1988, *Word Accent
+  (`ISSUES.md` I-56). The voices gave Slovenian Croatian's lengths: the
+  stressed long vowel of a word of more than one syllable 1.90 times its
+  base. Srebot-Rejec (1988, *Word Accent
   and Vowel Duration in Standard Slovene*, 3.7.1.3-3.7.3.3; nonsense words of
   the shape of real ones, three speakers) measured the stressed long vowels
   against the same vowel before the stress: á 2.00, 1.62 and 1.40 times
@@ -4774,11 +4780,13 @@ that *l* and *v* become.
   1.53 on average); Petek et al. (ICSLP 1996) found the long/short contrast
   of stressed vowels kept only by the a. A Slovenian stressed long a now
   keeps 0.88 of its length (`SL_LONG_A_SHARE` in `formant/builder.rs`;
-  1.90 x 0.88 = 1.67), so Boštjan's *táta* is 10 ms shorter than his *téta*
-  (383 against 393 ms; 401 ms, 8 ms longer, before), and *Táta je domá.*
-  42 ms shorter, while Croatian *táta* stays 12 ms longer than *téta*. The other vowels were left as they are, as the
-  report asked about the a alone; by the same measurements they would keep
-  0.80 of their length, a question for the listener. Croatian, Serbian and
+  1.90 x 0.88 = 1.67), also after the factors of a function word and of a
+  word of one syllable (the a of *kaj* 139 ms instead of 158): the stressed
+  a of Boštjan's *táta* now lasts 134 ms against the 145 of the é of *téta*
+  (153 before; the words 383 against 393 ms), while Croatian keeps 153
+  against 141. The other vowels were left as they are, as the report asked
+  about the a alone; by the same measurements they would keep 0.80 of
+  their length, a question for the listener. Croatian, Serbian and
   Bosnian are sample for sample what they were. Test:
   `the_slovenian_stressed_long_a_is_shorter_than_croatians` in
   `tests/formant.rs`.

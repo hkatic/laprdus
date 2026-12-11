@@ -116,7 +116,11 @@ const R_CONTACT_CODA_AV: f32 = 0.07;
 /// 3.7.1.3-3.7.3.3) measured the stressed long a of three speakers at 2.00,
 /// 1.62 and 1.40 times the a before the stress, 1.67 on average, the
 /// largest ratio of the vowels; the other vowels average 1.53. The voices
-/// give every stressed long vowel 1.90, Croatian's: 1.90 x 0.88 = 1.67.
+/// give the stressed long vowel of a word of more than one syllable 1.90,
+/// Croatian's: 1.90 x 0.88 = 1.67. The share applies to every stressed long
+/// a, also after the factors of a function word and of a word of one
+/// syllable (the a of kaj 139 ms instead of 158): the tester heard the long
+/// a, not one kind of word.
 const SL_LONG_A_SHARE: f32 = 0.88;
 
 // d, a little harder than b and g: a weaker voice bar that fades just before
@@ -850,9 +854,9 @@ impl<'a> ClauseBuilder<'a> {
                     // /d/, a silent gap as /d/.
                     let prev_vowel = prev.is_some_and(|n| n.ph.is_vowel());
                     // an r before j is an r before its vowel (rijeka, riječ,
-                    // rješenje, perje): as before a consonant, with the weak
-                    // contact and release of a coda, Whisper heard it as v
-                    // (vijeka, vjeći)
+                    // rješenje, perje), not a coda: it takes the contact of
+                    // its place, not the weak contact and release of an r
+                    // before a consonant
                     let next_vowel = next.is_some_and(|n| n.ph.is_vowel() || n.ph == Ph::J);
                     if p.nucleus_tail {
                         // syllabic r: one contact between its two vocoids
@@ -868,6 +872,15 @@ impl<'a> ClauseBuilder<'a> {
                         if !next.is_some_and(|n| n.nucleus_tail) {
                             self.r_release(i, SL_SYLLABIC_R_RELEASE_MS, SL_SYLLABIC_R_RELEASE_LEVEL);
                         }
+                    } else if p.lone_letter {
+                        // a lone letter by its sound, rə, wherever it stands
+                        // ("Obrisano R", Slovenian "veliki R"): as at the
+                        // start of a word after a pause, the form the letter
+                        // has when it is spelled; between vowels it had the
+                        // shortest r, 38 ms
+                        self.r_vocoid(i, 40.0, 0.70);
+                        self.r_contact(i, R_CONTACT_MS, R_CONTACT_INITIAL_AV);
+                        self.r_release(i, 12.0, 0.70);
                     } else if prev_vowel && next_vowel {
                         // between vowels, across a word boundary too (većina
                         // riječi)
@@ -1978,4 +1991,73 @@ fn formant_at(seg: &Seg, k: usize, t: f32) -> f32 {
         return seg.tgt[k] + (seg.rb[k] - seg.tgt[k]) * x * x;
     }
     seg.tgt[k]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::language::Language;
+    use crate::languages::{Frontend, hr::formant::ZVONKO};
+    use crate::prosody::split_at_breaks;
+    use crate::text::{Frontend as _, Punctuation};
+
+    /// The voicing of the segments of every r that is not syllabic in a
+    /// text, one list per r, in order (letters spelled by their sounds).
+    fn r_segments(language: Language, text: &str) -> Vec<Vec<f32>> {
+        let frontend = Frontend::new(language);
+        let chars: Vec<char> = text.chars().collect();
+        let utt = frontend.process(&chars, Punctuation::Period, true);
+        let params = VoiceParams::default();
+        let mut found: Vec<Vec<f32>> = Vec::new();
+        for part in split_at_breaks(&utt) {
+            let mut builder = ClauseBuilder::new(&ZVONKO, &params, &part, None);
+            builder.assign_durations();
+            builder.expand_segments();
+            let mut last = -1;
+            for seg in &builder.segs {
+                let phone = &part.phones[seg.phone as usize];
+                if seg.ph != Ph::R || phone.nucleus || phone.nucleus_tail {
+                    continue;
+                }
+                if seg.phone != last {
+                    found.push(Vec::new());
+                    last = seg.phone;
+                }
+                found.last_mut().unwrap().push(seg.av);
+            }
+        }
+        found
+    }
+
+    /// I-55 (2026-12-11): one tongue-tip contact at every r that is not
+    /// syllabic, at the level of its place; a j after the r counts as its
+    /// vowel, and a lone letter has the form of a word's start after a
+    /// pause. The acoustic side, no trill, is `the_r_is_one_tap_in_every_place`
+    /// in tests/formant.rs.
+    #[test]
+    fn every_r_has_one_contact_at_the_level_of_its_place() {
+        let between = Ph::R.def().av;
+        let cases: &[(Language, &str, &[f32])] = &[
+            (Language::Croatian, "rano", &[R_CONTACT_INITIAL_AV]),
+            (Language::Croatian, "mara", &[between]),
+            (Language::Croatian, "krava", &[between]),
+            (Language::Croatian, "karta", &[R_CONTACT_CODA_AV]),
+            (Language::Croatian, "dar", &[R_CONTACT_CODA_AV]),
+            (Language::Croatian, "rijeka", &[R_CONTACT_INITIAL_AV]),
+            (Language::Croatian, "krokodilska rijeka", &[between, between]),
+            (Language::Croatian, "Obrisano R", &[between, R_CONTACT_INITIAL_AV]),
+            (Language::Serbian, "reka", &[R_CONTACT_INITIAL_AV]),
+            (Language::Slovenian, "veliki R", &[R_CONTACT_INITIAL_AV]),
+            (Language::Slovenian, "perje", &[between]),
+            (Language::Slovenian, "dar", &[R_CONTACT_CODA_AV]),
+        ];
+        for &(language, text, levels) in cases {
+            let rs = r_segments(language, text);
+            assert_eq!(rs.len(), levels.len(), "{language:?} {text}: {rs:?}");
+            for (segments, &level) in rs.iter().zip(levels) {
+                let contacts: Vec<f32> = segments.iter().copied().filter(|&av| av < 0.3).collect();
+                assert_eq!(contacts, [level], "{language:?} {text}: {segments:?}");
+            }
+        }
+    }
 }
