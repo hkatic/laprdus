@@ -16,8 +16,8 @@ Decisions (the maintainer's, 2026-12-11, evening):
 
 In order:
 
-1. [ ] Croatian: napredak in every form, long on the first syllable; paket's forms with an ending, long on the second; pakètić by the dictionaries (I-57)
-2. [ ] The questions file of 2026-12-11 for the Croatian tester: the three words added
+1. [x] Croatian: napredak in every form, long on the first syllable; paket's forms with an ending, long on the second; pakètić and nàpredovati by the dictionaries (I-57): this commit
+2. [x] The questions file of 2026-12-11 for the Croatian tester: the three words added, with pakètić and nàpredovati (items 14 to 16 of an evening section; no question, the maintainer decided paket)
 3. [ ] The full check (workspace tests, the front end and the golden corpus old against new), the merges, build 63 on the devices, the push
 
 ## The feedback folder (2026-12-11)
