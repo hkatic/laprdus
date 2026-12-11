@@ -70,6 +70,10 @@ pub struct Utterance {
     /// sevéda) gets the accent of a content word ([`intonation`]), where the
     /// language's front end sets it.
     pub accent_weak_words: bool,
+    /// A stressed long a keeps `SL_LONG_A_SHARE` of its length in the
+    /// formant builder (Slovenian sets it: Srebot-Rejec 1988 measured it at
+    /// 1.67 times the unstressed a, not Croatian's 1.90).
+    pub short_long_a: bool,
     /// The last accent of a statement or an exclamation falls from a peak
     /// early in its syllable, inside the stressed vowel, instead of peaking
     /// in the middle of the vowel and falling after it ([`intonation`]), and
@@ -109,6 +113,7 @@ impl Default for Utterance {
             isolated_sound: false,
             sentence_initial: true,
             accent_weak_words: false,
+            short_long_a: false,
             falling_nucleus: false,
             long_final_nasal: false,
             realized_by: None,
@@ -200,6 +205,7 @@ pub fn split_at_breaks(utt: &Utterance) -> Vec<Utterance> {
             isolated_sound: false,
             sentence_initial: utt.sentence_initial && begin == 0,
             accent_weak_words: utt.accent_weak_words,
+            short_long_a: utt.short_long_a,
             falling_nucleus: utt.falling_nucleus,
             long_final_nasal: utt.long_final_nasal,
             realized_by: utt.realized_by,
