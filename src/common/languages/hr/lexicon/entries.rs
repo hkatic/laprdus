@@ -1818,4 +1818,10 @@ pub(super) static ENTRIES: &[&str] = &[
     // homographs() in clause.rs reads the plural where the clause shows it
     "vr^emen|a|u|om", "vrem/enima",
     "^imen|a|u|om", "im/enima",
+
+    // The adjective prȃvī (HJP, long falling) in the forms no noun or verb
+    // shares; prava, pravo, pravu, pravom are the noun's (above) unless
+    // homographs() in clause.rs finds the noun they agree with (ISSUES.md
+    // I-53); pravi, prave, pravim, also forms of praviti, stay as they were
+    "pr^a:v|og|oga|ome|omu|oj|ih",
 ];

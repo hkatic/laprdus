@@ -19,8 +19,8 @@ In order:
 
 1. [x] hr, sr, bs: one before a feminine noun in -e, 1 minute (I-50): b50a7d6
 2. [x] Croatian: the tester's fourth list and the words of answer 17 (I-51): 2d1f0ac
-3. [x] Croatian: vremena and imena, the plural and the genitive singular (I-52): this commit
-4. [ ] Croatian: prava, pravo before a noun the adjective (I-53)
+3. [x] Croatian: vremena and imena, the plural and the genitive singular (I-52): 5f3cf45
+4. [x] Croatian: prava, pravo before a noun the adjective (I-53): this commit
 5. [ ] The technical words in their case forms (I-54)
 6. [ ] The r of the Slavic languages (I-55)
 7. [ ] Slovenian: the long a (I-56)

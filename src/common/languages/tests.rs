@@ -2066,6 +2066,37 @@ fn vremena_and_imena_by_number() {
     }
 }
 
+/// prava, pravo, pravu, pravom: the adjective prȃvī before the noun it
+/// agrees with, the noun právo elsewhere (a Croatian tester's answer of
+/// 2026-12-10, ISSUES.md I-53; HJP). Serbian and Bosnian as before.
+#[test]
+fn the_adjective_prav_before_a_noun() {
+    let frontend = Frontend::new(Language::Croatian);
+    // (text, the nucleus of the form, adjective)
+    #[rustfmt::skip]
+    let cases: &[(&str, usize, bool)] = &[
+        ("To je prava stvar", 2, true), ("u pravom trenutku", 1, true), ("na pravom mjestu", 1, true),
+        ("u pravo vrijeme", 1, true), ("pronaći pravu ljubav", 3, true), ("prava istina", 0, true),
+        ("pravo ime", 0, true), ("Prava je šteta", 0, true), ("Pravo je čudo", 0, true),
+        ("pravog prijatelja", 0, true), ("u pravoj mjeri", 1, true), ("pravih ljudi", 0, true),
+        ("pravo na rad", 0, false), ("Imaš pravo", 2, false), ("ljudska prava", 2, false),
+        ("prava i obveze", 0, false), ("s pravom kažemo", 0, false), ("prava radnika", 0, false),
+        ("pravo glasa", 0, false), ("međunarodno pravo", 5, false), ("Ti si u pravu", 3, false),
+        ("pravo koristiti", 0, false), ("Pravo je temelj države", 0, false), ("po pravu", 1, false),
+    ];
+    for &(text, at, adjective) in cases {
+        let vowels = nuclei(&read(&frontend, text));
+        assert!(vowels[at].stressed && vowels[at].is_long, "{text}");
+        assert_eq!(vowels[at].accent, if adjective { F } else { R }, "{text}");
+    }
+    // Serbian and Bosnian keep their readings: the answer is Croatian
+    for language in [Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        let ours = nuclei(&read(&frontend, "To je prava stvar"));
+        assert_ne!(ours[2].accent, F, "{language:?}");
+    }
+}
+
 /// The Croatian tester's two words of 2026-12-10, afternoon (ISSUES.md
 /// I-48): ljubímci and nárudžba, long, in every form, the vocative and the
 /// genitive plural of ljubimac included (HJP and Školski rječnik have them

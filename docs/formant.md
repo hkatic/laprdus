@@ -2210,6 +2210,36 @@ missed are objects of verbs (*sadržavati imena kandidata*, *daje imena*),
 which no local cue shows. Serbian and Bosnian are unchanged. Test:
 `vremena_and_imena_by_number` in `src/common/languages/tests.rs`.
 
+**The adjective prȃvī before a noun, 11 December 2026.**
+
+*prava*, *pravo*, *pravu*, *pravom* are forms of the noun *právo* and of
+the adjective *prȃvī* (HJP: *istinski, izvoran*, with *prava stvar* among
+its examples), the same length, another tone; Laprdus read the noun
+everywhere. The Croatian tester's answer of 10 December (question 13,
+`ISSUES.md` I-53): the adjective before a noun, *To je prava stvar*, *u
+pravom trenutku*. `homographs()` in `hr/clause.rs` reads the adjective
+where the next word, or the word after *je* (*Prava je šteta*), is a noun
+it agrees with: *pravom* before *-u, -om, -em, -im, -oj* (not *s pravom*);
+*pravu* before *-u* or a feminine i-stem (*pravu ljubav*); *pravo* before
+a neuter noun in *-o* (not an adverb in *-no, -ko, -vo*) or in *-nje, -će,
+-lje, -je* or one of ten neuters in *-e* (*vrijeme*, *ime*), not after an
+adjective of law (*međunarodno pravo*, *autorsko pravo*); *prava* before
+a feminine noun its ending (*-ija, -ica, -ina, -oba, -ota, -ća, -ada,
+-ava, -iza, -ika*, not *-nika*) or a list shows, never before *manjina*,
+*žena* and the genitives that follow the noun (*prava radnika*, *pravo
+glasa*). A function word, a verb or the end of the clause after the form
+leaves the noun. The adjective's forms no noun or verb shares (*pravog*,
+*pravoj*, *pravih* ...) are *prȃv-* in the lexicon; *pravi*, *prave*,
+*pravim*, also forms of *praviti*, stay as they were (a question for the
+tester). Measured on hr500k (320 tokens of the four forms, each clause
+read by the front end): the corpus's tags are unreliable here
+(*međunarodno pravo*, *pravo na rad* tagged as the adjective, *Prava je
+istina* as the noun), so every token whose reading differs from its tag
+was read: the rule finds about 72 of the 80 adjectives before a noun and
+reads one noun of about 235 as the adjective (*posebnih prava riječ je
+o*). Serbian and Bosnian are unchanged. Test:
+`the_adjective_prav_before_a_noun` in `src/common/languages/tests.rs`.
+
 **Ispuna, Hrvata, vatrogasci, kafanica, laganica, muškarci, policajci and nisi,
 12 October 2026.**
 

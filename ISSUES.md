@@ -14,11 +14,6 @@ Testers are named by role only.
 
 
 
-### I-53 Croatian: the adjective prav before a noun
-
-- **Where:** Croatian only
-- **Reported:** the Croatian tester's answer to question 13 of 2026-12-10: the adjective before a noun is prȃva, prȃvom (To je prava stvar, u pravom trenutku).
-- **Was:** prava, pravo, pravu, pravom take the noun's právo everywhere (I-43).
 
 ### I-54 The technical words in their case forms
 
@@ -40,13 +35,22 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-53 Croatian: the adjective prav before a noun
+
+- **Where:** Croatian only
+- **Reported:** the Croatian tester's answer to question 13 of 2026-12-10: the adjective before a noun is prȃva, prȃvom (To je prava stvar, u pravom trenutku).
+- **Was:** prava, pravo, pravu, pravom take the noun's právo everywhere (I-43).
+- **Now:** `homographs()` (`hr/clause.rs`) reads the adjective prȃva, prȃvo, prȃvu, prȃvom (HJP prȃvī) where the next word, or the word after je, is a noun the form agrees with (by ending, with lists of feminine nouns and i-stems), not after s (s pravom) or an adjective of law (međunarodno pravo), never before the noun's genitive complements; the adjective's own forms pravog, pravoj, pravih ... are prȃv- in the lexicon; pravi, prave, pravim (also praviti) as before, a question for the tester. Measured on hr500k, every token read: about 72 of 80 adjectives before a noun found, one noun of about 235 read as the adjective. Test: `the_adjective_prav_before_a_noun`; `docs/formant.md`, "The adjective prȃvī before a noun".
+- **Fixed in:** this commit
+- **To confirm:** the Croatian tester
+
 ### I-52 Croatian: vremena and imena, plural and genitive singular
 
 - **Where:** Croatian only
 - **Reported:** the Croatian tester, 2026-12-10 (answer 17): *vremena* as a plural (kakva su vremena) on the second syllable, as the genitive singular (imam li vremena, malo vremena) on the first; *imena* as a plural on the second, as the genitive singular (nečijeg imena) on the first.
 - **Was:** both on the first syllable everywhere, with no length (vr'emena, 'imena), vremenima and imenima too.
 - **Now:** the lexicon has the singular, HJP's vrȅmena, vrȅmenu, vrȅmenom, ȉmena, ȉmenu, ȉmenom, and the plural vremènima, imènima; `homographs()` (`hr/clause.rs`) reads vremena and imena as the plural vremèna, imèna after a neuter plural modifier (also before su: kakva su vremena), after na, u, uz, kroz, before su, and as the long G pl vreména, iména after a modifier in -ih and, for imena, after a word of quantity. Measured on hr500k: all 193 genitives singular kept, 27 of 36 plurals found (the nine missed are objects of verbs). Test: `vremena_and_imena_by_number`; `docs/formant.md`, "Vremena and imena, by number".
-- **Fixed in:** this commit
+- **Fixed in:** 5f3cf45
 - **To confirm:** the Croatian tester
 
 ### I-51 Croatian: a tester's fourth list, and the words of the questions file
