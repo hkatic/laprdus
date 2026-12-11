@@ -2350,6 +2350,35 @@ English *-er* where it had a schwa). Test:
 `technical_words_of_the_bundled_dictionary_in_every_language` in
 `tests/formant.rs`.
 
+**Napredak and paket, 11 December 2026, evening.**
+
+The Croatian tester's next list (`ISSUES.md` I-57), in the same marks:
+*``napretka*, *``napredak*, *pa``keta*, every form. All three had the
+default accent, short and on the first syllable. HJP and Školski rječnik
+(looked up the same day) agree with each other: *nàpredak*, G *nàpretka*,
+N pl *nàpreci* (Školski *nàpretci*), G pl *nàpredākā*, short rising; and
+*pàkēt*, G *pakéta*, N pl *pakéti*, G pl *pakétā*. So *napredak* is
+*nápredak*, *nápretka*, long rising: the tester's length and the
+dictionaries' tone, as with *nárudžba* (both spellings of the plural).
+*paket* is *pakéta*, *pakétu*, *pakétom*, *pakéti*, *pakéte*,
+*pakétima*, as both the tester and the dictionaries have it, while the
+bare *paket* stays *pàket*, the dictionaries' nominative. The tester's
+marks would have moved it too; the maintainer decided for the
+dictionaries. Two words of the same families, which the engine read
+against both dictionaries, now follow them: the diminutive *pakètić*
+(read on the first syllable) and the verb *nàpredovati*, *nàpredovao*,
+*nàpredovānje*, which the rule for *-ovati* verbs (`ov_verb()` in
+`hr/stress.rs`) had on the *o*. It is a lexicon stem with the verbal
+noun and the fused future, like *vjȅrovati* and *ljȅtovati*; its present
+*nàpredujem* was already right. The adjectives *nàpredan* and *pàkētnī*
+keep the first syllable. Exact paradigms in Croatian's own part of
+`hr/lexicon/entries.rs`: a stem *napred-* or *paket-* would have taken
+the adjectives. Old against new over 23,852 words, only *paketi*,
+*paketima* and *paketom* move (the list has no other form), in Croatian
+alone. Serbian and Bosnian are unchanged. Test:
+`napredak_and_paket_follow_the_tester_in_every_form` in
+`src/common/languages/tests.rs`.
+
 **Ispuna, Hrvata, vatrogasci, kafanica, laganica, muškarci, policajci and nisi,
 12 October 2026.**
 

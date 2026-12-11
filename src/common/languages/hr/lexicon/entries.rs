@@ -1824,4 +1824,24 @@ pub(super) static ENTRIES: &[&str] = &[
     // homographs() in clause.rs finds the noun they agree with (ISSUES.md
     // I-53); pravi, prave, pravim, also forms of praviti, stay as they were
     "pr^a:v|og|oga|ome|omu|oj|ih",
+
+    // The Croatian tester, 2026-12-11, evening (ISSUES.md I-57): nápredak,
+    // nápretka, long on the first syllable, and pakéta, long on the second,
+    // in every form. HJP and Školski rječnik: nàpredak, G nàpretka, N mn
+    // nàpreci / nàpretci, G mn nàpredākā, short rising: the tester's
+    // syllable, with the length they ask for and the dictionaries' rising
+    // tone. Exact forms: a stem napred- would take nàpredan, nàpredovati
+    "n/a:pred|ak|aka", "n/a:pretk|a|u|om|e",
+    "n/a:pretc|i|ima", "n/a:prec|i|ima",
+    // HJP and Školski nàpredovati, nàpredujēm, nàpredovao, nàpredovānje:
+    // the first syllable in every form, which the rule for -ovati
+    // (ov_verb() in stress.rs) had on the o (napredòvati, napredòvao); the
+    // present already read nàpredujem. As vjȅrovati and ljȅtovati above
+    "n/apredov*", "n/apredovanj*", "n/apredov|asmo|aste|aćeš|aćemo|aćete|avši",
+    // HJP and Školski pàkēt, G pakéta, N mn pakéti, G mn pakétā: the bare
+    // paket stays pàket, the default's reading (the maintainer's decision),
+    // the forms with an ending pakéta; pakètić, which the default had on
+    // the first syllable, as the two dictionaries have it. pàkētnī stays
+    "pak/e:t|a|u|om|i|e|ima",
+    "pak/etić||a|u|em|i|e|ima",
 ];
