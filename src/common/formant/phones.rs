@@ -715,6 +715,9 @@ pub struct Phone {
     pub word_start: bool,
     /// The whole word is this one unstressed vowel (i, a, u, o).
     pub vowel_word: bool,
+    /// A lone letter spoken by its sound ("Obrisano R", Slovenian "veliki
+    /// R"): no word around it helps the listener.
+    pub lone_letter: bool,
     /// A short pause stands before this word (`split_at_breaks()`).
     pub break_before: bool,
     /// ... and it is the longer one between two items (`ITEM_BREAK_MARK`).
@@ -741,6 +744,7 @@ impl Default for Phone {
             short_glide: false,
             word_start: false,
             vowel_word: false,
+            lone_letter: false,
             break_before: false,
             item_break: false,
             accent: Accent::None,
