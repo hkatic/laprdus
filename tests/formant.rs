@@ -3460,10 +3460,39 @@ fn technical_words_of_the_bundled_dictionary_in_every_language() {
             let audio = speaker.say(&format!("({word}) i {word}."));
             failures.check(audio == wanted, || format!("{language}: ({word}) i {word}."));
         }
+        // The case forms (a Croatian tester's answer of 2026-12-10, ISSUES.md
+        // I-54), as written and in small letters
+        const FORMS: &[(&str, &str)] = &[
+            ("iPhonea", "Ajfona"),
+            ("na iPhoneu", "na Ajfonu"),
+            ("s iPhoneom", "s Ajfonom"),
+            ("iPhoneima", "Ajfonima"),
+            ("iPhona", "Ajfona"),
+            ("Windowsa", "Vindousa"),
+            ("u Windowsima", "u Vindousima"),
+            ("Windowsih", "Vindousih"),
+            ("na iPadu", "na Ajpedu"),
+            ("iPoda", "Ajpoda"),
+            ("VoiceOvera", "VoisOvera"),
+            ("VoiceOverja", "VoisOverja"),
+            ("TestFlighta", "TestFlaita"),
+            ("githuba", "GitHaba"),
+            ("boosta", "buusta"),
+            ("playa", "pleja"),
+        ];
+        for &(text, replacement) in FORMS {
+            let wanted = bare.say(replacement);
+            for text in [text.to_string(), text.to_lowercase()] {
+                failures.check(speaker.say(&text) == wanted, || format!("{language}: {text} is not {replacement}"));
+            }
+        }
         failures.finish();
-        for text in ["playlist", "macro", "boosted", "Windowsima", "PCja", "iPhonea"] {
+        // mac is left out: its endings would take maca, macu
+        for text in ["playlist", "macro", "boosted", "PCja", "maca", "iPhones", "player"] {
             assert!(speaker.say(text) == bare.say(text), "{language}: {text}");
         }
+        // A hyphen ends the word: the endings do not take it
+        assert!(speaker.say("Windows-aplikacija") == bare.say("Vindous-aplikacija"), "{language}");
     }
 }
 

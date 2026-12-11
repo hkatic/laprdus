@@ -15,11 +15,6 @@ Testers are named by role only.
 
 
 
-### I-54 The technical words in their case forms
-
-- **Where:** Croatian, Serbian, Bosnian (the bundled dictionary is every language's)
-- **Reported:** the Croatian tester's answer to question 12 of 2026-12-10: the case forms too, iPhonea Ajfona, na iPhoneu na Ajfonu, Windowsa Vindousa, u Windowsima u Vindousima, na iPadu na Ajpedu.
-- **Was:** the fourteen entries of I-46 match the whole word only; iPhonea, Windowsima are read by their letters ("iphonea", "vindovsima").
 
 ### I-55 The r is Spanish or Italian
 
@@ -35,13 +30,22 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-54 The technical words in their case forms
+
+- **Where:** Croatian, Serbian, Bosnian (the bundled dictionary is every language's)
+- **Reported:** the Croatian tester's answer to question 12 of 2026-12-10: the case forms too, iPhonea Ajfona, na iPhoneu na Ajfonu, Windowsa Vindousa, u Windowsima u Vindousima, na iPadu na Ajpedu.
+- **Was:** the fourteen entries of I-46 match the whole word only; iPhonea, Windowsima are read by their letters ("iphonea", "vindovsima").
+- **Now:** nine entries of `data/hr/dictionary.json` take the Croatian and Slovenian endings, the longer first (iPhone also without its e, iPad, iPod, Windows, TestFlight, github `(oma|ima|ih|ov|om|a|u|e|i)?`, VoiceOver also the -ja endings, boost `(om|a|u|e)?`, play `(em|a|u)?`): iPhonea Ajfona, na iPadu Ajpedu, u Windowsima u Vindousima; iPhones, playlist, player, boosted, iPadOS and Windows-aplikacija as before. mac is left out (maca, macu), and PC and the -OS systems, written with a hyphen (PC-a): after every acronym the hyphenated ending is read as a word (USB-a u es be a), a question for the testers. Croatian reads the forms on the first syllable already; Slovenian `HAND_ENTRIES` put them there (ájfon, ájped, ájpod, gíthab, fláit, búust, víndous; óver by -ja). Test: `technical_words_of_the_bundled_dictionary_in_every_language`; `docs/formant.md`, "The technical words in their case forms"; both changelogs.
+- **Fixed in:** this commit
+- **To confirm:** the Croatian tester; the Slovenian forms the Slovenian tester
+
 ### I-53 Croatian: the adjective prav before a noun
 
 - **Where:** Croatian only
 - **Reported:** the Croatian tester's answer to question 13 of 2026-12-10: the adjective before a noun is prȃva, prȃvom (To je prava stvar, u pravom trenutku).
 - **Was:** prava, pravo, pravu, pravom take the noun's právo everywhere (I-43).
 - **Now:** `homographs()` (`hr/clause.rs`) reads the adjective prȃva, prȃvo, prȃvu, prȃvom (HJP prȃvī) where the next word, or the word after je, is a noun the form agrees with (by ending, with lists of feminine nouns and i-stems), not after s (s pravom) or an adjective of law (međunarodno pravo), never before the noun's genitive complements; the adjective's own forms pravog, pravoj, pravih ... are prȃv- in the lexicon; pravi, prave, pravim (also praviti) as before, a question for the tester. Measured on hr500k, every token read: about 72 of 80 adjectives before a noun found, one noun of about 235 read as the adjective. Test: `the_adjective_prav_before_a_noun`; `docs/formant.md`, "The adjective prȃvī before a noun".
-- **Fixed in:** this commit
+- **Fixed in:** 1fc0f93
 - **To confirm:** the Croatian tester
 
 ### I-52 Croatian: vremena and imena, plural and genitive singular

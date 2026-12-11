@@ -2240,6 +2240,34 @@ reads one noun of about 235 as the adjective (*posebnih prava riječ je
 o*). Serbian and Bosnian are unchanged. Test:
 `the_adjective_prav_before_a_noun` in `src/common/languages/tests.rs`.
 
+**The technical words in their case forms, 11 December 2026.**
+
+The Croatian tester's answer of 10 December (question 12, `ISSUES.md`
+I-54): the case forms of the technical words too, *iPhonea* *Ajfona*, *na
+iPhoneu*, *Windowsa*, *u Windowsima*, *na iPadu*. The entries of I-46 had
+matched the whole word only, and a case form was read by the letters
+(*iphonea*, *vindovsa*). Nine of them take the endings of Croatian and
+Slovenian now, as *Messenger* does, the longer endings first, since the
+whole-word check is made after the regex matches: *iPhone* (also written
+without its *e*, *iPhona*), *iPad*, *iPod*, *Windows*, *TestFlight*,
+*github* `(oma|ima|ih|ov|om|a|u|e|i)?`, *VoiceOver* the same and the *-ja*
+endings of an English *-er* (*VoiceOverja*), *boost* `(om|a|u|e)?`, *play*
+`(em|a|u)?`. A longer English word fails the boundary and is left alone
+(*iPhones*, *playlist*, *player*, *boosted*), and so is *iPadOS*, which
+its own entry reads. *mac* is left out (its endings would take *maca*,
+*macu*), and *PC* and the systems in *-OS*, whose forms are written with
+a hyphen (*PC-a*, *iOS-a*): there, as after every acronym (*USB-a* *u es be
+a*), the ending is read as a word of its own, a question for the testers.
+Croatian reads every new form on the first syllable already; Slovenian
+moved the stress to the ending (*ajfóna*, *vindoúsih*), so `HAND_ENTRIES`
+has the forms on the first syllable, as I-47 put the nominatives (*ájfon*,
+*ájped*, *ájpod*, *gíthab*, *fláit*, *búust*, *víndous* with every
+Slovenian ending; *óver* by *-ja* and without *-i* and *-e*, which are
+forms of *overíti*; *VoiceOver* alone now has the full *e* of I-47's
+English *-er* where it had a schwa). Test:
+`technical_words_of_the_bundled_dictionary_in_every_language` in
+`tests/formant.rs`.
+
 **Ispuna, Hrvata, vatrogasci, kafanica, laganica, muškarci, policajci and nisi,
 12 October 2026.**
 
