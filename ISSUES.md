@@ -11,11 +11,6 @@ Testers are named by role only.
 
 ## Open
 
-### I-50 One before a feminine noun in -e: "jedno minute"
-
-- **Where:** Croatian, Serbian, Bosnian
-- **Reported:** the maintainer, 2026-12-11: "1 minute" is read *jedno minute*, not *jedne minute*; check how a numeral agrees with the word after it.
-- **Found:** the number converter guesses the noun's gender from its ending (`agreeing_form()` of `hr/`, `sr/`, `bs/numerals.rs`): every word in -me, -te, -re, -đe counts as a neuter in -e (`is_neuter_e()`), so the feminine genitives minute, ure, litre, mjere, teme, karte get *jedno*, unless a genitive preposition stands right before the number (prije 1 minute is right). 1 minutom and 1 minuti have no feminine form either (jedan).
 
 ### I-51 Croatian: a tester's fourth list, and the words of the questions file
 
@@ -56,6 +51,15 @@ Testers are named by role only.
 - **Found:** Slovenian has the vowel lengths of Croatian (nothing Slovenian was measured), and nearly every Slovenian stressed vowel is long (×1.90 of the inherent length: 152 ms for an a inside a clause, before the rate).
 
 ## Fixed, waiting for confirmation
+
+### I-50 One before a feminine noun in -e: "jedno minute"
+
+- **Where:** Croatian, Serbian, Bosnian
+- **Reported:** the maintainer, 2026-12-11: "1 minute" is read *jedno minute*, not *jedne minute*; check how a numeral agrees with the word after it.
+- **Found:** the number converter guesses the noun's gender from its ending (`agreeing_form()` of `hr/`, `sr/`, `bs/numerals.rs`): every word in -me, -te, -re, -đe counts as a neuter in -e (`is_neuter_e()`), so the feminine genitives minute, ure, litre, mjere, teme, karte get *jedno*, unless a genitive preposition stands right before the number (prije 1 minute is right). 1 minutom and 1 minuti have no feminine form either (jedan).
+- **Now:** the feminine a-stems the ordinals already knew (`FEMININE_A`: godina, minuta, sekunda, ura, kuća, škola, žena ...) decide by their stem in every case: 1 minute and 1 ure jedne, 1 minutom jednom, 1 minuti jednoj, za 1 minutu jednu (Serbian *minut* is masculine but for its feminine genitive: s jednim minutom). A word in -e is a neuter only in -je, -lje, -nje (not -ije, nor the feminine genitives zemlje, nedjelje, volje, želje, boje ...), in -ište, or when it is one of the neuters listed (ime, vrijeme, rame, sjeme, pleme, dijete, tele, pile, mače, uže, more, srce, sunce, lice, proljeće ...); finale, rezime, kafe and the like are masculine (jedan finale). A preposition before a word of degree governs too (prije otprilike 1 minute, za samo 1 minutu). The same in `hr/`, `sr/` and `bs/numerals.rs`. Old against new, the front end over the golden corpus: one line moves in each language, *v 1 uri* (Slovenian text read in Croatian) jednoj uri. Tests: `one_agrees_with_a_feminine_noun_in_e` in `src/common/text/numbers/tests.rs`, rows in `croatian_serbian_and_bosnian_numerals_agree_with_their_nouns` (`tests/formant.rs`).
+- **Fixed in:** this commit
+- **To confirm:** the maintainer
 
 ### I-48 Croatian: ljubimci and narudžba
 

@@ -84,6 +84,14 @@ const WITH_LOCATIVE: &[&str] = &["u", "na", "o", "pri", "po"];
 const WITH_DATIVE: &[&str] = &["prema", "k", "ka", "usprkos", "unatoč"];
 const WITH_INSTRUMENTAL: &[&str] = &["s", "sa", "pred", "pod", "nad", "za", "među", "medju"];
 
+/// The words of degree that may stand between a preposition and its number
+/// (prije otprilike 1 minute, za samo 1 minutu).
+#[rustfmt::skip]
+const APPROXIMATELY: &[&str] = &[
+    "otprilike", "približno", "priblizno", "samo", "cca", "tek", "gotovo", "skoro", "barem", "bar", "svega",
+    "najmanje", "najviše", "najvise", "čak", "cak", "još", "jos", "maksimalno", "minimalno",
+];
+
 /// The words after which a number counts nothing, and the commonest verbs.
 #[rustfmt::skip]
 const NOT_COUNTED: &[&str] = &[
@@ -150,9 +158,36 @@ const MASCULINE_O: &[&str] = &[
     "dinamo", "tango", "logo", "saldo", "konto", "tempo", "solo", "libreto", "kasino", "kazino",
 ];
 
-/// The neuter endings in -e.
+/// The neuter nouns in -e that do not end in -je: the rest of the words in -e
+/// before a number are mostly feminine genitives (minute, ure, litre, mjere,
+/// teme, karte), which the endings -me, -te, -re had taken for neuters.
+#[rustfmt::skip]
+const NEUTER_E: &[&str] = &[
+    "ime", "vrijeme", "vreme", "rame", "sjeme", "seme", "pleme", "tjeme", "vime", "breme", "dugme",
+    "dijete", "dete", "tele", "pile", "mače", "pače", "unuče", "štene", "ždrijebe", "ždrebe", "uže",
+    "more", "srce", "sunce", "lice", "proljeće", "proleće",
+];
+
+/// The feminine genitives in -je, -lje, -nje (not -ije), among the neuters
+/// of those endings (polje, pitanje, znanje).
+#[rustfmt::skip]
+const FEMININE_JE: &[&str] = &[
+    "zemlje", "nedjelje", "nedelje", "volje", "želje", "košulje", "postelje", "kuhinje", "vožnje",
+    "trešnje", "svinje", "boje", "oluje", "staje",
+];
+
+/// Masculine nouns in -e (jedan finale).
+#[rustfmt::skip]
+const MASCULINE_E: &[&str] = &["finale", "rezime", "kafe", "bife", "dekolte", "pire", "žele", "atelje", "kanape"];
+
+/// Whether a word in -e is a neuter noun: jedno dijete, jedno ime, jedno
+/// polje, jedno igralište; but jedne minute, jedne zemlje.
 fn is_neuter_e(next: &str) -> bool {
-    !next.ends_with("ije") && ["je", "lje", "nje", "me", "te", "re", "đe"].iter().any(|tail| next.ends_with(tail))
+    NEUTER_E.contains(&next)
+        || next.ends_with("ište")
+        || (!next.ends_with("ije")
+            && ["je", "lje", "nje"].iter().any(|tail| next.ends_with(tail))
+            && !FEMININE_JE.contains(&next))
 }
 
 // The units written as abbreviations, by the gender of their noun
@@ -206,36 +241,55 @@ fn ordinal_stem(token: &str) -> String {
     }
 }
 
-/// The ordinal's ending before a regular feminine a-stem: lexical identity
-/// avoids treating godinom as masculine. Singular oblique forms and plural
-/// forms are shared by many everyday/UI nouns. Source: IHJJ Hrvatska školska
-/// gramatika, Brojevi.
-fn feminine_ordinal_ending(word: &str, genitive: bool, instrumental: bool) -> &'static str {
-    #[rustfmt::skip]
-    const STEMS: &[&str] = &[
-        "godin", "minut", "sekund", "ur", "knjig", "sob", "osob", "stranic", "nagrad",
-        "drzav", "držav", "kuć", "žen", "škol", "zgrad", "ulic", "slik", "poruk",
-        "datotek", "map", "aplikacij", "verzij", "točk", "tačk", "grup", "skupin", "lig",
-        "sezon", "vrst", "smjen", "smen", "knjiz", "ruc", "noz", "općin", "opštin", "opcin", "opstin",
-    ];
+/// The regular feminine a-stems, by their stem, because the endings alone
+/// cannot tell godinom or minutom from stolom: the singular oblique forms and
+/// the plural of many everyday and UI nouns. Source: IHJJ Hrvatska školska
+/// gramatika, Imenice, Brojevi.
+#[rustfmt::skip]
+const FEMININE_A: &[&str] = &[
+    "godin", "minut", "sekund", "ur", "knjig", "sob", "osob", "stranic", "nagrad",
+    "drzav", "držav", "kuć", "žen", "škol", "zgrad", "ulic", "slik", "poruk",
+    "datotek", "map", "aplikacij", "verzij", "točk", "tačk", "grup", "skupin", "lig",
+    "sezon", "vrst", "smjen", "smen", "knjiz", "ruc", "noz", "općin", "opštin", "opcin", "opstin",
+];
+
+/// The case ending of a noun of [`FEMININE_A`]: minute "e", minutom "om".
+fn feminine_a_ending(word: &str) -> Option<&str> {
     for n in 1..=3.min(word.len().saturating_sub(1)) {
         let Some((stem, end)) = word.split_at_checked(word.len() - n) else { continue };
-        if !STEMS.contains(&stem) {
-            continue;
-        }
-        match end {
-            "a" => return if genitive { "ih" } else { "a" },
-            "e" => return "e",
-            "i" if genitive => return "ih",
-            "i" => return if instrumental { "im" } else { "oj" },
-            "u" => return "u",
-            "om" => return "Om", // feminine, including trećom
-            "o" => return "a",   // vocative: prva ženo
-            "ama" => return "im",
-            _ => {}
+        if FEMININE_A.contains(&stem) && ["a", "e", "i", "u", "om", "o", "ama"].contains(&end) {
+            return Some(end);
         }
     }
-    ""
+    None
+}
+
+/// The ordinal's ending before a feminine a-stem of [`FEMININE_A`]: lexical
+/// identity avoids treating godinom as masculine.
+fn feminine_ordinal_ending(word: &str, genitive: bool, instrumental: bool) -> &'static str {
+    match feminine_a_ending(word) {
+        Some("a") => {
+            if genitive {
+                "ih"
+            } else {
+                "a"
+            }
+        }
+        Some("e") => "e",
+        Some("i") if genitive => "ih",
+        Some("i") => {
+            if instrumental {
+                "im"
+            } else {
+                "oj"
+            }
+        }
+        Some("u") => "u",
+        Some("om") => "Om", // feminine, including trećom
+        Some("o") => "a",   // vocative: prva ženo
+        Some("ama") => "im",
+        _ => "",
+    }
 }
 
 /// The ending of an ordinal before the word `next`, after the word `prev`:
@@ -250,7 +304,7 @@ fn ordinal_ending(prev: &str, next: &str) -> &'static str {
     if is_month_genitive(next) {
         return "og"; // sedmog listopada
     }
-    if next.len() < 3 || NOT_COUNTED.contains(&next) || next.ends_with("ti") {
+    if next.len() < 3 || NOT_COUNTED.contains(&next) || (next.ends_with("ti") && feminine_a_ending(next).is_none()) {
         return "";
     }
     let ends = |tails: &[&str]| tails.iter().any(|tail| next.ends_with(tail));
@@ -289,6 +343,7 @@ fn ordinal_ending(prev: &str, next: &str) -> &'static str {
         b'a' if genitive => "og", // do trećeg razreda
         b'a' if locative || instrumental => "a",
         b'a' => either(after_subject, "a", "og"), // prva nagrada; odlomak trećeg članka
+        b'e' if MASCULINE_E.contains(&next) => "i", // prvi finale
         b'e' => either(!genitive && is_neuter_e(next), "o", "e"), // prvo dijete; druge godine
         b'o' => either(MASCULINE_O.contains(&next), "i", "o"), // prvo mjesto; prvi auto
         b'u' => either(locative, "om", "u"),      // na prvom mjestu; prvu nagradu
@@ -441,10 +496,14 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
     if is_unit(next, FEMININE_UNITS) {
         return Some(if digit == 1 { "jedna" } else { TWO_FEMININE }); // jedna min, dvije kn
     }
-    if next.len() < 3 || NOT_COUNTED.contains(&next) || ends(&["ti"]) {
+    if next.len() < 3 || NOT_COUNTED.contains(&next) || (ends(&["ti"]) && feminine_a_ending(next).is_none()) {
         return None;
     }
 
+    // The preposition before a word of degree: prije otprilike 1 minute
+    let governing =
+        if APPROXIMATELY.contains(&prev) { latin_word(&t.prev_word(prev_raw.begin).word).0 } else { prev.to_owned() };
+    let prev = governing.as_str();
     let instrumental = WITH_INSTRUMENTAL.contains(&prev);
     let genitive = WITH_GENITIVE.contains(&prev) && !instrumental;
     let locative = WITH_LOCATIVE.contains(&prev) || WITH_DATIVE.contains(&prev);
@@ -456,6 +515,15 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
         // noći), dva otherwise (dva stola, dva sela, dva dana)
         return (tail == b'e' || (tail == b'i' && feminine_i)).then_some(TWO_FEMININE);
     }
+    // A feminine a-stem by its stem, whatever the preposition: jedne minute,
+    // jednom minutom, jednoj minuti, za jednu minutu
+    match feminine_a_ending(next) {
+        Some("e") => return Some("jedne"),
+        Some("om") => return Some("jednom"),
+        Some("i") => return Some("jednoj"),
+        Some("u") => return Some("jednu"),
+        _ => {}
+    }
     Some(match tail {
         b'a' if (genitive || instrumental) && !ends(&["ima"]) => "jednog", // do jednog sata, s jednog mjesta
         b'e' if genitive => "jedne",                                       // od jedne godine
@@ -463,12 +531,13 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
         b'i' if locative => "jednoj",                                      // u jednoj godini
         _ if instrumental && ends(&["om", "em"]) => "jednim",              // s jednim prijateljem
         _ if ends(&["ima"]) => "jednim",
-        b'a' => "jedna",                                 // jedna kuća
-        b'o' if !MASCULINE_O.contains(&next) => "jedno", // jedno selo; jedan auto
-        b'e' if is_neuter_e(next) => "jedno",            // jedno dijete
-        b'e' => "jedne",                                 // jedne godine
-        b'u' => "jednu",                                 // jednu kunu
-        b'i' if feminine_i => "jedne",                   // jedne noći
+        b'a' => "jedna",                                    // jedna kuća
+        b'o' if !MASCULINE_O.contains(&next) => "jedno",    // jedno selo; jedan auto
+        b'e' if MASCULINE_E.contains(&next) => return None, // jedan finale
+        b'e' if is_neuter_e(next) => "jedno",               // jedno dijete
+        b'e' => "jedne",                                    // jedne godine
+        b'u' => "jednu",                                    // jednu kunu
+        b'i' if feminine_i => "jedne",                      // jedne noći
         b'o' | b'i' => return None,
         _ if feminine_i => "jedna", // jedna stvar
         _ => return None,

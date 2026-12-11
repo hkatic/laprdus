@@ -17,7 +17,7 @@ Decisions (the maintainer's, 2026-12-11):
 
 In order:
 
-1. [ ] hr, sr, bs: one before a feminine noun in -e, 1 minute (I-50)
+1. [x] hr, sr, bs: one before a feminine noun in -e, 1 minute (I-50): this commit
 2. [ ] Croatian: the tester's fourth list and the words of answer 17 (I-51)
 3. [ ] Croatian: vremena and imena, the plural and the genitive singular (I-52)
 4. [ ] Croatian: prava, pravo before a noun the adjective (I-53)

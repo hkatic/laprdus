@@ -869,6 +869,11 @@ fn croatian_serbian_and_bosnian_numerals_agree_with_their_nouns() {
     let mut failures = Failures::new();
     const CROATIAN: &[(&str, &str)] = &[
         ("1 kuća", "jedna kuća"),
+        ("1 minute", "jedne minute"),
+        ("prije otprilike 1 minute", "prije otprilike jedne minute"),
+        ("1 ure", "jedne ure"),
+        ("za 1 minutu", "za jednu minutu"),
+        ("1 ime", "jedno ime"),
         ("2 kuće", "dvije kuće"),
         ("1 selo", "jedno selo"),
         ("1 dijete", "jedno dijete"),
@@ -960,6 +965,8 @@ fn croatian_serbian_and_bosnian_numerals_agree_with_their_nouns() {
     assert!(speaker.set_language("sr"));
     const SERBIAN: &[(&str, &str)] = &[
         ("2 kuće", "dve kuće"),
+        ("1 minute", "jedne minute"),
+        ("1 ure", "jedne ure"),
         ("1 žena", "jedna žena"),
         ("u 1 satu", "u jednom satu"),
         ("1 €", "jedan evro"),
@@ -981,6 +988,8 @@ fn croatian_serbian_and_bosnian_numerals_agree_with_their_nouns() {
     assert!(speaker.set_language("bs"));
     const BOSNIAN: &[(&str, &str)] = &[
         ("2 kuće", "dvije kuće"),
+        ("1 minute", "jedne minute"),
+        ("1 ure", "jedne ure"),
         ("1 €", "jedan euro"),
         ("5 °C", "pet stepeni Celzijusa"),
         ("1.000", "hiljadu"),
