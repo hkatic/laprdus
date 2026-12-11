@@ -2024,6 +2024,48 @@ fn a_croatian_testers_accents_of_2026_12_11() {
     }
 }
 
+/// vremena and imena, the genitive singular on the first syllable and the
+/// plural on the second (the Croatian tester, 2026-12-10, ISSUES.md I-52;
+/// HJP vrȅmena, vremèna, vreména; ȉmena, imèna, iména): the singular unless
+/// the clause shows the plural. Serbian and Bosnian as before.
+#[test]
+fn vremena_and_imena_by_number() {
+    let frontend = Frontend::new(Language::Croatian);
+    // (text, the word's first nucleus, plural, long)
+    #[rustfmt::skip]
+    let cases: &[(&str, usize, bool, bool)] = &[
+        ("Imam li vremena", 3, false, false), ("malo vremena", 2, false, false),
+        ("Imali su vremena", 4, false, false), ("s vremena na vrijeme", 0, false, false),
+        ("nečijeg imena", 3, false, false), ("bez imena", 1, false, false), ("vremena", 0, false, false),
+        ("Kakva su vremena", 3, true, false), ("Vremena su teška", 0, true, false),
+        ("u ova vremena", 3, true, false), ("dobra stara vremena", 4, true, false),
+        ("glagolska vremena", 3, true, false), ("poznata imena", 3, true, false),
+        ("uz imena članova", 1, true, false), ("recesijska vremena", 4, true, false),
+        ("svih vremena", 1, true, true), ("glagolskih vremena", 3, true, true),
+        ("pet imena", 1, true, true), ("nekoliko imena", 4, true, true),
+    ];
+    for &(text, at, plural, long_vowel) in cases {
+        let vowels = nuclei(&read(&frontend, text));
+        let stress = at + usize::from(plural);
+        assert!(vowels[stress].stressed, "{text}");
+        assert!(!vowels[at + 1 - usize::from(plural)].stressed, "{text}");
+        assert_eq!(vowels[stress].accent, if plural { R } else { F }, "{text}");
+        assert_eq!(vowels[stress].is_long, long_vowel, "{text}");
+    }
+    for (text, stress, tone) in
+        [("vremenu", 0, F), ("vremenom", 0, F), ("imenom", 0, F), ("vremenima", 1, R), ("imenima", 1, R)]
+    {
+        let vowels = nuclei(&read(&frontend, text));
+        assert!(vowels[stress].stressed && vowels[stress].accent == tone && !vowels[stress].is_long, "{text}");
+    }
+    // Serbian and Bosnian keep their readings: the report is Croatian
+    for language in [Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        let vowels = nuclei(&read(&frontend, "Kakva su vremena"));
+        assert!(vowels[3].stressed, "{language:?}");
+    }
+}
+
 /// The Croatian tester's two words of 2026-12-10, afternoon (ISSUES.md
 /// I-48): ljubímci and nárudžba, long, in every form, the vocative and the
 /// genitive plural of ljubimac included (HJP and Školski rječnik have them

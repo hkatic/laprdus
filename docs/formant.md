@@ -2179,6 +2179,37 @@ list of October, Zvonko's *pȍvijest* and *túga*. Test:
 `a_croatian_testers_accents_of_2026_12_11` in
 `src/common/languages/tests.rs`.
 
+**Vremena and imena, by number, 11 December 2026.**
+
+The same tester, answer 17 of 10 December (`ISSUES.md` I-52): *vremena*
+as the plural (*kakva su vremena*) on the second syllable, as the
+genitive singular (*imam li vremena*, *malo vremena*) on the first;
+*imena* the same (*nečijeg imena*). Both had been on the first syllable
+everywhere, short. HJP: *vrijéme*, G *vrȅmena*, N pl *vremèna*, G pl
+*vreména*; *ȉme*, G *ȉmena*, N pl *imèna*, G pl *iména*. The lexicon has
+the singular (*vrȅmena*, *vrȅmenu*, *vrȅmenom*, *ȉmena* ...) and
+*vremènima*, *imènima*; `homographs()` in `hr/clause.rs` reads *vremena*
+and *imena* as the plural where the clause shows it:
+
+- a neuter plural modifier right before, or before *su* (*ova*, *stara*,
+  *kakva su*, *recesijska*, *najznačajnija*);
+- a preposition that takes the accusative right before (*na*, *u*, *uz*,
+  *kroz*);
+- *su* right after (*Vremena su teška*);
+- the genitive plural, long, after a modifier in *-ih* (*svih vremena*,
+  *poznatih imena*), and for *imena* alone after a word of quantity (*pet
+  imena*, *nekoliko imena*; *malo vremena* stays the singular).
+
+A bare *su* before the word is no cue (*Imali su vremena* is the genitive
+singular). Measured on hr500k (CLARIN.SI, hdl 11356/1183, CC BY-SA 4.0),
+the clause of each of the 229 tokens read by the front end against the
+corpus's tags: *vremena* is the genitive singular in 168 of 182 tokens,
+*imena* in 25 of 47. All 193 genitives singular keep that reading, and 27
+of the 36 plurals are found, 15 of 22 N/A and 12 of 14 G pl; the nine
+missed are objects of verbs (*sadržavati imena kandidata*, *daje imena*),
+which no local cue shows. Serbian and Bosnian are unchanged. Test:
+`vremena_and_imena_by_number` in `src/common/languages/tests.rs`.
+
 **Ispuna, Hrvata, vatrogasci, kafanica, laganica, muškarci, policajci and nisi,
 12 October 2026.**
 

@@ -13,11 +13,6 @@ Testers are named by role only.
 
 
 
-### I-52 Croatian: vremena and imena, plural and genitive singular
-
-- **Where:** Croatian only
-- **Reported:** the Croatian tester, 2026-12-10 (answer 17): *vremena* as a plural (kakva su vremena) on the second syllable, as the genitive singular (imam li vremena, malo vremena) on the first; *imena* as a plural on the second, as the genitive singular (nečijeg imena) on the first.
-- **Was:** both on the first syllable everywhere, with no length (vr'emena, 'imena), vremenima and imenima too.
 
 ### I-53 Croatian: the adjective prav before a noun
 
@@ -45,6 +40,15 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-52 Croatian: vremena and imena, plural and genitive singular
+
+- **Where:** Croatian only
+- **Reported:** the Croatian tester, 2026-12-10 (answer 17): *vremena* as a plural (kakva su vremena) on the second syllable, as the genitive singular (imam li vremena, malo vremena) on the first; *imena* as a plural on the second, as the genitive singular (nečijeg imena) on the first.
+- **Was:** both on the first syllable everywhere, with no length (vr'emena, 'imena), vremenima and imenima too.
+- **Now:** the lexicon has the singular, HJP's vrȅmena, vrȅmenu, vrȅmenom, ȉmena, ȉmenu, ȉmenom, and the plural vremènima, imènima; `homographs()` (`hr/clause.rs`) reads vremena and imena as the plural vremèna, imèna after a neuter plural modifier (also before su: kakva su vremena), after na, u, uz, kroz, before su, and as the long G pl vreména, iména after a modifier in -ih and, for imena, after a word of quantity. Measured on hr500k: all 193 genitives singular kept, 27 of 36 plurals found (the nine missed are objects of verbs). Test: `vremena_and_imena_by_number`; `docs/formant.md`, "Vremena and imena, by number".
+- **Fixed in:** this commit
+- **To confirm:** the Croatian tester
+
 ### I-51 Croatian: a tester's fourth list, and the words of the questions file
 
 - **Where:** Croatian only (the folder's rule)
@@ -54,7 +58,7 @@ Testers are named by role only.
 - **Also reported** (the answer to question 17 of 2026-12-10, words heard while Laprdus read the questions file): pozoran and pozorno long on the first syllable; pridjev first syllable, long i; naglašeni first, short a; padež first, long a; oblici second, long i (the plural only: the maintainer, 2026-12-11); nijedanput on *dan*; ugrađenom, dopuna, elementaran first; popis, opis first, long o; primjer first, long i; množina second; stranci first, long a; naziv long a; genitivu and the names of the other cases first, instrumental on the third, dativ first with a long a; Severina with a long i.
 - **Was:** every word but instrumental and Severina on the default or another accent: short on the first syllable (naslov, nasilje, tema, pridjev, padež, popis, opis, primjer, naziv, stranci, oblici, množina, zgroženi, grozno, stvarno, pozoran), on the second or later (elipsa and zaboravljaju on the first; promatram, postaviti, postavljati, naglašeni, ugrađenom, dopuna on the second; elementaran on the a; genitivu, akuzativ and the other case names on the i or a), *túga* long rising with the peak heard on *-ga*, *Kristijana* at a clause's head the female name kristijána, *Kristijanovim* on *-ja-*, nijedanput on the first syllable.
 - **Now:** exact paradigms in Croatian's own part of `hr/lexicon/entries.rs` with HJP's tone (looked up 2026-12-11; a short vowel the tester wants long keeps its tone: pȏvijest, pópis, ópis), the verbs pòstaviti, pòstavljati, zabòravljati, promátrati (pròmātrām) in `hr/lexicon/verbs.rs`; tȗga falling and the female Kristijana like the male name, both questions back to the tester; oblíci, oblícima, oblíke and the singular òblik. Old against new over 32,301 words: 121 Croatian readings move, each a form of one of the words; Serbian and Bosnian none. Two older tests followed the dictionaries and now follow the tester (elementaran; Zvonko's povijest and tuga in the sixth listener list). Test: `a_croatian_testers_accents_of_2026_12_11`; `docs/formant.md`, "The tester's fourth list".
-- **Fixed in:** this commit
+- **Fixed in:** 2d1f0ac
 - **To confirm:** the Croatian tester
 
 ### I-50 One before a feminine noun in -e: "jedno minute"
@@ -63,7 +67,7 @@ Testers are named by role only.
 - **Reported:** the maintainer, 2026-12-11: "1 minute" is read *jedno minute*, not *jedne minute*; check how a numeral agrees with the word after it.
 - **Found:** the number converter guesses the noun's gender from its ending (`agreeing_form()` of `hr/`, `sr/`, `bs/numerals.rs`): every word in -me, -te, -re, -đe counts as a neuter in -e (`is_neuter_e()`), so the feminine genitives minute, ure, litre, mjere, teme, karte get *jedno*, unless a genitive preposition stands right before the number (prije 1 minute is right). 1 minutom and 1 minuti have no feminine form either (jedan).
 - **Now:** the feminine a-stems the ordinals already knew (`FEMININE_A`: godina, minuta, sekunda, ura, kuća, škola, žena ...) decide by their stem in every case: 1 minute and 1 ure jedne, 1 minutom jednom, 1 minuti jednoj, za 1 minutu jednu (Serbian *minut* is masculine but for its feminine genitive: s jednim minutom). A word in -e is a neuter only in -je, -lje, -nje (not -ije, nor the feminine genitives zemlje, nedjelje, volje, želje, boje ...), in -ište, or when it is one of the neuters listed (ime, vrijeme, rame, sjeme, pleme, dijete, tele, pile, mače, uže, more, srce, sunce, lice, proljeće ...); finale, rezime, kafe and the like are masculine (jedan finale). A preposition before a word of degree governs too (prije otprilike 1 minute, za samo 1 minutu). The same in `hr/`, `sr/` and `bs/numerals.rs`. Old against new, the front end over the golden corpus: one line moves in each language, *v 1 uri* (Slovenian text read in Croatian) jednoj uri. Tests: `one_agrees_with_a_feminine_noun_in_e` in `src/common/text/numbers/tests.rs`, rows in `croatian_serbian_and_bosnian_numerals_agree_with_their_nouns` (`tests/formant.rs`).
-- **Fixed in:** this commit
+- **Fixed in:** b50a7d6
 - **To confirm:** the maintainer
 
 ### I-48 Croatian: ljubimci and narudžba

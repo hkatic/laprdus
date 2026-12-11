@@ -392,6 +392,138 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>]) {
         }
     }
 
+    // vrȅmena, ȉmena, the genitive singular (the lexicon), versus the
+    // plural vremèna, imèna, G pl vreména, iména (HJP; a Croatian tester,
+    // 2026-12-10, ISSUES.md I-52: "kakva su vremena" against "imam li
+    // vremena", "nečijeg imena"). Measured on hr500k (CLARIN.SI 11356/1183):
+    // vremena is the genitive singular in 168 of 182 tokens, imena in 25 of
+    // 47. The plural is read where the clause shows it: a neuter plural
+    // modifier before the word, past su (ova, stara, kakva su, recesijska),
+    // a preposition that takes the accusative (na vremena, u vremena, uz
+    // imena), su after it (Vremena su teška); the genitive plural after a
+    // modifier in -ih (svih vremena, poznatih imena), and for imena after
+    // a word of quantity (pet imena, nekoliko imena), which leaves the
+    // countless vremena alone (malo vremena). A bare su before it is not a
+    // cue: Imali su vremena is the genitive singular.
+    const NEUTER_PLURAL: &[&str] = &[
+        "ta",
+        "ova",
+        "ona",
+        "sva",
+        "neka",
+        "mnoga",
+        "kakva",
+        "takva",
+        "ovakva",
+        "onakva",
+        "nekakva",
+        "razna",
+        "druga",
+        "ista",
+        "stara",
+        "nova",
+        "bolja",
+        "gora",
+        "teška",
+        "teža",
+        "laka",
+        "lakša",
+        "dobra",
+        "loša",
+        "lijepa",
+        "ljepša",
+        "davna",
+        "prošla",
+        "buduća",
+        "sadašnja",
+        "današnja",
+        "nekadašnja",
+        "ranija",
+        "kasnija",
+        "starija",
+        "novija",
+        "ratna",
+        "mirna",
+        "krizna",
+        "zlatna",
+        "burna",
+        "mračna",
+        "ružna",
+        "moderna",
+        "poznata",
+        "nepoznata",
+        "velika",
+        "slavna",
+        "čudna",
+        "opasna",
+        "vlastita",
+        "sljedeća",
+        "prva",
+        "posljednja",
+        "zadnja",
+        "moja",
+        "tvoja",
+        "naša",
+        "vaša",
+        "njihova",
+        "njegova",
+        "njezina",
+        "njena",
+        "svoja",
+        "čija",
+        "koja",
+        "neobična",
+        "različita",
+        "strana",
+        "domaća",
+        "ženska",
+        "muška",
+        "osobna",
+        "lažna",
+        "prava",
+        "pogrešna",
+        "tuđa",
+        "slična",
+        "zanimljiva",
+    ];
+    const NOT_ADJECTIVES: &[&str] = &["maska", "daska", "točka", "greška", "mačka", "kruška", "ljuska", "freska"];
+    let neuter_plural = |w: &[char]| {
+        is_one_of(w, NEUTER_PLURAL)
+            || (w.len() >= 6 && starts_with(w, "naj") && ends_with(w, "a"))
+            || (w.len() >= 6 && ends_with_any(w, &["ska", "čka", "ška", "ćka"]) && !is_one_of(w, NOT_ADJECTIVES))
+    };
+    let genitive_plural = |w: &[char]| w.len() >= 3 && ends_with(w, "ih") && !eq(w, "njih");
+    for i in 0..count {
+        let word = &words[i];
+        let imena = eq(&word.w, "imena");
+        if fixed(word) || !(imena || eq(&word.w, "vremena")) || word.nuclei.len() != 3 {
+            continue;
+        }
+        let previous = i.checked_sub(1).map(|at| &spelling[at][..]);
+        // A modifier before su: kakva su vremena
+        let modifier = match previous {
+            Some(su) if eq(su, "su") => i.checked_sub(2).map(|at| &spelling[at][..]),
+            other => other,
+        };
+        let long_plural = modifier.is_some_and(genitive_plural)
+            || (imena
+                && previous.is_some_and(|w| {
+                    is_one_of(w, COUNTING_NUMBERS)
+                        || is_one_of(w, &["koliko", "nekoliko", "toliko", "puno", "mnogo", "više", "manje", "dosta"])
+                }));
+        let plural = long_plural
+            || modifier.is_some_and(neuter_plural)
+            || previous.is_some_and(|w| is_one_of(w, &["na", "u", "uz", "kroz"]))
+            || spelling.get(i + 1).is_some_and(|next| eq(next, "su"));
+        if plural {
+            let word = &mut words[i];
+            word.stress = Some(1);
+            word.accent = Accent::Rising;
+            word.shorten();
+            word.set_long(1, long_plural);
+        }
+    }
+
     const GENITIVE_HOURS: &[&str] = &[
         "nula", "koliko", "nekoliko", "toliko", "puno", "mnogo", "malo", "više", "manje", "dosta", "par", "bez", "do",
         "od", "između", "poslije", "prije", "nakon", "oko", "usred", "tijekom", "broj", "raspored",

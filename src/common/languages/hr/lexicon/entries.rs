@@ -1810,4 +1810,12 @@ pub(super) static ENTRIES: &[&str] = &[
     "v^okativ||a|u|om|i|e|ima",
     "n^ominativ||a|u|om|i|e|ima",
     "instrum/ental||a|u|om|i|e|ima",
+
+    // The Croatian tester, 2026-12-10, answer 17 (ISSUES.md I-52): vremena
+    // and imena on the first syllable in the genitive singular, on the
+    // second in the plural. HJP vrijéme, G vrȅmena, N pl vremèna, G pl
+    // vreména; ȉme, G ȉmena, N pl imèna, G pl iména. The singular here;
+    // homographs() in clause.rs reads the plural where the clause shows it
+    "vr^emen|a|u|om", "vrem/enima",
+    "^imen|a|u|om", "im/enima",
 ];
