@@ -392,6 +392,352 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>]) {
         }
     }
 
+    // vrȅmena, ȉmena, the genitive singular (the lexicon), versus the
+    // plural vremèna, imèna, G pl vreména, iména (HJP; a Croatian tester,
+    // 2026-12-10, ISSUES.md I-52: "kakva su vremena" against "imam li
+    // vremena", "nečijeg imena"). Measured on hr500k (CLARIN.SI 11356/1183):
+    // vremena is the genitive singular in 168 of 182 tokens, imena in 25 of
+    // 47. The plural is read where the clause shows it: a neuter plural
+    // modifier before the word, past su (ova, stara, kakva su, recesijska),
+    // a preposition that takes the accusative (na vremena, u vremena, uz
+    // imena), su after it (Vremena su teška); the genitive plural after a
+    // modifier in -ih (svih vremena, poznatih imena), and for imena after
+    // a word of quantity (pet imena, nekoliko imena), which leaves the
+    // countless vremena alone (malo vremena). A bare su before it is not a
+    // cue: Imali su vremena is the genitive singular, and su after it is none
+    // after a word of quantity (Puno vremena su proveli). ona is "she" as
+    // often as "those": a modifier only after a preposition (u ona vremena;
+    // Ona vremena nema).
+    const QUANTITY: &[&str] = &[
+        "koliko", "nekoliko", "toliko", "puno", "mnogo", "više", "manje", "dosta", "malo", "previše", "premalo",
+        "nimalo", "imalo", "nešto",
+    ];
+    const NEUTER_PLURAL: &[&str] = &[
+        "ta",
+        "ova",
+        "sva",
+        "neka",
+        "mnoga",
+        "kakva",
+        "takva",
+        "ovakva",
+        "onakva",
+        "nekakva",
+        "razna",
+        "druga",
+        "ista",
+        "stara",
+        "nova",
+        "bolja",
+        "gora",
+        "teška",
+        "teža",
+        "laka",
+        "lakša",
+        "dobra",
+        "loša",
+        "lijepa",
+        "ljepša",
+        "davna",
+        "prošla",
+        "buduća",
+        "sadašnja",
+        "današnja",
+        "nekadašnja",
+        "ranija",
+        "kasnija",
+        "starija",
+        "novija",
+        "ratna",
+        "mirna",
+        "krizna",
+        "zlatna",
+        "burna",
+        "mračna",
+        "ružna",
+        "moderna",
+        "poznata",
+        "nepoznata",
+        "velika",
+        "slavna",
+        "čudna",
+        "opasna",
+        "vlastita",
+        "sljedeća",
+        "prva",
+        "posljednja",
+        "zadnja",
+        "moja",
+        "tvoja",
+        "naša",
+        "vaša",
+        "njihova",
+        "njegova",
+        "njezina",
+        "njena",
+        "svoja",
+        "čija",
+        "koja",
+        "neobična",
+        "različita",
+        "strana",
+        "domaća",
+        "ženska",
+        "muška",
+        "osobna",
+        "lažna",
+        "prava",
+        "pogrešna",
+        "tuđa",
+        "slična",
+        "zanimljiva",
+    ];
+    const NOT_ADJECTIVES: &[&str] = &["maska", "daska", "točka", "greška", "mačka", "kruška", "ljuska", "freska"];
+    let neuter_plural = |w: &[char]| {
+        is_one_of(w, NEUTER_PLURAL)
+            || (w.len() >= 6 && starts_with(w, "naj") && ends_with(w, "a"))
+            || (w.len() >= 6 && ends_with_any(w, &["ska", "čka", "ška", "ćka"]) && !is_one_of(w, NOT_ADJECTIVES))
+    };
+    let genitive_plural = |w: &[char]| w.len() >= 3 && ends_with(w, "ih") && !eq(w, "njih");
+    for i in 0..count {
+        let word = &words[i];
+        let imena = eq(&word.w, "imena");
+        if fixed(word) || !(imena || eq(&word.w, "vremena")) || word.nuclei.len() != 3 {
+            continue;
+        }
+        let previous = i.checked_sub(1).map(|at| &spelling[at][..]);
+        // A modifier before su: kakva su vremena
+        let modifier_at = match previous {
+            Some(su) if eq(su, "su") => i.checked_sub(2),
+            _ => i.checked_sub(1),
+        };
+        let modifier = modifier_at.map(|at| &spelling[at][..]);
+        let after_preposition = |at: usize| {
+            at.checked_sub(1).is_some_and(|before| is_one_of(&spelling[before], &["u", "na", "za", "kroz", "uz", "po"]))
+        };
+        let those = modifier.is_some_and(|w| eq(w, "ona")) && modifier_at.is_some_and(after_preposition);
+        let quantity = previous.is_some_and(|w| is_one_of(w, QUANTITY));
+        let long_plural = modifier.is_some_and(genitive_plural)
+            || (imena && previous.is_some_and(|w| is_one_of(w, COUNTING_NUMBERS) || is_one_of(w, QUANTITY)));
+        let plural = long_plural
+            || modifier.is_some_and(neuter_plural)
+            || those
+            || previous.is_some_and(|w| is_one_of(w, &["na", "u", "uz", "kroz"]))
+            || (!quantity && spelling.get(i + 1).is_some_and(|next| eq(next, "su")));
+        if plural {
+            let word = &mut words[i];
+            word.stress = Some(1);
+            word.accent = Accent::Rising;
+            word.shorten();
+            word.set_long(1, long_plural);
+        }
+    }
+
+    // prȃva, prȃvo, prȃvu, prȃvom, the adjective prȃvī (HJP: istinski,
+    // izvoran; "prava stvar"), versus the noun právo, prava, pravu, pravom
+    // (the lexicon), which they are spelled like. A Croatian tester's answer
+    // of 2026-12-10 (question 13, ISSUES.md I-53): the adjective before a
+    // noun, "To je prava stvar", "u pravom trenutku". Read where the next
+    // word agrees: pravom before -u, -om, -em, -im, -oj (not s pravom);
+    // pravu before -u or a feminine i-stem (pravu ljubav); pravo before a
+    // neuter noun in -o or -e (pravo mjesto, u pravo vrijeme), not after an
+    // adjective of law (međunarodno pravo); prava before a feminine noun
+    // that its ending or a list shows (prava istina, prava stvar), never
+    // before the noun's genitive complements (prava radnika, prava glasa);
+    // the noun may follow je (Prava je šteta, Pravo je čudo).
+    // Measured on hr500k (CLARIN.SI 11356/1183); see docs/formant.md.
+    const I_STEMS: &[&str] = &[
+        "stvar",
+        "ljubav",
+        "riječ",
+        "ćud",
+        "čast",
+        "noć",
+        "smrt",
+        "bol",
+        "krv",
+        "moć",
+        "pamet",
+        "vlast",
+        "narav",
+        "misao",
+        "glad",
+        "laž",
+        "sol",
+        "kost",
+        "obitelj",
+        "zvijer",
+        "radost",
+        "mladost",
+        "slast",
+        "strast",
+        "zapovijed",
+        "srž",
+    ];
+    const FEMININE: &[&str] = &[
+        "istina",
+        "sreća",
+        "prilika",
+        "osoba",
+        "igra",
+        "borba",
+        "zvijezda",
+        "mjera",
+        "bitka",
+        "šteta",
+        "katastrofa",
+        "muka",
+        "drama",
+        "zabava",
+        "priča",
+        "ideja",
+        "odluka",
+        "pjesma",
+        "glazba",
+        "hrana",
+        "kuća",
+        "slika",
+        "tema",
+        "legenda",
+        "ljepotica",
+        "kriza",
+        "vila",
+        "parada",
+        "dijeta",
+        "muzika",
+        "riba",
+        "kava",
+        "zima",
+        "sila",
+        "snaga",
+        "prijateljica",
+        "ljepota",
+        "veza",
+        "poruka",
+        "namjera",
+        "fora",
+        "stvarnost",
+    ];
+    const NOT_FEMININE: &[&str] = &["manjina", "žena", "djeteta", "građana", "glasa", "naroda"];
+    let content = |w: &[char]| {
+        !(is_one_of(w, FUNCTION_WORDS) || is_one_of(w, PROCLITICS) || is_one_of(w, ENCLITICS))
+            && w.iter().all(|c| c.is_alphabetic())
+    };
+    let feminine_i = |w: &[char]| is_one_of(w, I_STEMS) || (w.len() >= 5 && ends_with_any(w, &["ost", "est"]));
+    let feminine_a = |w: &[char]| {
+        !is_one_of(w, NOT_FEMININE)
+            && (is_one_of(w, FEMININE)
+                || feminine_i(w)
+                || (w.len() >= 5
+                    && ends_with_any(w, &["ija", "ica", "ina", "oba", "ota", "ća", "ada", "ava", "iza"])
+                    && !ends_with_any(w, &["nja", "tva"]))
+                || (w.len() >= 5 && ends_with(w, "ika") && !ends_with(w, "nika")))
+    };
+    let neuter = |w: &[char]| {
+        (ends_with(w, "o") && !(w.len() >= 5 && ends_with_any(w, &["no", "ko", "vo"])))
+            || ends_with_any(w, &["nje", "će", "šće", "lje", "đe"])
+            || (ends_with(w, "je") && !ends_with(w, "ije"))
+            || is_one_of(w, &["vrijeme", "ime", "srce", "lice", "more", "sunce", "dijete", "rame", "sjeme", "pleme"])
+    };
+    // Past je only the nouns of the set phrases (Prava je istina, šteta,
+    // sramota; Pravo je čudo, pitanje): a predicate there agrees with the
+    // noun právo (Pravo je ukinuto, Pravo je sveto)
+    const AFTER_JE_NEUTER: &[&str] = &[
+        "čudo",
+        "vrijeme",
+        "pitanje",
+        "mjesto",
+        "zadovoljstvo",
+        "umijeće",
+        "olakšanje",
+        "osvježenje",
+        "iznenađenje",
+        "uživanje",
+        "blago",
+        "bogatstvo",
+        "otkriće",
+        "carstvo",
+        "ludilo",
+        "prokletstvo",
+        "remek-djelo",
+    ];
+    // The noun's genitive after a noun that governs it (zaštita prava,
+    // ostvarivanje prava; a verbal noun in -anje, -enje, not a present such
+    // as počinje), and its object after imati (Imaš pravo ovdje biti:
+    // every token of hr500k after a form of imati or nemati is the noun)
+    const GOVERNING: &[&str] = &[
+        "zaštita",
+        "zaštite",
+        "zaštitu",
+        "zaštiti",
+        "zaštitom",
+        "povreda",
+        "povrede",
+        "povredu",
+        "povredi",
+        "povredom",
+        "nositelj",
+        "nositelja",
+        "nositelji",
+        "prijenos",
+        "prijenosa",
+        "gubitak",
+        "gubitka",
+        "stjecanje",
+    ];
+    const HAVE: &[&str] = &[
+        "imam", "imaš", "ima", "imamo", "imate", "imaju", "imao", "imala", "imalo", "imali", "imale", "imati",
+        "imajući", "nemam", "nemaš", "nema", "nemamo", "nemate", "nemaju", "nemao", "nemala", "nemalo", "nemali",
+        "nemale", "nemati",
+    ];
+    let law = |w: &[char]| {
+        ends_with_any(w, &["sko", "čko", "ško", "ćko"])
+            || (w.len() >= 5 && ends_with(w, "no") && !is_one_of(w, &["jedno", "njeno", "svakodnevno"]))
+    };
+    for i in 0..count {
+        let word = &words[i];
+        if fixed(word) || word.nuclei.len() != 2 || !is_one_of(&word.w, &["prava", "pravo", "pravu", "pravom"]) {
+            continue;
+        }
+        // "Prava je šteta", "Pravo je čudo": the noun past je
+        let past_je = spelling.get(i + 1).is_some_and(|w| eq(w, "je"));
+        let at = i + 1 + usize::from(past_je);
+        let Some(next) = spelling.get(at).map(|w| &w[..]).filter(|w| content(w)) else {
+            continue;
+        };
+        if StressRules::new(&words[at], false, user_verbs).verb_form().nucleus >= 0 {
+            continue;
+        }
+        let previous = i.checked_sub(1).map(|at| &spelling[at][..]);
+        let governed = previous.is_some_and(|w| {
+            is_one_of(w, GOVERNING)
+                || is_one_of(w, HAVE)
+                || (w.len() >= 6
+                    && ends_with_any(w, &["anje", "enje", "anja", "enja", "anju", "enju", "anjem", "enjem"]))
+        });
+        let adjective = if governed {
+            false
+        } else if past_je {
+            if eq(&words[i].w, "pravo") {
+                is_one_of(next, AFTER_JE_NEUTER)
+            } else {
+                eq(&words[i].w, "prava") && (is_one_of(next, FEMININE) || feminine_i(next) || eq(next, "sramota"))
+            }
+        } else if eq(&words[i].w, "pravom") {
+            ends_with_any(next, &["u", "om", "em", "im", "oj", "ome", "omu"])
+                && !previous.is_some_and(|w| is_one_of(w, &["s", "sa"]))
+        } else if eq(&words[i].w, "pravu") {
+            (ends_with(next, "u") && next.len() > 2) || feminine_i(next)
+        } else if eq(&words[i].w, "pravo") {
+            neuter(next) && !previous.is_some_and(law)
+        } else {
+            feminine_a(next)
+        };
+        if adjective {
+            words[i].accent = Accent::Falling;
+        }
+    }
+
     const GENITIVE_HOURS: &[&str] = &[
         "nula", "koliko", "nekoliko", "toliko", "puno", "mnogo", "malo", "više", "manje", "dosta", "par", "bez", "do",
         "od", "između", "poslije", "prije", "nakon", "oko", "usred", "tijekom", "broj", "raspored",
