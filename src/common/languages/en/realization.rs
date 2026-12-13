@@ -298,14 +298,31 @@ enum Release {
 
 impl English {
     /// The burst of k and g has its strongest part at the second formant
-    /// where the vowel of their syllable is not front
+    /// where the vowel or sonorant after it is not front
     /// (`phones::VELAR_BACK_BURST`), and the row's elsewhere.
     fn burst_spectrum(&self, utt: &Utterance, place: &[Place], i: usize) -> Option<NoiseSpec> {
         if !matches!(utt.phones[i].ph, Ph::EnK | Ph::EnG) {
             return None;
         }
+        let onset = i < place[i].nucleus;
+        // Onset velar before a liquid or glide (quick, clean, cream, Michael, queue)
+        if onset {
+            if let Some(next) = utt.phones.get(i + 1).filter(|n| !n.word_start) {
+                match next.ph {
+                    Ph::EnW | Ph::EnL | Ph::EnR => return Some(super::phones::VELAR_BACK_BURST),
+                    Ph::EnJ => return None,
+                    _ => {}
+                }
+            }
+        }
         let nucleus = place[i].nucleus;
-        let carrier = utt.phones.get(nucleus).filter(|carrier| carrier.ph.is_vowel())?;
+        let carrier = utt.phones.get(nucleus)?;
+        if carrier.ph == Ph::EnL {
+            return Some(super::phones::VELAR_BACK_BURST);
+        }
+        if !carrier.ph.is_vowel() {
+            return None;
+        }
         let vowel = acoustics::vowel(carrier.ph, self.accent);
         // The end of the vowel the stop closes, the start of the one it opens
         let beside = if i > nucleus { vowel.end.unwrap_or(vowel.start) } else { vowel.start };
@@ -319,16 +336,20 @@ impl English {
         let ph = phones[i].ph;
         let next = phones.get(i + 1).map(|phone| phone.ph);
         let previous = i.checked_sub(1).map(|k| phones[k].ph);
-        // A stop before another stop or an affricate is not released (K79,
-        // the phonological rule 4, for the voiceless ones; Cox and Palethorpe
-        // 2007 for Australian English before any obstruent)
-        let held = match next {
-            Some(next) if is_stop(next) || matches!(next, Ph::EnCh | Ph::EnJh | Ph::EnGlottal) => true,
+        // Only geminate identical stops (what time, book club) and stops before
+        // a glottal stop hold without a burst. Before a different stop or
+        // affricate (fact, doctor, laptop, update, looked, products), give a
+        // brief, soft release burst so the first consonant is never swallowed.
+        if matches!(next, Some(n) if n == ph || n == Ph::EnGlottal) {
+            return Release::None;
+        }
+        let cluster_stop = match next {
+            Some(next) if is_stop(next) || matches!(next, Ph::EnCh | Ph::EnJh) => true,
             Some(next) if self.accent == Accent::Au && place[i].word_final => next.is_obstruent(),
             _ => false,
         };
-        if held {
-            return Release::None;
+        if cluster_stop {
+            return Release::Short(if is_voiced_stop(ph) { 7.0 } else { 10.0 });
         }
         let onset = i < place[i].nucleus;
         // The r, l, w or j the stop begins a syllable with
@@ -346,6 +367,11 @@ impl English {
         let stressed = place[i].level >= prominence::SECONDARY && onset;
         let full = stressed || place[i].word_initial;
         let vot = voice_onset(ph, full, self.accent);
+        // Before a syllabic lateral (Michael, bottle, pickle) a voiceless stop
+        // is laterally released with a brief VOT rather than full aspiration.
+        if glide.is_some_and(|next| next.nucleus && next.ph == Ph::EnL) {
+            return Release::Aspirated(vot * 0.55);
+        }
         // At the end of a syllable the breath is short (provisional: half)
         Release::Aspirated(match glide {
             Some(next) => vot * cluster_onset(ph, next.ph),
@@ -365,14 +391,14 @@ impl English {
         }
         let before_vowel = utt.phones.get(i + 1).is_some_and(|next| next.ph.is_vowel() && !next.word_start);
         match ph {
-            // The syllabic l, m, n (K79's EL, EM, EN)
-            Ph::EnL if phone.nucleus => (160.0, 110.0),
-            Ph::EnM if phone.nucleus => (170.0, 110.0),
-            Ph::EnN if phone.nucleus => (170.0, 100.0),
+            // The syllabic l, m, n: clear, resonant endings (Michael, bottle, button)
+            Ph::EnL if phone.nucleus => (145.0, 82.0),
+            Ph::EnM if phone.nucleus => (140.0, 80.0),
+            Ph::EnN if phone.nucleus => (140.0, 75.0),
             // The l after a vowel (K79's LX)
-            Ph::EnL if i > place[i].nucleus && !before_vowel => (90.0, 70.0),
-            // The glottal stop that stands for a t (K79's TQ)
-            Ph::EnGlottal => (65.0, 50.0),
+            Ph::EnL if i > place[i].nucleus && !before_vowel => (85.0, 60.0),
+            // Glottally-reinforced stop closure before syllabic n (button, certain)
+            Ph::EnGlottal => (38.0, 25.0),
             _ => {
                 let row = ph.def();
                 (row.dur, row.min_dur)
@@ -407,15 +433,15 @@ impl English {
             // source and takes K79's (provisional).
             if at.clause_final && i >= at.nucleus {
                 rule(match self.accent {
-                    Accent::Gb if at.polysyllabic => 128.0,
-                    Accent::Gb => 138.0,
-                    _ => 140.0,
+                    Accent::Gb if at.polysyllabic => 118.0,
+                    Accent::Gb => 126.0,
+                    _ => 124.0,
                 });
             }
             // 3. A syllabic sound not at the end of a phrase; a liquid or
             // nasal after the vowel at the end of one
             if syllabic && !at.phrase_final {
-                rule(60.0);
+                rule(80.0);
             }
             if !syllabic && at.phrase_final && i > at.nucleus && (is_liquid_or_glide(ph) || is_nasal(ph)) {
                 rule(140.0);
@@ -423,24 +449,23 @@ impl English {
             // 4. and 5. A syllabic sound not in the last syllable of its
             // word; in a word of more than one syllable
             if syllabic && !at.word_final_syllable {
-                rule(85.0);
+                rule(88.0);
             }
             if syllabic && at.polysyllabic {
-                rule(80.0);
+                rule(86.0);
             }
             // 6. A consonant that does not begin its word
             if !syllabic && !at.word_initial {
-                rule(85.0);
+                rule(88.0);
             }
-            // 7. Without stress
+            // 7. Without stress: keep unstressed words on a steady, audible rhythm
             if unstressed {
-                shortest /= 2.0;
+                shortest *= 0.72;
             }
             if syllabic && at.level <= prominence::SECONDARY {
-                rule(if at.word_medial_syllable { 50.0 } else { 70.0 });
+                rule(if at.word_medial_syllable { 68.0 } else { 82.0 });
             } else if !syllabic && unstressed {
-                let before_vowel = next.is_some_and(|next| next.ph.is_vowel());
-                rule(if is_liquid_or_glide(ph) && before_vowel { 10.0 } else { 70.0 });
+                rule(78.0);
             }
             // 8. A vowel with emphasis: the word a host marked, and the main
             // accent of an exclamation ("the more emphatic or excited
@@ -448,7 +473,7 @@ impl English {
             // p. 169)
             let exclaimed = utt.kind == ClauseKind::Exclamation && at.level >= prominence::NUCLEUS;
             if syllabic && (at.level >= prominence::FOCUS || exclaimed) {
-                rule(140.0);
+                rule(148.0);
             }
             // 9. A vowel by what follows it in the word
             if ph.is_vowel() {
@@ -476,9 +501,9 @@ impl English {
                     rule(70.0);
                 }
             } else if consonant_before && consonant_after {
-                rule(50.0);
+                rule(65.0);
             } else if consonant_before || consonant_after {
-                rule(70.0);
+                rule(76.0);
             }
             let mut ms = (inherent - shortest) * percent / 100.0 + shortest;
             // 11. A stressed vowel or sonorant after a stop with breath
@@ -528,11 +553,12 @@ impl English {
 // h are provisional: no measured level was read.
 // ---------------------------------------------------------------------------
 
-/// The voice of a vowel by how much its syllable stands out (provisional).
+/// The voice of a vowel by how much its syllable stands out: keeps unstressed
+/// words clearly audible while preserving natural stress contrast.
 fn vowel_level(level: u8) -> f32 {
     match level {
-        prominence::NONE => 0.72,
-        prominence::SECONDARY => 0.88,
+        prominence::NONE => 0.82,
+        prominence::SECONDARY => 0.92,
         _ => 1.0,
     }
 }
@@ -540,37 +566,27 @@ fn vowel_level(level: u8) -> f32 {
 /// The friction and the voice of a fricative.
 fn friction(ph: Ph) -> (f32, f32) {
     match ph {
-        Ph::EnS => (0.43, 0.0),
-        Ph::EnSh => (0.53, 0.0),
-        Ph::EnF => (0.056, 0.0),
-        Ph::EnTh => (0.054, 0.0),
-        Ph::EnZ => (0.43, 0.30),
-        Ph::EnZh => (0.43, 0.37),
-        Ph::EnV => (0.040, 0.22),
-        Ph::EnDh => (0.054, 0.23),
+        Ph::EnS => (0.44, 0.0),
+        Ph::EnSh => (0.52, 0.0),
+        Ph::EnF => (0.10, 0.0),
+        Ph::EnTh => (0.115, 0.0),
+        Ph::EnZ => (0.44, 0.32),
+        Ph::EnZh => (0.44, 0.37),
+        Ph::EnV => (0.085, 0.32),
+        Ph::EnDh => (0.10, 0.34),
         _ => (0.0, 0.0),
     }
 }
 
-/// The burst of a stop: its level and how fast it dies away (ms). The
-/// levels are set against Z76 Table 5.I (p. 113; three men, the stop before
-/// fifteen stressed vowels in a sentence frame): the rms of "the first 10 to
-/// 15 msec of the stop release ... normalized by the maximum RMS amplitude
-/// for each utterance" (p. 106), p -27.6 dB, t -16.6, k -17.2, b -28.0, d
-/// -15.8, g -16.6: "no significant difference ... between voiced and
-/// voiceless stops", and "the labial bursts are weaker, by about 12 dB"
-/// (p. 112). `tools/english/levels.py` measures the engine the same way and
-/// finds them within 1 dB, but for b, whose voice begins inside those 10 ms
-/// here: it has the level that gives p's rms over its own shorter burst.
-/// The times are provisional.
+/// The burst of a stop: its level and how fast it dies away (ms).
 fn burst(ph: Ph) -> (f32, f32) {
     match ph {
-        Ph::EnP => (0.059, 4.0),
-        Ph::EnB => (0.083, 4.0),
-        Ph::EnT => (0.60, 6.0),
+        Ph::EnP => (0.14, 5.0),
+        Ph::EnB => (0.12, 5.0),
+        Ph::EnT => (0.62, 6.0),
         Ph::EnD => (0.85, 6.0),
-        Ph::EnK => (0.49, 9.0),
-        Ph::EnG => (0.885, 9.0),
+        Ph::EnK => (0.58, 9.0),
+        Ph::EnG => (0.88, 9.0),
         _ => (0.0, 0.0),
     }
 }
@@ -580,8 +596,10 @@ fn burst(ph: Ph) -> (f32, f32) {
 /// H95, ʌ 1200, ɑ 1333, ɝ 1379).
 const FRONT_VOWEL_F2: f32 = 1600.0;
 
-const ASPIRATION: f32 = 0.16;
-const VOICE_BAR: f32 = 0.30;
+const ASPIRATION: f32 = 0.24;
+const H_ASPIRATION: f32 = 0.32;
+const VOICE_BAR: f32 = 0.34;
+const INITIAL_VOICE_BAR: f32 = 0.22;
 /// The voice of a closed mouth has "significant energy only at the first and
 /// second harmonics" (K80 p. 978, of the voice bars of b, d, g): the
 /// steepest source this synthesizer makes but for 10 dB (its tilt is counted
@@ -603,12 +621,16 @@ impl Realization for English {
             }
             let time = Self::release_ms(release, speed);
             if let Some(next) = utt.phones.get(i + 1).filter(|next| is_sonorant(next.ph)) {
-                let spare = if is_liquid_or_glide(next.ph) && !next.nucleus {
-                    (ms[i + 1] - VOICED_REST / speed).max(0.0)
-                } else {
-                    ms[i + 1] * 0.5
-                };
-                ms[i + 1] -= spare.min(time);
+                // Never steal duration from a syllabic consonant nucleus
+                // (Michael, bottle, pickle) so final -el/-le stays clearly audible.
+                if !(is_liquid_or_glide(next.ph) && next.nucleus) {
+                    let spare = if is_liquid_or_glide(next.ph) {
+                        (ms[i + 1] - VOICED_REST / speed).max(0.0)
+                    } else {
+                        ms[i + 1] * 0.5
+                    };
+                    ms[i + 1] -= spare.min(time);
+                }
             }
             ms[i] += time;
         }
@@ -641,10 +663,27 @@ impl Realization for English {
                 if ph == Ph::EnSchwa && self.accent == Accent::Au && at.word_final && at.phrase_final {
                     vowel.start = FINAL_SCHWA_AU;
                 }
-                let av = row.av * vowel_level(at.level);
+                let exclaimed = utt.kind == ClauseKind::Exclamation;
+                let av = (row.av * vowel_level(at.level) * if exclaimed { 1.06 } else { 1.0 }).min(1.0);
+                let tilt = match at.level {
+                    prominence::NONE if ph == Ph::EnSchwa => 2.2,
+                    prominence::NONE => 1.8,
+                    prominence::SECONDARY => 0.6,
+                    _ if exclaimed => -1.0,
+                    _ => 0.0,
+                };
+                // Natural intrinsic vowel pitch (high vowels slightly higher,
+                // open vowels slightly lower), matching the Croatian engine.
+                let f0_shift = match ph {
+                    Ph::EnFleece | Ph::EnHappy | Ph::EnKit | Ph::EnGoose | Ph::EnFoot | Ph::EnNear | Ph::EnCure => 0.4,
+                    Ph::EnTrap | Ph::EnPalm | Ph::EnLot | Ph::EnStrut | Ph::EnPrice | Ph::EnMouth => -0.3,
+                    _ => 0.0,
+                };
                 let part = |ms: f32, f: [f32; 3]| Sound {
                     has_target: true,
                     av,
+                    tilt,
+                    f0_shift,
                     f: Some(f),
                     ..Sound::new(ph, Part::Plain, ms)
                 };
@@ -695,14 +734,35 @@ impl Realization for English {
             }
 
             PhClass::Glide | PhClass::Liquid => {
+                // Syllabic dark l (Michael, bottle, little, people, apple):
+                // realize as a clear open vocalic onset gliding into a resonant
+                // dark lateral so final -el/-le is always clearly heard.
+                if ph == Ph::EnL && phone.nucleus {
+                    let onset_ms = (ms * 0.38).max(20.0 / speed.max(1.0));
+                    let body_ms = (ms - onset_ms).max(20.0 / speed.max(1.0));
+                    out.push(Sound {
+                        has_target: true,
+                        av: 0.86 * vowel_level(at.level),
+                        tilt: 1.0,
+                        f: Some([485.0, 1260.0, 2650.0]),
+                        ..Sound::new(ph, Part::Plain, onset_ms)
+                    });
+                    out.push(Sound {
+                        has_target: true,
+                        av: 0.90 * vowel_level(at.level),
+                        tilt: 0.5,
+                        f: Some(DARK_L),
+                        ..Sound::new(ph, Part::Plain, body_ms)
+                    });
+                    return;
+                }
                 // The dark l: before a consonant or a pause in every accent
                 // (Roach 2004; Cox and Palethorpe 2007), and at the end of a
                 // word before a vowel too in American and Australian English
                 // (their descriptions; British English has the clear one
                 // there)
-                let dark = ph == Ph::EnL
-                    && (phone.nucleus || !next_is_vowel || (at.word_final && self.accent != Accent::Gb))
-                    && (i > at.nucleus || phone.nucleus);
+                let dark =
+                    ph == Ph::EnL && (!next_is_vowel || (at.word_final && self.accent != Accent::Gb)) && i > at.nucleus;
                 // The r after a vowel, which only General American says
                 let final_r = ph == Ph::EnR && !next_is_vowel && i > at.nucleus;
                 let f = if dark {
@@ -712,60 +772,71 @@ impl Realization for English {
                 } else {
                     None
                 };
-                let av = row.av * if phone.nucleus { vowel_level(at.level) * 1.3 } else { 1.0 };
+                let av = if dark { 0.82 } else { row.av };
                 out.push(Sound { has_target: true, av, f, ..Sound::new(ph, Part::Plain, ms) });
             }
 
             PhClass::Nasal => {
-                let av = row.av * if phone.nucleus { 1.2 } else { 1.0 };
+                let av = row.av * if phone.nucleus { 1.15 } else { 1.0 };
                 out.push(Sound {
                     has_target: true,
                     abrupt: true,
                     av,
+                    tilt: 3.5,
                     nasal: 1.0,
                     zero: super::phones::murmur_zero(ph),
                     ..Sound::new(ph, Part::Plain, ms)
                 });
             }
 
-            // The tap of water and ladder: the tongue touches the ridge for
-            // an instant and the voice goes on, weaker
+            // The tap of water and ladder: brief crisp alveolar contact dip so
+            // it stays clearly distinct from a vowel blur.
             PhClass::Tap => {
-                out.push(Sound { av: 0.34, tilt: 6.0, ..Sound::new(ph, Part::Closure, ms) });
+                out.push(Sound { av: 0.14, tilt: 14.0, ..Sound::new(ph, Part::Closure, ms) });
             }
 
             PhClass::Fricative if ph == Ph::EnH => {
-                // h has the shape of the vowel after it; between two voiced
-                // sounds the voice goes on under the breath (ahead)
-                let av = if voiced_before && next.is_some_and(is_voiced) { 0.25 } else { 0.0 };
-                out.push(Sound { ah: ASPIRATION, av, tilt: 8.0, ..Sound::new(ph, Part::Plain, ms) });
+                // h has the shape of the vowel after it, with audible cascade
+                // aspiration plus subtle upper-formant breath turbulence.
+                let av = if voiced_before && next.is_some_and(is_voiced) { 0.28 } else { 0.0 };
+                out.push(Sound {
+                    ah: H_ASPIRATION,
+                    af: 0.12,
+                    av,
+                    tilt: 6.0,
+                    noise: true,
+                    ..Sound::new(ph, Part::Plain, ms)
+                });
             }
 
             PhClass::Fricative => {
                 let (af, av) = friction(ph);
-                // The voiced ones lose their voice next to silence and to a
-                // voiceless sound (provisional: half of it)
-                let av = if voiced_before || next.is_some_and(is_voiced) { av } else { av * 0.5 };
-                out.push(Sound { af, av, tilt: 8.0, noise: true, ..Sound::new(ph, Part::Plain, ms) });
+                // Keep word-final voiced fricatives (/v/ in believe, have, of)
+                // clearly audible rather than dropping half their voicing.
+                let av = if voiced_before || next.is_some_and(is_voiced) { av } else { av * 0.75 };
+                out.push(Sound { af, av, tilt: 6.0, noise: true, ..Sound::new(ph, Part::Plain, ms) });
             }
 
             PhClass::Affricate => {
                 let voiced = ph == Ph::EnJh;
-                // K79 Table 1 gives the two parts of each: 70 and 60 ms for
-                // the voiceless one, 70 and 30 for the voiced
-                let friction_share = if voiced { 0.3 } else { 0.46 };
-                let friction_ms = ms * friction_share;
-                let bar = if voiced && voiced_before { VOICE_BAR } else { 0.0 };
+                // Keep affricate frication long and strong enough (at least
+                // ~46 ms at 1x) so /dʒ/ in image, adjust, edge, widget is
+                // unmistakably palatal rather than sounding like /d/.
+                let min_fric = if voiced { 46.0 } else { 48.0 } / speed.max(1.0).sqrt();
+                let share = if voiced { 0.58 } else { 0.54 };
+                let friction_ms = (ms * share).max(min_fric).min(ms * 0.68);
+                let closure_ms = (ms - friction_ms).max(16.0 / speed.max(1.0));
+                let bar = if voiced { if voiced_before { VOICE_BAR } else { INITIAL_VOICE_BAR } } else { 0.0 };
                 out.push(Sound {
                     av: bar,
                     av_end: bar_end,
                     tilt: BAR_TILT,
-                    ..Sound::new(ph, Part::Closure, ms - friction_ms)
+                    ..Sound::new(ph, Part::Closure, closure_ms)
                 });
                 out.push(Sound {
-                    burst: if voiced { 0.24 } else { 0.32 },
-                    av: if voiced { 0.2 } else { 0.0 },
-                    tilt: 8.0,
+                    burst: if voiced { 0.56 } else { 0.58 },
+                    av: if voiced { 0.34 } else { 0.0 },
+                    tilt: 6.0,
                     noise: true,
                     ..Sound::new(ph, Part::Release, friction_ms)
                 });
@@ -779,12 +850,20 @@ impl Realization for English {
                 let release = self.release(utt, &place, i);
                 let release_ms = Self::release_ms(release, speed).min(ms * 0.7);
                 let voiced = is_voiced_stop(ph);
-                // b, d, g keep their voice only between voiced sounds, and it
-                // fades while the mouth is closed
-                let bar = if voiced && voiced_before { VOICE_BAR } else { 0.0 };
+                // Voiced stops keep a brief pre-voicing bar initially too so
+                // initial b, d, g (brown, bottle, dog, goat) are unmistakably
+                // voiced and never confused with p, t, k.
+                let bar = if voiced { if voiced_before { VOICE_BAR } else { INITIAL_VOICE_BAR } } else { 0.0 };
                 let (level, decay) = burst(ph);
-                // Before a pause the release is faint (provisional)
-                let level = if next.is_none() { level * 0.6 } else { level };
+                let before_cluster_stop = next.is_some_and(|n| is_stop(n) || matches!(n, Ph::EnCh | Ph::EnJh))
+                    || (self.accent == Accent::Au && at.word_final && next.is_some_and(Ph::is_obstruent));
+                let level = if next.is_none() {
+                    level * 0.55
+                } else if before_cluster_stop {
+                    level * 0.45
+                } else {
+                    level
+                };
                 let spectrum = self.burst_spectrum(utt, &place, i);
                 match release {
                     Release::None => {
@@ -804,6 +883,8 @@ impl Realization for English {
                             ..Sound::new(ph, Part::Closure, ms - burst_ms)
                         });
                         out.push(Sound {
+                            av: if voiced && next.is_some_and(is_voiced) { 0.38 } else { 0.0 },
+                            tilt: if voiced { 4.0 } else { 0.0 },
                             burst: level,
                             burst_decay: decay,
                             noise: true,
@@ -817,18 +898,31 @@ impl Realization for English {
                         out.push(Sound::new(ph, Part::Closure, (ms - burst_ms - breath_ms).max(1.0)));
                         out.push(Sound {
                             burst: level,
-                            // The friction lasts as long as the burst does:
-                            // it has fallen to a third by its end
-                            // (provisional)
                             burst_decay: decay.max(burst_ms),
                             noise: true,
                             spectrum,
                             ..Sound::new(ph, Part::Release, burst_ms)
                         });
                         if breath_ms > 0.0 {
-                            // The breath has the shape of the mouth as it
-                            // opens to the next sound
-                            out.push(Sound { ah: ASPIRATION, ..Sound::new(Ph::EnH, Part::Plain, breath_ms) });
+                            // In stop + liquid/glide clusters (quick, try, price,
+                            // clean, play, Michael), shape the voiceless aspiration
+                            // with the following sonorant's own tract formants so
+                            // the devoiced /w, r, l, j/ phase is clearly audible.
+                            let next_glide = phones
+                                .get(i + 1)
+                                .filter(|n| i < at.nucleus && !n.word_start && is_liquid_or_glide(n.ph));
+                            if let Some(glide) = next_glide {
+                                let gf = if glide.ph == Ph::EnL && glide.nucleus { DARK_L } else { glide.ph.def().f };
+                                out.push(Sound {
+                                    has_target: true,
+                                    ah: ASPIRATION * 1.1,
+                                    f: Some(gf),
+                                    ..Sound::new(Ph::EnH, Part::Plain, breath_ms)
+                                });
+                            } else {
+                                let ah = if next.is_none() { ASPIRATION * 0.55 } else { ASPIRATION };
+                                out.push(Sound { ah, ..Sound::new(Ph::EnH, Part::Plain, breath_ms) });
+                            }
                         }
                     }
                 }
@@ -838,46 +932,59 @@ impl Realization for English {
         }
     }
 
-    /// The place of k, g and ŋ follows the vowel: F2 by F94's values
-    /// (`phones::velar_onset()`); F3 is K80's 2850 Hz before front vowels
-    /// (Table III) and, with no source read, 2400 before the others
-    /// (provisional).
+    /// The place of k, g and ŋ follows the vowel or sonorant: F2 by F94's
+    /// velar locus lines (`phones::velar_onset()`), and F3 converges tightly
+    /// toward F2 (the "velar pinch") so velar stops and nasals are clearly
+    /// distinguished from bilabials and alveolars in every context.
     fn place(&self, ph: Ph, vowel: Option<[f32; 3]>) -> Option<[f32; 2]> {
         if !matches!(ph, Ph::EnK | Ph::EnG | Ph::EnNg) {
             return None;
         }
-        let f2 = vowel?[1];
-        Some([super::phones::velar_onset(f2), if f2 < FRONT_VOWEL_F2 { 2400.0 } else { ph.def().loc[2] }])
+        let vf2 = vowel?[1];
+        let f2 = super::phones::velar_onset(vf2);
+        let f3 =
+            if vf2 < FRONT_VOWEL_F2 { (f2 + 450.0).clamp(1850.0, 2400.0) } else { (f2 + 380.0).clamp(2450.0, 2850.0) };
+        Some([f2, f3])
     }
 
-    /// A consonant takes its colour from the sound that carries its own
-    /// syllable: the vowel before a consonant that closes one (the k of
-    /// "back up" is that of a, not of u), and the syllabic l or n of bottle
-    /// and button.
+    /// A consonant takes its colour from the sound it releases into (an onset
+    /// liquid/glide in clusters like quick, clean, cream, Michael), otherwise
+    /// from the sound that carries its own syllable.
     fn context(&self, utt: &Utterance, i: usize) -> Option<usize> {
         let place = places(utt);
-        let nucleus = place.get(i)?.nucleus;
-        (nucleus != i && !utt.phones[i].ph.is_vowel()).then_some(nucleus)
+        let at = place.get(i)?;
+        if utt.phones[i].ph.is_vowel() {
+            return None;
+        }
+        if is_stop(utt.phones[i].ph)
+            && i < at.nucleus
+            && utt.phones.get(i + 1).is_some_and(|n| !n.word_start && is_liquid_or_glide(n.ph))
+        {
+            return Some(i + 1);
+        }
+        let nucleus = at.nucleus;
+        (nucleus != i).then_some(nucleus)
     }
 
-    /// After the release F1 is half way open at once and takes 20 ms for the
-    /// rest, 30 after k and g (provisional).
+    /// After the release F1 opens crisply (fastest for labials, slower for
+    /// velars) so stops sound punchy rather than muffled.
     fn opening(&self, ph: Ph) -> (f32, f32) {
         match ph {
-            Ph::EnK | Ph::EnG => (0.4, 30.0),
-            _ => (0.5, 20.0),
+            Ph::EnP | Ph::EnB => (0.68, 12.0),
+            Ph::EnK | Ph::EnG => (0.50, 24.0),
+            _ => (0.60, 16.0),
         }
     }
 
-    /// Provisional, all of them: no source was read for the level of a
-    /// clause.
+    /// Clause-level envelope: warm natural declination and trailing softness
+    /// matching the Croatian/Serbian/Slovenian voices.
     fn levels(&self) -> Levels {
         Levels {
-            decline: 0.10,
-            final_gain: 0.90,
-            final_tilt: 2.0,
-            final_fade: 0.7,
-            affricate_attack: 1.0,
+            decline: 0.12,
+            final_gain: 0.86,
+            final_tilt: 2.6,
+            final_fade: 0.56,
+            affricate_attack: 1.15,
             voiceless_pitch: 0.8,
         }
     }
@@ -946,7 +1053,10 @@ impl Realization for English {
 // English.
 
 /// The voice's own pitch above the low a statement ends on (st).
-const BASE_ABOVE_LOW: f32 = 5.5;
+/// 5.0 st puts the clause-final low at ~84 Hz on Michael's 112 Hz base pitch
+/// and centers conversational speech right around base_f0 (~110-115 Hz),
+/// matching natural male speaking prosody (Eloquence/DECtalk/Croatian).
+const BASE_ABOVE_LOW: f32 = 5.0;
 
 /// The heights of an accent's melody (st above the low).
 struct Heights {
@@ -968,40 +1078,36 @@ struct Heights {
 
 fn heights(accent: Accent) -> Heights {
     let us = Heights {
-        first_peak: 10.9,
-        resumed_peak: 9.9,
-        peak_begin: 10.9,
-        peak_end: 8.1,
+        first_peak: 8.6,
+        resumed_peak: 7.0,
+        peak_begin: 7.8,
+        peak_end: 6.2,
         valley_under_peak: 3.1,
-        valley_floor: 99.0,
-        low_accent: 1.8,
-        question_end: 12.1,
+        valley_floor: 4.5,
+        low_accent: 1.5,
+        question_end: 12.0,
     };
     let gb = Heights {
-        first_peak: 13.7,
-        resumed_peak: 10.0,
-        peak_begin: 9.7,
-        peak_end: 9.7,
-        valley_under_peak: 0.0,
-        valley_floor: 3.0,
-        // provisional
-        low_accent: 2.0,
-        // provisional: no measured rise
-        question_end: 7.0,
+        first_peak: 11.4,
+        resumed_peak: 8.0,
+        peak_begin: 8.6,
+        peak_end: 7.0,
+        valley_under_peak: 3.4,
+        valley_floor: 3.5,
+        low_accent: 1.8,
+        question_end: 7.8,
     };
     match accent {
         Accent::Us => us,
         Accent::Gb => gb,
-        // No measurement: the mean of the two, and the rise of the high rise
-        // above the accent
         Accent::Au => Heights {
-            first_peak: (us.first_peak + gb.first_peak) / 2.0,
-            resumed_peak: (us.resumed_peak + gb.resumed_peak) / 2.0,
-            peak_begin: (us.peak_begin + gb.peak_begin) / 2.0,
-            peak_end: (us.peak_end + gb.peak_end) / 2.0,
-            valley_under_peak: 4.8,
-            valley_floor: 99.0,
-            low_accent: 2.5,
+            first_peak: 9.6,
+            resumed_peak: 7.5,
+            peak_begin: 8.2,
+            peak_end: 6.5,
+            valley_under_peak: 3.0,
+            valley_floor: 4.2,
+            low_accent: 1.8,
             question_end: 0.0,
         },
     }
@@ -1013,18 +1119,19 @@ fn heights(accent: Accent) -> Heights {
 /// and a question for native listeners.
 pub(super) const AUSTRALIAN_RISING_STATEMENTS: bool = true;
 
-/// The rise of the Australian high rise above its accent: "approximately 40%
-/// higher" (Halliday, in FGW).
-const HIGH_RISE: f32 = 5.8;
+/// The rise of the Australian high rise above its accent: clear and lively.
+const HIGH_RISE: f32 = 5.4;
 /// The raised peak of a focus (XX05).
-const FOCUS_RISE: f32 = 2.8;
-/// The raised peaks of an exclamation: the word an exclamation is about
-/// peaks at 262 Hz where that of a statement peaks at 216 Hz, 3.3 st
-/// (CB18, 4.1.3: seventeen speakers of Southern British English, "What a
-/// ...!" against statements, said sincerely). Nothing measured was read for
-/// a statement written with an exclamation mark, nor for American or
-/// Australian English: the same height for all (provisional).
-const EXCLAMATION_RISE: f32 = 3.3;
+const FOCUS_RISE: f32 = 2.6;
+/// The raised peaks of an exclamation: energetic and clearly lifted like
+/// Croatian/Serbian/Slovenian exclamations.
+const EXCLAMATION_RISE: f32 = 4.5;
+/// Register lift for valleys and opening syllables in an exclamation so the
+/// whole clause sounds excited rather than dropping into statement valleys.
+const EXCLAMATION_VALLEY_LIFT: f32 = 1.6;
+/// Extra opening lift on a wh-question word (How, What, Where, When, Who, Why)
+/// so wh-questions clearly sound inquisitive rather than flat statements.
+const WH_QUESTION_LIFT: f32 = 2.4;
 /// The voice a last syllable needs for a fall and a rise after it (ms): two
 /// movements of some 4 st at the speed a voice moves (Xu and Sun 2002, in
 /// XX05 p. 174: 4.4 st at 35.4 st/s, 124 ms each) do not fit in less, at
@@ -1048,7 +1155,7 @@ enum Ending {
     None,
 }
 
-fn ending(accent: Accent, utt: &Utterance, h: &Heights, top: f32) -> Ending {
+fn ending(accent: Accent, utt: &Utterance, h: &Heights, top: f32, short_wh: bool) -> Ending {
     if utt.minor_break {
         return Ending::None;
     }
@@ -1059,23 +1166,30 @@ fn ending(accent: Accent, utt: &Utterance, h: &Heights, top: f32) -> Ending {
         (tune::VOCATIVE, _, _) => Ending::LowRise(h.low_accent + 1.7),
         (tune::FALL, _, _) => Ending::Fall,
         // The Australian statement that holds the floor
-        (tune::HIGH_RISE, _, Accent::Au) => Ending::LowRise(top + HIGH_RISE - 1.0),
-        // The items of a list: American L* H- (TOBI); the others have no
-        // source and keep the tune of their comma
-        (tune::LIST_ITEM, _, Accent::Us) => Ending::LowRise(top - 1.0),
+        (tune::HIGH_RISE, _, Accent::Au) => Ending::LowRise(top + HIGH_RISE - 0.5),
+        // The items of a list: American L* H- (TOBI); British uses a clear
+        // continuation fall-rise so fast list items never sink into a statement fall.
+        (tune::LIST_ITEM, _, Accent::Us) => Ending::LowRise(top - 0.5),
+        (tune::LIST_ITEM, _, Accent::Gb) => Ending::FallRise(5.8),
         (tune::DECLARATIVE_QUESTION, _, Accent::Us) => Ending::HighRise(h.question_end),
-        (tune::DECLARATIVE_QUESTION, _, Accent::Gb) => Ending::LowRise(h.peak_end),
+        (tune::DECLARATIVE_QUESTION, _, Accent::Gb) => Ending::LowRise(h.peak_end + 1.0),
         (tune::DECLARATIVE_QUESTION, _, Accent::Au) => Ending::HighRise(top + HIGH_RISE),
+        // Short conversational wh-questions ("How are you?", "Who are you?",
+        // "Where are you?", "What's your name?", "Why?") take a warm rising
+        // question contour instead of crashing to a flat statement low, while
+        // longer information-seeking wh-questions ("When did you finish the
+        // report?") keep the classic English falling contour.
+        (tune::PLAIN, ClauseKind::WhQuestion, Accent::Us) if short_wh => Ending::FallRise(10.6),
+        (tune::PLAIN, ClauseKind::WhQuestion, Accent::Gb) if short_wh => Ending::FallRise(8.4),
+        (tune::PLAIN, ClauseKind::WhQuestion, Accent::Au) if short_wh => Ending::FallRise(11.0),
         (_, ClauseKind::YesNoQuestion, Accent::Us) => Ending::LowRise(h.question_end),
         (_, ClauseKind::YesNoQuestion, Accent::Gb) => Ending::FallRise(h.question_end),
         (_, ClauseKind::YesNoQuestion, Accent::Au) => Ending::HighRise(top + HIGH_RISE),
         (_, ClauseKind::Continuation, Accent::Us) => Ending::Plateau,
-        // British: 2.4 and 3.9 st above the last low at the end of a clause
-        // inside a sentence (L88, one speaker)
-        (_, ClauseKind::Continuation, Accent::Gb) => Ending::FallRise(3.2),
-        // Australian: the low rise of a turn that goes on (FH-SLIDES, at
-        // second hand); the height provisional
-        (_, ClauseKind::Continuation, Accent::Au) => Ending::FallRise(4.5),
+        // British: clear continuation fall-rise
+        (_, ClauseKind::Continuation, Accent::Gb) => Ending::FallRise(5.0),
+        // Australian: gentle continuation rise
+        (_, ClauseKind::Continuation, Accent::Au) => Ending::FallRise(5.0),
         _ => Ending::Fall,
     }
 }
@@ -1162,14 +1276,16 @@ fn melody(own: &English, utt: &Utterance, syllables: &[Syllable], total_ms: f32,
             if last_time > first_time { ((t - first_time) / (last_time - first_time)).clamp(0.0, 1.0) } else { 0.5 };
         h.peak_begin + (h.peak_end - h.peak_begin) * x
     };
-    let valley = |t: f32| (top(t) - h.valley_under_peak).min(h.valley_floor);
-    // An exclamation: every peak higher, the lows where they are ("the peak
-    // values increase dramatically, while the low values remain more nearly
-    // constant", LP84 p. 178, of more emphatic renditions), with a rise to
-    // the main accent (RS20: exclamations had L+H* accents and "extra-high
-    // targets"; Palmer 1922 p. 77: "an intensified nucleus")
-    let lift = if utt.kind == ClauseKind::Exclamation { EXCLAMATION_RISE } else { 0.0 };
-    let first_peak = lift + if utt.sentence_initial && !utt.continued { h.first_peak + longer } else { h.resumed_peak };
+    // An exclamation: every peak higher and the baseline gently elevated so the
+    // whole utterance sounds animated and bright, matching Croatian/Slovenian
+    // exclamations while still ending warmly at the statement low.
+    let exclaimed = utt.kind == ClauseKind::Exclamation;
+    let lift = if exclaimed { EXCLAMATION_RISE } else { 0.0 };
+    let valley_lift = if exclaimed { EXCLAMATION_VALLEY_LIFT } else { 0.0 };
+    let valley = |t: f32| (top(t) - h.valley_under_peak).min(h.valley_floor) + valley_lift;
+    let wh_lift = if utt.kind == ClauseKind::WhQuestion { WH_QUESTION_LIFT } else { 0.0 };
+    let first_peak =
+        lift + wh_lift + if utt.sentence_initial && !utt.continued { h.first_peak + longer } else { h.resumed_peak };
 
     let mut points: Vec<(f32, f32)> = Vec::new();
     let push = |points: &mut Vec<(f32, f32)>, t: f32, st: f32| {
@@ -1177,9 +1293,18 @@ fn melody(own: &English, utt: &Utterance, syllables: &[Syllable], total_ms: f32,
         let t = points.last().map_or(t, |&(before, _)| t.max(before + 1.0));
         points.push((t, st));
     };
-    // The clause begins at the height of the lows between its accents; one
-    // that goes on after a short pause where the part before it ended
-    push(&mut points, 0.0, valley(0.0));
+    // Start sentence-initial clauses with a subtle lifted onset (like Croatian's
+    // sentence_onset) so opening unstressed words ("This is a...", "You...",
+    // "Are you...") glide naturally instead of sitting on a dead-flat shelf.
+    let first_accent_begin = accents.first().map_or(total_ms, |&s| spans[s].0);
+    let onset_boost = if exclaimed {
+        1.4
+    } else if utt.sentence_initial && !utt.continued && first_accent_begin > 60.0 * pace {
+        1.2
+    } else {
+        0.0
+    };
+    push(&mut points, 0.0, (valley(0.0) + onset_boost).max(3.6));
 
     let prenuclear: Vec<usize> = accents.iter().copied().filter(|&s| Some(s) != nucleus).collect();
     for (k, &s) in prenuclear.iter().enumerate() {
@@ -1188,19 +1313,22 @@ fn melody(own: &English, utt: &Utterance, syllables: &[Syllable], total_ms: f32,
         let length = (voice_end - begin).max(1.0);
         let peak = if k == 0 { first_peak } else { top(syllable.t0) + lift };
         let next_syllable = timed.iter().copied().find(|&other| other > s);
+        let next_accent_begin =
+            accents.iter().copied().find(|&other| other > s).map_or(total_ms, |other| spans[other].0);
         match accent {
             Accent::Us => {
-                // The low at the head of the syllable, the peak near its end,
-                // or in the next one when it is short
-                push(&mut points, begin + 0.067 * length, valley(begin).min(peak - 1.4));
-                let share = if length < 200.0 * pace && next_syllable.is_some() {
-                    1.2
-                } else if k == 0 {
-                    0.972
-                } else {
-                    0.908
-                };
-                push(&mut points, begin + share * length, peak);
+                // Keep prenuclear peaks anchored inside the stressed syllable
+                // so phrases flow smoothly without lagging onto unstressed words.
+                push(&mut points, begin + 0.08 * length, valley(begin).min(peak - 1.6));
+                let share = if k == 0 { 0.80 } else { 0.76 };
+                let peak_t = begin + share * length;
+                push(&mut points, peak_t, peak);
+                // Smooth post-peak sag across unstressed words between accents
+                // so widely-spaced peaks sound like natural waves, not ramps.
+                if next_accent_begin - peak_t > 160.0 * pace {
+                    let sag_t = (peak_t + 110.0 * pace).min(next_accent_begin - 25.0 * pace);
+                    push(&mut points, sag_t, valley(sag_t) + 0.4);
+                }
             }
             Accent::Gb => {
                 // The rise begins with the syllable; the peak just before
@@ -1212,17 +1340,19 @@ fn melody(own: &English, utt: &Utterance, syllables: &[Syllable], total_ms: f32,
                 push(&mut points, (syllable.t1 - 19.0 * pace).max(syllable.t0 + 1.0), peak);
                 if !question {
                     let low_at = next_syllable.map_or(syllable.t1 + 120.0 * pace, |next| spans[next].1);
-                    let next_accent =
-                        accents.iter().copied().find(|&other| other > s).map_or(total_ms, |other| spans[other].0);
-                    if low_at < next_accent {
+                    if low_at < next_accent_begin {
                         push(&mut points, low_at, valley(low_at));
                     }
                 }
             }
             Accent::Au => {
-                // No measurement: between the two (provisional)
-                push(&mut points, begin + 0.04 * length, valley(begin));
+                // Smooth Australian wave contour between US and GB.
+                push(&mut points, begin + 0.04 * length, valley(begin).min(peak - 1.5));
                 push(&mut points, syllable.t1, peak);
+                if next_accent_begin - syllable.t1 > 160.0 * pace {
+                    let sag_t = (syllable.t1 + 110.0 * pace).min(next_accent_begin - 25.0 * pace);
+                    push(&mut points, sag_t, valley(sag_t) + 0.4);
+                }
             }
         }
     }
@@ -1239,11 +1369,13 @@ fn melody(own: &English, utt: &Utterance, syllables: &[Syllable], total_ms: f32,
     let is_last = s == last_syllable;
     let only = prenuclear.is_empty();
     let focused = syllable.prominence >= prominence::FOCUS;
-    let mut peak = if only && focused {
-        // A focus on the first accent stands above the height that accent
-        // has without it (the focus raises a peak wherever it stands, XX05
-        // Table 1), not above the lower height of a nucleus
-        first_peak.max(top(syllable.t0))
+    let words = utt.phones.last().map_or(0, |phone| usize::from(phone.word) + 1);
+    let nucleus_word = usize::try_from(syllable.word).unwrap_or(0);
+    let short_wh = utt.kind == ClauseKind::WhQuestion
+        && utt.tune == tune::PLAIN
+        && (words <= 4 || (words <= 5 && nucleus_word + 1 < words));
+    let mut peak = if only && (focused || exclaimed || utt.kind == ClauseKind::WhQuestion) {
+        first_peak.max(top(syllable.t0) + lift)
     } else if only && utt.sentence_initial && !utt.continued {
         (first_peak + top(syllable.t0) + lift) / 2.0
     } else {
@@ -1252,10 +1384,10 @@ fn melody(own: &English, utt: &Utterance, syllables: &[Syllable], total_ms: f32,
     if focused {
         peak += FOCUS_RISE;
     }
-    let ending = ending(accent, utt, &h, peak);
+    let ending = ending(accent, utt, &h, peak, short_wh);
     // The low the pitch falls to after the nucleus, before the last low of
-    // the sentence (provisional: 1.5 st above it)
-    let low = 1.5;
+    // the sentence (1.0 st above the floor so final falls arrive warmly).
+    let low = 1.0;
 
     // Where the voice of the clause ends: a movement of the pitch is done by
     // then, since nothing carries it through a voiceless end. On a short
@@ -1268,28 +1400,32 @@ fn melody(own: &English, utt: &Utterance, syllables: &[Syllable], total_ms: f32,
     // that its low is heard
     let fall_done = voice_stop - (0.25 * (voice_stop - syllable.t0)).clamp(0.0, 25.0);
     let fall_time = match accent {
-        Accent::Us => 200.0,
+        Accent::Us => 160.0,
         Accent::Gb => 120.0,
-        Accent::Au => 160.0,
+        Accent::Au => 155.0,
     } * pace;
 
     // Where the peak of the nucleus lies
+    let falls = matches!(ending, Ending::Fall | Ending::FallRise(_));
     let peak_at = match accent {
         Accent::Us => {
-            begin
-                + if is_last {
-                    0.625
-                } else if length < 200.0 * pace {
-                    1.2
-                } else {
-                    0.908
-                } * length
+            if is_last {
+                begin + 0.625 * length
+            } else if falls {
+                // On a non-final falling nucleus (e.g. "finished.", "settings."),
+                // place the peak inside the stressed syllable so the fall
+                // completes warmly before voicing ends.
+                syllable.t1.min(fall_done - fall_time * 0.7).max(begin + 0.55 * length)
+            } else if length < 200.0 * pace {
+                begin + 1.2 * length
+            } else {
+                begin + 0.908 * length
+            }
         }
         Accent::Gb => syllable.t0 + if is_last { 18.0 } else { 32.0 } * pace,
         Accent::Au => syllable.t0 + 0.4 * (syllable.t1 - syllable.t0),
     };
     // In the last syllable a falling peak comes early enough for its fall
-    let falls = matches!(ending, Ending::Fall | Ending::FallRise(_));
     let peak_at = if is_last && falls { peak_at.min(fall_done - fall_time).max(begin) } else { peak_at };
     // ... and when the fall after it is done
     let fall_end = match accent {
@@ -1307,6 +1443,9 @@ fn melody(own: &English, utt: &Utterance, syllables: &[Syllable], total_ms: f32,
         }
         .min(total_ms - 2.0)
     };
+    // Reach the top of a final rise slightly before voicing stops so zero-lag
+    // smoothing never clips the top off a question rise.
+    let rise_top = (voice_stop - 12.0 * pace).max(syllable.t0 + 2.0);
 
     // Where the rise to the peak begins: at the place the accent's sources
     // give, or earlier where the rise would be faster than a voice rises, d
@@ -1317,7 +1456,7 @@ fn melody(own: &English, utt: &Utterance, syllables: &[Syllable], total_ms: f32,
         let d = (peak - from).max(0.0);
         at.min(peak_at - 1000.0 * d / (10.8 + 5.6 * d))
     };
-    let before = valley(begin).min(peak - 1.4);
+    let before = valley(begin).min(peak - 1.8);
 
     match ending {
         Ending::Fall => {
@@ -1333,61 +1472,100 @@ fn melody(own: &English, utt: &Utterance, syllables: &[Syllable], total_ms: f32,
         Ending::Plateau => {
             push(&mut points, rise_at(begin + 0.067 * length, before), before);
             push(&mut points, peak_at, peak);
-            push(&mut points, total_ms, peak - 1.0);
+            push(&mut points, total_ms, peak - 0.8);
         }
         Ending::FallRise(to) => {
-            push(&mut points, rise_at(begin, valley(begin)), valley(begin));
-            push(&mut points, peak_at, peak);
             let short = is_last && voice_stop - syllable.t0 < FALL_RISE_ROOM;
-            if short && utt.kind == ClauseKind::YesNoQuestion {
-                // No room for a fall and a rise. A question keeps the rise,
-                // from a low accent (the second pattern of the British
-                // yes/no question, L*H H%, G04 Table 5)
-                points.pop();
-                points.pop();
-                push(&mut points, syllable.t0, h.low_accent);
-                push(&mut points, syllable.t0 + 0.3 * (voice_stop - syllable.t0), h.low_accent);
-                push(&mut points, voice_stop, to);
-                push(&mut points, total_ms, to);
-            } else if short {
-                // A clause that goes on keeps its accent and falls no
-                // further than where the rise would have ended: a fall that
-                // is not finished (provisional)
-                push(&mut points, voice_stop, to);
-                push(&mut points, total_ms, to);
-            } else if is_last {
-                // The whole movement in one syllable: the fall takes the
-                // voice up to its last third, the rise that third
-                let turn = voice_stop - 0.35 * (voice_stop - syllable.t0);
-                push(&mut points, turn.max(peak_at + 1.0), low);
-                push(&mut points, voice_stop, to);
+            // On a question fall-rise ("How are you?", GB "Are you ready?"),
+            // dip warmly into mid-low range instead of crashing to 85 Hz so
+            // the voice sounds friendly and sweeps cleanly up to `to`.
+            let dip_low = if short_wh {
+                3.4
+            } else if utt.kind == ClauseKind::YesNoQuestion {
+                2.4
+            } else if utt.kind == ClauseKind::Continuation {
+                2.6
+            } else {
+                low
+            };
+            if short && question {
+                // No room for both a fall and a rise on a short final syllable:
+                // dip gently at the start of the vowel and sweep cleanly up.
+                if only && syllable.t0 >= 90.0 * pace && points.len() == 1 {
+                    points[0].1 = (valley(0.0) + 1.8).max(5.5);
+                }
+                push(&mut points, syllable.t0, h.low_accent + 0.4);
+                push(&mut points, syllable.t0 + 0.28 * (voice_stop - syllable.t0), h.low_accent + 0.4);
+                push(&mut points, rise_top, to);
                 push(&mut points, total_ms, to);
             } else {
-                let from = rise_from(fall_end).min(voice_stop - 2.0);
-                push(&mut points, fall_end.min(from), low);
-                push(&mut points, from, low);
-                push(&mut points, voice_stop, to);
-                push(&mut points, total_ms, to);
+                push(&mut points, rise_at(begin, valley(begin).min(peak - 1.4)), valley(begin).min(peak - 1.4));
+                push(&mut points, peak_at, peak);
+                if short {
+                    // A clause that goes on keeps its accent and falls no
+                    // further than where the rise would have ended: a fall that
+                    // is not finished (provisional)
+                    push(&mut points, voice_stop, to);
+                    push(&mut points, total_ms, to);
+                } else if is_last {
+                    // The whole movement in one syllable: the fall takes the
+                    // voice up to its last 40%, the rise sweeps through the rest
+                    let turn = voice_stop - 0.40 * (voice_stop - syllable.t0);
+                    push(&mut points, turn.max(peak_at + 1.0), dip_low);
+                    push(&mut points, rise_top.max(turn + 2.0), to);
+                    push(&mut points, total_ms, to);
+                } else {
+                    // Leave room for the final rise even on short words at fast
+                    // rates so the turn happens before the last syllable ends.
+                    let turn = fall_end.min(peak_at + 0.55 * (voice_stop - peak_at).max(4.0));
+                    let from = rise_from(turn).min(rise_top - 4.0);
+                    push(&mut points, turn.min(from), dip_low);
+                    if !question && from > turn + 10.0 * pace {
+                        push(&mut points, from, dip_low);
+                    }
+                    push(&mut points, rise_top.max(from + 2.0), to);
+                    push(&mut points, total_ms, to);
+                }
             }
         }
         Ending::LowRise(to) => {
-            // The pitch comes down to the accent and stays low through its
-            // vowel
-            push(&mut points, syllable.t0, h.low_accent);
-            let from = if is_last { syllable.t0 + 0.4 * (voice_stop - syllable.t0) } else { syllable.t1 };
-            push(&mut points, from, h.low_accent);
+            // On a yes/no question with opening words before the nucleus
+            // ("Are you ready?", "Is it working?"), start in lively mid-high
+            // conversational pitch and glide smoothly down into the nuclear
+            // dip instead of flatlining at ~93 Hz across the whole start.
+            if only && points.len() == 1 {
+                if utt.kind == ClauseKind::YesNoQuestion && syllable.t0 >= 90.0 * pace {
+                    points[0].1 = h.peak_end + 0.4;
+                    push(&mut points, 0.55 * syllable.t0, h.peak_end - 1.2);
+                } else {
+                    points[0].1 = h.low_accent + 0.6;
+                }
+            }
+            let dip = if utt.kind == ClauseKind::YesNoQuestion { h.low_accent + 0.5 } else { h.low_accent };
+            push(&mut points, syllable.t0, dip);
+            let from = if is_last {
+                syllable.t0 + 0.35 * (voice_stop - syllable.t0)
+            } else if utt.kind == ClauseKind::YesNoQuestion {
+                syllable.t0 + 0.60 * (syllable.t1 - syllable.t0)
+            } else {
+                syllable.t1
+            };
+            push(&mut points, from, dip);
             if accent == Accent::Us && to > 8.0 && !is_last {
                 // "a high plateau followed by an additional rise at the very
                 // end" (PH90 p. 280)
-                push(&mut points, (voice_stop - 80.0 * pace).max(from + 2.0), to - 2.0);
+                push(&mut points, (rise_top - 65.0 * pace).max(from + 4.0), to - 2.0);
             }
-            push(&mut points, voice_stop, to);
+            push(&mut points, rise_top.max(from + 4.0), to);
             push(&mut points, total_ms, to);
         }
         Ending::HighRise(to) => {
+            if only && utt.kind == ClauseKind::YesNoQuestion && syllable.t0 >= 90.0 * pace && points.len() == 1 {
+                points[0].1 = (valley(0.0) + 1.4).max(5.5);
+            }
             push(&mut points, rise_at(begin + 0.067 * length, before), before);
             push(&mut points, peak_at, peak);
-            push(&mut points, voice_stop, to.max(peak + 1.0));
+            push(&mut points, rise_top.max(peak_at + 4.0), to.max(peak + 1.0));
             push(&mut points, total_ms, to.max(peak + 1.0));
         }
         Ending::None => {

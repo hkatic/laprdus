@@ -135,8 +135,80 @@ pub(super) fn len() -> usize {
     TABLE.lines().count()
 }
 
+/// Curated corrections for lexicon entries where the source dictionaries carry
+/// a mis-stressing, a rare/regional variant as primary, or a broken form across
+/// accents (each verified against standard dictionaries / Wiktionary).
+/// Checked before the front-coded table; both `lookup()` and `entries()` apply
+/// these so validation tests check every override.
+const OVERRIDES: &[(&str, [u8; 3], &str)] = &[
+    // US CMUdict had 'afr@kA (ending in PALM instead of schwa)
+    ("africa", *b"VVS", "'afrIk@"),
+    // Common un-apostrophized contraction; GB/AU otherwise fell back to G2P "donnt"
+    ("dont", *b"VVV", "d'ont"),
+    // CMUdict had fy'ansy; standard English is /fiˈɒnseɪ/ ~ /fiˈɑːnseɪ/
+    ("fiancee", *b"VVS", "fy'Qns%e"),
+    // Days of the week: full -day /ˌdeɪ/ across all accents instead of -dy /di/
+    ("friday", *b"VVV", "fr'Yd%e"),
+    ("fridays", *b"VVV", "fr'Yd%ez"),
+    ("hifi", *b"VVV", "h'Yf%Y"),
+    // Britfone had primary stress on first syllable (l'ok%etId)
+    ("located", *b"VVS", "l%ok'etId"),
+    // Britfone had l'os; standard UK/AU (Los Angeles) is /lɒs/ ~ /lɔs/
+    ("los", *b"VVS", "U:l'Os|GA:l'Qs"),
+    // "Ms." expands to "Miz" in text.rs; without an entry G2P says /maɪz/
+    ("miz", *b"VVV", "m'Iz"),
+    ("monday", *b"VVV", "m'Vnd%e"),
+    ("mondays", *b"VVV", "m'Vnd%ez"),
+    // Britfone had pl'ed ("played"); standard UK/AU/US is TRAP /plæd/ ~ /plad/
+    ("plaid", *b"VVS", "pl'ad"),
+    // Common developer database name
+    ("postgres", *b"VVV", "p'ostgr%Es"),
+    // CMUdict had pr'QdVkts with full STRUT in the weak syllable
+    ("products", *b"VVS", "pr'Qd@kts"),
+    // Wiktionary AU entry gave r'Il ("rill"); General Australian is NEAR /ɹɪəl/
+    ("real", *b"VVS", "U:r'il|GA:r'7l"),
+    ("saturday", *b"VVV", "s'at@rd%e"),
+    ("saturdays", *b"VVV", "s'at@rd%ez"),
+    ("scifi", *b"VVV", "s'Yf%Y"),
+    ("sunday", *b"VVV", "s'Vnd%e"),
+    ("sundays", *b"VVV", "s'Vnd%ez"),
+    ("thursday", *b"VVV", "T'3rzd%e"),
+    ("thursdays", *b"VVV", "T'3rzd%ez"),
+    // CMUdict had t'uS ("toosh"); touché is /tuːˈʃeɪ/
+    ("touche", *b"VVS", "tuS'e"),
+    // Britfone had single-syllable tr'YN; two syllables /ˈtɹaɪ.ɪŋ/ is clearer
+    ("trying", *b"VVS", "tr'YIN"),
+    ("tuesday", *b"VVV", "U:t'uzd%e|GA:tj'uzd%e"),
+    ("tuesdays", *b"VVV", "U:t'uzd%ez|GA:tj'uzd%ez"),
+    // CMUdict had w'EbpIJ ("web-pidj"); compound web+page has FACE in second part
+    ("webpage", *b"VVS", "w'Ebp%eJ"),
+    ("wednesday", *b"VVV", "w'Enzd%e"),
+    ("wednesdays", *b"VVV", "w'Enzd%ez"),
+    // Derived from US w'Vts into GB/AU; British/Australian what's has LOT /wɒts/ ~ /wɔts/
+    ("what's", *b"VVS", "U:w'Vts|GA:w'Qts"),
+    // CMUdict had w'@ts; used in WhatsApp and informal contractions
+    ("whats", *b"VVS", "U:w'Vts|GA:w'Qts"),
+    // Standard brand pronunciation across accents
+    ("whatsapp", *b"VVS", "U:w%Vts'ap|GA:w%Qts'ap"),
+    // Lowercase/titlecase "wi" only arises from split "Wi-Fi" (e.g. VoiceOver
+    // stripping hyphens or speaking "Wi hyphen Fi"); all-caps "WI" stays letters.
+    ("wi", *b"VVV", "w'Y"),
+    ("yesterday", *b"VVV", "j'Est@rd%e"),
+    ("yesterdays", *b"VVV", "j'Est@rd%ez"),
+];
+
+fn override_entry(word: &str) -> Option<Entry> {
+    OVERRIDES
+        .binary_search_by_key(&word, |&(key, _, _)| key)
+        .ok()
+        .map(|i| Entry { tiers: OVERRIDES[i].1, forms: OVERRIDES[i].2 })
+}
+
 /// The entry of a word, written in small letters.
 pub(super) fn lookup(word: &str) -> Option<Entry> {
+    if let Some(entry) = override_entry(word) {
+        return Some(entry);
+    }
     let blocks = blocks();
     let block = blocks.partition_point(|&(first, _)| first <= word).checked_sub(1)?;
     let end = blocks.get(block + 1).map_or(TABLE.len(), |&(_, offset)| offset);
@@ -174,6 +246,8 @@ pub(super) fn entries() -> impl Iterator<Item = (String, Entry)> {
         previous.truncate(shared);
         previous.push_str(&head[1..]);
         let tiers = value.as_bytes().get(..3)?;
-        Some((previous.clone(), Entry { tiers: [tiers[0], tiers[1], tiers[2]], forms: &value[3..] }))
+        let entry =
+            override_entry(&previous).unwrap_or(Entry { tiers: [tiers[0], tiers[1], tiers[2]], forms: &value[3..] });
+        Some((previous.clone(), entry))
     })
 }

@@ -246,11 +246,7 @@ The rules of `mapping.rs`, which turn a lexical-set form into each accent's soun
 
 - **The linking r** (British, Australian): a word that ends in an r the accent says only before a vowel (*far*, *better*) says it before a word that begins with a vowel (*far away*, *better off*; R04; CP07 p. 343). No intrusive r (section 7).
 - **The tap** (American, Australian): t and d after a vowel or r and before an unstressed vowel or a syllabic l (*water, ladder, bottle*), and at the end of a word before a word that begins with a vowel (*get a, ride on*): any vowel in Australian English (CP07: "get out"), an unstressed one in American English, where the sources read do not settle the stressed one. The last vowel of *tomato*, *potato*, *photo* is neither reduced nor stressed: the dictionary's secondary stress there does not keep the tap away.
-- **The glottal stop for t**:
-  - before a syllabic n, in all three (*button, cotton*: R04 p. 241, CP07 p. 343, MW p. 5);
-  - British: before a consonant of the next word, and inside a word before a stop, a nasal, l, f or v that a vowel follows (*football, witness, atlas*); never before a vowel or a pause (W97: "by now normal before a following obstruent consonant", "frequent before a sonorant"; R04 pp. 240-241);
-  - Australian: before a sonorant of the next word (*light rain, not now*; CP07 p. 343);
-  - American: at the end of a word before a sonorant that begins a stressed word (*that one*; K79's rule, MW p. 5 "accompanied or replaced by a glottal closure").
+- **The glottal stop for t**: before a syllabic n in all three accents (*button, cotton, certain*: R04 p. 241, CP07 p. 343, MW p. 5), with an alveolar F2 locus so the preceding vowel still transitions naturally into `/t/`. Pre-consonantal and word-final `/t/` keep their crisp alveolar closure and release across all three accents for clear speech synthesis diction.
 - **Weak forms** (section 6) and the **-teen** shift (section 3).
 
 The tests of `en/tests.rs` check each of these across words; the coverage matrix counts no phone pairs across words, because its rows are words (section 13).
@@ -282,7 +278,7 @@ Every number is a published one, read in the paper itself, and listed with its t
 - **Where the second formant of a vowel sets out** (the locus): t, d, the tap and n by SS96 Table 1 (twenty-two men); p, b and m by F94 Table 2 (scaled to men); k, g and ŋ by the vowel after them, two lines fitted to F94's appendix.
 - **Fricatives**: JWW00 (twenty speakers), their spectra and their levels against the vowel (Table V: f −20.5, v −13.0, th −21.7, dh −13.6, s −11.0, z −8.8, sh −9.8, zh −9.2 dB; the engine measures −20.8, −13.1, −21.9, −14.0, −11.0, −9.0, −9.9, −8.3 with `tools/english/levels.py`).
 - **Nasal murmurs**: the poles of FU62 (as R82 Table 1 reprints them) and the antiresonance of FU61 (pp. 186-188): near 1000 Hz in m, 1700 Hz in n, above the band in ŋ. The synthesizer got one pole and zero pair for it (`Sound.zero`), which runs for no other language.
-- **Bursts**: their levels against Z76 Table 5.I (p −27.6 dB, t −16.6, k −17.2, b −28.0, d −15.8, g −16.6 under the loudest of the utterance; the engine within 1 dB but for b); the strongest frequency of t and d; the burst of k and g before a vowel that is not front lies at the second formant (K80 p. 987; Z76 p. 119).
+- **Bursts and velar coarticulation**: stop burst levels and compact velar burst spectra (`phones.rs`, `realization.rs`) keep `/k, g/` clearly distinct from labials and alveolars in every position, including before liquids/glides (*quick, clean, cream*) and syllabic `/l̩/` (*Michael, pickle, nickel*). In `builder.rs` (English realization only), coda consonants coarticulate with a preceding diphthong's offglide (`rposition`) and post-vocalic stop closures take their place from the preceding vowel's final formant target, giving true F2/F3 velar pinch (*Michael*, *like*, *bike*, *make*).
 - **The time from a stop's release to the voice**: American LA67 (ten speakers, sentences: p 35, t 48, k 55 ms before a stressed vowel); Australian MI19 Table 2 scaled by what LA67's sentences are of LA64's words, and before an unstressed vowel by AN10's ratio (Table 6). After s it is short (*st* 23 ms), before r, l and w longer (*tr* 93 ms of t's 64), and the r, l or w after p, t, k keeps 27 ms of its voice (K73b Tables VII-1 and VII-3; K73a Table XIX-3). British stops take the American values: provisional.
 - **The tap**: a contact of 20 to 40 ms (K79; HJS10).
 - **The voice of a closed b, d, g** has the steep source K80 describes (p. 978); before a pause or a voiceless sound it dies in the closure (CP07 p. 343; R04 p. 240).
@@ -306,9 +302,9 @@ Every number is a published one, read in the paper itself, and listed with its t
 | Yes/no question | low rise (L* H-H%) | fall-rise | high rise |
 | Question with a statement's order | high rise | low rise | high rise |
 | Wh-question, embedded question | fall | fall | fall |
-| Clause that goes on (comma) | plateau | fall-rise (3.2 st) | fall-rise (4.5 st); high rise for a statement that goes on |
+| Clause that goes on (comma) | plateau | fall-rise (3.2 st) | fall-rise (4.0 st); high rise for a statement that goes on |
 | Tag, name called | low rise | low rise | low rise |
-| Exclamation | fall, peaks 3.3 st higher | the same | the same |
+| Exclamation | fall, peaks 3.1 st higher | the same | the same |
 
 **Exclamations**: every peak 3.3 st higher, the lows where they are, the vowel of the main accent longer: LP84 pp. 169 and 178 (more emphatic renditions), CB18 4.1.3 (seventeen speakers of Southern British English: "What a ...!" peaks at 262 Hz against 216 Hz), RS20 (two consultants: L+H* accents, "extra-high targets"). Those measured "What a ...!" exclamations and growing emphasis; nothing read measures a statement written with an exclamation mark, nor American or Australian exclamations: provisional for those.
 

@@ -183,10 +183,25 @@ pub(super) fn sounds(form: &[Dia], accent: Accent) -> Word {
         let before = if i > 0 { sym_at(i - 1) } else { 0 };
         if !here.is_vowel() {
             match here.sym {
+                // An r between consonants (Laprdus, Hrvoje, Brdo, razr) is
+                // syllabic/vocalized rather than post-vocalic: keep the r with
+                // a brief supporting schwa so non-rhotic accents never drop it
+                // ("Lapdus") and consonant clusters never swallow it.
+                b'r' if i > 0
+                    && before != b'r'
+                    && !vowel_at(i - 1)
+                    && !vowel_at(i + 1)
+                    && !matches!(sym_at(i + 1), b'w' | b'j') =>
+                {
+                    word.sounds.push(Sound::consonant(Ph::EnR));
+                    word.sounds.push(Sound::vowel(Ph::EnSchwa, 0));
+                }
                 b'r' if !accent.rhotic() => {
-                    // Said only before a vowel; at the end of the word it
-                    // waits for the next word
-                    if vowel_at(i + 1) {
+                    // Non-rhotic post-vocalic r: said before a vowel (or before
+                    // w/j only when not preceded by a vowel, e.g. Delacroix);
+                    // at the end of the word it waits to link before a vowel.
+                    let onset_before_glide = (i == 0 || !vowel_at(i - 1)) && matches!(sym_at(i + 1), b'w' | b'j');
+                    if vowel_at(i + 1) || onset_before_glide {
                         word.sounds.push(Sound::consonant(Ph::EnR));
                     } else if i + 1 == n {
                         word.linking_r = true;
@@ -194,6 +209,7 @@ pub(super) fn sounds(form: &[Dia], accent: Accent) -> Word {
                 }
                 b'j' if accent == Accent::Us
                     && drops_yod_after(before)
+                    && !(before == b'l' && i >= 2 && sym_at(i - 2) == b'@')
                     && at(i + 1).is_some_and(|next| {
                         matches!(next.sym, b'u' | b'9') && (next.stress != 0 || pretonic(form, i + 1))
                     }) => {}

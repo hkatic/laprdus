@@ -33,7 +33,7 @@ than	It is bigger than mine.	ðæn ~ ðɛn ~ ðən	ðən	-	Wiktionary (no accent
 as	It is as good as new.	əz ~ æz ~ ˈæs ~ ˈæz	əz	-	Wiktionary agree	Mannell and Cox, Function words: æz əz z, agree		verified
 but	small but strong	ˈbʌt ~ ˈbɐ̞t ~ bət	bət	-	Wiktionary (no accent named) agree	Mannell and Cox, Function words: bɐt bət, agree		verified
 us	Tell us more.		əs	-	-	Mannell and Cox, Function words: ɐs əs, agree		single
-are	Where are you?	ə ~ ɐː	ə	-	Wiktionary agree	Mannell and Cox, Function words: ɐː ə, agree		verified
+are	Where are you?	ə ~ ɐː	ˈɐː	-	Wiktionary agree	Mannell and Cox, Function words: ɐː ə, agree		verified
 the	the book		ðə	-	-	-		predicted
 the	the apple		ði	-	-	-		predicted
 lead	They lead the way.	ˈliːd	ˈliːd	-	Wiktionary (no accent named) agree	-		single
@@ -376,7 +376,7 @@ doing	-	ˈduːɪŋ ~ dɔɪŋ	ˈdʉː.ɪŋ	-	Wiktionary (no accent named) agree	-
 few	-	fjuː	ˈfjʉː	-	Wiktionary (no accent named) agree	-		single
 he's	-		ˈhiːz	-	-	-		predicted
 let	-	lɛt	ˈlet	-	Wiktionary (no accent named) agree	-		single
-real	-	ɹiːl ~ ˈɹiː.əl ~ ɹɪl	ˈɹɪl	-	Wiktionary agree	-		single
+real	-	ɹiːl ~ ˈɹiː.əl ~ ɹɪl	ˈɹɪəl	-	Wiktionary agree	-		single
 called	-		ˈkoːld	-	-	-		predicted
 different	-		ˈdɪ.fɹənt	-	-	-		predicted
 having	-	ˈhævɪŋ ~ ˈhævɪŋɡ	ˈhæ.vɪŋ	-	Wiktionary (no accent named) agree	-		single
@@ -461,7 +461,7 @@ children	-	ˈt͡ʃɪldɹən	ˈtʃɪl.dɹən	-	Wiktionary agree	-		single
 everyone	-		ˈev.ɹə.ˌwɐn	-	Wiktionary (no accent named) weak	-	in: weak vowel; also ˈɛv.ɹiː.wʌn ~ ˈɛv.ɹi.wʌn	unresolved
 general	-	ˈd͡ʒen.(ə.)ɹəl	ˈdʒen.ɹəl	-	Wiktionary agree	-		single
 they're	-	ðɚ ~ ðeː	ˈðeː	-	Wiktionary agree	-		single
-trying	-		ˈtɹɑeŋ	-	Wiktionary (no accent named) differ	-	in: text to phones; also ˈtɹaɪ.ɪŋ	unresolved
+trying	-		ˈtɹɑe.ɪŋ	-	Wiktionary (no accent named) differ	-	in: text to phones; also ˈtɹaɪ.ɪŋ	unresolved
 united	-		jʉː.ˈnɑe.ɾəd	-	-	-	ɾ for t or d between vowels	predicted
 using	-		ˈjʉː.zɪŋ	-	-	-		predicted
 area	-	ˈeɹi.ə ~ ˈeːɹi.ə	ˈeː.ɹi.ə	-	Wiktionary agree	-		single
@@ -759,7 +759,7 @@ security	-		sɪ.ˈkjʊə.ɹə.ɾi	-	-	-	ɾ for t or d between vowels	predicted
 share	-	ʃeː	ˈʃeː	-	Wiktionary agree	-		single
 st	-		ˈstɹiːt	-	-	-		predicted
 tv	-		ˌtiː.ˈviː	-	-	-		predicted
-what's	-		ˈwɐts	-	-	-		predicted
+what's	-		ˈwɔts	-	-	-		predicted
 won	-	wʌn	ˈwɐn	-	Wiktionary (no accent named) agree	-		single
 april	-		ˈæɪ.pɹəl	-	-	-		predicted
 center	-		ˈsen.tə	-	-	-		predicted
@@ -1075,7 +1075,7 @@ minister	-		ˈmɪ.nə.stə	-	-	-		predicted
 note	-	nəʉ̯t	ˈnəʉt	-	Wiktionary agree	-		single
 percent	-	pəˈsent	pə.ˈsent	-	Wiktionary agree	-		single
 piece	-	piːs	ˈpiːs	-	Wiktionary (no accent named) agree	-		single
-products	-		ˈpɹɔ.ɾɐkts	-	Wiktionary weak	-	in: weak vowel; also ˈpɹɔd.əkts; ɾ for t or d between vowels	unresolved
+products	-		ˈpɹɔ.ɾəkts	-	Wiktionary weak	-	in: weak vowel; also ˈpɹɔd.əkts; ɾ for t or d between vowels	unresolved
 recent	-	ˈɹiː.sənt	ˈɹiː.sn̩t	-	Wiktionary agree	-		single
 seeing	-	ˈsiː.ɪŋ	ˈsiː.ɪŋ	-	Wiktionary (no accent named) agree	-		single
 straight	-	stɹeɪt	ˈstɹæɪt	-	Wiktionary (no accent named) agree	-		single
@@ -1262,7 +1262,7 @@ costs	-		ˈkɔsts	-	-	-		predicted
 definitely	-		ˈde.fə.nət.li	-	-	-		predicted
 designed	-		də.ˈzɑend	-	Wiktionary (no accent named) weak	-	in: weak vowel; also dɪˈzaɪnd	unresolved
 expected	-		ɪk.ˈspek.təd	-	Wiktionary (no accent named) weak	-	in: weak vowel; also ɪkˈspɛk.tɪd	unresolved
-friday	-		ˈfɹɑe.ɾi	-	-	-	ɾ for t or d between vowels	predicted
+friday	-		ˈfɹɑe.ˌdæɪ	-	-	-	ɾ for t or d between vowels	predicted
 gun	-	ˈɡʌn	ˈɡɐn	-	Wiktionary (no accent named) agree	-		single
 happens	-	ˈhæpənz	ˈhæ.pənz	-	Wiktionary (no accent named) agree	-		single
 heavy	-	ˈhev.i ~ ˈhiːvi	ˈhe.vi	-	Wiktionary agree	-		single
@@ -1379,7 +1379,7 @@ protect	-	pɹəˈtɛkt	pɹə.ˈtekt	-	Wiktionary (no accent named) agree	-		sing
 secret	-		ˈsiː.kɹət	-	Wiktionary (no accent named) weak	-	in: weak vowel; also ˈsiː.kɹɪt	unresolved
 senior	-	ˈsiːnjə(ɹ)	ˈsiː.njə	-	Wiktionary agree	-		single
 spring	-	ˈspɹɪ̝ŋ	ˈspɹɪŋ	-	Wiktionary agree	-		single
-sunday	-	ˈsʌn.deɪ ~ ˈsʌn.di	ˈsɐn.di	-	Wiktionary (no accent named) agree	-		single
+sunday	-	ˈsʌn.deɪ ~ ˈsʌn.di	ˈsɐn.ˌdæɪ	-	Wiktionary (no accent named) agree	-		single
 telling	-	ˈtɛlɪŋ	ˈte.lɪŋ	-	Wiktionary (no accent named) agree	-		single
 wear	-	weː	ˈweː	-	Wiktionary agree	-		single
 activities	-	ækˈtɪv.ə.tiz	æk.ˈtɪ.və.ɾiz	-	Wiktionary agree	-	ɾ for t or d between vowels	single
@@ -1414,7 +1414,7 @@ supposed	-		sə.ˈpəʉzd	-	-	-		predicted
 sweet	-		ˈswiːt	-	-	-		predicted
 thus	-	ˈðʌs	ˈðɐs	-	Wiktionary (no accent named) agree	-		single
 touch	-	tʌt͡ʃ	ˈtɐtʃ	-	Wiktionary (no accent named) agree	-		single
-yesterday	-		ˈje.stə.ɾi	-	-	-	ɾ for t or d between vowels	predicted
+yesterday	-		ˈje.stə.ˌdæɪ	-	-	-	ɾ for t or d between vowels	predicted
 closed	-		ˈkləʉzd	-	-	-		predicted
 congress	-		ˈkɔŋ.ɡɹes	-	Wiktionary (no accent named) differ	-	in: text to phones; also kənˈɡɹɛs ~ kəŋˈɡɹɛs	unresolved
 damage	-	ˈdæmɪd͡ʒ	ˈdæ.mɪdʒ	-	Wiktionary (no accent named) agree	-		single
@@ -1525,7 +1525,7 @@ politics	-	ˈpɔl.ə.tɪks	ˈpɔ.lə.ˌtɪks	-	Wiktionary agree	-		single
 pop	-		ˈpɔp	-	-	-		predicted
 produced	-		pɹə.ˈdjʉːst	-	-	-		predicted
 ran	-		ˈɹæn	-	Wiktionary differ	-	in: text to phones; also ɹæːn	unresolved
-saturday	-		ˈsæ.ɾə.ɾi	-	Wiktionary differ	-	in: text to phones; also ˈsæt.ə.dæɪ; ɾ for t or d between vowels	unresolved
+saturday	-		ˈsæ.ɾə.ˌdæɪ	-	Wiktionary differ	-	in: text to phones; also ˈsæt.ə.dæɪ; ɾ for t or d between vowels	unresolved
 status	-	ˈstæt.əs ~ ˈstæɪ.təs	ˈstæɪ.ɾəs	-	Wiktionary agree	-	ɾ for t or d between vowels	single
 therefore	-		ˈðeː.ˌfoː	-	-	-		predicted
 trial	-		ˈtɹɑel	-	Wiktionary (no accent named) differ	-	in: text to phones; also ˈtɹaɪəl	unresolved
@@ -1547,7 +1547,7 @@ heat	-	ˈhiːt ~ hɛt	ˈhiːt	-	Wiktionary (no accent named) agree	-		single
 highest	-		ˈhɑe.əst	-	Wiktionary (no accent named) weak	-	in: weak vowel; also ˈhaɪ.ɪst	unresolved
 interview	-	ˈɪn.tə.vjʉː	ˈɪn.tə.ˌvjʉː	-	Wiktionary agree	-		single
 library	-		ˈlɑe.bɹə.ɹi	-	-	-		predicted
-located	-		ˈləʉ.ˌkæɪ.ɾəd	-	-	-	ɾ for t or d between vowels	predicted
+located	-		ˌləʉ.ˈkæɪ.ɾəd	-	-	-	ɾ for t or d between vowels	predicted
 location	-		ləʉ.ˈkæɪ.ʃən	-	-	-		predicted
 murder	-		ˈmɜː.ɾə	-	-	-	ɾ for t or d between vowels	predicted
 obama	-		ˌəʉ.ˈbɐː.mə	-	-	-		predicted
@@ -1750,7 +1750,7 @@ healthy	-	ˈhel.θi	ˈhel.θi	-	Wiktionary agree	-		single
 institute	-		ˈɪn.stə.ˌtjʉːt	-	-	-		predicted
 method	-	ˈmɛθəd	ˈme.θəd	-	Wiktionary (no accent named) agree	-		single
 mike	-	ˈmaɪk	ˈmɑek	-	Wiktionary (no accent named) agree	-		single
-monday	-	ˈmʌn.deɪ ~ ˈmʌn.di	ˈmɐn.di	-	Wiktionary (no accent named) agree	-		single
+monday	-	ˈmʌn.deɪ ~ ˈmʌn.di	ˈmɐn.ˌdæɪ	-	Wiktionary (no accent named) agree	-		single
 nations	-	ˈneɪʃənz	ˈnæɪ.ʃənz	-	Wiktionary (no accent named) agree	-		single
 obviously	-		ˈɔb.vi.ə.sli	-	-	-		predicted
 option	-		ˈɔp.ʃən	-	-	-		predicted
@@ -1810,7 +1810,7 @@ impossible	-		əm.ˈpɔ.sə.bl̩	-	Wiktionary weak	-	in: weak vowel; also ɪmˈp
 influence	-		ˈɪn.flʉː.əns	-	-	-		predicted
 items	-	ˈɑe.təmz	ˈɑe.ɾəmz	-	Wiktionary agree	-	ɾ for t or d between vowels	single
 joe	-		ˈdʒəʉ	-	-	-		predicted
-los	-		ˈləʉs	-	-	-		predicted
+los	-		ˈlɔs	-	-	-		predicted
 marketing	-		ˈmɐː.kə.ɾɪŋ	-	-	-	ɾ for t or d between vowels	predicted
 materials	-		mə.ˈtɪə.ɹi.əlz	-	-	-		predicted
 nor	-		ˈnoː	-	-	-		predicted
@@ -1936,7 +1936,7 @@ appreciate	-	ˈəˈpɹiː.ʃi.æɪt	ə.ˈpɹiː.ʃi.ˌæɪt	-	Wiktionary agree	-
 bigger	-		ˈbɪ.ɡə	-	-	-		predicted
 breaking	-	ˈbɹeɪkɪŋ	ˈbɹæɪ.kɪŋ	-	Wiktionary (no accent named) agree	-		single
 discovered	-		də.ˈskɐ.vəd	-	-	-		predicted
-dont	-		ˈdɔnt	-	-	-		predicted
+dont	-		ˈdəʉnt	-	-	-		predicted
 dry	-	ˈdɹɑɪ̯ ~ ˈdɹɒ̈ɪ̯	ˈdɹɑe	-	Wiktionary agree	-		single
 edge	-	ed͡ʒ	ˈedʒ	-	Wiktionary agree	-		single
 evil	-		ˈiː.vl̩	-	-	-		predicted

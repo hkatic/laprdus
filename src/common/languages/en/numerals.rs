@@ -288,13 +288,13 @@ static UNITS_US: [Unit; 4] = [
     unit("°", "degree", "degrees"),
 ];
 static UNITS_GB: [Unit; 4] = [
-    unit("%", "per cent", "per cent"),
+    unit("%", "percent", "percent"),
     unit("€", "euro", "euros"),
     unit("$", "dollar", "dollars"),
     unit("°", "degree", "degrees"),
 ];
 static UNITS_AU: [Unit; 4] = [
-    unit("%", "per cent", "per cent"),
+    unit("%", "percent", "percent"),
     unit("€", "euro", "euros"),
     unit("$", "dollar", "dollars"),
     unit("°", "degree", "degrees"),

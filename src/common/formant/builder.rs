@@ -1364,11 +1364,15 @@ impl<'a> ClauseBuilder<'a> {
             // as the context (Spanish: the glide of "cuadro", the vowel before
             // the g of "signo"); nothing changes for the other languages.
             let phone = usize::try_from(seg.phone).ok().filter(|&phone| phone < self.utt.phones.len());
-            let named = self
-                .realization
-                .zip(phone)
-                .and_then(|(own, phone)| own.context(self.utt, phone))
-                .and_then(|phone| self.segs.iter().position(|other| other.phone == phone as i32));
+            let named = self.realization.zip(phone).and_then(|(own, phone)| own.context(self.utt, phone)).and_then(
+                |ctx_phone| {
+                    if phone.is_some_and(|p| p > ctx_phone) {
+                        self.segs.iter().rposition(|other| other.phone == ctx_phone as i32)
+                    } else {
+                        self.segs.iter().position(|other| other.phone == ctx_phone as i32)
+                    }
+                },
+            );
             let mut cv = match (named, ci) {
                 (Some(cs), _) if is_full_vowel(&self.segs[cs]) => self.vowel_target(&self.segs[cs]),
                 (Some(cs), _) => self.segs[cs].row_f().map(|f| f * scale),
@@ -1413,7 +1417,20 @@ impl<'a> ClauseBuilder<'a> {
                 loc[2] = if cv[1] > 1500.0 * scale { loc[1] + 450.0 * scale } else { 2050.0 * scale };
             }
 
-            let place = self.realization.and_then(|own| own.place(seg.ph, named.or(ci).map(|c| self.segs[c].row_f())));
+            // For a realization language (English), a stop closure immediately
+            // after a vowel coarticulates with that preceding vowel (so the
+            // offglide of "Michael" or "like" pinches into a velar closure
+            // instead of crashing down toward a following dark /l/ like a /p/).
+            let place_ctx = if self.realization.is_some()
+                && seg.kind == SegKind::Closure
+                && i > 0
+                && is_full_vowel(&self.segs[i - 1])
+            {
+                Some(self.segs[i - 1].row_f())
+            } else {
+                named.or(ci).map(|c| self.segs[c].row_f())
+            };
+            let place = self.realization.and_then(|own| own.place(seg.ph, place_ctx));
             if let Some(place) = place {
                 loc[1] = place[0] * scale;
                 loc[2] = place[1] * scale;
@@ -1730,11 +1747,9 @@ impl<'a> ClauseBuilder<'a> {
             }
         }
 
-        // Vowels across a word boundary ("video uradak", "moju ulicu"): the
-        // voice dips briefly at the join, as at a soft glottal onset. This
-        // also keeps one-vowel words distinct next to /j/. No extra time is
-        // added, and vowels within a word and sung legato stay joined.
-        if !self.singing && self.realization.is_none() {
+        // Vowels across a word boundary ("video uradak", "the English", "to a"):
+        // the voice dips briefly at the join, as at a soft glottal onset.
+        if !self.singing {
             for pair in self.segs.windows(2) {
                 let (x, y) = (&pair[0], &pair[1]);
                 if x.kind != SegKind::Plain || y.kind != SegKind::Plain {
@@ -2077,8 +2092,10 @@ impl<'a> ClauseBuilder<'a> {
             .collect();
 
         // Smooth the contour (forward and backward for zero lag): the larynx
-        // cannot follow corners.
-        smooth_both_ways(&mut st, (-FRAME_MS / 16.0).exp());
+        // cannot follow corners. English uses slightly wider smoothing so its
+        // target points flow organically like Croatian's superposed bumps.
+        let smooth_ms = if self.realization.is_some() { (22.0 / self.speed.max(1.0)).max(11.0) } else { 16.0 };
+        smooth_both_ways(&mut st, (-FRAME_MS / smooth_ms).exp());
 
         // Pitch starts higher after a voiceless consonant and settles quickly.
         for pair in self.segs.windows(2) {
