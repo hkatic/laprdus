@@ -59,22 +59,28 @@ const ONSETS: &[&str] = &[
     "t", "th", "thr", "thw", "tr", "ts", "tw", "v", "vl", "vr", "w", "wh", "wr", "x", "z", "zh", "zw",
 ];
 
+fn base_char(c: char) -> char {
+    super::words::base_letter(c).unwrap_or(c)
+}
+
 fn is_vowel_letter(c: char) -> bool {
-    matches!(c, 'a' | 'e' | 'i' | 'o' | 'u' | 'y')
+    matches!(base_char(c), 'a' | 'e' | 'i' | 'o' | 'u' | 'y')
 }
 
 /// Whether letters in small writing can be said as a word of English: they
 /// have a vowel, begin as an English word may, and hold no run of consonants
-/// longer than four.
+/// longer than four. Diacritics are folded before checking so loanwords
+/// such as café, naïve and résumé are read as words, not spelled.
 pub(super) fn pronounceable(word: &str) -> bool {
-    if !word.chars().any(is_vowel_letter) {
+    let folded: String = word.chars().map(base_char).collect();
+    if !folded.chars().any(is_vowel_letter) {
         return false;
     }
     // y is the consonant at the start of a word before a vowel (yes, you)
-    let mut chars = word.chars().peekable();
+    let mut chars = folded.chars().peekable();
     let mut onset = String::new();
     while let Some(&c) = chars.peek() {
-        let consonant_y = c == 'y' && onset.is_empty() && word.chars().nth(1).is_some_and(is_vowel_letter);
+        let consonant_y = c == 'y' && onset.is_empty() && folded.chars().nth(1).is_some_and(is_vowel_letter);
         if is_vowel_letter(c) && !consonant_y || c == '\'' {
             break;
         }
@@ -86,7 +92,7 @@ pub(super) fn pronounceable(word: &str) -> bool {
         return false;
     }
     let mut run = 0;
-    for c in word.chars() {
+    for c in folded.chars() {
         run = if is_vowel_letter(c) || c == '\'' { 0 } else { run + 1 };
         if run > 4 {
             return false;

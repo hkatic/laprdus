@@ -94,6 +94,11 @@ struct Item {
     function: Option<&'static Function>,
     /// A function word in its strong form.
     strong: bool,
+    /// Never weaken this item (symbol names such as `@`, camelCase parts).
+    forced_strong: bool,
+    /// Exact diaphonemic override for a context-specific token (e.g. `résumé`,
+    /// hyphenated prefix `re-`).
+    override_form: Option<&'static str>,
     sounds: mapping::Word,
 }
 
@@ -108,6 +113,8 @@ impl Item {
             focus: false,
             function: None,
             strong: false,
+            forced_strong: false,
+            override_form: None,
             sounds: mapping::Word::default(),
         }
     }
@@ -206,9 +213,43 @@ fn tokenize(text: &[char], accent: Accent) -> (Vec<Item>, Option<char>) {
             i += 1;
         }
         let token: String = text[begin..i].iter().collect();
-        let token = token.replace('\u{2019}', "'");
+        let token = token
+            .replace(['\u{2019}', '\u{02BC}'], "'")
+            .replace(['\u{2010}', '\u{2011}', '\u{2012}', '\u{2013}', '\u{2212}', '\u{00AD}'], "-")
+            .replace(['\u{200B}', '\u{2060}', '\u{FEFF}'], "");
+        // Trim surrounding non-alphanumeric punctuation to check whole-token
+        // compounds (Wi-Fi, WiFi, sci-fi, hi-fi, YouTube, WhatsApp, résumé)
+        // that would be mispronounced if split on hyphens or camelCase.
+        let core_start = token.find(|c: char| c.is_alphanumeric()).unwrap_or(token.len());
+        let core_end = token
+            .rfind(|c: char| c.is_alphanumeric())
+            .map_or(core_start, |p| p + token[p..].chars().next().map_or(0, char::len_utf8));
+        let core = &token[core_start..core_end];
+        let core_lower = core.to_lowercase();
+        let whole_override: Option<(&str, Option<&'static str>)> = match core_lower.as_str() {
+            "wi-fi" | "wifi" => Some(("wifi", None)),
+            "wi-fi's" | "wifi's" | "wi-fis" | "wifis" => Some(("wifis", Some("w'Yf%Yz"))),
+            "sci-fi" | "scifi" => Some(("scifi", None)),
+            "sci-fi's" | "scifi's" => Some(("scifis", Some("s'Yf%Yz"))),
+            "hi-fi" | "hifi" => Some(("hifi", None)),
+            "hi-fi's" | "hifi's" => Some(("hifis", Some("h'Yf%Yz"))),
+            "youtube" => Some(("youtube", None)),
+            "whatsapp" => Some(("whatsapp", None)),
+            "postgresql" => Some(("postgresql", Some("p'ostgr%Eskj%u'El"))),
+            "résumé" | "resumé" | "résume" => Some(("resume", Some("r'Ez@m%e"))),
+            "résumés" | "resumés" => Some(("resumes", Some("r'Ez@m%ez"))),
+            _ => None,
+        };
+        if let Some((word, form)) = whole_override {
+            let mut item = Item::new(word.to_string(), ItemKind::Word);
+            item.capital = core.chars().next().is_some_and(char::is_uppercase);
+            item.override_form = form;
+            push(&mut items, item, &mut pause, &mut focus);
+            continue;
+        }
         let parts = tokens::split_token(&token, &known, caps_context);
         let count = parts.len();
+        let has_hyphen = parts.iter().any(|p| p.reading == Reading::Separator && p.text.contains('-'));
         for (k, part) in parts.iter().enumerate() {
             match part.reading {
                 Reading::Word => {
@@ -222,6 +263,33 @@ fn tokenize(text: &[char], accent: Accent) -> (Vec<Item>, Option<char>) {
                     let mut item = Item::new(word, if lone_capital_a { ItemKind::Letter } else { ItemKind::Word });
                     item.capital = part.text.chars().next().is_some_and(char::is_uppercase);
                     item.lone = count == 1 && part.text.chars().count() == 1;
+                    // Inside a camelCase token without hyphens (MySQL, OneDrive),
+                    // or as the trailing particle of a hyphenated compound
+                    // (sign-in, check-in, built-in, add-on), do not reduce parts
+                    // as weak function words.
+                    let after_hyphen = k >= 2
+                        && parts[k - 1].reading == Reading::Separator
+                        && parts[k - 1].text == "-"
+                        && parts[k - 2].reading == Reading::Word;
+                    if (count > 1 && !has_hyphen) || after_hyphen {
+                        item.forced_strong = true;
+                    }
+                    // Hyphenated prefixes (re-enter, re-open, de-duplicate,
+                    // bi-weekly, tri-state, co-op): keep their prefix vowel
+                    // instead of homographs like musical note "re" (/reɪ/).
+                    let before_hyphen =
+                        parts.get(k + 1).is_some_and(|next| next.reading == Reading::Separator && next.text == "-")
+                            && parts.get(k + 2).is_some_and(|after| after.reading == Reading::Word);
+                    if before_hyphen {
+                        item.override_form = match item.text.as_str() {
+                            "re" => Some("r'i"),
+                            "de" => Some("d'i"),
+                            "bi" => Some("b'Y"),
+                            "tri" => Some("tr'Y"),
+                            "co" => Some("k'o"),
+                            _ => None,
+                        };
+                    }
                     push(&mut items, item, &mut pause, &mut focus);
                 }
                 Reading::Letters => {
@@ -262,15 +330,47 @@ fn tokenize(text: &[char], accent: Accent) -> (Vec<Item>, Option<char>) {
                             sign => words::symbol_name(sign, accent),
                         };
                         for word in named.into_iter().flat_map(|name| name.split(' ')) {
-                            push(&mut items, Item::new(word.to_string(), ItemKind::Word), &mut pause, &mut focus);
+                            let mut item = Item::new(word.to_string(), ItemKind::Word);
+                            item.forced_strong = true;
+                            push(&mut items, item, &mut pause, &mut focus);
                         }
                     }
                 }
             }
         }
     }
+    merge_compounds(&mut items);
     letter_runs(&mut items);
     (items, marked_tune)
+}
+
+/// Merge two-word forms created when a screen reader (e.g. VoiceOver) strips a
+/// hyphen into a space ("Wi Fi", "sci fi", "hi fi"), keeping proper compound
+/// stress and pronunciation.
+fn merge_compounds(items: &mut Vec<Item>) {
+    let mut i = 0;
+    while i + 1 < items.len() {
+        let joined =
+            items[i].kind == ItemKind::Word && items[i + 1].kind == ItemKind::Word && items[i + 1].pause.is_none();
+        if joined {
+            let merged: Option<(&str, Option<&'static str>)> =
+                match (items[i].text.as_str(), items[i + 1].text.as_str()) {
+                    ("wi", "fi") => Some(("wifi", None)),
+                    ("wi", "fi's" | "fis") => Some(("wifis", Some("w'Yf%Yz"))),
+                    ("sci", "fi") => Some(("scifi", None)),
+                    ("hi", "fi") => Some(("hifi", None)),
+                    _ => None,
+                };
+            if let Some((word, form)) = merged {
+                items[i].text = word.to_string();
+                items[i].override_form = form;
+                items[i].focus |= items[i + 1].focus;
+                items.remove(i + 1);
+                continue;
+            }
+        }
+        i += 1;
+    }
 }
 
 /// Letters written one by one are all letters: the A of "A B C" is no
@@ -463,6 +563,8 @@ fn use_after(previous: Option<&str>, word: &str, next: Option<&str>, past_clause
     let before_noun = [
         "a", "an", "the", "my", "your", "his", "her", "its", "our", "their", "this", "that", "these", "those", "no",
         "some", "any", "each", "every", "of", "in", "on", "for", "with", "by", "new", "old", "first", "last", "world",
+        "daily", "common", "general", "public", "personal", "private", "heavy", "wide", "full", "good", "best",
+        "single", "dual", "fair", "free", "regular", "normal", "proper", "safe", "easy",
     ];
     let after_have =
         ["have", "has", "had", "having", "was", "were", "been", "be", "is", "are", "i've", "you've", "we've"];
@@ -586,6 +688,17 @@ pub(super) fn pronounce_known(
         return Some((form, Known::Compound));
     }
     let folded = fold(word);
+    if folded != word {
+        if let Some(entry) = lexicon::lookup(&folded) {
+            return entry.form(accent, None).map(|form| (form.to_string(), Known::Listed));
+        }
+        if let Some(form) = derived(&folded, accent) {
+            return Some((form, Known::Derived));
+        }
+        if let Some(form) = compound(&folded, accent) {
+            return Some((form, Known::Compound));
+        }
+    }
     g2p::read(&folded).map(|form| (form, Known::Predicted))
 }
 
@@ -663,14 +776,21 @@ fn is_strong(items: &[Item], i: usize, entry: &Function) -> bool {
     let next = items.get(i + 1).filter(|next| next.pause.is_none());
     let next_word = next.map(|next| next.text.as_str());
     // Alone, the word is named, not used
-    if items.len() == 1 || item.focus {
+    if items.len() == 1 || item.focus || item.forced_strong {
         return true;
     }
     let last = next.is_none();
+    // Main-predicate copula ("How are you?", "Where are they?", "Who is she?",
+    // "How was it?") or clause-opening inverted auxiliary ("Are you ready?",
+    // "Is it working?"): keep the full clear vowel so "are" never vanishes.
+    let no_content_after =
+        items[i + 1..].iter().all(|later| later.pause.is_none() && function::find(&later.text).is_some());
+    let opens_question = i == 0 && next_word.is_some_and(function::is_subject);
     match (entry.word, entry.kind) {
         ("that", _) => !(i > 0 && next_word.is_some_and(function::is_subject)),
         ("there", _) => !next_word.is_some_and(function::follows_existential_there),
-        ("have" | "has" | "had", _) => last || next_word.is_some_and(function::begins_noun_phrase),
+        ("have" | "has" | "had", _) => last || opens_question || next_word.is_some_and(function::begins_noun_phrase),
+        ("are" | "am" | "was" | "were", _) => last || no_content_after || opens_question,
         // A preposition or a helping verb with nothing after it is stranded:
         // What are you looking at? Yes, I can.
         (_, Kind::Preposition | Kind::Auxiliary) => last,
@@ -699,42 +819,48 @@ fn read_items(items: &mut [Item], accent: Accent, user: Option<&UserLexicon>) {
                 words::letter_form(item.text.chars().next().unwrap_or('a'), accent).unwrap_or("").to_string()
             }
             ItemKind::Plural => String::new(),
-            ItemKind::Word => match function::find(&item.text).filter(|_| users(&item.text).is_none()) {
-                Some(entry) => {
-                    let strong = is_strong(items, i, entry);
-                    let form = if strong {
-                        entry
-                            .strong
-                            .split('|')
-                            .find_map(|form| match form.split_once(':') {
-                                Some((tags, form)) => tags.as_bytes().contains(&accent.tag()).then_some(form),
-                                None => Some(form),
-                            })
-                            .unwrap_or(entry.weak)
-                    } else if next_vowel && !entry.weak_before_vowel.is_empty() {
-                        entry.weak_before_vowel
-                    } else {
-                        entry.weak
-                    };
-                    items[i].function = Some(entry);
-                    items[i].strong = strong;
-                    form.to_string()
-                }
-                None => match users(&item.text)
-                    .or_else(|| pronounce(&item.text, accent, previous.as_deref(), next.as_deref(), past_clause))
-                {
-                    Some(form) => form,
-                    // A word nothing knows: its letters by name. (The rules
-                    // for unseen words come in their place.)
-                    None => {
-                        let mut form = String::new();
-                        for letter in item.text.chars().filter_map(words::base_letter) {
-                            form.push_str(words::letter_form(letter, accent).unwrap_or(""));
+            ItemKind::Word => {
+                if let Some(override_form) = item.override_form {
+                    override_form.to_string()
+                } else {
+                    match function::find(&item.text).filter(|_| users(&item.text).is_none()) {
+                        Some(entry) => {
+                            let strong = is_strong(items, i, entry);
+                            let form = if strong {
+                                entry
+                                    .strong
+                                    .split('|')
+                                    .find_map(|form| match form.split_once(':') {
+                                        Some((tags, form)) => tags.as_bytes().contains(&accent.tag()).then_some(form),
+                                        None => Some(form),
+                                    })
+                                    .unwrap_or(entry.weak)
+                            } else if next_vowel && !entry.weak_before_vowel.is_empty() {
+                                entry.weak_before_vowel
+                            } else {
+                                entry.weak
+                            };
+                            items[i].function = Some(entry);
+                            items[i].strong = strong;
+                            form.to_string()
                         }
-                        form
+                        None => match users(&item.text).or_else(|| {
+                            pronounce(&item.text, accent, previous.as_deref(), next.as_deref(), past_clause)
+                        }) {
+                            Some(form) => form,
+                            // A word nothing knows: its letters by name. (The rules
+                            // for unseen words come in their place.)
+                            None => {
+                                let mut form = String::new();
+                                for letter in item.text.chars().filter_map(words::base_letter) {
+                                    form.push_str(words::letter_form(letter, accent).unwrap_or(""));
+                                }
+                                form
+                            }
+                        },
                     }
-                },
-            },
+                }
+            }
         };
         items[i].sounds = mapping::sounds(&dia::parse(&form), accent);
     }
@@ -751,10 +877,6 @@ fn read_items(items: &mut [Item], accent: Accent, user: Option<&UserLexicon>) {
             items[i - 1].sounds.linking_r = false;
         }
     }
-}
-
-fn is_sonorant_consonant(ph: Ph) -> bool {
-    matches!(ph, Ph::EnM | Ph::EnN | Ph::EnNg | Ph::EnL | Ph::EnR | Ph::EnW | Ph::EnJ)
 }
 
 /// What the words do to one another and to their own t and d: the r that
@@ -783,7 +905,7 @@ fn connect(items: &mut [Item], accent: Accent) {
             let before = sounds[k - 1];
             let after = if k + 1 < len { Some(sounds[k + 1]) } else { None };
             let last = k + 1 == len;
-            let after_vowel = before.ph.is_vowel() || before.syllabic;
+            let after_vowel = before.ph.is_vowel();
             let after_r = before.ph == Ph::EnR;
             let voiceless = sounds[k].ph == Ph::EnT;
 
@@ -823,44 +945,10 @@ fn connect(items: &mut [Item], accent: Accent) {
                 }
             }
 
-            if !voiceless || !(after_vowel || is_sonorant_consonant(before.ph)) {
-                continue;
-            }
-            // The glottal stop for t before a consonant
-            let glottal = match accent {
-                // British: before a consonant of the next word and, inside a
-                // word, before a stop, a nasal, l, f or v that a vowel
-                // follows (football, witness, atlas); never before a vowel or
-                // a pause (Wells 1997; Roach 2004)
-                Accent::Gb => {
-                    let inside = after.is_some_and(|after| {
-                        matches!(
-                            after.ph,
-                            Ph::EnP
-                                | Ph::EnB
-                                | Ph::EnD
-                                | Ph::EnK
-                                | Ph::EnG
-                                | Ph::EnM
-                                | Ph::EnN
-                                | Ph::EnL
-                                | Ph::EnF
-                                | Ph::EnV
-                        ) && k + 2 < len
-                    });
-                    let across = last && next_first.is_some_and(|next| !next.ph.is_vowel() && next.ph != Ph::EnH);
-                    inside || across
-                }
-                // Australian: before a sonorant of the next word (light rain,
-                // not now; Cox and Palethorpe 2007)
-                Accent::Au => last && next_first.is_some_and(|next| is_sonorant_consonant(next.ph)),
-                // American: at the end of a word before a sonorant that
-                // begins a stressed word (that one; Klatt 1979)
-                Accent::Us => last && next_stressed && next_first.is_some_and(|next| is_sonorant_consonant(next.ph)),
-            };
-            if glottal {
-                sounds[k].ph = Ph::EnGlottal;
-            }
+            // Glottal reinforcement before syllabic n is handled above; in clear
+            // speech synthesis (Eloquence, DECtalk, eSpeak), keeping alveolar /t/
+            // before other consonants preserves diction and intelligibility across
+            // all three accents instead of dropping /t/ into silent gaps.
         }
     }
 }
@@ -1080,7 +1168,14 @@ fn accented(items: &[Item], nucleus: Option<usize>) -> Vec<bool> {
         if !item.is_content() || item.sounds.sounds.is_empty() {
             continue;
         }
-        let clash = next_accent == i + 1
+        // Only drop a clashing accent when an earlier content word already
+        // anchors the phrase ("big RED house" -> "BIG red HOUSE"). In a
+        // two-word phrase or exclamation ("Good morning!", "Great job!"),
+        // stripping the first word's accent leaves the opening dead-flat.
+        let has_prior_content =
+            items[..i].iter().any(|earlier| earlier.is_content() && !earlier.sounds.sounds.is_empty());
+        let clash = has_prior_content
+            && next_accent == i + 1
             && stress_last(item)
             && stress_first(&items[next_accent])
             && items[i + 1].pause.is_none();

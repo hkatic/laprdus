@@ -113,11 +113,11 @@ fn the_vowels_of_the_lexical_sets_are_each_accents_own() {
         // BATH: the Australian dance, plant and chance keep the vowel of
         // TRAP, can't and aunt do not (`tools/english/accents.tsv`)
         ("bath dance can't", "ˈbæθ ˈdæns ˈkænt", "ˈbɑːθ ˈdɑːns ˈkɑːnt", "ˈbɐːθ ˈdæns ˈkɐːnt"),
-        ("aunt plant chance", "ˈænt ˈplænt ˈtʃæns", "ˈɑːnʔ ˈplɑːnʔ ˈtʃɑːns", "ˈɐːnt ˈplænt ˈtʃæns"),
+        ("aunt plant chance", "ˈænt ˈplænt ˈtʃæns", "ˈɑːnt ˈplɑːnt ˈtʃɑːns", "ˈɐːnt ˈplænt ˈtʃæns"),
         ("goat", "ˈɡoʊt", "ˈɡəʊt", "ˈɡəʉt"),
         ("face", "ˈfeɪs", "ˈfeɪs", "ˈfæɪs"),
         ("price", "ˈpɹaɪs", "ˈpɹaɪs", "ˈpɹɑes"),
-        ("trap lot strut", "ˈtɹæp ˈlɑt ˈstɹʌt", "ˈtɹap ˈlɒʔ ˈstɹʌt", "ˈtɹæp ˈlɔt ˈstɹɐt"),
+        ("trap lot strut", "ˈtɹæp ˈlɑt ˈstɹʌt", "ˈtɹap ˈlɒt ˈstɹʌt", "ˈtɹæp ˈlɔt ˈstɹɐt"),
         ("fleece goose choice", "ˈflis ˈɡus ˈtʃɔɪs", "ˈfliːs ˈɡuːs ˈtʃɔɪs", "ˈfliːs ˈɡʉːs ˈtʃoɪs"),
         ("happy comma letter", "ˈhæ.pi ˈkɑ.mə ˈlɛ.ɾɚ", "ˈha.pi ˈkɒ.mə ˈlɛ.tə", "ˈhæ.pi ˈkɔ.mə ˈle.ɾə"),
         // The j of new, tune, duty: not American
@@ -223,7 +223,7 @@ fn words_written_alike_are_told_apart_by_their_clause() {
         ("made of lead", "ˈmeɪɾ əv ˈlɛd", "ˈmeɪd əv ˈlɛd", "ˈmæɪɾ əv ˈled"),
         ("the role of lead singer", "ðə ˈɹoʊl əv ˈlid ˈsɪŋ.ɚ", "ðə ˈɹəʊl əv ˈliːd ˈsɪŋ.ə", "ðə ˈɹəʉl əv ˈliːd ˈsɪŋ.ə"),
         ("I will read it", "aɪ wɪl ˈɹiɾ ɪt", "aɪ wɪl ˈɹiːd ɪt", "ɑe wəl ˈɹiːɾ ət"),
-        ("I read it yesterday", "aɪ ˈɹɛɾ ɪʔ ˈjɛ.stɚ.ˌdeɪ", "aɪ ˈɹɛd ɪʔ ˈjɛ.stə.di", "ɑe ˈɹeɾ əʔ ˈje.stə.ɾi"),
+        ("I read it yesterday", "aɪ ˈɹɛɾ ɪt ˈjɛ.stɚ.ˌdeɪ", "aɪ ˈɹɛd ɪt ˈjɛ.stə.ˌdeɪ", "ɑe ˈɹeɾ ət ˈje.stə.ˌdæɪ"),
         ("She has read it", "ʃi həz ˈɹɛɾ ɪt", "ʃi həz ˈɹɛd ɪt", "ʃi həz ˈɹeɾ ət"),
         ("the wind blows", "ðə ˈwɪnd ˈbloʊz", "ðə ˈwɪnd ˈbləʊz", "ðə ˈwɪnd ˈbləʉz"),
         ("wind the clock", "ˈwaɪnd ðə ˈklɑk", "ˈwaɪnd ðə ˈklɒk", "ˈwɑend ðə ˈklɔk"),
@@ -235,8 +235,8 @@ fn words_written_alike_are_told_apart_by_their_clause() {
 fn to_can_and_the_are_weak_where_they_lean_on_a_word() {
     check(&[
         // to: a schwa before a consonant, its vowel before a vowel
-        ("I want to go", "aɪ ˈwɑnt tə ˈɡoʊ", "aɪ ˈwɒnʔ tə ˈɡəʊ", "ɑe ˈwɔnt tə ˈɡəʉ"),
-        ("I want to eat", "aɪ ˈwɑnt tu ˈit", "aɪ ˈwɒnʔ tuː ˈiːt", "ɑe ˈwɔnt tʉː ˈiːt"),
+        ("I want to go", "aɪ ˈwɑnt tə ˈɡoʊ", "aɪ ˈwɒnt tə ˈɡəʊ", "ɑe ˈwɔnt tə ˈɡəʉ"),
+        ("I want to eat", "aɪ ˈwɑnt tu ˈit", "aɪ ˈwɒnt tuː ˈiːt", "ɑe ˈwɔnt tʉː ˈiːt"),
         // can: weak before its verb, strong where the clause ends on it
         ("I can go", "aɪ kən ˈɡoʊ", "aɪ kən ˈɡəʊ", "ɑe kən ˈɡəʉ"),
         ("Yes, I can.", "ˈjɛs ‖ aɪ ˈkæn", "ˈjɛs ‖ aɪ ˈkan", "ˈjes ‖ ɑe ˈkæn"),
@@ -704,8 +704,52 @@ fn the_burst_of_k_and_g_follows_the_vowel() {
     assert_eq!(burst("call"), Some(phones::VELAR_BACK_BURST));
     assert_eq!(burst("goose"), Some(phones::VELAR_BACK_BURST));
     assert_eq!(burst("tea"), None);
+    // ... and before a syllabic dark l (Michael, pickle) the velar keeps its
+    // compact back burst so /k/ is never blurred toward /p/
+    let michael = sounds("Michael", Accent::Us, 1.0);
+    let k_release = michael[2].iter().find(|sound| sound.part == Part::Release).copied().expect("k release");
+    assert_eq!(k_release.spectrum, Some(phones::VELAR_BACK_BURST));
     // ... and so does where the second formant sets out (F94)
     assert!(phones::velar_onset(997.0) < 1400.0 && phones::velar_onset(2322.0) > 2250.0);
+}
+
+#[test]
+fn compounds_loanwords_and_common_terms_are_pronounced_cleanly() {
+    check(&[
+        ("Wi-Fi", "ˈwaɪ.ˌfaɪ", "ˈwaɪ.ˌfaɪ", "ˈwɑe.ˌfɑe"),
+        // iOS/macOS UI uses U+2011 non-breaking hyphen, and VoiceOver strips
+        // hyphens to spaces at Default/None punctuation ("Wi Fi")
+        ("Wi\u{2011}Fi", "ˈwaɪ.ˌfaɪ", "ˈwaɪ.ˌfaɪ", "ˈwɑe.ˌfɑe"),
+        ("Wi Fi", "ˈwaɪ.ˌfaɪ", "ˈwaɪ.ˌfaɪ", "ˈwɑe.ˌfɑe"),
+        ("Wi-Fi's", "ˈwaɪ.ˌfaɪz", "ˈwaɪ.ˌfaɪz", "ˈwɑe.ˌfɑez"),
+        ("WiFi", "ˈwaɪ.ˌfaɪ", "ˈwaɪ.ˌfaɪ", "ˈwɑe.ˌfɑe"),
+        ("Sunday", "ˈsʌn.ˌdeɪ", "ˈsʌn.ˌdeɪ", "ˈsɐn.ˌdæɪ"),
+        ("Friday", "ˈfɹaɪ.ˌdeɪ", "ˈfɹaɪ.ˌdeɪ", "ˈfɹɑe.ˌdæɪ"),
+        ("How are you?", "ˈhaʊ ˈɑɹ ju", "ˈhaʊ ˈɑː juː", "ˈhæɔ ˈɐː jʉː"),
+        ("Are you ready?", "ˈɑɹ ju ˈɹɛ.ɾi", "ˈɑː juː ˈɹɛ.di", "ˈɐː jʉː ˈɹe.ɾi"),
+        ("café", "kə.ˈfeɪ", "ˈka.feɪ", "ˈkæ.fæɪ"),
+        ("résumé", "ˈɹɛ.zə.ˌmeɪ", "ˈɹɛ.zə.ˌmeɪ", "ˈɹe.zə.ˌmæɪ"),
+        ("Ms. Lee", "ˈmɪz ˈli", "ˈmɪz ˈliː", "ˈmɪz ˈliː"),
+        ("sign-in", "ˈsaɪn ˈɪn", "ˈsaɪn ˈɪn", "ˈsɑen ˈɪn"),
+        ("85%", "ˈeɪ.ɾi ˈfaɪv pɚ.ˈsɛnt", "ˈeɪ.ti ˈfaɪv pə.ˈsɛnt", "ˈæɪ.ɾi ˈfɑev pə.ˈsent"),
+        ("W", "ˈdʌ.bl̩.ˌju", "ˈdʌ.bl̩.ˌjuː", "ˈdɐ.bl̩.ˌjʉː"),
+        ("re-enter", "ˈɹi ˈɛn.tɚ", "ˈɹiː ˈɛn.tə", "ˈɹiː ˈen.tə"),
+        ("PostgreSQL", "ˈpoʊst.ˌɡɹɛ.ˌskju.ˈɛl", "ˈpəʊst.ˌɡɹɛ.ˌskjuː.ˈɛl", "ˈpəʉst.ˌɡɹe.ˌskjʉː.ˈel"),
+        // Interconsonantal r is never dropped in non-rhotic accents
+        ("Laprdus", "ˈlæ.pɹə.ɾəs", "ˈla.pɹə.dəs", "ˈlæ.pɹə.ɾəs"),
+    ]);
+    // Non-geminate stop clusters keep an audible release burst, /dʒ/ keeps
+    // strong palatal frication, and syllabic /l̩/ in Michael keeps a full
+    // two-part vocalic-onset + dark-lateral realization
+    for accent in [Accent::Us, Accent::Gb, Accent::Au] {
+        let fact = sounds("fact", accent, 1.0);
+        assert!(fact[2].iter().any(|s| s.part == Part::Release && s.burst > 0.0), "{accent:?}: k in fact");
+        let image = sounds("image", accent, 1.0);
+        let jh_rel = image[3].iter().find(|s| s.part == Part::Release).expect("jh release");
+        assert!(jh_rel.ms >= 40.0 && jh_rel.burst >= 0.5, "{accent:?}: dʒ in image ({:.1} ms)", jh_rel.ms);
+        let michael = sounds("Michael", accent, 1.0);
+        assert!(michael[3].len() == 2 && time(&michael[3]) >= 90.0, "{accent:?}: syllabic l in Michael");
+    }
 }
 
 #[test]

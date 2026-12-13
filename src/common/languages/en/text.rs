@@ -13,11 +13,12 @@ use crate::text::clauses::Clause;
 use crate::text::marks::{LETTER_CODE_MARK, TUNE_MARK};
 use std::borrow::Cow;
 
-/// The text as English reads it: the typographic apostrophe inside a word is
-/// the plain one, so that "don’t" is the word the lexicon and the user's
-/// dictionaries know.
+/// The text as English reads it: typographic apostrophes inside a word become
+/// plain ASCII `'`, and Unicode hyphens (`U+2010`, `U+2011` non-breaking hyphen
+/// as used by iOS/macOS "Wi‑Fi", `U+2012`, `U+2212`, or `U+2013` en-dash
+/// between letters) become plain ASCII `-`.
 pub(super) fn normalize(text: &str) -> Cow<'_, str> {
-    if !text.contains(['\u{2019}', '\u{02BC}']) {
+    if !text.contains(['\u{2019}', '\u{02BC}', '\u{2010}', '\u{2011}', '\u{2012}', '\u{2013}', '\u{2212}']) {
         return Cow::Borrowed(text);
     }
     let chars: Vec<char> = text.chars().collect();
@@ -26,7 +27,14 @@ pub(super) fn normalize(text: &str) -> Cow<'_, str> {
         let inside = i > 0 && chars[i - 1].is_alphabetic() && chars.get(i + 1).is_some_and(|next| next.is_alphabetic());
         // ... and after the s of a plural possessive (the boys’ room)
         let after_s = i > 0 && matches!(chars[i - 1], 's' | 'S') && c == '\u{2019}';
-        out.push(if matches!(c, '\u{2019}' | '\u{02BC}') && (inside || after_s) { '\'' } else { c });
+        if matches!(c, '\u{2019}' | '\u{02BC}') && (inside || after_s) {
+            out.push('\'');
+        } else if matches!(c, '\u{2010}' | '\u{2011}' | '\u{2012}') || (matches!(c, '\u{2013}' | '\u{2212}') && inside)
+        {
+            out.push('-');
+        } else {
+            out.push(c);
+        }
     }
     Cow::Owned(out)
 }

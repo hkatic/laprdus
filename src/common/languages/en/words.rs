@@ -158,7 +158,7 @@ const SIGN_NAMES: &[(char, &str, &str)] = &[
     ('|', "vertical bar", ""),
     ('@', "at", ""),
     ('#', "number sign", "hash"),
-    ('%', "percent", "per cent"),
+    ('%', "percent", ""),
     ('&', "ampersand", ""),
     ('*', "asterisk", ""),
     ('+', "plus", ""),
@@ -203,8 +203,7 @@ pub(super) fn symbol_name(c: char, accent: Accent) -> Option<&'static str> {
     Some(match c {
         '@' => "at",
         '&' => "and",
-        '%' if accent == Accent::Us => "percent",
-        '%' => "per cent",
+        '%' => "percent",
         '+' => "plus",
         '=' => "equals",
         '#' if accent == Accent::Us => "number",

@@ -7330,6 +7330,18 @@ fn english_punctuation_alone_changes_the_melody_in_every_accent() {
             checks.check(higher >= needed, || format!("{code} x{speed}: the exclamation peaks {higher:+.1} st"));
             checks.check(ends.abs() <= 2.0, || format!("{code} x{speed}: the exclamation ends {ends:+.1} st"));
             checks.check(longer > 1.02, || format!("{code} x{speed}: the exclamation lasts {longer:.3}"));
+
+            // Short conversational wh-questions ("How are you?") end clearly
+            // raised, and two-word exclamations ("Good morning!") lift their
+            // opening peak clearly above the corresponding statement.
+            if (speed - 1.0).abs() < 0.01 {
+                let short_wh = end(&speaker.say("How are you?"));
+                checks.check(short_wh >= 4.0, || format!("{code}: \"How are you?\" ends {short_wh:+.1} st"));
+                let gm_stmt = speaker.say("Good morning.");
+                let gm_excl = speaker.say("Good morning!");
+                let gm_lift = semitones(voiced_peak_pitch_hz(&gm_excl), voiced_peak_pitch_hz(&gm_stmt));
+                checks.check(gm_lift >= 2.5, || format!("{code}: \"Good morning!\" peaks {gm_lift:+.1} st"));
+            }
         }
     }
     checks.finish();
