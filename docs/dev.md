@@ -430,6 +430,20 @@ object by itself is read, and `Engine::user_dictionary_report()`
 parser stopped at and how many entries were read; the command-line program
 prints it with `-w`, the NVDA driver writes it to NVDA's log.
 
+`settings.json` is written by a reading only when there is none
+(`UserConfig::load_settings()`, since 2026-12-15, I-68). A file that is
+there keeps its content: one that cannot be opened, an empty one and one
+that is no JSON object give the defaults, and text that is not UTF-8 costs
+the characters that are not, so a file saved in a Windows code page keeps
+its settings. Until then, as in version 1.0, each of those was written over
+with the defaults, also when the file was read at the moment another
+program had emptied it to write it anew. Where there is no file and none
+can be written (a folder closed to writing), `load_settings()` returns
+false, and the user's dictionaries of the folder apply all the same, with
+the default settings: `Engine::load_user_config()`, the SAPI5 driver and
+the command-line program apply the configuration whatever it returns (I-69;
+until then they stopped there, as 1.0 did).
+
 The entries of such a file are found by `json_entries()`
 (`src/common/text/frontend/user_lexicon.rs`), which also reads the accent
 lexicon. One slip costs one entry: the scan is flat (no entry holds an
@@ -438,7 +452,11 @@ entry begins the next one, and a stray `}` is passed over. An entry without
 its closing brace is returned as not closed: the dictionaries count it as
 not read, the accent lexicon rejects it ("no closing brace"). Its text is
 searched for another `{`, which finds the entries that a missing quote hid
-on the same line. Comments outside strings are passed over. The Laprdus
+on the same line. Comments outside strings are passed over, and the accent
+lexicon reads an entry's keys in its text without the comments inside it
+(`without_comments()`; I-72: until then a `"word"` that was commented out
+was the one taken, and a commented-out `"verb"` beside a `"word"` had the
+entry rejected for holding both). The Laprdus
 Configurator's dictionary editor reads a file key by key and takes its
 entries from `dictionary::entry_texts()`, the scanner's entries without
 their comments, so it lists what the engine reads; saving writes the file

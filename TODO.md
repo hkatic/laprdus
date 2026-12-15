@@ -6,6 +6,26 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## A third code review of `beta` (2026-12-15)
+
+Seven findings of a review of the whole of `beta`, each checked against the code: I-67 to I-73. The maintainer's word: fix all, and make sure nothing breaks. As in the two rounds below, every fix only adds tolerance: a file that is read right today is read the same way, and the audio of the golden corpus is the same before and after.
+
+Decision (2026-12-15): a switch of `settings.json` under NVDA (I-73) is read as I-66 reads a number. A real `true` or `false` is itself; text that plainly says so (`"true"`, `"false"`, `"1"`, `"0"`, `"yes"`, `"no"`, `"on"`, `"off"`) and a number are taken, so what turns a switch on under NVDA today still does; anything else is the default. The review had proposed a real boolean alone.
+
+In order:
+
+1. [x] A spelling entry that reads like an announcement is spoken as text, and no longer ends the host (I-67): 58e0d35
+2. [x] A `settings.json` that is there is never written by a reading (I-68): 930a707
+3. [x] The user's dictionaries also where no `settings.json` can be written: the engine, SAPI5, the command-line program (I-69): 8e6a7c5
+4. [x] The Configurator's dictionary editor reads the keys the engine reads: `character`, `pronunciation`, `emoji`, `text` (I-70): 08364c0
+5. [x] The Configurator's dictionary editor reads `\uXXXX` (I-71): 37ca7c9
+6. [x] A commented-out key inside an accent lexicon entry is a comment (I-72): 9b40412
+7. [x] NVDA: a switch of the wrong kind reads as its default (I-73)
+
+To check by hand on Windows (the maintainer):
+- The Configurator's dictionary editor with a `spelling.json` written as the manual shows (`character`, `pronunciation`): the entries are listed, and still there after a save.
+- NVDA with `"force": {"speed": "false"}` in `settings.json`: NVDA's rate slider works.
+
 ## A second code review of `beta` (2026-12-15)
 
 A review of the three fixes below found three faults in them, each checked against the code: I-64, I-65, I-66. As before, every fix only adds tolerance: a file that is read today is read the same way.
@@ -18,7 +38,7 @@ In order:
 
 1. [x] A slip in one dictionary entry costs that entry, not every entry after it (I-64): a507227
 2. [x] Comments in a dictionary; the Configurator reads the entries as the engine does (I-65): 1911ec3
-3. [x] NVDA: a value of the wrong kind in `settings.json` costs only itself (I-66)
+3. [x] NVDA: a value of the wrong kind in `settings.json` costs only itself (I-66): 7435aba
 
 ## A code review of `beta` (2026-12-15)
 
