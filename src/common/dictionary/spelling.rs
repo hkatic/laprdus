@@ -2,7 +2,7 @@
 //! character by character. It holds digits, punctuation and symbols; letters
 //! are named by the language.
 
-use super::{entries, pairs, read};
+use super::{Kind, entries, pairs, read};
 use std::collections::HashMap;
 use std::path::Path;
 
@@ -38,9 +38,8 @@ impl SpellingDictionary {
     /// Adds the entries of a JSON file's content; a later entry for a
     /// character replaces an earlier one.
     pub fn append(&mut self, json: &str) -> bool {
-        for (character, pronunciation) in
-            pairs(&entries(json), &["character", "grapheme"], &["pronunciation", "phoneme"])
-        {
+        let (characters, pronunciations) = Kind::Spelling.entry_keys();
+        for (character, pronunciation) in pairs(&entries(json), characters, pronunciations) {
             self.add(character, pronunciation);
         }
         !self.entries.is_empty()
