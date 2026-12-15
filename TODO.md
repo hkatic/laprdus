@@ -27,6 +27,8 @@ In order:
    - [x] Build 64 from `lang-wip` (3e7844b) on the Mac (/Applications, the app and the extension at 64) and the S22 (versionCode 64, an empty crash log; the nine non-UI instrumented classes pass one by one, 70 tests); the six branches pushed; "Build and test" passed on `beta`, `dev` and `lang-wip` (runs 49481443279, 49481443142, 49481501585), "Linux packages" on `beta` and `dev` (49481443307, 49481446817)
    - [x] Build 64 on the iPhone (2.1.0 build 64), once it was unlocked
 6. [x] The maintainer's report on build 64, the same day: the bare *dokument* still on the wrong syllable. *dokumènt* and *eksponènt* like their other forms; *element* stays èlement (the maintainer's decision; I-58): c733b0f
+   - [x] The merges without conflicts; the workspace tests pass on `beta` (349) and `lang-wip` (489); of 131,000 spellings, old against new, only *dokument* and *eksponent* move, in Croatian alone
+   - [x] Build 65 from `lang-wip` (8981a29) on the Mac, the S22 (versionCode 65, an empty crash log; the nine non-UI instrumented classes pass, 70 tests) and the iPhone (2.1.0 build 65); the six branches pushed; "Build and test" passed on `beta`, `dev` and `lang-wip` (runs 49497698911, 49497699971, 49497697939, the last on its second attempt: a download of the Android job had failed), "Linux packages" on `beta` and `dev` (49497698909, 49497699908)
 
 ## The feedback folder (2026-12-11, evening)
 
