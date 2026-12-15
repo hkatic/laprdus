@@ -783,6 +783,27 @@ def test_a_hand_edited_user_dictionary_keeps_its_entries():
         report = synth._engine.get_user_dictionary_report()
         check("... and the report names the file",
               report.startswith("user.json: ") and report.endswith("1 of 2 entries read"), report)
+
+        class OlderLibrary:
+            """A library built before the report: every function but that one."""
+
+            def __init__(self, library):
+                self._library = library
+
+            def __getattr__(self, name):
+                if name == "laprdus_get_user_dictionary_report":
+                    raise AttributeError(name)
+                return getattr(self._library, name)
+
+        engine = synth._engine
+        library = engine._lib
+        engine._lib = OlderLibrary(library)
+        try:
+            check("a library without the report has nothing to report", engine.get_user_dictionary_report() == "")
+            out = b"".join(run(synth, ["Biokovo", IndexCommand(3)]))
+            check("... and speaks as before", out == spoken(synth, "Biokova"))
+        finally:
+            engine._lib = library
     finally:
         os.remove(path)
         synth.terminate()

@@ -14,7 +14,7 @@ In order:
 
 1. [x] The voice files are packed without a key; a key that is still named gets a warning (I-61): 00c2e1a
 2. [x] NVDA: the user's dictionaries also without a readable `settings.json` (I-62): 6b6a9b3
-3. [x] A hand-edited dictionary keeps its entries: trailing commas forgiven, a broken file read entry by entry as in 1.0, and a report of such a file (I-63)
+3. [x] A hand-edited dictionary keeps its entries: trailing commas forgiven, a broken file read entry by entry as in 1.0, and a report of such a file (I-63): c6ec3d2
 
 ## The feedback folder (2026-12-15)
 
