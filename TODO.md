@@ -12,8 +12,8 @@ Three findings of a code review, each checked against the code: I-61, I-62, I-63
 
 In order:
 
-1. [x] The voice files are packed without a key; a key that is still named gets a warning (I-61)
-2. [ ] NVDA: the user's dictionaries also without a readable `settings.json` (I-62)
+1. [x] The voice files are packed without a key; a key that is still named gets a warning (I-61): 00c2e1a
+2. [x] NVDA: the user's dictionaries also without a readable `settings.json` (I-62)
 3. [ ] A hand-edited dictionary keeps its entries: trailing commas forgiven, a broken file read entry by entry as in 1.0, and a report of such a file (I-63)
 
 ## The feedback folder (2026-12-15)
