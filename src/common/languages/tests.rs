@@ -1645,8 +1645,8 @@ fn collected_croatian_accents_preserve_stress_tone_and_vowel_quantity() {
         ("radnici", 0, F, true), ("radnicima", 0, F, true),
         ("radniče", 0, F, true), ("radnica", 0, F, true),
         ("radnicama", 0, F, true),
-        // the forms with an ending: a Croatian tester (ISSUES.md I-58)
-        ("dokument", 1, R, false), ("dokumenti", 2, R, false),
+        // a Croatian tester and the maintainer (ISSUES.md I-58)
+        ("dokument", 2, R, false), ("dokumenti", 2, R, false),
         ("dokumentima", 2, R, false), ("dokumenata", 2, R, false),
         ("dokumentarac", 3, R, true),
         ("pokušala", 0, R, false), ("pokušati", 0, R, false),
@@ -2684,11 +2684,14 @@ fn a_croatian_testers_accents_of_2026_12_15() {
     let vowels = nuclei(&read(&frontend, "upisanih"));
     assert!(vowels[0].stressed && !vowels[0].is_long && vowels[1].is_long);
 
-    // Left as they were: the bare words beside elemènti, dokumènti, oblíka
-    // (the maintainer, as with paket), nouns and verbs spelled or derived
+    // The bare dokument and eksponent like their other forms, and element on
+    // the first syllable beside elemènti (the maintainer, 2026-12-15)
+    for (word, stressed) in [("dokument", 2), ("Novi dokument", 4), ("eksponent", 2), ("element", 0)] {
+        assert_eq!(stressed_syllables(&read(&frontend, word)).last(), Some(&stressed), "{word}");
+    }
+    // Left as they were: the bare oblik beside oblíka, nouns and verbs spelled or derived
     // like the list's, and toliko and ukoliko, a question for the tester
-    for word in ["element", "dokument", "oblik", "obliku", "oblikom", "toliko", "ukoliko", "bojati", "pojava", "kolega"]
-    {
+    for word in ["oblik", "obliku", "oblikom", "toliko", "ukoliko", "bojati", "pojava", "kolega"] {
         let vowels = nuclei(&read(&frontend, word));
         assert!(vowels.iter().all(|vowel| !vowel.is_long), "{word}");
     }
