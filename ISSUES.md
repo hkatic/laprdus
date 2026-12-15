@@ -11,12 +11,6 @@ Testers are named by role only.
 
 ## Open
 
-### I-69 Without a settings.json that can be written, the user's dictionaries were not loaded
-
-- **Where:** Windows SAPI5, Linux (Speech Dispatcher), the command-line program, hosts of the C API
-- **Reported:** a third code review of `beta`, 2026-12-15
-- **Is:** when there is no `settings.json` and none can be written (a configuration folder that cannot be written to), `Engine::load_user_config()` returns before it loads the user's dictionaries, and the SAPI5 driver and the command-line program skip them the same way: `user.json`, `spelling.json`, `emoji.json` and `accents.json` of that folder do not apply. I-62 closed this for the NVDA add-on alone.
-
 ### I-70 The Configurator's dictionary editor erased spelling and emoji entries written with their documented keys
 
 - **Where:** Windows, the Configurator
@@ -43,13 +37,22 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-69 Without a settings.json that can be written, the user's dictionaries were not loaded
+
+- **Where:** Windows SAPI5, Linux (Speech Dispatcher), the command-line program, hosts of the C API
+- **Reported:** a third code review of `beta`, 2026-12-15
+- **Was:** when there was no `settings.json` and none could be written (a configuration folder that cannot be written to), `Engine::load_user_config()` returned before it loaded the user's dictionaries, and the SAPI5 driver and the command-line program skipped them the same way: `user.json`, `spelling.json`, `emoji.json` and `accents.json` of that folder did not apply. I-62 had closed this for the NVDA add-on alone; version 1.0 had it everywhere.
+- **Now:** the settings are the defaults then, and the user's dictionaries are loaded all the same. `Engine::load_user_config()` applies the configuration whatever `load_settings()` returns and still returns false when no default file could be written, so `laprdus_load_user_config()` still answers `LAPRDUS_ERROR_LOAD_FAILED` there, now with the defaults applied and the dictionaries loaded (the header says so); the SAPI5 driver's `Voice::new()` and the command-line program apply the configuration always. A host that had set a rate before a call that fails gets the default rate, as after a call that succeeds without a file. Checked: with `user.json` in a folder that cannot be written to, the command-line program before the fix speaks without the entry and now gives the audio of the same folder made writable. Test: `the_users_dictionaries_load_where_no_settings_file_can_be_written` (`src/common/engine.rs`; on Unix, where a folder can be closed to writing). `docs/dev.md`; `.claude/rules/windows.md`, "The driver's setup is every platform's"; `.claude/rules/linux.md`; both changelogs.
+- **Fixed in:** the commit of this entry
+- **To confirm:** nothing to hear in ordinary use; the maintainer may leave it to the tests
+
 ### I-68 A settings.json that could not be read was written over with the defaults
 
 - **Where:** Windows SAPI5, Linux, macOS, the command-line program (every program that reads `settings.json` through the engine)
 - **Reported:** a third code review of `beta`, 2026-12-15
 - **Was:** `UserConfig::load_settings()` took a file it could not read as UTF-8, an empty one and one that was no JSON object for no file, and wrote one with the defaults in its place: a `settings.json` saved from Notepad as "Unicode" (UTF-16), or in a Windows code page with one letter outside ASCII, lost every setting at the next utterance. A SAPI5 voice that read the file at the moment the Configurator had emptied it to write it anew wrote the defaults into it. Version 1.0 did the same.
 - **Now:** a reading writes `settings.json` only when there is none. A file that is there keeps its content whatever it holds: one that cannot be opened, an empty one and one that is no JSON object give the defaults until they are mended. The file is read as bytes, and text that is not UTF-8 costs the characters that are not, so a file saved in a Windows code page keeps every setting (their names and values are ASCII); UTF-16 is not read. `load_settings()` returns false only when there is no file and none could be written, as before. Checked with the command-line program before and after the fix, each with a file in Windows-1250, in UTF-16, an empty one and one of plain text: the old program wrote over all four, the new one leaves each byte for byte, and speaks with the rate of the Windows-1250 file as with the same file in UTF-8. Test: `a_settings_file_that_is_there_is_never_written_by_a_reading` (`src/common/config.rs`). `docs/dev.md`; `.claude/rules/windows.md`, "The driver's setup is every platform's"; the manual, 5.8; both changelogs.
-- **Fixed in:** the commit of this entry
+- **Fixed in:** 930a707
 - **To confirm:** the maintainer, on Windows (a `settings.json` with a changed rate saved from Notepad as "UTF-16 LE": after a SAPI5 voice speaks, the file is as it was saved)
 
 ### I-67 A spelling entry that read like an announcement of its character crashed the screen reader

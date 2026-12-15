@@ -15,8 +15,8 @@ Decision (2026-12-15): a switch of `settings.json` under NVDA (I-73) is read as 
 In order:
 
 1. [x] A spelling entry that reads like an announcement is spoken as text, and no longer ends the host (I-67): 58e0d35
-2. [x] A `settings.json` that is there is never written by a reading (I-68)
-3. [ ] The user's dictionaries also where no `settings.json` can be written: the engine, SAPI5, the command-line program (I-69)
+2. [x] A `settings.json` that is there is never written by a reading (I-68): 930a707
+3. [x] The user's dictionaries also where no `settings.json` can be written: the engine, SAPI5, the command-line program (I-69)
 4. [ ] The Configurator's dictionary editor reads the keys the engine reads: `character`, `pronunciation`, `emoji`, `text` (I-70)
 5. [ ] The Configurator's dictionary editor reads `\uXXXX` (I-71)
 6. [ ] A commented-out key inside an accent lexicon entry is a comment (I-72)

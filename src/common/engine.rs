@@ -943,18 +943,24 @@ impl Engine {
 
     /// Applies the user's `settings.json` and, unless the user switched them
     /// off, the user's dictionaries from the configuration directory. False
-    /// when a missing settings file could not be created.
+    /// when a missing settings file could not be created: the defaults are
+    /// applied then, and the user's dictionaries are loaded all the same.
     ///
     /// Call it after loading the bundled dictionaries: the user's entries go
     /// on top of them. Called again, it replaces the user's entries of the
     /// last call.
     pub fn load_user_config(&mut self) -> bool {
-        let mut config = UserConfig::new();
-        if !config.load_settings() {
-            return false;
-        }
+        self.load_config(UserConfig::new())
+    }
+
+    /// [`load_user_config`](Self::load_user_config) for a configuration
+    /// that has not been read yet. A folder that cannot be written to, with
+    /// no `settings.json` in it, may still hold the user's dictionaries:
+    /// until 2026-12-15 they were not loaded then (I-69).
+    fn load_config(&mut self, mut config: UserConfig) -> bool {
+        let loaded = config.load_settings();
         self.apply_user_config(&config);
-        true
+        loaded
     }
 
     /// Applies a configuration that has been read: every setting, the
@@ -1506,6 +1512,36 @@ mod tests {
         assert_ne!(config.modified_times(), before);
         std::fs::remove_file(config.path("accents_sl.json").unwrap()).unwrap();
         assert_eq!(config.modified_times(), before);
+    }
+
+    /// A folder that cannot be written to, with no settings.json in it: no
+    /// default file can be made, and the user's dictionaries of the folder
+    /// apply all the same, with the default settings (I-69). Until
+    /// 2026-12-15 the engine returned before it loaded them.
+    #[cfg(unix)]
+    #[test]
+    fn the_users_dictionaries_load_where_no_settings_file_can_be_written() {
+        use std::os::unix::fs::PermissionsExt;
+        let access = |dir: &Path, mode| std::fs::set_permissions(dir, std::fs::Permissions::from_mode(mode));
+        let dir = std::env::temp_dir().join(format!("laprdus-engine-read-only-{}", std::process::id()));
+        let _ = access(&dir, 0o755);
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("a configuration directory");
+        std::fs::write(dir.join("user.json"), USER).expect("user.json");
+        access(&dir, 0o555).expect("a directory that cannot be written to");
+
+        let mut engine = zvonko();
+        with_bundled(&mut engine);
+        engine.update_params(|params| params.speed = 2.0);
+        let loaded = engine.load_config(UserConfig::in_directory(&dir));
+        let written = dir.join(UserConfig::SETTINGS).exists();
+        access(&dir, 0o755).expect("a directory that can be removed");
+        let _ = std::fs::remove_dir_all(&dir);
+
+        // An administrator writes to any folder: the file is made then
+        assert_eq!(loaded, written);
+        assert_eq!(engine.preprocess("Laprdus Biokovo"), "Lapardus Bijokovo");
+        assert_eq!(engine.params().speed, 1.0);
     }
 
     /// A user's spelling entry that reads like the announcement of a

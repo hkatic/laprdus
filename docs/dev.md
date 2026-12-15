@@ -430,7 +430,12 @@ that is no JSON object give the defaults, and text that is not UTF-8 costs
 the characters that are not, so a file saved in a Windows code page keeps
 its settings. Until then, as in version 1.0, each of those was written over
 with the defaults, also when the file was read at the moment another
-program had emptied it to write it anew.
+program had emptied it to write it anew. Where there is no file and none
+can be written (a folder closed to writing), `load_settings()` returns
+false, and the user's dictionaries of the folder apply all the same, with
+the default settings: `Engine::load_user_config()`, the SAPI5 driver and
+the command-line program apply the configuration whatever it returns (I-69;
+until then they stopped there, as 1.0 did).
 
 The entries of such a file are found by `json_entries()`
 (`src/common/text/frontend/user_lexicon.rs`), which also reads the accent
