@@ -6,6 +6,22 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## The feedback folder (2026-12-15)
+
+The maintainer's folder again, in Croatian. New: the Croatian tester's list of about 150 words (I-58, Croatian only); the Slovenian tester's *samodokončanje* (I-59); the general note that app names are stressed on the middle syllable (I-60). The other Slovenian files are empty, and no earlier question has an answer.
+
+Decisions (the maintainer's, 2026-12-15):
+- *oblika* always oblíka; *pojave* the verb only next to "se"; *plaća* long as verb and noun; *uključi*, *isključi* the command unless the sentence shows the third person.
+- As before: on `beta`, then `beta` into `dev`, `dev` into `lang-pl`, `lang-en` and `lang-es-419`, and those into `lang-wip`; build 64 from `lang-wip` on the Mac, the S22 and the iPhone; the six branches pushed.
+
+In order:
+
+1. [x] Croatian: the fifth list, the names and the readings by context (I-58): d5303e8
+2. [x] Slovenian: compounds of samo- (I-59): ddca916
+3. [x] App names in the four languages (I-60): 4e2cb90
+4. [x] Questions for the testers in their folders (`pitanja_2026-12-15.txt`)
+5. [ ] The full check, an independent review, the merges, build 64 on the devices, the push
+
 ## The feedback folder (2026-12-11, evening)
 
 The Croatian tester's `accentuation.txt` was replaced in the evening by three words: ``napretka, ``napredak and pa``keta, long, in every form (I-57, Croatian only). Nothing else in the folder is new: the general notes are empty, the Slovenian notes are this morning's (I-47, I-55, I-56), and no question of 2026-12-09, 2026-12-10 or 2026-12-11 has an answer yet.
@@ -445,6 +461,17 @@ The tests `tests/dsp_against_cpp.rs`, `tests/frontend_against_cpp.rs` and `tests
 
 ## Questions waiting for an answer
 
+- **For the Croatian tester** (asked on 2026-12-15, `Croatian Testers Feedback/pitanja_2026-12-15.txt`), all I-58 but the last:
+  - The bare dokument, element, eksponent, citat as before: right, or on the same syllable as their other forms?
+  - toliko, ukoliko on the first syllable too, like koliko?
+  - napísan beside nàpišem, or nàpisan? The presents razmíšljam, nastúpam, pristúpam, osvjèžim? ìstaknem beside istàknuti?
+  - planovi short beside the long plan? prézimena or prezimèna? profíli (the dictionaries) or profìli (the list)?
+  - mog, mom, tvog, tvom, svog long along with svom?
+  - poziva the verb short (HJP pòzīva) beside the long póziva of the noun?
+  - naći, poći, ući, izaći, primiti, usporediti, preglednica, which the list does not have?
+  - Android on the second syllable, as in the dictionaries? Other app names? (I-60)
+- **For the Slovenian tester** (asked on 2026-12-15, `Slovenian Testers Feedback/pitanja_2026-12-15.txt`, with the questions of 2026-12-10 again):
+  - Android on the second syllable, as SSKJ² has it? podcast with an open o, as eSSKJ's pôdkast? Other app names? (I-60)
 - **For the Slovenian tester** (asked on 2026-12-10, `Slovenian Testers Feedback/pitanja_2026-12-10.txt`):
   - Copilot: with its c, as now, Kopilot, or Kopajlot? (I-47)
   - iOS and macOS on the last syllable, as English and now, or on the first? (I-47)

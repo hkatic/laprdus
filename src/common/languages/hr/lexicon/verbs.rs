@@ -145,7 +145,7 @@ pub(crate) static VERBS: &[&str] = &[
     "pok'a:z=tp", "pok'a:ž=e<", "prik'a:z=tp", "prik'a:ž=e<", "dok'a:z=tp",
     "dok'a:ž=e<", "otk'a:z=tp", "otk'a:ž=e<", "zak'a:z=tp", "zak'a:ž=e<",
     "isk'a:z=tp", "isk'a:ž=e<", "uk'a:z=tp", "uk'a:ž=e<", "p'i:s=t",
-    "p'i:š=e", "nap'i:s=tp", "nap'i:š=e<", "up'i:s=tp", "up'i:š=e<",
+    "p'i:š=e", "nap'i:s=tp", "nap'i:š=e<!", "up'i:s=tp", "up'i:š=e<",
     "isp'i:s=tp", "isp'i:š=e<", "op'i:s=tp", "op'i:š=e<", "zap'i:s=tp",
     "zap'i:š=e<", "potp'i:s=tp", "potp'i:š=e<", "prep'i:s=tp", "prep'i:š=e<",
     "otp'i:s=tp", "otp'i:š=e<", "pop'i:s=tp", "pop'i:š=e<", "dop'i:s=tp",
@@ -157,7 +157,7 @@ pub(crate) static VERBS: &[&str] = &[
     "razm'ak=u<p!", "dod'i:r=u<p", "dot'ak=u<p", "spom'e:=u<p", "napom'e:=u<pn",
     "iz'ostav=i", "up'u:t=i<pn", "stv'a:r=a", "otv'a:r=a<", "zatv'a:r=a<",
     "pretv'a:r=a<", "odgov'a:r=a<", "razgov'a:r=a<!", "dogov'a:r=a<",
-    "izgov'a:r=a<", "pon'a:vlj=a<", "obn'a:vlj=a<", "pripr'e:m=a<n",
+    "izgov'a:r=a<", "pon'a:vlj=a<!", "obn'a:vlj=a<", "pripr'e:m=a<n",
     "spr'e:m=a", "opr'e:m=a<n", "premj'e:št=a<", "namj'e:št=a<", "pre'usmjer=i",
     "z'a:mjer=i", "iskor'ist=i<p", "sl'u:ž=i", "posl'u:ž=i<p", "zasl'u:ž=i<p",
     "zam'ol=i<p", "don'os=i<n", "odn'os=i<n", "pren'os=i<", "un'os=i<n",
@@ -315,4 +315,24 @@ pub(crate) static VERBS: &[&str] = &[
     // zagovárām, protívīm, zavírite, usúdila, the Croatian present keeping
     // the infinitive's accent
     "zagov'a:r=a<", "ogov'a:r=a<", "prot'i:v=i<", "zav'i:r=i<", "us'u:d=i<",
+    // The Croatian tester's fifth list, 2026-12-15 (ISSUES.md I-58). With
+    // HJP's accents: gnjáviti, jávljati, prímati, vládati, tícati, pláćati
+    // (their falling presents are exact entries), ìspravljati, ìsticati
+    // ìstičēm, nàdzirati nàdzirēm, pòkupiti, pòzdravljati, rȕkovati (Školski
+    // also rukòvati), istàknuti but ìstaknēm ìstaknūt; ponášati se but
+    // pònāšām, which the tester writes out, as nàpišeš and pònavljaš: these
+    // two above carry ! now
+    "gnj/a:v=i", "j/a:vlj=a", "pr/i:m=a", "vl/a:d=a", "t/i:c=t", "pl/a:ć=a",
+    "/ispravlj=a", "/istic=t", "/istič=e", "n/adzir=te", "p/okup=i",
+    "p/ozdravlj=a", "r^ukov=t", "ist'ak=u<p!", "pon'a:š=a<!",
+    // HJP poráditi, nastúpati, pristúpati, razmíšljati, usvájati, uvláčiti,
+    // uporéditi, whose present moves in the dictionaries (pòrādīm,
+    // nàstūpām, ràzmīšljām); the tester marks one form and asks for every
+    // tense (usvájamo), so the Croatian present keeps the infinitive's
+    // accent; of uporediti they wrote upòredimo (the lexicon)
+    "por'a:d=i<", "nast'u:p=a<", "prist'u:p=a<", "razm'i:šlj=a<",
+    "usv'a:j=a<", "uvl'a:č=i<", "upor'e:d=i<p",
+    // HJP pròvjeriti; the tester: long. HJP òsvježiti; the tester: osvjèži.
+    // Serbian defìnisati, dèfinišēm, which HJP lacks; the tester: defìnisati
+    "pr/o:vjer=i", "osvj/ež=i", "def/inis=t", "def/iniš=e",
 ];
