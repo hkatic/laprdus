@@ -73,7 +73,7 @@ pub(super) static ENTRIES: &[&str] = &[
     // ---- Words with non-initial stress ----
     "doviđ'e:nja", "dobrod'oš*", "izv'ol*", "izv'i:ni*", "opr'osti*",
     "zahv'a:lj*", "gosp'odin*", "gosp'odo", "međ'utim", "več'eras",
-    "ov'ako", "on'ako", "kol'iko", "tol'iko", "ukol'iko", "odj'ednom",
+    "ov'ako", "on'ako", "tol'iko", "ukol'iko", "odj'ednom",
     // ȉnāče against the rule for -ač (ináče); uòstālom, ionàkō
     "^inače", "u'ostalom", "ion'ako",
     "otpr'ilike", "zan'imljiv*", "izgl'e:da*", "post'oj*",
@@ -176,7 +176,7 @@ pub(super) static ENTRIES: &[&str] = &[
 
     // ---- Exceptions to the -ina rule (see StressRules::strong) ----
     "g^odin*", "^istin*", "c^arin*", "l/avin*", "st^otin*", "lj^etin*",
-    "p/okrajin*", "/otadžbin*", "p/ostojbin*", "sudb'in*", "deset'in*",
+    "p/okrajin*", "/otadžbin*", "p/ostojbin*", "deset'in*",
     "sv^injetin*", "g/ovedin*", "p/iletin*", "j/anjetin*", "j/agnjetin*",
     "t/eletin*", "j/unetin*", "p^aučin*", "K^utin*", "Kr^apin*",
     "j/edina", "j/edine", "j/edini", "j/edinu", "j/edino", "j/edinom",
@@ -187,7 +187,7 @@ pub(super) static ENTRIES: &[&str] = &[
 
     // ---- Nouns in -ica with non-initial stress ----
     "učit'eljic*", "jed'inic*", "tipk'o:vnic*", "uči'onic*", "radi'onic*",
-    "lub'enic*", "gol'ubic*", "kob'asic*", "prodav'aonic*", "spav'aonic*",
+    "lub'enic*", "gol'ubic*", "kob'asic*", "prodava'onic*", "spav'aonic*",
     "čit'aonic*", "bolnič'a:rk*",
 
     // ---- Frequent words the rules get wrong ----
@@ -709,9 +709,7 @@ pub(super) static ENTRIES: &[&str] = &[
     // nezaobìlazan, zaobìlazan in every form (Rečnik Matice srpske
     // nȅzaobilāzan, in the Serbian and Bosnian tables)
     "nezaob/ilaz*", "nezaob/ilazn*", "zaob/ilazan", "zaob/ilazn*", "zaob/ilaznic*",
-    // bòja in every case; "boji", "boje" are also forms of bòjiti and
-    // bȍjati se, the noun has them
-    "b/oj|a|e|i|u|om|ama",
+    // boja: at the end, the Croatian tester's bója (I-58)
     // tȇško, tȇškī, but téžak, téška (HJP, Rečnik Matice srpske,
     // Wiktionary; Školski rječnik tȇžak); tȅžē, tȅžī. Not a stem: tèškoća
     "t^e:šk|o|i|og|oga|om|ome|omu|oj|ih|im|ima", "t/e:šk|a|e|u", "t/e:žak",
@@ -741,9 +739,8 @@ pub(super) static ENTRIES: &[&str] = &[
     // vážan, vážna, vážnōst, but vȃžno, vȃžnī and vàžnijī
     "v/a:žan", "v/a:žna", "v^a:žn|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "v/ažnij*", "v/a:žnost*", "v/a:žnošću",
-    // lȁžan, lȁžno, lȁžnī, lȁžnōst, but làžna and làžnijī; lȃž, lȁži,
-    // làžima
-    "l^ažan", "l/ažna", "l^ažn|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    // làžnijī, lȁžnōst; lȃž, lȁži, làžima (lažan, lažna, lažno: at the end,
+    // the Croatian tester's, I-58)
     "l/ažnij*", "l^ažnost*", "l^ažnošću", "l^a:ž", "l^až|i|ju", "l/ažima",
     // rúža in every case; not a stem: rȗžan, rȗžno
     "r/u:ž|a|e|i|u|om|ama",
@@ -1203,8 +1200,9 @@ pub(super) static ENTRIES: &[&str] = &[
     "medijat/e:k|a|e|i|u|o|om|ama", "medijat/e:ci",
     "r^o:tor||a|u|e|om|i|ima",
     "akt/i:vnost||i|ima", "akt/i:vnošću",
-    // HJP elèment; a Croatian tester, 2026-12-10 (ISSUES.md I-43): èlement
-    "/element||a|u|e|om|i|ima", "/elemenata",
+    // HJP elèment; a Croatian tester, 2026-12-10 (ISSUES.md I-43): èlement,
+    // the bare word; the forms with an ending are at the end (I-58)
+    "/element",
     // Prefer ŠR snȉmka (HJP snȋmka); G pl snȉmākā / snȋmkā / snȉmkī.
     // The homographic snȋmkā is selected by the existing case-cue pass.
     "sn^imk|a|e|i|u|o|om|ama", "sn^imci", "sn^imaka",
@@ -1844,4 +1842,173 @@ pub(super) static ENTRIES: &[&str] = &[
     // the first syllable, as the two dictionaries have it. pàkētnī stays
     "pak/e:t|a|u|om|i|e|ima",
     "pak/etić||a|u|em|i|e|ima",
+
+    // The Croatian tester's fifth list, 2026-12-15 (ISSUES.md I-58;
+    // docs/formant.md, "Stress"), every form of each word. The tester gives
+    // the syllable and, with a double mark, the length; HJP and Školski
+    // rječnik (looked up 2026-12-15) the tone, and the length under a single
+    // mark. Where the tester wants a long vowel the dictionaries have short,
+    // a short falling becomes long falling, a short rising long rising. A
+    // comment says where the tester's syllable is not the dictionaries'. The
+    // verbs are in verbs.rs, the names in tools/formant/persons.tsv.
+    //
+    // A long first syllable, as in HJP or Školski: fókus (Školski fȏkus),
+    // jȃko, jávljānje, náredba, nástup, póziv, prégled, préglednīk, prékid,
+    // príručnīk, prístup, próred, svójstvo (G mn svȏjstāvā), tvórnica,
+    // tvórničkī, únos, vláda, zȃbrana, záglāvlje, zápis, zápisnīk, rȃsprava.
+    // unosi and unose are also the present of unositi and are left out
+    "f/o:kus||a|u|om|i|e|ima",
+    "j^a:ko",
+    "j/a:vljanj|e|a|u|em|ima",
+    "n/a:redb|a|e|i|u|o|om|ama", "n/a:redaba",
+    "n/a:redben|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "nen/a:redben|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "n/a:stup||a|u|om|i|e|ima",
+    "p/o:ziv||a|u|om|i|e|ima",
+    "pr/e:gled||a|u|om|i|e|ima",
+    "pr/e:gledni|k|ka|ku|kom|ke|ci|cima|če",
+    "pr/e:kid||a|u|om|i|e|ima",
+    "pr/i:ručni|k|ka|ku|kom|ke|ci|cima|če",
+    "pr/i:stup||a|u|om|i|e|ima",
+    "pr/o:red||a|u|om|i|e|ima",
+    "sv/o:jstv|o|a|u|om|ima", "sv^o:jstava",
+    "tv/o:rnic|a|e|i|u|o|om|ama", "tv/o:rničk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "/u:nos||a|u|om|ima",
+    "vl/a:d|a|e|i|u|o|om|ama",
+    "z^a:bran|a|e|i|u|o|om|ama",
+    "z/a:glavlj|e|a|u|em|ima",
+    "z/a:pis||a|u|om|i|e|ima",
+    "z/a:pisni|k|ka|ku|kom|ke|ci|cima|če",
+    "r^a:sprav|a|e|i|u|o|om|ama",
+    // HJP nȋz, N mn nízovi; plȃn, N mn plȁnovi (the tester marked the
+    // singular); mȃlj, G málja; pȗt, G púta, N mn pútevi, pútovi. niz is the
+    // noun unless clause.rs finds the preposition (niz stepenice)
+    "n^i:z||a|u|om", "n/i:zov|i|a|e|ima",
+    "pl^a:n||a|u|om", "pl^anov|i|a|e|ima",
+    "m^a:lj", "m/a:lj|a|u|em|evi|eva|eve|evima",
+    "p^u:t", "p/u:t|a|u|em|om|i|ima|evi|eva|eve|evima|ovi|ova|ove|ovima",
+    // HJP glȗh, glȗp, odr. glȗhī, glȗpī, but glúha, glúpa
+    "gl^u:h||o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "gl/u:ha",
+    "gl^u:p||o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "gl/u:pa",
+    // HJP svȏm, svȏg(a); Školski mȏg(a), mȏm(u/e), tvȏg(a), tvȏm(u/e)
+    "sv^o:|m|me|mu|g|ga", "m^o:|m|me|mu|g|ga", "tv^o:|m|me|mu|g|ga",
+    // HJP pláća, the noun; pláćati, prez. plȃćām. plaća is both, the
+    // noun's tone (the maintainer: both long)
+    "pl/a:ć|a|e|i|u|o|om|ama",
+    "pl^a:ć|am|aš|amo|ate|aj|ajmo|ajte",
+    // HJP prȍvjera, the noun, whose provjere is also pròvjeriti's third
+    // person plural: it stays short, beside the tester's próvjeriti
+    "pr^ovjer|a|e|u|o|om|ama",
+    // HJP jȃvljām, prȋmām, gnjȃvīm, vlȃdām, tȋčēm, prȏći prȏđēm próđi: the
+    // falling presents (VERBS has the infinitives)
+    "j^a:vlj|am|aš|a|amo|ate|aj|ajmo|ajte",
+    "pr^i:m|am|aš|a|amo|ate|aj|ajmo|ajte",
+    "gnj^a:v|im|iš|imo|ite|e", "gnj/a:vljenj|e|a|u|em",
+    "vl^a:d|am|aš|amo|ate|aj|ajmo|ajte",
+    "vl/a:dajuć|i|a|e|eg|ega|em|emu|oj|om|u|ih|im|ima",
+    "t^i:č|em|eš|e|emo|ete|u",
+    "pr^o:ći", "pr^o:đ|em|eš|e|emo|ete|u", "pr/o:đi||te|mo",
+    //
+    // A long first syllable where the dictionaries have it short: HJP bòja,
+    // dàljīnskī, lȁžan (làžna), nàpredan, pòdrūčje, prèzime (N mn prezimèna)
+    "b/o:j|a|e|i|u|o|om|ama",
+    "d/a:ljinsk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "l^a:žan", "l/a:žna", "l^a:žn|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "n/a:pred|an|na|no|ni|ne|nu|nog|noga|nom|nome|nomu|noj|nih|nim|nima",
+    "p/o:dručj|e|a|u|em|ima",
+    "pr/e:zime", "pr/e:zimen|a|u|om|ima",
+    // HJP rȕkujēm (Školski rùkujēm): long falling, since the long rising
+    // rúkuje was heard on the next syllable (as tuga, I-51)
+    "r^u:kuj||em|eš|e|emo|ete|u|ući|mo|te",
+    //
+    // A short first syllable: HJP djȅlomično, nȅpravīlan, nȅsebičan,
+    // òstālī, ìzgrāđen, ùpīsān (the tester marks its long i too), prilàgođen,
+    // lìvada, ùnutar, kòliko (Školski; HJP kolìko), tàlent or tàlenat,
+    // sȕdbina (Školski sudbìna), Kìnēz, G Kinéza
+    "dj^elimič|an|na|no|ni|ne|nu|nog|noga|nom|nome|nomu|noj|nih|nim|nima",
+    "n^epravil|an|na|no|ni|ne|nu|nog|noga|nom|nome|nomu|noj|nih|nim|nima",
+    "n^esebič|an|na|no|ni|ne|nu|nog|noga|nom|nome|nomu|noj|nih|nim|nima",
+    "/ostal|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "/izgrađen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "/upi:san||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "l/ivad|a|e|i|u|o|om|ama",
+    "/unutar",
+    "k/oliko",
+    "t/alent||a|u|om|i|e|ima", "t/alenat", "t/alenata",
+    "s^udbin|a|e|i|u|o|om|ama", "s^udbinsk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "k/inez", "kin/e:z|a|u|om|i|e|ima",
+    //
+    // Later in the word, as in the dictionaries: algorìtam, logarìtam,
+    // cìtāt citáta, definícija, dobrodòšlica, funkcionálnōst, jednàdžba (G mn
+    // jednàdžābā), kandìdāt kandidáta, katastrófa, koordináta, performànsa,
+    // pogòtovo, poslùžitelj, upràvitelj, podrazùmijēvām, podrazùmijēvān (also
+    // written without the i), poravnánje, porinúće, poteškòća, prèčac prečàca,
+    // pròmīl promíla, pròfīl profíla, prodavaònica (Školski; HJP
+    // prodavaónica: the stem above), razlùčīvōst, račùnār računára, sìmbōl
+    // simbóla, slabovídnōst, sljepòća, svjetlìna, tipkóvnica, uvláčēnje,
+    // uređìvāčkī, upòrēdīm, zemáljā, direktȏrij
+    "algor/it|am|ma|mu|mom|mi|me|mima|ama", "algor/itamsk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "logar/it|am|ma|mu|mom|mi|me|mima|ama", "logar/itamsk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "c/itat", "cit/a:t|a|u|om|i|e|ima",
+    "defin/i:cij|a|e|i|u|o|om|ama",
+    "dobrod/ošlic|a|e|i|u|o|om|ama",
+    "funkcion/a:lnost||i|ima", "funkcion/a:lnošću",
+    "jedn/adžb|a|e|i|u|o|om|ama", "jedn/adžaba",
+    "kand/idat", "kandid/a:t|a|u|e|om|i|ima",
+    "katastr/o:f|a|e|i|u|o|om|ama",
+    "koordin/a:t|a|e|i|u|o|om|ama",
+    "perform/ans|a|e|i|u|o|om|ama", "perform/anc|a|e|i|u|o|om|ama",
+    "pog/otov|o|u",
+    "posl/užitelj||a|u|em|i|e|ima", "upr/avitelj||a|u|em|i|e|ima",
+    "podraz/umijev|am|aš|a|amo|ate|aj|ajte", "podrazum/ijevaju", "podraz/umijevan||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "podraz/umjev|am|aš|a|amo|ate|aj|ajte", "podraz/umjevan||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "poravn/a:nj|e|a|u|em|ima",
+    "porin/u:ć|e|a|u|em|ima",
+    "nedef/inisan*", // beside defìnisan, which the rules have
+    "potešk/oć|a|e|i|u|o|om|ama",
+    "pr/ečac", "preč/ac|a|u|em|i|e|ima",
+    "pr/omil", "prom/i:l|a|u|om|i|e|ima",
+    "pr/ofil", "prof/i:l|a|u|om|i|e|ima",
+    "razl/učiv||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "razl/učivost||i|ima", "razl/učivošću",
+    "rač/unar", "račun/a:r|a|u|om|em|i|e|ima",
+    "s/imbol", "simb/o:l|a|u|om|i|e|ima",
+    "slabov/i:dnost||i|ima", "slabov/i:dnošću",
+    "sljep/oć|a|e|i|u|o|om|ama",
+    "svjetl/in|a|e|i|u|o|om|ama",
+    "tipk/o:vničk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "uređ/ivačk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "uvl/a:čenj|e|a|u|em|ima",
+    "up/ored|im|iš|imo|e",
+    "zem/a:lja",
+    "direkt/o:rij||a|u|em|i|e|ima",
+    "pril/agođen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    //
+    // Later in the word, where the tester departs from the dictionaries.
+    // HJP dokùment, ekspònent, elèment in every case, G mn dòdātākā,
+    // glȕhoslijēp (Školski), kònkretan, milisekùnda, òblikovānje. The bare
+    // dokument, eksponent and element stay as they were, like paket (I-57);
+    // oblika is long also in the singular (the maintainer, 2026-12-15),
+    // oblik, obliku and oblikom stay on the first syllable
+    "dokum/ent|a|u|om|i|e|ima", "dokum/enata",
+    "ekspon/ent|a|u|om|i|e|ima", "ekspon/enata",
+    "elem/ent|a|u|om|i|e|ima", "elem/enata",
+    "dod/a:taka",
+    "gluhosl/ije:p||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "konkr/et|an|na|no|ni|ne|nu|nog|noga|nom|nome|nomu|noj|nih|nim|nima",
+    "milisek/u:nd|a|e|i|u|o|om|ama",
+    "obl/i:ka",
+    "oblikov/a:nj|e|a|u|em|ima",
+    // The -irati rule gives kontrolírati, kontrolíram; the stem kontr'o:l*
+    // had taken kontrolira, as the stem p/auz* pauzira
+    "kontrol/i:ra",
+
+    // ---- App names the English rules stress in the middle, on the syllable
+    // English has (CMUdict: N OW1 T P AE2 D, AE1 M AH0 Z AA2 N, AE1 K R AH0
+    // B AE2 T; the rest are not in it), in every form: the maintainer's
+    // report of 2026-12-15, ISSUES.md I-60. Amazona is left as it
+    // was: it is also the river (HJP Amazòna). Mastodon is in the table of
+    // names. The telegram has the accent of the app (HJP and Školski
+    // rječnik tȅlegram) ----
+    "n'otepad||a|u|om|i|e|ov|ima", "'amazon||u|om|ov|ova|ovo|ovi|ove|ovu|ovog|ovoj|ovom|ovih|ovim",
+    "'acrobat||a|u|om", "d'eezer||a|u|om", "f'oobar||a|u|om", "p'atreon||a|u|om", "b'inance||a|u|om",
+    "t^elegram||a|u|om|i|e|ima",
 ];

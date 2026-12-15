@@ -2379,6 +2379,110 @@ alone. Serbian and Bosnian are unchanged. Test:
 `napredak_and_paket_follow_the_tester_in_every_form` in
 `src/common/languages/tests.rs`.
 
+**The fifth list, 15 December 2026.**
+
+The Croatian tester's list of about 150 words (`ISSUES.md` I-58), every
+form of each. A mark gives the stressed syllable, a double mark a long one.
+Before the round the engine read 16 of the 155 marked forms so. Each word
+was looked up in HJP and Školski rječnik the same day, and the rules were:
+
+- **The place and the length are the tester's**, the tone the
+  dictionaries', and so is the length under a single mark (*kandìdat*,
+  *kandidáta*). A short falling vowel the tester wants long becomes long
+  falling (*zabrana* *zȃbrana*, *rasprava* *rȃsprava*, *lažno* *lȃžno*), a
+  short rising one long rising (*poziv* *póziv*, *pregled* *prégled*,
+  *zapis* *zápis*, *vlada* *vláda*).
+- **Right as asked, but long rising**: *rukuje* and *Mirko* become long
+  falling, *rȗkuje*, *Mȋrko*, as *tuga* did (I-51): the rising tone is
+  heard on the next syllable.
+- **With the dictionaries**: most of the list, among them *algorìtam*,
+  *definícija*, *jednàdžba*, *katastrófa*, *koordináta*, *logarìtam*,
+  *pogòtovo*, *poslùžitelj*, *porinúće*, *poteškòća*, *prèčac* *prečàca*,
+  *pròmil* *promíla*, *pròfil* *profíla*, *račùnar* *računára*, *sìmbol*
+  *simbóla*, *sljepòća*, *svjetlìna*, *upràvitelj*, *zemálja*,
+  *podrazùmijeva*, *ìzgrađen*, *prilàgođen*, *ùpīsan*, *nàpišem*; *mȃlj*
+  *málja*, *nȋz*, *plȃn* (*plȁnovi*), *pȗt* *púta*, *glȗp* *glúpa*, *svȏm*.
+- **Against the dictionaries, at the tester's word**: *bója* (HJP *bòja*),
+  *dáljinski* (*dàljīnskī*), *nápredan* (*nàpredan*), *pódručje*
+  (*pòdrūčje*), *prézime* (*prèzime*), *lȃžan* (*lȁžan*), *dokumènta*
+  (*dokùmenta*), *eksponènta*, *elemènta*, *dodátaka* (*dòdātākā*),
+  *gluhoslijép* (*glȕhoslijēp*), *konkrètan* (*kònkretan*),
+  *milisekúnda* (*milisekùnda*), *oblikovánje* (*òblikovānje*), and the
+  verbs *próvjeriti*, *ponáša* as *pònaša*, *ponášati*, *razmíšljati*,
+  *nastúpati*, *pristúpati*, *usvájati*, *uvláčiti*, *poráditi*, long.
+- **Decided by the maintainer**: the bare *dokument*, *eksponent*,
+  *element*, *citat* stay as they were, like *paket* (I-57); *oblíka* is
+  long in the singular too, while *oblik*, *obliku*, *oblikom* stay on the
+  first syllable; *pláća* is long as the noun and *plȃća* as the verb's
+  other persons (the form *plaća* has the noun's tone).
+
+Verbs: one mark keeps the syllable in every tense (*razmíšljati,
+razmíšljam*); where the tester marks the present and the infinitive apart,
+the present shifts (*nàpišeš, napísati*; *pònavlja, ponávljati*; *pònaša,
+ponášati*). `VERBS` (`hr/lexicon/verbs.rs`) has them with `!` (the Croatian
+present shifts too); the long falling presents of the dictionaries
+(*jȃvljām*, *prȋmām*, *vlȃdām*, *gnjȃvīm*, *plȃćām*, *tȋčēm*, *prȏđēm*) are
+exact forms. Other verbs of the same types keep the tester's answer of
+2026-10-08.
+
+What the clause decides (`hr/clause.rs`; the counts are of hr500k,
+CLARIN.SI 11356/1792):
+
+| Words | Rule | Measured |
+|-------|------|----------|
+| *uključi*, *isključi* | the command (*ukljúči*) by default, the third person (*ùključi*) after a pronoun or an adverb that stands by one, after its own *se* up to four words before (*Zaslon se nakon minute isključi*), in a clause that *da*, *kad*, *ako*, *koji* ... opened, or joined to a third person (*Ivan dođe i uključi*); a noun right before it is no such mark (*Tipka uključi*), nor an adverb that opens a label (*Automatski uključi titlove*) | the 4 of the corpus right |
+| *boji, boje*; *pojavi, pojave* | the verbs *bòji se*, *pojávi se* by their *se*, after the word or up to four words before, unless it is another verb's (*Što se tiče pojave virusa*, *Boje se mijenjaju*); else the nouns *bóje*, *pȍjave* | 97 of 97 nouns, 28 of 31 verbs |
+| *niz* | the noun *nȋz* unless a word in -u follows, the feminine accusative (*niz ulicu*), or another thing one goes down (*niz stepenice*) | 80 of 80 nouns, 4 of 5 prepositions |
+| *nastupa*, *poziva* | the verbs *nastúpa*, *pòziva*, unless alone or after a word that calls for a genitive (*od posljednjeg nastupa*, *broj poziva*): then *nástupa*, *póziva* | *nastupa* 33 of 35, *poziva* 45 of 47 |
+| *pristupa*, *pregleda*, *prekida* | the nouns, the verb only after its subject or *se* | 42 of 42 nouns, 1 of 7 verbs |
+| *poradi* | the preposition *pȍradi* before its genitive (*poradi toga*), else *porádi* (*Poradi na tome*) | |
+| *u planu*, *u nizu*, *u provjeri* | the locative *plánu*, *nízu*; the noun *prȍvjeri*, beside the command *próvjeri* | |
+
+Names (`tools/formant/persons.tsv`, rows of Croatian alone): *Fáruk*,
+*Kítić*, *Ívkić*, *Dívić*, *Vínković*, *Márković* (HJP *Màrković*),
+*Zdrávković*, *Mȋrko*, *Tȏma* (HJP *Tȍma*), *Káta*. *Kata* and *toma* are
+forms of *kat* and *tom* as well, so they need the capital; *Marko*, *Toma*
+and *Kata* read as the name at the head of a sentence too (the table had
+skipped *Marko* there as a form of the noun *marka*), while their other
+forms are the common words there: *Marka je skupa*, *Tome se nadam*, *Katu
+treba popravak*. The generator now marks such forms (`=`) for each
+language apart.
+
+Old against new over 131,000 spellings (hr500k, the Croatian Hunspell
+list, the documents and tests of the repository): the Croatian readings
+that move are forms of the list, of its relatives (*naredba*, *mog*,
+*tvog*) and of I-60's app names; Serbian and Bosnian read all but the app
+names as before. Tests: `a_croatian_testers_accents_of_2026_12_15`,
+`croatian_readings_by_context_of_2026_12_15` in
+`src/common/languages/tests.rs`. An independent review of the round found 14
+readings that had become worse (*Tome se nadam* as the name, *Zaslon se
+nakon minute isključi* as the command, *Što se tiče pojave virusa* as the
+verb, the Slovenian *ribji file* as the English word); their sentences are in
+the tests.
+
+**App names in Croatian, Serbian and Bosnian, 15 December 2026.**
+
+The maintainer's report (`ISSUES.md` I-60): many foreign app names are
+stressed on a middle syllable instead of the first, among them *Messenger,
+ChatGPT, Instagram, TikTok, Facebook, WhatsApp, Outlook, Notepad, Firefox*.
+With the bundled dictionary all but *Notepad* were right in the four
+languages. About 200 names of apps, makers and devices were read in each.
+In Croatian, Serbian and Bosnian these moved to the first syllable, where
+CMUdict has it (*Notepad* N OW1 T P AE2 D, *Amazon* AE1 M AH0 Z AA2 N,
+*Acrobat* AE1 K R AH0 B AE2 T): *Notepad*, *Amazon*, *Acrobat*, *Deezer*,
+*Foobar*, *Patreon*, *Binance*, in their case forms too. They are exact
+entries of `entries.rs`, not of `english_extra.tsv`: a rerun of
+`english_words.py` would drop *control* for Serbian and Bosnian
+(`TODO.md`). *Amazona* is left as it was, since it is also the
+river; *Amazonu* and *Amazonom* are the app (*na Amazonu*), so the river's
+accusative and instrumental move with it. *Telegram* and *Mastodon* are rows of `persons.tsv`: *Telegram* with
+a capital is the app, also at the head of a sentence, where a phone reads
+its name. The telegram is *tȅlegram* in HJP and Školski rječnik, so in
+Croatian the two are read alike; in Serbian and Bosnian *telegram* keeps its
+*telègram*. *Android* stays *andròid*, HJP's accent: a question for the
+testers. Test:
+`app_names_are_stressed_as_in_english` in `src/common/languages/tests.rs`.
+
 **Ispuna, Hrvata, vatrogasci, kafanica, laganica, muškarci, policajci and nisi,
 12 October 2026.**
 
@@ -6051,6 +6155,41 @@ gained in the same round (*boost*, *iPhone*). Tests:
 `slovenian_app_names_on_the_first_syllable_2026_12_10` in
 `src/common/languages/sl/tests.rs`,
 `slovenian_app_names_through_the_bundled_dictionary` in `tests/formant.rs`.
+
+**More app names, 15 December 2026** (`ISSUES.md` I-60). The maintainer's
+report names *Notepad*, which the second-last syllable had (*notépad*).
+About 200 names of apps, makers and devices were read; some fifty that the
+rules stressed in the middle or at the end are now whole forms in
+`HAND_ENTRIES`, with their case forms, on the syllable English stresses:
+*nótepad*, *ámazon*, *ácrobat*, *pájpal*, *phótoshop*, *blúetooth*,
+*gármin*, *mínecraft*, *dísnej*, *ícloud*, *ítunes*, *duolíngo*,
+*perpléksiti*, *audáciti* ...; *pôdcast* with the open *o* of eSSKJ's
+*pôdkast*. *PayPal*, *Tidal* and the *Virtual* of *VirtualBox* keep [l] at
+the end. A whole name in the lexicon is not split at its inner capital, so
+*PowerPoint*, *OneNote*, *OneDrive* and *LinkedIn*, right as two words, are
+not listed. *Android* and *Proton* are left on their last syllable (Fran *androíd*).
+Test: `slovenian_app_names_on_the_syllable_of_english_2026_12_15` in
+`sl/tests.rs`.
+
+**Compounds of samo-, 15 December 2026** (`ISSUES.md` I-59). The tester:
+*samodokončanje* must have the stress on the *a* and both *o*'s open, in
+every case; *samopovezovanje* and *samopoškodovanje* are right. Sloleks has
+the last two and not the first, so the rule for nouns in *-anje* put the
+stress on the third-last syllable, *samodokónčanje*, whose long *o* is
+close. A compound of *samo-* that the lexicon does not know now has the
+accent of its second part, when the lexicon knows that
+(`samo_compound()` in `sl/phonemize.rs`): *samodokončánje* like
+*dokončánje*, and *samodokončáti*, *samodokončáj*. SSKJ² accents such words
+so (*sámoocenjevánje*, *sámoobtoževánje*, *sámopoškodovánje*,
+*sámozdrávljenje*), with a first, weaker accent on *samo-* that is not
+spoken here, as in the lexicon's own words; 398 of the 430 *samo-* words of
+the tables that can be compared have the accent of the second part. The
+words of the tables are not touched, *samolástnost* is an entry of its own
+(SSKJ²), and a second part of one syllable is left to the rules. The tester
+thought it had been right once; the first version with Slovenian (e3abb20)
+has the same rule for *-anje*, so no version is known that read it so. Test:
+`slovenian_compounds_of_samo_take_the_accent_of_the_second_part` in
+`sl/tests.rs`.
 
 Clitics (Toporišič: the monosyllabic prepositions and conjunctions, *ne*,
 *naj*, the forms of *biti* and the future auxiliary, *bi*, the short

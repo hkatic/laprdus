@@ -1949,3 +1949,66 @@ fn slovenian_case_forms_of_the_technical_words_2026_12_11() {
         ],
     );
 }
+
+/// A compound of samo- the lexicon does not know has the accent of its
+/// second part, in every form (the Slovenian tester's report of 2026-12-15,
+/// ISSUES.md I-59: samodokončánje, the o's open); the lexicon's own words
+/// and the ones that are no compound read as before
+#[test]
+fn slovenian_compounds_of_samo_take_the_accent_of_the_second_part() {
+    let frontend = slovenian();
+    check(
+        &frontend,
+        &[
+            ("samodokončanje", "samOdOkOnč'a:njE"),
+            ("samodokončanja", "samOdOkOnč'a:nja"),
+            ("samodokončanju", "samOdOkOnč'a:nju"),
+            ("samodokončanjem", "samOdOkOnč'a:njEm"),
+            ("Samodokončanje je vklopljeno", "samOdOkOnč'a:njE jE ukl'ó:pljEnO"),
+            ("SAMODOKONČANJE", "samOdOkOnč'a:njE"),
+            ("dokončanje", "dOkOnč'a:njE"),
+            // right before too, as the tester said
+            ("samopovezovanje", "samOpOvEzOv'a:njE"),
+            ("samopoškodovanje", "samOpOškOdOv'a:njE"),
+            ("samostojno", "samOst'ó:jnO"),
+            ("samovar", "samOv'a:r"),
+            // SSKJ² samolástnost, though lastnóst
+            ("samolastnost", "samOl'a:stnOst"),
+        ],
+    );
+}
+
+/// More app names on the syllable English stresses, with their case forms
+/// (the maintainer's report of 2026-12-15, ISSUES.md I-60); Android stays
+/// the androíd of the dictionaries, and a name with inner capitals keeps its
+/// two words
+#[test]
+fn slovenian_app_names_on_the_syllable_of_english_2026_12_15() {
+    let frontend = slovenian();
+    check(
+        &frontend,
+        &[
+            ("Notepad", "n'ó:tEpat"),
+            ("V Notepadu", "u n'ó:tEpadu"),
+            ("Amazon", "'a:mazOn"),
+            ("Na Amazonu", "na 'a:mazOnu"),
+            ("Photoshop", "ph'ó:tOshOp"),
+            ("PayPal", "p'a:jpal"),
+            ("Bluetooth", "bl'u:EtOOth"),
+            ("Garmin", "g'a:rmin"),
+            ("Minecraft", "m'i:nEcraft"),
+            ("Podcast", "p'O:tcast"),
+            ("Perplexity", "pErpl'é:ksiti"),
+            ("Duolingo", "duOl'i:ŋgO"),
+            ("iCloud", "'i:clOut"),
+            ("PowerPoint", "p'ó:vEr pO'i:nt"),
+            ("Android", "andrO'i:t"),
+            // The possessives and the cases of names in a silent -e
+            ("Garminova ura", "g'a:rminOva 'u:ra"),
+            ("V Evernotu", "w 'é:vErnOtu"),
+            // FileZilla, beside the fillet (SSKJ² filé)
+            ("FileZilla", "f'i:lEzilla"),
+            ("ribji file", "r'i:bji fil'é:"),
+        ],
+    );
+}
