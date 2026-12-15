@@ -526,19 +526,37 @@ def _clampQuality(value):
     """A voice quality value as the engine takes it: an integer 0-100."""
     try:
         value = int(round(float(value)))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         value = 50
     return max(0, min(100, value))
 
 
-def _pause(value):
+def _pause(value, default=100):
     """A pause as the engine takes it: whole milliseconds, 0-2000, in the
-    steps of NVDA's slider (10 ms)."""
+    steps of NVDA's slider (10 ms); the default for a value that is no
+    number."""
     try:
         value = int(round(float(value) / 10.0)) * 10
-    except (TypeError, ValueError):
-        value = 100
+    except (TypeError, ValueError, OverflowError):
+        value = default
     return max(0, min(2000, value))
+
+
+def _number(value, default):
+    """A number of settings.json. A value that is none (text that is not a
+    number, a list, null, not finite) reads as the default, as in the
+    engine (UserSettings::parse in src/common/config.rs), and costs no other
+    setting: until 2026-12-15 float() raised on it, and the settings read
+    after it kept the values of the last reading (I-66). A number written
+    as text ("1.5") is taken, as it always was here."""
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return default
+    # NaN is the only number that does not equal itself
+    if value != value or value in (float("inf"), float("-inf")):
+        return default
+    return value
 
 
 def _flag(value):
@@ -1674,6 +1692,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         SAPI5 voices do then (UserConfig::load_settings in
         src/common/config.rs). Until 2026-12-15 nothing was loaded then,
         the user's dictionaries included.
+
+        A value of the wrong kind ("speed": "fast") reads as its default
+        and costs no other setting (_number; I-66), again as in the engine.
         """
         settings = self._readSettingsFile()
         if settings is None:
@@ -1700,8 +1721,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
             # The Laprdus rate and pitch: NVDA's sliders scale them, or
             # with force on they are used as they are
-            self._laprdusSpeed = float(speech.get('speed', 1.0))
-            self._laprdusPitch = float(speech.get('pitch', 1.0))
+            self._laprdusSpeed = _number(speech.get('speed'), 1.0)
+            self._laprdusPitch = _number(speech.get('pitch'), 1.0)
             # A settings.json of version 1.0 (no inflection_level yet): its
             # speed and pitch were ignored unless forced, so unforced ones
             # stay normal instead of changing the rate after the upgrade
@@ -1716,7 +1737,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             _debug_log("_loadSharedSettings: speed=%.2f pitch=%.2f" % (
                 self._laprdusSpeed, self._laprdusPitch))
 
-            self._laprdusVolume = float(speech.get('volume', 1.0))
+            self._laprdusVolume = _number(speech.get('volume'), 1.0)
             self._applyVolume()
             if self._forceVolume:
                 _debug_log("_loadSharedSettings: forced volume=%.2f" % self._laprdusVolume)
@@ -1743,7 +1764,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             _debug_log("_loadSharedSettings: emoji_enabled=%s" % emoji_enabled)
 
             # The pause between spelled characters
-            spelling_pause = _pause(pauses.get('spelling', 200))
+            spelling_pause = _pause(pauses.get('spelling', 200), 200)
             self._engine.set_spelling_pause(spelling_pause)
             _debug_log("_loadSharedSettings: spelling pause=%d" % spelling_pause)
 
