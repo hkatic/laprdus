@@ -1304,14 +1304,17 @@ LAPRDUS_API size_t LAPRDUS_CALL laprdus_get_config_directory(
 
 /**
  * Load user configuration from the user config directory.
- * Creates default settings.json if it doesn't exist.
+ * Creates default settings.json if it doesn't exist. A settings.json that
+ * is there is never written: one that cannot be read gives the defaults.
  * Applies every setting of settings.json, the pauses included, and, unless
  * they are switched off there, the user's dictionaries (user.json,
  * spelling.json, emoji.json, accents.json) on top of the bundled ones: call
  * it after loading the bundled dictionaries. Called again, it replaces the
  * user's entries of the last call instead of adding them a second time.
  * @param handle Engine handle.
- * @return LAPRDUS_OK on success, error code on failure.
+ * @return LAPRDUS_OK on success; LAPRDUS_ERROR_LOAD_FAILED when there is no
+ *         settings.json and none could be written: the default settings are
+ *         applied then, and the user's dictionaries are loaded all the same.
  */
 LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_load_user_config(LaprdusHandle handle);
 

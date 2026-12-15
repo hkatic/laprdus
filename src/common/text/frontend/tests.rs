@@ -166,6 +166,20 @@ fn the_users_lexicon_counts_what_it_takes_and_what_it_skips() {
                 {\"word\": \"kami'o:n*\"} // {\"word\": \"kabina\"}\n]}";
     let (_, report) = UserLexicon::parse(json);
     assert_eq!((report.words, report.verbs, report.rejected), (1, 0, 0), "{}", report.first_error);
+    // A key that is commented out inside an entry is none either (I-72):
+    // not the form that is taken, not a second key, not the entry's language
+    let json = "{\"entries\": [\n\
+                { // \"word\": \"kabina\",\n  \"word\": \"balk'o:n*\" },\n\
+                { \"word\": \"kami'o:n*\", // \"verb\": \"zatr'ub=i\"\n },\n\
+                { /* \"language\": \"xx\", */ \"verb\": \"zatr'ub=i\" /* , \"word\": \"a\" */ }\n]}";
+    let (_, report) = UserLexicon::parse(json);
+    assert_eq!((report.words, report.verbs, report.rejected), (2, 1, 0), "{}", report.first_error);
+    // In a text the signs of a comment are text, and what is rejected is
+    // shown as it is written
+    let json = r#"{"entries": [{"word": "balk'o:n*", "comment": "see // and /* there"}, { /* "word": "kabina" */ }]}"#;
+    let (_, report) = UserLexicon::parse(json);
+    assert_eq!((report.words, report.verbs, report.rejected), (1, 0, 1));
+    assert_eq!(report.first_error, r#"{ /* "word": "kabina" */ }: neither word nor verb"#);
     // An entry cut in the middle of a word is none: the word is not whole
     for json in [
         "",

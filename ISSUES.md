@@ -27,13 +27,76 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-73 NVDA: a switch of the wrong kind in settings.json read as on
+
+- **Where:** Windows, the NVDA add-on
+- **Reported:** a third code review of `beta`, 2026-12-15, of the fix of I-66
+- **Was:** the add-on took the force switches, the emoji switch and the switch of the user's dictionaries of `settings.json` by what Python holds true, so any text was on: `"force": {"speed": "false"}` forced the Laprdus rate and NVDA's rate slider stopped working, and `"emoji": "false"` turned emoji reading on. A `"user_enabled": null`, an empty text or an empty list turned the user's dictionaries off. The engine and the SAPI5 voices read each of those as its default. Version 1.0's add-on did the same.
+- **Now:** `_switch()` reads them: a true or false is itself; text that says which (`true`, `yes`, `on`, `1`; `false`, `no`, `off`, `0`, in any case) and a number, zero or not, are taken, so what turned a switch on until now still does, and `"false"` turns it off; anything else (other text, a list, an object, null, NaN) is the switch's default, as in the engine: the force switches and the emoji off, the user's dictionaries on. The volume boost, taken from the file once, is read the same way. The add-on stays more lenient than the SAPI5 voices, which take a real true or false alone, as it is for numbers (I-66): the decision is recorded in `TODO.md`. Checked: the driver test with the add-on before the fix has `"false"`, `"no"`, `"off"`, `"0"` and `"fast"` on, and `""`, `[]`, `{}` and null turning the user's dictionaries off; every one of the 34 new checks passes now, with the 133 there were. Test: `test_a_switch_of_the_wrong_kind_is_not_on` (`tests/nvda/test_driver.py`). `.claude/rules/windows.md`, "The dictionaries under NVDA"; both changelogs.
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, on Windows (NVDA with `"force": {"speed": "false"}` in `settings.json`: NVDA's rate slider works)
+
+### I-72 A commented-out key inside an accent lexicon entry was read as live
+
+- **Where:** every platform (the engine)
+- **Reported:** a third code review of `beta`, 2026-12-15, of the fix of I-65
+- **Was:** the scanner passed over a comment between the entries of `accents.json`, but an entry's keys were then looked for in its text as it stood, a comment inside it included: of `{ // "word": "kontr'o:l*"` and, on the next line, `"word": "kontr'ol*" }` the engine took the commented-out form, while the Configurator listed the other; an entry with a commented-out `"verb"` beside its `"word"` was rejected as "both word and verb", and a commented-out `"language"` was the entry's language.
+- **Now:** an entry that holds a comment is read without it (`without_comments()`, which the dictionaries read their files with and the Configurator its entries): a key that is commented out is none. What is rejected is still shown as it is written, and in a text the signs of a comment are text. An entry without a comment is read as before. Checked: of an `accents.json` with two such entries the command-line program before the fix says "0 words, 0 verbs; 2 rejected (first: kabina: no stress or length mark)", naming a form that is commented out, and now "2 words, 0 verbs". Test: `the_users_lexicon_counts_what_it_takes_and_what_it_skips` (`src/common/text/frontend/tests.rs`). "Dictionary Updates" in `CLAUDE.md`; `docs/dev.md`.
+- **Fixed in:** 9b40412
+- **To confirm:** the maintainer (an `accents.json` whose entry has an old form behind `//` on a line of its own: the new form is heard)
+
+### I-71 The Configurator's dictionary editor corrupted \uXXXX escapes
+
+- **Where:** Windows, the Configurator
+- **Reported:** a third code review of `beta`, 2026-12-15
+- **Was:** the editor's reader knew the escapes `\n`, `\t` and `\r` and took the character after any other backslash, so `\u010dok`, which the engine reads as čok, was listed as `u010dok`, and a save wrote that into the file. Programs that write JSON in ASCII alone (Python's `json.dump` by default) write every č, š and emoji that way. Version 1.0's editor did the same.
+- **Now:** the reader takes JSON's escapes: `\uXXXX`, and two of them that make a surrogate pair as the one character they stand for (an emoji), `\b` and `\f`. Half of a pair alone is no character and is listed as U+FFFD; a `\u` without its four digits is read as it always was. Saving writes a control character other than a line break or a tab as its `\u00XX`, so what was read comes back as JSON. Checked: the editor before the fix lists `\u010dok` as `u010dok` and `\ud83d\ude00` as `ud83dude00`; it now lists čok and 😀, and the engine reads the saved file as it read the first. Test: `unicode_escapes_are_read` (the Configurator's `dictionary.rs`, which runs on Windows; here through a crate that includes the file: 8 pass). `.claude/rules/windows.md`, "Laprdus Configurator languages"; both changelogs.
+- **Fixed in:** 37ca7c9
+- **To confirm:** the maintainer, on Windows (a `user.json` whose entry is written with `\u010d` for č: the Configurator's editor shows č)
+
+### I-70 The Configurator's dictionary editor erased spelling and emoji entries written with their documented keys
+
+- **Where:** Windows, the Configurator
+- **Reported:** a third code review of `beta`, 2026-12-15
+- **Was:** the editor read an entry's `grapheme` and `phoneme` only. The engine also reads `character` and `pronunciation` in a spelling dictionary and `emoji` and `text` in an emoji dictionary, and the manual shows the spelling dictionary with `character` and `pronunciation`. A `spelling.json` written as the manual shows applied, the editor listed nothing of it, and a save from the editor wrote the file anew with the entries added in the editor alone. Version 1.0's editor did the same.
+- **Now:** the editor reads the text to match and its replacement under the names the engine reads them under, in the engine's order, from one list: `laprdus::dictionary::Kind::entry_keys()`, which the engine's spelling and emoji dictionaries use too, so the two cannot drift apart. Saving writes `grapheme` and `phoneme` as before, which the engine reads in every kind, so a file in the manual's form comes out of the editor with the same entries under the other names. A pronunciation dictionary has its two names alone, as in the engine. Checked: of a spelling dictionary with two entries in the manual's form the editor before the fix lists none and saves an empty list; the editor now lists both, and the saved file gives the engine the same entries. The engine reads every dictionary as before (its tests, and the golden corpus at the end of the round). Test: `the_keys_of_a_kind_are_those_the_engine_reads` (the Configurator's `dictionary.rs`, which runs on Windows; here through a crate that includes the file: 7 pass). `.claude/rules/windows.md`, "Laprdus Configurator languages"; both changelogs.
+- **Fixed in:** 08364c0
+- **To confirm:** the maintainer, on Windows (a `spelling.json` written as the manual shows, with `character` and `pronunciation`: the Configurator's editor lists its entries, and they are still there after a save)
+
+### I-69 Without a settings.json that can be written, the user's dictionaries were not loaded
+
+- **Where:** Windows SAPI5, Linux (Speech Dispatcher), the command-line program, hosts of the C API
+- **Reported:** a third code review of `beta`, 2026-12-15
+- **Was:** when there was no `settings.json` and none could be written (a configuration folder that cannot be written to), `Engine::load_user_config()` returned before it loaded the user's dictionaries, and the SAPI5 driver and the command-line program skipped them the same way: `user.json`, `spelling.json`, `emoji.json` and `accents.json` of that folder did not apply. I-62 had closed this for the NVDA add-on alone; version 1.0 had it everywhere.
+- **Now:** the settings are the defaults then, and the user's dictionaries are loaded all the same. `Engine::load_user_config()` applies the configuration whatever `load_settings()` returns and still returns false when no default file could be written, so `laprdus_load_user_config()` still answers `LAPRDUS_ERROR_LOAD_FAILED` there, now with the defaults applied and the dictionaries loaded (the header says so); the SAPI5 driver's `Voice::new()` and the command-line program apply the configuration always. A host that had set a rate before a call that fails gets the default rate, as after a call that succeeds without a file. Checked: with `user.json` in a folder that cannot be written to, the command-line program before the fix speaks without the entry and now gives the audio of the same folder made writable. Test: `the_users_dictionaries_load_where_no_settings_file_can_be_written` (`src/common/engine.rs`; on Unix, where a folder can be closed to writing). `docs/dev.md`; `.claude/rules/windows.md`, "The driver's setup is every platform's"; `.claude/rules/linux.md`; both changelogs.
+- **Fixed in:** 8e6a7c5
+- **To confirm:** nothing to hear in ordinary use; the maintainer may leave it to the tests
+
+### I-68 A settings.json that could not be read was written over with the defaults
+
+- **Where:** Windows SAPI5, Linux, macOS, the command-line program (every program that reads `settings.json` through the engine)
+- **Reported:** a third code review of `beta`, 2026-12-15
+- **Was:** `UserConfig::load_settings()` took a file it could not read as UTF-8, an empty one and one that was no JSON object for no file, and wrote one with the defaults in its place: a `settings.json` saved from Notepad as "Unicode" (UTF-16), or in a Windows code page with one letter outside ASCII, lost every setting at the next utterance. A SAPI5 voice that read the file at the moment the Configurator had emptied it to write it anew wrote the defaults into it. Version 1.0 did the same.
+- **Now:** a reading writes `settings.json` only when there is none. A file that is there keeps its content whatever it holds: one that cannot be opened, an empty one and one that is no JSON object give the defaults until they are mended. The file is read as bytes, and text that is not UTF-8 costs the characters that are not, so a file saved in a Windows code page keeps every setting (their names and values are ASCII); UTF-16 is not read. `load_settings()` returns false only when there is no file and none could be written, as before. Checked with the command-line program before and after the fix, each with a file in Windows-1250, in UTF-16, an empty one and one of plain text: the old program wrote over all four, the new one leaves each byte for byte, and speaks with the rate of the Windows-1250 file as with the same file in UTF-8. Test: `a_settings_file_that_is_there_is_never_written_by_a_reading` (`src/common/config.rs`). `docs/dev.md`; `.claude/rules/windows.md`, "The driver's setup is every platform's"; the manual, 5.8; both changelogs.
+- **Fixed in:** 930a707
+- **To confirm:** the maintainer, on Windows (a `settings.json` with a changed rate saved from Notepad as "UTF-16 LE": after a SAPI5 voice speaks, the file is as it was saved)
+
+### I-67 A spelling entry that read like an announcement of its character crashed the screen reader
+
+- **Where:** every platform (the engine)
+- **Reported:** a third code review of `beta`, 2026-12-15
+- **Was:** a request such as "veliko A" or "Izbrisano: w" is a screen reader's announcement of a character: its words are spoken and the character is spelled, so that the user's spelling entry of the character applies. The text of that entry was read the same way. An entry that reads like the announcement of its own character (`"character": "A", "pronunciation": "veliko A"`, or two entries that name each other) was therefore taken for an announcement, spelled the character, found the entry again, and so on until the stack ran out: spelling or typing the character, or the screen reader's own "veliko A", ended NVDA, the SAPI5 program or the Android speech service. A stack overflow is not an error the engine's guards catch.
+- **Now:** what the engine speaks for itself is read as text and never taken for an announcement: the text of a spelling entry, a character's name and the words of an announcement (`Engine::speak_plain()`; only a host's request goes through `Announcement::of`). No path leads from spelling a character back to an announcement, so no chain of entries can loop. Such an entry is spoken as its text, "veliko a". Checked: with that entry in `spelling.json` the command-line program before the fix aborts with "stack overflow" for `-s "A"` and for "veliko A", and now speaks both; the 68,207 renderings of the golden corpus, its spelled texts and announcements among them, and 19 announcements in every language and both spelling modes (266 renderings, Zvonko and Josip) are the audio of before the fix. Test: `a_spelling_entry_that_reads_like_an_announcement_is_text` (`src/common/engine.rs`). `.claude/rules/spelling.md`, "The user's spelling entries".
+- **Fixed in:** 58e0d35
+- **To confirm:** the maintainer (a `spelling.json` with `{"character": "A", "pronunciation": "veliko A"}`: typing and spelling A under a screen reader speaks "veliko a" and the screen reader goes on)
+
 ### I-66 NVDA: one unusable value in settings.json left the other settings unread
 
 - **Where:** Windows, the NVDA add-on
 - **Reported:** a second code review of `beta`, 2026-12-15, of the fix of I-62
 - **Was:** a rate, pitch or volume that was no number (`"speed": "fast"`) ended the add-on's reading of `settings.json` there: the rate and pitch were not applied again, and the emoji switch and the spelling pause were not read, so the values of the reading before stayed, while the force switches, read first, were already the new ones. The engine and the SAPI5 voices read such a value as its default and every other setting as written. Python's JSON reader also lets `NaN` and `1e999` through, and those reached the engine as a rate.
 - **Now:** such a value reads as its own default and costs no other setting: `_number()` for the rate, the pitch and the volume (1.0 for text that is not a number, a list, null or a number that is not finite), and a spelling pause that is no number is 200 ms, the engine's default, where it was 100. A number written as text (`"1.5"`) is still taken, as it always was under NVDA. Test: `test_a_value_of_the_wrong_kind_costs_only_itself` of `tests/nvda/test_driver.py` (a running driver with a forced rate of 2.0 gets a file whose rate, pitch and volume are no numbers: all three are 1.0, the emoji switch is on and the spelling pause is the file's); the driver before the fix fails three of its five checks, with the rate still 2.0. `.claude/rules/windows.md`, "The dictionaries under NVDA".
-- **Fixed in:** the commit of this entry
+- **Fixed in:** 7435aba
 - **To confirm:** the maintainer, on Windows (NVDA with `"speed": "fast"` in `settings.json`: the emoji switch and the spelling pause of the file apply)
 
 ### I-65 A commented-out dictionary entry was still applied
