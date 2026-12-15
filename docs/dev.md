@@ -411,6 +411,16 @@ over every file) let a host see a language's dictionary appear, change or
 go. C API: `laprdus_load_bundled_dictionaries()`,
 `laprdus_load_user_dictionaries()`, `laprdus_clear_user_dictionaries()`.
 
+A pronunciation, spelling or emoji file that a hand edit left short of JSON
+keeps its entries (`dictionary::parse()`, since 2026-12-15; version 1.0 read
+a file entry by entry, and from the Rust port until then one trailing comma
+left a dictionary without an entry). Trailing commas are forgiven without a
+word, as in `settings.json`. Of any other file every entry that is a JSON
+object by itself is read, and `Engine::user_dictionary_report()`
+(`laprdus_get_user_dictionary_report()`) names the file, with what the
+parser stopped at and how many entries were read; the command-line program
+prints it with `-w`, the NVDA driver writes it to NVDA's log.
+
 **Pronunciation Dictionary (`data/dictionary/internal.json`):**
 ```json
 {
@@ -552,6 +562,7 @@ const char* laprdus_get_default_voice(void);                       // "zvonko"
 LaprdusError laprdus_load_bundled_dictionaries(handle, directory); // internal.json, spelling.json, emoji.json and their _<code> siblings
 LaprdusError laprdus_load_user_dictionaries(handle, directory);    // every kind and language; NULL = the configuration directory
 void laprdus_clear_user_dictionaries(handle);
+const char* laprdus_get_user_dictionary_report(handle);            // the user's files that were not JSON and how much of each was read; "" when none
 
 // Voices by language (2026-12-01)
 const char* laprdus_get_voice_name(voice_id, language);            // "Krešimir" for ("stojan", "hr"); NULL where not spoken
@@ -922,7 +933,7 @@ the Android app its Gradle build, the Apple app its Xcode project.
 
 | Step | Description |
 |------|-------------|
-| `cargo xtask data` | Pack the recordings into `data/voices/*.bin` (now only `Josip.bin`) and stage the dictionaries in `data/dictionary/`, removing any `.bin` or `.json` there it did not write (the `Vlado.bin` of a build before 2026-12-01, a dictionary staged on another branch), since `install` and the Android app ship every file of the two folders (`--key HEX` or `LAPRDUS_PHONEME_KEY` packs the voice files with a key) |
+| `cargo xtask data` | Pack the recordings into `data/voices/*.bin` (now only `Josip.bin`) and stage the dictionaries in `data/dictionary/`, removing any `.bin` or `.json` there it did not write (the `Vlado.bin` of a build before 2026-12-01, a dictionary staged on another branch), since `install` and the Android app ship every file of the two folders. The voice files are packed without a key; `--key HEX` and `LAPRDUS_PHONEME_KEY`, which made voice files no program could load, are ignored with a warning |
 | `cargo xtask windows` | SAPI5 DLLs, `laprdus.exe` and `laprdgui.exe` (the configuration GUI) for x64 and x86, staged in `dist/windows-x64/` and `dist/windows-x86/` |
 | `cargo xtask windows-legacy` | The same programs for Windows 7 SP1, 8 and 8.1 (nightly toolchain, `-Zbuild-std`), staged in `dist/windows-legacy-x64/` and `dist/windows-legacy-x86/`; see `src/platform/windows/legacy/README.md` |
 | `cargo xtask build` | Linux, macOS: the CLI, the C API library and on Linux the Speech Dispatcher module (runs `data` first) |

@@ -430,6 +430,9 @@ def _configure_functions(lib):
     lib.laprdus_get_accent_lexicon_report.argtypes = [LaprdusHandle]
     lib.laprdus_get_accent_lexicon_report.restype = ctypes.c_char_p
 
+    lib.laprdus_get_user_dictionary_report.argtypes = [LaprdusHandle]
+    lib.laprdus_get_user_dictionary_report.restype = ctypes.c_char_p
+
     # User dictionary utility functions
     lib.laprdus_user_dictionary_exists.argtypes = [ctypes.c_char_p]
     lib.laprdus_user_dictionary_exists.restype = ctypes.c_int
@@ -1397,6 +1400,13 @@ class LaprdusEngine(object):
     def get_accent_lexicon_report(self):
         """What the last accent lexicon load accepted and rejected."""
         report = self._lib.laprdus_get_accent_lexicon_report(self._handle)
+        return report.decode("utf-8", errors="replace") if report else ""
+
+    def get_user_dictionary_report(self):
+        """The user's pronunciation, spelling and emoji files of the last
+        load that were not JSON, with what was wrong and how many entries
+        of each were read; "" when every file was read whole."""
+        report = self._lib.laprdus_get_user_dictionary_report(self._handle)
         return report.decode("utf-8", errors="replace") if report else ""
 
     # =========================================================================

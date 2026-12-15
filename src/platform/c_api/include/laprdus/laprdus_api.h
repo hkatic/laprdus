@@ -772,7 +772,9 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_load_bundled_dictionaries(
  * emoji.json and accents.json, each with the files of single languages
  * (user_sl.json, accents_hr.json). They replace the user's entries loaded
  * before; a file that is missing is no entries. What was read of the accent
- * lexicon: laprdus_get_accent_lexicon_report(). Whether the user switched
+ * lexicon: laprdus_get_accent_lexicon_report(). A pronunciation, spelling or
+ * emoji file that a hand edit left short of JSON keeps every entry that can
+ * be read: laprdus_get_user_dictionary_report(). Whether the user switched
  * the dictionaries off is the host's to check (settings.json's
  * dictionaries.user_enabled; laprdus_load_user_config() checks it).
  * @param handle Engine handle.
@@ -790,6 +792,21 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_load_user_dictionaries(
  * @param handle Engine handle.
  */
 LAPRDUS_API void LAPRDUS_CALL laprdus_clear_user_dictionaries(LaprdusHandle handle);
+
+/**
+ * The user's pronunciation, spelling and emoji files of the last load that
+ * were not JSON, each with what the parser stopped at and how many of its
+ * entries were read, for example
+ * "user.json: expected `,` or `]` at line 7 column 9; 12 of 13 entries read";
+ * several files are joined by "; ". Such a file keeps every entry that is a
+ * JSON object by itself. A file whose only fault is trailing commas is read
+ * whole and is not named. The accent lexicon has its own report,
+ * laprdus_get_accent_lexicon_report().
+ * @param handle Engine handle.
+ * @return A string valid until the next load; "" when every file was read
+ *         whole, or nothing was loaded.
+ */
+LAPRDUS_API const char* LAPRDUS_CALL laprdus_get_user_dictionary_report(LaprdusHandle handle);
 
 // =============================================================================
 // Dictionary Functions
