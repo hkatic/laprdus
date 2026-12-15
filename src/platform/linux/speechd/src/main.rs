@@ -641,11 +641,13 @@ fn main() -> ExitCode {
     // The user's settings from ~/.config/Laprdus: rate, pitch, pauses,
     // dictionaries on top of the bundled ones. The server's rate and pitch
     // are relative to them.
+    // Whether or not there is a settings file: where there is none and none
+    // can be written, the defaults apply and the user's dictionaries of the
+    // folder all the same, as `Engine::load_user_config()` has it (I-69).
     let mut config = UserConfig::new();
-    if config.load_settings() {
-        module.engine.apply_user_config(&config);
-        module.english = Language::parse(&config.settings.english);
-    }
+    config.load_settings();
+    module.engine.apply_user_config(&config);
+    module.english = Language::parse(&config.settings.english);
     let params = module.engine.params();
     (module.configured_speed, module.configured_pitch, module.configured_inflection) =
         (params.speed, params.user_pitch, params.inflection_level);
