@@ -2379,6 +2379,86 @@ alone. Serbian and Bosnian are unchanged. Test:
 `napredak_and_paket_follow_the_tester_in_every_form` in
 `src/common/languages/tests.rs`.
 
+**The fifth list, 15 December 2026.**
+
+The Croatian tester's list of about 150 words (`ISSUES.md` I-58), every
+form of each. A mark gives the stressed syllable, a double mark a long one.
+Before the round the engine read 16 of the 155 marked forms so. Each word
+was looked up in HJP and Školski rječnik the same day, and the rules were:
+
+- **The place and the length are the tester's**, the tone the
+  dictionaries', and so is the length under a single mark (*kandìdat*,
+  *kandidáta*). A short falling vowel the tester wants long becomes long
+  falling (*zabrana* *zȃbrana*, *rasprava* *rȃsprava*, *lažno* *lȃžno*), a
+  short rising one long rising (*poziv* *póziv*, *pregled* *prégled*,
+  *zapis* *zápis*, *vlada* *vláda*).
+- **Right as asked, but long rising**: *rukuje* and *Mirko* become long
+  falling, *rȗkuje*, *Mȋrko*, as *tuga* did (I-51): the rising tone is
+  heard on the next syllable.
+- **With the dictionaries**: most of the list, among them *algorìtam*,
+  *definícija*, *jednàdžba*, *katastrófa*, *koordináta*, *logarìtam*,
+  *pogòtovo*, *poslùžitelj*, *porinúće*, *poteškòća*, *prèčac* *prečàca*,
+  *pròmil* *promíla*, *pròfil* *profíla*, *račùnar* *računára*, *sìmbol*
+  *simbóla*, *sljepòća*, *svjetlìna*, *upràvitelj*, *zemálja*,
+  *podrazùmijeva*, *ìzgrađen*, *prilàgođen*, *ùpīsan*, *nàpišem*; *mȃlj*
+  *málja*, *nȋz*, *plȃn* (*plȁnovi*), *pȗt* *púta*, *glȗp* *glúpa*, *svȏm*.
+- **Against the dictionaries, at the tester's word**: *bója* (HJP *bòja*),
+  *dáljinski* (*dàljīnskī*), *nápredan* (*nàpredan*), *pódručje*
+  (*pòdrūčje*), *prézime* (*prèzime*), *lȃžan* (*lȁžan*), *dokumènta*
+  (*dokùmenta*), *eksponènta*, *elemènta*, *dodátaka* (*dòdātākā*),
+  *gluhoslijép* (*glȕhoslijēp*), *konkrètan* (*kònkretan*),
+  *milisekúnda* (*milisekùnda*), *oblikovánje* (*òblikovānje*), and the
+  verbs *próvjeriti*, *ponáša* as *pònaša*, *ponášati*, *razmíšljati*,
+  *nastúpati*, *pristúpati*, *usvájati*, *uvláčiti*, *poráditi*, long.
+- **Decided by the maintainer**: the bare *dokument*, *eksponent*,
+  *element*, *citat* stay as they were, like *paket* (I-57); *oblíka* is
+  long in the singular too, while *oblik*, *obliku*, *oblikom* stay on the
+  first syllable; *pláća* is long as the noun and *plȃća* as the verb's
+  other persons (the form *plaća* has the noun's tone).
+
+Verbs: one mark keeps the syllable in every tense (*razmíšljati,
+razmíšljam*); where the tester marks the present and the infinitive apart,
+the present shifts (*nàpišeš, napísati*; *pònavlja, ponávljati*; *pònaša,
+ponášati*). `VERBS` (`hr/lexicon/verbs.rs`) has them with `!` (the Croatian
+present shifts too); the long falling presents of the dictionaries
+(*jȃvljām*, *prȋmām*, *vlȃdām*, *gnjȃvīm*, *plȃćām*, *tȋčēm*, *prȏđēm*) are
+exact forms. Other verbs of the same types keep the tester's answer of
+2026-10-08.
+
+What the clause decides (`hr/clause.rs`; the counts are of hr500k,
+CLARIN.SI 11356/1792):
+
+| Words | Rule | Measured |
+|-------|------|----------|
+| *uključi*, *isključi* | the command (*ukljúči*) by default, the third person (*ùključi*) after a pronoun or an adverb that stands by one, after its own *se* up to four words before (*Zaslon se nakon minute isključi*), in a clause that *da*, *kad*, *ako*, *koji* ... opened, or joined to a third person (*Ivan dođe i uključi*); a noun right before it is no such mark (*Tipka uključi*), nor an adverb that opens a label (*Automatski uključi titlove*) | the 4 of the corpus right |
+| *boji, boje*; *pojavi, pojave* | the verbs *bòji se*, *pojávi se* by their *se*, after the word or up to four words before, unless it is another verb's (*Što se tiče pojave virusa*, *Boje se mijenjaju*); else the nouns *bóje*, *pȍjave* | 97 of 97 nouns, 28 of 31 verbs |
+| *niz* | the noun *nȋz* unless a word in -u follows, the feminine accusative (*niz ulicu*), or another thing one goes down (*niz stepenice*) | 80 of 80 nouns, 4 of 5 prepositions |
+| *nastupa*, *poziva* | the verbs *nastúpa*, *pòziva*, unless alone or after a word that calls for a genitive (*od posljednjeg nastupa*, *broj poziva*): then *nástupa*, *póziva* | *nastupa* 33 of 35, *poziva* 45 of 47 |
+| *pristupa*, *pregleda*, *prekida* | the nouns, the verb only after its subject or *se* | 42 of 42 nouns, 1 of 7 verbs |
+| *poradi* | the preposition *pȍradi* before its genitive (*poradi toga*), else *porádi* (*Poradi na tome*) | |
+| *u planu*, *u nizu*, *u provjeri* | the locative *plánu*, *nízu*; the noun *prȍvjeri*, beside the command *próvjeri* | |
+
+Names (`tools/formant/persons.tsv`, rows of Croatian alone): *Fáruk*,
+*Kítić*, *Ívkić*, *Dívić*, *Vínković*, *Márković* (HJP *Màrković*),
+*Zdrávković*, *Mȋrko*, *Tȏma* (HJP *Tȍma*), *Káta*. *Kata* and *toma* are
+forms of *kat* and *tom* as well, so they need the capital; *Marko*, *Toma*
+and *Kata* read as the name at the head of a sentence too (the table had
+skipped *Marko* there as a form of the noun *marka*), while their other
+forms are the common words there: *Marka je skupa*, *Tome se nadam*, *Katu
+treba popravak*. The generator now marks such forms (`=`) for each
+language apart.
+
+Old against new over 131,000 spellings (hr500k, the Croatian Hunspell
+list, the documents and tests of the repository): the Croatian readings
+that move are forms of the list and of its relatives (*naredba*, *mog*,
+*tvog*); Serbian and Bosnian read all as before. Tests: `a_croatian_testers_accents_of_2026_12_15`,
+`croatian_readings_by_context_of_2026_12_15` in
+`src/common/languages/tests.rs`. An independent review of the round found 14
+readings that had become worse (*Tome se nadam* as the name, *Zaslon se
+nakon minute isključi* as the command, *Što se tiče pojave virusa* as the
+verb, the Slovenian *ribji file* as the English word); their sentences are in
+the tests.
+
 **Ispuna, Hrvata, vatrogasci, kafanica, laganica, muškarci, policajci and nisi,
 12 October 2026.**
 

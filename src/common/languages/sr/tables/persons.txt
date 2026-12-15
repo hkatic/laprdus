@@ -368,7 +368,6 @@ M/a:r|a|om
 +Marin/el|a|e|i|u|om
 +Mar/i:nk|o|a|u|om
 =M^a:rio
-=M^a:rk|o|a|u|om
 M/a:rkov|ac|ca|cu|cem
 +M/a:ro
 +M/atasović||a|u|em
@@ -400,7 +399,6 @@ M^i:lk|a|e|i|u|om
 =M/i:r|a|i|u|om
 M/i:re
 +Mir/el|a|e|i|u|om
-+M/i:rk|o|a|u|om
 +M/i:rković||a|u|em
 =M^i:rn|a|e|i|u|om
 M/i:ro
@@ -714,7 +712,9 @@ K/opita:r
 +L/ucija:n||a|u|om
 +L/uci:lij|e|a|u|em
 +L^ukija:n||a|u|om
+=M^a:rk|o|a|u|om
 +M^ija:tović||a|u|em
++M/i:rk|o|a|u|om
 +M/utimi:r||a|u|om
 +P/etro:nij|e|a|u|em
 +Pils/udski:

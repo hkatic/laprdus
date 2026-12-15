@@ -16,7 +16,7 @@ Decisions (the maintainer's, 2026-12-15):
 
 In order:
 
-1. [ ] Croatian: the fifth list, the names and the readings by context (I-58)
+1. [x] Croatian: the fifth list, the names and the readings by context (I-58): this commit
 2. [ ] Slovenian: compounds of samo- (I-59)
 3. [ ] App names in the four languages (I-60)
 4. [x] Questions for the testers in their folders (`pitanja_2026-12-15.txt`)

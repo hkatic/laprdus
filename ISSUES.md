@@ -21,12 +21,18 @@ Testers are named by role only.
 - **Where:** Slovenian
 - **Reported:** the Slovenian tester, 2026-12-15: *samodokončanje* is read with the stress on an o, and that o close; it must be on the a, both o's open, in every case. *samopovezovanje* and *samopoškodovanje* are right. The tester thinks it had been right once.
 
+## Fixed, waiting for confirmation
+
 ### I-58 Croatian: the tester's fifth list
 
 - **Where:** Croatian only (the folder's rule)
 - **Reported:** the Croatian tester, 2026-12-15: about 150 words with the stressed syllable marked, a double mark where it is long, in every case and tense; ten of them names.
-
-## Fixed, waiting for confirmation
+- **Was:** 16 of the 155 marked forms read so.
+- **Decided** (the maintainer, 2026-12-15): *oblika* always oblíka, also in the singular, while oblik, obliku, oblikom stay on the first syllable; *pojave* the verb pojáve next to "se", otherwise the noun on the first syllable; *plaća* long as the verb and the noun; *uključi*, *isključi* the command (ukljúči), the third person (ùključi) only where the sentence shows it. By the approved plan: the bare dokument, element, eksponent, citat stay, like paket (I-57); only the listed verbs change.
+- **Now:** the tester's syllable and length, the dictionaries' tone (HJP, Školski rječnik; every word looked up on 2026-12-15), in exact paradigms at the end of `hr/lexicon/entries.rs` and verbs at the end of `hr/lexicon/verbs.rs`; the names Faruk, Marko, Mirko, Toma, Kata, Marković, Zdravković, Vinković, Kitić, Ivkić, Divić as Croatian rows of `persons.tsv` (kata, toma and marko in small letters stay the common words). What the clause decides is in `hr/clause.rs`: uključi and isključi; boji, boje, pojavi, pojave by their "se"; niz and poradi (poradi toga) the noun or verb, or the preposition; nastupa, poziva (and pristupa, pregleda, prekida) the noun or the verb; u plánu, u nízu. Each measured on hr500k; the numbers, and every departure from the dictionaries, are in `docs/formant.md`, "The fifth list". Old against new: the front end over 131,000 spellings moves only forms of the list and its relatives; Serbian and Bosnian as before; the golden corpus: every Croatian line that differs has one of the words. Not as marked: *profili*, where the dictionaries have profíli (a question). Tests: `a_croatian_testers_accents_of_2026_12_15`, `croatian_readings_by_context_of_2026_12_15`.
+- **Known limits:** a noun as the subject right before *uključi* (Ivan uključi svjetlo) reads as the command; *pristupa*, *pregleda*, *prekida* after a noun as the subject read as the noun. An independent review found 14 readings that had become worse; all but the river Amazon (I-60) were put right before the commit, their sentences are in the tests. Serbian and Bosnian *Marko* at the head of a sentence keeps its short reading, since the list is Croatian.
+- **Fixed in:** this commit
+- **To confirm:** the Croatian tester (`pitanja_2026-12-15.txt`)
 
 ### I-57 Croatian: napredak and paket
 
