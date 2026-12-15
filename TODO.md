@@ -26,7 +26,7 @@ In order:
    - [x] The merges, without conflicts: `beta` into `dev` (1bb553f), `dev` into `lang-pl` (5de2976), `lang-en` (109a089) and `lang-es-419` (0bff556), those into `lang-wip` (372818f, the same patch as `dev`'s); the workspace tests pass on each (349, 397, 416, 375 and 489)
    - [x] Build 64 from `lang-wip` (3e7844b) on the Mac (/Applications, the app and the extension at 64) and the S22 (versionCode 64, an empty crash log; the nine non-UI instrumented classes pass one by one, 70 tests); the six branches pushed; "Build and test" passed on `beta`, `dev` and `lang-wip` (runs 49481443279, 49481443142, 49481501585), "Linux packages" on `beta` and `dev` (49481443307, 49481446817)
    - [x] Build 64 on the iPhone (2.1.0 build 64), once it was unlocked
-6. [x] The maintainer's report on build 64, the same day: the bare *dokument* still on the wrong syllable. *dokumènt* and *eksponènt* like their other forms; *element* stays èlement (the maintainer's decision; I-58): this commit
+6. [x] The maintainer's report on build 64, the same day: the bare *dokument* still on the wrong syllable. *dokumènt* and *eksponènt* like their other forms; *element* stays èlement (the maintainer's decision; I-58): c733b0f
 
 ## The feedback folder (2026-12-11, evening)
 
