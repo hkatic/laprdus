@@ -154,17 +154,35 @@ impl<D: Default> Layered<D> {
 /// their files (`emoji_en.json`), and an emoji is an *eggplant* in one and an
 /// *aubergine* in the others. A file in which no entry names a language, as
 /// every file of a language with one accent, is returned as it is.
+///
+/// A hand-edited file that is not JSON keeps the entries that can be read
+/// ([`parse`]), and their tags count as in any other file: read strictly
+/// here, such a file would reach the dictionary whole, and an entry for one
+/// accent would apply in the three.
 fn for_language(json: String, language: Language) -> String {
     if !json.contains("\"languages\"") {
         return json;
     }
-    let Ok(Value::Object(mut file)) = serde_json::from_str::<Value>(&json) else { return json };
-    let Some(Value::Array(entries)) = file.get_mut("entries") else { return json };
-    entries.retain(|entry| match entry.get("languages").and_then(Value::as_array) {
+    let spoken = |entry: &Value| match entry.get("languages").and_then(Value::as_array) {
         Some(tags) => tags.iter().filter_map(Value::as_str).flat_map(Language::tagged).any(|named| named == language),
         None => true,
-    });
-    Value::Object(file).to_string()
+    };
+    match serde_json::from_str::<Value>(&json) {
+        Ok(Value::Object(mut file)) => {
+            let Some(Value::Array(entries)) = file.get_mut("entries") else { return json };
+            entries.retain(spoken);
+            Value::Object(file).to_string()
+        }
+        Ok(_) => json,
+        Err(_) => {
+            let mut entries = parse(&json).0;
+            if entries.is_empty() {
+                return json;
+            }
+            entries.retain(spoken);
+            serde_json::json!({ "entries": entries }).to_string()
+        }
+    }
 }
 
 /// The entry objects of a dictionary file.
@@ -333,5 +351,38 @@ mod tests {
         // A file that names no language is the text it was
         let plain = r#"{ "entries": [ { "emoji": "A", "text": "all" } ] }"#;
         assert_eq!(for_language(plain.to_owned(), Language::EnglishGb), plain);
+    }
+
+    /// The accents an entry names count in a hand-edited file too, whether
+    /// it has trailing commas or is read entry by entry.
+    #[test]
+    fn a_hand_edited_language_file_keeps_its_tags() {
+        let texts = |file: &str, language: Language| -> Vec<String> {
+            let kept = entries(&for_language(file.to_owned(), language));
+            kept.iter().map(|entry| entry["text"].as_str().unwrap_or_default().to_owned()).collect()
+        };
+        let commas = r#"{"entries": [
+            {"emoji": "A", "text": "all",},
+            {"emoji": "B", "text": "american", "languages": ["en-US"],},
+            {"emoji": "B", "text": "other", "languages": ["en-GB", "en-AU",]},
+        ],}"#;
+        // A comma forgotten after the first entry, and the third broken inside
+        let broken = r#"{"entries": [
+            {"emoji": "A", "text": "all"}
+            {"emoji": "B", "text": "american", "languages": ["en-US"]},
+            {"emoji": "C" "text": "lost", "languages": ["en-US"]},
+            {"emoji": "B", "text": "other", "languages": ["en-GB", "en-AU"]}
+        ]}"#;
+        for file in [commas, broken] {
+            assert_eq!(texts(file, Language::EnglishUs), ["all", "american"], "{file}");
+            assert_eq!(texts(file, Language::EnglishGb), ["all", "other"], "{file}");
+            assert_eq!(texts(file, Language::EnglishAu), ["all", "other"], "{file}");
+        }
+        // The report of such a file is made from the file as the user wrote it
+        assert_eq!(problem(commas), None);
+        assert!(problem(broken).is_some_and(|said| said.ends_with("3 of 4 entries read")));
+        // Nothing that can be read stays what it was, for the dictionary to refuse
+        let nothing = r#"no json, though it says "languages""#;
+        assert_eq!(for_language(nothing.to_owned(), Language::EnglishGb), nothing);
     }
 }
