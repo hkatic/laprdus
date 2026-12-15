@@ -307,6 +307,120 @@ fn analyze(frontend: &Frontend, word: &mut Word, first: bool, at_head: bool, ver
     }
 }
 
+/// uključi and isključi are the command (uključi zvuk; "Tipka uključi"),
+/// in the middle of a clause too, unless the clause shows the third person
+/// (the maintainer's decision of 2026-12-15, ISSUES.md I-58): after the
+/// subjects and adverbs that stand by one (on uključi, netko uključi,
+/// ponekad uključi), also past a clitic or "samo" (on samo uključi, on vas
+/// uključi), after "se" up to four words before, the verb's own (Zaslon se
+/// nakon minute uključi), within a clause that da, kad, ako, čim, dok or koji
+/// opened (da se uključi, kad netko uključi svjetlo), or joined to what comes
+/// before it, which process() asks only where that is no command (Ivan dođe i
+/// uključi svjetlo), unless that is one after a phrase (U postavkama pronađi
+/// Bluetooth i uključi ga). An adverb that opens the clause is a label's
+/// (Automatski uključi titlove, Uvijek uključi), and a noun right before the
+/// verb (Ivan uključi svjetlo) is no such mark: both read as the command.
+fn switches_on_its_own(before: &[Vec<char>]) -> bool {
+    #[rustfmt::skip] // rows of words
+    const SUBJECTS: &[&str] = &[
+        "on", "ona", "ono", "tko", "netko", "nitko", "svatko", "itko", "što", "nešto", "ništa", "ponekad", "često",
+        "nikad", "nikada", "obično", "tada",
+    ];
+    const LABEL_ADVERBS: &[&str] = &["uvijek", "automatski", "stalno", "opet"];
+    const JOINING: &[&str] = &["i", "pa", "te", "ili", "a"];
+    #[rustfmt::skip]
+    const OPENERS: &[&str] = &[
+        "da", "kad", "kada", "ako", "čim", "dok", "ukoliko", "jer", "iako", "premda", "neka", "koji", "koja", "koje",
+        "gdje", "kako", "zašto",
+    ];
+    const BETWEEN: &[&str] = &["samo", "me", "te", "ga", "je", "ju", "nas", "vas", "ih", "mi", "ti", "mu", "im"];
+    #[rustfmt::skip] // rows of words
+    const COMMANDS: &[&str] = &[
+        "pronađi", "otvori", "odaberi", "izaberi", "dodirni", "pritisni", "klikni", "povuci", "idi", "uđi", "prijeđi",
+        "pokreni", "potraži", "nađi",
+    ];
+    let subject = before.iter().rposition(|w| !is_one_of(w, BETWEEN));
+    let own_se = before.iter().rev().take(4).take_while(|w| !is_one_of(w, JOINING)).any(|w| eq(w, "se"));
+    let joined = before.len() > 1 && before.last().is_some_and(|w| is_one_of(w, JOINING));
+    let command_before = before.first().is_some_and(|w| is_one_of(w, &["u", "na", "za", "s", "sa", "kod", "pod"]))
+        && before.iter().any(|w| is_one_of(w, COMMANDS));
+    subject.is_some_and(|at| is_one_of(&before[at], SUBJECTS) || (at > 0 && is_one_of(&before[at], LABEL_ADVERBS)))
+        || own_se
+        || before.iter().any(|w| is_one_of(w, OPENERS))
+        || (joined && !command_before)
+}
+
+/// niz is the noun nȋz (niz podataka, u nizu) unless it is the preposition
+/// "down": before a word in -u, the feminine accusative (niz ulicu, niz
+/// strmu stijenu), where the noun has a genitive, which never ends so, or
+/// before another thing one goes down (niz stepenice, niz Dunav). Of the 85
+/// tokens of hr500k (CLARIN.SI 11356/1792) 80 are the noun (ISSUES.md I-58).
+fn preposition_niz(spelling: &[Vec<char>], i: usize) -> bool {
+    #[rustfmt::skip] // rows of words
+    const DOWN: &[&str] = &[
+        "stepenice", "stube", "stubište", "skale", "ljestve", "put", "potok", "brdo", "brijeg", "padine", "obronak",
+        "obronke", "litice", "vjetar", "obraz", "obraze", "lice", "čelo", "leđa", "ramena", "rame", "tijelo", "grlo",
+        "vrat", "nos", "ruke", "noge", "zid", "zidove", "prozor", "prozore", "staklo", "krov", "uže", "popis",
+        "izbornik", "hodnik", "tobogan", "dimnjak", "kanal", "dunav", "jarak", "tok",
+    ];
+    let accusative = |w: &[char]| w.last().is_some_and(|&c| matches!(c, 'u' | 'e' | 'i' | 'o'));
+    match (spelling.get(i + 1), spelling.get(i + 2)) {
+        (Some(next), _) if is_one_of(next, DOWN) => true,
+        (Some(next), _) if next.len() > 3 && ends_with(next, "u") => true,
+        (Some(next), Some(second)) => {
+            accusative(next) && !ends_with_any(next, &["je", "će"]) && is_one_of(second, DOWN)
+        }
+        _ => false,
+    }
+}
+
+/// Whether what stands before a noun's genitive calls for one: a
+/// preposition, a pronoun or an adjective in the genitive (od posljednjeg
+/// nastupa, svog poziva), a word of quantity or a number (pet poziva, dva
+/// propuštena poziva), a verbal noun (obavljanje poziva), or a noun that
+/// often governs one, on a screen too (broj poziva, Pregled poziva, dan
+/// nastupa; but Drugi dan nastupa Oliver is the verb).
+fn calls_for_genitive(before: &[Vec<char>]) -> bool {
+    #[rustfmt::skip] // rows of words
+    const BEFORE: &[&str] = &[
+        "od", "do", "iz", "bez", "kod", "s", "sa", "nakon", "prije", "poslije", "tijekom", "prilikom", "povodom",
+        "između", "izvan", "unutar", "poput", "zbog", "radi", "uoči", "oko", "preko", "putem", "umjesto", "osim",
+        "protiv", "puno", "mnogo", "koliko", "toliko", "nekoliko", "previše", "premalo", "par", "više", "manje",
+        "malo", "dosta", "pet", "šest", "sedam", "osam", "devet", "sto", "dvjesto", "tristo", "petsto", "tisuću",
+        "tisuće", "tisuća", "dva", "tri", "četiri", "oba", "njihova", "njegova", "njezina", "njena", "broj", "broja",
+        "broju", "brojem", "cijena", "cijene", "cijenu", "slučaju", "vrsta", "vrste", "popis", "popisa", "popisu",
+        "kraj", "kraja", "kraju", "početak", "početka", "početku", "način", "nema", "nemam", "ima", "sredstvo",
+        "zabrana", "zabranu", "povijest", "povijesti", "pregled", "lista", "dnevnik", "zapisnik", "prijenos", "prekid",
+        "postavke", "zvuk", "glasnoća", "snimka", "snimku", "tema", "naziv", "datum", "mjesto", "video", "raspored",
+        "program", "dio", "tijek", "minuta", "minute", "najava", "najave", "najavu", "kvaliteta", "kvalitete",
+        "kvalitetu", "organizator", "organizatori", "uspjeh", "uspjeha", "polovica", "polovice", "polovicu",
+    ];
+    // Nouns of time, which govern a genitive at the head of the clause or
+    // after a preposition (na dan nastupa), and otherwise say when
+    const TIMES: &[&str] = &["dan", "termin", "vrijeme", "večer"];
+    const PREPOSITIONS: &[&str] = &["na", "za", "u", "o", "po", "do", "od", "uz", "pred"];
+    const ENDINGS: &[&str] = &[
+        "og", "oga", "eg", "ega", "ih", "anje", "enje", "anja", "enja", "anju", "enju", "anjem", "enjem", "deset",
+        "naest", "ost", "osti",
+    ];
+    #[rustfmt::skip] // rows of words
+    const NOT_GENITIVE: &[&str] = &[
+        "ih", "njih", "njega", "toga", "koga", "nikoga", "čega", "bog", "kolega", "gost", "gosti", "sanja", "vanja",
+        "tanja", "janja", "danja",
+    ];
+    const COUNTED_TIMES: &[&str] = &["puta", "dana", "sata", "tjedna", "mjeseca", "vikenda", "navrata"];
+    let Some((w, rest)) = before.split_last() else { return false };
+    let opens = rest.last().is_none_or(|w| is_one_of(w, PREPOSITIONS));
+    let few = rest.last().is_some_and(|w| is_one_of(w, &["dva", "tri", "četiri", "oba"]));
+    is_one_of(w, BEFORE)
+        || (opens && is_one_of(w, TIMES))
+        // a psychologist, an epidemiologist (poziva na oprez)
+        || (ends_with_any(w, ENDINGS) && !is_one_of(w, NOT_GENITIVE) && !ends_with(w, "olog"))
+        || (few && ends_with(w, "a") && !is_one_of(w, COUNTED_TIMES))
+        // poruka i poziva, a phone's log
+        || (eq(w, "i") && rest.last().is_some_and(|w| is_one_of(w, &["poruka", "nastupa", "poziva"])))
+}
+
 /// The word before `i` that governs it, past up to two words `modifier`
 /// accepts ("o svom novom radu"): its index plus one, 0 when the modifiers
 /// reach the head of the clause.
@@ -350,6 +464,136 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>]) {
             && words.get(i + 2).is_some_and(|next| StressRules::new(next, false, user_verbs).verb_form().nucleus >= 0);
         if se(i.checked_sub(1)) || (se(Some(i + 1)) && !another_verb) {
             words[i].accent = Accent::Falling;
+        }
+    }
+    // bója, the noun (the lexicon; a Croatian tester, ISSUES.md I-58), versus
+    // bòjī se, bòjē se of bojati se (HJP), and the noun pȍjava versus pojávi
+    // se, pojávē se of pojaviti se: both verbs are reflexive, so the verb is
+    // read where "se" follows (Boji se mraka, Pojave se greške) or stands up
+    // to four words before (Čega se ljudi boje?, kad se na zaslonu pojavi).
+    // Not after a preposition or an adjective (u boji, bijele boje, prirodne
+    // pojave), nor where the "se" is another verb's (Boje se mogu mijenjati,
+    // Što se tiče pojave virusa, Opisuju se pojave, Takve se pojave
+    // događaju). Measured on hr500k (CLARIN.SI 11356/1792): the 97
+    // nouns all stay the noun, and 28 of the 31 verbs are found.
+    for (i, word) in words.iter_mut().enumerate() {
+        let fear = is_one_of(&word.w, &["boji", "boje"]);
+        if fixed(word) || !(fear || is_one_of(&word.w, &["pojavi", "pojave"])) {
+            continue;
+        }
+        let at = |back: usize| i.checked_sub(back).map(|at| &spelling[at][..]);
+        let se = |w: Option<&[char]>| w.is_some_and(|w| eq(w, "se"));
+        let noun_before = at(1).is_some_and(|w| {
+            is_one_of(
+                w,
+                &[
+                    "u", "o", "po", "na", "za", "od", "do", "bez", "kod", "zbog", "te", "ove", "sve", "neke", "takve",
+                    "ovakve", "iste", "druge", "razne", "nove", "mnoge", "prirodne", "česte", "slične", "dvije", "tri",
+                    "četiri", "promjena", "promjene",
+                ],
+            ) || ends_with_any(
+                w,
+                &[
+                    "oj", "ske", "čke", "ije", "lne", "tne", "dne", "rne", "vne", "čne", "mne", "žne", "zne", "sne",
+                    "jele", "vene", "lene", "plave", "tople", "jetle", "arke",
+                ],
+            )
+        });
+        #[rustfmt::skip] // rows of words
+        const OTHER_VERBS: &[&str] = &[
+            "mogu", "može", "moraju", "mora", "trebaju", "treba", "smiju", "ne", "koriste", "koristi", "mijenjaju",
+            "mijenja", "vide", "vidi", "biraju", "bira", "nalaze", "nalazi", "dobro", "slažu", "dijele", "dijeli",
+            "temelje", "tiče", "tiču", "vrše", "prate", "prati", "bilježe", "bilježi", "opisuje", "prikazuje",
+        ];
+        // Nouns in -aju, whose "se" is the verb's after all (Na kraju se
+        // pojave titlovi, Na uređaju se pojave obavijesti)
+        #[rustfmt::skip]
+        const IN_AJU: &[&str] = &[
+            "kraju", "slučaju", "položaju", "običaju", "događaju", "uređaju", "osjećaju", "izvještaju", "pokušaju",
+            "sadržaju", "naraštaju", "razmještaju", "doživljaju", "zmaju", "raju",
+        ];
+        let plural_verb = |w: &[char]| w.len() > 4 && ends_with_any(w, &["aju", "uju", "iju"]);
+        // The word before "se" or right after it is the verb it belongs to,
+        // or the one before begins the noun's own phrase
+        let of_another = |se_at: usize| {
+            let next = &spelling[se_at + 1];
+            (se_at + 1 < i && is_one_of(next, OTHER_VERBS) && !is_one_of(next, &["ne", "dobro"]))
+                || se_at.checked_sub(1).is_some_and(|at| {
+                    let w = &spelling[at];
+                    is_one_of(w, OTHER_VERBS)
+                        || is_one_of(w, &["bojim", "bojimo", "bojite", "plašim", "plaši", "sjećam", "sjeća", "radi"])
+                        || (!fear && is_one_of(w, &["boji", "boje"]))
+                        || (plural_verb(w) && !is_one_of(w, IN_AJU))
+                        || (se_at + 1 == i
+                            && is_one_of(w, &["te", "ove", "takve", "ovakve", "mnoge", "iste", "slične"]))
+                })
+        };
+        // Boji se mraka, Boji li se mraka
+        let follows = i + 1 + usize::from(spelling.get(i + 1).is_some_and(|w| eq(w, "li")));
+        let after = se(spelling.get(follows).map(Vec::as_slice))
+            && !spelling.get(follows + 1).is_some_and(|w| is_one_of(w, OTHER_VERBS) || plural_verb(w));
+        let before = (1..=4).any(|back| se(at(back)) && !of_another(i - back));
+        if noun_before || !(after || before) {
+            continue;
+        }
+        let nucleus = usize::from(!fear);
+        word.set_long(0, false);
+        word.set_long(nucleus, !fear);
+        word.stress = Some(nucleus);
+        word.accent = Accent::Rising;
+    }
+    // nástupa, póziva, prístupa, prégleda, prékida, the genitives of the
+    // Croatian tester's nástup, póziv ... (ISSUES.md I-58), are also the
+    // third person of nastúpati, pozívati (HJP pòzīvām), pristúpati, prègledati
+    // and prekídati (prèkīdām). nastupa and poziva are more often the verb
+    // (On nastupa, Ivan poziva), so they are the noun only alone or after a
+    // word that calls for the genitive; the other three the verb only after
+    // its subject (tko pristupa) or "se". Measured on hr500k, see
+    // docs/formant.md.
+    const THIRD_PERSONS: &[(&str, usize, bool, Accent)] = &[
+        ("nastupa", 1, true, Accent::Rising),
+        ("poziva", 0, false, Accent::Rising),
+        ("pristupa", 1, true, Accent::Rising),
+        ("pregleda", 0, false, Accent::Rising),
+        ("prekida", 0, false, Accent::Rising),
+    ];
+    for (i, word) in words.iter_mut().enumerate() {
+        let Some(&(_, nucleus, long, accent)) = THIRD_PERSONS.iter().find(|entry| eq(&word.w, entry.0)) else {
+            continue;
+        };
+        let before = i.checked_sub(1).map(|at| &spelling[at][..]);
+        let verb = if is_one_of(&word.w, &["nastupa", "poziva"]) {
+            count > 1 && !calls_for_genitive(&spelling[..i])
+        } else {
+            before
+                .is_some_and(|w| is_one_of(w, &["se", "on", "ona", "tko", "netko", "nitko", "svatko", "koji", "koja"]))
+        };
+        if !verb || fixed(word) || word.nuclei.len() != 3 {
+            continue;
+        }
+        word.set_long(0, false);
+        word.set_long(nucleus, long);
+        word.stress = Some(nucleus);
+        word.accent = accent;
+    }
+    // porádi, the command and the third person of poráditi (the tester's, I-58;
+    // Poradi na tome, da poradi na sebi), versus the preposition pȍradi (HJP),
+    // which has its genitive after it: poradi toga, poradi još jednoga polja.
+    // u provjeri, the noun prȍvjera in the locative, versus próvjeri
+    for (i, word) in words.iter_mut().enumerate() {
+        if fixed(word) || word.nuclei.len() != 3 {
+            continue;
+        }
+        let before = i.checked_sub(1).map(|at| &spelling[at][..]);
+        let preposition = eq(&word.w, "poradi")
+            && spelling.get(i + 1).is_some_and(|w| !is_one_of(w, &["na", "malo", "više", "i", "u", "samo", "o"]))
+            && !before.is_some_and(|w| is_one_of(w, &["da", "ne", "kad", "ako", "neka"]));
+        let noun = eq(&word.w, "provjeri") && before.is_some_and(|w| is_one_of(w, LOCATIVE));
+        if preposition || noun {
+            word.set_long(0, false);
+            word.set_long(1, false);
+            word.stress = Some(0);
+            word.accent = Accent::Falling;
         }
     }
     // vȅseli/vȅsele/vȅselim can also be forms of vesèliti. Keep the
@@ -801,7 +1045,7 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>]) {
         let mut rising = false;
         if is(&[
             "satu", "radu", "daru", "vlasti", "bolu", "boli", "strani", "vijesti", "čari", "glasu", "repu", "zvuku",
-            "stanu", "stvari", "padu", "danu", "viru", "vragu", "mraku", "zraku", "gradu", "miru",
+            "stanu", "stvari", "padu", "danu", "viru", "vragu", "mraku", "zraku", "gradu", "miru", "planu", "nizu",
         ]) {
             // "na boli", "na vijesti", "u vijesti" are the accusative
             // (žaliti se na bȏli, reagirati na vijȇsti, ući u vijȇsti)
@@ -1127,6 +1371,7 @@ pub(super) fn process(frontend: &Frontend, text: &[char], punct: Punctuation, le
         "treći", "zadnji", "posljednji", "sljedeći", "ostali", "novi", "stari", "mladi", "veliki", "mali", "glavni",
         "jedini", "pravi", "dobri", "cijeli", "mnogi", "brojni", "pojedini", "određeni",
     ];
+    let spelling: Vec<Vec<char>> = words.iter().map(|word| word.w.clone()).collect();
     let mut opens_clause = true;
     // The clause opened with a word shaped like a command (Otvori, Pritisni,
     // Daj, Odaberite)
@@ -1151,6 +1396,8 @@ pub(super) fn process(frontend: &Frontend, text: &[char], punct: Punctuation, le
             || (command_clause && is_one_of(&previous, &["i", "pa", "te", "ili", "a"]))
         {
             VerbCue::Command
+        } else if is_one_of(&word.w, &["uključi", "isključi"]) {
+            if !at_head && switches_on_its_own(&spelling[..i]) { VerbCue::Present } else { VerbCue::Command }
         } else {
             VerbCue::None
         };
@@ -1164,8 +1411,9 @@ pub(super) fn process(frontend: &Frontend, text: &[char], punct: Punctuation, le
         before_previous = std::mem::replace(&mut previous, word.w.clone());
         previous_at_head = at_head;
     }
-    let count = words.len();
+    // Once more: the analysis writes the letters as they are read (by as bi)
     let spelling: Vec<Vec<char>> = words.iter().map(|word| word.w.clone()).collect();
+    let count = words.len();
     let is = |i: usize, list: &[&str]| is_one_of(&spelling[i], list);
 
     // ---- Clitics and phrase-level accent shifts ----
@@ -1176,10 +1424,13 @@ pub(super) fn process(frontend: &Frontend, text: &[char], punct: Punctuation, le
         if word.nuclei.is_empty() || word.explicit_stress || word.letter_name || word.joined {
             continue;
         }
-        let proclitic = is(i, PROCLITICS);
+        let proclitic = is(i, PROCLITICS) && !(is(i, &["niz"]) && !preposition_niz(&spelling, i));
         let enclitic = is(i, ENCLITICS);
         if proclitic && i + 1 < count {
             word.clitic = true;
+            if is(i, &["niz"]) {
+                word.shorten(); // the length is the noun's
+            }
         } else if enclitic && i > 0 && !stressed_pronoun(&spelling, i) {
             // Enclitics cannot open a clause; there the same form is a full
             // word ("Ti si...", "Je li..."). They have no length either: the
