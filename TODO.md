@@ -17,9 +17,8 @@ Decisions (the maintainer's, 2026-12-15):
 In order:
 
 1. [x] A slip in one dictionary entry costs that entry, not every entry after it (I-64): a507227
-2. [x] Comments in a dictionary; the Configurator reads the entries as the engine does (I-65)
-3. [ ] NVDA: a value of the wrong kind in `settings.json` costs only itself (I-66)
-4. [ ] The full check, the merges into `dev`, the language branches and `lang-wip`, the device builds, the push
+2. [x] Comments in a dictionary; the Configurator reads the entries as the engine does (I-65): 1911ec3
+3. [x] NVDA: a value of the wrong kind in `settings.json` costs only itself (I-66)
 
 ## A code review of `beta` (2026-12-15)
 

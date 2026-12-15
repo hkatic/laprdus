@@ -11,13 +11,16 @@ Testers are named by role only.
 
 ## Open
 
+## Fixed, waiting for confirmation
+
 ### I-66 NVDA: one unusable value in settings.json left the other settings unread
 
 - **Where:** Windows, the NVDA add-on
 - **Reported:** a second code review of `beta`, 2026-12-15, of the fix of I-62
-- **Is:** a rate, pitch or volume that is no number (`"speed": "fast"`) ends the add-on's reading of `settings.json` there: the rate and pitch are not applied again, and the emoji switch and the spelling pause are not read, so the values of the last reading stay. The engine and the SAPI5 voices read such a value as its default and every other setting as written.
-
-## Fixed, waiting for confirmation
+- **Was:** a rate, pitch or volume that was no number (`"speed": "fast"`) ended the add-on's reading of `settings.json` there: the rate and pitch were not applied again, and the emoji switch and the spelling pause were not read, so the values of the reading before stayed, while the force switches, read first, were already the new ones. The engine and the SAPI5 voices read such a value as its default and every other setting as written. Python's JSON reader also lets `NaN` and `1e999` through, and those reached the engine as a rate.
+- **Now:** such a value reads as its own default and costs no other setting: `_number()` for the rate, the pitch and the volume (1.0 for text that is not a number, a list, null or a number that is not finite), and a spelling pause that is no number is 200 ms, the engine's default, where it was 100. A number written as text (`"1.5"`) is still taken, as it always was under NVDA. Test: `test_a_value_of_the_wrong_kind_costs_only_itself` of `tests/nvda/test_driver.py` (a running driver with a forced rate of 2.0 gets a file whose rate, pitch and volume are no numbers: all three are 1.0, the emoji switch is on and the spelling pause is the file's); the driver before the fix fails three of its five checks, with the rate still 2.0. `.claude/rules/windows.md`, "The dictionaries under NVDA".
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, on Windows (NVDA with `"speed": "fast"` in `settings.json`: the emoji switch and the spelling pause of the file apply)
 
 ### I-65 A commented-out dictionary entry was still applied
 
@@ -25,7 +28,7 @@ Testers are named by role only.
 - **Reported:** a second code review of `beta`, 2026-12-15, of the fix of I-63
 - **Was:** a `//` before an entry made the file something other than JSON, so it was read entry by entry (I-63), and the scanner did not know comments: the entry the user had commented out was applied, and the report said every entry was read. The Configurator's own reader, a counter of braces, listed such an entry too and wrote it back as a live one on save; it also cut an entry at a `}` in its text and read nothing after an entry without its closing brace.
 - **Now:** a dictionary may hold comments, `//` to the end of the line and `/* ... */` (the maintainer's decision). A pronunciation, spelling or emoji file that is JSON but for them is read whole and is not reported, like one with trailing commas; an entry that is commented out is none, and a note beside an entry or a field costs nothing. In a file that is not JSON in another way too, and in the accent lexicon, the scanner passes over comments, and the report names the line and column of the file (`without_comments()` blanks a comment byte for byte). The Configurator's dictionary editor finds its entries with the engine's scanner (`laprdus::dictionary::entry_texts()`), so it lists the entries the engine reads; saving writes the file anew, without the comments. `settings.json` is as it was: a comment there still means the defaults. Checked: with a third entry commented out, the command-line program gives the audio of the file with the other two, and reports nothing; the tests of the Configurator's `dictionary.rs` pass on macOS through a crate that includes the file (6), and the Configurator compiles for `x86_64-pc-windows-msvc`. Tests: `comments_are_read_as_comments`, `an_editor_gets_the_entries_the_engine_finds` (`src/common/dictionary/mod.rs`), `the_users_lexicon_counts_what_it_takes_and_what_it_skips` (`src/common/text/frontend/tests.rs`), `the_entries_are_those_the_engine_finds` (the Configurator's `dictionary.rs`). "Dictionary Updates" in `CLAUDE.md`; `docs/dev.md`; `.claude/rules/windows.md`; the manual, 5.8.
-- **Fixed in:** the commit of this entry
+- **Fixed in:** 1911ec3
 - **To confirm:** the maintainer (a `user.json` with an entry behind `//`: it is not heard; on Windows, the Configurator does not list it)
 
 ### I-64 A slip in one dictionary entry lost every entry after it
