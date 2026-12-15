@@ -762,6 +762,53 @@ def test_user_dictionaries_without_a_readable_settings_file():
         write_settings()
 
 
+def test_a_value_of_the_wrong_kind_costs_only_itself():
+    """A rate, pitch or volume of settings.json that is no number reads as
+    its default, and the settings after it are read: the emoji switch and
+    the spelling pause. Until 2026-12-15 the reading ended at such a value,
+    and what came after it kept the values of the reading before (I-66);
+    the SAPI5 voices read the same file with the defaults and the rest."""
+    settings = os.path.join(APPDATA, "Laprdus", "settings.json")
+
+    def settings_file(speech, spelling_pause):
+        with open(settings, "w", encoding="utf-8") as f:
+            f.write('{"version": "2.0", "speech": {%s, "inflection_level": 0.5}, '
+                    '"force": {"speed": true, "pitch": true, "volume": true}, '
+                    '"pauses": {"spelling": %s}}' % (speech, spelling_pause))
+        _mtime[0] += 5
+        os.utime(settings, (_mtime[0], _mtime[0]))
+
+    def read(synth):
+        """The settings the driver has after its next look at the file."""
+        run(synth, ["Dobar dan", IndexCommand(1)])
+        engine = synth._engine
+        with_emoji = spoken(synth, "Dobar \U0001F600 dan")
+        engine.set_emoji_enabled(False)
+        without = spoken(synth, "Dobar \U0001F600 dan")
+        emoji = with_emoji != without
+        engine.set_emoji_enabled(emoji)
+        return (synth._laprdusSpeed, synth._laprdusPitch, synth._laprdusVolume, emoji, engine.get_spelling_pause())
+
+    settings_file('"speed": 2.0, "pitch": 1.5, "volume": 0.5, "emoji": false', 300)
+    synth = new_synth()
+    try:
+        check("a forced rate, pitch and volume are read", read(synth) == (2.0, 1.5, 0.5, False, 300), read(synth))
+        settings_file('"speed": "fast", "pitch": [], "volume": null, "emoji": true', 470)
+        check("values that are no numbers read as 1.0, and the emoji switch and the spelling pause after them are read",
+              read(synth) == (1.0, 1.0, 1.0, True, 470), read(synth))
+        check("... with the force switches as written", (synth._forceSpeed, synth._forcePitch, synth._forceVolume)
+              == (True, True, True))
+        settings_file('"speed": "1.5", "pitch": NaN, "volume": 1e999, "emoji": false', '"long"')
+        check("a number written as text is taken; one that is not finite, and a pause that is no number, are defaults",
+              read(synth) == (1.5, 1.0, 1.0, False, 200), read(synth))
+        settings_file('"speed": 0.5, "emoji": true', '1e999')
+        check("a pause beyond every number is the default too, and costs nothing before it",
+              read(synth) == (0.5, 1.0, 1.0, True, 200), read(synth))
+    finally:
+        synth.terminate()
+        write_settings()
+
+
 def test_a_hand_edited_user_dictionary_keeps_its_entries():
     """A user.json with trailing commas applies whole; one that is not JSON
     in another way keeps every entry that can be read, and the engine's
@@ -963,6 +1010,7 @@ if __name__ == "__main__":
     test_a_stretch_the_voice_does_not_speak_is_spoken_by_zvonko()
     test_user_dictionaries_by_language()
     test_user_dictionaries_without_a_readable_settings_file()
+    test_a_value_of_the_wrong_kind_costs_only_itself()
     test_a_hand_edited_user_dictionary_keeps_its_entries()
     test_settings_from_the_file_are_taken_once()
     test_voice_dictionaries_follow_the_names()
