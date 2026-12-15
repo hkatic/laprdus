@@ -1668,17 +1668,28 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         2026-12-01, taken from this file once (_seedSettingsOnce), and the
         voice quality, bass, midrange and treble always were; their keys are read here
         only by an NVDA without autoSettingsUtils.
+
+        Without a settings.json, or with one that is not JSON, the defaults
+        apply, with the user's dictionaries on: what the engine and the
+        SAPI5 voices do then (UserConfig::load_settings in
+        src/common/config.rs). Until 2026-12-15 nothing was loaded then,
+        the user's dictionaries included.
         """
         settings = self._readSettingsFile()
         if settings is None:
-            return
+            settings = {}
+
+        def part(name):
+            # A section that is not an object counts as missing, as in the
+            # engine (UserSettings::parse)
+            value = settings.get(name)
+            return value if isinstance(value, dict) else {}
 
         try:
             # Extract sections
-            speech = settings.get('speech', {})
-            pauses = settings.get('pauses', {})
-            force = settings.get('force', {})
-            dictionaries = settings.get('dictionaries', {})
+            speech = part('speech')
+            pauses = part('pauses')
+            force = part('force')
 
             # Apply force flags - when enabled, Laprdus config values override NVDA sliders
             self._forceSpeed = force.get('speed', False)
@@ -1718,7 +1729,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             # (_seedSettingsOnce), except by an NVDA without those settings.
             if not HAS_AUTO_SETTINGS:
                 for setting_id, section, key, convert in _SETTINGS_FROM_FILE:
-                    value = settings.get(section, {}).get(key)
+                    value = part(section).get(key)
                     if value is not None:
                         setattr(self, "_" + setting_id, convert(value))
                 self._applyReading()
@@ -1736,8 +1747,14 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             self._engine.set_spelling_pause(spelling_pause)
             _debug_log("_loadSharedSettings: spelling pause=%d" % spelling_pause)
 
-            # Load user dictionaries if enabled
-            user_dicts_enabled = dictionaries.get('user_enabled', True)
+        except Exception as e:
+            _debug_log("_loadSharedSettings: Error loading settings: %s" % str(e))
+            log.warning("LaprdusTTS: Failed to load shared settings: %s" % str(e))
+
+        # The user's dictionaries, in a step of their own: a value above
+        # that could not be used must not cost the user their dictionaries
+        try:
+            user_dicts_enabled = part('dictionaries').get('user_enabled', True)
             _debug_log("_loadSharedSettings: user_dicts_enabled=%s" % user_dicts_enabled)
 
             if user_dicts_enabled:
@@ -1746,8 +1763,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                 self._engine.clear_user_dictionaries()
 
         except Exception as e:
-            _debug_log("_loadSharedSettings: Error loading settings: %s" % str(e))
-            log.warning("LaprdusTTS: Failed to load shared settings: %s" % str(e))
+            _debug_log("_loadSharedSettings: Error loading the user dictionaries: %s" % str(e))
+            log.warning("LaprdusTTS: Failed to load the user dictionaries: %s" % str(e))
 
     def _loadUserDictionaries(self):
         """Load the user's dictionaries from %APPDATA%\\Laprdus: user.json,
@@ -1755,11 +1772,20 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         languages (user_sl.json, accents_hr.json; since 2026-12-01), through
         the engine, as every platform loads them. They go before the bundled
         ones: a user's entry wins over a bundled one for the same text.
+
+        A file that a hand edit left short of JSON keeps the entries the
+        engine can read, and NVDA's log names it (since 2026-12-15; such a
+        file was dropped whole, without a word).
         """
         result = self._engine.load_user_dictionaries()
         report = self._engine.get_accent_lexicon_report()
         _debug_log("_loadUserDictionaries: -> %s (accents: %s)" % (result, report))
         log.debug("LaprdusTTS: Loaded the user dictionaries (accents: %s)" % report)
+        problems = self._engine.get_user_dictionary_report()
+        if problems:
+            _debug_log("_loadUserDictionaries: not JSON: %s" % problems)
+            log.warning("LaprdusTTS: A user dictionary is not valid JSON; "
+                        "the entries that could be read are used (%s)" % problems)
 
     @staticmethod
     def _configFileTimes():
