@@ -2410,8 +2410,11 @@ was looked up in HJP and Školski rječnik the same day, and the rules were:
   *milisekúnda* (*milisekùnda*), *oblikovánje* (*òblikovānje*), and the
   verbs *próvjeriti*, *ponáša* as *pònaša*, *ponášati*, *razmíšljati*,
   *nastúpati*, *pristúpati*, *usvájati*, *uvláčiti*, *poráditi*, long.
-- **Decided by the maintainer**: the bare *dokument*, *eksponent*,
-  *element*, *citat* stay as they were, like *paket* (I-57); *oblíka* is
+- **Decided by the maintainer**: the bare *dokumènt* and *eksponènt* have
+  the syllable of their other forms (left on the dictionaries' *dokùment*,
+  *ekspònent* at first, and heard as wrong in build 64); the bare *element*
+  stays *èlement*, as the tester asked on 10 December (I-43), beside
+  *elemènta*; the bare *cìtat* stays, like *paket* (I-57); *oblíka* is
   long in the singular too, while *oblik*, *obliku*, *oblikom* stay on the
   first syllable; *pláća* is long as the noun and *plȃća* as the verb's
   other persons (the form *plaća* has the noun's tone).
