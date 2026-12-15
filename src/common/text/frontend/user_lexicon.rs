@@ -311,7 +311,7 @@ fn json_string(object: &[u8], key: &str) -> String {
 }
 
 /// The objects of the "entries" array, each as its own text.
-fn json_entries(json: &[u8]) -> Vec<&[u8]> {
+pub(crate) fn json_entries(json: &[u8]) -> Vec<&[u8]> {
     let mut entries = Vec::new();
     let Some(array) = find_bytes(json, b"\"entries\"", 0).and_then(|at| find_bytes(json, b"[", at)) else {
         return entries;

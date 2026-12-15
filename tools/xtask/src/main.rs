@@ -51,14 +51,6 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(2).expect("tools/xtask is two levels down").to_owned()
 }
 
-/// A key of hexadecimal digits as bytes; the empty key leaves the file plain.
-fn key_bytes(hex: &str) -> Result<Vec<u8>, Box<dyn Error>> {
-    if hex.len() % 2 != 0 || !hex.is_ascii() {
-        return Err("the key must be an even number of hexadecimal digits".into());
-    }
-    (0..hex.len()).step_by(2).map(|at| Ok(u8::from_str_radix(&hex[at..at + 2], 16)?)).collect()
-}
-
 fn has_recordings(folder: &Path) -> bool {
     fs::read_dir(folder).is_ok_and(|files| {
         files
@@ -67,7 +59,10 @@ fn has_recordings(folder: &Path) -> bool {
     })
 }
 
-fn data(key: &[u8]) -> Outcome {
+/// The voice files are packed without a key: the programs open the file of a
+/// voice without one (`Engine::set_voice()`), so a file packed with a key
+/// was a voice none of them could load.
+fn data() -> Outcome {
     let data = root().join("data");
     let (voices, dictionaries) = (data.join("voices"), data.join("dictionary"));
     fs::create_dir_all(&voices)?;
@@ -81,7 +76,7 @@ fn data(key: &[u8]) -> Outcome {
         folders.sort();
         for folder in folders {
             let name = folder.file_name().unwrap_or_default().to_string_lossy().into_owned();
-            let (file, missing) = pack(&folder, key);
+            let (file, missing) = pack(&folder, &[]);
             if !missing.is_empty() {
                 return Err(
                     format!("{}: missing or unreadable recordings: {}", folder.display(), missing.join(", ")).into()
@@ -213,8 +208,6 @@ const USAGE: &str = "usage: cargo xtask <step> [options]
 
   data      pack the recordings and stage the dictionaries (data/voices,
             data/dictionary)
-              --key HEX          key the voice files are packed with
-                                 (or LAPRDUS_PHONEME_KEY)
   windows   build the SAPI5 driver, the CLI and the configurator for x64 and
             x86 into dist/windows-x64 and dist/windows-x86
   windows-legacy
@@ -240,7 +233,6 @@ const USAGE: &str = "usage: cargo xtask <step> [options]
                                  (or LAPRDUS_CODESIGN_IDENTITY; - is ad hoc)
               --locked, --offline, --frozen
                                  handed on to Cargo
-              --key HEX          as for data
 ";
 
 /// The value after an option, when the option is there.
@@ -253,10 +245,17 @@ fn value<'a>(arguments: &'a [String], option: &str) -> Result<Option<&'a str>, B
 
 fn main() -> Outcome {
     let arguments: Vec<String> = env::args().skip(1).collect();
-    let key = match value(&arguments, "--key")? {
-        Some(key) => key_bytes(key)?,
-        None => key_bytes(&env::var("LAPRDUS_PHONEME_KEY").unwrap_or_default())?,
-    };
+    // Until December 2026 `data` took a key for the voice files, from this
+    // option or this variable. A build that still names one is told, and gets
+    // voices that load.
+    let keyed = arguments.iter().any(|argument| argument == "--key")
+        || env::var_os("LAPRDUS_PHONEME_KEY").is_some_and(|key| !key.is_empty());
+    if keyed {
+        eprintln!(
+            "warning: --key and LAPRDUS_PHONEME_KEY are no longer used: the voice files are packed without a key, \
+             since no program could load a voice packed with one"
+        );
+    }
     let folder = |option| value(&arguments, option).map(|folder| folder.map(PathBuf::from));
     let has = |flag: &str| arguments.iter().any(|argument| argument == flag);
     let options = || -> Result<install::Options, Box<dyn Error>> {
@@ -278,22 +277,22 @@ fn main() -> Outcome {
         })
     };
     match arguments.first().map(String::as_str) {
-        Some("data" | "voice-data") => data(&key),
+        Some("data" | "voice-data") => data(),
         Some("windows") => windows(),
         Some("windows-legacy") => windows_legacy(),
         Some("build") => {
             let options = options()?;
-            data(&key)?;
+            data()?;
             install::build_only(&root(), &options)
         }
         Some("install") => {
             let options = options()?;
-            data(&key)?;
+            data()?;
             install::install(&root(), &options)
         }
         Some("dist") => {
             let options = options()?;
-            data(&key)?;
+            data()?;
             install::dist(&root(), &options)
         }
         _ => {
