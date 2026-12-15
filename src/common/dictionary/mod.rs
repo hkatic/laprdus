@@ -64,6 +64,27 @@ impl Kind {
             Kind::Accents => None,
         }
     }
+
+    /// The names under which an entry of this kind holds its two texts,
+    /// what is matched and what is said for it, each list in the order the
+    /// names are tried: a spelling entry is written with `character` and
+    /// `pronunciation`, as the manual shows it, an emoji entry with `emoji`
+    /// and `text`, and either with `grapheme` and `phoneme`, as the
+    /// dictionary editors write every kind. The accent lexicon's entries are
+    /// a `word` or a `verb` and have no such pair.
+    ///
+    /// One list, for the engine and for an editor that reads a file key by
+    /// key: until 2026-12-15 the Laprdus Configurator knew `grapheme` and
+    /// `phoneme` alone, listed nothing of a spelling dictionary written as
+    /// the manual shows it, and saved it without its entries (I-70).
+    pub fn entry_keys(self) -> (&'static [&'static str], &'static [&'static str]) {
+        match self {
+            Kind::Pronunciation => (&["grapheme"], &["phoneme"]),
+            Kind::Spelling => (&["character", "grapheme"], &["pronunciation", "phoneme"]),
+            Kind::Emoji => (&["emoji", "grapheme"], &["text", "phoneme"]),
+            Kind::Accents => (&[], &[]),
+        }
+    }
 }
 
 /// The name of a file of one language, next to the file for every language

@@ -11,17 +11,11 @@ Testers are named by role only.
 
 ## Open
 
-### I-70 The Configurator's dictionary editor erased spelling and emoji entries written with their documented keys
-
-- **Where:** Windows, the Configurator
-- **Reported:** a third code review of `beta`, 2026-12-15
-- **Is:** the editor reads an entry's `grapheme` and `phoneme` only. The engine also reads `character` and `pronunciation` in a spelling dictionary and `emoji` and `text` in an emoji dictionary, and the manual shows the spelling dictionary with `character` and `pronunciation`. A `spelling.json` written as the manual shows applies, the editor lists nothing of it, and a save from the editor writes the file anew with the listed entries alone. Version 1.0 did the same.
-
 ### I-71 The Configurator's dictionary editor corrupted \uXXXX escapes
 
 - **Where:** Windows, the Configurator
 - **Reported:** a third code review of `beta`, 2026-12-15
-- **Is:** the editor's reader takes the character after any backslash it does not know, so `čok`, which the engine reads as čok, is listed as `u010dok`, and a save writes that into the file. Programs that write JSON in ASCII alone (Python's `json.dump` by default) write every č, š and emoji that way.
+- **Is:** the editor's reader takes the character after any backslash it does not know, so `\u010dok`, which the engine reads as čok, is listed as `u010dok`, and a save writes that into the file. Programs that write JSON in ASCII alone (Python's `json.dump` by default) write every č, š and emoji that way.
 
 ### I-72 A commented-out key inside an accent lexicon entry was read as live
 
@@ -37,13 +31,22 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-70 The Configurator's dictionary editor erased spelling and emoji entries written with their documented keys
+
+- **Where:** Windows, the Configurator
+- **Reported:** a third code review of `beta`, 2026-12-15
+- **Was:** the editor read an entry's `grapheme` and `phoneme` only. The engine also reads `character` and `pronunciation` in a spelling dictionary and `emoji` and `text` in an emoji dictionary, and the manual shows the spelling dictionary with `character` and `pronunciation`. A `spelling.json` written as the manual shows applied, the editor listed nothing of it, and a save from the editor wrote the file anew with the entries added in the editor alone. Version 1.0's editor did the same.
+- **Now:** the editor reads the text to match and its replacement under the names the engine reads them under, in the engine's order, from one list: `laprdus::dictionary::Kind::entry_keys()`, which the engine's spelling and emoji dictionaries use too, so the two cannot drift apart. Saving writes `grapheme` and `phoneme` as before, which the engine reads in every kind, so a file in the manual's form comes out of the editor with the same entries under the other names. A pronunciation dictionary has its two names alone, as in the engine. Checked: of a spelling dictionary with two entries in the manual's form the editor before the fix lists none and saves an empty list; the editor now lists both, and the saved file gives the engine the same entries. The engine reads every dictionary as before (its tests, and the golden corpus at the end of the round). Test: `the_keys_of_a_kind_are_those_the_engine_reads` (the Configurator's `dictionary.rs`, which runs on Windows; here through a crate that includes the file: 7 pass). `.claude/rules/windows.md`, "Laprdus Configurator languages"; both changelogs.
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, on Windows (a `spelling.json` written as the manual shows, with `character` and `pronunciation`: the Configurator's editor lists its entries, and they are still there after a save)
+
 ### I-69 Without a settings.json that can be written, the user's dictionaries were not loaded
 
 - **Where:** Windows SAPI5, Linux (Speech Dispatcher), the command-line program, hosts of the C API
 - **Reported:** a third code review of `beta`, 2026-12-15
 - **Was:** when there was no `settings.json` and none could be written (a configuration folder that cannot be written to), `Engine::load_user_config()` returned before it loaded the user's dictionaries, and the SAPI5 driver and the command-line program skipped them the same way: `user.json`, `spelling.json`, `emoji.json` and `accents.json` of that folder did not apply. I-62 had closed this for the NVDA add-on alone; version 1.0 had it everywhere.
 - **Now:** the settings are the defaults then, and the user's dictionaries are loaded all the same. `Engine::load_user_config()` applies the configuration whatever `load_settings()` returns and still returns false when no default file could be written, so `laprdus_load_user_config()` still answers `LAPRDUS_ERROR_LOAD_FAILED` there, now with the defaults applied and the dictionaries loaded (the header says so); the SAPI5 driver's `Voice::new()` and the command-line program apply the configuration always. A host that had set a rate before a call that fails gets the default rate, as after a call that succeeds without a file. Checked: with `user.json` in a folder that cannot be written to, the command-line program before the fix speaks without the entry and now gives the audio of the same folder made writable. Test: `the_users_dictionaries_load_where_no_settings_file_can_be_written` (`src/common/engine.rs`; on Unix, where a folder can be closed to writing). `docs/dev.md`; `.claude/rules/windows.md`, "The driver's setup is every platform's"; `.claude/rules/linux.md`; both changelogs.
-- **Fixed in:** the commit of this entry
+- **Fixed in:** 8e6a7c5
 - **To confirm:** nothing to hear in ordinary use; the maintainer may leave it to the tests
 
 ### I-68 A settings.json that could not be read was written over with the defaults

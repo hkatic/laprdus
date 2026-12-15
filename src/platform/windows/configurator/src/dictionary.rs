@@ -10,6 +10,12 @@
 //! editor lists the entries the engine reads: an entry that is commented out
 //! is none, and a brace in an entry's text does not end it. Saving writes
 //! the file anew, without the comments it had.
+//!
+//! The names of an entry's keys are the engine's too
+//! (`laprdus::dictionary::Kind::entry_keys()`, I-70): a spelling entry may be
+//! written with `character` and `pronunciation`, as the manual shows it, an
+//! emoji entry with `emoji` and `text`. Saving writes `grapheme` and
+//! `phoneme`, which the engine reads in every kind.
 
 use laprdus::config::UserConfig;
 use laprdus::dictionary::{self as engine, language_file};
@@ -139,11 +145,22 @@ fn objects(json: &str) -> Vec<String> {
     engine::entry_texts(json)
 }
 
+/// The first of `keys` that holds a text in an entry, as the engine takes it
+/// (`text()` of `laprdus::dictionary`); "" when none does.
+fn first_value(object: &str, keys: &[&str]) -> String {
+    keys.iter().map(|key| string_value(object, key)).find(|text| !text.is_empty()).unwrap_or_default()
+}
+
 /// Reads a dictionary's content. Replacement entries without a text to match
-/// are dropped. An accent entry is `{ "word": .. }` or `{ "verb": .. }` with
-/// an optional "language" and "comment"; a hand-written one with both keys,
-/// which the engine rejects, is listed as a word and a verb, so that saving
-/// keeps both halves (as two entries the engine accepts).
+/// are dropped; the text to match and its replacement are read under the
+/// names the engine reads them under (`Kind::entry_keys()`: until 2026-12-15
+/// under `grapheme` and `phoneme` alone, so a spelling dictionary written
+/// with `character` and `pronunciation`, which the engine applied, was
+/// listed empty and saved empty, I-70). An accent entry is `{ "word": .. }`
+/// or `{ "verb": .. }` with an optional "language" and "comment"; a
+/// hand-written one with both keys, which the engine rejects, is listed as a
+/// word and a verb, so that saving keeps both halves (as two entries the
+/// engine accepts).
 pub fn parse(kind: Kind, json: &str) -> Vec<Entry> {
     let mut entries = Vec::new();
     for object in objects(json) {
@@ -159,11 +176,12 @@ pub fn parse(kind: Kind, json: &str) -> Vec<Entry> {
                 }
             }
         } else {
-            let grapheme = string_value(object, "grapheme");
+            let (matched, replacements) = kind.engine().entry_keys();
+            let grapheme = first_value(object, matched);
             if !grapheme.is_empty() {
                 entries.push(Entry {
                     grapheme,
-                    phoneme: string_value(object, "phoneme"),
+                    phoneme: first_value(object, replacements),
                     comment,
                     case_sensitive: bool_value(object, "caseSensitive", false),
                     whole_word: bool_value(object, "wholeWord", true),
@@ -335,6 +353,58 @@ mod tests {
             (entries[0].grapheme.as_str(), entries[0].verb, entries[0].comment.as_str()),
             ("ur'e:d=i<p", true, "a } in the note")
         );
+    }
+
+    /// A spelling or an emoji dictionary written with the kind's own keys,
+    /// as the manual shows the spelling dictionary, is listed, and saved it
+    /// is a file the engine reads with the same entries (I-70). Until
+    /// 2026-12-15 the editor listed nothing of such a file and saved it
+    /// with the entries added in the editor alone.
+    #[test]
+    fn the_keys_of_a_kind_are_those_the_engine_reads() {
+        use laprdus::dictionary::emoji::EmojiDictionary;
+        use laprdus::dictionary::spelling::SpellingDictionary;
+        fn listed(entries: &[Entry]) -> Vec<(&str, &str)> {
+            entries.iter().map(|entry| (entry.grapheme.as_str(), entry.phoneme.as_str())).collect()
+        }
+
+        let spelling = r##"{"version": "1.0", "entries": [
+            { "character": ".", "pronunciation": "točka" },
+            { "character": "@", "pronunciation": "at", "comment": "e-pošta" },
+            { "grapheme": "#", "phoneme": "ljestve" },
+            { "character": "", "grapheme": "+", "pronunciation": 5, "phoneme": "plus" },
+            { "character": "x" },
+            { "pronunciation": "nothing to match" }
+        ]}"##;
+        let entries = parse(Kind::Spelling, spelling);
+        assert_eq!(listed(&entries), [(".", "točka"), ("@", "at"), ("#", "ljestve"), ("+", "plus"), ("x", "")]);
+        assert_eq!(entries[1].comment, "e-pošta");
+        let saved = generate(Kind::Spelling, &entries);
+        assert_eq!(parse(Kind::Spelling, &saved), entries);
+        let (mut written, mut read_back) = (SpellingDictionary::default(), SpellingDictionary::default());
+        assert!(written.load(spelling) && read_back.load(&saved));
+        for (character, name) in [(".", Some("točka")), ("@", Some("at")), ("#", Some("ljestve")), ("+", Some("plus"))]
+        {
+            assert_eq!((written.find(character), read_back.find(character)), (name, name), "{character}");
+        }
+        assert_eq!((written.len(), read_back.len()), (4, 4));
+
+        let emoji = r#"{"entries": [{"emoji": "🐒", "text": "majmun"}, {"grapheme": "👍", "phoneme": "palac gore"}]}"#;
+        let entries = parse(Kind::Emoji, emoji);
+        assert_eq!(listed(&entries), [("🐒", "majmun"), ("👍", "palac gore")]);
+        let saved = generate(Kind::Emoji, &entries);
+        let (mut written, mut read_back) = (EmojiDictionary::default(), EmojiDictionary::default());
+        assert!(written.load(emoji) && read_back.load(&saved));
+        for sign in ["🐒", "👍"] {
+            assert!(written.find(sign).is_some() && written.find(sign) == read_back.find(sign), "{sign}");
+        }
+
+        // A pronunciation dictionary has its two keys alone, as in the engine
+        assert_eq!(listed(&parse(Kind::Main, spelling)), [("#", "ljestve"), ("+", "plus")]);
+        assert_eq!(listed(&parse(Kind::Main, emoji)), [("👍", "palac gore")]);
+        // In a spelling dictionary an emoji's keys are none, and the other way round
+        assert_eq!(listed(&parse(Kind::Spelling, emoji)), [("👍", "palac gore")]);
+        assert_eq!(listed(&parse(Kind::Emoji, spelling)), [("#", "ljestve"), ("+", "plus")]);
     }
 
     #[test]
