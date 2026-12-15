@@ -309,16 +309,16 @@ fn number<T: std::str::FromStr>(value: &str, letter: char) -> Result<T, String> 
     value.trim().parse().map_err(|_| format!("option -{letter}: '{value}' is not a number"))
 }
 
-fn parse(arguments: &[String], settings: Option<&UserSettings>) -> Result<Command, String> {
+fn parse(arguments: &[String], settings: &UserSettings) -> Result<Command, String> {
     let mut options = Options {
         text: String::new(),
-        voice: settings
-            .map(|settings| settings.default_voice.clone())
-            .filter(|voice| !voice.is_empty())
-            .unwrap_or(DEFAULT_VOICE_ID.into()),
+        voice: match settings.default_voice.as_str() {
+            "" => DEFAULT_VOICE_ID.into(),
+            voice => voice.to_owned(),
+        },
         voice_given: false,
         language: None,
-        params: settings.map_or_else(VoiceParams::default, UserSettings::to_voice_params),
+        params: settings.to_voice_params(),
         spell: false,
         output_file: None,
         input_file: None,
@@ -413,7 +413,7 @@ fn play(samples: Vec<i16>, sample_rate: u32) -> Result<(), String> {
     Ok(())
 }
 
-fn speak(mut options: Options, config: Option<&UserConfig>) -> Result<(), String> {
+fn speak(mut options: Options, config: &UserConfig) -> Result<(), String> {
     if let Some(input) = &options.input_file {
         options.text = match input.as_str() {
             "-" => read_stdin(),
@@ -488,20 +488,18 @@ fn speak(mut options: Options, config: Option<&UserConfig>) -> Result<(), String
     }
     // As every platform loads them: pronunciation, spelling, emoji and the
     // accent lexicon (word stress, length, tone), unless switched off.
-    if let Some(config) = config {
-        engine.load_user_dictionaries(config);
-        let accents = UserConfig::dictionary_files().into_iter().filter(|name| name.starts_with("accents"));
-        if options.verbose
-            && config.settings.user_dictionaries_enabled
-            && accents.into_iter().any(|name| config.exists(&name))
-        {
-            eprintln!("Accent lexicon: {}", engine.accent_lexicon_report());
-        }
-        // A file that a hand edit left short of JSON keeps the entries that
-        // can be read; which file, and how many
-        if options.verbose && !engine.user_dictionary_report().is_empty() {
-            eprintln!("User dictionaries: {}", engine.user_dictionary_report());
-        }
+    engine.load_user_dictionaries(config);
+    let accents = UserConfig::dictionary_files().into_iter().filter(|name| name.starts_with("accents"));
+    if options.verbose
+        && config.settings.user_dictionaries_enabled
+        && accents.into_iter().any(|name| config.exists(&name))
+    {
+        eprintln!("Accent lexicon: {}", engine.accent_lexicon_report());
+    }
+    // A file that a hand edit left short of JSON keeps the entries that
+    // can be read; which file, and how many
+    if options.verbose && !engine.user_dictionary_report().is_empty() {
+        eprintln!("User dictionaries: {}", engine.user_dictionary_report());
     }
 
     // The voice has its own character pitch; everything else is the user's.
@@ -538,9 +536,13 @@ fn main() -> ExitCode {
     let program = arguments.next().unwrap_or_else(|| "laprdus".into());
     let arguments: Vec<String> = arguments.collect();
 
-    // The user's configuration gives the defaults; the command line overrides them.
+    // The user's configuration gives the defaults; the command line overrides
+    // them. Where there is no settings.json and none can be written, the
+    // settings are the defaults and the user's dictionaries are read all the
+    // same (until 2026-12-15 they were left out then, I-69).
     let mut config = UserConfig::new();
-    let config = config.load_settings().then_some(&config);
+    config.load_settings();
+    let config = &config;
 
     let failed = |message: &str| {
         if !message.is_empty() {
@@ -548,7 +550,7 @@ fn main() -> ExitCode {
         }
         ExitCode::FAILURE
     };
-    match parse(&arguments, config.map(|config| &config.settings)) {
+    match parse(&arguments, &config.settings) {
         Err(message) => {
             eprintln!("Error: {message}\nUse -h for help.");
             ExitCode::FAILURE

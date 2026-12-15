@@ -1,6 +1,6 @@
 //! Emoji dictionary: emoji replaced by their names ("😀" → "nasmijano lice").
 
-use super::{entries, pairs, read};
+use super::{Kind, entries, pairs, read};
 use std::collections::HashMap;
 use std::path::Path;
 
@@ -32,7 +32,8 @@ impl EmojiDictionary {
     /// emoji without variation selectors, unless that form has an entry of
     /// its own.
     pub fn append(&mut self, json: &str) -> bool {
-        for (emoji, text) in pairs(&entries(json), &["emoji", "grapheme"], &["text", "phoneme"]) {
+        let (emojis, texts) = Kind::Emoji.entry_keys();
+        for (emoji, text) in pairs(&entries(json), emojis, texts) {
             self.entries.insert(emoji.to_owned(), text.to_owned());
             let plain = without_variation_selectors(emoji);
             if plain != emoji && !plain.is_empty() {

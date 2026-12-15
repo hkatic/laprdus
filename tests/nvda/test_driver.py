@@ -796,6 +796,80 @@ def test_a_value_of_the_wrong_kind_costs_only_itself():
         write_settings()
 
 
+def test_a_switch_of_the_wrong_kind_is_not_on():
+    """A switch of settings.json that is no true or false is not on for
+    being there: text that says which is taken ("false" is off), a number is
+    on unless it is zero, and anything else (other text, a list, an object,
+    null) is the switch's default, as in the engine: the force switches and
+    the emoji off, the user's dictionaries on. Until 2026-12-15 every text
+    that is not empty was on, so "force": {"speed": "false"} forced the
+    rate, and "user_enabled": null turned the user's dictionaries off
+    (I-73)."""
+    settings = os.path.join(APPDATA, "Laprdus", "settings.json")
+
+    def settings_file(force, emoji, user_enabled):
+        """The three force switches as `force`, a JSON value; no key at all
+        for a value of None."""
+        def key(name, value, more=""):
+            return "" if value is None else '"%s": %s%s' % (name, value, more)
+        forced = "" if force is None else '"speed": %s, "pitch": %s, "volume": %s' % (force, force, force)
+        with open(settings, "w", encoding="utf-8") as f:
+            f.write('{"version": "2.0", "speech": {%s"speed": 2.0, "inflection_level": 0.5}, '
+                    '"force": {%s}, "dictionaries": {%s}}'
+                    % (key("emoji", emoji, ", "), forced, key("user_enabled", user_enabled)))
+        _mtime[0] += 5
+        os.utime(settings, (_mtime[0], _mtime[0]))
+
+    def read(synth):
+        """The switches the driver has after its next look at the file:
+        the three force switches, the emoji, the user's dictionaries."""
+        out = b"".join(run(synth, ["Biokovo", IndexCommand(1)]))
+        engine = synth._engine
+        dictionaries = out == spoken(synth, "Bijokovo")
+        with_emoji = spoken(synth, "Dobar \U0001F600 dan")
+        engine.set_emoji_enabled(False)
+        without = spoken(synth, "Dobar \U0001F600 dan")
+        emoji = with_emoji != without
+        engine.set_emoji_enabled(emoji)
+        return (synth._forceSpeed, synth._forcePitch, synth._forceVolume, emoji, dictionaries)
+
+    on, off, default = (True,) * 5, (False,) * 5, (False, False, False, False, True)
+    path = _write_user_file("user.json", [{"grapheme": "Biokovo", "phoneme": "Bijokovo"}])
+    settings_file("true", "true", "true")
+    synth = new_synth()
+    try:
+        check("switches that are true are on", read(synth) == on, read(synth))
+        settings_file("false", "false", "false")
+        check("switches that are false are off", read(synth) == off, read(synth))
+        settings_file(None, None, None)
+        check("switches that are not there are their defaults: the user's dictionaries on, the others off",
+              read(synth) == default, read(synth))
+        for value in ('"false"', '"False "', '"no"', '"off"', '"0"', "0", "0.0"):
+            settings_file("true", "true", "true")
+            read(synth)
+            settings_file(value, value, value)
+            check("a switch written as %s is off" % value, read(synth) == off, read(synth))
+        for value in ('"true"', '" TRUE"', '"yes"', '"on"', '"1"', "1", "2.5"):
+            settings_file("false", "false", "false")
+            read(synth)
+            settings_file(value, value, value)
+            check("a switch written as %s is on" % value, read(synth) == on, read(synth))
+        for value in ('"fast"', '""', "[]", "[true]", "{}", '{"on": true}', "null", "NaN"):
+            # From everything on and from everything off: the default is
+            # the switch's own, not what the last reading left
+            for before in ("true", "false"):
+                settings_file(before, before, before)
+                read(synth)
+                settings_file(value, value, value)
+                check("a switch written as %s is its default (after %s)" % (value, before),
+                      read(synth) == default, read(synth))
+        check("... and the rate after such switches is read", synth._laprdusSpeed == 2.0, synth._laprdusSpeed)
+    finally:
+        synth.terminate()
+        os.remove(path)
+        write_settings()
+
+
 def test_a_hand_edited_user_dictionary_keeps_its_entries():
     """A user.json with trailing commas applies whole; one that is not JSON
     in another way keeps every entry that can be read, and the engine's
@@ -998,6 +1072,7 @@ if __name__ == "__main__":
     test_user_dictionaries_by_language()
     test_user_dictionaries_without_a_readable_settings_file()
     test_a_value_of_the_wrong_kind_costs_only_itself()
+    test_a_switch_of_the_wrong_kind_is_not_on()
     test_a_hand_edited_user_dictionary_keeps_its_entries()
     test_settings_from_the_file_are_taken_once()
     test_voice_dictionaries_follow_the_names()
