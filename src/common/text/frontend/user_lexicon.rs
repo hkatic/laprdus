@@ -334,12 +334,15 @@ fn json_string(object: &[u8], key: &str) -> String {
 /// - A string ends at its closing quote, and at the end of its line: JSON
 ///   has no line break inside a string, so in a file that is JSON this never
 ///   acts, and in any other the quote that should have closed it is missing.
+/// - A comment, `//` to the end of its line or `/* ... */`, is passed over
+///   outside a string, so an entry the user commented out is none (I-65;
+///   until 2026-12-15 it was read as an entry).
 /// - At the end of the file an entry still open is given up.
 ///
 /// An entry given up is returned too, marked as not closed, so that a caller
-/// can count it. If its text holds another `{`, the entry ends there and the
-/// scan goes on from that `{`: a quote slip hides the entries after it on
-/// the same line, and this finds them again.
+/// can count it. If its text holds another `{` outside the comments passed,
+/// the entry ends there and the scan goes on from that `{`: a quote slip
+/// hides the entries after it on the same line, and this finds them again.
 pub(crate) fn json_entries(json: &[u8]) -> Vec<(&[u8], bool)> {
     let mut entries = Vec::new();
     let Some(array) = find_bytes(json, b"\"entries\"", 0).and_then(|at| find_bytes(json, b"[", at)) else {
@@ -349,6 +352,8 @@ pub(crate) fn json_entries(json: &[u8]) -> Vec<(&[u8], bool)> {
     // so that no file takes more than linear time
     let mut reread = json.len().saturating_mul(4);
     let mut open: Option<usize> = None;
+    // The comments passed since the open entry began
+    let mut comments: Vec<(usize, usize)> = Vec::new();
     let mut in_string = false;
     let mut i = array + 1;
     loop {
@@ -356,7 +361,7 @@ pub(crate) fn json_entries(json: &[u8]) -> Vec<(&[u8], bool)> {
             // The end of the file
             let Some(start) = open.take() else { break };
             in_string = false;
-            i = give_up(json, &mut entries, &mut reread, start, json.len());
+            i = give_up(json, &mut entries, &mut reread, &comments, start, json.len());
             continue;
         };
         if in_string {
@@ -371,11 +376,26 @@ pub(crate) fn json_entries(json: &[u8]) -> Vec<(&[u8], bool)> {
                 b'{' => match open.take() {
                     // The scan comes back to a `{` with no entry open
                     Some(start) => {
-                        i = give_up(json, &mut entries, &mut reread, start, i);
+                        i = give_up(json, &mut entries, &mut reread, &comments, start, i);
                         continue;
                     }
-                    None => open = Some(i),
+                    None => {
+                        open = Some(i);
+                        comments.clear();
+                    }
                 },
+                b'/' if matches!(json.get(i + 1), Some(b'/' | b'*')) => {
+                    let end = if json[i + 1] == b'/' {
+                        json[i..].iter().position(|&c| c == b'\n' || c == b'\r').map_or(json.len(), |end| i + end)
+                    } else {
+                        find_bytes(json, b"*/", i + 2).map_or(json.len(), |end| end + 2)
+                    };
+                    if open.is_some() {
+                        comments.push((i, end));
+                    }
+                    i = end;
+                    continue;
+                }
                 b'}' => {
                     if let Some(start) = open.take() {
                         entries.push((&json[start..=i], true));
@@ -392,16 +412,28 @@ pub(crate) fn json_entries(json: &[u8]) -> Vec<(&[u8], bool)> {
 
 /// Gives up the entry of [`json_entries`] that began at `start` and is not
 /// closed by `end`, and returns where the scan goes on: at another `{` in
-/// its text, where there is one and `reread` still allows going back, or at
-/// `end`.
+/// its text, where there is one outside the `comments` passed and `reread`
+/// still allows going back, or at `end`.
 fn give_up<'a>(
     json: &'a [u8],
     entries: &mut Vec<(&'a [u8], bool)>,
     reread: &mut usize,
+    comments: &[(usize, usize)],
     start: usize,
     end: usize,
 ) -> usize {
-    let end = match find_bytes(&json[..end], b"{", start + 1).filter(|&inner| end - inner <= *reread) {
+    let mut from = start + 1;
+    let inner = loop {
+        let Some(found) = find_bytes(&json[..end], b"{", from) else { break None };
+        // The comments are in the order of the text: the last that begins
+        // before the `{` is the only one that can hold it
+        let before = comments.partition_point(|&(begin, _)| begin <= found);
+        match before.checked_sub(1).map(|last| comments[last].1) {
+            Some(after) if found < after => from = after,
+            _ => break Some(found),
+        }
+    };
+    let end = match inner.filter(|&inner| end - inner <= *reread) {
         Some(inner) => {
             *reread -= end - inner;
             inner

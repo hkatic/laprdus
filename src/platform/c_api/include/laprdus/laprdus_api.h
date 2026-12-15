@@ -788,8 +788,10 @@ LAPRDUS_API void LAPRDUS_CALL laprdus_clear_user_dictionaries(LaprdusHandle hand
  * entries were read, for example
  * "user.json: expected `,` or `]` at line 7 column 9; 12 of 13 entries read";
  * several files are joined by "; ". Such a file keeps every entry that is a
- * JSON object by itself. A file whose only fault is trailing commas is read
- * whole and is not named. The accent lexicon has its own report,
+ * JSON object by itself; a missing quote or brace costs its entry and not the
+ * entries after it. A file whose only departures from JSON are trailing
+ * commas and comments (// to the end of the line, and slash-star comments)
+ * is read whole and is not named. The accent lexicon has its own report,
  * laprdus_get_accent_lexicon_report().
  * @param handle Engine handle.
  * @return A string valid until the next load; "" when every file was read

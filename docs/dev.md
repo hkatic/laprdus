@@ -415,7 +415,9 @@ A pronunciation, spelling or emoji file that a hand edit left short of JSON
 keeps its entries (`dictionary::parse()`, since 2026-12-15; version 1.0 read
 a file entry by entry, and from the Rust port until then one trailing comma
 left a dictionary without an entry). Trailing commas are forgiven without a
-word, as in `settings.json`. Of any other file every entry that is a JSON
+word, as in `settings.json`, and so are comments, `//` to the end of the
+line and `/* ... */` (an entry that is commented out is none;
+`settings.json` forgives no comment). Of any other file every entry that is a JSON
 object by itself is read, and `Engine::user_dictionary_report()`
 (`laprdus_get_user_dictionary_report()`) names the file, with what the
 parser stopped at and how many entries were read; the command-line program
@@ -429,7 +431,11 @@ entry begins the next one, and a stray `}` is passed over. An entry without
 its closing brace is returned as not closed: the dictionaries count it as
 not read, the accent lexicon rejects it ("no closing brace"). Its text is
 searched for another `{`, which finds the entries that a missing quote hid
-on the same line.
+on the same line. Comments outside strings are passed over. The Laprdus
+Configurator's dictionary editor reads a file key by key and takes its
+entries from `dictionary::entry_texts()`, the scanner's entries without
+their comments, so it lists what the engine reads; saving writes the file
+anew, without the comments.
 
 **Pronunciation Dictionary (`data/dictionary/internal.json`):**
 ```json

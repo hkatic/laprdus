@@ -150,6 +150,11 @@ fn the_users_lexicon_counts_what_it_takes_and_what_it_skips() {
         assert_eq!((report.words, report.verbs, report.rejected), counts, "{json}");
         assert!(report.first_error.ends_with(": no closing brace"), "{}", report.first_error);
     }
+    // An entry that is commented out is none (I-65)
+    let json = "{\"entries\": [\n// {\"word\": \"balk'o:n*\"},\n/* {\"verb\": \"zatr'ub=i\"}, */\n\
+                {\"word\": \"kami'o:n*\"} // {\"word\": \"kabina\"}\n]}";
+    let (_, report) = UserLexicon::parse(json);
+    assert_eq!((report.words, report.verbs, report.rejected), (1, 0, 0), "{}", report.first_error);
     // An entry cut in the middle of a word is none: the word is not whole
     for json in [
         "",

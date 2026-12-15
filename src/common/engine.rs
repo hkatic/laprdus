@@ -1020,8 +1020,8 @@ impl Engine {
     /// that were not JSON, each with what the parser stopped at and how many
     /// of its entries were read: `user.json: expected `,` or `]` at line 7
     /// column 9; 12 of 13 entries read`, several joined by `; `. Empty when
-    /// every file was read whole; trailing commas alone are forgiven and
-    /// not named. The accent lexicon has its own report
+    /// every file was read whole; trailing commas and comments alone are
+    /// forgiven and not named. The accent lexicon has its own report
     /// ([`accent_lexicon_report`](Self::accent_lexicon_report)).
     pub fn user_dictionary_report(&self) -> &str {
         &self.user_dictionary_report

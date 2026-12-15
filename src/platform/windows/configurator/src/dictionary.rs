@@ -5,7 +5,11 @@
 //!
 //! The files are read leniently, key by key, not by a strict JSON parser: a
 //! hand-edited file with a stray comma keeps its entries, and saving does not
-//! throw them away.
+//! throw them away. The entries themselves are found by the engine
+//! (`laprdus::dictionary::entry_texts()`, since 2026-12-15, I-65), so the
+//! editor lists the entries the engine reads: an entry that is commented out
+//! is none, and a brace in an entry's text does not end it. Saving writes
+//! the file anew, without the comments it had.
 
 use laprdus::config::UserConfig;
 use laprdus::dictionary::{self as engine, language_file};
@@ -125,23 +129,14 @@ fn bool_value(json: &str, key: &str, default: bool) -> bool {
     }
 }
 
-/// The JSON text of every object of the "entries" array.
-fn objects(json: &str) -> Vec<&str> {
-    let mut found = Vec::new();
-    let Some(mut rest) = value_of(json, "entries").and_then(|value| Some(&value[value.find('[')? + 1..])) else {
-        return found;
-    };
-    while let Some(start) = rest.find('{') {
-        let mut depth = 0;
-        let end = rest[start..].bytes().position(|byte| {
-            depth += i32::from(byte == b'{') - i32::from(byte == b'}');
-            depth == 0
-        });
-        let Some(end) = end else { break };
-        found.push(&rest[start..=start + end]);
-        rest = &rest[start + end + 1..];
-    }
-    found
+/// The JSON text of every object of the "entries" array, as the engine finds
+/// them: without the comments, and the entries after a slip in one of them.
+/// Until 2026-12-15 a counter of braces found them here, which took a
+/// commented-out entry for an entry (saving then wrote it back as one), cut
+/// an entry at a `}` in its text and read nothing after an entry without its
+/// closing brace.
+fn objects(json: &str) -> Vec<String> {
+    engine::entry_texts(json)
 }
 
 /// Reads a dictionary's content. Replacement entries without a text to match
@@ -152,6 +147,7 @@ fn objects(json: &str) -> Vec<&str> {
 pub fn parse(kind: Kind, json: &str) -> Vec<Entry> {
     let mut entries = Vec::new();
     for object in objects(json) {
+        let object = object.as_str();
         let comment = string_value(object, "comment");
         if kind == Kind::Accents {
             let language = string_value(object, "language");
@@ -297,6 +293,48 @@ mod tests {
         assert_eq!(entries[1], Entry { whole_word: false, ..entry("c", "d") });
         assert_eq!(parse(Kind::Main, "not json"), []);
         assert_eq!(parse(Kind::Main, r#"{"entries": [{"grapheme": "unterminated"#), []);
+    }
+
+    /// The editor lists the entries the engine reads (I-65): an entry that
+    /// is commented out is none, so that saving does not bring it back, a
+    /// brace in a text does not end its entry, and a slip in one entry does
+    /// not hide the entries after it.
+    #[test]
+    fn the_entries_are_those_the_engine_finds() {
+        let json = r#"{
+            "version": "1.0",
+            "entries": [
+                { "grapheme": "}", "phoneme": "desna vitica" },   // a note
+                // { "grapheme": "Biokovo", "phoneme": "Bijokovo" },
+                /* { "grapheme": "Velebit", "phoneme": "Velebitu" }, */
+                {
+                    "grapheme": "a",   // "phoneme": "old",
+                    "phoneme": "b"
+                },
+                { "grapheme": "c", "phoneme": "d",
+                { "grapheme": "e, "phoneme": "f" },
+                { "grapheme": "g", "phoneme": "h" }
+            ]
+        }"#;
+        let entries = parse(Kind::Main, json);
+        let listed: Vec<(&str, &str)> = entries.iter().map(|e| (e.grapheme.as_str(), e.phoneme.as_str())).collect();
+        // The entry with the missing quote is listed as it stands, to be mended
+        assert_eq!(listed, [("}", "desna vitica"), ("a", "b"), ("c", "d"), ("e, ", "f"), ("g", "h")]);
+        // Saved, the file is one the engine reads whole
+        let saved = generate(Kind::Main, &entries);
+        assert_eq!(parse(Kind::Main, &saved), entries);
+        assert!(!saved.contains("Biokovo") && !saved.contains("//"));
+
+        let accents = r#"{"entries": [
+            // {"word": "balk'o:n*"},
+            {"verb": "ur'e:d=i<p", "comment": "a } in the note"}
+        ]}"#;
+        let entries = parse(Kind::Accents, accents);
+        assert_eq!(entries.len(), 1);
+        assert_eq!(
+            (entries[0].grapheme.as_str(), entries[0].verb, entries[0].comment.as_str()),
+            ("ur'e:d=i<p", true, "a } in the note")
+        );
     }
 
     #[test]
