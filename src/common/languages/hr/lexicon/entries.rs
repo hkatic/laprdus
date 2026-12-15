@@ -1985,11 +1985,12 @@ pub(super) static ENTRIES: &[&str] = &[
     // Later in the word, where the tester departs from the dictionaries.
     // HJP dokùment, ekspònent, elèment in every case, G mn dòdātākā,
     // glȕhoslijēp (Školski), kònkretan, milisekùnda, òblikovānje. The bare
-    // dokument, eksponent and element stay as they were, like paket (I-57);
-    // oblika is long also in the singular (the maintainer, 2026-12-15),
+    // dokument and eksponent have the syllable of their other forms (the
+    // maintainer, after hearing build 64), the bare element stays èlement,
+    // as the tester asked on 2026-12-10 (I-43); oblika is long also in the singular (the maintainer, 2026-12-15),
     // oblik, obliku and oblikom stay on the first syllable
-    "dokum/ent|a|u|om|i|e|ima", "dokum/enata",
-    "ekspon/ent|a|u|om|i|e|ima", "ekspon/enata",
+    "dokum/ent||a|u|om|i|e|ima", "dokum/enata",
+    "ekspon/ent||a|u|om|i|e|ima", "ekspon/enata",
     "elem/ent|a|u|om|i|e|ima", "elem/enata",
     "dod/a:taka",
     "gluhosl/ije:p||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
