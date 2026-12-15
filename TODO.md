@@ -20,12 +20,12 @@ In order:
 2. [x] Slovenian: compounds of samo- (I-59): ddca916
 3. [x] App names in the four languages (I-60): 4e2cb90
 4. [x] Questions for the testers in their folders (`pitanja_2026-12-15.txt`)
-5. [ ] The full check, an independent review, the merges, build 64 on the devices, the push
+5. [x] The full check, an independent review, the merges, build 64 on the devices, the push
    - [x] An independent review of the three: 14 readings that had become worse, all fixed before the commits but the river's Amazonu and Amazonom (I-60); their sentences are in the tests
    - [x] `beta`: the workspace tests (349, none failed); the front end over 131,000 spellings, old (252664d) against new: 708 move in Croatian, 7 in Serbian and Bosnian (the app names), 41 in Slovenian; the golden corpus: 100 of 68,207 renderings differ, 37 Croatian and 3 Slovenian lines, each with a word of the three issues
    - [x] The merges, without conflicts: `beta` into `dev` (1bb553f), `dev` into `lang-pl` (5de2976), `lang-en` (109a089) and `lang-es-419` (0bff556), those into `lang-wip` (372818f, the same patch as `dev`'s); the workspace tests pass on each (349, 397, 416, 375 and 489)
    - [x] Build 64 from `lang-wip` (3e7844b) on the Mac (/Applications, the app and the extension at 64) and the S22 (versionCode 64, an empty crash log; the nine non-UI instrumented classes pass one by one, 70 tests); the six branches pushed; "Build and test" passed on `beta`, `dev` and `lang-wip` (runs 49481443279, 49481443142, 49481501585), "Linux packages" on `beta` and `dev` (49481443307, 49481446817)
-   - [ ] Build 64 on the iPhone: the phone was locked for the whole hour of tries, and the install needs it unlocked
+   - [x] Build 64 on the iPhone (2.1.0 build 64), once it was unlocked
 
 ## The feedback folder (2026-12-11, evening)
 
