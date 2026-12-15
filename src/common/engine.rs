@@ -749,7 +749,8 @@ impl Engine {
                     bundled.find_map(|layer| layer.find(character)).map(str::to_owned)
                 })
                 .unwrap_or_else(|| character.to_owned());
-            return self.speak_text(&text, None);
+            // As text: an entry that reads like an announcement is not one
+            return self.speak_plain(&text, None);
         }
         let words = self.frontend.words();
         let alphabet = words.alphabet();
@@ -1641,6 +1642,23 @@ mod tests {
         engine.add_spelling_entry(".", "Izbrisano: .");
         assert!(!engine.synthesize_spelled(".", true).unwrap().0.is_empty());
         assert!(!engine.synthesize("Izbrisano: .").unwrap().is_empty());
+        assert!(!engine.synthesize(". deleted").unwrap().is_empty());
+    }
+
+    /// The same in a language that names every character itself and reads a
+    /// user's entry on a way of its own through `spell_character()`
+    /// (English): that way led to `speak_text()` too.
+    #[test]
+    fn an_english_spelling_entry_that_reads_like_an_announcement_is_text() {
+        let mut engine = zvonko();
+        engine.set_language(Some(Language::EnglishUs));
+        engine.add_spelling_entry("A", "cap A");
+        engine.add_spelling_entry(".", ". deleted");
+        let spelled = engine.synthesize_spelled("A", true).unwrap().0;
+        assert!(!spelled.is_empty());
+        let announced = engine.synthesize("cap A").unwrap();
+        assert!(announced.len() > spelled.len() && announced.ends_with(&spelled));
+        assert!(!engine.synthesize_spelled(".", true).unwrap().0.is_empty());
         assert!(!engine.synthesize(". deleted").unwrap().is_empty());
     }
 
