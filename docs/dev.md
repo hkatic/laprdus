@@ -411,6 +411,16 @@ over every file) let a host see a language's dictionary appear, change or
 go. C API: `laprdus_load_bundled_dictionaries()`,
 `laprdus_load_user_dictionaries()`, `laprdus_clear_user_dictionaries()`.
 
+A pronunciation, spelling or emoji file that a hand edit left short of JSON
+keeps its entries (`dictionary::parse()`, since 2026-12-15; version 1.0 read
+a file entry by entry, and from the Rust port until then one trailing comma
+left a dictionary without an entry). Trailing commas are forgiven without a
+word, as in `settings.json`. Of any other file every entry that is a JSON
+object by itself is read, and `Engine::user_dictionary_report()`
+(`laprdus_get_user_dictionary_report()`) names the file, with what the
+parser stopped at and how many entries were read; the command-line program
+prints it with `-w`, the NVDA driver writes it to NVDA's log.
+
 **Pronunciation Dictionary (`data/dictionary/internal.json`):**
 ```json
 {
@@ -552,6 +562,7 @@ const char* laprdus_get_default_voice(void);                       // "zvonko"
 LaprdusError laprdus_load_bundled_dictionaries(handle, directory); // internal.json, spelling.json, emoji.json and their _<code> siblings
 LaprdusError laprdus_load_user_dictionaries(handle, directory);    // every kind and language; NULL = the configuration directory
 void laprdus_clear_user_dictionaries(handle);
+const char* laprdus_get_user_dictionary_report(handle);            // the user's files that were not JSON and how much of each was read; "" when none
 
 // Voices by language (2026-12-01)
 const char* laprdus_get_voice_name(voice_id, language);            // "Krešimir" for ("stojan", "hr"); NULL where not spoken

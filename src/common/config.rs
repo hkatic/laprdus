@@ -225,8 +225,9 @@ impl UserSettings {
 }
 
 /// JSON without the commas a hand edit leaves before a closing brace or
-/// bracket, the usual way a settings file stops being JSON.
-fn without_trailing_commas(json: &str) -> String {
+/// bracket, the usual way a settings file stops being JSON (and a
+/// dictionary: `dictionary::parse()`).
+pub(crate) fn without_trailing_commas(json: &str) -> String {
     let mut out = String::with_capacity(json.len());
     let (mut in_string, mut escaped) = (false, false);
     for (at, c) in json.char_indices() {

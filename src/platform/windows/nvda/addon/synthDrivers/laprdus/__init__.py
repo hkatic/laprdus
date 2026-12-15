@@ -1649,11 +1649,20 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         languages (user_sl.json, accents_hr.json; since 2026-12-01), through
         the engine, as every platform loads them. They go before the bundled
         ones: a user's entry wins over a bundled one for the same text.
+
+        A file that a hand edit left short of JSON keeps the entries the
+        engine can read, and NVDA's log names it (since 2026-12-15; such a
+        file was dropped whole, without a word).
         """
         result = self._engine.load_user_dictionaries()
         report = self._engine.get_accent_lexicon_report()
         _debug_log("_loadUserDictionaries: -> %s (accents: %s)" % (result, report))
         log.debug("LaprdusTTS: Loaded the user dictionaries (accents: %s)" % report)
+        problems = self._engine.get_user_dictionary_report()
+        if problems:
+            _debug_log("_loadUserDictionaries: not JSON: %s" % problems)
+            log.warning("LaprdusTTS: A user dictionary is not valid JSON; "
+                        "the entries that could be read are used (%s)" % problems)
 
     @staticmethod
     def _configFileTimes():

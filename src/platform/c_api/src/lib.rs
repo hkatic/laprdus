@@ -318,6 +318,7 @@ fn error_text(error: LaprdusError) -> &'static str {
 thread_local! {
     static ERROR_MESSAGE: RefCell<CString> = RefCell::default();
     static LEXICON_REPORT: RefCell<CString> = RefCell::default();
+    static DICTIONARY_REPORT: RefCell<CString> = RefCell::default();
 }
 
 /// Runs `$body` with the engine behind a handle, or returns `$invalid` for a
@@ -842,6 +843,10 @@ api! {
 
     fn laprdus_clear_user_dictionaries(handle: LaprdusHandle) = () => {
         with!(handle, (), |h| h.engine.clear_user_dictionaries())
+    }
+
+    fn laprdus_get_user_dictionary_report(handle: LaprdusHandle) -> *const c_char = c"".as_ptr() => {
+        with!(handle, c"".as_ptr(), |h| held(&DICTIONARY_REPORT, h.engine.user_dictionary_report()))
     }
 
     // Spelling

@@ -497,6 +497,11 @@ fn speak(mut options: Options, config: Option<&UserConfig>) -> Result<(), String
         {
             eprintln!("Accent lexicon: {}", engine.accent_lexicon_report());
         }
+        // A file that a hand edit left short of JSON keeps the entries that
+        // can be read; which file, and how many
+        if options.verbose && !engine.user_dictionary_report().is_empty() {
+            eprintln!("User dictionaries: {}", engine.user_dictionary_report());
+        }
     }
 
     // The voice has its own character pitch; everything else is the user's.

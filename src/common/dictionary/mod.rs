@@ -6,7 +6,8 @@
 //! `text`, `character` and `pronunciation`); the dictionary editors of the
 //! apps save every dictionary type as `grapheme` and `phoneme`, so both are
 //! read. An entry that lacks a field is skipped; the rest of the file still
-//! loads.
+//! loads. So does the rest of a file that a hand edit left short of JSON
+//! ([`parse`]).
 //!
 //! Every kind comes as a file for every language and one for each language
 //! (the maintainer's request of 2026-12-01; until then only the bundled
@@ -19,7 +20,9 @@ pub mod emoji;
 pub mod pronunciation;
 pub mod spelling;
 
+use crate::config::without_trailing_commas;
 use crate::language::Language;
+use crate::text::frontend::user_lexicon::json_entries;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::path::Path;
@@ -137,15 +140,51 @@ impl<D: Default> Layered<D> {
     }
 }
 
-/// The entry objects of a dictionary file; empty when it cannot be parsed.
+/// The entry objects of a dictionary file.
 fn entries(json: &str) -> Vec<Value> {
-    match serde_json::from_str::<Value>(json) {
-        Ok(Value::Object(mut file)) => match file.remove("entries") {
-            Some(Value::Array(entries)) => entries,
-            _ => Vec::new(),
-        },
-        _ => Vec::new(),
-    }
+    parse(json).0
+}
+
+/// The entry objects of a dictionary file and, for a file that is not JSON,
+/// what is wrong with it and how much of it was read.
+///
+/// Users edit these files by hand, and a slip must not cost the whole file.
+/// Version 1.0 read a file entry by entry; from the Rust port until
+/// 2026-12-15 one trailing comma left a dictionary without a single entry,
+/// and nothing said so, while the Configurator went on listing them.
+///
+/// - A file that is JSON is read as such.
+/// - A file that is JSON but for trailing commas, the usual slip, is read
+///   without them, as `settings.json` is, and nothing is said.
+/// - Of any other file every entry that is a JSON object by itself is read
+///   (a missing comma between two entries costs nothing, an entry broken
+///   inside costs that entry), and the answer says what the parser stopped
+///   at and how many entries were read.
+pub(crate) fn parse(json: &str) -> (Vec<Value>, Option<String>) {
+    let json = json.trim_start_matches('\u{FEFF}');
+    let value = |text: &str| {
+        serde_json::from_str::<Value>(text).or_else(|_| serde_json::from_str(&without_trailing_commas(text)))
+    };
+    let error = match value(json) {
+        Ok(Value::Object(mut file)) => {
+            return match file.remove("entries") {
+                Some(Value::Array(entries)) => (entries, None),
+                _ => (Vec::new(), None),
+            };
+        }
+        Ok(_) => return (Vec::new(), None),
+        Err(error) => error,
+    };
+    let objects = json_entries(json.as_bytes());
+    let read: Vec<Value> = objects.iter().filter_map(|object| value(std::str::from_utf8(object).ok()?).ok()).collect();
+    let problem = format!("{error}; {} of {} entries read", read.len(), objects.len());
+    (read, Some(problem))
+}
+
+/// What is wrong with a dictionary file that is not JSON, and how much of
+/// it was read ([`parse`]); `None` for a file read whole.
+pub(crate) fn problem(json: &str) -> Option<String> {
+    parse(json).1
 }
 
 /// The first of `keys` that holds a non-empty string in an entry.
@@ -162,4 +201,89 @@ fn pairs<'a>(entries: &'a [Value], from: &'a [&str], to: &'a [&str]) -> impl Ite
 pub(crate) fn read(path: &Path) -> Option<String> {
     let text = std::fs::read_to_string(path).ok()?;
     Some(text.strip_prefix('\u{FEFF}').map(str::to_owned).unwrap_or(text))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::dictionary::pronunciation::PronunciationDictionary;
+    use crate::dictionary::spelling::SpellingDictionary;
+
+    /// What each entry read from a file replaces.
+    fn read(json: &str) -> Vec<String> {
+        let entries = parse(json).0;
+        entries.iter().map(|entry| text(entry, &["grapheme", "character"]).unwrap_or("?").to_owned()).collect()
+    }
+
+    /// A file that is JSON is read as it always was, and nothing is said.
+    #[test]
+    fn a_json_file_is_read_as_before() {
+        let json = r#"{"version": "1.0", "entries": [{"grapheme": "a", "phoneme": "b"}, {"grapheme": "c"}, 5]}"#;
+        assert_eq!(read(json), ["a", "c", "?"]);
+        assert_eq!(problem(json), None);
+        assert_eq!(read(&format!("\u{FEFF}{json}")), ["a", "c", "?"]);
+        // JSON without an entries array has no entries, and that is no fault
+        for json in ["{}", r#"{"entries": 5}"#, "[]", "5"] {
+            assert_eq!(parse(json), (Vec::new(), None), "{json}");
+        }
+    }
+
+    /// The usual slip of a hand edit: the file is read whole, without a word.
+    #[test]
+    fn trailing_commas_are_forgiven() {
+        let json = r#"{
+            "version": "1.0",
+            "entries": [
+                {"grapheme": "a", "phoneme": "b",},
+                {"grapheme": "c,}", "phoneme": "d", "wholeWord": false},
+            ],
+        }"#;
+        assert_eq!(read(json), ["a", "c,}"]);
+        assert_eq!(problem(json), None);
+        let mut dictionary = PronunciationDictionary::default();
+        assert!(dictionary.load(json));
+        // The comma inside the text to replace is the user's and stays
+        assert_eq!((dictionary.len(), dictionary.apply("a c,}")), (2, "b d".to_owned()));
+    }
+
+    /// Any other file that is not JSON is read entry by entry, as version
+    /// 1.0 read it, and the answer says what was wrong and how much was read.
+    #[test]
+    fn a_file_that_is_not_json_keeps_its_entries() {
+        // A comma forgotten between two entries, and a comment
+        let json = r#"{"entries": [
+            {"grapheme": "a", "phoneme": "b"}
+            {"grapheme": "c", "phoneme": "d",}  // mine
+        ]}"#;
+        assert_eq!(read(json), ["a", "c"]);
+        let said = problem(json).expect("a problem");
+        assert!(said.contains("line 3") && said.ends_with("2 of 2 entries read"), "{said}");
+
+        // An entry broken inside costs that entry alone
+        let json = r#"{"entries": [{"grapheme": "a", "phoneme": "b"}, {"grapheme": "c" "phoneme": "d"},
+            {"grapheme": "e", "phoneme": "f"}]}"#;
+        assert_eq!(read(json), ["a", "e"]);
+        assert!(problem(json).is_some_and(|said| said.ends_with("2 of 3 entries read")));
+        let mut dictionary = PronunciationDictionary::default();
+        assert!(dictionary.load(json));
+        assert_eq!(dictionary.apply("a c e"), "b c f");
+
+        // A brace and a bracket as spelled characters do not end an entry
+        let json = r#"{"entries": [{"character": "}", "pronunciation": "desna vitica"}
+            {"character": "]", "pronunciation": "desna uglata"}, {"character": "\"", "pronunciation": "navodnik"}]}"#;
+        assert_eq!(read(json), ["}", "]", "\""]);
+        let mut spelling = SpellingDictionary::default();
+        assert!(spelling.load(json));
+        assert_eq!((spelling.find("}"), spelling.find("]")), (Some("desna vitica"), Some("desna uglata")));
+
+        // A file cut short keeps its whole entries
+        let json = r#"{"entries": [{"grapheme": "a", "phoneme": "b"}, {"grapheme": "c", "pho"#;
+        assert_eq!(read(json), ["a"]);
+        assert!(problem(json).is_some_and(|said| said.ends_with("1 of 1 entries read")));
+
+        // Nothing to read at all
+        assert!(read("no json").is_empty());
+        assert!(problem("no json").is_some_and(|said| said.ends_with("0 of 0 entries read")));
+        assert!(!PronunciationDictionary::default().load("no json"));
+    }
 }

@@ -11,13 +11,16 @@ Testers are named by role only.
 
 ## Open
 
+## Fixed, waiting for confirmation
+
 ### I-63 A user dictionary with a trailing comma was dropped whole
 
 - **Where:** every platform (the engine)
 - **Reported:** a code review of `beta`, 2026-12-15
 - **Was:** the engine read a pronunciation, spelling or emoji dictionary as strict JSON, so one trailing comma, or a missing comma between two entries, left the file without a single entry, and nothing said so. Version 1.0 read such a file entry by entry, `settings.json` forgives trailing commas, and the Configurator, whose own reader is tolerant, still listed the entries.
-
-## Fixed, waiting for confirmation
+- **Now:** `dictionary::parse()` reads a file in three steps. A file that is JSON is read as before. One that is JSON but for trailing commas is read without them, as `settings.json` is, and nothing is said. Of any other file every entry that is a JSON object by itself is read, as in 1.0 (the accent lexicon's scanner finds the objects, so a `}` or `]` as a spelled character does not end one): a comma forgotten between two entries costs nothing, an entry broken inside costs that entry. For such a file of the user's `Engine::user_dictionary_report()` and the new C API function `laprdus_get_user_dictionary_report()` say what the parser stopped at and how many entries were read; the command-line program prints it with `-w`, the NVDA driver writes it to NVDA's log. No settings screen has new text. Checked: the old and the new command-line program give the same audio for 505 texts of the golden corpus in six ways (3,030 renderings, with the bundled and a valid user dictionary); with a trailing comma or a missing comma the old one ignores the user's dictionary and the new one sounds as with the valid file. Tests: the tests of `src/common/dictionary/mod.rs`, `a_hand_edited_dictionary_of_the_user_keeps_its_entries` (`engine.rs`), `a_hand_edited_user_dictionary_keeps_its_entries_and_is_reported` (`c_api.rs`), `test_a_hand_edited_user_dictionary_keeps_its_entries` (`tests/nvda/test_driver.py`). "Dictionary Updates" in `CLAUDE.md`; `docs/dev.md`.
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer (a `user.json` with a comma after its last entry: the entries are heard)
 
 ### I-62 NVDA: no user dictionaries without a readable settings.json
 
@@ -25,7 +28,7 @@ Testers are named by role only.
 - **Reported:** a code review of `beta`, 2026-12-15
 - **Was:** the add-on's `_loadSharedSettings()` returned when `settings.json` was missing or not JSON, before it loaded the user's dictionaries, and a section that was not an object ended it the same way. NVDA then started without the entries of `user.json`, `spelling.json`, `emoji.json` and `accents.json`, which the SAPI5 voices and the command-line program applied, and in a running session a later change of those files was not read. Version 1.0 had the same fault.
 - **Now:** a missing or unreadable `settings.json` counts as an empty one: the defaults apply, with the user's dictionaries on, which is what the engine and the SAPI5 voices do then (`UserConfig::load_settings()`). A section that is not an object counts as missing, and the dictionaries are loaded in a step of their own after the settings, so a value the settings code cannot use (`"speed": "fast"`) no longer costs them. When the file breaks while NVDA runs, a forced rate, pitch or volume goes back to the default until it is mended, as with the SAPI5 voices. Test: `test_user_dictionaries_without_a_readable_settings_file` of `tests/nvda/test_driver.py` (no file, not JSON, a section that is not an object, a value of the wrong kind: the entry applies and a change of `user.json` is read; the user's switch still turns the dictionaries off); the driver before the fix fails eight of its nine checks. `.claude/rules/windows.md`, "The dictionaries under NVDA"; both changelogs.
-- **Fixed in:** the commit of this entry
+- **Fixed in:** 6b6a9b3
 - **To confirm:** the maintainer, on Windows (NVDA with `settings.json` moved away: an entry of `user.json` is heard)
 
 ### I-61 Voice files packed with a key could not be loaded
