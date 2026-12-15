@@ -1976,3 +1976,38 @@ fn slovenian_compounds_of_samo_take_the_accent_of_the_second_part() {
         ],
     );
 }
+
+/// More app names on the syllable English stresses, with their case forms
+/// (the maintainer's report of 2026-12-15, ISSUES.md I-60); Android stays
+/// the androíd of the dictionaries, and a name with inner capitals keeps its
+/// two words
+#[test]
+fn slovenian_app_names_on_the_syllable_of_english_2026_12_15() {
+    let frontend = slovenian();
+    check(
+        &frontend,
+        &[
+            ("Notepad", "n'ó:tEpat"),
+            ("V Notepadu", "u n'ó:tEpadu"),
+            ("Amazon", "'a:mazOn"),
+            ("Na Amazonu", "na 'a:mazOnu"),
+            ("Photoshop", "ph'ó:tOshOp"),
+            ("PayPal", "p'a:jpal"),
+            ("Bluetooth", "bl'u:EtOOth"),
+            ("Garmin", "g'a:rmin"),
+            ("Minecraft", "m'i:nEcraft"),
+            ("Podcast", "p'O:tcast"),
+            ("Perplexity", "pErpl'é:ksiti"),
+            ("Duolingo", "duOl'i:ŋgO"),
+            ("iCloud", "'i:clOut"),
+            ("PowerPoint", "p'ó:vEr pO'i:nt"),
+            ("Android", "andrO'i:t"),
+            // The possessives and the cases of names in a silent -e
+            ("Garminova ura", "g'a:rminOva 'u:ra"),
+            ("V Evernotu", "w 'é:vErnOtu"),
+            // FileZilla, beside the fillet (SSKJ² filé)
+            ("FileZilla", "f'i:lEzilla"),
+            ("ribji file", "r'i:bji fil'é:"),
+        ],
+    );
+}

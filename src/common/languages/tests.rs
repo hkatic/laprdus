@@ -2784,3 +2784,50 @@ fn croatian_readings_by_context_of_2026_12_15() {
         }
     }
 }
+
+/// App names on the syllable English stresses, in every form (the
+/// maintainer's report of 2026-12-15, ISSUES.md I-60): Notepad and others
+/// the rules stressed in the middle; Telegram with a capital, beside the
+/// Serbian and Bosnian telègram; Amazona, also the river, as before.
+#[test]
+fn app_names_are_stressed_as_in_english() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        for word in [
+            "Notepad",
+            "notepad",
+            "NOTEPAD",
+            "Notepada",
+            "Notepadu",
+            "Notepadom",
+            "Amazon",
+            "Amazonu",
+            "Amazonom",
+            "Acrobat",
+            "Acrobatu",
+            "Deezer",
+            "Deezeru",
+            "Foobar",
+            "Patreon",
+            "Patreonu",
+            "Binance",
+            "Telegram",
+            "Telegramu",
+            "Telegrama",
+            "Mastodon",
+            "Mastodonu",
+            "Instagram",
+            "Instagramu",
+            "Firefox",
+            "Firefoxu",
+        ] {
+            assert_eq!(stressed_syllables(&read(&frontend, word)), [0], "{language:?} {word}");
+        }
+        assert_eq!(stress_of(&read(&frontend, "Pošalji na Telegram"), 2)[0].0, 0, "{language:?}");
+        // The telegram: HJP and Školski rječnik tȅlegram, so in Croatian the
+        // same; Serbian and Bosnian as before
+        let telegram = stress_of(&read(&frontend, "Poslao je telegram"), 2)[0].0;
+        assert_eq!(telegram, usize::from(language != Language::Croatian), "{language:?}");
+        assert_eq!(stressed_syllables(&read(&frontend, "Amazona")), [2], "{language:?}");
+    }
+}

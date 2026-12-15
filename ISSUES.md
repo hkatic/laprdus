@@ -11,12 +11,16 @@ Testers are named by role only.
 
 ## Open
 
+## Fixed, waiting for confirmation
+
 ### I-60 App names stressed on the middle syllable
 
 - **Where:** Croatian, Serbian, Bosnian, Slovenian
 - **Reported:** the maintainer's general notes, 2026-12-15: Laprdus stresses many foreign app names on the middle syllable instead of the first; it must be `` `messenger, chat`gpt, `Instagram, `TikTok, `Facebook, `Whatsapp, Outlook, Notepad, Firefox, "....." ``
-
-## Fixed, waiting for confirmation
+- **Found:** of the nine only *Notepad* was wrong, in all four languages (notèpad, Slovenian notépad); the Slovenian ones were fixed on 2026-12-10 (I-47). About 200 names of apps, makers and devices read in each language, with the bundled dictionary: Croatian, Serbian and Bosnian had nine wrong, Slovenian some fifty, since it has no rules for English words.
+- **Now:** on the syllable English stresses (CMUdict), in the case forms too. Croatian, Serbian, Bosnian (`entries.rs` of each): Notepad, Amazon, Acrobat, Deezer, Foobar, Patreon, Binance; Telegram and Mastodon in `persons.tsv`, so Telegram with a capital is the app, also at the head of a sentence; the Croatian telegram is tȅlegram too, as in HJP and Školski rječnik, the Serbian and Bosnian one stays telègram; Amazona, also the river, is left as it was, but the river's Amazonu and Amazonom are read like the app's. Slovenian (`HAND_ENTRIES`): nótepad, ámazon, pájpal, phótoshop, blúetooth, gármin, mínecraft, ícloud, ítunes and others; PowerPoint, OneNote, OneDrive and LinkedIn were right as two words. Android stays as the dictionaries have it (HJP andròīd, Fran androíd). Tests: `app_names_are_stressed_as_in_english`, `slovenian_app_names_on_the_syllable_of_english_2026_12_15`; `docs/formant.md`, "App names in Croatian, Serbian and Bosnian" and "More app names".
+- **Fixed in:** this commit
+- **To confirm:** the maintainer and both testers (Android on the first syllable? Other names?)
 
 ### I-59 Slovenian: samodokončanje
 
@@ -24,7 +28,7 @@ Testers are named by role only.
 - **Reported:** the Slovenian tester, 2026-12-15: *samodokončanje* is read with the stress on an o, and that o close; it must be on the a, both o's open, in every case. *samopovezovanje* and *samopoškodovanje* are right. The tester thinks it had been right once.
 - **Was:** samodokónčanje. Sloleks does not have the word, so the rule for nouns in -anje stressed the third-last syllable. The first version with Slovenian (e3abb20) has the same rule, so no version is known that read it right.
 - **Now:** a compound of samo- that the lexicon does not know has the accent of its second part, when the lexicon knows that (`samo_compound()` in `sl/phonemize.rs`): samodokončánje like dokončánje, in every case, and samodokončáti, samodokončáj. SSKJ² accents such words so (sámoocenjevánje, sámopoškodovánje), and 398 of the 430 comparable samo- words of the tables do. Old against new over 131,000 spellings: besides the word itself only unknown samo- words move (samoproglašèn, samonanesèn, samoirónični). Test: `slovenian_compounds_of_samo_take_the_accent_of_the_second_part`; `docs/formant.md` 4a, "Compounds of samo-".
-- **Fixed in:** this commit
+- **Fixed in:** ddca916
 - **To confirm:** the Slovenian tester
 
 ### I-58 Croatian: the tester's fifth list

@@ -2000,4 +2000,15 @@ pub(super) static ENTRIES: &[&str] = &[
     // The -irati rule gives kontrolírati, kontrolíram; the stem kontr'o:l*
     // had taken kontrolira, as the stem p/auz* pauzira
     "kontrol/i:ra",
+
+    // ---- App names the English rules stress in the middle, on the syllable
+    // English has (CMUdict: N OW1 T P AE2 D, AE1 M AH0 Z AA2 N, AE1 K R AH0
+    // B AE2 T; the rest are not in it), in every form: the maintainer's
+    // report of 2026-12-15, ISSUES.md I-60. Amazona is left as it
+    // was: it is also the river (HJP Amazòna). Mastodon is in the table of
+    // names. The telegram has the accent of the app (HJP and Školski
+    // rječnik tȅlegram) ----
+    "n'otepad||a|u|om|i|e|ov|ima", "'amazon||u|om|ov|ova|ovo|ovi|ove|ovu|ovog|ovoj|ovom|ovih|ovim",
+    "'acrobat||a|u|om", "d'eezer||a|u|om", "f'oobar||a|u|om", "p'atreon||a|u|om", "b'inance||a|u|om",
+    "t^elegram||a|u|om|i|e|ima",
 ];

@@ -2450,14 +2450,38 @@ language apart.
 
 Old against new over 131,000 spellings (hr500k, the Croatian Hunspell
 list, the documents and tests of the repository): the Croatian readings
-that move are forms of the list and of its relatives (*naredba*, *mog*,
-*tvog*); Serbian and Bosnian read all as before. Tests: `a_croatian_testers_accents_of_2026_12_15`,
+that move are forms of the list, of its relatives (*naredba*, *mog*,
+*tvog*) and of I-60's app names; Serbian and Bosnian read all but the app
+names as before. Tests: `a_croatian_testers_accents_of_2026_12_15`,
 `croatian_readings_by_context_of_2026_12_15` in
 `src/common/languages/tests.rs`. An independent review of the round found 14
 readings that had become worse (*Tome se nadam* as the name, *Zaslon se
 nakon minute isključi* as the command, *Što se tiče pojave virusa* as the
 verb, the Slovenian *ribji file* as the English word); their sentences are in
 the tests.
+
+**App names in Croatian, Serbian and Bosnian, 15 December 2026.**
+
+The maintainer's report (`ISSUES.md` I-60): many foreign app names are
+stressed on a middle syllable instead of the first, among them *Messenger,
+ChatGPT, Instagram, TikTok, Facebook, WhatsApp, Outlook, Notepad, Firefox*.
+With the bundled dictionary all but *Notepad* were right in the four
+languages. About 200 names of apps, makers and devices were read in each.
+In Croatian, Serbian and Bosnian these moved to the first syllable, where
+CMUdict has it (*Notepad* N OW1 T P AE2 D, *Amazon* AE1 M AH0 Z AA2 N,
+*Acrobat* AE1 K R AH0 B AE2 T): *Notepad*, *Amazon*, *Acrobat*, *Deezer*,
+*Foobar*, *Patreon*, *Binance*, in their case forms too. They are exact
+entries of `entries.rs`, not of `english_extra.tsv`: a rerun of
+`english_words.py` would drop *control* for Serbian and Bosnian
+(`TODO.md`). *Amazona* is left as it was, since it is also the
+river; *Amazonu* and *Amazonom* are the app (*na Amazonu*), so the river's
+accusative and instrumental move with it. *Telegram* and *Mastodon* are rows of `persons.tsv`: *Telegram* with
+a capital is the app, also at the head of a sentence, where a phone reads
+its name. The telegram is *tȅlegram* in HJP and Školski rječnik, so in
+Croatian the two are read alike; in Serbian and Bosnian *telegram* keeps its
+*telègram*. *Android* stays *andròid*, HJP's accent: a question for the
+testers. Test:
+`app_names_are_stressed_as_in_english` in `src/common/languages/tests.rs`.
 
 **Ispuna, Hrvata, vatrogasci, kafanica, laganica, muškarci, policajci and nisi,
 12 October 2026.**
@@ -6131,6 +6155,21 @@ gained in the same round (*boost*, *iPhone*). Tests:
 `slovenian_app_names_on_the_first_syllable_2026_12_10` in
 `src/common/languages/sl/tests.rs`,
 `slovenian_app_names_through_the_bundled_dictionary` in `tests/formant.rs`.
+
+**More app names, 15 December 2026** (`ISSUES.md` I-60). The maintainer's
+report names *Notepad*, which the second-last syllable had (*notépad*).
+About 200 names of apps, makers and devices were read; some fifty that the
+rules stressed in the middle or at the end are now whole forms in
+`HAND_ENTRIES`, with their case forms, on the syllable English stresses:
+*nótepad*, *ámazon*, *ácrobat*, *pájpal*, *phótoshop*, *blúetooth*,
+*gármin*, *mínecraft*, *dísnej*, *ícloud*, *ítunes*, *duolíngo*,
+*perpléksiti*, *audáciti* ...; *pôdcast* with the open *o* of eSSKJ's
+*pôdkast*. *PayPal*, *Tidal* and the *Virtual* of *VirtualBox* keep [l] at
+the end. A whole name in the lexicon is not split at its inner capital, so
+*PowerPoint*, *OneNote*, *OneDrive* and *LinkedIn*, right as two words, are
+not listed. *Android* and *Proton* are left on their last syllable (Fran *androíd*).
+Test: `slovenian_app_names_on_the_syllable_of_english_2026_12_15` in
+`sl/tests.rs`.
 
 **Compounds of samo-, 15 December 2026** (`ISSUES.md` I-59). The tester:
 *samodokončanje* must have the stress on the *a* and both *o*'s open, in

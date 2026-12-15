@@ -168,8 +168,30 @@ const HAND_ENTRIES: &[&str] = &[
     "spótifi||ja|ju|jem", "fírefoks||a|u|om", "cópilot||a|u|om", "pínterest||a|u|om", "úber||ja|ju|jem",
     "póver", "tvítter||ja|ju|jem", "víber||ja|ju|jem", "nétfliks||a|u|om", "díscord||a|u|om",
     "dròpboks||a|u|om", "réddit||a|u|om",
+    // More app names the rules stressed in the middle or at the end, on the
+    // syllable English stresses (CMUdict; the makers' own names that it
+    // lacks on the first, Duolingo on its -ling-): the maintainer's report of
+    // 2026-12-15 (ISSUES.md I-60, which names Notepad). The podcast has the
+    // open o of eSSKJ's pôdkast. Parts of names with inner capitals stand
+    // alone (VirtualBox, TeamViewer, PlayStation, SoundCloud);
+    // a whole name here is not split at its capital, so FileZilla is one (file
+    // alone is the fillet, SSKJ² filé), and PowerPoint, OneNote,
+    // OneDrive and LinkedIn, right as two words, are not listed.
+    // Android stays the androíd of the dictionaries, Proton the protón
     // SSKJ², against the rule of samo-
     "samolástnost||i|jo|ih|im|mi",
+    "nótepad||a|u|om|i|ov|ih|e|oma", "ámazon||a|u|om|ov|ova|ovo|ove|ovega|ovem|ovemu|ovi|ovih|ovim|ovimi",
+    "ácrobat||a|u|om", "pájpał", "pájpal|a|u|om", "révolut||a|u|om|ov|ova|ovo|ovi|ove|ovega|ovem|ovemu|ovih|ovim",
+    "phótoshop||a|u|om|ov|ova|ovo|ovi|ove|ovega|ovem|ovemu|ovih|ovim", "pôdcast||a|u|om|i|ov|ih|e|oma", "pôdcasts",
+    "tídał", "tídal|a|u|om", "gármin||a|u|om|ov|ova|ovo|ovi|ove|ovega|ovem|ovemu|ovih|ovim", "nótion||a|u|om",
+    "évernot|e|a|u|om", "vírtuał", "víever||ja|ju|jem", "blúetooth||a|u|om", "cálendar||ja|ju|jem",
+    "cálculator||ja|ju|jem", "cámera", "cóntacts", "méssages", "duolíng|o|a|u|om", "tínder||ja|ju|jem",
+    "mínecraft||a|u|om", "státion||a|u|om", "perpléksiti||ja|ju|jem", "audáciti||ja|ju|jem", "déezer||ja|ju|jem",
+    "fóobar||ja|ju|jem", "sóund", "clóud||a|u|om", "ímessag|e|a|u|om|ea|eu|eom", "ícloud||a|u|om", "ítunes||a|u|om",
+    "dísnej||a|u|em", "hótmail||a|u|om", "públisher||ja|ju|jem", "authénticator||ja|ju|jem", "ínstapaper||ja|ju|jem",
+    "chrómecast||a|u|om", "góodreads||a|u|om", "góldvave", "réaper||ja|ju|jem", "fílezilla", "málvarebites",
+    "phótomath||a|u|om", "chrómium||a|u|om", "jáhoo||ja|ju|jem", "túmblr||ja|ju|jem", "pátreon||a|u|om",
+    "bínanc|e|a|u|om|ea|eu|eom", "kíndl|e|a|u|om", "éverithing", "óvercast||a|u|om", "sóundscape", "móovit||a|u|om",
 ];
 
 /// The flags a notation letter carries, and the plain letter it stands for;

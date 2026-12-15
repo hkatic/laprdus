@@ -370,6 +370,7 @@ M/a:r|a|om
 =M^a:rio
 M/a:rkov|ac|ca|cu|cem
 +M/a:ro
++M^astodon||a|u|om
 +M/atasović||a|u|em
 =M/a:t|e|i
 M/a:t|u|om
@@ -549,6 +550,7 @@ St/a:nko||m
 +T^anhofer||a|u|om
 +T/a:nković||a|u|em
 +T^atomir||a|u|om
+T^elegram||a|u|om
 +Te^odozij|e|a|u|em
 +T^eofan||a|u|om
 +T/erezij|a|e|i|u|om
