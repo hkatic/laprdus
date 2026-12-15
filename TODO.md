@@ -6,6 +6,20 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## A second code review of `beta` (2026-12-15)
+
+A review of the three fixes below found three faults in them, each checked against the code: I-64, I-65, I-66. As before, every fix only adds tolerance: a file that is read today is read the same way.
+
+Decisions (the maintainer's, 2026-12-15):
+- A dictionary that is JSON but for `//` and `/* */` comments is read whole and not reported, like one with trailing commas. `settings.json` stays as it is: a comment there still means the defaults.
+- The Configurator's own dictionary reader, which the review did not cover, finds the entries with the engine's scanner in the same round.
+
+In order:
+
+1. [x] A slip in one dictionary entry costs that entry, not every entry after it (I-64): a507227
+2. [x] Comments in a dictionary; the Configurator reads the entries as the engine does (I-65): 1911ec3
+3. [x] NVDA: a value of the wrong kind in `settings.json` costs only itself (I-66)
+
 ## A code review of `beta` (2026-12-15)
 
 Three findings of a code review, each checked against the code: I-61, I-62, I-63. The maintainer's word: fix all three, each in the way that cannot break the programs or what users have. So every fix only adds tolerance: a build or a file that works today behaves as before.
