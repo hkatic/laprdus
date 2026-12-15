@@ -6132,6 +6132,26 @@ gained in the same round (*boost*, *iPhone*). Tests:
 `src/common/languages/sl/tests.rs`,
 `slovenian_app_names_through_the_bundled_dictionary` in `tests/formant.rs`.
 
+**Compounds of samo-, 15 December 2026** (`ISSUES.md` I-59). The tester:
+*samodokončanje* must have the stress on the *a* and both *o*'s open, in
+every case; *samopovezovanje* and *samopoškodovanje* are right. Sloleks has
+the last two and not the first, so the rule for nouns in *-anje* put the
+stress on the third-last syllable, *samodokónčanje*, whose long *o* is
+close. A compound of *samo-* that the lexicon does not know now has the
+accent of its second part, when the lexicon knows that
+(`samo_compound()` in `sl/phonemize.rs`): *samodokončánje* like
+*dokončánje*, and *samodokončáti*, *samodokončáj*. SSKJ² accents such words
+so (*sámoocenjevánje*, *sámoobtoževánje*, *sámopoškodovánje*,
+*sámozdrávljenje*), with a first, weaker accent on *samo-* that is not
+spoken here, as in the lexicon's own words; 398 of the 430 *samo-* words of
+the tables that can be compared have the accent of the second part. The
+words of the tables are not touched, *samolástnost* is an entry of its own
+(SSKJ²), and a second part of one syllable is left to the rules. The tester
+thought it had been right once; the first version with Slovenian (e3abb20)
+has the same rule for *-anje*, so no version is known that read it so. Test:
+`slovenian_compounds_of_samo_take_the_accent_of_the_second_part` in
+`sl/tests.rs`.
+
 Clitics (Toporišič: the monosyllabic prepositions and conjunctions, *ne*,
 *naj*, the forms of *biti* and the future auxiliary, *bi*, the short
 pronouns) lose their stress and length; *ti* and *mi* at the head or the end

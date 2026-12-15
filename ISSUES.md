@@ -16,12 +16,16 @@ Testers are named by role only.
 - **Where:** Croatian, Serbian, Bosnian, Slovenian
 - **Reported:** the maintainer's general notes, 2026-12-15: Laprdus stresses many foreign app names on the middle syllable instead of the first; it must be `` `messenger, chat`gpt, `Instagram, `TikTok, `Facebook, `Whatsapp, Outlook, Notepad, Firefox, "....." ``
 
+## Fixed, waiting for confirmation
+
 ### I-59 Slovenian: samodokončanje
 
 - **Where:** Slovenian
 - **Reported:** the Slovenian tester, 2026-12-15: *samodokončanje* is read with the stress on an o, and that o close; it must be on the a, both o's open, in every case. *samopovezovanje* and *samopoškodovanje* are right. The tester thinks it had been right once.
-
-## Fixed, waiting for confirmation
+- **Was:** samodokónčanje. Sloleks does not have the word, so the rule for nouns in -anje stressed the third-last syllable. The first version with Slovenian (e3abb20) has the same rule, so no version is known that read it right.
+- **Now:** a compound of samo- that the lexicon does not know has the accent of its second part, when the lexicon knows that (`samo_compound()` in `sl/phonemize.rs`): samodokončánje like dokončánje, in every case, and samodokončáti, samodokončáj. SSKJ² accents such words so (sámoocenjevánje, sámopoškodovánje), and 398 of the 430 comparable samo- words of the tables do. Old against new over 131,000 spellings: besides the word itself only unknown samo- words move (samoproglašèn, samonanesèn, samoirónični). Test: `slovenian_compounds_of_samo_take_the_accent_of_the_second_part`; `docs/formant.md` 4a, "Compounds of samo-".
+- **Fixed in:** this commit
+- **To confirm:** the Slovenian tester
 
 ### I-58 Croatian: the tester's fifth list
 
@@ -31,7 +35,7 @@ Testers are named by role only.
 - **Decided** (the maintainer, 2026-12-15): *oblika* always oblíka, also in the singular, while oblik, obliku, oblikom stay on the first syllable; *pojave* the verb pojáve next to "se", otherwise the noun on the first syllable; *plaća* long as the verb and the noun; *uključi*, *isključi* the command (ukljúči), the third person (ùključi) only where the sentence shows it. By the approved plan: the bare dokument, element, eksponent, citat stay, like paket (I-57); only the listed verbs change.
 - **Now:** the tester's syllable and length, the dictionaries' tone (HJP, Školski rječnik; every word looked up on 2026-12-15), in exact paradigms at the end of `hr/lexicon/entries.rs` and verbs at the end of `hr/lexicon/verbs.rs`; the names Faruk, Marko, Mirko, Toma, Kata, Marković, Zdravković, Vinković, Kitić, Ivkić, Divić as Croatian rows of `persons.tsv` (kata, toma and marko in small letters stay the common words). What the clause decides is in `hr/clause.rs`: uključi and isključi; boji, boje, pojavi, pojave by their "se"; niz and poradi (poradi toga) the noun or verb, or the preposition; nastupa, poziva (and pristupa, pregleda, prekida) the noun or the verb; u plánu, u nízu. Each measured on hr500k; the numbers, and every departure from the dictionaries, are in `docs/formant.md`, "The fifth list". Old against new: the front end over 131,000 spellings moves only forms of the list and its relatives; Serbian and Bosnian as before; the golden corpus: every Croatian line that differs has one of the words. Not as marked: *profili*, where the dictionaries have profíli (a question). Tests: `a_croatian_testers_accents_of_2026_12_15`, `croatian_readings_by_context_of_2026_12_15`.
 - **Known limits:** a noun as the subject right before *uključi* (Ivan uključi svjetlo) reads as the command; *pristupa*, *pregleda*, *prekida* after a noun as the subject read as the noun. An independent review found 14 readings that had become worse; all but the river Amazon (I-60) were put right before the commit, their sentences are in the tests. Serbian and Bosnian *Marko* at the head of a sentence keeps its short reading, since the list is Croatian.
-- **Fixed in:** this commit
+- **Fixed in:** d5303e8
 - **To confirm:** the Croatian tester (`pitanja_2026-12-15.txt`)
 
 ### I-57 Croatian: napredak and paket

@@ -1948,3 +1948,31 @@ fn slovenian_case_forms_of_the_technical_words_2026_12_11() {
         ],
     );
 }
+
+/// A compound of samo- the lexicon does not know has the accent of its
+/// second part, in every form (the Slovenian tester's report of 2026-12-15,
+/// ISSUES.md I-59: samodokončánje, the o's open); the lexicon's own words
+/// and the ones that are no compound read as before
+#[test]
+fn slovenian_compounds_of_samo_take_the_accent_of_the_second_part() {
+    let frontend = slovenian();
+    check(
+        &frontend,
+        &[
+            ("samodokončanje", "samOdOkOnč'a:njE"),
+            ("samodokončanja", "samOdOkOnč'a:nja"),
+            ("samodokončanju", "samOdOkOnč'a:nju"),
+            ("samodokončanjem", "samOdOkOnč'a:njEm"),
+            ("Samodokončanje je vklopljeno", "samOdOkOnč'a:njE jE ukl'ó:pljEnO"),
+            ("SAMODOKONČANJE", "samOdOkOnč'a:njE"),
+            ("dokončanje", "dOkOnč'a:njE"),
+            // right before too, as the tester said
+            ("samopovezovanje", "samOpOvEzOv'a:njE"),
+            ("samopoškodovanje", "samOpOškOdOv'a:njE"),
+            ("samostojno", "samOst'ó:jnO"),
+            ("samovar", "samOv'a:r"),
+            // SSKJ² samolástnost, though lastnóst
+            ("samolastnost", "samOl'a:stnOst"),
+        ],
+    );
+}

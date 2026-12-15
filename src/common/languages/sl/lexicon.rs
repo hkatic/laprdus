@@ -168,6 +168,8 @@ const HAND_ENTRIES: &[&str] = &[
     "spótifi||ja|ju|jem", "fírefoks||a|u|om", "cópilot||a|u|om", "pínterest||a|u|om", "úber||ja|ju|jem",
     "póver", "tvítter||ja|ju|jem", "víber||ja|ju|jem", "nétfliks||a|u|om", "díscord||a|u|om",
     "dròpboks||a|u|om", "réddit||a|u|om",
+    // SSKJ², against the rule of samo-
+    "samolástnost||i|jo|ih|im|mi",
 ];
 
 /// The flags a notation letter carries, and the plain letter it stands for;
