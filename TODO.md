@@ -14,8 +14,8 @@ Decision (2026-12-15): a switch of `settings.json` under NVDA (I-73) is read as 
 
 In order:
 
-1. [x] A spelling entry that reads like an announcement is spoken as text, and no longer ends the host (I-67)
-2. [ ] A `settings.json` that is there is never written by a reading (I-68)
+1. [x] A spelling entry that reads like an announcement is spoken as text, and no longer ends the host (I-67): 58e0d35
+2. [x] A `settings.json` that is there is never written by a reading (I-68)
 3. [ ] The user's dictionaries also where no `settings.json` can be written: the engine, SAPI5, the command-line program (I-69)
 4. [ ] The Configurator's dictionary editor reads the keys the engine reads: `character`, `pronunciation`, `emoji`, `text` (I-70)
 5. [ ] The Configurator's dictionary editor reads `\uXXXX` (I-71)
@@ -38,7 +38,7 @@ In order:
 
 1. [x] A slip in one dictionary entry costs that entry, not every entry after it (I-64): a507227
 2. [x] Comments in a dictionary; the Configurator reads the entries as the engine does (I-65): 1911ec3
-3. [x] NVDA: a value of the wrong kind in `settings.json` costs only itself (I-66)
+3. [x] NVDA: a value of the wrong kind in `settings.json` costs only itself (I-66): 7435aba
 
 ## A code review of `beta` (2026-12-15)
 

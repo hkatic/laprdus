@@ -11,12 +11,6 @@ Testers are named by role only.
 
 ## Open
 
-### I-68 A settings.json that could not be read was written over with the defaults
-
-- **Where:** Windows SAPI5, Linux, macOS, the command-line program (every program that reads `settings.json` through the engine)
-- **Reported:** a third code review of `beta`, 2026-12-15
-- **Is:** `UserConfig::load_settings()` takes a file it cannot read as UTF-8, an empty one and one that is no JSON object for no file, and writes one with the defaults in its place: a `settings.json` saved from Notepad as "Unicode" (UTF-16) or in a Windows code page with one letter outside ASCII loses every setting at the next utterance. A SAPI5 voice that reads the file at the moment the Configurator has emptied it to write it anew writes the defaults into it. Version 1.0 did the same.
-
 ### I-69 Without a settings.json that can be written, the user's dictionaries were not loaded
 
 - **Where:** Windows SAPI5, Linux (Speech Dispatcher), the command-line program, hosts of the C API
@@ -49,13 +43,22 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-68 A settings.json that could not be read was written over with the defaults
+
+- **Where:** Windows SAPI5, Linux, macOS, the command-line program (every program that reads `settings.json` through the engine)
+- **Reported:** a third code review of `beta`, 2026-12-15
+- **Was:** `UserConfig::load_settings()` took a file it could not read as UTF-8, an empty one and one that was no JSON object for no file, and wrote one with the defaults in its place: a `settings.json` saved from Notepad as "Unicode" (UTF-16), or in a Windows code page with one letter outside ASCII, lost every setting at the next utterance. A SAPI5 voice that read the file at the moment the Configurator had emptied it to write it anew wrote the defaults into it. Version 1.0 did the same.
+- **Now:** a reading writes `settings.json` only when there is none. A file that is there keeps its content whatever it holds: one that cannot be opened, an empty one and one that is no JSON object give the defaults until they are mended. The file is read as bytes, and text that is not UTF-8 costs the characters that are not, so a file saved in a Windows code page keeps every setting (their names and values are ASCII); UTF-16 is not read. `load_settings()` returns false only when there is no file and none could be written, as before. Checked with the command-line program before and after the fix, each with a file in Windows-1250, in UTF-16, an empty one and one of plain text: the old program wrote over all four, the new one leaves each byte for byte, and speaks with the rate of the Windows-1250 file as with the same file in UTF-8. Test: `a_settings_file_that_is_there_is_never_written_by_a_reading` (`src/common/config.rs`). `docs/dev.md`; `.claude/rules/windows.md`, "The driver's setup is every platform's"; the manual, 5.8; both changelogs.
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, on Windows (a `settings.json` with a changed rate saved from Notepad as "UTF-16 LE": after a SAPI5 voice speaks, the file is as it was saved)
+
 ### I-67 A spelling entry that read like an announcement of its character crashed the screen reader
 
 - **Where:** every platform (the engine)
 - **Reported:** a third code review of `beta`, 2026-12-15
 - **Was:** a request such as "veliko A" or "Izbrisano: w" is a screen reader's announcement of a character: its words are spoken and the character is spelled, so that the user's spelling entry of the character applies. The text of that entry was read the same way. An entry that reads like the announcement of its own character (`"character": "A", "pronunciation": "veliko A"`, or two entries that name each other) was therefore taken for an announcement, spelled the character, found the entry again, and so on until the stack ran out: spelling or typing the character, or the screen reader's own "veliko A", ended NVDA, the SAPI5 program or the Android speech service. A stack overflow is not an error the engine's guards catch.
 - **Now:** what the engine speaks for itself is read as text and never taken for an announcement: the text of a spelling entry, a character's name and the words of an announcement (`Engine::speak_plain()`; only a host's request goes through `Announcement::of`). No path leads from spelling a character back to an announcement, so no chain of entries can loop. Such an entry is spoken as its text, "veliko a". Checked: with that entry in `spelling.json` the command-line program before the fix aborts with "stack overflow" for `-s "A"` and for "veliko A", and now speaks both; the 68,207 renderings of the golden corpus, its spelled texts and announcements among them, and 19 announcements in every language and both spelling modes (266 renderings, Zvonko and Josip) are the audio of before the fix. Test: `a_spelling_entry_that_reads_like_an_announcement_is_text` (`src/common/engine.rs`). `.claude/rules/spelling.md`, "The user's spelling entries".
-- **Fixed in:** the commit of this entry
+- **Fixed in:** 58e0d35
 - **To confirm:** the maintainer (a `spelling.json` with `{"character": "A", "pronunciation": "veliko A"}`: typing and spelling A under a screen reader speaks "veliko a" and the screen reader goes on)
 
 ### I-66 NVDA: one unusable value in settings.json left the other settings unread
@@ -64,7 +67,7 @@ Testers are named by role only.
 - **Reported:** a second code review of `beta`, 2026-12-15, of the fix of I-62
 - **Was:** a rate, pitch or volume that was no number (`"speed": "fast"`) ended the add-on's reading of `settings.json` there: the rate and pitch were not applied again, and the emoji switch and the spelling pause were not read, so the values of the reading before stayed, while the force switches, read first, were already the new ones. The engine and the SAPI5 voices read such a value as its default and every other setting as written. Python's JSON reader also lets `NaN` and `1e999` through, and those reached the engine as a rate.
 - **Now:** such a value reads as its own default and costs no other setting: `_number()` for the rate, the pitch and the volume (1.0 for text that is not a number, a list, null or a number that is not finite), and a spelling pause that is no number is 200 ms, the engine's default, where it was 100. A number written as text (`"1.5"`) is still taken, as it always was under NVDA. Test: `test_a_value_of_the_wrong_kind_costs_only_itself` of `tests/nvda/test_driver.py` (a running driver with a forced rate of 2.0 gets a file whose rate, pitch and volume are no numbers: all three are 1.0, the emoji switch is on and the spelling pause is the file's); the driver before the fix fails three of its five checks, with the rate still 2.0. `.claude/rules/windows.md`, "The dictionaries under NVDA".
-- **Fixed in:** the commit of this entry
+- **Fixed in:** 7435aba
 - **To confirm:** the maintainer, on Windows (NVDA with `"speed": "fast"` in `settings.json`: the emoji switch and the spelling pause of the file apply)
 
 ### I-65 A commented-out dictionary entry was still applied

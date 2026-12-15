@@ -423,6 +423,15 @@ object by itself is read, and `Engine::user_dictionary_report()`
 parser stopped at and how many entries were read; the command-line program
 prints it with `-w`, the NVDA driver writes it to NVDA's log.
 
+`settings.json` is written by a reading only when there is none
+(`UserConfig::load_settings()`, since 2026-12-15, I-68). A file that is
+there keeps its content: one that cannot be opened, an empty one and one
+that is no JSON object give the defaults, and text that is not UTF-8 costs
+the characters that are not, so a file saved in a Windows code page keeps
+its settings. Until then, as in version 1.0, each of those was written over
+with the defaults, also when the file was read at the moment another
+program had emptied it to write it anew.
+
 The entries of such a file are found by `json_entries()`
 (`src/common/text/frontend/user_lexicon.rs`), which also reads the accent
 lexicon. One slip costs one entry: the scan is flat (no entry holds an
