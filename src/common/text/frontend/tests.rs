@@ -137,6 +137,29 @@ fn the_users_lexicon_counts_what_it_takes_and_what_it_skips() {
         assert_eq!((report.rejected, report.first_error.as_str()), (1, error));
         assert!(lexicon.is_empty());
     }
+    // A slip costs its entry and not the entries after it (I-64): no
+    // closing quote, an entry a line and several on a line, no closing brace
+    for (json, counts) in [
+        (
+            "{\"entries\": [\n{\"word\": \"balk'o:n*, \"comment\": \"x\"},\n{\"word\": \"kami'o:n*\"},\n{\"verb\": \"zatr'ub=i\"}\n]}",
+            (1, 1, 1),
+        ),
+        (r#"{"entries": [{"word": "balk'o:n*}, {"word": "kami'o:n*"}, {"verb": "zatr'ub=i"}]}"#, (1, 1, 1)),
+        (
+            "{\"entries\": [\n{\"word\": \"balk'o:n*\",\n{\"word\": \"kami'o:n*\"},\n{\"verb\": \"zatr'ub=i\"}\n]}",
+            (1, 1, 1),
+        ),
+    ] {
+        let (_, report) = UserLexicon::parse(json);
+        assert_eq!((report.words, report.verbs, report.rejected), counts, "{json}");
+        assert!(report.first_error.ends_with(": no closing brace"), "{}", report.first_error);
+    }
+    // An entry that is commented out is none (I-65)
+    let json = "{\"entries\": [\n// {\"word\": \"balk'o:n*\"},\n/* {\"verb\": \"zatr'ub=i\"}, */\n\
+                {\"word\": \"kami'o:n*\"} // {\"word\": \"kabina\"}\n]}";
+    let (_, report) = UserLexicon::parse(json);
+    assert_eq!((report.words, report.verbs, report.rejected), (1, 0, 0), "{}", report.first_error);
+    // An entry cut in the middle of a word is none: the word is not whole
     for json in [
         "",
         "{}",

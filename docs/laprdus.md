@@ -1071,6 +1071,7 @@ Koristite JSON format opisan u prethodnim odjeljcima (5.3, 5.4, 5.5). Primjer za
 - Zarezi `,` između unosa, ALI NE nakon zadnjeg unosa
 - Vitičaste zagrade `{}` za svaki unos
 - Uglate zagrade `[]` za listu unosa
+- Bilješku, ili unos koji privremeno ne želite, možete pretvoriti u komentar: `//` do kraja retka ili `/* ... */`. Laprdus komentare preskače. Kad rječnik spremite iz uređivača rječnika, datoteka se zapisuje iznova, bez komentara
 
 **Korak 4: Spremite datoteku**
 

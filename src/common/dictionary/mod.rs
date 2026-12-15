@@ -200,15 +200,25 @@ fn entries(json: &str) -> Vec<Value> {
 ///
 /// - A file that is JSON is read as such.
 /// - A file that is JSON but for trailing commas, the usual slip, is read
-///   without them, as `settings.json` is, and nothing is said.
+///   without them, as `settings.json` is, and nothing is said. So is one
+///   that is JSON but for comments, `//` to the end of the line and `/* ...
+///   */` (I-65, the maintainer's decision): an entry the user commented out
+///   is none, and a note beside an entry or a field costs nothing.
 /// - Of any other file every entry that is a JSON object by itself is read
 ///   (a missing comma between two entries costs nothing, an entry broken
 ///   inside costs that entry), and the answer says what the parser stopped
-///   at and how many entries were read.
+///   at and how many entries were read. A missing quote or brace costs its
+///   entry too and not the entries after it (`json_entries()`; until later
+///   that day it cost them all, and the count left them out).
 pub(crate) fn parse(json: &str) -> (Vec<Value>, Option<String>) {
     let json = json.trim_start_matches('\u{FEFF}');
     let value = |text: &str| {
-        serde_json::from_str::<Value>(text).or_else(|_| serde_json::from_str(&without_trailing_commas(text)))
+        serde_json::from_str::<Value>(text).or_else(|_| serde_json::from_str(&without_trailing_commas(text))).or_else(
+            |error| match text.contains("//") || text.contains("/*") {
+                true => serde_json::from_str(&without_trailing_commas(&without_comments(text))),
+                false => Err(error),
+            },
+        )
     };
     let error = match value(json) {
         Ok(Value::Object(mut file)) => {
@@ -220,10 +230,75 @@ pub(crate) fn parse(json: &str) -> (Vec<Value>, Option<String>) {
         Ok(_) => return (Vec::new(), None),
         Err(error) => error,
     };
+    // An entry without its closing brace is none that can be read; it counts
     let objects = json_entries(json.as_bytes());
-    let read: Vec<Value> = objects.iter().filter_map(|object| value(std::str::from_utf8(object).ok()?).ok()).collect();
+    let closed = objects.iter().filter_map(|&(object, closed)| closed.then_some(object));
+    let read: Vec<Value> = closed.filter_map(|object| value(std::str::from_utf8(object).ok()?).ok()).collect();
     let problem = format!("{error}; {} of {} entries read", read.len(), objects.len());
     (read, Some(problem))
+}
+
+/// JSON text with its comments blanked: outside a string, `//` to the end of
+/// its line and `/* ... */` become spaces, byte for byte, and the line breaks
+/// stay, so that what a parser then says about the text names the line and
+/// the column of the file. A string ends with its line at the latest, as
+/// `json_entries()` reads it.
+fn without_comments(json: &str) -> String {
+    #[derive(PartialEq)]
+    enum In {
+        Text,
+        String,
+        Line,
+        Block,
+    }
+    let mut out = String::with_capacity(json.len());
+    let mut state = In::Text;
+    let mut chars = json.chars().peekable();
+    let blank = |out: &mut String, c: char| out.extend(std::iter::repeat_n(' ', c.len_utf8()));
+    while let Some(c) = chars.next() {
+        let line_break = c == '\n' || c == '\r';
+        match state {
+            In::Text if c == '/' && matches!(chars.peek(), Some('/' | '*')) => {
+                state = if chars.next() == Some('/') { In::Line } else { In::Block };
+                out.push_str("  ");
+            }
+            In::Text => {
+                state = if c == '"' { In::String } else { In::Text };
+                out.push(c);
+            }
+            In::String => {
+                out.push(c);
+                if c == '\\' {
+                    out.extend(chars.next());
+                } else if c == '"' || line_break {
+                    state = In::Text;
+                }
+            }
+            In::Line if line_break => {
+                state = In::Text;
+                out.push(c);
+            }
+            In::Block if c == '*' && chars.peek() == Some(&'/') => {
+                chars.next();
+                state = In::Text;
+                out.push_str("  ");
+            }
+            In::Line | In::Block if line_break => out.push(c),
+            In::Line | In::Block => blank(&mut out, c),
+        }
+    }
+    out
+}
+
+/// The text of every entry of a dictionary file, read as the engine reads
+/// a file that is not JSON: one that lacks its closing brace too, and each
+/// without its comments. For an editor that lists a hand-edited file key
+/// by key (the Laprdus Configurator), so that it finds the entries the
+/// engine finds.
+pub fn entry_texts(json: &str) -> Vec<String> {
+    let json = json.trim_start_matches('\u{FEFF}');
+    let entries = json_entries(json.as_bytes());
+    entries.into_iter().map(|(entry, _)| without_comments(&String::from_utf8_lossy(entry))).collect()
 }
 
 /// What is wrong with a dictionary file that is not JSON, and how much of
@@ -321,10 +396,10 @@ mod tests {
         assert!(spelling.load(json));
         assert_eq!((spelling.find("}"), spelling.find("]")), (Some("desna vitica"), Some("desna uglata")));
 
-        // A file cut short keeps its whole entries
+        // A file cut short keeps its whole entries, and the one that was cut counts
         let json = r#"{"entries": [{"grapheme": "a", "phoneme": "b"}, {"grapheme": "c", "pho"#;
         assert_eq!(read(json), ["a"]);
-        assert!(problem(json).is_some_and(|said| said.ends_with("1 of 1 entries read")));
+        assert!(problem(json).is_some_and(|said| said.ends_with("1 of 2 entries read")));
 
         // Nothing to read at all
         assert!(read("no json").is_empty());
@@ -384,5 +459,189 @@ mod tests {
         // Nothing that can be read stays what it was, for the dictionary to refuse
         let nothing = r#"no json, though it says "languages""#;
         assert_eq!(for_language(nothing.to_owned(), Language::EnglishGb), nothing);
+    }
+
+    /// A dictionary may hold comments (I-65): an entry the user commented
+    /// out is none, and the file is read whole, without a word. Until
+    /// 2026-12-15 a comment made the file one that is read entry by entry,
+    /// and the commented-out entry was read as one of them.
+    #[test]
+    fn comments_are_read_as_comments() {
+        let json = r#"{
+            // My dictionary
+            "version": "1.0", /* a note
+               over two lines */
+            "entries": [
+                {"grapheme": "a", "phoneme": "b"},   // one note
+                // {"grapheme": "Biokovo", "phoneme": "Bijokovo"},
+                /* {"grapheme": "Velebit", "phoneme": "Velebitu"}, */
+                {
+                    "grapheme": "http://x",  // the address
+                    "phoneme": "/* no comment */",
+                },
+            ]
+        }"#;
+        assert_eq!(read(json), ["a", "http://x"]);
+        assert_eq!(problem(json), None);
+        assert_eq!(parse(json).0[1]["phoneme"], "/* no comment */");
+        let mut dictionary = PronunciationDictionary::default();
+        assert!(dictionary.load(json));
+        assert_eq!((dictionary.len(), dictionary.apply("a Biokovo Velebit")), (2, "b Biokovo Velebit".to_owned()));
+        assert_eq!(entry_texts(json).len(), 2);
+
+        // In a file that is not JSON in another way too, and there the
+        // report names the line of the file
+        let json = r#"{"entries": [
+            {"grapheme": "a", "phoneme": "b"}, // č {"grapheme": "x", "phoneme": "y"}
+            // {"grapheme": "Biokovo", "phoneme": "Bijokovo"},
+            {"grapheme": "c" "phoneme": "d"},
+            {"grapheme": "e", /* why */ "phoneme": "f"}
+        ]}"#;
+        assert_eq!(read(json), ["a", "e"]);
+        let said = problem(json).expect("a problem");
+        assert!(said.contains(" at line 4 column ") && said.ends_with("2 of 3 entries read"), "{said}");
+
+        // After an entry without its closing brace, whose text is searched
+        // for the next entry
+        let json = r#"{"entries": [
+            {"grapheme": "a", "phoneme": "b",
+            // {"grapheme": "Biokovo", "phoneme": "Bijokovo"},
+            /* {"grapheme": "Velebit", "phoneme": "Velebitu"}, */
+            {"grapheme": "c", "phoneme": "d"}]}"#;
+        assert_eq!(read(json), ["c"]);
+        assert!(problem(json).is_some_and(|said| said.ends_with("1 of 2 entries read")));
+
+        // A comment that never ends takes the rest of the file
+        assert_eq!(
+            read(r#"{"entries": [{"grapheme": "a", "phoneme": "b"}, /* {"grapheme": "c", "phoneme": "d"}]}"#),
+            ["a"]
+        );
+
+        // Blanked byte for byte, the line breaks kept: an error after a
+        // comment is where the file has it
+        let blanked = without_comments("a // č {\nb /* x\ny */ c \"// no\" d /");
+        assert_eq!(blanked, "a        \nb     \n     c \"// no\" d /");
+    }
+
+    /// The entries as an editor lists them: those the engine finds, one
+    /// without its closing brace too, each without its comments.
+    #[test]
+    fn an_editor_gets_the_entries_the_engine_finds() {
+        let json = "\u{FEFF}{\"entries\": [\n{\"grapheme\": \"}\", // \"phoneme\": \"old\"\n\"phoneme\": \"new\"},\n\
+                    // {\"grapheme\": \"out\"},\n{\"grapheme\": \"a\", \"phoneme\": \"b\",\n{\"grapheme\": \"c\"}]}";
+        let texts = entry_texts(json);
+        assert_eq!(texts.len(), 3, "{texts:?}");
+        assert!(texts[0].starts_with("{\"grapheme\": \"}\",") && texts[0].ends_with("\"phoneme\": \"new\"}"));
+        assert!(!texts[0].contains("old"));
+        assert_eq!(texts[1], "{\"grapheme\": \"a\", \"phoneme\": \"b\",\n");
+        assert_eq!(texts[2], "{\"grapheme\": \"c\"}");
+        assert!(entry_texts("no json").is_empty());
+    }
+
+    /// A missing quote or brace costs its entry and not the entries after
+    /// it (I-64): until 2026-12-15 every one of them was lost, and the count
+    /// left them out ("1 of 1 entries read").
+    #[test]
+    fn a_slip_in_one_entry_costs_that_entry_alone() {
+        fn check(json: &str, kept: &[&str], count: &str) {
+            assert_eq!(read(json), kept, "{json}");
+            let said = problem(json).expect("a problem");
+            assert!(said.ends_with(&format!("{count} entries read")), "{said}: {json}");
+        }
+
+        // No closing quote in the second of three entries: on one line, ...
+        check(
+            r#"{"entries": [{"grapheme": "a", "phoneme": "b"}, {"grapheme": "c, "phoneme": "d"}, {"grapheme": "e", "phoneme": "f"}]}"#,
+            &["a", "e"],
+            "2 of 3",
+        );
+        // ... an entry a line, ...
+        check(
+            r#"{"entries": [
+                {"grapheme": "a", "phoneme": "b"},
+                {"grapheme": "c, "phoneme": "d"},
+                {"grapheme": "e", "phoneme": "f"}
+            ]}"#,
+            &["a", "e"],
+            "2 of 3",
+        );
+        // ... as the dictionary editors write a file, ...
+        let written = "{\n    \"version\": \"1.0\",\n    \"entries\": [\n        {\n            \"grapheme\": \"a\",\n            \
+                       \"phoneme\": \"b\"\n        },\n        {\n            \"grapheme\": \"c,\n            \
+                       \"phoneme\": \"d\"\n        },\n        {\n            \"grapheme\": \"e\",\n            \
+                       \"phoneme\": \"f\"\n        }\n    ]\n}\n";
+        check(written, &["a", "e"], "2 of 3");
+        // ... and with other entries after it on its line
+        check(
+            r#"{"entries": [
+                {"grapheme": "a", "phoneme": "b"}, {"grapheme": "c, "phoneme": "d"}, {"grapheme": "e", "phoneme": "f"},
+                {"grapheme": "g", "phoneme": "h"}
+            ]}"#,
+            &["a", "e", "g"],
+            "3 of 4",
+        );
+        // No opening quote; a quote inside a text that is not escaped
+        check(
+            r#"{"entries": [
+                {"grapheme": a", "phoneme": "b"},
+                {"grapheme": "c", "phoneme": "5" disk"},
+                {"grapheme": "e", "phoneme": "say "f" now"},
+                {"grapheme": "g", "phoneme": "h"}
+            ]}"#,
+            &["g"],
+            "1 of 4",
+        );
+
+        // No closing brace: of the first entry, of one in the middle, of the last
+        check(
+            r#"{"entries": [
+                {"grapheme": "a", "phoneme": "b",
+                {"grapheme": "c", "phoneme": "d"},
+                {"grapheme": "e", "phoneme": "f"}
+            ]}"#,
+            &["c", "e"],
+            "2 of 3",
+        );
+        check(
+            r#"{"entries": [{"grapheme": "a", "phoneme": "b"}, {"grapheme": "c", "phoneme": "d", {"grapheme": "e", "phoneme": "f"}]}"#,
+            &["a", "e"],
+            "2 of 3",
+        );
+        check(
+            r#"{"entries": [
+                {"grapheme": "a", "phoneme": "b"},
+                {"grapheme": "c", "phoneme": "d"
+            ]}"#,
+            &["a"],
+            "1 of 2",
+        );
+        // A brace too many, and no closing bracket, cost nothing
+        check(
+            r#"{"entries": [{"grapheme": "a", "phoneme": "b"}}, {"grapheme": "c", "phoneme": "d"}, } {"grapheme": "e", "phoneme": "f"}}"#,
+            &["a", "c", "e"],
+            "3 of 3",
+        );
+
+        // A hundred entries after the slip are a hundred entries read
+        let many: String = (0..100).map(|n| format!("{{\"grapheme\": \"w{n}\", \"phoneme\": \"x\"}},\n")).collect();
+        let json = format!("{{\"entries\": [\n{{\"grapheme\": \"a, \"phoneme\": \"b\"}},\n{many}]}}");
+        assert_eq!(read(&json).len(), 100);
+        assert!(problem(&json).is_some_and(|said| said.ends_with("100 of 101 entries read")));
+        let mut dictionary = PronunciationDictionary::default();
+        assert!(dictionary.load(&json));
+        assert_eq!((dictionary.len(), dictionary.apply("w0 a w99")), (100, "x a x".to_owned()));
+
+        // A brace in a text does not begin an entry, also after a slip
+        let json = r#"{"entries": [
+            {"character": "{", "pronunciation": "lijeva vitica"},
+            {"character": "a, "pronunciation": "b"},
+            {"character": "{", "pronunciation": "lijeva"}, {"character": "}", "pronunciation": "desna"}
+        ]}"#;
+        check(json, &["{", "{", "}"], "3 of 4");
+
+        // Nothing here takes more than linear time: every `{` is in a string
+        // for the entry before it, to the end of a long line
+        let hidden = format!("{{\"entries\": [{}", "{\"".repeat(200_000));
+        assert!(read(&hidden).is_empty());
     }
 }
