@@ -131,7 +131,21 @@ impl UserLexicon {
         json: &str,
         implied: Option<Language>,
     ) {
-        for object in json_entries(json.as_bytes()) {
+        // An entry as the report shows it: its first 60 bytes
+        let shown = |object: &[u8]| {
+            if object.len() > 60 {
+                format!("{}...", String::from_utf8_lossy(&object[..60]))
+            } else {
+                String::from_utf8_lossy(object).into_owned()
+            }
+        };
+        for (object, closed) in json_entries(json.as_bytes()) {
+            // An entry without its closing brace may end in the middle of a
+            // word (a file cut short): it is counted, not read
+            if !closed {
+                report.reject(&shown(object), "no closing brace");
+                continue;
+            }
             let mut language = json_string(object, "language");
             if let Some(implied) = implied {
                 if language.is_empty() {
@@ -245,12 +259,7 @@ impl UserLexicon {
                     }
                 }
             } else {
-                let shown = if object.len() > 60 {
-                    format!("{}...", String::from_utf8_lossy(&object[..60]))
-                } else {
-                    String::from_utf8_lossy(object).into_owned()
-                };
-                report.reject(&shown, "neither word nor verb");
+                report.reject(&shown(object), "neither word nor verb");
             }
         }
     }
@@ -332,49 +341,127 @@ fn json_string(object: &[u8], key: &str) -> String {
     String::new()
 }
 
-/// The objects of the "entries" array, each as its own text.
-pub(crate) fn json_entries(json: &[u8]) -> Vec<&[u8]> {
+/// The objects of the "entries" array, each as its own text, and whether
+/// its closing brace was found.
+///
+/// The files are written by hand, so one slip must cost one entry and not
+/// every entry after it (until 2026-12-15 a missing quote or brace did: the
+/// string and depth state never recovered). No entry of any dictionary holds
+/// an object of its own, so the scan is flat:
+///
+/// - Outside a string a `{` opens an entry, and one still open then is given
+///   up: it lacked its closing brace. A `}` closes the open entry; with none
+///   open it is a stray one and is passed over. A `]` with no entry open
+///   ends the array and the scan.
+/// - A string ends at its closing quote, and at the end of its line: JSON
+///   has no line break inside a string, so in a file that is JSON this never
+///   acts, and in any other the quote that should have closed it is missing.
+/// - A comment, `//` to the end of its line or `/* ... */`, is passed over
+///   outside a string, so an entry the user commented out is none (I-65;
+///   until 2026-12-15 it was read as an entry).
+/// - At the end of the file an entry still open is given up.
+///
+/// An entry given up is returned too, marked as not closed, so that a caller
+/// can count it. If its text holds another `{` outside the comments passed,
+/// the entry ends there and the scan goes on from that `{`: a quote slip
+/// hides the entries after it on the same line, and this finds them again.
+pub(crate) fn json_entries(json: &[u8]) -> Vec<(&[u8], bool)> {
     let mut entries = Vec::new();
     let Some(array) = find_bytes(json, b"\"entries\"", 0).and_then(|at| find_bytes(json, b"[", at)) else {
         return entries;
     };
-    let mut depth = 0i32;
+    // How much text may be read a second time after an entry is given up,
+    // so that no file takes more than linear time
+    let mut reread = json.len().saturating_mul(4);
+    let mut open: Option<usize> = None;
+    // The comments passed since the open entry began
+    let mut comments: Vec<(usize, usize)> = Vec::new();
     let mut in_string = false;
-    let mut start = 0;
-    let mut i = array;
-    while let Some(&c) = json.get(i) {
+    let mut i = array + 1;
+    loop {
+        let Some(&c) = json.get(i) else {
+            // The end of the file
+            let Some(start) = open.take() else { break };
+            in_string = false;
+            i = give_up(json, &mut entries, &mut reread, &comments, start, json.len());
+            continue;
+        };
         if in_string {
             match c {
                 b'\\' => i += 1,
-                b'"' => in_string = false,
+                b'"' | b'\n' | b'\r' => in_string = false,
                 _ => {}
             }
         } else {
             match c {
                 b'"' => in_string = true,
-                b'{' => {
-                    if depth == 1 {
-                        start = i;
+                b'{' => match open.take() {
+                    // The scan comes back to a `{` with no entry open
+                    Some(start) => {
+                        i = give_up(json, &mut entries, &mut reread, &comments, start, i);
+                        continue;
                     }
-                    depth += 1;
+                    None => {
+                        open = Some(i);
+                        comments.clear();
+                    }
+                },
+                b'/' if matches!(json.get(i + 1), Some(b'/' | b'*')) => {
+                    let end = if json[i + 1] == b'/' {
+                        json[i..].iter().position(|&c| c == b'\n' || c == b'\r').map_or(json.len(), |end| i + end)
+                    } else {
+                        find_bytes(json, b"*/", i + 2).map_or(json.len(), |end| end + 2)
+                    };
+                    if open.is_some() {
+                        comments.push((i, end));
+                    }
+                    i = end;
+                    continue;
                 }
                 b'}' => {
-                    depth -= 1;
-                    if depth == 1 {
-                        entries.push(&json[start..=i]);
+                    if let Some(start) = open.take() {
+                        entries.push((&json[start..=i], true));
                     }
                 }
-                b'[' => depth += 1,
-                b']' => {
-                    depth -= 1;
-                    if depth <= 0 {
-                        break;
-                    }
-                }
+                b']' if open.is_none() => break,
                 _ => {}
             }
         }
         i += 1;
     }
     entries
+}
+
+/// Gives up the entry of [`json_entries`] that began at `start` and is not
+/// closed by `end`, and returns where the scan goes on: at another `{` in
+/// its text, where there is one outside the `comments` passed and `reread`
+/// still allows going back, or at `end`.
+fn give_up<'a>(
+    json: &'a [u8],
+    entries: &mut Vec<(&'a [u8], bool)>,
+    reread: &mut usize,
+    comments: &[(usize, usize)],
+    start: usize,
+    end: usize,
+) -> usize {
+    let mut from = start + 1;
+    let inner = loop {
+        let Some(found) = find_bytes(&json[..end], b"{", from) else { break None };
+        // The comments are in the order of the text: the last that begins
+        // before the `{` is the only one that can hold it
+        let before = comments.partition_point(|&(begin, _)| begin <= found);
+        match before.checked_sub(1).map(|last| comments[last].1) {
+            Some(after) if found < after => from = after,
+            _ => break Some(found),
+        }
+    };
+    let end = match inner.filter(|&inner| end - inner <= *reread) {
+        Some(inner) => {
+            *reread -= end - inner;
+            inner
+        }
+        None => end,
+    };
+    entries.push((&json[start..end], false));
+    end
 }
