@@ -600,8 +600,10 @@ def main():
                 drop(key, lang, p)
     def is_mid(mid, f):
         return mid is True or (bool(mid) and plain(f) in mid)
-    mid_plain = {plain(f) for langs in by_name.values()
-                 for short, full, mid in langs.values() for f in short if is_mid(mid, f)}
+    # By language: Marko opens a Croatian sentence as the name, where Serbian
+    # and Bosnian keep the common reading (ISSUES.md I-58)
+    mid_plain = {lang: {plain(f) for langs in by_name.values() if lang in langs
+                        for f in langs[lang][0] if is_mid(langs[lang][2], f)} for lang in LANGS}
     # A form that is only a name ("+"): not "=", and no Hunspell dictionary
     # of the three knows it written small
     spellings = {plain(f).lower() for langs in by_name.values()
@@ -619,19 +621,23 @@ def main():
     # places small with their adjectives' suffixes (drina, zagreb, knin) but
     # not their cases; a common word comes with its cases (vera, vere, veri).
     # Then none of the name's forms is only a name: Hunspell may know one
-    # form of a common word and not another.
-    def common_in(forms):
+    # form of a common word and not another. For a name of the Croatian voice
+    # alone only Croatian counts (diviću, kitiću are futures of the Serbian
+    # and Bosnian spelling; Croatian writes divit ću).
+    def common_in(forms, croatian):
+        if croatian:
+            return [w for w in forms if w in WRITTEN_COMMON or any(c in verdicts[w] for c in 'hj')]
         serbian = [w for w in forms if 's' in verdicts[w]]
         return [w for w in forms
                 if w in WRITTEN_COMMON or any(c in verdicts[w] for c in 'hbj') or len(serbian) > 1]
     not_only = set()
     for langs in by_name.values():
         forms = {plain(f).lower() for short, full, mid in langs.values() for f in short + full}
-        if common_in(sorted(forms)):
+        if common_in(sorted(forms), set(langs) == {'hr'}):
             not_only |= forms
 
-    def emit(forms, mid):
-        marked = [f for f in forms if plain(f) in mid_plain]
+    def emit(forms, langs):
+        marked = [f for f in forms if any(plain(f) in mid_plain[lang] for lang in langs)]
         only = [f for f in forms if f not in marked and plain(f).lower() not in not_only]
         other = [f for f in forms if f not in marked and f not in only]
         return ['=' + e for e in group(marked)] + ['+' + e for e in group(only)] + group(other)
@@ -643,16 +649,17 @@ def main():
         for key in sorted((k for k in by_name if k[0] == kind), key=lambda k: k[1].lower()):
             langs = by_name[key]
             shorts = {tuple(v[0]) for v in langs.values()}
-            if len(langs) == 3 and len(shorts) == 1:
-                short, _, mid = langs['hr']
-                t['COMMON'] += emit(short, mid)
+            marks = {tuple(plain(f) in mid_plain[lang] for f in v[0]) for lang, v in langs.items()}
+            if len(langs) == 3 and len(shorts) == 1 and len(marks) == 1:
+                short = langs['hr'][0]
+                t['COMMON'] += emit(short, LANGS)
                 for lang in ('sr', 'bs'):
-                    _, full, mid = langs[lang]
+                    full = langs[lang][1]
                     if full != short:
-                        t[lang_table[lang]] += emit(full, mid)
+                        t[lang_table[lang]] += emit(full, (lang,))
             else:
-                for lang, (short, full, mid) in langs.items():
-                    t[lang_table[lang]] += emit(short if lang == 'hr' else full, mid)
+                for lang, (short, full, _) in langs.items():
+                    t[lang_table[lang]] += emit(short if lang == 'hr' else full, (lang,))
         for name, entries in t.items():
             tables['%s_%s' % (prefix, name)] = entries
 
