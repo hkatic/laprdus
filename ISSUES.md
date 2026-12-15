@@ -11,7 +11,28 @@ Testers are named by role only.
 
 ## Open
 
+### I-65 A commented-out dictionary entry was still applied
+
+- **Where:** every platform (the engine); Windows, the Configurator
+- **Reported:** a second code review of `beta`, 2026-12-15, of the fix of I-63
+- **Is:** a `//` before an entry makes the file something other than JSON, so it is read entry by entry, and the scanner does not know comments: the entry the user commented out is applied, and the report says every entry was read. The Configurator's own reader lists such an entry too and writes it back as a live one on save.
+
+### I-66 NVDA: one unusable value in settings.json left the other settings unread
+
+- **Where:** Windows, the NVDA add-on
+- **Reported:** a second code review of `beta`, 2026-12-15, of the fix of I-62
+- **Is:** a rate, pitch or volume that is no number (`"speed": "fast"`) ends the add-on's reading of `settings.json` there: the rate and pitch are not applied again, and the emoji switch and the spelling pause are not read, so the values of the last reading stay. The engine and the SAPI5 voices read such a value as its default and every other setting as written.
+
 ## Fixed, waiting for confirmation
+
+### I-64 A slip in one dictionary entry lost every entry after it
+
+- **Where:** every platform (the engine)
+- **Reported:** a second code review of `beta`, 2026-12-15, of the fix of I-63
+- **Was:** of a pronunciation, spelling or emoji file that is not JSON the engine reads every entry that is a JSON object by itself (I-63), and the scanner that finds the objects never recovered from a missing closing quote or brace: every entry after it was lost, and the report counted only what the scanner had found ("1 of 1 entries read" for a file of a hundred). The accent lexicon, read by the same scanner, lost its entries the same way.
+- **Now:** one slip costs one entry. `json_entries()` scans flat, since no entry of any dictionary holds an object: a string ends with its line at the latest (JSON has no line break in a string, so this acts only on a file that is not JSON), a `{` inside an open entry begins the next one, a stray `}` is passed over, and an entry without its closing brace is returned as not closed, so that it counts: the dictionaries report it as not read, the accent lexicon rejects it ("no closing brace"; it may end in the middle of a word). The text of such an entry is searched for another `{`, which finds the entries a missing quote hid on the same line, also in a file written on one line; the re-reading is bounded, so the scan stays linear. A file cut short now says "1 of 2 entries read", not "1 of 1". Checked: the old and the new scanner return the same objects for the bundled dictionaries and for files as the three dictionary editors write them (12 files, 4,656 entries); with a quote missing in one of four entries of a `user.json` the command-line program said "1 of 1 entries read" and left the two entries after it unapplied, and now says "3 of 4" and gives the audio of the valid file. Tests: `a_slip_in_one_entry_costs_that_entry_alone` (`src/common/dictionary/mod.rs`), `the_users_lexicon_counts_what_it_takes_and_what_it_skips` (`src/common/text/frontend/tests.rs`). "Dictionary Updates" in `CLAUDE.md`; `docs/dev.md`.
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer (a `user.json` with a quote missing in one entry: the entries after it are heard)
 
 ### I-63 A user dictionary with a trailing comma was dropped whole
 

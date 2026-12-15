@@ -421,6 +421,16 @@ object by itself is read, and `Engine::user_dictionary_report()`
 parser stopped at and how many entries were read; the command-line program
 prints it with `-w`, the NVDA driver writes it to NVDA's log.
 
+The entries of such a file are found by `json_entries()`
+(`src/common/text/frontend/user_lexicon.rs`), which also reads the accent
+lexicon. One slip costs one entry: the scan is flat (no entry holds an
+object), a string ends with its line at the latest, a `{` inside an open
+entry begins the next one, and a stray `}` is passed over. An entry without
+its closing brace is returned as not closed: the dictionaries count it as
+not read, the accent lexicon rejects it ("no closing brace"). Its text is
+searched for another `{`, which finds the entries that a missing quote hid
+on the same line.
+
 **Pronunciation Dictionary (`data/dictionary/internal.json`):**
 ```json
 {
