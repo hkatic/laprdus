@@ -170,6 +170,9 @@ pub struct Engine {
     /// The user's accent entries, kept across voice and language changes.
     user_lexicon: Option<Arc<UserLexicon>>,
     user_lexicon_report: String,
+    /// The user's dictionary files that were not JSON, with what was wrong
+    /// and how much of each was read ([`Engine::user_dictionary_report`]).
+    user_dictionary_report: String,
 
     /// Stops the synthesis under way; the synthesizers hold clones.
     cancel: CancelHandle,
@@ -205,6 +208,7 @@ impl Engine {
             user_emoji: Layered::default(),
             user_lexicon: None,
             user_lexicon_report: String::new(),
+            user_dictionary_report: String::new(),
             cancel: CancelHandle::default(),
         }
     }
@@ -1014,11 +1018,21 @@ impl Engine {
     }
 
     /// [`load_user_dictionaries_from`](Self::load_user_dictionaries_from)
-    /// with files `read` gives by name.
+    /// with files `read` gives by name. A pronunciation, spelling or emoji
+    /// file that a hand edit left short of JSON keeps the entries that can
+    /// be read (`dictionary::parse()`), and
+    /// [`user_dictionary_report`](Self::user_dictionary_report) names it.
     pub fn load_user_dictionaries_with(&mut self, mut read: impl FnMut(&str) -> Option<String>) {
-        self.user_dictionary.load_with(Kind::Pronunciation.user_file(), &mut read, PronunciationDictionary::append);
-        self.user_spelling.load_with(Kind::Spelling.user_file(), &mut read, SpellingDictionary::append);
-        self.user_emoji.load_with(Kind::Emoji.user_file(), &mut read, EmojiDictionary::append);
+        let mut problems = Vec::new();
+        let mut checked = |name: &str| {
+            let json = read(name)?;
+            problems.extend(crate::dictionary::problem(&json).map(|problem| format!("{name}: {problem}")));
+            Some(json)
+        };
+        self.user_dictionary.load_with(Kind::Pronunciation.user_file(), &mut checked, PronunciationDictionary::append);
+        self.user_spelling.load_with(Kind::Spelling.user_file(), &mut checked, SpellingDictionary::append);
+        self.user_emoji.load_with(Kind::Emoji.user_file(), &mut checked, EmojiDictionary::append);
+        self.user_dictionary_report = problems.join("; ");
         let mut accents = Vec::new();
         for language in std::iter::once(None).chain(Language::DICTIONARIES.map(Some)) {
             let name = language_file(Kind::Accents.user_file(), language);
@@ -1040,7 +1054,19 @@ impl Engine {
         self.user_dictionary.clear();
         self.user_spelling.clear();
         self.user_emoji.clear();
+        self.user_dictionary_report.clear();
         self.clear_accent_lexicon();
+    }
+
+    /// The user's pronunciation, spelling and emoji files of the last load
+    /// that were not JSON, each with what the parser stopped at and how many
+    /// of its entries were read: `user.json: expected `,` or `]` at line 7
+    /// column 9; 12 of 13 entries read`, several joined by `; `. Empty when
+    /// every file was read whole; trailing commas alone are forgiven and
+    /// not named. The accent lexicon has its own report
+    /// ([`accent_lexicon_report`](Self::accent_lexicon_report)).
+    pub fn user_dictionary_report(&self) -> &str {
+        &self.user_dictionary_report
     }
 }
 
@@ -1331,6 +1357,58 @@ mod tests {
         .unwrap();
         engine.apply_user_config(&config);
         assert_eq!(engine.preprocess("Laprdus Biokovo Velebit"), "Lapardus Biokovo Velebitu");
+    }
+
+    /// A user's dictionary that a hand edit left short of JSON (I-63). With
+    /// trailing commas alone it applies whole and nothing is said; any other
+    /// is read entry by entry, and the report names the file. Version 1.0
+    /// read such files; from the Rust port until 2026-12-15 one trailing
+    /// comma left the dictionary empty, without a word.
+    #[test]
+    fn a_hand_edited_dictionary_of_the_user_keeps_its_entries() {
+        fn files<'a>(user: &'a str, emoji: &'a str) -> impl FnMut(&str) -> Option<String> + 'a {
+            move |name| match name {
+                "user.json" => Some(user.to_owned()),
+                "emoji_sl.json" => Some(emoji.to_owned()),
+                _ => None,
+            }
+        }
+        fn monkey(engine: &Engine) -> Option<&str> {
+            engine.user_emoji.languages.get(&Slovenian).and_then(|emoji| emoji.find("🐒"))
+        }
+        let mut engine = zvonko();
+        with_bundled(&mut engine);
+
+        engine.load_user_dictionaries_with(files(
+            r#"{"entries": [{"grapheme": "Biokovo", "phoneme": "Bijokovo",},],}"#,
+            r#"{"entries": [{"emoji": "🐒", "text": "opica"},]}"#,
+        ));
+        assert_eq!(engine.preprocess("Laprdus Biokovo"), "Lapardus Bijokovo");
+        assert_eq!(monkey(&engine), Some("opica"));
+        assert_eq!(engine.user_dictionary_report(), "");
+
+        // A comma forgotten between two entries; an entry broken inside
+        engine.load_user_dictionaries_with(files(
+            r#"{"entries": [{"grapheme": "Biokovo", "phoneme": "Bijokovo"}
+                            {"grapheme": "Velebit", "phoneme": "Velebitu"}]}"#,
+            r#"{"entries": [{"emoji": "😀" "text": "smeh"}, {"emoji": "🐒", "text": "opica"}]}"#,
+        ));
+        assert_eq!(engine.preprocess("Biokovo Velebit"), "Bijokovo Velebitu");
+        assert_eq!(monkey(&engine), Some("opica"));
+        let report = engine.user_dictionary_report().to_owned();
+        assert!(
+            report.starts_with("user.json: ") && report.contains("2 of 2 entries read; emoji_sl.json: "),
+            "{report}"
+        );
+        assert!(report.ends_with("1 of 2 entries read"), "{report}");
+
+        // Mended, or gone, there is nothing to report
+        engine.load_user_dictionaries_with(files(r#"{"entries": []}"#, "{}"));
+        assert_eq!(engine.user_dictionary_report(), "");
+        engine.load_user_dictionaries_with(files("no json", "{}"));
+        assert!(engine.user_dictionary_report().ends_with("0 of 0 entries read"));
+        engine.clear_user_dictionaries();
+        assert_eq!(engine.user_dictionary_report(), "");
     }
 
     #[test]

@@ -42,6 +42,10 @@ What is covered:
 - NVDA's voice dictionaries follow the voices' names: those of the old
   names are copied once at the start, and the dictionary of the name in the
   saved language, or in a newly chosen one, is loaded;
+- the user's dictionaries are loaded, and a change of them is read, also
+  without a settings.json or with one the driver cannot use;
+- a user dictionary that a hand edit left short of JSON keeps the entries
+  that can be read, and the engine's report names the file;
 - English: its three accents as three languages of the Language setting;
   English with a region is that accent, English alone the English of the
   setting, else the one of Windows's region, else American; the voices
@@ -696,6 +700,94 @@ def test_user_dictionaries_by_language():
         synth.terminate()
 
 
+def test_user_dictionaries_without_a_readable_settings_file():
+    """Without a settings.json, with one that is not JSON, with a section
+    that is not an object and with a value of the wrong kind, the defaults
+    apply and the user's dictionaries are loaded, as the SAPI5 voices load
+    them. Until 2026-12-15 the driver loaded none then, and read no later
+    change of them either."""
+    settings = os.path.join(APPDATA, "Laprdus", "settings.json")
+
+    def settings_file(content):
+        if content is None:
+            if os.path.exists(settings):
+                os.remove(settings)
+            return
+        with open(settings, "w", encoding="utf-8") as f:
+            f.write(content)
+        _mtime[0] += 5
+        os.utime(settings, (_mtime[0], _mtime[0]))
+
+    first = [{"grapheme": "Biokovo", "phoneme": "Bijokovo"}]
+    path = _write_user_file("user.json", first)
+    try:
+        for name, content in (
+                ("no settings.json", None),
+                ("a settings.json that is not JSON", '{"speech": {"speed": 1.0'),
+                ("a section that is not an object", '{"speech": 5, "dictionaries": []}'),
+                ("a value of the wrong kind", '{"speech": {"speed": "fast", "inflection_level": 0.5}}')):
+            settings_file(content)
+            _write_user_file("user.json", first)
+            synth = new_synth()
+            try:
+                out = b"".join(run(synth, ["Biokovo", IndexCommand(1)]))
+                check("%s: the user's dictionary is loaded" % name, out == spoken(synth, "Bijokovo"))
+                _write_user_file("user.json", [{"grapheme": "Biokovo", "phoneme": "Biokova"}])
+                out = b"".join(run(synth, ["Biokovo", IndexCommand(2)]))
+                check("%s: ... and a change of it is read before the next utterance" % name,
+                      out == spoken(synth, "Biokova"))
+            finally:
+                synth.terminate()
+
+        # The user's switch still turns them off, beside a section that
+        # cannot be used
+        settings_file('{"speech": 5, "dictionaries": {"user_enabled": false}}')
+        _write_user_file("user.json", first)
+        synth = new_synth()
+        try:
+            out = b"".join(run(synth, ["Biokovo", IndexCommand(1)]))
+            plain = spoken(synth, "Biokovo")
+            check("the user's switch still turns the dictionaries off", out == plain != spoken(synth, "Bijokovo"))
+        finally:
+            synth.terminate()
+    finally:
+        os.remove(path)
+        write_settings()
+
+
+def test_a_hand_edited_user_dictionary_keeps_its_entries():
+    """A user.json with trailing commas applies whole; one that is not JSON
+    in another way keeps every entry that can be read, and the engine's
+    report, which the driver writes to NVDA's log, names the file. Until
+    2026-12-15 one trailing comma left the dictionary without an entry."""
+    write_settings()
+    path = os.path.join(APPDATA, "Laprdus", "user.json")
+
+    def user_file(content):
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(content)
+        _mtime[0] += 5
+        os.utime(path, (_mtime[0], _mtime[0]))
+
+    user_file('{"entries": [{"grapheme": "Biokovo", "phoneme": "Bijokovo",},],}')
+    synth = new_synth()
+    try:
+        out = b"".join(run(synth, ["Biokovo", IndexCommand(1)]))
+        check("a user.json with trailing commas applies", out == spoken(synth, "Bijokovo"))
+        check("... and is not reported", synth._engine.get_user_dictionary_report() == "",
+              synth._engine.get_user_dictionary_report())
+        user_file('{"entries": [{"grapheme": "Biokovo", "phoneme": "Biokova"} '
+                  '{"grapheme": "Velebit" "phoneme": "Velebitu"}]}')
+        out = b"".join(run(synth, ["Biokovo", IndexCommand(2)]))
+        check("a user.json that is not JSON keeps the entries that can be read", out == spoken(synth, "Biokova"))
+        report = synth._engine.get_user_dictionary_report()
+        check("... and the report names the file",
+              report.startswith("user.json: ") and report.endswith("1 of 2 entries read"), report)
+    finally:
+        os.remove(path)
+        synth.terminate()
+
+
 def test_english():
     """English (2026-12-08) is three languages, its reference accents:
     General American, Standard Southern British and General Australian."""
@@ -970,6 +1062,8 @@ if __name__ == "__main__":
     test_saved_settings_load_cleanly()
     test_a_stretch_the_voice_does_not_speak_is_spoken_by_zvonko()
     test_user_dictionaries_by_language()
+    test_user_dictionaries_without_a_readable_settings_file()
+    test_a_hand_edited_user_dictionary_keeps_its_entries()
     test_english()
     test_settings_from_the_file_are_taken_once()
     test_voice_dictionaries_follow_the_names()

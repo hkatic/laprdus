@@ -171,6 +171,11 @@ impl Engine {
         text(unsafe { laprdus_get_accent_lexicon_report(self.0) })
     }
 
+    fn user_dictionary_report(&self) -> String {
+        // SAFETY: a live handle.
+        text(unsafe { laprdus_get_user_dictionary_report(self.0) })
+    }
+
     /// True when a text and its accented spelling sound the same.
     fn same(&self, plain: &str, accented: &str) -> bool {
         self.speak(plain) == self.speak(accented)
@@ -1421,6 +1426,46 @@ fn scratch(test: &str, files: &[(&str, &str)]) -> PathBuf {
     dir
 }
 
+/// A user's dictionary that a hand edit left short of JSON (2026-12-15):
+/// with trailing commas alone it applies whole and is not named; any other
+/// keeps the entries that can be read, and the report names the file.
+#[test]
+fn a_hand_edited_user_dictionary_keeps_its_entries_and_is_reported() {
+    let commas =
+        scratch("commas", &[("user.json", r#"{"entries": [{"grapheme": "Biokovo", "phoneme": "Bijokovo",},],}"#)]);
+    let broken = scratch(
+        "broken",
+        &[(
+            "user.json",
+            r#"{"entries": [{"grapheme": "Biokovo", "phoneme": "Bijokovo"} {"grapheme": "Velebit" "phoneme": "Velebitu"}]}"#,
+        )],
+    );
+    let engine = Engine::formant("zvonko");
+    let plain = engine.speak("Biokovo");
+    let directory = |dir: &PathBuf| c(&dir.to_string_lossy());
+    // SAFETY: a live handle and NUL-terminated strings.
+    assert_eq!(unsafe { laprdus_load_user_dictionaries(engine.0, directory(&commas).as_ptr()) }, LAPRDUS_OK);
+    assert!(engine.speak("Biokovo") == engine.speak("Bijokovo") && engine.speak("Biokovo") != plain);
+    assert_eq!(engine.user_dictionary_report(), "");
+
+    // SAFETY: as above.
+    assert_eq!(unsafe { laprdus_load_user_dictionaries(engine.0, directory(&broken).as_ptr()) }, LAPRDUS_OK);
+    assert!(engine.speak("Biokovo") == engine.speak("Bijokovo") && engine.speak("Biokovo") != plain);
+    let report = engine.user_dictionary_report();
+    assert!(report.starts_with("user.json: ") && report.ends_with("1 of 2 entries read"), "{report}");
+
+    // SAFETY: a live handle; a NULL one has nothing to report.
+    unsafe {
+        laprdus_clear_user_dictionaries(engine.0);
+        assert_eq!(text(laprdus_get_user_dictionary_report(null_mut())), "");
+    }
+    assert_eq!(engine.user_dictionary_report(), "");
+    assert!(engine.speak("Biokovo") == plain);
+    for dir in [commas, broken] {
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}
+
 /// Every kind of dictionary in layers (2026-12-01): the bundled and the
 /// user's files of single languages next to those for every language, the
 /// language spoken first, the user's before the bundled ones.
@@ -1467,6 +1512,9 @@ fn dictionaries_are_loaded_in_layers_by_language() {
     unsafe { laprdus_clear_user_dictionaries(engine.0) };
     assert!(engine.speak("Laprdus Biokovo") == engine.speak("Lapardus Biokovo"));
     assert_eq!(engine.accent_lexicon_report(), "");
+
+    // Every file was JSON: nothing to report
+    assert_eq!(engine.user_dictionary_report(), "");
 
     // A directory without the bundled files, a NULL one, a NULL handle
     let empty = scratch("empty", &[]);
