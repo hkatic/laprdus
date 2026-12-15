@@ -505,15 +505,29 @@ impl Engine {
         Ok(())
     }
 
+    /// A host's text: an announcement of a character
+    /// ([`synthesize_announcement`](Self::synthesize_announcement)), or text.
     fn speak_text(&mut self, text: &str, sink: Option<Sink<'_>>) -> Result<Vec<i16>, Error> {
-        self.begin_utterance()?;
-        if text.is_empty() {
-            return Ok(Vec::new()); // valid, just no audio
-        }
         if sink.is_none()
             && let Some(announcement) = Announcement::of(text)
         {
+            self.begin_utterance()?;
             return self.synthesize_announcement(&announcement);
+        }
+        self.speak_plain(text, sink)
+    }
+
+    /// Text as it stands, never taken for an announcement. Whatever the
+    /// engine speaks for itself goes this way: the words of an announcement
+    /// and what a spelled character is called. A user's spelling entry that
+    /// reads like an announcement of its own character (A: "veliko A") was
+    /// taken for one until 2026-12-15, spelled the character, found the entry
+    /// again, and so on until the stack ran out, which no host survives
+    /// (I-67): a stack overflow is not a panic that can be caught.
+    fn speak_plain(&mut self, text: &str, sink: Option<Sink<'_>>) -> Result<Vec<i16>, Error> {
+        self.begin_utterance()?;
+        if text.is_empty() {
+            return Ok(Vec::new()); // valid, just no audio
         }
         let clauses = self.segment(&self.preprocess(text));
         self.synthesize_clauses(&clauses, sink)
@@ -526,11 +540,11 @@ impl Engine {
     fn synthesize_announcement(&mut self, announcement: &Announcement) -> Result<Vec<i16>, Error> {
         let mut audio = Vec::new();
         if !announcement.before.is_empty() {
-            audio = self.speak_text(&announcement.before, None)?;
+            audio = self.speak_plain(&announcement.before, None)?;
         }
         audio.extend(self.spell(&announcement.character, true)?.0);
         if !announcement.after.is_empty() {
-            audio.extend(self.speak_text(&announcement.after, None)?);
+            audio.extend(self.speak_plain(&announcement.after, None)?);
         }
         Ok(audio)
     }
@@ -723,7 +737,7 @@ impl Engine {
                 // A letter the language does not have, by sounds: the
                 // front end reads the lone letter in it by its sound
                 // (Slovenian ć: mehki ć)
-                return self.speak_text(text, None);
+                return self.speak_plain(text, None);
             }
             if user.is_none() || user_is_a_letter_name() {
                 self.begin_utterance()?;
@@ -744,7 +758,8 @@ impl Engine {
         } else {
             user.unwrap_or_else(|| letter_name(&letter, self.language).into_iter().collect())
         };
-        self.speak_text(&text, None)
+        // As text: an entry that reads like an announcement is not one
+        self.speak_plain(&text, None)
     }
 
     // -------------------------------------------------------------------------
@@ -1491,6 +1506,41 @@ mod tests {
         assert_ne!(config.modified_times(), before);
         std::fs::remove_file(config.path("accents_sl.json").unwrap()).unwrap();
         assert_eq!(config.modified_times(), before);
+    }
+
+    /// A user's spelling entry that reads like the announcement of a
+    /// character is spoken as its text (I-67). Until 2026-12-15 the entry
+    /// "veliko A" of the letter A was taken for the announcement of a capital
+    /// A, which spells the A, whose entry is "veliko A": the stack ran out,
+    /// and a host does not survive that.
+    #[test]
+    fn a_spelling_entry_that_reads_like_an_announcement_is_text() {
+        let word = zvonko().speak_plain("veliko", None).unwrap();
+        let entry = zvonko().speak_plain("veliko A", None).unwrap();
+        assert!(!word.is_empty() && entry.len() > word.len());
+
+        let mut engine = zvonko();
+        engine.add_spelling_entry("A", "veliko A");
+        // Spelled, the letter is its entry, read as text, and the pause
+        let spelled = engine.synthesize_spelled("A", true).unwrap().0;
+        assert!(spelled.starts_with(&entry) && spelled.len() > entry.len());
+        assert!(spelled[entry.len()..].iter().all(|&sample| sample == 0));
+        // Announced, the word and then the letter as when it is spelled
+        let announced = engine.synthesize("veliko A").unwrap();
+        assert!(announced.starts_with(&word));
+        assert!(announced[word.len()..] == spelled[..]);
+        assert!(!engine.synthesize("Tekst a je izbrisan").unwrap().is_empty());
+
+        // Two entries that name each other
+        engine.add_spelling_entry("B", "veliko C");
+        engine.add_spelling_entry("C", "cap B");
+        assert!(!engine.synthesize_spelled("BC", true).unwrap().0.is_empty());
+        assert!(!engine.synthesize("capital B").unwrap().is_empty());
+        // A character whose entry is the message of its own deletion
+        engine.add_spelling_entry(".", "Izbrisano: .");
+        assert!(!engine.synthesize_spelled(".", true).unwrap().0.is_empty());
+        assert!(!engine.synthesize("Izbrisano: .").unwrap().is_empty());
+        assert!(!engine.synthesize(". deleted").unwrap().is_empty());
     }
 
     #[test]

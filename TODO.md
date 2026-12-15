@@ -6,6 +6,26 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## A third code review of `beta` (2026-12-15)
+
+Seven findings of a review of the whole of `beta`, each checked against the code: I-67 to I-73. The maintainer's word: fix all, and make sure nothing breaks. As in the two rounds below, every fix only adds tolerance: a file that is read right today is read the same way, and the audio of the golden corpus is the same before and after.
+
+Decision (2026-12-15): a switch of `settings.json` under NVDA (I-73) is read as I-66 reads a number. A real `true` or `false` is itself; text that plainly says so (`"true"`, `"false"`, `"1"`, `"0"`, `"yes"`, `"no"`, `"on"`, `"off"`) and a number are taken, so what turns a switch on under NVDA today still does; anything else is the default. The review had proposed a real boolean alone.
+
+In order:
+
+1. [x] A spelling entry that reads like an announcement is spoken as text, and no longer ends the host (I-67)
+2. [ ] A `settings.json` that is there is never written by a reading (I-68)
+3. [ ] The user's dictionaries also where no `settings.json` can be written: the engine, SAPI5, the command-line program (I-69)
+4. [ ] The Configurator's dictionary editor reads the keys the engine reads: `character`, `pronunciation`, `emoji`, `text` (I-70)
+5. [ ] The Configurator's dictionary editor reads `\uXXXX` (I-71)
+6. [ ] A commented-out key inside an accent lexicon entry is a comment (I-72)
+7. [ ] NVDA: a switch of the wrong kind reads as its default (I-73)
+
+To check by hand on Windows (the maintainer):
+- The Configurator's dictionary editor with a `spelling.json` written as the manual shows (`character`, `pronunciation`): the entries are listed, and still there after a save.
+- NVDA with `"force": {"speed": "false"}` in `settings.json`: NVDA's rate slider works.
+
 ## A second code review of `beta` (2026-12-15)
 
 A review of the three fixes below found three faults in them, each checked against the code: I-64, I-65, I-66. As before, every fix only adds tolerance: a file that is read today is read the same way.

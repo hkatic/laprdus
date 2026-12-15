@@ -11,7 +11,52 @@ Testers are named by role only.
 
 ## Open
 
+### I-68 A settings.json that could not be read was written over with the defaults
+
+- **Where:** Windows SAPI5, Linux, macOS, the command-line program (every program that reads `settings.json` through the engine)
+- **Reported:** a third code review of `beta`, 2026-12-15
+- **Is:** `UserConfig::load_settings()` takes a file it cannot read as UTF-8, an empty one and one that is no JSON object for no file, and writes one with the defaults in its place: a `settings.json` saved from Notepad as "Unicode" (UTF-16) or in a Windows code page with one letter outside ASCII loses every setting at the next utterance. A SAPI5 voice that reads the file at the moment the Configurator has emptied it to write it anew writes the defaults into it. Version 1.0 did the same.
+
+### I-69 Without a settings.json that can be written, the user's dictionaries were not loaded
+
+- **Where:** Windows SAPI5, Linux (Speech Dispatcher), the command-line program, hosts of the C API
+- **Reported:** a third code review of `beta`, 2026-12-15
+- **Is:** when there is no `settings.json` and none can be written (a configuration folder that cannot be written to), `Engine::load_user_config()` returns before it loads the user's dictionaries, and the SAPI5 driver and the command-line program skip them the same way: `user.json`, `spelling.json`, `emoji.json` and `accents.json` of that folder do not apply. I-62 closed this for the NVDA add-on alone.
+
+### I-70 The Configurator's dictionary editor erased spelling and emoji entries written with their documented keys
+
+- **Where:** Windows, the Configurator
+- **Reported:** a third code review of `beta`, 2026-12-15
+- **Is:** the editor reads an entry's `grapheme` and `phoneme` only. The engine also reads `character` and `pronunciation` in a spelling dictionary and `emoji` and `text` in an emoji dictionary, and the manual shows the spelling dictionary with `character` and `pronunciation`. A `spelling.json` written as the manual shows applies, the editor lists nothing of it, and a save from the editor writes the file anew with the listed entries alone. Version 1.0 did the same.
+
+### I-71 The Configurator's dictionary editor corrupted \uXXXX escapes
+
+- **Where:** Windows, the Configurator
+- **Reported:** a third code review of `beta`, 2026-12-15
+- **Is:** the editor's reader takes the character after any backslash it does not know, so `čok`, which the engine reads as čok, is listed as `u010dok`, and a save writes that into the file. Programs that write JSON in ASCII alone (Python's `json.dump` by default) write every č, š and emoji that way.
+
+### I-72 A commented-out key inside an accent lexicon entry was read as live
+
+- **Where:** every platform (the engine)
+- **Reported:** a third code review of `beta`, 2026-12-15, of the fix of I-65
+- **Is:** the scanner passes over a comment between the entries of `accents.json`, but an entry's keys are then looked for in its text as it stands, a comment inside it included: of `{ // "word": "kontr'o:l*"` and, on the next line, `"word": "kontr'ol*" }` the engine takes the commented-out form, while the Configurator lists the other; an entry with a commented-out `"verb"` beside its `"word"` is rejected as "both word and verb".
+
+### I-73 NVDA: a switch of the wrong kind in settings.json read as on
+
+- **Where:** Windows, the NVDA add-on
+- **Reported:** a third code review of `beta`, 2026-12-15, of the fix of I-66
+- **Is:** the add-on takes the force switches and the emoji switch of `settings.json` by what Python holds true, so any text is on: `"force": {"speed": "false"}` forces the Laprdus rate and NVDA's rate slider stops working, and `"emoji": "false"` turns emoji reading on. A `"user_enabled": null` turns the user's dictionaries off. The engine and the SAPI5 voices read each of those as its default.
+
 ## Fixed, waiting for confirmation
+
+### I-67 A spelling entry that read like an announcement of its character crashed the screen reader
+
+- **Where:** every platform (the engine)
+- **Reported:** a third code review of `beta`, 2026-12-15
+- **Was:** a request such as "veliko A" or "Izbrisano: w" is a screen reader's announcement of a character: its words are spoken and the character is spelled, so that the user's spelling entry of the character applies. The text of that entry was read the same way. An entry that reads like the announcement of its own character (`"character": "A", "pronunciation": "veliko A"`, or two entries that name each other) was therefore taken for an announcement, spelled the character, found the entry again, and so on until the stack ran out: spelling or typing the character, or the screen reader's own "veliko A", ended NVDA, the SAPI5 program or the Android speech service. A stack overflow is not an error the engine's guards catch.
+- **Now:** what the engine speaks for itself is read as text and never taken for an announcement: the text of a spelling entry, a character's name and the words of an announcement (`Engine::speak_plain()`; only a host's request goes through `Announcement::of`). No path leads from spelling a character back to an announcement, so no chain of entries can loop. Such an entry is spoken as its text, "veliko a". Checked: with that entry in `spelling.json` the command-line program before the fix aborts with "stack overflow" for `-s "A"` and for "veliko A", and now speaks both; the 68,207 renderings of the golden corpus, its spelled texts and announcements among them, and 19 announcements in every language and both spelling modes (266 renderings, Zvonko and Josip) are the audio of before the fix. Test: `a_spelling_entry_that_reads_like_an_announcement_is_text` (`src/common/engine.rs`). `.claude/rules/spelling.md`, "The user's spelling entries".
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer (a `spelling.json` with `{"character": "A", "pronunciation": "veliko A"}`: typing and spelling A under a screen reader speaks "veliko a" and the screen reader goes on)
 
 ### I-66 NVDA: one unusable value in settings.json left the other settings unread
 
