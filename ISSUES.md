@@ -11,6 +11,21 @@ Testers are named by role only.
 
 ## Open
 
+### I-60 App names stressed on the middle syllable
+
+- **Where:** Croatian, Serbian, Bosnian, Slovenian
+- **Reported:** the maintainer's general notes, 2026-12-15: Laprdus stresses many foreign app names on the middle syllable instead of the first; it must be `` `messenger, chat`gpt, `Instagram, `TikTok, `Facebook, `Whatsapp, Outlook, Notepad, Firefox, "....." ``
+
+### I-59 Slovenian: samodokončanje
+
+- **Where:** Slovenian
+- **Reported:** the Slovenian tester, 2026-12-15: *samodokončanje* is read with the stress on an o, and that o close; it must be on the a, both o's open, in every case. *samopovezovanje* and *samopoškodovanje* are right. The tester thinks it had been right once.
+
+### I-58 Croatian: the tester's fifth list
+
+- **Where:** Croatian only (the folder's rule)
+- **Reported:** the Croatian tester, 2026-12-15: about 150 words with the stressed syllable marked, a double mark where it is long, in every case and tense; ten of them names.
+
 ## Fixed, waiting for confirmation
 
 ### I-57 Croatian: napredak and paket
