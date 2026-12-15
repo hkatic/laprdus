@@ -11,7 +11,28 @@ Testers are named by role only.
 
 ## Open
 
+### I-62 NVDA: no user dictionaries without a readable settings.json
+
+- **Where:** Windows, the NVDA add-on
+- **Reported:** a code review of `beta`, 2026-12-15
+- **Was:** the add-on's `_loadSharedSettings()` returned when `settings.json` was missing or not JSON, before it loaded the user's dictionaries, and a section that was not an object ended it the same way. NVDA then started without the entries of `user.json`, `spelling.json`, `emoji.json` and `accents.json`, which the SAPI5 voices and the command-line program applied, and in a running session a later change of those files was not read. Version 1.0 had the same fault.
+
+### I-63 A user dictionary with a trailing comma was dropped whole
+
+- **Where:** every platform (the engine)
+- **Reported:** a code review of `beta`, 2026-12-15
+- **Was:** the engine read a pronunciation, spelling or emoji dictionary as strict JSON, so one trailing comma, or a missing comma between two entries, left the file without a single entry, and nothing said so. Version 1.0 read such a file entry by entry, `settings.json` forgives trailing commas, and the Configurator, whose own reader is tolerant, still listed the entries.
+
 ## Fixed, waiting for confirmation
+
+### I-61 Voice files packed with a key could not be loaded
+
+- **Where:** the build (`cargo xtask data`), the recorded voices of every platform
+- **Reported:** a code review of `beta`, 2026-12-15
+- **Was:** `cargo xtask data --key HEX`, or a set `LAPRDUS_PHONEME_KEY`, which the step read without saying so, packed `Josip.bin` with a key. The programs open a voice's file without one (`Engine::set_voice()`, `set_voice_from()`), so Josip, Detence, Baba and Đedo could not be chosen in any of them, and the tests of the recorded voices failed. No script, workflow or package of the repository set a key.
+- **Now:** the voice files are always packed without a key; `--key` or the variable gets a warning and is ignored, so such a build gives voices that load. The other way, a key in every program, was not taken: the key would have to be the same in the data step and in every later build (Cargo, Gradle, Xcode, the packages), one mismatch would cost the four voices, and it was an XOR over the audio. The engine and the C API still read a file packed with a key when a host hands them the key (`Engine::load_recordings()`, `laprdus_init_from_file()`). Checked: with the variable set, and with `--key`, the step writes the same `Josip.bin`, byte for byte, as without.
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer (a build without a key is what it was)
 
 ### I-60 App names stressed on the middle syllable
 

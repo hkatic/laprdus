@@ -922,7 +922,7 @@ the Android app its Gradle build, the Apple app its Xcode project.
 
 | Step | Description |
 |------|-------------|
-| `cargo xtask data` | Pack the recordings into `data/voices/*.bin` (now only `Josip.bin`) and stage the dictionaries in `data/dictionary/`, removing any `.bin` or `.json` there it did not write (the `Vlado.bin` of a build before 2026-12-01, a dictionary staged on another branch), since `install` and the Android app ship every file of the two folders (`--key HEX` or `LAPRDUS_PHONEME_KEY` packs the voice files with a key) |
+| `cargo xtask data` | Pack the recordings into `data/voices/*.bin` (now only `Josip.bin`) and stage the dictionaries in `data/dictionary/`, removing any `.bin` or `.json` there it did not write (the `Vlado.bin` of a build before 2026-12-01, a dictionary staged on another branch), since `install` and the Android app ship every file of the two folders. The voice files are packed without a key; `--key HEX` and `LAPRDUS_PHONEME_KEY`, which made voice files no program could load, are ignored with a warning |
 | `cargo xtask windows` | SAPI5 DLLs, `laprdus.exe` and `laprdgui.exe` (the configuration GUI) for x64 and x86, staged in `dist/windows-x64/` and `dist/windows-x86/` |
 | `cargo xtask windows-legacy` | The same programs for Windows 7 SP1, 8 and 8.1 (nightly toolchain, `-Zbuild-std`), staged in `dist/windows-legacy-x64/` and `dist/windows-legacy-x86/`; see `src/platform/windows/legacy/README.md` |
 | `cargo xtask build` | Linux, macOS: the CLI, the C API library and on Linux the Speech Dispatcher module (runs `data` first) |

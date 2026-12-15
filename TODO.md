@@ -6,6 +6,16 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## A code review of `beta` (2026-12-15)
+
+Three findings of a code review, each checked against the code: I-61, I-62, I-63. The maintainer's word: fix all three, each in the way that cannot break the programs or what users have. So every fix only adds tolerance: a build or a file that works today behaves as before.
+
+In order:
+
+1. [x] The voice files are packed without a key; a key that is still named gets a warning (I-61)
+2. [ ] NVDA: the user's dictionaries also without a readable `settings.json` (I-62)
+3. [ ] A hand-edited dictionary keeps its entries: trailing commas forgiven, a broken file read entry by entry as in 1.0, and a report of such a file (I-63)
+
 ## The feedback folder (2026-12-15)
 
 The maintainer's folder again, in Croatian. New: the Croatian tester's list of about 150 words (I-58, Croatian only); the Slovenian tester's *samodokončanje* (I-59); the general note that app names are stressed on the middle syllable (I-60). The other Slovenian files are empty, and no earlier question has an answer.

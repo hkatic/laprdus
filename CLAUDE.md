@@ -343,14 +343,14 @@ Everything is built by Cargo. `cargo xtask <step>` (an alias in `.cargo/config.t
 
 | Step | What it does |
 |------|--------------|
-| `cargo xtask data` | Packs the recordings `data/<language>/<Voice>/*.wav` into `data/voices/<Voice>.bin` and stages the dictionaries in `data/dictionary/`: those for every language from `data/hr/` (`internal.json` from `dictionary.json`, `spelling.json`, `emoji.json`), and a language's own `dictionary.json`, `spelling.json`, `emoji.json` of `data/<code>/` as `internal_<code>.json`, `spelling_<code>.json`, `emoji_<code>.json` (today only `emoji_sl.json`), and removes every other `.bin` of `data/voices/` and `.json` of `data/dictionary/` (a `Vlado.bin` of a build before 2026-12-01, a dictionary staged on another branch), so that no package ships a stale file. `--key HEX` or `LAPRDUS_PHONEME_KEY`: the key the voice files are packed with |
+| `cargo xtask data` | Packs the recordings `data/<language>/<Voice>/*.wav` into `data/voices/<Voice>.bin` and stages the dictionaries in `data/dictionary/`: those for every language from `data/hr/` (`internal.json` from `dictionary.json`, `spelling.json`, `emoji.json`), and a language's own `dictionary.json`, `spelling.json`, `emoji.json` of `data/<code>/` as `internal_<code>.json`, `spelling_<code>.json`, `emoji_<code>.json` (today only `emoji_sl.json`), and removes every other `.bin` of `data/voices/` and `.json` of `data/dictionary/` (a `Vlado.bin` of a build before 2026-12-01, a dictionary staged on another branch), so that no package ships a stale file. The voice files are packed without a key: the programs open a voice's file without one, so until 2026-12-15 `--key HEX` or `LAPRDUS_PHONEME_KEY` made voices no program could load; either now gets a warning and is ignored |
 | `cargo xtask windows` | Builds the SAPI5 driver, the CLI and the Configurator for x64 and x86 and stages them in `dist/windows-x64/` (`laprd64.dll`, `laprdus.exe`, `laprdgui.exe`) and `dist/windows-x86/` (`laprd32.dll`, `laprdus.exe`, `laprdgui.exe`), where the installer and the NVDA add-on take them from |
 | `cargo xtask windows-legacy` | Builds the same three programs for Windows 7 SP1, 8 and 8.1 (targets `x86_64-win7-windows-msvc`, `i686-win7-windows-msvc`, the pinned nightly, `-Zbuild-std`) and stages them under the same names in `dist/windows-legacy-x64/` and `dist/windows-legacy-x86/`, where the installer and the NVDA add-on take them from |
 | `cargo xtask build` | Linux, macOS: runs `data`, then builds the CLI, the C API library and, on Linux, the Speech Dispatcher module |
 | `cargo xtask install` | Linux, macOS: builds and installs them with the C API header, the voice data and the dictionaries: `--destdir DIR` (a package's staging root), `--prefix DIR` (default `/usr/local`), `--libdir DIR`, `--moduledir DIR` |
 | `cargo xtask dist` | Linux, macOS: the release tarball with its install script, in `dist/<os>-<arch>/` |
 
-`build`, `install` and `dist` also take `--universal` and `--codesign-identity ID` (macOS), `--locked`, `--offline`, `--frozen` (handed on to Cargo) and `--key HEX`.
+`build`, `install` and `dist` also take `--universal` and `--codesign-identity ID` (macOS) and `--locked`, `--offline`, `--frozen` (handed on to Cargo).
 
 ### Automated Build System (Recommended)
 
