@@ -2,6 +2,7 @@
 
 use super::letters::chars;
 use super::notation::{LexEntry, for_each_form, parse_lex_entry};
+use crate::dictionary::without_comments;
 use crate::language::Language;
 use crate::languages::{self, es, sl};
 use std::sync::Arc;
@@ -146,7 +147,21 @@ impl UserLexicon {
                 report.reject(&shown(object), "no closing brace");
                 continue;
             }
-            let mut language = json_string(object, "language");
+            // The entry's keys are looked for in its text without its
+            // comments, as the dictionaries read theirs: a key that is
+            // commented out is none. Until 2026-12-15 the first "word" of the
+            // text was taken, inside a comment or not, so a form the user had
+            // commented out was the one in use, and a commented-out "verb"
+            // beside a "word" had the entry rejected for holding both (I-72).
+            // What is rejected is still shown as it is written.
+            let uncommented;
+            let keys = if find_bytes(object, b"//", 0).or_else(|| find_bytes(object, b"/*", 0)).is_some() {
+                uncommented = without_comments(&String::from_utf8_lossy(object));
+                uncommented.as_bytes()
+            } else {
+                object
+            };
+            let mut language = json_string(keys, "language");
             if let Some(implied) = implied {
                 if language.is_empty() {
                     language = implied.short_code().to_owned();
@@ -167,8 +182,8 @@ impl UserLexicon {
                 report.reject(&language, &format!("unknown language ({})", codes.join(", ")));
                 continue;
             };
-            let word = json_string(object, "word");
-            let verb = json_string(object, "verb");
+            let word = json_string(keys, "word");
+            let verb = json_string(keys, "verb");
             if !word.is_empty() && !verb.is_empty() {
                 report.reject(&word, "both word and verb");
                 continue;

@@ -279,7 +279,10 @@ impl Voice {
     /// settings and dictionaries on top.
     fn new(token: &ISpObjectToken) -> Option<Self> {
         let mut config = UserConfig::new();
-        let loaded = config.load_settings();
+        // False when there is no settings.json and none could be written:
+        // the defaults then, and the user's dictionaries all the same
+        // (until 2026-12-15 the voice spoke without them, I-69)
+        config.load_settings();
         let times = config.modified_times();
         let settings = config.settings.clone();
 
@@ -298,10 +301,8 @@ impl Voice {
         engine.load_bundled_dictionaries(&install_dir.join("dictionaries"));
         // The settings with their pauses, and the user's dictionaries, as
         // every platform applies them
-        if loaded {
-            engine.apply_user_config(&config);
-        }
-        Some(Self { engine, settings: if loaded { settings } else { UserSettings::default() }, config, times })
+        engine.apply_user_config(&config);
+        Some(Self { engine, settings, config, times })
     }
 
     /// Whether the user changed the settings or a dictionary since the

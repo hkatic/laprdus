@@ -1068,6 +1068,7 @@ Koristite JSON format opisan u prethodnim odjeljcima (5.3, 5.4, 5.5). Primjer za
 - **Obavezno** spremite datoteku s **UTF-8 kodiranjem** (za podršku hrvatskih znakova)
 - **Windows Notepad:** Datoteka > Spremi kao > Encoding: UTF-8
 - **Linux:** Većina editora automatski koristi UTF-8
+- Datoteku `settings.json` koju ne može pročitati (na primjer spremljenu kao „Unicode”, odnosno UTF-16) Laprdus ostavlja kakva jest i govori sa zadanim postavkama dok je ne spremite kao UTF-8. Novu datoteku sa zadanim postavkama stvara samo kad datoteke nema
 
 **Korak 5: Primijenite promjene**
 

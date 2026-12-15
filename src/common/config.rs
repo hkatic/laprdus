@@ -416,20 +416,34 @@ impl UserConfig {
     }
 
     /// Reads `settings.json`, writing one with the defaults when there is
-    /// none or it is not a JSON object. Without a usable directory the
-    /// defaults stay. False only when a default file could not be written.
+    /// none. Without a usable directory the defaults stay. False only when
+    /// a default file could not be written.
+    ///
+    /// **A file that is there is never written by a reading** (I-68): one
+    /// that cannot be read (saved as UTF-16, locked by another program), one
+    /// that is empty and one that is not a JSON object keep their content,
+    /// and the defaults are used. Until 2026-12-15, as in version 1.0, each
+    /// of those was written over with the defaults: the user's settings were
+    /// gone, and a reading at the moment another program had emptied the
+    /// file to write it anew wrote the defaults into that program's file.
+    /// Text that is not UTF-8 costs the characters that are not (a file
+    /// saved in a Windows code page keeps every setting: their names and
+    /// values are ASCII).
     pub fn load_settings(&mut self) -> bool {
         let Some(path) = self.ensure_directory().map(|dir| dir.join(Self::SETTINGS)) else { return true };
-        let content = std::fs::read_to_string(&path).unwrap_or_default();
+        self.settings = UserSettings::default();
+        let bytes = match std::fs::read(&path) {
+            Ok(bytes) => bytes,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return self.save_settings(),
+            Err(_) => return true,
+        };
+        let content = String::from_utf8_lossy(&bytes);
         let content = content.trim_start_matches('\u{FEFF}');
         if content.trim_start().starts_with('{') {
-            // A file that only looks like JSON keeps its content: the
-            // defaults are used, and the user's edit is not thrown away.
+            // A file that only looks like JSON: the defaults.
             self.settings = UserSettings::parse(content).unwrap_or_default();
-            return true;
         }
-        self.settings = UserSettings::default();
-        self.save_settings()
+        true
     }
 
     /// Writes `settings.json`.
@@ -482,5 +496,68 @@ mod tests {
         );
         assert_eq!(settings.pauses.comma_pause_ms, 2000);
         assert_eq!(UserSettings::parse("no json"), None);
+    }
+
+    /// A reading writes `settings.json` only when there is none (I-68).
+    /// Until 2026-12-15 a file that could not be read as UTF-8, an empty one
+    /// and one that was no JSON object were written over with the defaults.
+    #[test]
+    fn a_settings_file_that_is_there_is_never_written_by_a_reading() {
+        let dir = std::env::temp_dir().join(format!("laprdus-config-kept-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("a configuration directory");
+        let path = dir.join(UserConfig::SETTINGS);
+        let load = |bytes: &[u8]| {
+            std::fs::write(&path, bytes).expect("settings.json");
+            let mut config = UserConfig::in_directory(&dir);
+            assert!(config.load_settings());
+            assert!(std::fs::read(&path).expect("settings.json") == bytes, "the file is as it was");
+            config.settings
+        };
+
+        // Saved in a Windows code page (š of Windows-1250 is the byte 9A,
+        // which is no UTF-8): the settings are read
+        let mut ansi = br#"{"description": "moje postavke, na"#.to_vec();
+        ansi.push(0x9A);
+        ansi.extend_from_slice(br#"e", "speech": {"speed": 1.5, "inflection_level": 0.5}, "force": {"pitch": true}}"#);
+        let settings = load(&ansi);
+        assert_eq!((settings.speed, settings.force_pitch), (1.5, true));
+        // With a byte order mark, as Windows editors write it
+        let settings = load("\u{FEFF}{\"force\": {\"volume\": true}}".as_bytes());
+        assert!(settings.force_volume);
+
+        // UTF-16, Notepad's "Unicode": not read, and kept
+        let utf16: Vec<u8> =
+            "\u{FEFF}{\"force\": {\"speed\": true}}".encode_utf16().flat_map(u16::to_le_bytes).collect();
+        assert_eq!(load(&utf16), UserSettings::default());
+        // Empty (as while another program writes it anew), no object, and
+        // one that only looks like JSON
+        for content in ["", " \r\n", "[]", "postavke", r#"{"speech": {"speed": 1.5"#] {
+            assert_eq!(load(content.as_bytes()), UserSettings::default(), "{content}");
+        }
+
+        // A file that cannot be opened (an administrator opens every file)
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let content = r#"{"force": {"speed": true}}"#;
+            std::fs::write(&path, content).expect("settings.json");
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o000)).expect("no access");
+            let mut config = UserConfig::in_directory(&dir);
+            if std::fs::read(&path).is_err() {
+                assert!(config.load_settings());
+                assert_eq!(config.settings, UserSettings::default());
+            }
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).expect("access");
+            assert_eq!(std::fs::read_to_string(&path).expect("settings.json"), content);
+        }
+
+        // No file: one with the defaults is written, as before
+        std::fs::remove_file(&path).expect("settings.json removed");
+        let mut config = UserConfig::in_directory(&dir);
+        assert!(config.load_settings());
+        assert_eq!(config.settings, UserSettings::default());
+        assert_eq!(std::fs::read_to_string(&path).expect("settings.json"), UserSettings::default().to_json());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

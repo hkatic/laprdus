@@ -10,6 +10,12 @@
 //! editor lists the entries the engine reads: an entry that is commented out
 //! is none, and a brace in an entry's text does not end it. Saving writes
 //! the file anew, without the comments it had.
+//!
+//! The names of an entry's keys are the engine's too
+//! (`laprdus::dictionary::Kind::entry_keys()`, I-70): a spelling entry may be
+//! written with `character` and `pronunciation`, as the manual shows it, an
+//! emoji entry with `emoji` and `text`. Saving writes `grapheme` and
+//! `phoneme`, which the engine reads in every kind.
 
 use laprdus::config::UserConfig;
 use laprdus::dictionary::{self as engine, language_file};
@@ -100,7 +106,37 @@ fn value_of<'a>(json: &'a str, key: &str) -> Option<&'a str> {
     None
 }
 
-/// A key's string value, or "" when it has none.
+/// The character of a JSON escape `\u` whose four hexadecimal digits come
+/// next in `chars`, which is left after them; `None`, with `chars` as it
+/// was, when they do not. A character outside the Basic Multilingual Plane
+/// (an emoji) is written as two such escapes, a surrogate pair, and both
+/// are taken; half of a pair alone is no character and reads as U+FFFD.
+fn unicode_escape(chars: &mut std::str::Chars) -> Option<char> {
+    fn unit(chars: &mut std::str::Chars) -> Option<u32> {
+        let rest = chars.as_str();
+        let digits = rest.get(..4).filter(|digits| digits.bytes().all(|digit| digit.is_ascii_hexdigit()))?;
+        *chars = rest[4..].chars();
+        u32::from_str_radix(digits, 16).ok()
+    }
+    let first = unit(chars)?;
+    if (0xD800..0xDC00).contains(&first) {
+        let mut after = chars.clone();
+        if after.next() == Some('\\')
+            && after.next() == Some('u')
+            && let Some(second) = unit(&mut after).filter(|second| (0xDC00..0xE000).contains(second))
+        {
+            *chars = after;
+            return char::from_u32(0x10000 + ((first - 0xD800) << 10) + (second - 0xDC00));
+        }
+    }
+    Some(char::from_u32(first).unwrap_or(char::REPLACEMENT_CHARACTER))
+}
+
+/// A key's string value, or "" when it has none. The escapes are JSON's:
+/// until 2026-12-15 the reader knew `\n`, `\t` and `\r` and took the
+/// character after any other backslash, so a č written as its `\u` escape,
+/// as programs that write JSON in ASCII alone write every letter outside it,
+/// was listed as "u010d" and saved that way (I-71).
 fn string_value(json: &str, key: &str) -> String {
     let Some(text) = value_of(json, key).and_then(|value| value.strip_prefix('"')) else { return String::new() };
     let mut out = String::new();
@@ -112,6 +148,10 @@ fn string_value(json: &str, key: &str) -> String {
                 Some('n') => out.push('\n'),
                 Some('t') => out.push('\t'),
                 Some('r') => out.push('\r'),
+                Some('b') => out.push('\u{8}'),
+                Some('f') => out.push('\u{c}'),
+                // Without its four digits the escape is read as it always was
+                Some('u') => out.push(unicode_escape(&mut chars).unwrap_or('u')),
                 Some(other) => out.push(other),
                 None => return String::new(),
             },
@@ -139,11 +179,22 @@ fn objects(json: &str) -> Vec<String> {
     engine::entry_texts(json)
 }
 
+/// The first of `keys` that holds a text in an entry, as the engine takes it
+/// (`text()` of `laprdus::dictionary`); "" when none does.
+fn first_value(object: &str, keys: &[&str]) -> String {
+    keys.iter().map(|key| string_value(object, key)).find(|text| !text.is_empty()).unwrap_or_default()
+}
+
 /// Reads a dictionary's content. Replacement entries without a text to match
-/// are dropped. An accent entry is `{ "word": .. }` or `{ "verb": .. }` with
-/// an optional "language" and "comment"; a hand-written one with both keys,
-/// which the engine rejects, is listed as a word and a verb, so that saving
-/// keeps both halves (as two entries the engine accepts).
+/// are dropped; the text to match and its replacement are read under the
+/// names the engine reads them under (`Kind::entry_keys()`: until 2026-12-15
+/// under `grapheme` and `phoneme` alone, so a spelling dictionary written
+/// with `character` and `pronunciation`, which the engine applied, was
+/// listed empty and saved empty, I-70). An accent entry is `{ "word": .. }`
+/// or `{ "verb": .. }` with an optional "language" and "comment"; a
+/// hand-written one with both keys, which the engine rejects, is listed as a
+/// word and a verb, so that saving keeps both halves (as two entries the
+/// engine accepts).
 pub fn parse(kind: Kind, json: &str) -> Vec<Entry> {
     let mut entries = Vec::new();
     for object in objects(json) {
@@ -159,11 +210,12 @@ pub fn parse(kind: Kind, json: &str) -> Vec<Entry> {
                 }
             }
         } else {
-            let grapheme = string_value(object, "grapheme");
+            let (matched, replacements) = kind.engine().entry_keys();
+            let grapheme = first_value(object, matched);
             if !grapheme.is_empty() {
                 entries.push(Entry {
                     grapheme,
-                    phoneme: string_value(object, "phoneme"),
+                    phoneme: first_value(object, replacements),
                     comment,
                     case_sensitive: bool_value(object, "caseSensitive", false),
                     whole_word: bool_value(object, "wholeWord", true),
@@ -184,6 +236,8 @@ fn escape(text: &str) -> String {
             '\n' => out += "\\n",
             '\r' => out += "\\r",
             '\t' => out += "\\t",
+            // JSON has no other control character as itself
+            other if other < ' ' => out += &format!("\\u{:04x}", other as u32),
             other => out.push(other),
         }
     }
@@ -335,6 +389,95 @@ mod tests {
             (entries[0].grapheme.as_str(), entries[0].verb, entries[0].comment.as_str()),
             ("ur'e:d=i<p", true, "a } in the note")
         );
+    }
+
+    /// A spelling or an emoji dictionary written with the kind's own keys,
+    /// as the manual shows the spelling dictionary, is listed, and saved it
+    /// is a file the engine reads with the same entries (I-70). Until
+    /// 2026-12-15 the editor listed nothing of such a file and saved it
+    /// with the entries added in the editor alone.
+    #[test]
+    fn the_keys_of_a_kind_are_those_the_engine_reads() {
+        use laprdus::dictionary::emoji::EmojiDictionary;
+        use laprdus::dictionary::spelling::SpellingDictionary;
+        fn listed(entries: &[Entry]) -> Vec<(&str, &str)> {
+            entries.iter().map(|entry| (entry.grapheme.as_str(), entry.phoneme.as_str())).collect()
+        }
+
+        let spelling = r##"{"version": "1.0", "entries": [
+            { "character": ".", "pronunciation": "točka" },
+            { "character": "@", "pronunciation": "at", "comment": "e-pošta" },
+            { "grapheme": "#", "phoneme": "ljestve" },
+            { "character": "", "grapheme": "+", "pronunciation": 5, "phoneme": "plus" },
+            { "character": "x" },
+            { "pronunciation": "nothing to match" }
+        ]}"##;
+        let entries = parse(Kind::Spelling, spelling);
+        assert_eq!(listed(&entries), [(".", "točka"), ("@", "at"), ("#", "ljestve"), ("+", "plus"), ("x", "")]);
+        assert_eq!(entries[1].comment, "e-pošta");
+        let saved = generate(Kind::Spelling, &entries);
+        assert_eq!(parse(Kind::Spelling, &saved), entries);
+        let (mut written, mut read_back) = (SpellingDictionary::default(), SpellingDictionary::default());
+        assert!(written.load(spelling) && read_back.load(&saved));
+        for (character, name) in [(".", Some("točka")), ("@", Some("at")), ("#", Some("ljestve")), ("+", Some("plus"))]
+        {
+            assert_eq!((written.find(character), read_back.find(character)), (name, name), "{character}");
+        }
+        assert_eq!((written.len(), read_back.len()), (4, 4));
+
+        let emoji = r#"{"entries": [{"emoji": "🐒", "text": "majmun"}, {"grapheme": "👍", "phoneme": "palac gore"}]}"#;
+        let entries = parse(Kind::Emoji, emoji);
+        assert_eq!(listed(&entries), [("🐒", "majmun"), ("👍", "palac gore")]);
+        let saved = generate(Kind::Emoji, &entries);
+        let (mut written, mut read_back) = (EmojiDictionary::default(), EmojiDictionary::default());
+        assert!(written.load(emoji) && read_back.load(&saved));
+        for sign in ["🐒", "👍"] {
+            assert!(written.find(sign).is_some() && written.find(sign) == read_back.find(sign), "{sign}");
+        }
+
+        // A pronunciation dictionary has its two keys alone, as in the engine
+        assert_eq!(listed(&parse(Kind::Main, spelling)), [("#", "ljestve"), ("+", "plus")]);
+        assert_eq!(listed(&parse(Kind::Main, emoji)), [("👍", "palac gore")]);
+        // In a spelling dictionary an emoji's keys are none, and the other way round
+        assert_eq!(listed(&parse(Kind::Spelling, emoji)), [("👍", "palac gore")]);
+        assert_eq!(listed(&parse(Kind::Emoji, spelling)), [("#", "ljestve"), ("+", "plus")]);
+    }
+
+    /// JSON's `\u` escapes are read (I-71): programs that write JSON in
+    /// ASCII alone write every č and š that way, and an emoji as a pair of
+    /// them. Until 2026-12-15 the editor listed such a č as "u010d" and
+    /// saved it so. In the texts below an @ stands for the backslash.
+    #[test]
+    fn unicode_escapes_are_read() {
+        use laprdus::dictionary::pronunciation::PronunciationDictionary;
+        let json = r#"{"entries": [
+            {"grapheme": "@u010dok", "phoneme": "@u010Cok i @u0161ok"},
+            {"grapheme": "@ud83d@ude00", "phoneme": "smajli@u0107", "wholeWord": false, "comment": "a@/b @b@f@n"},
+            {"grapheme": "@ud83d", "phoneme": "@u12", "comment": "@ude00@u0041@ud83dx"}
+        ]}"#
+        .replace('@', "\\");
+        let entries = parse(Kind::Main, &json);
+        assert_eq!((entries[0].grapheme.as_str(), entries[0].phoneme.as_str()), ("čok", "Čok i šok"));
+        assert_eq!((entries[1].grapheme.as_str(), entries[1].phoneme.as_str()), ("😀", "smajlić"));
+        assert_eq!(entries[1].comment, "a/b \u{8}\u{c}\n");
+        // Half of a pair alone is no character; an escape without its four
+        // digits is read as before
+        assert_eq!((entries[2].grapheme.as_str(), entries[2].phoneme.as_str()), ("\u{FFFD}", "u12"));
+        assert_eq!(entries[2].comment, "\u{FFFD}A\u{FFFD}x");
+        // The engine reads the first two entries the same way
+        let mut engine = PronunciationDictionary::default();
+        assert!(engine.load(&json));
+        assert_eq!(engine.apply("čok 😀"), "Čok i šok smajlić");
+
+        // Saved, the file is JSON (no control character as itself) and reads
+        // back as the same entries
+        let saved = generate(Kind::Main, &entries);
+        assert_eq!(parse(Kind::Main, &saved), entries);
+        assert!(saved.contains(&"a/b @u0008@u000c@n".replace('@', "\\")), "{saved}");
+        assert!(!saved.contains(['\u{8}', '\u{c}']));
+        let mut engine = PronunciationDictionary::default();
+        assert!(engine.load(&saved));
+        assert_eq!(engine.apply("čok 😀"), "Čok i šok smajlić");
     }
 
     #[test]

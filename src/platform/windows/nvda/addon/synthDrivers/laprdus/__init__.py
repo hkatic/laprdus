@@ -508,8 +508,32 @@ def _number(value, default):
     return value
 
 
+def _switch(value, default):
+    """A switch of settings.json: true or false, or the default for a value
+    that is neither, as in the engine (UserSettings::parse), which takes a
+    real true or false alone. Until 2026-12-15 the value was used as Python
+    takes it, so any text that is not empty was on: "force": {"speed":
+    "false"} forced the rate, and "user_enabled": null turned the user's
+    dictionaries off (I-73). Text that says which (true, yes, on, 1; false,
+    no, off, 0) and a number, zero or not, are taken, as they always were
+    here; other text, a list, an object and null are the default."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        text = value.strip().lower()
+        if text in ("true", "1", "yes", "on"):
+            return True
+        if text in ("false", "0", "no", "off"):
+            return False
+        return default
+    if isinstance(value, (int, float)):
+        # NaN, the only number that does not equal itself, says nothing
+        return default if value != value else value != 0
+    return default
+
+
 def _flag(value):
-    """A switch as NVDA's configuration or settings.json gives it."""
+    """A switch as NVDA's configuration gives it."""
     if isinstance(value, str):
         return value.strip().lower() in ("true", "1", "yes", "on")
     return bool(value)
@@ -522,7 +546,7 @@ def _flag(value):
 # of it (_seedSettingsOnce), so nobody loses what the Laprdus Configurator set;
 # after that the Configurator's values of these apply to SAPI5 only.
 _SETTINGS_FROM_FILE = (
-    ("volumeBoost", "speech", "volume_boost", _flag),
+    ("volumeBoost", "speech", "volume_boost", lambda value: _switch(value, False)),
     ("letterSounds", "spelling", "mode", lambda mode: str(mode).strip().lower() != "names"),
     ("numbersAsDigits", "numbers", "mode", lambda mode: str(mode).strip().lower() == "digits"),
     ("pauseAfterSentence", "pauses", "sentence", _pause),
@@ -1575,7 +1599,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         the user's dictionaries included.
 
         A value of the wrong kind ("speed": "fast") reads as its default
-        and costs no other setting (_number; I-66), again as in the engine.
+        and costs no other setting (_number; I-66), again as in the engine;
+        so does a switch that is neither on nor off (_switch; I-73).
         """
         settings = self._readSettingsFile()
         if settings is None:
@@ -1594,9 +1619,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             force = part('force')
 
             # Apply force flags - when enabled, Laprdus config values override NVDA sliders
-            self._forceSpeed = force.get('speed', False)
-            self._forcePitch = force.get('pitch', False)
-            self._forceVolume = force.get('volume', False)
+            self._forceSpeed = _switch(force.get('speed'), False)
+            self._forcePitch = _switch(force.get('pitch'), False)
+            self._forceVolume = _switch(force.get('volume'), False)
             _debug_log("_loadSharedSettings: force speed=%s pitch=%s volume=%s" % (
                 self._forceSpeed, self._forcePitch, self._forceVolume))
 
@@ -1640,7 +1665,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             self._applyInflection()
 
             # Apply emoji setting
-            emoji_enabled = speech.get('emoji', False)
+            emoji_enabled = _switch(speech.get('emoji'), False)
             self._engine.set_emoji_enabled(emoji_enabled)
             _debug_log("_loadSharedSettings: emoji_enabled=%s" % emoji_enabled)
 
@@ -1656,7 +1681,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         # The user's dictionaries, in a step of their own: a value above
         # that could not be used must not cost the user their dictionaries
         try:
-            user_dicts_enabled = part('dictionaries').get('user_enabled', True)
+            user_dicts_enabled = _switch(part('dictionaries').get('user_enabled'), True)
             _debug_log("_loadSharedSettings: user_dicts_enabled=%s" % user_dicts_enabled)
 
             if user_dicts_enabled:
