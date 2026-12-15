@@ -453,6 +453,17 @@ mod tests {
             assert_eq!(texts(file, Language::EnglishGb), ["all", "other"], "{file}");
             assert_eq!(texts(file, Language::EnglishAu), ["all", "other"], "{file}");
         }
+        // An entry that is commented out is none in any accent, and a tag
+        // that is commented out is none either
+        let comments = r#"{"entries": [
+            {"emoji": "A", "text": "all"}, // {"emoji": "D", "text": "out", "languages": ["en-US"]},
+            /* {"emoji": "E", "text": "out too"}, */
+            {"emoji": "B", "text": "american", "languages": ["en-US" /* , "en-GB" */]},
+            {"emoji": "B", "text": "other", "languages": ["en-GB", "en-AU"]}
+        ]}"#;
+        assert_eq!(texts(comments, Language::EnglishUs), ["all", "american"]);
+        assert_eq!(texts(comments, Language::EnglishGb), ["all", "other"]);
+        assert_eq!(problem(comments), None);
         // The report of such a file is made from the file as the user wrote it
         assert_eq!(problem(commas), None);
         assert!(problem(broken).is_some_and(|said| said.ends_with("3 of 4 entries read")));
