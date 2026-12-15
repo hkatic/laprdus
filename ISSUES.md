@@ -11,12 +11,6 @@ Testers are named by role only.
 
 ## Open
 
-### I-72 A commented-out key inside an accent lexicon entry was read as live
-
-- **Where:** every platform (the engine)
-- **Reported:** a third code review of `beta`, 2026-12-15, of the fix of I-65
-- **Is:** the scanner passes over a comment between the entries of `accents.json`, but an entry's keys are then looked for in its text as it stands, a comment inside it included: of `{ // "word": "kontr'o:l*"` and, on the next line, `"word": "kontr'ol*" }` the engine takes the commented-out form, while the Configurator lists the other; an entry with a commented-out `"verb"` beside its `"word"` is rejected as "both word and verb".
-
 ### I-73 NVDA: a switch of the wrong kind in settings.json read as on
 
 - **Where:** Windows, the NVDA add-on
@@ -25,13 +19,22 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-72 A commented-out key inside an accent lexicon entry was read as live
+
+- **Where:** every platform (the engine)
+- **Reported:** a third code review of `beta`, 2026-12-15, of the fix of I-65
+- **Was:** the scanner passed over a comment between the entries of `accents.json`, but an entry's keys were then looked for in its text as it stood, a comment inside it included: of `{ // "word": "kontr'o:l*"` and, on the next line, `"word": "kontr'ol*" }` the engine took the commented-out form, while the Configurator listed the other; an entry with a commented-out `"verb"` beside its `"word"` was rejected as "both word and verb", and a commented-out `"language"` was the entry's language.
+- **Now:** an entry that holds a comment is read without it (`without_comments()`, which the dictionaries read their files with and the Configurator its entries): a key that is commented out is none. What is rejected is still shown as it is written, and in a text the signs of a comment are text. An entry without a comment is read as before. Checked: of an `accents.json` with two such entries the command-line program before the fix says "0 words, 0 verbs; 2 rejected (first: kabina: no stress or length mark)", naming a form that is commented out, and now "2 words, 0 verbs". Test: `the_users_lexicon_counts_what_it_takes_and_what_it_skips` (`src/common/text/frontend/tests.rs`). "Dictionary Updates" in `CLAUDE.md`; `docs/dev.md`.
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer (an `accents.json` whose entry has an old form behind `//` on a line of its own: the new form is heard)
+
 ### I-71 The Configurator's dictionary editor corrupted \uXXXX escapes
 
 - **Where:** Windows, the Configurator
 - **Reported:** a third code review of `beta`, 2026-12-15
 - **Was:** the editor's reader knew the escapes `\n`, `\t` and `\r` and took the character after any other backslash, so `\u010dok`, which the engine reads as čok, was listed as `u010dok`, and a save wrote that into the file. Programs that write JSON in ASCII alone (Python's `json.dump` by default) write every č, š and emoji that way. Version 1.0's editor did the same.
 - **Now:** the reader takes JSON's escapes: `\uXXXX`, and two of them that make a surrogate pair as the one character they stand for (an emoji), `\b` and `\f`. Half of a pair alone is no character and is listed as U+FFFD; a `\u` without its four digits is read as it always was. Saving writes a control character other than a line break or a tab as its `\u00XX`, so what was read comes back as JSON. Checked: the editor before the fix lists `\u010dok` as `u010dok` and `\ud83d\ude00` as `ud83dude00`; it now lists čok and 😀, and the engine reads the saved file as it read the first. Test: `unicode_escapes_are_read` (the Configurator's `dictionary.rs`, which runs on Windows; here through a crate that includes the file: 8 pass). `.claude/rules/windows.md`, "Laprdus Configurator languages"; both changelogs.
-- **Fixed in:** the commit of this entry
+- **Fixed in:** 37ca7c9
 - **To confirm:** the maintainer, on Windows (a `user.json` whose entry is written with `\u010d` for č: the Configurator's editor shows č)
 
 ### I-70 The Configurator's dictionary editor erased spelling and emoji entries written with their documented keys

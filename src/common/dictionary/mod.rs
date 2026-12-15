@@ -219,7 +219,7 @@ pub(crate) fn parse(json: &str) -> (Vec<Value>, Option<String>) {
 /// stay, so that what a parser then says about the text names the line and
 /// the column of the file. A string ends with its line at the latest, as
 /// `json_entries()` reads it.
-fn without_comments(json: &str) -> String {
+pub(crate) fn without_comments(json: &str) -> String {
     #[derive(PartialEq)]
     enum In {
         Text,

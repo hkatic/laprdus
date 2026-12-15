@@ -445,7 +445,11 @@ entry begins the next one, and a stray `}` is passed over. An entry without
 its closing brace is returned as not closed: the dictionaries count it as
 not read, the accent lexicon rejects it ("no closing brace"). Its text is
 searched for another `{`, which finds the entries that a missing quote hid
-on the same line. Comments outside strings are passed over. The Laprdus
+on the same line. Comments outside strings are passed over, and the accent
+lexicon reads an entry's keys in its text without the comments inside it
+(`without_comments()`; I-72: until then a `"word"` that was commented out
+was the one taken, and a commented-out `"verb"` beside a `"word"` had the
+entry rejected for holding both). The Laprdus
 Configurator's dictionary editor reads a file key by key and takes its
 entries from `dictionary::entry_texts()`, the scanner's entries without
 their comments, so it lists what the engine reads; saving writes the file
