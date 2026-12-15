@@ -835,7 +835,33 @@ fn lexicon_reading(
     {
         return Some((word.len(), [&ones[..], &['i', 'n'], &tens_pron[..]].concat()));
     }
+    if !letter_name {
+        return samo_compound(word, builtin);
+    }
     None
+}
+
+/// A compound of samo- that the lexicon does not know has the accent of its
+/// second part, when the lexicon knows that (samodokončánje like dokončánje;
+/// the rule of -anje put it on the o: a listener's report of 2026-12-15,
+/// ISSUES.md I-59). SSKJ² accents them so: sámoocenjevánje, sámoobtoževánje,
+/// sámopoškodovánje, sámozdrávljenje, whose first accent is the weaker one
+/// and is not spoken here, as in the lexicon's own samo- words; 398 of the
+/// 430 of those that can be compared follow the second part, and the lexicon
+/// itself is asked for the other 32 before this (samolástnost, which Sloleks
+/// lacks, is a hand entry). A second part of one syllable is left to the
+/// rules: it is more often no word of its own (samovar).
+fn samo_compound(word: &[char], lexicon: &Lexicon) -> Option<(usize, Vec<char>)> {
+    const SAMO: [char; 4] = ['s', 'a', 'm', 'o'];
+    let second = word.strip_prefix(&SAMO)?;
+    if second.iter().filter(|&&c| is_vowel_letter(c)).count() < 2 {
+        return None;
+    }
+    let (length, pron) = lexicon
+        .find_exact(second)
+        .map(|pron| (second.len(), pron))
+        .or_else(|| lexicon.find_stem(second, Some(declension_ending)))?;
+    Some((SAMO.len() + length, [&SAMO[..], &pron].concat()))
 }
 
 /// Letters to phones for one word: the marks written in the text, then the
