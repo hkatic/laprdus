@@ -11,13 +11,16 @@ Testers are named by role only.
 
 ## Open
 
+## Fixed, waiting for confirmation
+
 ### I-73 NVDA: a switch of the wrong kind in settings.json read as on
 
 - **Where:** Windows, the NVDA add-on
 - **Reported:** a third code review of `beta`, 2026-12-15, of the fix of I-66
-- **Is:** the add-on takes the force switches and the emoji switch of `settings.json` by what Python holds true, so any text is on: `"force": {"speed": "false"}` forces the Laprdus rate and NVDA's rate slider stops working, and `"emoji": "false"` turns emoji reading on. A `"user_enabled": null` turns the user's dictionaries off. The engine and the SAPI5 voices read each of those as its default.
-
-## Fixed, waiting for confirmation
+- **Was:** the add-on took the force switches, the emoji switch and the switch of the user's dictionaries of `settings.json` by what Python holds true, so any text was on: `"force": {"speed": "false"}` forced the Laprdus rate and NVDA's rate slider stopped working, and `"emoji": "false"` turned emoji reading on. A `"user_enabled": null`, an empty text or an empty list turned the user's dictionaries off. The engine and the SAPI5 voices read each of those as its default. Version 1.0's add-on did the same.
+- **Now:** `_switch()` reads them: a true or false is itself; text that says which (`true`, `yes`, `on`, `1`; `false`, `no`, `off`, `0`, in any case) and a number, zero or not, are taken, so what turned a switch on until now still does, and `"false"` turns it off; anything else (other text, a list, an object, null, NaN) is the switch's default, as in the engine: the force switches and the emoji off, the user's dictionaries on. The volume boost, taken from the file once, is read the same way. The add-on stays more lenient than the SAPI5 voices, which take a real true or false alone, as it is for numbers (I-66): the decision is recorded in `TODO.md`. Checked: the driver test with the add-on before the fix has `"false"`, `"no"`, `"off"`, `"0"` and `"fast"` on, and `""`, `[]`, `{}` and null turning the user's dictionaries off; every one of the 34 new checks passes now, with the 133 there were. Test: `test_a_switch_of_the_wrong_kind_is_not_on` (`tests/nvda/test_driver.py`). `.claude/rules/windows.md`, "The dictionaries under NVDA"; both changelogs.
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, on Windows (NVDA with `"force": {"speed": "false"}` in `settings.json`: NVDA's rate slider works)
 
 ### I-72 A commented-out key inside an accent lexicon entry was read as live
 
@@ -25,7 +28,7 @@ Testers are named by role only.
 - **Reported:** a third code review of `beta`, 2026-12-15, of the fix of I-65
 - **Was:** the scanner passed over a comment between the entries of `accents.json`, but an entry's keys were then looked for in its text as it stood, a comment inside it included: of `{ // "word": "kontr'o:l*"` and, on the next line, `"word": "kontr'ol*" }` the engine took the commented-out form, while the Configurator listed the other; an entry with a commented-out `"verb"` beside its `"word"` was rejected as "both word and verb", and a commented-out `"language"` was the entry's language.
 - **Now:** an entry that holds a comment is read without it (`without_comments()`, which the dictionaries read their files with and the Configurator its entries): a key that is commented out is none. What is rejected is still shown as it is written, and in a text the signs of a comment are text. An entry without a comment is read as before. Checked: of an `accents.json` with two such entries the command-line program before the fix says "0 words, 0 verbs; 2 rejected (first: kabina: no stress or length mark)", naming a form that is commented out, and now "2 words, 0 verbs". Test: `the_users_lexicon_counts_what_it_takes_and_what_it_skips` (`src/common/text/frontend/tests.rs`). "Dictionary Updates" in `CLAUDE.md`; `docs/dev.md`.
-- **Fixed in:** the commit of this entry
+- **Fixed in:** 9b40412
 - **To confirm:** the maintainer (an `accents.json` whose entry has an old form behind `//` on a line of its own: the new form is heard)
 
 ### I-71 The Configurator's dictionary editor corrupted \uXXXX escapes
