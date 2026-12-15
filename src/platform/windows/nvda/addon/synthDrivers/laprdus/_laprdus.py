@@ -434,8 +434,11 @@ def _configure_functions(lib):
     lib.laprdus_get_accent_lexicon_report.argtypes = [LaprdusHandle]
     lib.laprdus_get_accent_lexicon_report.restype = ctypes.c_char_p
 
-    lib.laprdus_get_user_dictionary_report.argtypes = [LaprdusHandle]
-    lib.laprdus_get_user_dictionary_report.restype = ctypes.c_char_p
+    # What the engine made of a hand-edited user dictionary (2026-12-15). A
+    # library without it (none the add-on ships) has nothing to report.
+    if hasattr(lib, "laprdus_get_user_dictionary_report"):
+        lib.laprdus_get_user_dictionary_report.argtypes = [LaprdusHandle]
+        lib.laprdus_get_user_dictionary_report.restype = ctypes.c_char_p
 
     # User dictionary utility functions
     lib.laprdus_user_dictionary_exists.argtypes = [ctypes.c_char_p]
@@ -1439,6 +1442,8 @@ class LaprdusEngine(object):
         """The user's pronunciation, spelling and emoji files of the last
         load that were not JSON, with what was wrong and how many entries
         of each were read; "" when every file was read whole."""
+        if not hasattr(self._lib, "laprdus_get_user_dictionary_report"):
+            return ""
         report = self._lib.laprdus_get_user_dictionary_report(self._handle)
         return report.decode("utf-8", errors="replace") if report else ""
 
