@@ -18,7 +18,7 @@ In order:
 
 1. [x] Croatian: the fifth list, the names and the readings by context (I-58): d5303e8
 2. [x] Slovenian: compounds of samo- (I-59): ddca916
-3. [x] App names in the four languages (I-60): this commit
+3. [x] App names in the four languages (I-60): 4e2cb90
 4. [x] Questions for the testers in their folders (`pitanja_2026-12-15.txt`)
 5. [ ] The full check, an independent review, the merges, build 64 on the devices, the push
 
