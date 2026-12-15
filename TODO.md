@@ -17,8 +17,8 @@ In order:
 1. [x] A spelling entry that reads like an announcement is spoken as text, and no longer ends the host (I-67): 58e0d35
 2. [x] A `settings.json` that is there is never written by a reading (I-68): 930a707
 3. [x] The user's dictionaries also where no `settings.json` can be written: the engine, SAPI5, the command-line program (I-69): 8e6a7c5
-4. [x] The Configurator's dictionary editor reads the keys the engine reads: `character`, `pronunciation`, `emoji`, `text` (I-70)
-5. [ ] The Configurator's dictionary editor reads `\uXXXX` (I-71)
+4. [x] The Configurator's dictionary editor reads the keys the engine reads: `character`, `pronunciation`, `emoji`, `text` (I-70): 08364c0
+5. [x] The Configurator's dictionary editor reads `\uXXXX` (I-71)
 6. [ ] A commented-out key inside an accent lexicon entry is a comment (I-72)
 7. [ ] NVDA: a switch of the wrong kind reads as its default (I-73)
 

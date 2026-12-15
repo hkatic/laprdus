@@ -106,7 +106,37 @@ fn value_of<'a>(json: &'a str, key: &str) -> Option<&'a str> {
     None
 }
 
-/// A key's string value, or "" when it has none.
+/// The character of a JSON escape `\u` whose four hexadecimal digits come
+/// next in `chars`, which is left after them; `None`, with `chars` as it
+/// was, when they do not. A character outside the Basic Multilingual Plane
+/// (an emoji) is written as two such escapes, a surrogate pair, and both
+/// are taken; half of a pair alone is no character and reads as U+FFFD.
+fn unicode_escape(chars: &mut std::str::Chars) -> Option<char> {
+    fn unit(chars: &mut std::str::Chars) -> Option<u32> {
+        let rest = chars.as_str();
+        let digits = rest.get(..4).filter(|digits| digits.bytes().all(|digit| digit.is_ascii_hexdigit()))?;
+        *chars = rest[4..].chars();
+        u32::from_str_radix(digits, 16).ok()
+    }
+    let first = unit(chars)?;
+    if (0xD800..0xDC00).contains(&first) {
+        let mut after = chars.clone();
+        if after.next() == Some('\\')
+            && after.next() == Some('u')
+            && let Some(second) = unit(&mut after).filter(|second| (0xDC00..0xE000).contains(second))
+        {
+            *chars = after;
+            return char::from_u32(0x10000 + ((first - 0xD800) << 10) + (second - 0xDC00));
+        }
+    }
+    Some(char::from_u32(first).unwrap_or(char::REPLACEMENT_CHARACTER))
+}
+
+/// A key's string value, or "" when it has none. The escapes are JSON's:
+/// until 2026-12-15 the reader knew `\n`, `\t` and `\r` and took the
+/// character after any other backslash, so a č written as its `\u` escape,
+/// as programs that write JSON in ASCII alone write every letter outside it,
+/// was listed as "u010d" and saved that way (I-71).
 fn string_value(json: &str, key: &str) -> String {
     let Some(text) = value_of(json, key).and_then(|value| value.strip_prefix('"')) else { return String::new() };
     let mut out = String::new();
@@ -118,6 +148,10 @@ fn string_value(json: &str, key: &str) -> String {
                 Some('n') => out.push('\n'),
                 Some('t') => out.push('\t'),
                 Some('r') => out.push('\r'),
+                Some('b') => out.push('\u{8}'),
+                Some('f') => out.push('\u{c}'),
+                // Without its four digits the escape is read as it always was
+                Some('u') => out.push(unicode_escape(&mut chars).unwrap_or('u')),
                 Some(other) => out.push(other),
                 None => return String::new(),
             },
@@ -202,6 +236,8 @@ fn escape(text: &str) -> String {
             '\n' => out += "\\n",
             '\r' => out += "\\r",
             '\t' => out += "\\t",
+            // JSON has no other control character as itself
+            other if other < ' ' => out += &format!("\\u{:04x}", other as u32),
             other => out.push(other),
         }
     }
@@ -405,6 +441,43 @@ mod tests {
         // In a spelling dictionary an emoji's keys are none, and the other way round
         assert_eq!(listed(&parse(Kind::Spelling, emoji)), [("👍", "palac gore")]);
         assert_eq!(listed(&parse(Kind::Emoji, spelling)), [("#", "ljestve"), ("+", "plus")]);
+    }
+
+    /// JSON's `\u` escapes are read (I-71): programs that write JSON in
+    /// ASCII alone write every č and š that way, and an emoji as a pair of
+    /// them. Until 2026-12-15 the editor listed such a č as "u010d" and
+    /// saved it so. In the texts below an @ stands for the backslash.
+    #[test]
+    fn unicode_escapes_are_read() {
+        use laprdus::dictionary::pronunciation::PronunciationDictionary;
+        let json = r#"{"entries": [
+            {"grapheme": "@u010dok", "phoneme": "@u010Cok i @u0161ok"},
+            {"grapheme": "@ud83d@ude00", "phoneme": "smajli@u0107", "wholeWord": false, "comment": "a@/b @b@f@n"},
+            {"grapheme": "@ud83d", "phoneme": "@u12", "comment": "@ude00@u0041@ud83dx"}
+        ]}"#
+        .replace('@', "\\");
+        let entries = parse(Kind::Main, &json);
+        assert_eq!((entries[0].grapheme.as_str(), entries[0].phoneme.as_str()), ("čok", "Čok i šok"));
+        assert_eq!((entries[1].grapheme.as_str(), entries[1].phoneme.as_str()), ("😀", "smajlić"));
+        assert_eq!(entries[1].comment, "a/b \u{8}\u{c}\n");
+        // Half of a pair alone is no character; an escape without its four
+        // digits is read as before
+        assert_eq!((entries[2].grapheme.as_str(), entries[2].phoneme.as_str()), ("\u{FFFD}", "u12"));
+        assert_eq!(entries[2].comment, "\u{FFFD}A\u{FFFD}x");
+        // The engine reads the first two entries the same way
+        let mut engine = PronunciationDictionary::default();
+        assert!(engine.load(&json));
+        assert_eq!(engine.apply("čok 😀"), "Čok i šok smajlić");
+
+        // Saved, the file is JSON (no control character as itself) and reads
+        // back as the same entries
+        let saved = generate(Kind::Main, &entries);
+        assert_eq!(parse(Kind::Main, &saved), entries);
+        assert!(saved.contains(&"a/b @u0008@u000c@n".replace('@', "\\")), "{saved}");
+        assert!(!saved.contains(['\u{8}', '\u{c}']));
+        let mut engine = PronunciationDictionary::default();
+        assert!(engine.load(&saved));
+        assert_eq!(engine.apply("čok 😀"), "Čok i šok smajlić");
     }
 
     #[test]

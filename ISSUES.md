@@ -11,12 +11,6 @@ Testers are named by role only.
 
 ## Open
 
-### I-71 The Configurator's dictionary editor corrupted \uXXXX escapes
-
-- **Where:** Windows, the Configurator
-- **Reported:** a third code review of `beta`, 2026-12-15
-- **Is:** the editor's reader takes the character after any backslash it does not know, so `\u010dok`, which the engine reads as čok, is listed as `u010dok`, and a save writes that into the file. Programs that write JSON in ASCII alone (Python's `json.dump` by default) write every č, š and emoji that way.
-
 ### I-72 A commented-out key inside an accent lexicon entry was read as live
 
 - **Where:** every platform (the engine)
@@ -31,13 +25,22 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-71 The Configurator's dictionary editor corrupted \uXXXX escapes
+
+- **Where:** Windows, the Configurator
+- **Reported:** a third code review of `beta`, 2026-12-15
+- **Was:** the editor's reader knew the escapes `\n`, `\t` and `\r` and took the character after any other backslash, so `\u010dok`, which the engine reads as čok, was listed as `u010dok`, and a save wrote that into the file. Programs that write JSON in ASCII alone (Python's `json.dump` by default) write every č, š and emoji that way. Version 1.0's editor did the same.
+- **Now:** the reader takes JSON's escapes: `\uXXXX`, and two of them that make a surrogate pair as the one character they stand for (an emoji), `\b` and `\f`. Half of a pair alone is no character and is listed as U+FFFD; a `\u` without its four digits is read as it always was. Saving writes a control character other than a line break or a tab as its `\u00XX`, so what was read comes back as JSON. Checked: the editor before the fix lists `\u010dok` as `u010dok` and `\ud83d\ude00` as `ud83dude00`; it now lists čok and 😀, and the engine reads the saved file as it read the first. Test: `unicode_escapes_are_read` (the Configurator's `dictionary.rs`, which runs on Windows; here through a crate that includes the file: 8 pass). `.claude/rules/windows.md`, "Laprdus Configurator languages"; both changelogs.
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, on Windows (a `user.json` whose entry is written with `\u010d` for č: the Configurator's editor shows č)
+
 ### I-70 The Configurator's dictionary editor erased spelling and emoji entries written with their documented keys
 
 - **Where:** Windows, the Configurator
 - **Reported:** a third code review of `beta`, 2026-12-15
 - **Was:** the editor read an entry's `grapheme` and `phoneme` only. The engine also reads `character` and `pronunciation` in a spelling dictionary and `emoji` and `text` in an emoji dictionary, and the manual shows the spelling dictionary with `character` and `pronunciation`. A `spelling.json` written as the manual shows applied, the editor listed nothing of it, and a save from the editor wrote the file anew with the entries added in the editor alone. Version 1.0's editor did the same.
 - **Now:** the editor reads the text to match and its replacement under the names the engine reads them under, in the engine's order, from one list: `laprdus::dictionary::Kind::entry_keys()`, which the engine's spelling and emoji dictionaries use too, so the two cannot drift apart. Saving writes `grapheme` and `phoneme` as before, which the engine reads in every kind, so a file in the manual's form comes out of the editor with the same entries under the other names. A pronunciation dictionary has its two names alone, as in the engine. Checked: of a spelling dictionary with two entries in the manual's form the editor before the fix lists none and saves an empty list; the editor now lists both, and the saved file gives the engine the same entries. The engine reads every dictionary as before (its tests, and the golden corpus at the end of the round). Test: `the_keys_of_a_kind_are_those_the_engine_reads` (the Configurator's `dictionary.rs`, which runs on Windows; here through a crate that includes the file: 7 pass). `.claude/rules/windows.md`, "Laprdus Configurator languages"; both changelogs.
-- **Fixed in:** the commit of this entry
+- **Fixed in:** 08364c0
 - **To confirm:** the maintainer, on Windows (a `spelling.json` written as the manual shows, with `character` and `pronunciation`: the Configurator's editor lists its entries, and they are still there after a save)
 
 ### I-69 Without a settings.json that can be written, the user's dictionaries were not loaded
