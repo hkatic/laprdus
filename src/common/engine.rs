@@ -1641,6 +1641,24 @@ mod tests {
         assert_eq!(engine.params().speed, 1.0);
     }
 
+    /// A spelling entry that reads like an announcement is text in Spanish
+    /// too, which names every character itself and reads a user's entry on
+    /// a way of its own through `spell_character()`: that way led to
+    /// `speak_text()` too (I-67).
+    #[test]
+    fn a_spanish_spelling_entry_that_reads_like_an_announcement_is_text() {
+        let mut engine = zvonko();
+        engine.set_language(Some(Language::Spanish));
+        engine.add_spelling_entry("A", "cap A");
+        engine.add_spelling_entry(".", ". deleted");
+        let spelled = engine.synthesize_spelled("A", true).unwrap().0;
+        assert!(!spelled.is_empty());
+        let announced = engine.synthesize("cap A").unwrap();
+        assert!(announced.len() > spelled.len() && announced.ends_with(&spelled));
+        assert!(!engine.synthesize_spelled(".", true).unwrap().0.is_empty());
+        assert!(!engine.synthesize(". deleted").unwrap().is_empty());
+    }
+
     /// A user's spelling entry that reads like the announcement of a
     /// character is spoken as its text (I-67). Until 2026-12-15 the entry
     /// "veliko A" of the letter A was taken for the announcement of a capital
