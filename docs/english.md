@@ -54,7 +54,7 @@ English with another region goes to the nearest reference accent by an explicit 
 
 **Existing installations follow the system**, as for every language Laprdus speaks: an English system, or text marked as English, is spoken in English from this version on. Nothing is migrated.
 
-**Dictionaries.** The three accents share one set of files. An entry may name its accents (`"languages": ["en-GB", "en-AU"]`), and the tag `en` means all three (`Language::tagged()`, `for_language()` in `src/common/dictionary/mod.rs`). The Croatian dictionaries for every language (`internal.json`, `spelling.json`, `emoji.json`) never reach English (`uses_shared_dictionaries()` is false): English reads its own signs and letters.
+**Dictionaries.** The three accents share one set of files. An entry may name its accents (`"languages": ["en-GB", "en-AU"]`), and the tag `en` means all three (`Language::tagged()`, `for_language()` in `src/common/dictionary/mod.rs`). A hand-edited file that is not JSON keeps the entries that can be read, and their tags count as in any other file. The Croatian dictionaries for every language (`internal.json`, `spelling.json`, `emoji.json`) never reach English (`uses_shared_dictionaries()` is false): English reads its own signs and letters.
 
 ## 2. From text to sounds
 

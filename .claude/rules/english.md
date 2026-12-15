@@ -33,7 +33,7 @@ paths:
 | SAPI5 token number (`tokens.rs`) | 7 | 8 | 9 |
 
 - **English without a region** (`Language::resolve()`, C API `laprdus_resolve_language()`): the English chosen in the settings, else the system's region if it is US, GB (or UK) or AU, else en-US (the maintainer's order of 2026-12-08). English with another region goes to the nearest reference accent by `english_of_region()`'s table, an unvalidated choice that says so. Android's `Language.fromTag()` mirrors it, and a unit test reads the Rust table.
-- **One set of dictionaries for the three accents**: an entry may name its accents (`"languages": ["en-GB", "en-AU"]`), and the tag `en` means all three (`Language::tagged()`, `for_language()` in `dictionary/mod.rs`). `uses_shared_dictionaries()` is false: the Croatian dictionaries for every language never reach English.
+- **One set of dictionaries for the three accents**: an entry may name its accents (`"languages": ["en-GB", "en-AU"]`), and the tag `en` means all three (`Language::tagged()`, `for_language()` in `dictionary/mod.rs`); the tags count in a hand-edited file that is not JSON too, of which the entries that can be read are kept (2026-12-15, with I-63; `a_hand_edited_language_file_keeps_its_tags`). `uses_shared_dictionaries()` is false: the Croatian dictionaries for every language never reach English.
 - **Existing installations follow the system**, as for every language: nothing is migrated.
 
 ## How it is connected
