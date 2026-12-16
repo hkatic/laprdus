@@ -1,5 +1,6 @@
 package com.hrvojekatic.laprdus.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,7 +56,18 @@ import com.hrvojekatic.laprdus.R
 import com.hrvojekatic.laprdus.data.DictionaryEntry
 import com.hrvojekatic.laprdus.data.DictionaryType
 import com.hrvojekatic.laprdus.tts.Language
+import com.hrvojekatic.laprdus.viewmodel.DictionaryAction
 import com.hrvojekatic.laprdus.viewmodel.DictionaryUiState
+
+/** The message that confirms an action on an entry. */
+@get:StringRes
+private val DictionaryAction.message: Int
+    get() = when (this) {
+        DictionaryAction.ADDED -> R.string.dict_notice_added
+        DictionaryAction.SAVED -> R.string.dict_notice_saved
+        DictionaryAction.DUPLICATED -> R.string.dict_notice_duplicated
+        DictionaryAction.DELETED -> R.string.dict_notice_deleted
+    }
 
 /**
  * Screen for listing and managing dictionary entries: the type and the
@@ -72,7 +84,8 @@ fun DictionaryListScreen(
     onAddEntry: () -> Unit,
     onDeleteEntry: (String) -> Unit,
     onDuplicateEntry: (DictionaryEntry) -> Unit,
-    onClearError: () -> Unit
+    onClearError: () -> Unit,
+    onNoticeShown: (Long) -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -85,6 +98,21 @@ fun DictionaryListScreen(
         uiState.error?.let { error ->
             snackbarHostState.showSnackbar(error)
             onClearError()
+        }
+    }
+
+    // An entry added, saved, duplicated or deleted is confirmed in a short
+    // message that goes by itself (Material: a snackbar, not a toast, for
+    // feedback inside the app). The snackbar is a polite live region, so
+    // TalkBack says it without moving its focus. The edit screen returns
+    // here after its actions, so their messages are shown here too. A newer
+    // notice restarts the effect and replaces the message on screen.
+    val notice = uiState.notice
+    val noticeText = notice?.let { stringResource(it.action.message) }
+    LaunchedEffect(notice) {
+        if (notice != null && noticeText != null) {
+            snackbarHostState.showSnackbar(noticeText)
+            onNoticeShown(notice.id)
         }
     }
 

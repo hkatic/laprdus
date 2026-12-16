@@ -2,6 +2,12 @@
 
 Ova datoteka navodi što se za korisnike promijenilo između objavljenih inačica Laprdusa, na svim platformama. Promjene učinjene tijekom razvoja jedne inačice (alfa, beta i RC izdanja) ne navode se zasebno: svaki unos opisuje objavljenu inačicu u cjelini.
 
+## Inačica 2.1
+
+### Android
+
+- Zasloni rječnika potvrđuju što ste učinili: nakon dodavanja, spremanja, dupliciranja ili brisanja unosa kratka poruka pri dnu zaslona to kaže i sama nestane. TalkBack je pročita, a njegov fokus ostaje gdje je bio.
+
 ## Inačica 2.0
 
 ### Sve platforme

@@ -6,6 +6,15 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Android: a message after an action on a dictionary entry (2026-12-16)
+
+The maintainer's request of 2026-12-16, after trying the dictionary screens with TalkBack: a short message that an entry was saved, changed, deleted or whatever was done, by Android's guidelines. It is new, not a fix, so it goes on `dev` and not on `beta`, then into `lang-pl` (with the Polish texts), `lang-en`, `lang-es-419` and `lang-wip`.
+
+Decisions: a Material snackbar on the list screen, not a toast (Android's guidance for feedback inside the app); four texts, "Entry added", "Entry saved", "Entry duplicated", "Entry deleted", without the entry's word, so that no language has to decline it; the deletion keeps its confirmation dialog and gets no Undo.
+
+1. [x] The view model's notice, the snackbar, the texts in en, hr, sr and sl, the changelogs, `.claude/rules/android.md`
+2. [ ] The unit tests, lint, `DictionaryListScreenTest` on the S22, and what TalkBack says
+
 ## Android: a dictionary written while the speech service was stopped (2026-12-16)
 
 I-23, found by the instrumented tests of 2026-12-02 on `lang-pl` and kept open for `beta`. It goes on `beta`, then into `dev`, `lang-pl`, `lang-en`, `lang-es-419` and `lang-wip`.

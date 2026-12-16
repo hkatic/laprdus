@@ -2,6 +2,12 @@
 
 This file lists what changed for users between released versions of Laprdus, on every platform. Changes made during the development of a version (alpha, beta and release candidate builds) are not listed separately: each entry describes the released version as a whole.
 
+## Version 2.1
+
+### Android
+
+- The dictionary screens confirm what you did: after an entry is added, saved, duplicated or deleted, a short message at the bottom of the screen says so and goes away by itself. TalkBack reads it out, and its focus stays where it was.
+
 ## Version 2.0
 
 ### All platforms
