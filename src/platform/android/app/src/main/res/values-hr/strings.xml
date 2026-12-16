@@ -202,6 +202,11 @@
     <string name="dict_action_edit">Uredi</string>
     <string name="dict_action_duplicate">Dupliciraj</string>
     <string name="dict_action_delete">Izbriši</string>
+    <!-- Shown for a moment (a snackbar) after the action succeeded; TalkBack announces it -->
+    <string name="dict_notice_added">Unos je dodan</string>
+    <string name="dict_notice_saved">Unos je spremljen</string>
+    <string name="dict_notice_duplicated">Unos je dupliciran</string>
+    <string name="dict_notice_deleted">Unos je izbrisan</string>
     <string name="dict_error_empty_fields">Ovo polje je obavezno</string>
     <!-- Accent dictionary (accents.json) -->
     <string name="dict_type_accents">Naglasni rječnik</string>

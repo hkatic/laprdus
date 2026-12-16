@@ -165,6 +165,11 @@
     <string name="dict_action_edit">Edytuj</string>
     <string name="dict_action_duplicate">Duplikuj</string>
     <string name="dict_action_delete">Usuń</string>
+    <!-- Shown for a moment (a snackbar) after the action succeeded; TalkBack announces it -->
+    <string name="dict_notice_added">Dodano wpis</string>
+    <string name="dict_notice_saved">Zapisano wpis</string>
+    <string name="dict_notice_duplicated">Zduplikowano wpis</string>
+    <string name="dict_notice_deleted">Usunięto wpis</string>
     <string name="dict_error_empty_fields">To pole jest wymagane</string>
     <string name="dict_type_accents">Słownik akcentów</string>
     <string name="dict_accent_entry">Wpis (słowo, temat, lista form lub czasownik z akcentem)</string>
