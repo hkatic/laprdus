@@ -470,4 +470,36 @@ class DictionaryViewModelTest {
         viewModel.noticeShown(second.id)
         assertNull(viewModel.uiState.value.notice)
     }
+
+    @Test
+    fun `opening an entry ends the notice of the last action`() = runTest {
+        val entry = DictionaryEntry(id = "a", grapheme = "test", phoneme = "tst")
+        viewModel = viewModelWith(entry)
+        advanceUntilIdle()
+
+        // The list screen is replaced while its message is on screen and
+        // cannot report it shown: back on the list it must not come again
+        viewModel.deleteEntry("b")
+        advanceUntilIdle()
+        viewModel.setEditingEntry(entry)
+        assertNull(viewModel.uiState.value.notice)
+
+        viewModel.deleteEntry("c")
+        advanceUntilIdle()
+        viewModel.setEditingEntry(null)
+        assertNull(viewModel.uiState.value.notice)
+    }
+
+    @Test
+    fun `an action on the entry opened is confirmed`() = runTest {
+        val entry = DictionaryEntry(id = "a", grapheme = "test", phoneme = "tst")
+        viewModel = viewModelWith(entry)
+        advanceUntilIdle()
+
+        viewModel.setEditingEntry(entry)
+        viewModel.saveEntry(entry.copy(phoneme = "test"))
+        advanceUntilIdle()
+
+        assertEquals(DictionaryAction.SAVED, viewModel.uiState.value.notice?.action)
+    }
 }
