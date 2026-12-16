@@ -57,7 +57,8 @@ class DictionaryActivity : ComponentActivity() {
                             onDuplicateEntry = { entry ->
                                 viewModel.duplicateEntry(entry)
                             },
-                            onClearError = viewModel::clearError
+                            onClearError = viewModel::clearError,
+                            onNoticeShown = viewModel::noticeShown
                         )
                     }
                     composable("edit") {
