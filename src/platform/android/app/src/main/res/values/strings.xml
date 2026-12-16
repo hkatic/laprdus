@@ -202,6 +202,11 @@
     <string name="dict_action_edit">Edit</string>
     <string name="dict_action_duplicate">Duplicate</string>
     <string name="dict_action_delete">Delete</string>
+    <!-- Shown for a moment (a snackbar) after the action succeeded; TalkBack announces it -->
+    <string name="dict_notice_added">Entry added</string>
+    <string name="dict_notice_saved">Entry saved</string>
+    <string name="dict_notice_duplicated">Entry duplicated</string>
+    <string name="dict_notice_deleted">Entry deleted</string>
     <string name="dict_error_empty_fields">This field is required</string>
     <!-- Accent dictionary (accents.json): word stress, length and tone -->
     <string name="dict_type_accents">Accent Dictionary</string>

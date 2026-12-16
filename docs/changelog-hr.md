@@ -131,6 +131,7 @@ Ova datoteka navodi što se za korisnike promijenilo između objavljenih inačic
 - Ispravljeno: aplikacija i govorna jedinica dijelile su jedan mehanizam, pa je gumb „Laprdaj!” govorio brzinom, visinom i glasnoćom posljednjeg TalkBackova zahtjeva, a odabir glasa u aplikaciji ostavljao je TalkBack bez vaših unosa iz rječnika dok se glas ponovno ne učita. Sada svaka ima svoj: gumb „Laprdaj!” govori vašim postavkama i s vašim rječnicima, a TalkBack prelazi na glas koji odaberete, s rječnicima na mjestu.
 - Unos u rječniku koji dodate, promijenite ili obrišete u aplikaciji, kao i uključivanje ili isključivanje korisničkih rječnika, u TalkBacku sada vrijedi odmah. Prije je čekalo da se glas ponovno učita.
 - Ispravljeno: znak obrisan u TalkBacku čitao se kao dio rečenice („Tekst w je izbrisan” izgovaralo je *duplo ve* brzinom govora, a obrisano *a* zvučalo je kao riječ *a*). Obrisani znak sada se izgovara kao pri slovkanju ili tipkanju, glasom ili imenom slova kako je postavljeno, brzinom slovkanja, na hrvatskom, srpskom, bosanskom i slovenskom.
+- Zasloni rječnika potvrđuju što ste učinili: nakon dodavanja, spremanja, dupliciranja ili brisanja unosa kratka poruka pri dnu zaslona to kaže i sama nestane. TalkBack je pročita.
 
 ### iPhone, iPad i Mac
 

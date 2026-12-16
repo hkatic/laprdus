@@ -361,4 +361,113 @@ class DictionaryViewModelTest {
 
         assertEquals("Delete failed", viewModel.uiState.value.error)
     }
+
+    // ==========================================================================
+    // Notices: an action that succeeded is confirmed to the user
+    // ==========================================================================
+
+    private fun viewModelWith(vararg entries: DictionaryEntry): DictionaryViewModel {
+        coEvery { mockRepository.loadDictionary(any()) } returns Result.success(entries.toList())
+        coEvery { mockRepository.saveEntry(any()) } returns Result.success(Unit)
+        coEvery { mockRepository.deleteEntry(any()) } returns Result.success(Unit)
+        return DictionaryViewModel(mockContext, mockRepository)
+    }
+
+    @Test
+    fun `no notice before any action`() = runTest {
+        viewModel = viewModelWith()
+        advanceUntilIdle()
+
+        assertNull(viewModel.uiState.value.notice)
+    }
+
+    @Test
+    fun `saving a new entry is confirmed as added`() = runTest {
+        viewModel = viewModelWith()
+        advanceUntilIdle()
+
+        viewModel.saveEntry(DictionaryEntry(id = "new-1", grapheme = "new", phoneme = "nju"))
+        advanceUntilIdle()
+
+        assertEquals(DictionaryAction.ADDED, viewModel.uiState.value.notice?.action)
+    }
+
+    @Test
+    fun `saving an entry the dictionary has is confirmed as saved`() = runTest {
+        val existing = DictionaryEntry(id = "exist-1", grapheme = "old", phoneme = "old")
+        viewModel = viewModelWith(existing)
+        advanceUntilIdle()
+
+        viewModel.saveEntry(existing.copy(phoneme = "new"))
+        advanceUntilIdle()
+
+        assertEquals(DictionaryAction.SAVED, viewModel.uiState.value.notice?.action)
+    }
+
+    @Test
+    fun `duplicating and deleting are confirmed as such`() = runTest {
+        val entry = DictionaryEntry(id = "e-1", grapheme = "word", phoneme = "vord")
+        viewModel = viewModelWith(entry)
+        advanceUntilIdle()
+
+        viewModel.duplicateEntry(entry)
+        advanceUntilIdle()
+        assertEquals(DictionaryAction.DUPLICATED, viewModel.uiState.value.notice?.action)
+
+        viewModel.deleteEntry("e-1")
+        advanceUntilIdle()
+        assertEquals(DictionaryAction.DELETED, viewModel.uiState.value.notice?.action)
+    }
+
+    @Test
+    fun `a failed action is not confirmed`() = runTest {
+        coEvery { mockRepository.loadDictionary(any()) } returns Result.success(emptyList())
+        coEvery { mockRepository.saveEntry(any()) } returns Result.failure(Exception("Save failed"))
+        coEvery { mockRepository.deleteEntry(any()) } returns Result.failure(Exception("Delete failed"))
+        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        advanceUntilIdle()
+
+        viewModel.saveEntry(DictionaryEntry(id = "err-1", grapheme = "error", phoneme = "err"))
+        viewModel.deleteEntry("err-1")
+        advanceUntilIdle()
+
+        assertNull(viewModel.uiState.value.notice)
+    }
+
+    @Test
+    fun `two actions of the same kind are two notices`() = runTest {
+        viewModel = viewModelWith()
+        advanceUntilIdle()
+
+        viewModel.deleteEntry("a")
+        advanceUntilIdle()
+        val first = viewModel.uiState.value.notice
+        viewModel.deleteEntry("b")
+        advanceUntilIdle()
+        val second = viewModel.uiState.value.notice
+
+        assertEquals(DictionaryAction.DELETED, first?.action)
+        assertEquals(DictionaryAction.DELETED, second?.action)
+        assertTrue("each notice has an id of its own", first?.id != second?.id)
+    }
+
+    @Test
+    fun `a shown notice is cleared and a newer one is kept`() = runTest {
+        viewModel = viewModelWith()
+        advanceUntilIdle()
+
+        viewModel.deleteEntry("a")
+        advanceUntilIdle()
+        val first = viewModel.uiState.value.notice!!
+        viewModel.deleteEntry("b")
+        advanceUntilIdle()
+        val second = viewModel.uiState.value.notice!!
+
+        // The screen reports the first one late: the second is still to be shown
+        viewModel.noticeShown(first.id)
+        assertEquals(second, viewModel.uiState.value.notice)
+
+        viewModel.noticeShown(second.id)
+        assertNull(viewModel.uiState.value.notice)
+    }
 }
