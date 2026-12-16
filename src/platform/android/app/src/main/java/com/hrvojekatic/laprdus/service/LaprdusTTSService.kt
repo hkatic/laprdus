@@ -33,7 +33,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -200,11 +199,14 @@ class LaprdusTTSService : TextToSpeechService() {
                 }
         }
 
-        // A dictionary edited in the app is heard on the next utterance.
+        // A dictionary edited in the app is heard on the next utterance. The
+        // first count is not dropped: the engine outlives the service, and a
+        // file written while no service ran is read here (I-23).
         settingsScope.launch {
-            DictionaryRepository.changes.drop(1).collect {
-                logDebug { "User dictionaries changed; reloading them" }
-                tts?.reloadDictionaries(assets)
+            DictionaryRepository.changes.collect {
+                if (tts?.reloadDictionariesIfStale(assets) == true) {
+                    logDebug { "User dictionaries changed; reloaded them" }
+                }
             }
         }
 
@@ -602,11 +604,18 @@ class LaprdusTTSService : TextToSpeechService() {
 
     /**
      * Loads the configured voice (and its dictionaries) unless the engine
-     * already has it.
+     * already has it. An engine that has it, from a service that ran
+     * before in this process, reads the dictionaries again if a file was
+     * written or the switch changed since it read them (I-23).
      */
     private fun ensureConfiguredVoiceLoaded(): Boolean {
         val engine = tts ?: return false
-        if (engine.isInitialized() && engine.currentVoiceId == currentVoiceId) return true
+        if (engine.isInitialized() && engine.currentVoiceId == currentVoiceId) {
+            if (engine.reloadDictionariesIfStale(assets)) {
+                logDebug { "User dictionaries written since the engine read them; reloaded them" }
+            }
+            return true
+        }
         return setVoiceAndLoadUserDictionaries(currentVoiceId)
     }
 

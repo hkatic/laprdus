@@ -6,6 +6,13 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Android: a dictionary written while the speech service was stopped (2026-12-16)
+
+I-23, found by the instrumented tests of 2026-12-02 on `lang-pl` and kept open for `beta`. It goes on `beta`, then into `dev`, `lang-pl`, `lang-en`, `lang-es-419` and `lang-wip`.
+
+1. [x] The engine keeps what it read its dictionaries from and reads them again when a file was written or the switch changed since; the service checks when it starts again (I-23)
+2. [ ] The unit tests, lint and both APKs; on the S22 the speech classes by `am instrument`, `aSlovenianUserEntryAppliesInSlovenianOnly` after the Slovenian and Polish ones (the maintainer)
+
 ## A fourth code review of `beta` (2026-12-16)
 
 Two findings of a review of `beta`, each checked against the code: I-74 and I-75. As in the three rounds below, nothing that works today changes: every rendering of the golden corpus is the same before and after.
