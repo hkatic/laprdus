@@ -6,6 +6,17 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## A fourth code review of `beta` (2026-12-16)
+
+Two findings of a review of `beta`, each checked against the code: I-74 and I-75. As in the three rounds below, nothing that works today changes: every rendering of the golden corpus is the same before and after.
+
+Decision (2026-12-16): `Engine::set_params()` goes on leaving the pauses after clauses to their setters (I-74). The other way to make the getters and the speech agree, `set_params()` setting those pauses too, would put a C host's pauses back to the defaults at every `laprdus_set_voice_params()`.
+
+In order:
+
+1. [x] The pause getters answer the pauses that are spoken, also after the parameters were set in one call (I-74)
+2. [ ] NVDA: no Laprdus menu on the sign-in screen and other secure screens (I-75)
+
 ## A third code review of `beta` (2026-12-15)
 
 Seven findings of a review of the whole of `beta`, each checked against the code: I-67 to I-73. The maintainer's word: fix all, and make sure nothing breaks. As in the two rounds below, every fix only adds tolerance: a file that is read right today is read the same way, and the audio of the golden corpus is the same before and after.
@@ -20,7 +31,7 @@ In order:
 4. [x] The Configurator's dictionary editor reads the keys the engine reads: `character`, `pronunciation`, `emoji`, `text` (I-70): 08364c0
 5. [x] The Configurator's dictionary editor reads `\uXXXX` (I-71): 37ca7c9
 6. [x] A commented-out key inside an accent lexicon entry is a comment (I-72): 9b40412
-7. [x] NVDA: a switch of the wrong kind reads as its default (I-73)
+7. [x] NVDA: a switch of the wrong kind reads as its default (I-73): a19929e
 
 To check by hand on Windows (the maintainer):
 - The Configurator's dictionary editor with a `spelling.json` written as the manual shows (`character`, `pronunciation`): the entries are listed, and still there after a save.
