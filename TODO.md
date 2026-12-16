@@ -10,8 +10,8 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 
 I-23, found by the instrumented tests of 2026-12-02 on `lang-pl` and kept open for `beta`. It goes on `beta`, then into `dev`, `lang-pl`, `lang-en`, `lang-es-419` and `lang-wip`.
 
-1. [x] The engine keeps what it read its dictionaries from and reads them again when a file was written or the switch changed since; the service checks when it starts again (I-23)
-2. [ ] The unit tests, lint and both APKs; on the S22 the speech classes by `am instrument`, `aSlovenianUserEntryAppliesInSlovenianOnly` after the Slovenian and Polish ones (the maintainer)
+1. [x] The engine keeps what it read its dictionaries from and reads them again when a file was written or the switch changed since; the service checks when it starts again (I-23): 310c9b9
+2. [x] The unit tests, lint and both APKs; on the S22 the speech classes by `am instrument`, `aSlovenianUserEntryAppliesInSlovenianOnly` after the Slovenian and Polish ones: 2026-12-16, from `lang-wip` (670bebd) on the Linux laptop. Unit tests 356 of 356, lint without errors; on the S22 the Slovenian, Polish and end-to-end classes in that order 12 of 12, the six other non-UI classes 59 of 59. The two UI classes were not run. The app on the S22 was uninstalled and installed anew for it (the laptop's debug key is not the Mac's), so it is signed with the laptop's key now
 
 ## A fourth code review of `beta` (2026-12-16)
 
@@ -341,7 +341,7 @@ In order:
 
 Questions:
 - For the Polish tester: see "Questions waiting for an answer".
-- I-23 (Android, found by this round's tests): fixed on `beta` (310c9b9), waiting for the S22.
+- I-23 (Android, found by this round's tests): fixed on `beta` (310c9b9); its tests passed on the S22 on 2026-12-16.
 
 ## Slovenian: ć and đ when spelled, Hrvoje and Katić (2026-12-02)
 
