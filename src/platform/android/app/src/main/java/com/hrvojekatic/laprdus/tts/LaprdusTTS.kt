@@ -2,6 +2,7 @@ package com.hrvojekatic.laprdus.tts
 
 import android.content.res.AssetManager
 import android.util.Log
+import com.hrvojekatic.laprdus.data.DictionaryRepository
 import com.hrvojekatic.laprdus.data.SettingsRepository
 import java.io.File
 
@@ -195,6 +196,27 @@ class LaprdusTTS private constructor() {
     /** Whether the user's own dictionaries are used (the settings switch). */
     @Volatile
     var userDictionariesEnabled: Boolean = true
+
+    /**
+     * What this engine last read its dictionaries from, or null before it
+     * first read them. The engines outlive the service and the screens that
+     * use them, so a client that starts again in the same process may find
+     * dictionaries older than the files (I-23): [dictionariesStale] tells.
+     */
+    @Volatile
+    private var dictionariesRead: DictionarySource? = null
+
+    private fun currentDictionarySource() =
+        DictionarySource(DictionaryRepository.changes.value, userDictionaryDir, userDictionariesEnabled)
+
+    /**
+     * Whether the dictionaries the engine has are older than what it would
+     * read now: a user dictionary was written, or the folder or the switch
+     * changed, since it read them. False before any voice is loaded: the
+     * first [setVoice] reads them.
+     */
+    val dictionariesStale: Boolean
+        get() = DictionarySource.isStale(dictionariesRead, isInitialized(), currentDictionarySource())
 
     /**
      * The canonical id of the voice this engine has loaded (an old id given
@@ -509,6 +531,22 @@ class LaprdusTTS private constructor() {
     }
 
     /**
+     * [reloadDictionaries] if the dictionaries are stale ([dictionariesStale]):
+     * what a client calls when it starts, and when a dictionary is written.
+     *
+     * @return true when the dictionaries were read again
+     */
+    fun reloadDictionariesIfStale(assetManager: AssetManager): Boolean {
+        if (!dictionariesStale) return false
+        return exclusive {
+            // Checked again under the lock: another thread may have read them
+            if (!dictionariesStale) return@exclusive false
+            loadAllDictionaries(assetManager)
+            true
+        }
+    }
+
+    /**
      * The bundled dictionaries from the assets, then the user's from
      * [userDictionaryDir] (none when [userDictionariesEnabled] is off), each
      * replacing what the engine had of them. The engine reads every kind
@@ -518,6 +556,9 @@ class LaprdusTTS private constructor() {
      * entries before the bundled ones.
      */
     private fun loadAllDictionaries(assetManager: AssetManager) {
+        // Taken before reading: a file written while they are read moves
+        // the count past this, and the next check reads them again.
+        dictionariesRead = currentDictionarySource()
         if (nativeLoadBundledDictionaries(handle, assetManager)) {
             Log.i(TAG, "Bundled dictionaries loaded")
         } else {

@@ -18,14 +18,16 @@ Testers are named by role only.
 - **Was:** `3 godz.` is read *trzy godzina*, `po 3 godz.` *po trzy godzina*, `5 godz. pracy` *pięć godzina pracy*, `ok. 3 godz.` *około trzy godzina*; the full word agrees (`ok. 3 godzin` *około trzech godzin*, `3 godziny`), and so do `min.` and `km` (`5 min.` *pięć minut*, `ok. 3 km` *około trzech kilometrów*). `o godz. 14:30` is right (*o godzinie czternastej trzydzieści*).
 - **Wanted:** `godz.` after a number in the number's case and agreement, as the units are (the forms from SGJP, the abbreviation from the RJP's *Zasady pisowni*, 6.1-6.3). Not fixed: a separate change from I-33.
 
+## Fixed, waiting for confirmation
+
 ### I-23 Android: a dictionary written while the speech service was not running was not heard
 
 - **Where:** Android, the speech service
-- **Reported:** found on 2026-12-02 by the instrumented tests on the S22, run in another order: `aSlovenianUserEntryAppliesInSlovenianOnly` fails after `SlovenianSpeechInstrumentedTest` or `PolishSpeechInstrumentedTest`, and passes alone or first
-- **Was:** the service reloads the user dictionaries when `DictionaryRepository.changes` moves, but drops the count it finds when it starts (`drop(1)`), and a service started again in the same process finds its engine's voice loaded and does not read the dictionaries (`ensureConfiguredVoiceLoaded()`). So an entry written while no client was bound (TalkBack on another engine, the app open) was not heard until the next write.
-- **Wanted:** a new service reads the dictionaries written since its engine last read them. The fix goes on `beta` (it is a 2.0 bug), then into `dev` and `lang-pl`.
-
-## Fixed, waiting for confirmation
+- **Reported:** found on 2026-12-02 by the instrumented tests on the S22, run in another order (on `lang-pl`): `aSlovenianUserEntryAppliesInSlovenianOnly` fails after `SlovenianSpeechInstrumentedTest` or `PolishSpeechInstrumentedTest`, and passes alone or first
+- **Was:** the service reloaded the user dictionaries when `DictionaryRepository.changes` moved, but dropped the count it found when it started (`drop(1)`), and a service started again in the same process found its engine's voice loaded and did not read the dictionaries (`ensureConfiguredVoiceLoaded()`). The engine (`LaprdusTTS.service`) outlives the service. So an entry written while no client was bound (TalkBack on another engine, the app open) was not heard until the next write. The same held for the user dictionaries switch turned while the service was stopped.
+- **Now:** each engine keeps what it last read its dictionaries from: the count of writes, the folder and the switch (`DictionarySource`, taken before reading, so a file written during the read is read again). `LaprdusTTS.reloadDictionariesIfStale()` reads them again when any of the three differs. The service calls it from `ensureConfiguredVoiceLoaded()` (so before the first utterance of a service started again, synchronously) and on every count of `changes`, the first included; the app's preview (`TTSViewModel`) on every count too. An engine without a voice reads nothing: its first `setVoice()` reads them. Checked: not built or run here (no Android SDK in this environment). Tests: `DictionarySourceTest` (unit), `LaprdusTTSEngineEndToEndTest.anEntryWrittenWhileTheServiceIsStoppedIsHeard` (instrumented: a client, then none for two seconds, the entry written, a new client hears it without another write). `.claude/rules/android.md`, "The app and the TTS service".
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, on the S22: the unit tests and lint, then by `am instrument` `aSlovenianUserEntryAppliesInSlovenianOnly` after `SlovenianSpeechInstrumentedTest` and `PolishSpeechInstrumentedTest` (on `lang-pl` or `lang-wip` after the merge), and the new test
 
 ### I-75 NVDA: the Laprdus menu was also on the sign-in screen and other secure screens
 
