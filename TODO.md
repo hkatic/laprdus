@@ -14,7 +14,8 @@ Decisions: a Material snackbar on the list screen, not a toast (Android's guidan
 
 1. [x] The view model's notice, the snackbar, the texts in en, hr, sr and sl, the changelogs, `.claude/rules/android.md`
 2. [x] On the S22 (2026-12-16, `lang-wip` with this change): the unit tests (363), lint, `DictionaryListScreenTest` (6), `SettingsScreenAccessibilityTest` (29) and `LaprdusTTSEngineEndToEndTest` (7) pass. TalkBack said "Entry duplicated" and "Entry deleted" but lost "Entry added" and "Entry saved" when its focus moved to the list: the message now waits for the screen to settle (`SETTLE_MS`), and all four are spoken
-3. [ ] The maintainer's check by ear
+3. [x] A message is not shown again after another entry was opened. The list screen leaves the composition while its message is on screen and cannot report it shown, so it came again on the way back (read from the code, not heard): opening an entry, or the screen of a new one, now ends the notice (`DictionaryViewModel.setEditingEntry()`). The unit tests (354 on `beta`) pass; not tried on the phone
+4. [ ] The maintainer's check by ear
 
 ## Android: a dictionary written while the speech service was stopped (2026-12-16)
 

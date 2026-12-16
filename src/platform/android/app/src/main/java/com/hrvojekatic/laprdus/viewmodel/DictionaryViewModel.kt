@@ -190,11 +190,13 @@ class DictionaryViewModel @Inject constructor(
     }
 
     /**
-     * Set the entry being edited.
+     * Set the entry being edited. The user has gone on to another entry, so
+     * the notice of the last action is over: the list screen, which the edit
+     * screen replaces, could not report it shown and would show it again.
      * @param entry The entry to edit, or null for a new entry
      */
     fun setEditingEntry(entry: DictionaryEntry?) {
-        _uiState.update { it.copy(editingEntry = entry) }
+        _uiState.update { it.copy(editingEntry = entry, notice = null) }
     }
 
     /**
