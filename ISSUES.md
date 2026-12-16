@@ -13,6 +13,15 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-23 Android: a dictionary written while the speech service was not running was not heard
+
+- **Where:** Android, the speech service
+- **Reported:** found on 2026-12-02 by the instrumented tests on the S22, run in another order (on `lang-pl`): `aSlovenianUserEntryAppliesInSlovenianOnly` fails after `SlovenianSpeechInstrumentedTest` or `PolishSpeechInstrumentedTest`, and passes alone or first
+- **Was:** the service reloaded the user dictionaries when `DictionaryRepository.changes` moved, but dropped the count it found when it started (`drop(1)`), and a service started again in the same process found its engine's voice loaded and did not read the dictionaries (`ensureConfiguredVoiceLoaded()`). The engine (`LaprdusTTS.service`) outlives the service. So an entry written while no client was bound (TalkBack on another engine, the app open) was not heard until the next write. The same held for the user dictionaries switch turned while the service was stopped.
+- **Now:** each engine keeps what it last read its dictionaries from: the count of writes, the folder and the switch (`DictionarySource`, taken before reading, so a file written during the read is read again). `LaprdusTTS.reloadDictionariesIfStale()` reads them again when any of the three differs. The service calls it from `ensureConfiguredVoiceLoaded()` (so before the first utterance of a service started again, synchronously) and on every count of `changes`, the first included; the app's preview (`TTSViewModel`) on every count too. An engine without a voice reads nothing: its first `setVoice()` reads them. Checked: not built or run here (no Android SDK in this environment). Tests: `DictionarySourceTest` (unit), `LaprdusTTSEngineEndToEndTest.anEntryWrittenWhileTheServiceIsStoppedIsHeard` (instrumented: a client, then none for two seconds, the entry written, a new client hears it without another write). `.claude/rules/android.md`, "The app and the TTS service".
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, on the S22: the unit tests and lint, then by `am instrument` `aSlovenianUserEntryAppliesInSlovenianOnly` after `SlovenianSpeechInstrumentedTest` and `PolishSpeechInstrumentedTest` (on `lang-pl` or `lang-wip` after the merge), and the new test
+
 ### I-75 NVDA: the Laprdus menu was also on the sign-in screen and other secure screens
 
 - **Where:** Windows, the NVDA add-on
