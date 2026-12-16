@@ -1,5 +1,6 @@
 package com.hrvojekatic.laprdus.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,11 +52,32 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.hrvojekatic.laprdus.R
 import com.hrvojekatic.laprdus.data.DictionaryEntry
 import com.hrvojekatic.laprdus.data.DictionaryType
 import com.hrvojekatic.laprdus.tts.Language
+import com.hrvojekatic.laprdus.viewmodel.DictionaryAction
 import com.hrvojekatic.laprdus.viewmodel.DictionaryUiState
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+
+/**
+ * How long after the screen has appeared a message waits, ms: TalkBack's
+ * focus arrives in that time (measured on the S22, Samsung TalkBack 16).
+ */
+private const val SETTLE_MS = 1_000L
+
+/** The message that confirms an action on an entry. */
+@get:StringRes
+private val DictionaryAction.message: Int
+    get() = when (this) {
+        DictionaryAction.ADDED -> R.string.dict_notice_added
+        DictionaryAction.SAVED -> R.string.dict_notice_saved
+        DictionaryAction.DUPLICATED -> R.string.dict_notice_duplicated
+        DictionaryAction.DELETED -> R.string.dict_notice_deleted
+    }
 
 /**
  * Screen for listing and managing dictionary entries: the type and the
@@ -72,7 +94,8 @@ fun DictionaryListScreen(
     onAddEntry: () -> Unit,
     onDeleteEntry: (String) -> Unit,
     onDuplicateEntry: (DictionaryEntry) -> Unit,
-    onClearError: () -> Unit
+    onClearError: () -> Unit,
+    onNoticeShown: (Long) -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -85,6 +108,31 @@ fun DictionaryListScreen(
         uiState.error?.let { error ->
             snackbarHostState.showSnackbar(error)
             onClearError()
+        }
+    }
+
+    // An entry added, saved, duplicated or deleted is confirmed in a short
+    // message that goes by itself (Material: a snackbar, not a toast, for
+    // feedback inside the app). The snackbar is a polite live region, so
+    // TalkBack says it without moving its focus. The edit screen returns
+    // here after its actions, so their messages are shown here too, once the
+    // screen has settled: TalkBack moves its focus to the new screen, and
+    // what it says then drops a message that came before it. A newer notice
+    // restarts the effect and replaces the message on screen.
+    val notice = uiState.notice
+    val noticeText = notice?.let { stringResource(it.action.message) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var settled by remember { mutableStateOf(false) }
+    LaunchedEffect(lifecycle) {
+        // Resumed only when the transition from the edit screen has ended
+        lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
+        delay(SETTLE_MS)
+        settled = true
+    }
+    LaunchedEffect(notice, settled) {
+        if (settled && notice != null && noticeText != null) {
+            snackbarHostState.showSnackbar(noticeText)
+            onNoticeShown(notice.id)
         }
     }
 
