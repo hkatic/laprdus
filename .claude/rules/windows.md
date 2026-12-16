@@ -98,6 +98,8 @@ Output: `src/platform/windows/nvda/laprdus-*.nvda-addon`
 - "Laprdus Configurator..." - Opens the configuration GUI (launches the correct 32/64-bit exe)
 - "Laprdus on the Web" - Opens the Laprdus website
 
+**No menu in NVDA's secure mode (2026-12-16, I-75).** On the sign-in screen and the other secure screens NVDA runs under the system's own account, in secure mode (`globalVars.appArgs.secure`, also with `--secure`), and it loads the add-on there when the user copied their NVDA settings to those screens. The plugin then adds no menu (`_secure_mode()` in `globalPlugins/laprdus/__init__.py`, the check the synth driver has for its debug log), and `_onConfigurator()` and `_onWeb()` start nothing: a program started from such a screen runs under that account, for anyone at the keyboard. NVDA does the same with its own items (the web site items of its `gui/__init__.py` are added `if not globalVars.appArgs.secure`). The speech filter and the symbol dictionary work there as everywhere. Until then, as in 1.0, the menu was there too. Test: `test_secure_mode` of `tests/nvda/test_global_plugin.py` (no build needed); not run on a secure screen itself.
+
 **Complete Build Command** (recommended):
 ```bash
 # Build everything needed for NVDA addon
