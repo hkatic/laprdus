@@ -35,11 +35,17 @@ What is covered:
   package before 2021.1), the text reaches the symbol processing as through
   the filter, and terminate() takes the hook away;
 - an NVDA before 2024.4, which ignores the manifest's symbol dictionaries:
-  the plugin loads the add-on's Slovenian one into NVDA's symbol data.
+  the plugin loads the add-on's Slovenian one into NVDA's symbol data;
+- NVDA's secure mode (the sign-in screen and the other secure screens): the
+  plugin adds no Laprdus menu and its two items start nothing, while the
+  speech filter works as everywhere.
 """
 import os
+import shutil
 import sys
+import tempfile
 import types
+import webbrowser
 
 # The names of the checks hold Slovenian letters (č, š, ž), which a console
 # in cp1252, as on GitHub's Windows machines, cannot print
@@ -783,6 +789,70 @@ def test_old_nvda_symbol_dictionaries():
         sys.modules["characterProcessing"] = S.characterProcessing
 
 
+def test_secure_mode():
+    """In NVDA's secure mode (the sign-in screen and the other secure
+    screens, where NVDA runs under the system's own account) the plugin adds
+    no menu, and the menu's two items start no program. Until 2026-12-16
+    the menu was there too, and its items started the Configurator and a web
+    browser on that screen (I-75)."""
+    started = []
+    real_popen, real_open, real_dir = plugin.subprocess.Popen, webbrowser.open, plugin._ADDON_DIR
+    had_arguments = hasattr(S.globalVars, "appArgs")
+    real_arguments = getattr(S.globalVars, "appArgs", None)
+    # An add-on folder with a Configurator in it, by each of its names
+    folder = tempfile.mkdtemp(prefix="laprdus-addon-")
+    driver = os.path.join(folder, "synthDrivers", "laprdus")
+    os.makedirs(driver)
+    for name in ("laprdgui64.exe", "laprdgui32.exe", "laprdgui32_legacy.exe"):
+        open(os.path.join(driver, name), "w").close()
+    plugin.subprocess.Popen = lambda command, **options: started.append(os.path.basename(command[0]))
+    webbrowser.open = lambda url, *a, **k: started.append(url)
+    plugin._ADDON_DIR = folder
+
+    def loaded(arguments):
+        """A plugin made under these arguments of NVDA: how many menus it
+        asked for, how many speech filters it registered, and what its two
+        menu items started."""
+        if arguments is None:
+            if hasattr(S.globalVars, "appArgs"):
+                del S.globalVars.appArgs
+        else:
+            S.globalVars.appArgs = arguments
+        del S.GUI_CALLS[:], started[:], FILTER.handlers[:]
+        instance = plugin.GlobalPlugin()
+        menus = len([call for call in S.GUI_CALLS if call[0] == instance._createMenu])
+        filters = len(FILTER.handlers)
+        instance._onConfigurator(None)
+        instance._onWeb(None)
+        instance.terminate()
+        del S.GUI_CALLS[:]
+        return menus, filters, list(started)
+
+    def starts_both(programs):
+        return len(programs) == 2 and programs[0].startswith("laprdgui") and programs[1].startswith("https://")
+
+    try:
+        menus, filters, programs = loaded(types.SimpleNamespace(secure=False))
+        check("outside secure mode the plugin asks for its menu", menus == 1)
+        check("... and the menu's items start the Configurator and the browser", starts_both(programs))
+        menus, filters, programs = loaded(types.SimpleNamespace(secure=True))
+        check("in secure mode the plugin asks for no menu", menus == 0)
+        check("... and the menu's items start nothing", programs == [])
+        check("... while the speech filter is registered as everywhere", filters == 1)
+        menus, filters, programs = loaded(types.SimpleNamespace())
+        check("arguments without the secure switch are not secure mode", menus == 1 and starts_both(programs))
+        menus, filters, programs = loaded(None)
+        check("an NVDA whose arguments cannot be read still gets its menu", menus == 1 and starts_both(programs))
+    finally:
+        plugin.subprocess.Popen, webbrowser.open, plugin._ADDON_DIR = real_popen, real_open, real_dir
+        if had_arguments:
+            S.globalVars.appArgs = real_arguments
+        elif hasattr(S.globalVars, "appArgs"):
+            del S.globalVars.appArgs
+        del S.GUI_CALLS[:], FILTER.handlers[:]
+        shutil.rmtree(folder, ignore_errors=True)
+
+
 if __name__ == "__main__":
     test_registration()
     test_synthesizers()
@@ -797,5 +867,6 @@ if __name__ == "__main__":
     test_old_nvda()
     test_old_and_new_nvda_hand_laprdus_the_same_text()
     test_old_nvda_symbol_dictionaries()
+    test_secure_mode()
     print("%d failed" % len(failures))
     sys.exit(1 if failures else 0)

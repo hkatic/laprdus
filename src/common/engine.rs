@@ -142,10 +142,9 @@ pub struct Engine {
     voice_base_pitch: f32,
     /// ... and the character pitch the host set on top of it.
     character_pitch: f32,
+    /// Every setting, the pauses after clauses among them: those follow the
+    /// pause setters, not [`set_params`](Self::set_params).
     params: VoiceParams,
-    /// The pauses after clauses. They follow the pause setters, not
-    /// `set_params`, whose pauses reach the spelling pause alone.
-    clause_pauses: PauseSettings,
 
     // Every dictionary has a layer for every language and one for each
     // language that has a file of its own (`internal_sl.json`, `user_sl.json`;
@@ -199,7 +198,6 @@ impl Engine {
             voice_base_pitch: 1.0,
             character_pitch: 1.0,
             params: VoiceParams::default(),
-            clause_pauses: PauseSettings::default(),
             dictionary: Layered::default(),
             user_dictionary: Layered::default(),
             spelling: Layered::default(),
@@ -394,8 +392,18 @@ impl Engine {
     }
 
     /// Sets every parameter at once; values are brought into their ranges.
+    /// The pauses after a sentence, a comma and a new line are not taken:
+    /// they follow the pause setters ([`set_pause_settings`](Self::set_pause_settings),
+    /// [`update_pauses`](Self::update_pauses)), so that a host which sets its
+    /// other parameters in one call keeps the pauses it set. Of the pauses
+    /// given here the spelling pause alone is taken. Until 2026-12-16 the
+    /// others were stored all the same, beside the ones that were spoken:
+    /// [`params`](Self::params) then answered pauses that were not spoken,
+    /// and the next pause setter spoke them (I-74).
     pub fn set_params(&mut self, params: &VoiceParams) {
-        self.params = *params;
+        let pause_settings =
+            PauseSettings { spelling_pause_ms: params.pause_settings.spelling_pause_ms, ..self.params.pause_settings };
+        self.params = VoiceParams { pause_settings, ..*params };
         self.params.clamp();
         if let Backend::Recorded(synthesizer) = &mut self.backend {
             synthesizer.set_voice_params(&self.params);
@@ -425,7 +433,6 @@ impl Engine {
     pub fn set_pause_settings(&mut self, pauses: &PauseSettings) {
         self.params.pause_settings = *pauses;
         self.params.pause_settings.clamp();
-        self.clause_pauses = self.params.pause_settings;
     }
 
     /// Changes some pauses.
@@ -625,7 +632,7 @@ impl Engine {
         let params = self.rendering_params(standing_in);
         let speed = params.effective_speed();
         let rate = if standing_in || self.is_formant() { speed } else { speed.min(CONCAT_SPEED_MAX) };
-        let comma_pause = self.clause_pauses.after(Punctuation::Comma);
+        let comma_pause = self.params.pause_settings.after(Punctuation::Comma);
         let (minor_pause, item_pause) = (minor_break_pause_ms(comma_pause, rate), item_break_pause_ms(comma_pause));
         let letter_sounds = self.params.spelling_mode == SpellingMode::LetterSounds;
 
@@ -666,7 +673,7 @@ impl Engine {
             if audio.is_empty() {
                 continue;
             }
-            audio.extend(silence(self.clause_pauses.after(clause.punct)));
+            audio.extend(silence(self.params.pause_settings.after(clause.punct)));
             match &mut sink {
                 Some(sink) => {
                     let chunk = if sink.chunk > 0 { sink.chunk } else { audio.len() };
@@ -1367,13 +1374,47 @@ mod tests {
             newline_pause_ms: 300,
             spelling_pause_ms: 250,
         };
-        assert_eq!(configured.clause_pauses, pauses);
         assert_eq!(configured.params().pause_settings, pauses);
         let mut by_setter = zvonko();
         by_setter.set_pause_settings(&pauses);
         let after = configured.synthesize(text).unwrap();
         assert!(after == by_setter.synthesize(text).unwrap(), "the pauses of the setters");
         assert!(after.len() > before.len() + SAMPLE_RATE as usize / 2, "{} vs {}", after.len(), before.len());
+    }
+
+    #[test]
+    fn set_params_leaves_the_clause_pauses_to_their_setters() {
+        // Of the pauses set_params is given it takes the spelling pause
+        // alone. Until 2026-12-16 the others were kept a second time: what
+        // params() answered and update_pauses() started from were the pauses
+        // given here, while the pauses set before went on being spoken (I-74)
+        let text = "Dobar dan, kako ste? Dobro.\nHvala.";
+        let pauses = PauseSettings {
+            sentence_pause_ms: 700,
+            comma_pause_ms: 500,
+            newline_pause_ms: 300,
+            spelling_pause_ms: 250,
+        };
+        let spelling_pause_ms = PauseSettings::default().spelling_pause_ms;
+        let mut engine = zvonko();
+        engine.set_pause_settings(&pauses);
+        let spoken = engine.synthesize(text).unwrap();
+        engine.set_params(&VoiceParams { pitch: engine.params().pitch, ..VoiceParams::default() });
+        assert_eq!(engine.params().pause_settings, PauseSettings { spelling_pause_ms, ..pauses });
+        assert!(engine.synthesize(text).unwrap() == spoken, "the pauses that are spoken stay");
+
+        // One pause set alone leaves the other two
+        engine.update_pauses(|pauses| pauses.sentence_pause_ms = 300);
+        let expected = PauseSettings { sentence_pause_ms: 300, spelling_pause_ms, ..pauses };
+        assert_eq!(engine.params().pause_settings, expected);
+        let mut by_setter = zvonko();
+        by_setter.set_pause_settings(&expected);
+        assert!(engine.synthesize(text).unwrap() == by_setter.synthesize(text).unwrap(), "the comma pause is kept");
+
+        // A clause pause changed on the way to other parameters is not taken
+        engine.update_params(|params| params.pause_settings.comma_pause_ms = 0);
+        assert_eq!(engine.params().pause_settings, expected);
+        assert!(engine.synthesize(text).unwrap() == by_setter.synthesize(text).unwrap());
     }
 
     #[test]

@@ -546,6 +546,8 @@ Na Windows sustavu, dodatne postavke možete podesiti putem Laprdus Konfigurator
 1. Otvorite Windows Start izbornik, a zatim pronađite Laprdus konfigurator u programskoj mapi Laprdus i otvorite ga tipkom Enter.
 2. Ili ako vam je Laprdus instaliran kao NVDA dodatak, otvorite NVDA izbornik > Laprdus podizbornik > Laprdus Konfigurator
 
+Na zaslonu za prijavu u Windows i na ostalim sigurnim zaslonima u NVDA izborniku nema Laprdus podizbornika, kako se s njih ne bi mogao pokrenuti nijedan program.
+
 Konfigurator je na hrvatskom, srpskom, slovenskom, poljskom i engleskom jeziku. Prati jezik prikaza Windowsa, a kad ga otvorite iz NVDA izbornika, prati jezik NVDA-a. Bosanski jezik prikaza daje hrvatski tekst, a svaki drugi jezik engleski. Instalacijski program također nudi tih pet jezika, a NVDA dodatak i ovaj priručnik, također na engleskom, hrvatskom, srpskom, slovenskom i poljskom, prate jezik NVDA-a.
 
 Konfigurator omogućuje podešavanje:

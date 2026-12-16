@@ -410,7 +410,9 @@ api! {
     fn laprdus_set_voice_params(handle: LaprdusHandle, params: *const LaprdusVoiceParams) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
         with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| match params.as_ref() {
             None => h.fail(LAPRDUS_ERROR_INVALID_PARAMETER, "Voice params is NULL"),
-            // Everything the structure does not carry goes back to its default.
+            // Everything the structure does not carry goes back to its default,
+            // but for the pauses after clauses, which the engine leaves to
+            // their setters (`Engine::set_params`).
             Some(p) => {
                 h.engine.set_params(&VoiceParams { speed: p.speed, pitch: p.pitch, volume: p.volume, ..VoiceParams::default() });
                 LAPRDUS_OK
