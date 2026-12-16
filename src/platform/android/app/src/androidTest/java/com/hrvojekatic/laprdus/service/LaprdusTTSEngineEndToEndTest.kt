@@ -258,6 +258,55 @@ class LaprdusTTSEngineEndToEndTest {
         }
     }
 
+    /**
+     * I-23: the service's engine outlives the service. An entry written while
+     * no client was bound (the service stopped) must be heard by the next
+     * client, without another write. Before the fix the restarted service
+     * found its voice loaded, kept the dictionaries it had and dropped the
+     * count of writes it started with. Where another client (TalkBack) keeps
+     * the service running, the service reloads on the write itself and this
+     * passes too.
+     */
+    @Test
+    fun anEntryWrittenWhileTheServiceIsStoppedIsHeard() = runBlocking {
+        val settings = SettingsRepository.getInstance(context)
+        val savedSettings = settings.readSettingsNow()
+        val file = File(LaprdusStorage.dictionaryDir(context), DictionaryType.MAIN.fileName("sl"))
+        val savedFile = if (file.isFile) file.readBytes() else null
+        val repository = DictionaryRepository.create(context)
+        val entry = DictionaryEntry(grapheme = USER_WORD, phoneme = USER_REPLACEMENT)
+        try {
+            settings.setUserDictionariesEnabled(true)
+            settings.setForceLanguage(false)
+
+            // The engine loads its voice and dictionaries, then the client goes
+            val first = connectEngine()
+            assertTrue(first.setLanguage(SLOVENIAN) >= 0)
+            render(first, USER_WORD)
+            first.shutdown()
+            tts = null
+            Thread.sleep(SERVICE_STOP_MILLIS)
+
+            repository.loadDictionary(DictionaryType.MAIN, "sl").getOrThrow()
+            repository.saveEntry(entry).getOrThrow()
+
+            val engine = connectEngine()
+            assertTrue(engine.setLanguage(SLOVENIAN) >= 0)
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(DICTIONARY_TIMEOUT_SECONDS)
+            while (!render(engine, USER_WORD).contentEquals(render(engine, USER_REPLACEMENT))) {
+                if (System.nanoTime() > deadline) {
+                    fail("an entry written while the service was stopped is not heard after it starts again")
+                }
+                Thread.sleep(100)
+            }
+        } finally {
+            repository.deleteEntry(entry.id)
+            if (savedFile != null) file.writeBytes(savedFile) else file.delete()
+            settings.setUserDictionariesEnabled(savedSettings.userDictionariesEnabled)
+            settings.setForceLanguage(savedSettings.forceLanguage)
+        }
+    }
+
     // ==========================================================================
     // Helpers
     // ==========================================================================
@@ -329,6 +378,8 @@ class LaprdusTTSEngineEndToEndTest {
         const val SYNTHESIS_TIMEOUT_SECONDS = 30L
         const val MIN_WAV_BYTES = 1000L
         const val DICTIONARY_TIMEOUT_SECONDS = 10L
+        /** Time for the framework to unbind and destroy a service with no client. */
+        const val SERVICE_STOP_MILLIS = 2000L
         /** A word no dictionary has, and what the user's Slovenian dictionary makes of it. */
         const val USER_WORD = "laprdusovapreizkusnabeseda"
         const val USER_REPLACEMENT = "jabolko"
