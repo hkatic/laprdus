@@ -14,8 +14,11 @@ Decision (2026-12-16): `Engine::set_params()` goes on leaving the pauses after c
 
 In order:
 
-1. [x] The pause getters answer the pauses that are spoken, also after the parameters were set in one call (I-74)
-2. [ ] NVDA: no Laprdus menu on the sign-in screen and other secure screens (I-75)
+1. [x] The pause getters answer the pauses that are spoken, also after the parameters were set in one call (I-74): 825c1e6
+2. [x] NVDA: no Laprdus menu on the sign-in screen and other secure screens (I-75)
+
+To check by hand on Windows (the maintainer):
+- NVDA on the sign-in screen, with the settings copied to it (NVDA's General settings, "Use currently saved settings during sign-in and on secure screens"): the NVDA menu has no Laprdus submenu, and Laprdus speaks as before. In the ordinary session the submenu is there and both items work.
 
 ## A third code review of `beta` (2026-12-15)
 

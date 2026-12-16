@@ -11,13 +11,16 @@ Testers are named by role only.
 
 ## Open
 
+## Fixed, waiting for confirmation
+
 ### I-75 NVDA: the Laprdus menu was also on the sign-in screen and other secure screens
 
 - **Where:** Windows, the NVDA add-on
 - **Reported:** a fourth code review of `beta`, 2026-12-16
-- **Is:** the add-on puts its Laprdus menu into the NVDA menu whenever it is loaded, and the menu's two items start the Configurator and a web browser without asking whether NVDA runs in its secure mode. Where the user has copied their NVDA settings, add-ons with them, to the sign-in screen and the other secure screens, the menu is there too, and either item would start its program on that screen under the system's own account, for anyone at the keyboard, signed in or not. NVDA leaves its own items of that kind out of its menu in secure mode. Version 1.0's add-on had the same menu.
-
-## Fixed, waiting for confirmation
+- **Was:** the add-on put its Laprdus menu into the NVDA menu whenever it was loaded, and the menu's two items started the Configurator and a web browser without asking whether NVDA ran in its secure mode. Where the user had copied their NVDA settings, add-ons with them, to the sign-in screen and the other secure screens, the menu was there too, and either item started its program on that screen under the system's own account, for anyone at the keyboard, signed in or not. NVDA leaves its own items of that kind out of its menu in secure mode. Version 1.0's add-on had the same menu.
+- **Now:** in secure mode the add-on adds no menu, and the two items start nothing even if they are reached (`_secure_mode()`, the check of `globalVars.appArgs.secure` that the add-on's driver already had for its debug log). The rest of the add-on is as it was on those screens: Laprdus speaks, and dates and Slovenian symbols are read as in the ordinary session. Outside secure mode nothing changes. Checked: on the add-on before the fix the new test has the plugin asking for its menu in secure mode and both items starting their program; all 195 checks pass now, the 188 there were among them. Test: `test_secure_mode` (`tests/nvda/test_global_plugin.py`). `.claude/rules/windows.md`, "No menu in NVDA's secure mode"; the four manuals, `docs/laprdus.md`, both changelogs.
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, on Windows (NVDA on the sign-in screen with the settings copied to it: no Laprdus submenu in the NVDA menu; in the ordinary session it is there and both items work). Not run on a secure screen here.
 
 ### I-74 The pause getters answered pauses that were not spoken
 
@@ -25,7 +28,7 @@ Testers are named by role only.
 - **Reported:** a fourth code review of `beta`, 2026-12-16
 - **Was:** the engine kept the pauses after a sentence, a comma and a new line twice: in its parameters, which the getters answer and the pause setters start from, and in a copy, which was spoken. `Engine::set_params()`, which is meant to leave those pauses to their setters, left the copy and wrote the parameters. So after `laprdus_set_comma_pause(h, 500)` and a `laprdus_set_voice_params()`, `laprdus_get_comma_pause()` answered 100 while a comma still paused for 500 ms, and a `laprdus_set_sentence_pause()` after that put the 100 in force. None of the Laprdus programs does that: each sets its parameters one by one, or sets the pauses right after `set_params()`.
 - **Now:** the pauses are kept once, in the parameters. `set_params()` takes every parameter but those three pauses, which stay as their setters left them; the spelling pause is taken, as before. The header says so at `laprdus_set_voice_params`. Nothing sounds different for a program that set no pause after such a call. Checked: on the engine before the fix both new tests fail, the engine answering 100, 100, 100 for pauses of 700, 500, 300, and they pass now; all 68,207 renderings of the golden corpus have the hash they had. Tests: `set_params_leaves_the_clause_pauses_to_their_setters` (`src/common/engine.rs`), `the_pause_getters_answer_the_pauses_that_are_spoken` (`src/platform/c_api/tests/c_api.rs`). `.claude/rules/synthesis.md`, "The pauses after clauses have setters of their own".
-- **Fixed in:** the commit of this entry
+- **Fixed in:** 825c1e6
 - **To confirm:** the maintainer (nothing new to hear: the pauses of the settings are what they were)
 
 ### I-73 NVDA: a switch of the wrong kind in settings.json read as on
