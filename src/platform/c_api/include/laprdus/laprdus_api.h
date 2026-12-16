@@ -175,6 +175,13 @@ LAPRDUS_API int LAPRDUS_CALL laprdus_is_initialized(LaprdusHandle handle);
 
 /**
  * Set voice parameters.
+ *
+ * Sets the speed, pitch and volume of the structure, and every other
+ * parameter back to its default, with one exception: the pauses after a
+ * sentence, a comma and a new line stay as they were set (see
+ * laprdus_set_sentence_pause, laprdus_set_comma_pause and
+ * laprdus_set_newline_pause), and the getters of those pauses go on
+ * answering them. The spelling pause goes back to its default.
  * @param handle Engine handle.
  * @param params Pointer to voice parameters structure.
  * @return LAPRDUS_OK on success, error code on failure.

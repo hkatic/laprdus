@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 # LaprdusTTS Global Plugin
-# Adds the Laprdus menu to NVDA's main menu, hands Laprdus the text as
-# written whichever NVDA driver it speaks through (_speechFilter.py), and
-# gives an NVDA before 2024.4 the add-on's symbol dictionaries (_symbols.py)
+# Adds the Laprdus menu to NVDA's main menu (not in NVDA's secure mode),
+# hands Laprdus the text as written whichever NVDA driver it speaks through
+# (_speechFilter.py), and gives an NVDA before 2024.4 the add-on's symbol
+# dictionaries (_symbols.py)
 
 from __future__ import unicode_literals
 
@@ -32,6 +33,20 @@ except ImportError:
 
 # The add-on's folder: this file is in addon/globalPlugins/laprdus/
 _ADDON_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def _secure_mode():
+    """Whether NVDA runs in secure mode: on the sign-in screen and the other
+    secure screens, where it runs under the system's own account, and where
+    it was started with --secure. A program started from there runs under
+    that account, for anyone at the keyboard, so NVDA leaves the items that
+    start one out of its own menu (the `if not globalVars.appArgs.secure` of
+    its gui module), and the Laprdus menu is not added."""
+    try:
+        import globalVars
+        return bool(getattr(globalVars.appArgs, "secure", False))
+    except Exception:
+        return False
 
 
 def _speakModule():
@@ -120,8 +135,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                     self._symbolDictionaryHook = _symbols.SymbolDictionaryHook(characterProcessing, dictionaries, log)
         except Exception:
             log.debugWarning("Laprdus: the add-on's symbol dictionaries could not be loaded", exc_info=True)
-        # Schedule menu creation on main thread
-        wx.CallAfter(self._createMenu)
+        # Schedule menu creation on main thread. No menu in secure mode: its
+        # items start the Configurator and a web browser. The add-on is
+        # there when the user copied their NVDA settings to the secure
+        # screens, and until 2026-12-16 its menu was too (I-75). The speech
+        # filter and the symbols above are for those screens as well.
+        if not _secure_mode():
+            wx.CallAfter(self._createMenu)
 
     def _filterSpeech(self, speechSequence):
         """speech.extensions.filter_speechSequence: while Laprdus speaks, its
@@ -232,6 +252,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
     def _onConfigurator(self, evt):
         """Launch the Laprdus Configurator GUI."""
+        if _secure_mode():
+            return
         # Detect architecture
         is64bit = sys.maxsize > 2**32
 
@@ -277,6 +299,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
     def _onWeb(self, evt):
         """Open the Laprdus website."""
+        if _secure_mode():
+            return
         import webbrowser
         webbrowser.open("https://hrvojekatic.com/laprdus")
 

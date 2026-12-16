@@ -357,6 +357,53 @@ fn c_api_sets_parameters() {
     }
 }
 
+/// The pause getters answer the pauses that are spoken
+///
+/// `laprdus_set_voice_params` leaves the pauses after clauses alone. Until
+/// 2026-12-16 the getters answered the defaults after it while the pauses set
+/// before went on being spoken, and the next pause setter then put the
+/// defaults back for the other two (I-74).
+#[test]
+fn the_pause_getters_answer_the_pauses_that_are_spoken() {
+    let text = "Dobar dan, kako ste? Dobro.\nHvala.";
+    let engine = Engine::formant("zvonko");
+    let params = LaprdusVoiceParams { speed: 1.0, pitch: 1.0, volume: 1.0 };
+    let pauses = |engine: &Engine| {
+        // SAFETY: a live handle.
+        unsafe {
+            (
+                laprdus_get_sentence_pause(engine.0),
+                laprdus_get_comma_pause(engine.0),
+                laprdus_get_newline_pause(engine.0),
+            )
+        }
+    };
+
+    // SAFETY: a live handle and plain values.
+    unsafe {
+        assert_eq!(laprdus_set_comma_pause(engine.0, 500), LAPRDUS_OK);
+        assert_eq!(laprdus_set_newline_pause(engine.0, 300), LAPRDUS_OK);
+    }
+    let spoken = engine.speak(text);
+    // SAFETY: a live handle and a valid structure.
+    unsafe { assert_eq!(laprdus_set_voice_params(engine.0, &params), LAPRDUS_OK) };
+    assert_eq!(pauses(&engine), (100, 500, 300));
+    assert!(engine.speak(text) == spoken, "the pauses that are spoken stay");
+
+    // One pause set afterwards leaves the other two
+    // SAFETY: a live handle and a plain value.
+    unsafe { assert_eq!(laprdus_set_sentence_pause(engine.0, 700), LAPRDUS_OK) };
+    assert_eq!(pauses(&engine), (700, 500, 300));
+    let by_setters = Engine::formant("zvonko");
+    // SAFETY: a live handle and plain values.
+    unsafe {
+        laprdus_set_sentence_pause(by_setters.0, 700);
+        laprdus_set_comma_pause(by_setters.0, 500);
+        laprdus_set_newline_pause(by_setters.0, 300);
+    }
+    assert!(engine.speak(text) == by_setters.speak(text), "the comma and the newline pause are kept");
+}
+
 /// C API handles errors gracefully
 #[test]
 fn c_api_handles_errors_gracefully() {

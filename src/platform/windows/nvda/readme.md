@@ -544,6 +544,8 @@ On Windows, you can adjust additional settings in the Laprdus Configurator:
 1. Open the Windows Start menu, find Laprdus Configurator in the Laprdus program folder and press Enter to open it.
 2. Or, if you have Laprdus installed as an NVDA add-on, open the NVDA menu > Laprdus submenu > Laprdus Configurator
 
+On the Windows sign-in screen and the other secure screens, the NVDA menu has no Laprdus submenu, so that no program can be started from them.
+
 The Configurator is available in Croatian, Serbian, Slovenian and English. It follows the Windows display language, and when you open it from the NVDA menu, it follows NVDA's language. A Bosnian display language gives Croatian text, and any other language gives English. The installer also offers those four languages, and the NVDA add-on follows NVDA's language.
 
 The Configurator lets you adjust:
