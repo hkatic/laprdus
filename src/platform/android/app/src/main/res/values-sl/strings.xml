@@ -159,6 +159,11 @@
     <string name="dict_action_edit">Uredi</string>
     <string name="dict_action_duplicate">Podvoji</string>
     <string name="dict_action_delete">Izbriši</string>
+    <!-- Shown for a moment (a snackbar) after the action succeeded; TalkBack announces it -->
+    <string name="dict_notice_added">Vnos je dodan</string>
+    <string name="dict_notice_saved">Vnos je shranjen</string>
+    <string name="dict_notice_duplicated">Vnos je podvojen</string>
+    <string name="dict_notice_deleted">Vnos je izbrisan</string>
     <string name="dict_error_empty_fields">To polje je obvezno</string>
     <string name="dict_type_accents">Naglasni slovar</string>
     <string name="dict_accent_entry">Vnos (beseda, osnova, seznam oblik ali glagol z naglasom)</string>

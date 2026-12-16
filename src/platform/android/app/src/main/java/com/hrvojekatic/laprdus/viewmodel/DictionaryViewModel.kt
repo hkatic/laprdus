@@ -17,6 +17,16 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
 
+/** What the user has just done to an entry of the dictionary shown. */
+enum class DictionaryAction { ADDED, SAVED, DUPLICATED, DELETED }
+
+/**
+ * An action that succeeded and is to be confirmed to the user in a short
+ * message (a snackbar on the list screen, which TalkBack announces). [id]
+ * tells two actions of the same kind apart, so that each gets its message.
+ */
+data class DictionaryNotice(val action: DictionaryAction, val id: Long)
+
 /**
  * UI state for the dictionary management screens.
  */
@@ -35,7 +45,9 @@ data class DictionaryUiState(
     /** Entry currently being edited (null for new entry) */
     val editingEntry: DictionaryEntry? = null,
     /** Error message to display */
-    val error: String? = null
+    val error: String? = null,
+    /** The last action that succeeded and has not been confirmed to the user yet */
+    val notice: DictionaryNotice? = null
 )
 
 /**
@@ -50,6 +62,9 @@ class DictionaryViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(DictionaryUiState())
     val uiState: StateFlow<DictionaryUiState> = _uiState.asStateFlow()
+
+    /** The id of the last [DictionaryNotice]. */
+    private var lastNoticeId = 0L
 
     init {
         loadDictionary(DictionaryType.MAIN, null)
@@ -111,12 +126,19 @@ class DictionaryViewModel @Inject constructor(
     }
 
     /**
-     * Save an entry to the current dictionary.
+     * Save an entry to the current dictionary: a new one is added, one the
+     * dictionary has (by its id) is changed. The user is told which.
      * @param entry The entry to save
      */
     fun saveEntry(entry: DictionaryEntry) {
+        val known = _uiState.value.entries.any { it.id == entry.id }
+        save(entry, if (known) DictionaryAction.SAVED else DictionaryAction.ADDED)
+    }
+
+    private fun save(entry: DictionaryEntry, action: DictionaryAction) {
         viewModelScope.launch {
             repository.saveEntry(entry)
+                .onSuccess { confirm(action) }
                 .onFailure { e ->
                     _uiState.update { it.copy(error = e.message) }
                 }
@@ -130,10 +152,25 @@ class DictionaryViewModel @Inject constructor(
     fun deleteEntry(entryId: String) {
         viewModelScope.launch {
             repository.deleteEntry(entryId)
+                .onSuccess { confirm(DictionaryAction.DELETED) }
                 .onFailure { e ->
                     _uiState.update { it.copy(error = e.message) }
                 }
         }
+    }
+
+    /** Only an action that succeeded is confirmed; a failed one shows its error. */
+    private fun confirm(action: DictionaryAction) {
+        val notice = DictionaryNotice(action, ++lastNoticeId)
+        _uiState.update { it.copy(notice = notice) }
+    }
+
+    /**
+     * The screen has shown the notice with this id. A newer one, of an
+     * action finished in the meantime, stays to be shown.
+     */
+    fun noticeShown(id: Long) {
+        _uiState.update { if (it.notice?.id == id) it.copy(notice = null) else it }
     }
 
     /**
@@ -149,7 +186,7 @@ class DictionaryViewModel @Inject constructor(
             id = UUID.randomUUID().toString(),
             grapheme = if (accents) entry.grapheme else entry.grapheme + " (copy)"
         )
-        saveEntry(duplicate)
+        save(duplicate, DictionaryAction.DUPLICATED)
     }
 
     /**
