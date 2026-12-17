@@ -107,11 +107,11 @@ pub(crate) static VERBS: &[&str] = &[
     "uklj'u:č=i<p!", "isklj'u:č=i<p!", "zaklj'u:č=i<p!", "priklj'u:č=i<p!",
     "odl'u:č=i<p", "na'uč=i<p", "pro'uč=i<p", "po'uč=i<p", "ur'u:č=i<p",
     "nar'u:č=i<p", "por'u:č=i<p", "prepor'u:č=i<p", "ispor'u:č=i<p",
-    "potv'r:d=i<pn", "utv'r:d=i<pn", "tv'r:d=i", "ob'uhvat=i", "pretr'a:ž=i<p",
+    "potv'r:d=i<pn!", "utv'r:d=i<pn!", "tv'r:d=i", "ob'uhvat=i", "pretr'a:ž=i<p",
     "istr'a:ž=i<p", "potr'a:ž=i<", "tr'a:ž=i", "ozn'a:č=i<p", "zn'a:č=i",
     "spr'e:m=i", "pripr'e:m=i<pn", "opr'e:m=i<pn", "otv'or=i<pn",
     "zatv'or=i<pn", "pretv'or=i<p", "ostv'a:r=i<p", "ukl'on=i<p",
-    "pokl'on=i<pn", "pon'ov=i<p", "obn'ov=i<pn", "odgov'o:r=i<pn",
+    "pokl'on=i<pn", "pon'ov=i<p!", "obn'ov=i<pn!", "odgov'o:r=i<pn",
     "dogov'or=i<pn", "izgov'or=i<pn!", "progov'or=i<", "gov'or=i<n!",
     "dozv'ol=i<pn", "omog'u:ć=i<p", "onemog'u:ć=i<p", "za'ustav=in",
     "usp'ostav=in", "zab'orav=in", "obj'a:v=i<pn", "prij'a:v=i<pn",
@@ -129,7 +129,7 @@ pub(crate) static VERBS: &[&str] = &[
     "s/astav=in",
     "zabr'a:n=i<pn", "obr'a:n=i<pn", "br'a:n=i", "od'obr=i<p", "izb'a:c=i<p",
     "ub'a:c=i<p", "preb'a:c=i<p", "odb'a:c=i<p", "nab'a:c=i<p", "zab'a:c=i<p",
-    "b'a:c=i", "izv'r:š=i<p", "zav'r:š=i<p!", "dov'r:š=i<p", "izr'a:d=i<pn",
+    "b'a:c=i", "izv'r:š=i<p!", "zav'r:š=i<p!", "dov'r:š=i<p!", "izr'a:d=i<pn",
     "obr'a:d=i<pn", "ur'a:d=i<p", "zar'a:d=i<pn", "odr'a:d=i<p",
     "prer'a:d=i<pn", "nagr'a:d=i<pn", "ugr'a:d=i<p", "izgr'a:d=i<p",
     "sagr'a:d=i<p", "gr'a:d=i", "pohr'a:n=i<pn", "sahr'a:n=i<pn", "hr'a:n=i",
@@ -157,12 +157,12 @@ pub(crate) static VERBS: &[&str] = &[
     "razm'ak=u<p!", "dod'i:r=u<p", "dot'ak=u<p", "spom'e:=u<p", "napom'e:=u<pn",
     "iz'ostav=i", "up'u:t=i<pn", "stv'a:r=a", "otv'a:r=a<", "zatv'a:r=a<",
     "pretv'a:r=a<", "odgov'a:r=a<", "razgov'a:r=a<!", "dogov'a:r=a<",
-    "izgov'a:r=a<", "pon'a:vlj=a<!", "obn'a:vlj=a<", "pripr'e:m=a<n",
+    "izgov'a:r=a<!", "pon'a:vlj=a<!", "obn'a:vlj=a<", "pripr'e:m=a<n",
     "spr'e:m=a", "opr'e:m=a<n", "premj'e:št=a<", "namj'e:št=a<", "pre'usmjer=i",
     "z'a:mjer=i", "iskor'ist=i<p", "sl'u:ž=i", "posl'u:ž=i<p", "zasl'u:ž=i<p",
     "zam'ol=i<p", "don'os=i<n", "odn'os=i<n", "pren'os=i<", "un'os=i<n",
-    "izn'os=i<n", "podn'os=i<", "uv'od=i<n", "izv'od=i<n", "prev'od=i<",
-    "prov'od=i<n", "dov'od=i<n", "nav'od=i<n", "h'o:d=a", "pron'alaz=i",
+    "izn'os=i<n", "podn'os=i<", "uv'od=i<n", "izv'od=i<n", "prev'od=i<!",
+    "prov'od=i<n", "dov'od=i<n", "nav'od=i<n!", "h'o:d=a", "pron'alaz=i",
     "sn'i:m=i", "sn'i:m=a", "presn'i:m=i<p", "izg'ub=i<p!", "prob'u:d=i<p",
     "razl'ož=i<p", "ul'ož=i<p", "pol'ož=i<p", "predl'ož=i<p", "izl'ož=i<p",
     "zal'ož=i<p", "odl'ož=i<p", "pril'ož=i<p", "nal'ož=i<p", "upoz'or=i<p",
@@ -190,9 +190,11 @@ pub(crate) static VERBS: &[&str] = &[
     "rješ'a:v=a<", "deš'a:v=a<", "už'i:v=a<", "dob'i:v=a<", "zadob'i:v=a<",
     "pokr'i:v=a<", "otkr'i:v=a<", "sakr'i:v=a<", "prekr'i:v=a<", "poč'i:v=a<",
     "um'i:v=a<", "izaz'i:v=a<",
-    // držati and its family: -ati with a present in -im (zadr̀žati, zàdržīm)
-    "zad'rž=ti<p", "od'rž=ti<p", "sad'rž=ti<p", "pod'rž=ti<p", "izd'rž=ti<p",
-    "prid'rž=ti<p",
+    // držati and its family: -ati with a present in -im (zadr̀žati, zàdržīm,
+    // zȁdržān), in Croatian too since a tester's zàdrže and sàdrži
+    // (2026-12-17, ISSUES.md I-76)
+    "zad'rž=ti<p!", "od'rž=ti<p!", "sad'rž=ti<p!", "pod'rž=ti<p!", "izd'rž=ti<p!",
+    "prid'rž=ti<p!",
     // -nijeti and -vesti: unèsem, unèsi; prevèdem, prevèdi
     "un'es=e", "don'es=e", "pren'es=e", "izn'es=e", "odn'es=e", "podn'es=e",
     "pon'es=e", "nan'es=e", "zan'es=e", "prev'ed=e", "dov'ed=e", "uv'ed=e",
@@ -335,4 +337,19 @@ pub(crate) static VERBS: &[&str] = &[
     // HJP pròvjeriti; the tester: long. HJP òsvježiti; the tester: osvjèži.
     // Serbian defìnisati, dèfinišēm, which HJP lacks; the tester: defìnisati
     "pr/o:vjer=i", "osvj/ež=i", "def/inis=t", "def/iniš=e",
+    // The Croatian tester's sixth list, 2026-12-17 (ISSUES.md I-76), with
+    // the accents of HJP and Školski rječnik. The tester marks dòvršena,
+    // pòtvrđeno, pònovljenih, zàdrže, sàdrži, izgòvara, nàvodi, prèvođenje:
+    // each has the dictionaries' shift, so dovršiti, potvrditi, ponoviti,
+    // izgovarati, navoditi, prevoditi, the family of držati and, of the
+    // same roots, izvršiti, utvrditi and obnoviti carry ! above (the
+    // maintainer's decision). New here: pòpraviti and pòpravljati in every
+    // form; skákati, preskákati, dávati, skrétati, whose presents skȃčēm,
+    // prèskāčēm, dȃjēm, skrȇćēm are exact entries; prúžati (prȗžām, an
+    // exact entry; prȕžiti stays short), sáditi and kváriti (sȃdīm, kvȃrīm,
+    // exact entries), posáditi pòsādīm (posadi and posade are also the
+    // crew's, pòsada), pokváriti pòkvārīm
+    "p/oprav=i", "p/opravlj=a", "sk/a:k=t", "sk/a:č=e", "presk/a:k=t",
+    "presk/a:č=e", "d/a:v=t", "d/a:j=e", "skr/e:t=t", "skr/e:ć=e", "pr/u:ž=a",
+    "s/a:d=i", "kv/a:r=i", "pos'a:d=i<pn!", "pokv'a:r=i<p!",
 ];

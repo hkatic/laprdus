@@ -192,6 +192,11 @@ const HAND_ENTRIES: &[&str] = &[
     "chrómecast||a|u|om", "góodreads||a|u|om", "góldvave", "réaper||ja|ju|jem", "fílezilla", "málvarebites",
     "phótomath||a|u|om", "chrómium||a|u|om", "jáhoo||ja|ju|jem", "túmblr||ja|ju|jem", "pátreon||a|u|om",
     "bínanc|e|a|u|om|ea|eu|eom", "kíndl|e|a|u|om", "éverithing", "óvercast||a|u|om", "sóundscape", "móovit||a|u|om",
+    // emódži, the headword of Sprotni slovar slovenskega jezika 2014-2017
+    // (Fran; "emódži, emoji"), which Sloleks lacks: the bundled dictionary
+    // writes it for emoji in its case forms (ISSUES.md I-77), and the rule
+    // for -ija had read emodžíja
+    "emódži||ja|ju|jem|ji|jev|je|jih|jema",
 ];
 
 /// The flags a notation letter carries, and the plain letter it stands for;
@@ -561,7 +566,7 @@ mod tests {
 
     #[test]
     fn every_entry_of_the_generated_tables_is_found_and_reads() {
-        for (table, count) in [(FORMS, 96_218), (STEMS, 81_278)] {
+        for (table, count) in [(FORMS, 96_217), (STEMS, 81_278)] {
             let all = entries(table);
             assert_eq!(all.len(), count);
             for entry in &all {

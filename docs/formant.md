@@ -2350,6 +2350,35 @@ English *-er* where it had a schwa). Test:
 `technical_words_of_the_bundled_dictionary_in_every_language` in
 `tests/formant.rs`.
 
+**Emoji and One UI, 17 December 2026.**
+
+Two more words of the Croatian tester for the bundled dictionary
+(`ISSUES.md` I-77), for every language by the maintainer's decision, as
+the words of I-46: *emoji* is *emodži*, with the case endings of Croatian
+and Slovenian, the longer first (*emojija*, *emojiji*, *emojijem*,
+*emojijima*; *emojijev*, *emojijih*), and *One UI*, Samsung's interface,
+is *uanJuuAj*, as the tester wrote it: *OneUI* in any letters, *One UI*
+only with its capitals, so that *one UI element* in a sentence of English
+is left alone. The accent lexicons have *emodži* on its *o* in every form:
+the rules had the bare word on the first syllable and its other forms on
+the second in Croatian, Serbian and Bosnian, and Slovenian read
+*emodžíja* by the rule for *-ija*. Slovenian *emódži* is the headword of
+Sprotni slovar slovenskega jezika 2014-2017 on Fran ("emódži, emoji");
+SSKJ², the Pravopis and Sloleks do not have the word. HJP and Školski
+rječnik have neither *emoji* nor *emodži*. Tests:
+`technical_words_of_the_bundled_dictionary_in_every_language` in
+`tests/formant.rs`, `emodzi_is_stressed_on_the_o_in_every_form` in
+`src/common/languages/tests.rs`, `slovenian_emodzi_on_the_o_2026_12_17` in
+`src/common/languages/sl/tests.rs`.
+
+The Slovenian tables were regenerated from Sloleks 3.1 and OptiLEX to check
+that the new hand entry changes none of them, and it does not. The
+regenerated `forms.txt` is one form shorter than the table had been since
+9 December, 96,217: Sloleks's network-accented *kindlè*, which the hand
+entry *kíndle* of 15 December (I-60) replaced, had stayed in it because
+the tables were not made again then. The reading was the hand entry's
+either way.
+
 **Napredak and paket, 11 December 2026, evening.**
 
 The Croatian tester's next list (`ISSUES.md` I-57), in the same marks:
@@ -2485,6 +2514,162 @@ Croatian the two are read alike; in Serbian and Bosnian *telegram* keeps its
 *telègram*. *Android* stays *andròid*, HJP's accent: a question for the
 testers. Test:
 `app_names_are_stressed_as_in_english` in `src/common/languages/tests.rs`.
+
+**The sixth list, 17 December 2026.**
+
+The Croatian tester's list of 95 words (`ISSUES.md` I-76), vocabulary by
+theme: colours, food, cutlery, the house, the words of a phone's screens.
+The engine read 38 of them as marked already (*sustav, razvoj, stavka,
+mlijeko, salata, kreni, voda, vilica, čaša, krevet, zelena, crvena* ...);
+those are pinned in the test and the tester is asked what is still heard
+as wrong. Each of the others was looked up in HJP and Školski rječnik the
+same day, with the rules of the fifth list: the place and the length are
+the tester's, the tone the dictionaries', and so is the length under a
+single mark.
+
+- **With the dictionaries.** Another syllable: *motòrika*, *vjetròvit*,
+  *povjetárac* (G pl. *povjètaraca*), *palačínka* (*palàčinaka*),
+  *smanjénje*, *jedànput*, *sistéma* beside *sìstem*, *prèvođenje*,
+  *nàvođenje*, and the genitive plural of the nouns in -kt, which the
+  rule for -ata had read like *kandidáta*: *ìnsekata*, *àspekata*,
+  *èfekata*, *dèfekata*, *dijàlekata*, *kònflikata*, *arhìtekata*,
+  *intèlekata*. Long where the engine was short: *zȃštita* (HJP; Školski
+  *zàštita*) with HJP's *záštitnī*, *záštitnīk*; *žȇnka*, *pláža*, *mȇso*,
+  *kȓv* (*kȑvi*, *kȑvav* stay short), *nȏž* *nóža*, *zȋd* *zȋda*
+  (*zȉdovi* stays), *prózor*, *vráta*, *pódne* *pódneva*, *príkaz* (HJP;
+  Školski *prìkaz*), *pótez* (HJP's second form beside *pȍtēz*),
+  *dváput*, *tríput*, *zvȗčnīk*, *préthodan*, *rázvōjnī*, *národnī*,
+  *rȃdnī*, *róza*; the adjectives *plȃv*, *žȗt*, *cȓn*, *slȃn*, *žȋv* with
+  the rising feminine of the dictionaries (*pláva*, *žúta*, *cŕna*,
+  *slána*, *žíva*, as *glȗh* *glúha* in the fifth list); *zlátna* *zlȃtnī*
+  and *zlȃto*, *rávan* *rȃvnī* *rȃvno*, *kváran* *kvȃrnī* and *kvȃr*
+  (*kvȁrovi* stays).
+- **Between the dictionaries.** *razìna* is Školski rječnik's (HJP
+  *ràzina*), *kùhača* HJP's (Školski *kȕhača*), *lìmun* *lìmuna* Školski
+  rječnik's *lȉmūn* *lȉmūna*: the engine's *limúna* was its own error.
+- **Against the dictionaries, at the tester's word.** Long: *smȇđ* (HJP
+  *smȅđ*), *súnčan* (*sùnčan*), *táblica* (*tàblica*). The first syllable in
+  every case, the maintainer's decision: *krùmpira* (HJP *krumpíra*),
+  *plàfona* (*plafóna*), *nìvoa* (*nivòa*). *pokrétanje* with *okrétanje*,
+  *zakrétanje*, *preokrétanje* (Školski *pòkretānje*, *òkretānje*);
+  *skrétanje* and *krétanje* are the dictionaries' too.
+- **The bare *zlatan*** is left as it was: it is also the name *Zlatan*,
+  and the tester marked *zlatna*. The English *system*, which the lexicon
+  sees as *sistem*, is why the bare *sistem* has no entry (it was on the
+  first syllable already).
+
+Verbs, by the maintainer's decision the whole verb as the dictionaries
+have it where the tester marked one form with their shift. `!` in `VERBS`
+(the present and the passive participle on the first syllable in Croatian
+too; the infinitive, the past and the command stay): *dovŕšiti* *dòvršim*
+*dòvršen*, *potvŕditi*, *utvŕditi*, *izvŕšiti*, *ponòviti* *pònovim*
+*pònovljen*, *obnòviti*, *prevòditi* *prèvodim*, *navòditi* *nàvodim*,
+*izgovárati* *izgòvaram* (the command stays *izgováraj*, as the fifth list
+has it), *posáditi* *pòsadim*, *pokváriti* *pòkvarim*, and the family of
+*držati*: *zàdržim* *zàdrže* *zàdržan*, *òdržim*, *sàdržim*, *pòdržim*,
+*ìzdržim*, *prìdržim*. *sàdrži* is an exact form, since it is never a
+command (*Sadrži oglase* at the head of a clause). *otvoriti* and
+*zatvoriti* have only their present moved (*òtvorim*, *òtvoriš*,
+*òtvorimo*): the tester marked *otvòreno*, against the dictionaries'
+*òtvoren*. New stems with the dictionaries' accents: *pòpraviti*,
+*pòpravljati*, *skákati*, *preskákati*, *dávati*, *skrétati*, *prúžati*,
+*sáditi*, *kváriti*; their falling presents are exact forms (*skȃčem*,
+*prèskačem*, *dȃjem*, *skrȇćem*, *prȗžam*, *sȃdim*, *kvȃrim*), and so is
+*rȃdim*, which was long rising.
+
+A command opens its clause or follows a conjunction in a clause a command
+opened; past the head of a clause the *-i* of a verb with `!` is the third
+person (*On pònovi pitanje*, *kad dòvrši posao*). With `!` on *zadržati*,
+*ponoviti* and *dovršiti*, three verbs of every phone's screens, that rule
+had to learn more of what a command looks like (`process()` in
+`hr/clause.rs`; an independent review of the round wrote the sentences):
+
+- A command may follow more words at the head of its clause: *dvaput*,
+  *triput*, *potom*, *najprije*, *hajde*, *ajde*, *daj*, *barem*, *obavezno*,
+  *svakako* (`OPENERS`); *dugo* and *kratko* only before the verb of a
+  gesture (*Dugo pritisni i zadrži*, `GESTURES`), since elsewhere they are a
+  narrative's adverbs or an adjective (*Kratko zaključi da je sve u redu*,
+  *Dugo odgovori nisu stizali*).
+- A conjunction right after a command that is no third person as well joins
+  a second command wherever the first stands: *Za više opcija dodirni i
+  zadrži*, *Ponovno pokreni i dovrši instalaciju*. Such commands are those
+  in a consonant and *-ni* (*dodirni*, *pritisni*, *klikni*; not *objasni*,
+  *kazni*, `THIRD_PERSONS_IN_NI`) and a list (*upiši*, *odaberi*, *unesi*,
+  *povuci* ..., `COMMANDS_ONLY`). After a verb whose *-i* is a third person
+  too the second verb stays the present: *On razmisli i zàključi*, *Dugo
+  radi i zàvrši*.
+- A name with a capital inside a clause is a button's or a menu item's:
+  *Kliknite Dovrši*, *Odaberite Zadrži obje datoteke*, *Gumb Ponovi*.
+- The object's clitic between a word of sequence at the head and the
+  command: *zatim je zadrži*, *a onda je ponovi*. Only for the verbs with
+  `!`: before a noun spelled like a command *je* is as well the auxiliary
+  (*Zatim je prijavi dodao novi dokaz*).
+- After *ne* the command stays in a clause a command opened and in an
+  exclamation still at its head (*Pazi i ne ponovi grešku*, *I ne ponovi to
+  više!*); after the pronoun *ti* at the head (*Ti ponovi za mnom*; *ti
+  rasporedi* is the one noun so spelled). Before *li* the verb is a
+  condition's, the present (*Ponovi li se pogreška*, *Izgubimo li*).
+- *-imo* at the head of a clause is "let us", with the infinitive's accent
+  (*Ponòvimo gradivo*, *Zadr̀žimo se na tome*, *Zavŕšimo s tim!*), and the
+  present past it (*kad pònovimo*, *da zàdržimo*); the present too for a
+  verb that lasts, whose present opens a clause as readily (*Gòvorimo o
+  smrti*, *Prèvodimo knjige*; `LASTING` in `form_of()`), and for a word alone
+  (`VerbCue::Alone`). *otvorimo* and *zatvorimo*, exact forms, follow the
+  same rule in `homographs()`.
+
+Known and left: a command after its object, an adverb or a phrase is read
+as the present (*Tipku zadrži dvije sekunde*, *Polako ponovi rečenicu*,
+*Nakon toga ponovi postupak*), as it has been for the verbs of 10 December
+(*završiti*, *uključiti*): nothing in such a clause tells it from *Loptu
+zadrži vratar* or *Nakon toga završi u bolnici*. It is a question for the
+tester.
+
+What the clause decides (`homographs()` in `hr/clause.rs`; hr500k, CLARIN.SI
+11356/1792):
+
+| Words | Rule | Measured |
+|-------|------|----------|
+| *navodi* | the verb *nàvodi* (the maintainer's decision; a command *navòdi* is not read). The noun *návodi*: after a word that agrees with it (*ti, svi, takvi, njegovi, medijski, novinski, ruski, teški* ...: a list, `AGREEING` and `ORIGINS`); before *su, nisu, će, neće, bi*; after *su, nisu, jesu, postoje* (*Ti su navodi netočni*, *Postoje navodi da*, *Pojavili su se navodi*, *Ovo su samo navodi*); before *o* and what they are about; with no word before that could state, before *iz*, before whose they are (*Navodi optužnice*) and before *koji su*; alone as a heading (no punctuation, a colon, a line break) | 84 of 84 verbs; the corpus has no noun |
+| *navode* | the verb *nàvode*. The noun *návode*: after a preposition (*na, za, uz, kroz*); beside a verb of claims, before it up to two agreeing words back or after it (*odbacio je sve te navode*, *Te navode odbacio je ministar*; `claim_verb()`: whole forms of *odbaciti, demantirati, negirati, potvrditi, provjeriti, ispitati, sadržati* ...); after a word that agrees (*njegove, medijske, lažne*); right after an auxiliary (*Ministar je navode nazvao lažima*); before *o* and what they are about; before whose they are, with no word before that could state or after a participle or an infinitive (*Sud je razmotrio navode žalbe*) | 13 of 13 verbs, 3 of 3 nouns |
+
+Before the round the 97 verbs were read as the noun 60 times and as the
+command *navòdi* 37 times. Not cues, each tried on sentences written
+against it: *te* alone (also "and": *izvijestila te navode kako*),
+*isti*, *prvi*, *drugi* (who states: *Isti navodi kako*), a country in
+*-ske* (*Iz Hrvatske navode*), a name in *-i* (*Toni navodi*). The
+review of the round took out four cues that had passed the corpus: the
+shape *-ski* (a surname's and an adverb's: *Zelenski navodi kako*, *Sustav
+automatski navodi izvor*; now the list), a verb of claims by its first
+letters (*istraživači navode*, *nakon provjere navode*, *ponovno navode*;
+now whole forms), *ti* anywhere (*On ti navodi primjer*; now only where
+it can open the noun's phrase), and the word alone with a period, which is
+an attribution after a quotation (*Sve je u redu, navodi.*). *navode iz*
+stays the verb (*Kako navode iz policije*), and so does a question after
+the word (*Navodi o čemu se radi*, *Navodi iz kojeg je grada*).
+
+Three more things from the review. *Crna Gora* and *Ravna Gora* have the
+definite adjective, *Cȓnā Gòra* (HJP), beside *cŕna* and *rávna* of the
+list: 32 of the corpus's 42 *crna* are the country. *u kvaru* and *na
+zidu* are the locatives *kváru*, *zídu* of Školski rječnik, beside the
+dative *kvȃru*, *zȋdu* (the rule of *u gradu*). In an exclamation the
+commands of *raditi*, *saditi* and *kvariti* at the head of a clause are
+rising, *Rádi!*, *Ne kvári mi dan!* (Školski rječnik: imp. *rádi*), beside
+the falling present; with a period the present's tone is read (*Radi u
+banci.*, but also *Radi što hoćeš.*). *nedavan*, which the new stem of
+*dávati* took for *ne-* and a participle, is an exact form. Left as
+they are: *posadi* at the head of a clause is the command, also where it
+is the crew's (*Posadi broda prijeti opasnost*); *prikaza*, the
+apparition (HJP *prȉkaza*), is read like the genitive of *príkaz*; *vrata*
+of the neck (*vrȃta*) like the door (*vráta*).
+
+Old against new over 105,000 spellings (hr500k, the golden corpus, the
+documents, sources and tests of the repository) and the 24,763 sentences of
+hr500k: 446 Croatian spellings and 2,320 sentences move, every one in a
+form of the list or of a family named here; Serbian, Bosnian and Slovenian
+read every spelling as before. Tests:
+`a_croatian_testers_accents_of_2026_12_17`,
+`croatian_readings_by_context_of_2026_12_17` in
+`src/common/languages/tests.rs`.
 
 **Ispuna, Hrvata, vatrogasci, kafanica, laganica, muškarci, policajci and nisi,
 12 October 2026.**
