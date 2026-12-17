@@ -1170,13 +1170,15 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("uredim", "urédim"),
         ("uređeno", "uréđeno"),
         ("otvori", "otvòri"),
-        ("otvorim", "otvòrim"),
+        // òtvorim, pòtvrđeno since a Croatian tester's list of 2026-12-17
+        // (ISSUES.md I-76); otvòren stays, as that list marks it
+        ("otvorim", "òtvorim"),
         ("otvoren", "otvòren"),
         ("zatvori", "zatvòri"),
         ("isključi", "iskljúči"),
         ("isključeno", "ìsključeno"),
         ("potvrdi", "potvŕdi"),
-        ("potvrđeno", "potvŕđeno"),
+        ("potvrđeno", "pòtvrđeno"),
         ("objavi", "objávi"),
         ("prijavi", "prijávi"),
         // A Croatian tester, 2026-12-10 (ISSUES.md I-43): pròčitajte, so
@@ -1420,7 +1422,7 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("pacijenata", "pacìjenata"),
         ("veseli ljudi", "vȅseli ljudi"),
         ("to me veseli", "to me vesèli"),
-        ("zaštita", "zàštita"),
+        ("zaštita", "zȃštita"), // long since 2026-12-17 (I-76)
         ("posjekotina", "posjekòtina"),
         ("nepravilnosti", "nepravílnosti"),
         ("nježno", "njȅžno"),
@@ -3293,7 +3295,8 @@ fn place_names_follow_the_dictionaries_in_their_case_forms() {
     // Text in capitals says nothing about places (ZATVORI PROZOR is not the
     // town Prózor)
     assert!(speaker.say("ZATVORI PROZOR") == speaker.say("zatvori prozor"));
-    assert!(speaker.say("u Prozoru") != speaker.say("u prozoru"));
+    // The Croatian window is HJP's prózor too since 2026-12-17 (I-76)
+    assert!(speaker.say("u Prozoru") == speaker.say("u prozoru"));
     // The user's stems come before the table
     assert!(speaker.load_accent_lexicon(r#"{ "entries": [ { "word": "R/ovinj*" } ] }"#));
     assert!(speaker.say("u Rovinju") == speaker.say("u Ròvinju"));
@@ -3505,6 +3508,10 @@ fn english_names_its_emoji_from_emoji_en_json_each_accent_by_its_own_names() {
     for text in ["iPhone", "Windows", "OK"] {
         assert!(dictionary.say(text) == bare.say(text), "{text}");
     }
+    // ... and so do emoji and One UI (ISSUES.md I-77)
+    for text in ["emoji", "emojis", "One UI"] {
+        assert!(dictionary.say(text) == bare.say(text), "{text}");
+    }
 }
 
 /// Bundled OK and NLO replacements are case insensitive whole words
@@ -3599,6 +3606,9 @@ fn technical_words_of_the_bundled_dictionary_in_every_language() {
         ("Windows", "Vindous"),
         ("PC", "PiiSii"),
         ("github", "GitHab"),
+        // a Croatian tester's list of 2026-12-17 (ISSUES.md I-77)
+        ("emoji", "emodži"),
+        ("OneUI", "uanJuuAj"),
     ];
     let mut bare = Speaker::empty();
     for language in ["hr", "sr", "bs", "sl"] {
@@ -3636,6 +3646,15 @@ fn technical_words_of_the_bundled_dictionary_in_every_language() {
             ("githuba", "GitHaba"),
             ("boosta", "buusta"),
             ("playa", "pleja"),
+            // emoji with the endings of Croatian and of Slovenian (I-77)
+            ("emojija", "emodžija"),
+            ("emojiji", "emodžiji"),
+            ("emojije", "emodžije"),
+            ("emojiju", "emodžiju"),
+            ("emojijem", "emodžijem"),
+            ("s emojijima", "s emodžijima"),
+            ("emojijev", "emodžijev"),
+            ("emojijih", "emodžijih"),
         ];
         for &(text, replacement) in FORMS {
             let wanted = bare.say(replacement);
@@ -3645,9 +3664,13 @@ fn technical_words_of_the_bundled_dictionary_in_every_language() {
         }
         failures.finish();
         // mac is left out: its endings would take maca, macu
-        for text in ["playlist", "macro", "boosted", "PCja", "maca", "iPhones", "player"] {
+        for text in ["playlist", "macro", "boosted", "PCja", "maca", "iPhones", "player", "emojis"] {
             assert!(speaker.say(text) == bare.say(text), "{language}: {text}");
         }
+        // One UI as Samsung writes it, with its capitals only (I-77)
+        assert!(speaker.say("One UI") == bare.say("uanJuuAj"), "{language}");
+        assert!(speaker.say("Sučelje One UI 7.") == bare.say("Sučelje uanJuuAj 7."), "{language}");
+        assert!(speaker.say("one UI element") == bare.say("one UI element"), "{language}");
         // A hyphen ends the word: the endings do not take it
         assert!(speaker.say("Windows-aplikacija") == bare.say("Vindous-aplikacija"), "{language}");
     }
