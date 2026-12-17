@@ -3728,6 +3728,10 @@ fn english_names_its_emoji_from_emoji_en_json_each_accent_by_its_own_names() {
     for text in ["iPhone", "Windows", "OK"] {
         assert!(dictionary.say(text) == bare.say(text), "{text}");
     }
+    // ... and so do emoji and One UI (ISSUES.md I-77)
+    for text in ["emoji", "emojis", "One UI"] {
+        assert!(dictionary.say(text) == bare.say(text), "{text}");
+    }
 }
 
 /// Bundled OK and NLO replacements are case insensitive whole words
