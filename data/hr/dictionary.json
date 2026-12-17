@@ -281,6 +281,27 @@
             "caseSensitive": false,
             "wholeWord": true,
             "comment": "Code hosting service; a Croatian tester's list of 2026-12-10, for every language (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
+        },
+        {
+            "grapheme": "emoji(jema|jima|jem|jev|jih|ji|ja|ju|je)?",
+            "phoneme": "emodži$1",
+            "caseSensitive": false,
+            "wholeWord": true,
+            "comment": "The picture characters; a Croatian tester's list of 2026-12-17, for every language (ISSUES.md I-77); with its Croatian and Slovenian case endings, the longer endings first; stressed on the o in every form in the accent lexicons (Sprotni slovar slovenskega jezika: emódži)"
+        },
+        {
+            "grapheme": "OneUI",
+            "phoneme": "uanJuuAj",
+            "caseSensitive": false,
+            "wholeWord": true,
+            "comment": "Samsung's interface, as the tester wrote it; a Croatian tester's list of 2026-12-17, for every language (ISSUES.md I-77)"
+        },
+        {
+            "grapheme": "One UI",
+            "phoneme": "uanJuuAj",
+            "caseSensitive": true,
+            "wholeWord": true,
+            "comment": "The same name as Samsung writes it, with these capitals only: one UI in a sentence of English is left alone (ISSUES.md I-77)"
         }
     ]
 }

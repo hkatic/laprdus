@@ -2350,6 +2350,35 @@ English *-er* where it had a schwa). Test:
 `technical_words_of_the_bundled_dictionary_in_every_language` in
 `tests/formant.rs`.
 
+**Emoji and One UI, 17 December 2026.**
+
+Two more words of the Croatian tester for the bundled dictionary
+(`ISSUES.md` I-77), for every language by the maintainer's decision, as
+the words of I-46: *emoji* is *emodži*, with the case endings of Croatian
+and Slovenian, the longer first (*emojija*, *emojiji*, *emojijem*,
+*emojijima*; *emojijev*, *emojijih*), and *One UI*, Samsung's interface,
+is *uanJuuAj*, as the tester wrote it: *OneUI* in any letters, *One UI*
+only with its capitals, so that *one UI element* in a sentence of English
+is left alone. The accent lexicons have *emodži* on its *o* in every form:
+the rules had the bare word on the first syllable and its other forms on
+the second in Croatian, Serbian and Bosnian, and Slovenian read
+*emodžíja* by the rule for *-ija*. Slovenian *emódži* is the headword of
+Sprotni slovar slovenskega jezika 2014-2017 on Fran ("emódži, emoji");
+SSKJ², the Pravopis and Sloleks do not have the word. HJP and Školski
+rječnik have neither *emoji* nor *emodži*. Tests:
+`technical_words_of_the_bundled_dictionary_in_every_language` in
+`tests/formant.rs`, `emodzi_is_stressed_on_the_o_in_every_form` in
+`src/common/languages/tests.rs`, `slovenian_emodzi_on_the_o_2026_12_17` in
+`src/common/languages/sl/tests.rs`.
+
+The Slovenian tables were regenerated from Sloleks 3.1 and OptiLEX to check
+that the new hand entry changes none of them, and it does not. The
+regenerated `forms.txt` is one form shorter than the table had been since
+9 December, 96,217: Sloleks's network-accented *kindlè*, which the hand
+entry *kíndle* of 15 December (I-60) replaced, had stayed in it because
+the tables were not made again then. The reading was the hand entry's
+either way.
+
 **Napredak and paket, 11 December 2026, evening.**
 
 The Croatian tester's next list (`ISSUES.md` I-57), in the same marks:

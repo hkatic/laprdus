@@ -2118,4 +2118,10 @@ pub(super) static ENTRIES: &[&str] = &[
     // nȅdāvan (HJP), which the new stem of dávati would read as ne- and a
     // participle (the review of the round, 2026-12-17)
     "n'edavan",
+
+    // emodži, which the bundled dictionary writes for emoji in its case
+    // forms (a Croatian tester, 2026-12-17, ISSUES.md I-77): on the o in
+    // every form, emòdži, where English has it (the rules had the bare word
+    // on its first syllable and its other forms on the second)
+    "em'odži||ja|ju|jem|ji|je|jima",
 ];

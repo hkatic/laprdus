@@ -11,13 +11,16 @@ Testers are named by role only.
 
 ## Open
 
-### I-77 emoji and One UI are read as they are spelled
-
-- **Where:** every platform (the bundled pronunciation dictionary), every language
-- **Reported:** the Croatian tester, 2026-12-17: *emoji* is to be *emodži*, in its case forms too (*emodžija*, *emodžiji*, *emodžije*, *emodžijem*, *emodžijima*), and *oneui* is to be *uanJuuAj*
-- **Is:** *emoji* is read with a j, *oneui* as one word, and *One UI* as "one u i"
-
 ## Fixed, waiting for confirmation
+
+### I-77 emoji and One UI were read as they are spelled
+
+- **Where:** every platform (the bundled pronunciation dictionary and the accent lexicons), every language
+- **Reported:** the Croatian tester, 2026-12-17: *emoji* is to be *emodži*, in its case forms too (*emodžija*, *emodžiji*, *emodžije*, *emodžijem*, *emodžijima*), and *oneui* is to be *uanJuuAj*
+- **Was:** *emoji* was read with a j, *oneui* as one word, and *One UI* as "one u i". *emodži*, written so, had its bare form on the first syllable and its case forms on the second in Croatian, Serbian and Bosnian, and Slovenian read *emodžíja* by the rule for -ija.
+- **Now:** the bundled dictionary (`data/hr/dictionary.json`), for every language by the maintainer's decision, as the technical words of I-46: *emoji* with the case endings of Croatian and Slovenian, the longer first, is *emodži* with the same ending (*emojijima* *emodžijima*, *emojijev* *emodžijev*); *OneUI* in any letters and *One UI* with its capitals are *uanJuuAj*, so *one UI element* in an English sentence is left alone. The accent lexicons have *emodži* on its o in every form: an entry in `entries.rs` of `hr`, `sr` and `bs`, and Slovenian *emódži* in `HAND_ENTRIES` (`sl/lexicon.rs`), the headword of Sprotni slovar slovenskega jezika 2014-2017 on Fran; SSKJ², Slovenski pravopis 2001 and Sloleks do not have the word, nor do HJP and Školski rječnik. The Slovenian tables were made again from Sloleks 3.1 and OptiLEX: the new entry changes none, and `forms.txt` is one form shorter, 96,217, without Sloleks's *kindlè*, which had stayed in it when I-60 added the hand entry *kíndle* without regenerating (the reading was the hand entry's either way). Checked: the new tests fail on the tree before the change; old against new over 104,931 spellings, only *emodži* and its forms move, in all four languages; the golden corpus, every hash old against new: 34 of 68,207 renderings differ, the six lines with the word *emoji*, in each language. Tests: `technical_words_of_the_bundled_dictionary_in_every_language` (`tests/formant.rs`), `emodzi_is_stressed_on_the_o_in_every_form` (`src/common/languages/tests.rs`), `slovenian_emodzi_on_the_o_2026_12_17` (`src/common/languages/sl/tests.rs`). "Emoji and One UI, 17 December 2026" in `docs/formant.md`, `.claude/rules/slovenian.md`, both changelogs.
+- **Fixed in:** the commit of this entry
+- **To confirm:** the Croatian tester (*emodži* on the o, *uanJuuAj* for One UI) and the Slovenian tester (*emódži*, and One UI), both asked in their folders
 
 ### I-76 Croatian: a tester's sixth list of accents
 

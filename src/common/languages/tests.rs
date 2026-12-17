@@ -3053,6 +3053,22 @@ fn croatian_readings_by_context_of_2026_12_17() {
     assert_eq!(stress_of(&read(&frontend, "Radi u banci"), 0), stress_of(&read(&frontend, "rȃdi"), 0));
 }
 
+/// emodži, which the bundled dictionary writes for emoji (a Croatian
+/// tester's list of 2026-12-17, ISSUES.md I-77), is stressed on its o in
+/// every form and every language; the rules had the bare word on its first
+/// syllable and the other forms on the second.
+#[test]
+fn emodzi_is_stressed_on_the_o_in_every_form() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        for word in ["emodži", "emodžija", "emodžiju", "emodžijem", "emodžiji", "emodžije", "emodžijima", "EMODŽI"]
+        {
+            let stress = stress_of(&read(&frontend, word), 0);
+            assert!(matches!(stress[..], [(1, _, false)]), "{language:?} {word}: {stress:?}");
+        }
+    }
+}
+
 /// App names on the syllable English stresses, in every form (the
 /// maintainer's report of 2026-12-15, ISSUES.md I-60): Notepad and others
 /// the rules stressed in the middle; Telegram with a capital, beside the

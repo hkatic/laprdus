@@ -3445,6 +3445,9 @@ fn technical_words_of_the_bundled_dictionary_in_every_language() {
         ("Windows", "Vindous"),
         ("PC", "PiiSii"),
         ("github", "GitHab"),
+        // a Croatian tester's list of 2026-12-17 (ISSUES.md I-77)
+        ("emoji", "emodži"),
+        ("OneUI", "uanJuuAj"),
     ];
     let mut bare = Speaker::empty();
     for language in ["hr", "sr", "bs", "sl"] {
@@ -3482,6 +3485,15 @@ fn technical_words_of_the_bundled_dictionary_in_every_language() {
             ("githuba", "GitHaba"),
             ("boosta", "buusta"),
             ("playa", "pleja"),
+            // emoji with the endings of Croatian and of Slovenian (I-77)
+            ("emojija", "emodžija"),
+            ("emojiji", "emodžiji"),
+            ("emojije", "emodžije"),
+            ("emojiju", "emodžiju"),
+            ("emojijem", "emodžijem"),
+            ("s emojijima", "s emodžijima"),
+            ("emojijev", "emodžijev"),
+            ("emojijih", "emodžijih"),
         ];
         for &(text, replacement) in FORMS {
             let wanted = bare.say(replacement);
@@ -3491,9 +3503,13 @@ fn technical_words_of_the_bundled_dictionary_in_every_language() {
         }
         failures.finish();
         // mac is left out: its endings would take maca, macu
-        for text in ["playlist", "macro", "boosted", "PCja", "maca", "iPhones", "player"] {
+        for text in ["playlist", "macro", "boosted", "PCja", "maca", "iPhones", "player", "emojis"] {
             assert!(speaker.say(text) == bare.say(text), "{language}: {text}");
         }
+        // One UI as Samsung writes it, with its capitals only (I-77)
+        assert!(speaker.say("One UI") == bare.say("uanJuuAj"), "{language}");
+        assert!(speaker.say("Sučelje One UI 7.") == bare.say("Sučelje uanJuuAj 7."), "{language}");
+        assert!(speaker.say("one UI element") == bare.say("one UI element"), "{language}");
         // A hyphen ends the word: the endings do not take it
         assert!(speaker.say("Windows-aplikacija") == bare.say("Vindous-aplikacija"), "{language}");
     }
