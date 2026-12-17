@@ -1977,6 +1977,26 @@ fn slovenian_compounds_of_samo_take_the_accent_of_the_second_part() {
     );
 }
 
+/// emodži, which the bundled dictionary writes for emoji (ISSUES.md I-77),
+/// on its o in every Slovenian form: emódži, the headword of Sprotni slovar
+/// slovenskega jezika on Fran. The rule for -ija had read emodžíja.
+#[test]
+fn slovenian_emodzi_on_the_o_2026_12_17() {
+    let frontend = slovenian();
+    check(
+        &frontend,
+        &[
+            ("emodži", "Em'ó:dži"),
+            ("emodžija", "Em'ó:džija"),
+            ("z emodžijem", "z Em'ó:džijEm"),
+            ("emodžiji", "Em'ó:džiji"),
+            ("emodžijev", "Em'ó:džijEw"),
+            ("emodžijih", "Em'ó:džijih"),
+            ("Emodži", "Em'ó:dži"),
+        ],
+    );
+}
+
 /// More app names on the syllable English stresses, with their case forms
 /// (the maintainer's report of 2026-12-15, ISSUES.md I-60); Android stays
 /// the androíd of the dictionaries, and a name with inner capitals keeps its
