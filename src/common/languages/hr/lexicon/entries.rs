@@ -1014,8 +1014,10 @@ pub(super) static ENTRIES: &[&str] = &[
     // The requested adjective vȅseli differs from vesèli (veseliti).
     // Nearby verbal cues restore the verb in the frontend's phrase pass.
     "v^eseo", "v^esel|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
-    // ŠR zàštita (HJP zȃštita); G plural zȁštītā is contextual.
-    "z/aštit|a|e|i|u|o|om|ama",
+    // HJP zȃštita, long as a Croatian tester asks (2026-12-17, ISSUES.md
+    // I-76; Školski rječnik zàštita, G plural zȁštītā, which it was until
+    // then, with the genitive plural read from the clause).
+    "z^a:štit|a|e|i|u|o|om|ama",
     "posjek/otin|a|e|i|u|o|om|ama",
     "neprav/i:lnost||i|ima", "neprav/i:lnošću",
     "nj^ežan", "nj/ežna",
@@ -2012,4 +2014,114 @@ pub(super) static ENTRIES: &[&str] = &[
     "n'otepad||a|u|om|i|e|ov|ima", "'amazon||u|om|ov|ova|ovo|ovi|ove|ovu|ovog|ovoj|ovom|ovih|ovim",
     "'acrobat||a|u|om", "d'eezer||a|u|om", "f'oobar||a|u|om", "p'atreon||a|u|om", "b'inance||a|u|om",
     "t^elegram||a|u|om|i|e|ima",
+
+    // The Croatian tester's sixth list, 2026-12-17 (ISSUES.md I-76;
+    // docs/formant.md, "Stress"), every form of each word, by the rules of
+    // the fifth list above: the tester's syllable and, under a double mark,
+    // length; the tone of HJP and Školski rječnik (looked up 2026-12-17), and
+    // their length under a single mark. The verbs are in verbs.rs, navodi
+    // and navode in homographs() of clause.rs.
+    //
+    // Long, as in the dictionaries: plȃv pláva, žȗt žúta, cȓn cŕna, slȃn
+    // slána, žȋv žíva (the definite forms falling, the feminine rising, as
+    // glȗh above; živi and žive, also žívjeti's, rising), zlátna zlȃtnī and
+    // zlȃto (the bare zlatan, also the name Zlatan, stays), rávan rȃvnī
+    // rȃvno, kváran kvȃrnī and kvȃr (kvȁrovi stays), rȃdnī, národnī,
+    // rázvōjnī, préthodan, róza, žȇnka, pláža, mȇso, kȓv (kȑvi, kȑvāv stay
+    // short), nȏž nóža, zȋd zȋda (zȉdovi stays), prózor, vráta, pódne
+    // pódneva, príkaz (HJP; Školski prìkaz), pótez (HJP's second form beside
+    // pȍtēz), dváput, tríput, zvȗčnīk, and HJP's záštitnī, záštitnīk beside
+    // zȃštita
+    "pl^a:v||o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "pl/a:va",
+    "ž^u:t||o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "ž/u:ta",
+    "c^r:n||o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "c/r:na",
+    "sl^a:n||o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "sl/a:na",
+    "ž^i:v||o|u|og|oga|om|ome|omu|oj|ih|ima", "ž/i:v|a|i|e",
+    "zl/a:tna", "zl^a:tn|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "zl^a:t|o|a|u|om",
+    "r/a:van", "r/a:vna", "r^a:vn|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "kv/a:ran", "kv/a:rna", "kv^a:rn|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "kv^a:r||a|u|om",
+    "r^a:dn|i|a|o|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "n/a:rodn|i|a|o|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "r/a:zvojn|i|a|o|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "pr/e:thod|an|na|no|ni|ne|nu|nog|noga|nom|nome|nomu|noj|nih|nim|nima",
+    "r/o:z|a|e|i|u|om",
+    "ž^e:nk|a|e|i|u|o|om|ama",
+    "pl/a:ž|a|e|i|u|o|om|ama",
+    "m^e:s|o|a|u|om",
+    "k^r:v",
+    "n^o:ž", "n/o:ž|a|u|em|evi|eva|eve|evima",
+    "z^i:d||a|u|om",
+    "pr/o:zor||a|u|om|i|e|ima",
+    "vr/a:t|a|ima",
+    "p/o:dne", "p/o:dnev|a|u|om|ima",
+    "pr/i:kaz||a|u|om|i|e|ima",
+    "p/o:tez||a|u|om|i|e|ima",
+    "dv/a:put", "tr/i:put",
+    "zv^u:čni|k|ka|ku|kom|ke|ci|cima|če",
+    "z/a:štitn|i|a|o|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "z/a:štitni|k|ka|ku|kom|ke|ci|cima|če",
+    // The falling presents of HJP's dávati dȃjēm, skákati skȃčēm, skrétati
+    // skrȇćēm, prúžati prȗžām, sáditi sȃdīm, kváriti kvȃrīm and ráditi
+    // rȃdīm (VERBS has the infinitives; radi was long rising and is on the
+    // list again, as rúkuje was). prèskāčēm beside preskákati
+    "d^a:j|em|eš|e|emo|ete|u",
+    "sk^a:č|em|eš|e|emo|ete|u",
+    "skr^e:ć|em|eš|e|emo|ete|u",
+    "pr^u:ž|am|aš|a|amo|ate|aj|ajmo|ajte",
+    "s^a:d|im|iš|i|imo|e",
+    "kv^a:r|im|iš|i|imo|e",
+    "r^a:d|im|iš|i|imo",
+    "pr/eskač|em|eš|e|emo|ete|u",
+    // sàdržī is no command (Sadrži oglase), and òtvorīm, zàtvorīm have the
+    // dictionaries' accent while otvòren stays, as the tester marks it
+    "s/adrži", "/otvor|im|iš|imo", "z/atvor|im|iš|imo",
+    // izgòvārām, but the command stays izgováraj, as the fifth list has it
+    "izgov/a:raj||mo|te",
+    //
+    // Long where the dictionaries have a short vowel: smȅđ, sùnčan, tàblica
+    "sm^e:đ||a|e|i|u|eg|ega|em|emu|oj|om|ih|im|ima",
+    "s/u:nčan||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "t/a:blic|a|e|i|u|o|om|ama",
+    //
+    // Another syllable, as in the dictionaries: motòrika, vjetròvit,
+    // povjetárac (G mn povjètārācā), palačínka (G mn palàčīnākā), smanjénje,
+    // jedànpūt, sìstēm sistéma, razìna (Školski; HJP ràzina), kùhača (HJP;
+    // Školski kȕhača), prèvođēnje and nàvođēnje, lȉmūn lȉmūna (Školski)
+    "mot/orik|a|e|u|o|om", "mot/orici",
+    "vjetr/ovit||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "povjet/a:r|ac|ca|cu|cem|ci|ce|cima", "povj/etaraca",
+    "palač/i:nk|a|e|i|u|o|om|ama", "pal/ačinaka",
+    "smanj/e:nj|e|a|u|em|ima",
+    "jed/anput",
+    "sist/e:m|a|u|om|i|e|ima",
+    "raz/in|a|e|i|u|o|om|ama",
+    "k/uhač|a|e|i|u|o|om|ama",
+    "pr/evođenj|e|a|u|em|ima", "n/avođenj|e|a|u|em|ima",
+    "l/imun||a|u|om|i|e|ima",
+    // The genitive plural of a noun in -kt keeps its syllable (HJP ìnsekt,
+    // G mn ìnsekātā; àspekt, èfekt, dèfekt, dijàlekt, kònflikt, arhìtekt,
+    // intèlekt): the default read them like kandidáta
+    "/insekata", "/aspekata", "/efekata", "d/efekata", "dij/alekata", "k/onflikata", "arh/itekata",
+    "int/elekata",
+    //
+    // Where the tester departs from the dictionaries. krùmpīr, plàfōn and
+    // nìvō keep the first syllable in every case (the maintainer's
+    // decision; HJP krumpíra, plafóna, nivòa). pokrétanje, long on its
+    // second syllable (HJP and Školski pòkretānje), and with it okrétanje
+    // (HJP okrétati; Školski òkretānje), skrétanje (both), zakrétanje and
+    // preokrétanje (HJP zàkretati, preòkretati)
+    "kr/umpir||a|u|om|i|e|ima",
+    "pl/afon||a|u|om|i|e|ima",
+    "n/ivo||a|u|om|i|e|ima",
+    "pokr/e:tanj|e|a|u|em|ima", "okr/e:tanj|e|a|u|em|ima", "skr/e:tanj|e|a|u|em|ima",
+    "zakr/e:tanj|e|a|u|em|ima", "preokr/e:tanj|e|a|u|em|ima",
+
+    // nȅdāvan (HJP), which the new stem of dávati would read as ne- and a
+    // participle (the review of the round, 2026-12-17)
+    "n'edavan",
+
+    // emodži, which the bundled dictionary writes for emoji in its case
+    // forms (a Croatian tester, 2026-12-17, ISSUES.md I-77): on the o in
+    // every form, emòdži, where English has it (the rules had the bare word
+    // on its first syllable and its other forms on the second)
+    "em'odži||ja|ju|jem|ji|je|jima",
 ];

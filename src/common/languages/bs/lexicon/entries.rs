@@ -946,4 +946,10 @@ pub(super) static ENTRIES: &[&str] = &[
     // mastòdont), in any case ----
     "n'otepad||a|u|om|i|e|ov|ima", "'amazon||u|om|ov|ova|ovo|ovi|ove|ovu|ovog|ovoj|ovom|ovih|ovim",
     "'acrobat||a|u|om", "d'eezer||a|u|om", "f'oobar||a|u|om", "p'atreon||a|u|om", "b'inance||a|u|om",
+
+    // emodži, which the bundled dictionary writes for emoji in its case
+    // forms (a Croatian tester, 2026-12-17, ISSUES.md I-77): on the o in
+    // every form, emòdži, where English has it (the rules had the bare word
+    // on its first syllable and its other forms on the second)
+    "em'odži||ja|ju|jem|ji|je|jima",
 ];

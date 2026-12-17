@@ -441,7 +441,7 @@ fn before_modifiers(spelling: &[Vec<char>], i: usize, modifier: impl Fn(&[char])
 /// exact entry.
 /// N/V pl sȃti likewise differs from G pl sátī ("pet sati"). Croatian
 /// omits the unstressed final length, as in the rest of its lexicon.
-fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>]) {
+fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>], punct: Punctuation) {
     const LOCATIVE: &[&str] = &["u", "na", "o", "po", "pri"];
     let count = words.len();
     let user_verbs = frontend.user_verbs();
@@ -575,6 +575,196 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>]) {
         word.set_long(nucleus, long);
         word.stress = Some(nucleus);
         word.accent = accent;
+    }
+    // návodi, návode, the plural of návod, versus nàvodī, nàvodē of navòditi
+    // (HJP; a Croatian tester, 2026-12-17, ISSUES.md I-76). The verb is the
+    // commoner one, 97 of the 100 tokens of hr500k, and the default, at the
+    // head of a clause too (Navodi se da, Navode kako; the maintainer's
+    // decision). The noun is read where the clause shows it:
+    // - after a word that agrees with it (ti navodi, medijski navodi, ruski
+    //   navodi, njegove navode). The words are a list: the shape -ski is also
+    //   a surname's and an adverb's (Zelenski navodi, automatski navodi).
+    //   "ti" only where it can open the noun's phrase (On ti navodi primjer
+    //   has the pronoun);
+    // - navodi with the verb it is the subject of: su, nisu, će, bi after it,
+    //   su, nisu, jesu, postoje before it (Ti su navodi netočni, Postoje
+    //   navodi da, Pojavili su se navodi, Ovo su samo navodi);
+    // - before "o" and what they are about (navodi o korupciji), and with no
+    //   word before that could state, before whose they are, and navodi
+    //   before "iz" (Navodi optužnice, Navodi iz članka; but Policija navodi
+    //   prijave građana, Marulić navodi iz Petrarke, Kako navode iz
+    //   policije). Not before a question word (Navodi o čemu se radi, Navodi
+    //   iz kojeg je grada);
+    // - navode after a preposition or beside a verb that has claims as its
+    //   object, past its auxiliary and the words that agree (uz navode,
+    //   negirao navode, odbacio je sve te navode, Te navode odbacio je
+    //   ministar). The verbs are whole forms: the same stems begin nouns and
+    //   adverbs (istraživači navode, nakon provjere navode, ponovno navode);
+    // - navodi alone as a heading. With a period it follows a quotation
+    //   (Sve je u redu, navodi.), and between commas it is an insertion.
+    // Not cues: "te" alone, also "and" (te navode kako), "one", "prvi",
+    // "drugi" and "isti", which are also who states, a country's name in
+    // -ske (iz Hrvatske navode), "ranije" and "kasnije" before navode, and a
+    // participle by its ending: it is as often who states (Okrivljeni navodi
+    // da, Oštećeni navodi, Anketirani navode)
+    for (i, word) in words.iter_mut().enumerate() {
+        let plural_object = eq(&word.w, "navode");
+        if fixed(word) || !(plural_object || eq(&word.w, "navodi")) || word.nuclei.len() != 3 {
+            continue;
+        }
+        #[rustfmt::skip] // rows of words
+        const AGREEING: &[&str] = &[
+            "ov", "sv", "takv", "ovakv", "njegov", "njezin", "njen", "njihov", "moj", "tvoj", "svoj", "naš", "vaš",
+            "nek", "mnog", "brojn", "razn", "ostal", "sličn", "nov", "star", "medijsk", "novinsk", "novinarsk",
+            "služben", "neslužben", "točn", "netočn", "lažn", "istinit", "neistinit", "sporn", "naveden", "iznesen",
+            "objavljen", "spomenut", "citiran", "pojedin", "određen", "ozbiljn", "tešk", "neutemeljen", "provjeren",
+            "neprovjeren", "nepotvrđen", "anonimn", "takozvan", "gornj", "sljedeć", "navodn", "ključn", "glavn",
+            "osnovn", "policijsk", "sudsk", "tužiteljsk", "optužničk", "političk", "stranačk", "oporben",
+        ];
+        // Whose claims: with -i they agree (ruski navodi, raniji navodi);
+        // with -e they are also a country or an adverb (iz Njemačke navode,
+        // kasnije navode), so there they only stand between the claims and
+        // the verb that governs them (odbacio je ruske navode)
+        #[rustfmt::skip]
+        const ORIGINS: &[&str] = &[
+            "ranij", "kasnij", "rusk", "ukrajinsk", "američk", "britansk", "njemačk", "francusk", "talijansk", "grčk",
+            "tursk", "srpsk", "hrvatsk", "bosansk", "slovensk", "mađarsk", "izraelsk", "palestinsk", "iransk",
+            "kinesk", "europsk", "zapadn", "stran", "domać",
+        ];
+        const WHOSE: &[&str] =
+            &["optužnice", "optužbe", "tužbe", "žalbe", "prijave", "obrane", "tužiteljstva", "tužitelja", "svjedoka"];
+        // What is done with claims: odbaciti, demantirati, opovrgnuti,
+        // potvrditi, negirati, komentirati, provjeriti, ispitati, iznijeti,
+        // istražiti, osporiti, ponoviti, prenijeti, pobiti, poreći, sadržati
+        const CLAIM_I: &[&str] = &["odbac", "potvrd", "provjer", "istraž", "ospor", "ponov"];
+        const CLAIM_A: &[&str] =
+            &["demantir", "negir", "komentir", "opovrgav", "osporav", "provjerav", "ponavlj", "sadržav"];
+        #[rustfmt::skip]
+        const CLAIM_FORMS: &[&str] = &[
+            "odbacuje", "odbacuju", "potvrđuje", "potvrđuju", "istražuje", "istražuju", "ispituje", "ispituju",
+            "ispitao", "ispitala", "ispitali", "ispitati", "iznio", "iznijela", "iznijeli", "iznosi", "iznose",
+            "iznijeti", "prenio", "prenijela", "prenijeli", "prenosi", "prenose", "prenijeti", "pobio", "pobila",
+            "pobili", "pobija", "pobijaju", "pobiti", "porekao", "porekla", "porekli", "poriče", "poriču", "poreći",
+            "opovrgnuo", "opovrgnula", "opovrgnuli", "opovrgao", "opovrgla", "opovrgli", "opovrgnuti", "odbio",
+            "odbila", "odbili", "odbija", "odbijaju", "odbiti", "sadrži", "sadrže",
+        ];
+        const AUXILIARIES: &[&str] = &["je", "su", "sam", "si", "smo", "ste", "će", "ću", "ćemo", "bi", "nije", "nisu"];
+        // Words after which the noun's phrase may begin: nothing before the
+        // word can then be who states
+        const LINKS: &[&str] = &["da", "kako", "što", "i", "a", "ali", "jer", "ako", "te", "pa", "no", "dok", "iako"];
+        let stem_of = |w: &[char], stems: &[&str], ending: char| {
+            w.split_last().is_some_and(|(&last, stem)| last == ending && is_one_of(stem, stems))
+        };
+        let claim_verb = |w: &[char]| {
+            let form = |stems: &[&str], endings: &[&str]| {
+                stems.iter().any(|stem| starts_with(w, stem) && is_one_of(&w[stem.chars().count()..], endings))
+            };
+            is_one_of(w, CLAIM_FORMS)
+                || form(CLAIM_I, &["io", "ila", "ilo", "ili", "ile", "iti", "it", "ivši"])
+                || form(CLAIM_A, &["ao", "ala", "alo", "ali", "ale", "ati", "at", "a", "aju", "ajući"])
+        };
+        let question_word = |w: &[char]| {
+            ["koj", "čij", "kakv", "kolik"].iter().any(|stem| starts_with(w, stem))
+                || is_one_of(w, &["čemu", "čega", "čime", "čim", "kome", "komu", "kom", "koga", "tko", "što", "gdje"])
+        };
+        let ending = if plural_object { 'e' } else { 'i' };
+        let before = |back: usize| i.checked_sub(back).map(|at| &spelling[at][..]);
+        let after = |ahead: usize| spelling.get(i + ahead).map(Vec::as_slice);
+        let opens_phrase = before(1).is_none_or(|w| is_one_of(w, LINKS));
+        let about = |preposition: &str| {
+            after(1).is_some_and(|w| eq(w, preposition)) && after(2).is_some_and(|w| !question_word(w))
+        };
+        let whose = after(1).is_some_and(|w| is_one_of(w, WHOSE));
+        // Navodi koji su se pojavili, Navode koje je iznio
+        let which = after(1).is_some_and(|w| eq(w, if plural_object { "koje" } else { "koji" }))
+            && after(2).is_some_and(|w| is_one_of(w, &["su", "nisu", "se", "je", "će", "bi"]));
+        // "Kako navode iz policije" has the verb: who states is named after it
+        let from = !plural_object && about("iz");
+        let mut noun = about("o") || (opens_phrase && (from || whose || which));
+        if plural_object {
+            // Past the words that agree, and "te", to what governs them
+            let mut at = i;
+            while at > 0 && i - at < 2 {
+                let w = &spelling[at - 1];
+                let agrees = stem_of(w, AGREEING, ending);
+                if !(agrees || eq(w, "te") || stem_of(w, ORIGINS, ending)) {
+                    break;
+                }
+                noun |= agrees;
+                at -= 1;
+            }
+            fn past_auxiliary<'a>(first: Option<&'a [char]>, second: Option<&'a [char]>) -> Option<&'a [char]> {
+                match first {
+                    Some(w) if is_one_of(w, AUXILIARIES) => second,
+                    other => other,
+                }
+            }
+            let governor = past_auxiliary(at.checked_sub(1).map(|at| &spelling[at][..]), before(i - at + 2));
+            // A verb in the plural cannot follow an auxiliary (Ministar je
+            // navode nazvao lažima, Čuo sam navode da), and whose they are
+            // follows a participle or an infinitive as their object (Sud je
+            // razmotrio navode žalbe; but Tužitelji navode optužnice)
+            let object = before(1).is_some_and(|w| {
+                is_one_of(w, AUXILIARIES)
+                    || (whose && w.len() > 4 && ends_with_any(w, &["ao", "io", "eo", "uo", "la", "li", "le", "ti"]))
+            });
+            noun |= at.checked_sub(1).is_some_and(|at| is_one_of(&spelling[at], &["na", "za", "uz", "kroz"]))
+                || object
+                || governor.is_some_and(claim_verb)
+                || past_auxiliary(after(1), after(2)).is_some_and(claim_verb);
+        } else {
+            let agrees = |w: &[char]| stem_of(w, AGREEING, ending) || stem_of(w, ORIGINS, ending);
+            // Ti navodi, Svi ti navodi; after "da" it is as often the
+            // pronoun (Da ti navodi primjer), and the noun then has its verb
+            // after it (da ti navodi nisu točni)
+            let these = before(1).is_some_and(|w| eq(w, "ti"))
+                && before(2).is_none_or(|w| agrees(w) || is_one_of(w, &["su", "nisu", "i", "a", "ali"]));
+            // Pojavili su se navodi, Ovo su samo navodi, Jesu li navodi točni
+            let mut back = 1;
+            while back <= 2 && before(back).is_some_and(|w| is_one_of(w, &["se", "samo", "li", "još", "već", "i"])) {
+                back += 1;
+            }
+            let exist = before(back).is_some_and(|w| {
+                is_one_of(w, &["su", "nisu", "jesu", "postoje", "kruže", "stižu", "slijede", "pojavljuju"])
+            });
+            noun |= before(1).is_some_and(agrees)
+                || these
+                || exist
+                || after(1).is_some_and(|w| is_one_of(w, &["su", "nisu", "će", "neće", "bi"]))
+                || (count == 1 && matches!(punct, Punctuation::None | Punctuation::Colon | Punctuation::Newline));
+        }
+        word.shorten();
+        word.set_long(0, noun);
+        word.stress = Some(0);
+        word.accent = Accent::Rising;
+    }
+    // The review of the round of 2026-12-17 (ISSUES.md I-76):
+    // - Cȓnā Gòra, Rȃvnā Gòra (HJP): the definite adjective of the name,
+    //   beside cŕna, rávna of the tester's list;
+    // - Otvòrimo prozore, Zatvòrimo vrata: "let us" at the head of a clause,
+    //   beside the present òtvorimo (kad òtvorimo);
+    // - Rádi!, Ne rádi to!, Sádi drveće!, Ne kvári mi dan!: the command of
+    //   raditi, saditi and kvariti in an exclamation (Školski rječnik: imp.
+    //   rádi), beside the present rȃdī, which a period leaves (Radi u banci.)
+    for (i, word) in words.iter_mut().enumerate() {
+        if fixed(word) {
+            continue;
+        }
+        let next = spelling.get(i + 1).map(Vec::as_slice);
+        let heads = i == 0
+            || (i == 1
+                && is_one_of(&spelling[0], &["ne", "samo", "i", "pa", "a", "hajde", "ajde", "daj", "sad", "sada"]));
+        if is_one_of(&word.w, &["crna", "ravna"]) && next.is_some_and(|w| eq(w, "gora")) {
+            word.accent = Accent::Falling;
+        } else if heads && count > 1 && is_one_of(&word.w, &["otvorimo", "zatvorimo"]) && word.nuclei.len() == 4 {
+            word.stress = Some(1);
+            word.accent = Accent::Rising;
+        } else if heads
+            && punct == Punctuation::Exclamation
+            && is_one_of(&word.w, &["radi", "radimo", "sadi", "sadimo", "kvari", "kvarimo"])
+        {
+            word.accent = Accent::Rising;
+        }
     }
     // porádi, the command and the third person of poráditi (the tester's, I-58;
     // Poradi na tome, da poradi na sebi), versus the preposition pȍradi (HJP),
@@ -1046,6 +1236,7 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>]) {
         if is(&[
             "satu", "radu", "daru", "vlasti", "bolu", "boli", "strani", "vijesti", "čari", "glasu", "repu", "zvuku",
             "stanu", "stvari", "padu", "danu", "viru", "vragu", "mraku", "zraku", "gradu", "miru", "planu", "nizu",
+            "kvaru", "zidu",
         ]) {
             // "na boli", "na vijesti", "u vijesti" are the accusative
             // (žaliti se na bȏli, reagirati na vijȇsti, ući u vijȇsti)
@@ -1083,8 +1274,6 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>]) {
             rising = governed(&|w| !is_one_of(w, GENITIVE_SOUL) && ends_with(w, "e"))
                 .is_some_and(|w| is_one_of(w, GENITIVE_SOUL))
                 || eq(previous, "mirne");
-        } else if is(&["zaštita"]) && plural_genitive_cue(previous) {
-            word.accent = Accent::Falling; // ŠR G plural zȁštītā
         } else if is(&["događaju", "osjećaju"]) {
             // Present dogáđajū / òsjećajū versus D/L of the nouns
             // dȍgađāj / ȍsjećāj. A governing preposition, optionally
@@ -1354,11 +1543,38 @@ pub(super) fn process(frontend: &Frontend, text: &[char], punct: Punctuation, le
 
     // ---- Per-word analysis: phones and lexical stress ----
     // A command opens its clause, alone or after a word like these ("Ne
-    // zaboravi", "I potvrdi", "Molim potvrdi"); see StressRules::form_of.
+    // zaboravi", "I potvrdi", "Molim potvrdi", "Potom zadrži tipku"; a
+    // gesture's "Dvaput dodirni i zadrži": ISSUES.md I-76); see
+    // StressRules::form_of.
     const OPENERS: &[&str] = &[
         "ne", "i", "a", "pa", "te", "ili", "ali", "da", "zatim", "onda", "sada", "sad", "molim", "molimo", "odmah",
-        "prvo", "nemoj",
+        "prvo", "nemoj", "dvaput", "triput", "potom", "najprije", "hajde", "ajde", "daj", "barem", "obavezno",
+        "svakako",
     ];
+    // "Dugo pritisni i zadrži", "Kratko dodirni": dugo and kratko open a
+    // command only before the verb of a gesture. Elsewhere they are a
+    // narrative's adverbs (Kratko zaključi da je sve u redu) or an adjective
+    // (Dugo odgovori nisu stizali)
+    #[rustfmt::skip]
+    const GESTURES: &[&str] = &[
+        "pritisni", "pritisnite", "dodirni", "dodirnite", "drži", "držite", "zadrži", "zadržite", "klikni",
+        "kliknite", "kucni", "kucnite",
+    ];
+    // A command's object may stand between a word of sequence at the head
+    // and the command (Dodirni stavku, zatim je zadrži; Upiši lozinku, a onda
+    // je ponovi). Only the verbs whose third person is apart from their
+    // command are read so: "je" is as well the auxiliary before a noun
+    // spelled like a command (Zatim je prijavi dodao novi dokaz)
+    const SEQUENCE: &[&str] = &["zatim", "onda", "potom", "pa", "i", "te", "ili", "odmah", "sada", "sad"];
+    // Commands that are no third person as well (pritisne, upiše, odabere),
+    // besides those in a consonant and -ni (dodirni, klikni, stisni)
+    #[rustfmt::skip]
+    const COMMANDS_ONLY: &[&str] = &[
+        "upiši", "napiši", "odaberi", "izaberi", "unesi", "povuci", "prijeđi", "uđi", "izađi", "idi", "dođi", "pošalji",
+        "uzmi", "reci", "kreni", "pokreni", "stani", "skini", "prekini", "okreni", "pričekaj", "pokušaj", "kopiraj",
+    ];
+    // ... and the third persons in a consonant and -ni (On objasni i ponovi)
+    const THIRD_PERSONS_IN_NI: &[&str] = &["objasni", "razjasni", "pojasni", "kazni", "zakasni", "isprazni"];
     // Words a command opening its clause is spelled like, though they are
     // none: pronouns, determiners and the adjectives that most often open a
     // sentence. A name in -i (Toni dođe i uključi) still counts as a command;
@@ -1379,37 +1595,76 @@ pub(super) fn process(frontend: &Frontend, text: &[char], punct: Punctuation, le
     let mut previous: Vec<char> = Vec::new();
     let mut before_previous: Vec<char> = Vec::new();
     let mut previous_at_head = false;
+    let mut before_previous_at_head = false;
     for (i, word) in words.iter_mut().enumerate() {
         let at_head = opens_clause;
-        opens_clause &= is_one_of(&word.w, OPENERS);
+        let next = spelling.get(i + 1);
+        opens_clause &= is_one_of(&word.w, OPENERS)
+            || (is_one_of(&word.w, &["dugo", "kratko"]) && next.is_some_and(|w| is_one_of(w, GESTURES)));
+        // A word shaped like a command (Otvori, Pritisni, Daj, Odaberite)
+        let command_shaped = |w: &[char]| {
+            w.len() > 2
+                && ["i", "ite", "imo", "j", "jte", "jmo"].iter().any(|ending| ends_with(w, ending))
+                && !is_one_of(w, NOT_COMMANDS)
+        };
         // da zàvrši, ali ne zàvrši: the third person, though the clause has
         // not yet left its head ("Ne izgubi" alone stays the command). The
         // command after "samo" or "slobodno" opening the clause, after
         // "molim vas", and after a conjunction in a clause that opened with
         // a command (Samo isključi zvuk, Molim vas proslijedi poruku,
         // Pritisni tipku i uključi zvuk; but On samo ùključi, On vas ùključi:
-        // the review of the round of 2026-12-10); see VerbCue
-        let verb_cue = if is_one_of(&previous, &["da"]) || (is_one_of(&previous, &["ne"]) && i > 1) {
+        // the review of the round of 2026-12-10); see VerbCue. The review of
+        // the round of 2026-12-17 (ISSUES.md I-76): a name with a capital
+        // inside the clause is a button's or a menu item's (Kliknite Dovrši,
+        // Odaberite Zadrži obje datoteke); a conjunction right after a
+        // command that is no third person joins a second one wherever the
+        // first stands (Za više opcija dodirni i zadrži; but On razmisli i
+        // zàključi, Dugo radi i zàvrši, whose first verb is as well a third
+        // person); a command clause, or an exclamation still at its head,
+        // keeps its command after "ne" (Pazi i ne ponovi grešku, I ne ponovi
+        // to više!); before "li" the verb is a condition's (Ponovi li se
+        // pogreška, Izgubimo li)
+        let command_only = |w: &[char]| {
+            is_one_of(w, COMMANDS_ONLY)
+                || (w.len() > 4
+                    && ends_with(w, "ni")
+                    && !is_vowel_letter(w[w.len() - 3])
+                    && !is_one_of(w, THIRD_PERSONS_IN_NI))
+        };
+        let label = i > 0 && word.capitalized && !word.all_caps;
+        let joins = is_one_of(&previous, &["i", "pa", "te", "ili"]);
+        let negated = is_one_of(&previous, &["ne"]) && i > 1;
+        let forbids = negated && (command_clause || (at_head && punct == Punctuation::Exclamation));
+        let object = is_one_of(&previous, &["je", "ga", "ih", "ju"])
+            && before_previous_at_head
+            && is_one_of(&before_previous, SEQUENCE);
+        let verb_cue = if label || forbids {
+            VerbCue::Command
+        } else if is_one_of(&previous, &["da"]) || negated || next.is_some_and(|w| eq(w, "li")) {
             VerbCue::Present
         } else if (previous_at_head && is_one_of(&previous, &["samo", "slobodno"]))
             || (eq(&previous, "vas") && is_one_of(&before_previous, &["molim", "molimo"]))
-            || (command_clause && is_one_of(&previous, &["i", "pa", "te", "ili", "a"]))
+            || (command_clause && (joins || eq(&previous, "a")))
+            || (joins && command_only(&before_previous))
+            || object
+            // Ti ponovi za mnom: the pronoun has no third person after it
+            // (ti rasporedi, those schedules, is the one noun so spelled)
+            || (i == 1 && eq(&previous, "ti") && !eq(&word.w, "rasporedi"))
         {
             VerbCue::Command
         } else if is_one_of(&word.w, &["uključi", "isključi"]) {
             if !at_head && switches_on_its_own(&spelling[..i]) { VerbCue::Present } else { VerbCue::Command }
+        } else if spelling.len() == 1 {
+            VerbCue::Alone
         } else {
             VerbCue::None
         };
         analyze(frontend, word, i == 0, at_head, verb_cue);
         if at_head && !opens_clause {
-            let w = &word.w;
-            command_clause = w.len() > 2
-                && ["i", "ite", "imo", "j", "jte", "jmo"].iter().any(|ending| ends_with(w, ending))
-                && !is_one_of(w, NOT_COMMANDS);
+            command_clause = command_shaped(&word.w);
         }
         before_previous = std::mem::replace(&mut previous, word.w.clone());
-        previous_at_head = at_head;
+        before_previous_at_head = std::mem::replace(&mut previous_at_head, at_head);
     }
     // Once more: the analysis writes the letters as they are read (by as bi)
     let spelling: Vec<Vec<char>> = words.iter().map(|word| word.w.clone()).collect();
@@ -1495,7 +1750,7 @@ pub(super) fn process(frontend: &Frontend, text: &[char], punct: Punctuation, le
         }
     }
 
-    homographs(frontend, &mut words, &spelling);
+    homographs(frontend, &mut words, &spelling, punct);
 
     for i in 1..count {
         let (before, after) = words.split_at_mut(i);
