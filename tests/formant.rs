@@ -1134,13 +1134,15 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("uredim", "urédim"),
         ("uređeno", "uréđeno"),
         ("otvori", "otvòri"),
-        ("otvorim", "otvòrim"),
+        // òtvorim, pòtvrđeno since a Croatian tester's list of 2026-12-17
+        // (ISSUES.md I-76); otvòren stays, as that list marks it
+        ("otvorim", "òtvorim"),
         ("otvoren", "otvòren"),
         ("zatvori", "zatvòri"),
         ("isključi", "iskljúči"),
         ("isključeno", "ìsključeno"),
         ("potvrdi", "potvŕdi"),
-        ("potvrđeno", "potvŕđeno"),
+        ("potvrđeno", "pòtvrđeno"),
         ("objavi", "objávi"),
         ("prijavi", "prijávi"),
         // A Croatian tester, 2026-12-10 (ISSUES.md I-43): pròčitajte, so
@@ -1384,7 +1386,7 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("pacijenata", "pacìjenata"),
         ("veseli ljudi", "vȅseli ljudi"),
         ("to me veseli", "to me vesèli"),
-        ("zaštita", "zàštita"),
+        ("zaštita", "zȃštita"), // long since 2026-12-17 (I-76)
         ("posjekotina", "posjekòtina"),
         ("nepravilnosti", "nepravílnosti"),
         ("nježno", "njȅžno"),
@@ -3257,7 +3259,8 @@ fn place_names_follow_the_dictionaries_in_their_case_forms() {
     // Text in capitals says nothing about places (ZATVORI PROZOR is not the
     // town Prózor)
     assert!(speaker.say("ZATVORI PROZOR") == speaker.say("zatvori prozor"));
-    assert!(speaker.say("u Prozoru") != speaker.say("u prozoru"));
+    // The Croatian window is HJP's prózor too since 2026-12-17 (I-76)
+    assert!(speaker.say("u Prozoru") == speaker.say("u prozoru"));
     // The user's stems come before the table
     assert!(speaker.load_accent_lexicon(r#"{ "entries": [ { "word": "R/ovinj*" } ] }"#));
     assert!(speaker.say("u Rovinju") == speaker.say("u Ròvinju"));

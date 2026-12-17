@@ -50,8 +50,13 @@ pub enum VerbCue {
     Present,
     /// After "samo", "molim vas/te", "slobodno", or a conjunction in a clause
     /// that opened with a command: a second command (Pritisni tipku i
-    /// uključi zvuk, Samo isključi zvuk, Molim vas proslijedi poruku).
+    /// uključi zvuk, Samo isključi zvuk, Molim vas proslijedi poruku), the
+    /// name of a button inside a clause (Kliknite Dovrši).
     Command,
+    /// The clause is this word alone: its -i is the command, as at any head
+    /// (Zadr̀ži), its -imo the present, the commoner reading where nothing
+    /// says "let us" (zàdržimo).
+    Alone,
 }
 
 pub struct StressRules<'a> {
@@ -1098,8 +1103,20 @@ impl<'a> StressRules<'a> {
                     "iću", "ićeš", "iće", "ićemo", "ićete",
                 ]) {
                     // "uredimo" is both; the imperative keeps the accent in
-                    // every voice, the present is the commoner reading.
-                    form = Some(if is(&["imo"]) { Present } else { Plain });
+                    // every voice, the present is the commoner reading. At
+                    // the head of a clause it is "let us" (Ponòvimo gradivo,
+                    // Zadr̀žimo se na tome; kad pònovimo, da zàdržimo: the
+                    // review of the round of 2026-12-17, ISSUES.md I-76),
+                    // but not of a verb that lasts, whose present opens a
+                    // clause as readily (Gòvorimo o smrti, Prèvodimo knjige),
+                    // nor of a word alone, of which nothing says so
+                    const LASTING: &[&str] = &["govor", "prevod", "navod", "sadrž"];
+                    let let_us = match self.verb_cue {
+                        VerbCue::Command => true,
+                        VerbCue::None => self.opens_clause && !(start == 0 && is_one_of(&root.root, LASTING)),
+                        VerbCue::Present | VerbCue::Alone => false,
+                    };
+                    form = Some(if is(&["imo"]) && !let_us { Present } else { Plain });
                 } else if is(&["i"]) {
                     // "Potvrdi", "Uredi", "Otvori" at the head of a clause
                     // are commands; elsewhere (u potvrdi, uredi su...) the
@@ -1114,7 +1131,7 @@ impl<'a> StressRules<'a> {
                             && match self.verb_cue {
                                 VerbCue::Present => true,
                                 VerbCue::Command => false,
-                                VerbCue::None => !self.opens_clause,
+                                VerbCue::None | VerbCue::Alone => !self.opens_clause,
                             };
                         form = Some(if present { Present } else { Plain });
                     }

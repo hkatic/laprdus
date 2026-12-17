@@ -6,6 +6,23 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## The feedback folder (2026-12-17)
+
+The maintainer's folder again, in Croatian. New: the Croatian tester's sixth list, 95 words (I-76, Croatian only), and two words for the dictionary, *emoji* and *One UI* (I-77). The Slovenian files are as they were, and no earlier question has an answer.
+
+Decisions (the maintainer's, 2026-12-17):
+- *navodi*, *navode* with no sign in the sentence are the verb (nàvodi); the noun (návodi) where the sentence shows it.
+- A verb the list marks in one form that has the dictionaries' shift to the first syllable (*dovršena*, *potvrđeno*, *ponovljenih*, *zadrže*, *sadrži*) follows the dictionaries in its other shifting forms too (dòvršim, zàdržan); the infinitive, the past and the command stay. *otvoreno* stays otvòreno, as marked.
+- *krumpir*, *limun*, *plafon*, *nivo*, marked in the nominative alone: the first syllable in every case (krùmpira, lìmuna), against the dictionaries' krumpíra, limúna.
+- *emoji* and *One UI* go into the dictionary for every language, as the technical words of I-46.
+
+In order:
+
+1. [x] Croatian: the sixth list and *navodi* by context (I-76; the commit of this entry). Every word of the list is read as marked; 446 spellings and 2,320 sentences of hr500k move, all of the list and its families; Serbian, Bosnian and Slovenian as before
+2. [ ] *emoji* and *One UI* in the bundled dictionary, *emodži* on one syllable in every form (I-77)
+3. [ ] Questions for the testers in their folders (`pitanja_2026-12-17.txt`)
+4. [ ] The full check and an independent review
+
 ## Android: a message after an action on a dictionary entry (2026-12-16)
 
 The maintainer's request of 2026-12-16, after trying the dictionary screens with TalkBack: a short message that an entry was saved, changed, deleted or whatever was done, by Android's guidelines. It is new, not a fix, but the maintainer wants it in 2.0 as well (2026-12-16: a missing piece for accessibility), so it is on `beta` and goes from there into `dev`, then into `lang-pl` (with the Polish texts), `lang-en`, `lang-es-419` and `lang-wip`.
