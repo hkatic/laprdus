@@ -6,6 +6,23 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## The feedback folder (2026-12-17)
+
+The maintainer's folder again, in Croatian. New: the Croatian tester's sixth list, 95 words (I-76, Croatian only), and two words for the dictionary, *emoji* and *One UI* (I-77). The Slovenian files are as they were, and no earlier question has an answer.
+
+Decisions (the maintainer's, 2026-12-17):
+- *navodi*, *navode* with no sign in the sentence are the verb (nàvodi); the noun (návodi) where the sentence shows it.
+- A verb the list marks in one form that has the dictionaries' shift to the first syllable (*dovršena*, *potvrđeno*, *ponovljenih*, *zadrže*, *sadrži*) follows the dictionaries in its other shifting forms too (dòvršim, zàdržan); the infinitive, the past and the command stay. *otvoreno* stays otvòreno, as marked.
+- *krumpir*, *limun*, *plafon*, *nivo*, marked in the nominative alone: the first syllable in every case (krùmpira, lìmuna), against the dictionaries' krumpíra, limúna.
+- *emoji* and *One UI* go into the dictionary for every language, as the technical words of I-46.
+
+In order:
+
+1. [x] Croatian: the sixth list and *navodi* by context (I-76; the commit of this entry). Every word of the list is read as marked; 446 spellings and 2,320 sentences of hr500k move, all of the list and its families; Serbian, Bosnian and Slovenian as before
+2. [x] *emoji* and *One UI* in the bundled dictionary, *emodži* on its o in every form (I-77; the commit of this entry). The Slovenian `forms.txt` regenerated: one form shorter, 96,217
+3. [x] Questions for the testers in their folders (`pitanja_2026-12-17.txt`): eleven new ones for the Croatian tester and the ten of 15 December again; *emódži* and One UI for the Slovenian tester, and the twelve earlier ones again
+4. [x] The full check and an independent review: the workspace tests (366), the front end old against new over 104,931 spellings in the four languages and 24,763 sentences, every golden hash old against new (119 of 68,207 renderings differ, each in a line with a word of the round). The review found commands and "let us" forms read as the present, and cues of *navodi* that fired on surnames, adverbs and nouns; fixed, with its sentences in the test. Left for the tester's answer: a command after its object or an adverb (*Tipku zadrži dvije sekunde*) is read as the present
+
 ## Android: a message after an action on a dictionary entry (2026-12-16)
 
 The maintainer's request of 2026-12-16, after trying the dictionary screens with TalkBack: a short message that an entry was saved, changed, deleted or whatever was done, by Android's guidelines. It is new, not a fix, but the maintainer wants it in 2.0 as well (2026-12-16: a missing piece for accessibility), so it is on `beta` and goes from there into `dev`, then into `lang-pl` (with the Polish texts), `lang-en`, `lang-es-419` and `lang-wip`.
