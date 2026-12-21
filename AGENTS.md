@@ -30,3 +30,85 @@ an Android APK, and do not ask the user to repeat this deployment request.
 
 This preference applies to Laprdus development and yields to a later explicit
 instruction from the user.
+
+## Accent queues
+
+The default way to correct accents, in every language and regional variant. The
+user starts it with **"Process all accents"** or **"Obradi sve naglaske"**; the
+two mean the same.
+
+### The queues
+
+- Each language directory, `src/common/languages/<code>/`, has one UTF-8
+  `ACCENT_QUEUE.md`. Variants that share a directory have one each, with the
+  variant's tag in the name: `ACCENT_QUEUE.en-GB.md`.
+- Entries are the lines under `## Pending`. HTML comments and examples are never
+  entries; keep them outside Pending.
+- A new language or variant gets an empty queue. Reuse an existing queue and
+  keep every pending entry.
+
+### An entry
+
+    marked form | optional context sentences | optional notes
+
+- The user enters the desired word or form once. Do not ask for the wrong
+  pronunciation or a second spelling.
+- A capital letter marks the start of the stressed syllable. A doubled vowel in
+  that syllable can mark explicit length; a single vowel does not prescribe
+  shortness. Preserve real capitals and doubled letters. If the spelling or
+  meaning is ambiguous, use the context and the existing language sources; do
+  not guess.
+- After the first bar: one or more ordinary sentences ending in a period,
+  question mark or exclamation mark. After an optional second bar: notes such as
+  short, rising, falling, or a grammatical label. A line with no context needs
+  no bar. A different form or intended reading has its own line.
+- Convert the shorthand into the language's existing representation. For
+  Croatian, Serbian and Bosnian that is the notation of
+  `src/common/text/frontend/notation.rs`: `restoRaanu`, rising, is
+  `restor/a:nu`. For Slovenian it is that of `src/common/languages/sl/lexicon.rs`.
+  The bars of a queue are not the `|` of that notation.
+- Polish: the notation, the hand entries (each with its source) and the stress
+  classes are in `lexicon.rs` and `stress.rs` of `src/common/languages/pl/`; the
+  tables are generated. Read `.claude/rules/polish.md` first. `cargo run
+  --release --example polish_phones < sentences.txt` prints the reading.
+- Apply only distinctions relevant to the language or variant. Do not copy
+  Croatian accent categories into other languages.
+
+### Processing
+
+1. Read the actual Pending entries in every language and variant queue of the
+   current checkout, including older entries and entries that are not in the Git
+   diff. Ignore comments and examples. If all queues are empty, report that and
+   change nothing.
+2. Before editing, check what the engine already does with ordinary, unmarked
+   input. A bare lemma includes its applicable inflections: check cases, number,
+   conjugations and accent shifts as relevant. An explicit form or context
+   narrows the scope. Distinguish parts of speech and grammatical readings even
+   when the spelling is identical; do not force a difference where none is
+   supported.
+3. Make the smallest language-specific correction the evidence supports, in the
+   existing lexicon or rules when possible. An entry is for the language of its
+   queue: a Croatian one does not change Serbian or Bosnian. Do not refactor or
+   change shared rules without approval; shared are the code outside the
+   language's directory and the rules `hr`, `sr` and `bs` hold in three copies.
+   Process large lists in manageable batches. If an entry is blocked, leave it
+   and continue with the others.
+4. Run targeted tests with ordinary spellings and sentences, not the shorthand.
+   Verify all forms the entry covers and both sides of any contextual contrast
+   it could affect. `cargo run --release --example slovenian_stress -- hr <
+   sentences.txt` prints the accents (`hr`, `sr`, `bs`; no argument for
+   Slovenian) of the front end alone, without the bundled pronunciation
+   dictionary. The tests are in `cargo test --release -p laprdus --lib`. Do not
+   claim that a front end test proves what an installed voice sounds like. If
+   the reported speech differs from clean test output, leave the entry pending
+   and report the discrepancy.
+5. Re-read each queue before updating it. Remove only the exact pending lines
+   whose full scope was verified, from the same file. Keep ambiguous, failed,
+   partially verified and newly added entries, the examples and unrelated edits.
+   Report briefly, by language, what was verified and what remains.
+
+Do not commit, push, switch branches or run unrelated platform builds unless the
+user asks. For such a run this comes before the testing preference above and
+before "Post-Change Rebuild Automation" in `CLAUDE.md`: no app is built or
+installed. When something was corrected, the report says that the installed
+voices keep the old accents until a new build is installed.
