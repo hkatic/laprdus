@@ -67,6 +67,10 @@ two mean the same.
   `src/common/text/frontend/notation.rs`: `restoRaanu`, rising, is
   `restor/a:nu`. For Slovenian it is that of `src/common/languages/sl/lexicon.rs`.
   The bars of a queue are not the `|` of that notation.
+- Polish: the notation, the hand entries (each with its source) and the stress
+  classes are in `lexicon.rs` and `stress.rs` of `src/common/languages/pl/`; the
+  tables are generated. Read `.claude/rules/polish.md` first. `cargo run
+  --release --example polish_phones < sentences.txt` prints the reading.
 - Apply only distinctions relevant to the language or variant. Do not copy
   Croatian accent categories into other languages.
 
