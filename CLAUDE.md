@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+@AGENTS.md
+
 ## Project Overview
 
 LaprdusTTS is a Croatian/Serbian/Bosnian/Slovenian/English (American, British, Australian) text-to-speech (TTS) engine supporting:
