@@ -20,6 +20,17 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-78 Croatian, Serbian, Bosnian: the first accent queue
+
+- **Where:** every platform (the engine), Croatian, Serbian and Bosnian
+- **Reported:** the maintainer, 2026-12-21, in the accent queues: twelve Croatian words with the stressed syllable marked, two of them with a noun's and a verb's reading, and the same for Serbian and Bosnian
+- **Was:** *restorana*, *restoranu* had the accent of the bare *restòran*; *srdàčan* and *redòvan* were on the second syllable, *međuvremenu*, *bankarstvo*, *uobičajen* and *blagoslovljen* on the first; *smatraš* and *naslovnoj* were short; Croatian had *dogovòrimo*; *pita* was the verb everywhere, the pie too; Serbian and Bosnian read *navodi* the same as a noun and as a verb.
+- **Now:** every form is read as marked, in the three languages: *restorána*, *dogòvorimo*, *međuvrèmenu*, *smȃtraš*, *sȑdačan*, *bankárstvom*, *náslovnoj*, *rȅdovan*, *uobičájenom*, *blagòslovljen*, with the other forms of each word after Školski rječnik and Wiktionary. *međuvrèmenu* and *uobičájen* are the maintainer's against the dictionaries (*međùvremenu*, *uobìčājen*). *pita* is the pie where the clause shows it (*Danas je pita za ručak*, *Jede mi se pita od jabuka*, *Pita je vruća*), otherwise the verb, long as before. Serbian and Bosnian tell the noun *návodi* from the verb *nàvodi* as Croatian does, and the rule has the corrections of a review in all three. "The accent queue, 21 December 2026" in `docs/formant.md` has every word, the signs and what is known to be left.
+  - **Checked:** the two new tests fail on the tree before the change. Old against new over 76,992 spellings and the sentences of hr500k (CLARIN.SI 11356/1792) and SETimes.SR (11356/1843): 75 Croatian and 68 Serbian and Bosnian spellings move, all of the list; Slovenian reads everything as before. The golden corpus: 14 of 68,207 renderings differ, each with *navod* or *pite*. An independent review of some 1,000 sentences.
+  - **Tests:** `the_accent_queue_of_2026_12_21`, `readings_by_context_of_the_accent_queue_of_2026_12_21` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear
+
 ### I-77 emoji and One UI were read as they are spelled
 
 - **Where:** every platform (the bundled pronunciation dictionary and the accent lexicons), every language

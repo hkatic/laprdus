@@ -2350,6 +2350,63 @@ English *-er* where it had a schwa). Test:
 `technical_words_of_the_bundled_dictionary_in_every_language` in
 `tests/formant.rs`.
 
+**The accent queue, 21 December 2026.**
+
+The first list worked through a queue (`ACCENT_QUEUE.md` of `hr`, `sr` and
+`bs`; `ISSUES.md` I-78): twelve Croatian words, which the maintainer has
+hold in Serbian and Bosnian too. The syllable is the maintainer's mark, the
+tone and the length those of [Školski rječnik](https://rjecnik.hr) and of
+Wiktionary's Serbo-Croatian entries, looked up the same day. As before,
+Croatian leaves out the unstressed length and Serbian and Bosnian have it.
+
+| Word | Reading | Notes |
+|------|---------|-------|
+| restoran | *restòran*, *restorána*, *restoránu* | the bare form and its cases were one stem, with the bare form's accent |
+| dogovoriti | *dogòvorim*, *dogòvorimo*, *dogòvoren* | Croatian too now (`!`, the decision of 17 December for a verb marked in a form that shifts); *dogovòriti*, *dogovòrio*, *dogovòri* stay, and *Dogovorimo se* at the head of a Croatian clause is "let us", *dogovòrimo* |
+| međuvremenu | *međuvrèmena*, *međuvrèmenu* | against the dictionaries (*međùvremena*, plural *međuvremèna*), as marked; *međuvrijéme*, *međuvréme* |
+| smatrati | *smátrati*, *smátrao*, *smátraju*; *smȃtram*, *smȃtraš*, *smȃtran* | was short in every form |
+| srdačan | *sȑdačan*, *sȑdačna* | the rule for -an had *srdàčan*; *srdàčniji* stays |
+| bankarstvo | *bankárstvo*, *bankárstvom* | |
+| naslovni | *náslovni*, *náslovnoj* | |
+| redovan | *rȅdovan*, *rȅdovna* | the rule for -an had *redòvan* |
+| uobičajen | *uobičájen*, *uobičájenom* | against the dictionaries (*uobìčājen*), as marked: the stress is on their long vowel, as in *proslijédim*; *neuobičajen* the same |
+| blagosloviti | *blagòslovim*, *blagòslovljen*, *blagoslòviti* | *blagoslovi*, *blagoslove* past the head of a clause are the noun's |
+| navod, navoditi | *návodi*, *návode* and *nàvodi*, *nàvode* | Croatian was right; Serbian and Bosnian have the noun and the rule of 17 December now, with their own words (*demantovao*, *izneo*, *zvanični*, *tužilaštva*) |
+| pita, pitati | the pie *pȉta*, the verb *pȋta* | below |
+
+*pita* was the verb everywhere. It still is unless the clause shows the pie:
+all 8 tokens of hr500k are the verb. `pita_is_a_pie()` in `clause.rs` of
+each language has the signs.
+The pie is read before what it is made of (*pita od jabuka*, *pita s domaćim
+sirom*, *pita bez glutena*), before *za* and a meal at the head of the clause
+or after a word of time and *je* (*Danas je pita za ručak*, but *Mama je pita
+za ručak* asks), after an adjective of food (*topla pita*), beside what is
+done with it or said of it (*Jede mi se pita*, *Kako se pravi pita*, *Kad je
+pita gotova*, *Pita je na stolu*), beside another food (*Burek i pita*) and
+alone as a heading. After a number or *vrste* it is the genitive plural
+*pȋtā*, long like the verb. *pite*, *pitu* and *pitama* are always the pie's.
+
+An independent review wrote some 1,000 sentences against *pita* and *navodi*.
+From it come most of the signs above and corrections of the rule for *navodi*
+and *navode* in all three languages: not a sign any more are *o* where the
+clause says what, or that nothing, is stated (*Evo što mediji navode o tome*,
+*Izvješće ne navodi o uzroku*), *koji* without a participle (*navodi koji su
+razlozi*), *iznose* after the verb (*Banke navode iznose*) and a noun in *-ti*
+that looks like an infinitive (*Klijenti navode žalbe*); new signs are *u*
+(*sumnja u navode*), the first person (*Odbacujemo navode*), *prihvatiti*,
+*objaviti* and *navodi medija*, *policije*. *blagoslovi* is the verb after
+*Bog*, *neka* or a pronoun (*Bog te blagòslovi*).
+
+Known, and left: a claim's verb inside a relative clause (*Oni koji to
+potvrđuju navode iste razloge* has the noun), *Oni sve navode detaljno*, and
+pies named by a country or by what the list lacks (*Grčka pita*, *Pita stoji
+na stolu* have the verb's long vowel). *naslovnica* (Školski *náslōvnica*)
+and *neredovan* are words of their own and were not in the queue.
+
+Tests: `the_accent_queue_of_2026_12_21` and
+`readings_by_context_of_the_accent_queue_of_2026_12_21` in
+`src/common/languages/tests.rs`.
+
 **Emoji and One UI, 17 December 2026.**
 
 Two more words of the Croatian tester for the bundled dictionary
