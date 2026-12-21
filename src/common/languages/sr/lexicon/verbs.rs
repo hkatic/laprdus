@@ -286,4 +286,8 @@ pub(crate) static VERBS: &[&str] = &[
     // https://rjecnik.hr/search/?q=nastradati&strict=yes
     // https://rjecnik.hr/search/?q=prostirati&strict=yes
     "nastr/a:d=a<!", "pr/ostir=te",
+    // The accent queue of 21 December 2026 (ISSUES.md I-78): smátrati, whose
+    // falling present smȃtrām is in the lexicon; blagoslòviti, blagòslovīm,
+    // blagòslovljen (blagoslovi is also the plural of blȁgoslov)
+    "sm/a:tr=a", "blagosl'ov=i<pn",
 ];

@@ -432,6 +432,147 @@ fn before_modifiers(spelling: &[Vec<char>], i: usize, modifier: impl Fn(&[char])
     cue
 }
 
+/// pita is the verb, pȋtā of pítati, unless the clause shows the pie, pȉta
+/// (the accent queue of 21 December 2026, ISSUES.md I-78). The verb is by
+/// far the commoner one: all 8 tokens of hr500k (CLARIN.SI 11356/1792), and
+/// the default. The pie is read
+/// - before what it is made of (pita od jabuka, pita s domaćim sirom), a kind
+///   of it or the bread of that name (pita zeljanica, pita kruh);
+/// - before "za" and a meal, at the head of the clause or after "je" with a
+///   word of time before it (Danas je pita za ručak; but Marko pita za ručak,
+///   Mama je pita za ručak);
+/// - after an adjective of food (topla pita). Not "ova", "prva" or a
+///   country's (Ova pita koliko je sati, Turska pita za cijenu);
+/// - beside what is done with it or said of it, with "se" or "je" between
+///   (Jede mi se pita, Kako se pravi pita, Gotova je pita, Kad je pita gotova,
+///   Pita je na stolu, Pita se peče; but Dok jede pita me);
+/// - beside another food (Burek i pita, Pita i jogurt);
+/// - alone as a heading.
+///
+/// Not cues: "je" and "se" by themselves (On je pita kako je, On se pita).
+/// After a number or "vrste" it is the genitive plural pȋtā (pet pita sa
+/// sirom), long like the verb.
+fn pita_is_a_pie(spelling: &[Vec<char>], i: usize, punct: Punctuation) -> bool {
+    #[rustfmt::skip] // rows of words
+    const MADE_OF: &[&str] = &[
+        "jabuka", "jabuke", "sira", "mesa", "višanja", "trešanja", "krumpira", "krompira", "špinata", "spanaća",
+        "bundeve", "tikve", "tikvica", "kupusa", "zelja", "blitve", "luka", "poriluka", "praziluka", "gljiva",
+        "pečuraka", "šljiva", "borovnica", "maka", "oraha", "lješnjaka", "lešnika", "krušaka", "limuna", "čokolade",
+        "banana", "rabarbare", "piletine", "povrća", "voća", "heljde", "kora", "jaja", "vrhnja", "pavlake", "kajmaka",
+        "skute", "tune", "lososa", "šunke", "slanine", "bresaka", "breskvi", "marelica", "kajsija", "malina", "jagoda",
+        "grožđa", "cimeta", "kokosa", "koprive", "tijesta", "testa", "griza", "brašna", "šparoga", "dunja", "badema",
+        "mrkve", "kupina", "riže", "pirinča", "ribe", "pudinga",
+    ];
+    #[rustfmt::skip]
+    const FILLED_WITH: &[&str] = &[
+        "jabukama", "sirom", "mesom", "višnjama", "trešnjama", "krumpirom", "krompirom", "špinatom", "spanaćem",
+        "bundevom", "tikvicama", "kupusom", "zeljem", "blitvom", "lukom", "porilukom", "prazilukom", "gljivama",
+        "pečurkama", "šljivama", "borovnicama", "makom", "orasima", "lješnjacima", "lešnicima", "kruškama", "limunom",
+        "čokoladom", "bananama", "rabarbarom", "piletinom", "povrćem", "voćem", "heljdom", "jajima", "vrhnjem",
+        "pavlakom", "kajmakom", "skutom", "tunom", "lososom", "šunkom", "slaninom", "breskvama", "marelicama",
+        "kajsijama", "malinama", "jagodama", "grožđem", "cimetom", "kokosom", "koprivom", "sladoledom", "jogurtom",
+    ];
+    #[rustfmt::skip]
+    const KINDS: &[&str] = &[
+        "sirnica", "zeljanica", "krumpiruša", "krompiruša", "tikvenica", "bundevara", "savijača", "štrudla",
+        "kruh", "kruha", "kruhu", "kruhom", "hleb", "hleba", "hljeb", "hljeba", "giros", "gyros",
+    ];
+    const MEALS: &[&str] = &["ručak", "večeru", "doručak", "desert", "dezert", "užinu", "gablec", "marendu"];
+    #[rustfmt::skip]
+    const OF_FOOD: &[&str] = &[
+        "topla", "vruća", "hladna", "mlaka", "domaća", "ukusna", "slasna", "slatka", "slana", "preslana", "preslatka",
+        "fina", "odlična", "izvrsna", "pečena", "nepečena", "zapečena", "zagorena", "svježa", "sveža", "hrskava",
+        "sočna", "masna", "posna", "lisnata", "vučena", "razvučena", "motana", "gotova", "bakina", "mamina", "dobra",
+        "najbolja", "spremna", "ispečena", "voćna", "mesna", "lijena", "lenja", "bosanska",
+    ];
+    #[rustfmt::skip]
+    const DONE_WITH: &[&str] = &[
+        "jede", "pojela", "peče", "ispekla", "zapekla", "zagorjela", "zagorela", "ohladila", "hladi", "podgrijala",
+        "podgrejala", "ostala", "reže", "seče", "siječe", "služi", "poslužuje", "miriše", "raspala", "ohladi", "ispeče",
+        "zapeče", "izgorjela", "izgorela", "pravi", "priprema", "napravila",
+    ];
+    const PLACES: &[&str] = &["stolu", "pećnici", "rerni", "hladnjaku", "frižideru", "tanjuru", "tanjiru"];
+    const DEGREES: &[&str] =
+        &["jako", "vrlo", "baš", "još", "bila", "već", "sad", "sada", "tako", "stvarno", "malo", "uvijek", "uvek"];
+    // pet pita, vrste pita: the genitive plural
+    #[rustfmt::skip]
+    const COUNTED: &[&str] = &[
+        "pet", "šest", "sedam", "osam", "devet", "deset", "dvadeset", "sto", "nekoliko", "mnogo", "puno", "više",
+        "manje", "malo", "koliko", "toliko", "par", "vrsta", "vrste", "vrstu", "vrsti", "komad", "komada", "recept",
+        "recepti", "recepata", "bez", "od",
+    ];
+    // Words after which "pita s lukom" is the pie; after a noun or a name it
+    // may be who asks (Konobar pita s lukom ili bez luka)
+    #[rustfmt::skip]
+    const BEFORE_A_NOUN: &[&str] = &[
+        "je", "nije", "se", "i", "ili", "a", "ova", "ta", "jedna", "naša", "moja", "tvoja", "vaša", "njena", "svaka",
+        "neka", "nova", "velika", "mala", "cijela", "cela", "bila", "danas", "kao", "uz",
+    ];
+    // Danas je pita za ručak; but Marko je pita za ručak asks her
+    #[rustfmt::skip]
+    const WHEN: &[&str] = &[
+        "danas", "sutra", "jučer", "juče", "večeras", "sinoć", "sada", "sad", "opet", "tu", "tamo", "onda", "nedjeljom",
+        "nedeljom", "subotom", "petkom", "uvijek", "uvek", "ovo", "to",
+    ];
+    const WITHOUT: &[&str] = &["kora", "glutena", "šećera", "mesa", "jaja", "kvasca", "sira"];
+    const BESIDE: &[&str] =
+        &["burek", "jogurt", "kolač", "kolači", "salata", "juha", "supa", "torta", "ajran", "kava", "kafa", "štrudla"];
+    let before = |back: usize| i.checked_sub(back).map(|at| &spelling[at][..]);
+    let after = |ahead: usize| spelling.get(i + ahead).map(Vec::as_slice);
+    let is = |word: Option<&[char]>, list: &[&str]| word.is_some_and(|w| is_one_of(w, list));
+    if spelling.len() == 1 {
+        return matches!(punct, Punctuation::None | Punctuation::Colon | Punctuation::Newline);
+    }
+    // pet pita sa sirom, vrste pita: the genitive plural, long like the verb
+    if is(before(1), COUNTED) {
+        return false;
+    }
+    // Past one adjective: od kiselih jabuka, s domaćim sirom
+    let of = |list: &[&str]| is(after(2), list) || is(after(3), list);
+    if (is(after(1), &["od"]) && of(MADE_OF))
+        || (is(after(1), &["bez"]) && of(WITHOUT))
+        || (is(after(1), &["s", "sa"]) && of(FILLED_WITH) && (i == 0 || is(before(1), BEFORE_A_NOUN)))
+        || is(after(1), KINDS)
+        || is(before(1), OF_FOOD)
+        || (is(before(1), &["i", "ili"]) && is(before(2), BESIDE))
+        || (is(after(1), &["i", "ili"]) && is(after(2), BESIDE))
+    {
+        return true;
+    }
+    if is(after(1), &["za"]) && is(after(2), MEALS) {
+        return i == 0
+            || is(before(1), &["bila"])
+            || (is(before(1), &["je", "nije"]) && (i == 1 || is(before(2), WHEN)));
+    }
+    let asks_someone = is(after(1), &["me", "te", "ga", "nas", "vas", "ih", "li"]) || is(after(2), &["li"]);
+    if is(before(1), &["se", "je", "nije"]) && !asks_someone {
+        // Jede mi se pita, Ispekla se pita, Gotova je pita, with a pronoun's
+        // clitic before "se" or "je"; Kad je pita gotova, Dok se pita peče
+        let past = if is(before(2), &["mi", "ti", "mu", "joj", "nam", "vam", "im"]) { 3 } else { 2 };
+        let own = if is(before(1), &["se"]) { DONE_WITH } else { OF_FOOD };
+        if is(before(past), DONE_WITH) || is(before(past), own) || is(after(1), own) {
+            return true;
+        }
+    }
+    // Danas se jede pita, Kako se pravi pita
+    if is(before(2), &["se"]) && is(before(1), DONE_WITH) && !asks_someone {
+        return true;
+    }
+    // Pita je vruća, Pita je bila jako ukusna, Pita mi je zagorjela, Pita
+    // nije na stolu, Pita će biti gotova, Pita se peče
+    let mut at = if is(after(1), &["mi", "ti", "mu", "joj", "nam", "vam", "im"]) { 2 } else { 1 };
+    if is(after(at), &["je", "nije"]) || (is(after(at), &["će", "neće"]) && is(after(at + 1), &["biti"])) {
+        at += if is(after(at + 1), &["biti"]) { 2 } else { 1 };
+        for _ in 0..2 {
+            at += usize::from(is(after(at), DEGREES));
+        }
+        return is(after(at), OF_FOOD)
+            || is(after(at), DONE_WITH)
+            || (is(after(at), &["na", "u"]) && is(after(at + 1), PLACES));
+    }
+    is(after(at), &["se"]) && is(after(at + 1), DONE_WITH) && !is(after(at + 2), &["li"])
+}
+
 /// Croatian sȃt/rȃd/dȃr/bȏl/glȃs/rȇp/zvȗk/stȃn keep falling accents in D sg, but have rising
 /// L sg sátu/rádu/dáru/bólu, and vlȃst, bȏl (f.), strána, vijȇst, čȃr have
 /// vlásti, bóli, stráni, vijésti, čári (Školski rječnik, Mrežnik).
@@ -619,7 +760,8 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>], p
             "služben", "neslužben", "točn", "netočn", "lažn", "istinit", "neistinit", "sporn", "naveden", "iznesen",
             "objavljen", "spomenut", "citiran", "pojedin", "određen", "ozbiljn", "tešk", "neutemeljen", "provjeren",
             "neprovjeren", "nepotvrđen", "anonimn", "takozvan", "gornj", "sljedeć", "navodn", "ključn", "glavn",
-            "osnovn", "policijsk", "sudsk", "tužiteljsk", "optužničk", "političk", "stranačk", "oporben",
+            "osnovn", "najnovij", "preliminarn", "neosnovan", "žalben", "zajedničk", "policijsk", "sudsk", "tužiteljsk",
+            "optužničk", "političk", "stranačk", "oporben",
         ];
         // Whose claims: with -i they agree (ruski navodi, raniji navodi);
         // with -e they are also a country or an adverb (iz Njemačke navode,
@@ -631,22 +773,30 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>], p
             "tursk", "srpsk", "hrvatsk", "bosansk", "slovensk", "mađarsk", "izraelsk", "palestinsk", "iransk",
             "kinesk", "europsk", "zapadn", "stran", "domać",
         ];
-        const WHOSE: &[&str] =
-            &["optužnice", "optužbe", "tužbe", "žalbe", "prijave", "obrane", "tužiteljstva", "tužitelja", "svjedoka"];
+        #[rustfmt::skip]
+        const WHOSE: &[&str] = &[
+            "optužnice", "optužbe", "tužbe", "medija", "policije", "oporbe", "odvjetnika", "žalbe", "prijave", "obrane",
+            "tužiteljstva", "tužitelja", "svjedoka",
+        ];
         // What is done with claims: odbaciti, demantirati, opovrgnuti,
         // potvrditi, negirati, komentirati, provjeriti, ispitati, iznijeti,
         // istražiti, osporiti, ponoviti, prenijeti, pobiti, poreći, sadržati
-        const CLAIM_I: &[&str] = &["odbac", "potvrd", "provjer", "istraž", "ospor", "ponov"];
+        const CLAIM_I: &[&str] = &["odbac", "potvrd", "provjer", "istraž", "ospor", "ponov", "objav", "prihvat"];
         const CLAIM_A: &[&str] =
             &["demantir", "negir", "komentir", "opovrgav", "osporav", "provjerav", "ponavlj", "sadržav"];
         #[rustfmt::skip]
         const CLAIM_FORMS: &[&str] = &[
-            "odbacuje", "odbacuju", "potvrđuje", "potvrđuju", "istražuje", "istražuju", "ispituje", "ispituju",
-            "ispitao", "ispitala", "ispitali", "ispitati", "iznio", "iznijela", "iznijeli", "iznosi", "iznose",
-            "iznijeti", "prenio", "prenijela", "prenijeli", "prenosi", "prenose", "prenijeti", "pobio", "pobila",
-            "pobili", "pobija", "pobijaju", "pobiti", "porekao", "porekla", "porekli", "poriče", "poriču", "poreći",
-            "opovrgnuo", "opovrgnula", "opovrgnuli", "opovrgao", "opovrgla", "opovrgli", "opovrgnuti", "odbio",
-            "odbila", "odbili", "odbija", "odbijaju", "odbiti", "sadrži", "sadrže",
+            "odbacuje", "odbacuju", "odbacujem", "odbacujemo", "potvrđuje", "potvrđuju", "potvrđujem", "potvrđujemo",
+            "istražuje", "istražuju", "ispituje", "ispituju", "ispitao", "ispitala", "ispitali", "ispitati", "iznio",
+            "iznijela", "iznijeli", "iznosi", "iznose", "iznijeti", "prenio", "prenijela", "prenijeli", "prenosi",
+            "prenose", "prenijeti", "pobio", "pobila", "pobili", "pobija", "pobijaju", "pobiti", "porekao", "porekla",
+            "porekli", "poriče", "poriču", "poreći", "opovrgnuo", "opovrgnula", "opovrgnuli", "opovrgao", "opovrgla",
+            "opovrgli", "opovrgnuti", "odbio", "odbila", "odbili", "odbija", "odbijaju", "odbiti", "sadrži", "sadrže",
+        ];
+        // Before an infinitive; without one, Klijenti navode žalbe has who states
+        #[rustfmt::skip]
+        const MODALS: &[&str] = &[
+            "će", "neće", "želi", "žele", "može", "mogu", "treba", "trebaju", "mora", "moraju", "hoće", "nije", "nisu",
         ];
         const AUXILIARIES: &[&str] = &["je", "su", "sam", "si", "smo", "ste", "će", "ću", "ćemo", "bi", "nije", "nisu"];
         // Words after which the noun's phrase may begin: nothing before the
@@ -660,8 +810,8 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>], p
                 stems.iter().any(|stem| starts_with(w, stem) && is_one_of(&w[stem.chars().count()..], endings))
             };
             is_one_of(w, CLAIM_FORMS)
-                || form(CLAIM_I, &["io", "ila", "ilo", "ili", "ile", "iti", "it", "ivši"])
-                || form(CLAIM_A, &["ao", "ala", "alo", "ali", "ale", "ati", "at", "a", "aju", "ajući"])
+                || form(CLAIM_I, &["io", "ila", "ilo", "ili", "ile", "iti", "it", "ivši", "im", "imo", "ite"])
+                || form(CLAIM_A, &["ao", "ala", "alo", "ali", "ale", "ati", "at", "a", "aju", "ajući", "am", "amo"])
         };
         let question_word = |w: &[char]| {
             ["koj", "čij", "kakv", "kolik"].iter().any(|stem| starts_with(w, stem))
@@ -676,11 +826,25 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>], p
         };
         let whose = after(1).is_some_and(|w| is_one_of(w, WHOSE));
         // Navodi koji su se pojavili, Navode koje je iznio
+        // ... with a participle or "se" (Navodi koji su razlozi asks which)
         let which = after(1).is_some_and(|w| eq(w, if plural_object { "koje" } else { "koji" }))
-            && after(2).is_some_and(|w| is_one_of(w, &["su", "nisu", "se", "je", "će", "bi"]));
+            && (after(2).is_some_and(|w| eq(w, "se"))
+                || (after(2)
+                    .is_some_and(|w| is_one_of(w, &["su", "nisu", "će", "bi"]) || (plural_object && eq(w, "je")))
+                    && (3..5).any(|ahead| {
+                        after(ahead).is_some_and(|w| {
+                            eq(w, "se") || ends_with_any(w, &["ao", "io", "eo", "uo", "la", "lo", "li", "le"])
+                        })
+                    })));
         // "Kako navode iz policije" has the verb: who states is named after it
         let from = !plural_object && about("iz");
-        let mut noun = about("o") || (opens_phrase && (from || whose || which));
+        // Evo što mediji navode o tome, Izvješće ne navodi o uzroku, Što se
+        // navodi o njemu: what is stated, or that nothing is
+        let stated = before(1).is_some_and(|w| is_one_of(w, &["ne", "se"]))
+            || spelling[..i].iter().any(|w| is_one_of(w, &["što", "šta", "ništa", "nešto"]));
+        // Kako navode tužbe: the claimants, not their claims
+        let states = plural_object && before(1).is_some_and(|w| eq(w, "kako"));
+        let mut noun = (about("o") && !stated) || (opens_phrase && (from || (whose && !states) || which));
         if plural_object {
             // Past the words that agree, and "te", to what governs them
             let mut at = i;
@@ -706,12 +870,15 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>], p
             // razmotrio navode žalbe; but Tužitelji navode optužnice)
             let object = before(1).is_some_and(|w| {
                 is_one_of(w, AUXILIARIES)
-                    || (whose && w.len() > 4 && ends_with_any(w, &["ao", "io", "eo", "uo", "la", "li", "le", "ti"]))
+                    || (whose
+                        && w.len() > 4
+                        && (ends_with_any(w, &["ao", "io", "eo", "uo", "la", "li", "le"])
+                            || (ends_with_any(w, &["ti"]) && spelling[..i].iter().any(|w| is_one_of(w, MODALS)))))
             });
-            noun |= at.checked_sub(1).is_some_and(|at| is_one_of(&spelling[at], &["na", "za", "uz", "kroz"]))
+            noun |= at.checked_sub(1).is_some_and(|at| is_one_of(&spelling[at], &["na", "za", "uz", "kroz", "u"]))
                 || object
                 || governor.is_some_and(claim_verb)
-                || past_auxiliary(after(1), after(2)).is_some_and(claim_verb);
+                || past_auxiliary(after(1), after(2)).is_some_and(|w| claim_verb(w) && !eq(w, "iznose"));
         } else {
             let agrees = |w: &[char]| stem_of(w, AGREEING, ending) || stem_of(w, ORIGINS, ending);
             // Ti navodi, Svi ti navodi; after "da" it is as often the
@@ -724,9 +891,12 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>], p
             while back <= 2 && before(back).is_some_and(|w| is_one_of(w, &["se", "samo", "li", "još", "već", "i"])) {
                 back += 1;
             }
-            let exist = before(back).is_some_and(|w| {
-                is_one_of(w, &["su", "nisu", "jesu", "postoje", "kruže", "stižu", "slijede", "pojavljuju"])
-            });
+            #[rustfmt::skip]
+            const THERE_ARE: &[&str] = &[
+                "su", "nisu", "jesu", "postoje", "kruže", "stižu", "slijede", "pojavljuju", "ispituju", "provjeravaju",
+                "proveravaju",
+            ];
+            let exist = before(back).is_some_and(|w| is_one_of(w, THERE_ARE));
             noun |= before(1).is_some_and(agrees)
                 || these
                 || exist
@@ -737,6 +907,33 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>], p
         word.set_long(0, noun);
         word.stress = Some(0);
         word.accent = Accent::Rising;
+    }
+    // Bog te blagoslovi, Neka vas blagoslovi: blagòslovi of blagoslòviti,
+    // where the lexicon's rule for a command past the head of its clause
+    // would have the plural of blȁgoslov
+    for (i, word) in words.iter_mut().enumerate() {
+        #[rustfmt::skip]
+        const BLESSES: &[&str] = &[
+            "bog", "gospod", "gospodin", "papa", "neka", "me", "te", "ga", "je", "ju", "nas", "vas", "ih",
+        ];
+        if eq(&word.w, "blagoslovi")
+            && !fixed(word)
+            && word.nuclei.len() == 4
+            && i > 0
+            && !(i == 1 && is_one_of(&spelling[0], &["je", "te"]))
+            && is_one_of(&spelling[i - 1], BLESSES)
+        {
+            word.stress = Some(1);
+            word.accent = Accent::Rising;
+        }
+    }
+    // pita: the pie pȉta where the clause shows it, else the verb's pȋta
+    for (i, word) in words.iter_mut().enumerate() {
+        if eq(&word.w, "pita") && !fixed(word) && word.nuclei.len() == 2 && pita_is_a_pie(spelling, i, punct) {
+            word.shorten();
+            word.stress = Some(0);
+            word.accent = Accent::Falling;
+        }
     }
     // The review of the round of 2026-12-17 (ISSUES.md I-76):
     // - Cȓnā Gòra, Rȃvnā Gòra (HJP): the definite adjective of the name,
