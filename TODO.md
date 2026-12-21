@@ -6,6 +6,13 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## The first accent queue (2026-12-21)
+
+The maintainer's Croatian queue, twelve words, to hold in Serbian and Bosnian too (I-78). The Slovenian queue is empty.
+
+1. [x] Every word in its forms, *pita* and *navodi* by the clause, in the three languages; the queues are empty (I-78; the commit of this entry)
+2. [ ] The maintainer's check by ear, *međuvrèmenu* and *uobičájen* among them, which the dictionaries have on another syllable
+
 ## The feedback folder (2026-12-17)
 
 The maintainer's folder again, in Croatian. New: the Croatian tester's sixth list, 95 words (I-76, Croatian only), and two words for the dictionary, *emoji* and *One UI* (I-77). The Slovenian files are as they were, and no earlier question has an answer.
