@@ -77,6 +77,10 @@ two mean the same.
   `src/common/languages/en/tables/` by hand. Read `.claude/rules/english.md`
   first. `cargo run --release --example english_phones -- --locale en-GB "far
   away"` prints the reading.
+- Spanish: one queue, because es-419 is one profile for every region. The stress
+  follows the spelling, by the rules of `src/common/languages/es/stress.rs`;
+  there is no built-in word list. Read `.claude/rules/spanish.md` first. `cargo
+  run --release --example spanish_phones < sentences.txt` prints the reading.
 - Apply only distinctions relevant to the language or variant. Do not copy
   Croatian accent categories into other languages.
 
