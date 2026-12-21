@@ -67,6 +67,10 @@ two mean the same.
   `src/common/text/frontend/notation.rs`: `restoRaanu`, rising, is
   `restor/a:nu`. For Slovenian it is that of `src/common/languages/sl/lexicon.rs`.
   The bars of a queue are not the `|` of that notation.
+- Spanish: one queue, because es-419 is one profile for every region. The stress
+  follows the spelling, by the rules of `src/common/languages/es/stress.rs`;
+  there is no built-in word list. Read `.claude/rules/spanish.md` first. `cargo
+  run --release --example spanish_phones < sentences.txt` prints the reading.
 - Apply only distinctions relevant to the language or variant. Do not copy
   Croatian accent categories into other languages.
 
