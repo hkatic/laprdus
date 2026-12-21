@@ -2891,7 +2891,7 @@ fn a_croatian_testers_accents_of_2026_12_17() {
         ("prikaz", 0, false), ("potez", 0, false), ("tablica", 0, false), ("zlatna", 0, false), ("ravno", 0, false),
         ("radno", 0, false), ("zvučnik", 0, false), ("dvaput", 0, false), ("sunčano", 0, false), ("razina", 0, false),
         ("krumpira", 1, true), ("limuna", 1, true), ("insekata", 2, true), ("sadrži", 1, false),
-        ("preskače", 1, true), ("navodi", 1, false),
+        ("preskače", 1, true),
     ];
     for language in [Language::Serbian, Language::Bosnian] {
         let frontend = Frontend::new(language);
@@ -3051,6 +3051,136 @@ fn croatian_readings_by_context_of_2026_12_17() {
     }
     assert_eq!(exclaimed("Ne kvari mi dan", 1), stress_of(&read(&frontend, "kvári"), 0));
     assert_eq!(stress_of(&read(&frontend, "Radi u banci"), 0), stress_of(&read(&frontend, "rȃdi"), 0));
+}
+
+/// The accent queue of 2026-12-21 (ISSUES.md I-78), marked for Croatian and
+/// to hold in Serbian and Bosnian too: the forms of each word, small and in
+/// capitals. Of smatrati the falling present beside the rising rest; of
+/// restoran the bare form beside its cases.
+#[test]
+fn the_accent_queue_of_2026_12_21() {
+    #[rustfmt::skip]
+    const WORDS: &[&str] = &[
+        "restòran", "restorána", "restoránu", "restoránom", "restoráne", "restoráni", "restoránima",
+        "dogòvorim", "dogòvoriš", "dogòvorimo", "dogòvoren", "dogòvorena", "dogòvoreno", "dogovòriti", "dogovòrio",
+        "dogovòrila", "dogovòrili",
+        "međuvrèmena", "međuvrèmenu", "međuvrèmenom", "međuvrèmenima", "međuvréme",
+        "smȃtram", "smȃtraš", "smȃtra", "smȃtramo", "smȃtrate", "smátraju", "smátrati", "smátrao", "smátrala",
+        "smátrali", "smátrajući", "smȃtran", "smȃtrana", "smátranje",
+        "sȑdačan", "sȑdačna", "sȑdačno", "sȑdačni", "sȑdačnog", "sȑdačnim", "srdàčniji",
+        "bankárstvo", "bankárstva", "bankárstvu", "bankárstvom",
+        "náslovna", "náslovne", "náslovni", "náslovnoj", "náslovnu", "náslovnom", "náslovnih", "náslovno",
+        "rȅdovan", "rȅdovna", "rȅdovno", "rȅdovni", "rȅdovne", "rȅdovnog", "rȅdovnim",
+        "uobičájen", "uobičájena", "uobičájeno", "uobičájenom", "uobičájenog", "uobičájenih", "neuobičájen",
+        "neuobičájeno",
+        "blagòslovljen", "blagòslovljena", "blagòslovljeni", "blagòslovim", "blagòsloviš", "blagoslòviti",
+        "blagoslòvio", "blagoslòvila",
+        "návod", "návoda", "návodu", "návodom", "návodima",
+    ];
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        for &marked in WORDS {
+            let plain: String = marked.chars().map(unmarked).collect();
+            let wanted = stress_of(&read(&frontend, marked), 0);
+            assert_eq!(wanted.len(), 1, "{marked}");
+            for text in [plain.clone(), plain.to_uppercase()] {
+                assert_eq!(stress_of(&read(&frontend, &text), 0), wanted, "{language:?} {text}");
+            }
+        }
+        // međuvrijéme, whose ije is one long syllable; the noun blȁgoslov
+        // and the adjective restòranski stay on their syllables
+        for (word, syllable, long) in
+            [("međuvrijeme", 2, true), ("blagoslov", 0, false), ("blagoslova", 0, false), ("restoranski", 1, false)]
+        {
+            let stress = stress_of(&read(&frontend, word), 0);
+            assert!(
+                matches!(stress[..], [(at, _, is_long)] if at == syllable && is_long == long),
+                "{language:?} {word}: {stress:?}"
+            );
+        }
+    }
+}
+
+/// The accent queue of 2026-12-21 (ISSUES.md I-78) inside a clause: pita is
+/// the verb pȋta unless the clause shows the pie pȉta, and Serbian and
+/// Bosnian tell návodi, návode from nàvodi, nàvode as Croatian does (I-76).
+#[test]
+fn readings_by_context_of_the_accent_queue_of_2026_12_21() {
+    #[rustfmt::skip]
+    let cases: &[(&str, u16, &str)] = &[
+        // the queue's own sentences
+        ("Ovaj restoran radi", 1, "restòran"), ("Je li restoran otvoren", 2, "restòran"),
+        ("Bio sam u restoranu", 3, "restoránu"), ("Jesi li još u restoranu", 4, "restoránu"),
+        ("Čekam te pored restorana", 3, "restorána"), ("Iza restorana je park", 1, "restorána"),
+        ("Ti su navodi netočni", 2, "návodi"), ("Jesu li navodi točni", 2, "návodi"),
+        ("Toni navodi primjer", 1, "nàvodi"), ("Sustav automatski navodi izvor", 2, "nàvodi"),
+        ("Možemo da se dogovorimo", 3, "dogòvorimo"), ("Dogovori se s njim", 0, "dogovòri"),
+        // navodi and navode with the words of all three languages
+        ("Ti su navodi netačni", 2, "návodi"), ("Postoje navodi da je novac nestao", 1, "návodi"),
+        ("Navodi optužnice su neosnovani", 0, "návodi"), ("Odbacio je navode", 2, "návode"),
+        ("Te navode odbacio je ministar", 1, "návode"), ("Policija ispituje navode o prevari", 2, "návode"),
+        ("Kako se navodi u izveštaju", 2, "nàvodi"), ("Navodi se u saopštenju", 0, "nàvodi"),
+        ("Mediji navode da je kriv", 1, "nàvode"), ("Zelenski navodi drugo", 1, "nàvodi"),
+        ("Navodi", 0, "nàvodi"),
+        // the pie
+        ("Danas je pita za ručak", 2, "pȉta"), ("Jede mi se pita od jabuka", 3, "pȉta"),
+        ("Jede mi se pita", 3, "pȉta"), ("Pita s domaćim sirom", 0, "pȉta"), ("Pita sa špinatom", 0, "pȉta"),
+        ("Pita od kiselih jabuka", 0, "pȉta"), ("Topla pita čeka na stolu", 1, "pȉta"), ("Pita je vruća", 0, "pȉta"),
+        ("Pita je već gotova", 0, "pȉta"), ("Pita je na stolu", 0, "pȉta"), ("Ispekla se pita", 2, "pȉta"),
+        ("Ostala nam je pita", 3, "pȉta"), ("Pita se peče u pećnici", 0, "pȉta"), ("Pita zeljanica", 0, "pȉta"),
+        // The review of the round. The pie with what is said of it after "je"
+        // and "se", before them, and beside another food
+        ("Kad je pita gotova izvadite je", 2, "pȉta"), ("Dok se pita peče", 2, "pȉta"),
+        ("Neka se pita ohladi", 2, "pȉta"), ("Gotova je pita", 2, "pȉta"), ("Kako se pravi pita", 3, "pȉta"),
+        ("Danas se jede pita", 3, "pȉta"), ("Pita mi je zagorjela", 0, "pȉta"), ("Pita će biti gotova", 0, "pȉta"),
+        ("Pita je bila jako ukusna", 0, "pȉta"), ("Burek i pita", 2, "pȉta"), ("Pita bez glutena", 0, "pȉta"),
+        // ... navodi the verb: what or that nothing is stated, which reasons;
+        // amounts, complainants and claimants after or before navode
+        ("Evo šta mediji navode o tome", 3, "nàvode"), ("Izveštaj ništa ne navodi o uzroku", 3, "nàvodi"),
+        ("Ministar objašnjava i navodi koji su razlozi", 3, "nàvodi"), ("Navodi koji je razlog", 0, "nàvodi"),
+        ("Banke navode iznose", 1, "nàvode"), ("Klijenti navode žalbe na buku", 1, "nàvode"),
+        ("Kako navode tužbe", 1, "nàvode"),
+        // ... and the noun
+        ("Sumnja u navode policije", 2, "návode"), ("Odbacujemo navode", 1, "návode"),
+        ("Navodi medija nisu tačni", 0, "návodi"), ("Navodi koji su se pojavili nisu tačni", 0, "návodi"),
+        ("Navode koje je izneo odbacio je sud", 0, "návode"), ("Sud nije prihvatio navode", 3, "návode"),
+        // blagoslovi: the wish, the command and the plural of the noun
+        ("Bog te blagoslovi", 2, "blagòslovi"), ("Neka vas Bog blagoslovi", 3, "blagòslovi"),
+        ("Blagoslovi nas", 0, "blagoslòvi"),
+    ];
+    // The verb, long wherever it stands
+    #[rustfmt::skip]
+    let asks: &[(&str, u16)] = &[
+        ("Marko me pita što je sa ugovorom", 2), ("Mama pita jesi li gladan", 1),
+        ("Tko te pita šta će sutra biti", 2), ("On je pita kako je", 2), ("On je pita za ručak", 2),
+        ("Marko pita za ručak", 1), ("Pita za cijenu", 0), ("Ova pita koliko je sati", 1), ("On se pita gdje je", 2),
+        ("Nitko ih ništa ne pita", 4), ("Turska pita za cijenu", 1), ("Dok jede pita me za posao", 2),
+        ("Pita je li pita gotova", 0), ("Pita se je li to istina", 0), ("Pita od koga je pismo", 0),
+        ("Pita s kim ideš", 0), ("Pita", 0),
+        // The review of the round: a subject before "je", a waiter, a cook,
+        // and the genitive plural pȋtā
+        ("Mama je pita za ručak", 2), ("Marko je pita za večeru", 2), ("Konobar pita s lukom ili bez luka", 1),
+        ("Naručili smo pet pita sa sirom", 3), ("Vrste pita od sira", 1), ("On se pita peče li se kruh", 2),
+        ("Marko je pita gdje je bila", 2),
+    ];
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        for &(text, word, marked) in cases {
+            let wanted = stress_of(&read(&frontend, marked), 0);
+            assert_eq!(stress_of(&read(&frontend, text), word), wanted, "{language:?} {text}");
+        }
+        for &(text, word) in asks {
+            let stress = stress_of(&read(&frontend, text), word);
+            assert!(matches!(stress[..], [(0, _, true)]), "{language:?} {text}: {stress:?}");
+        }
+        // A heading, and an accent written in the text, which wins
+        for punctuation in [Punctuation::None, Punctuation::Colon, Punctuation::Newline] {
+            let heading = frontend.process(&chars("Pita"), punctuation, false);
+            assert!(matches!(stress_of(&heading, 0)[..], [(0, _, false)]), "{language:?} {punctuation:?}");
+        }
+        let written = stress_of(&read(&frontend, "Danas je pȋta za ručak"), 2);
+        assert!(matches!(written[..], [(0, _, true)]), "{language:?}: {written:?}");
+    }
 }
 
 /// emodži, which the bundled dictionary writes for emoji (a Croatian
