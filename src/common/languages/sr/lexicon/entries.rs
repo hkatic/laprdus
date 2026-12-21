@@ -952,4 +952,25 @@ pub(super) static ENTRIES: &[&str] = &[
     // every form, emòdži, where English has it (the rules had the bare word
     // on its first syllable and its other forms on the second)
     "em'odži||ja|ju|jem|ji|je|jima",
+
+    // The accent queue of 21 December 2026 (ISSUES.md I-78; docs/formant.md,
+    // "Stress"), the maintainer's Croatian list, which is to hold here too:
+    // the syllable as marked, the tone and the lengths of the dictionaries.
+    // restòrān restorána, bankárstvo, náslōvnī, sȑdāčan, rȅdōvan, smȃtrām
+    // beside smátrati (VERBS), návod beside nàvodī (homographs() of
+    // clause.rs). Against the dictionaries, as marked: međuvrèmena,
+    // međuvrèmenu (they have međùvremena, and međuvremèna in the plural)
+    // and uobičájen (they have uobìčājen)
+    "rest/ora:n", "restor/a:n|a|u|om|e|i|ima",
+    "bank/a:rstv|o|a|u|om|ima", "bank/a:rsta:va:",
+    "n/a:slo:vn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "s^rda:čan", "s^rda:čn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "r^edo:van", "r^edo:vn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "uobič/a:jen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "neuobič/a:jen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "međuvr/ije:me", "međuvr/e:me", "međuvr/emen|a|u|om|ima",
+    // the pie pȉta in its other cases (pita itself: pita_is_a_pie() of clause.rs;
+    // piti and pitom are also to drink and tame)
+    "p^it|e|u|ama",
+    "sm^a:tr|a:m|a:š|a:|a:mo|a:te|a:j|a:jmo|a:jte", "sm^a:tra:n", "sm^a:tra:n|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "n/a:vod||a|u|e|om|i|ima",
 ];

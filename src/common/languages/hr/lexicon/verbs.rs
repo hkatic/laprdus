@@ -112,7 +112,7 @@ pub(crate) static VERBS: &[&str] = &[
     "spr'e:m=i", "pripr'e:m=i<pn", "opr'e:m=i<pn", "otv'or=i<pn",
     "zatv'or=i<pn", "pretv'or=i<p", "ostv'a:r=i<p", "ukl'on=i<p",
     "pokl'on=i<pn", "pon'ov=i<p!", "obn'ov=i<pn!", "odgov'o:r=i<pn",
-    "dogov'or=i<pn", "izgov'or=i<pn!", "progov'or=i<", "gov'or=i<n!",
+    "dogov'or=i<pn!", "izgov'or=i<pn!", "progov'or=i<", "gov'or=i<n!",
     "dozv'ol=i<pn", "omog'u:ć=i<p", "onemog'u:ć=i<p", "za'ustav=in",
     "usp'ostav=in", "zab'orav=in", "obj'a:v=i<pn", "prij'a:v=i<pn",
     "odj'a:v=i<pn", "naj'a:v=i<pn", "izj'a:v=i<pn", "j'a:v=i", "poj'a:v=i<n",
@@ -352,4 +352,9 @@ pub(crate) static VERBS: &[&str] = &[
     "p/oprav=i", "p/opravlj=a", "sk/a:k=t", "sk/a:č=e", "presk/a:k=t",
     "presk/a:č=e", "d/a:v=t", "d/a:j=e", "skr/e:t=t", "skr/e:ć=e", "pr/u:ž=a",
     "s/a:d=i", "kv/a:r=i", "pos'a:d=i<pn!", "pokv'a:r=i<p!",
+    // The accent queue of 21 December 2026 (ISSUES.md I-78): smátrati, whose
+    // falling present smȃtrām is in the lexicon; blagoslòviti, blagòslovīm,
+    // blagòslovljen (blagoslovi is also the plural of blȁgoslov); and dogòvorīm,
+    // dogòvoren of dogovòriti, which carries ! above
+    "sm/a:tr=a", "blagosl'ov=i<pn!",
 ];
