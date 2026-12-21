@@ -67,6 +67,12 @@ two mean the same.
   `src/common/text/frontend/notation.rs`: `restoRaanu`, rising, is
   `restor/a:nu`. For Slovenian it is that of `src/common/languages/sl/lexicon.rs`.
   The bars of a queue are not the `|` of that notation.
+- English: a queue for each accent (`en-US`, `en-GB`, `en-AU`), and an entry
+  changes that accent alone. The lexicon is generated: a word goes into
+  `tools/english/accents.tsv` with its accents and source, never into
+  `src/common/languages/en/tables/` by hand. Read `.claude/rules/english.md`
+  first. `cargo run --release --example english_phones -- --locale en-GB "far
+  away"` prints the reading.
 - Apply only distinctions relevant to the language or variant. Do not copy
   Croatian accent categories into other languages.
 
