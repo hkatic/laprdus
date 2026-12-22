@@ -6,6 +6,19 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## The accent queue of 2026-12-22
+
+The maintainer's Croatian queue, 35 lines, to hold in Serbian and Bosnian too (I-79). The Slovenian queue is empty.
+
+Decisions (the maintainer's, 2026-12-22):
+- *uskrate* is the verb *uskrátiti*, every person on the long *a*; the noun *ȕskrata* stays.
+- Spending time (*provodi vrijeme*) is *provòdi*; *pròvodi* only for having a good time.
+- A word the queue names in one form changes in that form alone (*pròveli*, the dative *máčku*, *snjéžilo*, *nàzdravljam*), except *nedostajalo*, which takes its whole verb. *vas* stays as it was.
+- The store *Nama* at the head of a sentence only before *ima*.
+
+1. [x] Every line in its forms, and the five readings by the clause, in the three languages; the queues are empty (I-79; the commit of this entry)
+2. [ ] The maintainer's check by ear, *domjénak*, *ambijènt*, *pážnja*, *spróvod*, *uskráte* and *svježìna* among them, which the dictionaries have otherwise or not at all
+
 ## The first accent queue (2026-12-21)
 
 The maintainer's Croatian queue, twelve words, to hold in Serbian and Bosnian too (I-78). The Slovenian queue is empty.

@@ -250,7 +250,7 @@ pub(super) static ENTRIES: &[&str] = &[
     // gives way to the infinitive
     "z^auzet*", "z^auz|eo|ela|elo|eli|ele", "zauz'e:ć*",
     "prev'el|a|o|i|e", "dov'el|a|o|i|e", "uv'el|a|o|i|e", "izv'el|a|o|i|e",
-    "prov'el|a|o|i|e", "odv'el|a|o|i|e", "nav'el|a|o|i|e", "zav'el|a|o|i|e",
+    "prov'el|a|o|e", "odv'el|a|o|i|e", "nav'el|a|o|i|e", "zav'el|a|o|i|e",
 
     // ---- Passive participles of prosljeđívati, nasljeđívati ----
     // (everything else of these verbs comes from the rules for -ivati and
@@ -400,8 +400,11 @@ pub(super) static ENTRIES: &[&str] = &[
     // Serbian and Bosnian tables) ----
     // The personal pronouns: jȃ, tȋ, ȏn, mȋ, vȋ, òni, òna, òno, òne and
     // their long forms; the clitics (me, ti, ga, nas, ...) stay unstressed
+    // (nas is short, as in Croatian, and long nȃs after a preposition, at
+    // the head of a clause and in "i nas": kraj_and_nas() of clause.rs, the
+    // accent queue of 22 December 2026)
     "j^a:", "t^i:", "^o:n", "m^i:", "v^i:", "/oni", "/ona", "/ono", "/one",
-    "mn^o:m", "nj^i:m", "nj^e:", "nj^o:j", "nj^u:", "n^a:s", "v^a:s",
+    "mn^o:m", "nj^i:m", "nj^e:", "nj^o:j", "nj^u:", "n^as", "v^a:s",
     "nj^i:h", "nj^ima", "m^ene", "m^eni", "t^ebe", "t^ebi", "t^obom",
     "nj^ega", "nj^emu", "n^ama", "v^ama",
     // zȁjednički; vȋd, vȋda, u vídu, vȉdovi; iskústvo, ìskūstāvā; àlāt,
@@ -973,4 +976,46 @@ pub(super) static ENTRIES: &[&str] = &[
     "p^it|e|u|ama",
     "sm^a:tr|a:m|a:š|a:|a:mo|a:te|a:j|a:jmo|a:jte", "sm^a:tra:n", "sm^a:tra:n|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "n/a:vod||a|u|e|om|i|ima",
+
+    // The accent queue of 22 December 2026 (ISSUES.md I-79; docs/formant.md,
+    // "Stress"): the syllable the maintainer marks, the tone and the
+    // lengths of Školski rječnik (looked up that day), the maintainer's
+    // Croatian list, which is to hold here too. opravdánje, ravnoprávnōst,
+    // táma, dáma, hidraùlika (and the queue's spelling hidroulika), velikòdušnost
+    // (the adjective velikodùšan is another word), gostoprímstvo, gostoljùbiv
+    // (exact: the comparative and gostoljubivost keep the rules), blještàvilo,
+    // nàzdravljanje, nàzdravljam (only this form was marked), pròveli (only
+    // this form: provèla, provèlo, provèle stay), snijéžilo written snježilo or
+    // snežilo (only this form). Against the dictionaries, as marked: domjénak
+    // (dòmjenak), ambijènt with the stress on its last syllable (ambìjent;
+    // the tone rule makes it rising), pážnja (pàžnja), spróvod (spròvod; not
+    // sprovodi and sprovode, which are also sprovoditi), and svježìna, which
+    // none of them has
+    "opravd/a:nj|e|a|u|em|ima",
+    "ravnopr/a:vno:st", "ravnopr/a:vnosti", "ravnopr/a:vnošću",
+    "t/a:m|a|e|i|u|om|ama", "d/a:m|a|e|i|u|om|ama",
+    "domj/e:n|ak|ka|ku|kom|ci|ke|cima", "domj/e:na:ka:",
+    "ambij'ent", "ambij/ent|a|u|om|i|e|ima", "ambij/ena:ta:",
+    "hidra/ulik|a|e|u|om", "hidra/ulici", "hidro/ulik|a|e|u|om", "hidro/ulici",
+    "velik/odušno:st", "velik/odušnosti", "velik/odušnošću",
+    "gostopr/i:mstv|o|a|u|om",
+    "gostolj/ubiv||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "p/a:žnj|a|e|i|u|o|om|ama",
+    "pr/oveli",
+    "spr/o:vod||a|u|om|ima",
+    "snj/e:žilo", "sn/e:žilo",
+    "n/azdravlja:nj|e|a|u|em|ima", "n/azdravlja:m",
+    "svjež/in|a|e|i|u|om|ama", "svež/in|a|e|i|u|om|ama",
+    "blješt/avil|o|a|u|om|ima", "blešt/avil|o|a|u|om|ima",
+    // posjeti, posjete, poseti, posete are also the noun's plural and the
+    // Serbian poseta's cases (pȍsjet, pȍsēta), the commoner words there: they
+    // stay on their first syllable as they were, beside pòsjetiti in VERBS
+    "p'osjet|i|e", "p'oset|i|e",
+    // the passive ùskrāćen of Školski rječnik, beside uskrátim in VERBS
+    "/uskra:ćen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    // festìvāl with festivála in its other cases, as Croatian has it (the
+    // rules had festívala), and the noun krȃj long, the other cases short
+    // (Školski rječnik krȃj, krȁja); the preposition krȁj by the clause
+    "festiv/a:l|a|u|e|om|i|ima",
+    "kr^a:j",
 ];
