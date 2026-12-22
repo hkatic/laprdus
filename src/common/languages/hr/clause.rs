@@ -110,7 +110,7 @@ fn split_tiflo(frontend: &Frontend, words: Vec<Word>) -> Vec<Word> {
             split = !rules.verb_form_in(verbs, &mut StressResult::default());
         }
         if split {
-            let tail = Word { joined: true, before_hyphen: word.before_hyphen, ..Word::new(tail_text) };
+            let tail = Word { joined: true, attached: true, before_hyphen: word.before_hyphen, ..Word::new(tail_text) };
             word.w.truncate(5);
             word.marks.truncate(5);
             word.before_hyphen = false;
@@ -2060,7 +2060,8 @@ fn take_accent(host: &mut Word, donor: &mut Word) {
 fn assimilate(ph: &mut Vec<Phone>, word_is_clitic: &[bool]) {
     let clitic = |phone: &Phone| word_is_clitic.get(usize::from(phone.word)).copied().unwrap_or(false);
     // True when two phones are pronounced without a word break
-    let bound = |left: &Phone, right: &Phone| left.word == right.word || clitic(left) || clitic(right);
+    let bound =
+        |left: &Phone, right: &Phone| !right.word_pause && (left.word == right.word || clitic(left) || clitic(right));
 
     for i in (1..ph.len()).rev() {
         let right = ph[i];
@@ -2114,9 +2115,15 @@ fn assimilate(ph: &mut Vec<Phone>, word_is_clitic: &[bool]) {
     *ph = merged;
 }
 
-pub(super) fn process(frontend: &Frontend, text: &[char], punct: Punctuation, letter_sounds: bool) -> Utterance {
+pub(super) fn process(
+    frontend: &Frontend,
+    text: &[char],
+    punct: Punctuation,
+    letter_sounds: bool,
+    word_pauses: bool,
+) -> Utterance {
     let lexicon = frontend.lexicon;
-    let mut utt = Utterance::default();
+    let mut utt = Utterance { word_pauses, ..Utterance::default() };
     let tokens = tokenize(&cyrillic::to_latin(text), &Words);
     // A name with inner capitals that a lexicon knows as one word stays one
     // word: TikTok and TikToka (the built-in lexicon's Tȉktok), PowerPoint

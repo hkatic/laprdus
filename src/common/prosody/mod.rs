@@ -5,6 +5,7 @@ pub mod intonation;
 
 use crate::formant::phones::Phone;
 use crate::language::Language;
+use crate::params::{CONCAT_SPEED_MAX, VoiceParams};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ClauseKind {
@@ -55,6 +56,34 @@ pub struct Utterance {
     /// question, a question with a statement's word order); the language
     /// defines the numbers, and 0 is the tune of the kind.
     pub tune: u8,
+    /// Ends where only the style changes: a short pause without its silence.
+    pub style_break: bool,
+    /// The style its phones are spoken in (`Phone::style`).
+    pub style: u16,
+    /// The user has a pause between words: the front end marks where one
+    /// stands (`Phone::word_pause`).
+    pub word_pauses: bool,
+    /// ... and its length (ms), at every rate.
+    pub word_pause_ms: u32,
+    /// Such a pause stands after the part too.
+    pub word_pause_after: bool,
+}
+
+impl Utterance {
+    /// The phone before phone `i` in one breath with it: none at the start
+    /// and across a pause between words, where a sound begins as it does at
+    /// the start of a clause.
+    pub fn before(&self, i: usize) -> Option<&Phone> {
+        let paused = self.phones.get(i).is_some_and(|phone| phone.word_pause);
+        i.checked_sub(1).filter(|_| !paused).and_then(|i| self.phones.get(i))
+    }
+
+    /// The phone after phone `i` in one breath with it: none at the end and
+    /// across a pause between words, where a sound ends as at the end of a
+    /// clause.
+    pub fn after(&self, i: usize) -> Option<&Phone> {
+        self.phones.get(i + 1).filter(|phone| !phone.word_pause)
+    }
 }
 
 impl Default for Utterance {
@@ -73,7 +102,89 @@ impl Default for Utterance {
             item_break: false,
             continued: false,
             tune: 0,
+            style_break: false,
+            style: 0,
+            word_pauses: false,
+            word_pause_ms: 0,
+            word_pause_after: false,
         }
+    }
+}
+
+/// How one clause is delivered: what the engine tells a synthesizer besides
+/// the text.
+#[derive(Clone, Copy, Debug)]
+pub struct Delivery<'a> {
+    /// The settings of every style of the text, in their order; a text
+    /// without markup has one.
+    pub styles: &'a [VoiceParams],
+    /// The style the clause begins in: the changes of style in the clauses
+    /// before it.
+    pub first_style: usize,
+    /// False when the clause goes on a sentence (the clause before it ended
+    /// with a comma, semicolon or colon).
+    pub sentence_initial: bool,
+    /// The clause goes on in the middle of a phrase another voice or language
+    /// began.
+    pub continued: bool,
+    /// Another voice or language goes on with the phrase after the clause.
+    pub unfinished: bool,
+    /// The user's comma pause (ms), which the short pauses inside a clause
+    /// are made of.
+    pub comma_pause_ms: u32,
+    /// The user's pause between words (ms), 0 for none.
+    pub word_pause_ms: u32,
+}
+
+impl Delivery<'_> {
+    /// The settings a part of the clause is spoken with.
+    pub fn params(&self, style: u16) -> VoiceParams {
+        let last = self.styles.len().saturating_sub(1);
+        self.styles.get((self.first_style + usize::from(style)).min(last)).copied().unwrap_or_default()
+    }
+
+    /// The parts of the clause ([`split_at_breaks`]), told what the clause's
+    /// neighbours are.
+    pub fn parts(&self, utt: &Utterance, first: bool, last: bool) -> Vec<Utterance> {
+        let mut parts = split_at_breaks(utt);
+        for part in &mut parts {
+            part.word_pause_ms = self.word_pause_ms;
+        }
+        if self.continued
+            && first
+            && let Some(part) = parts.first_mut()
+        {
+            part.continued = true;
+        }
+        if self.unfinished
+            && last
+            && let Some(part) = parts.last_mut()
+        {
+            part.minor_break = true;
+            if part.kind == ClauseKind::Statement {
+                part.kind = ClauseKind::Continuation;
+            }
+        }
+        parts
+    }
+
+    /// The silence after a part that another part follows (ms). A short pause
+    /// inside a clause (between the hours and minutes of 12:30, the parts of
+    /// 10.11.2026.) is half of the user's comma pause and shrinks with the
+    /// speech rate; the melody goes on over it. The recorded voices stop at
+    /// 4x. The pause between a cell's contents and its address is the whole
+    /// comma pause at every rate. Two words never stand closer than the
+    /// user's pause between words.
+    pub fn pause_after(&self, part: &Utterance, params: &VoiceParams, recorded: bool) -> u32 {
+        let between_words = if part.word_pause_after { self.word_pause_ms } else { 0 };
+        between_words.max(if part.style_break {
+            0
+        } else if part.item_break {
+            item_break_pause_ms(self.comma_pause_ms)
+        } else {
+            let speed = params.effective_speed();
+            minor_break_pause_ms(self.comma_pause_ms, if recorded { speed.min(CONCAT_SPEED_MAX) } else { speed })
+        })
     }
 }
 
@@ -118,16 +229,22 @@ pub fn item_break_pause_ms(comma_pause_ms: u32) -> u32 {
 /// melody (`minor_break`), a part after one does not start the sentence again
 /// (`continued`), and the last part keeps the clause's own kind. An utterance
 /// without a pause comes back as its only part, an empty one as no part.
+///
+/// A change of style (`Phone::style`: another rate, pitch or emphasis for a
+/// part of the sentence) divides the clause the same way, without a silence
+/// (`style_break`): the parts are rendered with settings of their own, and
+/// the melody goes on over the change.
 pub fn split_at_breaks(utt: &Utterance) -> Vec<Utterance> {
     let n = utt.phones.len();
     let mut parts = Vec::new();
     let mut begin = 0;
     for i in 1..=n {
-        if i < n && !utt.phones[i].break_before {
+        if i < n && !utt.phones[i].break_before && utt.phones[i].style == utt.phones[i - 1].style {
             continue;
         }
+        let style = utt.phones[begin].style;
         if begin == 0 && i == n {
-            parts.push(utt.clone());
+            parts.push(Utterance { style, ..utt.clone() });
             break;
         }
         // Words and syllables are counted from the start of the part.
@@ -144,6 +261,8 @@ pub fn split_at_breaks(utt: &Utterance) -> Vec<Utterance> {
             phone.break_before = false;
             phone.item_break = false;
         }
+        // The pause before the part is the caller's (`Delivery::pause_after`)
+        phones[0].word_pause = false;
         parts.push(Utterance {
             phones,
             kind: if i == n { utt.kind } else { ClauseKind::Continuation },
@@ -163,6 +282,11 @@ pub fn split_at_breaks(utt: &Utterance) -> Vec<Utterance> {
             continued: begin > 0,
             // The tune belongs to the end of the clause
             tune: if i == n { utt.tune } else { 0 },
+            style_break: i < n && !utt.phones[i].break_before,
+            style,
+            word_pauses: utt.word_pauses,
+            word_pause_ms: utt.word_pause_ms,
+            word_pause_after: i < n && utt.phones[i].word_pause,
         });
         begin = i;
     }

@@ -84,13 +84,7 @@ public class LaprdusAudioUnit: AVSpeechSynthesisProviderAudioUnit {
         // must not be heard afterwards.
         let request = renderState.beginRequest()
         let settings = SettingsSnapshot.load()
-        // The host always picks a concrete voice on Apple platforms
-        // (Spoken Content / VoiceOver), and its identifier names the
-        // voice and the language, so honor both.
-        let (voiceID, languageCode) = resolve(identifier: speechRequest.voice.identifier, settings: settings)
-        // English puts its main accent on what the host emphasizes
-        let english = Language.language(matching: languageCode)?.isAccent ?? false
-        let utterance = SSMLParser.parse(speechRequest.ssmlRepresentation, focus: english)
+        let utterance = SSMLParser.parse(speechRequest.ssmlRepresentation)
         // What the host asked for, without the text itself. Read it with
         // `log show --info --predicate 'subsystem == "com.hrvojekatic.laprdus"'`.
         Self.log.info("""
@@ -99,7 +93,8 @@ public class LaprdusAudioUnit: AVSpeechSynthesisProviderAudioUnit {
             """)
 
         let speech = utterance.speech
-        guard !speech.isEmpty else {
+        let forEngine = SSMLParser.needsEngine(for: speechRequest.ssmlRepresentation)
+        guard !speech.isEmpty || forEngine else {
             finishWith(samples: [], request: request)
             return
         }
@@ -107,6 +102,10 @@ public class LaprdusAudioUnit: AVSpeechSynthesisProviderAudioUnit {
         do {
             let engine = try ensureEngine()
 
+            // The host always picks a concrete voice on Apple platforms
+            // (Spoken Content / VoiceOver), and its identifier names the
+            // voice and the language, so honor both.
+            let (voiceID, languageCode) = resolve(identifier: speechRequest.voice.identifier, settings: settings)
             let dictionaries = DictionaryStore()
                 .dictionaryState(userDictionariesEnabled: settings.userDictionariesEnabled)
             if engine.currentVoice != voiceID || !engine.isInitialized {
@@ -121,7 +120,20 @@ public class LaprdusAudioUnit: AVSpeechSynthesisProviderAudioUnit {
             // and the wrapper asks for it again only when it differs.
             try engine.setLanguage(languageCode)
 
-            engine.apply(settings)
+            // The host picked the language together with the voice, so a
+            // document's own language does not change it.
+            engine.apply(settings, languageFixed: true)
+
+            // An application's document with more in it than a screen reader
+            // writes: the engine reads the whole of it.
+            if forEngine {
+                engine.setTransientParameters(
+                    speed: settings.speed, userPitch: settings.pitch,
+                    volume: settings.forceVolume ? settings.volume : 1.0)
+                let samples = (try? engine.synthesize(speechRequest.ssmlRepresentation, as: .ssml))?.samples ?? []
+                finishWith(samples: samples.map { Float($0) / Float(Int16.max) }, request: request)
+                return
+            }
 
             // Spelling mode where the host asks for it, and for a request
             // that is a single grapheme cluster, so character-by-character
@@ -136,6 +148,8 @@ public class LaprdusAudioUnit: AVSpeechSynthesisProviderAudioUnit {
             // spelled: the spelling pause on top of the comma pause held the
             // type of the control back.
             var owedPause = 0.0
+            // Voice tags hold to the end of the request, over its parts.
+            var continues = false
             for part in utterance.parts {
                 guard renderState.isCurrent(request) else { return }
                 switch part {
@@ -159,11 +173,13 @@ public class LaprdusAudioUnit: AVSpeechSynthesisProviderAudioUnit {
                     )
                     // A part the engine has nothing to say for (a lone
                     // symbol) must not silence the parts around it.
-                    guard let chunk = try? engine.synthesize(
-                        speech.text,
-                        spelled: speech.spellOut || singleCharacter,
-                        finalPause: false
-                    ) else { continue }
+                    // Plain: the text may be the source of a document that
+                    // the user is reading.
+                    let spelled = speech.spellOut || singleCharacter
+                    let chunk = try? engine.synthesize(
+                        speech.text, spelled: spelled, finalPause: false, as: .plain, continues: continues)
+                    continues = continues || !spelled
+                    guard let chunk else { continue }
                     samples.append(contentsOf: silence(seconds: owedPause))
                     samples.append(contentsOf: chunk.samples.lazy.map { Float($0) / Float(Int16.max) })
                     owedPause = chunk.finalPause

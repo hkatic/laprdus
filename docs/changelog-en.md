@@ -84,6 +84,9 @@ This file lists what changed for users between released versions of Laprdus, on 
 - Fixed: a whole-word entry of a pronunciation dictionary was found inside a word next to *č, ć, đ, š* or *ž*, because only the letters of the English alphabet counted as letters: *šok* was read *šokej* (the bundled entry *OK*), and an entry ending in *č* or *ć* was never replaced before a space. Every letter now counts, in the bundled and in your own dictionaries.
 - Fixed: the number of a name such as *MP3*, *MPEG-4* or *ID3* could be read as an ordinal (*MPEG-4. datoteka* as *MPEG četvrta datoteka*, *MP 3. datoteka* as *MP treća datoteka*), a file name such as *1.mp3* lost its period, and *MP3 128 kbps* became *MP tri tisuće sto dvadeset osam*. They are read as the names and numbers they are, in every language.
 - Fixed: a name made of one capital and a word, such as *HSignal* or *ESignal*, was read as one word (*hsignal*, *esignal*). The capital is now a letter of its own, read by its name or its sound as set, and the word keeps its own stress (*ha sìgnal*, *e sìgnal*). Abbreviations with an ending, such as *CDom* or *TVjem*, stay one word.
+- A new setting, the pause between words, puts a silence of up to 2 seconds between the words, for slow and clear reading, for example when you write down what is dictated. It is 0 until you set it, short pauses can be set in steps of 5 ms, and it is the same length at every speech rate. Words spoken as one stay together: a preposition without a vowel and the word after it, and an abbreviation such as USB.
+- Voice tags: a backquote and a short code in the text itself change the rate, pitch, inflection, volume, voice quality, voice or language of the text after them, add a pause, spell the text or emphasize a word. They are off until you turn on the "Backquote voice tags" setting. What a tag changes holds only to the end of the text that is being spoken, so no web page can change your voice for good. The user guide lists all of them.
+- SSML, the standard with which programs mark how a text should be spoken, now works on every platform, with nothing to turn on: rate, pitch, volume, pauses, voice, language, spelling, dates and emphasis. A text that only mentions SSML, such as an article or source code, is read as before.
 
 ### Windows (SAPI5 and NVDA)
 
@@ -110,6 +113,8 @@ This file lists what changed for users between released versions of Laprdus, on 
 - Fixed: the dictionary editor of Laprdus Configurator showed none of the entries of a spelling or emoji dictionary written by hand with the names this manual uses (`character` and `pronunciation`, `emoji` and `text`), and saving from the editor removed them from the file. The editor now lists such entries and keeps them.
 - Fixed: the dictionary editor of Laprdus Configurator showed a letter that a file holds in its escaped form, such as `\u010d` for *č* (some programs write every letter outside the English alphabet and every emoji that way), as *u010d*, and saved it so. It now shows the letter or the emoji.
 - Settings saved by version 1.0 keep their meaning: an unforced speech rate or pitch, which version 1.0 ignored, stays normal instead of changing the rate the screen reader asks for, and the intonation switch of version 1.0, which controlled a different effect, is not carried over: the Inflection level starts at its default of 50%. Under NVDA, NVDA's Inflection slider sets the intonation, and NVDA's rate boost, not the Acceleration setting, extends the rate range.
+- SAPI5: Laprdus now also follows the emphasis, language, dates, digits and spelling that a program asks for, and no longer reads out markup it doesn't know.
+- NVDA: the pause between words and the voice tags are settings of NVDA's own, in its voice settings. The Laprdus Configurator's values apply to programs that use SAPI5.
 
 ### Linux
 
@@ -118,6 +123,8 @@ This file lists what changed for users between released versions of Laprdus, on 
 - Fixed: when the Laprdus settings folder could not be written to and had no `settings.json`, Speech Dispatcher and the command-line tool did not use your dictionaries. They now do, with the default settings.
 - The new voices, the singing voices and the accent dictionary are available in the command-line tool and in Speech Dispatcher. The command-line tool has the new options `-I` (inflection, 0-100), `-a` (acceleration), `-s` (spell the text), `-S` (spelling speed) and `-m` (spelling mode); under Speech Dispatcher the pitch range setting controls the inflection level, and the spelling speed and mode come from `settings.json`.
 - Speech Dispatcher now offers Laprdus for Bosnian and Slovenian as well as Croatian and Serbian; the packages add the mapping on upgrade too. Every voice is listed for each language it speaks, under its name in it, a language request (`spd-say -l sr`) changes the language and keeps the voice, and the symbolic voices are the same in all four languages: MALE1 is Zvonko, MALE2 Josip, MALE3 Đedo, FEMALE1 Baba, CHILD_MALE Detence (in Slovenian Zvonko speaks for the recorded ones). The command-line tool has the `-L` option (`hr`, `sr`, `bs`, `sl`) and `-l` lists every voice with its native language and its names.
+- Speech Dispatcher: markup in the messages of a program is followed; until now it was only removed. The pause between words and the voice tags are read from `settings.json` (`pauses.words` and `speech.voice_tags`).
+- The command-line program has three new options: `--word-pauses`, `--voice-tags`, and `--plain`, which reads an SSML document as it is written. They work on Windows and the Mac too.
 
 ### Android
 
@@ -132,6 +139,7 @@ This file lists what changed for users between released versions of Laprdus, on 
 - A dictionary entry you add, change or delete in the app, and switching the user dictionaries on or off, now take effect in TalkBack at once. Before, they waited until a voice was loaded again.
 - Fixed: a character deleted with TalkBack was read as part of a sentence ("Tekst w je izbrisan" said *duplo ve* at the speech rate, and a deleted *a* sounded like the word *a*). The deleted character is now spoken as when spelling or typing, by its sound or its name as set, at the spelling speed, in Croatian, Serbian, Bosnian and Slovenian.
 - The dictionary screens confirm what you did: after an entry is added, saved, duplicated or deleted, a short message at the bottom of the screen says so and goes away by itself. TalkBack reads it out.
+- Fixed: an app that asked for a text without a single sound was never told that the speech had ended, and could wait for it.
 
 ### iPhone, iPad and Mac
 

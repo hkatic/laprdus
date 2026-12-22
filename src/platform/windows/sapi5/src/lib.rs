@@ -16,6 +16,12 @@
 //! `<pitch>`, as NVDA writes them around a capital letter) are applied per
 //! fragment, on top of the voice's rate and volume.
 //!
+//! SAPI itself reads SSML and its own XML and hands the engine what they ask
+//! for with each fragment (`runs.rs`), so a fragment's text is never looked
+//! through for markup: a `<speak>` in it is text the user reads. The user's
+//! voice tags are followed when `speech.voice_tags` is on, over all the
+//! fragments of one `Speak`.
+//!
 //! The library also exports the C API (`laprdus_*`): the NVDA add-on loads it
 //! for that.
 #![cfg(windows)]
@@ -30,13 +36,15 @@ use laprdus_capi as _;
 #[cfg(target_vendor = "win7")]
 use laprdus_win7 as _;
 
+mod runs;
 mod tokens;
 
 use laprdus::config::{UserConfig, UserSettings};
 use laprdus::engine::{Engine, Error};
 use laprdus::language::Language;
-use laprdus::text::marks::mark_focus;
+use laprdus::markup::Piece;
 use laprdus::{SAMPLE_RATE, silence};
+use runs::{Prosody, Run, runs_of};
 use std::cell::Cell;
 use std::ffi::c_void;
 use std::ops::ControlFlow;
@@ -50,8 +58,7 @@ use windows::Win32::Foundation::{
 use windows::Win32::Media::Audio::{WAVE_FORMAT_PCM, WAVEFORMATEX};
 use windows::Win32::Media::Speech::{
     ISpObjectToken, ISpObjectWithToken, ISpObjectWithToken_Impl, ISpTTSEngine, ISpTTSEngine_Impl, ISpTTSEngineSite,
-    SPEI_TTS_BOOKMARK, SPET_LPARAM_IS_STRING, SPEVENT, SPVA_Bookmark, SPVA_Silence, SPVA_SpellOut, SPVES_ABORT,
-    SPVTEXTFRAG,
+    SPEI_TTS_BOOKMARK, SPET_LPARAM_IS_STRING, SPEVENT, SPVES_ABORT, SPVTEXTFRAG,
 };
 use windows::Win32::System::Com::{CoTaskMemAlloc, CoTaskMemFree, IClassFactory, IClassFactory_Impl};
 use windows::Win32::System::LibraryLoader::{
@@ -120,118 +127,11 @@ fn token_language(token: &ISpObjectToken) -> Language {
     }
 }
 
-/// The prosody of a fragment, as SAPI's XML set it (SAPI SDK, `SPVSTATE`):
-/// `<rate>` adds `rate` (-10 to 10) to the voice's rate, `<volume>` is
-/// `volume` per cent (0-100, 100 without a tag) of the voice's volume, and
-/// `<pitch>` moves the pitch by `pitch` (-10 to 10 nominally; NVDA writes up
-/// to 25), a semitone per two.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct Prosody {
-    rate: i32,
-    volume: u32,
-    pitch: i32,
-}
-
-impl Prosody {
-    fn of(fragment: &SPVTEXTFRAG) -> Self {
-        let state = &fragment.State;
-        Self { rate: state.RateAdj, volume: state.Volume.min(100), pitch: state.PitchAdj.MiddleAdj }
-    }
-}
-
 /// The voice's rate and volume, which a fragment's prosody is relative to.
 #[derive(Clone, Copy)]
 struct Base {
     rate: i32,
     volume: Option<u16>,
-}
-
-/// One stretch of what SAPI asked for.
-enum Run {
-    Text {
-        text: String,
-        spell: bool,
-        prosody: Prosody,
-    },
-    Silence(u32),
-    /// A bookmark's text, NUL-terminated.
-    Bookmark(Vec<u16>),
-}
-
-const BLANKS: [char; 4] = [' ', '\t', '\r', '\n'];
-
-/// The fragments as runs. Consecutive fragments of the same kind and
-/// prosody stay one run, so a sentence that SAPI cut at a tag is still
-/// synthesized as one sentence; a fragment of blanks alone joins the run
-/// before it whatever its prosody, and never decides one. A change of
-/// prosody (NVDA's raised pitch for a capital letter, a `<rate>` stretch)
-/// begins a run of its own. Text is trimmed (SAPI often adds trailing spaces
-/// and line breaks) and runs with nothing left are dropped. A bookmark is a
-/// run of its own and ends the text before it, so that its event is sent
-/// where it stands in the audio.
-///
-/// With `focus`, the words of a fragment under `<emph>` (`EmphAdj`, SAPI SDK,
-/// `SPVSTATE`) get the engine's focus mark, and the sentence stays one run:
-/// English puts its main accent there. The caller asks for it only where the
-/// voice speaks English, so no other language sees a mark.
-///
-/// # Safety
-/// `fragment` must be null or the head of a valid fragment list.
-unsafe fn runs_of(mut fragment: *const SPVTEXTFRAG, focus: bool) -> Vec<Run> {
-    let mut runs: Vec<Run> = Vec::new();
-    // SAFETY: the caller's list is valid, and each text has the length given.
-    while let Some(frag) = unsafe { fragment.as_ref() } {
-        let action = frag.State.eAction;
-        if action == SPVA_Silence {
-            if frag.State.SilenceMSecs > 0 {
-                runs.push(Run::Silence(frag.State.SilenceMSecs));
-            }
-        } else if action == SPVA_Bookmark {
-            let mut mark = match frag.pTextStart.is_null() {
-                true => Vec::new(),
-                false => unsafe { std::slice::from_raw_parts(frag.pTextStart.0, frag.ulTextLen as usize) }.to_vec(),
-            };
-            mark.push(0);
-            runs.push(Run::Bookmark(mark));
-        } else if !frag.pTextStart.is_null() && frag.ulTextLen > 0 {
-            // Only a spell-out fragment is spelled; pronunciation hints and
-            // unknown actions are spoken as text.
-            let spell = action == SPVA_SpellOut;
-            let prosody = Prosody::of(frag);
-            let piece = String::from_utf16_lossy(unsafe {
-                std::slice::from_raw_parts(frag.pTextStart.0, frag.ulTextLen as usize)
-            });
-            let piece = if focus && !spell && frag.State.EmphAdj != 0 { mark_focus(&piece) } else { piece };
-            let blank = piece.trim_matches(BLANKS).is_empty();
-            let joined = match runs.last_mut() {
-                Some(Run::Text { text, spell: spelled, prosody: last }) if *spelled == spell => {
-                    if *last != prosody && !blank && text.trim_matches(BLANKS).is_empty() {
-                        // Blanks so far: the text decides the run's prosody
-                        *last = prosody;
-                    }
-                    let joins = *last == prosody || blank;
-                    if joins {
-                        text.push_str(&piece);
-                    }
-                    joins
-                }
-                _ => false,
-            };
-            if !joined {
-                runs.push(Run::Text { text: piece, spell, prosody });
-            }
-        }
-        fragment = frag.pNext;
-    }
-    runs.into_iter()
-        .filter_map(|run| match run {
-            Run::Text { text, spell, prosody } => {
-                let text = text.trim_matches(BLANKS);
-                (!text.is_empty()).then(|| Run::Text { text: text.to_owned(), spell, prosody })
-            }
-            other => Some(other),
-        })
-        .collect()
 }
 
 fn should_stop(site: &ISpTTSEngineSite) -> bool {
@@ -362,6 +262,8 @@ impl Voice {
         let base = Self::base(site);
         // The prosody the engine has now, once a run has set it
         let mut applied = None;
+        // The voice tags of a text hold in the texts after it
+        let mut continues = false;
         let spelling_pause = self.engine.params().pause_settings.spelling_pause_ms;
         let text_runs = runs.iter().filter(|run| matches!(run, Run::Text { .. })).count();
         let (mut succeeded, mut failed) = (false, false);
@@ -390,7 +292,7 @@ impl Voice {
             if should_stop(site) {
                 break;
             }
-            let (text, spell) = match run {
+            let (parts, spell) = match run {
                 Run::Silence(ms) => {
                     if write(&silence(*ms).collect::<Vec<_>>()).is_break() {
                         break;
@@ -402,18 +304,19 @@ impl Voice {
                     bookmark_reached(site, mark, written.get());
                     continue;
                 }
-                Run::Text { text, spell, prosody } => {
+                Run::Text { parts, spell, prosody } => {
                     if applied != Some(*prosody) {
                         self.apply_prosody(base, *prosody);
                         applied = Some(*prosody);
                     }
-                    (text, *spell)
+                    (parts, *spell)
                 }
             };
             // Many SAPI5 applications spell by sending single characters as
             // ordinary text, so an utterance that is one character is
             // spelled too.
-            let spell = spell || (text_runs == 1 && text.chars().count() == 1);
+            let spell =
+                spell || (text_runs == 1 && parts.iter().map(|(text, _)| text.chars().count()).sum::<usize>() == 1);
             // Spelled characters are kept apart by the spelling pause; so is
             // the spoken text next to them. The pause goes out with the
             // run's first sound: a run that cannot be spoken gets none.
@@ -425,9 +328,13 @@ impl Voice {
                 write(audio)
             };
             let spoken = if spell {
-                self.engine.synthesize_spelled(text, true).map(|(audio, _)| speak(&audio).is_break())
+                let text: String = parts.iter().map(|(text, _)| text.as_str()).collect();
+                self.engine.synthesize_spelled(&text, true).map(|(audio, _)| speak(&audio).is_break())
             } else {
-                self.engine.synthesize_streaming(text, 0, &mut speak).map(|()| false)
+                let pieces =
+                    parts.iter().map(|(text, style)| Piece::Text { text: text.clone(), style: *style }).collect();
+                let continues = std::mem::replace(&mut continues, true);
+                self.engine.synthesize_pieces_streaming(pieces, continues, 0, &mut speak).map(|()| false)
             };
             match spoken {
                 // SAPI asked to stop, or the site refused the audio.
@@ -506,7 +413,7 @@ impl ISpTTSEngine_Impl for Driver_Impl {
             }
 
             // SAFETY: SAPI hands a valid fragment list.
-            let runs = unsafe { runs_of(fragments, voice.engine.language().is_english()) };
+            let runs = unsafe { runs_of(fragments) };
             voice.speak(&runs, site)
         })
     }

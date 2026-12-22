@@ -110,7 +110,7 @@ through the static library).
 
 ### 1.3 Data Flow
 
-1. **Input**: UTF-8 text string
+1. **Input**: UTF-8 text string; a whole `<speak>` document (SSML) and the voice tags become pieces of text with a style first (see 4.1, "SSML and voice tags")
 2. **Preprocessing**: Number expansion, dictionary lookup, emoji replacement
 3. **Clause segmentation**: Split text at punctuation (chooses the melody and the pause)
 4. **Front end**: `languages::Frontend` (the rules of the language spoken, `src/common/languages/<code>/`) → phones with stress, word and syllable indices
@@ -140,6 +140,10 @@ pub fn language(&self) -> Language;
 
 // Main synthesis function
 pub fn synthesize(&mut self, text: &str) -> Result<Vec<i16>, Error>;
+
+// ... for a host that knows whether its text is SSML (Markup::Auto, Plain, Ssml)
+// or that sends one utterance in several calls (continues)
+pub fn synthesize_with(&mut self, text: &str, options: TextOptions) -> Result<Vec<i16>, Error>;
 
 // Spelling mode (character-by-character); final_pause = false leaves the
 // silence after the last character out; its length (ms) is returned
@@ -248,13 +252,14 @@ punctuation of a clause chooses its melody (the shared intonation model,
 - Exclamation mark (!) → emphasis, longer pause
 - Newline → configurable pause
 
-**Configuration** (`src/common/params.rs`; the defaults are 100, 100, 100 and 200 ms):
+**Configuration** (`src/common/params.rs`; the defaults are 100, 100, 100, 200 and 0 ms):
 ```rust
 pub struct PauseSettings {
     pub sentence_pause_ms: u32,  // After . ! ?
     pub comma_pause_ms: u32,     // After ,
     pub newline_pause_ms: u32,   // After \n
     pub spelling_pause_ms: u32,  // Between spelled characters
+    pub word_pause_ms: u32,      // Between words; 0 = none
 }
 ```
 
@@ -614,6 +619,8 @@ int32_t laprdus_synthesize(handle, text, &samples, &format);
 int32_t laprdus_synthesize_spelled(handle, text, &samples, &format);
 int32_t laprdus_synthesize_spelled_ex(handle, text, final_pause, &final_pause_ms, &samples, &format);
 void laprdus_free_buffer(samples);
+// flags: LAPRDUS_TEXT_AUTO, or LAPRDUS_TEXT_PLAIN | LAPRDUS_TEXT_SSML, with LAPRDUS_TEXT_CONTINUES
+int32_t laprdus_synthesize_streaming_ex(handle, text, flags, chunk_ms, callback, user_data);
 
 // Configuration
 LaprdusError laprdus_set_speed(handle, speed);
@@ -632,6 +639,9 @@ LaprdusError laprdus_set_brightness(handle, value);
 LaprdusError laprdus_set_bass(handle, value);               // 0 .. 100, 50 = the sound as it is: a shelf below 200 Hz, -12 .. +12 dB
 LaprdusError laprdus_set_mid(handle, value);                // the same, a peak at 1 kHz (500 Hz .. 2 kHz)
 LaprdusError laprdus_set_treble(handle, value);             // the same above 4 kHz (int laprdus_get_bass(handle), laprdus_get_mid(handle), laprdus_get_treble(handle))
+LaprdusError laprdus_set_word_pause(handle, ms);            // 0 .. 2000 between words, 0 = none
+LaprdusError laprdus_set_voice_tags(handle, enabled);       // off by default
+LaprdusError laprdus_set_host_locks(handle, rate, pitch, volume, language);  // what SSML may not change
 float laprdus_get_nominal_wpm(voice_id);                    // words/min at speed 1.0 (Zvonko: 175)
 ```
 
@@ -799,6 +809,32 @@ calls them; Android's `SettingFormat.value()` / `position()` and Apple's
 Kotlin and Swift, with the same test values: change the three together. The
 settings themselves stay multipliers (settings.json, the C API, the CLI).
 
+**SSML and voice tags** (2026-12-22, `src/common/markup/`; the elements and
+the tags are listed in `docs/laprdus.md`, 4.10 and 4.11). A host says what
+its text is. `LAPRDUS_TEXT_AUTO`, which every function without flags uses,
+takes a text that is a whole `<speak>` document for SSML and reads any other
+as it is written. `LAPRDUS_TEXT_PLAIN` never looks for SSML: a screen reader
+that passes on what the user is reading must use it, or the source of a
+document would be followed instead of read. `LAPRDUS_TEXT_SSML` is for a host
+that wrapped the text itself. `LAPRDUS_TEXT_CONTINUES` marks a text that goes
+on the utterance of the call before it, so that its voice tags still hold.
+`laprdus_set_host_locks()` names the values SSML may not change: those the
+user forces. The voice tags (`VoiceParams::voice_tags`,
+`laprdus_set_voice_tags()`, `speech.voice_tags`, key `voice_tags` on Android
+and Apple, `voiceTags` in NVDA, CLI `--voice-tags`) are off by default. After
+every call the engine has the user's own settings, voice and language again.
+
+**Pause between words** (2026-12-22, `PauseSettings::word_pause_ms`,
+`laprdus_set_word_pause()`, `pauses.words`, key `word_pause` on Android and
+Apple, `pauseBetweenWords` in NVDA, CLI `--word-pauses MS`): 0-2000 ms of
+silence between every two written words, 0 by default, the same length at
+every rate. The sliders move by 5 ms (Android and Apple by 50 ms from 200 ms
+on). None after a preposition without a vowel (s, k), inside an
+abbreviation, for the singing presets, or inside the name of a spelled
+character. The clause stays one utterance, so its melody goes on over the
+pauses. `finish_utterance()` marks where a pause may stand. Tests:
+`tests/word_pause.rs`.
+
 **Thread Safety:**
 - The last error message is kept with the handle; strings handed to the caller are held per thread
 - A handle must not be used from two threads at once
@@ -813,6 +849,7 @@ targets do; Windows 7 SP1, 8 and 8.1 get a build of their own
 **Files:**
 - `src/lib.rs` - ISpTTSEngine implementation, the class factory, `DllRegisterServer` (registers the COM class and the voice tokens)
 - `src/tokens.rs` - the voice tokens: their table and their registration
+- `src/runs.rs` - what SAPI asks for, its list of fragments, as stretches to speak. SAPI reads SSML and its own XML itself, so the driver gets plain text and, for each fragment, the rate, pitch, volume, emphasis, language and kind of text (`SPVSTATE`)
 - `laprdus_sapi5.rc`, `build.rs` - version resource, embedded with `embed-resource`
 
 The DLL also exports the C API (`laprdus_*`), which the NVDA add-on loads it for.
@@ -862,7 +899,8 @@ Python-based synthesizer driver for NVDA screen reader.
 - NVDA's rate and pitch sliders scale `speech.speed` and `speech.pitch` from settings.json (unless forced); rate boost multiplies every slider position by 3 through the engine's acceleration (`speech.acceleration` is not used), as other synthesizers' rate boost does
 - NVDA's inflection slider sets the inflection level (0-100 → 0.0-1.0) and keeps inflection enabled; `speech.inflection` and `speech.inflection_level` from settings.json are not used under NVDA
 - A separate **Language** setting (NVDA's standard `LanguageSetting`: hr, sr, bs, sl; default from NVDA's UI language, else hr); the voice list shows the voices of that language under their names in it (`laprdus_get_voice_name`; 17 in hr, sr, bs, 13 in sl) and is renewed at once in an open voice settings panel and the settings ring when the language changes; a language the voice does not speak switches it to `zvonko`, the default voice. NVDA's automatic language switching (`LangChangeCommand`) switches among hr/sr/bs/sl and ignores other languages; a stretch the voice does not speak is spoken by Zvonko
-- NVDA's own voice settings (`_createCustomSettings()`), after the volume: "Volume boost", the four voice quality sliders, "Bass", "Midrange" and "Treble" (all in the synth settings ring too), then "Spell letters by their sounds", "Speak numbers digit by digit", the pauses after a sentence, after a comma and at a new line (0-2000 ms) and "Spelling speed"; saved by NVDA per profile. The volume boost and the reading settings are taken from settings.json once, the first time NVDA has no saved value of each (`_seedSettingsOnce()`, the ids taken listed under `takenFromSettingsFile` of NVDA's `speech.laprdus` section); after that the Configurator's values of these apply to SAPI5 only, like its voice quality, bass, midrange, treble and inflection settings
+- NVDA's own voice settings (`_createCustomSettings()`), after the volume: "Volume boost", the four voice quality sliders, "Bass", "Midrange" and "Treble" (all in the synth settings ring too), then "Spell letters by their sounds", "Speak numbers digit by digit", the pauses after a sentence, after a comma, at a new line and between words (0-2000 ms), "Spelling speed" and "Backquote voice tags"; saved by NVDA per profile. The volume boost and the reading settings, but for the pause between words and the voice tags, are taken from settings.json once, the first time NVDA has no saved value of each (`_seedSettingsOnce()`, the ids taken listed under `takenFromSettingsFile` of NVDA's `speech.laprdus` section); after that the Configurator's values of these apply to SAPI5 only, like its voice quality, bass, midrange, treble and inflection settings
+- Voice tags: NVDA takes the backquote out of a text before the driver sees it, so the global plugin's speech filter writes the one of every valid tag as U+2035, which the engine takes for a backquote (`globalPlugins/laprdus/_voiceTags.py`). The text itself is always sent as plain, never as SSML
 - Character mode for spelling
 - Shared with SAPI5 via settings.json: the force switches, the Laprdus rate, pitch and volume, emoji reading, the spelling pause and whether the user dictionaries apply
 - The bundled and the user's dictionaries of every kind and language loaded through the engine (`laprdus_load_bundled_dictionaries()`, `laprdus_load_user_dictionaries()`), the user's before the bundled ones; any JSON file of `%APPDATA%\Laprdus` that changes, appears or goes is read before the next utterance (`_configFileTimes()`)
@@ -899,7 +937,9 @@ Zvonko speaking Serbian), and Zvonko speaks for a recorded voice in
 Slovenian. The symbolic voices are the same in every language: MALE1 =
 `zvonko`, MALE2 = `josip`, MALE3 = `djedo`, FEMALE1 = `baba`, CHILD_MALE =
 `detence`.
-SSIP `pitch_range` maps onto the inflection level.
+SSIP `pitch_range` maps onto the inflection level. A text message is SSML
+(Speech Dispatcher wraps every one in `<speak>`) and is given to the engine
+as such; characters and keys are taken as they are.
 
 ### 4.5 Android (`src/platform/android/`)
 

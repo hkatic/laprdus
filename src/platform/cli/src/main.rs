@@ -3,6 +3,7 @@
 use laprdus::config::{UserConfig, UserSettings};
 use laprdus::engine::Engine;
 use laprdus::language::Language;
+use laprdus::markup::{Markup, TextOptions};
 use laprdus::params::{NumberMode, SpellingMode, VoiceParams};
 use laprdus::voice::{self, Age, DEFAULT_VOICE_ID, VOICES, Voice};
 use std::io::{IsTerminal, Read, Write};
@@ -22,6 +23,8 @@ struct Options {
     language: Option<String>,
     params: VoiceParams,
     spell: bool,
+    /// A <speak> document is read out as it is written.
+    plain: bool,
     output_file: Option<PathBuf>,
     input_file: Option<String>,
     data_dir: Option<PathBuf>,
@@ -108,6 +111,11 @@ Options:
       --treble PERCENT       Treble 0-100: above 4 kHz, -12 dB at 0, +12 dB at 100
                              (default: 50 = the sound as it is)
   -d, --numbers-digits       Speak numbers as digits (jedan-dva-tri)
+      --voice-tags           Follow voice tags in the text, such as `vs75 (rate),
+                             `vb60 (pitch), `v2 (voice) or `p500 (pause);
+                             off, they are read out
+      --plain                Read a <speak> document (SSML) out as it is
+                             written, instead of following it
   -s, --spell                Spell the text character by character
   -S, --spelling-speed PERCENT
                              Spelling cadence 0-100 (default: 50); lower
@@ -121,6 +129,7 @@ Options:
   -q, --questionmark-pauses MS
                              Accepted; question marks use the period pause
   -n, --newline-pauses MS    Pause duration for newlines (default: 100)
+      --word-pauses MS       Pause duration between words (default: 0 = none)
   -o, --output-file FILE     Output to WAV file instead of speakers
   -i, --input-file FILE      Read text from file (- for stdin)
   -D, --data-dir DIR         Voice data directory (default: {data_dir})
@@ -243,7 +252,7 @@ fn list_voices() -> String {
 }
 
 /// The options with their short letters; `true`: takes a value.
-const OPTIONS: [(&str, char, bool); 31] = [
+const OPTIONS: [(&str, char, bool); 34] = [
     ("voice", 'v', true),
     ("language", 'L', true),
     ("speech-rate", 'r', true),
@@ -260,6 +269,8 @@ const OPTIONS: [(&str, char, bool); 31] = [
     ("mid", '7', true),
     ("treble", '6', true),
     ("numbers-digits", 'd', false),
+    ("voice-tags", '8', false),
+    ("plain", '9', false),
     ("spell", 's', false),
     ("spelling-speed", 'S', true),
     ("spelling-mode", 'm', true),
@@ -268,6 +279,7 @@ const OPTIONS: [(&str, char, bool); 31] = [
     ("exclamationmark-pauses", 'x', true),
     ("questionmark-pauses", 'q', true),
     ("newline-pauses", 'n', true),
+    ("word-pauses", '0', true),
     ("output-file", 'o', true),
     ("input-file", 'i', true),
     ("data-dir", 'D', true),
@@ -333,6 +345,7 @@ fn parse(arguments: &[String], settings: &UserSettings) -> Result<Command, Strin
         language: None,
         params: settings.to_voice_params(),
         spell: false,
+        plain: false,
         output_file: None,
         input_file: None,
         data_dir: None,
@@ -362,6 +375,8 @@ fn parse(arguments: &[String], settings: &UserSettings) -> Result<Command, Strin
             '7' => params.mid = number::<i32>(&value, letter)?.clamp(0, 100),
             '6' => params.treble = number::<i32>(&value, letter)?.clamp(0, 100),
             'd' => params.number_mode = NumberMode::DigitByDigit,
+            '8' => params.voice_tags = true,
+            '9' => options.plain = true,
             's' => options.spell = true,
             'S' => params.spelling_speed = number::<i32>(&value, letter)?.clamp(0, 100),
             'm' => {
@@ -376,6 +391,7 @@ fn parse(arguments: &[String], settings: &UserSettings) -> Result<Command, Strin
             // Exclamation and question marks use the period pause.
             'x' | 'q' => drop(number::<u32>(&value, letter)?),
             'n' => params.pause_settings.newline_pause_ms = number(&value, letter)?,
+            '0' => params.pause_settings.word_pause_ms = number(&value, letter)?,
             'o' => options.output_file = Some(value.into()),
             'i' => options.input_file = Some(value),
             'D' => options.data_dir = Some(value.into()),
@@ -458,6 +474,7 @@ fn speak(mut options: Options, config: &UserConfig) -> Result<(), String> {
             params.head_size, params.breathiness, params.roughness, params.brightness
         );
         println!("Bass: {}, midrange: {}, treble: {}", params.bass, params.mid, params.treble);
+        println!("Voice tags: {}", if params.voice_tags { "on" } else { "off" });
         println!("Text length: {} characters", options.text.chars().count());
     }
 
@@ -524,11 +541,13 @@ fn speak(mut options: Options, config: &UserConfig) -> Result<(), String> {
     let pitch = engine.params().pitch;
     engine.set_params(&VoiceParams { pitch, ..params });
     engine.set_pause_settings(&params.pause_settings);
+    engine.set_host_locks(config.settings.host_locks());
 
     let audio = if options.spell {
         engine.synthesize_spelled(&options.text, true).map(|(audio, _)| audio)
     } else {
-        engine.synthesize(&options.text)
+        let markup = if options.plain { Markup::Plain } else { Markup::Auto };
+        engine.synthesize_with(&options.text, TextOptions::new(markup))
     };
     let audio = audio.ok().filter(|audio| !audio.is_empty()).ok_or("Synthesis failed")?;
     let sample_rate = engine.sample_rate();

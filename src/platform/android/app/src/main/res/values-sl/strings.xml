@@ -57,6 +57,7 @@
     <string name="restore_default_sentence_pause">Obnovi privzeti premor za povedmi</string>
     <string name="restore_default_comma_pause">Obnovi privzeti premor za vejicami</string>
     <string name="restore_default_newline_pause">Obnovi privzeti premor ob novi vrstici</string>
+    <string name="restore_default_word_pause">Obnovi privzeti premor med besedami</string>
     <string name="format_percent">%1$d %%</string>
     <string name="format_milliseconds">%1$d ms</string>
     <string name="setting_speech_rate">Hitrost govora</string>
@@ -75,6 +76,8 @@
     <string name="language_follows_system">Uporablja jezik sistema (%1$s). Za izbiro drugega jezika spodaj vklopite možnost Vsili izbrani jezik.</string>
     <string name="setting_emoji_enabled_title">Omogoči branje emodžijev</string>
     <string name="setting_emoji_enabled_subtitle">Pretvori emodžije v besedilne opise</string>
+    <string name="setting_voice_tags_title">Glasovne oznake s krativcem</string>
+    <string name="setting_voice_tags_subtitle">Krativec in kratka oznaka v besedilu spremenita hitrost, višino ali glas</string>
     <string name="setting_inflection_level">Intonacija</string>
     <string name="setting_inflection_level_desc">Obseg spreminjanja višine glasu: 0% pomeni enoličen govor, 50% naravno spreminjanje, 100% največje spreminjanje</string>
     <string name="setting_acceleration">Pospešek</string>
@@ -107,6 +110,8 @@
     <string name="setting_comma_pause_desc">Trajanje tišine za vejicami za naraven ritem govora</string>
     <string name="setting_newline_pause">Premor ob novi vrstici</string>
     <string name="setting_newline_pause_desc">Trajanje tišine ob prehodu v novo vrstico ali odstavek</string>
+    <string name="setting_word_pause">Premor med besedami</string>
+    <string name="setting_word_pause_desc">Trajanje tišine med besedami za počasno in razločno branje</string>
 
     <!-- Accessibility labels and hints -->
     <string name="cd_dict_type_dropdown_desc">Izberite vrsto slovarja</string>

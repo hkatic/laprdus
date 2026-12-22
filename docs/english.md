@@ -256,7 +256,7 @@ The tests of `en/tests.rs` check each of these across words; the coverage matrix
 - **The nucleus** of a clause is the word marked as the focus (of a marked stretch, its last word that is no function word); else the last word that is no function word; else the last word said in its strong form; else the last word (`nucleus_of()`).
 - *One* and *ones* stand for a noun already named and do not take it (*the red one*): a choice of this implementation until the handbooks' rules are read.
 - **Accents before the nucleus**: every word with content before it, but not one whose stressed syllable stands directly before the stressed syllable of the next accent (*big red house* is said with accents on *big* and *house*). That last rule is a choice: GKC05 counts 2.1 accents in a phrase and does not say which words lose theirs.
-- **Focus** comes from the engine's focus mark (`text::marks::mark_focus()`), which SAPI's `<emph>` and SSML's `<emphasis>` on Apple write before the words for an English voice. Capital letters are never a mark: *I asked for the RED one* is read as the unmarked sentence with *RED* a word. NVDA, TalkBack and Speech Dispatcher pass no emphasis. The focused word's peak is raised 2.8 st (XX05) and its vowel lengthened (K79 rule 8).
+- **Focus** comes from the engine's focus mark (`text::marks::mark_focus_after()`), which the engine writes before every word that SSML's `<emphasis>`, SAPI's `<emph>` or a voice tag emphasizes in an English text. Capital letters are never a mark: *I asked for the RED one* is read as the unmarked sentence with *RED* a word. NVDA and TalkBack pass no emphasis of their own. The focused word's peak is raised 2.8 st (XX05) and its vowel lengthened (K79 rule 8).
 
 ## 10. Vowels and consonants
 

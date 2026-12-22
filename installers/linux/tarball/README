@@ -30,6 +30,12 @@ Command-line:
   laprdus --bass 60 --mid 45 --treble 40 "Dobar dan!"
                                   (bass, midrange and treble 0-100,
                                    50 = as it is)
+  laprdus --word-pauses 300 "Dobar dan!"
+                                  (a pause between words, in ms)
+  laprdus --voice-tags -i document.txt
+                                  (follow the voice tags in the text; an
+                                   SSML document is followed without an
+                                   option, --plain reads it as written)
   laprdus -l                      (list the voices)
 
 Speech Dispatcher (for Orca):

@@ -157,7 +157,6 @@ pub fn plan_clause<'a>(
         let floor_d = if speed > 1.0 { min_d / speed.sqrt() } else { min_d };
         (d / speed).max(floor_d)
     };
-    let phone_at = |i: usize| ph.get(i);
 
     // ---------------------------------------------------------------------
     // Durations (ms): the rules of the formant voices
@@ -177,9 +176,9 @@ pub fn plan_clause<'a>(
         .enumerate()
         .map(|(i, p)| {
             let def = p.ph.def();
-            let prev = i.checked_sub(1).and_then(phone_at);
-            let next = phone_at(i + 1);
-            let next2 = phone_at(i + 2);
+            let prev = utt.before(i);
+            let next = utt.after(i);
+            let next2 = next.and_then(|_| utt.after(i + 1));
             let final_syl = i32::from(p.syllable) == last_syl;
             let mut min_d = def.min_dur;
 
@@ -337,8 +336,12 @@ pub fn plan_clause<'a>(
         // vowel-to-vowel word boundary, including clitics ("vidio ih").
         // One-vowel words also keep their separation next to /j/.
         let hiatus = i > 0 && needs_vowel_separation(&ph[i - 1], p);
-        if i > 0 && p.word_start && (p.prominence >= 1 || hiatus) && prev_is_unit {
-            gap_before = rate(WORD_GAP_MS, WORD_GAP_MIN_MS) * samples_per_ms;
+        let word_gap = i > 0 && p.word_start && (p.prominence >= 1 || hiatus) && prev_is_unit;
+        if word_gap || p.word_pause {
+            // The user's pause between words takes the place of the gap
+            let gap_ms = if word_gap { rate(WORD_GAP_MS, WORD_GAP_MIN_MS) } else { 0.0 };
+            let pause_ms = if p.word_pause { utt.word_pause_ms as f32 } else { 0.0 };
+            gap_before = gap_ms.max(pause_ms) * samples_per_ms;
             add_silence(&mut segments, &mut cursor, gap_before);
             prev_is_unit = false;
         }

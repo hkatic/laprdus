@@ -2,6 +2,7 @@
 //! every clause is spoken with the melody and the pause of what ended it.
 
 use super::Punctuation;
+use super::marks::STYLE_MARK;
 use crate::params::PauseSettings;
 
 /// One clause of a text.
@@ -157,8 +158,12 @@ pub fn split_clauses(text: &[char]) -> Vec<Clause> {
         let has = |punct| run.iter().any(|&c| Punctuation::of(c) == punct);
         let ellipsis = has(Punctuation::Ellipsis);
         let lone_period = run == ['.'];
+        // A change of style behind the mark says nothing about it
         let ends_clause = ellipsis
-            || text.get(run_end).is_none_or(|&c| is_space(c) || is_bracket_or_quote(c))
+            || text[run_end..]
+                .iter()
+                .find(|&&c| c != STYLE_MARK)
+                .is_none_or(|&c| is_space(c) || is_bracket_or_quote(c))
             || (lone_period && !period_stays_in_word(text, i));
         if ends_clause {
             let punct = if ellipsis || run.iter().filter(|&&c| c == '.').count() >= 3 {

@@ -524,12 +524,16 @@ def _clampQuality(value):
     return max(0, min(100, value))
 
 
-def _pause(value, default=100):
+# The step of NVDA's slider for the pause between words, ms: a pause of a few
+# milliseconds between the words is heard, so it is finer than the others' 10
+_WORD_PAUSE_STEP = 5
+
+
+def _pause(value, default=100, step=10):
     """A pause as the engine takes it: whole milliseconds, 0-2000, in the
-    steps of NVDA's slider (10 ms); the default for a value that is no
-    number."""
+    steps of NVDA's slider; the default for a value that is no number."""
     try:
-        value = int(round(float(value) / 10.0)) * 10
+        value = int(round(float(value) / step)) * step
     except (TypeError, ValueError, OverflowError):
         value = default
     return max(0, min(2000, value))
@@ -641,7 +645,9 @@ def _createCustomSettings():
     - the reading settings of the shared settings.json until 2026-12-01:
       letters spelled by their sounds, numbers digit by digit, the pauses
       after a sentence, after a comma and at a new line, and the spelling
-      speed, taken from that file once (_SETTINGS_FROM_FILE).
+      speed, taken from that file once (_SETTINGS_FROM_FILE);
+    - among those, the voice tags (off) and the pause between words (0;
+      2026-12-22), NVDA's own from the start: they are not taken from the file.
 
     The values of the Laprdus Configurator for all of these apply to SAPI5
     only, as its inflection settings do; the emoji, the spelling pause, the
@@ -723,6 +729,13 @@ def _createCustomSettings():
             defaultVal=False,
             # Translators: Name of the setting that speaks numbers digit by digit
             displayName=_("Speak numbers digit by digit")),
+        BooleanDriverSetting(
+            "voiceTags",
+            # Translators: Label for the setting that follows voice tags in the text: a backquote and a code, such as `vs75 for the rate
+            _("Back&quote voice tags"),
+            defaultVal=False,
+            # Translators: Name of the setting that follows voice tags in the text
+            displayName=_("Backquote voice tags")),
         NumericDriverSetting(
             "pauseAfterSentence",
             # Translators: Label for the pause after a sentence, in milliseconds
@@ -744,6 +757,14 @@ def _createCustomSettings():
             defaultVal=100, minVal=0, maxVal=2000, minStep=10, normalStep=50, largeStep=200,
             # Translators: Name of the pause at a new line
             displayName=_("Pause at a new line")),
+        NumericDriverSetting(
+            "pauseBetweenWords",
+            # Translators: Label for the pause between words, in milliseconds
+            _("Pause between words (ms)"),
+            defaultVal=0, minVal=0, maxVal=2000,
+            minStep=_WORD_PAUSE_STEP, normalStep=_WORD_PAUSE_STEP, largeStep=50,
+            # Translators: Name of the pause between words
+            displayName=_("Pause between words")),
         NumericDriverSetting(
             "spellingSpeed",
             # Translators: Label for the spelling speed (lower values add longer pauses between spelled characters)
@@ -953,6 +974,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         self._pauseAfterSentence = 100
         self._pauseAfterComma = 100
         self._pauseAtNewline = 100
+        self._pauseBetweenWords = 0
+        self._voiceTags = False
         self._spellingSpeed = 50
 
         # Language selection: the Language setting (NVDA restores the saved
@@ -1020,10 +1043,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                     self._runPendingEngineCalls()
                     if item is not None:
                         (text, index, useSpelledSynthesis, isSpellingItem, breakMs, lang, prosody,
-                         generation) = item
+                         generation, continues) = item
                         item = None
                         self._synthesizeAndPlay(text, index, useSpelledSynthesis, isSpellingItem,
-                                                breakMs, lang, prosody, generation)
+                                                breakMs, lang, prosody, generation, continues)
                         self._runPendingEngineCalls()
                 # A call queued while the lock was being released
                 with self._pendingLock:
@@ -1077,16 +1100,18 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         return generation != self._cancelCount or self._shouldStop.is_set()
 
     def _queueItem(self, text, index, spelled=False, isSpelling=False, breakMs=0, lang=None,
-                   prosody=None):
+                   prosody=None, continues=False):
         """Queue one item for the speech thread: text to speak (spelled when
         `spelled`), or, with breakMs > 0, silence of that length (NVDA's
         BreakCommand). `lang` is the language ("hr", "sr", "bs", "sl") a
         LangChangeCommand asked for, or None for the Language setting.
         `prosody` holds the changes the PitchCommand, RateCommand and
         VolumeCommand in force for this text ask for ({"pitch": (offset,
-        multiplier), ...}), or None for the sliders as they are."""
+        multiplier), ...}), or None for the sliders as they are. `continues`
+        says that the text goes on the utterance of the texts queued before
+        it, so that what their voice tags set still holds."""
         self._speakQueue.put((text, index, spelled, isSpelling, breakMs, lang, prosody,
-                              self._cancelCount))
+                              self._cancelCount, continues))
 
     def _applyLanguage(self, lang):
         """Make the engine speak `lang` ("hr", "sr", "bs" or "sl"; None for the
@@ -1172,7 +1197,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             synthDriverHandler.synthDoneSpeaking.notify(synth=self)
 
     def _synthesizeAndPlay(self, text, index, useSpelledSynthesis=False, isSpellingItem=False,
-                           breakMs=0, lang=None, prosody=None, generation=None):
+                           breakMs=0, lang=None, prosody=None, generation=None, continues=False):
         """Synthesize and play audio in the background thread.
 
         IMPORTANT for Say All: The synthIndexReached notification must be sent
@@ -1201,6 +1226,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         `prosody` holds the pitch, rate and volume changes NVDA's prosody
         commands ask for this text (a capital letter is spelled with the
         pitch raised by the capital pitch change), applied here the same way.
+        `continues`: the text goes on the utterance of the one before.
         """
         if generation is None:
             generation = self._cancelCount
@@ -1310,7 +1336,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                     player.feed(data)
                     return self._stale(generation)
 
-                done = self._engine.synthesize_streaming(text, onAudio)
+                done = self._engine.synthesize_streaming(text, onAudio, continues=continues)
                 if done is None:
                     log.debug("LaprdusTTS: Synthesis returned None for: %s" % text[:50])
                 if started and not self._stale(generation):
@@ -1367,6 +1393,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             # starts from the setting again), one for any other language,
             # or with None, returns to the setting, as the synthesizer B driver does
             "lang": None,
+            # Whether a text of this utterance is queued already: the later
+            # ones go on it
+            "continues": False,
         }
         textParts = []
         # The prosody changes in force: setting -> (offset, multiplier).
@@ -1385,8 +1414,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                 text = " ".join(textParts)
                 if text.strip():
                     self._queueItem(text, state["pendingIndex"], lang=state["lang"],
-                                    prosody=prosodyItem())
+                                    prosody=prosodyItem(), continues=state["continues"])
                     state["pendingIndex"] = None
+                    state["continues"] = True
                 del textParts[:]
 
         for item in speechSequence:
@@ -1408,7 +1438,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                         else:
                             _debug_log("Queue char-mode multi-char: '%s'" % stripped[:50])
                             self._queueItem(stripped, state["pendingIndex"],
-                                            lang=state["lang"], prosody=prosodyItem())
+                                            lang=state["lang"], prosody=prosodyItem(),
+                                            continues=state["continues"])
+                            state["continues"] = True
                         state["pendingIndex"] = None
                 else:
                     textParts.append(item)
@@ -1600,7 +1632,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
     def _applyReading(self):
         """Hand NVDA's volume boost and reading settings to the engine: the
         letters by their sounds or names, numbers whole or digit by digit,
-        the sentence, comma and newline pauses and the spelling speed."""
+        the voice tags, the sentence, comma and newline pauses, the pause
+        between words and the spelling speed."""
         if self._engine:
             self._engine.set_volume_boost(self._volumeBoost)
             self._engine.set_spelling_mode(self._letterSounds)
@@ -1608,6 +1641,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             self._engine.set_sentence_pause(self._pauseAfterSentence)
             self._engine.set_comma_pause(self._pauseAfterComma)
             self._engine.set_newline_pause(self._pauseAtNewline)
+            self._engine.set_word_pause(self._pauseBetweenWords)
+            self._engine.set_voice_tags(self._voiceTags)
             self._engine.set_spelling_speed(self._spellingSpeed)
 
     def _applyProsody(self, prosody):
@@ -2036,6 +2071,20 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
     def _set_pauseAtNewline(self, value):
         self._pauseAtNewline = _pause(value)
+        self._onEngine(self._applyReading)
+
+    def _get_pauseBetweenWords(self):
+        return self._pauseBetweenWords
+
+    def _set_pauseBetweenWords(self, value):
+        self._pauseBetweenWords = _pause(value, 0, _WORD_PAUSE_STEP)
+        self._onEngine(self._applyReading)
+
+    def _get_voiceTags(self):
+        return self._voiceTags
+
+    def _set_voiceTags(self, value):
+        self._voiceTags = _flag(value)
         self._onEngine(self._applyReading)
 
     def _get_spellingSpeed(self):

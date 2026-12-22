@@ -121,6 +121,8 @@ class LaprdusTTS private constructor() {
     private external fun nativeSetBass(handle: Long, value: Int)
     private external fun nativeSetMid(handle: Long, value: Int)
     private external fun nativeSetTreble(handle: Long, value: Int)
+    private external fun nativeSetVoiceTags(handle: Long, enabled: Boolean)
+    private external fun nativeSetHostLocks(handle: Long, rate: Boolean, pitch: Boolean, volume: Boolean, language: Boolean)
     private external fun nativeGetNominalWpm(voiceId: String): Float
     private external fun nativeGetSampleRate(handle: Long): Int
     private external fun nativeCancel(handle: Long)
@@ -145,10 +147,12 @@ class LaprdusTTS private constructor() {
     private external fun nativeSetSentencePause(handle: Long, pauseMs: Int)
     private external fun nativeSetCommaPause(handle: Long, pauseMs: Int)
     private external fun nativeSetNewlinePause(handle: Long, pauseMs: Int)
+    private external fun nativeSetWordPause(handle: Long, pauseMs: Int)
     private external fun nativeSetSpellingPause(handle: Long, pauseMs: Int)
     private external fun nativeGetSentencePause(handle: Long): Int
     private external fun nativeGetCommaPause(handle: Long): Int
     private external fun nativeGetNewlinePause(handle: Long): Int
+    private external fun nativeGetWordPause(handle: Long): Int
     private external fun nativeGetSpellingPause(handle: Long): Int
 
     // Spelling speed and mode methods
@@ -306,6 +310,25 @@ class LaprdusTTS private constructor() {
             field = value
             nativeSetVolumeBoost(handle, field)
         }
+
+    /**
+     * Voice tags (default off): a backquote and a short code in the text
+     * itself changes the rate, the pitch or the voice to the end of the
+     * utterance. Off, they are read as text.
+     */
+    var voiceTags: Boolean = false
+        set(value) {
+            field = value
+            nativeSetVoiceTags(handle, field)
+        }
+
+    /**
+     * Whose values an app's SSML may not change: with [rate] forced, a
+     * `<prosody rate="...">` changes nothing, and so on. Voice tags are the
+     * user's own and work regardless.
+     */
+    fun setForced(rate: Boolean, pitch: Boolean, volume: Boolean, language: Boolean) =
+        nativeSetHostLocks(handle, rate, pitch, volume, language)
 
     /**
      * Inflection level of the formant voices (0.0 - 1.0, default 0.5):
@@ -601,7 +624,14 @@ class LaprdusTTS private constructor() {
         if (last == null || last.sentencePause != settings.sentencePause) sentencePause = settings.sentencePause
         if (last == null || last.commaPause != settings.commaPause) commaPause = settings.commaPause
         if (last == null || last.newlinePause != settings.newlinePause) newlinePause = settings.newlinePause
+        if (last == null || last.wordPause != settings.wordPause) wordPause = settings.wordPause
         if (last == null || last.numberMode != settings.numberMode) numberMode = settings.numberMode
+        if (last == null || last.voiceTags != settings.voiceTags) voiceTags = settings.voiceTags
+        if (last == null || last.forceSpeed != settings.forceSpeed || last.forcePitch != settings.forcePitch ||
+            last.forceVolume != settings.forceVolume || last.forceLanguage != settings.forceLanguage
+        ) {
+            setForced(settings.forceSpeed, settings.forcePitch, settings.forceVolume, settings.forceLanguage)
+        }
         if (last == null || last.spellingSpeed != settings.spellingSpeed) spellingSpeed = settings.spellingSpeed
         if (last == null || last.spellingMode != settings.spellingMode) {
             letterSounds = settings.spellingMode == SettingsRepository.SPELLING_MODE_SOUNDS
@@ -672,6 +702,16 @@ class LaprdusTTS private constructor() {
         get() = nativeGetNewlinePause(handle)
         set(value) {
             nativeSetNewlinePause(handle, value.coerceIn(0, 2000))
+        }
+
+    /**
+     * Pause between words in milliseconds
+     * Range: 0-2000, default 0 (none)
+     */
+    var wordPause: Int
+        get() = nativeGetWordPause(handle)
+        set(value) {
+            nativeSetWordPause(handle, value.coerceIn(0, 2000))
         }
 
     /**

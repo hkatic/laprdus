@@ -334,8 +334,8 @@ impl English {
     fn release(&self, utt: &Utterance, place: &[Place], i: usize) -> Release {
         let phones = &utt.phones;
         let ph = phones[i].ph;
-        let next = phones.get(i + 1).map(|phone| phone.ph);
-        let previous = i.checked_sub(1).map(|k| phones[k].ph);
+        let next = utt.after(i).map(|phone| phone.ph);
+        let previous = utt.before(i).map(|phone| phone.ph);
         // Only geminate identical stops (what time, book club) and stops before
         // a glottal stop hold without a burst. Before a different stop or
         // affricate (fact, doctor, laptop, update, looked, products), give a
@@ -418,8 +418,8 @@ impl English {
             let ph = phone.ph;
             let syllabic = phone.nucleus;
             let (inherent, mut shortest) = self.inherent(utt, place, i);
-            let previous = i.checked_sub(1).map(|k| &phones[k]);
-            let next = phones.get(i + 1);
+            let previous = utt.before(i);
+            let next = utt.after(i);
             let stressed = at.level >= prominence::STRESSED;
             let unstressed = at.level == prominence::NONE;
             let mut percent = 100.0f32;
@@ -620,7 +620,7 @@ impl Realization for English {
                 continue;
             }
             let time = Self::release_ms(release, speed);
-            if let Some(next) = utt.phones.get(i + 1).filter(|next| is_sonorant(next.ph)) {
+            if let Some(next) = utt.after(i).filter(|next| is_sonorant(next.ph)) {
                 // Never steal duration from a syllabic consonant nucleus
                 // (Michael, bottle, pickle) so final -el/-le stays clearly audible.
                 if !(is_liquid_or_glide(next.ph) && next.nucleus) {
@@ -643,8 +643,8 @@ impl Realization for English {
         let phone = &phones[i];
         let ph = phone.ph;
         let at = &place[i];
-        let previous = i.checked_sub(1).map(|k| phones[k].ph);
-        let next = phones.get(i + 1).map(|next| next.ph);
+        let previous = utt.before(i).map(|previous| previous.ph);
+        let next = utt.after(i).map(|next| next.ph);
         let next_is_vowel = next.is_some_and(Ph::is_vowel);
         let row = ph.def();
         let voiced_before = previous.is_some_and(is_voiced);
@@ -1209,6 +1209,9 @@ fn syllable_spans(own: &English, utt: &Utterance, syllables: &[Syllable], speed:
     let mut voiced = vec![false; syllables.len()];
     let mut t = 0.0;
     for (phone, ms) in utt.phones.iter().zip(&ms) {
+        if phone.word_pause {
+            t += utt.word_pause_ms as f32;
+        }
         if let Some(span) = usize::try_from(phone.syllable).ok().and_then(|s| spans.get_mut(s)) {
             span.0 = span.0.min(t);
             span.1 = span.1.max(t + ms);

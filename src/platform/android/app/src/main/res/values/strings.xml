@@ -62,6 +62,7 @@
     <string name="restore_default_sentence_pause">Restore default pause after sentences</string>
     <string name="restore_default_comma_pause">Restore default pause after commas</string>
     <string name="restore_default_newline_pause">Restore default pause at new lines</string>
+    <string name="restore_default_word_pause">Restore default pause between words</string>
     <string name="format_percent">%1$d%%</string>
     <string name="format_milliseconds">%1$d ms</string>
 
@@ -86,6 +87,8 @@
     <!-- Emoji settings -->
     <string name="setting_emoji_enabled_title">Enable emoji reading</string>
     <string name="setting_emoji_enabled_subtitle">Convert emojis to their text descriptions</string>
+    <string name="setting_voice_tags_title">Backquote voice tags</string>
+    <string name="setting_voice_tags_subtitle">A backquote and a short code in the text change the rate, the pitch or the voice</string>
 
     <!-- Inflection settings -->
 
@@ -132,6 +135,8 @@
     <string name="setting_comma_pause_desc">Duration of silence after commas for natural breathing rhythm</string>
     <string name="setting_newline_pause">Pause at new lines</string>
     <string name="setting_newline_pause_desc">Duration of silence when moving to a new line or paragraph</string>
+    <string name="setting_word_pause">Pause between words</string>
+    <string name="setting_word_pause_desc">Duration of silence between words, for slow and clear reading</string>
 
     <!-- Restore default buttons -->
 

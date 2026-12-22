@@ -39,6 +39,10 @@
 - Bass, midrange and treble: three new sliders under More voice settings, after brightness, turn the low tones below 200 Hz, the middle tones around 1 kHz (500 Hz to 2 kHz) and the high tones above 4 kHz down or up, from −12 dB at 0% to +12 dB at 100%; at 50%, the default, the sound stays exactly as it is. Every voice has them.
 - Every slider shows a percentage, and TalkBack reads the same percentage that is written next to it, never an internal value; only the pauses are in milliseconds. The speech rate, pitch and acceleration go from 0% to 100% in steps of 5%, with the normal value at 50%: for Zvonko, Stojan and Mirsad 25% is half the normal rate and 75% twice it, for Josip and the voices derived from him 0% is half and 100% twice. The acceleration shows the top rate after its percentage, as in "50% (up to 350 WPM)". Your saved rate and pitch stay as they were (Zvonko's 1.5 shows as 65%).
 - Right after every slider there is again a button that restores its default, and TalkBack stops on it: it is named for its setting ("Restore default speech rate") and disabled while the slider is at its default. The same command stays among TalkBack's actions for the slider. Since build 35 the button was shown but TalkBack passed it by.
+- A new setting, the pause between words (Reading Pauses): a silence of up to 2 seconds between the words, for slow and clear reading. It is 0 until you set it; the slider moves by 5 ms up to 200 ms, then by 50 ms.
+- Voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause. They are off until you turn on "Backquote voice tags" (Reading); the user guide lists them.
+- SSML that apps send is followed, with nothing to turn on: rate, pitch, volume, pauses, voice, language, spelling, dates and emphasis. The switches that force the Laprdus values ignore the rate, pitch, volume and language of the SSML too.
+- Fixed: an app that asked for a text without a single sound was never told that the speech had ended.
 
 ## Version 1.0.0 (build 11) — 2 September 2026
 
