@@ -83,7 +83,7 @@ object SettingsTags {
  * rate, the pitch and the acceleration a position of 0-100 %, 50 % their
  * normal 1.0 ([ScaleSlider]; the maintainer's request of 2026-12-02).
  * 2. Apps and screen readers: the four force switches.
- * 3. Reading: phonetic spelling, spelling speed, digits, emoji.
+ * 3. Reading: phonetic spelling, spelling speed, digits, emoji, voice tags.
  * 4. Reading pauses. 5. Dictionaries. 6. About.
  *
  * @param systemLanguage the system language when Laprdus speaks it, else
@@ -485,6 +485,14 @@ private fun ReadingSection(uiState: SettingsUiState, actions: SettingsActions) {
             checked = uiState.emojiEnabled,
             onCheckedChange = actions::setEmojiEnabled,
         )
+        SwitchRow(
+            title = stringResource(R.string.setting_voice_tags_title),
+            // No example of a tag: with the switch on, Laprdus would follow
+            // it instead of reading it
+            summary = stringResource(R.string.setting_voice_tags_subtitle),
+            checked = uiState.voiceTags,
+            onCheckedChange = actions::setVoiceTags,
+        )
     }
 }
 
@@ -506,6 +514,11 @@ private fun PausesSection(uiState: SettingsUiState, actions: SettingsActions) {
             R.string.setting_newline_pause, R.string.setting_newline_pause_desc,
             R.string.restore_default_newline_pause,
             uiState.newlinePause, SettingsRepository.DEFAULT_NEWLINE_PAUSE, actions::setNewlinePause, msText,
+        )
+        PauseSlider(
+            R.string.setting_word_pause, R.string.setting_word_pause_desc,
+            R.string.restore_default_word_pause,
+            uiState.wordPause, SettingsRepository.DEFAULT_WORD_PAUSE, actions::setWordPause, msText,
         )
     }
 }
