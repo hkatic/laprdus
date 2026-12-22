@@ -7069,6 +7069,26 @@ fn the_other_languages_of_a_voice_are_untouched_by_spanish() {
     }
 }
 
+/// English parts the vowels of two words with a dip of the voice, and it did so
+/// to Spanish as well, which joins them ("la uva"), when the two came together:
+/// what is tuned for one language is not that of every language with sounds of
+/// its own.
+#[test]
+fn spanish_joins_the_vowels_of_two_words_and_english_parts_them() {
+    for (voice, _) in SPANISH_VOICES {
+        let mut speaker = spanish(voice);
+        // The valleys between two moments of the audio (ms)
+        let mut valleys = |language: &str, text: &str, from: usize, to: usize| {
+            assert!(speaker.set_language(language), "{voice}: {language}");
+            let audio = speaker.say(text);
+            let period = (22050.0 / pitch_hz(&audio)).round() as usize;
+            contacts(&level_track(&audio, period)[from..to], 7.0)
+        };
+        assert_eq!(valleys("es-419", "La uva mala.", 50, 250), 0, "{voice}: la uva");
+        assert_eq!(valleys("en-US", "The new owl.", 250, 480), 1, "{voice}: new owl");
+    }
+}
+
 #[test]
 fn spanish_is_streamed_clause_by_clause_as_one_buffer() {
     for (id, _) in SPANISH_VOICES {
