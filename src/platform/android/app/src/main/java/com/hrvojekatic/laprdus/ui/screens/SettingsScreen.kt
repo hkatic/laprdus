@@ -83,7 +83,7 @@ object SettingsTags {
  * rate, the pitch and the acceleration a position of 0-100 %, 50 % their
  * normal 1.0 ([ScaleSlider]; the maintainer's request of 2026-12-02).
  * 2. Apps and screen readers: the four force switches.
- * 3. Reading: phonetic spelling, spelling speed, digits, emoji.
+ * 3. Reading: phonetic spelling, spelling speed, digits, emoji, voice tags.
  * 4. Reading pauses. 5. Dictionaries. 6. About.
  *
  * @param systemLanguage the system language when Laprdus speaks it, else
@@ -485,6 +485,14 @@ private fun ReadingSection(uiState: SettingsUiState, actions: SettingsActions) {
             checked = uiState.emojiEnabled,
             onCheckedChange = actions::setEmojiEnabled,
         )
+        SwitchRow(
+            title = stringResource(R.string.setting_voice_tags_title),
+            // No example of a tag: with the switch on, Laprdus would follow
+            // it instead of reading it
+            summary = stringResource(R.string.setting_voice_tags_subtitle),
+            checked = uiState.voiceTags,
+            onCheckedChange = actions::setVoiceTags,
+        )
     }
 }
 
@@ -506,6 +514,18 @@ private fun PausesSection(uiState: SettingsUiState, actions: SettingsActions) {
             R.string.setting_newline_pause, R.string.setting_newline_pause_desc,
             R.string.restore_default_newline_pause,
             uiState.newlinePause, SettingsRepository.DEFAULT_NEWLINE_PAUSE, actions::setNewlinePause, msText,
+        )
+        // Its own scale: 5 ms a step for the short pauses, 50 ms for the long
+        SliderRow(
+            title = stringResource(R.string.setting_word_pause),
+            summary = stringResource(R.string.setting_word_pause_desc),
+            value = SettingFormat.wordPausePosition(uiState.wordPause),
+            onValueChange = { actions.setWordPause(SettingFormat.wordPause(it)) },
+            valueRange = SettingFormat.WORD_PAUSE_POSITIONS,
+            step = SettingFormat.WORD_PAUSE_POSITION_STEP,
+            valueText = { msText(SettingFormat.wordPause(it)) },
+            defaultValue = SettingFormat.wordPausePosition(SettingsRepository.DEFAULT_WORD_PAUSE),
+            restoreLabel = stringResource(R.string.restore_default_word_pause),
         )
     }
 }

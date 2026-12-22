@@ -82,6 +82,8 @@ class SettingsRepository internal constructor(
         private val KEY_SENTENCE_PAUSE = intPreferencesKey("sentence_pause")
         private val KEY_COMMA_PAUSE = intPreferencesKey("comma_pause")
         private val KEY_NEWLINE_PAUSE = intPreferencesKey("newline_pause")
+        private val KEY_WORD_PAUSE = intPreferencesKey("word_pause")
+        private val KEY_VOICE_TAGS = booleanPreferencesKey("voice_tags")
         private val KEY_NUMBER_MODE = intPreferencesKey("number_mode")
         private val KEY_SPELLING_SPEED = intPreferencesKey("spelling_speed")
         private val KEY_SPELLING_MODE = stringPreferencesKey("spelling_mode")
@@ -137,6 +139,8 @@ class SettingsRepository internal constructor(
         const val DEFAULT_SENTENCE_PAUSE = 100
         const val DEFAULT_COMMA_PAUSE = 100
         const val DEFAULT_NEWLINE_PAUSE = 100
+        const val DEFAULT_WORD_PAUSE = 0
+        const val DEFAULT_VOICE_TAGS = false
         const val DEFAULT_NUMBER_MODE = 0  // Whole numbers
         const val DEFAULT_SPELLING_SPEED = 50
         val SPELLING_SPEED_RANGE = 0..100
@@ -777,6 +781,48 @@ class SettingsRepository internal constructor(
         }
     }
 
+    /**
+     * Flow of the pause between words (milliseconds, default 0: none).
+     */
+    val wordPause: Flow<Int> = prefs
+        .map { preferences ->
+            preferences[KEY_WORD_PAUSE] ?: DEFAULT_WORD_PAUSE
+        }
+
+    /**
+     * Set the pause between words.
+     * @param pauseMs Pause duration in milliseconds (0-2000)
+     */
+    suspend fun setWordPause(pauseMs: Int) {
+        ensureMigrated()
+        dataStore.edit { preferences ->
+            preferences[KEY_WORD_PAUSE] = pauseMs.coerceIn(0, 2000)
+        }
+    }
+
+    // ==========================================================================
+    // Voice Tags
+    // ==========================================================================
+
+    /**
+     * Flow of the voice tags switch (default off): whether a backquote and a
+     * short code in a text changes the voice or is read as text.
+     */
+    val voiceTags: Flow<Boolean> = prefs
+        .map { preferences ->
+            preferences[KEY_VOICE_TAGS] ?: DEFAULT_VOICE_TAGS
+        }
+
+    /**
+     * Switch the voice tags on or off.
+     */
+    suspend fun setVoiceTags(enabled: Boolean) {
+        ensureMigrated()
+        dataStore.edit { preferences ->
+            preferences[KEY_VOICE_TAGS] = enabled
+        }
+    }
+
     // ==========================================================================
     // Number Mode Settings
     // ==========================================================================
@@ -966,7 +1012,10 @@ class SettingsRepository internal constructor(
         val sentencePause: Int = DEFAULT_SENTENCE_PAUSE,
         val commaPause: Int = DEFAULT_COMMA_PAUSE,
         val newlinePause: Int = DEFAULT_NEWLINE_PAUSE,
+        val wordPause: Int = DEFAULT_WORD_PAUSE,
         val numberMode: Int = DEFAULT_NUMBER_MODE,
+        /** Whether voice tags in a text are followed instead of read. */
+        val voiceTags: Boolean = DEFAULT_VOICE_TAGS,
         val spellingSpeed: Int = DEFAULT_SPELLING_SPEED,
         val spellingMode: String = DEFAULT_SPELLING_MODE,
         // Dictionary settings
@@ -1014,7 +1063,9 @@ class SettingsRepository internal constructor(
         sentencePause = this[KEY_SENTENCE_PAUSE] ?: DEFAULT_SENTENCE_PAUSE,
         commaPause = this[KEY_COMMA_PAUSE] ?: DEFAULT_COMMA_PAUSE,
         newlinePause = this[KEY_NEWLINE_PAUSE] ?: DEFAULT_NEWLINE_PAUSE,
+        wordPause = this[KEY_WORD_PAUSE] ?: DEFAULT_WORD_PAUSE,
         numberMode = this[KEY_NUMBER_MODE] ?: DEFAULT_NUMBER_MODE,
+        voiceTags = this[KEY_VOICE_TAGS] ?: DEFAULT_VOICE_TAGS,
         spellingSpeed = this[KEY_SPELLING_SPEED] ?: DEFAULT_SPELLING_SPEED,
         spellingMode = this[KEY_SPELLING_MODE] ?: DEFAULT_SPELLING_MODE,
         userDictionariesEnabled = this[KEY_USER_DICTIONARIES_ENABLED] ?: DEFAULT_USER_DICTIONARIES_ENABLED

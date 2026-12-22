@@ -54,11 +54,19 @@ pub struct PauseSettings {
     pub newline_pause_ms: u32,
     /// Between spelled characters.
     pub spelling_pause_ms: u32,
+    /// Between the words of a clause; 0, the default, adds none.
+    pub word_pause_ms: u32,
 }
 
 impl Default for PauseSettings {
     fn default() -> Self {
-        Self { sentence_pause_ms: 100, comma_pause_ms: 100, newline_pause_ms: 100, spelling_pause_ms: 200 }
+        Self {
+            sentence_pause_ms: 100,
+            comma_pause_ms: 100,
+            newline_pause_ms: 100,
+            spelling_pause_ms: 200,
+            word_pause_ms: 0,
+        }
     }
 }
 
@@ -71,6 +79,7 @@ impl PauseSettings {
             &mut self.comma_pause_ms,
             &mut self.newline_pause_ms,
             &mut self.spelling_pause_ms,
+            &mut self.word_pause_ms,
         ] {
             *pause = (*pause).min(Self::MAX_MS);
         }
@@ -298,6 +307,9 @@ pub struct VoiceParams {
     pub acceleration: f32,
     /// Emoji to text conversion (off by default).
     pub emoji_enabled: bool,
+    /// Voice tags in the text, written with a backquote (`` `vs75 ``; off by
+    /// default): `crate::markup::tags`.
+    pub voice_tags: bool,
     pub number_mode: NumberMode,
     pub pause_settings: PauseSettings,
     pub spelling_mode: SpellingMode,
@@ -331,6 +343,7 @@ impl Default for VoiceParams {
             inflection_level: INFLECTION_LEVEL_DEFAULT,
             acceleration: ACCELERATION_DEFAULT,
             emoji_enabled: false,
+            voice_tags: false,
             number_mode: NumberMode::default(),
             pause_settings: PauseSettings::default(),
             spelling_mode: SpellingMode::default(),

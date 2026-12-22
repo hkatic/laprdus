@@ -63,7 +63,9 @@ data class SettingsUiState(
     val sentencePause: Int = SettingsRepository.DEFAULT_SENTENCE_PAUSE,
     val commaPause: Int = SettingsRepository.DEFAULT_COMMA_PAUSE,
     val newlinePause: Int = SettingsRepository.DEFAULT_NEWLINE_PAUSE,
+    val wordPause: Int = SettingsRepository.DEFAULT_WORD_PAUSE,
     val numberMode: Int = SettingsRepository.DEFAULT_NUMBER_MODE,
+    val voiceTags: Boolean = SettingsRepository.DEFAULT_VOICE_TAGS,
     val spellingSpeed: Int = SettingsRepository.DEFAULT_SPELLING_SPEED,
     /** True when letters are spelled by their sounds (the default) instead of their names. */
     val letterSounds: Boolean = SettingsRepository.DEFAULT_SPELLING_MODE == SettingsRepository.SPELLING_MODE_SOUNDS,
@@ -108,7 +110,9 @@ interface SettingsActions {
     fun setSentencePause(pauseMs: Int)
     fun setCommaPause(pauseMs: Int)
     fun setNewlinePause(pauseMs: Int)
+    fun setWordPause(pauseMs: Int)
     fun setNumberMode(mode: Int)
+    fun setVoiceTags(enabled: Boolean)
     fun setSpellingSpeed(percent: Int)
     fun setLetterSounds(enabled: Boolean)
     fun setUserDictionariesEnabled(enabled: Boolean)
@@ -229,7 +233,9 @@ class SettingsViewModel @Inject constructor(
                             sentencePause = saved.sentencePause,
                             commaPause = saved.commaPause,
                             newlinePause = saved.newlinePause,
+                            wordPause = saved.wordPause,
                             numberMode = saved.numberMode,
+                            voiceTags = saved.voiceTags,
                             spellingSpeed = saved.spellingSpeed,
                             letterSounds = saved.spellingMode == SettingsRepository.SPELLING_MODE_SOUNDS,
                             userDictionariesEnabled = saved.userDictionariesEnabled,
@@ -424,6 +430,14 @@ class SettingsViewModel @Inject constructor(
         val v = pauseMs.coerceIn(0, 2000)
         save({ it.copy(newlinePause = v) }) { it.setNewlinePause(v) }
     }
+
+    override fun setWordPause(pauseMs: Int) {
+        val v = pauseMs.coerceIn(0, 2000)
+        save({ it.copy(wordPause = v) }) { it.setWordPause(v) }
+    }
+
+    override fun setVoiceTags(enabled: Boolean) =
+        save({ it.copy(voiceTags = enabled) }) { it.setVoiceTags(enabled) }
 
     /** 0 whole numbers, 1 digit by digit. */
     override fun setNumberMode(mode: Int) {

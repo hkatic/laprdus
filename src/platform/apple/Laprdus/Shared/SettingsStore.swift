@@ -15,6 +15,7 @@ enum SettingsKey {
     static let forceVolume = "force_volume"
     static let volumeBoost = "volume_boost"
     static let emojiEnabled = "emoji_enabled"
+    static let voiceTags = "voice_tags"
     static let inflectionLevel = "inflection_level"
     static let acceleration = "acceleration"
     static let headSize = "head_size"
@@ -27,6 +28,7 @@ enum SettingsKey {
     static let sentencePause = "sentence_pause"
     static let commaPause = "comma_pause"
     static let newlinePause = "newline_pause"
+    static let wordPause = "word_pause"
     static let numberMode = "number_mode"
     static let spellingSpeed = "spelling_speed"
     static let spellingMode = "spelling_mode"
@@ -49,6 +51,9 @@ struct SettingsSnapshot: Sendable {
     /// Louder speech through a peak limiter, for noisy places and the phone's earpiece.
     var volumeBoost = false
     var emojiEnabled = false
+    /// Voice tags in the text, a backquote and a short code, change the voice
+    /// for the rest of an utterance.
+    var voiceTags = false
     /// Size of the pitch movements, 0 (monotone) to 1, 0.5 as measured.
     var inflectionLevel: Float = SettingsSnapshot.defaultInflectionLevel
     /// Multiplier on the speech rate, 0.5 to 3.0.
@@ -69,6 +74,8 @@ struct SettingsSnapshot: Sendable {
     var sentencePause = SettingsSnapshot.defaultPause
     var commaPause = SettingsSnapshot.defaultPause
     var newlinePause = SettingsSnapshot.defaultPause
+    /// Silence between every two written words, ms.
+    var wordPause = SettingsSnapshot.defaultWordPause
     var numberMode = 0
     /// Spelling cadence, 0 to 100; lower values add longer pauses after characters.
     var spellingSpeed = SettingsSnapshot.defaultSpellingSpeed
@@ -90,6 +97,7 @@ struct SettingsSnapshot: Sendable {
     static let defaultMid = 50
     /// The sentence, comma and newline pauses, ms.
     static let defaultPause = 100
+    static let defaultWordPause = 0
     static let defaultTreble = 50
     static let voiceQualityRange: ClosedRange<Int> = 0...100
 
@@ -105,6 +113,7 @@ struct SettingsSnapshot: Sendable {
         snapshot.forceVolume = defaults.bool(forKey: SettingsKey.forceVolume)
         snapshot.volumeBoost = defaults.bool(forKey: SettingsKey.volumeBoost)
         snapshot.emojiEnabled = defaults.bool(forKey: SettingsKey.emojiEnabled)
+        snapshot.voiceTags = defaults.bool(forKey: SettingsKey.voiceTags)
         if defaults.object(forKey: SettingsKey.inflectionLevel) != nil {
             snapshot.inflectionLevel = defaults.float(forKey: SettingsKey.inflectionLevel)
         }
@@ -121,6 +130,7 @@ struct SettingsSnapshot: Sendable {
         if defaults.object(forKey: SettingsKey.sentencePause) != nil { snapshot.sentencePause = defaults.integer(forKey: SettingsKey.sentencePause) }
         if defaults.object(forKey: SettingsKey.commaPause) != nil { snapshot.commaPause = defaults.integer(forKey: SettingsKey.commaPause) }
         if defaults.object(forKey: SettingsKey.newlinePause) != nil { snapshot.newlinePause = defaults.integer(forKey: SettingsKey.newlinePause) }
+        if defaults.object(forKey: SettingsKey.wordPause) != nil { snapshot.wordPause = defaults.integer(forKey: SettingsKey.wordPause) }
         snapshot.numberMode = defaults.integer(forKey: SettingsKey.numberMode)
         if defaults.object(forKey: SettingsKey.spellingSpeed) != nil { snapshot.spellingSpeed = defaults.integer(forKey: SettingsKey.spellingSpeed) }
         if let value = defaults.string(forKey: SettingsKey.spellingMode) { snapshot.spellingMode = value }
@@ -160,6 +170,7 @@ struct SettingsSnapshot: Sendable {
         sentencePause = min(max(sentencePause, 0), 2000)
         commaPause = min(max(commaPause, 0), 2000)
         newlinePause = min(max(newlinePause, 0), 2000)
+        wordPause = min(max(wordPause, 0), 2000)
         numberMode = numberMode == 1 ? 1 : 0
         spellingSpeed = min(max(spellingSpeed, 0), 100)
         if spellingMode != SettingsSnapshot.spellingModeSounds { spellingMode = SettingsSnapshot.spellingModeNames }
@@ -188,6 +199,7 @@ final class SettingsStore: ObservableObject {
     @Published var forceVolume: Bool { didSet { defaults.set(forceVolume, forKey: SettingsKey.forceVolume) } }
     @Published var volumeBoost: Bool { didSet { defaults.set(volumeBoost, forKey: SettingsKey.volumeBoost) } }
     @Published var emojiEnabled: Bool { didSet { defaults.set(emojiEnabled, forKey: SettingsKey.emojiEnabled) } }
+    @Published var voiceTags: Bool { didSet { defaults.set(voiceTags, forKey: SettingsKey.voiceTags) } }
     @Published var inflectionLevel: Float { didSet { defaults.set(inflectionLevel, forKey: SettingsKey.inflectionLevel) } }
     @Published var acceleration: Float { didSet { defaults.set(acceleration, forKey: SettingsKey.acceleration) } }
     @Published var headSize: Int { didSet { defaults.set(headSize, forKey: SettingsKey.headSize) } }
@@ -200,6 +212,7 @@ final class SettingsStore: ObservableObject {
     @Published var sentencePause: Int { didSet { defaults.set(sentencePause, forKey: SettingsKey.sentencePause) } }
     @Published var commaPause: Int { didSet { defaults.set(commaPause, forKey: SettingsKey.commaPause) } }
     @Published var newlinePause: Int { didSet { defaults.set(newlinePause, forKey: SettingsKey.newlinePause) } }
+    @Published var wordPause: Int { didSet { defaults.set(wordPause, forKey: SettingsKey.wordPause) } }
     @Published var numberMode: Int { didSet { defaults.set(numberMode, forKey: SettingsKey.numberMode) } }
     @Published var spellingSpeed: Int { didSet { defaults.set(spellingSpeed, forKey: SettingsKey.spellingSpeed) } }
     @Published var spellingMode: String { didSet { defaults.set(spellingMode, forKey: SettingsKey.spellingMode) } }
@@ -218,6 +231,7 @@ final class SettingsStore: ObservableObject {
         forceVolume = snapshot.forceVolume
         volumeBoost = snapshot.volumeBoost
         emojiEnabled = snapshot.emojiEnabled
+        voiceTags = snapshot.voiceTags
         inflectionLevel = snapshot.inflectionLevel
         acceleration = snapshot.acceleration
         headSize = snapshot.headSize
@@ -230,6 +244,7 @@ final class SettingsStore: ObservableObject {
         sentencePause = snapshot.sentencePause
         commaPause = snapshot.commaPause
         newlinePause = snapshot.newlinePause
+        wordPause = snapshot.wordPause
         numberMode = snapshot.numberMode
         spellingSpeed = snapshot.spellingSpeed
         spellingMode = snapshot.spellingMode
@@ -248,6 +263,7 @@ final class SettingsStore: ObservableObject {
             forceVolume: forceVolume,
             volumeBoost: volumeBoost,
             emojiEnabled: emojiEnabled,
+            voiceTags: voiceTags,
             inflectionLevel: inflectionLevel,
             acceleration: acceleration,
             headSize: headSize,
@@ -260,6 +276,7 @@ final class SettingsStore: ObservableObject {
             sentencePause: sentencePause,
             commaPause: commaPause,
             newlinePause: newlinePause,
+            wordPause: wordPause,
             numberMode: numberMode,
             spellingSpeed: spellingSpeed,
             spellingMode: spellingMode,

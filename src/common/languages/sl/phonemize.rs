@@ -976,7 +976,8 @@ pub fn phonemize(
 pub fn assimilate(phones: &mut Vec<Phone>, word_is_clitic: &[bool]) {
     let clitic = |phone: &Phone| word_is_clitic.get(usize::from(phone.word)).copied().unwrap_or(false);
     // Whether two neighbours are spoken without a word break
-    let bound = |left: &Phone, right: &Phone| left.word == right.word || clitic(left) || clitic(right);
+    let bound =
+        |left: &Phone, right: &Phone| !right.word_pause && (left.word == right.word || clitic(left) || clitic(right));
     let voiced_obstruent = |phone: &Phone| phone.ph.is_obstruent() && phone.ph.def().voiced;
 
     // Final devoicing: an obstruent at the end of a word, before a pause or
@@ -988,7 +989,7 @@ pub fn assimilate(phones: &mut Vec<Phone>, word_is_clitic: &[bool]) {
     // lean on below.
     for i in 0..phones.len() {
         let this = phones[i];
-        let next = phones.get(i + 1).copied();
+        let next = phones.get(i + 1).copied().filter(|next| !next.word_pause);
         if next.is_some_and(|next| next.word == this.word) || !voiced_obstruent(&this) {
             continue;
         }

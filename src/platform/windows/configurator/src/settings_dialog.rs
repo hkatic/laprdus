@@ -17,7 +17,7 @@ use laprdus::params::{
 use laprdus::voice;
 use std::cell::{Cell, RefCell};
 
-const TEXTS: [(u16, u16); 28] = [
+const TEXTS: [(u16, u16); 30] = [
     (IDC_GROUP_VOICE, IDS_GROUP_VOICE),
     (IDC_GROUP_PAUSES, IDS_GROUP_PAUSES),
     (IDC_GROUP_OPTIONS, IDS_GROUP_OPTIONS),
@@ -34,12 +34,14 @@ const TEXTS: [(u16, u16); 28] = [
     (IDC_COMMA_LABEL, IDS_COMMA_LABEL),
     (IDC_SENTENCE_LABEL, IDS_SENTENCE_LABEL),
     (IDC_NEWLINE_LABEL, IDS_NEWLINE_LABEL),
+    (IDC_WORD_LABEL, IDS_WORD_LABEL),
     (IDC_INFLECTION_LABEL, IDS_INFLECTION_LABEL),
     (IDC_ACCELERATION_LABEL, IDS_ACCELERATION_LABEL),
     (IDC_SPELLING_SPEED_LABEL, IDS_SPELLING_SPEED_LABEL),
     (IDC_EMOJI_CHECK, IDS_EMOJI),
     (IDC_DIGITS_CHECK, IDS_DIGITS),
     (IDC_SPELLING_SOUNDS_CHECK, IDS_SPELLING_SOUNDS),
+    (IDC_VOICE_TAGS_CHECK, IDS_VOICE_TAGS),
     (IDC_USER_DICT_CHECK, IDS_USER_DICT_CHECK),
     (IDC_DICT_BUTTON, IDS_DICT_BUTTON),
     (IDC_TEST_BUTTON, IDS_TEST),
@@ -80,6 +82,15 @@ struct Slider {
     set: fn(&mut UserSettings, i32),
 }
 
+impl Slider {
+    /// What an arrow key and a Page key move the slider by. The pause between
+    /// words is heard at a few milliseconds, so it moves by 5 and 50 (the
+    /// maintainer's request of 2026-12-22).
+    fn steps(&self) -> (i32, i32) {
+        if self.slider == IDC_WORD_SLIDER { (5, 50) } else { self.unit.steps() }
+    }
+}
+
 /// A setting of 0.0-1.0 as a slider position of 0-100.
 fn to_percent(value: f32) -> i32 {
     (value * 100.0).round() as i32
@@ -109,7 +120,7 @@ const PITCH: (f32, f32) = (FORMANT_USER_PITCH_MIN, FORMANT_USER_PITCH_MAX);
 const ACCELERATION: (f32, f32) = (ACCELERATION_MIN, ACCELERATION_MAX);
 
 #[rustfmt::skip]
-const SLIDERS: [Slider; 9] = [
+const SLIDERS: [Slider; 10] = [
     Slider { slider: IDC_SPEED_SLIDER, value: IDC_SPEED_VALUE, unit: Unit::Percent, range: PERCENT, ticks: 10,
              get: |s| to_position(s.speed, SPEED), set: |s, v| s.speed = from_position(v, SPEED) },
     Slider { slider: IDC_ACCELERATION_SLIDER, value: IDC_ACCELERATION_VALUE, unit: Unit::TopRate, range: PERCENT, ticks: 10,
@@ -128,6 +139,8 @@ const SLIDERS: [Slider; 9] = [
              get: |s| s.pauses.sentence_pause_ms as i32, set: |s, v| s.pauses.sentence_pause_ms = v.max(0) as u32 },
     Slider { slider: IDC_NEWLINE_SLIDER, value: IDC_NEWLINE_VALUE, unit: Unit::Milliseconds, range: PAUSES, ticks: 200,
              get: |s| s.pauses.newline_pause_ms as i32, set: |s, v| s.pauses.newline_pause_ms = v.max(0) as u32 },
+    Slider { slider: IDC_WORD_SLIDER, value: IDC_WORD_VALUE, unit: Unit::Milliseconds, range: PAUSES, ticks: 200,
+             get: |s| s.pauses.word_pause_ms as i32, set: |s, v| s.pauses.word_pause_ms = v.max(0) as u32 },
     Slider { slider: IDC_SPELLING_SPEED_SLIDER, value: IDC_SPELLING_SPEED_VALUE, unit: Unit::Percent, range: PERCENT, ticks: 10,
              get: |s| s.spelling_speed, set: |s, v| s.spelling_speed = v },
 ];
@@ -140,7 +153,7 @@ struct Check {
 }
 
 #[rustfmt::skip]
-const CHECKS: [Check; 8] = [
+const CHECKS: [Check; 9] = [
     Check { id: IDC_FORCE_SPEED, get: |s| s.force_speed, set: |s, on| s.force_speed = on },
     Check { id: IDC_FORCE_PITCH, get: |s| s.force_pitch, set: |s, on| s.force_pitch = on },
     Check { id: IDC_FORCE_VOLUME, get: |s| s.force_volume, set: |s, on| s.force_volume = on },
@@ -150,6 +163,7 @@ const CHECKS: [Check; 8] = [
     Check { id: IDC_EMOJI_CHECK, get: |s| s.emoji_enabled, set: |s, on| s.emoji_enabled = on },
     Check { id: IDC_DIGITS_CHECK, get: |s| s.number_mode == NumberMode::DigitByDigit,
             set: |s, on| s.number_mode = if on { NumberMode::DigitByDigit } else { NumberMode::WholeNumbers } },
+    Check { id: IDC_VOICE_TAGS_CHECK, get: |s| s.voice_tags, set: |s, on| s.voice_tags = on },
     Check { id: IDC_USER_DICT_CHECK, get: |s| s.user_dictionaries_enabled, set: |s, on| s.user_dictionaries_enabled = on },
 ];
 
@@ -201,7 +215,7 @@ impl Settings {
             let control = dialog.item(slider.slider);
             control.set_slider_range(slider.range.0, slider.range.1);
             control.set_slider_ticks(slider.ticks);
-            let (line, page) = slider.unit.steps();
+            let (line, page) = slider.steps();
             control.set_slider_steps(line, page);
         }
 
@@ -486,12 +500,17 @@ mod tests {
         assert_eq!((SLIDERS[1].get)(&settings), 50);
         assert_eq!((SLIDERS[2].get)(&settings), 50);
         assert_eq!((SLIDERS[4].get)(&settings), (0.29f32 * 100.0) as i32);
-        for (slider, position) in SLIDERS.iter().zip([75, 100, 0, 0, 80, 2000, 0, 150, 20]) {
+        for (slider, position) in SLIDERS.iter().zip([75, 100, 0, 0, 80, 2000, 0, 150, 250, 20]) {
             (slider.set)(&mut settings, position);
             assert_eq!((slider.get)(&settings), position);
         }
         assert!((settings.speed - 2.0).abs() < 1e-5, "{}", settings.speed);
         assert_eq!((settings.acceleration, settings.user_pitch), (3.0, 0.25));
+        assert_eq!((settings.pauses.newline_pause_ms, settings.pauses.word_pause_ms), (150, 250));
+        // 1 % and 10 %, 10 ms and 200 ms, the pause between words finer
+        let steps: Vec<_> = SLIDERS.iter().filter(|s| s.unit == Unit::Milliseconds).map(Slider::steps).collect();
+        assert_eq!(steps, [(10, 200), (10, 200), (10, 200), (5, 50)]);
+        assert_eq!(SLIDERS[0].steps(), (1, 10));
         for check in &CHECKS {
             for on in [true, false] {
                 (check.set)(&mut settings, on);

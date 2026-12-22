@@ -61,34 +61,39 @@ BEGIN
     // Pause Settings Group
     GROUPBOX        "", IDC_GROUP_PAUSES, 7, 229, 306, 113
 
-    LTEXT           "Comma pause:", IDC_COMMA_LABEL, 14, 244, 80, 8
-    CONTROL         "", IDC_COMMA_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 100, 242, 150, 18
-    LTEXT           "100 ms", IDC_COMMA_VALUE, 260, 244, 40, 8
+    LTEXT           "Comma pause:", IDC_COMMA_LABEL, 14, 243, 80, 8
+    CONTROL         "", IDC_COMMA_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 100, 241, 150, 18
+    LTEXT           "100 ms", IDC_COMMA_VALUE, 260, 243, 40, 8
 
-    LTEXT           "Sentence pause:", IDC_SENTENCE_LABEL, 14, 267, 80, 8
-    CONTROL         "", IDC_SENTENCE_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 100, 265, 150, 18
-    LTEXT           "100 ms", IDC_SENTENCE_VALUE, 260, 267, 40, 8
+    LTEXT           "Sentence pause:", IDC_SENTENCE_LABEL, 14, 263, 80, 8
+    CONTROL         "", IDC_SENTENCE_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 100, 261, 150, 18
+    LTEXT           "100 ms", IDC_SENTENCE_VALUE, 260, 263, 40, 8
 
-    LTEXT           "Newline pause:", IDC_NEWLINE_LABEL, 14, 290, 80, 8
-    CONTROL         "", IDC_NEWLINE_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 100, 288, 150, 18
-    LTEXT           "100 ms", IDC_NEWLINE_VALUE, 260, 290, 40, 8
+    LTEXT           "Newline pause:", IDC_NEWLINE_LABEL, 14, 283, 80, 8
+    CONTROL         "", IDC_NEWLINE_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 100, 281, 150, 18
+    LTEXT           "100 ms", IDC_NEWLINE_VALUE, 260, 283, 40, 8
 
-    LTEXT           "Spelling speed:", IDC_SPELLING_SPEED_LABEL, 14, 313, 80, 8
-    CONTROL         "", IDC_SPELLING_SPEED_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 100, 311, 150, 18
-    LTEXT           "50%", IDC_SPELLING_SPEED_VALUE, 260, 313, 40, 8
+    LTEXT           "Pause between words:", IDC_WORD_LABEL, 14, 303, 80, 8
+    CONTROL         "", IDC_WORD_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 100, 301, 150, 18
+    LTEXT           "0 ms", IDC_WORD_VALUE, 260, 303, 40, 8
+
+    LTEXT           "Spelling speed:", IDC_SPELLING_SPEED_LABEL, 14, 323, 80, 8
+    CONTROL         "", IDC_SPELLING_SPEED_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 100, 321, 150, 18
+    LTEXT           "50%", IDC_SPELLING_SPEED_VALUE, 260, 323, 40, 8
 
     // Options Group
-    GROUPBOX        "", IDC_GROUP_OPTIONS, 7, 347, 306, 61
+    GROUPBOX        "", IDC_GROUP_OPTIONS, 7, 346, 306, 70
 
-    AUTOCHECKBOX    "", IDC_EMOJI_CHECK, 14, 362, 290, 10, WS_TABSTOP
-    AUTOCHECKBOX    "", IDC_DIGITS_CHECK, 14, 377, 290, 10, WS_TABSTOP
-    AUTOCHECKBOX    "", IDC_SPELLING_SOUNDS_CHECK, 14, 392, 290, 10, WS_TABSTOP
+    AUTOCHECKBOX    "", IDC_EMOJI_CHECK, 14, 359, 290, 10, WS_TABSTOP
+    AUTOCHECKBOX    "", IDC_DIGITS_CHECK, 14, 373, 290, 10, WS_TABSTOP
+    AUTOCHECKBOX    "", IDC_SPELLING_SOUNDS_CHECK, 14, 387, 290, 10, WS_TABSTOP
+    AUTOCHECKBOX    "", IDC_VOICE_TAGS_CHECK, 14, 401, 290, 10, WS_TABSTOP
 
     // Dictionaries Group
-    GROUPBOX        "", IDC_GROUP_DICTIONARIES, 7, 413, 306, 40
+    GROUPBOX        "", IDC_GROUP_DICTIONARIES, 7, 420, 306, 40
 
-    AUTOCHECKBOX    "", IDC_USER_DICT_CHECK, 14, 428, 170, 10, WS_TABSTOP
-    PUSHBUTTON      "", IDC_DICT_BUTTON, 213, 426, 90, 14, WS_TABSTOP
+    AUTOCHECKBOX    "", IDC_USER_DICT_CHECK, 14, 435, 170, 10, WS_TABSTOP
+    PUSHBUTTON      "", IDC_DICT_BUTTON, 213, 433, 90, 14, WS_TABSTOP
 
     // Buttons
     PUSHBUTTON      "Test", IDC_TEST_BUTTON, 7, 471, 60, 14, WS_TABSTOP
@@ -232,6 +237,7 @@ BEGIN
     IDS_COMMA_LABEL             "Comma pause:"
     IDS_SENTENCE_LABEL          "Sentence pause:"
     IDS_NEWLINE_LABEL           "Newline pause:"
+    IDS_WORD_LABEL              "Pause between words:"
     IDS_GROUP_OPTIONS           "Options"
     IDS_EMOJI                   "Speak &emoji"
     IDS_DIGITS                  "Read numbers digit by di&git"
@@ -246,6 +252,7 @@ BEGIN
     IDS_VALUE_WPM               "%d%% (up to %d WPM)"
     IDS_SPELLING_SPEED_LABEL    "Spelling speed:"
     IDS_SPELLING_SOUNDS         "Spell letters by their s&ounds (b, c, d) instead of their names (be, ce, de)"
+    IDS_VOICE_TAGS              "&Backquote voice tags"
     // Voice quality dialog (head size, breathiness, roughness, brightness)
     IDS_VOICE_QUALITY_BUTTON    "Voice &quality..."
     IDS_VOICE_QUALITY_TITLE     "Voice quality"
@@ -340,6 +347,7 @@ BEGIN
     IDS_COMMA_LABEL             "Pauza kod zareza:"
     IDS_SENTENCE_LABEL          "Pauza kod rečenice:"
     IDS_NEWLINE_LABEL           "Pauza kod novog reda:"
+    IDS_WORD_LABEL              "Pauza između riječi:"
     IDS_GROUP_OPTIONS           "Opcije"
     IDS_EMOJI                   "&Izgovori emoji znakove"
     IDS_DIGITS                  "Izgovaraj brojeve znamenku po &znamenku"
@@ -354,6 +362,7 @@ BEGIN
     IDS_VALUE_WPM               "%d %% (do %d riječi/min)"
     IDS_SPELLING_SPEED_LABEL    "Brzina slovkanja:"
     IDS_SPELLING_SOUNDS         "Slovkaj slova g&lasovima (b, c, d) umjesto nazivima (be, ce, de)"
+    IDS_VOICE_TAGS              "&Glasovne oznake s obrnutim apostrofom"
     // Voice quality dialog (head size, breathiness, roughness, brightness)
     IDS_VOICE_QUALITY_BUTTON    "&Kvaliteta glasa..."
     IDS_VOICE_QUALITY_TITLE     "Kvaliteta glasa"
@@ -449,6 +458,7 @@ BEGIN
     IDS_COMMA_LABEL             "Pauza posle zareza:"
     IDS_SENTENCE_LABEL          "Pauza posle rečenice:"
     IDS_NEWLINE_LABEL           "Pauza kod novog reda:"
+    IDS_WORD_LABEL              "Pauza između reči:"
     IDS_GROUP_OPTIONS           "Opcije"
     IDS_EMOJI                   "Čitaj &emodžije"
     IDS_DIGITS                  "Čitaj brojeve cifru po &cifru"
@@ -463,6 +473,7 @@ BEGIN
     IDS_VALUE_WPM               "%d%% (do %d reči/min)"
     IDS_SPELLING_SPEED_LABEL    "Brzina sricanja:"
     IDS_SPELLING_SOUNDS         "Sriči slova g&lasovima (b, c, d) umesto nazivima (be, ce, de)"
+    IDS_VOICE_TAGS              "&Glasovne oznake sa obrnutim apostrofom"
     // Voice quality dialog (head size, breathiness, roughness, brightness)
     IDS_VOICE_QUALITY_BUTTON    "&Kvalitet glasa..."
     IDS_VOICE_QUALITY_TITLE     "Kvalitet glasa"
@@ -558,6 +569,7 @@ BEGIN
     IDS_COMMA_LABEL             "Premor za vejicami:"
     IDS_SENTENCE_LABEL          "Premor za povedmi:"
     IDS_NEWLINE_LABEL           "Premor ob novi vrstici:"
+    IDS_WORD_LABEL              "Premor med besedami:"
     IDS_GROUP_OPTIONS           "Možnosti"
     IDS_EMOJI                   "Beri &emodžije"
     IDS_DIGITS                  "Beri števila po štev&kah"
@@ -572,6 +584,7 @@ BEGIN
     IDS_VALUE_WPM               "%d %% (do %d besed/min)"
     IDS_SPELLING_SPEED_LABEL    "Hitrost črkovanja:"
     IDS_SPELLING_SOUNDS         "Pri črkovanju beri g&lasove črk (b, c, d) namesto njihovih imen (be, ce, de)"
+    IDS_VOICE_TAGS              "&Glasovne oznake s krativcem"
     // Voice quality dialog (head size, breathiness, roughness, brightness)
     IDS_VOICE_QUALITY_BUTTON    "Kak&ovost glasu..."
     IDS_VOICE_QUALITY_TITLE     "Kakovost glasu"

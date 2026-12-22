@@ -42,8 +42,8 @@ LANGUAGES = {"en": 0x0409, "hr": 0x041A, "sr": 0x241A, "sl": 0x0424}
 DIALOG_KEYS = {
     "main": ["SPEED_LABEL", "FORCE_SPEED", "ACCELERATION_LABEL", "PITCH_LABEL", "FORCE_PITCH",
              "INFLECTION_LABEL", "VOLUME_LABEL", "FORCE_VOLUME", "VOLUME_BOOST", "COMMA_LABEL", "SENTENCE_LABEL",
-             "NEWLINE_LABEL", "SPELLING_SPEED_LABEL", "EMOJI", "DIGITS", "SPELLING_SOUNDS", "USER_DICT_CHECK",
-             "DICT_BUTTON", "VOICE_QUALITY_BUTTON", "TEST", "APPLY"],
+             "NEWLINE_LABEL", "WORD_LABEL", "SPELLING_SPEED_LABEL", "EMOJI", "DIGITS", "SPELLING_SOUNDS", "VOICE_TAGS",
+             "USER_DICT_CHECK", "DICT_BUTTON", "VOICE_QUALITY_BUTTON", "TEST", "APPLY"],
     "voice_quality": ["HEAD_SIZE_LABEL", "BREATHINESS_LABEL", "ROUGHNESS_LABEL", "BRIGHTNESS_LABEL", "BASS_LABEL",
                       "MID_LABEL", "TREBLE_LABEL", "VOICE_QUALITY_RESTORE"],
     "dictionary": ["DICT_TYPE_LABEL", "DICT_LANG_LABEL", "DICT_ADD", "DICT_EDIT", "DICT_DUPLICATE", "DICT_DELETE",
@@ -419,7 +419,8 @@ def test_dialogs(exe, tables, shots):
                      "i": "VOLUME_BOOST", "j": "COMMA_LABEL", "k": "SENTENCE_LABEL", "l": "NEWLINE_LABEL",
                      "m": "SPELLING_SPEED_LABEL", "n": "GROUP_OPTIONS", "o": "EMOJI", "p": "DIGITS",
                      "q": "SPELLING_SOUNDS", "r": "GROUP_DICTIONARIES", "s": "USER_DICT_CHECK", "t": "DICT_BUTTON",
-                     "u": "TEST", "v": "OK", "w": "CANCEL", "x": "APPLY", "y": "VOICE_QUALITY_BUTTON"}
+                     "u": "TEST", "v": "OK", "w": "CANCEL", "x": "APPLY", "y": "VOICE_QUALITY_BUTTON",
+                     "z": "WORD_LABEL", "aa": "VOICE_TAGS"}
     # Without the option: Windows's display language (the machine's, so only the
     # ones with a table of their own can be told from here)
     display = {0x0409: "en", 0x041A: "hr", 0x241A: "sr", 0x0424: "sl"}.get(kernel32.GetUserDefaultUILanguage())
@@ -456,6 +457,15 @@ def test_dialogs(exe, tables, shots):
             check("%s acceleration value begins with a percentage" % tag, re.match(percent + " ", value), value)
             check_accessible_value("%s acceleration" % tag, app.main, 1079, 1084)
             check_accessible_value("%s comma pause" % tag, app.main, 1051, 1052)
+            check_accessible_value("%s pause between words" % tag, app.main, 1054, 1055)
+            for slider, what, steps in ((1051, "comma pause", (10, 200)), (1054, "pause between words", (5, 50))):
+                control = user32.GetDlgItem(app.main, slider)
+                # TBM_GETLINESIZE, TBM_GETPAGESIZE: an arrow key, a Page key
+                moves = (user32.SendMessageW(control, 0x0418, 0, 0), user32.SendMessageW(control, 0x0416, 0, 0))
+                check("%s the %s moves by %d and %d ms" % ((tag, what) + steps), moves == steps, moves)
+            check("%s pause between words is a number of milliseconds" % tag,
+                  re.fullmatch(r"\d+ ms", get_text(user32.GetDlgItem(app.main, 1055))) is not None,
+                  get_text(user32.GetDlgItem(app.main, 1055)))
 
             # The widest value the acceleration label can show: 100 %, the top rate capped at 8x
             widest = table["VALUE_WPM"].replace("%d", "100", 1).replace("%d", "1400").replace("%%", "%")

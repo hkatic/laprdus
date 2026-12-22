@@ -31,6 +31,8 @@ Inačica 2.0
     - [4.7 Slovkanje](#47-slovkanje)
     - [4.8 Laprdus Konfigurator (Windows)](#48-laprdus-konfigurator-windows)
     - [4.9 Kvaliteta glasa](#49-kvaliteta-glasa)
+    - [4.10 Glasovne oznake](#410-glasovne-oznake)
+    - [4.11 SSML](#411-ssml)
 5. [Rječnici](#5-rječnici)
     - [5.1 Vrste rječnika](#51-vrste-rječnika)
     - [5.2 Lokacije datoteka rječnika](#52-lokacije-datoteka-rječnika)
@@ -94,7 +96,8 @@ Laprdus nudi sljedeće mogućnosti:
 - Klizači u postocima: 50 % je normalna vrijednost, a čitač ekrana izgovara isti postotak koji vidite
 - Prirodna intonacija koja prati interpunkciju
 - Čitanje punih brojeva ili znamenku po znamenku
-- Podešavanje trajanja pauza za različite interpunkcijske znakove
+- Podešavanje trajanja pauza za različite interpunkcijske znakove i između riječi
+- Glasovne oznake u tekstu koje mijenjaju brzinu, visinu ili glas te podrška za SSML
 - Korisničke rječnike za prilagodbu izgovora riječi, fraza, simbola i emodžija
 
 ---
@@ -365,6 +368,8 @@ echo "Tekst" | laprdus
 | `-V, --speech-volume` | Glasnoća (0.0-1.0, zadano: 1.0) |
 | `-B, --volume-boost` | Pojačanje glasnoće: glasniji govor kroz ograničivač vrhova, za bučna mjesta |
 | `-d, --numbers-digits` | Čitaj brojeve znamenka po znamenka |
+| `--voice-tags` | Izvršavaj glasovne oznake u tekstu (vidi [4.10](#410-glasovne-oznake)); bez ove opcije se čitaju |
+| `--plain` | SSML dokument pročitaj onako kako je napisan (vidi [4.11](#411-ssml)) |
 | `-s, --spell` | Slovkaj tekst znak po znak |
 | `-S, --spelling-speed` | Brzina slovkanja, 0-100; niže vrijednosti produljuju pauze (zadano: 50) |
 | `-m, --spelling-mode` | Slovkanje: `sounds` (glasovi slova: b, c, d; zadano) ili `names` (nazivi slova: be, ce, de) |
@@ -373,6 +378,7 @@ echo "Tekst" | laprdus
 | `-x, --exclamationmark-pauses` | Trajanje pauze za uskličnik u ms (zadano: 70) |
 | `-q, --questionmark-pauses` | Trajanje pauze za upitnik u ms (zadano: 60) |
 | `-n, --newline-pauses` | Trajanje pauze za novi red u ms (zadano: 100) |
+| `--word-pauses MS` | Trajanje pauze između riječi u ms (zadano: 0 = nema je) |
 | `-D, --data-dir` | Direktorij s glasovnim podacima |
 | `-o, --output-file` | Spremi govor u WAV datoteku |
 | `-i, --input-file` | Učitaj tekst iz datoteke |
@@ -396,9 +402,10 @@ Kada koristite Laprdus s NVDA čitačem ekrana, postavke glasa možete promijeni
     - Dodatnu brzinu ili Rate Boost (svaki položaj klizača brzine čini tri puta bržim)
     - Pojačanje glasnoće (glasniji govor, vidi [4.3](#43-glasnoća))
     - Veličinu glave, Dah, Hrapavost, Svjetlinu, Niske tonove, Srednje tonove i Visoke tonove (vidi [4.9](#49-kvaliteta-glasa))
-    - Slovkanje slova glasovima, izgovor brojeva znamenku po znamenku, pauze kod rečenice, kod zareza i kod novog reda te brzinu slovkanja (vidi [4.4](#44-pauze), [4.5](#45-način-čitanja-brojeva) i [4.7](#47-slovkanje))
+    - Slovkanje slova glasovima, izgovor brojeva znamenku po znamenku, pauze kod rečenice, kod zareza, kod novog reda i između riječi te brzinu slovkanja (vidi [4.4](#44-pauze), [4.5](#45-način-čitanja-brojeva) i [4.7](#47-slovkanje))
+    - Glasovne oznake s obrnutim apostrofom (vidi [4.10](#410-glasovne-oznake))
 
-**Postavke koje se jednom preuzimaju iz Laprdus Konfiguratora.** Pojačanje glasnoće, slovkanje slova glasovima, izgovor brojeva znamenku po znamenku, tri pauze i brzina slovkanja NVDA-ove su vlastite postavke, koje NVDA pamti kao i ostale postavke glasa (i u konfiguracijskim profilima). Ima ih i Laprdus Konfigurator, a do ove inačice dodatak je koristio njegove vrijednosti. Da se ništa što ste ondje podesili ne izgubi, dodatak svaku od tih postavki jednom preuzima iz Konfiguratora (`settings.json`): prvi put kad NVDA za nju nema spremljenu vrijednost, na primjer nakon instalacije ove inačice. Nakon toga mijenjajte ih u NVDA-ovim postavkama glasa: vrijednosti tih postavki iz Konfiguratora vrijede samo za programe koji koriste SAPI5. Ako NVDA-ovu konfiguraciju vratite na tvorničke postavke, dodatak ih iz Konfiguratora preuzima još jednom. Kvaliteta glasa te niski, srednji i visoki tonovi oduvijek su NVDA-ove vlastite postavke i ne preuzimaju se iz Konfiguratora. Čitanje emodžija, prekidači za prisilno korištenje Laprdusove brzine, visine i glasnoće te korisnički rječnici i dalje se podešavaju u Konfiguratoru, jednako za NVDA i za SAPI5.
+**Postavke koje se jednom preuzimaju iz Laprdus Konfiguratora.** Pojačanje glasnoće, slovkanje slova glasovima, izgovor brojeva znamenku po znamenku, tri pauze i brzina slovkanja NVDA-ove su vlastite postavke, koje NVDA pamti kao i ostale postavke glasa (i u konfiguracijskim profilima). Ima ih i Laprdus Konfigurator, a do ove inačice dodatak je koristio njegove vrijednosti. Da se ništa što ste ondje podesili ne izgubi, dodatak svaku od tih postavki jednom preuzima iz Konfiguratora (`settings.json`): prvi put kad NVDA za nju nema spremljenu vrijednost, na primjer nakon instalacije ove inačice. Nakon toga mijenjajte ih u NVDA-ovim postavkama glasa: vrijednosti tih postavki iz Konfiguratora vrijede samo za programe koji koriste SAPI5. Ako NVDA-ovu konfiguraciju vratite na tvorničke postavke, dodatak ih iz Konfiguratora preuzima još jednom. Kvaliteta glasa te niski, srednji i visoki tonovi oduvijek su NVDA-ove vlastite postavke i ne preuzimaju se iz Konfiguratora. Čitanje emodžija, prekidači za prisilno korištenje Laprdusove brzine, visine i glasnoće te korisnički rječnici i dalje se podešavaju u Konfiguratoru, jednako za NVDA i za SAPI5. Pauza između riječi i glasovne oznake ne preuzimaju se: u NVDA-u je pauza između riječi 0, a oznake su isključene, dok ih ondje ne promijenite.
 
 **Jezik je odvojen od glasa.** Jezik birate u zasebnom padajućem izborniku „Jezik”, koji dolazi prije glasa, kao kod drugih sintetizatora, a popis „Glas” pokazuje glasove tog jezika, pod imenima koja u njemu imaju. Zvonko, Stojan i Mirsad govore svih pet jezika i u svakom imaju svoje ime: Stojan je na hrvatskom Krešimir, a Zvonko na slovenskom Boštjan i na španjolskom Mateo. Pjevajući glasovi govore hrvatski, srpski, bosanski i slovenski pod istim imenima, a Josip, Detence, Baba i Đedo hrvatski, srpski i bosanski. Kad odaberete drugi jezik, popis glasova odmah se mijenja; ako vaš glas ne govori novi jezik (Josip i slovenski ili španjolski), glas postaje Zvonko. Jezik određuje pravila izgovora, rječnik naglasaka, nazive slova pri slovkanju i riječi za brojeve (*tisuća*, *milijun* na hrvatskom; *hiljada*, *milion* na srpskom i bosanskom; *tisoč*, *milijon* na slovenskom): Josip tako može govoriti srpski, a Stojan hrvatski ili slovenski. Nova instalacija počinje na jeziku NVDA-a ako je to hrvatski, srpski, bosanski, slovenski ili španjolski, inače na hrvatskom; jezik koji sami odaberete NVDA pamti kao i ostale postavke. Jezik se nalazi i u prstenu postavki sintetizatora (Control + NVDA tipka + strelice). NVDA rječnike glasa imenuje po imenu glasa, pa Stojanov rječnik glasa na srpskom nije Krešimirov na hrvatskom.
 
@@ -419,6 +426,7 @@ Laprdus Android aplikacija uključuje zaslon s postavkama gdje možete:
 7. Podesiti način čitanja brojeva
 8. Podesiti trajanje pauza i brzinu slovkanja
 9. Odabrati slovkanje nazivima slova ili glasovima
+10. Uključiti ili isključiti glasovne oznake (vidi [4.10](#410-glasovne-oznake))
 
 Za pristup postavkama:
 
@@ -473,8 +481,11 @@ Laprdus automatski ubacuje pauze nakon interpunkcijskih znakova kako bi govor zv
 - **Upitnik** - Pauza nakon upitnika (zadano: 100 ms u korisničkim postavkama, 60 ms u naredbenom programu)
 - **Zarez** - Kratka pauza unutar rečenice (zadano: 100 ms)
 - **Novi red** - Pauza za prijelom retka (zadano: 100 ms)
+- **Između riječi** - Pauza između svake dvije riječi (zadano: 0 ms, nema je)
 
-Vrijednosti se izražavaju u milisekundama (ms). Raspon je od 0 do 2000 ms. U NVDA-u su pauza kod rečenice (točka, uskličnik, upitnik), pauza kod zareza i pauza kod novog reda klizači u NVDA-ovim postavkama glasa, u koracima od 10 ms (vidi [3.3](#33-nvda-postavke)).
+Vrijednosti se izražavaju u milisekundama (ms). Raspon je od 0 do 2000 ms. U NVDA-u su pauza kod rečenice (točka, uskličnik, upitnik), pauza kod zareza, pauza kod novog reda i pauza između riječi klizači u NVDA-ovim postavkama glasa, u koracima od 10 ms, a pauza između riječi od 5 ms (vidi [3.3](#33-nvda-postavke)).
+
+**Pauza između riječi** služi polaganom i razgovijetnom čitanju, na primjer kad po diktatu nešto zapisujete. Jednako je duga pri svakoj brzini govora. Nema je iza prijedloga bez samoglasnika (s, k, u slovenskom i v, z, h), koji se izgovaraju zajedno sa sljedećom riječi, ni unutar kratice kao što je USB. Broj koji se čita s više riječi ima je i između njih. Pjevajući glasovi je ne koriste. U aplikacijama za Android i Apple uređaje klizač se do 200 ms pomiče za 5 ms, a dalje za 50 ms; u NVDA-u i Konfiguratoru za 5 ms, a tipkama Page Up i Page Down za 50 ms.
 
 **Napomena:** Korisnički konfigurator (Windows/Android) koristi jedinstveno podešavanje od 100 ms za sve znakove kraja rečenice (točka, uskličnik, upitnik), dok naredbeni program omogućuje zasebno podešavanje svakog znaka.
 
@@ -544,13 +555,14 @@ Konfigurator omogućuje podešavanje:
 - Intonacije i ubrzanja, za sve glasove: intonacija od 0% (monotono) preko 50% (zadano, prirodni pokreti) do 100% (dvostruko veći pokreti), u SAPI5 programima (u NVDA-u je određuje NVDA-ov klizač Infleksija); ubrzanje množi brzinu govora u SAPI5 programima (od 0,5x na 0 % do 3,0x na 100 %, zadano 50 %, bez ubrzanja), a u NVDA-u se ne koristi jer veće brzine daje NVDA-ovo pojačanje brzine. Klizači brzine i visine idu od 0,25x na 0 % do 4,0x na 100 %, a normalna brzina i visina, 1,0x, na 50 % (vidi [4.1](#41-brzina-govora)).
 - Kvalitete glasa: veličine glave, daha, hrapavosti i svjetline te niskih, srednjih i visokih tonova, gumbom „Kvaliteta glasa...” ispod pojačanja glasnoće (vidi [4.9](#49-kvaliteta-glasa))
 - Načina čitanja brojeva
-- Trajanja pauza i brzine slovkanja
+- Trajanja pauza, i one između riječi, te brzine slovkanja
 - Slovkanja slova glasovima umjesto nazivima
+- Glasovnih oznaka s obrnutim apostrofom (vidi [4.10](#410-glasovne-oznake))
 - Prilagodbu korisničkih rječnika
 
-Svi klizači Konfiguratora osim pauza pokazuju postotak, a čitač ekrana izgovara isti taj postotak (vidi [4.1](#41-brzina-govora)); pauze pokazuju milisekunde. Strelice pomiču klizač za 1 % (pauze za 10 ms), a tipke Page Up i Page Down za 10 % (pauze za 200 ms).
+Svi klizači Konfiguratora osim pauza pokazuju postotak, a čitač ekrana izgovara isti taj postotak (vidi [4.1](#41-brzina-govora)); pauze pokazuju milisekunde. Strelice pomiču klizač za 1 % (pauze za 10 ms, onu između riječi za 5 ms), a tipke Page Up i Page Down za 10 % (pauze za 200 ms, onu između riječi za 50 ms).
 
-Postavke se spremaju u korisničkoj mapi `%APPDATA%\Laprdus`. Programi koji koriste SAPI5 koriste ih sve. NVDA dodatak iz njih uzima brzinu, visinu i glasnoću s prekidačima za njihovo prisilno korištenje, čitanje emodžija i korisničke rječnike; kvaliteta glasa, niski, srednji i visoki tonovi, pojačanje glasnoće, čitanje brojeva, pauze, brzina slovkanja i slovkanje glasovima NVDA-ove su vlastite postavke glasa (vidi [3.3](#33-nvda-postavke)).
+Postavke se spremaju u korisničkoj mapi `%APPDATA%\Laprdus`. Programi koji koriste SAPI5 koriste ih sve. NVDA dodatak iz njih uzima brzinu, visinu i glasnoću s prekidačima za njihovo prisilno korištenje, čitanje emodžija i korisničke rječnike; kvaliteta glasa, niski, srednji i visoki tonovi, pojačanje glasnoće, čitanje brojeva, pauze, brzina slovkanja, slovkanje glasovima i glasovne oznake NVDA-ove su vlastite postavke glasa (vidi [3.3](#33-nvda-postavke)).
 
 ### 4.9 Kvaliteta glasa
 
@@ -565,6 +577,63 @@ Postavke se spremaju u korisničkoj mapi `%APPDATA%\Laprdus`. Programi koji kori
 - **Visoki tonovi** – visoke frekvencije, iznad 4 kHz: 0 ih stišava za 12 dB, 100 ih pojačava za 12 dB, a 50 ostavlja zvuk točno onakvim kakav jest. Djeluju na sve glasove.
 
 Ono što niski, srednji i visoki tonovi pojačaju ograničivač drži ispod pune glasnoće, pa se ništa ne odrezuje. Zato se na punoj glasnoći pojačani tonovi čuju slabije nego na nižoj glasnoći, najviše srednji, u kojima je najglasniji dio govora: Zvonkovi srednji tonovi na 100 na punoj glasnoći glasniji su za oko 4 dB, a na glasnoći od 25 % za 9 do 12 dB. Josipovi s i š već u snimkama dosežu punu glasnoću, pa ih visoki tonovi pojačavaju manje od ostalih njegovih glasova.
+
+### 4.10 Glasovne oznake
+
+Glasovna oznaka je kratka naredba u samom tekstu: obrnuti apostrof (znak `` ` ``) i odmah iza njega kôd. Njome se dio teksta može izgovoriti drugom brzinom, visinom ili drugim glasom. Oznake su isključene dok ih ne uključite, i tada se čitaju kao svaki drugi tekst.
+
+Uključuje ih postavka „Glasovne oznake s obrnutim apostrofom”: u NVDA-ovim postavkama glasa, u Laprdus Konfiguratoru (skupina Opcije), na Androidu u odjeljku Čitanje, a na Appleovim uređajima u odjeljku Napredno. U naredbenom programu to je opcija `--voice-tags`. Postavka iz Konfiguratora vrijedi za programe koji koriste SAPI5, pa i za NVDA kad govori SAPI5 glasom Laprdusa.
+
+**Prije čitanja tablice isključite oznake.** Ako tablicu slušate Laprdusom dok su uključene, Laprdus će ih izvršiti umjesto da ih pročita.
+
+| Oznaka | Značenje |
+|---|---|
+| `` `vs0 `` – `` `vs100 `` | Brzina: 50 je normalna, 0 najmanja, 100 najveća |
+| `` `vb0 `` – `` `vb100 `` | Visina: 50 je normalna, 0 najniža, 100 najviša |
+| `` `vf0 `` – `` `vf100 `` | Infleksija: 0 je monotono, 50 prirodna melodija |
+| `` `vh0 `` – `` `vh100 `` | Veličina glave (vidi [4.9](#49-kvaliteta-glasa)); 50 je glas kakav jest |
+| `` `vr0 `` – `` `vr100 `` | Hrapavost (vidi [4.9](#49-kvaliteta-glasa)); 50 je glas kakav jest |
+| `` `vy0 `` – `` `vy100 `` | Dah (vidi [4.9](#49-kvaliteta-glasa)); 50 je glas kakav jest |
+| `` `vv0 `` – `` `vv100 `` | Glasnoća kao dio one koju ste podesili: 100 je vaša glasnoća, 50 njezina polovica |
+| `` `v0 `` – `` `v8 `` | Glas: 1 Zvonko, 2 Stojan, 3 Detence, 4 Mirsad, 5 Josip, 7 Baba, 8 Đedo; 0 i 6 su glas koji ste odabrali. Oznaka glasa poništava i brzinu, visinu, infleksiju, glasnoću i kvalitetu glasa koje su postavile oznake prije nje |
+| `` `p500 `` | Pauza u milisekundama (ovdje 500), najviše 10000 |
+| `` `ts0 ``, `` `ts1 ``, `` `ts2 `` | Slovkanje: 0 ga isključuje, 1 slovka slova i znamenke, 2 slovka svaki znak |
+| `` `lhr ``, `` `lsr ``, `` `lbs ``, `` `lsl `` | Jezik: hrvatski, srpski, bosanski, slovenski |
+| `` `00 ``, `` `0 ``, `` `1 ``, `` `2 ``, `` `3 ``, `` `4 `` | Naglašenost sljedeće riječi: 00 oslabljena, 0 bez isticanja, 1 obična, od 2 do 4 sve jača |
+
+Primjer:
+
+```
+`vs70 Ovo je brže. `vs50 `vb70 Ovo je više. `v5 Ovo govori Josip. `p500 Ovo dolazi nakon pola sekunde.
+```
+
+- Oznaka se piše malim slovima. Stoji na početku teksta, iza razmaka, iza otvorene zagrade ili navodnika ili odmah iza druge oznake, a iza nje dolazi razmak ili interpunkcija. Obrnuti apostrof koji ne počinje takvu oznaku, primjerice u programskom kodu, ostaje dio teksta.
+- Broj veći od 100 kod klizača vrijedi kao 100.
+- Oznaka vrijedi do kraja teksta koji je Laprdus dobio odjednom, a sljedeći počinje vašim postavkama. Zato nijedna web-stranica ne može trajno promijeniti vaš glas. Kad NVDA čita cijeli dokument, šalje ga redak po redak, pa oznaka vrijedi samo do kraja retka.
+- Pri slovkanju se oznake čitaju znak po znak.
+
+### 4.11 SSML
+
+SSML je norma organizacije W3C kojom programi u tekstu označavaju kako ga treba izgovoriti. Laprdus ga podržava uvijek, bez ikakve postavke. Kao SSML tumači samo tekst koji je u cijelosti takav dokument, od `<speak>` do `</speak>`. Tekst koji SSML samo spominje, primjerice članak ili izvorni kôd, čita se kao svaki drugi. NVDA dodatak SSML nikad ne traži u tekstu koji čitate, jer mu NVDA promjene glasa šalje na drugi način.
+
+| Element | Što radi |
+|---|---|
+| `<prosody>` | Brzina (`rate`), visina (`pitch`), raspon melodije (`range`) i glasnoća (`volume`) |
+| `<break>` | Pauza, zadana trajanjem (`time`) ili jačinom (`strength`), najviše 10 sekundi |
+| `<p>`, `<s>` | Odlomak i rečenica: kratka pauza između njih |
+| `<voice>` | Glas, prema imenu (`name`), jeziku, spolu ili dobi |
+| `<lang>` | Jezik: svaki koji Laprdus govori (hrvatski, srpski, bosanski, slovenski i španjolski); uz svaki drugi ostaje dotadašnji |
+| `<say-as>` | Slovkanje (`characters`), znamenka po znamenka (`digits`) ili datum (`date`) |
+| `<emphasis>` | Naglašenost riječi |
+| `<sub>` | Umjesto teksta izgovara se zamjena (`alias`) |
+
+Primjer:
+
+```
+<speak>Ovo je <emphasis>važno</emphasis>. <break time="500ms"/> <prosody rate="slow">Ovo je sporije.</prosody></speak>
+```
+
+Od ostalih se elemenata izgovara njihov tekst. Brzina, visina, glasnoća i jezik iz SSML-a ne vrijede dok je uključeno prisilno korištenje Laprdusovih vrijednosti. Naredbenom programu možete opcijom `--plain` reći da SSML dokument pročita onako kako je napisan.
 
 ---
 

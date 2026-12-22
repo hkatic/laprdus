@@ -43,6 +43,8 @@ The language is a separate setting, with word stress and natural sentence melody
 - The reading settings are NVDA's own voice settings, taken once from the Laprdus Configurator: letters spelled by their sounds (b, c, d; on by default), numbers digit by digit, the pauses after a sentence, after a comma and at a new line, and the spelling speed; capital letters are spelled at NVDA's capital pitch change, as with NVDA's other synthesizers
 - Your pronunciation, spelling, emoji and accent dictionaries can have a file for one language (user_sl.json, accents_hr.json), and your entries come before the bundled ones
 - The add-on, its user guide and the Laprdus Configurator are available in English, Croatian, Serbian and Slovenian: all follow NVDA's language
+- Pause between words: a silence of up to 2 seconds between the words, for slow and clear reading (0 until you set it)
+- Backquote voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause (off until you turn them on; the user guide lists them)
 - Fixed: user spelling and emoji dictionary entries had no effect
 """),
     # Author(s)

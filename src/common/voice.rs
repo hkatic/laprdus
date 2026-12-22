@@ -266,6 +266,100 @@ pub fn find(id: &str) -> Option<&'static Voice> {
     VOICES.iter().copied().find(|voice| voice.id == id)
 }
 
+/// A name in lower case with č, ć, đ, š, ž as c, c, dj, s, z: the way voice
+/// ids are written.
+fn ascii_fold(name: &str) -> String {
+    name.chars()
+        .flat_map(|c| match c {
+            'Č' | 'č' | 'Ć' | 'ć' => vec!['c'],
+            'Đ' | 'đ' => vec!['d', 'j'],
+            'Š' | 'š' => vec!['s'],
+            'Ž' | 'ž' => vec!['z'],
+            _ => vec![c.to_ascii_lowercase()],
+        })
+        .collect()
+}
+
+/// The voice a client names: by id, an id of an earlier version, its name in
+/// any language it speaks, or either without diacritics and in any case
+/// ("Djed", "Solist", "Đedo", "ZVONKO", "Krešimir", "bostjan"). No two
+/// voices share a name.
+pub fn by_name(name: &str) -> Option<&'static Voice> {
+    let wanted = ascii_fold(name);
+    find(name).or_else(|| find(&wanted)).or_else(|| {
+        VOICES.iter().copied().find(|voice| {
+            voice.id.eq_ignore_ascii_case(name)
+                || voice
+                    .languages()
+                    .filter_map(|language| voice.name_in(language))
+                    .any(|known| known.to_lowercase() == name.to_lowercase() || ascii_fold(known) == wanted)
+        })
+    })
+}
+
+/// The voice of the first name in a list (`<voice name="...">` of SSML, names
+/// apart by white space or commas) that is one of ours, and the language where
+/// the name says it: as Windows lists the voices ("Laprdus Krešimir -
+/// Croatian"), as Android does ("stojan-hr") or as Apple does
+/// ("com.hrvojekatic.laprdus.stojan.hr").
+pub fn by_names(names: &str) -> Option<(&'static Voice, Option<Language>)> {
+    let one = |name: &str| {
+        let name = name.trim();
+        if name.is_empty() {
+            return None;
+        }
+        if let Some(voice) = by_name(name) {
+            return Some((voice, None));
+        }
+        let bare =
+            name.strip_prefix("com.hrvojekatic.laprdus.").or_else(|| name.strip_prefix("Laprdus ")).unwrap_or(name);
+        if let Some(voice) = by_name(bare) {
+            return Some((voice, None));
+        }
+        [" - ", "-", "."].iter().find_map(|between| {
+            let (voice, language) = bare.rsplit_once(between)?;
+            Some((by_name(voice.trim())?, Some(Language::parse(language.trim())?)))
+        })
+    };
+    one(names).or_else(|| names.split(',').find_map(one)).or_else(|| names.split_whitespace().find_map(one))
+}
+
+/// The speaking voice with the gender and age asked for (`<voice
+/// gender="female" age="6">`) in a language, where the voice in use is not
+/// like that. `None` where nothing is asked for, the voice in use has it, or
+/// none does.
+pub fn described(
+    language: Language,
+    now: &'static Voice,
+    gender: Option<&str>,
+    age: Option<&str>,
+) -> Option<&'static Voice> {
+    let gender = match gender.unwrap_or_default().trim().to_ascii_lowercase().as_str() {
+        "male" => Some(Gender::Male),
+        "female" => Some(Gender::Female),
+        _ => None,
+    };
+    let age = match age.unwrap_or_default().trim().parse::<u32>() {
+        Ok(0..=14) => Some(Age::Child),
+        Ok(15..=59) => Some(Age::Adult),
+        Ok(_) => Some(Age::Senior),
+        Err(_) => None,
+    };
+    let fits = |voice: &Voice, gender: Option<Gender>, age: Option<Age>| {
+        gender.is_none_or(|gender| voice.gender == gender) && age.is_none_or(|age| voice.age == age)
+    };
+    let first = |gender, age| {
+        if fits(now, gender, age) {
+            return Some(now);
+        }
+        // A singing preset sings: it is never what a text asks for so
+        voices_for(language)
+            .find(|voice| voice.speaker().is_none_or(|speaker| speaker.singing.is_none()) && fits(voice, gender, age))
+    };
+    let wanted = first(gender, age).or_else(|| first(gender, None))?;
+    Some(wanted).filter(|voice| voice.id != now.id)
+}
+
 /// The default voice.
 pub fn default_voice() -> &'static Voice {
     find(DEFAULT_VOICE_ID).unwrap_or(VOICES[0])

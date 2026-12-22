@@ -10,6 +10,7 @@
 use laprdus::config::UserConfig;
 use laprdus::engine::{CancelHandle, Engine, Error};
 use laprdus::language::Language;
+use laprdus::markup::{HostLocks, Markup, TextOptions};
 use laprdus::params::{
     ACCELERATION_DEFAULT, INFLECTION_LEVEL_DEFAULT, NumberMode, SPELLING_SPEED_DEFAULT, SPELLING_SPEED_MAX,
     SPELLING_SPEED_MIN, SpellingMode, VOICE_QUALITY_DEFAULT, VOICE_QUALITY_MAX, VOICE_QUALITY_MIN, VoiceParams,
@@ -40,6 +41,11 @@ pub const LAPRDUS_ERROR_INVALID_FORMAT: LaprdusError = -11;
 
 /// `LaprdusSpellingMode`: 0 letter names, 1 letter sounds.
 pub const LAPRDUS_SPELLING_LETTER_SOUNDS: c_int = 1;
+/// What a text is: the flags of `laprdus_synthesize_streaming_ex`.
+pub const LAPRDUS_TEXT_AUTO: u32 = 0;
+pub const LAPRDUS_TEXT_PLAIN: u32 = 1;
+pub const LAPRDUS_TEXT_SSML: u32 = 2;
+pub const LAPRDUS_TEXT_CONTINUES: u32 = 4;
 /// `LaprdusNumberMode`: 0 whole numbers, 1 digit by digit.
 pub const LAPRDUS_NUMBER_MODE_DIGIT: c_int = 1;
 
@@ -466,6 +472,27 @@ api! {
         get!(handle, 0, |p| c_int::from(p.volume_boost))
     }
 
+    fn laprdus_set_voice_tags(handle: LaprdusHandle, enabled: c_int) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
+        set!(handle, |p| p.voice_tags = enabled != 0)
+    }
+
+    fn laprdus_get_voice_tags(handle: LaprdusHandle) -> c_int = 0 => {
+        get!(handle, 0, |p| c_int::from(p.voice_tags))
+    }
+
+    fn laprdus_set_host_locks(handle: LaprdusHandle, rate: c_int, pitch: c_int, volume: c_int, language: c_int) -> LaprdusError
+    = LAPRDUS_ERROR_INVALID_PARAMETER => {
+        with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| {
+            h.engine.set_host_locks(HostLocks {
+                rate: rate != 0,
+                pitch: pitch != 0,
+                volume: volume != 0,
+                language: language != 0,
+            });
+            LAPRDUS_OK
+        })
+    }
+
     fn laprdus_set_inflection_level(handle: LaprdusHandle, level: f32) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
         set!(handle, |p| p.inflection_level = level)
     }
@@ -591,14 +618,32 @@ api! {
 
     fn laprdus_synthesize_streaming(handle: LaprdusHandle, text: *const c_char, chunk_ms: u32, callback: LaprdusAudioCallback, user_data: *mut c_void) -> i32
     = LAPRDUS_ERROR_SYNTHESIS_FAILED => {
+        laprdus_synthesize_streaming_ex(handle, text, LAPRDUS_TEXT_AUTO, chunk_ms, callback, user_data)
+    }
+
+    fn laprdus_synthesize_streaming_ex(
+        handle: LaprdusHandle,
+        text: *const c_char,
+        flags: u32,
+        chunk_ms: u32,
+        callback: LaprdusAudioCallback,
+        user_data: *mut c_void,
+    ) -> i32 = LAPRDUS_ERROR_SYNTHESIS_FAILED => {
         with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| {
             if !h.engine.is_initialized() {
                 return h.fail(LAPRDUS_ERROR_NOT_INITIALIZED, "Engine not initialized");
             }
             let Some(text) = string(text) else { return h.fail(LAPRDUS_ERROR_INVALID_PARAMETER, "Text is NULL") };
+            let markup = match flags & (LAPRDUS_TEXT_PLAIN | LAPRDUS_TEXT_SSML) {
+                LAPRDUS_TEXT_AUTO => Markup::Auto,
+                LAPRDUS_TEXT_PLAIN => Markup::Plain,
+                LAPRDUS_TEXT_SSML => Markup::Ssml,
+                _ => return h.fail(LAPRDUS_ERROR_INVALID_PARAMETER, "A text is plain or SSML, not both"),
+            };
+            let options = TextOptions { continues: flags & LAPRDUS_TEXT_CONTINUES != 0, ..TextOptions::new(markup) };
             let Some(callback) = callback else { return h.fail(LAPRDUS_ERROR_INVALID_PARAMETER, "Callback is NULL") };
             let mut total = 0usize;
-            let done = h.engine.synthesize_streaming(&text, chunk_ms, |chunk| {
+            let done = h.engine.synthesize_streaming_with(&text, options, chunk_ms, |chunk| {
                 total += chunk.len();
                 if callback(chunk.as_ptr(), chunk.len(), user_data) == 0 { ControlFlow::Continue(()) } else { ControlFlow::Break(()) }
             });
@@ -1042,6 +1087,17 @@ api! {
 
     fn laprdus_get_newline_pause(handle: LaprdusHandle) -> u32 = 100 => {
         get!(handle, 100, |p| p.pause_settings.newline_pause_ms)
+    }
+
+    fn laprdus_set_word_pause(handle: LaprdusHandle, pause_ms: u32) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
+        with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| {
+            h.engine.update_pauses(|pauses| pauses.word_pause_ms = pause_ms);
+            LAPRDUS_OK
+        })
+    }
+
+    fn laprdus_get_word_pause(handle: LaprdusHandle) -> u32 = 0 => {
+        get!(handle, 0, |p| p.pause_settings.word_pause_ms)
     }
 
     fn laprdus_set_spelling_pause(handle: LaprdusHandle, pause_ms: u32) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {

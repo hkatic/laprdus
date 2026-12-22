@@ -136,8 +136,8 @@ impl Realization for Spanish {
             .enumerate()
             .map(|(i, phone)| {
                 let def = phone.ph.def();
-                let previous = i.checked_sub(1).map(|i| &phones[i]);
-                let next = phones.get(i + 1);
+                let previous = utt.before(i);
+                let next = utt.after(i);
                 let last = i32::from(phone.syllable) == last_syllable;
                 let mut ms = if phone.nucleus { vowel_ms(phone.ph, phone.stressed) } else { def.dur };
                 if phone.nucleus {
@@ -179,8 +179,8 @@ impl Realization for Spanish {
             if phones[i].ph != Ph::EsTrill || excess <= 0.0 {
                 continue;
             }
-            for beside in [i.checked_sub(1), Some(i + 1)].into_iter().flatten() {
-                if phones.get(beside).is_some_and(|phone| phone.nucleus) {
+            for (beside, phone) in [(i.wrapping_sub(1), utt.before(i)), (i + 1, utt.after(i))] {
+                if phone.is_some_and(|phone| phone.nucleus) {
                     durations[beside] = (durations[beside] - 0.5 * excess).max(0.8 * durations[beside]);
                 }
             }
@@ -193,8 +193,8 @@ impl Realization for Spanish {
         let phone = &utt.phones[i];
         let ph = phone.ph;
         let def = ph.def();
-        let previous = i.checked_sub(1).map(|i| &utt.phones[i]);
-        let next = utt.phones.get(i + 1);
+        let previous = utt.before(i);
+        let next = utt.after(i);
         let before_pause = next.is_none();
         let plain = |ms: f32| Sound::new(ph, Part::Plain, ms);
         match def.cls {
@@ -395,22 +395,24 @@ impl Realization for Spanish {
     /// that the context of a coda is the vowel before it is our reading
     /// (provisional).
     fn context(&self, utt: &Utterance, i: usize) -> Option<usize> {
-        let phones = &utt.phones;
-        let velar = |k: usize| phones.get(k).is_some_and(|p| matches!(p.ph, Ph::EsK | Ph::EsG | Ph::EsGh | Ph::EsX));
-        let nasal = phones.get(i).is_some_and(|p| p.ph == Ph::EsNg);
-        if nasal && velar(i + 1) {
+        let next = utt.after(i);
+        let velar =
+            |phone: Option<&Phone>| phone.is_some_and(|p| matches!(p.ph, Ph::EsK | Ph::EsG | Ph::EsGh | Ph::EsX));
+        let this = utt.phones.get(i);
+        let nasal = this.is_some_and(|p| p.ph == Ph::EsNg);
+        if nasal && velar(next) {
             return self.context(utt, i + 1);
         }
-        if !velar(i) && !nasal {
+        if !velar(this) && !nasal {
             return None;
         }
-        let vocalic = |k: usize| phones.get(k).is_some_and(|p| p.ph.is_spanish_vowel());
-        let liquid = |k: usize| phones.get(k).is_some_and(|p| matches!(p.ph, Ph::EsTap | Ph::EsTrill | Ph::EsL));
-        if vocalic(i + 1) {
+        let vocalic = |phone: Option<&Phone>| phone.is_some_and(|p| p.ph.is_spanish_vowel());
+        let liquid = next.is_some_and(|p| matches!(p.ph, Ph::EsTap | Ph::EsTrill | Ph::EsL));
+        if vocalic(next) {
             Some(i + 1)
-        } else if liquid(i + 1) && vocalic(i + 2) {
+        } else if liquid && vocalic(utt.after(i + 1)) {
             Some(i + 2)
-        } else if i > 0 && vocalic(i - 1) {
+        } else if vocalic(utt.before(i)) {
             Some(i - 1)
         } else {
             None

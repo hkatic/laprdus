@@ -15,6 +15,29 @@ class SettingFormatTest {
         assertEquals(19, SettingFormat.steps(0f..100f, SettingFormat.PERCENT_STEP))
         assertEquals(19, SettingFormat.steps(0f..1f, SettingFormat.FRACTION_STEP))
         assertEquals(39, SettingFormat.steps(0f..2000f, SettingFormat.PAUSE_STEP))
+        assertEquals(
+            75, SettingFormat.steps(SettingFormat.WORD_PAUSE_POSITIONS, SettingFormat.WORD_PAUSE_POSITION_STEP)
+        )
+    }
+
+    @Test
+    fun thePauseBetweenWords_isFineBelow200Milliseconds() {
+        // 5 ms a step up to 200 ms, 50 ms from there to 2000
+        val pauses = (0..76).map { SettingFormat.wordPause(it.toFloat()) }
+        assertEquals((0..200 step 5) + (250..2000 step 50), pauses)
+        pauses.forEachIndexed { position, pause ->
+            assertEquals(position.toFloat(), SettingFormat.wordPausePosition(pause), 1e-4f)
+        }
+        // Every pause comes back as it is, one between two steps too
+        for (pause in 0..2000) {
+            assertEquals(pause, SettingFormat.wordPause(SettingFormat.wordPausePosition(pause)))
+        }
+        // Outside the scale, and nonsense, stay on it
+        assertEquals(2000, SettingFormat.wordPause(90f))
+        assertEquals(0, SettingFormat.wordPause(-3f))
+        assertEquals(0, SettingFormat.wordPause(Float.NaN))
+        assertEquals(76f, SettingFormat.wordPausePosition(9000))
+        assertEquals(0f, SettingFormat.wordPausePosition(-1))
     }
 
     @Test

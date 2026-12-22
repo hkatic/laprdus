@@ -362,6 +362,13 @@ struct SettingsView: View {
                 subtitle: String(localized: "Convert emojis to their text descriptions"),
                 isOn: $settings.emojiEnabled
             )
+            // No example of a tag here: a screen reader that speaks with
+            // Laprdus would follow it instead of reading it.
+            ToggleRow(
+                title: String(localized: "Backquote voice tags"),
+                subtitle: String(localized: "A backquote and a short code in the text change the rate, the pitch or the voice"),
+                isOn: $settings.voiceTags
+            )
             ToggleRow(
                 title: String(localized: "Digit-by-digit numbers"),
                 subtitle: String(localized: "Read numbers as individual digits (123 → one two three)"),
@@ -423,6 +430,22 @@ struct SettingsView: View {
                 defaultValue: Float(SettingsSnapshot.defaultPause),
                 restoreLabel: String(localized: "Restore default pause at new lines"),
                 restore: { settings.newlinePause = SettingsSnapshot.defaultPause }
+            )
+            SliderRow(
+                title: String(localized: "Pause between words"),
+                value: Binding(
+                    get: { VoiceCatalog.wordPausePosition(milliseconds: settings.wordPause) },
+                    set: { settings.wordPause = VoiceCatalog.wordPause(position: $0) }
+                ),
+                // Its own scale: 5 ms a step for the short pauses, 50 ms for
+                // the long.
+                range: VoiceCatalog.wordPausePositions,
+                step: 1,
+                format: { formatMilliseconds(Float(VoiceCatalog.wordPause(position: $0))) },
+                subtitle: String(localized: "Duration of silence between words, for slow and clear reading"),
+                defaultValue: VoiceCatalog.wordPausePosition(milliseconds: SettingsSnapshot.defaultWordPause),
+                restoreLabel: String(localized: "Restore default pause between words"),
+                restore: { settings.wordPause = SettingsSnapshot.defaultWordPause }
             )
             SliderRow(
                 title: String(localized: "Spelling speed"),

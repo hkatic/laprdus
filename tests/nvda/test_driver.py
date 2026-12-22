@@ -296,8 +296,9 @@ def test_voice_quality():
           after_volume == ["volumeBoost", "headSize", "breathiness", "roughness", "brightness", "bass", "mid",
                            "treble"])
     check("then the reading settings",
-          ids[ids.index("treble") + 1:] == ["letterSounds", "numbersAsDigits", "pauseAfterSentence",
-                                            "pauseAfterComma", "pauseAtNewline", "spellingSpeed"])
+          ids[ids.index("treble") + 1:] == ["letterSounds", "numbersAsDigits", "voiceTags", "pauseAfterSentence",
+                                            "pauseAfterComma", "pauseAtNewline", "pauseBetweenWords",
+                                            "spellingSpeed"])
     check("none of the ids of the settings of builds before 1.0",
           not set(ids) & {"sentencePause", "commaPause", "newlinePause", "digitByDigit", "inflectionEnabled"})
     check("they start at 50, whatever settings.json says",
@@ -344,6 +345,82 @@ def test_voice_quality():
     synth._set_voice("djedo")
     check("a voice change keeps the midrange", tone() == (50, 70, 50))
     synth._set_mid(50)
+    synth.terminate()
+
+
+def test_voice_tags():
+    """Voice tags and the pause between words are NVDA's own settings, off and
+    0 at first and never taken from settings.json. What a tag sets holds to
+    the end of the utterance, over its commands, and not in the next one."""
+    write_settings("names", quality={"voice_tags": True})
+    synth = new_synth()
+    e = synth._engine
+    check("the voice tags are off, whatever settings.json says",
+          not e.get_voice_tags() and synth._get_voiceTags() is False)
+    plain = spoken(synth, "Dobar dan.")
+    tag = "\u2035"  # what the global plugin makes of the backquote
+    check("a tag is read out while they are off", b"".join(run(synth, [tag + "vs90 Dobar dan."])) != plain
+          and len(b"".join(run(synth, [tag + "vs90 Dobar dan."]))) > len(plain))
+    synth._set_voiceTags(True)
+    check("NVDA's setting reaches the engine", e.get_voice_tags() and synth._get_voiceTags() is True)
+    fast = b"".join(run(synth, [tag + "vs90 Dobar dan."]))
+    check("a tag sets the rate", 0 < len(fast) < len(plain))
+    check("the next utterance is the user's again", b"".join(run(synth, ["Dobar dan."])) == plain)
+    out = run(synth, [tag + "vs90 Dobar dan.", IndexCommand(1), "Dobar dan."])
+    check("a tag holds for the texts of its utterance", len(out) == 2 and out[0] == fast and out[1] == fast)
+    raised = run(synth, [tag + "vs90 Dobar dan.", PitchCommand(offset=20), "Dobar dan.", PitchCommand(), "Dobar dan."])
+    check("... over NVDA's own commands", len(raised) == 3 and raised[2] == fast and raised[1] != fast)
+    check("a typed carrier is no tag", len(run(synth, [CharacterModeCommand(True), tag, "v"])) > 0)
+    synth._set_voiceTags(False)
+    check("switched off again", not e.get_voice_tags())
+    synth.terminate()
+
+
+def test_a_document_the_user_reads_is_text():
+    """NVDA gives its instructions as commands: a text that is a whole SSML
+    document is a line of a file the user is reading."""
+    write_settings("names")
+    synth = new_synth()
+    line = "<speak>Dobar <break time='1s'/> dan.</speak>"
+    read = b"".join(run(synth, [line]))
+    heard = spoken(synth, line)
+    check("the tags of the document are read out", len(read) > len(heard))
+    synth.terminate()
+
+
+def test_pause_between_words():
+    write_settings("names")
+    synth = new_synth()
+    e = synth._engine
+    check("there is no pause between words at first",
+          e.get_word_pause() == 0 and synth._get_pauseBetweenWords() == 0)
+    plain = b"".join(run(synth, ["Vidio sam ga u gradu."]))
+    synth._set_pauseBetweenWords(300)
+    check("NVDA's setting reaches the engine", e.get_word_pause() == 300 and synth._get_pauseBetweenWords() == 300)
+    apart = b"".join(run(synth, ["Vidio sam ga u gradu."]))
+    # The sounds on both sides ring into the pause, as they do at a comma
+    check("the words stand apart: four pauses", len(_silences(apart, 240)) == 4 and not _silences(plain, 240))
+    out = run(synth, ["Vidio sam", IndexCommand(1), "ga u gradu."])
+    check("... over a command between two words too", len(_silences(b"".join(out), 240)) == 4)
+    # Finer than the other pauses: a few milliseconds between words are heard
+    step = next(s for s in synth.supportedSettings if getattr(s, "id", None) == "pauseBetweenWords")
+    check("the slider moves by 5 ms, with Page Up and Page Down by 50",
+          (step.minStep, step.normalStep, step.largeStep) == (5, 5, 50))
+    for value, taken in ((5, 5), (15, 15), (7, 5), (8, 10)):
+        synth._set_pauseBetweenWords(value)
+        check("%d ms is %d" % (value, taken), e.get_word_pause() == synth._get_pauseBetweenWords() == taken)
+    lengths = []
+    for value in (0, 5, 10, 15, 20):
+        synth._set_pauseBetweenWords(value)
+        lengths.append(len(b"".join(run(synth, ["Vidio sam ga u gradu."]))))
+    check("every step is heard", lengths == sorted(set(lengths)))
+    synth._set_pauseAfterComma(105)
+    check("the other pauses keep their steps of 10 ms", synth._get_pauseAfterComma() in (100, 110))
+    synth._set_pauseAfterComma(100)
+    synth._set_pauseBetweenWords(9999)
+    check("a longer pause than the longest is the longest", e.get_word_pause() == 2000)
+    synth._set_pauseBetweenWords(0)
+    check("at 0 the speech is what it was", b"".join(run(synth, ["Vidio sam ga u gradu."])) == plain)
     synth.terminate()
 
 
@@ -462,10 +539,10 @@ def test_cancel():
     engine = synth._engine
     real_streaming = engine.synthesize_streaming
 
-    def cancelled_before(text, on_audio):
+    def cancelled_before(text, on_audio, continues=False):
         engine.synthesize_streaming = real_streaming
         synth.cancel()
-        return real_streaming(text, on_audio)
+        return real_streaming(text, on_audio, continues=continues)
 
     engine.synthesize_streaming = cancelled_before
     del indexes[:]
@@ -1074,6 +1151,9 @@ if __name__ == "__main__":
     test_rate_and_volume()
     test_volume_boost()
     test_voice_quality()
+    test_voice_tags()
+    test_a_document_the_user_reads_is_text()
+    test_pause_between_words()
     test_delayed_description()
     test_items_and_phone_numbers()
     test_carried_periods_and_the_settings_file()

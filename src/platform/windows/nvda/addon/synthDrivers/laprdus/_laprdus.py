@@ -125,6 +125,10 @@ LaprdusAudioCallback = ctypes.WINFUNCTYPE(
 
 LAPRDUS_ERROR_CANCELLED = -7
 
+# What a text is, for laprdus_synthesize_streaming_ex
+LAPRDUS_TEXT_PLAIN = 1      # plain text, also when it looks like SSML
+LAPRDUS_TEXT_CONTINUES = 4  # goes on the utterance of the text before
+
 
 def _load_library():
     """Load the LaprdusTTS DLL."""
@@ -259,6 +263,25 @@ def _configure_functions(lib):
         ctypes.c_void_p,
     ]
     lib.laprdus_synthesize_streaming.restype = ctypes.c_int32
+
+    # Voice tags, SSML and the pause between words (2026-12-22). A library
+    # without them (none the add-on ships) reads every text as plain text.
+    if hasattr(lib, "laprdus_synthesize_streaming_ex"):
+        lib.laprdus_synthesize_streaming_ex.argtypes = [
+            LaprdusHandle,
+            ctypes.c_char_p,
+            ctypes.c_uint32,
+            ctypes.c_uint32,
+            LaprdusAudioCallback,
+            ctypes.c_void_p,
+        ]
+        lib.laprdus_synthesize_streaming_ex.restype = ctypes.c_int32
+    for name, value in (("voice_tags", ctypes.c_int), ("word_pause", ctypes.c_uint32)):
+        if hasattr(lib, "laprdus_set_" + name):
+            getattr(lib, "laprdus_set_" + name).argtypes = [LaprdusHandle, value]
+            getattr(lib, "laprdus_set_" + name).restype = LaprdusError
+            getattr(lib, "laprdus_get_" + name).argtypes = [LaprdusHandle]
+            getattr(lib, "laprdus_get_" + name).restype = value
 
     # Utility functions
     lib.laprdus_get_error_message.argtypes = [LaprdusHandle]
@@ -947,17 +970,23 @@ class LaprdusEngine(object):
             # Free the C-allocated buffer
             self._lib.laprdus_free_buffer(samples_ptr)
 
-    def synthesize_streaming(self, text, on_audio):
+    def synthesize_streaming(self, text, on_audio, continues=False):
         """
         Synthesize text and hand the audio over clause by clause, as soon as
         each clause is rendered: the first sound of a long text does not wait
         for the rest, and a stop does not wait for it either.
+
+        The text is plain text whatever it looks like: NVDA gives its
+        instructions as commands, and a text that is an SSML document is one
+        the user is reading, as in an editor.
 
         Args:
             text: Text to synthesize (str or bytes)
             on_audio: called with the samples of each clause as bytes
                 (16-bit mono at the default sample rate); a true result
                 stops the synthesis
+            continues: whether the text goes on the utterance of the text
+                before it, so that its voice tags still hold
 
         Returns:
             True when the whole text was handed over, False when on_audio or
@@ -978,7 +1007,12 @@ class LaprdusEngine(object):
         # Kept in a local for the length of the call: the library must not
         # call a collected callback
         c_callback = LaprdusAudioCallback(callback)
-        result = self._lib.laprdus_synthesize_streaming(self._handle, text_bytes, 0, c_callback, None)
+        if hasattr(self._lib, "laprdus_synthesize_streaming_ex"):
+            flags = LAPRDUS_TEXT_PLAIN | (LAPRDUS_TEXT_CONTINUES if continues else 0)
+            result = self._lib.laprdus_synthesize_streaming_ex(
+                self._handle, text_bytes, flags, 0, c_callback, None)
+        else:
+            result = self._lib.laprdus_synthesize_streaming(self._handle, text_bytes, 0, c_callback, None)
         if failure:
             raise failure[0]
         if result == LAPRDUS_ERROR_CANCELLED:
@@ -1453,6 +1487,41 @@ class LaprdusEngine(object):
             ctypes.c_uint32(pause_ms)
         )
         return result == LAPRDUS_OK
+
+    def set_word_pause(self, pause_ms):
+        """Set the pause between words.
+
+        Args:
+            pause_ms: Pause duration in milliseconds (0-2000, 0: none)
+
+        Returns:
+            True on success, False on failure
+        """
+        if not hasattr(self._lib, "laprdus_set_word_pause"):
+            return False
+        return self._lib.laprdus_set_word_pause(self._handle, ctypes.c_uint32(pause_ms)) == LAPRDUS_OK
+
+    def get_word_pause(self):
+        """Get the pause between words in milliseconds."""
+        if not hasattr(self._lib, "laprdus_get_word_pause"):
+            return 0
+        return self._lib.laprdus_get_word_pause(self._handle)
+
+    def set_voice_tags(self, enabled):
+        """Follow the voice tags of a text (`vs75, `vb60), or read them out.
+
+        Returns:
+            True on success, False on failure
+        """
+        if not hasattr(self._lib, "laprdus_set_voice_tags"):
+            return False
+        return self._lib.laprdus_set_voice_tags(self._handle, 1 if enabled else 0) == LAPRDUS_OK
+
+    def get_voice_tags(self):
+        """Whether the voice tags of a text are followed."""
+        if not hasattr(self._lib, "laprdus_get_voice_tags"):
+            return False
+        return bool(self._lib.laprdus_get_voice_tags(self._handle))
 
     def get_newline_pause(self):
         """Get the newline pause duration in milliseconds."""

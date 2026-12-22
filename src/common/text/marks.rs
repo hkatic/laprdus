@@ -29,3 +29,18 @@ pub const LETTER_CODE_MARK: char = '\u{FDD1}';
 /// pause between the two (a listener's report through NVDA in Excel,
 /// November 2026).
 pub const ITEM_BREAK_MARK: char = '\u{FDD2}';
+
+/// A change of the way the text is spoken, before the next word: the rate,
+/// the pitch, the volume, the emphasis ... that SSML or a voice tag gives a
+/// part of a text (`crate::markup`). The engine writes one, as a word of its
+/// own, wherever a part begins, and the n-th mark of a text begins its n-th
+/// style. The sentence stays whole, so every word is read in its context (the
+/// preposition of "s <emphasis>Petrom</emphasis>" is no lone letter); the
+/// synthesizers render the parts one after another. Only a text with markup
+/// has them.
+pub const STYLE_MARK: char = '\u{FDD3}';
+
+/// How many changes of style a text has.
+pub fn style_changes(text: &[char]) -> usize {
+    text.iter().filter(|&&c| c == STYLE_MARK).count()
+}

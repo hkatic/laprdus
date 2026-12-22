@@ -77,9 +77,9 @@ impl LanguageFrontend for Frontend {
 }
 
 impl crate::text::Frontend for Frontend {
-    fn process(&self, text: &[char], punct: Punctuation, _letter_sounds: bool) -> Utterance {
+    fn read(&self, text: &[char], punct: Punctuation, _letter_sounds: bool, word_pauses: bool) -> Utterance {
         let user = self.user.as_deref().map(|user| &user.spanish).filter(|lexicon| !lexicon.is_empty());
-        frontend::process(text, punct, user)
+        frontend::process(text, punct, word_pauses, user)
     }
 
     /// There is no spelling by sounds: the letter's name.
@@ -88,6 +88,6 @@ impl crate::text::Frontend for Frontend {
             [c] => words::letter_name(*c).unwrap_or_default(),
             _ => "",
         };
-        frontend::process(&name.chars().collect::<Vec<_>>(), Punctuation::None, None)
+        frontend::process(&name.chars().collect::<Vec<_>>(), Punctuation::None, false, None)
     }
 }

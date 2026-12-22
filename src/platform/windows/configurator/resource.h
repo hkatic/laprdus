@@ -53,6 +53,10 @@
 #define IDC_NEWLINE_SLIDER      1071
 #define IDC_NEWLINE_VALUE       1072
 
+#define IDC_WORD_LABEL          1053   // the pause between words (2026-12-22)
+#define IDC_WORD_SLIDER         1054
+#define IDC_WORD_VALUE          1055
+
 // Inflection level and acceleration (every voice)
 #define IDC_INFLECTION_LABEL    1075
 #define IDC_INFLECTION_SLIDER   1076
@@ -70,6 +74,7 @@
 #define IDC_EMOJI_CHECK         1081
 #define IDC_DIGITS_CHECK        1082
 #define IDC_SPELLING_SOUNDS_CHECK 1086   // spell letters by their sounds, not names
+#define IDC_VOICE_TAGS_CHECK    1088   // voice tags in the text, written with a backquote
 
 // Buttons
 #define IDC_TEST_BUTTON         1090
@@ -253,5 +258,9 @@
 #define IDS_MID_LABEL               1275
 // Spanish in the lists of languages (2026-12-03)
 #define IDS_ACCENT_LANG_ES          1276
+// The pause between words and the voice tags (2026-12-22; 1277 is
+// the English language's on its branch)
+#define IDS_WORD_LABEL              1278
+#define IDS_VOICE_TAGS              1279
 
 #endif // LAPRDUS_CONFIG_RESOURCE_H

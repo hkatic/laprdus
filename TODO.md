@@ -6,6 +6,31 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Voice tags, SSML and a pause between words (2026-12-22)
+
+The maintainer's request, for 2.0 too since later that day (the one exception to "no new features" on `beta`; the changelogs list it under 2.0): voice tags in the text written with a backquote, as in Eloquence, with a switch in every settings screen, off by default; SSML everywhere, with nothing to switch on; then a new setting, the pause between words. Nothing may change for a text without them.
+
+Decisions (the maintainer's, 2026-12-22):
+- The numbers of the tags are those of the Laprdus sliders, 0-100 with 50 as normal, not Eloquence's.
+- The pause between words stands between every two written words, but not after a preposition without a vowel (s, k; Slovenian v, z, h) and not inside an abbreviation.
+- Only a text that is a whole `<speak>` document is SSML.
+- Tags and `<voice>` may change to any Laprdus voice for a part of a text.
+
+In order:
+
+1. [x] The engine: SSML, and other voices inside a text (the commit of this entry). A sentence stays whole over a change of rate, pitch or emphasis: its words, numbers and dictionary entries are read as without the change
+2. [x] The engine: the voice tags (the commit of this entry; `speech.voice_tags` in `settings.json`)
+3. [x] The C API and the command-line program
+4. [x] SAPI5 and Speech Dispatcher (SAPI reads SSML itself, so its driver honours more of what SAPI hands it: emphasis, a language, digits, dates)
+5. [x] The pause between words: the engine, the C API and the command-line program; SAPI5 and Speech Dispatcher have it from `settings.json`. The words before and after it keep the sounds they have alone (*bez zuba*, not *bezuba*), and the melody of the sentence goes on over it. The formant voices counted the pause as a part of the first syllable of a word that begins with a vowel (*auto*), so its accent came too early; corrected in the commit of this sentence
+6. [x] The NVDA add-on, with both settings: NVDA takes the backquote out of the text, so the add-on's speech filter has to carry the tags past it
+7. [x] Android, with both settings
+8. [x] Apple, with both settings. What VoiceOver sends stays with `SSMLParser.swift`, whose audio is sample for sample what it was; a document with more in it (emphasis, a replacement, digits, dates, another voice) is read by the engine
+9. [x] The Configurator, with both settings. The dialog keeps its height, the rows of the pauses and the options stand closer; its test runs on Windows only
+10. [x] The documents: the user guide and the add-on's four manuals (4.4, 4.10, 4.11), the changelogs, the developer guide and `.claude/rules/markup.md`
+11. [x] The pause between words in steps of 5 ms (the commit of this entry). Android and Apple moved it by 50 ms, NVDA and the Configurator by 10, far too coarse for a silence between words. On Android and Apple the slider goes by 5 ms up to 200 ms and by 50 ms above, so that it stays short for a screen reader; the engine took any millisecond already
+12. [ ] The maintainer's check by ear: emphasis, the melody over a change in the middle of a sentence, the pause between words at several rates, the tags under NVDA; and JAWS, which no test of ours runs
+
 ## The accent queue of 2026-12-22
 
 The maintainer's Croatian queue, 35 lines, to hold in Serbian and Bosnian too (I-79). The Slovenian queue is empty.
