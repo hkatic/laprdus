@@ -476,12 +476,16 @@ def _clampQuality(value):
     return max(0, min(100, value))
 
 
-def _pause(value, default=100):
+# The step of NVDA's slider for the pause between words, ms: a pause of a few
+# milliseconds between the words is heard, so it is finer than the others' 10
+_WORD_PAUSE_STEP = 5
+
+
+def _pause(value, default=100, step=10):
     """A pause as the engine takes it: whole milliseconds, 0-2000, in the
-    steps of NVDA's slider (10 ms); the default for a value that is no
-    number."""
+    steps of NVDA's slider; the default for a value that is no number."""
     try:
-        value = int(round(float(value) / 10.0)) * 10
+        value = int(round(float(value) / step)) * step
     except (TypeError, ValueError, OverflowError):
         value = default
     return max(0, min(2000, value))
@@ -684,7 +688,8 @@ def _createCustomSettings():
             "pauseBetweenWords",
             # Translators: Label for the pause between words, in milliseconds
             _("Pause between words (ms)"),
-            defaultVal=0, minVal=0, maxVal=2000, minStep=10, normalStep=50, largeStep=200,
+            defaultVal=0, minVal=0, maxVal=2000,
+            minStep=_WORD_PAUSE_STEP, normalStep=_WORD_PAUSE_STEP, largeStep=50,
             # Translators: Name of the pause between words
             displayName=_("Pause between words")),
         NumericDriverSetting(
@@ -1957,7 +1962,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         return self._pauseBetweenWords
 
     def _set_pauseBetweenWords(self, value):
-        self._pauseBetweenWords = _pause(value, 0)
+        self._pauseBetweenWords = _pause(value, 0, _WORD_PAUSE_STEP)
         self._onEngine(self._applyReading)
 
     def _get_voiceTags(self):

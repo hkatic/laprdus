@@ -1087,6 +1087,25 @@ struct SliderScaleTests {
             }
         }
     }
+
+    /// 5 ms a step up to 200 ms, 50 ms from there to 2000: the same numbers
+    /// as Android's `SettingFormat.wordPause()`.
+    @Test func thePauseBetweenWordsIsFineBelow200Milliseconds() {
+        let pauses = (0...76).map { VoiceCatalog.wordPause(position: Float($0)) }
+        #expect(pauses == Array(stride(from: 0, through: 200, by: 5)) + Array(stride(from: 250, through: 2000, by: 50)))
+        for (position, pause) in pauses.enumerated() {
+            #expect(abs(VoiceCatalog.wordPausePosition(milliseconds: pause) - Float(position)) < 1e-4)
+        }
+        // Every pause comes back as it is, one between two steps too.
+        #expect((0...2000).allSatisfy {
+            VoiceCatalog.wordPause(position: VoiceCatalog.wordPausePosition(milliseconds: $0)) == $0
+        })
+        #expect(VoiceCatalog.wordPause(position: 90) == 2000)
+        #expect(VoiceCatalog.wordPause(position: -3) == 0)
+        #expect(VoiceCatalog.wordPause(position: .nan) == 0)
+        #expect(VoiceCatalog.wordPausePosition(milliseconds: 9000) == 76)
+        #expect(VoiceCatalog.wordPausePosition(milliseconds: -1) == 0)
+    }
 }
 
 struct SettingsTests {

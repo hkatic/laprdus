@@ -2,7 +2,7 @@
 
 ## Version 2.1.0
 
-- A new setting, the pause between words (0-2000 ms, in NVDA's voice settings): a silence of up to 2 seconds between the words, for slow and clear reading. It is 0 until you set it.
+- A new setting, the pause between words (0-2000 ms, in NVDA's voice settings): a silence of up to 2 seconds between the words, for slow and clear reading. It is 0 until you set it, and the slider moves by 5 ms.
 - Voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause. They are off until you turn on "Backquote voice tags" in NVDA's voice settings; the user guide lists them.
 - NVDA takes a backquote out of the text before a synthesizer sees it, so the add-on carries the voice tags past it. Every other backquote is read by NVDA as before.
 - The text you read is never taken for SSML.

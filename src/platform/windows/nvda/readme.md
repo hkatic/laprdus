@@ -483,9 +483,9 @@ Laprdus automatically inserts pauses after punctuation marks to make speech soun
 - **Newline** - Pause at a line break (default: 100 ms)
 - **Between words** - Pause between every two words (default: 0 ms, none)
 
-Values are in milliseconds (ms). The range is 0 to 2000 ms. In NVDA, the pause after a sentence (period, exclamation mark, question mark), the pause after a comma, the pause at a new line and the pause between words are sliders in NVDA's voice settings, in steps of 10 ms (see [3.3](#33-nvda-settings)).
+Values are in milliseconds (ms). The range is 0 to 2000 ms. In NVDA, the pause after a sentence (period, exclamation mark, question mark), the pause after a comma, the pause at a new line and the pause between words are sliders in NVDA's voice settings, in steps of 10 ms, the pause between words in steps of 5 ms (see [3.3](#33-nvda-settings)).
 
-**The pause between words** is for slow and clear reading, for example when you write down what is dictated. It is the same length at every speech rate. There is none after a preposition without a vowel (s, k, in Slovenian also v, z, h), which is spoken together with the next word, nor inside an abbreviation such as USB. A number read as several words has it between them too. The singing voices don't use it.
+**The pause between words** is for slow and clear reading, for example when you write down what is dictated. It is the same length at every speech rate. There is none after a preposition without a vowel (s, k, in Slovenian also v, z, h), which is spoken together with the next word, nor inside an abbreviation such as USB. A number read as several words has it between them too. The singing voices don't use it. In the Android and Apple apps the slider moves by 5 ms up to 200 ms and by 50 ms above that; in NVDA and the Configurator it moves by 5 ms, and by 50 ms with Page Up and Page Down.
 
 **Note:** The user settings (Windows/Android) use a single value of 100 ms for all sentence-ending characters (period, exclamation mark, question mark), while the command-line program lets you set each character separately.
 
@@ -560,7 +560,7 @@ The Configurator lets you adjust:
 - Backquote voice tags (see [4.10](#410-voice-tags))
 - Customizing the user dictionaries
 
-Every slider of the Configurator except the pauses shows a percentage, and the screen reader says that same percentage (see [4.1](#41-speech-rate)); the pauses show milliseconds. The arrow keys move a slider by 1% (a pause by 10 ms), and Page Up and Page Down by 10% (a pause by 200 ms).
+Every slider of the Configurator except the pauses shows a percentage, and the screen reader says that same percentage (see [4.1](#41-speech-rate)); the pauses show milliseconds. The arrow keys move a slider by 1% (a pause by 10 ms, the one between words by 5 ms), and Page Up and Page Down by 10% (a pause by 200 ms, the one between words by 50 ms).
 
 Settings are saved in the user folder `%APPDATA%\Laprdus`. Programs that use SAPI5 use all of them. The NVDA add-on uses the rate, pitch and volume with the switches that force them, emoji reading and the user dictionaries; the voice quality, bass, midrange and treble, the volume boost, number reading, the pauses, the spelling speed, spelling by sounds and the voice tags are NVDA's own voice settings (see [3.3](#33-nvda-settings)).
 

@@ -491,9 +491,9 @@ Laprdus automatski ubacuje pauze nakon interpunkcijskih znakova kako bi govor zv
 
 Vrijednosti se izražavaju u milisekundama (ms). Raspon je od 0 do 2000 ms.
 
-Pauze iz postavki vrijede na svakoj platformi: na Androidu, na Appleovim uređajima, u naredbenom programu, za SAPI5 glasove i za Speech Dispatcher. U NVDA-u su pauza kod rečenice (točka, uskličnik, upitnik), pauza kod zareza, pauza kod novog reda i pauza između riječi klizači u NVDA-ovim postavkama glasa, u koracima od 10 ms; prve tri dodatak iz Konfiguratora preuzima samo jednom (vidi [3.3](#33-nvda-postavke)). SAPI5 glasovi i Speech Dispatcher do studenoga 2026. su pauze točke, zareza i novog retka iz Konfiguratora zanemarivali i govorili sa zadanima.
+Pauze iz postavki vrijede na svakoj platformi: na Androidu, na Appleovim uređajima, u naredbenom programu, za SAPI5 glasove i za Speech Dispatcher. U NVDA-u su pauza kod rečenice (točka, uskličnik, upitnik), pauza kod zareza, pauza kod novog reda i pauza između riječi klizači u NVDA-ovim postavkama glasa, u koracima od 10 ms, a pauza između riječi od 5 ms; prve tri dodatak iz Konfiguratora preuzima samo jednom (vidi [3.3](#33-nvda-postavke)). SAPI5 glasovi i Speech Dispatcher do studenoga 2026. su pauze točke, zareza i novog retka iz Konfiguratora zanemarivali i govorili sa zadanima.
 
-**Pauza između riječi** služi polaganom i razgovijetnom čitanju, na primjer kad po diktatu nešto zapisujete. Jednako je duga pri svakoj brzini govora. Nema je iza prijedloga bez samoglasnika (s, k, u slovenskom i v, z, h), koji se izgovaraju zajedno sa sljedećom riječi, ni unutar kratice kao što je USB. Broj koji se čita s više riječi ima je i između njih. Pjevajući glasovi je ne koriste.
+**Pauza između riječi** služi polaganom i razgovijetnom čitanju, na primjer kad po diktatu nešto zapisujete. Jednako je duga pri svakoj brzini govora. Nema je iza prijedloga bez samoglasnika (s, k, u slovenskom i v, z, h), koji se izgovaraju zajedno sa sljedećom riječi, ni unutar kratice kao što je USB. Broj koji se čita s više riječi ima je i između njih. Pjevajući glasovi je ne koriste. U aplikacijama za Android i Apple uređaje klizač se do 200 ms pomiče za 5 ms, a dalje za 50 ms; u NVDA-u i Konfiguratoru za 5 ms, a tipkama Page Up i Page Down za 50 ms.
 
 **Napomena:** Korisnički konfigurator (Windows/Android) koristi jedinstveno podešavanje od 100 ms za sve znakove kraja rečenice (točka, uskličnik, upitnik), dok naredbeni program omogućuje zasebno podešavanje svakog znaka.
 
@@ -584,7 +584,7 @@ Konfigurator omogućuje podešavanje:
 - Glasovnih oznaka s obrnutim apostrofom (vidi [4.10](#410-glasovne-oznake))
 - Prilagodbu korisničkih rječnika
 
-Svi klizači Konfiguratora osim pauza pokazuju postotak, a čitač ekrana izgovara isti taj postotak (vidi [4.1](#41-brzina-govora)); pauze pokazuju milisekunde. Strelice pomiču klizač za 1 % (pauze za 10 ms), a tipke Page Up i Page Down za 10 % (pauze za 200 ms).
+Svi klizači Konfiguratora osim pauza pokazuju postotak, a čitač ekrana izgovara isti taj postotak (vidi [4.1](#41-brzina-govora)); pauze pokazuju milisekunde. Strelice pomiču klizač za 1 % (pauze za 10 ms, onu između riječi za 5 ms), a tipke Page Up i Page Down za 10 % (pauze za 200 ms, onu između riječi za 50 ms).
 
 Postavke se spremaju u korisničkoj mapi `%APPDATA%\Laprdus`. Programi koji koriste SAPI5 koriste ih sve. NVDA dodatak iz njih uzima brzinu, visinu i glasnoću s prekidačima za njihovo prisilno korištenje, čitanje emodžija i korisničke rječnike; kvaliteta glasa, niski, srednji i visoki tonovi, pojačanje glasnoće, čitanje brojeva, pauze, brzina slovkanja, slovkanje glasovima i glasovne oznake NVDA-ove su vlastite postavke glasa (vidi [3.3](#33-nvda-postavke)).
 

@@ -483,9 +483,9 @@ Laprdus automatski ubacuje pauze posle znakova interpunkcije da bi govor zvučao
 - **Novi red** - Pauza za prelom reda (podrazumevano: 100 ms)
 - **Između reči** - Pauza između svake dve reči (podrazumevano: 0 ms, nema je)
 
-Vrednosti se izražavaju u milisekundama (ms). Opseg je od 0 do 2000 ms. U NVDA-u su pauza posle rečenice (tačka, uzvičnik, upitnik), pauza posle zareza, pauza kod novog reda i pauza između reči klizači u NVDA podešavanjima glasa, u koracima od 10 ms (pogledajte [3.3](#33-nvda-podešavanja)).
+Vrednosti se izražavaju u milisekundama (ms). Opseg je od 0 do 2000 ms. U NVDA-u su pauza posle rečenice (tačka, uzvičnik, upitnik), pauza posle zareza, pauza kod novog reda i pauza između reči klizači u NVDA podešavanjima glasa, u koracima od 10 ms, a pauza između reči od 5 ms (pogledajte [3.3](#33-nvda-podešavanja)).
 
-**Pauza između reči** služi polaganom i razgovetnom čitanju, na primer kada po diktatu nešto zapisujete. Jednako je duga pri svakoj brzini govora. Nema je iza predloga bez samoglasnika (s, k, u slovenačkom i v, z, h), koji se izgovaraju zajedno sa sledećom rečju, ni unutar skraćenice kao što je USB. Broj koji se čita sa više reči ima je i između njih. Pevajući glasovi je ne koriste.
+**Pauza između reči** služi polaganom i razgovetnom čitanju, na primer kada po diktatu nešto zapisujete. Jednako je duga pri svakoj brzini govora. Nema je iza predloga bez samoglasnika (s, k, u slovenačkom i v, z, h), koji se izgovaraju zajedno sa sledećom rečju, ni unutar skraćenice kao što je USB. Broj koji se čita sa više reči ima je i između njih. Pevajući glasovi je ne koriste. U aplikacijama za Android i Apple uređaje klizač se do 200 ms pomera za 5 ms, a dalje za 50 ms; u NVDA-u i konfiguratoru za 5 ms, a tasterima Page Up i Page Down za 50 ms.
 
 **Napomena:** Korisnički konfigurator (Windows/Android) koristi jedinstveno podešavanje od 100 ms za sve znakove kraja rečenice (tačka, uzvičnik, upitnik), dok program za komandnu liniju omogućava zasebno podešavanje svakog znaka.
 
@@ -560,7 +560,7 @@ Konfigurator omogućava podešavanje:
 - Glasovnih oznaka sa obrnutim apostrofom (pogledajte [4.10](#410-glasovne-oznake))
 - Prilagođavanja korisničkih rečnika
 
-Svi klizači konfiguratora osim pauza prikazuju procenat, a čitač ekrana izgovara isti taj procenat (pogledajte [4.1](#41-brzina-govora)); pauze prikazuju milisekunde. Strelice pomeraju klizač za 1% (pauze za 10 ms), a tasteri Page Up i Page Down za 10% (pauze za 200 ms).
+Svi klizači konfiguratora osim pauza prikazuju procenat, a čitač ekrana izgovara isti taj procenat (pogledajte [4.1](#41-brzina-govora)); pauze prikazuju milisekunde. Strelice pomeraju klizač za 1% (pauze za 10 ms, onu između reči za 5 ms), a tasteri Page Up i Page Down za 10% (pauze za 200 ms, onu između reči za 50 ms).
 
 Podešavanja se čuvaju u korisničkoj fascikli `%APPDATA%\Laprdus`. Programi koji koriste SAPI5 koriste ih sva. NVDA dodatak iz njih uzima brzinu, visinu i jačinu sa prekidačima za njihovo prinudno korišćenje, čitanje emodžija i korisničke rečnike; kvalitet glasa, niski, srednji i visoki tonovi, pojačanje jačine, čitanje brojeva, pauze, brzina sricanja, sricanje glasovima i glasovne oznake su NVDA sopstvena podešavanja glasa (pogledajte [3.3](#33-nvda-podešavanja)).
 

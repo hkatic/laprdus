@@ -6,7 +6,7 @@ Ova datoteka navodi što se za korisnike promijenilo između objavljenih inačic
 
 ### Sve platforme
 
-- Nova postavka, pauza između riječi, stavlja između riječi tišinu do 2 sekunde, za polagano i razgovijetno čitanje, na primjer kad po diktatu nešto zapisujete. Iznosi 0 dok je ne podesite i jednako je duga pri svakoj brzini govora. Riječi koje se izgovaraju zajedno ostaju zajedno: prijedlog bez samoglasnika i riječ iza njega te kratica kao što je USB.
+- Nova postavka, pauza između riječi, stavlja između riječi tišinu do 2 sekunde, za polagano i razgovijetno čitanje, na primjer kad po diktatu nešto zapisujete. Iznosi 0 dok je ne podesite, kratke se pauze podešavaju u koracima od 5 ms, a jednako je duga pri svakoj brzini govora. Riječi koje se izgovaraju zajedno ostaju zajedno: prijedlog bez samoglasnika i riječ iza njega te kratica kao što je USB.
 - Glasovne oznake: obrnuti apostrof i kratak kôd u samom tekstu mijenjaju brzinu, visinu, infleksiju, glasnoću, kvalitetu glasa, glas ili jezik teksta iza sebe, dodaju pauzu, slovkaju tekst ili naglašavaju riječ. Isključene su dok ne uključite postavku „Glasovne oznake s obrnutim apostrofom”. Ono što oznaka promijeni vrijedi samo do kraja teksta koji se upravo izgovara, pa nijedna web-stranica ne može trajno promijeniti vaš glas. Popis svih oznaka je u korisničkom priručniku.
 - SSML, norma kojom programi označavaju kako tekst treba izgovoriti, sada radi na svim platformama, bez ikakve postavke: brzina, visina, glasnoća, pauze, glas, jezik, slovkanje, datumi i naglašavanje. Tekst koji SSML samo spominje, primjerice članak ili izvorni kôd, čita se kao i dosad.
 

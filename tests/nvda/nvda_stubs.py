@@ -500,7 +500,13 @@ class DriverSetting:
 
 
 class NumericDriverSetting(DriverSetting):
-    pass
+    """In NVDA the arrow keys move the settings dialog's slider by minStep and
+    the Page keys by largeStep; the synth settings ring moves by normalStep."""
+    def __init__(self, *args, minStep=1, normalStep=5, largeStep=10, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.minStep = minStep
+        self.normalStep = max(normalStep, minStep)
+        self.largeStep = max(largeStep, self.normalStep)
 
 
 class BooleanDriverSetting(DriverSetting):

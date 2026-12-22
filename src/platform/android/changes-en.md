@@ -2,7 +2,7 @@
 
 ## Version 2.1.0 — in development
 
-- A new setting, the pause between words (Reading Pauses): a silence of up to 2 seconds between the words, for slow and clear reading. It is 0 until you set it.
+- A new setting, the pause between words (Reading Pauses): a silence of up to 2 seconds between the words, for slow and clear reading. It is 0 until you set it; the slider moves by 5 ms up to 200 ms, then by 50 ms.
 - Voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause. They are off until you turn on "Backquote voice tags" (Reading); the user guide lists them.
 - SSML that apps send is followed, with nothing to turn on: rate, pitch, volume, pauses, voice, language, spelling, dates and emphasis. The switches that force the Laprdus values ignore the rate, pitch, volume and language of the SSML too.
 - Fixed: an app that asked for a text without a single sound was never told that the speech had ended.

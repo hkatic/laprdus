@@ -82,6 +82,15 @@ struct Slider {
     set: fn(&mut UserSettings, i32),
 }
 
+impl Slider {
+    /// What an arrow key and a Page key move the slider by. The pause between
+    /// words is heard at a few milliseconds, so it moves by 5 and 50 (the
+    /// maintainer's request of 2026-12-22).
+    fn steps(&self) -> (i32, i32) {
+        if self.slider == IDC_WORD_SLIDER { (5, 50) } else { self.unit.steps() }
+    }
+}
+
 /// A setting of 0.0-1.0 as a slider position of 0-100.
 fn to_percent(value: f32) -> i32 {
     (value * 100.0).round() as i32
@@ -206,7 +215,7 @@ impl Settings {
             let control = dialog.item(slider.slider);
             control.set_slider_range(slider.range.0, slider.range.1);
             control.set_slider_ticks(slider.ticks);
-            let (line, page) = slider.unit.steps();
+            let (line, page) = slider.steps();
             control.set_slider_steps(line, page);
         }
 
@@ -498,6 +507,10 @@ mod tests {
         assert!((settings.speed - 2.0).abs() < 1e-5, "{}", settings.speed);
         assert_eq!((settings.acceleration, settings.user_pitch), (3.0, 0.25));
         assert_eq!((settings.pauses.newline_pause_ms, settings.pauses.word_pause_ms), (150, 250));
+        // 1 % and 10 %, 10 ms and 200 ms, the pause between words finer
+        let steps: Vec<_> = SLIDERS.iter().filter(|s| s.unit == Unit::Milliseconds).map(Slider::steps).collect();
+        assert_eq!(steps, [(10, 200), (10, 200), (10, 200), (5, 50)]);
+        assert_eq!(SLIDERS[0].steps(), (1, 10));
         for check in &CHECKS {
             for on in [true, false] {
                 (check.set)(&mut settings, on);

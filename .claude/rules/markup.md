@@ -65,6 +65,7 @@ Eloquence's names (`vs`, `vb`, `vf`, `vh`, `vr`, `vy`, `vv`, `v1`-`v8`, `p`, `ts
 - The clause stays one utterance: the melody goes on over the pauses. `Utterance::before()` and `after()` hide the neighbour on the other side of a pause, so stops close and release as at the edge of a clause and nothing assimilates across it (*bez zuba*, not *bezuba*).
 - A shorter pause that stands there already (a date's, a comma's) is lengthened to it, not added to.
 - Not for the singing presets, nor inside the name of a spelled character.
+- **Its sliders are finer than those of the other pauses** (the maintainer's request of 2026-12-22): a pause of a few milliseconds between words is heard, and the engine follows it (a formant voice in frames of 2 ms). Android and Apple move in positions 0-76, 5 ms each up to 200 ms and 50 ms each from there to 2000, so that a screen reader's swipes stay few: `SettingFormat.wordPause()` / `wordPausePosition()` and `VoiceCatalog.wordPause(position:)` / `wordPausePosition(milliseconds:)`, the same numbers, changed together; the setting stays milliseconds. NVDA (`_WORD_PAUSE_STEP`) and the Configurator (`Slider::steps()`) move by 5 ms, with Page Up and Page Down by 50. `settings.json`, the C API and `--word-pauses` take any millisecond.
 
 ## Tests
 
