@@ -362,6 +362,13 @@ struct SettingsView: View {
                 subtitle: String(localized: "Convert emojis to their text descriptions"),
                 isOn: $settings.emojiEnabled
             )
+            // No example of a tag here: a screen reader that speaks with
+            // Laprdus would follow it instead of reading it.
+            ToggleRow(
+                title: String(localized: "Backquote voice tags"),
+                subtitle: String(localized: "A backquote and a short code in the text change the rate, the pitch or the voice"),
+                isOn: $settings.voiceTags
+            )
             ToggleRow(
                 title: String(localized: "Digit-by-digit numbers"),
                 subtitle: String(localized: "Read numbers as individual digits (123 → one two three)"),
@@ -423,6 +430,19 @@ struct SettingsView: View {
                 defaultValue: Float(SettingsSnapshot.defaultPause),
                 restoreLabel: String(localized: "Restore default pause at new lines"),
                 restore: { settings.newlinePause = SettingsSnapshot.defaultPause }
+            )
+            SliderRow(
+                title: String(localized: "Pause between words"),
+                value: milliseconds($settings.wordPause),
+                range: 0...2000,
+                // 50 ms steps keep end-to-end VoiceOver adjustment to 40
+                // increments instead of 200.
+                step: 50,
+                format: formatMilliseconds,
+                subtitle: String(localized: "Duration of silence between words, for slow and clear reading"),
+                defaultValue: Float(SettingsSnapshot.defaultWordPause),
+                restoreLabel: String(localized: "Restore default pause between words"),
+                restore: { settings.wordPause = SettingsSnapshot.defaultWordPause }
             )
             SliderRow(
                 title: String(localized: "Spelling speed"),

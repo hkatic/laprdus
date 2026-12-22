@@ -25,7 +25,7 @@ In order:
 5. [x] The pause between words: the engine, the C API and the command-line program; SAPI5 and Speech Dispatcher have it from `settings.json`. The words before and after it keep the sounds they have alone (*bez zuba*, not *bezuba*), and the melody of the sentence goes on over it
 6. [x] The NVDA add-on, with both settings: NVDA takes the backquote out of the text, so the add-on's speech filter has to carry the tags past it
 7. [x] Android, with both settings
-8. [ ] Apple, with both settings
+8. [x] Apple, with both settings. What VoiceOver sends stays with `SSMLParser.swift`, whose audio is sample for sample what it was; a document with more in it (emphasis, a replacement, digits, dates, another voice) is read by the engine
 9. [ ] The Configurator, with both settings
 10. [ ] The documents
 11. [ ] The maintainer's check by ear: emphasis, the melody over a change in the middle of a sentence, the pause between words at several rates, the tags under NVDA; and JAWS, which no test of ours runs

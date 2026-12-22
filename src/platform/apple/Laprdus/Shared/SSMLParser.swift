@@ -3,6 +3,11 @@
 // plain text, so the request is cut into the parts that are spoken separately,
 // each with its own prosody.
 //
+// It knows what VoiceOver and Spoken Content send. A document with more in it
+// (`needsEngine(for:)`) is read by the engine's own reader,
+// src/common/markup/ssml.rs, which gives the same samples for what is here;
+// change the values of the two together.
+//
 // Used only by the LaprdusVoices extension, but it lives in Shared so the
 // app-hosted test bundle can reach it.
 
@@ -129,9 +134,7 @@ enum SSMLParser {
             let tag = String(ssml[tagRange])
             let closing = tag.hasPrefix("</")
             let selfClosing = tag.hasSuffix("/>")
-            let name = tag.dropFirst(closing ? 2 : 1)
-                .prefix { $0.isLetter || $0.isNumber || $0 == "-" || $0 == ":" || $0 == "_" }
-                .lowercased()
+            let name = elementName(of: tag)
 
             switch name {
             case "prosody":
@@ -154,7 +157,7 @@ enum SSMLParser {
                 if closing {
                     if !sayAs.isEmpty { sayAs.removeLast() }
                 } else if !selfClosing {
-                    sayAs.append(firstAttribute("interpret-as", inTags: [tag])?.lowercased() == "characters")
+                    sayAs.append(isCharacters(tag))
                 }
             case "break":
                 if !closing {
@@ -171,6 +174,47 @@ enum SSMLParser {
         add(text: ssml[position...])
         flush()
         return utterance
+    }
+
+    /// Whether a request has something in it that only the engine's own reader
+    /// knows: emphasis, a replacement for a text, digits or a date, another
+    /// voice, the range of the pitch, or a pitch in semitones or hertz. An
+    /// application writes those; VoiceOver does not.
+    static func needsEngine(for ssml: String) -> Bool {
+        if ssml.contains("<![CDATA[") { return true }
+        guard let regex = try? NSRegularExpression(pattern: "<[^>]+>") else { return false }
+        return regex.matches(in: ssml, range: NSRange(ssml.startIndex..., in: ssml)).contains { match in
+            guard let range = Range(match.range, in: ssml) else { return false }
+            let tag = String(ssml[range])
+            func has(_ attribute: String) -> Bool {
+                firstAttribute(attribute, inTags: [tag])?.trimmingCharacters(in: .whitespaces).isEmpty == false
+            }
+            switch elementName(of: tag) {
+            case "emphasis", "sub", "metadata", "desc", "lexicon":
+                return true
+            case "say-as":
+                return has("interpret-as") && !isCharacters(tag)
+            case "voice":
+                return has("name") || has("gender") || has("age")
+            case "prosody":
+                let pitch = firstAttribute("pitch", inTags: [tag])?.lowercased().trimmingCharacters(in: .whitespaces) ?? ""
+                return has("range") || pitch.hasSuffix("st") || pitch.hasSuffix("hz")
+            default:
+                return false
+            }
+        }
+    }
+
+    /// The name of the element a tag belongs to, in small letters.
+    private static func elementName(of tag: String) -> String {
+        tag.dropFirst(tag.hasPrefix("</") ? 2 : 1)
+            .prefix { $0.isLetter || $0.isNumber || $0 == "-" || $0 == ":" || $0 == "_" }
+            .lowercased()
+    }
+
+    /// A `<say-as>` that asks for its text to be spelled.
+    private static func isCharacters(_ tag: String) -> Bool {
+        firstAttribute("interpret-as", inTags: [tag])?.lowercased() == "characters"
     }
 
     /// The tags of an SSML string with the spoken text left out, for logging.

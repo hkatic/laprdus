@@ -927,6 +927,31 @@ struct SSMLParserTests {
         }
     }
 
+    /// What VoiceOver and Spoken Content send stays with this parser; an
+    /// application's document with more in it is the engine's.
+    @Test func onlyWhatThisParserDoesNotKnowIsTheEngines() {
+        for request in [
+            "<speak>Samo tekst</speak>",
+            "<speak><prosody pitch=\"+0.0%\" rate=\"100.0%\" volume=\"+0.0dB\"><lang xml:lang=\"hr\"><voice name=\"\">"
+                + "<prosody pitch=\"+50.0%\"><say-as interpret-as=\"characters\">A</say-as></prosody></voice>"
+                + "<voice name=\"\"><break time=\"500.0ms\"/>isključeno</voice></lang></prosody></speak>",
+            "<speak>Prvi <mark name=\"a\"/>drugi <p>treći</p> <s>četvrti</s> <phoneme ph=\"x\">peti</phoneme></speak>",
+            // The source of a document, read aloud
+            "<speak>&lt;emphasis&gt;važno&lt;/emphasis&gt; i emphasis, sub, range=\"high\"</speak>",
+        ] {
+            #expect(!SSMLParser.needsEngine(for: request), "\(request)")
+        }
+        for element in [
+            "<emphasis>važno</emphasis>", "<sub alias=\"i tako dalje\">itd.</sub>",
+            "<say-as interpret-as=\"digits\">123</say-as>", "<say-as interpret-as='date' format='dmy'>1.2.2026</say-as>",
+            "<voice name=\"Josip\">Dobar dan</voice>", "<voice gender=\"female\">Dobar dan</voice>",
+            "<prosody range=\"high\">Dobar dan</prosody>", "<prosody pitch=\"+2st\">Dobar dan</prosody>",
+            "<prosody pitch=\"180Hz\">Dobar dan</prosody>", "<![CDATA[a < b]]>", "<metadata>x</metadata>",
+        ] {
+            #expect(SSMLParser.needsEngine(for: "<speak>Tekst \(element)</speak>"), "\(element)")
+        }
+    }
+
     /// The log line names what a request was made of, never what it said.
     @Test func summaryLeavesTheTextOut() {
         let utterance = SSMLParser.parse(
@@ -935,6 +960,70 @@ struct SSMLParserTests {
         )
         #expect(utterance.summary
             == "text 5 rate 1.0 pitch 1.0 volume 1.0 | boundary | spell 1 rate 1.0 pitch 1.0 volume 1.0 | pause 60 ms")
+    }
+}
+
+// MARK: - SSML, voice tags and the pause between words in the engine
+
+struct MarkupTests {
+
+    private func makeEngine(_ change: (inout SettingsSnapshot) -> Void = { _ in }) throws -> LaprdusEngine {
+        let engine = try LaprdusEngine()
+        try engine.loadVoice("zvonko", dictionaries: .bundledOnly)
+        try engine.setLanguage("hr-HR")
+        var settings = SettingsSnapshot()
+        change(&settings)
+        engine.apply(settings)
+        return engine
+    }
+
+    /// The parts of a screen reader's request are plain text, whatever they
+    /// look like; a document is SSML where it is one.
+    @Test func aDocumentIsSpokenAndItsSourceIsRead() throws {
+        let engine = try makeEngine()
+        let plain = try engine.synthesize("Dobar dan").samples
+        let document = "<speak>Dobar dan</speak>"
+        #expect(try engine.synthesize(document).samples == plain)
+        #expect(try engine.synthesize(document, as: .ssml).samples == plain)
+        #expect(try engine.synthesize(document, as: .plain).samples.count > plain.count * 2)
+        #expect(try engine.synthesize("Dobar dan", as: .plain).samples == plain)
+    }
+
+    /// A "force" setting ignores the value of a document as it ignores the
+    /// host's.
+    @Test func forcedSettingsHoldInADocument() throws {
+        let fast = "<speak><prosody rate=\"200%\">Dobar dan, kako ste?</prosody></speak>"
+        let normal = try makeEngine().synthesize("Dobar dan, kako ste?").samples
+        #expect(try makeEngine().synthesize(fast).samples.count < normal.count * 3 / 4)
+        #expect(try makeEngine { $0.forceSpeed = true }.synthesize(fast).samples == normal)
+    }
+
+    /// Off, a tag is text. On, it holds over the parts of one utterance, and
+    /// the next one begins from the settings.
+    @Test func voiceTagsFollowTheirSwitch() throws {
+        let slow = "`vs10 Dobar dan"
+        let off = try makeEngine()
+        let plain = try off.synthesize("Dobar dan").samples
+        #expect(try off.synthesize(slow, as: .plain).samples.count > plain.count)
+
+        let on = try makeEngine { $0.voiceTags = true }
+        #expect(try on.synthesize("Dobar dan", as: .plain).samples == plain)
+        let slowed = try on.synthesize(slow, as: .plain).samples
+        #expect(slowed.count > plain.count * 3 / 2)
+        #expect(try on.synthesize("Dobar dan", as: .plain, continues: true).samples == slowed)
+        #expect(try on.synthesize("Dobar dan", as: .plain).samples == plain)
+        // Another voice, a recorded one from the bundle, for one utterance
+        #expect(try on.synthesize("`v5 Dobar dan", as: .plain).samples != plain)
+        #expect(on.currentVoice == "zvonko")
+        #expect(try on.synthesize("Dobar dan", as: .plain).samples == plain)
+    }
+
+    @Test func wordPauseStandsBetweenWords() throws {
+        let none = try makeEngine().synthesize("Danas je lijep dan").samples.count
+        let paused = try makeEngine { $0.wordPause = 300 }.synthesize("Danas je lijep dan").samples.count
+        #expect(Double(paused - none) / 22050 > 0.6)
+        let word = try makeEngine().synthesize("Danas").samples
+        #expect(try makeEngine { $0.wordPause = 300 }.synthesize("Danas").samples == word)
     }
 }
 
@@ -1029,6 +1118,8 @@ struct SettingsTests {
         #expect(snapshot.sentencePause == 100)
         #expect(snapshot.commaPause == 100)
         #expect(snapshot.newlinePause == 100)
+        #expect(snapshot.wordPause == 0)
+        #expect(snapshot.voiceTags == false)
         #expect(snapshot.numberMode == 0)
         #expect(snapshot.userDictionariesEnabled == true)
     }
@@ -1045,6 +1136,8 @@ struct SettingsTests {
         store.bass = 30
         store.mid = 65
         store.treble = 85
+        store.wordPause = 150
+        store.voiceTags = true
         store.defaultVoice = "stojan"
         store.language = "bs-BA"
 
@@ -1063,6 +1156,14 @@ struct SettingsTests {
         #expect(reloaded.mid == 65)
         #expect(defaults.integer(forKey: "mid") == 65)
         #expect(SettingsStore(defaults: defaults).mid == 65)
+        #expect(reloaded.wordPause == 150)
+        #expect(reloaded.voiceTags)
+        #expect(defaults.integer(forKey: "word_pause") == 150)
+        #expect(defaults.bool(forKey: "voice_tags"))
+        #expect(store.snapshot.wordPause == 150)
+        #expect(store.snapshot.voiceTags)
+        #expect(SettingsStore(defaults: defaults).wordPause == 150)
+        #expect(SettingsStore(defaults: defaults).voiceTags)
         #expect(reloaded.defaultVoice == "stojan")
         #expect(reloaded.language == "bs-BA")
         #expect(defaults.string(forKey: "language") == "bs-BA")
@@ -1094,6 +1195,12 @@ struct SettingsTests {
         #expect(SettingsSnapshot.load(from: defaults).headSize == 0)
         defaults.removeObject(forKey: SettingsKey.headSize)
         #expect(SettingsSnapshot.load(from: defaults).headSize == 50)
+
+        // The pause between words keeps to the range of the other pauses.
+        defaults.set(9000, forKey: SettingsKey.wordPause)
+        #expect(SettingsSnapshot.load(from: defaults).wordPause == 2000)
+        defaults.set(-1, forKey: SettingsKey.wordPause)
+        #expect(SettingsSnapshot.load(from: defaults).wordPause == 0)
 
         // So are bass, midrange and treble.
         defaults.set(250, forKey: SettingsKey.bass)

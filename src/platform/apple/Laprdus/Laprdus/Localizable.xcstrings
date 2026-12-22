@@ -87,6 +87,28 @@
         }
       }
     },
+    "A backquote and a short code in the text change the rate, the pitch or the voice" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrnuti apostrof i kratka oznaka u tekstu mijenjaju brzinu, visinu ili glas"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrnuti apostrof i kratka oznaka u tekstu menjaju brzinu, visinu ili glas"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krativec in kratka oznaka v besedilu spremenita hitrost, višino ali glas"
+          }
+        }
+      }
+    },
     "About" : {
       "localizations" : {
         "hr" : {
@@ -303,6 +325,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ali ste prepričani, da želite izbrisati ta vnos iz slovarja?"
+          }
+        }
+      }
+    },
+    "Backquote voice tags" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasovne oznake s obrnutim apostrofom"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasovne oznake sa obrnutim apostrofom"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasovne oznake s krativcem"
           }
         }
       }
@@ -743,6 +787,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trajanje tišine za pikami, klicaji in vprašaji"
+          }
+        }
+      }
+    },
+    "Duration of silence between words, for slow and clear reading" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trajanje tišine između riječi, za polagano i razgovijetno čitanje"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trajanje tišine između reči, za polagano i razgovetno čitanje"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trajanje tišine med besedami za počasno in razločno branje"
           }
         }
       }
@@ -1441,6 +1507,28 @@
         }
       }
     },
+    "Pause between words" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauza između riječi"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauza između reči"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premor med besedami"
+          }
+        }
+      }
+    },
     "Read numbers as individual digits (123 → one two three)" : {
       "localizations" : {
         "hr" : {
@@ -1569,6 +1657,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nadomestna izgovarjava"
+          }
+        }
+      }
+    },
+    "Restore default pause between words" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati zadanu pauzu između riječi"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati podrazumevanu pauzu između reči"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obnovi privzeti premor med besedami"
           }
         }
       }
