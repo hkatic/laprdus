@@ -1,5 +1,12 @@
 # Laprdus za Android — Što je novo
 
+## Verzija 2.1.0 — u razvoju
+
+- Nova postavka, pauza između riječi (Pauze prilikom čitanja): tišina do 2 sekunde između riječi, za polagano i razgovijetno čitanje. Iznosi 0 dok je ne podesite.
+- Glasovne oznake: obrnuti apostrof i kratak kôd u tekstu mijenjaju brzinu, visinu ili glas ili dodaju pauzu. Isključene su dok ne uključite „Glasovne oznake s obrnutim apostrofom” (Čitanje); popis je u korisničkom priručniku.
+- SSML koji pošalju aplikacije sada se izvršava, bez ikakve postavke: brzina, visina, glasnoća, pauze, glas, jezik, slovkanje, datumi i naglašavanje. Prekidači za prisilno korištenje Laprdusovih vrijednosti zanemaruju i brzinu, visinu, glasnoću i jezik iz SSML-a.
+- Ispravljeno: aplikacija koja je zatražila tekst bez ijednog glasa nije doznala da je govor završio.
+
 ## Verzija 2.0.0 (build 12) — u razvoju
 
 - Tri nova glasa koji se u cijelosti sintetiziraju po pravilima, bez snimaka: Zvonko, Stojan i Mirsad. Ostaju čisti i razumljivi i pri vrlo velikim brzinama govora. Zvonko je zadani glas, za svaki jezik. Josip, Detence, Baba i Đedo i dalje su dostupni.

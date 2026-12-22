@@ -35,6 +35,14 @@ laprdus (2.0.0-1) unstable; urgency=medium
     emoji_sl.json), used first while that language is spoken, and the
     user's entries come before the bundled ones. Every staged dictionary
     is installed.
+  * Pause between words (CLI --word-pauses, settings.json pauses.words):
+    0-2000 ms, 0 by default.
+  * SSML: the CLI follows a text that is a whole <speak> document (--plain
+    reads it as it is written), and Speech Dispatcher's messages have their
+    markup followed instead of removed.
+  * Voice tags, a backquote and a short code in the text, for the rate,
+    pitch, voice, language and pauses (CLI --voice-tags, settings.json
+    speech.voice_tags); off by default.
   * Fixed: user spelling and emoji dictionaries had no effect; the derived
     voices detence, baba and djedo sounded like their base voice.
   * Library SONAME bumped to liblaprdus.so.2.

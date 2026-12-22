@@ -1,5 +1,11 @@
 # Laprdus za iPhone, iPad i Mac — Što je novo
 
+## Verzija 2.1.0 — u razvoju
+
+- Nova postavka, pauza između riječi (Pauze prilikom čitanja): tišina do 2 sekunde između riječi, za polagano i razgovijetno čitanje. Iznosi 0 dok je ne podesite.
+- Glasovne oznake: obrnuti apostrof i kratak kôd u tekstu mijenjaju brzinu, visinu ili glas ili dodaju pauzu. Isključene su dok ne uključite „Glasovne oznake s obrnutim apostrofom” (Napredno); popis je u korisničkom priručniku.
+- Kad ga aplikacija pošalje, izvršava se više SSML-a: naglašavanje, zamjene, znamenke, datumi te glas odabran imenom, spolom ili dobi. VoiceOver zvuči kao i dosad.
+
 ## Verzija 2.0.0 (build 10) — u razvoju
 
 - Tri nova glasa koji se u cijelosti sintetiziraju po pravilima, bez snimaka: Zvonko, Stojan i Mirsad. Ostaju čisti i razumljivi i pri vrlo velikim brzinama govora. Zvonko je zadani glas; glas koji ste sami odabrali nikada se ne zamjenjuje. Josip, Detence, Baba i Đedo i dalje su dostupni.

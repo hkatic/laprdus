@@ -178,6 +178,9 @@ fi
 - Voice ids are plain ASCII (djedo for Đedo); the old ids djed, klapa, pjevac, pevac and solist are still accepted
 - Bass, midrange and treble for every voice (CLI --bass, --mid and --treble, 0-100; settings.json speech.bass, speech.mid and speech.treble): a shelf below 200 Hz, a peak around 1 kHz (500 Hz to 2 kHz) and a shelf above 4 kHz, -12 to +12 dB
 - Dictionaries by language: every user and bundled dictionary may have a file for one language (user_sl.json, accents_hr.json, emoji_sl.json), used first while that language is spoken, and the user's entries come before the bundled ones; every staged dictionary is installed
+- Pause between words (CLI --word-pauses, settings.json pauses.words): 0-2000 ms, 0 by default
+- SSML: the CLI follows a text that is a whole <speak> document (--plain reads it as it is written), and Speech Dispatcher's messages have their markup followed instead of removed
+- Voice tags, a backquote and a short code in the text, for the rate, pitch, voice, language and pauses (CLI --voice-tags, settings.json speech.voice_tags); off by default
 - Library SONAME bumped to liblaprdus.so.2
 - Built with Cargo: the engine and the programs are written in Rust
 

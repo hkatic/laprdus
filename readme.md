@@ -36,7 +36,8 @@ In short: modern synthesizers offer quality at the cost of resources; Laprdus of
 - Every slider of the settings screens in percent, the same on screen and from the screen reader (50 % is normal)
 - Natural inflection based on punctuation
 - Number reading as words (up to centillions) or digit-by-digit
-- Configurable pause durations for punctuation marks
+- Configurable pause durations for punctuation marks and between words
+- SSML on every platform, with nothing to turn on, and optional voice tags in the text (a backquote and a short code, after Eloquence) for the rate, pitch, voice, language and pauses
 - Custom pronunciation dictionaries for words, symbols, and emoji, for every language or for one
 
 ## Voices
@@ -202,6 +203,9 @@ laprdus -l
 | `-d, --numbers-digits` | Read numbers digit-by-digit |
 | `-c, --comma-pauses` | Comma pause duration in ms |
 | `-e, --period-pauses` | Period pause duration in ms |
+| `--word-pauses` | Pause duration between words in ms (default: 0 = none) |
+| `--voice-tags` | Follow the voice tags in the text (listed in `docs/laprdus.md`, 4.10); without it they are read out |
+| `--plain` | Read an SSML document as it is written; without it a text that is a whole `<speak>` document is followed |
 | `-o, --output-file` | Output to WAV file |
 | `-i, --input-file` | Read text from file |
 | `-l, --list-voices` | List available voices with their native language |
