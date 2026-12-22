@@ -172,6 +172,9 @@ fi
 %changelog
 * Fri Nov 27 2026 Hrvoje Katic <hrvoje.katic@gmail.com> - 2.1.0-1
 - In development
+- Pause between words (CLI --word-pauses, settings.json pauses.words): 0-2000 ms, 0 by default
+- SSML: the CLI follows a text that is a whole <speak> document (--plain reads it as it is written), and Speech Dispatcher's messages have their markup followed instead of removed
+- Voice tags, a backquote and a short code in the text, for the rate, pitch, voice, language and pauses (CLI --voice-tags, settings.json speech.voice_tags); off by default
 
 * Wed Oct 07 2026 Hrvoje Katic <hrvoje.katic@gmail.com> - 2.0.0-1
 - Laprdus 2.0

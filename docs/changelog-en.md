@@ -2,6 +2,28 @@
 
 This file lists what changed for users between released versions of Laprdus, on every platform. Changes made during the development of a version (alpha, beta and release candidate builds) are not listed separately: each entry describes the released version as a whole.
 
+## Version 2.1
+
+### All platforms
+
+- A new setting, the pause between words, puts a silence of up to 2 seconds between the words, for slow and clear reading, for example when you write down what is dictated. It is 0 until you set it, and it is the same length at every speech rate. Words spoken as one stay together: a preposition without a vowel and the word after it, and an abbreviation such as USB.
+- Voice tags: a backquote and a short code in the text itself change the rate, pitch, inflection, volume, voice quality, voice or language of the text after them, add a pause, spell the text or emphasize a word. They are off until you turn on the "Backquote voice tags" setting. What a tag changes holds only to the end of the text that is being spoken, so no web page can change your voice for good. The user guide lists all of them.
+- SSML, the standard with which programs mark how a text should be spoken, now works on every platform, with nothing to turn on: rate, pitch, volume, pauses, voice, language, spelling, dates and emphasis. A text that only mentions SSML, such as an article or source code, is read as before.
+
+### Windows (SAPI5 and NVDA)
+
+- SAPI5: Laprdus now also follows the emphasis, language, dates, digits and spelling that a program asks for, and no longer reads out markup it doesn't know.
+- NVDA: the pause between words and the voice tags are settings of NVDA's own, in its voice settings. The Laprdus Configurator's values apply to programs that use SAPI5.
+
+### Linux
+
+- Speech Dispatcher: markup in the messages of a program is followed; until now it was only removed. The pause between words and the voice tags are read from `settings.json` (`pauses.words` and `speech.voice_tags`).
+- The command-line program has three new options: `--word-pauses`, `--voice-tags`, and `--plain`, which reads an SSML document as it is written. They work on Windows and the Mac too.
+
+### Android
+
+- Fixed: an app that asked for a text without a single sound was never told that the speech had ended, and could wait for it.
+
 ## Version 2.0
 
 ### All platforms

@@ -1,5 +1,12 @@
 # Laprdus for NVDA — What's New
 
+## Version 2.1.0
+
+- A new setting, the pause between words (0-2000 ms, in NVDA's voice settings): a silence of up to 2 seconds between the words, for slow and clear reading. It is 0 until you set it.
+- Voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause. They are off until you turn on "Backquote voice tags" in NVDA's voice settings; the user guide lists them.
+- NVDA takes a backquote out of the text before a synthesizer sees it, so the add-on carries the voice tags past it. Every other backquote is read by NVDA as before.
+- The text you read is never taken for SSML.
+
 ## Version 2.0.0
 
 - Croatian, Serbian, Bosnian and Slovenian are chosen in a new Language setting, which comes before the Voice setting in the voice settings and in the synth settings ring, separately from the voice, as with synthesizer B: Josip can speak Serbian, Stojan Croatian. The language chooses the pronunciation rules, the accent dictionary, the letter names when spelling and the number words (*tisuća*, *milijun* in Croatian; *hiljada*, *milion* in Serbian and Bosnian). A new installation starts in NVDA's language when that is Croatian, Serbian, Bosnian or Slovenian, otherwise in Croatian; a language you have chosen is kept.

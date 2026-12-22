@@ -32,7 +32,11 @@ The language is a separate setting, with word stress and natural sentence melody
     addon_version="2.1.0",
     # Brief changelog for this version
     # Translators: what's new content for the add-on version
-    addon_changelog=_("""Laprdus 2.0 for NVDA.
+    addon_changelog=_("""Laprdus 2.1 for NVDA.
+- Pause between words: a silence of up to 2 seconds between the words, for slow and clear reading (0 until you set it)
+- Backquote voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause (off until you turn them on; the user guide lists them)
+
+Laprdus 2.0 for NVDA.
 - Croatian, Serbian, Bosnian and Slovenian are a separate Language setting before the voice (NVDA's automatic language switching switches among them), and the voice list shows the voices of that language under their names in it: Zvonko, Stojan and Mirsad speak every language (in Slovenian as Boštjan, Matjaž and Jernej), Josip and the voices derived from him Croatian, Serbian and Bosnian; Zvonko is the default voice
 - Three new voices synthesized by rule, clear at any rate: Zvonko, Stojan and Mirsad; Bosnian and Slovenian are now supported
 - Word stress and natural sentence melody for every voice; Josip and the voices derived from him have a new engine without clicks, with a natural tempo and rate and pitch that no longer affect each other

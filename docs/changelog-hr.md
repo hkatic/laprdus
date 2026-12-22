@@ -2,6 +2,28 @@
 
 Ova datoteka navodi što se za korisnike promijenilo između objavljenih inačica Laprdusa, na svim platformama. Promjene učinjene tijekom razvoja jedne inačice (alfa, beta i RC izdanja) ne navode se zasebno: svaki unos opisuje objavljenu inačicu u cjelini.
 
+## Inačica 2.1
+
+### Sve platforme
+
+- Nova postavka, pauza između riječi, stavlja između riječi tišinu do 2 sekunde, za polagano i razgovijetno čitanje, na primjer kad po diktatu nešto zapisujete. Iznosi 0 dok je ne podesite i jednako je duga pri svakoj brzini govora. Riječi koje se izgovaraju zajedno ostaju zajedno: prijedlog bez samoglasnika i riječ iza njega te kratica kao što je USB.
+- Glasovne oznake: obrnuti apostrof i kratak kôd u samom tekstu mijenjaju brzinu, visinu, infleksiju, glasnoću, kvalitetu glasa, glas ili jezik teksta iza sebe, dodaju pauzu, slovkaju tekst ili naglašavaju riječ. Isključene su dok ne uključite postavku „Glasovne oznake s obrnutim apostrofom”. Ono što oznaka promijeni vrijedi samo do kraja teksta koji se upravo izgovara, pa nijedna web-stranica ne može trajno promijeniti vaš glas. Popis svih oznaka je u korisničkom priručniku.
+- SSML, norma kojom programi označavaju kako tekst treba izgovoriti, sada radi na svim platformama, bez ikakve postavke: brzina, visina, glasnoća, pauze, glas, jezik, slovkanje, datumi i naglašavanje. Tekst koji SSML samo spominje, primjerice članak ili izvorni kôd, čita se kao i dosad.
+
+### Windows (SAPI5 i NVDA)
+
+- SAPI5: Laprdus sada poštuje i naglašavanje, jezik, datume, znamenke i slovkanje koje program zatraži, a oznake koje ne poznaje više ne čita naglas.
+- NVDA: pauza između riječi i glasovne oznake NVDA-ove su vlastite postavke, među postavkama glasa. Vrijednosti iz Laprdus Konfiguratora vrijede za programe koji koriste SAPI5.
+
+### Linux
+
+- Speech Dispatcher: oznake u porukama programa sada se izvršavaju, a dosad su se samo uklanjale. Pauza između riječi i glasovne oznake uzimaju se iz datoteke `settings.json` (`pauses.words` i `speech.voice_tags`).
+- Naredbeni program ima tri nove opcije: `--word-pauses`, `--voice-tags` i `--plain`, koja SSML dokument čita onako kako je napisan. Rade i na Windowsu i na Macu.
+
+### Android
+
+- Ispravljeno: aplikacija koja je zatražila tekst bez ijednog glasa nije doznala da je govor završio, pa ga je mogla čekati.
+
 ## Inačica 2.0
 
 ### Sve platforme
