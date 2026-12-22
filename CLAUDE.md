@@ -54,9 +54,11 @@ A change to these two files alone does not start the "Build and test" workflow.
 ## Branches (`beta`, `dev`, `main`, the languages in progress)
 
 Since 2026-11-27, at the maintainer's request, 2.0 is finished on a branch of its own while the next version goes on in `dev`:
-- **`beta`** holds only what goes into 2.0: fixes, no new features (the one exception, at the maintainer's request of 2026-12-22: voice tags, SSML and the pause between words, which ship in 2.0). It stays at version 2.0.0. A fix for 2.0 is committed on `beta`, with its `TODO.md` and `ISSUES.md` update. Afterwards `beta` is merged into `dev` (`git checkout dev && git merge beta`), never the other way.
-- **`dev`** is the next version, 2.1.0. New work goes there, and the nightly builds are made from it (`.claude/rules/nightly.md`).
+- **`beta`** is 2.0, and stays at version 2.0.0. It mostly takes fixes, but a new feature can be for 2.0 too: voice tags, SSML and the pause between words are (2026-12-22). Work for 2.0 is committed on `beta`, with its `TODO.md` and `ISSUES.md` update. Afterwards `beta` is merged into `dev` (`git checkout dev && git merge beta`), never the other way.
+- **`dev`** is the next version, 2.1.0. Work for that version goes there, and the nightly builds are made from it (`.claude/rules/nightly.md`).
 - **`main`** holds the releases.
+
+**A request is for the branch that is checked out** (the maintainer, 2026-12-22). A feature asked for on `beta` is for 2.0: do not take it to `dev` because it is a feature. When it is for 2.1, the maintainer says so or switches to `dev` first. If something speaks for another branch, ask before switching.
 
 The "Build and test" workflow runs on pushes to all three; "Linux packages" runs on pushes to `dev` and `beta`.
 
