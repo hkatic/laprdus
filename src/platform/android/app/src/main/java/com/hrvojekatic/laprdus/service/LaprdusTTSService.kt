@@ -874,8 +874,18 @@ class LaprdusTTSService : TextToSpeechService() {
                 callback.error()
                 return
             }
-            if (!started && outcome != LaprdusTTS.StreamResult.STOPPED) {
+            if (!started && outcome == LaprdusTTS.StreamResult.FAILED) {
                 Log.e(TAG, "Synthesis returned no samples")
+                callback.error()
+                return
+            }
+            // A text nothing in which has a sound (SSML without words, a voice
+            // tag alone) is done, not failed. The framework is told of its
+            // start all the same: a client that has it written to a file
+            // would never hear that it is done.
+            if (!started && outcome == LaprdusTTS.StreamResult.DONE &&
+                callback.start(sampleRate, AudioFormat.ENCODING_PCM_16BIT, 1) != TextToSpeech.SUCCESS
+            ) {
                 callback.error()
                 return
             }
