@@ -203,7 +203,7 @@ pub fn has_tag(text: &str) -> bool {
 
 /// Appends a text in the style the tags have set, its first word with the
 /// emphasis that waits for one.
-fn push_text(text: &str, state: &mut TagState, style: &Style, out: &mut Vec<Piece>) {
+pub(super) fn push_text(text: &str, state: &mut TagState, style: &Style, out: &mut Vec<Piece>) {
     if text.is_empty() {
         return;
     }

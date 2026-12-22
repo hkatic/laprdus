@@ -114,6 +114,8 @@ fn cli_displays_help_with_h() {
 fn cli_displays_help_with_help() {
     let scratch = Scratch::new("help_long");
     let (exit_code, output) = scratch.run(&["--help"]);
+    // A screen reader with the voice tags on would carry one out
+    assert!(!laprdus::markup::tags::has_tag(&output));
 
     assert_eq!(exit_code, 0, "{output}");
     assert!(output.contains("LaprdusTTS"), "{output}");

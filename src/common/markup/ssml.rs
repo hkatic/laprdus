@@ -20,13 +20,15 @@ use super::{Emphasis, HostLocks, LONGEST_PAUSE_MS, Piece, Spelling, Style, date_
 use crate::language::Language;
 use crate::voice::{self, Voice};
 
+/// The pitch of the recorded voices as recorded (Hz), about: what a pitch in
+/// hertz (`<prosody pitch="+20Hz">`) is measured against.
+const RECORDED_F0: f32 = 120.0;
+
 /// What the parser has to know besides the text.
 pub struct Context<'a> {
     /// The language and the voice in use.
     pub language: Language,
     pub voice: Option<&'static Voice>,
-    /// The pitch of that voice (Hz), for a pitch given in hertz.
-    pub base_f0: f32,
     pub locks: HostLocks,
     /// A line break is the text's own, not the layout of the document.
     pub keep_lines: bool,
@@ -36,8 +38,8 @@ pub struct Context<'a> {
 
 /// Whether a text is a whole `<speak>` document: that element from the
 /// beginning to the end, after an XML declaration, comments and a document
-/// type. A text that only has a `<speak>` somewhere, such as a page about
-/// SSML, is none.
+/// type, and with nothing but comments behind it. A text that only has a
+/// `<speak>` somewhere, such as a page about SSML, is none.
 pub fn is_document(text: &str) -> bool {
     let mut rest = text;
     loop {
@@ -56,7 +58,11 @@ pub fn is_document(text: &str) -> bool {
     }
     let opens =
         rest.strip_prefix("<speak").is_some_and(|after| after.starts_with(|c: char| c == '>' || c.is_whitespace()));
-    let end = rest.trim_end().strip_suffix('>').map(str::trim_end);
+    let mut rest = rest.trim_end();
+    while let Some(comment) = rest.strip_suffix("-->").and_then(|inside| inside.rfind("<!--")) {
+        rest = rest[..comment].trim_end();
+    }
+    let end = rest.strip_suffix('>').map(str::trim_end);
     opens && end.is_some_and(|end| end.ends_with("</speak"))
 }
 
@@ -160,7 +166,7 @@ pub fn parse(text: &str, context: &mut Context<'_>) -> Vec<Piece> {
         phrase_ended: false,
         spoke: false,
     };
-    parser.document(text);
+    parser.document(text.trim_start_matches('\u{FEFF}'));
     parser.flush();
     parser.out
 }
@@ -266,6 +272,10 @@ impl Parser<'_, '_> {
         }
         let before = self.out.len();
         match self.context.tags.as_deref_mut() {
+            // What is to be spelled has no tags; those before it still hold
+            Some(state) if self.run_style.spelling != Spelling::None => {
+                tags::push_text(&run, state, &self.run_style, &mut self.out);
+            }
             Some(state) => tags::expand(&run, state, &self.run_style, &mut self.out),
             None => self.out.push(Piece::Text { text: run, style: self.run_style }),
         }
@@ -274,7 +284,12 @@ impl Parser<'_, '_> {
             self.out.insert(before, Piece::Boundary);
         }
         self.phrase_ended = false;
-        self.spoke = matches!(self.out.last(), Some(Piece::Text { .. }));
+        // (behind a tag there may be nothing but a space)
+        let spoken = |piece: &Piece| match piece {
+            Piece::Text { text, .. } => (!text.trim().is_empty()).then_some(true),
+            Piece::Pause(_) | Piece::Boundary => Some(false),
+        };
+        self.spoke = self.out[before..].iter().rev().find_map(spoken).unwrap_or(self.spoke);
     }
 
     /// Carries out a tag of an element; true when its content is not to be
@@ -392,13 +407,13 @@ impl Parser<'_, '_> {
 
     fn prosody(&mut self, tag: &Tag<'_>) {
         let locks = self.context.locks;
-        let base_f0 = self.context.base_f0;
+        let base_f0 = self.base_f0();
         let style = &mut self.style;
         if let Some(rate) = tag.attribute("rate").filter(|_| !locks.rate) {
             style.rate = clamp(style.rate * rate_multiplier(&rate));
         }
         if let Some(pitch) = tag.attribute("pitch").filter(|_| !locks.pitch) {
-            style.pitch = clamp(style.pitch * pitch_multiplier(&pitch, base_f0));
+            style.pitch = clamp(pitch_factor(&pitch, base_f0, style.pitch));
         }
         if let Some(range) = tag.attribute("range") {
             style.range = (style.range * range_multiplier(&range)).clamp(0.0, 4.0);
@@ -406,6 +421,16 @@ impl Parser<'_, '_> {
         if let Some(volume) = tag.attribute("volume").filter(|_| !locks.volume) {
             style.volume = volume_level(&volume, style.volume);
         }
+    }
+
+    /// The pitch of the voice that speaks here (Hz), which one given in hertz
+    /// is measured against.
+    fn base_f0(&self) -> f32 {
+        let language = self.style.language.unwrap_or(self.context.language);
+        self.style.voice.or(self.context.voice).map_or(RECORDED_F0, |voice| {
+            let voice = if voice.speaks(language) { voice } else { voice::stand_in(language) };
+            voice.speaker().map_or(RECORDED_F0 * voice.base_pitch, |speaker| speaker.base_f0)
+        })
     }
 
     /// `xml:lang`: a language that Laprdus does not speak keeps the one that
@@ -423,10 +448,16 @@ impl Parser<'_, '_> {
     }
 
     /// `<voice>`: by its name, or else the first that has the gender and the
-    /// age asked for. A voice that is not one of ours changes nothing.
+    /// age asked for. A voice that is not one of ours changes nothing. The
+    /// `languages` it has to speak name the language too, where nothing else
+    /// does: the first of them that Laprdus speaks.
     fn voice(&mut self, tag: &Tag<'_>) {
         let named = tag.attribute("name").and_then(|name| voice::by_names(&name));
-        if let Some((_, Some(language))) = named {
+        let wanted = tag.attribute("languages").unwrap_or_default();
+        // (each with the accent it may have: "sr:hr")
+        let mut wanted =
+            wanted.split_whitespace().filter_map(|code| Language::parse(code.split(':').next().unwrap_or(code)));
+        if let Some(language) = named.and_then(|(_, language)| language).or_else(|| wanted.next()) {
             self.speak(language);
         }
         self.language(tag);
@@ -533,12 +564,15 @@ fn is_signed(text: &str) -> bool {
     text.starts_with(['+', '-'])
 }
 
-/// "50%" → 0.5, "+10%" → 1.1, "1.5" → 1.5.
+/// "50%" → 0.5, "+10%" → 1.1, "1.5" → 1.5. "+10" is no value of SSML's; it is
+/// taken for "+10%", as the volume's is, and not for ten times the rate.
 fn multiplier(value: &str) -> f32 {
-    let factor = match value.strip_suffix('%') {
-        Some(percent) => number(percent).map(|n| if is_signed(value) { 1.0 + n / 100.0 } else { n / 100.0 }),
-        None => number(value),
-    };
+    let percent = value.strip_suffix('%');
+    let factor = number(percent.unwrap_or(value)).map(|n| match n {
+        n if is_signed(value) => 1.0 + n / 100.0,
+        n if percent.is_some() => n / 100.0,
+        n => n,
+    });
     factor.map_or(1.0, clamp)
 }
 
@@ -553,10 +587,12 @@ fn rate_multiplier(value: &str) -> f32 {
     }
 }
 
-/// Besides the names and percentages, semitones ("+2st") and hertz: a change
-/// ("+20Hz") or the pitch itself ("180Hz").
-fn pitch_multiplier(value: &str, base_f0: f32) -> f32 {
-    match value.trim().to_ascii_lowercase().as_str() {
+/// The pitch asked for, as a factor of the voice's own, with `outer` that of
+/// the text around it. Besides the names and percentages, semitones ("+2st")
+/// and hertz: a change ("+20Hz") or the pitch itself ("180Hz"), which
+/// replaces the one around it.
+fn pitch_factor(value: &str, base_f0: f32, outer: f32) -> f32 {
+    let factor = match value.trim().to_ascii_lowercase().as_str() {
         "x-low" => 0.5,
         "low" => 0.75,
         "medium" | "default" => 1.0,
@@ -564,15 +600,16 @@ fn pitch_multiplier(value: &str, base_f0: f32) -> f32 {
         "x-high" => 2.0,
         value => {
             if let Some(semitones) = value.strip_suffix("st") {
-                return number(semitones).map_or(1.0, |n| clamp((n / 12.0).exp2()));
+                return outer * number(semitones).map_or(1.0, |n| (n / 12.0).exp2());
             }
             if let Some(hertz) = value.strip_suffix("hz") {
-                let base = if is_signed(value) { base_f0 } else { 0.0 };
-                return number(hertz).map_or(1.0, |n| clamp((base + n) / base_f0));
+                let base = if is_signed(value) { outer } else { 0.0 };
+                return number(hertz).map_or(outer, |n| base + n / base_f0);
             }
             multiplier(value)
         }
-    }
+    };
+    outer * factor
 }
 
 /// The size of the pitch movements. A range in hertz or semitones is one of

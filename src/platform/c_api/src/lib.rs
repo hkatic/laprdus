@@ -493,6 +493,14 @@ api! {
         })
     }
 
+    fn laprdus_note_host_pause(handle: LaprdusHandle, length_ms: i32) -> LaprdusError
+    = LAPRDUS_ERROR_INVALID_PARAMETER => {
+        with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| {
+            h.engine.note_host_pause(u32::try_from(length_ms).ok());
+            LAPRDUS_OK
+        })
+    }
+
     fn laprdus_set_inflection_level(handle: LaprdusHandle, level: f32) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
         set!(handle, |p| p.inflection_level = level)
     }
