@@ -423,7 +423,11 @@ def main():
               digits == reference.render("hr", '<speak><say-as interpret-as="digits">125</say-as></speak>'))
         check("<say-as> of a date is the date",
               speak(engine, Site(), (SPVA_SPEAK, "2026-12-21", 0, {"category": "date_ymd"}))
-              == reference.render("hr", "21.12.2026."))
+              == reference.render("hr", "21.12.2026"))
+        check("<say-as> of a date before a capital letter ends no sentence",
+              speak(engine, Site(), (SPVA_SPEAK, "Dana ", 0), (SPVA_SPEAK, "2026-12-21", 0, {"category": "date_ymd"}),
+                    (SPVA_SPEAK, " Ivan dolazi.", 0))
+              == reference.render("hr", "Dana 21.12.2026 Ivan dolazi."))
         # .NET names the system's language for every text
         for language in (0x41A, 0x81A, 0x409):
             check(f"a language of the whole text ({language:#x}) leaves the voice its own",
