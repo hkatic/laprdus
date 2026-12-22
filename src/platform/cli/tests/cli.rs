@@ -414,13 +414,29 @@ fn cli_accepts_bass_midrange_and_treble() {
     assert_ne!(code, 0, "{output}");
 }
 
+/// `--word-pauses` puts a pause between the words
+#[test]
+fn cli_puts_a_pause_between_words() {
+    let scratch = Scratch::new("word-pauses");
+    let file = scratch.file("words.wav");
+    let size = |arguments: &[&str]| {
+        let (code, output) = scratch.write(arguments, &file, "Danas sam vidio more.");
+        assert_eq!(code, 0, "{output}");
+        file_size(&file)
+    };
+    let plain = size(&[]);
+    assert_eq!(size(&["--word-pauses", "0"]), plain);
+    // Two bytes a sample: 400 ms are 17,640
+    assert!(size(&["--word-pauses", "400"]) > plain + 3 * 15000);
+}
+
 /// A `<speak>` document is followed, `--plain` reads it out, and voice tags
 /// wait for `--voice-tags`
 #[test]
 fn cli_follows_ssml_and_voice_tags() {
     let scratch = Scratch::new("markup");
     let file = scratch.file("markup.wav");
-    let mut size = |arguments: &[&str], text: &str| {
+    let size = |arguments: &[&str], text: &str| {
         let (code, output) = scratch.write(arguments, &file, text);
         assert_eq!(code, 0, "{output}");
         file_size(&file)

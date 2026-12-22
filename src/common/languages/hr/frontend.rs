@@ -78,8 +78,8 @@ impl LanguageFrontend for Frontend {
 }
 
 impl crate::text::Frontend for Frontend {
-    fn process(&self, text: &[char], punct: Punctuation, letter_sounds: bool) -> Utterance {
-        clause::process(self, text, punct, letter_sounds)
+    fn read(&self, text: &[char], punct: Punctuation, letter_sounds: bool, word_pauses: bool) -> Utterance {
+        clause::process(self, text, punct, letter_sounds, word_pauses)
     }
 
     fn letter_sound(&self, letter: &[char]) -> Utterance {

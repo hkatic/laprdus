@@ -92,9 +92,10 @@ impl FormantSynthesizer {
             if self.cancel.is_cancelled() {
                 break;
             }
-            let mut utt = frontend.process(group, punct, letter_sounds);
-            utt.sentence_initial = delivery.sentence_initial && first;
             // A song has no place for a pause of the text: its rests are the song's.
+            let word_pauses = delivery.word_pause_ms > 0 && !self.is_singing();
+            let mut utt = frontend.read(group, punct, letter_sounds, word_pauses);
+            utt.sentence_initial = delivery.sentence_initial && first;
             if self.is_singing() {
                 let style = utt.phones.first().map_or(0, |phone| phone.style);
                 self.render_utterance(&utt, &delivery.params(style), &mut audio, true);
@@ -105,6 +106,9 @@ impl FormantSynthesizer {
             // after another, so that the sounds before a pause end as they do
             // before any pause, with a silence between them.
             let parts = delivery.parts(&utt, first, groups.peek().is_none());
+            if word_pauses && !audio.is_empty() {
+                audio.extend(silence(delivery.word_pause_ms)); // a new breath is a new word
+            }
             for (k, part) in parts.iter().enumerate() {
                 if self.cancel.is_cancelled() {
                     break;

@@ -160,6 +160,7 @@ impl UserSettings {
                 comma_pause_ms: pause("comma", 100),
                 newline_pause_ms: pause("newline", 100),
                 spelling_pause_ms: pause("spelling", 200),
+                word_pause_ms: pause("words", 0),
             },
             spelling_speed: (number("spelling", "speed", SPELLING_SPEED_DEFAULT as f32) as i32)
                 .clamp(SPELLING_SPEED_MIN, SPELLING_SPEED_MAX),
@@ -198,7 +199,7 @@ impl UserSettings {
     pub fn to_json(&self) -> String {
         let text = |value: &str| Value::from(value).to_string();
         let words = |digits| if digits { "\"digits\"" } else { "\"words\"" };
-        let values: [(&str, String); 26] = [
+        let values: [(&str, String); 27] = [
             ("{user_enabled}", self.user_dictionaries_enabled.to_string()),
             ("{speed}", self.speed.to_string()),
             ("{pitch}", self.user_pitch.to_string()),
@@ -220,6 +221,7 @@ impl UserSettings {
             ("{comma}", self.pauses.comma_pause_ms.to_string()),
             ("{newline}", self.pauses.newline_pause_ms.to_string()),
             ("{spelling_pause}", self.pauses.spelling_pause_ms.to_string()),
+            ("{word_pause}", self.pauses.word_pause_ms.to_string()),
             ("{spelling_speed}", self.spelling_speed.to_string()),
             (
                 "{spelling_mode}",
@@ -281,6 +283,7 @@ const SETTINGS_TEMPLATE: &str = r#"{
         "pauses.comma": "Pause after commas in milliseconds, 0-2000",
         "pauses.newline": "Pause at newlines in milliseconds, 0-2000",
         "pauses.spelling": "Pause between spelled characters in milliseconds, 0-2000",
+        "pauses.words": "Pause between words in milliseconds, 0-2000, default 0 (none is added)",
         "spelling.speed": "Lower values add longer pauses after each character. Characters always use the normal speech rate. 100% adds no extra pause; default 50%.",
         "spelling.mode": "How letters are spelled: 'sounds' (the sound of each letter; default) or 'names' (be, ce, de)",
         "force.speed": "Use Laprdus speed setting instead of system/SAPI5 (true/false)",
@@ -319,7 +322,8 @@ const SETTINGS_TEMPLATE: &str = r#"{
         "sentence": {sentence},
         "comma": {comma},
         "newline": {newline},
-        "spelling": {spelling_pause}
+        "spelling": {spelling_pause},
+        "words": {word_pause}
     },
 
     "spelling": {
@@ -492,6 +496,7 @@ mod tests {
                 comma_pause_ms: 40,
                 newline_pause_ms: 0,
                 spelling_pause_ms: 300,
+                word_pause_ms: 80,
             },
             ..UserSettings::default()
         };

@@ -722,6 +722,9 @@ pub struct Phone {
     pub break_before: bool,
     /// ... and it is the longer one between two items (`ITEM_BREAK_MARK`).
     pub item_break: bool,
+    /// The user's pause between words stands before this word
+    /// (`Utterance::word_pause_ms`).
+    pub word_pause: bool,
     pub accent: Accent,
     /// 0 clitic, 1 function word, 2 content word.
     pub prominence: u8,
@@ -750,6 +753,7 @@ impl Default for Phone {
             lone_letter: false,
             break_before: false,
             item_break: false,
+            word_pause: false,
             accent: Accent::None,
             prominence: 0,
             word: 0,

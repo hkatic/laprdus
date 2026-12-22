@@ -348,6 +348,7 @@ fn c_api_sets_parameters() {
         assert_eq!(laprdus_set_sentence_pause(engine.0, 100), LAPRDUS_OK);
         assert_eq!(laprdus_set_comma_pause(engine.0, 50), LAPRDUS_OK);
         assert_eq!(laprdus_set_newline_pause(engine.0, 200), LAPRDUS_OK);
+        assert_eq!(laprdus_set_word_pause(engine.0, 80), LAPRDUS_OK);
         // Number mode
         assert_eq!(laprdus_set_number_mode(engine.0, LAPRDUS_NUMBER_MODE_DIGIT), LAPRDUS_OK);
         assert_eq!(laprdus_get_number_mode(engine.0), LAPRDUS_NUMBER_MODE_DIGIT);
@@ -1164,6 +1165,32 @@ fn a_host_may_say_what_its_text_is() {
 }
 
 /// Voice tags are text until they are switched on, and hold for one utterance
+#[test]
+fn the_pause_between_words_has_a_setter() {
+    let text = "Danas sam vidio more.";
+    let engine = Engine::formant("zvonko");
+    let plain = engine.speak(text);
+    let params = LaprdusVoiceParams { speed: 1.0, pitch: 1.0, volume: 1.0 };
+    // SAFETY: a live handle or a null one, a valid structure and plain values.
+    unsafe {
+        assert_eq!(laprdus_get_word_pause(engine.0), 0);
+        assert_eq!(laprdus_set_word_pause(engine.0, 300), LAPRDUS_OK);
+        assert_eq!(laprdus_get_word_pause(engine.0), 300);
+        // Three pauses of 300 ms, less what words said together share
+        let paused = engine.speak(text);
+        assert!(paused.len() > plain.len() + 3 * 5500, "{} and {}", paused.len(), plain.len());
+        // Every pause but the spelling one outlives the other parameters
+        assert_eq!(laprdus_set_voice_params(engine.0, &params), LAPRDUS_OK);
+        assert_eq!(laprdus_get_word_pause(engine.0), 300);
+        assert_eq!(laprdus_set_word_pause(engine.0, 9999), LAPRDUS_OK);
+        assert_eq!(laprdus_get_word_pause(engine.0), 2000);
+        assert_eq!(laprdus_set_word_pause(engine.0, 0), LAPRDUS_OK);
+        assert!(engine.speak(text) == plain);
+        assert_eq!(laprdus_get_word_pause(null_mut()), 0);
+        assert_eq!(laprdus_set_word_pause(null_mut(), 100), LAPRDUS_ERROR_INVALID_HANDLE);
+    }
+}
+
 #[test]
 fn voice_tags_have_a_switch() {
     let engine = Engine::formant("zvonko");

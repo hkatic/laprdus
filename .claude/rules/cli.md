@@ -79,6 +79,7 @@ echo "Text" | laprdus.exe -o output.wav
 | `-m, --spelling-mode` | `names` (be, ce, de; default) or `sounds` (b, c, d) |
 | `-c, --comma-pauses` | Comma pause duration in ms |
 | `-e, --period-pauses` | Period pause duration in ms |
+| `--word-pauses` | Pause between words in ms (0-2000; default: 0, none) |
 | `-o, --output-file` | Output to WAV file |
 | `-i, --input-file` | Read text from file |
 | `-D, --data-dir` | Voice data directory |
@@ -147,6 +148,7 @@ laprdus -l
 | `-x` | `--exclamationmark-pauses` | Exclamation pause duration in ms |
 | `-q` | `--questionmark-pauses` | Question mark pause duration in ms |
 | `-n` | `--newline-pauses` | Newline pause duration in ms |
+| | `--word-pauses` | Pause between words in ms (0-2000, default 0: none) |
 | `-o` | `--output-file` | Output to WAV file |
 | `-i` | `--input-file` | Read text from file |
 | `-h` | `--help` | Show help |
