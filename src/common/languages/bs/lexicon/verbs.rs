@@ -290,4 +290,9 @@ pub(crate) static VERBS: &[&str] = &[
     // falling present smȃtrām is in the lexicon; blagoslòviti, blagòslovīm,
     // blagòslovljen (blagoslovi is also the plural of blȁgoslov)
     "sm/a:tr=a", "blagosl'ov=i<pn",
+    // The accent queue of 22 December 2026 (ISSUES.md I-79): ùništiti,
+    // pòsjetiti and pòsetiti, nàzdraviti, and nedòstajati in every form
+    // (Školski rječnik); uskrátiti with its present on the long a (uskrátīm,
+    // uskrátē), as the maintainer marks uskrate, where Školski has ùskrātīm
+    "/uništ=i", "p/osjet=i", "p/oset=i", "n/azdrav=i", "ned'ostaj=te", "uskr/a:t=i",
 ];
