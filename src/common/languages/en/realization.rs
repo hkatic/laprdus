@@ -989,6 +989,20 @@ impl Realization for English {
         }
     }
 
+    fn closes_from_the_vowel(&self) -> bool {
+        true
+    }
+
+    fn parts_vowels_of_words(&self) -> bool {
+        true
+    }
+
+    /// Slightly wider than elsewhere, so that the points flow like the bumps
+    /// of the Croatian melody.
+    fn smoothing_ms(&self, speed: f32) -> f32 {
+        (22.0 / speed.max(1.0)).max(11.0)
+    }
+
     fn melody(&self, utt: &Utterance, syllables: &[Syllable], total_ms: f32, speed: f32) -> Vec<(f32, f32)> {
         melody(self, utt, syllables, total_ms, speed)
     }

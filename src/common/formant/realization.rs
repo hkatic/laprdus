@@ -136,6 +136,24 @@ pub trait Realization: Sync {
 
     fn levels(&self) -> Levels;
 
+    /// Whether the closure of a stop right after a vowel takes its place from
+    /// that vowel, whatever `context()` names.
+    fn closes_from_the_vowel(&self) -> bool {
+        false
+    }
+
+    /// Whether the voice dips where a word that begins with a vowel follows
+    /// one that ends in a vowel, as it does in a language without a
+    /// realization of its own.
+    fn parts_vowels_of_words(&self) -> bool {
+        false
+    }
+
+    /// How slowly the pitch follows the points of `melody()` (ms), at `speed`.
+    fn smoothing_ms(&self, _speed: f32) -> f32 {
+        16.0
+    }
+
     /// The melody: points of (ms, semitones around the voice's pitch) in
     /// rising time, joined by straight lines and then smoothed.
     fn melody(&self, utt: &Utterance, syllables: &[Syllable], total_ms: f32, speed: f32) -> Vec<(f32, f32)>;
