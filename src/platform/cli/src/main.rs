@@ -111,9 +111,9 @@ Options:
       --treble PERCENT       Treble 0-100: above 4 kHz, -12 dB at 0, +12 dB at 100
                              (default: 50 = the sound as it is)
   -d, --numbers-digits       Speak numbers as digits (jedan-dva-tri)
-      --voice-tags           Follow voice tags in the text, such as `vs75 (rate),
-                             `vb60 (pitch), `v2 (voice) or `p500 (pause);
-                             off, they are read out
+      --voice-tags           Follow voice tags in the text: a backquote with a
+                             code, such as vs75 (rate), vb60 (pitch), v2 (voice)
+                             or p500 (pause); off, they are read out
       --plain                Read a <speak> document (SSML) out as it is
                              written, instead of following it
   -s, --spell                Spell the text character by character

@@ -8,7 +8,7 @@ mod support;
 use laprdus::engine::Engine;
 use laprdus::language::Language;
 use laprdus::markup::{Markup, TextOptions};
-use laprdus::params::PauseSettings;
+use laprdus::params::{PauseSettings, SpellingMode};
 use support::{data_dir, peak, pitch_hz_in};
 
 fn engine(voice: &str, word_pause_ms: u32) -> Engine {
@@ -143,6 +143,12 @@ fn the_pause_stands_between_the_parts_of_an_utterance() {
     assert_eq!(engine.synthesize_with("mali", next).unwrap().len(), mali.len() + 4410);
     // A new utterance begins at once
     assert!(engine.synthesize_with("mali", first).unwrap() == mali);
+    // A silence the host plays itself is the pause between the two, as a
+    // <break> is; the text after that one has the user's again
+    engine.synthesize_with("Dolje", first).unwrap();
+    engine.note_host_pause(None);
+    assert!(engine.synthesize_with("mali", next).unwrap() == mali);
+    assert!(engine.synthesize_with("mali", next).unwrap() == after);
     // In markup: another voice in mid-sentence, and a pause of its own
     let voices = "<speak>Dolje <voice name=\"stojan\">mali</voice></speak>";
     about(&silences(&engine.synthesize(voices).unwrap()), &[300.0], "voices");
@@ -167,6 +173,42 @@ fn songs_and_spelled_characters_have_no_pause_between_words() {
             };
             assert!(spell(500) == spell(0), "{voice}, {language:?}");
         }
+    }
+}
+
+#[test]
+fn the_pause_is_what_a_shorter_one_lacks_and_not_added_to_a_longer_one() {
+    let audio = |word: u32, sentence: u32, document: &str| {
+        let mut engine = engine("zvonko", word);
+        engine.update_pauses(|pauses| pauses.sentence_pause_ms = sentence);
+        ms(engine.synthesize(document).unwrap().len())
+    };
+    // Two paragraphs are a sentence's pause and a comma's apart already
+    let paragraphs = "<speak><p>Dobar.</p><p>Dan.</p></speak>";
+    assert_eq!(audio(500, 500, paragraphs), audio(0, 500, paragraphs));
+    let longer = audio(500, 100, paragraphs) - audio(0, 100, paragraphs);
+    assert!((longer - 300.0).abs() < 1.0, "{longer}");
+    // What is spelled is one of the words: 600 ms before it, and behind it
+    // what its own pause of about 300 lacks; none between its characters
+    let spelled = "<speak>Slovo <say-as interpret-as=\"characters\">ab</say-as> dobro</speak>";
+    let own = {
+        let mut engine = engine("zvonko", 0);
+        f64::from(engine.synthesize_spelled("b", false).unwrap().1)
+    };
+    let longer = audio(600, 100, spelled) - audio(0, 100, spelled);
+    assert!((longer - (600.0 + 600.0 - own)).abs() < 5.0, "{longer}, own {own}");
+}
+
+#[test]
+fn a_spelled_character_leaves_the_text_after_it_alone() {
+    let next = TextOptions { markup: Markup::Plain, continues: true };
+    let mut engine = engine("zvonko", 600);
+    let alone = engine.synthesize("dan").unwrap();
+    for mode in [SpellingMode::LetterSounds, SpellingMode::LetterNames] {
+        engine.update_params(|params| params.spelling_mode = mode);
+        engine.synthesize("Dobar").unwrap();
+        engine.synthesize_spelled("a", true).unwrap();
+        assert!(engine.synthesize_with("dan", next).unwrap() == alone, "{mode:?}");
     }
 }
 

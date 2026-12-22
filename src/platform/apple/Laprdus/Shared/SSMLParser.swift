@@ -270,6 +270,15 @@ enum SSMLParser {
         return nil
     }
 
+    /// "50%" → 0.5, "+10%" → 1.1, "1.5" → 1.5. "+10" is no value of SSML's; it
+    /// is taken for "+10%", as the volume's is, and not for ten times the rate.
+    private static func multiplier(from value: String) -> Float {
+        let percent = value.hasSuffix("%")
+        guard let number = Float(percent ? String(value.dropLast()) : value) else { return 1.0 }
+        if value.hasPrefix("+") || value.hasPrefix("-") { return clamp(1.0 + number / 100.0) }
+        return clamp(percent ? number / 100.0 : number)
+    }
+
     /// "50%" → 0.5, "+10%" → 1.1, "1.5" → 1.5, plus the SSML keyword scale.
     private static func rateMultiplier(from value: String) -> Float {
         let lowered = value.lowercased().trimmingCharacters(in: .whitespaces)
@@ -281,19 +290,7 @@ enum SSMLParser {
         case "x-fast": return 2.0
         default: break
         }
-        if lowered.hasSuffix("%") {
-            let body = String(lowered.dropLast())
-            if body.hasPrefix("+") || body.hasPrefix("-"), let delta = Float(body) {
-                return clamp(1.0 + delta / 100.0)
-            }
-            if let percent = Float(body) {
-                return clamp(percent / 100.0)
-            }
-        }
-        if let numeric = Float(lowered) {
-            return clamp(numeric)
-        }
-        return 1.0
+        return multiplier(from: lowered)
     }
 
     /// "+50%" → 1.5, "-25%" → 0.75, "150%" → 1.5, plus SSML keywords.
@@ -307,19 +304,7 @@ enum SSMLParser {
         case "x-high": return 2.0
         default: break
         }
-        if lowered.hasSuffix("%") {
-            let body = String(lowered.dropLast())
-            if body.hasPrefix("+") || body.hasPrefix("-"), let delta = Float(body) {
-                return clamp(1.0 + delta / 100.0)
-            }
-            if let percent = Float(body) {
-                return clamp(percent / 100.0)
-            }
-        }
-        if let numeric = Float(lowered) {
-            return clamp(numeric)
-        }
-        return 1.0
+        return multiplier(from: lowered)
     }
 
     /// The volume a <prosody volume="..."> asks for, 0 to 1, with 1 the

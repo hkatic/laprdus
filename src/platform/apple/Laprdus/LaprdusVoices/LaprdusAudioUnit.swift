@@ -185,15 +185,21 @@ public class LaprdusAudioUnit: AVSpeechSynthesisProviderAudioUnit {
                     owedPause = chunk.finalPause
                 case .pause(let seconds):
                     // The break alone sets the gap after a spelled character.
+                    // So it does between two words, whatever the user's
+                    // pause between words.
                     owedPause = 0
+                    engine.noteHostPause()
                     samples.append(contentsOf: silence(seconds: seconds))
                 case .phraseBoundary:
                     // The engine ends an unpunctuated phrase without a pause,
                     // so phrases the host keeps apart get the one the user
                     // chose for commas; after a spelled part it is the whole
-                    // gap.
+                    // gap. A longer pause between words stands here too, in
+                    // its place and not on top of it.
                     owedPause = 0
-                    samples.append(contentsOf: silence(seconds: Double(max(0, min(settings.commaPause, 2000))) / 1000))
+                    let pause = max(0, min(settings.commaPause, 2000))
+                    engine.noteHostPause(milliseconds: pause)
+                    samples.append(contentsOf: silence(seconds: Double(pause) / 1000))
                 }
             }
             // A request that ends with a spelled character keeps that

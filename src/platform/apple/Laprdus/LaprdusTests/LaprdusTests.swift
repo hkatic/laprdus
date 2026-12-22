@@ -1012,6 +1012,10 @@ struct SSMLParserTests {
     @Test func clampsOutOfRangeValues() {
         // The formant voices' range; the engine narrows it for the recorded voices.
         #expect(SSMLParser.parse("<speak><prosody rate=\"9.0\">Test</prosody></speak>").speech.first?.rate == 4.0)
+        // A bare number with a sign is a percentage, not ten times the rate
+        let signed = SSMLParser.parse("<speak><prosody rate=\"+10\" pitch=\"-20\">Test</prosody></speak>").speech.first
+        #expect(signed?.rate == 1.1)
+        #expect(signed?.pitch == 0.8)
         #expect(SSMLParser.parse("<speak><prosody rate=\"0.01\">Test</prosody></speak>").speech.first?.rate == 0.25)
         #expect(SSMLParser.parse("<speak><prosody pitch=\"+900%\">Test</prosody></speak>").speech.first?.pitch == 4.0)
     }

@@ -210,12 +210,13 @@ impl Style {
 
     /// Whether a text goes on in this style without a new start: the same
     /// voice, language and way of reading. Everything else may change inside
-    /// a sentence.
+    /// a sentence; what is spelled has no sentence, so there nothing may.
     pub fn goes_on(&self, other: &Self) -> bool {
         self.voice == other.voice
             && self.language == other.language
             && self.digits == other.digits
             && self.spelling == other.spelling
+            && (self.spelling == Spelling::None || self == other)
     }
 }
 
@@ -284,8 +285,10 @@ fn entity(text: &str) -> Option<(char, usize)> {
 
 /// A date written in the order `format` gives (`mdy`, `dmy`, `ymd`, `dm`,
 /// `md`, `my`, `ym`; `yyyymmdd` too) as the engine's languages write it, day,
-/// month, year with periods, which the number reader reads as a date. `None`
-/// for a text that is not such a date: it is read as it is written.
+/// month, year with periods, which the number reader reads as a date. A period
+/// after the year is only there where the text has one: before a capital
+/// letter it would end the sentence. `None` for a text that is not such a
+/// date: it is read as it is written.
 pub fn date_text(text: &str, format: &str) -> Option<String> {
     let mut order: Vec<char> = format.chars().map(|c| c.to_ascii_lowercase()).filter(|c| "dmy".contains(*c)).collect();
     order.dedup();
@@ -314,7 +317,9 @@ pub fn date_text(text: &str, format: &str) -> Option<String> {
         field.parse::<u32>().ok().filter(|_| field.len() <= 4)
     };
     match (field('d'), field('m'), field('y')) {
-        (Some(d @ 1..=31), Some(m @ 1..=12), Some(y)) => Some(format!("{d}.{m}.{y}.")),
+        (Some(d @ 1..=31), Some(m @ 1..=12), Some(y)) => {
+            Some(format!("{d}.{m}.{y}{}", if text.trim_end().ends_with('.') { "." } else { "" }))
+        }
         (Some(d @ 1..=31), Some(m @ 1..=12), None) => Some(format!("{d}.{m}.")),
         (None, Some(m @ 1..=12), Some(y)) => Some(format!("{m}/{y}")),
         _ => None,

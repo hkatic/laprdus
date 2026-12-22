@@ -340,6 +340,23 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_set_host_locks(
 );
 
 /**
+ * Tell the engine that the host plays a silence of its own now, between the
+ * last text and one that goes on the same utterance (LAPRDUS_TEXT_CONTINUES),
+ * so that the user's pause between words is not added to it. Call it on the
+ * thread that synthesizes.
+ * @param handle Engine handle.
+ * @param length_ms A negative number for a silence that is as long as it has
+ *        to be, as a <break> of SSML is. Otherwise its length: a longer pause
+ *        between words is still kept, and the next text begins with what is
+ *        missing.
+ * @return LAPRDUS_OK on success, error code on failure.
+ */
+LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_note_host_pause(
+    LaprdusHandle handle,
+    int32_t length_ms
+);
+
+/**
  * Set the inflection level of every voice (on the singing presets it sets
  * the depth of the vibrato, 0 switches it off): how large the pitch
  * movements are. 0.0 is a monotone, 0.5 (the default) the movements as
@@ -1311,8 +1328,9 @@ LAPRDUS_API uint32_t LAPRDUS_CALL laprdus_get_newline_pause(LaprdusHandle handle
  * the melody of the sentence goes on over it. Two words never stand closer
  * than it, so a shorter pause of a comma or a sentence end between two words
  * is as long. A preposition without a vowel (s, k, Slovenian v, z, h) stays
- * with its word, and what is written as one word stays whole (USB, A17). The
- * singing presets and spelled characters have none.
+ * with its word, and what is written as one word stays whole (USB, A17), but a
+ * number has it between its words (25, H2O). The singing presets have none,
+ * nor have spelled characters among themselves.
  * @param handle Engine handle.
  * @param pause_ms Pause duration in milliseconds (0-2000, default 0: none).
  * @return LAPRDUS_OK on success, error code on failure.
