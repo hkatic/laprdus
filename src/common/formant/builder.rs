@@ -1520,11 +1520,11 @@ impl<'a> ClauseBuilder<'a> {
                 loc[2] = if cv[1] > 1500.0 * scale { loc[1] + 450.0 * scale } else { 2050.0 * scale };
             }
 
-            // For a realization language (English), a stop closure immediately
+            // Where the language says so (English), a stop closure immediately
             // after a vowel coarticulates with that preceding vowel (so the
             // offglide of "Michael" or "like" pinches into a velar closure
             // instead of crashing down toward a following dark /l/ like a /p/).
-            let place_ctx = if self.realization.is_some()
+            let place_ctx = if self.realization.is_some_and(|own| own.closes_from_the_vowel())
                 && seg.kind == SegKind::Closure
                 && i > 0
                 && is_full_vowel(&self.segs[i - 1])
@@ -1910,8 +1910,10 @@ impl<'a> ClauseBuilder<'a> {
         }
 
         // Vowels across a word boundary ("video uradak", "the English", "to a"):
-        // the voice dips briefly at the join, as at a soft glottal onset.
-        if !self.singing {
+        // the voice dips briefly at the join, as at a soft glottal onset. A
+        // language with a realization of its own says whether (English does;
+        // Spanish joins such vowels).
+        if !self.singing && self.realization.is_none_or(|own| own.parts_vowels_of_words()) {
             for pair in self.segs.windows(2) {
                 let (x, y) = (&pair[0], &pair[1]);
                 if x.kind != SegKind::Plain || y.kind != SegKind::Plain || x.ph == Ph::Sil || y.ph == Ph::Sil {
@@ -2266,9 +2268,8 @@ impl<'a> ClauseBuilder<'a> {
             .collect();
 
         // Smooth the contour (forward and backward for zero lag): the larynx
-        // cannot follow corners. English uses slightly wider smoothing so its
-        // target points flow organically like Croatian's superposed bumps.
-        let smooth_ms = if self.realization.is_some() { (22.0 / self.speed.max(1.0)).max(11.0) } else { 16.0 };
+        // cannot follow corners.
+        let smooth_ms = self.realization.map_or(16.0, |own| own.smoothing_ms(self.speed));
         smooth_both_ways(&mut st, (-FRAME_MS / smooth_ms).exp());
 
         // Pitch starts higher after a voiceless consonant and settles quickly.
