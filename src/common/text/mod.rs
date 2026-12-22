@@ -40,7 +40,15 @@ pub trait Frontend {
     /// as when it is spelled; otherwise by its name, "be". A preposition (s,
     /// k) stays one, and the letters of an abbreviation (USB, s.a.r.s.) are
     /// always named.
-    fn process(&self, text: &[char], punct: Punctuation, letter_sounds: bool) -> Utterance;
+    fn process(&self, text: &[char], punct: Punctuation, letter_sounds: bool) -> Utterance {
+        self.read(text, punct, letter_sounds, false)
+    }
+
+    /// The same; with `word_pauses` the user has a pause between the words:
+    /// every word that gets one is marked (`Phone::word_pause`) and keeps the
+    /// sounds it has alone, since nothing runs together over a pause (bez
+    /// zuba, otherwise said as bezuba).
+    fn read(&self, text: &[char], punct: Punctuation, letter_sounds: bool, word_pauses: bool) -> Utterance;
 
     /// The sound of one letter alone, for spelling by sounds: a vowel as a
     /// stressed syllable, a consonant followed by a short neutral vowel

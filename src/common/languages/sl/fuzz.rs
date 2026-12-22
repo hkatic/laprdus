@@ -111,8 +111,8 @@ fn awkward_clauses_do_not_panic() {
         let text = clause(&mut rng);
         let punct = *rng.pick(PUNCTUATION);
         let user = (round % 3 == 0).then_some(&user.slovenian);
-        for letter_sounds in [false, true] {
-            let utt = process(&text, punct, letter_sounds, user);
+        for (letter_sounds, word_pauses) in [(false, false), (true, true)] {
+            let utt = process(&text, punct, letter_sounds, word_pauses, user);
             assert!(utt.slovenian);
             // The words of the phones are in order, and every stressed phone
             // carries a syllable (the r of a syllabic r with its schwa)
@@ -123,7 +123,7 @@ fn awkward_clauses_do_not_panic() {
     // Long runs of one thing
     for part in ["a", "r", "v ", "je ", "meni ", "samo je ", "narekovaj ", "\u{301}", "\u{E000}", "ǆ", "A17 ", "- "] {
         let text: Vec<char> = part.repeat(700).chars().collect();
-        process(&text, Punctuation::Question, true, None);
+        process(&text, Punctuation::Question, true, false, None);
     }
 }
 

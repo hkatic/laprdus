@@ -178,10 +178,10 @@ LAPRDUS_API int LAPRDUS_CALL laprdus_is_initialized(LaprdusHandle handle);
  *
  * Sets the speed, pitch and volume of the structure, and every other
  * parameter back to its default, with one exception: the pauses after a
- * sentence, a comma and a new line stay as they were set (see
- * laprdus_set_sentence_pause, laprdus_set_comma_pause and
- * laprdus_set_newline_pause), and the getters of those pauses go on
- * answering them. The spelling pause goes back to its default.
+ * sentence, a comma and a new line and between words stay as they were set
+ * (see laprdus_set_sentence_pause, laprdus_set_comma_pause,
+ * laprdus_set_newline_pause and laprdus_set_word_pause), and the getters of
+ * those pauses go on answering them. The spelling pause goes back to its default.
  * @param handle Engine handle.
  * @param params Pointer to voice parameters structure.
  * @return LAPRDUS_OK on success, error code on failure.
@@ -1256,6 +1256,31 @@ LAPRDUS_API uint32_t LAPRDUS_CALL laprdus_get_comma_pause(LaprdusHandle handle);
  * @return Pause duration in milliseconds.
  */
 LAPRDUS_API uint32_t LAPRDUS_CALL laprdus_get_newline_pause(LaprdusHandle handle);
+
+/**
+ * Set the pause between the words of a clause.
+ *
+ * It stands before every word written apart, as long at every speech rate, and
+ * the melody of the sentence goes on over it. Two words never stand closer
+ * than it, so a shorter pause of a comma or a sentence end between two words
+ * is as long. A preposition without a vowel (s, k, Slovenian v, z, h) stays
+ * with its word, and what is written as one word stays whole (USB, A17). The
+ * singing presets and spelled characters have none.
+ * @param handle Engine handle.
+ * @param pause_ms Pause duration in milliseconds (0-2000, default 0: none).
+ * @return LAPRDUS_OK on success, error code on failure.
+ */
+LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_set_word_pause(
+    LaprdusHandle handle,
+    uint32_t pause_ms
+);
+
+/**
+ * Get the pause between words.
+ * @param handle Engine handle.
+ * @return Pause duration in milliseconds.
+ */
+LAPRDUS_API uint32_t LAPRDUS_CALL laprdus_get_word_pause(LaprdusHandle handle);
 
 /**
  * Set pause duration between spelled characters.

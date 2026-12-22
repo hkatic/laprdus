@@ -1089,6 +1089,17 @@ api! {
         get!(handle, 100, |p| p.pause_settings.newline_pause_ms)
     }
 
+    fn laprdus_set_word_pause(handle: LaprdusHandle, pause_ms: u32) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
+        with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| {
+            h.engine.update_pauses(|pauses| pauses.word_pause_ms = pause_ms);
+            LAPRDUS_OK
+        })
+    }
+
+    fn laprdus_get_word_pause(handle: LaprdusHandle) -> u32 = 0 => {
+        get!(handle, 0, |p| p.pause_settings.word_pause_ms)
+    }
+
     fn laprdus_set_spelling_pause(handle: LaprdusHandle, pause_ms: u32) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
         with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| {
             h.engine.set_spelling_pause(pause_ms);

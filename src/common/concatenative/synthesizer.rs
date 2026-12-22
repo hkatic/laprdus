@@ -162,7 +162,7 @@ impl ConcatSynthesizer {
             return Vec::new();
         }
         let letter_sounds = delivery.params(0).spelling_mode == SpellingMode::LetterSounds;
-        let mut utt = frontend.process(text, punct, letter_sounds);
+        let mut utt = frontend.read(text, punct, letter_sounds, delivery.word_pause_ms > 0);
         utt.sentence_initial = delivery.sentence_initial;
         // The short pauses inside the clause (a clock time, a numeric date, a
         // cell's address), as in the formant voices: the parts one after

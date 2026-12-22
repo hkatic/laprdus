@@ -199,6 +199,10 @@ pub struct Engine {
     locks: HostLocks,
     /// What the voice tags of this utterance have set so far.
     tag_state: TagState,
+    /// The pause after the words said last (ms), which the user's pause
+    /// between words is measured against when more words follow; `None` when
+    /// nothing was said, or where the text set the pause itself.
+    last_pause: Option<u32>,
 
     // Every dictionary has a layer for every language and one for each
     // language that has a file of its own (`internal_sl.json`, `user_sl.json`;
@@ -256,6 +260,7 @@ impl Engine {
             params: VoiceParams::default(),
             locks: HostLocks::default(),
             tag_state: TagState::default(),
+            last_pause: None,
             dictionary: Layered::default(),
             user_dictionary: Layered::default(),
             spelling: Layered::default(),
@@ -714,8 +719,12 @@ impl Engine {
         self.speak_styled(read, out)
     }
 
-    /// What the voice tags before this text have set.
+    /// What the voice tags before this text have set. A text that begins an
+    /// utterance has nothing before it, no words either.
     fn tags_so_far(&mut self, continues: bool) -> TagState {
+        if !continues {
+            self.last_pause = None;
+        }
         if !continues || !self.params.voice_tags {
             self.tag_state = TagState::default();
         }
@@ -764,11 +773,13 @@ impl Engine {
             let passage = match step {
                 Step::Pause(ms) => {
                     owed = 0;
+                    self.last_pause = None;
                     out.push_silence(*ms)?;
                     continue;
                 }
                 Step::Boundary => {
                     owed = 0;
+                    self.last_pause = self.last_pause.map(|_| self.params.pause_settings.comma_pause_ms);
                     out.push_silence(self.params.pause_settings.comma_pause_ms)?;
                     continue;
                 }
@@ -796,6 +807,7 @@ impl Engine {
             let text: String = passage.text.trim().chars().filter(|c| every || c.is_alphanumeric()).collect();
             let spelled = self.spell(&text, false);
             self.set_params(&own);
+            self.last_pause = None; // the spelling has its own
             return match spelled {
                 Ok((audio, pause)) if !audio.is_empty() => out.push(audio).map(|()| pause),
                 Ok(_) | Err(Error::Synthesis(_)) => Ok(0), // nothing in it has a sound
@@ -878,9 +890,13 @@ impl Engine {
 
     /// The audio of words of the engine's own.
     fn words(&mut self, text: &str) -> Result<Vec<i16>, Error> {
+        // (the name of a character is one thing: no pause between its words)
+        let word_pause_ms = std::mem::take(&mut self.params.pause_settings.word_pause_ms);
         let mut out = Output::default();
-        self.speak_plain(text, &PLAIN, &mut out)?;
-        Ok(out.audio)
+        let spoken = self.speak_plain(text, &PLAIN, &mut out);
+        self.params.pause_settings.word_pause_ms = word_pause_ms;
+        self.last_pause = None;
+        spoken.map(|()| out.audio)
     }
 
     /// A character as a screen reader announces it (a capital letter, a
@@ -961,6 +977,7 @@ impl Engine {
             continued: manner.continued,
             unfinished: false,
             comma_pause_ms: self.params.pause_settings.after(Punctuation::Comma),
+            word_pause_ms: self.params.pause_settings.word_pause_ms,
         };
         for (i, clause) in clauses.iter().enumerate().filter(|(_, clause)| !clause.text.is_empty()) {
             if self.cancel.is_cancelled() {
@@ -987,7 +1004,18 @@ impl Engine {
                 continue;
             }
             delivery.continued = false;
-            audio.extend(silence(self.params.pause_settings.after(clause.punct)));
+            // Two words never stand closer than the user's pause between
+            // words, also where a shorter pause of a comma is between them or
+            // the host sent the text in parts. A song has none.
+            let singing = matches!(
+                Renderer::of(&mut self.backend, &mut self.stand_in, standing_in),
+                Renderer::Formant(synthesizer) if synthesizer.is_singing()
+            );
+            let word_pause = if singing { 0 } else { delivery.word_pause_ms };
+            out.push_silence(self.last_pause.map_or(0, |pause| word_pause.saturating_sub(pause)))?;
+            let pause = self.params.pause_settings.after(clause.punct);
+            self.last_pause = Some(pause);
+            audio.extend(silence(pause));
             out.push(audio)?;
         }
         Ok(())
@@ -1595,7 +1623,10 @@ mod tests {
         // which leaves the clause pauses alone: the user's pauses were lost
         let config = configuration(
             "pauses",
-            &[("settings.json", r#"{"pauses": {"sentence": 700, "comma": 400, "newline": 300, "spelling": 250}}"#)],
+            &[(
+                "settings.json",
+                r#"{"pauses": {"sentence": 700, "comma": 400, "newline": 300, "spelling": 250, "words": 60}}"#,
+            )],
         );
         let text = "Dobar dan, kako ste? Dobro.";
         let mut configured = zvonko();
@@ -1606,6 +1637,7 @@ mod tests {
             comma_pause_ms: 400,
             newline_pause_ms: 300,
             spelling_pause_ms: 250,
+            word_pause_ms: 60,
         };
         assert_eq!(configured.params().pause_settings, pauses);
         let mut by_setter = zvonko();
@@ -1627,6 +1659,7 @@ mod tests {
             comma_pause_ms: 500,
             newline_pause_ms: 300,
             spelling_pause_ms: 250,
+            word_pause_ms: 60,
         };
         let spelling_pause_ms = PauseSettings::default().spelling_pause_ms;
         let mut engine = zvonko();

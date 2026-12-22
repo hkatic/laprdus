@@ -54,11 +54,19 @@ pub struct PauseSettings {
     pub newline_pause_ms: u32,
     /// Between spelled characters.
     pub spelling_pause_ms: u32,
+    /// Between the words of a clause; 0, the default, adds none.
+    pub word_pause_ms: u32,
 }
 
 impl Default for PauseSettings {
     fn default() -> Self {
-        Self { sentence_pause_ms: 100, comma_pause_ms: 100, newline_pause_ms: 100, spelling_pause_ms: 200 }
+        Self {
+            sentence_pause_ms: 100,
+            comma_pause_ms: 100,
+            newline_pause_ms: 100,
+            spelling_pause_ms: 200,
+            word_pause_ms: 0,
+        }
     }
 }
 
@@ -71,6 +79,7 @@ impl PauseSettings {
             &mut self.comma_pause_ms,
             &mut self.newline_pause_ms,
             &mut self.spelling_pause_ms,
+            &mut self.word_pause_ms,
         ] {
             *pause = (*pause).min(Self::MAX_MS);
         }

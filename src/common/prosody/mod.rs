@@ -45,6 +45,30 @@ pub struct Utterance {
     pub style_break: bool,
     /// The style its phones are spoken in (`Phone::style`).
     pub style: u16,
+    /// The user has a pause between words: the front end marks where one
+    /// stands (`Phone::word_pause`).
+    pub word_pauses: bool,
+    /// ... and its length (ms), at every rate.
+    pub word_pause_ms: u32,
+    /// Such a pause stands after the part too.
+    pub word_pause_after: bool,
+}
+
+impl Utterance {
+    /// The phone before phone `i` in one breath with it: none at the start
+    /// and across a pause between words, where a sound begins as it does at
+    /// the start of a clause.
+    pub fn before(&self, i: usize) -> Option<&Phone> {
+        let paused = self.phones.get(i).is_some_and(|phone| phone.word_pause);
+        i.checked_sub(1).filter(|_| !paused).and_then(|i| self.phones.get(i))
+    }
+
+    /// The phone after phone `i` in one breath with it: none at the end and
+    /// across a pause between words, where a sound ends as at the end of a
+    /// clause.
+    pub fn after(&self, i: usize) -> Option<&Phone> {
+        self.phones.get(i + 1).filter(|phone| !phone.word_pause)
+    }
 }
 
 impl Default for Utterance {
@@ -62,6 +86,9 @@ impl Default for Utterance {
             continued: false,
             style_break: false,
             style: 0,
+            word_pauses: false,
+            word_pause_ms: 0,
+            word_pause_after: false,
         }
     }
 }
@@ -87,6 +114,8 @@ pub struct Delivery<'a> {
     /// The user's comma pause (ms), which the short pauses inside a clause
     /// are made of.
     pub comma_pause_ms: u32,
+    /// The user's pause between words (ms), 0 for none.
+    pub word_pause_ms: u32,
 }
 
 impl Delivery<'_> {
@@ -100,6 +129,9 @@ impl Delivery<'_> {
     /// neighbours are.
     pub fn parts(&self, utt: &Utterance, first: bool, last: bool) -> Vec<Utterance> {
         let mut parts = split_at_breaks(utt);
+        for part in &mut parts {
+            part.word_pause_ms = self.word_pause_ms;
+        }
         if self.continued
             && first
             && let Some(part) = parts.first_mut()
@@ -123,16 +155,18 @@ impl Delivery<'_> {
     /// 10.11.2026.) is half of the user's comma pause and shrinks with the
     /// speech rate; the melody goes on over it. The recorded voices stop at
     /// 4x. The pause between a cell's contents and its address is the whole
-    /// comma pause at every rate.
+    /// comma pause at every rate. Two words never stand closer than the
+    /// user's pause between words.
     pub fn pause_after(&self, part: &Utterance, params: &VoiceParams, recorded: bool) -> u32 {
-        if part.style_break {
+        let between_words = if part.word_pause_after { self.word_pause_ms } else { 0 };
+        between_words.max(if part.style_break {
             0
         } else if part.item_break {
             item_break_pause_ms(self.comma_pause_ms)
         } else {
             let speed = params.effective_speed();
             minor_break_pause_ms(self.comma_pause_ms, if recorded { speed.min(CONCAT_SPEED_MAX) } else { speed })
-        }
+        })
     }
 }
 
@@ -209,6 +243,8 @@ pub fn split_at_breaks(utt: &Utterance) -> Vec<Utterance> {
             phone.break_before = false;
             phone.item_break = false;
         }
+        // The pause before the part is the caller's (`Delivery::pause_after`)
+        phones[0].word_pause = false;
         parts.push(Utterance {
             phones,
             kind: if i == n { utt.kind } else { ClauseKind::Continuation },
@@ -226,6 +262,9 @@ pub fn split_at_breaks(utt: &Utterance) -> Vec<Utterance> {
             continued: begin > 0,
             style_break: i < n && !utt.phones[i].break_before,
             style,
+            word_pauses: utt.word_pauses,
+            word_pause_ms: utt.word_pause_ms,
+            word_pause_after: i < n && utt.phones[i].word_pause,
         });
         begin = i;
     }

@@ -92,6 +92,10 @@ pub struct Word {
     pub word_start: bool,
     /// One word with the previous ("ne znam", tiflo-).
     pub joined: bool,
+    /// Written together with what stands before it: the letters of USB and
+    /// s.a.r.s., the parts of ElevenLabs and s-klasa, the number of A17. No
+    /// pause between words stands before it.
+    pub attached: bool,
     /// A letter of a dotted abbreviation ("s.a.r.s.").
     pub spell: bool,
     /// A hyphen follows directly ("s-klasa").

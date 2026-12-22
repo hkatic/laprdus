@@ -124,6 +124,7 @@ Options:
   -q, --questionmark-pauses MS
                              Accepted; question marks use the period pause
   -n, --newline-pauses MS    Pause duration for newlines (default: 100)
+      --word-pauses MS       Pause duration between words (default: 0 = none)
   -o, --output-file FILE     Output to WAV file instead of speakers
   -i, --input-file FILE      Read text from file (- for stdin)
   -D, --data-dir DIR         Voice data directory (default: {data_dir})
@@ -238,7 +239,7 @@ fn list_voices() -> String {
 }
 
 /// The options with their short letters; `true`: takes a value.
-const OPTIONS: [(&str, char, bool); 33] = [
+const OPTIONS: [(&str, char, bool); 34] = [
     ("voice", 'v', true),
     ("language", 'L', true),
     ("speech-rate", 'r', true),
@@ -265,6 +266,7 @@ const OPTIONS: [(&str, char, bool); 33] = [
     ("exclamationmark-pauses", 'x', true),
     ("questionmark-pauses", 'q', true),
     ("newline-pauses", 'n', true),
+    ("word-pauses", '0', true),
     ("output-file", 'o', true),
     ("input-file", 'i', true),
     ("data-dir", 'D', true),
@@ -376,6 +378,7 @@ fn parse(arguments: &[String], settings: &UserSettings) -> Result<Command, Strin
             // Exclamation and question marks use the period pause.
             'x' | 'q' => drop(number::<u32>(&value, letter)?),
             'n' => params.pause_settings.newline_pause_ms = number(&value, letter)?,
+            '0' => params.pause_settings.word_pause_ms = number(&value, letter)?,
             'o' => options.output_file = Some(value.into()),
             'i' => options.input_file = Some(value),
             'D' => options.data_dir = Some(value.into()),

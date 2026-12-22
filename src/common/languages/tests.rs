@@ -3476,3 +3476,94 @@ fn a_change_of_style_leaves_the_reading_alone() {
         assert!(compared > 500, "{language:?}: {compared}");
     }
 }
+
+/// The phones of a clause with a bar where the user's pause between words
+/// stands.
+fn with_pauses(frontend: &Frontend, text: &str, letter_sounds: bool) -> String {
+    let utterance = frontend.read(&chars(text), Punctuation::Period, letter_sounds, true);
+    let mut out = String::new();
+    let mut begin = 0;
+    for i in 1..=utterance.phones.len() {
+        if i == utterance.phones.len() || utterance.phones[i].word_pause {
+            let word = Utterance { phones: utterance.phones[begin..i].to_vec(), ..Utterance::default() };
+            if begin > 0 {
+                out.push_str(" | ");
+            }
+            out.push_str(&phones_of(&word).replace(['\'', ':'], ""));
+            begin = i;
+        }
+    }
+    out
+}
+
+/// The pause between words stands before every word written apart, but not
+/// after a preposition without a vowel nor inside what is written as one
+#[test]
+fn the_pause_between_words_stands_between_written_words() {
+    use crate::text::marks::{LETTER_CODE_MARK, MINOR_BREAK_MARK};
+    let cases: &[(Language, &str, &str)] = &[
+        (Language::Croatian, "Vidio sam ga u gradu", "vidio | sam | ga | u | gradu"),
+        // A word before a pause keeps its own sounds: nothing merges with or
+        // takes the voicing of the next one, as in bezuba, izgrada
+        (Language::Croatian, "bez zuba, od toga", "bez | zuba | od | toga"),
+        (Language::Croatian, "Ne znam", "ne | znam"),
+        // s and k cannot be said alone, and they lean on their word as ever
+        (Language::Croatian, "s Petrom k bratu s bratom", "s petrom | g bratu | z bratom"),
+        // One word on paper: an abbreviation, inner capitals, a hyphen, a
+        // designation with its number, tiflo-
+        (Language::Croatian, "moj USB radi", "moj | u es be | radi"),
+        (Language::Croatian, "virus s.a.r.s. širi", "virus | es a er es | širi"),
+        (Language::Croatian, "dva USB PDF", "dva | u es be | pe de ef"),
+        (Language::Croatian, "novi ElevenLabs glas", "novi | eleven laps | glas"),
+        (Language::Croatian, "auto-put - most", "auto put | most"),
+        (Language::Croatian, "dobar tiflotehničar", "dobar | tiflotehničar"),
+        (Language::Serbian, "Видео сам га са Петром", "video | sam | ga | sa | petrom"),
+        (Language::Bosnian, "iz sela k nama", "iz | sela | k nama"),
+        // A preposition before a pause ends as any word does there (Slovenski
+        // pravopis 2001, § 650: devoiced before a pause)
+        (Language::Slovenian, "iz sela od orača", "is | sela | ot | orača"),
+        (Language::Slovenian, "v mestu z bratom h Petru", "u mestu | z bratom | h petru"),
+        // One word on paper, three in the reading
+        (Language::Slovenian, "imam enaindvajset let", "imam | enaindvajset | let"),
+    ];
+    let plain = |text: String| text.replace(['E', 'é'], "e").replace(['O', 'ó'], "o");
+    for &(language, text, wanted) in cases {
+        let frontend = Frontend::new(language);
+        assert_eq!(plain(with_pauses(&frontend, text, true)), wanted, "{language:?}: {text}");
+    }
+    let croatian = Frontend::new(Language::Croatian);
+    let code = format!("list A{LETTER_CODE_MARK} sedamnaest piše");
+    assert_eq!(with_pauses(&croatian, &code, false), "list | a sedamnaest | piše");
+    // The short pause of a clock time is between two words too
+    let time = format!("u dvanaest {MINOR_BREAK_MARK} trideset sati");
+    assert_eq!(with_pauses(&croatian, &time, false), "u | dvanaest | trideset | sati");
+    let parts = split_at_breaks(&croatian.read(&chars(&time), Punctuation::Period, false, true));
+    assert_eq!(parts.len(), 2);
+    assert!(parts[0].word_pause_after && !parts[1].word_pause_after);
+    assert!(!parts[1].phones[0].word_pause);
+}
+
+/// Without the setting no word is marked and nothing else changes; with it
+/// every word has the stress, the length and the melody it had.
+#[test]
+fn the_pause_between_words_changes_no_accent() {
+    let corpus = include_str!("../../../tests/golden/corpus.jsonl");
+    let texts: Vec<String> = corpus.lines().map(|line| serde_json::from_str(line).unwrap()).collect();
+    let nuclei = |utt: &Utterance| -> Vec<(bool, bool, Accent, u8)> {
+        let vowels = utt.phones.iter().filter(|p| p.nucleus);
+        vowels.map(|p| (p.stressed, p.is_long, p.accent, p.prominence)).collect()
+    };
+    for language in Language::ALL {
+        let frontend = Frontend::new(language);
+        for text in &texts {
+            for clause in crate::text::clauses::split_clauses(&chars(text)) {
+                let without = frontend.process(&clause.text, clause.punct, false);
+                let with = frontend.read(&clause.text, clause.punct, false, true);
+                assert!(without.phones.iter().all(|phone| !phone.word_pause));
+                assert_eq!(nuclei(&with), nuclei(&without), "{language:?}: {text}");
+                assert_eq!((with.kind, with.syllable_count), (without.kind, without.syllable_count));
+                assert!(with.phones.first().is_none_or(|phone| !phone.word_pause), "{language:?}: {text}");
+            }
+        }
+    }
+}
