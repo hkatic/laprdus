@@ -596,6 +596,8 @@ Glasovna oznaka je kratka naredba u samom tekstu: obrnuti apostrof (znak `` ` ``
 
 Uključuje ih podešavanje „Glasovne oznake sa obrnutim apostrofom”: u NVDA podešavanjima glasa, u Laprdus konfiguratoru (grupa Opcije), na Androidu u odeljku Čitanje, a na Apple uređajima u odeljku Napredno. U programu za komandnu liniju to je opcija `--voice-tags`. Podešavanje iz konfiguratora važi za programe koji koriste SAPI5, pa i za NVDA kada govori SAPI5 glasom Laprdusa.
 
+Na Linuxu ih uključuje `"voice_tags": true` u odeljku `speech` datoteke `settings.json`. Za Speech Dispatcher to nije dovoljno: uz svoja uobičajena podešavanja on obrnuti apostrof ukloni iz teksta ili ga pročita imenom pre nego što tekst stigne do Laprdusa. Da bi oznake stigle, u datoteku `speechd.conf` (u fascikli `/etc/speech-dispatcher` ili `~/.config/speech-dispatcher`) dodajte red `SymbolsPreproc "none"` i ponovo pokrenite Speech Dispatcher. On tada više ne imenuje interpunkciju i simbole, pa to uradite samo ako su vam oznake potrebne.
+
 **Pre čitanja tabele isključite oznake.** Ako tabelu slušate Laprdusom dok su uključene, Laprdus će ih izvršiti umesto da ih pročita.
 
 | Oznaka | Značenje |

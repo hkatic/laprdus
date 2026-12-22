@@ -7,6 +7,7 @@
 //! another voice, language or way of reading begins a new one.
 
 use super::{Piece, Spelling, Style};
+use crate::text::clauses::split_clauses;
 use crate::text::marks::STYLE_MARK;
 
 /// A text spoken in one go.
@@ -16,9 +17,9 @@ pub struct Passage {
     /// Never empty; one more than the text has marks.
     pub styles: Vec<Style>,
     /// Goes on in the middle of the phrase the passage before it began, in
-    /// another voice or language.
+    /// another voice or language; a spelled passage goes on the spelling.
     pub continued: bool,
-    /// The next passage goes on with the phrase.
+    /// The next passage goes on with the phrase, or the spelling.
     pub unfinished: bool,
 }
 
@@ -60,17 +61,18 @@ impl Passage {
             self.text.push_str(&text[..glued]);
             self.text.push_str(&mark);
             self.text.push_str(&text[glued..]);
-        } else if before.is_alphanumeric() || is_opening(before) {
-            let word = self
-                .text
-                .rfind(char::is_whitespace)
-                .map_or(0, |space| space + self.text[space..].chars().next().map_or(0, char::len_utf8));
+            return;
+        }
+        let word = self
+            .text
+            .rfind(char::is_whitespace)
+            .map_or(0, |space| space + self.text[space..].chars().next().map_or(0, char::len_utf8));
+        if before.is_alphanumeric() || is_opening(before) || is_one_word(&self.text[word..], text) {
             self.text.insert_str(word, &mark);
-            self.text.push_str(text);
         } else {
             self.text.push_str(&mark);
-            self.text.push_str(text);
         }
+        self.text.push_str(text);
     }
 
     /// Whether the text ends without a punctuation mark, in the middle of a
@@ -84,6 +86,19 @@ impl Passage {
 
 fn is_opening(c: char) -> bool {
     matches!(c, '(' | '[' | '{' | '"' | '„' | '«' | '»' | '‚' | '\'' | '-' | '/')
+}
+
+/// Whether a text goes on the word in front of it although that ends with a
+/// mark: the mark is a part of a number (12:30, 3,14, 1.500) or of a file or
+/// domain name (datoteka.txt), which would be read as two words.
+fn is_one_word(word: &str, text: &str) -> bool {
+    let mut back = word.chars().rev();
+    let (Some(mark @ ('.' | ',' | ':')), Some(before)) = (back.next(), back.next()) else { return false };
+    let after = text.split(char::is_whitespace).next().unwrap_or_default();
+    if before.is_ascii_digit() && after.starts_with(|c: char| c.is_ascii_digit()) {
+        return true;
+    }
+    mark == '.' && split_clauses(&word.chars().chain(after.chars()).collect::<Vec<_>>()).len() == 1
 }
 
 /// The steps of a text in pieces.
@@ -115,9 +130,10 @@ pub fn steps(pieces: Vec<Piece>) -> Vec<Step> {
             before => {
                 let mut passage = Passage::new(std::mem::take(&mut space) + &text, style);
                 if let Some(Step::Passage(before)) = before
-                    && before.styles[0].spelling == Spelling::None
-                    && style.spelling == Spelling::None
-                    && before.is_open()
+                    && match (before.styles[0].spelling, style.spelling) {
+                        (Spelling::None, Spelling::None) => before.is_open(),
+                        (before, now) => before != Spelling::None && now != Spelling::None,
+                    }
                 {
                     before.unfinished = true;
                     passage.continued = true;
@@ -159,10 +175,10 @@ pub fn without_marks(text: &str) -> (String, Vec<usize>) {
 const LONGEST_DIFFERENCE: usize = 200;
 
 /// Puts the marks of [`without_marks`] into the text that was made of `bare`:
-/// each before the word it stood before, and where that word is a part of what
-/// was replaced (a telephone number), as far into what replaced it. `None`
-/// where the two texts have too little in common to tell.
-pub fn with_marks(prepared: &str, bare: &str, places: &[usize]) -> Option<String> {
+/// each before the word it stood before, or before what stands for that word
+/// now ([`share`]; `read` makes a text as `prepared` was made of `bare`).
+/// `None` where the two texts have too little in common to tell.
+pub fn with_marks(prepared: &str, bare: &str, places: &[usize], read: &dyn Fn(&str) -> String) -> Option<String> {
     let old: Vec<&str> = bare.split_whitespace().collect();
     let new: Vec<&str> = prepared.split_whitespace().collect();
     let mut out = String::with_capacity(prepared.len() + 6 * places.len());
@@ -176,12 +192,15 @@ pub fn with_marks(prepared: &str, bare: &str, places: &[usize]) -> Option<String
         taken = at;
     };
     let (mut i, mut j) = (0, 0);
+    let mut last = 0; // the marks stay in their order
     loop {
         // The same word, or what stands for one or several others
         let (from_old, from_new) =
             if i < old.len() && old.get(i) == new.get(j) { (1, 1) } else { difference(&old[i..], &new[j..])? };
         while let Some(place) = places.next_if(|&place| place < i + from_old || i == old.len()) {
-            put(new.get(j + from_new * (place - i) / from_old.max(1)));
+            let into = if place > i { share(&old[i..i + from_old], &new[j..j + from_new], place - i, read) } else { 0 };
+            last = last.max(j + into);
+            put(new.get(last));
         }
         if i == old.len() {
             break;
@@ -190,6 +209,59 @@ pub fn with_marks(prepared: &str, bare: &str, places: &[usize]) -> Option<String
     }
     out.push_str(&prepared[taken..]);
     Some(out)
+}
+
+/// How many of the words `new`, which stand for the words `old`, are those of
+/// the first `place` of them.
+///
+/// Those are read by themselves and looked for: "25 €" is *dvadeset pet eura*,
+/// and "25" alone *dvadeset pet*. Only the beginnings of the words are
+/// compared, since the noun decides the form (*dva*, *dvije knjige*). A number
+/// may also have taken what stands beside it into its middle ("25,50 €",
+/// *dvadeset pet eura i pedeset centi*): then it is not divided. What is left
+/// is a number in several words that is read otherwise as a whole: as many of
+/// the words as it has of the digits, rounded up for the *plus* of a telephone
+/// number.
+fn share(old: &[&str], new: &[&str], place: usize, read: &dyn Fn(&str) -> String) -> usize {
+    let (before, after) = (old[..place].join(" "), old[place..].join(" "));
+    // The beginnings of the words with the place of each; what is written
+    // between them (a plus, a bracket, the mark of a pause) says nothing
+    let begins = |words: &[&str]| -> Vec<(usize, Vec<char>)> {
+        let parts = words.iter().enumerate().flat_map(|(at, word)| {
+            word.split(|c: char| !c.is_alphanumeric()).filter(|part| !part.is_empty()).map(move |part| (at, part))
+        });
+        parts.map(|(at, part)| (at, part.chars().flat_map(char::to_lowercase).take(2).collect())).collect()
+    };
+    let alone = |text: &str| begins(&read(text).split_whitespace().collect::<Vec<_>>());
+    let alike = |a: &[(usize, Vec<char>)], b: &[(usize, Vec<char>)]| a.iter().zip(b).all(|(a, b)| a.1 == b.1);
+    let here = begins(new);
+    // Where the words of a text end that are those from `at` on
+    let end = |text: &str, at: usize| {
+        let alone = alone(text);
+        let here = &here[at..];
+        (alone.len() <= here.len() && alike(&alone, here)).then_some(at + alone.len())
+    };
+    let is_sign = |word: &&&str| !word.contains(char::is_alphanumeric);
+    let word = |at: usize| {
+        let behind = if at == 0 { 0 } else { here[at - 1].0 + 1 };
+        // A sign that stood before the mark stays there: 2 +|2
+        let signs = old[..place].last().filter(is_sign).map_or(0, |_| new[behind..].iter().take_while(is_sign).count());
+        behind + signs
+    };
+    // ... or, for a telephone number, those of its groups one after another
+    if let Some(at) = end(&before, 0).or_else(|| old[..place].iter().try_fold(0, |at, group| end(group, at))) {
+        return word(at);
+    }
+    let behind = alone(&after);
+    if let Some(at) = here.len().checked_sub(behind.len()).filter(|&at| alike(&behind, &here[at..])) {
+        return here.get(at).map_or(new.len(), |first| first.0);
+    }
+    let digits = |text: &str| text.bytes().filter(u8::is_ascii_digit).count();
+    match (digits(&before), digits(&after)) {
+        (0, 0) => new.len() * place / old.len(),
+        (_, 0) => new.len(),
+        (before, after) => (new.len() * before).div_ceil(before + after),
+    }
 }
 
 /// How many words of two texts differ before they go on alike.

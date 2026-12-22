@@ -276,6 +276,10 @@ def _configure_functions(lib):
             ctypes.c_void_p,
         ]
         lib.laprdus_synthesize_streaming_ex.restype = ctypes.c_int32
+    if hasattr(lib, "laprdus_note_host_pause"):
+        lib.laprdus_note_host_pause.argtypes = [LaprdusHandle, ctypes.c_int32]
+        lib.laprdus_note_host_pause.restype = LaprdusError
+
     for name, value in (("voice_tags", ctypes.c_int), ("word_pause", ctypes.c_uint32)):
         if hasattr(lib, "laprdus_set_" + name):
             getattr(lib, "laprdus_set_" + name).argtypes = [LaprdusHandle, value]
@@ -1566,6 +1570,16 @@ class LaprdusEngine(object):
         if not hasattr(self._lib, "laprdus_set_voice_tags"):
             return False
         return self._lib.laprdus_set_voice_tags(self._handle, 1 if enabled else 0) == LAPRDUS_OK
+
+    def note_host_pause(self):
+        """Tell the engine that a silence of the driver's own is played now,
+        between the last text and one that goes on it: the pause between
+        words is not added to it. (The -1: it is as long as it has to be.)
+        Older DLLs do not have the function.
+        """
+        if not hasattr(self._lib, "laprdus_note_host_pause"):
+            return False
+        return self._lib.laprdus_note_host_pause(self._handle, -1) == LAPRDUS_OK
 
     def get_voice_tags(self):
         """Whether the voice tags of a text are followed."""

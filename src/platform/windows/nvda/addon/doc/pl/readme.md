@@ -596,6 +596,8 @@ Znacznik głosowy to krótkie polecenie w samym tekście: grawis (znak `` ` ``),
 
 Włącza je ustawienie „Znaczniki głosowe z grawisem”: w ustawieniach głosu NVDA, w Konfiguratorze Laprdus (grupa Opcje), w sekcji Czytanie na Androidzie i w sekcji Zaawansowane na urządzeniach Apple. W programie wiersza poleceń służy do tego opcja `--voice-tags`. Ustawienie Konfiguratora dotyczy programów korzystających z SAPI5, a więc i NVDA, gdy mówi głosem SAPI5 Laprdus.
 
+W systemie Linux włącza je `"voice_tags": true` w sekcji `speech` pliku `settings.json`. W przypadku Speech Dispatchera to nie wystarcza: przy zwykłych ustawieniach usuwa on grawis z tekstu albo odczytuje jego nazwę, zanim tekst dotrze do Laprdusa. Aby znaczniki dotarły, dodaj do pliku `speechd.conf` (w folderze `/etc/speech-dispatcher` lub `~/.config/speech-dispatcher`) wiersz `SymbolsPreproc "none"` i uruchom ponownie Speech Dispatcher. Nie podaje on wtedy nazw znaków interpunkcyjnych i symboli, więc zrób to tylko wtedy, gdy potrzebujesz znaczników.
+
 **Zanim przeczytasz tabelę, wyłącz znaczniki.** Jeśli słuchasz tabeli przez Laprdusa, gdy są włączone, Laprdus wykona je zamiast przeczytać.
 
 | Znacznik | Znaczenie |

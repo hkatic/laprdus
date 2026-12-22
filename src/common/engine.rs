@@ -156,13 +156,13 @@ struct Manner<'a> {
     continued: bool,
     /// Another voice or language goes on with the phrase.
     unfinished: bool,
+    /// A part of a text whose beginning has begun the song of a singing
+    /// preset: it goes on.
+    sings_on: bool,
 }
 
-const PLAIN: Manner<'static> = Manner { styles: &[Style::DEFAULT], continued: false, unfinished: false };
-
-/// The pitch of the recorded voices as recorded (Hz), about: what a pitch in
-/// hertz (`<prosody pitch="+20Hz">`) is measured against.
-const RECORDED_F0: f32 = 120.0;
+const PLAIN: Manner<'static> =
+    Manner { styles: &[Style::DEFAULT], continued: false, unfinished: false, sings_on: false };
 
 /// Reads the data file of a recorded voice by its name.
 type VoiceLoader = Box<dyn FnMut(&str) -> Option<Vec<u8>> + Send>;
@@ -672,6 +672,15 @@ impl Engine {
         self.locks
     }
 
+    /// The host plays a silence of its own now, between the last text and one
+    /// that goes on the same utterance, so the user's pause between words is
+    /// not to be added to it. `None`: it is as long as it has to be, as a
+    /// `<break>` of SSML is. Otherwise its length (ms): a longer pause between
+    /// words is still kept, and the next text brings what is missing.
+    pub fn note_host_pause(&mut self, length_ms: Option<u32>) {
+        self.last_pause = self.last_pause.zip(length_ms).map(|(before, pause)| before.saturating_add(pause));
+    }
+
     /// A host's text: read as it is written, or as pieces where it has markup.
     fn speak_request(&mut self, text: &str, options: TextOptions, out: &mut Output<'_>) -> Result<(), Error> {
         let is_ssml = match options.markup {
@@ -683,16 +692,12 @@ impl Engine {
             let whole = Piece::Text { text: text.to_owned(), style: Style::DEFAULT };
             return self.speak_pieces(vec![whole], options.continues, out);
         }
-        let base_f0 = self.voice.map_or(RECORDED_F0, |voice| {
-            voice.speaker().map_or(RECORDED_F0 * voice.base_pitch, |speaker| speaker.base_f0)
-        });
         let mut state = self.tags_so_far(options.continues);
         let pieces = ssml::parse(
             text,
             &mut ssml::Context {
                 language: self.language,
                 voice: self.voice,
-                base_f0,
                 locks: self.locks,
                 keep_lines: options.markup == Markup::Ssml,
                 tags: self.params.voice_tags.then_some(&mut state),
@@ -766,7 +771,8 @@ impl Engine {
     /// Speaks a text in its parts. However it ends, the voice, the language
     /// and the settings are the user's again afterwards.
     fn speak_steps(&mut self, steps: &[Step], out: &mut Output<'_>) -> Result<(), Error> {
-        self.begin_utterance()?;
+        self.make_ready()?;
+        self.rewind_songs();
         let (voice, base_pitch, language, params) = (self.voice, self.voice_base_pitch, self.language, self.params);
         let spoken = self.speak_each(steps, voice, language, out);
         self.swap_voice(voice);
@@ -794,14 +800,15 @@ impl Engine {
             let passage = match step {
                 Step::Pause(ms) => {
                     owed = 0;
-                    self.last_pause = None;
+                    self.note_host_pause(None);
                     out.push_silence(*ms)?;
                     continue;
                 }
                 Step::Boundary => {
-                    owed = 0;
-                    self.last_pause = self.last_pause.map(|_| self.params.pause_settings.comma_pause_ms);
-                    out.push_silence(self.params.pause_settings.comma_pause_ms)?;
+                    let pause = self.params.pause_settings.comma_pause_ms;
+                    self.last_pause = self.last_pause.map(|before| before.saturating_sub(std::mem::take(&mut owed)));
+                    self.note_host_pause(Some(pause));
+                    out.push_silence(pause)?;
                     continue;
                 }
                 Step::Passage(passage) => passage,
@@ -825,24 +832,72 @@ impl Engine {
             let own = self.params;
             self.set_params(&style.apply(&own));
             let every = style.spelling == Spelling::Characters;
-            let text: String = passage.text.trim().chars().filter(|c| every || c.is_alphanumeric()).collect();
+            let text = passage.text.as_str();
+            let text = if passage.continued { text } else { text.trim_start() };
+            let text = if passage.unfinished { text } else { text.trim_end() };
+            let text: String = text.chars().filter(|c| every || c.is_alphanumeric()).collect();
+            // What is spelled stands among the words as one of them
+            let before = self.last_pause;
             let spelled = self.spell(&text, false);
             self.set_params(&own);
-            self.last_pause = None; // the spelling has its own
+            self.last_pause = before;
             return match spelled {
-                Ok((audio, pause)) if !audio.is_empty() => out.push(audio).map(|()| pause),
+                Ok((audio, pause)) if !audio.is_empty() => {
+                    if !passage.continued {
+                        self.push_word_gap(out)?;
+                    }
+                    self.last_pause = Some(pause);
+                    out.push(audio).map(|()| pause)
+                }
                 Ok(_) | Err(Error::Synthesis(_)) => Ok(0), // nothing in it has a sound
                 Err(error) => Err(error),
             };
         }
-        let manner = Manner { styles: &passage.styles, continued: passage.continued, unfinished: passage.unfinished };
+        let manner = Manner {
+            styles: &passage.styles,
+            continued: passage.continued,
+            unfinished: passage.unfinished,
+            sings_on: true,
+        };
         self.speak_text(&passage.text, &manner, out)?;
         Ok(0)
     }
 
-    /// A singing preset starts its song over with every utterance. In a
-    /// language the voice does not speak, the stand-in is made ready.
+    /// Two words never stand closer than the user's pause between words, also
+    /// where a shorter pause of a comma is between them or the host sent the
+    /// text in parts. A song has none.
+    fn push_word_gap(&mut self, out: &mut Output<'_>) -> Result<(), Error> {
+        let standing_in = self.standing_in();
+        let singing = matches!(
+            Renderer::of(&mut self.backend, &mut self.stand_in, standing_in),
+            Renderer::Formant(synthesizer) if synthesizer.is_singing()
+        );
+        let word_pause = if singing { 0 } else { self.params.pause_settings.word_pause_ms };
+        out.push_silence(self.last_pause.map_or(0, |pause| word_pause.saturating_sub(pause)))
+    }
+
+    /// Every singing preset starts its song over.
+    fn rewind_songs(&mut self) {
+        let others = self.others.iter_mut().map(|(_, backend)| backend);
+        for backend in std::iter::once(&mut self.backend).chain(others) {
+            if let Backend::Formant(synthesizer) = backend {
+                synthesizer.rewind_song();
+            }
+        }
+    }
+
+    /// A singing preset starts its song over with every utterance.
     fn begin_utterance(&mut self) -> Result<(), Error> {
+        self.make_ready()?;
+        if let Backend::Formant(synthesizer) = &mut self.backend {
+            synthesizer.rewind_song();
+        }
+        Ok(())
+    }
+
+    /// In a language the voice does not speak, the stand-in is made ready (it
+    /// sings no song).
+    fn make_ready(&mut self) -> Result<(), Error> {
         if self.standing_in() {
             if self.stand_in.is_none() {
                 let speaker = voice::stand_in(self.language).speaker().ok_or(Error::NotInitialized)?;
@@ -850,17 +905,9 @@ impl Engine {
                 synthesizer.set_cancel_handle(self.cancel.clone());
                 self.stand_in = Some(Box::new(synthesizer));
             }
-            if let Some(synthesizer) = &mut self.stand_in {
-                synthesizer.rewind_song();
-            }
             return Ok(());
         }
-        match &mut self.backend {
-            Backend::None => return Err(Error::NotInitialized),
-            Backend::Formant(synthesizer) => synthesizer.rewind_song(),
-            Backend::Recorded(_) => {}
-        }
-        Ok(())
+        if matches!(self.backend, Backend::None) { Err(Error::NotInitialized) } else { Ok(()) }
     }
 
     /// A host's text: an announcement of a character
@@ -893,7 +940,11 @@ impl Engine {
     /// (I-67): a stack overflow is not a panic that can be caught. For the
     /// same reason nothing here looks for markup.
     fn speak_plain(&mut self, text: &str, manner: &Manner<'_>, out: &mut Output<'_>) -> Result<(), Error> {
-        self.begin_utterance()?;
+        if manner.sings_on {
+            self.make_ready()?
+        } else {
+            self.begin_utterance()?
+        }
         if text.is_empty() {
             return Ok(()); // valid, just no audio
         }
@@ -904,9 +955,9 @@ impl Engine {
         let clauses = if manner.styles.len() > 1 {
             // The words are read as if there were no change of style
             let (bare, places) = passage::without_marks(text);
-            let prepared = self.preprocess(&self.frontend.normalize(&bare), digits);
-            let marked = passage::with_marks(&prepared, &bare, &places);
-            self.segment(&marked.unwrap_or_else(|| self.preprocess(&self.frontend.normalize(text), digits)))
+            let read = |part: &str| self.preprocess(&self.frontend.normalize(part), digits);
+            let marked = passage::with_marks(&read(&bare), &bare, &places, &read);
+            self.segment(&marked.unwrap_or_else(|| read(text)))
         } else {
             self.segment(&self.preprocess(&self.frontend.normalize(text), digits))
         };
@@ -1038,15 +1089,7 @@ impl Engine {
                 continue;
             }
             delivery.continued = false;
-            // Two words never stand closer than the user's pause between
-            // words, also where a shorter pause of a comma is between them or
-            // the host sent the text in parts. A song has none.
-            let singing = matches!(
-                Renderer::of(&mut self.backend, &mut self.stand_in, standing_in),
-                Renderer::Formant(synthesizer) if synthesizer.is_singing()
-            );
-            let word_pause = if singing { 0 } else { delivery.word_pause_ms };
-            out.push_silence(self.last_pause.map_or(0, |pause| word_pause.saturating_sub(pause)))?;
+            self.push_word_gap(out)?;
             let pause = self.params.pause_settings.after(clause.punct);
             self.last_pause = Some(pause);
             audio.extend(silence(pause));
@@ -1068,7 +1111,9 @@ impl Engine {
     /// its length (ms) returned, for a host that times the gap itself.
     pub fn synthesize_spelled(&mut self, text: &str, final_pause: bool) -> Result<(Vec<i16>, u32), Error> {
         self.cancel.clear();
-        self.spell(text, final_pause)
+        let spelled = self.spell(text, final_pause);
+        self.last_pause = None; // the spelling has pauses of its own
+        spelled
     }
 
     fn spell(&mut self, text: &str, final_pause: bool) -> Result<(Vec<i16>, u32), Error> {
@@ -2163,7 +2208,10 @@ mod tests {
                 let marked = format!("{} {} {}", words[..i].join(" "), marks::STYLE_MARK, words[i..].join(" "));
                 let (bare, places) = passage::without_marks(&marked);
                 assert_eq!(bare, text);
-                let prepared = passage::with_marks(&engine.preprocess(&bare, false), &bare, &places).unwrap();
+                let prepared = passage::with_marks(&engine.preprocess(&bare, false), &bare, &places, &|part| {
+                    engine.preprocess(part, false)
+                })
+                .unwrap();
                 let clauses = engine.segment(&prepared);
                 let plain = |clauses: &[Clause]| -> Vec<(String, Punctuation)> {
                     clauses
@@ -2177,6 +2225,76 @@ mod tests {
                 assert_eq!(plain(&clauses), plain(&whole), "{marked:?}");
                 assert_eq!(clauses.iter().map(|clause| marks::style_changes(&clause.text)).sum::<usize>(), 1);
             }
+        }
+    }
+
+    #[test]
+    fn a_number_is_not_divided_by_a_change_of_style_beside_it() {
+        let mut engine = zvonko();
+        with_bundled(&mut engine);
+        for (language, marked, wanted) in [
+            (Language::Croatian, "Cijena je # 25 # € danas.", "Cijena je # dvadeset pet # eura danas."),
+            (
+                Language::Croatian,
+                "Cijena je # 2.150,00 # € danas.",
+                "Cijena je # dvije tisuće sto pedeset zarez nula nula # eura danas.",
+            ),
+            (
+                Language::Croatian,
+                "Cijena je # 25,50 # € danas.",
+                "Cijena je # dvadeset pet zarez pedeset # eura danas.",
+            ),
+            (Language::Croatian, "Ima 25 i # 30 # kuna.", "Ima dvadeset pet i # trideset # kuna."),
+            (Language::Croatian, "To je 2 + # 2 # danas.", "To je dva + # dva # danas."),
+            (Language::Croatian, "Ima # 25 # i 30 kuna.", "Ima # dvadeset pet # i trideset kuna."),
+            (
+                Language::Croatian,
+                "Dana 7. # 10. # 2026. godine",
+                "Dana sedmog # ~ desetog # ~ dvije tisuće dvadeset šeste godine",
+            ),
+            (
+                Language::Croatian,
+                "Dana # 7. # 10. 2026. godine",
+                "Dana # sedmog # ~ desetog ~ dvije tisuće dvadeset šeste godine",
+            ),
+            (
+                Language::Croatian,
+                "Dana 7. 10. # 2026. # godine",
+                "Dana sedmog ~ desetog # ~ dvije tisuće dvadeset šeste # godine",
+            ),
+            (
+                Language::Croatian,
+                "Zovi +385 # 91 # 123 4567 odmah",
+                "Zovi + tristo osamdeset pet, # devedeset jedan, # sto dvadeset tri, četiri tisuće petsto šezdeset sedam odmah",
+            ),
+            (
+                Language::Serbian,
+                "Zovi +381 # 230 # 1234567 odmah",
+                "Zovi + trista osamdeset jedan, # dvesta trideset, # sto dvadeset tri, četiri hiljade petsto šezdeset sedam odmah",
+            ),
+            (
+                Language::Croatian,
+                "Zovi 091 # 123 # 4567 odmah",
+                "Zovi nula devedeset jedan, # sto dvadeset tri, # četiri tisuće petsto šezdeset sedam odmah",
+            ),
+            (Language::Croatian, "Toplo je # 25 # °C danas", "Toplo je # dvadeset pet # stupnjeva Celzija danas"),
+            (Language::Croatian, "Ima # 1 # knjigu i # 2 # knjige", "Ima # jednu # knjigu i # dvije # knjige"),
+            (
+                Language::Serbian,
+                "Ima # 2.000 # dinara i # 21 # knjigu",
+                "Ima # dve hiljade # dinara i # dvadeset jednu # knjigu",
+            ),
+            (Language::Bosnian, "Ima # 200 # KM i 5 # km #", "Ima # dvjesto # KM i pet # km #"),
+            (Language::Slovenian, "Ima # 125 # in 130 evrov.", "Ima # sto petindvajset # in sto trideset evrov."),
+            (Language::Slovenian, "Ob # 3 # uri s # 5 # ljudmi", "Ob # tretji # uri s # petimi # ljudmi"),
+            (Language::Slovenian, "Stane # 25,50 # € danes", "Stane # petindvajset celih petdeset # evra danes"),
+        ] {
+            engine.set_language(Some(language));
+            let read = |text: &str| engine.preprocess(text, false);
+            let (bare, places) = passage::without_marks(&marked.replace('#', "\u{FDD5}"));
+            let text = passage::with_marks(&read(&bare), &bare, &places, &read).unwrap().replace('\u{FDD5}', "#");
+            let text = text.replace(marks::MINOR_BREAK_MARK, "~");
+            assert_eq!(text.split_whitespace().collect::<Vec<_>>().join(" "), wanted, "{marked}");
         }
     }
 }

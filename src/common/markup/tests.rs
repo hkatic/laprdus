@@ -8,14 +8,8 @@ use super::*;
 use crate::voice;
 
 fn with(locks: HostLocks, keep_lines: bool, text: &str) -> Vec<Piece> {
-    let mut context = Context {
-        language: Language::Croatian,
-        voice: voice::find("zvonko"),
-        base_f0: 100.0,
-        locks,
-        keep_lines,
-        tags: None,
-    };
+    let mut context =
+        Context { language: Language::Croatian, voice: voice::find("zvonko"), locks, keep_lines, tags: None };
     ssml::parse(text, &mut context)
 }
 
@@ -64,12 +58,15 @@ fn only_a_whole_document_is_ssml() {
         "  \n<speak version=\"1.0\">Dobar dan.</speak >\n",
         "\u{FEFF}<?xml version=\"1.0\"?><!-- a <speak> --><!DOCTYPE speak PUBLIC \"x\">\n<speak\nxml:lang='hr'>x</speak>",
         "<speak></speak>",
+        "<speak>x</speak> <!-- a --> <!-- </speak> -->\n",
     ] {
         assert!(ssml::is_document(text), "{text}");
     }
     for text in [
         "",
         "Dobar dan.",
+        "<speak>x</speak> <!-- a --> b",
+        "<speak>x -->",
         "<speak>Dobar dan.",
         "Dobar dan.</speak>",
         "Napiši <speak>tekst</speak>",
@@ -138,9 +135,9 @@ fn the_values_of_prosody() {
         ("+12st", 2.0),
         ("-12st", 0.5),
         ("+0st", 1.0),
-        ("+20Hz", 1.2),
-        ("-20hz", 0.8),
-        ("150Hz", 1.5),
+        ("+11.2Hz", 1.1),
+        ("-22.4hz", 0.8),
+        ("168Hz", 1.5),
     ] {
         near(prosody(&format!("pitch='{pitch}'")).pitch, wanted);
     }
@@ -342,13 +339,15 @@ fn say_as() {
     assert_eq!(read("interpret-as=\"spell-out\"", "HR"), spelled);
     assert!(read("interpret-as=\"digits\"", "123")[1].1.digits);
     for (attributes, text, wanted) in [
-        ("interpret-as=\"date\" format=\"mdy\"", "12/25/2026", "a 25.12.2026. b"),
-        ("interpret-as=\"date\" format=\"ymd\"", "2026-12-25", "a 25.12.2026. b"),
-        ("interpret-as=\"date\" format=\"yyyymmdd\"", "20261225", "a 25.12.2026. b"),
+        ("interpret-as=\"date\" format=\"mdy\"", "12/25/2026", "a 25.12.2026 b"),
+        ("interpret-as=\"date\" format=\"ymd\"", "2026-12-25", "a 25.12.2026 b"),
+        ("interpret-as=\"date\" format=\"yyyymmdd\"", "20261225", "a 25.12.2026 b"),
+        // The period after the year is the text's own
+        ("interpret-as=\"date\" format=\"mdy\"", "12.25.2026.", "a 25.12.2026. b"),
         ("interpret-as=\"date\" format=\"dm\"", "25/12", "a 25.12. b"),
         ("interpret-as=\"date\" format=\"my\"", "12-2026", "a 12/2026 b"),
-        ("interpret-as=\"date:dmy\"", "5-1-2026", "a 5.1.2026. b"),
-        ("interpret-as=\"date_ymd\"", "2026.1.5", "a 5.1.2026. b"),
+        ("interpret-as=\"date:dmy\"", "5-1-2026", "a 5.1.2026 b"),
+        ("interpret-as=\"date_ymd\"", "2026.1.5", "a 5.1.2026 b"),
         // Not a date in that order: as it is written
         ("interpret-as=\"date\" format=\"mdy\"", "25/12/2026", "a 25/12/2026 b"),
         ("interpret-as=\"date\"", "25/12/2026", "a 25/12/2026 b"),
@@ -357,6 +356,75 @@ fn say_as() {
         ("", "x", "a x b"),
     ] {
         assert_eq!(read(attributes, text)[0].0, wanted, "{attributes} {text}");
+    }
+}
+
+#[test]
+fn a_pitch_in_hertz_is_measured_against_the_voice_that_speaks() {
+    let pitch = |document: &str| style_of(&parse(&format!("<speak>{document}</speak>")), "x").pitch;
+    // Zvonko's own is 112 Hz, Baba's 1.2 times the recordings' 120
+    near(pitch("<prosody pitch=\"168Hz\">x</prosody>"), 1.5);
+    near(pitch("<voice name=\"Baba\"><prosody pitch=\"216Hz\">x</prosody></voice>"), 1.5);
+    near(pitch("<voice name=\"Baba\"><prosody pitch=\"+72Hz\">x</prosody></voice>"), 1.5);
+    // In Slovenian Zvonko speaks for her
+    near(pitch("<voice name=\"Baba\" xml:lang=\"sl\"><prosody pitch=\"168Hz\">x</prosody></voice>"), 1.5);
+    // The pitch itself replaces the one around it, a change is one of it
+    near(pitch("<prosody pitch=\"200%\"><prosody pitch=\"168Hz\">x</prosody></prosody>"), 1.5);
+    near(pitch("<prosody pitch=\"168Hz\"><prosody pitch=\"168Hz\">x</prosody></prosody>"), 1.5);
+    near(pitch("<prosody pitch=\"200%\"><prosody pitch=\"+56Hz\">x</prosody></prosody>"), 2.5);
+    near(pitch("<prosody pitch=\"200%\"><prosody pitch=\"xHz\">x</prosody></prosody>"), 2.0);
+}
+
+#[test]
+fn a_bare_number_with_a_sign_is_a_percentage() {
+    let style = |attribute: &str| style_of(&parse(&format!("<speak><prosody {attribute}>x</prosody></speak>")), "x");
+    near(style("rate=\"+10\"").rate, 1.1);
+    near(style("rate=\"-10\"").rate, 0.9);
+    near(style("pitch=\"+20\"").pitch, 1.2);
+    near(style("rate=\"1.5\"").rate, 1.5);
+}
+
+#[test]
+fn a_voice_by_the_languages_it_speaks() {
+    let language =
+        |attributes: &str| style_of(&parse(&format!("<speak><voice {attributes}>x</voice></speak>")), "x").language;
+    assert_eq!(language("languages=\"sr\""), Some(Language::Serbian));
+    assert_eq!(language("languages=\"fr sl:hr bs\""), Some(Language::Slovenian));
+    assert_eq!(language("languages=\"sr\" xml:lang=\"bs\""), Some(Language::Bosnian));
+    assert_eq!(language("languages=\"fr\""), None);
+}
+
+#[test]
+fn spelled_text_goes_on_in_another_style() {
+    let steps =
+        steps(parse("<speak>a <say-as interpret-as=\"characters\">b <emphasis>c</emphasis> d</say-as> e</speak>"));
+    let passages: Vec<_> = steps
+        .iter()
+        .map(|step| match step {
+            Step::Passage(passage) => (passage.text.as_str(), passage.continued, passage.unfinished),
+            other => panic!("{other:?}"),
+        })
+        .collect();
+    assert_eq!(
+        passages,
+        [("a ", false, false), ("b ", false, true), ("c", true, true), (" d", true, false), (" e", false, false)]
+    );
+}
+
+#[test]
+fn what_makes_no_sound_begins_no_phrase() {
+    let mut state = TagState::default();
+    for text in
+        ["\u{FEFF}<speak><p>a</p></speak>", "<speak>`vs75 <p>a</p></speak>", "<speak>`vs75 `p5 <p>a</p></speak>"]
+    {
+        let mut context = Context {
+            language: Language::Croatian,
+            voice: voice::find("zvonko"),
+            locks: HostLocks::default(),
+            keep_lines: false,
+            tags: Some(&mut state),
+        };
+        assert!(!ssml::parse(text, &mut context).contains(&Piece::Boundary), "{text}");
     }
 }
 
@@ -542,7 +610,6 @@ fn tags_work_inside_ssml() {
     let mut context = Context {
         language: Language::Croatian,
         voice: None,
-        base_f0: 100.0,
         locks: HostLocks { rate: true, ..HostLocks::default() },
         keep_lines: true,
         tags: Some(&mut state),
@@ -577,6 +644,13 @@ fn a_change_of_style_goes_to_the_edge_of_a_word() {
         ("(<emphasis>da</emphasis>) i", "# (da) # i"),
         ("<prosody pitch=\"+50%\">H</prosody>rvatska je", "# Hrvatska je"),
         ("Kraj.<emphasis>Novi</emphasis> dan", "Kraj. # Novi # dan"),
+        ("Kraj:<emphasis>novi</emphasis> dan", "Kraj: # novi # dan"),
+        // A mark inside what is one word with it
+        ("U 12:<emphasis>30</emphasis> sati", "U # 12:30 # sati"),
+        ("Broj 3,<emphasis>14</emphasis> je", "Broj # 3,14 # je"),
+        ("Ima 1.<emphasis>500</emphasis> ljudi", "Ima # 1.500 # ljudi"),
+        ("a datoteka.<emphasis>txt</emphasis>, b", "a # datoteka.txt, # b"),
+        ("Na www.<emphasis>index</emphasis>.hr piše", "Na # www.index.hr # piše"),
         ("<emphasis>USB</emphasis>-ov kabel", "USB-ov # kabel"),
         ("a <emphasis> </emphasis>b", "a b"),
     ] {
@@ -589,19 +663,39 @@ fn marks_come_back_to_their_words() {
     let read = |marked: &str, prepare: &dyn Fn(&str) -> String| {
         let marked = marked.replace('#', "\u{FDD5}");
         let (bare, places) = without_marks(&marked);
-        let text = with_marks(&prepare(&bare), &bare, &places)?;
+        let text = with_marks(&prepare(&bare), &bare, &places, prepare)?;
         assert_eq!(text.matches('\u{FDD5}').count(), marked.matches('\u{FDD5}').count());
         Some(text.replace('\u{FDD5}', "#").split_whitespace().collect::<Vec<_>>().join(" "))
     };
     let numbers = |text: &str| {
         text.replace("25 kn", "dvadeset pet kuna")
+            .replace("25,50 €", "dvadeset pet eura i pedeset centi")
+            .replace("25 €", "dvadeset pet eura")
+            .replace("€ 25,50", "dvadeset pet eura i pedeset centi")
+            .replace("7. 10. 2026.", "sedmog desetog dvije tisuće dvadeset šeste.")
+            .replace("+385 91 123", "plus tri osam pet devet jedan jedan dva tri")
+            .replace("25,50", "dvadeset pet zarez pedeset")
+            .replace("25", "dvadeset pet")
+            .replace("30", "trideset")
+            .replace("10.", "deset.")
+            .replace("7.", "sedam.")
             .replace("2 knjige", "dvije knjige")
             .replace("Google Play", "Gugl Plej")
     };
     for (marked, wanted) in [
         ("Imam 2 # knjige # ovdje.", "Imam dvije # knjige # ovdje."),
         ("Imam # 2 # knjige.", "Imam # dvije # knjige."),
-        ("Cijena je 25 # kn danas", "Cijena je dvadeset # pet kuna danas"),
+        // A number keeps its words, whatever is read otherwise beside it
+        ("Cijena je 25 # kn danas", "Cijena je dvadeset pet # kuna danas"),
+        ("Cijena je # 25 # € danas", "Cijena je # dvadeset pet # eura danas"),
+        ("Ima 25 i # 30 # kuna", "Ima dvadeset pet i # trideset # kuna"),
+        ("Ima # 25 # i 30 kuna", "Ima # dvadeset pet # i trideset kuna"),
+        ("Dana 7. # 10. # 2026. ovdje", "Dana sedmog # desetog # dvije tisuće dvadeset šeste. ovdje"),
+        // What stands in the middle of it is not taken out of it
+        ("Za # 25,50 # € danas", "Za # dvadeset pet eura i pedeset centi # danas"),
+        ("Za € # 25,50 # danas", "Za # dvadeset pet eura i pedeset centi # danas"),
+        // One that is read otherwise as a whole: by its digits
+        ("Zovi +385 # 91 # 123 odmah", "Zovi plus tri osam pet # devet jedan # jedan dva tri odmah"),
         ("# Google # Play je # tu", "# Gugl # Plej je # tu"),
         ("je # tu #", "je # tu #"),
         (" # # a", "# # a"),

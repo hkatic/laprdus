@@ -290,8 +290,7 @@ Telephone numbers (`src/common/text/numbers/phone.rs`), currency amounts (`curre
 ```c
 #include <laprdus/laprdus_api.h>
 
-LaprdusHandle handle;
-laprdus_create(&handle);
+LaprdusHandle handle = laprdus_create();
 laprdus_set_voice(handle, "josip", "/path/to/data");
 laprdus_set_speed(handle, 1.5f);
 laprdus_set_pitch(handle, 1.0f);      // Voice character pitch
@@ -301,7 +300,7 @@ int16_t* samples;
 LaprdusAudioFormat format;
 laprdus_synthesize(handle, "Dobar dan!", &samples, &format);
 // Use samples...
-laprdus_free_audio(samples);
+laprdus_free_buffer(samples);
 laprdus_destroy(handle);
 ```
 

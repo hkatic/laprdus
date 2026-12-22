@@ -20,6 +20,28 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-80 Voice tags, SSML and the pause between words: what a second check found
+
+- **Where:** every platform (the engine), and NVDA, SAPI5 and Apple where named
+- **Reported:** the maintainer, 2026-12-22, who asked for a second check of the new features. Two independent reviews and the checks around them found what follows
+- **Was, and is corrected:**
+  - Emphasis or another rate on a number beside a word that is converted with it fell inside the number: *dvadeset* alone was emphasized in `<emphasis>25</emphasis> €`. It is the whole number now, and nothing else.
+  - A change of style behind the separator of a number or a file name (`12:<emphasis>30</emphasis>`, `datoteka.<emphasis>txt</emphasis>`) divided it, so it was not read as a time or a name.
+  - An emphasis inside spelled SSML had the engine's own mark spelled, and a voice tag there was carried out instead of spelled.
+  - A date in `<say-as>` ended the sentence before a capital letter.
+  - A pitch in hertz inside `<voice>` was measured against the voice of the user, and one inside another pitch was multiplied by it. `rate="+10"` was the fastest rate and `"-10"` the slowest; they are 10 percent now.
+  - A singing voice began its song again after every `<break>`, paragraph or change of language.
+  - A document with a byte order mark, or with a voice tag before its first paragraph, began with a pause. A comment behind the end of a document had it read out as plain text. `<voice languages="sr">` was ignored.
+  - The pause between words was added to a longer pause that was there already: between two paragraphs, after a spelled character, and to a silence of NVDA's, SAPI's or VoiceOver's own. It was missing around spelled text in SSML.
+  - NVDA: when an utterance began with a single character, the voice tags of the utterance before still held in it.
+  - The comments of `settings.json` and the help of the command-line program held working voice tags, which were carried out instead of read.
+- **Not a fault of ours:** Speech Dispatcher takes the backquote out of the text with its usual settings, so no voice tag arrives. The manuals (4.10) say which of its settings changes that.
+- **Known and left:** a change of style in a sentence takes a formant voice about 55 ms, with a short dip.
+- **Checked:** each fault was reproduced before its correction and has a test. Some 108,000 renderings of texts without tags or SSML are what they were before the features, sample for sample.
+- **Tests:** `src/common/markup/tests.rs`, `a_number_is_not_divided_by_a_change_of_style_beside_it` (`src/common/engine.rs`), `tests/markup.rs`, `tests/word_pause.rs`, `test_voice_tags` and `test_pause_between_words` (`tests/nvda/test_driver.py`), `LaprdusTests`
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear
+
 ### I-79 Croatian, Serbian, Bosnian: the accent queue of 22 December
 
 - **Where:** every platform (the engine), Croatian, Serbian and Bosnian

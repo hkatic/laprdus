@@ -214,6 +214,16 @@ final class LaprdusEngine: @unchecked Sendable {
         }
     }
 
+    /// The caller plays a silence of its own now, between the last text and
+    /// one that `continues` it: the pause between words is not added to it.
+    /// Without its length it is as long as it has to be; with it, a longer
+    /// pause between words is still kept.
+    func noteHostPause(milliseconds: Int? = nil) {
+        queue.sync {
+            _ = laprdus_note_host_pause(handle, Int32(milliseconds ?? -1))
+        }
+    }
+
     /// What a text is.
     enum TextKind {
         /// SSML when it is a whole `<speak>` document, else plain text: what

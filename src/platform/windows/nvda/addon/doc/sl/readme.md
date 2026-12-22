@@ -596,6 +596,8 @@ Glasovna oznaka je kratek ukaz v samem besedilu: krativec (znak `` ` ``) in tako
 
 Vklopi jih nastavitev »Glasovne oznake s krativcem«: v NVDA-jevih nastavitvah glasu, v Konfiguratorju Laprdus (skupina Možnosti), v sistemu Android v razdelku Branje, v napravah Apple pa v razdelku Napredno. V programu za ukazno vrstico je to možnost `--voice-tags`. Nastavitev v Konfiguratorju velja za programe, ki uporabljajo SAPI5, torej tudi za NVDA, kadar govori z glasom SAPI5 Laprdusa.
 
+V sistemu Linux jih vklopi `"voice_tags": true` v razdelku `speech` datoteke `settings.json`. Za Speech Dispatcher to ni dovolj: s svojimi običajnimi nastavitvami krativec odstrani iz besedila ali ga prebere z imenom, preden besedilo pride do Laprdusa. Da bi oznake prispele, v datoteko `speechd.conf` (v mapi `/etc/speech-dispatcher` ali `~/.config/speech-dispatcher`) dodajte vrstico `SymbolsPreproc "none"` in znova zaženite Speech Dispatcher. Ta potem ne imenuje več ločil in simbolov, zato to storite le, če oznake potrebujete.
+
 **Pred branjem tabele oznake izklopite.** Če tabelo poslušate z Laprdusom, ko so vklopljene, jih Laprdus izvede, namesto da bi jih prebral.
 
 | Oznaka | Pomen |
