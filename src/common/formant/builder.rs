@@ -1898,7 +1898,9 @@ impl<'a> ClauseBuilder<'a> {
     fn collect_syllables(&self) -> Vec<Syllable> {
         let mut syls = vec![Syllable::default(); self.utt.syllable_count.max(0) as usize];
         for seg in &self.segs {
-            let Some(p) = self.phone_at(seg.phone).filter(|p| p.nucleus || p.nucleus_tail) else { continue };
+            // (a pause between words belongs to the phone after it)
+            let nucleus = |p: &&Phone| seg.ph != Ph::Sil && (p.nucleus || p.nucleus_tail);
+            let Some(p) = self.phone_at(seg.phone).filter(nucleus) else { continue };
             let Some(syl) = usize::try_from(p.syllable).ok().and_then(|s| syls.get_mut(s)) else { continue };
             if syl.t0 < 0.0 || seg.start < syl.t0 {
                 syl.t0 = seg.start;
@@ -2073,5 +2075,23 @@ mod tests {
                 assert_eq!(contacts, [level], "{language:?} {text}: {segments:?}");
             }
         }
+    }
+
+    /// The user's pause between words is no part of the syllable after it: the
+    /// accent of a word that begins with a vowel (auto) would come too early.
+    #[test]
+    fn a_pause_between_words_is_no_part_of_a_syllable() {
+        let frontend = Frontend::new(Language::Croatian);
+        let text: Vec<char> = "Vidim auto".chars().collect();
+        let mut utt = frontend.read(&text, Punctuation::Period, true, true);
+        utt.word_pause_ms = 500;
+        let params = VoiceParams::default();
+        let mut builder = ClauseBuilder::new(&ZVONKO, &params, &utt, None);
+        builder.assign_durations();
+        builder.expand_segments();
+        let pause = builder.segs.iter().find(|seg| seg.ph == Ph::Sil).unwrap();
+        let syllables = builder.collect_syllables();
+        assert_eq!((pause.dur, syllables.len()), (500.0, 5));
+        assert!(syllables[1].t1 <= pause.start && syllables[2].t0 >= pause.start + pause.dur - 0.01);
     }
 }

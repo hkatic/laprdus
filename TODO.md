@@ -22,7 +22,7 @@ In order:
 2. [x] The engine: the voice tags (the commit of this entry; `speech.voice_tags` in `settings.json`)
 3. [x] The C API and the command-line program
 4. [x] SAPI5 and Speech Dispatcher (SAPI reads SSML itself, so its driver honours more of what SAPI hands it: emphasis, a language, digits, dates)
-5. [x] The pause between words: the engine, the C API and the command-line program; SAPI5 and Speech Dispatcher have it from `settings.json`. The words before and after it keep the sounds they have alone (*bez zuba*, not *bezuba*), and the melody of the sentence goes on over it
+5. [x] The pause between words: the engine, the C API and the command-line program; SAPI5 and Speech Dispatcher have it from `settings.json`. The words before and after it keep the sounds they have alone (*bez zuba*, not *bezuba*), and the melody of the sentence goes on over it. The formant voices counted the pause as a part of the first syllable of a word that begins with a vowel (*auto*), so its accent came too early; corrected in the commit of this sentence
 6. [x] The NVDA add-on, with both settings: NVDA takes the backquote out of the text, so the add-on's speech filter has to carry the tags past it
 7. [x] Android, with both settings
 8. [x] Apple, with both settings. What VoiceOver sends stays with `SSMLParser.swift`, whose audio is sample for sample what it was; a document with more in it (emphasis, a replacement, digits, dates, another voice) is read by the engine
