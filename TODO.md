@@ -20,7 +20,7 @@ In order:
 
 1. [x] The engine: SSML, and other voices inside a text (the commit of this entry). A sentence stays whole over a change of rate, pitch or emphasis: its words, numbers and dictionary entries are read as without the change
 2. [x] The engine: the voice tags (the commit of this entry; `speech.voice_tags` in `settings.json`)
-3. [ ] The C API and the command-line program
+3. [x] The C API and the command-line program
 4. [ ] SAPI5 and Speech Dispatcher
 5. [ ] The NVDA add-on: NVDA takes the backquote out of the text, so the add-on's speech filter has to carry the tags past it
 6. [ ] Android

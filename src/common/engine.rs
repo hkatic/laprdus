@@ -1266,10 +1266,7 @@ impl Engine {
         params.clamp();
         self.set_params(&params);
         self.set_pause_settings(&params.pause_settings);
-        let settings = &config.settings;
-        self.locks.rate = settings.force_speed;
-        self.locks.pitch = settings.force_pitch;
-        self.locks.volume = settings.force_volume;
+        self.locks = HostLocks { language: self.locks.language, ..config.settings.host_locks() };
         self.load_user_dictionaries(config);
     }
 

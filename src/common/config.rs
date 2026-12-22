@@ -5,6 +5,7 @@
 
 use crate::dictionary::{Kind, language_file};
 use crate::language::Language;
+use crate::markup::HostLocks;
 use crate::params::{
     ACCELERATION_DEFAULT, FORMANT_SPEED_MAX, FORMANT_SPEED_MIN, FORMANT_USER_PITCH_MAX, FORMANT_USER_PITCH_MIN,
     INFLECTION_LEVEL_DEFAULT, NumberMode, PauseSettings, SPELLING_SPEED_DEFAULT, SPELLING_SPEED_MAX,
@@ -80,6 +81,11 @@ impl UserSettings {
         };
         params.clamp();
         params
+    }
+
+    /// What the force switches keep an application's SSML from changing.
+    pub fn host_locks(&self) -> HostLocks {
+        HostLocks { rate: self.force_speed, pitch: self.force_pitch, volume: self.force_volume, language: false }
     }
 
     pub fn from_voice_params(params: &VoiceParams) -> Self {
