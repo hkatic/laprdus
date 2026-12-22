@@ -176,6 +176,14 @@ msgstr "&Beri števila po števkah"
 msgid "Speak numbers digit by digit"
 msgstr "Beri števila po števkah"
 
+#. Translators: Label for the setting that follows voice tags in the text: a backquote and a code, such as `vs75 for the rate
+msgid "Back&quote voice tags"
+msgstr "Gla&sovne oznake s krativcem"
+
+#. Translators: Name of the setting that follows voice tags in the text
+msgid "Backquote voice tags"
+msgstr "Glasovne oznake s krativcem"
+
 #. Translators: Label for the pause after a sentence, in milliseconds
 msgid "Pause a&fter a sentence (ms)"
 msgstr "Pr&emor za povedmi (ms)"
@@ -199,6 +207,14 @@ msgstr "P&remor ob novi vrstici (ms)"
 #. Translators: Name of the pause at a new line
 msgid "Pause at a new line"
 msgstr "Premor ob novi vrstici"
+
+#. Translators: Label for the pause between words, in milliseconds
+msgid "Pause between words (ms)"
+msgstr "Premor med besedami (ms)"
+
+#. Translators: Name of the pause between words
+msgid "Pause between words"
+msgstr "Premor med besedami"
 
 #. Translators: Label for the spelling speed (lower values add longer pauses between spelled characters)
 msgid "Spelling speed"
