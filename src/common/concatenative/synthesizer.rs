@@ -13,11 +13,12 @@ use crate::audio::boost::{Boost, boost_volume, boost_volume_in, limit_hiss_in};
 use crate::audio::brightness::tilt_brightness;
 use crate::audio::tone::shape_tone;
 use crate::engine::CancelHandle;
-use crate::params::{RECORDED_HISS_DB, VoiceParams, head_size_factor};
-use crate::prosody::{Utterance, split_at_breaks};
+use crate::params::{RECORDED_HISS_DB, SpellingMode, VoiceParams, head_size_factor};
+use crate::prosody::{Delivery, Utterance};
 use crate::text::{Frontend, Punctuation};
 use crate::{SAMPLE_RATE, silence};
 use std::ops::Range;
+use std::sync::Arc;
 
 /// Output above this level is bent back softly instead of clipped.
 const LIMIT_KNEE: f32 = 0.90;
@@ -43,7 +44,7 @@ pub fn formant_warp_for_pitch(pitch: f32) -> f32 {
 /// Synthesizes clauses with one recorded voice.
 #[derive(Clone, Debug)]
 pub struct ConcatSynthesizer {
-    data: VoiceData,
+    data: Arc<VoiceData>,
     params: VoiceParams,
     bank: Option<UnitBank>,
     /// Warp the bank is, or will be, built with (0: none chosen yet).
@@ -57,9 +58,9 @@ pub struct ConcatSynthesizer {
 
 impl ConcatSynthesizer {
     /// Creates the synthesizer and analyses the recordings.
-    pub fn new(data: VoiceData) -> Self {
+    pub fn new(data: impl Into<Arc<VoiceData>>) -> Self {
         let mut synth = Self {
-            data,
+            data: data.into(),
             params: VoiceParams::default(),
             bank: None,
             bank_warp: 0.0,
@@ -77,9 +78,9 @@ impl ConcatSynthesizer {
     /// the plain voice's warp, then at the one before it, then at its own,
     /// each time for a fifth of a second and more, where only the last
     /// analysis is used.
-    pub fn deferred(data: VoiceData) -> Self {
+    pub fn deferred(data: impl Into<Arc<VoiceData>>) -> Self {
         let mut synth = Self {
-            data,
+            data: data.into(),
             params: VoiceParams::default(),
             bank: None,
             bank_warp: 0.0,
@@ -96,7 +97,7 @@ impl ConcatSynthesizer {
         self.cancel = cancel;
     }
 
-    pub fn data(&self) -> &VoiceData {
+    pub fn data(&self) -> &Arc<VoiceData> {
         &self.data
     }
 
@@ -147,42 +148,43 @@ impl ConcatSynthesizer {
     }
 
     /// Synthesizes one clause: `text` without its punctuation, which is
-    /// `punct` and chooses the melody. See
-    /// [`FormantSynthesizer::synthesize_clause`](crate::formant::synthesizer::FormantSynthesizer::synthesize_clause)
-    /// for the other arguments. No pause is appended.
-    #[allow(clippy::too_many_arguments)]
+    /// `punct` and chooses the melody, with the settings and in the place
+    /// `delivery` gives it. No pause is appended. The settings of the last
+    /// part stay in the synthesizer.
     pub fn synthesize_clause(
         &mut self,
         frontend: &dyn Frontend,
         text: &[char],
         punct: Punctuation,
-        sentence_initial: bool,
-        letter_sounds: bool,
-        minor_pause_ms: u32,
-        item_pause_ms: u32,
+        delivery: &Delivery<'_>,
     ) -> Vec<i16> {
         if text.is_empty() {
             return Vec::new();
         }
-        self.ensure_bank();
+        let letter_sounds = delivery.params(0).spelling_mode == SpellingMode::LetterSounds;
         let mut utt = frontend.process(text, punct, letter_sounds);
-        utt.sentence_initial = sentence_initial;
+        utt.sentence_initial = delivery.sentence_initial;
         // The short pauses inside the clause (a clock time, a numeric date, a
         // cell's address), as in the formant voices: the parts one after
         // another with a silence between them.
-        let parts = split_at_breaks(&utt);
+        let parts = delivery.parts(&utt, true, true);
         let mut audio = Vec::new();
         for (k, part) in parts.iter().enumerate() {
             if self.cancel.is_cancelled() {
                 break;
             }
+            let params = delivery.params(part.style);
+            if params != self.params {
+                self.set_voice_params(&params);
+            }
+            self.ensure_bank();
             let samples = self.render_utterance(part);
             if samples.is_empty() {
                 continue;
             }
             audio.extend(samples);
             if k + 1 < parts.len() {
-                audio.extend(silence(if part.item_break { item_pause_ms } else { minor_pause_ms }));
+                audio.extend(silence(delivery.pause_after(part, &params, true)));
             }
         }
         audio

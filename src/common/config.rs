@@ -31,6 +31,7 @@ pub struct UserSettings {
     pub mid: i32,
     pub treble: i32,
     pub emoji_enabled: bool,
+    pub voice_tags: bool,
     pub number_mode: NumberMode,
     pub pauses: PauseSettings,
     pub spelling_mode: SpellingMode,
@@ -64,6 +65,7 @@ impl UserSettings {
             inflection_level: self.inflection_level,
             acceleration: self.acceleration,
             emoji_enabled: self.emoji_enabled,
+            voice_tags: self.voice_tags,
             number_mode: self.number_mode,
             pause_settings: self.pauses,
             spelling_mode: self.spelling_mode,
@@ -96,6 +98,7 @@ impl UserSettings {
             mid: params.mid,
             treble: params.treble,
             emoji_enabled: params.emoji_enabled,
+            voice_tags: params.voice_tags,
             number_mode: params.number_mode,
             pauses: params.pause_settings,
             spelling_mode: params.spelling_mode,
@@ -140,6 +143,7 @@ impl UserSettings {
             mid: quality("mid"),
             treble: quality("treble"),
             emoji_enabled: flag("speech", "emoji", false),
+            voice_tags: flag("speech", "voice_tags", false),
             number_mode: if text("numbers", "mode") == "digits" {
                 NumberMode::DigitByDigit
             } else {
@@ -188,7 +192,7 @@ impl UserSettings {
     pub fn to_json(&self) -> String {
         let text = |value: &str| Value::from(value).to_string();
         let words = |digits| if digits { "\"digits\"" } else { "\"words\"" };
-        let values: [(&str, String); 25] = [
+        let values: [(&str, String); 26] = [
             ("{user_enabled}", self.user_dictionaries_enabled.to_string()),
             ("{speed}", self.speed.to_string()),
             ("{pitch}", self.user_pitch.to_string()),
@@ -204,6 +208,7 @@ impl UserSettings {
             ("{mid}", self.mid.to_string()),
             ("{treble}", self.treble.to_string()),
             ("{emoji}", self.emoji_enabled.to_string()),
+            ("{voice_tags}", self.voice_tags.to_string()),
             ("{number_mode}", words(self.number_mode == NumberMode::DigitByDigit).to_owned()),
             ("{sentence}", self.pauses.sentence_pause_ms.to_string()),
             ("{comma}", self.pauses.comma_pause_ms.to_string()),
@@ -264,6 +269,7 @@ const SETTINGS_TEMPLATE: &str = r#"{
         "speech.mid": "Midrange: the middle frequencies (around 1 kHz, from 500 Hz to 2 kHz), 0 (-12 dB) to 100 (+12 dB), default 50 = the sound as it is",
         "speech.treble": "Treble: the high frequencies (above 4 kHz), 0 (-12 dB) to 100 (+12 dB), default 50 = the sound as it is",
         "speech.emoji": "Convert emoji to spoken text descriptions (true/false)",
+        "speech.voice_tags": "Follow voice tags written in the text with a backquote, such as `vs75 (rate) or `vb60 (pitch) (true/false, default false)",
         "numbers.mode": "Number reading: 'words' (twenty-three) or 'digits' (two-three)",
         "pauses.sentence": "Pause after sentences (. ! ?) in milliseconds, 0-2000",
         "pauses.comma": "Pause after commas in milliseconds, 0-2000",
@@ -295,7 +301,8 @@ const SETTINGS_TEMPLATE: &str = r#"{
         "bass": {bass},
         "mid": {mid},
         "treble": {treble},
-        "emoji": {emoji}
+        "emoji": {emoji},
+        "voice_tags": {voice_tags}
     },
 
     "numbers": {
@@ -464,6 +471,7 @@ mod tests {
             speed: 1.5,
             user_pitch: 0.75,
             volume_boost: true,
+            voice_tags: true,
             head_size: 70,
             bass: 20,
             mid: 35,

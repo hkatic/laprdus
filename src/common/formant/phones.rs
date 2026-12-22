@@ -731,6 +731,9 @@ pub struct Phone {
     pub syllable: i16,
     /// Syllable count of the containing word.
     pub word_syllables: u8,
+    /// How many changes of style (`STYLE_MARK`) the clause has had up to
+    /// this word.
+    pub style: u16,
 }
 
 impl Default for Phone {
@@ -752,6 +755,7 @@ impl Default for Phone {
             word: 0,
             syllable: -1,
             word_syllables: 1,
+            style: 0,
         }
     }
 }

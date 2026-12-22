@@ -298,6 +298,9 @@ pub struct VoiceParams {
     pub acceleration: f32,
     /// Emoji to text conversion (off by default).
     pub emoji_enabled: bool,
+    /// Voice tags in the text, written with a backquote (`` `vs75 ``; off by
+    /// default): `crate::markup::tags`.
+    pub voice_tags: bool,
     pub number_mode: NumberMode,
     pub pause_settings: PauseSettings,
     pub spelling_mode: SpellingMode,
@@ -331,6 +334,7 @@ impl Default for VoiceParams {
             inflection_level: INFLECTION_LEVEL_DEFAULT,
             acceleration: ACCELERATION_DEFAULT,
             emoji_enabled: false,
+            voice_tags: false,
             number_mode: NumberMode::default(),
             pause_settings: PauseSettings::default(),
             spelling_mode: SpellingMode::default(),

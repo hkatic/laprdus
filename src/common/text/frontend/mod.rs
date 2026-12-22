@@ -112,6 +112,10 @@ pub struct Word {
     pub break_before: bool,
     /// ... the longer one between two items (`ITEM_BREAK_MARK`).
     pub item_break: bool,
+    /// How many changes of style (`STYLE_MARK`) stand before the word. A word
+    /// a language makes of another may leave it at 0: `finish_utterance()`
+    /// gives it that of the word before it.
+    pub style: u16,
     /// The letters as written, before x, q, w, y are rewritten.
     pub spelled: Vec<char>,
     /// Letter of `spelled` each letter of `w` comes from.
