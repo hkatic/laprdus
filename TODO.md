@@ -26,7 +26,7 @@ In order:
 6. [x] The NVDA add-on, with both settings: NVDA takes the backquote out of the text, so the add-on's speech filter has to carry the tags past it
 7. [x] Android, with both settings
 8. [x] Apple, with both settings. What VoiceOver sends stays with `SSMLParser.swift`, whose audio is sample for sample what it was; a document with more in it (emphasis, a replacement, digits, dates, another voice) is read by the engine
-9. [ ] The Configurator, with both settings
+9. [x] The Configurator, with both settings. The dialog keeps its height, the rows of the pauses and the options stand closer; its test runs on Windows only
 10. [ ] The documents
 11. [ ] The maintainer's check by ear: emphasis, the melody over a change in the middle of a sentence, the pause between words at several rates, the tags under NVDA; and JAWS, which no test of ours runs
 
