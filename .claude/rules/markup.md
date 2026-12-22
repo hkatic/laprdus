@@ -15,7 +15,7 @@ paths:
 
 Claude Code loads this file when Claude reads a file matching the paths above; `CLAUDE.md` lists every topic file.
 
-The maintainer's request of 2026-12-22, for 2.1. For the user: 4.4, 4.10 and 4.11 of `docs/laprdus.md` and of the add-on's four manuals, with every tag and element. **A text without tags or SSML, with the word pause at 0, gives the samples it gave before**: check a change here with the golden corpus, old build against new.
+The maintainer's request of 2026-12-22; it ships in 2.0. For the user: 4.4, 4.10 and 4.11 of `docs/laprdus.md` and of the add-on's four manuals, with every tag and element. **A text without tags or SSML, with the word pause at 0, gives the samples it gave before**: check a change here with the golden corpus, old build against new.
 
 The maintainer's decisions: the numbers of the tags are the Laprdus sliders' (0-100, 50 normal), not Eloquence's; the word pause stands between every two written words, but not after a preposition without a vowel and not inside an abbreviation; only a whole `<speak>` document is SSML; a text may ask for any Laprdus voice.
 

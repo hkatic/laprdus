@@ -1,11 +1,5 @@
 # Laprdus for iPhone, iPad and Mac — What's New
 
-## Version 2.1.0 — in development
-
-- A new setting, the pause between words (Reading Pauses): a silence of up to 2 seconds between the words, for slow and clear reading. It is 0 until you set it; the slider moves by 5 ms up to 200 ms, then by 50 ms.
-- Voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause. They are off until you turn on "Backquote voice tags" (Advanced); the user guide lists them.
-- More of SSML is followed when an app sends it: emphasis, replacements, digits, dates, and a voice chosen by its name, gender or age. VoiceOver sounds as before.
-
 ## Version 2.0.0 (build 14) — in development
 
 - Three new voices synthesized entirely by rule, with no recordings: Zvonko, Stojan and Mirsad. They stay clear and intelligible at very high speech rates. Zvonko is the default voice; a voice you have chosen yourself is never replaced. Josip, Detence, Baba and Đedo remain available.
@@ -35,6 +29,9 @@
 - Bass, midrange and treble: three new sliders after brightness, for every voice. Bass sets the low tones below 200 Hz, midrange the middle tones around 1 kHz (500 Hz to 2 kHz) and treble the high tones above 4 kHz, from 12 dB weaker at 0% to 12 dB stronger at 100%; 50%, the default, leaves the sound exactly as it is.
 - Every slider shows a percentage, and VoiceOver reads the same percentage, never an internal value; only the pauses are in milliseconds. The speech rate, pitch and acceleration go from 0% to 100% in steps of 5%, with the normal value at 50%: for Zvonko, Stojan and Mirsad 25% is half the normal rate and 75% twice it, for Josip and the voices derived from him 0% is half and 100% twice. The acceleration shows the top rate after its percentage, as in "50% (up to 350 WPM)". Your saved rate and pitch stay as they were (Zvonko's 1.5 shows as 65%). The pause sliders have a Restore default button too, like the others.
 - The button that restores a slider's default is now right next to its slider, the next stop after it for VoiceOver, instead of in a list at the end of the section. It is named for its setting ("Restore default speech rate") and dimmed while the slider is at its default; the same command stays among VoiceOver's actions for the slider.
+- A new setting, the pause between words (Reading Pauses): a silence of up to 2 seconds between the words, for slow and clear reading. It is 0 until you set it; the slider moves by 5 ms up to 200 ms, then by 50 ms.
+- Voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause. They are off until you turn on "Backquote voice tags" (Advanced); the user guide lists them.
+- More of SSML is followed when an app sends it: emphasis, replacements, digits, dates, and a voice chosen by its name, gender or age.
 
 ## Version 1.0.0 (build 9) — 28 August 2026
 

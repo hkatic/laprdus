@@ -8,7 +8,7 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 
 ## Voice tags, SSML and a pause between words (2026-12-22)
 
-The maintainer's request, for 2.1 (`dev`): voice tags in the text written with a backquote, as in Eloquence, with a switch in every settings screen, off by default; SSML everywhere, with nothing to switch on; then a new setting, the pause between words. Nothing may change for a text without them.
+The maintainer's request, for 2.0 too since later that day (the one exception to "no new features" on `beta`; the changelogs list it under 2.0): voice tags in the text written with a backquote, as in Eloquence, with a switch in every settings screen, off by default; SSML everywhere, with nothing to switch on; then a new setting, the pause between words. Nothing may change for a text without them.
 
 Decisions (the maintainer's, 2026-12-22):
 - The numbers of the tags are those of the Laprdus sliders, 0-100 with 50 as normal, not Eloquence's.
