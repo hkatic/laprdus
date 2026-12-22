@@ -515,10 +515,17 @@ private fun PausesSection(uiState: SettingsUiState, actions: SettingsActions) {
             R.string.restore_default_newline_pause,
             uiState.newlinePause, SettingsRepository.DEFAULT_NEWLINE_PAUSE, actions::setNewlinePause, msText,
         )
-        PauseSlider(
-            R.string.setting_word_pause, R.string.setting_word_pause_desc,
-            R.string.restore_default_word_pause,
-            uiState.wordPause, SettingsRepository.DEFAULT_WORD_PAUSE, actions::setWordPause, msText,
+        // Its own scale: 5 ms a step for the short pauses, 50 ms for the long
+        SliderRow(
+            title = stringResource(R.string.setting_word_pause),
+            summary = stringResource(R.string.setting_word_pause_desc),
+            value = SettingFormat.wordPausePosition(uiState.wordPause),
+            onValueChange = { actions.setWordPause(SettingFormat.wordPause(it)) },
+            valueRange = SettingFormat.WORD_PAUSE_POSITIONS,
+            step = SettingFormat.WORD_PAUSE_POSITION_STEP,
+            valueText = { msText(SettingFormat.wordPause(it)) },
+            defaultValue = SettingFormat.wordPausePosition(SettingsRepository.DEFAULT_WORD_PAUSE),
+            restoreLabel = stringResource(R.string.restore_default_word_pause),
         )
     }
 }

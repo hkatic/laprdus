@@ -287,6 +287,30 @@ enum VoiceCatalog {
         return min(max(p, 0), 100)
     }
 
+    /// The slider of the pause between words. The pause is heard at a few
+    /// milliseconds, so the slider is fine at the bottom: 5 ms a step up to
+    /// 200 ms, 50 ms from there to 2000 (the maintainer's request of
+    /// 2026-12-22). It moves in positions, a step each: 76 VoiceOver swipes
+    /// from end to end, where 5 ms all the way would be 400.
+    static let wordPausePositions: ClosedRange<Float> = 0...76
+
+    /// The pause between words, in milliseconds, at a slider position.
+    /// Android's `SettingFormat.wordPause()`: change the two together.
+    static func wordPause(position: Float) -> Int {
+        guard position.isFinite else { return 0 }
+        let p = min(max(position, wordPausePositions.lowerBound), wordPausePositions.upperBound)
+        return Int((p <= 40 ? p * 5 : 200 + (p - 40) * 50).rounded())
+    }
+
+    /// The slider position of a pause between words: `wordPause`'s inverse. A
+    /// pause between two steps lies between two positions, so it is shown as
+    /// it is.
+    static func wordPausePosition(milliseconds: Int) -> Float {
+        let pause = Float(milliseconds)
+        let p = pause <= 200 ? pause / 5 : 40 + (pause - 200) / 50
+        return min(max(p, wordPausePositions.lowerBound), wordPausePositions.upperBound)
+    }
+
     /// Rate or pitch of a request from the system (VoiceOver, Spoken
     /// Content): the host asks relative to its normal (1.0), and the user's
     /// own Laprdus setting is that normal, so the two multiply. A forced

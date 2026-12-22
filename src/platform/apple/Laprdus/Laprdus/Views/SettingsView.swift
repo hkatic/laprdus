@@ -433,14 +433,17 @@ struct SettingsView: View {
             )
             SliderRow(
                 title: String(localized: "Pause between words"),
-                value: milliseconds($settings.wordPause),
-                range: 0...2000,
-                // 50 ms steps keep end-to-end VoiceOver adjustment to 40
-                // increments instead of 200.
-                step: 50,
-                format: formatMilliseconds,
+                value: Binding(
+                    get: { VoiceCatalog.wordPausePosition(milliseconds: settings.wordPause) },
+                    set: { settings.wordPause = VoiceCatalog.wordPause(position: $0) }
+                ),
+                // Its own scale: 5 ms a step for the short pauses, 50 ms for
+                // the long.
+                range: VoiceCatalog.wordPausePositions,
+                step: 1,
+                format: { formatMilliseconds(Float(VoiceCatalog.wordPause(position: $0))) },
                 subtitle: String(localized: "Duration of silence between words, for slow and clear reading"),
-                defaultValue: Float(SettingsSnapshot.defaultWordPause),
+                defaultValue: VoiceCatalog.wordPausePosition(milliseconds: SettingsSnapshot.defaultWordPause),
                 restoreLabel: String(localized: "Restore default pause between words"),
                 restore: { settings.wordPause = SettingsSnapshot.defaultWordPause }
             )

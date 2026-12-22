@@ -2,7 +2,7 @@
 
 ## Version 2.1.0 — in development
 
-- A new setting, the pause between words (Reading Pauses): a silence of up to 2 seconds between the words, for slow and clear reading. It is 0 until you set it.
+- A new setting, the pause between words (Reading Pauses): a silence of up to 2 seconds between the words, for slow and clear reading. It is 0 until you set it; the slider moves by 5 ms up to 200 ms, then by 50 ms.
 - Voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause. They are off until you turn on "Backquote voice tags" (Advanced); the user guide lists them.
 - More of SSML is followed when an app sends it: emphasis, replacements, digits, dates, and a voice chosen by its name, gender or age. VoiceOver sounds as before.
 

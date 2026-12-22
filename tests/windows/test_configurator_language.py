@@ -458,6 +458,11 @@ def test_dialogs(exe, tables, shots):
             check_accessible_value("%s acceleration" % tag, app.main, 1079, 1084)
             check_accessible_value("%s comma pause" % tag, app.main, 1051, 1052)
             check_accessible_value("%s pause between words" % tag, app.main, 1054, 1055)
+            for slider, what, steps in ((1051, "comma pause", (10, 200)), (1054, "pause between words", (5, 50))):
+                control = user32.GetDlgItem(app.main, slider)
+                # TBM_GETLINESIZE, TBM_GETPAGESIZE: an arrow key, a Page key
+                moves = (user32.SendMessageW(control, 0x0418, 0, 0), user32.SendMessageW(control, 0x0416, 0, 0))
+                check("%s the %s moves by %d and %d ms" % ((tag, what) + steps), moves == steps, moves)
             check("%s pause between words is a number of milliseconds" % tag,
                   re.fullmatch(r"\d+ ms", get_text(user32.GetDlgItem(app.main, 1055))) is not None,
                   get_text(user32.GetDlgItem(app.main, 1055)))

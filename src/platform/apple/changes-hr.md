@@ -2,7 +2,7 @@
 
 ## Verzija 2.1.0 — u razvoju
 
-- Nova postavka, pauza između riječi (Pauze prilikom čitanja): tišina do 2 sekunde između riječi, za polagano i razgovijetno čitanje. Iznosi 0 dok je ne podesite.
+- Nova postavka, pauza između riječi (Pauze prilikom čitanja): tišina do 2 sekunde između riječi, za polagano i razgovijetno čitanje. Iznosi 0 dok je ne podesite; klizač se do 200 ms pomiče za 5 ms, a dalje za 50 ms.
 - Glasovne oznake: obrnuti apostrof i kratak kôd u tekstu mijenjaju brzinu, visinu ili glas ili dodaju pauzu. Isključene su dok ne uključite „Glasovne oznake s obrnutim apostrofom” (Napredno); popis je u korisničkom priručniku.
 - Kad ga aplikacija pošalje, izvršava se više SSML-a: naglašavanje, zamjene, znamenke, datumi te glas odabran imenom, spolom ili dobi. VoiceOver zvuči kao i dosad.
 
