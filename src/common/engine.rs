@@ -20,7 +20,7 @@ use crate::language::Language;
 use crate::languages;
 use crate::markup::passage::{Passage, Step};
 use crate::markup::tags::{self, TagState};
-use crate::markup::{Emphasis, HostLocks, Markup, Piece, Spelling, Style, TextOptions, passage, ssml};
+use crate::markup::{HostLocks, Markup, Piece, Spelling, Style, TextOptions, passage, ssml};
 use crate::params::{NumberMode, PauseSettings, SpellingMode, VoiceParams, spelling_rate_factor};
 use crate::prosody::Delivery;
 use crate::text::clauses::{Clause, split_clauses};
@@ -629,6 +629,24 @@ impl Engine {
         self.speak_request(text, options, &mut out)
     }
 
+    /// [`synthesize_streaming`](Self::synthesize_streaming) of a text whose
+    /// markup the host has read itself (SAPI hands its engines the pieces of a
+    /// document): the texts are plain, each in its style, and those that
+    /// belong to one sentence are spoken as one. `continues` as in
+    /// [`TextOptions`].
+    pub fn synthesize_pieces_streaming(
+        &mut self,
+        pieces: Vec<Piece>,
+        continues: bool,
+        chunk_ms: u32,
+        mut callback: impl FnMut(&[i16]) -> ControlFlow<()>,
+    ) -> Result<(), Error> {
+        self.cancel.clear();
+        let chunk = (SAMPLE_RATE * chunk_ms / 1000) as usize;
+        let mut out = Output { sink: Some(Sink { callback: &mut callback, chunk }), audio: Vec::new() };
+        self.speak_pieces(pieces, continues, &mut out)
+    }
+
     /// The values of SSML that the user's settings overrule.
     /// [`apply_user_config`](Self::apply_user_config) takes those of the rate,
     /// the pitch and the volume from the force switches.
@@ -647,44 +665,69 @@ impl Engine {
             Markup::Plain => false,
             Markup::Ssml => true,
         };
-        if !options.continues || !self.params.voice_tags {
-            self.tag_state = TagState::default();
+        if !is_ssml {
+            let whole = Piece::Text { text: text.to_owned(), style: Style::DEFAULT };
+            return self.speak_pieces(vec![whole], options.continues, out);
         }
-        let has_tags = self.params.voice_tags && (!self.tag_state.is_default() || tags::has_tag(text));
-        if !is_ssml && !has_tags && options.emphasis == Emphasis::Normal {
-            return self.speak_text(text, &PLAIN, out);
+        let base_f0 = self.voice.map_or(RECORDED_F0, |voice| {
+            voice.speaker().map_or(RECORDED_F0 * voice.base_pitch, |speaker| speaker.base_f0)
+        });
+        let mut state = self.tags_so_far(options.continues);
+        let pieces = ssml::parse(
+            text,
+            &mut ssml::Context {
+                language: self.language,
+                voice: self.voice,
+                base_f0,
+                locks: self.locks,
+                keep_lines: options.markup == Markup::Ssml,
+                tags: self.params.voice_tags.then_some(&mut state),
+            },
+        );
+        self.tag_state = state;
+        self.speak_styled(pieces, out)
+    }
+
+    /// Pieces whose texts are plain, each in its style; voice tags in them
+    /// are followed when the user has them on.
+    fn speak_pieces(&mut self, pieces: Vec<Piece>, continues: bool, out: &mut Output<'_>) -> Result<(), Error> {
+        let mut state = self.tags_so_far(continues);
+        let is_plain = |piece: &Piece| {
+            matches!(piece, Piece::Text { text, style } if *style == Style::DEFAULT
+                && !(self.params.voice_tags && tags::has_tag(text)))
+        };
+        if state.is_default() && pieces.iter().all(is_plain) {
+            let texts =
+                pieces.iter().map(|piece| if let Piece::Text { text, .. } = piece { text.as_str() } else { "" });
+            return self.speak_text(&texts.collect::<String>(), &PLAIN, out);
         }
-        let mut state = self.tag_state;
-        let mut pieces = Vec::new();
-        if is_ssml {
-            let base_f0 = self.voice.map_or(RECORDED_F0, |voice| {
-                voice.speaker().map_or(RECORDED_F0 * voice.base_pitch, |speaker| speaker.base_f0)
-            });
-            pieces = ssml::parse(
-                text,
-                &mut ssml::Context {
-                    language: self.language,
-                    voice: self.voice,
-                    base_f0,
-                    locks: self.locks,
-                    keep_lines: options.markup == Markup::Ssml,
-                    tags: self.params.voice_tags.then_some(&mut state),
-                },
-            );
-        } else if self.params.voice_tags {
-            tags::expand(text, &mut state, &Style::DEFAULT, &mut pieces);
-        } else {
-            pieces.push(Piece::Text { text: text.to_owned(), style: Style::DEFAULT });
+        let mut read = Vec::with_capacity(pieces.len());
+        for piece in pieces {
+            match piece {
+                Piece::Text { text, style } if self.params.voice_tags => {
+                    tags::expand(&text, &mut state, &style, &mut read);
+                }
+                other => read.push(other),
+            }
         }
         self.tag_state = state;
+        self.speak_styled(read, out)
+    }
+
+    /// What the voice tags before this text have set.
+    fn tags_so_far(&mut self, continues: bool) -> TagState {
+        if !continues || !self.params.voice_tags {
+            self.tag_state = TagState::default();
+        }
+        self.tag_state
+    }
+
+    fn speak_styled(&mut self, mut pieces: Vec<Piece>, out: &mut Output<'_>) -> Result<(), Error> {
         for piece in &mut pieces {
             if let Piece::Text { style, .. } = piece {
                 // What is in use already is no change
                 style.voice = style.voice.filter(|voice| self.voice.is_none_or(|now| now.id != voice.id));
                 style.language = style.language.filter(|&language| language != self.language);
-                if style.emphasis == Emphasis::Normal {
-                    style.emphasis = options.emphasis;
-                }
             }
         }
         self.speak_steps(&passage::steps(pieces), out)

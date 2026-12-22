@@ -9,13 +9,13 @@ mod support;
 
 use laprdus::engine::{Engine, Error};
 use laprdus::language::Language;
-use laprdus::markup::{Emphasis, HostLocks, Markup, TextOptions};
+use laprdus::markup::{Emphasis, HostLocks, Markup, Piece, Style, TextOptions};
 use laprdus::params::{FORMANT_SPEED_MAX, FORMANT_SPEED_MIN, NumberMode, VoiceParams, slider_value};
 use laprdus::silence;
 use std::ops::ControlFlow;
 use support::data_dir;
 
-const PLAIN: TextOptions = TextOptions { markup: Markup::Plain, continues: false, emphasis: Emphasis::Normal };
+const PLAIN: TextOptions = TextOptions { markup: Markup::Plain, continues: false };
 const SSML: TextOptions = TextOptions { markup: Markup::Ssml, ..PLAIN };
 
 fn engine(voice: &str) -> Engine {
@@ -288,6 +288,42 @@ fn a_tag_is_the_setting_it_stands_for_until_the_utterance_ends() {
     // The backquote as the add-on for NVDA carries it
     let carried = user.synthesize("Dobar dan. \u{2035}p400 Kako ste?").unwrap();
     same(&carried, &wanted, "carried");
+}
+
+/// The pieces of a host that has read the markup itself (SAPI) are the
+/// document they were made of, and plain text where they ask for nothing.
+#[test]
+fn a_hosts_own_pieces_are_one_text() {
+    let speak = |engine: &mut Engine, pieces: &[(&str, Style)], continues: bool| {
+        let pieces = pieces.iter().map(|&(text, style)| Piece::Text { text: text.to_owned(), style }).collect();
+        let mut audio = Vec::new();
+        engine
+            .synthesize_pieces_streaming(pieces, continues, 0, |samples| {
+                audio.extend_from_slice(samples);
+                ControlFlow::Continue(())
+            })
+            .unwrap();
+        audio
+    };
+    let plain_style = Style::DEFAULT;
+    let strong = Style { emphasis: Emphasis::Strong, ..plain_style };
+    for voice in ["zvonko", "josip"] {
+        let mut engine = tagged(voice);
+        let wanted = plain(&mut engine, "Imam 2 <knjige> i s Petrom idem kući.");
+        let pieces = [("Imam 2 ", plain_style), ("<knjige> i s", plain_style), (" Petrom idem kući.", plain_style)];
+        same(&speak(&mut engine, &pieces, false), &wanted, "nothing asked for");
+
+        let document = "<speak>Imam 2 <emphasis level=\"strong\">knjige</emphasis> ovdje.</speak>";
+        let wanted = engine.synthesize(document).unwrap();
+        let pieces = [("Imam 2 ", plain_style), ("knjige", strong), (" ovdje.", plain_style)];
+        same(&speak(&mut engine, &pieces, false), &wanted, "emphasis");
+
+        // A tag in one piece holds in the next, and in the call that goes on
+        let wanted = engine.synthesize("`vs70 Dobar dan svima.").unwrap();
+        same(&speak(&mut engine, &[("`vs70 Dobar", plain_style), (" dan svima.", plain_style)], false), &wanted, "tag");
+        same(&speak(&mut engine, &[("Dobar dan svima.", plain_style)], true), &wanted, "goes on");
+        assert!(speak(&mut engine, &[("Dobar dan svima.", plain_style)], false).len() > wanted.len());
+    }
 }
 
 /// Text that a spelled character or a dictionary makes is never markup.

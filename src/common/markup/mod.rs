@@ -48,8 +48,6 @@ pub struct TextOptions {
     /// The text goes on the utterance of the call before it, which the host
     /// had to send in parts: the voice tags of that call still hold.
     pub continues: bool,
-    /// The whole text is emphasized.
-    pub emphasis: Emphasis,
 }
 
 impl TextOptions {
