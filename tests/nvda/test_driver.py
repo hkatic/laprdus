@@ -371,6 +371,17 @@ def test_voice_tags():
     raised = run(synth, [tag + "vs90 Dobar dan.", PitchCommand(offset=20), "Dobar dan.", PitchCommand(), "Dobar dan."])
     check("... over NVDA's own commands", len(raised) == 3 and raised[2] == fast and raised[1] != fast)
     check("a typed carrier is no tag", len(run(synth, [CharacterModeCommand(True), tag, "v"])) > 0)
+    # A text of one character is spelled, and the engine begins no utterance
+    # for it: the text after it must not go on the utterance before
+    for first in ("1", "a", "\u2022"):
+        for between in (IndexCommand(1), PitchCommand(offset=20), LangChangeCommand("hr"), BreakCommand(100)):
+            run(synth, [tag + "vs90 Dobar dan."])
+            out = run(synth, [first, between, PitchCommand(), "Dobar dan."])
+            check("no tag of the utterance before after %r and %s" % (first, type(between).__name__), out[-1] == plain)
+    run(synth, [tag + "ts2 Dobar dan."])
+    check("... nor its spelling", run(synth, ["1", IndexCommand(1), "Dobar dan."])[-1] == plain)
+    out = run(synth, [tag + "vs90 Dobar dan.", IndexCommand(1), "a", IndexCommand(2), "Dobar dan."])
+    check("a tag of the same utterance holds over a character", out[-1] == fast)
     synth._set_voiceTags(False)
     check("switched off again", not e.get_voice_tags())
     synth.terminate()
@@ -402,6 +413,11 @@ def test_pause_between_words():
     check("the words stand apart: four pauses", len(_silences(apart, 240)) == 4 and not _silences(plain, 240))
     out = run(synth, ["Vidio sam", IndexCommand(1), "ga u gradu."])
     check("... over a command between two words too", len(_silences(b"".join(out), 240)) == 4)
+    # NVDA's own pause is the pause between the words around it
+    for asked, wait in ((500, 500), (1000, 1000)):
+        out = run(synth, ["Vidio sam", BreakCommand(asked), "ga u gradu."])
+        longest = max(_silences(b"".join(out), 240))
+        check("a pause of %d ms NVDA asks for is not lengthened" % asked, wait <= longest < wait + 60)
     # Finer than the other pauses: a few milliseconds between words are heard
     step = next(s for s in synth.supportedSettings if getattr(s, "id", None) == "pauseBetweenWords")
     check("the slider moves by 5 ms, with Page Up and Page Down by 50",

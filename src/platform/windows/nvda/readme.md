@@ -584,6 +584,8 @@ A voice tag is a short command in the text itself: a backquote (the character ``
 
 The setting that turns them on is "Backquote voice tags": in NVDA's voice settings, in the Laprdus Configurator (the Options group), in the Reading section on Android, and in the Advanced section on Apple devices. In the command-line program it's the `--voice-tags` option. The Configurator's setting applies to programs that use SAPI5, and so to NVDA when it speaks with a Laprdus SAPI5 voice.
 
+On Linux, `"voice_tags": true` in the `speech` section of `settings.json` turns them on. For Speech Dispatcher that isn't enough: with its usual settings it takes the backquote out of the text or reads its name before the text gets to Laprdus. For the tags to arrive, add the line `SymbolsPreproc "none"` to the file `speechd.conf` (in the folder `/etc/speech-dispatcher` or `~/.config/speech-dispatcher`) and restart Speech Dispatcher. It then no longer names punctuation and symbols, so do this only if you need the tags.
+
 **Turn the tags off before reading the table.** If you listen to the table with Laprdus while they're on, Laprdus carries them out instead of reading them.
 
 | Tag | Meaning |

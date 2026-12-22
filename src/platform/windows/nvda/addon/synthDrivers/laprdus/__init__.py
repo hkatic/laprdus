@@ -1141,6 +1141,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         if breakMs > 0:
             self._pendingPauseMs = 0
             try:
+                # The words around it are this far apart, whatever the
+                # pause between words
+                self._engine.note_host_pause()
                 player = self._getPlayer(self._currentSampleRate, BITS_PER_SAMPLE, CHANNELS)
                 _debug_log("break: %d ms" % breakMs)
                 self._feedSilence(player, breakMs)
@@ -1305,7 +1308,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                     self._queueItem(text, state["pendingIndex"], lang=state["lang"],
                                     prosody=prosodyItem(), continues=state["continues"])
                     state["pendingIndex"] = None
-                    state["continues"] = True
+                    # One character is spelled, which begins no utterance in
+                    # the engine: the next text would go on the one before
+                    # this, with its voice tags
+                    state["continues"] = state["continues"] or len(text.strip()) > 1
                 del textParts[:]
 
         for item in speechSequence:

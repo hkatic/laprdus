@@ -294,6 +294,8 @@ impl Voice {
             }
             let (parts, spell) = match run {
                 Run::Silence(ms) => {
+                    // The user's pause between words is not added to it
+                    self.engine.note_host_pause(None);
                     if write(&silence(*ms).collect::<Vec<_>>()).is_break() {
                         break;
                     }

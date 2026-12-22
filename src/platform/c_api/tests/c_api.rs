@@ -1185,6 +1185,15 @@ fn the_pause_between_words_has_a_setter() {
         // Every pause but the spelling one outlives the other parameters
         assert_eq!(laprdus_set_voice_params(engine.0, &params), LAPRDUS_OK);
         assert_eq!(laprdus_get_word_pause(engine.0), 300);
+        // A silence the host plays between two texts is not added to
+        let next = LAPRDUS_TEXT_PLAIN | LAPRDUS_TEXT_CONTINUES;
+        let alone = stream_ex(&engine, "more", LAPRDUS_TEXT_PLAIN).unwrap();
+        assert_eq!(stream_ex(&engine, "more", next).unwrap().len(), alone.len() + 6615);
+        assert_eq!(laprdus_note_host_pause(engine.0, -1), LAPRDUS_OK);
+        assert!(stream_ex(&engine, "more", next).unwrap() == alone);
+        assert_eq!(laprdus_note_host_pause(engine.0, 200), LAPRDUS_OK);
+        assert_eq!(stream_ex(&engine, "more", next).unwrap().len(), alone.len() + 2205);
+        assert_eq!(laprdus_note_host_pause(null_mut(), -1), LAPRDUS_ERROR_INVALID_HANDLE);
         assert_eq!(laprdus_set_word_pause(engine.0, 9999), LAPRDUS_OK);
         assert_eq!(laprdus_get_word_pause(engine.0), 2000);
         assert_eq!(laprdus_set_word_pause(engine.0, 0), LAPRDUS_OK);

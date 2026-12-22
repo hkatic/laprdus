@@ -277,7 +277,7 @@ const SETTINGS_TEMPLATE: &str = r#"{
         "speech.mid": "Midrange: the middle frequencies (around 1 kHz, from 500 Hz to 2 kHz), 0 (-12 dB) to 100 (+12 dB), default 50 = the sound as it is",
         "speech.treble": "Treble: the high frequencies (above 4 kHz), 0 (-12 dB) to 100 (+12 dB), default 50 = the sound as it is",
         "speech.emoji": "Convert emoji to spoken text descriptions (true/false)",
-        "speech.voice_tags": "Follow voice tags written in the text with a backquote, such as `vs75 (rate) or `vb60 (pitch) (true/false, default false)",
+        "speech.voice_tags": "Follow voice tags written in the text with a backquote, with codes such as vs75 (rate) and vb60 (pitch) (true/false, default false)",
         "numbers.mode": "Number reading: 'words' (twenty-three) or 'digits' (two-three)",
         "pauses.sentence": "Pause after sentences (. ! ?) in milliseconds, 0-2000",
         "pauses.comma": "Pause after commas in milliseconds, 0-2000",
@@ -473,6 +473,13 @@ impl UserConfig {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// With the tags on, a screen reader carries out a tag in the text it
+    /// reads: the comments of the file must name them without the backquote.
+    #[test]
+    fn the_comments_of_the_file_hold_no_voice_tag() {
+        assert!(!crate::markup::tags::has_tag(&UserSettings::default().to_json()));
+    }
 
     #[test]
     fn settings_survive_a_round_trip() {
