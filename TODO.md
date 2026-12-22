@@ -23,7 +23,7 @@ In order:
 3. [x] The C API and the command-line program
 4. [x] SAPI5 and Speech Dispatcher (SAPI reads SSML itself, so its driver honours more of what SAPI hands it: emphasis, a language, digits, dates)
 5. [x] The pause between words: the engine, the C API and the command-line program; SAPI5 and Speech Dispatcher have it from `settings.json`. The words before and after it keep the sounds they have alone (*bez zuba*, not *bezuba*), and the melody of the sentence goes on over it
-6. [ ] The NVDA add-on, with both settings: NVDA takes the backquote out of the text, so the add-on's speech filter has to carry the tags past it
+6. [x] The NVDA add-on, with both settings: NVDA takes the backquote out of the text, so the add-on's speech filter has to carry the tags past it
 7. [ ] Android, with both settings
 8. [ ] Apple, with both settings
 9. [ ] The Configurator, with both settings

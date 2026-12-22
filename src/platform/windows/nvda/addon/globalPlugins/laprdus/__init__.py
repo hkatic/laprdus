@@ -17,7 +17,7 @@ import wx
 import addonHandler
 from logHandler import log
 
-from . import _speechFilter, _symbols
+from . import _speechFilter, _symbols, _voiceTags
 
 addonHandler.initTranslation()
 
@@ -62,10 +62,11 @@ def _speakModule():
     return None
 
 
-def _speechContext(speaks, level=None):
+def _speechContext(speaks, level=None, voiceTags=False):
     """NVDA's settings for _speechFilter.filter_sequence() and filter_text(),
     read for one sequence or text; `level` is the punctuation level NVDA
-    processes the text at, when it is known (else the user's)."""
+    processes the text at, when it is known (else the user's), `voiceTags`
+    whether the user has the voice tags on."""
     import config
     import speech
     conf = config.conf["speech"]
@@ -96,6 +97,7 @@ def _speechContext(speaks, level=None):
         keeps_period=keepsPeriod,
         speaks=speaks,
         lang_change=LangChangeCommand,
+        voice_tags=voiceTags,
     )
 
 
@@ -109,6 +111,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         # The text NVDA hands Laprdus, before NVDA's symbol processing
         self._speechFilterRegistered = False
         self._processTextHook = None
+        # The voice tags' switch of the SAPI5 voices
+        self._settingsFile = _voiceTags.SettingsFile()
         if filter_speechSequence is not None:
             try:
                 filter_speechSequence.register(self._filterSpeech)
@@ -147,10 +151,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         sequence is left as it is."""
         try:
             import synthDriverHandler
-            speaks = _speechFilter.laprdus_speaker(synthDriverHandler.getSynth())
+            synth = synthDriverHandler.getSynth()
+            speaks = _speechFilter.laprdus_speaker(synth)
             if speaks is None:
                 return speechSequence
-            return _speechFilter.filter_sequence(speechSequence, _speechContext(speaks))
+            voiceTags = _speechFilter.voice_tags_on(synth, self._settingsFile)
+            return _speechFilter.filter_sequence(speechSequence, _speechContext(speaks, voiceTags=voiceTags))
         except Exception:
             log.debugWarning("Laprdus: the speech filter failed", exc_info=True)
             return speechSequence
@@ -160,15 +166,17 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         way to NVDA's symbol processing, in the language NVDA speaks it in,
         as _filterSpeech() would hand it on; any other synthesizer's text is
         left as it is."""
-        # Most texts have no digit, and nothing to rewrite
-        if not isinstance(text, str) or not any(c.isdigit() for c in text):
+        # Most texts have no digit and no voice tag, and nothing to rewrite
+        if not isinstance(text, str) or not any(c == "`" or c.isdigit() for c in text):
             return text
         try:
             import synthDriverHandler
-            speaks = _speechFilter.laprdus_speaker(synthDriverHandler.getSynth())
+            synth = synthDriverHandler.getSynth()
+            speaks = _speechFilter.laprdus_speaker(synth)
             if speaks is None:
                 return text
-            return _speechFilter.filter_text(text, locale or "", _speechContext(speaks, symbolLevel))
+            voiceTags = _speechFilter.voice_tags_on(synth, self._settingsFile)
+            return _speechFilter.filter_text(text, locale or "", _speechContext(speaks, symbolLevel, voiceTags))
         except Exception:
             log.debugWarning("Laprdus: the speech filter failed", exc_info=True)
             return text
