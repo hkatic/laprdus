@@ -5,9 +5,6 @@
 - Engleski je novi podržani jezik, u tri izgovora s vlastitim izgovorom, glasovima i melodijom: američki, britanski i australski engleski. Zvonko, Stojan i Mirsad navedeni su pod tri engleska kao Michael, John i Chris, za VoiceOver i Izgovoreni sadržaj, a postavka Jezik nudi ih za reprodukciju u aplikaciji. Snimljeni i pjevajući glasovi ne govore engleski; umjesto njih govori Zvonko (Michael).
 - Engleski brojeve, datume, vrijeme, novac i telefonske brojeve čita na način svog izgovora (*one hundred and five* u britanskom i australskom; datumi s mjesecom na prvom mjestu u američkom, s danom u ostalima), a slovka se samo nazivima slova: prekidač za glasove slova skriven je dok se govori engleski. *z* je *zee* u američkom, a *zed* u britanskom i australskom engleskom.
 - Kartica Rječnici ima engleski u izboru jezika: po jedan rječnik svake vrste za sva tri izgovora.
-- Nova postavka, pauza između riječi (Pauze prilikom čitanja): tišina do 2 sekunde između riječi, za polagano i razgovijetno čitanje. Iznosi 0 dok je ne podesite; klizač se do 200 ms pomiče za 5 ms, a dalje za 50 ms.
-- Glasovne oznake: obrnuti apostrof i kratak kôd u tekstu mijenjaju brzinu, visinu ili glas ili dodaju pauzu. Isključene su dok ne uključite „Glasovne oznake s obrnutim apostrofom” (Napredno); popis je u korisničkom priručniku.
-- Kad ga aplikacija pošalje, izvršava se više SSML-a: naglašavanje, zamjene, znamenke, datumi te glas odabran imenom, spolom ili dobi. VoiceOver zvuči kao i dosad.
 
 ## Verzija 2.0.0 (build 10) — u razvoju
 
@@ -37,6 +34,9 @@
 - Niski, srednji i visoki tonovi: tri nova klizača iza svjetline, za svaki glas. Klizač Niski tonovi podešava tonove ispod 200 Hz, klizač Srednji tonovi one oko 1 kHz (od 500 Hz do 2 kHz), a klizač Visoki tonovi one iznad 4 kHz, od 12 dB slabijih na 0 % do 12 dB jačih na 100 %; 50 %, zadana vrijednost, ostavlja zvuk točno kakav jest.
 - Svaki klizač pokazuje postotak, a VoiceOver čita isti taj postotak, nikad unutarnju vrijednost; samo su pauze u milisekundama. Brzina, visina govora i ubrzanje idu od 0 % do 100 % u koracima od 5 %, a normalna vrijednost je na 50 %: za Zvonka, Stojana i Mirsada 25 % je upola sporije, a 75 % dvostruko brže, a za Josipa i glasove izvedene iz njega 0 % je upola sporije, a 100 % dvostruko brže. Ubrzanje iza postotka pokazuje najveću brzinu, na primjer „50 % (do 350 riječi/min)”. Spremljena brzina i visina ostaju kakve su bile (Zvonkova brzina 1,5 pokazuje se kao 65 %). I klizači pauza sada imaju gumb za vraćanje zadane vrijednosti, kao i ostali klizači.
 - Gumb koji vraća zadanu vrijednost klizača sada stoji odmah uz svoj klizač, kao sljedeće VoiceOverovo zaustavljanje iza njega, umjesto na popisu na kraju odjeljka. Nazvan je po postavci („Vrati zadanu brzinu”) i zatamnjen dok je klizač na zadanoj vrijednosti; ista naredba ostaje i među VoiceOverovim radnjama klizača.
+- Nova postavka, pauza između riječi (Pauze prilikom čitanja): tišina do 2 sekunde između riječi, za polagano i razgovijetno čitanje. Iznosi 0 dok je ne podesite; klizač se do 200 ms pomiče za 5 ms, a dalje za 50 ms.
+- Glasovne oznake: obrnuti apostrof i kratak kôd u tekstu mijenjaju brzinu, visinu ili glas ili dodaju pauzu. Isključene su dok ne uključite „Glasovne oznake s obrnutim apostrofom” (Napredno); popis je u korisničkom priručniku.
+- Kad ga aplikacija pošalje, izvršava se više SSML-a: naglašavanje, zamjene, znamenke, datumi te glas odabran imenom, spolom ili dobi.
 
 ## Verzija 1.0.0 (build 9) — 28. kolovoza 2026.
 

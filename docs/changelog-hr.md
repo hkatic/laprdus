@@ -13,28 +13,20 @@ Ova datoteka navodi što se za korisnike promijenilo između objavljenih inačic
 - Engleski bez regije, kako ga mnogi programi traže, engleski je koji ste odabrali u postavkama, inače onaj regije vašeg sustava kad je to SAD, Ujedinjeno Kraljevstvo ili Australija, inače američki. Engleski druge regije izgovara se u najbližem od tri izgovora (Novi Zeland: australski; Irska, Indija, Južnoafrička Republika: britanski; Kanada: američki).
 - Nadogradnja ne mijenja nijednu vašu postavku. Postojeća instalacija prati vaš sustav, kao i za svaki jezik koji Laprdus govori: gdje vaš sustav, čitač ekrana ili program traži engleski, Laprdus sad govori engleski, a dosad je umjesto njega govorio hrvatski ili jezik odabran u Laprdusu.
 - Engleski ima svoje rječnike izgovora, slovkanja, emodžija i naglasaka, jedan skup za sva tri izgovora, a unos se može ograničiti na jedan izgovor. Engleski unos naglasnog rječnika je riječ i njezin izgovor u zapisu opisanom u korisničkom priručniku.
-- Nova postavka, pauza između riječi, stavlja između riječi tišinu do 2 sekunde, za polagano i razgovijetno čitanje, na primjer kad po diktatu nešto zapisujete. Iznosi 0 dok je ne podesite, kratke se pauze podešavaju u koracima od 5 ms, a jednako je duga pri svakoj brzini govora. Riječi koje se izgovaraju zajedno ostaju zajedno: prijedlog bez samoglasnika i riječ iza njega te kratica kao što je USB.
-- Glasovne oznake: obrnuti apostrof i kratak kôd u samom tekstu mijenjaju brzinu, visinu, infleksiju, glasnoću, kvalitetu glasa, glas ili jezik teksta iza sebe, dodaju pauzu, slovkaju tekst ili naglašavaju riječ. Isključene su dok ne uključite postavku „Glasovne oznake s obrnutim apostrofom”. Ono što oznaka promijeni vrijedi samo do kraja teksta koji se upravo izgovara, pa nijedna web-stranica ne može trajno promijeniti vaš glas. Popis svih oznaka je u korisničkom priručniku.
-- SSML, norma kojom programi označavaju kako tekst treba izgovoriti, sada radi na svim platformama, bez ikakve postavke: brzina, visina, glasnoća, pauze, glas, jezik, slovkanje, datumi i naglašavanje. Tekst koji SSML samo spominje, primjerice članak ili izvorni kôd, čita se kao i dosad.
 
 ### Windows (SAPI5 i NVDA)
 
 - SAPI5 registrira Michaela, Johna i Chrisa na svakom od tri engleska, devet glasova više („Laprdus Michael - English (United Kingdom)”). Ne postavljaju se sami za zadani engleski glas Windowsa.
 - NVDA: postavka Jezik ima English (United States), English (United Kingdom) i English (Australia), svaki s Michaelom, Johnom i Chrisom. Uz NVDA-ovu automatsku promjenu jezika tekst označen kao engleski izgovara se u izgovoru svoje regije, a engleski bez regije na engleskom koji ste odabrali, inače u izgovoru regije regionalnog formata Windowsa. Na najnižoj razini interpunkcije, na kojoj NVDA-ova engleska tablica simbola kosu crtu i plus zamjenjuje razmacima, dodatak engleski datum i telefonski broj čuva tako da se čitaju kao datum i telefonski broj.
 - Uređivač rječnika u Laprdus Konfiguratoru ima engleski u popisu Jezik: jedan rječnik za sva tri izgovora.
-- SAPI5: Laprdus sada poštuje i naglašavanje, jezik, datume, znamenke i slovkanje koje program zatraži, a oznake koje ne poznaje više ne čita naglas.
-- NVDA: pauza između riječi i glasovne oznake NVDA-ove su vlastite postavke, među postavkama glasa. Vrijednosti iz Laprdus Konfiguratora vrijede za programe koji koriste SAPI5.
 
 ### Linux
 
 - Naredbeni program prima `-L en-US`, `-L en-GB`, `-L en-AU` i `-L en`, a Speech Dispatcher navodi Michaela, Johna i Chrisa pod en-US, en-GB i en-AU (`spd-say -l en-GB -y John`). Engleski bez regije postavka je `english` pod `voice` u `settings.json`, inače onaj lokalizacije sustava, inače američki.
-- Speech Dispatcher: oznake u porukama programa sada se izvršavaju, a dosad su se samo uklanjale. Pauza između riječi i glasovne oznake uzimaju se iz datoteke `settings.json` (`pauses.words` i `speech.voice_tags`).
-- Naredbeni program ima tri nove opcije: `--word-pauses`, `--voice-tags` i `--plain`, koja SSML dokument čita onako kako je napisan. Rade i na Windowsu i na Macu.
 
 ### Android
 
 - Laprdus sustavu nudi Michaela, Johna i Chrisa pod američkim, britanskim i australskim engleskim (devet glasova sustava više), a postavka Jezik ima tri engleska. Uz isključeno „Prisilno koristi jezik” i telefon na engleskom aplikacija i TalkBack sad govore engleski, u izgovoru regije telefona.
-- Ispravljeno: aplikacija koja je zatražila tekst bez ijednog glasa nije doznala da je govor završio, pa ga je mogla čekati.
 
 ### iPhone, iPad i Mac
 
@@ -92,6 +84,9 @@ Ova datoteka navodi što se za korisnike promijenilo između objavljenih inačic
 - Ispravljeno: unos rječnika izgovora za cijelu riječ pronalazio se unutar riječi uz *č, ć, đ, š* ili *ž*, jer su se slovima smatrala samo slova engleske abecede: *šok* se čitao *šokej* (ugrađeni unos *OK*), a unos koji završava na *č* ili *ć* nikad se nije zamjenjivao ispred razmaka. Sada se slovom smatra svako slovo, u ugrađenom i u vašim rječnicima.
 - Ispravljeno: broj u imenu poput *MP3*, *MPEG-4* ili *ID3* mogao se pročitati kao redni broj (*MPEG-4. datoteka* kao *MPEG četvrta datoteka*, *MP 3. datoteka* kao *MP treća datoteka*), naziv datoteke poput *1.mp3* gubio je točku, a *MP3 128 kbps* postajalo je *MP tri tisuće sto dvadeset osam*. Sada se čitaju kao imena i brojevi kakvi jesu, na svakom jeziku.
 - Ispravljeno: ime od jednog velikog slova i riječi, poput *HSignal* ili *ESignal*, čitalo se kao jedna riječ (*hsignal*, *esignal*). Veliko je slovo sada slovo za sebe, izgovoreno imenom ili glasom kako je postavljeno, a riječ zadržava svoj naglasak (*ha sìgnal*, *e sìgnal*). Kratice s nastavkom, poput *CDom* ili *TVjem*, ostaju jedna riječ.
+- Nova postavka, pauza između riječi, stavlja između riječi tišinu do 2 sekunde, za polagano i razgovijetno čitanje, na primjer kad po diktatu nešto zapisujete. Iznosi 0 dok je ne podesite, kratke se pauze podešavaju u koracima od 5 ms, a jednako je duga pri svakoj brzini govora. Riječi koje se izgovaraju zajedno ostaju zajedno: prijedlog bez samoglasnika i riječ iza njega te kratica kao što je USB.
+- Glasovne oznake: obrnuti apostrof i kratak kôd u samom tekstu mijenjaju brzinu, visinu, infleksiju, glasnoću, kvalitetu glasa, glas ili jezik teksta iza sebe, dodaju pauzu, slovkaju tekst ili naglašavaju riječ. Isključene su dok ne uključite postavku „Glasovne oznake s obrnutim apostrofom”. Ono što oznaka promijeni vrijedi samo do kraja teksta koji se upravo izgovara, pa nijedna web-stranica ne može trajno promijeniti vaš glas. Popis svih oznaka je u korisničkom priručniku.
+- SSML, norma kojom programi označavaju kako tekst treba izgovoriti, sada radi na svim platformama, bez ikakve postavke: brzina, visina, glasnoća, pauze, glas, jezik, slovkanje, datumi i naglašavanje. Tekst koji SSML samo spominje, primjerice članak ili izvorni kôd, čita se kao i dosad.
 
 ### Windows (SAPI5 i NVDA)
 
@@ -118,6 +113,8 @@ Ova datoteka navodi što se za korisnike promijenilo između objavljenih inačic
 - Ispravljeno: uređivač rječnika u Laprdus Konfiguratoru nije prikazivao nijedan unos rječnika slovkanja ili rječnika emodžija napisanog rukom s nazivima iz ovog priručnika (`character` i `pronunciation`, `emoji` i `text`), a spremanje iz uređivača brisalo ih je iz datoteke. Uređivač sada takve unose prikazuje i čuva.
 - Ispravljeno: uređivač rječnika u Laprdus Konfiguratoru prikazivao je slovo koje je u datoteci zapisano u svom zamjenskom obliku, primjerice `\u010d` za *č* (neki programi tako zapisuju svako slovo izvan engleske abecede i svaki emodži), kao *u010d*, i tako ga spremao. Sada prikazuje slovo ili emodži.
 - Postavke spremljene u inačici 1.0 zadržavaju svoje značenje: brzina i visina govora koje nisu bile prisilne, a inačica 1.0 ih je zanemarivala, ostaju normalne umjesto da promijene brzinu koju traži čitač ekrana, a prekidač intonacije iz inačice 1.0, koji je upravljao drugim učinkom, ne prenosi se: Razina infleksije počinje od zadanih 50%. U NVDA-u intonaciju određuje NVDA-ov klizač Infleksija, a veće brzine daje NVDA-ovo pojačanje brzine, ne postavka Ubrzanje.
+- SAPI5: Laprdus sada poštuje i naglašavanje, jezik, datume, znamenke i slovkanje koje program zatraži, a oznake koje ne poznaje više ne čita naglas.
+- NVDA: pauza između riječi i glasovne oznake NVDA-ove su vlastite postavke, među postavkama glasa. Vrijednosti iz Laprdus Konfiguratora vrijede za programe koji koriste SAPI5.
 
 ### Linux
 
@@ -126,6 +123,8 @@ Ova datoteka navodi što se za korisnike promijenilo između objavljenih inačic
 - Ispravljeno: kad se u mapu Laprdusovih postavki nije moglo pisati, a u njoj nije bilo datoteke `settings.json`, Speech Dispatcher i alat naredbene linije nisu koristili vaše rječnike. Sada ih koriste, uz zadane postavke.
 - Novi glasovi, pjevajući glasovi i naglasni rječnik dostupni su u alatu naredbene linije i u Speech Dispatcheru. Alat naredbene linije ima nove opcije `-I` (infleksija, 0-100), `-a` (ubrzanje), `-s` (slovkaj tekst), `-S` (brzina slovkanja) i `-m` (način slovkanja); pod Speech Dispatcherom razinu infleksije određuje postavka raspona visine, a brzina i način slovkanja dolaze iz `settings.json`.
 - Speech Dispatcher sada nudi Laprdus i za bosanski i slovenski, uz hrvatski i srpski; paketi dodaju tu postavku i pri nadogradnji. Svaki je glas naveden za svaki jezik kojim govori, pod imenom koje u njemu ima, zahtjev za jezikom (`spd-say -l sr`) mijenja jezik i zadržava glas, a simbolički su glasovi isti na sva četiri jezika: MALE1 je Zvonko, MALE2 Josip, MALE3 Đedo, FEMALE1 Baba, CHILD_MALE Detence (na slovenskom umjesto snimljenih govori Zvonko). Alat naredbene linije ima opciju `-L` (`hr`, `sr`, `bs`, `sl`), a `-l` navodi svaki glas s njegovim izvornim jezikom i imenima.
+- Speech Dispatcher: oznake u porukama programa sada se izvršavaju, a dosad su se samo uklanjale. Pauza između riječi i glasovne oznake uzimaju se iz datoteke `settings.json` (`pauses.words` i `speech.voice_tags`).
+- Naredbeni program ima tri nove opcije: `--word-pauses`, `--voice-tags` i `--plain`, koja SSML dokument čita onako kako je napisan. Rade i na Windowsu i na Macu.
 
 ### Android
 
@@ -140,6 +139,7 @@ Ova datoteka navodi što se za korisnike promijenilo između objavljenih inačic
 - Unos u rječniku koji dodate, promijenite ili obrišete u aplikaciji, kao i uključivanje ili isključivanje korisničkih rječnika, u TalkBacku sada vrijedi odmah. Prije je čekalo da se glas ponovno učita.
 - Ispravljeno: znak obrisan u TalkBacku čitao se kao dio rečenice („Tekst w je izbrisan” izgovaralo je *duplo ve* brzinom govora, a obrisano *a* zvučalo je kao riječ *a*). Obrisani znak sada se izgovara kao pri slovkanju ili tipkanju, glasom ili imenom slova kako je postavljeno, brzinom slovkanja, na hrvatskom, srpskom, bosanskom i slovenskom.
 - Zasloni rječnika potvrđuju što ste učinili: nakon dodavanja, spremanja, dupliciranja ili brisanja unosa kratka poruka pri dnu zaslona to kaže i sama nestane. TalkBack je pročita.
+- Ispravljeno: aplikacija koja je zatražila tekst bez ijednog glasa nije doznala da je govor završio, pa ga je mogla čekati.
 
 ### iPhone, iPad i Mac
 

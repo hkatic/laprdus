@@ -54,7 +54,7 @@ A change to these two files alone does not start the "Build and test" workflow.
 ## Branches (`beta`, `dev`, `main`, the languages in progress)
 
 Since 2026-11-27, at the maintainer's request, 2.0 is finished on a branch of its own while the next version goes on in `dev`:
-- **`beta`** holds only what goes into 2.0: fixes, no new features. It stays at version 2.0.0. A fix for 2.0 is committed on `beta`, with its `TODO.md` and `ISSUES.md` update. Afterwards `beta` is merged into `dev` (`git checkout dev && git merge beta`), never the other way.
+- **`beta`** holds only what goes into 2.0: fixes, no new features (the one exception, at the maintainer's request of 2026-12-22: voice tags, SSML and the pause between words, which ship in 2.0). It stays at version 2.0.0. A fix for 2.0 is committed on `beta`, with its `TODO.md` and `ISSUES.md` update. Afterwards `beta` is merged into `dev` (`git checkout dev && git merge beta`), never the other way.
 - **`dev`** is the next version, 2.1.0. New work goes there, and the nightly builds are made from it (`.claude/rules/nightly.md`).
 - **`main`** holds the releases.
 

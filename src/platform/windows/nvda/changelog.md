@@ -1,12 +1,5 @@
 # Laprdus for NVDA — What's New
 
-## Version 2.1.0
-
-- A new setting, the pause between words (0-2000 ms, in NVDA's voice settings): a silence of up to 2 seconds between the words, for slow and clear reading. It is 0 until you set it, and the slider moves by 5 ms.
-- Voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause. They are off until you turn on "Backquote voice tags" in NVDA's voice settings; the user guide lists them.
-- NVDA takes a backquote out of the text before a synthesizer sees it, so the add-on carries the voice tags past it. Every other backquote is read by NVDA as before.
-- The text you read is never taken for SSML.
-
 ## Version 2.0.0
 
 - Croatian, Serbian, Bosnian and Slovenian are chosen in a new Language setting, which comes before the Voice setting in the voice settings and in the synth settings ring, separately from the voice, as with synthesizer B: Josip can speak Serbian, Stojan Croatian. The language chooses the pronunciation rules, the accent dictionary, the letter names when spelling and the number words (*tisuća*, *milijun* in Croatian; *hiljada*, *milion* in Serbian and Bosnian). A new installation starts in NVDA's language when that is Croatian, Serbian, Bosnian or Slovenian, otherwise in Croatian; a language you have chosen is kept.
@@ -41,6 +34,10 @@
 - Sound: the overall balance of Zvonko, Stojan and Mirsad now follows a classic formant synthesizer: more low end, a voiced sound that stops at 5.5 kHz as that synthesizer's does, a softer presence region, and every consonant at synthesizer A's level under the vowels (s, š, c and č 15 to 17 dB, f 26, h 20, the bursts of t and p 22 to 24, k louder before a than before i and u), after phone users heard a hiss and piercing consonants at high volume; an utterance that begins with s, š, f or h no longer starts with a tick; the volume boost no longer distorts and keeps the consonants in proportion. The hissing consonants keep those levels but have the place they have in natural speech: s, z and c lie around 5.5 kHz and reach 8 kHz, so they are not heard as a slight š, ž and č and stay out of the band the ear is most sensitive in (the same s is about 3 dB softer to the ear), and š, ž, č, dž, ć and đ fade out above 4.5 kHz as recorded ones do. The recorded voices (Josip, Detence, Baba, Đedo) hold their s, c, č, ć and the release of t, which the recordings have as loud as the vowels, about 8 dB under them, as commercial recorded voices do.
 - Dates and numbers in Slovenian: NVDA's Slovenian symbol table turns a period between digits into a space (into the word "pika" at the higher punctuation levels) and drops the hyphen and the em dash at the lower levels, while its Croatian, Serbian and Bosnian tables keep them. With every NVDA version the add-on works with (2019.3 and later, NVDA 2023.3.4 on Windows 7 and 8 included) the add-on now hands Laprdus dates, times (*ob 8.30*), decimals (*3.14*) and words with a hyphen (*2-krat*) as they are written, as in Croatian, and does so also when NVDA speaks with the Laprdus SAPI5 voices (before, the date fix worked only with the add-on's own driver). The add-on keeps the hyphen and the em dash in Slovenian for other synthesizers too.
 - Fixed: a `settings.json` with a byte order mark or a trailing comma, which the SAPI5 voices read, made the add-on ignore every setting.
+- A new setting, the pause between words (0-2000 ms, in NVDA's voice settings): a silence of up to 2 seconds between the words, for slow and clear reading. It is 0 until you set it, and the slider moves by 5 ms.
+- Voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause. They are off until you turn on "Backquote voice tags" in NVDA's voice settings; the user guide lists them.
+- NVDA takes a backquote out of the text before a synthesizer sees it, so the add-on carries the voice tags past it. Every other backquote is read by NVDA as before.
+- The text you read is never taken for SSML.
 
 ## Version 1.0.0
 

@@ -6,10 +6,6 @@
 - Uz isključeno „Prisilno koristi jezik” i telefon na engleskom aplikacija i TalkBack sad govore engleski, u izgovoru regije telefona (druga regija dobiva najbliži od tri: Novi Zeland australski, Irska i Indija britanski, Kanada američki). Nadogradnja ne mijenja vaše postavke.
 - Engleski brojeve, datume, vrijeme, novac i telefonske brojeve čita na način svog izgovora (*one hundred and five* u britanskom i australskom; datumi s mjesecom na prvom mjestu u američkom, s danom u ostalima), a slovka se samo nazivima slova: prekidač „Slova kao glasovi” skriven je dok se govori engleski. *z* je *zee* u američkom, a *zed* u britanskom i australskom engleskom.
 - Zaslon Rječnici ima engleski u popisu Jezik: po jedan rječnik svake vrste za sva tri izgovora.
-- Nova postavka, pauza između riječi (Pauze prilikom čitanja): tišina do 2 sekunde između riječi, za polagano i razgovijetno čitanje. Iznosi 0 dok je ne podesite; klizač se do 200 ms pomiče za 5 ms, a dalje za 50 ms.
-- Glasovne oznake: obrnuti apostrof i kratak kôd u tekstu mijenjaju brzinu, visinu ili glas ili dodaju pauzu. Isključene su dok ne uključite „Glasovne oznake s obrnutim apostrofom” (Čitanje); popis je u korisničkom priručniku.
-- SSML koji pošalju aplikacije sada se izvršava, bez ikakve postavke: brzina, visina, glasnoća, pauze, glas, jezik, slovkanje, datumi i naglašavanje. Prekidači za prisilno korištenje Laprdusovih vrijednosti zanemaruju i brzinu, visinu, glasnoću i jezik iz SSML-a.
-- Ispravljeno: aplikacija koja je zatražila tekst bez ijednog glasa nije doznala da je govor završio.
 
 ## Verzija 2.0.0 (build 12) — u razvoju
 
@@ -43,6 +39,10 @@
 - Niski, srednji i visoki tonovi: tri nova klizača pod „Više postavki glasa”, iza svjetline, stišavaju ili pojačavaju niske tonove ispod 200 Hz, srednje oko 1 kHz (od 500 Hz do 2 kHz) i visoke iznad 4 kHz, od −12 dB na 0 % do +12 dB na 100 %; na 50 %, zadanoj vrijednosti, zvuk ostaje točno kakav jest. Imaju ih svi glasovi.
 - Svaki klizač pokazuje postotak, a TalkBack čita isti postotak koji je napisan uz njega, nikad unutarnju vrijednost; samo su pauze u milisekundama. Brzina, visina govora i ubrzanje idu od 0 % do 100 % u koracima od 5 %, a normalna vrijednost je na 50 %: za Zvonka, Stojana i Mirsada 25 % je upola sporije, a 75 % dvostruko brže, a za Josipa i glasove izvedene iz njega 0 % je upola sporije, a 100 % dvostruko brže. Ubrzanje iza postotka pokazuje najveću brzinu, na primjer „50 % (do 350 riječi/min)”. Spremljena brzina i visina ostaju kakve su bile (Zvonkova brzina 1,5 pokazuje se kao 65 %).
 - Odmah iza svakog klizača ponovno stoji gumb koji vraća njegovu zadanu vrijednost, i TalkBack se na njemu zaustavlja: nazvan je po postavci („Vrati zadanu brzinu”) i onemogućen dok je klizač na zadanoj vrijednosti. Ista naredba ostaje i među TalkBackovim radnjama klizača. Od builda 35 gumb je bio prikazan, ali ga je TalkBack preskakao.
+- Nova postavka, pauza između riječi (Pauze prilikom čitanja): tišina do 2 sekunde između riječi, za polagano i razgovijetno čitanje. Iznosi 0 dok je ne podesite; klizač se do 200 ms pomiče za 5 ms, a dalje za 50 ms.
+- Glasovne oznake: obrnuti apostrof i kratak kôd u tekstu mijenjaju brzinu, visinu ili glas ili dodaju pauzu. Isključene su dok ne uključite „Glasovne oznake s obrnutim apostrofom” (Čitanje); popis je u korisničkom priručniku.
+- SSML koji pošalju aplikacije sada se izvršava, bez ikakve postavke: brzina, visina, glasnoća, pauze, glas, jezik, slovkanje, datumi i naglašavanje. Prekidači za prisilno korištenje Laprdusovih vrijednosti zanemaruju i brzinu, visinu, glasnoću i jezik iz SSML-a.
+- Ispravljeno: aplikacija koja je zatražila tekst bez ijednog glasa nije doznala da je govor završio.
 
 ## Verzija 1.0.0 (build 11) — 2. rujna 2026.
 
