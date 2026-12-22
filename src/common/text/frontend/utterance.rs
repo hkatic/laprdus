@@ -64,6 +64,7 @@ pub fn finish_utterance(
         group_syllables[of] += word.nuclei.len();
     }
 
+    let styles = word_styles(words);
     let mut word_is_clitic = Vec::with_capacity(words.len());
     let mut syllable = 0usize;
     for (wi, word) in words.iter().enumerate() {
@@ -79,6 +80,7 @@ pub fn finish_utterance(
             // A short pause before the word, when something was said before it
             phone.break_before = pi == 0 && word.break_before && !word.joined && !utt.phones.is_empty();
             phone.item_break = phone.break_before && word.item_break;
+            phone.style = styles[wi];
             phone.prominence = word.prominence;
             phone.word_syllables = group_syllables[group[wi]].min(255) as u8;
 
@@ -119,6 +121,28 @@ pub fn finish_utterance(
         }
     }
     word_is_clitic
+}
+
+/// The style of each word (`Word::style`): never lower than that of the word
+/// before it, so a word a language has made of another has that one's. What
+/// is said as one has one style, that of its end: words joined into one (ne
+/// znam), and a word without a vowel, a preposition (s, k), with the word it
+/// leans on.
+fn word_styles(words: &[Word]) -> Vec<u16> {
+    let mut style = 0;
+    let mut styles: Vec<u16> = words
+        .iter()
+        .map(|word| {
+            style = word.style.max(style);
+            style
+        })
+        .collect();
+    for i in (1..words.len()).rev() {
+        if words[i].joined || words[i - 1].nuclei.is_empty() {
+            styles[i - 1] = styles[i];
+        }
+    }
+    styles
 }
 
 /// A clause needs at least one accent, and a lone function word ("Ne.",

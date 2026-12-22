@@ -8,7 +8,7 @@ use super::letters::{
 };
 use super::{LanguageWords, MAX_WORD_LETTERS, Word};
 use crate::formant::phones::Ph;
-use crate::text::marks::{ITEM_BREAK_MARK, LETTER_CODE_MARK, MINOR_BREAK_MARK};
+use crate::text::marks::{ITEM_BREAK_MARK, LETTER_CODE_MARK, MINOR_BREAK_MARK, STYLE_MARK};
 
 /// Two-letter words written vowel + consonant that are real words, so an
 /// all-caps "ON" or "IZ" is not spelled out like "IT" or "UK": the list the
@@ -35,6 +35,7 @@ struct Tokenizer {
     opening: bool,
     pending_break: bool,
     pending_item: bool,
+    style: u16,
 }
 
 impl Tokenizer {
@@ -45,6 +46,7 @@ impl Tokenizer {
             word.after_opening = std::mem::take(&mut self.opening);
             word.break_before = self.pending_break;
             word.item_break = self.pending_break && self.pending_item;
+            word.style = self.style;
             self.pending_break = false;
             self.pending_item = false;
             if self.after_abbreviation_dot && word.w.len() == 1 {
@@ -74,6 +76,7 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
         opening: false,
         pending_break: false,
         pending_item: false,
+        style: 0,
     };
 
     let letter_at = |pos: Option<usize>, want_upper: bool| {
@@ -131,6 +134,12 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
             t.flush();
             t.pending_break = true;
             t.pending_item |= raw == ITEM_BREAK_MARK;
+            continue;
+        }
+        // The engine's mark: another style from the next word on
+        if raw == STYLE_MARK {
+            t.flush();
+            t.style = t.style.saturating_add(1);
             continue;
         }
         if raw == LETTER_CODE_MARK {
@@ -210,7 +219,9 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
             continue;
         }
         if let Some(name) = language.symbol_name(c) {
+            let named = t.words.len();
             split_words(name, &mut t.words);
+            t.words[named..].iter_mut().for_each(|word| word.style = t.style);
         }
     }
     t.flush();
@@ -348,7 +359,9 @@ pub fn expand_words(tokens: Vec<Word>, language: &dyn LanguageWords, letter_soun
         // The short pause before a token stands before the first word made of it
         let made_from = words.len();
         let (pause, item) = (token.break_before, token.item_break);
+        let style = token.style;
         expand_token(&mut token, leaning, language, letter_sounds, &mut words);
+        words[made_from..].iter_mut().for_each(|word| word.style = style);
         if pause && let Some(first) = words.get_mut(made_from) {
             first.break_before = true;
             first.item_break = item;

@@ -3441,3 +3441,38 @@ fn readings_by_context_of_the_accent_queue_of_2026_12_22() {
         assert!(matches!(written[..], [(0, _, false)]), "{language:?}: {written:?}");
     }
 }
+
+/// A change of style (SSML's `<emphasis>`, a voice tag) in front of a word
+/// changes nothing about how the words are read: the sentence is read whole,
+/// so a preposition is no lone letter, a clitic leans on its word, and a word
+/// told by its neighbours has them. Every text of the golden corpus, with a
+/// mark between every two words, in every language.
+#[test]
+fn a_change_of_style_leaves_the_reading_alone() {
+    let corpus = include_str!("../../../tests/golden/corpus.jsonl");
+    let texts: Vec<String> = corpus.lines().map(|line| serde_json::from_str(line).unwrap()).collect();
+    let plain = |utt: &Utterance| -> Vec<Phone> { utt.phones.iter().map(|p| Phone { style: 0, ..*p }).collect() };
+    for language in Language::ALL {
+        let frontend = Frontend::new(language);
+        let mut compared = 0;
+        for text in &texts {
+            // Without digits, which the number reader has made words of
+            for clause in crate::text::clauses::split_clauses(&chars(text)) {
+                let words = clause.text.iter().collect::<String>();
+                let words: Vec<&str> = words.split(' ').filter(|word| !word.is_empty()).collect();
+                if words.len() < 2 || clause.text.iter().any(char::is_ascii_digit) {
+                    continue;
+                }
+                for letter_sounds in [false, true] {
+                    let whole = frontend.process(&chars(&words.join(" ")), clause.punct, letter_sounds);
+                    let marked = frontend.process(&chars(&words.join(" \u{FDD3} ")), clause.punct, letter_sounds);
+                    assert_eq!(plain(&marked), plain(&whole), "{language:?}: {words:?}");
+                    let styles: Vec<u16> = marked.phones.iter().map(|phone| phone.style).collect();
+                    assert!(styles.is_sorted(), "{language:?}: {words:?}: {styles:?}");
+                    compared += 1;
+                }
+            }
+        }
+        assert!(compared > 500, "{language:?}: {compared}");
+    }
+}

@@ -69,6 +69,7 @@ fn utterance(flags: &str, phones: &str) -> Utterance {
                 word: n[4] as u16,
                 syllable: n[5] as i16,
                 word_syllables: n[6] as u8,
+                style: 0,
             }
         })
         .collect();

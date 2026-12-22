@@ -6,6 +6,30 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Voice tags, SSML and a pause between words (2026-12-22)
+
+The maintainer's request, for 2.1 (`dev`): voice tags in the text written with a backquote, as in Eloquence, with a switch in every settings screen, off by default; SSML everywhere, with nothing to switch on; then a new setting, the pause between words. Nothing may change for a text without them.
+
+Decisions (the maintainer's, 2026-12-22):
+- The numbers of the tags are those of the Laprdus sliders, 0-100 with 50 as normal, not Eloquence's.
+- The pause between words stands between every two written words, but not after a preposition without a vowel (s, k; Slovenian v, z, h) and not inside an abbreviation.
+- Only a text that is a whole `<speak>` document is SSML.
+- Tags and `<voice>` may change to any Laprdus voice for a part of a text.
+
+In order:
+
+1. [x] The engine: SSML, and other voices inside a text (the commit of this entry). A sentence stays whole over a change of rate, pitch or emphasis: its words, numbers and dictionary entries are read as without the change
+2. [x] The engine: the voice tags (the commit of this entry; `speech.voice_tags` in `settings.json`)
+3. [ ] The C API and the command-line program
+4. [ ] SAPI5 and Speech Dispatcher
+5. [ ] The NVDA add-on: NVDA takes the backquote out of the text, so the add-on's speech filter has to carry the tags past it
+6. [ ] Android
+7. [ ] Apple
+8. [ ] The pause between words, in the engine and on every platform
+9. [ ] The settings screens and their translations
+10. [ ] The documents
+11. [ ] The maintainer's check by ear: emphasis, the melody over a change in the middle of a sentence, the pause between words at several rates, the tags under NVDA; and JAWS, which no test of ours runs
+
 ## The accent queue of 2026-12-22
 
 The maintainer's Croatian queue, 35 lines, to hold in Serbian and Bosnian too (I-79). The Slovenian queue is empty.
