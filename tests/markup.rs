@@ -359,3 +359,54 @@ fn a_song_and_odd_texts_with_markup() {
     let defaults = VoiceParams::default();
     assert!(!defaults.voice_tags);
 }
+
+#[test]
+fn a_date_before_a_capital_letter_ends_no_sentence() {
+    let mut engine = engine("zvonko");
+    for language in [Language::Croatian, Language::Slovenian] {
+        engine.set_language(Some(language));
+        let wanted = plain(&mut engine, "Dana 25.12.2026 Ivan dolazi.");
+        let date = "<say-as interpret-as=\"date\" format=\"mdy\">12/25/2026</say-as>";
+        let document = format!("<speak>Dana {date} Ivan dolazi.</speak>");
+        same(&engine.synthesize(&document).unwrap(), &wanted, language.code());
+    }
+}
+
+#[test]
+fn a_song_goes_on_over_a_change_and_starts_over_with_the_next_text() {
+    let mut engine = engine("orguljas");
+    let alone = plain(&mut engine, "Kako ste danas?");
+    for change in ["<break time=\"1ms\"/>", "<p/>", "<lang xml:lang=\"sr\"/>"] {
+        let document = format!("<speak>Dobar dan svima. {change}Kako ste danas?</speak>");
+        let audio = engine.synthesize(&document).unwrap();
+        assert!(!audio.ends_with(&alone), "{change}");
+        same(&engine.synthesize(&document).unwrap(), &audio, change);
+    }
+    // Another voice's song too, whose synthesizer is kept
+    let document = "<speak>Dobar dan. <voice name=\"trubac\">Kako ste?</voice></speak>";
+    let audio = engine.synthesize(document).unwrap();
+    same(&engine.synthesize(document).unwrap(), &audio, "trubac");
+    same(&plain(&mut engine, "Kako ste danas?"), &alone, "afterwards");
+}
+
+#[test]
+fn a_tag_that_is_to_be_spelled_is_no_tag() {
+    let document = "<speak><say-as interpret-as=\"characters\">`p300</say-as></speak>";
+    let wanted = engine("zvonko").synthesize(document).unwrap();
+    same(&tagged("zvonko").synthesize(document).unwrap(), &wanted, "spelled");
+    // Those before it hold there too
+    let both = |tag: &str| tagged("zvonko").synthesize(&document.replacen("<speak>", tag, 1)).unwrap();
+    assert!(both("<speak>`vs25 ").len() > both("<speak>").len());
+}
+
+#[test]
+fn an_emphasis_in_spelled_text_is_not_spelled() {
+    let mut engine = engine("zvonko");
+    let mut spell = |text: &str| {
+        engine.synthesize(&format!("<speak><say-as interpret-as=\"characters\">{text}</say-as></speak>")).unwrap()
+    };
+    let (whole, parts) = (spell("abc"), spell("a<emphasis>b</emphasis>c"));
+    // (the emphasized letter is a little longer)
+    assert!((whole.len()..whole.len() + 1000).contains(&parts.len()), "{} and {}", whole.len(), parts.len());
+    same(&spell("a<prosody pitch=\"+0%\">b</prosody>c"), &whole, "no change");
+}

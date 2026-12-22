@@ -642,6 +642,7 @@ LaprdusError laprdus_set_treble(handle, value);             // the same above 4 
 LaprdusError laprdus_set_word_pause(handle, ms);            // 0 .. 2000 between words, 0 = none
 LaprdusError laprdus_set_voice_tags(handle, enabled);       // off by default
 LaprdusError laprdus_set_host_locks(handle, rate, pitch, volume, language);  // what SSML may not change
+LaprdusError laprdus_note_host_pause(handle, ms);           // the host plays a silence before a text that goes on; -1 = as long as it has to be
 float laprdus_get_nominal_wpm(voice_id);                    // words/min at speed 1.0 (Zvonko: 175)
 ```
 
@@ -830,10 +831,12 @@ Apple, `pauseBetweenWords` in NVDA, CLI `--word-pauses MS`): 0-2000 ms of
 silence between every two written words, 0 by default, the same length at
 every rate. The sliders move by 5 ms (Android and Apple by 50 ms from 200 ms
 on). None after a preposition without a vowel (s, k), inside an
-abbreviation, for the singing presets, or inside the name of a spelled
-character. The clause stays one utterance, so its melody goes on over the
-pauses. `finish_utterance()` marks where a pause may stand. Tests:
-`tests/word_pause.rs`.
+abbreviation, for the singing presets, between spelled characters, or inside
+the name of one. The clause stays one utterance, so its melody goes on over
+the pauses. `finish_utterance()` marks where a pause may stand. It is what a
+shorter pause between two words lacks, never added to a longer one; a host
+that plays a silence of its own between two texts of one utterance says so
+with `laprdus_note_host_pause()`. Tests: `tests/word_pause.rs`.
 
 **Thread Safety:**
 - The last error message is kept with the handle; strings handed to the caller are held per thread
