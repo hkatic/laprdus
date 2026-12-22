@@ -1126,6 +1126,65 @@ fn the_callback_synthesis_streams_and_can_be_stopped() {
     assert!(engine.speak(text) == whole);
 }
 
+/// The audio of `laprdus_synthesize_streaming_ex`, or its error.
+fn stream_ex(engine: &Engine, text: &str, flags: u32) -> Result<Vec<i16>, i32> {
+    let mut heard = Heard { audio: Vec::new(), calls: 0, stop_after: usize::MAX };
+    let data = std::ptr::from_mut(&mut heard).cast();
+    // SAFETY: a live handle, a C string, and a callback with its data, which
+    // outlives the call.
+    let count = unsafe { laprdus_synthesize_streaming_ex(engine.0, c(text).as_ptr(), flags, 0, Some(hear), data) };
+    if count < 0 { Err(count) } else { Ok(heard.audio) }
+}
+
+/// A `<speak>` document is SSML by itself, plain text when the host says so
+#[test]
+fn a_host_may_say_what_its_text_is() {
+    let engine = Engine::formant("zvonko");
+    let text = engine.speak("Dobar dan.");
+    let document = "<speak>Dobar dan.</speak>";
+    assert!(engine.speak(document) == text);
+    assert!(stream_ex(&engine, document, LAPRDUS_TEXT_AUTO).unwrap() == text);
+    assert!(stream_ex(&engine, document, LAPRDUS_TEXT_SSML).unwrap() == text);
+    assert!(stream_ex(&engine, "Dobar <mark name='1'/>dan.", LAPRDUS_TEXT_SSML).unwrap() == text);
+    assert!(stream_ex(&engine, document, LAPRDUS_TEXT_PLAIN).unwrap().len() > 2 * text.len());
+    assert_eq!(
+        stream_ex(&engine, document, LAPRDUS_TEXT_PLAIN | LAPRDUS_TEXT_SSML),
+        Err(LAPRDUS_ERROR_INVALID_PARAMETER)
+    );
+
+    // The user's own rate overrules the document's
+    let slow = "<speak><prosody rate=\"50%\">Dobar dan.</prosody></speak>";
+    assert!(engine.speak(slow).len() > text.len() * 3 / 2);
+    // SAFETY: a live handle, and NULL, which is refused.
+    unsafe {
+        assert_eq!(laprdus_set_host_locks(engine.0, 1, 0, 0, 0), LAPRDUS_OK);
+        assert_eq!(laprdus_set_host_locks(null_mut(), 1, 0, 0, 0), LAPRDUS_ERROR_INVALID_HANDLE);
+    }
+    assert!(engine.speak(slow) == text);
+}
+
+/// Voice tags are text until they are switched on, and hold for one utterance
+#[test]
+fn voice_tags_have_a_switch() {
+    let engine = Engine::formant("zvonko");
+    let text = engine.speak("Dobar dan.");
+    let tagged = "`vs75 Dobar dan.";
+    let read_out = engine.speak(tagged);
+    assert!(read_out.len() > text.len());
+    // SAFETY: a live handle, and NULL, which is refused.
+    unsafe {
+        assert_eq!(laprdus_get_voice_tags(engine.0), 0);
+        assert_eq!(laprdus_set_voice_tags(engine.0, 1), LAPRDUS_OK);
+        assert_eq!(laprdus_get_voice_tags(engine.0), 1);
+        assert_eq!(laprdus_get_voice_tags(null_mut()), 0);
+        assert_eq!(laprdus_set_voice_tags(null_mut(), 1), LAPRDUS_ERROR_INVALID_HANDLE);
+    }
+    let fast = engine.speak(tagged);
+    assert!(fast.len() < text.len());
+    assert!(stream_ex(&engine, "Dobar dan.", LAPRDUS_TEXT_PLAIN | LAPRDUS_TEXT_CONTINUES).unwrap() == fast);
+    assert!(engine.speak("Dobar dan.") == text);
+}
+
 /// Streaming gives the same audio as one buffer
 #[test]
 fn streaming_gives_the_same_audio_as_one_buffer() {

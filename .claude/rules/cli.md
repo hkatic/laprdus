@@ -72,6 +72,8 @@ echo "Text" | laprdus.exe -o output.wav
 | `-V, --speech-volume` | Volume 0.0-1.0 (default: 1.0) |
 | `-B, --volume-boost` | Louder speech through a peak limiter, for noisy places |
 | `-d, --numbers-digits` | Speak numbers as digits |
+| `--voice-tags` | Follow the voice tags in the text (`` `vs75 ``, `` `v2 ``, `` `p500 ``: `docs/laprdus.md`); without it, unless `speech.voice_tags` of `settings.json` is on, they are read out |
+| `--plain` | Read a `<speak>` document (SSML) out as it is written; without it a text that is a whole such document is followed |
 | `-s, --spell` | Spell the text character by character |
 | `-S, --spelling-speed` | Spelling cadence 0-100; lower adds longer pauses (default: 50) |
 | `-m, --spelling-mode` | `names` (be, ce, de; default) or `sounds` (b, c, d) |
@@ -135,6 +137,8 @@ laprdus -l
 | `-V` | `--speech-volume` | Volume (0.0-1.0, default 1.0) |
 | `-B` | `--volume-boost` | Louder speech through a peak limiter, for noisy places |
 | `-d` | `--numbers-digits` | Speak numbers as digits |
+| | `--voice-tags` | Follow the voice tags in the text (off by default) |
+| | `--plain` | Read a `<speak>` document (SSML) out as it is written |
 | `-s` | `--spell` | Spell the text character by character |
 | `-S` | `--spelling-speed` | Spelling cadence 0-100; lower adds longer pauses (default: 50) |
 | `-m` | `--spelling-mode` | `names` (default) or `sounds` |
