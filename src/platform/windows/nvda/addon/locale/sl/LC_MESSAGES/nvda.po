@@ -41,6 +41,10 @@ msgstr ""
 
 #. Translators: what's new content for the add-on version
 msgid ""
+"Laprdus 2.1 for NVDA.\n"
+"- Pause between words: a silence of up to 2 seconds between the words, for slow and clear reading (0 until you set it)\n"
+"- Backquote voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause (off until you turn them on; the user guide lists them)\n"
+"\n"
 "Laprdus 2.0 for NVDA.\n"
 "- Croatian, Serbian, Bosnian and Slovenian are a separate Language setting before the voice (NVDA's automatic language switching switches among them), and the voice list shows the voices of that language under their names in it: Zvonko, Stojan and Mirsad speak every language (in Slovenian as Boštjan, Matjaž and Jernej), Josip and the voices derived from him Croatian, Serbian and Bosnian; Zvonko is the default voice\n"
 "- Three new voices synthesized by rule, clear at any rate: Zvonko, Stojan and Mirsad; Bosnian and Slovenian are now supported\n"
@@ -54,6 +58,10 @@ msgid ""
 "- The add-on, its user guide and the Laprdus Configurator are available in English, Croatian, Serbian and Slovenian: all follow NVDA's language\n"
 "- Fixed: user spelling and emoji dictionary entries had no effect\n"
 msgstr ""
+"Laprdus 2.1 za NVDA.\n"
+"- Premor med besedami: do 2 sekundi tišine med besedami za počasno in razločno branje (0, dokler ga ne nastavite)\n"
+"- Glasovne oznake s krativcem: krativec in kratka koda v besedilu spremenita hitrost, višino ali glas ali dodata premor (izklopljene, dokler jih ne vklopite; seznam je v uporabniškem priročniku)\n"
+"\n"
 "Laprdus 2.0 za NVDA.\n"
 "- Jezik (hrvaščina, srbščina, bosanščina ali slovenščina) je ločena nastavitev pred glasom (samodejna menjava jezika v NVDA preklaplja med njimi), seznam glasov pa kaže glasove tega jezika z imeni, ki jih imajo v njem: Zvonko, Stojan in Mirsad govorijo v vseh jezikih (v slovenščini kot Boštjan, Matjaž in Jernej), Josip in glasovi, izpeljani iz njega, hrvaško, srbsko in bosansko; Zvonko je privzeti glas\n"
 "- Trije novi glasovi, sintetizirani po pravilih, razločni pri vsaki hitrosti: Zvonko, Stojan in Mirsad; zdaj sta podprti bosanščina in slovenščina\n"
@@ -176,6 +184,14 @@ msgstr "&Beri števila po števkah"
 msgid "Speak numbers digit by digit"
 msgstr "Beri števila po števkah"
 
+#. Translators: Label for the setting that follows voice tags in the text: a backquote and a code, such as `vs75 for the rate
+msgid "Back&quote voice tags"
+msgstr "Gla&sovne oznake s krativcem"
+
+#. Translators: Name of the setting that follows voice tags in the text
+msgid "Backquote voice tags"
+msgstr "Glasovne oznake s krativcem"
+
 #. Translators: Label for the pause after a sentence, in milliseconds
 msgid "Pause a&fter a sentence (ms)"
 msgstr "Pr&emor za povedmi (ms)"
@@ -199,6 +215,14 @@ msgstr "P&remor ob novi vrstici (ms)"
 #. Translators: Name of the pause at a new line
 msgid "Pause at a new line"
 msgstr "Premor ob novi vrstici"
+
+#. Translators: Label for the pause between words, in milliseconds
+msgid "Pause between words (ms)"
+msgstr "Premor med besedami (ms)"
+
+#. Translators: Name of the pause between words
+msgid "Pause between words"
+msgstr "Premor med besedami"
 
 #. Translators: Label for the spelling speed (lower values add longer pauses between spelled characters)
 msgid "Spelling speed"

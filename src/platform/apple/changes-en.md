@@ -5,6 +5,9 @@
 - English is now a supported language, in three accents with their own pronunciation, sounds and melody: American, British and Australian English. Zvonko, Stojan and Mirsad are listed under the three Englishes as Michael, John and Chris, for VoiceOver and Spoken Content, and the Language setting offers them for the in-app playback. The recorded and singing voices don't speak English; Zvonko (Michael) speaks it for them.
 - English reads numbers, dates, times, money and telephone numbers the way of its accent (*one hundred and five* in British and Australian English; dates month first in American English, day first in the others), and it is spelled by the letter names only: the letter-sounds switch is hidden while English is spoken. *z* is *zee* in American English and *zed* in British and Australian English.
 - The Dictionaries tab has English in its language choice: one dictionary of each kind for the three accents.
+- A new setting, the pause between words (Reading Pauses): a silence of up to 2 seconds between the words, for slow and clear reading. It is 0 until you set it.
+- Voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause. They are off until you turn on "Backquote voice tags" (Advanced); the user guide lists them.
+- More of SSML is followed when an app sends it: emphasis, replacements, digits, dates, and a voice chosen by its name, gender or age. VoiceOver sounds as before.
 
 ## Version 2.0.0 (build 14) — in development
 

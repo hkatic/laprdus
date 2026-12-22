@@ -53,7 +53,7 @@ pub fn phones_of(text: &str, language: Language) -> Option<String> {
     rules.mark_clauses(&mut clauses);
     let lines: Vec<String> = clauses
         .iter()
-        .map(|clause| frontend::trace(&frontend::process(&clause.text, clause.punct, accent, None), accent))
+        .map(|clause| frontend::trace(&frontend::process(&clause.text, clause.punct, accent, false, None), accent))
         .filter(|line| !line.is_empty())
         .collect();
     Some(lines.join(" ‖ "))

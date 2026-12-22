@@ -13,20 +13,28 @@ This file lists what changed for users between released versions of Laprdus, on 
 - English without a region, as many programs ask for it, is the English you chose in the settings, else that of your system's region when it is the United States, the United Kingdom or Australia, else American English. English of another region is spoken in the nearest of the three accents (New Zealand: Australian; Ireland, India, South Africa: British; Canada: American).
 - The update changes none of your settings. An existing installation follows your system, as it does for every language Laprdus speaks: where your system, your screen reader or a program asks for English, Laprdus now speaks English, where until now it spoke Croatian or the language chosen in Laprdus instead.
 - English has its own pronunciation, spelling, emoji and accent dictionaries, one set for the three accents, and an entry can be limited to one accent. An English entry of the accent dictionary is the word and its pronunciation in a notation described in the user guide.
+- A new setting, the pause between words, puts a silence of up to 2 seconds between the words, for slow and clear reading, for example when you write down what is dictated. It is 0 until you set it, and it is the same length at every speech rate. Words spoken as one stay together: a preposition without a vowel and the word after it, and an abbreviation such as USB.
+- Voice tags: a backquote and a short code in the text itself change the rate, pitch, inflection, volume, voice quality, voice or language of the text after them, add a pause, spell the text or emphasize a word. They are off until you turn on the "Backquote voice tags" setting. What a tag changes holds only to the end of the text that is being spoken, so no web page can change your voice for good. The user guide lists all of them.
+- SSML, the standard with which programs mark how a text should be spoken, now works on every platform, with nothing to turn on: rate, pitch, volume, pauses, voice, language, spelling, dates and emphasis. A text that only mentions SSML, such as an article or source code, is read as before.
 
 ### Windows (SAPI5 and NVDA)
 
 - SAPI5 registers Michael, John and Chris in each of the three Englishes, nine voices more ("Laprdus Michael - English (United Kingdom)"). They don't make themselves the default English voice of Windows.
 - NVDA: the Language setting has English (United States), English (United Kingdom) and English (Australia), each with Michael, John and Chris. With NVDA's automatic language switching, text marked as English is spoken in the accent of its region, and English without a region in the English you chose, else in that of the region of Windows' regional format. At the lowest punctuation level, where NVDA's English symbol table replaces the slash and the plus sign with spaces, the add-on keeps an English date and a telephone number readable as a date and a telephone number.
 - The Laprdus Configurator's dictionary editor has English in its Language list: one dictionary for the three accents.
+- SAPI5: Laprdus now also follows the emphasis, language, dates, digits and spelling that a program asks for, and no longer reads out markup it doesn't know.
+- NVDA: the pause between words and the voice tags are settings of NVDA's own, in its voice settings. The Laprdus Configurator's values apply to programs that use SAPI5.
 
 ### Linux
 
 - The command-line tool takes `-L en-US`, `-L en-GB`, `-L en-AU` and `-L en`, and Speech Dispatcher lists Michael, John and Chris under en-US, en-GB and en-AU (`spd-say -l en-GB -y John`). English without a region is the `english` setting under `voice` in `settings.json`, else that of the system's locale, else American English.
+- Speech Dispatcher: markup in the messages of a program is followed; until now it was only removed. The pause between words and the voice tags are read from `settings.json` (`pauses.words` and `speech.voice_tags`).
+- The command-line program has three new options: `--word-pauses`, `--voice-tags`, and `--plain`, which reads an SSML document as it is written. They work on Windows and the Mac too.
 
 ### Android
 
 - Laprdus offers Michael, John and Chris to the system under American, British and Australian English (nine system voices more), and the Language setting has the three Englishes. With "Force language" off and the phone in English, the app and TalkBack now speak English, in the accent of the phone's region.
+- Fixed: an app that asked for a text without a single sound was never told that the speech had ended, and could wait for it.
 
 ### iPhone, iPad and Mac
 

@@ -42,8 +42,8 @@ LANGUAGES = {"en": 0x0409, "hr": 0x041A, "sr": 0x241A, "sl": 0x0424, "pl": 0x041
 DIALOG_KEYS = {
     "main": ["SPEED_LABEL", "FORCE_SPEED", "ACCELERATION_LABEL", "PITCH_LABEL", "FORCE_PITCH",
              "INFLECTION_LABEL", "VOLUME_LABEL", "FORCE_VOLUME", "VOLUME_BOOST", "COMMA_LABEL", "SENTENCE_LABEL",
-             "NEWLINE_LABEL", "SPELLING_SPEED_LABEL", "EMOJI", "DIGITS", "SPELLING_SOUNDS", "USER_DICT_CHECK",
-             "DICT_BUTTON", "VOICE_QUALITY_BUTTON", "TEST", "APPLY"],
+             "NEWLINE_LABEL", "WORD_LABEL", "SPELLING_SPEED_LABEL", "EMOJI", "DIGITS", "SPELLING_SOUNDS", "VOICE_TAGS",
+             "USER_DICT_CHECK", "DICT_BUTTON", "VOICE_QUALITY_BUTTON", "TEST", "APPLY"],
     "voice_quality": ["HEAD_SIZE_LABEL", "BREATHINESS_LABEL", "ROUGHNESS_LABEL", "BRIGHTNESS_LABEL", "BASS_LABEL",
                       "MID_LABEL", "TREBLE_LABEL", "VOICE_QUALITY_RESTORE"],
     "dictionary": ["DICT_TYPE_LABEL", "DICT_LANG_LABEL", "DICT_ADD", "DICT_EDIT", "DICT_DUPLICATE", "DICT_DELETE",
@@ -419,7 +419,8 @@ def test_dialogs(exe, tables, shots):
                      "i": "VOLUME_BOOST", "j": "COMMA_LABEL", "k": "SENTENCE_LABEL", "l": "NEWLINE_LABEL",
                      "m": "SPELLING_SPEED_LABEL", "n": "GROUP_OPTIONS", "o": "EMOJI", "p": "DIGITS",
                      "q": "SPELLING_SOUNDS", "r": "GROUP_DICTIONARIES", "s": "USER_DICT_CHECK", "t": "DICT_BUTTON",
-                     "u": "TEST", "v": "OK", "w": "CANCEL", "x": "APPLY", "y": "VOICE_QUALITY_BUTTON"}
+                     "u": "TEST", "v": "OK", "w": "CANCEL", "x": "APPLY", "y": "VOICE_QUALITY_BUTTON",
+                     "z": "WORD_LABEL", "aa": "VOICE_TAGS"}
     # Without the option: Windows's display language (the machine's, so only the
     # ones with a table of their own can be told from here)
     display = {0x0409: "en", 0x041A: "hr", 0x241A: "sr", 0x0424: "sl", 0x0415: "pl"}.get(kernel32.GetUserDefaultUILanguage())
@@ -464,6 +465,10 @@ def test_dialogs(exe, tables, shots):
             sounds = user32.GetDlgItem(app.main, 1086)  # IDC_SPELLING_SOUNDS_CHECK
             check("%s %s the switch of letter sounds" % (tag, "hides" if tag == "pl" else "shows"),
                   sounds and bool(user32.IsWindowVisible(sounds)) == (tag != "pl"))
+            check_accessible_value("%s pause between words" % tag, app.main, 1054, 1055)
+            check("%s pause between words is a number of milliseconds" % tag,
+                  re.fullmatch(r"\d+ ms", get_text(user32.GetDlgItem(app.main, 1055))) is not None,
+                  get_text(user32.GetDlgItem(app.main, 1055)))
 
             # The widest value the acceleration label can show: 100 %, the top rate capped at 8x
             widest = table["VALUE_WPM"].replace("%d", "100", 1).replace("%d", "1400").replace("%%", "%")

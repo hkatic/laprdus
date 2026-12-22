@@ -69,10 +69,10 @@ impl LanguageFrontend for Frontend {
 }
 
 impl crate::text::Frontend for Frontend {
-    fn process(&self, text: &[char], punct: Punctuation, letter_sounds: bool) -> Utterance {
+    fn read(&self, text: &[char], punct: Punctuation, letter_sounds: bool, word_pauses: bool) -> Utterance {
         // The user's entries for Polish, when there are any
         let user = self.user.as_deref().map(|user| &user.polish).filter(|lexicon| !lexicon.is_empty());
-        frontend::process(text, punct, letter_sounds, user)
+        frontend::process(text, punct, letter_sounds, word_pauses, user)
     }
 
     fn letter_sound(&self, letter: &[char]) -> Utterance {

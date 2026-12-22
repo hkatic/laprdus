@@ -178,10 +178,10 @@ LAPRDUS_API int LAPRDUS_CALL laprdus_is_initialized(LaprdusHandle handle);
  *
  * Sets the speed, pitch and volume of the structure, and every other
  * parameter back to its default, with one exception: the pauses after a
- * sentence, a comma and a new line stay as they were set (see
- * laprdus_set_sentence_pause, laprdus_set_comma_pause and
- * laprdus_set_newline_pause), and the getters of those pauses go on
- * answering them. The spelling pause goes back to its default.
+ * sentence, a comma and a new line and between words stay as they were set
+ * (see laprdus_set_sentence_pause, laprdus_set_comma_pause,
+ * laprdus_set_newline_pause and laprdus_set_word_pause), and the getters of
+ * those pauses go on answering them. The spelling pause goes back to its default.
  * @param handle Engine handle.
  * @param params Pointer to voice parameters structure.
  * @return LAPRDUS_OK on success, error code on failure.
@@ -296,6 +296,48 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_set_volume_boost(
  * @return 1 when the boost is on, 0 when off or for an invalid handle.
  */
 LAPRDUS_API int LAPRDUS_CALL laprdus_get_volume_boost(LaprdusHandle handle);
+
+/**
+ * Switch the voice tags in the text on or off (off by default): a backquote
+ * and a short code, after the annotations of Eloquence, such as `vs75 (the
+ * rate), `vb60 (the pitch), `v2 (the voice), `p500 (a pause of 500 ms). The
+ * numbers are positions of the Laprdus sliders, 0-100 with 50 as normal. What
+ * a tag sets holds to the end of the utterance. The tags are listed in
+ * docs/laprdus.md. Off, they are read out as any other text.
+ * @param handle Engine handle.
+ * @param enabled 1 to follow the tags, 0 to read them out.
+ * @return LAPRDUS_OK on success, error code on failure.
+ */
+LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_set_voice_tags(
+    LaprdusHandle handle,
+    int enabled
+);
+
+/**
+ * Get the switch of the voice tags (see laprdus_set_voice_tags).
+ * @param handle Engine handle.
+ * @return 1 when the tags are followed, 0 when not or for an invalid handle.
+ */
+LAPRDUS_API int LAPRDUS_CALL laprdus_get_voice_tags(LaprdusHandle handle);
+
+/**
+ * Choose which values of an application's SSML the user's settings overrule
+ * (the "Force" switches of a settings screen): with one locked, <prosody
+ * rate="..."> and the like change nothing. Voice tags still do, since the
+ * user switched those on. laprdus_load_user_config() sets the first three from
+ * settings.json.
+ * @param handle Engine handle.
+ * @param rate, pitch, volume 1 to ignore those attributes of <prosody>.
+ * @param language 1 to ignore xml:lang: the host has chosen the language.
+ * @return LAPRDUS_OK on success, error code on failure.
+ */
+LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_set_host_locks(
+    LaprdusHandle handle,
+    int rate,
+    int pitch,
+    int volume,
+    int language
+);
 
 /**
  * Set the inflection level of every voice (on the singing presets it sets
@@ -700,6 +742,44 @@ typedef int (LAPRDUS_CALL *LaprdusAudioCallback)(const int16_t* samples, size_t 
 LAPRDUS_API int32_t LAPRDUS_CALL laprdus_synthesize_streaming(
     LaprdusHandle handle,
     const char* text,
+    uint32_t chunk_ms,
+    LaprdusAudioCallback callback,
+    void* user_data
+);
+
+/**
+ * What a text is, for laprdus_synthesize_streaming_ex(). The functions without
+ * flags take a text as LAPRDUS_TEXT_AUTO.
+ */
+typedef enum LaprdusTextFlags {
+    /** SSML when the text is a whole <speak> document, else plain text. */
+    LAPRDUS_TEXT_AUTO = 0,
+    /** Plain text whatever it looks like: a screen reader's text, which may be
+     *  the source of a document the user is reading. */
+    LAPRDUS_TEXT_PLAIN = 1,
+    /** SSML, whole or not, wrapped by the host around the user's text: a line
+     *  break in it is the text's own. */
+    LAPRDUS_TEXT_SSML = 2,
+    /** With one of the others: the text goes on the utterance of the call
+     *  before it, so what its voice tags have set still holds. */
+    LAPRDUS_TEXT_CONTINUES = 4
+} LaprdusTextFlags;
+
+/**
+ * laprdus_synthesize_streaming() for a host that knows what its text is.
+ * @param handle Engine handle.
+ * @param text UTF-8 encoded text to synthesize.
+ * @param flags LaprdusTextFlags, combined with |.
+ * @param chunk_ms Length of the pieces handed over, in milliseconds; 0 hands
+ *                 every clause over whole.
+ * @param callback Receives the audio; a non-zero result stops the synthesis.
+ * @param user_data Passed to the callback.
+ * @return As laprdus_synthesize_streaming().
+ */
+LAPRDUS_API int32_t LAPRDUS_CALL laprdus_synthesize_streaming_ex(
+    LaprdusHandle handle,
+    const char* text,
+    uint32_t flags,
     uint32_t chunk_ms,
     LaprdusAudioCallback callback,
     void* user_data
@@ -1232,6 +1312,31 @@ LAPRDUS_API uint32_t LAPRDUS_CALL laprdus_get_comma_pause(LaprdusHandle handle);
  * @return Pause duration in milliseconds.
  */
 LAPRDUS_API uint32_t LAPRDUS_CALL laprdus_get_newline_pause(LaprdusHandle handle);
+
+/**
+ * Set the pause between the words of a clause.
+ *
+ * It stands before every word written apart, as long at every speech rate, and
+ * the melody of the sentence goes on over it. Two words never stand closer
+ * than it, so a shorter pause of a comma or a sentence end between two words
+ * is as long. A preposition without a vowel (s, k, Slovenian v, z, h) stays
+ * with its word, and what is written as one word stays whole (USB, A17). The
+ * singing presets and spelled characters have none.
+ * @param handle Engine handle.
+ * @param pause_ms Pause duration in milliseconds (0-2000, default 0: none).
+ * @return LAPRDUS_OK on success, error code on failure.
+ */
+LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_set_word_pause(
+    LaprdusHandle handle,
+    uint32_t pause_ms
+);
+
+/**
+ * Get the pause between words.
+ * @param handle Engine handle.
+ * @return Pause duration in milliseconds.
+ */
+LAPRDUS_API uint32_t LAPRDUS_CALL laprdus_get_word_pause(LaprdusHandle handle);
 
 /**
  * Set pause duration between spelled characters.

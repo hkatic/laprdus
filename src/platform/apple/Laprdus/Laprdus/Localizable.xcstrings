@@ -111,6 +111,34 @@
         }
       }
     },
+    "A backquote and a short code in the text change the rate, the pitch or the voice" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrnuti apostrof i kratka oznaka u tekstu mijenjaju brzinu, visinu ili glas"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grawis i krótki kod w tekście zmieniają szybkość, wysokość lub głos"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krativec in kratka oznaka v besedilu spremenita hitrost, višino ali glas"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrnuti apostrof i kratka oznaka u tekstu menjaju brzinu, visinu ili glas"
+          }
+        }
+      }
+    },
     "About" : {
       "localizations" : {
         "hr" : {
@@ -387,6 +415,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Czy na pewno chcesz usunąć ten wpis ze słownika?"
+          }
+        }
+      }
+    },
+    "Backquote voice tags" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasovne oznake s obrnutim apostrofom"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znaczniki głosowe z grawisem"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasovne oznake s krativcem"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasovne oznake sa obrnutim apostrofom"
           }
         }
       }
@@ -975,6 +1031,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Długość ciszy po kropkach, wykrzyknikach i znakach zapytania"
+          }
+        }
+      }
+    },
+    "Duration of silence between words, for slow and clear reading" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trajanje tišine između riječi, za polagano i razgovijetno čitanje"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas ciszy między słowami, do powolnego i wyraźnego czytania"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trajanje tišine med besedami za počasno in razločno branje"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trajanje tišine između reči, za polagano i razgovetno čitanje"
           }
         }
       }
@@ -1953,6 +2037,34 @@
         }
       }
     },
+    "Pause between words" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauza između riječi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauza między słowami"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premor med besedami"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauza između reči"
+          }
+        }
+      }
+    },
     "Read numbers as individual digits (123 → one two three)" : {
       "localizations" : {
         "hr" : {
@@ -2117,6 +2229,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wymowa zastępcza"
+          }
+        }
+      }
+    },
+    "Restore default pause between words" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati zadanu pauzu između riječi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślną pauzę między słowami"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obnovi privzeti premor med besedami"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati podrazumevanu pauzu između reči"
           }
         }
       }

@@ -31,18 +31,24 @@ pub const LETTER_CODE_MARK: char = '\u{FDD1}';
 pub const ITEM_BREAK_MARK: char = '\u{FDD2}';
 
 /// Before a word: the word the sentence is about, which carries its main
-/// accent whatever its place (I *asked* for the red one). A host writes it
-/// for an emphasis it was given (SSML's `<emphasis>`); a language whose
-/// melody has no such accent passes it over. Capital letters never mean it.
+/// accent whatever its place (I *asked* for the red one). The engine writes
+/// it for an emphasis it was given in an English text (SSML's `<emphasis>`,
+/// SAPI's `<emph>`, a voice tag); a language whose melody has no such accent
+/// passes it over. Capital letters never mean it.
 pub const FOCUS_MARK: char = '\u{FDD3}';
 
-/// `text` with [`FOCUS_MARK`] before each of its words: what a host writes
-/// for a stretch it was told to emphasize. A word begins at a letter or a
-/// figure after a blank or at the head of the text; what is there already is
-/// kept as it is.
+/// `text` with [`FOCUS_MARK`] before each of its words: a stretch that is
+/// emphasized. A word begins at a letter or a figure after a blank or at the
+/// head of the text; what is there already is kept as it is.
 pub fn mark_focus(text: &str) -> String {
+    mark_focus_after(text, false)
+}
+
+/// The same for a text that may go on with a word begun before it
+/// (`un<emphasis>read</emphasis>`), whose rest is no word to mark.
+pub fn mark_focus_after(text: &str, in_word: bool) -> String {
     let mut out = String::with_capacity(text.len() + 8);
-    let mut at_head = true;
+    let mut at_head = !in_word;
     for c in text.chars() {
         if at_head && c.is_alphanumeric() {
             out.push(FOCUS_MARK);
@@ -59,3 +65,18 @@ pub fn mark_focus(text: &str) -> String {
 /// a sentence). The language that writes it defines the letters and reads
 /// them in its own front end.
 pub const TUNE_MARK: char = '\u{FDD4}';
+
+/// A change of the way the text is spoken, before the next word: the rate,
+/// the pitch, the volume, the emphasis ... that SSML or a voice tag gives a
+/// part of a text (`crate::markup`). The engine writes one, as a word of its
+/// own, wherever a part begins, and the n-th mark of a text begins its n-th
+/// style. The sentence stays whole, so every word is read in its context (the
+/// preposition of "s <emphasis>Petrom</emphasis>" is no lone letter); the
+/// synthesizers render the parts one after another. Only a text with markup
+/// has them.
+pub const STYLE_MARK: char = '\u{FDD5}';
+
+/// How many changes of style a text has.
+pub fn style_changes(text: &[char]) -> usize {
+    text.iter().filter(|&&c| c == STYLE_MARK).count()
+}

@@ -99,8 +99,8 @@ impl LanguageFrontend for Frontend {
 }
 
 impl crate::text::Frontend for Frontend {
-    fn process(&self, text: &[char], punct: Punctuation, _letter_sounds: bool) -> Utterance {
-        frontend::process(text, punct, self.accent, self.user.as_deref())
+    fn read(&self, text: &[char], punct: Punctuation, _letter_sounds: bool, word_pauses: bool) -> Utterance {
+        frontend::process(text, punct, self.accent, word_pauses, self.user.as_deref())
     }
 
     /// English has no spelling by sounds: the letter's name.
@@ -109,6 +109,6 @@ impl crate::text::Frontend for Frontend {
         for &c in letter {
             text.extend([LETTER_CODE_MARK, c]);
         }
-        frontend::process(&text, Punctuation::None, self.accent, self.user.as_deref())
+        frontend::process(&text, Punctuation::None, self.accent, false, self.user.as_deref())
     }
 }

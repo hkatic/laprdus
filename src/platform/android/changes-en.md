@@ -6,6 +6,10 @@
 - With "Force language" off and the phone in English, the app and TalkBack now speak English, in the accent of the phone's region (another region gets the nearest of the three: New Zealand Australian, Ireland and India British, Canada American). Your settings are not changed by the update.
 - English reads numbers, dates, times, money and telephone numbers the way of its accent (*one hundred and five* in British and Australian English; dates month first in American English, day first in the others), and it is spelled by the letter names only: the "Letters as sounds" switch is hidden while English is spoken. *z* is *zee* in American English and *zed* in British and Australian English.
 - The Dictionaries screen has English in its Language list: one dictionary of each kind for the three accents.
+- A new setting, the pause between words (Reading Pauses): a silence of up to 2 seconds between the words, for slow and clear reading. It is 0 until you set it.
+- Voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause. They are off until you turn on "Backquote voice tags" (Reading); the user guide lists them.
+- SSML that apps send is followed, with nothing to turn on: rate, pitch, volume, pauses, voice, language, spelling, dates and emphasis. The switches that force the Laprdus values ignore the rate, pitch, volume and language of the SSML too.
+- Fixed: an app that asked for a text without a single sound was never told that the speech had ended.
 
 ## Version 2.0.0 (build 14) — in development
 

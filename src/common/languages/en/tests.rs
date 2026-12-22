@@ -327,7 +327,7 @@ fn the_users_own_word_is_said_in_the_accents_it_names() {
     let (lexicon, report) = UserLexicon::parse(json);
     assert_eq!((report.words, report.rejected), (2, 0), "{}", report.first_error);
     let read = |accent: Accent, user: Option<&UserLexicon>| {
-        frontend::trace(&frontend::process(&chars("the tomato"), Punctuation::Period, accent, user), accent)
+        frontend::trace(&frontend::process(&chars("the tomato"), Punctuation::Period, accent, false, user), accent)
     };
     // British alone has the user's tomato; the user's word wins over a
     // function word in every accent
@@ -421,7 +421,7 @@ fn melody_of(text: &str, language: Language) -> Vec<(ClauseKind, u8, u16, u8)> {
     clauses
         .iter()
         .map(|clause| {
-            let utterance = frontend::process(&clause.text, clause.punct, accent, None);
+            let utterance = frontend::process(&clause.text, clause.punct, accent, false, None);
             let top = utterance.phones.iter().max_by_key(|phone| phone.prominence).expect("a clause with sounds");
             (utterance.kind, utterance.tune, top.word, top.prominence)
         })
@@ -618,7 +618,7 @@ fn sounds(text: &str, accent: Accent, speed: f32) -> Vec<Vec<Sound>> {
         Accent::Gb => &realization::GB,
         Accent::Au => &realization::AU,
     };
-    let utt = frontend::process(&chars(text), Punctuation::Period, accent, None);
+    let utt = frontend::process(&chars(text), Punctuation::Period, accent, false, None);
     let ms = own.durations(&utt, speed);
     (0..utt.phones.len())
         .map(|i| {

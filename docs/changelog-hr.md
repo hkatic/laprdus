@@ -13,20 +13,28 @@ Ova datoteka navodi što se za korisnike promijenilo između objavljenih inačic
 - Engleski bez regije, kako ga mnogi programi traže, engleski je koji ste odabrali u postavkama, inače onaj regije vašeg sustava kad je to SAD, Ujedinjeno Kraljevstvo ili Australija, inače američki. Engleski druge regije izgovara se u najbližem od tri izgovora (Novi Zeland: australski; Irska, Indija, Južnoafrička Republika: britanski; Kanada: američki).
 - Nadogradnja ne mijenja nijednu vašu postavku. Postojeća instalacija prati vaš sustav, kao i za svaki jezik koji Laprdus govori: gdje vaš sustav, čitač ekrana ili program traži engleski, Laprdus sad govori engleski, a dosad je umjesto njega govorio hrvatski ili jezik odabran u Laprdusu.
 - Engleski ima svoje rječnike izgovora, slovkanja, emodžija i naglasaka, jedan skup za sva tri izgovora, a unos se može ograničiti na jedan izgovor. Engleski unos naglasnog rječnika je riječ i njezin izgovor u zapisu opisanom u korisničkom priručniku.
+- Nova postavka, pauza između riječi, stavlja između riječi tišinu do 2 sekunde, za polagano i razgovijetno čitanje, na primjer kad po diktatu nešto zapisujete. Iznosi 0 dok je ne podesite i jednako je duga pri svakoj brzini govora. Riječi koje se izgovaraju zajedno ostaju zajedno: prijedlog bez samoglasnika i riječ iza njega te kratica kao što je USB.
+- Glasovne oznake: obrnuti apostrof i kratak kôd u samom tekstu mijenjaju brzinu, visinu, infleksiju, glasnoću, kvalitetu glasa, glas ili jezik teksta iza sebe, dodaju pauzu, slovkaju tekst ili naglašavaju riječ. Isključene su dok ne uključite postavku „Glasovne oznake s obrnutim apostrofom”. Ono što oznaka promijeni vrijedi samo do kraja teksta koji se upravo izgovara, pa nijedna web-stranica ne može trajno promijeniti vaš glas. Popis svih oznaka je u korisničkom priručniku.
+- SSML, norma kojom programi označavaju kako tekst treba izgovoriti, sada radi na svim platformama, bez ikakve postavke: brzina, visina, glasnoća, pauze, glas, jezik, slovkanje, datumi i naglašavanje. Tekst koji SSML samo spominje, primjerice članak ili izvorni kôd, čita se kao i dosad.
 
 ### Windows (SAPI5 i NVDA)
 
 - SAPI5 registrira Michaela, Johna i Chrisa na svakom od tri engleska, devet glasova više („Laprdus Michael - English (United Kingdom)”). Ne postavljaju se sami za zadani engleski glas Windowsa.
 - NVDA: postavka Jezik ima English (United States), English (United Kingdom) i English (Australia), svaki s Michaelom, Johnom i Chrisom. Uz NVDA-ovu automatsku promjenu jezika tekst označen kao engleski izgovara se u izgovoru svoje regije, a engleski bez regije na engleskom koji ste odabrali, inače u izgovoru regije regionalnog formata Windowsa. Na najnižoj razini interpunkcije, na kojoj NVDA-ova engleska tablica simbola kosu crtu i plus zamjenjuje razmacima, dodatak engleski datum i telefonski broj čuva tako da se čitaju kao datum i telefonski broj.
 - Uređivač rječnika u Laprdus Konfiguratoru ima engleski u popisu Jezik: jedan rječnik za sva tri izgovora.
+- SAPI5: Laprdus sada poštuje i naglašavanje, jezik, datume, znamenke i slovkanje koje program zatraži, a oznake koje ne poznaje više ne čita naglas.
+- NVDA: pauza između riječi i glasovne oznake NVDA-ove su vlastite postavke, među postavkama glasa. Vrijednosti iz Laprdus Konfiguratora vrijede za programe koji koriste SAPI5.
 
 ### Linux
 
 - Naredbeni program prima `-L en-US`, `-L en-GB`, `-L en-AU` i `-L en`, a Speech Dispatcher navodi Michaela, Johna i Chrisa pod en-US, en-GB i en-AU (`spd-say -l en-GB -y John`). Engleski bez regije postavka je `english` pod `voice` u `settings.json`, inače onaj lokalizacije sustava, inače američki.
+- Speech Dispatcher: oznake u porukama programa sada se izvršavaju, a dosad su se samo uklanjale. Pauza između riječi i glasovne oznake uzimaju se iz datoteke `settings.json` (`pauses.words` i `speech.voice_tags`).
+- Naredbeni program ima tri nove opcije: `--word-pauses`, `--voice-tags` i `--plain`, koja SSML dokument čita onako kako je napisan. Rade i na Windowsu i na Macu.
 
 ### Android
 
 - Laprdus sustavu nudi Michaela, Johna i Chrisa pod američkim, britanskim i australskim engleskim (devet glasova sustava više), a postavka Jezik ima tri engleska. Uz isključeno „Prisilno koristi jezik” i telefon na engleskom aplikacija i TalkBack sad govore engleski, u izgovoru regije telefona.
+- Ispravljeno: aplikacija koja je zatražila tekst bez ijednog glasa nije doznala da je govor završio, pa ga je mogla čekati.
 
 ### iPhone, iPad i Mac
 

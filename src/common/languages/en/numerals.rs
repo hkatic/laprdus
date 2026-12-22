@@ -132,6 +132,12 @@ fn words_of(digits: &str, accent: Accent) -> Option<Vec<&'static str>> {
     Some(out)
 }
 
+/// Whether a word is a number under a hundred, or the first word of a greater
+/// one.
+pub(super) fn is_number_word(word: &str) -> bool {
+    ONES.contains(&word) || TENS[1..].contains(&word)
+}
+
 /// A whole number in words; `digits` are digits alone. A number beyond the
 /// scale (10^36 and more) is read digit by digit.
 pub(super) fn cardinal(digits: &str, accent: Accent) -> String {

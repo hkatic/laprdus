@@ -64,6 +64,7 @@
     <string name="restore_default_sentence_pause">Vrati podrazumevanu pauzu posle rečenice</string>
     <string name="restore_default_comma_pause">Vrati podrazumevanu pauzu posle zareza</string>
     <string name="restore_default_newline_pause">Vrati podrazumevanu pauzu kod novog reda</string>
+    <string name="restore_default_word_pause">Vrati podrazumevanu pauzu između reči</string>
     <string name="format_percent">%1$d%%</string>
     <string name="format_milliseconds">%1$d ms</string>
 
@@ -88,6 +89,8 @@
     <!-- Emoji settings -->
     <string name="setting_emoji_enabled_title">Omogući čitanje emodžija</string>
     <string name="setting_emoji_enabled_subtitle">Pretvori emodžije u njihove tekstualne opise</string>
+    <string name="setting_voice_tags_title">Glasovne oznake sa obrnutim apostrofom</string>
+    <string name="setting_voice_tags_subtitle">Obrnuti apostrof i kratka oznaka u tekstu menjaju brzinu, visinu ili glas</string>
 
     <!-- Inflection settings -->
 
@@ -132,6 +135,8 @@
     <string name="setting_comma_pause_desc">Trajanje tišine posle zareza za prirodni ritam govora</string>
     <string name="setting_newline_pause">Pauza kod novog reda</string>
     <string name="setting_newline_pause_desc">Trajanje tišine prilikom prelaska u novi red ili pasus</string>
+    <string name="setting_word_pause">Pauza između reči</string>
+    <string name="setting_word_pause_desc">Trajanje tišine između reči, za polagano i razgovetno čitanje</string>
 
     <!-- Restore default buttons -->
 

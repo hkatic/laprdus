@@ -45,7 +45,7 @@ TOKEN_ID = "HKEY_CURRENT_USER\\Software\\LaprdusDriverTest\\Token"
 CLSID_LAPRDUS = GUID("{D4B5A4E1-8B5C-4C5D-9E6F-1A2B3C4D5E6F}")
 CLSID_SP_OBJECT_TOKEN = GUID("{EF411752-3736-4CB4-9C8C-8EF4CCB58EFE}")
 SPDFID_WAVE_FORMAT_EX = GUID("{C31ADBAE-527F-4FF5-A230-F62BB61FF70C}")
-SPVA_SPEAK, SPVA_SILENCE, SPVA_SPELL_OUT, SPVA_BOOKMARK = 0, 1, 4, 3
+SPVA_SPEAK, SPVA_SILENCE, SPVA_SPELL_OUT, SPVA_BOOKMARK, SPVA_PARSE_UNKNOWN_TAG = 0, 1, 4, 3, 6
 SPEI_TTS_BOOKMARK, SPET_LPARAM_IS_STRING = 4, 4
 SPVES_ABORT = 1
 
@@ -209,18 +209,22 @@ class Site(COMObject):
 
 def fragments(*parts):
     """A fragment list from (action, text or milliseconds, pitch[, rate[,
-    volume[, emphasis]]]) tuples: the XML's pitch, rate and volume
-    adjustments and its emphasis, which are 0, 0, 100 (per cent) and 0 when
-    SAPI's XML sets none."""
+    volume]]) tuples: the XML's pitch, rate and volume adjustments, which
+    are 0, 0 and 100 (per cent) when SAPI's XML sets none. A dictionary at
+    the end of one has other fields of its state: EmphAdj, LangID, category."""
     frags = [SPVTEXTFRAG() for _ in parts]
     for index, (frag, part) in enumerate(zip(frags, parts)):
+        state = part[-1] if isinstance(part[-1], dict) else {}
+        part = part[:-1] if state else part
         action, value, pitch = part[:3]
-        rate, volume, emphasis = (tuple(part[3:]) + (0, 100, 0)[len(part) - 3:])[:3]
+        frag.State.EmphAdj = state.get("EmphAdj", 0)
+        frag.State.LangID = state.get("LangID", 0)
+        frag.State.Context.pCategory = state.get("category")
+        rate, volume = (tuple(part[3:]) + (0, 100)[len(part) - 3:])[:2]
         frag.State.eAction = action
         frag.State.PitchAdj.MiddleAdj = pitch
         frag.State.RateAdj = rate
         frag.State.Volume = volume
-        frag.State.EmphAdj = emphasis
         if action == SPVA_SILENCE:
             frag.State.SilenceMSecs = value
         else:
@@ -402,6 +406,36 @@ def main():
         expected = reference.render("hr", "Dobar dan.") + bytes(2 * 11025) + reference.render("hr", "Laku noć.")
         check("a silence fragment is silence of its length between the texts", pause == expected, f"{len(pause)} / {len(expected)}")
 
+        # What else SAPI's markup asks for. SAPI reads the SSML itself, so a
+        # document in the text is what the user is reading
+        read_out = speak(engine, Site(), (SPVA_SPEAK, "<speak>Dobar dan.</speak>", 0))
+        check("a text that looks like SSML is read out", len(read_out) > 2 * len(reference.render("hr", "Dobar dan.")))
+        emphasized = speak(engine, Site(), (SPVA_SPEAK, "Ovo je ", 0), (SPVA_SPEAK, "jako", 0, {"EmphAdj": 1}),
+                           (SPVA_SPEAK, " važno.", 0))
+        check("an emphasized word is one, in its sentence",
+              emphasized == reference.render("hr", "<speak>Ovo je <emphasis>jako</emphasis> važno.</speak>")
+              and emphasized != reference.render("hr", "Ovo je jako važno."))
+        check("the text of a tag SAPI does not know is not spoken",
+              speak(engine, Site(), (SPVA_SPEAK, "Dobar dan, ", 0), (SPVA_PARSE_UNKNOWN_TAG, "<vtml_x/>", 0), (7, "<y>", 0),
+                    (SPVA_SPEAK, "kako ste? Imam 25 kuna.", 0)) == audio)
+        digits = speak(engine, Site(), (SPVA_SPEAK, "125", 0, {"category": "number_digit"}))
+        check("<say-as> of digits is digits",
+              digits == reference.render("hr", '<speak><say-as interpret-as="digits">125</say-as></speak>'))
+        check("<say-as> of a date is the date",
+              speak(engine, Site(), (SPVA_SPEAK, "2026-12-21", 0, {"category": "date_ymd"}))
+              == reference.render("hr", "21.12.2026."))
+        # .NET names the system's language for every text
+        for language in (0x41A, 0x81A, 0x409):
+            check(f"a language of the whole text ({language:#x}) leaves the voice its own",
+                  speak(engine, Site(), (SPVA_SPEAK, text, 0, {"LangID": language})) == audio)
+        check("another language inside the text is spoken",
+              speak(engine, Site(), (SPVA_SPEAK, "Imam ", 0, {"LangID": 0x41A}), (SPVA_SPEAK, "2000", 0, {"LangID": 0x81A}))
+              == reference.render("hr", '<speak>Imam <lang xml:lang="sr">2000</lang></speak>'))
+        # A rate tag around every word, as JAWS is said to send them
+        words = [(SPVA_SPEAK, word, 0, 3) for word in ("Dobar ", "dan, ", "kako ", "ste? ", "Imam ", "25 ", "kuna.")]
+        check("words of one rate are one sentence",
+              speak(engine, Site(), *words) == reference.render("hr", text, speed=2 ** 0.3))
+
         stopped = Site(abort_after=8192)
         speak(engine, stopped, (SPVA_SPEAK, text, 0))
         check("an abort stops the writing", 0 < len(stopped.audio) < len(audio), f"{len(stopped.audio)} of {len(audio)}")
@@ -458,24 +492,19 @@ def main():
 
         # English: each accent is a language of its own, and what SAPI's XML
         # emphasizes (<emph>, the fragment's EmphAdj) carries the main accent
-        # of its sentence: the driver writes the engine's focus mark (U+FDD3)
-        # before those words. The other languages have no such accent and get
-        # no mark.
+        # of its sentence: the engine writes its focus mark (U+FDD3) before
+        # those words. In the other languages the word itself is stressed.
         mark = "\ufdd3"
         for language in ("en_us", "en_gb", "en_au"):
             engine, token = engine_for(language)
             plain = speak(engine, Site(), (SPVA_SPEAK, "I asked for the red one.", 0))
             check(f"a token of language {language} speaks it", plain == reference.render(language, "I asked for the red one."))
-            emphasized = speak(engine, Site(), (SPVA_SPEAK, "I asked for the ", 0), (SPVA_SPEAK, "red", 0, 0, 100, 1),
+            emphasized = speak(engine, Site(), (SPVA_SPEAK, "I asked for the ", 0), (SPVA_SPEAK, "red", 0, {"EmphAdj": 1}),
                                (SPVA_SPEAK, " one.", 0))
             check(f"{language}: an emphasized word carries the main accent",
                   emphasized == reference.render(language, f"I asked for the {mark}red one.") and emphasized != plain)
         check("the three accents differ",
               len({reference.render(language, "I can't dance in the bath.") for language in ("en_us", "en_gb", "en_au")}) == 3)
-        engine, token = engine_for("hr")
-        check("emphasis changes nothing in a language without that accent",
-              speak(engine, Site(), (SPVA_SPEAK, "Tražio sam ", 0), (SPVA_SPEAK, "crveni", 0, 0, 100, 1), (SPVA_SPEAK, ".", 0))
-              == reference.render("hr", "Tražio sam crveni."))
 
         # One token per voice and language since 2026-12-01: the token's
         # VoiceId is the voice (Stojan in Croatian is Krešimir), and
@@ -542,6 +571,18 @@ def main():
         check("an accents.json that appears is applied at the next Speak", stressed != plain)
         os.remove(folder / "accents.json")
         check("... and one that goes is gone at the next Speak", say("Biokovo") == plain)
+
+        # The user's voice tags: read out until they are switched on, and
+        # then followed to the end of one Speak, over all its fragments
+        tagged = [(SPVA_SPEAK, "`vs70 Dobar dan.", 0), (SPVA_BOOKMARK, "1", 0), (SPVA_SPEAK, "Laku noć.", 0)]
+        off = speak(engine, Site(), *tagged)
+        write("settings.json", {"speech": {"voice_tags": True}})
+        on = speak(engine, Site(), *tagged)
+        normal = len(say("Dobar dan.")) + len(say("Laku noć."))
+        check("voice tags are read out until they are switched on", len(off) > normal > len(on),
+              f"{len(off)}, {normal}, {len(on)}")
+        check("a voice tag holds in the texts after it", len(on) - len(say("`vs70 Dobar dan.")) < len(say("Laku noć.")))
+        check("... and not in the next Speak", say("Laku noć.") == reference.render("hr", "Laku noć."))
 
         write("settings.json", {"force": {"speed": True, "pitch": True, "volume": True}})
         forced = speak(engine, Site(rate=10, volume=50), (SPVA_SPEAK, "Dobar dan.", 12, 5, 50))

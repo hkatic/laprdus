@@ -14,7 +14,7 @@ use crate::language::Language;
 use crate::prosody::{ClauseKind, Utterance};
 use crate::text::Punctuation;
 use crate::text::frontend::MAX_WORD_LETTERS;
-use crate::text::marks::{ITEM_BREAK_MARK, LETTER_CODE_MARK, MINOR_BREAK_MARK};
+use crate::text::marks::{ITEM_BREAK_MARK, LETTER_CODE_MARK, MINOR_BREAK_MARK, STYLE_MARK};
 
 /// A word as it is written.
 #[derive(Clone, Debug, Default)]
@@ -26,6 +26,12 @@ struct Token {
     sign: bool,
     break_before: bool,
     item_break: bool,
+    /// Written together with the token before it (the parts of a word with a
+    /// hyphen, the letters of U.S.A., the number of A17): no pause between
+    /// words stands before it.
+    attached: bool,
+    /// How many changes of style (`STYLE_MARK`) stand before it.
+    style: u16,
 }
 
 /// A word on its way to phones.
@@ -42,6 +48,8 @@ struct Word {
     prominence: u8,
     break_before: bool,
     item_break: bool,
+    attached: bool,
+    style: u16,
 }
 
 impl Word {
@@ -61,6 +69,8 @@ impl Word {
             prominence: 2,
             break_before: false,
             item_break: false,
+            attached: false,
+            style: 0,
         }
     }
 
@@ -90,6 +100,8 @@ fn tokenize(clause: &[char]) -> Tokens {
     let mut out = Tokens::default();
     let mut break_before = false;
     let mut item_break = false;
+    let mut attached = false;
+    let mut style = 0u16;
     let mut i = 0;
     let at = |i: usize| clause.get(i).copied();
     while i < clause.len() {
@@ -106,8 +118,9 @@ fn tokenize(clause: &[char]) -> Tokens {
                 i += 1;
             }
             let spelled = at(i) == Some(LETTER_CODE_MARK);
-            out.tokens.push(Token { letters, spelled, sign: false, break_before, item_break });
+            out.tokens.push(Token { letters, spelled, sign: false, break_before, item_break, attached, style });
             (break_before, item_break) = (false, false);
+            attached = spelled;
             continue;
         }
         let previous = i.checked_sub(1).and_then(at);
@@ -115,6 +128,7 @@ fn tokenize(clause: &[char]) -> Tokens {
         match c {
             MINOR_BREAK_MARK => break_before = true,
             ITEM_BREAK_MARK => (break_before, item_break) = (true, true),
+            STYLE_MARK => style = style.saturating_add(1),
             text::WH_GOES_ON => out.wh_goes_on = true,
             '¿' => out.question = Some(out.tokens.len()),
             '¡' => out.exclamation = Some(out.tokens.len()),
@@ -126,6 +140,7 @@ fn tokenize(clause: &[char]) -> Tokens {
                 if !one_letter && at(i + 1).is_some_and(char::is_alphanumeric) {
                     name = words::symbol_name(c);
                 }
+                attached = one_letter && at(i + 1).is_some_and(is_letter);
             }
             // The colon of https:// is silent, and one before a space ended
             // the clause already.
@@ -138,10 +153,13 @@ fn tokenize(clause: &[char]) -> Tokens {
             c if c.is_ascii_digit() => name = words::spelled_name(c.encode_utf8(&mut [0; 4])),
             c => name = words::symbol_name(c),
         }
+        if matches!(c, '-' | '\u{2010}' | '\u{2011}') {
+            attached = previous.is_some_and(is_letter) && at(i + 1).is_some_and(is_letter);
+        }
         for word in name.into_iter().flat_map(str::split_whitespace) {
             let letters = word.chars().collect();
-            out.tokens.push(Token { letters, spelled: false, sign: true, break_before, item_break });
-            (break_before, item_break) = (false, false);
+            out.tokens.push(Token { letters, spelled: false, sign: true, break_before, item_break, attached, style });
+            (break_before, item_break, attached) = (false, false, false);
         }
         i += 1;
     }
@@ -240,9 +258,11 @@ fn read_words(tokens: &[Token], user: Option<&lexicon::Lexicon>) -> Vec<(usize, 
                 words.push((i, word));
             }
         }
-        if let Some((_, word)) = words.get_mut(first) {
-            word.break_before = token.break_before;
-            word.item_break = token.item_break;
+        for (k, (_, word)) in words[first..].iter_mut().enumerate() {
+            word.break_before = k == 0 && token.break_before;
+            word.item_break = k == 0 && token.item_break;
+            word.attached = k > 0 || token.attached;
+            word.style = token.style;
         }
     }
     words.retain(|(_, word)| !word.segments.is_empty());
@@ -306,11 +326,16 @@ fn clause_kind(tokens: &Tokens, words: &[(usize, Word)], punct: Punctuation) -> 
 }
 
 /// One clause of text.
-pub(super) fn process(clause: &[char], punct: Punctuation, user: Option<&lexicon::Lexicon>) -> Utterance {
+pub(super) fn process(
+    clause: &[char],
+    punct: Punctuation,
+    word_pauses: bool,
+    user: Option<&lexicon::Lexicon>,
+) -> Utterance {
     let tokens = tokenize(clause);
     let words = read_words(&tokens.tokens, user);
     let (kind, focus_word) = clause_kind(&tokens, &words, punct);
-    let mut utterance = build(&words);
+    let mut utterance = build(&words, word_pauses);
     link_syllables(&mut utterance.phones);
     utterance.kind = kind;
     utterance.focus_word = focus_word;
@@ -318,8 +343,8 @@ pub(super) fn process(clause: &[char], punct: Punctuation, user: Option<&lexicon
 }
 
 /// The phones of the words, said without a pause between them but for the
-/// marked ones.
-fn build(words: &[(usize, Word)]) -> Utterance {
+/// marked ones and, with `word_pauses`, the user's between the words.
+fn build(words: &[(usize, Word)], word_pauses: bool) -> Utterance {
     let mut said: Vec<(Said, bool)> = Vec::new(); // and whether a pause stands before it
     let mut phones: Vec<Phone> = Vec::new();
     let mut syllable_base = 0;
@@ -328,13 +353,16 @@ fn build(words: &[(usize, Word)]) -> Utterance {
             let syllable = word.syllables.of(k);
             let role = word.syllables.roles[k];
             let pause = k == 0 && word.break_before;
-            said.push((Said { sound: segment.sound, role }, pause));
+            let word_pause = word_pauses && k == 0 && index > 0 && !word.attached;
+            said.push((Said { sound: segment.sound, role }, pause || word_pause));
             phones.push(Phone {
                 nucleus: role == Role::Nucleus,
                 stressed: word.stressed.contains(&syllable) && !word.syllables.nuclei.is_empty(),
                 word_start: k == 0,
                 break_before: pause,
                 item_break: pause && word.item_break,
+                word_pause,
+                style: word.style,
                 prominence: if word.stressed.len() > 1 && word.stressed[0] == syllable { 1 } else { word.prominence },
                 word: u16::try_from(index).unwrap_or(u16::MAX),
                 syllable: i16::try_from(syllable_base + syllable).unwrap_or(i16::MAX),
@@ -353,6 +381,7 @@ fn build(words: &[(usize, Word)]) -> Utterance {
         phones,
         syllable_count: i32::try_from(syllable_base).unwrap_or(i32::MAX),
         realized_by: Some(Language::Spanish),
+        word_pauses,
         ..Utterance::default()
     }
 }
@@ -370,6 +399,7 @@ fn link_syllables(phones: &mut [Phone]) {
         if last_of_word
             && next.nucleus
             && !next.break_before
+            && !next.word_pause
             && consonant
             && phones[i - 1].word == phones[i].word
             && phones[i - 1].ph.is_spanish_vowel()
@@ -387,7 +417,7 @@ pub(super) fn transcribe(clause: &[char], punct: Punctuation, user: Option<&lexi
     let tokens = tokenize(clause);
     let words = read_words(&tokens.tokens, user);
     let (kind, _) = clause_kind(&tokens, &words, punct);
-    let utterance = build(&words);
+    let utterance = build(&words, false);
     let mut out = String::new();
     let mut last: Option<Phone> = None;
     for phone in &utterance.phones {

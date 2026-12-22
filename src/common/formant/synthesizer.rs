@@ -13,8 +13,8 @@ use crate::audio::brightness::tilt_brightness;
 use crate::audio::tone::shape_tone;
 use crate::engine::CancelHandle;
 use crate::params::{SpellingMode, VoiceParams};
-use crate::prosody::{Utterance, split_at_breaks};
-use crate::text::{Frontend, Punctuation, breath_groups};
+use crate::prosody::{Delivery, Utterance};
+use crate::text::{Frontend, Punctuation, breath_groups, marks};
 use crate::{SAMPLE_RATE, silence};
 
 /// Output level, set so the formant voices are about as loud as the recorded
@@ -73,50 +73,55 @@ impl FormantSynthesizer {
     }
 
     /// Synthesizes a clause: `text` without its final punctuation mark, which
-    /// is `punct`. `sentence_initial` is false when the clause goes on a
-    /// sentence (the clause before it ended with a comma, semicolon or
-    /// colon). `minor_pause_ms` is the length of a short pause inside the
-    /// clause (a clock time, a numeric date), `item_pause_ms` that of the
-    /// pause between two items (before a cell's address); a singing preset
-    /// has neither. Returns 16-bit mono audio at [`SAMPLE_RATE`], without a
-    /// trailing pause.
-    #[allow(clippy::too_many_arguments)]
+    /// is `punct`, with the settings and in the place `delivery` gives it. A
+    /// singing preset makes no pause inside a clause and sings it in the
+    /// style it begins in. Returns 16-bit mono audio at [`SAMPLE_RATE`],
+    /// without a trailing pause.
     pub fn synthesize_clause(
         &mut self,
         frontend: &dyn Frontend,
         text: &[char],
         punct: Punctuation,
-        params: &VoiceParams,
-        sentence_initial: bool,
-        minor_pause_ms: u32,
-        item_pause_ms: u32,
+        delivery: &Delivery<'_>,
     ) -> Vec<i16> {
         let mut audio = Vec::new();
-        for (group, punct, first) in breath_groups(text, punct) {
+        let letter_sounds = delivery.params(0).spelling_mode == SpellingMode::LetterSounds;
+        let mut groups = breath_groups(text, punct).peekable();
+        let mut delivery = *delivery;
+        while let Some((group, punct, first)) = groups.next() {
             if self.cancel.is_cancelled() {
                 break;
             }
-            let mut utt = frontend.process(group, punct, params.spelling_mode == SpellingMode::LetterSounds);
-            utt.sentence_initial = sentence_initial && first;
             // A song has no place for a pause of the text: its rests are the song's.
+            let word_pauses = delivery.word_pause_ms > 0 && !self.is_singing();
+            let mut utt = frontend.read(group, punct, letter_sounds, word_pauses);
+            utt.sentence_initial = delivery.sentence_initial && first;
             if self.is_singing() {
-                self.render_utterance(&utt, params, &mut audio, true);
+                let style = utt.phones.first().map_or(0, |phone| phone.style);
+                self.render_utterance(&utt, &delivery.params(style), &mut audio, true);
+                delivery.first_style += marks::style_changes(group);
                 continue;
             }
             // The short pauses inside the clause: the parts are rendered one
             // after another, so that the sounds before a pause end as they do
             // before any pause, with a silence between them.
-            let parts = split_at_breaks(&utt);
+            let parts = delivery.parts(&utt, first, groups.peek().is_none());
+            if word_pauses && !audio.is_empty() {
+                audio.extend(silence(delivery.word_pause_ms)); // a new breath is a new word
+            }
             for (k, part) in parts.iter().enumerate() {
                 if self.cancel.is_cancelled() {
                     break;
                 }
                 let before = audio.len();
-                self.render_utterance(part, params, &mut audio, false);
+                let params = delivery.params(part.style);
+                self.render_utterance(part, &params, &mut audio, false);
                 if k + 1 < parts.len() && audio.len() > before {
-                    audio.extend(silence(if part.item_break { item_pause_ms } else { minor_pause_ms }));
+                    audio.extend(silence(delivery.pause_after(part, &params, false)));
                 }
             }
+            // The next group counts its changes of style from its own start
+            delivery.first_style += marks::style_changes(group);
         }
         audio
     }

@@ -1,7 +1,7 @@
 //! From the analysed words of a clause to the utterance the synthesizers
 //! take: the clause type, and the words flattened into one string of phones.
 
-use super::letters::eq;
+use super::letters::{eq, is_vowel_letter};
 use super::{Alphabet, Word};
 use crate::formant::phones::{Ph, Phone};
 use crate::prosody::{ClauseKind, Utterance};
@@ -64,6 +64,8 @@ pub fn finish_utterance(
         group_syllables[of] += word.nuclei.len();
     }
 
+    let styles = word_styles(words);
+    let pauses = if utt.word_pauses { pauses_between(words) } else { vec![false; words.len()] };
     let mut word_is_clitic = Vec::with_capacity(words.len());
     let mut syllable = 0usize;
     for (wi, word) in words.iter().enumerate() {
@@ -79,6 +81,8 @@ pub fn finish_utterance(
             // A short pause before the word, when something was said before it
             phone.break_before = pi == 0 && word.break_before && !word.joined && !utt.phones.is_empty();
             phone.item_break = phone.break_before && word.item_break;
+            phone.word_pause = pi == 0 && pauses[wi];
+            phone.style = styles[wi];
             phone.prominence = word.prominence;
             phone.word_syllables = group_syllables[group[wi]].min(255) as u8;
 
@@ -119,6 +123,49 @@ pub fn finish_utterance(
         }
     }
     word_is_clitic
+}
+
+/// Where the user's pause between words stands: for each word, whether one is
+/// before it. None is inside what is written together, or after a preposition
+/// without a vowel (s, k), which cannot be said alone.
+pub fn pauses_between(words: &[Word]) -> Vec<bool> {
+    // Whether the word said last can stand before a pause
+    let mut can_pause = false;
+    words
+        .iter()
+        .map(|word| {
+            let pause = can_pause && !word.attached;
+            if !word.phones.is_empty() {
+                // (Slovenian v is a vowel before a consonant, u mestu, and is
+                // one consonant on paper all the same)
+                let one_consonant = matches!(word.w[..], [c] if !is_vowel_letter(c)) && !word.letter_name;
+                can_pause = !word.nuclei.is_empty() && !one_consonant;
+            }
+            pause
+        })
+        .collect()
+}
+
+/// The style of each word (`Word::style`): never lower than that of the word
+/// before it, so a word a language has made of another has that one's. What
+/// is said as one has one style, that of its end: words joined into one (ne
+/// znam), and a word without a vowel, a preposition (s, k), with the word it
+/// leans on.
+fn word_styles(words: &[Word]) -> Vec<u16> {
+    let mut style = 0;
+    let mut styles: Vec<u16> = words
+        .iter()
+        .map(|word| {
+            style = word.style.max(style);
+            style
+        })
+        .collect();
+    for i in (1..words.len()).rev() {
+        if words[i].joined || words[i - 1].nuclei.is_empty() {
+            styles[i - 1] = styles[i];
+        }
+    }
+    styles
 }
 
 /// A clause needs at least one accent, and a lone function word ("Ne.",

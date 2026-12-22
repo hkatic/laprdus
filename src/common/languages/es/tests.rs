@@ -266,7 +266,7 @@ fn punctuation_alone_changes_the_kind_of_the_clause() {
 fn the_question_word_is_the_focus() {
     let process = |text: &str| {
         let chars: Vec<char> = text.chars().collect();
-        super::frontend::process(&chars, Punctuation::Question, None)
+        super::frontend::process(&chars, Punctuation::Question, false, None)
     };
     assert_eq!(process("¿Cómo está Rafael").focus_word, 0);
     assert_eq!(process("¿De dónde eres").focus_word, 1);

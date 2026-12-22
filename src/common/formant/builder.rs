@@ -543,9 +543,9 @@ impl<'a> ClauseBuilder<'a> {
             .map(|i| {
                 let p = &self.ph[i as usize];
                 let def = p.ph.def();
-                let prev = self.phone_at(i - 1);
-                let next = self.phone_at(i + 1);
-                let next2 = self.phone_at(i + 2);
+                let prev = utt.before(i as usize);
+                let next = utt.after(i as usize);
+                let next2 = next.and_then(|_| utt.after(i as usize + 1));
                 let final_syl = i32::from(p.syllable) == last_syl;
 
                 let mut d = if p.nucleus_tail || p.ph == Ph::Schwa {
@@ -891,10 +891,19 @@ impl<'a> ClauseBuilder<'a> {
         seg.noise = Some(noise);
     }
 
+    /// The user's pause between words, where one stands before phone `i`:
+    /// silence within the clause, so that its melody goes on over it.
+    fn add_word_pause(&mut self, i: usize) {
+        if self.ph[i].word_pause {
+            self.add_seg(Ph::Sil, SegKind::Plain, i, self.utt.word_pause_ms as f32).av = 0.0;
+        }
+    }
+
     /// The segments of a language with a realization of its own.
     fn add_realized(&mut self, own: &dyn Realization) {
         let mut sounds = Vec::new();
         for i in 0..self.ph.len() {
+            self.add_word_pause(i);
             sounds.clear();
             own.segments(self.utt, i, self.dur[i], self.speed, &mut sounds);
             for &sound in &sounds {
@@ -939,10 +948,12 @@ impl<'a> ClauseBuilder<'a> {
         }
         // The values of this file, for every other language.
         let phones = if self.realization.is_some() { &[] } else { self.ph };
+        let utt = self.utt;
         for (i, p) in phones.iter().enumerate() {
+            self.add_word_pause(i);
             let def = p.ph.def();
-            let prev = self.phone_at(i as i32 - 1);
-            let next = self.phone_at(i as i32 + 1);
+            let prev = utt.before(i);
+            let next = utt.after(i);
             let d = self.dur[i];
             let class_of = |phone: Option<&Phone>| phone.map_or(PhClass::Silence, |phone| phone.ph.class());
             let next_cls = class_of(next);
@@ -1423,7 +1434,12 @@ impl<'a> ClauseBuilder<'a> {
         let mut ctx: Vec<Option<usize>> = vec![None; n];
         let mut before: Vec<Option<usize>> = vec![None; n];
         let mut found = None;
+        // (not over a pause between words)
+        let paused = |seg: &Seg| seg.ph == Ph::Sil && !self.singing;
         for i in (0..n).rev() {
+            if paused(&self.segs[i]) {
+                found = None;
+            }
             if is_full_vowel(&self.segs[i]) {
                 found = Some(i);
             }
@@ -1431,6 +1447,9 @@ impl<'a> ClauseBuilder<'a> {
         }
         found = None;
         for i in 0..n {
+            if paused(&self.segs[i]) {
+                found = None;
+            }
             before[i] = found;
             if is_full_vowel(&self.segs[i]) {
                 found = Some(i);
@@ -1552,7 +1571,8 @@ impl<'a> ClauseBuilder<'a> {
                     self.segs[i] = seg;
                     continue;
                 }
-                let final_l = matches!(seg.ph, Ph::L | Ph::ClearL | Ph::LPl) && self.phone_at(seg.phone + 1).is_none();
+                let final_l =
+                    matches!(seg.ph, Ph::L | Ph::ClearL | Ph::LPl) && self.utt.after(seg.phone as usize).is_none();
                 let softened_l = seg.ph == Ph::LPl && self.phone_at(seg.phone).is_some_and(|phone| phone.palatalized);
                 for k in 0..3 {
                     let base = if k == 1 && softened_l { PALATALIZED_L_F2 * scale } else { seg.row_f()[k] * scale };
@@ -1798,7 +1818,7 @@ impl<'a> ClauseBuilder<'a> {
             let j0 = lead + frame_of(seg.start);
             let j1 = (lead + frame_of(seg.start + seg.dur)).min(lead + body);
             let p = self.phone_at(seg.phone);
-            let last_seg = si == nsegs - 1;
+            let last_seg = si == nsegs - 1 || self.segs[si + 1].ph == Ph::Sil;
 
             for j in j0..j1 {
                 let idx = j as usize;
@@ -1894,7 +1914,7 @@ impl<'a> ClauseBuilder<'a> {
         if !self.singing {
             for pair in self.segs.windows(2) {
                 let (x, y) = (&pair[0], &pair[1]);
-                if x.kind != SegKind::Plain || y.kind != SegKind::Plain {
+                if x.kind != SegKind::Plain || y.kind != SegKind::Plain || x.ph == Ph::Sil || y.ph == Ph::Sil {
                     continue;
                 }
                 let (Some(px), Some(py)) = (self.phone_at(x.phone), self.phone_at(y.phone)) else { continue };
@@ -2206,7 +2226,9 @@ impl<'a> ClauseBuilder<'a> {
             {
                 syl.s0 = seg.start;
             }
-            let Some(p) = self.phone_at(seg.phone).filter(|p| p.nucleus || p.nucleus_tail) else { continue };
+            // (a pause between words belongs to the phone after it)
+            let nucleus = |p: &&Phone| seg.ph != Ph::Sil && (p.nucleus || p.nucleus_tail);
+            let Some(p) = self.phone_at(seg.phone).filter(nucleus) else { continue };
             let Some(syl) = usize::try_from(p.syllable).ok().and_then(|s| syls.get_mut(s)) else { continue };
             if syl.t0 < 0.0 || seg.start < syl.t0 {
                 syl.t0 = seg.start;
@@ -2252,7 +2274,7 @@ impl<'a> ClauseBuilder<'a> {
         // Pitch starts higher after a voiceless consonant and settles quickly.
         for pair in self.segs.windows(2) {
             let (before, seg) = (&pair[0], &pair[1]);
-            if seg.av <= 0.0 || before.voiced || before.av > 0.0 {
+            if seg.av <= 0.0 || before.voiced || before.av > 0.0 || before.ph == Ph::Sil {
                 continue;
             }
             let j0 = self.lead + frame_of(seg.start);
@@ -2457,5 +2479,23 @@ mod tests {
                 assert_eq!(contacts, [level], "{language:?} {text}: {segments:?}");
             }
         }
+    }
+
+    /// The user's pause between words is no part of the syllable after it: the
+    /// accent of a word that begins with a vowel (auto) would come too early.
+    #[test]
+    fn a_pause_between_words_is_no_part_of_a_syllable() {
+        let frontend = Frontend::new(Language::Croatian);
+        let text: Vec<char> = "Vidim auto".chars().collect();
+        let mut utt = frontend.read(&text, Punctuation::Period, true, true);
+        utt.word_pause_ms = 500;
+        let params = VoiceParams::default();
+        let mut builder = ClauseBuilder::new(&ZVONKO, &params, &utt, None);
+        builder.assign_durations();
+        builder.expand_segments();
+        let pause = builder.segs.iter().find(|seg| seg.ph == Ph::Sil).unwrap();
+        let syllables = builder.collect_syllables();
+        assert_eq!((pause.dur, syllables.len()), (500.0, 5));
+        assert!(syllables[1].t1 <= pause.start && syllables[2].t0 >= pause.start + pause.dur - 0.01);
     }
 }

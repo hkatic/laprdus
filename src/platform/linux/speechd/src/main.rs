@@ -17,7 +17,9 @@
 use laprdus::config::UserConfig;
 use laprdus::engine::{CancelHandle, Engine, Error};
 use laprdus::language::Language;
-use laprdus::voice::{self, DEFAULT_VOICE_ID, VOICES, Voice};
+use laprdus::markup::{Markup, TextOptions, decode_entities};
+use laprdus::voice::{self, DEFAULT_VOICE_ID, VOICES};
+use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::io::{BufRead, Write};
@@ -66,14 +68,20 @@ fn load_bundled_dictionaries(engine: &mut Engine, data_dir: &Path) {
     engine.load_bundled_dictionaries(data_dir);
 }
 
-/// The text of a message to speak. Speech Dispatcher wraps a text message in
-/// `<speak>` and writes its `<`, `>` and `&` as `&lt;`, `&gt;` and `&amp;`
+/// A message as the engine takes it. Speech Dispatcher wraps a text message in
+/// `<speak>`, writes its `<`, `>` and `&` as `&lt;`, `&gt;` and `&amp;`
 /// (`insert_index_marks()` in its `src/server/index_marking.c`; a client's
-/// SSML comes as written): the markup goes and the entities are read.
-/// Characters and keys come as they are, so a typed `<` or `&` is spoken.
-fn message_text(text: &str, message_type: MessageType) -> String {
+/// SSML comes as written) and hands the rest of a paused one over from a mark
+/// on, so a text message is always SSML, whole or not. Characters and keys
+/// come as they are, so a typed `<` or `&` is spoken; what is `spelled` is
+/// spelled without its markup.
+fn message_text(text: &str, message_type: MessageType, spelled: bool) -> (Cow<'_, str>, Markup) {
     let markup = text.len() > 1 && text.starts_with('<') && text.ends_with('>');
-    if message_type == MessageType::Text || markup { decode_entities(&strip_ssml_tags(text)) } else { text.to_owned() }
+    match message_type == MessageType::Text || markup {
+        true if spelled => (decode_entities(&strip_ssml_tags(text)).into(), Markup::Plain),
+        true => (text.into(), Markup::Ssml),
+        false => (text.into(), Markup::Plain),
+    }
 }
 
 /// Text without its markup.
@@ -86,83 +94,6 @@ fn strip_ssml_tags(text: &str) -> String {
             !tag
         })
         .collect()
-}
-
-/// Text with its character references read, in one pass: the five named
-/// ones of XML (Speech Dispatcher's own `module_strip_ssml()` reads them)
-/// and the numeric ones (`&#269;`, `&#x161;`). Anything else is left as it
-/// is written, and `&amp;lt;` is `&lt;`.
-fn decode_entities(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    let mut rest = text;
-    while let Some(at) = rest.find('&') {
-        out.push_str(&rest[..at]);
-        rest = &rest[at..];
-        match entity(rest) {
-            Some((character, length)) => {
-                out.push(character);
-                rest = &rest[length..];
-            }
-            None => {
-                out.push('&');
-                rest = &rest[1..];
-            }
-        }
-    }
-    out.push_str(rest);
-    out
-}
-
-/// The character of the reference `text` begins with, and its length.
-fn entity(text: &str) -> Option<(char, usize)> {
-    let end = text.char_indices().take(12).find(|&(_, c)| c == ';')?.0;
-    let character = match &text[1..end] {
-        "amp" => '&',
-        "lt" => '<',
-        "gt" => '>',
-        "quot" => '"',
-        "apos" => '\'',
-        name => {
-            let number = name.strip_prefix('#')?;
-            let value = match number.strip_prefix(['x', 'X']) {
-                Some(hex) => u32::from_str_radix(hex, 16).ok()?,
-                None => number.parse().ok()?,
-            };
-            char::from_u32(value).filter(|&c| c != '\0')?
-        }
-    };
-    Some((character, end + 1))
-}
-
-/// A name in lower case with č, ć, đ, š, ž as c, c, dj, s, z: the way voice
-/// ids are written.
-fn ascii_fold(name: &str) -> String {
-    name.chars()
-        .flat_map(|c| match c {
-            'Č' | 'č' | 'Ć' | 'ć' => vec!['c'],
-            'Đ' | 'đ' => vec!['d', 'j'],
-            'Š' | 'š' => vec!['s'],
-            'Ž' | 'ž' => vec!['z'],
-            _ => vec![c.to_ascii_lowercase()],
-        })
-        .collect()
-}
-
-/// The voice a client names: by id, an id of an earlier version, its name in
-/// any language it speaks, or either without diacritics and in any case
-/// ("Djed", "Solist", "Đedo", "ZVONKO", "Krešimir", "bostjan"). No two
-/// voices share a name.
-fn find_voice(name: &str) -> Option<&'static Voice> {
-    let wanted = ascii_fold(name);
-    voice::find(name).or_else(|| voice::find(&wanted)).or_else(|| {
-        VOICES.iter().copied().find(|voice| {
-            voice.id.eq_ignore_ascii_case(name)
-                || voice
-                    .languages()
-                    .filter_map(|language| voice.name_in(language))
-                    .any(|known| known.to_lowercase() == name.to_lowercase() || ascii_fold(known) == wanted)
-        })
-    })
 }
 
 /// The lines of `LIST VOICES`: every voice in each language it speaks, under
@@ -300,7 +231,7 @@ impl Module {
     }
 
     fn set_voice(&mut self, name: &str) -> bool {
-        let Some(voice) = find_voice(name) else {
+        let Some(voice) = voice::by_name(name) else {
             eprintln!("[laprdus ERROR] Voice not found: {name}");
             return false;
         };
@@ -435,7 +366,7 @@ impl Module {
         self.speaking = true;
         self.send("200 OK SPEAKING");
         self.apply_parameters();
-        let stopped = !self.speak_text(&message_text(text, message_type), message_type);
+        let stopped = !self.speak_text(text, message_type);
         self.speaking = false;
         self.send(if stopped { "703 STOP" } else { "702 END" });
     }
@@ -448,11 +379,12 @@ impl Module {
     /// before the first look, so the `703` that lets the server go on to the
     /// next message waited for that.)
     fn speak_text(&mut self, text: &str, message_type: MessageType) -> bool {
+        // Characters and keys are spelled, and everything in spelling mode.
+        let spelled = self.spelling_mode || matches!(message_type, MessageType::Char | MessageType::Key);
+        let (text, markup) = message_text(text, message_type, spelled);
         if text.is_empty() {
             return false;
         }
-        // Characters and keys are spelled, and everything in spelling mode.
-        let spelled = self.spelling_mode || matches!(message_type, MessageType::Char | MessageType::Key);
         let sample_rate = self.engine.sample_rate();
         let cancel = self.engine.cancel_handle();
         let lines = &self.lines;
@@ -477,9 +409,9 @@ impl Module {
             ControlFlow::Continue(())
         };
         let spoken = if spelled {
-            self.engine.synthesize_spelled(text, true).map(|(audio, _)| send_audio(&audio).is_continue())
+            self.engine.synthesize_spelled(&text, true).map(|(audio, _)| send_audio(&audio).is_continue())
         } else {
-            self.engine.synthesize_streaming(text, 0, &mut send_audio).map(|()| true)
+            self.engine.synthesize_streaming_with(&text, TextOptions::new(markup), 0, &mut send_audio).map(|()| true)
         };
         // The stop is carried out now (it sets `stop_requested`); anything
         // else waits until this message has been answered.
@@ -678,24 +610,67 @@ mod tests {
         assert_eq!((number("250"), number("-250"), number("x"), number(" 7\n")), (100, -100, 0, 7));
     }
 
+    /// The audio of a message, as `speak_text` has the engine make it.
+    fn render(engine: &mut Engine, message: &str, message_type: MessageType) -> Vec<i16> {
+        let spelled = matches!(message_type, MessageType::Char | MessageType::Key);
+        let (text, markup) = message_text(message, message_type, spelled);
+        match spelled {
+            true => engine.synthesize_spelled(&text, true).unwrap().0,
+            false => engine.synthesize_with(&text, TextOptions::new(markup)).unwrap(),
+        }
+    }
+
+    fn zvonko() -> Engine {
+        let mut engine = Engine::new();
+        engine.set_voice(DEFAULT_VOICE_ID, Path::new("")).expect("Zvonko needs no data");
+        engine
+    }
+
     #[test]
     fn a_text_message_is_read_without_its_markup_and_with_its_entities() {
+        let mut engine = zvonko();
+        let mut same = |message: &str, text: &str| {
+            let wanted = engine.synthesize_with(text, TextOptions::new(Markup::Plain)).unwrap();
+            assert!(render(&mut engine, message, MessageType::Text) == wanted, "{message} is not {text}");
+        };
         // What the server makes of "Tom & Jerry <3" in a text message
-        let text = MessageType::Text;
-        assert_eq!(message_text("<speak>Tom &amp; Jerry &lt;3</speak>", text), "Tom & Jerry <3");
-        assert_eq!(message_text("<speak>a &gt; b, &quot;c&quot; &apos;d&apos;</speak>", text), "a > b, \"c\" 'd'");
-        assert_eq!(message_text("<speak>&#269;&#x161;&#X17E;</speak>", text), "čšž");
+        same("<speak>Tom &amp; Jerry &lt;3</speak>", "Tom & Jerry <3");
+        same("<speak>a &gt; b, &quot;c&quot; &apos;d&apos;</speak>", "a > b, \"c\" 'd'");
+        same("<speak>&#269;&#x161;&#X17E;</speak>", "čšž");
         // Read once: what was written as &lt; stays that
-        assert_eq!(message_text("<speak>&amp;lt;</speak>", text), "&lt;");
+        same("<speak>&amp;lt;</speak>", "&lt;");
         // Not references, or no characters: as written
         for written in ["&nbsp;", "&#0;", "&#xD800;", "&#;", "&bogus;", "& alone", "&", "a&b", "&#99999999;"] {
-            assert_eq!(message_text(&format!("<speak>{written}</speak>"), text), written);
+            same(&format!("<speak>{written}</speak>"), written);
         }
-        // A typed character or a key comes as it is
-        assert_eq!(message_text("<", MessageType::Char), "<");
-        assert_eq!(message_text("&", MessageType::Char), "&");
-        assert_eq!(message_text(">", MessageType::Key), ">");
-        assert_eq!(message_text("<speak>a</speak>", MessageType::Char), "a");
+        // A line break is the user's, and a mark before every word (Orca)
+        // changes nothing; the rest of a paused message has no beginning
+        same("<speak>Prvi red\nDrugi red</speak>", "Prvi red\nDrugi red");
+        same(
+            "<speak> S <mark name=\"0\"/>Petrom <mark name=\"1\"/>u <mark name=\"2\"/>12:30, da.</speak>",
+            " S Petrom u 12:30, da.",
+        );
+        same("<mark name=\"3\"/>imam 2 <mark name=\"4\"/>knjige.</speak>", "imam 2 knjige.");
+    }
+
+    #[test]
+    fn a_clients_ssml_is_followed() {
+        let mut engine = zvonko();
+        let plain = render(&mut engine, "<speak>Dobar dan.</speak>", MessageType::Text);
+        let fast = render(&mut engine, "<speak><prosody rate='x-fast'>Dobar dan.</prosody></speak>", MessageType::Text);
+        assert!(fast.len() < plain.len());
+        let paused = render(&mut engine, "<speak>Dobar dan.<break time='500ms'/></speak>", MessageType::Text);
+        assert_eq!(paused.len(), plain.len() + 11_025);
+    }
+
+    #[test]
+    fn characters_and_keys_come_as_they_are() {
+        for (typed, message_type) in [("<", MessageType::Char), ("&", MessageType::Char), (">", MessageType::Key)] {
+            assert_eq!(message_text(typed, message_type, true), (typed.into(), Markup::Plain));
+        }
+        assert_eq!(message_text("<speak>a</speak>", MessageType::Char, true), ("a".into(), Markup::Plain));
+        // Spelling mode
+        assert_eq!(message_text("<speak>a &amp; b</speak>", MessageType::Text, true), ("a & b".into(), Markup::Plain));
     }
 
     #[test]
@@ -773,9 +748,9 @@ mod tests {
             ("john", "stojan"),
             ("CHRIS", "mirsad"),
         ] {
-            assert_eq!(find_voice(name).map(|voice| voice.id), Some(id), "{name}");
+            assert_eq!(voice::by_name(name).map(|voice| voice.id), Some(id), "{name}");
         }
-        assert!(find_voice("nobody").is_none() && find_voice("").is_none());
+        assert!(voice::by_name("nobody").is_none() && voice::by_name("").is_none());
         assert_eq!(
             (symbolic_voice("MALE1"), symbolic_voice("child_female"), symbolic_voice("x")),
             (Some("zvonko"), Some("detence"), None)

@@ -12,7 +12,7 @@ use crate::formant::phones::{Accent as PitchAccent, Ph, PhClass, Phone};
 use crate::prosody::{ClauseKind, Utterance};
 use crate::text::Punctuation;
 use crate::text::frontend::UserLexicon;
-use crate::text::marks::{FOCUS_MARK, ITEM_BREAK_MARK, LETTER_CODE_MARK, MINOR_BREAK_MARK, TUNE_MARK};
+use crate::text::marks::{FOCUS_MARK, ITEM_BREAK_MARK, LETTER_CODE_MARK, MINOR_BREAK_MARK, STYLE_MARK, TUNE_MARK};
 
 /// The tunes English tells apart beyond the kinds of a clause
 /// (`Utterance::tune`).
@@ -89,6 +89,16 @@ struct Item {
     /// A short pause stands before it; `true` for the longer one between two
     /// items.
     pause: Option<bool>,
+    /// The word for a sign (@, a slash).
+    sign: bool,
+    /// A letter of a designation (`LETTER_CODE_MARK`: U.S., A17).
+    code: bool,
+    /// Written together with the item before it.
+    attached: bool,
+    /// The user's pause between words stands before it.
+    word_pause: bool,
+    /// How many changes of style (`STYLE_MARK`) stand before it.
+    style: u16,
     /// Marked as the word the sentence is about.
     focus: bool,
     function: Option<&'static Function>,
@@ -110,6 +120,11 @@ impl Item {
             capital: false,
             lone: false,
             pause: None,
+            sign: false,
+            code: false,
+            attached: false,
+            word_pause: false,
+            style: 0,
             focus: false,
             function: None,
             strong: false,
@@ -161,6 +176,8 @@ fn tokenize(text: &[char], accent: Accent) -> (Vec<Item>, Option<char>) {
     let mut pause: Option<bool> = None;
     let mut focus = false;
     let mut marked_tune = None;
+    let mut style = 0u16;
+    let mut finished = 0;
     let mut i = 0;
     let push = |items: &mut Vec<Item>, mut item: Item, pause: &mut Option<bool>, focus: &mut bool| {
         item.pause = pause.take();
@@ -168,8 +185,14 @@ fn tokenize(text: &[char], accent: Accent) -> (Vec<Item>, Option<char>) {
         items.push(item);
     };
     while i < text.len() {
+        finish_token(&mut items, &mut finished, style);
         let c = text[i];
         match c {
+            STYLE_MARK => {
+                style = style.saturating_add(1);
+                i += 1;
+                continue;
+            }
             MINOR_BREAK_MARK => {
                 pause = Some(pause.unwrap_or(false));
                 i += 1;
@@ -192,7 +215,8 @@ fn tokenize(text: &[char], accent: Accent) -> (Vec<Item>, Option<char>) {
             }
             LETTER_CODE_MARK => {
                 if let Some(letter) = text.get(i + 1).copied().and_then(words::base_letter) {
-                    push(&mut items, Item::new(letter.to_string(), ItemKind::Letter), &mut pause, &mut focus);
+                    let item = Item { code: true, ..Item::new(letter.to_string(), ItemKind::Letter) };
+                    push(&mut items, item, &mut pause, &mut focus);
                     i += 2;
                 } else {
                     i += 1;
@@ -208,7 +232,10 @@ fn tokenize(text: &[char], accent: Accent) -> (Vec<Item>, Option<char>) {
         let begin = i;
         while i < text.len()
             && !text[i].is_whitespace()
-            && !matches!(text[i], MINOR_BREAK_MARK | ITEM_BREAK_MARK | FOCUS_MARK | LETTER_CODE_MARK | TUNE_MARK)
+            && !matches!(
+                text[i],
+                MINOR_BREAK_MARK | ITEM_BREAK_MARK | FOCUS_MARK | LETTER_CODE_MARK | TUNE_MARK | STYLE_MARK
+            )
         {
             i += 1;
         }
@@ -332,6 +359,7 @@ fn tokenize(text: &[char], accent: Accent) -> (Vec<Item>, Option<char>) {
                         for word in named.into_iter().flat_map(|name| name.split(' ')) {
                             let mut item = Item::new(word.to_string(), ItemKind::Word);
                             item.forced_strong = true;
+                            item.sign = true;
                             push(&mut items, item, &mut pause, &mut focus);
                         }
                     }
@@ -339,9 +367,30 @@ fn tokenize(text: &[char], accent: Accent) -> (Vec<Item>, Option<char>) {
             }
         }
     }
+    finish_token(&mut items, &mut finished, style);
     merge_compounds(&mut items);
     letter_runs(&mut items);
     (items, marked_tune)
+}
+
+/// What the items made of one token share: their style, and that they are
+/// written together, but for the words of a sign between them.
+fn finish_token(items: &mut [Item], finished: &mut usize, style: u16) {
+    let first = std::mem::replace(finished, items.len());
+    for k in first..items.len() {
+        items[k].style = style;
+        items[k].attached = k > first && !items[k].sign && !items[k - 1].sign;
+    }
+}
+
+/// Puts the user's pause between the words: not inside what is written
+/// together, nor between the letters of a designation and its number.
+fn pause_between_words(items: &mut [Item]) {
+    for i in 1..items.len() {
+        let (before, item) = (&items[i - 1], &items[i]);
+        let designation = before.code && (item.code || numerals::is_number_word(&item.text));
+        items[i].word_pause = !item.attached && !designation && item.kind != ItemKind::Plural;
+    }
 }
 
 /// Merge two-word forms created when a screen reader (e.g. VoiceOver) strips a
@@ -885,7 +934,10 @@ fn read_items(items: &mut [Item], accent: Accent, user: Option<&UserLexicon>) {
 fn connect(items: &mut [Item], accent: Accent) {
     let count = items.len();
     for i in 0..count {
-        let next_joined = i + 1 < count && items[i + 1].pause.is_none() && items[i + 1].kind != ItemKind::Plural;
+        let next_joined = i + 1 < count
+            && items[i + 1].pause.is_none()
+            && !items[i + 1].word_pause
+            && items[i + 1].kind != ItemKind::Plural;
         let next_first = if next_joined { items[i + 1].sounds.sounds.first().copied() } else { None };
         let next_stressed = next_joined && first_syllable_is_stressed(&items[i + 1]);
 
@@ -1239,6 +1291,8 @@ fn build(items: &[Item], accent: Accent) -> Utterance {
                 word_start: k == 0,
                 break_before: k == 0 && item.pause.is_some() && !phones.is_empty(),
                 item_break: k == 0 && item.pause == Some(true) && !phones.is_empty(),
+                word_pause: k == 0 && item.word_pause && !phones.is_empty(),
+                style: item.style,
                 accent: if is_nucleus && level >= prominence::ACCENTED {
                     PitchAccent::Neutral
                 } else {
@@ -1263,9 +1317,18 @@ fn build(items: &[Item], accent: Accent) -> Utterance {
 }
 
 /// One clause of text.
-pub(super) fn process(text: &[char], punct: Punctuation, accent: Accent, user: Option<&UserLexicon>) -> Utterance {
+pub(super) fn process(
+    text: &[char],
+    punct: Punctuation,
+    accent: Accent,
+    word_pauses: bool,
+    user: Option<&UserLexicon>,
+) -> Utterance {
     let (mut items, marked) = tokenize(text, accent);
     read_items(&mut items, accent, user);
+    if word_pauses {
+        pause_between_words(&mut items);
+    }
     connect(&mut items, accent);
     shift_teen(&mut items);
     // A clause before a name called after it has the tune of its sentence
@@ -1277,6 +1340,7 @@ pub(super) fn process(text: &[char], punct: Punctuation, accent: Accent, user: O
     let (kind, tune) = clause_kind(&items, punct);
     let mut utterance = build(&items, accent);
     utterance.kind = kind;
+    utterance.word_pauses = word_pauses;
     utterance.tune = match marked.map(tune::of_letter) {
         Some(marked) if marked != tune::PLAIN => marked,
         _ => tune,

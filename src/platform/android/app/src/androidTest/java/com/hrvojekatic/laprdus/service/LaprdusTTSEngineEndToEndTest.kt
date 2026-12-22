@@ -316,6 +316,19 @@ class LaprdusTTSEngineEndToEndTest {
         }
     }
 
+    /**
+     * An app that hands the service an SSML document gets the document spoken,
+     * not its tags, and a document without words is done, not an error.
+     */
+    @Test
+    fun anSsmlDocumentIsSpokenNotRead() {
+        val engine = connectEngine()
+        assertTrue(engine.setLanguage(CROATIAN) >= 0)
+        val plain = render(engine, "Dobar dan.")
+        assertTrue(plain.contentEquals(render(engine, "<speak version=\"1.1\">Dobar dan.</speak>")))
+        render(engine, "<speak><mark name=\"kraj\"/></speak>")
+    }
+
     // ==========================================================================
     // Helpers
     // ==========================================================================

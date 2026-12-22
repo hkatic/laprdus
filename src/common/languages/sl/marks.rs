@@ -4,6 +4,7 @@
 //! front end, never spoken.
 
 use crate::text::frontend::letters::{is_base_letter, is_one_of};
+use crate::text::marks::STYLE_MARK;
 
 /// The mark the engine puts at the end of a clause whose comma is followed
 /// by a clause [`opens_complement_clause`] says yes to: a verb of saying or
@@ -35,9 +36,15 @@ pub const VOCATIVE_MARK: char = '\u{E003}';
 /// Izgovori prosim pravilno!, which the front end sees itself).
 pub const REQUEST_MARK: char = '\u{E004}';
 
+/// Whether a character is one of the engine's marks: these, and a change of
+/// style, which may stand next to the word.
+fn is_mark(c: char) -> bool {
+    ('\u{E000}'..='\u{E00F}').contains(&c) || c == STYLE_MARK
+}
+
 /// Whether a clause is the word prosim and nothing else.
 fn is_please(text: &[char]) -> bool {
-    let letters: Vec<char> = text.iter().copied().filter(|c| !('\u{E000}'..='\u{E00F}').contains(c)).collect();
+    let letters: Vec<char> = text.iter().copied().filter(|&c| !is_mark(c)).collect();
     let mut words = letters.split(|&c| c == ' ' || c == '\t').filter(|word| !word.is_empty());
     let (Some(word), None) = (words.next(), words.next()) else { return false };
     word.len() == 6 && word.iter().zip("prosim".chars()).all(|(&c, p)| c.to_ascii_lowercase() == p)
@@ -64,7 +71,7 @@ pub fn opens_complement_clause(text: &[char]) -> bool {
 pub fn is_address(text: &[char]) -> bool {
     // One word of letters, capitalized and not all in capitals, with the
     // engine's marks of the clause after it
-    let letters: Vec<char> = text.iter().copied().filter(|c| !('\u{E000}'..='\u{E00F}').contains(c)).collect();
+    let letters: Vec<char> = text.iter().copied().filter(|&c| !is_mark(c)).collect();
     let mut words = letters.split(|&c| c == ' ' || c == '\t').filter(|word| !word.is_empty());
     let (Some([first, rest @ ..]), None) = (words.next(), words.next()) else { return false };
     (first.is_ascii_uppercase() || matches!(first, 'Č' | 'Ć' | 'Š' | 'Ž' | 'Đ'))

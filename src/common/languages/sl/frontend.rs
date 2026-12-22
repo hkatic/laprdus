@@ -92,8 +92,14 @@ pub fn letter_sound(letter: &[char]) -> Utterance {
 
 /// One clause of Slovenian text to phones. `user` has the user's accent
 /// entries for Slovenian, which win over the built-in lexicon.
-pub fn process(marked_text: &[char], punct: Punctuation, letter_sounds: bool, user: Option<&Lexicon>) -> Utterance {
-    let mut utt = Utterance { accent_weak_words: true, short_long_a: true, ..Utterance::default() };
+pub fn process(
+    marked_text: &[char],
+    punct: Punctuation,
+    letter_sounds: bool,
+    word_pauses: bool,
+    user: Option<&Lexicon>,
+) -> Utterance {
+    let mut utt = Utterance { accent_weak_words: true, short_long_a: true, word_pauses, ..Utterance::default() };
     // The engine's marks: a clause opening with da, naj, kako ... follows; the
     // sentence ends in a question mark or an exclamation mark; the clause is
     // an address (Pero, kje si?)
@@ -148,10 +154,11 @@ pub fn process(marked_text: &[char], punct: Punctuation, letter_sounds: bool, us
             all_caps: word.all_caps,
             break_before: word.break_before, // 12:21, dvanajst | ena in dvajset
             item_break: word.item_break,
+            attached: word.attached,
             ..Word::new(&ones)
         });
-        words.push(Word { joined: true, clitic: true, prominence: 0, ..Word::new(&['i', 'n']) });
-        words.push(Word { joined: true, before_hyphen: word.before_hyphen, ..Word::new(&tens) });
+        words.push(Word { joined: true, attached: true, clitic: true, prominence: 0, ..Word::new(&['i', 'n']) });
+        words.push(Word { joined: true, attached: true, before_hyphen: word.before_hyphen, ..Word::new(&tens) });
     }
 
     // ---- Per-word analysis: phones and stress ----
