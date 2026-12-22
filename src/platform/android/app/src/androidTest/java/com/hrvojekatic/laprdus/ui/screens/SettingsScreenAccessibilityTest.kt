@@ -423,6 +423,22 @@ class SettingsScreenAccessibilityTest {
         assertEquals(listOf("speed 1.0"), actions.calls)
     }
 
+    @Test
+    fun pauseBetweenWords_movesByFiveMilliseconds() {
+        show(uiState = state.copy(wordPause = 15))
+        // 15 ms is the third position; TalkBack hears the milliseconds
+        val slider = rule.onNode(
+            hasContentDescription(s(R.string.setting_word_pause), substring = true) and
+                hasState(s(R.string.format_milliseconds, 15))
+        ).performScrollTo()
+        val range = slider.fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo]
+        assertEquals(3f, range.current, 1e-3f)
+        assertEquals(SettingFormat.WORD_PAUSE_POSITIONS, range.range)
+        assertEquals(75, range.steps)
+        slider.performSemanticsAction(SemanticsActions.SetProgress) { it(4f) }
+        assertEquals(listOf("wordPause 20"), actions.calls)
+    }
+
     // ==========================================================================
     // More voice settings
     // ==========================================================================

@@ -835,7 +835,8 @@ every call the engine has the user's own settings, voice and language again.
 `laprdus_set_word_pause()`, `pauses.words`, key `word_pause` on Android and
 Apple, `pauseBetweenWords` in NVDA, CLI `--word-pauses MS`): 0-2000 ms of
 silence between every two written words, 0 by default, the same length at
-every rate. None after a preposition without a vowel (s, k), inside an
+every rate. The sliders move by 5 ms (Android and Apple by 50 ms from 200 ms
+on). None after a preposition without a vowel (s, k), inside an
 abbreviation, for the singing presets, or inside the name of a spelled
 character. The clause stays one utterance, so its melody goes on over the
 pauses. `finish_utterance()` marks where a pause may stand. Tests:

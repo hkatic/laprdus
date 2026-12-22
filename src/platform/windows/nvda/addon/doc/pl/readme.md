@@ -491,9 +491,9 @@ Laprdus automatycznie wstawia pauzy po znakach interpunkcyjnych, aby mowa brzmia
 - **Nowy wiersz** - pauza przy podziale wiersza (domyślnie: 100 ms)
 - **Między słowami** - pauza między każdymi dwoma słowami (domyślnie: 0 ms, bez pauzy)
 
-Wartości podawane są w milisekundach (ms). Zakres wynosi od 0 do 2000 ms. W NVDA pauza po zdaniu (kropce, wykrzykniku, pytajniku), pauza po przecinku, pauza po wierszu i pauza między słowami to suwaki w ustawieniach głosu NVDA, z krokiem 10 ms (zobacz [3.3](#33-ustawienia-nvda)).
+Wartości podawane są w milisekundach (ms). Zakres wynosi od 0 do 2000 ms. W NVDA pauza po zdaniu (kropce, wykrzykniku, pytajniku), pauza po przecinku, pauza po wierszu i pauza między słowami to suwaki w ustawieniach głosu NVDA, z krokiem 10 ms, a pauza między słowami z krokiem 5 ms (zobacz [3.3](#33-ustawienia-nvda)).
 
-**Pauza między słowami** służy powolnemu i wyraźnemu czytaniu, na przykład gdy zapisujesz coś ze słuchu. Przy każdej szybkości mowy trwa tyle samo. Nie ma jej po przyimku bez samogłoski (w, z; po chorwacku s, k, po słoweńsku także v, z, h), który wymawia się razem z następnym słowem, ani wewnątrz skrótu, takiego jak USB. Liczba czytana jako kilka słów też ma ją między nimi. Głosy śpiewające jej nie używają.
+**Pauza między słowami** służy powolnemu i wyraźnemu czytaniu, na przykład gdy zapisujesz coś ze słuchu. Przy każdej szybkości mowy trwa tyle samo. Nie ma jej po przyimku bez samogłoski (w, z; po chorwacku s, k, po słoweńsku także v, z, h), który wymawia się razem z następnym słowem, ani wewnątrz skrótu, takiego jak USB. Liczba czytana jako kilka słów też ma ją między nimi. Głosy śpiewające jej nie używają. W aplikacjach na Androida i urządzenia Apple suwak przesuwa się do 200 ms o 5 ms, a dalej o 50 ms; w NVDA i Konfiguratorze o 5 ms, a klawiszami Page Up i Page Down o 50 ms.
 
 **Uwaga:** Ustawienia użytkownika (Windows/Android) mają jedną wartość, 100 ms, dla wszystkich znaków kończących zdanie (kropki, wykrzyknika, pytajnika), natomiast program wiersza poleceń pozwala ustawić każdy znak osobno.
 
@@ -572,7 +572,7 @@ Konfigurator pozwala zmienić:
 - Znaczniki głosowe z grawisem (zobacz [4.10](#410-znaczniki-głosowe))
 - Słowniki użytkownika
 
-Wszystkie suwaki Konfiguratora oprócz pauz pokazują procent, a czytnik ekranu wypowiada ten sam procent (zobacz [4.1](#41-szybkość-mowy)); pauzy pokazują milisekundy. Strzałki przesuwają suwak o 1% (pauzy o 10 ms), a klawisze Page Up i Page Down o 10% (pauzy o 200 ms).
+Wszystkie suwaki Konfiguratora oprócz pauz pokazują procent, a czytnik ekranu wypowiada ten sam procent (zobacz [4.1](#41-szybkość-mowy)); pauzy pokazują milisekundy. Strzałki przesuwają suwak o 1% (pauzy o 10 ms, tę między słowami o 5 ms), a klawisze Page Up i Page Down o 10% (pauzy o 200 ms, tę między słowami o 50 ms).
 
 Ustawienia są zapisywane w folderze użytkownika `%APPDATA%\Laprdus`. Programy korzystające z SAPI5 używają ich wszystkich. Dodatek do NVDA używa szybkości, wysokości i głośności wraz z przełącznikami, które je wymuszają, czytania emoji i słowników użytkownika; jakość głosu, tony niskie, średnie i wysokie, wzmocnienie głośności, sposób czytania liczb, pauzy, szybkość literowania, literowanie dźwiękami i znaczniki głosowe są własnymi ustawieniami głosu NVDA (zobacz [3.3](#33-ustawienia-nvda)).
 

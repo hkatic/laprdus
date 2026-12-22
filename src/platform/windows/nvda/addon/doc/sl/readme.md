@@ -491,9 +491,9 @@ Laprdus za ločili samodejno vstavi premore, da je govor bolj naraven. Nastavite
 - **Nova vrstica** – Premor ob prelomu vrstice (privzeto: 100 ms)
 - **Med besedami** – Premor med vsakima dvema besedama (privzeto: 0 ms, ga ni)
 
-Vrednosti so izražene v milisekundah (ms). Razpon je od 0 do 2000 ms. V NVDA so premor za povedmi (pika, klicaj, vprašaj), premor za vejicami, premor ob novi vrstici in premor med besedami drsniki v NVDA-jevih nastavitvah glasu, v korakih po 10 ms (glejte [3.3](#33-nastavitve-v-nvda)).
+Vrednosti so izražene v milisekundah (ms). Razpon je od 0 do 2000 ms. V NVDA so premor za povedmi (pika, klicaj, vprašaj), premor za vejicami, premor ob novi vrstici in premor med besedami drsniki v NVDA-jevih nastavitvah glasu, v korakih po 10 ms, premor med besedami pa po 5 ms (glejte [3.3](#33-nastavitve-v-nvda)).
 
-**Premor med besedami** je namenjen počasnemu in razločnemu branju, na primer kadar po nareku nekaj zapisujete. Pri vsaki hitrosti govora je enako dolg. Ni ga za predlogom brez samoglasnika (s, k, v slovenščini tudi v, z, h), ki se izgovori skupaj z naslednjo besedo, in ne znotraj kratice, kot je USB. Število, ki se prebere z več besedami, ga ima tudi med njimi. Pojoči glasovi ga ne uporabljajo.
+**Premor med besedami** je namenjen počasnemu in razločnemu branju, na primer kadar po nareku nekaj zapisujete. Pri vsaki hitrosti govora je enako dolg. Ni ga za predlogom brez samoglasnika (s, k, v slovenščini tudi v, z, h), ki se izgovori skupaj z naslednjo besedo, in ne znotraj kratice, kot je USB. Število, ki se prebere z več besedami, ga ima tudi med njimi. Pojoči glasovi ga ne uporabljajo. V aplikacijah za Android in naprave Apple se drsnik do 200 ms premika po 5 ms, naprej pa po 50 ms; v NVDA in Konfiguratorju po 5 ms, s tipkama Page Up in Page Down pa po 50 ms.
 
 **Opomba:** Uporabniški konfigurator (Windows/Android) uporablja enotno nastavitev 100 ms za vse znake na koncu povedi (pika, klicaj, vprašaj), program za ukazno vrstico pa omogoča ločeno nastavitev vsakega znaka.
 
@@ -572,7 +572,7 @@ Konfigurator omogoča nastavljanje:
 - Glasovnih oznak s krativcem (glejte [4.10](#410-glasovne-oznake))
 - Prilagajanja uporabniških slovarjev
 
-Vsi drsniki Konfiguratorja razen premorov prikazujejo odstotek, bralnik zaslona pa izgovori isti odstotek (glejte [4.1](#41-hitrost-govora)); premori prikazujejo milisekunde. Puščice premaknejo drsnik za 1 % (premor za 10 ms), tipki Page Up in Page Down pa za 10 % (premor za 200 ms).
+Vsi drsniki Konfiguratorja razen premorov prikazujejo odstotek, bralnik zaslona pa izgovori isti odstotek (glejte [4.1](#41-hitrost-govora)); premori prikazujejo milisekunde. Puščice premaknejo drsnik za 1 % (premor za 10 ms, tistega med besedami za 5 ms), tipki Page Up in Page Down pa za 10 % (premor za 200 ms, tistega med besedami za 50 ms).
 
 Nastavitve se shranijo v uporabniško mapo `%APPDATA%\Laprdus`. Programi, ki uporabljajo SAPI5, uporabljajo vse. Dodatek za NVDA iz njih vzame hitrost, višino in glasnost s stikali za njihovo vsiljevanje, branje emodžijev in uporabniške slovarje; kakovost glasu, nizki, srednji in visoki toni, povečanje glasnosti, branje števil, premori, hitrost črkovanja, črkovanje z glasovi in glasovne oznake pa so NVDA-jeve lastne nastavitve glasu (glejte [3.3](#33-nastavitve-v-nvda)).
 

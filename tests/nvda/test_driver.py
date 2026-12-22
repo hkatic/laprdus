@@ -495,6 +495,21 @@ def test_pause_between_words():
     check("the words stand apart: four pauses", len(_silences(apart, 240)) == 4 and not _silences(plain, 240))
     out = run(synth, ["Vidio sam", IndexCommand(1), "ga u gradu."])
     check("... over a command between two words too", len(_silences(b"".join(out), 240)) == 4)
+    # Finer than the other pauses: a few milliseconds between words are heard
+    step = next(s for s in synth.supportedSettings if getattr(s, "id", None) == "pauseBetweenWords")
+    check("the slider moves by 5 ms, with Page Up and Page Down by 50",
+          (step.minStep, step.normalStep, step.largeStep) == (5, 5, 50))
+    for value, taken in ((5, 5), (15, 15), (7, 5), (8, 10)):
+        synth._set_pauseBetweenWords(value)
+        check("%d ms is %d" % (value, taken), e.get_word_pause() == synth._get_pauseBetweenWords() == taken)
+    lengths = []
+    for value in (0, 5, 10, 15, 20):
+        synth._set_pauseBetweenWords(value)
+        lengths.append(len(b"".join(run(synth, ["Vidio sam ga u gradu."]))))
+    check("every step is heard", lengths == sorted(set(lengths)))
+    synth._set_pauseAfterComma(105)
+    check("the other pauses keep their steps of 10 ms", synth._get_pauseAfterComma() in (100, 110))
+    synth._set_pauseAfterComma(100)
     synth._set_pauseBetweenWords(9999)
     check("a longer pause than the longest is the longest", e.get_word_pause() == 2000)
     synth._set_pauseBetweenWords(0)
