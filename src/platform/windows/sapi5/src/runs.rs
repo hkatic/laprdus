@@ -276,8 +276,9 @@ mod tests {
         assert_eq!(styles(&runs).iter().map(|style| style.digits).collect::<Vec<_>>(), [false, true, false]);
 
         for (text, format, wanted) in [
-            (" 2026-12-21 ", w!("date_ymd"), "21.12.2026."),
-            ("12/21/2026", w!("date:MDY"), "21.12.2026."),
+            (" 2026-12-21 ", w!("date_ymd"), "21.12.2026"),
+            ("12/21/2026", w!("date:MDY"), "21.12.2026"),
+            ("21.12.2026.", w!("date_dmy"), "21.12.2026."),
             ("21. prosinca", w!("date_dm"), "21. prosinca"),
             ("12:30", w!("time"), "12:30"),
             ("125", w!("Date"), "125"),
