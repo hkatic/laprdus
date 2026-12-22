@@ -2350,6 +2350,147 @@ English *-er* where it had a schwa). Test:
 `technical_words_of_the_bundled_dictionary_in_every_language` in
 `tests/formant.rs`.
 
+**The accent queue, 22 December 2026.**
+
+The second list of the queues (`ACCENT_QUEUE.md` of `hr`, `sr` and `bs`;
+`ISSUES.md` I-79): 35 Croatian lines, which the maintainer wants to
+hold in Serbian and Bosnian too ("Same as Croatian accents."), five of them with
+sentences that tell two readings of one spelling apart. The syllable is the
+maintainer's mark, the tone and the other forms those of
+[Školski rječnik](https://rjecnik.hr) and of Wiktionary's Serbo-Croatian
+entries, looked up the same day; Croatian leaves out the unstressed length
+and Serbian and Bosnian have it, as before. A word the queue names in one
+form alone changes in that form only (the maintainer's decision of 22
+December), except *nedostajalo*, which takes its whole verb.
+
+| Line | Reading | Notes |
+|------|---------|-------|
+| opravDaanje | *opravdánje* and its cases | was on the second syllable |
+| ravnoPraavnost | *ravnoprávnost*, *-i*, *-ošću* | |
+| usKraate | *uskrátiti*, *uskrátim* … *uskráte*, *uskráti*, *uskrátio*; *ùskraćen* | the verb, by the maintainer's answer; the present on the long *a* as marked, where Školski has *ùskrātīm*; the noun *ȕskrata* stays |
+| Uništiti | *ùništiti*, *ùništim*, *ùništio*, *ùništen* | the whole verb |
+| Posjetiti | *pòsjetiti*, *pòsjetim*, *pòsjetio*, *pòsjećen*; *pòsetiti* | *posjeti*, *posjete*, *poseti*, *posete* stay on their first syllable, short: they are also the noun's (*pȍsjet*, Serbian *pȍsēta*), the commoner words in hr500k and SETimes.SR |
+| Taama, Daama | *táma*, *dáma* in every case | *tamo* is another word |
+| domJeenak | *domjénak*, *domjénka* … *domjénaka* | against Školski and HJP (*dòmjenak*), as marked |
+| ambiJent | *ambijènt*, *ambijènta* … *ambijènata* | against the dictionaries (*ambìjent*), as marked; the tone of a non-initial syllable is rising by the rule; *ambijenata* without the jat, as *pacijenata* (`is_ije_diphthong()`) |
+| hidroUlika | *hidraùlika* and its cases, and the spelling *hidroulika* | *hidraulički* stays |
+| veliKodušnost | *velikòdušnost*, *-i*, *-ošću* | the adjective *velikodùšan* was not in the queue |
+| gostoPriimstvo | *gostoprímstvo* and its cases | |
+| gostoLjubiv | *gostoljùbiv* in its positive forms | *gostoljubiviji*, *gostoljubivost* keep their readings |
+| Paažnja | *pážnja* in every case | against Školski (*pàžnja*), as marked |
+| neDostajalo | *nedòstajati*, *nedòstajem*, *nedòstaje*, *nedòstajao*, *nedòstajući* | the whole verb, by the maintainer's answer; *nedostatak* stays |
+| Proveli | *pròveli* | alone; *provèla*, *provèlo*, *provèle* stay |
+| Provodi, proVodi | below | |
+| Sproovod | *spróvod* and its cases | against Školski (*spròvod*), as marked; *sprovodi*, *sprovode* are also the verb and stay |
+| Snjeežilo | *snjéžilo*, ekavian *snéžilo* | alone; *sniježilo* was long already, *snježi*, *snježan* stay |
+| Snježana | on its first syllable, short | was read so |
+| Nazdravljanje, Nazdraviti, Nazdravljam | *nàzdravljanje* and its cases; *nàzdraviti* in every form; *nàzdravljam* alone | *nazdravljaš* and the other persons stay |
+| festiVaalu, fesTival | *festìval*, *festivála*, *festiválu* | Croatian was right; Serbian and Bosnian had *festivala*, *festivali* on the *ti* |
+| svjeŽina | *svježìna*, *svežìna* and their cases | as marked; no dictionary of those looked up has the word |
+| blješTavilo | *blještàvilo*, *bleštàvilo* and their cases | |
+| Kraaj, Kraj, Kraju | the noun *krȃj*, the preposition *krȁj*; *krȁja*, *krȁju*, *krȁjem* as they were | below; Serbian and Bosnian had the noun short |
+| Naas, Nas | *nȃs* after a preposition, the clitic *nas* | below |
+| Naama, Nama | the store *Nȃma*, the pronoun *nȁma* | below |
+| Mačku, Maačku | *mȁčku* of *mačka*, the dative *máčku* of *mačak* | below |
+| Saad, Sad | *Nȏvī Sȃd*, *Sádu*, *Sáda*; *sȁd*, *sȁda* | were read so |
+
+The five readings by the clause are `readings_of_the_queue_of_2026_12_22()`
+in `clause.rs` of each language, called after `homographs()`. None of them
+moves a word with an accent written in the text, a user's entry or a letter
+name.
+
+- *kraj* stays the noun, the commoner word (68 of the 78 tokens of
+  hr500k), and is the preposition *krȁj*, short (Wiktionary):
+  - before a pronoun in the genitive (*Mogu li sjesti kraj tebe*); before
+    *nas* and *vas*, which are also the clitics of the accusative, only with
+    another sign (*No kraj nas je pogodio*, the end hit us);
+  - after a verb of sitting, standing, lying, sleeping or living, with the
+    clitics between (*Stao je kraj vrata*), or with one after it (*Kraj puta
+    je stajao čovjek*);
+  - after a verb of staying, passing or being found, which the noun can be
+    the subject of (*Prošao je kraj godine*, *Gdje se nalazi kraj
+    kabela?*), only before a pronoun or a name (*Neka ostane kraj nas*,
+    *Nalazi se kraj Splita*) or in the first and second person (*Prolazili
+    smo kraj crkve*);
+  - after *bio sam* and the like (*Bio sam kraj njegove bolesničke
+    postelje*), but not where *je* or *su* is the auxiliary and *sam* the
+    adjective (*Bio je sam kraj sezone*);
+  - written small between two names (*u Voloderu kraj Kutine*).
+
+  It stays the noun after a preposition or a determiner (*Sjedni na kraj
+  klupe*, *Svaki kraj*), and as a predicate after *to*, *ovo*, *ono* with
+  the copula (*To je kraj njega kao političara*). On the tags of hr500k it
+  reads all 67 nouns as the noun (one more token tagged a noun is the
+  preposition of *dok ležiš kraj mene*, and is read so), and 5 of the 10
+  prepositions as the preposition; one of the other five is a noun the
+  tagger missed (*kraj ropstva*).
+- *nas* is short as the clitic (*On će nas uništiti*), and the stressed *nȃs*
+  after a preposition (*bez nas*, *kod nas*, *za sve nas*, and *kraj nas*
+  where *kraj* is the preposition). Croatian had the short *nas* everywhere
+  (a listener's request) and keeps it everywhere else. Serbian and Bosnian
+  had the long *nȃs* everywhere. They keep it at the head of a clause, where
+  no clitic stands (*Nas zanima vaše mišljenje*), and in *i nas* at its end
+  (*Pozvali su i nas*). *vas* stays as it was (the maintainer's decision).
+- The store *Nama*: no dictionary has the name, and the falling tone is the
+  pronoun's, only longer. These are read as the store:
+  - *Nami*, *Namu*, *Namom* with a capital, anywhere: none of them is a form
+    of the pronoun;
+  - *Nama* with a capital from the third word of the clause on, unless a
+    preposition or a word with a capital stands before it (*O Nama*,
+    *Kontakt O Nama* are the pronoun, in title case);
+  - *Nama* at the head of the clause before *ima* (*Nama ima sve što ti
+    treba*). Any other *Nama* at the head is the pronoun (*Nama je drago*),
+    the maintainer's decision.
+
+  Not in capitals, nor after an opening quote.
+- *mačku* is the accusative *mȁčku* of *mačka*. It is the dative or locative
+  *máčku* of *mačak* (Školski *máčak*, *máčka*):
+  - after a determiner of the masculine (*mom*, *svome*, *našem*, *kojem*:
+    *Mom mačku smo dali ime*);
+  - after one that is also the feminine instrumental (*tom*, *ovom*,
+    *svakom*, *njegovom*), right before it or with two adjectives between
+    (*jednom lijepom crnom mačku*), because *Tom četkom mačku češljaj* has
+    the instrumental of a noun. *jednom*, *nijednom*, *nekom* right before it
+    are "once", "never", "to someone";
+  - after *prema*, *k*, *ka*, *pri*, *unatoč*, and after *o*, *na*, *po*,
+    *u* with an adjective between (*o crnom mačku*), because these take the
+    accusative too (*Spotaknuo sam se o mačku*);
+  - in *objesiti mačku o rep*.
+
+  *kome*, *tome* and the like are pronouns (*Prema tome mačku ostavljamo*).
+- *provodi*, *provodio* (Školski *provòditi*, *pròvodīm*) are *provòdi* for
+  carrying out, leading through and spending time (*Ovaj plan se upravo
+  provodi*, *Ona provodi vrijeme s djecom*). They are *pròvodi*, *pròvodio*
+  for having a good time:
+  - the reflexive with an adverb of manner, before or after the verb
+    (*Dobro se provodi*, *Provodi se odlično*);
+  - with nothing else in its part of the clause but pronouns, clitics,
+    adverbs, a person and phrases with a preposition (*Mama se dobro
+    provodi*, *Na moru se lijepo provodi*, *Dobro sam se provodio u
+    Beogradu*).
+
+  *Projekt se dobro provodi* and *Dobro se provodi kontrola kvalitete* stay
+  *provòdi*. The other persons (*provode*, *provodim*) keep their readings.
+
+An independent review wrote some 300 sentences against the five readings.
+Many of the signs above come from it. Its sentences are in the test.
+
+Known, and left:
+- *kraj*: a preposition with no sign stays the noun (*Kuća kraj rijeke*,
+  *Čekao sam kraj vrata*, *kovnica kraj Solina*: *čekati kraj* is also
+  waiting for the end), as does *Bio je kraj nas cijelu noć*.
+- *Nama*: *Nama ima mjesta* has the store before *ima*.
+- *provodi*: a name the table of names does not know, at the head of the
+  clause, reads like a noun (*Ivana se lijepo provodi* has *provòdi*), and
+  *Zakon je dobar, ali se loše provodi* has the good time.
+- *klijenata* has the jat, as *ambijenata* had; *uskraćen* is on its first
+  syllable, as Školski has it, beside the maintainer's *uskráte*; *NAMA* in
+  capitals is the pronoun.
+
+Tests: `the_accent_queue_of_2026_12_22` and
+`readings_by_context_of_the_accent_queue_of_2026_12_22` in
+`src/common/languages/tests.rs`.
+
 **The accent queue, 21 December 2026.**
 
 The first list worked through a queue (`ACCENT_QUEUE.md` of `hr`, `sr` and

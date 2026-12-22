@@ -13,6 +13,29 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-79 Croatian, Serbian, Bosnian: the accent queue of 22 December
+
+- **Where:** every platform (the engine), Croatian, Serbian and Bosnian
+- **Reported:** the maintainer, 2026-12-22, in the accent queues: 35 Croatian lines with the stressed syllable marked, five of them with sentences that tell two readings of one spelling apart (*kraj*, *nas*, *Nama*, *mačku*, *provodi*), and "Same as Croatian accents." for Serbian and Bosnian
+- **Was:** *opravdanje*, *ravnopravnost*, *domjenak*, *ambijent*, *hidraulika*, *velikodušnost*, *gostoprimstvo*, *gostoljubiv*, *nazdravljanje*, *nazdraviti*, *svježina* and *blještavilo* were on other syllables. *uništiti* and *posjetiti* were on the second in most forms, *nedostaje* on *ne-*, *uskrate* on the first. *tama*, *dama*, *pažnja*, *sprovod* and *snježilo* were short. Croatian had *provèli*, and *provodi* was *pròvodi* in every sense. *kraj* was the noun everywhere in Croatian and short everywhere in Serbian and Bosnian. *nas* after a preposition was short in Croatian, and Serbian and Bosnian had the long *nȃs* as a clitic too. The store *Nama* was the pronoun, and *mačku* was always *mȁčku*. Serbian and Bosnian had *festivala* on the *ti*.
+- **Now:** every line is read as marked, in the three languages, the other forms after Školski rječnik and Wiktionary. Of the words the queue names in one form alone, only *nedostajalo* takes its whole verb, by the maintainer's decision. Departures from the dictionaries, as marked:
+  - *domjénak*, *ambijènt*, *pážnja* and *spróvod*;
+  - *uskráte*, the present of *uskrátiti*, where the dictionaries have *ùskrātē*;
+  - *svježìna*, which no dictionary looked up has.
+
+  Five readings go by the clause:
+  - *kraj*: the noun *krȃj*, or the preposition *krȁj* beside verbs of position, pronouns and names;
+  - *nas*: *nȃs* after a preposition, the clitic *nas* otherwise;
+  - *Nama*: the store *Nȃma* (*Nami*, *Namu*, *Namom*, a *Nama* inside the sentence, *Nama ima*), the pronoun *nȁma* otherwise;
+  - *mačku*: *máčku* of *mačak* after words of the masculine dative, *mȁčku* of *mačka* otherwise;
+  - *provodi*: *pròvodi* for a good time, *provòdi* otherwise, spending time included, by the maintainer's decision.
+
+  "The accent queue, 22 December 2026" in `docs/formant.md` has every word, the signs and what is known to be left.
+  - **Checked:** the two new tests fail on the tree before the change. Old against new over 114,414 spellings and the sentences of hr500k (CLARIN.SI 11356/1792) and SETimes.SR (11356/1843): 90 Croatian and 95 Serbian and Bosnian spellings move, all forms of the list; Slovenian reads everything as before. *kraj* on the tags of hr500k: all 67 nouns stay the noun, 5 of the 10 prepositions are read as the preposition. The golden corpus: 30 of 68,207 renderings differ, each with *kraj*, *nas*, *festivala* or *pažnja*. An independent review of some 300 sentences against the five readings; its corrections are in all three languages.
+  - **Tests:** `the_accent_queue_of_2026_12_22`, `readings_by_context_of_the_accent_queue_of_2026_12_22` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear
+
 ### I-78 Croatian, Serbian, Bosnian: the first accent queue
 
 - **Where:** every platform (the engine), Croatian, Serbian and Bosnian
