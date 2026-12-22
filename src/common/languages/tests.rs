@@ -993,7 +993,9 @@ fn collected_croatian_words_follow_checked_dictionary_accents() {
         ("krafna", 2, 0, R, true), ("glas", 1, 0, F, true),
         ("izvela", 3, 0, R, false), ("odvela", 3, 0, R, false),
         ("strpljenje", 3, 1, R, true), ("zavela", 3, 0, R, false),
-        ("dovela", 3, 0, R, false), ("pažnja", 2, 0, R, false),
+        // pážnja long, the maintainer's accent queue of 2026-12-22, against
+        // Školski rječnik's pàžnja
+        ("dovela", 3, 0, R, false), ("pažnja", 2, 0, R, true),
         ("hrabrost", 2, 0, R, true), ("samopouzdanje", 6, 4, R, true),
         ("samodopadan", 5, 2, R, false), ("samodopadnost", 5, 2, R, false),
         ("nabava", 3, 0, R, false), ("konobar", 3, 0, R, false),
@@ -3244,5 +3246,199 @@ fn app_names_are_stressed_as_in_english() {
         let telegram = stress_of(&read(&frontend, "Poslao je telegram"), 2)[0].0;
         assert_eq!(telegram, usize::from(language != Language::Croatian), "{language:?}");
         assert_eq!(stressed_syllables(&read(&frontend, "Amazona")), [2], "{language:?}");
+    }
+}
+
+/// The accent queue of 2026-12-22 (ISSUES.md I-79): the maintainer's
+/// Croatian list, to hold in Serbian and Bosnian too, in the forms it covers
+/// (the maintainer's decision of 2026-12-22: of the forms the list names alone,
+/// only nedostajalo takes its whole verb), with the ekavian spellings.
+#[test]
+fn the_accent_queue_of_2026_12_22() {
+    #[rustfmt::skip]
+    const WORDS: &[&str] = &[
+        "opravdánje", "opravdánja", "opravdánju", "opravdánjem", "opravdánjima",
+        "ravnoprávnost", "ravnoprávnosti", "ravnoprávnošću",
+        "uskrátiti", "uskrátim", "uskrátiš", "uskráti", "uskrátimo", "uskrátite", "uskráte", "uskrátio", "uskrátila",
+        "ùskraćen", "ùskraćena",
+        "ùništiti", "ùništim", "ùništi", "ùništio", "ùništila", "ùništili",
+        "pòsjetiti", "pòsjetim", "pòsjetio", "pòsjetila", "pòsjećen", "pòsetiti", "pòsetim", "pòsetio",
+        "táma", "táme", "támi", "támu", "támom", "dáma", "dáme", "dámi", "dámu", "dámama",
+        "domjénak", "domjénka", "domjénku", "domjénkom", "domjénci", "domjénaka",
+        "ambijènt", "ambijènta", "ambijèntu", "ambijèntom", "ambijènti", "ambijènata", "ambijèntima",
+        "hidraùlika", "hidraùlike", "hidraùlici", "hidraùliku", "hidraùlikom", "hidroùlika",
+        "velikòdušnost", "velikòdušnosti", "velikòdušnošću",
+        "gostoprímstvo", "gostoprímstva", "gostoprímstvu", "gostoprímstvom",
+        "gostoljùbiv", "gostoljùbiva", "gostoljùbivo", "gostoljùbivi", "gostoljùbivog", "gostoljùbivim",
+        "pážnja", "pážnje", "pážnji", "pážnju", "pážnjom",
+        "nedòstajati", "nedòstajem", "nedòstaješ", "nedòstaje", "nedòstajemo", "nedòstaju", "nedòstajao",
+        "nedòstajala", "nedòstajalo", "nedòstajali",
+        "pròveli",
+        "spróvod", "spróvoda", "spróvodu", "spróvodom", "spróvodima",
+        "snjéžilo", "snéžilo",
+        "nàzdravljanje", "nàzdravljanja", "nàzdravljanju", "nàzdraviti", "nàzdravim", "nàzdravi", "nàzdravio",
+        "nàzdravila", "nàzdravljam",
+        "svježìna", "svježìne", "svježìnu", "svježìnom", "svežìna", "svežìne",
+        "blještàvilo", "blještàvila", "blještàvilom", "bleštàvilo",
+        "festìval", "festivála", "festiválu", "festiváli", "festiválom", "festiválima",
+        "krȃj",
+    ];
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        for &marked in WORDS {
+            let plain: String = marked.chars().map(unmarked).collect();
+            let wanted = stress_of(&read(&frontend, marked), 0);
+            assert_eq!(wanted.len(), 1, "{marked}");
+            for text in [plain.clone(), plain.to_uppercase()] {
+                assert_eq!(stress_of(&read(&frontend, &text), 0), wanted, "{language:?} {text}");
+            }
+        }
+        // The syllable and the length of the forms the list leaves as they
+        // were: the other cases of kraj, the name Snježana, sniježilo (long
+        // already), provèla, provèlo beside pròveli, the noun ȕskrata, the
+        // other persons of nazdravljati, and posjeti, posete, which are also
+        // the noun's
+        for (word, syllable, long) in [
+            ("posjeti", 0, false),
+            ("posjete", 0, false),
+            ("poseti", 0, false),
+            ("posete", 0, false),
+            ("kraja", 0, false),
+            ("kraju", 0, false),
+            ("krajem", 0, false),
+            ("Snježana", 0, false),
+            ("sniježilo", 0, true),
+            ("provela", 1, false),
+            ("provelo", 1, false),
+            ("uskrata", 0, false),
+            ("nazdravljaš", 1, false),
+        ] {
+            let stress = stress_of(&read(&frontend, word), 0);
+            assert!(
+                matches!(stress[..], [(at, _, is_long)] if at == syllable && is_long == long),
+                "{language:?} {word}: {stress:?}"
+            );
+        }
+    }
+}
+
+/// The accent queue of 2026-12-22 (ISSUES.md I-79) inside a clause: kraj the
+/// noun krȃj and the preposition krȁj, nȃs after a preposition and the clitic
+/// nas, the store Nȃma and the pronoun nȁma, máčku of mačak and mȁčku of
+/// mačka, pròvodi for a good time and provòdi otherwise; and the lines of the
+/// queue that were already read as marked (Sad, Novi Sad, festival).
+#[test]
+fn readings_by_context_of_the_accent_queue_of_2026_12_22() {
+    #[rustfmt::skip]
+    let cases: &[(&str, u16, &str)] = &[
+        // the queue's own sentences
+        ("Bila sam u robnoj kući Nami", 5, "Nȃmi"), ("Nama ima sve što ti treba", 0, "Nȃma"),
+        ("Ne igraj se sa nama", 4, "nȁma"), ("Ostani s nama", 2, "nȁma"), ("Nikom nije kao nama", 3, "nȁma"),
+        ("Dao sam komad mesa jednom lijepom crnom mačku", 7, "máčku"), ("Možeš to objesiti mačku pod rep", 3, "máčku"),
+        ("Mom mačku smo dali ime Jura", 1, "máčku"), ("Pošao sam kupiti pijesak svome mačku", 5, "máčku"),
+        ("Došao je kraj", 2, "krȃj"), ("Ovo je kraj priče", 2, "krȃj"), ("Našoj vezi je kraj", 3, "krȃj"),
+        ("Sve što je lijepo ima kraj", 5, "krȃj"), ("Svaki kraj je tužan", 1, "krȃj"),
+        ("Mogu li sjesti kraj tebe", 3, "krȁj"), ("Bio sam kraj njegove bolesničke postelje", 2, "krȁj"),
+        ("On ne može sjesti kraj nas", 4, "krȁj"),
+        ("Ovo ne bi nikad uspjelo bez nas", 6, "nȃs"), ("Ja živim i radim za nas", 5, "nȃs"),
+        ("Neka ostane kraj nas", 2, "krȁj"), ("Neka ostane kraj nas", 3, "nȃs"), ("Ja sam za nas", 3, "nȃs"),
+        ("Išao sam u Novi Sad", 4, "Sȃd"), ("Bio sam u Novom Sadu", 4, "Sádu"), ("Vratio sam se iz Novog Sada", 5, "Sáda"),
+        ("Sad će doći", 0, "sȁd"), ("Sad želim jesti", 0, "sȁd"), ("Bilo je bolje prije nego što je sad", 7, "sȁd"),
+        ("Sada ćemo učiti jednu novu pjesmu", 0, "sȁda"), ("Neka ostane ovako za sada", 4, "sȁda"),
+        ("Nikad nije bilo ovako do sada", 5, "sȁda"), ("Od sada ćemo raditi ovako", 1, "sȁda"),
+        ("Dobro se provodi", 2, "pròvodi"), ("Dobro sam se provodio", 3, "pròvodio"),
+        ("Ovaj plan se upravo provodi", 4, "provòdi"), ("On me provodi kroz situaciju", 2, "provòdi"),
+        ("Idem na sprovod", 2, "spróvod"), ("Naručio sam cvijeće za sprovod", 4, "spróvod"),
+        // the queue's words in sentences of their own
+        ("Ako mi uskrate pravo", 2, "uskráte"), ("Lijepo smo proveli dan", 2, "pròveli"),
+        ("Snježilo je cijelu noć", 0, "snjéžilo"), ("Nedostaje mi tvoja pažnja", 0, "nedòstaje"),
+        ("Nedostaje mi tvoja pažnja", 3, "pážnja"), ("Na festivalu je bilo lijepo", 1, "festiválu"),
+        ("Ovo je najbolji festival", 3, "festìval"),
+        // the signs of each reading, and their other side
+        ("Kupila sam to u Nami", 4, "Nȃmi"), ("Idem u Namu", 2, "Nȃmu"), ("Nama je drago", 0, "nȁma"),
+        ("Nama treba odmor", 0, "nȁma"), ("Hranu je dala svom mačku", 4, "máčku"),
+        ("Pričali smo o crnom mačku", 4, "máčku"), ("Stao je kraj vrata", 2, "krȁj"),
+        ("Redakcija je smještena u Voloderu kraj Kutine", 5, "krȁj"), ("Bio je to kraj sezone", 3, "krȃj"),
+        ("Čeka nas kraj", 2, "krȃj"), ("No kraj nas je pogodio", 1, "krȃj"), ("Kod nas je lijepo", 1, "nȃs"), ("Ona se lijepo provodi", 3, "pròvodi"),
+        ("Ona provodi vrijeme s djecom", 1, "provòdi"), ("Projekt se dobro provodi", 3, "provòdi"),
+        ("Vlada provodi reforme", 1, "provòdi"), ("A vrijeme je najradije provodio s prijateljima", 4, "provòdio"),
+        ("Provodi više vremena s djecom", 0, "provòdi"),
+        // the review of the round: the noun kraj as a subject, a predicate,
+        // after a preposition or "sam" the adjective, in title case; the
+        // preposition after the verb, in the first person, before a name
+        ("Prošao je kraj godine", 2, "krȃj"), ("Gdje se nalazi kraj kabela", 3, "krȃj"),
+        ("Ostao je kraj filma za sutra", 2, "krȃj"), ("Bio je sam kraj sezone", 3, "krȃj"),
+        ("To je kraj njega kao političara", 2, "krȃj"), ("Ovo je kraj nje", 2, "krȃj"),
+        ("Kraj nas je sjedio stranac", 0, "krȁj"), ("Kraj nas je sjedio stranac", 1, "nȃs"),
+        ("Ostali su kraj nas", 2, "krȁj"), ("Ostali su kraj nas", 3, "nȃs"), ("Pas spava kraj kreveta", 2, "krȁj"),
+        ("Prolazili smo kraj crkve", 2, "krȁj"), ("Prođi kraj škole", 1, "krȁj"), ("Nalazi se kraj Splita", 2, "krȁj"),
+        ("Kraj tebe sam sretan", 0, "krȁj"), ("Kraj puta je stajao čovjek", 0, "krȁj"),
+        ("Šetali smo kraj rijeke", 2, "krȁj"), ("Sahranjen je kraj oca", 2, "krȁj"), ("Sjedi krȁj nas", 2, "nȃs"),
+        ("Između nas nema tajni", 1, "nȃs"), ("To će biti dobro za sve nas", 6, "nȃs"),
+        // Nama after a preposition and in title case is the pronoun
+        ("O Nama", 1, "nȁma"), ("Kontakt O Nama", 2, "nȁma"), ("Pošalji Nama poruku", 1, "nȁma"),
+        ("Pomozite Nama", 1, "nȁma"), ("Nama je zatvorena", 0, "nȁma"), ("NAMA JE DRAGO", 0, "nȁma"),
+        // the tomcat after prema, a determiner of the masculine, or na with one
+        ("Pas je potrčao prema mačku", 4, "máčku"), ("Daj mlijeko našem mačku", 3, "máčku"),
+        ("Svakom mačku treba ljubav", 1, "máčku"), ("Na tom mačku ima buha", 2, "máčku"), ("Kojem mačku", 1, "máčku"),
+        // a good time with a person, a place, an adverb after the verb; the
+        // work done with a subject after the verb
+        ("Mama se dobro provodi", 3, "pròvodi"), ("Na moru se lijepo provodi", 4, "pròvodi"),
+        ("Provodi se odlično", 0, "pròvodi"), ("Nadam se da se dobro provodi", 5, "pròvodi"),
+        ("Dobro sam se provodio u Beogradu", 3, "pròvodio"), ("Tek se sada dobro provodi", 4, "pròvodi"),
+        ("Dobro se provodi kontrola kvalitete", 2, "provòdi"), ("Ovdje se lijepo provodi vrijeme", 3, "provòdi"),
+        ("Policija provodi istragu", 1, "provòdi"), ("Mjera se dobro provodi", 3, "provòdi"),
+        ("Provodi se ažuriranje", 0, "provòdi"), ("Gdje se provodi istraga", 2, "provòdi"),
+    ];
+    // Short on the first syllable: the accusative of mačka, the cases of the
+    // noun kraj, the clitic nas, the name Snježana
+    #[rustfmt::skip]
+    let short: &[(&str, u16)] = &[
+        ("Vidio sam jednu mačku", 3), ("Ja imam mačku za kućnog ljubimca", 2), ("Potom mačku nahrani", 1),
+        ("Uglavnom mačku hranim ja", 1), ("Rukom mačku pomiluj", 1),
+        ("Na kraju svi patimo", 1), ("Na kraju slušamo novu pjesmu", 1), ("Šećer na kraju", 2),
+        ("U mom kraju svi me znaju", 2), ("Hvali more drž se kraja", 4), ("Nema raja bez rodnoga kraja", 4),
+        ("Ova pjesma nema ni početka niti kraja", 6), ("Nova cesta bi trebala biti izgrađena krajem godine", 6),
+        ("On će nas uništiti", 2), ("Nemoj nas prevariti", 1), ("Možeš nas posjetiti", 1),
+        ("Što nas čeka u ovom danu", 1), ("No kraj nas je pogodio", 2), ("Snježana je došla", 0),
+        ("Bilo nas je pet", 1),
+        // the review of the round: a feminine instrumental, "once", a pronoun,
+        // o with the accusative, a tail without objesiti
+        ("Još jednom mačku pomiluj", 2), ("Kome mačku prodaješ", 1), ("Jednom rukom mačku drži", 2),
+        ("Tom četkom mačku češljaj", 2), ("Svakom prilikom mačku mazi", 2), ("Spotaknuo sam se o mačku", 4),
+        ("Udario je glavom o mačku", 4), ("Uhvatio je mačku za rep", 2), ("Prema tome mačku ostavljamo", 2),
+        ("Unatoč tome mačku volim", 2),
+    ];
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        for &(text, word, marked) in cases {
+            let wanted = stress_of(&read(&frontend, marked), 0);
+            assert_eq!(stress_of(&read(&frontend, text), word), wanted, "{language:?} {text}");
+        }
+        for &(text, word) in short {
+            let stress = stress_of(&read(&frontend, text), word);
+            assert!(matches!(stress[..], [(0, _, false)]), "{language:?} {text}: {stress:?}");
+        }
+        // nas at the head of a clause and in "i nas" at its end: short in
+        // Croatian, as it was, and the long nȃs Serbian and Bosnian had
+        let croatian = language == Language::Croatian;
+        for (text, word) in [("Nas zanima vaše mišljenje", 0), ("Nas dvoje idemo kući", 0), ("Pozvali su i nas", 3)]
+        {
+            let nas = stress_of(&read(&frontend, text), word);
+            assert!(matches!(nas[..], [(0, _, long)] if long != croatian), "{language:?} {text}: {nas:?}");
+        }
+        // the noun after a preposition, long; Bosnian moves its falling accent
+        // onto the preposition, nà krāj, as before
+        // (Idi Na Kraj Dokumenta: title case is no pair of names)
+        for text in ["Sjedni na kraj klupe", "Idi Na Kraj Dokumenta"] {
+            let after_na = word_nuclei(&read(&frontend, text), 2);
+            assert!(after_na.first().is_some_and(|vowel| vowel.is_long), "{language:?} {text}");
+        }
+        // vas is as it was: short in Croatian, long in Serbian and Bosnian
+        let vas = stress_of(&read(&frontend, "Ja sam za vas"), 3);
+        assert!(matches!(vas[..], [(0, _, long)] if long == (language != Language::Croatian)), "{language:?}: {vas:?}");
+        // An accent written in the text wins
+        let written = stress_of(&read(&frontend, "Bila sam u Nȁmi"), 3);
+        assert!(matches!(written[..], [(0, _, false)]), "{language:?}: {written:?}");
     }
 }

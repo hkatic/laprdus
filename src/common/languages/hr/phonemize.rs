@@ -47,8 +47,9 @@ fn is_ije_diphthong(w: &[char], i: usize) -> bool {
         return false;
     }
     // The inserted a of G plural pacìjenātā removes the -nt- cue above,
-    // but i-je remains two syllables just as in pacijent and pacijentima.
-    if eq(w, "pacijenata") {
+    // but i-je remains two syllables just as in pacijent and pacijentima;
+    // so in ambijènata (the accent queue of 22 December 2026)
+    if is_one_of(w, &["pacijenata", "ambijenata"]) {
         return false;
     }
     // The loans in -ier (ka-ri-jé-ra, pre-mì-jer, ba-ri-jé-ra, ho-te-lì-jer,

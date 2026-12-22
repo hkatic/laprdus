@@ -250,7 +250,7 @@ pub(super) static ENTRIES: &[&str] = &[
     // gives way to the infinitive
     "z^auzet*", "z^auz|eo|ela|elo|eli|ele", "zauz'e:ć*",
     "prev'el|a|o|i|e", "dov'el|a|o|i|e", "uv'el|a|o|i|e", "izv'el|a|o|i|e",
-    "prov'el|a|o|i|e", "odv'el|a|o|i|e", "nav'el|a|o|i|e", "zav'el|a|o|i|e",
+    "prov'el|a|o|e", "odv'el|a|o|i|e", "nav'el|a|o|i|e", "zav'el|a|o|i|e",
 
     // ---- Passive participles of prosljeđívati, nasljeđívati ----
     // (everything else of these verbs comes from the rules for -ivati and
@@ -1237,7 +1237,8 @@ pub(super) static ENTRIES: &[&str] = &[
     "dr/u:štv|o|a|u|om|ima", "dr^u:štava",
     "gl^a:s||a|u|e|om|i", "gl^asov|i|a|e|ima",
     "strplj/e:nj|e|a|u|em|ima",
-    "p/ažnj|a|e|i|u|o|om|ama",
+    // pàžnja of Školski rječnik was here; the maintainer's pážnja: the
+    // accent queue of 22 December 2026, below
     "hr/a:brost||i|ima", "hr/a:brošću",
     "samopouzd/a:nj|e|a|u|em|ima",
     "samod/opadan", "samod/opadn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
@@ -1488,8 +1489,8 @@ pub(super) static ENTRIES: &[&str] = &[
     "pr/o:stor||a|u|om|i|e|ima",
     "r^e:gij|a|e|i|u|om|ama",
     "r^e:d||a|u",
-    // HJP krȃj, the noun; the preposition krȁj is short, but the tester
-    // asked for kraj long
+    // HJP krȃj, the noun (a tester asked for kraj long); the preposition krȁj
+    // is short where the clause shows it: kraj_and_nas() of clause.rs
     "kr^a:j",
     // HJP prázan, prázna, the adverb prȃzno and the definite prȃznī
     "pr/a:zan", "pr/a:zna", "pr^a:zn|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
@@ -2144,4 +2145,40 @@ pub(super) static ENTRIES: &[&str] = &[
     // piti and pitom are also to drink and tame)
     "p^it|e|u|ama",
     "sm^a:tr|am|aš|a|amo|ate|aj|ajmo|ajte", "sm^a:tran||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+
+    // The accent queue of 22 December 2026 (ISSUES.md I-79; docs/formant.md,
+    // "Stress"): the syllable the maintainer marks, the tone of Školski
+    // rječnik (looked up that day), without the unstressed length.
+    // opravdánje, ravnoprávnost, táma, dáma, hidraùlika (and the queue's spelling hidroulika), velikòdušnost
+    // (the adjective velikodùšan is another word), gostoprímstvo, gostoljùbiv
+    // (exact: the comparative and gostoljubivost keep the rules), blještàvilo,
+    // nàzdravljanje, nàzdravljam (only this form was marked), pròveli (only
+    // this form: provèla, provèlo, provèle stay), snijéžilo written snježilo or
+    // snežilo (only this form). Against the dictionaries, as marked: domjénak
+    // (dòmjenak), ambijènt with the stress on its last syllable (ambìjent;
+    // the tone rule makes it rising), pážnja (pàžnja), spróvod (spròvod; not
+    // sprovodi and sprovode, which are also sprovoditi), and svježìna, which
+    // none of them has
+    "opravd/a:nj|e|a|u|em|ima",
+    "ravnopr/a:vnost||i", "ravnopr/a:vnošću",
+    "t/a:m|a|e|i|u|om|ama", "d/a:m|a|e|i|u|om|ama",
+    "domj/e:n|ak|ka|ku|kom|ci|ke|cima|aka",
+    "ambij'ent", "ambij/ent|a|u|om|i|e|ima", "ambij/enata",
+    "hidra/ulik|a|e|u|om", "hidra/ulici", "hidro/ulik|a|e|u|om", "hidro/ulici",
+    "velik/odušnost||i", "velik/odušnošću",
+    "gostopr/i:mstv|o|a|u|om",
+    "gostolj/ubiv||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "p/a:žnj|a|e|i|u|o|om|ama",
+    "pr/oveli",
+    "spr/o:vod||a|u|om|ima",
+    "snj/e:žilo", "sn/e:žilo",
+    "n/azdravljanj|e|a|u|em|ima", "n/azdravljam",
+    "svjež/in|a|e|i|u|om|ama", "svež/in|a|e|i|u|om|ama",
+    "blješt/avil|o|a|u|om|ima", "blešt/avil|o|a|u|om|ima",
+    // posjeti, posjete, poseti, posete are also the noun's plural and the
+    // Serbian poseta's cases (pȍsjet, pȍsēta), the commoner words there: they
+    // stay on their first syllable as they were, beside pòsjetiti in VERBS
+    "p'osjet|i|e", "p'oset|i|e",
+    // the passive ùskrāćen of Školski rječnik, beside uskrátim in VERBS
+    "/uskraćen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
 ];
