@@ -24,6 +24,7 @@ This file holds what every task needs, and Claude Code loads all of it at every 
 | `polish.md` | Polish (branch `lang-pl`): the maintainer's rules for working on it, its sources, where its rules and generated tables are, checking it, the platforms |
 | `numbers-dates.md` | Number words and their grammar in Croatian, Serbian, Bosnian and Slovenian (Polish: `polish.md`), telephone numbers, currency amounts, the short pauses of clock times, dates and cell addresses, every written form of a date |
 | `synthesis.md` | The sound of the voices: ranges, voice quality, bass, midrange and treble, the slider scale, the reference balance, the hiss, settings.json 1.0, the host's rate and pitch, the volume boost, z and ž, singing presets, performance, the recorded voices (TD-PSOLA), the dual pitch |
+| `markup.md` | Voice tags (a backquote and a code in the text), SSML, the pause between words: the engine and every platform |
 | `spelling.md` | Spelling: letter sounds and names, capitals announced by screen readers, lone letters in running text, spelling speed, the spelling dictionary |
 | `streaming.md` | Stopping a synthesis and audio clause by clause, on every platform; the SAPI5 bookmarks |
 | `windows.md` | The build for Windows 7 SP1, 8 and 8.1, the SAPI5 installer, the Configurator's languages, the NVDA add-on, testing SAPI5 and NVDA by hand |
@@ -51,7 +52,7 @@ A change to these two files alone does not start the "Build and test" workflow.
 ## Branches (`beta`, `dev`, `main`)
 
 Since 2026-11-27, at the maintainer's request, 2.0 is finished on a branch of its own while the next version goes on in `dev`:
-- **`beta`** holds only what goes into 2.0: fixes, no new features. It stays at version 2.0.0. A fix for 2.0 is committed on `beta`, with its `TODO.md` and `ISSUES.md` update. Afterwards `beta` is merged into `dev` (`git checkout dev && git merge beta`), never the other way.
+- **`beta`** holds only what goes into 2.0: fixes, no new features (the one exception, at the maintainer's request of 2026-12-22: voice tags, SSML and the pause between words, which ship in 2.0). It stays at version 2.0.0. A fix for 2.0 is committed on `beta`, with its `TODO.md` and `ISSUES.md` update. Afterwards `beta` is merged into `dev` (`git checkout dev && git merge beta`), never the other way.
 - **`dev`** is the next version, 2.1.0. New work goes there, and the nightly builds are made from it (`.claude/rules/nightly.md`).
 - **`main`** holds the releases.
 
@@ -100,6 +101,7 @@ Rules of the layout:
 | `voice.rs` | Voice definitions (`VOICES`: Josip, derived voices, formant voices, singing presets), `find()`, `default_voice()` |
 | `language.rs` | `Language`: codes, LCIDs, names, `Language::parse()` |
 | `dictionary/` | Pronunciation, spelling and emoji dictionaries |
+| `markup/` | SSML (`ssml.rs`) and voice tags (`tags.rs`) as pieces of text with a style, and the pieces of one sentence as one passage (`passage.rs`); `.claude/rules/markup.md` |
 | `text/clauses.rs` | Clause segmentation at punctuation (`split_clauses()`), pause settings |
 | `text/marks.rs` | Marks the number converter leaves for the front end: a short pause inside a clause, the longer pause before a cell's address, the letters of a designation such as A17 |
 | `text/numbers/` | `NumberReader`, the language-neutral part of number reading: number-to-words up to centillions (`cardinal.rs`), the scan of the text (`mod.rs`, `scan.rs`), telephone numbers (`phone.rs`), currency amounts (`currency.rs`), cell addresses (`cells.rs`). The grammar of a language is its `Grammar` in `languages/<code>/numerals.rs` |
@@ -140,6 +142,7 @@ Rules of the layout:
 
 ### Processing Pipeline
 
+0. A text that is a whole `<speak>` document is read as SSML, and voice tags are followed where the user has them on; the pieces of such a text go through the steps below, a sentence as one. A text with neither goes straight to step 1 (`.claude/rules/markup.md`)
 1. Text → `Engine::preprocess()` (`src/common/engine.rs`) → a one dot leader (U+2024) between digits back to the period (`restore_carried_points()`: the NVDA add-on carries a period past NVDA's Slovenian symbol table so), emoji and pronunciation dictionaries (each in four layers, an earlier one winning for the same text: the user's of the language spoken, the user's for every language, the bundled of the language, the bundled for every language; "Dictionary Updates" below), number expansion
 2. → `split_clauses()` (`src/common/text/clauses.rs`, called by `Engine::segment()`) → Segment into clauses by punctuation and at line breaks (a line break ends the clause with the newline pause, so the next line starts a sentence: a capital S or K there is the preposition; a colon or exclamation mark glued to the next character, as in `12:30`, is not a clause end: it stays in the text and is read by name by the front end's `SYMBOLS` table; a glued period stays only before a file extension or domain label of up to five letters or digits in one case, `datoteka.txt`, `www.index.hr`, and after a single letter, where it is an abbreviation dot, silent, with the letters read by name: `s.a.r.s.`, `U.S.A.`; every other glued period ends the clause, `Preslušano.Nestajuća`; the decimal point is written by the number converter as U+2024 so it survives, `3.14` tri točka četrnaest; a period between groups of three digits is the thousands separator in every language (`1.317` tisuću tristo sedamnaest, `1.000.000` milijun; since 2026-11-03, before that read by name), any other group after a period is a whole number (`3.14` tri točka četrnaest, `192.168.1.1` group by group), the decimal comma as *zarez* (but a comma between the single digits of a phone number spelled out by a screen reader, `+ 1 2 3,5 6,7 8 9,8 7 6`, as a comma pause), clock times `12:30` and dates `7.10.2026` / `7. 10. 2026.` without the separators and with a short pause between their parts (see "Short pauses inside a clause"), a number of up to four digits with a period before a lowercase word as the cardinal with the period silent: `7. listopada` sedam listopada, `1990. godine` (no ordinals: they would need the noun's case; never the number of a name, `MPEG-4. datoteka`, `MP 3. datoteka`, `1.mp3`: `.claude/rules/numbers-dates.md`), and sets a number glued to letters off from them (`u20:03` u dvadeset nula tri, `5kg`), silencing the period that joins a word to those letters: `7.listopada.u20:03` sedam listopada u dvadeset nula tri; the front end expands no abbreviation, spells a vowelless one (`dr.` de er), and silences the colon of `https://`)
 3. → `Frontend::process()` (the trait `text::Frontend`; `languages::Frontend` hands the clause to the front end of the language being spoken, `src/common/languages/<code>/frontend.rs`) → phones with stress, words, clause kind (both kinds of voices); for Slovenian `process()` of `languages/sl/frontend.rs` with the rules and lexicon of `src/common/languages/sl/`
@@ -202,7 +205,8 @@ pub struct VoiceParams {              // the defaults are those of `VoiceParams:
     pub acceleration: f32,            // 1.0; rate multiplier 0.5 - 3.0 (every voice; VoiceParams::effective_speed())
     pub emoji_enabled: bool,          // false; emoji to text
     pub number_mode: NumberMode,      // whole numbers or digit by digit
-    pub pause_settings: PauseSettings,
+    pub pause_settings: PauseSettings, // after a sentence, a comma, a new line, a spelled character (ms), and between words (0 = none)
+    pub voice_tags: bool,             // false; follow the voice tags in the text (`vs75, `v2)
     pub spelling_mode: SpellingMode,  // SpellingMode::LetterSounds; spelled letters: sounds ([b], [ts]; the default) or names (be, ce)
     pub spelling_speed: i32,          // 50; spelling cadence: lower values add silence; speech rate stays unchanged
     pub head_size: i32,               // 50; voice quality, 0-100 each, 50 = the voice as it is: vocal tract length (every voice)

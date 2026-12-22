@@ -53,6 +53,7 @@
     <string name="restore_default_sentence_pause">Przywróć domyślną pauzę po zdaniach</string>
     <string name="restore_default_comma_pause">Przywróć domyślną pauzę po przecinkach</string>
     <string name="restore_default_newline_pause">Przywróć domyślną pauzę przy nowym wierszu</string>
+    <string name="restore_default_word_pause">Przywróć domyślną pauzę między słowami</string>
     <string name="format_percent">%1$d%%</string>
     <string name="format_milliseconds">%1$d ms</string>
     <string name="setting_speech_rate">Szybkość mowy</string>
@@ -71,6 +72,8 @@
     <string name="language_follows_system">Zgodny z językiem systemu (%1$s). Aby wybrać inny język, włącz poniżej opcję „Wymuś język”.</string>
     <string name="setting_emoji_enabled_title">Odczytuj emoji</string>
     <string name="setting_emoji_enabled_subtitle">Zamieniaj emoji na ich opisy tekstowe</string>
+    <string name="setting_voice_tags_title">Znaczniki głosowe z grawisem</string>
+    <string name="setting_voice_tags_subtitle">Grawis i krótki kod w tekście zmieniają szybkość, wysokość lub głos</string>
     <string name="setting_inflection_level">Intonacja</string>
     <string name="setting_inflection_level_desc">Zakres zmian wysokości głosu: 0% to mowa monotonna, 50% naturalne zmiany, 100% największe</string>
     <string name="setting_acceleration">Przyspieszenie</string>
@@ -97,6 +100,8 @@
     <string name="setting_spelling_speed">Szybkość literowania</string>
     <string name="setting_spelling_speed_desc">Niższe wartości wydłużają przerwy po każdym znaku. Znaki są zawsze wymawiane ze zwykłą szybkością mowy. 100% nie dodaje przerwy; domyślnie 50%.</string>
     <string name="category_pause_settings">Przerwy podczas czytania</string>
+    <string name="setting_word_pause">Przerwa między słowami</string>
+    <string name="setting_word_pause_desc">Czas ciszy między słowami, do powolnego i wyraźnego czytania</string>
     <string name="setting_sentence_pause">Przerwa po zdaniu</string>
     <string name="setting_sentence_pause_desc">Czas ciszy po kropkach, wykrzyknikach i pytajnikach</string>
     <string name="setting_comma_pause">Przerwa po przecinku</string>

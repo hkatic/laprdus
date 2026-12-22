@@ -24,6 +24,9 @@ What is covered:
 - automatic language switching: a Slovenian stretch inside Croatian text is
   carried; a stretch SAPI gives another vendor's voice is left alone;
 - applying the filter twice is applying it once;
+- the voice tags, off by default: with them on (the driver's setting, for a
+  SAPI5 voice that of settings.json) the backquote of every valid tag is
+  carried, and no other;
 - the dates of _dates.py, and the Slovenian symbols of the add-on;
 - an NVDA before 2024.2 (2023.3.4 is the last for Windows 7 and 8), which
   has no such filter: the plugin puts the same rules in front of the
@@ -59,7 +62,7 @@ _package = types.ModuleType("globalPlugins")
 _package.__path__ = [os.path.join(ADDON, "globalPlugins")]
 sys.modules["globalPlugins"] = _package
 import globalPlugins.laprdus as plugin  # noqa: E402
-from globalPlugins.laprdus import _dates, _speechFilter, _symbols  # noqa: E402
+from globalPlugins.laprdus import _dates, _speechFilter, _symbols, _voiceTags  # noqa: E402
 from speech.commands import IndexCommand, LangChangeCommand  # noqa: E402
 
 CARRIER = "\u2024"
@@ -236,6 +239,100 @@ def test_idempotent():
     twice = _speechFilter.filter_sequence(once, context)
     check("the filter changed the text", once != sequence)
     check("applying it twice is applying it once", twice == once)
+
+
+GRAVE, TAG = "`", "\u2035"
+
+
+def test_voice_tags():
+    """With the voice tags on, the backquote of every valid one is carried
+    past NVDA, which names it or drops it; any other backquote is NVDA's.
+    The examples are those of the engine's own tests (src/common/markup)."""
+    live = plugin.GlobalPlugin()
+    laprdus = Synth("laprdus", "zvonko")
+    settings(0, "hr_HR")
+    text = "`vs75 Brzo."
+    sequence = [text, IndexCommand(1)]
+    check("the tags are off until they are switched on", filtered(laprdus, sequence) is sequence)
+    laprdus.voiceTags = True
+    for level in (0, 100, 200, 300):
+        settings(level, "hr_HR")
+        out = filtered(laprdus, sequence)
+        check("level %d: a tag is carried" % level, out == [TAG + "vs75 Brzo.", sequence[1]])
+    for valid in (
+        "`vs75", "`vs75.", "`vs75, dalje", "a `vb60 b", "`v3`vs80 b", "(`p500)", "\"`vf0 b", "„`vv20 b", "\n`vh1 b",
+        "`vr100 `vy0 b", "`ts0 `ts3 b", "`lhr `lsr `lbs `lsl b", "`00 `0 `4 b", "`v0 `v8 b", "`vg1 `ty0 `da1 `pp0 b",
+        "`vs999 b", "`vs75-", "`vs75!",
+    ):
+        out = filtered(laprdus, [valid])[0]
+        check("%a is carried" % valid, out == valid.replace(GRAVE, TAG))
+    for text in (
+        "`", "``", "`p1`", "a`vs75", "`VS75", "`vs", "`vs7a", "`v9", "`v10", "`ts4", "`5", "`01", "`lde", "`vs75_1", "`0.5",
+        "`vs50,5", "`vs75č", "`let x = 1`", "`p", "```", "`vg2", "`ls -l`",
+    ):
+        out = filtered(laprdus, [text])
+        check("%a is left alone" % text, out[0] == text)
+    check("a tag next to a piece of code", filtered(laprdus, ["`vs75 `p1` b"])[0] == TAG + "vs75 `p1` b")
+    row = GRAVE + "vs1" + ("`vs2" * 5000)
+    check("a row of tags", filtered(laprdus, [row])[0] == row.replace(GRAVE, TAG))
+    context = plugin._speechContext(_speechFilter.laprdus_speaker(laprdus), voiceTags=True)
+    once = _speechFilter.filter_text("`vs75`vb20 u 18/11/2026, `p1`", "hr_HR", context)
+    check("a tag and a date in one text", once == TAG + "vs75" + TAG + "vb20 u 18/11/2026, `p1`"
+          or once == TAG + "vs75" + TAG + "vb20 u 18. 11. 2026, `p1`")
+    check("applying it twice is applying it once", _speechFilter.filter_text(once, "hr_HR", context) == once)
+    check("another synthesizer's text is left alone", filtered(Synth("espeak", "hr"), sequence) is sequence)
+
+    # A SAPI5 voice follows settings.json
+    folder = tempfile.mkdtemp()
+    path = os.path.join(folder, "settings.json")
+    live._settingsFile = _voiceTags.SettingsFile(path)
+    sapi = Synth("sapi5", LAPRDUS_HR.id, [LAPRDUS_HR])
+    settings(0, "hr_HR")
+
+    def carried(content, time):
+        if content is not None:
+            with open(path, "wb") as f:
+                f.write(content)
+            os.utime(path, (time, time))
+        return filtered(sapi, sequence)[0] == TAG + "vs75 Brzo."
+
+    try:
+        check("SAPI5 without a settings.json: no tags", not carried(None, 0))
+        check("SAPI5: on in settings.json", carried(b'{"speech": {"voice_tags": true}}', 1000))
+        check("SAPI5: switched off in the file", not carried(b'{"speech": {"voice_tags": false}}', 2000))
+        check("SAPI5: a byte order mark and trailing commas are read",
+              carried(b'\xef\xbb\xbf{"a": "x,}", "speech": {"voice_tags": true,},}', 3000))
+        for number, content in enumerate((b"", b"[]", b"{", b'{"speech": 1}', b'{"speech": {"voice_tags": "true"}}')):
+            check("SAPI5: %a leaves the tags off" % content, not carried(content, 4000 + number))
+        check("SAPI5: another vendor's voice is left alone",
+              filtered(Synth("sapi5", OTHER_EN.id, [OTHER_EN]), sequence) is sequence)
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+    live.terminate()
+
+
+def test_voice_tags_in_an_old_nvda():
+    """NVDA before 2024.2: the same tags through the hook before processText()."""
+    real = plugin.filter_speechSequence
+    plugin.filter_speechSequence = None
+    module = old_speech_module()
+    sys.modules["speech.speech"] = S.speech.speech = module
+    live = None
+    try:
+        live = plugin.GlobalPlugin()
+        synth = S.CURRENT_SYNTH[0] = Synth("laprdus", "zvonko")
+        settings(0, "hr_HR")
+        text = "`lsl Dober dan."
+        check("old NVDA: the tags are off until they are switched on", text in module.speak([text]))
+        synth.voiceTags = True
+        check("old NVDA: a tag without a digit is carried", TAG + "lsl Dober dan." in module.speak([text]))
+    finally:
+        if live is not None:
+            live.terminate()
+        plugin.filter_speechSequence = real
+        sys.modules.pop("speech.speech", None)
+        if hasattr(S.speech, "speech"):
+            del S.speech.speech
 
 
 def test_dates():
@@ -698,6 +795,8 @@ if __name__ == "__main__":
     test_croatian()
     test_language_switching()
     test_idempotent()
+    test_voice_tags()
+    test_voice_tags_in_an_old_nvda()
     test_dates()
     test_symbols()
     test_old_nvda()

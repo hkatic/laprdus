@@ -31,6 +31,8 @@ Version 2.0
     - [4.7 Spelling](#47-spelling)
     - [4.8 Laprdus Configurator (Windows)](#48-laprdus-configurator-windows)
     - [4.9 Voice quality](#49-voice-quality)
+    - [4.10 Voice tags](#410-voice-tags)
+    - [4.11 SSML](#411-ssml)
 5. [Dictionaries](#5-dictionaries)
     - [5.1 Types of dictionaries](#51-types-of-dictionaries)
     - [5.2 Dictionary file locations](#52-dictionary-file-locations)
@@ -94,7 +96,8 @@ Laprdus offers the following features:
 - Sliders in percent: 50% is the normal value, and the screen reader says the same percentage you see
 - Natural intonation that follows punctuation
 - Numbers read in full or digit by digit
-- Adjustable pause length for different punctuation marks
+- Adjustable pause length for different punctuation marks and between words
+- Voice tags in the text that change the rate, pitch or voice, and support for SSML
 - User dictionaries for customizing the pronunciation of words, phrases, symbols and emoji
 
 ---
@@ -366,6 +369,8 @@ echo "Tekst" | laprdus
 | `-V, --speech-volume` | Volume (0.0-1.0, default: 1.0) |
 | `-B, --volume-boost` | Volume boost: louder speech through a peak limiter, for noisy places |
 | `-d, --numbers-digits` | Read numbers digit by digit |
+| `--voice-tags` | Follow voice tags in the text (see [4.10](#410-voice-tags)); without this option they are read out |
+| `--plain` | Read an SSML document as it is written (see [4.11](#411-ssml)) |
 | `-s, --spell` | Spell the text character by character |
 | `-S, --spelling-speed` | Spelling speed, 0-100; lower values make the pauses longer (default: 50) |
 | `-m, --spelling-mode` | Spelling: `sounds` (letter sounds: b, c, d; default) or `names` (letter names: be, ce, de) |
@@ -374,6 +379,7 @@ echo "Tekst" | laprdus
 | `-x, --exclamationmark-pauses` | Exclamation mark pause length in ms (default: 70) |
 | `-q, --questionmark-pauses` | Question mark pause length in ms (default: 60) |
 | `-n, --newline-pauses` | Newline pause length in ms (default: 100) |
+| `--word-pauses MS` | Pause length between words in ms (default: 0 = none) |
 | `-D, --data-dir` | Voice data folder |
 | `-o, --output-file` | Save the speech to a WAV file |
 | `-i, --input-file` | Load text from a file |
@@ -397,9 +403,10 @@ When you use Laprdus with the NVDA screen reader, you can change the voice setti
     - Rate boost (makes every position of the rate slider three times faster)
     - Volume boost (louder speech, see [4.3](#43-volume))
     - Head size, Breathiness, Roughness, Brightness, Bass, Midrange and Treble (see [4.9](#49-voice-quality))
-    - Spell letters by their sounds, Speak numbers digit by digit, the pauses after a sentence, after a comma and at a new line, and the spelling speed (see [4.4](#44-pauses), [4.5](#45-how-numbers-are-read) and [4.7](#47-spelling))
+    - Spell letters by their sounds, Speak numbers digit by digit, the pauses after a sentence, after a comma, at a new line and between words, and the spelling speed (see [4.4](#44-pauses), [4.5](#45-how-numbers-are-read) and [4.7](#47-spelling))
+    - Backquote voice tags (see [4.10](#410-voice-tags))
 
-**Settings taken from the Laprdus Configurator once.** The volume boost, spelling letters by their sounds, reading numbers digit by digit, the three pauses and the spelling speed are NVDA's own settings, which NVDA saves like its other voice settings (in configuration profiles too). The Laprdus Configurator has them as well, and until this version the add-on used the Configurator's values. So that nothing you set there is lost, the add-on takes each of these settings from the Configurator (`settings.json`) once: the first time NVDA has no saved value of it, for example after you install this version. After that, change them in NVDA's voice settings: the Configurator's values of these settings apply only to programs that use SAPI5. If you reset NVDA's configuration to factory defaults, the add-on takes them from the Configurator once more. The voice quality, bass, midrange and treble have always been NVDA's own settings and aren't taken from the Configurator. Emoji reading, the switches that force the Laprdus rate, pitch and volume, and the user dictionaries are still set in the Configurator, for NVDA and SAPI5 alike.
+**Settings taken from the Laprdus Configurator once.** The volume boost, spelling letters by their sounds, reading numbers digit by digit, the three pauses and the spelling speed are NVDA's own settings, which NVDA saves like its other voice settings (in configuration profiles too). The Laprdus Configurator has them as well, and until this version the add-on used the Configurator's values. So that nothing you set there is lost, the add-on takes each of these settings from the Configurator (`settings.json`) once: the first time NVDA has no saved value of it, for example after you install this version. After that, change them in NVDA's voice settings: the Configurator's values of these settings apply only to programs that use SAPI5. If you reset NVDA's configuration to factory defaults, the add-on takes them from the Configurator once more. The voice quality, bass, midrange and treble have always been NVDA's own settings and aren't taken from the Configurator. Emoji reading, the switches that force the Laprdus rate, pitch and volume, and the user dictionaries are still set in the Configurator, for NVDA and SAPI5 alike. The pause between words and the voice tags are not taken: in NVDA the pause is 0 and the tags are off until you change them there.
 
 **The language is separate from the voice.** You choose the language in a separate "Language" drop-down list, which comes before the voice, as in synthesizer B, and the "Voice" list shows the voices of that language, under their names in it. Zvonko, Stojan and Mirsad speak all five languages and have a name of their own in each: Stojan is Krešimir in Croatian, Zvonko is Boštjan in Slovenian and Janusz in Polish. The singing voices speak all five languages under the same names, and Josip, Detence, Baba and Đedo speak Croatian, Serbian and Bosnian. When you choose another language, the voice list changes at once; if your voice doesn't speak the new language (Josip and Slovenian or Polish), the voice becomes Zvonko. The language determines the pronunciation rules, the accent dictionary, the letter names when spelling and the words for numbers (*tisuća*, *milijun* in Croatian; *hiljada*, *milion* in Serbian and Bosnian; *tisoč*, *milijon* in Slovenian; *tysiąc*, *milion* in Polish, where numerals agree with their nouns in case and gender): this way, Josip can speak Serbian, and Stojan Croatian, Slovenian or Polish. A new installation starts in NVDA's language if that's Croatian, Serbian, Bosnian, Slovenian or Polish, and otherwise in Croatian; NVDA remembers the language you choose, like its other settings. Language is also in the synth settings ring (Ctrl+NVDA+arrow keys). NVDA names its voice dictionaries after the voice's name, so Stojan's voice dictionary in Serbian is not Krešimir's in Croatian.
 
@@ -420,6 +427,7 @@ The Laprdus Android app includes a settings screen where you can:
 7. Set how numbers are read
 8. Adjust the pause lengths and the spelling speed
 9. Choose whether letters are spelled by their names or by their sounds
+10. Turn the voice tags on or off (see [4.10](#410-voice-tags))
 
 To open the settings:
 
@@ -474,8 +482,11 @@ Laprdus automatically inserts pauses after punctuation marks to make speech soun
 - **Question mark** - Pause after a question mark (default: 100 ms in the user settings, 60 ms in the command-line program)
 - **Comma** - Short pause within a sentence (default: 100 ms)
 - **Newline** - Pause at a line break (default: 100 ms)
+- **Between words** - Pause between every two words (default: 0 ms, none)
 
-Values are in milliseconds (ms). The range is 0 to 2000 ms. In NVDA, the pause after a sentence (period, exclamation mark, question mark), the pause after a comma and the pause at a new line are sliders in NVDA's voice settings, in steps of 10 ms (see [3.3](#33-nvda-settings)).
+Values are in milliseconds (ms). The range is 0 to 2000 ms. In NVDA, the pause after a sentence (period, exclamation mark, question mark), the pause after a comma, the pause at a new line and the pause between words are sliders in NVDA's voice settings, in steps of 10 ms, the pause between words in steps of 5 ms (see [3.3](#33-nvda-settings)).
+
+**The pause between words** is for slow and clear reading, for example when you write down what is dictated. It is the same length at every speech rate. There is none after a preposition without a vowel (s, k, in Slovenian also v, z, h), which is spoken together with the next word, nor inside an abbreviation such as USB. A number read as several words has it between them too. The singing voices don't use it. In the Android and Apple apps the slider moves by 5 ms up to 200 ms and by 50 ms above that; in NVDA and the Configurator it moves by 5 ms, and by 50 ms with Page Up and Page Down.
 
 **Note:** The user settings (Windows/Android) use a single value of 100 ms for all sentence-ending characters (period, exclamation mark, question mark), while the command-line program lets you set each character separately.
 
@@ -545,13 +556,14 @@ The Configurator lets you adjust:
 - Inflection and acceleration, for all voices: inflection from 0% (monotone) through 50% (default, natural movements) to 100% (movements twice as large), in SAPI5 programs (in NVDA, NVDA's Inflection slider sets it); acceleration multiplies the speech rate in SAPI5 programs (from 0.5x at 0% to 3.0x at 100%, default 50%, no acceleration) and isn't used in NVDA, because NVDA's Rate boost provides higher rates. The rate and pitch sliders go from 0.25x at 0% to 4.0x at 100%, with the normal 1.0x at 50% (see [4.1](#41-speech-rate)).
 - Voice quality: head size, breathiness, roughness and brightness, and bass, midrange and treble, with the "Voice quality..." button under the volume boost (see [4.9](#49-voice-quality))
 - How numbers are read
-- Pause lengths and spelling speed
+- Pause lengths, the one between words included, and spelling speed
 - Spelling letters by their sounds instead of their names
+- Backquote voice tags (see [4.10](#410-voice-tags))
 - Customizing the user dictionaries
 
-Every slider of the Configurator except the pauses shows a percentage, and the screen reader says that same percentage (see [4.1](#41-speech-rate)); the pauses show milliseconds. The arrow keys move a slider by 1% (a pause by 10 ms), and Page Up and Page Down by 10% (a pause by 200 ms).
+Every slider of the Configurator except the pauses shows a percentage, and the screen reader says that same percentage (see [4.1](#41-speech-rate)); the pauses show milliseconds. The arrow keys move a slider by 1% (a pause by 10 ms, the one between words by 5 ms), and Page Up and Page Down by 10% (a pause by 200 ms, the one between words by 50 ms).
 
-Settings are saved in the user folder `%APPDATA%\Laprdus`. Programs that use SAPI5 use all of them. The NVDA add-on uses the rate, pitch and volume with the switches that force them, emoji reading and the user dictionaries; the voice quality, bass, midrange and treble, the volume boost, number reading, the pauses, the spelling speed and spelling by sounds are NVDA's own voice settings (see [3.3](#33-nvda-settings)).
+Settings are saved in the user folder `%APPDATA%\Laprdus`. Programs that use SAPI5 use all of them. The NVDA add-on uses the rate, pitch and volume with the switches that force them, emoji reading and the user dictionaries; the voice quality, bass, midrange and treble, the volume boost, number reading, the pauses, the spelling speed, spelling by sounds and the voice tags are NVDA's own voice settings (see [3.3](#33-nvda-settings)).
 
 ### 4.9 Voice quality
 
@@ -566,6 +578,63 @@ The four voice quality settings follow the voice-parameter model of a classic fo
 - **Treble** – the high frequencies, above 4 kHz: 0 turns them down by 12 dB, 100 turns them up by 12 dB, and 50 leaves the sound exactly as it is. Works for every voice.
 
 A limiter keeps what bass, midrange and treble raise under full loudness, so nothing is clipped. That's why raised tones are heard less at full volume than at a lower volume, the midrange most, where the loudest part of speech lies: Zvonko's midrange at 100 is about 4 dB louder at full volume, and 9 to 12 dB louder at a volume of 25%. Josip's s and š are already at full loudness in his recordings, so a high treble raises them less than his other sounds.
+
+### 4.10 Voice tags
+
+A voice tag is a short command in the text itself: a backquote (the character `` ` ``) with a code right after it. It makes a part of the text be spoken at another rate or pitch, or in another voice. The tags are off until you turn them on, and until then they're read like any other text.
+
+The setting that turns them on is "Backquote voice tags": in NVDA's voice settings, in the Laprdus Configurator (the Options group), in the Reading section on Android, and in the Advanced section on Apple devices. In the command-line program it's the `--voice-tags` option. The Configurator's setting applies to programs that use SAPI5, and so to NVDA when it speaks with a Laprdus SAPI5 voice.
+
+**Turn the tags off before reading the table.** If you listen to the table with Laprdus while they're on, Laprdus carries them out instead of reading them.
+
+| Tag | Meaning |
+|---|---|
+| `` `vs0 `` – `` `vs100 `` | Rate: 50 is normal, 0 the slowest, 100 the fastest |
+| `` `vb0 `` – `` `vb100 `` | Pitch: 50 is normal, 0 the lowest, 100 the highest |
+| `` `vf0 `` – `` `vf100 `` | Inflection: 0 is monotone, 50 the natural melody |
+| `` `vh0 `` – `` `vh100 `` | Head size (see [4.9](#49-voice-quality)); 50 is the voice as it is |
+| `` `vr0 `` – `` `vr100 `` | Roughness (see [4.9](#49-voice-quality)); 50 is the voice as it is |
+| `` `vy0 `` – `` `vy100 `` | Breathiness (see [4.9](#49-voice-quality)); 50 is the voice as it is |
+| `` `vv0 `` – `` `vv100 `` | Volume as a share of the one you set: 100 is your volume, 50 half of it |
+| `` `v0 `` – `` `v8 `` | Voice: 1 Zvonko, 2 Stojan, 3 Detence, 4 Mirsad, 5 Josip, 7 Baba, 8 Đedo; 0 and 6 are the voice you chose. A voice tag also resets the rate, pitch, inflection, volume and voice quality set by the tags before it |
+| `` `p500 `` | A pause in milliseconds (500 here), at most 10000 |
+| `` `ts0 ``, `` `ts1 ``, `` `ts2 `` | Spelling: 0 turns it off, 1 spells letters and digits, 2 spells every character |
+| `` `lhr ``, `` `lsr ``, `` `lbs ``, `` `lsl `` | Language: Croatian, Serbian, Bosnian, Slovenian |
+| `` `00 ``, `` `0 ``, `` `1 ``, `` `2 ``, `` `3 ``, `` `4 `` | Emphasis of the next word: 00 reduced, 0 none, 1 normal, 2 to 4 increasingly strong |
+
+Example:
+
+```
+`vs70 Ovo je brže. `vs50 `vb70 Ovo je više. `v5 Ovo govori Josip. `p500 Ovo dolazi nakon pola sekunde.
+```
+
+- A tag is written in small letters. It stands at the start of the text, after a space, after an opening bracket or quotation mark, or right after another tag, and a space or punctuation follows it. A backquote that doesn't start such a tag, for example in program code, stays part of the text.
+- A number over 100 for a slider counts as 100.
+- A tag holds to the end of the text Laprdus was given at once, and the next one starts with your own settings. That's why no web page can change your voice for good. When NVDA reads a whole document, it sends it line by line, so a tag holds only to the end of its line.
+- When text is spelled, the tags are read character by character.
+
+### 4.11 SSML
+
+SSML is a W3C standard with which programs mark in a text how it should be spoken. Laprdus always supports it, with nothing to turn on. It takes only a text that is such a document as a whole, from `<speak>` to `</speak>`, for SSML. A text that only mentions SSML, such as an article or source code, is read like any other. The NVDA add-on never looks for SSML in the text you read, because NVDA sends it changes of the voice in another way.
+
+| Element | What it does |
+|---|---|
+| `<prosody>` | Rate (`rate`), pitch (`pitch`), melody range (`range`) and volume (`volume`) |
+| `<break>` | A pause, given by its length (`time`) or strength (`strength`), at most 10 seconds |
+| `<p>`, `<s>` | Paragraph and sentence: a short pause between them |
+| `<voice>` | Voice, by its name (`name`), language, gender or age |
+| `<lang>` | Language: any that Laprdus speaks (Croatian, Serbian, Bosnian, Slovenian and Polish); with any other the language stays as it was |
+| `<say-as>` | Spelling (`characters`), digit by digit (`digits`) or a date (`date`) |
+| `<emphasis>` | Emphasis on words |
+| `<sub>` | The replacement (`alias`) is spoken instead of the text |
+
+Example:
+
+```
+<speak>Ovo je <emphasis>važno</emphasis>. <break time="500ms"/> <prosody rate="slow">Ovo je sporije.</prosody></speak>
+```
+
+Of all other elements, the text is spoken. The rate, pitch, volume and language of the SSML don't apply while forcing the Laprdus values is on. With the `--plain` option you can tell the command-line program to read an SSML document as it is written.
 
 ---
 

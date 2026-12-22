@@ -12,7 +12,7 @@ use crate::formant::phones::{Accent, Ph, Phone};
 use crate::prosody::Utterance;
 use crate::text::frontend::letters::{self, MARK_STRESS, is_one_of, to_lower};
 use crate::text::frontend::tokenizer::{expand_words, join_camel, phonemize_letter_sound_in, tokenize};
-use crate::text::frontend::utterance::{self, ensure_accent, finish_utterance};
+use crate::text::frontend::utterance::{self, ensure_accent, finish_utterance, pauses_between};
 use crate::text::frontend::{Alphabet, LanguageWords, Word};
 use crate::text::{Punctuation, cyrillic, table};
 
@@ -300,12 +300,23 @@ fn push_nasal_glide(phones: &mut Vec<Phone>) {
 }
 
 /// One clause of Polish text to phones, with the user's accent entries.
-pub fn process(text: &[char], punct: Punctuation, letter_sounds: bool, user: Option<&Lexicon>) -> Utterance {
+pub fn process(
+    text: &[char],
+    punct: Punctuation,
+    letter_sounds: bool,
+    word_pauses: bool,
+    user: Option<&Lexicon>,
+) -> Utterance {
     // The melody and the final lengthening of Polish ("The melody of a word
     // said alone" and "The end of a Polish statement and the wh-question" in
     // 4b of docs/formant.md)
-    let mut utt =
-        Utterance { falling_nucleus: true, long_final_nasal: true, melody: melody::MELODY, ..Utterance::default() };
+    let mut utt = Utterance {
+        falling_nucleus: true,
+        long_final_nasal: true,
+        melody: melody::MELODY,
+        word_pauses,
+        ..Utterance::default()
+    };
     let tokens = tokenize(&cyrillic::to_latin(&compose(text)), &Polish);
     let tokens = join_camel(tokens, syllable_count, |_| false);
     let mut words = expand_words(tokens, &Polish, letter_sounds);
@@ -450,7 +461,9 @@ pub fn process(text: &[char], punct: Punctuation, letter_sounds: bool, user: Opt
     // or sonorant (w oknie, z ojcem)
     let leans: Vec<bool> =
         (0..count).map(|i| i + 1 < count && (words::is_proclitic(&words[i].w) || words[i].nuclei.is_empty())).collect();
-    phonemize::assimilate(&mut words, &origins, &leans, &own_end);
+    // (nothing reaches over the user's pause between words)
+    let paused = if word_pauses { pauses_between(&words) } else { vec![false; count] };
+    phonemize::assimilate(&mut words, &origins, &leans, &own_end, &paused);
 
     ensure_accent(&mut words);
     finish_utterance(&mut words, punct, words::is_question_word, false, &mut utt);

@@ -204,8 +204,8 @@ impl Frontend {
 impl crate::text::Frontend for Frontend {
     /// A lone letter in the text is its sound only where the spelling mode
     /// asks for it and the language allows it ([`Rules::letter_sounds`]).
-    fn process(&self, text: &[char], punct: Punctuation, letter_sounds: bool) -> Utterance {
-        self.frontend.process(text, punct, letter_sounds && self.rules.letter_sounds())
+    fn read(&self, text: &[char], punct: Punctuation, letter_sounds: bool, word_pauses: bool) -> Utterance {
+        self.frontend.read(text, punct, letter_sounds && self.rules.letter_sounds(), word_pauses)
     }
 
     fn letter_sound(&self, letter: &[char]) -> Utterance {

@@ -535,8 +535,9 @@ fn is_voiced(ph: Ph) -> bool {
 /// `leans` whether a word leans on the next one.
 ///
 /// A word marked in `own_end` keeps the voicing of its end whatever the
-/// word after it begins with: the letters of an acronym.
-pub fn assimilate(words: &mut [Word], origins: &[Vec<u8>], leans: &[bool], own_end: &[bool]) {
+/// word after it begins with: the letters of an acronym. One marked in
+/// `paused` stands after the user's pause between words.
+pub fn assimilate(words: &mut [Word], origins: &[Vec<u8>], leans: &[bool], own_end: &[bool], paused: &[bool]) {
     let silent = |from: u8, ph: Ph| from & (FROM_W | FROM_RZ) != 0 && is_voiced(ph);
 
     // 1. w and rz after a voiceless consonant of their word
@@ -591,7 +592,7 @@ pub fn assimilate(words: &mut [Word], origins: &[Vec<u8>], leans: &[bool], own_e
             // w and rz voice nothing; voiceless, they devoice what is before
             state = if silent(from, now) { None } else { Some(is_voiced(now)) };
         }
-        head = if word.break_before || word.item_break {
+        head = if word.break_before || word.item_break || paused.get(wi).copied().unwrap_or(false) {
             None
         } else {
             Some((word.phones[0].ph, origin.first().copied().unwrap_or(0)))

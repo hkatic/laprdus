@@ -52,6 +52,8 @@ msgid ""
 "- The reading settings are NVDA's own voice settings, taken once from the Laprdus Configurator: letters spelled by their sounds (b, c, d; on by default), numbers digit by digit, the pauses after a sentence, after a comma and at a new line, and the spelling speed; capital letters are spelled at NVDA's capital pitch change, as with NVDA's other synthesizers\n"
 "- Your pronunciation, spelling, emoji and accent dictionaries can have a file for one language (user_sl.json, accents_hr.json), and your entries come before the bundled ones\n"
 "- The add-on, its user guide and the Laprdus Configurator are available in English, Croatian, Serbian and Slovenian: all follow NVDA's language\n"
+"- Pause between words: a silence of up to 2 seconds between the words, for slow and clear reading (0 until you set it)\n"
+"- Backquote voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause (off until you turn them on; the user guide lists them)\n"
 "- Fixed: user spelling and emoji dictionary entries had no effect\n"
 msgstr ""
 "Laprdus 2.0 za NVDA.\n"
@@ -65,6 +67,8 @@ msgstr ""
 "- Podešavanja čitanja su NVDA sopstvena podešavanja glasa, jednom preuzeta iz Laprdus konfiguratora: sricanje slova glasovima (b, c, d; podrazumevano uključeno), brojevi cifru po cifru, pauze posle rečenice, posle zareza i kod novog reda i brzina sricanja; velika slova se sriču uz promenu visine za velika slova iz NVDA-a, kao kod drugih sintetizatora u NVDA-u\n"
 "- Vaši rečnici izgovora, sricanja, emodžija i naglasaka mogu da imaju datoteku za jedan jezik (user_sl.json, accents_hr.json), a vaši unosi dolaze pre ugrađenih\n"
 "- Dodatak, njegovo korisničko uputstvo i Laprdus konfigurator dostupni su na engleskom, hrvatskom, srpskom i slovenačkom jeziku: svi prate jezik NVDA-a\n"
+"- Pauza između reči: tišina do 2 sekunde između reči, za polagano i razgovetno čitanje (0 dok je ne podesite)\n"
+"- Glasovne oznake sa obrnutim apostrofom: obrnuti apostrof i kratak kod u tekstu menjaju brzinu, visinu ili glas ili dodaju pauzu (isključene dok ih ne uključite; spisak je u korisničkom priručniku)\n"
 "- Ispravljeno: korisnički unosi u rečnicima sricanja i emodžija nisu imali efekta\n"
 
 #. Translators: Name of the Laprdus submenu in NVDA main menu
@@ -176,6 +180,14 @@ msgstr "Čitaj b&rojeve cifru po cifru"
 msgid "Speak numbers digit by digit"
 msgstr "Čitaj brojeve cifru po cifru"
 
+#. Translators: Label for the setting that follows voice tags in the text: a backquote and a code, such as `vs75 for the rate
+msgid "Back&quote voice tags"
+msgstr "Glasovne o&znake sa obrnutim apostrofom"
+
+#. Translators: Name of the setting that follows voice tags in the text
+msgid "Backquote voice tags"
+msgstr "Glasovne oznake sa obrnutim apostrofom"
+
 #. Translators: Label for the pause after a sentence, in milliseconds
 msgid "Pause a&fter a sentence (ms)"
 msgstr "Pauza posle r&ečenice (ms)"
@@ -199,6 +211,14 @@ msgstr "Pa&uza kod novog reda (ms)"
 #. Translators: Name of the pause at a new line
 msgid "Pause at a new line"
 msgstr "Pauza kod novog reda"
+
+#. Translators: Label for the pause between words, in milliseconds
+msgid "Pause between words (ms)"
+msgstr "Pauza iz&među reči (ms)"
+
+#. Translators: Name of the pause between words
+msgid "Pause between words"
+msgstr "Pauza između reči"
 
 #. Translators: Label for the spelling speed (lower values add longer pauses between spelled characters)
 msgid "Spelling speed"

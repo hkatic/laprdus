@@ -17,12 +17,13 @@
 use engine::dictionary::{Kind, language_file};
 use engine::engine::{CancelHandle, Engine, Error};
 use engine::language::Language;
+use engine::markup::HostLocks;
 use engine::params::{NumberMode, PauseSettings, SpellingMode, VoiceParams};
 use engine::text::frontend::UserLexicon;
 use engine::voice::{self, VOICES};
-use jni::JNIEnv;
-use jni::objects::{JByteArray, JObject, JString, JValue};
+use jni::objects::{GlobalRef, JByteArray, JObject, JString, JValue};
 use jni::sys::{jboolean, jfloat, jint, jlong, jobject, jshortArray, jstring};
+use jni::{JNIEnv, JavaVM};
 use std::collections::HashMap;
 use std::ops::ControlFlow;
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -189,6 +190,19 @@ fn asset(env: &mut JNIEnv, manager: &JObject, path: &str) -> Option<Vec<u8>> {
             None
         }
     }
+}
+
+/// Reads the recordings of a voice a text speaks with besides the voice in use
+/// (`<voice>` in SSML, a voice tag) from the asset `voices/<file>`. It keeps
+/// the app's `AssetManager`, and runs inside a synthesis: on the thread that
+/// asked for it, which is Java's.
+fn voice_loader(env: &mut JNIEnv, manager: &JObject) -> Option<impl FnMut(&str) -> Option<Vec<u8>> + Send + 'static> {
+    let keep = |env: &mut JNIEnv| -> jni::errors::Result<(JavaVM, GlobalRef)> {
+        Ok((env.get_java_vm()?, env.new_global_ref(manager)?))
+    };
+    let kept = keep(env).map(Some);
+    let (vm, manager) = or_failure(env, "Keeping the asset manager", kept, None)?;
+    Some(move |file: &str| asset(&mut vm.get_env().ok()?, manager.as_obj(), &format!("voices/{file}")))
 }
 
 /// The bundled dictionary files the engine may ask for, in the asset folder
@@ -462,6 +476,33 @@ pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeSetTreb
     change(handle, |params| params.treble = value);
 }
 
+/// Voice tags in the text (a backquote and a code), off by default.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeSetVoiceTags(
+    _env: JNIEnv,
+    _this: JObject,
+    handle: jlong,
+    enabled: jboolean,
+) {
+    change(handle, |params| params.voice_tags = enabled != 0);
+}
+
+/// Which values of an application's SSML the user's settings overrule: those
+/// of the "Force" switches.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeSetHostLocks(
+    _env: JNIEnv,
+    _this: JObject,
+    handle: jlong,
+    rate: jboolean,
+    pitch: jboolean,
+    volume: jboolean,
+    language: jboolean,
+) {
+    let locks = HostLocks { rate: rate != 0, pitch: pitch != 0, volume: volume != 0, language: language != 0 };
+    with(handle, (), |engine| engine.set_host_locks(locks));
+}
+
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeGetNominalWpm(
     mut env: JNIEnv,
@@ -634,7 +675,14 @@ pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeSetVoic
     };
     // The asset is read before the engine is locked: reading calls into Java.
     let data = voice.data_file().and_then(|file| asset(&mut env, &asset_manager, &format!("voices/{file}")));
-    match with(handle, None, |engine| Some(engine.set_voice_from(voice.id, |_| data))) {
+    let loader = voice_loader(&mut env, &asset_manager);
+    let set = |engine: &mut Engine| {
+        if let Some(loader) = loader {
+            engine.set_voice_loader(loader);
+        }
+        Some(engine.set_voice_from(voice.id, |_| data))
+    };
+    match with(handle, None, set) {
         Some(Ok(())) => java_string(&mut env, voice.id),
         Some(Err(error)) => {
             log_error(&mut env, &error.to_string());
@@ -805,6 +853,26 @@ pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeGetComm
     handle: jlong,
 ) -> jint {
     with(handle, 100, |engine| engine.params().pause_settings.comma_pause_ms as jint)
+}
+
+/// The pause between words, 0 for none.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeSetWordPause(
+    _env: JNIEnv,
+    _this: JObject,
+    handle: jlong,
+    pause_ms: jint,
+) {
+    pauses(handle, |pauses| pauses.word_pause_ms = pause_ms.max(0) as u32);
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeGetWordPause(
+    _env: JNIEnv,
+    _this: JObject,
+    handle: jlong,
+) -> jint {
+    with(handle, 0, |engine| engine.params().pause_settings.word_pause_ms as jint)
 }
 
 #[unsafe(no_mangle)]

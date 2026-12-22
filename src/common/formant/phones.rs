@@ -797,6 +797,9 @@ pub struct Phone {
     pub break_before: bool,
     /// ... and it is the longer one between two items (`ITEM_BREAK_MARK`).
     pub item_break: bool,
+    /// The user's pause between words stands before this word
+    /// (`Utterance::word_pause_ms`).
+    pub word_pause: bool,
     pub accent: Accent,
     /// 0 clitic, 1 function word, 2 content word.
     pub prominence: u8,
@@ -812,6 +815,9 @@ pub struct Phone {
     /// raises a softened l and starts the vowel after it at the palatal F2.
     /// Only the Polish front end sets it.
     pub palatalized: bool,
+    /// How many changes of style (`STYLE_MARK`) the clause has had up to
+    /// this word.
+    pub style: u16,
 }
 
 impl Default for Phone {
@@ -828,12 +834,14 @@ impl Default for Phone {
             lone_letter: false,
             break_before: false,
             item_break: false,
+            word_pause: false,
             accent: Accent::None,
             prominence: 0,
             word: 0,
             syllable: -1,
             word_syllables: 1,
             palatalized: false,
+            style: 0,
         }
     }
 }

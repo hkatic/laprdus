@@ -12,6 +12,7 @@ pub mod engine;
 pub mod formant;
 pub mod language;
 pub mod languages;
+pub mod markup;
 mod math;
 pub mod params;
 pub mod prosody;

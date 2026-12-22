@@ -28,7 +28,9 @@
 #    no table of NVDA names, wherever NVDA's table for that text would not
 #    keep the period at the user's level; the engine reads a one dot leader
 #    between digits as the period again (restore_carried_points() in
-#    src/common/text/numbers/mod.rs), before its dictionaries and numbers.
+#    src/common/text/numbers/mod.rs), before its dictionaries and numbers, and
+# 3. where the user has switched the voice tags on, writes the backquote of
+#    every one as a character NVDA leaves alone (_voiceTags.py).
 #
 # Laprdus therefore gets in Slovenian exactly what it gets in Croatian. A
 # stretch NVDA's automatic language switching gives another synthesizer's
@@ -38,7 +40,7 @@
 # (tests/nvda/test_global_plugin.py runs it without NVDA). Python 3.7.
 import re
 
-from . import _dates
+from . import _dates, _voiceTags
 
 CARRIER = "\u2024"
 _PERIOD_BETWEEN_DIGITS = re.compile(r"(?<=[0-9])\.(?=[0-9])")
@@ -99,6 +101,15 @@ def laprdus_speaker(synth):
 	return speaks
 
 
+def voice_tags_on(synth, settings_file):
+	"""Whether the user has switched the voice tags on for the Laprdus voice
+	that speaks through `synth`: the setting of the add-on's own driver, or for
+	a SAPI5 voice that of settings.json (a _voiceTags.SettingsFile)."""
+	if getattr(synth, "name", None) == "laprdus":
+		return bool(getattr(synth, "voiceTags", False))
+	return settings_file.voice_tags()
+
+
 class Context(object):
 	"""What filter_sequence() needs to know of NVDA.
 
@@ -108,10 +119,12 @@ class Context(object):
 	keeps_period(locale): whether NVDA's table for `locale` keeps a period
 	between digits at `level`;
 	speaks(language): what laprdus_speaker() returned;
-	lang_change: NVDA's LangChangeCommand class, or None.
+	lang_change: NVDA's LangChangeCommand class, or None;
+	voice_tags: what voice_tags_on() returned.
 	"""
 
-	def __init__(self, level, language, auto_language, auto_dialect, keeps_period, speaks, lang_change):
+	def __init__(self, level, language, auto_language, auto_dialect, keeps_period, speaks, lang_change,
+			voice_tags=False):
 		self.level = level
 		self.language = language or ""
 		self.auto_language = auto_language
@@ -119,6 +132,7 @@ class Context(object):
 		self.keeps_period = keeps_period
 		self.speaks = speaks
 		self.lang_change = lang_change
+		self.voice_tags = voice_tags
 
 
 def carried_periods(text):
@@ -137,6 +151,8 @@ def filter_text(text, language, context):
 	text = _dates.spaced_dates(text, context.level)
 	if _PERIOD_BETWEEN_DIGITS.search(text) and not context.keeps_period(language):
 		text = carried_periods(text)
+	if context.voice_tags:
+		text = _voiceTags.carried_tags(text)
 	return text
 
 

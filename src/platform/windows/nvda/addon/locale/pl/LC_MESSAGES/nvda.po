@@ -52,6 +52,8 @@ msgid ""
 "- The reading settings are NVDA's own voice settings, taken once from the Laprdus Configurator: letters spelled by their sounds (b, c, d; on by default), numbers digit by digit, the pauses after a sentence, after a comma and at a new line, and the spelling speed; capital letters are spelled at NVDA's capital pitch change, as with NVDA's other synthesizers\n"
 "- Your pronunciation, spelling, emoji and accent dictionaries can have a file for one language (user_sl.json, accents_hr.json), and your entries come before the bundled ones\n"
 "- The add-on, its user guide and the Laprdus Configurator are available in English, Croatian, Serbian and Slovenian: all follow NVDA's language\n"
+"- Pause between words: a silence of up to 2 seconds between the words, for slow and clear reading (0 until you set it)\n"
+"- Backquote voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause (off until you turn them on; the user guide lists them)\n"
 "- Fixed: user spelling and emoji dictionary entries had no effect\n"
 msgstr ""
 "Laprdus 2.0 dla NVDA.\n"
@@ -65,6 +67,8 @@ msgstr ""
 "- Ustawienia czytania są własnymi ustawieniami głosu NVDA, przejętymi jednorazowo z Konfiguratora Laprdus: literowanie liter ich dźwiękami (b, c, d; domyślnie włączone), czytanie liczb cyfra po cyfrze, pauzy po zdaniu, po przecinku i po wierszu oraz szybkość literowania; wielkie litery są literowane z podwyższeniem wysokości, którego NVDA używa dla wielkich liter, jak w innych syntezatorach NVDA\n"
 "- Twoje słowniki wymowy, literowania, emoji i akcentów mogą mieć plik dla jednego języka (user_sl.json, accents_hr.json), a twoje wpisy mają pierwszeństwo przed wbudowanymi\n"
 "- Dodatek, jego podręcznik użytkownika i Konfigurator Laprdus są dostępne po angielsku, chorwacku, serbsku i słoweńsku: wszystkie korzystają z języka NVDA\n"
+"- Pauza między słowami: do 2 sekund ciszy między słowami, do powolnego i wyraźnego czytania (0, dopóki jej nie ustawisz)\n"
+"- Znaczniki głosowe z grawisem: grawis i krótki kod w tekście zmieniają szybkość, wysokość lub głos albo dodają pauzę (wyłączone, dopóki ich nie włączysz; ich listę zawiera podręcznik użytkownika)\n"
 "- Poprawiono: wpisy użytkownika w słownikach literowania i emoji nie działały\n"
 
 #. Translators: Name of the Laprdus submenu in NVDA main menu
@@ -203,3 +207,19 @@ msgstr "Pauza po wierszu"
 #. Translators: Label for the spelling speed (lower values add longer pauses between spelled characters)
 msgid "Spelling speed"
 msgstr "Szybkość literowania"
+
+#. Translators: Label for the setting that follows voice tags in the text: a backquote and a code, such as `vs75 for the rate
+msgid "Back&quote voice tags"
+msgstr "Znaczniki głosowe z grawisem"
+
+#. Translators: Name of the setting that follows voice tags in the text
+msgid "Backquote voice tags"
+msgstr "Znaczniki głosowe z grawisem"
+
+#. Translators: Label for the pause between words, in milliseconds
+msgid "Pause between words (ms)"
+msgstr "Pauza między słowami (ms)"
+
+#. Translators: Name of the pause between words
+msgid "Pause between words"
+msgstr "Pauza między słowami"

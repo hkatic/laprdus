@@ -71,6 +71,8 @@ fn utterance(flags: &str, phones: &str) -> Utterance {
                 word_syllables: n[6] as u8,
                 // the C++ engine had no softened consonants (Polish, I-25)
                 palatalized: false,
+                style: 0,
+                word_pause: false,
             }
         })
         .collect();

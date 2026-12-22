@@ -109,6 +109,8 @@ class SettingsScreenAccessibilityTest {
         override fun setSentencePause(pauseMs: Int) { calls += "sentencePause $pauseMs" }
         override fun setCommaPause(pauseMs: Int) { calls += "commaPause $pauseMs" }
         override fun setNewlinePause(pauseMs: Int) { calls += "newlinePause $pauseMs" }
+        override fun setWordPause(pauseMs: Int) { calls += "wordPause $pauseMs" }
+        override fun setVoiceTags(enabled: Boolean) { calls += "voiceTags $enabled" }
         override fun setNumberMode(mode: Int) { calls += "numberMode $mode" }
         override fun setSpellingSpeed(percent: Int) { calls += "spellingSpeed $percent" }
         override fun setLetterSounds(enabled: Boolean) { calls += "letterSounds $enabled" }
@@ -312,8 +314,8 @@ class SettingsScreenAccessibilityTest {
             .fetchSemanticsNodes()
         // Rate, pitch, volume, acceleration, inflection, the four voice
         // quality settings, bass, midrange and treble (2026-12-01, the
-        // midrange 2026-12-02), spelling speed, three pauses.
-        assertEquals(16, sliders.size)
+        // midrange 2026-12-02), spelling speed, four pauses.
+        assertEquals(17, sliders.size)
         for (node in sliders) {
             val label = node.config[SemanticsProperties.ContentDescription].first()
             // Compose reports only nodes on screen.
@@ -347,6 +349,7 @@ class SettingsScreenAccessibilityTest {
         R.string.setting_sentence_pause to R.string.restore_default_sentence_pause,
         R.string.setting_comma_pause to R.string.restore_default_comma_pause,
         R.string.setting_newline_pause to R.string.restore_default_newline_pause,
+        R.string.setting_word_pause to R.string.restore_default_word_pause,
     )
 
     private fun restoreButton(@StringRes name: Int) =
@@ -418,6 +421,22 @@ class SettingsScreenAccessibilityTest {
             .performScrollTo()
             .performSemanticsAction(SemanticsActions.SetProgress) { it(50f) }
         assertEquals(listOf("speed 1.0"), actions.calls)
+    }
+
+    @Test
+    fun pauseBetweenWords_movesByFiveMilliseconds() {
+        show(uiState = state.copy(wordPause = 15))
+        // 15 ms is the third position; TalkBack hears the milliseconds
+        val slider = rule.onNode(
+            hasContentDescription(s(R.string.setting_word_pause), substring = true) and
+                hasState(s(R.string.format_milliseconds, 15))
+        ).performScrollTo()
+        val range = slider.fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo]
+        assertEquals(3f, range.current, 1e-3f)
+        assertEquals(SettingFormat.WORD_PAUSE_POSITIONS, range.range)
+        assertEquals(75, range.steps)
+        slider.performSemanticsAction(SemanticsActions.SetProgress) { it(4f) }
+        assertEquals(listOf("wordPause 20"), actions.calls)
     }
 
     // ==========================================================================
@@ -541,10 +560,10 @@ class SettingsScreenAccessibilityTest {
     fun everySetting_isOneStop() {
         show()
         // Back; voice, language, rate, pitch, volume, more voice settings;
-        // four force switches; spelling, spelling speed, digits, emoji;
-        // three pauses; user dictionaries, manage dictionaries; about; and
-        // the restore button after each of the 7 sliders (I-16).
-        rule.onAllNodes(isControl).assertCountEquals(28)
+        // four force switches; spelling, spelling speed, digits, emoji,
+        // voice tags; four pauses; user dictionaries, manage dictionaries; about; and
+        // the restore button after each of the 8 sliders (I-16).
+        rule.onAllNodes(isControl).assertCountEquals(31)
     }
 
     @Test
@@ -553,7 +572,7 @@ class SettingsScreenAccessibilityTest {
         // Expanded: acceleration, inflection, volume boost, head size,
         // breathiness, roughness, brightness, bass, midrange, treble, and
         // the restore button after each of their 9 sliders.
-        rule.onAllNodes(isControl).assertCountEquals(47)
+        rule.onAllNodes(isControl).assertCountEquals(50)
     }
 
     @Test

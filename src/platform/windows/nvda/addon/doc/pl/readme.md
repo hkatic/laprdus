@@ -31,6 +31,8 @@ Wersja 2.0
     - [4.7 Literowanie](#47-literowanie)
     - [4.8 Konfigurator Laprdus (Windows)](#48-konfigurator-laprdus-windows)
     - [4.9 Jakość głosu](#49-jakość-głosu)
+    - [4.10 Znaczniki głosowe](#410-znaczniki-głosowe)
+    - [4.11 SSML](#411-ssml)
 5. [Słowniki](#5-słowniki)
     - [5.1 Rodzaje słowników](#51-rodzaje-słowników)
     - [5.2 Lokalizacja plików słowników](#52-lokalizacja-plików-słowników)
@@ -94,7 +96,8 @@ Laprdus oferuje następujące funkcje:
 - Suwaki w procentach: 50% to wartość normalna, a czytnik ekranu wypowiada ten sam procent, który widzisz
 - Naturalna intonacja zgodna z interpunkcją
 - Czytanie liczb w całości lub cyfra po cyfrze
-- Regulacja długości pauz po różnych znakach interpunkcyjnych
+- Regulacja długości pauz po różnych znakach interpunkcyjnych i między słowami
+- Znaczniki głosowe w tekście, które zmieniają szybkość, wysokość lub głos, oraz obsługa SSML
 - Słowniki użytkownika do dostosowania wymowy słów, wyrażeń, symboli i emoji
 
 ---
@@ -367,6 +370,8 @@ echo "Tekst" | laprdus
 | `-B, --volume-boost` | Wzmocnienie głośności: głośniejsza mowa dzięki ogranicznikowi szczytów, do hałaśliwych miejsc |
 | `-d, --numbers-digits` | Czytaj liczby cyfra po cyfrze |
 | `-s, --spell` | Literuj tekst znak po znaku |
+| `--voice-tags` | Wykonuj znaczniki głosowe w tekście (zobacz [4.10](#410-znaczniki-głosowe)); bez tej opcji są czytane jak tekst |
+| `--plain` | Czytaj dokument SSML tak, jak jest zapisany (zobacz [4.11](#411-ssml)) |
 | `-S, --spelling-speed` | Szybkość literowania, 0-100; niższe wartości wydłużają pauzy (domyślnie: 50) |
 | `-m, --spelling-mode` | Literowanie: `sounds` (głoski: b, c, d; domyślnie) lub `names` (nazwy liter: be, ce, de) |
 | `-c, --comma-pauses` | Długość pauzy po przecinku w ms (domyślnie: 100) |
@@ -374,6 +379,7 @@ echo "Tekst" | laprdus
 | `-x, --exclamationmark-pauses` | Długość pauzy po wykrzykniku w ms (domyślnie: 70) |
 | `-q, --questionmark-pauses` | Długość pauzy po pytajniku w ms (domyślnie: 60) |
 | `-n, --newline-pauses` | Długość pauzy przy nowym wierszu w ms (domyślnie: 100) |
+| `--word-pauses MS` | Długość pauzy między słowami w ms (domyślnie: 0 = bez pauzy) |
 | `-D, --data-dir` | Folder z danymi głosów |
 | `-o, --output-file` | Zapisz mowę do pliku WAV |
 | `-i, --input-file` | Wczytaj tekst z pliku |
@@ -397,9 +403,10 @@ Gdy używasz Laprdusa z czytnikiem ekranu NVDA, ustawienia głosu możesz zmieni
     - Podkręć szybkość (każda pozycja suwaka prędkości staje się trzy razy szybsza)
     - Wzmocnienie głośności (głośniejsza mowa, zobacz [4.3](#43-głośność))
     - Rozmiar głowy, Oddech, Chropowatość, Jasność, Tony niskie, Tony średnie i Tony wysokie (zobacz [4.9](#49-jakość-głosu))
-    - Literuj litery ich dźwiękami, Czytaj liczby cyfra po cyfrze, pauzy po zdaniu, po przecinku i po wierszu oraz szybkość literowania (zobacz [4.4](#44-pauzy), [4.5](#45-sposób-czytania-liczb) i [4.7](#47-literowanie))
+    - Literuj litery ich dźwiękami, Czytaj liczby cyfra po cyfrze, pauzy po zdaniu, po przecinku, po wierszu i między słowami oraz szybkość literowania (zobacz [4.4](#44-pauzy), [4.5](#45-sposób-czytania-liczb) i [4.7](#47-literowanie))
+    - Znaczniki głosowe z grawisem (zobacz [4.10](#410-znaczniki-głosowe))
 
-**Ustawienia przejmowane jednorazowo z Konfiguratora Laprdus.** Wzmocnienie głośności, literowanie liter ich dźwiękami, czytanie liczb cyfra po cyfrze, trzy pauzy i szybkość literowania są własnymi ustawieniami NVDA, które NVDA zapisuje tak jak inne ustawienia głosu (także w profilach konfiguracji). Ma je również Konfigurator Laprdus, a do tej wersji dodatek używał jego wartości. Aby nic, co tam ustawiono, nie przepadło, dodatek przejmuje każde z tych ustawień z Konfiguratora (`settings.json`) jeden raz: wtedy, gdy NVDA po raz pierwszy nie ma jego zapisanej wartości, na przykład po zainstalowaniu tej wersji. Potem zmieniaj je w ustawieniach głosu NVDA: wartości tych ustawień w Konfiguratorze dotyczą tylko programów korzystających z SAPI5. Jeśli przywrócisz konfigurację NVDA do ustawień fabrycznych, dodatek przejmie je z Konfiguratora jeszcze raz. Jakość głosu oraz tony niskie, średnie i wysokie zawsze były własnymi ustawieniami NVDA i nie są przejmowane z Konfiguratora. Czytanie emoji, przełączniki wymuszające szybkość, wysokość i głośność Laprdusa oraz słowniki użytkownika nadal ustawia się w Konfiguratorze, tak samo dla NVDA i dla SAPI5.
+**Ustawienia przejmowane jednorazowo z Konfiguratora Laprdus.** Wzmocnienie głośności, literowanie liter ich dźwiękami, czytanie liczb cyfra po cyfrze, trzy pauzy i szybkość literowania są własnymi ustawieniami NVDA, które NVDA zapisuje tak jak inne ustawienia głosu (także w profilach konfiguracji). Ma je również Konfigurator Laprdus, a do tej wersji dodatek używał jego wartości. Aby nic, co tam ustawiono, nie przepadło, dodatek przejmuje każde z tych ustawień z Konfiguratora (`settings.json`) jeden raz: wtedy, gdy NVDA po raz pierwszy nie ma jego zapisanej wartości, na przykład po zainstalowaniu tej wersji. Potem zmieniaj je w ustawieniach głosu NVDA: wartości tych ustawień w Konfiguratorze dotyczą tylko programów korzystających z SAPI5. Jeśli przywrócisz konfigurację NVDA do ustawień fabrycznych, dodatek przejmie je z Konfiguratora jeszcze raz. Jakość głosu oraz tony niskie, średnie i wysokie zawsze były własnymi ustawieniami NVDA i nie są przejmowane z Konfiguratora. Czytanie emoji, przełączniki wymuszające szybkość, wysokość i głośność Laprdusa oraz słowniki użytkownika nadal ustawia się w Konfiguratorze, tak samo dla NVDA i dla SAPI5. Pauza między słowami i znaczniki głosowe nie są przejmowane: w NVDA pauza wynosi 0, a znaczniki są wyłączone, dopóki nie zmienisz ich tam.
 
 **Język jest niezależny od głosu.** Język wybierasz na osobnej liście rozwijanej „Język”, która znajduje się przed głosem, jak w syntezatorze B, a lista „Głos” pokazuje głosy tego języka, pod nazwami, jakie w nim mają. Zvonko, Stojan i Mirsad mówią we wszystkich pięciu językach i w każdym mają własną nazwę: Stojan po chorwacku nazywa się Krešimir, Zvonko po słoweńsku Boštjan, a po polsku Janusz. Głosy śpiewające mówią we wszystkich pięciu językach pod tymi samymi nazwami, a Josip, Detence, Baba i Đedo po chorwacku, serbsku i bośniacku. Gdy wybierzesz inny język, lista głosów od razu się zmienia; jeśli twój głos nie mówi w nowym języku (Josip, gdy wybierzesz słoweński lub polski), głosem staje się Zvonko. Język określa reguły wymowy, słownik akcentów, nazwy liter przy literowaniu i słowa oznaczające liczby (*tisuća*, *milijun* po chorwacku; *hiljada*, *milion* po serbsku i bośniacku; *tisoč*, *milijon* po słoweńsku; *tysiąc*, *milion* po polsku, gdzie liczebniki zgadzają się z rzeczownikiem w przypadku i rodzaju): dzięki temu Josip może mówić po serbsku, a Stojan po chorwacku, słoweńsku lub polsku. Po nowej instalacji Laprdus mówi w języku NVDA, jeśli jest to chorwacki, serbski, bośniacki, słoweński lub polski, a w przeciwnym razie po chorwacku; wybrany przez ciebie język NVDA zapamiętuje tak jak inne ustawienia. Ustawienie Język znajduje się też w pierścieniu ustawień syntezatora (Ctrl+NVDA+strzałki). NVDA nazywa słowniki głosu od nazwy głosu, więc słownik głosu Stojana po serbsku nie jest słownikiem Krešimira po chorwacku.
 
@@ -420,6 +427,7 @@ Aplikacja Laprdus na Androida ma ekran ustawień, na którym możesz:
 7. Ustawić sposób czytania liczb
 8. Zmienić długość pauz i szybkość literowania
 9. Wybrać, czy litery mają być literowane nazwami, czy głoskami
+10. Włączyć lub wyłączyć znaczniki głosowe (zobacz [4.10](#410-znaczniki-głosowe))
 
 Aby otworzyć ustawienia:
 
@@ -474,8 +482,11 @@ Laprdus automatycznie wstawia pauzy po znakach interpunkcyjnych, aby mowa brzmia
 - **Pytajnik** - pauza po pytajniku (domyślnie: 100 ms w ustawieniach użytkownika, 60 ms w programie wiersza poleceń)
 - **Przecinek** - krótka pauza wewnątrz zdania (domyślnie: 100 ms)
 - **Nowy wiersz** - pauza przy podziale wiersza (domyślnie: 100 ms)
+- **Między słowami** - pauza między każdymi dwoma słowami (domyślnie: 0 ms, bez pauzy)
 
-Wartości podawane są w milisekundach (ms). Zakres wynosi od 0 do 2000 ms. W NVDA pauza po zdaniu (kropce, wykrzykniku, pytajniku), pauza po przecinku i pauza po wierszu to suwaki w ustawieniach głosu NVDA, z krokiem 10 ms (zobacz [3.3](#33-ustawienia-nvda)).
+Wartości podawane są w milisekundach (ms). Zakres wynosi od 0 do 2000 ms. W NVDA pauza po zdaniu (kropce, wykrzykniku, pytajniku), pauza po przecinku, pauza po wierszu i pauza między słowami to suwaki w ustawieniach głosu NVDA, z krokiem 10 ms, a pauza między słowami z krokiem 5 ms (zobacz [3.3](#33-ustawienia-nvda)).
+
+**Pauza między słowami** służy powolnemu i wyraźnemu czytaniu, na przykład gdy zapisujesz coś ze słuchu. Przy każdej szybkości mowy trwa tyle samo. Nie ma jej po przyimku bez samogłoski (w, z; po chorwacku s, k, po słoweńsku także v, z, h), który wymawia się razem z następnym słowem, ani wewnątrz skrótu, takiego jak USB. Liczba czytana jako kilka słów też ma ją między nimi. Głosy śpiewające jej nie używają. W aplikacjach na Androida i urządzenia Apple suwak przesuwa się do 200 ms o 5 ms, a dalej o 50 ms; w NVDA i Konfiguratorze o 5 ms, a klawiszami Page Up i Page Down o 50 ms.
 
 **Uwaga:** Ustawienia użytkownika (Windows/Android) mają jedną wartość, 100 ms, dla wszystkich znaków kończących zdanie (kropki, wykrzyknika, pytajnika), natomiast program wiersza poleceń pozwala ustawić każdy znak osobno.
 
@@ -545,13 +556,14 @@ Konfigurator pozwala zmienić:
 - Intonację i przyspieszenie, dla wszystkich głosów: intonację od 0% (monotonnie) przez 50% (domyślnie, naturalne zmiany) do 100% (dwa razy większe zmiany), w programach SAPI5 (w NVDA ustawia ją suwak Modulacja NVDA); przyspieszenie mnoży szybkość mowy w programach SAPI5 (od 0,5x przy 0% do 3,0x przy 100%, domyślnie 50%, bez przyspieszenia) i nie jest używane w NVDA, ponieważ większe szybkości zapewnia opcja NVDA „Podkręć szybkość”. Suwaki szybkości i wysokości mają zakres od 0,25x przy 0% do 4,0x przy 100%, a normalna szybkość i wysokość, 1,0x, jest przy 50% (zobacz [4.1](#41-szybkość-mowy)).
 - Jakość głosu: rozmiar głowy, oddech, chropowatość i jasność oraz tony niskie, średnie i wysokie, przyciskiem „Jakość głosu...” pod wzmocnieniem głośności (zobacz [4.9](#49-jakość-głosu))
 - Sposób czytania liczb
-- Długość pauz i szybkość literowania
+- Długość pauz, także tej między słowami, i szybkość literowania
 - Literowanie liter głoskami zamiast nazwami
+- Znaczniki głosowe z grawisem (zobacz [4.10](#410-znaczniki-głosowe))
 - Słowniki użytkownika
 
-Wszystkie suwaki Konfiguratora oprócz pauz pokazują procent, a czytnik ekranu wypowiada ten sam procent (zobacz [4.1](#41-szybkość-mowy)); pauzy pokazują milisekundy. Strzałki przesuwają suwak o 1% (pauzy o 10 ms), a klawisze Page Up i Page Down o 10% (pauzy o 200 ms).
+Wszystkie suwaki Konfiguratora oprócz pauz pokazują procent, a czytnik ekranu wypowiada ten sam procent (zobacz [4.1](#41-szybkość-mowy)); pauzy pokazują milisekundy. Strzałki przesuwają suwak o 1% (pauzy o 10 ms, tę między słowami o 5 ms), a klawisze Page Up i Page Down o 10% (pauzy o 200 ms, tę między słowami o 50 ms).
 
-Ustawienia są zapisywane w folderze użytkownika `%APPDATA%\Laprdus`. Programy korzystające z SAPI5 używają ich wszystkich. Dodatek do NVDA używa szybkości, wysokości i głośności wraz z przełącznikami, które je wymuszają, czytania emoji i słowników użytkownika; jakość głosu, tony niskie, średnie i wysokie, wzmocnienie głośności, sposób czytania liczb, pauzy, szybkość literowania i literowanie dźwiękami są własnymi ustawieniami głosu NVDA (zobacz [3.3](#33-ustawienia-nvda)).
+Ustawienia są zapisywane w folderze użytkownika `%APPDATA%\Laprdus`. Programy korzystające z SAPI5 używają ich wszystkich. Dodatek do NVDA używa szybkości, wysokości i głośności wraz z przełącznikami, które je wymuszają, czytania emoji i słowników użytkownika; jakość głosu, tony niskie, średnie i wysokie, wzmocnienie głośności, sposób czytania liczb, pauzy, szybkość literowania, literowanie dźwiękami i znaczniki głosowe są własnymi ustawieniami głosu NVDA (zobacz [3.3](#33-ustawienia-nvda)).
 
 ### 4.9 Jakość głosu
 
@@ -566,6 +578,63 @@ Cztery ustawienia jakości głosu odpowiadają modelowi parametrów głosu klasy
 - **Tony wysokie** – wysokie częstotliwości, powyżej 4 kHz: 0 ścisza je o 12 dB, 100 podgłaśnia je o 12 dB, a 50 pozostawia dźwięk dokładnie bez zmian. Działa w każdym głosie.
 
 Ogranicznik utrzymuje to, co podnoszą tony niskie, średnie i wysokie, poniżej pełnej głośności, więc nic nie jest obcinane. Dlatego przy pełnej głośności podniesione tony słychać słabiej niż przy niższej głośności, najbardziej średnie, w których leży najgłośniejsza część mowy: tony średnie głosu Zvonko ustawione na 100 są przy pełnej głośności głośniejsze o około 4 dB, a przy głośności 25% o 9 do 12 dB. Głoski s i š Josipa mają już pełną głośność w jego nagraniach, więc tony wysokie podnoszą je mniej niż jego pozostałe głoski.
+
+### 4.10 Znaczniki głosowe
+
+Znacznik głosowy to krótkie polecenie w samym tekście: grawis (znak `` ` ``), a zaraz po nim kod. Sprawia, że część tekstu jest wypowiadana z inną szybkością lub wysokością albo innym głosem. Znaczniki są wyłączone, dopóki ich nie włączysz, a do tego czasu są czytane jak każdy inny tekst.
+
+Włącza je ustawienie „Znaczniki głosowe z grawisem”: w ustawieniach głosu NVDA, w Konfiguratorze Laprdus (grupa Opcje), w sekcji Czytanie na Androidzie i w sekcji Zaawansowane na urządzeniach Apple. W programie wiersza poleceń służy do tego opcja `--voice-tags`. Ustawienie Konfiguratora dotyczy programów korzystających z SAPI5, a więc i NVDA, gdy mówi głosem SAPI5 Laprdus.
+
+**Zanim przeczytasz tabelę, wyłącz znaczniki.** Jeśli słuchasz tabeli przez Laprdusa, gdy są włączone, Laprdus wykona je zamiast przeczytać.
+
+| Znacznik | Znaczenie |
+|---|---|
+| `` `vs0 `` – `` `vs100 `` | Szybkość: 50 to normalna, 0 najwolniejsza, 100 najszybsza |
+| `` `vb0 `` – `` `vb100 `` | Wysokość: 50 to normalna, 0 najniższa, 100 najwyższa |
+| `` `vf0 `` – `` `vf100 `` | Intonacja: 0 to mowa monotonna, 50 naturalna melodia |
+| `` `vh0 `` – `` `vh100 `` | Rozmiar głowy (zobacz [4.9](#49-jakość-głosu)); 50 to głos bez zmian |
+| `` `vr0 `` – `` `vr100 `` | Chropowatość (zobacz [4.9](#49-jakość-głosu)); 50 to głos bez zmian |
+| `` `vy0 `` – `` `vy100 `` | Oddech (zobacz [4.9](#49-jakość-głosu)); 50 to głos bez zmian |
+| `` `vv0 `` – `` `vv100 `` | Głośność jako część tej, którą masz ustawioną: 100 to twoja głośność, 50 jej połowa |
+| `` `v0 `` – `` `v8 `` | Głos: 1 Zvonko, 2 Stojan, 3 Detence, 4 Mirsad, 5 Josip, 7 Baba, 8 Đedo; 0 i 6 to głos wybrany przez ciebie. Znacznik głosu przywraca też szybkość, wysokość, intonację, głośność i jakość głosu zmienione wcześniejszymi znacznikami |
+| `` `p500 `` | Pauza w milisekundach (tutaj 500), najwyżej 10000 |
+| `` `ts0 ``, `` `ts1 ``, `` `ts2 `` | Literowanie: 0 je wyłącza, 1 literuje litery i cyfry, 2 każdy znak |
+| `` `lhr ``, `` `lsr ``, `` `lbs ``, `` `lsl `` | Język: chorwacki, serbski, bośniacki, słoweński |
+| `` `00 ``, `` `0 ``, `` `1 ``, `` `2 ``, `` `3 ``, `` `4 `` | Nacisk na następne słowo: 00 osłabiony, 0 bez nacisku, 1 zwykły, od 2 do 4 coraz mocniejszy |
+
+Przykład:
+
+```
+`vs70 Ovo je brže. `vs50 `vb70 Ovo je više. `v5 Ovo govori Josip. `p500 Ovo dolazi nakon pola sekunde.
+```
+
+- Znacznik zapisuje się małymi literami. Stoi na początku tekstu, po spacji, po nawiasie otwierającym lub cudzysłowie albo zaraz po innym znaczniku, a po nim następuje spacja lub znak interpunkcyjny. Grawis, który nie zaczyna takiego znacznika, na przykład w kodzie programu, pozostaje częścią tekstu.
+- Liczba większa niż 100 przy suwaku oznacza 100.
+- Znacznik obowiązuje do końca tekstu, który Laprdus otrzymał za jednym razem, a następny zaczyna się od twoich własnych ustawień. Dlatego żadna strona internetowa nie zmieni twojego głosu na stałe. Gdy NVDA czyta cały dokument, wysyła go wiersz po wierszu, więc znacznik obowiązuje tylko do końca swojego wiersza.
+- Podczas literowania tekstu znaczniki są czytane znak po znaku.
+
+### 4.11 SSML
+
+SSML to standard W3C, którym programy oznaczają w tekście, jak należy go wypowiedzieć. Laprdus obsługuje go zawsze i niczego nie trzeba włączać. Za SSML uznaje tylko tekst, który w całości jest takim dokumentem, od `<speak>` do `</speak>`. Tekst, który tylko wspomina o SSML, na przykład artykuł lub kod źródłowy, jest czytany jak każdy inny. Dodatek do NVDA nigdy nie szuka SSML w tekście, który czytasz, ponieważ NVDA przekazuje mu zmiany głosu w inny sposób.
+
+| Element | Działanie |
+|---|---|
+| `<prosody>` | Szybkość (`rate`), wysokość (`pitch`), zakres melodii (`range`) i głośność (`volume`) |
+| `<break>` | Pauza o podanej długości (`time`) lub sile (`strength`), najwyżej 10 sekund |
+| `<p>`, `<s>` | Akapit i zdanie: krótka pauza między nimi |
+| `<voice>` | Głos według nazwy (`name`), języka, płci lub wieku |
+| `<lang>` | Język: każdy, w którym mówi Laprdus (chorwacki, serbski, bośniacki, słoweński i polski); przy każdym innym pozostaje dotychczasowy |
+| `<say-as>` | Literowanie (`characters`), cyfra po cyfrze (`digits`) lub data (`date`) |
+| `<emphasis>` | Nacisk na słowa |
+| `<sub>` | Zamiast tekstu wypowiadany jest zamiennik (`alias`) |
+
+Przykład:
+
+```
+<speak>Ovo je <emphasis>važno</emphasis>. <break time="500ms"/> <prosody rate="slow">Ovo je sporije.</prosody></speak>
+```
+
+Ze wszystkich innych elementów wypowiadany jest ich tekst. Szybkość, wysokość, głośność i język z SSML nie obowiązują, gdy włączone jest wymuszanie wartości Laprdusa. Opcją `--plain` możesz kazać programowi wiersza poleceń przeczytać dokument SSML tak, jak jest zapisany.
 
 ---
 

@@ -745,6 +745,30 @@ class SettingsRepositoryTest {
         assertEquals(0, repository.newlinePause.first())
     }
 
+    @Test
+    fun `there is no pause between words until one is set`() = runTest {
+        assertEquals(0, repository.wordPause.first())
+        assertEquals(0, repository.allSettings.first().wordPause)
+        repository.setWordPause(250)
+        assertEquals(250, repository.wordPause.first())
+        assertEquals(250, repository.allSettings.first().wordPause)
+        repository.setWordPause(Int.MAX_VALUE)
+        assertEquals(2000, repository.wordPause.first())
+        repository.setWordPause(Int.MIN_VALUE)
+        assertEquals(0, repository.wordPause.first())
+    }
+
+    @Test
+    fun `the voice tags are off until they are switched on`() = runTest {
+        assertEquals(false, repository.voiceTags.first())
+        assertEquals(false, repository.allSettings.first().voiceTags)
+        repository.setVoiceTags(true)
+        assertEquals(true, repository.voiceTags.first())
+        assertEquals(true, repository.allSettings.first().voiceTags)
+        repository.setVoiceTags(false)
+        assertEquals(false, repository.allSettings.first().voiceTags)
+    }
+
     // ==========================================================================
     // Number Mode Settings Tests
     // ==========================================================================

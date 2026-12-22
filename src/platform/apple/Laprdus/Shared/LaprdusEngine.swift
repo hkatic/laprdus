@@ -171,13 +171,18 @@ final class LaprdusEngine: @unchecked Sendable {
     /// Applies persisted settings. The user pitch slider maps to
     /// laprdus_set_user_pitch — the voice-character pitch
     /// channel is managed by laprdus_set_voice via the registry's base_pitch.
-    func apply(_ settings: SettingsSnapshot) {
+    /// The "force" settings hold against the values of an SSML document too;
+    /// `languageFixed` keeps such a document in the language that is set.
+    func apply(_ settings: SettingsSnapshot, languageFixed: Bool = false) {
         queue.sync {
+            _ = laprdus_set_host_locks(handle, settings.forceSpeed ? 1 : 0, settings.forcePitch ? 1 : 0,
+                                       settings.forceVolume ? 1 : 0, languageFixed ? 1 : 0)
             _ = laprdus_set_speed(handle, settings.speed)
             _ = laprdus_set_user_pitch(handle, settings.pitch)
             _ = laprdus_set_volume(handle, settings.volume)
             _ = laprdus_set_volume_boost(handle, settings.volumeBoost ? 1 : 0)
             _ = laprdus_set_emoji_enabled(handle, settings.emojiEnabled ? 1 : 0)
+            _ = laprdus_set_voice_tags(handle, settings.voiceTags ? 1 : 0)
             _ = laprdus_set_inflection_level(handle, settings.inflectionLevel)
             _ = laprdus_set_acceleration(handle, settings.acceleration)
             _ = laprdus_set_head_size(handle, Int32(max(0, min(settings.headSize, 100))))
@@ -190,6 +195,7 @@ final class LaprdusEngine: @unchecked Sendable {
             _ = laprdus_set_sentence_pause(handle, UInt32(max(0, min(settings.sentencePause, 2000))))
             _ = laprdus_set_comma_pause(handle, UInt32(max(0, min(settings.commaPause, 2000))))
             _ = laprdus_set_newline_pause(handle, UInt32(max(0, min(settings.newlinePause, 2000))))
+            _ = laprdus_set_word_pause(handle, UInt32(max(0, min(settings.wordPause, 2000))))
             _ = laprdus_set_number_mode(handle, settings.numberMode == 1 ? LAPRDUS_NUMBER_MODE_DIGIT : LAPRDUS_NUMBER_MODE_WHOLE)
             _ = laprdus_set_spelling_speed(handle, Int32(max(0, min(settings.spellingSpeed, 100))))
             _ = laprdus_set_spelling_mode(handle, settings.spellingMode == SettingsSnapshot.spellingModeSounds
@@ -207,26 +213,70 @@ final class LaprdusEngine: @unchecked Sendable {
         }
     }
 
+    /// What a text is.
+    enum TextKind {
+        /// SSML when it is a whole `<speak>` document, else plain text: what
+        /// the user types in the app.
+        case automatic
+        /// Plain text whatever it looks like.
+        case plain
+        /// SSML that the system wrapped around the text.
+        case ssml
+
+        fileprivate var flags: UInt32 {
+            switch self {
+            case .automatic: return UInt32(LAPRDUS_TEXT_AUTO.rawValue)
+            case .plain: return UInt32(LAPRDUS_TEXT_PLAIN.rawValue)
+            case .ssml: return UInt32(LAPRDUS_TEXT_SSML.rawValue)
+            }
+        }
+    }
+
+    /// Receives the audio of one call of the engine.
+    private final class Samples {
+        var samples: [Int16] = []
+    }
+
     /// Synthesizes text, or spells it character by character when `spelled`.
     /// A spelled chunk ends with the silence that keeps spelled characters
     /// apart unless `finalPause` is false; `AudioChunk.finalPause` reports
     /// its length either way, so a caller that places the next sound itself
-    /// can add it only where nothing else separates the two.
-    func synthesize(_ text: String, spelled: Bool = false, finalPause: Bool = true) throws -> AudioChunk {
+    /// can add it only where nothing else separates the two. Ordinary text
+    /// that `continues` goes on the utterance of the call before it: what
+    /// that one's voice tags have set still holds. Throws when nothing in the
+    /// text has a sound.
+    func synthesize(
+        _ text: String, spelled: Bool = false, finalPause: Bool = true,
+        as kind: TextKind = .automatic, continues: Bool = false
+    ) throws -> AudioChunk {
         try queue.sync {
-            var samples: UnsafeMutablePointer<Int16>? = nil
-            var format = LaprdusAudioFormat()
+            let collected = Samples()
             var finalPauseMs: UInt32 = 0
-            let count = spelled
-                ? laprdus_synthesize_spelled_ex(handle, text, finalPause ? 1 : 0, &finalPauseMs, &samples, &format)
-                : laprdus_synthesize(handle, text, &samples, &format)
-            guard count >= 0, let buffer = samples else {
+            if spelled {
+                var samples: UnsafeMutablePointer<Int16>? = nil
+                let count = laprdus_synthesize_spelled_ex(handle, text, finalPause ? 1 : 0, &finalPauseMs, &samples, nil)
+                if count > 0, let samples {
+                    collected.samples = Array(UnsafeBufferPointer(start: samples, count: Int(count)))
+                    laprdus_free_buffer(samples)
+                }
+            } else {
+                let flags = kind.flags | (continues ? UInt32(LAPRDUS_TEXT_CONTINUES.rawValue) : 0)
+                let count = laprdus_synthesize_streaming_ex(handle, text, flags, 0, { samples, count, collector in
+                    guard let samples, let collector else { return 1 }
+                    Unmanaged<Samples>.fromOpaque(collector).takeUnretainedValue()
+                        .samples.append(contentsOf: UnsafeBufferPointer(start: samples, count: count))
+                    return 0
+                }, Unmanaged.passUnretained(collected).toOpaque())
+                // One that was stopped or has failed is not half spoken.
+                if count < 0 { collected.samples = [] }
+            }
+            guard !collected.samples.isEmpty else {
                 throw LaprdusEngineError.api(lastErrorMessage)
             }
-            defer { laprdus_free_buffer(buffer) }
-            let array = Array(UnsafeBufferPointer(start: buffer, count: Int(count)))
+            var format = LaprdusAudioFormat()
+            laprdus_get_default_format(&format)
             return AudioChunk(
-                samples: array,
+                samples: collected.samples,
                 sampleRate: Double(format.sample_rate),
                 channels: Int(max(format.channels, 1)),
                 finalPause: Double(finalPauseMs) / 1000
