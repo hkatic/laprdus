@@ -9,10 +9,14 @@
 
 use std::ffi::c_void;
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, RECT, WPARAM};
+use std::sync::atomic::{AtomicIsize, Ordering};
+use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Globalization::{GetUserDefaultUILanguage, SetThreadUILanguage};
 use windows::Win32::Graphics::Dwm::{DWMWINDOWATTRIBUTE, DwmSetWindowAttribute};
-use windows::Win32::Graphics::Gdi::{CreateSolidBrush, HDC, InvalidateRect, SetBkColor, SetTextColor};
+use windows::Win32::Graphics::Gdi::{
+    COLOR_WINDOW, COLOR_WINDOWTEXT, CreateSolidBrush, DT_CALCRECT, DT_HIDEPREFIX, DT_SINGLELINE, DT_VCENTER,
+    DrawFocusRect, DrawTextW, FillRect, GetSysColor, HBRUSH, HDC, InvalidateRect, SetBkColor, SetTextColor,
+};
 use windows::Win32::Media::Speech::{
     ISpObjectToken, ISpObjectTokenCategory, ISpVoice, SPF_ASYNC, SpObjectTokenCategory, SpVoice,
 };
@@ -22,25 +26,31 @@ use windows::Win32::System::Com::{
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
-use windows::Win32::UI::Accessibility::{CAccPropServices, IAccPropServices, NotifyWinEvent, PROPID_ACC_VALUE};
+use windows::Win32::UI::Accessibility::{
+    CAccPropServices, HCF_HIGHCONTRASTON, HIGHCONTRASTW, IAccPropServices, NotifyWinEvent, PROPID_ACC_VALUE,
+};
 use windows::Win32::UI::Controls::{
-    BST_CHECKED, BST_UNCHECKED, CDDS_ITEMPREPAINT, CDDS_PREPAINT, CDRF_NEWFONT, CDRF_NOTIFYITEMDRAW, CheckDlgButton,
-    ICC_BAR_CLASSES, ICC_STANDARD_CLASSES, INITCOMMONCONTROLSEX, InitCommonControlsEx, IsDlgButtonChecked,
-    LIST_VIEW_ITEM_STATE_FLAGS, LVCF_SUBITEM, LVCF_TEXT, LVCF_WIDTH, LVCOLUMNW, LVIF_TEXT, LVIS_FOCUSED, LVIS_SELECTED,
-    LVITEMW, LVM_DELETEALLITEMS, LVM_DELETECOLUMN, LVM_ENSUREVISIBLE, LVM_GETNEXTITEM, LVM_INSERTCOLUMNW,
-    LVM_INSERTITEMW, LVM_SETBKCOLOR, LVM_SETEXTENDEDLISTVIEWSTYLE, LVM_SETITEMSTATE, LVM_SETITEMTEXTW,
-    LVM_SETTEXTBKCOLOR, LVM_SETTEXTCOLOR, LVN_ITEMCHANGED, LVNI_SELECTED, LVS_EX_DOUBLEBUFFER, LVS_EX_FULLROWSELECT,
-    LVS_EX_GRIDLINES, NM_CUSTOMDRAW, NM_DBLCLK, NMHDR, NMLVCUSTOMDRAW, SetWindowTheme, TBM_SETLINESIZE,
-    TBM_SETPAGESIZE, TBM_SETPOS, TBM_SETRANGE, TBM_SETTICFREQ,
+    BP_CHECKBOX, BST_CHECKED, BST_UNCHECKED, CBS_CHECKEDNORMAL, CBS_UNCHECKEDNORMAL, CDDS_ITEMPREPAINT, CDDS_PREPAINT,
+    CDIS_DISABLED, CDIS_FOCUS, CDIS_HOT, CDIS_SELECTED, CDRF_NEWFONT, CDRF_NOTIFYITEMDRAW, CDRF_SKIPDEFAULT,
+    CheckDlgButton, CloseThemeData, DrawThemeBackground, GetThemePartSize, ICC_BAR_CLASSES, ICC_STANDARD_CLASSES,
+    INITCOMMONCONTROLSEX, InitCommonControlsEx, IsDlgButtonChecked, LIST_VIEW_ITEM_STATE_FLAGS, LVCF_SUBITEM,
+    LVCF_TEXT, LVCF_WIDTH, LVCOLUMNW, LVIF_TEXT, LVIS_FOCUSED, LVIS_SELECTED, LVITEMW, LVM_DELETEALLITEMS,
+    LVM_DELETECOLUMN, LVM_ENSUREVISIBLE, LVM_GETNEXTITEM, LVM_GETTEXTCOLOR, LVM_INSERTCOLUMNW, LVM_INSERTITEMW,
+    LVM_SETBKCOLOR, LVM_SETEXTENDEDLISTVIEWSTYLE, LVM_SETITEMSTATE, LVM_SETITEMTEXTW, LVM_SETTEXTBKCOLOR,
+    LVM_SETTEXTCOLOR, LVN_ITEMCHANGED, LVNI_SELECTED, LVS_EX_DOUBLEBUFFER, LVS_EX_FULLROWSELECT, LVS_EX_GRIDLINES,
+    NM_CUSTOMDRAW, NM_DBLCLK, NMCUSTOMDRAW, NMHDR, NMLVCUSTOMDRAW, OpenThemeData, SetWindowTheme, TBM_SETLINESIZE,
+    TBM_SETPAGESIZE, TBM_SETPOS, TBM_SETRANGE, TBM_SETTICFREQ, TS_DRAW,
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CB_ADDSTRING, CB_GETCURSEL, CB_SETCURSEL, CHILDID_SELF, DialogBoxParamW, EVENT_OBJECT_VALUECHANGE, EndDialog,
-    EnumChildWindows, GWLP_USERDATA, GetClassNameW, GetDesktopWindow, GetDlgCtrlID, GetDlgItem, GetParent,
-    GetWindowRect, GetWindowTextLengthW, GetWindowTextW, LoadStringW, MB_ICONERROR, MB_ICONWARNING, MB_OK, MessageBoxW,
-    OBJID_CLIENT, SWP_NOSIZE, SWP_NOZORDER, SendMessageW, SetWindowPos, SetWindowTextW, WINDOW_LONG_PTR_INDEX,
-    WM_CLOSE, WM_COMMAND, WM_CTLCOLORBTN, WM_CTLCOLORDLG, WM_CTLCOLOREDIT, WM_CTLCOLORLISTBOX, WM_CTLCOLORSTATIC,
-    WM_DESTROY, WM_HSCROLL, WM_INITDIALOG, WM_NOTIFY, WM_SETTINGCHANGE,
+    BM_GETCHECK, BS_AUTOCHECKBOX, BS_GROUPBOX, BS_TYPEMASK, CB_ADDSTRING, CB_GETCURSEL, CB_SETCURSEL, CHILDID_SELF,
+    CallWindowProcW, DefWindowProcW, DialogBoxParamW, EVENT_OBJECT_VALUECHANGE, EndDialog, EnumChildWindows, GWL_STYLE,
+    GWLP_USERDATA, GWLP_WNDPROC, GetClassNameW, GetDesktopWindow, GetDlgCtrlID, GetDlgItem, GetParent, GetWindowRect,
+    GetWindowTextLengthW, GetWindowTextW, LoadStringW, MB_ICONERROR, MB_ICONWARNING, MB_OK, MessageBoxW, OBJID_CLIENT,
+    SPI_GETHIGHCONTRAST, SWP_NOSIZE, SWP_NOZORDER, SendMessageW, SetWindowPos, SetWindowTextW, SystemParametersInfoW,
+    UISF_HIDEACCEL, UISF_HIDEFOCUS, WINDOW_LONG_PTR_INDEX, WM_CLOSE, WM_COMMAND, WM_CTLCOLORBTN, WM_CTLCOLORDLG,
+    WM_CTLCOLOREDIT, WM_CTLCOLORLISTBOX, WM_CTLCOLORSTATIC, WM_DESTROY, WM_HSCROLL, WM_INITDIALOG, WM_NOTIFY,
+    WM_QUERYUISTATE, WM_SETTINGCHANGE, WNDPROC,
 };
 #[cfg(target_pointer_width = "64")]
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -83,8 +93,8 @@ pub enum Event {
     Scroll { id: u16 },
     /// A control or the dialog is about to be painted.
     Color { of: ColorOf, dc: Dc },
-    /// A system setting changed; the text names it.
-    SettingChange(String),
+    /// A setting of Windows changed: its theme, or any other.
+    SettingChange,
     /// A list view's notification.
     List { id: u16, what: ListEvent },
     /// The close button of the title bar, Alt+F4.
@@ -204,12 +214,7 @@ unsafe extern "system" fn dialog_proc(hwnd: HWND, message: u32, wparam: WPARAM, 
             },
             dc: Dc(wparam.0 as isize),
         },
-        WM_SETTINGCHANGE => Event::SettingChange(if lparam.0 == 0 {
-            String::new()
-        } else {
-            // SAFETY: a non-null lParam of WM_SETTINGCHANGE is a NUL-terminated string.
-            unsafe { PCWSTR(lparam.0 as *const u16).to_string() }.unwrap_or_default()
-        }),
+        WM_SETTINGCHANGE => Event::SettingChange,
         WM_NOTIFY => {
             // SAFETY: the lParam of WM_NOTIFY points at an NMHDR.
             let header = unsafe { &*(lparam.0 as *const NMHDR) };
@@ -219,11 +224,22 @@ unsafe extern "system" fn dialog_proc(hwnd: HWND, message: u32, wparam: WPARAM, 
                 NM_CUSTOMDRAW => ListEvent::Draw,
                 _ => return 0,
             };
+            let control = Window(header.hwndFrom.0 as isize);
             // Other controls send NM_CUSTOMDRAW too, with a smaller structure.
-            if Window(header.hwndFrom.0 as isize).class_name() != "SysListView32" {
+            if control.class_name() == "SysListView32" {
+                Event::List { id: header.idFrom as u16, what }
+            } else if what == ListEvent::Draw && control.button_type() == Some(BS_AUTOCHECKBOX) {
+                // SAFETY: NM_CUSTOMDRAW of a button carries an NMCUSTOMDRAW.
+                let draw = unsafe { &*(lparam.0 as *const NMCUSTOMDRAW) };
+                if draw.dwDrawStage != CDDS_PREPAINT || draw.uItemState.contains(CDIS_DISABLED) {
+                    return 0;
+                }
+                // A check box is asked about as the text it is, and drawn
+                // below when the dialog has colours for it.
+                Event::Color { of: ColorOf::Static, dc: Dc(draw.hdc.0 as isize) }
+            } else {
                 return 0;
             }
-            Event::List { id: header.idFrom as u16, what }
         }
         WM_CLOSE => Event::Close,
         _ => return 0,
@@ -236,6 +252,13 @@ unsafe extern "system" fn dialog_proc(hwnd: HWND, message: u32, wparam: WPARAM, 
     let result = match reply {
         Reply::Unhandled => 0,
         Reply::Handled => 1,
+        Reply::Brush(brush) if message == WM_NOTIFY => {
+            // SAFETY: only NM_CUSTOMDRAW of a check box (above) asks for colours in a WM_NOTIFY.
+            draw_check_box(unsafe { &*(lparam.0 as *const NMCUSTOMDRAW) }, brush);
+            // SAFETY: the dialog's own handle; DWLP_MSGRESULT (0) holds a notification's result.
+            unsafe { set_window_long(hwnd, WINDOW_LONG_PTR_INDEX(0), CDRF_SKIPDEFAULT as _) };
+            1
+        }
         Reply::Brush(brush) => brush.0,
         Reply::ListColors { text, back } if is_draw => {
             // SAFETY: NM_CUSTOMDRAW of a list view (checked above) carries an NMLVCUSTOMDRAW.
@@ -259,6 +282,84 @@ unsafe extern "system" fn dialog_proc(hwnd: HWND, message: u32, wparam: WPARAM, 
     if message == WM_INITDIALOG { 1 } else { result }
 }
 
+/// Draws a check box: Windows's own box, and the text in the colour the device
+/// context has. Windows writes that text in the colour of its theme, which is
+/// black in the dark theme of Windows 10 too.
+fn draw_check_box(draw: &NMCUSTOMDRAW, background: Brush) {
+    let button = Window(draw.hdr.hwndFrom.0 as isize);
+    let state = if button.send(BM_GETCHECK, 0, 0) == 0 { CBS_UNCHECKEDNORMAL.0 } else { CBS_CHECKEDNORMAL.0 };
+    let state = match draw.uItemState {
+        item if item.contains(CDIS_SELECTED) => state + 2, // pressed
+        item if item.contains(CDIS_HOT) => state + 1,
+        _ => state,
+    };
+    let hidden = button.send(WM_QUERYUISTATE, 0, 0) as u32; // the cues of the keyboard
+    let mut text: Vec<u16> = button.text().encode_utf16().collect();
+    let mut format = DT_SINGLELINE | DT_VCENTER;
+    if hidden & UISF_HIDEACCEL != 0 {
+        format |= DT_HIDEPREFIX;
+    }
+    let (dc, area) = (draw.hdc, draw.rc);
+    // SAFETY: the device context and the window are those of the notification,
+    // the rectangles and the text are locals, and the theme is closed again.
+    unsafe {
+        FillRect(dc, &area, HBRUSH(background.0 as *mut c_void));
+        let theme = OpenThemeData(Some(button.hwnd()), w!("Button"));
+        let size = GetThemePartSize(theme, Some(dc), BP_CHECKBOX.0, state, None, TS_DRAW).unwrap_or_default();
+        let top = area.top + (area.bottom - area.top - size.cy) / 2;
+        let square = RECT { left: area.left, top, right: area.left + size.cx, bottom: top + size.cy };
+        let _ = DrawThemeBackground(theme, dc, BP_CHECKBOX.0, state, &square, None);
+        let _ = CloseThemeData(theme);
+
+        let mut line = RECT { left: square.right + size.cx / 4, ..area };
+        DrawTextW(dc, &mut text, &mut line, format);
+        if draw.uItemState.contains(CDIS_FOCUS) && hidden & UISF_HIDEFOCUS == 0 {
+            let mut words = line;
+            DrawTextW(dc, &mut text, &mut words, format | DT_CALCRECT);
+            let _ = DrawFocusRect(dc, &RECT { left: line.left - 1, right: words.right + 1, ..area });
+        }
+    }
+}
+
+/// The window procedure of a list view whose header has the colour of the
+/// list's text. The header asks its parent, the list, how to draw itself, and
+/// the list keeps that to itself.
+///
+/// SAFETY: called by Windows, with the arguments of a window procedure.
+unsafe extern "system" fn list_with_header(list: HWND, message: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    if message == WM_NOTIFY {
+        // SAFETY: the lParam of WM_NOTIFY points at an NMHDR.
+        let header = unsafe { &*(lparam.0 as *const NMHDR) };
+        if header.code == NM_CUSTOMDRAW && Window(header.hwndFrom.0 as isize).class_name() == "SysHeader32" {
+            // SAFETY: NM_CUSTOMDRAW of a header carries an NMCUSTOMDRAW.
+            let draw = unsafe { &*(lparam.0 as *const NMCUSTOMDRAW) };
+            let text = Window(list.0 as isize).send(LVM_GETTEXTCOLOR, 0, 0) as u32;
+            // SAFETY: plain values; the device context is the notification's.
+            let own_color = text != unsafe { GetSysColor(COLOR_WINDOWTEXT) };
+            if own_color && draw.dwDrawStage == CDDS_PREPAINT {
+                return LRESULT(CDRF_NOTIFYITEMDRAW as isize);
+            }
+            if own_color && draw.dwDrawStage == CDDS_ITEMPREPAINT {
+                // SAFETY: as above.
+                unsafe { SetTextColor(draw.hdc, COLORREF(text)) };
+                return LRESULT(CDRF_NEWFONT as isize);
+            }
+        }
+    }
+    // SAFETY: what is stored is the list's own window procedure, or 0, which is None.
+    let own: WNDPROC = unsafe { std::mem::transmute(LIST_PROCEDURE.load(Ordering::Relaxed)) };
+    // SAFETY: the message is handed on as it came.
+    unsafe {
+        match own {
+            Some(_) => CallWindowProcW(own, list, message, wparam, lparam),
+            None => DefWindowProcW(list, message, wparam, lparam),
+        }
+    }
+}
+
+/// The window procedure of the list views, the same for all of them.
+static LIST_PROCEDURE: AtomicIsize = AtomicIsize::new(0);
+
 impl Window {
     fn hwnd(self) -> HWND {
         HWND(self.0 as *mut c_void)
@@ -269,6 +370,13 @@ impl Window {
     fn send(self, message: u32, wparam: usize, lparam: isize) -> isize {
         // SAFETY: see above; a handle that is not a window makes the call return 0.
         unsafe { SendMessageW(self.hwnd(), message, Some(WPARAM(wparam)), Some(LPARAM(lparam))).0 }
+    }
+
+    /// The kind of button this is (`BS_*`), if it is one.
+    fn button_type(self) -> Option<i32> {
+        // SAFETY: plain values; a handle that is not a window makes the call return 0.
+        let style = unsafe { get_window_long(self.hwnd(), GWL_STYLE) } as i32;
+        (self.class_name() == "Button").then_some(style & BS_TYPEMASK)
     }
 
     fn class_name(self) -> String {
@@ -440,9 +548,9 @@ impl Window {
 
     // --- list views (report mode) ---
 
-    /// Whole-row selection, grid lines, flicker-free drawing.
-    pub fn set_list_style(self) {
-        let style = LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES | LVS_EX_DOUBLEBUFFER;
+    /// Whole-row selection, flicker-free drawing, and grid lines or none.
+    pub fn set_list_style(self, grid: bool) {
+        let style = LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER | if grid { LVS_EX_GRIDLINES } else { 0 };
         self.send(LVM_SETEXTENDEDLISTVIEWSTYLE, 0, style as isize);
     }
 
@@ -493,10 +601,22 @@ impl Window {
         usize::try_from(self.send(LVM_GETNEXTITEM, usize::MAX, LVNI_SELECTED as isize)).ok()
     }
 
-    pub fn set_list_colors(self, text: u32, back: u32) {
+    /// From now on the list's header writes in the colour of the list's text.
+    pub fn color_header_as_list(self) {
+        // SAFETY: a window procedure for a window of this thread, which lives as long as the program.
+        let own = unsafe { set_window_long(self.hwnd(), GWLP_WNDPROC, list_with_header as *const () as _) };
+        LIST_PROCEDURE.store(own as isize, Ordering::Relaxed);
+    }
+
+    /// The colours of the text and behind it, or without any the system's.
+    pub fn set_list_colors(self, colors: Option<(u32, u32)>) {
+        // SAFETY: plain values.
+        let (text, back) =
+            colors.unwrap_or_else(|| unsafe { (GetSysColor(COLOR_WINDOWTEXT), GetSysColor(COLOR_WINDOW)) });
         self.send(LVM_SETBKCOLOR, 0, back as isize);
         self.send(LVM_SETTEXTBKCOLOR, 0, back as isize);
         self.send(LVM_SETTEXTCOLOR, 0, text as isize);
+        self.invalidate();
     }
 
     // --- dark mode ---
@@ -516,13 +636,25 @@ impl Window {
         }
     }
 
-    /// The dark or the default theme for every control of a dialog.
+    /// The dark or the default theme for every control of a dialog. Windows
+    /// has the dark looks of its controls under several names, and none for a
+    /// group box, which is therefore drawn without a theme: its title then
+    /// takes the colours the dialog gives it.
     pub fn set_dark_controls(self, dark: bool) {
         /// SAFETY: called by `EnumChildWindows` with a child window.
         unsafe extern "system" fn theme(child: HWND, dark: LPARAM) -> BOOL {
-            let name = if dark.0 != 0 { w!("DarkMode_Explorer") } else { PCWSTR::null() };
-            // SAFETY: a static string or null, and null for the id list.
-            let _ = unsafe { SetWindowTheme(child, name, PCWSTR::null()) };
+            let window = Window(child.0 as isize);
+            let default = PCWSTR::null();
+            let (name, classes) = match window.class_name().as_str() {
+                _ if dark.0 == 0 => (default, default),
+                "ComboBox" | "Edit" => (w!("DarkMode_CFD"), default),
+                "SysHeader32" => (w!("DarkMode_ItemsView"), default),
+                // Two empty names take the theme off
+                "Button" if window.button_type() == Some(BS_GROUPBOX) => (w!(""), w!("")),
+                _ => (w!("DarkMode_Explorer"), default),
+            };
+            // SAFETY: static strings or null.
+            let _ = unsafe { SetWindowTheme(child, name, classes) };
             true.into()
         }
         // SAFETY: the callback only uses its arguments.
@@ -606,6 +738,21 @@ pub fn apps_use_dark_theme() -> bool {
         )
     };
     status.is_ok() && light == 0
+}
+
+/// Whether a high contrast theme is on.
+pub fn high_contrast() -> bool {
+    let mut contrast = HIGHCONTRASTW { cbSize: size_of::<HIGHCONTRASTW>() as u32, ..Default::default() };
+    // SAFETY: the structure is a local with its size set, passed with it.
+    let read = unsafe {
+        SystemParametersInfoW(
+            SPI_GETHIGHCONTRAST,
+            contrast.cbSize,
+            Some((&raw mut contrast).cast()),
+            Default::default(),
+        )
+    };
+    read.is_ok() && contrast.dwFlags.contains(HCF_HIGHCONTRASTON)
 }
 
 /// The language id of Windows's display language.
