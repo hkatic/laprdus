@@ -2181,4 +2181,18 @@ pub(super) static ENTRIES: &[&str] = &[
     "p'osjet|i|e", "p'oset|i|e",
     // the passive ùskrāćen of Školski rječnik, beside uskrátim in VERBS
     "/uskraćen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+
+    // The accent queue of 23 December 2026 (ISSUES.md I-81; docs/formant.md,
+    // "Stress"): units of length and mass on their first syllable in every
+    // case, as the maintainer marks them and as Školski rječnik, Hrvatski
+    // mrežni rječnik and Wiktionary have them (looked up that day), without
+    // the unstressed length: kȉlometar, G mn kȉlometārā, kȉlogram, G mn
+    // kȉlogrāmā. The -gram rule had kilògram, the default kilòmetar and
+    // decimètar, and the genitive plural was read like karáta (metára,
+    // decimetára). The other cases of mȅtar were on the first already
+    "m^etara",
+    "k^ilomet|ar|ra|ru|rom|ri|re|rima|ara",
+    "m/ilimet|ar|ra|ru|rom|ri|re|rima|ara", "d/ecimet|ar|ra|ru|rom|ri|re|rima|ara",
+    "d/ekamet|ar|ra|ru|rom|ri|re|rima|ara",
+    "k^ilogram||a|u|om|i|e|ima", "d/ekagram||a|u|om|i|e|ima", "m/iligram||a|u|om|i|e|ima",
 ];
