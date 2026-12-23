@@ -93,14 +93,24 @@ two mean the same.
 2. Before editing, check what the engine already does with ordinary, unmarked
    input. A bare lemma includes its applicable inflections: check cases, number,
    conjugations and accent shifts as relevant. An explicit form or context
-   narrows the scope. Distinguish parts of speech and grammatical readings even
-   when the spelling is identical; do not force a difference where none is
-   supported.
+   narrows the scope. The words formed from it (its adjective, the feminine,
+   the abstract noun, its verb: *zatvor*, *zatvorski*, *zatvorenica*) are
+   corrected in the same run, without asking, where the language's trusted
+   sources show that the engine has them otherwise. Such a word follows the
+   sources, or the user's mark where that departs from them (*laboraToorij*,
+   so *laboratórijski*); where the Croatian sources disagree, Školski rječnik
+   decides; a word they do not have stays and is named in the report.
+   Distinguish parts of speech and grammatical readings even when the spelling
+   is identical; do not force a difference where none is supported.
 3. Make the smallest language-specific correction the evidence supports, in the
-   existing lexicon or rules when possible. An entry is for the language of its
-   queue: a Croatian one does not change Serbian or Bosnian. Do not refactor or
-   change shared rules without approval; shared are the code outside the
-   language's directory and the rules `hr`, `sr` and `bs` hold in three copies.
+   existing lexicon or rules when possible. A Croatian entry, and the words
+   formed from its word, are corrected in Serbian and Bosnian in the same run,
+   with the unstressed lengths those two have and the ekavian spelling
+   (*svjedok*, *svedok*), unless the user writes that a rule is for one language
+   alone; an entry in the Serbian or the Bosnian queue is for that language. Do
+   not refactor or change other shared rules without approval; shared are the
+   code outside the language's directory and the rules `hr`, `sr` and `bs` hold
+   in three copies.
    Process large lists in manageable batches. If an entry is blocked, leave it
    and continue with the others.
 4. Run targeted tests with ordinary spellings and sentences, not the shorthand.
