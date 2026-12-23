@@ -86,17 +86,29 @@ impl EmojiDictionary {
     }
 }
 
-/// Text with its emoji replaced by their names, set off by spaces. The first
-/// layer that knows an emoji names it, and the longest sequence at a place
-/// wins. With any entries at all, runs of spaces come out as one space and
-/// the text is trimmed.
+/// Text with its emoji replaced by their names. The first layer that knows
+/// an emoji names it, and the longest sequence at a place wins. A name is set
+/// off by one space from what it is glued to (Bravo👍! is Bravo palac gore !).
+/// The text's own spaces stay as they are, and a text without an emoji comes
+/// back unchanged: two spaces are how a screen reader's items are told apart
+/// (`text/numbers/cells.rs`: the address of a cell after its contents). Until
+/// 2026-12-23 every run of spaces came out as one and the text was trimmed,
+/// so with the emoji on such an address was read as words.
 pub fn replace_emojis(text: &str, layers: &[&EmojiDictionary]) -> String {
     let layers: Vec<&EmojiDictionary> = layers.iter().copied().filter(|layer| !layer.is_empty()).collect();
     if layers.is_empty() {
         return text.to_owned();
     }
 
+    // One space after what there is so far, unless that ends in one.
+    fn set_off(result: &mut String) {
+        if !result.is_empty() && !result.ends_with(' ') {
+            result.push(' ');
+        }
+    }
+
     let mut result = String::with_capacity(text.len() * 2);
+    let mut after_name = false;
     let mut pos = 0;
     while pos < text.len() {
         let rest = &text[pos..];
@@ -105,20 +117,28 @@ pub fn replace_emojis(text: &str, layers: &[&EmojiDictionary]) -> String {
             .filter(|&len| rest.is_char_boundary(len))
             .find_map(|len| layers.iter().find_map(|layer| layer.find(&rest[..len])).map(|spoken| (len, spoken)));
         if let Some((len, spoken)) = found {
-            if !result.is_empty() && !result.ends_with(' ') {
-                result.push(' ');
+            // The words of the name, a space between them
+            for word in spoken.split(' ').filter(|word| !word.is_empty()) {
+                set_off(&mut result);
+                result.push_str(word);
             }
-            result.push_str(spoken);
-            result.push(' ');
+            after_name = true;
             pos += len;
         } else if let Some(c) = rest.chars().next() {
-            result.push(c);
+            if after_name && c != ' ' {
+                set_off(&mut result);
+            }
+            // The space after an emoji whose name has no word is the one
+            // before it: the two do not make a run the text did not have
+            let doubled = after_name && c == ' ' && result.ends_with(' ');
+            after_name = false;
+            if !doubled {
+                result.push(c);
+            }
             pos += c.len_utf8();
         }
     }
-
-    // One space between words, none at the ends.
-    result.split(' ').filter(|word| !word.is_empty()).collect::<Vec<_>>().join(" ")
+    result
 }
 
 #[cfg(test)]
@@ -132,10 +152,76 @@ mod tests {
             r#"{"entries": [{"emoji": "❤️", "text": "srce"}, {"emoji": "👍", "text": "palac gore"},
                            {"grapheme": "👍🏽", "phoneme": "tamni palac"}, {"emoji": "x"}]}"#
         ));
-        assert_eq!(replace_emojis("Bravo👍  ❤ i ❤️!👍🏽", &[&d]), "Bravo palac gore srce i srce ! tamni palac");
+        assert_eq!(replace_emojis("Bravo👍 ❤ i ❤️!👍🏽", &[&d]), "Bravo palac gore srce i srce ! tamni palac");
         let mut user = EmojiDictionary::default();
         user.add("👍", "lajk");
         assert_eq!(replace_emojis("👍", &[&user, &d]), "lajk");
         assert_eq!(replace_emojis(" a  b ", &[&EmojiDictionary::default()]), " a  b ");
+    }
+
+    /// What the function gave until 2026-12-23: the same names, every run of
+    /// spaces as one space, nothing at the ends.
+    fn collapsed(text: &str) -> String {
+        text.split(' ').filter(|word| !word.is_empty()).collect::<Vec<_>>().join(" ")
+    }
+
+    #[test]
+    fn the_spaces_of_the_text_stay_as_they_are() {
+        let mut d = EmojiDictionary::default();
+        assert!(d.load(r#"{"entries": [{"emoji": "👍", "text": "palac gore"}, {"emoji": "❤️", "text": "srce"}]}"#));
+        // A text without an emoji is unchanged: the two spaces after a
+        // screen reader's item, a space at an end
+        for text in ["Marijan  A 3  B 4  ", " a  b ", "a\n  b", "", " ", "   "] {
+            assert_eq!(replace_emojis(text, &[&d]), text);
+        }
+        // With an emoji the text's own spaces stay too, and a name gets one
+        // space only where it is glued to something
+        assert_eq!(replace_emojis("Marijan 👍  A 3  B 4  ", &[&d]), "Marijan palac gore  A 3  B 4  ");
+        assert_eq!(replace_emojis("a👍b", &[&d]), "a palac gore b");
+        assert_eq!(replace_emojis("a 👍 b", &[&d]), "a palac gore b");
+        assert_eq!(replace_emojis("a  👍  b", &[&d]), "a  palac gore  b");
+        assert_eq!(replace_emojis("👍❤👍", &[&d]), "palac gore srce palac gore");
+        assert_eq!(replace_emojis(" 👍 ", &[&d]), " palac gore ");
+        assert_eq!(replace_emojis("a\n👍\nb", &[&d]), "a\n palac gore \nb");
+        // A name never brings a run of spaces of its own
+        let mut user = EmojiDictionary::default();
+        user.add("👍", " palac   gore ");
+        user.add("❤", " ");
+        assert_eq!(replace_emojis("a👍b", &[&user]), "a palac gore b");
+        assert_eq!(replace_emojis("a❤b", &[&user]), "a b");
+        assert_eq!(replace_emojis("a ❤ b", &[&user]), "a b");
+        assert_eq!(replace_emojis("a  ❤  b", &[&user]), "a   b");
+        // Nothing but the spaces differs from what the function gave before
+        for text in ["Bravo👍  ❤ i ❤️!👍🏽", " 👍  a ", "a\t👍\n❤ b", "👍👍  👍", "x  y", "  ❤️  "]
+        {
+            let old = collapsed(&collapsed_names(text, &d));
+            assert_eq!(collapsed(&replace_emojis(text, &[&d])), old, "{text:?}");
+        }
+    }
+
+    /// The names put in as the function did it until 2026-12-23, a space
+    /// before and after each.
+    fn collapsed_names(text: &str, d: &EmojiDictionary) -> String {
+        let mut result = String::new();
+        let mut pos = 0;
+        while pos < text.len() {
+            let rest = &text[pos..];
+            let found = (1..=MAX_EMOJI_BYTES.min(rest.len()))
+                .rev()
+                .filter(|&len| rest.is_char_boundary(len))
+                .find_map(|len| d.find(&rest[..len]).map(|spoken| (len, spoken)));
+            if let Some((len, spoken)) = found {
+                if !result.is_empty() && !result.ends_with(' ') {
+                    result.push(' ');
+                }
+                result.push_str(spoken);
+                result.push(' ');
+                pos += len;
+            } else if let Some(c) = rest.chars().next() {
+                result.push(c);
+                pos += c.len_utf8();
+            }
+        }
+        result
     }
 }

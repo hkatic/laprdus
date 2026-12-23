@@ -6,6 +6,9 @@
 //! has them: a private use character can come from an icon font in the label
 //! of a button. They sit between two spaces or after a word, and the clause
 //! splitter passes them on as it does any letter.
+//!
+//! The marks here count up from U+FDD0. U+FDE8 to U+FDEF are the marks of a
+//! Slovenian clause (`languages/sl/marks.rs`): a new mark takes neither.
 
 /// A short pause inside a clause, before the next word: between the hours,
 /// minutes and seconds of a clock time (12:30:45) and between the day, month

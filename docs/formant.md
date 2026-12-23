@@ -6373,9 +6373,12 @@ SSKJ², SP and the Collocations Dictionary of Modern Slovene at CJVT (Kolokacije
   so is one after a surname that looks like an adjective (*Franco Frattini meni*).
   **Across a comma:** *Meni, da je prav* is the commonest *meni* of the news,
   and alone in its clause it would be the menu (26 of 32 such tokens are followed
-  by *da*). `Engine::segment()` puts `BEFORE_COMPLEMENT_MARK` (a private use
-  character, consumed by `process()` of `sl/frontend.rs`, as is `IN_QUESTION_MARK` for a clause
-  of a sentence that ends in a question mark) at the end of a clause whose comma
+  by *da*). `Engine::segment()` puts `BEFORE_COMPLEMENT_MARK` (a Unicode
+  noncharacter, U+FDE8, consumed by `process()` of `sl/frontend.rs`, as is `IN_QUESTION_MARK` for a clause
+  of a sentence that ends in a question mark; the five marks of `sl/marks.rs` are U+FDE8 to
+  U+FDEC, and were the private use characters U+E000 to U+E004 until 2026-12-23, when a
+  review found that an icon font's glyph in a host's text was taken for one: *Meni* and
+  U+E000 was read as the verb) at the end of a clause whose comma
   comes before one of *da, naj, kdaj, kako, kje, zakaj, ali, kaj, kdo, koliko, kam,
   če*, and then *meni* last in its clause is the verb, unless the rules made it the
   menu (*Odprite meni, da izberete*, except alone or after *ta*) or a preposition
@@ -6666,7 +6669,7 @@ SSKJ², SP and the Collocations Dictionary of Modern Slovene at CJVT (Kolokacije
     so their imperatives are in `HEAD_IMPERATIVES` and read at the head of a
     clause.
   - **A request**: with *prosim* before the verb, after it, or alone between
-    commas next to its clause (`REQUEST_MARK`, U+E004, set by `mark_clauses()`),
+    commas next to its clause (`REQUEST_MARK`, U+FDEC since 2026-12-23, set by `mark_clauses()`),
     a verb at the head of the clause is the imperative whatever verb it is:
     *Razloži prosim to*, *Prosim, položi telefon*, *Položi, prosim, telefon*
     (*razlôži, polôži*; alone *Razloži to* stays the present, as the class is at
@@ -8626,7 +8629,13 @@ of `Marijan A3` (108 ms of silence through the driver at rate 60), and
 NVDA splits inside a sentence (*Samsung S 22 je nov*) is still read as the
 words, a whole utterance that is only *U 5* or *A 3* is read as an address,
 and a host that puts a single space after the item gets the address only at
-the end of the text. Tests: `src/common/text/numbers/tests.rs` "A cell's address is set off
+the end of the text. The two spaces have to reach the number converter: until
+2026-12-23 the emoji step before it (`replace_emojis()`,
+`src/common/dictionary/emoji.rs`) gave every run of spaces back as one and
+trimmed the text, also where there was no emoji, so with the emoji switch on
+`Marijan  A 3  B 4  ` was read as the words; it now leaves the text's own
+spaces alone and sets a name off by one space only where the emoji was glued
+to something. Tests: `src/common/text/numbers/tests.rs` "A cell's address is set off
 from the cell's contents" (the forms and thirteen that must stay words),
 `tests/formant.rs` and `tests/recorded.rs` (the samples),
 `tests/nvda/test_driver.py` `test_items_and_phone_numbers()` (the logged
