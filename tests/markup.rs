@@ -373,6 +373,22 @@ fn a_date_before_a_capital_letter_ends_no_sentence() {
 }
 
 #[test]
+fn a_date_in_no_order_is_read_as_it_is_written() {
+    let mut engine = engine("zvonko");
+    for language in [Language::Croatian, Language::Slovenian] {
+        engine.set_language(Some(language));
+        // The year twice: until 2026-12-23 nothing was spoken, an error instead
+        for (format, text) in [("ymy", "20261225"), ("ydy", "20261225"), ("yymy", "20261225"), ("dmd", "25.12.25")] {
+            let wanted = plain(&mut engine, &format!("Dana {text} dolazi."));
+            let date = format!("<say-as interpret-as=\"date\" format=\"{format}\">{text}</say-as>");
+            let document = format!("<speak>Dana {date} dolazi.</speak>");
+            let audio = engine.synthesize(&document).unwrap_or_else(|error| panic!("{format}: {error}"));
+            same(&audio, &wanted, &format!("{} {format}", language.code()));
+        }
+    }
+}
+
+#[test]
 fn a_song_goes_on_over_a_change_and_starts_over_with_the_next_text() {
     let mut engine = engine("orguljas");
     let alone = plain(&mut engine, "Kako ste danas?");
