@@ -1966,23 +1966,19 @@ fn croatian_pobjednik_and_dvadeset_families_follow_dictionary_accents() {
 #[test]
 fn the_tens_keep_their_long_first_vowel() {
     // The long first vowel prevents the earlier clipped "dva deset".
-    // Croatian twenty now has dictionary rising tone; the other voices
-    // and thirty retain their earlier falling-accent rendering.
+    // Twenty has the dictionaries' rising tone (dvádesēt), in Serbian and
+    // Bosnian since 2026-12-23 (ISSUES.md I-88) and with its long last vowel,
+    // which Croatian leaves out; thirty keeps the falling accent.
     let mut speaker = Speaker::empty();
     for voice in FORMANT_VOICES {
         speaker.set_voice(voice).expect(voice);
         let plain = speaker.say("dvadeset");
         let short_falling = speaker.say("dvȁdeset");
-        let long_rising = speaker.say("dvádeset");
+        let long_rising = speaker.say(if voice == "zvonko" { "dvádeset" } else { "dvádesēt" });
         info!("{voice}: dvadeset {} samples, dvȁdeset {} samples", plain.len(), short_falling.len());
         assert!(plain.len() > short_falling.len() + 22050 / 40, "{voice}"); // 25 ms or more
         assert!(plain != short_falling, "{voice}");
-        if voice == "zvonko" {
-            assert!(plain == long_rising, "{voice}");
-        } else {
-            assert!(plain != long_rising, "{voice}");
-            assert!(plain == speaker.say("dvȃdeset"), "{voice}");
-        }
+        assert!(plain == long_rising, "{voice}");
         let thirty = speaker.say("trideset");
         assert!(thirty.len() > speaker.say("trȉdeset").len() + 22050 / 40, "{voice}");
     }
@@ -2894,14 +2890,14 @@ fn the_sixth_listener_list_follows_the_dictionaries_in_every_voice() {
         ("stojan", "debil", "dèbīl"),
         ("stojan", "ljubavnik", "ljúbāvnīk"),
         ("stojan", "nezaobilazan", "nȅzaobilāzan"),
-        ("stojan", "tugom", "túgōm"),
+        ("stojan", "tugom", "tȗgōm"),
         ("stojan", "tužan", "tȗžan"),
         ("zvonko", "zvijer", "zvȋjer"),
         ("mirsad", "umjetnik", "ùmjetnīk"),
         ("mirsad", "gubitaka", "gubítākā"),
         ("mirsad", "ljubav", "ljúbav"),
         ("mirsad", "izdanje", "izdánje"),
-        ("mirsad", "bojom", "bòjōm"),
+        ("mirsad", "bojom", "bójōm"),
     ];
     let mut speaker = check_accents_by_voice(CASES);
     // The old readings are gone
@@ -2987,7 +2983,7 @@ fn the_seventh_and_eighth_listener_lists_follow_the_dictionaries_in_every_voice(
         ("zvonko", "dokumenata", "dokumènata"),
         ("zvonko", "Danijela", "Danijéla"),
         ("stojan", "različitost", "rázličitōst"),
-        ("stojan", "dokumenata", "dokùmenātā"),
+        ("stojan", "dokumenata", "dokumènātā"),
         // vijest (2026-10-09)
         ("zvonko", "vijest", "vijȇst"),
         ("zvonko", "vijesti", "vijȇsti"),
@@ -3657,7 +3653,7 @@ fn word_class_rules_place_the_accent_of_loans_derived_nouns_and_prefixed_verbs()
         ("broj računa", "broj račúna"),
         ("računa", "račúna"), // račúna (the verb carries the noun-twin flag)
         ("čuvara", "čuvára"),
-        ("novinari", "novinári"),
+        ("slikari", "slikári"), // novinari is nȍvinari in Croatian (ISSUES.md I-86)
         ("prodavača", "prodaváča"),
         ("igrača", "igráča"),
         ("košarkaša", "košarkáša"),
