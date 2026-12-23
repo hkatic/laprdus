@@ -13,15 +13,14 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
-### I-81 Croatian: the accent queue of 23 December, units of length and mass
+### I-82 Croatian, Serbian, Bosnian: uobičajen on its second syllable
 
-- **Where:** every platform (the engine), Croatian
-- **Reported:** the maintainer, 2026-12-23, in the Croatian accent queue: *metara*, *milimetara*, *kilometara*, *decimetara*, *dekametara*, *kilograma*, *dekagrama*, *miligrama*, each with the first syllable marked
-- **Was:** *metára*, *decimetára*, *dekametára*, long on the *ta*; *milìmetara*, *kilòmetara*, *kilògrama*, *dekàgrama*, *milìgrama* on the second syllable, like most of their other cases; *decimètar* and *dekamètar* on the third.
-- **Now:** the first syllable in every case of the eight words (the maintainer's decision of 2026-12-23), as in Školski rječnik, Hrvatski mrežni rječnik and Wiktionary: *mȅtara*, *kȉlometar*, *mìlimetar*, *dècimetar*, *dèkametar*, *kȉlogram*, *dèkagram*, *mìligram*.
-- **Known and left:** units the queue does not name keep their accents: *decìgram*, *centìgram*, *mikrògram*, *mikromètar*, *hektomètar*, *litára*. Serbian and Bosnian read the eight words as before.
-- **Checked:** old against new over 51,512 spellings and the 8,953 texts of the golden corpus: only the forms of the eight words move, in Croatian alone.
-- **Tests:** `the_accent_queue_of_2026_12_23` (`src/common/languages/tests.rs`)
+- **Where:** every platform (the engine), Croatian, Serbian and Bosnian
+- **Reported:** the maintainer, 2026-12-23, correcting a mark of the accent queue of 21 December
+- **Was:** *uobičájen*, long on the *a*, as that queue had it.
+- **Now:** *uobìčajen* in every form, and *neuobìčajen*, as in Školski rječnik (*uobìčājen*). The comparative *uobičajèniji* was right. The noun *uobičajenost* (Školski *uobìčajenōst*) is still on its first syllable.
+- **Checked:** old against new over 51,518 spellings and the 8,953 texts of the golden corpus: only the forms of the two words move.
+- **Tests:** `the_accent_queue_of_2026_12_21` (`src/common/languages/tests.rs`)
 - **Fixed in:** the commit of this entry
 - **To confirm:** the maintainer, by ear
 
@@ -44,40 +43,6 @@ Testers are named by role only.
 - **Known and left:** a change of style in a sentence takes a formant voice about 55 ms, with a short dip.
 - **Checked:** each fault was reproduced before its correction and has a test. Some 108,000 renderings of texts without tags or SSML are what they were before the features, sample for sample.
 - **Tests:** `src/common/markup/tests.rs`, `a_number_is_not_divided_by_a_change_of_style_beside_it` (`src/common/engine.rs`), `tests/markup.rs`, `tests/word_pause.rs`, `test_voice_tags` and `test_pause_between_words` (`tests/nvda/test_driver.py`), `LaprdusTests`
-- **Fixed in:** the commit of this entry
-- **To confirm:** the maintainer, by ear
-
-### I-79 Croatian, Serbian, Bosnian: the accent queue of 22 December
-
-- **Where:** every platform (the engine), Croatian, Serbian and Bosnian
-- **Reported:** the maintainer, 2026-12-22, in the accent queues: 35 Croatian lines with the stressed syllable marked, five of them with sentences that tell two readings of one spelling apart (*kraj*, *nas*, *Nama*, *mačku*, *provodi*), and "Same as Croatian accents." for Serbian and Bosnian
-- **Was:** *opravdanje*, *ravnopravnost*, *domjenak*, *ambijent*, *hidraulika*, *velikodušnost*, *gostoprimstvo*, *gostoljubiv*, *nazdravljanje*, *nazdraviti*, *svježina* and *blještavilo* were on other syllables. *uništiti* and *posjetiti* were on the second in most forms, *nedostaje* on *ne-*, *uskrate* on the first. *tama*, *dama*, *pažnja*, *sprovod* and *snježilo* were short. Croatian had *provèli*, and *provodi* was *pròvodi* in every sense. *kraj* was the noun everywhere in Croatian and short everywhere in Serbian and Bosnian. *nas* after a preposition was short in Croatian, and Serbian and Bosnian had the long *nȃs* as a clitic too. The store *Nama* was the pronoun, and *mačku* was always *mȁčku*. Serbian and Bosnian had *festivala* on the *ti*.
-- **Now:** every line is read as marked, in the three languages, the other forms after Školski rječnik and Wiktionary. Of the words the queue names in one form alone, only *nedostajalo* takes its whole verb, by the maintainer's decision. Departures from the dictionaries, as marked:
-  - *domjénak*, *ambijènt*, *pážnja* and *spróvod*;
-  - *uskráte*, the present of *uskrátiti*, where the dictionaries have *ùskrātē*;
-  - *svježìna*, which no dictionary looked up has.
-
-  Five readings go by the clause:
-  - *kraj*: the noun *krȃj*, or the preposition *krȁj* beside verbs of position, pronouns and names;
-  - *nas*: *nȃs* after a preposition, the clitic *nas* otherwise;
-  - *Nama*: the store *Nȃma* (*Nami*, *Namu*, *Namom*, a *Nama* inside the sentence, *Nama ima*), the pronoun *nȁma* otherwise;
-  - *mačku*: *máčku* of *mačak* after words of the masculine dative, *mȁčku* of *mačka* otherwise;
-  - *provodi*: *pròvodi* for a good time, *provòdi* otherwise, spending time included, by the maintainer's decision.
-
-  "The accent queue, 22 December 2026" in `docs/formant.md` has every word, the signs and what is known to be left.
-  - **Checked:** the two new tests fail on the tree before the change. Old against new over 114,414 spellings and the sentences of hr500k (CLARIN.SI 11356/1792) and SETimes.SR (11356/1843): 90 Croatian and 95 Serbian and Bosnian spellings move, all forms of the list; Slovenian reads everything as before. *kraj* on the tags of hr500k: all 67 nouns stay the noun, 5 of the 10 prepositions are read as the preposition. The golden corpus: 30 of 68,207 renderings differ, each with *kraj*, *nas*, *festivala* or *pažnja*. An independent review of some 300 sentences against the five readings; its corrections are in all three languages.
-  - **Tests:** `the_accent_queue_of_2026_12_22`, `readings_by_context_of_the_accent_queue_of_2026_12_22` (`src/common/languages/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** the maintainer, by ear
-
-### I-78 Croatian, Serbian, Bosnian: the first accent queue
-
-- **Where:** every platform (the engine), Croatian, Serbian and Bosnian
-- **Reported:** the maintainer, 2026-12-21, in the accent queues: twelve Croatian words with the stressed syllable marked, two of them with a noun's and a verb's reading, and the same for Serbian and Bosnian
-- **Was:** *restorana*, *restoranu* had the accent of the bare *restòran*; *srdàčan* and *redòvan* were on the second syllable, *međuvremenu*, *bankarstvo*, *uobičajen* and *blagoslovljen* on the first; *smatraš* and *naslovnoj* were short; Croatian had *dogovòrimo*; *pita* was the verb everywhere, the pie too; Serbian and Bosnian read *navodi* the same as a noun and as a verb.
-- **Now:** every form is read as marked, in the three languages: *restorána*, *dogòvorimo*, *međuvrèmenu*, *smȃtraš*, *sȑdačan*, *bankárstvom*, *náslovnoj*, *rȅdovan*, *uobičájenom*, *blagòslovljen*, with the other forms of each word after Školski rječnik and Wiktionary. *međuvrèmenu* and *uobičájen* are the maintainer's against the dictionaries (*međùvremenu*, *uobìčājen*). *pita* is the pie where the clause shows it (*Danas je pita za ručak*, *Jede mi se pita od jabuka*, *Pita je vruća*), otherwise the verb, long as before. Serbian and Bosnian tell the noun *návodi* from the verb *nàvodi* as Croatian does, and the rule has the corrections of a review in all three. "The accent queue, 21 December 2026" in `docs/formant.md` has every word, the signs and what is known to be left.
-  - **Checked:** the two new tests fail on the tree before the change. Old against new over 76,992 spellings and the sentences of hr500k (CLARIN.SI 11356/1792) and SETimes.SR (11356/1843): 75 Croatian and 68 Serbian and Bosnian spellings move, all of the list; Slovenian reads everything as before. The golden corpus: 14 of 68,207 renderings differ, each with *navod* or *pite*. An independent review of some 1,000 sentences.
-  - **Tests:** `the_accent_queue_of_2026_12_21`, `readings_by_context_of_the_accent_queue_of_2026_12_21` (`src/common/languages/tests.rs`)
 - **Fixed in:** the commit of this entry
 - **To confirm:** the maintainer, by ear
 
