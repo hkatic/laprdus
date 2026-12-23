@@ -2527,7 +2527,7 @@ Croatian leaves out the unstressed length and Serbian and Bosnian have it.
 | bankarstvo | *bankárstvo*, *bankárstvom* | |
 | naslovni | *náslovni*, *náslovnoj* | |
 | redovan | *rȅdovan*, *rȅdovna* | the rule for -an had *redòvan* |
-| uobičajen | *uobičájen*, *uobičájenom* | against the dictionaries (*uobìčājen*), as marked: the stress is on their long vowel, as in *proslijédim*; *neuobičajen* the same |
+| uobičajen | *uobìčajen*, *uobìčajenom* | as Školski rječnik has it (*uobìčājen*, *uobičajènijī*), the maintainer's correction of 23 December; the queue had marked the long vowel (*uobičájen*); *neuobičajen* the same |
 | blagosloviti | *blagòslovim*, *blagòslovljen*, *blagoslòviti* | *blagoslovi*, *blagoslove* past the head of a clause are the noun's |
 | navod, navoditi | *návodi*, *návode* and *nàvodi*, *nàvode* | Croatian was right; Serbian and Bosnian have the noun and the rule of 17 December now, with their own words (*demantovao*, *izneo*, *zvanični*, *tužilaštva*) |
 | pita, pitati | the pie *pȉta*, the verb *pȋta* | below |
