@@ -50,7 +50,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     SPI_GETHIGHCONTRAST, SWP_NOSIZE, SWP_NOZORDER, SendMessageW, SetWindowPos, SetWindowTextW, SystemParametersInfoW,
     UISF_HIDEACCEL, UISF_HIDEFOCUS, WINDOW_LONG_PTR_INDEX, WM_CLOSE, WM_COMMAND, WM_CTLCOLORBTN, WM_CTLCOLORDLG,
     WM_CTLCOLOREDIT, WM_CTLCOLORLISTBOX, WM_CTLCOLORSTATIC, WM_DESTROY, WM_HSCROLL, WM_INITDIALOG, WM_NOTIFY,
-    WM_QUERYUISTATE, WM_SETTINGCHANGE, WNDPROC,
+    WM_QUERYUISTATE, WM_SETTINGCHANGE, WM_SYSCOLORCHANGE, WNDPROC,
 };
 #[cfg(target_pointer_width = "64")]
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -93,7 +93,7 @@ pub enum Event {
     Scroll { id: u16 },
     /// A control or the dialog is about to be painted.
     Color { of: ColorOf, dc: Dc },
-    /// A setting of Windows changed: its theme, or any other.
+    /// A setting of Windows changed: its theme, its colours, or any other.
     SettingChange,
     /// A list view's notification.
     List { id: u16, what: ListEvent },
@@ -215,6 +215,18 @@ unsafe extern "system" fn dialog_proc(hwnd: HWND, message: u32, wparam: WPARAM, 
             dc: Dc(wparam.0 as isize),
         },
         WM_SETTINGCHANGE => Event::SettingChange,
+        WM_SYSCOLORCHANGE => {
+            /// SAFETY: called by `EnumChildWindows` with a child window.
+            unsafe extern "system" fn tell(child: HWND, _: LPARAM) -> BOOL {
+                // SAFETY: a window handle Windows just passed in; the message has no parameters.
+                unsafe { SendMessageW(child, WM_SYSCOLORCHANGE, None, None) };
+                true.into()
+            }
+            // Windows tells only the window, which has to tell its common controls.
+            // SAFETY: the dialog's own handle; the callback only uses its arguments.
+            let _ = unsafe { EnumChildWindows(Some(hwnd), Some(tell), LPARAM(0)) };
+            Event::SettingChange
+        }
         WM_NOTIFY => {
             // SAFETY: the lParam of WM_NOTIFY points at an NMHDR.
             let header = unsafe { &*(lparam.0 as *const NMHDR) };

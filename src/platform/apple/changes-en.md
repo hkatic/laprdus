@@ -32,7 +32,7 @@
 - A new setting, the pause between words (Reading pauses): a silence of up to 2 seconds between the words, for slow and clear reading. It is 0 until you set it; the slider moves by 5 ms up to 200 ms, then by 50 ms.
 - The Settings tab is less than half as long, so there is much less to scroll through. It has the voice, the language, the speech rate, pitch and volume and the switches. Two rows after the volume open screens of their own: More voice settings (acceleration, inflection, volume boost, voice quality, bass, midrange and treble) and Reading pauses (the pauses and the spelling speed). Your settings stay as they are.
 - One short note below a group of settings replaces the text under every control. VoiceOver still reads the full explanation, as the hint of each control.
-- VoiceOver no longer says the name of a "Restore default" button twice.
+- On the iPhone and iPad VoiceOver no longer says the name of a "Restore default" button twice.
 - On iOS, iPadOS and macOS 26 and later the Speak button has the Liquid Glass look, like the system's own bars and buttons in the app.
 - Voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause. They are off until you turn on "Backquote voice tags" (Advanced); the user guide lists them.
 - More of SSML is followed when an app sends it: emphasis, replacements, digits, dates, and a voice chosen by its name, gender or age.

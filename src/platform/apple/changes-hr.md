@@ -31,7 +31,7 @@
 - Nova postavka, pauza između riječi (Pauze prilikom čitanja): tišina do 2 sekunde između riječi, za polagano i razgovijetno čitanje. Iznosi 0 dok je ne podesite; klizač se do 200 ms pomiče za 5 ms, a dalje za 50 ms.
 - Kartica Postavke više je nego upola kraća, pa se kroz nju mnogo manje pomiče. Na njoj su glas, jezik, brzina, visina i glasnoća govora te prekidači. Dva retka iza glasnoće otvaraju vlastite zaslone: Više postavki glasa (ubrzanje, intonacija, pojačanje glasnoće, kvaliteta glasa te niski, srednji i visoki tonovi) i Pauze prilikom čitanja (pauze i brzina slovkanja). Vaše postavke ostaju kakve jesu.
 - Umjesto teksta ispod svake kontrole ispod svake je skupine postavki jedna kratka napomena. VoiceOver i dalje čita cijelo objašnjenje, kao savjet pojedine kontrole.
-- VoiceOver više ne izgovara dvaput naziv gumba koji vraća zadanu vrijednost.
+- Na iPhoneu i iPadu VoiceOver više ne izgovara dvaput naziv gumba koji vraća zadanu vrijednost.
 - Na sustavima iOS, iPadOS i macOS 26 i novijima gumb za govor ima izgled Liquid Glass, kao i trake i gumbi samog sustava u aplikaciji.
 - Glasovne oznake: obrnuti apostrof i kratak kôd u tekstu mijenjaju brzinu, visinu ili glas ili dodaju pauzu. Isključene su dok ne uključite „Glasovne oznake s obrnutim apostrofom” (Napredno); popis je u korisničkom priručniku.
 - Kad ga aplikacija pošalje, izvršava se više SSML-a: naglašavanje, zamjene, znamenke, datumi te glas odabran imenom, spolom ili dobi.
