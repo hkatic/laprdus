@@ -2700,7 +2700,7 @@ fn a_croatian_testers_accents_of_2026_12_15() {
     }
     // Left as they were: the bare oblik beside oblíka, nouns and verbs spelled or derived
     // like the list's, and toliko and ukoliko, a question for the tester
-    for word in ["oblik", "obliku", "oblikom", "toliko", "ukoliko", "bojati", "pojava", "kolega"] {
+    for word in ["oblik", "obliku", "oblikom", "toliko", "ukoliko", "bojati", "pojava"] {
         let vowels = nuclei(&read(&frontend, word));
         assert!(vowels.iter().all(|vowel| !vowel.is_long), "{word}");
     }
@@ -2818,7 +2818,7 @@ fn a_croatian_testers_accents_of_2026_12_17() {
         "motòrikom", "motòriku", "národna", "národne", "národni", "národnih", "národno", "národnog", "národnom",
         "návod", "návoda", "nàvodim", "návodima", "nàvodimo", "navòdio", "navòditi", "nàvodiš", "návodu", "nàvođenje",
         "nìvo", "nìvoa", "nìvoi", "nìvoom", "nìvou", "nȏž", "nóža", "nóžem", "nóževa", "nóževi", "nóžu", "òbnovim",
-        "òbnovljen", "òdrže", "òdržim", "okrétanje", "otvòren", "otvòrena", "otvòreno", "òtvorim", "òtvorimo",
+        "òbnovljen", "òdrže", "òdržim", "okrétanje", "òtvoren", "òtvorena", "òtvoreno", "òtvorim", "òtvorimo",
         "otvòrio", "otvòriti", "òtvoriš", "palàčinaka", "palačínka", "palačínkama", "palačínke", "palačínku",
         "plàfon", "plàfona", "plàfonom", "plàfonu", "plȃv", "pláva", "plȃve", "plȃvi", "plȃvih", "plȃvim", "plȃvo",
         "plȃvog", "plȃvoj", "plȃvom", "plȃvu", "pláža", "plážama", "pláže", "pláži", "plážom", "plážu", "pódne",
@@ -3034,8 +3034,9 @@ fn croatian_readings_by_context_of_2026_12_17() {
         ("On razmisli i zaključi da nema smisla", 3, 0, false), ("Dugo radi i završi tek navečer", 3, 0, false),
         ("Kratko zaključi da je sve u redu", 1, 0, false), ("Dugo odgovori nisu stizali", 1, 0, false),
         ("Baterija dugo izdrži bez punjenja", 2, 0, false), ("Nedavan događaj", 0, 0, false),
-        // otvoreno as the tester marked it, the crew's posadi, the name Zlatan
-        ("otvoreno je", 0, 1, false), ("Zatvoreno", 0, 1, false), ("u posadi broda", 1, 0, false),
+        // òtvoreno (the maintainer, 2026-12-23; the tester's list had otvòreno)
+        // beside zatvòreno, the crew's posadi, the name Zlatan
+        ("otvoreno je", 0, 0, false), ("Zatvoreno", 0, 1, false), ("u posadi broda", 1, 0, false),
         ("Zlatan je zabio gol", 0, 0, false),
     ];
     for &(text, word, syllable, long) in places {
@@ -3296,9 +3297,8 @@ fn the_accent_queue_of_2026_12_22() {
         }
         // The syllable and the length of the forms the list leaves as they
         // were: the other cases of kraj, the name Snježana, sniježilo (long
-        // already), provèla, provèlo beside pròveli, the noun ȕskrata, the
-        // other persons of nazdravljati, and posjeti, posete, which are also
-        // the noun's
+        // already), the noun ȕskrata, the other persons of nazdravljati, and
+        // posjeti, posete, which are also the noun's
         for (word, syllable, long) in [
             ("posjeti", 0, false),
             ("posjete", 0, false),
@@ -3309,8 +3309,6 @@ fn the_accent_queue_of_2026_12_22() {
             ("krajem", 0, false),
             ("Snježana", 0, false),
             ("sniježilo", 0, true),
-            ("provela", 1, false),
-            ("provelo", 1, false),
             ("uskrata", 0, false),
             ("nazdravljaš", 1, false),
         ] {
@@ -3360,6 +3358,185 @@ fn the_accent_queue_of_2026_12_23() {
         ("Narezati dvadeset dekagrama sira", 2),
     ] {
         assert!(matches!(stress_of(&read(&frontend, text), unit)[..], [(0, _, false)]), "{text}");
+    }
+}
+
+/// The second accent queue of 2026-12-23 (ISSUES.md I-85): the maintainer's
+/// Croatian list, to hold in Serbian and Bosnian too, in every form of each
+/// word (the maintainer's decision), with the ekavian spellings.
+#[test]
+fn the_second_accent_queue_of_2026_12_23() {
+    #[rustfmt::skip]
+    const WORDS: &[&str] = &[
+        "aréna", "aréne", "aréni", "arénu", "arénom", "arénama",
+        "zàpjevati", "zàpjevam", "zàpjevamo", "zàpjevaju", "zàpjevaj", "zàpjevao", "zàpjevala", "zàpevamo",
+        "sánjati", "sȃnjam", "sȃnjaš", "sȃnjamo", "sánjaju", "sánjao", "sánjala", "sánjali",
+        "čȃst", "čȃsti", "čȃšću", "částima", "strȃst", "strȃsti", "strȃšću", "strástima",
+        "Mercédes", "Mercédesa", "Mercédesu", "Mercédesom",
+        "vòziti", "vȍzim", "vȍziš", "vȍzimo", "vȍze", "vòzio", "vòzila", "vȍžen",
+        "vóžnja", "vóžnje", "vóžnji", "vóžnju", "vóžnjom",
+        "siròtinja", "siròtinje", "siròtinju", "siròmah", "siromáha", "siromáhu", "siromáhom", "siromási",
+        "trȇsti", "trésem", "trése", "trésu", "trȇsao", "trésla", "trȇsli",
+        "nápor", "nápora", "nápori", "náporima", "Lùkač", "nóta", "nóte", "nótu", "nótama", "hrána", "hráne", "hránu",
+        "pr̀vak", "prváka", "prváku", "prváci", "prvácima", "knédla", "knédle", "knédlu",
+        "zȃvjesa", "zȃvjese", "zȃvjesu", "zȃvesa", "zȃvese",
+        "ugòstitelj", "ugòstitelja", "ugòstitelji", "ugòstiteljima", "kulìsa", "kulìse", "kulìsu",
+        "Šenkòvski", "Šenkòvskog", "Šenkòvska",
+        "nevjeròjatan", "nevjeròjatna", "nevjeròjatno", "nevjeròjatnih", "nevjeròvatno", "neveròvatnih",
+        "mlàdenac", "mlàdenca", "mlàdenci", "mlàdencima", "zȁhvala", "zȁhvale", "zȁhvalu", "zȁhvalom",
+        "počétak", "počétka", "počétaka", "požrtvóvnost", "požrtvóvnosti", "gostióna", "gostióne", "gostiónu",
+        "bȋvši", "bȋvša", "bȋvše", "bȋvšeg", "bȋvšim", "obrazovánje", "obrazovánja", "obrazovánju",
+        "názor", "názora", "Názorova", "Názorovoj", "Néda",
+        "pròvesti", "pròveo", "pròvela", "pròvelo", "pròveli", "pròvele", "renovírana", "renovíran", "renovírano",
+        "kolègica", "kolègice", "kolègicu", "koléga", "kolége", "kolégi", "kolégu", "kolégama",
+        "bùtik", "butíka", "butíku", "butíci", "butícima", "dijàspora", "dijàspore", "dijàspori", "pȏst",
+        "nȅzaobilazan", "nȅzaobilazna", "nȅzaobilazno", "kasèta", "kasète", "kasètu", "kazèta", "kazète",
+        "náslovnica", "náslovnice", "náslovnici", "napísati", "napísao", "napísala", "nȉkoliko", "nȅkoliko",
+        "sȇrija", "sȇrije", "sȇriju", "avénija", "avénije", "bȏd", "bȏda", "bódovi", "bódova", "bódovima",
+        "Danijéla", "Danijélu", "kreatívnost", "kreatívnosti", "emócija", "emócije", "emócijama",
+        "námjernica", "námjernice", "námirnica", "námirnice", "iskljùčivo", "iskljùčiv", "iskljùčiva",
+        "pósljednja", "pósljednji", "pósljednje", "pósljednjih", "póslednja", "orànica", "orànice",
+        "ukràden", "ukràdena", "ukràdeno", "zȃbava", "zȃbave", "zȃbavi", "zȃbavu", "dȏba", "dȏbu",
+        "kolùmna", "kolùmne", "kolùmnu", "skȗpo", "skȗpog", "turnéja", "turnéje", "turnéju", "dátum", "dátuma", "dátumi",
+        "objàšnjavam", "objàšnjava", "objàšnjavamo", "objašnjávaju", "objašnjávati", "objašnjávao",
+        "objašnjávaj", "objašnjávajte", "prilagođávaj", "Danijélin", "Danijélina", "Matèjina", "Pètkov",
+        "magnézija", "magnéziju", "prestrášno", "prestrášan", "prestrášna",
+        "arsènal", "arsenála", "arsenálu", "arsenáli", "dóslovno", "dóslovan", "dóslovni",
+        "òtvoren", "òtvorena", "òtvoreno", "òtvorenih", "òtvorenim", "otvòriti", "otvòrio",
+        "isúšiti", "isúšio", "isúšila", "Jána", "Jáne", "Jȃn", "Sára", "Sáre", "Sáru",
+        "dijagnóza", "dijagnóze", "dijagnózu", "prilagođávati", "prilagođávam", "prilagođávamo", "prilagođávaju",
+        "pìjun", "pijúna", "pijúni", "kupòvina", "kupòvine", "kupòvinu", "pȃmćenje", "pȃmćenja", "zȃliha", "zȃlihe",
+        "šampánjac", "šampánjca", "šampánjci",
+        "prèdlažem", "prèdlaže", "prèdlažemo", "prèdlažu", "predlágati", "predlágao", "predláži",
+        "genèral", "generála", "generáli", "generálima", "Pètko", "bezòbrazan", "bezòbrazna", "bezòbrazno",
+        "bíla", "bȋli", "bȋlo", "bȋle", "mȏj", "mòja", "mòji", "mòjoj", "mòjem", "mòjih",
+        "kòstim", "kostíma", "kostími", "kostímima", "Matèja", "Matèje", "Matèa", "Matèe", "léđa", "léđima",
+        "Dȁmir", "Dȁmira", "Dȁmiru", "Dȁmirom", "Hrvàtica", "Hrvàtice", "Hrvàticu",
+        "náredni", "náredna", "nárednu", "nárednih", "debìtant", "debitànata", "njȇn", "njȇna", "njȇnom", "njȇnoj",
+        "sazrijévanje", "sazrijévanja", "súsjed", "súsjeda", "súsjedi", "súsjedima", "súsed", "súsedi",
+    ];
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        for &marked in WORDS {
+            let plain: String = marked.chars().map(unmarked).filter(|&c| c != '\u{300}').collect();
+            let wanted = stress_of(&read(&frontend, marked), 0);
+            assert_eq!(wanted.len(), 1, "{marked}");
+            for text in [plain.clone(), plain.to_uppercase()] {
+                // NEDA in capitals is as well "ne da"
+                if text != "NEDA" {
+                    assert_eq!(stress_of(&read(&frontend, &text), 0), wanted, "{language:?} {text}");
+                }
+            }
+        }
+        // espresso, whose stress is an English word's; Lidl, whose l is a
+        // syllable; and what the list leaves as it was: magnezij, the noun
+        // skup, the name Danijel, the day pétka
+        for (word, syllable, long) in [
+            ("espresso", 1, false),
+            ("Lidl", 0, true),
+            ("Lidla", 0, true),
+            ("skup", 0, false),
+            ("Danijel", 0, false),
+            ("petka", 0, true),
+            ("postovi", 0, false),
+        ] {
+            let stress = stress_of(&read(&frontend, word), 0);
+            assert!(
+                matches!(stress[..], [(at, _, is_long)] if at == syllable && is_long == long),
+                "{language:?} {word}: {stress:?}"
+            );
+        }
+    }
+}
+
+/// The second accent queue of 2026-12-23 (ISSUES.md I-85) inside a clause:
+/// Sanja the name and sanja the verb, pȏst the fast and pȍst on the web, and
+/// the spellings its words share with others: časti, zabavi, kostima, Petka,
+/// and the men Danijel and Matej.
+#[test]
+fn readings_by_context_of_the_second_accent_queue_of_2026_12_23() {
+    #[rustfmt::skip]
+    let cases: &[(&str, u16, &str)] = &[
+        // the queue's own sentences
+        ("Zovem se Sanja", 2, "Sȁnja"), ("Ja sam Sanja", 2, "Sȁnja"), ("Ona se zove Sanja", 3, "Sȁnja"),
+        ("Njeno ime je Sanja", 3, "Sȁnja"), ("On sanja o sreći", 1, "sȃnja"), ("Sanjam da smo zajedno", 0, "sȃnjam"),
+        ("Sanjali smo o ponovnom okupljanju", 0, "sánjali"),
+        // the name at the head, and the verb
+        ("Sanja je došla", 0, "Sȁnja"), ("Sanja", 0, "Sȁnja"), ("Sanja i Marko sanjaju", 0, "Sȁnja"),
+        ("SANJA HORVAT", 0, "Sȁnja"), ("Sanja sanja o moru", 0, "Sȁnja"), ("Sanja sanja o moru", 1, "sȃnja"),
+        ("Sanja o sreći", 0, "sȃnja"), ("Sanja da leti", 0, "sȃnja"), ("Sanja li o moru", 0, "sȃnja"),
+        ("Sanja lijepe snove", 0, "sȃnja"), ("ONA SANJA", 1, "sȃnja"), ("Netko sanja", 1, "sȃnja"),
+        // the fast
+        ("Post", 0, "pȏst"), ("Korizmeni post traje četrdeset dana", 1, "pȏst"), ("Danas je post", 2, "pȏst"),
+        ("Post i molitva", 0, "pȏst"), ("Strogi post", 1, "pȏst"), ("Veliki post počinje sutra", 1, "pȏst"),
+        // the post on the web
+        ("Objavi post", 1, "pȍst"), ("Novi post na Facebooku", 1, "pȍst"), ("Moj zadnji post", 2, "pȍst"),
+        ("Podijeli post", 1, "pȍst"), ("Izbriši post", 1, "pȍst"), ("Napisao je post o tome", 2, "pȍst"),
+        ("Post je objavljen jučer", 0, "pȍst"), ("Komentiraj ovaj post", 2, "pȍst"), ("Washington Post piše", 1, "pȍst"),
+        ("Post festum", 0, "pȍst"),
+        // honour, and who treats
+        ("Riječ časti", 1, "čȃsti"), ("Odbor časti", 1, "čȃsti"), ("Kuća časti", 1, "čȁsti"), ("Tko časti", 1, "čȁsti"),
+        ("Danas on časti pićem", 2, "čȁsti"), ("Odrekao se časti", 2, "čȃsti"),
+        // the party, and amusing
+        ("Bili smo na zabavi", 3, "zȃbavi"), ("Na zabavi se plesalo", 1, "zȃbavi"), ("Zabavi se", 0, "zȁbavi"),
+        ("Žele da se zabave", 3, "zȁbave"), ("Zabave se održavaju petkom", 0, "zȃbave"),
+        ("Film će vas zabavi", 3, "zȁbavi"),
+        // the bones, and the costume
+        ("Osjećam to u kostima", 3, "kòstima"), ("Jakim kostima treba kalcij", 1, "kòstima"),
+        ("Bol u kostima i zglobovima", 2, "kòstima"), ("Izložba kostima", 1, "kostíma"),
+        ("Došao je bez kostima", 3, "kostíma"),
+        // Petko, and the day
+        ("Vidio sam Petka", 2, "Pètka"), ("Vidimo se do petka", 3, "pétka"), ("Petkom ne radim", 0, "pétkom"),
+        // the men
+        ("Evanđelje po Mateju", 2, "Màteju"), ("Izložba fotografa Mateja Grgića", 2, "Màteja"),
+        ("Knjiga proroka Danijela", 2, "Dànijela"), ("Dragi Danijele", 1, "Dànijele"), ("Danijele", 0, "Dànijele"),
+        ("Sestra Danijela je tu", 1, "Danijéla"), ("Draga Danijela", 1, "Danijéla"), ("Čekam Mateju", 1, "Matèju"),
+        // An independent review of the first version found these read wrongly
+        ("Pridruži se zabavi!", 2, "zȃbavi"), ("Posvetio se zabavi i glazbi", 2, "zȃbavi"),
+        ("Pridružite nam se zabavi", 3, "zȃbavi"), ("Neka se djeca dobro zabave", 4, "zȁbave"),
+        ("Zabavi djecu dok kuham", 0, "zȁbavi"), ("Idu van i zabave se", 3, "zȁbave"),
+        ("Neka se održe zabave", 3, "zȃbave"), ("Kaže da zabave nema", 2, "zȃbave"),
+        ("Stvori post", 1, "pȍst"), ("Odgovori na post", 2, "pȍst"), ("Post je uklonjen", 0, "pȍst"),
+        ("Trajno izbriši post", 2, "pȍst"), ("Pročitaj post o molitvi", 1, "pȍst"), ("Super post", 1, "pȍst"),
+        ("Trumpov post izazvao je bijes", 1, "pȍst"), ("Post Ane Horvat", 0, "pȍst"), ("Post o zdravlju", 0, "pȍst"),
+        ("WASHINGTON POST", 1, "pȍst"), ("Pripremam se za post", 3, "pȏst"),
+        ("Pročitala sam da post čisti tijelo", 3, "pȏst"), ("Post je po šerijatu obavezan", 0, "pȏst"),
+        ("Post od šesnaest sati", 0, "pȏst"),
+        ("Danas je Sveta Petka", 3, "pétka"), ("Od Ponedjeljka do Petka", 3, "pétka"),
+        ("Poruka od Danijela", 2, "Dànijela"), ("Kod Mateja je zabava", 1, "Màteja"),
+        ("Hvala Danijelu na pomoći", 1, "Dànijelu"), ("Poruka za Danijelu", 2, "Danijélu"),
+        ("Bok Mateju", 1, "Màteju"), ("Rođendan Danijele Horvat", 1, "Danijéle"),
+        ("Šef nas časti", 2, "čȁsti"), ("Tko danas časti", 2, "čȁsti"), ("Časti kavu", 0, "čȁsti"),
+        ("Tko ima časti", 2, "čȃsti"), ("Bez trunke časti sve je uništio", 2, "čȃsti"),
+        ("Kostima treba kalcij", 0, "kòstima"), ("Glumcima kostima nije dosta", 1, "kostíma"),
+        ("Sanja sanja san", 0, "Sȁnja"), ("Sanja sanja san", 1, "sȃnja"), ("Sanja ne voli snove", 0, "Sȁnja"),
+        ("HRVATSKA SANJA FINALE", 1, "sȃnja"),
+        // Danijela the man's genitive and accusative on the first syllable, the
+        // woman on the third (the maintainer, 2026-12-23; the first two are the
+        // maintainer's sentences)
+        ("Zaljubila sam se u Danijela", 4, "Dànijela"), ("Pozdravljam moga brata Danijela", 3, "Dànijela"),
+        ("Volim Danijela", 1, "Dànijela"), ("Upoznao sam Danijela", 2, "Dànijela"),
+        ("Jučer sam upoznala Danijela", 3, "Dànijela"), ("Nazovi Danijela", 1, "Dànijela"),
+        ("Sjećam se Danijela", 2, "Dànijela"), ("Ana voli Danijela", 2, "Dànijela"),
+        ("Kralj je bacio Danijela u jamu", 3, "Dànijela"), ("Danijela sam upoznao jučer", 0, "Dànijela"),
+        ("Nema Danijela", 1, "Dànijela"), ("Danijela nije bilo", 0, "Dànijela"),
+        ("Auto našeg susjeda Danijela", 3, "Dànijela"), ("Upoznao sam Marka i Danijela", 4, "Dànijela"),
+        ("Volim Mateja", 1, "Màteja"),
+        ("Zove Danijela", 1, "Danijéla"), ("Nazvala je Danijela", 2, "Danijéla"), ("Ja sam Danijela", 2, "Danijéla"),
+        ("Volim te Danijela", 2, "Danijéla"), ("Koga voli Danijela", 2, "Danijéla"),
+        ("Susjeda Danijela nas je pozvala", 1, "Danijéla"), ("Danijela nema vremena", 0, "Danijéla"),
+        ("Cijelog dana Danijela spava", 2, "Danijéla"), ("Iz tog razloga Danijela šuti", 3, "Danijéla"),
+        ("Idem u Rijeku i Danijela ide sa mnom", 4, "Danijéla"), ("Vidim da Danijela spava", 2, "Danijéla"),
+    ];
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        for &(text, word, marked) in cases {
+            let wanted = stress_of(&read(&frontend, marked), 0);
+            assert_eq!(stress_of(&read(&frontend, text), word), wanted, "{language:?} {text}");
+        }
+        // An accent written in the text wins
+        let written = stress_of(&read(&frontend, "Zovem se Sȃnja"), 2);
+        assert!(matches!(written[..], [(0, _, true)]), "{language:?}: {written:?}");
     }
 }
 
