@@ -2350,6 +2350,23 @@ English *-er* where it had a schwa). Test:
 `technical_words_of_the_bundled_dictionary_in_every_language` in
 `tests/formant.rs`.
 
+**The accent queue, 23 December 2026.**
+
+Eight Croatian units of length and mass (`ISSUES.md` I-81), each marked on
+its first syllable in one form, *metara* to *miligrama*. Every case of them
+has it now (the maintainer's decision), with the tones of
+[Školski rječnik](https://rjecnik.hr), of Hrvatski mrežni rječnik (which prints
+the whole paradigm of *kȉlometar*, *kȉlogram*, *dèkagram*) and, for
+*dèkametar* and *mìligram*, which Školski rječnik lacks, of Wiktionary, looked up
+the same day: *mȅtar, kȉlometar, kȉlogram* falling, *mìlimetar, dècimetar,
+dèkametar, dèkagram, mìligram* rising. The unstressed length of the genitive
+plural (*mȅtārā*, *kȉlogrāmā*) is left out, as in Croatian elsewhere.
+Wiktionary has *dȅkagram*; the two Croatian dictionaries decide. The rules had
+*metára* like *karáta*, *kilògram* by the *-gram* rule and *decimètar*.
+*Cèntimetar* had its entry already. Units the queue does not name
+(*decigram*, *mikrometar*, *hektometar*, *litara*) and Serbian and Bosnian are
+as before. Test: `the_accent_queue_of_2026_12_23`.
+
 **The accent queue, 22 December 2026.**
 
 The second list of the queues (`ACCENT_QUEUE.md` of `hr`, `sr` and `bs`;
