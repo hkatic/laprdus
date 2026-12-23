@@ -13,7 +13,11 @@
 //! does not speak the engine has Zvonko speak for it. SSIP rate and pitch
 //! are relative (0 is normal), so they scale the rate and pitch of the
 //! user's `settings.json`.
+//!
+//! A panic of the engine costs the message it came in, not the module (see
+//! `Module::guarded`).
 
+use laprdus::config::UserConfig;
 use laprdus::engine::{CancelHandle, Engine, Error};
 use laprdus::language::Language;
 use laprdus::markup::{Markup, TextOptions, decode_entities};
@@ -23,9 +27,11 @@ use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::io::{BufRead, Write};
 use std::ops::ControlFlow;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::mpsc::{Receiver, channel};
+use std::sync::{Arc, Mutex, PoisonError};
 
 /// Where the packages install the voices and dictionaries.
 const DATA_DIRECTORIES: [&str; 2] = ["/usr/share/laprdus", "/usr/local/share/laprdus"];
@@ -158,15 +164,55 @@ fn number(value: &str) -> i32 {
     value.trim().parse::<i32>().unwrap_or(0).clamp(-100, 100)
 }
 
+/// Where the replies and the audio go: to the server, on standard output.
+struct Out(RefCell<Box<dyn Write>>);
+
+impl Out {
+    fn write(&self, bytes: &[u8]) {
+        let mut out = self.0.borrow_mut();
+        // A server that has gone is noticed when its input ends.
+        let _ = out.write_all(bytes).and_then(|()| out.flush());
+    }
+}
+
+/// The engine's stop request, where the thread that reads the server's lines
+/// finds it: an engine made anew after a panic has a request of its own.
+#[derive(Clone)]
+struct Stop(Arc<Mutex<CancelHandle>>);
+
+impl Stop {
+    fn of(engine: &Engine) -> Self {
+        Self(Arc::new(Mutex::new(engine.cancel_handle())))
+    }
+
+    /// From now on a stop is `engine`'s.
+    fn follow(&self, engine: &Engine) {
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = engine.cancel_handle();
+    }
+
+    fn request(&self) {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner).cancel();
+    }
+}
+
 struct Module {
     engine: Engine,
+    stop: Stop,
     /// The lines the server sends, read by a thread of their own so that a
     /// `STOP` can be seen while audio is going out.
     lines: Receiver<String>,
     /// Lines that came while a message was being spoken and are not its
     /// stop: carried out when it is done.
     deferred: RefCell<VecDeque<String>>,
+    out: Out,
     data_dir: PathBuf,
+    /// The folder of the user's settings and dictionaries, when it is not
+    /// the user's own (`~/.config/Laprdus`).
+    config_dir: Option<PathBuf>,
+    /// The voice and the language the server asked for last: an engine made
+    /// anew speaks with them again.
+    voice: &'static str,
+    language: Option<Language>,
     // What the server asked for (-100..100 each) ...
     rate: i32,
     pitch: i32,
@@ -190,12 +236,103 @@ struct Module {
 struct BrokenPipe;
 
 impl Module {
+    /// A module whose engine has no voice yet (`start_engine`); `stop` is
+    /// that engine's.
+    fn new(engine: Engine, stop: Stop, lines: Receiver<String>, out: Box<dyn Write>, data_dir: &Path) -> Self {
+        Module {
+            engine,
+            stop,
+            lines,
+            deferred: RefCell::default(),
+            out: Out(RefCell::new(out)),
+            data_dir: data_dir.to_owned(),
+            config_dir: None,
+            voice: DEFAULT_VOICE_ID,
+            language: None,
+            rate: 0,
+            pitch: 0,
+            pitch_range: 0,
+            volume: 0,
+            configured_speed: 1.0,
+            configured_pitch: 1.0,
+            configured_inflection: 0.5,
+            spelling_mode: false,
+            debug: false,
+            speaking: false,
+            stop_requested: false,
+            should_stop: false,
+            quit: false,
+        }
+    }
+
     fn send(&self, reply: &str) {
         self.send_bytes(format!("{reply}\n").as_bytes());
     }
 
     fn send_bytes(&self, bytes: &[u8]) {
-        write_out(bytes);
+        self.out.write(bytes);
+    }
+
+    /// Gives the engine a voice, the dictionaries installed with the voices
+    /// and the user's settings from `~/.config/Laprdus`: rate, pitch, pauses,
+    /// and the user's dictionaries on top of the bundled ones. The server's
+    /// rate and pitch are relative to the user's.
+    fn start_engine(&mut self, voice: &str) -> Result<(), Error> {
+        self.engine.set_voice(voice, &self.data_dir)?;
+        load_bundled_dictionaries(&mut self.engine, &self.data_dir);
+        // Whether or not there is a settings file: where there is none and
+        // none can be written, the defaults apply and the user's dictionaries
+        // of the folder all the same, as `Engine::load_user_config()` has it.
+        let mut config = match &self.config_dir {
+            Some(folder) => UserConfig::in_directory(folder),
+            None => UserConfig::new(),
+        };
+        config.load_settings();
+        self.engine.apply_user_config(&config);
+        let params = self.engine.params();
+        (self.configured_speed, self.configured_pitch, self.configured_inflection) =
+            (params.speed, params.user_pitch, params.inflection_level);
+        Ok(())
+    }
+
+    /// Runs what uses the engine. A panic of it is caught, as the C API, the
+    /// Android library and the SAPI5 driver catch one, and is `None`: until
+    /// 2026-12-23 it ended the module's process, and with it every message
+    /// after the one the fault was in. The panic's own message, with its
+    /// place in the sources, is on standard error, in the server's log of the
+    /// module.
+    ///
+    /// The engine is then made anew. A panic leaves one wherever it was: in
+    /// the middle of a text in the voice, the language and at the rate that
+    /// text's markup asked for, which the engine puts back only when the
+    /// text ends.
+    fn guarded<T>(&mut self, work: impl FnOnce(&mut Self) -> T) -> Option<T> {
+        match catch_unwind(AssertUnwindSafe(|| work(self))) {
+            Ok(done) => Some(done),
+            Err(_) => {
+                eprintln!("[laprdus ERROR] The engine panicked: it is made anew");
+                self.restart_engine();
+                None
+            }
+        }
+    }
+
+    /// A new engine in place of the one in use, with the voice and the
+    /// language the server asked for last and the user's settings as they
+    /// are now.
+    fn restart_engine(&mut self) {
+        self.engine = Engine::new();
+        self.stop.follow(&self.engine);
+        let voice = self.voice;
+        // A voice whose recordings can no longer be read: the default one,
+        // which needs none
+        if let Err(error) = self.start_engine(voice).or_else(|_| self.start_engine(DEFAULT_VOICE_ID)) {
+            eprintln!("[laprdus ERROR] Failed to set voice: {voice} ({error})");
+        }
+        if self.language.is_some() {
+            self.engine.set_language(self.language);
+        }
+        self.apply_parameters();
     }
 
     fn log(&self, message: impl FnOnce() -> String) {
@@ -231,6 +368,7 @@ impl Module {
         };
         match self.engine.set_voice(voice.id, &self.data_dir) {
             Ok(()) => {
+                self.voice = voice.id;
                 self.log(|| format!("Set voice: {} (language {})", voice.id, self.engine.language().code()));
                 true
             }
@@ -270,6 +408,7 @@ impl Module {
             // not speak changes nothing.
             "language" if !unset => {
                 if let Some(language) = Language::parse(value) {
+                    self.language = Some(language);
                     self.engine.set_language(Some(language));
                 }
             }
@@ -287,13 +426,14 @@ impl Module {
     }
 
     /// A block of `variable=value` lines; the reply is the last error, or
-    /// nothing when every line was taken.
+    /// nothing when every line was taken. A setting the engine panics at is
+    /// a value that cannot be used.
     fn settings(&mut self, receiving: &str, mut set: impl FnMut(&mut Self, &str, &str) -> bool) -> Option<bool> {
         self.send(receiving);
         let mut error = None;
         for line in self.read_block()? {
             match line.trim_end_matches('\n').split_once('=').filter(|(_, value)| !value.is_empty()) {
-                Some((variable, value)) if set(self, variable, value) => {}
+                Some((variable, value)) if self.guarded(|module| set(module, variable, value)) == Some(true) => {}
                 Some(_) => error = Some(BAD_PARAMETER),
                 None => error = Some(BAD_SYNTAX),
             }
@@ -356,7 +496,7 @@ impl Module {
         self.stop_requested = false;
         self.speaking = true;
         self.send("200 OK SPEAKING");
-        self.apply_parameters();
+        self.guarded(Self::apply_parameters);
         let stopped = !self.speak_text(text, message_type);
         self.speaking = false;
         self.send(if stopped { "703 STOP" } else { "702 END" });
@@ -368,42 +508,46 @@ impl Module {
     /// the engine to stop (see `lines_of_stdin`), and the lines are looked at
     /// before every piece of audio. (The whole text used to be synthesized
     /// before the first look, so the `703` that lets the server go on to the
-    /// next message waited for that.)
+    /// next message waited for that.) A message the engine panics at is one
+    /// that was not spoken to the end: the server gets its `703` and goes on.
     fn speak_text(&mut self, text: &str, message_type: MessageType) -> bool {
         // Characters and keys are spelled, and everything in spelling mode.
         let spelled = self.spelling_mode || matches!(message_type, MessageType::Char | MessageType::Key);
-        let (text, markup) = message_text(text, message_type, spelled);
-        if text.is_empty() {
-            return false;
-        }
-        let sample_rate = self.engine.sample_rate();
-        let cancel = self.engine.cancel_handle();
-        let lines = &self.lines;
         // The lines that came meanwhile, and whether one of them is a stop.
         let mut came = Vec::new();
         let mut stop = false;
         let mut began = false;
-        let mut send_audio = |audio: &[i16]| {
-            for chunk in audio.chunks(MAX_CHUNK_BYTES / size_of::<i16>()) {
-                while let Ok(line) = lines.try_recv() {
-                    stop |= is_stop(&line);
-                    came.push(line);
-                }
-                if stop || cancel.is_cancelled() {
-                    return ControlFlow::Break(());
-                }
-                if !std::mem::replace(&mut began, true) {
-                    write_out(b"701 BEGIN\n");
-                }
-                write_out(&audio_message(chunk, sample_rate));
+        let spoken = self.guarded(|module| {
+            let (text, markup) = message_text(text, message_type, spelled);
+            if text.is_empty() {
+                return Ok(false);
             }
-            ControlFlow::Continue(())
-        };
-        let spoken = if spelled {
-            self.engine.synthesize_spelled(&text, true).map(|(audio, _)| send_audio(&audio).is_continue())
-        } else {
-            self.engine.synthesize_streaming_with(&text, TextOptions::new(markup), 0, &mut send_audio).map(|()| true)
-        };
+            let sample_rate = module.engine.sample_rate();
+            let cancel = module.engine.cancel_handle();
+            let (lines, out) = (&module.lines, &module.out);
+            let mut send_audio = |audio: &[i16]| {
+                for chunk in audio.chunks(MAX_CHUNK_BYTES / size_of::<i16>()) {
+                    while let Ok(line) = lines.try_recv() {
+                        stop |= is_stop(&line);
+                        came.push(line);
+                    }
+                    if stop || cancel.is_cancelled() {
+                        return ControlFlow::Break(());
+                    }
+                    if !std::mem::replace(&mut began, true) {
+                        out.write(b"701 BEGIN\n");
+                    }
+                    out.write(&audio_message(chunk, sample_rate));
+                }
+                ControlFlow::Continue(())
+            };
+            if spelled {
+                module.engine.synthesize_spelled(&text, true).map(|(audio, _)| send_audio(&audio).is_continue())
+            } else {
+                let options = TextOptions::new(markup);
+                module.engine.synthesize_streaming_with(&text, options, 0, &mut send_audio).map(|()| true)
+            }
+        });
         // The stop is carried out now (it sets `stop_requested`); anything
         // else waits until this message has been answered.
         for line in came {
@@ -414,9 +558,10 @@ impl Module {
             }
         }
         match spoken {
-            Ok(to_the_end) => to_the_end && began && !self.stop_requested,
-            Err(Error::Cancelled) => false,
-            Err(error) => {
+            Some(Ok(to_the_end)) => to_the_end && began && !self.stop_requested,
+            // A panic: `guarded` has said so
+            Some(Err(Error::Cancelled)) | None => false,
+            Some(Err(error)) => {
                 eprintln!("[laprdus ERROR] Synthesis failed: {error}");
                 false
             }
@@ -486,19 +631,13 @@ fn is_stop(line: &str) -> bool {
     matches!(line, "STOP\n" | "PAUSE\n" | "QUIT\n")
 }
 
-fn write_out(bytes: &[u8]) {
-    let mut out = std::io::stdout().lock();
-    // A server that has gone is noticed when its input ends.
-    let _ = out.write_all(bytes).and_then(|()| out.flush());
-}
-
 /// The lines of standard input, each with its line feed, as they come. A
-/// stop is also told to the engine at once through `cancel`: the main thread
+/// stop is also told to the engine at once through `stop`: the main thread
 /// may be in the middle of a long clause and would see the line only after
 /// it. (A line of a message's text that reads `STOP` does no harm: the text
 /// is read before its synthesis begins, and every synthesis begins with the
 /// request cleared.)
-fn lines_of_stdin(cancel: CancelHandle) -> Receiver<String> {
+fn lines_of_stdin(stop: Stop) -> Receiver<String> {
     let (sender, receiver) = channel();
     std::thread::spawn(move || {
         let mut input = std::io::stdin().lock();
@@ -508,7 +647,7 @@ fn lines_of_stdin(cancel: CancelHandle) -> Receiver<String> {
                 Ok(n) if n > 0 => {
                     let line = String::from_utf8_lossy(&line).into_owned();
                     if is_stop(&line) {
-                        cancel.cancel();
+                        stop.request();
                     }
                     if sender.send(line).is_err() {
                         break;
@@ -524,49 +663,28 @@ fn lines_of_stdin(cancel: CancelHandle) -> Receiver<String> {
 fn main() -> ExitCode {
     // The configuration file Speech Dispatcher names holds only the voice
     // table the server itself reads.
-    let engine = Engine::new();
-    let lines = lines_of_stdin(engine.cancel_handle());
-    if lines.recv().ok().as_deref() != Some("INIT\n") {
-        eprintln!("ERROR: Server did not start with INIT");
-        return ExitCode::from(3);
-    }
-
     let data_dir = DATA_DIRECTORIES
         .map(Path::new)
         .into_iter()
         .find(|dir| dir.join("Josip.bin").is_file())
         .unwrap_or(Path::new(DATA_DIRECTORIES[0]));
-    let mut module = Module {
-        engine,
-        lines,
-        deferred: RefCell::default(),
-        data_dir: data_dir.to_owned(),
-        rate: 0,
-        pitch: 0,
-        pitch_range: 0,
-        volume: 0,
-        configured_speed: 1.0,
-        configured_pitch: 1.0,
-        configured_inflection: 0.5,
-        spelling_mode: false,
-        debug: false,
-        speaking: false,
-        stop_requested: false,
-        should_stop: false,
-        quit: false,
-    };
-    if !module.set_voice(DEFAULT_VOICE_ID) {
+    let engine = Engine::new();
+    let stop = Stop::of(&engine);
+    let lines = lines_of_stdin(stop.clone());
+    let mut module = Module::new(engine, stop, lines, Box::new(std::io::stdout()), data_dir);
+    if module.lines.recv().ok().as_deref() != Some("INIT\n") {
+        eprintln!("ERROR: Server did not start with INIT");
+        return ExitCode::from(3);
+    }
+
+    let started = catch_unwind(AssertUnwindSafe(|| module.start_engine(DEFAULT_VOICE_ID)));
+    if let Ok(Err(error)) = &started {
+        eprintln!("[laprdus ERROR] Failed to set voice: {DEFAULT_VOICE_ID} ({error})");
+    }
+    if !matches!(started, Ok(Ok(()))) {
         module.send("399-Laprdus could not load its default voice\n399 ERR CANT INIT MODULE");
         return ExitCode::FAILURE;
     }
-    load_bundled_dictionaries(&mut module.engine, data_dir);
-    // The user's settings from ~/.config/Laprdus: rate, pitch, pauses,
-    // dictionaries on top of the bundled ones. The server's rate and pitch
-    // are relative to them.
-    module.engine.load_user_config();
-    let params = module.engine.params();
-    (module.configured_speed, module.configured_pitch, module.configured_inflection) =
-        (params.speed, params.user_pitch, params.inflection_level);
     module.send("299-Laprdus initialized\n299 OK LOADED SUCCESSFULLY");
 
     match module.process(true) {
@@ -582,6 +700,9 @@ fn main() -> ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::rc::Rc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::mpsc::Sender;
 
     #[test]
     fn rate_pitch_and_volume_mapping() {
@@ -726,6 +847,137 @@ mod tests {
         assert!(croatian.contains("200-Đedo\thr-HR\tdjedo\n"), "{croatian}");
         assert_eq!(voice_list(Some("sr"), Some("mirsad")), "200-Aleksandar\tsr-RS\tmirsad\n");
         assert_eq!(voice_list(Some("sl"), Some("josip")), "");
+    }
+
+    /// What a module writes, for the test to read.
+    struct Written(Rc<RefCell<Vec<u8>>>);
+
+    impl Write for Written {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            self.0.borrow_mut().extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    /// A module as it is after `INIT`, with Zvonko, a settings folder of its
+    /// own, empty at first, and the server's end in the test's hands: its
+    /// lines and what the module writes.
+    struct Served {
+        module: Module,
+        lines: Sender<String>,
+        written: Rc<RefCell<Vec<u8>>>,
+    }
+
+    impl Drop for Served {
+        fn drop(&mut self) {
+            if let Some(folder) = &self.module.config_dir {
+                let _ = std::fs::remove_dir_all(folder);
+            }
+        }
+    }
+
+    impl Served {
+        fn new() -> Self {
+            let (lines, received) = channel();
+            let written = Rc::new(RefCell::new(Vec::new()));
+            let engine = Engine::new();
+            let stop = Stop::of(&engine);
+            let out = Box::new(Written(written.clone()));
+            let mut module = Module::new(engine, stop, received, out, Path::new(""));
+            // Not the settings of whoever runs the test
+            static FOLDERS: AtomicUsize = AtomicUsize::new(0);
+            let folder = format!("laprdus_speechd_{}_{}", std::process::id(), FOLDERS.fetch_add(1, Ordering::Relaxed));
+            module.config_dir = Some(std::env::temp_dir().join(folder));
+            module.start_engine(DEFAULT_VOICE_ID).expect("Zvonko needs no data");
+            Served { module, lines, written }
+        }
+
+        /// Sends a command with the lines of its block and returns the
+        /// module's replies and events, and the audio it sent, unescaped.
+        fn command(&mut self, command: &str, block: &[&str]) -> (Vec<String>, Vec<u8>) {
+            for line in block.iter().chain(&["."]) {
+                self.lines.send(format!("{line}\n")).expect("the module's end");
+            }
+            self.module.command(&format!("{command}\n"));
+            let (mut replies, mut audio) = (Vec::new(), Vec::new());
+            // No line feed inside the audio: it is escaped
+            for line in std::mem::take(&mut *self.written.borrow_mut()).split(|&byte| byte == b'\n') {
+                if let Some(escaped) = line.strip_prefix(b"705-AUDIO\0") {
+                    let mut bytes = escaped.iter();
+                    while let Some(&byte) = bytes.next() {
+                        audio.push(if byte == 0x7d { bytes.next().expect("an escaped byte") ^ 0x20 } else { byte });
+                    }
+                } else if !line.is_empty() && !line.starts_with(b"705") {
+                    replies.push(String::from_utf8_lossy(line).into_owned());
+                }
+            }
+            (replies, audio)
+        }
+
+        fn speak(&mut self, text: &str) -> (Vec<String>, Vec<u8>) {
+            self.command("SPEAK", &[text])
+        }
+    }
+
+    const SPOKEN: [&str; 4] = ["202 OK RECEIVING MESSAGE", "200 OK SPEAKING", "701 BEGIN", "702 END"];
+
+    /// The engine panics in the middle of a text: at a voice whose
+    /// recordings are read by a function that panics. (The panic's message
+    /// in this test's output is that one.)
+    #[test]
+    fn a_panic_of_the_engine_costs_the_message_it_came_in() {
+        let mut served = Served::new();
+        let settings = ["language=sl", "rate=40", "pitch=-20", "volume=50", "pitch_range=30"];
+        assert_eq!(served.command("SET", &settings).0, ["203 OK RECEIVING SETTINGS", "203 OK SETTINGS RECEIVED"]);
+        let (replies, wanted) = served.speak("<speak>Imam 2 psa.</speak>");
+        assert_eq!(replies, SPOKEN);
+        assert!(wanted.len() > 10_000);
+
+        served.module.engine.set_voice_loader(|_| panic!("the recordings cannot be read, says the test"));
+        // The first sentence, in another language, is spoken; the panic comes
+        // at the voice of the second
+        let fault = "<speak><lang xml:lang=\"hr\">Imam 2 psa.</lang> <voice name=\"Baba\">Kako ste?</voice></speak>";
+        let (replies, begun) = served.speak(fault);
+        assert_eq!(replies, ["202 OK RECEIVING MESSAGE", "200 OK SPEAKING", "701 BEGIN", "703 STOP"]);
+        assert!(!begun.is_empty() && begun != wanted);
+
+        // The next message is spoken, in the language and with the rate,
+        // pitch and volume the server had set: the engine did not stay where
+        // the panic left it, in the other language
+        assert!(served.speak("<speak>Imam 2 psa.</speak>") == (SPOKEN.map(String::from).to_vec(), wanted.clone()));
+        // and a stop is the new engine's
+        served.module.stop.request();
+        assert!(served.module.engine.cancel_handle().is_cancelled());
+        // Characters and keys too
+        let (replies, key) = served.command("KEY", &["a"]);
+        assert_eq!(replies, SPOKEN);
+        assert!(!key.is_empty());
+    }
+
+    #[test]
+    fn a_setting_the_engine_panics_at_is_refused_and_the_rest_are_taken() {
+        let mut served = Served::new();
+        let wanted = {
+            let mut other = Served::new();
+            other.command("SET", &["language=sr", "rate=60"]);
+            other.speak("<speak>Imam 2 mleka.</speak>").1
+        };
+        for line in ["language=sr", "voice=MALE1", "rate=60", "."] {
+            served.lines.send(format!("{line}\n")).expect("the module's end");
+        }
+        let faulty = |module: &mut Module, variable: &str, value: &str| match variable {
+            "voice" => panic!("a setting panics, says the test"),
+            _ => module.set(variable, value),
+        };
+        assert_eq!(served.module.settings("203 OK RECEIVING SETTINGS", faulty), Some(false));
+        let written = String::from_utf8(std::mem::take(&mut *served.written.borrow_mut())).expect("replies");
+        assert_eq!(written, format!("203 OK RECEIVING SETTINGS\n{BAD_PARAMETER}\n"));
+        // The settings before and after it hold
+        assert!(served.speak("<speak>Imam 2 mleka.</speak>") == (SPOKEN.map(String::from).to_vec(), wanted));
     }
 
     #[test]
