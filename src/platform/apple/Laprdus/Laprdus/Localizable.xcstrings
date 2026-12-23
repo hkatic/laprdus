@@ -4642,30 +4642,30 @@
         }
       }
     },
-    "Acceleration sets the fastest rate you can reach. Inflection at 0% is a monotone. The volume boost is for noisy places and the phone's earpiece." : {
+    "Acceleration multiplies the speech rate. Inflection at 0% is a monotone. The volume boost is for noisy places and the phone's earpiece." : {
       "localizations" : {
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ubrzanje određuje najveću brzinu koju možete postići. Intonacija na 0% zvuči monotono. Pojačanje glasnoće namijenjeno je bučnim mjestima i slušalici telefona."
+            "value" : "Ubrzanje množi brzinu govora. Intonacija na 0% zvuči monotono. Pojačanje glasnoće namijenjeno je bučnim mjestima i slušalici telefona."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przyspieszenie określa najszybsze tempo, jakie można osiągnąć. Intonacja 0% to głos monotonny. Wzmocnienie głośności jest przeznaczone do głośnych miejsc i słuchawki telefonu."
+            "value" : "Przyspieszenie mnoży tempo mowy. Intonacja 0% to głos monotonny. Wzmocnienie głośności jest przeznaczone do głośnych miejsc i słuchawki telefonu."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pospešek določa največjo hitrost, ki jo lahko dosežete. Intonacija pri 0 % zveni enolično. Povečanje glasnosti je namenjeno hrupnemu okolju in telefonski slušalki."
+            "value" : "Pospešek pomnoži hitrost govora. Intonacija pri 0 % zveni enolično. Povečanje glasnosti je namenjeno hrupnemu okolju in telefonski slušalki."
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ubrzanje određuje najveću brzinu koju možete da postignete. Intonacija na 0% zvuči monotono. Pojačanje jačine namenjeno je bučnim mestima i slušalici telefona."
+            "value" : "Ubrzanje množi brzinu govora. Intonacija na 0% zvuči monotono. Pojačanje jačine namenjeno je bučnim mestima i slušalici telefona."
           }
         }
       }
