@@ -36,6 +36,7 @@
 - Voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause. They are off until you turn on "Backquote voice tags" (Reading); the user guide lists them.
 - SSML that apps send is followed, with nothing to turn on: rate, pitch, volume, pauses, voice, language, spelling, dates and emphasis. The switches that force the Laprdus values ignore the rate, pitch, volume and language of the SSML too.
 - Fixed: an app that asked for a text without a single sound was never told that the speech had ended.
+- When the phone's dark theme is on, the app is dark from the first moment: a light window no longer flashes before its screens appear.
 
 ## Version 1.0.0 (build 11) — 2 September 2026
 
