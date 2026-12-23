@@ -288,10 +288,16 @@ fn entity(text: &str) -> Option<(char, usize)> {
 /// month, year with periods, which the number reader reads as a date. A period
 /// after the year is only there where the text has one: before a capital
 /// letter it would end the sentence. `None` for a text that is not such a
-/// date: it is read as it is written.
+/// date: it is read as it is written. So is every text when the format names
+/// a part twice with another between them (`ymy`, `dmd`), which is no order:
+/// until 2026-12-23 the first of the two was taken, and `ymy` cut eight
+/// digits as ten, a panic that cost the whole utterance.
 pub fn date_text(text: &str, format: &str) -> Option<String> {
     let mut order: Vec<char> = format.chars().map(|c| c.to_ascii_lowercase()).filter(|c| "dmy".contains(*c)).collect();
     order.dedup();
+    if (1..order.len()).any(|at| order[..at].contains(&order[at])) {
+        return None;
+    }
     if text.chars().any(char::is_alphabetic) {
         return None; // a month by its name
     }
@@ -300,11 +306,11 @@ pub fn date_text(text: &str, format: &str) -> Option<String> {
         && whole.len() == 8
         && order.len() == 3
     {
-        // 20261225, 25122026
+        // 20261225, 25122026: three different parts are eight digits
         let mut rest = whole;
         fields.clear();
         for part in &order {
-            let (field, after) = rest.split_at(if *part == 'y' { 4 } else { 2 });
+            let (field, after) = rest.split_at_checked(if *part == 'y' { 4 } else { 2 })?;
             fields.push(field);
             rest = after;
         }

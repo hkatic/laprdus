@@ -350,10 +350,52 @@ fn say_as() {
         ("interpret-as=\"date\" format=\"mdy\"", "25/12/2026", "a 25/12/2026 b"),
         ("interpret-as=\"date\"", "25/12/2026", "a 25/12/2026 b"),
         ("interpret-as=\"date\" format=\"dmy\"", "25. prosinca 2026.", "a 25. prosinca 2026. b"),
+        // A format that names a part twice is none
+        ("interpret-as=\"date\" format=\"ymy\"", "20261225", "a 20261225 b"),
+        ("interpret-as=\"date\" format=\"dmd\"", "25.12.25", "a 25.12.25 b"),
         ("interpret-as=\"currency\"", "5 kn", "a 5 kn b"),
         ("", "x", "a x b"),
     ] {
         assert_eq!(read(attributes, text)[0].0, wanted, "{attributes} {text}");
+    }
+}
+
+/// Whatever a document gives as the format of a date, the text is read: as
+/// the date where the format is an order of day, month and year, as it is
+/// written where it is not. `ymy` cut eight digits as ten, and the panic cost
+/// the whole utterance.
+#[test]
+fn no_format_of_a_date_costs_the_text() {
+    // Every format of up to six letters, and some with more than letters
+    let mut formats = vec![String::new()];
+    for from in 0..364 {
+        let shorter = formats[from].clone();
+        formats.extend("dmy".chars().map(|part| format!("{shorter}{part}")));
+    }
+    assert_eq!(formats.len(), 1 + 3 + 9 + 27 + 81 + 243 + 729);
+    formats.extend(["YMY", "y-m-y", "yyyy mm yyyy", "dd.mm.yyyy dddd", "ymd hms", "čyšmžy"].map(String::from));
+    let texts =
+        ["20261225", "25122026", "99999999", "2026-12-25", "25.12.2026.", "12/2026", "25/12", "7", "", "2026122٥"];
+    for format in &formats {
+        let mut order: Vec<char> = format.to_lowercase().chars().filter(|part| "dmy".contains(*part)).collect();
+        order.dedup();
+        let twice = order.iter().enumerate().any(|(at, part)| order[..at].contains(part));
+        for text in texts {
+            let date = date_text(text, format);
+            assert!(!twice || date.is_none(), "{format} {text}: {date:?}");
+        }
+    }
+    // The orders themselves are what they were
+    for (format, text, wanted) in [
+        ("ymd", "20261225", "25.12.2026"),
+        ("yyyymmdd", "20261225", "25.12.2026"),
+        ("ddmmyyyy", "25122026", "25.12.2026"),
+        ("mdy", "12252026", "25.12.2026"),
+        ("dmy", "25.12.2026.", "25.12.2026."),
+        ("my", "12-2026", "12/2026"),
+        ("dm", "25/12", "25.12."),
+    ] {
+        assert_eq!(date_text(text, format).as_deref(), Some(wanted), "{format} {text}");
     }
 }
 

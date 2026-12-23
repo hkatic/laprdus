@@ -150,16 +150,24 @@ const WINDOWS: [(&str, &str, &str); 3] = [
     ("laprdus-configurator", "laprdgui.exe", "laprdgui.exe"),
 ];
 
-fn windows() -> Outcome {
+/// Cargo's command for the Windows programs of `triple`, with the flags the
+/// command line has for Cargo (`--locked`, `--offline`, `--frozen`). Until
+/// 2026-12-23 `windows` and `windows-legacy` took those and dropped them: the
+/// workflow's `cargo xtask windows --locked` built without `--locked`.
+fn windows_build(root: &Path, triple: &str, cargo_flags: &[String]) -> std::process::Command {
+    let mut cargo = std::process::Command::new(env::var("CARGO").unwrap_or_else(|_| "cargo".into()));
+    cargo.current_dir(root).args(["build", "--release"]).args(cargo_flags).args(["--target", triple]);
+    cargo.args(WINDOWS.iter().flat_map(|(package, ..)| ["-p", package]));
+    cargo
+}
+
+fn windows(cargo_flags: &[String]) -> Outcome {
     let root = root();
     let target = target_dir(&root)?;
     for (triple, folder, bits) in
         [("x86_64-pc-windows-msvc", "windows-x64", "64"), ("i686-pc-windows-msvc", "windows-x86", "32")]
     {
-        let mut cargo = std::process::Command::new(env::var("CARGO").unwrap_or_else(|_| "cargo".into()));
-        cargo.current_dir(&root).args(["build", "--release", "--target", triple]);
-        cargo.args(WINDOWS.iter().flat_map(|(package, ..)| ["-p", package]));
-        if !cargo.status()?.success() {
+        if !windows_build(&root, triple, cargo_flags).status()?.success() {
             return Err(format!("the build for {triple} failed").into());
         }
         stage_windows(&root, &target, triple, folder, bits)?;
@@ -193,6 +201,22 @@ const LEGACY: &str = "src/platform/windows/legacy";
 const LEGACY_RUSTFLAGS: &str =
     "-Ctarget-feature=+crt-static -Clink-arg=/DELAYLOAD:combase.dll -Clink-arg=delayimp.lib -Clink-arg=/IGNORE:4199";
 
+/// The pinned nightly's Cargo command for the programs of `triple`, with the
+/// flags the command line has for Cargo.
+fn legacy_build(root: &Path, toolchain: &str, triple: &str, cargo_flags: &[String]) -> std::process::Command {
+    let mut cargo = std::process::Command::new("rustup");
+    cargo.current_dir(root).args(["run", toolchain, "cargo", "build", "--release", "-Zbuild-std"]);
+    cargo.args(cargo_flags).args(["--target", triple]);
+    cargo.args(WINDOWS.iter().flat_map(|(package, ..)| ["-p", package]));
+    // This program runs under the stable toolchain, whose Cargo set these
+    // for its children; they would override the toolchain asked for.
+    for variable in ["CARGO", "RUSTC", "RUSTDOC", "RUSTUP_TOOLCHAIN", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER"] {
+        cargo.env_remove(variable);
+    }
+    cargo.env("RUSTFLAGS", LEGACY_RUSTFLAGS);
+    cargo
+}
+
 /// The Windows programs for Windows 7 SP1, 8 and 8.1.
 ///
 /// Rust's `*-pc-windows-msvc` targets need Windows 10; the `*-win7-windows-msvc`
@@ -200,7 +224,7 @@ const LEGACY_RUSTFLAGS: &str =
 /// built here from its sources (`-Zbuild-std`), which only a nightly compiler
 /// does. The nightly is the one `toolchain.txt` names, run through rustup;
 /// the rest of the workspace keeps the stable compiler.
-fn windows_legacy() -> Outcome {
+fn windows_legacy(cargo_flags: &[String]) -> Outcome {
     let root = root();
     let target = target_dir(&root)?;
     let pinned = fs::read_to_string(root.join(LEGACY).join("toolchain.txt"))?;
@@ -210,16 +234,7 @@ fn windows_legacy() -> Outcome {
         ("x86_64-win7-windows-msvc", "windows-legacy-x64", "64"),
         ("i686-win7-windows-msvc", "windows-legacy-x86", "32"),
     ] {
-        let mut cargo = std::process::Command::new("rustup");
-        cargo.current_dir(&root).args(["run", toolchain, "cargo", "build", "--release", "-Zbuild-std"]);
-        cargo.args(["--target", triple]);
-        cargo.args(WINDOWS.iter().flat_map(|(package, ..)| ["-p", package]));
-        // This program runs under the stable toolchain, whose Cargo set these
-        // for its children; they would override the toolchain asked for.
-        for variable in ["CARGO", "RUSTC", "RUSTDOC", "RUSTUP_TOOLCHAIN", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER"] {
-            cargo.env_remove(variable);
-        }
-        cargo.env("RUSTFLAGS", LEGACY_RUSTFLAGS);
+        let mut cargo = legacy_build(&root, toolchain, triple, cargo_flags);
         let status = cargo.status().map_err(|error| format!("rustup could not be run: {error}"))?;
         if !status.success() {
             return Err(format!(
@@ -234,6 +249,9 @@ fn windows_legacy() -> Outcome {
 
 const USAGE: &str = "usage: cargo xtask <step> [options]
 
+An option's value follows it or an equals sign: --prefix /usr, --prefix=/usr.
+A step refuses what is not an option of its own.
+
   data      pack the recordings and stage the dictionaries (data/voices,
             data/dictionary)
   windows   build the SAPI5 driver, the CLI and the configurator for x64 and
@@ -242,6 +260,9 @@ const USAGE: &str = "usage: cargo xtask <step> [options]
             the same for Windows 7 SP1, 8 and 8.1, into dist/windows-legacy-x64
             and dist/windows-legacy-x86 (needs the nightly toolchain named in
             src/platform/windows/legacy/toolchain.txt, with rust-src)
+  windows and windows-legacy also take
+              --locked, --offline, --frozen
+                                 handed on to Cargo
   build     Linux, macOS: build what install copies (the CLI, the C API
             library, on Linux the Speech Dispatcher module; runs data first)
   install   Linux, macOS: build and install the CLI, the C API library and
@@ -263,76 +284,247 @@ const USAGE: &str = "usage: cargo xtask <step> [options]
                                  handed on to Cargo
 ";
 
-/// The value after an option, when the option is there.
-fn value<'a>(arguments: &'a [String], option: &str) -> Result<Option<&'a str>, Box<dyn Error>> {
-    match arguments.iter().position(|argument| argument == option) {
-        Some(at) => Ok(Some(arguments.get(at + 1).ok_or_else(|| format!("{option} needs a value"))?)),
-        None => Ok(None),
+/// The flags a step hands on to Cargo.
+const CARGO_FLAGS: &[&str] = &["--locked", "--offline", "--frozen"];
+/// The flags of `build`, `install` and `dist`.
+const BUILD_FLAGS: &[&str] = &["--universal", "--locked", "--offline", "--frozen"];
+
+/// The options of a step: those followed by a value, and those that are
+/// flags. `None` for what is no step. `--key` is where the data is packed: it
+/// is no longer used, and a build that still names it is told so.
+fn options_of(step: &str) -> Option<(&'static [&'static str], &'static [&'static str])> {
+    Some(match step {
+        "data" | "voice-data" => (&["--key"], &[]),
+        "windows" | "windows-legacy" => (&[], CARGO_FLAGS),
+        "build" | "dist" => (&["--codesign-identity", "--key"], BUILD_FLAGS),
+        "install" => {
+            (&["--destdir", "--prefix", "--libdir", "--moduledir", "--codesign-identity", "--key"], BUILD_FLAGS)
+        }
+        _ => return None,
+    })
+}
+
+/// What the command line gives a step.
+#[derive(Debug, Default, PartialEq)]
+struct Given {
+    values: Vec<(&'static str, String)>,
+    flags: Vec<&'static str>,
+}
+
+impl Given {
+    fn value(&self, option: &str) -> Option<&str> {
+        self.values.iter().find(|(name, _)| *name == option).map(|(_, value)| value.as_str())
     }
+
+    fn folder(&self, option: &str) -> Option<PathBuf> {
+        self.value(option).map(PathBuf::from)
+    }
+
+    fn has(&self, flag: &str) -> bool {
+        self.flags.contains(&flag)
+    }
+}
+
+/// The arguments after the step, as its options: `--prefix /usr` and
+/// `--prefix=/usr` are the same. Anything that is not an option of the step
+/// is an error, and so is an option without a value or given twice: until
+/// 2026-12-23 all of that was passed over without a word, so `install
+/// --destdir=pkg --prefix=/usr` installed into `/usr/local` of the machine
+/// it ran on and left the package's folder empty.
+fn given(step: &str, arguments: &[String]) -> Result<Given, String> {
+    let (values, flags) = options_of(step).ok_or_else(|| format!("{step} is no step"))?;
+    let mut given = Given::default();
+    let mut rest = arguments.iter();
+    while let Some(argument) = rest.next() {
+        let (name, glued) = match argument.split_once('=') {
+            Some((name, value)) => (name, Some(value)),
+            None => (argument.as_str(), None),
+        };
+        if let Some(&option) = values.iter().find(|option| **option == name) {
+            // Not the next option in place of a value that was forgotten,
+            // nor the nothing of a shell variable that is not set
+            let value = match glued {
+                Some(value) => Some(value),
+                None => rest.next().map(String::as_str).filter(|value| !value.starts_with("--")),
+            };
+            let value = value.filter(|value| !value.is_empty()).ok_or_else(|| format!("{option} needs a value"))?;
+            if given.value(option).is_some() {
+                return Err(format!("{option} is given twice"));
+            }
+            given.values.push((option, value.to_owned()));
+        } else if let Some(&flag) = flags.iter().find(|flag| **flag == name) {
+            if glued.is_some() {
+                return Err(format!("{flag} takes no value"));
+            }
+            if !given.has(flag) {
+                given.flags.push(flag);
+            }
+        } else {
+            return Err(format!("{step} does not take {argument}; cargo xtask lists every step's options"));
+        }
+    }
+    Ok(given)
 }
 
 fn main() -> Outcome {
     let arguments: Vec<String> = env::args().skip(1).collect();
+    let step = match arguments.first() {
+        Some(step) if options_of(step).is_some() => step.as_str(),
+        _ => {
+            eprint!("{USAGE}");
+            std::process::exit(2);
+        }
+    };
+    let given = given(step, &arguments[1..])?;
     // Until December 2026 `data` took a key for the voice files, from this
     // option or this variable. A build that still names one is told, and gets
     // voices that load.
-    let keyed = arguments.iter().any(|argument| argument == "--key")
-        || env::var_os("LAPRDUS_PHONEME_KEY").is_some_and(|key| !key.is_empty());
+    let keyed = given.value("--key").is_some() || env::var_os("LAPRDUS_PHONEME_KEY").is_some_and(|key| !key.is_empty());
     if keyed {
         eprintln!(
             "warning: --key and LAPRDUS_PHONEME_KEY are no longer used: the voice files are packed without a key, \
              since no program could load a voice packed with one"
         );
     }
-    let folder = |option| value(&arguments, option).map(|folder| folder.map(PathBuf::from));
-    let has = |flag: &str| arguments.iter().any(|argument| argument == flag);
-    let options = || -> Result<install::Options, Box<dyn Error>> {
-        Ok(install::Options {
-            destdir: folder("--destdir")?,
-            prefix: folder("--prefix")?,
-            libdir: folder("--libdir")?,
-            moduledir: folder("--moduledir")?,
-            universal: has("--universal"),
-            identity: match value(&arguments, "--codesign-identity")? {
-                Some(identity) => Some(identity.to_owned()),
-                None => env::var("LAPRDUS_CODESIGN_IDENTITY").ok().filter(|identity| !identity.is_empty()),
-            },
-            cargo_flags: ["--locked", "--offline", "--frozen"]
-                .into_iter()
-                .filter(|flag| has(flag))
-                .map(String::from)
-                .collect(),
-        })
+    let cargo_flags: Vec<String> =
+        CARGO_FLAGS.iter().filter(|flag| given.has(flag)).map(|flag| (*flag).to_owned()).collect();
+    let options = install::Options {
+        destdir: given.folder("--destdir"),
+        prefix: given.folder("--prefix"),
+        libdir: given.folder("--libdir"),
+        moduledir: given.folder("--moduledir"),
+        universal: given.has("--universal"),
+        identity: match given.value("--codesign-identity") {
+            Some(identity) => Some(identity.to_owned()),
+            None => env::var("LAPRDUS_CODESIGN_IDENTITY").ok().filter(|identity| !identity.is_empty()),
+        },
+        cargo_flags: cargo_flags.clone(),
     };
-    match arguments.first().map(String::as_str) {
-        Some("data" | "voice-data") => data(),
-        Some("windows") => windows(),
-        Some("windows-legacy") => windows_legacy(),
-        Some("build") => {
-            let options = options()?;
+    match step {
+        "windows" => windows(&cargo_flags),
+        "windows-legacy" => windows_legacy(&cargo_flags),
+        "build" => {
             data()?;
             install::build_only(&root(), &options)
         }
-        Some("install") => {
-            let options = options()?;
+        "install" => {
             data()?;
             install::install(&root(), &options)
         }
-        Some("dist") => {
-            let options = options()?;
+        "dist" => {
             data()?;
             install::dist(&root(), &options)
         }
-        _ => {
-            eprint!("{USAGE}");
-            std::process::exit(2);
-        }
+        // data, voice-data
+        _ => data(),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn line(arguments: &[&str]) -> Vec<String> {
+        arguments.iter().map(|argument| (*argument).to_owned()).collect()
+    }
+
+    #[test]
+    fn an_options_value_follows_it_or_an_equals_sign() {
+        let spaced = given("install", &line(&["--destdir", "pkg", "--prefix", "/usr", "--locked"])).expect("spaced");
+        let glued = given("install", &line(&["--destdir=pkg", "--prefix=/usr", "--locked"])).expect("glued");
+        assert_eq!(spaced, glued);
+        assert_eq!(spaced.folder("--destdir"), Some(PathBuf::from("pkg")));
+        assert_eq!(spaced.folder("--prefix"), Some(PathBuf::from("/usr")));
+        assert_eq!((spaced.folder("--libdir"), spaced.has("--locked"), spaced.has("--universal")), (None, true, false));
+        // Only the first equals sign parts an option from its value
+        let glued = given("install", &line(&["--prefix=/opt/a=b", "--codesign-identity", "-"])).expect("glued");
+        assert_eq!((glued.value("--prefix"), glued.value("--codesign-identity")), (Some("/opt/a=b"), Some("-")));
+        assert_eq!(given("data", &[]), Ok(Given::default()));
+    }
+
+    /// Each of these was passed over until 2026-12-23, and the step went on
+    /// with its defaults: `install` into `/usr/local` of the machine.
+    #[test]
+    fn a_step_refuses_what_is_no_option_of_its() {
+        for (step, arguments, named) in [
+            ("install", &["--dest-dir", "pkg"][..], "--dest-dir"),
+            ("install", &["--destdir", "pkg", "usr"], "usr"),
+            ("install", &["-prefix", "/usr"], "-prefix"),
+            ("install", &["--Prefix=/usr"], "--Prefix=/usr"),
+            ("install", &["--universal=yes"], "--universal takes no value"),
+            // A value that is not there, or is the next option, or is empty
+            ("install", &["--destdir", "pkg", "--prefix"], "--prefix needs a value"),
+            ("install", &["--prefix", "--destdir", "pkg"], "--prefix needs a value"),
+            ("install", &["--destdir="], "--destdir needs a value"),
+            ("install", &["--destdir", "", "--prefix", "/usr"], "--destdir needs a value"),
+            ("install", &["--prefix", "/usr", "--prefix=/opt"], "--prefix is given twice"),
+            // The options of another step
+            ("build", &["--prefix", "/usr"], "--prefix"),
+            ("dist", &["--destdir=pkg"], "--destdir=pkg"),
+            ("data", &["--locked"], "--locked"),
+            ("windows", &["--universal"], "--universal"),
+            ("windows-legacy", &["--key", "00ff"], "--key"),
+        ] {
+            let error = given(step, &line(arguments)).expect_err(&format!("{step} {arguments:?}"));
+            assert!(error.contains(named), "{step} {arguments:?}: {error}");
+        }
+        assert!(given("instal", &[]).is_err());
+    }
+
+    /// What the package recipes, the workflows and the scripts of the
+    /// repository run.
+    #[test]
+    fn the_repositorys_own_command_lines_are_taken() {
+        let modules = "/usr/lib/speech-dispatcher/speech-dispatcher-modules";
+        for (step, arguments) in [
+            ("data", &[][..]),
+            ("voice-data", &[]),
+            ("data", &["--key", "00ff"]),
+            ("windows", &[]),
+            ("windows", &["--locked"]),
+            ("windows-legacy", &["--locked"]),
+            ("build", &[]),
+            ("build", &["--frozen"]),
+            ("build", &["--locked"]),
+            ("install", &["--prefix", "/usr"]),
+            ("install", &["--frozen", "--destdir", "pkg", "--prefix", "/usr", "--moduledir", modules]),
+            ("install", &["--locked", "--destdir", "debian/laprdus", "--prefix", "/usr", "--libdir", "/usr/lib/x"]),
+            ("dist", &["--locked"]),
+            ("dist", &["--universal"]),
+            ("dist", &["--universal", "--codesign-identity", "-"]),
+            ("dist", &["--universal", "--codesign-identity", "Developer ID Application: Name (TEAMID)"]),
+        ] {
+            given(step, &line(arguments)).unwrap_or_else(|error| panic!("{step} {arguments:?}: {error}"));
+        }
+    }
+
+    /// `windows --locked` is Cargo's `--locked`, for both builds; without a
+    /// flag Cargo is run as it was.
+    #[test]
+    fn the_windows_steps_hand_cargos_flags_on() {
+        let arguments = |command: &std::process::Command| -> Vec<String> {
+            command.get_args().map(|argument| argument.to_string_lossy().into_owned()).collect()
+        };
+        let packages = ["-p", "laprdus-sapi5", "-p", "laprdus-cli", "-p", "laprdus-configurator"];
+        let (root, flags) = (root(), line(&["--locked", "--offline"]));
+        assert_eq!(
+            arguments(&windows_build(&root, "some-triple", &flags)),
+            [&["build", "--release", "--locked", "--offline", "--target", "some-triple"][..], &packages].concat()
+        );
+        assert_eq!(
+            arguments(&windows_build(&root, "some-triple", &[])),
+            [&["build", "--release", "--target", "some-triple"][..], &packages].concat()
+        );
+        let nightly = ["run", "some-nightly", "cargo", "build", "--release", "-Zbuild-std"];
+        assert_eq!(
+            arguments(&legacy_build(&root, "some-nightly", "some-triple", &flags)),
+            [&nightly[..], &["--locked", "--offline", "--target", "some-triple"], &packages].concat()
+        );
+        assert_eq!(
+            arguments(&legacy_build(&root, "some-nightly", "some-triple", &[])),
+            [&nightly[..], &["--target", "some-triple"], &packages].concat()
+        );
+    }
 
     /// The folder Cargo names is the one this test was built into, however
     /// it was chosen (`CARGO_TARGET_DIR`, a configuration file).
