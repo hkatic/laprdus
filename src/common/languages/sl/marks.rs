@@ -1,7 +1,13 @@
 //! The marks the engine puts at the end of a Slovenian clause, since the
 //! front end sees one clause at a time and some words are told by what the
-//! sentence goes on with. Private use characters, consumed by the Slovenian
-//! front end, never spoken.
+//! sentence goes on with. Consumed by the Slovenian front end, never spoken.
+//!
+//! They are Unicode noncharacters, U+FDE8 to U+FDEF, as the marks of
+//! `text/marks.rs` are and none of theirs, so no text a host sends has them.
+//! Until 2026-12-23 they were the private use characters U+E000 to U+E004,
+//! which an icon font can put into the label of a button: a glyph after
+//! "Meni" made the word the verb before a clause of da, and one before a
+//! period made the sentence a question.
 
 use crate::text::frontend::letters::{is_base_letter, is_one_of};
 use crate::text::marks::STYLE_MARK;
@@ -10,36 +16,47 @@ use crate::text::marks::STYLE_MARK;
 /// by a clause [`opens_complement_clause`] says yes to: a verb of saying or
 /// thinking is told by what follows it. Meni, da je prav. Ni obvestil, da
 /// pride.
-pub const BEFORE_COMPLEMENT_MARK: char = '\u{E000}';
+pub const BEFORE_COMPLEMENT_MARK: char = '\u{FDE8}';
 
 /// The same for a clause before a comma or a semicolon in a sentence that
 /// ends in a question mark, which only its last clause shows: Lahko delo
 /// opravi vsak, ki hoče?
-pub const IN_QUESTION_MARK: char = '\u{E001}';
+pub const IN_QUESTION_MARK: char = '\u{FDE9}';
 
 /// The same for a sentence that ends in an exclamation mark: Veseli se,
 /// dragi prijatelj! (the imperative vesêli; Veseli se novega dneva. is the
 /// present)
-pub const IN_EXCLAMATION_MARK: char = '\u{E002}';
+pub const IN_EXCLAMATION_MARK: char = '\u{FDEA}';
 
 /// The mark of a clause that is one capitalized word before a comma or after
 /// one: an address (Pero, kje si? Pero, pridi sem. Hvala, Pero.), so the
 /// word is read by the tables of names as inside a clause, where the name
 /// Pêro wins over the pen peró (a listener's answer of 2026-11-03: the name
 /// whatever ends the sentence). Pero je na mizi. stays the pen.
-pub const VOCATIVE_MARK: char = '\u{E003}';
+pub const VOCATIVE_MARK: char = '\u{FDEB}';
 
 /// The mark of a clause next to a clause that is the word prosim alone, set
 /// off by commas: a request, so a verb at its head is the imperative
 /// whatever verb it is (Izgovori, prosim, pravilno. Prosim, izgovori
 /// pravilno; a listener's report of 2026-11-17 had it without the commas,
 /// Izgovori prosim pravilno!, which the front end sees itself).
-pub const REQUEST_MARK: char = '\u{E004}';
+pub const REQUEST_MARK: char = '\u{FDEC}';
+
+/// The noncharacters set aside for the marks of a Slovenian clause: the five
+/// above and three to come.
+const MARKS: std::ops::RangeInclusive<char> = '\u{FDE8}'..='\u{FDEF}';
+
+// The marks of `text/marks.rs` count up from U+FDD0 and stay under these.
+const _: () = {
+    use crate::text::marks::{ITEM_BREAK_MARK, LETTER_CODE_MARK, MINOR_BREAK_MARK};
+    let first = *MARKS.start();
+    assert!(MINOR_BREAK_MARK < first && LETTER_CODE_MARK < first && ITEM_BREAK_MARK < first && STYLE_MARK < first);
+};
 
 /// Whether a character is one of the engine's marks: these, and a change of
 /// style, which may stand next to the word.
 fn is_mark(c: char) -> bool {
-    ('\u{E000}'..='\u{E00F}').contains(&c) || c == STYLE_MARK
+    MARKS.contains(&c) || c == STYLE_MARK
 }
 
 /// Whether a clause is the word prosim and nothing else.
