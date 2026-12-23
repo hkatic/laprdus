@@ -4,13 +4,13 @@
 
 What is covered:
 - while Windows's apps are set to dark, every dialog (main, voice quality,
-  dictionaries, both entry dialogs) is dark, and the text of every control in
-  it is told from its background: a contrast of at least 4.5 to 1 (WCAG AA),
-  measured in a picture of the dialog;
+  dictionaries, both entry dialogs) is dark, and every control in it is told
+  from its background: a text, a row of the list too, by a contrast of at
+  least 4.5 to 1 and a slider by 3 to 1 (WCAG AA), measured in a picture;
 - a check box, which the program draws itself, shows when it is ticked, and
   its focus and access key when the keyboard is used;
 - a dialog that is open follows Windows when it is switched between dark and
-  light;
+  light, and every control can still be read;
 - --high-contrast: with a high contrast theme on, the dialogs leave the
   colours to it, whatever the apps are set to, also when it is switched on and
   off while the program is open. It switches the theme of the whole session
@@ -23,8 +23,10 @@ test_configurator_language.py, whose helpers this uses.
 import collections
 import ctypes
 import ctypes.wintypes as w
+import json
 import os
 import sys
+import tempfile
 import time
 import winreg
 
@@ -34,8 +36,8 @@ from test_configurator_language import check, user32  # noqa: E402
 
 PERSONALIZE = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
 IDC_VOICE_QUALITY_BUTTON, IDC_DICT_BUTTON, IDC_DICT_ADD, IDC_DICT_TYPE_COMBO = 1044, 1096, 2004, 2002
-IDC_EMOJI_CHECK = 1081
-WM_SETTINGCHANGE = 0x001A
+IDC_EMOJI_CHECK, IDC_DICT_LISTVIEW = 1081, 2003
+WM_SETTINGCHANGE, WM_SYSCOLORCHANGE = 0x001A, 0x0015
 AA = 4.5
 
 
@@ -70,7 +72,11 @@ class HIGHCONTRAST(ctypes.Structure):
 
 class HighContrast:
     """A high contrast theme for the session, off again at the end. Windows
-    takes a while to switch: both ends wait for the system colours."""
+    takes a while to switch. The program hears of it as from Windows: of the
+    setting at once, when the colours are still the old ones, then of them."""
+
+    def __init__(self, app):
+        self.app = app
 
     def __enter__(self):
         self.colours = system_colours()
@@ -78,17 +84,22 @@ class HighContrast:
         user32.SystemParametersInfoW(0x0042, self.before.cbSize, ctypes.byref(self.before), 0)  # SPI_GETHIGHCONTRAST
         self.set(self.before.dwFlags | 1)  # HCF_HIGHCONTRASTON
         check("a high contrast theme comes on", wait(lambda: system_colours() != self.colours), self.colours)
-        time.sleep(1)
+        self.settle()
         return self
 
     def set(self, flags):
         wanted = HIGHCONTRAST(self.before.cbSize, flags, self.before.lpszDefaultScheme)
         user32.SystemParametersInfoW(0x0043, wanted.cbSize, ctypes.byref(wanted), 0)
+        tell(self.app, WM_SETTINGCHANGE, "WindowsThemeElement")
+
+    def settle(self):
+        time.sleep(1)
+        tell(self.app, WM_SYSCOLORCHANGE)
 
     def __exit__(self, *_):
         self.set(self.before.dwFlags)
         check("the high contrast theme goes off", wait(lambda: system_colours() == self.colours), system_colours())
-        time.sleep(1)
+        self.settle()
 
 
 def system_colours():
@@ -160,43 +171,82 @@ def colours(picture, area):
     return background, text
 
 
-def readable(dialog):
-    """The controls with a text: (what they are, background, contrast)."""
+def row_area(hwnd, dialog_rect, number):
+    """A row of a list, in its first column (the first row, 0, is selected)."""
+    header = next(child for child in gui.children(hwnd) if gui.class_name(child) == "SysHeader32")
+    rect = w.RECT()
+    user32.GetWindowRect(header, ctypes.byref(rect))
+    height = [user32.SendMessageW(hwnd, 0x1040, rows, -1) >> 16 & 0xFFFF for rows in (1, 2)]  # LVM_APPROXIMATEVIEWRECT
+    row = height[1] - height[0]
+    top, left = rect.bottom - dialog_rect.top, rect.left - dialog_rect.left
+    return left + 4, top + number * row + 2, left + 4 * row, top + (number + 1) * row - 2
+
+
+def settled(dialog):
+    """A picture of a dialog once it stands still: Windows fades its buttons
+    from one look into another."""
     picture = gui.capture(dialog)
+    for _ in range(20):
+        time.sleep(0.15)
+        before, picture = picture, gui.capture(dialog)
+        if picture == before:
+            break
+    return picture
+
+
+# What is measured, and the contrast it needs: a text 4.5 (WCAG 1.4.3), a slider 3 (1.4.11)
+KINDS = {"Static": AA, "Button": AA, "ComboBox": AA, "Edit": AA, "SysHeader32": AA, "SysListView32": AA,
+         "msctls_trackbar32": 3.0}
+
+
+def measured(dialog):
+    """The controls: (what they are, background, contrast, contrast needed)."""
+    for hwnd in gui.children(dialog):
+        if gui.class_name(hwnd) == "Edit":
+            user32.SendMessageW(hwnd, 0x000C, 0, ctypes.c_wchar_p("riječ"))  # WM_SETTEXT; the dialog is cancelled
+    picture = settled(dialog)
     rect = w.RECT()
     user32.GetWindowRect(dialog, ctypes.byref(rect))
     scale = (user32.GetDpiForWindow(dialog) or 96) / 96
     found = []
     for hwnd in gui.children(dialog):
         kind = gui.class_name(hwnd)
-        if kind not in ("Static", "Button", "ComboBox", "SysHeader32") or not user32.IsWindowVisible(hwnd):
+        # A disabled control is dimmed on purpose
+        if kind not in KINDS or not user32.IsWindowVisible(hwnd) or not user32.IsWindowEnabled(hwnd):
             continue
         text = gui.get_text(hwnd)
-        # A disabled control is dimmed on purpose
-        if (not text and kind != "SysHeader32") or not user32.IsWindowEnabled(hwnd):
+        if kind in ("Static", "Button") and not text:
             continue
-        background, foreground = colours(picture, text_area(hwnd, rect, scale))
-        found.append(("%s %r" % (kind, text[:40]), background, contrast(background, foreground)))
+        # The selected row has colours of its own, light in some themes. Windows
+        # 10's are white on its blue, 4.49 to 1.
+        if kind == "SysListView32":
+            background, foreground = colours(picture, row_area(hwnd, rect, 0))
+            found.append(("the selected row", None, contrast(background, foreground), 4.4))
+        area = row_area(hwnd, rect, 1) if kind == "SysListView32" else text_area(hwnd, rect, scale)
+        if kind == "Edit":  # without the frame
+            area = area[0] + 4, area[1] + 4, area[2] - 4, area[3] - 4
+        background, foreground = colours(picture, area)
+        found.append(("%s %r" % (kind, text[:40]), background, contrast(background, foreground), KINDS[kind]))
     return found
 
 
-def check_dark(name, dialog, shots):
+def check_look(name, dialog, dark):
+    """Every control dark, or light, or (None) as it likes, and to be seen."""
     if not dialog:
         check("%s opens" % name, False)
         return
-    if shots:
-        gui.screenshot(dialog, os.path.join(shots, name.replace(" ", "_") + ".png"))
-    controls = readable(dialog)
+    controls = measured(dialog)
     check("%s: has controls to look at" % name, bool(controls))
-    light = [what for what, background, _ in controls if background > 0.18]
-    check("%s: every control is dark" % name, not light, light)
-    faint = ["%s %.1f" % (what, ratio) for what, _, ratio in controls if ratio < AA]
-    check("%s: every text is told from its background" % name, not faint, faint)
+    if dark is not None:
+        other = [what for what, background, _, _ in controls if background is not None and (background > 0.18) == dark]
+        check("%s: every control is %s" % (name, "dark" if dark else "light"), not other, other)
+    faint = ["%s %.1f" % (what, ratio) for what, _, ratio, needed in controls if ratio < needed]
+    check("%s: every control is told from its background" % name, not faint, faint)
 
 
 def background_of(dialog):
     """The luminance of a dialog's own background."""
-    width, height, pixels = gui.capture(dialog)
+    width, height, pixels = settled(dialog)
     counted = collections.Counter(pixels[i:i + 3] for i in range(0, len(pixels), 4))
     return luminance(*counted.most_common(1)[0][0])
 
@@ -204,14 +254,13 @@ def background_of(dialog):
 def switch(theme, app, dark):
     """What the Settings of Windows do: the value, then the news of it."""
     theme.set(dark)
-    tell(app, "ImmersiveColorSet")
+    tell(app, WM_SETTINGCHANGE, "ImmersiveColorSet")
 
 
-def tell(app, setting):
+def tell(app, message, setting=None):
     result = ctypes.c_size_t()
     for dialog in gui.dialogs_of(app.desktop, app.pid):
-        user32.SendMessageTimeoutW(dialog, WM_SETTINGCHANGE, 0, ctypes.c_wchar_p(setting), 2, 3000,
-                                   ctypes.byref(result))
+        user32.SendMessageTimeoutW(dialog, message, 0, ctypes.c_wchar_p(setting), 2, 3000, ctypes.byref(result))
 
 
 # --- the tests -----------------------------------------------------------------
@@ -239,7 +288,16 @@ def every_dialog(app, look):
 def test_dark(theme, start, shots):
     theme.set(dark=True)
     app = start()
-    every_dialog(app, lambda name, dialog: check_dark("dark %s" % name, dialog, shots))
+
+    def look(name, dialog):
+        check_look("dark %s" % name, dialog, dark=True)
+        if shots:
+            gui.screenshot(dialog, os.path.join(shots, "dark_%s.png" % name.replace(" ", "_")))
+        if name == "dictionaries":
+            rows = user32.GetDlgItem(dialog, IDC_DICT_LISTVIEW)
+            user32.SendMessageW(dialog, 0x0028, rows, 1)  # WM_NEXTDLGCTL
+            look("dictionaries with the list focused", dialog)
+    every_dialog(app, look)
     app.stop()
 
 
@@ -253,7 +311,7 @@ def test_check_box(theme, start, shots):
     left, right = rect.left - dialog_rect.left, rect.right - dialog_rect.left
 
     def shown():
-        width, _, pixels = gui.capture(app.main)
+        width, _, pixels = settled(app.main)
         return [pixels[(y * width + left) * 4:(y * width + right) * 4]
                 for y in range(rect.top - dialog_rect.top, rect.bottom - dialog_rect.top)]
 
@@ -282,38 +340,43 @@ def test_live_switch(theme, start):
     def follow(name, dialog):
         for dark in (False, True):
             switch(theme, app, dark)
-            shown = background_of(dialog)
-            check("%s follows Windows to %s while it is open" % (name, "dark" if dark else "light"),
-                  (shown < 0.18) == dark, "%.2f" % shown)
+            check_look("%s, open while Windows is switched to %s" % (name, "dark" if dark else "light"), dialog, dark)
     every_dialog(app, follow)
     app.stop()
 
 
-def test_high_contrast(theme, start, shots):
-    theme.set(dark=True)
+def test_high_contrast(theme, start, shots, dark):
+    """Switched on and off with the main and the dictionary window open."""
+    theme.set(dark)
+    mode = "dark" if dark else "light"
     app = start()
-    dark = background_of(app.main)
-    with HighContrast():
-        tell(app, "WindowsThemeElement")
-        face, window = system_colours()
+    dictionaries = app.open(app.main, IDC_DICT_BUTTON)
 
-        def look(name, dialog):
-            if shots:
-                gui.screenshot(dialog, os.path.join(shots, "high_contrast_%s.png" % name.replace(" ", "_")))
-            # Of the dialogs only this one is mostly a list, whose colour is another
-            wanted = window if name == "dictionaries" else face
-            shown = background_of(dialog)
-            check("%s: the background of the high contrast theme" % name, abs(shown - wanted) < 0.005,
-                  "%.3f, not %.3f" % (shown, wanted))
+    def look(name, dialog):
+        if shots:
+            gui.screenshot(dialog, os.path.join(shots, "high_contrast_%s_%s.png" % (mode, name.replace(" ", "_"))))
+        # Of the dialogs only this one is mostly a list, whose colour is another
+        face, window = system_colours()
+        wanted = window if name.startswith("dictionaries") else face
+        shown = background_of(dialog)
+        check("%s: the background of the high contrast theme" % name, abs(shown - wanted) < 0.005,
+              "%.3f, not %.3f" % (shown, wanted))
+        check_look("high contrast after %s, %s" % (mode, name), dialog, dark=None)
+
+    with HighContrast(app):
+        look("main open", app.main)
+        look("dictionaries open", dictionaries)
+        app.close(dictionaries)
         every_dialog(app, look)
+        dictionaries = app.open(app.main, IDC_DICT_BUTTON)
     # Windows goes back to the theme it had, and with it may set the apps to light
     print("after high contrast Windows has the apps set to %s" % ("dark" if theme.is_dark() else "light"))
-    tell(app, "WindowsThemeElement")
-    shown = background_of(app.main)
-    check("main: what the apps are set to, after high contrast", (shown < 0.18) == theme.is_dark(), "%.3f" % shown)
-    switch(theme, app, dark=True)
-    shown = background_of(app.main)
-    check("main: dark again after high contrast", abs(shown - dark) < 0.005, "%.3f, not %.3f" % (shown, dark))
+    check_look("main after high contrast", app.main, theme.is_dark())
+    check_look("dictionaries after high contrast", dictionaries, theme.is_dark())
+    switch(theme, app, dark)
+    check_look("main, %s after high contrast" % mode, app.main, dark)
+    check_look("dictionaries, %s after high contrast" % mode, dictionaries, dark)
+    app.close(dictionaries)
     app.stop()
 
 
@@ -330,6 +393,14 @@ if __name__ == "__main__":
         os.makedirs(pictures, exist_ok=True)
     exe = os.path.abspath(args[0] if args else os.path.join(gui.ROOT, "dist", "windows-x64", "laprdgui.exe"))
     user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
+    # A folder of its own for the program: nothing of the user's is opened, and
+    # the dictionary has entries to show
+    os.environ["APPDATA"] = tempfile.mkdtemp(prefix="laprdus-dark-")
+    os.mkdir(os.path.join(os.environ["APPDATA"], "Laprdus"))
+    with open(os.path.join(os.environ["APPDATA"], "Laprdus", "user.json"), "w", encoding="utf-8") as file:
+        json.dump({"version": "1.0", "entries": [
+            {"grapheme": word, "phoneme": word, "caseSensitive": False, "wholeWord": True}
+            for word in ("Wikipedia", "Mastodon", "Facebook")]}, file)
     desktop_name = "laprdus_dark_%d" % os.getpid()
     desktop = user32.CreateDesktopW(desktop_name, None, None, 0, 0x10000000, None)  # GENERIC_ALL
     if not desktop or not user32.SetThreadDesktop(desktop):
@@ -343,7 +414,8 @@ if __name__ == "__main__":
         test_check_box(apps_theme, start, pictures)
         test_live_switch(apps_theme, start)
         if high_contrast:
-            test_high_contrast(apps_theme, start, pictures)
+            test_high_contrast(apps_theme, start, pictures, dark=True)
+            test_high_contrast(apps_theme, start, pictures, dark=False)
     user32.CloseDesktop(desktop)
     print("%d failed" % len(gui.failures))
     sys.exit(1 if gui.failures else 0)
