@@ -2133,13 +2133,14 @@ pub(super) static ENTRIES: &[&str] = &[
     // (srdàčnijī stays with the rule), rȅdovan (redòvit is another word),
     // smȃtrām beside smátrati (VERBS). Against the dictionaries, as marked:
     // međuvrèmena, međuvrèmenu (they have međùvremena, and međuvremèna in
-    // the plural) and uobičájen (they have uobìčājen)
+    // the plural). uobìčajen as they have it (uobìčājen), the maintainer's
+    // correction of 23 December; the queue had it on the long a
     "rest/oran", "restor/a:n|a|u|om|e|i|ima",
     "bank/a:rstv|o|a|u|om|ima", "bank/a:rstava",
     "n/a:slovn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "s^rdačan", "s^rdačn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "r^edovan", "r^edovn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
-    "uobič/a:jen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "neuobič/a:jen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "uob/ičajen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "neuob/ičajen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "međuvr/ije:me", "međuvr/e:me", "međuvr/emen|a|u|om|ima",
     // the pie pȉta in its other cases (pita itself: pita_is_a_pie() of clause.rs;
     // piti and pitom are also to drink and tame)

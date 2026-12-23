@@ -962,14 +962,15 @@ pub(super) static ENTRIES: &[&str] = &[
     // restòrān restorána, bankárstvo, náslōvnī, sȑdāčan, rȅdōvan, smȃtrām
     // beside smátrati (VERBS), návod beside nàvodī (homographs() of
     // clause.rs). Against the dictionaries, as marked: međuvrèmena,
-    // međuvrèmenu (they have međùvremena, and međuvremèna in the plural)
-    // and uobičájen (they have uobìčājen)
+    // međuvrèmenu (they have međùvremena, and međuvremèna in the plural).
+    // uobìčājen as they have it, the maintainer's correction of 23 December;
+    // the queue had it on the long a
     "rest/ora:n", "restor/a:n|a|u|om|e|i|ima",
     "bank/a:rstv|o|a|u|om|ima", "bank/a:rsta:va:",
     "n/a:slo:vn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "s^rda:čan", "s^rda:čn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "r^edo:van", "r^edo:vn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
-    "uobič/a:jen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "neuobič/a:jen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "uob/iča:jen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "neuob/iča:jen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "međuvr/ije:me", "međuvr/e:me", "međuvr/emen|a|u|om|ima",
     // the pie pȉta in its other cases (pita itself: pita_is_a_pie() of clause.rs;
     // piti and pitom are also to drink and tame)
