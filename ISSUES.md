@@ -20,6 +20,39 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-93 Slovenian: a private use character in the text changed how a clause was read
+
+- **Where:** every platform (the engine), Slovenian
+- **Reported:** a fifth code review of `beta`, 2026-12-23
+- **Was:** the five marks the engine puts at the end of a Slovenian clause (a clause of *da* follows, the sentence is a question or an exclamation, the clause is an address or a request) were the private use characters U+E000 to U+E004, and the front end took any of them at the end of a clause for its mark, whoever had put it there. An icon font can put such a character into the label of a button or a menu: *Meni* followed by U+E000 was read as the verb *méni* instead of the menu, *Lahko delo opravi vsak* followed by U+E001 and a period as inside a question
+- **Now:** the marks are Unicode noncharacters, U+FDE8 to U+FDEC, as the shared marks of `src/common/text/marks.rs` are, and none of theirs (those count up from U+FDD0; U+FDE8 to U+FDEF is set aside for Slovenian, and is free in `dev` and the language branches too). A private use character is an unknown sign like any other: the clause is read as without it
+- **Checked:** every rendering of the golden corpus old against new, 68,207, among them all 9,066 texts in Slovenian: the same hashes. The new tests fail on the code before. Nothing new to hear: Slovenian reads as it did
+- **Tests:** `a_private_use_character_is_no_clause_mark` (`src/common/languages/sl/tests.rs`), the last rows of `slovenian_reads_a_word_by_the_clause_after_the_comma` (`tests/formant.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer (nothing to hear; the tests and the workflow are the check)
+
+### I-92 With the emoji on, a cell's address said as two words was read as words
+
+- **Where:** every platform (the engine), with the reading of emoji switched on
+- **Reported:** a fifth code review of `beta`, 2026-12-23
+- **Was:** the step that names the emoji gave every run of spaces back as one space and trimmed the text, also in a text without any emoji. The number converter, which runs after it, tells the end of a screen reader's item by two spaces. So with the emoji on, what NVDA says in Excel, `Marijan  A 3  B 4  `, was read as *Marijan A 3 B 4*: no pause before the first address, and its letter a word
+- **Now:** the text's own spaces stay as they are, and a text without an emoji comes back unchanged. The name of an emoji is set off by one space only where the emoji was glued to something (*Bravo👍!* is *Bravo palac gore !*, as before)
+- **Checked:** every text of the golden corpus with the emoji on, in the four languages, old against new (36,264 renderings): 8 moved, `A  5` and `Marijan   A 3  odabrano  ` in each language, to the samples they have with the emoji off. Every text without an emoji now gives the same samples with the switch on and off, and the texts with an emoji are the samples they were. With the emoji off nothing moved (the 68,207 renderings of the golden sets). The new engine test fails on the code before
+- **Tests:** `the_spaces_of_the_text_stay_as_they_are` (`src/common/dictionary/emoji.rs`), the emoji rows of `clock_times_dates_and_cell_addresses_have_short_pauses` (`tests/formant.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer or a tester, with NVDA in Excel and the emoji switched on: a cell's contents and its address, with the pause between them
+
+### I-91 The Windows programs and the Apple engine were taken from `target/` whatever folder Cargo built into
+
+- **Where:** the build: `cargo xtask windows`, `windows-legacy`, `install` and `dist`, and the "Build the Rust engine" phase of the Apple app. Nothing changes for a build into `target/` of the repository
+- **Reported:** a fifth code review of `beta`, 2026-12-23
+- **Was:** after the build, `windows` and `windows-legacy` copied the driver, the CLI and the Configurator from `target/` of the repository, and `build-rust-engine.sh` took the engine's library from there. `install` and `dist` knew of `CARGO_TARGET_DIR`, but not of `build.target-dir` of a Cargo configuration file. With Cargo told to build elsewhere and an earlier build still in `target/`, the old programs were staged in `dist/`, and the installer and the NVDA add-on shipped them, without a word; with nothing there the copy failed with "No such file" and no path
+- **Now:** these steps and the script ask Cargo where it builds (`cargo metadata`), so every way of naming the folder is followed. A program that is not there is named with its path
+- **Checked:** on macOS, `cargo xtask install` into a scratch folder with `CARGO_TARGET_DIR` and with `CARGO_BUILD_TARGET_DIR` (the same as `build.target-dir`) set: the installed CLI and library are those of that folder; with the second the code before installed those of `target/`. The Apple script with `CARGO_TARGET_DIR` set and without. The Windows steps do not build on a Mac: their copying has a test, and the build on Windows is the workflow's
+- **Tests:** `the_target_folder_is_the_one_cargo_builds_into`, `windows_programs_are_staged_from_cargos_folder` (`tools/xtask/src/main.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, at the next build on Windows: `cargo xtask windows` and `windows-legacy` stage the programs as before
+
 ### I-90 Croatian, Serbian, Bosnian: lepeza, bilježiti, ljepota; Serbian leptir, beležiti, mlekar
 
 - **Where:** every platform (the engine), Croatian, Serbian and Bosnian

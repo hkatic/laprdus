@@ -6,6 +6,20 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## A fifth code review of `beta` (2026-12-23)
+
+Three findings of a review of `beta`, each reproduced before anything was changed: I-91 to I-93. As in the four rounds below, nothing that works today changes: every rendering of the golden corpus is the same before and after, and with the emoji on only the texts the fix is for moved.
+
+In order:
+
+1. [x] The build steps take what Cargo built from the folder Cargo names (I-91; the commit of this entry)
+2. [x] The emoji step leaves the text's own spaces alone (I-92; the commit of this entry)
+3. [x] Slovenian: the clause marks are noncharacters (I-93; the commit of this entry)
+
+To check by hand on Windows (the maintainer):
+- `cargo xtask windows` and `cargo xtask windows-legacy` stage the programs in `dist/` as before.
+- NVDA in Excel with the emoji switched on: a cell's contents, a pause, its address.
+
 ## The third accent queue of 2026-12-23
 
 The maintainer's Croatian queue: 55 lines, and the related words named after the report (I-86), for Serbian and Bosnian too. The other queues are empty.

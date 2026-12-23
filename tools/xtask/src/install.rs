@@ -72,10 +72,6 @@ fn host() -> Result<Os, Box<dyn Error>> {
     }
 }
 
-fn target_dir(root: &Path) -> PathBuf {
-    env::var_os("CARGO_TARGET_DIR").map_or_else(|| root.join("target"), PathBuf::from)
-}
-
 fn run(command: &mut Command) -> Outcome {
     let program = command.get_program().to_string_lossy().into_owned();
     match command.status() {
@@ -115,6 +111,7 @@ fn build(root: &Path, os: Os, options: &Options) -> Result<Built, Box<dyn Error>
         Os::MacOs => ("liblaprdus_capi.dylib", format!("-Wl,-install_name,{MACOS_INSTALL_NAME}")),
     };
     let name = format!("link-arg={name}");
+    let target = crate::target_dir(root)?;
     let triples: Vec<Option<&str>> =
         if options.universal { MACOS_TRIPLES.iter().copied().map(Some).collect() } else { vec![None] };
     let mut slices = Vec::new();
@@ -130,7 +127,7 @@ fn build(root: &Path, os: Os, options: &Options) -> Result<Built, Box<dyn Error>
             triple,
             &["rustc", "-p", "laprdus-capi", "--lib", "--crate-type", "cdylib", "--", "-C", &name],
         )?;
-        let mut folder = target_dir(root);
+        let mut folder = target.clone();
         folder.extend(triple);
         slices.push(folder.join("release"));
     }
@@ -139,7 +136,7 @@ fn build(root: &Path, os: Os, options: &Options) -> Result<Built, Box<dyn Error>
         return Ok(Built { cli: only.join("laprdus"), module, library: only.join(file) });
     }
     // One file with both architectures.
-    let universal = target_dir(root).join("universal").join("release");
+    let universal = target.join("universal").join("release");
     fs::create_dir_all(&universal)?;
     for (built, joined) in [("laprdus", "laprdus"), (file, "liblaprdus.dylib")] {
         let mut lipo = Command::new("lipo");
