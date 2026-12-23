@@ -6,21 +6,6 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
-## The second accent queue of 2026-12-23
-
-The maintainer's queues: 113 Croatian lines, to hold in Serbian and Bosnian too (I-85). The Slovenian queue is empty.
-
-Decisions (the maintainer's, 2026-12-23):
-- Every form of a named word changes, as the dictionaries have it.
-- *post* is long, but short for a post on the web.
-- Against the dictionaries, as marked: *pósljednja*, *Danijéla*, *počétaka*. *arsenal* follows the dictionaries (*arsènal*, *arsenála*).
-- *Petko* has a short *e*, in its other cases too.
-- *otvoreno* is òtvoreno in Croatian too, over the tester's otvòreno (I-76).
-- *Danijela* the woman is stressed on the third syllable, the genitive and accusative of *Danijel* on the first.
-
-1. [x] The words in every form, and the readings by the clause (I-85; the commit of this entry)
-2. [ ] The maintainer's check by ear
-
 ## The settings on the iPhone, Liquid Glass and dark mode (2026-12-23)
 
 The maintainer's request, for 2.0: find out why the Settings tab on the iPhone lags or needs so much scrolling with VoiceOver, compare it with Apple's guidelines and other apps, make the app's screens as quick as possible; Liquid Glass; and the app dark where the system is dark, on every platform.
