@@ -1020,7 +1020,12 @@ the Android app its Gradle build, the Apple app its Xcode project.
 | `cargo build --release -p <crate>` | One crate by itself |
 
 `build`, `install` and `dist` also take `--universal` and
-`--codesign-identity ID` (macOS) and `--locked`, `--offline`, `--frozen`.
+`--codesign-identity ID` (macOS) and `--locked`, `--offline`, `--frozen`,
+which are handed on to Cargo; `windows` and `windows-legacy` take those
+three too. An option's value follows it or an equals sign (`--prefix /usr`,
+`--prefix=/usr`). A step ends with an error, before it builds anything, for
+an argument that is not an option of its own, for an option without a value
+and for one given twice.
 
 ### 5.3 Build Order
 

@@ -13,6 +13,28 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-95 `cargo xtask` passed over every argument it did not know
+
+- **Where:** the build: every step of `cargo xtask`. The command lines of the repository's packages, scripts and workflows are taken as before; `--locked` now reaches Cargo in the two Windows steps
+- **Reported:** a sixth code review of `beta`, 2026-12-23
+- **Was:** a step looked for its options by their exact name and passed over everything else. `cargo xtask install --destdir=pkg --prefix=/usr`, or a mistyped `--dest-dir pkg`, went on with the defaults: it installed into `/usr/local` of the machine it ran on, as root where it was run so, and left the package's folder empty. `windows` and `windows-legacy` read no option at all, so the workflow's `cargo xtask windows --locked` built without `--locked`
+- **Now:** an option's value follows it or an equals sign (`--prefix /usr`, `--prefix=/usr`). A step ends with an error, before it builds or writes anything, for an argument that is not an option of its own (`build` and `dist` take no `--prefix`), for an option without a value, with an empty one (a shell variable that is not set) or given twice, and for a value given to a flag. `windows` and `windows-legacy` take `--locked`, `--offline` and `--frozen` and hand them to Cargo, as `build`, `install` and `dist` do
+- **Checked:** on macOS, `cargo xtask install --destdir=<a scratch folder> --prefix=/usr --locked` puts the tree under that folder and nothing into `/usr/local`; each refused form ends with its message and nothing built. With `--locked` the lock file is accepted as it is by the stable Cargo and by the pinned nightly with `-Zbuild-std` (a check of the engine for `x86_64-win7-windows-msvc`). The Windows steps do not build on a Mac: what they hand to Cargo has a test, and their build is the workflow's
+- **Tests:** `an_options_value_follows_it_or_an_equals_sign`, `a_step_refuses_what_is_no_option_of_its`, `the_repositorys_own_command_lines_are_taken`, `the_windows_steps_hand_cargos_flags_on` (`tools/xtask/src/main.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, at the next build on Windows and of a Linux package: the steps run as before
+
+### I-94 An SSML date whose format named the year twice was not spoken
+
+- **Where:** every platform (the engine), for a text that is SSML; the SAPI5 voices also for a date context of SAPI (`date_ymy`)
+- **Reported:** a sixth code review of `beta`, 2026-12-23
+- **Was:** `<say-as interpret-as="date" format="ymy">20261225</say-as>`, and every format that names the year twice with the day or the month between them (`ydy`, `yymy`, `ymmy`), cut the eight digits as ten, and the engine panicked. The command-line program ended with an error; where a panic is caught (the C API, Android, SAPI5) nothing of the utterance was spoken; the Speech Dispatcher module catches none. With the parts written apart (`25.12.25` as `dmd`) the first of the two was taken and the last number dropped
+- **Now:** a format that names a part twice with another between them is no order of a date, and the text is read as it is written. The cut itself can no longer go past the end of the text
+- **Checked:** the command-line program on `ymy`, `ydy` and `yymy`: an error before, the number spoken now. Every format of up to six letters on ten texts: no panic, and the formats that are an order give the dates they gave. A text without SSML does not reach this code
+- **Tests:** `no_format_of_a_date_costs_the_text` and two rows of the `say-as` test (`src/common/markup/tests.rs`), `a_date_in_no_order_is_read_as_it_is_written` (`tests/markup.rs`), a row of `what_is_asked_of_words_leaves_their_sentence_whole` (`src/platform/windows/sapi5/src/runs.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer (nothing to hear in ordinary use; the tests and the workflow are the check)
+
 ### I-93 Slovenian: a private use character in the text changed how a clause was read
 
 - **Where:** every platform (the engine), Slovenian
