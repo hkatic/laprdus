@@ -115,6 +115,7 @@ This file lists what changed for users between released versions of Laprdus, on 
 - Settings saved by version 1.0 keep their meaning: an unforced speech rate or pitch, which version 1.0 ignored, stays normal instead of changing the rate the screen reader asks for, and the intonation switch of version 1.0, which controlled a different effect, is not carried over: the Inflection level starts at its default of 50%. Under NVDA, NVDA's Inflection slider sets the intonation, and NVDA's rate boost, not the Acceleration setting, extends the rate range.
 - SAPI5: Laprdus now also follows the emphasis, language, dates, digits and spelling that a program asks for, and no longer reads out markup it doesn't know.
 - NVDA: the pause between words and the voice tags are settings of NVDA's own, in its voice settings. The Laprdus Configurator's values apply to programs that use SAPI5.
+- The Laprdus Configurator is dark in every window and control when Windows has apps set to dark: the titles of the groups, the check boxes on Windows 10, the drop-down lists and the headings of the dictionary list were hard to read or stayed light. Every open window follows when you switch Windows between dark and light, and with a high contrast theme the Configurator has the colours of that theme. The installer is dark then too.
 
 ### Linux
 
@@ -140,10 +141,13 @@ This file lists what changed for users between released versions of Laprdus, on 
 - Fixed: a character deleted with TalkBack was read as part of a sentence ("Tekst w je izbrisan" said *duplo ve* at the speech rate, and a deleted *a* sounded like the word *a*). The deleted character is now spoken as when spelling or typing, by its sound or its name as set, at the spelling speed, in Croatian, Serbian, Bosnian and Slovenian.
 - The dictionary screens confirm what you did: after an entry is added, saved, duplicated or deleted, a short message at the bottom of the screen says so and goes away by itself. TalkBack reads it out.
 - Fixed: an app that asked for a text without a single sound was never told that the speech had ended, and could wait for it.
+- When the phone's dark theme is on, the app is dark from the first moment: a light window no longer flashes before its screens appear.
 
 ### iPhone, iPad and Mac
 
-- The new voices and the singing voices appear among the system voices, with the Inflection level and Acceleration settings in the app. The Spelling speed slider is in the reading pauses and the Spelling choice (letter names or letter sounds) in the advanced settings. The accent dictionary is read from the app's dictionary folder.
+- The new voices and the singing voices appear among the system voices, with the Inflection level and Acceleration settings in the app, under More voice settings. The Spelling speed slider is in the reading pauses and the Spelling choice (letter names or letter sounds) in the advanced settings. The accent dictionary is read from the app's dictionary folder.
+- The app's Settings tab is less than half as long, so there is much less to scroll through: it has the voice, the language, the speech rate, pitch and volume and the switches. More voice settings (acceleration, inflection, volume boost, voice quality, bass, midrange and treble) and Reading pauses open screens of their own. One short note below a group replaces the text under every control; VoiceOver still reads what each setting does as its hint.
+- On iOS, iPadOS and macOS 26 and later the Speak button has the Liquid Glass look, like the system's own bars and buttons in the app.
 - Right after every slider in the app's settings there is a button that restores its default, named for its setting ("Restore default speech rate") and dimmed while the slider is at its default. The same command is also among VoiceOver's actions for the slider.
 - Every voice is listed under Croatian, Serbian, Bosnian and Slovenian in Spoken Content and in VoiceOver's voice settings; the entry you pick chooses both the voice and the language. The app has a Language picker for its own Speak button, and Zvonko is the default voice.
 - Fixed: when VoiceOver read an item that contains a single character to be spelled out, such as a button with a badge count, the whole item was spelled letter by letter, and the name and the type of a control ran together into one phrase. Each part is now read as VoiceOver asks: text as text, the character spelled, pauses as pauses.

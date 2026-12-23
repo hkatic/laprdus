@@ -2149,7 +2149,7 @@
         }
       }
     },
-    "Reading Pauses" : {
+    "Reading pauses" : {
       "localizations" : {
         "hr" : {
           "stringUnit" : {
@@ -4470,6 +4470,398 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Przywróć domyślną pauzę przy nowym wierszu"
+          }
+        }
+      }
+    },
+    "More voice settings" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Više postavki glasa"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Więcej ustawień głosu"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Več nastavitev glasu"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Više podešavanja glasa"
+          }
+        }
+      }
+    },
+    "Acceleration, inflection, volume boost, voice quality, bass, midrange and treble" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubrzanje, intonacija, pojačanje glasnoće, kvaliteta glasa te niski, srednji i visoki tonovi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przyspieszenie, intonacja, wzmocnienie głośności, jakość głosu, tony niskie, średnie i wysokie"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pospešek, intonacija, povečanje glasnosti, kakovost glasu ter nizki, srednji in visoki toni"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubrzanje, intonacija, pojačanje jačine, kvalitet glasa i niski, srednji i visoki tonovi"
+          }
+        }
+      }
+    },
+    "Pauses after sentences, commas and new lines, the pause between words and the spelling speed" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauze nakon rečenica, zareza i novih redaka, pauza između riječi i brzina slovkanja"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauzy po zdaniach, po przecinkach i przy nowym wierszu, pauza między słowami i tempo literowania"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premori za povedmi, vejicami in ob novih vrsticah, premor med besedami in hitrost črkovanja"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauze posle rečenica, zareza i novih redova, pauza između reči i brzina sricanja"
+          }
+        }
+      }
+    },
+    "When on, Laprdus keeps its own rate, pitch or volume, whatever the app asks for." : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kad je uključeno, Laprdus zadržava svoju brzinu, visinu ili glasnoću, bez obzira na to što aplikacija traži."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy włączone, Laprdus zachowuje własne tempo, wysokość lub głośność, bez względu na to, czego żąda aplikacja."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ko je vklopljeno, Laprdus ohrani svojo hitrost, višino ali glasnost, ne glede na to, kaj zahteva aplikacija."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kad je uključeno, Laprdus zadržava svoju brzinu, visinu ili jačinu, bez obzira na to šta aplikacija traži."
+          }
+        }
+      }
+    },
+    "Voice tags are short codes in a text that change its rate, pitch or voice. Digit by digit, 123 is read as one two three." : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasovne oznake kratke su oznake u tekstu koje mijenjaju brzinu, visinu ili glas. Znamenku po znamenku, 123 se čita kao jedan dva tri."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znaczniki głosowe to krótkie kody w tekście, które zmieniają tempo, wysokość lub głos. Cyfra po cyfrze 123 czytane jest jako jeden dwa trzy."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasovne oznake so kratke oznake v besedilu, ki spremenijo hitrost, višino ali glas. Po števkah se 123 prebere kot ena dva tri."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasovne oznake su kratke oznake u tekstu koje menjaju brzinu, visinu ili glas. Cifru po cifru, 123 se čita kao jedan dva tri."
+          }
+        }
+      }
+    },
+    "You edit your own entries in the Dictionaries tab." : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svoje unose uređujete na kartici Rječnici."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Własne wpisy edytujesz na karcie Słowniki."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svoje vnose urejate na zavihku Slovarji."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svoje unose uređujete na kartici Rečnici."
+          }
+        }
+      }
+    },
+    "Acceleration sets the fastest rate you can reach. Inflection at 0% is a monotone. The volume boost is for noisy places and the phone's earpiece." : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubrzanje određuje najveću brzinu koju možete postići. Intonacija na 0% zvuči monotono. Pojačanje glasnoće namijenjeno je bučnim mjestima i slušalici telefona."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przyspieszenie określa najszybsze tempo, jakie można osiągnąć. Intonacja 0% to głos monotonny. Wzmocnienie głośności jest przeznaczone do głośnych miejsc i słuchawki telefonu."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pospešek določa največjo hitrost, ki jo lahko dosežete. Intonacija pri 0 % zveni enolično. Povečanje glasnosti je namenjeno hrupnemu okolju in telefonski slušalki."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubrzanje određuje najveću brzinu koju možete da postignete. Intonacija na 0% zvuči monotono. Pojačanje jačine namenjeno je bučnim mestima i slušalici telefona."
+          }
+        }
+      }
+    },
+    "Voice Quality" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvaliteta glasa"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jakość głosu"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kakovost glasu"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvalitet glasa"
+          }
+        }
+      }
+    },
+    "50% is the voice as it is. Breathiness and roughness change the formant voices only." : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50% je glas kakav jest. Dah i hrapavost mijenjaju samo formantne glasove."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50% to głos bez zmian. Oddech i chropowatość zmieniają tylko głosy formantowe."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50 % je glas, kakršen je. Dih in hrapavost spremenita samo formantne glasove."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50% je glas kakav jeste. Dah i hrapavost menjaju samo formantne glasove."
+          }
+        }
+      }
+    },
+    "Bass, Midrange and Treble" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niski, srednji i visoki tonovi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tony niskie, średnie i wysokie"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nizki, srednji in visoki toni"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niski, srednji i visoki tonovi"
+          }
+        }
+      }
+    },
+    "50% is the sound as it is, 0% is 12 dB weaker and 100% is 12 dB stronger." : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50% je zvuk kakav jest, 0% je slabiji za 12 dB, a 100% jači za 12 dB."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50% to dźwięk bez zmian, 0% jest o 12 dB słabsze, a 100% o 12 dB mocniejsze."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50 % je zvok, kakršen je, 0 % je šibkejši za 12 dB, 100 % pa močnejši za 12 dB."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50% je zvuk kakav jeste, 0% je slabiji za 12 dB, a 100% jači za 12 dB."
+          }
+        }
+      }
+    },
+    "How long Laprdus stays silent, in milliseconds." : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koliko dugo Laprdus šuti, u milisekundama."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak długo Laprdus milczy, w milisekundach."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kako dolgo Laprdus molči, v milisekundah."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koliko dugo Laprdus ćuti, u milisekundama."
+          }
+        }
+      }
+    },
+    "Spelling" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slovkanje"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Literowanie"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Črkovanje"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sricanje"
+          }
+        }
+      }
+    },
+    "Lower values add a longer pause after each character." : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niže vrijednosti dodaju dužu pauzu nakon svakog znaka."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niższe wartości wydłużają pauzę po każdym znaku."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nižje vrednosti dodajo daljši premor za vsakim znakom."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niže vrednosti dodaju dužu pauzu posle svakog znaka."
           }
         }
       }

@@ -4,11 +4,11 @@
 //! replacement, or an entry of the accent lexicon). Changes are saved when
 //! the dictionary type or language changes and when the dialog closes.
 
-use crate::dark_mode;
+use crate::dark_mode::{self, Theme};
 use crate::dictionary::{self, Entry, Kind, accent_languages};
 use crate::ids::*;
 use crate::text::{insert, set_texts};
-use crate::win32::{self, CBN_SELCHANGE, ColorOf, Dialog, Event, IDCANCEL, IDOK, Icon, ListEvent, Reply, Window};
+use crate::win32::{self, CBN_SELCHANGE, Dialog, Event, IDCANCEL, IDOK, Icon, ListEvent, Reply, Window};
 use laprdus::language::Language;
 use std::cell::{Cell, RefCell};
 
@@ -109,7 +109,7 @@ pub fn run(parent: Window) {
         language: Cell::new(None),
         entries: RefCell::new(dictionary::load(Kind::Main, None)),
         modified: Cell::new(false),
-        dark: dark_mode::enabled(),
+        theme: Theme::of_windows(),
     };
     win32::run_dialog(IDD_DICTIONARY_DIALOG, Some(parent), &dialog);
 }
@@ -120,12 +120,21 @@ struct Dictionaries {
     language: Cell<Option<Language>>,
     entries: RefCell<Vec<Entry>>,
     modified: Cell<bool>,
-    dark: bool,
+    theme: Theme,
 }
 
 impl Dictionaries {
     fn accents(&self) -> bool {
         self.kind.get() == Kind::Accents
+    }
+
+    /// The colours of the list, which has no message of its own to ask for
+    /// them. Its grid lines are always light, so a dark list goes without.
+    fn color_list(&self, dialog: Window) {
+        let dark = self.theme.is_dark();
+        let list = dialog.item(IDC_DICT_LISTVIEW);
+        list.set_list_style(!dark);
+        list.set_list_colors(dark.then_some((dark_mode::TEXT, dark_mode::CONTROL)));
     }
 
     /// The list's columns, which depend on the dictionary, its rows, the
@@ -292,13 +301,10 @@ impl Dialog for Dictionaries {
                     chosen_languages.add_choice(&language_choice(language));
                 }
                 chosen_languages.choose(0);
-                let list = dialog.item(IDC_DICT_LISTVIEW);
-                list.set_list_style();
+                dialog.item(IDC_DICT_LISTVIEW).color_header_as_list();
+                self.color_list(dialog);
                 self.show_entries(dialog);
-                if self.dark {
-                    list.set_list_colors(dark_mode::TEXT, dark_mode::CONTROL);
-                    dark_mode::apply(dialog, true);
-                }
+                self.theme.show(dialog);
                 dialog.center_on_parent();
             }
             Event::Command { id: IDC_DICT_TYPE_COMBO, code } => {
@@ -322,14 +328,16 @@ impl Dialog for Dictionaries {
             Event::List { id: IDC_DICT_LISTVIEW, what } => match what {
                 ListEvent::ItemChanged => self.update_buttons(dialog),
                 ListEvent::DoubleClick => self.edit(dialog),
-                ListEvent::Draw if self.dark => {
+                ListEvent::Draw if self.theme.is_dark() => {
                     return Reply::ListColors { text: dark_mode::TEXT, back: dark_mode::CONTROL };
                 }
                 ListEvent::Draw => return Reply::Unhandled,
             },
-            Event::Color { of, dc } => {
-                let kinds = [ColorOf::Static, ColorOf::Button, ColorOf::Edit, ColorOf::Dialog];
-                return dark_mode::color(self.dark, &kinds, of, dc);
+            Event::Color { of, dc } => return self.theme.color(of, dc),
+            Event::SettingChange => {
+                if self.theme.follow(dialog) {
+                    self.color_list(dialog);
+                }
             }
             _ => return Reply::Unhandled,
         }
@@ -346,7 +354,7 @@ fn edit_entry(parent: Window, accent: bool, existing: Option<Entry>, file_langua
         file_language,
         edit: existing.is_some(),
         entry: RefCell::new(existing.unwrap_or_default()),
-        dark: dark_mode::enabled(),
+        theme: Theme::of_windows(),
     };
     let template = if accent { IDD_ACCENT_ENTRY_DIALOG } else { IDD_DICT_ENTRY_DIALOG };
     (win32::run_dialog(template, Some(parent), &editor) == IDOK as isize).then(|| editor.entry.into_inner())
@@ -360,7 +368,7 @@ struct EntryEditor {
     /// Editing an entry, not adding one: the title says which.
     edit: bool,
     entry: RefCell<Entry>,
-    dark: bool,
+    theme: Theme,
 }
 
 impl EntryEditor {
@@ -455,9 +463,7 @@ impl Dialog for EntryEditor {
         match event {
             Event::Init => {
                 self.init(dialog);
-                if self.dark {
-                    dark_mode::apply(dialog, true);
-                }
+                self.theme.show(dialog);
                 dialog.center_on_parent();
             }
             Event::Command { id: IDOK, .. } => {
@@ -467,9 +473,9 @@ impl Dialog for EntryEditor {
                 }
             }
             Event::Command { id: IDCANCEL, .. } | Event::Close => dialog.end(IDCANCEL),
-            Event::Color { of, dc } => {
-                let kinds = [ColorOf::Static, ColorOf::Button, ColorOf::Edit, ColorOf::ListBox, ColorOf::Dialog];
-                return dark_mode::color(self.dark, &kinds, of, dc);
+            Event::Color { of, dc } => return self.theme.color(of, dc),
+            Event::SettingChange => {
+                self.theme.follow(dialog);
             }
             _ => return Reply::Unhandled,
         }

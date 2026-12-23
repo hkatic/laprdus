@@ -115,6 +115,7 @@ Ova datoteka navodi što se za korisnike promijenilo između objavljenih inačic
 - Postavke spremljene u inačici 1.0 zadržavaju svoje značenje: brzina i visina govora koje nisu bile prisilne, a inačica 1.0 ih je zanemarivala, ostaju normalne umjesto da promijene brzinu koju traži čitač ekrana, a prekidač intonacije iz inačice 1.0, koji je upravljao drugim učinkom, ne prenosi se: Razina infleksije počinje od zadanih 50%. U NVDA-u intonaciju određuje NVDA-ov klizač Infleksija, a veće brzine daje NVDA-ovo pojačanje brzine, ne postavka Ubrzanje.
 - SAPI5: Laprdus sada poštuje i naglašavanje, jezik, datume, znamenke i slovkanje koje program zatraži, a oznake koje ne poznaje više ne čita naglas.
 - NVDA: pauza između riječi i glasovne oznake NVDA-ove su vlastite postavke, među postavkama glasa. Vrijednosti iz Laprdus Konfiguratora vrijede za programe koji koriste SAPI5.
+- Laprdus Konfigurator taman je u svakom prozoru i svakoj kontroli kad su u Windowsima aplikacije postavljene na tamno: naslovi skupina, potvrdni okviri u sustavu Windows 10, padajući popisi i zaglavlje popisa rječnika bili su teško čitljivi ili su ostajali svijetli. Svaki otvoreni prozor prati prebacivanje Windowsa između tamnog i svijetlog, a uz temu visokog kontrasta Konfigurator ima boje te teme. Tada je taman i instalacijski program.
 
 ### Linux
 
@@ -140,10 +141,13 @@ Ova datoteka navodi što se za korisnike promijenilo između objavljenih inačic
 - Ispravljeno: znak obrisan u TalkBacku čitao se kao dio rečenice („Tekst w je izbrisan” izgovaralo je *duplo ve* brzinom govora, a obrisano *a* zvučalo je kao riječ *a*). Obrisani znak sada se izgovara kao pri slovkanju ili tipkanju, glasom ili imenom slova kako je postavljeno, brzinom slovkanja, na hrvatskom, srpskom, bosanskom i slovenskom.
 - Zasloni rječnika potvrđuju što ste učinili: nakon dodavanja, spremanja, dupliciranja ili brisanja unosa kratka poruka pri dnu zaslona to kaže i sama nestane. TalkBack je pročita.
 - Ispravljeno: aplikacija koja je zatražila tekst bez ijednog glasa nije doznala da je govor završio, pa ga je mogla čekati.
+- Kad je na telefonu uključena tamna tema, aplikacija je tamna od prvog trenutka: prije njezinih zaslona više ne bljesne svijetli prozor.
 
 ### iPhone, iPad i Mac
 
-- Novi glasovi i pjevajući glasovi pojavljuju se među glasovima sustava, a postavke Razina infleksije i Ubrzanje nalaze se u aplikaciji. Klizač Brzina slovkanja nalazi se među pauzama čitanja, a izbor Slovkanje (nazivi ili glasovi slova) među naprednim postavkama. Naglasni rječnik čita se iz mape rječnika aplikacije.
+- Novi glasovi i pjevajući glasovi pojavljuju se među glasovima sustava, a postavke Razina infleksije i Ubrzanje nalaze se u aplikaciji, pod Više postavki glasa. Klizač Brzina slovkanja nalazi se među pauzama čitanja, a izbor Slovkanje (nazivi ili glasovi slova) među naprednim postavkama. Naglasni rječnik čita se iz mape rječnika aplikacije.
+- Kartica Postavke u aplikaciji više je nego upola kraća, pa se kroz nju mnogo manje pomiče: na njoj su glas, jezik, brzina, visina i glasnoća govora te prekidači. Više postavki glasa (ubrzanje, intonacija, pojačanje glasnoće, kvaliteta glasa te niski, srednji i visoki tonovi) i Pauze prilikom čitanja otvaraju se na vlastitim zaslonima. Umjesto teksta ispod svake kontrole ispod svake je skupine jedna kratka napomena; VoiceOver i dalje kao savjet čita što pojedina postavka radi.
+- Na sustavima iOS, iPadOS i macOS 26 i novijima gumb za govor ima izgled Liquid Glass, kao i trake i gumbi samog sustava u aplikaciji.
 - Odmah iza svakog klizača u postavkama aplikacije stoji gumb koji vraća njegovu zadanu vrijednost, nazvan po postavci („Vrati zadanu brzinu”) i zatamnjen dok je klizač na zadanoj vrijednosti. Ista je naredba i među VoiceOverovim radnjama klizača.
 - Svaki je glas naveden pod hrvatskim, srpskim, bosanskim i slovenskim u Izgovorenom sadržaju i u VoiceOverovim postavkama glasa; stavka koju odaberete bira i glas i jezik. Aplikacija ima izbornik Jezik za svoj gumb za govor, a zadani je glas Zvonko.
 - Ispravljeno: kad je VoiceOver čitao stavku koja sadrži jedan znak za slovkanje, na primjer gumb s brojem na znački, cijela se stavka slovkala slovo po slovo, a naziv i vrsta kontrole stapali su se u jednu rečenicu. Svaki se dio sada čita onako kako VoiceOver traži: tekst kao tekst, znak slovkano, stanke kao stanke.

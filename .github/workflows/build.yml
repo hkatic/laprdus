@@ -182,6 +182,19 @@ jobs:
       - name: Configurator languages
         if: ${{ !cancelled() && steps.programs.outcome == 'success' }}
         run: '"${{ steps.py64.outputs.python-path }}" tests/windows/test_configurator_language.py'
+      - id: dark
+        name: Configurator in dark mode and high contrast
+        if: ${{ !cancelled() && steps.programs.outcome == 'success' }}
+        run: >-
+          "${{ steps.py64.outputs.python-path }}" tests/windows/test_configurator_dark_mode.py
+          --screenshots build/dark-mode --high-contrast
+      - name: Keep the pictures of the dark dialogs
+        if: ${{ !cancelled() && (steps.dark.outcome == 'success' || steps.dark.outcome == 'failure') }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: configurator-dark-mode
+          path: build/dark-mode/
+          retention-days: 14
       - name: Imports of the build for Windows 7, 8 and 8.1
         if: ${{ !cancelled() && steps.legacy.outcome == 'success' }}
         run: '"${{ steps.py64.outputs.python-path }}" tests/windows/test_legacy_imports.py'

@@ -635,6 +635,7 @@ cargo test --release --workspace
 python tests/nvda/test_driver.py
 python tests/nvda/test_manuals.py
 python tests/windows/test_configurator_language.py
+python tests/windows/test_configurator_dark_mode.py
 python tests/windows/test_sapi5_driver.py
 python tests/windows/test_legacy_imports.py
 python tests/nvda/test_python37.py
