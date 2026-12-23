@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- The window's own colours while the system is dark. The screens are Compose's
+         (ui/theme/Theme.kt) and follow the system by themselves; the window is what is
+         seen before the first of them is drawn, and between two activities. -->
+    <style name="Theme.Laprdus" parent="android:Theme.Material.NoActionBar" />
+</resources>

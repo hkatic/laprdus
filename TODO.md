@@ -6,6 +6,23 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## The settings on the iPhone, Liquid Glass and dark mode (2026-12-23)
+
+The maintainer's request, for 2.0: find out why the Settings tab on the iPhone lags or needs so much scrolling with VoiceOver, compare it with Apple's guidelines and other apps, make the app's screens as quick as possible; Liquid Glass; and the app dark where the system is dark, on every platform.
+
+Decisions (the maintainer's, 2026-12-23):
+- The settings few people change go to screens of their own, "More voice settings" (what it holds on Android) and "Reading pauses".
+- No explanation under each control: one short note for a group. VoiceOver goes on reading the full explanation as the hint.
+
+There is no setting for dark mode in the app: Apple advises against one, and every platform follows the system.
+
+In order:
+
+1. [x] Apple: the settings on three screens, the notes, Liquid Glass on the Speak button (I-83; the commit of this entry)
+2. [x] Android: the window behind the screens is dark in dark mode too, so nothing light flashes before the first screen (the commit of this entry)
+3. [x] Windows: what was still light in the Configurator's dark mode, high contrast, and a switch while a dialog is open (I-84); the installer (the commit of this entry)
+4. [ ] The maintainer's check with VoiceOver on the iPhone: the scrolling, and whether the notes below the groups are wanted as stops
+
 ## Voice tags, SSML and a pause between words (2026-12-22)
 
 The maintainer's request, for 2.0 (the changelogs list it there): voice tags in the text written with a backquote, as in Eloquence, with a switch in every settings screen, off by default; SSML everywhere, with nothing to switch on; then a new setting, the pause between words. Nothing may change for a text without them.

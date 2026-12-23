@@ -21,6 +21,7 @@ Inačica 1.0
    - [3.2 Naredbena linija (Linux i Windows)](#32-naredbena-linija-linux-i-windows)
    - [3.3 NVDA postavke](#33-nvda-postavke)
    - [3.4 Android aplikacija](#34-android-aplikacija)
+   - [3.5 Aplikacija za iPhone, iPad i Mac](#35-aplikacija-za-iphone-ipad-i-mac)
 4. [Postavke](#4-postavke)
    - [4.1 Brzina govora](#41-brzina-govora)
    - [4.2 Visina glasa](#42-visina-glasa)
@@ -437,6 +438,20 @@ Za pristup postavkama:
 1. Otvorite Laprdus aplikaciju iz ladice aplikacija
 2. Pritisnite na gumb "Laprdus postavke"
 3. Promijenite postavke po želji (Promjene se automatski spremaju)
+
+### 3.5 Aplikacija za iPhone, iPad i Mac
+
+Postavke su na kartici **Postavke**, u odjeljcima s naslovima:
+
+1. **Glas**: glas i jezik za govor u samoj aplikaciji
+2. **Govor**: brzina, visina i glasnoća govora te dva retka koji otvaraju vlastite zaslone:
+   - **Više postavki glasa**: ubrzanje, intonacija, pojačanje glasnoće govora, veličina glave, dah, hrapavost, svjetlina te niski, srednji i visoki tonovi
+   - **Pauze prilikom čitanja**: pauze nakon rečenice, nakon zareza, kod novog retka i između riječi te brzina slovkanja
+3. **Nadjačavanje postavki aplikacije**: prisilno korištenje brzine, visine i glasnoće Laprdusa, bez obzira na ono što aplikacija ili VoiceOver zatraže
+4. **Napredno**: čitanje emodžija, glasovne oznake s obrnutim apostrofom (vidi [4.10](#410-glasovne-oznake)), čitanje brojeva znamenku po znamenku i slovkanje glasovima slova (vidi [4.7](#47-slovkanje))
+5. **Rječnici**: primjena korisničkih rječnika; unose uređujete na kartici **Rječnici**
+
+Ispod skupine postavki stoji kratka napomena, a VoiceOver uz svaku kontrolu kao savjet pročita što ona radi. Zadanu vrijednost klizača vraća gumb odmah iza njega.
 
 ---
 

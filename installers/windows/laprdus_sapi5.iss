@@ -43,7 +43,12 @@ DefaultGroupName=Laprdus
 OutputBaseFilename=Laprdus_SAPI5_Setup_{#AppVersion}
 Compression=lzma2/ultra64
 SolidCompression=yes
+; Dark while Windows is set to dark, which Inno Setup knows since 6.6
+#if Ver >= EncodeVer(6, 6, 0)
+WizardStyle=modern dynamic
+#else
 WizardStyle=modern
+#endif
 ; Always show directory page, but pre-fill with previous location if upgrading
 DisableDirPage=no
 UsePreviousAppDir=yes
