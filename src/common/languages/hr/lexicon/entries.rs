@@ -2141,6 +2141,7 @@ pub(super) static ENTRIES: &[&str] = &[
     "s^rdačan", "s^rdačn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "r^edovan", "r^edovn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "uob/ičajen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "neuob/ičajen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "uob/ičajenost||i", "uob/ičajenošću", "neuob/ičajenost||i", "neuob/ičajenošću",
     "međuvr/ije:me", "međuvr/e:me", "međuvr/emen|a|u|om|ima",
     // the pie pȉta in its other cases (pita itself: pita_is_a_pie() of clause.rs;
     // piti and pitom are also to drink and tame)

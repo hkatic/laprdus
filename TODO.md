@@ -34,8 +34,9 @@ In order:
 
 ## The accent of uobičajen (2026-12-23)
 
-1. [x] *uobìčajen* and *neuobìčajen* in the three languages (I-82; the commit of this entry)
-2. [ ] The maintainer's check by ear
+1. [x] *uobìčajen* and *neuobìčajen* in the three languages (I-82; a6a1010f)
+2. [x] The nouns *uobìčajenost* and *neuobìčajenost* (the commit of this entry)
+3. [ ] The maintainer's check by ear
 
 ## The feedback folder (2026-12-17)
 
