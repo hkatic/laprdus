@@ -58,9 +58,10 @@ const WORDS: &[&str] = &[
 #[rustfmt::skip] // rows of words
 const BETWEEN: &[&str] = &[
     " ", " ", " ", "  ", "\t", "-", "–", ".", ":", "!", "?", ",", ";", "'", "\"", "(", ")", "„", "“", "»", "«", "/",
-    "@", "%", "€", "°", "+", "=", "&", "\u{2024}", "\u{FDD0}", " \u{FDD0} ", "\u{FDD1}", " \u{FDD2} ", "\u{E000}",
-    "\u{E001}", "\u{E002}", "\u{E003}", "\u{E004}", "\u{E010}", "\u{0}", "\u{A0}", "\u{AD}", "\u{200B}", "\u{300}", "\u{301}",
-    "\u{FFFD}", "",
+    "@", "%", "€", "°", "+", "=", "&", "\u{2024}", "\u{FDD0}", " \u{FDD0} ", "\u{FDD1}", " \u{FDD2} ",
+    // The marks of a clause (`marks.rs`), and private use characters, which they were until 2026-12-23
+    "\u{FDE8}", "\u{FDE9}", "\u{FDEA}", "\u{FDEB}", "\u{FDEC}", "\u{FDEF}", "\u{E000}", "\u{E004}", "\u{E010}",
+    "\u{0}", "\u{A0}", "\u{AD}", "\u{200B}", "\u{300}", "\u{301}", "\u{FFFD}", "",
 ];
 
 const PUNCTUATION: &[Punctuation] = &[
@@ -121,7 +122,9 @@ fn awkward_clauses_do_not_panic() {
         }
     }
     // Long runs of one thing
-    for part in ["a", "r", "v ", "je ", "meni ", "samo je ", "narekovaj ", "\u{301}", "\u{E000}", "ǆ", "A17 ", "- "] {
+    #[rustfmt::skip] // one row
+    let parts = ["a", "r", "v ", "je ", "meni ", "samo je ", "narekovaj ", "\u{301}", "\u{FDE8}", "\u{E000}", "ǆ", "A17 ", "- "];
+    for part in parts {
         let text: Vec<char> = part.repeat(700).chars().collect();
         process(&text, Punctuation::Question, true, false, None);
     }

@@ -19,6 +19,17 @@ export PATH
 
 repository="$(cd "$SRCROOT/../../../.." && pwd)"
 
+# The folder Cargo builds into: target/ of the repository, unless
+# CARGO_TARGET_DIR or build.target-dir of a configuration file names another.
+# Cargo is asked: a library taken from target/ whatever they said was the one
+# of an earlier build, linked without a word, or was not there at all.
+target="$(cd "$repository" && cargo metadata --format-version 1 --no-deps |
+    /usr/bin/plutil -extract target_directory raw -o - -)"
+if [ -z "$target" ]; then
+    echo "error: cargo metadata names no target directory" >&2
+    exit 1
+fi
+
 # Always optimized: the synthesizer is too slow unoptimized for a screen
 # reader, so debug builds of the app link the release engine too.
 libraries=
@@ -41,7 +52,7 @@ for arch in $ARCHS; do
         MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-13.0}" \
         IPHONEOS_DEPLOYMENT_TARGET="${IPHONEOS_DEPLOYMENT_TARGET:-16.0}" \
         cargo build --release -p laprdus-capi --target "$triple")
-    libraries="$libraries $repository/target/$triple/release/liblaprdus_capi.a"
+    libraries="$libraries $target/$triple/release/liblaprdus_capi.a"
 done
 
 mkdir -p "$DERIVED_FILE_DIR"

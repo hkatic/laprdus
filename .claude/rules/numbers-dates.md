@@ -98,7 +98,9 @@ cell's contents and then its address, and "Marjan A17" was heard as "Marijana
 hours of a clock time ran into its minutes and the day of a date into the
 month. The number converter now leaves three marks in the text
 (`src/common/text/marks.rs`; Unicode noncharacters, which no host's text
-contains, where a private use character can come from an icon font):
+contains, where a private use character can come from an icon font; they
+count up from U+FDD0, and U+FDE8 to U+FDEF are the marks of a Slovenian
+clause, `languages/sl/marks.rs`):
 
 - `MINOR_BREAK_MARK` (U+FDD0, written as a word of its own): a short pause
   before the next word. Where: between the hours, minutes and seconds of a
