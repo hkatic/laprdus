@@ -396,7 +396,8 @@ the rules apply one after another and the first that matches a stretch of
 text changes it, so a user's entry wins over a bundled one for the same text
 (the maintainer's decision; until then the bundled ones ran first, and such
 a user entry never applied). Emoji: the same four layers (the longest
-sequence any layer knows). Spelling: user-language, user-global, the
+sequence any layer knows); a name is set off by one space where its emoji
+was glued to something, and the text's own spaces stay as they are. Spelling: user-language, user-global, the
 language's own names (Slovenian), bundled-language, bundled-global. Accents:
 an entry of `accents_<code>.json` is of that language without saying so, one
 there naming another language is refused (the report names the file), and

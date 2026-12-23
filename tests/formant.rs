@@ -543,6 +543,14 @@ fn slovenian_reads_a_word_by_the_clause_after_the_comma() {
         ("Lahko delo opravi vsak?", "Láhko delo opravi vsak?", false),
         ("Lahko delo opravi vsak, ki hoče.", "Láhko delo opravi vsak, ki hoče.", true),
         ("Lahko delo opravi vsak, ki hoče?", "Láhko delo opravi vsak, ki hoče?", false),
+        // A private use character, which an icon font can put after a label,
+        // is no mark of the engine's: the text is read as without it (until
+        // 2026-12-23 U+E000 made meni the verb and U+E001 a question)
+        ("Meni\u{E000}", "Meni", true),
+        ("Meni\u{E000}", "Méni", false),
+        ("Lahko delo opravi vsak\u{E001}.", "Lahko delo opravi vsak.", true),
+        ("Veseli se\u{E002}, Pero.", "Veseli se, Pero.", true),
+        ("Položi telefon\u{E004}.", "Položi telefon.", true),
     ];
     let mut failures = Failures::new();
     for voice in ["zvonko", "stojan"] {
@@ -4664,6 +4672,20 @@ fn clock_times_dates_and_cell_addresses_have_short_pauses() {
         assert!(engine.say("Marijan   A 3  ") == engine.say("Marijan A3"));
         assert!(engine.say("Marjan   A 17  ") == cell);
         assert!(engine.say("A 5  ") == engine.say("A5"));
+        // The same with the emoji on: a text's own spaces are left alone
+        // (until 2026-12-23 every run of them came out as one space, and the
+        // address was read as two words)
+        let mut with_emoji = Speaker::new("zvonko");
+        with_emoji.set_sentence_pause(0);
+        assert!(with_emoji.load_emoji_dictionary_file(&dictionary_or("LAPRDUS_EMOJI", "emoji.json")));
+        with_emoji.set_emoji_enabled(true);
+        for text in ["Marijan   A 3  ", "Marjan   A 17  ", "Marijan  A 3  B 4  ", "A 5  ", " Marjan A17 "] {
+            failures.check(with_emoji.say(text) == engine.say(text), || format!("with the emoji on: {text:?}"));
+        }
+        assert!(with_emoji.say("Marijan  A 3  B 4  ") != engine.say("Marijan A 3 B 4"));
+        // An emoji is still named, and the items around it stay items
+        assert!(with_emoji.say("Marijan\u{1F600}  A 3  ") == engine.say("Marijan nasmijano lice  A 3  "));
+        assert!(with_emoji.say("Bravo\u{1F600}!") == engine.say("Bravo nasmijano lice !"));
         // but not inside a sentence, where the letter is a word
         assert!(engine.say("U 5 sati dolazim") == engine.say("u pet sati dolazim"));
         // Before, the A was the conjunction a and leaned on the number

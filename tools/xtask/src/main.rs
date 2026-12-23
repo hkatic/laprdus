@@ -51,6 +51,31 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(2).expect("tools/xtask is two levels down").to_owned()
 }
 
+/// The folder Cargo builds into: `target/` of the repository, unless
+/// `CARGO_TARGET_DIR`, `CARGO_BUILD_TARGET_DIR` or `build.target-dir` of a
+/// configuration file names another. Cargo is asked, which alone knows all of
+/// them. Until 2026-12-23 the steps that copy what Cargo built looked in
+/// `target/` whatever those said (`windows`, `windows-legacy`), or knew of
+/// `CARGO_TARGET_DIR` alone (`install`, `dist`): the programs of an earlier
+/// build that were still there were staged without a word.
+fn target_dir(root: &Path) -> Result<PathBuf, Box<dyn Error>> {
+    let cargo = env::var("CARGO").unwrap_or_else(|_| "cargo".into());
+    let output = std::process::Command::new(&cargo)
+        .current_dir(root)
+        .args(["metadata", "--format-version", "1", "--no-deps"])
+        .stderr(std::process::Stdio::inherit())
+        .output()
+        .map_err(|error| format!("{cargo} could not be started: {error}"))?;
+    if !output.status.success() {
+        return Err(format!("cargo metadata failed ({})", output.status).into());
+    }
+    let metadata: serde_json::Value = serde_json::from_slice(&output.stdout)?;
+    match metadata["target_directory"].as_str() {
+        Some(folder) => Ok(PathBuf::from(folder)),
+        None => Err("cargo metadata names no target directory".into()),
+    }
+}
+
 fn has_recordings(folder: &Path) -> bool {
     fs::read_dir(folder).is_ok_and(|files| {
         files
@@ -127,6 +152,7 @@ const WINDOWS: [(&str, &str, &str); 3] = [
 
 fn windows() -> Outcome {
     let root = root();
+    let target = target_dir(&root)?;
     for (triple, folder, bits) in
         [("x86_64-pc-windows-msvc", "windows-x64", "64"), ("i686-pc-windows-msvc", "windows-x86", "32")]
     {
@@ -136,19 +162,20 @@ fn windows() -> Outcome {
         if !cargo.status()?.success() {
             return Err(format!("the build for {triple} failed").into());
         }
-        stage_windows(&root, triple, folder, bits)?;
+        stage_windows(&root, &target, triple, folder, bits)?;
     }
     Ok(())
 }
 
-/// Copies what Cargo built for `triple` into `dist/<folder>/` under the
-/// staged names.
-fn stage_windows(root: &Path, triple: &str, folder: &str, bits: &str) -> Outcome {
+/// Copies what Cargo built for `triple`, in its folder `target`, into
+/// `dist/<folder>/` under the staged names.
+fn stage_windows(root: &Path, target: &Path, triple: &str, folder: &str, bits: &str) -> Outcome {
     let staged = root.join("dist").join(folder);
     fs::create_dir_all(&staged)?;
     for (_, built, name) in WINDOWS {
         let name = name.replace("{bits}", bits);
-        fs::copy(root.join("target").join(triple).join("release").join(built), staged.join(&name))?;
+        let built = target.join(triple).join("release").join(built);
+        fs::copy(&built, staged.join(&name)).map_err(|error| format!("{}: {error}", built.display()))?;
         println!("dist/{folder}/{name}");
     }
     Ok(())
@@ -175,6 +202,7 @@ const LEGACY_RUSTFLAGS: &str =
 /// the rest of the workspace keeps the stable compiler.
 fn windows_legacy() -> Outcome {
     let root = root();
+    let target = target_dir(&root)?;
     let pinned = fs::read_to_string(root.join(LEGACY).join("toolchain.txt"))?;
     let toolchain = env::var("LAPRDUS_LEGACY_TOOLCHAIN").unwrap_or(pinned);
     let toolchain = toolchain.trim();
@@ -199,7 +227,7 @@ fn windows_legacy() -> Outcome {
             )
             .into());
         }
-        stage_windows(&root, triple, folder, bits)?;
+        stage_windows(&root, &target, triple, folder, bits)?;
     }
     Ok(())
 }
@@ -299,5 +327,44 @@ fn main() -> Outcome {
             eprint!("{USAGE}");
             std::process::exit(2);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The folder Cargo names is the one this test was built into, however
+    /// it was chosen (`CARGO_TARGET_DIR`, a configuration file).
+    #[test]
+    fn the_target_folder_is_the_one_cargo_builds_into() {
+        let target = fs::canonicalize(target_dir(&root()).expect("the target folder")).expect("the target folder");
+        let test = fs::canonicalize(env::current_exe().expect("this test")).expect("this test");
+        assert!(test.starts_with(&target), "{} is not in {}", test.display(), target.display());
+    }
+
+    /// The Windows programs are staged from Cargo's folder, not from
+    /// `target/` of the repository, where an earlier build may lie.
+    #[test]
+    fn windows_programs_are_staged_from_cargos_folder() {
+        let scratch = env::temp_dir().join(format!("laprdus_xtask_stage_{}", std::process::id()));
+        let (root, target) = (scratch.join("repository"), scratch.join("elsewhere"));
+        let built = |folder: &Path| folder.join("some-triple").join("release");
+        for (folder, contents) in [(root.join("target"), "old"), (target.clone(), "new")] {
+            fs::create_dir_all(built(&folder)).expect("a folder");
+            for (_, file, _) in WINDOWS {
+                fs::write(built(&folder).join(file), contents).expect("a built file");
+            }
+        }
+        stage_windows(&root, &target, "some-triple", "windows-x64", "64").expect("staging");
+        let staged = root.join("dist").join("windows-x64");
+        for name in ["laprd64.dll", "laprdus.exe", "laprdgui.exe"] {
+            assert_eq!(fs::read_to_string(staged.join(name)).expect(name), "new", "{name}");
+        }
+        // A program that was not built is named, with the folder it was looked for in
+        fs::remove_file(built(&target).join("laprdus.exe")).expect("removing a file");
+        let error = stage_windows(&root, &target, "some-triple", "windows-x64", "64").expect_err("a missing program");
+        assert!(error.to_string().contains(&built(&target).join("laprdus.exe").display().to_string()), "{error}");
+        let _ = fs::remove_dir_all(&scratch);
     }
 }

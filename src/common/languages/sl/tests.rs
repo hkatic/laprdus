@@ -695,6 +695,36 @@ fn a_clause_mark_after_a_slovenian_comma_says_a_complement_follows() {
     assert!(!opens_complement_clause(&chars("dan")));
 }
 
+/// The clause marks are noncharacters: a private use character, which an icon
+/// font can put into the label of a button, is none of them
+#[test]
+fn a_private_use_character_is_no_clause_mark() {
+    let frontend = slovenian();
+    // Each mark after a clause it changes the reading of
+    let cases = [
+        (BEFORE_COMPLEMENT_MARK, "Meni", Punctuation::Comma),
+        (IN_QUESTION_MARK, "Lahko delo opravi vsak", Punctuation::Comma),
+        (IN_EXCLAMATION_MARK, "Veseli se", Punctuation::Comma),
+        (VOCATIVE_MARK, "Pero", Punctuation::Comma),
+        (REQUEST_MARK, "Položi", Punctuation::Comma),
+    ];
+    for (mark, text, punct) in cases {
+        let plain = says(&frontend, text, punct);
+        assert_ne!(says(&frontend, &format!("{text}{mark}"), punct), plain, "{text}");
+        // A noncharacter, as the marks of `text/marks.rs`
+        assert!(('\u{FDD0}'..='\u{FDEF}').contains(&mark), "U+{:04X}", mark as u32);
+        // U+E000 to U+E004 were the marks until 2026-12-23: Meni and an
+        // icon's glyph was the verb, a glyph before a period made a question
+        for private in ('\u{E000}'..='\u{E00F}').chain(['\u{F000}', '\u{F8FF}']) {
+            let glyph = says(&frontend, &format!("{text}{private}"), punct);
+            assert_eq!(glyph, plain, "{text} U+{:04X}", private as u32);
+        }
+    }
+    // An address and a request are found whatever marks stand after them
+    assert!(is_address(&chars(&format!("Pero{IN_QUESTION_MARK}"))));
+    assert!(!is_address(&chars("Pero\u{E001}")));
+}
+
 /// Slovenian listener's report of November 2026
 #[test]
 fn slovenian_listeners_report_of_november_2026() {
