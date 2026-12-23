@@ -2350,6 +2350,89 @@ English *-er* where it had a schwa). Test:
 `technical_words_of_the_bundled_dictionary_in_every_language` in
 `tests/formant.rs`.
 
+**The second accent queue, 23 December 2026.**
+
+The third list of the queues (`ISSUES.md` I-85): 113 Croatian lines, which are
+to hold in Serbian and Bosnian too ("Same as Croatian."). Every form of a named
+word changes with it (the maintainer's decision), with its ekavian and other
+spellings (*sused*, *zavesa*, *poslednji*, *neverovatan*). The syllable is the
+maintainer's mark. The tone, the other forms and, where the mark has a single
+vowel, the length are those of Hrvatski jezični portal (HJP),
+[Školski rječnik](https://rjecnik.hr), Hrvatski mrežni rječnik and Wiktionary,
+looked up the same day. Croatian leaves out the unstressed length; Serbian and
+Bosnian have it.
+
+| Kind | Readings |
+|------|----------|
+| Nouns in -a | *aréna, vóžnja, siròtinja, nóta, hrána, knédla, zȃvjesa, kulìsa, kolègica, koléga, dijàspora, kasèta, kazèta, náslovnica, sȇrija, avénija, emócija, námjernica, námirnica, orànica, zȃbava, kolùmna, turnéja, magnézija, dijagnóza, zȃliha, Hrvàtica, gostióna, kupòvina, zȁhvala* |
+| Masculine nouns | *nápor, názor* (and *Názorova*), *dátum, súsjed; siròmah siromáha siromási; pr̀vak prváka prváci; bùtik butíka butíci; arsènal arsenála; genèral generála; kòstim kostíma; pìjun pijúna; bȏd bódovi; počétak počétaka; šampánjac; mlàdenac mlàdenci; ugòstitelj; debìtant debitànata* |
+| Other nouns | *čȃst čȃsti částima, strȃst; požrtvóvnost, kreatívnost; obrazovánje, pȃmćenje; dȏba; léđa; pȏst* |
+| Adjectives, pronouns, adverbs | *nevjeròjatan, bȋvši, iskljùčiv, pósljednji, bezòbrazan, nárednī, dóslovan, prestrášan, nȅzaobilazan, ukràden, òtvoren; njȇn, mȏj mòja mòjem; nȉkoliko, nȅkoliko*; *skȗpo* and those forms of *skup* that are not the noun's or the verb's |
+| Verbs | *zàpjevati; sánjati sȃnjam; vòziti vȍzim*, the command *vòzi; trȇsti trésem; isúšiti; objašnjávati objàšnjavam; predlágati prèdlažem; pròvesti pròveo pròvela; napísala; renovírana; prilagođávamo; bíla bȋlo bȋli bȋle* |
+| Names | *Mercédes, Šenkòvski, Lùkač, Lȋdl, Dȁmir, Danijéla, Matèja, Matèa, Pètko, Néda, Sára, Jȃn, Jána* |
+
+Where the mark and the dictionaries differ, the mark is followed: *pósljednji*
+(they have *pòsljednjī*), *počétaka* (*pòčētākā*), *Danijéla* (HJP *Dànijela*,
+and *Daniéla*), *vóžnja* (*vòžnja*), *butíci* (HJP *bùtik* or *butȉk*, with a short *i*),
+*prilagođávamo* (HJP *prilagòđāvāmo*), and in Croatian *nȅzaobilazan*
+(*nezaobìlazan*; Rečnik Matice srpske has the first syllable). *arseNaal* follows the dictionaries,
+*arsènal arsenála*, and *Pètko* has a short *e* (the maintainer's answers).
+*Matèja*, *Matèa*, *Šenkòvski*, *Lȋdl* and *prestrášan* are in none of them.
+*obrazovánje* is HJP's; Školski has *òbrazovānje*. The readings *òbrazovanje*,
+*Dànijela*, *nezaobìlazan*, *provèla* and *otvòren* of earlier lists are gone.
+*òtvoreno* is on the first syllable in Croatian too (the maintainer, over the
+tester's *otvòreno* of I-76). Words the list does not name stay: *zatvòreno*,
+*strašan*, *naporan*, *njezin*, *tvoj*, *ugostiteljski*, *vjerojatan*,
+*susjedni*.
+
+The readings by the clause are `readings_of_the_queue_of_2026_12_23()` in
+`clause.rs` of each language:
+
+- *Sȁnja* the name, *sȃnja* the verb. The name has a capital; at the head of
+  the clause it is the verb where what one dreams follows (*Sanja o sreći*,
+  *Sanja da leti*, *Sanja lijepe snove*), in capitals also after a subject
+  (*HRVATSKA SANJA FINALE*).
+- *pȏst* the fast, *pȍst* on the web (the maintainer's decision: long, but
+  short for a web post). It is short where the sentence has a word of social
+  networks (*Objavi post*) or, just before it, what is done with one (*Izbriši
+  post*, *Odgovori na post*); before *o* (*Post o zdravlju*); and, with no sign
+  of the fast (*korizmeni*, *strogi*, *traje*, *zdrav*, *drži*), after *moj*,
+  *novi*, *super*, *Trumpov*, before a name, and with *uklonjen*, *dostupan* and
+  the like. It is short before a hyphen (*post-uvozni*), in *post festum* and
+  in a newspaper's name too. *Post* alone is the fast.
+- *čȃsti* the noun, *čȁsti* the verb after who treats or whom, or before whom
+  or what (*Tko danas časti?*, *Šef nas časti*, *Časti kavu*).
+- *zȃbavi*, *zȃbave* the noun, *zȁbavi*, *zȁbave* the verb beside its object
+  (*Zabavi se*, *Zabavi djecu*, *Neka se djeca zabave*). The *se* of another
+  verb is no sign of it (*Pridruži se zabavi*).
+- *kostíma* of the costume, *kòstima* of the bones after *u*, *na*, *po* and
+  the like, after an adjective of their case, beside another part of the body,
+  or with what is good or bad for them (*Kostima treba kalcij*).
+- *Pètka*, *Pètku* of the name inside the clause with a capital; *pétka* the
+  day, also beside another day with a capital, and the saint (*Sveta Petka*).
+- *Danijéla*, *Matèja* the women, *Dànijela*, *Màteja* the genitive and the
+  accusative of *Dànijel* and *Màtej* (the maintainer's rule of 23 December).
+  The woman's own are *Danijele* and *Danijelu*, so the man is read where the
+  clause has that case: after a preposition (*Zaljubila sam se u Danijela*), an
+  adjective or a noun in it (*moga brata Danijela*), after a verb whose subject
+  is another by its form or stands before it (*Volim Danijela*, *Upoznao sam
+  Danijela*, *Ana voli Danijela*, but *Zove Danijela* and *Volim te Danijela*),
+  with *nema* and *nije bilo*, and before a surname in the same case (*fotografa
+  Mateja Grgića*). *Danijelu*, *Mateju* are the man's after *o*, *po*, *hvala*,
+  *odgovori* and the like.
+
+Read wrongly still, as nothing near the word tells: the man's dative after its
+object (*Dao sam loptu Mateju*) and with *s* (*s Danijelom*), a full name whose
+surname does not end in *-ića* with no sign before it (*Danijela Barenboima*),
+a name before *časti* at the head of a clause (*Marko časti*), *Petka* of the
+name at the head of a clause, and *Vozi se vlakom*, *Vozi taksi*, which have
+the tone of the command. *Nazvala je Danijela*, she called or he was called, is
+read as the woman.
+
+Tests: `the_second_accent_queue_of_2026_12_23` and
+`readings_by_context_of_the_second_accent_queue_of_2026_12_23`
+(`src/common/languages/tests.rs`).
+
 **The accent queue, 23 December 2026.**
 
 Eight Croatian units of length and mass (`ISSUES.md` I-81), each marked on

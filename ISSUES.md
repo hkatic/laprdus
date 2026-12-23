@@ -42,6 +42,20 @@ Testers are named by role only.
 - **Fixed in:** the commit of this entry
 - **To confirm:** the maintainer or a tester, on Windows, with NVDA: the check boxes are drawn by the program now, and should be read as before
 
+### I-85 Croatian, Serbian, Bosnian: the second accent queue of 23 December
+
+- **Where:** every platform (the engine), Croatian, Serbian and Bosnian
+- **Reported:** the maintainer, 2026-12-23, in the accent queues: 113 Croatian lines, and "Same as Croatian." in the Serbian and the Bosnian queue
+- **Was:** the words had another syllable (*obrazovanje*, *kupovina*, *turneja*, *Danijela* on the first, *Damira* on the second, *nevjerojatan* on the fourth) or a short vowel where the queue has a long one (*hrana*, *bila*, *moj*, *njen*, *susjed*, *datum*, *serija*, *čast*, *vožnja*). *Sanja* the name and *sanja* the verb were read alike, and *post* was short always.
+- **Now:** every line is read as marked, with every form of its word (the maintainer's decision), the tone and the unmarked lengths after HJP, Školski rječnik, Hrvatski mrežni rječnik and Wiktionary, and the ekavian spellings with them (*sused*, *zavesa*, *poslednji*). "The second accent queue, 23 December 2026" in `docs/formant.md` has every word, and the marks that differ from the dictionaries. By the clause: *Sȁnja* and *sȃnja*, *pȏst* the fast and *pȍst* on the web, *časti*, *zabavi*, *kostima*, *Petka*, and the men *Danijel* and *Matej* beside *Danijéla*, *Matèja*.
+- **By the maintainer's answers of the same day:** *òtvoreno* on the first syllable in Croatian too, over the tester's mark of I-76; *Danijela* the man's genitive and accusative on the first syllable (*Zaljubila sam se u Danijela*, *Pozdravljam moga brata Danijela*, *Volim Danijela*), the woman on the third
+- **Left as they were:** *zatvòreno*; the forms *skup*, *skupa*, *skupi*, *skupe*, which are also the noun and the verb; words the queue does not name (*strašan*, *naporan*, *njezin*, *vjerojatan*, *susjedni*)
+- **Known:** nothing near the word tells the man in *s Danijelom*, or the verb in *Marko časti*; they are read as the woman and the noun. *Nazvala je Danijela*, which can be either, is the woman. *Vozi se vlakom* at the head of a clause has the tone of the command
+- **Checked:** every line of the queue against its mark in the three languages, and 345 forms through the whole engine with the bundled dictionary: in Croatian the plain and the marked spelling sound the same. Old against new over 92,077 spellings and the 29,147 sentences of hr500k and SETimes.SR: about 430 Croatian and 410 Serbian and Bosnian spellings move, all forms of the queue's words. Slovenian reads as before. An independent review of the readings by the clause, some 800 sentences, found ten kinds of faults in the first version (*Pridruži se zabavi*, *Sveta Petka*, *Poruka od Danijela*, *Odgovori na post*), which are fixed and tested
+- **Tests:** `the_second_accent_queue_of_2026_12_23`, `readings_by_context_of_the_second_accent_queue_of_2026_12_23` (`src/common/languages/tests.rs`); the older tests that pinned *òbrazovanje*, *Dànijela*, *nezaobìlazan*, *otvòren* and a short *kolega* follow the queue
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear
+
 ### I-80 Voice tags, SSML and the pause between words: what a second check found
 
 - **Where:** every platform (the engine), and NVDA, SAPI5 and Apple where named
