@@ -110,6 +110,7 @@ This file lists what changed for users between released versions of Laprdus, on 
 - Fixed: a character deleted with TalkBack was read as part of a sentence ("Tekst w je izbrisan" said *duplo ve* at the speech rate, and a deleted *a* sounded like the word *a*). The deleted character is now spoken as when spelling or typing, by its sound or its name as set, at the spelling speed, in Croatian, Serbian, Bosnian and Slovenian.
 - The dictionary screens confirm what you did: after an entry is added, saved, duplicated or deleted, a short message at the bottom of the screen says so and goes away by itself. TalkBack reads it out.
 - Fixed: an app that asked for a text without a single sound was never told that the speech had ended, and could wait for it.
+- When the phone's dark theme is on, the app is dark from the first moment: a light window no longer flashes before its screens appear.
 
 ### iPhone, iPad and Mac
 

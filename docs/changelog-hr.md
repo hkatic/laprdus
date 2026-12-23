@@ -110,6 +110,7 @@ Ova datoteka navodi što se za korisnike promijenilo između objavljenih inačic
 - Ispravljeno: znak obrisan u TalkBacku čitao se kao dio rečenice („Tekst w je izbrisan” izgovaralo je *duplo ve* brzinom govora, a obrisano *a* zvučalo je kao riječ *a*). Obrisani znak sada se izgovara kao pri slovkanju ili tipkanju, glasom ili imenom slova kako je postavljeno, brzinom slovkanja, na hrvatskom, srpskom, bosanskom i slovenskom.
 - Zasloni rječnika potvrđuju što ste učinili: nakon dodavanja, spremanja, dupliciranja ili brisanja unosa kratka poruka pri dnu zaslona to kaže i sama nestane. TalkBack je pročita.
 - Ispravljeno: aplikacija koja je zatražila tekst bez ijednog glasa nije doznala da je govor završio, pa ga je mogla čekati.
+- Kad je na telefonu uključena tamna tema, aplikacija je tamna od prvog trenutka: prije njezinih zaslona više ne bljesne svijetli prozor.
 
 ### iPhone, iPad i Mac
 

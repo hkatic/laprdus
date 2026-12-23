@@ -19,7 +19,7 @@ There is no setting for dark mode in the app: Apple advises against one, and eve
 In order:
 
 1. [x] Apple: the settings on three screens, the notes, Liquid Glass on the Speak button (I-83; the commit of this entry)
-2. [ ] Android: the window behind the screens is dark in dark mode too
+2. [x] Android: the window behind the screens is dark in dark mode too, so nothing light flashes before the first screen (the commit of this entry)
 3. [ ] Windows: what was still light in the Configurator's dark mode, high contrast, and a switch while a dialog is open (I-84); the installer
 4. [ ] The maintainer's check with VoiceOver on the iPhone: the scrolling, and whether the notes below the groups are wanted as stops
 
