@@ -3321,6 +3321,46 @@ fn the_accent_queue_of_2026_12_22() {
     }
 }
 
+/// The accent queue of 2026-12-23 (ISSUES.md I-81): units of length and mass
+/// on their first syllable in every case, in Croatian.
+#[test]
+fn the_accent_queue_of_2026_12_23() {
+    let frontend = Frontend::new(Language::Croatian);
+    let metres = ["ar", "ra", "ru", "re", "rom", "ri", "ara", "rima"];
+    let grams = ["", "a", "u", "e", "om", "i", "ima"];
+    for (stem, endings) in [
+        ("kȉlomet", &metres[..]),
+        ("mìlimet", &metres[..]),
+        ("dècimet", &metres[..]),
+        ("dèkamet", &metres[..]),
+        ("kȉlogram", &grams[..]),
+        ("dèkagram", &grams[..]),
+        ("mìligram", &grams[..]),
+        ("mȅtar", &["a"][..]),
+    ] {
+        for ending in endings {
+            let marked = format!("{stem}{ending}");
+            let plain: String = marked.chars().map(unmarked).collect();
+            let wanted = stress_of(&read(&frontend, &marked), 0);
+            assert!(matches!(wanted[..], [(0, _, false)]), "{marked}: {wanted:?}");
+            for text in [plain.clone(), plain.to_uppercase()] {
+                assert_eq!(stress_of(&read(&frontend, &text), 0), wanted, "{text}");
+            }
+        }
+    }
+    for word in ["metar", "metra", "metru", "metre", "metrom", "metri", "metrima"] {
+        assert!(matches!(stress_of(&read(&frontend, word), 0)[..], [(0, _, false)]), "{word}");
+    }
+    for (text, unit) in [
+        ("Do cilja ima pet metara", 4),
+        ("Prešli smo deset kilometara", 3),
+        ("Kupi pola kilograma brašna", 2),
+        ("Narezati dvadeset dekagrama sira", 2),
+    ] {
+        assert!(matches!(stress_of(&read(&frontend, text), unit)[..], [(0, _, false)]), "{text}");
+    }
+}
+
 /// The accent queue of 2026-12-22 (ISSUES.md I-79) inside a clause: kraj the
 /// noun krȃj and the preposition krȁj, nȃs after a preposition and the clitic
 /// nas, the store Nȃma and the pronoun nȁma, máčku of mačak and mȁčku of
