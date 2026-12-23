@@ -13,6 +13,18 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-81 Croatian: the accent queue of 23 December, units of length and mass
+
+- **Where:** every platform (the engine), Croatian
+- **Reported:** the maintainer, 2026-12-23, in the Croatian accent queue: *metara*, *milimetara*, *kilometara*, *decimetara*, *dekametara*, *kilograma*, *dekagrama*, *miligrama*, each with the first syllable marked
+- **Was:** *metára*, *decimetára*, *dekametára*, long on the *ta*; *milìmetara*, *kilòmetara*, *kilògrama*, *dekàgrama*, *milìgrama* on the second syllable, like most of their other cases; *decimètar* and *dekamètar* on the third.
+- **Now:** the first syllable in every case of the eight words (the maintainer's decision of 2026-12-23), as in Školski rječnik, Hrvatski mrežni rječnik and Wiktionary: *mȅtara*, *kȉlometar*, *mìlimetar*, *dècimetar*, *dèkametar*, *kȉlogram*, *dèkagram*, *mìligram*.
+- **Known and left:** units the queue does not name keep their accents: *decìgram*, *centìgram*, *mikrògram*, *mikromètar*, *hektomètar*, *litára*. Serbian and Bosnian read the eight words as before.
+- **Checked:** old against new over 51,512 spellings and the 8,953 texts of the golden corpus: only the forms of the eight words move, in Croatian alone.
+- **Tests:** `the_accent_queue_of_2026_12_23` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear
+
 ### I-80 Voice tags, SSML and the pause between words: what a second check found
 
 - **Where:** every platform (the engine), and NVDA, SAPI5 and Apple where named
