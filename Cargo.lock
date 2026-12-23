@@ -1240,6 +1240,7 @@ name = "xtask"
 version = "2.0.0"
 dependencies = [
  "laprdus",
+ "serde_json",
 ]
 
 [[package]]
