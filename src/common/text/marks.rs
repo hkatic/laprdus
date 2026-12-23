@@ -9,6 +9,7 @@
 //!
 //! The marks here count up from U+FDD0. U+FDE8 to U+FDEF are the marks of a
 //! Slovenian clause (`languages/sl/marks.rs`): a new mark takes neither.
+//! U+FDE0 is Spanish's (`languages/es/text.rs`).
 
 /// A short pause inside a clause, before the next word: between the hours,
 /// minutes and seconds of a clock time (12:30:45) and between the day, month
