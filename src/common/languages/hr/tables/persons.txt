@@ -224,8 +224,7 @@ Hr/a:ste
 +Izid/o:r|e|i
 +J/a:gić||a|u|em
 +J/a:kić||a|u|em
-=J^a:n||a
-+J^a:n|u|om
++J^a:n||u|om
 +Jan^igro
 =J/a:nje
 J/a:nj|a|i|u|om

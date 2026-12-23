@@ -987,8 +987,8 @@ pub(super) static ENTRIES: &[&str] = &[
     // táma, dáma, hidraùlika (and the queue's spelling hidroulika), velikòdušnost
     // (the adjective velikodùšan is another word), gostoprímstvo, gostoljùbiv
     // (exact: the comparative and gostoljubivost keep the rules), blještàvilo,
-    // nàzdravljanje, nàzdravljam (only this form was marked), pròveli (only
-    // this form: provèla, provèlo, provèle stay), snijéžilo written snježilo or
+    // nàzdravljanje, nàzdravljam (only this form was marked), pròveli (its
+    // other forms: the second queue of 23 December, below), snijéžilo written snježilo or
     // snežilo (only this form). Against the dictionaries, as marked: domjénak
     // (dòmjenak), ambijènt with the stress on its last syllable (ambìjent;
     // the tone rule makes it rising), pážnja (pàžnja), spróvod (spròvod; not
@@ -1021,4 +1021,81 @@ pub(super) static ENTRIES: &[&str] = &[
     // (Školski rječnik krȃj, krȁja); the preposition krȁj by the clause
     "festiv/a:l|a|u|e|om|i|ima",
     "kr^a:j",
+
+    // The second accent queue of 23 December 2026 (ISSUES.md I-85; docs/formant.md,
+    // "Stress"): the syllable the maintainer marks, in every form of each word,
+    // the tone and the length of Hrvatski jezični portal, Školski rječnik and
+    // Wiktionary (looked up that day), with the unstressed length, which Croatian leaves out. The
+    // maintainer's Croatian list, which is to hold here too.
+    // Nouns in -a: aréna, vóžnja (the dictionaries have vòžnja), siròtinja, nóta,
+    // hrána, knédla, zȃvjesa, kulìsa, kolègica, koléga, dijàspora, kasèta,
+    // kazèta, náslovnica, sȇrija, avénija, emócija, námjernica and námirnica (the
+    // queue writes Naamjernice; both words are long), orànica, zȃbava, kolùmna,
+    // turnéja, magnézija, dijagnóza, zȃliha, Hrvàtica, gostióna. hrani is also
+    // the verb's and stays; zabavi and zabave by the clause (clause.rs)
+    "ar/e:n|a|e|i|u|o|om|ama", "v/o:žnj|a|e|i|u|o|om|ama", "sir/otinj|a|e|i|u|o|om|ama", "n/o:t|a|e|i|u|o|om|ama",
+    "hr/a:n|a|e|u|o|om|ama", "kn/e:dl|a|e|i|u|o|om|ama", "kn/e:dlima", "z^a:vjes|a|e|i|u|o|om|ama",
+    "z^a:ves|a|e|i|u|o|om|ama", "kul/is|a|e|i|u|o|om|ama", "kol/egic|a|e|i|u|o|om|ama", "kol/e:g|a|e|i|u|o|om|ama",
+    "dij/aspor|a|e|i|u|o|om|ama", "kas/et|a|e|i|u|o|om|ama", "kaz/et|a|e|i|u|o|om|ama",
+    "n/a:slo:vnic|a|e|i|u|o|om|ama", "s^e:rij|a|e|i|u|o|om|ama", "av/e:nij|a|e|i|u|o|om|ama",
+    "em/o:cij|a|e|i|u|o|om|ama", "n/a:mje:rnic|a|e|i|u|o|om|ama", "n/a:me:rnic|a|e|i|u|o|om|ama",
+    "n/a:mi:rnic|a|e|i|u|o|om|ama", "or/anic|a|e|i|u|o|om|ama", "z^a:bav|a|e|i|u|o|om|ama",
+    "kol/umn|a|e|i|u|o|om|ama", "turn/e:j|a|e|i|u|o|om|ama", "magn/e:zij|a|e|i|u|o|om|ama",
+    "dijagn/o:z|a|e|i|u|o|om|ama", "z^a:lih|a|e|i|u|o|om|ama", "hrv/atic|a|e|i|u|o|om|ama",
+    "gosti/o:n|a|e|i|u|o|om|ama", "kup/ovin|a|e|i|u|o|om|ama", "z^ahval|a|e|i|u|o|om|ama",
+    // Masculine nouns: nápor, názor (and Názor, Názorova ulica), dátum, súsjed
+    // and súsjeda, siròmah siromáha, pr̀vak prváci, bùtik butíka butíci (the long
+    // i as marked; HJP has bùtik), arsènal arsenála, gènerāl generála, kòstim
+    // kostíma, pìjun pijúna, bȏd with bódovi (HJP), počétaka as marked,
+    // šampánjac, mlàdenac mlàdenci, ugòstitelj, debitànata
+    "n/a:por||a|u|e|om|i|ima", "n/a:zor||a|u|e|om|i|ima", "n/a:zorov||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "d/a:tum||a|u|e|om|i|ima", "s/u:sjed||a|u|e|om|i|ima|o|ama", "s/u:sed||a|u|e|om|i|ima|o|ama", "sir/oma:h",
+    "sirom/a:h|a|u|om|e", "sirom/a:s|i|ima", "s^iromaše", "p/rva:k", "prv/a:k|a|u|om|e", "prv/a:c|i|ima", "p^rva:če",
+    "b/utik", "but/i:k|a|u|om|e", "but/i:c|i|ima", "b/utiče", "ars/ena:l", "arsen/a:l|a|u|om|e|i|ima", "gen/era:l",
+    "gener/a:l|a|u|om|e|i|ima", "k/osti:m", "kost/i:m|a|u|om|e|i|ima", "p/iju:n", "pij/u:n|a|u|om|e|i|ima",
+    "b^o:d||a|u|om", "b/o:dov|i|a|e|ima", "šamp/a:nj|ac|ca|cu|cem|če|ce|ci|cima", "š/ampa:nja:ca:", "ml/adenac",
+    "ml/ade:n|ca|cu|cem|če|ce|ci|cima", "ml/adena:ca:", "ug/ostitelj||a|u|em|e|i|ima", "debit/ana:ta:",
+    "poč/e:ta:ka:",
+    // Nouns in a consonant, neuter nouns and a plural: čȃst and strȃst with
+    // částima, strástima (the locative části by the clause), požrtvóvnost,
+    // kreatívnost, obrazovánje (HJP; Školski òbrazovānje), pȃmćenje, dȏba (HJP),
+    // léđa, pȏst the fast (the short pȍst of the web by the clause)
+    "č^a:st||i", "č^a:šću", "č/a:stima", "str^a:st||i", "str^a:šću", "str/a:stima", "požrtv/o:vno:st",
+    "požrtv/o:vnost|i", "požrtv/o:vnošću", "kreat/i:vno:st", "kreat/i:vnost|i", "kreat/i:vnošću",
+    "obrazov/a:nj|e|a|u|em|ima", "p^a:mće:nj|e|a|u|em|ima", "d^o:b|a|u|om", "l/e:đ|a|ima", "p^o:st",
+    // Adjectives and pronouns: nevjeròjatan (nevjeròvatan, neveròvatan), bȋvši,
+    // iskljùčiv, pósljednji (long as marked; the dictionaries have pòsljednjī),
+    // bezòbrazan, nárednī, dóslovan, prestrášan (like strášan), njȇn, mȏj mòja,
+    // nȅzaobilazan (as marked, and as Rečnik Matice srpske has it; the Croatian
+    // dictionaries have nezaobìlazan), ukràden, òtvoren. Of skup only the forms
+    // that are not the noun skȕp or the verb skupiti
+    "nevjer/ojatan", "nevjer/ojatn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "nevjer/ovatan",
+    "nevjer/ovatn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "never/ovatan",
+    "never/ovatn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "b^i:vš|i|a|e|eg|ega|em|emu|u|oj|om|ih|im|ima",
+    "isklj/učiv||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "p/o:slje:dnj|i|a|e|eg|ega|em|emu|u|oj|om|ih|im|ima",
+    "p/o:sle:dnj|i|a|e|eg|ega|em|emu|u|oj|om|ih|im|ima", "bez/obrazan",
+    "bez/obrazn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "n/a:redn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima|eg|em",
+    "d/o:slo:van", "d/o:slo:vn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "prestr/a:šan",
+    "prestr/a:šn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "nj^e:n||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "m^o:j", "m/oj|a|e|i|u|eg|ega|em|emu|im|ih|ima|oj|om", "ukr/aden||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "sk^u:p|o|og|oga|oj|ih", "/otvoren||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    // Verbs whose forms the tables of verbs.rs do not build: trȇsti trésem; vȍzīm
+    // beside vòziti; sȃnjām beside sánjati (Sanja the name by the clause); bíla,
+    // bȋlo, bȋli, bȋle; pròveo, pròvela; predlážući beside prèdlažem
+    "tr^e:st|i", "tr/e:s|e:m|e:š|e:|e:mo|e:te|u:|i|imo|ite|la|oh", "tr/e:su:ći", "tr^e:s|ao|lo|li|le",
+    "tr/esen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "v^oz|i:m|i:š|i:|i:mo|i:te|e:",
+    "v^ožen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "s^a:nj|a:m|a:š|a:|a:mo|a:te", "b/i:la", "b^i:l|o|i|e",
+    "pr/ove|sti|st|o|la|lo|li|le", "predl/a:žu:ći", "objašnj/a:vaj||te|mo", "prilagođ/a:vaj||te|mo",
+    "prilagođ/a:v|a:m|a:š|a:|a:mo|a:te",
+    // nȉkoliko, nȅkoliko; names: Lùkāč, Sára and Jȃn, Jána (HJP) at the head of a
+    // clause too, Petko with a short e (the maintainer's answer; Petka by the
+    // clause), Mercédes (HJP), Šenkòvski, Lȋdl, Dȁmir (HJP Dȁmīr), Matèja, Matèa
+    // and Danijéla as marked (HJP has Dànijela and Daniéla)
+    "n^ikoliko", "n^ekoliko", "merc/e:des||a|u|om|e|i|ima|ov", "šenk/ovsk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "l^i:dl||a|u|om|e|ov|ova|ovo|ovi|ove|ovu|ovom|ovoj|ovih|ovim",
+    "d^ami:r||a|u|e|om|ov|ova|ovo|ovi|ove|ovu|ovom|ovoj|ovog|ovih|ovim", "mat/e|a|e|i|u|om",
+    "mat/ej|a|e|i|u|o|om|ama", "danij/e:l|a|e|i|u|o|om|ama", "danij/e:lin||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "mat/ejin||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "mat/ein||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "p/etko", "p/etkov||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "l/uka:č", "s/a:r|a|e|i|u|o|om", "j^a:n",
+    "j/a:n|a|e|i|o",
 ];

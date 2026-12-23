@@ -1135,9 +1135,11 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("uređeno", "uréđeno"),
         ("otvori", "otvòri"),
         // òtvorim, pòtvrđeno since a Croatian tester's list of 2026-12-17
-        // (ISSUES.md I-76); otvòren stays, as that list marks it
+        // (ISSUES.md I-76); òtvoren since the accent queue of 2026-12-23
+        // (I-85), otvoreno too, which that list had as otvòreno
         ("otvorim", "òtvorim"),
-        ("otvoren", "otvòren"),
+        ("otvoren", "òtvoren"),
+        ("otvoreno", "òtvoreno"),
         ("zatvori", "zatvòri"),
         ("isključi", "iskljúči"),
         ("isključeno", "ìsključeno"),
@@ -1407,7 +1409,9 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("održivi", "odr\u{300}živi"),
         ("kampanji", "kampànji"),
         ("zajednički", "zȁjednički"),
-        ("obrazovanje", "òbrazovanje"),
+        // obrazovánje, Danijéla and nȅzaobilazan below: the maintainer's accent
+        // queue of 2026-12-23 (ISSUES.md I-85)
+        ("obrazovanje", "obrazovánje"),
         ("vid", "vȋd"),
         ("vidu", "vídu"),
         ("iskustvo", "iskústvo"),
@@ -1455,7 +1459,7 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("prugovečki", "prȗgovečki"),
         ("danijel", "dànijel"),
         ("daniel", "dàniel"),
-        ("danijela", "dànijela"),
+        ("danijela", "danijéla"),
         ("rotić", "rȍtić"),
         ("tihić", "tȉhić"),
         ("letić", "lȅtić"),
@@ -2812,8 +2816,8 @@ fn the_sixth_listener_list_follows_the_dictionaries_in_every_voice() {
         ("zvonko", "debila", "debíla"),
         ("zvonko", "izdanje", "izdánje"),
         ("zvonko", "izdanjima", "izdánjima"),
-        ("zvonko", "nezaobilazan", "nezaobìlazan"),
-        ("zvonko", "nezaobilaznoga", "nezaobìlaznoga"),
+        ("zvonko", "nezaobilazan", "nȅzaobilazan"),
+        ("zvonko", "nezaobilaznoga", "nȅzaobilaznoga"),
         ("zvonko", "zaobilaznica", "zaobìlaznica"),
         ("zvonko", "boja", "bója"),
         ("zvonko", "bojama", "bójama"),
@@ -2981,7 +2985,7 @@ fn the_seventh_and_eighth_listener_lists_follow_the_dictionaries_in_every_voice(
         ("zvonko", "Strani jezik", "Strȃni jezik"),
         ("zvonko", "dokumenti", "dokumènti"),
         ("zvonko", "dokumenata", "dokumènata"),
-        ("zvonko", "Danijela", "Dànijela"),
+        ("zvonko", "Danijela", "Danijéla"),
         ("stojan", "različitost", "rázličitōst"),
         ("stojan", "dokumenata", "dokùmenātā"),
         // vijest (2026-10-09)
