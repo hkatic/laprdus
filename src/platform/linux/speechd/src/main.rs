@@ -975,6 +975,26 @@ mod tests {
         assert!(!key.is_empty());
     }
 
+    /// The English the user chose is read where the engine is set up, so the
+    /// module still has it with an engine made anew.
+    #[test]
+    fn the_users_english_outlives_a_panic() {
+        let mut served = Served::new();
+        assert_eq!(served.module.english, None);
+        let folder = served.module.config_dir.clone().expect("the folder of the test");
+        std::fs::write(folder.join("settings.json"), r#"{"voice": {"english": "en-AU"}}"#).expect("settings");
+        assert_eq!(served.module.guarded(|_| panic!("the engine panics, says the test")), None::<()>);
+        assert_eq!(served.module.english, Some(Language::EnglishAu));
+        assert_eq!(
+            served.command("SET", &["language=en"]).0.last().map(String::as_str),
+            Some("203 OK SETTINGS RECEIVED")
+        );
+        assert_eq!(served.module.engine.language(), Language::EnglishAu);
+        // and after the next panic the module speaks that English again
+        assert_eq!(served.module.guarded(|_| panic!("the engine panics, says the test")), None::<()>);
+        assert_eq!(served.module.engine.language(), Language::EnglishAu);
+    }
+
     #[test]
     fn a_setting_the_engine_panics_at_is_refused_and_the_rest_are_taken() {
         let mut served = Served::new();
