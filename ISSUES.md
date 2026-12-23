@@ -13,6 +13,17 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-83 iPhone: the Settings tab scrolled slowly and had too much space between its controls
+
+- **Where:** the Apple app
+- **Reported:** the maintainer, 2026-12-23: with VoiceOver, scrolling the Settings tab with three fingers lags, or there is more space between the controls than in Apple's own Settings and other apps, so that it takes more scrolling
+- **Was:** every setting was on one tab, 17 sliders and 9 switches, five screens long (3,332 points on an iPhone 17). Under most controls stood two or three lines of explanation, hidden from VoiceOver because it reads them as the hint: for a finger they were empty space. The first time a page was shown the system had 12 new controls to make, which held up the scrolling by a few frames, on each of the five pages. The app's own code took next to nothing of that time, and the rows' spacing is the system's.
+- **Now:** the tab has the voice, the language, the rate, pitch and volume and the switches, 1,254 points, under two screens; "More voice settings" (1.6 screens) and "Reading pauses" (one screen) open from it. The explanations are the hints alone, and a section has one short note below it. A step of a slider costs the processor about a third less, since fewer rows follow it. The name of a "Restore default" button is no longer its hint too. The Speak button has the Liquid Glass look on iOS and macOS 26 and later; the bars and controls had it already, and the app followed the system's dark mode already.
+- **Checked:** in the simulator on iOS 26.5 and 27.3: every screen in light and dark at the normal and the largest text size; every control and every restore button is a stop with its name, value and hint; every slider lands on whole steps. Not on iOS 16 to 18
+- **Tests:** none of its own: the layout; `LaprdusTests` pass
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, with VoiceOver on the iPhone
+
 ### I-80 Voice tags, SSML and the pause between words: what a second check found
 
 - **Where:** every platform (the engine), and NVDA, SAPI5 and Apple where named
