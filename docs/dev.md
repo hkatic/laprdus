@@ -955,6 +955,16 @@ SSIP `pitch_range` maps onto the inflection level. A text message is SSML
 (Speech Dispatcher wraps every one in `<speak>`) and is given to the engine
 as such; characters and keys are taken as they are.
 
+**A panic of the engine** is caught around every use of the engine
+(`Module::guarded()`): the message it came in is answered with `703 STOP`,
+as a stopped one, a setting with `303`, and the module goes on with the
+next message. It does so with an engine made anew (`restart_engine()`),
+with the voice, language, rate, pitch and volume the server asked for last
+and the user's settings and dictionaries: an engine that panicked in the
+middle of a text with markup stays in that text's voice and language. A
+new way of setting the module's engine up belongs in `start_engine()`,
+which both the start and the restart call.
+
 ### 4.5 Android (`src/platform/android/`)
 
 Native library + Kotlin TTS Service.
@@ -1109,7 +1119,8 @@ cargo xtask dist --universal --codesign-identity "Developer ID Application: Name
 - 27 tests of the exported functions, and one of the header against the library
 
 **Speech Dispatcher Tests (unit tests in `src/platform/linux/speechd/src/main.rs`):**
-- 3 tests for module parameter mapping
+- The parameter mapping, a message's markup and entities, the voice list, the audio's framing
+- A panic of the engine: the module's command loop with a channel in the server's place
 
 **Running Tests:**
 ```bash
@@ -1169,7 +1180,7 @@ laprdus -o output.wav "Test"
 - `cargo fmt` with the repository's `rustfmt.toml` (`max_width = 120`, `use_small_heuristics = "Max"`)
 - `cargo clippy`: the workspace warns on `clippy::all`
 - `unsafe` is forbidden in the engine and in every crate that takes the workspace lints (`unsafe_code = "forbid"`: the engine, the CLI, the Speech Dispatcher module, xtask). It lives only in the platform boundary crates: the C API (`laprdus-capi`), the JNI library (`laprdus-android`), the SAPI5 driver's COM code (`laprdus-sapi5`), and in the Configurator only its Win32 wrapper `win32.rs` (the crate denies it elsewhere)
-- Exported C API functions and the JNI functions catch panics and return the call's failure value
+- Exported C API functions, the JNI functions and the SAPI5 driver's entry points catch panics and return the call's failure value; the Speech Dispatcher module catches one, answers the message as stopped and goes on with a new engine
 - Croatian, Serbian and Bosnian are three independent copies under `src/common/languages/` by the owner's decision: a fix to rules they share is made three times
 - Adding a language: a folder `src/common/languages/<code>/`, one match arm in `languages/mod.rs` (`rules()`), a `Language` variant in `language.rs`
 
