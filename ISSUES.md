@@ -13,6 +13,73 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-90 Croatian, Serbian, Bosnian: lepeza, bilježiti, ljepota; Serbian leptir, beležiti, mlekar
+
+- **Where:** every platform (the engine), Croatian, Serbian and Bosnian
+- **Found:** 2026-12-23, with I-89; the maintainer gave the accent of *lepeza*: the second syllable, long
+- **Was:** in Serbian the entries of *lep*, *beo* and *mleko* also took *leptir*, *lepeza*, *lepota*, *lepši*, *beleži*, *beleg* and *mlekar*, with a long *e* on the first syllable. In the three languages *lepeza*, *leptirica*, *ljepota*, *mljekarstvo*, *lepršav* and *leprša* were on the first syllable, *bilježiti*, *bilježenje* and *mljekarnica* on the second
+- **Now:** *lepéza* in every form, and after HJP and Školski rječnik *lèptīr*, *leptìrica*, *bìlježiti*, *bìlježēnje*, *ljepòta*, *mljekárstvo*, *mljèkārnica*, *bjelútak*, *lepr̀šav* and *lepr̀šati* (*lepr̀šām*, *lepr̀šao*), with the ekavian *bèležiti*, *lepòta*, *mlèkār*, *lȅpšī*; *lȇp*, *lépa*, *bȇl*, *bélac*, *mléko* keep their long vowel
+- **Tests:** `lepeza_and_the_words_that_begin_like_lep_beo_and_mleko`
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear
+
+### I-89 Serbian: rekao, rekla, rekli with the accent of reka
+
+- **Where:** every platform (the engine), Serbian; *izrekao* and its like in Croatian and Bosnian too
+- **Found:** 2026-12-23, while the words of October went into Serbian (I-88); the maintainer wants it fixed
+- **Was:** the entry of *réka* "river" also took the forms of *reći*: *rékao*, *rékla*, *rékli*, some 400 of the words of the Serbian sentences of SETimes.SR, and made *rekord*, *rektor* and *reket* long
+- **Now:** *rȅkao*, *rèkla*, *rȅklo*, *rȅkli*, *rèkoh*, *rȅče*, *rȅknēm*, as Školski rječnik and HJP have them; *réka* only in its own forms
+- **Related words:** *ìzrekao*, *òdrekao*, *pòrekao*, *zàrekao*, *pròrekao*, *ùrekao*, *dòrekao* in the three languages, which had been on the second syllable; Serbian *rȇčnī*, which was short; and *u réci*, *prema réci* "in, towards the river" beside the command *rèci*
+- **Tests:** `rekao_is_not_a_form_of_reka`
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear
+
+### I-88 Serbian, Bosnian: the Croatian words of October and of 26 November
+
+- **Where:** every platform (the engine), Serbian and Bosnian; *ispuni*, *ispune*, *vuče*, *zvuče* in Croatian too
+- **Reported:** the maintainer, 2026-12-23: the words of the October audits and of the list of 26 November (I-3) have to go into Serbian and Bosnian too
+- **Was:** they were Croatian alone. Serbian and Bosnian read some 1,570 spellings otherwise: *nísam*, *pȋvo*, *glȃs*, *budúćnost*, *zárez*, *sávjet*, *dȋšem*, *dóći*, *problémi* short or on another syllable
+- **Now:** the same words in every form, with the unstressed lengths and the ekavian spellings (*sávet*, *ȍsećāj*, *veština*, *pòbednīk*, *èvropski*), the same readings by the clause (*pet sátī*, *godinu dánā*, *na rádu*, *na vlásti*, *vlada se nȃda*) and the names. "The words of October and of 26 November in Serbian and Bosnian" in `docs/formant.md`
+- **Otherwise than in Croatian, on purpose:** *biće* and *biću* are the future *bȉće* unless the clause shows the being *bíće* (*ljudsko biće*); what is each language's own (*Beògrad*, *profèsor*, *dirèktor*), the shift of the present, and the maintainer's wishes for Croatian alone (the short *nas*, *vas*, *mnom*)
+- **The three languages:** *ispuni*, *ispune* are the verb *ìspuni* unless the clause shows the filling *ȉspuna*; Croatian had read the noun after every word but the first (*da vlada ispuni uvjete*). *vuče*, *zvuče* are the verbs *vúčē*, *zvúčē*
+- **Known:** *nada* far from its *se* (*kako se ta zemlja nada*) is read as the noun, as in Croatian
+- **Checked:** every form of the entries in Serbian and Bosnian against Croatian: the same syllable, length and tone but for those named above. Old against new over 104,010 spellings and the 29,147 sentences of hr500k and SETimes.SR; the readings by the clause that moved in the Serbian sentences were read, by samples where a word has many; all 27 Croatian sentences with *ispuni*, *ispune* are the verb. Some 1,200 forms in each language through the whole engine with the bundled dictionary: the plain and the marked spelling sound the same. Slovenian reads as before. Not judged by ear
+- **Tests:** the tests of October and November (`kolica_to_dragojevic_keep_sourced_accents_in_their_ordinary_forms` to `a_croatian_testers_accents_of_2026_11_26`) in the three languages, and `the_croatian_words_of_october_and_november_in_serbian_and_bosnian`
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear
+
+### I-87 Serbian, Bosnian: the Croatian tester's lists of December
+
+- **Where:** every platform (the engine), Serbian and Bosnian; four forms in Croatian
+- **Reported:** the maintainer, 2026-12-23: the Croatian tester's lists of 8 to 17 December (I-35, I-43, I-48, I-49, I-51 to I-53, I-57, I-58, I-76) have to go into Serbian and Bosnian too
+- **Was:** they were Croatian alone. Serbian and Bosnian read *radi*, *vlada*, *put*, *jako*, *stranka*, *razvoj*, *zemalja*, *muškarac* and some 2,000 other spellings short or on another syllable, and every third person in *-i* as the command (*da se održi*, *da završi*)
+- **Now:** the same words in every form, with the unstressed lengths and the ekavian spellings (*vȇrnīk*, *rȇčnīk*, *prímer*, *sávest*); the third person *zàvrši* beside the command *zavŕši*; the same readings by the clause (*bója* and *bòjī se*, *vrȅmena* and *vremèna*, *prȃva stvar* and *ljudska práva*, *u grádu*, *nȋz*), with these languages' own words; the names. "The tester's December lists in Serbian and Bosnian" in `docs/formant.md`
+- **Otherwise than in Croatian, on purpose:** the present shifts as in every Serbian and Bosnian verb and in the dictionaries (*nàstūpam*, *ràzmīšljam*, *pròtīvim*), where the tester has *nastúpam*; *nijèdan* stays (I-44); *napada*, *pregleda*, *prekida*, *pristupa* are the verb after "da" and "ne"
+- **Croatian:** *smétaju*, *krížaju*, *pokušávaju*, *zamíšljaju*, as Školski rječnik has them; the lists' entries had given them the accent of the singular
+- **Known:** *imena* as the object of a verb is read as the genitive singular, *prekida* after a noun as the subject as the noun, as in Croatian
+- **Checked:** every form of the lists in Serbian and Bosnian against Croatian: the same syllable, length and tone but for *nijedan*. About 800 forms of the two longest lists in each language through the whole engine with the bundled dictionary: the plain and the marked spelling sound the same. 75 sentences with the reading decided first. Old against new over 103,957 spellings and the 29,147 sentences of hr500k and SETimes.SR: Croatian moves in 3 spellings, the plurals above; in the Serbian sentences 142 verbs in *-i* went from the command to the third person, each read and each right. Slovenian reads as before. Not judged by ear
+- **Tests:** the tests of the lists (`a_croatian_testers_accents_of_2026_12_08` to `_12_17`, `croatian_readings_by_context_of_2026_12_15` and `_12_17`, and those of single words) in the three languages, and `the_testers_lists_of_december_in_serbian_and_bosnian`
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear
+
+### I-86 Croatian, Serbian, Bosnian: the third accent queue of 23 December
+
+- **Where:** every platform (the engine), Croatian, Serbian and Bosnian
+- **Reported:** the maintainer, 2026-12-23, in the Croatian accent queue: 55 lines; Serbian and Bosnian are to have them too, with whatever they lacked of the queues of the last days
+- **Was:** the words had another syllable (*budala*, *distanca*, *laboratorij*, *vukojebina*, *proročanstvo*, *Jugosloven*, *osuđenik*, *pirotehnika*, *priupitam*) or a short vowel where the queue has a long one (*Sviđala*, *stalno*, *mediji*, *brak*, *naučnik*, *mračna*, *zatvor*, *mafija*, *krila*, *tigar*, *sina*, *list*, *kat*). *upita* the noun was read like the verb. *tvornica*, *žena*, *vijest* and *vijesti* were read as marked already.
+- **Now:** every line is read as marked, with every form of its word. "The third accent queue, 23 December 2026" in `docs/formant.md` has every word. By the clause: *ùpita* and *upíta*, *kríla* the wings and *krȉla* of *kriti*, *zátvori* the prisons and *zatvòri* the command, *lȋsta* of the sheet or newspaper and the list *lȉsta*, *Káta* the name and *kȃta*, and the genitives plural *žénā*, *budálā*, *svjedókā*.
+- **By the maintainer's answers of the same day:** the marks over the dictionaries in *kat*, *tigar*, *mafija*, *naučnik*, *fantazija*, *mafijaš*; *distànca* with a short *a* in every case. A long *katu* replaces the short one of 2026-12-15
+- **Eight related words the maintainer named after the report:** *ȉntiman*, *mȇdijski*, *jugoslòvenski* and *jugoslàvenski*, *pirotèhničar*, *zátvorski*, *zatvorènik*, *blȗdnica* and *dòpustim*, in every form; *dopustite* and *dopustimo* are the present or the command by the clause (*ako mi dòpustite*, *Dopùstite da pomognem*)
+- **The words formed from them** (the maintainer's rule: related words always follow trusted sources; now in `AGENTS.md`): *jugoslòvenka*, *zatvorènica* and *intímnost* as marked, and some 60 more after HJP and Školski rječnik (*mafìjaški*, *novinárstvo*, *svjedočànstvo*, *osúditi*, *dopúštati*, *ùzrokovati*, *lȋšće*, *nedopùstiv*); *laboratórijski* follows the mark of its noun
+- **Three words the dictionaries do not have, as the maintainer marked them:** *uzròčiti*, *zatvorenìštvo*, *fantázijski*
+- **Serbian and Bosnian:** all of the above with the unstressed lengths and the ekavian spellings (*svèdok*, *svedočànstvo*, *vȇsnīk*), the same readings by the clause, and the metres and grams of I-81 (*kȉlometar*, *mȅtārā*), which were Croatian alone. The queues of 21 and 22 December and the second of the 23rd (I-78, I-79, I-85) were there already. The rule for later queues is in `AGENTS.md`
+- **Left as they were:** *naučni*, which was right already; the short plurals *brakovi*, *katovi*, *listovi*, *sinovi*
+- **Known:** some readings need more than the clause shows (*Zatvori za žene*, *Na meniju je krila*, *Urednik lista papire*, *bez svjedoka*); `docs/formant.md` lists them. A lone *Zatvori* or *Dopusti* that is not at the head of the clause (*Gumb Zatvori*) has the accent of the present, as before
+- **Checked:** every line of the queue against its mark, and 378 forms in Croatian and 389 in Serbian and in Bosnian through the whole engine with the bundled dictionary: the plain and the marked spelling sound the same. Old against new over 103,942 spellings and the 29,147 sentences of hr500k and SETimes.SR: 295 Croatian spellings move and 327 Serbian and Bosnian ones, all forms of these words and of the units. Slovenian reads as before. An independent review of the readings by the clause, 1,860 sentences, found 791 read otherwise in the first version (*Ana upita kako je*, *Zašto je majka krila istinu*, *Vrh krila je oštećen*, *Na dnu lista*); 99 are left, the same in the three languages, most of them fragments and sentences that can be read both ways. 128 new Croatian sentences written after that were all read right; of 78 new Serbian ones two faults were found and corrected (*Gde se krilo blago*, *pet hiljada žena*), and two are left that can be read both ways (*Bez svedoka nema suđenja*, *Dali su hranu osuđenici*)
+- **Tests:** `the_third_accent_queue_of_2026_12_23`, `readings_by_context_of_the_third_accent_queue_of_2026_12_23`, `the_accent_queue_of_2026_12_23` (`src/common/languages/tests.rs`), each in the three languages; the older tests that pinned a short *katu* and *novinári* follow the queue
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear
+
 ### I-83 iPhone: the Settings tab scrolled slowly and had too much space between its controls
 
 - **Where:** the Apple app
@@ -68,7 +135,7 @@ Testers are named by role only.
 
 ### I-76 Croatian: a tester's sixth list of accents
 
-- **Where:** every platform (the engine), Croatian
+- **Where:** every platform (the engine), Croatian; Serbian and Bosnian since I-87
 - **Reported:** the Croatian tester, 2026-12-17: 95 words with the stressed syllable marked, a double mark for a long one, each for all its forms unless the list writes the forms out
 - **Was:** about 55 of them were read otherwise: on another syllable (*dovŕšena*, *mòtorika*, *kuháča*, *insekáta*, *preskáče*, *smànjenje*, *jèdanput*) or short where the tester wants a long vowel (*zid*, *nož*, *krv*, *meso*, *plaža*, *plava*, *žuta*, *crna*, *prozor*, *vrata*). *navodi* was the noun (*návodi*) wherever it stood inside a sentence and a command (*navòdi*) at its head. 38 were read as marked already.
 - **Now:** every word of the list is read as marked, alone and in capitals, with its other forms after the dictionaries (HJP and Školski rječnik, looked up the same day; "The sixth list, 17 December 2026" in `docs/formant.md` has every word and every departure from them). The maintainer's decisions of 2026-12-17 are in `TODO.md`. In short:
@@ -246,7 +313,7 @@ Testers are named by role only.
 
 ### I-58 Croatian: the tester's fifth list
 
-- **Where:** Croatian only (the folder's rule)
+- **Where:** Croatian only (the folder's rule); Serbian and Bosnian since I-87
 - **Reported:** the Croatian tester, 2026-12-15: about 150 words with the stressed syllable marked, a double mark where it is long, in every case and tense; ten of them names.
 - **Was:** 16 of the 155 marked forms read so.
 - **Decided** (the maintainer, 2026-12-15): *oblika* always oblíka, also in the singular, while oblik, obliku, oblikom stay on the first syllable; *pojave* the verb pojáve next to "se", otherwise the noun on the first syllable; *plaća* long as the verb and the noun; *uključi*, *isključi* the command (ukljúči), the third person (ùključi) only where the sentence shows it. By the approved plan only the listed verbs change, and the bare dokument, element, eksponent and citat stayed at first, like paket (I-57). The maintainer then heard the bare *dokument* as wrong in build 64: *dokumènt* and *eksponènt* now, like their other forms, while *element* stays èlement, the tester's own request of 2026-12-10 (I-43), beside elemènti, and *citat* stays cìtat.
@@ -257,7 +324,7 @@ Testers are named by role only.
 
 ### I-57 Croatian: napredak and paket
 
-- **Where:** Croatian only (the folder's rule)
+- **Where:** Croatian only (the folder's rule); Serbian and Bosnian since I-87
 - **Reported:** the Croatian tester's list of 2026-12-11, evening (`accentuation.txt` in the maintainer's folder): *``napretka*, *``napredak*, *pa``keta*: in the tester's marks the stressed syllable, long, in every form.
 - **Was:** both read with the default accent, short and on the first syllable, in every form: nȁpredak, nȁpretka, pȁketa, pȁketi.
 - **Wanted:** nápredak, nápretka, the first syllable long; pakéta, the second syllable long; in every case.
@@ -296,7 +363,7 @@ Testers are named by role only.
 
 ### I-53 Croatian: the adjective prav before a noun
 
-- **Where:** Croatian only
+- **Where:** Croatian only; Serbian and Bosnian since I-87
 - **Reported:** the Croatian tester's answer to question 13 of 2026-12-10: the adjective before a noun is prȃva, prȃvom (To je prava stvar, u pravom trenutku).
 - **Was:** prava, pravo, pravu, pravom take the noun's právo everywhere (I-43).
 - **Now:** `homographs()` (`hr/clause.rs`) reads the adjective prȃva, prȃvo, prȃvu, prȃvom (HJP prȃvī) where the next word, or the word after je, is a noun the form agrees with (by ending, with lists of feminine nouns and i-stems), not after s (s pravom) or an adjective of law (međunarodno pravo), never before the noun's genitive complements; the adjective's own forms pravog, pravoj, pravih ... are prȃv- in the lexicon; pravi, prave, pravim (also praviti) as before, a question for the tester. Measured on hr500k, every token read: about 72 of 80 adjectives before a noun found, one noun of about 235 read as the adjective. Test: `the_adjective_prav_before_a_noun`; `docs/formant.md`, "The adjective prȃvī before a noun".
@@ -305,7 +372,7 @@ Testers are named by role only.
 
 ### I-52 Croatian: vremena and imena, plural and genitive singular
 
-- **Where:** Croatian only
+- **Where:** Croatian only; Serbian and Bosnian since I-87
 - **Reported:** the Croatian tester, 2026-12-10 (answer 17): *vremena* as a plural (kakva su vremena) on the second syllable, as the genitive singular (imam li vremena, malo vremena) on the first; *imena* as a plural on the second, as the genitive singular (nečijeg imena) on the first.
 - **Was:** both on the first syllable everywhere, with no length (vr'emena, 'imena), vremenima and imenima too.
 - **Now:** the lexicon has the singular, HJP's vrȅmena, vrȅmenu, vrȅmenom, ȉmena, ȉmenu, ȉmenom, and the plural vremènima, imènima; `homographs()` (`hr/clause.rs`) reads vremena and imena as the plural vremèna, imèna after a neuter plural modifier (also before su: kakva su vremena), after na, u, uz, kroz, before su, and as the long G pl vreména, iména after a modifier in -ih and, for imena, after a word of quantity. Measured on hr500k: all 193 genitives singular kept, 27 of 36 plurals found (the nine missed are objects of verbs). Test: `vremena_and_imena_by_number`; `docs/formant.md`, "Vremena and imena, by number".
@@ -314,7 +381,7 @@ Testers are named by role only.
 
 ### I-51 Croatian: a tester's fourth list, and the words of the questions file
 
-- **Where:** Croatian only (the folder's rule)
+- **Where:** Croatian only (the folder's rule); Serbian and Bosnian since I-87
 - **Reported:** the Croatian tester, 2026-12-11, relayed by the maintainer. A mark before the syllable that must be stressed, a double mark where it must also be long; every case and tense unless said otherwise:
   - Kristijan: the genitive and accusative Kristijana, and Kristijanovim, on the first syllable;
   - long, on the first syllable: tuga, zgroženi, grozno, naslov, nasilje, tema, povijest, stvarno; on the first syllable: promatram, postavljati, postaviti; on the second: elipsa, zaboravljaju.
@@ -335,7 +402,7 @@ Testers are named by role only.
 
 ### I-48 Croatian: ljubimci and narudžba
 
-- **Where:** Croatian only (the folder's rule)
+- **Where:** Croatian only (the folder's rule); Serbian and Bosnian since I-87
 - **Reported:** the Croatian tester, 2026-12-10 (afternoon), relayed by the maintainer: "lju``bimci", "``narudžba". A mark before the syllable that must be stressed, a double mark where it must also be long; every case and tense of each word unless said otherwise.
 - **Was:** both read with the default accent, short and on the first syllable, in every form: ljȕbimci, nȁrudžba.
 - **Wanted:** ljubímci, the second syllable long, and nárudžba, the first syllable long, in every case.
@@ -375,7 +442,7 @@ Testers are named by role only.
 
 ### I-43 Croatian: a tester's third list of accents
 
-- **Where:** Croatian only (the folder's rule)
+- **Where:** Croatian only (the folder's rule); Serbian and Bosnian since I-87
 - **Reported:** the Croatian tester, 2026-12-10, relayed by the maintainer: texts copied from social media with about 110 wrongly stressed words marked, and a list of 32 more. The notation: a mark before the syllable that must be stressed, a double mark where it must also be long; every case and tense of each word unless said otherwise.
 - **Was:** most of the words had the default first-syllable accent with no length and no tone (drúženje, opásnost, státus, vjȇrnīk read short and on the wrong syllable); some verbs kept the infinitive's accent where the tester wants the dictionary's (govòrim, pokušávaš, zamìšljam, pročìtajte). Already right: organizáciji, inicijatívama, instalírate, deinstalírate, rúke.
 - **HJP** (looked up 2026-12-10) agrees with the tester on most words and gives the tone; the tester departs from it on kriterij (HJP krìtērij), the length of stranka, gležanj, potrošnja, natjerati, raspravljati, nijedan (nijèdan), element (elèment), varijanta (varìjanta), mjenjačnica (mjènjāčnica), muškaraca (mùškārācā), udobnost (ȕdobnōst), vjerodostojnost (vjerodostójnōst), ustaštvo (ȕstāštvo), pročitajte (pročìtajte). The tester's description is the specification.
@@ -461,7 +528,7 @@ Testers are named by role only.
 
 ### I-35 Croatian: započeto, otključan, zaključan, heroj, zec, zečevi
 
-- **Where:** Croatian only
+- **Where:** Croatian only; Serbian and Bosnian since I-87
 - **Reported:** a Croatian tester, 2026-12-08, relayed by the maintainer
 - **Tester's notation:** a mark before the syllable that must be stressed, a double mark where it must also be long; every case and tense of the word unless said otherwise
 - **Wanted:** započeto on za; otključan on o; zaključan on za; heroj on he, and heroji, herojima, heroju, herojem, heroja long on ro; zec long; zečev, zečevi, zečevima, zečeve on the first syllable; katić long on ka (see I-36)
@@ -685,7 +752,7 @@ Testers are named by role only.
 
 ### I-3 Croatian: the accents of 38 words
 
-- **Where:** Croatian only
+- **Where:** Croatian only; Serbian and Bosnian since I-88
 - **Reported:** a Croatian tester, 2026-11-26
 - **Tester's notation:** stress on the syllable named, "long" = the stressed vowel must be long
 

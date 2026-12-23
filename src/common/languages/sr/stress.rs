@@ -35,9 +35,36 @@ const fn index(k: usize) -> i32 {
 }
 
 /// The rules for one word.
+/// The -i of a verb whose present shifts (`<`: zàvršīm, ùključīm)
+/// is the third person present (zàvrši) or the command (zavŕši). At the head
+/// of a clause it is the command (Zavŕši!, Ne izgúbi nadu); past it the
+/// present (Rat zàvrši, On ùključi svjetlo), unless the words before say
+/// otherwise.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum VerbCue {
+    /// No word before says.
+    #[default]
+    None,
+    /// After "da", or after a "ne" that does not open the clause, even where
+    /// the clause has not left its head (da zàvrši, ali ne zàvrši).
+    Present,
+    /// After "samo", "molim vas/te", "slobodno", or a conjunction in a clause
+    /// that opened with a command: a second command (Pritisni tipku i
+    /// uključi zvuk, Samo isključi zvuk, Molim vas proslijedi poruku), the
+    /// name of a button inside a clause (Kliknite Dovrši).
+    Command,
+    /// The clause is this word alone: its -i is the command, as at any head
+    /// (Zadr̀ži), its -imo the present, the commoner reading where nothing
+    /// says "let us" (zàdržimo).
+    Alone,
+}
+
 pub struct StressRules<'a> {
     w: &'a [char],
     opens_clause: bool,
+    /// What the words before say of the -i of a verb whose present shifts,
+    /// past the head of its clause: see `VerbCue`.
+    verb_cue: VerbCue,
     user_verbs: Option<&'a [VerbRoot]>,
     capitalized: bool,
     /// The letter of each syllable's nucleus.
@@ -53,10 +80,17 @@ impl<'a> StressRules<'a> {
         Self {
             w: &word.w,
             opens_clause,
+            verb_cue: VerbCue::None,
             user_verbs,
             capitalized: word.capitalized && !word.all_caps,
             letters: word.nucleus_letters(),
         }
+    }
+
+    /// See `VerbCue`.
+    pub fn with_verb_cue(mut self, verb_cue: VerbCue) -> Self {
+        self.verb_cue = verb_cue;
+        self
     }
 
     /// Verbs keep the accent of the infinitive on their root in the other
@@ -1099,14 +1133,36 @@ impl<'a> StressRules<'a> {
                     "iću", "ićeš", "iće", "ićemo", "ićete",
                 ]) {
                     // "uredimo" is both; the imperative keeps the accent in
-                    // every voice, the present is the commoner reading.
-                    form = Some(if is(&["imo"]) { Present } else { Plain });
+                    // every voice, the present is the commoner reading. At
+                    // the head of a clause it is "let us" (Ponòvimo gradivo,
+                    // Zadr̀žimo se na tome; kad pònovimo, da zàdržimo: the
+                    // review of the round of 2026-12-17, ISSUES.md I-76),
+                    // but not of a verb that lasts, whose present opens a
+                    // clause as readily (Gòvorimo o smrti, Prèvodimo knjige),
+                    // nor of a word alone, of which nothing says so
+                    const LASTING: &[&str] = &["govor", "prevod", "navod", "sadrž"];
+                    let let_us = match self.verb_cue {
+                        VerbCue::Command => true,
+                        VerbCue::None => self.opens_clause && !(start == 0 && is_one_of(&root.root, LASTING)),
+                        VerbCue::Present | VerbCue::Alone => false,
+                    };
+                    form = Some(if is(&["imo"]) && !let_us { Present } else { Plain });
                 } else if is(&["i"]) {
                     // "Potvrdi", "Uredi", "Otvori" at the head of a clause
                     // are commands; elsewhere (u potvrdi, uredi su...) the
-                    // noun has priority.
+                    // noun has priority. A verb whose present
+                    // shifts (`<`) has its third person apart from the
+                    // command: Rat zàvrši, da zàvrši, but Zavŕši! at the
+                    // head (HJP; a Croatian tester, 2026-12-10, ISSUES.md
+                    // I-43)
                     if !root.noun_twin || self.opens_clause {
-                        form = Some(Plain);
+                        let present = !root.noun_twin
+                            && match self.verb_cue {
+                                VerbCue::Present => true,
+                                VerbCue::Command => false,
+                                VerbCue::None | VerbCue::Alone => !self.opens_clause,
+                            };
+                        form = Some(if present { Present } else { Plain });
                     }
                 } else if is(&["im", "iš"]) || (is(&["e"]) && !root.noun_twin) {
                     form = Some(Present);
@@ -1135,7 +1191,13 @@ impl<'a> StressRules<'a> {
                 }
             }
             if form.is_none() && root.nuti {
-                if is(&[
+                if negated && is(&["nuti"]) {
+                    // A negated infinitive is written apart (ne prekinuti),
+                    // so ne- and -nuti are the participle's plural and
+                    // definite form: neprèkinūtī like neprèkinūt (HJP; a
+                    // Croatian tester's report of 2026-11-26)
+                    form = Some(Passive);
+                } else if is(&[
                     "nuti", "nuo", "nula", "nulo", "nuli", "nule", "nuh", "nusmo", "nuste", "nuše", "nuvši", "nimo",
                     "nite", "nuću", "nućeš", "nuće", "nućemo", "nućete",
                 ]) {

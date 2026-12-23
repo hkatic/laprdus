@@ -177,6 +177,11 @@ pub(crate) static VERBS: &[&str] = &[
     "nasl'on=ipn", "osl'on=i<p", "prisl'on=i<p", "označ'a:v=a<", "ob'iljež=i", "ob'elež=i",
     "zab'iljež=i", "ub'iljež=i", "prib'iljež=i", "zab'elež=i", "ub'elež=i",
     "prib'elež=i", "nagl'a:s=i<p", "gl'a:s=i",
+    // HJP, Školski rječnik: bìlježiti, bìlježīm, bìlježen, bìlježēnje, ekavian
+    // bèležiti (ISSUES.md I-90)
+    "b/iljež=i", "b/elež=i",
+    // lepr̀šati, lepr̀šām, lepr̀šao, zalepr̀šati (Školski rječnik; I-90)
+    "lep/rš=a", "zalep/rš=a",
     "ogl'a:s=i<pn", "progl'a:s=i<pn", "prod'u:ž=i<p", "prod'u:lj=i<p",
     "od'u:ž=i<p", "zad'u:ž=i<p", "razd'u:ž=i<p", "ubl'a:ž=i<p", "ol'akš=ap",
     "ot'ež=ap", "pojednost'a:v=i<p", "pob'oljš=ap", "pog'orš=ap", "usp'or=i<p",
@@ -215,7 +220,7 @@ pub(crate) static VERBS: &[&str] = &[
     // odmárati, zamárati follow their accent. (The present of umrijeti,
     // ùmire, is in the lexicon: as a stem it would take umíri, umíriti.)
     // HJP ìspuniti; ìspuni is also the D/L of Croatian ȉspuna.
-    "'udar=a", "/ispun=in", "n'apun=i", "d'opun=i", "p'opun=i",
+    "'udar=a", "/ispun=in", "n'apun=i", "d'opun=in", "p'opun=i",
     "'iskak=t", "'iskač=e", "'uskak=t", "'uskač=e",
     "z'aplak=t", "z'aplač=e", "sp'ad=a", "odm'a:r=a<", "zam'a:r=a<",
     "um'a:r=a<", "raz'a:r=a<",
@@ -286,6 +291,23 @@ pub(crate) static VERBS: &[&str] = &[
     // https://rjecnik.hr/search/?q=nastradati&strict=yes
     // https://rjecnik.hr/search/?q=prostirati&strict=yes
     "nastr/a:d=a<!", "pr/ostir=te",
+    // The Croatian tester's list of 26 November 2026 (ISSUES.md I-3; HJP), here
+    // too since 23 December (I-88): nàpraviti nàpravīm nàpravljen, pòmicati
+    // pòmičēm, spájati, dísati (their falling presents are in the lexicon),
+    // òstavljati òstavljānje
+    "n/aprav=i", "p/omic=t", "p/omič=e", "sp/a:j=a", "d/i:s=t", "d/i:š=e", "/ostavlj=a",
+    // The Croatian tester's lists of 8 to 17 December 2026 (ISSUES.md I-43, I-51,
+    // I-58, I-76), which the maintainer wants here too (23 December): the
+    // Croatian entries, whose comments give the sources, with the dictionaries'
+    // shift in the present (ìznenādīm, ràzmīšljām), as every verb here has it
+    "iznen'a:d=i<p", "razoč'a:r=a<p", "frustr'i:r=a<p", "/obav=i", "p/ogi=u", "p/odsjet=i", "p/odset=i", "n/akup=i",
+    "supr/otstav=i", "n/a:tjer=a", "n/a:ter=a", "r/a:spravlj=a", "zagov'a:r=a<", "ogov'a:r=a<", "prot'i:v=i<",
+    "zav'i:r=i<", "us'u:d=i<", "p/ostav=i", "p/ostavlj=a", "zab/oravlj=a", "prom'a:tr=a<", "gnj/a:v=i", "j/a:vlj=a",
+    "pr/i:m=a", "vl/a:d=a", "t/i:c=t", "pl/a:ć=a", "/ispravlj=a", "/istic=t", "/istič=e", "n/adzir=te", "p/okup=i",
+    "p/ozdravlj=a", "r^ukov=t", "ist'ak=u<p", "pon'a:š=a<", "por'a:d=i<", "nast'u:p=a<", "prist'u:p=a<",
+    "razm'i:šlj=a<", "usv'a:j=a<", "uvl'a:č=i<", "upor'e:d=i<p", "pr/o:vjer=i", "pr/o:ver=i", "osvj/ež=i", "osv/ež=i",
+    "def/inis=t", "def/iniš=e", "p/oprav=i", "p/opravlj=a", "sk/a:k=t", "sk/a:č=e", "presk/a:k=t", "presk/a:č=e",
+    "d/a:v=t", "d/a:j=e", "skr/e:t=t", "skr/e:ć=e", "pr/u:ž=a", "s/a:d=i", "kv/a:r=i", "pos'a:d=i<pn", "pokv'a:r=i<p",
     // The accent queue of 21 December 2026 (ISSUES.md I-78): smátrati, whose
     // falling present smȃtrām is in the lexicon; blagoslòviti, blagòslovīm,
     // blagòslovljen (blagoslovi is also the plural of blȁgoslov)
@@ -302,4 +324,9 @@ pub(crate) static VERBS: &[&str] = &[
     // in Croatian too, as marked (HJP, Školski rječnik)
     "z/apjev=a", "z/apev=a", "s/a:nj=a", "v/oz=in", "is'u:š=i<p", "objašnj'a:v=a<p!",
     "predl'a:g=t<p!", "predl'a:ž=e<p!",
+    // The third accent queue of 23 December 2026 and the verbs beside its words
+    // (ISSUES.md I-86): the Croatian entries; the shifts are the dictionaries'
+    "sv/i:đ=a", "v/i:đ=a", "priup'i:t=a<p!", "pro/uzroč=i", "bl^u:dnič=i", "dop'u:št=a<p!", "mr/a:č=i", "smr/a:č=i",
+    "pomr'a:č=i<p!", "zamr'a:č=i<p!", "os'u:d=i<pn!", "ust'a:l=i<p!", "pr/opad=a", "pr/oric=t", "/uzrokov=t",
+    "pro/uzrokov=t", "uzr'oč=i<p!",
 ];
