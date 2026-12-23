@@ -32,12 +32,6 @@ In order:
 12. [x] A second check of the whole, with two independent reviews (I-80; the commit of this entry)
 13. [ ] The maintainer's check by ear: emphasis, the melody over a change in the middle of a sentence, the pause between words at several rates, the tags under NVDA; and JAWS, which no test of ours runs
 
-## The accent of uobičajen (2026-12-23)
-
-1. [x] *uobìčajen* and *neuobìčajen* in the three languages (I-82; a6a1010f)
-2. [x] The nouns *uobìčajenost* and *neuobìčajenost* (the commit of this entry)
-3. [ ] The maintainer's check by ear
-
 ## The feedback folder (2026-12-17)
 
 The maintainer's folder again, in Croatian. New: the Croatian tester's sixth list, 95 words (I-76, Croatian only), and two words for the dictionary, *emoji* and *One UI* (I-77). The Slovenian files are as they were, and no earlier question has an answer.
