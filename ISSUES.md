@@ -13,15 +13,15 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
-### I-82 Croatian, Serbian, Bosnian: uobičajen on its second syllable
+### I-82 Croatian, Serbian, Bosnian: uobičajen and uobičajenost on their second syllable
 
 - **Where:** every platform (the engine), Croatian, Serbian and Bosnian
 - **Reported:** the maintainer, 2026-12-23, correcting a mark of the accent queue of 21 December
-- **Was:** *uobičájen*, long on the *a*, as that queue had it.
-- **Now:** *uobìčajen* in every form, and *neuobìčajen*, as in Školski rječnik (*uobìčājen*). The comparative *uobičajèniji* was right. The noun *uobičajenost* (Školski *uobìčajenōst*) is still on its first syllable.
-- **Checked:** old against new over 51,518 spellings and the 8,953 texts of the golden corpus: only the forms of the two words move.
+- **Was:** *uobičájen*, long on the *a*, as that queue had it, and *ȕobičajenost* on the first syllable.
+- **Now:** *uobìčajen* in every form, and *neuobìčajen*, and the nouns *uobìčajenost* and *neuobìčajenost*, as in Školski rječnik, HJP and Wiktionary (*uobìčājen*, *uobìčājenōst*). The comparative *uobičajèniji* was right.
+- **Checked:** old against new over some 52,000 spellings and the 8,953 texts of the golden corpus: only the forms of these words move.
 - **Tests:** `the_accent_queue_of_2026_12_21` (`src/common/languages/tests.rs`)
-- **Fixed in:** the commit of this entry
+- **Fixed in:** a6a1010f, the nouns in the commit of this sentence
 - **To confirm:** the maintainer, by ear
 
 ### I-80 Voice tags, SSML and the pause between words: what a second check found
