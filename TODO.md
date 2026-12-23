@@ -6,6 +6,24 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## The third accent queue of 2026-12-23
+
+The maintainer's Croatian queue: 55 lines, and the related words named after the report (I-86), for Serbian and Bosnian too. The other queues are empty.
+
+Decisions (the maintainer's, 2026-12-23):
+- Against the dictionaries, as marked: *kȃt*, *tígar*, *máfija*, *náučnik*, *fantázija*, *mafijáš*. The plural *katovi* stays short.
+- *distanca* has a short *a*, distànca, in every case.
+- Words related to a corrected one are always corrected too, after trusted sources (`AGENTS.md`, "Accent queues").
+- A Croatian accent goes into Serbian and Bosnian too, unless it is written for one language alone (`AGENTS.md`).
+
+1. [x] The words in every form, and the readings by the clause (I-86; the commit of this entry)
+2. [x] The same in Serbian and Bosnian, with the metres and grams of I-81 (the commit of this entry)
+3. [x] The Croatian tester's lists of 8 to 17 December (I-35, I-43, I-48, I-49, I-51 to I-53, I-57, I-58, I-76) in Serbian and Bosnian, by the maintainer's answer (I-87; the commit of this entry)
+4. [x] The words of October and of 26 November (I-3) in Serbian and Bosnian, by the maintainer's answer, some 490 entries (I-88; the commit of this entry)
+5. [ ] The maintainer's check by ear
+6. [x] Serbian: *rekao*, *rekla* no longer have the accent of *reka*; *izrekao* and its like in the three languages (I-89; the commit of this entry)
+7. [x] *lepeza* on the second syllable, long; *leptir*, *beležiti*, *mlekar* and the words formed from them (I-90; the commit of this entry)
+
 ## The settings on the iPhone, Liquid Glass and dark mode (2026-12-23)
 
 The maintainer's request, for 2.0: find out why the Settings tab on the iPhone lags or needs so much scrolling with VoiceOver, compare it with Apple's guidelines and other apps, make the app's screens as quick as possible; Liquid Glass; and the app dark where the system is dark, on every platform.

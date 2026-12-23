@@ -48,6 +48,8 @@ B^a:n||a|u|om
 +B/arad|a|e|i|u|om
 =B/arbar|a|e|i|u
 B/arbarom
+=B/a:r|u|om
+B/a:r|e|i
 +B/a:rić||a|u|em
 +B^a:rtol||a|u|om
 +Bartol/omej||a|u|em
@@ -142,6 +144,7 @@ D/o:mić||a|u|em
 +Dorot/e:|a|e|i|u|om
 +Dorot/e:j|a|e|i|u|om
 +Dr^a:gic|a|e|i|u|om
++Dr^agojević||a|u|em
 +Dr^agomir||a|u|om
 Dr/a:šk|o|a|u|om
 +Dr^i:nčić||a|u|em
@@ -152,12 +155,14 @@ D/u:dić||a|u|em
 Dv^o:rnik||a|u|om
 +Dž/a:fer||a|u|om
 +Dž/a:monj|a|e|i|u|om
++Džen/an|a|e|i|u|om
 +Ef/endić||a|u|em
 +Elizab/et|a|e|i|u|om
 +/Emilij|a|e|i|u|om
 +Euf/e:mij|a|e|i|u|om
 +F^abijan||a|u|om
 +F/aisal
++F/a:ruk||a|u|om
 +F/e:rdo
 +Fil/a:kov|ac|ca|cu|cem
 +Fl/orijan||a|u|om
@@ -218,6 +223,7 @@ Hr/a:ste
 =/I:vi
 /I:v|a|e|u|om
 +^I:vk|a|e|i|u|om
++/I:vkić||a|u|em
 /I:vo
 +/I:všić||a|u|em
 +/Izetbegović||a|u|em
@@ -275,6 +281,8 @@ K^a:rlovc|a|u|em
 +K^a:rlović||a|u|em
 +K^a:rlovčan||a|u|om
 +K/asijan||a|u|om
+=K/a:t|e|i|u|om
+K/a:ta
 +K/a:tić||a|u|em
 +K/azimir||a|u|om
 +K/e:glević||a|u|em
@@ -367,7 +375,10 @@ M/a:r|a|om
 +Marin/el|a|e|i|u|om
 +Mar/i:nk|o|a|u|om
 =M^a:rio
+=M^a:rk|a|u|om
+M^a:rko
 M/a:rkov|ac|ca|cu|cem
++M/a:rković||a|u|em
 +M/a:ro
 +M^astodon||a|u|om
 +M/atasović||a|u|em
@@ -399,6 +410,7 @@ M^i:lk|a|e|i|u|om
 =M/i:r|a|i|u|om
 M/i:re
 +Mir/el|a|e|i|u|om
++M^i:rk|o|a|u|om
 +M/i:rković||a|u|em
 =M^i:rn|a|e|i|u|om
 M/i:ro
@@ -500,6 +512,9 @@ S/a:lih||a|u|om
 +S/eliškar
 +S/e:njanin||a|u|om
 +S^e:rgij|e|a|u|em
++S/e:ve
++S^everin
++Sever/i:n|a|e|i|u|om
 +S/i:b|e|i|u|om
 +Sid/o:nij|a|e|i|u|om
 +S/i:m|a|e|i|u|om
@@ -562,6 +577,8 @@ T^elegram||a|u|om
 T^i:n
 +Tk^a:lčić||a|u|em
 +Todos/i:jević||a|u|em
+=T^o:m|e|i|u|om
+T^o:ma
 +T/o:mo
 +T/o:nk|o|a|u|om
 +Torb/arin|a|e|i|u|om
@@ -589,6 +606,7 @@ Ver/onik|a|e|i|u|om
 +V/i:drić||a|u|em
 +V^i:nk|a|e|i|u|om
 +V^i:nk|o|a|u|om
++V/i:nković||a|u|em
 +V^i:rius||a|u|om
 +Vis/očak
 +V/i:tić||a|u|em
@@ -617,6 +635,7 @@ V^u:kom
 Z/a:dro
 +Zd/e:nk|o|a|u|om
 +Zdr/a:vk|o|a|u|om
++Zdr/a:vković||a|u|em
 +Z/e:lić||a|u|em
 =Zl^a:t|a|u|om
 Zl^a:t|e|i
@@ -684,6 +703,7 @@ Anđ/eli:ć||a|u|em
 +B^ožida:r
 +B^udimi:r||a|u|om
 +C/eci:lij|a|e|i|u|om
+D/i:vić||a|u|em
 +Dr^agomi:r||a|u|om
 Dv^o:rni:k||a|u|om
 +Ef/endi:ć||a|u|em
@@ -700,6 +720,7 @@ Dv^o:rni:k||a|u|om
 +Kaf/edži:ć||a|u|em
 +Kal/ajdži:ć||a|u|em
 Kar/apa:ndž|a|e|i|u|om
+K/i:tić||a|u|em
 +Klad/uša:k
 Kl/obuča:r
 +K/ocija:n||a|u|om
@@ -713,9 +734,7 @@ K/opita:r
 +L/ucija:n||a|u|om
 +L/uci:lij|e|a|u|em
 +L^ukija:n||a|u|om
-=M^a:rk|o|a|u|om
 +M^ija:tović||a|u|em
-+M/i:rk|o|a|u|om
 +M/utimi:r||a|u|om
 +P/etro:nij|e|a|u|em
 +Pils/udski:
@@ -725,7 +744,7 @@ Podg/orsk|e|i|u|om
 +R^adomi:r||a|u|om
 +R/oza:lij|a|e|i|u|om
 +R^u:ždja:k
-+S^everi:n||a|u|om
++S^everi:n
 +Sl^avomi:r||a|u|om
 +S^olomu:n||a|u|om
 +Srb/ija:nk|a|e|i|u|om
