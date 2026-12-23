@@ -3059,7 +3059,8 @@ fn croatian_readings_by_context_of_2026_12_17() {
 /// The accent queue of 2026-12-21 (ISSUES.md I-78), marked for Croatian and
 /// to hold in Serbian and Bosnian too: the forms of each word, small and in
 /// capitals. Of smatrati the falling present beside the rising rest; of
-/// restoran the bare form beside its cases.
+/// restoran the bare form beside its cases; uobìčajen as the maintainer
+/// corrected it on 2026-12-23.
 #[test]
 fn the_accent_queue_of_2026_12_21() {
     #[rustfmt::skip]
@@ -3074,8 +3075,8 @@ fn the_accent_queue_of_2026_12_21() {
         "bankárstvo", "bankárstva", "bankárstvu", "bankárstvom",
         "náslovna", "náslovne", "náslovni", "náslovnoj", "náslovnu", "náslovnom", "náslovnih", "náslovno",
         "rȅdovan", "rȅdovna", "rȅdovno", "rȅdovni", "rȅdovne", "rȅdovnog", "rȅdovnim",
-        "uobičájen", "uobičájena", "uobičájeno", "uobičájenom", "uobičájenog", "uobičájenih", "neuobičájen",
-        "neuobičájeno",
+        "uobìčajen", "uobìčajena", "uobìčajeno", "uobìčajenom", "uobìčajenog", "uobìčajenih", "neuobìčajen",
+        "neuobìčajeno", "uobičajèniji",
         "blagòslovljen", "blagòslovljena", "blagòslovljeni", "blagòslovim", "blagòsloviš", "blagoslòviti",
         "blagoslòvio", "blagoslòvila",
         "návod", "návoda", "návodu", "návodom", "návodima",
