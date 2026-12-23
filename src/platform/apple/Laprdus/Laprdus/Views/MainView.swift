@@ -91,7 +91,7 @@ struct MainView: View {
             .font(.title3.weight(.semibold))
             .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .buttonStyle(.borderedProminent)
+        .prominentButtonStyle()
         .tint(model.isPlaying ? .red : .accentColor)
         .disabled(!model.isPlaying && (!model.isInitialized || inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
         .accessibilityHint(model.isPlaying ? Text("Stops current speech") : Text("Speaks the entered text"))
@@ -104,6 +104,20 @@ struct MainView: View {
         #else
         Color(uiColor: .secondarySystemBackground)
         #endif
+    }
+}
+
+private extension View {
+    /// The screen's one main action: Liquid Glass where the system has it.
+    /// The system's own bars and controls get it by themselves; it is not for
+    /// content such as the text field or a form's rows.
+    @ViewBuilder
+    func prominentButtonStyle() -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            buttonStyle(.glassProminent)
+        } else {
+            buttonStyle(.borderedProminent)
+        }
     }
 }
 

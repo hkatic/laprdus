@@ -85,6 +85,10 @@ What Samsung TalkBack 16 says (`TalkBackSpeechTest`): "Uključeno, Slova kao gla
 
 TalkBack says a typed character as a single grapheme (the service spells it, `isSingleGrapheme()`), a capital letter and a deleted character as text ("veliko slovo N", "Tekst w je izbrisan"; Samsung's TalkBack also "Izbrisano: w", "Besedilo »w« je izbrisano"): the engine recognizes those two messages itself and spells their character (`.claude/rules/spelling.md`), so nothing in Kotlin needs to know them. `SpeechRequestLog` shows exactly what TalkBack sent.
 
+### Dark mode (2026-12-23)
+
+The screens are Compose's and follow the system by themselves (`ui/theme/Theme.kt`). The window behind them is the activity theme's, which is what shows before the first screen is drawn: `res/values/themes.xml` is the light one, `res/values-night/themes.xml` the dark one, and **a change to `Theme.Laprdus` goes into both**. Until 2026-12-23 there was only the light one, so opening the app in dark mode began with a nearly white window (about 20 recorded frames on an emulator, none now). There is no dark mode setting in the app. To look at it: `adb shell cmd uimode night yes`, then record a cold start with `screenrecord`.
+
 ### Android storage layout (Direct Boot)
 
 `LaprdusTTSService` is `android:directBootAware="true"` so TalkBack can use Laprdus on the lock screen after a reboot, before the first unlock. Everything the service needs at that point lives in **device-protected (DE) storage** under `/data/user_de/0/<pkg>/files`:

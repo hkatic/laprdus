@@ -43,6 +43,7 @@
 - Glasovne oznake: obrnuti apostrof i kratak kôd u tekstu mijenjaju brzinu, visinu ili glas ili dodaju pauzu. Isključene su dok ne uključite „Glasovne oznake s obrnutim apostrofom” (Čitanje); popis je u korisničkom priručniku.
 - SSML koji pošalju aplikacije sada se izvršava, bez ikakve postavke: brzina, visina, glasnoća, pauze, glas, jezik, slovkanje, datumi i naglašavanje. Prekidači za prisilno korištenje Laprdusovih vrijednosti zanemaruju i brzinu, visinu, glasnoću i jezik iz SSML-a.
 - Ispravljeno: aplikacija koja je zatražila tekst bez ijednog glasa nije doznala da je govor završio.
+- Kad je na telefonu uključena tamna tema, aplikacija je tamna od prvog trenutka: prije njezinih zaslona više ne bljesne svijetli prozor.
 
 ## Verzija 1.0.0 (build 11) — 2. rujna 2026.
 

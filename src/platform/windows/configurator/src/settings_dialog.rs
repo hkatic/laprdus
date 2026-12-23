@@ -3,11 +3,11 @@
 //! The dialog edits `settings.json`: OK and Apply write it, and so does Test,
 //! because the SAPI5 driver speaks with the saved settings.
 
-use crate::dark_mode;
+use crate::dark_mode::Theme;
 use crate::dictionary_dialog;
 use crate::ids::*;
 use crate::text::{self, set_texts};
-use crate::win32::{self, BN_CLICKED, ColorOf, Dialog, Event, IDCANCEL, IDOK, Reply, VoiceToken, Window};
+use crate::win32::{self, BN_CLICKED, Dialog, Event, IDCANCEL, IDOK, Reply, VoiceToken, Window};
 use laprdus::config::{UserConfig, UserSettings};
 use laprdus::params::{
     ACCELERATION_MAX, ACCELERATION_MIN, FORMANT_EFFECTIVE_SPEED_MAX, FORMANT_NOMINAL_WPM, FORMANT_SPEED_MAX,
@@ -196,13 +196,13 @@ fn test_token(tokens: &[VoiceToken], language: &str) -> Option<usize> {
 pub fn run(speech_language: &'static str) -> bool {
     let mut config = UserConfig::new();
     config.load_settings();
-    let dialog = Settings { config: RefCell::new(config), dark: Cell::new(dark_mode::enabled()), speech_language };
+    let dialog = Settings { config: RefCell::new(config), theme: Theme::of_windows(), speech_language };
     win32::run_dialog(IDD_CONFIG_DIALOG, None, &dialog) == IDOK as isize
 }
 
 struct Settings {
     config: RefCell<UserConfig>,
-    dark: Cell<bool>,
+    theme: Theme,
     /// The language of the SAPI5 token the Test button speaks through.
     speech_language: &'static str,
 }
@@ -230,9 +230,7 @@ impl Settings {
             self.show_value(dialog, slider);
         }
 
-        if self.dark.get() {
-            dark_mode::apply(dialog, true);
-        }
+        self.theme.show(dialog);
         dialog.center_on_parent();
     }
 
@@ -335,16 +333,9 @@ impl Dialog for Settings {
                     }
                 }
             }
-            Event::Color { of, dc } => {
-                let kinds = [ColorOf::Static, ColorOf::Button, ColorOf::Dialog];
-                return dark_mode::color(self.dark.get(), &kinds, of, dc);
-            }
-            // Windows was switched between its dark and light theme
-            Event::SettingChange(setting) if setting == "ImmersiveColorSet" => {
-                let dark = dark_mode::enabled();
-                if self.dark.replace(dark) != dark {
-                    dark_mode::apply(dialog, dark);
-                }
+            Event::Color { of, dc } => return self.theme.color(of, dc),
+            Event::SettingChange => {
+                self.theme.follow(dialog);
             }
             _ => return Reply::Unhandled,
         }
@@ -388,13 +379,13 @@ const QUALITY: [Quality; 7] = [
 /// Opens the voice quality dialog on the values in the order of `QUALITY`;
 /// the edited values when the user pressed OK.
 fn edit_voice_quality(parent: Window, values: [i32; 7]) -> Option<[i32; 7]> {
-    let dialog = VoiceQuality { values: Cell::new(values), dark: dark_mode::enabled() };
+    let dialog = VoiceQuality { values: Cell::new(values), theme: Theme::of_windows() };
     (win32::run_dialog(IDD_VOICE_QUALITY_DIALOG, Some(parent), &dialog) == IDOK as isize).then(|| dialog.values.get())
 }
 
 struct VoiceQuality {
     values: Cell<[i32; 7]>,
-    dark: bool,
+    theme: Theme,
 }
 
 impl VoiceQuality {
@@ -432,9 +423,7 @@ impl Dialog for VoiceQuality {
                     slider.set_slider(value.clamp(VOICE_QUALITY_MIN, VOICE_QUALITY_MAX));
                 }
                 Self::show_values(dialog);
-                if self.dark {
-                    dark_mode::apply(dialog, true);
-                }
+                self.theme.show(dialog);
                 dialog.center_on_parent();
             }
             Event::Command { id: IDOK, .. } => {
@@ -450,9 +439,9 @@ impl Dialog for VoiceQuality {
                 Self::show_values(dialog);
             }
             Event::Scroll { .. } => Self::show_values(dialog),
-            Event::Color { of, dc } => {
-                let kinds = [ColorOf::Static, ColorOf::Button, ColorOf::Dialog];
-                return dark_mode::color(self.dark, &kinds, of, dc);
+            Event::Color { of, dc } => return self.theme.color(of, dc),
+            Event::SettingChange => {
+                self.theme.follow(dialog);
             }
             _ => return Reply::Unhandled,
         }
