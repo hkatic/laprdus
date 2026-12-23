@@ -180,6 +180,11 @@ pub(crate) static VERBS: &[&str] = &[
     "nasl'on=ipn", "osl'on=i<p", "prisl'on=i<p", "označ'a:v=a<", "ob'iljež=i", "ob'elež=i",
     "zab'iljež=i", "ub'iljež=i", "prib'iljež=i", "zab'elež=i", "ub'elež=i",
     "prib'elež=i", "nagl'a:s=i<p", "gl'a:s=i",
+    // HJP, Školski rječnik: bìlježiti, bìlježīm, bìlježen, bìlježēnje, ekavian
+    // bèležiti (ISSUES.md I-90)
+    "b/iljež=i", "b/elež=i",
+    // lepr̀šati, lepr̀šām, lepr̀šao, zalepr̀šati (Školski rječnik; I-90)
+    "lep/rš=a", "zalep/rš=a",
     "ogl'a:s=i<pn", "progl'a:s=i<pn", "prod'u:ž=i<p", "prod'u:lj=i<p",
     "od'u:ž=i<p", "zad'u:ž=i<p", "razd'u:ž=i<p", "ubl'a:ž=i<p", "ol'akš=ap",
     "ot'ež=ap", "pojednost'a:v=i<p", "pob'oljš=ap", "pog'orš=ap", "usp'or=i<p",
@@ -369,4 +374,14 @@ pub(crate) static VERBS: &[&str] = &[
     // in Croatian too, as marked (HJP, Školski rječnik)
     "z/apjev=a", "z/apev=a", "s/a:nj=a", "v/oz=in", "is'u:š=i<p", "objašnj'a:v=a<p!",
     "predl'a:g=t<p!", "predl'a:ž=e<p!",
+    // The third accent queue of 23 December 2026 (ISSUES.md I-86): svíđati and
+    // víđati, whose falling presents svȋđām, vȋđām are in the lexicon;
+    // priupítati priùpītām, as marked (HJP, Školski rječnik); proùzročiti
+    // (Školski; HJP proúzročiti); blȗdničiti
+    "sv/i:đ=a", "v/i:đ=a", "priup'i:t=a<p!", "pro/uzroč=i", "bl^u:dnič=i",
+    // and the verbs beside its words (HJP, Školski): dopúštati dòpūštām,
+    // mráčiti mrȃčīm, zamráčiti zàmrāčīm, osúditi òsūdīm, ustáliti ùstālīm,
+    // pròpadati, pròricati (HJP prorícati), ùzrokovati (HJP úzrokovati)
+    "dop'u:št=a<p!", "mr/a:č=i", "smr/a:č=i", "pomr'a:č=i<p!", "zamr'a:č=i<p!", "os'u:d=i<pn!", "ust'a:l=i<p!",
+    "pr/opad=a", "pr/oric=t", "/uzrokov=t", "pro/uzrokov=t", "uzr'oč=i<p!",
 ];

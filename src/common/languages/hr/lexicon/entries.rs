@@ -1211,8 +1211,9 @@ pub(super) static ENTRIES: &[&str] = &[
     // dȍdīra, not the loanword rule's dodíra; do not capture dodírati.
     "d^odir||a|u|e|om|i|ima",
     "n/a:redb|a|e|i|u|o|om|ama", "n/a:redaba",
-    // zvȗk, L zvúku, but short falling zvȕkovi; G plural zvúkā.
-    "zv^u:k||a|u|om", "zv^u:če", "zv^u:c|i|ima",
+    // zvȗk, L zvúku, but short falling zvȕkovi; G plural zvúkā. zvuče is the
+    // verb, zvúčē, not the rare vocative zvȗče, and vuče below vúčē, not vȗče.
+    "zv^u:k||a|u|om", "zv/u:če", "zv^u:c|i|ima",
     "zv^ukov|i|a|e|ima",
     "gl/avn|i|a|o|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
 
@@ -1283,7 +1284,7 @@ pub(super) static ENTRIES: &[&str] = &[
     "krok/odil||a|u|e|om|i|ima",
     "z^e:c||a|u|om", "z^e:če", "z^ečev|i|a|e|ima",
     "z^ecov|i|a|e|ima",
-    "v^u:k||a|u|om", "v^u:če", "v^u:ci", "v^ukov|i|a|e|ima",
+    "v^u:k||a|u|om", "v/u:če", "v^u:ci", "v^ukov|i|a|e|ima",
     "žir/af|a|e|i|u|o|om|ama", "pant/e:r|a|e|i|u|o|om|ama",
     // Listener's tiflo- compounds keep two component accents (Frontend),
     // including loans whose dictionary accent would be on -flo-.
@@ -1557,9 +1558,9 @@ pub(super) static ENTRIES: &[&str] = &[
     // every such twin; both are long, the tone differs
     "pr/a:v|o|a|u|om|ima",
     "z^a:stav|a|e|i|u|o|om|ama",
-    // HJP smétati, prez. smȇtām
+    // HJP smétati, prez. smȇtām, smétajū
     "sm/e:t|ati|ao|ala|alo|ali|ale|anje|ajući",
-    "sm^e:t|am|aš|a|amo|ate|aju",
+    "sm^e:t|am|aš|a|amo|ate", "sm/e:taju",
     // HJP jȃk, odr. jȃkī; jako, the adverb, is left as it was
     "j^a:k||a|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     // HJP nápad. napada is also the present of napádati (HJP nàpadām):
@@ -1588,10 +1589,10 @@ pub(super) static ENTRIES: &[&str] = &[
     "d^a:van", "d^a:vn|i|a|o|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "n/a:rod||a|u|om|e|i|ima",
     "l/o:pov||a|u|om|e|i|ima|če",
-    // HJP krȋž, G kríža, N mn kríževi; krížati, prez. krȋžām
+    // HJP krȋž, G kríža, N mn kríževi; krížati, prez. krȋžām, krížajū
     "kr^i:ž", "kr/i:ž|a|u|em|evi|eva|eve|evima",
     "kr/i:ža|ti|o|la|lo|li|le|nje|nja|nju|njem|jući",
-    "kr^i:ž|am|aš|amo|ate|aju",
+    "kr^i:ž|am|aš|amo|ate", "kr/i:žaju",
     // HJP rúka, D L rúci
     "r/u:ci",
     // HJP čȋn, N mn čȉnovi
@@ -1703,12 +1704,12 @@ pub(super) static ENTRIES: &[&str] = &[
     "pr/očitaj||te|mo",
     // HJP nijèdan; the tester: nìjedan (ISSUES.md I-44)
     "n/ijed|an|na|no|nog|noga|nom|nome|nomu|noj|nu|ni|ne|nih|nim|nima|anput",
-    // HJP pokušávati, prez. pokùšāvām: the -av- present's rule gave
+    // HJP pokušávati, prez. pokùšāvām, pokušávajū: the -av- present's rule gave
     // pokušávām
-    "pok/ušav|am|aš|a|amo|ate|aju",
-    // HJP zamíšljati, prez. zàmīšljām
+    "pok/ušav|am|aš|a|amo|ate", "pokuš/a:vaju",
+    // HJP zamíšljati, prez. zàmīšljām, zamíšljajū
     "zam/i:šlja|ti|o|la|lo|li|le|nje|nja|nju|njem",
-    "z/amišlj|am|aš|a|amo|ate|aju",
+    "z/amišlj|am|aš|a|amo|ate", "zam/i:šljaju",
     // HJP nàvirati, prez. nàvirēm
     "n/avir|ati|ao|ala|alo|ali|ale|em|eš|e|emo|ete|u|anje",
     // HJP kȁmenovati, prez. kȁmenujēm; the tester's kamenjuju beside it
@@ -2272,4 +2273,110 @@ pub(super) static ENTRIES: &[&str] = &[
     "mat/ejin||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "mat/ein||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "p/etko", "p/etkov||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "l/ukač", "s/a:r|a|e|i|u|o|om", "j^a:n",
     "j/a:n|a|e|i|o",
+
+    // The third accent queue of 23 December 2026 (ISSUES.md I-86; docs/formant.md,
+    // "Stress"): the syllable the maintainer marks, in every form of each word, the
+    // tone and the length of Hrvatski jezični portal (HJP), Školski rječnik and
+    // Wiktionary (looked up that day), without the unstressed length, which
+    // the Serbian and the Bosnian copy have.
+    // Nouns in -a: budàla (vocative bȕdalo; budala after a number, budálā, by the
+    // clause), distànca (a short a, the maintainer's answer; HJP has dìstanca),
+    // intíma, lùdara, tvórnica above, žèna, náučnica (long as marked; HJP and
+    // Školski have nàučnica), vukojèbina, fantázija (HJP, Školski: fàntāzija),
+    // osuđènica, máfija (long as marked and in Wiktionary; HJP and Školski have
+    // màfija), mafijàšica, pirotèhnika. ženi is also the verb's and stays
+    "bud/al|a|e|i|u|om|ama", "b^udalo", "dist/anc|a|e|i|u|o|om|ama", "int/i:m|a|e|i|u|o|om|ama",
+    "l/udar|a|e|i|u|o|om|ama", "ž/en|a|e|u|om|ama", "ž^eno", "n/a:učnic|a|e|i|u|o|om|ama",
+    "vukoj/ebin|a|e|i|u|o|om|ama", "fant/a:zij|a|e|i|u|o|om|ama", "osuđ/enic|a|e|i|u|o|om|ama",
+    "m/a:fij|a|e|i|u|o|om|ama", "mafij/ašic|a|e|i|u|o|om|ama", "pirot/ehnik|a|e|u|o|om|ama", "pirot/ehnici",
+    // Masculine nouns: blȗdnīk, nȍvinār, mȇdij, laboratȏrij (HJP's second form),
+    // brȃk with brȁkovi, náučnik, Jugoslòven Jugoslovéna and the Croatian
+    // Jugoslàven Jugoslavéna (HJP), zátvor (zatvori and zatvore by the clause),
+    // osuđènik osuđeníka, mafijáš (stressed on its last syllable as marked; HJP
+    // has mafìjāš, mafijáša), tígar (long as marked; HJP tìgar, Školski tȉgar),
+    // sȋn with sȉnovi, lȋst with lȉstovi (lista, listu, listom by the clause),
+    // ùpit (upita the verb by the clause), kȃt (long as marked; HJP and Školski
+    // have kȁt) with kȁtovi, svjèdok svjedòka. braku and katu in the locative:
+    // clause.rs
+    "bl^u:dni|k|ka|ku|kom|ke|če|ci|cima", "n^ovinar||a|u|e|om|i|ima", "m^e:dij||a|u|e|em|i|ima",
+    "laborat^o:rij||a|u|e|em|i|ima", "br^a:k||a|u|e|om", "n/a:učni|k|ka|ku|kom|ke|če|ci|cima", "jugosl/oven",
+    "jugoslov/e:n|a|u|e|om|i|ima", "jugosl/aven", "jugoslav/e:n|a|u|e|om|i|ima", "z/a:tvor||a|u|om|ima", "osuđ/enik",
+    "osuđen/i:|ka|ku|kom|ke|ci|cima", "^osuđeniče", "mafij/a:š||a|u|e|em|om|i|ima", "t/i:gar",
+    "t/i:gr|a|u|e|om|i|ima|ov|ova|ovi|ove|ovu|ovo|ovom|ovog|ovih|ovim|ovima", "s^i:n||a|u|e|om", "l^i:st",
+    "/upit||a|u|e|om|i|ima", "k^a:t||a|u|om", "svj/edok", "svjed/o|ka|ku|kom|ke|ci|cima", "sv/edok",
+    "sved/o|ka|ku|kom|ke|ci|cima",
+    // Their possessives
+    "n^ovinarov||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "svjed/okov||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "n/a:učnikov||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "bl^u:dnikov||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    // Bȅograđanin and Bȅograđānka (HJP)
+    "b^eograđan|in|ina|inu|inom|ine|i|a|e|ima", "b^eograđank|a|e|i|u|o|om|ama",
+    // Neuter nouns: blȗdničenje, proročànstvo (Školski; HJP proročánstvo) with
+    // proròčanstava, krílo (krila and krilo of kriti by the clause), and
+    // sredstáva (Školski), also as it is misspelled in the queue
+    "bl^u:dničenj|e|a|u|em|ima", "proroč/anstv|o|a|u|om|ima", "pror/očanstava", "kr/i:l|o|a|u|om|ima", "sredst/a:va",
+    "sretst/a:va",
+    // Adjectives: pròpao pròpala, stálan stȃlni and the adverb stȃlno, brȃčni,
+    // mráčan mráčna mráčno mrȃčni (Školski), dòpušten. The dialectal nȃjte is in
+    // no dictionary
+    "pr/opao", "pr/opal|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "st/a:lan", "st/a:lna",
+    "st^a:ln|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "br^a:čn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "mr/a:čan",
+    "mr/a:čn|a|o", "mr^a:čn|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "d/opušten||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "n^a:jte",
+    // The falling presents beside svíđati, víđati (HJP, Školski; verbs.rs)
+    "sv^i:đ|am|aš|a|amo|ate|aj|ajmo|ajte", "v^i:đ|am|aš|a|amo|ate|aj|ajmo|ajte", "sv/i:đanj|e|a|u|em",
+    "v/i:đanj|e|a|u|em",
+    // The related words the maintainer named after it: ȉntīman, mȇdījskī,
+    // blȗdnica (Školski; HJP blúdnica), jugoslòvēnskī and the Croatian
+    // jugoslàvēnskī, pirotèhničār with the accent in every case (HJP G -a), as
+    // tèhničār, zátvorskī, zatvorènīk zatvoreníka, and dòpustīm beside dopùstiti
+    // (dopusti, dopustimo and dopustite, commands too, by the clause)
+    "^intiman", "^intimn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "m^e:dijsk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "bl^u:dnic|a|e|i|u|o|om|ama", "jugosl/ovensk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "jugosl/avensk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "pirot/ehničar||a|u|e|om|i|ima",
+    "z/a:tvorsk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "zatvor/enik", "zatvoren/i:|ka|ku|kom|ke|ci|cima", "z^atvoreniče",
+    "d/opust|im|iš|imo|e",
+    // The words formed from those of the queue, after HJP and Školski rječnik
+    // (the maintainer's rule: related words follow trusted sources). Where the
+    // mark departs from them the word follows its base: laboratórijski,
+    // náučnički. Where the two disagree, Školski: svjedočànstvo (as
+    // proročànstvo), pròricānje, ùzrokujēm. jugoslovénstvo is as
+    // jugoslavénstvo, blȗdnički as blȗdnīk. zatvorenici by the clause
+    "bl^u:d||a|u|om", "bl^u:dan", "bl/u:dna", "bl^u:dn|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "bl^u:dničin||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "bl^u:dničk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "brakol/o:mstv|o|a|u|om|ima", "brakor/a:zvodn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "bud/alast||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "budal/a:štin|a|e|i|u|o|om|ama", "int/i:mnost||i|ima",
+    "int/i:mnošću", "jedn/okatnic|a|e|i|u|o|om|ama", "viš/ekatnic|a|e|i|u|o|om|ama",
+    "jedn/okatn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "jugosl/ovenk|a|e|i|u|o|om|ama",
+    "jugosl/avenk|a|e|i|u|o|om|ama", "jugoslov/e:nstv|o|a|u|om|ima", "jugoslav/e:nstv|o|a|u|om|ima",
+    "kr/i:lc|e|a|u|em|ima", "kr^i:ln|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "lab/orantic|a|e|i|u|o|om|ama",
+    "laborat^o:rijsk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "l^i:šć|e|a|u|em", "l/i:stak", "l/i:stk|a|u|om",
+    "l/i:stc|i|ima", "maf/ijašk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "mafij/a:štv|o|a|u|om|ima",
+    "mr^a:čnja|k|ka|ku|kom|ke|če|ci|cima", "mr^a:čnjačk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "mr^a:čnjaštv|o|a|u|om|ima", "mr/a:čnost||i|ima", "mr/a:čnošću",
+    "n/a:učničk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "nedop/ustiv||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "novin/a:rstv|o|a|u|om|ima", "pirot/ehničark|a|e|i|u|o|om|ama", "pr/opadanj|e|a|u|em", "pr/oricanj|e|a|u|em|ima",
+    "dop/u:štanj|e|a|u|em", "proroč/ansk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "s^i:novsk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "st/a:lež||a|u|e|i|om|em|ima", "st/a:lnost||i|ima",
+    "st/a:lnošću", "svjedoč/anstv|o|a|u|om|ima", "svjed/očanstava", "svj/edočenj|e|a|u|em|ima",
+    "tv/o:rničar||a|u|e|om|i|ima", "tv/o:rničark|a|e|i|u|o|om|ama", "/upitan",
+    "/upitn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "vj^e:sni|k|ka|ku|kom|ke|če|ci|cima",
+    "b^eograđansk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "mr^a:č|im|iš|i|imo|e", "smr^a:č|im|iš|i|imo|e",
+    "/uzrokuj||em|eš|e|emo|ete|u|ući|mo|te", "pro/uzrokuj||em|eš|e|emo|ete|u|ući|mo|te",
+    "/uzrokovan||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "pro/uzrokovan||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "zatvor/enic|a|e|u|o|om|ama", "mult/imedij|a|e|i|u|o|om|ama", "fant/a:zijsk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "zatvoren/ištv|o|a|u|om|ima",
+
+    // The participles of ìzreći, òdreći, pòreći, zàreći, pròreći, ùreći and
+    // dòreći (HJP): ìzrekao, òdrekao like ìzrekla, òdrekla; the rule for -ao
+    // had put them on the second syllable (ISSUES.md I-89)
+    "/izrekao", "/odrekao", "p/orekao", "z/arekao", "pr/orekao", "/urekao", "d/orekao",
+
+    // lepéza (the maintainer, 23 December 2026, ISSUES.md I-90; HJP, Školski
+    // rječnik), and from the same two: lèptīr, leptìrica, lèpezast, ljepòta,
+    // mljekárstvo, mljèkārnica, bjelútak, with the ekavian spellings
+    // lepr̀šav, not a form of a verb in -avati (HJP, Školski rječnik)
+    "lep/ršav||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "lep/e:z|a|e|i|u|o|om|ama", "b/ilježenj|e|a|u|em|ima", "b/eleženj|e|a|u|em|ima", "l/epezast*", "l/eptir", "lept/iric|a|e|i|u|o|om|ama",
+    "ljep/ot|a|e|i|u|o|om|ama", "lep/ot|a|e|i|u|o|om|ama", "mljek/a:rstv|o|a|u|om", "mlek/a:rstv|o|a|u|om",
+    "mlj/ekarnic|a|e|i|u|o|om|ama", "ml/ekarnic|a|e|i|u|o|om|ama",
+    "bjel/u:t|ak|ka|ku|kom|ke", "bjel/u:|ci|cima", "bel/u:t|ak|ka|ku|kom|ke", "bel/u:|ci|cima",
 ];
