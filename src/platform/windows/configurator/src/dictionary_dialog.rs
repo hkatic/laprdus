@@ -320,9 +320,10 @@ impl Dialog for Dictionaries {
             },
             Event::Color { of, dc } => return self.theme.color(of, dc),
             Event::SettingChange => {
-                if self.theme.follow(dialog) {
-                    self.color_list(dialog);
-                }
+                self.theme.follow(dialog);
+                // Also when dark stays what it was: the system's own colours
+                // are others with and without high contrast.
+                self.color_list(dialog);
             }
             _ => return Reply::Unhandled,
         }
