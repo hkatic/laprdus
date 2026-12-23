@@ -6,6 +6,22 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## A sixth code review of `beta` (2026-12-23)
+
+Two findings of a review of `beta`, each reproduced before anything was changed: I-94 and I-95. Nothing that works today changes: a text without SSML does not reach the code of I-94, and every command line of the repository's packages, scripts and workflows is taken as before.
+
+In order:
+
+1. [x] An SSML date in a format that is no order of a date is read as it is written (I-94; the commit of this entry)
+2. [x] `cargo xtask` refuses what is not an option of the step, takes `--name=value`, and the Windows steps hand `--locked` to Cargo (I-95; the commit of this entry)
+
+To check by hand (the maintainer):
+- On Windows, `cargo xtask windows --locked` and `cargo xtask windows-legacy --locked` build as before.
+- A Linux package builds and installs as before.
+
+A question for the maintainer:
+- The Speech Dispatcher module catches no panic of the engine, as the C API, the Android library and the SAPI5 driver do: a panic ends the module's process. Should it catch one and go on with the next message?
+
 ## A fifth code review of `beta` (2026-12-23)
 
 Three findings of a review of `beta`, each reproduced before anything was changed: I-91 to I-93. As in the four rounds below, nothing that works today changes: every rendering of the golden corpus is the same before and after, and with the emoji on only the texts the fix is for moved.
