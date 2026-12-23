@@ -362,4 +362,11 @@ pub(crate) static VERBS: &[&str] = &[
     // (Školski rječnik); uskrátiti with its present on the long a (uskrátīm,
     // uskrátē), as the maintainer marks uskrate, where Školski has ùskrātīm
     "/uništ=i", "p/osjet=i", "p/oset=i", "n/azdrav=i", "ned'ostaj=te", "uskr/a:t=i",
+    // The second accent queue of 23 December 2026 (ISSUES.md I-85): zàpjevati,
+    // zàpevati; sánjati and vòziti, whose falling presents sȃnjām, vȍzīm are
+    // in the lexicon (vozi at the head of a clause is the command); isúšiti
+    // ìsūšīm; objašnjávati objàšnjāvām and predlágati prèdlāžēm, which move
+    // in Croatian too, as marked (HJP, Školski rječnik)
+    "z/apjev=a", "z/apev=a", "s/a:nj=a", "v/oz=in", "is'u:š=i<p", "objašnj'a:v=a<p!",
+    "predl'a:g=t<p!", "predl'a:ž=e<p!",
 ];
