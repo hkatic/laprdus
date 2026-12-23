@@ -316,7 +316,9 @@ def overflowing(dialog):
     return problems
 
 
-def screenshot(dialog, path):
+def capture(dialog):
+    """A picture of a dialog: its width, its height and its pixels, four
+    bytes each (blue, green, red, unused), from the top row down."""
     rect = w.RECT()
     user32.GetWindowRect(dialog, ctypes.byref(rect))
     width, height = rect.right - rect.left, rect.bottom - rect.top
@@ -331,10 +333,14 @@ def screenshot(dialog, path):
     gdi32.DeleteObject(bitmap)
     gdi32.DeleteDC(dc)
     user32.ReleaseDC(None, screen)
+    return width, height, pixels.raw
+
+
+def write_png(path, width, height, pixels):
     rows = bytearray()
     for y in range(height):
         rows.append(0)
-        row = pixels.raw[y * width * 4:(y + 1) * width * 4]
+        row = pixels[y * width * 4:(y + 1) * width * 4]
         rows += bytes(b for x in range(width) for b in (row[x * 4 + 2], row[x * 4 + 1], row[x * 4]))
 
     def chunk(kind, data):
@@ -342,6 +348,10 @@ def screenshot(dialog, path):
     with open(path, "wb") as f:
         f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
                 + chunk(b"IDAT", zlib.compress(bytes(rows))) + chunk(b"IEND", b""))
+
+
+def screenshot(dialog, path):
+    write_png(path, *capture(dialog))
 
 
 class Configurator:
