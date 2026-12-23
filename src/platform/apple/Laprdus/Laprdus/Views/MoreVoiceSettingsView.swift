@@ -53,7 +53,7 @@ struct MoreVoiceSettingsView: View {
         } header: {
             Text("Speech")
         } footer: {
-            Text(String(localized: "Acceleration sets the fastest rate you can reach. Inflection at 0% is a monotone. The volume boost is for noisy places and the phone's earpiece."))
+            Text(String(localized: "Acceleration multiplies the speech rate. Inflection at 0% is a monotone. The volume boost is for noisy places and the phone's earpiece."))
         }
     }
 
