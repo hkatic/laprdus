@@ -11,14 +11,25 @@ Testers are named by role only.
 
 ## Open
 
-### I-120 A telephone number without its plus sign is not recognized after *tel.*
+### I-121 A number behind a no-break space loses its grammar, a telephone number its groups
+
+- **Where:** the engine, every language; texts of web pages above all, where a no-break space keeps a number and its word on one line. Not NVDA, which sends a blank for the ordinary no-break space (checked with the code of NVDA 2026.3.3); it hands on the narrow no-break and the thin space
+- **Found:** while fixing I-120, 2026-12-24
+- **What happens:** with a no-break, a narrow no-break or a thin space in place of the blank, *do 7. listopada* is read *do sedam. listopada*, *u 1. razredu* *u jedan. razredu*, *za 2 kuće* *za dva kuće*, *ima 1 000 000 ljudi* digit by digit, *traje 2x* *traje dva x*, and *Nazovi 091 234 5678* has no groups. The space behind the number does it too: *7. listopada*, *1. mjesto*. Prices, units with a number before them and clock times with a colon are right
+- **Cause:** that of I-118: the number reader takes every character that is not ASCII for a letter (`is_word()` in `src/common/text/numbers/scan.rs`), and several of its rules look for the ordinary blank alone
+
+## Fixed, waiting for confirmation
+
+### I-120 A telephone number without its plus sign was not recognized after *tel.*
 
 - **Where:** NVDA with the punctuation level "none", which takes the plus sign of *Tel. +385 91 234 5678* before the engine sees it; every language, in both number modes
 - **Found:** while fixing I-119, 2026-12-24
-- **What happens:** *Tel. 385 91 234 5678* is read without the pauses between its groups; *Tel: 385 91 234 5678*, *Tel 385 91 234 5678* and *Tel. +385 91 234 5678* with its sign are right
-- **Cause:** `convert()` in `src/common/text/numbers/phone.rs` refuses such a number behind a period or a comma even where a blank stands between, for the sake of decimals (*3,385 91 123 4567*)
-
-## Fixed, waiting for confirmation
+- **Was:** *Tel. 385 91 234 5678* had no pauses between its groups, and neither had the second number of *385 91 234 5678, 385 1 2345 678*; written together such a number was read as billions. A period or a comma before the number was taken for a decimal separator even with a blank behind it
+- **Now:** it is one only where it is glued to the number (*3,385 91 123 4567*)
+- **Checked:** old engine against new: no reading of the golden corpus, of 17,836 sentences of SUK 1.1 and of 1,449 telephone spellings moved
+- **Tests:** `a_telephone_number_without_its_plus_sign_follows_a_period_or_a_comma` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear, with NVDA's punctuation level "none": *Tel. +385 91 234 5678*
 
 ### I-119 A telephone number wholly in brackets was read without its groups
 
