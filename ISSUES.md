@@ -32,6 +32,37 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-117 The test of the Configurator's dark mode failed at random on Windows 11 build 26300
+
+- **Where:** `tests/windows/test_configurator_dark_mode.py`; the Configurator itself has no fault
+- **Reported:** found while testing I-115, 2026-12-24
+- **Was:** 4 to 8 checks failed, others at every run: the last button of a dialog (*Close*, *Cancel*) was not in the picture. The test took it with `PrintWindow` without a flag, for which Windows has the dialog drawn anew, and this build leaves the last control out of many such pictures. It does so with Windows's own dialogs too (`winver.exe`, `mstsc.exe`: 11 of 30 pictures each). What the window itself shows had the button in 40 of 40. On GitHub's Windows Server 2025 the test passed
+- **Now:** the picture is of what the window shows (`PW_RENDERFULLCONTENT`)
+- **Checked:** five runs over the four builds of the Configurator, no failure; the Configurator of 2026-12-11, before I-84, still fails, in 11 checks. `--high-contrast`, which switches the whole session, was not run here: GitHub runs it
+- **Fixed in:** the commit of this entry
+- **To confirm:** "Build and test" passes on GitHub after the next push
+
+### I-116 A failed question to GitHub could have deleted add-ons the NVDA store links to
+
+- **Where:** the nightly builds: the step that keeps the add-ons for the NVDA add-on store
+- **Reported:** a ninth code review of `beta`, 2026-12-24
+- **Was:** the step asked GitHub which versions the store has and took every failure (a rate limit, a server fault) for "none", so the cleanup after 14 days would have deleted the add-ons the store links to. In the same way, any failure of the question whether the night's add-on is there already counted as "not there", and a second nightly on one day could have replaced a file whose SHA-256 the store has. Neither has happened: Laprdus was not in the store on 2026-12-24
+- **Now:** both are asked before anything is uploaded or deleted. Only GitHub's "not found" for Laprdus, while the folder of all add-ons answers, is a store without it; any other failure ends the step with a message, and "Re-run failed jobs" repeats it
+- **Checked:** the step's own script with stand-ins for `aws`, `gh` and `date`; GitHub's real answer today is that "not found". Not run on GitHub
+- **Tests:** `test_addon` of `tests/nightly/test_nightly_list.py`, which the Apple job of "Build and test" runs
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, at the next nightly after `beta` is merged into `dev`: the step "The add-on for the NVDA add-on store" passes and tonight's add-on is in `nvda/`
+
+### I-115 NVDA: settings of the Configurator were lost for good when settings.json could not be read once
+
+- **Where:** Windows, the NVDA add-on: an update from version 1.0 or a beta before 2026-12-01
+- **Reported:** a ninth code review of `beta`, 2026-12-24
+- **Was:** the add-on takes the volume boost, the three pauses, the spelling mode and speed and the number mode from `settings.json` once. When the file was there but could not be read at that moment (another program held it, a Windows code page, a slip in its JSON), it took nothing and noted all of them as taken, so NVDA stayed with its defaults after the file was right again
+- **Now:** such a file notes nothing as taken, and the next start of NVDA tries again. A setting changed in NVDA in the meantime stays. Without a `settings.json` there is nothing to take, as before
+- **Tests:** `test_settings_from_the_file_are_taken_once` of `tests/nvda/test_driver.py`: a file in a Windows code page, one with a slip, an empty one, none
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, in a portable NVDA without Laprdus settings: a missing colon in `settings.json`, NVDA started with Laprdus, the colon put back, NVDA restarted: the pauses are the Configurator's
+
 ### I-114 One letter that is not UTF-8 cost the user a whole dictionary, without a word
 
 - **Where:** every platform (the engine): the user's pronunciation, spelling, emoji and accent dictionaries
