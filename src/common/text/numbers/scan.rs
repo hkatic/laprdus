@@ -618,6 +618,19 @@ impl Out {
         }
     }
 
+    /// Whether a comma already ends what stands before a dash, a slash or a
+    /// bracket at the end of the output: the telephone number's.
+    pub(crate) fn is_behind_comma(&self) -> bool {
+        let mut rest = &self.0[..];
+        while let Some(shorter) = [" ", "\t", "-", "/", "(", "\u{A0}", "\u{2009}", "\u{202F}", "\u{2011}", "\u{2013}"]
+            .iter()
+            .find_map(|mark| rest.strip_suffix(mark.as_bytes()))
+        {
+            rest = shorter;
+        }
+        rest.ends_with(b",")
+    }
+
     pub(crate) fn into_string(self) -> String {
         String::from_utf8(self.0).unwrap_or_else(|error| String::from_utf8_lossy(error.as_bytes()).into_owned())
     }

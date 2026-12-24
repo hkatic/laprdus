@@ -11,19 +11,43 @@ Testers are named by role only.
 
 ## Open
 
-### I-109 A price behind an international telephone number is read as part of the number
+### I-119 A telephone number wholly in brackets is read without its groups
 
 - **Where:** every platform (the engine), every language
-- **Reported:** found in the review of I-106, 2026-12-24
-- **Is:** *Taksi +385 91 234 5678 - 20 €* ends in *petsto šezdeset sedam, osamsto dvadeset €*; so does *- 20 min*. `phone.rs` takes a hyphen between blanks for a separator inside the number. *091 234 5678 - 20 €* and *+385 91 234 5678 (20 €)* are right
+- **Reported:** found while fixing I-109, 2026-12-24
+- **Is:** *Ivan (091 234 5678)* is read without the pauses between the groups. `phone.rs` takes the bracket for that of an area code, *(091) 234 5678*, and gives up when the first group does not close it
 
-### I-108 Prices written *8,- €* are not known
+### I-118 A price right before a typographic closing quotation mark is not known
 
 - **Where:** every platform (the engine), every language
-- **Reported:** found in the review of I-106, 2026-12-24
-- **Is:** *8,- €* is read *osam,- €*, with the currency behind a pause, and *8,- € - 10,- €* still has a *minus*
+- **Reported:** found while fixing I-108, 2026-12-24
+- **Is:** in *„Kava 8 €“* the euro sign is not read as *eura* with the number, nor in *„Kava €8“*. `currency.rs` takes every character that is not ASCII for a letter that goes on behind the amount. A straight quotation mark is right
 
 ## Fixed, waiting for confirmation
+
+### I-109 A price or a number behind a telephone number was read as part of the number
+
+- **Where:** every platform (the engine), every language, in both number modes
+- **Reported:** found in the review of I-106, 2026-12-24
+- **Was:** *Taksi +385 91 234 5678 - 20 €* ended in *petsto šezdeset sedam, osamsto dvadeset €*; so did *- 20 min*. Where the digits were too many for a number (*091 234 5678 - 20 €*, *01 2345 678 / 091 234 5678*, *+385 91 234 5678 (20 €)*, and *385 91 234 5678 - 20 €* without the plus sign, as NVDA sends it), the telephone number lost the pauses between its groups
+- **Now:** behind a number that is whole by its length, a dash or a slash with a blank beside it, a bracket, a tab or two blanks end it, and the pause of its groups stands before what follows. A dash inside a number stays one: *+385 91 - 234 - 5678*
+- **Left as it is:** a number behind a single blank, *+385 91 234 5678 24 sata*, unless it is a price
+- **Checked:** old engine against new: 9,066 texts of the golden corpus in four languages and both modes, and 17,836 sentences of SUK 1.1 with a digit, no reading moved; of 1,449 spellings of telephone numbers with 31 country codes, none
+- **Tests:** `a_number_behind_a_telephone_number_is_not_its_last_group` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear: *Taksi +385 91 234 5678 - 20 €*, *Nazovi +385 91 234 5678 - 24 sata dnevno*, *Taksi 091 234 5678 - 20 €*
+
+### I-108 Prices written *8,- €* were not known
+
+- **Where:** every platform (the engine), every language, in both number modes
+- **Reported:** found in the review of I-106, 2026-12-24
+- **Was:** *8,- €* was read *osam*, a pause, and the currency's sign by itself; *8,- € - 10,- €* had a *minus*
+- **Now:** the dash in place of the cents is silent, and the amount is read as without it: *osam eura*, *osam eura - deset eura*. So are *8,-- €*, *8,– €*, *8.- €* and *€ 8,-*
+- **Left as it is:** *8,-* without a currency, and with one the engine does not know as such (*8,- KM*, *8,- RSD*): the comma's pause stays
+- **Checked:** with I-109; and with the symbol tables of NVDA 2026.3.3, which hand the voice the comma and the dash as they are at the levels "none" and "some"
+- **Tests:** `a_dash_in_place_of_the_cents_is_not_spoken` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear: *Kava 8,- €*, *Cijena: 1.250,- €*, *Cijena: 8,- € - 10,- €*
 
 ### I-116 A failed question to GitHub could have deleted add-ons the NVDA store links to
 

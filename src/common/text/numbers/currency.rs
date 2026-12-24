@@ -69,6 +69,11 @@ fn stands_behind_text(t: Text, pos: usize) -> bool {
         '\u{300}'..='\u{36F}' | '\u{FE0F}' | '\u{1F000}'.. => true,
         '\u{2614}' | '\u{2615}' | '\u{26A1}' | '\u{26BD}' | '\u{26BE}' | '\u{26C4}' | '\u{26C5}' => true,
         '\u{26F2}' | '\u{26F3}' | '\u{26F5}' | '\u{26FA}' | '\u{26FD}' | '\u{2B50}' => true,
+        // A price written 8,-
+        '-' | '\u{2013}' | '\u{2014}' | '\u{2212}' => line
+            .trim_end_matches(['-', '\u{2013}', '\u{2014}', '\u{2212}'])
+            .strip_suffix([',', '.'])
+            .is_some_and(|price| price.ends_with(|c: char| c.is_ascii_digit())),
         _ => c.is_alphanumeric(),
     })
 }
@@ -243,7 +248,7 @@ pub(super) fn read_digit_mode_minus(t: Text, i: usize, out: &mut Out) {
     if is_dash && goes_on_from_text(t, start, end, i) {
         // Nothing else would keep the digits of the two numbers apart: 20 - 30
         // is not 2030
-        if before < start && t.is_digit(before.wrapping_sub(1)) && !has_currency(t, before) {
+        if before < start && t.is_digit(before.wrapping_sub(1)) && !has_currency(t, before) && !out.is_behind_comma() {
             out.trim_blanks();
             out.push_str(&part_break());
         }
@@ -300,6 +305,44 @@ fn scan_amount(t: Text, i: usize) -> Amount {
         pos = next;
     }
     a
+}
+
+/// The end of the mark that says an amount has no cents, where it stands behind
+/// the number that ends at `end`: a comma or a period and a dash or two hyphens
+/// in place of the digits, 8,- € 8,-- € 8,– € 8.- €.
+///
+/// Behind an amount with its currency before it (`prefixed`) nothing else of
+/// the number may follow (€8,-5), and the second hyphen of €20,--€30 is the
+/// range's.
+fn no_cents_end(t: Text, end: usize, prefixed: bool) -> Option<usize> {
+    if !matches!(t.at(end), b',' | b'.') {
+        return None;
+    }
+    let dash = end + 1;
+    let goes_on = |stop| t.is_digit(stop) || currency_at(t, stop).is_some();
+    let stop = if ["\u{2013}", "\u{2014}", "\u{2212}"].iter().any(|long| t.has(dash, long)) {
+        dash + 3
+    } else if t.has(dash, "--") && !(prefixed && goes_on(dash + 2)) {
+        dash + 2
+    } else if t.at(dash) == b'-' {
+        dash + 1
+    } else {
+        return None;
+    };
+    (!prefixed || !t.at(stop).is_ascii_alphanumeric()).then_some(stop)
+}
+
+/// Whether the number at `i` is an amount with its currency behind it: 20 €,
+/// 1.250,- EUR. Not where that is the next number's: 567 €20.
+pub(super) fn is_price(t: Text, i: usize) -> bool {
+    let end = scan_amount(t, i).end;
+    let end = no_cents_end(t, end, false).unwrap_or(end);
+    currency_at(t, t.skip_spaces(end)).is_some_and(|(_, stop)| !t.is_digit(t.skip_spaces(stop)))
+}
+
+/// Whether an amount with its currency before it begins at `pos`: €20, EUR 20.
+pub(super) fn is_prefixed_price(t: Text, pos: usize) -> bool {
+    currency_at(t, pos).is_some_and(|(_, stop)| t.is_digit(t.skip_spaces(stop)))
 }
 
 /// Whether the currency that ends at `stop`, behind a number and a hyphen or an
@@ -406,6 +449,11 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
     let a = scan_amount(t, i);
     let last_group = *a.groups.last()?;
     let mut end = a.end;
+    // 8,- € and € 8,-: until 2026-12-24 (I-108) the currency was not the
+    // amount's, and in 8,- € - 10,- € it was taken for the next one's
+    let no_cents = no_cents_end(t, end, currency.is_some())
+        .filter(|&stop| currency.is_some() || currency_at(t, t.skip_spaces(stop)).is_some());
+    end = no_cents.unwrap_or(end);
     if currency.is_none() {
         let affix = t.skip_spaces(end);
         let mut after = currency_at(t, affix);
@@ -463,7 +511,7 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
     let (first_separator, last_separator) =
         (a.separators.first().copied().unwrap_or(0), a.separators.last().copied().unwrap_or(0));
     let mut decimal = false;
-    if matches!(last_separator, b'.' | b',') {
+    if no_cents.is_none() && matches!(last_separator, b'.' | b',') {
         let repeated = a.separators.iter().position(|&s| s == last_separator) != Some(a.separators.len() - 1);
         if !repeated {
             decimal = a.separators.len() > 1 || last_separator == b',' || last_group.len() != 3;
@@ -527,7 +575,7 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
         return None;
     }
     let behind_number = |pos| t.is_digit(t.spaces_begin(pos).wrapping_sub(1)) && !has_currency(t, t.spaces_begin(pos));
-    if dash.or(remark).is_some_and(behind_number) {
+    if dash.or(remark).is_some_and(behind_number) && !out.is_behind_comma() {
         // Nothing would keep a number without a currency apart from the
         // amount: Soba 300 - 50 € and Soba 300 (50 €) were 350 euros
         out.trim_blanks();

@@ -670,6 +670,140 @@ fn a_price_behind_a_dash_or_in_brackets_is_not_negative() {
     assert_eq!(numbers(Slovenian, "Karta - 3 €"), "Karta - trije evri");
 }
 
+/// A price without cents, with a dash in their place (I-108): the currency
+/// was not the amount's, and in "8,- € - 10,- €" it was taken for the next
+/// amount's, which became negative.
+#[test]
+fn a_dash_in_place_of_the_cents_is_not_spoken() {
+    for text in [
+        "8,- €",
+        "8,-€",
+        "8,-- €",
+        "8,\u{2013} €",
+        "8,\u{2014} €",
+        "8.- €",
+        "8,-\u{A0}€",
+        "8,- EUR",
+        "€ 8,-",
+        "€8,-",
+        "EUR 8,--",
+    ] {
+        for language in Language::ALL {
+            let plain = "Kava 8 € i kolač";
+            let written = format!("Kava {text} i kolač");
+            assert_eq!(numbers(language, &written), numbers(language, plain), "{written} {language:?}");
+            assert_eq!(digits(language, &written), digits(language, plain), "{written} {language:?}");
+        }
+    }
+    for (text, expected) in [
+        ("1,- €", "jedan euro"),
+        ("2,- €", "dva eura"),
+        ("1.250,- €", "tisuću dvjesto pedeset eura"),
+        ("1 250,- €", "tisuću dvjesto pedeset eura"),
+        ("1.250.- €", "tisuću dvjesto pedeset eura"),
+        ("1,250.- $", "tisuću dvjesto pedeset dolara"),
+        ("Cijena: 8,- € - 10,- €", "Cijena: osam eura - deset eura"),
+        ("€8,- - €10,-", "osam eura - deset eura"),
+        ("8,- - 10,- €", "osam,- - deset eura"),
+        ("20,-€-30,-€", "dvadeset eura-trideset eura"),
+        ("€20,--€30,-", "dvadeset eura-trideset eura"),
+        ("Pizza - 8,- €", "Pizza - osam eura"),
+        ("Pizza (8,- €)", "Pizza (osam eura)"),
+        ("Kava 8,- (10 €)", "Kava osam,- (deset eura)"),
+        ("8,- €/kom", "osam eura/kom"),
+        // The sign of the amount is still its sign
+        ("Stanje: -8,- €", "Stanje: minus osam eura"),
+        ("Stanje: (8,- €)", "Stanje: minus osam eura"),
+        ("Stanje 8,- €-", "Stanje minus osam eura"),
+        // Other dashes behind a comma
+        ("Kava 8,-", "Kava osam,-"),
+        ("Kava 8, - novo 10 €", "Kava osam, - novo deset eura"),
+        ("€8,-5", "osam eura,-pet"),
+        ("8,50- €", "minus osam zarez pedeset eura"),
+    ] {
+        assert_eq!(numbers(Croatian, text), expected, "{text}");
+    }
+    assert_eq!(numbers(Slovenian, "za 3,- €"), "za tri evre");
+}
+
+/// Behind a telephone number a price or another number became its last group
+/// (I-109: "petsto šezdeset sedam, osamsto dvadeset"), or the number was read
+/// without its groups.
+#[test]
+fn a_number_behind_a_telephone_number_is_not_its_last_group() {
+    let phones = [
+        ("+385 91 234 5678", "+ 385|91|234|5678"),
+        ("+385912345678", "+ 385|91|234|5678"),
+        ("+385/91/234-5678", "+ 385|91|234|5678"),
+        ("+385 91 - 234 - 5678", "+ 385|91|234|5678"),
+        ("+385 (0)91 234 5678", "+ 385|091|234|5678"),
+        ("00385 91 234 5678", "00385|91|234|5678"),
+        ("385 91 234 5678", "385|91|234|5678"), // the plus sign taken by a screen reader
+        ("plus 385 91 234 5678", "plus 385|91|234|5678"),
+        ("+385 21 123 456", "+ 385|21|123|456"),
+        ("+386 41 453 375", "+ 386|41|453|375"),
+        ("+49 30 123456", "+ 49|30|123|456"),
+        ("+1 202 555 0123", "+ 1|202|555|0123"),
+        ("091 234 5678", "091|234|5678"),
+        ("031 123 456", "031|123|456"),
+        ("0800 1234", "0800|1234"),
+    ];
+    for language in Language::ALL {
+        let n = NumberReader::new(language);
+        for by_digit in [false, true] {
+            let convert = |text: &str| if by_digit { n.convert_digits(text) } else { n.convert_numbers(text) };
+            for (phone, groups) in phones {
+                let (word, groups) = groups.strip_prefix("plus ").map_or(("", groups), |groups| ("plus ", groups));
+                let phone_words = format!("{word}{}", phone_words(&n, groups, by_digit));
+                // Read as on their own, with the pause of the groups before them
+                for (between, behind) in [
+                    (" - ", "20 €"),
+                    (" \u{2013} ", "20 €"),
+                    (" - ", "€20"),
+                    (" - ", "1.250,- €"),
+                    (" - ", "24 sata"),
+                    (" - ", "9"),
+                    (" - ", "8:30"),
+                    (" - ", "091 234 5679"),
+                    (" / ", "091 234 5679"),
+                    (" (", "24 sata)"),
+                    (" ", "20 €"),
+                    (" ", "€20"),
+                    ("  ", "20 €  "), // two items of a screen reader
+                    ("\t", "20"),
+                ] {
+                    let text = format!("Taksi {phone}{between}{behind}");
+                    let expected = format!("Taksi {phone_words},{between}{}", convert(behind));
+                    assert_eq!(convert(&text), expected, "{text} mode={by_digit} {language:?}");
+                }
+                let text = format!("Taksi {phone} (20 €)");
+                let price = convert("Pizza (20 €)").replace("Pizza", "");
+                assert_eq!(
+                    convert(&text),
+                    format!("Taksi {phone_words},{price}"),
+                    "{text} mode={by_digit} {language:?}"
+                );
+            }
+        }
+        // A dash, a slash or a blank inside a number, also with blanks around it
+        for (text, groups) in [
+            ("+385 91 - 234 - 5678", "+ 385|91|234|5678"),
+            ("+385 1 - 2345 678", "+ 385|1|234|5678"),
+            ("+385 91 / 123 / 45 - 67", "+ 385|91|123|4567"),
+            ("+381 64 12 34 - 567", "+ 381|64|123|4567"),
+            ("+7 495 123 - 45 - 67", "+ 7|495|123|4567"),
+            ("+90 212 123 45 - 67", "+ 90|212|123|4567"),
+            ("+55 11 91234 - 5678", "+ 55|11|912|345|678"),
+            ("+49 151 1234 5678", "+ 49|151|1234|5678"),
+            ("091 - 234 - 5678", "091|234|5678"),
+            ("0800 123 - 456", "0800|123|456"),
+            ("0800 / 12 / 34", "0800|1234"),
+        ] {
+            assert_eq!(n.convert_numbers(text), phone_words(&n, groups, false), "{text} {language:?}");
+        }
+    }
+}
+
 /// A code review's finding of 2026-12-24 (I-111): digit by digit every dash
 /// with a blank before it was the minus of the number behind it, so opening
 /// hours were read as a subtraction. The whole-number mode never did that.

@@ -8165,6 +8165,25 @@ groups of three, the last of two to four digits (five digits 3+2, nine
 ordinary numbers, dates, decimals, identifiers and the comma grouping of
 screen-reader-spelled digits keep their existing paths.
 
+**Where the number ends (2026-12-24, I-109).** Blanks, dashes, slashes and
+brackets stand inside a telephone number and behind it, so in *+385 91 234 5678
+- 20 €* the price became the number's last group (*petsto šezdeset sedam,
+osamsto dvadeset*), and *091 234 5678 - 20 €* and *01 2345 678 / 091 234 5678*
+had too many digits for a number and lost their groups. A dash or a slash with a
+blank beside it, an opening bracket, a tab or two blanks (a cell, a screen
+reader's item) now end a number that is whole, and the pause of its groups
+stands before what follows (`ends_before()`): *…, pet tisuća šesto sedamdeset
+osam, - dvadeset eura*. Whole is a matter of length, by libphonenumber's
+metadata of that day: ten digits behind the country code for the codes whose
+numbers always have ten (1, 7, 30, 52, 58, 90, 91, 225, 229, 234), else eight;
+seven for the free numbers of hr, sr and bs (*0800 1234*), six for Slovenia's
+(*080 12 34*, but not *0800*). A shorter one goes on: *+385 91 - 234 - 5678*, *+7 495 123 - 45 -
+67*. A single blank ends a number only before a price (`is_price()`), since it
+is also what stands between groups: *+385 91 234 5678 24 sata* is still read as
+one. What the rule costs: a longer number of another country whose last groups
+are set off by dashes (*+49 151 123 45 - 67*) has the dash's pause in place of
+its own grouping; no digit is lost.
+
 **The plus sign a screen reader takes (2026-11-10).** A listener's report
 through NVDA: `+385 91 123 4567` had no pauses and `+385911234567` was one
 long number, with the build that has the grouping above. NVDA's symbol table
@@ -8277,6 +8296,16 @@ hyphen that is an item or a cell of its own (*Pizza*, *-*, *8 €*) is no sign,
 the last one of a row included, nor is that of an arrow (*939 € -> 799 €*).
 The price of the rule: *Konzum - 30,00 €* and *Konzum (30,00 €)* in one line
 of a statement lose their minus (the maintainer's decision).
+
+A price without cents is often written with a dash in their place, *8,- €*,
+*1.250,- €*, *8,-- €*, *8,– €*, *8.- €*, *€ 8,-* (2026-12-24, I-108). The mark
+is silent and the amount is the one without it, with the noun's case, the sign
+and the dashes around it by the rules above (`no_cents_end()`); until then the
+currency was left behind a pause, and *8,- € - 10,- €* took the first € for the
+second amount's and read a *minus*. It counts as text before a dash or a
+bracket, so in *8,- - 10,- €* the second is not negative. A number with the mark
+and no currency the reader knows (*Kava 8,-*, *8,- KM*) stays as it was, with
+the comma's pause.
 
 Between a number without a currency and the amount stands the short pause of
 clock times: *Soba 300 - 50 €* and *Soba 300 (50 €)* give *tristo* and *pedeset

@@ -27,7 +27,12 @@ are separated by the user's comma pause (`+385 91 1234567` → `+385 | 91 | 123 
 six digits `123 | 456`; up to four digits are one group, eight are 4+4).
 Digit mode uses standalone digit names (Slovenian *dve*); whole-number mode reads
 cardinal groups. Surrounding words never inflect phone groups. Preserve every
-leading zero, including optional `(0)` and Italy's significant zero. A screen
+leading zero, including optional `(0)` and Italy's significant zero. A dash, a
+slash, a bracket, a tab or two blanks end a number that is whole by its length,
+and a comma pause stands before what follows (*+385 91 234 5678 - 20 €*, *01
+2345 678 / 091 234 5678*; `ends_before()`, 2026-12-24, I-109); a single blank
+ends it only before a price. A shorter number goes on (*+385 91 - 234 - 5678*).
+A screen
 reader may take the plus sign before the engine sees it (NVDA at the
 punctuation level "none" sends a space for it, at higher levels the word): a
 number after the word *plus* / *плус* (`plus_word_before()`; not after a
@@ -72,6 +77,8 @@ without a currency gets the short pause before such a dash's amount
 (*300 - 50 €* and *300 (50 €)* are not 350). A sign or a currency is an
 amount's only while the output still ends with it as written: what an earlier
 amount was read with is not the next one's (a cell *1.000 €*, then *(500 €)*).
+A dash in place of the cents is silent (*8,- €*, *1.250,-- €*, *€ 8.-*;
+`no_cents_end()`, 2026-12-24, I-108), with a currency only.
 A minus between an amount and its currency stays the amount's (*30,00- EUR
 24.12.2026.*), except in *20 - EUR 30* and *20-$30* (`is_next_prefix()`).
 Plain numbers read digit by digit follow the same rule for a dash with a blank
