@@ -25,29 +25,6 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
-### I-107 NVDA said nothing at most steps of the pause sliders
-
-- **Where:** the NVDA add-on, the four pauses in NVDA's voice settings: after a sentence, after a comma, at a new line and between words. The Configurator was not affected
-- **Reported:** the maintainer, 2026-12-24: moving the pause between words with the arrow keys, only some values are spoken
-- **Was:** Windows gives a screen reader a slider's value as a whole percentage of its range, and NVDA speaks a value only when its text has changed. The pauses go from 0 to 2000 ms, so 18 of 23 steps of 5 ms and every second step of 10 ms changed nothing, and what was spoken was the percentage: 500 ms was "25"
-- **Now:** every step of the four sliders is spoken, in milliseconds, as in the Configurator: "15 ms". Braille and the announcement on focus have the same text. The steps, the range and the saved values are what they were
-- **Checked:** on a real slider of Windows, every step of 5 and of 10 ms from 0 to 2000; NVDA's own sources from 2019.3 to 2026.3 for the way a value is read and announced. Not heard in NVDA itself
-- **Tests:** `test_pause_sliders` (`tests/nvda/test_global_plugin.py`), `test_pause_between_words` (`tests/nvda/test_driver.py`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** the maintainer, in NVDA's voice settings: the arrow keys, Page Up and Page Down on the four pauses
-
-### I-106 A price behind a dash or in brackets was read as negative
-
-- **Where:** every platform (the engine), every language
-- **Reported:** found while I-98 was fixed, 2026-12-24; the maintainer, the same day: a listener takes *dvadeset eura minus trideset eura* for a subtraction
-- **Was:** a hyphen or an en dash before an amount counted as its sign, whatever stood before it, and so did a bracket around it: *Karta €20 - €30*, *20 - 30 €*, *Pizza - 8 €*, *Pizza (8 €)*. In *€20-€30* the second currency was read before its number, in *20 EUR - 30 EUR* not at all, and *20 - EUR 30* had the minus on the first number
-- **Now:** a dash with a space on both sides and text before it is a dash, and so is one written together with an amount before it; a bracket behind text is a remark (*100 $ (92 €)*). *(+20 €)* is not negative either. Negative as before: *Konzum -30,00 €*, *- 30 €*, *(30 €)*, *Stanje: - 30 €*, *$ - 2,150.00*, an amount in a table's cell or a screen reader's item of its own, and every minus sign proper (U+2212). By the maintainer's decision *Konzum - 30,00 €* and *Konzum (30,00 €)* in one line lose their minus. *Soba 300 - 50 €* and *Soba 300 (50 €)* have a short pause, since without a word between them the two numbers are the samples of 350 euros
-- **Also corrected:** amounts that were not negative and should be: the second of two cells or items, *1.000 €* and *(500 €)* or *- 500 €*, since it took the first one's currency for its own; *30,00 €-* at the end of a cell; *-EUR 30*. And amounts that were negative and should not be: one beside an empty cell written as a hyphen (*Pizza*, *8 €*, *-*), and the first of *939 € -> 799 €*
-- **Checked:** the old converter against the new one on 368,238 texts (prices, rows of statements, random strings) in four languages and both number modes: every *minus* that went is one of the shapes above or stood in noise; the 9,066 texts of the corpora are read as before, and none of the 68,207 renderings of the golden corpus moved. Two rounds of independent review, whose findings are corrected here (but for I-108 and I-109). Not listened to
-- **Tests:** `a_price_behind_a_dash_or_in_brackets_is_not_negative` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** the maintainer or a tester: the prices above, and a statement of an account
-
 ### I-105 The nightly looked for a TestFlight group named after a number
 
 - **Where:** the nightly builds: the step that gives the iPhone build to the testers' groups
