@@ -6,10 +6,12 @@ Python without NVDA: the speech commands follow NVDA's
 source/speech/commands.py, the audio player records what the driver feeds
 it, the notifications record their calls, speech.extensions keeps the
 handlers registered with it, and characterProcessing does to a period
-between digits what NVDA's tables do. Import this module before the add-on
+between digits what NVDA's tables do, and NVDAObjects.IAccessible reads a
+slider as Windows gives it. Import this module before the add-on
 (see test_driver.py and test_global_plugin.py).
 """
 import builtins
+import ctypes
 import os
 import sys
 import types
@@ -488,6 +490,43 @@ settingsDialogs.VoiceSettingsPanel = VoiceSettingsPanel
 gui.settingsDialogs = settingsDialogs
 sys.modules["gui.settingsDialogs"] = settingsDialogs
 
+# --- winUser and NVDAObjects: a control as NVDA meets it, read through MSAA
+winUser = types.ModuleType("winUser")
+
+
+def sendMessage(hwnd, message, wParam, lParam):
+    return ctypes.windll.user32.SendMessageW(ctypes.c_void_p(hwnd), message, wParam, lParam)
+
+
+winUser.sendMessage = sendMessage
+sys.modules["winUser"] = winUser
+
+
+class IAccessible:
+    """NVDAObjects.IAccessible.IAccessible. The value of a slider is what
+    Windows gives a screen reader: its position as a whole percentage of its
+    range, rounded down."""
+
+    def __init__(self, windowHandle, windowClassName="msctls_trackbar32", processID=None, role=51):
+        self.windowHandle, self.windowClassName = windowHandle, windowClassName
+        self.processID = os.getpid() if processID is None else processID
+        self.IAccessibleRole = role
+
+    @property
+    def value(self):
+        return self._get_value()
+
+    def _get_value(self):
+        position, low, high = (winUser.sendMessage(self.windowHandle, 0x0400 + n, 0, 0) for n in (0, 1, 2))
+        return str((position - low) * 100 // (high - low))
+
+
+NVDAObjects = types.ModuleType("NVDAObjects")
+NVDAObjects.IAccessible = types.ModuleType("NVDAObjects.IAccessible")
+NVDAObjects.IAccessible.IAccessible = IAccessible
+sys.modules["NVDAObjects"] = NVDAObjects
+sys.modules["NVDAObjects.IAccessible"] = NVDAObjects.IAccessible
+
 # --- autoSettingsUtils
 ds = types.ModuleType("autoSettingsUtils.driverSetting")
 
@@ -502,8 +541,9 @@ class DriverSetting:
 class NumericDriverSetting(DriverSetting):
     """In NVDA the arrow keys move the settings dialog's slider by minStep and
     the Page keys by largeStep; the synth settings ring moves by normalStep."""
-    def __init__(self, *args, minStep=1, normalStep=5, largeStep=10, **kwargs):
+    def __init__(self, *args, minVal=0, maxVal=100, minStep=1, normalStep=5, largeStep=10, **kwargs):
         super().__init__(*args, **kwargs)
+        self.minVal, self.maxVal = minVal, maxVal
         self.minStep = minStep
         self.normalStep = max(normalStep, minStep)
         self.largeStep = max(largeStep, self.normalStep)

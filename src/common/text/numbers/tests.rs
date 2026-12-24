@@ -403,6 +403,272 @@ fn currency_formats_normalize_grouping_signs_and_affixes() {
     assert_eq!(digits(Croatian, "− 2500"), "minus dva pet nula nula");
 }
 
+/// A code review's finding: a price with a dash after it was read as negative
+/// where the dash was followed by anything but a word or a number.
+#[test]
+fn a_dash_after_a_price_is_not_a_minus() {
+    for text in [
+        "Karta 20 € - Novo",
+        "Karta 20 € - (novo)",
+        "Karta 20 € - [novo]",
+        "Cijena je 20 EUR - \"akcija\"",
+        "Cijena je 20 EUR - 'akcija'",
+        "Cijena je 20 EUR - *akcija*",
+        "Karta $20 - (new)",
+        "Karta 20 € − (novo)",
+        "Karta 20 € -- novo",
+        "Karta 20 €-(novo)",
+        "Karta 20 €-\"akcija\"",
+        "Karta 20 €--",
+    ] {
+        for language in [Croatian, Serbian, Bosnian, Slovenian] {
+            assert!(!numbers(language, text).contains("minus"), "{text}: {}", numbers(language, text));
+            assert!(!digits(language, text).contains("minus"), "{text}: {}", digits(language, text));
+        }
+    }
+    assert_eq!(numbers(Croatian, "Karta 20 € - 30 €"), "Karta dvadeset eura - trideset eura");
+    // The minus of a balance, wherever nothing goes on behind it: at the end
+    // of the text, the sentence or the line, whatever the next line begins
+    // with, before what closes, and in the cell of a table
+    let twenty = "minus dvadeset eura";
+    for (text, expected) in [
+        ("Stanje 20 €-", "Stanje MINUS"),
+        ("Stanje 20 €- (dug)", "Stanje MINUS (dug)"),
+        ("Stanje 20 €-, dug", "Stanje MINUS, dug"),
+        ("Stanje 20 €-\nDug", "Stanje MINUS\nDug"),
+        ("Stanje 20 € -", "Stanje MINUS"),
+        ("Stanje 20 € - ", "Stanje MINUS "),
+        ("Stanje 20 € -.", "Stanje MINUS."),
+        ("Stanje 20 € - .", "Stanje MINUS ."),
+        ("Stanje 20 € - , dug", "Stanje MINUS , dug"),
+        ("Stanje \"20 € -\"", "Stanje \"MINUS\""),
+        ("Stanje \"20 € -\" je dug", "Stanje \"MINUS\" je dug"),
+        ("**Stanje: 20 € -**", "**Stanje: MINUS**"),
+        ("(stanje 20 € -)", "(stanje MINUS)"),
+        ("(stanje 20 € - )", "(stanje MINUS )"),
+        ("Stanje (20 € - )", "Stanje (MINUS )"),
+        ("| Stanje | 20 € - | siječanj |", "| Stanje | MINUS | siječanj |"),
+        ("Stanje: 20 € -\n\nLijep pozdrav", "Stanje: MINUS\n\nLijep pozdrav"),
+        ("Kupnja 20 € -\r\nUplata 20 € -", "Kupnja MINUS\r\nUplata MINUS"),
+        ("20 € -\n+20 €", "MINUS\nplus dvadeset eura"),
+        ("20 EUR -\nEUR 20 -", "MINUS\nMINUS"),
+        ("20- €", "MINUS"),
+    ] {
+        assert_eq!(numbers(Croatian, text), expected.replace("MINUS", twenty), "{text}");
+    }
+}
+
+/// Prices with a dash or in brackets behind other text (the maintainer's
+/// report of 2026-12-24: "Karta €20 - €30" was heard as a subtraction).
+#[test]
+fn a_price_behind_a_dash_or_in_brackets_is_not_negative() {
+    for text in [
+        "Karta €20 - €30",
+        "€20 – €30",
+        "20 € - €30",
+        "20 € - 30 €",
+        "EUR 20 - EUR 30",
+        "20 EUR - 30 EUR",
+        "20 EUR\u{A0}–\u{A0}30 EUR",
+        "20 - 30 €",
+        "20 – 30 €",
+        "20 - EUR 30",
+        "20 - € 30",
+        "2.150,00 € - 3.150,00 €",
+        "2.150,00 - 3.150,00",
+        "10.11.2026 - 30,00 €",
+        "€20 - 30",
+        // Written together
+        "€20-€30",
+        "€20–€30",
+        "$20-$30",
+        "20$-30$",
+        "20 $-30 $",
+        "20€-30€",
+        "20-€30",
+        "EUR 20-EUR 30",
+        "20 EUR-30 EUR",
+        "20 EUR–30 EUR",
+        // Behind a word, a quotation, a bracket, an emoji
+        "Pizza - 8 €",
+        "Pizza – 8 €",
+        "Pizza - €8",
+        "**Pizza** - 8 €",
+        "\"Pizza\" - 8 €",
+        "„Pizza“ - 8 €",
+        "Pizza (velika) - 8 €",
+        "Disney+ - 8,99 €",
+        "Hladnjak A++ - 399 €",
+        "TV 55″ - 499 €",
+        "Pizza\u{200E} - 8 €",
+        "Kava \u{2615} - 2 €",
+        "Pizza \u{1F355} - 8 €",
+        "Račun EUR - 20 €",
+        "Karta - 20 € -",
+        "Karta - 20 € - novo",
+        // In brackets
+        "Pizza (8 €)",
+        "Pizza (€8)",
+        "Pizza **(8 €)**",
+        "Dostava (5 €), pizza (8 €)",
+        "100 $ (92 €)",
+        "100 USD (92 €)",
+        "Karta - (20 €)",
+        "20 € - (30 €)",
+        "Karte (€20 - €30)",
+        "Karte (€8 po komadu)",
+        "Uplata (+20 €)",
+        "(+20 €)",
+        "€1 000 - 1 500",
+        // The hyphen is a cell or an item of its own
+        "Pizza\t-\t8 €",
+        "Pizza\t-\t-\t8 €",
+        "Naknada:\t-\t8 €",
+        "20 €  -  30 €",
+        "20 €  -  -  30 €",
+        "Pizza\t8 €\t-",
+        "Pizza  8 €  -  ",
+        "Kruh  5  -  EUR  8,00  ",
+        "Cijena 939 € -> 799 €",
+        "Price $20->$15",
+        "Cijena u USD ($20)",
+        "1000 ¥ (6 €)",
+        "500 ₺ - 12 €",
+        "C# - 30 €",
+        "Cafe\u{301} - 2 €",
+        "Srce \u{2764}\u{FE0F} - 2 €",
+        "20 €-EUR 30",
+        "€1.000,50 - 30",
+        "€1’000 - 30",
+    ] {
+        for language in [Croatian, Serbian, Bosnian, Slovenian] {
+            for read in [numbers(language, text), digits(language, text)] {
+                assert!(!read.contains("minus"), "{text}: {read}");
+                // Every price got its currency's noun
+                let unread = ["€", "$", "EUR", "USD"].iter().any(|currency| read.contains(currency));
+                assert!(!unread || text.starts_with("Račun") || text.contains("u USD"), "{text}: {read}");
+            }
+        }
+    }
+    // Still negative: written on to the amount, at the beginning of a text, a
+    // line, a screen reader's item or a cell, behind a colon or a bullet,
+    // behind its own currency, and with the minus sign itself
+    for text in [
+        "Konzum -30,00 €",
+        "€20 -€30",
+        "20 € -30 €",
+        "- 30 €",
+        "(30 €)",
+        "\"(30 €)\"",
+        "**(30 €)**",
+        "Stanje: - 30 €",
+        "Stanje: (30 €)",
+        "Stanje: **(30 €)**",
+        "Dug\n- 30 €",
+        "Dug\r - 30 €",
+        "Dug\n(30 €)",
+        "• - 30 €",
+        "* - 30 €",
+        "Konzum  - 30 €",
+        "Konzum  (30 €)",
+        "Konzum\t(30 €)",
+        "| Dug | - 30 € |",
+        "| Dug | (30 €) |",
+        "$ - 2,150.00",
+        "$(2,150.00)",
+        "$ (2,150.00)",
+        "€-30",
+        "€20 − €30",
+        "Konzum − 30 €",
+        "2.150,00- €",
+        // The sign and the currency behind the amount, and more on the line
+        "Konzum 30,00- EUR 24.12.2026.",
+        "Konzum 30,00 - EUR 24.12.2026.",
+        "Konzum 30,00 - EUR 24.12.",
+        "Konzum 30,00 - EUR 24. 12.",
+        "Konzum 30,00 - EUR 24. prosinca",
+        "Konzum 30,00 -EUR 10:35",
+        "Konzum 30,00 - EUR 10 %",
+        "Konzum 30,00 - EUR 091 234",
+        "Konzum 30,00- EUR 5 kom",
+        "Kupnja 50,00- EUR 1.250,00 EUR",
+        "Kupnja\t50,00- €\t1.250,00 €",
+        "Stanje 2.150,00- €  3.000,00 €",
+        // The cell or the item before it has an amount of its own
+        "Dobit\t1.000 €\t(500 €)",
+        "Dobit\t1.000 €\t- 500 €",
+        "Dobit  1.000 EUR  (500 EUR)  ",
+        "20 €  - 30 €",
+        "Konzum\t30,00 €-\t5 kom",
+        "Konzum  30,00 €-  Zagreb",
+        "Pizza -\t(8 €)",
+        "Konzum\t-   30,00 €",
+        "EUR (2,150.00)",
+        "EUR - 30",
+        "Stanje: -EUR 30,00",
+        "20 -EUR 30",
+        "-  30 €",
+    ] {
+        for language in [Croatian, Serbian, Bosnian, Slovenian] {
+            for read in [numbers(language, text), digits(language, text)] {
+                assert_eq!(read.matches("minus").count(), 1, "{text}: {read}");
+                let unread = ["€", "$", "EUR", "USD"].iter().any(|currency| read.contains(currency));
+                assert!(!unread, "{text}: {read}");
+            }
+        }
+    }
+    let range = |a: &str, b: &str| format!("{a} -{}{b}", brk());
+    for (text, words, by_digit) in [
+        ("Karta €20 - €30", "Karta dvadeset eura - trideset eura", "Karta dva nula eura - tri nula eura"),
+        ("€20-€30", "dvadeset eura-trideset eura", "dva nula eura-tri nula eura"),
+        ("20 EUR - 30 EUR", "dvadeset eura - trideset eura", "dva nula eura - tri nula eura"),
+        ("Pizza (8 €)", "Pizza (osam eura)", "Pizza (osam eura)"),
+        ("100 $ (92 €)", "sto dolara (devedeset dva eura)", "jedan nula nula dolara (devet dva eura)"),
+        // The short pause keeps a number without a currency apart from the
+        // amount: 300 - 50 is not 350
+        ("Soba 300 - 50 €", &range("Soba tristo", "pedeset eura"), &range("Soba tri nula nula", "pet nula eura")),
+        ("20 - EUR 30", &range("dvadeset", "trideset eura"), &range("dva nula", "tri nula eura")),
+        ("€1 000 - €2 000", "tisuću eura - dvije tisuće eura", "jedan nula nula nula eura - dva nula nula nula eura"),
+        ("€20–30", "dvadeset eura – trideset", "dva nula eura– tri nula"),
+        ("(+20 €)", "(plus dvadeset eura)", "(plus dva nula eura)"),
+        // Without the pause it is 350 euros
+        ("Soba 300 (50 €)", "Soba tristo ( \u{FDD0} pedeset eura)", "Soba tri nula nula ( \u{FDD0} pet nula eura)"),
+        // Two amounts, two signs
+        (
+            "30,00 €-\t(500 €)",
+            "minus trideset zarez nula nula eura\tminus petsto eura",
+            "minus tri nula zarez nula nula eura\tminus pet nula nula eura",
+        ),
+        // Written together it is the range it was
+        ("20-30 €", "dvadeset do trideset eura", "dva nula-tri nula €"),
+        // A dash between numbers without a currency is read as before
+        ("20 - 30", "dvadeset - trideset", "dva nula minus tri nula"),
+        ("5 - 3 = 2", "pet - tri = dva", "pet minus tri = dva"),
+        ("Karta - 30", "Karta - trideset", "Karta minus tri nula"),
+    ] {
+        assert_eq!(numbers(Croatian, text), words, "{text}");
+        assert_eq!(digits(Croatian, text), by_digit, "{text}");
+    }
+    // The word before the dash or the bracket still decides the noun's case
+    assert_eq!(numbers(Slovenian, "Stane 3 €"), "Stane tri evre");
+    assert_eq!(numbers(Slovenian, "Stane - 3 €"), "Stane - tri evre");
+    assert_eq!(numbers(Slovenian, "Stane (3 €)"), "Stane (tri evre)");
+    assert_eq!(numbers(Slovenian, "Stane - (3 €)"), "Stane - (tri evre)");
+    assert_eq!(numbers(Croatian, "Stanje $-30 USD"), "Stanje minus trideset dolara USD");
+    assert_eq!(digits(Croatian, "$-20\u{1F355}"), "$minus dva nula\u{1F355}");
+    assert_eq!(numbers(Croatian, "$(+20)"), "plus dvadeset dolara");
+    // Two columns of an account with one blank between them
+    for text in ["Gubitak: (1.204 €) (350 €)", "Loss: ($1,204) ($350)", "Loss: $(1,204) ($350)"] {
+        assert_eq!(numbers(Croatian, text).matches("minus").count(), 2, "{text}");
+        assert_eq!(digits(Croatian, text).matches("minus").count(), 2, "{text}");
+    }
+    // A number looks back along its line only from a sign
+    let start = std::time::Instant::now();
+    digits(Croatian, &"12,5\t".repeat(20_000));
+    assert!(start.elapsed().as_secs() < 5);
+    assert_eq!(numbers(Slovenian, "Karta - 3 €"), "Karta - trije evri");
+}
+
 #[test]
 fn currency_reading_keeps_the_language_and_ordinary_numeric_meanings() {
     assert_eq!(numbers(Serbian, "-2.150,00 €"), "minus dve hiljade sto pedeset zarez nula nula evra");

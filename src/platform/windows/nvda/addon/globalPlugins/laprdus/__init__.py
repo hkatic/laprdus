@@ -2,8 +2,9 @@
 # LaprdusTTS Global Plugin
 # Adds the Laprdus menu to NVDA's main menu (not in NVDA's secure mode),
 # hands Laprdus the text as written whichever NVDA driver it speaks through
-# (_speechFilter.py), and gives an NVDA before 2024.4 the add-on's symbol
-# dictionaries (_symbols.py)
+# (_speechFilter.py), gives an NVDA before 2024.4 the add-on's symbol
+# dictionaries (_symbols.py), and has the pauses in NVDA's voice settings read
+# in milliseconds (_pauseSliders.py)
 
 from __future__ import unicode_literals
 
@@ -18,6 +19,14 @@ import addonHandler
 from logHandler import log
 
 from . import _speechFilter, _symbols, _voiceTags
+
+# It stands on NVDA's own classes: without it the pauses are read as NVDA
+# reads any slider, and all the rest works
+try:
+    from . import _pauseSliders
+except Exception:
+    _pauseSliders = None
+    log.debugWarning("Laprdus: the pauses will not be read in milliseconds", exc_info=True)
 
 addonHandler.initTranslation()
 
@@ -144,6 +153,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         # filter and the symbols above are for those screens as well.
         if not _secure_mode():
             wx.CallAfter(self._createMenu)
+
+    # NVDA looks for this name in the plugin's own class
+    def chooseNVDAObjectOverlayClasses(self, obj, clsList):
+        """The pauses of Laprdus in NVDA's voice settings, in milliseconds."""
+        if _pauseSliders is not None:
+            _pauseSliders.choose_overlay(obj, clsList)
 
     def _filterSpeech(self, speechSequence):
         """speech.extensions.filter_speechSequence: while Laprdus speaks, its
