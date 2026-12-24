@@ -53,6 +53,29 @@ fn minus_end(t: Text, pos: usize) -> usize {
     }
 }
 
+/// Whether the minus from `sign` to `stop` belongs to the amount before it,
+/// which ends with its currency at `amount_end` (2.150,00 €-).
+///
+/// Not where the text goes on behind it: a word, a number or a dollar sign,
+/// and what is opened there, a bracket or a quotation: Karta 20 € - (novo),
+/// 20 EUR - "akcija". Until 2026-12-24 those two were read as negative. A
+/// bracket behind a minus written on to the currency is a remark about the
+/// balance (2.150,00 €- (dug)), unless it is written on to the minus. The end
+/// of a line ends the amount as the end of the text does.
+fn is_trailing_minus(t: Text, amount_end: usize, sign: usize, stop: usize) -> bool {
+    let next = t.skip_spaces(stop);
+    if next < t.len() && (is_word_byte(t.at(next)) || t.at(next) == b'$') {
+        return false;
+    }
+    let behind = if sign == amount_end { stop } else { next };
+    match t.at(behind) {
+        b'(' | b'[' | b'{' | b'-' => false,
+        // One that closes has no word right behind it
+        b'"' | b'\'' | b'*' | b'_' | b'#' | b'@' => !is_word_byte(t.at(behind + 1)),
+        _ => true,
+    }
+}
+
 /// Digit mode has no grammatical hook to expand a unary minus. Make it a
 /// word before punctuation is segmented, preserving T-2, ranges and phones.
 pub(super) fn read_digit_mode_minus(t: Text, i: usize, out: &mut Out) {
@@ -165,13 +188,11 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
             end = stop;
         }
     }
-    // A trailing minus is financial notation only with an explicit currency,
-    // and at the end of the token; a dash followed by another value stays a range.
+    // A trailing minus is financial notation only with an explicit currency.
     if currency.is_some() && !negative && !positive {
-        let sign_start = t.skip_spaces(end);
-        let stop = minus_end(t, sign_start);
-        let next = t.skip_spaces(stop);
-        if stop > sign_start && (next == t.len() || (!is_word_byte(t.at(next)) && t.at(next) != b'$')) {
+        let sign = t.skip_spaces(end);
+        let stop = minus_end(t, sign);
+        if stop > sign && is_trailing_minus(t, end, sign, stop) {
             negative = true;
             end = stop;
         }

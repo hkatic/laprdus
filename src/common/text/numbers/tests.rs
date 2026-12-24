@@ -403,6 +403,61 @@ fn currency_formats_normalize_grouping_signs_and_affixes() {
     assert_eq!(digits(Croatian, "− 2500"), "minus dva pet nula nula");
 }
 
+/// A code review's finding: a price with a dash after it was read as negative
+/// where the dash was followed by anything but a word or a number.
+#[test]
+fn a_dash_after_a_price_is_not_a_minus() {
+    for text in [
+        "Karta 20 € - Novo",
+        "Karta 20 € - (novo)",
+        "Karta 20 € - [novo]",
+        "Cijena je 20 EUR - \"akcija\"",
+        "Cijena je 20 EUR - 'akcija'",
+        "Cijena je 20 EUR - *akcija*",
+        "Karta $20 - (new)",
+        "Karta 20 € − (novo)",
+        "Karta 20 € -- novo",
+        "Karta 20 €-(novo)",
+        "Karta 20 €-\"akcija\"",
+        "Karta 20 €--",
+    ] {
+        for language in [Croatian, Serbian, Bosnian, Slovenian] {
+            assert!(!numbers(language, text).contains("minus"), "{text}: {}", numbers(language, text));
+            assert!(!digits(language, text).contains("minus"), "{text}: {}", digits(language, text));
+        }
+    }
+    assert_eq!(numbers(Croatian, "Karta 20 € - 30 €"), "Karta dvadeset eura - trideset eura");
+    // The minus of a balance, wherever nothing goes on behind it: at the end
+    // of the text, the sentence or the line, whatever the next line begins
+    // with, before what closes, and in the cell of a table
+    let twenty = "minus dvadeset eura";
+    for (text, expected) in [
+        ("Stanje 20 €-", "Stanje MINUS"),
+        ("Stanje 20 €- (dug)", "Stanje MINUS (dug)"),
+        ("Stanje 20 €-, dug", "Stanje MINUS, dug"),
+        ("Stanje 20 €-\nDug", "Stanje MINUS\nDug"),
+        ("Stanje 20 € -", "Stanje MINUS"),
+        ("Stanje 20 € - ", "Stanje MINUS "),
+        ("Stanje 20 € -.", "Stanje MINUS."),
+        ("Stanje 20 € - .", "Stanje MINUS ."),
+        ("Stanje 20 € - , dug", "Stanje MINUS , dug"),
+        ("Stanje \"20 € -\"", "Stanje \"MINUS\""),
+        ("Stanje \"20 € -\" je dug", "Stanje \"MINUS\" je dug"),
+        ("**Stanje: 20 € -**", "**Stanje: MINUS**"),
+        ("(stanje 20 € -)", "(stanje MINUS)"),
+        ("(stanje 20 € - )", "(stanje MINUS )"),
+        ("Stanje (20 € - )", "Stanje MINUS"),
+        ("| Stanje | 20 € - | siječanj |", "| Stanje | MINUS | siječanj |"),
+        ("Stanje: 20 € -\n\nLijep pozdrav", "Stanje: MINUS\n\nLijep pozdrav"),
+        ("Kupnja 20 € -\r\nUplata 20 € -", "Kupnja MINUS\r\nUplata MINUS"),
+        ("20 € -\n+20 €", "MINUS\nplus dvadeset eura"),
+        ("20 EUR -\nEUR 20 -", "MINUS\nMINUS"),
+        ("20- €", "MINUS"),
+    ] {
+        assert_eq!(numbers(Croatian, text), expected.replace("MINUS", twenty), "{text}");
+    }
+}
+
 #[test]
 fn currency_reading_keeps_the_language_and_ordinary_numeric_meanings() {
     assert_eq!(numbers(Serbian, "-2.150,00 €"), "minus dve hiljade sto pedeset zarez nula nula evra");

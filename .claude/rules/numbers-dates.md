@@ -56,7 +56,11 @@ become words before punctuation segmentation; currency follows the amount
 with the existing language's grammatical forms. Preserve fractional zeros
 and the number mode. Digit mode also speaks an ordinary unary minus. Do not
 infer a negative value from parentheses without a currency marker or mistake
-an identifier/range hyphen for a minus. Sources, ambiguities and limits are in
+an identifier/range hyphen for a minus. A hyphen behind the currency is the
+amount's minus unless a word, a number, an opening bracket or a quotation
+follows (`is_trailing_minus()`; *Karta 20 € - (novo)* is a dash since
+2026-12-24, I-98); a line's end ends the amount, so the rows of a statement
+keep their signs. Sources, ambiguities and limits are in
 `docs/formant.md`, "Currency amounts"; the currency tests cover normalization
 (`currency_*` in `src/common/text/numbers/tests.rs`) and both audio renderers
 (`currency_amounts_speak_their_value_minus_and_unit_before_punctuation` in

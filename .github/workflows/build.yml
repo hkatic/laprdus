@@ -334,6 +334,11 @@ jobs:
           rustup default stable
           rustup target add aarch64-apple-darwin x86_64-apple-darwin aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
           xcodebuild -version
+      - name: Tests of the tarball's and the TestFlight scripts
+        working-directory: .
+        run: |
+          bash tests/macos/test_tarball_scripts.sh
+          python3 tests/nightly/test_testflight_distribute.py
       # The app and the extension bundle data/voices and data/dictionary.
       - name: Voice data and dictionaries
         working-directory: .
@@ -436,9 +441,21 @@ jobs:
         if: inputs.nightly && env.NIGHTLY_SIGNING == 'true'
         working-directory: .
         run: |
-          scripts/upload-testflight.sh --api-key "${ASC_KEY_PATH}" --api-key-id "${ASC_KEY_ID}" \
-            --api-issuer "${ASC_ISSUER_ID}" --build-number "${APPLE_BUILD}"
           version="$(sed -n 's/.*MARKETING_VERSION = \([0-9.]*\);.*/\1/p' src/platform/apple/Laprdus/Laprdus.xcodeproj/project.pbxproj | sort -u | head -n 1)"
+          # App Store Connect takes a build number once, unless it could not
+          # process the build, and the number is the commit's: a night that
+          # failed after the upload and is run again, or comes again the next
+          # night with nothing new on dev, has its build there already and
+          # goes on with it.
+          state="$(python3 -I scripts/testflight_distribute.py --state --api-key "${ASC_KEY_PATH}" \
+            --api-key-id "${ASC_KEY_ID}" --api-issuer "${ASC_ISSUER_ID}" --bundle-id com.hrvojekatic.Laprdus \
+            --version "${version}" --build "${APPLE_BUILD}")"
+          case "${state}" in
+            missing|FAILED|INVALID)
+              scripts/upload-testflight.sh --api-key "${ASC_KEY_PATH}" --api-key-id "${ASC_KEY_ID}" \
+                --api-issuer "${ASC_ISSUER_ID}" --build-number "${APPLE_BUILD}" ;;
+            *) echo "::notice::App Store Connect has Laprdus ${version} (${APPLE_BUILD}) already (${state}): it is not uploaded again." ;;
+          esac
           echo "APPLE_VERSION=${version}" >> "${GITHUB_ENV}"
           echo "build=${version} (${APPLE_BUILD})" >> "${GITHUB_OUTPUT}"
       # The same testers, the same links: the build goes into the groups the
@@ -450,11 +467,13 @@ jobs:
         if: inputs.nightly && env.NIGHTLY_SIGNING == 'true'
         working-directory: .
         env:
-          GROUPS: ${{ vars.TESTFLIGHT_GROUPS }}
+          # (not GROUPS: that is bash's own array of the user's group ids,
+          # which it does not take from the environment)
+          TESTFLIGHT_GROUPS: ${{ vars.TESTFLIGHT_GROUPS }}
           NIGHTLY: ${{ inputs.nightly }}
           CHANGES: ${{ inputs.changes }}
         run: |
-          if [ -z "${GROUPS}" ]; then
+          if [ -z "${TESTFLIGHT_GROUPS}" ]; then
             echo "::warning::The variable TESTFLIGHT_GROUPS is not set: the build is in TestFlight, but only internal groups with automatic distribution get it (.claude/rules/nightly.md)."
             exit 0
           fi
@@ -466,7 +485,7 @@ jobs:
           } > "${RUNNER_TEMP}/what-to-test.txt"
           python3 -I scripts/testflight_distribute.py --api-key "${ASC_KEY_PATH}" --api-key-id "${ASC_KEY_ID}" \
             --api-issuer "${ASC_ISSUER_ID}" --bundle-id com.hrvojekatic.Laprdus --version "${APPLE_VERSION}" \
-            --build "${APPLE_BUILD}" --groups "${GROUPS}" --what-to-test "${RUNNER_TEMP}/what-to-test.txt"
+            --build "${APPLE_BUILD}" --groups "${TESTFLIGHT_GROUPS}" --what-to-test "${RUNNER_TEMP}/what-to-test.txt"
       - name: Remove the nightly keychain and key
         if: always() && inputs.nightly && env.NIGHTLY_SIGNING == 'true'
         run: |

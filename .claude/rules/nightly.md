@@ -4,6 +4,7 @@ paths:
   - "tools/nightly/**"
   - "scripts/upload-testflight.sh"
   - "scripts/testflight_distribute.py"
+  - "tests/nightly/**"
   - "src/platform/android/app/src/nightly/**"
 ---
 # Nightly builds
@@ -73,6 +74,14 @@ A nightly is a **pre-release of the version `Cargo.toml` names**: `<version>-nig
 3. Sets "What to Test" from the night's changes, and turns on the testers' notification.
 4. Adds the build to every group the repository variable `TESTFLIGHT_GROUPS` names (comma-separated). An internal group with access to all builds is left alone.
 5. Submits the build to Beta App Review when a group is external.
+
+**A night that is repeated (2026-12-24, I-102).** The build number is the commit's count, and App Store Connect takes a number once, unless it could not process the build (Apple's help, "Build upload statuses"). So the workflow first asks `testflight_distribute.py --state`, which prints the build's processing state or `missing`, and uploads only a missing or a failed one (the distribution waits 15 minutes before it takes a failed build for this run's); the distribution goes on with the build that is there, adds it only to the groups that do not have it, and takes "submitted already" for an answer. Until then a night that failed after its upload could not be repaired, neither by `gh run rerun --failed` nor by the next night with no new commit on `dev`: the second upload was refused.
+
+**A fault that passes (2026-12-24, I-103).** Every request is sent again after HTTP 429 and 5xx, a timeout or a lost connection, after 5, 15, 30, 60 and 120 seconds; any other answer ends the run at once. The script asks once a minute for up to 75 minutes, and one such answer among them failed the night. Before a change is sent again the script looks whether the first one arrived (`done` of `Connect.request()`).
+
+**The groups' variable is `TESTFLIGHT_GROUPS` inside the step too.** Until 2026-12-24 the step called it `GROUPS`, which bash keeps for the ids of the user's groups and does not take from the environment: the script would have looked for a TestFlight group named "20". No nightly had got that far.
+
+Test, against a stand-in for App Store Connect on this machine: `python tests/nightly/test_testflight_distribute.py`; the Apple job runs it. It also checks that no workflow sets a variable bash keeps for itself.
 
 The testers keep their invitations and public links, and the TestFlight app shows each new build. Without `TESTFLIGHT_GROUPS` the build is uploaded and a warning says only internal groups with automatic distribution get it. `--dry-run` reads but sends no change; with `--api-key-id DRYRUN` it only makes a token.
 

@@ -8234,6 +8234,21 @@ Whole-number mode reads cardinal values; digit mode reads the digits without
 speaking thousands separators. Hyphen-minus and Unicode minus become *minus*,
 including `-$2,150.00`, `$-2,150.00`, `2.150,00- €` and `2.150,00 €−`;
 `($2,150.00)` is negative, while `(2.150,00)` alone is ordinary parentheses.
+
+A hyphen or a minus behind the currency is the amount's (`2.150,00 €-`,
+`2.150,00 € -`) unless the text goes on behind it: with a word, a number or a
+dollar sign, as from the beginning, and since 2026-12-24 (I-98) also with a
+bracket or a quotation, *Karta 20 € - (novo)*, *20 EUR - "akcija"*, which were
+read as *minus dvadeset eura*. Hrvatski pravopis writes the dash with a space
+on both sides ([Crtica](https://pravopis.hr/pravilo/crtica/69/)), and a hyphen
+is often typed for it. The end of a line ends the amount as the end of the
+text does, so the rows of a statement keep their signs, and so do a cell of a
+table and an amount before a closing bracket or a straight closing quotation
+mark. A bracket set off by a space from a minus written on to the currency is
+a remark about the balance: `2.150,00 €- (dug)` is negative. Before a
+typographic quotation mark (`“`, `”`, `«`) the minus has never been
+recognized.
+
 A minus, currency noun and decimal word are emitted before punctuation
 segmentation, so the engine's punctuation processing cannot silence them.
 A host must still supply those characters; symbols removed before synthesis

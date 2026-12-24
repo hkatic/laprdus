@@ -6,6 +6,27 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## A seventh code review of `beta` (2026-12-24)
+
+Eight findings of a review of `beta`, each confirmed before anything was changed: I-97 to I-104, and what the sixth of them showed of the nightly's groups, I-105. Only the prices of I-98 sound different.
+
+In order:
+
+1. [x] NVDA: the engine is destroyed only when the speech thread has ended (I-97; the commit of this entry)
+2. [x] A dash after a price is not a minus (I-98; the commit of this entry)
+3. [x] After a panic the engine puts the user's voice, language and settings back (I-99; the commit of this entry)
+4. [x] The length of a long silence does not run over (I-100; the commit of this entry)
+5. [x] The Linux packages are built from the tarball just made (I-101; the commit of this entry)
+6. [x] A nightly can be repeated after its TestFlight upload (I-102), and its build goes to the groups the variable names (I-105; the commit of this entry)
+7. [x] A passing fault of App Store Connect does not end the nightly (I-103; the commit of this entry)
+8. [x] macOS: the installed removal script removes its own installation (I-104; the commit of this entry)
+
+To check by hand (the maintainer):
+- NVDA: reset the configuration (NVDA+Ctrl+R), exit, and change the synthesizer, in the middle of a long text at a slow rate (I-97).
+- *Karta 20 € - (novo)* and *Stanje 20 €-* (I-98).
+- On the Mac: `./install.sh ~/laprdus-test` of the tarball, then the removal command it prints (I-104); the Linux packages with an older `laprdus-*.tar.xz` in `dist/linux-packages/` (I-101).
+- The first nightly with the Apple secrets, and "Re-run failed jobs" of one (I-102, I-105).
+
 ## A sixth code review of `beta` (2026-12-23)
 
 Two findings of a review of `beta`, each reproduced before anything was changed: I-94 and I-95, and what the first of them showed of the Speech Dispatcher module, I-96. Nothing that works today changes: a text without SSML does not reach the code of I-94, every command line of the repository's packages, scripts and workflows is taken as before, and the module answers a session of its protocol with the bytes it answered with before.

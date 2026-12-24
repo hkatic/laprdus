@@ -39,6 +39,8 @@ What is covered:
   next utterance is spoken whole; a long text is played clause by clause;
 - a setting NVDA changes while the speech thread synthesizes waits for the
   item to end;
+- terminate() in the middle of an utterance: the player is stopped until the
+  speech thread has ended, and the engine is destroyed only then;
 - NVDA's voice dictionaries follow the voices' names: those of the old
   names are copied once at the start, and the dictionary of the name in the
   saved language, or in a newly chosen one, is loaded;
@@ -626,6 +628,90 @@ def test_cancel():
     synth.terminate()
 
 
+def test_terminate_while_speaking():
+    """NVDA closes the driver in the middle of an utterance: on exit, when the
+    user chooses another synthesizer, and when the configuration is reset.
+    The speech thread can then be inside the
+    engine's call, waiting in the player's feed() for the audio before to be
+    played: the one stop NVDA gives does not reach a feed() that begins just
+    after it. The driver waited a second for the thread and destroyed the
+    engine whether it had come back or not; the thread went on in freed
+    memory."""
+    write_settings()
+    text = "Prva rečenica. Druga rečenica. Treća rečenica."
+
+    def close_while_feeding(stops_needed, released=None):
+        """Close a driver whose player blocks in feed() until it has been
+        stopped `stops_needed` times (None: a device that hangs until
+        `released`). What terminate() left, and how long it took."""
+        synth = new_synth()
+        engine, thread = synth._engine, synth._speakThread
+        destroyed = []
+        real_destroy = engine.destroy
+
+        def destroy():
+            destroyed.append(thread.is_alive())
+            real_destroy()
+
+        engine.destroy = destroy
+        feeding = threading.Event()
+        release = released or threading.Event()
+        stops = []
+
+        def feed(_data):
+            feeding.set()
+            release.wait(10)
+
+        def stop():
+            if feeding.is_set():
+                stops.append(1)
+                if stops_needed is not None and len(stops) >= stops_needed:
+                    release.set()
+
+        S.HOOKS.update(feed=feed, stop=stop)
+        try:
+            del S.FED[:]
+            synth.speak([text, IndexCommand(1)])
+            check("the thread is in feed()", feeding.wait(10))
+            began = time.monotonic()
+            synth.terminate()
+            return synth, engine, thread, destroyed, time.monotonic() - began
+        finally:
+            S.HOOKS.update(feed=None, stop=None)
+
+    for name, stops_needed in (
+        ("closed while a clause is fed", 1),
+        # The stop that comes between the thread's look at _stale() and its
+        # feed(): the clause is fed after it
+        ("closed just before a clause is fed", 3),
+    ):
+        synth, engine, thread, destroyed, seconds = close_while_feeding(stops_needed)
+        check("%s: the thread has ended" % name, not thread.is_alive())
+        check("%s: the engine is destroyed after it" % name, destroyed == [False] and synth._engine is None, destroyed)
+        check("%s: at once" % name, seconds < 0.9, seconds)
+        check("%s: nothing more is fed" % name, len(S.FED) == 1, len(S.FED))
+
+    # An audio device that hangs: NVDA is not kept waiting (by a player whose
+    # stop() returns, NVDA's since 2020.4), and the engine stays as long as
+    # the thread is in it
+    released = threading.Event()
+    synth, engine, thread, destroyed, seconds = close_while_feeding(None, released)
+    check("a player that hangs does not keep NVDA waiting", seconds < 3, seconds)
+    check("the engine the thread is in is not destroyed",
+          thread.is_alive() and not destroyed and bool(engine._handle))
+    released.set()
+    thread.join(10)
+    check("the thread ends when the player lets go of it", not thread.is_alive() and len(S.FED) == 1)
+    engine.destroy()
+    synth._engine = None
+
+    # A driver nobody is speaking with
+    synth = new_synth()
+    thread = synth._speakThread
+    synth.terminate()
+    check("an idle driver closes", not thread.is_alive() and synth._engine is None)
+
+
 def names(synth):
     return [voice.displayName for voice in synth.availableVoices.values()]
 
@@ -1161,6 +1247,7 @@ if __name__ == "__main__":
     test_items_and_phone_numbers()
     test_carried_periods_and_the_settings_file()
     test_cancel()
+    test_terminate_while_speaking()
     test_voices_follow_the_language()
     test_a_language_the_voice_does_not_speak_switches_to_zvonko()
     test_saved_settings_load_cleanly()

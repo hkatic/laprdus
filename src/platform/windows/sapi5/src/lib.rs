@@ -43,7 +43,7 @@ use laprdus::config::{UserConfig, UserSettings};
 use laprdus::engine::{Engine, Error};
 use laprdus::language::Language;
 use laprdus::markup::Piece;
-use laprdus::{SAMPLE_RATE, silence};
+use laprdus::{SAMPLE_RATE, samples_in, silence};
 use runs::{Prosody, Run, runs_of};
 use std::cell::Cell;
 use std::ffi::c_void;
@@ -137,6 +137,20 @@ struct Base {
 fn should_stop(site: &ISpTTSEngineSite) -> bool {
     // SAFETY: a plain call on a valid interface.
     unsafe { site.GetActions() & SPVES_ABORT.0 as u32 != 0 }
+}
+
+/// Hands silence to `write` in the pieces speech goes out in. SAPI itself cuts
+/// a `<silence>` or a `<break>` at 65.535 seconds, but the field has 32 bits
+/// of milliseconds, weeks of it, for a host that calls the engine without
+/// SAPI: neither may be made at once nor keep a stop waiting.
+fn write_silence(duration_ms: u32, mut write: impl FnMut(&[i16]) -> ControlFlow<()>) -> ControlFlow<()> {
+    let mut left = samples_in(duration_ms);
+    while left > 0 {
+        let piece = left.min(CHUNK_SAMPLES);
+        write(&[0; CHUNK_SAMPLES][..piece])?;
+        left -= piece;
+    }
+    ControlFlow::Continue(())
 }
 
 /// The number a bookmark's text begins with, as C's `_wtol` reads it: what a
@@ -296,7 +310,7 @@ impl Voice {
                 Run::Silence(ms) => {
                     // The user's pause between words is not added to it
                     self.engine.note_host_pause(None);
-                    if write(&silence(*ms).collect::<Vec<_>>()).is_break() {
+                    if write_silence(*ms, &mut write).is_break() {
                         break;
                     }
                     separated = true;
@@ -570,4 +584,29 @@ pub extern "system" fn DllInstall(install: BOOL, _command_line: PCWSTR) -> HRESU
         let _ = DllUnregisterServer();
     }
     result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_long_silence_is_written_piece_by_piece_until_the_host_stops_it() {
+        for (ms, samples) in [(0, 0), (1, 22), (500, 11_025), (200_000, 4_410_000)] {
+            let mut written = 0;
+            let done = write_silence(ms, |piece| {
+                assert!(!piece.is_empty() && piece.len() <= CHUNK_SAMPLES && piece.iter().all(|&sample| sample == 0));
+                written += piece.len();
+                ControlFlow::Continue(())
+            });
+            assert!(done.is_continue() && written == samples, "{ms} ms: {written}");
+        }
+        // Seven weeks of it, and the host stops at the third piece
+        let mut pieces = 0;
+        let done = write_silence(u32::MAX, |_| {
+            pieces += 1;
+            if pieces == 3 { ControlFlow::Break(()) } else { ControlFlow::Continue(()) }
+        });
+        assert!(done.is_break() && pieces == 3);
+    }
 }
