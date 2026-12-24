@@ -27,6 +27,14 @@ character at a position, never the byte (`t.at(i) >= 0x80`): until then *„7.
 listopada“* was *sedam. listopada* and *„Kava 8 €“* had no *eura*. Test:
 `typographic_quotation_marks_are_what_the_straight_ones_are`.
 
+The only blanks a rule needs to know are the space and the tab. A no-break,
+narrow no-break, thin or any other Unicode space is made an ordinary blank, one
+for one, at the top of `convert_numbers()` and `convert_digits()`
+(`ordinary_blanks()` in `src/common/text/numbers/mod.rs`, 2026-12-25, I-121), so
+never add one of them to a rule: until then some rules knew three of them, and
+with a no-break space *do 7. listopada* was *do sedam. listopada*. Test:
+`a_no_break_space_is_an_ordinary_blank`.
+
 ### Telephone numbers
 
 `convert()` of `src/common/text/numbers/phone.rs` runs before grammatical number rules
@@ -235,9 +243,10 @@ range): slashes (`18/11/2026`, `18/11/26`), hyphens (`18-11-2026`, U+2011
 too), the year first (`2026-11-18`, `2026/11/18`, `2026.11.18`, with the time
 of ISO 8601 `2026-11-18T10:30`), the month first where the second number is no
 month (`11/18/2026`), a Roman month I-XII in capitals (`18.XI.2026.`,
-`18. XI. 2026.`, `18/XI/2026`), and no-break, narrow no-break or thin spaces
-after the periods. Not dates: a day and month without a year with slashes or
-hyphens (`1/2`, `24/7`, `10-15`), a two-digit year with hyphens (`10-12-14`),
+`18. XI. 2026.`, `18/XI/2026`); a no-break or thin space after the periods is
+an ordinary blank by then (`ordinary_blanks()`, above). Not dates: a day and
+month without a year with slashes or hyphens (`1/2`, `24/7`, `10-15`), a
+two-digit year with hyphens (`10-12-14`),
 a Roman month without a year (`1. I. Kant`), numbers glued to more groups or
 letters, a number after *telefon, tel, mob, faks*. `parse_date()` refuses a
 date followed by more dotted groups (`10.10.10.10`). hr, sr, bs: the year

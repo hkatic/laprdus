@@ -11,12 +11,11 @@ Testers are named by role only.
 
 ## Open
 
-### I-121 A number behind a no-break space loses its grammar, a telephone number its groups
+### I-122 The dark mode test fails where Windows shows the access keys from the start
 
-- **Where:** the engine, every language; texts of web pages above all, where a no-break space keeps a number and its word on one line. Not NVDA, which sends a blank for the ordinary no-break space (checked with the code of NVDA 2026.3.3); it hands on the narrow no-break and the thin space
-- **Found:** while fixing I-120, 2026-12-24
-- **What happens:** with a no-break, a narrow no-break or a thin space in place of the blank, *do 7. listopada* is read *do sedam. listopada*, *u 1. razredu* *u jedan. razredu*, *za 2 kuće* *za dva kuće*, *ima 1 000 000 ljudi* digit by digit, *traje 2x* *traje dva x*, and *Nazovi 091 234 5678* has no groups. The space behind the number does it too: *7. listopada*, *1. mjesto*. Prices, units with a number before them and clock times with a colon are right
-- **Cause:** that of I-118: the number reader takes every character that is not ASCII for a letter (`is_word()` in `src/common/text/numbers/scan.rs`), and several of its rules look for the ordinary blank alone
+- **Where:** `tests/windows/test_configurator_dark_mode.py` alone; the Configurator is right
+- **Found:** while testing I-121, 2026-12-25
+- **What happens:** *unticked looks as before* and *its access key is underlined* fail, each time. The test takes its first picture of the check box for one without access keys and focus, and Windows had opened the dialog with both shown (`WM_QUERYUISTATE` 0); the day before the same test passed. With the two hidden first (`WM_CHANGEUISTATE`, `UIS_SET`) all 52 checks pass
 
 ### I-34 Polish: godz. after a number is read as godzina whatever the number
 
@@ -27,6 +26,17 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-121 A number beside a no-break space lost its grammar, a telephone number its groups
+
+- **Where:** the engine, every language, in both number modes; texts of web pages above all, where a no-break space keeps a number and its word on one line. NVDA sends a blank for the ordinary no-break space (checked with the code of NVDA 2026.3.3) and hands on the narrow no-break and the thin space
+- **Reported:** found while fixing I-120, 2026-12-24
+- **Was:** with a no-break, a narrow no-break or a thin space in place of the blank, before the number or behind it, *do 7. listopada* was *do sedam. listopada*, *u 1. razredu* *u jedan. razredu*, *za 2 kuće* *za dva kuće*, *ima 1 000 000 ljudi* digit by digit, *traje 2x* *traje dva x*, and *Nazovi 091 234 5678* had no groups. The number reader took these spaces for letters, and several of its rules looked for the ordinary blank alone
+- **Now:** every space of Unicode is an ordinary blank to it
+- **Checked:** the golden corpus, the 17,836 sentences of SUK 1.1 and the 1,449 telephone spellings, each with a no-break, a narrow no-break and a thin space in place of every blank, are read as with blanks. Old engine against new, no word of them moved
+- **Tests:** `a_no_break_space_is_an_ordinary_blank` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear, with the text of a web page (examples in `TODO.md`)
+
 ### I-120 A telephone number without its plus sign was not recognized after *tel.*
 
 - **Where:** NVDA with the punctuation level "none", which takes the plus sign of *Tel. +385 91 234 5678* before the engine sees it; every language, in both number modes
@@ -35,7 +45,7 @@ Testers are named by role only.
 - **Now:** it is one only where it is glued to the number (*3,385 91 123 4567*)
 - **Checked:** old engine against new: no reading of the golden corpus, of 17,836 sentences of SUK 1.1 and of 1,449 telephone spellings moved
 - **Tests:** `a_telephone_number_without_its_plus_sign_follows_a_period_or_a_comma` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
+- **Fixed in:** 309843e7
 - **To confirm:** the maintainer, by ear, with NVDA's punctuation level "none": *Tel. +385 91 234 5678*
 
 ### I-119 A telephone number wholly in brackets was read without its groups

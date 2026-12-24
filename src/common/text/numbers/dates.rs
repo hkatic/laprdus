@@ -3,7 +3,7 @@
 //!
 //! A date is written in many ways (a listener's report of 2026-11-18, and
 //! the forms the lists of national date formats give: slashes, hyphens, the
-//! year first as in ISO 8601, the month as a Roman numeral, typeset spaces):
+//! year first as in ISO 8601, the month as a Roman numeral):
 //!
 //! | written | read as |
 //! |---|---|
@@ -12,7 +12,6 @@
 //! | `2026-11-18T10:30` | `18.11.2026 10:30` |
 //! | `11/18/2026` (no month 18: month first) | `18.11.2026` |
 //! | `18.XI.2026.`, `18. XI. 2026.`, `18/XI/2026` | `18.11.2026.` |
-//! | `18.` + no-break or thin space + `11.` ... | `18. 11. ...` |
 //!
 //! Rewriting the text before the numbers are read gives every form the same
 //! words, cases and pauses as the dotted one in every language, with the
@@ -127,13 +126,6 @@ fn separator(text: &str, i: usize) -> Option<(char, usize)> {
     }
 }
 
-/// One space as a typesetter writes it after an ordinal's period: no-break
-/// space, narrow no-break space, thin space. Its end.
-fn typeset_space(text: &str, i: usize) -> Option<usize> {
-    let c = text[i..].chars().next()?;
-    matches!(c, '\u{A0}' | '\u{202F}' | '\u{2009}').then(|| i + c.len_utf8())
-}
-
 /// The month a Roman numeral at `i` stands for (I to XII, capitals), and its
 /// end.
 fn roman_month(text: &str, i: usize) -> Option<(usize, u32)> {
@@ -227,47 +219,20 @@ fn written_date(text: &str, i: usize) -> Option<(usize, String)> {
         return Some((year_end, dotted(day, month, &text[year_at..year_end])));
     }
 
-    // Periods from here on
+    // Periods and a Roman month, one space allowed after each period:
+    // 18.XI.2026., 18. XI. 2026.
     if bytes.get(day_end) != Some(&b'.') || !(1..=31).contains(&first) {
         return None;
     }
-    let after_day = day_end + 1;
-    // One space of any kind after a period
-    let space = |at: usize| match bytes.get(at) {
-        Some(b' ') => (at + 1, false),
-        _ => typeset_space(text, at).map_or((at, false), |end| (end, true)),
-    };
-    let (month_at, typeset_first) = space(after_day);
-
-    // A Roman month: 18.XI.2026., 18. XI. 2026.
-    if let Some((roman_end, month)) = roman_month(text, month_at) {
-        if bytes.get(roman_end) != Some(&b'.') {
-            return None;
-        }
-        let (year_at, _) = space(roman_end + 1);
-        let year_end = digits_end(bytes, year_at);
-        if !matches!(year_end - year_at, 2 | 4) || !ends_a_number(text, year_end) {
-            return None;
-        }
-        return Some((year_end, dotted(first, month, &text[year_at..year_end])));
-    }
-
-    // Typeset spaces: 18.&nbsp;11.&nbsp;2026. becomes 18. 11. 2026.
-    let (month_end, month) = group(bytes, month_at, 1..=2)?;
-    if !(1..=12).contains(&month) || bytes.get(month_end) != Some(&b'.') {
+    let skip_space = |at: usize| at + usize::from(bytes.get(at) == Some(&b' '));
+    let (roman_end, month) = roman_month(text, skip_space(day_end + 1))?;
+    if bytes.get(roman_end) != Some(&b'.') {
         return None;
     }
-    let (year_at, typeset_second) = space(month_end + 1);
-    if !typeset_first && !typeset_second {
-        return None;
-    }
-    let mut date = format!("{}. {}.", &text[i..day_end], &text[month_at..month_end]);
+    let year_at = skip_space(roman_end + 1);
     let year_end = digits_end(bytes, year_at);
-    if year_end > year_at {
-        date.push(' ');
-        date.push_str(&text[year_at..year_end]);
-        return Some((year_end, date));
+    if !matches!(year_end - year_at, 2 | 4) || !ends_a_number(text, year_end) {
+        return None;
     }
-    // A day and a month alone: only the first space was typeset
-    typeset_first.then_some((month_end + 1, date))
+    Some((year_end, dotted(first, month, &text[year_at..year_end])))
 }

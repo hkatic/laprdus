@@ -22,7 +22,7 @@ const TOKENS: [(&str, Currency, bool); 4] = [
 /// Whether an amount may start at `pos`: not inside a word, an identifier or
 /// another number.
 fn is_amount_boundary(t: Text, pos: usize) -> bool {
-    if pos == 0 || t.spaces_begin(pos) != pos {
+    if pos == 0 || t.blanks_begin(pos) != pos {
         return true;
     }
     !t.is_word(pos - 1) && !matches!(t.at(pos - 1), b'_' | b'/' | b'-' | b'+' | b'.' | b',')
@@ -53,7 +53,7 @@ fn stands_behind_text(t: Text, pos: usize) -> bool {
     // asterisks of **Pizza** - 8 € and characters that are not seen
     let marks = |c: char| matches!(c, '\u{FDD0}'..='\u{FDEF}' | '*' | '_' | '\u{AD}' | '\u{200B}'..='\u{200F}' | '\u{2060}' | '\u{FEFF}');
     let before = t.str(0, pos).trim_end_matches(marks);
-    let line = before.strip_suffix([' ', '\u{A0}', '\u{2009}', '\u{202F}']).unwrap_or(before);
+    let line = before.strip_suffix(' ').unwrap_or(before);
     let set_off = line.len() < before.len();
     let line = line.trim_end_matches(marks);
     line.chars().next_back().is_some_and(|c| match c {
@@ -90,7 +90,7 @@ fn is_gap(t: Text, from: usize, to: usize) -> bool {
 /// (Pizza, -, 8 €), behind another such one too. A tab before it and blanks
 /// behind it are the sign of an amount that fills its cell.
 fn goes_on_from_text(t: Text, sign: usize, stop: usize, next: usize) -> bool {
-    let before = t.spaces_begin(sign);
+    let before = t.blanks_begin(sign);
     let cell = |from, to| t.str(from, to).contains('\t');
     let alone = if cell(before, sign) {
         cell(stop, next) && before > 0 && t.at(before - 1) != b'\n'
@@ -109,7 +109,7 @@ fn goes_on_from_text(t: Text, sign: usize, stop: usize, next: usize) -> bool {
 /// 30), nor one set off before an amount with its own (EUR - 20 €; $-30 USD is
 /// one amount).
 fn is_own_prefix(t: Text, pos: usize, i: usize, out: &Out) -> bool {
-    let end = t.spaces_begin(pos);
+    let end = t.blanks_begin(pos);
     TOKENS.iter().any(|&(text, _, code)| {
         t.has_before(end, text)
             && (!code || is_amount_boundary(t, end - text.len()))
@@ -128,7 +128,7 @@ fn is_own_prefix(t: Text, pos: usize, i: usize, out: &Out) -> bool {
 /// Konzum -30,00 € is negative. So is an amount at a beginning (- 30 €,
 /// Stanje: - 30 €) and one behind the minus sign itself, U+2212.
 fn is_dash(t: Text, sign: usize, stop: usize, start: usize, i: usize, out: &Out) -> bool {
-    let set_off = t.spaces_begin(sign) != sign;
+    let set_off = t.blanks_begin(sign) != sign;
     !t.has(sign, "\u{2212}")
         && if set_off { stop < start } else { start < i || currency_ends(t, sign) }
         && goes_on_from_text(t, sign, stop, start)
@@ -141,10 +141,10 @@ fn is_dash(t: Text, sign: usize, stop: usize, start: usize, i: usize, out: &Out)
 /// of its own (`prefixed`). Accounts write a negative amount in brackets on its
 /// own: (30 €), Stanje: (30 €), $(2,150.00), and behind another: (30 €) (20 €).
 fn remark_begin(t: Text, open: usize, i: usize, prefixed: bool, out: &Out) -> Option<usize> {
-    let stop = t.spaces_begin(open);
+    let stop = t.blanks_begin(open);
     let sign = minus_before(t, stop);
     let dash =
-        sign < stop && stop < open && !is_gap(t, stop, open) && t.spaces_begin(sign) < sign && !t.has(sign, "\u{2212}");
+        sign < stop && stop < open && !is_gap(t, stop, open) && t.blanks_begin(sign) < sign && !t.has(sign, "\u{2212}");
     let pos = if dash { sign } else { open };
     // The bracket of an accounting negative is no longer in the output
     let is_next = t.has_before(stop, ")") && !out.0.ends_with(t.bytes(stop - 1, i));
@@ -165,7 +165,7 @@ fn has_currency(t: Text, pos: usize) -> bool {
     let mut begin = pos;
     loop {
         // (€1 000: the blank of the thousands)
-        let blanks = t.spaces_begin(begin);
+        let blanks = t.blanks_begin(begin);
         if begin > 0 && (t.is_digit(begin - 1) || matches!(t.at(begin - 1), b'.' | b',' | b'\'')) {
             begin -= 1;
         } else if t.has_before(begin, "’") {
@@ -234,12 +234,12 @@ fn is_trailing_minus(t: Text, amount_end: usize, sign: usize, stop: usize) -> bo
 /// on to either side (€20- 30, 20$-30). Until 2026-12-24 (I-111) only a dash
 /// after a price was one; the whole-number mode never had a minus there.
 pub(super) fn read_digit_mode_minus(t: Text, i: usize, out: &mut Out) {
-    let end = t.spaces_begin(i);
+    let end = t.blanks_begin(i);
     let start = minus_before(t, end);
     if start == end {
         return; // (before anything that looks back along the line)
     }
-    let before = t.spaces_begin(start);
+    let before = t.blanks_begin(start);
     // (20 $ -30 is negative, and so is $-30 in a text convert() does not take
     // for an amount)
     let is_dash = !t.has(start, "\u{2212}")
@@ -400,7 +400,7 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
     let mut dash = None;
     let mut remark = None;
     for _ in 0..3 {
-        let end = t.spaces_begin(start);
+        let end = t.blanks_begin(start);
         let signed = negative || positive;
         let sign = minus_before(t, end);
         // (not the minus an earlier amount was read with: 30,00 €- in one cell
@@ -578,7 +578,7 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
     if !out.take_back(t.bytes(start, i)) {
         return None;
     }
-    let behind_number = |pos| t.is_digit(t.spaces_begin(pos).wrapping_sub(1)) && !has_currency(t, t.spaces_begin(pos));
+    let behind_number = |pos| t.is_digit(t.blanks_begin(pos).wrapping_sub(1)) && !has_currency(t, t.blanks_begin(pos));
     if dash.or(remark).is_some_and(behind_number) && !out.is_behind_comma() {
         // Nothing would keep a number without a currency apart from the
         // amount: Soba 300 - 50 € and Soba 300 (50 €) were 350 euros

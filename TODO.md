@@ -22,8 +22,8 @@ Found in the review of the prices behind a dash or in brackets (I-106, confirmed
 2. [x] A price or a number behind a telephone number (I-109; 07ab5c20)
 3. [x] Numbers in typographic quotation marks (I-118, found on the way; 37fdceaa)
 4. [x] A telephone number wholly in brackets (I-119, found on the way; 37fdceaa)
-5. [x] A telephone number whose plus sign the screen reader took, behind *tel.* (I-120, found on the way; the commit of this entry)
-6. [ ] A number behind or before a no-break space (I-121, found on the way)
+5. [x] A telephone number whose plus sign the screen reader took, behind *tel.* (I-120, found on the way; 309843e7)
+6. [x] A number behind or before a no-break space (I-121, found on the way; the commit of this entry)
 
 To check by ear (the maintainer), in NVDA with the punctuation level "none" or "some":
 - *Kava 8,- €*, *Cijena: 1.250,- €*, *Cijena: 8,- € - 10,- €* (I-108).
@@ -31,6 +31,11 @@ To check by ear (the maintainer), in NVDA with the punctuation level "none" or "
 - *„Kava 8 €“*, *„7. listopada“*, *„1. mjesto“* (I-118).
 - *Ivan (091 234 5678)* (I-119).
 - *Tel. +385 91 234 5678* with NVDA's punctuation level "none" (I-120).
+- With a narrow no-break space (U+202F) for each blank, since NVDA sends an ordinary blank for U+00A0: *do 7. listopada*, *u 1. razredu*, *za 2 kuće*, *ima 1 000 000 ljudi*, *Nazovi 091 234 5678* (I-121).
+
+## The tests
+
+1. [ ] The dark mode test hides the access keys before its first picture (I-122)
 
 ## A ninth code review of `beta` (2026-12-24)
 
