@@ -68,7 +68,11 @@ builds `aarch64-apple-darwin` and `x86_64-apple-darwin` and joins them into one 
 - `laprdus-<version>-macos-universal.tar.xz`: the CLI, `liblaprdus.dylib`, headers,
   voice data, dictionaries, `install.sh` / `uninstall.sh` (`installers/macos/tarball/`),
   built by `cargo xtask dist --universal --codesign-identity ...`
-  and submitted for notarization as a zip (a tarball cannot be stapled).
+  and submitted for notarization as a zip (a tarball cannot be stapled). The installed
+  `<prefix>/share/laprdus/uninstall.sh` removes the prefix it lies in, the copy in the tarball
+  `/usr/local`, and a prefix given to either comes first (until 2026-12-24, I-104, both took
+  `/usr/local`, and the command `install.sh` prints left an installation elsewhere in place).
+  Test, on any system: `bash tests/macos/test_tarball_scripts.sh`.
 - `SHA256SUMS.txt`.
 
 It needs the team's Apple Developer Program membership signed in to Xcode: Xcode then

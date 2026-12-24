@@ -305,7 +305,7 @@ pub fn save(kind: Kind, language: Option<Language>, entries: &[Entry]) -> bool {
     if let Some(directory) = path.parent() {
         let _ = std::fs::create_dir_all(directory);
     }
-    std::fs::write(path, generate(kind, entries)).is_ok()
+    laprdus::config::write_file(&path, &generate(kind, entries)).is_ok()
 }
 
 #[cfg(test)]

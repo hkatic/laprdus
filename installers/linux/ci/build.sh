@@ -3,11 +3,14 @@
 # build.sh - builds one Linux package inside a distribution's container
 #
 # Usage (as root, in the container scripts/linux-packages.sh starts):
-#   build.sh deb|rpm|arch|tarball
+#   build.sh deb|rpm|arch|tarball SOURCE
 #
-# /pkg is the host's dist/linux-packages: the source tarball
-# laprdus-<version>.tar.xz (installers/linux/ci/source.sh) is read from
+# /pkg is the host's dist/linux-packages: the source tarball SOURCE,
+# laprdus-<version>.tar.xz (installers/linux/ci/source.sh), is read from
 # there and the packages are written to /pkg/<arch>/ (x86_64 or aarch64).
+# It is named by the caller, because the folder keeps those of earlier
+# versions: until 2026-12-24 the first by name was taken, so after a new
+# version the packages of the old one were built and passed their tests.
 # The sources are unpacked inside the container and built there, never in
 # the checkout, so the host's target/ is left alone.
 #
@@ -24,11 +27,11 @@
 
 set -euo pipefail
 
-FORMAT="${1:?usage: build.sh deb|rpm|arch|tarball}"
+FORMAT="${1:?usage: build.sh deb|rpm|arch|tarball SOURCE}"
+SOURCE="/pkg/${2:?usage: build.sh deb|rpm|arch|tarball SOURCE}"
 ARCH="$(uname -m)"
 OUT="/pkg/${ARCH}"
-SOURCE="$(ls /pkg/laprdus-*.tar.xz 2>/dev/null | head -n 1 || true)"
-[ -n "${SOURCE}" ] && [ -f "${SOURCE}" ] || { echo "build.sh: no /pkg/laprdus-*.tar.xz (run installers/linux/ci/source.sh first)" >&2; exit 1; }
+[ -f "${SOURCE}" ] || { echo "build.sh: no ${SOURCE} (run installers/linux/ci/source.sh first)" >&2; exit 1; }
 NAME="$(basename "${SOURCE}" .tar.xz)"   # laprdus-<version>
 VERSION="${NAME#laprdus-}"
 mkdir -p "${OUT}"

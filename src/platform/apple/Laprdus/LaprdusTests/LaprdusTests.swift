@@ -1220,7 +1220,7 @@ struct SettingsTests {
         #expect(defaults.string(forKey: "language") == "bs-BA")
     }
 
-    /// Settings saved by 1.0 hold the old voice ids and no language; a
+    /// Settings of the first betas hold the old voice ids and no language; a
     /// corrupted suite may hold anything.
     @Test func storedValuesAreNormalized() throws {
         let suiteName = "LaprdusTests-\(UUID().uuidString)"

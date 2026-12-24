@@ -164,7 +164,8 @@ record() {
 
 if [ "${BUILD}" = 1 ]; then
     group "Source tarball"
-    "${ROOT}/installers/linux/ci/source.sh" "${PKG}"
+    SOURCE="$("${ROOT}/installers/linux/ci/source.sh" "${PKG}")"
+    echo "${SOURCE}"
     endgroup
 fi
 
@@ -177,7 +178,7 @@ for format in ${FORMATS}; do
         fi
         remove_old "${format}"
         group "Build ${format} in ${image} (${ARCH})"
-        if container "${image}" rw bash /src/installers/linux/ci/build.sh "${format}"; then
+        if container "${image}" rw bash /src/installers/linux/ci/build.sh "${format}" "$(basename "${SOURCE}")"; then
             record "PASS  build ${format} in ${image}"
             endgroup
         else

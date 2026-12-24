@@ -577,7 +577,7 @@ pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeSynthes
         }
         let done = if spelled != 0 {
             engine.synthesize_spelled(&text, true).and_then(|(audio, _)| {
-                let chunk = (engine::SAMPLE_RATE * chunk_ms / 1000) as usize;
+                let chunk = engine::samples_in(chunk_ms);
                 let handed =
                     audio.chunks(if chunk > 0 { chunk } else { audio.len().max(1) }).try_for_each(&mut hand_over);
                 if handed.is_break() { Err(Error::Cancelled) } else { Ok(()) }

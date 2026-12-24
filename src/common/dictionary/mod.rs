@@ -186,7 +186,26 @@ fn entries(json: &str) -> Vec<Value> {
 ///   at and how many entries were read. A missing quote or brace costs its
 ///   entry too and not the entries after it (`json_entries()`; until later
 ///   that day it cost them all, and the count left them out).
+/// - An entry with a character that is not UTF-8 in one of its two texts
+///   ([`decode`]) can neither match nor say what the user wrote: it is not
+///   read, and the answer names the first line with such a character.
 pub(crate) fn parse(json: &str) -> (Vec<Value>, Option<String>) {
+    let (mut entries, total, error) = read_entries(json);
+    let undecoded = json.find(UNREADABLE).map(|at| {
+        let texts = || Kind::ALL.into_iter().flat_map(|kind| [kind.entry_keys().0, kind.entry_keys().1]).flatten();
+        entries
+            .retain(|entry| !texts().filter_map(|key| entry.get(key)?.as_str()).any(|text| text.contains(UNREADABLE)));
+        format!("not UTF-8 at line {}", json[..at].matches('\n').count() + 1)
+    });
+    let faults: Vec<String> = undecoded.into_iter().chain(error).collect();
+    let problem =
+        (!faults.is_empty()).then(|| format!("{}; {} of {total} entries read", faults.join("; "), entries.len()));
+    (entries, problem)
+}
+
+/// The entry objects of a dictionary file that can be read, how many it has,
+/// and what a parser says of a file that is not JSON ([`parse`]).
+fn read_entries(json: &str) -> (Vec<Value>, usize, Option<String>) {
     let json = json.trim_start_matches('\u{FEFF}');
     let value = |text: &str| {
         serde_json::from_str::<Value>(text).or_else(|_| serde_json::from_str(&without_trailing_commas(text))).or_else(
@@ -198,20 +217,21 @@ pub(crate) fn parse(json: &str) -> (Vec<Value>, Option<String>) {
     };
     let error = match value(json) {
         Ok(Value::Object(mut file)) => {
-            return match file.remove("entries") {
-                Some(Value::Array(entries)) => (entries, None),
-                _ => (Vec::new(), None),
+            let entries = match file.remove("entries") {
+                Some(Value::Array(entries)) => entries,
+                _ => Vec::new(),
             };
+            let total = entries.len();
+            return (entries, total, None);
         }
-        Ok(_) => return (Vec::new(), None),
+        Ok(_) => return (Vec::new(), 0, None),
         Err(error) => error,
     };
     // An entry without its closing brace is none that can be read; it counts
     let objects = json_entries(json.as_bytes());
     let closed = objects.iter().filter_map(|&(object, closed)| closed.then_some(object));
     let read: Vec<Value> = closed.filter_map(|object| value(std::str::from_utf8(object).ok()?).ok()).collect();
-    let problem = format!("{error}; {} of {} entries read", read.len(), objects.len());
-    (read, Some(problem))
+    (read, objects.len(), Some(error.to_string()))
 }
 
 /// JSON text with its comments blanked: outside a string, `//` to the end of
@@ -293,10 +313,34 @@ fn pairs<'a>(entries: &'a [Value], from: &'a [&str], to: &'a [&str]) -> impl Ite
     entries.iter().filter_map(move |entry| Some((text(entry, from)?, text(entry, to)?)))
 }
 
-/// A file's text; a byte order mark, which Windows editors write, is dropped.
-pub(crate) fn read(path: &Path) -> Option<String> {
-    let text = std::fs::read_to_string(path).ok()?;
-    Some(text.strip_prefix('\u{FEFF}').map(str::to_owned).unwrap_or(text))
+/// Stands in a file's text for what is not UTF-8 in the file: a noncharacter,
+/// which no text holds. U+FFFD could be the user's own, a character with an
+/// entry in a spelling dictionary.
+pub(crate) const UNREADABLE: char = '\u{FFFF}';
+
+/// A file's text; a byte order mark, which Windows editors write, is dropped,
+/// and what is not UTF-8 becomes [`UNREADABLE`].
+///
+/// An editor that saves in a Windows code page writes the letters č, ć, đ, š
+/// and ž so. Until 2026-12-24 (I-114) one such letter left the user without
+/// the whole dictionary, and nothing said so; version 1.0 read the entries
+/// without one, and so does [`parse`], which names the file.
+fn decode(bytes: &[u8]) -> String {
+    let bytes = bytes.strip_prefix("\u{FEFF}".as_bytes()).unwrap_or(bytes);
+    let mut text = String::with_capacity(bytes.len());
+    for chunk in bytes.utf8_chunks() {
+        text.push_str(chunk.valid());
+        if !chunk.invalid().is_empty() {
+            text.push(UNREADABLE);
+        }
+    }
+    text
+}
+
+/// The text of a dictionary file ([`parse`] says what is wrong with it);
+/// `None` for one that is not there or cannot be opened.
+pub fn read(path: &Path) -> Option<String> {
+    Some(decode(&std::fs::read(path).ok()?))
 }
 
 #[cfg(test)]
@@ -381,6 +425,42 @@ mod tests {
         assert!(read("no json").is_empty());
         assert!(problem("no json").is_some_and(|said| said.ends_with("0 of 0 entries read")));
         assert!(!PronunciationDictionary::default().load("no json"));
+    }
+
+    /// A file an editor saved in a Windows code page (I-114): the entries in
+    /// ASCII are read, one with a letter that is not costs itself alone, and
+    /// a letter in a comment costs nothing.
+    #[test]
+    fn a_file_that_is_not_utf_8_keeps_the_entries_that_are() {
+        // Windows-1250: Č is C8, č is E8, ž is 9E
+        let mut file = br#"{"entries": [
+            {"grapheme": "Google", "phoneme": "Gugl", "comment": "tra"#
+            .to_vec();
+        file.push(0x9E);
+        file.extend_from_slice(b"ilica\"},\n{\"grapheme\": \"");
+        file.push(0xC8);
+        file.extend_from_slice(b"akovec\", \"phoneme\": \"Cakovec\"},\n{\"grapheme\": \"Zoom\", \"phoneme\": \"Zum ");
+        file.push(0xE8);
+        file.extend_from_slice(b"\"},\n{\"grapheme\": \"Teams\", \"phoneme\": \"Tims\"}\n]}");
+        let json = decode(&file);
+        assert_eq!(read(&json), ["Google", "Teams"]);
+        assert_eq!(problem(&json).as_deref(), Some("not UTF-8 at line 2; 2 of 4 entries read"));
+        let mut dictionary = PronunciationDictionary::default();
+        assert!(dictionary.load(&json));
+        assert_eq!(dictionary.apply("Google Zoom Teams"), "Gugl Zoom Tims");
+
+        // Short of JSON as well: both are named, with one count
+        let json = json.replacen("},", "}", 1);
+        assert_eq!(read(&json), ["Google", "Teams"]);
+        let said = problem(&json).expect("a problem");
+        assert!(said.starts_with("not UTF-8 at line 2; expected") && said.ends_with("; 2 of 4 entries read"), "{said}");
+
+        // UTF-16, Notepad's "Unicode": not read, and not without a word
+        let utf16: Vec<u8> = "\u{FEFF}{\"entries\": []}".encode_utf16().flat_map(u16::to_le_bytes).collect();
+        assert!(problem(&decode(&utf16)).is_some_and(|said| said.starts_with("not UTF-8 at line 1; ")));
+        // UTF-8 is what it was, with its replacement character
+        assert_eq!(decode("\u{FEFF}č \u{FFFD}".as_bytes()), "č \u{FFFD}");
+        assert_eq!(problem(r#"{"entries": [{"character": "\uFFFD", "pronunciation": "zamjenski znak"}]}"#), None);
     }
 
     /// A dictionary may hold comments (I-65): an entry the user commented
