@@ -231,32 +231,46 @@ jobs:
       # and records the file's SHA-256: nvda/ keeps the add-on of every
       # version in the store, and a version that is there already is never
       # replaced (a forced second nightly on the same day has the same
-      # version). The others go after 14 nights.
+      # version). The others go after 14 nights. What the store and the
+      # storage have is asked first, and an answer that did not come ends the
+      # step before anything is uploaded or deleted: taken for "none", it
+      # would delete the add-ons the store links to (I-116).
       - name: The add-on for the NVDA add-on store
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           s3() { aws s3 "$@" --endpoint-url "${R2}" --no-progress; }
+          # The versions the store has (addons/laprdus/<version>.json). Only
+          # "not found", while the folder of all add-ons is there, is a store
+          # without Laprdus.
+          store=repos/nvaccess/addon-datastore/contents/addons
+          if gh api "${store}/laprdus" --jq '.[].name' > store.txt 2> store-error.txt; then
+            sed -n 's/\.json$//p' store.txt > in-store.txt
+          elif grep -q 'HTTP 404' store-error.txt && gh api "${store}" --silent; then
+            : > in-store.txt
+          else
+            cat store-error.txt
+            echo "::error::GitHub did not say which versions the NVDA add-on store has. Nothing was uploaded to nvda/ or deleted there: run the failed job again."
+            exit 1
+          fi
+          echo "In the store: $(tr '\n' ' ' < in-store.txt)"
+          aws s3api list-objects-v2 --bucket "${BUCKET}" --prefix nvda/ --endpoint-url "${R2}" \
+            --query 'Contents[].[Key, LastModified]' --output text > there.txt
           addon="laprdus-${ADDON_VERSION}.nvda-addon"
-          if aws s3api head-object --bucket "${BUCKET}" --key "nvda/${addon}" --endpoint-url "${R2}" >/dev/null 2>&1; then
+          if cut -f1 there.txt | grep -Fqx "nvda/${addon}"; then
             echo "::notice::nvda/${addon} is there already and is kept as it is: the store's link gives that file."
           else
             s3 cp "night/${addon}" "s3://${BUCKET}/nvda/${addon}"
           fi
-          # The versions the store has (addons/laprdus/<version>.json).
-          gh api repos/nvaccess/addon-datastore/contents/addons/laprdus --jq '.[].name' 2>/dev/null |
-            sed -n 's/\.json$//p' > in-store.txt || true
-          echo "In the store: $(tr '\n' ' ' < in-store.txt)"
           cutoff="$(date -u -d '14 days ago' +%s)"
-          aws s3api list-objects-v2 --bucket "${BUCKET}" --prefix nvda/ --endpoint-url "${R2}" \
-            --query 'Contents[].[Key, LastModified]' --output text | while read -r key modified; do
+          while read -r key modified; do
             [ -n "${key}" ] && [ "${key}" != None ] || continue
             version="${key#nvda/laprdus-}"
             version="${version%.nvda-addon}"
-            if ! grep -qx "${version}" in-store.txt && [ "$(date -u -d "${modified}" +%s)" -lt "${cutoff}" ]; then
+            if ! grep -Fqx "${version}" in-store.txt && [ "$(date -u -d "${modified}" +%s)" -lt "${cutoff}" ]; then
               s3 rm "s3://${BUCKET}/${key}"
             fi
-          done
+          done < there.txt
 
       - name: Read back from the site
         run: |
