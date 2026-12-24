@@ -16,8 +16,8 @@ import com.hrvojekatic.laprdus.tts.VoiceInfo
  * ([VoiceInfo.requestValue]), so a slider somebody had once moved in 1.0, to
  * no effect, would make TalkBack faster or higher after the update. An
  * unforced one of such a store therefore reads as normal (2026-12-24, I-110),
- * the rule of `UserSettings::parse()` in the engine for `settings.json`, and
- * of `SettingsSnapshot` on Apple: change the three together.
+ * the rule of `UserSettings::parse()` in the engine for `settings.json`: change
+ * the two together. Apple needs none, as it never had a version 1.0.
  *
  * A store holds only what the user has changed. One is 2.0's when it has a
  * [KEY], which every change writes since this rule exists, or anything 1.0 did

@@ -33,62 +33,6 @@ enum SettingsKey {
     static let spellingSpeed = "spelling_speed"
     static let spellingMode = "spelling_mode"
     static let userDictionariesEnabled = "user_dictionaries_enabled"
-    static let settingsVersion = "settings_version"
-}
-
-/// The rate and pitch of settings that Laprdus 1.0 wrote.
-///
-/// 1.0 used the two for VoiceOver only when they were forced. Since 2.0 an
-/// unforced one is the user's normal, which VoiceOver's rate or pitch
-/// multiplies (`VoiceCatalog.requestValue()`), so a slider somebody had once
-/// moved in 1.0, to no effect, would make VoiceOver faster or higher after the
-/// update. An unforced one of such settings therefore reads as normal
-/// (2026-12-24, I-110), the rule of `UserSettings::parse()` in the engine for
-/// `settings.json`, and of `SettingsVersion` on Android: change the three
-/// together.
-///
-/// Only what the user has changed is stored. The settings are 2.0's when they
-/// have the version, which the app writes at its start since this rule exists,
-/// or anything 1.0 did not know. A beta of 2.0 left no other trace, so a rate
-/// or pitch that is the only thing changed in one cannot be told from 1.0's,
-/// and goes back to normal once.
-enum SettingsVersion {
-    static let current = 2
-
-    /// What 1.0 did not write.
-    private static let laterKeys = [
-        SettingsKey.settingsVersion, SettingsKey.language, SettingsKey.volumeBoost, SettingsKey.voiceTags,
-        SettingsKey.inflectionLevel, SettingsKey.acceleration, SettingsKey.headSize, SettingsKey.breathiness,
-        SettingsKey.roughness, SettingsKey.brightness, SettingsKey.bass, SettingsKey.mid, SettingsKey.treble,
-        SettingsKey.wordPause, SettingsKey.spellingSpeed, SettingsKey.spellingMode,
-    ]
-
-    /// Whether 2.0 wrote the settings, so that their rate and pitch mean what
-    /// they do now.
-    static func isCurrent(_ defaults: UserDefaults) -> Bool {
-        if laterKeys.contains(where: { defaults.object(forKey: $0) != nil }) { return true }
-        if let voice = defaults.string(forKey: SettingsKey.defaultVoice), VoiceCatalog.isFormantVoice(voice) { return true }
-        return [SettingsKey.speed, SettingsKey.pitch].contains { key in
-            defaults.object(forKey: key) != nil && !(0.5...2.0).contains(defaults.float(forKey: key))
-        }
-    }
-
-    /// The rate and the pitch that 1.0 stored and did not use.
-    static func unusedKeys(_ defaults: UserDefaults) -> [String] {
-        guard !isCurrent(defaults) else { return [] }
-        return [(SettingsKey.speed, SettingsKey.forceSpeed), (SettingsKey.pitch, SettingsKey.forcePitch)]
-            .filter { !defaults.bool(forKey: $0.1) }
-            .map { $0.0 }
-    }
-
-    /// Makes the settings 2.0's. The app does it before anything of them can
-    /// be changed; the speech extension, which may run first, only reads.
-    static func bringUpToDate(_ defaults: UserDefaults) {
-        for key in unusedKeys(defaults) { defaults.removeObject(forKey: key) }
-        if defaults.integer(forKey: SettingsKey.settingsVersion) != current {
-            defaults.set(current, forKey: SettingsKey.settingsVersion)
-        }
-    }
 }
 
 /// Immutable snapshot of all settings, safe to pass across threads and used
@@ -161,13 +105,8 @@ struct SettingsSnapshot: Sendable {
         var snapshot = SettingsSnapshot()
         if let value = defaults.string(forKey: SettingsKey.defaultVoice) { snapshot.defaultVoice = value }
         if let value = defaults.string(forKey: SettingsKey.language) { snapshot.language = value }
-        let unused = SettingsVersion.unusedKeys(defaults)
-        if defaults.object(forKey: SettingsKey.speed) != nil, !unused.contains(SettingsKey.speed) {
-            snapshot.speed = defaults.float(forKey: SettingsKey.speed)
-        }
-        if defaults.object(forKey: SettingsKey.pitch) != nil, !unused.contains(SettingsKey.pitch) {
-            snapshot.pitch = defaults.float(forKey: SettingsKey.pitch)
-        }
+        if defaults.object(forKey: SettingsKey.speed) != nil { snapshot.speed = defaults.float(forKey: SettingsKey.speed) }
+        if defaults.object(forKey: SettingsKey.pitch) != nil { snapshot.pitch = defaults.float(forKey: SettingsKey.pitch) }
         if defaults.object(forKey: SettingsKey.volume) != nil { snapshot.volume = defaults.float(forKey: SettingsKey.volume) }
         snapshot.forceSpeed = defaults.bool(forKey: SettingsKey.forceSpeed)
         snapshot.forcePitch = defaults.bool(forKey: SettingsKey.forcePitch)
@@ -281,7 +220,6 @@ final class SettingsStore: ObservableObject {
 
     init(defaults: UserDefaults = AppGroup.defaults) {
         self.defaults = defaults
-        SettingsVersion.bringUpToDate(defaults)
         let snapshot = SettingsSnapshot.load(from: defaults)
         defaultVoice = snapshot.defaultVoice
         language = snapshot.language

@@ -22,11 +22,11 @@ In order:
 1. [x] Digit by digit, a dash before a number is not a minus (I-111; the commit of this entry)
 2. [x] A dictionary with a letter that is not UTF-8 keeps its other entries and is reported (I-114; the commit of this entry)
 3. [x] A SAPI5 voice does not miss settings saved while it reads them, and no reader finds a file half written (I-112; the commit of this entry)
-4. [x] Android and Apple: an unforced rate or pitch of 1.0 reads as normal (I-110; the commit of this entry)
+4. [x] Android: an unforced rate or pitch of 1.0 reads as normal (I-110; 3a503570). The same rule for iPhone and Mac was taken out again: there was never a 1.0 for them (the commit of this note)
 5. [x] A failed reading of the nights' list ends the nightly's step (I-113; the commit of this entry)
 
 To check by hand (the maintainer):
-- On the Mac: build the app and run `LaprdusTests`; the Swift code of I-110 has not been compiled.
+- On an Android phone: an update over 1.0 with the rate moved and not forced (I-110).
 - Digit by digit: *Radno vrijeme 8:00 - 16:00*, *20 - 30*, *Temperatura -5* (I-111).
 - The Configurator: save the settings and a dictionary while a SAPI5 voice speaks (I-112).
 - The next nightly: the earlier nights are still on the page (I-113).

@@ -68,17 +68,18 @@ Testers are named by role only.
 - **Fixed in:** the commit of this entry
 - **To confirm:** the maintainer, with numbers digit by digit: *Radno vrijeme 8:00 - 16:00*, *20 - 30*, *Temperatura -5*
 
-### I-110 Android, iPhone and Mac: a rate or pitch of 1.0 that had no effect came to life in 2.0
+### I-110 Android: a rate or pitch of 1.0 that had no effect came to life in 2.0
 
-- **Where:** Android, iPhone, Mac: an update from version 1.0
+- **Where:** Android: an update from version 1.0
 - **Reported:** an eighth code review of `beta`, 2026-12-24
-- **Was:** 1.0 used the rate and pitch for screen readers only when they were forced. 2.0 multiplies the screen reader's by them, so whoever had once moved a slider in 1.0, to no effect, would have had TalkBack or VoiceOver faster or higher after the update. `settings.json` and the NVDA add-on have had a rule for this since 2.0 was begun; these two had none
-- **Now:** an unforced rate or pitch of settings that only 1.0 wrote reads as normal, and the first change of any setting (on Apple, the first start of the app) makes that permanent. A forced one stays
+- **Was:** 1.0 used the rate and pitch for screen readers only when they were forced. 2.0 multiplies the screen reader's by them, so whoever had once moved a slider in 1.0, to no effect, would have had TalkBack faster or higher after the update. `settings.json` and the NVDA add-on have had a rule for this since 2.0 was begun; Android had none
+- **Now:** an unforced rate or pitch of settings that only 1.0 wrote reads as normal, and the first change of any setting makes that permanent. A forced one stays
+- **Not on iPhone and Mac:** there was never a version 1.0 for them (the maintainer, 2026-12-24). 3a503570 gave them the rule too. It would only have set the rate or pitch of a tester of 2.0 back to normal, where nothing else had been changed, so it was taken out the same day. No build for the testers had it
 - **Limit:** a beta of 2.0 left no mark in the settings. Where the rate or pitch is all that was ever changed in one, and is not forced, it cannot be told from 1.0's and goes back to normal once
-- **Checked:** Android by its unit tests. The Apple code has not been compiled: there is no Mac here
-- **Tests:** `SettingsRepositoryTest`, `SettingsMigratorTest` (Android), `anUnforcedRateOfVersion1ReadsAsNormal`, `theRateOfABetaOfVersion2IsKept` (`LaprdusTests`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** the maintainer: the unit tests on the Mac; an update over 1.0 with the rate moved and not forced
+- **Checked:** by the unit tests of Android
+- **Tests:** `SettingsRepositoryTest`, `SettingsMigratorTest`
+- **Fixed in:** 3a503570
+- **To confirm:** the maintainer, on an Android phone: an update over 1.0 with the rate moved and not forced
 
 ### I-105 The nightly looked for a TestFlight group named after a number
 
