@@ -52,7 +52,8 @@ number, `2 plus 385`) is international like one after the sign, and with
 nothing at all a number that begins with 385, 386, 387 or 381 and goes on as
 a national number of that country by first digit and length
 (`bare_international_ok()`; written together or with the code as the first
-group; not groups of three throughout, `385 912 345 678`) is one too:
+group; not groups of three throughout, `385 912 345 678`; not behind a period
+or a comma glued to it, but behind *Tel.* and a blank, I-120) is one too:
 ` 385 91 123 4567  `, `385911234567`. `385 kuna`, `385 911 234` and another
 country's number without its sign stay numbers. Country
 codes and regional exceptions, ambiguity limits and sources are documented in
