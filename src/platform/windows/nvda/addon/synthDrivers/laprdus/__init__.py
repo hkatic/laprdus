@@ -1534,16 +1534,19 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         if self._engine:
             self._engine.cancel()
 
-        # Stop both players (with lock to prevent race with background thread)
+        self._stopPlayers()
+
+        with self._speakLock:
+            self._isSpeaking = False
+
+    def _stopPlayers(self):
+        """Stop both players (with lock to prevent race with background thread)"""
         with self._playerLock:
             if self._player:
                 self._player.stop()
 
             if hasattr(self, '_syncPlayer') and self._syncPlayer:
                 self._syncPlayer.stop()
-
-        with self._speakLock:
-            self._isSpeaking = False
 
     def speakCharacter(self, character):
         """
@@ -1580,19 +1583,39 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             if self._player:
                 self._player.pause(switch)
 
+    def _endSpeechThread(self):
+        """End the speech thread wherever it is; False when it has not ended
+        after a second.
+
+        It may be in the engine or in the player's feed(), which returns only
+        when there is room for more audio: at a slow rate that is seconds.
+        Both are stopped again and again: a stop that comes just before the
+        thread starts a clause, or feeds one, does not reach it, and NVDA
+        gives only one before it closes a synthesizer. The player's own stop()
+        can take longer with an audio device that has died: in NVDA up to
+        2020.3 it waits for the device, as close() did here before.
+        """
+        self._shouldStop.set()
+        self._cancelCount += 1
+        self._speakQueue.put(None)  # Poison pill
+        thread = self._speakThread
+        deadline = time.monotonic() + 1.0
+        while thread and thread.is_alive() and time.monotonic() < deadline:
+            if self._engine:
+                self._engine.cancel()
+            try:
+                self._stopPlayers()
+            except Exception as e:
+                log.debugWarning("LaprdusTTS: could not stop the player: %s" % str(e))
+            thread.join(timeout=0.02)
+        return not (thread and thread.is_alive())
+
     def terminate(self):
         """Clean up resources."""
         log.debug("LaprdusTTS: Terminating...")
 
         # Stop speech thread, and the synthesis it may be in the middle of
-        self._shouldStop.set()
-        self._cancelCount += 1
-        if self._engine:
-            self._engine.cancel()
-        self._speakQueue.put(None)  # Poison pill
-
-        if self._speakThread:
-            self._speakThread.join(timeout=1.0)
+        threadEnded = self._endSpeechThread()
 
         # Clean up players (with lock to prevent race with background thread)
         with self._playerLock:
@@ -1610,10 +1633,16 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                     pass
                 self._syncPlayer = None
 
-        # Clean up engine
-        if self._engine:
+        # Clean up engine. Never while the thread is inside it: its call
+        # would go on in freed memory and take NVDA down (until 2026-12-24 the
+        # engine was destroyed whether the thread had ended or not). The
+        # thread holds the driver and the driver the engine, which destroys
+        # itself when both are done with it.
+        if self._engine and threadEnded:
             self._engine.destroy()
             self._engine = None
+        elif self._engine:
+            log.debugWarning("LaprdusTTS: the speech thread is still busy, the engine is left to it")
 
         log.debug("LaprdusTTS: Terminated")
 

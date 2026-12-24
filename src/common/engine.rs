@@ -28,10 +28,11 @@ use crate::text::frontend::{LanguageWords, UserLexicon, is_letter_name, letter_n
 use crate::text::numbers::{NumberReader, restore_carried_points};
 use crate::text::{Punctuation, marks};
 use crate::voice::{self, Synthesis, Voice};
-use crate::{SAMPLE_RATE, silence};
+use crate::{SAMPLE_RATE, samples_in, silence};
 use std::borrow::Cow;
 use std::fmt;
 use std::ops::ControlFlow;
+use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -163,6 +164,14 @@ struct Manner<'a> {
 
 const PLAIN: Manner<'static> =
     Manner { styles: &[Style::DEFAULT], continued: false, unfinished: false, sings_on: false };
+
+/// What the markup of a text changes for as long as the text is spoken.
+struct Own {
+    voice: Option<&'static Voice>,
+    base_pitch: f32,
+    language: Language,
+    params: VoiceParams,
+}
 
 /// Reads the data file of a recorded voice by its name.
 type VoiceLoader = Box<dyn FnMut(&str) -> Option<Vec<u8>> + Send>;
@@ -606,10 +615,11 @@ impl Engine {
 
     /// Synthesizes text of which the host knows what it is.
     pub fn synthesize_with(&mut self, text: &str, options: TextOptions) -> Result<Vec<i16>, Error> {
-        self.cancel.clear();
-        let mut out = Output::default();
-        self.speak_request(text, options, &mut out)?;
-        Ok(out.audio)
+        self.guarded(|engine| {
+            let mut out = Output::default();
+            engine.speak_request(text, options, &mut out)?;
+            Ok(out.audio)
+        })
     }
 
     /// Synthesizes text and hands the audio over clause by clause, in chunks
@@ -636,11 +646,10 @@ impl Engine {
         chunk_ms: u32,
         mut callback: impl FnMut(&[i16]) -> ControlFlow<()>,
     ) -> Result<(), Error> {
-        self.cancel.clear();
         let text = &*self.frontend.normalize(text);
-        let chunk = (SAMPLE_RATE * chunk_ms / 1000) as usize;
+        let chunk = samples_in(chunk_ms);
         let mut out = Output { sink: Some(Sink { callback: &mut callback, chunk }), audio: Vec::new() };
-        self.speak_request(text, options, &mut out)
+        self.guarded(|engine| engine.speak_request(text, options, &mut out))
     }
 
     /// [`synthesize_streaming`](Self::synthesize_streaming) of a text whose
@@ -655,10 +664,43 @@ impl Engine {
         chunk_ms: u32,
         mut callback: impl FnMut(&[i16]) -> ControlFlow<()>,
     ) -> Result<(), Error> {
-        self.cancel.clear();
-        let chunk = (SAMPLE_RATE * chunk_ms / 1000) as usize;
+        let chunk = samples_in(chunk_ms);
         let mut out = Output { sink: Some(Sink { callback: &mut callback, chunk }), audio: Vec::new() };
-        self.speak_pieces(pieces, continues, &mut out)
+        self.guarded(|engine| engine.speak_pieces(pieces, continues, &mut out))
+    }
+
+    /// Runs a synthesis: every one begins here, with the request to stop
+    /// cleared. A panic goes on to the host, but the engine is itself again
+    /// first. The hosts catch it at their own boundary (the C API, the SAPI5
+    /// driver, the Android library) and go on with this engine, and until
+    /// 2026-12-24 a panic in the middle of a text with markup left it in that
+    /// text's voice and language for every text after it, and at its rate
+    /// where the text was being spelled: what puts the user's own back was
+    /// never reached, and a host that remembers which language it set does
+    /// not set it again.
+    fn guarded<T>(&mut self, synthesis: impl FnOnce(&mut Self) -> T) -> T {
+        self.cancel.clear();
+        let own = self.own();
+        // Not a guard that is dropped: what it would run may panic too, and a
+        // panic while another unwinds ends the process.
+        catch_unwind(AssertUnwindSafe(|| synthesis(self))).unwrap_or_else(|panic| {
+            self.give_back(&own);
+            self.last_pause = None; // how much was said is not known
+            resume_unwind(panic)
+        })
+    }
+
+    fn own(&self) -> Own {
+        Own { voice: self.voice, base_pitch: self.voice_base_pitch, language: self.language, params: self.params }
+    }
+
+    /// The voice, the language and the settings are the user's again.
+    fn give_back(&mut self, own: &Own) {
+        self.swap_voice(own.voice);
+        self.voice_base_pitch = own.base_pitch;
+        self.speak(own.language);
+        self.params.pause_settings = own.params.pause_settings;
+        self.set_params(&own.params);
     }
 
     /// The values of SSML that the user's settings overrule.
@@ -769,16 +811,14 @@ impl Engine {
     }
 
     /// Speaks a text in its parts. However it ends, the voice, the language
-    /// and the settings are the user's again afterwards.
+    /// and the settings are the user's again afterwards ([`guarded`](Self::guarded)
+    /// sees to it after a panic).
     fn speak_steps(&mut self, steps: &[Step], out: &mut Output<'_>) -> Result<(), Error> {
         self.make_ready()?;
         self.rewind_songs();
-        let (voice, base_pitch, language, params) = (self.voice, self.voice_base_pitch, self.language, self.params);
-        let spoken = self.speak_each(steps, voice, language, out);
-        self.swap_voice(voice);
-        self.voice_base_pitch = base_pitch;
-        self.speak(language);
-        self.set_params(&params);
+        let own = self.own();
+        let spoken = self.speak_each(steps, own.voice, own.language, out);
+        self.give_back(&own);
         spoken
     }
 
@@ -1110,15 +1150,16 @@ impl Engine {
     /// unless `final_pause` is false: then that last pause is left out and
     /// its length (ms) returned, for a host that times the gap itself.
     pub fn synthesize_spelled(&mut self, text: &str, final_pause: bool) -> Result<(Vec<i16>, u32), Error> {
-        self.cancel.clear();
-        let spelled = self.spell(text, final_pause);
-        self.last_pause = None; // the spelling has pauses of its own
-        spelled
+        self.guarded(|engine| {
+            let spelled = engine.spell(text, final_pause);
+            engine.last_pause = None; // the spelling has pauses of its own
+            spelled
+        })
     }
 
     fn spell(&mut self, text: &str, final_pause: bool) -> Result<(Vec<i16>, u32), Error> {
         self.begin_utterance()?;
-        let pause_samples = (SAMPLE_RATE * self.params.pause_settings.spelling_pause_ms / 1000) as usize;
+        let pause_samples = samples_in(self.params.pause_settings.spelling_pause_ms);
         let extra_pause_factor = 1.0 / f64::from(spelling_rate_factor(self.params.spelling_speed)) - 1.0;
 
         let mut audio = Vec::new();
@@ -1382,9 +1423,9 @@ impl Engine {
     }
 
     pub fn load_accent_lexicon_file(&mut self, path: &Path) -> bool {
-        match std::fs::read_to_string(path) {
-            Ok(json) => self.load_accent_lexicon(&json),
-            Err(_) => {
+        match crate::dictionary::read(path) {
+            Some(json) => self.load_accent_lexicon(&json),
+            None => {
                 self.user_lexicon_report = format!("cannot open {}", path.display());
                 false
             }
@@ -1798,6 +1839,85 @@ mod tests {
         let after = configured.synthesize(text).unwrap();
         assert!(after == by_setter.synthesize(text).unwrap(), "the pauses of the setters");
         assert!(after.len() > before.len() + SAMPLE_RATE as usize / 2, "{} vs {}", after.len(), before.len());
+    }
+
+    /// What takes the audio of a streamed text.
+    type Callback<'a> = dyn FnMut(&[i16]) -> ControlFlow<()> + 'a;
+
+    /// Runs `call` with a callback that panics at the first audio, as a fault
+    /// in the middle of a text would, and catches it as the hosts do.
+    fn panicking(engine: &mut Engine, call: impl FnOnce(&mut Engine, &mut Callback<'_>)) {
+        let caught = catch_unwind(AssertUnwindSafe(|| call(engine, &mut |_| resume_unwind(Box::new("a fault")))));
+        assert_eq!(caught.expect_err("the panic reaches the host").downcast_ref(), Some(&"a fault"));
+    }
+
+    #[test]
+    fn after_a_panic_the_engine_is_the_users_again() {
+        // The panic came in the middle of the text's own voice or language,
+        // and every later text was spoken with them: what puts the user's
+        // back was passed over
+        let text = "Dobar dan, kako ste? Imam 2000 kuna.";
+        let mut engine = zvonko();
+        engine.set_language(Some(Slovenian));
+        engine.set_character_pitch(1.1);
+        engine.update_params(|params| {
+            params.speed = 1.3;
+            params.voice_tags = true;
+        });
+        engine.update_pauses(|pauses| {
+            pauses.comma_pause_ms = 170;
+            pauses.word_pause_ms = 40;
+        });
+        let params = *engine.params();
+        let spoken = engine.synthesize(text).unwrap();
+        let spelled = engine.synthesize_spelled("ab1", true).unwrap();
+        let mut check = |what: &str, call: &dyn Fn(&mut Engine, &mut Callback<'_>)| {
+            panicking(&mut engine, call);
+            assert_eq!(engine.voice().map(|voice| voice.id), Some("zvonko"), "{what}");
+            assert_eq!(engine.language(), Slovenian, "{what}");
+            assert_eq!(*engine.params(), params, "{what}");
+            assert!(engine.synthesize(text).unwrap() == spoken, "{what}: the next text");
+            assert!(engine.synthesize_spelled("ab1", true).unwrap() == spelled, "{what}: the next spelling");
+        };
+        for document in [
+            "<speak><voice name=\"stojan\">Dobar dan.</voice></speak>",
+            "<speak><lang xml:lang=\"sr\">Dobar dan.</lang></speak>",
+            "<speak><prosody rate=\"200%\" pitch=\"+30%\" volume=\"20%\">Dobar dan.</prosody></speak>",
+            "<speak><say-as interpret-as=\"characters\">abc</say-as></speak>",
+            "`v2`vs90 Dobar dan.",
+            "Dobar dan.",
+        ] {
+            check(document, &|engine, sink| drop(engine.synthesize_streaming(document, 0, sink)));
+        }
+        let style = Style { language: Some(Croatian), rate: 2.0, ..Style::DEFAULT };
+        check("the host's pieces", &|engine, sink| {
+            let piece = Piece::Text { text: "Dobar dan.".to_owned(), style };
+            drop(engine.synthesize_pieces_streaming(vec![piece], false, 0, sink));
+        });
+    }
+
+    #[test]
+    fn after_a_panic_in_spelled_text_the_settings_are_back() {
+        // Spelled text has the values of its style in the engine's own
+        // settings, and the name of a character is said without the pause
+        // between words: both are put back after it
+        let mut engine = zvonko();
+        engine.update_pauses(|pauses| pauses.word_pause_ms = 300);
+        let own = engine.own();
+        let caught = catch_unwind(AssertUnwindSafe(|| {
+            engine.guarded(|engine| {
+                let style = Style { rate: 2.0, ..Style::DEFAULT };
+                let styled = style.apply(engine.params());
+                engine.set_params(&styled);
+                assert_ne!(engine.params().speed, own.params.speed);
+                engine.params.pause_settings.word_pause_ms = 0;
+                engine.last_pause = Some(100);
+                resume_unwind(Box::new("a fault"))
+            })
+        }));
+        assert!(caught.is_err());
+        assert_eq!(*engine.params(), own.params);
+        assert_eq!(engine.last_pause, None);
     }
 
     #[test]

@@ -44,6 +44,8 @@ What is covered:
   sequence spoken as the engine speaks Polish; the 13 voices of Polish under
   their Polish names (Janusz, Franciszek, Piotr), and Josip, who does not
   speak Polish, giving way to Zvonko (Janusz);
+- terminate() in the middle of an utterance: the player is stopped until the
+  speech thread has ended, and the engine is destroyed only then;
 - NVDA's voice dictionaries follow the voices' names: those of the old
   names are copied once at the start, and the dictionary of the name in the
   saved language, or in a newly chosen one, is loaded;
@@ -58,6 +60,7 @@ What is covered:
   as the engine speaks that accent, by Zvonko for a voice that does not
   speak English; the switch of letter sounds not shown in English.
 """
+import importlib.util
 import json
 import os
 import shutil
@@ -511,6 +514,15 @@ def test_pause_between_words():
         out = run(synth, ["Vidio sam", BreakCommand(asked), "ga u gradu."])
         longest = max(_silences(b"".join(out), 240))
         check("a pause of %d ms NVDA asks for is not lengthened" % asked, wait <= longest < wait + 60)
+    # The add-on's global plugin has these read in milliseconds; a slider with
+    # another range would be read as a percentage of it
+    wide = [s.id for s in synth.supportedSettings if getattr(s, "maxVal", 100) != 100]
+    spec = importlib.util.spec_from_file_location(
+        "_pauseSliders", os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(drv.__file__))),
+                                      "globalPlugins", "laprdus", "_pauseSliders.py"))
+    pauseSliders = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pauseSliders)
+    check("every slider wider than 0 to 100 is read in milliseconds", sorted(wide) == sorted(pauseSliders.SETTINGS))
     # Finer than the other pauses: a few milliseconds between words are heard
     step = next(s for s in synth.supportedSettings if getattr(s, "id", None) == "pauseBetweenWords")
     check("the slider moves by 5 ms, with Page Up and Page Down by 50",
@@ -758,6 +770,92 @@ def test_polish():
     check("choosing Polish switches Josip to Zvonko, named Janusz",
           josip._get_voice() == "zvonko" and S.CHANGED_VOICES[-1:] == [("zvonko", "Janusz")])
     josip.terminate()
+
+
+def test_terminate_while_speaking():
+    """NVDA closes the driver in the middle of an utterance: on exit, when the
+    user chooses another synthesizer, and when the configuration is reset.
+    The speech thread can then be inside the
+    engine's call, waiting in the player's feed() for the audio before to be
+    played: the one stop NVDA gives does not reach a feed() that begins just
+    after it. The driver waited a second for the thread and destroyed the
+    engine whether it had come back or not; the thread went on in freed
+    memory."""
+    write_settings()
+    text = "Prva rečenica. Druga rečenica. Treća rečenica."
+
+    def close_while_feeding(stops_needed, released=None):
+        """Close a driver whose player blocks in feed() until it has been
+        stopped `stops_needed` times (None: a device that hangs until
+        `released`). What terminate() left, and how long it took."""
+        synth = new_synth()
+        engine, thread = synth._engine, synth._speakThread
+        destroyed = []
+        real_destroy = engine.destroy
+
+        def destroy():
+            destroyed.append(thread.is_alive())
+            real_destroy()
+
+        engine.destroy = destroy
+        feeding = threading.Event()
+        release = released or threading.Event()
+        stops = []
+
+        def feed(_data):
+            feeding.set()
+            release.wait(10)
+
+        def stop():
+            if feeding.is_set():
+                stops.append(1)
+                if stops_needed is not None and len(stops) >= stops_needed:
+                    release.set()
+
+        S.HOOKS.update(feed=feed, stop=stop)
+        try:
+            del S.FED[:]
+            synth.speak([text, IndexCommand(1)])
+            check("the thread is in feed()", feeding.wait(10))
+            began = time.monotonic()
+            synth.terminate()
+            return synth, engine, thread, destroyed, time.monotonic() - began
+        finally:
+            S.HOOKS.update(feed=None, stop=None)
+
+    for name, stops_needed in (
+        ("closed while a clause is fed", 1),
+        # The stop that comes between the thread's look at _stale() and its
+        # feed(): the clause is fed after it
+        ("closed just before a clause is fed", 3),
+    ):
+        synth, engine, thread, destroyed, seconds = close_while_feeding(stops_needed)
+        check("%s: the thread has ended" % name, not thread.is_alive())
+        check("%s: the engine is destroyed after it" % name, destroyed == [False] and synth._engine is None, destroyed)
+        check("%s: at once" % name, seconds < 0.9, seconds)
+        check("%s: nothing more is fed" % name, len(S.FED) == 1, len(S.FED))
+
+    # An audio device that hangs: NVDA is not kept waiting (by a player whose
+    # stop() returns, NVDA's since 2020.4), and the engine stays as long as
+    # the thread is in it
+    released = threading.Event()
+    synth, engine, thread, destroyed, seconds = close_while_feeding(None, released)
+    check("a player that hangs does not keep NVDA waiting", seconds < 3, seconds)
+    check("the engine the thread is in is not destroyed",
+          thread.is_alive() and not destroyed and bool(engine._handle))
+    released.set()
+    thread.join(10)
+    check("the thread ends when the player lets go of it", not thread.is_alive() and len(S.FED) == 1)
+    engine.destroy()
+    synth._engine = None
+
+    # A driver nobody is speaking with
+    synth = new_synth()
+    thread = synth._speakThread
+    synth.terminate()
+    check("an idle driver closes", not thread.is_alive() and synth._engine is None)
+
+
 def names(synth):
     return [voice.displayName for voice in synth.availableVoices.values()]
 
@@ -1437,6 +1535,7 @@ if __name__ == "__main__":
     test_carried_periods_and_the_settings_file()
     test_cancel()
     test_polish()
+    test_terminate_while_speaking()
     test_voices_follow_the_language()
     test_a_language_the_voice_does_not_speak_switches_to_zvonko()
     test_saved_settings_load_cleanly()

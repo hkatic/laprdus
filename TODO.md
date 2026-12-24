@@ -6,6 +6,52 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Prices still read wrongly (2026-12-24)
+
+Found in the review of the prices behind a dash or in brackets (I-106, confirmed).
+
+1. [ ] Prices written *8,- €* (I-108)
+2. [ ] A price behind an international telephone number (I-109)
+
+## An eighth code review of `beta` (2026-12-24)
+
+Five findings, I-110 to I-114. Only digit by digit does anything sound different (I-111).
+
+In order:
+
+1. [x] Digit by digit, a dash before a number is not a minus (I-111; the commit of this entry)
+2. [x] A dictionary with a letter that is not UTF-8 keeps its other entries and is reported (I-114; the commit of this entry)
+3. [x] A SAPI5 voice does not miss settings saved while it reads them, and no reader finds a file half written (I-112; the commit of this entry)
+4. [x] Android: an unforced rate or pitch of 1.0 reads as normal (I-110; 3a503570). The same rule for iPhone and Mac was taken out again: there was never a 1.0 for them (the commit of this note)
+5. [x] A failed reading of the nights' list ends the nightly's step (I-113; the commit of this entry)
+
+To check by hand (the maintainer):
+- On an Android phone: an update over 1.0 with the rate moved and not forced (I-110).
+- Digit by digit: *Radno vrijeme 8:00 - 16:00*, *20 - 30*, *Temperatura -5* (I-111).
+- The Configurator: save the settings and a dictionary while a SAPI5 voice speaks (I-112).
+- The next nightly: the earlier nights are still on the page (I-113).
+
+## A seventh code review of `beta` (2026-12-24)
+
+Eight findings of a review of `beta`, each confirmed before anything was changed: I-97 to I-104, and what the sixth of them showed of the nightly's groups, I-105. Only the prices of I-98 sound different.
+
+In order:
+
+1. [x] NVDA: the engine is destroyed only when the speech thread has ended (I-97; the commit of this entry)
+2. [x] A dash after a price is not a minus (I-98; the commit of this entry)
+3. [x] After a panic the engine puts the user's voice, language and settings back (I-99; the commit of this entry)
+4. [x] The length of a long silence does not run over (I-100; the commit of this entry)
+5. [x] The Linux packages are built from the tarball just made (I-101; the commit of this entry)
+6. [x] A nightly can be repeated after its TestFlight upload (I-102), and its build goes to the groups the variable names (I-105; the commit of this entry)
+7. [x] A passing fault of App Store Connect does not end the nightly (I-103; the commit of this entry)
+8. [x] macOS: the installed removal script removes its own installation (I-104; the commit of this entry)
+
+To check by hand (the maintainer):
+- NVDA: reset the configuration (NVDA+Ctrl+R), exit, and change the synthesizer, in the middle of a long text at a slow rate (I-97).
+- *Karta 20 € - (novo)* and *Stanje 20 €-* (I-98).
+- On the Mac: `./install.sh ~/laprdus-test` of the tarball, then the removal command it prints (I-104); the Linux packages with an older `laprdus-*.tar.xz` in `dist/linux-packages/` (I-101).
+- The first nightly with the Apple secrets, and "Re-run failed jobs" of one (I-102, I-105).
+
 ## A sixth code review of `beta` (2026-12-23)
 
 Two findings of a review of `beta`, each reproduced before anything was changed: I-94 and I-95, and what the first of them showed of the Speech Dispatcher module, I-96. Nothing that works today changes: a text without SSML does not reach the code of I-94, every command line of the repository's packages, scripts and workflows is taken as before, and the module answers a session of its protocol with the bytes it answered with before.
