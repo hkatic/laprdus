@@ -11,17 +11,12 @@ Testers are named by role only.
 
 ## Open
 
-### I-109 A price behind an international telephone number is read as part of the number
+### I-120 A telephone number without its plus sign is not recognized after *tel.*
 
-- **Where:** every platform (the engine), every language
-- **Reported:** found in the review of I-106, 2026-12-24
-- **Is:** *Taksi +385 91 234 5678 - 20 €* ends in *petsto šezdeset sedam, osamsto dvadeset €*; so does *- 20 min*. `phone.rs` takes a hyphen between blanks for a separator inside the number. *091 234 5678 - 20 €* and *+385 91 234 5678 (20 €)* are right
-
-### I-108 Prices written *8,- €* are not known
-
-- **Where:** every platform (the engine), every language
-- **Reported:** found in the review of I-106, 2026-12-24
-- **Is:** *8,- €* is read *osam,- €*, with the currency behind a pause, and *8,- € - 10,- €* still has a *minus*
+- **Where:** NVDA with the punctuation level "none", which takes the plus sign of *Tel. +385 91 234 5678* before the engine sees it; every language, in both number modes
+- **Found:** while fixing I-119, 2026-12-24
+- **What happens:** *Tel. 385 91 234 5678* is read without the pauses between its groups; *Tel: 385 91 234 5678*, *Tel 385 91 234 5678* and *Tel. +385 91 234 5678* with its sign are right
+- **Cause:** `convert()` in `src/common/text/numbers/phone.rs` refuses such a number behind a period or a comma even where a blank stands between, for the sake of decimals (*3,385 91 123 4567*)
 
 ### I-34 Polish: godz. after a number is read as godzina whatever the number
 
@@ -31,6 +26,52 @@ Testers are named by role only.
 - **Wanted:** `godz.` after a number in the number's case and agreement, as the units are (the forms from SGJP, the abbreviation from the RJP's *Zasady pisowni*, 6.1-6.3). Not fixed: a separate change from I-33.
 
 ## Fixed, waiting for confirmation
+
+### I-119 A telephone number wholly in brackets was read without its groups
+
+- **Where:** every platform (the engine), every language, in both number modes
+- **Reported:** found while fixing I-109, 2026-12-24
+- **Was:** *Ivan (091 234 5678)* had no pauses between the groups: the bracket was taken for that of an area code, *(091) 234 5678*. *(+385) 91 234 5678* had none either, and *Ivan (0912345678)* lost the pause of the bracket
+- **Now:** all of them are read as the number is without brackets
+- **Tests:** `a_telephone_number_in_brackets_keeps_its_groups` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear: *Ivan (091 234 5678)*
+
+### I-118 A number in typographic quotation marks lost its grammar, a price its currency
+
+- **Where:** every platform (the engine), every language, in both number modes
+- **Reported:** found while fixing I-108, 2026-12-24, first as a fault of prices alone
+- **Was:** in *„Kava 8 €“* the euro sign was not read as *eura*; *„7. listopada“* was *sedam. listopada*, *„1. mjesto“* *jedan. mjesto*, *„1 kuća“* *jedan kuća*, and a telephone number in such marks had no groups. The number reader took every character that is not ASCII for a letter
+- **Now:** typographic quotation marks („ “ ” » « ‚ ‘ ’ ‹ ›) and the ellipsis are to a number what the straight marks are
+- **Left as it is:** an em dash written on to a number (*8 €—novo*), and symbols and emoji glued to one
+- **Checked:** old engine against new: no reading of the golden corpus moved; of 17,836 sentences of SUK 1.1 with a digit eleven changed, only by a blank beside the mark, and their phones are the same
+- **Tests:** `typographic_quotation_marks_are_what_the_straight_ones_are` (`src/common/text/numbers/tests.rs`): sixty forms, eight pairs of marks, four languages
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear: *„Kava 8 €“*, *„7. listopada“*, *„1. mjesto“*
+
+### I-109 A price or a number behind a telephone number was read as part of the number
+
+- **Where:** every platform (the engine), every language, in both number modes
+- **Reported:** found in the review of I-106, 2026-12-24
+- **Was:** *Taksi +385 91 234 5678 - 20 €* ended in *petsto šezdeset sedam, osamsto dvadeset €*; so did *- 20 min*. Where the digits were too many for a number (*091 234 5678 - 20 €*, *01 2345 678 / 091 234 5678*, *+385 91 234 5678 (20 €)*, and *385 91 234 5678 - 20 €* without the plus sign, as NVDA sends it), the telephone number lost the pauses between its groups
+- **Now:** behind a number that is whole by its length, a dash or a slash with a blank beside it, a bracket, a tab or two blanks end it, and the pause of its groups stands before what follows. A dash inside a number stays one: *+385 91 - 234 - 5678*
+- **Left as it is:** a number behind a single blank, *+385 91 234 5678 24 sata*, unless it is a price
+- **Checked:** old engine against new: 9,066 texts of the golden corpus in four languages and both modes, and 17,836 sentences of SUK 1.1 with a digit, no reading moved; of 1,449 spellings of telephone numbers with 31 country codes, none
+- **Tests:** `a_number_behind_a_telephone_number_is_not_its_last_group` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear: *Taksi +385 91 234 5678 - 20 €*, *Nazovi +385 91 234 5678 - 24 sata dnevno*, *Taksi 091 234 5678 - 20 €*
+
+### I-108 Prices written *8,- €* were not known
+
+- **Where:** every platform (the engine), every language, in both number modes
+- **Reported:** found in the review of I-106, 2026-12-24
+- **Was:** *8,- €* was read *osam*, a pause, and the currency's sign by itself; *8,- € - 10,- €* had a *minus*
+- **Now:** the dash in place of the cents is silent, and the amount is read as without it: *osam eura*, *osam eura - deset eura*. So are *8,-- €*, *8,– €*, *8.- €* and *€ 8,-*
+- **Left as it is:** *8,-* without a currency, and with one the engine does not know as such (*8,- KM*, *8,- RSD*): the comma's pause stays
+- **Checked:** with I-109; and with the symbol tables of NVDA 2026.3.3, which hand the voice the comma and the dash as they are at the levels "none" and "some"
+- **Tests:** `a_dash_in_place_of_the_cents_is_not_spoken` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear: *Kava 8,- €*, *Cijena: 1.250,- €*, *Cijena: 8,- € - 10,- €*
 
 ### I-116 A failed question to GitHub could have deleted add-ons the NVDA store links to
 
