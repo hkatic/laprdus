@@ -3,7 +3,8 @@
 //! The converter looks at the text byte by byte: digits, the separators
 //! between them and the punctuation around them are ASCII, and every byte of
 //! a longer character counts as part of a word. A position past the end reads
-//! as 0, so no index is ever out of bounds.
+//! as 0, so no index is ever out of bounds. The only blanks are the space and
+//! the tab: the other spaces were made spaces before (`ordinary_blanks()`).
 
 use crate::text::marks::{ITEM_BREAK_MARK, MINOR_BREAK_MARK};
 
@@ -362,46 +363,17 @@ impl<'a> Text<'a> {
         i > 0 && matches!(self.at(i), b'.' | b',') && self.is_digit(i - 1) && self.is_digit(i + 1)
     }
 
-    /// Whether a space or a tab stands before `pos`.
-    fn blank_before(self, pos: usize) -> bool {
-        pos > 0 && matches!(self.at(pos - 1), b' ' | b'\t')
-    }
-
-    /// Spaces between a number and what belongs to it: space, tab, no-break
-    /// space, narrow no-break space, thin space.
+    /// The end of the spaces and tabs that begin at `pos`.
     pub(crate) fn skip_spaces(self, mut pos: usize) -> usize {
-        loop {
-            if matches!(self.at(pos), b' ' | b'\t') {
-                pos += 1;
-            } else if self.has(pos, "\u{A0}") {
-                pos += 2;
-            } else if self.has(pos, "\u{202F}") || self.has(pos, "\u{2009}") {
-                pos += 3;
-            } else {
-                return pos;
-            }
+        while matches!(self.at(pos), b' ' | b'\t') {
+            pos += 1;
         }
+        pos
     }
 
-    /// The start of the spaces that end at `pos`: space, tab, no-break space,
-    /// thin and narrow no-break space.
-    pub(crate) fn spaces_begin(self, mut pos: usize) -> usize {
-        loop {
-            if self.blank_before(pos) {
-                pos -= 1;
-            } else if self.has_before(pos, "\u{A0}") {
-                pos -= 2;
-            } else if self.has_before(pos, "\u{2009}") || self.has_before(pos, "\u{202F}") {
-                pos -= 3;
-            } else {
-                return pos;
-            }
-        }
-    }
-
-    /// The start of the plain spaces and tabs that end at `pos`.
+    /// The start of the spaces and tabs that end at `pos`.
     pub(crate) fn blanks_begin(self, mut pos: usize) -> usize {
-        while self.blank_before(pos) {
+        while pos > 0 && matches!(self.at(pos - 1), b' ' | b'\t') {
             pos -= 1;
         }
         pos
@@ -490,8 +462,8 @@ impl<'a> Text<'a> {
     /// "07.10.26"). One space may follow each period, as the orthography
     /// writes it ("7. 10. 2026."). A period after the year is left in the
     /// text: it ends the sentence or the clause as usual. The other written
-    /// forms of a date (slashes, hyphens, the year first, a Roman month,
-    /// typeset spaces) arrive here in this one (`dates::normalize()`).
+    /// forms of a date (slashes, hyphens, the year first, a Roman month)
+    /// arrive here in this one (`dates::normalize()`).
     pub(crate) fn parse_date(self, i: usize) -> Option<(usize, [&'a str; 3])> {
         let mut groups = [""; 3];
         let mut pos = i;
@@ -658,7 +630,7 @@ impl Out {
     /// bracket at the end of the output: the telephone number's.
     pub(crate) fn is_behind_comma(&self) -> bool {
         let mut rest = &self.0[..];
-        while let Some(shorter) = [" ", "\t", "-", "/", "(", "\u{A0}", "\u{2009}", "\u{202F}", "\u{2011}", "\u{2013}"]
+        while let Some(shorter) = [" ", "\t", "-", "/", "(", "\u{2011}", "\u{2013}"]
             .iter()
             .find_map(|mark| rest.strip_suffix(mark.as_bytes()))
         {
@@ -687,7 +659,7 @@ pub(crate) fn read_glued_minus(t: Text, i: usize, out: &mut Out) {
     };
     let at = i - sign;
     let stands_apart = at == 0
-        || t.spaces_begin(at) != at
+        || t.blanks_begin(at) != at
         || t.is_quotation(at - 1)
         || matches!(t.at(at - 1), b'\n' | b'(' | b'[' | b'"' | b'\'' | b':');
     if !stands_apart {

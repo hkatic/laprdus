@@ -23,7 +23,7 @@ fn letters_begin(t: Text, end: usize) -> Option<usize> {
     if begin == end || end - begin > 2 {
         return None;
     }
-    if begin > 0 && t.spaces_begin(begin) == begin {
+    if begin > 0 && t.blanks_begin(begin) == begin {
         let before = t.at(begin - 1);
         if before != b'\n' && before != b'\r' && !is_formula_sign(before) && !t.is_quotation(begin - 1) {
             return None;
@@ -71,7 +71,7 @@ fn spaced_code_begin(t: Text, digits: usize) -> Option<usize> {
     }
     let begin = letters_begin(t, digits - 1)?;
     // In a text of capitals the letters are a word: DOLAZIM U 5
-    let word_end = t.spaces_begin(begin);
+    let word_end = t.blanks_begin(begin);
     let mut word = word_end;
     while word > 0 && t.at(word - 1).is_ascii_uppercase() {
         word -= 1;
@@ -108,7 +108,7 @@ fn leans_on_next(word: &str) -> bool {
 /// before a cell's address. Nothing before it, the end of a clause or a sign
 /// of a formula needs none.
 fn follows_an_item(t: Text, pos: usize) -> bool {
-    let before = t.spaces_begin(pos);
+    let before = t.blanks_begin(pos);
     if before == pos || before == 0 || b"\0\n\r.,;:!?-/=+*<>|^([{".contains(&t.at(before - 1)) {
         return false;
     }
@@ -131,7 +131,7 @@ pub(super) fn mark_cell_address(t: Text, digits: usize, out: &mut Out) {
         (None, Some(begin)) => (begin, true, 1),
         (None, None) => {
             // The contents after the address: A20 5
-            let before = t.spaces_begin(digits);
+            let before = t.blanks_begin(digits);
             if before == digits || before == 0 || !t.is_digit(before - 1) {
                 return;
             }
