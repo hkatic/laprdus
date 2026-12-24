@@ -11,19 +11,36 @@ Testers are named by role only.
 
 ## Open
 
-### I-119 A telephone number wholly in brackets is read without its groups
+### I-120 A telephone number without its plus sign is not recognized after *tel.*
 
-- **Where:** every platform (the engine), every language
-- **Reported:** found while fixing I-109, 2026-12-24
-- **Is:** *Ivan (091 234 5678)* is read without the pauses between the groups. `phone.rs` takes the bracket for that of an area code, *(091) 234 5678*, and gives up when the first group does not close it
-
-### I-118 A price right before a typographic closing quotation mark is not known
-
-- **Where:** every platform (the engine), every language
-- **Reported:** found while fixing I-108, 2026-12-24
-- **Is:** in *„Kava 8 €“* the euro sign is not read as *eura* with the number, nor in *„Kava €8“*. `currency.rs` takes every character that is not ASCII for a letter that goes on behind the amount. A straight quotation mark is right
+- **Where:** NVDA with the punctuation level "none", which takes the plus sign of *Tel. +385 91 234 5678* before the engine sees it; every language, in both number modes
+- **Found:** while fixing I-119, 2026-12-24
+- **What happens:** *Tel. 385 91 234 5678* is read without the pauses between its groups; *Tel: 385 91 234 5678*, *Tel 385 91 234 5678* and *Tel. +385 91 234 5678* with its sign are right
+- **Cause:** `convert()` in `src/common/text/numbers/phone.rs` refuses such a number behind a period or a comma even where a blank stands between, for the sake of decimals (*3,385 91 123 4567*)
 
 ## Fixed, waiting for confirmation
+
+### I-119 A telephone number wholly in brackets was read without its groups
+
+- **Where:** every platform (the engine), every language, in both number modes
+- **Reported:** found while fixing I-109, 2026-12-24
+- **Was:** *Ivan (091 234 5678)* had no pauses between the groups: the bracket was taken for that of an area code, *(091) 234 5678*. *(+385) 91 234 5678* had none either, and *Ivan (0912345678)* lost the pause of the bracket
+- **Now:** all of them are read as the number is without brackets
+- **Tests:** `a_telephone_number_in_brackets_keeps_its_groups` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear: *Ivan (091 234 5678)*
+
+### I-118 A number in typographic quotation marks lost its grammar, a price its currency
+
+- **Where:** every platform (the engine), every language, in both number modes
+- **Reported:** found while fixing I-108, 2026-12-24, first as a fault of prices alone
+- **Was:** in *„Kava 8 €“* the euro sign was not read as *eura*; *„7. listopada“* was *sedam. listopada*, *„1. mjesto“* *jedan. mjesto*, *„1 kuća“* *jedan kuća*, and a telephone number in such marks had no groups. The number reader took every character that is not ASCII for a letter
+- **Now:** typographic quotation marks („ “ ” » « ‚ ‘ ’ ‹ ›) and the ellipsis are to a number what the straight marks are
+- **Left as it is:** an em dash written on to a number (*8 €—novo*), and symbols and emoji glued to one
+- **Checked:** old engine against new: no reading of the golden corpus moved; of 17,836 sentences of SUK 1.1 with a digit eleven changed, only by a blank beside the mark, and their phones are the same
+- **Tests:** `typographic_quotation_marks_are_what_the_straight_ones_are` (`src/common/text/numbers/tests.rs`): sixty forms, eight pairs of marks, four languages
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear: *„Kava 8 €“*, *„7. listopada“*, *„1. mjesto“*
 
 ### I-109 A price or a number behind a telephone number was read as part of the number
 

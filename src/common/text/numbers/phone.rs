@@ -4,7 +4,7 @@
 
 use super::NumberReader;
 use super::currency::{is_prefixed_price, is_price};
-use super::scan::{Out, Text, is_word_byte};
+use super::scan::{Out, Text};
 
 /// ITU E.164: country codes are prefix-free, 1--3 digits; the international
 /// prefix is not part of the 15-digit limit. Code assignments and the regional
@@ -159,7 +159,7 @@ fn plus_word_before(t: Text, pos: usize) -> Option<bool> {
     } else {
         return None;
     };
-    if start > 0 && (is_word_byte(t.at(start - 1)) || t.at(start - 1) == b'_') {
+    if start > 0 && (t.is_word(start - 1) || t.at(start - 1) == b'_') {
         return None;
     }
     let before = t.blanks_begin(start);
@@ -173,11 +173,15 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
     let mut head = t.spaces_begin(i);
     let plus = head > 0 && t.at(head - 1) == b'+';
     head = if plus { head - 1 } else { i };
-    let outer_bracket = !plus && i > 0 && t.at(i - 1) == b'(';
+    // The bracket of an area or country code, (091) 234 5678, (+385) 91 234
+    // 5678, not one around the whole number: Ivan (091 234 5678) lost its
+    // groups until 2026-12-24 (I-119)
+    let code_end = t.digits_end(i);
+    let outer_bracket = head > 0 && t.at(head - 1) == b'(' && t.at(code_end) == b')' && code_end - i <= 5;
     if outer_bracket {
-        head = i - 1;
+        head -= 1;
     }
-    if head > 0 && (is_word_byte(t.at(head - 1)) || matches!(t.at(head - 1), b'+' | b'-' | b'/' | b'_')) {
+    if head > 0 && (t.is_word(head - 1) || matches!(t.at(head - 1), b'+' | b'-' | b'/' | b'_')) {
         return None;
     }
     let plus_word = if !plus && !outer_bracket && head == i && head > 0 { plus_word_before(t, i) } else { None };
@@ -242,7 +246,7 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
         pos = next;
     }
     if t.skip_spaces(end) == end
-        && (is_word_byte(t.at(end)) || matches!(t.at(end), b'_' | b':') || t.is_separator_between_digits(end))
+        && (t.is_word(end) || matches!(t.at(end), b'_' | b':') || t.is_separator_between_digits(end))
     {
         return None;
     }
@@ -302,12 +306,14 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
         return None;
     }
 
+    if plus {
+        out.0.truncate(out.0.iter().rposition(|&b| b == b'+').unwrap_or(0));
+    }
     if outer_bracket && out.last() == b'(' {
         out.0.pop();
     }
     if plus {
-        out.0.truncate(out.0.iter().rposition(|&b| b == b'+').map_or(0, |at| at + 1));
-        out.push(b' ');
+        out.push_str("+ ");
     }
     let group = |first: usize, stop: usize| {
         let group = &digits[first..stop];

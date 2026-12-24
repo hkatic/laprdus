@@ -804,6 +804,86 @@ fn a_number_behind_a_telephone_number_is_not_its_last_group() {
     }
 }
 
+/// A telephone number wholly in brackets, as behind a name, lost the pauses
+/// between its groups (I-119): the bracket was taken for that of an area code.
+#[test]
+fn a_telephone_number_in_brackets_keeps_its_groups() {
+    for language in Language::ALL {
+        let n = NumberReader::new(language);
+        for by_digit in [false, true] {
+            let convert = |text: &str| if by_digit { n.convert_digits(text) } else { n.convert_numbers(text) };
+            // As without the brackets; how a compact number divides is each
+            // language's own (091 is a network code in Croatia, not in Serbia)
+            #[rustfmt::skip]
+            let texts = [
+                "091 234 5678", "0912345678", "01/2345-678", "(091) 234 5678", "+385 91 234 5678", "385 91 234 5678",
+                "+385912345678", "0800 1234",
+            ];
+            for text in texts {
+                let words = convert(text);
+                assert!(words.contains(", "), "{text} {language:?}: {words}");
+                for (before, after) in [("Ivan (", ")"), ("Ivan (", "), Ana"), ("Ivan (tel: ", ")"), ("Ivan [", "]")] {
+                    let text = format!("{before}{text}{after}");
+                    assert_eq!(
+                        convert(&text),
+                        format!("{before}{words}{after}"),
+                        "{text} mode={by_digit} {language:?}"
+                    );
+                }
+            }
+            assert_eq!(convert("Ivan (091 234 5678)"), format!("Ivan ({})", phone_words(&n, "091|234|5678", by_digit)));
+            // The bracket of a code goes with the number
+            for text in ["(+385) 91 234 5678", "(+385)91/234-5678", "+385 (91) 234 5678"] {
+                assert_eq!(convert(text), phone_words(&n, "+ 385|91|234|5678", by_digit), "{text} {language:?}");
+            }
+        }
+    }
+    assert_eq!(numbers(Croatian, "Ivan (1985)"), "Ivan (tisuću devetsto osamdeset pet)");
+    assert_eq!(numbers(Croatian, "Soba (12)"), "Soba (dvanaest)");
+}
+
+/// Behind a typographic quotation mark a number was the rest of a word, and
+/// before one its sign was glued to a letter (I-118): „Kava 8 €“ had no
+/// *eura*, „7. listopada“ was *sedam. listopada*.
+#[test]
+fn typographic_quotation_marks_are_what_the_straight_ones_are() {
+    #[rustfmt::skip]
+    let forms = [
+        "8 €", "€8", "8 EUR", "EUR 8", "$8", "1.250,50 €", "2.150,00", "-8 €", "- 8 €", "8 €-", "8 € -", "(8 €)", "8,- €",
+        "€ 8,-", "Kava 8 €", "Stanje -8 €", "Stanje: 20 €-", "20-30 €", "€20-€30", "20 € - 30 €", "1 €", "2 €", "5 %",
+        "20 °C", "-5 °C", "-5", "T-2", "1250", "1.250", "3,14", "3.14", "7. listopada", "7. listopada 2026.", "1990. godine",
+        "1. mjesto", "u 1. razredu", "v 1. razredu", "18.11.2026.", "12:30", "u 8.30", "ob 8.30", "1991.-2000.", "2-3 dana",
+        "2x", "2-godišnji", "2-krat", "1 kuća", "2 kuće", "1 000 000", "A17", "MP3", "007", "192.168.1.1", "091 234 5678",
+        "+385912345678", "385 91 234 5678", "(091) 234 5678", "Nazovi 091 234 5678", "10-15 %", "5kg",
+    ];
+    for language in Language::ALL {
+        for form in forms {
+            for (open, close) in
+                [("„", "“"), ("„", "”"), ("“", "”"), ("»", "«"), ("«", "»"), ("‚", "‘"), ("‘", "’"), ("‹", "›")]
+            {
+                let straight = format!("Naziv \"{form}\" je");
+                let written = format!("Naziv {open}{form}{close} je");
+                for read in [numbers, digits] {
+                    let expected = read(language, &straight).replacen('"', open, 1).replacen('"', close, 1);
+                    assert_eq!(read(language, &written), expected, "{written} {language:?}");
+                }
+            }
+        }
+    }
+    assert_eq!(numbers(Croatian, "„Kava 8 €“"), "„Kava osam eura“");
+    assert_eq!(numbers(Croatian, "„7. listopada“"), "„sedmog listopada“");
+    assert_eq!(numbers(Croatian, "„1. mjesto“"), "„prvo mjesto“");
+    assert_eq!(numbers(Croatian, "»2 kuće«"), "»dvije kuće«");
+    assert_eq!(numbers(Slovenian, "»v 1. razredu«"), "»v prvem razredu«");
+    assert_eq!(numbers(Serbian, "„у 1. години“"), "„у prvoj години“");
+    // An ellipsis is no letter either; a dash before a quotation is no minus
+    assert_eq!(numbers(Croatian, "Samo 8 €…"), "Samo osam eura…");
+    assert_eq!(numbers(Croatian, "Karta 20 € - „akcija“"), "Karta dvadeset eura - „akcija“");
+    assert_eq!(numbers(Croatian, "Karta 20 € - “akcija”"), "Karta dvadeset eura - “akcija”");
+    // A Cyrillic letter that ends in the byte of a quotation mark is a letter
+    assert_eq!(numbers(Serbian, "М-5"), "М-pet");
+}
+
 /// A code review's finding of 2026-12-24 (I-111): digit by digit every dash
 /// with a blank before it was the minus of the number behind it, so opening
 /// hours were read as a subtraction. The whole-number mode never did that.

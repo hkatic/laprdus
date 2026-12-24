@@ -8184,6 +8184,10 @@ one. What the rule costs: a longer number of another country whose last groups
 are set off by dashes (*+49 151 123 45 - 67*) has the dash's pause in place of
 its own grouping; no digit is lost.
 
+A bracket around the whole number is not that of an area code (I-119): *Ivan
+(091 234 5678)* has its groups, as *(091) 234 5678* and *(+385) 91 234 5678*
+have. A code in brackets has five digits at most.
+
 **The plus sign a screen reader takes (2026-11-10).** A listener's report
 through NVDA: `+385 91 123 4567` had no pauses and `+385911234567` was one
 long number, with the build that has the grouping above. NVDA's symbol table
@@ -8219,6 +8223,18 @@ numeric formats alone", the audio tests "Telephone grouping reaches the audio
 and honors comma pauses" (`tests/formant.rs`) and "Recorded voices pause between
 telephone groups" (`tests/recorded.rs`), and
 `tests/nvda/test_driver.py` `test_items_and_phone_numbers()`.
+
+**Quotation marks around a number (2026-12-24, I-118).** The number reader
+looks at bytes and took every character that is not ASCII for a letter, which
+is right for *č* and Cyrillic and wrong for „ “ ” » « ‚ ‘ ’ ‹ › and the
+ellipsis. Behind an opening mark a number was the rest of a word and lost its
+grammar (*„7. listopada“* was *sedam. listopada*, *„1. mjesto“* *jedan. mjesto*,
+*„1 kuća“* *jedan kuća*), a telephone number its groups, and before a closing
+one a price its currency (*„Kava 8 €“*). These marks are now what the straight
+ones are (`is_quotation()` in `src/common/text/numbers/scan.rs`), in every
+language and both number modes; the test reads sixty forms in eight pairs of
+marks. Other characters that are not ASCII still count as letters: `€`, `°` and
+the en dash have rules of their own, the glued em dash and symbols have none.
 
 **Currency amounts (2026-11-09).** The shared number normalizer now recognizes
 monetary structure before the phone/identifier and grammatical fallback rules.
@@ -8264,9 +8280,9 @@ is often typed for it. The end of a line ends the amount as the end of the
 text does, so the rows of a statement keep their signs, and so do a cell of a
 table and an amount before a closing bracket or a straight closing quotation
 mark. A bracket set off by a space from a minus written on to the currency is
-a remark about the balance: `2.150,00 €- (dug)` is negative. Before a
-typographic quotation mark (`“`, `”`, `«`) the minus has never been
-recognized.
+a remark about the balance: `2.150,00 €- (dug)` is negative. A typographic
+quotation mark is what a straight one is (I-118, below): *„Stanje 20 €-“* is
+negative, *Karta 20 € - „akcija“* is not.
 
 A hyphen or an en dash **before** an amount is its sign only where it is
 written on to it, or where nothing stands before it (2026-12-24, I-106; the

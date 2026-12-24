@@ -7,14 +7,24 @@
 
 use crate::text::marks::{ITEM_BREAK_MARK, MINOR_BREAK_MARK};
 
-/// A letter or digit, as far as the number converter needs to know: any
-/// non-ASCII byte counts as part of a word.
-pub(crate) fn is_word_byte(b: u8) -> bool {
-    b >= 0x80 || b.is_ascii_alphanumeric()
+/// Whether the byte at `i` belongs to a letter or digit, as far as the number
+/// converter needs to know: every character that is not ASCII counts as part
+/// of a word, but for those of `is_quotation()`.
+fn is_word(bytes: &[u8], i: usize) -> bool {
+    bytes.get(i).is_some_and(|b| b.is_ascii_alphanumeric() || !b.is_ascii() && !is_quotation(bytes, i))
 }
 
-pub(crate) fn is_letter_byte(b: u8) -> bool {
-    b >= 0x80 || b.is_ascii_alphabetic()
+/// Whether the byte at `i` belongs to a typographic quotation mark, an
+/// apostrophe or an ellipsis: ‘ ’ ‚ ‛ “ ” „ ‟ ‹ › « » …. To a number they are what the
+/// straight marks are. Until 2026-12-24 (I-118) they counted as letters, so a
+/// number behind one was the rest of a word: „7. listopada“ was *sedam.
+/// listopada* and „Kava 8 €“ had no *eura*.
+fn is_quotation(bytes: &[u8], i: usize) -> bool {
+    let mut begin = i;
+    while begin > 0 && bytes.get(begin).is_some_and(|b| b & 0xC0 == 0x80) {
+        begin -= 1;
+    }
+    matches!(bytes.get(begin..), Some([0xE2, 0x80, 0x98..=0x9F | 0xA6 | 0xB9 | 0xBA, ..] | [0xC2, 0xAB | 0xBB, ..]))
 }
 
 /// A lowercase letter of the Latin (ASCII, Latin-1, Latin Extended-A) or
@@ -324,6 +334,22 @@ impl<'a> Text<'a> {
         self.at(i).is_ascii_digit()
     }
 
+    /// Whether the byte at `i` belongs to a letter or digit (`is_word()`).
+    pub(crate) fn is_word(self, i: usize) -> bool {
+        is_word(self.0.as_bytes(), i)
+    }
+
+    /// Whether the byte at `i` belongs to a letter.
+    pub(crate) fn is_letter(self, i: usize) -> bool {
+        self.is_word(i) && !self.is_digit(i)
+    }
+
+    /// Whether the byte at `i` belongs to a typographic quotation mark or an
+    /// ellipsis (`is_quotation()`).
+    pub(crate) fn is_quotation(self, i: usize) -> bool {
+        is_quotation(self.0.as_bytes(), i)
+    }
+
     pub(crate) fn digits_end(self, mut i: usize) -> usize {
         while self.is_digit(i) {
             i += 1;
@@ -414,7 +440,7 @@ impl<'a> Text<'a> {
     pub(crate) fn prev_word(self, start: usize) -> Prev {
         let end = self.blanks_begin(start.min(self.len()));
         let mut begin = end;
-        while begin > 0 && is_word_byte(self.at(begin - 1)) {
+        while begin > 0 && self.is_word(begin - 1) {
             begin -= 1;
         }
         let (word, capital) = lowercase_first(self.str(begin, end));
@@ -424,7 +450,7 @@ impl<'a> Text<'a> {
     pub(crate) fn next_word(self, pos: usize) -> Next<'a> {
         let begin = self.skip_spaces(pos);
         let mut end = begin;
-        while end < self.len() && is_word_byte(self.at(end)) {
+        while end < self.len() && self.is_word(end) {
             end += 1;
         }
         Next { word: self.str(begin, end), begin, end, lowercase: self.lowercase_at(begin) }
@@ -560,7 +586,7 @@ impl<'a> Text<'a> {
         let mut end = pos + unit.symbol.len();
         let mut scale = "";
         // The degree's scale: °C, °F
-        if k == 3 && end < self.len() && !is_word_byte(self.at(end + 1)) {
+        if k == 3 && end < self.len() && !self.is_word(end + 1) {
             scale = match self.at(end) {
                 b'C' | b'c' => celsius,
                 b'F' | b'f' => " Fahrenheita",
@@ -568,7 +594,7 @@ impl<'a> Text<'a> {
             };
             end += usize::from(!scale.is_empty());
         }
-        (!is_letter_byte(self.at(end))).then_some((unit, end, scale))
+        (!self.is_letter(end)).then_some((unit, end, scale))
     }
 }
 
@@ -607,9 +633,19 @@ impl Out {
 
     /// A space after a letter or digit, before a word that replaces a sign.
     pub(crate) fn set_off(&mut self) {
-        if is_word_byte(self.last()) {
+        if self.0.len().checked_sub(1).is_some_and(|last| is_word(&self.0, last)) {
             self.push(b' ');
         }
+    }
+
+    /// Whether the byte at `i` belongs to a letter.
+    pub(crate) fn is_letter(&self, i: usize) -> bool {
+        is_word(&self.0, i) && !self.0[i].is_ascii_digit()
+    }
+
+    /// The length of the letters the output ends with.
+    pub(crate) fn letters_at_end(&self) -> usize {
+        (0..self.0.len()).rev().take_while(|&i| self.is_letter(i)).count()
     }
 
     pub(crate) fn trim_blanks(&mut self) {
@@ -650,9 +686,11 @@ pub(crate) fn read_glued_minus(t: Text, i: usize, out: &mut Out) {
         return;
     };
     let at = i - sign;
-    let before = if at > 0 { t.at(at - 1) } else { b' ' };
-    // 0x9E and 0x9C: the last bytes of „ and “
-    if !matches!(before, b' ' | b'\t' | b'\n' | b'(' | b'[' | b'"' | b'\'' | b':' | 0xA0 | 0x9E | 0x9C) {
+    let stands_apart = at == 0
+        || t.spaces_begin(at) != at
+        || t.is_quotation(at - 1)
+        || matches!(t.at(at - 1), b'\n' | b'(' | b'[' | b'"' | b'\'' | b':');
+    if !stands_apart {
         return;
     }
     // set_off_from_letters() set the dash off

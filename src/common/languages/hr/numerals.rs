@@ -6,8 +6,8 @@
 
 use crate::text::numbers::cardinal::{Numerals, ScaleAgreement};
 use crate::text::numbers::scan::{
-    Link, Out, Text, Unit, UnitAt, is_letter_byte, is_word_byte, join_parts, last_digit, last_token, latin, latin_word,
-    part_break, read_glued_minus, say, small_value, starts_clause, strip_zeros,
+    Link, Out, Text, Unit, UnitAt, join_parts, last_digit, last_token, latin, latin_word, part_break, read_glued_minus,
+    say, small_value, starts_clause, strip_zeros,
 };
 use crate::text::numbers::{Grammar, NumberReader};
 
@@ -460,11 +460,11 @@ pub(crate) fn agree(t: Text, start: usize, end: usize, words: &mut String) {
 }
 
 fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'static str> {
-    if start > 0 && (is_letter_byte(t.at(start - 1)) || t.at(start - 1) == b'-') {
+    if start > 0 && (t.is_letter(start - 1) || t.at(start - 1) == b'-') {
         return None;
     }
     let prev_raw = t.prev_word(start);
-    if prev_raw.end >= 2 && matches!(t.at(prev_raw.end - 1), b'-' | b'/') && is_letter_byte(t.at(prev_raw.end - 2)) {
+    if prev_raw.end >= 2 && matches!(t.at(prev_raw.end - 1), b'-' | b'/') && t.is_letter(prev_raw.end - 2) {
         return None;
     }
     let (prev, prev_capital) = latin_word(&prev_raw.word);
@@ -863,9 +863,9 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
             // MP3 128 kbps: the number of a name glued to its letters is not
             // the first group of a number (the maintainer's report of
             // 2026-11-25 on MP3, MP4, ID3; it was "tri tisuće sto ...")
-            let glued_to_letters = i > 0 && is_letter_byte(t.at(i - 1));
+            let glued_to_letters = i > 0 && t.is_letter(i - 1);
             if (spaced && (phone || after_name || glued_to_letters))
-                || is_letter_byte(t.at(pos))
+                || t.is_letter(pos)
                 || t.at(pos) == b':'
                 || (t.at(pos) == b'.' && t.is_digit(pos + 1))
             {
@@ -898,12 +898,12 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
     // 1x jedanput, 2-godišnji dvogodišnji, 3-godišnja trogodišnja,
     // 10-godišnjica desetogodišnjica, 5-dnevni petodnevni, 1-sobni jednosobni,
     // 4-sobni četverosobni, 20-godišnjak dvadesetogodišnjak
-    if end - i <= 4 && (i == 0 || !is_word_byte(t.at(i - 1))) && end < length {
+    if end - i <= 4 && (i == 0 || !t.is_word(i - 1)) && end < length {
         let cardinal = r.number_to_words(digits);
         let times = if digits == "1" { "jedanput".to_owned() } else { format!("{cardinal} puta") };
         if t.at(end) == b'-' && t.lowercase_at(end + 1) {
             let mut stop = end + 1;
-            while stop < length && is_word_byte(t.at(stop)) && !t.is_digit(stop) {
+            while stop < length && t.is_word(stop) && !t.is_digit(stop) {
                 stop += 1;
             }
             let word = latin(t.str(end + 1, stop));
@@ -917,8 +917,8 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
                 return Some(stop);
             }
         }
-        let times_x = t.at(end) == b'x' && !is_letter_byte(t.at(end + 1));
-        let times_sign = t.has(end, "×") && !is_letter_byte(t.at(end + 2));
+        let times_x = t.at(end) == b'x' && !t.is_letter(end + 1);
+        let times_sign = t.has(end, "×") && !t.is_letter(end + 2);
         if times_x || times_sign {
             out.push_str(&times);
             return Some(end + if times_x { 1 } else { 2 });

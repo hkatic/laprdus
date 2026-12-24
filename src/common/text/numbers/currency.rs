@@ -2,7 +2,7 @@
 //! number, read as words before the punctuation is segmented.
 
 use super::NumberReader;
-use super::scan::{Out, Text, group_value, is_word_byte, part_break};
+use super::scan::{Out, Text, group_value, part_break};
 
 /// A currency, by its place in the language's unit table.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -25,8 +25,7 @@ fn is_amount_boundary(t: Text, pos: usize) -> bool {
     if pos == 0 || t.spaces_begin(pos) != pos {
         return true;
     }
-    let c = t.at(pos - 1);
-    !is_word_byte(c) && !matches!(c, b'_' | b'/' | b'-' | b'+' | b'.' | b',')
+    !t.is_word(pos - 1) && !matches!(t.at(pos - 1), b'_' | b'/' | b'-' | b'+' | b'.' | b',')
 }
 
 /// The start of a minus that ends at `end` (hyphen, minus sign or en dash),
@@ -211,14 +210,19 @@ fn is_trailing_minus(t: Text, amount_end: usize, sign: usize, stop: usize) -> bo
     if sign == amount_end && is_gap(t, stop, next) {
         return true;
     }
-    if next < t.len() && (is_word_byte(t.at(next)) || t.at(next) == b'$') {
+    if next < t.len() && (t.is_word(next) || t.at(next) == b'$') {
         return false;
     }
     let behind = if sign == amount_end { stop } else { next };
+    // „ and ‚ open and an ellipsis goes on, the others can close: „Stanje 20 €-“
+    if t.is_quotation(behind) {
+        let mark = t.str(behind, t.len()).chars().next();
+        return mark.is_some_and(|c| !matches!(c, '„' | '‚' | '…') && !t.is_word(behind + c.len_utf8()));
+    }
     match t.at(behind) {
         b'(' | b'[' | b'{' | b'-' => false,
         // One that closes has no word right behind it
-        b'"' | b'\'' | b'*' | b'_' | b'#' | b'@' => !is_word_byte(t.at(behind + 1)),
+        b'"' | b'\'' | b'*' | b'_' | b'#' | b'@' => !t.is_word(behind + 1),
         _ => true,
     }
 }
@@ -264,7 +268,7 @@ fn currency_at(t: Text, pos: usize) -> Option<(Currency, usize)> {
     TOKENS.iter().find_map(|&(text, currency, code)| {
         let stop = pos + text.len();
         // (a no-break space and an en dash are no letters: 20 EUR–30 EUR)
-        let goes_on = code && is_word_byte(t.at(stop)) && t.skip_spaces(stop) == stop && !t.has(stop, "\u{2013}");
+        let goes_on = code && t.is_word(stop) && t.skip_spaces(stop) == stop && !t.has(stop, "\u{2013}");
         (t.has(pos, text) && !goes_on).then_some((currency, stop))
     })
 }
@@ -503,7 +507,7 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
     let in_range = !negative && t.has(end, "\u{2013}");
     if t.skip_spaces(end) == end
         && !in_range
-        && (is_word_byte(t.at(end)) || matches!(t.at(end), b'_' | b':') || t.is_separator_between_digits(end))
+        && (t.is_word(end) || matches!(t.at(end), b'_' | b':') || t.is_separator_between_digits(end))
     {
         return None;
     }
