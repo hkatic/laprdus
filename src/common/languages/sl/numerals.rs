@@ -8,8 +8,8 @@
 use super::nouns::{NounA, is_neuter_noun_o, noun_a_kind};
 use crate::text::numbers::NumberReader;
 use crate::text::numbers::scan::{
-    Link, Next, Out, Prev, Text, Unit, UnitAt, is_letter_byte, is_word_byte, join_parts, last_digit, last_token,
-    ones_alone, part_break, read_glued_minus, say, small_value, starts_clause, strip_zeros,
+    Link, Next, Out, Prev, Text, Unit, UnitAt, join_parts, last_digit, last_token, ones_alone, part_break,
+    read_glued_minus, say, small_value, starts_clause, strip_zeros,
 };
 
 /// The case a number with a unit's sign is in, by the preposition before it
@@ -853,7 +853,7 @@ fn agreeing_form(t: Text, start: usize, end: usize, last: &str, alone: bool) -> 
     // Only the number 2 by itself, not sto dva or dva tisoč dva
     let name_of_number = (digit == 2 && alone).then(|| "dve".to_owned());
 
-    if start > 0 && (is_letter_byte(t.at(start - 1)) || t.at(start - 1) == b'-') {
+    if start > 0 && (t.is_letter(start - 1) || t.at(start - 1) == b'-') {
         return None;
     }
 
@@ -861,7 +861,7 @@ fn agreeing_form(t: Text, start: usize, end: usize, last: &str, alone: bool) -> 
     let Prev { word: prev, capital: prev_capital, end: before, ahead, .. } = t.prev_word(start);
     let prev = prev.as_str();
     // T- 2, PS/2, PS/ 2: part of a name written with a hyphen or a slash
-    if before >= 2 && matches!(t.at(before - 1), b'-' | b'/') && is_letter_byte(t.at(before - 2)) {
+    if before >= 2 && matches!(t.at(before - 1), b'-' | b'/') && t.is_letter(before - 2) {
         return None;
     }
     // A capital inside a sentence is a name, and the number a part of it
@@ -873,7 +873,7 @@ fn agreeing_form(t: Text, start: usize, end: usize, last: &str, alone: bool) -> 
         && ahead >= 3
         && t.bytes(ahead - 2, ahead) == b"ra"
         && matches!(t.at(ahead - 3), b'u' | b'U')
-        && (ahead == 3 || !is_word_byte(t.at(ahead - 4)))
+        && (ahead == 3 || !t.is_word(ahead - 4))
     {
         return Some("dve".into()); // ura je dve
     }
@@ -899,15 +899,15 @@ fn agreeing_form(t: Text, start: usize, end: usize, last: &str, alone: bool) -> 
     // it at the head of a clause a name like the one inside (Pentium 2)
     if word == end || word >= t.len() {
         let glued = word == end
-            && (is_letter_byte(t.at(word))
-                || (t.at(word) == b'-' && is_letter_byte(t.at(word + 1)))
+            && (t.is_letter(word)
+                || (t.at(word) == b'-' && t.is_letter(word + 1))
                 || matches!(t.at(word), b'%' | b'$'));
         return name_of_number.filter(|_| !glued && !prev_capital && !after_masculine);
     }
     let first = t.at(word);
     let small_letter = first.is_ascii_lowercase() || ["č", "ć", "đ", "š", "ž"].iter().any(|letter| t.has(word, letter));
     let mut stop = word;
-    while stop < t.len() && is_word_byte(t.at(stop)) {
+    while stop < t.len() && t.is_word(stop) {
         if t.is_digit(stop) {
             stop = word;
             break;
@@ -1466,7 +1466,7 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
         let after_ura = (prev.word == "je" || prev.word == "bo")
             && prev.ahead >= 3
             && t.bytes(prev.ahead - 3, prev.ahead).eq_ignore_ascii_case(b"ura")
-            && (prev.ahead == 3 || !is_word_byte(t.at(prev.ahead - 4)));
+            && (prev.ahead == 3 || !t.is_word(prev.ahead - 4));
         let context = in_range
             || BEFORE_TIME.contains(&prev.word.as_str())
             || after_ura
@@ -1646,13 +1646,13 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
         let after_name = prev.capital && !starts_clause(if prev.ahead > 0 { t.at(prev.ahead - 1) } else { b'.' });
         // MP3 128 kbps: the number of a name glued to its letters is not the
         // first group of a number (the maintainer's report of 2026-11-25)
-        let glued_to_letters = i > 0 && is_letter_byte(t.at(i - 1));
+        let glued_to_letters = i > 0 && t.is_letter(i - 1);
         if group_count > 0
             && !phone
             && !after_name
             && !glued_to_letters
             && !t.is_separator_between_digits(pos)
-            && !(is_letter_byte(t.at(pos)) || t.at(pos) == b':')
+            && !(t.is_letter(pos) || t.at(pos) == b':')
         {
             if let Some(unit) = unit_at(t, pos) {
                 return unit_words(out, &joined, unit);
@@ -1689,11 +1689,11 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
     // enosobno (SP 2001 dvákrat, dvóléten, desétlétnica), one word so the
     // lexicon's accent applies; not after a letter (A-2), not before a
     // capital (3-D)
-    if end - i <= 4 && (i == 0 || !is_word_byte(t.at(i - 1))) && end < length {
+    if end - i <= 4 && (i == 0 || !t.is_word(i - 1)) && end < length {
         let cardinal = r.number_to_words(digits);
         if t.at(end) == b'-' && t.lowercase_at(end + 1) {
             let mut stop = end + 1;
-            while stop < length && is_word_byte(t.at(stop)) && !t.is_digit(stop) {
+            while stop < length && t.is_word(stop) && !t.is_digit(stop) {
                 stop += 1;
             }
             let word = t.str(end + 1, stop);
@@ -1704,8 +1704,8 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
                 return Some(stop);
             }
         }
-        let times_x = t.at(end) == b'x' && !is_letter_byte(t.at(end + 1));
-        let times_sign = t.has(end, "×") && !is_letter_byte(t.at(end + 2));
+        let times_x = t.at(end) == b'x' && !t.is_letter(end + 1);
+        let times_sign = t.has(end, "×") && !t.is_letter(end + 2);
         if times_x || times_sign {
             out.push_str(&number_stem(digits, &cardinal, true));
             out.push_str("krat");
@@ -1730,13 +1730,13 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
             "zjutraj", "zvečer", "dopoldne", "popoldne", "ponoči", "opoldne", "je", "bo", "bomo", "boste",
             "bodo", "se", "sem", "smo", "ste", "pa", "in", "ali", "ter", "do", "na", "v", "pri", "ob",
         ];
-        let h_at = |pos: usize| t.at(pos) == b'h' && !is_word_byte(t.at(pos + 1));
+        let h_at = |pos: usize| t.at(pos) == b'h' && !t.is_word(pos + 1);
         let mut pos = end;
         let mut hour = false;
         if h_at(pos) {
             hour = true;
             pos += 1;
-        } else if !is_word_byte(t.at(pos)) {
+        } else if !t.is_word(pos) {
             let w = t.skip_spaces(pos);
             if h_at(w) {
                 hour = true;
