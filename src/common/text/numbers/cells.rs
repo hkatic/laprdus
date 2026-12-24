@@ -2,7 +2,7 @@
 //! AB12): their letters are marked as letters, and an address that follows a
 //! cell's contents is set off from them by a pause.
 
-use super::scan::{Out, Text, is_word_byte, item_break, latin_word};
+use super::scan::{Out, Text, item_break, latin_word};
 use crate::text::marks::LETTER_CODE_MARK;
 
 /// The signs a cell address may touch in a formula, a range or a list
@@ -25,7 +25,7 @@ fn letters_begin(t: Text, end: usize) -> Option<usize> {
     }
     if begin > 0 && t.spaces_begin(begin) == begin {
         let before = t.at(begin - 1);
-        if before != b'\n' && before != b'\r' && !is_formula_sign(before) {
+        if before != b'\n' && before != b'\r' && !is_formula_sign(before) && !t.is_quotation(begin - 1) {
             return None;
         }
     }
@@ -51,7 +51,8 @@ fn code_begin(t: Text, digits: usize) -> Option<(usize, bool)> {
     let alone = end >= t.len()
         || t.skip_spaces(end) != end
         || matches!(t.at(end), b'\n' | b'\r' | b'.')
-        || is_formula_sign(t.at(end));
+        || is_formula_sign(t.at(end))
+        || t.is_quotation(end);
     Some((begin, alone))
 }
 
@@ -75,7 +76,7 @@ fn spaced_code_begin(t: Text, digits: usize) -> Option<usize> {
     while word > 0 && t.at(word - 1).is_ascii_uppercase() {
         word -= 1;
     }
-    if word_end - word >= 3 && (word == 0 || !is_word_byte(t.at(word - 1))) {
+    if word_end - word >= 3 && (word == 0 || !t.is_word(word - 1)) {
         return None;
     }
     let end = t.digits_end(digits);

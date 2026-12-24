@@ -18,8 +18,17 @@ They do not run yet: steps on the maintainer's side are open, and they are not a
 
 Found in the review of the prices behind a dash or in brackets (I-106, confirmed).
 
-1. [ ] Prices written *8,- €* (I-108)
-2. [ ] A price behind an international telephone number (I-109)
+1. [x] Prices written *8,- €* (I-108; 07ab5c20)
+2. [x] A price or a number behind a telephone number (I-109; 07ab5c20)
+3. [x] Numbers in typographic quotation marks (I-118, found on the way; the commit of this entry)
+4. [x] A telephone number wholly in brackets (I-119, found on the way; the commit of this entry)
+5. [ ] A telephone number whose plus sign the screen reader took, behind *tel.* (I-120, found on the way)
+
+To check by ear (the maintainer), in NVDA with the punctuation level "none" or "some":
+- *Kava 8,- €*, *Cijena: 1.250,- €*, *Cijena: 8,- € - 10,- €* (I-108).
+- *Taksi +385 91 234 5678 - 20 €*, *Nazovi +385 91 234 5678 - 24 sata dnevno*, *Taksi 091 234 5678 - 20 €* (I-109).
+- *„Kava 8 €“*, *„7. listopada“*, *„1. mjesto“* (I-118).
+- *Ivan (091 234 5678)* (I-119).
 
 ## A ninth code review of `beta` (2026-12-24)
 
