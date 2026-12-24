@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.PreferencesFileSerializer
 import androidx.datastore.preferences.core.edit
+import com.hrvojekatic.laprdus.data.SettingsVersion
 import com.hrvojekatic.laprdus.data.storage.StorageLogger
 import java.io.File
 import java.io.IOException
@@ -17,6 +18,9 @@ import java.io.IOException
  * Merge rule: a key already present in the device-protected store wins; legacy
  * values only fill in missing keys. That makes every re-run (after a crash
  * between commit and cleanup, or after an old backup is restored) safe.
+ * The legacy file is 1.0's: into a store that 2.0 has written to, a rate or
+ * pitch it did not force is not copied ([SettingsVersion]); in any other store
+ * the same rule holds when it is read.
  *
  * Steps, each separated by a [MigrationCrashPoint]:
  * 1. read the legacy file with the public DataStore serializer (no second
@@ -57,7 +61,9 @@ class SettingsMigrator(
         try {
             target.edit { prefs ->
                 copied = 0
+                val current = SettingsVersion.isCurrent(prefs)
                 for ((key, value) in legacyPrefs.asMap()) {
+                    if (current && SettingsVersion.isUnused(key.name, legacyPrefs)) continue
                     if (!prefs.contains(key)) {
                         prefs.setUnchecked(key, value)
                         copied++

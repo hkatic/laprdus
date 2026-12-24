@@ -106,6 +106,8 @@ latest/          the newest files under names without the version (Laprdus-night
 nvda/            the add-ons for the NVDA add-on store (above)
 ```
 
+**The list of the nights before is read from the storage, not from the site** (2026-12-24, I-113): the step "The page and the lists" asks R2 whether `nightlies.json` is there. Only a missing one is a first night; a list that could not be asked for or read ends the step. Until then any failed download was a first night, and the page would have lost the others. Test, with stand-ins for `aws`, `python3` and `git`: `python tests/nightly/test_nightly_list.py`; the Apple job runs it.
+
 `publish.py` knows each file by its name (`PLATFORMS`) and refuses a file it does not know, so a new kind of file needs a pattern, a note and a label there. A second run on the same day replaces that day. Test it without the site: `python -I tools/nightly/publish.py --files <dir> --out <dir> --version ... --date ... --commit ... --number ...`. A night is about 150 MB, so 14 nights take about 2 GB of R2's free 10 GB. Downloads from R2 cost nothing.
 
 ## Secrets and variables (hkatic/laprdus, Settings > Secrets and variables > Actions)

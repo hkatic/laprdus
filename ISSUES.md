@@ -25,6 +25,61 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-114 One letter that is not UTF-8 cost the user a whole dictionary, without a word
+
+- **Where:** every platform (the engine): the user's pronunciation, spelling, emoji and accent dictionaries
+- **Reported:** an eighth code review of `beta`, 2026-12-24
+- **Was:** a dictionary saved from an editor in a Windows code page (č, ć, đ, š, ž in Windows-1250) was not read at all, and the report of the hand-edited dictionaries (I-63) did not name it. Version 1.0 had read its other entries. The Configurator reads such a file, so it went on listing them
+- **Now:** only the entries with such a letter in one of their two texts are left out; a letter in a comment costs nothing. The report names the file and the first line: *user.json: not UTF-8 at line 3; 11 of 12 entries read*. An accent entry with such a letter is rejected with that reason
+- **Tests:** `a_file_that_is_not_utf_8_keeps_the_entries_that_are` (`src/common/dictionary/mod.rs`), `a_dictionary_in_a_windows_code_page_keeps_its_ascii_entries_and_is_reported` (the C API)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer: `user.json` saved as ANSI from Notepad, with one entry in ASCII and one with a *č*
+
+### I-113 A failed reading of the nights' list would have emptied the nightly site
+
+- **Where:** the nightly builds: the step that makes the page
+- **Reported:** an eighth code review of `beta`, 2026-12-24
+- **Was:** the list of the nights before was read from the site, and any failure (a server fault, no connection) was taken for a first night. The page and the list would have been written anew with one night alone, and the folders of the other nights would have stayed in the storage for good. It has not been seen to happen
+- **Now:** the step asks the storage whether the list is there. Only a missing one is a first night; one that could not be asked for or read ends the step before anything is uploaded
+- **Checked:** the step's own script with stand-ins for `aws`, `python3` and `git`. Not run on GitHub
+- **Tests:** `tests/nightly/test_nightly_list.py`, which the Apple job of "Build and test" runs
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, at the next nightly: the earlier nights are still on the page
+
+### I-112 A SAPI5 voice could miss settings saved at the moment it read them
+
+- **Where:** Windows, the SAPI5 voices, while the Configurator saves; every program that reads `settings.json`
+- **Reported:** an eighth code review of `beta`, 2026-12-24
+- **Was:** the voice read `settings.json` and noted the files' times afterwards, so a save that ended in between counted as read and did not apply until the next change. The Configurator emptied the file and wrote it anew, so a voice that read it in between spoke with the default settings, and because of the times could keep them
+- **Now:** the times are noted before the reading. The Configurator, and whatever else writes `settings.json` or a dictionary through the engine, writes a file next to it and gives it the name, so a reader finds the old content or the new. Where another program holds the file open for longer than a tenth of a second, it is written in place as before
+- **Checked:** 300 savings while another thread reads: never a file in part. The order of the times by reading the code only
+- **Tests:** `a_reading_during_a_save_finds_whole_settings` (`src/common/config.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer: the Configurator saves the settings and a dictionary as before, also while a SAPI5 voice speaks
+
+### I-111 Digit by digit, a dash before a number was read as a minus
+
+- **Where:** every platform (the engine), every language, with numbers read digit by digit
+- **Reported:** an eighth code review of `beta`, 2026-12-24
+- **Was:** *Radno vrijeme 8:00 - 16:00* was *osam nula nula minus jedan šest nula nula*, *Poglavlje - 5* *poglavlje minus pet*. For amounts with a currency this was corrected with I-106; plain numbers had been left as they were
+- **Now:** a hyphen or an en dash with a space on both sides and text before it is a dash, as before an amount. Between two numbers it is a short pause, so that *20 - 30* is not 2030. A minus as before: *Temperatura -5*, *20 -30*, *- 5* at the start of a text or a line, after a colon, a bullet or two spaces, and every U+2212
+- **Checked:** the golden corpus, old engine against new: 50,851 renderings, none moved (it has no such dash); of twelve lines with prices, times and ranges, only the three with such a dash changed, and only digit by digit
+- **Tests:** `digit_by_digit_a_dash_before_a_number_is_not_a_minus`, `a_price_behind_a_dash_or_in_brackets_is_not_negative` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, with numbers digit by digit: *Radno vrijeme 8:00 - 16:00*, *20 - 30*, *Temperatura -5*
+
+### I-110 Android, iPhone and Mac: a rate or pitch of 1.0 that had no effect came to life in 2.0
+
+- **Where:** Android, iPhone, Mac: an update from version 1.0
+- **Reported:** an eighth code review of `beta`, 2026-12-24
+- **Was:** 1.0 used the rate and pitch for screen readers only when they were forced. 2.0 multiplies the screen reader's by them, so whoever had once moved a slider in 1.0, to no effect, would have had TalkBack or VoiceOver faster or higher after the update. `settings.json` and the NVDA add-on have had a rule for this since 2.0 was begun; these two had none
+- **Now:** an unforced rate or pitch of settings that only 1.0 wrote reads as normal, and the first change of any setting (on Apple, the first start of the app) makes that permanent. A forced one stays
+- **Limit:** a beta of 2.0 left no mark in the settings. Where the rate or pitch is all that was ever changed in one, and is not forced, it cannot be told from 1.0's and goes back to normal once
+- **Checked:** Android by its unit tests. The Apple code has not been compiled: there is no Mac here
+- **Tests:** `SettingsRepositoryTest`, `SettingsMigratorTest` (Android), `anUnforcedRateOfVersion1ReadsAsNormal`, `theRateOfABetaOfVersion2IsKept` (`LaprdusTests`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer: the unit tests on the Mac; an update over 1.0 with the rate moved and not forced
+
 ### I-105 The nightly looked for a TestFlight group named after a number
 
 - **Where:** the nightly builds: the step that gives the iPhone build to the testers' groups

@@ -13,6 +13,24 @@ Found in the review of the prices behind a dash or in brackets (I-106, confirmed
 1. [ ] Prices written *8,- €* (I-108)
 2. [ ] A price behind an international telephone number (I-109)
 
+## An eighth code review of `beta` (2026-12-24)
+
+Five findings, I-110 to I-114. Only digit by digit does anything sound different (I-111).
+
+In order:
+
+1. [x] Digit by digit, a dash before a number is not a minus (I-111; the commit of this entry)
+2. [x] A dictionary with a letter that is not UTF-8 keeps its other entries and is reported (I-114; the commit of this entry)
+3. [x] A SAPI5 voice does not miss settings saved while it reads them, and no reader finds a file half written (I-112; the commit of this entry)
+4. [x] Android and Apple: an unforced rate or pitch of 1.0 reads as normal (I-110; the commit of this entry)
+5. [x] A failed reading of the nights' list ends the nightly's step (I-113; the commit of this entry)
+
+To check by hand (the maintainer):
+- On the Mac: build the app and run `LaprdusTests`; the Swift code of I-110 has not been compiled.
+- Digit by digit: *Radno vrijeme 8:00 - 16:00*, *20 - 30*, *Temperatura -5* (I-111).
+- The Configurator: save the settings and a dictionary while a SAPI5 voice speaks (I-112).
+- The next nightly: the earlier nights are still on the page (I-113).
+
 ## A seventh code review of `beta` (2026-12-24)
 
 Eight findings of a review of `beta`, each confirmed before anything was changed: I-97 to I-104, and what the sixth of them showed of the nightly's groups, I-105. Only the prices of I-98 sound different.
