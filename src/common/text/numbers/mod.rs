@@ -17,7 +17,7 @@ mod tests;
 
 use crate::language::Language;
 use cardinal::Numerals;
-use scan::{Out, Text, Unit, is_letter_byte, is_word_byte, join_parts};
+use scan::{Out, Text, Unit, join_parts};
 use std::borrow::Cow;
 
 /// The one dot leader (U+2024): the number converter writes a period between
@@ -271,7 +271,7 @@ impl NumberReader {
                 i += 1;
             }
             if i > text_start {
-                if after_number && is_letter_byte(t.at(text_start)) {
+                if after_number && t.is_letter(text_start) {
                     out.push(b' ');
                 }
                 out.0.extend_from_slice(t.bytes(text_start, i));
@@ -496,10 +496,10 @@ fn is_compound(t: Text, i: usize) -> bool {
 fn silent_dot_end(t: Text, start: usize, end: usize) -> Option<usize> {
     /// Names of formats whose number may be written apart from them
     const FORMAT_NAMES: [&str; 3] = ["MP", "MPEG", "ID"];
-    if end - start > 4 || t.at(start) == b'0' || (start > 0 && is_word_byte(t.at(start - 1))) || t.at(end) != b'.' {
+    if end - start > 4 || t.at(start) == b'0' || (start > 0 && t.is_word(start - 1)) || t.at(end) != b'.' {
         return None;
     }
-    if start >= 2 && t.at(start - 1) == b'-' && is_letter_byte(t.at(start - 2)) {
+    if start >= 2 && t.at(start - 1) == b'-' && t.is_letter(start - 2) {
         return None;
     }
     let prev = t.prev_word(start);
@@ -507,7 +507,7 @@ fn silent_dot_end(t: Text, start: usize, end: usize) -> Option<usize> {
         return None;
     }
     let mut glued = end + 1;
-    while is_word_byte(t.at(glued)) {
+    while t.is_word(glued) {
         glued += 1;
     }
     if t.bytes(end + 1, glued).iter().any(u8::is_ascii_digit) {
@@ -528,12 +528,12 @@ fn silent_dot_end(t: Text, start: usize, end: usize) -> Option<usize> {
 /// label) is a word break, not a period to read by name; before a plain
 /// number it stays, for the file extensions "pjesma.mp3", "film.mp4".
 fn set_off_from_letters(out: &mut Out, compound: bool) {
-    let letters = out.0.iter().rev().take_while(|&&b| is_letter_byte(b)).count();
+    let letters = out.letters_at_end();
     if letters == 0 {
         return;
     }
     let k = out.len() - letters;
-    if compound && k >= 2 && out.0[k - 1] == b'.' && is_letter_byte(out.0[k - 2]) {
+    if compound && k >= 2 && out.0[k - 1] == b'.' && out.is_letter(k - 2) {
         out.0[k - 1] = b' ';
     }
     out.push(b' ');
