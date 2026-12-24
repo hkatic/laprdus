@@ -8207,8 +8207,10 @@ The phone converter therefore has two more ways to be international:
   (`bare_international_ok()`: 385 1 + 7 digits, 2x-5x and 9x + 6 or 7; 386
   1-7 + 7; 387 3x-5x + 6, 6x + 6 or 7; 381 1x-3x and 6x + 6 or 7), written
   together or with the code as the first group. Not right after a number or a
-  decimal separator, and not when every group has three digits, which is one
-  number with its thousands (`385 912 345 678`).
+  decimal separator, which is glued to the number (`3,385 91 123 4567`; until
+  2026-12-24 a period or a comma with a blank behind it counted as one too, and
+  *Tel. 385 91 234 5678* had no groups, I-120), and not when every group has
+  three digits, which is one number with its thousands (`385 912 345 678`).
 
 `385 kuna`, `385 911 234`, `3859112345` and a number of another country
 without its sign (`44 20 7946 0018`) stay numbers. The cost: an eleven- or
