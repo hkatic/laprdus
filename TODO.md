@@ -13,6 +13,19 @@ Found in the review of the prices behind a dash or in brackets (I-106, confirmed
 1. [ ] Prices written *8,- €* (I-108)
 2. [ ] A price behind an international telephone number (I-109)
 
+## A ninth code review of `beta` (2026-12-24)
+
+Two findings, I-115 and I-116, each reproduced with a test before anything was changed. Nothing sounds different.
+
+In order:
+
+1. [x] NVDA: a `settings.json` that cannot be read once does not cost the settings taken from it (I-115; the commit of this entry)
+2. [x] A failed question to GitHub or the storage deletes and replaces no add-on of the NVDA add-on store (I-116; the commit of this entry)
+
+To check by hand (the maintainer):
+- A portable NVDA without Laprdus settings, started once with a slip in `settings.json` and once without (I-115).
+- The next nightly after `beta` is merged into `dev`: the step "The add-on for the NVDA add-on store" passes (I-116).
+
 ## An eighth code review of `beta` (2026-12-24)
 
 Five findings, I-110 to I-114. Only digit by digit does anything sound different (I-111).
