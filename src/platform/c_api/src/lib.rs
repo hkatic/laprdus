@@ -949,7 +949,7 @@ api! {
     }
 
     fn laprdus_append_spelling_dictionary(handle: LaprdusHandle, dictionary_path: *const c_char) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
-        with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| match path(dictionary_path).and_then(|path| std::fs::read_to_string(path).ok()) {
+        with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| match path(dictionary_path).and_then(|path| laprdus::dictionary::read(&path)) {
             Some(json) if h.engine.append_spelling_dictionary(&json) => LAPRDUS_OK,
             _ => LAPRDUS_ERROR_INVALID_PARAMETER,
         })
@@ -1022,7 +1022,7 @@ api! {
     }
 
     fn laprdus_append_emoji_dictionary(handle: LaprdusHandle, dictionary_path: *const c_char) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
-        with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| match path(dictionary_path).and_then(|path| std::fs::read_to_string(path).ok()) {
+        with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| match path(dictionary_path).and_then(|path| laprdus::dictionary::read(&path)) {
             Some(json) if h.engine.append_emoji_dictionary(&json) => LAPRDUS_OK,
             _ => LAPRDUS_ERROR_INVALID_PARAMETER,
         })

@@ -405,6 +405,17 @@ def main():
         pause = speak(engine, Site(), (SPVA_SPEAK, "Dobar dan.", 0), (SPVA_SILENCE, 500, 0), (SPVA_SPEAK, "Laku noć.", 0))
         expected = reference.render("hr", "Dobar dan.") + bytes(2 * 11025) + reference.render("hr", "Laku noć.")
         check("a silence fragment is silence of its length between the texts", pause == expected, f"{len(pause)} / {len(expected)}")
+        # Its samples were counted in 32 bits, which ran over at 194.8 s: 200 s
+        # lasted 5. SAPI cuts a silence at 65.535 s itself; the field takes up
+        # to seven weeks from a host that calls the engine without SAPI
+        long_pause = speak(engine, Site(), (SPVA_SILENCE, 200000, 0), (SPVA_SPEAK, "Laku noć.", 0))
+        check("a silence of 200 seconds lasts 200 seconds",
+              long_pause == bytes(2 * 200 * 22050) + reference.render("hr", "Laku noć."), f"{len(long_pause) / 44100} s")
+        stopped = Site(abort_after=8192)
+        started = time.monotonic()
+        speak(engine, stopped, (SPVA_SILENCE, 0xFFFFFFFF, 0), (SPVA_SPEAK, "Laku noć.", 0))
+        check("an abort ends the longest silence at once",
+              len(stopped.audio) == 8192 and time.monotonic() - started < 2, f"{len(stopped.audio)} bytes")
 
         # What else SAPI's markup asks for. SAPI reads the SSML itself, so a
         # document in the text is what the user is reading

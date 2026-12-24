@@ -3,6 +3,7 @@ package com.hrvojekatic.laprdus.data
 import android.content.Context
 import androidx.annotation.VisibleForTesting
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -247,12 +248,25 @@ class SettingsRepository internal constructor(
      * service's bounded startup read; the regular flows deliver migrated values
      * as soon as the migration completes.
      */
-    suspend fun readSettingsNow(): TTSSettings = dataStore.data.first().toSettings()
+    suspend fun readSettingsNow(): TTSSettings =
+        SettingsVersion.current(dataStore.data.first()).toSettings()
 
-    /** All reads go through the migration gate so callers never see pre-migration defaults. */
+    /**
+     * All reads go through the migration gate so callers never see
+     * pre-migration defaults, and see a store of 1.0 as [SettingsVersion]
+     * reads it.
+     */
     private val prefs: Flow<Preferences> = flow {
         ensureMigrated()
-        emitAll(dataStore.data)
+        emitAll(dataStore.data.map(SettingsVersion::current))
+    }
+
+    /** Every change goes through here, so that a store of 1.0 becomes 2.0's with the first one. */
+    private suspend fun change(block: (MutablePreferences) -> Unit) {
+        dataStore.edit { preferences ->
+            SettingsVersion.bringUpToDate(preferences)
+            block(preferences)
+        }
     }
 
     // ==========================================================================
@@ -275,7 +289,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setDefaultVoice(voiceId: String) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_DEFAULT_VOICE] = VoiceInfo.normalizeId(voiceId)
         }
     }
@@ -300,7 +314,7 @@ class SettingsRepository internal constructor(
     suspend fun setLanguage(language: String) {
         val code = Language.fromTag(language) ?: return
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_LANGUAGE] = code
         }
     }
@@ -323,7 +337,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setSpeed(speed: Float) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_SPEED] = speed.coerceIn(SPEED_PITCH_RANGE)
         }
     }
@@ -346,7 +360,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setPitch(pitch: Float) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_PITCH] = pitch.coerceIn(SPEED_PITCH_RANGE)
         }
     }
@@ -369,7 +383,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setVolume(volume: Float) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_VOLUME] = volume.coerceIn(0.0f, 1.0f)
         }
     }
@@ -393,7 +407,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setForceSpeed(enabled: Boolean) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_FORCE_SPEED] = enabled
         }
     }
@@ -417,7 +431,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setForcePitch(enabled: Boolean) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_FORCE_PITCH] = enabled
         }
     }
@@ -440,7 +454,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setVolumeBoost(enabled: Boolean) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_VOLUME_BOOST] = enabled
         }
     }
@@ -464,7 +478,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setForceVolume(enabled: Boolean) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_FORCE_VOLUME] = enabled
         }
     }
@@ -490,7 +504,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setForceLanguage(enabled: Boolean) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_FORCE_LANGUAGE] = enabled
         }
     }
@@ -515,7 +529,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setEmojiEnabled(enabled: Boolean) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_EMOJI_ENABLED] = enabled
         }
     }
@@ -540,7 +554,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setInflectionLevel(level: Float) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_INFLECTION_LEVEL] = level.coerceIn(0.0f, 1.0f)
         }
     }
@@ -561,7 +575,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setAcceleration(acceleration: Float) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_ACCELERATION] = acceleration.coerceIn(ACCELERATION_RANGE)
         }
     }
@@ -586,7 +600,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setHeadSize(value: Int) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_HEAD_SIZE] = value.coerceIn(VOICE_QUALITY_RANGE)
         }
     }
@@ -607,7 +621,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setBreathiness(value: Int) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_BREATHINESS] = value.coerceIn(VOICE_QUALITY_RANGE)
         }
     }
@@ -628,7 +642,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setRoughness(value: Int) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_ROUGHNESS] = value.coerceIn(VOICE_QUALITY_RANGE)
         }
     }
@@ -649,7 +663,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setBrightness(value: Int) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_BRIGHTNESS] = value.coerceIn(VOICE_QUALITY_RANGE)
         }
     }
@@ -673,7 +687,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setBass(value: Int) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_BASS] = value.coerceIn(VOICE_QUALITY_RANGE)
         }
     }
@@ -694,7 +708,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setMid(value: Int) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_MID] = value.coerceIn(VOICE_QUALITY_RANGE)
         }
     }
@@ -714,7 +728,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setTreble(value: Int) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_TREBLE] = value.coerceIn(VOICE_QUALITY_RANGE)
         }
     }
@@ -738,7 +752,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setSentencePause(pauseMs: Int) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_SENTENCE_PAUSE] = pauseMs.coerceIn(0, 2000)
         }
     }
@@ -757,7 +771,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setCommaPause(pauseMs: Int) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_COMMA_PAUSE] = pauseMs.coerceIn(0, 2000)
         }
     }
@@ -776,7 +790,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setNewlinePause(pauseMs: Int) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_NEWLINE_PAUSE] = pauseMs.coerceIn(0, 2000)
         }
     }
@@ -795,7 +809,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setWordPause(pauseMs: Int) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_WORD_PAUSE] = pauseMs.coerceIn(0, 2000)
         }
     }
@@ -818,7 +832,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setVoiceTags(enabled: Boolean) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_VOICE_TAGS] = enabled
         }
     }
@@ -843,7 +857,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setNumberMode(mode: Int) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_NUMBER_MODE] = mode.coerceIn(0, 1)
         }
     }
@@ -867,7 +881,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setSpellingSpeed(percent: Int) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_SPELLING_SPEED] = percent.coerceIn(SPELLING_SPEED_RANGE)
         }
     }
@@ -888,7 +902,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setSpellingMode(mode: String) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_SPELLING_MODE] =
                 if (mode == SPELLING_MODE_SOUNDS) SPELLING_MODE_SOUNDS else SPELLING_MODE_NAMES
         }
@@ -913,7 +927,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setDontAskDefaultTts(enabled: Boolean) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_DONT_ASK_DEFAULT_TTS] = enabled
         }
     }
@@ -938,7 +952,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun setUserDictionariesEnabled(enabled: Boolean) {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_USER_DICTIONARIES_ENABLED] = enabled
         }
     }
@@ -952,7 +966,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun restoreDefaultSpeed() {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_SPEED] = DEFAULT_SPEED
         }
     }
@@ -962,7 +976,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun restoreDefaultPitch() {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_PITCH] = DEFAULT_PITCH
         }
     }
@@ -972,7 +986,7 @@ class SettingsRepository internal constructor(
      */
     suspend fun restoreDefaultVolume() {
         ensureMigrated()
-        dataStore.edit { preferences ->
+        change { preferences ->
             preferences[KEY_VOLUME] = DEFAULT_VOLUME
         }
     }

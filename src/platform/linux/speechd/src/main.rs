@@ -306,10 +306,9 @@ impl Module {
     /// place in the sources, is on standard error, in the server's log of the
     /// module.
     ///
-    /// The engine is then made anew. A panic leaves one wherever it was: in
-    /// the middle of a text in the voice, the language and at the rate that
-    /// text's markup asked for, which the engine puts back only when the
-    /// text ends.
+    /// The engine is then made anew. It has put the user's voice, language
+    /// and settings back by itself before a panic gets here, but what else
+    /// the fault left behind in it is not known.
     fn guarded<T>(&mut self, work: impl FnOnce(&mut Self) -> T) -> Option<T> {
         match catch_unwind(AssertUnwindSafe(|| work(self))) {
             Ok(done) => Some(done),

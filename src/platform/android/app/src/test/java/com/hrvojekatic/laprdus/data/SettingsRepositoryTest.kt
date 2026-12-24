@@ -4,6 +4,7 @@ import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.PreferencesFileSerializer
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -911,6 +912,115 @@ class SettingsRepositoryTest {
     }
 
     // ==========================================================================
+    // A store of version 1.0 (SettingsVersion, I-110)
+    // ==========================================================================
+
+    @Test
+    fun `an unforced rate and pitch of 1_0 read as normal`() = runTest {
+        testDataStore.edit {
+            it[KEY_DEFAULT_VOICE] = "baba"
+            it[KEY_SPEED] = 1.8f
+            it[KEY_PITCH] = 1.3f
+            it[KEY_SENTENCE_PAUSE] = 250
+        }
+        val before = testDataStore.data.first()
+
+        for (settings in listOf(repository.readSettingsNow(), repository.allSettings.first())) {
+            assertEquals(1.0f, settings.speed)
+            assertEquals(1.0f, settings.pitch)
+            assertEquals("baba", settings.defaultVoice)
+            assertEquals(250, settings.sentencePause)
+        }
+        assertEquals(1.0f, repository.speed.first())
+        assertEquals("a reading writes nothing", before, testDataStore.data.first())
+    }
+
+    @Test
+    fun `a forced rate of 1_0 is kept and the unforced pitch is not`() = runTest {
+        testDataStore.edit {
+            it[KEY_SPEED] = 1.8f
+            it[KEY_FORCE_SPEED] = true
+            it[KEY_PITCH] = 1.3f
+        }
+
+        val settings = repository.allSettings.first()
+
+        assertEquals(1.8f, settings.speed)
+        assertTrue(settings.forceSpeed)
+        assertEquals(1.0f, settings.pitch)
+    }
+
+    @Test
+    fun `no later change brings the unused rate of 1_0 back`() = runTest {
+        testDataStore.edit { it[KEY_SPEED] = 1.8f }
+
+        repository.setPitch(1.2f)
+        assertEquals(1.0f, repository.speed.first())
+        assertEquals("a pitch set now is the user's", 1.2f, repository.pitch.first())
+
+        repository.setForceSpeed(true)
+        repository.setForceSpeed(false)
+        assertEquals(1.0f, repository.speed.first())
+
+        // And a rate set now stays, though it is not forced
+        repository.setSpeed(1.4f)
+        assertEquals(1.4f, repository.speed.first())
+        assertEquals(1.4f, repository.readSettingsNow().speed)
+    }
+
+    @Test
+    fun `forcing the rate of 1_0 in 2_0 does not bring the old value back`() = runTest {
+        testDataStore.edit { it[KEY_SPEED] = 1.8f }
+
+        repository.setForceSpeed(true)
+
+        assertEquals(1.0f, repository.speed.first())
+    }
+
+    @Test
+    fun `a store a beta of 2_0 wrote keeps its rate`() = runTest {
+        // What only 2.0 writes: a setting of its own, a voice of its own, a
+        // rate beyond the slider of 1.0
+        val traces = listOf<(MutablePreferences) -> Unit>(
+            { it[KEY_LANGUAGE] = "sr" },
+            { it[KEY_DEFAULT_VOICE] = "zvonko" },
+            { it[KEY_PITCH] = 2.6f },
+        )
+        for (trace in traces) {
+            testDataStore.edit {
+                it.clear()
+                it[KEY_SPEED] = 1.8f
+                trace(it)
+            }
+            assertEquals(1.8f, repository.speed.first())
+            repository.setVolume(0.5f)
+            assertEquals(1.8f, repository.speed.first())
+        }
+    }
+
+    @Test
+    fun `an unused rate of 1_0 does not arrive with the migration`() = runTest {
+        val old = mutablePreferencesOf(KEY_SPEED to 1.8f, KEY_SENTENCE_PAUSE to 250).toPreferences()
+
+        // Into an empty store
+        val legacy = legacyFile()
+        seedLegacy(old, legacy)
+        val migrated = SettingsRepository(testDataStore, migratorOver(legacy))
+        assertEquals(1.0f, migrated.speed.first())
+        assertEquals(250, migrated.sentencePause.first())
+
+        // And into one the user has changed something in since
+        testDataStore.edit { it.clear() }
+        repository.setCommaPause(300)
+        seedLegacy(old, legacy)
+        val later = SettingsRepository(testDataStore, migratorOver(legacy))
+        assertEquals(1.0f, later.speed.first())
+        assertEquals(250, later.sentencePause.first())
+        assertEquals(300, later.commaPause.first())
+        assertFalse(legacy.exists())
+    }
+
+    // ==========================================================================
     // Legacy Storage Migration Tests
     // ==========================================================================
 
@@ -1242,6 +1352,7 @@ class SettingsRepositoryTest {
         private val KEY_DEFAULT_VOICE = stringPreferencesKey("default_voice")
         private val KEY_LANGUAGE = stringPreferencesKey("language")
         private val KEY_SPEED = floatPreferencesKey("speed")
+        private val KEY_PITCH = floatPreferencesKey("pitch")
         private val KEY_FORCE_SPEED = booleanPreferencesKey("force_speed")
         private val KEY_SENTENCE_PAUSE = intPreferencesKey("sentence_pause")
         private val KEY_NUMBER_MODE = intPreferencesKey("number_mode")

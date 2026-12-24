@@ -8234,6 +8234,73 @@ Whole-number mode reads cardinal values; digit mode reads the digits without
 speaking thousands separators. Hyphen-minus and Unicode minus become *minus*,
 including `-$2,150.00`, `$-2,150.00`, `2.150,00- €` and `2.150,00 €−`;
 `($2,150.00)` is negative, while `(2.150,00)` alone is ordinary parentheses.
+
+A hyphen or a minus behind the currency is the amount's (`2.150,00 €-`,
+`2.150,00 € -`) unless the text goes on behind it: with a word, a number or a
+dollar sign, as from the beginning, and since 2026-12-24 (I-98) also with a
+bracket or a quotation, *Karta 20 € - (novo)*, *20 EUR - "akcija"*, which were
+read as *minus dvadeset eura*. Hrvatski pravopis writes the dash with a space
+on both sides ([Crtica](https://pravopis.hr/pravilo/crtica/69/)), and a hyphen
+is often typed for it. The end of a line ends the amount as the end of the
+text does, so the rows of a statement keep their signs, and so do a cell of a
+table and an amount before a closing bracket or a straight closing quotation
+mark. A bracket set off by a space from a minus written on to the currency is
+a remark about the balance: `2.150,00 €- (dug)` is negative. Before a
+typographic quotation mark (`“`, `”`, `«`) the minus has never been
+recognized.
+
+A hyphen or an en dash **before** an amount is its sign only where it is
+written on to it, or where nothing stands before it (2026-12-24, I-106; the
+maintainer's report: *Karta €20 - €30* was read as *dvadeset eura minus
+trideset eura*, which is a subtraction to the ear, where a range is meant).
+The same source separates the two: the minus is written on to its number, the
+dash has a space on both sides. Read without a *minus*, in every language and
+in both number modes:
+
+- a dash with a space on both sides and text before it: *€20 - €30*,
+  *20 – 30 €*, *Pizza - 8 €*;
+- a hyphen or an en dash written together with an amount before it and a
+  currency beside it: *€20-€30*, *20 EUR-30 EUR*, *20-€30*;
+- an amount in brackets with text before it: *Pizza (8 €)*, *100 $ (92 €)*,
+  *Karte (€20 - €30)*. Accounts write a negative amount in brackets, on its own.
+
+"Text before it" (`stands_behind_text()`) is a letter, a digit, a currency, a
+percent or degree sign, a closing bracket or quotation mark, the end of a
+sentence or an emoji (not the older signs that serve as bullets, ✓ or ➤), on
+the same line and with one space at most between. After anything else the
+amount is negative as before: at the start of a text or a line (*- 30 €*,
+*(30 €)*), after a colon, a comma, a bullet or the bar of a table, after two
+spaces or a tab, with which a screen reader ends an item and a table its cell,
+and after its own currency (*$ - 2,150.00*, *$(2,150.00)*). So are *Konzum
+-30,00 €* and *€20 -€30*, and the minus sign itself (U+2212) is always one. A
+hyphen that is an item or a cell of its own (*Pizza*, *-*, *8 €*) is no sign,
+the last one of a row included, nor is that of an arrow (*939 € -> 799 €*).
+The price of the rule: *Konzum - 30,00 €* and *Konzum (30,00 €)* in one line
+of a statement lose their minus (the maintainer's decision).
+
+Between a number without a currency and the amount stands the short pause of
+clock times: *Soba 300 - 50 €* and *Soba 300 (50 €)* give *tristo* and *pedeset
+eura*, which without it are the very samples of 350 euros. A range written
+together with its currency behind it keeps its *do* (*20-30 €*).
+
+Numbers without a currency follow the same rule where they are read digit by
+digit, since only that mode reads their minus here (2026-12-24, I-111; until
+then *8:00 - 16:00* was *osam nula nula minus jedan šest nula nula*): a hyphen
+or an en dash with a space on both sides and text before it is a dash. Between
+two numbers it leaves the short pause, since *20 - 30* would be the samples of
+2030. *Temperatura -5*, *20 -30* and *- 5* on its own keep their *minus*.
+
+The review of that change found neighbours of the rule, corrected with it. The
+sign or currency an earlier amount was read with is not taken for the next one,
+so in a row of a table *1.000 €* and *(500 €)* the second is negative (it was
+positive in word mode). A minus between an amount and its currency (*30,00-
+EUR 24.12.2026.*, *2.150,00- €* and a balance behind it) belongs to that
+amount; only in *20 - EUR 30* and *20-$30* is the currency the next number's
+(`is_next_prefix()`), unless that is a date, a time, a percentage or a
+telephone number. A minus written on to the currency at the end of a cell
+or an item is the amount's (*30,00 €-*, tab, *5 kom*). *-EUR 30* is minus
+thirty euros, and *(+20 €)* is not negative.
+
 A minus, currency noun and decimal word are emitted before punctuation
 segmentation, so the engine's punctuation processing cannot silence them.
 A host must still supply those characters; symbols removed before synthesis

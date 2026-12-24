@@ -11,7 +11,174 @@ Testers are named by role only.
 
 ## Open
 
+### I-109 A price behind an international telephone number is read as part of the number
+
+- **Where:** every platform (the engine), every language
+- **Reported:** found in the review of I-106, 2026-12-24
+- **Is:** *Taksi +385 91 234 5678 - 20 €* ends in *petsto šezdeset sedam, osamsto dvadeset €*; so does *- 20 min*. `phone.rs` takes a hyphen between blanks for a separator inside the number. *091 234 5678 - 20 €* and *+385 91 234 5678 (20 €)* are right
+
+### I-108 Prices written *8,- €* are not known
+
+- **Where:** every platform (the engine), every language
+- **Reported:** found in the review of I-106, 2026-12-24
+- **Is:** *8,- €* is read *osam,- €*, with the currency behind a pause, and *8,- € - 10,- €* still has a *minus*
+
 ## Fixed, waiting for confirmation
+
+### I-114 One letter that is not UTF-8 cost the user a whole dictionary, without a word
+
+- **Where:** every platform (the engine): the user's pronunciation, spelling, emoji and accent dictionaries
+- **Reported:** an eighth code review of `beta`, 2026-12-24
+- **Was:** a dictionary saved from an editor in a Windows code page (č, ć, đ, š, ž in Windows-1250) was not read at all, and the report of the hand-edited dictionaries (I-63) did not name it. Version 1.0 had read its other entries. The Configurator reads such a file, so it went on listing them
+- **Now:** only the entries with such a letter in one of their two texts are left out; a letter in a comment costs nothing. The report names the file and the first line: *user.json: not UTF-8 at line 3; 11 of 12 entries read*. An accent entry with such a letter is rejected with that reason
+- **Tests:** `a_file_that_is_not_utf_8_keeps_the_entries_that_are` (`src/common/dictionary/mod.rs`), `a_dictionary_in_a_windows_code_page_keeps_its_ascii_entries_and_is_reported` (the C API)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer: `user.json` saved as ANSI from Notepad, with one entry in ASCII and one with a *č*
+
+### I-113 A failed reading of the nights' list would have emptied the nightly site
+
+- **Where:** the nightly builds: the step that makes the page
+- **Reported:** an eighth code review of `beta`, 2026-12-24
+- **Was:** the list of the nights before was read from the site, and any failure (a server fault, no connection) was taken for a first night. The page and the list would have been written anew with one night alone, and the folders of the other nights would have stayed in the storage for good. It has not been seen to happen
+- **Now:** the step asks the storage whether the list is there. Only a missing one is a first night; one that could not be asked for or read ends the step before anything is uploaded
+- **Checked:** the step's own script with stand-ins for `aws`, `python3` and `git`. Not run on GitHub
+- **Tests:** `tests/nightly/test_nightly_list.py`, which the Apple job of "Build and test" runs
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, at the next nightly: the earlier nights are still on the page
+
+### I-112 A SAPI5 voice could miss settings saved at the moment it read them
+
+- **Where:** Windows, the SAPI5 voices, while the Configurator saves; every program that reads `settings.json`
+- **Reported:** an eighth code review of `beta`, 2026-12-24
+- **Was:** the voice read `settings.json` and noted the files' times afterwards, so a save that ended in between counted as read and did not apply until the next change. The Configurator emptied the file and wrote it anew, so a voice that read it in between spoke with the default settings, and because of the times could keep them
+- **Now:** the times are noted before the reading. The Configurator, and whatever else writes `settings.json` or a dictionary through the engine, writes a file next to it and gives it the name, so a reader finds the old content or the new. Where another program holds the file open for longer than a tenth of a second, it is written in place as before
+- **Checked:** 300 savings while another thread reads: never a file in part. The order of the times by reading the code only
+- **Tests:** `a_reading_during_a_save_finds_whole_settings` (`src/common/config.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer: the Configurator saves the settings and a dictionary as before, also while a SAPI5 voice speaks
+
+### I-111 Digit by digit, a dash before a number was read as a minus
+
+- **Where:** every platform (the engine), every language, with numbers read digit by digit
+- **Reported:** an eighth code review of `beta`, 2026-12-24
+- **Was:** *Radno vrijeme 8:00 - 16:00* was *osam nula nula minus jedan šest nula nula*, *Poglavlje - 5* *poglavlje minus pet*. For amounts with a currency this was corrected with I-106; plain numbers had been left as they were
+- **Now:** a hyphen or an en dash with a space on both sides and text before it is a dash, as before an amount. Between two numbers it is a short pause, so that *20 - 30* is not 2030. A minus as before: *Temperatura -5*, *20 -30*, *- 5* at the start of a text or a line, after a colon, a bullet or two spaces, and every U+2212
+- **Checked:** the golden corpus, old engine against new: 50,851 renderings, none moved (it has no such dash); of twelve lines with prices, times and ranges, only the three with such a dash changed, and only digit by digit
+- **Tests:** `digit_by_digit_a_dash_before_a_number_is_not_a_minus`, `a_price_behind_a_dash_or_in_brackets_is_not_negative` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, with numbers digit by digit: *Radno vrijeme 8:00 - 16:00*, *20 - 30*, *Temperatura -5*
+
+### I-110 Android: a rate or pitch of 1.0 that had no effect came to life in 2.0
+
+- **Where:** Android: an update from version 1.0
+- **Reported:** an eighth code review of `beta`, 2026-12-24
+- **Was:** 1.0 used the rate and pitch for screen readers only when they were forced. 2.0 multiplies the screen reader's by them, so whoever had once moved a slider in 1.0, to no effect, would have had TalkBack faster or higher after the update. `settings.json` and the NVDA add-on have had a rule for this since 2.0 was begun; Android had none
+- **Now:** an unforced rate or pitch of settings that only 1.0 wrote reads as normal, and the first change of any setting makes that permanent. A forced one stays
+- **Not on iPhone and Mac:** there was never a version 1.0 for them (the maintainer, 2026-12-24). 3a503570 gave them the rule too. It would only have set the rate or pitch of a tester of 2.0 back to normal, where nothing else had been changed, so it was taken out the same day. No build for the testers had it
+- **Limit:** a beta of 2.0 left no mark in the settings. Where the rate or pitch is all that was ever changed in one, and is not forced, it cannot be told from 1.0's and goes back to normal once
+- **Checked:** by the unit tests of Android
+- **Tests:** `SettingsRepositoryTest`, `SettingsMigratorTest`
+- **Fixed in:** 3a503570
+- **To confirm:** the maintainer, on an Android phone: an update over 1.0 with the rate moved and not forced
+
+### I-105 The nightly looked for a TestFlight group named after a number
+
+- **Where:** the nightly builds: the step that gives the iPhone build to the testers' groups
+- **Reported:** a seventh code review of `beta`, 2026-12-24
+- **Was:** the step put the repository's variable `TESTFLIGHT_GROUPS` into an environment variable `GROUPS`. Bash keeps that name for the ids of the user's groups and does not take it from the environment, so the script got a number for the group's name and would have ended with "no TestFlight group ['20']", and the night with it. No nightly had got that far. Found while I-102 was fixed; it was not in the review
+- **Now:** the variable is `TESTFLIGHT_GROUPS` in the step too
+- **Checked:** `GROUPS=foo bash -c 'echo "$GROUPS"'` prints a group's id. The step itself runs only on GitHub, with the secrets
+- **Tests:** `test_workflow_variables` (`tests/nightly/test_testflight_distribute.py`): no workflow sets a variable bash keeps for itself
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, at the first nightly with the Apple secrets: the build reaches the testers' groups
+
+### I-104 macOS: the removal script left an installation outside `/usr/local` where it was
+
+- **Where:** macOS, the command-line tools of the tarball, installed under a prefix of the user's own
+- **Reported:** a seventh code review of `beta`, 2026-12-24
+- **Was:** `./install.sh ~/.local` ended with the advice to remove it with `~/.local/share/laprdus/uninstall.sh`. That script knew nothing of where it lay: it looked in `/usr/local`, removed what was installed there, if anything, said "Done", and left the installation it was asked to remove
+- **Now:** the installed script removes the prefix it lies in. The copy in the tarball removes `/usr/local` as before, and a prefix given to either comes first
+- **Checked:** both scripts in a temporary folder, on Windows with `cp` in place of macOS's `ditto`; not on a Mac
+- **Tests:** `tests/macos/test_tarball_scripts.sh`, which the Apple job of "Build and test" runs on macOS
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, on the Mac: `./install.sh ~/laprdus-test`, then the command it prints
+
+### I-103 One passing fault of App Store Connect ended the nightly
+
+- **Where:** the nightly builds, `scripts/testflight_distribute.py`
+- **Reported:** a seventh code review of `beta`, 2026-12-24
+- **Was:** the script asks once a minute, for up to 75 minutes, whether Apple has processed the build. A single HTTP 500 or 503, a timeout or a dropped connection among those requests ended the script, and nothing of the night was published
+- **Now:** such a request is sent again after 5, 15, 30, 60 and 120 seconds. An answer that will not change (400, 401, 403, 404, 409) ends the run at once, as before. Before a request that changes something is sent again, the script looks whether the first one had arrived
+- **Checked:** against a server on this machine that stands in for App Store Connect: 429, 500, 502, 503, 504, a connection dropped before and after the request was carried out, an error page cut off in the middle. App Store Connect itself was not asked
+- **Tests:** `test_faults` (`tests/nightly/test_testflight_distribute.py`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** nobody can on purpose; the tests are the check
+
+### I-102 A nightly that failed after its TestFlight upload could not be repaired
+
+- **Where:** the nightly builds, the iPhone app
+- **Reported:** a seventh code review of `beta`, 2026-12-24
+- **Was:** the build number is the count of the commits, and App Store Connect takes a number once, unless it could not process the build. When anything failed after the upload, neither a re-run of the failed job nor the next night with nothing new on `dev` could go through: both uploaded the same number again and were refused
+- **Now:** the workflow first asks App Store Connect whether it has the build (`testflight_distribute.py --state`) and uploads only one it does not have or could not process. The distribution then goes on with the build that is there and does what is still to be done: a group that has it is passed over, a build submitted already stays so
+- **Checked:** the script against the stand-in for App Store Connect of I-103: a first run, the same run again, a run after one that ended between two groups. The workflow's step runs only on GitHub, with the secrets
+- **Tests:** `test_state`, `test_distribution` (`tests/nightly/test_testflight_distribute.py`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, at the first nightly with the Apple secrets: "Re-run failed jobs" of a night whose upload went through
+
+### I-101 The Linux packages of a new version could be built from the old version's sources
+
+- **Where:** the build of the Linux packages in containers, `scripts/linux-packages.sh`, on a developer's machine. GitHub starts from an empty folder
+- **Reported:** a seventh code review of `beta`, 2026-12-24
+- **Was:** every version's source tarball stays in `dist/linux-packages/`, and `build.sh` took the first by name. With `laprdus-2.0.0.tar.xz` still there, the packages of 2.1.0 were made from 2.0.0, and their tests passed, since they check that the package works and not which version it is
+- **Now:** `linux-packages.sh` hands `build.sh` the name of the tarball it has just made, and `build.sh` builds nothing without one
+- **Checked:** the two scripts with a stand-in for Docker and a tarball of an older version in the folder: the older one was taken before, the new one now. There is no Docker on this machine, so no package was built
+- **Tests:** none of their own; every package build of the "Linux packages" workflow goes through the changed lines
+- **Fixed in:** the commit of this entry
+- **To confirm:** the workflow after the push; then the maintainer, at the next build of the packages on the Mac
+
+### I-100 The length of a silence of more than 194 seconds ran over
+
+- **Where:** the engine's count of a pause's samples, and the SAPI5 driver. No text through Windows' own SAPI reaches it: SAPI cuts a `<silence>` and a `<break>` at 65.5 seconds before a voice sees them (tried with 70 and 200 seconds, the same with another vendor's voice), and the engine's own pauses are shorter. Only a program that calls the driver without SAPI could
+- **Reported:** a seventh code review of `beta`, 2026-12-24
+- **Was:** the length in samples was counted in 32 bits, which run over at 194.8 seconds: a silence of 200 seconds would have lasted five. The driver also made a silence whole before it handed the first of it over
+- **Now:** lengths are counted in 64 bits (`samples_in()`), and a silence goes out in the pieces speech goes out in, so a stop ends it at once
+- **Checked:** the 64-bit driver itself, called as such a program would: a silence of 200 seconds gives 200 seconds of audio, and an abort ends the longest one at once. The golden corpus has the same samples as before
+- **Tests:** `a_long_silence_has_its_whole_length` (`src/common/lib.rs`), `a_long_silence_is_written_piece_by_piece_until_the_host_stops_it` (`src/platform/windows/sapi5/src/lib.rs`), two cases of `tests/windows/test_sapi5_driver.py`
+- **Fixed in:** the commit of this entry
+- **To confirm:** nothing to hear in ordinary use; the tests are the check
+
+### I-99 After a fault in the middle of a text with markup every later text was read as that one
+
+- **Where:** the hosts that keep the engine after a panic: the SAPI5 voices, Android, and every program that uses the C API (NVDA, Apple). No panic of the engine is known since I-94
+- **Reported:** a seventh code review of `beta`, 2026-12-24
+- **Was:** SSML and voice tags change the voice and the language for as long as their text is spoken, and in spelled text the rate, pitch and volume too, and the engine put the user's own back when the text ended or was stopped. A panic passed that over. The hosts catch it and go on with the same engine, so after one faulty text in Serbian by Stojan everything was read so until the host set the voice and the language anew; one that remembers the language it set does not. The Speech Dispatcher module makes a new engine (I-96) and was not affected
+- **Now:** the engine puts the voice, the language, the settings and the pauses back before the panic goes on to the host (`Engine::guarded()`), whichever call it came in, so one change serves every platform
+- **Checked:** a callback that panics at the first audio of texts with another voice, another language, another rate, spelled letters and voice tags, and of the pieces a host sends: the next text and the next spelling have the samples they had before the fault. The golden corpus with the engine before and after: 68,207 renderings, none moved
+- **Tests:** `after_a_panic_the_engine_is_the_users_again`, `after_a_panic_in_spelled_text_the_settings_are_back` (`src/common/engine.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** nothing to hear without a fault; the tests are the check
+
+### I-98 A price with a dash after it was read as a negative amount
+
+- **Where:** every platform (the engine), every language
+- **Reported:** a seventh code review of `beta`, 2026-12-24
+- **Was:** a hyphen after an amount with a currency counted as the minus of a bank statement (`2.150,00 €-`) unless a word, a number or a dollar sign came next. *Karta 20 € - (novo)* and *Cijena je 20 EUR - "akcija"* were read as *minus dvadeset eura*
+- **Now:** a hyphen before an opening bracket or a quotation is a dash too, and so is a double hyphen (*20 € --*). Everywhere else it is read as before: *Stanje 20 €-*, *Stanje 20 € -*, the rows of a statement and the cells of a table are negative, and so is *20 €- (dug)*, where the hyphen is written on to the currency and the bracket is not written on to the hyphen
+- **Checked:** 2052 Croatian texts (three amounts, six kinds of dash, fifty-seven endings) with the engine before and after the change, numbers as words and digit by digit: only the endings with a bracket, a quotation or a double hyphen moved. A price with the currency in front after a dash is a fault of its own (I-106)
+- **Tests:** `a_dash_after_a_price_is_not_a_minus` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer or a tester: *Karta 20 € - (novo)* without a minus, *Stanje 20 €-* with one
+
+### I-97 NVDA could crash when Laprdus was closed while it was speaking
+
+- **Where:** the NVDA add-on, when NVDA closes the synthesizer in the middle of speech: on exit, when another synthesizer is chosen, on a configuration reset (NVDA+Ctrl+R). It took an unlucky moment, so it was rare; nobody has reported it
+- **Reported:** a seventh code review of `beta`, 2026-12-24
+- **Was:** the driver waited a second for its speech thread and then destroyed the engine, whether the thread had ended or not. The thread hands a clause to NVDA's player from inside the engine's call, and the player keeps it there until there is room for more audio, which at a slow rate takes seconds. When it came back, the engine it went on in was gone. NVDA stops the speech once before it closes a synthesizer, but a stop that comes just before the thread hands the next clause over does not reach it
+- **Now:** the driver stops the player and the engine until the thread has ended, for a second at most, and destroys the engine only after it. A thread that an audio device holds for longer keeps the engine, and nothing is freed under it. With a device that has died NVDA 2019.3 to 2020.3 still wait in their own player, as before; later versions do not
+- **Checked:** the driver with the real engine and a stand-in for NVDA's player, closed while a clause is fed, just before one, and with a player that hangs. The old driver takes the test's own process down (Windows reports a corrupted heap, 0xC0000374) with the thread still inside the engine's call; with the new one the thread ends at once and the engine after it. Not tried in NVDA itself
+- **Tests:** `test_terminate_while_speaking` (`tests/nvda/test_driver.py`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer or a tester: reset NVDA's configuration (NVDA+Ctrl+R), exit NVDA or change the synthesizer in the middle of a long text at a slow rate
 
 ### I-96 A panic of the engine ended the Speech Dispatcher module
 

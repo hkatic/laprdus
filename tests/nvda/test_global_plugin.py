@@ -41,8 +41,11 @@ What is covered:
   the plugin loads the add-on's Slovenian one into NVDA's symbol data;
 - NVDA's secure mode (the sign-in screen and the other secure screens): the
   plugin adds no Laprdus menu and its two items start nothing, while the
-  speech filter works as everywhere.
+  speech filter works as everywhere;
+- the pauses in NVDA's voice settings, on a real slider of Windows: every
+  step has a text of its own, in milliseconds, and no other slider is touched.
 """
+import ctypes
 import os
 import shutil
 import sys
@@ -934,6 +937,127 @@ def test_secure_mode():
         shutil.rmtree(folder, ignore_errors=True)
 
 
+class _Slider:
+    """A wx.Slider around a real, hidden trackbar of Windows."""
+
+    made = []
+
+    def __init__(self, high=2000):
+        user32 = ctypes.windll.user32
+        ctypes.windll.comctl32.InitCommonControls()
+        user32.CreateWindowExW.restype = ctypes.c_void_p
+        self.handle = user32.CreateWindowExW(0, "msctls_trackbar32", None, 0, 0, 0, 200, 30, None, None, None, None)
+        self.destroyed = False
+        S.winUser.sendMessage(self.handle, 0x0408, 0, high)  # TBM_SETRANGEMAX
+        self.made.append(self)
+
+    def __bool__(self):
+        return not self.destroyed
+
+    def GetHandle(self):
+        if self.destroyed:
+            raise RuntimeError("wrapped C/C++ object has been deleted")
+        return self.handle
+
+    def SetValue(self, position):
+        S.winUser.sendMessage(self.handle, 0x0405, 1, position)  # TBM_SETPOS
+
+
+class _Panel(S.VoiceSettingsPanel):
+    """NVDA's voice settings panel of a synthesizer, with a slider for each
+    of its numeric settings (_makeSliderSettingControl)."""
+
+    def __init__(self, name, **sliders):
+        S.Window.__init__(self)
+        self.synth = types.SimpleNamespace(name=name)
+        for setting, slider in sliders.items():
+            setattr(self, setting + "Slider", slider)
+
+
+def test_pause_sliders():
+    """NVDA speaks a slider's value when its text changes. Windows gives a
+    whole percentage, which most steps of 5 and 10 ms of 2000 do not change."""
+    from globalPlugins.laprdus import _pauseSliders
+    from NVDAObjects.IAccessible import IAccessible
+
+    def chosen(obj):
+        """The classes NVDA makes the object of, the first of them first."""
+        classes = [type(obj)]
+        plugin.GlobalPlugin.chooseNVDAObjectOverlayClasses(None, obj, classes)
+        return classes
+
+    def met(obj):
+        """The object as NVDA makes it."""
+        obj.__class__ = chosen(obj)[0]
+        return obj
+
+    def texts(slider, obj, step, top=2000):
+        read = []
+        for position in range(0, top + 1, step):
+            slider.SetValue(position)
+            read.append(obj.value)
+        return read
+
+    check("NVDA finds the method in the plugin's own class",
+          "chooseNVDAObjectOverlayClasses" in plugin.GlobalPlugin.__dict__)
+    pauses = {setting: _Slider() for setting in _pauseSliders.SETTINGS}
+    rate, foreign = _Slider(100), _Slider()
+    panel = _Panel("laprdus", rate=rate, **pauses)
+    other = _Panel("another", pauseBetweenWords=foreign)
+    gone = S.Window()
+    gone.destroyed = True
+    dialog = S.Window(S.Window(panel), other, gone)
+    S.WINDOWS[:] = [gone, dialog]
+    try:
+        words = pauses["pauseBetweenWords"]
+        plain = texts(words, IAccessible(words.handle), 5)
+        check("as Windows gives them, most steps of the slider say nothing new", len(set(plain)) == 101)
+        for setting, slider in pauses.items():
+            step = 5 if setting == "pauseBetweenWords" else 10
+            read = texts(slider, met(IAccessible(slider.handle)), step)
+            check("%s: every step is spoken, in milliseconds" % setting,
+                  read == ["%d ms" % position for position in range(0, 2001, step)])
+        check("the value is never taken from NVDA's cache", _pauseSliders.PauseSlider._cache_value is False)
+
+        def untouched(name, obj):
+            check(name, chosen(obj) == [type(obj)])
+
+        untouched("a slider of 0 to 100 of the same panel stays NVDA's", IAccessible(rate.handle))
+        check("... and is read as before", texts(rate, met(IAccessible(rate.handle)), 1, 100)
+              == [str(position) for position in range(101)])
+        untouched("another synthesizer's slider stays NVDA's", IAccessible(foreign.handle))
+        untouched("another program's window stays NVDA's", IAccessible(words.handle, processID=os.getpid() + 1))
+        untouched("the slider's own parts stay NVDA's", IAccessible(words.handle, role=43))
+        untouched("another control stays NVDA's", IAccessible(words.handle, windowClassName="Button"))
+        untouched("an object that is not read through MSAA stays NVDA's", types.SimpleNamespace())
+        # A panel in the middle of its closing, and one that is gone
+        words.destroyed = True
+        untouched("a destroyed slider is passed over", IAccessible(words.handle))
+        comma = pauses["pauseAfterComma"]
+        check("... and the others of its panel are found",
+              chosen(IAccessible(comma.handle)) == [_pauseSliders.PauseSlider, IAccessible])
+        panel.destroyed = True
+        untouched("a destroyed panel is passed over", IAccessible(comma.handle))
+        S.WINDOWS[:] = []
+        untouched("without the voice settings open nothing is found", IAccessible(comma.handle))
+        # An error in the search leaves the slider as it was, and is logged
+        panel.destroyed = False
+        panel.getSettings = lambda: 1 // 0
+        S.WINDOWS[:] = [panel]
+        del S.WARNINGS[:]
+        untouched("an error in the search costs only the milliseconds", IAccessible(comma.handle))
+        check("... and is written to NVDA's log", len(S.WARNINGS) == 1)
+        real, plugin._pauseSliders = plugin._pauseSliders, None
+        try:
+            untouched("an NVDA the module does not load in goes on without it", IAccessible(comma.handle))
+        finally:
+            plugin._pauseSliders = real
+    finally:
+        S.WINDOWS[:] = []
+        while _Slider.made:
+            ctypes.windll.user32.DestroyWindow(ctypes.c_void_p(_Slider.made.pop().handle))
+
+
 if __name__ == "__main__":
     test_registration()
     test_synthesizers()
@@ -950,5 +1074,6 @@ if __name__ == "__main__":
     test_old_and_new_nvda_hand_laprdus_the_same_text()
     test_old_nvda_symbol_dictionaries()
     test_secure_mode()
+    test_pause_sliders()
     print("%d failed" % len(failures))
     sys.exit(1 if failures else 0)
