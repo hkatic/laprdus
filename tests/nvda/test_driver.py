@@ -1187,6 +1187,52 @@ def test_settings_from_the_file_are_taken_once():
               synth._get_letterSounds() and synth._get_numbersAsDigits())
         synth.terminate()
 
+        # A file that is there and cannot be read (I-115): nothing is noted as
+        # taken, and the first start that can read it takes the values
+        whole = json.dumps({"speech": {"volume_boost": True}, "spelling": {"mode": "names"},
+                            "pauses": {"sentence": 300, "comma": 250}, "comment": "\u010d"}, ensure_ascii=False)
+
+        def write(content):
+            with open(path, "wb") as f:
+                f.write(content)
+            _mtime[0] += 5
+            os.utime(path, (_mtime[0], _mtime[0]))
+
+        for what, content in (("that is not UTF-8", whole.encode("cp1250")),
+                              ("with a slip in its JSON", whole.replace('"spelling":', '"spelling"').encode("utf-8")),
+                              ("that is empty", b"")):
+            conf = C.ConfigManager(spec={"speech": {}})
+            write(content)
+            synth = start(conf)
+            check("a settings.json %s leaves NVDA's defaults" % what,
+                  read(synth) == (False, True, 0, 100, 100, 100, 50), read(synth))
+            check("... and nothing is noted as taken", not conf["speech"]["laprdus"].get(drv._SEEDED_KEY),
+                  conf["speech"]["laprdus"].get(drv._SEEDED_KEY))
+            # What the user sets in the meantime is NVDA's
+            synth._set_pauseAfterComma(700)
+            synth.saveSettings()
+            synth.terminate()
+            write(whole.encode("utf-8"))
+            synth = start(conf)
+            check("... the next start that can read it takes the values, but not over one set in NVDA",
+                  read(synth) == (True, False, 0, 300, 700, 100, 50), read(synth))
+            synth.terminate()
+            write(b"{}")
+            synth = start(conf)
+            check("... once", read(synth) == (True, False, 0, 300, 700, 100, 50), read(synth))
+            synth.terminate()
+
+        # No file at all: there is nothing to take, and a file written later is SAPI5's
+        os.remove(path)
+        conf = C.ConfigManager(spec={"speech": {}})
+        synth = start(conf)
+        synth.terminate()
+        write(whole.encode("utf-8"))
+        synth = start(conf)
+        check("without a settings.json there is nothing to take, later neither",
+              read(synth) == (False, True, 0, 100, 100, 100, 50), read(synth))
+        synth.terminate()
+
         # A configuration that cannot be read does not stop the driver
         class Broken(dict):
             def __getitem__(self, key):

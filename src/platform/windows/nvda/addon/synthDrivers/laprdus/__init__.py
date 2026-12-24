@@ -2186,14 +2186,15 @@ class SynthDriver(synthDriverHandler.SynthDriver):
     def _readSettingsFile(self):
         """The shared settings.json as a dict, read as the engine reads it
         (UserSettings::parse in src/common/config.rs: a byte order mark and
-        trailing commas are forgiven), or None."""
+        trailing commas are forgiven): empty without such a file, None when
+        there is one that cannot be read or is no JSON object."""
         import json
         import os
 
         settings_path = os.path.join(os.environ.get("APPDATA", ""), "Laprdus", "settings.json")
         if not os.path.exists(settings_path):
             _debug_log("_readSettingsFile: settings.json not found at %s" % settings_path)
-            return None
+            return {}
         try:
             self._settingsMtime = os.path.getmtime(settings_path)
             with open(settings_path, "r", encoding="utf-8-sig") as f:
@@ -2216,8 +2217,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         _SEEDED_KEY, so a value equal to NVDA's default, which NVDA does not
         save, is not taken again: after this, changes in the file reach
         SAPI5 only. NVDA's "reset to factory defaults" forgets the list too,
-        and the file's values are taken again. Nothing here may stop the
-        driver from loading."""
+        and the file's values are taken again. A file that is there and
+        cannot be read (another program holds it, a slip in its JSON) notes
+        nothing as taken, so the next loading of the settings tries again
+        (I-115). Nothing here may stop the driver from loading."""
         try:
             import config
 
@@ -2243,7 +2246,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             log.debugWarning("LaprdusTTS: could not read NVDA's settings", exc_info=True)
             return
         if pending:
-            settings = self._readSettingsFile() or {}
+            settings = self._readSettingsFile()
+            if settings is None:
+                return
             for setting_id, section_name, key, convert in pending:
                 try:
                     value = settings.get(section_name, {}).get(key)
