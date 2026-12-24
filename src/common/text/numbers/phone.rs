@@ -3,7 +3,8 @@
 //! groups bypass grammatical agreement in both reading modes.
 
 use super::NumberReader;
-use super::scan::{Out, Text, is_word_byte};
+use super::currency::{is_prefixed_price, is_price};
+use super::scan::{Out, Text};
 
 /// ITU E.164: country codes are prefix-free, 1--3 digits; the international
 /// prefix is not part of the 15-digit limit. Code assignments and the regional
@@ -116,6 +117,36 @@ fn bare_international_ok(country: &str, national: &str) -> bool {
     }
 }
 
+/// Whether the telephone number whose digits so far are `national` (behind the
+/// country code, without the trunk zero) ends at `end`, so that the digits at
+/// `next` are something else: +385 91 234 5678 - 20 €. Until 2026-12-24 (I-109)
+/// they became its last group, *petsto šezdeset sedam, osamsto dvadeset*, or the
+/// number had too many digits and was read without its groups.
+///
+/// A dash, a slash, a bracket or a gap (a tab, two blanks: the end of a cell or
+/// of a screen reader's item) can stand inside a number too: +386 / 41 - 453375.
+/// So the number must be whole, by its length (libphonenumber's metadata,
+/// 2026-12-24): ten digits where every number has ten, elsewhere eight, the
+/// least of Croatia, Slovenia, Bosnia and Herzegovina and, but for a few
+/// landlines, Serbia; fewer for their free numbers, 0800 1234 (hr) and 080
+/// 1234 (sl). A single blank only separates it from a price.
+fn ends_before(t: Text, country: &str, national: &str, end: usize, next: usize) -> bool {
+    let between = t.str(end, next);
+    let blanks = between.chars().filter(|&c| c != '\t' && c.is_whitespace()).count();
+    let set_off = between.contains('\t') || blanks > 0 && between.chars().count() > 1;
+    if !set_off && blanks == 0 {
+        return false; // written together: 123-4567
+    }
+    let whole = match country {
+        "1" | "7" | "30" | "52" | "58" | "90" | "91" | "225" | "229" | "234" => 10,
+        // (0800 123 456 is no Slovenian number, whatever voice reads it)
+        "386" if national.starts_with("80") && !national.starts_with("800") => 6,
+        "385" | "386" | "387" | "381" if national.starts_with("80") => 7,
+        _ => 8,
+    };
+    set_off && national.len() >= whole || national.len() >= 7 && is_price(t, next)
+}
+
 /// The word a screen reader says for the plus sign, right before `pos` (spaces
 /// skipped): plus, Plus, PLUS, and the Cyrillic плус. `Some(true)` after a
 /// number: "2 plus 385" is a sum.
@@ -128,7 +159,7 @@ fn plus_word_before(t: Text, pos: usize) -> Option<bool> {
     } else {
         return None;
     };
-    if start > 0 && (is_word_byte(t.at(start - 1)) || t.at(start - 1) == b'_') {
+    if start > 0 && (t.is_word(start - 1) || t.at(start - 1) == b'_') {
         return None;
     }
     let before = t.blanks_begin(start);
@@ -142,11 +173,15 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
     let mut head = t.spaces_begin(i);
     let plus = head > 0 && t.at(head - 1) == b'+';
     head = if plus { head - 1 } else { i };
-    let outer_bracket = !plus && i > 0 && t.at(i - 1) == b'(';
+    // The bracket of an area or country code, (091) 234 5678, (+385) 91 234
+    // 5678, not one around the whole number: Ivan (091 234 5678) lost its
+    // groups until 2026-12-24 (I-119)
+    let code_end = t.digits_end(i);
+    let outer_bracket = head > 0 && t.at(head - 1) == b'(' && t.at(code_end) == b')' && code_end - i <= 5;
     if outer_bracket {
-        head = i - 1;
+        head -= 1;
     }
-    if head > 0 && (is_word_byte(t.at(head - 1)) || matches!(t.at(head - 1), b'+' | b'-' | b'/' | b'_')) {
+    if head > 0 && (t.is_word(head - 1) || matches!(t.at(head - 1), b'+' | b'-' | b'/' | b'_')) {
         return None;
     }
     let plus_word = if !plus && !outer_bracket && head == i && head > 0 { plus_word_before(t, i) } else { None };
@@ -170,6 +205,8 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
     let mut boundaries = Vec::new();
     let (mut pos, mut end) = (i, i);
     let mut bracket = outer_bracket;
+    // Digits behind the number that are not its own
+    let mut followed = false;
     while t.is_digit(pos) {
         let stop = t.digits_end(pos);
         if digits.len() + stop - pos > if double_zero { 17 } else { 15 } {
@@ -195,13 +232,21 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
             next += 1;
         }
         if (next == end && end == stop) || !t.is_digit(next) {
+            followed = next != end && is_prefixed_price(t, next);
+            break;
+        }
+        let code = &digits[if double_zero { 2 } else { 0 }..];
+        let (country, national) =
+            if international { code.split_at(country_length(code)) } else { (r.grammar.home_country(), code) };
+        if ends_before(t, country, national.strip_prefix('0').unwrap_or(national), end, next) {
+            followed = true;
             break;
         }
         boundaries.push(digits.len());
         pos = next;
     }
     if t.skip_spaces(end) == end
-        && (is_word_byte(t.at(end)) || matches!(t.at(end), b'_' | b':') || t.is_separator_between_digits(end))
+        && (t.is_word(end) || matches!(t.at(end), b'_' | b':') || t.is_separator_between_digits(end))
     {
         return None;
     }
@@ -261,12 +306,14 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
         return None;
     }
 
+    if plus {
+        out.0.truncate(out.0.iter().rposition(|&b| b == b'+').unwrap_or(0));
+    }
     if outer_bracket && out.last() == b'(' {
         out.0.pop();
     }
     if plus {
-        out.0.truncate(out.0.iter().rposition(|&b| b == b'+').map_or(0, |at| at + 1));
-        out.push(b' ');
+        out.push_str("+ ");
     }
     let group = |first: usize, stop: usize| {
         let group = &digits[first..stop];
@@ -308,6 +355,10 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
         if subscriber < digits.len() {
             out.push_str(", ");
         }
+    }
+    // Without the pause of its groups the number would go on: 5678 - 20 min
+    if followed {
+        out.push(b',');
     }
     Some(end)
 }
