@@ -7584,8 +7584,8 @@ byte for byte what it was.
   od minus tri do ena* (Pravopis 8.0 § 26 "–10 °C"; SP 2001 *mínus*
   "temperatura ~ deset stopinj Celzija"); *T-2, A-2* and *5-3* keep their
   hyphen.
-- **Thousands with spaces** (space, no-break space, narrow no-break space,
-  thin space): *1 000* is *tisoč*, *1 000 000* *milijon*, *2 000 ljudi* *dva
+- **Thousands with spaces** (of any kind: "The spaces beside a number"
+  below): *1 000* is *tisoč*, *1 000 000* *milijon*, *2 000 ljudi* *dva
   tisoč ljudi*, *1 000 €* *tisoč evrov*, when the first group has one to
   three digits without a leading zero and every other one exactly three, not
   after a digit, a plus, a bracket or a slash (*+386 41 123 456*, *(031) 731
@@ -8238,6 +8238,21 @@ language and both number modes; the test reads sixty forms in eight pairs of
 marks. Other characters that are not ASCII still count as letters: `€`, `°` and
 the en dash have rules of their own, the glued em dash and symbols have none.
 
+**The spaces beside a number (2026-12-25, I-121).** Web pages write a no-break
+space (U+00A0) where a number belongs to its word, and formatted numbers have a
+narrow no-break (U+202F) or a thin one (U+2009) between their thousands. Some
+rules of the number reader knew these three, the others took them for letters:
+with a no-break space *do 7. listopada* was *do sedam. listopada*, *u 1.
+razredu* *u jedan. razredu*, *za 2 kuće* *za dva kuće*, *1 000 000* was read
+digit by digit, and a telephone number behind one had no groups. Now
+`ordinary_blanks()` (`src/common/text/numbers/mod.rs`) makes every Unicode space
+an ordinary blank, one for one, before anything reads the numbers, in both
+number modes; the ends of lines (U+0085, U+2028, U+2029) stay. Every rule needs
+to know the blank and the tab alone. Two spaces stay two, the end of a screen
+reader's item. Checked by reading the golden corpus, the sentences of SUK 1.1
+with a digit and 1,449 telephone spellings with each of the three spaces in
+place of every blank: each reading is that with blanks.
+
 **Currency amounts (2026-11-09).** The shared number normalizer now recognizes
 monetary structure before the phone/identifier and grammatical fallback rules.
 A capital label (*Stanje 2.150,00*) and the account-number guard (*Račun
@@ -8530,7 +8545,9 @@ languages, and is taken before the telephone numbers and the ranges:
 | `2026-11-18T10:30` | `18.11.2026 10:30` |
 | `11/18/2026` (the second number is no month: the month is first) | `18.11.2026` |
 | `18.XI.2026.`, `18. XI. 2026.`, `18/XI/2026`, `18-XI-2026` (I to XII, capitals) | `18.11.2026.` |
-| `18.` + no-break, narrow no-break or thin space + `11.` ... | `18. 11. ...` |
+
+A no-break or thin space after the periods is an ordinary one by then ("The
+spaces beside a number" above).
 
 Left alone: a day and month without a year written with slashes or hyphens
 (`1/2`, `24/7`, `50/50`, `10-15`, `2-3 dana`), a two-digit year with hyphens

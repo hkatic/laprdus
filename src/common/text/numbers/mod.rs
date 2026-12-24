@@ -54,6 +54,20 @@ pub(crate) fn restore_carried_points(text: &str) -> Cow<'_, str> {
     Cow::Owned(out)
 }
 
+/// The text with every other space made an ordinary blank, one for one: the
+/// no-break space of a web page (7. listopada, 1 000 000, 091 234 5678), the
+/// narrow no-break, thin and figure spaces of typesetters. So the rules of the
+/// numbers need to know the blank alone.
+///
+/// Until 2026-12-25 (I-121) some rules knew three of these spaces, and to the
+/// others they were letters, as every character that is not ASCII is
+/// (`scan::is_word()`): with a no-break space *do 7. listopada* was *do sedam.
+/// listopada*. The ends of lines stay what they are.
+fn ordinary_blanks(text: &str) -> Cow<'_, str> {
+    let other = |c: char| !c.is_ascii() && c.is_whitespace() && !matches!(c, '\u{85}' | '\u{2028}' | '\u{2029}');
+    if text.contains(other) { Cow::Owned(text.replace(other, " ")) } else { Cow::Borrowed(text) }
+}
+
 /// What the number converter asks of a language: its number words and the
 /// grammar of a number in a sentence. `r` is the reader of the language, for
 /// the words of a number.
@@ -251,6 +265,7 @@ impl NumberReader {
     /// Convert all numbers in text to words (whole number mode): "123" ->
     /// "sto dvadeset tri".
     pub fn convert_numbers(&self, text: &str) -> String {
+        let text = &*ordinary_blanks(text);
         if let Some(read) = self.grammar.read_text(text, false) {
             return read;
         }
@@ -411,6 +426,7 @@ impl NumberReader {
     /// Convert all numbers in text to words digit by digit: "123" -> "jedan
     /// dva tri".
     pub fn convert_digits(&self, text: &str) -> String {
+        let text = &*ordinary_blanks(text);
         if let Some(read) = self.grammar.read_text(text, true) {
             return read;
         }
