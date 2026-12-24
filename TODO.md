@@ -6,6 +6,14 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Waiting until the nightly builds run
+
+They do not run yet: steps on the maintainer's side are open, and they are not a priority now (the maintainer, 2026-12-24). These fixes are committed and can only be checked then:
+
+- The step "The add-on for the NVDA add-on store" passes (I-116).
+- At the second night, the first is still on the page (I-113).
+- With the Apple secrets: the build reaches the testers' groups (I-105), and "Re-run failed jobs" of a night whose upload went through (I-102).
+
 ## Prices still read wrongly (2026-12-24)
 
 Found in the review of the prices behind a dash or in brackets (I-106, confirmed).
@@ -15,17 +23,9 @@ Found in the review of the prices behind a dash or in brackets (I-106, confirmed
 
 ## A ninth code review of `beta` (2026-12-24)
 
-Two findings, I-115 and I-116, each reproduced with a test before anything was changed. Nothing sounds different.
+Two findings, I-115 and I-116, and I-117, found on the way. I-115 (NVDA and a `settings.json` that cannot be read once) and I-117 (the test of the Configurator's dark mode) are confirmed and removed: I-115 at the maintainer's request with the configuration and synthesizer code of the installed NVDA 2026.3.3, I-117 by "Build and test" on GitHub.
 
-In order:
-
-1. [x] NVDA: a `settings.json` that cannot be read once does not cost the settings taken from it (I-115; 0f6f01e6)
-2. [x] A failed question to GitHub or the storage deletes and replaces no add-on of the NVDA add-on store (I-116; 0f6f01e6)
-3. [x] The test of the Configurator's dark mode takes its pictures so that no control is missing (I-117, found on the way; the commit of this entry)
-
-To check by hand (the maintainer):
-- A portable NVDA without Laprdus settings, started once with a slip in `settings.json` and once without (I-115).
-- The next nightly after `beta` is merged into `dev`: the step "The add-on for the NVDA add-on store" passes (I-116).
+1. [x] A failed question to GitHub or the storage deletes and replaces no add-on of the NVDA add-on store (I-116; 0f6f01e6)
 
 ## An eighth code review of `beta` (2026-12-24)
 
@@ -43,7 +43,6 @@ To check by hand (the maintainer):
 - On an Android phone: an update over 1.0 with the rate moved and not forced (I-110).
 - Digit by digit: *Radno vrijeme 8:00 - 16:00*, *20 - 30*, *Temperatura -5* (I-111).
 - The Configurator: save the settings and a dictionary while a SAPI5 voice speaks (I-112).
-- The next nightly: the earlier nights are still on the page (I-113).
 
 ## A seventh code review of `beta` (2026-12-24)
 
@@ -64,7 +63,6 @@ To check by hand (the maintainer):
 - NVDA: reset the configuration (NVDA+Ctrl+R), exit, and change the synthesizer, in the middle of a long text at a slow rate (I-97).
 - *Karta 20 € - (novo)* and *Stanje 20 €-* (I-98).
 - On the Mac: `./install.sh ~/laprdus-test` of the tarball, then the removal command it prints (I-104); the Linux packages with an older `laprdus-*.tar.xz` in `dist/linux-packages/` (I-101).
-- The first nightly with the Apple secrets, and "Re-run failed jobs" of one (I-102, I-105).
 
 ## A sixth code review of `beta` (2026-12-23)
 
