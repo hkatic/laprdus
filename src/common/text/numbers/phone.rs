@@ -170,7 +170,7 @@ fn plus_word_before(t: Text, pos: usize) -> Option<bool> {
 /// leading-zero numbers, written with compact digits, spaces, slashes, dashes
 /// and parenthesized codes. Writes its groups and returns its end.
 pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_digit: bool) -> Option<usize> {
-    let mut head = t.spaces_begin(i);
+    let mut head = t.blanks_begin(i);
     let plus = head > 0 && t.at(head - 1) == b'+';
     head = if plus { head - 1 } else { i };
     // The bracket of an area or country code, (091) 234 5678, (+385) 91 234

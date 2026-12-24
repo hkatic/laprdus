@@ -916,6 +916,47 @@ fn typographic_quotation_marks_are_what_the_straight_ones_are() {
     assert_eq!(numbers(Serbian, "М-5"), "М-pet");
 }
 
+/// Web pages and typesetters write a no-break space where a number belongs to
+/// its word. To the number reader it was a letter, or no blank (I-121): *do 7.
+/// listopada* was *do sedam. listopada*, *1 000 000* was read digit by digit.
+#[test]
+fn a_no_break_space_is_an_ordinary_blank() {
+    // No-break, narrow no-break, thin, figure and hair space, em space, ideographic space
+    const SPACES: [char; 7] = ['\u{A0}', '\u{202F}', '\u{2009}', '\u{2007}', '\u{200A}', '\u{2003}', '\u{3000}'];
+    // The underscore stands for the space
+    #[rustfmt::skip]
+    let forms = [
+        "do_7. listopada", "7._listopada", "7._listopada_2026.", "u_1. razredu", "na_1._mjestu", "1._mjesto", "v_1._razredu",
+        "od_1990._godine", "u_21._stoljeću", "za_2 kuće", "2_kuće", "1_kuća", "21_godina", "u_5_sati", "s_1_prijateljem",
+        "u_1._години", "ima_1_000_000_ljudi", "ima_1.250_ljudi", "1_000,50_€", "od_10-15_dana", "od_5_do_10_%", "traje_2x",
+        "Kava_8_€", "Kava_8_EUR", "Kava_8,-_€", "€_8", "Pizza_-_8 €", "Stanje_-8 €", "bilo je_-5_°C", "od_5_%", "20_°C",
+        "5_kg", "oko_3,14", "3.14", "u_12:30", "u_8.30", "od_8.30_do_16.00", "ob_10:00_uri", "rok_18._11._2026.", "Danas_je_16.4.2026.",
+        "18._XI._2026.", "5._3.", "Danas_je_16._4.", "od_1._12._do_5._12.", "Nazovi_091_234_5678", "Tel._385_91_234_5678",
+        "Tel._+385_91_234_5678", "+_385_91_234_5678", "plus_385_91_234_5678", "Taksi_+385_91_234_5678_-_20_€",
+        "soba_A17", "MP_3._datoteka", "MP3_128 kbps", "Marijan__A_3__", "1_2_3", "+_1_2_3,5_6,7_8_9,8_7_6", "Kava_je_topla.",
+    ];
+    for language in Language::ALL {
+        for form in forms {
+            let blank = form.replace('_', " ");
+            for space in SPACES {
+                let written = form.replace('_', &space.to_string());
+                assert_eq!(numbers(language, &written), numbers(language, &blank), "{written:?} {language:?}");
+                assert_eq!(digits(language, &written), digits(language, &blank), "{written:?} {language:?}");
+            }
+        }
+    }
+    assert_eq!(numbers(Croatian, "do\u{A0}7.\u{A0}listopada"), "do sedmog listopada");
+    assert_eq!(numbers(Croatian, "u\u{A0}1.\u{A0}razredu"), "u prvom razredu");
+    assert_eq!(numbers(Croatian, "za\u{A0}2\u{A0}kuće"), "za dvije kuće");
+    assert_eq!(numbers(Croatian, "ima 1\u{202F}000\u{202F}000 ljudi"), "ima milijun ljudi");
+    assert_eq!(numbers(Serbian, "у\u{A0}1.\u{A0}години"), "у prvoj години");
+    assert_eq!(numbers(Slovenian, "v\u{A0}1.\u{A0}razredu"), "v prvem razredu");
+    // A line's end is none: the lines do not join
+    for line_end in ["\u{2028}", "\u{2029}", "\u{85}", "\n"] {
+        assert!(numbers(Croatian, &format!("Kuća 1{line_end}000")).contains(line_end), "{line_end:?}");
+    }
+}
+
 /// A code review's finding of 2026-12-24 (I-111): digit by digit every dash
 /// with a blank before it was the minus of the number behind it, so opening
 /// hours were read as a subtraction. The whole-number mode never did that.
