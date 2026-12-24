@@ -19,8 +19,9 @@ Two findings, I-115 and I-116, each reproduced with a test before anything was c
 
 In order:
 
-1. [x] NVDA: a `settings.json` that cannot be read once does not cost the settings taken from it (I-115; the commit of this entry)
-2. [x] A failed question to GitHub or the storage deletes and replaces no add-on of the NVDA add-on store (I-116; the commit of this entry)
+1. [x] NVDA: a `settings.json` that cannot be read once does not cost the settings taken from it (I-115; 0f6f01e6)
+2. [x] A failed question to GitHub or the storage deletes and replaces no add-on of the NVDA add-on store (I-116; 0f6f01e6)
+3. [x] The test of the Configurator's dark mode takes its pictures so that no control is missing (I-117, found on the way; the commit of this entry)
 
 To check by hand (the maintainer):
 - A portable NVDA without Laprdus settings, started once with a slip in `settings.json` and once without (I-115).

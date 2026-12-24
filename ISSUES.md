@@ -25,6 +25,16 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-117 The test of the Configurator's dark mode failed at random on Windows 11 build 26300
+
+- **Where:** `tests/windows/test_configurator_dark_mode.py`; the Configurator itself has no fault
+- **Reported:** found while testing I-115, 2026-12-24
+- **Was:** 4 to 8 checks failed, others at every run: the last button of a dialog (*Close*, *Cancel*) was not in the picture. The test took it with `PrintWindow` without a flag, for which Windows has the dialog drawn anew, and this build leaves the last control out of many such pictures. It does so with Windows's own dialogs too (`winver.exe`, `mstsc.exe`: 11 of 30 pictures each). What the window itself shows had the button in 40 of 40. On GitHub's Windows Server 2025 the test passed
+- **Now:** the picture is of what the window shows (`PW_RENDERFULLCONTENT`)
+- **Checked:** five runs over the four builds of the Configurator, no failure; the Configurator of 2026-12-11, before I-84, still fails, in 11 checks. `--high-contrast`, which switches the whole session, was not run here: GitHub runs it
+- **Fixed in:** the commit of this entry
+- **To confirm:** "Build and test" passes on GitHub after the next push
+
 ### I-116 A failed question to GitHub could have deleted add-ons the NVDA store links to
 
 - **Where:** the nightly builds: the step that keeps the add-ons for the NVDA add-on store

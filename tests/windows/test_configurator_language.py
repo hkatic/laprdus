@@ -326,7 +326,10 @@ def capture(dialog):
     dc = gdi32.CreateCompatibleDC(screen)
     bitmap = gdi32.CreateCompatibleBitmap(screen, width, height)
     gdi32.SelectObject(dc, bitmap)
-    user32.PrintWindow(dialog, dc, 0)
+    # PW_RENDERFULLCONTENT: what the window shows. Without it Windows has the
+    # dialog drawn anew, and Windows 11 build 26300 leaves the last control
+    # out of many such pictures, of its own dialogs too (2026-12-24, I-117)
+    user32.PrintWindow(dialog, dc, 2)
     header = struct.pack("<IiiHHIIiiII", 40, width, -height, 1, 32, 0, 0, 0, 0, 0, 0)
     pixels = ctypes.create_string_buffer(width * height * 4)
     gdi32.GetDIBits(dc, bitmap, 0, height, pixels, header, 0)
