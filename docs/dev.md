@@ -952,9 +952,10 @@ as such; characters and keys are taken as they are.
 as a stopped one, a setting with `303`, and the module goes on with the
 next message. It does so with an engine made anew (`restart_engine()`),
 with the voice, language, rate, pitch and volume the server asked for last
-and the user's settings and dictionaries: an engine that panicked in the
-middle of a text with markup stays in that text's voice and language. A
-new way of setting the module's engine up belongs in `start_engine()`,
+and the user's settings and dictionaries. The engine itself puts the user's
+voice, language and settings back before a panic reaches its host
+(`Engine::guarded()`), for the hosts that keep it: the C API, the SAPI5
+driver and the Android library. A new way of setting the module's engine up belongs in `start_engine()`,
 which both the start and the restart call.
 
 ### 4.5 Android (`src/platform/android/`)

@@ -1489,6 +1489,50 @@ fn a_hand_edited_user_dictionary_keeps_its_entries_and_is_reported() {
     }
 }
 
+/// Dictionaries an editor saved in a Windows code page (I-114): the entries
+/// in ASCII apply, those with a letter that is not cost themselves alone, and
+/// both reports say so. Until 2026-12-24 such a file was passed over whole.
+#[test]
+fn a_dictionary_in_a_windows_code_page_keeps_its_ascii_entries_and_is_reported() {
+    let dir = scratch("windows-1250", &[]);
+    // (Č is C8 in Windows-1250)
+    let write = |name: &str, before: &str, after: &str| {
+        let bytes = [before.as_bytes(), &[0xC8], after.as_bytes()].concat();
+        std::fs::write(dir.join(name), bytes).expect("a scratch file");
+    };
+    write(
+        "user.json",
+        r#"{"entries": [{"grapheme": "Biokovo", "phoneme": "Bijokovo"}, {"grapheme": ""#,
+        r#"akovec", "phoneme": "Cakovec"}]}"#,
+    );
+    write("accents.json", r#"{"entries": [{"word": "balk'o:n*"}, {"word": ""#, r#"'akovec"}]}"#);
+    write("spelling.json", r#"{"entries": [{"character": "1", "pronunciation": "prvi"}, {"character": ""#, "\"}]}");
+
+    let engine = Engine::formant("mirsad");
+    let plain = engine.speak("Biokovo");
+    // SAFETY: a live handle and a NUL-terminated string.
+    let loaded = unsafe { laprdus_load_user_dictionaries(engine.0, c(&dir.to_string_lossy()).as_ptr()) };
+    assert_eq!(loaded, LAPRDUS_OK);
+    assert!(engine.speak("Biokovo") == engine.speak("Bijokovo") && engine.speak("Biokovo") != plain);
+    assert!(engine.same("balkon", "balkón"));
+    let report = engine.user_dictionary_report();
+    assert!(report.contains("user.json: not UTF-8 at line 1; 1 of 2 entries read"), "{report}");
+    assert!(report.contains("spelling.json: not UTF-8 at line 1; 1 of 2 entries read"), "{report}");
+    let report = engine.accent_lexicon_report();
+    assert!(report.contains("1 rejected") && report.contains("a character that is not UTF-8"), "{report}");
+
+    // The functions that load a single file read it so too
+    let other = Engine::formant("mirsad");
+    assert_eq!(other.load_accent_lexicon(&dir.join("accents.json").to_string_lossy()), LAPRDUS_OK);
+    assert!(other.same("balkon", "balkón"));
+    // SAFETY: as above.
+    let added = unsafe {
+        laprdus_append_spelling_dictionary(other.0, c(&dir.join("spelling.json").to_string_lossy()).as_ptr())
+    };
+    assert_eq!(added, LAPRDUS_OK);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 /// Every kind of dictionary in layers (2026-12-01): the bundled and the
 /// user's files of single languages next to those for every language, the
 /// language spoken first, the user's before the bundled ones.

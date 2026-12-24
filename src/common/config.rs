@@ -463,11 +463,55 @@ impl UserConfig {
         true
     }
 
-    /// Writes `settings.json`.
+    /// Writes `settings.json` ([`write_file`]).
     pub fn save_settings(&self) -> bool {
         self.ensure_directory()
-            .is_some_and(|dir| std::fs::write(dir.join(Self::SETTINGS), self.settings.to_json()).is_ok())
+            .is_some_and(|dir| write_file(&dir.join(Self::SETTINGS), &self.settings.to_json()).is_ok())
     }
+}
+
+/// Writes a file of the configuration directory so that a program that reads
+/// it meanwhile finds the old content or the new: the text goes into a file
+/// next to it, which then takes its name.
+///
+/// Until 2026-12-24 (I-112) the file was emptied and written anew, and a voice
+/// that read it in between spoke with the default settings, or without the
+/// user's dictionary.
+///
+/// A file that cannot be replaced so is written in place as before: one that
+/// another program holds open (on Windows that forbids the renaming, not the
+/// writing) for longer than a tenth of a second, and one in a folder where no
+/// file can be made.
+pub fn write_file(path: &Path, content: &str) -> std::io::Result<()> {
+    // A link stays a link: what it leads to is written
+    let target = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_owned());
+    let access = std::fs::metadata(&target).ok().map(|file| file.permissions());
+    // A renaming would replace a file that may not be written to
+    if access.as_ref().is_some_and(|access| access.readonly()) {
+        return std::fs::write(&target, content);
+    }
+    let mut name = target.file_name().unwrap_or_default().to_owned();
+    // (no .json at the end: the NVDA driver watches those)
+    name.push(format!(".{}.tmp", std::process::id()));
+    let temporary = target.with_file_name(name);
+    let written = std::fs::write(&temporary, content)
+        .and_then(|()| access.map_or(Ok(()), |access| std::fs::set_permissions(&temporary, access)))
+        .and_then(|()| {
+            // Whoever reads it now is soon done
+            let mut renamed = std::fs::rename(&temporary, &target);
+            for _ in 0..10 {
+                if renamed.is_ok() {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(10));
+                renamed = std::fs::rename(&temporary, &target);
+            }
+            renamed
+        });
+    written.or_else(|_| {
+        let _ = std::fs::remove_file(&temporary);
+        std::fs::write(&target, content)
+    })
 }
 
 #[cfg(test)]
@@ -522,6 +566,56 @@ mod tests {
         );
         assert_eq!(settings.pauses.comma_pause_ms, 2000);
         assert_eq!(UserSettings::parse("no json"), None);
+    }
+
+    /// Whoever reads the file while it is saved finds the old settings or the
+    /// new, never an empty file (I-112), and nothing is left beside it.
+    #[test]
+    fn a_reading_during_a_save_finds_whole_settings() {
+        let dir = std::env::temp_dir().join(format!("laprdus-config-saved-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let mut config = UserConfig::in_directory(&dir);
+        config.settings.speed = 1.5;
+        assert!(config.save_settings());
+        let path = dir.join(UserConfig::SETTINGS);
+
+        let done = std::sync::atomic::AtomicBool::new(false);
+        std::thread::scope(|scope| {
+            let reader = scope.spawn(|| {
+                let mut torn = 0;
+                while !done.load(std::sync::atomic::Ordering::Relaxed) {
+                    // (a file that is being replaced may refuse to be opened)
+                    if let Ok(text) = std::fs::read_to_string(&path) {
+                        torn += usize::from(UserSettings::parse(&text).is_none_or(|settings| settings.speed < 1.5));
+                    }
+                }
+                torn
+            });
+            for step in 0..300 {
+                config.settings.speed = 1.5 + step as f32 / 1000.0;
+                assert!(config.save_settings());
+            }
+            done.store(true, std::sync::atomic::Ordering::Relaxed);
+            assert_eq!(reader.join().expect("the reader"), 0);
+        });
+        let names: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|file| file.unwrap().file_name()).collect();
+        assert_eq!(names, [UserConfig::SETTINGS]);
+
+        // A file that may not be written to is left as it is
+        let access = |readonly| {
+            let mut access = std::fs::metadata(&path).unwrap().permissions();
+            access.set_readonly(readonly);
+            std::fs::set_permissions(&path, access).unwrap();
+        };
+        let before = std::fs::read(&path).unwrap();
+        access(true);
+        config.settings.speed = 3.0;
+        let saved = config.save_settings();
+        access(false);
+        // (an administrator of a Unix system writes to any file)
+        assert_eq!(std::fs::read(&path).unwrap() != before, saved);
+        assert!(!saved || cfg!(unix));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// A reading writes `settings.json` only when there is none (I-68).

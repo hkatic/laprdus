@@ -2,7 +2,7 @@
 
 use super::letters::chars;
 use super::notation::{LexEntry, for_each_form, parse_lex_entry};
-use crate::dictionary::without_comments;
+use crate::dictionary::{UNREADABLE, without_comments};
 use crate::language::Language;
 use crate::languages::{self, es, sl};
 use std::sync::Arc;
@@ -62,7 +62,7 @@ impl Report {
     fn reject(&mut self, text: &str, why: &str) {
         self.rejected += 1;
         if self.first_error.is_empty() {
-            self.first_error = format!("{text}: {why}");
+            self.first_error = format!("{}: {why}", text.replace(UNREADABLE, "\u{FFFD}"));
         }
     }
 }
@@ -184,6 +184,10 @@ impl UserLexicon {
             };
             let word = json_string(keys, "word");
             let verb = json_string(keys, "verb");
+            if let Some(text) = [&word, &verb].into_iter().find(|text| text.contains(UNREADABLE)) {
+                report.reject(text, "a character that is not UTF-8");
+                continue;
+            }
             if !word.is_empty() && !verb.is_empty() {
                 report.reject(&word, "both word and verb");
                 continue;
