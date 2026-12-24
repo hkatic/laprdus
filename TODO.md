@@ -6,6 +6,19 @@ The bugs themselves are described in [ISSUES.md](ISSUES.md).
 - A done item gets `[x]` and its commit.
 - It is removed, with its entry in ISSUES.md, once it is confirmed.
 
+## Prices and the pause sliders in NVDA (2026-12-24)
+
+The maintainer's report on the build of the seventh code review, below.
+
+1. [x] A price behind a dash or in brackets is not negative (I-106; the commit of this entry)
+2. [x] NVDA speaks every step of the four pauses, in milliseconds (I-107; the commit of this entry)
+3. [ ] Prices written *8,- €* (I-108)
+4. [ ] A price behind an international telephone number (I-109)
+
+To check by hand (the maintainer):
+- *Karta €20 - €30*, *Pizza - 8 €*, *Pizza (8 €)*, *Soba 300 - 50 €*; and that a statement of an account keeps its minus (I-106).
+- NVDA's voice settings: the arrow keys, Page Up and Page Down on the four pauses, with speech and with braille (I-107).
+
 ## A seventh code review of `beta` (2026-12-24)
 
 Eight findings of a review of `beta`, each confirmed before anything was changed: I-97 to I-104, and what the sixth of them showed of the nightly's groups, I-105. Only the prices of I-98 sound different.

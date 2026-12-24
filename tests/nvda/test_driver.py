@@ -49,6 +49,7 @@ What is covered:
 - a user dictionary that a hand edit left short of JSON keeps the entries
   that can be read, and the engine's report names the file.
 """
+import importlib.util
 import json
 import os
 import shutil
@@ -420,6 +421,15 @@ def test_pause_between_words():
         out = run(synth, ["Vidio sam", BreakCommand(asked), "ga u gradu."])
         longest = max(_silences(b"".join(out), 240))
         check("a pause of %d ms NVDA asks for is not lengthened" % asked, wait <= longest < wait + 60)
+    # The add-on's global plugin has these read in milliseconds; a slider with
+    # another range would be read as a percentage of it
+    wide = [s.id for s in synth.supportedSettings if getattr(s, "maxVal", 100) != 100]
+    spec = importlib.util.spec_from_file_location(
+        "_pauseSliders", os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(drv.__file__))),
+                                      "globalPlugins", "laprdus", "_pauseSliders.py"))
+    pauseSliders = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pauseSliders)
+    check("every slider wider than 0 to 100 is read in milliseconds", sorted(wide) == sorted(pauseSliders.SETTINGS))
     # Finer than the other pauses: a few milliseconds between words are heard
     step = next(s for s in synth.supportedSettings if getattr(s, "id", None) == "pauseBetweenWords")
     check("the slider moves by 5 ms, with Page Up and Page Down by 50",

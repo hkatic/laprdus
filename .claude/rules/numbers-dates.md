@@ -60,7 +60,22 @@ an identifier/range hyphen for a minus. A hyphen behind the currency is the
 amount's minus unless a word, a number, an opening bracket or a quotation
 follows (`is_trailing_minus()`; *Karta 20 € - (novo)* is a dash since
 2026-12-24, I-98); a line's end ends the amount, so the rows of a statement
-keep their signs. Sources, ambiguities and limits are in
+keep their signs. A hyphen or an en dash **before** an amount is a dash where
+it has a blank on both sides and text before it (*€20 - €30*, *Pizza - 8 €*)
+or is written together with an amount before it (*€20-€30*), and a bracket
+behind text is a remark (*Pizza (8 €)*, *100 $ (92 €)*): no *minus*
+(2026-12-24, I-106; `is_dash()`, `remark_begin()`, `stands_behind_text()`). It
+stays one written on to its amount (*Konzum -30,00 €*), at the start of a text
+or a line, after a colon, a bullet, two blanks (the end of a screen reader's
+item) or the amount's own currency (*$ - 2,150.00*), and as U+2212. A number
+without a currency gets the short pause before such a dash's amount
+(*300 - 50 €* and *300 (50 €)* are not 350). A sign or a currency is an
+amount's only while the output still ends with it as written: what an earlier
+amount was read with is not the next one's (a cell *1.000 €*, then *(500 €)*).
+A minus between an amount and its currency stays the amount's (*30,00- EUR
+24.12.2026.*), except in *20 - EUR 30* and *20-$30* (`is_next_prefix()`).
+Plain numbers are untouched, digit by digit too
+(*5 - 3*). Sources, ambiguities and limits are in
 `docs/formant.md`, "Currency amounts"; the currency tests cover normalization
 (`currency_*` in `src/common/text/numbers/tests.rs`) and both audio renderers
 (`currency_amounts_speak_their_value_minus_and_unit_before_punctuation` in
