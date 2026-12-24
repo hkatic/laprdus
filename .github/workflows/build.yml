@@ -334,11 +334,12 @@ jobs:
           rustup default stable
           rustup target add aarch64-apple-darwin x86_64-apple-darwin aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
           xcodebuild -version
-      - name: Tests of the tarball's and the TestFlight scripts
+      - name: Tests of the tarball's, the TestFlight and the nightly scripts
         working-directory: .
         run: |
           bash tests/macos/test_tarball_scripts.sh
           python3 tests/nightly/test_testflight_distribute.py
+          python3 tests/nightly/test_nightly_list.py
       # The app and the extension bundle data/voices and data/dictionary.
       - name: Voice data and dictionaries
         working-directory: .

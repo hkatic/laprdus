@@ -278,21 +278,40 @@ class SettingsMigratorTest {
         assertEquals(MigrationResult.Migrated(2), migrator.migrateIfNeeded())
         assertTrue(migrator.isDone)
 
-        seedLegacy(mutablePreferencesOf(KEY_SPEED to 0.6f, KEY_PITCH to 0.8f).toPreferences())
+        seedLegacy(
+            mutablePreferencesOf(KEY_SPEED to 0.6f, KEY_PITCH to 0.8f, KEY_FORCE_PITCH to true).toPreferences()
+        )
         assertEquals(MigrationResult.NotNeeded, migrator.migrateIfNeeded())
         assertTrue(layout.legacyFile.isFile)
 
         migrator.rearm()
 
         assertFalse(migrator.isDone)
-        // pitch is new and gets copied; speed already exists in the target and wins.
-        assertEquals(MigrationResult.Migrated(1), migrator.migrateIfNeeded())
+        // The forced pitch is new and gets copied; speed already exists in the target and wins.
+        assertEquals(MigrationResult.Migrated(2), migrator.migrateIfNeeded())
         assertTrue(migrator.isDone)
         val expected = mutablePreferencesOf(
             KEY_DEFAULT_VOICE to "stojan",
             KEY_SPEED to 1.5f,
-            KEY_PITCH to 0.8f
+            KEY_PITCH to 0.8f,
+            KEY_FORCE_PITCH to true
         ).toPreferences()
+        assertConverged(store.store, expected = expected)
+    }
+
+    @Test
+    fun `a rate and pitch the legacy file did not force stay out of a store of 2_0`() = runTest {
+        // 1.0 did not use them, and in 2.0 they would change what the app asks for (I-110)
+        val store = openStore()
+        store.store.edit { it[KEY_DEFAULT_VOICE] = "stojan" }
+        seedLegacy(
+            mutablePreferencesOf(KEY_SPEED to 1.8f, KEY_PITCH to 1.3f, KEY_VOLUME to 0.7f).toPreferences()
+        )
+        val migrator = newMigrator(store.store)
+
+        assertEquals(MigrationResult.Migrated(1), migrator.migrateIfNeeded())
+
+        val expected = mutablePreferencesOf(KEY_DEFAULT_VOICE to "stojan", KEY_VOLUME to 0.7f).toPreferences()
         assertConverged(store.store, expected = expected)
     }
 

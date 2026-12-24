@@ -1192,6 +1192,54 @@ struct SettingsTests {
         #expect(defaults.string(forKey: "language") == "bs-BA")
     }
 
+    /// 1.0 stored a rate and a pitch it did not use unless they were forced;
+    /// in 2.0 they would change VoiceOver's (I-110).
+    @Test func anUnforcedRateOfVersion1ReadsAsNormal() throws {
+        let suiteName = "laprdus-tests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        defaults.set("baba", forKey: SettingsKey.defaultVoice)
+        defaults.set(Float(1.8), forKey: SettingsKey.speed)
+        defaults.set(true, forKey: SettingsKey.forceSpeed)
+        defaults.set(Float(1.3), forKey: SettingsKey.pitch)
+
+        // The extension, before the app was opened: it reads and writes nothing
+        #expect(SettingsSnapshot.load(from: defaults).speed == 1.8)
+        #expect(SettingsSnapshot.load(from: defaults).pitch == 1.0)
+        #expect(defaults.float(forKey: SettingsKey.pitch) == 1.3)
+        defaults.removeObject(forKey: SettingsKey.forceSpeed)
+        #expect(SettingsSnapshot.load(from: defaults).speed == 1.0)
+
+        // The app: no later change brings the old values back, and a rate set
+        // now stays though it is not forced
+        let store = SettingsStore(defaults: defaults)
+        #expect(store.speed == 1.0)
+        store.forceSpeed = true
+        #expect(SettingsSnapshot.load(from: defaults).speed == 1.0)
+        store.forceSpeed = false
+        store.speed = 1.4
+        #expect(SettingsSnapshot.load(from: defaults).speed == 1.4)
+        #expect(SettingsSnapshot.load(from: defaults).pitch == 1.0)
+        #expect(SettingsStore(defaults: defaults).speed == 1.4)
+    }
+
+    /// Settings that a beta of 2.0 wrote keep their rate.
+    @Test func theRateOfABetaOfVersion2IsKept() throws {
+        let suiteName = "laprdus-tests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        for (key, value) in [
+            (SettingsKey.language, "sr-RS" as Any), (SettingsKey.defaultVoice, "zvonko" as Any),
+            (SettingsKey.pitch, Float(2.6) as Any),
+        ] {
+            defaults.removePersistentDomain(forName: suiteName)
+            defaults.set(Float(1.8), forKey: SettingsKey.speed)
+            defaults.set(value, forKey: key)
+            #expect(SettingsSnapshot.load(from: defaults).speed == 1.8)
+            #expect(SettingsStore(defaults: defaults).speed == 1.8)
+        }
+    }
+
     /// Settings saved by 1.0 hold the old voice ids and no language; a
     /// corrupted suite may hold anything.
     @Test func storedValuesAreNormalized() throws {

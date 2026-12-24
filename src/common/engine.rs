@@ -1366,9 +1366,9 @@ impl Engine {
     }
 
     pub fn load_accent_lexicon_file(&mut self, path: &Path) -> bool {
-        match std::fs::read_to_string(path) {
-            Ok(json) => self.load_accent_lexicon(&json),
-            Err(_) => {
+        match crate::dictionary::read(path) {
+            Some(json) => self.load_accent_lexicon(&json),
+            None => {
                 self.user_lexicon_report = format!("cannot open {}", path.display());
                 false
             }

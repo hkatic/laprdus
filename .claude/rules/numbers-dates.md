@@ -74,8 +74,10 @@ amount's only while the output still ends with it as written: what an earlier
 amount was read with is not the next one's (a cell *1.000 €*, then *(500 €)*).
 A minus between an amount and its currency stays the amount's (*30,00- EUR
 24.12.2026.*), except in *20 - EUR 30* and *20-$30* (`is_next_prefix()`).
-Plain numbers are untouched, digit by digit too
-(*5 - 3*). Sources, ambiguities and limits are in
+Plain numbers read digit by digit follow the same rule for a dash with a blank
+on both sides (*8:00 - 16:00*, *Poglavlje - 5*: no *minus*; the short pause
+between two numbers, *20 - 30*; `read_digit_mode_minus()`, 2026-12-24, I-111);
+as whole numbers they are untouched. Sources, ambiguities and limits are in
 `docs/formant.md`, "Currency amounts"; the currency tests cover normalization
 (`currency_*` in `src/common/text/numbers/tests.rs`) and both audio renderers
 (`currency_amounts_speak_their_value_minus_and_unit_before_punctuation` in

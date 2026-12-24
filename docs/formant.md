@@ -8281,9 +8281,14 @@ of a statement lose their minus (the maintainer's decision).
 Between a number without a currency and the amount stands the short pause of
 clock times: *Soba 300 - 50 €* and *Soba 300 (50 €)* give *tristo* and *pedeset
 eura*, which without it are the very samples of 350 euros. A range written
-together with its currency behind it keeps its *do* (*20-30 €*), and numbers
-without any currency are read as before, digit by digit with a *minus*
-(*5 - 3*).
+together with its currency behind it keeps its *do* (*20-30 €*).
+
+Numbers without a currency follow the same rule where they are read digit by
+digit, since only that mode reads their minus here (2026-12-24, I-111; until
+then *8:00 - 16:00* was *osam nula nula minus jedan šest nula nula*): a hyphen
+or an en dash with a space on both sides and text before it is a dash. Between
+two numbers it leaves the short pause, since *20 - 30* would be the samples of
+2030. *Temperatura -5*, *20 -30* and *- 5* on its own keep their *minus*.
 
 The review of that change found neighbours of the rule, corrected with it. The
 sign or currency an earlier amount was read with is not taken for the next one,

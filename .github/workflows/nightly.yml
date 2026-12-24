@@ -197,7 +197,17 @@ jobs:
           CHANGES: ${{ needs.check.outputs.changes }}
         run: |
           printf '%s\n' "${CHANGES}" > changes.tsv
-          curl -fsSL --retry 3 "${BASE_URL%/}/nightlies.json" -o nightlies.json || echo "No nightlies.json yet: the site starts with this night."
+          # The storage is asked whether it has the list: a list that could
+          # not be read ends the step. Taken for a missing one, it would be
+          # written anew with this night alone, and the nights before it would
+          # be gone from the page and never be deleted.
+          found="$(aws s3api list-objects-v2 --bucket "${BUCKET}" --prefix nightlies.json --endpoint-url "${R2}" \
+            --query 'Contents[].Key' --output text)"
+          if [ -z "${found}" ] || [ "${found}" = None ]; then
+            echo "No nightlies.json yet: the site starts with this night."
+          else
+            aws s3 cp "s3://${BUCKET}/nightlies.json" nightlies.json --endpoint-url "${R2}" --no-progress
+          fi
           python3 -I tools/nightly/publish.py --files night --out site \
             --version "${VERSION}" --date "${DATE}" --commit "$(git rev-parse HEAD)" --number "${NUMBER}" \
             --changes changes.tsv --nightlies nightlies.json --testflight "${TESTFLIGHT}" \

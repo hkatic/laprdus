@@ -200,11 +200,19 @@ impl Voice {
     /// settings and dictionaries on top.
     fn new(token: &ISpObjectToken) -> Option<Self> {
         let mut config = UserConfig::new();
+        // The files' times come before the reading: what the user saves
+        // after them makes the voice outdated, and it reads again. Taken
+        // afterwards, as until 2026-12-24 (I-112), they counted a save that
+        // ended in between as read. A missing settings.json is made first,
+        // or its own making would do the same.
+        if !config.exists(UserConfig::SETTINGS) {
+            config.save_settings();
+        }
+        let times = config.modified_times();
         // False when there is no settings.json and none could be written:
         // the defaults then, and the user's dictionaries all the same
         // (until 2026-12-15 the voice spoke without them, I-69)
         config.load_settings();
-        let times = config.modified_times();
         let settings = config.settings.clone();
 
         // SAFETY: a plain call on a valid interface.

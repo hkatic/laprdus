@@ -641,10 +641,11 @@ fn a_price_behind_a_dash_or_in_brackets_is_not_negative() {
         ),
         // Written together it is the range it was
         ("20-30 €", "dvadeset do trideset eura", "dva nula-tri nula €"),
-        // A dash between numbers without a currency is read as before
-        ("20 - 30", "dvadeset - trideset", "dva nula minus tri nula"),
-        ("5 - 3 = 2", "pet - tri = dva", "pet minus tri = dva"),
-        ("Karta - 30", "Karta - trideset", "Karta minus tri nula"),
+        // A dash between numbers without a currency; digit by digit it was a
+        // minus until later that day (I-111)
+        ("20 - 30", "dvadeset - trideset", &range("dva nula", "tri nula")),
+        ("5 - 3 = 2", "pet - tri = dva", &range("pet", "tri = dva")),
+        ("Karta - 30", "Karta - trideset", "Karta - tri nula"),
     ] {
         assert_eq!(numbers(Croatian, text), words, "{text}");
         assert_eq!(digits(Croatian, text), by_digit, "{text}");
@@ -667,6 +668,59 @@ fn a_price_behind_a_dash_or_in_brackets_is_not_negative() {
     digits(Croatian, &"12,5\t".repeat(20_000));
     assert!(start.elapsed().as_secs() < 5);
     assert_eq!(numbers(Slovenian, "Karta - 3 €"), "Karta - trije evri");
+}
+
+/// A code review's finding of 2026-12-24 (I-111): digit by digit every dash
+/// with a blank before it was the minus of the number behind it, so opening
+/// hours were read as a subtraction. The whole-number mode never did that.
+#[test]
+fn digit_by_digit_a_dash_before_a_number_is_not_a_minus() {
+    for text in [
+        "Radno vrijeme 8:00 - 16:00",
+        "Radno vrijeme 8:00 \u{2013} 16:00",
+        "Radno vrijeme 8 - 16",
+        "Poglavlje - 5",
+        "Poglavlje \u{2013} 5",
+        "Utorak - 24.12.2026.",
+        "24.12.2026. - 31.12.2026.",
+        "Zagreb - 10000",
+        "(novo) - 5",
+        "Disney+ - 8",
+        "Autobus  -  5  ",
+    ] {
+        for language in [Croatian, Serbian, Bosnian, Slovenian] {
+            for read in [numbers(language, text), digits(language, text)] {
+                assert!(!read.contains("minus"), "{text}: {read}");
+            }
+        }
+    }
+    // Still the sign of the number: written on to it, at a beginning, and the
+    // minus sign itself
+    for text in [
+        "Temperatura -5",
+        "20 -30",
+        "- 5",
+        "-5",
+        "Temperatura: - 5",
+        "Jutro\n- 5",
+        "\u{2022} - 5",
+        "Jutro  - 5",
+        "x = - 5",
+        "Temperatura \u{2212} 5",
+        "20 \u{2212} 5",
+    ] {
+        for language in [Croatian, Serbian, Bosnian, Slovenian] {
+            let read = digits(language, text);
+            assert_eq!(read.matches("minus").count(), 1, "{text}: {read}");
+        }
+    }
+    // Two numbers are kept apart: 20 - 30 is not 2030
+    let hours = |hour: &str| parts(&[hour, "nula nula"]);
+    assert_eq!(digits(Croatian, "8:00 - 16:00"), format!("{} -{}{}", hours("osam"), brk(), hours("šesnaest")));
+    assert_eq!(digits(Croatian, "Poglavlje - 5"), "Poglavlje - pet");
+    assert_eq!(digits(Croatian, "Vrata 3 - 5"), format!("Vrata tri -{}pet", brk()));
+    // Written together it is what it was
+    assert_eq!(digits(Croatian, "T-2, 716-844"), "T-dva, sedam jedan šest-osam četiri četiri");
 }
 
 #[test]

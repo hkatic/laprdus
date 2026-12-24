@@ -220,7 +220,10 @@ fn is_trailing_minus(t: Text, amount_end: usize, sign: usize, stop: usize) -> bo
 
 /// Digit mode has no grammatical hook to expand a unary minus. Make it a
 /// word before punctuation is segmented, preserving T-2, ranges and phones,
-/// and a dash after a price (€20 - 30).
+/// and a dash: one set off by blanks that goes on from text before it (Radno
+/// vrijeme 8:00 - 16:00, Poglavlje - 5, 20 - 30) and one after a price written
+/// on to either side (€20- 30, 20$-30). Until 2026-12-24 (I-111) only a dash
+/// after a price was one; the whole-number mode never had a minus there.
 pub(super) fn read_digit_mode_minus(t: Text, i: usize, out: &mut Out) {
     let end = t.spaces_begin(i);
     let start = minus_before(t, end);
@@ -228,13 +231,22 @@ pub(super) fn read_digit_mode_minus(t: Text, i: usize, out: &mut Out) {
         return; // (before anything that looks back along the line)
     }
     let before = t.spaces_begin(start);
-    // (€20 - 30, 20$-30; 20 $ -30 is negative, and so is $-30 in a text
-    // convert() does not take for an amount)
-    let is_dash = (end < i || before == start)
-        && !t.has(start, "\u{2212}")
-        && has_currency(t, before)
+    // (20 $ -30 is negative, and so is $-30 in a text convert() does not take
+    // for an amount)
+    let is_dash = !t.has(start, "\u{2212}")
+        && match (before < start, end < i) {
+            (true, true) => true,
+            (true, false) => false,
+            (false, _) => has_currency(t, before),
+        }
         && !is_own_prefix(t, start, i, out);
     if is_dash && goes_on_from_text(t, start, end, i) {
+        // Nothing else would keep the digits of the two numbers apart: 20 - 30
+        // is not 2030
+        if before < start && t.is_digit(before.wrapping_sub(1)) && !has_currency(t, before) {
+            out.trim_blanks();
+            out.push_str(&part_break());
+        }
         return;
     }
     if is_amount_boundary(t, start) && out.take_back(t.bytes(start, i)) {
