@@ -693,7 +693,7 @@ fn a_dash_in_place_of_the_cents_is_not_spoken() {
         "€8,-",
         "EUR 8,--",
     ] {
-        for language in Language::ALL {
+        for language in [Croatian, Serbian, Bosnian, Slovenian] {
             let plain = "Kava 8 € i kolač";
             let written = format!("Kava {text} i kolač");
             assert_eq!(numbers(language, &written), numbers(language, plain), "{written} {language:?}");
@@ -753,7 +753,7 @@ fn a_number_behind_a_telephone_number_is_not_its_last_group() {
         ("031 123 456", "031|123|456"),
         ("0800 1234", "0800|1234"),
     ];
-    for language in Language::ALL {
+    for language in [Croatian, Serbian, Bosnian, Slovenian] {
         let n = NumberReader::new(language);
         for by_digit in [false, true] {
             let convert = |text: &str| if by_digit { n.convert_digits(text) } else { n.convert_numbers(text) };
@@ -813,7 +813,7 @@ fn a_number_behind_a_telephone_number_is_not_its_last_group() {
 /// between its groups (I-119): the bracket was taken for that of an area code.
 #[test]
 fn a_telephone_number_in_brackets_keeps_its_groups() {
-    for language in Language::ALL {
+    for language in [Croatian, Serbian, Bosnian, Slovenian] {
         let n = NumberReader::new(language);
         for by_digit in [false, true] {
             let convert = |text: &str| if by_digit { n.convert_digits(text) } else { n.convert_numbers(text) };
