@@ -194,8 +194,10 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
     // reader took (see bare_international_ok()), never right after a number
     let bare = !plus && !plus_word && !double_zero && t.at(i) != b'0';
     if bare {
+        // A period or a comma is a decimal separator where it is glued to the
+        // number (3,385 91 123 4567), not in "Tel. 385 91 234 5678" (I-120)
         let before = t.blanks_begin(i);
-        if before > 0 && (t.is_digit(before - 1) || matches!(t.at(before - 1), b'.' | b',')) {
+        if before > 0 && (t.is_digit(before - 1) || before == i && matches!(t.at(before - 1), b'.' | b',')) {
             return None;
         }
     }
