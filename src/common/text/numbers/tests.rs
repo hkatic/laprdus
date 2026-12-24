@@ -847,6 +847,38 @@ fn a_telephone_number_in_brackets_keeps_its_groups() {
     assert_eq!(numbers(Croatian, "Soba (12)"), "Soba (dvanaest)");
 }
 
+/// A period or a comma with a blank behind it is no decimal separator: the
+/// number after "Tel." lost its groups where a screen reader had taken the
+/// plus sign (I-120).
+#[test]
+fn a_telephone_number_without_its_plus_sign_follows_a_period_or_a_comma() {
+    for language in [Croatian, Serbian, Bosnian, Slovenian] {
+        let n = NumberReader::new(language);
+        for by_digit in [false, true] {
+            let convert = |text: &str| if by_digit { n.convert_digits(text) } else { n.convert_numbers(text) };
+            for before in ["Tel. ", "Tel.  ", "Ivan (tel. ", "Nazovi, "] {
+                for (text, groups) in [
+                    ("385 91 234 5678", "385|91|234|5678"),
+                    ("385912345678", "385|91|234|5678"),
+                    ("386 41 453 375", "386|41|453|375"),
+                ] {
+                    let expected = format!("{before}{}", phone_words(&n, groups, by_digit));
+                    assert_eq!(convert(&format!("{before}{text}")), expected, "{text} mode={by_digit} {language:?}");
+                }
+            }
+            let (first, second) =
+                (phone_words(&n, "385|91|234|5678", by_digit), phone_words(&n, "385|1|234|5678", by_digit));
+            assert_eq!(convert("385 91 234 5678, 385 1 2345 678"), format!("{first}, {second}"), "{language:?}");
+            // Glued to the number it still is one, and other numbers stay numbers
+            for text in ["3,385 91 123 4567", "1.385 91 123 4567"] {
+                assert!(!convert(text).contains(", "), "{text} {language:?}");
+            }
+        }
+    }
+    assert_eq!(numbers(Croatian, "Ukupno. 385 911 234"), numbers(Croatian, "Ukupno. 385911234"));
+    assert_eq!(numbers(Croatian, "Imam 2, 385 kuna"), "Imam dva, tristo osamdeset pet kuna");
+}
+
 /// Behind a typographic quotation mark a number was the rest of a word, and
 /// before one its sign was glued to a letter (I-118): „Kava 8 €“ had no
 /// *eura*, „7. listopada“ was *sedam. listopada*.
