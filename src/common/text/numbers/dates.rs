@@ -184,6 +184,12 @@ fn written_date(text: &str, i: usize) -> Option<(usize, String)> {
             && group(bytes, day_end + 1, 2..=2).is_some_and(|(hours_end, _)| bytes.get(hours_end) == Some(&b':'))
         {
             date.push(' ');
+            // (T11:09-05:00: the offset of the time zone is no second time)
+            let time = &text[day_end + 1..];
+            let length = time.find(|c: char| !c.is_ascii_digit() && c != ':').unwrap_or(time.len());
+            if time[length..].starts_with('-') {
+                return Some((day_end + 1 + length, date + &time[..length] + " "));
+            }
             return Some((day_end + 1, date));
         }
         return ends_a_number(text, day_end).then_some((day_end, date));
