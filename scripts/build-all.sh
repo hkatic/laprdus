@@ -70,11 +70,6 @@ detect_host() {
     esac
 }
 
-# Where Cargo puts what it builds for the host.
-target_dir() {
-    echo "${CARGO_TARGET_DIR:-$PROJECT_ROOT/target}/release"
-}
-
 # Step 1: Generate voice data (pack phonemes into .bin files)
 generate_voice_data() {
     log_info "Step 1: Generating voice data..."
@@ -172,31 +167,19 @@ build_nvda_addon() {
 build_linux() {
     log_info "Step 5: Building Linux components..."
 
+    # Prints where each of them is, and fails when one was not built
     cargo xtask build
-
-    local built
-    built="$(target_dir)"
-    if [[ -f "$built/liblaprdus_capi.so" ]] && [[ -f "$built/laprdus" ]] && [[ -f "$built/sd_laprdus" ]]; then
-        log_success "Linux components built successfully in $built"
-        log_info "Install them with: sudo cargo xtask install --prefix /usr"
-    else
-        log_warning "Some Linux components may not have been built"
-    fi
+    log_success "Linux components built successfully"
+    log_info "Install them with: sudo cargo xtask install --prefix /usr"
 }
 
 # Build macOS components (C API library + CLI) for the host architecture
 build_macos() {
     log_info "Building macOS components..."
 
+    # Prints where each of them is, and fails when one was not built
     cargo xtask build
-
-    local built
-    built="$(target_dir)"
-    if [[ -f "$built/liblaprdus_capi.dylib" ]] && [[ -f "$built/laprdus" ]]; then
-        log_success "macOS components built successfully in $built"
-    else
-        log_warning "Some macOS components may not have been built"
-    fi
+    log_success "macOS components built successfully"
 }
 
 # macOS release packages for distribution outside the Mac App Store: the
