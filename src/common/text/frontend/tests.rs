@@ -389,10 +389,10 @@ fn no_text_makes_a_front_end_panic() {
 }
 
 /// The letters of a language's own alphabet are its own: in Croatian,
-/// Serbian, Bosnian and Slovenian ą and ę end a word, ó is an o with an
-/// accent mark, ł, ś, ź, ż are the letters of another alphabet rewritten, w
-/// alone is named in two words and www by the name of v, as before Polish
-/// had them
+/// Serbian, Bosnian and Slovenian ą and ę are on and en (since 2026-12-25,
+/// I-130; they ended the word before), ó is an o with an accent mark, ł, ś, ź,
+/// ż are the letters of another alphabet rewritten, w alone is named in two
+/// words and www by the name of v, as before Polish had them
 #[test]
 fn the_shared_alphabet_keeps_the_letters_as_they_were() {
     use super::tokenizer::{expand_words, tokenize};
@@ -401,7 +401,7 @@ fn the_shared_alphabet_keeps_the_letters_as_they_were() {
     {
         let tokens = tokenize(&chars("idę łódź"), words);
         let spellings: Vec<String> = tokens.iter().map(|word| string(&word.w)).collect();
-        assert_eq!(spellings, ["id", "lodz"]);
+        assert_eq!(spellings, ["iden", "lodz"]);
         assert_ne!(tokens[1].marks[1], 0, "ó is an o with an accent mark");
         let named = expand_words(tokenize(&chars("w"), words), words, false);
         assert_eq!(named.len(), 2, "w is named in two words");

@@ -37,6 +37,26 @@ impl Language {
         [0x041A, 0x081A, 0x141A, 0x0424, 0x0415][self as usize]
     }
 
+    /// The language of a Windows language identifier, whatever its script and
+    /// country: Windows has eleven for Serbian alone, and names today's Serbian
+    /// 0x241A (sr-Latn-RS) or 0x281A (sr-Cyrl-RS), not the 0x081A of the time
+    /// of Serbia and Montenegro (ISSUES.md I-132). Croatian, Serbian and
+    /// Bosnian share the primary language 0x1A, so only the whole identifier
+    /// tells them apart.
+    pub fn from_lcid(lcid: u16) -> Option<Self> {
+        match lcid {
+            0x001A | 0x041A | 0x101A => Some(Self::Croatian), // hr, hr-HR, hr-BA
+            // sr-*-CS, sr-*-BA, sr-*-RS, sr-*-ME, sr-Cyrl, sr-Latn, sr
+            0x081A | 0x0C1A | 0x181A | 0x1C1A | 0x241A | 0x281A | 0x2C1A | 0x301A | 0x6C1A | 0x701A | 0x7C1A => {
+                Some(Self::Serbian)
+            }
+            0x141A | 0x201A | 0x641A | 0x681A | 0x781A => Some(Self::Bosnian), // bs-*-BA, bs-Cyrl, bs-Latn, bs
+            0x0024 | 0x0424 => Some(Self::Slovenian),                          // sl, sl-SI
+            0x0015 | 0x0415 => Some(Self::Polish),                             // pl, pl-PL
+            _ => None,
+        }
+    }
+
     pub fn english_name(self) -> &'static str {
         ["Croatian", "Serbian", "Bosnian", "Slovenian", "Polish"][self as usize]
     }
@@ -96,6 +116,21 @@ impl Language {
 #[cfg(test)]
 mod tests {
     use super::Language::{self, *};
+
+    #[test]
+    fn windows_language_identifiers() {
+        for language in Language::ALL {
+            assert_eq!(Language::from_lcid(language.lcid()), Some(language));
+        }
+        for lcid in [0x241A, 0x281A, 0x0C1A, 0x181A, 0x7C1A] {
+            assert_eq!(Language::from_lcid(lcid), Some(Serbian), "{lcid:#06X}");
+        }
+        assert_eq!((Language::from_lcid(0x101A), Language::from_lcid(0x201A)), (Some(Croatian), Some(Bosnian)));
+        assert_eq!(Language::from_lcid(0x0015), Some(Polish));
+        for lcid in [0, 0x0407, 0x0807, 0x1000, 0x042F] {
+            assert_eq!(Language::from_lcid(lcid), None, "{lcid:#06X}");
+        }
+    }
 
     #[test]
     fn tags_and_names() {
