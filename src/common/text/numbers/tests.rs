@@ -629,7 +629,8 @@ fn a_price_behind_a_dash_or_in_brackets_is_not_negative() {
         ("Soba 300 - 50 €", &range("Soba tristo", "pedeset eura"), &range("Soba tri nula nula", "pet nula eura")),
         ("20 - EUR 30", &range("dvadeset", "trideset eura"), &range("dva nula", "tri nula eura")),
         ("€1 000 - €2 000", "tisuću eura - dvije tisuće eura", "jedan nula nula nula eura - dva nula nula nula eura"),
-        ("€20–30", "dvadeset eura – trideset", "dva nula eura– tri nula"),
+        // (a range in whole numbers since 2026-12-25, I-153)
+        ("€20–30", "dvadeset do trideset eura", "dva nula eura– tri nula"),
         ("(+20 €)", "(plus dvadeset eura)", "(plus dva nula eura)"),
         // Without the pause it is 350 euros
         ("Soba 300 (50 €)", "Soba tristo ( \u{FDD0} pedeset eura)", "Soba tri nula nula ( \u{FDD0} pet nula eura)"),
@@ -2227,4 +2228,324 @@ fn a_range_from_one_to_five_or_more_has_the_nouns_gender() {
             assert_eq!(numbers(language, text), expected, "{language:?} {text}");
         }
     }
+}
+
+/// Every language that has the grammar of Croatian, with its own number words.
+const SOUTHERN: [Language; 3] = [Croatian, Serbian, Bosnian];
+
+/// A Croatian reading in the number words of `language`.
+fn in_language(language: Language, croatian: &str) -> String {
+    let mut text = croatian.to_owned();
+    if language != Croatian {
+        for (from, to) in [
+            ("tisućite", "hiljadite"),
+            ("tisuću", "hiljadu"),
+            ("tisuće", "hiljade"),
+            ("tisuća", "hiljada"),
+            ("milijuna", "miliona"),
+            ("milijun", "milion"),
+        ] {
+            text = text.replace(from, to);
+        }
+    }
+    if language == Serbian {
+        for (from, to) in [("dvije", "dve"), ("dvjesto", "dvesta"), (" eura", " evra")] {
+            text = text.replace(from, to);
+        }
+    }
+    text
+}
+
+fn assert_southern(cases: &[(&str, &str)]) {
+    for language in SOUTHERN {
+        for (text, expected) in cases {
+            // (the glued words are set off by a second space)
+            let read = numbers(language, text).replace("  ", " ");
+            assert_eq!(read, in_language(language, expected), "{language:?} {text}");
+        }
+    }
+}
+
+fn assert_slovenian(cases: &[(&str, &str)]) {
+    for (text, expected) in cases {
+        assert_eq!(numbers(Slovenian, text).replace("  ", " "), *expected, "{text}");
+    }
+}
+
+/// The review of 2026-12-25 (ISSUES.md I-142): iOS 18.2. was the eighteenth of
+/// February.
+#[test]
+fn versions_marks_and_sections_are_no_dates() {
+    let b = &brk();
+    assert_southern(&[
+        ("Koristim iOS 18.2.", "Koristim iOS osamnaest\u{2024}dva."),
+        ("Instalirao sam Windows 8.1.", "Instalirao sam Windows osam\u{2024}jedan."),
+        ("u iOS-u 18.2. radi", "u iOS-u osamnaest\u{2024}dva radi"),
+        ("verzija 10.5.12", "verzija deset\u{2024}pet\u{2024}dvanaest"),
+        ("Ocjena je 4.5.", "Ocjena je četiri\u{2024}pet."),
+        ("s prosjekom od 3.8.", "s prosjekom od tri\u{2024}osam."),
+        ("slika 3.4. prikazuje", "slika tri\u{2024}četiri prikazuje"),
+        ("vidjeti dio 4.4.", "vidjeti dio četiri\u{2024}četiri."),
+        ("u dijelu 6.1. ili", "u dijelu šest\u{2024}jedan ili"),
+        // Still dates
+        ("Vidimo se 18.2.", &format!("Vidimo se osamnaestog{b}drugog.")),
+        ("Rođen je 5.3. u Zagrebu", &format!("Rođen je petog{b}trećeg u Zagrebu")),
+        ("Na primjer 5.3. radi", &format!("Na primjer petog{b}trećeg radi")),
+        ("Slikanje 5.3. ujutro", &format!("Slikanje petog{b}trećeg ujutro")),
+        ("verzija 18.2.2026. donosi", &format!("verzija osamnaestog{b}drugog{b}dvije tisuće dvadeset šeste donosi")),
+    ]);
+    assert_slovenian(&[
+        ("Uporabljam iOS 18.2.", "Uporabljam iOS osemnajst\u{2024}dve."),
+        ("Ocena je 4.5.", "Ocena je štiri\u{2024}pet."),
+        ("slika 3.4. prikazuje", "slika tri\u{2024}štiri prikazuje"),
+        ("Vidimo se 18.2.", &format!("Vidimo se osemnajstega{b}drugega.")),
+        ("Dela 5.3. zvečer", &format!("Dela petega{b}tretjega zvečer")),
+        ("Na primer 5.3. pride", &format!("Na primer petega{b}tretjega pride")),
+    ]);
+}
+
+/// ISSUES.md I-143: 125.pdf was *sto dvadeset peti pdf*.
+#[test]
+fn the_number_of_a_file_is_no_ordinal() {
+    assert_southern(&[
+        ("Račun 125.pdf", "Račun sto dvadeset pet.pdf"),
+        ("slika 1.jpg", "slika jedan.jpg"),
+        ("2.exe", "dva.exe"),
+        ("3.com", "tri.com"),
+        ("7.listopada", "sedmog listopada"),
+        ("na 2.katu", "na drugom katu"),
+        ("u 3.a razredu", "u trećem a razredu"),
+    ]);
+    assert_slovenian(&[("Račun 125.pdf", "Račun sto petindvajset.pdf"), ("7.oktobra", "sedmega oktobra")]);
+}
+
+/// ISSUES.md I-144: the word behind a year gave it its ending, *1995. osnovan*
+/// was *devedeset peti*.
+#[test]
+fn a_year_is_a_year_whatever_follows_it() {
+    assert_southern(&[
+        ("klub je 1995. osnovan", "klub je tisuću devetsto devedeset pete osnovan"),
+        ("klub je 1995. postao prvak", "klub je tisuću devetsto devedeset pete postao prvak"),
+        ("Od 2010. radi", "Od dvije tisuće desete radi"),
+        ("u 1995. je", "u tisuću devetsto devedeset petoj je"),
+        ("za 2012. planira", "za dvije tisuće dvanaestu planira"),
+        ("u 2005. i 2006. bio", "u dvije tisuće petoj i dvije tisuće šestoj bio"),
+        ("od 1995. do 2000. radi", "od tisuću devetsto devedeset pete do dvije tisućite radi"),
+        ("sezona 1995. bila", "sezona tisuću devetsto devedeset peta bila"),
+        ("2010. god.", "dvije tisuće desete god."),
+        ("u usporedbi s 2010. pada", "u usporedbi s dvije tisuće desetom pada"),
+        // As it was
+        ("1995. godine", "tisuću devetsto devedeset pete godine"),
+        ("u 1995. godini", "u tisuću devetsto devedeset petoj godini"),
+        ("Bilo je 1995. Danas", "Bilo je tisuću devetsto devedeset pet. Danas"),
+    ]);
+    assert_eq!(numbers(Croatian, "1000. korisnik"), "tisućiti korisnik");
+    assert_eq!(numbers(Croatian, "u članku 1244. stoji"), "u članku tisuću dvjesto četrdeset četiri stoji");
+}
+
+/// ISSUES.md I-145: *0,5-1 ml* was *nula zarez pet-jedan ml*, a word of its own
+/// between the dash.
+#[test]
+fn a_range_with_a_decimal_says_do() {
+    assert_southern(&[
+        ("0,5-1 ml", "nula zarez pet do jedan ml"),
+        ("1,5–2 sata", "jedan zarez pet do dva sata"),
+        ("2-2,5 godine", "dvije do dva zarez pet godine"),
+        ("1-1,5 godine", "jedna do jedan zarez pet godine"),
+        ("0,5-1 žlice", "nula zarez pet do jedne žlice"),
+        ("1,5-2 €", "jedan zarez pet do dva eura"),
+        ("(0,53-0,71)", "(nula zarez pedeset tri do nula zarez sedamdeset jedan)"),
+        ("1.5-2.5 kg", "jedan\u{2024}pet do dva\u{2024}pet kg"),
+        ("od 15-20.3.", &format!("od petnaestog do dvadesetog{}trećeg.", brk())),
+        // A dash with blanks is a pause, a smaller number behind it no range
+        ("1,5 - 2 sata", "jedan zarez pet - dva sata"),
+        ("2,5-1 sata", "dva zarez pet-jedan sata"),
+    ]);
+    assert!(numbers(Croatian, "36,5–37,5 °C").contains("zarez pet do trideset sedam zarez pet stupnja"));
+    assert_slovenian(&[
+        ("0,5-1 ml", "nič celih pet do en ml"),
+        ("1,5–2 uri", "ena cela pet do dve uri"),
+        ("1-1,5 leta", "eno do ena cela pet leta"),
+        ("2-2,5 ure", "dve do dve celi pet ure"),
+        ("do 0,5–1 %", "do nič celih pet do enega odstotka"),
+        ("36,5–37,5 °C", "šestintrideset celih pet do sedemintrideset celih pet stopinje Celzija"),
+    ]);
+}
+
+/// ISSUES.md I-146: *1. otvorite aplikaciju* was *prve otvorite*.
+#[test]
+fn the_number_of_a_step_is_no_ordinal() {
+    assert_southern(&[
+        ("1. otvorite aplikaciju", "jedan. otvorite aplikaciju"),
+        ("2. kliknite na gumb", "dva. kliknite na gumb"),
+        ("3. pokušajte ponovno", "tri. pokušajte ponovno"),
+        ("1. otvori datoteku", "jedan. otvori datoteku"),
+        ("4. instaliraj program", "četiri. instaliraj program"),
+        // Nouns and adjectives in -ite, and the noun prijava
+        ("1. zaštite", "prve zaštite"),
+        ("u 1. prijavi", "u prvoj prijavi"),
+    ]);
+    assert_slovenian(&[
+        ("1. odprite program", "ena. odprite program"),
+        ("2. kliknite gumb", "dve. kliknite gumb"),
+        ("3. klikni gumb", "tri. klikni gumb"),
+        ("1. zaščite", "prve zaščite"),
+    ]);
+}
+
+/// ISSUES.md I-147: the first number of *1., 2. i 3. razred* ended the sentence.
+#[test]
+fn ordinals_joined_by_commas_share_their_noun() {
+    assert_southern(&[
+        ("1., 2. i 3. razred", "prvi, drugi i treći razred"),
+        ("učenici 1., 3. i 5. razreda", "učenici prvog, trećeg i petog razreda"),
+        ("u 1., 2. i 3. razredu", "u prvom, drugom i trećem razredu"),
+        ("1., 2., 5.-8. razred", "prvi, drugi, peti do osmi razred"),
+        ("1., 8. i 15. dana", "prvog, osmog i petnaestog dana"),
+        (
+            "2025., 2026. i 2027. godine",
+            "dvije tisuće dvadeset pete, dvije tisuće dvadeset šeste i dvije tisuće dvadeset sedme godine",
+        ),
+        // Nothing is counted: the periods stay
+        ("1., 2. i 3. je", "jedan., dva i tri je"),
+    ]);
+    assert_eq!(numbers(Croatian, "u 0., 2. i 6. tjednu"), "u nultom, drugom i šestom tjednu");
+    assert_slovenian(&[
+        ("1., 2. in 3. razred", "prvi, drugi in tretji razred"),
+        ("v 1., 2. in 3. razredu", "v prvem, drugem in tretjem razredu"),
+    ]);
+}
+
+/// ISSUES.md I-148: a slash between two ordinals ended the sentence before it.
+#[test]
+fn ordinals_joined_by_a_slash_have_a_short_pause() {
+    let b = &brk();
+    assert_southern(&[
+        (
+            "školska godina 2023./2024. je počela",
+            &format!("školska godina dvije tisuće dvadeset treća{b}dvije tisuće dvadeset četvrta je počela"),
+        ),
+        ("sezona 2005./06.", &format!("sezona dvije tisuće peta{b}šesta.")),
+        ("neutropenija 3./4. stupnja", &format!("neutropenija trećeg{b}četvrtog stupnja")),
+        ("u noći 31.12./1.1. bilo", &format!("u noći trideset prvog{b}dvanaestog{b}prvog{b}prvog bilo")),
+    ]);
+    assert_eq!(
+        numbers(Croatian, "u noći 24./25. prosinca"),
+        format!("u noći dvadeset četvrtog{b}dvadeset petog prosinca")
+    );
+    assert_slovenian(&[
+        ("šolsko leto 2023./2024.", &format!("šolsko leto dva tisoč triindvajset{b}dva tisoč štiriindvajset.")),
+        ("v noči 24./25. decembra", &format!("v noči štiriindvajsetega{b}petindvajsetega decembra")),
+    ]);
+}
+
+/// ISSUES.md I-149: *igrač 1 pobjeđuje* was *igrač jedno*, *1. dio* *prvo dio*.
+#[test]
+fn a_number_before_a_verb_is_a_name_and_dio_is_masculine() {
+    assert_southern(&[
+        ("igrač 1 pobjeđuje", "igrač jedan pobjeđuje"),
+        ("epizoda 2 počinje", "epizoda dva počinje"),
+        ("opcija 2 omogućuje izlaz", "opcija dva omogućuje izlaz"),
+        ("terminal 1 ostaje zatvoren", "terminal jedan ostaje zatvoren"),
+        ("Voyager 1 prikazuje", "Voyager jedan prikazuje"),
+        ("1. dio", "prvi dio"),
+        ("3. dio filma", "treći dio filma"),
+        ("1 dio", "jedan dio"),
+        ("1 posao", "jedan posao"),
+        ("1 misao", "jedna misao"),
+        // Nouns that are spelled like verbs
+        ("2 radiopostaje", "dvije radiopostaje"),
+        ("u sezoni 2 pobjede", "u sezoni dvije pobjede"),
+        ("2 oluje", "dvije oluje"),
+        ("1 država", "jedna država"),
+        ("2 lire", "dvije lire"),
+    ]);
+}
+
+/// ISSUES.md I-150: 192.168.100.200 was *sto devedeset dvije milijarde*.
+#[test]
+fn an_ip_address_is_read_group_by_group() {
+    assert_southern(&[
+        ("192.168.100.200", "sto devedeset dva\u{2024}sto šezdeset osam\u{2024}sto\u{2024}dvjesto"),
+        ("10.100.200.150", "deset\u{2024}sto\u{2024}dvjesto\u{2024}sto pedeset"),
+        // Thousands
+        ("1.200.000.000", "milijarda dvjesto milijuna"),
+        ("132.457", "sto trideset dvije tisuće četiristo pedeset sedam"),
+    ]);
+    assert_slovenian(&[
+        ("192.168.100.200", "sto dvaindevetdeset\u{2024}sto oseminšestdeset\u{2024}sto\u{2024}dvesto"),
+        ("1.200.000.000", "milijarda dvesto milijonov"),
+    ]);
+}
+
+/// ISSUES.md I-151: *krajem 19. i početkom 20. stoljeća* was *krajem devetnaest*.
+#[test]
+fn an_ordinal_shares_the_noun_behind_the_next_one() {
+    for language in SOUTHERN {
+        for (text, expected) in [
+            ("krajem 19. i početkom 20. stoljeća", "krajem devetnaestog i početkom dvadesetog stoljeća"),
+            ("krajem 19. i početkom 20. veka", "krajem devetnaestog i početkom dvadesetog veka"),
+            ("od 5. do uključivo 7. razreda", "od petog do uključivo sedmog razreda"),
+            ("u 4. i u 12. tjednu", "u četvrtom i u dvanaestom tjednu"),
+            // Nothing says that they share it
+            ("Ima ih 19. i oko 20. stoljeća", "Ima ih devetnaest i oko dvadesetog stoljeća"),
+        ] {
+            assert_eq!(numbers(language, text), expected, "{language:?} {text}");
+        }
+    }
+    assert_slovenian(&[
+        ("konec 19. in začetek 20. stoletja", "konec devetnajstega in začetek dvajsetega stoletja"),
+        ("v 19. in v začetku 20. stoletja", "v devetnajstem in v začetku dvajsetega stoletja"),
+    ]);
+}
+
+/// ISSUES.md I-152: *3. b razreda* was *tri b razreda*.
+#[test]
+fn a_school_class_with_a_letter() {
+    assert_southern(&[
+        ("učenici 3. b razreda", "učenici trećeg b razreda"),
+        ("u 3. a razredu", "u trećem a razredu"),
+        ("4. C razred", "četvrti C razred"),
+        ("i 3. a razredi", "i treći a razredi"),
+        // The conjunction
+        ("2007. a razredi", "dvije tisuće sedme a razredi"),
+    ]);
+    assert_slovenian(&[
+        ("učenci 3. b razreda", "učenci tretjega b razreda"),
+        ("v 3. a razredu", "v tretjem a razredu"),
+        ("Bil je 1. v razredu", "Bil je ena v razredu"),
+    ]);
+}
+
+/// ISSUES.md I-153: *€5–10* was *pet eura – deset*, which is heard as 5,10.
+#[test]
+fn a_range_of_prices_with_the_currency_before_it() {
+    assert_southern(&[
+        ("€5–10", "pet do deset eura"),
+        ("$5-10", "pet do deset dolara"),
+        ("€1,5–2", "jedan zarez pet do dva eura"),
+        ("€1.000–2.000", "tisuću do dvije tisuće eura"),
+        ("od €20 do €30", "od dvadeset eura do trideset eura"),
+        ("€20-€30", "dvadeset eura-trideset eura"),
+    ]);
+    // The scale would be both numbers'
+    assert_eq!(numbers(Croatian, "$5–10 milijuna"), "pet dolara – deset milijuna");
+    assert_slovenian(&[
+        ("€5–10", "pet do deset evrov"),
+        ("do €5–10", "do petih do desetih evrov"),
+        ("€1–2", "en do dva evra"),
+    ]);
+}
+
+/// ISSUES.md I-154: *2. dana* was *druga dana*.
+#[test]
+fn an_ordinal_before_dana_at_the_head_of_a_phrase() {
+    assert_southern(&[
+        ("2. dana", "drugog dana"),
+        ("3. dana liječenja", "trećeg dana liječenja"),
+        ("i 3. stupnja", "i trećeg stupnja"),
+        ("8. i 11. dana", "osmog i jedanaestog dana"),
+        ("2. nagrada", "druga nagrada"),
+        ("1. strana", "prva strana"),
+    ]);
 }

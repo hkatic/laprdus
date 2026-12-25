@@ -9,8 +9,8 @@ use crate::text::Punctuation;
 use crate::text::clauses::Clause;
 use crate::text::frontend::{LanguageWords, UserLexicon};
 use crate::text::numbers::cardinal::{Numerals, SOUTH_SLAVIC_SCALES, ScaleAgreement};
-use crate::text::numbers::scan::{Out, Text, Unit, join_parts};
-use crate::text::numbers::{Grammar, NumberReader};
+use crate::text::numbers::scan::{Link, Out, Text, Unit, join_parts};
+use crate::text::numbers::{Grammar, NumberReader, PriceRange};
 use std::sync::Arc;
 
 /// Slovenian, as the engine asks for it.
@@ -195,6 +195,26 @@ impl Grammar for Numbers {
     /// tri cele štirinajst.
     fn names_decimals(&self) -> bool {
         true
+    }
+
+    fn is_command(&self, t: Text, start: usize, next: usize) -> bool {
+        t.digits_end(start) - start <= 2 && numerals::is_command(t.next_word(next).word)
+    }
+
+    /// pet do deset evrov, ena cela pet do dva evra; do petih do desetih evrov.
+    fn currency_range(&self, r: &NumberReader, t: Text, start: usize, range: &PriceRange) -> Option<String> {
+        let case = numerals::unit_case(t, &t.prev_word(start));
+        let left = match range.left {
+            (whole, Some(fraction)) => numerals::decimal(r, whole, fraction),
+            (whole, None) => numerals::count(r, whole, range.unit, "", case, true),
+        };
+        let right = match range.right {
+            (whole, Some(fraction)) => {
+                format!("{} {}", numerals::decimal(r, whole, fraction), range.unit.genitive_singular)
+            }
+            (whole, None) => numerals::count(r, whole, range.unit, "", case, false),
+        };
+        Some(left + &Link::Dash.join() + &right)
     }
 
     fn currency_amount(&self, r: &NumberReader, t: Text, start: usize, whole: &str, unit: &Unit) -> String {
