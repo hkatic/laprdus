@@ -13,14 +13,10 @@ import com.hrvojekatic.laprdus.tts.VoiceInfo
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -138,40 +134,24 @@ class SettingsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
-    /**
-     * Saves run one after the other, in the order the user made them. The
-     * writer is not tied to the ViewModel: a change made just before leaving
-     * the screen is still saved.
-     */
-    private val writes = Channel<suspend (SettingsRepository) -> Unit>(Channel.UNLIMITED)
-    private val writerScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val saves = SettingsSaves(settings) { e ->
+        _uiState.update { it.copy(error = context.getString(R.string.error_prefix, e.message ?: "")) }
+    }
 
     init {
-        writerScope.launch {
-            for (write in writes) {
-                try {
-                    write(settings)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    _uiState.update { it.copy(error = context.getString(R.string.error_prefix, e.message ?: "")) }
-                }
-            }
-        }
         loadSettings()
         observeStorageErrors()
     }
 
     override fun onCleared() {
-        // The writer finishes what is queued, then ends.
-        writes.close()
+        saves.close()
         super.onCleared()
     }
 
     /** Shows [change] at once and queues the save. */
     private fun save(change: (SettingsUiState) -> SettingsUiState, write: suspend (SettingsRepository) -> Unit) {
         _uiState.update(change)
-        writes.trySend(write)
+        saves.add(write)
     }
 
     /**
@@ -192,7 +172,8 @@ class SettingsViewModel @Inject constructor(
     }
 
     /**
-     * Load all settings from the repository and the voice list.
+     * Load the voice list and all settings from the repository, and follow
+     * the settings ([SettingsSaves.followSaved]).
      */
     private fun loadSettings() {
         viewModelScope.launch {
@@ -200,11 +181,13 @@ class SettingsViewModel @Inject constructor(
                 val voices = withContext(Dispatchers.Default) { tts.getAllVoices() }
                 var wpmVoice: String? = null
                 var wpm = 0f
-                settings.allSettings.distinctUntilChanged().collect { saved ->
+                val prepare: suspend (SettingsRepository.TTSSettings) -> Unit = { saved ->
                     if (saved.defaultVoice != wpmVoice) {
                         wpm = withContext(Dispatchers.Default) { tts.getNominalWpm(saved.defaultVoice) }
                         wpmVoice = saved.defaultVoice
                     }
+                }
+                saves.followSaved(prepare) { saved ->
                     _uiState.update { state ->
                         state.copy(
                             isLoading = false,

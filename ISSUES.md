@@ -11,13 +11,20 @@ Testers are named by role only.
 
 ## Open
 
+Nothing at the moment.
+
+## Fixed, waiting for confirmation
+
 ### I-134 Android: a slider moved twice quickly could jump back
 
 - **Where:** the settings screen of the Android app
 - **Reported:** a tenth code review of `beta`, 2026-12-25
-- **Is:** the value saved first comes back from the storage while the second is still being saved, and is shown; the next step starts from it (found by reading the code)
-
-## Fixed, waiting for confirmation
+- **Was:** the value saved first came back from the storage while the second was still being saved, and was shown; the next step started from it (found by reading the code)
+- **Now:** the saved values are shown once every change is saved. A change that could not be saved is taken back on the screen, with the error
+- **Checked:** without the fix the new test fails with the slider at the first value
+- **Tests:** `SettingsSavesTest` (a unit test of the Android app)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the rate slider on a phone with TalkBack, several quick steps
 
 ### I-133 The command-line program ended with a panic at an argument that is not UTF-8
 

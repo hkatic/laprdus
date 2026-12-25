@@ -31,7 +31,7 @@ In order:
 9. [x] Letters of neighbouring languages: *Erdoğan* (I-130; the commit of this entry)
 10. [x] SAPI5: the language ids of Serbian (I-132; the commit of this entry)
 11. [x] The CLI and arguments that are not UTF-8 (I-133; the commit of this entry)
-12. [ ] Android: a slider moved twice quickly (I-134)
+12. [x] Android: a slider moved twice quickly (I-134; the commit of this entry)
 
 ## Prices still read wrongly (2026-12-24)
 
