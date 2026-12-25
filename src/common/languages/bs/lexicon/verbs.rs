@@ -113,7 +113,7 @@ pub(crate) static VERBS: &[&str] = &[
     "dozv'ol=i<pn", "omog'u:ć=i<p", "onemog'u:ć=i<p", "za'ustav=in",
     "usp'ostav=in", "zab'orav=in", "obj'a:v=i<pn", "prij'a:v=i<pn",
     "odj'a:v=i<pn", "naj'a:v=i<pn", "izj'a:v=i<pn", "j'a:v=i", "poj'a:v=i<n",
-    "ispr'a:zn=i<pn", "uč'in=i<p", "nač'in=i<pn", "za'ustavlj=a",
+    "ispr'a:zn=i<pn", "uč'in=i<p!", "nač'in=i<pn!", "za'ustavlj=a",
     "pr'esluš=a", "p/osluš=a", "pr'egled=a", "vr'a:t=i", "povr'a:t=i<p",
     "svr'a:t=i", "navr'a:t=i<n", "odvr'a:t=i<p", "obr'a:t=i<p", "pl'a:t=i",
     "upl'a:t=i<pn", "ispl'a:t=i<pn", "napl'a:t=i<pn", "dopl'a:t=i<pn",
@@ -121,7 +121,7 @@ pub(crate) static VERBS: &[&str] = &[
     "sm'a:nj=i", "um'a:nj=i<p", "pov'eć=ap", "uv'eć=ap", "poj'ač=ap",
     "oj'ač=ap", "ut'iš=ap", "pribl'i:ž=i<p", "ud'a:lj=i<p", "dop'ust=i<pn",
     // ŠR/HJP ìspustīm, ìspušten in Croatian too; ispùsti/ispùstio stay.
-    "isp'ust=i<pn!", "prop'ust=i<pn", "nap'ust=i<p", "otp'ust=i<pn",
+    "isp'ust=i<pn!", "prop'u:st=i<pn!", "nap'u:st=i<p!", "otp'ust=i<pn",
     // sàstavi at clause head versus the noun plural sástavi.
     "s/astav=in",
     "zabr'a:n=i<pn", "obr'a:n=i<pn", "br'a:n=i", "od'obr=i<p", "izb'a:c=i<p",
@@ -329,4 +329,11 @@ pub(crate) static VERBS: &[&str] = &[
     "sv/i:đ=a", "v/i:đ=a", "priup'i:t=a<p!", "pro/uzroč=i", "bl^u:dnič=i", "dop'u:št=a<p!", "mr/a:č=i", "smr/a:č=i",
     "pomr'a:č=i<p!", "zamr'a:č=i<p!", "os'u:d=i<pn!", "ust'a:l=i<p!", "pr/opad=a", "pr/oric=t", "/uzrokov=t",
     "pro/uzrokov=t", "uzr'oč=i<p!",
+    // The accent queue of 25 December 2026 (ISSUES.md I-171). napústiti and
+    // propústiti are long by the maintainer's marks (HJP, Školski: short), as
+    // napúštati and propúštati are; their presents nàpustīm, pròpustīm and
+    // participles are in entries.rs. kontròlisati, kontròlišem (HJP)
+    "nap'u:št=a<!", "prop'u:št=a<!", "konzum'i:r=a<p!", "provl'a:č=i<p!",
+    "posr'a:m=i<p!", "zasr'a:m=i<p!", "osram'ot=i<p!", "oš'i:š=a<p!",
+    "kontr/olis=t", "kontr/oliš=e",
 ];
