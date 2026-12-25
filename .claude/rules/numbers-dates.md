@@ -72,7 +72,8 @@ with a no-break space *do 7. listopada* was *do sedam. listopada*. Test:
 - **Slovenian *ob 1***: only the end of the phrase makes it the hour
   (`is_punct_or_end()`), never a letter that is not ASCII (*ob 1 šoli*).
 
-Tests: the ten before the last thirteen of `src/common/text/numbers/tests.rs`.
+Tests: the ten before `versions_marks_and_sections_are_no_dates` in
+`src/common/text/numbers/tests.rs`.
 
 ### What a number belongs to: versions, files, years, steps, lists (2026-12-25, I-142 to I-154)
 
@@ -112,7 +113,68 @@ The helpers are on `Text` in `scan.rs`, the grammar in each language's
 - ***2. dana*** (I-154): `ORDINAL_GENITIVE`.
 
 The new methods of `Grammar` have defaults, so a language without them reads as
-before. Tests: the last thirteen of `src/common/text/numbers/tests.rs`.
+before. Tests: the thirteen from `versions_marks_and_sections_are_no_dates` on in
+`src/common/text/numbers/tests.rs`.
+
+### Labels, ranges of times, classes, decades (2026-12-25, I-155 to I-169)
+
+`hr`, `sr` and `bs` are three copies with two differences besides the number words:
+Serbian *minut* is masculine, and in Serbian and Bosnian *stavka* is an item
+(feminine), since a paragraph is *stav*.
+
+- **Behind a label the number agrees with the label** (I-157): `label()` (the parts
+  of a law or a document in every form, with the ordinal's ending),
+  `before_label()` (goes back to the preposition: *u člancima 5. i 6.* petom i
+  šestom, *propisano člancima 5. i 6.* petim i šestim), `label_ending()`. This is
+  the default. What stands behind the number and has a number of its own is
+  listed there (`COUNTED`, `COUNTED_FORMS`, `UNITS`: *član 3. bataljona*, *završni
+  stavak 9. simfonije*); add a word there, never a verb or a participle to a list
+  of what is not counted. A capital ends the sentence unless it is a law's
+  (`law_follows()`: *u članku 5. Zakona o radu*). `numbered_label()` goes back over a
+  list or a range to its label (*točke od 1. do 5.*, *stavovi 3, 4. i 5.*).
+- **Ranks and rulers** (I-157): `before_verb()` (*Klub kao 3. ulazi*, *Marija je 3.
+  došla*), `ruler_ending()` by a list of names (*Karlo 5. bio je*).
+- **Nouns like *problem, tim, razlog*** (I-169): their last letters are an ending's
+  too, so `own_ending()` names them. Add a noun there when its ordinal comes out in
+  an oblique case.
+- **Verbs** (I-157, I-159): `is_verb()` by lists and endings, `is_predicate()` with
+  the word before the number: behind a preposition *udaje, predaje, pobjedi* are
+  nouns. A noun in *-ira, -avlja, -aju* that is missing goes into `NOUNS`.
+- **Years** (I-155, I-158): `is_counted_year()` (*1700. godišnjica*, *na 1050.
+  mjestu*, *svoj 2000. koncert*; a year is the default), `before_godina()` (the
+  nominative, but *-ih* for decades: *početkom 1990. godina, 1960-1970. godina*),
+  `season_begin()` (*u sezoni 2020/21., od 1998-99.*).
+- **Names with a number** (I-160): behind `NUMBERED_NAMES` only units of time and
+  *utakmica* are counted. Two labels in a row have their own numbers (*Sezona 1
+  epizoda 2*).
+- **Clock times with a hyphen** (I-156): `Text::clock_range()` for colons.
+  With periods `period_range()` (`hr`, `sr`, `bs`) and `period_times()` (`sl`) want a
+  word of time before or behind them, or an en dash between round minutes, and no
+  unit; `Text::behind_time_word()` and `before_joined_times()` find the word before
+  the first of several and past a colon (*Radno vrijeme: 8.00-12.00 i
+  13.00-15.00*).
+- **The unit on both numbers** (I-167): `Text::unit_range()`; not behind a ratio
+  (*omjer, odnos, razmjer*).
+- **A date behind a measure** (I-162): `is_labelled()`; behind *iznosi, znaša* the
+  number is always the value. `Text::before_joined_decimal()` finds the label of a
+  second section (*u točkama 3.1. i 3.2.*).
+- **Classes and seasons** (I-163, I-164): `Text::class_chain()`, also with the
+  preposition again (*u 5. a i u 5. b razredu*); `chain_words()` for seasons.
+- **A list is read again from every number in it**: `class_chain()` and
+  `ordinal_chain()` stop after 16 and 32 items. Give a new one a limit too.
+- **Days before a verb** (I-157): `before_verb()`: behind *od, do, između, nakon*, a
+  weekday, *dana, sutra, se* the number is a day (*Od 15. važi*), behind *kao, svaki,
+  ponovno* and a comma or a surname in *-ić* a rank, else the cardinal.
+- **Two dates with a dash** (I-156): `Text::date_range()` and `dates()` of the
+  language, before the times; months of one digit without the last period only
+  behind *od* (*od 5.10-12.10.*).
+- **Shares** (I-167): `Text::are_shares()`: two percentages that make a hundred behind
+  a word of dividing are no range.
+- **Lists whose first number has no period** (I-157): `is_first_of_list()` (*učenici 3,
+  4. i 5. razreda*); a hall, a house or a line has its own number.
+
+Tests: the last eighteen of `src/common/text/numbers/tests.rs`; the last four hold the
+third review's sentences.
 
 ### Telephone numbers
 
