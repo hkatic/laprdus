@@ -15,6 +15,149 @@ Nothing at the moment.
 
 ## Fixed, waiting for confirmation
 
+### I-154 An ordinal before *dana* at the head of a phrase: *2. dana*
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** found on the way in the twelfth code review of `beta`, 2026-12-25
+- **Was:** *2. dana* was *druga dana*, *3. dana liječenja* *treća dana*, *i 3. stupnja* *i treća stupnja*: a word in *-a* there was taken for a feminine noun
+- **Now:** *drugog dana, trećeg dana liječenja, i trećeg stupnja*, by a list of the masculine nouns of time and degree. *2. nagrada* is *druga nagrada* as before
+- **Checked:** in the same comparison: some 200 places moved with this and the *0.* of I-147, those read were right
+- **Tests:** `an_ordinal_before_dana_at_the_head_of_a_phrase` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *2. dana*, *8. i 11. dana*
+
+### I-153 A range of prices with the currency before it: *€5–10*
+
+- **Where:** the engine, all four languages
+- **Reported:** a twelfth code review of `beta`, 2026-12-25
+- **Was:** *€5–10* was *pet eura – deset*, which is heard as five euros ten
+- **Now:** *pet do deset eura*, as *5–10 €*; Slovenian *pet do deset evrov*, *do petih do desetih evrov*. *€20-€30* stays two amounts, and *$5–10 milijuna* is as it was, because the scale would belong to both. Digit by digit nothing changed. A test of I-106 had the old reading of *€20–30* as its expected text, for the missing *minus*; it expects the range now
+- **Checked:** old engine against new on 104,907 amounts in every combination of sign, currency, grouping and ending, in each language: some 720 moved, all of them ranges; digit by digit none
+- **Tests:** `a_range_of_prices_with_the_currency_before_it` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Karta €5–10*. Still open: a range with a scale behind it
+
+### I-152 A school class with a letter: *učenici 3. b razreda*
+
+- **Where:** the engine, all four languages
+- **Reported:** a twelfth code review of `beta`, 2026-12-25
+- **Was:** *3. b razreda* was *tri b razreda*, *u 3.a razredu* *u tri a razredu*, *4. C razred* the end of a sentence
+- **Now:** *trećeg b razreda, u trećem a razredu, četvrti C razred*; Slovenian *tretjega b razreda*. Before a letter from *a* to *h* and a form of *razred*, *odjel* or *odjeljenje*. *Bil je 1. v razredu* keeps its preposition
+- **Checked:** old engine against new on 324,000 sentences with a number (news, leaflets, web pages, programs): 148,000 Croatian, 68,000 Serbian, 45,000 Bosnian, 62,000 Slovenian
+- **Tests:** `a_school_class_with_a_letter` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *učenici 3. b razreda*. Not covered: *č* and *ć* as the letter
+
+### I-151 Two ordinals with one noun behind the second: *krajem 19. i početkom 20. stoljeća*
+
+- **Where:** the engine, all four languages
+- **Reported:** a twelfth code review of `beta`, 2026-12-25
+- **Was:** *krajem devetnaest i početkom dvadesetog stoljeća*
+- **Now:** *krajem devetnaestog*; Slovenian *konec devetnajstega in začetek dvajsetega stoletja*, *v devetnajstem in zgodnjem dvajsetem stoletju*. Only before nouns of time and classes, and only where the word before the first number shows its case
+- **Checked:** on the Slovenian corpus SUK 1.1: the three such sentences moved, to the right case
+- **Tests:** `an_ordinal_shares_the_noun_behind_the_next_one` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear; the listener: *konec 19. in začetek 20. stoletja*
+
+### I-150 An IP address was read as thousands: *192.168.100.200*
+
+- **Where:** the engine, all four languages
+- **Reported:** a twelfth code review of `beta`, 2026-12-25
+- **Was:** *sto devedeset dvije milijarde sto šezdeset osam milijuna sto tisuća dvjesto*, where every group behind the first has three digits
+- **Now:** group by group, as *192.168.0.1* was. Four groups up to 255, none beginning with a zero, so *1.200.000.000* is still a number and *1.200.100.200 €* an amount
+- **Checked:** the only such number in the sentences compared was an address, 74.125.226.212
+- **Tests:** `an_ip_address_is_read_group_by_group` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *192.168.100.200*. A plain number of four such groups (*1.125.200.100*) is read as an address
+
+### I-149 1 and 2 before a verb, and *dio*: *igrač 1 pobjeđuje*, *1. dio*
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** a twelfth code review of `beta`, 2026-12-25
+- **Was:** the verb was taken for a noun: *igrač jedno pobjeđuje, epizoda dvije počinje, terminal jedno ostaje*. Found with it: *1. dio* was *prvo dio*, *3. dio filma* *treće dio*, *1 posao* *jedno posao*
+- **Now:** *igrač jedan pobjeđuje, epizoda dva počinje*; *prvi dio, treći dio, jedan dio, jedan posao*, *jedna misao*. By the endings of which nearly every word in hrLex and srLex 1.3 is a verb (*-uje, -činje, -staje, -ira, -ava* of some verbs), a list of common verbs, and names of things that have a number (*igrač, epizoda, sezona, terminal*). Nouns so spelled are named: *2 oluje, 2 radiopostaje, 1 država*
+- **Checked:** every such place that moved in the three languages was read: 90, all right but *2 radiopostaje*, since corrected
+- **Tests:** `a_number_before_a_verb_is_a_name_and_dio_is_masculine` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *1. dio*, *Igrač 1 dobiva*. A rarer verb can still be taken for a noun
+
+### I-148 Two ordinals with a slash: *školska godina 2023./2024.*
+
+- **Where:** the engine, all four languages
+- **Reported:** a twelfth code review of `beta`, 2026-12-25
+- **Was:** the first was a cardinal and ended a sentence: *dvije tisuće dvadeset tri. / dvije tisuće dvadeset četiri*, *u noći dvadeset četiri. / dvadeset petog prosinca*; so did the first date of *31.12./1.1.*
+- **Now:** *školska godina dvije tisuće dvadeset treća, dvije tisuće dvadeset četvrta*, *u noći dvadeset četvrtog, dvadeset petog prosinca*, with the short pause of a date between them. Slovenian years stay cardinals
+- **Checked:** old engine against new on 324,000 sentences with a number (news, leaflets, web pages, programs): 148,000 Croatian, 68,000 Serbian, 45,000 Bosnian, 62,000 Slovenian
+- **Tests:** `ordinals_joined_by_a_slash_have_a_short_pause` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *školska godina 2023./2024.*; the listener: *šolsko leto 2023./2024.*
+
+### I-147 Ordinals with a comma: *1., 2. i 3. razred*
+
+- **Where:** the engine, all four languages
+- **Reported:** a twelfth code review of `beta`, 2026-12-25
+- **Was:** every number but the last two was a cardinal and ended the sentence: *jedan. drugi i treći razred*; *učenici 1., 3. i 5. razreda* was *treća i peta razreda*
+- **Now:** *prvi, drugi i treći razred, učenici prvog, trećeg i petog razreda, u nultom, drugom i šestom tjednu*, all with the ending of the noun they share. Where nothing is counted the periods end sentences as before; two numbers with only a comma are left alone (*u stavku 3., 5. svibnja*)
+- **Checked:** old engine against new on 324,000 sentences with a number (news, leaflets, web pages, programs): 148,000 Croatian, 68,000 Serbian, 45,000 Bosnian, 62,000 Slovenian
+- **Tests:** `ordinals_joined_by_commas_share_their_noun` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *1., 2. i 3. razred*; the listener: *v 1., 2. in 3. razredu*
+
+### I-146 Numbered steps in small letters: *1. otvorite aplikaciju*
+
+- **Where:** the engine, all four languages
+- **Reported:** a twelfth code review of `beta`, 2026-12-25
+- **Was:** the command was taken for a noun: *prve otvorite aplikaciju, druge kliknite*, *prvi otvori datoteku*
+- **Now:** *jedan. otvorite aplikaciju*, with the pause of a sentence, as before a capital. Commands in *-ite* and *-jte* but for the 97 of 100 nouns and adjectives so spelled (*1. zaštite* stays *prve zaštite*), *-iraj*, and a list for one person; Slovenian by its table of finite verbs from Sloleks
+- **Checked:** the exceptions are the commonest words in *-ite* of hrLex and srLex 1.3, by frequency
+- **Tests:** `the_number_of_a_step_is_no_ordinal` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: a list of steps in small letters
+
+### I-145 Ranges with a decimal: *0,5-1 ml*
+
+- **Where:** the engine, all four languages
+- **Reported:** a twelfth code review of `beta`, 2026-12-25
+- **Was:** *nula zarez pet-jedan ml*, with the dash unread; *1,5–2 sata* had a pause for it
+- **Now:** *nula zarez pet do jedan ml, jedan zarez pet do dva sata, dvije do dva zarez pet godine, nula zarez pet do jedne žlice*; Slovenian *nič celih pet do en ml, eno do ena cela pet leta*. Only for a dash written on to both numbers and a greater second one; *1,5 - 2 sata* keeps its pause (I-137)
+- **Checked:** every decimal range that moved in the four languages, some 300, was a range
+- **Tests:** `a_range_with_a_decimal_says_do` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *0,5-1 ml*; the listener: *1-1,5 leta*
+
+### I-144 A year took its ending from the word behind it: *1995. osnovan je klub*
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** a twelfth code review of `beta`, 2026-12-25
+- **Was:** *devedeset peti osnovan*, *devedeset peto postao*, *Od dvije tisuće deseti radi*; a cardinal before *je, i, do, g.*
+- **Now:** the year is the feminine ordinal of *godine* in the case the word before it asks for: *klub je 1995. osnovan* devedeset pete, *u 1995. je* petoj, *za 2012. planira* dvanaestu, *sezona 1995.* peta. Before a capital the period ends the sentence as before. Not behind *članak, rezolucija, zakon, broj*
+- **Checked:** old engine against new on 324,000 sentences with a number (news, leaflets, web pages, programs): 148,000 Croatian, 68,000 Serbian, 45,000 Bosnian, 62,000 Slovenian. Some 9,000 years moved; of those read, a sample of each language, all to the right case
+- **Tests:** `a_year_is_a_year_whatever_follows_it` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Klub je 1995. osnovan*, *u 2010. je*
+
+### I-143 File names: *125.pdf*
+
+- **Where:** the engine, all four languages
+- **Reported:** a twelfth code review of `beta`, 2026-12-25
+- **Was:** *sto dvadeset peti pdf*, *slika prvi jpg*, *druge exe*: the period was an ordinal's
+- **Now:** *sto dvadeset pet točka pdf*, for 138 extensions and ends of addresses. Any other word written on to the period is counted as before (*7.listopada*, *na 2.katu*)
+- **Checked:** old engine against new on 324,000 sentences with a number (news, leaflets, web pages, programs): 148,000 Croatian, 68,000 Serbian, 45,000 Bosnian, 62,000 Slovenian
+- **Tests:** `the_number_of_a_file_is_no_ordinal` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *125.pdf*. Extensions that are words (*bat, log, dat*) are not in the list
+
+### I-142 Versions, marks and sections were read as dates: *iOS 18.2.*
+
+- **Where:** the engine, all four languages
+- **Reported:** a twelfth code review of `beta`, 2026-12-25
+- **Was:** at the end of a sentence *iOS osamnaestog drugog*, *Windows osmog prvog*, *Ocjena je četvrtog petog*, *slika trećeg četvrtog prikazuje*, *Chrome 18.2.12* a full date
+- **Now:** *osamnaest točka dva, četiri točka pet, slika tri točka četiri prikazuje*. Behind the names of systems, programs and standards, the words for a version, a section or a mark, also with *je, iznosi, od* between. Any other such number is the date it was (*Vidimo se 18.2.*, *Na primjer 5.3.*), and so is *verzija 18.2.2026.*
+- **Checked:** old engine against new on 324,000 sentences with a number (news, leaflets, web pages, programs): 148,000 Croatian, 68,000 Serbian, 45,000 Bosnian, 62,000 Slovenian. *U dijelu 6.1.* of the medicine leaflets alone moved some 200 times
+- **Tests:** `versions_marks_and_sections_are_no_dates` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Koristim iOS 18.2.*, *Ocjena je 4.5.* A program that is not in the list is still read as a date
+
 ### I-141 The words formed from *dijeta* lost a syllable
 
 - **Where:** the engine, Croatian, Serbian and Bosnian
