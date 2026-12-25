@@ -29,7 +29,7 @@ In order:
 7. [x] Invisible characters inside a word (I-128; the commit of this entry)
 8. [x] Letters written with a combining mark (I-129; the commit of this entry)
 9. [x] Letters of neighbouring languages: *Erdoğan* (I-130; the commit of this entry)
-10. [ ] SAPI5: the language ids of Serbian (I-132)
+10. [x] SAPI5: the language ids of Serbian (I-132; the commit of this entry)
 11. [ ] The CLI and arguments that are not UTF-8 (I-133)
 12. [ ] Android: a slider moved twice quickly (I-134)
 

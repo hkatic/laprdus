@@ -11,12 +11,6 @@ Testers are named by role only.
 
 ## Open
 
-### I-132 SAPI5: text marked as Serbian with today's language ids stayed in the voice's language
-
-- **Where:** the SAPI5 driver
-- **Reported:** a tenth code review of `beta`, 2026-12-25
-- **Is:** `<lang xml:lang="sr-Latn-RS">` arrives as 0x241A, and the driver knows 0x081A alone (found by reading the code)
-
 ### I-133 The command-line program ended with a panic at an argument that is not UTF-8
 
 - **Where:** the CLI on Linux and macOS
@@ -30,6 +24,17 @@ Testers are named by role only.
 - **Is:** the value saved first comes back from the storage while the second is still being saved, and is shown; the next step starts from it (found by reading the code)
 
 ## Fixed, waiting for confirmation
+
+### I-132 SAPI5: text marked as Serbian with today's language ids stayed in the voice's language
+
+- **Where:** the SAPI5 driver
+- **Reported:** a tenth code review of `beta`, 2026-12-25
+- **Was:** `<lang xml:lang="sr-Latn-RS">` arrives as 0x241A, and the driver knew 0x081A alone (found by reading the code)
+- **Now:** every id Windows has for the four languages is known (`Language::from_lcid()`, which the Configurator uses too). Two ids of one language are no change of language
+- **Checked:** compiled for Windows on Linux; the driver has not run
+- **Tests:** `windows_language_identifiers` (`src/common/language.rs`), `only_a_change_of_language_is_one` (`src/platform/windows/sapi5/src/runs.rs`, runs on Windows alone)
+- **Fixed in:** the commit of this entry
+- **To confirm:** "Build and test" on GitHub, and a Croatian voice with `<lang xml:lang="sr-Latn-RS">` in SSML
 
 ### I-131 Slovenian: *ob 1* before a word in *č*, *š*, *ž* was the hour
 
