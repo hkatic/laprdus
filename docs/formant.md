@@ -2564,18 +2564,15 @@ The first of each pair is what the word is where nothing speaks for the second:
   vode*), before what is led (*vode ljubav, vode računa, vode psa*) and of roads
   (*Svi putovi vode u Rim*); *Daj mi vode, Bojim se vode, Kod nas vode nema* are
   water.
-- *voda, nogu, šuma*: the genitives plural *vódā, nógū, šȗmā* after a word in
-  *-ih*, a number or what governs them (*podzemnih voda, miris nogu*); *Slomio je
-  ruku i nogu* is one leg. *šȗma, šúmu, šȗmom* of a noise after *-og* and after
-  *u* or *s* with an adjective.
+- *voda, nogu*: the genitives plural *vódā, nógū* after a word in *-ih*, a number
+  or what governs them (*podzemnih voda, miris nogu*); *Slomio je ruku i nogu* is
+  one leg. *šuma*: see "luka, šuma and kod" below.
 - *živa*: alive, and *žȉva*, mercury, with a thermometer, beside another metal
   and in its own phrases (*milimetara žive, trovanje živom*).
 - *rasulo, rasula*: the noun *rasúlo*, and *rȁsulo* with its *se* (*Rasulo se
   lišće*; but *Dogodilo se rasulo*).
 - *odrasti*: *òdrasti*, and the command *odrásti* (*Daj odrasti već jednom*).
   *uštedi* is the command at the head of a sentence and in *Kupi i uštedi*.
-- *luka, luku, lukom*: the harbour *lúka* at the head of a clause, after what is
-  said of one and before its name, else the onion *lȕka* as before.
 - *samo po sebi, samo od sebe* have *sámo*; *Tim, Vlasi, Baku* inside a
   sentence are names; *koka-kola* and *fata morgana* keep the short vowel.
 
@@ -2587,14 +2584,52 @@ regressions were most of what the lists above exclude, and then on Tatoeba's
 Croatian, Serbian and Bosnian sentences (8,826 with one of the words), which no
 rule was written after: none that was right before is wrong now.
 
-Not told apart: *Bar kod proizvoda, Pošalji kod ponovno* (as the preposition),
-*Čuje se malo šuma* (as the forest), *Dvije vrste luka, morske i riječne* (as the
-onion), *Sve su te slike* and most of *noun te noun* (*autor i vlasnik te
-kuće*), which stay the conjunction.
+Not told apart: *Sve su te slike* and most of *noun te noun* (*autor i vlasnik
+te kuće*), which stay the conjunction.
 
 Tests: `the_accent_queue_of_2026_12_25` and
 `readings_by_context_of_the_accent_queue_of_2026_12_25`
 (`src/common/languages/tests.rs`).
+
+**luka, šuma and kod, 25 December 2026** (`ISSUES.md` I-172). The maintainer's
+rules after hearing the queue above; they turn the default of *luka* round.
+
+- **luka is long in every case**, the harbour and the name (*lúka, lȗku, lúkom,
+  Lúki*), and so are the bow and the arch *lȗk* (*luk i strijela, u širokom luku*).
+  Only the onion *lȕk* is short, so `onion()` in `clause.rs` looks for what shows
+  it: a masculine adjective, since the harbour is feminine (*crvenog luka, bijelom
+  luku, s bijelim lukom*), a preposition after which the harbour has another case
+  (*po luku*), a measure (*glavicu luka*), *bez, od, s*, and food in the clause. A
+  word of ships and travel speaks for the harbour (*otok s lukom*), but not where
+  the food stands right beside it (*U avionu su nam dali sendvič bez luka*).
+- **šuma is short** but for its genitive plural *šȗmā* (*lijepih šuma, zaštita
+  šuma*: the queue, HJP and Školski), which the maintainer confirmed. **The noise
+  *šȗm* is long in every case**, *šúmovi* included (HJP; Školski *šȕmovi*). After
+  a quantity or a noun that governs a genitive *šuma* can only be one of the two
+  long ones (*malo šuma, nema više šuma, poništavanjem šuma*). *o šumu* is the
+  noise, since the forest is *o šumi*; *jakim šumom* too, but not after a verb in
+  *-im* (*trčim šumom*).
+- **The verb *šúmiti* is long** (HJP, Školski; *zašúmjeti, šúmēćī*): *Voda šumi*.
+  *šumi* is the forest after a preposition, an adjective in *-oj*, *se* (*u
+  mračnoj mi se šumi*) and a verb of the dative, and in a list (*livadama, šumi*).
+  *šume* is the forests, and the verb beside what makes the sound (*valovi šume*).
+- **kod is long after *bar, QR, PIN, PUK, OTP*** (*bar kod proizvoda, PUK kod
+  kartice*) and where no preposition can stand (*Kod mi ne radi, Pošalji kod čim
+  stigneš, Taj kod više ne vrijedi*). *bar kod mene, bar kod roditelja, u bar kod
+  plaže* have the preposition. *bȁrkōd* in one word is in neither dictionary.
+- Beside them, after the dictionaries: *šȗman, šumárak, šȕmor, šumòriti šùmorī*.
+
+Half of the test's sentences were written before the rules. An independent
+review then wrote 643 more without seeing them: 94 % of its first 359 words were
+right, and its faults (*Luki* at the head of a sentence, *poništavanjem šuma,
+jakim šumom*) are mended. Of 131 sentences written against the mended rules 128
+were right. In hr500k, SETimes.SR and Tatoeba (89,643 sentences) twelve readings
+changed, all rightly; in 124,792 words only those of these families.
+
+Not told apart: *Luku dodajte žlicu šećera* (as the name), *planina, rijeka i
+šuma* as genitives, *Pošalji kod Ani*, and *Šumi, šumi* repeated.
+
+Test: `luka_suma_and_kod_are_told_apart` (`src/common/languages/tests.rs`).
 
 **The third accent queue, 23 December 2026.**
 
