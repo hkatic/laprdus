@@ -17,7 +17,7 @@ They do not run yet: steps on the maintainer's side are open, and they are not a
 ## The accent queue of 25 December (2026-12-25)
 
 - [x] The 162 lines of the Croatian queue, in Serbian and Bosnian too, and the spellings of two words told apart by the sentence (I-171; 7f22fe3a)
-- [x] *luka* long but for the onion, *šuma* short but for the noise and the verb, *kod* long after *bar, QR, PIN, PUK* (I-172; the commit of this entry)
+- [x] *luka* long but for the onion, *šuma* short but for the noise and the verb, *kod* long after *bar, QR, PIN, PUK* (I-172; 79cc3b91, and *kod* at the end of a sentence in the commit after it)
 
 ## A thirteenth code review of `beta` (2026-12-25)
 
