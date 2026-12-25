@@ -143,6 +143,8 @@ impl Language {
             0x0809 | 0x1809 | 0x1C09 | 0x2009 | 0x2409 | 0x2809 | 0x2C09 | 0x3009 | 0x3C09 | 0x4009 | 0x4409
             | 0x4809 => Some(Self::EnglishGb),
             _ if lcid & 0x3FF == 0x09 => Some(Self::EnglishUs), // en, en-US, en-CA, en-PH
+            // Every region is one profile, as in parse(): es, es-ES, es-MX, es-419 ...
+            _ if lcid & 0x3FF == 0x0A => Some(Self::Spanish),
             _ => None,
         }
     }
@@ -360,6 +362,9 @@ mod tests {
         assert_eq!(Language::from_lcid(0x0015), Some(Polish));
         for (lcid, accent) in [(0x0009, EnglishUs), (0x1009, EnglishUs), (0x1809, EnglishGb), (0x1409, EnglishAu)] {
             assert_eq!(Language::from_lcid(lcid), Some(accent), "{lcid:#06X}");
+        }
+        for lcid in [0x000A, 0x040A, 0x0C0A, 0x080A, 0x2C0A] {
+            assert_eq!(Language::from_lcid(lcid), Some(Spanish), "{lcid:#06X}");
         }
         for lcid in [0, 0x0407, 0x0807, 0x1000, 0x042F] {
             assert_eq!(Language::from_lcid(lcid), None, "{lcid:#06X}");
