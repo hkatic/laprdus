@@ -546,7 +546,7 @@ impl Reader<'_> {
                 return Number { whole: join(&groups[..last]), decimal: Some((sign, groups[last].1.clone())), end };
             }
             // The same sign again and again: thousands (1.000.000).
-            if others_same(1, last + 1, sign) && threes(1, last + 1) {
+            if others_same(1, last + 1, sign) && threes(1, last + 1) && !self.in_ip_address(i) {
                 return Number { whole: join(&groups), decimal: None, end };
             }
         }
@@ -558,6 +558,41 @@ impl Reader<'_> {
         }
         // An address or a version, 192.168.1.1: group by group.
         Number { whole: groups[0].1.clone(), decimal: None, end: first }
+    }
+
+    /// Whether the number at `i` belongs to an IP address, 192.168.100.200:
+    /// four groups up to 255 with a point between them, none beginning with a
+    /// zero (`Text::is_ip_address()` of the shared reader; ISSUES.md I-150).
+    /// An amount of money, $1.200.100.200, is none.
+    fn in_ip_address(&self, i: usize) -> bool {
+        let mut begin = i;
+        while begin > 0 && matches!(self.t[begin - 1], '0'..='9' | '.') {
+            begin -= 1;
+        }
+        let mut end = begin;
+        while matches!(self.at(end), Some('0'..='9' | '.')) {
+            end += 1;
+        }
+        // The period of the sentence
+        if end > begin && self.t[end - 1] == '.' {
+            end -= 1;
+        }
+        let address = self.slice(begin, end);
+        let groups: Vec<&str> = address.split('.').collect();
+        let blank = begin.checked_sub(1).filter(|&k| matches!(self.t[k], ' ' | '\u{A0}')).unwrap_or(begin);
+        let after = self.skip_space(end);
+        let money = |(sign, ..): &(&str, &str, &str, &str)| {
+            let length = sign.chars().count();
+            self.has(after, sign) || blank >= length && self.has(blank - length, sign)
+        };
+        groups.len() == 4
+            && groups.iter().all(|group| {
+                !group.is_empty()
+                    && (group.len() == 1 || !group.starts_with('0'))
+                    && group.parse::<u32>().is_ok_and(|value| value <= 255)
+            })
+            && !CURRENCIES.iter().any(money)
+            && !is_currency(&self.word(after))
     }
 
     /// The words of a number with its decimals.
