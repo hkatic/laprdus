@@ -2636,7 +2636,7 @@ fn an_ordinal_behind_the_part_of_a_law_agrees_with_it() {
         ("U stavovima 1, 2. i 3. ovog člana", "U stavovima prvom, drugom i trećem ovog člana"),
         ("stavovi 3, 4. i 5. postaju", "stavovi treći, četvrti i peti postaju"),
         // The end of a sentence
-        ("Vidi članak 5. Danas je sunčano", "Vidi članak pet. Danas je sunčano"),
+        ("Vidi članak 5. Danas je sunčano", "Vidi članak peti. Danas je sunčano"),
         // The number counts what stands behind it
         ("2. stavak 5. simfonije", "drugi stavak pete simfonije"),
         ("iz prvog stavka 5. simfonije", "iz prvog stavka pete simfonije"),
@@ -3168,7 +3168,7 @@ fn serbian_and_bosnian_days_before_a_verb() {
         (Serbian, "По члану 5. ЗОО-а купац има право на раскид.", "По члану petom ЗОО-а купац има право на раскид."),
         (Serbian, "Odredbe čl. 5–7. Zakona o radu.", "Odredbe čl. petog do sedmog Zakona o radu."),
         (Serbian, "На пример 1 јабука и 2 крушке.", "На пример jedna јабука и dve крушке."),
-        (Serbian, "Чл. 5. ст. 2. т. 3. Закона о раду", "Чл. petog ст. drugog т. treće Закона о раду"),
+        (Serbian, "Чл. 5. ст. 2. т. 3. Закона о раду", "Чл. peti ст. drugi т. treća Закона о раду"),
         (Serbian, "Elizabeta 2. preminula je u Balmoralu.", "Elizabeta druga preminula je u Balmoralu."),
         (Serbian, "Od 1. do 15. menja se raspored.", "Od prvog do petnaestog menja se raspored."),
         (Serbian, "Između 5. i 12. održava se sajam.", "Između petog i dvanaestog održava se sajam."),
@@ -3222,10 +3222,10 @@ fn serbian_and_bosnian_days_before_a_verb() {
         (Serbian, "Radno vreme šaltera: 7.30-19.30", "Radno vreme šaltera: sedam ¦ trideset do devetnaest ¦ trideset"),
         (Serbian, "Svakog dana 9.00-17.00", "Svakog dana devet ¦ nula nula do sedamnaest ¦ nula nula"),
         (Serbian, "Члана 246. КЗ-а Србије", "Члана dvesta četrdeset šestog КЗ-а Србије"),
-        (Serbian, "čl. 5. do 7. Zakona", "čl. petog do sedmog Zakona"),
+        (Serbian, "čl. 5. do 7. Zakona", "čl. peti do sedmi Zakona"),
         (Serbian, "U članovima 5-7. Zakona o radu.", "U članovima petom do sedmom Zakona o radu."),
         (Serbian, "На пример 2 крушке", "На пример dve крушке"),
-        (Serbian, "Чл. 5. ст. 2. тач. 3. Закона о раду", "Чл. petog ст. drugog тач. treće Закона о раду"),
+        (Serbian, "Чл. 5. ст. 2. тач. 3. Закона о раду", "Чл. peti ст. drugi тач. treća Закона о раду"),
         (Serbian, "Elizabeta 2. posetila je Beograd.", "Elizabeta druga posetila je Beograd."),
         (
             Serbian,
@@ -3358,4 +3358,248 @@ fn slovenian_ranges_of_dates_hours_and_shares() {
         (Slovenian, "1.7.-31.8.", "prvega ¦ sedmega do enaintridesetega ¦ osmega."),
         (Slovenian, "od 08.00-16.00", "od osmih do šestnajstih"),
     ]);
+}
+
+/// The maintainer's answer of 2026-12-25 to the question of ISSUES.md I-157: *Članak 5.*
+/// is *peti* at the end of a sentence too, where it had been *pet*. The period stays,
+/// unless what follows shows that it is the ordinal's alone.
+#[test]
+fn the_number_of_an_article_that_ends_a_sentence_is_an_ordinal() {
+    assert_southern(&[
+        ("Članak 5.", "Članak peti."),
+        ("Članak 5.\nDefinicije", "Članak peti.\nDefinicije"),
+        ("To je propisano u članku 5.", "To je propisano u članku petom."),
+        ("Prema članku 12. Odluke se donose većinom.", "Prema članku dvanaestom. Odluke se donose većinom."),
+        ("Nadležan je odbor iz članka 5. Ostale odluke", "Nadležan je odbor iz članka petog. Ostale odluke"),
+        ("u skladu s člankom 5. stavkom 2.", "u skladu s člankom petim stavkom drugim."),
+        ("Prelazimo na točku 4. Riječ ima", "Prelazimo na točku četvrtu. Riječ ima"),
+        ("Točka 3. Prijedlog odluke", "Točka treća. Prijedlog odluke"),
+        ("Vidi poglavlje 5.", "Vidi poglavlje peto."),
+        ("Glava 3.", "Glava treća."),
+        ("Vidi članke 5-7.", "Vidi članke peti do sedmi."),
+        ("Vidi članke 8., 9. i 10.", "Vidi članke osmi, deveti i deseti."),
+        ("Članak 5. 1. Poslodavac je dužan", "Članak peti. jedan. Poslodavac je dužan"),
+        ("Članak 5. (1) Ovaj Zakon", "Članak peti. (jedan) Ovaj Zakon"),
+        // The period is the ordinal's alone
+        ("Radnik (članak 5.) ima pravo", "Radnik (članak peti) ima pravo"),
+        ("Radnik ima pravo (članak 5.).", "Radnik ima pravo (članak peti)."),
+        ("u članku 5.; ako nije", "u članku petom; ako nije"),
+        ("(članci 5. i 6.) ne vrijede", "(članci peti i šesti) ne vrijede"),
+        // Abbreviated
+        ("Vidi čl. 5.", "Vidi čl. peti."),
+        ("Prema čl. 5. st. 2.", "Prema čl. petom st. drugom."),
+        ("Kazna je propisana (čl. 5.)", "Kazna je propisana (čl. peti.)"),
+        ("na osnovu čl. 5. st. 2.", "na osnovu čl. petog st. drugog."),
+        // A small letter behind a dash or a bracket: the sentence goes on
+        ("Članak 10. – stavak 2. – točka a", "Članak deseti – stavak drugi – točka a"),
+        ("iz članka 5. (u daljnjem tekstu: radnik) ima", "iz članka petog (u daljnjem tekstu: radnik) ima"),
+        ("kršenje članka 6. (pravo na suđenje).", "kršenje članka šestog (pravo na suđenje)."),
+        ("Prema članku 5.Zakona o radu", "Prema članku petom Zakona o radu"),
+        ("iz članaka 5., 6. a i 7. ovog zakona", "iz članaka petog, šestog a i sedmog ovog zakona"),
+        ("Prema stavku drugom članka 45.", "Prema stavku drugom članka četrdeset petog."),
+        ("Vidi članke 5-7. i 9.", "Vidi članke peti do sedmi i deveti."),
+        // How many there are, a year, a date, numbers without periods of their own
+        ("Broj članova 5.", "Broj članova pet."),
+        ("Ukupno točaka 12.", "Ukupno točaka dvanaest."),
+        ("Broj poglavlja 5.", "Broj poglavlja pet."),
+        ("Broj usvojenih amandmana 12.", "Broj usvojenih amandmana dvanaest."),
+        ("Usvojeno amandmana 7.", "Usvojeno amandmana sedam."),
+        ("Broj članova 5-7.", "Broj članova pet do sedam."),
+        ("Prilozi 3.", "Prilozi tri."),
+        ("Vidi članke 3, 5-7.", "Vidi članke tri, pet do sedam."),
+        ("dati status člana20.", "dati status člana dvadeset."),
+        ("Ulica kralja Petra br. 5, st. 3.", "Ulica kralja Petra br. pet, st. tri."),
+        ("Vidi članke 5 i 6.", "Vidi članke pet i šest."),
+        ("članak 5 stavak 2.", "članak pet stavak dva."),
+        ("Vidi članak 5", "Vidi članak pet"),
+        ("Vidi članak 5...", "Vidi članak pet..."),
+        ("Vidi stranicu 5.", "Vidi stranicu pet."),
+        ("Crtež SK.19-ST.35.", "Crtež SK.devetnaest-ST.trideset pet."),
+    ]);
+    assert_eq!(
+        numbers(Croatian, "Objavio je članak 2019., a knjigu 2020."),
+        "Objavio je članak dvije tisuće devetnaeste, a knjigu dvije tisuće dvadeset."
+    );
+    assert_eq!(numbers(Serbian, "Члан 5."), "Члан peti.");
+    assert_eq!(numbers(Serbian, "Види тачку 3. Даље"), "Види тачку treću. Даље");
+    assert_eq!(numbers(Serbian, "u stavu 2."), "u stavu drugom.");
+}
+
+/// The abbreviated label has the case that the word written out would have: the one of
+/// the label before it, else what the word before them asks for (I-170).
+#[test]
+fn an_abbreviated_label_has_the_case_of_the_word_written_out() {
+    assert_southern(&[
+        ("Povreda iz članka 5. st. 2.", "Povreda iz članka petog st. drugog."),
+        ("S člankom 6., st. 1.", "S člankom šestim, st. prvim."),
+        ("Prema čl. 5., st. 2., toč. 3.", "Prema čl. petom, st. drugom, toč. trećoj."),
+        ("Prema st. 2. čl. 5.", "Prema st. drugom čl. petog."),
+        ("Kršenje čl. 5. i čl. 6.", "Kršenje čl. petog i čl. šestog."),
+        ("U čl. 5. st. 2. i čl. 6. st. 1.", "U čl. petom st. drugom i čl. šestom st. prvom."),
+        ("Vidi čl. 5. st. 2. toč. 3.", "Vidi čl. peti st. drugi toč. treću."),
+        ("Vidjeti toč. 3.", "Vidjeti toč. treću."),
+        ("Briše se toč. 2.", "Briše se toč. druga."),
+        ("Prekršio je toč. 2.", "Prekršio je toč. drugu."),
+        ("Tako glasi toč. 5.", "Tako glasi toč. peta."),
+        ("(posebno čl. 34.)", "(posebno čl. trideset četvrti.)"),
+        // Measured on the words written out
+        ("Poziva se na čl. 6.", "Poziva se na čl. šesti."),
+        ("S obzirom na toč. 5.", "S obzirom na toč. petu."),
+        ("Presuda se temelji na čl. 5.", "Presuda se temelji na čl. petom."),
+        ("Kazna je propisana čl. 18. Zakona o radu", "Kazna je propisana čl. osamnaestim Zakona o radu"),
+        ("Upisano pod toč. 1.", "Upisano pod toč. prvom."),
+        ("Glasujemo za toč. 5.", "Glasujemo za toč. petu."),
+        ("Predmet je vezan uz čl. 6.", "Predmet je vezan uz čl. šesti."),
+        // In the middle of a sentence too, where the word behind had given the ending
+        ("Prema čl. 5. radnik ima pravo", "Prema čl. petom radnik ima pravo"),
+        ("u st. 3. riječi se zamjenjuju", "u st. trećem riječi se zamjenjuju"),
+        ("Dosadašnji čl. 5. postaje čl. 6.", "Dosadašnji čl. peti postaje čl. šesti."),
+    ]);
+    assert_eq!(numbers(Serbian, "На основу члана 6. ст. 1."), "На основу члана šestog ст. prvog.");
+    assert_eq!(numbers(Serbian, "Члан 5. 1. Послодавац је дужан"), "Члан peti. jedan. Послодавац је дужан");
+}
+
+/// The same in a list of citations with the names of laws between them, and behind the
+/// kinds of words a law or a judgment has there (I-170).
+#[test]
+fn an_abbreviated_label_in_a_list_and_behind_every_kind_of_word() {
+    assert_southern(&[
+        // Each article has the case of the list
+        (
+            "Na temelju čl. 35. Zakona o upravi (NN 33/01, 60/01) i čl. 20. Statuta",
+            "Na temelju čl. trideset petog Zakona o upravi (NN trideset tri/nula jedan, šezdeset/nula jedan) i čl. \
+             dvadesetog Statuta",
+        ),
+        (
+            "Primjenom čl. 4. Zakona, čl. 9. Statuta i čl. 7. Pravilnika",
+            "Primjenom čl. četvrtog Zakona, čl. devetog Statuta i čl. sedmog Pravilnika",
+        ),
+        ("Prema čl. 5. ZOR-a i čl. 6. Pravilnika", "Prema čl. petom ZOR-a i čl. šestom Pravilnika"),
+        (
+            "Prema čl. 15. st. 1., čl. 16. i čl. 17. Zakona",
+            "Prema čl. petnaestom st. prvom, čl. šesnaestom i čl. sedamnaestom Zakona",
+        ),
+        ("Vidi čl. 5. st. 1., čl. 6. i čl. 7.", "Vidi čl. peti st. prvi, čl. šesti i čl. sedmi."),
+        ("Obveza iz čl. 5., kao i čl. 7. Zakona", "Obveza iz čl. petog, kao i čl. sedmog Zakona"),
+        ("na osnovu čl. 5, 6. i 7. Zakona", "na osnovu čl. petog, šestog i sedmog Zakona"),
+        (
+            "primjena članaka od 9. do 12. i čl. 15. Zakona",
+            "primjena članaka od devetog do dvanaestog i čl. petnaestog Zakona",
+        ),
+        ("Iz toč. a) st. 2. ovog članka", "Iz toč. a) st. drugog ovog članka"),
+        ("Iz toč. II. st. 3. ove presude", "Iz toč. II. st. trećeg ove presude"),
+        // The paragraph that is amended is the subject
+        ("U čl. 5. st. 2. mijenja se i glasi:", "U čl. petom st. drugi mijenja se i glasi:"),
+        ("U čl. 12. st. 3. postaje st. 4.", "U čl. dvanaestom st. treći postaje st. četvrti."),
+        ("U čl. 5. st. 2. riječi se brišu.", "U čl. petom st. drugom riječi se brišu."),
+        // Nouns that look like an adjective, a verb or a command
+        ("U skladu s odredbom čl. 8. Zakona", "U skladu s odredbom čl. osmog Zakona"),
+        ("Odluka o izmjeni i dopuni čl. 8. Statuta", "Odluka o izmjeni i dopuni čl. osmog Statuta"),
+        ("Povreda načela čl. 6. Konvencije", "Povreda načela čl. šestog Konvencije"),
+        ("Definiranje čl. 5. Zakona", "Definiranje čl. petog Zakona"),
+        ("IZJAVA IZ ČL. 18. ZAKONA", "IZJAVA IZ ČL. osamnaestog ZAKONA"),
+        // Verbs, participles and adjectives before the label
+        ("Sud je utvrdio da nije povrijeđen čl. 6.", "Sud je utvrdio da nije povrijeđen čl. šesti."),
+        ("Usvojena je toč. 3.", "Usvojena je toč. treća."),
+        ("Osporeni čl. 8. primjenjuje se", "Osporeni čl. osmi primjenjuje se"),
+        ("Tužitelj osporava čl. 8.", "Tužitelj osporava čl. osmi."),
+        ("Primjenjujući čl. 8., sud je odbio zahtjev", "Primjenjujući čl. osmi, sud je odbio zahtjev"),
+        ("Ne dovodeći u pitanje čl. 5., radnik", "Ne dovodeći u pitanje čl. peti, radnik"),
+        ("Tužitelj temelji svoj zahtjev na čl. 15. Zakona", "Tužitelj temelji svoj zahtjev na čl. petnaestom Zakona"),
+        ("dužan je pridržavati se čl. 5. Zakona", "dužan je pridržavati se čl. petog Zakona"),
+        ("Primjenjuje se čl. 14., a ne čl. 20.", "Primjenjuje se čl. četrnaesti, a ne čl. dvadeseti."),
+        // A flat
+        ("Ulica 5, III. kat, st. 12.", "Ulica pet, III. kat, st. dvanaest."),
+        ("sprat II, st. 12.", "sprat II, st. dvanaest."),
+    ]);
+    assert_eq!(numbers(Serbian, "ИЗЈАВА ИЗ ЧЛ. 75. ЗАКОНА"), "ИЗЈАВА ИЗ ЧЛ. sedamdeset petog ЗАКОНА");
+    assert_eq!(
+        numbers(Croatian, "Na temelju članka 5. Zakona o radu, stavka 2."),
+        "Na temelju članka petog Zakona o radu, stavka drugog."
+    );
+}
+
+/// The laws, the clauses and the nouns that had misled the rule: a list whose first law
+/// has no article, a verb far from its "na", a flat, the paragraph's article, a law by its
+/// initials (I-170).
+#[test]
+fn an_abbreviated_label_among_laws_clauses_and_addresses() {
+    assert_southern(&[
+        (
+            "Na temelju Zakona o proračunu (NN 144/21) i čl. 32. Statuta",
+            "Na temelju Zakona o proračunu (NN sto četrdeset četiri/dvadeset jedan) i čl. trideset drugog Statuta",
+        ),
+        (
+            "Prema Zakonu o radu (NN 93/14) i čl. 5. Pravilnika",
+            "Prema Zakonu o radu (NN devedeset tri/četrnaest) i čl. petom Pravilnika",
+        ),
+        (
+            "Na temelju čl. 54. Zakona (NN 76/93; 29/97) i čl. 58. Statuta",
+            "Na temelju čl. pedeset četvrtog Zakona (NN sedamdeset šest/devedeset tri; dvadeset devet/devedeset sedam) i čl. pedeset osmog Statuta",
+        ),
+        (
+            "Odluka o kamatama temelji se na čl. 29. Zakona, a odluka o trošku na čl. 15. Zakona",
+            "Odluka o kamatama temelji se na čl. dvadeset devetom Zakona, a odluka o trošku na čl. petnaestom Zakona",
+        ),
+        ("Na čl. 5. Zakona temelji se zahtjev", "Na čl. petom Zakona temelji se zahtjev"),
+        ("Tužitelj se osnovano poziva na čl. 15. Zakona", "Tužitelj se osnovano poziva na čl. petnaesti Zakona"),
+        ("Do stupanja na snagu čl. 5. ovoga Zakona", "Do stupanja na snagu čl. petog ovoga Zakona"),
+        ("Stupa na snagu čl. 5.", "Stupa na snagu čl. peti."),
+        ("Nisu ispunjeni uvjeti čl. 8. st. 2. Konvencije", "Nisu ispunjeni uvjeti čl. osmog st. drugog Konvencije"),
+        ("Predmet čl. 8. Ugovora", "Predmet čl. osmog Ugovora"),
+        (
+            "Radi se o bitnoj povredi čl. 37. st. 1. Zakona",
+            "Radi se o bitnoj povredi čl. trideset sedmog st. prvog Zakona",
+        ),
+        ("Povreda čl. VI st. 3. tač. b) Ustava", "Povreda čl. VI st. trećeg tač. b) Ustava"),
+        ("Iz članka 5.a st. 2. Zakona", "Iz članka petog a st. drugog Zakona"),
+        (
+            "Predmet iz čl. 1. je stan, Ulica 4, sprat 3, st. 5.",
+            "Predmet iz čl. prvog je stan, Ulica četiri, sprat tri, st. pet.",
+        ),
+        ("U Pravilniku o radu čl. 5. mijenja se i glasi:", "U Pravilniku o radu čl. peti mijenja se i glasi:"),
+        ("Stav 2. čl. 5. briše se.", "Stav drugi čl. petog briše se."),
+        ("Povrijeđen je i čl. 13.", "Povrijeđen je i čl. trinaesti."),
+        (
+            "Tako je propisano u čl. 5. Međutim, čl. 6. to mijenja",
+            "Tako je propisano u čl. petom. Međutim, čl. šesti to mijenja",
+        ),
+        ("Rok iz čl. 5. je kratak, a čl. 6. to mijenja", "Rok iz čl. petog je kratak, a čl. šesti to mijenja"),
+        ("Jednoglasno se usvaja toč. 3.", "Jednoglasno se usvaja toč. treća."),
+        ("Stavljam na glasanje toč. 3.", "Stavljam na glasanje toč. treću."),
+        ("Čl. 8. Zakona propisano je da", "Čl. osmim Zakona propisano je da"),
+        ("Povreda Čl. 5. ovog Ugovora", "Povreda Čl. petog ovog Ugovora"),
+        ("Prema toč. 4.3. ovog Ugovora", "Prema toč. četiri\u{2024}tri ovog Ugovora"),
+        ("Iz čl. 28. st. 1. KZ/11 na štetu", "Iz čl. dvadeset osmog st. prvog KZ/jedanaest na štetu"),
+        ("Na osnovu čl. 39. ZPP odlučio je", "Na osnovu čl. trideset devetog ZPP odlučio je"),
+        ("Prema čl. 5. ZOR propisuje", "Prema čl. petom. ZOR propisuje"),
+        ("Prema Tbr. 7. toč. 1. Tarife", "Prema Tbr. sedmom toč. prvoj Tarife"),
+        (
+            "Na temelju članka 35. Zakona, članka 12. Odluke o redu",
+            "Na temelju članka trideset petog Zakona, članka dvanaestog Odluke o redu",
+        ),
+        ("NA TEMELJU ČL. 5. I 6. ZAKONA", "NA TEMELJU ČL. petog I šestog ZAKONA"),
+    ]);
+}
+
+/// Stavka is an item in Croatian too, where its genitive and dative are also those of
+/// stavak, a paragraph (I-170).
+#[test]
+fn the_number_of_an_item_that_ends_a_sentence() {
+    assert_southern(&[
+        ("Račun, stavka 5.", "Račun, stavka peta."),
+        ("Briše se stavka 5.", "Briše se stavka peta."),
+        ("Vidi stavku 3.", "Vidi stavku treću."),
+        ("Osporavam stavku 3.", "Osporavam stavku treću."),
+        ("iz članka 20., stavka 1.", "iz članka dvadesetog, stavka prvog."),
+        ("iz članka 5. stavka 2.", "iz članka petog stavka drugog."),
+        ("u članku 5. stavku 2.", "u članku petom stavku drugom."),
+    ]);
+    assert_eq!(
+        numbers(Croatian, "Preraspodjela za proračunsku stavku 1004."),
+        "Preraspodjela za proračunsku stavku tisuću četvrtu."
+    );
+    assert_eq!(numbers(Croatian, "iz točke (b) stavka 1."), "iz točke (b) stavka prvog.");
+    assert_eq!(numbers(Croatian, "u točki (b) stavku 1."), "u točki (b) stavku prvom.");
+    assert_eq!(numbers(Croatian, "sukladno stavku 1."), "sukladno stavku prvom.");
 }

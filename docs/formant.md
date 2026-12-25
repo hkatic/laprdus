@@ -8392,8 +8392,49 @@ The lists of verbs and nouns are from hrLex 1.3 and srLex 1.3 by frequency. Old
 engine against new on 994,495 sentences with a number (the corpora named
 above): 3,998 Croatian, 618 Serbian, 163 Bosnian and 106 Slovenian
 sentences moved. Every kind of change was read, and three rounds of reviewers tried
-to break the rules with sentences of their own. Not covered: *Članak 5.* at the end
-of a sentence, which stays *članak pet*.
+to break the rules with sentences of their own.
+
+**The number of an article at the end of a sentence (2026-12-25, I-170).** By the
+maintainer's decision the number behind a label is the ordinal there too: *Vidi
+članak 5.* članak peti, *Prema članku 12. Odluke se donose* dvanaestom. The period is
+then the ordinal's and the sentence's at once, so it stays in the text and ends the
+clause. It is the ordinal's alone, and is dropped, before a comma, a semicolon or a
+colon, in a bracket that a small letter or another mark follows, and where a small
+letter follows a dash, a bracket or a quotation mark: *Radnik (članak 5.) ima, članka
+5. (u daljnjem tekstu), Članak 10. – stavak 2.* That holds for years and lists too
+(*(2012. i 2013.) na području*). The cardinal stays where there is no period (*članak
+5*, *članci 5 i 6.*), where the number says how many there are (*Broj članova 5.*), for
+a year (*Objavio je članak 2019.*) and in a section (*točka 3.1.*).
+
+An abbreviation (*čl., st., toč., tač., t.*) does not show its case, so it takes the
+case of the label before it (*iz članka 5. st. 2.* drugog; the genitive where that is
+the smaller part, *st. 2. čl. 5.*), else what the words before it ask for. Those were
+measured on the words written out, which do show it (*članak, članka, članku,
+člankom* and *član, stav, stavak* before a number in the corpora named above): *na*
+governs the accusative 36 times (*poziva se na, s obzirom na, u odnosu na, amandman
+na*) and the locative 10 times, all but a few of them behind *temeljiti* and
+*zasnivati*; behind *predviđeno, propisano, utvrđeno, određeno, definirano,
+obuhvaćeno* stands the instrumental, behind *se, je, da, posebno, njegov* the
+nominative, behind a noun the genitive. In the middle of a sentence the abbreviation
+had taken its ending from the word behind the number (*Prema čl. 5. radnik* peti).
+In a list of citations each article has the case of the list, past the names of laws
+and their brackets (*Na temelju čl. 35. Zakona o upravi (NN 33/01) i čl. 20. Statuta*
+dvadesetog). In an amending act the last label is the subject (*U čl. 5. st. 2.
+mijenja se i glasi* drugi).
+
+The corpora have next to no abbreviated labels, so the rules were checked on the
+labels written out in them: each was abbreviated, and its number compared with the
+engine's reading of the whole word. In sentences that had not been used while the
+rules were written, 6,538 of 6,847 numbers read the same, before the change 1,206
+(5,343 better, 11 worse). What is left is mostly an abbreviation whose case nothing
+near it shows, and verbs and adjectives missing from the lists.
+
+*Stavka* is an item in Croatian too, and its nominative and accusative are spelled
+like the genitive and dative of *stavak*. It is the paragraph behind another label or
+a preposition of that case (*iz članka 5. stavka 2.*, *točki (b) stavku 1.*), the item
+behind a comma, an adjective or a verb (*Račun, stavka 5.*, *Osporavam stavku 3.*).
+
+On the 994,495 sentences with a number 3,429 moved, none of them Slovenian.
 
 **Currency amounts (2026-11-09).** The shared number normalizer now recognizes
 monetary structure before the phone/identifier and grammatical fallback rules.
