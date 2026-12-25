@@ -11,12 +11,6 @@ Testers are named by role only.
 
 ## Open
 
-### I-133 The command-line program ended with a panic at an argument that is not UTF-8
-
-- **Where:** the CLI on Linux and macOS
-- **Reported:** a tenth code review of `beta`, 2026-12-25
-- **Is:** `laprdus -i $'pri\xe8a.txt'` ends with exit code 101
-
 ### I-134 Android: a slider moved twice quickly could jump back
 
 - **Where:** the settings screen of the Android app
@@ -24,6 +18,16 @@ Testers are named by role only.
 - **Is:** the value saved first comes back from the storage while the second is still being saved, and is shown; the next step starts from it (found by reading the code)
 
 ## Fixed, waiting for confirmation
+
+### I-133 The command-line program ended with a panic at an argument that is not UTF-8
+
+- **Where:** the CLI on Linux and macOS
+- **Reported:** a tenth code review of `beta`, 2026-12-25
+- **Was:** `laprdus -i $'pri\xe8a.txt'` ended with exit code 101
+- **Now:** the name of a file is taken as it is; in the text, what is not UTF-8 is a character that cannot be read
+- **Tests:** `cli_takes_arguments_that_are_not_utf8` (`src/platform/cli/tests/cli.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** nothing by ear: the test runs the program itself
 
 ### I-132 SAPI5: text marked as Serbian with today's language ids stayed in the voice's language
 
