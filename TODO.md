@@ -39,6 +39,14 @@ Left for later:
 - [ ] A range of prices with a scale behind it: *$5–10 milijuna* (I-153)
 - [ ] A program's version whose name is not in the list, at the end of a sentence (I-142)
 
+Polish, found in the merge of 2026-12-25 and not done: versions, file names and IP addresses came with the shared code (I-142, I-143, I-150), the rest is grammar of the language's own (`languages/pl/numerals.rs`) and needs Polish sources first.
+
+- [ ] Ranges: *0,5-1 ml* is *zero przecinek pięć-jeden ml*, *5–10 €* *pięć – dziesięć euro*, *€5–10* *pięć euro – dziesięć* (I-145, I-153)
+- [ ] The number of a step: *1. otwórz aplikację* is *pierwszy otwórz* (I-146)
+- [ ] Ordinals with commas and slashes: *1., 2. i 3. klasa* is *jeden., drugi i trzecia klasa*, *2023./2024.* (I-147, I-148)
+- [ ] *Pod koniec 19. i na początku 20. wieku* is *dziewiętnasty i na początku dwudziestego wieku* (I-151)
+- [ ] *Uczniowie 3. b klasy* is *trzeci b klasy* (I-152)
+
 ## An eleventh code review of `beta` (2026-12-25)
 
 Seven findings, I-135 to I-141, each confirmed on the old engine before anything was changed. I-136 was confirmed by reading the code.
