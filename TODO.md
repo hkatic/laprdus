@@ -36,9 +36,7 @@ In order:
 14. [x] `cargo xtask install` with `CARGO_BUILD_TARGET` (I-168; the commit of this entry)
 15. [x] *1. problem*, *1. tim*, found on the way (I-169; the commit of this entry)
 
-A question for the maintainer:
-
-- [ ] *Članak 5.* at the end of a sentence is *članak pet*, as before, and *članak peti* everywhere else. Should it be *članak peti* there too? The period is then the ordinal's and the sentence's at once.
+16. [x] *Članak 5.* at the end of a sentence is *članak peti* too, the maintainer's answer to the question of this round (I-170; the commit of this entry)
 
 Left for later, read as before this round:
 
