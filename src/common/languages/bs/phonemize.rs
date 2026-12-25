@@ -87,12 +87,15 @@ fn is_jat_before_v(w: &[char], i: usize) -> bool {
 
 /// The loans whose "ije" is two syllables before another consonant than those
 /// of the rules in `is_ije_diphthong()`: di-je-ce-za, pi-je-tet, Vi-jet-nam,
-/// va-ri-je-tet, au-di-jen-ci-ja, ka-ri-jes.
+/// va-ri-je-tet, au-di-jen-ci-ja, ka-ri-jes, and every word formed from dijeta
+/// (di-je-ta-lan, di-je-te-ti-čar; ISSUES.md I-141): of dijete, the child, only
+/// that form itself has the ije.
 #[rustfmt::skip]
-const LOANS_WITH_IJE: [&str; 30] = [
-    "dijecez", "dijego", "pijedestal", "marijehamn", "bijekcij", "mijelin", "mijelit", "mijelij", "pijelit",
-    "principijel", "arijel", "torijel", "pijemont", "rekvijem", "tantijem", "bijenal", "trijenal", "ijencij", "sapijens", "ficijens",
-    "karijes", "fijest", "sijest", "vijetnam", "varijet", "pijetet", "servijet", "marijet", "tonijet", "fonijet",
+const LOANS_WITH_IJE: [&str; 40] = [
+    "dijecez", "dijego", "dijet", "dijelektr", "pijedestal", "marijehamn", "bijekcij", "mijelin", "mijelit", "mijelij", "mijelo",
+    "pijelit", "principijel", "arijel", "torijel", "pijemont", "rekvijem", "tantijem", "empijem", "bakterijemij", "bijenal", "trijenal",
+    "ijencij", "alijenac", "higijen", "sapijens", "ficijens", "karijes", "facijes", "fijest", "sijest", "radijest", "multijezič",
+    "vijetnam", "varijet", "pijetet", "servijet", "marijet", "tonijet", "fonijet",
 ];
 
 /// "ije" as the long reflex of jat is one syllable, [i̯eː] (lijep, mlijeko,
@@ -141,7 +144,7 @@ fn is_ije_diphthong(w: &[char], i: usize) -> bool {
     {
         return false;
     }
-    if starts_with(w, "higijen") || starts_with(w, "hijen") {
+    if starts_with(w, "hijen") {
         return false;
     }
     // The Hebrew names in -el (Dà-ni-jel, Gà-bri-jel), not jat
@@ -154,30 +157,15 @@ fn is_ije_diphthong(w: &[char], i: usize) -> bool {
     if starts_with(w, "nijed") {
         return false;
     }
-    // Passive -bi-jen belongs to biti 'hit', not to the long reflex of
-    // jat: obìjen/ubìjen and their inflections have separate i and e.
-    // Restrict this to verbal prefixes; bijel/bijedan retain their jat.
-    if w[i - 1] == 'b' && after == 'n' {
-        let prefix = &w[..i - 1];
-        let prefix = if starts_with(prefix, "ne") { &prefix[2..] } else { prefix };
-        if is_one_of(prefix, &["", "o", "u", "do", "iz", "na", "od", "po", "pre", "pri", "pro", "raz", "s", "za"]) {
-            return false;
-        }
-    }
-    // So do those of piti (popìjen, ìspijen): no jat goes on with -pijen
-    if w[i - 1] == 'p' && after == 'n' {
+    // The passive participles of biti 'hit' and piti (obìjen, ubìjen, sùzbijen,
+    // popìjen, ìspijen) have separate i and e: no jat goes on with -bijen or
+    // -pijen, and bijel and bijedan keep theirs.
+    if matches!(w[i - 1], 'b' | 'p') && after == 'n' {
         return false;
     }
     // The passive participles of viti with a prefix (razvìjen, sàvijen,
     // zàvijen, ùvijen, prìvijen, nerazvijen): vi-jen, not jat
     if w[i - 1] == 'v' && after == 'n' && i > 1 && is_prefixes(&w[..i - 1]) {
-        return false;
-    }
-    if starts_with(w, "dijet")
-        && !eq(w, "dijete")
-        && w.len() <= 8
-        && is_one_of(rest, &["ta", "ti", "tu", "tom", "tama"])
-    {
         return false;
     }
     true

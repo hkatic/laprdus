@@ -997,6 +997,7 @@ pub(super) static ENTRIES: &[&str] = &[
     "cedev'it|a|e|i|u|o|om|ama", "dostoj/anstv|o|a|u|om|ima", "gl^a:dan", "gl/a:dna",
     "gl^a:dn|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "gl/adnij*", "gl^a:d", "gl^a:di", "gl^a:đu",
     "d^a:n||a|u|om|i|e|ima", "b/i:ć|e|a|u|em|ima", "dij/e:t|a|i|u|o|om|ama", "d/u:š|a|om|ama", "d^u:š|i|u|o|e",
+    "d^ijeta:lan", "d^ijeta:ln*", "d^ije:tn*", "dijet/etiča:r*", "dijet/etiča:rk*", "dij/etetsk*",
     "test/amena:ta:", "b/ogatstv|o|a|u|om|ima", "b/ogatsta:va:", "saž/e:t|ak|ka|ku|kom|ke|ci|cima", "saž/e:c|i|ima",
     "s/aže:ta:ka:", "s/alo:n", "sal/o:n|a|u|om|i|e|ima", "s/alo:nsk|i|a|o|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "ped/ike:rsk|i|a|o|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "^obzi:r||a|u|om|i|e|ima",

@@ -1991,3 +1991,187 @@ fn slovenian_ob_1_before_a_word_in_s_with_a_caron_is_not_the_hour() {
         assert_eq!(numbers(Slovenian, text), expected, "{text}");
     }
 }
+
+/// The review of 2026-12-25 (ISSUES.md I-135): a zero before a period and
+/// three digits begins no thousands, so the period is the decimal point. A dose
+/// of 0.005 mg was read as 5 mg.
+#[test]
+fn a_zero_before_a_period_begins_a_decimal() {
+    for language in [Croatian, Serbian, Bosnian] {
+        let point = "\u{2024}";
+        let unit = if language == Croatian { "stupnja Celzija" } else { "stepena Celzijusa" };
+        let euro = if language == Croatian || language == Bosnian { "eura" } else { "evra" };
+        for (text, expected) in [
+            ("0.005 mg", format!("nula{point}nula nula pet mg")),
+            ("0.500 kg", format!("nula{point}petsto kg")),
+            ("0.125", format!("nula{point}sto dvadeset pet")),
+            ("0.500 °C", format!("nula{point}petsto {unit}")),
+            ("2.5 °C", format!("dva{point}pet {unit}")),
+            ("0.005 %", format!("nula{point}nula nula pet posto")),
+            ("0.500 €", format!("nula zarez pet nula nula {euro}")),
+            ("$0.500", "nula zarez pet nula nula dolara".to_owned()),
+            ("$0,500", "nula zarez pet nula nula dolara".to_owned()),
+            ("0 500", "nula petsto".to_owned()),
+        ] {
+            assert_eq!(numbers(language, text), expected, "{language:?} {text}");
+        }
+    }
+    assert_eq!(numbers(Croatian, "1.500 kg"), "tisuću petsto kg");
+    assert_eq!(numbers(Croatian, "10.500 €"), "deset tisuća petsto eura");
+    for (text, expected) in [
+        ("0.005 mg", "nič\u{2024}nič nič pet mg"),
+        ("0.005 %", "nič\u{2024}nič nič pet odstotka"),
+        ("2.5 °C", "dve\u{2024}pet stopinje Celzija"),
+        ("0.500 €", "nič celih petsto evra"),
+        ("1.500 °C", "tisoč petsto stopinj Celzija"),
+    ] {
+        assert_eq!(numbers(Slovenian, text), expected, "{text}");
+    }
+}
+
+/// The review of 2026-12-25 (ISSUES.md I-137): any character that is not ASCII
+/// was a letter to the thousands, so before a dash, a degree sign or an arrow,
+/// and before a unit written on, 10.000 was *deset točka nula nula nula*. And
+/// a range of such numbers says *do*, as every other one.
+#[test]
+fn thousands_before_a_dash_a_unit_or_a_sign() {
+    for (language, thousand, thousands, two) in [
+        (Croatian, "tisuću", "tisuća", "dvije tisuće"),
+        (Serbian, "hiljadu", "hiljada", "dve hiljade"),
+        (Bosnian, "hiljadu", "hiljada", "dvije hiljade"),
+    ] {
+        let degrees = if language == Croatian { "stupnjeva Celzija" } else { "stepeni Celzijusa" };
+        for (text, expected) in [
+            ("10.000–15.000 kuna", format!("deset {thousands} do petnaest {thousands} kuna")),
+            ("10 000–15 000 kuna", format!("deset {thousands} do petnaest {thousands} kuna")),
+            ("10 000 – 15 000 kuna", format!("deset {thousands} – petnaest {thousands} kuna")),
+            ("1.000-2.000 ljudi", format!("{thousand} do {two} ljudi")),
+            ("500–1.000 kuna", format!("petsto do {thousand} kuna")),
+            ("500-1.000 kuna", format!("petsto do {thousand} kuna")),
+            ("500–1 000 kuna", format!("petsto do {thousand} kuna")),
+            ("1–1.000 kuna", format!("jedna do {thousand} kuna")),
+            ("1.500kg", format!("{thousand} petsto kg")),
+            ("1 500kg", format!("{thousand} petsto kg")),
+            ("1.000ljudi", format!("{thousand} ljudi")),
+            ("1.000°C", format!("{thousand} {degrees}")),
+            ("1.000→2.000", format!("{thousand} → {two}")),
+            ("1.000x brže", format!("{thousand} puta brže")),
+        ] {
+            assert_eq!(numbers(language, text).replace("  ", " "), expected, "{language:?} {text}");
+        }
+        // Still identifiers: a letter after groups set off by blanks, digits
+        // after the letters, a smaller number after the hyphen
+        let thousands_in = |text: &str| numbers(language, text).contains(&thousand[..4]);
+        for text in ["12 345a", "1.234b5", "telefon 123 456"] {
+            assert!(!thousands_in(text), "{language:?} {text}: {}", numbers(language, text));
+        }
+        assert!(!numbers(language, "2.000-1.000").contains(" do "), "{language:?}");
+    }
+    for (text, expected) in [
+        ("10.000–15.000 ljudi", "deset tisoč do petnajst tisoč ljudi"),
+        ("10 000–15 000 ljudi", "deset tisoč do petnajst tisoč ljudi"),
+        ("1.000-2.000 ljudi", "tisoč do dva tisoč ljudi"),
+        ("500–1.000 evrov", "petsto do tisoč evrov"),
+        ("500–1 000 evrov", "petsto do tisoč evrov"),
+        ("1 500kg", "tisoč petsto kg"),
+        ("1.000x", "tisočkrat"),
+    ] {
+        assert_eq!(numbers(Slovenian, text).replace("  ", " "), expected, "{text}");
+    }
+}
+
+/// The review of 2026-12-25 (ISSUES.md I-138): the period after the second
+/// number of a range is the first one's too. It ended the sentence: *pet do
+/// sedam. listopada*.
+#[test]
+fn a_range_of_ordinals_with_one_period() {
+    for language in [Croatian, Serbian, Bosnian] {
+        for (text, expected) in [
+            ("5-7. listopada", "petog do sedmog listopada"),
+            ("5–7. listopada", "petog do sedmog listopada"),
+            ("1–4. razred", "prvi do četvrti razred"),
+            ("3-4. mjesto", "treće do četvrto mjesto"),
+            ("u 5-8. razredu", "u petom do osmom razredu"),
+            // Nothing counted: the period ends the sentence
+            ("Ima ih 5-7. Sutra dolaze.", "Ima ih pet do sedam. Sutra dolaze."),
+            ("Ima ih 5-7. i idu dalje", "Ima ih pet do sedam. i idu dalje"),
+        ] {
+            assert_eq!(numbers(language, text), expected, "{language:?} {text}");
+        }
+        let years = numbers(language, "1991-1995. godine");
+        assert!(years.contains(" prve do ") && years.ends_with(" pete godine"), "{language:?} {years}");
+        // The same words as with both periods
+        for (one, both) in [("5–7. 10. 2026.", "5.–7. 10. 2026."), ("5-7.10.2026.", "5.-7.10.2026.")] {
+            assert_eq!(numbers(language, one), numbers(language, both), "{language:?} {one}");
+        }
+    }
+}
+
+/// The review of 2026-12-25 (ISSUES.md I-139): what the second number of a
+/// range is written on to was lost or read as the letter: *dva do tri iks*, and
+/// *2–3× dnevno* without the *puta*.
+#[test]
+fn a_range_of_times_and_of_compounds() {
+    for language in [Croatian, Serbian, Bosnian] {
+        for (text, expected) in [
+            ("2-3x dnevno", "dva do tri puta dnevno"),
+            ("2–3× dnevno", "dva do tri puta dnevno"),
+            ("1-2x tjedno", "jedan do dva puta tjedno"),
+            ("2-3-puta", "dva do tri puta"),
+            ("2-3-dnevni izlet", "dvodnevni do trodnevni izlet"),
+            ("2x–3x dnevno", "dva puta–tri puta dnevno"),
+            ("1920x1080", "tisuću devetsto dvadeset puta tisuću osamdeset"),
+        ] {
+            let expected = if language == Croatian { expected.into() } else { expected.replace("tisuću", "hiljadu") };
+            assert_eq!(numbers(language, text).replace(" – ", "–"), expected, "{language:?} {text}");
+        }
+        assert!(numbers(language, "2 xerox").ends_with(" xerox"), "{language:?}");
+    }
+    for (text, expected) in [
+        ("2-3x dnevno", "dvakrat do trikrat dnevno"),
+        ("2–3× dnevno", "dvakrat do trikrat dnevno"),
+        ("2-3-krat", "dvakrat do trikrat"),
+        ("1-2x", "enkrat do dvakrat"),
+        ("2-3-letni otroci", "dvoletni do triletni otroci"),
+    ] {
+        assert_eq!(numbers(Slovenian, text), expected, "{text}");
+    }
+}
+
+/// The review of 2026-12-25 (ISSUES.md I-140): every genitive plural in -a that
+/// was in no list was a feminine noun, and one in -iju made *jednu*.
+#[test]
+fn a_range_from_one_to_five_or_more_has_the_nouns_gender() {
+    for (language, two) in [(Croatian, "dvije"), (Serbian, "dve"), (Bosnian, "dvije")] {
+        let minutes = if language == Serbian { "jednog" } else { "jedne" };
+        for (text, expected) in [
+            ("1-5 gostiju", "jedan do pet gostiju".to_owned()),
+            ("1-6 igrača", "jedan do šest igrača".to_owned()),
+            ("1-10 radnika", "jedan do deset radnika".to_owned()),
+            ("1-5 gradova", "jedan do pet gradova".to_owned()),
+            ("1-10 pitanja", "jedno do deset pitanja".to_owned()),
+            ("1-5 mjesta", "jedno do pet mjesta".to_owned()),
+            ("1-5 kuća", "jedna do pet kuća".to_owned()),
+            ("1-5 stranica", "jedna do pet stranica".to_owned()),
+            ("1-5 osoba", "jedna do pet osoba".to_owned()),
+            ("1-5 sekundi", "jedna do pet sekundi".to_owned()),
+            ("1-5 torbi", "jedna do pet torbi".to_owned()),
+            ("1-5 mjeseci", "jedan do pet mjeseci".to_owned()),
+            ("1-5 trgovina", "jedna do pet trgovina".to_owned()),
+            ("2-5 sekundi", format!("{two} do pet sekundi")),
+            ("2-5 žlica", format!("{two} do pet žlica")),
+            ("2-5 gostiju", "dva do pet gostiju".to_owned()),
+            ("nakon 1-5 minuta", format!("nakon {minutes} do pet minuta")),
+            ("nakon otprilike 1-5 sekundi", "nakon otprilike jedne do pet sekundi".to_owned()),
+            ("za 1-5 sekundi", "za jednu do pet sekundi".to_owned()),
+            ("za 1-5 gostiju", "za jedan do pet gostiju".to_owned()),
+            ("od 1-5 godina", "od jedne do pet godina".to_owned()),
+            ("s 1-5 prijatelja", "s jednim do pet prijatelja".to_owned()),
+            ("s 1-5 godina", "s jednom do pet godina".to_owned()),
+            ("1-2 prijatelja", "jedan do dva prijatelja".to_owned()),
+            ("1-2 pravila", "jedno do dva pravila".to_owned()),
+        ] {
+            assert_eq!(numbers(language, text), expected, "{language:?} {text}");
+        }
+    }
+}
