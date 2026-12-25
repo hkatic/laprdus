@@ -1,8 +1,9 @@
-//! Serbian and Macedonian Cyrillic to Latin.
+//! Cyrillic to Latin: Serbian and Macedonian, and the letters the names of the
+//! other languages have.
 
 /// The lowercase letters and what they are in Latin script; the Macedonian
 /// ѓ, ќ and ѕ are read as đ, ć and dz.
-const LETTERS: [(char, &str); 33] = [
+const LETTERS: [(char, &str); 47] = [
     ('а', "a"),
     ('б', "b"),
     ('в', "v"),
@@ -36,6 +37,22 @@ const LETTERS: [(char, &str); 33] = [
     ('ѓ', "đ"),
     ('ќ', "ć"),
     ('ѕ', "dz"),
+    // Russian, Ukrainian, Belarusian and Bulgarian (Чайковский, Юрий, Київ;
+    // ISSUES.md I-130). The signs ь and ъ have no sound of their own.
+    ('й', "j"),
+    ('ы', "i"),
+    ('э', "e"),
+    ('ё', "jo"),
+    ('ю', "ju"),
+    ('я', "ja"),
+    ('щ', "šč"),
+    ('ь', ""),
+    ('ъ', ""),
+    ('і', "i"),
+    ('ї', "ji"),
+    ('є', "je"),
+    ('ґ', "g"),
+    ('ў', "v"),
 ];
 
 /// True for a character of the Cyrillic blocks (U+0400 to U+052F).
@@ -77,6 +94,7 @@ mod tests {
     fn transliterates() {
         let latin = |text: &str| to_latin(&text.chars().collect::<Vec<_>>()).into_iter().collect::<String>();
         assert_eq!(latin("Добар дан, Љубице и Џоне!"), "Dobar dan, Ljubice i Džone!");
-        assert_eq!(latin("ђак Ћира Њ Ѕ ѓ Ќ щ abc"), "đak Ćira Nj Dz đ Ć щ abc");
+        assert_eq!(latin("ђак Ћира Њ Ѕ ѓ Ќ ѳ abc"), "đak Ćira Nj Dz đ Ć ѳ abc");
+        assert_eq!(latin("Чайковский, Юрий, Київ, Соловьёв, Щука"), "Čajkovskij, Jurij, Kijiv, Solovjov, Ščuka");
     }
 }

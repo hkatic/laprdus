@@ -11,7 +11,141 @@ Testers are named by role only.
 
 ## Open
 
+Nothing at the moment.
+
 ## Fixed, waiting for confirmation
+
+### I-134 Android: a slider moved twice quickly could jump back
+
+- **Where:** the settings screen of the Android app
+- **Reported:** a tenth code review of `beta`, 2026-12-25
+- **Was:** the value saved first came back from the storage while the second was still being saved, and was shown; the next step started from it (found by reading the code)
+- **Now:** the saved values are shown once every change is saved. A change that could not be saved is taken back on the screen, with the error
+- **Checked:** without the fix the new test fails with the slider at the first value
+- **Tests:** `SettingsSavesTest` (a unit test of the Android app)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the rate slider on a phone with TalkBack, several quick steps
+
+### I-133 The command-line program ended with a panic at an argument that is not UTF-8
+
+- **Where:** the CLI on Linux and macOS
+- **Reported:** a tenth code review of `beta`, 2026-12-25
+- **Was:** `laprdus -i $'pri\xe8a.txt'` ended with exit code 101
+- **Now:** the name of a file is taken as it is; in the text, what is not UTF-8 is a character that cannot be read
+- **Tests:** `cli_takes_arguments_that_are_not_utf8` (`src/platform/cli/tests/cli.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** nothing by ear: the test runs the program itself
+
+### I-132 SAPI5: text marked as Serbian with today's language ids stayed in the voice's language
+
+- **Where:** the SAPI5 driver
+- **Reported:** a tenth code review of `beta`, 2026-12-25
+- **Was:** `<lang xml:lang="sr-Latn-RS">` arrives as 0x241A, and the driver knew 0x081A alone (found by reading the code)
+- **Now:** every id Windows has for the four languages is known (`Language::from_lcid()`, which the Configurator uses too). Two ids of one language are no change of language
+- **Checked:** compiled for Windows on Linux; the driver has not run
+- **Tests:** `windows_language_identifiers` (`src/common/language.rs`), `only_a_change_of_language_is_one` (`src/platform/windows/sapi5/src/runs.rs`, runs on Windows alone)
+- **Fixed in:** the commit of this entry
+- **To confirm:** "Build and test" on GitHub, and a Croatian voice with `<lang xml:lang="sr-Latn-RS">` in SSML
+
+### I-131 Slovenian: *ob 1* before a word in *č*, *š*, *ž* was the hour
+
+- **Where:** the engine, Slovenian
+- **Reported:** a tenth code review of `beta`, 2026-12-25
+- **Was:** *ob 1 šoli* was read *ob enih šoli*, *ob 1 članu* *ob enih članu*
+- **Now:** *ob eni šoli*, *ob enem članu*; *ob 1*, *ob 1 zjutraj* and *ob 1…* stay *ob enih*
+- **Checked:** on SUK 1.1 one sentence moved, to the right reading (*Ob osem čevljev dolgo napravo*)
+- **Tests:** `slovenian_ob_1_before_a_word_in_s_with_a_caron_is_not_the_hour` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the listener: *ob 1 šoli*, *ob 1*
+
+### I-130 Letters of neighbouring languages split a name
+
+- **Where:** the engine, all four languages
+- **Reported:** a tenth code review of `beta`, 2026-12-25
+- **Was:** *Erdoğan* was read *erdo an*, *Wałęsa* *vals a*, *Brașov* *bra ov*, *Чайковский* *ča kovski*
+- **Now:** *Erdogan*, *Valensa*, *Brašov*, *Čajkovskij*: Turkish, Romanian, Polish, Baltic, Vietnamese and other letters have a near reading, and so have the letters of Russian, Ukrainian and Bulgarian. A letter without one is left out and the word stays one
+- **Checked:** old engine against new: in the golden corpus only texts written in phonetic signs moved
+- **Tests:** `letters_of_other_languages_leave_a_name_one_word` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear: *Erdoğan*, *Wałęsa*, *Brașov*, *Чайковский*
+
+### I-129 Letters written as a base letter and a combining mark were not understood
+
+- **Where:** the engine, all four languages; file names of a Mac, text copied from a PDF
+- **Reported:** a tenth code review of `beta`, 2026-12-25
+- **Was:** *čaša* so written was read *ce as a*, *kuća* *kuca*
+- **Now:** a letter and its mark are one letter, in the text, in the pronunciation dictionaries and in spelling. A mark the engine does not know is passed over and does not split the word
+- **Checked:** the same samples as the plain text
+- **Tests:** `a_letter_and_its_mark_are_one_letter` (`src/common/text/characters.rs`), `a_text_sounds_the_same_however_its_letters_are_written` (`src/common/engine.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear: the name of a file made on a Mac, or *čaša i kuća* (written so here)
+
+### I-128 A soft hyphen or another invisible character split a word
+
+- **Where:** the engine, all four languages; texts of web pages
+- **Reported:** a tenth code review of `beta`, 2026-12-25
+- **Was:** *razumijevanje* with soft hyphens, as web pages have it, was read as four words, each with a stress
+- **Now:** soft hyphens, zero-width characters and the marks of the direction of text are left out before anything reads the text. The joiner inside an emoji stays, and a zero-width space behind a punctuation mark
+- **Checked:** the same samples as the plain text
+- **Tests:** `what_cannot_be_seen_is_not_there` (`src/common/text/characters.rs`), `a_text_sounds_the_same_however_its_letters_are_written` (`src/common/engine.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear: a web page with soft hyphens, or *raz­u­mije­vanje* (three soft hyphens in this word)
+
+### I-127 The lower number of a fraction agreed with the noun
+
+- **Where:** the engine, all four languages
+- **Reported:** a tenth code review of `beta`, 2026-12-25
+- **Was:** *1/2 žličice* was read *jedan dvije žličice*. In Slovenian the *dve* of *ena dve ure* is right, the name of the number; there *1/2 meseca* had *dva*
+- **Now:** *jedan dva žličice*, as *1/2* alone; Slovenian *ena dve*, whatever follows
+- **Left as it is:** a fraction is not said in words (*pola žličice*)
+- **Tests:** `the_lower_number_of_a_fraction_does_not_agree` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear: *1/2 žličice soli*, *3/2 godine*
+
+### I-126 A range of ordinals with a blank before its hyphen was cut in two
+
+- **Where:** the engine, all four languages
+- **Reported:** a tenth code review of `beta`, 2026-12-25
+- **Was:** *10. - 15. svibnja* was read *deset.* and *petnaestog svibnja*, *od 1. - 4. razreda* *od jedan.* and *četvrta razreda*; in Slovenian with an en dash too, and *10.-15. maja* had *deset* for *desetega*
+- **Now:** *desetog do petnaestog svibnja*, *od prvog do četvrtog razreda*, *desetega do petnajstega maja*. A dash behind which nothing is counted or a smaller number stands still ends the sentence
+- **Checked:** old engine against new on the golden corpus and SUK 1.1: only ranges moved
+- **Tests:** `ordinals_with_a_spaced_hyphen_are_a_range` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear: *10. - 15. svibnja*, *od 1. - 4. razreda*; Slovenian *10. – 15. maja*
+
+### I-125 A range that begins with 1 had the wrong gender
+
+- **Where:** the engine, all four languages
+- **Reported:** a tenth code review of `beta`, 2026-12-25
+- **Was:** *1-2 dana* was read *jedna do dva dana*, *1-2 godine* *jedne do dvije godine*, *2-5 godina* *dva do pet godina*, Slovenian *1–3 leta* *ena do tri leta*
+- **Now:** *jedan do dva dana*, *jedna do dvije godine*, *jedno do dva mjesta*, *za jednu do dvije godine*, *dvije do pet godina*; Slovenian *eno do tri leta*, *en do dva meseca*, *eno do pet let*
+- **Left as it is:** *Lotus 1-2-3* is still taken for a range; masculine and neuter nouns the lists do not know take the masculine
+- **Checked:** old engine against new on the golden corpus and on 8,867 sentences of SUK 1.1 with a digit; the Slovenian forms in SSKJ² and SP 2001
+- **Tests:** `a_range_that_begins_with_one_has_the_nouns_gender` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear: *1-2 dana*, *1-2 godine*, *za 1-2 godine*; the listener, Slovenian: *1–3 leta*, *1–2 meseca*, *1–5 let*
+
+### I-124 Neuter nouns in *-e* took the feminine numeral
+
+- **Where:** the engine; Croatian, Serbian and Bosnian
+- **Reported:** a tenth code review of `beta`, 2026-12-25
+- **Was:** *21. stoljeće* was read *dvadeset prve stoljeće*, *1 poduzeće* *jedne poduzeće*, *2. poluvrijeme* *druge poluvrijeme*
+- **Now:** *dvadeset prvo stoljeće*, *jedno poduzeće*, *drugo poluvrijeme*; so *vijeće, piće, prezime, raskršće, prase* and others. The feminine genitives that end alike (*1. kuće*, *1. zime*) stay
+- **Checked:** old engine against new: no reading of the golden corpus moved
+- **Tests:** `neuter_nouns_in_e_take_the_neuter_numeral` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear: *21. stoljeće*, *1 poduzeće*, *2. poluvrijeme*
+
+### I-123 Names in *-ijević* and words such as *Kijev* and *popijen* lost a syllable
+
+- **Where:** the engine; Croatian, Serbian and Bosnian
+- **Reported:** a tenth code review of `beta`, 2026-12-25
+- **Was:** *Dimitrijević* was read *Dimitrjević*, *Kijev* *Kjev*, *litijeva baterija* *litjeva*, *popijena* *popjena*, *Vijetnam* *Vjetnam*: every *ije* before a consonant was taken for the long jat of *lijep*
+- **Now:** before *v* the jat is a list of roots (*lijevo, cijev, crijevo, kolijevka, prijevod, zahtijevati* ...) and every other *-ijev-* has two syllables; so have the participles of *piti* and *viti* and thirty groups of loans
+- **Checked:** the 12,574 words with *ije* before a consonant in the Hunspell dictionaries of the three languages, old rules against new: every word that moved was read; and 8,867 sentences of SUK 1.1 read as Croatian (*laboratorijev*, *medijev*, *natrijevega* moved, nothing for the worse)
+- **Tests:** `ije_is_two_syllables_where_it_is_not_jat` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear: *Dimitrijević*, *Kijev*, *litijeva baterija*, *Voda je popijena*, *Vijetnam*; and unchanged *lijevo*, *crijevo*, *kolijevka*
 
 ### I-122 The dark mode test failed where Windows shows the access keys from the start
 
