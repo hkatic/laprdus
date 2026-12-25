@@ -22,7 +22,7 @@
 
 use std::error::Error;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::{env, fs};
 
 type Outcome = Result<(), Box<dyn Error>>;
@@ -81,16 +81,51 @@ fn run(command: &mut Command) -> Outcome {
     }
 }
 
-fn cargo(root: &Path, options: &Options, triple: Option<&str>, arguments: &[&str]) -> Outcome {
+/// Runs Cargo and returns every file it says it built or found up to date. Its
+/// errors and warnings are shown as always.
+fn cargo(
+    root: &Path,
+    options: &Options,
+    triple: Option<&str>,
+    arguments: &[&str],
+) -> Result<Vec<PathBuf>, Box<dyn Error>> {
     let mut cargo = Command::new(env::var("CARGO").unwrap_or_else(|_| "cargo".into()));
     cargo.current_dir(root).arg(arguments[0]).arg("--release").args(&options.cargo_flags);
+    cargo.arg("--message-format=json-render-diagnostics").stderr(Stdio::inherit());
     if let Some(triple) = triple {
         cargo.args(["--target", triple]);
     }
     if env::consts::OS == "macos" && env::var_os("MACOSX_DEPLOYMENT_TARGET").is_none() {
         cargo.env("MACOSX_DEPLOYMENT_TARGET", MACOS_DEPLOYMENT_TARGET);
     }
-    run(cargo.args(&arguments[1..]))
+    let program = cargo.get_program().to_string_lossy().into_owned();
+    let output =
+        cargo.args(&arguments[1..]).output().map_err(|error| format!("{program} could not be started: {error}"))?;
+    if !output.status.success() {
+        return Err(format!("{program} failed ({})", output.status).into());
+    }
+    Ok(files_built(&String::from_utf8_lossy(&output.stdout)))
+}
+
+/// The files that Cargo's messages, one JSON object a line, name as built.
+fn files_built(messages: &str) -> Vec<PathBuf> {
+    messages
+        .lines()
+        .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+        .filter(|message| message["reason"] == "compiler-artifact")
+        .flat_map(|message| message["filenames"].as_array().cloned().unwrap_or_default())
+        .filter_map(|file| file.as_str().map(PathBuf::from))
+        .collect()
+}
+
+/// The one of `files` named `name`. Where Cargo puts a program depends on more
+/// than the target folder: `CARGO_BUILD_TARGET` and `build.target` of a
+/// configuration file add the target's own. Until 2026-12-25 `install` and
+/// `dist` looked in `release/` whatever those said, and took the program of an
+/// earlier build that was still there (ISSUES.md I-168).
+fn built_file(files: &[PathBuf], name: &str) -> Result<PathBuf, Box<dyn Error>> {
+    let file = files.iter().find(|file| file.file_name().is_some_and(|file| file == name));
+    Ok(file.ok_or_else(|| format!("Cargo names no {name} among the files it built"))?.clone())
 }
 
 /// The built programs and the library, ready to be copied.
@@ -111,7 +146,6 @@ fn build(root: &Path, os: Os, options: &Options) -> Result<Built, Box<dyn Error>
         Os::MacOs => ("liblaprdus_capi.dylib", format!("-Wl,-install_name,{MACOS_INSTALL_NAME}")),
     };
     let name = format!("link-arg={name}");
-    let target = crate::target_dir(root)?;
     let triples: Vec<Option<&str>> =
         if options.universal { MACOS_TRIPLES.iter().copied().map(Some).collect() } else { vec![None] };
     let mut slices = Vec::new();
@@ -120,30 +154,29 @@ fn build(root: &Path, os: Os, options: &Options) -> Result<Built, Box<dyn Error>
         if os == Os::Linux {
             programs.extend(["-p", "laprdus-speechd"]);
         }
-        cargo(root, options, triple, &programs)?;
-        cargo(
+        let mut files = cargo(root, options, triple, &programs)?;
+        files.extend(cargo(
             root,
             options,
             triple,
             &["rustc", "-p", "laprdus-capi", "--lib", "--crate-type", "cdylib", "--", "-C", &name],
-        )?;
-        let mut folder = target.clone();
-        folder.extend(triple);
-        slices.push(folder.join("release"));
+        )?);
+        let module = if os == Os::Linux { Some(built_file(&files, "sd_laprdus")?) } else { None };
+        slices.push(Built { cli: built_file(&files, "laprdus")?, module, library: built_file(&files, file)? });
     }
-    let module = (os == Os::Linux).then(|| slices[0].join("sd_laprdus"));
-    if let [only] = &slices[..] {
-        return Ok(Built { cli: only.join("laprdus"), module, library: only.join(file) });
+    if !options.universal {
+        return slices.pop().ok_or_else(|| "nothing was built".into());
     }
     // One file with both architectures.
-    let universal = target.join("universal").join("release");
+    let universal = crate::target_dir(root)?.join("universal").join("release");
     fs::create_dir_all(&universal)?;
-    for (built, joined) in [("laprdus", "laprdus"), (file, "liblaprdus.dylib")] {
-        let mut lipo = Command::new("lipo");
-        lipo.arg("-create").args(slices.iter().map(|slice| slice.join(built)));
-        run(lipo.arg("-output").arg(universal.join(joined)))?;
-    }
-    Ok(Built { cli: universal.join("laprdus"), module, library: universal.join("liblaprdus.dylib") })
+    let join = |name: &str, of: fn(&Built) -> &PathBuf| -> Result<PathBuf, Box<dyn Error>> {
+        let joined = universal.join(name);
+        run(Command::new("lipo").arg("-create").args(slices.iter().map(of)).arg("-output").arg(&joined))?;
+        Ok(joined)
+    };
+    let cli = join("laprdus", |slice| &slice.cli)?;
+    Ok(Built { cli, module: None, library: join("liblaprdus.dylib", |slice| &slice.library)? })
 }
 
 /// `path` under the staging root: `/usr/bin` under `pkg` is `pkg/usr/bin`.
@@ -365,4 +398,32 @@ pub fn dist(root: &Path, options: &Options) -> Outcome {
     run(tar.arg("-cJf").arg(&tarball).arg(&name))?;
     println!("{}", tarball.display());
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The programs are taken from where Cargo says they are: with a target of
+    /// its own (`CARGO_BUILD_TARGET`, `build.target`) that is not `release/` of
+    /// the target folder.
+    #[test]
+    fn built_files_are_where_cargo_says() {
+        let messages = concat!(
+            r#"{"reason":"compiler-artifact","target":{"name":"laprdus","kind":["lib"]},"#,
+            r#""filenames":["/t/some-triple/release/liblaprdus.rlib","/t/some-triple/release/deps/liblaprdus-1.rmeta"]}"#,
+            "\nnot a message\n",
+            r#"{"reason":"build-script-executed","filenames":["/t/release/laprdus"]}"#,
+            "\n",
+            r#"{"reason":"compiler-artifact","target":{"name":"laprdus","kind":["bin"]},"#,
+            r#""filenames":["/t/some-triple/release/laprdus"],"executable":"/t/some-triple/release/laprdus"}"#,
+            "\n",
+            r#"{"reason":"build-finished","success":true}"#,
+        );
+        let files = files_built(messages);
+        assert_eq!(files.len(), 3);
+        assert_eq!(built_file(&files, "laprdus").expect("the program"), Path::new("/t/some-triple/release/laprdus"));
+        let error = built_file(&files, "sd_laprdus").expect_err("a program that was not built");
+        assert!(error.to_string().contains("sd_laprdus"), "{error}");
+    }
 }

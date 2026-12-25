@@ -8361,6 +8361,40 @@ them was corrected. Of the 8,867 sentences of SUK 1.1 nine moved, all to the rig
 reading. Not covered: programs whose name is not in the list, a range of prices
 with a scale behind it (*$5–10 milijuna*), rarer verbs behind 1 and 2.
 
+**What a number agrees with (2026-12-25, I-155 to I-169).** The ordinal behind the
+part of a law agrees with that part and not with the word after it: *Stavak 1.
+primjenjuje se* stavak prvi, *u članku 5. mijenja se* petom, *iz točaka 1. i 2.*
+prve i druge, *članci 8. i 9.* osmi i deveti; behind a preposition the plural has
+its case, *u člancima 5. i 6.* petom i šestom, *propisano člancima 5. i 6.* petim i
+šestim. A list names what is numbered itself behind such a word (*član 3.
+bataljona* trećeg, *završni stavak 9. simfonije* devete). Without such a word a
+verb leaves the cardinal (*7. naglašava* sedam), but for a rank and a ruler (*Klub
+kao 3. ulazi, Karlo 5. bio je car*).
+
+Nouns whose last letters are also an ending's (*problem, tim, razlog, broj, zima,
+programa*) are named, from hrLex and srLex by frequency: *1. problem* is prvi, not
+*prvem*.
+
+A number of four digits with a period is still a year, but for anniversaries
+(*1700. godišnjica* tisuću sedamstota), places (*na 1050. mjestu*) and what is
+counted up to a round number (*1000. korisnik*). *Godina* behind it is the
+nominative (*školska 2023./2024. godina* treća, četvrta), and the genitive plural
+only for decades: *početkom 1990. godina* devedesetih, *1960-1970. godina*.
+
+A range of clock times with a hyphen is read as with a dash (*8:30-16:00* osam
+trideset do šesnaest nula nula, Slovenian *od 8:00-16:00* od osmih do
+šestnajstih), one with periods where a word of time stands by it. A range with the
+unit on both numbers says *do* (*10%-20%*). Classes and seasons joined by *i*
+share their noun: *učenici 5. a i 5. b razreda* petog a i petog b, *u sezoni
+2019./20. i 2020./21.*
+
+The lists of verbs and nouns are from hrLex 1.3 and srLex 1.3 by frequency. Old
+engine against new on 994,495 sentences with a number (the corpora named
+above): 3,998 Croatian, 618 Serbian, 163 Bosnian and 106 Slovenian
+sentences moved. Every kind of change was read, and three rounds of reviewers tried
+to break the rules with sentences of their own. Not covered: *Članak 5.* at the end
+of a sentence, which stays *članak pet*.
+
 **Currency amounts (2026-11-09).** The shared number normalizer now recognizes
 monetary structure before the phone/identifier and grammatical fallback rules.
 A capital label (*Stanje 2.150,00*) and the account-number guard (*Račun

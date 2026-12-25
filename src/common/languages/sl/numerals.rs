@@ -9,8 +9,8 @@ use super::nouns::{NounA, is_neuter_noun_o, noun_a_kind};
 use super::readings;
 use crate::text::numbers::NumberReader;
 use crate::text::numbers::scan::{
-    ChainLink, DecimalRange, Link, Next, OrdinalChain, Out, Prev, Text, Unit, UnitAt, join_parts, last_digit,
-    last_token, ones_alone, part_break, read_glued_minus, say, small_value, starts_clause, strip_zeros,
+    ChainLink, Decimal, DecimalRange, Link, Next, OrdinalChain, Out, Prev, Text, Unit, UnitAt, UnitRange, join_parts,
+    last_digit, last_token, ones_alone, part_break, read_glued_minus, say, small_value, starts_clause, strip_zeros,
 };
 
 /// The case a number with a unit's sign is in, by the preposition before it
@@ -88,7 +88,7 @@ const FEMININE_I: &[&str] = &[
 const MASCULINE_UNITS: &[&str] = &[
     "m", "cm", "mm", "dm", "km", "kg", "g", "dag", "mg", "l", "dl", "cl", "ml", "hl", "kb", "mb", "gb", "tb", "pb",
     "hz", "khz", "mhz", "ghz", "w", "kw", "mw", "kwh", "mwh", "bar", "mbar", "px", "dpi", "fps", "bit", "bajt",
-    "tisoč",
+    "tisoč", "mio", "eur",
 ];
 const FEMININE_UNITS: &[&str] = &["h", "min", "t", "s", "sek", "ms"];
 
@@ -197,8 +197,8 @@ fn hour_ordinal_ending(t: Text, prev: &str, after: usize) -> Option<&'static str
     if let Some(ura) = ura_after(t, after) {
         return Some(ending(prev, &ura));
     }
-    let (link, second) = if dash_at(t, after) {
-        ("", after + 3)
+    let (link, second) = if let Some(second) = t.behind_dash(after) {
+        ("", second)
     } else {
         let word = t.next_word(after);
         if !(word.begin > after && word.lowercase && ["do", "in", "ali", "oziroma", "ter"].contains(&word.word)) {
@@ -238,9 +238,9 @@ fn minutes_words(r: &NumberReader, minutes: &str) -> String {
 /// A clock time at `i` (hours ending at `end`, `minutes` two digits, the time
 /// ending at `after`) before a form of ura: a whole hour is the ordinal
 /// (deseti, with the ura left in the text), any other the ordinal, the ura
-/// and the minutes (deseti uri in trideset minut, the ura consumed; not in a
-/// range, whose other side is read as a time). Writes the words and returns
-/// the end of what it read.
+/// and the minutes (deseti uri in trideset minut, the ura consumed). The right
+/// side of a range (`in_range`) has the case that the form of ura shows: od
+/// 18:30-19:30 ure. Writes the words and returns the end of what it read.
 fn hour_before_ura(
     r: &NumberReader,
     t: Text,
@@ -259,7 +259,13 @@ fn hour_before_ura(
         out.push_str(&ordinal(r, digits, ending));
         return Some(after);
     }
-    let ura = ura_after(t, after).filter(|_| !in_range && small_value(digits) < 24)?;
+    let ura = ura_after(t, after).filter(|_| small_value(digits) < 24)?;
+    let prev = match ura.word {
+        "ure" if in_range => "do",
+        "uri" if in_range => "ob",
+        "uro" if in_range => "med",
+        _ => prev,
+    };
     let ending = ordinal_ending(prev, ura.word, lowercase_word(&t.next_word(ura.end)));
     out.push_str(&format!("{} {} in {}", ordinal(r, digits, ending), ura.word, minutes_words(r, minutes)));
     Some(ura.end)
@@ -331,6 +337,31 @@ fn clock_time_at<'a>(t: Text<'a>, pos: usize) -> Option<(usize, &'a str, &'a str
         && t.at(stop) != b':'
         && !(matches!(t.at(stop), b'.' | b',') && t.is_digit(stop + 1));
     whole.then_some((stop, hours, minutes))
+}
+
+/// The units whose number behind a preposition of time is a decimal in a range.
+#[rustfmt::skip]
+const MEASURE_UNITS: &[&str] = &[
+    "m", "cm", "mm", "km", "kg", "g", "mg", "dag", "l", "dl", "ml", "ha", "eur", "mio", "mrd", "t", "kw", "kwh", "mw",
+    "mmol", "m2", "m3", "m²", "m³", "km2", "km²", "ghz", "mhz", "khz", "gb", "mb", "tb", "v", "bar", "sek", "ms",
+];
+
+/// Whether a unit stands behind a number that ends at `pos`: 1.50-2.50 m, 1.50-2.50
+/// evra.
+fn is_measured(t: Text, pos: usize) -> bool {
+    #[rustfmt::skip]
+    const STEMS: &[&str] = &[
+        "evr", "dolar", "metr", "kilometr", "centimetr", "milimetr", "litr", "gram", "kilogram", "miligram", "ton",
+        "hektar", "odstotk", "stopinj", "točk", "milijon", "milijard", "tisoč", "bar", "volt", "sekund", "minut",
+        "kvadratn", "kubičn", "promil",
+    ];
+    // (the preposition v: od 8.00-16.00 v knjižnici)
+    let unit = t.next_word(pos).word;
+    let unit = if unit == "v" { String::new() } else { unit.to_ascii_lowercase() };
+    let in_words = |stem: &&str| {
+        unit.strip_prefix(*stem).is_some_and(|end| ["", "a", "e", "i", "o", "ov", "ja", "jev", "ih"].contains(&end))
+    };
+    MEASURE_UNITS.contains(&unit.as_str()) || STEMS.iter().any(in_words) || unit_at(t, pos).is_some()
 }
 
 /// Whether a clock time ends at `pos` (8:30 or 16.00 before " do"), so that
@@ -427,8 +458,36 @@ fn hour_after_preposition(r: &NumberReader, t: Text, i: usize, prev: &Prev, out:
     }
     let mut words = hour_words(r, reading, hours, minutes);
     let mut stop = after;
-    let link = if dash_at(t, after) {
-        Some(("do", after + 3))
+    // Od 7.30-20. ure, od 8:30-16h: a second hour without minutes
+    if let Some(second) = t.behind_dash(after).filter(|_| prev.word == "od") {
+        let second_end = t.digits_end(second);
+        let bare = t.str(second, second_end);
+        let dotted = usize::from(t.at(second_end) == b'.');
+        let is_hour = (1..=2).contains(&bare.len())
+            && (1..=24).contains(&small_value(bare))
+            && !(matches!(t.at(second_end), b'.' | b',' | b':' | b'-' | b'/') && t.is_digit(second_end + 1))
+            && ["", "h"].contains(&t.letters_at(second_end))
+            && minutes.ends_with(['0', '5'])
+            && !is_measured(t, second_end);
+        // (od 1.10-15. novembra; Od 7.30-12. in od 13.30: the period is silent)
+        let next = t.next_word(second_end + dotted);
+        let ura = ura_after(t, second_end + dotted).is_some();
+        let of_date = dotted == 1 && (is_month_genitive(next.word) || t.is_digit(next.begin));
+        if is_hour && !of_date {
+            let first = hour_words(r, HourAfter::About, hours, minutes);
+            let right = if ura { ordinal(r, bare, "e") } else { hour_locative(small_value(bare)).to_owned() };
+            let stop = second_end + if ura || next.lowercase { dotted } else { 0 };
+            out.push_str(&format!("{first} do {right}"));
+            return Some(stop);
+        }
+    }
+    let link = if let Some(second) = t.behind_dash(after) {
+        // (od 1.50-2.50 m: a unit behind them makes them decimals)
+        if t.at(after - 3) == b'.' && clock_time_at(t, second).is_some_and(|(end, ..)| is_measured(t, end)) {
+            return None;
+        }
+        // (med 8:00-10:00: med osmo in deseto)
+        Some((if prev.word == "med" { "in" } else { "do" }, second))
     } else {
         let word = t.next_word(after);
         (word.begin > after && word.lowercase && ["do", "in", "ali", "oziroma", "ter"].contains(&word.word))
@@ -437,7 +496,9 @@ fn hour_after_preposition(r: &NumberReader, t: Text, i: usize, prev: &Prev, out:
     if let Some((link, second)) = link
         && let Some((second_end, second_hours, second_minutes)) = clock_time_at(t, second)
     {
-        if ura_after(t, second_end).is_some() || date_like(second_end, second_minutes) {
+        // (od 8.20-9.05.: no month 20)
+        let dates = (1..=12).contains(&small_value(minutes)) && date_like(second_end, second_minutes);
+        if ura_after(t, second_end).is_some() || dates {
             return None;
         }
         let whole_hours = minutes == "00" && second_minutes == "00";
@@ -800,9 +861,24 @@ pub(crate) fn is_command(word: &str) -> bool {
         || COMMANDS.contains(&word)
 }
 
+/// Whether a word is a label in a form that can have several numbers with a point behind
+/// it: točke, točkah, točkama, iz točk, v členih, iz členov, različici.
+fn is_plural_label(word: &str) -> bool {
+    const ENDINGS: [&str; 13] = ["", "a", "e", "i", "ah", "ih", "ama", "ema", "oma", "am", "ami", "ov", "om"];
+    const VERSIONS: [&str; 3] = ["različic", "verzij", "inačic"];
+    // (the singular has these too: člen, odstavek, členom)
+    let singular = ["člen", "odstavek", "odstavk", "razdelek", "odsek", "del", "dela", "primer", "členom"];
+    !singular.contains(&word)
+        && [DECIMAL_LABELS, &VERSIONS]
+            .iter()
+            .flat_map(|stems| stems.iter())
+            .any(|stem| word.strip_prefix(stem).is_some_and(|ending| ENDINGS.contains(&ending)))
+}
+
 /// Whether the number at `start` belongs to a word before it that has a number
-/// with a decimal point, so that 3.4. is no day and month.
-fn is_labelled(t: Text, start: usize) -> bool {
+/// with a decimal point, so that 3.4. is no day and month. Its last period ends
+/// before `stop`.
+fn is_labelled(t: Text, start: usize, stop: usize) -> bool {
     const ENDINGS: [&str; 13] = ["", "a", "e", "i", "o", "u", "om", "em", "jo", "ju", "ja", "je", "ah"];
     const COPULAS: &[&str] =
         &["je", "znaša", "znašala", "znašal", "bila", "bil", "bilo", "mu", "ji", "jim", "približno"];
@@ -810,13 +886,36 @@ fn is_labelled(t: Text, start: usize) -> bool {
         stems.iter().any(|stem| word.strip_prefix(stem).is_some_and(|ending| ENDINGS.contains(&ending)))
     };
     let mut prev = t.prev_word(start);
-    if prev.word != "dela" && prev.word != "delo" && one_of(&prev.word, DECIMAL_LABELS) {
+    if let Some(first) = t.before_joined_decimal(&prev)
+        && is_plural_label(&first.word)
+    {
+        return true; // v točkah 3.1. in 3.2. te priloge
+    }
+    let many = ["ih", "ama", "ema", "ov"].iter().any(|tail| prev.word.ends_with(tail)) && is_plural_label(&prev.word);
+    if many || prev.word != "dela" && prev.word != "delo" && one_of(&prev.word, DECIMAL_LABELS) {
         return true;
     }
+    // With a word between, a decimal has its last period only at the end of a
+    // sentence, and a date also before a small letter: Različica je 5.3.
+    // objavljena (ISSUES.md I-162)
+    let next = t.next_word(stop);
+    // (5.3.–10.3., but Ocena je 4.8. – najvišja)
+    let dash = t.behind_dash(next.begin).filter(|&end| next.begin == stop || t.is_digit(t.skip_spaces(end)));
+    let ends = !next.lowercase && t.at(next.begin) != b'/' && dash.is_none();
+    // Različica je 3.2. in je na voljo, but Različica je 5.3. objavljena
+    let goes_on = ["in", "a", "ali", "pa", "ter"].contains(&next.word) && !t.date_at(t.skip_spaces(next.end));
+    let (mut between, mut value) = (false, false);
     for _ in 0..4 {
         if !COPULAS.contains(&prev.word.as_str()) {
-            return one_of(&prev.word, MEASURES);
+            // (Temperatura 24.12. je bila rekordna)
+            let apart = between || prev.word.starts_with("temperatur");
+            let numbered =
+                one_of(&prev.word, &["magnitud", "koeficient"]) || goes_on && !prev.word.starts_with("temperatur");
+            return one_of(&prev.word, MEASURES) && (ends || !apart || value || numbered);
         }
+        between = true;
+        // (no day: Ocena znaša 4.8. in raste)
+        value |= prev.word.starts_with("znaša") || prev.word == "približno";
         prev = t.prev_word(prev.begin);
     }
     false
@@ -893,6 +992,26 @@ fn chain_words(r: &NumberReader, t: Text, i: usize, chain: &OrdinalChain) -> Opt
     Some((if glued { words + " " } else { words }, if goes_on { after } else { chain.end }))
 }
 
+/// A number with a fraction, with the comma or the point it is written with.
+fn fractional(r: &NumberReader, whole: &str, comma: bool, fraction: &str) -> String {
+    if comma {
+        return decimal(r, whole, fraction);
+    }
+    let mut words = r.number_to_words(whole);
+    feminine_two(&mut words); // dve pika pet
+    words + r.separator_words(b'.') + &r.digit_group_to_words(fraction)
+}
+
+/// A number with its unit's sign: deset odstotkov, ena cela pet stopinje Celzija.
+fn with_unit(r: &NumberReader, number: &Decimal, (unit, _, scale): UnitAt, case: Case) -> String {
+    match number.fraction {
+        None => count(r, number.whole, unit, scale, case, false),
+        Some(fraction) => {
+            format!("{} {}{scale}", fractional(r, number.whole, number.comma, fraction), unit.genitive_singular)
+        }
+    }
+}
+
 /// A range with a decimal in it: nič celih pet do en mililiter, dva do dve celi
 /// pet odstotka (ISSUES.md I-145). A whole number agrees with the noun, which a
 /// decimal has in the genitive singular: eno do ena cela pet leta. The words
@@ -901,27 +1020,42 @@ fn decimal_range(r: &NumberReader, t: Text, i: usize, range: &DecimalRange, prev
     let end = range.right.end;
     let next = t.next_word(end);
     let noun = if next.begin > end { lowercase_word(&next) } else { "" };
+    // (2-2,5 kubičnih metrov)
+    let behind = t.next_word(next.end);
+    let counted = if noun.ends_with("ih") && behind.lowercase { behind.word } else { noun };
     let unit = unit_at(t, end);
     let case = unit_case(t, prev);
-    let fractional = |whole: &str, comma: bool, fraction: &str| {
-        if comma {
-            return decimal(r, whole, fraction);
-        }
-        let mut words = r.number_to_words(whole);
-        feminine_two(&mut words); // dve pika pet
-        words + r.separator_words(b'.') + &r.digit_group_to_words(fraction)
-    };
     let left = match (range.left.fraction, unit) {
-        (Some(fraction), _) => fractional(range.left.whole, range.left.comma, fraction),
+        (Some(fraction), _) => fractional(r, range.left.whole, range.left.comma, fraction),
         (None, Some((unit, _, scale))) => count(r, range.left.whole, unit, scale, case, true),
         (None, None) => {
             let mut words = r.number_to_words(range.left.whole);
-            let abbreviation = noun.to_ascii_lowercase();
-            let neuter = noun.strip_suffix('a').is_some_and(|stem| is_neuter_noun_o(&format!("{stem}o")));
-            let masculine = !neuter && noun.ends_with('a') || MASCULINE_UNITS.contains(&abbreviation.as_str());
+            let abbreviation = next.word.to_ascii_lowercase();
+            // The genitive singular of the decimal, or the genitive plural as
+            // behind a whole number: 2-2,5 kilogramov, 1-1,5 let (ISSUES.md I-165)
+            let neuter_o = |stem: &str| is_neuter_noun_o(&format!("{stem}o"));
+            let neuter = counted.strip_suffix('a').is_some_and(neuter_o)
+                || !counted.is_empty() && neuter_o(counted)
+                || counted.ends_with("letja")
+                || counted.ends_with("letij")
+                || ["jajca", "jajc"].contains(&counted);
+            // (meritev, breskev: feminine)
+            let feminine = counted.ends_with("tev") || counted.ends_with("kev");
+            let masculine = !neuter && !feminine && ["a", "ov", "ev"].iter().any(|tail| counted.ends_with(tail))
+                || ["dni", "dne"].contains(&counted)
+                || MASCULINE_UNITS.contains(&abbreviation.as_str());
+            /// 1-1,5 kozarec vode: masculine nouns as behind a one
+            #[rustfmt::skip]
+            const SINGULARS: &[&str] = &[
+                "dan", "mesec", "teden", "kozarec", "liter", "deciliter", "mililiter", "meter", "kilometer",
+                "centimeter", "milimeter", "kilogram", "gram", "miligram", "hektar", "lonček", "odstotek", "evro", "bar",
+                "paket", "zavitek", "krog", "strok", "šopek", "ščepec", "vršiček", "obrok", "korak", "semester",
+            ];
             match range.left.whole {
                 "1" if masculine => words = "en".to_owned(),
-                "1" if neuter => words = "eno".to_owned(),
+                "1" if SINGULARS.contains(&counted) => words = "en".to_owned(),
+                // (1-1,5 uro: the accusative)
+                "1" if neuter || counted.ends_with('o') => words = "eno".to_owned(),
                 "2" if !masculine => words = "dve".to_owned(),
                 _ => {}
             }
@@ -930,7 +1064,7 @@ fn decimal_range(r: &NumberReader, t: Text, i: usize, range: &DecimalRange, prev
     } + &Link::Dash.join();
     match (range.right.fraction, unit) {
         (Some(fraction), Some((unit, unit_end, scale))) => {
-            let right = fractional(range.right.whole, range.right.comma, fraction);
+            let right = fractional(r, range.right.whole, range.right.comma, fraction);
             (format!("{left}{right} {}{scale}", unit.genitive_singular), unit_end)
         }
         (None, Some((unit, unit_end, scale))) => {
@@ -946,6 +1080,11 @@ fn decimal_range(r: &NumberReader, t: Text, i: usize, range: &DecimalRange, prev
                 agree(t, i, end, &mut right);
             }
             (left + &right, end)
+        }
+        // (slike 5.10–5.12. prikazujejo: the second is no date either)
+        (Some(fraction), None) if t.date_at(range.right_begin) => {
+            let silent = usize::from(t.at(end) == b'.' && t.next_word(end + 1).lowercase);
+            (left + &fractional(r, range.right.whole, range.right.comma, fraction), end + silent)
         }
         _ => (left, range.right_begin),
     }
@@ -1524,7 +1663,7 @@ pub(crate) fn ordinal_before(r: &NumberReader, t: Text, start: usize, end: usize
 fn short_date(r: &NumberReader, t: Text, pos: usize, ending: &str) -> Option<(String, usize)> {
     let date = t.parse_day_month(pos)?;
     // Ocena je 4.5., slika 3.4. prikazuje: the point of a decimal
-    if date.month == date.day_end + 1 && is_labelled(t, pos) {
+    if date.month == date.day_end + 1 && is_labelled(t, pos, date.month_end + 1) {
         return None;
     }
     let next = t.next_word(date.month_end + 1);
@@ -1544,13 +1683,46 @@ fn short_date(r: &NumberReader, t: Text, pos: usize, ending: &str) -> Option<(St
     }
     // The final period is silent before a lowercase word, as the period
     // of "7. oktobra" is; before anything else it ends the sentence
-    if !next.lowercase {
+    // or the hour (Seja bo 5.10. 17:00)
+    if !next.lowercase && !t.is_time_or_score(next.begin) {
         return Some((words, date.month_end));
     }
     if next.begin <= date.month_end + 1 {
         words.push(' ');
     }
     Some((words, date.month_end + 1))
+}
+
+/// Two dates that a dash joins at `i` after the word `prev`, both in the genitive, and
+/// the end of what they take: petega desetega do dvanajstega desetega. Without the
+/// period behind the first month (5.10-12.10.) only behind od or with an en dash, and
+/// with a month of one digit (od 1.7-31.8. v galeriji) only behind od where the
+/// sentence goes on: a decimal's last period ends it.
+fn dates(r: &NumberReader, t: Text, i: usize, prev: &str) -> Option<(String, usize)> {
+    let range = t.date_range(i)?;
+    let (left, begin) = (&range.left, range.begin);
+    let of_year = t.parse_date(begin);
+    let goes_on = || of_year.is_some() || t.next_word(t.digits_end(t.digits_end(begin) + 1) + 1).lowercase;
+    let told = match left[..] {
+        [_, _, _] => true,
+        _ if range.dotted => true,
+        [_, month] if month.len() == 1 => prev == "od" && goes_on(),
+        _ => prev == "od" || begin >= 3 && dash_at(t, begin - 3),
+    };
+    // (95 % IZ 1.02–1.08.)
+    let interval = ["iz", "ci", "or", "rr", "hr", "sd", "interval", "razpon"].contains(&prev.to_lowercase().as_str());
+    if !told || left.len() == 2 && (interval || is_labelled(t, i, begin) || t.is_version(i)) {
+        return None;
+    }
+    let (right, end) = match of_year {
+        Some((end, groups)) => (r.date_to_words(&groups), end),
+        None => short_date(r, t, begin, "ega")?,
+    };
+    let first = match left[..] {
+        [day, month, year] => r.date_to_words(&[day, month, year]),
+        _ => join_parts([ordinal(r, left[0], "ega"), ordinal(r, left[1], "ega")]),
+    };
+    Some((first + " do " + &right, end))
 }
 
 /// Danes je 16. 4. 2026 names the day: the nominative, šestnajsti četrti (a
@@ -1568,6 +1740,58 @@ fn names_the_day(t: Text, prev: &Prev) -> bool {
         "bil" => before.word == "je" && DAYS.contains(&t.prev_word(before.begin).word.as_str()),
         _ => false,
     }
+}
+
+/// The words after a clock time written with a period.
+const AFTER_TIME: &[&str] =
+    &["h", "ura", "ure", "uri", "uro", "ur", "zjutraj", "zvečer", "dopoldne", "popoldne", "ponoči", "opoldne"];
+
+/// The words before a clock time written with a period.
+const BEFORE_TIME: &[&str] = &["ob", "od", "do", "med", "okoli", "okrog", "približno", "točno", "ure", "uri", "ura"];
+
+/// Whether the numbers with a period at `i` and, behind a hyphen or a dash, at `begin`
+/// are clock times: a word of time stands behind them (8.30-16.00 ure) or before them
+/// (Delovni čas: 8.30-10.00), or an en dash joins them, and they look like times; not
+/// 1.50-2.50 evra, CI 1.07–1.19.
+fn period_times(t: Text, i: usize, begin: usize) -> bool {
+    #[rustfmt::skip]
+    const TIME_WORDS: &[&str] = &[
+        "čas", "odprto", "odprt", "odprta", "urnik", "termin", "ponedeljek", "torek", "sreda", "sredo", "četrtek",
+        "petek", "sobota", "soboto", "nedelja", "nedeljo", "dan", "dni", "delavnik", "delavnikih", "pon", "tor", "sre",
+        "čet", "pet", "sob", "ned", "petka", "sobote", "nedelje",
+    ];
+    // (from midnight too: od 0.00-24.00)
+    let time_at = |pos: usize| {
+        let end = t.digits_end(pos);
+        let midnight = end == pos + 1 + usize::from(t.has(pos, "00")) && small_value(t.str(pos, end)) == 0;
+        let minutes = t.str(end + 1, end + 3);
+        let written = matches!(t.at(end), b'.' | b':') && t.digits_end(end + 1) == end + 3;
+        let written = written && small_value(minutes) < 60 && !t.is_separator_between_digits(end + 3);
+        clock_time_at(t, pos).or((midnight && written).then_some((end + 3, "0", minutes)))
+    };
+    let (Some((_, left_hours, left)), Some((end, right_hours, right))) = (time_at(i), time_at(begin)) else {
+        return false;
+    };
+    let next = t.next_word(end);
+    if next.lowercase && AFTER_TIME.contains(&next.word) {
+        return true;
+    }
+    let round = |minutes: &str| minutes.ends_with(['0', '5']);
+    let mixed = t.at(t.digits_end(i)) != t.at(t.digits_end(begin));
+    // (from 0.00 to 24.00, but not 0.02-0.03)
+    let hour = left_hours != "0" || left == "00" && right_hours != "0" || small_value(right_hours) > 3;
+    let dash = dash_at(t, t.digits_end(i) + 3);
+    let told = dash
+        || mixed
+        || t.behind_date(i)
+        || t.behind_time_word(i, |word| BEFORE_TIME.contains(&word) || TIME_WORDS.contains(&word));
+    // (Vlak Ljubljana–Maribor: 6.12–8.48, but razpon 6.12–8.48, IZ 5.07–6.19)
+    let prev = t.prev_word(i).word;
+    let exact = dash
+        && small_value(left_hours) > 4
+        && small_value(right_hours) >= small_value(left_hours)
+        && !["iz", "ci", "interval", "razpon", "or", "rr", "hr"].contains(&prev.to_lowercase().as_str());
+    told && (round(left) && round(right) || exact) && hour && !is_measured(t, end)
 }
 
 /// Whether an en dash or an em dash stands at `pos`.
@@ -1601,12 +1825,23 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
         return None; // group by group
     }
 
+    // Two dates that a dash joins: od 5.10-12.10. v galeriji, od 1.7–31.8.2026
+    if !in_range && let Some((words, stop)) = dates(r, t, i, &prev.word) {
+        out.push_str(&words);
+        return Some(stop);
+    }
+
     // A leading zero is read digit by digit by the shared path (007, 01),
     // except in a date without a year written with one: 05.03., 07. 10.,
     // and in a clock time with a colon, which goes on to the clock times
     // below as without the zero (ob 08:00 ob osmih, ob 08:00 uri ob osmi uri)
     let colon_time = end - i == 2 && t.at(end) == b':' && t.parse_time(i).is_some();
-    if leading_zero && !colon_time {
+    // (and in a range of two times with a period: 08.00-16.00 ure)
+    let period_time = end - i == 2
+        && t.at(end) == b'.'
+        && two_minutes_after(end)
+        && (in_range || t.behind_dash(end + 3).is_some_and(|begin| period_times(t, i, begin)));
+    if leading_zero && !colon_time && !period_time {
         let nominative = !in_range && names_the_day(t, &prev);
         // A full date with a leading zero that names the day: Danes je
         // 07.10.2026 is the nominative, as without the zero
@@ -1633,16 +1868,38 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
         return Some(stop);
     }
 
-    // A range of two times: 8.30–16.00, 8:30–16:00
+    // A range of two times: 8.30–16.00, 8:30–16:00, 8:30-16:00 (ISSUES.md I-156)
     if !in_range && matches!(t.at(end), b'.' | b':') && two_minutes_after(end) {
         let left_stop = end + 3;
-        if dash_at(t, left_stop) && t.is_digit(left_stop + 3) {
+        let times = t.clock_range(i);
+        if let Some(([left, right], stop)) = &times
+            && left.len() == 3
+        {
+            out.push_str(&(r.time_to_words(left) + &Link::Dash.join() + &r.time_to_words(right)));
+            return Some(*stop);
+        }
+        let begin = t
+            .behind_dash(left_stop)
+            .filter(|&begin| t.is_digit(begin) && (times.is_some() || period_times(t, i, begin)));
+        if let Some(begin) = begin {
+            let right_end = t.digits_end(t.digits_end(begin) + 1);
             let (mut left, mut right) = (Out::default(), Out::default());
             if number_at(r, t, i, &mut left, true) == Some(left_stop)
-                && let Some(stop) = number_at(r, t, left_stop + 3, &mut right, true)
+                && let Some(stop) = number_at(r, t, begin, &mut right, true)
             {
-                out.0.extend(left.0);
-                out.push_str(" do ");
+                // (od 8.00-19.30 ure: a whole hour as the ordinal, od osme)
+                let ending = match prev.word.as_str() {
+                    "od" => "e",
+                    "med" => "o",
+                    _ => "",
+                };
+                let whole = t.str(end + 1, left_stop) == "00" && ura_after(t, right_end).is_some();
+                if whole && !ending.is_empty() && value > 1 {
+                    out.push_str(&ordinal(r, digits, ending));
+                } else {
+                    out.0.extend(left.0);
+                }
+                out.push_str(if prev.word == "med" { " in " } else { " do " });
                 out.0.extend(right.0);
                 return Some(stop);
             }
@@ -1702,10 +1959,6 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
     // is za triindvajseto uro in petintrideset minut). Without it 3.14 and
     // 3.2 stay what they were. A period after it with a possible month
     // inside (7.10.) is the date, unless ob stands before it.
-    const BEFORE_TIME: &[&str] =
-        &["ob", "od", "do", "med", "okoli", "okrog", "približno", "točno", "ure", "uri", "ura"];
-    const AFTER_TIME: &[&str] =
-        &["h", "ura", "ure", "uri", "uro", "ur", "zjutraj", "zvečer", "dopoldne", "popoldne", "ponoči", "opoldne"];
     if end - i <= 2 && (0..=24).contains(&value) && t.at(end) == b'.' && two_minutes_after(end) {
         let minutes = t.str(end + 1, end + 3);
         let mm = small_value(minutes);
@@ -1721,8 +1974,11 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
             && (prev.ahead == 3 || !t.is_word(prev.ahead - 4));
         let context = in_range
             || BEFORE_TIME.contains(&prev.word.as_str())
+            || t.behind_date(i) && !is_measured(t, after)
             || after_ura
             || (next.lowercase && AFTER_TIME.contains(&next.word) && next.begin <= after + 1);
+        // (od 0.02-0.03 mg)
+        let context = context && (in_range || t.decimal_range(i).is_none());
         if mm <= 59 && (value < 24 || mm == 0) && !glued_more && !colon_after && !date_like && context {
             if let Some(stop) = hour_before_ura(r, t, (i, end, after), minutes, &prev.word, in_range, out) {
                 return Some(stop);
@@ -1736,13 +1992,42 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
         }
     }
 
-    // 1., 2. in 3. razred, 24./25. decembra; 0,5-1 ml
+    // 5. a in 5. b razreda; 1., 2. in 3. razred, 24./25. decembra; 5 °C–10 °C; 0,5-1 ml
     if !in_range {
-        if let Some(chain) = t.ordinal_chain(i, JOINING)
+        if let Some(classes) = t.class_chain(i, JOINING) {
+            let following = t.next_word(t.next_word(classes.end).end);
+            let ending = ordinal_ending(&prev.word, classes.noun, lowercase_word(&following));
+            if !ending.is_empty() {
+                out.push_str(&classes.words(|number| ordinal(r, number, ending)));
+                return Some(classes.end);
+            }
+        }
+        // (every ordinal has its period here: 3:1, 5. in 6. tekma)
+        if let Some(chain) = t.ordinal_chain(i, JOINING).filter(|chain| !chain.plain)
             && let Some((words, stop)) = chain_words(r, t, i, &chain)
         {
             out.push_str(&words);
             return Some(stop);
+        }
+        // (v razmerju 30 %-70 %: two shares)
+        let governor = if ["je", "znaša"].contains(&prev.word.as_str()) {
+            t.prev_word(prev.begin).word
+        } else {
+            prev.word.clone()
+        };
+        /// Posest žoge: 45 %-55 %, Rezultat referenduma je bil 48 %-52 %
+        const SHARES: &[&str] =
+            &["razmerj", "delitev", "delitv", "delež", "posest", "rezultat", "referendum", "izid", "volit", "mešanic"];
+        let shares = ["razmerj", "delitev", "delitv", "deli"].iter().any(|stem| governor.starts_with(stem));
+        if let Some(UnitRange { left, right, minus }) =
+            t.unit_range(i, &UNITS, " Celzija").filter(|range| !shares && !t.are_shares(i, range, SHARES))
+        {
+            let case = unit_case(t, &prev);
+            // (med 5 °C-10 °C: med petimi stopinjami in desetimi)
+            let join = if prev.word == "med" { " in ".to_owned() } else { Link::Dash.join() };
+            let words = with_unit(r, &left.0, left.1, case) + &join + minus;
+            out.push_str(&(words + &with_unit(r, &right.0, right.1, case)));
+            return Some(right.1.1);
         }
         if let Some(range) = t.decimal_range(i) {
             let (words, stop) = decimal_range(r, t, i, &range, &prev);

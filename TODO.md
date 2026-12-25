@@ -14,6 +14,41 @@ They do not run yet: steps on the maintainer's side are open, and they are not a
 - At the second night, the first is still on the page (I-113).
 - With the Apple secrets: the build reaches the testers' groups (I-105), and "Re-run failed jobs" of a night whose upload went through (I-102).
 
+## A thirteenth code review of `beta` (2026-12-25)
+
+Fourteen findings, I-155 to I-168, each confirmed on the old engine before anything was changed; I-169 was found on the way. The fixes of the numbers were then read by reviewers of their own, three times, and what they found was fixed with them.
+
+In order:
+
+1. [x] Anniversaries and places over a thousand: *1700. godišnjica* (I-155; the commit of this entry)
+2. [x] Clock times with a hyphen: *8:30-16:00* (I-156; the commit of this entry)
+3. [x] Ordinals behind the part of a law: *Stavak 1. primjenjuje se* (I-157; the commit of this entry)
+4. [x] *godina* behind a year: *školska 2023./2024. godina* (I-158; the commit of this entry)
+5. [x] Nouns that look like verbs: *bez 1 krumpira* (I-159; the commit of this entry)
+6. [x] 1 and 2 behind *igrač, uređaj, ekran* (I-160; the commit of this entry)
+7. [x] A unit before a dash or an arrow: *22 °C→24 °C* (I-161; the commit of this entry)
+8. [x] A date behind what is measured: *Temperature od 5.3. do 10.3.* (I-162; the commit of this entry)
+9. [x] Several classes with letters: *5. a i 5. b razreda* (I-163; the commit of this entry)
+10. [x] Several seasons: *2019./20. i 2020./21.* (I-164; the commit of this entry)
+11. [x] The gender in a Slovenian range with a decimal: *2-2,5 metrov* (I-165; the commit of this entry)
+12. [x] *za 1-1,5 godinu* (I-166; the commit of this entry)
+13. [x] The unit on both numbers: *10%-20%* (I-167; the commit of this entry)
+14. [x] `cargo xtask install` with `CARGO_BUILD_TARGET` (I-168; the commit of this entry)
+15. [x] *1. problem*, *1. tim*, found on the way (I-169; the commit of this entry)
+
+A question for the maintainer:
+
+- [ ] *Članak 5.* at the end of a sentence is *članak pet*, as before, and *članak peti* everywhere else. Should it be *članak peti* there too? The period is then the ordinal's and the sentence's at once.
+
+Left for later, read as before this round:
+
+- [ ] A hyphen with a blank on one side is *minus*: *16:00 -17:00*
+- [ ] *u stupcu 2. redu 1.*: labels that are not in the list
+- [ ] *Zauzeo je 1050. mjesto*: a place over a thousand without a preposition is still a year
+- [ ] *Točke od 3.1. do 3.5.*: sections behind *od* are dates
+- [ ] The offset of a time zone is *minus pet*: *2026-11-11T11:09-05:00*
+- [ ] A unit on both numbers with their thousands set off: *1.000 °C–1.200 °C*
+
 ## A twelfth code review of `beta` (2026-12-25)
 
 Twelve findings, I-142 to I-153, all in the reading of numbers and each confirmed on the old engine before anything was changed; I-154 was found on the way.

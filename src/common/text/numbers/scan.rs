@@ -330,12 +330,45 @@ pub(crate) struct DecimalRange<'a> {
     pub right: Decimal<'a>,
 }
 
+/// A piece of [`ClassChain`]: the number of a class, or what is read as written.
+pub(crate) enum ClassPart<'a> {
+    Number(&'a str),
+    Written(String),
+}
+
+/// The two numbers of a range with their units, and the minus of the second.
+pub(crate) struct UnitRange<'a> {
+    pub left: (Decimal<'a>, UnitAt),
+    pub right: (Decimal<'a>, UnitAt),
+    pub minus: &'static str,
+}
+
+/// Classes that share their noun ([`Text::class_chain`]): their noun and the end
+/// of the last letter or number.
+pub(crate) struct ClassChain<'a> {
+    parts: Vec<ClassPart<'a>>,
+    pub noun: &'a str,
+    pub end: usize,
+}
+
+impl ClassChain<'_> {
+    /// The chain in words: `say` gives those of one number.
+    pub(crate) fn words(&self, say: impl Fn(&str) -> String) -> String {
+        let part = |part: &ClassPart| match part {
+            ClassPart::Number(number) => say(number),
+            ClassPart::Written(text) => text.clone(),
+        };
+        self.parts.iter().map(part).collect()
+    }
+}
+
 /// What joins two ordinals of a chain.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum ChainLink {
     Comma,
     Slash,
     Range,
+    /// A conjunction with its blanks, and with the comma before it: 1., 4., i 7.
     Word(String),
 }
 
@@ -347,7 +380,7 @@ impl ChainLink {
             ChainLink::Comma => ", ".to_owned(),
             ChainLink::Slash => part_break(),
             ChainLink::Range => " do ".to_owned(),
-            ChainLink::Word(word) => format!(" {word} "),
+            ChainLink::Word(word) => word.clone(),
         }
     }
 }
@@ -362,6 +395,16 @@ pub(crate) struct OrdinalChain<'a> {
     pub last: usize,
     pub end: usize,
     pub dotted: bool,
+    /// Whether the first number has no period: 3, 4. i 5. razred.
+    pub plain: bool,
+}
+
+/// Two dates that a dash joins: the day, the month and perhaps the year of the
+/// first, whether its last period is written, and where the second begins.
+pub(crate) struct DateRange<'a> {
+    pub left: Vec<&'a str>,
+    pub dotted: bool,
+    pub begin: usize,
 }
 
 impl OrdinalChain<'_> {
@@ -620,13 +663,10 @@ impl<'a> Text<'a> {
             }
         }
         let left = self.decimal_at(i)?;
-        let right_begin = match self.at(left.end) {
-            b'-' => left.end + 1,
-            _ if self.has(left.end, "\u{2013}") || self.has(left.end, "\u{2014}") => left.end + 3,
-            _ => return None,
-        };
-        // The days before a date's month: 15-20.3.
-        if self.date_at(right_begin) {
+        let right_begin = self.behind_dash(left.end)?;
+        // The days before a date's month: 15-20.3. (Two dates, 5.10–15.10., are read
+        // before this; Slike 5.10–5.12. are decimals)
+        if left.fraction.is_none() && self.date_at(right_begin) {
             return None;
         }
         let right = self.decimal_at(right_begin)?;
@@ -667,16 +707,109 @@ impl<'a> Text<'a> {
     /// before it counts (ISSUES.md I-152). The v is the Cyrillic one: the Latin is
     /// the Slovenian preposition (Bil je 1. v razredu).
     pub(crate) fn class_letter(self, pos: usize) -> Option<usize> {
+        self.letter_of_class(pos).filter(|&end| self.class_noun(end).is_some())
+    }
+
+    /// The end of a letter that can name a class, alone at or after `pos`.
+    fn letter_of_class(self, pos: usize) -> Option<usize> {
+        let begin = self.skip_spaces(pos);
+        let letter = self.letters_at(begin);
+        let end = begin + letter.len();
+        let name = latin(letter);
+        // (the Slovenian classes are a, b, c, č, d)
+        let named = name.len() == 1 && (matches!(name.as_bytes()[0], b'a'..=b'h') || letter == "в")
+            || ["č", "Č"].contains(&letter);
+        (named && !self.is_digit(end)).then_some(end)
+    }
+
+    /// The word for a class behind the blanks at `pos`.
+    fn class_noun(self, pos: usize) -> Option<&'a str> {
         const CLASSES: [&str; 5] = ["razred", "odjel", "odelj", "odjelj", "oddel"];
-        let letter = self.next_word(pos);
-        let name = latin(letter.word);
-        let class = self.next_word(letter.end);
-        (name.len() == 1
-            && (matches!(name.as_bytes()[0], b'a'..=b'h') || letter.word == "в")
-            && class.begin > letter.end
-            && class.lowercase
-            && CLASSES.iter().any(|stem| latin(class.word).starts_with(stem)))
-        .then_some(letter.end)
+        let class = self.next_word(pos);
+        let named = || CLASSES.iter().any(|stem| latin(class.word).starts_with(stem));
+        (class.begin > pos && class.lowercase && named()).then_some(class.word)
+    }
+
+    /// Several classes with letters that share their noun, from the first number
+    /// at `i`: 5. a i 5. b razreda, 4.a/4.b razred, 5. a, b i c razred, od 5. a do
+    /// 6. razreda (ISSUES.md I-163). `joining` are the words that may stand
+    /// between two of them, with the preposition before the first again: u 5. a i
+    /// u 5. b razredu.
+    pub(crate) fn class_chain(self, i: usize, joining: &[&str]) -> Option<ClassChain<'a>> {
+        // (a dash with blanks around it: 5. a – 5. c razreda, but the match 5. a – 5. b
+        // razred)
+        const APART: &str = " – ";
+        let mut parts = Vec::new();
+        let (mut letters, mut items) = (0, 0);
+        let mut pos = i;
+        loop {
+            let digits = self.digits_end(pos);
+            let numbered = digits > pos;
+            if numbered {
+                let is_ordinal = digits - pos <= 2 && self.at(pos) != b'0' && self.at(digits) == b'.';
+                if !is_ordinal || self.is_digit(digits + 1) {
+                    return None;
+                }
+                parts.push(ClassPart::Number(self.str(pos, digits)));
+                pos = digits + 1;
+            }
+            let letter = self.letter_of_class(pos);
+            if letter.is_none() && !numbered {
+                return None;
+            }
+            if let Some(end) = letter {
+                let blank = if numbered { " " } else { "" };
+                parts.push(ClassPart::Written(format!("{blank}{}", self.str(self.skip_spaces(pos), end))));
+                letters += 1;
+                pos = end;
+            }
+            items += 1;
+            if items > 16 {
+                return None; // (a long list is read again from every number in it)
+            }
+            if let Some(noun) = self.class_noun(pos) {
+                if latin(noun).ends_with('a') {
+                    for part in &mut parts {
+                        if matches!(part, ClassPart::Written(text) if text == APART) {
+                            *part = ClassPart::Written(" do ".to_owned());
+                        }
+                    }
+                }
+                return (letters > 0 && items > 1).then_some(ClassChain { parts, noun, end: pos });
+            }
+            let word = self.next_word(pos);
+            let mark = self.skip_spaces(pos);
+            let behind_comma = self.next_word(pos + 1);
+            // u 5. a i u 5. b, u 1. a, u 1. b i u 1. c razredu
+            let again = |word: Next<'a>| {
+                let next = self.skip_spaces(word.end);
+                (word.begin < word.end && word.word == self.prev_word(i).word && self.is_digit(next)).then_some(next)
+            };
+            let (link, next) = if self.at(pos) == b',' {
+                if behind_comma.lowercase && joining.contains(&latin(behind_comma.word).as_str()) {
+                    (format!(", {} ", behind_comma.word), self.skip_spaces(behind_comma.end))
+                } else if let Some(next) = again(behind_comma) {
+                    (format!(", {} ", self.prev_word(i).word), next)
+                } else {
+                    (", ".to_owned(), self.skip_spaces(pos + 1))
+                }
+            } else if self.at(pos) == b'/' {
+                (part_break(), pos + 1)
+            } else if let Some(next) = self.behind_dash(mark) {
+                let apart = mark > pos && self.skip_spaces(next) > next;
+                (if apart { APART } else { " do " }.to_owned(), self.skip_spaces(next))
+            } else if word.begin > pos && word.lowercase && joining.contains(&latin(word.word).as_str()) {
+                if let Some(next) = again(self.next_word(word.end)) {
+                    (format!(" {} {} ", word.word, self.prev_word(i).word), next)
+                } else {
+                    (format!(" {} ", word.word), self.skip_spaces(word.end))
+                }
+            } else {
+                return None;
+            };
+            parts.push(ClassPart::Written(link));
+            pos = next;
+        }
     }
 
     /// Ordinals of one phrase that a comma or a slash joins, from the first at
@@ -697,14 +830,35 @@ impl<'a> Text<'a> {
                 && !self.is_digit(end + 1))
             .then_some(end)
         };
-        let mut numbers = vec![(i, ordinal_end(i)?)];
+        let of_years = is_year(self.str(i, self.digits_end(i)));
+        let mut numbers = Vec::new();
         let mut links: Vec<ChainLink> = Vec::new();
         let mut dotted = true;
-        while dotted {
-            let after = numbers.last()?.1 + 1;
-            let word = self.next_word(after);
+        // Serbian writes no period before the comma: 3, 4. i 5. razred
+        let mut first = i;
+        while numbers.len() < 8
+            && ordinal_end(first).is_none()
+            && self.is_plain_before_comma(first)
+            && numbers.last().is_none_or(|&(begin, end)| self.str(begin, end).len() <= self.digits_end(first) - first)
+        {
+            let end = self.digits_end(first);
+            numbers.push((first, end));
+            links.push(ChainLink::Comma);
+            first = self.skip_spaces(end + 1);
+        }
+        let plain = numbers.len();
+        numbers.push((first, ordinal_end(first)?));
+        loop {
+            let &(begin, last_end) = numbers.last()?;
+            let after = last_end + usize::from(dotted);
+            let comma = self.at(after) == b',' && self.skip_spaces(after + 1) > after + 1;
+            let before_word = after + usize::from(comma);
+            let word = self.next_word(before_word);
             let joins = latin(word.word);
-            let (link, next) = if self.at(after) == b',' && self.skip_spaces(after + 1) > after + 1 {
+            let (link, next) = if word.begin > before_word && word.lowercase && joining.contains(&joins.as_str()) {
+                let link = format!("{} {joins} ", self.str(after, before_word));
+                (ChainLink::Word(link), self.skip_spaces(word.end))
+            } else if comma {
                 (ChainLink::Comma, self.skip_spaces(after + 1))
             } else if self.at(after) == b'/' {
                 (ChainLink::Slash, after + 1)
@@ -712,22 +866,33 @@ impl<'a> Text<'a> {
                 (ChainLink::Range, after + 1)
             } else if self.has(after, "\u{2013}") {
                 (ChainLink::Range, after + 3)
-            } else if word.begin > after && word.lowercase && joining.contains(&joins.as_str()) {
-                (ChainLink::Word(joins), self.skip_spaces(word.end))
             } else {
                 break;
             };
+            if numbers.len() == 32 {
+                return None;
+            }
+            let slash = matches!(link, ChainLink::Slash);
             let end = if let Some(end) = ordinal_end(next) {
+                // A season without its last period goes on only with another one
+                // (2019./20 i 2020./21), and behind years a day is another phrase
+                // (2010., 5. i 6. svibnja)
+                if !slash && (of_years || !dotted) && !is_year(self.str(next, end)) || slash && !dotted {
+                    break;
+                }
+                dotted = true;
                 end
-            } else if matches!(link, ChainLink::Slash) && links.is_empty() {
-                // 2009./10, 2005./06.
+            } else if slash && dotted && last_end - begin == 4 && !matches!(links.last(), Some(ChainLink::Slash)) {
+                // 2009./10, 2005./06., in every season of a list (ISSUES.md I-164)
                 let end = self.digits_end(next);
-                let year = numbers[0].1 - i == 4 && matches!(end - next, 2 | 4);
-                if !year || self.is_word(end) || matches!(self.at(end), b'/' | b'-') || self.is_digit(end + 1) {
+                let glued = self.is_word(end) || matches!(self.at(end), b'/' | b'-') || self.is_digit(end + 1);
+                if !matches!(end - next, 2 | 4) || glued {
                     return None;
                 }
                 dotted = self.at(end) == b'.';
                 end
+            } else if slash && links.is_empty() {
+                return None;
             } else {
                 break;
             };
@@ -738,16 +903,32 @@ impl<'a> Text<'a> {
         let slashes = links.iter().filter(|link| matches!(link, ChainLink::Slash)).count();
         let texts: Vec<&str> = numbers.iter().map(|&(begin, end)| self.str(begin, end)).collect();
         // (2005./06. is one of years too)
-        let years =
-            texts.iter().enumerate().all(|(k, text)| is_year(text) || slashes == 1 && k == 1 && text.len() == 2)
-                && is_year(texts[0]);
+        let second = |k: usize| k > 0 && links[k - 1] == ChainLink::Slash && is_year(texts[k - 1]);
+        let years = texts.iter().enumerate().all(|(k, text)| is_year(text) || second(k) && text.len() == 2);
         // A year and a day are two phrases: 2010., 5. i 6. svibnja
         let mixed = !years && texts.iter().any(|text| is_year(text));
         if commas + slashes == 0 || mixed || commas == links.len() && commas == 1 && !years {
             return None;
         }
+        // (... 4. i 5.: each greater than the one before)
+        let values = || texts.iter().map(|text| group_value(text));
+        let ascending = || values().zip(values().skip(1)).all(|(left, right)| left < right);
+        if plain > 0 && !(slashes == 0 && matches!(links.get(plain), Some(ChainLink::Word(_))) && ascending()) {
+            return None;
+        }
         let &(last, end) = numbers.last()?;
-        Some(OrdinalChain { numbers: texts, links, years, last, end, dotted })
+        Some(OrdinalChain { numbers: texts, links, years, last, end, dotted, plain: plain > 0 })
+    }
+
+    /// Whether a number of up to three digits stands at `pos` that a comma and a
+    /// blank set off from the next one.
+    fn is_plain_before_comma(self, pos: usize) -> bool {
+        let end = self.digits_end(pos);
+        (1..=3).contains(&(end - pos))
+            && self.at(pos) != b'0'
+            && self.at(end) == b','
+            && self.skip_spaces(end + 1) > end + 1
+            && self.is_digit(self.skip_spaces(end + 1))
     }
 
     /// Where the second of two dates without a year begins, written on to the first
@@ -878,6 +1059,154 @@ impl<'a> Text<'a> {
         (!groups.is_empty()).then_some((pos, groups))
     }
 
+    /// The word before the ranges of times that stand before `prev`, a comma, a slash
+    /// or a word joining the next range to them: ure in "ure 8.00-12.00 in
+    /// 13.00-15.00".
+    pub(crate) fn before_joined_times(self, prev: &Prev) -> Option<Prev> {
+        let mut found: Option<Prev> = None;
+        for _ in 0..8 {
+            let prev = found.as_ref().unwrap_or(prev);
+            let joined = ["i", "in", "и"].contains(&prev.word.as_str());
+            let mark = prev.word.is_empty() && prev.end > 0 && matches!(self.at(prev.end - 1), b',' | b'/');
+            let end = if joined { prev.ahead } else { prev.end - usize::from(mark) };
+            let is_time = |k: &usize| matches!(self.at(*k), b'0'..=b'9' | b'.' | b':' | b'-' | 0xE2 | 0x80 | 0x93);
+            let length = (0..end).rev().take(24).take_while(is_time).count();
+            if !(joined || mark) || length < 9 {
+                break;
+            }
+            found = Some(self.prev_word(end - length));
+        }
+        found
+    }
+
+    /// The word before the numbers of two parts that stand before `prev`, a comma or a
+    /// word joining the next one to them: točkama in "točkama 3.1., 3.2. i 3.3.".
+    pub(crate) fn before_joined_decimal(self, prev: &Prev) -> Option<Prev> {
+        let mut found: Option<Prev> = None;
+        for _ in 0..16 {
+            let prev = found.as_ref().unwrap_or(prev);
+            let joined = ["i", "ili", "te", "in", "ali", "ter", "do", "и"].contains(&prev.word.as_str());
+            let comma = prev.word.is_empty() && prev.end > 0 && self.at(prev.end - 1) == b',';
+            let end = if comma { prev.end - 1 } else { prev.ahead };
+            let is_part = |k: &usize| matches!(self.at(*k), b'0'..=b'9' | b'.');
+            let length = (0..end).rev().take(8).take_while(is_part).count();
+            if !(joined || comma) || !self.str(end - length, end).trim_end_matches('.').contains('.') {
+                break;
+            }
+            found = Some(self.prev_word(end - length));
+        }
+        found
+    }
+
+    /// Whether one of the words before `i` is one of time by `is_time_word`: the
+    /// word right before it, or across a colon, the verb to be and other days:
+    /// Radno vrijeme: 8.00-16.00, Delovni čas je 8.00-16.00.
+    pub(crate) fn behind_time_word(self, i: usize, is_time_word: impl Fn(&str) -> bool) -> bool {
+        let prev = self.prev_word(i);
+        let mut word = self.before_joined_times(&prev).unwrap_or(prev);
+        for _ in 0..3 {
+            let name = latin(&word.word);
+            if is_time_word(&name) {
+                return true;
+            }
+            let mark = if name.is_empty() && word.end > 0 { self.at(word.end - 1) } else { 0 };
+            if mark == b'.' {
+                // (pon. 8.00-16.00)
+                let day = latin(&self.prev_word(word.end - 1).word);
+                return (3..=4).contains(&day.len()) && is_time_word(&day);
+            }
+            let colon = mark == b':';
+            if !colon && name != "je" {
+                return false;
+            }
+            word = self.prev_word(if colon { word.end - 1 } else { word.begin });
+        }
+        false
+    }
+
+    /// Whether a dash or a hyphen before `i` joins it to a number: the third one of
+    /// 5:15-5:45-6:15.
+    fn behind_joined_number(self, i: usize) -> bool {
+        (0..i).rev().take(3).find(|&k| self.behind_dash(k) == Some(i)).is_some_and(|dash| {
+            let sign = ["%", "°", "°C", "°F"].iter().any(|sign| self.str(0, dash).ends_with(sign));
+            dash > 0 && (sign || self.is_digit(dash - 1))
+        })
+    }
+
+    /// Whether the two percentages of a range at `i` are the shares of a whole:
+    /// together a hundred, and a word that begins with one of `stems` before them in
+    /// the clause (Posjed lopte: 45%-55%, Rezultat referenduma 48%-52%).
+    pub(crate) fn are_shares(self, i: usize, range: &UnitRange, stems: &[&str]) -> bool {
+        let tenths = |number: &Decimal| {
+            let fraction = format!("{:0<3}", number.fraction.unwrap_or(""));
+            1000 * group_value(number.whole) + group_value(&fraction)
+        };
+        let whole = tenths(&range.left.0) + tenths(&range.right.0) == 100_000;
+        if range.left.1.0.symbol != "%" || !whole {
+            return false;
+        }
+        let mut word = self.prev_word(i);
+        for _ in 0..8 {
+            let name = latin(&word.word).to_lowercase();
+            if !name.is_empty() && stems.iter().any(|stem| name.starts_with(stem)) {
+                return true;
+            }
+            if !name.is_empty() {
+                word = self.prev_word(word.begin);
+                continue;
+            }
+            let Some(mark) = self.str(0, word.end).chars().next_back() else { break };
+            if matches!(mark, '.' | '!' | '?' | ';' | '\n') {
+                break;
+            }
+            word = self.prev_word(word.end - mark.len_utf8());
+        }
+        false
+    }
+
+    /// Two clock times with a colon that a dash or a hyphen written on to both
+    /// joins, at `i`: 8:30–16:00, 08:00-16:00, 9:00-24:00 (ISSUES.md I-156). The
+    /// groups of both and the end. Behind a letter the second is the offset of a
+    /// time zone (T11:09-05:00), and more than two are no range (the score
+    /// 20:15-18:22-21:19), but for two ranges: 8:00-12:00/16:00-20:00.
+    pub(crate) fn clock_range(self, i: usize) -> Option<([Vec<&'a str>; 2], usize)> {
+        let (range, end) = self.clock_pair(i).filter(|_| !self.after_letter(i) && !self.behind_joined_number(i))?;
+        // (Rezultat setova 21:18-21:15, Setovi: 21:18-19:21, 28:25 (14:12-14:13))
+        let mut prev = self.prev_word(i);
+        let bracket = prev.word.is_empty() && self.at(prev.end.wrapping_sub(1)) == b'(';
+        if bracket || prev.word.is_empty() && self.at(prev.end.wrapping_sub(1)) == b':' {
+            prev = self.prev_word(prev.end - 1);
+        }
+        const SCORES: [&str; 8] = ["rezultat", "set", "gem", "poluvr", "polčas", "četvrtin", "trećin", "tretjin"];
+        let name = latin(&prev.word);
+        let behind_score = bracket
+            && self.is_digit(prev.begin)
+            && self.at(prev.begin.wrapping_sub(1)) == b':'
+            && self.parse_time(self.digits_begin(prev.begin - 1)).is_none();
+        let score = behind_score || SCORES.iter().any(|stem| name.starts_with(stem));
+        if score || range[0][0] == range[1][0] && range[1][1] <= range[0][1] {
+            return None;
+        }
+        let goes_on = match self.at(end) {
+            b':' => self.is_digit(end + 1),
+            b'/' => self.is_digit(end + 1) && self.clock_pair(end + 1).is_none(),
+            _ => self.behind_dash(end).is_some_and(|next| self.is_digit(next)),
+        };
+        (!goes_on).then_some((range, end))
+    }
+
+    /// Two clock times with a dash or a hyphen between them, whatever stands around
+    /// them.
+    fn clock_pair(self, i: usize) -> Option<([Vec<&'a str>; 2], usize)> {
+        let time_at = |pos: usize| {
+            let midnight = self.has(pos, "24:00") && !self.is_digit(pos + 5) && self.at(pos + 5) != b':';
+            self.parse_time(pos).or_else(|| midnight.then(|| (pos + 5, vec!["24", "00"])))
+        };
+        let (left_end, left) = time_at(i)?;
+        let (end, right) = time_at(self.behind_dash(left_end)?)?;
+        (left.len() == right.len() || self.at(left_end) != b'-').then_some(([left, right], end))
+    }
+
     /// A date at position `i`: day 1-31, a period, month 1-12, a period, a
     /// year of two or four digits, and no digit after that ("7.10.2026",
     /// "07.10.26"). One space may follow each period, as the orthography
@@ -920,6 +1249,10 @@ impl<'a> Text<'a> {
         if self.is_separator_between_digits(pos) {
             return None;
         }
+        // Sastanak 5.10. 18:00: the hour
+        if self.at(pos) == b':' && self.is_digit(pos + 1) {
+            return None;
+        }
         // Chrome 18.2.12, verzija 10.5.12 (with a year of four digits it is the
         // date of the version)
         if groups[2].len() == 2 && self.is_version(i) {
@@ -945,11 +1278,106 @@ impl<'a> Text<'a> {
         }
         let year = month_end + 1 + usize::from(self.at(month_end + 1) == b' ');
         // Koristim iOS 18.2.: a version at the end of a sentence
-        (!self.is_digit(year) && !(month == day_end + 1 && self.is_version(pos))).then_some(DayMonth {
-            day_end,
-            month,
-            month_end,
-        })
+        let ends = !self.is_digit(year) || year > month_end + 1 && self.is_time_or_score(year);
+        (ends && !(month == day_end + 1 && self.is_version(pos))).then_some(DayMonth { day_end, month, month_end })
+    }
+
+    /// Whether what a date can have behind it, so that it is no year, stands at
+    /// `pos`: a clock time or a score (5.10. 18:00, 31.12. 24:00, 5.10. 18.00, 5.10.
+    /// 28:25).
+    pub(crate) fn is_time_or_score(self, pos: usize) -> bool {
+        let end = self.digits_end(pos);
+        if !(1..=2).contains(&(end - pos)) {
+            return false;
+        }
+        let minutes_end = self.digits_end(end + 1);
+        let minutes = group_value(self.str(end + 1, minutes_end));
+        let time = self.at(end) == b'.' && minutes_end == end + 3 && minutes < 60 && {
+            // (5.10. 18.11.: two dates)
+            let dotted = self.at(minutes_end) == b'.' && (1..=12).contains(&minutes);
+            group_value(self.str(pos, end)) <= 24 && !dotted && !self.is_separator_between_digits(minutes_end)
+        };
+        time || self.at(end) == b':' && self.is_digit(end + 1)
+    }
+
+    /// Whether a numeric date ends before `i`, so that the number there is the hour:
+    /// 5.10. 18.00, 5. 10. 2026. 18.00.
+    pub(crate) fn behind_date(self, i: usize) -> bool {
+        let end = self.blanks_begin(i);
+        let mut pos = end;
+        for group in 0..3 {
+            let blank = group > 0 && self.at(pos.wrapping_sub(1)) == b' ';
+            let mark = pos - usize::from(blank);
+            let dotted = self.at(mark.wrapping_sub(1)) == b'.';
+            if end == i || !dotted && group > 0 {
+                return false;
+            }
+            let digits_end = mark - usize::from(dotted);
+            pos = self.digits_begin(digits_end);
+            if pos == digits_end || digits_end - pos > 4 {
+                return false;
+            }
+            let date = self.parse_date(pos).map(|(stop, _)| stop);
+            let date = date.or_else(|| self.parse_day_month(pos).map(|date| date.month_end));
+            if group > 0 && date.is_some_and(|stop| stop == end || stop + 1 == end) {
+                return true;
+            }
+        }
+        false
+    }
+
+    /// Where the digits begin that end at `end`.
+    pub(crate) fn digits_begin(self, end: usize) -> usize {
+        end - (0..end).rev().take_while(|&k| self.is_digit(k)).count()
+    }
+
+    /// Where the number begins whose letter `word` is: 5.a, 5a.
+    pub(crate) fn lettered_number(self, word: &Prev) -> Option<usize> {
+        let letter = word.word.chars().next_back().filter(|letter| letter.is_alphabetic())?;
+        let mut end = word.end - letter.len_utf8();
+        if end > 1 && end == word.begin && self.at(end - 1) == b'.' {
+            end -= 1;
+        } else if end == word.begin {
+            return None;
+        }
+        Some(self.digits_begin(end)).filter(|&begin| begin < end && begin <= word.begin)
+    }
+
+    /// Two dates that a dash or a hyphen written on to both joins, at `i`:
+    /// 5.10.-15.10., 1.9-30.9., 1.10.2026.–31.12.2026. (ISSUES.md I-156).
+    pub(crate) fn date_range(self, i: usize) -> Option<DateRange<'a>> {
+        let (left, end) = if let Some((end, groups)) = self.parse_date(i).filter(|(_, groups)| groups[2].len() == 4) {
+            (groups.to_vec(), end)
+        } else {
+            let day_end = self.digits_end(i);
+            let month = day_end + 1;
+            let end = self.digits_end(month);
+            let (day, name) = (self.str(i, day_end), self.str(month, end));
+            let fits = self.at(day_end) == b'.'
+                && (1..=2).contains(&day.len())
+                && (1..=31).contains(&group_value(day))
+                && (1..=2).contains(&name.len())
+                && (1..=12).contains(&group_value(name));
+            fits.then(|| (vec![day, name], end))?
+        };
+        let dotted = self.at(end) == b'.';
+        let begin = self.behind_dash(end + usize::from(dotted))?;
+        self.date_at(begin).then_some(DateRange { left, dotted, begin })
+    }
+
+    /// The hours with their unit that a dash or a hyphen joins, at `i`: 8h-16h,
+    /// 7:30h-15:30h. The end of the first number and where the second begins.
+    pub(crate) fn hours_range(self, i: usize) -> Option<(usize, usize)> {
+        let hour = |pos: usize| {
+            let end = self.digits_end(pos);
+            let minutes = matches!(self.at(end), b':' | b'.') && self.digits_end(end + 1) == end + 3;
+            let stop = if minutes { end + 3 } else { end };
+            let is_hour = (1..=2).contains(&(end - pos)) && group_value(self.str(pos, end)) <= 24;
+            (is_hour && self.letters_at(stop) == "h").then_some(stop)
+        };
+        let end = hour(i)?;
+        let begin = self.behind_dash(end + 1)?;
+        hour(begin).map(|_| (end, begin))
     }
 
     /// A date, with or without a year, at `pos`.
@@ -989,7 +1417,8 @@ impl<'a> Text<'a> {
         let mut end = pos + unit.symbol.len();
         let mut scale = "";
         // The degree's scale: °C, °F
-        if k == 3 && end < self.len() && !self.is_word(end + 1) {
+        let ends_at = |pos: usize| self.letters_at(pos).is_empty() && !self.is_digit(pos);
+        if k == 3 && end < self.len() && ends_at(end + 1) {
             scale = match self.at(end) {
                 b'C' | b'c' => celsius,
                 b'F' | b'f' => " Fahrenheita",
@@ -997,7 +1426,67 @@ impl<'a> Text<'a> {
             };
             end += usize::from(!scale.is_empty());
         }
-        (!self.is_letter(end)).then_some((unit, end, scale))
+        self.letters_at(end).is_empty().then_some((unit, end, scale))
+    }
+
+    /// A range whose two numbers have the same unit's sign, percent or degrees,
+    /// at `i`: 5 °C–10 °C, 10%-20%, 17°–19°C (ISSUES.md I-167). As in every other
+    /// range the dash is written on to both and the second number is the greater,
+    /// also behind a minus: -10 °C–5 °C, -10 °C–-5 °C.
+    pub(crate) fn unit_range(
+        self,
+        i: usize,
+        units: &'static [Unit; 4],
+        celsius: &'static str,
+    ) -> Option<UnitRange<'a>> {
+        if self.behind_joined_number(i) {
+            return None;
+        }
+        let minus_at = |pos: usize| {
+            // (–10 °C–5 °C: the en dash is written for the minus too)
+            let long = self.has(pos, "\u{2212}") || self.has(pos, "\u{2013}");
+            if long { 3 } else { usize::from(self.at(pos) == b'-') }
+        };
+        let below_zero = [1, 3].iter().any(|&n| {
+            let joined = i > n && (self.after_letter(i - n) || self.is_digit(i - n - 1));
+            i >= n && minus_at(i - n) == n && !joined
+        });
+        // (1000 °C-1200 °C)
+        let number_at = |pos: usize| {
+            let end = self.digits_end(pos);
+            let whole = end - pos == 4 && self.at(pos) != b'0' && !self.is_separator_between_digits(end);
+            self.decimal_at(pos)
+                .or_else(|| whole.then(|| Decimal { whole: self.str(pos, end), comma: false, fraction: None, end }))
+        };
+        let left = number_at(i)?;
+        let left_unit = self.unit_at(left.end, units, celsius)?;
+        let begin = self.behind_dash(left_unit.1)?;
+        let minus = minus_at(begin);
+        let right = number_at(begin + minus)?;
+        let right_unit = self.unit_at(right.end, units, celsius)?;
+        let same = left_unit.0.symbol == right_unit.0.symbol
+            && (left_unit.2 == right_unit.2 || left_unit.2.is_empty())
+            && ["%", "°"].contains(&left_unit.0.symbol);
+        let ascending = match (below_zero, minus > 0) {
+            (false, false) => left.is_less(&right),
+            (below_left, below_right) => below_left && (!below_right || right.is_less(&left)),
+        };
+        // (the angles 30°-60°-90°)
+        let goes_on = self.behind_dash(right_unit.1).is_some_and(|next| self.is_digit(next));
+        (same && ascending && !goes_on).then_some(UnitRange {
+            left: (left, left_unit),
+            right: (right, right_unit),
+            minus: if minus > 0 { "minus " } else { "" },
+        })
+    }
+
+    /// Where what a dash or a hyphen at `pos` joins to the text before it begins.
+    pub(crate) fn behind_dash(self, pos: usize) -> Option<usize> {
+        if self.has(pos, "\u{2013}") || self.has(pos, "\u{2014}") {
+            Some(pos + 3)
+        } else {
+            (self.at(pos) == b'-').then_some(pos + 1)
+        }
     }
 }
 

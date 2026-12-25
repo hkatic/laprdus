@@ -2238,7 +2238,7 @@ fn in_language(language: Language, croatian: &str) -> String {
     let mut text = croatian.to_owned();
     if language != Croatian {
         for (from, to) in [
-            ("tisućite", "hiljadite"),
+            ("tisućit", "hiljadit"),
             ("tisuću", "hiljadu"),
             ("tisuće", "hiljade"),
             ("tisuća", "hiljada"),
@@ -2340,7 +2340,7 @@ fn a_year_is_a_year_whatever_follows_it() {
         ("Bilo je 1995. Danas", "Bilo je tisuću devetsto devedeset pet. Danas"),
     ]);
     assert_eq!(numbers(Croatian, "1000. korisnik"), "tisućiti korisnik");
-    assert_eq!(numbers(Croatian, "u članku 1244. stoji"), "u članku tisuću dvjesto četrdeset četiri stoji");
+    assert_eq!(numbers(Croatian, "u članku 1244. stoji"), "u članku tisuću dvjesto četrdeset četvrtom stoji");
 }
 
 /// ISSUES.md I-145: *0,5-1 ml* was *nula zarez pet-jedan ml*, a word of its own
@@ -2547,5 +2547,868 @@ fn an_ordinal_before_dana_at_the_head_of_a_phrase() {
         ("8. i 11. dana", "osmog i jedanaestog dana"),
         ("2. nagrada", "druga nagrada"),
         ("1. strana", "prva strana"),
+    ]);
+}
+
+/// ISSUES.md I-155: *1700. godišnjica* was the year, *sedamstote godišnjica*.
+#[test]
+fn an_anniversary_and_a_place_over_a_thousand_are_counted() {
+    assert_southern(&[
+        ("Slavi se 1700. godišnjica", "Slavi se tisuću sedamstota godišnjica"),
+        ("Danas je 1100. obljetnica", "Danas je tisuću stota obljetnica"),
+        ("na 1700. godišnjicu", "na tisuću sedamstotu godišnjicu"),
+        ("na 1050. mjestu", "na tisuću pedesetom mjestu"),
+        ("Rođeno je 1000. dijete", "Rođeno je tisućito dijete"),
+        ("1000. korisnik", "tisućiti korisnik"),
+        ("Nakon 1000. nastupa", "Nakon tisućitog nastupa"),
+        ("Odigrana je 1000. predstava", "Odigrana je tisućita predstava"),
+        ("On je naš 2000. član", "On je naš dvije tisućiti član"),
+        ("Ronaldo se približava 1000. golu", "Ronaldo se približava tisućitom golu"),
+        // Still the year
+        ("Godine 2000. mjesto je raslo", "Godine dvije tisućite mjesto je raslo"),
+        ("Od 1500. član je hanze", "Od tisuću petstote član je hanze"),
+        ("Klub je 1995. osnovan", "Klub je tisuću devetsto devedeset pete osnovan"),
+        ("1995. godišnji odmor", "tisuću devetsto devedeset pete godišnji odmor"),
+        ("Već 1800. mjesto je imalo crkvu", "Već tisuću osamstote mjesto je imalo crkvu"),
+        ("Klub je 1950. obljetnicu proslavio", "Klub je tisuću devetsto pedesete obljetnicu proslavio"),
+        ("Sud je 2000. korisniku odobrio", "Sud je dvije tisućite korisniku odobrio"),
+        ("Održali su svoj 2000. koncert", "Održali su svoj dvije tisućiti koncert"),
+    ]);
+}
+
+/// ISSUES.md I-156: *8:30-16:00* was two times with nothing between them.
+#[test]
+fn a_range_of_clock_times_with_a_hyphen() {
+    let b = &brk();
+    let from_eight = &format!("osam{b}trideset do šesnaest{b}nula nula");
+    let from_nine = &format!("devet{b}nula nula do sedamnaest{b}nula nula");
+    assert_southern(&[
+        ("Radno vrijeme 8:30-16:00", &format!("Radno vrijeme {from_eight}")),
+        ("radi 9:00-17:00", &format!("radi {from_nine}")),
+        ("radi 09:00-17:00", &format!("radi {from_nine}")),
+        ("radi 09:00–17:00", &format!("radi {from_nine}")),
+        ("radi 9.00-17.00 sati", &format!("radi {from_nine} sati")),
+        ("od 9.00-17.00", &format!("od {from_nine}")),
+        ("Radno vrijeme 9.00-17.00", &format!("Radno vrijeme {from_nine}")),
+        ("Radno vrijeme 8.30-16.00 i 9.00-17.00", &format!("Radno vrijeme {from_eight} i {from_nine}")),
+        ("od 7.30-20 sati", &format!("od sedam{b}trideset do dvadeset sati")),
+        ("0:00-24:00", &format!("nula{b}nula nula do dvadeset četiri{b}nula nula")),
+        ("Radno vrijeme: 8.30-16.00", &format!("Radno vrijeme: {from_eight}")),
+        ("od 8.30–16:00", &format!("od {from_eight}")),
+        ("od 7:30-20 sati", &format!("od sedam{b}trideset do dvadeset sati")),
+        ("od 7.30-20h", &format!("od sedam{b}trideset do dvadeset h")),
+        ("od 9.00–17.00 s prekidom", &format!("od {from_nine} s prekidom")),
+        ("8.30–16.00/9.00–17.00", &format!("{from_eight}/{from_nine}")),
+        ("radi od 0.00-24.00", &format!("radi od nula{b}nula nula do dvadeset četiri{b}nula nula")),
+        ("Sastanak 5.10. 9:00-17:00", &format!("Sastanak petog{b}desetog {from_nine}")),
+        // Decimals, and two items
+        ("oko 0.02-0.03 mg", "oko nula\u{2024}nula dva do nula\u{2024}nula tri mg"),
+        ("od 1.50-2.50 m", "od jedan\u{2024}pedeset do dva\u{2024}pedeset m"),
+        ("od 1.50-2.50 posto", "od jedan\u{2024}pedeset do dva\u{2024}pedeset posto"),
+        ("Od 2.40-3.50 ha", "Od dva\u{2024}četrdeset do tri\u{2024}pedeset ha"),
+        ("CI 1.07–1.19", "CI jedan\u{2024}nula sedam do jedan\u{2024}devetnaest"),
+        ("20.15-20.30 sekundi", "dvadeset\u{2024}petnaest do dvadeset\u{2024}trideset sekundi"),
+        (
+            "Rezultat setova 21:18-21:15",
+            &format!("Rezultat setova dvadeset jedan{b}osamnaest-dvadeset jedan{b}petnaest"),
+        ),
+        ("5:15-5:45-6:15", &format!("pet{b}petnaest-pet{b}četrdeset pet-šest{b}petnaest")),
+        ("8:30 - 16:00", &format!("osam{b}trideset - šesnaest{b}nula nula")),
+    ]);
+    let until_four = &format!("osem{b}trideset do šestnajst{b}nič nič");
+    assert_slovenian(&[
+        ("Odprto 8:30-16:00", &format!("Odprto {until_four}")),
+        ("od 8:00-16:00", "od osmih do šestnajstih"),
+        ("od 8:30-16:00", &format!("od osmih{b}trideset do šestnajstih")),
+        ("od 8:00-16:00 ure", "od osme do šestnajste ure"),
+        ("ob 8:00-9:00 uri", "ob osmi do deveti uri"),
+        ("med 8.30-10.00", &format!("med osmo{b}trideset in deseto")),
+        ("Odprta je med 8:00-10:00.", "Odprta je med osmo in deseto."),
+        ("Delovni čas: 8.00-16.00", &format!("Delovni čas: osem{b}nič nič do šestnajst{b}nič nič")),
+        ("Odprto od 08.00-16.00 ure", "Odprto od osme do šestnajste ure"),
+        ("od 7.30-20. ure", &format!("od sedmih{b}trideset do dvajsete ure")),
+        ("od 0.00-24.00", &format!("od nič{b}nič nič do štiriindvajset{b}nič nič")),
+        (
+            "Seja bo 5.10. 17:00-19:00 v sobi",
+            &format!("Seja bo petega{b}desetega sedemnajst{b}nič nič do devetnajst{b}nič nič v sobi"),
+        ),
+        ("od 5.10-12.10. v galeriji", &format!("od petega{b}desetega do dvanajstega{b}desetega v galeriji")),
+        ("od 1.50–2.50 evra", "od ena\u{2024}petdeset do dva\u{2024}petdeset evra"),
+        ("od 1.50-2.50 milijona evrov", "od ena\u{2024}petdeset do dva\u{2024}petdeset milijona evrov"),
+        ("Čas 10.05-10.15 sekunde", "Čas deset\u{2024}nič pet do deset\u{2024}petnajst sekunde"),
+        ("od 18:30-19:30 ure", &format!("od osemnajst{b}trideset do devetnajste ure in trideset minut")),
+        ("od 1.50-2.50 evra", "od ena\u{2024}petdeset do dva\u{2024}petdeset evra"),
+        ("od 0.02-0.03 mg", "od nič\u{2024}nič dva do nič\u{2024}nič tri mg"),
+    ]);
+}
+
+/// ISSUES.md I-157: *Stavak 1. primjenjuje se* was *stavak prvo primjenjuje se*.
+#[test]
+fn an_ordinal_behind_the_part_of_a_law_agrees_with_it() {
+    assert_southern(&[
+        ("Stavak 1. primjenjuje se", "Stavak prvi primjenjuje se"),
+        ("Članak 5. mijenja se", "Članak peti mijenja se"),
+        ("U članku 12. nalaze se", "U članku dvanaestom nalaze se"),
+        ("iz članka 5. stavka 2. ovoga zakona", "iz članka petog stavka drugog ovoga zakona"),
+        ("u skladu s člankom 5. stavkom 2. ove odluke", "u skladu s člankom petim stavkom drugim ove odluke"),
+        ("Stavci 1., 2. i 3. primjenjuju se", "Stavci prvi, drugi i treći primjenjuju se"),
+        ("iz članaka 5. i 6. ovoga zakona", "iz članaka petog i šestog ovoga zakona"),
+        ("Primjenjuju se članci 8. i 9.", "Primjenjuju se članci osmi i deveti."),
+        ("Točka 3. briše se", "Točka treća briše se"),
+        ("u točkama 1. i 2. navodi se", "u točkama prvoj i drugoj navodi se"),
+        ("članka 17. stavka 2. trećeg podstavka", "članka sedamnaestog stavka drugog trećeg podstavka"),
+        ("Stavka 1. omogućio je popust", "Stavka prva omogućio je popust"),
+        ("poglavlje 3. govori o tome", "poglavlje treće govori o tome"),
+        ("U poglavlju 5. opisan je postupak", "U poglavlju petom opisan je postupak"),
+        ("otvorila je poglavlja 23. i 24. lani", "otvorila je poglavlja dvadeset treće i dvadeset četvrto lani"),
+        ("Na osnovu člana 5. direktor odlučuje", "Na osnovu člana petog direktor odlučuje"),
+        ("Podložno stavku 2. ovog članka", "Podložno stavku drugom ovog članka"),
+        ("u člancima 5. i 6. ovoga zakona", "u člancima petom i šestom ovoga zakona"),
+        ("propisano člancima 5. i 6. ovoga zakona", "propisano člancima petim i šestim ovoga zakona"),
+        ("u članku 5. Zakona o radu", "u članku petom Zakona o radu"),
+        ("U članku 5. stavci 1. i 2. mijenjaju se", "U članku petom stavci prvi i drugi mijenjaju se"),
+        (
+            "Na temelju članka 5. stavka 1. točke 3. i 4. ovog Zakona",
+            "Na temelju članka petog stavka prvog točke treće i četvrte ovog Zakona",
+        ),
+        ("U zakonu iz 2014. članak 5. glasi", "U zakonu iz dvije tisuće četrnaeste članak peti glasi"),
+        ("U gore navedenim člancima 5. i 6. propisane su", "U gore navedenim člancima petom i šestom propisane su"),
+        ("Članci 5. do 7. i 9. do 12. brišu se", "Članci peti do sedmi i deveti do dvanaesti brišu se"),
+        ("Točke od 1. do 5. brišu se", "Točke od prve do pete brišu se"),
+        ("U člancima od 5. do 9. opisan je", "U člancima od petog do devetog opisan je"),
+        ("Prema članku 5., radnik ima pravo", "Prema članku petom, radnik ima pravo"),
+        ("Prema članku 230. KZ-a", "Prema članku dvjesto tridesetom KZ-a"),
+        ("Prema članku 1061. ovog zakona", "Prema članku tisuću šezdeset prvom ovog zakona"),
+        ("Na osnovu čl. 5. i 6. ovog zakona", "Na osnovu čl. petog i šestog ovog zakona"),
+        ("U Prilogu 1. točka 3. mijenja se", "U Prilogu prvom točka treća mijenja se"),
+        (
+            "u točkama 3.1., 3.2. i 3.3. ovog priloga",
+            "u točkama tri\u{2024}jedan., tri\u{2024}dva i tri\u{2024}tri ovog priloga",
+        ),
+        // Serbian writes no period before the comma
+        ("U stavovima 1, 2. i 3. ovog člana", "U stavovima prvom, drugom i trećem ovog člana"),
+        ("stavovi 3, 4. i 5. postaju", "stavovi treći, četvrti i peti postaju"),
+        // The end of a sentence
+        ("Vidi članak 5. Danas je sunčano", "Vidi članak pet. Danas je sunčano"),
+        // The number counts what stands behind it
+        ("2. stavak 5. simfonije", "drugi stavak pete simfonije"),
+        ("iz prvog stavka 5. simfonije", "iz prvog stavka pete simfonije"),
+        ("član 3. bataljona", "član trećeg bataljona"),
+        ("član 4. gardijske brigade", "član četvrte gardijske brigade"),
+        ("završni stavak 9. simfonije", "završni stavak devete simfonije"),
+        ("glavna točka 12. sjednice", "glavna točka dvanaeste sjednice"),
+        ("odlomak 5. poglavlja romana", "odlomak petog poglavlja romana"),
+        ("uvodni članak 3. broja", "uvodni članak trećeg broja"),
+        ("Prema članku 76. godišnji odmor", "Prema članku sedamdeset šestom godišnji odmor"),
+        ("Glavna točka 12. redovite sjednice", "Glavna točka dvanaeste redovite sjednice"),
+        ("Bio je član 5. eskadrile", "Bio je član pete eskadrile"),
+        ("Članovi 2. smjene dolaze", "Članovi druge smjene dolaze"),
+        ("točka 7. listopada", "točka sedmog listopada"),
+        // A verb alone, a rank and a ruler
+        ("Marija je 3. došla na cilj", "Marija je treća došla na cilj"),
+        ("Klub kao 3. ulazi u doigravanje", "Klub kao treći ulazi u doigravanje"),
+        ("Od 1. zatvara se cesta", "Od prvog zatvara se cesta"),
+        ("Karlo 5. bio je car", "Karlo peti bio je car"),
+        ("Elizabeta 2. umrla je lani", "Elizabeta druga umrla je lani"),
+        ("Odbor Parlamenta 5. primjećuje da", "Odbor Parlamenta pet primjećuje da"),
+        ("7. naglašava važnost", "sedam naglašava važnost"),
+        ("54. smatra da je", "pedeset četiri smatra da je"),
+    ]);
+    for language in [Serbian, Bosnian] {
+        for (text, expected) in [
+            ("Stav 2. briše se", "Stav drugi briše se"),
+            ("u članu 5. stavu 2. ovog zakona", "u članu petom stavu drugom ovog zakona"),
+            ("iz tačke 3. ovog člana", "iz tačke treće ovog člana"),
+            ("Stavovi 2. i 3. brišu se", "Stavovi drugi i treći brišu se"),
+            ("U stavu 2. riječi", "U stavu drugom riječi"),
+            ("u stavci 2. računa", "u stavci drugoj računa"),
+            // stavka, an item: the paragraph is stav
+            ("Kliknite na stavku 3. u meniju", "Kliknite na stavku treću u meniju"),
+            ("Pogledajte stavke 3. i 4. na računu", "Pogledajte stavke treću i četvrtu na računu"),
+            ("Podložno stavku 2. ovog člana", "Podložno stavku drugom ovog člana"),
+            ("Pod stavkom 4. navedeni su prihodi", "Pod stavkom četvrtom navedeni su prihodi"),
+        ] {
+            assert_eq!(numbers(language, text), expected, "{language:?} {text}");
+        }
+    }
+}
+
+/// ISSUES.md I-158: *školska 2023./2024. godina* was *trećih, četvrtih godina*.
+#[test]
+fn godina_behind_a_year_is_the_nominative() {
+    let b = &brk();
+    assert_southern(&[
+        ("Nova 2011. godina", "Nova dvije tisuće jedanaesta godina"),
+        (
+            "Nova školska 2023./2024. godina",
+            &format!("Nova školska dvije tisuće dvadeset treća{b}dvije tisuće dvadeset četvrta godina"),
+        ),
+        ("početkom 1990. godina", "početkom tisuću devetsto devedesetih godina"),
+        ("konac 80. godina", "konac osamdesetih godina"),
+        ("do 80. godina", "do osamdesetih godina"),
+        ("od 1960-1970. godina", "od tisuću devetsto šezdesetih do tisuću devetsto sedamdesetih godina"),
+        ("Njegova 40. godina bila je teška", "Njegova četrdeseta godina bila je teška"),
+        ("80. godina prošlog stoljeća bio je poznat", "osamdesetih godina prošlog stoljeća bio je poznat"),
+        ("Izgrađena je 70. godina prošlog stoljeća", "Izgrađena je sedamdesetih godina prošlog stoljeća"),
+        (
+            "2010. i 2020. godina bile su rekordne",
+            "dvije tisuće deseta i dvije tisuće dvadeseta godina bile su rekordne",
+        ),
+        ("Kad je počela 1990. godina", "Kad je počela tisuću devetsto devedeseta godina"),
+        ("2. godina studija", "druga godina studija"),
+    ]);
+}
+
+/// ISSUES.md I-159: *bez 1 krumpira* was *bez jedan krumpira*.
+#[test]
+fn nouns_spelled_like_verbs_are_counted() {
+    assert_southern(&[
+        ("bez 1 krumpira", "bez jednog krumpira"),
+        ("od 1 poglavlja do kraja", "od jednog poglavlja do kraja"),
+        ("za 1 postaju", "za jednu postaju"),
+        ("od 1-2 krumpira", "od jednog do dva krumpira"),
+        ("2 prodaje", "dvije prodaje"),
+        ("nakon 2. udaje", "nakon druge udaje"),
+        ("u 1. pobjedi sezone", "u prvoj pobjedi sezone"),
+        ("Dobili su 31 milijardu", "Dobili su trideset jednu milijardu"),
+        // A masculine genitive is no feminine nominative
+        ("ukupno 71 leptira", "ukupno sedamdeset jedan leptira"),
+        ("samo 1 došla je", "samo jedna došla je"),
+        ("od ukupno 21 zemlje", "od ukupno dvadeset jedne zemlje"),
+        ("od preostalih 21 poglavlja", "od preostalih dvadeset jednog poglavlja"),
+        ("od 101 odluka", "od sto jedne odluka"),
+        ("s 1 medaljom", "s jednom medaljom"),
+        ("s 1 mrežom", "s jednom mrežom"),
+        ("s 1 prijateljem", "s jednim prijateljem"),
+        ("s 1 gradom", "s jednim gradom"),
+        ("od 1 litra", "od jednog litra"),
+        // Verbs
+        ("grupu 1 karakteriziraju", "grupu jedan karakteriziraju"),
+        ("Od 1 počinje", "Od jedan počinje"),
+    ]);
+}
+
+/// ISSUES.md I-160: *Taj igrač 2 godine nije igrao* was *igrač dva godine*.
+#[test]
+fn one_and_two_behind_a_name_agree_with_a_noun() {
+    assert_southern(&[
+        ("Taj igrač 2 godine nije igrao", "Taj igrač dvije godine nije igrao"),
+        ("Uređaj 2 godine jamstva", "Uređaj dvije godine jamstva"),
+        ("Ekran 1 sekundu ostaje uključen", "Ekran jednu sekundu ostaje uključen"),
+        ("igrač 1 pobjeđuje", "igrač jedan pobjeđuje"),
+        ("igrač 2 postaje prvak", "igrač dva postaje prvak"),
+        ("epizoda 2 počinje", "epizoda dva počinje"),
+        ("igrač 1 dugo čeka", "igrač jedan dugo čeka"),
+        ("Epizoda 2 serije", "Epizoda dva serije"),
+        ("Terminal 2 zračne luke", "Terminal dva zračne luke"),
+        ("Sezona 1 epizoda 2", "Sezona jedan epizoda dva"),
+        ("U sezoni 1 epizodi 5", "U sezoni jedan epizodi pet"),
+        ("Na primjer 1 jabuka", "Na primjer jedna jabuka"),
+    ]);
+}
+
+/// ISSUES.md I-161: *22 °C→24 °C* was *°C→*, the sign without its name.
+#[test]
+fn a_unit_before_a_dash_or_an_arrow() {
+    assert_eq!(
+        numbers(Croatian, "22 °C→24 °C").replace("  ", " "),
+        "dvadeset dva stupnja Celzija → dvadeset četiri stupnja Celzija"
+    );
+    assert_eq!(numbers(Croatian, "samo 50%— kaže"), "samo pedeset posto — kaže");
+}
+
+/// ISSUES.md I-162: *Temperature od 5.3. do 10.3.* were decimals.
+#[test]
+fn a_date_behind_what_is_measured() {
+    let b = &brk();
+    assert_southern(&[
+        (
+            "Temperature od 5.3. do 10.3. bile su niske",
+            &format!("Temperature od petog{b}trećeg do desetog{b}trećeg bile su niske"),
+        ),
+        ("Verzija je 5.3. objavljena", &format!("Verzija je petog{b}trećeg objavljena")),
+        ("Vrijednost 31.12. iznosila je", &format!("Vrijednost trideset prvog{b}dvanaestog iznosila je")),
+        ("Ocjena je 4.5.", "Ocjena je četiri\u{2024}pet."),
+        ("Magnituda je bila 4.5. po Richteru", "Magnituda je bila četiri\u{2024}pet po Richteru"),
+        ("s prosjekom od 3.8.", "s prosjekom od tri\u{2024}osam."),
+        ("Vrijednost iznosi 4.8. i raste", "Vrijednost iznosi četiri\u{2024}osam i raste"),
+    ]);
+    assert_slovenian(&[
+        ("Različica je 5.3. objavljena", &format!("Različica je petega{b}tretjega objavljena")),
+        ("Ocena je 4.5.", "Ocena je štiri\u{2024}pet."),
+        ("Različica je 3.2. in je na voljo", "Različica je tri\u{2024}dve in je na voljo"),
+        ("Glejte poglavji 4.8. in 5.1. tega dela", "Glejte poglavji štiri\u{2024}osem in pet\u{2024}ena tega dela"),
+        ("Ocena znaša 4.8. in raste", "Ocena znaša štiri\u{2024}osem in raste"),
+    ]);
+}
+
+/// ISSUES.md I-163: *5. a i 5. b razreda* was *pet a i petog b razreda*.
+#[test]
+fn classes_with_letters_share_their_noun() {
+    let b = &brk();
+    assert_southern(&[
+        ("učenici 5. a i 5. b razreda", "učenici petog a i petog b razreda"),
+        ("u 4.a i 4.b razredu", "u četvrtom a i četvrtom b razredu"),
+        ("5. a, b i c razred", "peti a, b i c razred"),
+        ("u 1. a, u 1. b i u 1. c razredu", "u prvom a, u prvom b i u prvom c razredu"),
+        ("od 5. a do 6. razreda", "od petog a do šestog razreda"),
+        ("u 5. a i u 5. b razredu", "u petom a i u petom b razredu"),
+        ("5.a/5.b razred", &format!("peti a{b}peti b razred")),
+    ]);
+    assert_slovenian(&[
+        ("učenci 5. a in 5. b razreda", "učenci petega a in petega b razreda"),
+        ("v 4.a in 4.b razredu", "v četrtem a in četrtem b razredu"),
+        ("v 5. a in v 5. b razredu", "v petem a in v petem b razredu"),
+        ("6. č razred", "šesti č razred"),
+        ("Bil je v 1. v razredu", "Bil je v ena v razredu"),
+    ]);
+}
+
+/// ISSUES.md I-164: only the last of two seasons was read as one.
+#[test]
+fn several_seasons() {
+    let b = &brk();
+    assert_southern(&[
+        (
+            "u sezoni 2019./20. i 2020./21. igrao je",
+            &format!(
+                "u sezoni dvije tisuće devetnaestoj{b}dvadesetoj i dvije tisuće dvadesetoj{b}dvadeset prvoj igrao je"
+            ),
+        ),
+        (
+            "u 2013./14. i 2014./15. sezoni",
+            &format!("u dvije tisuće trinaestoj{b}četrnaestoj i dvije tisuće četrnaestoj{b}petnaestoj sezoni"),
+        ),
+        ("u sezoni 2020/21. igrao je", "u sezoni dvije tisuće dvadeset/dvadeset prvoj igrao je"),
+        ("Sezona 2020/21. počela je", "Sezona dvije tisuće dvadeset/dvadeset prva počela je"),
+        ("Od 1998-99. igrao je", "Od tisuću devetsto devedeset osam-devedeset devete igrao je"),
+        // A day behind a year is another phrase
+        ("2010., 5. i 6. svibnja", "dvije tisuće deset., petog i šestog svibnja"),
+    ]);
+    assert_slovenian(&[(
+        "v sezoni 2019./20. in 2020./21. je igral",
+        &format!("v sezoni dva tisoč devetnajst{b}dvajset in dva tisoč dvajset{b}enaindvajset je igral"),
+    )]);
+}
+
+/// ISSUES.md I-165: *2-2,5 metrov* was *dve do dve celi pet metrov*.
+#[test]
+fn a_slovenian_range_with_a_decimal_has_the_nouns_gender() {
+    assert_slovenian(&[
+        ("2-2,5 metrov", "dva do dve celi pet metrov"),
+        ("2–2,5 dni", "dva do dve celi pet dni"),
+        ("1-1,5 let", "eno do ena cela pet let"),
+        ("2-2,5 mest", "dve do dve celi pet mest"),
+        ("2-2,5 ur", "dve do dve celi pet ur"),
+        ("2-2,5 kubičnih metrov", "dva do dve celi pet kubičnih metrov"),
+        ("2-2,5 meritev", "dve do dve celi pet meritev"),
+        ("1-1,5 uro", "eno do ena cela pet uro"),
+        ("1-1,5 ure", "ena do ena cela pet ure"),
+    ]);
+}
+
+/// ISSUES.md I-166: *za 1-1,5 godinu* was *za jedan do jedan zarez pet godinu*.
+#[test]
+fn a_range_with_a_decimal_before_the_accusative() {
+    assert_southern(&[
+        ("za 1-1,5 godinu", "za jednu do jedan zarez pet godinu"),
+        ("na 1-1,5 stranicu", "na jednu do jedan zarez pet stranicu"),
+        ("1-1,5 godine", "jedna do jedan zarez pet godine"),
+    ]);
+}
+
+/// ISSUES.md I-167: *10%-20%* had nothing between the two numbers.
+#[test]
+fn a_range_with_the_unit_on_both_numbers() {
+    for (text, expected) in [
+        ("Popust 10%-20%", "Popust deset posto do dvadeset posto"),
+        ("5 °C–10 °C", "pet stupnjeva Celzija do deset stupnjeva Celzija"),
+        ("17°–19°C", "sedamnaest stupnjeva do devetnaest stupnjeva Celzija"),
+        ("1,5%-2%", "jedan zarez pet posto do dva posto"),
+        ("-5 °C-10 °C", "minus pet stupnjeva Celzija do deset stupnjeva Celzija"),
+        ("1000 °C-1200 °C", "tisuću stupnjeva Celzija do tisuću dvjesto stupnjeva Celzija"),
+        // Two shares, no range
+        ("u omjeru 10%-20%", "u omjeru deset posto-dvadeset posto"),
+        ("Omjer je 10%-20%", "Omjer je deset posto-dvadeset posto"),
+        ("od –10 °C–5 °C", "od minus deset stupnjeva Celzija do pet stupnjeva Celzija"),
+        // Not the greater: no range
+        ("20%-10%", "dvadeset posto-deset posto"),
+    ] {
+        assert_eq!(numbers(Croatian, text).replace("  ", " "), expected, "{text}");
+    }
+    assert_slovenian(&[
+        ("5 °C–10 °C", "pet stopinj Celzija do deset stopinj Celzija"),
+        ("od 5 %-10 %", "od petih odstotkov do desetih odstotkov"),
+        ("med 5 °C-10 °C", "med petimi stopinjami Celzija in desetimi stopinjami Celzija"),
+        ("Razmerje je 30 %-70 %", "Razmerje je trideset odstotkov-sedemdeset odstotkov"),
+    ]);
+}
+
+/// ISSUES.md I-169: the last letters of *problem, tim, razlog, uloga* are an ending's
+/// too: *1. problem* was *prvem problem*.
+#[test]
+fn a_noun_whose_last_letters_look_like_an_ending() {
+    assert_southern(&[
+        ("1. problem", "prvi problem"),
+        ("1. tim", "prvi tim"),
+        ("2. razlog", "drugi razlog"),
+        ("1. broj", "prvi broj"),
+        ("1. dom", "prvi dom"),
+        ("5. stih", "peti stih"),
+        ("1. arheolog", "prvi arheolog"),
+        ("1. uloga", "prva uloga"),
+        ("1. zima", "prva zima"),
+        ("1. drama", "prva drama"),
+        ("gledatelji 2. programa", "gledatelji drugog programa"),
+        ("2. riječi", "druge riječi"),
+        // The endings themselves
+        ("s 1. problemom", "s prvim problemom"),
+        ("s 1. kombinacijom", "s prvom kombinacijom"),
+        ("u 90. godinama", "u devedesetim godinama"),
+        ("u 1. ligama", "u prvim ligama"),
+        ("do 3. mojeg pokušaja", "do trećeg mojeg pokušaja"),
+    ]);
+}
+
+/// Checks readings in which " ¦ " stands for the short pause and a "·" for the one dot
+/// leader.
+fn assert_marked(cases: &[(Language, &str, &str)]) {
+    for (language, text, expected) in cases {
+        let words = numbers(*language, text).split_whitespace().collect::<Vec<_>>().join(" ");
+        let words = words.replace(MINOR_BREAK_MARK, "¦").replace('\u{2024}', "·").replace(LETTER_CODE_MARK, "");
+        assert_eq!(words, *expected, "{language:?} {text}");
+    }
+}
+
+/// What the third review of 2026-12-25 found in the readings of I-155 to I-160: a label,
+/// a ruler and a rank by the words on both sides.
+#[test]
+fn labels_rulers_and_ranks_by_the_words_around_them() {
+    assert_marked(&[
+        (
+            Croatian,
+            "Iza članka 5. dodaju se članci 5.a, 5.b i 5.c koji glase:",
+            "Iza članka petog dodaju se članci peti a, peti b i peti c koji glase:",
+        ),
+        (Croatian, "Svaki 5. traži novi posao.", "Svaki peti traži novi posao."),
+        (Croatian, "Nedostaje stavka 3. na računu.", "Nedostaje stavka treća na računu."),
+        (
+            Croatian,
+            "Koncert je u Tvornici kulture, Šubićeva 2, 3. i 4. ožujka u 20 sati.",
+            "Koncert je u Tvornici kulture, Šubićeva dva, trećeg i četvrtog ožujka u dvadeset sati.",
+        ),
+        (Croatian, "Kao 2. nastupa Hrvatska.", "Kao druga nastupa Hrvatska."),
+        (Croatian, "Najmlađi član 1. postave Dinama zabio je gol.", "Najmlađi član prve postave Dinama zabio je gol."),
+        (Croatian, "Klub 2 sezone nije pobijedio.", "Klub dvije sezone nije pobijedio."),
+        (Croatian, "Polazna točka 2. staze nalazi se kod crkve.", "Polazna točka druge staze nalazi se kod crkve."),
+        (Croatian, "Marija 12. ima ispit.", "Marija dvanaestog ima ispit."),
+        (Croatian, "Sažetak poglavlja 3. i 4. udžbenika.", "Sažetak poglavlja trećeg i četvrtog udžbenika."),
+        (Croatian, "Apartman s 1 kupaonicom.", "Apartman s jednom kupaonicom."),
+        (Croatian, "U prilogu 2. prikazan je obrazac.", "U prilogu drugom prikazan je obrazac."),
+        (
+            Croatian,
+            "Prema članku 5. Općih uvjeta poslovanja kupac može otkazati narudžbu.",
+            "Prema članku petom Općih uvjeta poslovanja kupac može otkazati narudžbu.",
+        ),
+        (
+            Croatian,
+            "Od 15. do 20. vrijedi popust na sve knjige.",
+            "Od petnaestog do dvadesetog vrijedi popust na sve knjige.",
+        ),
+        (
+            Croatian,
+            "Prema čl. 118. st. 1. KZ-a kazna je 5 godina.",
+            "Prema čl. sto osamnaestom st. prvom KZ-a kazna je pet godina.",
+        ),
+        (Croatian, "Stranke su nervozne pred 2. rundom izbora.", "Stranke su nervozne pred drugom rundom izbora."),
+        (Croatian, "U poglavlju 3. dana je analiza rezultata.", "U poglavlju trećem dana je analiza rezultata."),
+        (Croatian, "Trg Ivana Pavla 2. nalazi se u centru.", "Trg Ivana Pavla drugog nalazi se u centru."),
+        (Croatian, "Prilozi 2.a i 2.b sadrže popis.", "Prilozi drugi a i drugi b sadrže popis."),
+        (Croatian, "Članci 5.a, 6.b i 7. mijenjaju se.", "Članci peti a, šesti b i sedmi mijenjaju se."),
+        (Croatian, "Vodi Zubčić, 2. slijedi Kristoffersen.", "Vodi Zubčić, drugi slijedi Kristoffersen."),
+        (Croatian, "Janica Kostelić 3. ulazi u drugu vožnju.", "Janica Kostelić treći ulazi u drugu vožnju."),
+        (Croatian, "Svaki 3. misli da je sretan.", "Svaki treći misli da je sretan."),
+        (Croatian, "Sporna stavka 3. iznosi 500 eura.", "Sporna stavka treća iznosi petsto eura."),
+        (Croatian, "Na računu stavka 3. nije točna.", "Na računu stavka treća nije točna."),
+        (Croatian, "Na temelju stavka 1. ispitanik ima pravo.", "Na temelju stavka prvog ispitanik ima pravo."),
+        (
+            Croatian,
+            "Ordinacija je na adresi Ilica 5, 6. i 7. kat.",
+            "Ordinacija je na adresi Ilica pet, šesti i sedmi kat.",
+        ),
+        (
+            Croatian,
+            "Predstava je u dvorani 2, 3. i 4. ožujka.",
+            "Predstava je u dvorani dva, trećeg i četvrtog ožujka.",
+        ),
+        (Croatian, "Kao 1. nastupa Lana Jurčević.", "Kao prva nastupa Lana Jurčević."),
+        (Croatian, "Kao 3. nastupa Marko.", "Kao treći nastupa Marko."),
+        (Croatian, "Član 3. selekcije kluba", "Član treće selekcije kluba"),
+        (Croatian, "Ivan 5. je slobodan.", "Ivan petog je slobodan."),
+        (Croatian, "Papa Ivan Pavao 2. dolazi.", "Papa Ivan Pavao drugi dolazi."),
+        (Croatian, "Smrt Elizabete 2. bila je šok.", "Smrt Elizabete druge bila je šok."),
+        (Croatian, "Za vladavine Karla 5. bila su dva rata.", "Za vladavine Karla petog bila su dva rata."),
+        (
+            Croatian,
+            "s 1 šalicom mlijeka, s 1 kamerom, s 1 bocom, s 1 terasom, s 1 mečom",
+            "s jednom šalicom mlijeka, s jednom kamerom, s jednom bocom, s jednom terasom, s jednim mečom",
+        ),
+        (Croatian, "U dodatku 2. prikazani su rezultati.", "U dodatku drugom prikazani su rezultati."),
+        (Croatian, "Boli me u glavi 3. dan.", "Boli me u glavi treći dan."),
+        (Croatian, "Prema točki 3. Zaključka Vlade", "Prema točki trećoj Zaključka Vlade"),
+        (Croatian, "Između 5. i 10. stiže plaća.", "Između petog i desetog stiže plaća."),
+        (Croatian, "Članci 3. i 4. prestaju važiti.", "Članci treći i četvrti prestaju važiti."),
+        (Croatian, "U čl. 5. st. 2. Zakona o radu", "U čl. petom st. drugom Zakona o radu"),
+        (
+            Croatian,
+            "s 2. dozom cjepiva, pred 5. sjednicom, pred 1. etapom, sa 7. razinom, s 2. ulogom",
+            "s drugom dozom cjepiva, pred petom sjednicom, pred prvom etapom, sa sedmom razinom, s drugom ulogom",
+        ),
+    ]);
+}
+
+/// ... in those of I-156 and I-161 to I-168: two dates that a dash joins, a time behind a
+/// date, the shares of a whole and the scores of sets.
+#[test]
+fn ranges_of_dates_and_shares_are_told_from_times() {
+    assert_marked(&[
+        (
+            Croatian,
+            "Studenti 3. i 4. godina studija dobili su stipendije.",
+            "Studenti trećih i četvrtih godina studija dobili su stipendije.",
+        ),
+        (
+            Croatian,
+            "Stjepan je 1000. okrunjen za prvog ugarskog kralja.",
+            "Stjepan je tisućite okrunjen za prvog ugarskog kralja.",
+        ),
+        (Croatian, "Posjed lopte: 45%-55%", "Posjed lopte: četrdeset pet posto-pedeset pet posto"),
+        (Croatian, "Prosječna ocjena je 4.5. od mogućih 5.", "Prosječna ocjena je četiri·pet od mogućih pet."),
+        (
+            Croatian,
+            "Rezultat po setovima: 21:18-19:21",
+            "Rezultat po setovima: dvadeset jedan ¦ osamnaest-devetnaest ¦ dvadeset jedan",
+        ),
+        (
+            Croatian,
+            "Pomrčina Sunca trajala je od 17.36–19.24.",
+            "Pomrčina Sunca trajala je od sedamnaest ¦ trideset šest do devetnaest ¦ dvadeset četiri.",
+        ),
+        (Croatian, "Slike 5.10–5.12. prikazuju presjek.", "Slike pet·deset do pet·dvanaest prikazuju presjek."),
+        (
+            Croatian,
+            "Festival traje od 5.10.-15.10. u Zagrebu.",
+            "Festival traje od petog ¦ desetog do petnaestog ¦ desetog u Zagrebu.",
+        ),
+        (
+            Croatian,
+            "Radno vrijeme: pon-pet 8.00-16.00, sub 8.00-13.00",
+            "Radno vrijeme: pon-pet osam ¦ nula nula do šesnaest ¦ nula nula, sub osam ¦ nula nula do trinaest ¦ nula nula",
+        ),
+        (
+            Croatian,
+            "Sastanak je u petak 5.10. 18.00-19.00 sati.",
+            "Sastanak je u petak petog ¦ desetog osamnaest ¦ nula nula do devetnaest ¦ nula nula sati.",
+        ),
+        (Croatian, "Radi od 8h-16h.", "Radi od osam h do šesnaest h."),
+        (Croatian, "U verzijama 3.1. i 3.2. postoji greška.", "U verzijama tri·jedan i tri·dva postoji greška."),
+        (Croatian, "Instagram profil skupio je 1000. pratitelja.", "Instagram profil skupio je tisućitog pratitelja."),
+        (Croatian, "Osvojio je 1000. bod u karijeri.", "Osvojio je tisućiti bod u karijeri."),
+        (Croatian, "sa studentima 1. i 2. godina", "sa studentima prvih i drugih godina"),
+        (Croatian, "To je 3. godina zaredom.", "To je treća godina zaredom."),
+        (Croatian, "Leif Erikson je 1000. otkrio Ameriku.", "Leif Erikson je tisućite otkrio Ameriku."),
+        (Croatian, "Vikinzi 1000. stižu u Ameriku.", "Vikinzi tisućite stižu u Ameriku."),
+        (Croatian, "Prije 1000. crkva je bila drvena.", "Prije tisućite crkva je bila drvena."),
+        (Croatian, "Osvojio je 1000. koš.", "Osvojio je tisućiti koš."),
+        (Croatian, "Omjer (30%-70%)", "Omjer (trideset posto-sedamdeset posto)"),
+        (Croatian, "Izgubio je izbore 48%-52%.", "Izgubio je izbore četrdeset osam posto-pedeset dva posto."),
+        (Croatian, "Vlažnost 10%-90%", "Vlažnost deset posto do devedeset posto"),
+        (Croatian, "Ocjena je 4.5. na temelju 200 recenzija.", "Ocjena je četiri·pet na temelju dvjesto recenzija."),
+        (Croatian, "S prosjekom od 4.5. prošao je.", "S prosjekom od četiri·pet prošao je."),
+        (Croatian, "Verzija je 5.3. objavljena.", "Verzija je petog ¦ trećeg objavljena."),
+        (
+            Croatian,
+            "Zagreb - Nexe 28:25 (14:12-14:13)",
+            "Zagreb - Nexe dvadeset osam:dvadeset pet (četrnaest ¦ dvanaest-četrnaest ¦ trinaest)",
+        ),
+        (Croatian, "Subotom (8:00-12:00)", "Subotom (osam ¦ nula nula do dvanaest ¦ nula nula)"),
+        (Croatian, "Vlak vozi od 6.17–7.42.", "Vlak vozi od šest ¦ sedamnaest do sedam ¦ četrdeset dva."),
+        (Croatian, "Tablice 2.10–2.12. sadrže podatke.", "Tablice dva·deset do dva·dvanaest sadrže podatke."),
+        (
+            Croatian,
+            "RR 1.05, 95% CI 1.02–1.08.",
+            "RR jedan·nula pet, devedeset pet posto CI jedan·nula dva do jedan·nula osam.",
+        ),
+        (Croatian, "5.10.–15.10. u Zagrebu", "petog ¦ desetog do petnaestog ¦ desetog u Zagrebu"),
+        (
+            Croatian,
+            "Prijave se primaju od 1.9.-30.9.",
+            "Prijave se primaju od prvog ¦ devetog do tridesetog ¦ devetog.",
+        ),
+        (
+            Croatian,
+            "1.10.2026.-31.12.2026.",
+            "prvog ¦ desetog ¦ dvije tisuće dvadeset šeste do trideset prvog ¦ dvanaestog ¦ dvije tisuće dvadeset šeste.",
+        ),
+        (Croatian, "od 1.9-30.9. u Zagrebu", "od prvog ¦ devetog do tridesetog ¦ devetog u Zagrebu"),
+        (Croatian, "Razmak je od 1.5-2.5.", "Razmak je od jedan·pet do dva·pet."),
+        (
+            Croatian,
+            "Radno vrijeme od ponedjeljka do petka: 8.00-16.00",
+            "Radno vrijeme od ponedjeljka do petka: osam ¦ nula nula do šesnaest ¦ nula nula",
+        ),
+        (Croatian, "u terminu 9.00-13.00", "u terminu devet ¦ nula nula do trinaest ¦ nula nula"),
+        (
+            Croatian,
+            "Pon-pet 08.00-20.00, sub. 08.00-13.00",
+            "Pon-pet osam ¦ nula nula do dvadeset ¦ nula nula, sub. osam ¦ nula nula do trinaest ¦ nula nula",
+        ),
+        (Croatian, "Koncert je 5.10. 20.00 sati.", "Koncert je petog ¦ desetog dvadeset ¦ nula nula sati."),
+        (
+            Croatian,
+            "Od 5.10. 8.00 do 6.10. 16.00",
+            "Od petog ¦ desetog osam ¦ nula nula do šestog ¦ desetog šesnaest ¦ nula nula",
+        ),
+        (Croatian, "Od 5.10. 2.50 eura", "Od petog ¦ desetog dva·pedeset eura"),
+        (Croatian, "od 7:30h-15:30h", "od sedam ¦ trideset h do petnaest ¦ trideset h"),
+        (Croatian, "Krim - Olimpija 5.10. 28:25", "Krim - Olimpija petog ¦ desetog dvadeset osam:dvadeset pet"),
+        (
+            Croatian,
+            "do 31.12. 24:00 na stranici",
+            "do trideset prvog ¦ dvanaestog dvadeset četiri ¦ nula nula na stranici",
+        ),
+    ]);
+}
+
+/// ... in Serbian and Bosnian: a day before a verb, the first number of a list without its
+/// period, Cyrillic labels.
+#[test]
+fn serbian_and_bosnian_days_before_a_verb() {
+    assert_marked(&[
+        (Serbian, "Od 5. do 12. održava se sajam knjiga.", "Od petog do dvanaestog održava se sajam knjiga."),
+        (Serbian, "U nedelju 12. održava se maraton.", "U nedelju dvanaestog održava se maraton."),
+        (
+            Serbian,
+            "Radimo od 8 do 16, 24. i 31. decembra od 8 do 12.",
+            "Radimo od osam do šesnaest, dvadeset četvrtog i trideset prvog decembra od osam do dvanaest.",
+        ),
+        (Serbian, "Zvezda sa 1 mečom manje ima 20 bodova.", "Zvezda sa jednim mečom manje ima dvadeset bodova."),
+        (Serbian, "Dugogodišnji član 1. postave Partizana.", "Dugogodišnji član prve postave Partizana."),
+        (Serbian, "Član 1. uprave kluba podneo je ostavku.", "Član prve uprave kluba podneo je ostavku."),
+        (Serbian, "Svaka osoba 2 karte.", "Svaka osoba dve karte."),
+        (Serbian, "Од 7.30-14ч", "Од sedam ¦ trideset do četrnaest ч"),
+        (
+            Serbian,
+            "Godina 2015. i 2016. bile su teške.",
+            "Godina dve hiljade petnaesta i dve hiljade šesnaesta bile su teške.",
+        ),
+        (Serbian, "Od 1. do 10. važi popust.", "Od prvog do desetog važi popust."),
+        (
+            Serbian,
+            "U sezoni 2023/2024. osvojili su kup.",
+            "U sezoni dve hiljade dvadeset tri/dve hiljade dvadeset četvrtoj osvojili su kup.",
+        ),
+        (
+            Serbian,
+            "Program od 25.12-31.12.2026.",
+            "Program od dvadeset petog ¦ dvanaestog do trideset prvog ¦ dvanaestog ¦ dve hiljade dvadeset šeste.",
+        ),
+        (
+            Serbian,
+            "Radno vreme: pon-pet 7.30-19.30, sub 8.00-14.00",
+            "Radno vreme: pon-pet sedam ¦ trideset do devetnaest ¦ trideset, sub osam ¦ nula nula do četrnaest ¦ nula nula",
+        ),
+        (Serbian, "По члану 5. ЗОО-а купац има право на раскид.", "По члану petom ЗОО-а купац има право на раскид."),
+        (Serbian, "Odredbe čl. 5–7. Zakona o radu.", "Odredbe čl. petog do sedmog Zakona o radu."),
+        (Serbian, "На пример 1 јабука и 2 крушке.", "На пример jedna јабука и dve крушке."),
+        (Serbian, "Чл. 5. ст. 2. т. 3. Закона о раду", "Чл. petog ст. drugog т. treće Закона о раду"),
+        (Serbian, "Elizabeta 2. preminula je u Balmoralu.", "Elizabeta druga preminula je u Balmoralu."),
+        (Serbian, "Od 1. do 15. menja se raspored.", "Od prvog do petnaestog menja se raspored."),
+        (Serbian, "Između 5. i 12. održava se sajam.", "Između petog i dvanaestog održava se sajam."),
+        (Serbian, "Od 5. održava se sajam.", "Od petog održava se sajam."),
+        (Serbian, "Dana 5. održava se sednica.", "Dana petog održava se sednica."),
+        (Serbian, "U petak 5. zatvara se most.", "U petak petog zatvara se most."),
+        (Serbian, "U subotu 13. otvara se izložba.", "U subotu trinaestog otvara se izložba."),
+        (Serbian, "Sutra 6. otvara se izložba.", "Sutra šestog otvara se izložba."),
+        (Serbian, "Turnir se 12. održava u Tuzli.", "Turnir se dvanaestog održava u Tuzli."),
+        (
+            Serbian,
+            "U finalnoj seriji je 1:1, 3. i 4. utakmica igraju se u Beogradu.",
+            "U finalnoj seriji je jedan:jedan, treća i četvrta utakmica igraju se u Beogradu.",
+        ),
+        (Serbian, "Predstava je u sali 1, 5. i 6. marta.", "Predstava je u sali jedan, petog i šestog marta."),
+        (Serbian, "Linija 2, 5. i 6. maja neće saobraćati.", "Linija dva, petog i šestog maja neće saobraćati."),
+        (Serbian, "Trka Formule 1, 5. i 6. jula", "Trka Formule jedan, petog i šestog jula"),
+        (Serbian, "Učenici 3, 4. i 5. razreda", "Učenici trećeg, četvrtog i petog razreda"),
+        (Serbian, "u 3, 4. i 5. razredu", "u trećem, četvrtom i petom razredu"),
+        (Serbian, "Kuvati do 1 minuta.", "Kuvati do jednog minuta."),
+        (Serbian, "U trajanju od 31 minuta", "U trajanju od trideset jednog minuta"),
+        (Serbian, "Nakon 1-2 minuta", "Nakon jednog do dva minuta"),
+        (Serbian, "Najveća stavka 2. kvartala je plata.", "Najveća stavka drugog kvartala je plata."),
+        (Serbian, "Prelomna tačka 2. seta", "Prelomna tačka drugog seta"),
+        (
+            Serbian,
+            "Ključna tačka 1. poluvremena bio je crveni karton.",
+            "Ključna tačka prvog poluvremena bio je crveni karton.",
+        ),
+        (Serbian, "Član 2. ekspedicije na Everest", "Član druge ekspedicije na Everest"),
+        (Serbian, "Član 1. štafete Srbije", "Član prve štafete Srbije"),
+        (Serbian, "Najbolji član 1. juniorske reprezentacije", "Najbolji član prve juniorske reprezentacije"),
+        (Serbian, "Član 5. licence kluba.", "Član pete licence kluba."),
+        (Serbian, "Naš tim 2 pobede i 3 poraza.", "Naš tim dve pobede i tri poraza."),
+        (Serbian, "Svaki kupac 1 kesa gratis", "Svaki kupac jedna kesa gratis"),
+        (Serbian, "Taj klub 2 sezone nije igrao.", "Taj klub dve sezone nije igrao."),
+        (Serbian, "Od 1. do 10. traju prijave.", "Od prvog do desetog traju prijave."),
+        (Serbian, "Od 15. važi novi red vožnje.", "Od petnaestog važi novi red vožnje."),
+        (Serbian, "Do 15. traju prijave.", "Do petnaestog traju prijave."),
+        (Serbian, "Od 15. počinju radovi.", "Od petnaestog počinju radovi."),
+        (
+            Serbian,
+            "Sezona 2023/2024. je počela.",
+            "Sezona dve hiljade dvadeset tri/dve hiljade dvadeset četvrta je počela.",
+        ),
+        (
+            Serbian,
+            "Od 28.10-30.10.2026.",
+            "Od dvadeset osmog ¦ desetog do tridesetog ¦ desetog ¦ dve hiljade dvadeset šeste.",
+        ),
+        (Serbian, "Radno vreme šaltera: 7.30-19.30", "Radno vreme šaltera: sedam ¦ trideset do devetnaest ¦ trideset"),
+        (Serbian, "Svakog dana 9.00-17.00", "Svakog dana devet ¦ nula nula do sedamnaest ¦ nula nula"),
+        (Serbian, "Члана 246. КЗ-а Србије", "Члана dvesta četrdeset šestog КЗ-а Србије"),
+        (Serbian, "čl. 5. do 7. Zakona", "čl. petog do sedmog Zakona"),
+        (Serbian, "U članovima 5-7. Zakona o radu.", "U članovima petom do sedmom Zakona o radu."),
+        (Serbian, "На пример 2 крушке", "На пример dve крушке"),
+        (Serbian, "Чл. 5. ст. 2. тач. 3. Закона о раду", "Чл. petog ст. drugog тач. treće Закона о раду"),
+        (Serbian, "Elizabeta 2. posetila je Beograd.", "Elizabeta druga posetila je Beograd."),
+        (
+            Serbian,
+            "Kraljica Elizabeta 2. rođena je 1926. godine.",
+            "Kraljica Elizabeta druga rođena je hiljadu devetsto dvadeset šeste godine.",
+        ),
+        (Serbian, "Tačka 1. dnevnog reda", "Tačka prva dnevnog reda"),
+        (Bosnian, "Poslije 1 minuta isključite aparat.", "Poslije jednog minuta isključite aparat."),
+        (
+            Bosnian,
+            "Jedina svijetla tačka 1. poluvremena bio je gol Džeke.",
+            "Jedina svijetla tačka prvog poluvremena bio je gol Džeke.",
+        ),
+    ]);
+}
+
+/// ... and in Slovenian.
+#[test]
+fn slovenian_ranges_of_dates_hours_and_shares() {
+    assert_marked(&[
+        (
+            Slovenian,
+            "Zmagali smo 3:1, 5. in 6. tekma sta v torek.",
+            "Zmagali smo tri:ena, peta in šesta tekma sta v torek.",
+        ),
+        (
+            Slovenian,
+            "Koncert bo v dvorani 2, 5. in 6. oktobra.",
+            "Koncert bo v dvorani dve, petega in šestega oktobra.",
+        ),
+        (
+            Slovenian,
+            "Odprto od 7.30-12. in od 13.30-17. ure.",
+            "Odprto od sedmih ¦ trideset do dvanajstih in od trinajstih ¦ trideset do sedemnajste ure.",
+        ),
+        (
+            Slovenian,
+            "Prijavite se do 31.12. 24:00 na spletni strani.",
+            "Prijavite se do enaintridesetega ¦ dvanajstega štiriindvajset ¦ nič nič na spletni strani.",
+        ),
+        (
+            Slovenian,
+            "Vlak Ljubljana–Maribor: 6.12–8.48",
+            "Vlak Ljubljana–Maribor: šest ¦ dvanajst do osem ¦ oseminštirideset",
+        ),
+        (
+            Slovenian,
+            "Prodajalna je odprta od 8.00-19.30 ure.",
+            "Prodajalna je odprta od osme do devetnajste ure in trideset minut.",
+        ),
+        (Slovenian, "Zaprto med 12.00-13.00 uro.", "Zaprto med dvanajsto in trinajsto uro."),
+        (Slovenian, "Posest žoge: 45 %-55 %", "Posest žoge: petinštirideset odstotkov-petinpetdeset odstotkov"),
+        (
+            Slovenian,
+            "Razstava je na ogled od 1.7-31.8. v galeriji.",
+            "Razstava je na ogled od prvega ¦ sedmega do enaintridesetega ¦ osmega v galeriji.",
+        ),
+        (
+            Slovenian,
+            "Razstava bo odprta od 5.10-12.10.2026 v galeriji.",
+            "Razstava bo odprta od petega ¦ desetega do dvanajstega ¦ desetega ¦ dva tisoč šestindvajset v galeriji.",
+        ),
+        (Slovenian, "v členih 3.1. in 3.2. te pogodbe", "v členih tri·ena in tri·dve te pogodbe"),
+        (Slovenian, "Različici 3.2. in 3.3. sta na voljo.", "Različici tri·dve in tri·tri sta na voljo."),
+        (Slovenian, "Vabljeni 5.10. 18.00 v knjižnico!", "Vabljeni petega ¦ desetega osemnajst ¦ nič nič v knjižnico!"),
+        (Slovenian, "Dodajte 1-1,5 kozarec vode.", "Dodajte en do ena cela pet kozarec vode."),
+        (
+            Slovenian,
+            "Zmagali smo 3 : 1, 5. in 6. tekma sta v torek.",
+            "Zmagali smo tri : ena, peta in šesta tekma sta v torek.",
+        ),
+        (Slovenian, "učenci 3, 4. in 5. razreda", "učenci tri, četrtega in petega razreda"),
+        (Slovenian, "učenci 3., 4. in 5. razreda", "učenci tretjega, četrtega in petega razreda"),
+        (Slovenian, "Od 5.10-12. 10. 2026", "Od petega ¦ desetega do dvanajstega ¦ desetega ¦ dva tisoč šestindvajset"),
+        (
+            Slovenian,
+            "Od 7.30-12. in od 13.30-17.",
+            "Od sedmih ¦ trideset do dvanajstih in od trinajstih ¦ trideset do sedemnajstih.",
+        ),
+        (Slovenian, "Krim - Olimpija 5.10. 28:25", "Krim - Olimpija petega ¦ desetega osemindvajset:petindvajset"),
+        (Slovenian, "Oddaja Dnevnik 19.00–19.27", "Oddaja Dnevnik devetnajst ¦ nič nič do devetnajst ¦ sedemindvajset"),
+        (
+            Slovenian,
+            "Popolna zapora ceste 9.07–9.42",
+            "Popolna zapora ceste devet ¦ nič sedem do devet ¦ dvainštirideset",
+        ),
+        (Slovenian, "Mrk bo viden 18.33–20.17", "Mrk bo viden osemnajst ¦ triintrideset do dvajset ¦ sedemnajst"),
+        (Slovenian, "95 % IZ 1.07–1.19", "petindevetdeset odstotkov IZ ena·nič sedem do ena·devetnajst"),
+        (Slovenian, "razpon 6.12–8.48", "razpon šest·dvanajst do osem·oseminštirideset"),
+        (Slovenian, "med 10:00-12:30 uro", "med deseto in dvanajsto uro in trideset minut"),
+        (Slovenian, "med 8:00-10:00", "med osmo in deseto"),
+        (
+            Slovenian,
+            "Razmerje glasov je 48 %-52 %",
+            "Razmerje glasov je oseminštirideset odstotkov-dvainpetdeset odstotkov",
+        ),
+        (Slovenian, "Razmerje: 30 %-70 %", "Razmerje: trideset odstotkov-sedemdeset odstotkov"),
+        (Slovenian, "Delitev stroškov 40 %-60 %", "Delitev stroškov štirideset odstotkov-šestdeset odstotkov"),
+        (
+            Slovenian,
+            "Rezultat referenduma je bil 48 %-52 %",
+            "Rezultat referenduma je bil oseminštirideset odstotkov-dvainpetdeset odstotkov",
+        ),
+        (Slovenian, "Vlažnost 10 %-90 %", "Vlažnost deset odstotkov do devetdeset odstotkov"),
+        (Slovenian, "od 5.3-12.3. v galeriji", "od petega ¦ tretjega do dvanajstega ¦ tretjega v galeriji"),
+        (Slovenian, "od 1.7–31.8. v galeriji", "od prvega ¦ sedmega do enaintridesetega ¦ osmega v galeriji"),
+        (Slovenian, "od 1.5-2.5.", "od ena·pet do dve·pet."),
+        (Slovenian, "od 5.10–12.10.2026", "od petega ¦ desetega do dvanajstega ¦ desetega ¦ dva tisoč šestindvajset"),
+        (Slovenian, "v poglavjih 3.1 in 3.2.", "v poglavjih tri·ena in tri·dve."),
+        (Slovenian, "v odstavkih 3.1. in 3.2.", "v odstavkih tri·ena in tri·dve."),
+        (Slovenian, "s točkama 3.1. in 3.2.", "s točkama tri·ena in tri·dve."),
+        (Slovenian, "iz točk 3.1. in 3.2.", "iz točk tri·ena in tri·dve."),
+        (Slovenian, "iz členov 3.1. in 3.2.", "iz členov tri·ena in tri·dve."),
+        (Slovenian, "Verziji 3.2. in 3.3. sta na voljo", "Verziji tri·dve in tri·tri sta na voljo"),
+        (
+            Slovenian,
+            "Različice 3.1., 3.2. in 3.3. niso več podprte",
+            "Različice tri·ena., tri·dve in tri·tri niso več podprte",
+        ),
+        (
+            Slovenian,
+            "Trgovina bo odprta 24.12. 8.00-13.00",
+            "Trgovina bo odprta štiriindvajsetega ¦ dvanajstega osem ¦ nič nič do trinajst ¦ nič nič",
+        ),
+        (Slovenian, "Koncert bo 5.10. 20.00", "Koncert bo petega ¦ desetega dvajset ¦ nič nič"),
+        (Slovenian, "1–1,5 liter", "en do ena cela pet liter"),
+        (Slovenian, "1–1,5 žlic", "ena do ena cela pet žlic"),
+        (Slovenian, "Stane 1–1,5 evro", "Stane en do ena cela pet evro"),
+        (Slovenian, "Od 1.7. do 31.8. je zaprto.", "Od prvega ¦ sedmega do enaintridesetega ¦ osmega je zaprto."),
+        (Slovenian, "1.7.-31.8.", "prvega ¦ sedmega do enaintridesetega ¦ osmega."),
+        (Slovenian, "od 08.00-16.00", "od osmih do šestnajstih"),
     ]);
 }
