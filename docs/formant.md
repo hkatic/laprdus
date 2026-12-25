@@ -8329,6 +8329,38 @@ no list had. Of the nouns themselves, the rare ones included, it is 81 of 100. O
 nothing moved in the golden corpus, which has hardly any such number, and of the
 8,867 sentences of SUK 1.1 one, to the right reading.
 
+**What a number belongs to (2026-12-25, I-142 to I-154).** Thirteen faults of one
+kind: the period behind a number, or the word behind it, was taken for something
+it is not. Two numbers with a period are a day and a month unless the word before
+them has such a number: a version (*iOS 18.2.* osamnaest točka dva), a section
+(*u dijelu 6.1.*) or a mark (*Ocjena je 4.5.*). A file's extension is no counted
+noun (*125.pdf*), nor is a command (*1. otvorite aplikaciju* jedan, and the period
+ends the clause) or a verb (*igrač 1 pobjeđuje*).
+
+A year with a period before a small letter was given the ending of the word
+behind it (*1995. osnovan* devedeset peti). It is the ordinal of *godine*, in the
+case of the word before it: *klub je 1995. osnovan* devedeset pete, *u 1995.*
+petoj, *za 1995.* petu, *sezona 1995.* peta. In Slovenian it stays a cardinal.
+
+Ordinals that share a noun have its ending together, across commas (*1., 2. i 3.
+razred*), a slash (*24./25. prosinca*, with the short pause of a date), a
+conjunction with words behind it (*krajem 19. i početkom 20. stoljeća*) and the
+letter of a class (*3. b razreda*). A range with a decimal says *do* (*0,5-1 ml*),
+a whole number in it agreeing with the noun, which the decimal has in the genitive
+singular: *dvije do dva zarez pet godine*, *eno do ena cela pet leta*. So does one
+with its currency in front (*€5–10* pet do deset eura). Four groups up to 255
+are an address (*192.168.100.200*).
+
+The commands in *-ite* and the verbs behind 1 and 2 were chosen on hrLex 1.3 and
+srLex 1.3 by frequency; the Slovenian commands are those of the table of finite
+verbs from Sloleks 3.1. Old engine against new on 324,000 sentences with a number
+(OPUS: SETIMES, EMEA, hrenWaC, KDE4, GNOME, TED2020; UD Croatian and Serbian SET;
+SUK 1.1): 4,202 Croatian, 1,638 Serbian, 3,149 Bosnian and 46 Slovenian sentences
+moved. Every kind of change was read, the years in samples; what was wrong among
+them was corrected. Of the 8,867 sentences of SUK 1.1 nine moved, all to the right
+reading. Not covered: programs whose name is not in the list, a range of prices
+with a scale behind it (*$5–10 milijuna*), rarer verbs behind 1 and 2.
+
 **Currency amounts (2026-11-09).** The shared number normalizer now recognizes
 monetary structure before the phone/identifier and grammatical fallback rules.
 A capital label (*Stanje 2.150,00*) and the account-number guard (*Račun

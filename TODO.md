@@ -14,6 +14,31 @@ They do not run yet: steps on the maintainer's side are open, and they are not a
 - At the second night, the first is still on the page (I-113).
 - With the Apple secrets: the build reaches the testers' groups (I-105), and "Re-run failed jobs" of a night whose upload went through (I-102).
 
+## A twelfth code review of `beta` (2026-12-25)
+
+Twelve findings, I-142 to I-153, all in the reading of numbers and each confirmed on the old engine before anything was changed; I-154 was found on the way.
+
+In order:
+
+1. [x] Versions, marks and sections read as dates: *iOS 18.2.* (I-142; the commit of this entry)
+2. [x] File names: *125.pdf* (I-143; the commit of this entry)
+3. [x] Years before a small letter: *1995. osnovan* (I-144; the commit of this entry)
+4. [x] Ranges with a decimal: *0,5-1 ml* (I-145; the commit of this entry)
+5. [x] Steps in small letters: *1. otvorite* (I-146; the commit of this entry)
+6. [x] Ordinals with commas: *1., 2. i 3. razred* (I-147; the commit of this entry)
+7. [x] Ordinals with a slash: *2023./2024.* (I-148; the commit of this entry)
+8. [x] 1 and 2 before a verb, *1. dio* (I-149; the commit of this entry)
+9. [x] IP addresses: *192.168.100.200* (I-150; the commit of this entry)
+10. [x] *krajem 19. i početkom 20. stoljeća* (I-151; the commit of this entry)
+11. [x] Classes with a letter: *3. b razreda* (I-152; the commit of this entry)
+12. [x] *€5–10* (I-153; the commit of this entry)
+13. [x] *2. dana*, found on the way (I-154; the commit of this entry)
+
+Left for later:
+
+- [ ] A range of prices with a scale behind it: *$5–10 milijuna* (I-153)
+- [ ] A program's version whose name is not in the list, at the end of a sentence (I-142)
+
 ## An eleventh code review of `beta` (2026-12-25)
 
 Seven findings, I-135 to I-141, each confirmed on the old engine before anything was changed. I-136 was confirmed by reading the code.

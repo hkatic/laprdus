@@ -298,6 +298,89 @@ pub(crate) struct DayMonth {
     pub month_end: usize,
 }
 
+/// Whether a number is a year where it has a period and stands before a small
+/// letter: 1995. osnovan je klub. Of the 10,000 such numbers with four digits in
+/// the news, leaflets and web pages the rule was read on, a handful are none (an
+/// article, a resolution: the languages know those by the word before).
+pub(crate) fn is_year(number: &str) -> bool {
+    number.len() == 4 && (1000..=2100).contains(&group_value(number))
+}
+
+/// A number with its decimals: `fraction` is what stands behind the comma or
+/// the period.
+pub(crate) struct Decimal<'a> {
+    pub whole: &'a str,
+    pub comma: bool,
+    pub fraction: Option<&'a str>,
+    pub end: usize,
+}
+
+impl Decimal<'_> {
+    fn is_less(&self, other: &Decimal) -> bool {
+        // (three decimals at most: decimal_at())
+        let value = |number: &Decimal| (group_value(number.whole), format!("{:0<3}", number.fraction.unwrap_or("")));
+        value(self) < value(other)
+    }
+}
+
+/// The two numbers of a range, one with decimals or both ([`Text::decimal_range`]).
+pub(crate) struct DecimalRange<'a> {
+    pub left: Decimal<'a>,
+    pub right_begin: usize,
+    pub right: Decimal<'a>,
+}
+
+/// What joins two ordinals of a chain.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum ChainLink {
+    Comma,
+    Slash,
+    Range,
+    Word(String),
+}
+
+impl ChainLink {
+    /// What is written between the two. A slash has no name between numbers, so
+    /// the short pause of a date keeps them apart: 2023./2024.
+    pub(crate) fn join(&self) -> String {
+        match self {
+            ChainLink::Comma => ", ".to_owned(),
+            ChainLink::Slash => part_break(),
+            ChainLink::Range => " do ".to_owned(),
+            ChainLink::Word(word) => format!(" {word} "),
+        }
+    }
+}
+
+/// Ordinals that commas and slashes join ([`Text::ordinal_chain`]).
+pub(crate) struct OrdinalChain<'a> {
+    pub numbers: Vec<&'a str>,
+    pub links: Vec<ChainLink>,
+    /// All of them are years.
+    pub years: bool,
+    /// Where the last number begins and ends, and whether its period follows.
+    pub last: usize,
+    pub end: usize,
+    pub dotted: bool,
+}
+
+impl OrdinalChain<'_> {
+    /// The chain in words: `say` gives those of one number. Without the last
+    /// one when something else reads it (a date).
+    pub(crate) fn words(&self, with_last: bool, say: impl Fn(&str) -> String) -> String {
+        let mut words = String::new();
+        for (k, number) in self.numbers.iter().enumerate() {
+            if k > 0 {
+                words += &self.links[k - 1].join();
+            }
+            if with_last || k + 1 < self.numbers.len() {
+                words += &say(number);
+            }
+        }
+        words
+    }
+}
+
 /// The text a number stands in.
 #[derive(Clone, Copy)]
 pub(crate) struct Text<'a>(pub &'a str);
@@ -468,6 +551,239 @@ impl<'a> Text<'a> {
             && small_value(self.str(right, self.digits_end(right)).trim_start_matches('0')) > small_value(left)
     }
 
+    /// Whether an address of the internet begins at `i`: exactly four groups of
+    /// digits up to 255 with periods between them, none with a zero before it
+    /// (192.168.100.200, ISSUES.md I-150). It is read group by group, and never
+    /// as 192 thousand millions; 1.200.000.000 is no address.
+    pub(crate) fn is_ip_address(self, i: usize) -> bool {
+        let mut pos = i;
+        for part in 0..4 {
+            let end = self.digits_end(pos);
+            let group = self.str(pos, end);
+            let zero_first = group.len() > 1 && group.starts_with('0');
+            if !(1..=3).contains(&group.len()) || zero_first || group_value(group) > 255 {
+                return false;
+            }
+            if part == 3 {
+                return !self.is_separator_between_digits(end);
+            }
+            if self.at(end) != b'.' {
+                return false;
+            }
+            pos = end + 1;
+        }
+        false
+    }
+
+    /// Whether the number at `i` is a version: behind the word for one or the
+    /// name of a program, a system or a standard, with a case ending or without
+    /// (Windowsu 8.1., iOS-a 18.2., v8.1.). Its parts are no day and month
+    /// (ISSUES.md I-142).
+    pub(crate) fn is_version(self, i: usize) -> bool {
+        #[rustfmt::skip]
+        const NAMES: &[&str] = &[
+            // The systems, the screen readers, the programs, the standards. Not
+            // what a date can stand behind too: Zoom 5.3., Opera 5.3.
+            "ios", "ipados", "macos", "watchos", "tvos", "visionos", "android", "windows", "linux", "ubuntu",
+            "debian", "fedora", "opensuse", "harmonyos", "nvda", "jaws", "voiceover", "talkback", "narrator",
+            "laprdus", "espeak", "chrome", "chromium", "safari", "firefox", "thunderbird", "libreoffice", "excel", "outlook",
+            "photoshop", "audacity", "goldwave", "winamp", "vlc", "itunes", "winrar", "kodi", "gimp", "blender",
+            "python", "java", "javascript", "typescript", "kotlin", "php", "ruby", "rust", "html", "css",
+            "usb", "hdmi", "bluetooth", "directx", "opengl", "vulkan", "gnome", "kde", "kernel", "gpt", "chatgpt",
+            "claude", "gemini", "version",
+            // Croatian, Serbian and Bosnian, and Slovenian
+            "verzij", "inačic", "različic",
+        ];
+        const ENDINGS: [&str; 12] = ["", "a", "u", "e", "i", "o", "om", "em", "ju", "ja", "jem", "ima"];
+        let mut prev = self.prev_word(i);
+        // iOS-u 18.2.
+        if prev.begin > 0 && self.at(prev.begin - 1) == b'-' && ENDINGS.contains(&prev.word.as_str()) {
+            prev = self.prev_word(prev.begin - 1);
+        }
+        let word = latin(&prev.word).to_lowercase();
+        // v8.1., written together: apart it is the Slovenian preposition
+        word == "v" && prev.end == i
+            || NAMES.iter().any(|name| word.strip_prefix(name).is_some_and(|ending| ENDINGS.contains(&ending)))
+    }
+
+    /// A range of which one number or both have a decimal point or comma, at
+    /// `i`: 0,5-1 ml, 1,5–2 sata, 36,5–37,5 °C (ISSUES.md I-145). As between
+    /// whole numbers, the dash is written on to both and the second number is
+    /// the greater. Nothing else may be written on by a hyphen, a slash or a
+    /// colon: that is an identifier, a date or a time.
+    pub(crate) fn decimal_range(self, i: usize) -> Option<DecimalRange<'a>> {
+        // Not the rest of a longer number, a word or an identifier
+        if i > 0 && (matches!(self.at(i - 1), b'.' | b',' | b'-' | b'/' | b':' | b')') || self.after_letter(i)) {
+            let minus = self.at(i - 1) == b'-' && (i == 1 || matches!(self.at(i - 2), b' ' | b'(' | b'\t' | b'\n'));
+            if !minus {
+                return None;
+            }
+        }
+        let left = self.decimal_at(i)?;
+        let right_begin = match self.at(left.end) {
+            b'-' => left.end + 1,
+            _ if self.has(left.end, "\u{2013}") || self.has(left.end, "\u{2014}") => left.end + 3,
+            _ => return None,
+        };
+        // The days before a date's month: 15-20.3.
+        if self.date_at(right_begin) {
+            return None;
+        }
+        let right = self.decimal_at(right_begin)?;
+        let behind = right.end;
+        let goes_on = matches!(self.at(behind), b'-' | b'/' | b':' | b'\'')
+            || self.has(behind, "\u{2013}")
+            || self.at(behind) == b'.' && self.is_digit(behind + 1);
+        ((left.fraction.is_some() || right.fraction.is_some()) && !goes_on && left.is_less(&right))
+            .then_some(DecimalRange { left, right_begin, right })
+    }
+
+    /// The number at `pos` with its decimals, if it has any, and up to three
+    /// digits before them. Three digits after a period are thousands, but after
+    /// a zero.
+    fn decimal_at(self, pos: usize) -> Option<Decimal<'a>> {
+        let whole_end = self.digits_end(pos);
+        let whole = self.str(pos, whole_end);
+        if !(1..=3).contains(&whole.len()) || whole.len() > 1 && whole.starts_with('0') {
+            return None;
+        }
+        if !self.is_separator_between_digits(whole_end) {
+            return Some(Decimal { whole, comma: false, fraction: None, end: whole_end });
+        }
+        let end = self.digits_end(whole_end + 1);
+        let fraction = self.str(whole_end + 1, end);
+        let comma = self.at(whole_end) == b',';
+        let thousands = !comma && fraction.len() == 3 && whole != "0";
+        (fraction.len() <= 3 && !thousands && !self.is_separator_between_digits(end)).then_some(Decimal {
+            whole,
+            comma,
+            fraction: Some(fraction),
+            end,
+        })
+    }
+
+    /// The letter of a school class at or after `pos` (3. b razreda, u 3.a
+    /// razredu, 4. C razred): its end. The noun behind it is what the ordinal
+    /// before it counts (ISSUES.md I-152). The v is the Cyrillic one: the Latin is
+    /// the Slovenian preposition (Bil je 1. v razredu).
+    pub(crate) fn class_letter(self, pos: usize) -> Option<usize> {
+        const CLASSES: [&str; 5] = ["razred", "odjel", "odelj", "odjelj", "oddel"];
+        let letter = self.next_word(pos);
+        let name = latin(letter.word);
+        let class = self.next_word(letter.end);
+        (name.len() == 1
+            && (matches!(name.as_bytes()[0], b'a'..=b'h') || letter.word == "в")
+            && class.begin > letter.end
+            && class.lowercase
+            && CLASSES.iter().any(|stem| latin(class.word).starts_with(stem)))
+        .then_some(letter.end)
+    }
+
+    /// Ordinals of one phrase that a comma or a slash joins, from the first at
+    /// `i`: 1., 2. i 3. razred, 2023./2024., 24./25. prosinca, 1., 2., 5.-8.
+    /// razred (ISSUES.md I-147, I-148). Every number has its period; the last
+    /// behind a slash can be without one (2009./10). `joining` are the words
+    /// that may stand between two of them. Nothing where neither a comma nor a
+    /// slash joins them, which the ranges know, and nothing for two with a comma
+    /// alone, which belong to two phrases (u stavku 3., 5. svibnja), unless
+    /// both are years.
+    pub(crate) fn ordinal_chain(self, i: usize, joining: &[&str]) -> Option<OrdinalChain<'a>> {
+        let ordinal_end = |pos: usize| {
+            let end = self.digits_end(pos);
+            // (0 is the first week of a study: u 0., 2. i 6. tjednu)
+            ((1..=4).contains(&(end - pos))
+                && (self.at(pos) != b'0' || pos == i && end == pos + 1)
+                && self.at(end) == b'.'
+                && !self.is_digit(end + 1))
+            .then_some(end)
+        };
+        let mut numbers = vec![(i, ordinal_end(i)?)];
+        let mut links: Vec<ChainLink> = Vec::new();
+        let mut dotted = true;
+        while dotted {
+            let after = numbers.last()?.1 + 1;
+            let word = self.next_word(after);
+            let joins = latin(word.word);
+            let (link, next) = if self.at(after) == b',' && self.skip_spaces(after + 1) > after + 1 {
+                (ChainLink::Comma, self.skip_spaces(after + 1))
+            } else if self.at(after) == b'/' {
+                (ChainLink::Slash, after + 1)
+            } else if self.at(after) == b'-' {
+                (ChainLink::Range, after + 1)
+            } else if self.has(after, "\u{2013}") {
+                (ChainLink::Range, after + 3)
+            } else if word.begin > after && word.lowercase && joining.contains(&joins.as_str()) {
+                (ChainLink::Word(joins), self.skip_spaces(word.end))
+            } else {
+                break;
+            };
+            let end = if let Some(end) = ordinal_end(next) {
+                end
+            } else if matches!(link, ChainLink::Slash) && links.is_empty() {
+                // 2009./10, 2005./06.
+                let end = self.digits_end(next);
+                let year = numbers[0].1 - i == 4 && matches!(end - next, 2 | 4);
+                if !year || self.is_word(end) || matches!(self.at(end), b'/' | b'-') || self.is_digit(end + 1) {
+                    return None;
+                }
+                dotted = self.at(end) == b'.';
+                end
+            } else {
+                break;
+            };
+            links.push(link);
+            numbers.push((next, end));
+        }
+        let commas = links.iter().filter(|link| matches!(link, ChainLink::Comma)).count();
+        let slashes = links.iter().filter(|link| matches!(link, ChainLink::Slash)).count();
+        let texts: Vec<&str> = numbers.iter().map(|&(begin, end)| self.str(begin, end)).collect();
+        // (2005./06. is one of years too)
+        let years =
+            texts.iter().enumerate().all(|(k, text)| is_year(text) || slashes == 1 && k == 1 && text.len() == 2)
+                && is_year(texts[0]);
+        // A year and a day are two phrases: 2010., 5. i 6. svibnja
+        let mixed = !years && texts.iter().any(|text| is_year(text));
+        if commas + slashes == 0 || mixed || commas == links.len() && commas == 1 && !years {
+            return None;
+        }
+        let &(last, end) = numbers.last()?;
+        Some(OrdinalChain { numbers: texts, links, years, last, end, dotted })
+    }
+
+    /// Where the second of two dates without a year begins, written on to the first
+    /// by a slash: 31.12./1.1. `end` is the end of the first one's month.
+    pub(crate) fn next_date_after_slash(self, end: usize) -> Option<usize> {
+        (self.at(end) == b'.' && self.at(end + 1) == b'/' && self.parse_day_month(end + 2).is_some()).then_some(end + 2)
+    }
+
+    /// The noun of a later ordinal that the one before `after` shares, across a
+    /// conjunction and up to three words: krajem 19. i početkom 20. stoljeća,
+    /// u 4. i u 12. tjednu (ISSUES.md I-151). As written.
+    pub(crate) fn shared_noun(self, after: usize, joining: &[&str]) -> Option<&'a str> {
+        let conjunction = self.next_word(after);
+        if conjunction.begin == after || !joining.contains(&latin(conjunction.word).as_str()) {
+            return None;
+        }
+        let mut pos = conjunction.end;
+        for _ in 0..4 {
+            let next = self.next_word(pos);
+            if next.begin == pos {
+                return None; // a mark
+            }
+            if self.is_digit(next.begin) {
+                let end = self.digits_end(next.begin);
+                let noun = self.next_word(end + 1);
+                let is_ordinal = pos != conjunction.end && end - next.begin <= 2 && self.at(end) == b'.';
+                return (is_ordinal && noun.begin > end + 1 && noun.lowercase).then_some(noun.word);
+            }
+            if !next.lowercase {
+                return None;
+            }
+            pos = next.end;
+        }
+        None
+    }
+
     /// The end of the spaces and tabs that begin at `pos`.
     pub(crate) fn skip_spaces(self, mut pos: usize) -> usize {
         while matches!(self.at(pos), b' ' | b'\t') {
@@ -604,6 +920,11 @@ impl<'a> Text<'a> {
         if self.is_separator_between_digits(pos) {
             return None;
         }
+        // Chrome 18.2.12, verzija 10.5.12 (with a year of four digits it is the
+        // date of the version)
+        if groups[2].len() == 2 && self.is_version(i) {
+            return None;
+        }
         Some((pos, groups))
     }
 
@@ -623,7 +944,12 @@ impl<'a> Text<'a> {
             return None;
         }
         let year = month_end + 1 + usize::from(self.at(month_end + 1) == b' ');
-        (!self.is_digit(year)).then_some(DayMonth { day_end, month, month_end })
+        // Koristim iOS 18.2.: a version at the end of a sentence
+        (!self.is_digit(year) && !(month == day_end + 1 && self.is_version(pos))).then_some(DayMonth {
+            day_end,
+            month,
+            month_end,
+        })
     }
 
     /// A date, with or without a year, at `pos`.
