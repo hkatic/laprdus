@@ -49,6 +49,11 @@ Left for later, read as before this round:
 - [ ] The offset of a time zone is *minus pet*: *2026-11-11T11:09-05:00*
 - [ ] A unit on both numbers with their thousands set off: *1.000 °C–1.200 °C*
 
+Spanish, found in the merge of 2026-12-25 and not done; it needs Spanish sources first (`languages/es/reading.rs`):
+
+- [ ] Ranges with a hyphen or an en dash say nothing between the two: *8:30-16:00* is *ocho y treinta-dieciséis*, *8:30–16:00*, *5 °C–10 °C*, *2-2,5 metros* (I-156, I-167); *10%-20%* is *diez% menos veinte%*
+- [ ] The offset of a time zone: *2026-11-11T11:09-05:00*
+
 ## A twelfth code review of `beta` (2026-12-25)
 
 Twelve findings, I-142 to I-153, all in the reading of numbers and each confirmed on the old engine before anything was changed; I-154 was found on the way.
