@@ -110,7 +110,7 @@ mod tests {
             assert_eq!(Language::from_lcid(lcid), Some(Serbian), "{lcid:#06X}");
         }
         assert_eq!((Language::from_lcid(0x101A), Language::from_lcid(0x201A)), (Some(Croatian), Some(Bosnian)));
-        for lcid in [0, 0x0409, 0x0807, 0x1000, 0x042F] {
+        for lcid in [0, 0x0407, 0x0807, 0x1000, 0x042F] {
             assert_eq!(Language::from_lcid(lcid), None, "{lcid:#06X}");
         }
     }

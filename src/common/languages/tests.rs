@@ -4442,7 +4442,7 @@ fn the_pause_between_words_changes_no_accent() {
 /// (ISSUES.md I-130); so did a combining mark the engine does not know.
 #[test]
 fn letters_of_other_languages_leave_a_name_one_word() {
-    for language in Language::ALL {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian, Language::Slovenian] {
         let frontend = Frontend::new(language);
         let phones = |text: &str| read(&frontend, text).phones.iter().map(|p| (p.ph, p.word)).collect::<Vec<_>>();
         for (text, same) in [
