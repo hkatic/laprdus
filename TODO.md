@@ -49,6 +49,13 @@ Left for later, read as before this round:
 - [ ] The offset of a time zone is *minus pet*: *2026-11-11T11:09-05:00*
 - [ ] A unit on both numbers with their thousands set off: *1.000 °C–1.200 °C*
 
+Polish, found in the merge of 2026-12-25 and not done; it needs Polish sources first (`languages/pl/numerals.rs`):
+
+- [ ] Ranges with a hyphen or an en dash say nothing between the two: *8:30-16:00* is *ósma trzydzieści-szesnaście*, *8:30–16:00*, *10%-20%*, *5 °C–10 °C*, *1.10.-31.12.2026* (I-156, I-167)
+- [ ] A date without a year: *5.10. o 18:00* is *pięć kropka dziesięć* (I-162)
+- [ ] Several seasons: *w sezonie 2019/20 i 2020/21* (I-164)
+- [ ] *art. 5 ust. 2 ustawy* is *art. pięcioro ust. dwie ustawy* (I-157)
+
 ## A twelfth code review of `beta` (2026-12-25)
 
 Twelve findings, I-142 to I-153, all in the reading of numbers and each confirmed on the old engine before anything was changed; I-154 was found on the way.
