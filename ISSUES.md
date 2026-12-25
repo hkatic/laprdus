@@ -15,6 +15,171 @@ Nothing at the moment.
 
 ## Fixed, waiting for confirmation
 
+### I-169 Nouns whose last letters look like a case ending: *1. problem*, *1. tim*
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** found while fixing the thirteenth code review of `beta`, 2026-12-25. Older than the review's other findings
+- **Was:** *prvem problem, prvim tim, drugog razlog, prvoj broj, prvim zima, drugim programa*: *-em, -im, -og, -oj, -om* and *-ima, -ama* were always read as endings
+- **Now:** *prvi problem, prvi tim, drugi razlog, prvi broj, prva zima, drugog programa*. The nouns are named, from hrLex and srLex 1.3 (CLARIN.SI) by frequency; those in *-olog* (*arheolog*) by their ending
+- **Checked:** old engine against new on 994,495 sentences with a number in four languages; every kind of change was read
+- **Tests:** `a_noun_whose_last_letters_look_like_an_ending` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-168 `cargo xtask install` with a build target of its own
+
+- **Where:** the build steps `build`, `install` and `dist` for Linux and macOS (`tools/xtask/src/install.rs`)
+- **Reported:** a thirteenth code review of `beta`, 2026-12-25
+- **Was:** with `CARGO_BUILD_TARGET`, or `build.target` in a Cargo configuration file, Cargo builds into `target/<target>/release`, and the steps went on looking in `target/release`: they stopped, or installed the program of an earlier build that was still there without a word
+- **Now:** Cargo itself says where the files it built are (`--message-format=json-render-diagnostics`), and a file it does not name is an error. `scripts/build-all.sh` no longer looks for them itself
+- **Checked:** `install` and `build` on macOS with and without `CARGO_BUILD_TARGET`: the old step failed with it, the new one installs the same tree both times; `build --universal` makes the program and the library for both architectures
+- **Tests:** `built_files_are_where_cargo_says` (`tools/xtask/src/install.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** a Linux package built with `CARGO_BUILD_TARGET` set
+
+### I-167 A range with the unit on both numbers: *10%-20%*, *5 °C–10 °C*
+
+- **Where:** the engine, all four languages
+- **Reported:** a thirteenth code review of `beta`, 2026-12-25
+- **Was:** *deset posto-dvadeset posto*, with nothing said between the two
+- **Now:** *deset posto do dvadeset posto*; Slovenian with both numbers in the case of the preposition (*od petih odstotkov do desetih odstotkov*); also *–5 °C–10 °C* and *1000 °C–1200 °C*, and *med 5 °C-10 °C* *in* for *do*. Where the dash is written on to both and the second number is the greater. The euro and the dollar stay two amounts (*€20-€30*, I-153), and with blanks around the dash it stays a pause, as behind *omjer* and *odnos*, also *Omjer je 30%-70%*, and between two shares that make a hundred behind *podjela, rezultat, izbore*
+- **Checked:** old engine against new on 994,495 sentences with a number in four languages; every kind of change was read
+- **Tests:** `a_range_with_the_unit_on_both_numbers` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Popust 10%-20%*
+
+### I-166 A range with a decimal before an accusative: *za 1-1,5 godinu*
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** a thirteenth code review of `beta`, 2026-12-25
+- **Was:** *za jedan do jedan zarez pet godinu*
+- **Now:** *za jednu do jedan zarez pet godinu*
+- **Checked:** by the test and the sentences of the review; the corpora have no such place
+- **Tests:** `a_range_with_a_decimal_before_the_accusative` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-165 The gender in a Slovenian range with a decimal: *2-2,5 metrov*
+
+- **Where:** the engine, Slovenian
+- **Reported:** a thirteenth code review of `beta`, 2026-12-25
+- **Was:** *dve do dve celi pet metrov*, *ena do ena cela pet let*
+- **Now:** *dva do dve celi pet metrov*, *dva do dve celi pet dni*, *eno do ena cela pet let*, *eno do ena cela pet uro*; *2-2,5 ur* and *2-2,5 meritev* keep *dve*, *2-2,5 kubičnih metrov* has the gender of the noun behind the adjective
+- **Checked:** on the Slovenian corpora: nothing else moved
+- **Tests:** `a_slovenian_range_with_a_decimal_has_the_nouns_gender` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by the listener: *2-2,5 metrov*, *1-1,5 let*
+
+### I-164 Several seasons: *u sezoni 2019./20. i 2020./21.*
+
+- **Where:** the engine, all four languages
+- **Reported:** a thirteenth code review of `beta`, 2026-12-25
+- **Was:** only the last was read as a season; the first was *dvije tisuće devetnaest./dvadeset*, with the end of a sentence in it
+- **Now:** both, with the short pause of a slash: *u sezoni dvije tisuće devetnaestoj, dvadesetoj i dvije tisuće dvadesetoj, dvadeset prvoj*. In lists too (*2009./10., 2010./11. i 2011./12.*). A season with one period or a hyphen has its case as well: *u sezoni 2020/21. igrao je* *dvadeset prvoj*, *od 1998-99.* *devedeset devete*
+- **Checked:** old engine against new on 994,495 sentences with a number in four languages; every kind of change was read
+- **Tests:** `several_seasons` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-163 Several classes with letters: *učenici 5. a i 5. b razreda*
+
+- **Where:** the engine, all four languages
+- **Reported:** a thirteenth code review of `beta`, 2026-12-25
+- **Was:** *učenici pet a i petog b razreda*, *u četiri a i četvrtom b razredu*: the noun was looked for behind the first letter only (I-152)
+- **Now:** *petog a i petog b razreda, u četvrtom a i četvrtom b razredu, peti a, b i c razred*, *od petog a do šestog razreda*, *u petom a i u petom b razredu*; Slovenian *petega a in petega b razreda*. *č* is a class there too, the preposition *v* still is not
+- **Checked:** old engine against new on 994,495 sentences with a number in four languages; every kind of change was read
+- **Tests:** `classes_with_letters_share_their_noun` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-162 A date behind what is measured: *Temperature od 5.3. do 10.3.*
+
+- **Where:** the engine, all four languages
+- **Reported:** a thirteenth code review of `beta`, 2026-12-25. It came with I-142
+- **Was:** *od pet točka tri do desetog trećeg*, *Verzija je pet točka tri objavljena*
+- **Now:** a date: *od petog trećeg do desetog trećeg*, *Verzija je petog trećeg objavljena*. With a word between the noun and the number, a decimal has its last period only at the end of a sentence (*Ocjena je 4.5.*, *s prosjekom od 3.8.* stay decimals), behind *iznosi* anywhere, and before *i* or *po Richteru* (*Verzija je 3.2. i dostupna je*). *Vrijednost 31.12. iznosila je* is the date. The second of two sections is a section: *u točkama 3.1. i 3.2. ovog priloga*, *poglavji 4.8 in 5.1.*, and of two decimals with a dash the second is one too: *Slike 5.10–5.12. prikazuju*
+- **Checked:** old engine against new on 994,495 sentences with a number in four languages; every kind of change was read
+- **Tests:** `a_date_behind_what_is_measured` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear. Not told apart: *Verzija je 5.3.* at the end of a sentence is the version
+
+### I-161 A unit before a dash or an arrow: *22 °C→24 °C*, *50%—*
+
+- **Where:** the engine, all four languages
+- **Reported:** a thirteenth code review of `beta`, 2026-12-25
+- **Was:** the sign was left in the text (*dvadeset dva °C→*), because every character that is not ASCII counted as a letter behind it
+- **Now:** *dvadeset dva stupnja Celzija*. Only a letter behind the sign keeps it from being a unit
+- **Checked:** old engine against new on 994,495 sentences with a number in four languages; every kind of change was read
+- **Tests:** `a_unit_before_a_dash_or_an_arrow` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-160 1 and 2 behind a name that also counts: *Taj igrač 2 godine nije igrao*
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** a thirteenth code review of `beta`, 2026-12-25. It came with I-149
+- **Was:** *Taj igrač dva godine nije igrao*, *Ekran jedan minutu ostaje uključen*: behind *igrač, uređaj, ekran* and the like the number was always the name's
+- **Now:** *dvije godine, jednu minutu*, before units of time and *utakmica* alone: *igrač 1 pobjeđuje, epizoda 2 serije, terminal 2 zračne luke* stay as they were
+- **Checked:** old engine against new on 994,495 sentences with a number in four languages; every kind of change was read
+- **Tests:** `one_and_two_behind_a_name_agree_with_a_noun` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-159 Nouns that look like verbs: *bez 1 krumpira*, *za 1 postaju*
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** a thirteenth code review of `beta`, 2026-12-25. It came with I-149
+- **Was:** *bez jedan krumpira, od jedan poglavlja, za jedan postaju, od jedan do dva krumpira*: their endings (*-ira, -avlja, -aju*) were a verb's
+- **Now:** *bez jednog krumpira, od jednog poglavlja, za jednu postaju, od jednog do dva krumpira*. The nouns and adjectives with these endings are named, from hrLex and srLex 1.3 (CLARIN.SI); the list of common verbs grew with them, for I-157. Behind a preposition *udaje, izdaje, predaje, pobjedi* are nouns: *nakon druge udaje, u prvoj pobjedi*. Found with it and right now: *s 1 medaljom* (*jednom*), *od 101 odluka*, *od preostalih 21 poglavlja* (*jednog*), *od ukupno 21 zemlje*
+- **Checked:** old engine against new on 994,495 sentences with a number in four languages; every kind of change was read
+- **Tests:** `nouns_spelled_like_verbs_are_counted` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-158 *godina* behind a year: *školska 2023./2024. godina*
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** a thirteenth code review of `beta`, 2026-12-25
+- **Was:** *Nova školska dvadeset trećih, dvadeset četvrtih godina*, *Nova 2011. godina* *jedanaestih*: the word is also the genitive plural of decades. Found with it: *do 80. godina* was *do osamdesetog godina*
+- **Now:** *dvadeset treća, dvadeset četvrta godina*, *jedanaesta godina*, *do osamdesetih godina*. A decade is told by the word before it: *početkom 1990. godina, konac 80. godina* keep *-ih*, as do two round years, *1960-1970. godina*, and what *prošlog stoljeća* follows. *Kad je počela 1990. godina* is one year
+- **Checked:** old engine against new on 994,495 sentences with a number in four languages; every kind of change was read
+- **Tests:** `godina_behind_a_year_is_the_nominative` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-157 An ordinal behind the part of a law or before a verb: *Stavak 1. primjenjuje se*
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** a thirteenth code review of `beta`, 2026-12-25
+- **Was:** the word behind the number gave the ending, whatever it was: *Stavak prvo primjenjuje se, iz stavka druge točke, u članku osmu stavku*, *7. naglašava* *sedma naglašava*
+- **Now:** behind *članak, stavak, točka, alineja, odjeljak, član, stav, poglavlje* and the like the number agrees with that word, in every case and in lists: *stavak prvi, iz članka petog stavka drugog, u točkama prvoj i drugoj, članci osmi i deveti*. Before a law with a capital too: *u članku petom Zakona o radu*. What is numbered itself keeps its own ending by a list: *član trećeg bataljona, završni stavak devete simfonije, glavna točka dvanaeste sjednice*. In Serbian and Bosnian *stavka* is the item, a feminine noun (*pod stavkom četvrtom, kliknite na stavku treću*). In ranges and lists too (*točke od prve do pete*, and *stavovi 3, 4. i 5.*, which Serbian writes without a period before the comma), before a comma and behind *čl.* A rank and a ruler are ordinals: *Klub kao 3. ulazi, Karlo 5. bio je car*; an everyday name before a day is the day (*Ivan 5. nije na poslu* petog). A day before a verb is *petog*: *Od 15. važi novi red vožnje, U petak 5. zatvara se most*. A list whose first number has no period is one list (*učenici 3, 4. i 5. razreda*), but not behind a house or a hall. Letters behind the number go with it: *članci dvanaesti a i dvanaesti b*. Shortened labels too: *čl. petom st. drugom Zakona*. A verb with no such word before the number leaves the cardinal: *sedam naglašava*
+- **Checked:** old engine against new on 994,495 sentences with a number in four languages; every kind of change was read
+- **Tests:** `an_ordinal_behind_the_part_of_a_law_agrees_with_it` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear. A question: *Članak 5.* at the end of a sentence is *članak pet*, as before; should it be *članak peti*?
+
+### I-156 A range of clock times with a hyphen: *8:30-16:00*
+
+- **Where:** the engine, all four languages
+- **Reported:** a thirteenth code review of `beta`, 2026-12-25
+- **Was:** *osam trideset-šesnaest nula nula*, with nothing said between the two; only a dash was read as *do*. With a zero in front (*08:00–16:00*) not that either
+- **Now:** *osam trideset do šesnaest nula nula*; Slovenian as with the dash: *od osmih do šestnajstih*, *od osme do šestnajste ure*. With a period only where a word says that it is a time (*od 9.00-17.00 sati*, *Radno vrijeme: 8.00-12.00 i 13.00-15.00*) or one of the two has a colon, so *oko 0.02-0.03 mg* is no longer a time, nor *CI 1.07–1.19*. The second hour may have no minutes (*od 7:30-20 sati*, *od 7.30-20h*), and a date may stand before the range (*Sastanak 5.10. 18:00-19:00*). Slovenian *med 8:00-10:00* is *med osmo in deseto*, *od 5.10-12.10.* two dates. Two dates joined by a dash say *do* (*1.10.–31.12.2026.*), *od 8h-16h* as well, and the scores of sets (*Setovi: 21:18-19:21*) are no times. The offset of a time zone (*T11:09-05:00*) is no range
+- **Checked:** old engine against new on 994,495 sentences with a number in four languages; every kind of change was read
+- **Tests:** `a_range_of_clock_times_with_a_hyphen` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear; the listener: *Odprto 8:00-16:00*, *od 8:00-16:00*
+
+### I-155 Anniversaries and places over a thousand: *1700. godišnjica*
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** a thirteenth code review of `beta`, 2026-12-25. It came with I-144
+- **Was:** the number was a year: *sedamstote godišnjica*, *na tisuću pedesetu mjestu*, *Rođeno je tisućite dijete*. Found with it: *Slavi se 50. godišnjica* was *pedesetog godišnjica*, *na 20. godišnjicu* *dvadesetom*
+- **Now:** *tisuću sedamstota godišnjica, na tisuću pedesetom mjestu, tisućito dijete*, *pedeseta godišnjica, na dvadesetu godišnjicu*. *Godine 2000. mjesto je raslo, Već 1800. mjesto je imalo crkvu, Od 1500. član je, Klub je 1950. obljetnicu proslavio* stay years
+- **Checked:** old engine against new on 994,495 sentences with a number in four languages; every kind of change was read
+- **Tests:** `an_anniversary_and_a_place_over_a_thousand_are_counted` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
 ### I-154 An ordinal before *dana* at the head of a phrase: *2. dana*
 
 - **Where:** the engine, Croatian, Serbian and Bosnian
