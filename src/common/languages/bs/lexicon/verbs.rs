@@ -336,4 +336,7 @@ pub(crate) static VERBS: &[&str] = &[
     "nap'u:št=a<!", "prop'u:št=a<!", "konzum'i:r=a<p!", "provl'a:č=i<p!",
     "posr'a:m=i<p!", "zasr'a:m=i<p!", "osram'ot=i<p!", "oš'i:š=a<p!",
     "kontr/olis=t", "kontr/oliš=e",
+    // Voda šúmī (ISSUES.md I-172; HJP, Školski), zašúmiti (HJP), šumòriti šùmorī
+    // (Školski); šumi and šume are told from the forest in clause.rs
+    "š/u:m=i", "zaš/u:m=i", "proš/u:m=i", "šum/or=i<!",
 ];

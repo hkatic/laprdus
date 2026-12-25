@@ -1625,7 +1625,7 @@ pub(super) static ENTRIES: &[&str] = &[
     "ć^er|i|ju", "ć/erima", "k/o:k|a|e|i|u|o|om|ama", "š^um|a|e|i|u|o|om|ama",
     "š^umsk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "š^uma:r||a|u|om|e|i|ima",
     "š^uma:rsk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "šum/ovit||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
-    "š^umov|i|a|e|ima", "pr/epun||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "pr/epuni|ti|o|la|lo|li|le",
+    "š/u:mov|i|a|e|ima", "pr/epun||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "pr/epuni|ti|o|la|lo|li|le",
     "pr/epun|i:m|i:š", "v/od|a|e|om|ama", "v^odu",
     "v/oden|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "v/odi|ti|o|la|lo|li|le|te", "v^od|i:m|i:š|i:mo",
     "v^ođen||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "v^ođ|a|e|i|u|om|ama",
@@ -1637,4 +1637,14 @@ pub(super) static ENTRIES: &[&str] = &[
     "m/u:jin||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "m/u:jov||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "f/a:tin||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    // The maintainer's rules for luka, šuma and kod (ISSUES.md I-172): what is
+    // formed from šȗm after HJP (šúmovi above, šúmjeti, šúmēćī, zašúmjeti) and
+    // Školski (šȗman, šumárak, šȕmor); šúmiti is in verbs.rs. barkod, in
+    // neither, has the long o of bar kod.
+    "š/u:mje|ti|la|lo|li|le|vši", "zaš/u:mje|ti|la|lo|li|le|vši", "š/u:me:ći", "š/u:mlje:nj|e|a|u|em",
+    "š/u:me|ti|o|la|lo|li|le", "zaš/u:me|ti|o|la|lo|li|le",
+    "š^u:man", "š^u:mn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "š^umo:r", "š^umor|a|u|om",
+    "šum/a:rak", "šum/a:rk|a|u|om|e", "šum/a:rc|i|ima", "š/uma:ra:ka:",
+    "b^arko:d||a|u|om|i|e", "b^arko:dov|i|a|e|ima",
+    "l/u:ki",
 ];
