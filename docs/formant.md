@@ -2505,6 +2505,97 @@ genitive singular, and *prekida* after a subject that is a noun as the noun.
 Tests: the tests of the lists, now in the three languages, and
 `the_testers_lists_of_december_in_serbian_and_bosnian`.
 
+**The accent queue, 25 December 2026.**
+
+The sixth list of the queues (`ISSUES.md` I-171): 162 Croatian lines, which
+hold in Serbian and Bosnian too, with their unstressed lengths and the ekavian
+spellings. The syllable is the maintainer's mark; the tone, the other forms
+and, where the mark has a single vowel, the length are those of HJP and Školski
+rječnik, looked up the same day, and Školski decides where they disagree.
+
+| Kind | Readings |
+|------|----------|
+| Nouns in -a | *tórba, olimpijáda, báka, súdnica, kafàna, škȏla, milijárda, diplóma, infrastruktúra, struktúra, konzumácija, investícija, institúcija, distribúcija, klȏmpa, hipotéza, zíma, zóna, građevína, epizóda, Jugoslávija, kóka, kćérka, òdrasli* |
+| Masculine nouns | *trȃg trágu, sȗd súda, prevàrant, názivnik, bosánac bosánaca, srȃm, finále finála, nìvo nivòa, žìri žirìja, tàlent, bùdžet budžèta, kònzum, rȃst, vlȃs, vrábac, svrȃb, svrábac, slánac, incidènt incidènata, tȍplomjer, rȏd, statút, tȋm, eksperimènt, neandertálac, sèlektor, jugoslàven jugoslavéni, šȗm, zvȗčnik, pȗž, mȗž* |
+| Other nouns | *obítelj, stáblo, rasúlo, mȋsao, ljȗdi, kćȇr kćȋ kćȅri, šíšanje, inteligéncija* |
+| Adjectives | *obíteljski, ùčinjen, zàtvoren, infrastrùkturan, strùkturan, talentíran, bȋvši, prȅpun, pódzeman, nàpušten* |
+| Verbs | *učìniti ùčinim, načìniti nàčinim, vrȋsnem, ošíšati òšišam, spásiti, štédjeti, investírati, konzumírati konzùmiram, rȃsti rástem, òdrasti odrástem, napústiti nàpustim, napúštati nàpuštam, propústiti, zaòbići zaobíđi, príđi, òbići obíđi, žívjeti, ožívjeti, zažívjeti, prežívjeti, kontròlisati, kontrolírati, provláčiti pròvlačim* |
+| Pronouns, names | *sȃm sáma, tíme, njíme, Mújo* (*Múja, Múji*), *Fáta, Dávid, Lúka* |
+
+Where the mark and the dictionaries differ, the mark is followed: the long
+vowel of *napústiti, propústiti, milijárda, statút, inteligéncija, Jugoslávija*
+and *Dávid*, the syllable of *incidènt* and *eksperimènt*, the genitive
+*bosánaca*, and *Lúka* (HJP *Lȗka*). *građevína* is HJP's word for building
+trade; the building is *gràđevina* there. *Fata* is in none of them. Four
+earlier decisions change with it: *stáblo* (Školski and the engine *stàblo*,
+HJP *stáblo*), *nivòa* (a tester's *nìvoa*, I-76), *zàtvoreno* (*zatvòreno*,
+I-76) and the long *vȃs* after a preposition, as *nȃs* had already.
+
+The words formed from them follow the dictionaries as always: *školàrina,
+milijàrder, spàsilac, spasònosan, srȁmotan, posrámiti, diplòmat,
+štedìonica, invèstitor, institúcijski, òdraslost, pòrasti, nàrasti, stȁtutaran,
+mìsaon, ȅpizodan, šȕmar, prèpuniti* and others. *zvúčna*, the bare feminine,
+stays beside *zvȗčni*.
+
+The readings by the clause are `readings_of_the_queue_of_2026_12_25()` in
+`clause.rs` of each language, one text in the three copies but for `LENGTHS`.
+The first of each pair is what the word is where nothing speaks for the second:
+
+- *sam*: the auxiliary, and *sȃm*, alone or himself: at the head of a sentence
+  (*Sam ću otići*), after *i*, *on*, a preposition, another auxiliary or a
+  clitic the auxiliary goes before (*Bio je sam, Popravio ga je sam*), after
+  what one does alone (*Živim sam, Želim da budem sam, Volim biti sam*) and as
+  the second *sam* (*Danas sam sam, Sve sam napravio sam*; but *I sam sam to
+  vidio* has the first). *Zadovoljan sam sobom, Danas sam sebi kupila cipele,
+  Kraj mora sam proveo djetinjstvo* keep the auxiliary.
+- *te*: the conjunction and the pronoun, and *tȇ*, those: after a preposition
+  (*iz te zemlje*), at the head (*Te večeri*), after *i*, *sve*, and after a
+  verb whose object cannot be "you" (*Ne poznajem te ljude, Zatvori te prozore,
+  Vidiš li te ljude?*). *Gdje te boli?, Bole li te noge?, Volim te ljubavi* have
+  the pronoun, *kruh te jabuke* the conjunction.
+- *kod*: the preposition, and *kȏd* at the end of a clause, before a word that
+  is no genitive (*Kod je nestabilan, Kod prihvaćen*) and after the kinds of
+  codes (*programski kod stranice*, *QR kod ulaza*); but *kod mora, kod te žene,
+  kod pada temperature, u bar kod plaže*.
+- *misli*: *mȉslī*, and the noun *mȋsli*, G plural *míslī*, after what a thought
+  is said to be (*crne misli, mojih misli*) and beside *su* and *lutaju*. A
+  quantity alone is an adverb: *Ona previše misli*.
+- *vode*: *vòdē*, and *vȍdē* of *voditi* after who leads (*koji vode, neka me
+  vode*), before what is led (*vode ljubav, vode računa, vode psa*) and of roads
+  (*Svi putovi vode u Rim*); *Daj mi vode, Bojim se vode, Kod nas vode nema* are
+  water.
+- *voda, nogu, šuma*: the genitives plural *vódā, nógū, šȗmā* after a word in
+  *-ih*, a number or what governs them (*podzemnih voda, miris nogu*); *Slomio je
+  ruku i nogu* is one leg. *šȗma, šúmu, šȗmom* of a noise after *-og* and after
+  *u* or *s* with an adjective.
+- *živa*: alive, and *žȉva*, mercury, with a thermometer, beside another metal
+  and in its own phrases (*milimetara žive, trovanje živom*).
+- *rasulo, rasula*: the noun *rasúlo*, and *rȁsulo* with its *se* (*Rasulo se
+  lišće*; but *Dogodilo se rasulo*).
+- *odrasti*: *òdrasti*, and the command *odrásti* (*Daj odrasti već jednom*).
+  *uštedi* is the command at the head of a sentence and in *Kupi i uštedi*.
+- *luka, luku, lukom*: the harbour *lúka* at the head of a clause, after what is
+  said of one and before its name, else the onion *lȕka* as before.
+- *samo po sebi, samo od sebe* have *sámo*; *Tim, Vlasi, Baku* inside a
+  sentence are names; *koka-kola* and *fata morgana* keep the short vowel.
+
+They were tried on hr500k and SETimes.SR (29,147 sentences; every changed
+reading was read, and *te*, *sam* and *kod* compared with the tags: no wrong *te*
+or *kod*, six wrong *sam* of 1,249, most of them mistakes of the text or its
+tags), against some 1,800 readings an independent review wrote for them, whose
+regressions were most of what the lists above exclude, and then on Tatoeba's
+Croatian, Serbian and Bosnian sentences (8,826 with one of the words), which no
+rule was written after: none that was right before is wrong now.
+
+Not told apart: *Bar kod proizvoda, Pošalji kod ponovno* (as the preposition),
+*Čuje se malo šuma* (as the forest), *Dvije vrste luka, morske i riječne* (as the
+onion), *Sve su te slike* and most of *noun te noun* (*autor i vlasnik te
+kuće*), which stay the conjunction.
+
+Tests: `the_accent_queue_of_2026_12_25` and
+`readings_by_context_of_the_accent_queue_of_2026_12_25`
+(`src/common/languages/tests.rs`).
+
 **The third accent queue, 23 December 2026.**
 
 The fourth list of the queues (`ISSUES.md` I-86): 55 Croatian lines, which hold
@@ -2791,7 +2882,8 @@ name.
   (a listener's request) and keeps it everywhere else. Serbian and Bosnian
   had the long *nȃs* everywhere. They keep it at the head of a clause, where
   no clitic stands (*Nas zanima vaše mišljenje*), and in *i nas* at its end
-  (*Pozvali su i nas*). *vas* stays as it was (the maintainer's decision).
+  (*Pozvali su i nas*). *vas* stayed as it was until the queue of 25 December,
+  which gives it the same reading.
 - The store *Nama*: no dictionary has the name, and the falling tone is the
   pronoun's, only longer. These are read as the store:
   - *Nami*, *Namu*, *Namom* with a capital, anywhere: none of them is a form
@@ -3110,7 +3202,7 @@ single mark.
 - **Against the dictionaries, at the tester's word.** Long: *smȇđ* (HJP
   *smȅđ*), *súnčan* (*sùnčan*), *táblica* (*tàblica*). The first syllable in
   every case, the maintainer's decision: *krùmpira* (HJP *krumpíra*),
-  *plàfona* (*plafóna*), *nìvoa* (*nivòa*). *pokrétanje* with *okrétanje*,
+  *plàfona* (*plafóna*), *nìvoa* (*nivòa*; so again since 25 December, I-171). *pokrétanje* with *okrétanje*,
   *zakrétanje*, *preokrétanje* (Školski *pòkretānje*, *òkretānje*);
   *skrétanje* and *krétanje* are the dictionaries' too.
 - **The bare *zlatan*** is left as it was: it is also the name *Zlatan*,
@@ -3789,7 +3881,7 @@ which the Croatian voice continues to omit.
 
 | Word | Dictionary accent | Evidence and inflection |
 |---|---|---|
-| stablo | *stàblo* | [ŠR](https://rjecnik.hr/search/?q=stablo&strict=yes) has short rising *a*, G singular/N plural *stàbla*, but G plural *stabálā/stáblā*. [HJP](https://hjp.znanje.hr/index.php?show=search_by_id&id=d1xvURg%3D) instead gives long rising *stáblo*, with the same *stabálā* alternative. Follow ŠR: default *stàbla*, with the short spelling of G plural read *stábla* after existing number/quantifier/plural-modifier cues. *Stabala* always has long rising second *a*. |
+| stablo | *stàblo*; *stáblo* since 25 December (I-171) | [ŠR](https://rjecnik.hr/search/?q=stablo&strict=yes) has short rising *a*, G singular/N plural *stàbla*, but G plural *stabálā/stáblā*. [HJP](https://hjp.znanje.hr/index.php?show=search_by_id&id=d1xvURg%3D) instead gives long rising *stáblo*, with the same *stabálā* alternative. Follow ŠR: default *stàbla*, with the short spelling of G plural read *stábla* after existing number/quantifier/plural-modifier cues. *Stabala* always has long rising second *a*. |
 | zelenilo | *zelènilo* | [ŠR](https://rjecnik.hr/search/?q=zelenilo&strict=yes) and [HJP](https://hjp.znanje.hr/index.php?show=search_by_id&id=f15lXBV%2F) agree: short rising second *e*. ŠR explicitly gives G singular/N plural *zelènila* and G plural *zelènīlā*. |
 | tobogan | *tȍbogān* | [ŠR](https://rjecnik.hr/search/?q=tobogan&strict=yes) and [HJP](https://hjp.znanje.hr/index.php?show=search_by_id&id=f19nXhd%2F) agree: short falling first *o*. ŠR gives G *tȍbogāna*, N plural *tȍbogāni*, G plural *tȍbogānā*. The generic loanword rules had incorrectly produced *tobògan/tobogána*. |
 

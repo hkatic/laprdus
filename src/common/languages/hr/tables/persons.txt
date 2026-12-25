@@ -119,6 +119,7 @@ Cv^e:tin||a|u|om
 D^a:nk|o|a|u|om
 +D^a:rio
 D/a:rk|o|a|u|om
++D/a:vid||a|u|om
 +D^avorin||a|u|om
 +D/elimir||a|u|om
 +Del/o:rko
@@ -163,6 +164,7 @@ Dv^o:rnik||a|u|om
 +F^abijan||a|u|om
 +F/aisal
 +F/a:ruk||a|u|om
+F/a:t|a|e|i|u|om
 +F/e:rdo
 +Fil/a:kov|ac|ca|cu|cem
 +Fl/orijan||a|u|om
@@ -362,7 +364,7 @@ Lj/u:bo
 +L/ucijan||a|u|om
 +L/ucilij|e|a|u|em
 +L/u:jo
-=L^u:k|a|e|i|u|om
+=L/u:k|a|e|i|u|om
 +L^ukijan||a|u|om
 +L/u:kić||a|u|em
 +L/u:pis||a|u|om
@@ -425,6 +427,7 @@ M/i:še
 +Mohor/ovičić||a|u|em
 +Morp/u:rgo
 +Muh/a:remović||a|u|em
++M/u:j|a|e|i|u|om
 +M/u:jo
 +M/u:lić||a|u|em
 +M/uncimir||a|u|om
