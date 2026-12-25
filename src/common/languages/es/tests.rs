@@ -347,6 +347,12 @@ fn decimal_signs_and_thousands() {
         ("1 000 000 000 000", "un billón"),
         ("1\u{A0}000\u{202F}000", "un millón"),
         ("192.168.1.1", "ciento noventa y dos punto ciento sesenta y ocho punto uno punto uno"),
+        // ISSUES.md I-150: with three digits in every group too
+        ("192.168.100.200", "ciento noventa y dos punto ciento sesenta y ocho punto cien punto doscientos"),
+        ("Es 192.16.100.200.", "Es ciento noventa y dos punto dieciséis punto cien punto doscientos."),
+        ("1.200.100.300", "mil doscientos millones cien mil trescientos"),
+        ("$1.200.100.200", "mil doscientos millones cien mil doscientos pesos"),
+        ("1.200.100.200 pesos", "mil doscientos millones cien mil doscientos pesos"),
         ("007", "cero cero siete"),
         ("000", "cero cero cero"),
         ("-5 grados", "menos cinco grados"),

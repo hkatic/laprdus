@@ -72,6 +72,7 @@ Testers are named by role only.
 - **Now:** group by group, as *192.168.0.1* was. Four groups up to 255, none beginning with a zero, so *1.200.000.000* is still a number and *1.200.100.200 €* an amount
 - **Checked:** the only such number in the sentences compared was an address, 74.125.226.212
 - **Tests:** `an_ip_address_is_read_group_by_group` (`src/common/text/numbers/tests.rs`)
+- **Spanish:** its reader is its own and had the same fault (*ciento noventa y dos mil ciento sesenta y ocho millones*); fixed on `lang-es-419` (`in_ip_address()` in `languages/es/reading.rs`), *$1.200.100.200* and *1.200.100.200 pesos* stay amounts. Test: `decimal_signs_and_thousands` (`languages/es/tests.rs`)
 - **Fixed in:** the commit of this entry
 - **To confirm:** by ear: *192.168.100.200*. A plain number of four such groups (*1.125.200.100*) is read as an address
 
