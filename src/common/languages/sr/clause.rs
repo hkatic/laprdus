@@ -2000,8 +2000,11 @@ fn readings_of_the_queue_of_2026_12_25(words: &mut [Word], spelling: &[Vec<char>
         // Three of them lean on their neighbour in the other reading; the
         // demonstrative is as strong as taj and to are
         let strength = if is(&["te"]) { 1 } else { 2 };
+        // At the end of the clause they had nothing to lean on and are no
+        // clitics by now, but still weak: PIN kod, živim sam
+        let weak = is(&["sam", "te", "kod"]);
         let word = &mut words[i];
-        if word.clitic {
+        if word.clitic || weak {
             word.clitic = false;
             word.prominence = strength;
         }
