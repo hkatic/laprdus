@@ -1909,9 +1909,14 @@ language (`rules()`, the `Frontend` there).
   (2026-12-25, I-123): `is_jat_before_v()` lists its roots with their prefixes
   (*lijev, cijev, crijevo, kolijevka, prijevod, zahtijevati, zijevati* ...),
   and every other *-ijev-* is two syllables, *Dimitrijević, Kijev, litijeva*,
-  read until then as *Dimitrjević, Kjev*. So are the participles of *piti*
-  and *viti* (*popijena, razvijen*) and thirty groups of loans
-  (`LOANS_WITH_IJE`: *Vijetnam, dijeceza, varijetet, karijes*). Checked on the
+  read until then as *Dimitrjević, Kjev*. So are the participles of *biti*,
+  *piti* and *viti* (*suzbijen, popijena, razvijen*) and forty groups of loans
+  (`LOANS_WITH_IJE`: *Vijetnam, dijeceza, varijetet, karijes*), among them
+  since I-141 every word from *dijeta* (*di-je-ta-lan, di-je-te-ti-čar*;
+  accents after HJP *dȉjetālan, dijetètičār, dijètetskī* and Školski rječnik
+  *dȉjētnī*), *radijestezija, dijelektrik, alijenacija*: of the 71,211 words of
+  hrLex 1.3 (CLARIN.SI, hdl 11356/1232) with *ije* before a consonant, 500
+  moved, all in these groups. Checked before that on the
   12,574 words with *ije* before a consonant in the Croatian, Serbian and
   Bosnian Hunspell dictionaries, old rules against new: every word that moved
   was read.
@@ -8298,6 +8303,31 @@ poduzeće, vijeće, piće, prezime, poluvrijeme* and the like are neuter
 on 8,867 sentences of SUK 1.1 with a digit: six of these moved, five to
 the right reading; the sixth is *Lotus 1-2-3*, which is no range and was read as
 one before too. Not covered: a fraction in words (*pola žličice*).
+
+**Decimals, thousands and ranges (2026-12-25, I-135, I-137 to I-140).** A zero
+before a period begins no thousands: *0.005 mg* was *pet mg*, and *0.500 €*
+*petsto eura* in every language. It is *nula točka nula nula pet mg*, in an amount
+of money *nula zarez pet nula nula eura*. A unit's sign after a decimal with a
+period is read as after one with a comma, in the genitive singular (*2.5 °C* dva
+točka pet stupnja Celzija; Slovenian *dve pika pet stopinje Celzija, 21.3 %
+odstotka*). Thousands may stand before a dash, a degree sign or a unit written on
+(*10.000–15.000 kuna, 1.000°C, 1.500kg*), and a range of them says *do*: *deset
+tisuća do petnaest tisuća, petsto do tisuću*, Slovenian *deset tisoč do petnajst
+tisoč*. The period after the second of two ordinals is the first one's too (*5-7.
+listopada* petog do sedmog listopada, *1–4. razred*). What the second number is
+written on to belongs to both: *2-3x dnevno* dva do tri puta dnevno, *2-3-dnevni*
+dvodnevni do trodnevni, Slovenian *dvakrat do trikrat, dvoletni do triletni*
+(SSKJ² and SP 2001 *dvákrat, tríkrat*; neither has an example of such a range).
+
+In a range from 1 to 5 or more the noun is in the genitive plural, which does not
+show its gender (*igrača, pitanja, kuća*). `range_gender()` has the commonest nouns
+in three lists and goes by the ending for the others; an unknown one is
+masculine. On the genitive plurals in *-a* of hrLex 1.3 and srLex 1.3 (CLARIN.SI,
+hdl 11356/1232 and 11356/1233), weighted by their frequency, 96 of 100 get the
+right gender in Croatian and Serbian, 56 and 54 with the feminine for all that
+no list had. Of the nouns themselves, the rare ones included, it is 81 of 100. Old engine against new:
+nothing moved in the golden corpus, which has hardly any such number, and of the
+8,867 sentences of SUK 1.1 one, to the right reading.
 
 **Currency amounts (2026-11-09).** The shared number normalizer now recognizes
 monetary structure before the phone/identifier and grammatical fallback rules.

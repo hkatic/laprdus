@@ -20,6 +20,83 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-141 The words formed from *dijeta* lost a syllable
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** an eleventh code review of `beta`, 2026-12-25
+- **Was:** *dijetalna* was read *djetalna*, *dijetetičar* *djetetičar*, *radijestezija* *radjestezija*: the *ije* of a loan was taken for the jat of *mlijeko*
+- **Now:** every word from *dijeta*, *dijelektrik* and *radijestezija*, and what the check of a word list found beside them: *alijenacija, facijes, empijem, mijelom, bakterijemija, multijezičan, nehigijenski*, and the participles in *-bijen* (*suzbijen, zbijen, pridobijen, prenabijen*). *Dijete* keeps its two syllables. Accents after HJP and Školski rječnik: *dȉjetalan, dȉjetni, dijetètičar, dijètetski*
+- **Checked:** old engine against new on the 71,211 words of hrLex 1.3 with *ije* before a consonant: 500 moved in each language, all of these groups. *Dijelektrik* and *radijestezist* are in neither dictionary and have the accent of the rules
+- **Tests:** `ije_is_two_syllables_where_it_is_not_jat`, `the_words_formed_from_dijeta_keep_their_accents` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear: *dijetalna hrana*, *dijetetičar*, *suzbijen*
+
+### I-140 Ranges from 1 to 5 or more had the wrong gender
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** an eleventh code review of `beta`, 2026-12-25
+- **Was:** every noun in *-a* in no list was feminine: *1-6 igrača* was *jedna do šest igrača*, *1-10 pitanja* *jedna*; *1-5 gostiju* was *jednu*, *1-5 sekundi* *jednoj*, *nakon 1-5 minuta* *jednog*
+- **Now:** *jedan do šest igrača, jedno do deset pitanja, jedan do pet gostiju, jedna do pet sekundi, nakon jedne do pet minuta* (Serbian *jednog*, where *minut* is masculine), *s jednim do pet prijatelja*; *2-5 žlica* is *dvije do pet žlica*. The gender comes from lists of the commonest nouns and from endings; a noun in neither is masculine
+- **Checked:** on the genitive plurals in *-a* of hrLex and srLex 1.3, by frequency: 96 of 100 are right in Croatian and Serbian, 56 and 54 before
+- **Tests:** `a_range_from_one_to_five_or_more_has_the_nouns_gender` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the maintainer, by ear: *1-6 igrača*, *1-5 gostiju*, *2-5 žlica*. Rarer nouns can still have the wrong gender
+
+### I-139 What a range is written on to was lost: *2-3x dnevno*
+
+- **Where:** the engine, all four languages
+- **Reported:** an eleventh code review of `beta`, 2026-12-25
+- **Was:** *2-3x dnevno* was *dva do tri iks dnevno*, *2–3× dnevno* lost the *puta*, *2-3-dnevni izlet* was *dva do tri dnevni*
+- **Now:** *dva do tri puta dnevno, dvodnevni do trodnevni izlet*, Slovenian *dvakrat do trikrat, dvoletni do triletni*; *2x–3x* and *1.000x* too
+- **Checked:** every reading that moved in the probes was read
+- **Tests:** `a_range_of_times_and_of_compounds` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Uzimati 2-3x dnevno*; the listener: *2-3x dnevno*, *2-3-letni otroci*. The dictionaries have *dvakrat* and *trikrat* but no example of such a range
+
+### I-138 A range of ordinals with a period only after the second number
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** an eleventh code review of `beta`, 2026-12-25
+- **Was:** *5-7. listopada* was *pet do sedam*, the end of a sentence, *listopada*; so were *1–4. razred*, *u 5-8. razredu*, *1991-1995. godine* and *5–7. 10. 2026.*
+- **Now:** *petog do sedmog listopada, prvi do četvrti razred, u petom do osmom razredu*, as with both periods. Where nothing is counted the period ends the sentence as before (*Ima ih 5-7. Sutra dolaze.*)
+- **Checked:** every reading that moved in the probes was read. Slovenian was right
+- **Tests:** `a_range_of_ordinals_with_one_period` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *od 5-7. listopada*, *1–4. razred*
+
+### I-137 Thousands before a dash, a unit or a degree sign
+
+- **Where:** the engine, all four languages
+- **Reported:** an eleventh code review of `beta`, 2026-12-25
+- **Was:** *10.000–15.000 kuna* was *deset točka nula nula nula petnaest tisuća kuna*; so were *1.500kg* and *1.000°C*. A dash, a degree sign and an arrow were letters to the number reader. *1.000-2.000* and *500–1.000 kuna* had no *do*
+- **Now:** *deset tisuća do petnaest tisuća kuna, tisuću petsto kg, tisuću stupnjeva Celzija, petsto do tisuću kuna*, also with blanks between the thousands (*10 000–15 000*, *1 500kg*)
+- **Checked:** every reading that moved in the probes was read; 60,000 random strings of numbers and signs in each language read without a failure. A dash with blanks around it stays a pause, as in *2 – 3 dana*
+- **Tests:** `thousands_before_a_dash_a_unit_or_a_sign` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *10.000–15.000 kuna*, *1.500kg*, *1.000°C*; the listener: *1.000–2.000 ljudi*
+
+### I-136 The Configurator wrote over a dictionary it could not read
+
+- **Where:** the Laprdus Configurator (Windows), the dictionary editor
+- **Reported:** an eleventh code review of `beta`, 2026-12-25
+- **Was:** of a file saved in a Windows code page it listed every *č, ć, đ, š* and *ž* as an unknown character, and a file in UTF-16 or held by another program as empty; the first change saved that over the user's file
+- **Now:** a message names the file and says how to save it as UTF-8. Nothing can be added to such a dictionary, and it is never written
+- **Checked:** the reading of the files, on Linux; compiled for Windows. The dialog has not run here. The Android and Apple apps write their dictionaries themselves
+- **Tests:** `a_file_that_is_not_utf_8_is_not_taken_for_an_empty_one` (`src/platform/windows/configurator/src/dictionary.rs`, runs on Windows alone)
+- **Fixed in:** the commit of this entry
+- **To confirm:** on Windows: `user.json` saved from Notepad as ANSI with a *č* in it, then the dictionary editor; with a screen reader, that the message is read
+
+### I-135 A decimal with a leading zero was read a thousand times greater
+
+- **Where:** the engine, Croatian, Serbian and Bosnian; amounts of money and the signs % and °C also in Slovenian
+- **Reported:** an eleventh code review of `beta`, 2026-12-25
+- **Was:** *0.005 mg* was *pet mg*, *0.500 kg* *petsto kg*, *0.500 €* *petsto eura*: the period was a thousands separator
+- **Now:** *nula točka nula nula pet mg, nula točka petsto kg, nula zarez pet nula nula eura*. *1.500 kg* stays *tisuću petsto*. After a decimal with a period the degree sign is read whole too (*2.5 °C* dva točka pet stupnja Celzija, was *stupnjeva ce*), and in Slovenian the unit is in the singular, as after the comma (*21.3 %* odstotka)
+- **Checked:** old engine against new: nothing moved in the golden corpus, and of 8,867 sentences of SUK 1.1 with a digit one, to the right reading (*21.3%*)
+- **Tests:** `a_zero_before_a_period_begins_a_decimal` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *0.005 mg*, *0.500 kg*, *2.5 °C*; the listener: *2.5 %*, *0.500 €*
+
 ### I-134 Android: a slider moved twice quickly could jump back
 
 - **Where:** the settings screen of the Android app

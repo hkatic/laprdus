@@ -1566,6 +1566,18 @@ fn ije_is_two_syllables_where_it_is_not_jat() {
             ("karijes", 3),
             ("klijenata", 4),
             ("čijeg", 2),
+            // Words formed from dijeta (I-141), and others whose ije was one
+            ("dijeta", 3),
+            ("dijetalna", 4),
+            ("dijetni", 3),
+            ("dijetetičar", 5),
+            ("dijetetski", 4),
+            ("dijelektrik", 4),
+            ("radijestezija", 6),
+            ("alijenacija", 6),
+            ("nehigijenski", 5),
+            ("suzbijen", 3),
+            ("zbijena", 3),
         ] {
             assert_eq!(count(text), syllables, "{language:?} {text}");
         }
@@ -1592,6 +1604,10 @@ fn ije_is_two_syllables_where_it_is_not_jat() {
             ("razgovijetan", 4),
             ("donijeta", 3),
             ("snijeg", 1),
+            ("dijete", 2),
+            ("bijelo", 2),
+            ("bijedan", 2),
+            ("dijela", 2),
         ] {
             assert_eq!(count(text), syllables, "{language:?} {text}");
         }
@@ -4502,5 +4518,36 @@ fn letters_of_other_languages_leave_a_name_one_word() {
         }
         // A sign with a name, and a mark that is no letter, still end a word
         assert_eq!(phones("sol→mast").last().map(|p| p.1), phones("sol mast").last().map(|p| p.1), "{language:?}");
+    }
+}
+
+/// The words formed from dijeta (ISSUES.md I-141), after HJP and, for dijetni,
+/// Školski rječnik; dijete, the child, keeps the one syllable of its jat.
+#[test]
+fn the_words_formed_from_dijeta_keep_their_accents() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        for marked in [
+            "dijéta",
+            "dȉjetalan",
+            "dȉjetalna",
+            "dȉjetalnog",
+            "dȉjetalnim",
+            "dȉjetni",
+            "dȉjetnih",
+            "dijetètičar",
+            "dijetètičara",
+            "dijetètičarka",
+            "dijetètičarkama",
+            "dijetètika",
+            "dijètetski",
+            "dijètetskog",
+        ] {
+            let plain: String = marked.chars().map(unmarked).filter(|&c| c != '\u{300}').collect();
+            let wanted = stress_of(&read(&frontend, marked), 0);
+            assert_eq!(wanted.len(), 1, "{marked}");
+            assert_eq!(stress_of(&read(&frontend, &plain), 0), wanted, "{language:?}: {plain}");
+        }
+        assert_eq!(nuclei(&read(&frontend, "dijete")).len(), 2, "{language:?}");
     }
 }
