@@ -23,7 +23,7 @@ Found in the review of the prices behind a dash or in brackets (I-106, confirmed
 3. [x] Numbers in typographic quotation marks (I-118, found on the way; 37fdceaa)
 4. [x] A telephone number wholly in brackets (I-119, found on the way; 37fdceaa)
 5. [x] A telephone number whose plus sign the screen reader took, behind *tel.* (I-120, found on the way; 309843e7)
-6. [x] A number behind or before a no-break space (I-121, found on the way; the commit of this entry)
+6. [x] A number behind or before a no-break space (I-121, found on the way; 4a9116b1)
 
 To check by ear (the maintainer), in NVDA with the punctuation level "none" or "some":
 - *Kava 8,- €*, *Cijena: 1.250,- €*, *Cijena: 8,- € - 10,- €* (I-108).
@@ -35,7 +35,7 @@ To check by ear (the maintainer), in NVDA with the punctuation level "none" or "
 
 ## The tests
 
-1. [ ] The dark mode test hides the access keys before its first picture (I-122)
+1. [x] The dark mode test hides the access keys before its first picture (I-122; the commit of this entry)
 
 ## A ninth code review of `beta` (2026-12-24)
 
