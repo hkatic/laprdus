@@ -363,6 +363,26 @@ impl<'a> Text<'a> {
         i > 0 && matches!(self.at(i), b'.' | b',') && self.is_digit(i - 1) && self.is_digit(i + 1)
     }
 
+    /// Whether the number at `start` is the lower one of a fraction: a slash
+    /// stands before it and a number before that (1/2, 1 / 2). It counts
+    /// nothing, so it does not agree with the noun after it (ISSUES.md I-127).
+    pub(crate) fn is_denominator(self, start: usize) -> bool {
+        let slash = self.blanks_begin(start);
+        slash > 0 && self.at(slash - 1) == b'/' && {
+            let above = self.blanks_begin(slash - 1);
+            above > 0 && self.is_digit(above - 1)
+        }
+    }
+
+    /// Whether a hyphen stands at `pos` and a number greater than `left`
+    /// follows it: the dash of a range as it is typed on a keyboard (10. - 15.
+    /// svibnja, ISSUES.md I-126).
+    pub(crate) fn is_ascending_range(self, left: &str, pos: usize) -> bool {
+        let right = self.skip_spaces(pos + 1);
+        self.at(pos) == b'-'
+            && small_value(self.str(right, self.digits_end(right)).trim_start_matches('0')) > small_value(left)
+    }
+
     /// The end of the spaces and tabs that begin at `pos`.
     pub(crate) fn skip_spaces(self, mut pos: usize) -> usize {
         while matches!(self.at(pos), b' ' | b'\t') {

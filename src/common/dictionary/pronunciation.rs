@@ -12,6 +12,7 @@
 //! letters only, as the dictionaries written for the C++ engine expect.
 
 use super::{entries, read};
+use crate::text::characters::compose;
 use regex::bytes::{Regex, RegexBuilder};
 use serde_json::Value;
 use std::path::Path;
@@ -201,7 +202,11 @@ impl PronunciationDictionary {
     }
 
     /// Adds one entry; one without a grapheme or a phoneme is ignored.
-    pub fn add(&mut self, entry: DictionaryEntry) {
+    /// The letters of both are in one piece, as those of the text they are
+    /// looked for in (`characters::normalize()`).
+    pub fn add(&mut self, mut entry: DictionaryEntry) {
+        entry.grapheme = compose(&entry.grapheme).into_owned();
+        entry.phoneme = compose(&entry.phoneme).into_owned();
         if !entry.grapheme.is_empty() && !entry.phoneme.is_empty() {
             self.rules.push(Rule::new(entry));
         }

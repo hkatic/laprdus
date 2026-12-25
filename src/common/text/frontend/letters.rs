@@ -24,7 +24,11 @@ pub fn to_lower(c: char) -> char {
     let lower = match u {
         0x41..=0x5A => u + 32,
         0xC0..=0xDE if u != 0xD7 => u + 32,
-        0x100..=0x137 | 0x14A..=0x177 | 0x200..=0x217 => u | 1,
+        0x178 => 0xFF,  // Ÿ
+        0x18F => 0x259, // Ə
+        0x1A0..=0x1A1 | 0x1E6..=0x1E7 | 0x1E00..=0x1E95 | 0x1EA0..=0x1EFF => u | 1,
+        0x1AF..=0x1B0 => 0x1B0,
+        0x100..=0x137 | 0x14A..=0x177 | 0x200..=0x21B => u | 1,
         0x139..=0x148 | 0x179..=0x17E => u + (u & 1),
         _ => u,
     };
@@ -91,7 +95,7 @@ const ACCENTED: [(char, char, u8); 33] = [
 
 /// Letters of other alphabets and the digraph ligatures, with the letters
 /// they are read as.
-const FOREIGN: [(char, &str); 38] = [
+const FOREIGN: [(char, &str); 88] = [
     ('ä', "e"),
     ('ö', "e"),
     ('ü', "i"),
@@ -130,6 +134,60 @@ const FOREIGN: [(char, &str); 38] = [
     ('ǌ', "nj"),
     ('ǋ', "nj"),
     ('Ǌ', "nj"),
+    // The neighbours' other letters (ISSUES.md I-130): Turkish and
+    // Azerbaijani, Romanian, Polish (the nasal vowels as Croatian texts say
+    // Wałęsa, *Valensa*), Baltic, Hungarian, Maltese, Icelandic, Vietnamese
+    ('ğ', "g"),
+    ('ş', "š"),
+    ('ı', "i"),
+    ('ə', "e"),
+    ('ș', "š"),
+    ('ț', "c"),
+    ('ţ', "c"),
+    ('ă', "a"),
+    ('ą', "on"),
+    ('ę', "en"),
+    ('ė', "e"),
+    ('į', "i"),
+    ('ų', "u"),
+    ('ģ', "đ"),
+    ('ķ', "ć"),
+    ('ļ', "lj"),
+    ('ņ', "nj"),
+    ('ĺ', "l"),
+    ('ŀ', "l"),
+    ('þ', "t"),
+    ('ð', "d"),
+    ('ħ', "h"),
+    ('ġ', "dž"),
+    ('ċ', "č"),
+    ('ĉ', "č"),
+    ('ŝ', "š"),
+    ('ĵ', "ž"),
+    ('ĝ', "dž"),
+    ('ĥ', "h"),
+    ('ŵ', "v"),
+    ('ŷ', "i"),
+    ('ŗ', "r"),
+    ('ŧ', "t"),
+    ('œ', "e"),
+    ('ĕ', "e"),
+    ('ĭ', "i"),
+    ('ŏ', "o"),
+    ('ŭ', "u"),
+    ('ĩ', "i"),
+    ('ũ', "u"),
+    ('ǧ', "g"),
+    ('ơ', "o"),
+    ('ư', "u"),
+    ('ŋ', "n"),
+    // Arabic and Indian names in scholarly spelling
+    ('ḍ', "d"),
+    ('ḥ', "h"),
+    ('ṇ', "n"),
+    ('ṣ', "s"),
+    ('ṭ', "t"),
+    ('ẓ', "z"),
 ];
 
 /// The base letter and the marks of a lowercase letter written with an
@@ -140,6 +198,16 @@ pub fn accented(c: char) -> Option<(char, u8)> {
 
 /// What a lowercase letter of another alphabet is read as.
 pub fn foreign(c: char) -> Option<&'static str> {
+    // The Vietnamese vowels with a tone mark (Nguyễn): the vowel
+    match u32::from(c) {
+        0x1EA0..=0x1EB7 => return Some("a"),
+        0x1EB8..=0x1EC7 => return Some("e"),
+        0x1EC8..=0x1ECB => return Some("i"),
+        0x1ECC..=0x1EE3 => return Some("o"),
+        0x1EE4..=0x1EF1 => return Some("u"),
+        0x1EF2..=0x1EF9 => return Some("i"),
+        _ => {}
+    }
     FOREIGN.iter().find(|&&(letter, _)| letter == c).map(|&(_, replacement)| replacement)
 }
 

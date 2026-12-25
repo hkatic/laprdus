@@ -7,6 +7,7 @@
 //! reads Croatian: the same script and the same ijekavian forms.
 
 use crate::win32;
+use laprdus::language::Language;
 
 pub const ENGLISH: u16 = 0x0409;
 pub const CROATIAN: u16 = 0x041A;
@@ -24,19 +25,9 @@ pub struct UiLanguage {
 
 const ENGLISH_UI: UiLanguage = UiLanguage { strings: ENGLISH, speech: "hr" };
 
-/// For a language id of Windows. Croatian, Serbian and Bosnian share one
-/// primary language id (0x1A), so only their whole ids tell them apart.
+/// For a language id of Windows.
 pub fn from_windows(id: u16) -> UiLanguage {
-    match id {
-        0x001A | 0x041A | 0x101A => UiLanguage { strings: CROATIAN, speech: "hr" }, // hr, hr-HR, hr-BA
-        0x141A | 0x201A | 0x641A | 0x681A | 0x781A => UiLanguage { strings: CROATIAN, speech: "bs" }, // bs
-        // sr-*-CS, sr-*-BA, sr-*-RS, sr-*-ME, sr-Cyrl, sr-Latn, sr
-        0x081A | 0x0C1A | 0x181A | 0x1C1A | 0x241A | 0x281A | 0x2C1A | 0x301A | 0x6C1A | 0x701A | 0x7C1A => {
-            UiLanguage { strings: SERBIAN, speech: "sr" }
-        }
-        0x0024 | 0x0424 => UiLanguage { strings: SLOVENIAN, speech: "sl" }, // sl, sl-SI
-        _ => ENGLISH_UI,
-    }
+    Language::from_lcid(id).map_or(ENGLISH_UI, |language| from_tag(language.short_code()))
 }
 
 /// For a language tag: NVDA's forms ("hr", "sr_Latn", "pt_BR") and BCP 47

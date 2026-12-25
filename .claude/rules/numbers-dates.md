@@ -35,6 +35,25 @@ never add one of them to a rule: until then some rules knew three of them, and
 with a no-break space *do 7. listopada* was *do sedam. listopada*. Test:
 `a_no_break_space_is_an_ordinary_blank`.
 
+### Ranges, fractions, neuter nouns in -e (2026-12-25, I-124 to I-127, I-131)
+
+- **A range that begins with 1 or 2** has the noun's gender: `one_of_range()` of
+  `hr`, `sr`, `bs` (*jedan do dva dana, jedno do dva mjesta, jedna do dvije
+  godine, za jednu do dvije godine*; its lists are `MASCULINE_GENITIVE_PLURAL`
+  and `NEUTER_GENITIVE`), `range_left()` of `sl` (*en do dva meseca, eno do dve
+  leti, eno do tri leta, eno do pet let*).
+- **A range of ordinals with blanks around the hyphen** (*10. - 15. svibnja*):
+  `Text::is_ascending_range()`; only with a greater second number and a noun,
+  else the hyphen is a dash between two sentences.
+- **The lower number of a fraction** (*1/2 žličice*) agrees with nothing:
+  `Text::is_denominator()`.
+- **Neuter nouns in -e**: `NEUTER_E` and the endings of `is_neuter_e()`
+  (*stoljeće, poduzeće, dostignuće*).
+- **Slovenian *ob 1***: only the end of the phrase makes it the hour
+  (`is_punct_or_end()`), never a letter that is not ASCII (*ob 1 šoli*).
+
+Tests: the last five of `src/common/text/numbers/tests.rs`.
+
 ### Telephone numbers
 
 `convert()` of `src/common/text/numbers/phone.rs` runs before grammatical number rules

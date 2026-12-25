@@ -75,9 +75,9 @@ unsafe fn styled(fragment: &SPVTEXTFRAG, text: String, document: u16) -> (String
     };
     // .NET names the system's language for every text, whatever voice the
     // user chose: only a language other than the document's is asked for.
-    if state.LangID != 0 && state.LangID != document {
-        style.language =
-            Language::ALL.into_iter().find(|language| u32::from(language.lcid()) == u32::from(state.LangID));
+    let named = Language::from_lcid(state.LangID);
+    if named != Language::from_lcid(document) {
+        style.language = named;
     }
     let category = &state.Context.pCategory;
     // SAFETY: the caller's.
@@ -299,6 +299,14 @@ mod tests {
             let runs = runs![("Kaže ", language(own)), ("dober dan", language(0x424)), (" i ode.", language(own))];
             assert_eq!(styles(&runs), [Style::DEFAULT, sl, Style::DEFAULT]);
         }
+        // Serbian by the ids Windows has for it today (ISSUES.md I-132), and
+        // in either script the same language
+        let sr = Style { language: Some(Language::Serbian), ..Style::DEFAULT };
+        for id in [0x81A, 0x241A, 0x281A] {
+            let runs = runs![("Kaže ", language(0x41A)), ("dobar dan", language(id))];
+            assert_eq!(styles(&runs), [Style::DEFAULT, sr], "{id:#06X}");
+        }
+        assert_eq!(styles(&runs![("Каже ", language(0x281A)), ("dobar dan", language(0x241A))]), [Style::DEFAULT]);
         // A language Laprdus does not speak changes nothing
         assert_eq!(styles(&runs![("Kaže ", language(0x41A)), ("hello", language(0x409))]), [Style::DEFAULT]);
     }

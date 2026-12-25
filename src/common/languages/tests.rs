@@ -1533,6 +1533,70 @@ fn biti_participles_keep_hiatus_without_breaking_the_jat_reflex() {
     assert!(!vowels[2].is_long);
 }
 
+/// The "ije" that is not jat is two syllables: the surnames in -ijević, the
+/// adjectives and names in -ijev, the participles of piti, and the loans. Every
+/// one was one syllable, "Dimitrjević" (ISSUES.md I-123). The jat words that
+/// look like them stay as they were.
+#[test]
+fn ije_is_two_syllables_where_it_is_not_jat() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        let count = |text: &str| nuclei(&read(&frontend, text)).len();
+        for (text, syllables) in [
+            ("Dimitrijević", 5),
+            ("Matijevića", 5),
+            ("Прокопијевић", 5),
+            ("Kijev", 2),
+            ("kijevski", 3),
+            ("litijeva", 4),
+            ("Natrijev", 3),
+            ("kalcijeva", 4),
+            ("radijevac", 4),
+            ("Grigorijev", 4),
+            ("popijena", 4),
+            ("ispijen", 3),
+            ("nerazvijena", 5),
+            ("Marijeta", 4),
+            ("Vijetnam", 3),
+            ("pijetet", 3),
+            ("varijetet", 4),
+            ("dijeceza", 4),
+            ("audijencija", 6),
+            ("karijes", 3),
+            ("klijenata", 4),
+            ("čijeg", 2),
+        ] {
+            assert_eq!(count(text), syllables, "{language:?} {text}");
+        }
+        for (text, syllables) in [
+            ("cijev", 1),
+            ("dvocijevni", 3),
+            ("crijevo", 2),
+            ("lijevo", 2),
+            ("ulijevo", 3),
+            ("kolijevka", 3),
+            ("popijevka", 3),
+            ("ogrijev", 2),
+            ("prijevod", 2),
+            ("donijevši", 3),
+            ("nasmijevati", 4),
+            ("razumijevanje", 5),
+            ("zahtijeva", 3),
+            ("uspijeva", 3),
+            ("snabdijevati", 4),
+            ("dogorijeva", 4),
+            ("sijevati", 3),
+            ("korijenski", 3),
+            ("vijenci", 2),
+            ("razgovijetan", 4),
+            ("donijeta", 3),
+            ("snijeg", 1),
+        ] {
+            assert_eq!(count(text), syllables, "{language:?} {text}");
+        }
+    }
+}
+
 /// nijedan is ni + jedan, three syllables, not the long ije of jat that had
 /// made it "njédan" (ISSUES.md I-44), in every form and language; nìjedan in
 /// Croatian (the tester), nijèdan in Serbian and Bosnian (HJP, Wiktionary);
@@ -4410,5 +4474,33 @@ fn the_pause_between_words_in_spanish() {
         let apart = words_between_pauses(language, text);
         let alone: Vec<Vec<Ph>> = text.split(' ').map(|word| words_between_pauses(language, word).concat()).collect();
         assert_eq!(apart, alone, "{language:?}: {text}");
+    }
+}
+
+/// A letter without a reading of its own split a name in two, "erdo an"
+/// (ISSUES.md I-130); so did a combining mark the engine does not know.
+#[test]
+fn letters_of_other_languages_leave_a_name_one_word() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian, Language::Slovenian] {
+        let frontend = Frontend::new(language);
+        let phones = |text: &str| read(&frontend, text).phones.iter().map(|p| (p.ph, p.word)).collect::<Vec<_>>();
+        for (text, same) in [
+            ("Erdoğan", "Erdogan"),
+            ("Şahin", "Šahin"),
+            ("Brașov", "Brašov"),
+            ("Constanța", "Constanca"),
+            ("Wałęsa", "Walensa"),
+            ("Nguyễn", "Nguyen"),
+            ("Чайковский", "Čajkovskij"),
+            ("Юрий", "Jurij"),
+            ("Əliyev", "Eliyev"),
+            // Not in any table: left out
+            ("Kaɸtan", "Katan"),
+            ("ko\u{323}sa", "kosa"),
+        ] {
+            assert_eq!(phones(text), phones(same), "{language:?} {text}");
+        }
+        // A sign with a name, and a mark that is no letter, still end a word
+        assert_eq!(phones("sol→mast").last().map(|p| p.1), phones("sol mast").last().map(|p| p.1), "{language:?}");
     }
 }
