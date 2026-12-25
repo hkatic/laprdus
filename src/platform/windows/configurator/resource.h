@@ -212,7 +212,7 @@
 #define IDS_ENTRY_WHOLE_WORD        1223
 #define IDS_ERROR_FILE_CREATE       1230
 #define IDS_ERROR_FILE_WRITE        1231
-#define IDS_ERROR_FILE_READ         1232
+#define IDS_ERROR_FILE_READ         1232  // "%s" = the file's name
 #define IDS_ERROR_INVALID_ENTRY     1233
 #define IDS_YES                     1234
 #define IDS_NO                      1235
