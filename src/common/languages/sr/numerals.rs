@@ -187,6 +187,13 @@ fn is_labelled(t: Text, start: usize, stop: usize) -> bool {
         "vam", "tek", "samo", "oko",
     ];
     let mut prev = t.prev_word(start);
+    // (sukladno toč. 4.3. ovog Ugovora)
+    if prev.word.is_empty() && t.has_before(prev.end, ".") {
+        let short = latin(&t.prev_word(prev.end - 1).word).to_lowercase();
+        if ABBREVIATED.contains(&short.as_str()) {
+            return true;
+        }
+    }
     if let Some(first) = t.before_joined_decimal(&prev) {
         // (u točkama 3.1. i 3.2. ovog priloga)
         let label = latin(&first.word).to_lowercase();
@@ -1025,29 +1032,650 @@ struct Label {
     abbreviated: bool,
 }
 
-/// The word before the first of the abbreviated labels of a law at `begin`: prema čl.
-/// 118. st. 1. KZ-a, the preposition of both, and whether another label stands between.
-fn governor_of_abbreviated(t: Text, begin: usize) -> (String, bool) {
-    let mut word = t.prev_word(begin);
-    let mut found = false;
-    for _ in 0..4 {
-        let digits_end = word.end.saturating_sub(1);
-        let digits = t.digits_begin(digits_end);
-        if !word.word.is_empty() || digits == digits_end || t.at(digits_end) != b'.' {
-            break;
+/// The case of a label, which an abbreviation does not show.
+#[derive(Clone, Copy)]
+enum Case {
+    Nominative,
+    Genitive,
+    Accusative,
+    Locative,
+    Instrumental,
+}
+
+impl Case {
+    /// The case that the ending of an ordinal behind a label shows.
+    fn of(ending: &str) -> Case {
+        match ending {
+            "og" | "e" => Case::Genitive,
+            "u" => Case::Accusative,
+            "om" | "oj" => Case::Locative,
+            "im" | "Om" => Case::Instrumental,
+            _ => Case::Nominative,
         }
-        let mark = t.prev_word(digits);
-        if !mark.word.is_empty() || t.at(mark.end.wrapping_sub(1)) != b'.' {
-            break;
-        }
-        let label = t.prev_word(mark.end - 1);
-        if !["čl", "st", "tač", "toč"].contains(&latin(&label.word).to_lowercase().as_str()) {
-            break;
-        }
-        word = t.prev_word(label.begin);
-        found = true;
     }
-    (latin(&word.word).to_lowercase(), found)
+
+    /// The ending of an ordinal behind članak and stavak or behind točka.
+    fn ending(self, feminine: bool) -> &'static str {
+        let (masculine, feminine_one) = match self {
+            Case::Nominative => ("i", "a"),
+            Case::Genitive => ("og", "e"),
+            Case::Accusative => ("i", "u"),
+            Case::Locative => ("om", "oj"),
+            Case::Instrumental => ("im", "Om"),
+        };
+        if feminine { feminine_one } else { masculine }
+    }
+}
+
+/// The abbreviated labels of a law; "t." is one only behind another.
+const ABBREVIATED: [&str; 5] = ["čl", "st", "tač", "toč", "tbr"];
+
+/// What is a law, in front of or behind its article: KZ, ZPP, ZOO, UFEU.
+fn is_short_law(word: &str) -> bool {
+    const NAMES: [&str; 12] = ["KZ", "OZ", "UZP", "GDPR", "OUZP", "UFEU", "UEU", "EKLJP", "KZH", "KZS", "KZRH", "SPUO"];
+    let capitals = word.chars().all(char::is_uppercase);
+    let name = latin(word).to_uppercase();
+    capitals && (NAMES.contains(&name.as_str()) || (2..6).contains(&name.chars().count()) && name.starts_with('Z'))
+}
+
+/// The word before `pos` in the same sentence, past blanks and marks, in small Latin
+/// letters. A sentence ends behind a word that is no abbreviation, and behind a number
+/// where what follows is not the name of a law: u čl. 5. Međutim, čl. 6.
+fn word_back(t: Text, pos: usize) -> Option<(String, Prev)> {
+    let mut end = pos;
+    while end > 0 && !t.is_word(end - 1) {
+        let mark = t.at(end - 1);
+        let before = t.prev_word(end - 1);
+        if mark == b'.' && before.end == end - 1 && !before.word.is_empty() {
+            let next = t.next_word(end);
+            let capital = next.word.chars().next().is_some_and(char::is_uppercase);
+            let short = before.word.chars().count() < 4 && !is_short_law(t.str(before.begin, before.end));
+            let ends = if t.is_digit(end - 2) { !law_follows(t, t.digits_begin(end - 1), end) } else { !short };
+            if capital && ends {
+                return None;
+            }
+        }
+        if matches!(mark, b'\n' | b'!' | b'?') {
+            return None;
+        }
+        end -= 1;
+    }
+    let word = t.prev_word(end);
+    (!word.word.is_empty()).then(|| (latin(&word.word).to_lowercase(), word))
+}
+
+/// How far down in a law a label stands: an article, its paragraph, a point of that.
+fn depth(label: &str) -> u8 {
+    match label.strip_prefix("pod").or_else(|| label.strip_prefix("pot")).unwrap_or(label) {
+        "t" => 2,
+        "st" => 1,
+        word if ["toč", "tač", "alinej"].iter().any(|stem| word.starts_with(stem)) => 2,
+        word if word.starts_with("stav") => 1,
+        _ => 0,
+    }
+}
+
+/// A label that stands with its number before another one: its word in small letters,
+/// where it begins, and whether it is abbreviated.
+struct Cited {
+    word: String,
+    begin: usize,
+    abbreviated: bool,
+}
+
+/// The label whose numbers end before `begin`: članka 5., st. 2., čl. 5.a st. 2., toč. a)
+/// i b) st. 2., čl. V. st. 1., Članak 10. – st. 2.
+fn citation_before(t: Text, begin: usize) -> Option<Cited> {
+    let (mut pos, mut counted) = (begin, false);
+    for _ in 0..24 {
+        let mut end = t.blanks_begin(pos);
+        if let Some(mark) = [",", "/", "-", "–", "—"].iter().find(|mark| t.has_before(end, mark)) {
+            pos = end - mark.len();
+            continue;
+        }
+        let bracket = t.has_before(end, ")");
+        let dotted = t.has_before(end, ".");
+        end -= usize::from(bracket || dotted);
+        let mut from = end;
+        while from > 0 && t.is_word(from - 1) && !["–", "—"].iter().any(|dash| t.has_before(from, dash)) {
+            from -= 1;
+        }
+        let written = t.str(from, end);
+        let word = latin(written).to_lowercase();
+        if counted && dotted && (ABBREVIATED.contains(&word.as_str()) || word == "t") {
+            return Some(Cited { word, begin: from, abbreviated: true });
+        }
+        let plain = !bracket && !dotted;
+        if counted && plain && label(&word).is_some() {
+            return Some(Cited { word, begin: from, abbreviated: false });
+        }
+        pos = from;
+        // (članaka od 9. do 12. i čl. 15.)
+        if plain && (JOINING.contains(&word.as_str()) || counted && word == "od") {
+            continue;
+        }
+        let digits = written.bytes().take_while(u8::is_ascii_digit).count();
+        let letters = written[digits..].chars().count();
+        let number = (1..5).contains(&digits) && letters <= 1;
+        // (čl. 11.a, st. 2.)
+        let written_on = t.has_before(from, ".") && t.is_digit(from.wrapping_sub(2));
+        let preposition = plain && !written_on && ["u", "o", "s", "k", "a"].contains(&word.as_str());
+        let letter = digits == 0 && letters == 1 && !preposition;
+        let numerals: &[u8] = if bracket { b"IVXLCivx" } else { b"IVXLC" };
+        // (čl. VI st. 3.)
+        let roman = letters > usize::from(plain) && written.bytes().all(|b| numerals.contains(&b));
+        if !(number || letter || roman) {
+            return None;
+        }
+        counted = true;
+        pos -= usize::from(bracket && t.has_before(from, "("));
+    }
+    None
+}
+
+/// The label nearest before `begin` in the same sentence that stands as high in a law as
+/// one at `depth_of`, past the names of laws: Na temelju čl. 35. Zakona o radu (NN 33/01,
+/// 60/01) i čl. 20. Statuta. Else the nearest one of all.
+fn cited_before(t: Text, begin: usize, depth_of: u8) -> Option<Cited> {
+    let (mut pos, mut other) = (begin, None);
+    for _ in 0..60 {
+        let Some((name, word)) = word_back(t, pos) else {
+            break;
+        };
+        pos = word.begin;
+        let abbreviated = t.at(word.end) == b'.' && ABBREVIATED.contains(&name.as_str());
+        let next = t.skip_spaces(word.end + usize::from(abbreviated));
+        let numbered = t.is_digit(next) || t.at(next) == b'(' || t.at(next + 1) == b')' || t.at(next + 1) == b'.';
+        if numbered && (abbreviated || label(&name).is_some()) {
+            let found = Cited { word: name, begin: word.begin, abbreviated };
+            if depth(&found.word) == depth_of {
+                return Some(found);
+            }
+            other = other.or(Some(found));
+        }
+    }
+    other
+}
+
+/// The case of the abbreviated label at `begin`: the one of the label before it (iz
+/// članka 5. st. 2.), else what the words before the first of them ask for (prema čl.
+/// 118. st. 1. KZ-a, Vidi čl. 5. i čl. 6.). Nothing where st. is no paragraph but a
+/// century or a flat: u 19. st. 5. put, Ulica 73, st. 12.
+fn case_of_abbreviated(t: Text, label: &str, begin: usize, feminine: bool) -> Option<Case> {
+    // čl. 5., a ne čl. 6., kao i čl. 7., a posebno čl. 8.
+    const LINKS: [&str; 11] =
+        ["a", "ne", "kao", "ni", "niti", "nego", "posebno", "posebice", "osobito", "naročito", "pogotovo"];
+    if label == "st" && is_flat(t, begin) {
+        return None;
+    }
+    let (mut word, mut begin) = (label.to_owned(), begin);
+    for _ in 0..12 {
+        let (mut place, mut joined) = (begin, false);
+        for _ in 0..3 {
+            let before = t.prev_word(place);
+            let link = latin(&before.word).to_lowercase();
+            let joins = JOINING.contains(&link.as_str());
+            // KZ-a, 5.a, and a part named by a letter: iz odjeljka A toč. 3.
+            let written_on = matches!(t.at(before.begin.wrapping_sub(1)), b'-' | b'.' | b'0'..=b'9');
+            let name = link == "a" && !t.lowercase_at(before.begin);
+            if !joins && !LINKS.contains(&link.as_str()) || written_on || name {
+                break;
+            }
+            // Prema čl. 5. rok je 30 dana, a čl. 6. propisuje: a clause of its own
+            if link == "a" && place == begin {
+                return Some(Case::Nominative);
+            }
+            // povrijeđen je i čl. 13., primjenjuje se i čl. 6.: also
+            if joins && is_predicate_word(&latin(&t.prev_word(before.begin).word).to_lowercase()) {
+                break;
+            }
+            joined |= joins;
+            place = before.begin;
+        }
+        let linked = joined;
+        let behind = t.blanks_begin(place);
+        let comma = t.has_before(behind, ",") || t.has_before(behind, ";") && t.lowercase_at(begin);
+        joined |= comma;
+        let own = depth(&word);
+        let mut above = citation_before(t, place);
+        if let Some(found) = &above
+            && own < depth(&found.word)
+        {
+            // prema stavu 2. čl. 5.; but Prema čl. 5. st. 1., čl. 6. i čl. 7.
+            let equal = if joined { cited_before(t, found.begin, own) } else { None };
+            let equal = equal.filter(|equal| depth(&equal.word) == own);
+            if equal.is_none() && (!joined || comma) {
+                return Some(Case::Genitive);
+            }
+            above = equal.or(above);
+        } else if above.is_none() && joined {
+            above = cited_before(t, place, own);
+        }
+        match above {
+            Some(above) if above.abbreviated => (word, begin) = (above.word, above.begin),
+            Some(above) => {
+                let ending = ending_of(&above.word);
+                let plural = ["cima", "vima", "ama", "zima"].iter().any(|tail| above.word.ends_with(tail));
+                let locative = plural && before_label(t, above.begin).locative;
+                return Some(if locative { Case::Locative } else { Case::of(ending) });
+            }
+            None => {
+                let number = t.has_before(behind, ".") || t.is_digit(behind.wrapping_sub(1));
+                if word == "st" && (comma || number) {
+                    return None;
+                }
+                let listed = if linked { case_of_list(t, place) } else { None };
+                return Some(listed.unwrap_or_else(|| governed_case(t, begin, feminine)));
+            }
+        }
+    }
+    Some(Case::Genitive)
+}
+
+/// Whether the abbreviated label at `begin` is what is amended: U čl. 5. st. 2. mijenja se
+/// i glasi, U Pravilniku o radu čl. 5. mijenja se. Not the article of a paragraph (Stavak
+/// 2. čl. 5. mijenja se), nor where something in it is (U čl. 5. briše se riječ).
+fn is_amended(t: Text, label: &str, begin: usize, case: &Case) -> bool {
+    if let Some(above) = citation_before(t, begin) {
+        return depth(&above.word) <= depth(label);
+    }
+    if t.has_before(t.blanks_begin(begin), ",") {
+        return true;
+    }
+    let governor = latin(&t.prev_word(begin).word);
+    if !matches!(case, Case::Genitive) || WITH_GENITIVE.contains(&governor.as_str()) {
+        return false;
+    }
+    // The first word of the sentence, also behind its number: 1. U Pravilniku
+    let (mut pos, mut first, mut second) = (begin, String::new(), String::new());
+    for _ in 0..40 {
+        let Some((word, place)) = word_back(t, pos) else {
+            break;
+        };
+        pos = place.begin;
+        second = std::mem::replace(&mut first, word);
+    }
+    first == "u" || second == "u" && first.starts_with(|c: char| c.is_ascii_digit())
+}
+
+/// Whether "st." at `begin` is a flat behind a comma: Ulica 5, st. 3.; Ulica 5, III.
+/// kat, st. 3.; ulica bb, st. 3. Not behind the number of an article (čl. 5, st. 2.) or
+/// of a law (KZ/97, st. 2.).
+fn is_flat(t: Text, begin: usize) -> bool {
+    const PLACES: [&str; 12] = [
+        "bb",
+        "kat",
+        "katu",
+        "sprat",
+        "spratu",
+        "prizemlje",
+        "prizemlju",
+        "ulaz",
+        "potkrovlje",
+        "suteren",
+        "zgrada",
+        "lamela",
+    ];
+    let end = t.blanks_begin(begin);
+    if !t.has_before(end, ",") || citation_before(t, end - 1).is_some() {
+        return false;
+    }
+    let before = t.prev_word(end - 1);
+    let written = t.str(before.begin, before.end);
+    let of_law = t.at(before.begin.wrapping_sub(1)) == b'/' && t.after_letter(before.begin.wrapping_sub(1));
+    let number = written.starts_with(|c: char| c.is_ascii_digit()) && !of_law;
+    let roman = !written.is_empty() && written.bytes().all(|b| b"IVX".contains(&b));
+    let letter = written.chars().count() == 1 && t.at(before.begin.wrapping_sub(1)) != b'-';
+    number || roman || letter || PLACES.contains(&latin(&before.word).to_lowercase().as_str())
+}
+
+/// The present of the verbs that stand before an article, but those of is_verb()
+#[rustfmt::skip]
+const CITING_VERBS: &[&str] = &[
+    "osporava", "osporavaju", "pobija", "pobijaju", "tumači", "tumače", "obrazlaže", "obrazlažu", "usvaja",
+    "usvajaju", "povlači", "povlače", "nameće", "ukida", "poništava", "unosi", "unose", "navode", "predlažu",
+    "zahtijevaju", "zahtevaju", "citira", "citiraju", "objašnjavaju", "primijeni", "primijene",
+    "povrijedi", "prekrši", "prekrše", "poštuje", "poštuju", "dopunjava", "dopunjavaju", "zamjenjuje",
+    "zamenjuje", "utvrđuje", "utvrđuju", "stavlja", "zloupotrebljava", "povređuje", "povređuju", "ispuni",
+    "ispune", "proglasi", "uvede", "uvode", "izmijeni", "obrađuje", "sadrže", "obuhvaćaju",
+];
+
+/// Whether "i" behind `word` is "also": primjenjuje se i čl. 6., vidi i čl. 6.
+fn is_predicate_word(word: &str) -> bool {
+    ["se", "je", "su", "nije", "nisu", "bi", "već", "tako", "vidi", "vidjeti", "videti"].contains(&word)
+        || ["krši", "krše"].contains(&word)
+        || CITING_VERBS.contains(&word)
+        || is_verb(word)
+        || is_command("", word)
+}
+
+/// The case of a list whose first members are laws without an article: Na temelju Zakona
+/// o proračunu (NN 144/21) i čl. 32. Statuta, Prema Zakonu o radu i čl. 5. Pravilnika.
+/// Nothing at the head of a sentence.
+fn case_of_list(t: Text, begin: usize) -> Option<Case> {
+    let (mut pos, mut words) = (begin, 0);
+    for _ in 0..60 {
+        let Some((word, place)) = word_back(t, pos) else {
+            break;
+        };
+        words += 1;
+        if ["temelju", "osnovu", "osnovi", "temeljem"].contains(&word.as_str()) {
+            break;
+        }
+        if WITH_DATIVE.contains(&word.as_str()) {
+            return Some(Case::Locative);
+        }
+        pos = place.begin;
+    }
+    (words > 0).then_some(Case::Genitive)
+}
+
+/// Whether the law provides something in the article at `begin`, which is then in the
+/// instrumental: Čl. 8. ZOO-a propisano je da, Čl. 5. propisuje se
+fn provides_behind(t: Text, begin: usize) -> bool {
+    const CLAUSES: [&str; 10] = ["ako", "da", "koji", "koja", "koje", "jer", "što", "kad", "kada", "gdje"];
+    let (mut pos, mut last) = (begin, String::new());
+    for _ in 0..14 {
+        while pos < t.len() && !t.is_word(pos) {
+            // (a bracket around the label alone: Direktivom (čl. 6.) utvrđuje se)
+            if matches!(t.at(pos), b'\n' | b'!' | b'?' | b':' | b';' | b')') {
+                return false;
+            }
+            pos += 1;
+        }
+        let word = t.next_word(pos);
+        let name = latin(word.word).to_lowercase();
+        let next = latin(t.next_word(word.end).word);
+        if name.is_empty() || CLAUSES.contains(&name.as_str()) {
+            return false;
+        }
+        if name.ends_with('o') && is_provided(&name) {
+            return last == "je" || next == "je";
+        }
+        if next == "se" || is_verb(&name) {
+            return next == "se" && PROVIDING.contains(&name.as_str());
+        }
+        (pos, last) = (word.end, name);
+    }
+    false
+}
+
+/// What is in the instrumental: kazna propisana čl. 5. (but propisivanje, uređenje)
+#[rustfmt::skip]
+const PROVIDED: &[&str] = &[
+    "propisan", "predviđen", "utvrđen", "određen", "definiran", "definisan", "uređen", "obuhvaćen", "zajamčen",
+    "zajemčen", "garantovan", "garantiran", "zagarantovan", "zagarantiran", "reguliran", "regulisan", "zabranjen",
+    "uspostavljen", "zaštićen", "sankcioniran", "sankcionisan", "inkriminiran", "inkriminisan", "kažnjiv",
+    "osnovan", "zadan", "nametnut", "dopušten", "zatražen", "ustanovljen",
+];
+
+fn is_provided(word: &str) -> bool {
+    PROVIDED.iter().any(|stem| word.strip_prefix(stem).is_some_and(|tail| !tail.starts_with('j')))
+}
+
+/// Kako se zahtijeva čl. 5.
+#[rustfmt::skip]
+const PROVIDING: &[&str] = &[
+    "zahtijeva", "zahteva", "propisuje", "propisuju", "predviđa", "predviđaju", "utvrđuje", "utvrđuju", "određuje",
+    "određuju", "uređuje", "uređuju", "regulira", "reguliraju", "reguliše", "regulišu", "jamči", "jamče",
+];
+
+/// The case the words before `begin` ask of an abbreviated label there, `feminine` or
+/// not. Measured on the words written out, which show it (članak, članku; ISSUES.md
+/// I-170): "na" governs the accusative but for what rests on something, and what a law
+/// provides (propisano, predviđeno) the instrumental. Behind another word, mostly a
+/// noun, the genitive.
+fn governed_case(t: Text, begin: usize, feminine: bool) -> Case {
+    // Vidi i čl. 5., (posebno čl. 234.)
+    #[rustfmt::skip]
+    const ADVERBS: &[&str] = &[
+        "i", "ili", "te", "a", "ne", "ni", "niti", "posebno", "posebice", "osobito", "naročito", "također", "takođe",
+        "takodje", "samo", "upravo", "čak", "još", "primjerice", "npr", "odnosno", "zatim", "isključivo", "jedino",
+        "ponovno", "ponovo", "opet", "uključujući", "konkretno", "izričito", "izravno", "neposredno", "direktno",
+    ];
+    // Behind which the label is the subject
+    #[rustfmt::skip]
+    const SUBJECT_BEHIND: &[&str] = &[
+        "se", "je", "su", "nije", "nisu", "jest", "jeste", "bi", "li", "da", "jer", "ako", "kad", "kada", "dok",
+        "što", "ali", "nego", "već", "kako", "kao", "bio", "bila", "biti", "bude", "budu", "postaje", "postaju",
+        "postao", "postala", "ostaje", "ostaju", "važiti", "vrijediti", "vrediti", "nedostaje", "nedostaju", "prestaje", "prestaju", "glasi", "glase",
+        "govori", "kaže", "slijedi", "sledi", "važi", "važe", "vrijedi", "vrijede", "vredi", "vrede", "stoga", "zato",
+        "dakle", "međutim", "iako", "premda", "mada", "pošto", "tako", "time", "tada", "onda", "ipak", "gdje", "gde",
+        "budući", "ovdje", "ovde", "sada", "ujedno",
+    ];
+    // The words that agree with it, in the nominative and the accusative of both genders
+    #[rustfmt::skip]
+    const AGREEING: &[&str] = &[
+        "ovaj", "taj", "onaj", "novi", "stari", "cijeli", "ceo", "čitav", "isti", "svaki", "važeći", "postojeći",
+        "sljedeći", "sledeći", "sporni", "važni", "ključni", "glavni", "njegov", "njezin", "njen", "njihov", "svoj",
+        "naš", "vaš", "koji", "jedan", "jedini", "posljednji", "poslednji", "zadnji", "dosadašnji", "raniji",
+        "prijašnji", "sadašnji", "mjerodavni", "merodavni", "predmetni", "prethodni", "naredni", "osnovni", "dodat",
+    ];
+    const ACCUSATIVE: [&str; 7] = ["za", "uz", "kroz", "niz", "vidi", "krši", "krše"];
+    const INSTRUMENTAL: [&str; 7] = ["s", "sa", "pod", "nad", "pred", "među", "medju"];
+    // Tužitelj temelji zahtjev na čl. 5., Inzistira na čl. 5.
+    #[rustfmt::skip]
+    const RESTING: &[&str] = &[
+        "temelji", "temelje", "temeljen", "temeljil", "temeljio", "temeljit", "utemelj", "zasni", "zasno", "počiva",
+        "bazir", "osniva", "osnovan", "inzist", "insist", "ustra", "zadrž",
+    ];
+    // Poziva se na čl. 5., u odnosu na čl. 5.
+    #[rustfmt::skip]
+    const DIRECTED: &[&str] = &[
+        "poziv", "pozv", "ukaz", "ukaž", "odnos", "odnes", "upuć", "uput", "obaz", "osvrn", "osvrt", "oslan", "oslon",
+        "obzir", "pogled", "amandman", "primjed", "primed", "pozorn", "pažnj", "utječ", "utjec", "utič", "utic",
+    ];
+    // (dio čl. 5., pravila čl. 5., mimo čl. 5.)
+    #[rustfmt::skip]
+    const NOUNS: &[&str] = &[
+        "dio", "udio", "posao", "smisao", "ugao", "pravila", "mjerila", "merila", "mjerilo", "merilo", "načela",
+        "dijela", "dela", "tijela", "tela", "odijela", "mimo", "pravilo", "načelo", "dijelo", "djelo", "djela",
+        "cijelo", "vrela", "sela", "strana", "hrana", "poput",
+    ];
+    // Nouns with the last letters of a participle or an infinitive, also in -i: predmet
+    // čl. 5., uvjeti čl. 5.
+    #[rustfmt::skip]
+    const LIKE_PARTICIPLES: &[&str] = &[
+        "uvjet", "predmet", "paket", "budžet", "kabinet", "savjet", "savet", "promet", "statut", "institut", "minut",
+        "put", "amandman", "organ", "plan", "stan", "dan", "član", "građan", "stran", "obran", "odbran", "primjen",
+        "primen", "izmjen", "izmen", "zamjen", "zamen", "promjen", "promen", "rezultat", "mandat", "certifikat",
+        "sertifikat", "kandidat", "advokat", "format", "kredit", "limit", "deficit", "sat", "element", "identitet",
+        "prioritet", "autoritet", "subjektivitet", "ocjen", "ocen", "procjen", "procen", "cijen", "cen",
+    ];
+    // Nouns that are verbs too: o bitnoj povredi čl. 5., but da povredi čl. 5.
+    #[rustfmt::skip]
+    const NOUN_OR_VERB: &[&str] = &[
+        "povredi", "primene", "primeni", "izmeni", "izmene", "zameni", "zamene", "promeni", "promene", "promijeni",
+        "dopuni", "dopune", "objavi", "objave", "prijavi", "prijave", "potvrdi", "potvrde", "provjeri", "proveri",
+        "dodjeli", "dodeli", "podjeli", "podeli", "odredi", "obradi", "obrade", "ocijeni", "oceni", "ocene",
+    ];
+    // (a dash is none: Zahtjev za prethodnu odluku – čl. 99.)
+    let word_before = |begin: usize| {
+        let word = t.prev_word(begin);
+        let name =
+            if word.word.contains(char::is_alphanumeric) { latin(&word.word).to_lowercase() } else { String::new() };
+        (name, word)
+    };
+    let tailed =
+        |word: &str, tails: &[&str]| tails.iter().any(|tail| word.len() > tail.len() + 1 && word.ends_with(tail));
+    let noun = |word: &str| {
+        NOUNS.contains(&word)
+            || LIKE_PARTICIPLES.iter().any(|stem| ["", "i"].contains(&word.strip_prefix(stem).unwrap_or("-")))
+    };
+    let participle = |word: &str| {
+        const TAILS: &[&str] = &[
+            "io", "ao", "eo", "uo", "ila", "ala", "ela", "ula", "ili", "ali", "eli", "uli", "ilo", "alo", "elo", "ulo",
+        ];
+        tailed(word, TAILS) && !NOUNS.contains(&word)
+    };
+    let prepositions = [WITH_GENITIVE, WITH_LOCATIVE, WITH_DATIVE, &INSTRUMENTAL, &["za", "uz", "kroz", "niz"]];
+    let is_preposition = |word: &str| prepositions.iter().any(|words| words.contains(&word));
+    let (mut word, mut place) = word_before(begin);
+    for _ in 0..4 {
+        if !ADVERBS.contains(&word.as_str()) || t.at(place.begin.wrapping_sub(1)) == b'-' {
+            break;
+        }
+        (word, place) = word_before(place.begin);
+    }
+    let (above, above_place) = word_before(place.begin);
+    // U navedenom čl. 5., sa spornim čl. 5. (but s odredbom čl. 5., a noun)
+    let adjective = |locative: bool| match (feminine, locative) {
+        (false, true) => word == "tom" || tailed(&word, &["om", "em"]),
+        (false, false) => tailed(&word, &["im"]),
+        (true, true) => tailed(&word, &["oj"]),
+        (true, false) => {
+            ["ovom", "tom", "istom", "navedenom", "prethodnom", "spornom", "novom"].contains(&word.as_str())
+        }
+    };
+    let is_locative = |word: &str| WITH_LOCATIVE.contains(&word) || WITH_DATIVE.contains(&word);
+    if is_locative(&word) && word != "na" || adjective(true) && is_locative(&above) {
+        return Case::Locative;
+    }
+    if INSTRUMENTAL.contains(&word.as_str()) || adjective(false) && INSTRUMENTAL.contains(&above.as_str()) {
+        return Case::Instrumental;
+    }
+    let word = word.as_str();
+    let above = above.as_str();
+    // protivna čl. 5.
+    if ["suprotn", "protivn"].iter().any(|stem| word.starts_with(stem)) {
+        return Case::Locative;
+    }
+    if word == "na" {
+        let mut pos = place.begin;
+        for step in 0..40 {
+            let Some((word, place)) = word_back(t, pos) else {
+                break;
+            };
+            if DIRECTED.iter().any(|stem| word.starts_with(stem)) {
+                return Case::Accusative;
+            }
+            // (Tužitelj se osnovano poziva na)
+            let adverb = step > 0 && ["osnovano", "neosnovano"].contains(&word.as_str());
+            if !adverb && RESTING.iter().any(|stem| word.starts_with(stem)) {
+                return Case::Locative;
+            }
+            pos = place.begin;
+        }
+        // Na čl. 5. Zakona temelji se zahtjev
+        let mut pos = begin;
+        for _ in 0..if above.is_empty() { 16 } else { 0 } {
+            while pos < t.len() && !t.is_word(pos) {
+                pos += 1;
+            }
+            let word = t.next_word(pos);
+            let name = latin(word.word);
+            if RESTING.iter().any(|stem| name.starts_with(stem)) {
+                return Case::Locative;
+            }
+            pos = word.end;
+        }
+        return Case::Accusative;
+    }
+    if is_provided(word) || ["je", "su"].contains(&word) && is_provided(above) {
+        return Case::Instrumental;
+    }
+    // (posebno njezinim čl. 5.)
+    const WITH_THIS: [&str; 8] = ["ovim", "tim", "istim", "novim", "navedenim", "njegovim", "njezinim", "njenim"];
+    if above == "se" && PROVIDING.contains(&word) || !feminine && WITH_THIS.contains(&word) {
+        return Case::Instrumental;
+    }
+    let further = word_before(above_place.begin).0;
+    let further = further.as_str();
+    let known = CITING_VERBS.contains(&word) || is_verb(word);
+    let homograph = NOUN_OR_VERB.contains(&word);
+    // Jednoglasno se usvaja toč. 3., se ne primjenjuje toč. 5.
+    if (known || homograph) && word != "tiče" && (above == "se" || above == "ne" && further == "se") {
+        return Case::Nominative;
+    }
+    match (above, word) {
+        // Stavljam na glasanje čl. 5.
+        ("na", "glasanje" | "glasovanje" | "znanje") => return Case::Accusative,
+        // Do stupanja na snagu čl. 5.
+        ("na", "snagu" | "snazi") if ["stupanj", "ostank", "ostanak"].iter().any(|stem| further.starts_with(stem)) => {
+            return Case::Genitive;
+        }
+        // Ne dovodeći u pitanje čl. 5., uzimajući u obzir čl. 5.
+        ("u", "pitanje" | "obzir" | "vidu") => return Case::Accusative,
+        // Stupa na snagu čl. 5., Stavlja se van snage čl. 5. (but stavljanje van snage čl. 5.)
+        (_, "snagu" | "snazi") => return Case::Nominative,
+        ("van" | "izvan", "snage") if further == "se" => return Case::Nominative,
+        // Prekršio je toč. 5.
+        (_, "je" | "su" | "sam" | "smo") if participle(above) => return Case::Accusative,
+        // pridržavati se čl. 5., što se tiče čl. 5.
+        (_, "se") if ["pridržav", "drž", "tič", "odri"].iter().any(|stem| above.starts_with(stem)) => {
+            return Case::Genitive;
+        }
+        ("se", "tiče") => return Case::Genitive,
+        _ => {}
+    }
+    // (NN 93/14 čl. 5., ZOR čl. 5., but IZJAVA IZ ČL. 5.)
+    let written = t.str(place.begin, place.end);
+    let capitals = |word: &str| word.chars().all(|c| c.is_uppercase() || c.is_ascii_digit());
+    let short = written.chars().count() > 1 && capitals(written) && t.lowercase_at(begin);
+    if word.is_empty() && provides_behind(t, begin) {
+        return Case::Instrumental;
+    }
+    if word.is_empty() || short || t.is_digit(place.begin) || SUBJECT_BEHIND.contains(&word) {
+        return Case::Nominative;
+    }
+    // Odredbe Čl. 5. ovog Ugovora, but Prijedlog uredbe Čl. 5.: a heading
+    let label = t.next_word(begin);
+    let number = t.skip_spaces(label.end + 1);
+    let number_end = t.digits_end(number);
+    let next = t.next_word(number_end + 1);
+    let goes_on = !next.word.is_empty() && (next.lowercase || law_follows(t, number, number_end + 1));
+    let heading = !(t.lowercase_at(begin) || capitals(written) || goes_on);
+    // Behind a preposition stands a noun: o dopuni čl. 5., u prijavi čl. 5., o izmjeni i
+    // dopuni čl. 5.
+    let governed =
+        is_preposition(above) || above == "i" && is_preposition(&word_before(word_before(above_place.begin).1.begin).0);
+    const BEFORE_VERBS: [&str; 10] = ["da", "ako", "ko", "tko", "koji", "koja", "koje", "li", "će", "ne"];
+    let named = homograph && !above.is_empty() && !BEFORE_VERBS.contains(&above);
+    if (governed || named || noun(word)) && !ACCUSATIVE.contains(&word) {
+        return if heading { Case::Nominative } else { Case::Genitive };
+    }
+    // Osporeni čl. 5., Sud nalazi da je povrijeđen čl. 6., Usvojena je toč. 3.
+    #[rustfmt::skip]
+    const FEMININE: &[&str] = &[
+        "ova", "ta", "nova", "stara", "sporna", "navedena", "prethodna", "sljedeća", "sledeća", "dosadašnja", "ranija",
+        "njegova", "njezina", "njena", "cijela", "cela", "ista", "osporena", "sama",
+    ];
+    let greatest = word.starts_with("naj") && word.ends_with(if feminine { "ija" } else { "iji" });
+    let agrees = if greatest {
+        true
+    } else if feminine {
+        FEMININE.contains(&word)
+            || tailed(word, &["ena", "ana", "uta", "eta"])
+                && ["je", "nije", "bi", "bila", "biti", "bude"].contains(&above)
+    } else {
+        AGREEING.contains(&word) || tailed(word, &["eni", "ani", "uti", "en", "an", "ut", "et"])
+    };
+    if agrees {
+        return Case::Nominative;
+    }
+    // (za proračunsku stavku 5.)
+    const FEMININE_OBJECT: [&str; 9] =
+        ["ovu", "tu", "novu", "istu", "navedenu", "spornu", "njegovu", "njezinu", "njenu"];
+    if feminine && (FEMININE_OBJECT.contains(&word) || tailed(word, &["sku"])) {
+        return Case::Accusative;
+    }
+    let infinitive = tailed(word, &["ati", "iti", "eti", "uti"]) && word.len() > 4;
+    let first_person = tailed(word, &["emo", "imo", "amo", "vam", "iram", "ujem", "ćam", "žem", "dam"]);
+    // (Molim vas da obrišete stavku 3.)
+    let second_person = ["da", "ako", "li"].contains(&above) && word.ends_with("te");
+    // Primjenjujući čl. 5., povrijedivši čl. 5.
+    let adverb = tailed(word, &["ući", "eći", "vši"]);
+    // Pogledaj čl. 5. (a command to one person only at the head: o prijavi čl. 5.)
+    let command = is_command("", word) && (word.ends_with("te") || above.is_empty());
+    let verb =
+        known || homograph || participle(word) || command || adverb || infinitive || first_person || second_person;
+    if verb || ACCUSATIVE.contains(&word) {
+        Case::Accusative
+    } else if !heading || WITH_GENITIVE.contains(&word) {
+        Case::Genitive
+    } else {
+        Case::Nominative
+    }
 }
 
 /// The label the number at `start` belongs to: the word before it or, across
@@ -1056,7 +1684,12 @@ fn governor_of_abbreviated(t: Text, begin: usize) -> (String, bool) {
 fn numbered_label(t: Text, start: usize) -> Option<Label> {
     let (mut pos, mut across, mut from) = (start, false, false);
     for _ in 0..24 {
-        let before = t.prev_word(pos);
+        // (članove 5-7. i 9.)
+        if across && let Some(dash) = ["-", "–", "—"].iter().find(|dash| t.has_before(pos, dash)) {
+            pos -= dash.len();
+        }
+        let mut before = t.prev_word(pos);
+        before.capital |= char::from_u32(t.code_point_at(before.begin)).is_some_and(char::is_uppercase); // Члан
         let last = if before.end > 0 { t.at(before.end - 1) } else { 0 };
         let digits_end = before.end - usize::from(last == b'.');
         let digits = (0..digits_end).rev().take_while(|&k| t.is_digit(k)).count();
@@ -1081,10 +1714,13 @@ fn numbered_label(t: Text, start: usize) -> Option<Label> {
                 continue;
             }
             // (Na osnovu čl. 5. i 6. Zakona o radu)
-            let short = (last == b'.' && !across && !from).then(|| t.prev_word(before.end - 1))?;
+            let short = (last == b'.' && !from).then(|| t.prev_word(before.end - 1))?;
             let word = latin(&short.word).to_lowercase();
-            let named = ["čl", "st", "tač", "toč"].contains(&word.as_str())
-                || word == "t" && governor_of_abbreviated(t, short.begin).1;
+            // (t. behind the number of another: čl. 5. t. 3.)
+            let named =
+                ABBREVIATED.contains(&word.as_str()) || word == "t" && citation_before(t, short.begin).is_some();
+            // (SK.19-ST.35., the numbers of drawings)
+            let named = named && t.at(short.begin.wrapping_sub(1)) != b'-';
             return named.then_some(Label { word, raw: short, across, from, abbreviated: true });
         }
         if JOINING.contains(&word.as_str()) || word == "od" {
@@ -1181,7 +1817,7 @@ const LAWS: &[&str] = &[
 #[rustfmt::skip]
 const LAWS_OR_PLURAL: &[&str] = &[
     "uredbe", "konvencije", "direktive", "povelje", "odluke", "naredbe", "deklaracije", "rezolucije", "pravila",
-    "uvjeta", "uslova", "uputa", "uputstva", "smjernica", "smernica",
+    "uvjeta", "uslova", "uputa", "uputstva", "smjernica", "smernica", "tarife",
 ];
 
 /// Whether the name of a law or a contract in the genitive stands at `pos`, behind
@@ -1195,11 +1831,17 @@ fn law_follows(t: Text, start: usize, pos: usize) -> bool {
         "razlog", "katalog", "zalog",
     ];
     let first = t.next_word(pos);
-    if first.begin == pos || first.lowercase {
+    if first.lowercase {
         return false;
     }
-    if t.at(first.end) == b'-' && first.word.chars().count() > 1 && first.word.chars().all(char::is_uppercase) {
-        return latin(t.letters_at(first.end + 1)) == "a"; // KZ-a, ЗОО-а
+    if t.at(first.end) == b'-' && first.word.chars().filter(|c| c.is_uppercase()).count() > 1 {
+        return latin(t.letters_at(first.end + 1)) == "a"; // KZ-a, ЗОО-а, ObZ-a
+    }
+    // čl. 228. KZ/11, čl. 154. ZPP tuženik je dužan, but u čl. 5. ZPP propisuje
+    if is_short_law(first.word) {
+        let next = latin(t.next_word(first.end).word);
+        return t.at(first.end) == b'/'
+            || !["je", "su", "nije", "nisu", "se", "će"].contains(&next.as_str()) && !is_verb(&next);
     }
     let (mut law, mut masculine, mut feminine, mut plural) = (first, false, false, false);
     for _ in 0..3 {
@@ -1217,7 +1859,9 @@ fn law_follows(t: Text, start: usize, pos: usize) -> bool {
                 && numbered_label(t, start).is_some_and(|label| {
                     let before = t.prev_word(label.raw.begin);
                     let numbered = before.end > 1 && t.at(before.end - 1) == b'.' && t.is_digit(before.end - 2);
-                    !before.word.is_empty() || numbered
+                    // (Zakona o radu, članka 12. Odluke; (čl. 6. Konvencije))
+                    let inside = [",", ";", "("].iter().any(|mark| t.has_before(before.end, mark));
+                    !before.word.is_empty() || numbered || inside && t.lowercase_at(label.raw.begin)
                 });
         }
         masculine |= ["og", "oga", "eg", "ega"].iter().any(|tail| word.ends_with(tail));
@@ -1357,9 +2001,7 @@ fn label_ending(t: Text, start: usize, after: usize, several: bool) -> Option<&'
     let before = t.prev_word(raw.begin);
     let before_word = latin(&before.word).to_lowercase();
     let before_word = before_word.as_str();
-    let abbreviated_governor = if abbreviated { governor_of_abbreviated(t, raw.begin).0 } else { String::new() };
-    let governor = if abbreviated { abbreviated_governor.as_str() } else { before_word };
-    let locative = WITH_LOCATIVE.contains(&governor) || WITH_DATIVE.contains(&governor);
+    let locative = WITH_LOCATIVE.contains(&before_word) || WITH_DATIVE.contains(&before_word);
     let of_law = || {
         let words = [DEMONSTRATIVES, LAWS, LAWS_OR_PLURAL];
         words.iter().any(|words| words.contains(&next))
@@ -1367,14 +2009,23 @@ fn label_ending(t: Text, start: usize, after: usize, several: bool) -> Option<&'
             || label(next).is_some()
     };
     if abbreviated {
-        // (the case is mostly the genitive: na osnovu čl. 5. st. 2. Zakona)
-        let feminine = word.ends_with('č') || word == "t";
-        return (of_law() || law_follows(t, start, after)).then_some(match (locative, feminine) {
-            (true, true) => "oj",
-            (true, false) => "om",
-            (false, true) => "e",
-            (false, false) => "og",
-        });
+        if COUNTED.contains(&next) {
+            return None;
+        }
+        let feminine = !["čl", "st", "tbr"].contains(&word.as_str());
+        let case = case_of_abbreviated(t, &word, raw.begin, feminine)?;
+        // U čl. 5. st. 2. mijenja se i glasi, U čl. 5. st. 3. postaje st. 4.: the subject
+        #[rustfmt::skip]
+        const AMENDED: &[&str] = &[
+            "mijenja", "mijenjaju", "menja", "menjaju", "briše", "brišu", "dopunjuje", "dopunjuju", "ukida", "ukidaju",
+        ];
+        let third = t.next_word(second.end);
+        let whole = !third.lowercase || ["i", "te", "tako"].contains(&latin(third.word).as_str());
+        let subject = ["postaje", "postaju", "glasi", "glase"].contains(&next)
+            || AMENDED.contains(&next) && second_word == "se" && whole;
+        return Some(
+            if subject && is_amended(t, &word, raw.begin, &case) { Case::Nominative } else { case }.ending(feminine),
+        );
     }
     // (članci 5. i 6. te 3. stavak članka 7.)
     if across && label(next).is_some() && !t.is_digit(second.begin) {
@@ -1418,7 +2069,8 @@ fn label_ending(t: Text, start: usize, after: usize, several: bool) -> Option<&'
     });
     let context = before_label(t, raw.begin);
     // (1. Članak 2. mijenja se: the capital begins the sentence)
-    if context.numbered && !raw.capital || ordinal_word {
+    // Nor where the sentence ends: Prema stavu prvom člana 45., Pravilo 62. stavak 3.
+    if (context.numbered && !raw.capital || ordinal_word) && !next.is_empty() {
         return None;
     }
     // Words that are labels only where a law is spoken of: Aneks 7. ovog sporazuma,
@@ -1451,7 +2103,9 @@ fn label_ending(t: Text, start: usize, after: usize, several: bool) -> Option<&'
                     }
                 };
             // (the paragraph is mostly stav here; članka 5. stavka 2., iz stavka 2.)
-            if (genitive || context.behind_label) && !opens && !raw.capital { "og" } else { "a" }
+            // (članka 20., Stavka 1.)
+            let of_label = context.behind_label || genitive && !raw.capital;
+            if of_label && !opens { "og" } else { "a" }
         }
         "stavku" => {
             // izbrišite stavku 5., kliknite na stavku 3.; the paragraph of a law in u
@@ -1489,6 +2143,145 @@ fn label_ending(t: Text, start: usize, after: usize, several: bool) -> Option<&'
         _ if context.locative && word.ends_with("ima") => "om",
         _ => ending_of(&word),
     })
+}
+
+/// Whether the sentence goes on at `pos`, behind blanks, dashes and what opens a
+/// bracket or a quotation: članka 5. (u daljnjem tekstu, Članak 10. – stavak 2.
+fn goes_on(t: Text, pos: usize) -> bool {
+    let mut next = t.skip_spaces(pos);
+    loop {
+        next = match t.at(next) {
+            _ if dash_at(t, next) => next + "–".len(),
+            b'(' | b'[' | b'"' | b'-' => next + 1,
+            _ if t.is_quotation(next) => next + 1,
+            // (IZ ČL. 75. I 76. ZAKONA)
+            _ => {
+                let word = t.next_word(next);
+                let joins = ["I", "ILI", "TE", "DO", "И", "ИЛИ", "ТЕ", "ДО"].contains(&word.word);
+                return word.lowercase || joins && t.is_digit(t.skip_spaces(word.end));
+            }
+        };
+        next = t.skip_spaces(next);
+    }
+}
+
+/// What the period before `pos` is, behind an ordinal that began at `start`: the
+/// ordinal's alone, so that it is silent (članak 5., radnik; Radnik (članak 5.) ima),
+/// or the end of the sentence too (Vidi članak 5. Dalje). Nothing where it is another
+/// sign (5.1, 5./6, 5...) or a small letter follows it.
+fn ordinal_period(t: Text, start: usize, pos: usize) -> Option<bool> {
+    let mut closed = pos;
+    while matches!(t.at(closed), b')' | b']' | b'"') || t.is_quotation(closed) && !t.has(closed, "…") {
+        closed += 1;
+    }
+    if closed > pos {
+        let mark = matches!(t.at(closed), b'.' | b',' | b';' | b':' | b'!' | b'?');
+        return Some(mark || goes_on(t, closed) || law_follows(t, start, closed));
+    }
+    match t.at(pos) {
+        b',' | b';' | b':' => Some(true),
+        b'.' | b'/' | b'-' | b'_' => None,
+        // (članka 5.Zakona, but 5.a and 5.1)
+        _ if t.is_word(pos) => {
+            let written_on = t.letters_at(pos).chars().count() > 1 && !t.lowercase_at(pos);
+            written_on.then(|| law_follows(t, start, pos))
+        }
+        _ => (!t.lowercase_at(t.skip_spaces(pos))).then(|| goes_on(t, pos)),
+    }
+}
+
+/// Whether the number of a label is how many there are of them, and names none: Broj
+/// članova 5., Ukupno točaka 12. `several` numbers stand there, and the sentence or a
+/// part of it `ends` behind them.
+fn counts_labels(t: Text, label: &Label, several: bool, ends: bool) -> bool {
+    // The genitives plural that are also the singular's
+    #[rustfmt::skip]
+    const GENITIVES: &[&str] = &[
+        "poglavlja", "priloga", "aneksa", "amandmana", "paragrafa", "alineja", "glava", "točki", "tački",
+    ];
+    // At the head of a line: Priloga 3. (but Glava 3.)
+    const AT_HEAD: [&str; 6] = ["poglavlja", "priloga", "aneksa", "amandmana", "paragrafa", "stavke"];
+    #[rustfmt::skip]
+    const COUNTING: &[&str] = &[
+        "broj", "broja", "broju", "brojem", "ukupno", "ukupan", "ukupnog", "zbroj", "zbir", "koliko", "ima", "imaju",
+        "imao", "imala", "imalo", "potrebno", "prisutno", "nazočno", "odsutno",
+    ];
+    // Usvojeno amandmana 7., Podneto je amandmana 120.
+    const DONE: [&str; 4] = ["eno", "ano", "uto", "eto"];
+    let word = label.word.as_str();
+    let mut before = t.prev_word(label.raw.begin);
+    let at_head = before.word.is_empty() && label.raw.capital;
+    let mut described = false;
+    for _ in 0..3 {
+        // Broj usvojenih amandmana 12.
+        let skipped = ["je", "su"].contains(&before.word.as_str());
+        if !skipped && !latin(&before.word).ends_with("ih") {
+            break;
+        }
+        described |= !skipped;
+        before = t.prev_word(before.begin);
+    }
+    let governor = latin(&before.word).to_lowercase();
+    let governor = governor.as_str();
+    let plural = ["aka", "ova"].iter().any(|tail| word.ends_with(tail));
+    let genitive = plural || GENITIVES.contains(&word);
+    if genitive && (COUNTING.contains(&governor) || DONE.iter().any(|tail| governor.ends_with(tail))) {
+        return true;
+    }
+    if several || label.across {
+        return false;
+    }
+    // Sporazum ima i članaka 120., Prilozi 3.
+    let named = plural || at_head && AT_HEAD.contains(&word) || ["prilozi", "aneksi"].contains(&word);
+    genitive && described || ends && named
+}
+
+/// Whether a number without a period of its own stands before the one at `start`: who
+/// writes Članci 5 i 6., članak 5 stavak 2. or Vidi članke 3, 5-7. ends the sentence
+/// with the last period.
+fn is_behind_plain_number(t: Text, start: usize, label: &Label) -> bool {
+    let plain = |before: Prev| {
+        let end = before.end - usize::from(before.word.is_empty() && t.has_before(before.end, ","));
+        let begin = t.digits_begin(end);
+        (begin < end).then_some(begin)
+    };
+    let mut before = t.prev_word(start);
+    if JOINING.contains(&latin(&before.word).as_str()) {
+        before = t.prev_word(before.begin);
+    }
+    plain(before).is_some()
+        || plain(t.prev_word(label.raw.begin)).is_some_and(|begin| numbered_label(t, begin).is_some())
+}
+
+/// The ending of the number from `start` to its period at `end` behind a label, with
+/// which its sentence or a part of it ends, and where the ordinal ends: Članak 5.,
+/// Prema članku 12. Odluke se donose (the maintainer's answer of 2026-12-25 to the
+/// question of ISSUES.md I-157: peti, where it had been pet).
+fn label_at_end(r: &NumberReader, t: Text, start: usize, end: usize) -> Option<(&'static str, usize)> {
+    let silent = ordinal_period(t, start, end + 1)?;
+    let label = numbered_label(t, start)?;
+    let number = t.str(start, end);
+    // (a footnote's number: stavove20.)
+    let note = !silent && label.raw.end == start;
+    if group_value(number) == 0 || note || counts_labels(t, &label, false, !silent) {
+        return None;
+    }
+    // Objavio je članak 2019., a knjigu 2020.: a year
+    if !is_article(number) {
+        return (silent && is_year(number)).then_some(("e", end + 1));
+    }
+    if !silent {
+        if is_behind_plain_number(t, start, &label) {
+            return None;
+        }
+        // Objavio je članak 5. 12.: a date, but Članak 5. 1. Poslodavac je dužan
+        let above = t.prev_word(label.raw.begin);
+        let heading = label.raw.capital && above.word.is_empty() && !t.has_before(above.end, ",");
+        if t.is_digit(t.skip_spaces(end + 1)) && !heading && short_date(r, t, start, false).is_some() {
+            return None;
+        }
+    }
+    Some((label_ending(t, start, end + 1, false)?, end + usize::from(silent)))
 }
 
 /// The ending behind a label that is known to be one.
@@ -1692,6 +2485,10 @@ fn is_first_of_list(t: Text, i: usize, after: usize) -> bool {
     let before = t.prev_word(i);
     let (prev, capital) = latin_word(&before.word);
     let prev = prev.as_str();
+    // Na osnovu čl. 5, 6. i 7. Zakona
+    if prev.is_empty() && numbered_label(t, i).is_some_and(|label| label.abbreviated) {
+        return true;
+    }
     if prev.is_empty() {
         let mark = if before.end > 0 { t.at(before.end - 1) } else { 0 };
         return !matches!(mark, b':' | b'-' | b'/' | b'+' | b'.');
@@ -1756,7 +2553,8 @@ fn chain_words(r: &NumberReader, t: Text, i: usize, chain: &OrdinalChain) -> Opt
     if goes_on && next.begin == after {
         words.push(' ');
     }
-    Some((words, if goes_on || law_follows(t, i, after) { after } else { chain.end }))
+    let silent = goes_on || law_follows(t, i, after) || chain.dotted && ordinal_period(t, i, after) == Some(true);
+    Some((words, if silent { after } else { chain.end }))
 }
 
 /// The left number of a range with a decimal and the "do" behind it, and where
@@ -2794,14 +3592,21 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
                         return Some(right_end); // the period ends the sentence as before
                     }
                 }
-                // Odredbe čl. 5–7. Zakona o radu
+                let after = right_end + 1;
+                let of_law = t.at(right_end) == b'.' && law_follows(t, i, after);
+                let silent = ordinal_period(t, i, after).filter(|_| t.at(right_end) == b'.');
+                // Odredbe čl. 5–7. Zakona o radu; Vidi članke 5-7.
+                let named = || {
+                    numbered_label(t, i).is_some_and(|label| {
+                        !counts_labels(t, &label, true, true) && !is_behind_plain_number(t, i, &label)
+                    })
+                };
                 if !dotted
-                    && t.at(right_end) == b'.'
-                    && law_follows(t, i, right_end + 1)
-                    && let Some(ending) = label_ending(t, i, right_end + 1, true)
+                    && (of_law || silent.is_some() && is_article(right) && named())
+                    && let Some(ending) = label_ending(t, i, after, true)
                 {
                     out.push_str(&(ordinal(r, digits, ending) + &join + &ordinal(r, right, ending)));
-                    return Some(right_end + 1);
+                    return Some(right_end + usize::from(of_law || silent == Some(true)));
                 }
                 if dotted {
                     // At the end of a sentence too: Vidi članke 8. i 9.
@@ -2810,7 +3615,7 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
                         && let Some(ending) = label_ending(t, i, right_end + 1, true)
                     {
                         out.push_str(&(ordinal(r, digits, ending) + &join + &ordinal(r, right, ending)));
-                        return Some(right_end + usize::from(law_follows(t, i, right_end + 1)));
+                        return Some(right_end + usize::from(of_law || silent == Some(true)));
                     }
                     return None;
                 }
@@ -2844,14 +3649,13 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
     }
 
     // U članku 5. Zakona o radu: the capital begins no sentence. Prema članku 5.,
-    // radnik: neither does the comma
-    if !in_range
-        && t.at(end) == b'.'
-        && (t.at(end + 1) == b',' || law_follows(t, i, end + 1))
-        && let Some(ending) = label_ending(t, i, end + 1, false)
-    {
-        out.push_str(&ordinal(r, digits, ending));
-        return Some(end + 1);
+    // radnik: neither does the comma. Vidi članak 5.: the end of the sentence
+    if !in_range && t.at(end) == b'.' {
+        let of_law = law_follows(t, i, end + 1).then(|| label_ending(t, i, end + 1, false)).flatten();
+        if let Some((ending, stop)) = of_law.map(|ending| (ending, end + 1)).or_else(|| label_at_end(r, t, i, end)) {
+            out.push_str(&ordinal(r, digits, ending));
+            return Some(stop);
+        }
     }
 
     // Not after another "N." (1. 2. 3.), which would be a list
