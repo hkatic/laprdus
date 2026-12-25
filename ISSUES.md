@@ -15,6 +15,20 @@ Nothing at the moment.
 
 ## Fixed, waiting for confirmation
 
+### I-172 *luka*, *šuma* and *kod*: long or short
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** the maintainer, 2026-12-25, after hearing I-171: *luka* is long in any case but for the onion, *šuma* is short but for the noise *šum* and *Voda šumi*, and *kod* is long in *bar kod, QR kod, PIN kod, PUK kod*
+- **Was:** *luka* was the onion wherever nothing showed the harbour (*Tri luka, Šetali smo lukom*); *Voda šumi, Nema više šuma u zvučnicima, šumovi* were short; *Bar kod proizvoda* and *PUK kod kartice* had the preposition
+- **Now:** *luka* is long unless the clause shows the onion (*crvenog luka, ćevapi s lukom, glavicu luka*); the noise and the verb *šumiti* are long in every form; the code is long after those words and where no preposition can stand (*Kod mi ne radi*), while *bar kod mene* and *u bar kod plaže* keep it
+- **Decided:** the genitive plural of the forest stays long (*mnogo šuma*), as in the queue and the dictionaries
+- **Found with it:** *Luki* at the head of a sentence, *luk i strijela*, *šumárak*, *barkod*
+- **Checked:** some 440 labelled sentences, half written before the rules, 643 of an independent review, 89,643 sentences and 124,792 words old against new
+- **Not told apart:** *Luku dodajte žlicu šećera, planina, rijeka i šuma* as genitives, *Pošalji kod Ani*
+- **Test:** `luka_suma_and_kod_are_told_apart` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
 ### I-171 The accent queue of 25 December: 162 Croatian lines
 
 - **Where:** the engine, Croatian, Serbian and Bosnian
@@ -23,7 +37,7 @@ Nothing at the moment.
 - **Now, by the sentence:** spellings of two words are told apart by the words around them: *sam* (*Danas sȃm sam* / *Danas sam luda*), *te* (*te žene* / *ušao je te zaustavio*), *kod* (*programski kȏd* / *kod kuće*), *vas* after a preposition, *misli, vode, voda, nogu, šuma, živa, rasulo, odrasti*, and *luka, uštedi, samo po sebi, Tim, Baku, koka-kola* found with them
 - **Decided earlier and changed by the queue:** *stàblo*, *nìvoa* and *zatvòreno* (I-76) are *stáblo, nivòa, zàtvoreno*; *vas* after a preposition is long, like *nas*
 - **Checked:** 2,700 forms in each language against their target; old engine against new on 124,792 words and 29,147 tagged sentences, every kind of change read; about 1,800 readings written by an independent review, which found most of the first version's rules too wide for everyday speech (*Daj mi vode, Gdje te boli?, kod mora*), and after the repair 8,826 sentences of Tatoeba that no rule was written after
-- **Not told apart:** *Bar kod proizvoda, Čuje se malo šuma, Dvije vrste luka, morske i riječne*, and most of a noun, *te* and a noun (*autor i vlasnik te kuće*); they are read as before
+- **Not told apart:** most of a noun, *te* and a noun (*autor i vlasnik te kuće*), which is read as before; *luka, šuma* and *kod* went on in I-172
 - **Tests:** `the_accent_queue_of_2026_12_25`, `readings_by_context_of_the_accent_queue_of_2026_12_25` (`src/common/languages/tests.rs`)
 - **Fixed in:** the commit of this entry
 - **To confirm:** by ear
