@@ -30,8 +30,9 @@ Testers are named by role only.
 - **Found with it:** *Luki* at the head of a sentence, *luk i strijela*, *šumárak*, *barkod*
 - **Checked:** some 440 labelled sentences, half written before the rules, 643 of an independent review, 89,643 sentences and 124,792 words old against new
 - **Not told apart:** *Luku dodajte žlicu šećera, planina, rijeka i šuma* as genitives, *Pošalji kod Ani*
-- **Test:** `luka_suma_and_kod_are_told_apart` (`src/common/languages/tests.rs`)
-- **Fixed in:** the commit of this entry
+- **Then:** *kod* at the end of a sentence (*PIN kod*) had its long vowel but still the weight of the preposition, and was some 25 ms short; it is a noun like any other now, and so is *sam*, alone (*živim sam*)
+- **Test:** `luka_suma_and_kod_are_told_apart` (`src/common/languages/tests.rs`), `a_code_at_the_end_of_a_sentence_is_as_strong_as_any_noun` (`tests/formant.rs`)
+- **Fixed in:** 79cc3b91, the weight at the end in the commit of this line
 - **To confirm:** by ear
 
 ### I-171 The accent queue of 25 December: 162 Croatian lines

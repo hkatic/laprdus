@@ -6805,3 +6805,18 @@ fn bass_midrange_and_treble_shape_every_voice_and_50_leaves_it_alone() {
     check_tone("zvonko", text, (32000.0f32 * 0.8) as i32 + 1);
     check_tone("dalmacija_klapa", text, (32000.0f32 * 0.8) as i32 + 1);
 }
+
+#[test]
+fn a_code_at_the_end_of_a_sentence_is_as_strong_as_any_noun() {
+    // kod was the weak preposition by its strength there, though long: it had
+    // nothing to lean on and so was no clitic any more (ISSUES.md I-172)
+    const CASES: &[(&str, &str, &str)] = &[
+        ("zvonko", "PIN kod", "PIN kȏd"),
+        ("zvonko", "Skeniraj QR kod.", "Skeniraj QR kȏd."),
+        ("zvonko", "Skeniraj bar kod.", "Skeniraj bar kȏd."),
+        ("zvonko", "Unesite PIN kod kartice.", "Unesite PIN kȏd kartice."),
+        ("stojan", "Ovo je PUK kod.", "Ovo je PUK kȏd."),
+        ("mirsad", "Ovo je QR kod.", "Ovo je QR kȏd."),
+    ];
+    check_accents_by_voice(CASES);
+}

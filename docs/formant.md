@@ -2629,7 +2629,11 @@ changed, all rightly; in 124,792 words only those of these families.
 Not told apart: *Luku dodajte žlicu šećera* (as the name), *planina, rijeka i
 šuma* as genitives, *Pošalji kod Ani*, and *Šumi, šumi* repeated.
 
-Test: `luka_suma_and_kod_are_told_apart` (`src/common/languages/tests.rs`).
+At the end of a clause *kod* and *sam* lean on nothing and are no clitics any more,
+so the reading gives them a noun's strength itself (*PIN kod* was 25 ms short).
+
+Tests: `luka_suma_and_kod_are_told_apart` (`src/common/languages/tests.rs`),
+`a_code_at_the_end_of_a_sentence_is_as_strong_as_any_noun` (`tests/formant.rs`).
 
 **The third accent queue, 23 December 2026.**
 
