@@ -458,7 +458,7 @@ fn kraj_and_nas(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>])
         }
     }
     for i in 0..count {
-        if !eq(&spelling[i], "nas") || given(&words[i]) {
+        if !is_one_of(&spelling[i], &["nas", "vas"]) || given(&words[i]) {
             continue;
         }
         // (za sve nas, od sve nas: "all of us" after a preposition)
@@ -1803,6 +1803,947 @@ fn sheet_of_paper(spelling: &[Vec<char>], i: usize) -> Option<Accent> {
     }
 }
 
+/// A word of a clause and the words around it, for the readings below.
+#[derive(Clone, Copy)]
+struct Around<'a> {
+    spelling: &'a [Vec<char>],
+    i: usize,
+}
+
+impl<'a> Around<'a> {
+    /// The word `by` places on: -1 is the one before.
+    fn word(self, by: isize) -> Option<&'a [char]> {
+        self.i.checked_add_signed(by).and_then(|k| self.spelling.get(k)).map(Vec::as_slice)
+    }
+
+    fn is(self, by: isize, list: &[&str]) -> bool {
+        self.word(by).is_some_and(|w| is_one_of(w, list))
+    }
+
+    fn ends(self, by: isize, endings: &[&str]) -> bool {
+        self.word(by).is_some_and(|w| ends_with_any(w, endings))
+    }
+
+    fn begins(self, by: isize, stems: &[&str]) -> bool {
+        self.word(by).is_some_and(|w| stems.iter().any(|stem| starts_with(w, stem)))
+    }
+
+    /// Whether any word of the clause begins so
+    fn anywhere(self, stems: &[&str]) -> bool {
+        self.spelling.iter().any(|w| stems.iter().any(|stem| starts_with(w, stem)))
+    }
+
+    /// Whether the word before is an adjective of the genitive plural or a
+    /// number that takes it: toplih voda, pet nogu
+    fn of_several(self) -> bool {
+        (self.ends(-1, &["ih"])
+            && !self.is(-1, &["ih", "njih", "mnogih", "starih", "starijih", "mladih", "mlađih", "nekih"]))
+            || (self.is(-1, COUNTING_NUMBERS) && !self.is(-2, &["u"]))
+            || self.is(-1, &["nekoliko", "bezbroj"])
+    }
+}
+
+/// The accent queue of 25 December 2026 (ISSUES.md I-171): spellings of two
+/// words, which the words around them tell apart. The reading the voices had
+/// stays wherever nothing speaks for the other one. Tried on hr500k,
+/// SETimes.SR, Tatoeba's sentences and 1,800 written against the rules
+/// (docs/formant.md). The three languages hold one text but for LENGTHS.
+fn readings_of_the_queue_of_2026_12_25(words: &mut [Word], spelling: &[Vec<char>], punct: Punctuation) {
+    /// Whether the language keeps the length after the accent: vódā, vȍdē
+    const LENGTHS: bool = true;
+    // The stressed syllable, its tone, whether it is long, and whether the
+    // last syllable is, in a language that keeps such lengths
+    const LONG_FALLING: (usize, Accent, bool, bool) = (0, Accent::Falling, true, false);
+    const LONG_RISING: (usize, Accent, bool, bool) = (0, Accent::Rising, true, false);
+    const SHORT: (usize, Accent, bool, bool) = (0, Accent::Falling, false, false);
+    const COMMAND: (usize, Accent, bool, bool) = (1, Accent::Rising, true, false);
+    const GENITIVE_PLURAL: (usize, Accent, bool, bool) = (0, Accent::Rising, true, true);
+    let exclaimed = punct == Punctuation::Exclamation;
+    for i in 0..words.len() {
+        if given(&words[i]) {
+            continue;
+        }
+        let a = Around { spelling, i };
+        let is = |list: &[&str]| a.is(0, list);
+        let capital = |k: usize| words.get(k).is_some_and(|word| word.capitalized && !word.all_caps);
+        let name = i > 0 && capital(i);
+        let opens = i == 0 && words[i].capitalized;
+        let reading = if is(&["sam"]) {
+            // sȃm, alone or himself, beside the auxiliary sam
+            (!name && alone_not_am(a, opens)).then_some(LONG_FALLING)
+        } else if is(&["samo"]) {
+            by_itself(a).then_some(LONG_RISING)
+        } else if is(&["te"]) {
+            // tȇ žene, tȇ ljude beside the conjunction and the pronoun te
+            those_of_them(a, opens).then_some(LONG_FALLING)
+        } else if is(&["kod"]) {
+            // kȏd, the code, beside the preposition kod
+            code_not_at(a, words).then_some(LONG_FALLING)
+        } else if is(&["misli"]) {
+            // mȋsli, thoughts, beside mȉslī, he thinks
+            thoughts(a)
+        } else if is(&["vode"]) {
+            // vȍdē, they lead, beside vòdē, of water
+            they_lead(a).then_some((0, Accent::Falling, false, true))
+        } else if is(&["voda"]) {
+            (a.of_several() || a.is(-1, WATERS)).then_some(GENITIVE_PLURAL)
+        } else if is(&["nogu"]) {
+            // bez ruku i nogu; but slomio je ruku i nogu
+            let both =
+                a.is(-1, &["i", "ni", "ili"]) && a.is(-2, &["ruku", "očiju"]) && (a.is(-3, LEGS) || a.is(-3, &["ni"]));
+            (a.of_several() || a.is(-1, LEGS) || both || a.is(-1, &["koliko", "mnogo"])).then_some(GENITIVE_PLURAL)
+        } else if is(&["šuma"]) {
+            // of the forests šȗmā and of the noise šȗma, beside the forest šȕma
+            let noise = (a.ends(-1, &["og", "eg"]) && !a.is(-1, &["bog", "drug", "zbog"]))
+                || a.is(-1, NOISE)
+                || (a.is(-1, &["i"]) && a.begins(-2, &["signal"]));
+            let forests = a.of_several()
+                || a.is(-1, FORESTS)
+                || a.is(-1, &["mnogo", "puno"])
+                || (a.is(-1, &["i"]) && a.is(-2, &["poljoprivrede"]));
+            (noise || forests).then_some((0, Accent::Falling, true, !noise))
+        } else if is(&["šumu"]) {
+            // u pozadinskom šúmu, in the noise; u gustu šȕmu, into the forest
+            (a.ends(-1, &["om", "em", "ome", "omu"]) && a.is(-2, &["u", "o", "po", "na", "pri", "prema"]))
+                .then_some(LONG_RISING)
+        } else if is(&["šumom"]) {
+            let noisy = a.is(-1, &["bijelim", "belim", "pozadinskim"]);
+            (noisy || (a.ends(-1, &["im"]) && a.is(-2, &["s", "sa", "pod"]))).then_some(LONG_FALLING)
+        } else if is(&["živa", "žive", "živu", "živom"]) {
+            // žȉva, mercury, beside žíva, alive
+            mercury(a).then_some(SHORT)
+        } else if is(&["rasulo"]) {
+            // lišće se rȁsulo beside the noun rasúlo
+            scattered(a).then_some(SHORT)
+        } else if is(&["rasula"]) {
+            // do rasúla, potpunog rasúla beside kosa se rȁsula
+            (a.is(-1, CHAOS) || a.ends(-1, &["og", "eg"])).then_some((1, Accent::Rising, true, false))
+        } else if is(&["odrasti"]) {
+            // Daj odrásti!, the command, beside the infinitive òdrāsti
+            (a.is(-1, &["daj", "dajte", "hajde", "ajde", "ma"])
+                || (a.is(-1, &["te"]) && a.is(-2, &["molim"]))
+                || (a.is(-1, &["jednom"]) && exclaimed)
+                || (exclaimed && i == 0 && a.word(1).is_none())
+                || (opens && exclaimed && !spelling.iter().any(|w| is_one_of(w, &["je", "nije", "znači"])))
+                || (opens && a.is(1, &["već", "više", "malo", "konačno", "napokon"])))
+            .then_some(COMMAND)
+        } else if is(&["uštedi"]) {
+            // Uštédi novac beside ùštēdī and the dative ȕštedi
+            ((opens && (exclaimed || a.word(1).is_some()) && !a.is(1, &["se", "li", "je", "i"]))
+                || (a.is(-1, &["te"]) && a.is(-2, &["molim"]))
+                || (a.is(-1, &["i"]) && spelling.first().is_some_and(|w| is_one_of(w, OFFERS))))
+            .then_some(COMMAND)
+        } else if is(&["napustimo", "propustimo"]) && (opens || a.is(-1, LETS) || (a.is(-1, &["ne"]) && exclaimed)) {
+            // Napústimo zgradu! beside da nàpustimo zgradu
+            Some(COMMAND)
+        } else if is(&["napusti", "propusti", "napustimo", "propustimo"]) {
+            // The present nàpustī has no length where the infinitive has it
+            (words[i].stress == Some(0)).then_some((0, Accent::Rising, false, is(&["napusti"])))
+        } else if is(&["napustite", "propustite", "učinite", "načinite", "provlačite"]) {
+            // ako to ùčinīte beside the command učìnite; što god odmah učinite
+            let passed = spelling[..i].iter().rev().take_while(|w| is_one_of(w, BETWEEN_THEM)).count();
+            (allows(spelling, i) || (passed > 0 && allows(spelling, i - passed))).then_some((
+                0,
+                Accent::Rising,
+                false,
+                false,
+            ))
+        } else if is(&["luka"]) {
+            (!name && i > 0 && !harbour(a, capital(i + 1))).then_some(SHORT)
+        } else if is(&["luku"]) {
+            onion_dative(a).then_some(SHORT)
+        } else if is(&["lukom"]) && !name {
+            if a.is(1, &["i"]) && a.is(2, &["strijelom", "strelom"]) {
+                Some(LONG_FALLING) // the bow
+            } else if harbour_instrumental(a, capital(i + 1)) {
+                Some(LONG_RISING)
+            } else {
+                Some(SHORT)
+            }
+        } else if is(&["tim"]) {
+            // Tim, the name; tȋm is a team (Vaš Tim, Krizni Tim), or those
+            let team = a.is(-1, &["vaš", "naš", "moj", "tvoj", "njihov", "ovaj", "taj"])
+                || a.ends(-1, &["ni", "ski", "čki"])
+                || (i > 0 && capital(i - 1) && a.word(1).is_none());
+            ((name && !team) || (opens && (capital(i + 1) || (a.is(1, &["i"]) && capital(i + 2))))).then_some(SHORT)
+        } else if is(&["vlasi", "vlasima"]) {
+            // Vlasi, the people; vlȃsi is hair
+            (name || (opens && a.is(1, &["su", "žive", "imaju", "u"]) && !a.is(2, DATIVES))).then_some(SHORT)
+        } else if is(&["baku"]) {
+            // the city; báku is the grandmother's accusative
+            (name || (opens && (a.is(1, &["leži"]) || (a.is(1, &["je"]) && a.is(2, &["glavni", "grad", "najveći"])))))
+                .then_some((0, Accent::Neutral, false, false))
+        } else if is(&["koka", "koke", "koki", "koku", "kokom"]) {
+            a.is(1, &["kola", "cola", "kole", "cole", "koli", "coli", "kolu", "colu", "kolom", "colom"])
+                .then_some(SHORT)
+        } else if is(&["fata", "fate", "fati", "fatu", "fatom"]) {
+            a.begins(1, &["morgan"]).then_some(SHORT)
+        } else {
+            None
+        };
+        let Some((nucleus, accent, long, last)) = reading else { continue };
+        // Three of them lean on their neighbour in the other reading; the
+        // demonstrative is as strong as taj and to are
+        let strength = if is(&["te"]) { 1 } else { 2 };
+        let word = &mut words[i];
+        if word.clitic {
+            word.clitic = false;
+            word.prominence = strength;
+        }
+        word.shorten();
+        word.stress = Some(nucleus);
+        word.accent = accent;
+        word.set_long(nucleus, long);
+        if LENGTHS && last && word.nuclei.len() > nucleus + 1 {
+            word.set_long(word.nuclei.len() - 1, true);
+        }
+    }
+}
+
+const DATIVES: &[&str] = &["mi", "ti", "mu", "joj", "nam", "vam", "im"];
+
+/// What governs the genitive plural vódā: zaštita voda
+#[rustfmt::skip]
+const WATERS: &[&str] = &[
+    "bogatstva", "bogatstvo", "ispuštanje", "korištenje", "korišćenje", "kvalitet", "kvaliteta", "ministarstva",
+    "ministarstvo", "odvodnja", "odvodnje", "odvodnju", "onečišćenje", "prečišćavanje", "pročišćavanje", "uređenje",
+    "zagađenje", "zagađenju", "zaštita", "zaštite", "zaštiti", "zaštitu",
+];
+/// What governs nógū; na, u, za, niz and uz nogu are the accusative
+#[rustfmt::skip]
+const LEGS: &[&str] = &[
+    "bez", "blizu", "bol", "bolovi", "depilacija", "depilacije", "depilaciju", "do", "duljina", "dužina", "dvoje",
+    "ispod", "ispred", "iz", "iza", "između", "iznad", "jačanja", "jačanje", "jačanju", "kod", "masaža", "masaže",
+    "masažu", "miris", "mišića", "mišiće", "mišići", "mišićima", "od", "oko", "operacija", "operacije", "operaciju",
+    "oticanje", "par", "para", "pari", "pokraj", "pokrete", "pokreti", "položaj", "pored", "pranje", "preko",
+    "protiv", "s", "sa", "snaga", "snagu", "trening", "treninga", "troje", "udarcima", "vena", "vene", "zbog",
+    "četvero", "četvoro", "širenje",
+];
+/// What is said of a noise, šȗm
+#[rustfmt::skip]
+const NOISE: &[&str] = &[
+    "količina", "količine", "nivo", "omjer", "razina", "razine", "razinu", "redukcija", "signala", "smanjenje",
+    "uklanjanje",
+];
+/// What governs the genitive plural of the forest, or the singular of the noise
+#[rustfmt::skip]
+const FORESTS: &[&str] = &[
+    "bez", "bogatstvo", "do", "gospodarenje", "hektara", "ispod", "iz", "između", "iznad", "kod", "krčenja",
+    "krčenje", "nakon", "nestanak", "nestanka", "obnova", "obnove", "od", "oko", "područja", "područje", "površina",
+    "površine", "požar", "požara", "požari", "protiv", "seča", "seče", "seču", "sječa", "sječe", "sječu",
+    "uništavanje", "uprava", "uprave", "upravi", "vlasnici", "vlasnik", "vlasništva", "vlasništvo", "zaštita",
+    "zaštite", "zaštitu", "zbog",
+];
+/// What stands before rasúla, the genitive of chaos
+#[rustfmt::skip]
+const CHAOS: &[&str] = &[
+    "bez", "do", "ivici", "iz", "nakon", "od", "posle", "poslije", "rubu", "stanja", "stanje", "stanju", "usred",
+    "uzroci", "uzrok", "zbog",
+];
+/// Kupi sada i uštédi!
+const OFFERS: &[&str] =
+    &["kupi", "kupuj", "naruči", "plati", "preuzmi", "rezerviraj", "rezerviši", "aktiviraj", "isprobaj", "odaberi"];
+
+/// Hajdemo, napústimo ovo mjesto
+const LETS: &[&str] = &["hajde", "hajdemo", "ajde", "ajmo"];
+
+/// What stands between "ako", "što" and the verb
+const BETWEEN_THEM: &[&str] = &["god", "odmah", "nešto", "sada", "sad", "ponovno", "ponovo", "opet"];
+
+/// sȃm, "alone" or "himself", and not the auxiliary: at the head of a
+/// sentence (Sam ću otići, Sam naziv), after a word the auxiliary cannot
+/// follow (i sam, on sam, na sam dan, bio je sam, popravio ga sam, nisam sam),
+/// before ću and bih, and as the second sam of a clause (Danas sam sam, Sve
+/// sam napravio sam). The auxiliary is much the commoner, so a clause without
+/// a comma (Ne mogu doći bolestan sam) keeps it.
+fn alone_not_am(a: Around, opens: bool) -> bool {
+    #[rustfmt::skip]
+    const OPENS: &[&str] = &[
+        "ako", "ali", "budući", "da", "dakle", "dok", "gde", "gdje", "iako", "ili", "jer", "kad", "kada", "kakav",
+        "kako", "kakva", "kakvo", "kakvog", "kamo", "kim", "ko", "koga", "koja", "koje", "kojeg", "kojega", "kojem",
+        "kojemu", "koji", "kojih", "kojim", "kojima", "kojoj", "koju", "koliko", "kome", "kuda", "mada", "nego", "no",
+        "odakle", "otkad", "otkako", "pa", "premda", "te", "tko", "ukoliko", "već", "zato", "zašto", "čega", "čemu",
+        "čija", "čije", "čiji", "čiju", "čim", "čime", "šta", "što",
+    ];
+    // Forms beside which the auxiliary has no place
+    #[rustfmt::skip]
+    const FINITE: &[&str] = &[
+        "ću", "ćeš", "će", "ćemo", "ćete", "neću", "nećeš", "neće", "bih", "bi", "bismo", "nisam", "nisi", "nije",
+        "nismo", "niste", "nisu", "jesi", "jest", "jeste", "su", "smo", "ste", "si", "je",
+    ];
+    // Verbs of what one does alone, some of them also nouns: Počela igra sam zaspao
+    #[rustfmt::skip]
+    const DOES: &[&str] = &[
+        "radim", "radiš", "radi", "živim", "živiš", "živi", "idem", "ideš", "ide", "putujem", "putuje", "putuješ",
+        "sjedim", "sjedi", "sedim", "sedi", "spavam", "spava", "ostajem", "ostaje", "dolazim", "dolazi", "hodam",
+        "kuham", "kuha", "kuvam", "kuva", "vozim", "vozi", "učim", "uči", "odlučujem", "odlučuje", "biram", "bira",
+        "mogu", "možeš", "može", "moram", "moraš", "želim", "želiš", "treba", "trebaš", "trebam", "nemoj", "hoću",
+        "hoćeš", "hoće", "budem", "budeš", "bude", "jedem", "jedeš", "jede", "ostanem", "ostane", "večeram", "ručam", "igram", "mora",
+        "živite", "putujete",
+    ];
+    #[rustfmt::skip]
+    const COMMANDS: &[&str] = &[
+        "uradi", "napravi", "učini", "odluči", "provjeri", "proveri", "probaj", "pogledaj", "popravi", "riješi", "reši",
+        "ostani", "idi", "dođi", "izradi", "biraj",
+    ];
+    #[rustfmt::skip]
+    const ON_ONESELF: &[&str] = &[
+        "jede", "poznaje", "voli", "vara", "laže", "hvali", "gleda", "kažnjava", "krivi", "priča", "razgovara",
+        "poštuje",
+    ];
+    const MODALS: &[&str] =
+        &["mogu", "možeš", "može", "moram", "moraš", "mora", "hoću", "hoćeš", "hoće", "želim", "želiš", "želi"];
+    let participle = |w: &[char]| {
+        w.len() > 3
+            && ends_with_any(w, &["ao", "io", "uo", "eo", "la"])
+            && !is_one_of(
+                w,
+                &[
+                    "posao", "kao", "hvala", "pola", "cijela", "cela", "bijela", "bela", "šala", "mala", "skala",
+                    "obala",
+                ],
+            )
+    };
+    let infinitive = |w: &[char]| {
+        w.len() > 3
+            && ends_with_any(w, &["ti", "ći"])
+            && !is_one_of(w, &["kući", "sati", "vlasti", "noći", "sreći", "smrti", "pomoći", "odjeći", "obući"])
+            && !ends_with(w, "osti")
+    };
+    let sebe = |by: isize| a.is(by, &["sebe", "sebi", "sobom"]);
+    let last = a.word(1).is_none();
+    let Some(previous) = a.word(-1) else {
+        // A sentence opens with it; after a comma only before ću and bih
+        return if opens { !last } else { a.is(1, &["ću", "ćeš", "će", "ćemo", "bih", "bi", "bismo"]) };
+    };
+    let before = &a.spelling[..a.i];
+    let start = before.iter().rposition(|w| is_one_of(w, OPENS)).map_or(0, |at| at + 1);
+    let clause = &before[start..];
+    // Whether the auxiliary of a participle may follow: igra sam zaspao
+    let participle_after = a.spelling[a.i + 1..].iter().any(|w| participle(w));
+    if a.is(-1, &["i", "a", "ni"]) {
+        return true;
+    }
+    if a.is(-1, &["na", "u", "pred", "pod", "uz", "za", "nad", "niz", "kroz", "do", "po", "o"]) {
+        return !last;
+    }
+    if eq(previous, "sam") {
+        // Danas sam sam; but I sam sam to vidio, where the first is "himself"
+        return (a.i >= 2 || last) && !a.is(-2, &["i", "a", "ni", "niti", "on"]);
+    }
+    // The auxiliary comes before the other clitics: dao sam ga, but dao ga sam
+    if a.is(-1, &["on", "se", "ga", "ih", "ju", "mu", "joj", "im"]) || is_one_of(previous, FINITE) {
+        return true;
+    }
+    if is_one_of(previous, DOES) && !participle_after {
+        // Čovjek mora sam odlučiti; but Zbog mora sam se preselio
+        return !eq(previous, "mora") || a.i == 1 || !a.is(-2, SEA);
+    }
+    if a.is(1, &["ću", "ćeš", "će", "ćemo", "bih", "bismo"]) {
+        return true;
+    }
+    // Mogu li sam otići? Jesi li sam doma? Putuješ li sam? but Da li sam
+    if eq(previous, "li") && (a.is(-2, MODALS) || a.is(-2, DOES) || a.is(-2, &["jesi", "je", "smijem", "smem"])) {
+        return true;
+    }
+    // Moram to sam napraviti, Uradio je to sam
+    let finite = clause.iter().any(|w| is_one_of(w, FINITE));
+    if a.is(-1, &["to", "sve", "ovo"]) && (a.is(-2, MODALS) || (last && finite)) {
+        return true;
+    }
+    if (eq(previous, "biti") && !participle_after) || (a.i == 1 && is_one_of(previous, COMMANDS)) {
+        return true; // Volim biti sam, Uradi sam
+    }
+    if last
+        && a.is(-1, &["opet", "ponovno", "ponovo", "uvijek", "uvek"])
+        && (finite || clause.iter().any(|w| eq(w, "sam")))
+    {
+        return true; // Marko je opet sam
+    }
+    if is_one_of(previous, ON_ONESELF) && (sebe(1) || (a.is(1, &["sa"]) && sebe(2))) {
+        return true;
+    }
+    // Problem sam po sebi nije velik, Riješilo se sam od sebe
+    let of_itself = clause.iter().any(|w| is_one_of(w, &["se", "je", "će"]));
+    if a.is(1, &["po"]) && a.is(2, &["sebi"]) && !participle(previous) {
+        return of_itself || a.word(3).is_none() || a.is(3, &["je", "nije", "ne", "može"]);
+    }
+    if a.is(1, &["od"]) && a.is(2, &["sebe"]) && of_itself {
+        return true;
+    }
+    // Pas je ostao sam u stanu: the participle has its auxiliary already
+    if start == 0 && participle(previous) && a.is(-2, &["je", "nije", "bi", "si", "nisi"]) {
+        return true;
+    }
+    if !last {
+        return false;
+    }
+    // Sve sam napravio sam, with one participle for the two; Ne mogu to
+    // napraviti sam; Osjećam se potpuno sam
+    let twice = start == 0
+        && participle(previous)
+        && clause.iter().any(|w| eq(w, "sam"))
+        && clause.iter().filter(|w| participle(w)).count() == 1;
+    let by_himself =
+        infinitive(previous) && (finite || clause.iter().any(|w| is_one_of(w, DOES) || is_one_of(w, WISHES)));
+    twice || by_himself || a.is(-1, &["potpuno", "sasvim", "posve", "skroz"])
+}
+
+/// Ne smijem ići sam: what stands before the infinitive
+const WISHES: &[&str] =
+    &["volim", "voliš", "voli", "vole", "želi", "mora", "znam", "zna", "smijem", "smije", "smem", "sme"];
+
+/// Kraj mora, zbog mora: the sea and not the verb
+const SEA: &[&str] = &[
+    "kraj", "zbog", "blizu", "kod", "od", "do", "iz", "preko", "uz", "pokraj", "pored", "sred", "usred", "obala",
+    "obali", "oko", "ispod", "iznad", "dno", "dnu", "razina", "razine", "miris", "poslije", "posle", "nakon", "bez",
+];
+
+/// sámo po sebi, riješit će se sámo od sebe, of what does so by itself; but
+/// Očekujem samo od sebe najviše, only.
+fn by_itself(a: Around) -> bool {
+    let demands = a.anywhere(&["očekuj", "traž", "zahtijev", "zahtev", "sudi", "boji", "ovis", "zavis", "uzim"]);
+    let happens =
+        a.spelling[..a.i].iter().any(|w| is_one_of(w, &["se", "će", "je", "nije", "došlo", "dođe", "dolazi"]));
+    let by = a.is(1, &["po"]) && a.is(2, &["sebi"]);
+    let of = a.is(1, &["od"]) && a.is(2, &["sebe"]);
+    !demands && ((by && (happens || a.is(3, &["je", "nije", "ne", "razumljivo", "dovoljno"]))) || (of && happens))
+}
+
+/// tȇ, "those" or "of that": after a preposition (iz te zemlje), and before a
+/// noun where neither the conjunction nor the pronoun fits: at the head of a
+/// sentence (Te večeri), behind i and sve, and behind a verb whose object
+/// cannot be "you" (vidim te ljude, vidio sam te slike, zatvori te prozore).
+/// The conjunction joins nouns (kruh te jabuke) and the pronoun stands before
+/// a verb or its subject (gdje te boli, bole li te noge), so any other place
+/// keeps them.
+fn those_of_them(a: Around, opens: bool) -> bool {
+    // Nouns seen or likely after it, in -e and, for the i-stems, in -i
+    #[rustfmt::skip]
+    const NOUNS: &[&str] = &[
+        "adrese", "akcije", "aktivnosti", "ambulante", "aplikacije", "argumente", "bajke", "bake", "banke",
+        "barijere", "baterije", "biljke", "bojazni", "boje", "bolesnike", "bolesti", "boli", "bolnice", "brodove",
+        "brojeve", "brojke", "cene", "cevi", "cijene", "cijevi", "ciljeve", "cipele", "crkve", "curice", "cvetove",
+        "cvijeće", "dane", "datoteke", "datume", "delatnosti", "delove", "devojke", "dečke", "dijelove",
+        "djelatnosti", "djevojke", "dobrote", "događaje", "dojke", "dokaze", "dokumente", "države", "dugove", "ekipe",
+        "emisije", "emocije", "energije", "fajlove", "fakultete", "filmiće", "filmove", "firme", "fore", "funkcije",
+        "glasove", "gluposti", "godine", "gospođe", "gradove", "greške", "grupe", "gubitke", "haljine", "hemikalije",
+        "hipoteze", "hlače", "hrane", "ideje", "igre", "inflacije", "informacije", "inicijative", "iritacije",
+        "ispite", "isplate", "izjave", "izvore", "jabuke", "jakne", "jeseni", "juhe", "kafe", "kape", "karte",
+        "kategorije", "kave", "kazne", "kemikalije", "klauzule", "ključeve", "knjige", "kolače", "kolege", "količine",
+        "kompanije", "kosti", "krajeve", "krize", "kuhinje", "kune", "kuće", "kćeri", "lampe", "laži", "lekove",
+        "lepote", "lijekove", "linije", "ljepote", "ljubavi", "ljude", "lokacije", "lozinke", "majice", "majke",
+        "manjine", "materijale", "mačke", "mere", "mesece", "metode", "misli", "mjere", "mjesece", "mladosti",
+        "mogućnosti", "momke", "momčadi", "mreže", "munje", "nade", "naočale", "naočare", "navike", "nedelje",
+        "nesreće", "noge", "note", "novce", "novine", "novosti", "noći", "obaveze", "obitelji", "oblasti", "oblike",
+        "obveze", "odluke", "odnose", "odredbe", "opcije", "optužbe", "organizacije", "osobe", "osobnosti", "oči",
+        "papire", "patnje", "pesme", "pice", "pite", "pizze", "pjesme", "planove", "platforme", "pobede", "pobjede",
+        "podatke", "pogreške", "policije", "pomoći", "ponude", "poraze", "poreze", "porodice", "poruke", "poslove",
+        "postavke", "potrebe", "pozicije", "pozive", "pošte", "predloge", "predmete", "presude", "prijave",
+        "prijedloge", "primere", "primjere", "priče", "probleme", "programe", "projekte", "promene", "promjene",
+        "prosvjede", "proteine", "proteste", "prozore", "pse", "ptice", "puteve", "putove", "radionice", "radosti",
+        "radove", "rane", "rasprave", "razloge", "račune", "reforme", "regije", "reprezentacije", "rezultate", "reči",
+        "ribice", "riječi", "ruke", "rupe", "ručkove", "ruže", "sate", "savete", "savjete", "serije", "sestre",
+        "situacije", "skupine", "slastice", "slike", "snove", "sobe", "sporove", "sposobnosti", "sreće", "stavke",
+        "stihove", "stolice", "stolove", "strahove", "strane", "stranice", "stranke", "strasti", "stvari",
+        "stvarčice", "sume", "supe", "susede", "susjede", "susrete", "svađe", "svote", "tablete", "tačke", "telefone",
+        "teme", "tjedne", "torbe", "torte", "točke", "tradicije", "trenutke", "trećine", "troškove", "tuge", "tužbe",
+        "tvrdnje", "tvrtke", "udruge", "ulice", "uložnice", "uplate", "uređaje", "uslove", "utakmice", "uvjete",
+        "vaze", "vesti", "veze", "večere", "večeri", "vijesti", "vlakove", "vlasti", "vojske", "vrednosti",
+        "vrijednosti", "vrste", "zadaće", "zahteve", "zahtjeve", "zakone", "zemlje", "zgrade", "zimi", "zločine",
+        "znakove", "ćerke", "časopise", "činjenice", "članke", "čokolade", "šifre", "škole", "želje", "žene", "žice",
+        "životinje",
+    ];
+    // Of those, the ones that are verbs too: svi te cijene, gdje te boli
+    #[rustfmt::skip]
+    const VERBS_TOO: &[&str] = &[
+        "boli", "cijene", "cene", "hrane", "kazne", "prijave", "isplate", "uplate", "misli", "ocjene", "ocene",
+        "nagrade", "prevare", "zaštite", "zabrane", "obrane", "odbrane", "zamijene", "vode", "povrede", "uvrede",
+    ];
+    // Nouns in the accusative alone, which cannot be who does it
+    #[rustfmt::skip]
+    const OBJECTS: &[&str] = &[
+        "ljude", "dugove", "probleme", "datume", "izvore", "rezultate", "dokaze", "argumente", "podatke", "papire",
+        "prozore", "zahtjeve", "zahteve", "dokumente", "gubitke", "nedostatke", "strahove", "izglede", "trenutke",
+        "uvjete", "uslove", "savjete", "savete", "znakove", "novce", "momke", "lijekove", "lekove", "dijelove",
+        "delove", "kolače", "predmete", "članke", "tekstove", "komentare", "odgovore", "pozive", "brojeve", "stihove",
+    ];
+    #[rustfmt::skip]
+    const ADJECTIVES: &[&str] = &[
+        "alergijske", "američke", "balkanske", "bele", "belgijske", "besmislene", "bijele", "bosanske", "buduće",
+        "crkvene", "crne", "crvene", "desne", "dečje", "divne", "dječje", "dobre", "drage", "druge", "društvene",
+        "državne", "dve", "dvije", "ekonomske", "etničke", "europske", "evropske", "glupe", "gospodarske", "gradske",
+        "hrvatske", "impozantne", "iste", "jadne", "javne", "jednostanične", "jeftine", "kreativne", "lake",
+        "lekovite", "lepe", "leve", "lijepe", "lijeve", "ljekovite", "ljudske", "loše", "male", "manje", "mlade",
+        "moje", "muške", "nabrojane", "naše", "neke", "nemačke", "njegove", "njemačke", "njene", "njezine", "njihove",
+        "nove", "obe", "obje", "ovakve", "plave", "političke", "posebne", "poslednje", "posljednje", "poznate",
+        "prateće", "predivne", "privatne", "proklete", "prošle", "prve", "razne", "ruske", "ružne", "skupe", "sretne",
+        "srećne", "srpske", "stare", "strašne", "stroge", "sve", "svoje", "takve", "terapeutske", "terapijske",
+        "teške", "treće", "trgovačke", "tri", "tužne", "tvoje", "ugledne", "vaše", "važne", "velike", "više",
+        "vodene", "zadnje", "zanimljive", "zelene", "četiri", "čudne", "ženske", "žute",
+    ];
+    #[rustfmt::skip]
+    const NOT_NOUNS: &[&str] = &[
+        "bolje", "bude", "dakle", "dalje", "dete", "dijete", "dobije", "dobre", "dole", "dolje", "dođe", "druge",
+        "duže", "gde", "gdje", "gore", "hoće", "ide", "ime", "inače", "ipak", "izađe", "je", "još", "kasnije", "kaže",
+        "koje", "kraće", "krene", "kreće", "kune", "leže", "manje", "međutim", "misle", "moje", "more", "može",
+        "naprave", "nastane", "nađe", "naše", "ne", "neće", "njegove", "njene", "njezine", "njihove", "obje", "odmah",
+        "oduzme", "onde", "ondje", "one", "ostale", "ostane", "ovde", "ovdje", "ove", "piše", "pokaže", "polje",
+        "ponekad", "posle", "poslije", "postaje", "postane", "pozivaju", "počne", "pođe", "pre", "prestane", "prije",
+        "primjerice", "rade", "ranije", "se", "slične", "srce", "ste", "stoje", "sunce", "sve", "svoje", "također",
+        "te", "tijelo", "time", "traže", "tvoje", "ukaže", "uzme", "uđe", "vaše", "već", "vide", "više", "vole",
+        "vreme", "vrijeme", "vuče", "zahtijeva", "zove", "će", "čije", "žele",
+    ];
+    #[rustfmt::skip]
+    const PREPOSITIONS: &[&str] = &[
+        "bez", "za", "od", "do", "iz", "kod", "na", "u", "o", "s", "sa", "po", "pri", "pred", "pod", "nad", "kroz",
+        "uz", "niz", "među", "između", "pokraj", "pored", "iznad", "ispod", "ispred", "iza", "preko", "protiv",
+        "prema", "zbog", "osim", "umjesto", "umesto", "nakon", "prije", "pre", "poslije", "posle", "blizu", "izvan",
+        "unutar", "tijekom", "tokom", "prilikom", "povodom", "unatoč", "uoči", "vezi", "slučaju",
+    ];
+    // Forms of the first and the second person: "you" cannot be their object
+    // beside another one, or at all
+    #[rustfmt::skip]
+    const I_OR_YOU: &[&str] = &[
+        "sam", "smo", "nisam", "nismo", "ću", "ćemo", "neću", "nećemo", "bih", "bismo", "si", "ste", "nisi", "niste",
+        "ćeš", "ćete", "nećeš", "nećete", "jesi", "vidim", "vidiš", "vidite", "gledam", "gledaš", "slušam", "slušaš",
+        "čitam", "čitaš", "imam", "imaš", "imate", "nemam", "nemaš", "nemate", "volim", "voliš", "volite", "poznajem",
+        "poznaješ", "poznajete", "znam", "znaš", "znate", "želim", "želiš", "želite", "mrzim", "trebam", "trebaš",
+        "razumijem", "razumem", "podržavam", "prihvaćam", "prihvatam", "prihvaćate", "pratim", "pratiš", "koristim",
+        "koristiš", "koristite", "smišljate", "pamtim", "kupujem", "nosim", "nosiš", "tražim", "tražiš",
+    ];
+    #[rustfmt::skip]
+    const COMMANDS: &[&str] = &[
+        "pogledaj", "pogledajte", "vidi", "zatvori", "zatvorite", "otvori", "otvorite", "uzmi", "uzmite", "donesi",
+        "donesite", "daj", "dajte", "ostavi", "ostavite", "baci", "bacite", "obriši", "obrišite", "izbriši",
+        "izbrišite", "makni", "maknite", "pročitaj", "pročitajte", "poslušaj", "zaboravi", "zaboravite", "skini",
+        "pošalji", "pošaljite", "spremi", "spremite", "stavi", "stavite", "kupi", "probaj", "nađi", "pronađi",
+        "riješi", "reši", "promijeni", "popravi", "izbaci", "provjeri", "proveri", "provjerite", "proverite",
+        "operi", "pojedi", "ugasi", "pusti", "isključi", "uključi", "očisti", "sakrij", "vrati", "prodaj", "premjesti",
+        "kopiraj", "preuzmi", "instaliraj", "pokaži", "pokažite", "dodaj", "dodajte",
+    ];
+    // čelnik te zemlje, članica te stranke
+    #[rustfmt::skip]
+    const OF_A_BODY: &[&str] = &[
+        "čelnik", "čelnika", "čelnici", "predsjednik", "predsjednika", "predsednik", "predsednika", "predsjednica",
+        "premijer", "premijera", "ministar", "ministra", "vlada", "vlade", "vladu", "vlasti", "građani", "građana",
+        "građanima", "pripadnik", "pripadnici", "pripadnika", "član", "članovi", "članova", "članica", "članstva",
+        "članstvo", "predstavnik", "predstavnici", "predstavnika", "ulaska", "ulazak", "pristupanje", "policije",
+        "policija", "vojska", "vojske", "povijest", "povijesti", "istorija", "istorije", "dio", "deo", "dijelu", "delu",
+        "većina", "lider", "lidera", "lideri", "vođa", "vođe", "direktor", "glasnogovornik", "portparol", "parlament",
+        "parlamenta", "granice", "granica", "teritorij", "teritoriju", "teritorija", "stanovnici", "stanovnika",
+        "državljani", "državljanin", "državljanina", "poslova", "sudionici", "učesnici", "gospodarstvo", "ekonomija",
+        "ekonomije", "ime", "granicama", "okviru", "sklopu", "nositelji", "zakoni", "zastava", "kraj", "kraju",
+    ];
+    #[rustfmt::skip]
+    const BODIES: &[&str] = &[
+        "zemlje", "države", "stranke", "organizacije", "tvrtke", "kompanije", "firme", "institucije", "regije",
+        "republike", "grupe", "skupine", "udruge", "zajednice", "epohe", "partije", "agencije", "pokrajine",
+    ];
+    #[rustfmt::skip]
+    const POSSESSED: &[&str] = &[
+        "autor", "autorica", "vlasnik", "vlasnica", "naslov", "cijena", "cena", "ime", "kraj", "početak", "sredina",
+        "većina", "dio", "deo", "sadržaj", "tema", "junak",
+    ];
+    const TIMES: &[&str] = &["godine", "večeri", "noći"];
+    const TIME_UNITS: &[&str] =
+        &["mjesec", "mjeseci", "mjeseca", "mesec", "meseci", "meseca", "dan", "dani", "dana", "li"];
+    const MODALS: &[&str] = &[
+        "želim", "želiš", "želi", "mogu", "možeš", "može", "treba", "trebam", "moram", "moraš", "mora", "ću", "ćeš",
+        "će", "bih", "bi", "nemoj", "nemojte", "kako", "teško", "lako", "potrebno", "moguće", "morate", "možete",
+        "želite", "prestani",
+    ];
+    const JOINING: &[&str] = &["da", "kad", "kada", "ako", "jer", "što", "dok", "li"];
+    if a.is(-1, &["jedne"]) {
+        return false; // jedne te iste
+    }
+    let noun_like = |by: isize| {
+        a.word(by).is_some_and(|w| {
+            (w.len() > 3 && ends_with(w, "e") && !is_one_of(w, NOT_NOUNS))
+                || is_one_of(w, &["stvari", "riječi", "reči", "noći", "večeri", "vijesti", "vesti", "vlasti", "misli"])
+        })
+    };
+    // Te su godine, Te je noći, a te su analize
+    let mut by = 1;
+    let clitic = a.is(1, &["su", "bi", "će", "nam", "mi", "im", "vam", "mu", "joj", "se", "je", "sam", "smo"]);
+    if clitic && (opens || a.is(-1, &["a", "i"])) {
+        by += 1;
+    }
+    let first = by;
+    while by < 4
+        && !a.is(by, NOUNS)
+        && (a.is(by, ADJECTIVES) || (a.ends(by, &["ske", "čke", "ške"]) && noun_like(by + 1)))
+    {
+        by += 1;
+    }
+    let noun = a.is(by, NOUNS) || a.is(by, OBJECTS);
+    if a.word(-1).is_none() {
+        return opens && (noun || (first == 1 && noun_like(1)));
+    }
+    if a.is(-1, PREPOSITIONS) {
+        return noun || noun_like(1) || a.is(1, ADJECTIVES) || a.is(1, &["strane"]);
+    }
+    if a.is(1, &["naopake"]) {
+        return true;
+    }
+    if !noun || (a.is(by, VERBS_TOO) && by == first && !(a.is(-1, &["sve"]) && !a.is(by, &["boli"]))) {
+        return false;
+    }
+    if a.is(1, TIMES) || a.is(1, &["vrste"]) {
+        return !a.is(-1, JOINING) && !a.is(-1, TIME_UNITS) && !a.is(-1, TIMES);
+    }
+    if a.is(-1, &["i", "a", "ni", "čak", "sve", "svih", "ove", "oko"]) || a.is(-1, COMMANDS) {
+        return true;
+    }
+    // Donesi mi te papire, Ne diraj te žice, Vidiš li te ljude?
+    let told = (a.is(-1, DATIVES) && a.is(-2, COMMANDS)) || (a.is(-2, &["ne"]) && a.ends(-1, &["aj", "uj", "ij"]));
+    let asks_you = a.is(-1, &["li"]) && a.ends(-2, &["aš", "eš", "iš"]);
+    // Sviđaju mi se te cipele, Bojim se te bolesti
+    let itself = a.is(-1, &["se"]) && (a.is(-2, DATIVES) || a.ends(-2, &["bojim", "sjećam", "sećam", "boji", "sjeća"]));
+    // Autor te knjige je nepoznat
+    let of_one = a.i == 1 && a.is(-1, POSSESSED);
+    if told || asks_you || itself || of_one || a.is(-1, &["koštaju", "izgledaju"]) {
+        return true;
+    }
+    if a.is(-1, I_OR_YOU) {
+        // Volim te ljubavi, Molim te ljudi
+        return !a.is(by, &["ljubavi", "ljudi", "curice"]);
+    }
+    // Gdje su te knjige? Jesu li te cipele nove? but Bole li te noge?
+    let asked = ["gdje", "gde", "odakle", "čije", "kakve", "koje", "tko", "ko", "što", "šta"];
+    let whose = a.is(-1, &["su"]) && a.is(-2, &asked);
+    let zvali = a.spelling[a.i..].iter().any(|w| w.len() > 3 && ends_with_any(w, &["ali", "ile", "ili", "ale"]));
+    if (whose && !zvali) || (a.is(-1, &["li"]) && a.is(-2, &["jesu"])) {
+        return true;
+    }
+    if a.is(by, OBJECTS) && a.is(-1, JOINING) {
+        return !a.is(-1, &["li"]);
+    }
+    if a.is(-1, OF_A_BODY) && a.is(by, BODIES) {
+        return true;
+    }
+    // Vidio je te slike, Želim vidjeti te ljude
+    let before = &a.spelling[..a.i];
+    let auxiliary = before.iter().any(|w| is_one_of(w, &["je", "si", "sam", "nije", "nisam", "bi", "bih"]));
+    let participle = a.ends(-1, &["ao", "io", "uo", "eo", "ala", "ila", "ela", "ula"])
+        && !a.is(
+            -1,
+            &["posao", "kao", "dio", "deo", "cijela", "cela", "bijela", "bela", "sala", "hala", "skala", "šala"],
+        );
+    let infinitive = a.ends(-1, &["ati", "iti", "eti", "uti", "ći"])
+        && !a.is(-1, &["sati", "rezultati", "kandidati", "aparati", "kući", "noći", "moći", "pomoći", "sreći"]);
+    (auxiliary && participle) || (infinitive && (a.i == 1 || before.iter().any(|w| is_one_of(w, MODALS))))
+}
+
+/// kȏd, the code: at the end of its clause (Unesite kod), before a word that
+/// is no genitive (kod je, kod koji, kod za, kod prihvaćen), and after the
+/// adjectives and abbreviations of codes (programski kod, QR kod) unless a
+/// person follows (kod mene, kod Ane).
+fn code_not_at(a: Around, words: &[Word]) -> bool {
+    #[rustfmt::skip]
+    const NEXT: &[&str] = &[
+        "je", "se", "nije", "nisu", "će", "neće", "bi", "koji", "kojim", "kojemu", "i", "za", "u", "na", "iz", "s",
+        "sa", "od", "do", "kako", "ako", "gdje", "gde", "pa", "ali", "kad", "radi", "funkcionira", "funkcioniše",
+        "sadrži", "može", "treba", "vrijedi", "važi", "vredi", "postoji", "piše", "nalazi", "prikazuje", "omogućuje",
+        "omogućava", "prolazi", "ne", "ovdje", "ovde", "ispod", "iznad", "ima", "nema", "istječe", "ističe", "poslat",
+        "stiže", "stigne", "telefonom", "mobitelom", "skenerom", "kamerom", "jednom",
+    ];
+    #[rustfmt::skip]
+    const KINDS: &[&str] = &[
+        "programski", "izvorni", "strojni", "mašinski", "binarni", "sigurnosni", "bezbednosni", "aktivacijski",
+        "aktivacioni", "verifikacijski", "verifikacioni", "promotivni", "poštanski", "pristupni", "pozivni", "crtični",
+        "jedinstveni", "izvršni", "pin", "zip",
+    ];
+    #[rustfmt::skip]
+    const DIGITS: &[&str] = &[
+        "nula", "jedan", "dva", "tri", "četiri", "pet", "šest", "sedam", "osam", "devet", "deset", "sto", "tisuću",
+        "hiljadu",
+    ];
+    const PERSON: &[&str] = &["mene", "tebe", "sebe", "njega", "nje", "nas", "vas", "njih", "kuće"];
+    if a.word(1).is_none() {
+        return true;
+    }
+    let named = words[a.i + 1].capitalized && !words[a.i + 1].all_caps;
+    if named || a.is(1, PERSON) {
+        return false;
+    }
+    let said_of_it = a.ends(1, &["en", "an", "ao"]) && a.word(1).is_some_and(|w| w.len() > 4) && !a.is(1, &["kakao"]);
+    let number = a.is(1, DIGITS) || a.ends(1, &["deset", "naest", "sto", "tisuća", "hiljada"]);
+    // QR, HTML, PIN: read by their letters
+    let letters = a.i > 1
+        && words[a.i - 1].letter_name
+        && words[a.i - 2].letter_name
+        && [("ku", "er"), ("em", "el"), ("em", "es"), ("es", "es")]
+            .iter()
+            .any(|&(x, y)| a.is(-2, &[x]) && a.is(-1, &[y]));
+    a.is(1, NEXT)
+        || said_of_it
+        || letters
+        || a.is(-1, KINDS)
+        || (number && a.is(-1, &["vaš", "tvoj", "moj", "taj", "ovaj", "novi", "unesite", "unesi"]))
+}
+
+/// The noun misao in the forms spelled misli: mȋsli, and the genitive plural
+/// míslī (mojih misli, bez misli). None where it is the verb.
+fn thoughts(a: Around) -> Option<(usize, Accent, bool, bool)> {
+    #[rustfmt::skip]
+    const KINDS: &[&str] = &[
+        "besmislene", "brižne", "crne", "depresivne", "dobre", "duboke", "glavne", "glupe", "iste", "izgovorene",
+        "jasne", "lepe", "lijepe", "ljudske", "loše", "lude", "moje", "mračne", "mudre", "najdublje",
+        "najpozitivnije", "nametljive", "naopake", "naše", "negativne", "neke", "neugodne", "nečije", "nečiste",
+        "njegove", "njene", "njezine", "njihove", "nove", "onakve", "one", "opsesivne", "ovakve", "ove", "poslednje",
+        "posljednje", "pozitivne", "prljave", "prve", "razne", "ružne", "skrivene", "slične", "slobodne", "sopstvene",
+        "stare", "suicidalne", "svoje", "tajne", "takve", "tamne", "te", "teške", "tmurne", "tuđe", "tužne", "tvoje",
+        "vaše", "vedre", "velike", "vesele", "vlastite", "zadnje", "zle", "čije", "čudne",
+    ];
+    #[rustfmt::skip]
+    const OF_THOUGHTS: &[&str] = &[
+        "mojih", "tvojih", "svojih", "njegovih", "njezinih", "njenih", "njihovih", "naših", "vaših", "loših", "crnih",
+        "ružnih", "lijepih", "lepih", "vedrih", "pozitivnih", "negativnih", "takvih", "ovakvih", "dobrih", "mračnih",
+        "teških", "tužnih", "tajnih", "skrivenih", "dubokih", "opsesivnih", "ljudskih", "vlastitih", "sopstvenih",
+        "ovih", "nametljivih", "prljavih", "tmurnih", "mudrih", "čudnih",
+    ];
+    #[rustfmt::skip]
+    const GOVERNS: &[&str] = &[
+        "bez", "nekoliko", "bezbroj", "pomoću", "od", "iz", "tijek", "tijeka", "tok", "toka", "vlak", "čitanje",
+        "čitanja", "čitač", "slijed", "vrtlog", "bujica", "struja", "hrpa", "gomila", "mnoštvo", "pun", "puna", "puni",
+        "snaga", "moć", "zbirka", "razmjena", "izmjena", "riznica",
+    ];
+    const READS: &[&str] = &["čitati", "čita", "čitaš", "čitam", "pročitao", "pročitala", "čitao", "čitala", "čitate"];
+    #[rustfmt::skip]
+    const OBJECT_OF: &[&str] = &[
+        "pročistiti", "sabrati", "saberi", "srediti", "sredi", "usmjeri", "usmjeravam", "podijeliti", "podeliti", "u",
+        "kroz", "za", "između", "među", "skrene", "skrenuti", "skrenuo",
+    ];
+    const NEXT: &[&str] = &["su", "nisu", "bivaju", "lete", "koje", "naviru", "lutaju", "dolaze", "roje"];
+    #[rustfmt::skip]
+    const JOINED: &[&str] = &[
+        "osjećaji", "osjećaje", "osećanja", "osećaji", "osećaje", "sjećanja", "sećanja", "riječi", "reči", "djela",
+        "dela", "slike", "ideje", "emocije", "želje", "molitve", "snovi", "snove", "osjećaja", "osećaja",
+    ];
+    const NOUN: Option<(usize, Accent, bool, bool)> = Some((0, Accent::Falling, true, false));
+    const PLURAL: Option<(usize, Accent, bool, bool)> = Some((0, Accent::Rising, true, true));
+    // On te misli prevariti, Ove misli prodati, On loše misli o meni
+    let infinitive = a.word(1).is_some_and(|w| w.len() > 4 && ends_with_any(w, &["ti", "ći"]));
+    if infinitive
+        || a.is(1, &["da", "kako", "li", "što", "kao"])
+        || (a.is(1, &["o", "na", "za"]) && a.is(-1, &["te", "loše", "sve", "neke", "druge"]))
+    {
+        return None;
+    }
+    // Većina naših misli drukčije
+    let some_of = a.is(-2, &["većina", "pola", "nitko", "niko", "netko", "neko", "jedan", "jedna", "dio", "deo"]);
+    let many = a.is(-1, &["mnogo", "puno", "previše"]) && a.is(1, &["koje"]);
+    let counted = a.is(-1, COUNTING_NUMBERS) && !a.is(-1, &["sto"]) && !a.is(-2, &["njih", "nas", "vas"]);
+    if (a.is(-1, OF_THOUGHTS) && !some_of) || a.is(-1, GOVERNS) || counted || many {
+        return PLURAL;
+    }
+    let locative = a.ends(-1, &["oj"]) && a.is(-2, &["u", "na", "o", "po", "pri", "prema"]);
+    let read = a.is(-1, READS) || (a.is(-1, DATIVES) && a.is(-2, READS));
+    let ours = a.is(-1, &["su", "nisu"]) && a.is(-2, &["naše", "moje", "tvoje", "vaše", "njihove", "njegove", "sve"]);
+    let mine = a.is(-1, DATIVES) && a.is(-2, &["su"]);
+    let gathered = a.is(-1, &["je", "sam"]) && a.is(-2, &["sabrao", "sabrala"]);
+    let wander = a.is(1, DATIVES) && a.is(2, &["lutaju", "lete", "odlutaju", "bježe", "beže", "naviru"]);
+    let joined = (a.is(1, &["i"]) && a.is(2, JOINED)) || (a.is(-1, &["i"]) && a.is(-2, JOINED));
+    let after = a.is(1, NEXT) && !a.is(-1, &["on", "ona", "tko", "ko", "netko", "neko", "što"]);
+    let noun = a.is(-1, KINDS)
+        || a.is(-1, OBJECT_OF)
+        || after
+        || locative
+        || mine
+        || gathered
+        || read
+        || ours
+        || wander
+        || joined;
+    if noun { NOUN } else { None }
+}
+
+/// vȍdē of voditi: after who leads (koji vode, me vode), before what is led
+/// (vode računa, vode ljubav, vode psa) and of roads (svi putovi vode u Rim);
+/// else the water, vòdē, which mi, ti and se stand before as well (daj mi
+/// vode, bojim se vode).
+fn they_lead(a: Around) -> bool {
+    #[rustfmt::skip]
+    const LED: &[&str] = &[
+        "bake", "bitke", "bitku", "blog", "borbe", "borbu", "brigu", "decu", "dete", "dijalog", "dijete", "djecu",
+        "dnevnik", "društvo", "državu", "ekipu", "emisiju", "evidenciju", "firmu", "glavnu", "glazbu", "goste",
+        "grupu", "hotel", "istragu", "kafić", "kampanju", "knjige", "kompaniju", "kćer", "ljubav", "momčad", "obrt",
+        "polemiku", "politiku", "poslovanje", "pregovore", "projekat", "projekt", "projekte", "psa", "pse",
+        "radionice", "radionicu", "rasprave", "raspravu", "rat", "ratove", "razgovore", "računa", "račune",
+        "restoran", "reč", "riječ", "sina", "spor", "sporove", "stranku", "svađe", "tečaj", "turiste", "tvrtku",
+        "udrugu", "zemlju", "ćerku", "školu",
+    ];
+    const TALKS: &[&str] = &[
+        "pregovori",
+        "razgovori",
+        "rasprave",
+        "bitke",
+        "borbe",
+        "ratovi",
+        "postupci",
+        "polemike",
+        "debate",
+        "sporovi",
+        "istrage",
+    ];
+    #[rustfmt::skip]
+    const ROADS: &[&str] = &[
+        "putovi", "putevi", "ceste", "autoceste", "staze", "stepenice", "stube", "vrata", "tragovi", "ulice",
+        "prolazi", "hodnici", "tračnice", "pruge", "linkovi", "drumovi", "mostovi", "tuneli", "koraci", "poveznice",
+    ];
+    #[rustfmt::skip]
+    const OF_WATER: &[&str] = &[
+        "nestašica", "nestašice", "nestašicu", "cijena", "cijene", "cijenu", "cena", "cene", "cenu", "kvaliteta",
+        "kvalitete", "nedostatak", "čaša", "čašu", "čaše", "boca", "bocu", "boce", "litra", "litru", "litara", "malo",
+        "puno", "dosta", "više", "manje", "previše", "dovoljno", "koliko",
+    ];
+    // Said of water: vode ima, vode nema, vode su
+    #[rustfmt::skip]
+    const OF_IT: &[&str] = &[
+        "ima", "nema", "imaju", "nemaju", "bude", "je", "nije", "su", "nisu", "treba", "trebaju", "nedostaje", "fali",
+        "piju", "koje", "koja", "u",
+    ];
+    let preposition = |by: isize| a.is(by, QUEUE_PREPOSITIONS);
+    if preposition(-1) || a.is(-1, OF_WATER) || (a.is(-1, &["koje", "one", "ove", "te"]) && preposition(-2)) {
+        return false;
+    }
+    // vode veliku borbu, vode toliko neizvjesnu borbu; not: vode izaziva spor
+    let between = |by: isize| {
+        a.is(by, &["svoje", "moje", "naše", "svoj", "novi", "mali"])
+            || a.word(by).is_some_and(|w| w.len() > 3 && ends_with_any(w, &["u", "o", "e"]) && !ends_with(w, "je"))
+    };
+    let led = a.is(1, LED) || (between(1) && (a.is(2, LED) || (between(2) && a.is(3, LED))));
+    if led {
+        return true;
+    }
+    if a.is(-1, &["se", "trenutno"]) || a.is(1, &["se"]) {
+        return a.spelling[a.i + 1..].iter().any(|w| is_one_of(w, TALKS));
+    }
+    if a.is(1, &["ga", "me", "ih", "nas", "vas", "ju"]) || a.is(1, &["li"]) && a.is(2, &["te", "ga", "me", "ih", "vas"])
+    {
+        return a.i == 0 || a.is(-1, &["da", "kad", "kada", "ako", "dok", "i"]);
+    }
+    if a.is(-1, ROADS) {
+        let to = &["u", "na", "do", "ka", "k", "prema", "iz", "kroz", "od", "preko", "gore", "dolje", "dole", "ravno"];
+        return a.is(1, to);
+    }
+    if a.is(-1, &["domaći", "gosti", "hrvati", "vatreni"]) && (a.is(1, &["jedan", "dva", "tri", "četiri", "sa", "s"]))
+    {
+        return true;
+    }
+    let who = a.is(-1, &["koji", "koja", "kojim", "kojima", "kamo", "kuda", "ne", "ih", "ga", "me", "ju", "sobom"])
+        || (a.is(-1, &["i"]) && a.is(-2, &["ih", "ga", "me"]));
+    if who {
+        return !a.is(1, &["ima", "nema", "imaju", "nemaju", "bude", "je", "nije", "treba"]);
+    }
+    let they = a.is(-1, &["da", "svi", "koje", "one"])
+        || (a.is(-1, &["oni"]) && (a.i == 1 || a.is(-2, &["i", "a", "da", "ako", "kad", "jer", "dok"])));
+    they && !a.is(1, OF_IT)
+}
+
+/// žȉva, the metal: beside another metal, with a thermometer, and in the
+/// phrases of its own (milimetara žive, trovanje živom, živa je tekući metal);
+/// but oni žive od metala, živa ograda.
+fn mercury(a: Around) -> bool {
+    #[rustfmt::skip]
+    const METALS: &[&str] = &[
+        "olovo", "olova", "olovom", "kadmij", "kadmija", "kadmijum", "kadmijuma", "arsen", "arsena", "arsenom",
+        "srebro", "srebra", "zlato", "zlata", "azbest", "azbesta", "amalgam",
+    ];
+    const GAUGES: &[&str] = &["toplomjer", "toplomer", "termomet", "tlakomjer", "tlakomer", "baromet"];
+    const SPILT: &[&str] = &["iscurila", "procurila", "isparila", "prosula", "razlila"];
+    const IS: &[&str] = &["tekući", "tečni", "metal", "otrovna", "kemijski", "hemijski", "element", "teški"];
+    #[rustfmt::skip]
+    const AMOUNTS: &[&str] = &[
+        "milimetara", "milimetar", "milimetra", "milimetri", "milimetre", "pare", "para", "količina", "količine",
+        "količinu", "količini", "koncentracija", "koncentracije", "koncentraciju", "sadržaj", "razina", "razine",
+        "razinu", "kapljica", "kapljice", "kapi", "kap", "stupac", "stupca", "emisija", "emisije", "ispuštanje",
+    ];
+    #[rustfmt::skip]
+    const HOLDS: &[&str] = &[
+        "sadrži", "sadrže", "sadržavati", "sadržava", "sadržavaju", "sadržati", "ispušta", "ispuštaju", "prosuo",
+        "prosula",
+    ];
+    const POISONED: &[&str] = &[
+        "trovanje",
+        "trovanja",
+        "trovanju",
+        "otrovan",
+        "otrovana",
+        "otrovani",
+        "zagađen",
+        "zagađena",
+        "zagađeno",
+        "onečišćen",
+        "onečišćena",
+        "onečišćeno",
+        "kontaminirana",
+        "kontaminiran",
+    ];
+    let joined = (a.is(-1, &["i", "ili"]) && a.is(-2, METALS)) || (a.is(1, &["i", "ili"]) && a.is(2, METALS));
+    let gauge = a.anywhere(GAUGES);
+    if joined {
+        return true;
+    }
+    if a.is(0, &["žive"]) {
+        return a.is(-1, AMOUNTS) || (gauge && a.is(-1, &["iz", "od", "bez"]));
+    }
+    if a.is(0, &["živu"]) {
+        return gauge || a.is(-1, HOLDS);
+    }
+    if a.is(0, &["živom"]) {
+        return gauge || a.is(-1, POISONED);
+    }
+    let alive = a.is(-1, &["sam", "si", "ostala", "još", "jedva"]) || a.is(1, &["sam", "si"]);
+    (gauge && !alive) || (a.is(1, &["je"]) && a.is(2, IS)) || (a.is(-1, &["je"]) && a.is(-2, SPILT))
+}
+
+/// rȁsulo of rasuti, beside its se: Rasulo se lišće, lišće se rasulo; but
+/// dogodilo se rasulo, rasulo se širi, the noun.
+fn scattered(a: Around) -> bool {
+    #[rustfmt::skip]
+    const GOES_ON: &[&str] = &[
+        "širi", "nastavlja", "nastavi", "produbljuje", "vidi", "osjeća", "oseća", "događa", "nazire", "sprema",
+        "dogodi", "stvara", "zove", "će", "dogodilo",
+    ];
+    if a.is(1, &["se"]) {
+        return !a.is(2, GOES_ON);
+    }
+    let whether = a.is(-2, &["ako", "kad", "kada", "da"]) && (a.is(1, GOES_ON) || a.is(1, &["ne", "smiri", "stiša"]));
+    a.is(-1, &["se"]) && !whether && !a.is(-2, GOES_ON) && !a.ends(-2, &["ilo", "alo", "elo", "ulo"])
+}
+
+/// lúka, the harbour, beside the genitive lȕka of the onion (stavi luka):
+/// after what is said of a harbour (zračna luka, grčkih luka), after je, and
+/// before its name (luka Ploče). At the head of a clause it is one too.
+fn harbour(a: Around, name_after: bool) -> bool {
+    #[rustfmt::skip]
+    const OF_A_HARBOUR: &[&str] = &[
+        "nova", "stara", "velika", "mala", "glavna", "ova", "ta", "ona", "jedna", "svaka", "naša", "vaša", "njihova",
+        "neka", "koja", "prva", "druga", "najveća", "je", "između", "ulaz", "uprava",
+    ];
+    name_after
+        || a.is(-1, OF_A_HARBOUR)
+        || a.ends(-1, &["ska", "čka", "ška", "čna", "tna", "dna", "vna", "lna", "jna", "rna"])
+        || a.of_several()
+}
+
+fn harbour_instrumental(a: Around, name_after: bool) -> bool {
+    name_after
+        || a.ends(-1, &["čnom", "skom", "čkom", "tnom", "glavnom", "novom", "našom", "vojnom"])
+        || a.is(1, &["za"])
+        || a.anywhere(&["povez", "upravlja"])
+}
+
+/// The onion's lȕku: crvenom luku, miriše po luku, meso na luku.
+fn onion_dative(a: Around) -> bool {
+    a.is(-1, &["crvenom", "bijelom", "belom", "crnom", "mladom", "prženom", "sjeckanom", "seckanom"])
+        || (a.is(-1, &["po"]) && a.anywhere(&["smrd", "miri"]))
+        || (a.is(-1, &["na"]) && a.anywhere(&["dinst", "prž", "poprž", "pirj", "meso"]))
+}
+
+// end of the queue of 25 December 2026
 /// "boli", "bole" are the cases of bȏl (the lexicon), and the present of
 /// bòljeti (it hurts: bòlī, bòlē) where the words around make the verb
 /// plain: a pronoun clitic right after it or before it, with at most
@@ -3702,6 +4643,7 @@ pub(super) fn process(
     readings_of_the_queue_of_2026_12_22(frontend, &mut words, &spelling);
     readings_of_the_queue_of_2026_12_23(&mut words, &spelling);
     readings_of_the_third_queue_of_2026_12_23(&mut words, &spelling);
+    readings_of_the_queue_of_2026_12_25(&mut words, &spelling, punct);
 
     // After a number the thousand words stand in the genitive plural, whose
     // accent is not the dictionary form's: pet tȉsūćā, sto hȉljādā (tìsuća,

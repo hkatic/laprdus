@@ -15,6 +15,19 @@ Nothing at the moment.
 
 ## Fixed, waiting for confirmation
 
+### I-171 The accent queue of 25 December: 162 Croatian lines
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** the maintainer's accent queue, 2026-12-25; the Serbian and the Bosnian queue asked for the Croatian fixes
+- **Now, words:** every line as marked, in all its forms, with the words formed from it after HJP and Školski rječnik: *tórba, obítelj, trȃg, sȗd, učìniti ùčinim, milijárda, spásiti, budžèta, napústiti nàpustim, stáblo, incidènt, statút, Jugoslávija, Dávid, Lúka* and the others (`docs/formant.md`, "The accent queue, 25 December 2026")
+- **Now, by the sentence:** spellings of two words are told apart by the words around them: *sam* (*Danas sȃm sam* / *Danas sam luda*), *te* (*te žene* / *ušao je te zaustavio*), *kod* (*programski kȏd* / *kod kuće*), *vas* after a preposition, *misli, vode, voda, nogu, šuma, živa, rasulo, odrasti*, and *luka, uštedi, samo po sebi, Tim, Baku, koka-kola* found with them
+- **Decided earlier and changed by the queue:** *stàblo*, *nìvoa* and *zatvòreno* (I-76) are *stáblo, nivòa, zàtvoreno*; *vas* after a preposition is long, like *nas*
+- **Checked:** 2,700 forms in each language against their target; old engine against new on 124,792 words and 29,147 tagged sentences, every kind of change read; about 1,800 readings written by an independent review, which found most of the first version's rules too wide for everyday speech (*Daj mi vode, Gdje te boli?, kod mora*), and after the repair 8,826 sentences of Tatoeba that no rule was written after
+- **Not told apart:** *Bar kod proizvoda, Čuje se malo šuma, Dvije vrste luka, morske i riječne*, and most of a noun, *te* and a noun (*autor i vlasnik te kuće*); they are read as before
+- **Tests:** `the_accent_queue_of_2026_12_25`, `readings_by_context_of_the_accent_queue_of_2026_12_25` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
 ### I-170 The number of an article at the end of a sentence: *Vidi članak 5.*
 
 - **Where:** the engine, Croatian, Serbian and Bosnian
