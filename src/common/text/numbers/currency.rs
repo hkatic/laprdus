@@ -1,8 +1,8 @@
 //! Currency amounts: grouping, signs and affixes on either side of the
 //! number, read as words before the punctuation is segmented.
 
-use super::NumberReader;
-use super::scan::{Out, Text, group_value, part_break};
+use super::scan::{Out, Text, group_value, latin, part_break};
+use super::{NumberReader, PriceRange};
 
 /// A currency, by its place in the language's unit table.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -311,6 +311,88 @@ fn scan_amount(t: Text, i: usize) -> Amount {
     a
 }
 
+/// How many groups of an amount are its whole number, and whether the last one is
+/// its cents; nothing where the groups make no number.
+fn whole_groups(a: &Amount, no_cents: bool, currency: Option<Currency>) -> Option<(usize, bool)> {
+    let first_separator = a.separators.first().copied().unwrap_or(0);
+    let last_separator = a.separators.last().copied().unwrap_or(0);
+    let last_group = *a.groups.last()?;
+    let mut decimal = false;
+    if !no_cents && matches!(last_separator, b'.' | b',') {
+        let repeated = a.separators.iter().position(|&s| s == last_separator) != Some(a.separators.len() - 1);
+        if !repeated {
+            // (a zero is no group of thousands: 0.500 € was petsto eura, ISSUES.md I-135)
+            let after_zero = a.groups[0] == "0";
+            decimal = a.separators.len() > 1 || last_separator == b',' || last_group.len() != 3 || after_zero;
+            // A single separator with three following digits is ambiguous.
+            // Keep local dot grouping; a dollar amount also accepts the
+            // common US comma grouping ($2,150). €2,150 stays decimal.
+            if a.separators.len() == 1
+                && last_separator == b','
+                && last_group.len() == 3
+                && !after_zero
+                && currency == Some(Currency::Dollar)
+            {
+                decimal = false;
+            }
+        }
+    }
+    let integer_groups = a.groups.len() - usize::from(decimal);
+    if integer_groups > 1
+        && (a.groups[0].len() > 3
+            || a.groups[0].starts_with('0')
+            || (1..integer_groups).any(|k| a.groups[k].len() != 3 || a.separators[k - 1] != first_separator))
+    {
+        return None;
+    }
+    Some((integer_groups, decimal))
+}
+
+/// The second amount of a range whose currency stands before the first, €5–10,
+/// $1.000-2.000: its whole number, its cents and its end. `end` is the end of the
+/// first one, `whole` and `cents` its value. The dash is written on to both, the
+/// second is the greater and has no currency of its own (€20-€30 are two
+/// amounts), and no word of a scale follows, which would belong to both ($5–10
+/// milijuna).
+fn prefixed_range_end<'a>(
+    t: Text<'a>,
+    end: usize,
+    (whole, cents): (&str, Option<&str>),
+    currency: Currency,
+) -> Option<(String, Option<&'a str>, usize)> {
+    const SCALES: [&str; 6] = ["mil", "mlrd", "tis", "hilj", "bil", "mrd"];
+    let next = if t.at(end) == b'-' {
+        end + 1
+    } else if t.has(end, "\u{2013}") || t.has(end, "\u{2014}") {
+        end + 3
+    } else {
+        return None;
+    };
+    if !t.is_digit(next) || t.date_at(next) {
+        return None;
+    }
+    let a = scan_amount(t, next);
+    let (groups, decimal) = whole_groups(&a, false, Some(currency))?;
+    let behind = t.skip_spaces(a.end);
+    let written_on = t.is_word(a.end)
+        || matches!(t.at(a.end), b'-' | b'/' | b':' | b'_' | b'\'')
+        || matches!(t.at(a.end), b'.' | b',') && matches!(t.at(a.end + 1), b'-' | b'0'..=b'9');
+    let word = latin(t.next_word(a.end).word);
+    if written_on
+        || t.at(behind) == b'%'
+        || currency_at(t, behind).is_some()
+        || SCALES.iter().any(|scale| word.starts_with(scale))
+    {
+        return None;
+    }
+    let right = a.groups[..groups].concat();
+    let right_cents = if decimal { a.groups.last().copied() } else { None };
+    let value = |whole: &str, cents: Option<&str>| {
+        (whole.len() <= 15).then(|| (whole.parse::<u64>().ok(), format!("{:0<6}", cents.unwrap_or(""))))
+    };
+    (value(whole, cents)? < value(&right, right_cents)?).then_some((right, right_cents, a.end))
+}
+
 /// The end of the mark that says an amount has no cents, where it stands behind
 /// the number that ends at `end`: a comma or a period and a dash or two hyphens
 /// in place of the digits, 8,- € 8,-- € 8,– € 8.- €.
@@ -450,6 +532,7 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
     if dash.is_none() && !is_amount_boundary(t, start) {
         return None;
     }
+    let prefix = currency;
     let a = scan_amount(t, i);
     let last_group = *a.groups.last()?;
     let mut end = a.end;
@@ -514,34 +597,7 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
 
     let (first_separator, last_separator) =
         (a.separators.first().copied().unwrap_or(0), a.separators.last().copied().unwrap_or(0));
-    let mut decimal = false;
-    if no_cents.is_none() && matches!(last_separator, b'.' | b',') {
-        let repeated = a.separators.iter().position(|&s| s == last_separator) != Some(a.separators.len() - 1);
-        if !repeated {
-            // (a zero is no group of thousands: 0.500 € was petsto eura, ISSUES.md I-135)
-            let after_zero = a.groups[0] == "0";
-            decimal = a.separators.len() > 1 || last_separator == b',' || last_group.len() != 3 || after_zero;
-            // A single separator with three following digits is ambiguous.
-            // Keep local dot grouping; a dollar amount also accepts the
-            // common US comma grouping ($2,150). €2,150 stays decimal.
-            if a.separators.len() == 1
-                && last_separator == b','
-                && last_group.len() == 3
-                && !after_zero
-                && currency == Some(Currency::Dollar)
-            {
-                decimal = false;
-            }
-        }
-    }
-    let integer_groups = a.groups.len() - usize::from(decimal);
-    if integer_groups > 1
-        && (a.groups[0].len() > 3
-            || a.groups[0].starts_with('0')
-            || (1..integer_groups).any(|k| a.groups[k].len() != 3 || a.separators[k - 1] != first_separator))
-    {
-        return None;
-    }
+    let (integer_groups, decimal) = whole_groups(&a, no_cents.is_some(), currency)?;
     // Without a currency marker only an unambiguous grouped decimal is
     // monetary here. Leave times, dates, identifiers and ordinary number
     // grammar to their existing paths, including spaced phone digits.
@@ -573,7 +629,26 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
     } else {
         r.grammar.decimal(r, &whole, last_group)
     };
-    if currency.is_some() && (by_digit || decimal) {
+    // €5–10: pet do deset eura; until 2026-12-25 (ISSUES.md I-153) pet eura
+    // deset, which is heard as 5,10
+    let mut range_words = None;
+    if let Some(prefix) = prefix
+        && !by_digit
+        && !negative
+        && !positive
+        && no_cents.is_none()
+        && end == a.end
+    {
+        let left = (whole.as_str(), decimal.then_some(last_group));
+        if let Some((right, cents, stop)) = prefixed_range_end(t, end, left, prefix) {
+            let range = PriceRange { left, right: (&right, cents), unit };
+            range_words = r.grammar.currency_range(r, t, start, &range).map(|words| (words, stop));
+        }
+    }
+    if let Some((range, stop)) = range_words {
+        words = range;
+        end = stop;
+    } else if currency.is_some() && (by_digit || decimal) {
         words.push(' ');
         words += if decimal { unit.genitive_singular } else { &counted[counted.rfind(' ').map_or(0, |at| at + 1)..] };
     }
