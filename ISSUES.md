@@ -11,13 +11,17 @@ Testers are named by role only.
 
 ## Open
 
-### I-122 The dark mode test fails where Windows shows the access keys from the start
-
-- **Where:** `tests/windows/test_configurator_dark_mode.py` alone; the Configurator is right
-- **Found:** while testing I-121, 2026-12-25
-- **What happens:** *unticked looks as before* and *its access key is underlined* fail, each time. The test takes its first picture of the check box for one without access keys and focus, and Windows had opened the dialog with both shown (`WM_QUERYUISTATE` 0); the day before the same test passed. With the two hidden first (`WM_CHANGEUISTATE`, `UIS_SET`) all 52 checks pass
-
 ## Fixed, waiting for confirmation
+
+### I-122 The dark mode test failed where Windows shows the access keys from the start
+
+- **Where:** `tests/windows/test_configurator_dark_mode.py` alone; the Configurator was right
+- **Found:** while testing I-121, 2026-12-25
+- **Was:** *unticked looks as before* and *its access key is underlined* failed. The test took its first picture of the check box for one without access keys and focus, and Windows had opened the dialog with both shown, which it does at some times and not at others
+- **Now:** the test hides the two before its first picture
+- **Checked:** with both switched on before that picture the old test fails in these two checks, and the new one passes all 52
+- **Fixed in:** the commit of this entry
+- **To confirm:** the test on the maintainer's computer, at a time when Windows shows the access keys by itself
 
 ### I-121 A number beside a no-break space lost its grammar, a telephone number its groups
 
@@ -27,7 +31,7 @@ Testers are named by role only.
 - **Now:** every space of Unicode is an ordinary blank to it
 - **Checked:** the golden corpus, the 17,836 sentences of SUK 1.1 and the 1,449 telephone spellings, each with a no-break, a narrow no-break and a thin space in place of every blank, are read as with blanks. Old engine against new, no word of them moved
 - **Tests:** `a_no_break_space_is_an_ordinary_blank` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
+- **Fixed in:** 4a9116b1
 - **To confirm:** the maintainer, by ear, with the text of a web page (examples in `TODO.md`)
 
 ### I-120 A telephone number without its plus sign was not recognized after *tel.*
