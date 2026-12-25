@@ -112,6 +112,20 @@ pub(crate) trait Grammar: Sync {
         false
     }
 
+    /// Whether the word at `next`, behind the number at `start` and its period,
+    /// is a command, before which the number is that of a step and counts
+    /// nothing: 1. otvorite aplikaciju. The period then ends the clause, as
+    /// before a capital.
+    fn is_command(&self, _t: Text, _start: usize, _next: usize) -> bool {
+        false
+    }
+
+    /// The words of a range of amounts whose currency stands before the first
+    /// (€5–10); nothing where the language has none for it.
+    fn currency_range(&self, _r: &NumberReader, _t: Text, _start: usize, _range: &PriceRange) -> Option<String> {
+        None
+    }
+
     /// Whether the shared path reads a period between groups of three digits
     /// as the thousands separator. (A language may also read it so in
     /// `number_at`.)
@@ -131,6 +145,14 @@ pub(crate) trait Grammar: Sync {
 
     /// A number with a decimal comma, in words.
     fn decimal(&self, r: &NumberReader, whole: &str, fraction: &str) -> String;
+}
+
+/// A range of amounts of one currency: the whole numbers and what stands behind
+/// the decimal comma, if anything does.
+pub(crate) struct PriceRange<'a> {
+    pub left: (&'a str, Option<&'a str>),
+    pub right: (&'a str, Option<&'a str>),
+    pub unit: &'static Unit,
 }
 
 /// Reads the numbers of a text in one language.
@@ -313,7 +335,7 @@ impl NumberReader {
             // sedeminpetdeset; Slovenski pravopis 2001, § 253), so such a
             // number is read whole. A period before fewer digits (3.14) is the
             // decimal point, read by name, as below.
-            if self.grammar.groups_thousands_by_period() && t.at(i) != b'0' {
+            if self.grammar.groups_thousands_by_period() && t.at(i) != b'0' && !t.is_ip_address(i) {
                 let first_end = t.digits_end(i);
                 let mut end = first_end;
                 while end + 3 < length && t.at(end) == b'.' && t.digits_end(end + 1) == end + 4 {
@@ -345,7 +367,11 @@ impl NumberReader {
             // "7. listopada", "1990. godine": the period is silent, and the
             // ordinal is read in the case the noun and the preposition show
             // (sedmog listopada, prvo mjesto, na prvem mestu)
-            if let Some(end) = silent_dot_end(t, num_start, i) {
+            let is_step = |end: &usize| {
+                let next = t.skip_spaces(*end);
+                next > *end && self.grammar.is_command(t, num_start, next)
+            };
+            if let Some(end) = silent_dot_end(t, num_start, i).filter(|end| !is_step(end)) {
                 let ordinal = self.grammar.ordinal_before(self, t, num_start, i, end);
                 out.push_str(&if ordinal.is_empty() { self.number_to_words(number) } else { ordinal });
                 if !matches!(t.at(end), b' ' | b'\t') {
@@ -402,6 +428,16 @@ impl NumberReader {
                     }
                 }
                 i = group_end;
+            }
+            // A period before a small letter ends no sentence, as behind a date
+            // (date_period_end()): u verziji 8.1. dodano je, vidi 4.3.2. ovog
+            if separators > 0
+                && t.at(last_separator(t, i)) == b'.'
+                && t.at(i) == b'.'
+                && matches!(t.at(i + 1), b' ' | b'\t')
+                && t.lowercase_at(t.skip_spaces(i + 1))
+            {
+                i += 1;
             }
         }
         out.into_string()
@@ -472,6 +508,16 @@ impl NumberReader {
     }
 }
 
+/// The separator before the last group of digits of the number that ends at
+/// `end`.
+fn last_separator(t: Text, end: usize) -> usize {
+    let mut begin = end;
+    while begin > 0 && t.is_digit(begin - 1) {
+        begin -= 1;
+    }
+    begin.saturating_sub(1)
+}
+
 /// Whether the number at `i` is the first part of a time, a date or a
 /// decimal: a colon or a separator follows its digits.
 fn is_compound(t: Text, i: usize) -> bool {
@@ -488,11 +534,29 @@ fn is_compound(t: Text, i: usize) -> bool {
 /// 2026-11-25: MP3, MP4, MPEG4, ID3 are never ordinals, in any language):
 /// not after letters and a hyphen (MPEG-4. datoteka), not after MP, MPEG or
 /// ID written apart (MP 3. datoteka), and not before a file's extension
-/// glued to the period with a digit in it (1.mp3, the period read by name).
+/// glued to the period, which is read by name: one with a digit in it (1.mp3)
+/// or a known one (125.pdf, 3.com; ISSUES.md I-143), where any other word written
+/// on to the period is a counted one (7.listopada, 2.katu).
 /// Returns the position after the period.
 fn silent_dot_end(t: Text, start: usize, end: usize) -> Option<usize> {
     /// Names of formats whose number may be written apart from them
     const FORMAT_NAMES: [&str; 3] = ["MP", "MPEG", "ID"];
+    /// The extensions of files and the ends of addresses that are no word of a
+    /// language (bat, log, sub and dat can be)
+    #[rustfmt::skip]
+    const EXTENSIONS: &[&str] = &[
+        "pdf", "doc", "docx", "docm", "dot", "dotx", "odt", "ods", "odp", "rtf", "txt", "md", "csv", "tsv", "xls",
+        "xlsx", "xlsm", "ppt", "pptx", "pps", "ppsx", "epub", "mobi", "azw", "djvu", "tex",
+        "jpg", "jpeg", "png", "gif", "bmp", "svg", "webp", "tif", "tiff", "ico", "heic", "raw", "psd", "xcf", "cdr",
+        "wav", "flac", "ogg", "oga", "opus", "wma", "aac", "aiff", "midi", "mpg", "mpeg", "avi", "mkv", "mov",
+        "wmv", "flv", "webm", "vob", "srt", "ssa",
+        "zip", "rar", "tar", "tgz", "gz", "bz", "xz", "zst", "iso", "img", "cab", "deb", "rpm", "apk", "aab", "ipa",
+        "exe", "msi", "dll", "sys", "dmg", "pkg", "jar", "bin", "cmd", "ini", "cfg", "conf", "json",
+        "xml", "yml", "yaml", "toml", "html", "htm", "xhtml", "css", "js", "ts", "php", "asp", "aspx", "jsp", "py",
+        "rs", "rb", "cpp", "java", "kt", "swift", "sql", "db", "bak", "tmp", "lnk", "url", "eml", "msg", "vcf",
+        "ics", "ttf", "otf", "woff",
+        "com", "net", "org", "info", "biz", "edu", "gov", "eu", "hr", "ba", "io", "tv", "dev", "app",
+    ];
     if end - start > 4 || t.at(start) == b'0' || (start > 0 && t.is_word(start - 1)) || t.at(end) != b'.' {
         return None;
     }
@@ -507,14 +571,12 @@ fn silent_dot_end(t: Text, start: usize, end: usize) -> Option<usize> {
     while t.is_word(glued) {
         glued += 1;
     }
-    if t.bytes(end + 1, glued).iter().any(u8::is_ascii_digit) {
+    if t.bytes(end + 1, glued).iter().any(u8::is_ascii_digit) || EXTENSIONS.contains(&t.str(end + 1, glued)) {
         return None;
     }
-    let mut next = end + 1;
-    while matches!(t.at(next), b' ' | b'\t') {
-        next += 1;
-    }
-    t.lowercase_at(next).then_some(end + 1)
+    // (4. C razred: the capital is the letter of a class)
+    let next = t.skip_spaces(end + 1);
+    (t.lowercase_at(next) || t.class_letter(end + 1).is_some()).then_some(end + 1)
 }
 
 /// A number glued to letters ("u20:03", "5kg", "COVID19") is set off from

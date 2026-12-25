@@ -6,10 +6,11 @@
 //! and the rules were measured on the corpus SUK 1.1.
 
 use super::nouns::{NounA, is_neuter_noun_o, noun_a_kind};
+use super::readings;
 use crate::text::numbers::NumberReader;
 use crate::text::numbers::scan::{
-    Link, Next, Out, Prev, Text, Unit, UnitAt, join_parts, last_digit, last_token, ones_alone, part_break,
-    read_glued_minus, say, small_value, starts_clause, strip_zeros,
+    ChainLink, DecimalRange, Link, Next, OrdinalChain, Out, Prev, Text, Unit, UnitAt, join_parts, last_digit,
+    last_token, ones_alone, part_break, read_glued_minus, say, small_value, starts_clause, strip_zeros,
 };
 
 /// The case a number with a unit's sign is in, by the preposition before it
@@ -90,6 +91,36 @@ const MASCULINE_UNITS: &[&str] = &[
     "tisoč",
 ];
 const FEMININE_UNITS: &[&str] = &["h", "min", "t", "s", "sek", "ms"];
+
+/// What has a number of two parts, a section or a mark, by the stems of the
+/// words: slika 3.4., v poglavju 6.1. (ISSUES.md I-142). Not dela, which is also
+/// a verb, nor primer, for na primer 5.3.
+#[rustfmt::skip]
+const DECIMAL_LABELS: &[&str] = &[
+    "poglavj", "podpoglavj", "razdelek", "razdelk", "odstavek", "odstavk", "člen", "točk", "slik", "tabel",
+    "preglednic", "primeru", "enačb", "formul", "grafikon", "diagram", "prilog", "sekcij", "delu", "del",
+];
+
+/// What is measured, whose number may also stand behind a copula: Ocena je 4.5.
+#[rustfmt::skip]
+const MEASURES: &[&str] = &[
+    "ocen", "povprečj", "indeks", "koeficient", "faktor", "razmerj", "vrednost", "magnitud", "temperatur", "različic",
+    "verzij",
+];
+
+/// The commands to one person that begin a step in instructions. None is
+/// spelled like a noun as frequent (not odgovori, the answers).
+#[rustfmt::skip]
+const COMMANDS: &[&str] = &[
+    "odpri", "zapri", "klikni", "tapni", "pritisni", "izberi", "vnesi", "vpiši", "vtipkaj", "napiši", "preberi",
+    "poglej", "poišči", "prenesi", "naloži", "namesti", "zaženi", "ustavi", "vklopi", "izklopi", "nastavi", "shrani",
+    "izbriši", "odstrani", "dodaj", "vstavi", "prilepi", "kopiraj", "premakni", "pošlji", "natisni", "preveri",
+    "potrdi", "poveži", "priključi", "počakaj", "ponovi", "pojdi", "vzemi", "premešaj", "nalij", "nariši", "izračunaj",
+    "obkroži", "podčrtaj", "dopolni", "reši", "razloži", "opiši", "primerjaj", "označi", "spremeni", "posodobi",
+];
+
+/// The words that join two ordinals of one phrase.
+const JOINING: &[&str] = &["in", "ali", "ter", "oziroma", "do", "pa"];
 
 const MONTHS_GENITIVE: [&str; 12] = [
     "januarja",
@@ -701,6 +732,10 @@ fn ordinal_ending(prev: &str, next: &str, after_next: &str) -> &'static str {
     if next.len() < 3 || NOT_COUNTED.contains(&next) || next.ends_with("uje") || next.ends_with("jte") {
         return "";
     }
+    let governed = [WITH_GENITIVE, WITH_LOCATIVE, WITH_INSTRUMENTAL, WITH_DATIVE].iter().any(|w| w.contains(&prev));
+    if !governed && is_command(next) {
+        return ""; // 1. odprite program
+    }
     let ends = |tails: &[&str]| tails.iter().any(|tail| next.ends_with(tail));
     let genitive = WITH_GENITIVE.contains(&prev) || prev == "z" || prev == "s";
     let dative = WITH_DATIVE.contains(&prev);
@@ -753,6 +788,166 @@ fn ordinal_ending(prev: &str, next: &str, after_next: &str) -> &'static str {
         b'i' => "i",                                  // na prvi strani, ob peti uri, prvi koraki
         _ if is_feminine_i(next) => "a",              // prva stran
         _ => "i",                                     // tretji člen, sedmi oktober
+    }
+}
+
+/// Whether a word is a command: odprite, dodajte, klikni. The number before it
+/// is that of a step (1. odprite program) and counts nothing (ISSUES.md I-146).
+/// The table of the finite verbs has no spelling that a noun has as often
+/// (zaščite, kredite).
+pub(crate) fn is_command(word: &str) -> bool {
+    (word.ends_with("ite") || word.ends_with("jte")) && readings::is_finite_verb(&word.chars().collect::<Vec<_>>())
+        || COMMANDS.contains(&word)
+}
+
+/// Whether the number at `start` belongs to a word before it that has a number
+/// with a decimal point, so that 3.4. is no day and month.
+fn is_labelled(t: Text, start: usize) -> bool {
+    const ENDINGS: [&str; 13] = ["", "a", "e", "i", "o", "u", "om", "em", "jo", "ju", "ja", "je", "ah"];
+    const COPULAS: &[&str] =
+        &["je", "znaša", "znašala", "znašal", "bila", "bil", "bilo", "mu", "ji", "jim", "približno"];
+    let one_of = |word: &str, stems: &[&str]| {
+        stems.iter().any(|stem| word.strip_prefix(stem).is_some_and(|ending| ENDINGS.contains(&ending)))
+    };
+    let mut prev = t.prev_word(start);
+    if prev.word != "dela" && prev.word != "delo" && one_of(&prev.word, DECIMAL_LABELS) {
+        return true;
+    }
+    for _ in 0..4 {
+        if !COPULAS.contains(&prev.word.as_str()) {
+            return one_of(&prev.word, MEASURES);
+        }
+        prev = t.prev_word(prev.begin);
+    }
+    false
+}
+
+/// The word an ordinal counts whose period ends before `pos`: the next one, or
+/// the one behind the letter of a class (3. b razreda).
+fn counted_word(t: Text, pos: usize) -> Next {
+    t.next_word(t.class_letter(pos).unwrap_or(pos))
+}
+
+/// The ending of an ordinal whose noun stands behind a later one: konec 19. in
+/// začetek 20. stoletja (ISSUES.md I-151). Only with nouns of time and classes,
+/// and only where the word before the ordinal shows its case; else "".
+fn shared_ending(prev: &str, noun: &str) -> &'static str {
+    #[rustfmt::skip]
+    const PHASES: &[&str] = &[
+        "konec", "konca", "koncu", "koncem", "začetek", "začetka", "začetku", "začetkom", "sredi", "sredina", "sredine",
+        "sredini", "sredino", "polovica", "polovice", "polovici", "polovico", "del", "dela", "delu", "iztek", "izteku",
+        "ponedeljek", "ponedeljka", "torek", "torka", "sreda", "srede", "sredo", "četrtek", "četrtka", "petek", "petka",
+        "sobota", "sobote", "soboto", "nedelja", "nedelje", "nedeljo",
+    ];
+    const TIMES: [&str; 8] = ["stoletj", "tisočletj", "desetletj", "razred", "mesec", "teden", "tedn", "letnik"];
+    let month = is_month_genitive(noun);
+    if !(month || TIMES.iter().any(|stem| noun.starts_with(stem))) {
+        ""
+    } else if PHASES.contains(&prev) || WITH_GENITIVE.contains(&prev) {
+        "ega"
+    } else if month {
+        ""
+    } else if ["v", "na", "o", "po", "pri"].contains(&prev) {
+        "em"
+    } else if ["med", "pred"].contains(&prev) {
+        "im"
+    } else {
+        ""
+    }
+}
+
+/// Ordinals that commas and slashes join, in words, and the end of what they
+/// take: prvi, drugi in tretji razred, štiriindvajsetega (a short pause)
+/// petindvajsetega decembra. Years are cardinals in Slovenian: šolsko leto dva
+/// tisoč triindvajset (a short pause) dva tisoč štiriindvajset.
+fn chain_words(r: &NumberReader, t: Text, i: usize, chain: &OrdinalChain) -> Option<(String, usize)> {
+    let after = chain.end + usize::from(chain.dotted);
+    let next = t.next_word(after);
+    let goes_on = next.lowercase || t.class_letter(after).is_some();
+    let words = if chain.years {
+        if !chain.links.contains(&ChainLink::Slash) {
+            return None;
+        }
+        chain.words(true, |number| r.number_to_words(number))
+    } else {
+        // The last one is the day of a date: 24./25. 12. 2026
+        let days = || chain.words(false, |number| ordinal(r, number, "ega"));
+        if let Some((end, groups)) = t.parse_date(chain.last) {
+            return Some((days() + &r.date_to_words(&groups), end));
+        }
+        if let Some((words, end)) = short_date(r, t, chain.last, "ega") {
+            return Some((days() + &words, end));
+        }
+        if !goes_on {
+            return None;
+        }
+        let noun = counted_word(t, after);
+        let following = t.next_word(noun.end);
+        let ending = ordinal_ending(&t.prev_word(i).word, noun.word, lowercase_word(&following));
+        if ending.is_empty() || chain.numbers[0] == "0" {
+            return None;
+        }
+        chain.words(true, |number| ordinal(r, number, ending))
+    };
+    let glued = goes_on && next.begin == after;
+    Some((if glued { words + " " } else { words }, if goes_on { after } else { chain.end }))
+}
+
+/// A range with a decimal in it: nič celih pet do en mililiter, dva do dve celi
+/// pet odstotka (ISSUES.md I-145). A whole number agrees with the noun, which a
+/// decimal has in the genitive singular: eno do ena cela pet leta. The words
+/// and the end of what they take; a number that counts nothing is the loop's.
+fn decimal_range(r: &NumberReader, t: Text, i: usize, range: &DecimalRange, prev: &Prev) -> (String, usize) {
+    let end = range.right.end;
+    let next = t.next_word(end);
+    let noun = if next.begin > end { lowercase_word(&next) } else { "" };
+    let unit = unit_at(t, end);
+    let case = unit_case(t, prev);
+    let fractional = |whole: &str, comma: bool, fraction: &str| {
+        if comma {
+            return decimal(r, whole, fraction);
+        }
+        let mut words = r.number_to_words(whole);
+        feminine_two(&mut words); // dve pika pet
+        words + r.separator_words(b'.') + &r.digit_group_to_words(fraction)
+    };
+    let left = match (range.left.fraction, unit) {
+        (Some(fraction), _) => fractional(range.left.whole, range.left.comma, fraction),
+        (None, Some((unit, _, scale))) => count(r, range.left.whole, unit, scale, case, true),
+        (None, None) => {
+            let mut words = r.number_to_words(range.left.whole);
+            let abbreviation = noun.to_ascii_lowercase();
+            let neuter = noun.strip_suffix('a').is_some_and(|stem| is_neuter_noun_o(&format!("{stem}o")));
+            let masculine = !neuter && noun.ends_with('a') || MASCULINE_UNITS.contains(&abbreviation.as_str());
+            match range.left.whole {
+                "1" if masculine => words = "en".to_owned(),
+                "1" if neuter => words = "eno".to_owned(),
+                "2" if !masculine => words = "dve".to_owned(),
+                _ => {}
+            }
+            words
+        }
+    } + &Link::Dash.join();
+    match (range.right.fraction, unit) {
+        (Some(fraction), Some((unit, unit_end, scale))) => {
+            let right = fractional(range.right.whole, range.right.comma, fraction);
+            (format!("{left}{right} {}{scale}", unit.genitive_singular), unit_end)
+        }
+        (None, Some((unit, unit_end, scale))) => {
+            (left + &count(r, range.right.whole, unit, scale, case, false), unit_end)
+        }
+        (None, None) if !noun.is_empty() => {
+            let mut right = r.number_to_words(range.right.whole);
+            // nič celih pet do ene žlice: the noun is the decimal's too, in the
+            // genitive singular
+            if range.right.whole == "1" && noun.ends_with('e') && !noun.ends_with("je") && !noun.ends_with("šče") {
+                right = "ene".to_owned();
+            } else {
+                agree(t, i, end, &mut right);
+            }
+            (left + &right, end)
+        }
+        _ => (left, range.right_begin),
     }
 }
 
@@ -1302,8 +1497,12 @@ pub(crate) fn ordinal_before(r: &NumberReader, t: Text, start: usize, end: usize
         return String::new();
     }
     let prev = t.prev_word(start);
-    let following = t.next_word(next.end);
-    let mut ending = ordinal_ending(&prev.word, next.word, lowercase_word(&following));
+    let noun = counted_word(t, after);
+    let following = t.next_word(noun.end);
+    let mut ending = match t.shared_noun(after, JOINING) {
+        Some(shared) => shared_ending(&prev.word, shared),
+        None => ordinal_ending(&prev.word, noun.word, lowercase_word(&following)),
+    };
     if ending.is_empty() {
         return String::new();
     }
@@ -1324,6 +1523,10 @@ pub(crate) fn ordinal_before(r: &NumberReader, t: Text, start: usize, end: usize
 /// sentence names (`names_the_day()`).
 fn short_date(r: &NumberReader, t: Text, pos: usize, ending: &str) -> Option<(String, usize)> {
     let date = t.parse_day_month(pos)?;
+    // Ocena je 4.5., slika 3.4. prikazuje: the point of a decimal
+    if date.month == date.day_end + 1 && is_labelled(t, pos) {
+        return None;
+    }
     let next = t.next_word(date.month_end + 1);
     if next.lowercase
         && ["in", "ali", "do", "ter", "oziroma", "pa"].contains(&next.word)
@@ -1336,6 +1539,9 @@ fn short_date(r: &NumberReader, t: Text, pos: usize, ending: &str) -> Option<(St
         ordinal(r, t.str(pos, date.day_end), ending),
         ordinal(r, t.str(date.month, date.month_end), ending),
     ]);
+    if let Some(second) = t.next_date_after_slash(date.month_end) {
+        return Some((words + &part_break(), second)); // v noči 31.12./1.1.
+    }
     // The final period is silent before a lowercase word, as the period
     // of "7. oktobra" is; before anything else it ends the sentence
     if !next.lowercase {
@@ -1390,6 +1596,9 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
 
     if !in_range {
         read_glued_minus(t, i, out);
+    }
+    if t.is_ip_address(i) {
+        return None; // group by group
     }
 
     // A leading zero is read digit by digit by the shared path (007, 01),
@@ -1527,6 +1736,21 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
         }
     }
 
+    // 1., 2. in 3. razred, 24./25. decembra; 0,5-1 ml
+    if !in_range {
+        if let Some(chain) = t.ordinal_chain(i, JOINING)
+            && let Some((words, stop)) = chain_words(r, t, i, &chain)
+        {
+            out.push_str(&words);
+            return Some(stop);
+        }
+        if let Some(range) = t.decimal_range(i) {
+            let (words, stop) = decimal_range(r, t, i, &range, &prev);
+            out.push_str(&words);
+            return Some(stop);
+        }
+    }
+
     // A range: 1991–2000, 1991-2000, 2–3 dni, 15.–20. 3., 3.–4. mesto, 15. do
     // 20. marca, 8.30–16.00: "do" between the two, both read alike
     if !in_range {
@@ -1582,7 +1806,7 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
                 }
                 // The right side an ordinal before a lowercase word (3.–4.
                 // mesto); silent_dot_end() would stop at the dash before it
-                let noun = t.next_word(right_end + 1);
+                let noun = counted_word(t, right_end + 1);
                 if right_end - c <= 4 && noun.lowercase && !t.is_digit(right_end + 1) {
                     let after = right_end + 1;
                     let ending = if is_month_genitive(noun.word) {

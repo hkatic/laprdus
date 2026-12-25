@@ -72,7 +72,47 @@ with a no-break space *do 7. listopada* was *do sedam. listopada*. Test:
 - **Slovenian *ob 1***: only the end of the phrase makes it the hour
   (`is_punct_or_end()`), never a letter that is not ASCII (*ob 1 šoli*).
 
-Tests: the last ten of `src/common/text/numbers/tests.rs`.
+Tests: the ten before the last thirteen of `src/common/text/numbers/tests.rs`.
+
+### What a number belongs to: versions, files, years, steps, lists (2026-12-25, I-142 to I-154)
+
+The helpers are on `Text` in `scan.rs`, the grammar in each language's
+`numerals.rs` (three copies for `hr`, `sr`, `bs`; `sl` has its own).
+
+- **No date** (I-142): `Text::is_version()` (names of systems, programs and
+  standards, *verzija, inačica, različica*, a glued *v*), and `is_labelled()` of the
+  language: sections (`DECIMAL_LABELS`) and what is measured (`MEASURES`, also
+  across *je, iznosi, od*). A date is the default. Before adding a name, ask
+  whether a date can stand behind it (*Zoom 5.3.*, *Dela 5.3.*).
+- **File names** (I-143): `EXTENSIONS` in `silent_dot_end()`. An extension that is
+  a word of a language does not go in.
+- **Years** (I-144, `hr`, `sr`, `bs`): `is_year()` (1000 to 2100) with a silent
+  period is a year whatever follows; `year_ending()` takes the case from the word
+  before. Slovenian years are cardinals.
+- **Ranges with a decimal** (I-145): `Text::decimal_range()`, only with the dash
+  written on to both and a greater second number; not before a date
+  (*15-20.3.*).
+- **Steps** (I-146): `Grammar::is_command()`; the period then stays and ends the
+  clause. `hr`, `sr`, `bs`: *-ite*, *-jte* without `NOT_COMMANDS`, *-iraj*,
+  `COMMANDS`; `sl`: the table of finite verbs and `COMMANDS`.
+- **Lists** (I-147, I-148): `Text::ordinal_chain()` finds ordinals that commas or
+  slashes join, `chain_words()` reads them with one ending; a slash is the short
+  pause. Two with a comma alone are no list.
+- **1 and 2 before a verb** (I-149, `hr`, `sr`, `bs`): `is_verb()`; nouns so spelled
+  are named there (*oluje, država*). `is_masculine_o()`: *dio, posao*, every *-ao,
+  -eo, -io, -uo*. `LABELS` got only nominatives: *u sezoni 2 pobjede* counts.
+- **IP addresses** (I-150): `Text::is_ip_address()`, before anything reads
+  thousands.
+- **The noun behind a later ordinal** (I-151): `Text::shared_noun()` and
+  `shared_ending()`; nouns of time and classes only.
+- **Classes with a letter** (I-152): `Text::class_letter()`. The Latin *v* is the
+  Slovenian preposition.
+- **Prices with the currency in front** (I-153): `prefixed_range_end()` in
+  `currency.rs` and `Grammar::currency_range()`.
+- ***2. dana*** (I-154): `ORDINAL_GENITIVE`.
+
+The new methods of `Grammar` have defaults, so a language without them reads as
+before. Tests: the last thirteen of `src/common/text/numbers/tests.rs`.
 
 ### Telephone numbers
 
