@@ -582,3 +582,40 @@ fn cli_follows_ssml_and_voice_tags() {
     // Another voice, whose recordings are in the data directory
     assert_eq!(size(&["--voice-tags"], "`v5 Dobar dan."), size(&["-v", "josip"], "Dobar dan."));
 }
+
+/// An argument that is not UTF-8 is a file's name as it is, and in the text a
+/// character that cannot be read; until 2026-12-25 it ended the program with a
+/// panic (ISSUES.md I-133). Linux alone: macOS refuses such a name.
+#[cfg(target_os = "linux")]
+#[test]
+fn cli_takes_arguments_that_are_not_utf8() {
+    use std::ffi::OsString;
+    use std::os::unix::ffi::OsStringExt;
+    let scratch = Scratch::new("not_utf8");
+    // pri\u{10d}a.txt in ISO 8859-2
+    let named = |prefix: &str, end: &str| {
+        let folder = scratch.0.to_str().expect("a temporary directory in UTF-8");
+        OsString::from_vec([prefix.as_bytes(), folder.as_bytes(), b"/pri\xe8a", end.as_bytes()].concat())
+    };
+    std::fs::write(named("", ".txt"), "Dobar dan.").expect("a file with such a name");
+    let plain = scratch.file("plain.wav");
+    let (code, output) = scratch.write(&[], &plain, "Dobar dan.");
+    assert_eq!(code, 0, "{output}");
+    let written = named("", ".wav");
+    for arguments in [
+        vec!["-i".into(), named("", ".txt"), "-o".into(), written.clone()],
+        vec![named("-i", ".txt"), named("-o", ".wav")],
+        vec![named("--input-file=", ".txt"), named("--output-file=", ".wav")],
+    ] {
+        let _ = std::fs::remove_file(&written);
+        let (code, output) = scratch.run(&arguments);
+        assert_eq!(code, 0, "{arguments:?}: {output}");
+        assert_eq!(file_size(Path::new(&written)), file_size(&plain), "{arguments:?}");
+    }
+    // In the text, and where an option is expected
+    let text = OsString::from_vec(b"pri\xe8a".to_vec());
+    let (code, output) = scratch.run(&["-o".into(), written.clone(), text]);
+    assert_eq!(code, 0, "{output}");
+    let (code, output) = scratch.run(&[OsString::from_vec(b"--pri\xe8a".to_vec())]);
+    assert!(code == 1 && output.contains("unknown option"), "{code} {output}");
+}

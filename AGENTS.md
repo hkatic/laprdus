@@ -127,8 +127,9 @@ two mean the same.
    partially verified and newly added entries, the examples and unrelated edits.
    Report briefly, by language, what was verified and what remains.
 
-Do not commit, push, switch branches or run unrelated platform builds unless the
-user asks. For such a run this comes before the testing preference above and
-before "Post-Change Rebuild Automation" in `CLAUDE.md`: no app is built or
-installed. When something was corrected, the report says that the installed
+Commit, push and merge as "Branches" in `CLAUDE.md` says (the user, 25 December
+2026; until then a run was not committed unless asked). Do not run unrelated
+platform builds unless the user asks. For such a run this comes before the
+testing preference above and before "Post-Change Rebuild Automation" in
+`CLAUDE.md`: no app is built or installed. When something was corrected, the report says that the installed
 voices keep the old accents until a new build is installed.

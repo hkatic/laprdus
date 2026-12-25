@@ -192,3 +192,13 @@ Notes:
 - [ ] All controls (sliders, switches, dropdowns) work with TalkBack
 - [ ] Direct Boot: with a PIN set, reboot and do NOT unlock; TalkBack must speak through Laprdus on the lock screen with the saved voice/speed; `logcat -s LaprdusTTSService` shows `userUnlocked=false`; after unlock the receiver fires and dictionaries reload
 - [ ] Migration: install the previous build, save settings and a dictionary entry, update, verify values survive (`SettingsMigrator`/`DictionaryMigrator` "Migrated" in logcat) and that a forced crash via `/data/user_de/0/com.hrvojekatic.laprdus/files/debug/crash_point` (debug builds) recovers on the next start
+
+## The settings screen and its saves
+
+`SettingsViewModel` shows a change at once and saves it in a queue. What the
+storage holds is shown only when every queued save is done (`SettingsSaves.followSaved()`;
+2026-12-25, I-134): until then the first of two quick steps of a slider came back
+from the storage while the second was still being saved, and the slider jumped
+back. A save that failed therefore shows the stored value again, with the error.
+The queue is `SettingsSaves`, apart from the ViewModel, which no JVM test can make
+(`LaprdusTTS` loads the native library). Test: `SettingsSavesTest`.

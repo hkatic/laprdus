@@ -152,3 +152,10 @@ laprdus -l
 | `-o` | `--output-file` | Output to WAV file |
 | `-i` | `--input-file` | Read text from file |
 | `-h` | `--help` | Show help |
+
+## Arguments that are not UTF-8
+
+`main()` reads `args_os()` (2026-12-25, I-133; `args()` panics at such an
+argument): the values of `-i`, `-o` and `-D`, attached or not, stay the name the
+system gave (`value_from()`), everything else is read with U+FFFD for what is not
+UTF-8. Test: `cli_takes_arguments_that_are_not_utf8` (Linux alone).

@@ -60,6 +60,15 @@ Since 2026-11-27, at the maintainer's request, 2.0 is finished on a branch of it
 
 **A request is for the branch that is checked out** (the maintainer, 2026-12-22). A feature asked for on `beta` is for 2.0: do not take it to `dev` because it is a feature. When it is for 2.1, the maintainer says so or switches to `dev` first. If something speaks for another branch, ask before switching.
 
+**Always commit and push** (the maintainer, 2026-12-25). The maintainer works on the project from several machines, and the files must be the same on all of them. Finished work is committed and pushed in the same session, without asking; `git fetch` before starting, and pull if the branch is behind. Never a force push. What is unfinished or fails its tests is not pushed, and the report says so.
+
+**Work on `beta` always goes on into `dev`, and from there into every language branch** (the maintainer, 2026-12-25): the fixes and features of 2.0 belong in 2.1.0 too. After the commit on `beta`, in the same session:
+1. `beta` into `dev`.
+2. `dev` into every `lang-*` branch of one language (`git branch -r --list 'origin/lang-*'`; today `lang-pl`, `lang-es-419`, `lang-en`).
+3. Those into `lang-wip`, which only takes merges.
+4. Each merge is built and its engine tests pass (`cargo test --release -p laprdus --lib`, and the suites the change touches) before it is pushed: a language branch has a language more, whose folder the change may have to reach too.
+5. Every branch is pushed, and the one that was checked out is checked out again.
+
 The "Build and test" workflow runs on pushes to all three; "Linux packages" runs on pushes to `dev` and `beta`.
 
 Since 2026-12-03, at the maintainer's request, the languages in progress can be tested from one build. It is not decided which of them ship in 2.1:
@@ -113,6 +122,7 @@ Rules of the layout:
 | `language.rs` | `Language`: codes, LCIDs, names, `Language::parse()` |
 | `dictionary/` | Pronunciation, spelling and emoji dictionaries |
 | `markup/` | SSML (`ssml.rs`) and voice tags (`tags.rs`) as pieces of text with a style, and the pieces of one sentence as one passage (`passage.rs`); `.claude/rules/markup.md` |
+| `text/characters.rs` | `normalize()`: letters in one piece (a base letter and its combining mark), no invisible characters, before anything reads the text |
 | `text/clauses.rs` | Clause segmentation at punctuation (`split_clauses()`), pause settings |
 | `text/marks.rs` | Marks the number converter leaves for the front end: a short pause inside a clause, the longer pause before a cell's address, the letters of a designation such as A17 |
 | `text/numbers/` | `NumberReader`, the language-neutral part of number reading: number-to-words up to centillions (`cardinal.rs`), the scan of the text (`mod.rs`, `scan.rs`), telephone numbers (`phone.rs`), currency amounts (`currency.rs`), cell addresses (`cells.rs`). The grammar of a language is its `Grammar` in `languages/<code>/numerals.rs` |

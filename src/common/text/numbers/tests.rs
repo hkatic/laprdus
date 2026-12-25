@@ -1896,3 +1896,156 @@ fn the_scale_words_of_each_language() {
         }
     }
 }
+
+/// The review of 2026-12-25 (ISSUES.md I-124): stoljeće, poduzeće and the like
+/// are neuter, and took the feminine numeral. The feminine genitives that end
+/// alike stay feminine.
+#[test]
+fn neuter_nouns_in_e_take_the_neuter_numeral() {
+    for language in [Croatian, Serbian, Bosnian] {
+        for (text, expected) in [
+            ("21. stoljeće je počelo", "dvadeset prvo stoljeće je počelo"),
+            ("20. stoleće", "dvadeseto stoleće"),
+            ("1. desetljeće", "prvo desetljeće"),
+            ("1 poduzeće", "jedno poduzeće"),
+            ("1. preduzeće", "prvo preduzeće"),
+            ("1. piće", "prvo piće"),
+            ("1. vijeće", "prvo vijeće"),
+            ("1 raskršće", "jedno raskršće"),
+            ("2. poluvrijeme", "drugo poluvrijeme"),
+            ("2. poluvreme", "drugo poluvreme"),
+            ("1 prezime", "jedno prezime"),
+            ("1 prase", "jedno prase"),
+            ("3. dostignuće", "treće dostignuće"),
+            ("1. svijeće", "prve svijeće"),
+            ("1 leće", "jedne leće"),
+            ("1. zime", "prve zime"),
+            ("1. kuće", "prve kuće"),
+            ("1 gošće", "jedne gošće"),
+        ] {
+            assert_eq!(numbers(language, text), expected, "{language:?} {text}");
+        }
+    }
+}
+
+/// The review of 2026-12-25 (ISSUES.md I-125): the left number of a range took
+/// the gender the noun's form after the right number seemed to show, "jedna do
+/// dva dana", "jedne do dvije godine", Slovenian "ena do dva meseca".
+#[test]
+fn a_range_that_begins_with_one_has_the_nouns_gender() {
+    for (language, two) in [(Croatian, "dvije"), (Serbian, "dve"), (Bosnian, "dvije")] {
+        for (text, expected) in [
+            ("1-2 dana", "jedan do dva dana".to_owned()),
+            ("1–2 sata", "jedan do dva sata".to_owned()),
+            ("1-3 mjeseca", "jedan do tri mjeseca".to_owned()),
+            ("21-22 dana", "dvadeset jedan do dvadeset dva dana".to_owned()),
+            ("1-5 dana", "jedan do pet dana".to_owned()),
+            ("1-5 stolova", "jedan do pet stolova".to_owned()),
+            ("1-5 sati", "jedan do pet sati".to_owned()),
+            ("1-2 mjesta", "jedno do dva mjesta".to_owned()),
+            ("1-2 pitanja", "jedno do dva pitanja".to_owned()),
+            ("1-2 konja", "jedan do dva konja".to_owned()),
+            ("1-2 godine", format!("jedna do {two} godine")),
+            ("1-2 stvari", format!("jedna do {two} stvari")),
+            ("1-5 godina", "jedna do pet godina".to_owned()),
+            ("2-5 godina", format!("{two} do pet godina")),
+            ("2-5 dana", "dva do pet dana".to_owned()),
+            ("za 1-2 dana", "za jedan do dva dana".to_owned()),
+            ("za 1-2 godine", format!("za jednu do {two} godine")),
+            ("od 1-2 dana", "od jednog do dva dana".to_owned()),
+            ("1 do 2 dana", "jedan do dva dana".to_owned()),
+        ] {
+            assert_eq!(numbers(language, text), expected, "{language:?} {text}");
+        }
+    }
+    for (text, expected) in [
+        ("1–3 leta", "eno do tri leta"),
+        ("1–2 leti", "eno do dve leti"),
+        ("1–5 let", "eno do pet let"),
+        ("2–5 let", "dve do pet let"),
+        ("1-3 mesta", "eno do tri mesta"),
+        ("1-2 meseca", "en do dva meseca"),
+        ("1–3 mesece", "en do tri mesece"),
+        ("1-3 otroci", "en do trije otroci"),
+        ("1–2 dni", "en do dva dni"),
+        ("1-3 ure", "ena do tri ure"),
+        ("1–5 ur", "ena do pet ur"),
+        ("1-2 strani", "ena do dve strani"),
+        ("za 1–2 uri", "za eno do dve uri"),
+        ("od 1 do 2 let", "od enega do dveh let"),
+    ] {
+        assert_eq!(numbers(Slovenian, text), expected, "{text}");
+    }
+}
+
+/// The review of 2026-12-25 (ISSUES.md I-126): a range of ordinals typed with
+/// blanks around a hyphen was cut into two sentences at the first period. A
+/// dash behind which nothing is counted, or a smaller number stands, is still
+/// one between two sentences.
+#[test]
+fn ordinals_with_a_spaced_hyphen_are_a_range() {
+    for language in [Croatian, Serbian, Bosnian] {
+        for (text, expected) in [
+            ("10. - 15. svibnja", "desetog do petnaestog svibnja"),
+            ("10.- 15. svibnja", "desetog do petnaestog svibnja"),
+            ("10. – 15. svibnja", "desetog do petnaestog svibnja"),
+            ("od 1. - 4. razreda", "od prvog do četvrtog razreda"),
+            ("1. - 4. razred", "prvi do četvrti razred"),
+            ("Cilj 3. - 5. je novi", "Cilj tri. - pet je novi"),
+            ("Imam 2. - 3 dana", "Imam dva. - tri dana"),
+        ] {
+            assert_eq!(numbers(language, text), expected, "{language:?} {text}");
+        }
+    }
+    for (text, expected) in [
+        ("10. - 15. maja", "desetega do petnajstega maja"),
+        ("10. – 15. maja", "desetega do petnajstega maja"),
+        ("10.-15. maja", "desetega do petnajstega maja"),
+        ("od 1. - 4. razreda", "od prvega do četrtega razreda"),
+        ("1. – 4. razred", "prvi do četrti razred"),
+        ("10. – 15. je", "deset. – petnajst je"),
+        ("15. - 10. maja", "petnajst. - desetega maja"),
+    ] {
+        assert_eq!(numbers(Slovenian, text), expected, "{text}");
+    }
+}
+
+/// The review of 2026-12-25 (ISSUES.md I-127): the lower number of a fraction
+/// counts nothing. In Slovenian it is the name of the number, dve, as in 1/2
+/// alone (the listener's second report of November 2026).
+#[test]
+fn the_lower_number_of_a_fraction_does_not_agree() {
+    for language in [Croatian, Serbian, Bosnian] {
+        for (text, expected) in [
+            ("1/2 žličice soli", "jedan/dva žličice soli"),
+            ("1/2 litre", "jedan/dva litre"),
+            ("3/2 godine", "tri/dva godine"),
+            ("1/2 min", "jedan/dva min"),
+        ] {
+            assert_eq!(numbers(language, text), expected, "{language:?} {text}");
+        }
+    }
+    assert_eq!(numbers(Croatian, "2 žličice"), "dvije žličice");
+    for (text, expected) in [("1/2", "ena/dve"), ("1/2 ure", "ena/dve ure"), ("1/2 meseca", "ena/dve meseca")] {
+        assert_eq!(numbers(Slovenian, text), expected, "{text}");
+    }
+}
+
+/// The review of 2026-12-25 (ISSUES.md I-131): the first letter of a word in č,
+/// š or ž was the end of the phrase, and the number the hour.
+#[test]
+fn slovenian_ob_1_before_a_word_in_s_with_a_caron_is_not_the_hour() {
+    for (text, expected) in [
+        ("ob 1 šoli", "ob eni šoli"),
+        ("ob 1 članu ekipe", "ob enem članu ekipe"),
+        ("ob 1 žlici", "ob eni žlici"),
+        ("ob 1 hiši", "ob eni hiši"),
+        ("ob 1", "ob enih"),
+        ("ob 1…", "ob enih…"),
+        ("„ob 1“", "„ob enih“"),
+        ("ob 1 – zjutraj", "ob enih – zjutraj"),
+        ("ob 1 zjutraj", "ob enih zjutraj"),
+    ] {
+        assert_eq!(numbers(Slovenian, text), expected, "{text}");
+    }
+}

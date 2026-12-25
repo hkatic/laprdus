@@ -194,8 +194,15 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
             continue;
         }
 
-        // Apostrophes join (elided vowels: "al'", "k'o"); everything else splits.
+        // Apostrophes join (elided vowels: "al'", "k'o"), and so does a letter
+        // or a mark on a letter that has no reading here: it is left out, as
+        // in version 1.0, and the word stays one (ISSUES.md I-130). Everything
+        // else splits.
         if c == '\'' || c == '\u{2019}' {
+            continue;
+        }
+        let unknown_letter = c.is_alphabetic() || matches!(c, '\u{300}'..='\u{36F}');
+        if unknown_letter && language.symbol_name(c).is_none() {
             continue;
         }
 

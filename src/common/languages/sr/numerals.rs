@@ -171,6 +171,10 @@ const NEUTER_E: &[&str] = &[
     "more", "srce", "sunce", "lice", "proljeće", "proleće",
     "oruđe", "posuđe", "suđe", "zviježđe", "zvežđe", "drvce", "zrnce", "jajce", "smeće", "voće", "povrće",
     "drveće", "cvijeće", "cveće", "pruće",
+    // (the review of 2026-12-25, ISSUES.md I-124)
+    "prezime", "piće", "vijeće", "veće", "lišće", "raskršće", "raskrsće", "učešće", "pleće", "umijeće", "umeće",
+    "otkriće", "pokriće", "nasljeđe", "nasleđe", "grožđe", "gvožđe", "prase", "jare", "june", "kuče", "goveče",
+    "magare", "siroče", "dojenče", "blizanče", "ćebe", "parče", "đubre", "bure", "zvonce",
 ];
 
 /// The feminine genitives in -je, -lje, -nje (not -ije), among the neuters
@@ -188,8 +192,11 @@ const MASCULINE_E: &[&str] = &["finale", "rezime", "kafe", "bife", "dekolte", "p
 /// Whether a word in -e is a neuter noun: jedno dijete, jedno ime, jedno
 /// polje, jedno igralište; but jedne minute, jedne zemlje.
 fn is_neuter_e(next: &str) -> bool {
+    // stoljeće, desetljeće, proljeće; stoleće, deceleće (not leće, the lens);
+    // poduzeće, preduzeće; dostignuće, nadahnuće; poluvrijeme, nevreme
+    const TAILS: [&str; 7] = ["ište", "ljeće", "oleće", "duzeće", "nuće", "vrijeme", "vreme"];
     NEUTER_E.contains(&next)
-        || next.ends_with("ište")
+        || TAILS.iter().any(|tail| next.ends_with(tail))
         || (!next.ends_with("ije")
             && ["je", "lje", "nje"].iter().any(|tail| next.ends_with(tail))
             && !FEMININE_JE.contains(&next))
@@ -463,7 +470,7 @@ pub(crate) fn agree(t: Text, start: usize, end: usize, words: &mut String) {
 }
 
 fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'static str> {
-    if start > 0 && (t.is_letter(start - 1) || t.at(start - 1) == b'-') {
+    if start > 0 && (t.is_letter(start - 1) || t.at(start - 1) == b'-') || t.is_denominator(start) {
         return None;
     }
     let prev_raw = t.prev_word(start);
@@ -551,6 +558,68 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
         _ if feminine_i => "jedna", // jedna stvar
         _ => return None,
     })
+}
+
+/// The masculine genitive plurals in -a that a range is counted in (1-5 dana),
+/// besides those in -ova, -eva: every other word in -a after 5 and above is
+/// taken for a feminine noun (1-5 godina).
+#[rustfmt::skip]
+const MASCULINE_GENITIVE_PLURAL: &[&str] = &[
+    "dana", "tjedana", "metara", "kilometara", "centimetara", "milimetara", "litara", "decilitara", "mililitara",
+    "grama", "kilograma", "miligrama", "dekagrama", "dinara", "eura", "evra", "dolara", "postotaka", "procenata",
+    "komada", "puta", "koraka", "učenika", "putnika", "korisnika", "primjeraka", "primeraka", "redaka", "stupaca",
+    "minuta",
+];
+
+/// The neuter genitives in -a among the nouns after 2 to 4 (1-2 mjesta), which
+/// look like the masculine ones (1-2 dana).
+#[rustfmt::skip]
+const NEUTER_GENITIVE: &[&str] = &[
+    "mjesta", "mesta", "sela", "jela", "djela", "dela", "slova", "lica", "jaja", "pisma", "piva", "vina", "jutra",
+    "ljeta", "leta", "stabla", "krila", "okna", "vrata", "stoljeća", "stoleća", "desetljeća", "poduzeća", "preduzeća",
+    "pića", "djeteta", "deteta", "vremena", "imena", "prezimena", "računala", "zrna", "vozila", "tijela", "tela",
+];
+
+/// jedan, jedna or jedno at the end of the left number of a range: it is
+/// counted with the noun in the form the right number asks for, so that form
+/// does not show its own case and gender as it does behind a single number
+/// (ISSUES.md I-125). After 2 to 4 a masculine or a neuter noun ends in -a
+/// (jedan do dva dana, jedno do dva mjesta) and a feminine one in -e or -i
+/// (jedna do dvije godine, jedna do dvije stvari); after 5 and above -a is
+/// mostly the feminine genitive plural (jedna do pet godina, jedan do pet
+/// dana). What a preposition asks for stays (od jednog do dva sata, do jedne
+/// do dvije godine), but the accusative is that of the left number (za jednu
+/// do dvije godine).
+fn one_of_range(words: &mut String, right: &str, prev: &str, noun: &str) {
+    let token = last_token(words);
+    // dvije do pet godina; the lists know no other feminine noun
+    if &words[token..] == "dva" && feminine_a_ending(noun) == Some("a") && !noun.starts_with("minut") {
+        return say(words, token, TWO_FEMININE);
+    }
+    let accusative = ["za", "kroz", "na", "u", "uz"].contains(&prev);
+    let agreed = match &words[token..] {
+        "jedna" | "jedne" => true,
+        "jednog" => accusative, // za jedan do dva dana
+        _ => false,
+    };
+    if !agreed || WITH_GENITIVE.contains(&prev) || noun.len() < 3 {
+        return;
+    }
+    let digits = right.as_bytes();
+    let teen = digits.len() > 1 && digits[digits.len() - 2] == b'1';
+    let few = !teen && matches!(last_digit(right), b'2'..=b'4');
+    // pitanja, igrališta, društva, zemljišta; not konja, kralja
+    let neuter = NEUTER_GENITIVE.contains(&noun)
+        || (few && ["nja", "šta", "stva", "lja"].iter().any(|tail| noun.ends_with(tail)) && noun.len() > 5);
+    let form = match last_digit(noun) {
+        b'a' if neuter => "jedno",
+        b'a' if few => "jedan",
+        b'a' if MASCULINE_GENITIVE_PLURAL.contains(&noun) => "jedan",
+        b'a' if (noun.ends_with("ova") || noun.ends_with("eva")) && noun.len() > 5 => "jedan",
+        _ if accusative => "jednu",
+        _ => "jedna",
+    };
+    say(words, token, form);
 }
 
 /// A date without a year at `pos`: 7. 10., 7.10., 05.03. (sedmog desetog). Two
@@ -728,8 +797,13 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
         let dotted = t.at(end) == b'.' && !t.is_digit(end + 1);
         let mut c = end + usize::from(dotted);
         let sp = t.skip_spaces(c);
+        let loose = dotted && matches!(t.at(sp + 1), b' ' | b'\t') && t.is_ascending_range(digits, sp);
         let link = if dash_at(t, sp) && (sp == c || dotted) {
             c = t.skip_spaces(sp + 3);
+            Some(Link::Dash)
+        } else if loose {
+            // 10. - 15. svibnja, od 1. - 4. razreda (ISSUES.md I-126)
+            c = t.skip_spaces(sp + 1);
             Some(Link::Dash)
         } else if t.at(c) == b'-' {
             // 2-3 dana; after an ordinal's period the hyphen stands for the
@@ -769,6 +843,9 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
                     if noun_raw.lowercase && right_end - c <= 4 {
                         let after = right_end + 1;
                         let ending = if is_month_genitive(&noun) { "og" } else { ordinal_ending(prev, &noun) };
+                        if ending.is_empty() && loose {
+                            return None; // nothing counted: a dash between two sentences
+                        }
                         let (left_words, right_words) = if ending.is_empty() {
                             (r.number_to_words(digits), r.number_to_words(right))
                         } else {
@@ -807,6 +884,7 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
             let mut right_words = r.number_to_words(right);
             agree(t, i, right_end, &mut left_words);
             agree(t, i, right_end, &mut right_words);
+            one_of_range(&mut left_words, right, prev, &latin(t.next_word(right_end).word));
             out.push_str(&(left_words + &join + &right_words));
             return Some(right_end);
         }

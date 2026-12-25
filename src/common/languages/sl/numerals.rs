@@ -852,6 +852,10 @@ fn agreeing_form(t: Text, start: usize, end: usize, last: &str, alone: bool) -> 
     }
     // Only the number 2 by itself, not sto dva or dva tisoč dva
     let name_of_number = (digit == 2 && alone).then(|| "dve".to_owned());
+    // The lower number of a fraction counts nothing: 1/2 meseca as 1/2
+    if t.is_denominator(start) {
+        return name_of_number;
+    }
 
     if start > 0 && (t.is_letter(start - 1) || t.at(start - 1) == b'-') {
         return None;
@@ -1096,9 +1100,13 @@ pub(crate) fn unit_case(t: Text, prev: &Prev) -> Case {
     }
 }
 
+/// Whether the phrase of the hour ends at `pos`. A letter that is not ASCII is
+/// no such end: ob 1 šoli is ob eni šoli, not ob enih (ISSUES.md I-131).
 fn is_punct_or_end(t: Text, pos: usize) -> bool {
     pos >= t.len()
-        || matches!(t.at(pos), b'.' | b',' | b';' | b'!' | b'?' | b':' | b')' | b'\n' | b'"' | b'\'' | 0x80..)
+        || matches!(t.at(pos), b'.' | b',' | b';' | b'!' | b'?' | b':' | b')' | b'\n' | b'"' | b'\'')
+        || t.is_quotation(pos)
+        || dash_at(t, pos)
 }
 
 /// A number with a unit's sign: the noun in the form the number asks for,
@@ -1196,6 +1204,8 @@ fn range_left(r: &NumberReader, digits: &str, right_words: &str, prev: &str, nou
     const GENITIVE: [&str; 5] = ["", "", "dveh", "treh", "štirih"];
     const DATIVE: [&str; 5] = ["", "", "dvema", "trem", "štirim"];
     const INSTRUMENTAL: [&str; 5] = ["", "", "dvema", "tremi", "štirimi"];
+    // tri mesece looks like tri ure
+    const MASCULINE_ACCUSATIVE: [&str; 5] = ["mesece", "tedne", "dneve", "otroke", "kose"];
     let mut words = r.number_to_words(digits);
     let token = last_token(&words);
     let last = words[token..].to_owned();
@@ -1222,9 +1232,25 @@ fn range_left(r: &NumberReader, digits: &str, right_words: &str, prev: &str, nou
     let one = |masculine_form: &'static str, feminine_form: &'static str| {
         if masculine { masculine_form } else { feminine_form }
     };
+    // 1 and 2 agree with the noun's gender (SSKJ² and SP 2001 èn êna êno, dvá
+    // dvé dvé), and the noun stands in the form the right number asks for:
+    // dva, trije, štirje say masculine (en do dva meseca); a neuter noun is
+    // in -i after dve (eno do dve leti), in -a after tri, štiri (eno do tri
+    // leta), without an ending after pet (eno do pet let); ISSUES.md I-125
+    let stem = |tail: &str| noun.strip_suffix(tail).is_some_and(|stem| is_neuter_noun_o(&format!("{stem}o")));
+    let neuter = match right {
+        "dve" => stem("i"),
+        "tri" | "štiri" => noun.ends_with('a') && noun_a_kind(noun) != Some(NounA::Masculine),
+        _ => is_five_plus(right) && stem(""),
+    };
+    let masculine_one =
+        (masculine && !neuter) || ["dva", "trije", "štirje"].contains(&right) || MASCULINE_ACCUSATIVE.contains(&noun);
     let form = match case {
-        Case::Nominative if digit == 1 && masculine => "en".to_owned(),
-        Case::Nominative if digit == 2 && !masculine && token == 0 => "dve".to_owned(),
+        Case::Nominative if digit == 1 && neuter => "eno".to_owned(),
+        Case::Nominative if digit == 1 && masculine_one => "en".to_owned(),
+        // The accusative of the feminine: za eno do dve uri
+        Case::Nominative if digit == 1 && ["za", "čez", "skozi", "na", "v"].contains(&prev) => "eno".to_owned(),
+        Case::Nominative if digit == 2 && (neuter || !masculine) && token == 0 => "dve".to_owned(),
         Case::Nominative => return words,
         Case::Instrumental if five_plus => format!("{}imi", oblique_stem(&last)),
         Case::Dative if five_plus => format!("{}im", oblique_stem(&last)),
@@ -1490,7 +1516,13 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
         let dotted = t.at(end) == b'.' && !t.is_digit(end + 1);
         let left_end = end + usize::from(dotted);
         let mut c = left_end;
-        let link = if dash_at(t, c) {
+        // 10. – 15. maja, 10. - 15. maja, od 1. - 4. razreda (ISSUES.md I-126)
+        let sp = t.skip_spaces(c);
+        let loose = dotted && ((sp > c && dash_at(t, sp)) || t.is_ascending_range(digits, sp));
+        let link = if loose {
+            c = t.skip_spaces(sp + if dash_at(t, sp) { 3 } else { 1 });
+            Some(Link::Dash)
+        } else if dash_at(t, c) {
             c += 3;
             Some(Link::Dash)
         } else if t.at(c) == b'-' && !dotted {
@@ -1541,6 +1573,9 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
                     } else {
                         ordinal_ending(&prev.word, noun.word, lowercase_word(&t.next_word(noun.end)))
                     };
+                    if ending.is_empty() && loose {
+                        return None; // nothing counted: a dash between two sentences
+                    }
                     let (left_words, right_words) = if ending.is_empty() {
                         (r.number_to_words(digits), r.number_to_words(right))
                     } else {

@@ -1879,7 +1879,22 @@ language's folder (`frontend.rs`, `clause.rs`, `phonemize.rs`, `stress.rs`,
 Croatian, Serbian and Bosnian. `languages/mod.rs` chooses the folder by the
 language (`rules()`, the `Frontend` there).
 
-- Serbian Cyrillic is transliterated first.
+- **A letter is one character, and nothing invisible stands in a word**
+  (2026-12-25, `ISSUES.md` I-128, I-129): `normalize()` of
+  `src/common/text/characters.rs`, before the dictionaries and the numbers,
+  composes a base letter and its combining mark (*c* + caron, as the file names
+  of a Mac and many PDF files have it) and drops soft hyphens, zero-width
+  characters and direction marks. The zero-width joiner stays between emoji, a
+  zero-width space behind a punctuation mark. A mark without a composed letter
+  in the table stays for the tokenizer, which reads the accent marks and passes
+  over the others.
+- Serbian Cyrillic is transliterated first, and with it the letters that only
+  Russian, Ukrainian, Belarusian and Bulgarian have (*Чайковский* as
+  *Čajkovskij*).
+- **Letters of other languages** have a near reading (`FOREIGN` in
+  `text/frontend/letters.rs`: *Erdoğan* as *Erdogan*, *Wałęsa* as *Valensa*,
+  *Brașov* as *Brašov*); one without is left out and the word stays one
+  (2026-12-25, I-130). Until then it ended the word: *erdo an*.
 - **Digraphs** lj, nj, dž are single sounds, except across a few prefix
   boundaries (*nadživjeti*, *injekcija*).
 - **ije** as the long reflex of jat is one syllable, [i̯eː] (*lijep*,
@@ -1890,7 +1905,16 @@ language (`rules()`, the `Frontend` there).
   the Greek *hiero-* (*hi-je-ràr-hi-ja*). Of some 180,000 word forms only
   *zvijer*, the Bosnian *pomijerati* and the prefixes *prije-, poslije-*
   (*prijeratni*) have jat there. Until October 2026 *karijera* was read
-  *karjera*, and *premijer* *premjer*.
+  *karjera*, and *premijer* *premjer*. Before *v* the jat is the exception
+  (2026-12-25, I-123): `is_jat_before_v()` lists its roots with their prefixes
+  (*lijev, cijev, crijevo, kolijevka, prijevod, zahtijevati, zijevati* ...),
+  and every other *-ijev-* is two syllables, *Dimitrijević, Kijev, litijeva*,
+  read until then as *Dimitrjević, Kjev*. So are the participles of *piti*
+  and *viti* (*popijena, razvijen*) and thirty groups of loans
+  (`LOANS_WITH_IJE`: *Vijetnam, dijeceza, varijetet, karijes*). Checked on the
+  12,574 words with *ije* before a consonant in the Croatian, Serbian and
+  Bosnian Hunspell dictionaries, old rules against new: every word that moved
+  was read.
 - **Syllabic r**: r with no vowel next to it (*prst*, *Hrvatska*, *žanr*),
   but never before j: *rj* is the short jat after r (*rječnik*, *rješenje*,
   *pogrješka*). Until October 2026 these words got a syllable on the r,
@@ -8252,6 +8276,28 @@ to know the blank and the tab alone. Two spaces stay two, the end of a screen
 reader's item. Checked by reading the golden corpus, the sentences of SUK 1.1
 with a digit and 1,449 telephone spellings with each of the three spaces in
 place of every blank: each reading is that with blanks.
+
+**Ranges, fractions and neuter nouns (2026-12-25, I-124 to I-127, I-131).** The
+left number of a range took the gender that the noun's form behind the right
+one seemed to show: *1-2 dana* was *jedna do dva dana*, *1-2 godine* *jedne do
+dvije godine*. `one_of_range()` (three copies, `languages/{hr,sr,bs}/numerals.rs`)
+goes by the right number and the noun: *jedan do dva dana, jedno do dva mjesta,
+jedna do dvije godine, za jednu do dvije godine, dvije do pet godina*. In
+Slovenian (`range_left()`): *en do dva meseca, eno do dve leti, eno do tri leta,
+eno do pet let, ena do tri ure, za eno do dve uri* (SSKJ² *èn êna -o*, SP 2001
+*dvá dvé dvé*). A range of ordinals may have a hyphen with blanks around it
+(*10. - 15. svibnja, od 1. - 4. razreda*), in Slovenian also the en dash and the
+glued hyphen, if the second number is greater and something is counted: *Cilj 3.
+- 5. je novi* stays two sentences. The lower number of a fraction agrees with
+nothing (`Text::is_denominator()`: *1/2 žličice* jedan dva žličice; in Slovenian
+it is the name of the number, *ena dve*, as in *1/2* alone). *stoljeće,
+poduzeće, vijeće, piće, prezime, poluvrijeme* and the like are neuter
+(`is_neuter_e()`). *ob 1 šoli* is *ob eni šoli*: the first letter of a word in
+*č, š, ž* had been taken for the end of the phrase, and the number for the hour
+(*ob enih*, SSKJ² *ob eni(h)*). Old engine against new on the golden corpus and
+on 8,867 sentences of SUK 1.1 with a digit: six of these moved, five to
+the right reading; the sixth is *Lotus 1-2-3*, which is no range and was read as
+one before too. Not covered: a fraction in words (*pola žličice*).
 
 **Currency amounts (2026-11-09).** The shared number normalizer now recognizes
 monetary structure before the phone/identifier and grammatical fallback rules.

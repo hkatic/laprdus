@@ -6,6 +6,7 @@ use laprdus::language::Language;
 use laprdus::markup::{Markup, TextOptions};
 use laprdus::params::{NumberMode, SpellingMode, VoiceParams};
 use laprdus::voice::{self, Age, DEFAULT_VOICE_ID, VOICES, Voice};
+use std::ffi::{OsStr, OsString};
 use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -26,7 +27,7 @@ struct Options {
     /// A <speak> document is read out as it is written.
     plain: bool,
     output_file: Option<PathBuf>,
-    input_file: Option<String>,
+    input_file: Option<PathBuf>,
     data_dir: Option<PathBuf>,
     verbose: bool,
 }
@@ -295,26 +296,50 @@ const OPTIONS: [(&str, char, bool); 34] = [
 ];
 
 /// (Option letter, value) pairs and the words of the text.
-type Arguments<'a> = (Vec<(char, String)>, Vec<&'a str>);
+type Arguments = (Vec<(char, OsString)>, Vec<String>);
+
+/// The value attached to an option: what stands in `argument` from `at`, which
+/// is behind the option's own letters and so behind ASCII alone. A file's name
+/// need not be UTF-8 (one unpacked from an old archive on Linux), and is kept
+/// as it is (ISSUES.md I-133).
+fn value_from(argument: &OsStr, at: usize) -> OsString {
+    if let Some(text) = argument.to_str() {
+        return text[at..].into();
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::ffi::OsStrExt;
+        OsStr::from_bytes(&argument.as_bytes()[at..]).to_owned()
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::ffi::{OsStrExt, OsStringExt};
+        OsString::from_wide(&argument.encode_wide().skip(at).collect::<Vec<_>>())
+    }
+}
 
 /// The command line as (option letter, value) pairs and the words of the
 /// text: options may be bundled (`-dB`), take their value attached or as the
 /// next argument, and stand before or after the text; `--` ends them.
-fn split_arguments(arguments: &[String]) -> Result<Arguments<'_>, String> {
+fn split_arguments(arguments: &[OsString]) -> Result<Arguments, String> {
     let (mut options, mut words) = (Vec::new(), Vec::new());
     let mut rest = arguments.iter();
-    while let Some(argument) = rest.next() {
-        let mut value_for = |letter: char, attached: Option<&str>, name: &str| match attached {
-            Some(value) => Ok((letter, value.to_owned())),
+    let spoken = |word: &OsString| word.to_string_lossy().into_owned();
+    while let Some(whole) = rest.next() {
+        let argument = &*whole.to_string_lossy();
+        // `attached`: where in the argument its value begins
+        let mut value_for = |letter: char, attached: Option<usize>, name: &str| match attached {
+            Some(at) => Ok((letter, value_from(whole, at))),
             None => rest.next().map(|value| (letter, value.clone())).ok_or(format!("option {name} needs a value")),
         };
         if argument == "--" {
-            words.extend(rest.by_ref().map(String::as_str));
+            words.extend(rest.by_ref().map(spoken));
         } else if let Some(long) = argument.strip_prefix("--") {
-            let (name, attached) = long.split_once('=').map_or((long, None), |(name, value)| (name, Some(value)));
+            let (name, attached) =
+                long.split_once('=').map_or((long, None), |(name, _)| (name, Some("--".len() + name.len() + 1)));
             let &(_, letter, takes_value) =
                 OPTIONS.iter().find(|(known, ..)| *known == name).ok_or(format!("unknown option --{name}"))?;
-            options.push(if takes_value { value_for(letter, attached, argument)? } else { (letter, String::new()) });
+            options.push(if takes_value { value_for(letter, attached, argument)? } else { (letter, OsString::new()) });
         } else if let Some(letters) = argument.strip_prefix('-').filter(|letters| !letters.is_empty()) {
             for (at, letter) in letters.char_indices() {
                 let &(_, _, takes_value) = OPTIONS
@@ -322,14 +347,15 @@ fn split_arguments(arguments: &[String]) -> Result<Arguments<'_>, String> {
                     .find(|&&(_, known, _)| known == letter && !letter.is_ascii_digit())
                     .ok_or(format!("unknown option -{letter}"))?;
                 if takes_value {
-                    let attached = Some(&letters[at + letter.len_utf8()..]).filter(|value| !value.is_empty());
+                    let begin = "-".len() + at + letter.len_utf8();
+                    let attached = Some(begin).filter(|&begin| begin < argument.len());
                     options.push(value_for(letter, attached, &format!("-{letter}"))?);
                     break;
                 }
-                options.push((letter, String::new()));
+                options.push((letter, OsString::new()));
             }
         } else {
-            words.push(argument);
+            words.push(argument.to_owned());
         }
     }
     Ok((options, words))
@@ -339,7 +365,7 @@ fn number<T: std::str::FromStr>(value: &str, letter: char) -> Result<T, String> 
     value.trim().parse().map_err(|_| format!("option -{letter}: '{value}' is not a number"))
 }
 
-fn parse(arguments: &[String], settings: &UserSettings) -> Result<Command, String> {
+fn parse(arguments: &[OsString], settings: &UserSettings) -> Result<Command, String> {
     let mut options = Options {
         text: String::new(),
         voice: match settings.default_voice.as_str() {
@@ -357,7 +383,8 @@ fn parse(arguments: &[String], settings: &UserSettings) -> Result<Command, Strin
         verbose: false,
     };
     let (given, words) = split_arguments(arguments)?;
-    for (letter, value) in given {
+    for (letter, given) in given {
+        let value = given.to_string_lossy().into_owned();
         let params = &mut options.params;
         // The engine narrows the rate and pitch for the recorded voices.
         match letter {
@@ -397,9 +424,9 @@ fn parse(arguments: &[String], settings: &UserSettings) -> Result<Command, Strin
             'x' | 'q' => drop(number::<u32>(&value, letter)?),
             'n' => params.pause_settings.newline_pause_ms = number(&value, letter)?,
             '0' => params.pause_settings.word_pause_ms = number(&value, letter)?,
-            'o' => options.output_file = Some(value.into()),
-            'i' => options.input_file = Some(value),
-            'D' => options.data_dir = Some(value.into()),
+            'o' => options.output_file = Some(given.into()),
+            'i' => options.input_file = Some(given.into()),
+            'D' => options.data_dir = Some(given.into()),
             'h' => return Ok(Command::Help),
             'l' => return Ok(Command::ListVoices),
             'w' => options.verbose = true,
@@ -449,11 +476,12 @@ fn play(samples: Vec<i16>, sample_rate: u32) -> Result<(), String> {
 
 fn speak(mut options: Options, config: &UserConfig) -> Result<(), String> {
     if let Some(input) = &options.input_file {
-        options.text = match input.as_str() {
-            "-" => read_stdin(),
-            file => std::fs::read(file)
+        options.text = if input.as_os_str() == "-" {
+            read_stdin()
+        } else {
+            std::fs::read(input)
                 .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
-                .map_err(|_| format!("Cannot open file: {file}"))?,
+                .map_err(|_| format!("Cannot open file: {}", input.display()))?
         };
         if options.text.is_empty() {
             return Err(String::new());
@@ -574,9 +602,10 @@ fn speak(mut options: Options, config: &UserConfig) -> Result<(), String> {
 }
 
 fn main() -> ExitCode {
-    let mut arguments = std::env::args();
-    let program = arguments.next().unwrap_or_else(|| "laprdus".into());
-    let arguments: Vec<String> = arguments.collect();
+    // (args() panics at an argument that is not UTF-8)
+    let mut arguments = std::env::args_os();
+    let program = arguments.next().map_or_else(|| "laprdus".into(), |name| name.to_string_lossy().into_owned());
+    let arguments: Vec<OsString> = arguments.collect();
 
     // The user's configuration gives the defaults; the command line overrides
     // them. Where there is no settings.json and none can be written, the
