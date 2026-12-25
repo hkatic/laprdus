@@ -21,7 +21,7 @@ use laprdus::config::UserConfig;
 use laprdus::dictionary::{self as engine, language_file};
 use laprdus::language::Language;
 use laprdus::text::frontend::UserLexicon;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// The four dictionaries, in the order of the dialog's combo box.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -294,16 +294,33 @@ pub fn accent_error(entry: &Entry) -> Option<String> {
     (report.rejected > 0).then_some(report.first_error)
 }
 
-/// A dictionary's entries, for every language (`None`) or for one; none
-/// when there is no file yet or it cannot be read.
-pub fn load(kind: Kind, language: Option<Language>) -> Vec<Entry> {
-    let content = kind.path(language).and_then(|path| std::fs::read(path).ok()).unwrap_or_default();
-    parse(kind, &String::from_utf8_lossy(&content))
+/// A dictionary file's text, empty when there is no file yet; `None` for a
+/// file whose text is not known: another program holds it, or it is not UTF-8
+/// (a Windows code page, or UTF-16, whose letters come with zero bytes).
+///
+/// Until 2026-12-25 (ISSUES.md I-136) the editor listed such a file with a
+/// replacement character for every č, ć, đ, š and ž, or empty, and saving any
+/// change wrote that over what the user had.
+fn read_text(path: &Path) -> Option<String> {
+    let content = match std::fs::read(path) {
+        Ok(content) => content,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Some(String::new()),
+        Err(_) => return None,
+    };
+    String::from_utf8(content).ok().filter(|text| !text.contains('\0'))
 }
 
-/// Writes a dictionary; false when the file could not be written.
+/// A dictionary's entries, for every language (`None`) or for one; `None`
+/// when its file cannot be read ([`read_text`]), and must not be written then.
+pub fn load(kind: Kind, language: Option<Language>) -> Option<Vec<Entry>> {
+    let text = kind.path(language).map_or(Some(String::new()), |path| read_text(&path))?;
+    Some(parse(kind, &text))
+}
+
+/// Writes a dictionary; false when the file could not be written, or is one
+/// that cannot be read.
 pub fn save(kind: Kind, language: Option<Language>, entries: &[Entry]) -> bool {
-    let Some(path) = kind.path(language) else { return false };
+    let Some(path) = kind.path(language).filter(|path| read_text(path).is_some()) else { return false };
     if let Some(directory) = path.parent() {
         let _ = std::fs::create_dir_all(directory);
     }
@@ -337,6 +354,34 @@ mod tests {
         assert_eq!(parse(Kind::Main, &json), entries);
         assert_eq!(generate(Kind::Main, &[]), "{\n    \"version\": \"1.0\",\n    \"entries\": [\n    ]\n}\n");
         assert_eq!(parse(Kind::Main, &generate(Kind::Main, &[])), []);
+    }
+
+    /// A file that is not UTF-8 or cannot be opened is told from one that is
+    /// not there, so that the editor does not write over it (I-136).
+    #[test]
+    fn a_file_that_is_not_utf_8_is_not_taken_for_an_empty_one() {
+        let directory = std::env::temp_dir().join(format!("laprdus-dictionary-{}", std::process::id()));
+        std::fs::create_dir_all(&directory).unwrap();
+        let path = directory.join("user.json");
+        let read = |content: &[u8]| {
+            std::fs::write(&path, content).unwrap();
+            read_text(&path)
+        };
+        let json = r#"{"entries": [{"grapheme": "čaj", "phoneme": "šalica"}]}"#;
+        assert_eq!(read(json.as_bytes()).map(|text| parse(Kind::Main, &text)), Some(vec![entry("čaj", "šalica")]));
+        // With the byte order mark Notepad may write
+        let marked = format!("\u{FEFF}{json}");
+        assert_eq!(read(marked.as_bytes()).map(|text| parse(Kind::Main, &text)), Some(vec![entry("čaj", "šalica")]));
+        // Windows-1250: č is 0xE8, š is 0x9A
+        assert_eq!(read(b"{\"entries\": [{\"grapheme\": \"\xE8aj\", \"phoneme\": \"\x9Aalica\"}]}"), None);
+        // UTF-16, with its byte order mark and without
+        let utf_16 = |text: &str| text.encode_utf16().flat_map(u16::to_le_bytes).collect::<Vec<u8>>();
+        assert_eq!(read(&utf_16(&marked)), None);
+        assert_eq!(read(&utf_16(r#"{"entries": []}"#)), None);
+        assert_eq!(read_text(&directory), None); // it is there, and cannot be read
+        std::fs::remove_file(&path).unwrap();
+        assert_eq!(read_text(&path).as_deref(), Some("")); // no dictionary yet
+        std::fs::remove_dir(&directory).unwrap();
     }
 
     #[test]

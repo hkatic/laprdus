@@ -27,6 +27,12 @@ character at a position, never the byte (`t.at(i) >= 0x80`): until then *„7.
 listopada“* was *sedam. listopada* and *„Kava 8 €“* had no *eura*. Test:
 `typographic_quotation_marks_are_what_the_straight_ones_are`.
 
+**For a real letter ask `letters_at()`, `after_letter()`** (2026-12-25, I-137): to
+`is_letter()` a dash, an arrow, × and ° are letters too, so *10.000–15.000* was no
+thousands. What may follow a number in groups of thousands is
+`may_follow_thousands()`: anything but a letter, a word after periods (*1.500kg*),
+a unit after blanks (*1 500kg*, not *12 345a*).
+
 The only blanks a rule needs to know are the space and the tab. A no-break,
 narrow no-break, thin or any other Unicode space is made an ordinary blank, one
 for one, at the top of `convert_numbers()` and `convert_digits()`
@@ -35,13 +41,27 @@ never add one of them to a rule: until then some rules knew three of them, and
 with a no-break space *do 7. listopada* was *do sedam. listopada*. Test:
 `a_no_break_space_is_an_ordinary_blank`.
 
-### Ranges, fractions, neuter nouns in -e (2026-12-25, I-124 to I-127, I-131)
+### Ranges, fractions, neuter nouns in -e (2026-12-25, I-124 to I-127, I-131, I-135, I-137 to I-140)
 
 - **A range that begins with 1 or 2** has the noun's gender: `one_of_range()` of
   `hr`, `sr`, `bs` (*jedan do dva dana, jedno do dva mjesta, jedna do dvije
-  godine, za jednu do dvije godine*; its lists are `MASCULINE_GENITIVE_PLURAL`
-  and `NEUTER_GENITIVE`), `range_left()` of `sl` (*en do dva meseca, eno do dve
-  leti, eno do tri leta, eno do pet let*).
+  godine, za jednu do dvije godine, jedan do pet gostiju, nakon jedne do pet
+  minuta*), `range_left()` of `sl` (*en do dva meseca, eno do dve leti, eno do tri
+  leta, eno do pet let*). The gender is `range_gender()` (I-140): the lists
+  `MASCULINE_GENITIVE`, `FEMININE_GENITIVE_PLURAL` and `NEUTER_GENITIVE`, then
+  endings, then masculine. A word goes into a list only where the endings are
+  wrong. Serbian *minuta* is masculine.
+- **A zero before a period** begins no thousands (*0.005 mg, 0.500 €*; I-135).
+- **A range of numbers with their thousands set off** says *do* (I-137):
+  `Text::thousands_range()`, behind a hyphen only before the thousands of a
+  greater number. The left number is written with its *do*, and the loop reads
+  the right one.
+- **The period after the second number alone** is both ordinals' (*5-7.
+  listopada, 1–4. razred, 5–7. 10. 2026.*; I-138), where something is counted.
+- **What the second number is written on to** belongs to both (*2-3x* dva do tri
+  puta, *2-3-dnevni* dvodnevni do trodnevni, *2-3-krat* dvakrat do trikrat;
+  I-139): `times_at()` and `compound_word()` of `hr`, `sr`, `bs`, `compounded()` of
+  `sl`, which a single number uses too.
 - **A range of ordinals with blanks around the hyphen** (*10. - 15. svibnja*):
   `Text::is_ascending_range()`; only with a greater second number and a noun,
   else the hyphen is a dash between two sentences.
@@ -52,7 +72,7 @@ with a no-break space *do 7. listopada* was *do sedam. listopada*. Test:
 - **Slovenian *ob 1***: only the end of the phrase makes it the hour
   (`is_punct_or_end()`), never a letter that is not ASCII (*ob 1 šoli*).
 
-Tests: the last five of `src/common/text/numbers/tests.rs`.
+Tests: the last ten of `src/common/text/numbers/tests.rs`.
 
 ### Telephone numbers
 

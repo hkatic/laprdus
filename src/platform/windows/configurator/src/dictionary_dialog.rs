@@ -102,12 +102,22 @@ fn warn(owner: Window, text: &str) {
     win32::message_box(owner, text, &win32::string(IDS_ERROR_TITLE), Icon::Warning);
 }
 
+/// Says that a dictionary's file cannot be read, and so not edited here.
+fn warn_of_unreadable(owner: Window, kind: Kind, language: Option<Language>) {
+    warn(owner, &insert(&win32::string(IDS_ERROR_FILE_READ), &kind.file_name(language)));
+}
+
 /// Opens the dictionary editor over the settings dialog.
 pub fn run(parent: Window) {
+    let entries = dictionary::load(Kind::Main, None);
+    if entries.is_none() {
+        warn_of_unreadable(parent, Kind::Main, None);
+    }
     let dialog = Dictionaries {
         kind: Cell::new(Kind::Main),
         language: Cell::new(None),
-        entries: RefCell::new(dictionary::load(Kind::Main, None)),
+        readable: Cell::new(entries.is_some()),
+        entries: RefCell::new(entries.unwrap_or_default()),
         modified: Cell::new(false),
         theme: Theme::of_windows(),
     };
@@ -119,6 +129,10 @@ struct Dictionaries {
     /// The dictionary's language: `None` is the file for every language.
     language: Cell<Option<Language>>,
     entries: RefCell<Vec<Entry>>,
+    /// Whether the dictionary's file could be read. One that could not is
+    /// shown empty, and nothing can be added to it: saving would write over
+    /// what the user has in it.
+    readable: Cell<bool>,
     modified: Cell<bool>,
     theme: Theme,
 }
@@ -171,8 +185,10 @@ impl Dictionaries {
         dialog.item(IDC_DICT_LISTVIEW).set_list_rows(&rows);
     }
 
-    /// Edit, Duplicate and Delete need a selected entry.
+    /// Edit, Duplicate and Delete need a selected entry, Add a file that can
+    /// be written.
     fn update_buttons(&self, dialog: Window) {
+        dialog.item(IDC_DICT_ADD).enable(self.readable.get());
         let selected = dialog.item(IDC_DICT_LISTVIEW).selected_list_row().is_some();
         for button in [IDC_DICT_EDIT, IDC_DICT_DUPLICATE, IDC_DICT_DELETE] {
             dialog.item(button).enable(selected);
@@ -219,13 +235,26 @@ impl Dictionaries {
         }
     }
 
+    /// Reads the file of the chosen dictionary and language and shows it.
+    fn show_dictionary(&self, dialog: Window) {
+        let (kind, language) = (self.kind.get(), self.language.get());
+        let entries = dictionary::load(kind, language);
+        let readable = entries.is_some();
+        self.readable.set(readable);
+        self.entries.replace(entries.unwrap_or_default());
+        self.modified.set(false);
+        self.show_entries(dialog);
+        if !readable {
+            warn_of_unreadable(dialog, kind, language);
+        }
+    }
+
     fn type_changed(&self, dialog: Window) {
         self.save_if_modified(dialog);
         let chosen = dialog.item(IDC_DICT_TYPE_COMBO).choice().and_then(|index| Kind::ALL.get(index).copied());
         let Some(kind) = chosen else { return };
         self.kind.set(kind);
-        self.entries.replace(dictionary::load(kind, self.language.get()));
-        self.show_entries(dialog);
+        self.show_dictionary(dialog);
     }
 
     /// Another language's file of the same dictionary.
@@ -234,8 +263,7 @@ impl Dictionaries {
         let chosen = dialog.item(IDC_DICT_LANG_COMBO).choice().and_then(|index| languages().nth(index));
         let Some(language) = chosen else { return };
         self.language.set(language);
-        self.entries.replace(dictionary::load(self.kind.get(), language));
-        self.show_entries(dialog);
+        self.show_dictionary(dialog);
     }
 
     fn add(&self, dialog: Window) {

@@ -119,6 +119,10 @@ impl Link {
         !matches!(self, Link::Word(_))
     }
 
+    pub(crate) fn is_dash(&self) -> bool {
+        matches!(self, Link::Dash)
+    }
+
     /// The words between the two numbers: "do" for a dash or a hyphen.
     pub(crate) fn join(&self) -> String {
         match self {
@@ -343,6 +347,87 @@ impl<'a> Text<'a> {
     /// Whether the byte at `i` belongs to a letter.
     pub(crate) fn is_letter(self, i: usize) -> bool {
         self.is_word(i) && !self.is_digit(i)
+    }
+
+    /// The letters that begin at `pos`, and those alone: not a dash, an arrow
+    /// or a degree sign, which `is_letter()` takes for parts of a word.
+    pub(crate) fn letters_at(self, pos: usize) -> &'a str {
+        let rest = self.0.get(pos..).unwrap_or("");
+        &rest[..rest.find(|c: char| !c.is_alphabetic()).unwrap_or(rest.len())]
+    }
+
+    /// Whether a letter stands right before `pos`: not a dash, an arrow or
+    /// another sign, for which `is_letter(pos - 1)` is true too.
+    pub(crate) fn after_letter(self, pos: usize) -> bool {
+        self.0.get(..pos).and_then(|before| before.chars().next_back()).is_some_and(char::is_alphabetic)
+    }
+
+    /// Whether an en or em dash stands before `pos`, with blanks after it or
+    /// without.
+    pub(crate) fn after_dash(self, pos: usize) -> bool {
+        self.0.get(..pos).is_some_and(|before| before.trim_end_matches([' ', '\t']).ends_with(['\u{2013}', '\u{2014}']))
+    }
+
+    /// Whether what is written on to a number in groups of thousands, which
+    /// ends at `pos`, leaves it one number: anything but a letter (10.000–15.000,
+    /// 1.000°C, ISSUES.md I-137), and a word after periods (1.500kg, 1.000ljudi).
+    /// Blanks also stand between two numbers, so behind groups set off by them
+    /// (`spaced`) only a unit is no sign of an identifier: 1 500kg, not 12 345a.
+    pub(crate) fn may_follow_thousands(self, pos: usize, spaced: bool, units: [&[&str]; 2]) -> bool {
+        let word = self.letters_at(pos);
+        word.is_empty()
+            || self.times_end(pos).is_some()
+            || !self.is_digit(pos + word.len())
+                && (!spaced || units.iter().any(|units| units.contains(&word.to_ascii_lowercase().as_str())))
+    }
+
+    /// The end of the x or × written on to a number: 2x, 2×; not the first
+    /// letter of a word.
+    pub(crate) fn times_end(self, pos: usize) -> Option<usize> {
+        let end = if self.at(pos) == b'x' {
+            pos + 1
+        } else if self.has(pos, "×") {
+            pos + "×".len()
+        } else {
+            return None;
+        };
+        self.letters_at(end).is_empty().then_some(end)
+    }
+
+    /// The end of a number whose thousands are set off by periods: 1.000,
+    /// 15.000, 1.000.000; with `spaced` also by single blanks, 15 000. A zero
+    /// before them makes it a decimal (0.500).
+    pub(crate) fn thousands_end(self, pos: usize, spaced: bool) -> Option<usize> {
+        let first = self.digits_end(pos);
+        let separator = self.at(first);
+        let mut end = first;
+        while self.at(end) == separator && self.digits_end(end + 1) == end + 4 {
+            end += 4;
+        }
+        ((separator == b'.' || spaced && separator == b' ')
+            && (1..=3).contains(&(first - pos))
+            && self.at(pos) != b'0'
+            && end > first
+            && !self.is_separator_between_digits(end)
+            && self.at(end) != b':')
+            .then_some(end)
+    }
+
+    /// The end of the dash or hyphen at `pos`, between two numbers of which one
+    /// has its thousands set off, when it is that of a range: 1.000–2.000,
+    /// 500-1.000. `left` are the digits before it. A hyphen also joins the
+    /// parts of an identifier, so behind it the thousands of a greater number
+    /// have to stand.
+    pub(crate) fn thousands_range(self, left: &str, pos: usize) -> Option<usize> {
+        if self.has(pos, "\u{2013}") || self.has(pos, "\u{2014}") {
+            let right = pos + 3;
+            return (self.is_digit(right) && self.at(right) != b'0').then_some(right);
+        }
+        let right = pos + 1;
+        let end = self.thousands_end(right, false).filter(|_| self.at(pos) == b'-')?;
+        let digits = self.str(right, end).replace('.', "");
+        let left = strip_zeros(left);
+        ((digits.len(), digits.as_str()) > (left.len(), left)).then_some(right)
     }
 
     /// Whether the byte at `i` belongs to a typographic quotation mark or an
