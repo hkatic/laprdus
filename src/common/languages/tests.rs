@@ -556,11 +556,11 @@ fn collected_croatian_accents_retain_quantity_tone_and_inflection() {
         ("vještini", 3, 1, R, false), ("vještinom", 3, 1, R, false),
         ("vještinama", 4, 1, R, false),
         ("prvenstveno", 4, 1, R, false), ("Prvenstveno", 4, 1, R, false),
-        ("jugoslavija", 5, 1, R, false), ("Jugoslavija", 5, 1, R, false),
-        ("JUGOSLAVIJA", 5, 1, R, false), ("Jugoslavije", 5, 1, R, false),
-        ("Jugoslaviji", 5, 1, R, false), ("Jugoslaviju", 5, 1, R, false),
-        ("Jugoslavijo", 5, 1, R, false), ("Jugoslavijom", 5, 1, R, false),
-        ("jugoslavijom", 5, 1, R, false),
+        ("jugoslavija", 5, 2, R, true), ("Jugoslavija", 5, 2, R, true),
+        ("JUGOSLAVIJA", 5, 2, R, true), ("Jugoslavije", 5, 2, R, true),
+        ("Jugoslaviji", 5, 2, R, true), ("Jugoslaviju", 5, 2, R, true),
+        ("Jugoslavijo", 5, 2, R, true), ("Jugoslavijom", 5, 2, R, true),
+        ("jugoslavijom", 5, 2, R, true),
         ("žal", 1, 0, F, true), ("Žal", 1, 0, F, true),
         ("ŽAL", 1, 0, F, true),
         ("žala", 2, 0, F, true), ("žalu", 2, 0, F, true),
@@ -1820,9 +1820,9 @@ fn collected_croatian_accents_preserve_stress_tone_and_vowel_quantity() {
         ("godišnjakinjama", 2, R, false),
         ("petogodišnjak", 2, R, false), ("petogodišnjakinja", 4, R, false),
         ("dvadesetogodišnjakinjama", 6, R, false),
-        ("stablo", 0, R, false), ("stabla", 0, R, false),
-        ("stablu", 0, R, false), ("stablom", 0, R, false),
-        ("stablima", 0, R, false), ("stabala", 1, R, true),
+        ("stablo", 0, R, true), ("stabla", 0, R, true),
+        ("stablu", 0, R, true), ("stablom", 0, R, true),
+        ("stablima", 0, R, true), ("stabala", 1, R, true),
         ("zelenilo", 1, R, false), ("zelenila", 1, R, false),
         ("zelenilu", 1, R, false), ("zelenilom", 1, R, false),
         ("zelenilima", 1, R, false),
@@ -2457,8 +2457,8 @@ fn collected_homographs_use_nearby_grammatical_cues() {
         ("nekoliko ministarstava", 1, 1, R, false),
         ("drugih ministarstva", 1, 1, R, false),
         ("citirani navodi", 1, 0, R, true),
-        ("grana stabla", 1, 0, R, false),
-        ("dva stabla", 1, 0, R, false),
+        ("grana stabla", 1, 0, R, true),
+        ("dva stabla", 1, 0, R, true),
         ("pet stabla", 1, 0, R, true),
         ("nekoliko stabala", 1, 1, R, true),
         ("visokih stabla", 1, 0, R, true),
@@ -3213,7 +3213,7 @@ fn a_croatian_testers_accents_of_2026_12_17() {
         "lìmuni", "lìmunom", "lìmunu", "mȇsa", "mȇso", "mȇsom", "mȇsu", "motòrici", "motòrika", "motòrike",
         "motòrikom", "motòriku", "národna", "národne", "národni", "národnih", "národno", "národnog", "národnom",
         "návod", "návoda", "nàvodim", "návodima", "nàvodimo", "navòdio", "navòditi", "nàvodiš", "návodu", "nàvođenje",
-        "nìvo", "nìvoa", "nìvoi", "nìvoom", "nìvou", "nȏž", "nóža", "nóžem", "nóževa", "nóževi", "nóžu", "òbnovim",
+        "nìvo", "nivòa", "nivòi", "nivòom", "nivòu", "nȏž", "nóža", "nóžem", "nóževa", "nóževi", "nóžu", "òbnovim",
         "òbnovljen", "òdrže", "òdržim", "okrétanje", "òtvoren", "òtvorena", "òtvoreno", "òtvorim", "òtvorimo",
         "otvòrio", "otvòriti", "òtvoriš", "palàčinaka", "palačínka", "palačínkama", "palačínke", "palačínku",
         "plàfon", "plàfona", "plàfonom", "plàfonu", "plȃv", "pláva", "plȃve", "plȃvi", "plȃvih", "plȃvim", "plȃvo",
@@ -3241,7 +3241,7 @@ fn a_croatian_testers_accents_of_2026_12_17() {
         "súnčano", "súnčanog", "táblica", "táblicama", "táblice", "táblici", "táblicom", "táblicu", "tríput",
         "ùtvrdim", "utvŕditi", "ùtvrđeno", "vjetròvit", "vjetròvita", "vjetròviti", "vjetròvito", "vjetròvitog",
         "vòda", "vòde", "vráta", "vrátima", "zàdržan", "zàdržana", "zadržáva", "zadržávam", "zadržávati", "zàdrže",
-        "zàdržim", "zàdržimo", "zàdržiš", "zatvòreno", "zàtvorim", "zatvòriti", "zàtvoriš", "zȃštita", "zȃštite",
+        "zàdržim", "zàdržimo", "zàdržiš", "zàtvoreno", "zàtvorim", "zatvòriti", "zàtvoriš", "zȃštita", "zȃštite",
         "zaštítio", "zaštítiti", "záštitni", "záštitnik", "záštitnika", "záštitnog", "zȃštitom", "zȃštitu", "zȋd",
         "zȋda", "zȋdom", "zȋdu", "zlȃta", "zlátna", "zlȃtne", "zlȃtni", "zlȃtnih", "zlȃtno", "zlȃtnog", "zlȃtnoj",
         "zlȃtnom", "zlȃtnu", "zlȃto", "zvȗčnici", "zvȗčnicima", "zvȗčnik", "zvȗčnika", "zvȗčnike", "zvȗčnikom",
@@ -3271,7 +3271,7 @@ fn a_croatian_testers_accents_of_2026_12_17() {
     // where the dictionaries do, in every verb (nàstūpām; docs/formant.md,
     // "Stress"); the tester's Croatian has the infinitive's syllable
     #[rustfmt::skip]
-    const SHIFTED: &[&str] = &["zadržava", "zadržavam", "zatvoreno"];
+    const SHIFTED: &[&str] = &["zadržava", "zadržavam"];
     for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
         let frontend = Frontend::new(language);
         for &marked in WORDS {
@@ -3412,8 +3412,8 @@ fn croatian_readings_by_context_of_2026_12_17() {
         ("Kratko zaključi da je sve u redu", 1, 0, false), ("Dugo odgovori nisu stizali", 1, 0, false),
         ("Baterija dugo izdrži bez punjenja", 2, 0, false), ("Nedavan događaj", 0, 0, false),
         // òtvoreno (the maintainer, 2026-12-23; the tester's list had otvòreno)
-        // beside zatvòreno, the crew's posadi, the name Zlatan
-        ("otvoreno je", 0, 0, false), ("Zatvoreno", 0, 1, false), ("u posadi broda", 1, 0, false),
+        // beside the crew's posadi, the name Zlatan
+        ("otvoreno je", 0, 0, false), ("Zatvoreno", 0, 0, false), ("u posadi broda", 1, 0, false),
         ("Zlatan je zabio gol", 0, 0, false),
     ];
     for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
@@ -3441,8 +3441,6 @@ fn croatian_readings_by_context_of_2026_12_17() {
         }
 
         for &(text, word, syllable, long) in places {
-            // zàtvoren, as the dictionaries have it
-            let syllable = if text == "Zatvoreno" && language != Language::Croatian { 0 } else { syllable };
             let stress = stress_of(&read(&frontend, text), word);
             assert!(
                 matches!(stress[..], [(at, _, is_long)] if at == syllable && is_long == long),
@@ -4320,9 +4318,9 @@ fn readings_by_context_of_the_accent_queue_of_2026_12_22() {
             let after_na = word_nuclei(&read(&frontend, text), 2);
             assert!(after_na.first().is_some_and(|vowel| vowel.is_long), "{language:?} {text}");
         }
-        // vas is as it was: short in Croatian, long in Serbian and Bosnian
+        // vas goes with nas since the queue of 25 December
         let vas = stress_of(&read(&frontend, "Ja sam za vas"), 3);
-        assert!(matches!(vas[..], [(0, _, long)] if long == (language != Language::Croatian)), "{language:?}: {vas:?}");
+        assert!(matches!(vas[..], [(0, _, true)]), "{language:?}: {vas:?}");
         // An accent written in the text wins
         let written = stress_of(&read(&frontend, "Bila sam u Nȁmi"), 3);
         assert!(matches!(written[..], [(0, _, false)]), "{language:?}: {written:?}");
@@ -4570,5 +4568,287 @@ fn the_words_formed_from_dijeta_keep_their_accents() {
             assert_eq!(stress_of(&read(&frontend, &plain), 0), wanted, "{language:?}: {plain}");
         }
         assert_eq!(nuclei(&read(&frontend, "dijete")).len(), 2, "{language:?}");
+    }
+}
+
+/// The accent queue of 25 December 2026 (ISSUES.md I-171): the maintainer's
+/// Croatian list, in the forms of each word and of the words formed from it,
+/// to hold in Serbian and Bosnian too, with the ekavian spellings.
+#[test]
+fn the_accent_queue_of_2026_12_25() {
+    #[rustfmt::skip]
+    const WORDS: &[&str] = &[
+        "tórba", "tórbu", "tórbama", "tòrbica", "tòrbicu", "tòrbicama", "tòrbar", "torbára", "torbáre", "torbárima",
+        "obítelj", "obítelju", "obíteljima", "obíteljska", "obíteljskom", "obíteljskima", "trȃg", "trȃgom", "trágu",
+        "trȁgovi", "trȁgove", "trȁgovima", "olimpijáda", "olimpijádu", "olimpijádama", "olìmpijska", "olìmpijskom",
+        "olìmpijskima", "báka", "báku", "bákama", "bákica", "bákicu", "bákicama", "bákin", "bákinoga", "bákinima",
+        "sȗd", "súda", "súdovi", "súdovima", "súdnica", "súdnicu", "súdnicama", "súdnička", "súdničkom", "súdničkima",
+        "sùdska", "sùdskom", "sùdskima", "sȕdbena", "sȕdbenom", "sȕdbenima", "súdac", "súca", "súci", "súcima",
+        "súdca", "súdci", "súdcima", "sȗče", "sȗdče", "sȗdaca", "sùtkinja", "sùtkinju", "sùtkinjama", "súditi",
+        "súdilo", "súdile", "sȗdim", "sȗdi", "sȗde", "sȗđen", "sȗđenoga", "sȗđenima", "súđenje", "súđenju",
+        "súđenjima", "kafàna", "kafànu", "kafànama", "kavàna", "kavànu", "kavànama", "kàvanska", "kàvanskom",
+        "kàvanskima", "kàfanska", "kàfanskom", "kàfanskima", "učìniti", "učìnilo", "učìnite", "ùčinim", "ùčine",
+        "ùčinjen", "ùčinjenoga", "ùčinjenima", "ùčinak", "ùčinka", "ùčinkom", "ùčinke", "ùčinci", "ùčincima",
+        "ùčinaka", "učinkòvit", "učinkòvitoga", "učinkòvitima", "načìniti", "načìnilo", "načìnite", "nàčinim",
+        "nàčiniš", "nàčinjen", "nàčinjenoga", "nàčinjenima", "prevàrant", "prevàrantom", "prevàrantima",
+        "prevàranata", "prevàrantica", "prevàranticu", "prevàranticama", "prevàrantska", "prevàrantskom",
+        "prevàrantskima", "Dávid", "Dávidu", "Dávidom", "Mújo", "Múju", "Múje", "lúka", "lúkama", "lȗku", "lúci",
+        "názivnik", "názivniku", "názivnike", "názivnici", "názivnicima", "názivniče", "škȏla", "škȏlu", "škȏlama",
+        "škȏlica", "škȏlicu", "škȏlicama", "škòlska", "škòlskom", "škòlskima", "školárac", "školárca", "školárci",
+        "školárcima", "škòlarka", "škòlarku", "škòlarkama", "škòlstvo", "škòlstvu", "škòlstvom", "školàrina",
+        "školàrinu", "školàrinama", "škȍlovati", "škȍlovali", "sáma", "sámom", "sámima", "samòća", "samòću",
+        "samòćama", "vrísnuti", "vrísnulo", "vrísnuvši", "vrísni", "vrísnite", "vrȋsnem", "vrȋsnemo", "vrȋsnu",
+        "vrȉsak", "vrȋska", "vrȋskom", "vrȉskovi", "vrȉskove", "vrȉskovima", "vríštati", "vríštalo", "vríštale",
+        "vríštim", "vríštimo", "vríšteći", "vríštanje", "vríštanju", "vríštanjem", "bosánac", "bosánca", "bosánci",
+        "bosáncima", "bosánaca", "bȍsanče", "bòsanka", "bòsanku", "bòsankama", "šíšati", "šíšali", "šíšaju", "šȋšam",
+        "šȋšate", "šȋšajte", "šȋšan", "šȋšanoga", "šȋšanima", "šíšanje", "šíšanju", "šíšanjima", "ošíšati", "ošíšali",
+        "ošíšaju", "òšišam", "òšišate", "òšišajte", "òšišan", "òšišanoga", "òšišanima", "milijárda", "milijárdu",
+        "milijárdama", "milijàrder", "milijardéra", "milijardére", "milijardérima", "milijúna", "milijúne",
+        "milijúnima", "milìjun", "spási", "spásilo", "spásite", "spȃsim", "spȃsimo", "spȃse", "spȃšen", "spȃšenoga",
+        "spȃšenima", "spȃs", "spȃsu", "spȃsom", "spàsitelj", "spàsiteljem", "spàsiteljima", "spàsilac", "spàsioca",
+        "spàsioci", "spàsiocima", "spàsilaca", "spasònosan", "spasònosna", "spasònosnom", "spasònosnima", "srȃm",
+        "srȃmu", "srȃmom", "srámiti", "srámilo", "srámite", "srámim", "srámi", "sráme", "sramòta", "sramòtu",
+        "sramòtama", "srȁmotan", "srȁmotna", "srȁmotnom", "srȁmotnima", "posrámiti", "posrámilo", "posrámile",
+        "pòsramim", "pòsramimo", "pòsrame", "pòsramljen", "pòsramljenoga", "pòsramljenima", "finále", "finálem",
+        "finálima", "polufinále", "polufinálem", "polufinálima", "finàlist", "finàlistom", "finàlistima",
+        "polufinàlist", "polufinàlistom", "polufinàlistima", "fìnalna", "fìnalnom", "fìnalnima", "polufìnalna",
+        "polufìnalnom", "polufìnalnima", "nìvo", "nivòa", "nivòi", "nivòima", "diplóma", "diplómu", "diplómama",
+        "dìplomska", "dìplomskom", "dìplomskima", "diplomírati", "diplomírala", "diplomírali", "diplòmant",
+        "diplòmantom", "diplòmantima", "diplòmat", "diplòmatom", "diplòmatima", "žìri", "žirìja", "žirìji",
+        "žirìjima", "štédjeti", "štédiš", "štédjećete", "štédeti", "štédevši", "štédećete", "štéđenje", "štéđenju",
+        "štéđenjem", "uštédjeti", "uštédio", "uštédjećete", "uštédeti", "uštédelo", "uštédeo", "ùštedim", "ùštedimo",
+        "ùšteđen", "ùšteđenoga", "ùšteđenima", "ȕšteda", "ȕštedu", "ȕštedama", "ùštedi", "štèdljiv", "štèdljivoga",
+        "štèdljivima", "štèdiša", "štèdišu", "štèdišama", "štedìonica", "štedìonicu", "štedìonicama", "štȇdna",
+        "štȇdnom", "štȇdnima", "tàlent", "tàlentom", "tàlentima", "tàlenata", "zatvòriti", "zatvòrilo", "zatvòrite",
+        "zàtvoren", "zàtvorenoga", "zàtvorenima", "zàtvorenost", "zàtvorenosti", "zàtvorenostima", "zàtvorenošću",
+        "zatvorèniji", "zatvorènijem", "zatvorènijih", "investícija", "investíciju", "investícijama", "investícijska",
+        "investícijskom", "investícijskima", "invèstitor", "invèstitorom", "invèstitorima", "investírati",
+        "investíralo", "investírale", "bùdžet", "budžèta", "budžèti", "budžètima", "bùdžetska", "bùdžetskom",
+        "bùdžetskima", "infrastruktúra", "infrastruktúru", "infrastruktúrama", "infrastrùkturna", "infrastrùkturnom",
+        "infrastrùkturnima", "infrastrùkturan", "struktúra", "struktúru", "struktúrama", "strùkturna", "strùkturnom",
+        "strùkturnima", "strùkturan", "konzumírati", "konzumíralo", "konzumíraju", "konzùmiram", "konzùmira",
+        "konzùmirate", "konzùmiran", "konzùmiranoga", "konzùmiranima", "konzumíranje", "konzumíranju",
+        "konzumíranjem", "kònzum", "kònzumom", "kònzumima", "konzumácija", "konzumáciju", "konzumácijama",
+        "konzùment", "konzùmentom", "konzùmentima", "kȍnzumna", "kȍnzumnom", "kȍnzumnima", "institúcija",
+        "institúciju", "institúcijama", "institúcijska", "institúcijskom", "institúcijskima", "distribúcija",
+        "distribúciju", "distribúcijama", "distribúcijska", "distribúcijskom", "distribúcijskima", "distribùter",
+        "distributéra", "distributére", "distributérima", "rȃst", "rȃstom", "rástu", "rástem", "ráste", "rástete",
+        "rȃsti", "rȃstavši", "rásla", "rȃslo", "rȃsle", "rástući", "ràstuća", "ràstuću", "ràstućima", "òdrasti",
+        "òdrastavši", "odrástem", "odrástemo", "odrástu", "òdrasla", "òdraslom", "òdraslima", "òdraslost",
+        "odrástati", "odrástali", "odrástaju", "òdrastam", "òdrasta", "òdrastate", "odrástanje", "odrástanju",
+        "odrástanjem", "nàrasti", "nàrastavši", "narástem", "narástemo", "narástu", "nàrasla", "nàrasli", "nàrasle",
+        "ìzrasti", "ìzrastavši", "izrástem", "izrástemo", "izrástu", "ìzrasla", "ìzrasli", "ìzrasle", "pòrasti",
+        "pòrastavši", "porástem", "poráste", "porástete", "pòrasla", "pòrasli", "pòrasle", "pȍrast", "pȍrastu",
+        "pȍrastom", "ȕzrast", "ȕzrastom", "ȕzrastima", "prȉrast", "prȉrastu", "prȉrastom", "ùrasti", "ùrastavši",
+        "urástem", "urástemo", "urástu", "ùrasla", "ùrasli", "ùrasle", "prèrasti", "prèrastavši", "prerástem",
+        "prerástemo", "prerástu", "prèrasla", "prèrasli", "prèrasle", "òbrasti", "òbrastavši", "obrástem",
+        "obrástemo", "obrástu", "òbrasla", "òbrasli", "òbrasle", "zàrasti", "zàrastavši", "zarástem", "zarástemo",
+        "zarástu", "zàrasla", "zàrasli", "zàrasle", "dȃj", "dȃjte", "napústiti", "napústili", "napústivši",
+        "nàpustim", "nàpuste", "nàpušten", "nàpuštenoga", "nàpuštenima", "napúštati", "napúštalo", "napúštaju",
+        "nàpuštam", "nàpuštate", "nàpuštajte", "napúštanje", "napúštanju", "napúštanjem", "propústiti", "propústili",
+        "propústivši", "pròpustim", "pròpušten", "pròpuštenoga", "pròpuštenima", "propúštati", "propúštalo",
+        "propúštaju", "pròpuštam", "pròpuštamo", "pròpuštaj", "propúštanje", "propúštanju", "propúštanjem", "pròpust",
+        "pròpustom", "pròpustima", "stáblo", "stáblu", "stáblima", "stabála", "zaòbići", "zaòbić", "zaòbiđem",
+        "zaòbiđemo", "zaòbiđu", "zaobíđi", "zaobíđite", "zaobíđoh", "zaòbišao", "zaòbišli", "zaòbišavši", "zaòbiđen",
+        "zaòbiđenoga", "zaòbiđenima", "zaobìlaziti", "zaobìlazila", "zaobìlazili", "òbići", "òbić", "òbiđem",
+        "òbiđemo", "òbiđu", "obíđi", "obíđite", "obíđoh", "òbišao", "òbišli", "òbišavši", "òbiđen", "òbiđenoga",
+        "òbiđenima", "obìlaziti", "obìlazila", "obìlazili", "prȋći", "prȋć", "prȋđem", "prȋđemo", "prȋđu", "príđi",
+        "príđite", "príđoh", "prìšao", "prìšli", "prìšavši", "prìlaziti", "prìlazila", "prìlazili", "bȋvši",
+        "bȋvšemu", "bȋvšima", "vlȃs", "vlȃsi", "vlásima", "klȏmpa", "klȏmpu", "klȏmpama", "ožívjeti", "ožívio",
+        "ožívjećete", "ožíveti", "ožíveste", "ožívećete", "ožíviti", "ožívilo", "ožívile", "òživljen", "òživljenoga",
+        "òživljenima", "zažívjeti", "zažívio", "zažívjećete", "zažíveti", "zažíveste", "zažívećete", "prežívjeti",
+        "prežívjele", "prežíveo", "žívjeti", "žíveti", "žíve", "žívljenje", "žívljenju", "žívljenjem", "nažívjeti",
+        "nažívio", "nažívjećete", "nažíveti", "nažíveste", "nažívećete", "užívjeti", "užívio", "užívjećete",
+        "užíveti", "užíveste", "užívećete", "sažívjeti", "sažívio", "sažívjećete", "sažíveti", "sažíveste",
+        "sažívećete", "žȉvost", "žȉvahan", "žȉvahna", "žȉvahnom", "žȉvahnima", "vrábac", "vrápca", "vrápci",
+        "vrápcima", "vrȃpče", "vrȃbaca", "vràpčić", "vràpčićem", "vràpčićima", "svrábac", "svrápca", "svrápci",
+        "svrápcima", "svrȃbaca", "svrȃb", "svrȃbu", "svrȃbom", "slánac", "slánca", "slánci", "sláncima", "slȃnaca",
+        "incidènt", "incidèntom", "incidèntima", "incidènata", "incidèntna", "incidèntnom", "incidèntnima",
+        "incidèntan", "rȁsuo", "rȁsuli", "rȁsuvši", "rȁsut", "rȁsutoga", "rȁsutima", "rasúlo", "rasúlom", "rasúće",
+        "rasúću", "rasúćem", "tȍplomjer", "tȍplomjerom", "tȍplomjerima", "tȍplomer", "tȍplomerom", "tȍplomerima",
+        "rȏd", "rȍda", "rȍdom", "ròdu", "rȍdovi", "rȍdove", "rȍdovima", "rȍdbina", "rȍdbinu", "rȍdbinama", "rȍdna",
+        "rȍdnom", "rȍdnima", "kȏda", "kȏdom", "kȏdna", "kȏdnom", "kȏdnima", "kodírati", "kodírala", "kodírali",
+        "hipotéza", "hipotézu", "hipotézama", "hipòtetska", "hipòtetskom", "hipòtetskima", "hipotètičan",
+        "hipotètična", "hipotètičnom", "hipotètičnima", "tíme", "njíme", "tȋm", "tȋmu", "tȋmom", "tìmovi", "tìmove",
+        "tìmovima", "tȋmska", "tȋmskom", "tȋmskima", "zíma", "zímom", "zímama", "zȋmu", "zȋmi", "zȋmska", "zȋmskom",
+        "zȋmskima", "zimòvati", "zimòvala", "zimòvali", "građevína", "građevínu", "građevínama", "grȁđevinska",
+        "grȁđevinskom", "grȁđevinskima", "grȁđevna", "grȁđevnom", "grȁđevnima", "građevìnar", "građevinára",
+        "građevináre", "građevinárima", "građevinárstvo", "građevinárstvu", "građevinárstvom", "statút", "statútom",
+        "statútima", "stȁtutarna", "stȁtutarnom", "stȁtutarnima", "stȁtutaran", "zóna", "zónu", "zónama", "zȏnska",
+        "zȏnskom", "zȏnskima", "kontròlisati", "kontròlisalo", "kontròlisavši", "kontròlišem", "kontròlišete",
+        "kontròlišite", "kontròlisan", "kontròlisanoga", "kontròlisanima", "kontròlisanje", "kontròlisanju",
+        "kontròlisanjem", "kontrolírati", "kontrolíralo", "kontrolírale", "inteligéncija", "inteligénciju",
+        "inteligéncijama", "mȋsao", "mȋšlju", "míslima", "mȉslim", "mȉslimo", "mȉsle", "mȉsli", "mȉslila", "mȉslile",
+        "mȉšljenje", "mȉšljenju", "mȉšljenjem", "mìsaon", "mìsaonoga", "mìsaonima", "ljȗdi", "ljȗde", "ljúdima",
+        "ljùdska", "ljùdskom", "ljùdskima", "provláčiti", "provláčilo", "provláčite", "pròvlačim", "pròvlači",
+        "pròvlače", "pròvlačen", "pròvlačenoga", "pròvlačenima", "provláčenje", "provláčenju", "provláčenjem",
+        "eksperimènt", "eksperimèntom", "eksperimèntima", "eksperimènata", "ȅksperimentalna", "ȅksperimentalnom",
+        "ȅksperimentalnima", "ȅksperimentalan", "eksperimentírati", "eksperimentírala", "eksperimentírali", "epizóda",
+        "epizódu", "epizódama", "ȅpizodna", "ȅpizodnom", "ȅpizodnima", "ȅpizodan", "neandertálac", "neandertálca",
+        "neandertálci", "neandertálcima", "neandèrtalaca", "neandèrtalska", "neandèrtalskom", "neandèrtalskima",
+        "sèlektor", "sèlektorom", "sèlektorima", "sèlektorska", "sèlektorskom", "sèlektorskima", "jugoslávija",
+        "jugosláviju", "jugoslávijom", "jugoslàven", "jugoslavéna", "jugoslavéne", "jugoslavénima", "jugoslàvenska",
+        "jugoslàvenskom", "jugoslàvenskima", "kćȋ", "kćȇr", "kćȅri", "kćȅrju", "kćèrima", "kćérka", "kćérku",
+        "kćérkama", "kćérci", "kóka", "kóku", "kókama", "šȕma", "šȕmu", "šȕmama", "šȕmska", "šȕmskom", "šȕmskima",
+        "šȕmar", "šȕmarom", "šȕmarima", "šȕmarska", "šȕmarskom", "šȕmarskima", "šumòvit", "šumòvitoga", "šumòvitima",
+        "šumàrija", "šumàriju", "šumàrijama", "šȗm", "šȕmovi", "šȕmove", "šȕmovima", "prèpuniti", "prèpunilo",
+        "prèpunile", "prèpunim", "prèpuniš", "zvȗčnik", "zvȗčniku", "zvȗčnike", "zvȗčnici", "zvȗčnicima", "zvȗčno",
+        "zvȗčnom", "zvȗčnima", "zvúčna", "vòda", "vòdom", "vòdama", "vȍdu", "vòdena", "vòdenom", "vòdenima", "vòditi",
+        "vòdilo", "vòdite", "vȍdim", "vȍdimo", "vȍđen", "vȍđenoga", "vȍđenima", "vȍđa", "vȍđu", "vȍđama", "pódzeman",
+        "pódzemna", "pódzemnom", "pódzemnima", "pódzemlje", "pódzemlju", "pódzemljima", "pȗž", "púža", "púžem",
+        "púževi", "púževe", "púževima", "mȗž", "mȗžu", "mȗžem", "mȕževi", "mȕževe", "mȕževima", "nòga", "nògom",
+        "nògama", "nȍgu", "nòzi", "osramòtiti", "osramòtilo", "osramòtite", "osràmotim", "osràmote", "osràmoćen",
+        "osràmoćenoga", "osràmoćenima", "zasrámiti", "zasrámilo", "zasrámile", "zàsramim", "zàsrame", "zàsramljen",
+        "zàsramljenoga", "zàsramljenima", "finalizírati", "finalizírala", "strukturírati", "strukturírala",
+        "distribuírati", "distribuírala", "žirírati", "žirírala",
+    ];
+    // Ekavian spellings, in Serbian and Bosnian
+    #[rustfmt::skip]
+    const EKAVIAN: &[&str] = &[
+        "ćérka", "ćérku", "ćérkama", "ćérci", "ćȇr", "ćȅri", "ćȅrju", "ćèrima", "prèpun", "prèpunoga", "prèpunima",
+    ];
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        let ekavian = if language == Language::Croatian { &[][..] } else { EKAVIAN };
+        for &marked in WORDS.iter().chain(ekavian) {
+            let plain: String = marked.chars().map(unmarked).filter(|&c| c != '\u{300}').collect();
+            let wanted = stress_of(&read(&frontend, marked), 0);
+            assert_eq!(wanted.len(), 1, "{marked}");
+            for text in [plain.clone(), plain.to_uppercase()] {
+                assert_eq!(stress_of(&read(&frontend, &text), 0), wanted, "{language:?}: {text}");
+            }
+        }
+    }
+}
+
+/// The accent queue of 25 December 2026 (ISSUES.md I-171) inside a clause: the
+/// sentences of the queue, and those that hold the other word.
+#[test]
+fn readings_by_context_of_the_accent_queue_of_2026_12_25() {
+    // The sentence, the word asked about, and how it is read
+    #[rustfmt::skip]
+    let cases: &[(&str, u16, &str)] = &[
+        ("Danas sam sam.", 2, "sȃm"), ("Sve sam napravio sam.", 3, "sȃm"), ("Sam ću se time pozabaviti.", 0, "sȃm"),
+        ("Sam ću otići kod mame.", 0, "sȃm"), ("Bio je sam kod kuće.", 2, "sȃm"), ("Živim sam.", 1, "sȃm"),
+        ("Nisam sam.", 1, "sȃm"), ("Ostao sam sam.", 2, "sȃm"), ("Mislio sam da sam sam.", 4, "sȃm"),
+        ("Sam sam to napravio.", 0, "sȃm"), ("I sam sam to vidio.", 1, "sȃm"), ("Popravio ga je sam.", 3, "sȃm"),
+        ("Popravio ga sam jučer.", 2, "sȃm"), ("Ne mogu to napraviti sam.", 4, "sȃm"), ("Ja sam sam.", 2, "sȃm"),
+        ("Na sam dan utakmice.", 1, "sȃm"), ("Mogu li sam otići?", 2, "sȃm"),
+        ("Problem sam po sebi nije velik.", 1, "sȃm"), ("Bila sam sama.", 2, "sáma"),
+        ("Upalilo se samo od sebe.", 2, "sámo"), ("ovo radim za vas.", 3, "vȃs"),
+        ("definitivno glasam za vas.", 3, "vȃs"), ("mislim na vas.", 2, "vȃs"),
+        ("Ovo se odnosi i na vas gospodine.", 5, "vȃs"), ("Molim vas prestanite!", 1, "vȁs"),
+        ("Pitam vas još jednom.", 1, "vȁs"), ("Gledam vas sve.", 1, "vȁs"),
+        ("Ako vas još jednom vidim ovdje,", 1, "vȁs"), ("da vas nema!", 1, "vȁs"), ("Radimo za sve vas.", 3, "vȃs"),
+        ("Nadam se da ćeš napokon odrasti.", 5, "òdrasti"), ("Daj odrasti već jednom,", 1, "odrásti"),
+        ("Odrasti već jednom!", 0, "odrásti"), ("Teško je odrasti u siromaštvu.", 2, "òdrasti"),
+        ("Rasulo se lišće.", 0, "rȁsulo"), ("Rasula se kosa.", 0, "rȁsula"),
+        ("Dogodilo se totalno rasulo.", 3, "rasúlo"), ("Dogodilo se rasulo.", 2, "rasúlo"),
+        ("Lišće se rasulo po dvorištu.", 2, "rȁsulo"), ("Došlo je do rasula.", 3, "rasúla"),
+        ("Država je u rasulu.", 3, "rasúlu"), ("Ostala sam živa.", 2, "žíva"), ("Živa sam.", 0, "žíva"),
+        ("Iscurila je živa iz toplomjera.", 2, "žȉva"), ("Živa je tekući metal.", 0, "žȉva"),
+        ("Hvala bogu da je živa.", 4, "žíva"), ("Pišem programski kod.", 2, "kȏd"), ("Kod je nestabilan.", 0, "kȏd"),
+        ("Kod se ne može kompilirati.", 0, "kȏd"), ("Pišem novi kod.", 2, "kȏd"),
+        ("Stari kod je bio nestabilan.", 1, "kȏd"), ("Kod prihvaćen.", 0, "kȏd"), ("Unesite kod.", 1, "kȏd"),
+        ("Skeniraj QR kod ulaza.", 3, "kȏd"), ("Programski kod stranice.", 1, "kȏd"),
+        ("Ne bavim se time.", 3, "tíme"), ("Time je rasprava završena.", 0, "tíme"),
+        ("Što misliš pod tim.", 3, "tȋm"), ("Mi smo dobar tim.", 3, "tȋm"), ("Nemam ništa s njime.", 3, "njíme"),
+        ("Pio sam i te stvari.", 3, "tȇ"), ("Ne zanima me ništa u vezi te žene.", 6, "tȇ"),
+        ("Nemam komentara u vezi te situacije.", 4, "tȇ"), ("Ne poznajem te ljude.", 2, "tȇ"),
+        ("Te godine bio je rat.", 0, "tȇ"), ("Te večeri padala je kiša.", 0, "tȇ"),
+        ("Iz te kuće nitko nije izašao.", 1, "tȇ"), ("Sve te stvari su moje.", 1, "tȇ"),
+        ("On misli na mene.", 1, "mȉsli"), ("On misli da sam ja stara.", 1, "mȉsli"),
+        ("Ne čujem vlastite misli.", 3, "mȋsli"), ("Ubit će me ove misli.", 4, "mȋsli"),
+        ("Moje misli su usmjerene na nju.", 1, "mȋsli"), ("Ostavi te naopake misli.", 3, "mȋsli"),
+        ("Ostavi te naopake misli.", 1, "tȇ"), ("Puno mojih misli.", 2, "mísli"),
+        ("Dijete misli da je pametno.", 1, "mȉsli"), ("Što ona misli o tome?", 2, "mȉsli"),
+        ("Šuma je zelena.", 0, "šȕma"), ("Hodam kroz šumu.", 2, "šȕmu"), ("Medvjed živi nasred šume.", 3, "šȕme"),
+        ("Vuk je u šumi.", 3, "šȕmi"), ("Hrvatska je zemlja prepuna lijepih šuma.", 5, "šȗma"),
+        ("Ne čujem ništa od prejakog šuma u zvučnicima.", 5, "šȗma"), ("Otišao je u gustu šumu.", 4, "šȕmu"),
+        ("Voda teče.", 0, "vòda"), ("Pijem vodu.", 1, "vȍdu"), ("Voda je zagađena.", 0, "vòda"),
+        ("Bistra voda teče.", 1, "vòda"), ("Zemlja je prepuna podzemnih voda.", 4, "vóda"),
+        ("Vode ga u zatvor.", 0, "vȍde"), ("Neka me vode pijanog.", 2, "vȍde"),
+        ("Muž i žena vode ljubav.", 3, "vȍde"), ("Čaša vode.", 1, "vòde"), ("Nema vode ni struje.", 1, "vòde"),
+        ("Oni vode računa o svemu.", 1, "vȍde"), ("Putevi koji vode do mora.", 2, "vȍde"),
+        ("Vode se povlače.", 0, "vòde"), ("Slomio sam nogu.", 2, "nȍgu"), ("Imam jednu nogu.", 2, "nȍgu"),
+        ("Želim vidjeti tvoju nogu.", 3, "nȍgu"), ("Želim pokazati moju nogu.", 3, "nȍgu"),
+        ("Imam svoju nogu.", 2, "nȍgu"), ("Pas sjedi pored mojih nogu.", 4, "nógu"),
+        ("Osjećam miris tvojih nogu.", 3, "nógu"), ("Od glave do nogu.", 3, "nógu"),
+        ("Nasjeckaj glavicu luka.", 2, "lȕka"), ("Luka je pun brodova.", 0, "lúka"),
+        ("Zračna luka Zagreb.", 1, "lúka"), ("Vidio sam Luku.", 2, "lúku"), ("Burek s lukom.", 2, "lȕkom"),
+        ("Tete vode djecu u park.", 1, "vȍde"), ("Ako to učinite,", 2, "ùčinite"),
+        ("Učinite to odmah.", 0, "učìnite"), ("Učini to!", 0, "učìni"), ("Da on to učini.", 3, "ùčini"),
+        ("Napusti sobu!", 0, "napústi"), ("Ako napusti sobu,", 1, "nàpusti"), ("Kliknite Napusti.", 1, "napústi"),
+        ("Zatvori prozor.", 0, "zatvòri"), ("Zatvori su puni.", 0, "zátvori"), ("Uštedi novac.", 0, "uštédi"),
+        ("Fata kuha kavu.", 0, "fáta"), ("Fata morgana u pustinji.", 0, "fȁta"),
+        ("Vidio sam Davida i Davidova brata.", 4, "dávidova"), ("Mujo i Fata idu u grad.", 0, "mújo"),
+        ("Vidio sam Muju.", 2, "múju"), ("Na tragu smo rješenja.", 1, "trágu"),
+        ("Virus provlači konac.", 1, "pròvlači"), ("Ti si sam kriv.", 2, "sȃm"),
+        ("Čovjek mora sam odlučiti.", 2, "sȃm"), ("Daj mi vode.", 2, "vòde"), ("Bojim se vode.", 2, "vòde"),
+        ("Natoči vode do vrha čaše.", 1, "vòde"), ("Nestašica vode izaziva sporove među državama.", 1, "vòde"),
+        ("Kod nas vode nema već dva dana.", 2, "vòde"), ("Svi putovi vode u Rim.", 2, "vȍde"),
+        ("Roditelji vode psa u šetnju.", 1, "vȍde"), ("Donesi mi te papire.", 2, "tȇ"),
+        ("Ne diraj te žice.", 2, "tȇ"), ("Vidiš li te ljude?", 2, "tȇ"), ("Radim kod te žene.", 2, "tȇ"),
+        ("Unesi kod i pritisni Enter.", 1, "kȏd"), ("Volim biti sam.", 2, "sȃm"), ("Jesi li sam doma?", 2, "sȃm"),
+        ("Moram to sam napraviti.", 2, "sȃm"), ("Želim da budem sam.", 3, "sȃm"),
+        ("Pas je ostao sam u stanu.", 3, "sȃm"), ("Ona previše misli.", 2, "mȉsli"),
+        ("Koliko misli platiti?", 1, "mȉsli"), ("Moj misli isto.", 1, "mȉsli"), ("Ove misli prodati.", 1, "mȉsli"),
+        ("Naše su misli s vama.", 2, "mȋsli"), ("Slomio je ruku i nogu.", 4, "nȍgu"),
+        ("Podigni malo nogu.", 2, "nȍgu"), ("Masaža nogu.", 1, "nógu"), ("Oni žive od prodaje metala.", 1, "žíve"),
+        ("Živa ograda bolja je od metalne ograde.", 0, "žíva"), ("Tlak je sto milimetara žive.", 4, "žȉve"),
+        ("Kupujem šumu i zemljište.", 1, "šȕmu"), ("Trčim šumom svako jutro.", 1, "šȕmom"),
+        ("Koliko voda košta?", 1, "vòda"), ("Stavi luka u salatu.", 1, "lȕka"), ("lukom i ajvarom.", 0, "lȕkom"),
+        ("Kupili smo hranu u luci Ploče.", 4, "lúci"), ("Zagreb je povezan s lukom Ploče.", 4, "lúkom"),
+        ("Smrdi po luku.", 2, "lȕku"), ("Tim Cook je direktor.", 0, "tȉm"), ("Vaš Tim.", 1, "tȋm"),
+        ("Napustimo ovu zgradu!", 0, "napústimo"), ("Možemo li da napustimo zgradu?", 3, "nàpustimo"),
+        ("Seljaci koke kolju u jesen.", 1, "kóke"),
+    ];
+    // sam, te and kod that lean on their neighbour, without an accent
+    #[rustfmt::skip]
+    let leaning: &[(&str, u16)] = &[
+        ("Danas sam sam.", 1), ("Sve sam napravio sam.", 1), ("Danas sam luda.", 1), ("Ja sam taj.", 1),
+        ("Danas sam bio u trgovini.", 1), ("Kada sam došao,", 1), ("iznenadio sam se.", 1),
+        ("Šta mogu kad sam tvoj.", 3), ("Ostao sam sam.", 1), ("Mislio sam da sam sam.", 1),
+        ("Mislio sam da sam sam.", 3), ("Sam sam to napravio.", 1), ("Kupio sam si auto.", 1),
+        ("Vidio sam je jučer.", 1), ("Rekao sam sebi da stanem.", 1), ("Vratio sam se i zaplakao sam.", 5),
+        ("Kad sam došao pobjegao sam.", 4), ("Umoran sam.", 1), ("Ovo je dio koji sam napisao.", 4),
+        ("Zadovoljan sam.", 1), ("Zašto sam ovdje?", 1), ("Bio sam kod rođaka.", 2), ("Idem kod nje.", 1),
+        ("Ostat ću kod kuće.", 2), ("Kod kuće je lijepo.", 0), ("Kod nekih ljudi to ne radi.", 0),
+        ("Spavao je kod Ivana.", 2), ("Ušao je te zaustavio prolaznika.", 2), ("Molim te dođi.", 1), ("Volim te.", 1),
+        ("Vidim te svaki dan.", 1), ("Čuo sam te.", 2), ("Kupio je jabuke te kruške.", 3),
+        ("Zatvorio je vrata te otišao.", 3), ("Dobar sam prijatelj.", 1), ("Gdje te boli?", 1), ("Svi te cijene.", 1),
+        ("Bole li te noge?", 2), ("Volim te ljubavi.", 1), ("Zvali su te kolege s posla.", 2),
+        ("Ako te bole noge,", 1), ("Kupio je kruh te jabuke.", 3), ("Obriši povijest te lozinke.", 2),
+        ("Lijevo oko te boli?", 2), ("Radim kod te žene.", 1), ("Ljetujemo kod mora.", 1),
+        ("Kod pada temperature javlja se magla.", 0), ("Idemo u bar kod plaže.", 3),
+        ("Kod audio zapisa možete promijeniti brzinu.", 0), ("Danas sam sebi kupila cipele.", 1),
+        ("Zadovoljan sam sobom.", 1), ("Neka sam mu rekla!", 1), ("Kraj mora sam proveo djetinjstvo.", 2),
+        ("Ne mogu doći bolestan sam.", 4), ("Gladan sam mogu li nešto pojesti?", 1),
+        ("Kad sam s tobom sretan sam.", 5), ("I sam sam to vidio.", 2),
+    ];
+    let clause = |frontend: &Frontend, text: &str| {
+        let (body, end) = text.split_at(text.len() - 1);
+        let punctuation = match end {
+            "!" => Punctuation::Exclamation,
+            "?" => Punctuation::Question,
+            "," => Punctuation::Comma,
+            _ => Punctuation::Period,
+        };
+        frontend.process(&chars(body), punctuation, false)
+    };
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        for &(text, word, marked) in cases {
+            let wanted = stress_of(&read(&frontend, marked), 0);
+            assert_eq!(wanted.len(), 1, "{marked}");
+            assert_eq!(stress_of(&clause(&frontend, text), word), wanted, "{language:?} {text}");
+        }
+        for &(text, word) in leaning {
+            assert_eq!(stress_of(&clause(&frontend, text), word), [], "{language:?} {text}");
+        }
+        // An accent written in the text wins
+        for (text, word) in [("Pišem programski kȍd", 2), ("On ȉma tȅ stvari", 2), ("Moje mìsli", 1)] {
+            assert!(!stress_of(&read(&frontend, text), word)[0].2, "{language:?} {text}");
+        }
     }
 }
