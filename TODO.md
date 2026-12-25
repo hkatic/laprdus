@@ -14,6 +14,10 @@ They do not run yet: steps on the maintainer's side are open, and they are not a
 - At the second night, the first is still on the page (I-113).
 - With the Apple secrets: the build reaches the testers' groups (I-105), and "Re-run failed jobs" of a night whose upload went through (I-102).
 
+## The accent queue of 25 December (2026-12-25)
+
+- [x] The 162 lines of the Croatian queue, in Serbian and Bosnian too, and the spellings of two words told apart by the sentence (I-171; the commit of this entry)
+
 ## A thirteenth code review of `beta` (2026-12-25)
 
 Fourteen findings, I-155 to I-168, each confirmed on the old engine before anything was changed; I-169 was found on the way. The fixes of the numbers were then read by reviewers of their own, three times, and what they found was fixed with them.
