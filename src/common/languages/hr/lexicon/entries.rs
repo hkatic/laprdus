@@ -1040,6 +1040,9 @@ pub(super) static ENTRIES: &[&str] = &[
     // di-jé-ta is not jat. Do not take dijete away from the child noun:
     // its spelling is ambiguous with the diet noun's G sg / N/A pl.
     "dij/e:t|a|i|u|o|om|ama",
+    // The words formed from it: HJP dȉjetālan, dijetètičār, dijètetskī,
+    // Školski rječnik dȉjētnī (ISSUES.md I-141).
+    "d^ijetalan", "d^ijetaln*", "d^ijetn*", "dijet/etičar*", "dijet/etičark*", "dij/etetsk*",
     // Mrežnik: dúša, dúšē, dȗši, dȗšu, dȗšo, dúšōm; N/A/V pl dȗše,
     // G pl dúšā, D/L/I pl dúšama. Isolated duše defaults to N/A plural.
     "d/u:š|a|om|ama", "d^u:š|i|u|o|e",

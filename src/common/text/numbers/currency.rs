@@ -518,13 +518,16 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
     if no_cents.is_none() && matches!(last_separator, b'.' | b',') {
         let repeated = a.separators.iter().position(|&s| s == last_separator) != Some(a.separators.len() - 1);
         if !repeated {
-            decimal = a.separators.len() > 1 || last_separator == b',' || last_group.len() != 3;
+            // (a zero is no group of thousands: 0.500 € was petsto eura, ISSUES.md I-135)
+            let after_zero = a.groups[0] == "0";
+            decimal = a.separators.len() > 1 || last_separator == b',' || last_group.len() != 3 || after_zero;
             // A single separator with three following digits is ambiguous.
             // Keep local dot grouping; a dollar amount also accepts the
             // common US comma grouping ($2,150). €2,150 stays decimal.
             if a.separators.len() == 1
                 && last_separator == b','
                 && last_group.len() == 3
+                && !after_zero
                 && currency == Some(Currency::Dollar)
             {
                 decimal = false;
@@ -534,6 +537,7 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
     let integer_groups = a.groups.len() - usize::from(decimal);
     if integer_groups > 1
         && (a.groups[0].len() > 3
+            || a.groups[0].starts_with('0')
             || (1..integer_groups).any(|k| a.groups[k].len() != 3 || a.separators[k - 1] != first_separator))
     {
         return None;

@@ -769,6 +769,23 @@ fn number_stem(digits: &str, words: &str, multiplicative: bool) -> String {
     }
 }
 
+/// The word a number makes with what it is written on to, and its end: 2x and
+/// 2-krat dvakrat, 2-letni dvoletni. `end` is the number's end, `words` are its
+/// words.
+fn compounded(t: Text, digits: &str, words: &str, end: usize) -> Option<(String, usize)> {
+    if t.at(end) == b'-' && t.lowercase_at(end + 1) {
+        let mut stop = end + 1;
+        while stop < t.len() && t.is_word(stop) && !t.is_digit(stop) {
+            stop += 1;
+        }
+        let word = t.str(end + 1, stop);
+        let times = word.starts_with("krat");
+        return (times || (word.len() >= 4 && !t.is_digit(stop)))
+            .then(|| (number_stem(digits, words, times) + word, stop));
+    }
+    t.times_end(end).map(|stop| (number_stem(digits, words, true) + "krat", stop))
+}
+
 /// A Slovenian 1, 2, 3 or 4 at the end of the number in [start, end) of the
 /// text agrees with what it counts (dvá dvé dvé, dvéh, dvéma; tríje trí, tréh,
 /// trém, trémi; štírje štíri, štírih, štírim, štírimi; èn êna êno: SSKJ²,
@@ -1603,6 +1620,12 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
                     return Some(stop);
                 }
             }
+            // 500–1.000 ljudi, 500-1.000 ljudi: petsto do tisoč; the loop reads
+            // the right number, as every one with its thousands set off
+            if t.thousands_range(digits, end) == Some(c) && t.thousands_end(c, link.is_dash()).is_some() {
+                out.push_str(&(range_left(r, digits, "tisoč", &prev.word, "") + &join));
+                return Some(c);
+            }
             // A hyphen joins a range only between small numbers or two
             // years (2-3 dni, 10-15 %, str. 98-102, 1991-2000); 716-844
             // is a telephone number
@@ -1625,6 +1648,15 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
                 return Some(unit_end);
             }
             let mut right_words = r.number_to_words(right);
+            // What a single number is written on to (2x, 2-krat, 2-letni)
+            // belongs to both: dvakrat do trikrat, dvoletni do triletni
+            // (ISSUES.md I-139)
+            if let Some((left, _)) = compounded(t, digits, &r.number_to_words(digits), right_end)
+                && let Some((right, stop)) = compounded(t, right, &right_words, right_end)
+            {
+                out.push_str(&(left + &join + &right));
+                return Some(stop);
+            }
             agree(t, i, right_end, &mut right_words);
             let noun = t.next_word(right_end);
             let left_words = range_left(r, digits, &right_words, &prev.word, lowercase_word(&noun));
@@ -1647,8 +1679,9 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
     // one number when the first group has 1 to 3 digits and every other one
     // exactly 3, not after a digit or a plus (+386 41 123 456), not before
     // more digits; a phone number with its leading zero (031 123 456) and
-    // single digits (1 2 3) are left as they are
-    if end - i <= 3 {
+    // single digits (1 2 3) are left as they are, and so is what follows a
+    // zero, which begins no such number (0 500)
+    if end - i <= 3 && digits != "0" {
         #[rustfmt::skip]
         const TELEPHONE: &[&str] = &[
             "telefon", "telefonu", "telefona", "tel", "telefonska", "telefonski", "faks", "faksu", "gsm", "mobitel",
@@ -1681,16 +1714,23 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
         let after_name = prev.capital && !starts_clause(if prev.ahead > 0 { t.at(prev.ahead - 1) } else { b'.' });
         // MP3 128 kbps: the number of a name glued to its letters is not the
         // first group of a number (the maintainer's report of 2026-11-25)
-        let glued_to_letters = i > 0 && t.is_letter(i - 1);
+        // (the right number of a range, 10 000–15 000, is none of these)
         if group_count > 0
-            && !phone
-            && !after_name
-            && !glued_to_letters
+            && (t.after_dash(i) || !(phone || after_name || t.after_letter(i)))
             && !t.is_separator_between_digits(pos)
-            && !(t.is_letter(pos) || t.at(pos) == b':')
+            && t.may_follow_thousands(pos, true, [MASCULINE_UNITS, FEMININE_UNITS])
+            && t.at(pos) != b':'
         {
             if let Some(unit) = unit_at(t, pos) {
                 return unit_words(out, &joined, unit);
+            }
+            if let Some(stop) = t.times_end(pos) {
+                out.push_str(&(number_stem(&joined, &r.number_to_words(&joined), true) + "krat"));
+                return Some(stop);
+            }
+            if let Some(right) = t.thousands_range(&joined, pos) {
+                out.push_str(&(r.number_to_words(&joined) + &Link::Dash.join()));
+                return Some(right);
             }
             let mut words = r.number_to_words(&joined);
             agree(t, i, pos, &mut words);
@@ -1701,21 +1741,30 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
 
     // Thousands separated by periods (132.457, the shared Slovenian path)
     // before a unit's sign: 1.000 € is tisoč evrov, 2.500 € dva tisoč petsto
-    // evrov
+    // evrov; and before the dash of a range: 1.000–2.000 ljudi, tisoč do dva
+    // tisoč. After a zero the period is the decimal point: 0.005 % was pet
+    // odstotkov (ISSUES.md I-135)
     let thousands_after = |pos: usize| t.at(pos) == b'.' && t.digits_end(pos + 1) == pos + 4;
-    if end - i <= 3 && thousands_after(end) {
+    if end - i <= 3 && digits != "0" && thousands_after(end) {
         let mut pos = end;
         let mut joined = digits.to_owned();
         while thousands_after(pos) {
             joined += t.str(pos + 1, pos + 4);
             pos += 4;
         }
-        if !t.is_separator_between_digits(pos)
-            && let Some(unit) = unit_at(t, pos)
-        {
+        if t.is_separator_between_digits(pos) {
+            return None;
+        }
+        if let Some(unit) = unit_at(t, pos) {
             return unit_words(out, &joined, unit);
         }
-        return None;
+        if let Some(stop) = t.times_end(pos) {
+            out.push_str(&(number_stem(&joined, &r.number_to_words(&joined), true) + "krat"));
+            return Some(stop);
+        }
+        let right = t.thousands_range(&joined, pos)?;
+        out.push_str(&(r.number_to_words(&joined) + &Link::Dash.join()));
+        return Some(right);
     }
 
     // A number compounded with a word by a hyphen or glued to x: 2-krat
@@ -1724,28 +1773,12 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
     // enosobno (SP 2001 dvákrat, dvóléten, desétlétnica), one word so the
     // lexicon's accent applies; not after a letter (A-2), not before a
     // capital (3-D)
-    if end - i <= 4 && (i == 0 || !t.is_word(i - 1)) && end < length {
-        let cardinal = r.number_to_words(digits);
-        if t.at(end) == b'-' && t.lowercase_at(end + 1) {
-            let mut stop = end + 1;
-            while stop < length && t.is_word(stop) && !t.is_digit(stop) {
-                stop += 1;
-            }
-            let word = t.str(end + 1, stop);
-            let times = word.starts_with("krat");
-            if times || (word.len() >= 4 && !t.is_digit(stop)) {
-                out.push_str(&number_stem(digits, &cardinal, times));
-                out.push_str(word);
-                return Some(stop);
-            }
-        }
-        let times_x = t.at(end) == b'x' && !t.is_letter(end + 1);
-        let times_sign = t.has(end, "×") && !t.is_letter(end + 2);
-        if times_x || times_sign {
-            out.push_str(&number_stem(digits, &cardinal, true));
-            out.push_str("krat");
-            return Some(end + if times_x { 1 } else { 2 });
-        }
+    if end - i <= 4
+        && !t.after_letter(i)
+        && let Some((words, stop)) = compounded(t, digits, &r.number_to_words(digits), end)
+    {
+        out.push_str(&words);
+        return Some(stop);
     }
 
     // The hour after ob: ob 5, ob 5h, ob 13 → ob petih, ob trinajstih, when
@@ -1791,12 +1824,19 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
 
     // A decimal with a unit's sign: 1,5 % ena cela pet odstotka, 2,50 € dve
     // celi petdeset evra (the genitive singular after a decimal)
-    if t.at(end) == b',' && t.is_separator_between_digits(end) {
+    if matches!(t.at(end), b',' | b'.') && t.is_separator_between_digits(end) {
         let fraction_end = t.digits_end(end + 1);
         if !t.is_separator_between_digits(fraction_end)
             && let Some((unit, unit_end, scale)) = unit_at(t, fraction_end)
         {
-            let words = decimal(r, digits, t.str(end + 1, fraction_end));
+            let fraction = t.str(end + 1, fraction_end);
+            let words = if t.at(end) == b',' {
+                decimal(r, digits, fraction)
+            } else {
+                let mut whole = r.number_to_words(digits);
+                feminine_two(&mut whole); // dve pika pet
+                whole + r.separator_words(b'.') + &r.digit_group_to_words(fraction)
+            };
             out.push_str(&format!("{words} {}{scale}", unit.genitive_singular));
             return Some(unit_end);
         }
