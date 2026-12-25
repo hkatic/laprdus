@@ -20,6 +20,25 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-170 The number of an article at the end of a sentence: *Vidi članak 5.*
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** left as a question by I-157; the maintainer's answer, 2026-12-25: an ordinal there too
+- **Was:** *Vidi članak pet*, while *članak 5. stavak 2. kaže* had *članak peti*
+- **Now:** *Vidi članak peti*, in the case of the label: *To je propisano u članku petom. Prema članku dvanaestom. Odluke se donose…, Točka treća.* The period still ends the sentence
+- **Found with it, and right now:**
+  - An abbreviated label is read as the word written out, also in the middle of a sentence: *Vidi čl. 5.* peti, *iz članka 5. st. 2.* drugog, *Briše se toč. 2.* druga, *Prema čl. 5. radnik ima* petom (it was *čl. peti radnik*), *u st. 3. riječi* trećem (*st. treće riječi*). In a list each article has the case of the list, past the names of laws: *Prema čl. 5. ZOR-a i čl. 6. Pravilnika*. In *U čl. 5. st. 2. mijenja se i glasi* the paragraph is the subject, *st. drugi*
+  - A period that is the ordinal's alone is silent: *Radnik (članak 5.) ima pravo, iz članka 5. (u daljnjem tekstu: radnik), Članak 10. – stavak 2. – točka a*. Years and lists too: *(2012. i 2013.) na području*
+  - *Stavka* as an item: *Račun, stavka 5.* peta, *Osporavam stavku 3.* treću; in *iz članka 5. stavka 2.* it stays the paragraph
+  - Serbian Cyrillic at the head of a sentence: *Члан 5. 1. Послодавац* was read as a date
+  - A law by its initials ends no sentence: *na osnovu čl. 39. ZPP odlučio je, čl. 28. st. 1. KZ/11*; nor does *Tarife, Odluke, Konvencije* behind an article in a list
+  - The number of a section behind an abbreviation is no date: *Prema toč. 4.3. ovog Ugovora*
+- **Still a cardinal:** a number without a period (*članak 5*, also *članci 5 i 6.* at the end), how many there are (*Broj članova 5., Broj usvojenih amandmana 12.*), a year (*Objavio je članak 2019.*), a section (*točka 3.1.*), a flat or a century (*br. 5, st. 3.*)
+- **Checked:** old engine against new on 994,495 sentences with a number in four languages (3,429 moved, none of them Slovenian); every kind of change was read, and three rounds of reviewers tried sentences of their own. Those sentences have next to no abbreviated labels, so the labels written out in them were abbreviated and the reading compared with that of the whole word: in sentences not used while the rules were written, 6,538 of 6,847 numbers are what they are behind the whole word, where 1,206 were before (5,343 better, 11 worse)
+- **Tests:** `the_number_of_an_article_that_ends_a_sentence_is_an_ordinal`, `an_abbreviated_label_has_the_case_of_the_word_written_out`, `an_abbreviated_label_in_a_list_and_behind_every_kind_of_word`, `an_abbreviated_label_among_laws_clauses_and_addresses`, `the_number_of_an_item_that_ends_a_sentence` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
 ### I-169 Nouns whose last letters look like a case ending: *1. problem*, *1. tim*
 
 - **Where:** the engine, Croatian, Serbian and Bosnian

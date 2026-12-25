@@ -132,6 +132,21 @@ Serbian *minut* is masculine, and in Serbian and Bosnian *stavka* is an item
   of what is not counted. A capital ends the sentence unless it is a law's
   (`law_follows()`: *u članku 5. Zakona o radu*). `numbered_label()` goes back over a
   list or a range to its label (*točke od 1. do 5.*, *stavovi 3, 4. i 5.*).
+- **At the end of a sentence the number behind a label is an ordinal too** (I-170,
+  the maintainer's decision: *Vidi članak 5.* peti): `label_at_end()`. Whether its
+  period is silent or also ends the sentence is `ordinal_period()`, which lists and
+  ranges ask too. `counts_labels()` keeps the cardinal (*Broj članova 5.*), and so does
+  a neighbour without a period (*članci 5 i 6.*, `is_behind_plain_number()`).
+- **An abbreviated label** (*čl., st., toč., tač., t.*) has the case of the word written
+  out: `case_of_abbreviated()` goes back over the labels before it
+  (`citation_before()`, and `cited_before()` past the names of laws in a list),
+  `governed_case()` asks the word before the first of them. A verb or a noun read in
+  the wrong case goes into one of its lists; what a word governs can be measured on
+  *članak, članka, članku, člankom* in a corpus. *Stavku* uses it too, for the item
+  beside the paragraph. **Corpora have next to no abbreviated labels**, so an old
+  against new comparison shows nothing here: abbreviate the labels written out in
+  them and compare the number with that of the whole word (95 % the same), and look
+  at what was right before and is not now.
 - **Ranks and rulers** (I-157): `before_verb()` (*Klub kao 3. ulazi*, *Marija je 3.
   došla*), `ruler_ending()` by a list of names (*Karlo 5. bio je*).
 - **Nouns like *problem, tim, razlog*** (I-169): their last letters are an ending's
