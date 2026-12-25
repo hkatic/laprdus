@@ -16,8 +16,8 @@
 //! it; docs/formant.md records the sources.
 
 use super::klatt::{NOISE_PEAKS, PARALLEL_FORMANTS};
-use crate::languages::es;
 use crate::languages::en;
+use crate::languages::es;
 
 /// Phones of standard Croatian/Serbian/Bosnian, including the allophones the
 /// synthesizer produces on its own ([ŋ], [ɕ], [ʑ], [ɣ], [dz], schwa), and the

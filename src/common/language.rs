@@ -47,15 +47,8 @@ impl Language {
     /// `accents_en.json`; [`dictionary_code`](Self::dictionary_code)): the
     /// three English accents share one set, and the first of them stands for
     /// it here.
-    pub const DICTIONARIES: [Language; 7] = [
-        Self::Croatian,
-        Self::Serbian,
-        Self::Bosnian,
-        Self::Slovenian,
-        Self::Polish,
-        Self::Spanish,
-        Self::EnglishUs,
-    ];
+    pub const DICTIONARIES: [Language; 7] =
+        [Self::Croatian, Self::Serbian, Self::Bosnian, Self::Slovenian, Self::Polish, Self::Spanish, Self::EnglishUs];
 
     /// Language and region: "hr-HR", "sr-RS", "bs-BA", "sl-SI", "pl-PL",
     /// "es-419" (419 is the UN M49 code of Latin America and the Caribbean,
@@ -144,6 +137,12 @@ impl Language {
             0x141A | 0x201A | 0x641A | 0x681A | 0x781A => Some(Self::Bosnian), // bs-*-BA, bs-Cyrl, bs-Latn, bs
             0x0024 | 0x0424 => Some(Self::Slovenian),                          // sl, sl-SI
             0x0015 | 0x0415 => Some(Self::Polish),                             // pl, pl-PL
+            // The accent nearest to the region, as english_of_region()
+            0x0C09 | 0x1409 => Some(Self::EnglishAu), // en-AU, en-NZ
+            // en-GB, en-IE, en-ZA, en-JM, en-029, en-BZ, en-TT, en-ZW, en-HK, en-IN, en-MY, en-SG
+            0x0809 | 0x1809 | 0x1C09 | 0x2009 | 0x2409 | 0x2809 | 0x2C09 | 0x3009 | 0x3C09 | 0x4009 | 0x4409
+            | 0x4809 => Some(Self::EnglishGb),
+            _ if lcid & 0x3FF == 0x09 => Some(Self::EnglishUs), // en, en-US, en-CA, en-PH
             _ => None,
         }
     }
@@ -359,6 +358,9 @@ mod tests {
         }
         assert_eq!((Language::from_lcid(0x101A), Language::from_lcid(0x201A)), (Some(Croatian), Some(Bosnian)));
         assert_eq!(Language::from_lcid(0x0015), Some(Polish));
+        for (lcid, accent) in [(0x0009, EnglishUs), (0x1009, EnglishUs), (0x1809, EnglishGb), (0x1409, EnglishAu)] {
+            assert_eq!(Language::from_lcid(lcid), Some(accent), "{lcid:#06X}");
+        }
         for lcid in [0, 0x0407, 0x0807, 0x1000, 0x042F] {
             assert_eq!(Language::from_lcid(lcid), None, "{lcid:#06X}");
         }

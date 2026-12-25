@@ -427,9 +427,18 @@ mod tests {
     fn the_formant_voices_are_named_in_every_language() {
         use Language::*;
         let names = |id| Language::ALL.map(|language| find(id).unwrap().name_in(language).unwrap());
-        assert_eq!(names("zvonko"), ["Zvonko", "Milorad", "Senad", "Boštjan", "Janusz", "Mateo", "Michael", "Michael", "Michael"]);
-        assert_eq!(names("stojan"), ["Krešimir", "Stojan", "Enes", "Matjaž", "Franciszek", "Gabriel", "John", "John", "John"]);
-        assert_eq!(names("mirsad"), ["Ante", "Aleksandar", "Mirsad", "Jernej", "Piotr", "Rafael", "Chris", "Chris", "Chris"]);
+        assert_eq!(
+            names("zvonko"),
+            ["Zvonko", "Milorad", "Senad", "Boštjan", "Janusz", "Mateo", "Michael", "Michael", "Michael"]
+        );
+        assert_eq!(
+            names("stojan"),
+            ["Krešimir", "Stojan", "Enes", "Matjaž", "Franciszek", "Gabriel", "John", "John", "John"]
+        );
+        assert_eq!(
+            names("mirsad"),
+            ["Ante", "Aleksandar", "Mirsad", "Jernej", "Piotr", "Rafael", "Chris", "Chris", "Chris"]
+        );
         for voice in VOICES {
             assert_eq!(voice.name_in(voice.language), Some(voice.display_name), "{}", voice.id);
             assert!(voice.speaks(voice.language), "{}", voice.id);
