@@ -103,6 +103,7 @@ Rules of the layout:
 | `language.rs` | `Language`: codes, LCIDs, names, `Language::parse()` |
 | `dictionary/` | Pronunciation, spelling and emoji dictionaries |
 | `markup/` | SSML (`ssml.rs`) and voice tags (`tags.rs`) as pieces of text with a style, and the pieces of one sentence as one passage (`passage.rs`); `.claude/rules/markup.md` |
+| `text/characters.rs` | `normalize()`: letters in one piece (a base letter and its combining mark), no invisible characters, before anything reads the text |
 | `text/clauses.rs` | Clause segmentation at punctuation (`split_clauses()`), pause settings |
 | `text/marks.rs` | Marks the number converter leaves for the front end: a short pause inside a clause, the longer pause before a cell's address, the letters of a designation such as A17 |
 | `text/numbers/` | `NumberReader`, the language-neutral part of number reading: number-to-words up to centillions (`cardinal.rs`), the scan of the text (`mod.rs`, `scan.rs`), telephone numbers (`phone.rs`), currency amounts (`currency.rs`), cell addresses (`cells.rs`). The grammar of a language is its `Grammar` in `languages/<code>/numerals.rs` |

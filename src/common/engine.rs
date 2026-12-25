@@ -23,6 +23,7 @@ use crate::markup::tags::{self, TagState};
 use crate::markup::{HostLocks, Markup, Piece, Spelling, Style, TextOptions, passage, ssml};
 use crate::params::{NumberMode, PauseSettings, SpellingMode, VoiceParams, spelling_rate_factor};
 use crate::prosody::Delivery;
+use crate::text::characters::{compose, normalize};
 use crate::text::clauses::{Clause, split_clauses};
 use crate::text::frontend::{UserLexicon, is_foreign_letter, is_letter_name, letter_name, spelling_letter};
 use crate::text::numbers::{NumberReader, restore_carried_points};
@@ -933,7 +934,7 @@ impl Engine {
     /// ([`synthesize_announcement`](Self::synthesize_announcement)), or text.
     fn speak_text(&mut self, text: &str, manner: &Manner<'_>, out: &mut Output<'_>) -> Result<(), Error> {
         if let [style] = manner.styles
-            && let Some(announcement) = Announcement::of(text)
+            && let Some(announcement) = Announcement::of(&normalize(text))
         {
             // Short: synthesized whole, then handed over in chunks.
             self.begin_utterance()?;
@@ -964,6 +965,9 @@ impl Engine {
         } else {
             self.begin_utterance()?
         }
+        // Letters in one piece, and nothing invisible inside the words, before
+        // anything reads them: the dictionaries, the numbers, the front end
+        let text = &*normalize(text);
         if text.is_empty() {
             return Ok(()); // valid, just no audio
         }
@@ -1126,6 +1130,7 @@ impl Engine {
 
     fn spell(&mut self, text: &str, final_pause: bool) -> Result<(Vec<i16>, u32), Error> {
         self.begin_utterance()?;
+        let text = &*compose(text); // one letter, not a letter and its caron
         let pause_samples = samples_in(self.params.pause_settings.spelling_pause_ms);
         let extra_pause_factor = 1.0 / f64::from(spelling_rate_factor(self.params.spelling_speed)) - 1.0;
 
@@ -2156,6 +2161,35 @@ mod tests {
         // Before the dictionaries: a user entry with a period matches it
         engine.add_pronunciation("v1.5", "verzija ena pet", true, true);
         assert_eq!(engine.preprocess("v1\u{2024}5", false), "verzija ena pet");
+    }
+
+    /// A letter written as its base and a combining mark, and characters
+    /// nobody sees inside a word, are the same samples as the plain text
+    /// (ISSUES.md I-128, I-129): in text, in a dictionary's word, in an
+    /// announcement of a character and spelled.
+    #[test]
+    fn a_text_sounds_the_same_however_its_letters_are_written() {
+        let mut engine = zvonko();
+        engine.add_pronunciation("Čakovec", "Čakovac", true, true);
+        engine.add_pronunciation("z\u{30C}aba", "krastača", true, true);
+        for language in [Croatian, Slovenian] {
+            engine.set_language(Some(language));
+            for (written, plain) in [
+                ("c\u{30C}as\u{30C}a i kuc\u{301}a", "čaša i kuća"),
+                ("C\u{30C}akovec", "Čakovec"),
+                ("z\u{30C}aba", "žaba"),
+                ("raz\u{AD}u\u{AD}mije\u{AD}vanje", "razumijevanje"),
+                ("do\u{200B} 7. lis\u{AD}to\u{AD}pada", "do 7. listopada"),
+                ("Nazovi \u{202A}+385 91 234 5678\u{202C}", "Nazovi +385 91 234 5678"),
+                ("Obrisano c\u{30C}", "Obrisano č"),
+            ] {
+                assert_eq!(engine.synthesize(written).unwrap(), engine.synthesize(plain).unwrap(), "{plain}");
+            }
+            let spelled = engine.synthesize_spelled("c\u{30C}", true).unwrap();
+            assert_eq!(spelled, engine.synthesize_spelled("č", true).unwrap());
+        }
+        // Nothing but what cannot be seen: valid, and no audio
+        assert!(engine.synthesize("\u{AD}\u{200B}").unwrap().is_empty());
     }
 
     /// Numbers, dictionary entries and emoji read as in the text without

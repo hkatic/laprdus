@@ -1,6 +1,7 @@
 //! Text on its way to the synthesizers: clauses, the marks the number
 //! converter leaves, and what a language's front end must provide.
 
+pub mod characters;
 pub mod clauses;
 pub mod cyrillic;
 pub mod frontend;

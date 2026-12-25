@@ -4,8 +4,8 @@
 use crate::formant::phones::Ph;
 use crate::text::frontend::Word;
 use crate::text::frontend::letters::{
-    consonant_phone, eq, find, has_at, has_vowel, is_consonant_letter, is_one_of, is_syllabic_r, is_vowel_letter,
-    starts_with, tail, vowel_phone,
+    consonant_phone, ends_with, ends_with_any, eq, find, has_at, has_vowel, is_consonant_letter, is_one_of,
+    is_syllabic_r, is_vowel_letter, starts_with, tail, vowel_phone,
 };
 use crate::text::frontend::tokenizer::{phonemize_letter_sound, rewrite_foreign};
 
@@ -25,6 +25,76 @@ fn splits_nj(w: &[char], i: usize) -> bool {
     PATTERNS.iter().any(|&(pattern, n_offset)| i >= n_offset && has_at(w, i - n_offset, pattern))
 }
 
+/// Whether the letters are nothing but prefixes of verbs, "ne" and "polu"
+/// among them: "", "za", "ispro", "neraz".
+fn is_prefixes(w: &[char]) -> bool {
+    #[rustfmt::skip]
+    const PREFIXES: [&str; 27] = [
+        "do", "is", "iz", "na", "nad", "ne", "o", "ob", "od", "ot", "po", "pod", "polu", "pre", "preo", "pri", "pro",
+        "ras", "raz", "s", "sa", "samo", "u", "us", "uz", "z", "za",
+    ];
+    w.is_empty() || PREFIXES.iter().any(|prefix| starts_with(w, prefix) && is_prefixes(&w[prefix.chars().count()..]))
+}
+
+/// Whether the "ije" at `i` before a v is jat. Most are not: the surnames in
+/// -ijević (Dimitrijević), the adjectives and names in -ijev (litijev,
+/// natrijev, Kijev, Matijevac). Jat are cijev, crijevo, lijevo, kolijevka,
+/// popijevka, gnijev, prijevod, the gerund in -nijevši (donijevši) and the
+/// verbs in -ijevati (zalijevati, sijevati, uspijevati, razumijevati,
+/// zahtijevati), known by their root and what may stand before it. The
+/// letters of the words were compared with the Hunspell dictionaries of the
+/// three languages (ISSUES.md I-123).
+fn is_jat_before_v(w: &[char], i: usize) -> bool {
+    // The roots whatever stands before them ...
+    #[rustfmt::skip]
+    const ROOTS: [&str; 23] = [
+        "cr", "gr", "zr", "star", "pl", "kl", "žal", "bol", "snabd", "probd", "oskud", "azum", "eum", "sm", "mn",
+        "žnj", "ht", "sp", "slavop", "psalmop", "prekor", "privol", "izvol",
+    ];
+    // ... and those told from a loan (kalijev, radijev, magnezijev,
+    // Grigorijev, Prokopijev) by the verb's prefixes
+    const PREFIXED_ROOTS: [&str; 10] = ["l", "d", "s", "z", "p", "gor", "um", "sn", "gn", "natp"];
+    let (head, rest) = (&w[..i], tail(w, i + 3));
+    if starts_with(rest, "vić") {
+        return ends_with_any(head, &["cr", "pl"]); // Crijević; plijevićemo
+    }
+    if starts_with(rest, "vši") {
+        return true; // donijevši
+    }
+    if ends_with(head, "pr") {
+        return !ends_with(head, "ipr"); // prijevod, autoprijevoz; Ciprijev
+    }
+    if ends_with(head, "kol") {
+        return ["vk", "vc", "vč"].iter().any(|after| starts_with(rest, after)); // kolijevka; Nikolijev
+    }
+    // dvocijevni, bescijevni, višecijevni; kalcijev, Lucijev
+    if ends_with(head, "c") {
+        return eq(head, "c") || ends_with_any(head, &["oc", "sc", "šec"]);
+    }
+    // The verbs of these have an a after the v: nadijevati, nasmijevati;
+    // osmijev, vanadijev
+    if ends_with_any(head, &["d", "sm"]) && !starts_with(rest, "va") && !starts_with(rest, "vk") {
+        return false;
+    }
+    if ends_with_any(head, &["krajnjel", "krajnjol", "ultral"]) || (eq(head, "is") && starts_with(rest, "va")) {
+        return true;
+    }
+    ends_with_any(head, &ROOTS)
+        || PREFIXED_ROOTS
+            .iter()
+            .any(|root| ends_with(head, root) && is_prefixes(&head[..head.len() - root.chars().count()]))
+}
+
+/// The loans whose "ije" is two syllables before another consonant than those
+/// of the rules in `is_ije_diphthong()`: di-je-ce-za, pi-je-tet, Vi-jet-nam,
+/// va-ri-je-tet, au-di-jen-ci-ja, ka-ri-jes.
+#[rustfmt::skip]
+const LOANS_WITH_IJE: [&str; 30] = [
+    "dijecez", "dijego", "pijedestal", "marijehamn", "bijekcij", "mijelin", "mijelit", "mijelij", "pijelit",
+    "principijel", "arijel", "torijel", "pijemont", "rekvijem", "tantijem", "bijenal", "trijenal", "ijencij", "sapijens", "ficijens",
+    "karijes", "fijest", "sijest", "vijetnam", "varijet", "pijetet", "servijet", "marijet", "tonijet", "fonijet",
+];
+
 /// "ije" as the long reflex of jat is one syllable, [i̯eː] (lijep, mlijeko,
 /// vrijeme). It stays two syllables at the end of a word (nije, prije), in
 /// verb and comparative endings (pijem, starijeg) and in loans (klijent).
@@ -40,7 +110,8 @@ fn is_ije_diphthong(w: &[char], i: usize) -> bool {
     if eq(rest, "te") {
         return is_one_of(w, &["dijete", "svijete", "cvijete"]);
     }
-    if is_one_of(rest, &["g", "ga", "mu", "h"]) && has_vowel(&w[..i]) {
+    // starijeg; čijeg, čijemu
+    if is_one_of(rest, &["g", "ga", "mu", "h"]) && (has_vowel(&w[..i]) || w[i - 1] == 'č') {
         return false;
     }
     if starts_with(rest, "nt") {
@@ -48,8 +119,14 @@ fn is_ije_diphthong(w: &[char], i: usize) -> bool {
     }
     // The inserted a of G plural pacìjenātā removes the -nt- cue above,
     // but i-je remains two syllables just as in pacijent and pacijentima;
-    // so in ambijènata (the accent queue of 22 December 2026)
-    if is_one_of(w, &["pacijenata", "ambijenata"]) {
+    // so in ambijènata (the accent queue of 22 December 2026), klijenata
+    if eq(rest, "nata") {
+        return false;
+    }
+    if after == 'v' {
+        return is_jat_before_v(w, i);
+    }
+    if LOANS_WITH_IJE.iter().any(|loan| find(w, loan).is_some()) {
         return false;
     }
     // The loans in -ier (ka-ri-jé-ra, pre-mì-jer, ba-ri-jé-ra, ho-te-lì-jer,
@@ -87,12 +164,13 @@ fn is_ije_diphthong(w: &[char], i: usize) -> bool {
             return false;
         }
     }
+    // So do those of piti (popìjen, ìspijen): no jat goes on with -pijen
+    if w[i - 1] == 'p' && after == 'n' {
+        return false;
+    }
     // The passive participles of viti with a prefix (razvìjen, sàvijen,
-    // zàvijen, ùvijen, prìvijen): vi-jen, not jat
-    if w[i - 1] == 'v'
-        && after == 'n'
-        && is_one_of(&w[..i - 1], &["raz", "sa", "za", "u", "pre", "iz", "po", "od", "oba", "pod", "nad", "pri"])
-    {
+    // zàvijen, ùvijen, prìvijen, nerazvijen): vi-jen, not jat
+    if w[i - 1] == 'v' && after == 'n' && i > 1 && is_prefixes(&w[..i - 1]) {
         return false;
     }
     if starts_with(w, "dijet")

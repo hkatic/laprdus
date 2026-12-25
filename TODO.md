@@ -14,6 +14,25 @@ They do not run yet: steps on the maintainer's side are open, and they are not a
 - At the second night, the first is still on the page (I-113).
 - With the Apple secrets: the build reaches the testers' groups (I-105), and "Re-run failed jobs" of a night whose upload went through (I-102).
 
+## A tenth code review of `beta` (2026-12-25)
+
+Twelve findings, I-123 to I-134, each confirmed before anything is changed.
+
+In order:
+
+1. [x] *-ije-* of two syllables: *Dimitrijević*, *Kijev*, *popijena* (I-123; the commit of this entry)
+2. [x] Neuter nouns in *-e*: *21. stoljeće* (I-124; the commit of this entry)
+3. [x] Ranges that begin with 1: *1-2 dana* (I-125; the commit of this entry)
+4. [x] Ranges of ordinals with a blank before the hyphen: *10. - 15. svibnja* (I-126; the commit of this entry)
+5. [x] Fractions: *1/2 žličice* (I-127; the commit of this entry)
+6. [x] Slovenian *ob 1 šoli* (I-131; the commit of this entry)
+7. [x] Invisible characters inside a word (I-128; the commit of this entry)
+8. [x] Letters written with a combining mark (I-129; the commit of this entry)
+9. [x] Letters of neighbouring languages: *Erdoğan* (I-130; the commit of this entry)
+10. [ ] SAPI5: the language ids of Serbian (I-132)
+11. [ ] The CLI and arguments that are not UTF-8 (I-133)
+12. [ ] Android: a slider moved twice quickly (I-134)
+
 ## Prices still read wrongly (2026-12-24)
 
 Found in the review of the prices behind a dash or in brackets (I-106, confirmed).
