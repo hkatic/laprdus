@@ -315,6 +315,8 @@ def test_check_box(theme, start, shots):
         return [pixels[(y * width + left) * 4:(y * width + right) * 4]
                 for y in range(rect.top - dialog_rect.top, rect.bottom - dialog_rect.top)]
 
+    # Windows may open a dialog with the access keys and the focus shown
+    user32.SendMessageW(app.main, 0x0127, 1 | 3 << 16, 0)  # WM_CHANGEUISTATE: UIS_SET, both cues
     plain = shown()
     user32.SendMessageW(box, 0x00F5, 0, 0)  # BM_CLICK
     ticked = shown()
