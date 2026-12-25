@@ -14,6 +14,20 @@ They do not run yet: steps on the maintainer's side are open, and they are not a
 - At the second night, the first is still on the page (I-113).
 - With the Apple secrets: the build reaches the testers' groups (I-105), and "Re-run failed jobs" of a night whose upload went through (I-102).
 
+## An eleventh code review of `beta` (2026-12-25)
+
+Seven findings, I-135 to I-141, each confirmed on the old engine before anything was changed. I-136 was confirmed by reading the code.
+
+In order:
+
+1. [x] Decimals with a leading zero: *0.005 mg* (I-135; the commit of this entry)
+2. [x] The Configurator and a dictionary that is not UTF-8 (I-136; the commit of this entry)
+3. [x] Thousands before a dash, a unit or a degree sign: *10.000–15.000 kuna* (I-137; the commit of this entry)
+4. [x] Ranges of ordinals with one period: *5-7. listopada* (I-138; the commit of this entry)
+5. [x] *2-3x dnevno*, *2-3-dnevni* (I-139; the commit of this entry)
+6. [x] The gender in ranges from 1 to 5 or more: *1-6 igrača* (I-140; the commit of this entry)
+7. [x] The words formed from *dijeta* (I-141; the commit of this entry)
+
 ## A tenth code review of `beta` (2026-12-25)
 
 Twelve findings, I-123 to I-134, each confirmed before anything is changed.
