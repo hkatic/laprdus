@@ -15,60 +15,16 @@ Nothing at the moment.
 
 ## Fixed, waiting for confirmation
 
-### I-197 NVDA split *iPhone* and *MP3* before Laprdus got them
+### I-198 In NVDA *20 °C* was *dvadeset C*, and *125.pdf* had its *točka*
 
-- **Where:** the NVDA add-on, through its own driver and through SAPI5
-- **Reported:** found while the listening test of 2026-12-26 was written
-- **Was:** NVDA's built-in speech dictionary writes *i Phone*, *You Tube*, *MP 3*, *A 17*, *0x 80070005*, so what was fixed in the engine did not reach a user of NVDA: *iPhone* was not *Ajfon* (I-46, I-54), *MP3 128 kbps* was *tri tisuće sto dvadeset osam* (I-7), and a hexadecimal number was a number of millions (I-179)
-- **Now:** while Laprdus speaks, that one dictionary leaves the words alone, but for two capitals or more before a word (*NVDA Object*). The user's own dictionaries of NVDA work as before, and other synthesizers get NVDA's rules
-- **Checked:** with the code and the tables of the installed NVDA 2026.3.3; the layout of its earlier versions by a model
-- **Test:** `test_builtin_dictionary` (`tests/nvda/test_global_plugin.py`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear, in NVDA: *iPhone*, *MP3 128 kbps*
-
-### I-196 NVDA took away signs that a number is read by
-
-- **Where:** the NVDA add-on, through its own driver and through SAPI5; the engine
-- **Reported:** found while the listening test of 2026-12-26 was written
-- **Was:** with the punctuation off, NVDA drops the period of *1., 2. i 3. razred*, the slash of *2023./2024.* and *1/2* and the sign of *20 °C* (*dvadeset C*), and at every level it says *minus* for the hyphen of *10.-15. svibnja* and *10%-20%*. So I-127, I-147, I-148, I-158, I-161, I-164 and I-167 were right in every program but NVDA. It also puts a space where a soft hyphen was (I-128)
-- **Now:** the add-on carries these signs past NVDA as characters no table of NVDA names, and the engine reads them as the signs again. The punctuation level still decides what is named: a lone *20 %* is as before, and from the level *some* on NVDA names the slash
-- **Checked:** every text with a number in the engine's tests, 2,223, through the tables of the installed NVDA: of 293 that NVDA changed with the punctuation off, 152 are left, nearly all with a plus, a lone percent sign or an underscore
-- **Known:** quotation marks or asterisks before a price with a dash (*„Pizza“ - 8 €*) still make it *minus osam eura* in NVDA, which writes two spaces there
+- **Where:** the NVDA add-on, through its own driver and through SAPI5, in NVDA 2025.1 and later; the engine
+- **Reported:** the maintainer, 2026-12-26, in the results of the listening test: I-161, I-167 and the degrees of I-196 (the rest of which is confirmed), and the word *točka* in *125.pdf* and *1.mp3* with the punctuation off (I-143, I-6)
+- **Was:** NVDA's Unicode normalization, by default on since 2025.1, runs after its symbols. It made a blank and a loose mark of the character the add-on carried the degree sign as, and an ordinary period of the one it carried the period as, which the engine then read. The sentences had been checked with NVDA's symbols and dictionaries, but without its normalization
+- **Now:** the degree sign and the period before a letter are carried as two characters that no table of NVDA names and normalization leaves alone. The second sign of *5°-10°*, without a C, is carried too
+- **Checked:** every sentence of the two listening files, 264, through the code of the installed NVDA with normalization: as the files say (two lines of the first file give the reading of other programs, with *točka*). The same check on the add-on before gave the five sentences of the report and no other
 - **Tests:** `test_signs` (`tests/nvda/test_global_plugin.py`), `the_carried_signs_of_a_number_are_themselves_again` (`src/common/text/numbers/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** by ear, in NVDA: *1., 2. i 3. razred*, *2023./2024.*, *10%-20%*, *20 °C*
-
-### I-195 Slovenian decimals in NVDA: *2,5* was *dveh celih, pet*
-
-- **Where:** the NVDA add-on, Slovenian
-- **Reported:** found while the listening test of 2026-12-26 was written
-- **Was:** NVDA's Slovenian table writes a decimal comma as *celih,*, so the engine got *2 celih,5*
-- **Now:** *dve celi pet*: the add-on carries the comma as it does the period
-- **Tests:** `test_signs` (`tests/nvda/test_global_plugin.py`), `the_carried_signs_of_a_number_are_themselves_again` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear, in NVDA; the listener
-
-### I-194 The Slovenian hour at the end of a sentence: *Pridem ob 5.*
-
-- **Where:** the engine, Slovenian
-- **Reported:** found while the listening test of 2026-12-26 was written
-- **Was:** *ob pet*, *ob ena*; right only without the period, before `!` and `?`
-- **Now:** *ob petih*, *ob enih* before a period, a comma and a colon too (SP 2001 *pét*: *priti ob petih*). *Ob 5. uri* stays *ob peti uri*, and the first of several (*ob 5, 6 in 7*) is as before
-- **Checked:** old engine against new on 49,000 Slovenian sentences and texts with a number: only such hours moved. The same number before each of `.`, `,`, `:`, `!`, `?` and `)` behind 17 Slovenian and 16 Croatian prepositions and verbs: no other reading depends on the sign
-- **Test:** `a_slovenian_hour_before_a_punctuation_mark` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** the listener
-
-### I-193 A version behind a name that a dictionary rewrites was still a date
-
-- **Where:** the engine, all four languages, wherever the bundled dictionary is loaded
-- **Reported:** found while the listening test of 2026-12-26 was written; what I-142 had left
-- **Was:** *Koristim iOS 18.2.* and *Windows 8.1.* were *osamnaestog drugog* and *osmog prvog* in the programs, though right in the engine's tests: the numbers are read after the pronunciation dictionary, which makes *AjOEs* and *Vindous* of the names. An entry of the user's (*Claude* as *Klod*) did the same
-- **Now:** *osamnaest točka dva*, *osam točka jedan*: the names are looked for before the dictionaries are applied
-- **Checked:** old engine against new on 68,000 texts with a number, with the bundled dictionary and one of a user's: 119 moved, by this and I-194, each as intended
-- **Test:** `a_version_behind_a_rewritten_name_is_no_date` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear: *Koristim iOS 18.2.*, *Koristim Windows 8.1.*
+- **To confirm:** the maintainer, in NVDA: *Vani je 20 °C.*, *Temperatura 5 °C–10 °C.*, *22 °C→24 °C*, *Otvori 125.pdf.*, *Pusti 1.mp3.* I-6, I-143, I-161 and I-167 go with it
 
 ### I-192 The log of the Apple speech extension could hold spoken text
 
@@ -204,18 +160,6 @@ Nothing at the moment.
 - **Was:** *za dvije s doručkom*; Slovenian *za dve s zajtrkom*
 - **Now:** *za dva s doručkom*: before a number or a word in the instrumental the *s* is the preposition; *traje 2 s* stays *dvije*
 - **Test:** `an_s_before_the_instrumental_is_no_second` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear
-
-### I-179 A hexadecimal number: *0x80070005*
-
-- **Where:** the engine, every language
-- **Reported:** a fourteenth code review of `beta`, 2026-12-26
-- **Was:** *nula puta osamdeset milijuna sedamdeset tisuća pet*
-- **Now:** digit by digit with its letters by name: *nula iks osam nula nula sedam…*, in both number modes
-- **Not told apart:** *0x0*, which is *nula puta nula* as before
-- **English and Spanish:** their readers do not reach the shared rule and have one of their own, on their branches
-- **Test:** `a_hexadecimal_number_is_read_digit_by_digit` (`src/common/text/numbers/tests.rs`)
 - **Fixed in:** the commit of this entry
 - **To confirm:** by ear
 
@@ -382,17 +326,6 @@ Nothing at the moment.
 - **Fixed in:** the commit of this entry
 - **To confirm:** by the listener: *2-2,5 metrov*, *1-1,5 let*
 
-### I-164 Several seasons: *u sezoni 2019./20. i 2020./21.*
-
-- **Where:** the engine, all four languages
-- **Reported:** a thirteenth code review of `beta`, 2026-12-25
-- **Was:** only the last was read as a season; the first was *dvije tisuće devetnaest./dvadeset*, with the end of a sentence in it
-- **Now:** both, with the short pause of a slash: *u sezoni dvije tisuće devetnaestoj, dvadesetoj i dvije tisuće dvadesetoj, dvadeset prvoj*. In lists too (*2009./10., 2010./11. i 2011./12.*). A season with one period or a hyphen has its case as well: *u sezoni 2020/21. igrao je* *dvadeset prvoj*, *od 1998-99.* *devedeset devete*
-- **Checked:** old engine against new on 994,495 sentences with a number in four languages; every kind of change was read
-- **Tests:** `several_seasons` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear
-
 ### I-163 Several classes with letters: *učenici 5. a i 5. b razreda*
 
 - **Where:** the engine, all four languages
@@ -445,17 +378,6 @@ Nothing at the moment.
 - **Now:** *bez jednog krumpira, od jednog poglavlja, za jednu postaju, od jednog do dva krumpira*. The nouns and adjectives with these endings are named, from hrLex and srLex 1.3 (CLARIN.SI); the list of common verbs grew with them, for I-157. Behind a preposition *udaje, izdaje, predaje, pobjedi* are nouns: *nakon druge udaje, u prvoj pobjedi*. Found with it and right now: *s 1 medaljom* (*jednom*), *od 101 odluka*, *od preostalih 21 poglavlja* (*jednog*), *od ukupno 21 zemlje*
 - **Checked:** old engine against new on 994,495 sentences with a number in four languages; every kind of change was read
 - **Tests:** `nouns_spelled_like_verbs_are_counted` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear
-
-### I-158 *godina* behind a year: *školska 2023./2024. godina*
-
-- **Where:** the engine, Croatian, Serbian and Bosnian
-- **Reported:** a thirteenth code review of `beta`, 2026-12-25
-- **Was:** *Nova školska dvadeset trećih, dvadeset četvrtih godina*, *Nova 2011. godina* *jedanaestih*: the word is also the genitive plural of decades. Found with it: *do 80. godina* was *do osamdesetog godina*
-- **Now:** *dvadeset treća, dvadeset četvrta godina*, *jedanaesta godina*, *do osamdesetih godina*. A decade is told by the word before it: *početkom 1990. godina, konac 80. godina* keep *-ih*, as do two round years, *1960-1970. godina*, and what *prošlog stoljeća* follows. *Kad je počela 1990. godina* is one year
-- **Checked:** old engine against new on 994,495 sentences with a number in four languages; every kind of change was read
-- **Tests:** `godina_behind_a_year_is_the_nominative` (`src/common/text/numbers/tests.rs`)
 - **Fixed in:** the commit of this entry
 - **To confirm:** by ear
 
@@ -559,28 +481,6 @@ Nothing at the moment.
 - **Fixed in:** the commit of this entry
 - **To confirm:** by ear: *1. dio*, *Igrač 1 dobiva*. A rarer verb can still be taken for a noun
 
-### I-148 Two ordinals with a slash: *školska godina 2023./2024.*
-
-- **Where:** the engine, all four languages
-- **Reported:** a twelfth code review of `beta`, 2026-12-25
-- **Was:** the first was a cardinal and ended a sentence: *dvije tisuće dvadeset tri. / dvije tisuće dvadeset četiri*, *u noći dvadeset četiri. / dvadeset petog prosinca*; so did the first date of *31.12./1.1.*
-- **Now:** *školska godina dvije tisuće dvadeset treća, dvije tisuće dvadeset četvrta*, *u noći dvadeset četvrtog, dvadeset petog prosinca*, with the short pause of a date between them. Slovenian years stay cardinals
-- **Checked:** old engine against new on 324,000 sentences with a number (news, leaflets, web pages, programs): 148,000 Croatian, 68,000 Serbian, 45,000 Bosnian, 62,000 Slovenian
-- **Tests:** `ordinals_joined_by_a_slash_have_a_short_pause` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear: *školska godina 2023./2024.*; the listener: *šolsko leto 2023./2024.*
-
-### I-147 Ordinals with a comma: *1., 2. i 3. razred*
-
-- **Where:** the engine, all four languages
-- **Reported:** a twelfth code review of `beta`, 2026-12-25
-- **Was:** every number but the last two was a cardinal and ended the sentence: *jedan. drugi i treći razred*; *učenici 1., 3. i 5. razreda* was *treća i peta razreda*
-- **Now:** *prvi, drugi i treći razred, učenici prvog, trećeg i petog razreda, u nultom, drugom i šestom tjednu*, all with the ending of the noun they share. Where nothing is counted the periods end sentences as before; two numbers with only a comma are left alone (*u stavku 3., 5. svibnja*)
-- **Checked:** old engine against new on 324,000 sentences with a number (news, leaflets, web pages, programs): 148,000 Croatian, 68,000 Serbian, 45,000 Bosnian, 62,000 Slovenian
-- **Tests:** `ordinals_joined_by_commas_share_their_noun` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear: *1., 2. i 3. razred*; the listener: *v 1., 2. in 3. razredu*
-
 ### I-146 Numbered steps in small letters: *1. otvorite aplikaciju*
 
 - **Where:** the engine, all four languages
@@ -624,17 +524,6 @@ Nothing at the moment.
 - **Tests:** `the_number_of_a_file_is_no_ordinal` (`src/common/text/numbers/tests.rs`)
 - **Fixed in:** the commit of this entry
 - **To confirm:** by ear: *125.pdf*. Extensions that are words (*bat, log, dat*) are not in the list
-
-### I-142 Versions, marks and sections were read as dates: *iOS 18.2.*
-
-- **Where:** the engine, all four languages
-- **Reported:** a twelfth code review of `beta`, 2026-12-25
-- **Was:** at the end of a sentence *iOS osamnaestog drugog*, *Windows osmog prvog*, *Ocjena je četvrtog petog*, *slika trećeg četvrtog prikazuje*, *Chrome 18.2.12* a full date
-- **Now:** *osamnaest točka dva, četiri točka pet, slika tri točka četiri prikazuje*. Behind the names of systems, programs and standards, the words for a version, a section or a mark, also with *je, iznosi, od* between. Any other such number is the date it was (*Vidimo se 18.2.*, *Na primjer 5.3.*), and so is *verzija 18.2.2026.*
-- **Checked:** old engine against new on 324,000 sentences with a number (news, leaflets, web pages, programs): 148,000 Croatian, 68,000 Serbian, 45,000 Bosnian, 62,000 Slovenian. *U dijelu 6.1.* of the medicine leaflets alone moved some 200 times
-- **Tests:** `versions_marks_and_sections_are_no_dates` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear: *Koristim Firefox 18.2.*, *Ocjena je 4.5.* A program that is not in the list is still read as a date. The names a dictionary rewrites, iOS and Windows among them: I-193
 
 ### I-141 The words formed from *dijeta* lost a syllable
 
@@ -777,28 +666,6 @@ Nothing at the moment.
 - **Tests:** `a_letter_and_its_mark_are_one_letter` (`src/common/text/characters.rs`), `a_text_sounds_the_same_however_its_letters_are_written` (`src/common/engine.rs`)
 - **Fixed in:** the commit of this entry
 - **To confirm:** the maintainer, by ear: the name of a file made on a Mac, or *čaša i kuća* (written so here)
-
-### I-128 A soft hyphen or another invisible character split a word
-
-- **Where:** the engine, all four languages; texts of web pages
-- **Reported:** a tenth code review of `beta`, 2026-12-25
-- **Was:** *razumijevanje* with soft hyphens, as web pages have it, was read as four words, each with a stress
-- **Now:** soft hyphens, zero-width characters and the marks of the direction of text are left out before anything reads the text. The joiner inside an emoji stays, and a zero-width space behind a punctuation mark
-- **Checked:** the same samples as the plain text
-- **Tests:** `what_cannot_be_seen_is_not_there` (`src/common/text/characters.rs`), `a_text_sounds_the_same_however_its_letters_are_written` (`src/common/engine.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** the maintainer, by ear: a web page with soft hyphens, or *raz­u­mije­vanje* (three soft hyphens in this word)
-
-### I-127 The lower number of a fraction agreed with the noun
-
-- **Where:** the engine, all four languages
-- **Reported:** a tenth code review of `beta`, 2026-12-25
-- **Was:** *1/2 žličice* was read *jedan dvije žličice*. In Slovenian the *dve* of *ena dve ure* is right, the name of the number; there *1/2 meseca* had *dva*
-- **Now:** *jedan dva žličice*, as *1/2* alone; Slovenian *ena dve*, whatever follows
-- **Left as it is:** a fraction is not said in words (*pola žličice*)
-- **Tests:** `the_lower_number_of_a_fraction_does_not_agree` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** the maintainer, by ear: *1/2 žličice soli*, *3/2 godine*
 
 ### I-126 A range of ordinals with a blank before its hyphen was cut in two
 
@@ -1494,15 +1361,6 @@ Nothing at the moment.
 - **Fixed in:** d6763bd, and ddaaaa4 (the review: a lone letter R after a vowel had the shortest r; the segments of each r are now tested)
 - **To confirm:** the Slovenian tester (questions 4 and 8 of 2026-12-11), the Croatian tester (question 13)
 
-### I-54 The technical words in their case forms
-
-- **Where:** Croatian, Serbian, Bosnian (the bundled dictionary is every language's)
-- **Reported:** the Croatian tester's answer to question 12 of 2026-12-10: the case forms too, iPhonea Ajfona, na iPhoneu na Ajfonu, Windowsa Vindousa, u Windowsima u Vindousima, na iPadu na Ajpedu.
-- **Was:** the fourteen entries of I-46 match the whole word only; iPhonea, Windowsima are read by their letters ("iphonea", "vindovsima").
-- **Now:** nine entries of `data/hr/dictionary.json` take the Croatian and Slovenian endings, the longer first (iPhone also without its e, iPad, iPod, Windows, TestFlight, github `(oma|ima|ih|ov|om|a|u|e|i)?`, VoiceOver also the -ja endings, boost `(om|a|u|e)?`, play `(em|a|u)?`): iPhonea Ajfona, na iPadu Ajpedu, u Windowsima u Vindousima; iPhones, playlist, player, boosted, iPadOS and Windows-aplikacija as before. mac is left out (maca, macu), and PC and the -OS systems, written with a hyphen (PC-a): after every acronym the hyphenated ending is read as a word (USB-a u es be a), a question for the testers. Croatian reads the forms on the first syllable already; Slovenian `HAND_ENTRIES` put them there (ájfon, ájped, ájpod, gíthab, fláit, búust, víndous; óver by -ja). Test: `technical_words_of_the_bundled_dictionary_in_every_language`; `docs/formant.md`, "The technical words in their case forms"; both changelogs.
-- **Fixed in:** e232efe, and ed95db8 (the review: the Slovenian verb overja, of overjati, is no longer VoiceOver's genitive, which is read only inside VoisOverja)
-- **To confirm:** the Croatian tester; the Slovenian forms the Slovenian tester
-
 ### I-53 Croatian: the adjective prav before a noun
 
 - **Where:** Croatian only; Serbian and Bosnian since I-87
@@ -1562,15 +1420,6 @@ Nothing at the moment.
 - **Now:** whole forms in `HAND_ENTRIES` of `sl/lexicon.rs`, on the syllable English stresses (CMUdict; Wiktionary /ˌmækoʊˈɛs/ for macOS: ajoès, mék oès), the stressed e and o long and close as in the English loans of SP 2001 (ménedžer, ténis, séndvič, džéz; pilót, krós); Fran has none of the names. The dictionary's spellings and the English ones with their Slovenian case forms: mésindžer, džípiti, ínstagram, tíktok, féjzbuk, vátsap, jútjub, gúgl, džímeil, májkrosoft, áutluk, lúkaut, víndous; Facebook, Microsoft, WhatsApp, YouTube, Google, Gmail, Outlook in the forms the dictionary does not rewrite (na Facebooku, Microsofta, Microsoftovih, na YouTubu; SUK 1.1 has them), with the dictionary's sounds; spótifi, fírefoks, cópilot, pínterest, úber, póver (PowerPoint), tvítter, víber, nétfliks, díscord, dròpboks, réddit, each with its case forms; the unstressed e of an English -er is a full e and the noun goes by -ja, as kompjúter -ja [kompjúter], skéner, póster, láser of SSKJ² and SP 2001 (Twitter, Viber had a schwa). Telegram, spelled like the telegrám of SSKJ², is télegram only with a capital inside a clause (Pošlji na Telegram, na Telegramu; Telegram je prišel and telegram stay telegrám: `APP_NAMES_INSIDE` in `sl/readings.rs`). Messenger and WinTalker take the Slovenian endings in the bundled dictionary too (Messengerja, Messengerjem: Mesindžerja ...), the longer endings first, since the whole-word check does not take a match back. WinTalker is Vintóker, on the second syllable as the maintainer asked for it (vin-TO-ker, the Croatian accent lexicon's; Slovenian had read it on the first syllable, víntokər): a question for the tester. Netflix was right alone, and its case forms now follow it (na Netflixu nétfliksu had been netflíksu); Glovo, Wolt, Bolt, Android (SSKJ² andróid) and Signal were right and are kept. Windows has its case forms spelled the English way too (na Windowsu, which the dictionary does not rewrite, had been vindóusu), and Google and YouTube their possessives (Googlove, YouTubov). Slovenian *Windows meni* is the menu again: the meni rule knew Windows by its letters, vindovs, and the dictionary's Vindous of I-46 had made it the verb méni. Copilot keeps its c, read [ts] as before: a question for the tester. A form list after spelling=pronunciation now puts the ending on both sides (`facebook=féjzbuk|a` is facebooka=féjzbuka; it gave every form the same key), in `Lexicon::add()` and in `slovenian_words.py`, which mirrors it. The generated tables regenerate byte for byte. SUK 1.1, all sentences through the old and the new build: the 66 tokens that move are forms of Facebook, Microsoft, Twitter and Google, each to the first syllable. The golden corpus, every set rendered by the library and the dictionary before this round and after it: 28 Slovenian renderings differ, each with an app name (Instagram, Messenger, ChatGPT, TikTok, WinTalker, gmail, and their forms) or a word of the dictionary's I-46 (boost, iPhone); every other Slovenian rendering is the same. Tests: `slovenian_app_names_on_the_first_syllable_2026_12_10` in `sl/tests.rs`, `slovenian_app_names_through_the_bundled_dictionary` in `tests/formant.rs`.
 - **Fixed in:** cb169ee, and 930b0dd (the review: Windows, the possessives of Google and YouTube, Windows meni)
 - **To confirm:** the Slovenian tester
-
-### I-46 Technical words in the bundled dictionary
-
-- **Where:** Croatian, Serbian, Bosnian, Slovenian
-- **Reported:** the Croatian tester's list of 2026-12-10, for the four languages, whole words only, whatever the letters: iOS = AjOEs, MacOS = MekOEs, mac = Mek, VoiceOver = VoisOver, TestFlight = TestFlait, iPhone = Ajfon, iPad = Ajped, iPadOS = AjPedOEs, iPod = Ajpod, boost = buust, play = plej, Windows = Vindous, PC = PiiSii, github = GitHab.
-- **Was:** read by the letters as written: "ios", "macos", "voiceover", "testflikht", "iphone", "boost", "plaj", "vindovs", PC spelled "pe ce".
-- **Now:** the fourteen entries in `data/hr/dictionary.json`, the bundled dictionary for every language, as the tester wrote them, case-insensitive and whole words only (iPhonea, playlist, macro, boosted, Windowsima, PCja stay as they were). The doubled vowels of buust and PiiSii are read as two vowels by the front ends, but sound as one: Zvonko holds the first u of buust for about 100 ms and the second 5 dB softer for about 60 ms, with no dip between them, as a long vowel whose end falls (written bȗst, the vowel would hold its level for 170 ms); kept as written (the tester's answer of 2026-12-10: right so). In the golden corpus four lines change, each by its word: two English sentences with boost, iPhone, iphone. Test: `technical_words_of_the_bundled_dictionary_in_every_language` in `tests/formant.rs`.
-- **Fixed in:** 4c574cb
-- **To confirm:** the Croatian tester
 
 ### I-45 HRT in capitals is the broadcaster
 
@@ -1913,16 +1762,6 @@ The six Spanish entries below come from one report and were mended together, eac
 - **Now:** one capital before a word written with a capital is a letter of its own: "ha sìgnal" ("hə sìgnal" with letter sounds), "e sìgnal", in every language; JBuilder, VActor likewise. CDom, TVom, TVjem, PCjevske, CDovima, TVGuide, PDFom stay one word. One known miss: a capitalized acronym's letters inside a word (REXX's "REstructured") is read "er estructured".
 - **Fixed in:** 3278496
 - **To confirm:** the maintainer, by ear: is the stress of ESignal right now?
-
-### I-7 `MP3 128 kbps` was read as one number
-
-- **Where:** every language
-- **Found:** 2026-11-26, while checking I-6
-- **Was:** "MP tri tisuće sto dvadeset osam kbps". The rule for thousands separated by spaces joins the 3 of MP3 with 128.
-- **Wanted:** "MP tri, sto dvadeset osam kbps"
-- **Now:** "MP tri", the pause before a number after a designation, "sto dvadeset osam kbps", in every language
-- **Fixed in:** 530a91e
-- **To confirm:** the maintainer
 
 ### I-6 MP3, MP4, MPEG4, ID3 were read as ordinals
 
