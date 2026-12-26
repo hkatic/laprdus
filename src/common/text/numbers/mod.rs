@@ -27,12 +27,16 @@ use std::borrow::Cow;
 pub(crate) const DOT_LEADER: char = '\u{2024}';
 const DOT_LEADER_STR: &str = "\u{2024}";
 /// The other signs a host may carry so: the full width slash and percent, the
-/// Arabic decimal separator (a comma), the ring above (a degree sign) and the
-/// hyphen that breaks no line, which is U+2010 behind NVDA's normalization.
+/// Arabic decimal separator (a comma), the hyphen that breaks no line, which is
+/// U+2010 behind NVDA's Unicode normalization, and two that normalization leaves
+/// alone (ISSUES.md I-198): the ring point (a degree sign; the ring above, which
+/// it splits into a blank and a loose mark, is read too) and the raised dot (the
+/// period between a number and a letter).
 const CARRIED_SLASH: char = '\u{FF0F}';
 const CARRIED_PERCENT: char = '\u{FF05}';
 const CARRIED_COMMA: char = '\u{066B}';
-const CARRIED_DEGREE: char = '\u{02DA}';
+const CARRIED_DEGREES: [char; 2] = ['\u{2E30}', '\u{02DA}'];
+const CARRIED_LETTER_PERIOD: char = '\u{2E33}';
 const CARRIED_HYPHENS: [char; 2] = ['\u{2010}', '\u{2011}'];
 
 /// The text with the signs of its numbers as they were written, so that every
@@ -51,7 +55,8 @@ const CARRIED_HYPHENS: [char; 2] = ['\u{2010}', '\u{2011}'];
 /// voices alike. Where no number is concerned they are left as they are.
 pub(crate) fn restore_carried_signs(text: &str) -> Cow<'_, str> {
     let carried = |c: char| {
-        matches!(c, DOT_LEADER | CARRIED_SLASH | CARRIED_PERCENT | CARRIED_COMMA | CARRIED_DEGREE)
+        matches!(c, DOT_LEADER | CARRIED_LETTER_PERIOD | CARRIED_SLASH | CARRIED_PERCENT | CARRIED_COMMA)
+            || CARRIED_DEGREES.contains(&c)
             || CARRIED_HYPHENS.contains(&c)
     };
     if !text.contains(carried) {
@@ -77,7 +82,7 @@ pub(crate) fn restore_carried_signs(text: &str) -> Cow<'_, str> {
             {
                 '.'
             }
-            DOT_LEADER if digit_behind && next.is_alphabetic() => {
+            DOT_LEADER | CARRIED_LETTER_PERIOD if digit_behind && next.is_alphabetic() => {
                 if next.is_lowercase() {
                     glued.push(out.len());
                 }
@@ -87,7 +92,7 @@ pub(crate) fn restore_carried_signs(text: &str) -> Cow<'_, str> {
             // 24/7, 2023./2024., 5.a/5.b
             CARRIED_SLASH if (behind == '.' || behind.is_alphanumeric()) && next.is_ascii_digit() => '/',
             CARRIED_PERCENT if number_behind() => '%',
-            CARRIED_DEGREE if number_behind() => '\u{B0}',
+            _ if CARRIED_DEGREES.contains(&c) && number_behind() => '\u{B0}',
             // 10%-20%, 10.-15., €-30
             _ if CARRIED_HYPHENS.contains(&c)
                 && next.is_ascii_digit()

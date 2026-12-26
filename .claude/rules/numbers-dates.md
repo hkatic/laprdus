@@ -494,10 +494,11 @@ NVDA names (checked in the hr, sr, bs, sl and en tables, symbols and CLDR), and
 
 | Sign | Carried as | Where, and up to which level |
 |------|-----------|------------------------------|
-| `.` behind a digit | U+2024 | before `,` `;` `:` (below *all*), a dash (below *most*), a letter or a slash and a digit (below *some*) |
+| `.` behind a digit | U+2024 | before `,` `;` `:` (below *all*), a dash (below *most*), a slash and a digit (below *some*) |
+| `.` between a digit and a letter | U+2E33 | below *some* |
 | `/` | U+FF0F | between numbers, below *some* |
 | `%` | U+FF05 | in a range only, both of them, below *most* |
-| `°` | U+02DA | before C or F and in a range, every level |
+| `°` | U+2E30 | before C or F and in a range, every level |
 | `,` | U+066B | between digits, where the table does not keep it |
 | `-` | U+2011 | behind `.` `%` `‰` `°` `€` `$` `£` and before a digit, below *most* |
 
@@ -507,6 +508,12 @@ NVDA names (checked in the hr, sr, bs, sl and en tables, symbols and CLDR), and
 - **A period before a letter** (`7.listopada`, `125.pdf`) is carried whatever the word is; the
   engine keeps it for an ordinal and drops it for a file name, since only
   `silent_dot_end()` knows the two apart.
+- **NVDA's Unicode normalization** (NFKC, by default on since 2025.1) runs after the
+  symbols and the dictionaries (`processText(..., normalize=True)`; I-198). It makes the
+  sign itself of U+2024, U+FF0F and U+FF05, which is what the engine would do. A carrier
+  the engine has to tell from the sign, or whose normal form is not the sign, must be one
+  it leaves alone: until 2026-12-26 the degree was U+02DA, which became a blank and a
+  loose mark (*20 C*), and the period of *125.pdf* U+2024, which became one that is read.
 - **Not used**, because a table names them: U+2010, U+2044, U+2215, U+201A, U+2212,
   U+00AD. U+2010 is read as the hyphen all the same: NVDA's Unicode normalization
   makes it of U+2011.
@@ -515,9 +522,9 @@ NVDA names (checked in the hr, sr, bs, sl and en tables, symbols and CLDR), and
   `the_carried_signs_of_a_number_are_themselves_again` of
   `src/common/text/numbers/tests.rs` hold the same examples.
 - **Before a fix of a number is called done for NVDA**, put its sentence through
-  NVDA's own `processSpeechSymbols()` and dictionaries at the level *none*: most
-  users have the punctuation off, and the engine's tests do not see what is lost
-  there.
+  NVDA's own `processText()` at the level *none*, with `normalize=True`: most
+  users have the punctuation off and all have the normalization on, and the
+  engine's tests do not see what is lost there.
 
 The filter follows `LangChangeCommand`s as `speech.speak()` does (automatic
 language and dialect switching): the stretch's locale decides the probe, and

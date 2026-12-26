@@ -51,6 +51,7 @@ import shutil
 import sys
 import tempfile
 import types
+import unicodedata
 import webbrowser
 
 # The names of the checks hold Slovenian letters (č, š, ž), which a console
@@ -378,7 +379,8 @@ def test_dates():
     check("hyphens are NVDA's at the level most", spaced("2026-11-18", 200) == "2026-11-18")
 
 
-PERIOD, SLASH, PERCENT, COMMA, DEGREE, HYPHEN = "\u2024\uff0f\uff05\u066b\u02da\u2011"
+PERIOD, SLASH, PERCENT, COMMA, DEGREE, HYPHEN = "\u2024\uff0f\uff05\u066b\u2e30\u2011"
+PERIOD_BEFORE_LETTER = "\u2e33"
 
 
 def test_signs():
@@ -388,7 +390,7 @@ def test_signs():
     the_carried_signs_of_a_number_are_themselves_again."""
     live = plugin.GlobalPlugin()
     laprdus = Synth("laprdus", "zvonko")
-    p, s, r, c, d, h = PERIOD, SLASH, PERCENT, COMMA, DEGREE, HYPHEN
+    p, s, r, c, d, h, l = PERIOD, SLASH, PERCENT, COMMA, DEGREE, HYPHEN, PERIOD_BEFORE_LETTER
 
     def out(text, level=0, language="hr_HR"):
         settings(level, language)
@@ -411,19 +413,26 @@ def test_signs():
         ("2023./2024.", "2023%s%s2024." % (p, s), 100),
         ("u sezoni 2020/21. je", "u sezoni 2020%s21. je" % s, 100),
         ("24./25. prosinca", "24%s%s25. prosinca" % (p, s), 100),
-        ("5.a/5.b razred", "5%sa%s5%sb razred" % (p, s, p), 100),
+        ("5.a/5.b razred", "5%sa%s5%sb razred" % (l, s, l), 100),
         ("1/2 žličice", "1%s2 žličice" % s, 100),
         ("+385/91/234-5678", "+385%s91%s234-5678" % (s, s), 100),
-        ("7.listopada", "7%slistopada" % p, 100),
-        ("Račun 125.pdf", "Račun 125%spdf" % p, 100),
+        ("7.listopada", "7%slistopada" % l, 100),
+        ("Račun 125.pdf", "Račun 125%spdf" % l, 100),
         ("20 °C", "20 %sC" % d, None),
         ("17°–19°C", "17%s–19%sC" % (d, d), None),
+        ("5°–10°", "5%s–10%s" % (d, d), None),
         ("22 °C→24 °C", "22 %sC→24 %sC" % (d, d), None),
     ):
         for level in (0, 100, 200, 300):
             expected = carried if until is None or level < until else text
             got = out(text, level)
             check("level %d: %a is %a, got %a" % (level, text, expected, got), got == expected)
+    # NVDA's Unicode normalization, by default on since 2025.1, runs after the
+    # symbols: it makes the sign itself of a carrier, or leaves it alone (I-198)
+    for carrier, normalized in ((p, "."), (s, "/"), (r, "%"), (h, "\u2010"), (c, c), (d, d), (l, l)):
+        got = unicodedata.normalize("NFKC", "5%s5" % carrier)
+        check("normalization makes %a of %a" % (normalized, carrier), got == "5%s5" % normalized)
+    check("a range of degrees with a hyphen", out("5°-10° i 3°") == "5%s%s10%s i 3°" % (d, h, d))
     # A sign no number is read by is NVDA's
     for text in (
         "20 %", "5 + 3", "5 °", "10 % - 20 %", "10-15", "-5", "datoteka.txt", "konec.", "A/B", "PS/2", "1. mjesto",
