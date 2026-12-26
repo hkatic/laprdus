@@ -109,6 +109,7 @@ Polish, found in the merge of 2026-12-25 and not done; it needs Polish sources f
 
 Spanish, found in the merge of 2026-12-25 and not done; it needs Spanish sources first (`languages/es/reading.rs`):
 
+- [ ] Ordinals in NVDA 2025.1 and later (found 2026-12-26 with I-198): its Unicode normalization, which runs last, writes the raised letters as plain ones, so *1.º piso*, *1º piso*, *2.ª vez* reach the engine as *1⸳o piso*, *1o piso*, *2⸳a vez* and are read *uno o piso*, *dos a vez*. *1.er piso* arrives as *1⸳er*, whose period the engine takes for a file name's (*uno er*). The reader has to know these forms, or the add-on to carry the two letters
 - [ ] Ranges with a hyphen or an en dash say nothing between the two: *8:30-16:00* is *ocho y treinta-dieciséis*, *8:30–16:00*, *5 °C–10 °C*, *2-2,5 metros* (I-156, I-167); *10%-20%* is *diez% menos veinte%*
 - [ ] The offset of a time zone: *2026-11-11T11:09-05:00*
 
