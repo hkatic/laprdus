@@ -541,10 +541,11 @@ Nothing at the moment.
 - **Reported:** an eleventh code review of `beta`, 2026-12-25
 - **Was:** every noun in *-a* in no list was feminine: *1-6 igrača* was *jedna do šest igrača*, *1-10 pitanja* *jedna*; *1-5 gostiju* was *jednu*, *1-5 sekundi* *jednoj*, *nakon 1-5 minuta* *jednog*
 - **Now:** *jedan do šest igrača, jedno do deset pitanja, jedan do pet gostiju, jedna do pet sekundi, nakon jedne do pet minuta* (Serbian *jednog*, where *minut* is masculine), *s jednim do pet prijatelja*; *2-5 žlica* is *dvije do pet žlica*. The gender comes from lists of the commonest nouns and from endings; a noun in neither is masculine
+- **Again, 2026-12-26:** behind a verb the range is its object: *Igra ima jednog do šest igrača* (I-125)
 - **Checked:** on the genitive plurals in *-a* of hrLex and srLex 1.3, by frequency: 96 of 100 are right in Croatian and Serbian, 56 and 54 before
 - **Tests:** `a_range_from_one_to_five_or_more_has_the_nouns_gender` (`src/common/text/numbers/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** the maintainer, by ear: *1-6 igrača*, *1-5 gostiju*, *2-5 žlica*. Rarer nouns can still have the wrong gender
+- **To confirm:** the maintainer, by ear: *Igra ima 1-6 igrača*. Rarer nouns can still have the wrong gender
 
 ### I-139 What a range is written on to was lost: *2-3x dnevno*
 
@@ -684,11 +685,13 @@ Nothing at the moment.
 - **Reported:** a tenth code review of `beta`, 2026-12-25
 - **Was:** *1-2 dana* was read *jedna do dva dana*, *1-2 godine* *jedne do dvije godine*, *2-5 godina* *dva do pet godina*, Slovenian *1–3 leta* *ena do tri leta*
 - **Now:** *jedan do dva dana*, *jedna do dvije godine*, *jedno do dva mjesta*, *za jednu do dvije godine*, *dvije do pet godina*; Slovenian *eno do tri leta*, *en do dva meseca*, *eno do pet let*
+- **Again, 2026-12-26:** the maintainer's results: a range behind a verb is its object and has the accusative (*Traje jednu do dvije godine, Popij jednu do dvije tablete, Igra ima jednog do šest igrača*), and people and animals have it behind *za* too. *Treba, dolazi, prođe, potrebna je* and the head of a sentence keep the nominative. The same for numbers written as words (*Traje 1 do 2 dana, 1 ili 2 godine*) and for units (*Traje jednu min*)
 - **Left as it is:** *Lotus 1-2-3* is still taken for a range; masculine and neuter nouns the lists do not know take the masculine
 - **Checked:** old engine against new on the golden corpus and on 8,867 sentences of SUK 1.1 with a digit; the Slovenian forms in SSKJ² and SP 2001
-- **Tests:** `a_range_that_begins_with_one_has_the_nouns_gender` (`src/common/text/numbers/tests.rs`)
+- **Checked, 2026-12-26:** old engine against new on all sentences of hr500k and SETimes.SR; of the numbers from one to nine there that a verb counts, no nominative became an accusative (59 of 59), and 21 of 34 accusatives are read as such in Croatian, 13 before
+- **Tests:** `a_range_that_begins_with_one_has_the_nouns_gender`, `a_range_from_one_has_the_case_its_verb_asks_for` (`src/common/text/numbers/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** the maintainer, by ear: *1-2 dana*, *1-2 godine*, *za 1-2 godine*; the listener, Slovenian: *1–3 leta*, *1–2 meseca*, *1–5 let*
+- **To confirm:** the maintainer, by ear: *Traje 1-2 godine*, *Popij 1-2 tablete*, *Igra ima 1-6 igrača*; the listener, Slovenian: *1–3 leta*, *1–2 meseca*, *1–5 let*
 
 ### I-124 Neuter nouns in *-e* took the feminine numeral
 

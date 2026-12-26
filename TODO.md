@@ -16,6 +16,7 @@ They do not run yet: steps on the maintainer's side are open, and they are not a
 
 ## The results of the listening test (2026-12-26)
 
+- [x] Ranges behind a verb: *Igra ima 1-6 igrača*, *Traje 1-2 godine* (I-125, I-140; the commit of this entry)
 - [x] SAPI5 finds the voice for every language id (I-132; the commit of this entry)
 
 ## The listening test (2026-12-26)
