@@ -78,7 +78,8 @@ pub(crate) fn restore_carried_signs(text: &str) -> Cow<'_, str> {
                 '.'
             }
             DOT_LEADER if digit_behind && next.is_alphabetic() => {
-                if next.is_lowercase() {
+                // 1.º and 2.ª are ordinals in Spanish, and nowhere a file name
+                if next.is_lowercase() && !matches!(next, 'º' | 'ª') {
                     glued.push(out.len());
                 }
                 '.'
