@@ -20,6 +20,61 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-197 NVDA split *iPhone* and *MP3* before Laprdus got them
+
+- **Where:** the NVDA add-on, through its own driver and through SAPI5
+- **Reported:** found while the listening test of 2026-12-26 was written
+- **Was:** NVDA's built-in speech dictionary writes *i Phone*, *You Tube*, *MP 3*, *A 17*, *0x 80070005*, so what was fixed in the engine did not reach a user of NVDA: *iPhone* was not *Ajfon* (I-46, I-54), *MP3 128 kbps* was *tri tisuće sto dvadeset osam* (I-7), and a hexadecimal number was a number of millions (I-179)
+- **Now:** while Laprdus speaks, that one dictionary leaves the words alone, but for two capitals or more before a word (*NVDA Object*). The user's own dictionaries of NVDA work as before, and other synthesizers get NVDA's rules
+- **Checked:** with the code and the tables of the installed NVDA 2026.3.3; the layout of its earlier versions by a model
+- **Test:** `test_builtin_dictionary` (`tests/nvda/test_global_plugin.py`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear, in NVDA: *iPhone*, *MP3 128 kbps*
+
+### I-196 NVDA took away signs that a number is read by
+
+- **Where:** the NVDA add-on, through its own driver and through SAPI5; the engine
+- **Reported:** found while the listening test of 2026-12-26 was written
+- **Was:** with the punctuation off, NVDA drops the period of *1., 2. i 3. razred*, the slash of *2023./2024.* and *1/2* and the sign of *20 °C* (*dvadeset C*), and at every level it says *minus* for the hyphen of *10.-15. svibnja* and *10%-20%*. So I-127, I-147, I-148, I-158, I-161, I-164 and I-167 were right in every program but NVDA. It also puts a space where a soft hyphen was (I-128)
+- **Now:** the add-on carries these signs past NVDA as characters no table of NVDA names, and the engine reads them as the signs again. The punctuation level still decides what is named: a lone *20 %* is as before, and from the level *some* on NVDA names the slash
+- **Checked:** every text with a number in the engine's tests, 2,223, through the tables of the installed NVDA: of 293 that NVDA changed with the punctuation off, 152 are left, nearly all with a plus, a lone percent sign or an underscore
+- **Known:** quotation marks or asterisks before a price with a dash (*„Pizza“ - 8 €*) still make it *minus osam eura* in NVDA, which writes two spaces there
+- **Tests:** `test_signs` (`tests/nvda/test_global_plugin.py`), `the_carried_signs_of_a_number_are_themselves_again` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear, in NVDA: *1., 2. i 3. razred*, *2023./2024.*, *10%-20%*, *20 °C*
+
+### I-195 Slovenian decimals in NVDA: *2,5* was *dveh celih, pet*
+
+- **Where:** the NVDA add-on, Slovenian
+- **Reported:** found while the listening test of 2026-12-26 was written
+- **Was:** NVDA's Slovenian table writes a decimal comma as *celih,*, so the engine got *2 celih,5*
+- **Now:** *dve celi pet*: the add-on carries the comma as it does the period
+- **Tests:** `test_signs` (`tests/nvda/test_global_plugin.py`), `the_carried_signs_of_a_number_are_themselves_again` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear, in NVDA; the listener
+
+### I-194 The Slovenian hour at the end of a sentence: *Pridem ob 5.*
+
+- **Where:** the engine, Slovenian
+- **Reported:** found while the listening test of 2026-12-26 was written
+- **Was:** *ob pet*, *ob ena*; right only without the period, before `!` and `?`
+- **Now:** *ob petih*, *ob enih* before a period, a comma and a colon too (SP 2001 *pét*: *priti ob petih*). *Ob 5. uri* stays *ob peti uri*, and the first of several (*ob 5, 6 in 7*) is as before
+- **Checked:** old engine against new on 49,000 Slovenian sentences and texts with a number: only such hours moved. The same number before each of `.`, `,`, `:`, `!`, `?` and `)` behind 17 Slovenian and 16 Croatian prepositions and verbs: no other reading depends on the sign
+- **Test:** `a_slovenian_hour_before_a_punctuation_mark` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the listener
+
+### I-193 A version behind a name that a dictionary rewrites was still a date
+
+- **Where:** the engine, all four languages, wherever the bundled dictionary is loaded
+- **Reported:** found while the listening test of 2026-12-26 was written; what I-142 had left
+- **Was:** *Koristim iOS 18.2.* and *Windows 8.1.* were *osamnaestog drugog* and *osmog prvog* in the programs, though right in the engine's tests: the numbers are read after the pronunciation dictionary, which makes *AjOEs* and *Vindous* of the names. An entry of the user's (*Claude* as *Klod*) did the same
+- **Now:** *osamnaest točka dva*, *osam točka jedan*: the names are looked for before the dictionaries are applied
+- **Checked:** old engine against new on 68,000 texts with a number, with the bundled dictionary and one of a user's: 119 moved, by this and I-194, each as intended
+- **Test:** `a_version_behind_a_rewritten_name_is_no_date` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Koristim iOS 18.2.*, *Koristim Windows 8.1.*
+
 ### I-192 The log of the Apple speech extension could hold spoken text
 
 - **Where:** the Apple speech extension
@@ -583,7 +638,7 @@ Testers are named by role only.
 - **Checked:** old engine against new on 324,000 sentences with a number (news, leaflets, web pages, programs): 148,000 Croatian, 68,000 Serbian, 45,000 Bosnian, 62,000 Slovenian. *U dijelu 6.1.* of the medicine leaflets alone moved some 200 times
 - **Tests:** `versions_marks_and_sections_are_no_dates` (`src/common/text/numbers/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** by ear: *Koristim iOS 18.2.*, *Ocjena je 4.5.* A program that is not in the list is still read as a date
+- **To confirm:** by ear: *Koristim Firefox 18.2.*, *Ocjena je 4.5.* A program that is not in the list is still read as a date. The names a dictionary rewrites, iOS and Windows among them: I-193
 
 ### I-141 The words formed from *dijeta* lost a syllable
 

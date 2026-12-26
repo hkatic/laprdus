@@ -14,6 +14,23 @@ They do not run yet: steps on the maintainer's side are open, and they are not a
 - At the second night, the first is still on the page (I-113).
 - With the Apple secrets: the build reaches the testers' groups (I-105), and "Re-run failed jobs" of a night whose upload went through (I-102).
 
+## The listening test (2026-12-26)
+
+The maintainer goes through the fixes that wait for a confirmation with a text file of sentences and what is to be heard. Each sentence was put through the text processing of the installed NVDA first, which showed five faults:
+
+1. [x] *Koristim iOS 18.2.* (I-193; the commit of this entry)
+2. [x] *Pridem ob 5.* (I-194; the commit of this entry)
+3. [x] Slovenian decimals in NVDA (I-195; the commit of this entry)
+4. [x] The signs NVDA takes away (I-196; the commit of this entry)
+5. [x] The words NVDA splits (I-197; the commit of this entry)
+
+- [ ] Remove from both files what the maintainer confirms
+
+Left for later:
+
+- [ ] *„Pizza“ - 8 €* in NVDA with the punctuation off is *minus osam eura* (see I-196)
+- [ ] Two capitals and more with an ending written on to them (*SMSova, HDZa, USBom*) are read as a word by the engine and split in the wrong place by NVDA. The spelling with a hyphen (*SMS-ova*) is right
+
 ## A fourteenth code review of `beta` (2026-12-26)
 
 Twenty findings, I-173 to I-192. Each was confirmed before anything was changed: seventeen on the old engine, and I-178, I-191 and I-192 by reading the code. The maintainer decided two of them the same day: ranges of three digits (I-189) and the entries of the user's dictionary (I-191).

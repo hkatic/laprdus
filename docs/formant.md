@@ -8950,10 +8950,20 @@ Laprdus speaks it
    asked of NVDA (`processSpeechSymbols(locale, "0.0", level)` must give
    `0.0`): in practice Slovenian alone. The engine reads a one dot leader
    between two ASCII digits as the period again, first thing in
-   `Engine::preprocess()` (`restore_carried_points()` in
+   `Engine::preprocess()` (`restore_carried_signs()` in
    `src/common/text/numbers/mod.rs`), so dates, `ob 8.30`, `od 8.30 do
    16.00`, `3.14`, `132.457` and addresses reach every number rule as written:
-   Slovenian gets the text Croatian gets.
+   Slovenian gets the text Croatian gets. The decimal comma, of which the
+   Slovenian table makes the word *celih*, goes the same way (U+066B).
+
+Since 2026-12-26 the filter carries the other signs a number is read by as well
+(`_signs.py`): with the punctuation off NVDA drops the periods of *1., 2. i 3.
+razred* and *2023./2024.*, the slash of *1/2* and the sign of *20 °C*, and at
+every level it says *minus* for the hyphen of *10.-15. svibnja* and *10%-20%*.
+Each is written as a character no table of NVDA names, and the engine reads it
+as the sign again. Which signs are named is still the user's punctuation level:
+a lone *20 %* is NVDA's. The table of signs and levels is in
+`.claude/rules/numbers-dates.md`.
 
 The filter follows NVDA's automatic language switching (`LangChangeCommand`,
 as `speech.speak()` works out each stretch's language), and through SAPI5 it

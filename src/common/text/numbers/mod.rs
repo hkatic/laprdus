@@ -23,36 +23,126 @@ use std::borrow::Cow;
 
 /// The one dot leader (U+2024): the number converter writes a period between
 /// digits as it, and a host may carry such a period through a screen reader
-/// as it ([`restore_carried_points`]).
+/// as it ([`restore_carried_signs`]).
 pub(crate) const DOT_LEADER: char = '\u{2024}';
 const DOT_LEADER_STR: &str = "\u{2024}";
+/// The other signs a host may carry so: the full width slash and percent, the
+/// Arabic decimal separator (a comma), the ring above (a degree sign) and the
+/// hyphen that breaks no line, which is U+2010 behind NVDA's normalization.
+const CARRIED_SLASH: char = '\u{FF0F}';
+const CARRIED_PERCENT: char = '\u{FF05}';
+const CARRIED_COMMA: char = '\u{066B}';
+const CARRIED_DEGREE: char = '\u{02DA}';
+const CARRIED_HYPHENS: [char; 2] = ['\u{2010}', '\u{2011}'];
 
-/// The text with every one dot leader between two ASCII digits made a period
-/// again, so that every number rule (dates, clock times, decimals, thousands,
-/// addresses) and the dictionaries see the text as it was written.
+/// The text with the signs of its numbers as they were written, so that every
+/// number rule (dates, clock times, decimals, thousands, ranges, ordinals) and
+/// the dictionaries see what the page says.
 ///
-/// NVDA's Slovenian symbol table turns a period between digits into a space
-/// (into "pika" from the punctuation level "some" up), where the Croatian,
-/// Serbian, Bosnian and English ones keep it: "18.11.2026" reached the
-/// engine as "18 11 2026". No table of NVDA names the one dot leader, so the
-/// NVDA add-on writes such a period as it (`globalPlugins/laprdus/
-/// _speechFilter.py`), with Laprdus's own NVDA driver and with its SAPI5
-/// voices alike. A dot leader that is not between digits is left as it is.
-pub(crate) fn restore_carried_points(text: &str) -> Cow<'_, str> {
-    if !text.contains(DOT_LEADER) {
+/// NVDA processes the symbols of a text before any synthesizer gets it. Its
+/// Slovenian table turns a period between digits into a space (18.11.2026
+/// reached the engine as "18 11 2026") and a decimal comma into the word
+/// *celih*; every table drops, with the punctuation off, the slash of
+/// 2023./2024., the period of *1., 2. i 3. razred* and the signs of
+/// 10%-20%, and says *minus* for the hyphen of 10.-15. svibnja (ISSUES.md I-196).
+/// No table of NVDA names the signs above, so the NVDA add-on writes one of
+/// them for a sign NVDA would take away (`globalPlugins/laprdus/_signs.py` and
+/// `_speechFilter.py`), with Laprdus's own NVDA driver and with its SAPI5
+/// voices alike. Where no number is concerned they are left as they are.
+pub(crate) fn restore_carried_signs(text: &str) -> Cow<'_, str> {
+    let carried = |c: char| {
+        matches!(c, DOT_LEADER | CARRIED_SLASH | CARRIED_PERCENT | CARRIED_COMMA | CARRIED_DEGREE)
+            || CARRIED_HYPHENS.contains(&c)
+    };
+    if !text.contains(carried) {
         return Cow::Borrowed(text);
     }
     let mut out = String::with_capacity(text.len());
-    let mut previous = None;
     let mut chars = text.chars().peekable();
+    // Where a carried period writes a word on to a number
+    let mut glued = Vec::new();
     while let Some(c) = chars.next() {
-        let between_digits = c == DOT_LEADER
-            && previous.is_some_and(|p: char| p.is_ascii_digit())
-            && chars.peek().is_some_and(char::is_ascii_digit);
-        out.push(if between_digits { '.' } else { c });
-        previous = Some(c);
+        let next = chars.peek().copied().unwrap_or(' ');
+        let behind = out.chars().next_back().unwrap_or(' ');
+        let digit_behind = behind.is_ascii_digit();
+        let number_behind = || out.trim_end_matches([' ', '\u{A0}']).ends_with(|c: char| c.is_ascii_digit());
+        out.push(match c {
+            // 18.11.2026, and the period of an ordinal: 1., 2. i 3., 2023./2024.,
+            // 10.-15. svibnja, 7.listopada, 5.a
+            DOT_LEADER
+                if digit_behind
+                    && (next.is_ascii_digit()
+                        || matches!(next, ',' | ';' | ':' | '-' | '\u{2013}' | CARRIED_SLASH)
+                        || CARRIED_HYPHENS.contains(&next)) =>
+            {
+                '.'
+            }
+            DOT_LEADER if digit_behind && next.is_alphabetic() => {
+                if next.is_lowercase() {
+                    glued.push(out.len());
+                }
+                '.'
+            }
+            CARRIED_COMMA if digit_behind && next.is_ascii_digit() => ',',
+            // 24/7, 2023./2024., 5.a/5.b
+            CARRIED_SLASH if (behind == '.' || behind.is_alphanumeric()) && next.is_ascii_digit() => '/',
+            CARRIED_PERCENT if number_behind() => '%',
+            CARRIED_DEGREE if number_behind() => '\u{B0}',
+            // 10%-20%, 10.-15., €-30
+            _ if CARRIED_HYPHENS.contains(&c)
+                && next.is_ascii_digit()
+                && (digit_behind || matches!(behind, '.' | '%' | '\u{B0}' | '€' | '$' | '£')) =>
+            {
+                '-'
+            }
+            _ => c,
+        });
+    }
+    // The period of a file name (125.pdf) belongs to no ordinal: it was carried
+    // because only the engine knows the two apart, and with the punctuation off
+    // it is not spoken
+    for &period in glued.iter().rev() {
+        let digits = out[..period].bytes().rev().take_while(u8::is_ascii_digit).count();
+        if silent_dot_end(Text::new(&out), period - digits, period).is_none() {
+            out.replace_range(period..=period, " ");
+        }
     }
     Cow::Owned(out)
+}
+
+/// The names of the programs, systems and standards behind which a version
+/// stands in `text` (iOS 18.2., Windows 8.1.), each as `rewrite` leaves it.
+///
+/// The numbers are read after the pronunciation dictionaries, and those rewrite
+/// many of these names (iOS is *AjOEs* by then, and with an entry of the user's
+/// Claude may be *Klod*), so [`Text::is_version`] did not know them, and at the
+/// end of a sentence the version was read as a date (ISSUES.md I-193).
+pub(crate) fn versioned_programs(text: &str, rewrite: impl Fn(&str) -> String) -> Vec<String> {
+    let t = Text::new(text);
+    let mut names = Vec::new();
+    let mut i = 0;
+    while i < t.len() {
+        if !t.is_digit(i) {
+            i += 1;
+            continue;
+        }
+        let end = t.digits_end(i);
+        if t.at(end) == b'.' && t.is_digit(end + 1) && t.is_version(i) {
+            let written = t.str(0, i);
+            let rewritten = rewrite(written);
+            if let Some(name) = rewritten.split_whitespace().next_back()
+                && written.split_whitespace().next_back() != Some(name)
+                && !names.iter().any(|n| n == name)
+            {
+                names.push(name.to_owned());
+            }
+        }
+        i = end;
+        while t.is_separator_between_digits(i) {
+            i = t.digits_end(i + 1);
+        }
+    }
+    names
 }
 
 /// The text with every other space made an ordinary blank, one for one: the
@@ -295,11 +385,18 @@ impl NumberReader {
     /// Convert all numbers in text to words (whole number mode): "123" ->
     /// "sto dvadeset tri".
     pub fn convert_numbers(&self, text: &str) -> String {
+        self.convert_numbers_with(text, &[])
+    }
+
+    /// The same in a text whose program names a pronunciation dictionary has
+    /// rewritten: `programs` are the names as they are written now, behind which
+    /// a number is a version ([`versioned_programs`]).
+    pub(crate) fn convert_numbers_with(&self, text: &str, programs: &[String]) -> String {
         let text = &*ordinary_blanks(text);
         // A date written with slashes, hyphens, the year first or a Roman
         // month is read as the dotted one
         let text = &*dates::normalize(text);
-        let t = Text(text);
+        let t = Text(text, programs);
         let length = t.len();
         let mut out = Out(Vec::with_capacity(length * 2));
         let mut i = 0;
@@ -472,9 +569,14 @@ impl NumberReader {
     /// Convert all numbers in text to words digit by digit: "123" -> "jedan
     /// dva tri".
     pub fn convert_digits(&self, text: &str) -> String {
+        self.convert_digits_with(text, &[])
+    }
+
+    /// The same with the names of programs, as [`Self::convert_numbers_with`].
+    pub(crate) fn convert_digits_with(&self, text: &str, programs: &[String]) -> String {
         let text = &*ordinary_blanks(text);
         let text = &*dates::normalize(text);
-        let t = Text(text);
+        let t = Text(text, programs);
         let length = t.len();
         let mut out = Out(Vec::with_capacity(length * 4));
         let mut i = 0;
