@@ -51,6 +51,19 @@ with a no-break space *do 7. listopada* was *do sedam. listopada*. Test:
   `MASCULINE_GENITIVE`, `FEMININE_GENITIVE_PLURAL` and `NEUTER_GENITIVE`, then
   endings, then masculine. A word goes into a list only where the endings are
   wrong. Serbian *minuta* is masculine.
+- **A range behind a verb** is its object (`hr`, `sr`, `bs`; 2026-12-26, I-125,
+  I-140): `object_before()` finds the verb before the number, past *sam, je, obično*
+  and the like. `WITH_OBJECT` (*imati, kupiti, popiti, uzeti*) gives *Popij jednu do
+  dvije tablete*, `WITH_DURATION` (*trajati, čekati*) only for a span of time
+  (`is_span_of_time()`: *Traje jednu do dvije godine*). People and animals have the
+  accusative of the genitive (`is_animate()`: *Igra ima jednog do šest igrača*, *za
+  jednog do šest igrača*), things not (*ima jedan do pet stupaca*). The nominative
+  stays behind *se* (*Uzima se jedna do dvije tablete*), *treba, dolazi*, an *ima*
+  that says what there is (*U sobi ima jedna do dvije osobe*) and at the head. A verb
+  that is missing goes into its list; forms that are also a noun's or an
+  adjective's into `NO_OBJECT_FORMS`.
+- **The same with words between the numbers** (*Traje 1 do 2 dana, Uzmi 1 ili 2
+  tablete*): `range_in_words()`; and one unit behind such a verb (*Košta jednu kn*).
 - **A zero before a period** begins no thousands (*0.005 mg, 0.500 €*; I-135).
 - **A range of numbers with their thousands set off** says *do* (I-137):
   `Text::thousands_range()`, behind a hyphen only before the thousands of a

@@ -1409,7 +1409,7 @@ Primer datoteke:
 ```
 
 - `word`: reč, osnova (`*`) ili spisak oblika (`|`).
-- `verb`: glagol. Piše se cela osnova sa naglaskom infinitiva, znak `=` i vrsta: `i` za glagole na -iti/-im, `a` na -ati/-am, `u` na -nuti/-nem, `t` na -ati sa drugom osnovom u prezentu i `e` za tu osnovu (`pok'a:z=t` i `pok'a:ž=e`). Iza vrste mogu da stoje oznake: `<` pomera naglasak jedan slog unazad u prezentu, `p` i u trpnom pridevu (tako govore Stojan i Mirsad, Zvonko zadržava naglasak infinitiva), `n` kada je imperativ jednak obliku neke imenice (potvrdi, uredi), pa se čita kao glagol samo na početku rečenice. Glagol sa dugim *ije* u korenu piše se kao `korijen:vrsta` i važi sa svakim prefiksom.
+- `verb`: glagol. Piše se cela osnova sa naglaskom infinitiva, znak `=` i vrsta: `i` za glagole na -iti/-im, `a` na -ati/-am, `u` na -nuti/-nem, `t` na -ati sa drugom osnovom u prezentu i `e` za tu osnovu (`pok'a:z=t` i `pok'a:ž=e`). Iza vrste mogu da stoje oznake: `<` pomera naglasak jedan slog unazad u prezentu, `p` i u trpnom pridevu (*ùključim, ùključen*), na srpskom, hrvatskom i bosanskom jednako, `n` kada je imperativ jednak obliku neke imenice (potvrdi, uredi), pa se čita kao glagol samo na početku rečenice. Glagol sa dugim *ije* u korenu piše se kao `korijen:vrsta` i važi sa svakim prefiksom.
 - `language`: `hr`, `sr`, `bs` ili `sl` ograničava unos na taj jezik, kojim god glasom da se govori; bez toga važi za sve jezike. Slovenački unos piše se u zapisu slovenačkih rečnika (`mésto`, `člôvek`, `p'əs`, `d'é:la*`): ostrivec za dugi naglašeni samoglasnik (é, ó uski), strešica za dugi široki ê, ô, krativec za kratki naglašeni, `ə` za poluglasnik i `w` za l koji se izgovara kao u (bíw).
 - `comment`: beleška za vas, Laprdus je ne čita.
 

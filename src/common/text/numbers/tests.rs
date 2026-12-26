@@ -2281,7 +2281,7 @@ fn a_range_from_one_to_five_or_more_has_the_nouns_gender() {
             ("nakon 1-5 minuta", format!("nakon {minutes} do pet minuta")),
             ("nakon otprilike 1-5 sekundi", "nakon otprilike jedne do pet sekundi".to_owned()),
             ("za 1-5 sekundi", "za jednu do pet sekundi".to_owned()),
-            ("za 1-5 gostiju", "za jedan do pet gostiju".to_owned()),
+            ("za 1-5 gostiju", "za jednog do pet gostiju".to_owned()),
             ("od 1-5 godina", "od jedne do pet godina".to_owned()),
             ("s 1-5 prijatelja", "s jednim do pet prijatelja".to_owned()),
             ("s 1-5 godina", "s jednom do pet godina".to_owned()),
@@ -3942,4 +3942,64 @@ fn results_and_ranges_of_three_digits() {
         ("150-200 ljudi", "sto petdeset do dvesto ljudi"),
         ("716-844", "sedemsto šestnajst-osemsto štiriinštirideset"),
     ]);
+}
+
+/// A range that begins with 1 is in the accusative where a verb asks for it
+/// (the maintainer's remarks on I-125 and I-140, 26 December 2026): its object,
+/// how long something lasts, and people and animals in the genitive's form. The
+/// subject stays in the nominative, also with "se".
+#[test]
+fn a_range_from_one_has_the_case_its_verb_asks_for() {
+    assert_southern(&[
+        ("Igra ima 1-6 igrača.", "Igra ima jednog do šest igrača."),
+        ("Igra za 1-6 igrača.", "Igra za jednog do šest igrača."),
+        ("Soba prima 1-3 gosta.", "Soba prima jednog do tri gosta."),
+        ("Imam 1-3 kolege.", "Imam jednog do tri kolege."),
+        ("Dolazi 1-3 kolege.", "Dolazi jedan do tri kolege."),
+        ("Tablica ima 1-5 stupaca.", "Tablica ima jedan do pet stupaca."),
+        ("Tablica ima 1-2 mjesta.", "Tablica ima jedno do dva mjesta."),
+        ("Traje 1-2 godine.", "Traje jednu do dvije godine."),
+        ("Traje 1–2 godine.", "Traje jednu do dvije godine."),
+        ("Trajala je 1-2 godine.", "Trajala je jednu do dvije godine."),
+        ("Traje obično 1-2 godine.", "Traje obično jednu do dvije godine."),
+        ("Dijete ima 1-2 godine.", "Dijete ima jednu do dvije godine."),
+        ("Popij 1-2 tablete.", "Popij jednu do dvije tablete."),
+        ("Uzimati 1-2 tablete dnevno.", "Uzimati jednu do dvije tablete dnevno."),
+        ("Kupio sam 1-5 knjiga.", "Kupio sam jednu do pet knjiga."),
+        ("Pripremi 1-2 šalice.", "Pripremi jednu do dvije šalice."),
+        // the subject
+        ("Uzima se 1-2 tablete.", "Uzima se jedna do dvije tablete."),
+        ("Dnevno se uzima 1-2 tablete.", "Dnevno se uzima jedna do dvije tablete."),
+        ("Treba 1-2 godine.", "Treba jedna do dvije godine."),
+        ("Potrebna je 1-2 godine.", "Potrebna je jedna do dvije godine."),
+        ("Dolazi 1-2 osobe.", "Dolazi jedna do dvije osobe."),
+        ("U sobi ima 1-2 osobe.", "U sobi ima jedna do dvije osobe."),
+        ("Ima 1-2 greške.", "Ima jedna do dvije greške."),
+        ("1-2 osobe čekaju", "jedna do dvije osobe čekaju"),
+        ("Još 1-2 kampanje.", "Još jedna do dvije kampanje."),
+        // the same range written with words
+        ("Traje 1 do 2 godine.", "Traje jednu do dvije godine."),
+        ("Uzmi 1 ili 2 tablete.", "Uzmi jednu ili dvije tablete."),
+        ("Za 1 ili 2 osobe.", "Za jednu ili dvije osobe."),
+        ("S 1 ili 2 osobe.", "S jednom ili dvije osobe."),
+        ("S 1-2 osobe.", "S jednom do dvije osobe."),
+        ("S 1-2 gosta.", "S jednim do dva gosta."),
+        ("Od 1 do 5 godina.", "Od jedne do pet godina."),
+        ("Između 1 i 2 godine.", "Između jedne i dvije godine."),
+        ("Radi od 1 do 3 sata.", "Radi od jedan do tri sata."),
+        ("Ocjena od 1 do 5.", "Ocjena od jedan do pet."),
+        ("Poglavlje 1 do 3 knjige.", "Poglavlje jedan do tri knjige."),
+        ("Uzeti 1-2 dnevno.", "Uzeti jedan do dva dnevno."),
+        // units
+        ("Košta 1 kn.", "Košta jednu kn."),
+        ("Dodaj 1 kg.", "Dodaj jedan kg."),
+    ]);
+    // (minuta is masculine in Serbian)
+    for language in [Language::Croatian, Language::Bosnian] {
+        assert_eq!(numbers(language, "Traje 1-2 min."), "Traje jednu do dvije min.");
+        assert_eq!(numbers(language, "Pričekajte 1-5 minuta."), "Pričekajte jednu do pet minuta.");
+        assert_eq!(numbers(language, "Ostala je 1 min."), "Ostala je jedna min.");
+    }
+    assert_eq!(numbers(Language::Serbian, "Лечење траје 1-2 године."), "Лечење траје jednu do dve године.");
+    assert_eq!(numbers(Language::Serbian, "Sačekajte 1-5 minuta."), "Sačekajte jedan do pet minuta.");
 }

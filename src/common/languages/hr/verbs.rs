@@ -1,5 +1,6 @@
 //! The verbs whose forms keep the accent of the infinitive on their root:
-//! the entries of the two verb tables and of the user's lexicon.
+//! the entries of the two verb tables and of the user's lexicon. One text in
+//! `hr`, `sr` and `bs` (ISSUES.md I-199).
 
 use super::lexicon::{IJE_VERBS, VERBS};
 use crate::formant::phones::Accent;
@@ -37,8 +38,6 @@ pub struct VerbRoot {
     pub present_shifts: bool,
     /// Dictionaries: 1 = one syllable back, 2 = first.
     pub passive: u8,
-    /// The Croatian voice shifts too (ùključen).
-    pub shifts_everywhere: bool,
     /// Empty: any verbal prefixes.
     pub prefixes: Vec<Vec<char>>,
 }
@@ -139,7 +138,9 @@ impl VerbRoot {
                 '<' => root.present_shifts = true,
                 'p' => root.passive = 1,
                 'P' => root.passive = 2,
-                '!' => root.shifts_everywhere = true,
+                // Once "in Croatian too"; every language shifts now, and an
+                // entry of a user's may still have it
+                '!' => {}
                 _ => return None,
             }
             any_class |= matches!(c, 'i' | 'a' | 't' | 'u' | 'e');

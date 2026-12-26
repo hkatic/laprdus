@@ -2742,7 +2742,8 @@ fn decimal_range(r: &NumberReader, t: Text, i: usize, range: &DecimalRange, prev
         // (as after 2: the genitive singular of the noun. A noun in -u has the
         // case of the left number: za 1-1,5 godinu, ISSUES.md I-166)
         if !noun.ends_with('u') {
-            one_of_range(&mut words, "2", &governing(t, prev_raw, &latin(&prev_raw.word)).0, &noun);
+            let governor = governing(t, prev_raw, &latin(&prev_raw.word)).0;
+            one_of_range(&mut words, "2", &governor, object_before(t, i), &noun);
         }
     }
     words += &Link::Dash.join();
@@ -3004,6 +3005,15 @@ pub(crate) fn decimal(r: &NumberReader, whole: &str, fraction: &str) -> String {
 /// glued to letters or a hyphen (T2, A-2), after a name (Pentium 2).
 pub(crate) fn agree(t: Text, start: usize, end: usize, words: &mut String) {
     let token = last_token(words);
+    if &words[token..] == "jedan"
+        && let Some((right, right_end)) = range_in_words(t, start, end)
+    {
+        agree(t, start, right_end, words);
+        let prev = t.prev_word(start);
+        let governor = governing(t, &prev, &latin(&prev.word)).0;
+        let noun = latin(t.next_word(right_end).word);
+        return one_of_range(words, right, &governor, object_before(t, start), &noun);
+    }
     let digit = match &words[token..] {
         "jedan" => 1,
         "dva" => 2,
@@ -3012,6 +3022,27 @@ pub(crate) fn agree(t: Text, start: usize, end: usize, words: &mut String) {
     if let Some(form) = agreeing_form(t, start, end, digit) {
         say(words, token, form);
     }
+}
+
+/// The second number of a range written with a word, and its end, where both
+/// count one noun: 1 do 2 godine, 1 ili 2 tablete, između 1 i 2 godine. Not the
+/// hours: od 1 do 3 sata.
+fn range_in_words<'a>(t: Text<'a>, start: usize, end: usize) -> Option<(&'a str, usize)> {
+    let link = t.next_word(end);
+    let before = latin(&t.prev_word(start).word);
+    let joins = match latin(link.word).as_str() {
+        "do" | "ili" => true,
+        "i" => before == "između",
+        _ => false,
+    };
+    let right = t.skip_spaces(link.end);
+    let right_end = t.digits_end(right);
+    let next = t.next_word(right_end);
+    let noun = latin(next.word);
+    let hours = noun.starts_with("sat") && ["od", "do", "između", "u"].contains(&before.as_str());
+    (joins && link.begin > end && right > link.end && right_end > right && next.lowercase && next.begin > right_end)
+        .then_some((t.str(right, right_end), right_end))
+        .filter(|_| !hours && !NOT_COUNTED.contains(&noun.as_str()) && noun.len() > 2)
 }
 
 fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'static str> {
@@ -3069,6 +3100,10 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
     let of_unit = |feminine| match governed_by(&governor) {
         // (u 9 sati i 31 min)
         Governed::Locative if joined => one_of_unit(Governed::Nominative, feminine),
+        // (Traje 1 min, Košta 1 kn)
+        Governed::Nominative if object_before(t, start) != Object::Nothing => {
+            one_of_unit(Governed::Accusative, feminine)
+        }
         case => one_of_unit(case, feminine),
     };
     if is_unit(next, MASCULINE_UNITS) {
@@ -3412,30 +3447,256 @@ fn range_gender(noun: &str, few: bool) -> Gender {
     }
 }
 
+/// Verbs whose object is counted behind them: Popij 1-2 tablete, Igra ima 1-6
+/// igrača (ISSUES.md I-125, I-140). Each by the stem of its infinitive and the
+/// third person of its present, or by one where they are the same. A verb is here
+/// when a feminine noun right behind it is in the accusative at least four times
+/// as often as in the nominative (hr500k and SETimes.SR, CLARIN.SI 11356/1792,
+/// 1843), or when it is a command of a recipe or of a program.
+#[rustfmt::skip]
+const WITH_OBJECT: &[&str] = &[
+    "ima", "dobi/dobije", "dobiva", "dobija", "kupi", "kupova/kupuje", "proda", "prodava/prodaje", "naruči",
+    "naručiva/naručuje", "plati", "plaća", "potroši", "troši", "traži", "zatraži", "potraži", "uze/uzme", "uzima",
+    "popi/popije", "pi/pije", "ispi/ispije", "poje/pojede", "je/jede", "doda", "dodava/dodaje", "stavi", "stavlja",
+    "koristi", "iskoristi", "pročita", "čita", "napisa/napiše", "odabra/odabere", "izabra/izabere", "bira", "zahtijeva",
+    "zahteva", "čeka", "pričeka", "sačeka", "vidje/vidi", "vide/vidi", "vidi", "gleda", "pogleda", "primi", "prima",
+    "donije/donese", "done/donese", "donosi", "nosi", "posla/pošalje", "sla/šalje", "ostavi", "ostavlja", "napravi",
+    "pravi", "izgubi", "gubi", "osvoji", "osvaja", "pozva/pozove", "poziva", "nudi", "ponudi", "sadrža/sadrži",
+    "sadržava", "otvori", "otvara", "zatvori", "pripremi", "pripravi", "nabavi", "posjeti", "poseti", "naša/nađe",
+    "pronaša/pronađe", "otkri/otkrije", "ubaci", "izbaci", "baci", "dodijeli", "dodeli", "podijeli", "podeli",
+    "obrisa/obriše", "izbrisa/izbriše", "ukloni", "uklanja", "unije/unese", "une/unese", "unosi", "preuze/preuzme",
+    "preuzima", "snimi", "spremi", "sačuva", "čuva", "odigra", "preskoči", "propusti", "obuhvati", "obuhvaća",
+    "obuhvata", "uključi", "uključiva/uključuje", "isključi", "označi", "nareza/nareže", "uli/ulije", "proguta",
+    "konzumira", "instalira", "postavi", "postavlja", "preporuči", "preporuča", "preporučiva/preporučuje", "predloži",
+    "zaposli", "primijeti", "primeti", "ispuni", "rezervira", "rezervisa/rezerviše", "unajmi", "iznajmi", "skuha",
+    "skuva", "angažira", "angažova/angažuje", "dove/dovede", "pove/povede", "vodi", "volje/voli", "vole/voli",
+    "poznava/poznaje", "upozna", "ubi/ubije", "ozlijedi", "povrijedi", "uhiti", "uhapsi", "spasi", "smjesti", "košta",
+    "iznosi", "teži", "vrijedi", "vredi", "pali", "zapali", "pisa/piše", "gradi", "izgradi", "sagradi", "uvrsti",
+    "ču/čuje", "svira", "odsvira", "otpjeva", "otpeva", "pruži", "pruža", "drža/drži", "zadrža/zadrži", "prihvati",
+    "prihvaća", "prihvata", "predstavi", "predstavlja", "pokaza/pokaže", "prikaza/prikaže", "pokrenu/pokrene",
+    "izazva/izazove", "očekiva/očekuje", "osigura", "stvori", "stvara", "usvoji", "održa/održi", "ostvari", "promijeni",
+    "promeni", "omogući", "objavi", "izda", "izdava/izdaje", "vrati", "izvadi", "podignu/podigne",
+    "prenese", "prebaci", "pomaknu/pomakne", "premjesti", "premesti", "okrenu/okrene", "pritisnu/pritisne",
+    "dava/daje", "zabi/zabije", "postignu/postigne", "postiza/postiže", "sruši", "popravi", "zamijeni",
+    "zameni", "pojača", "reza/reže", "rodi", "odgoji", "vuče", "povuče", "izvuče", "prevozi",
+];
+
+/// Verbs that say how long: Traje 1-2 godine, Kuhajte 1-2 minute.
+#[rustfmt::skip]
+const WITH_DURATION: &[&str] = &[
+    "traja/traje", "potraja/potraje", "živje/živi", "žive/živi", "spava", "kuha", "kuva", "peka/peče", "boravi",
+    "odmara", "odmori", "putova/putuje", "vježba", "vežba", "trenira", "hoda", "trča/trči", "kasni", "vozi", "miješa", "meša", "prži", "staja/stoji", "radi", "uči", "provodi", "prove/provede", "suši",
+    "ohladi", "hladi", "krčka", "pirja", "dinsta", "pauzira", "miruje", "leža/leži", "sjedi", "sedi", "studira", "igra",
+];
+
+/// Their forms that do not follow the pattern.
+#[rustfmt::skip]
+const OBJECT_FORMS: &[&str] = &[
+    "trebam", "trebaš", "trebamo", "trebate", "jesti", "pojesti", "našla", "našli", "naći", "pronašla", "pronašli",
+    "pronaći", "donijeti", "peci", "pecite", "ispeci", "ispecite", "peći", "hoću", "hoćeš", "hoćemo", "hoćete", "želim",
+    "želiš", "želimo", "želite", "dam", "dao", "dala", "dali", "dati", "daj", "dajte", "dajem", "prenijeti", "prenio",
+    "prenijela", "vukao", "vukla", "povukao", "povukla", "izvukao", "izvukla",
+];
+
+/// The forms that are a noun or an adjective more often, by hrLex and srLex 1.3:
+/// Ponude 1-2 godine stare, prodaja vozila 1-2 godine.
+#[rustfmt::skip]
+const NO_OBJECT_FORMS: &[&str] = &[
+    "vode", "pravi", "prave", "pravim", "posla", "prodaje", "prodaju", "ponude", "ponudi", "pripreme", "pripremi",
+    "uoči", "plaća", "plate", "teže", "jela", "jelo", "poziva", "pogleda", "nabave", "nabavi", "posjete", "posjeti",
+    "posete", "poseti", "vozila", "vozilo", "vježba", "vežba", "igra", "podele", "podeli", "dodele", "dodeli",
+    "dobiće", "igraće", "igraću", "spavaće", "spavaću", "propuste", "postave", "ostave", "odmore", "odmori", "povrede", "žive", "živi", "suše", "pile", "pila", "piti",
+    "zatvore", "zatvori", "ispiti", "ispit", "kasne", "spreme", "učilo", "stoj", "staje", "staju", "je", "jeti",
+];
+
+/// What a verb before a number asks of the noun the number counts.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Object {
+    /// Nothing: Dolazi 1-2 osobe, Uzima se 1-2 tablete, Potrebna je 1-2 godine.
+    Nothing,
+    /// How long: Traje 1-2 godine.
+    Duration,
+    /// The accusative: Popij 1-2 tablete.
+    Counted,
+}
+
+/// Whether `word` is a form of one of `verbs`: the infinitive, the participle,
+/// the present or the command.
+fn is_form_of(word: &str, verbs: &[&str]) -> bool {
+    // (kupiti, kupio; the Serbian future kupiću)
+    const INFINITIVE: [&str; 12] = ["ti", "t", "o", "la", "lo", "li", "le", "ću", "ćeš", "će", "ćemo", "ćete"];
+    verbs.iter().any(|verb| {
+        let (infinitive, present) = verb.split_once('/').unwrap_or((verb, verb));
+        let of_infinitive = word.strip_prefix(infinitive).is_some_and(|ending| INFINITIVE.contains(&ending));
+        let stem = &present[..present.len() - 1];
+        let Some(ending) = word.strip_prefix(stem) else {
+            return of_infinitive;
+        };
+        let person =
+            |vowel: char| ending.strip_prefix(vowel).is_some_and(|ending| ["", "m", "š", "mo", "te"].contains(&ending));
+        of_infinitive
+            || match last_digit(present) {
+                b'i' => person('i') || ending == "e",
+                b'a' => person('a') || ["aju", "aj", "ajte", "ajmo"].contains(&ending),
+                // kupuje, kupuju, kupuj; uzme, uzmu, uzmi; šalje, šalju, šalji
+                _ => {
+                    person('e')
+                        || ["u", "i", "ite", "imo"].contains(&ending)
+                        || (stem.ends_with("uj") || stem.ends_with("ij") || stem.ends_with("aj"))
+                            && ["", "te", "mo"].contains(&ending)
+                }
+            }
+    })
+}
+
+/// What the verb before the number at `start` asks for, past the words of
+/// degree and the unstressed ones between them: Kupio sam 1-2 knjige, Traje
+/// obično 1-2 godine.
+fn object_before(t: Text, start: usize) -> Object {
+    #[rustfmt::skip]
+    const BETWEEN: [&str; 29] = [
+        "sam", "si", "je", "smo", "ste", "su", "ću", "ćeš", "će", "ćemo", "ćete", "bih", "bi", "bismo", "biste", "mi",
+        "ti", "mu", "joj", "nam", "vam", "im", "obično", "uglavnom", "prosječno", "prosečno", "najčešće", "često",
+        "uvijek",
+    ];
+    let mut before = t.prev_word(start);
+    for _ in 0..4 {
+        let word = latin(&before.word);
+        let word = word.as_str();
+        if !(BETWEEN.contains(&word) || APPROXIMATELY.contains(&word)) {
+            break;
+        }
+        before = t.prev_word(before.begin);
+    }
+    let verb = latin(&before.word);
+    let verb = verb.as_str();
+    let mut earlier = t.prev_word(before.begin);
+    let head = earlier.word.is_empty();
+    // (a noun by its spelling is the command at the head: Pripremi 1-2 šalice)
+    if NO_OBJECT_FORMS.contains(&verb) && !(head && verb.ends_with('i')) {
+        return Object::Nothing;
+    }
+    let object = if is_form_of(verb, WITH_OBJECT) || OBJECT_FORMS.contains(&verb) {
+        Object::Counted
+    } else if is_form_of(verb, WITH_DURATION) {
+        Object::Duration
+    } else {
+        return Object::Nothing;
+    };
+    // Dnevno se uzima 1-2 tablete: the subject
+    let mut first = verb.to_owned();
+    for back in 0..12 {
+        let word = latin(&earlier.word);
+        if word.is_empty() {
+            break;
+        }
+        if word == "se" && back < 3 {
+            return Object::Nothing;
+        }
+        earlier = t.prev_word(earlier.begin);
+        first = word;
+    }
+    // There is: U sobi ima 1-2 osobe, Ima 1-2 greške; but Ima 1-2 godine
+    #[rustfmt::skip]
+    const PLACES: [&str; 16] = [
+        "u", "na", "po", "pri", "kod", "tu", "tamo", "ovdje", "ovde", "ondje", "onde", "gdje", "gde", "danas",
+        "trenutno", "svugdje",
+    ];
+    if ["ima", "imalo"].contains(&verb) && (head || PLACES.contains(&first.as_str())) {
+        return Object::Duration;
+    }
+    object
+}
+
+/// Whether a noun in the genitive is a span of time: godine, sata, minuta.
+fn is_span_of_time(noun: &str) -> bool {
+    const STEMS: [&str; 15] = [
+        "sekund", "minut", "sat", "dan", "tjed", "nedjelj", "nedelj", "sedmic", "mjesec", "mesec", "godin", "stoljeć",
+        "noć", "večer", "vikend",
+    ];
+    ["min", "sek"].contains(&noun)
+        || STEMS.iter().any(|stem| noun.strip_prefix(stem).is_some_and(|ending| ending.len() <= 4))
+}
+
+/// Whether a masculine noun in the genitive is a person or an animal, whose
+/// accusative is the genitive: Igra ima jednog do šest igrača. The endings are
+/// those of which, by frequency, 95 of 100 in hrLex and srLex 1.3 are; the
+/// words are the commonest that end otherwise.
+fn is_animate(noun: &str) -> bool {
+    #[rustfmt::skip]
+    const TAILS: [&str; 15] = [
+        "itelja", "atelja", "ovnika", "enika", "dnika", "tnika", "ćnika", "ljenika", "davca", "davaca", "imca",
+        "imaca", "ologa", "njanina", "ogaša",
+    ];
+    #[rustfmt::skip]
+    const THINGS: [&str; 21] = [
+        "pokazatelja", "nazivitelja", "brojnika", "dnevnika", "tjednika", "mjesečnika", "mesečnika", "rječnika",
+        "rečnika", "priručnika", "spomenika", "trenutnika", "podsjetnika", "podsetnika", "predmetnika", "zadnika",
+        "prednika", "udžbenika", "cjenika", "cenika", "obavještenika",
+    ];
+    #[rustfmt::skip]
+    const WORDS: &[&str] = &[
+        "igrača", "suigrača", "ljudi", "čovjeka", "čoveka", "gosta", "gostiju", "člana", "članova", "korisnika",
+        "radnika", "učenika", "putnika", "muškarca", "muškaraca", "studenta", "studenata", "vozača", "vojnika",
+        "pacijenta", "pacijenata", "bolesnika", "klijenta", "klijenata", "kupca", "kupaca", "kandidata", "sudionika",
+        "učesnika", "polaznika", "partnera", "autora", "glumca", "glumaca", "pjevača", "pevača", "plesača", "sportaša",
+        "trenera", "suca", "sudaca", "svjedoka", "svedoka", "stručnjaka", "majstora", "liječnika", "lekara", "doktora",
+        "asistenta", "asistenata", "inženjera", "programera", "administratora", "moderatora", "operatera", "direktora",
+        "menadžera", "vlasnika", "stanara", "stanovnika", "susjeda", "suseda", "sina", "sinova", "brata", "dječaka",
+        "dečaka", "mladića", "momka", "momaka", "đaka", "protivnika", "neprijatelja", "igrača", "natjecatelja",
+        "takmičara", "sugovornika", "sagovornika", "govornika", "predavača", "nastavnika", "zaposlenika", "poslodavca",
+        "poslodavaca", "volontera", "suradnika", "saradnika", "predstavnika", "zastupnika", "poslanika", "policajca",
+        "policajaca", "vatrogasca", "vatrogasaca", "kapetana", "pilota", "mornara", "ribara", "lovca", "lovaca",
+        "slušača", "pratitelja", "pratioca", "pratilaca", "gledaoca", "gledalaca", "slušaoca", "slušalaca", "čitaoca",
+        "čitalaca", "psa", "pasa", "konja", "vuka", "vukova", "miša", "miševa", "mačka", "mačaka", "medvjeda", "medveda",
+        "slona", "slonova", "lava", "lavova", "zeca", "zečeva", "ježa", "ježeva", "goluba", "golubova", "vola", "volova",
+        "ovna", "ovnova", "jarca", "jaraca", "bika", "bikova", "pauka", "paukova", "komarca", "komaraca",
+    ];
+    masculine_a_ending(noun).is_some()
+        || WORDS.contains(&noun)
+        || TAILS.iter().any(|tail| noun.ends_with(tail)) && !THINGS.contains(&noun)
+}
+
 /// 1 and 2 at the end of the left number of a range: it is counted with the
 /// noun in the form the right number asks for, so that form does not show its
 /// own case and gender as it does behind a single number (ISSUES.md I-125,
 /// I-140): jedan do dva dana, jedno do dva mjesta, jedna do dvije godine, jedan
 /// do pet gostiju, dvije do pet godina. What a preposition asks for stays (od
 /// jednog do dva sata, nakon jedne do pet godina), but the accusative is that of
-/// the left number (za jednu do dvije godine). `governing` is the preposition.
-fn one_of_range(words: &mut String, right: &str, governing: &str, noun: &str) {
+/// the left number (za jednu do dvije godine), and so is what a verb asks for
+/// (Traje jednu do dvije godine, Igra ima jednog do šest igrača). `governing` is
+/// the preposition, `object` what the verb asks for.
+fn one_of_range(words: &mut String, right: &str, governing: &str, object: Object, noun: &str) {
+    // (Tableta 1-2 dnevno)
+    let how_often = ["dnevno", "tjedno", "nedeljno", "sedmično", "mjesečno", "mesečno", "godišnje"];
     if noun.len() < 3 || NOT_COUNTED.contains(&noun) {
         return;
     }
     let token = last_token(words);
+    if how_often.contains(&noun) {
+        if &words[token..] == "jedno" {
+            say(words, token, "jedan");
+        }
+        return;
+    }
     let digits = right.as_bytes();
     let teen = digits.len() > 1 && digits[digits.len() - 2] == b'1';
     let few = !teen && matches!(last_digit(right), b'2'..=b'4');
     let gender = range_gender(noun, few);
-    let genitive = WITH_GENITIVE.contains(&governing);
-    let accusative = ["za", "kroz", "na", "u", "uz"].contains(&governing);
+    let with = ["s", "sa"].contains(&governing);
+    let genitive = WITH_GENITIVE.contains(&governing) && !with;
+    let accusative = ["za", "kroz", "na", "u", "uz"].contains(&governing)
+        || object == Object::Counted
+        || object == Object::Duration && is_span_of_time(noun);
     let agreed = match &words[token..] {
         "dva" if !few && gender == Gender::Feminine => return say(words, token, TWO_FEMININE),
         "jedna" | "jedne" => true,
+        // 1-2 kampanje, 1-2 postaje: neuter by their ending
+        "jedno" => gender == Gender::Feminine,
         // torbi, kazni: masculine by their ending, as sati and mjeseci are
-        "jedan" => !few && FEMININE_GENITIVE_PLURAL.contains(&noun),
-        "jednog" | "jednu" => !few || accusative, // za jedan do dva dana
+        "jedan" => !few && FEMININE_GENITIVE_PLURAL.contains(&noun) || accusative && is_animate(noun),
+        // (za jedan do dva dana; Dolazi jedan do tri kolege)
+        "jednog" | "jednu" => !few || accusative || with || masculine_a_ending(noun) == Some("e"),
         // u sekundi, na gostiju: the endings of the locative, but the genitive plural
         "jednoj" | "jednom" => !few && !(WITH_LOCATIVE.contains(&governing) && !accusative),
         _ => false,
@@ -3444,7 +3705,8 @@ fn one_of_range(words: &mut String, right: &str, governing: &str, noun: &str) {
         return;
     }
     let form = if WITH_INSTRUMENTAL.contains(&governing) && !accusative {
-        if few {
+        // (s jednom do dvije osobe)
+        if few && !with {
             return;
         }
         if gender == Gender::Feminine { "jednom" } else { "jednim" }
@@ -3452,6 +3714,7 @@ fn one_of_range(words: &mut String, right: &str, governing: &str, noun: &str) {
         if gender == Gender::Feminine { "jedne" } else { "jednog" }
     } else {
         match gender {
+            Gender::Masculine if accusative && is_animate(noun) => "jednog",
             Gender::Masculine => "jedan",
             Gender::Neuter => "jedno",
             Gender::Feminine if accusative => "jednu",
@@ -4067,7 +4330,7 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
                 let mut words = r.number_to_words(digits);
                 agree(t, i, right_end, &mut words);
                 let noun = noun_after(right_end).unwrap_or_default();
-                one_of_range(&mut words, t.str(c, right_end), governor, &noun);
+                one_of_range(&mut words, t.str(c, right_end), governor, object_before(t, i), &noun);
                 out.push_str(&(words + &join));
                 return Some(c);
             }
@@ -4210,7 +4473,7 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
             agree(t, i, right_end, &mut left_words);
             agree(t, i, right_end, &mut right_words);
             let noun = noun_after(right_end).unwrap_or_default();
-            one_of_range(&mut left_words, right, governor, &noun);
+            one_of_range(&mut left_words, right, governor, object_before(t, i), &noun);
             out.push_str(&(left_words + &join + &right_words));
             return Some(right_end);
         }

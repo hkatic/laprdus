@@ -117,7 +117,11 @@ fn token_language(token: &ISpObjectToken) -> Language {
             attributes.and_then(|key| string_value(key.GetStringValue(w!("Language")))),
         )
     };
-    let by_lcid = || Language::from_lcid((u32::from_str_radix(lcid.as_deref()?.trim(), 16).ok()? & 0xFFFF) as u16);
+    // The first of the attribute's identifiers (81A;241A;...)
+    let by_lcid = || {
+        let first = lcid.as_deref()?.split(';').next()?.trim();
+        Language::from_lcid((u32::from_str_radix(first, 16).ok()? & 0xFFFF) as u16)
+    };
     match tag {
         Some(tag) => Language::parse(&tag).unwrap_or_default(),
         None => by_lcid().unwrap_or_default(),
