@@ -14,6 +14,43 @@ They do not run yet: steps on the maintainer's side are open, and they are not a
 - At the second night, the first is still on the page (I-113).
 - With the Apple secrets: the build reaches the testers' groups (I-105), and "Re-run failed jobs" of a night whose upload went through (I-102).
 
+## A fourteenth code review of `beta` (2026-12-26)
+
+Twenty findings, I-173 to I-192. Each was confirmed before anything was changed: seventeen on the old engine, and I-178, I-191 and I-192 by reading the code. The maintainer decided two of them the same day: ranges of three digits (I-189) and the entries of the user's dictionary (I-191).
+
+In order:
+
+1. [x] *36 točka 6.*, a fault of I-170 (I-173; the commit of this entry)
+2. [x] *s 1 stavkom* (I-174; the commit of this entry)
+3. [x] *s 1 retkom i 1 stupcem* (I-175; the commit of this entry)
+4. [x] *2 obavijesti* (I-176; the commit of this entry)
+5. [x] *Instaliranje 1 dodatka* (I-177; the commit of this entry)
+6. [x] The offset of a time zone in the NVDA add-on (I-178; the commit of this entry)
+7. [x] *0x80070005* (I-179; the commit of this entry)
+8. [x] *Soba za 2 s doručkom* (I-180; the commit of this entry)
+9. [x] *Od 1. radim* (I-181; the commit of this entry)
+10. [x] *s 24. na 25. prosinca* (I-182; the commit of this entry)
+11. [x] *od 1 €*, *za 1 min* (I-183; the commit of this entry)
+12. [x] *3. po veličini* (I-184; the commit of this entry)
+13. [x] *u 5. min* (I-185; the commit of this entry)
+14. [x] *2 kolege*, *1 oko*, *51 lipa* (I-186; the commit of this entry)
+15. [x] *90-ih, 10-ak, 5-ero* (I-187; the commit of this entry)
+16. [x] *Pobijedili su 3–1* (I-188; the commit of this entry)
+17. [x] *200-250 ml* (I-189; the commit of this entry)
+18. [x] *Napravio sam to sam* (I-190; the commit of this entry)
+19. [x] The user's dictionary entries are plain text (I-191; the commit of this entry)
+20. [x] The log of the Apple speech extension (I-192; the commit of this entry)
+
+A question for the Slovenian tester:
+
+- [ ] A number from 3 on before an abbreviated unit is plain (*do 5 kg* do pet kg, *s 5 min* s pet min), while the words written out decline (*do 5 kilogramov* do petih). Should the abbreviations too? Since I-183 only 1 and 2 do (*od 1 min* od ene min)
+
+Left for later, read as before this round:
+
+- [ ] *Nema 1 lista*, *Brisanje 1 snimka*: the noun is also a feminine nominative, so *jedna*
+- [ ] *Bila je 1. na cilju*: an ordinal before a preposition is the cardinal
+- [ ] *1–4* as a result is *jedan do četiri*
+
 ## The accent queue of 25 December (2026-12-25)
 
 - [x] The 162 lines of the Croatian queue, in Serbian and Bosnian too, and the spellings of two words told apart by the sentence (I-171; 7f22fe3a)

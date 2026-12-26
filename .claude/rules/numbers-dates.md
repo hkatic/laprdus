@@ -191,6 +191,34 @@ Serbian *minut* is masculine, and in Serbian and Bosnian *stavka* is an item
 Tests: the last eighteen of `src/common/text/numbers/tests.rs`; the last four hold the
 third review's sentences.
 
+### Agreement across words, ranks, results (2026-12-26, I-173 to I-189)
+
+Three copies for `hr`, `sr`, `bs`; `sl` has its own. What is in `scan.rs` serves all four.
+
+- **The preposition before a joined phrase** (I-175): `governing()` goes back over *i,
+  ili, te* and commas (`Text::counted_before()`); `sl` `governing_before()`.
+- **1 before a genitive** (I-177): `is_genitive_a()` by `MASCULINE_GENITIVE`,
+  `NEUTER_GENITIVE`, `OTHER_GENITIVE` and endings; only for a bare 1, never behind a
+  locative or in a range. A noun of a user interface that comes out as *jedna* goes into
+  `OTHER_GENITIVE`, unless it is also a feminine nominative (*lista, snimka*).
+- **Hexadecimal** (I-179): `read_hexadecimal()` in `mod.rs`, before the currency.
+- **The *s* behind a number** (I-180): `is_preposition_s()`.
+- **First persons** (I-181): `FIRST_PERSON`, `FIRST_PERSON_TAILS`; `sl`
+  `is_first_person()` by the table of finite verbs.
+- **Two ordinals and a preposition** (I-182): `Text::noun_of_next()`.
+- **1 before a unit** (I-183): `governed_by()`, `one_of_unit()`; `sl` `before_unit()`, for
+  1 and 2 only. *Nad* and *pod* leave the Slovenian number plain (SUK 1.1: 28 to 21).
+- **Ranks** (I-184): `ranking_end()` lists what one ranks by, `ranked_ending()` takes the
+  gender from the noun behind it, else from the subject.
+- **Written endings** (I-187): `with_ending()`. A single letter behind a hyphen is a class
+  (*5-a*).
+- **Results and ranges** (I-188, I-189): a dash between small numbers that do not rise is
+  silent unless a unit or *od, između* says otherwise; `is_counted_range()` for three
+  digits.
+
+Tests: the ten from `a_number_agrees_across_a_conjunction` on in
+`src/common/text/numbers/tests.rs`.
+
 ### Telephone numbers
 
 `convert()` of `src/common/text/numbers/phone.rs` runs before grammatical number rules

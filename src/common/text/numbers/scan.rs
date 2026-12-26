@@ -191,6 +191,14 @@ impl Unit {
             plural_instrumental: "",
         }
     }
+
+    /// The same with the forms of the singular that one of them takes behind a
+    /// preposition: the dative and locative, and the instrumental.
+    pub(crate) const fn declined(mut self, dative: &'static str, instrumental: &'static str) -> Self {
+        self.dative_singular = dative;
+        self.instrumental_singular = instrumental;
+        self
+    }
 }
 
 /// A unit's sign found in the text: its nouns, the end of the sign and the
@@ -505,6 +513,19 @@ impl<'a> Text<'a> {
             || self.times_end(pos).is_some()
             || !self.is_digit(pos + word.len())
                 && (!spaced || units.iter().any(|units| units.contains(&word.to_ascii_lowercase().as_str())))
+    }
+
+    /// The end of a hexadecimal number written with 0x at `pos`, the code of an error
+    /// or an address: 0x80070005, 0xC0000005. Two digits or more: 0x5 may be a product.
+    pub(crate) fn hexadecimal_end(self, pos: usize) -> Option<usize> {
+        if !(self.has(pos, "0x") || self.has(pos, "0X")) || pos > 0 && self.is_word(pos - 1) {
+            return None;
+        }
+        let mut end = pos + 2;
+        while self.at(end).is_ascii_hexdigit() {
+            end += 1;
+        }
+        (end >= pos + 4 && !self.is_word(end)).then_some(end)
     }
 
     /// The end of the x or × written on to a number: 2x, 2×; not the first
@@ -961,6 +982,42 @@ impl<'a> Text<'a> {
                 return None;
             }
             pos = next.end;
+        }
+        None
+    }
+
+    /// An ordinal that another one follows behind a preposition of direction, both of
+    /// one noun: s 24. na 25. prosinca, iz 2. u 3. razred. The noun as written; `after`
+    /// is the end of the first one's period.
+    pub(crate) fn noun_of_next(self, after: usize, directions: &[&str]) -> Option<&'a str> {
+        let direction = self.next_word(after);
+        if direction.begin == after || !directions.contains(&latin(direction.word).as_str()) {
+            return None;
+        }
+        let next = self.skip_spaces(direction.end);
+        let end = self.digits_end(next);
+        let noun = self.next_word(end + 1);
+        let is_ordinal = next > direction.end && (1..=2).contains(&(end - next)) && self.at(end) == b'.';
+        (is_ordinal && noun.begin > end + 1 && noun.lowercase).then_some(noun.word)
+    }
+
+    /// Where the number of the counted phrase begins that the conjunction at `begin`
+    /// joins to what follows it: s 1 retkom i 1 stupcem, sa 2 retka, 3 stupca i 1 ćelijom.
+    /// The phrase is the number and up to three words written small.
+    pub(crate) fn counted_before(self, begin: usize) -> Option<usize> {
+        let mut pos = self.blanks_begin(begin);
+        for _ in 0..3 {
+            let word = self.prev_word(pos);
+            if word.begin == word.end || self.is_digit(word.begin) || !self.lowercase_at(word.begin) {
+                return None;
+            }
+            pos = word.begin;
+            let end = self.blanks_begin(pos);
+            let number = self.digits_begin(end);
+            if number < end && end < pos {
+                return (number == 0 || !self.is_word(number - 1) && !b".,:/-".contains(&self.at(number - 1)))
+                    .then_some(number);
+            }
         }
         None
     }
