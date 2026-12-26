@@ -68,17 +68,12 @@ Testers are named by role only.
 - **Fixed in:** the commit of this entry
 - **To confirm:** a Linux package built with `CARGO_BUILD_TARGET` set
 
-### I-150 An IP address was read as thousands: *192.168.100.200*
+### I-150 Spanish: an IP address read as thousands
 
-- **Where:** the engine, all four languages
+- **Where:** the engine, Spanish. The four other languages were confirmed on 2026-12-26
 - **Reported:** a twelfth code review of `beta`, 2026-12-25
-- **Was:** *sto devedeset dvije milijarde sto šezdeset osam milijuna sto tisuća dvjesto*, where every group behind the first has three digits
-- **Now:** group by group, as *192.168.0.1* was. Four groups up to 255, none beginning with a zero, so *1.200.000.000* is still a number and *1.200.100.200 €* an amount
-- **Checked:** the only such number in the sentences compared was an address, 74.125.226.212
-- **Tests:** `an_ip_address_is_read_group_by_group` (`src/common/text/numbers/tests.rs`)
 - **Spanish:** its reader is its own and had the same fault (*ciento noventa y dos mil ciento sesenta y ocho millones*); fixed on `lang-es-419` (`in_ip_address()` in `languages/es/reading.rs`), *$1.200.100.200* and *1.200.100.200 pesos* stay amounts. Test: `decimal_signs_and_thousands` (`languages/es/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear: *192.168.100.200*. A plain number of four such groups (*1.125.200.100*) is read as an address
+- **To confirm:** by ear, with a Spanish listener
 
 ### I-140 Ranges from 1 to 5 or more had the wrong gender
 
