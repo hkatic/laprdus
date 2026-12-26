@@ -202,11 +202,13 @@ sys.modules["config"] = config
 
 # --- characterProcessing: what NVDA's tables do to a period between digits.
 # The Slovenian one turns it into a space below the level "some" and into
-# "pika" from there (its decimal point is the comma); the others keep it.
+# "pika" from there (its decimal point is the comma, which it names "celih" and
+# keeps, at every level); the others keep both.
 def processSpeechSymbols(locale, text, level):
     if str(locale).split("_")[0] != "sl":
         return text
     import re
+    text = re.sub(r"(?<=\d),(?=\d)", " celih,", text)
     return re.sub(r"(?<=\d)\.(?=\d)", " " if level < 100 else " pika ", text)
 
 
@@ -365,6 +367,23 @@ dictFormatUpgrade.voiceDictsPath = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "_appdata", "speechDicts", "voiceDicts.v1")
 dictFormatUpgrade.createVoiceDictFileName = lambda synth, voice: "%s-%s.dic" % (synth, voice)
 speechDictHandler.dictFormatUpgrade = dictFormatUpgrade
+
+
+class SpeechDict(list):
+    """NVDA's dictionary: a list of entries (pattern, replacement)."""
+
+    def sub(self, text):
+        import re
+        for pattern, replacement in self:
+            text = re.sub(pattern, replacement, text)
+        return text
+
+
+# NVDA's built-in dictionary (builtin.dic, the same from 2019.3 to 2026)
+BUILTIN_DICTIONARY = SpeechDict([
+    (r"([a-z])([A-Z])", r"\1 \2"), (r"([A-Z])([A-Z][a-z])", r"\1 \2"), (r"((?:(?=\D)\w)+)(\d+)", r"\1 \2")])
+# Until 2025 NVDA kept its dictionaries here
+speechDictHandler.dictionaries = {"builtin": BUILTIN_DICTIONARY}
 sys.modules["speechDictHandler"] = speechDictHandler
 sys.modules["speechDictHandler.dictFormatUpgrade"] = dictFormatUpgrade
 

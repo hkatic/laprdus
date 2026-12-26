@@ -26,7 +26,7 @@ use crate::prosody::Delivery;
 use crate::text::characters::{compose, normalize};
 use crate::text::clauses::{Clause, split_clauses};
 use crate::text::frontend::{UserLexicon, is_foreign_letter, is_letter_name, letter_name, spelling_letter};
-use crate::text::numbers::{NumberReader, restore_carried_points};
+use crate::text::numbers::{NumberReader, restore_carried_signs, versioned_programs};
 use crate::text::{Punctuation, marks};
 use crate::voice::{self, Synthesis, Voice};
 use crate::{SAMPLE_RATE, samples_in, silence};
@@ -1013,10 +1013,10 @@ impl Engine {
 
     /// Emoji and pronunciation dictionaries, then numbers to words.
     fn preprocess(&self, text: &str, digits: bool) -> String {
-        // A period between digits that a host carried as a one dot leader
-        // (the NVDA add-on, past NVDA's Slovenian symbol table) is a period
-        // again before anything reads the text.
-        let mut text = restore_carried_points(text).into_owned();
+        // The signs of a number that a host carried as others (the NVDA
+        // add-on, past NVDA's symbol tables) are themselves again before
+        // anything reads the text.
+        let mut text = restore_carried_signs(text).into_owned();
         // The user's emoji entries, of the language spoken and for every
         // language, then the bundled ones in the same order.
         if self.params.emoji_enabled {
@@ -1034,14 +1034,17 @@ impl Engine {
         // user's entry wins over a bundled one for the same text (the
         // maintainer's decision of 2026-12-01; the bundled ones went first
         // until then, and such a user entry never applied).
-        for layer in self.user_dictionary.layers(self.language).chain(self.dictionary.layers(self.language)) {
-            if !layer.is_empty() {
-                text = layer.apply(&text);
-            }
-        }
+        let rewrite = |text: &str| {
+            let layers = self.user_dictionary.layers(self.language).chain(self.dictionary.layers(self.language));
+            layers.filter(|layer| !layer.is_empty()).fold(text.to_owned(), |text, layer| layer.apply(&text))
+        };
+        // The names of programs whose version stands behind them, as the
+        // entries leave them: the number reader has to know them again
+        let programs = versioned_programs(&text, rewrite);
+        text = rewrite(&text);
         match self.params.number_mode {
-            NumberMode::WholeNumbers if !digits => self.numbers.convert_numbers(&text),
-            _ => self.numbers.convert_digits(&text),
+            NumberMode::WholeNumbers if !digits => self.numbers.convert_numbers_with(&text, &programs),
+            _ => self.numbers.convert_digits_with(&text, &programs),
         }
     }
 
