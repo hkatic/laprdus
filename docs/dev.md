@@ -361,7 +361,9 @@ typedef struct LaprdusVoiceInfo {
 
 **Languages** (`LaprdusLanguageInfo`, `laprdus_get_language_info()`;
 `laprdus::language::Language` with `code()`, `short_code()`, `lcid()`, `english_name()`, `native_name()`
-in `src/common/language.rs`; `Language::parse()` parses tags and names):
+in `src/common/language.rs`; `Language::parse()` parses tags and names). The LCID in the
+table is the one the language goes by; `lcids()` has every id Windows gives it (Serbian
+eleven, 0x241A for today's `sr-Latn-RS` among them), and `from_lcid()` knows them all:
 
 | index | code | short | LCID | English | native |
 |-------|------|-------|------|---------|--------|
@@ -880,8 +882,10 @@ language, and marked `VendorPreferred`; hosts save the key, so the scheme
 stays. (The ranks after Josip moved up by one when Vlado was removed on
 2026-12-01, before any release had them: Stojan in Croatian was
 `Laprdus_107_hr_stojan`.)
-Each token has `VoiceId` and `Language`, and `Attributes` with `Name`, the
-LCID, `Gender`, `Age` (Baba Female Senior, Detence Child, Đedo Senior)
+Each token has `VoiceId` and `Language`, and `Attributes` with `Name`,
+`Language` (every LCID of the language in hex, `81A;241A;281A;...`: SAPI chooses
+the voice for a `<lang>` tag by them and never asks the driver, so an id that is
+missing here is read in the voice's own language), `Gender`, `Age` (Baba Female Senior, Detence Child, Đedo Senior)
 and `Vendor` Laprdus. The token chooses the voice and the language; a
 `<lang>` tag of a language the voice does not speak, where SAPI keeps the
 voice, is spoken by Zvonko (the engine's stand-in). `settings.json`'s
@@ -1172,7 +1176,7 @@ laprdus -o output.wav "Test"
 - `cargo clippy`: the workspace warns on `clippy::all`
 - `unsafe` is forbidden in the engine and in every crate that takes the workspace lints (`unsafe_code = "forbid"`: the engine, the CLI, the Speech Dispatcher module, xtask). It lives only in the platform boundary crates: the C API (`laprdus-capi`), the JNI library (`laprdus-android`), the SAPI5 driver's COM code (`laprdus-sapi5`), and in the Configurator only its Win32 wrapper `win32.rs` (the crate denies it elsewhere)
 - Exported C API functions, the JNI functions and the SAPI5 driver's entry points catch panics and return the call's failure value; the Speech Dispatcher module catches one, answers the message as stopped and goes on with a new engine
-- Croatian, Serbian and Bosnian are three independent copies under `src/common/languages/` by the owner's decision: a fix to rules they share is made three times
+- Croatian, Serbian and Bosnian are three independent copies under `src/common/languages/` by the owner's decision: a fix to rules they share is made three times. Their accents are one set: `stress.rs`, `verbs.rs`, `clause.rs`, `lexicon/` and the generated tables are the same text in the three folders, and a test fails while they differ
 - Adding a language: a folder `src/common/languages/<code>/`, one match arm in `languages/mod.rs` (`rules()`), a `Language` variant in `language.rs`
 
 **Python (Python 3):**

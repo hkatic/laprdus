@@ -11,8 +11,10 @@ passive participle, in the notation of the table:
 
     urediti    ur'e:d=i<pn     uréditi, prez. ùrēdīm, trp. ùrēđen; twin: ured
 
-A verb whose accent is short and on the first syllable needs no entry and is
-reported as such. The "n" flag (the imperative is also a form of a noun) comes
+A verb without a prefix whose accent is short and on the first syllable needs no
+entry and is reported as such; one with a prefix does (ostajati, uzimati), since
+the rules put the accent on the syllable before the ending (prefixed_verb() in
+stress.rs). The "n" flag (the imperative is also a form of a noun) comes
 from asking the dictionary for the imperative form. Irregular verbs are
 reported and left to the lexicon. Answers are cached in ~/.cache/laprdus-hjp;
 requests are half a second apart.
@@ -131,7 +133,7 @@ def entry(inf):
             pas = 'p' if (k > 0 and tsi == nuc[k - 1]) else 'P'
     initial_short = k == 0 and not slong
     if cls in 'iau':
-        if initial_short:
+        if initial_short and not re.match('(do|iz|is|na|nad|o|ob|od|po|pod|pre|pri|pro|raz|ras|s|sa|u|uz|us|za)[^aeiou]', inf):
             return [], note + ' (first syllable, short: no entry needed)'
         flags = cls + ('<' if pshift else '') + pas
         tw = []

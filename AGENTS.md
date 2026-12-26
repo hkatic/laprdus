@@ -93,12 +93,12 @@ two mean the same.
    Distinguish parts of speech and grammatical readings even when the spelling
    is identical; do not force a difference where none is supported.
 3. Make the smallest language-specific correction the evidence supports, in the
-   existing lexicon or rules when possible. A Croatian entry, and the words
-   formed from its word, are corrected in Serbian and Bosnian in the same run,
-   with the unstressed lengths those two have and the ekavian spelling
-   (*svjedok*, *svedok*), unless the user writes that a rule is for one language
-   alone; an entry in the Serbian or the Bosnian queue is for that language. Do
-   not refactor or change other shared rules without approval; shared are the
+   existing lexicon or rules when possible. Croatian, Serbian and Bosnian have
+   the same accents (the user, 26 December 2026), in ekavian, ikavian and
+   ijekavian spelling: an entry of any of the three queues, and the words formed
+   from its word, hold in all three, unless the user writes that it is for one
+   language alone. No length after the accent, unless the user marks one. Do not
+   refactor or change other shared rules without approval; shared are the
    code outside the language's directory and the rules `hr`, `sr` and `bs` hold
    in three copies.
    Process large lists in manageable batches. If an entry is blocked, leave it

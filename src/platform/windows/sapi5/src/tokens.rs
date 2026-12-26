@@ -63,6 +63,15 @@ pub fn tokens() -> Vec<Token> {
     tokens
 }
 
+/// Every identifier of the language, in hexadecimal: SAPI gives a stretch of
+/// text marked with a language to a voice whose token names that identifier,
+/// and leaves it with the voice in use, in that voice's language, where none
+/// does (ISSUES.md I-132: sr-Latn-RS is 241A, and the tokens named 81A alone).
+/// A host that wants one identifier takes the first.
+fn language_attribute(language: Language) -> String {
+    language.lcids().iter().map(|lcid| format!("{lcid:X}")).collect::<Vec<_>>().join(";")
+}
+
 /// Writes every token under `tokens_key` for the class `clsid` ("{...}"),
 /// after removing every other token of that class: those of earlier versions
 /// (one per language, "LaprdusCroatian"; one per voice before that) and any
@@ -78,7 +87,7 @@ pub fn register(tokens_key: &Key, clsid: &str) -> windows_registry::Result<()> {
         key.set_string("Language", token.language.short_code())?;
         let attributes = key.create("Attributes")?;
         attributes.set_string("Name", &token.name)?;
-        attributes.set_string("Language", format!("{:X}", token.language.lcid()))?;
+        attributes.set_string("Language", language_attribute(token.language))?;
         attributes.set_string("Gender", token.voice.gender.as_str())?;
         attributes.set_string("Age", token.voice.age.as_str())?;
         attributes.set_string("Vendor", "Laprdus")?;
@@ -212,7 +221,10 @@ mod tests {
         assert!(keys.contains(&"Other".to_owned()) && !keys.contains(&"LaprdusCroatian".to_owned()));
         let baba = tokens_key.open(r"Laprdus_303_bs_baba\Attributes").unwrap();
         assert_eq!(baba.get_string("Name").unwrap(), "Laprdus Baba - Bosnian");
-        assert_eq!(baba.get_string("Language").unwrap(), "141A");
+        assert_eq!(baba.get_string("Language").unwrap(), "141A;201A;641A;681A;781A");
+        // sr-Latn-RS and sr-Cyrl-RS, today's Serbian (ISSUES.md I-132)
+        let serbian = tokens_key.open(r"Laprdus_206_sr_stojan\Attributes").unwrap().get_string("Language").unwrap();
+        assert!(serbian.starts_with("81A;241A;281A;"), "{serbian}");
         assert_eq!(
             (baba.get_string("Gender").unwrap(), baba.get_string("Age").unwrap()),
             ("Female".into(), "Senior".into())
@@ -226,7 +238,7 @@ mod tests {
         let janusz = tokens_key.open(r"Laprdus_500_pl_zvonko\Attributes").unwrap();
         assert_eq!(
             (janusz.get_string("Name").unwrap(), janusz.get_string("Language").unwrap()),
-            ("Laprdus Janusz - Polish".into(), "415".into())
+            ("Laprdus Janusz - Polish".into(), "415;15".into())
         );
 
         // Again: the same tokens; then all of ours away

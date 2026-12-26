@@ -1,6 +1,7 @@
-//! Built-in accent lexicon of Bosnian.
+//! Built-in accent lexicon of Croatian, Serbian and Bosnian: one text in `hr`,
+//! `sr` and `bs` (ISSUES.md I-199).
 //!
-//! Stress in Bosnian is lexical. The front end defaults to the first
+//! Stress in these languages is lexical. The front end defaults to the first
 //! syllable (the most common Neo-Štokavian position) and applies suffix
 //! rules; this lexicon covers frequent words those do not get right, plus
 //! vowel length and tone for very common words.
@@ -20,6 +21,10 @@
 //! name spelled like a common word, not used for the first word of a clause,
 //! and "+" a form that is only a name, used in any case (katić, KATIĆ). One
 //! entry per line, in the notation.
+//!
+//! The entries are for the ijekavian spelling. `tables/jat.txt`, written by
+//! `tools/formant/jat_words.py`, has the ekavian and ikavian spellings of 18,000
+//! words (mleko and mliko: mlijeko), which are read as that word.
 
 mod entries;
 mod verbs;
@@ -47,16 +52,59 @@ pub struct Lexicon {
     /// Forms that are only a name ("+" in the tables): the name also when
     /// written small or all in capitals (katić, KATIĆ; ISSUES.md I-36).
     pub proper_any: HashSet<Vec<char>>,
+    /// The words that keep the lengths after their accent (`LONG_AFTER`).
+    pub long_after: HashSet<Vec<char>>,
+    /// The ijekavian spelling of an ekavian or ikavian one (mleko, mliko:
+    /// mlijeko).
+    pub ijekavian: HashMap<Vec<char>, Vec<char>>,
+}
+
+/// The rows of `tables/jat.txt`: e, i or b (ekavian, ikavian, both), a space and
+/// a word in the list notation with its jats marked: Y is ije, e, i; E je, e, i;
+/// O io, eo, io; J ij, ej, ij (svYt: svijet, svet, svit).
+fn read_jats(table: &str) -> HashMap<Vec<char>, Vec<char>> {
+    const IJEKAVIAN: [&str; 4] = ["ije", "je", "io", "ij"];
+    const EKAVIAN: [&str; 4] = ["e", "e", "eo", "ej"];
+    const IKAVIAN: [&str; 4] = ["i", "i", "io", "ij"];
+    let spell = |marked: &[char], sounds: &[&str; 4]| -> Vec<char> {
+        let mut word = Vec::with_capacity(marked.len() + 4);
+        for &c in marked {
+            match "YEOJ".find(c) {
+                Some(jat) => word.extend(sounds[jat].chars()),
+                None => word.push(c),
+            }
+        }
+        word
+    };
+    let mut spellings = HashMap::with_capacity(26_000);
+    for row in table.lines() {
+        let Some((kind, words)) = row.split_once(' ') else { continue };
+        for_each_form(&chars(words), |marked| {
+            let word = spell(marked, &IJEKAVIAN);
+            if kind != "e" {
+                spellings.insert(spell(marked, &IKAVIAN), word.clone());
+            }
+            if kind != "i" {
+                spellings.insert(spell(marked, &EKAVIAN), word);
+            }
+        });
+    }
+    spellings
 }
 
 impl Lexicon {
     fn build() -> Self {
-        let mut lexicon = Lexicon::default();
+        let mut lexicon = Lexicon { ijekavian: read_jats(include_str!("../tables/jat.txt")), ..Lexicon::default() };
         // A later entry of the table overrides an earlier one of the same
         // spelling.
-        for entry in entries::ENTRIES {
+        for (entry, long_after) in
+            entries::ENTRIES.iter().map(|e| (e, false)).chain(entries::LONG_AFTER.iter().map(|e| (e, true)))
+        {
             for_each_form(&chars(entry), |form| {
                 if let Ok(parsed) = parse_lex_entry(form) {
+                    if long_after {
+                        lexicon.long_after.insert(parsed.plain.clone());
+                    }
                     let entries = if parsed.stem { &mut lexicon.stems } else { &mut lexicon.exact };
                     entries.insert(parsed.plain, parsed.entry);
                 }
