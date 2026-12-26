@@ -307,6 +307,24 @@ fn cardinals() {
     assert_eq!(reader.convert_digits("12 y 305"), "uno dos y tres cero cinco");
 }
 
+/// The code of an error is dictated (ISSUES.md I-179)
+#[test]
+fn a_hexadecimal_number_is_read_digit_by_digit() {
+    let said = |text: &str, by_digit| {
+        super::reading::read(text, by_digit)
+            .replace(crate::text::marks::LETTER_CODE_MARK, "^")
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    for by_digit in [false, true] {
+        assert_eq!(said("Error 0x80070005.", by_digit), "Error cero X^ ocho cero cero siete cero cero cero cinco.");
+        assert_eq!(said("(0xC0a5)", by_digit), "( cero X^ C^ cero A^ cinco)".replace("( ", "("));
+    }
+    // One digit may be a product, and a longer word is no number
+    assert!(!said("0x5", false).contains('^') && !said("0x80zz", false).contains("X^"));
+}
+
 #[test]
 fn numbers_agree_with_what_they_count() {
     check_numbers(&[

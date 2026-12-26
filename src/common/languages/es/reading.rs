@@ -460,6 +460,9 @@ impl Reader<'_> {
             self.out.push(c);
             return i + 1;
         }
+        if at_head && let Some(end) = self.hexadecimal(i) {
+            return self.finish(end);
+        }
         self.set_off_letters(i);
         let end = self
             .phone(i)
@@ -470,6 +473,33 @@ impl Reader<'_> {
             .or_else(|| self.common_fraction(i))
             .unwrap_or_else(|| self.number(i));
         self.finish(end)
+    }
+
+    /// A hexadecimal number written with 0x, the code of an error or an address, is
+    /// dictated character by character: 0x80070005 cero equis ocho cero cero siete ...
+    /// Two digits or more: 0x5 may be a product (ISSUES.md I-179).
+    fn hexadecimal(&mut self, i: usize) -> Option<usize> {
+        if self.at(i) != Some('0') || !matches!(self.at(i + 1), Some('x' | 'X')) {
+            return None;
+        }
+        let end = (i + 2..self.t.len()).find(|&k| !self.t[k].is_ascii_hexdigit()).unwrap_or(self.t.len());
+        if end < i + 4 || self.at(end).is_some_and(char::is_alphanumeric) {
+            return None;
+        }
+        for k in i..end {
+            let c = self.t[k];
+            if c.is_ascii_digit() {
+                self.write(&numerals::by_digit(&c.to_string()));
+            } else {
+                self.out.push(' ');
+                self.out.push(c.to_ascii_uppercase());
+                self.out.push(LETTER_CODE_MARK);
+            }
+            if k + 1 < end {
+                self.out.push(' ');
+            }
+        }
+        Some(end)
     }
 
     /// The letters a number is glued to are set off from it, and one or two
