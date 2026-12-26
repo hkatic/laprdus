@@ -1526,7 +1526,7 @@ fn the_carried_signs_of_a_number_are_themselves_again() {
         ("1\u{2024}, 2. i 3. razred", "1., 2. i 3. razred"),
         ("školska godina 2023\u{2024}\u{FF0F}2024.", "školska godina 2023./2024."),
         ("u sezoni 2020\u{FF0F}21. igrao je", "u sezoni 2020/21. igrao je"),
-        ("5\u{2024}a\u{FF0F}5\u{2024}b razred", "5.a/5.b razred"),
+        ("5\u{2E33}a\u{FF0F}5\u{2E33}b razred", "5.a/5.b razred"),
         ("1\u{FF0F}2 žličice", "1/2 žličice"),
         ("10\u{2024}\u{2011}15. svibnja", "10.-15. svibnja"),
         ("10\u{2024}- 15. svibnja", "10.- 15. svibnja"),
@@ -1534,24 +1534,41 @@ fn the_carried_signs_of_a_number_are_themselves_again() {
         ("8\u{2024}- €", "8.- €"),
         ("10\u{FF05}\u{2011}20\u{FF05}", "10%-20%"),
         ("5 \u{FF05}\u{2010}10 \u{FF05}", "5 %-10 %"),
+        ("20 \u{2E30}C", "20 °C"),
         ("20 \u{02DA}C", "20 °C"),
-        ("17\u{02DA}–19\u{02DA}C", "17°–19°C"),
+        ("17\u{2E30}–19\u{2E30}C", "17°–19°C"),
+        ("5\u{2E30}\u{2011}10\u{2E30}", "5°-10°"),
         ("€\u{2011}30", "€-30"),
         ("2\u{066B}5 kg", "2,5 kg"),
-        ("7\u{2024}listopada", "7.listopada"),
+        ("7\u{2E33}listopada", "7.listopada"),
         ("u članku 5\u{2024}; ako", "u članku 5.; ako"),
-        ("Prema članku 5\u{2024}Zakona o radu", "Prema članku 5.Zakona o radu"),
+        ("Prema članku 5\u{2E33}Zakona o radu", "Prema članku 5.Zakona o radu"),
         // The period of a file name is not spoken with the punctuation off
+        ("Račun 125\u{2E33}pdf", "Račun 125 pdf"),
         ("Račun 125\u{2024}pdf", "Račun 125 pdf"),
-        ("1\u{2024}mp3", "1 mp3"),
-        ("7\u{2024}listopada, 125\u{2024}pdf, 8\u{2024}listopada", "7.listopada, 125 pdf, 8.listopada"),
+        ("1\u{2E33}mp3", "1 mp3"),
+        ("7\u{2E33}listopada, 125\u{2E33}pdf, 8\u{2E33}listopada", "7.listopada, 125 pdf, 8.listopada"),
+        // Behind NVDA's Unicode normalization (NFKC), which leaves the ring
+        // point and the raised dot as they are (I-198)
+        ("1., 2. i 3. razred 2023./2024.", "1., 2. i 3. razred 2023./2024."),
+        ("10.\u{2010}15. svibnja, 10%\u{2010}20%", "10.-15. svibnja, 10%-20%"),
+        ("5\u{2E30}\u{2010}10\u{2E30}, 5\u{2E33}a/5\u{2E33}b", "5°-10°, 5.a/5.b"),
     ] {
         assert_eq!(restore(carried), written, "{carried}");
     }
     // Signs of a text of its own
-    for text in
-        ["a\u{FF0F}b", "\u{FF0F}5", "sto\u{FF05}", "\u{02DA}C", "web\u{2011}stranica", "MPEG\u{2011}4", "a\u{066B}5"]
-    {
+    for text in [
+        "a\u{FF0F}b",
+        "\u{FF0F}5",
+        "sto\u{FF05}",
+        "\u{02DA}C",
+        "\u{2E30}C",
+        "a\u{2E33}b",
+        "5\u{2E33} a",
+        "web\u{2011}stranica",
+        "MPEG\u{2011}4",
+        "a\u{066B}5",
+    ] {
         assert_eq!(restore(text), text);
     }
 }
