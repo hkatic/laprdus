@@ -108,44 +108,46 @@ impl Language {
     /// Windows language identifier (Serbian and Bosnian: Latin script;
     /// Spanish: es-419, [MS-LCID] 2.2, Windows 8.1 and later).
     pub fn lcid(self) -> u16 {
+        self.lcids()[0]
+    }
+
+    /// Every Windows language identifier of the language, whatever its script
+    /// and country, the one it goes by first: Windows has eleven for Serbian
+    /// alone, and names today's Serbian 0x241A (sr-Latn-RS) or 0x281A
+    /// (sr-Cyrl-RS), not the 0x081A of the time of Serbia and Montenegro
+    /// (ISSUES.md I-132).
+    pub fn lcids(self) -> &'static [u16] {
         match self {
-            Self::Croatian => 0x041A,
-            Self::Serbian => 0x081A,
-            Self::Bosnian => 0x141A,
-            Self::Slovenian => 0x0424,
-            Self::Polish => 0x0415,
-            Self::Spanish => 0x580A,
-            Self::EnglishUs => 0x0409,
-            Self::EnglishGb => 0x0809,
-            Self::EnglishAu => 0x0C09,
+            Self::Croatian => &[0x041A, 0x101A, 0x001A], // hr-HR, hr-BA, hr
+            // sr-Latn-CS, sr-Latn-RS, sr-Cyrl-RS, sr-Cyrl-CS, sr-*-BA, sr-*-ME, sr-Cyrl, sr-Latn, sr
+            Self::Serbian => &[0x081A, 0x241A, 0x281A, 0x0C1A, 0x181A, 0x1C1A, 0x2C1A, 0x301A, 0x6C1A, 0x701A, 0x7C1A],
+            Self::Bosnian => &[0x141A, 0x201A, 0x641A, 0x681A, 0x781A], // bs-*-BA, bs-Cyrl, bs-Latn, bs
+            Self::Slovenian => &[0x0424, 0x0024],                       // sl-SI, sl
+            // Every region is one profile, as in parse(): es-419, es-ES, es-MX, es-US, and the rest
+            Self::Spanish => &[
+                0x580A, 0x0C0A, 0x080A, 0x540A, 0x040A, 0x100A, 0x140A, 0x180A, 0x1C0A, 0x200A, 0x240A, 0x280A, 0x2C0A,
+                0x300A, 0x340A, 0x380A, 0x3C0A, 0x400A, 0x440A, 0x480A, 0x4C0A, 0x500A, 0x5C0A, 0x000A,
+            ],
+            // The accent nearest to the region, as english_of_region()
+            Self::EnglishUs => &[0x0409, 0x1009, 0x3409, 0x0009], // en-US, en-CA, en-PH, en
+            // en-GB, en-IE, en-ZA, en-JM, en-029, en-BZ, en-TT, en-ZW, en-HK, en-IN, en-MY, en-SG
+            Self::EnglishGb => {
+                &[0x0809, 0x1809, 0x1C09, 0x2009, 0x2409, 0x2809, 0x2C09, 0x3009, 0x3C09, 0x4009, 0x4409, 0x4809]
+            }
+            Self::EnglishAu => &[0x0C09, 0x1409], // en-AU, en-NZ
+            Self::Polish => &[0x0415, 0x0015],    // pl-PL, pl
         }
     }
 
-    /// The language of a Windows language identifier, whatever its script and
-    /// country: Windows has eleven for Serbian alone, and names today's Serbian
-    /// 0x241A (sr-Latn-RS) or 0x281A (sr-Cyrl-RS), not the 0x081A of the time
-    /// of Serbia and Montenegro (ISSUES.md I-132). Croatian, Serbian and
+    /// The language of a Windows language identifier. Croatian, Serbian and
     /// Bosnian share the primary language 0x1A, so only the whole identifier
     /// tells them apart.
     pub fn from_lcid(lcid: u16) -> Option<Self> {
-        match lcid {
-            0x001A | 0x041A | 0x101A => Some(Self::Croatian), // hr, hr-HR, hr-BA
-            // sr-*-CS, sr-*-BA, sr-*-RS, sr-*-ME, sr-Cyrl, sr-Latn, sr
-            0x081A | 0x0C1A | 0x181A | 0x1C1A | 0x241A | 0x281A | 0x2C1A | 0x301A | 0x6C1A | 0x701A | 0x7C1A => {
-                Some(Self::Serbian)
-            }
-            0x141A | 0x201A | 0x641A | 0x681A | 0x781A => Some(Self::Bosnian), // bs-*-BA, bs-Cyrl, bs-Latn, bs
-            0x0024 | 0x0424 => Some(Self::Slovenian),                          // sl, sl-SI
-            0x0015 | 0x0415 => Some(Self::Polish),                             // pl, pl-PL
-            // The accent nearest to the region, as english_of_region()
-            0x0C09 | 0x1409 => Some(Self::EnglishAu), // en-AU, en-NZ
-            // en-GB, en-IE, en-ZA, en-JM, en-029, en-BZ, en-TT, en-ZW, en-HK, en-IN, en-MY, en-SG
-            0x0809 | 0x1809 | 0x1C09 | 0x2009 | 0x2409 | 0x2809 | 0x2C09 | 0x3009 | 0x3C09 | 0x4009 | 0x4409
-            | 0x4809 => Some(Self::EnglishGb),
-            _ if lcid & 0x3FF == 0x09 => Some(Self::EnglishUs), // en, en-US, en-CA, en-PH
-            // Every region is one profile, as in parse(): es, es-ES, es-MX, es-419 ...
-            _ if lcid & 0x3FF == 0x0A => Some(Self::Spanish),
-            _ => None,
+        // An identifier of a region that is not in the lists is still its language
+        match Self::ALL.into_iter().find(|language| language.lcids().contains(&lcid)) {
+            None if lcid & 0x3FF == 0x0A => Some(Self::Spanish),
+            None if lcid & 0x3FF == 0x09 => Some(Self::EnglishUs),
+            found => found,
         }
     }
 

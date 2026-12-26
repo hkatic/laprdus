@@ -179,6 +179,12 @@ jobs:
       - name: SAPI5 driver, 32-bit
         if: ${{ !cancelled() && steps.programs.outcome == 'success' }}
         run: '"${{ steps.py32.outputs.python-path }}" tests/windows/test_sapi5_driver.py'
+      - name: Text in another language through SAPI, 64-bit
+        if: ${{ !cancelled() && steps.programs.outcome == 'success' }}
+        run: '"${{ steps.py64.outputs.python-path }}" tests/windows/test_sapi5_language.py'
+      - name: Text in another language through SAPI, 32-bit
+        if: ${{ !cancelled() && steps.programs.outcome == 'success' }}
+        run: '"${{ steps.py32.outputs.python-path }}" tests/windows/test_sapi5_language.py'
       - name: Configurator languages
         if: ${{ !cancelled() && steps.programs.outcome == 'success' }}
         run: '"${{ steps.py64.outputs.python-path }}" tests/windows/test_configurator_language.py'

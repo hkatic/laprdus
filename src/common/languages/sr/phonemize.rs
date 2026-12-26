@@ -111,7 +111,11 @@ fn is_ije_diphthong(w: &[char], i: usize) -> bool {
         return false;
     }
     if eq(rest, "te") {
-        return is_one_of(w, &["dijete", "svijete", "cvijete"]);
+        // and of prijetiti, primijetiti: prijete, primijete
+        return is_one_of(
+            w,
+            &["dijete", "svijete", "cvijete", "prijete", "zaprijete", "priprijete", "primijete", "zamijete"],
+        );
     }
     // starijeg; čijeg, čijemu
     if is_one_of(rest, &["g", "ga", "mu", "h"]) && (has_vowel(&w[..i]) || w[i - 1] == 'č') {
