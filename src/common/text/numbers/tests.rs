@@ -3661,3 +3661,227 @@ fn the_number_of_an_item_that_ends_a_sentence() {
     assert_eq!(numbers(Croatian, "u točki (b) stavku 1."), "u točki (b) stavku prvom.");
     assert_eq!(numbers(Croatian, "sukladno stavku 1."), "sukladno stavku prvom.");
 }
+
+/// The review of 2026-12-26 (ISSUES.md I-173 to I-176): the name of the decimal point is no
+/// numbered item, s 1 stavkom counts, and a preposition governs what a conjunction joins.
+#[test]
+fn a_number_agrees_across_a_conjunction() {
+    assert_southern(&[
+        ("Verzija 8 točka 1.", "Verzija osam točka jedan."),
+        ("Temperatura je 36 točka 6.", "Temperatura je trideset šest točka šest."),
+        ("Temperatura je 36 tačka 6.", "Temperatura je trideset šest tačka šest."),
+        ("Vidi točku 6.", "Vidi točku šestu."),
+        ("popis s 1 stavkom", "popis s jednom stavkom"),
+        ("tablica s 1 retkom i 1 stupcem", "tablica s jednim retkom i jednim stupcem"),
+        ("tablica sa 1 kolonom i 1 redom", "tablica sa jednom kolonom i jednim redom"),
+        ("s 2 retka i 3 stupca", "s dva retka i tri stupca"),
+        ("Imate 2 obavijesti", "Imate dvije obavijesti"),
+        ("2 mogućnosti", "dvije mogućnosti"),
+        ("od 5. obavijesti", "od pete obavijesti"),
+        // A verb, no noun in -ti
+        ("Osoba 2 koristi uređaj", "Osoba dva koristi uređaj"),
+    ]);
+    assert_slovenian(&[
+        ("Temperatura je 36 pika 6.", "Temperatura je šestintrideset pika šest."),
+        ("z 2 vrsticama in 3 stolpci", "z dvema vrsticama in tremi stolpci"),
+        ("z 1 vrstico in 1 stolpcem", "z eno vrstico in enim stolpcem"),
+        ("tabela z 1 stolpcem in 1 vrstico", "tabela z enim stolpcem in eno vrstico"),
+        ("s 3 sobami in 4 kopalnicami", "s tremi sobami in štirimi kopalnicami"),
+        // A phrase of its own behind the conjunction
+        ("Zmešajte z 10 ml vode in 2 minuti mešajte", "Zmešajte z deset ml vode in dve minuti mešajte"),
+    ]);
+}
+
+/// One in the genitive (I-177): Instaliranje 1 dodatka; the nouns that have no singular and
+/// the nominative of jedna minuta stay.
+#[test]
+fn one_agrees_with_a_genitive_that_no_preposition_shows() {
+    assert_southern(&[
+        ("Instaliranje 1 dodatka", "Instaliranje jednog dodatka"),
+        ("Cijena 1 sata", "Cijena jednog sata"),
+        ("Imam 1 psa", "Imam jednog psa"),
+        ("Brisanje 1 elementa", "Brisanje jednog elementa"),
+        ("Preuzimanje 1 ažuriranja", "Preuzimanje jednog ažuriranja"),
+        ("Naziv 1 programa", "Naziv jednog programa"),
+        ("21 programa", "dvadeset jedan programa"),
+        ("2 u 1 proizvoda", "dva u jedan proizvoda"),
+        ("1 kolega", "jedan kolega"),
+        ("1 minuta", "jedna minuta"),
+        ("1 škola", "jedna škola"),
+        ("1-10 pitanja", "jedno do deset pitanja"),
+    ]);
+    assert_eq!(numbers(Croatian, "u iznosu 1 eura"), "u iznosu jednog eura");
+    assert_eq!(numbers(Serbian, "u iznosu 1 evra"), "u iznosu jednog evra");
+    assert_slovenian(&[
+        ("cena 1 ure", "cena ene ure"),
+        ("Cena 1 minute je visoka.", "Cena ene minute je visoka."),
+        ("1 polje", "eno polje"),
+        ("1 rdeče jabolko", "eno rdeče jabolko"),
+        ("Imam 1 dekle.", "Imam eno dekle."),
+        ("Pritisnite Ctrl+1 prikličite", "Pritisnite Ctrl+ena prikličite"),
+    ]);
+}
+
+/// A hexadecimal number is read digit by digit (I-179): 0x80070005 was *nula puta* and
+/// eighty million.
+#[test]
+fn a_hexadecimal_number_is_read_digit_by_digit() {
+    assert_southern(&[
+        ("Greška 0x80070005", &format!("Greška nula X{CODE} osam nula nula sedam nula nula nula pet")),
+        ("0x1F", &format!("nula X{CODE} jedan F{CODE}")),
+        ("4x4 i 2x", "četiri puta četiri i dva puta"),
+    ]);
+    assert_slovenian(&[("Napaka 0x80070005", &format!("Napaka nič X{CODE} osem nič nič sedem nič nič nič pet"))]);
+    let read = digits(Croatian, "Greška 0x80070005");
+    assert_eq!(read, format!("Greška nula X{CODE} osam nula nula sedam nula nula nula pet"));
+}
+
+/// The s behind a number is the preposition where the instrumental follows it (I-180).
+#[test]
+fn an_s_before_the_instrumental_is_no_second() {
+    assert_southern(&[
+        ("Soba za 2 s doručkom", "Soba za dva s doručkom"),
+        ("Pobijedili su 2:1 s 10 igrača", "Pobijedili su dva:jedan s deset igrača"),
+        ("traje 2 s", "traje dvije s"),
+        ("2 s prije kraja", "dvije s prije kraja"),
+    ]);
+    assert_slovenian(&[
+        ("Soba za 2 s zajtrkom", "Soba za dva s zajtrkom"),
+        ("Sobi: 2 s pogledom na morje", "Sobi: dve s pogledom na morje"),
+        ("traja 2 s", "traja dve s"),
+    ]);
+}
+
+/// An ordinal before a verb in the first person (I-181) and before a preposition and another
+/// ordinal (I-182).
+#[test]
+fn an_ordinal_before_a_first_person_and_before_another_ordinal() {
+    assert_southern(&[
+        ("Od 1. radim od kuće", "Od prvog radim od kuće"),
+        ("Do 15. platim", "Do petnaestog platim"),
+        ("u noći s 24. na 25. prosinca", "u noći s dvadeset četvrtog na dvadeset petog prosinca"),
+        ("iz 2. u 3. razred", "iz drugog u treći razred"),
+        ("s 1. na 2. kat", "s prvog na drugi kat"),
+        ("s 88. na 93. mjestu", "s osamdeset osmog na devedeset trećem mjestu"),
+    ]);
+    assert_slovenian(&[
+        ("Od 1. delam od doma.", "Od prvega delam od doma."),
+        ("V petek 5. grem domov.", "V petek petega grem domov."),
+        ("Ob 6. končam.", "Ob šesti končam."),
+        ("1. demo igre", "prvo demo igre"),
+        ("2. najem stanovanja", "drugi najem stanovanja"),
+        ("s 24. na 25. december", "s štiriindvajsetega na petindvajseti december"),
+        ("iz 2. v 3. razred", "iz drugega v tretji razred"),
+        ("iz 4. v 5. klopi", "iz četrte v peti klopi"),
+    ]);
+}
+
+/// A number before a unit is in the case of its preposition, the sign's noun with it (I-183),
+/// and an ordinal before min has its gender (I-185).
+#[test]
+fn one_before_a_unit_is_in_the_case_of_the_preposition() {
+    assert_southern(&[
+        ("popust od 1 €", "popust od jednog eura"),
+        ("do 21 €", "do dvadeset jednog eura"),
+        ("za 1 min", "za jednu min"),
+        ("prije 1 min", "prije jedne min"),
+        ("u 1 min", "u jednoj min"),
+        ("1 min", "jedna min"),
+        ("do 1 h", "do jedan h"),
+    ]);
+    for (language, fifth, until) in [
+        (Croatian, "u petoj min", "do devedesete min"),
+        (Serbian, "u petom min", "do devedesetog min"),
+        (Bosnian, "u petoj min", "do devedesete min"),
+    ] {
+        assert_eq!(numbers(language, "u 5. min"), fifth);
+        assert_eq!(numbers(language, "do 90. min"), until);
+    }
+    assert_slovenian(&[
+        ("traja 1 min", "traja ena min"),
+        ("od 1 min", "od ene min"),
+        ("za 1 min", "za eno min"),
+        ("do 2 kg", "do dveh kg"),
+        ("z 2 GB", "z dvema GB"),
+        ("nad 2 kg", "nad dva kg"),
+        // From 3 on the plain form
+        ("do 5 kg", "do pet kg"),
+        ("od 2 do 5 kg", "od dva do pet kg"),
+        ("od 1 do 2 kg", "od enega do dveh kg"),
+        ("z 1 do 2 GB", "z enim do dvema GB"),
+        // The hour, not the preposition h
+        ("Status 8 h 30 min", "Status osem h trideset min"),
+    ]);
+}
+
+/// 3. po veličini grad, 2. po redu (I-184).
+#[test]
+fn an_ordinal_that_ranks_is_an_ordinal() {
+    assert_southern(&[
+        ("3. po veličini grad", "treći po veličini grad"),
+        ("Ona je 2. po redu", "Ona je druga po redu"),
+        ("Marko je bio 3. po redu", "Marko je bio treći po redu"),
+        ("Marko je 3. po redu", "Marko je treći po redu"),
+        ("Mjesto je 3. po veličini", "Mjesto je treće po veličini"),
+        ("u 12. po veličini nacionalnu ligu", "u dvanaestu po veličini nacionalnu ligu"),
+    ]);
+    assert_slovenian(&[
+        ("2. po vrsti", "drugi po vrsti"),
+        ("Marko je bil 3. po vrsti", "Marko je bil tretji po vrsti"),
+        ("Marko je 3. po vrsti", "Marko je tretji po vrsti"),
+        ("Mesto je 3. po velikosti", "Mesto je tretje po velikosti"),
+        ("3. po velikosti mesto", "tretje po velikosti mesto"),
+    ]);
+}
+
+/// The masculine nouns in -a and the lime tree (I-186), and the endings written on to a
+/// number (I-187).
+#[test]
+fn masculine_nouns_in_a_and_endings_written_on_to_a_number() {
+    assert_southern(&[
+        ("2 kolege", "dva kolege"),
+        ("51 lipa", "pedeset jedna lipa"),
+        ("2 lipe", "dvije lipe"),
+        ("1 oko", "jedno oko"),
+        ("10-ak minuta", "desetak minuta"),
+        ("90-ih godina", "devedesetih godina"),
+        ("5-ero djece", "petero djece"),
+        ("100-tinjak", "stotinjak"),
+        ("20-tak", "dvadesetak"),
+        ("2-oje", "dvoje"),
+        ("2-godišnji", "dvogodišnji"),
+    ]);
+    assert_slovenian(&[
+        ("90-ih let", "devetdesetih let"),
+        ("v 60-tih", "v šestdesetih"),
+        ("20-ega maja", "dvajsetega maja"),
+        ("ob 4-ih", "ob štirih"),
+        ("s 4-imi zaklopkami", "s štirimi zaklopkami"),
+        ("v 3-eh dneh", "v treh dneh"),
+        ("pred 7-mi minutami", "pred sedmimi minutami"),
+        ("7-mi dan", "sedmi dan"),
+        ("2-krat", "dvakrat"),
+        ("3-letna", "triletna"),
+    ]);
+}
+
+/// A result is no range (I-188), and two numbers of three digits are one where they rise and
+/// a unit or a counted noun follows (I-189).
+#[test]
+fn results_and_ranges_of_three_digits() {
+    assert_southern(&[
+        ("Hajduk je pobijedio 3–1.", "Hajduk je pobijedio tri – jedan."),
+        ("2–3 dana", "dva do tri dana"),
+        ("200-250 ml vode", "dvjesto do dvjesto pedeset ml vode"),
+        ("120-130 km/h", "sto dvadeset do sto trideset km/h"),
+        ("716-844", "sedamsto šesnaest-osamsto četrdeset četiri"),
+        ("250-200 ml", "dvjesto pedeset-dvjesto ml"),
+    ]);
+    assert_slovenian(&[
+        ("Zmagali so 3–1.", "Zmagali so tri – ena."),
+        ("od 10–5", "od deset do pet"),
+        ("200-250 ml vode", "dvesto do dvesto petdeset ml vode"),
+        ("150-200 ljudi", "sto petdeset do dvesto ljudi"),
+        ("716-844", "sedemsto šestnajst-osemsto štiriinštirideset"),
+    ]);
+}

@@ -806,6 +806,10 @@ Datoteka `user.json` koristi JSON format. Evo primjera:
 
 #### Objašnjenje opcija
 
+**grapheme (tekst koji se zamjenjuje):**
+
+- Čita se točno kako je napisan, znak po znak. Znakovi poput `+`, `.`, `(`, `)`, `*` i `?` nemaju posebno značenje, pa se mogu zamijeniti i `C++`, `.NET` ili `(R)`
+
 **caseSensitive (razlikovanje velikih i malih slova):**
 
 - `false` (zadano): "Facebook", "facebook", "FACEBOOK" će svi biti zamijenjeni

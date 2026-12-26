@@ -20,6 +20,215 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-192 The log of the Apple speech extension could hold spoken text
+
+- **Where:** the Apple speech extension
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** the log wrote each tag of a request whole, and the `alias` of `<sub>` is text to be spoken; a comment and a CDATA section were written too
+- **Now:** a tag is written from its name and a list of attributes that ask for something (rate, pitch, volume, language and the like); of any other attribute only the name
+- **Checked:** by reading; the code is built only by the workflow
+- **Test:** `theLoggedMarkupHoldsNoText` (`src/platform/apple/Laprdus/LaprdusTests/LaprdusTests.swift`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** on the Mac, that the log of a request names no text
+
+### I-191 An entry of the user's dictionary was a regular expression
+
+- **Where:** the engine, every language
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** a user's entry with a sign in it did something else than it says: *C++* and *(R)* never matched or matched something else, *a.b* matched *axb* too, and a `$` in the pronunciation was lost
+- **Now:** a user's entry is plain text, sign for sign. The bundled dictionary keeps its patterns
+- **Decided:** by the maintainer, 2026-12-26; an entry somebody wrote as a pattern on purpose no longer works as one
+- **Test:** `a_users_entry_is_plain_text` (`src/common/dictionary/pronunciation.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-190 *Napravio sam to sam*: the second *sam*
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** both were the auxiliary, short and unstressed
+- **Now:** the second is *sâm*, alone, where the clause has its auxiliary already (*Uvijek sam bio sam, Došao sam kući sam*); a second statement keeps the auxiliary (*Bolestan sam i zaljubljen sam*)
+- **Checked:** 504 sentences of the corpora with two *sam*, read one by one
+- **Test:** `the_second_sam_of_a_clause_is_alone` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-189 Ranges of three digits: *200-250 ml*
+
+- **Where:** the engine, every language
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** *dvjesto-dvjesto pedeset ml*, without *do*
+- **Now:** *dvjesto do dvjesto pedeset ml* where the second number is greater and a unit or a counted noun follows
+- **Decided:** by the maintainer, 2026-12-26: *716-844* alone, a room or a flight stays two numbers
+- **Test:** `results_and_ranges_of_three_digits` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-188 A result is no range: *Pobijedili su 3–1*
+
+- **Where:** the engine, every language
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** *tri do jedan*
+- **Now:** *tri jedan*, where the second number is not greater and no unit follows
+- **Not told apart:** *1–4*, which could be a range too, and is *jedan do četiri*
+- **Test:** `results_and_ranges_of_three_digits` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-187 An ending written on to a number: *90-ih, 10-ak, 5-ero*
+
+- **Where:** the engine, every language
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** *devedeset-ih, deset-ak, pet-ero, tri-ći*; Slovenian *devetdeset-ih, dvajset-ega, štiri-ih*
+- **Now:** *devedesetih, desetak, petero, treći, jedanaestorica*; Slovenian *devetdesetih, dvajsetega, ob štirih, v treh*
+- **Test:** `masculine_nouns_in_a_and_endings_written_on_to_a_number` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-186 *2 kolege*, *1 oko*, *51 lipa*
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** *dvije kolege, jedan oko, pedeset jedan lipa*
+- **Now:** *dva kolege, jedno oko, pedeset jedna lipa*; the masculine nouns in *-a* are listed
+- **Test:** `masculine_nouns_in_a_and_endings_written_on_to_a_number` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-185 *u 5. min*
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** the ordinal before *min* was masculine
+- **Now:** *u petoj min*, *do devedesete min*; Serbian *minut* stays masculine, *u petom min*
+- **Test:** `one_before_a_unit_is_in_the_case_of_the_preposition` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-184 *3. po veličini grad*, *2. po redu*
+
+- **Where:** the engine, every language
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** *tri po veličini grad, Ona je dva po redu*; Slovenian *dva po vrsti*
+- **Now:** *treći po veličini grad, Ona je druga po redu, Marko je treći po redu*; Slovenian *drugi po vrsti, tretje po velikosti mesto*
+- **Test:** `an_ordinal_that_ranks_is_an_ordinal` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-183 1 before a unit behind a preposition: *od 1 €*, *za 1 min*
+
+- **Where:** the engine, every language
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** *od jedan euro, za jedna min*; Slovenian *od ena min, z dva GB*
+- **Now:** *od jednog eura, za jednu min*; Slovenian *od ene min, z dvema GB*, for 1 and 2
+- **Left as it was:** Slovenian from 3 on before an abbreviation (*do 5 kg* do pet kg), a question for the Slovenian tester in TODO.md
+- **Found with it:** Slovenian *8 h 30 %*, where the hour was taken for the preposition *h* (*tridesetim odstotkom*)
+- **Test:** `one_before_a_unit_is_in_the_case_of_the_preposition` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-182 *u noći s 24. na 25. prosinca*
+
+- **Where:** the engine, every language
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** *s dvadeset četiri na dvadeset petog*; Slovenian *s štiriindvajset na petindvajseti*
+- **Now:** *s dvadeset četvrtog na dvadeset petog, iz drugog u treći razred*; Slovenian *s štiriindvajsetega na petindvajseti, iz drugega v tretji razred*
+- **Test:** `an_ordinal_before_a_first_person_and_before_another_ordinal` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-181 A verb in the first person taken for a noun: *Od 1. radim*
+
+- **Where:** the engine, every language
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** *Od prvim radim, Do petnaestim platim, U petak petem idem*; Slovenian *Od prvi delam*
+- **Now:** *Od prvog radim, Do petnaestog platim, U petak petog idem*; Slovenian *Od prvega delam, V petek petega grem*
+- **Test:** `an_ordinal_before_a_first_person_and_before_another_ordinal` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-180 *Soba za 2 s doručkom*: the *s* was seconds
+
+- **Where:** the engine, every language
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** *za dvije s doručkom*; Slovenian *za dve s zajtrkom*
+- **Now:** *za dva s doručkom*: before a number or a word in the instrumental the *s* is the preposition; *traje 2 s* stays *dvije*
+- **Test:** `an_s_before_the_instrumental_is_no_second` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-179 A hexadecimal number: *0x80070005*
+
+- **Where:** the engine, every language
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** *nula puta osamdeset milijuna sedamdeset tisuća pet*
+- **Now:** digit by digit with its letters by name: *nula iks osam nula nula sedam…*, in both number modes
+- **Not told apart:** *0x0*, which is *nula puta nula* as before
+- **Test:** `a_hexadecimal_number_is_read_digit_by_digit` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-178 A time with the offset of its time zone, through NVDA
+
+- **Where:** the NVDA add-on
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** the engine sets the offset of *2026-11-11T11:09-05:00* off from the time, but the add-on, which writes such a date anew first, did not: a range from 11:09 to 5:00 was read
+- **Now:** the add-on sets it off as the engine does
+- **Test:** `test_dates` (`tests/nvda/test_global_plugin.py`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-177 1 before a genitive: *Instaliranje 1 dodatka*
+
+- **Where:** the engine, every language
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** *jedna dodatka, Cijena jedna sata, Imam jedna psa*; Slovenian *cena eno ure*
+- **Now:** *jednog dodatka, jednog sata, jednog psa*; Slovenian *cena ene ure*. The masculine and neuter genitives are listed from hrLex and srLex, with some ninety words of user interfaces (*elementa, podatka, zadatka, ključa*)
+- **Not told apart:** *1 lista, 1 snimka*, also the nominative of a feminine noun, which stays *jedna*
+- **Test:** `one_agrees_with_a_genitive_that_no_preposition_shows` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-176 *2 obavijesti*, *2 mogućnosti*
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** *dva obavijesti*: a noun in *-ti* was taken for an infinitive
+- **Now:** *dvije obavijesti, dvije vijesti, od pete obavijesti*
+- **Test:** `a_number_agrees_across_a_conjunction` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-175 A preposition governs what *i* joins: *s 1 retkom i 1 stupcem*
+
+- **Where:** the engine, every language
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** *s jednim retkom i jedan stupcem*; Slovenian *z dvema vrsticama in trije stolpci*
+- **Now:** *i jednim stupcem*, Slovenian *in tremi stolpci*; also with a comma, *ili, te* and across several
+- **Test:** `a_number_agrees_across_a_conjunction` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-174 *s 1 stavkom*, *s 1 kolonom*
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** *s jednim stavkom, s jednim kolonom*
+- **Now:** *s jednom*: more feminine nouns in *-om* are listed, and a *stavka* that is counted is the item
+- **Test:** `a_number_agrees_across_a_conjunction` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-173 *Temperatura je 36 točka 6.*
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** a fourteenth code review of `beta`, 2026-12-26
+- **Was:** since I-170 *trideset šest točka šesta*: the name of the decimal point, which some speech recognition writes out, was taken for the point of a law
+- **Now:** *trideset šest točka šest*; *Vidi točku 6.* stays *šestu*
+- **Test:** `a_number_agrees_across_a_conjunction` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
 ### I-172 *luka*, *šuma* and *kod*: long or short
 
 - **Where:** the engine, Croatian, Serbian and Bosnian
