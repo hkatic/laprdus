@@ -792,6 +792,15 @@ struct SSMLParserTests {
         #expect(abs((nested.speech.first?.volume ?? 0) - 0.25) < 0.001)
     }
 
+    /// The extension logs what the host asked for, never what is spoken: the text
+    /// of a <sub> is in its alias (ISSUES.md I-192).
+    @Test func theLoggedMarkupHoldsNoText() {
+        let ssml = "<speak xml:lang=\"hr-HR\"><prosody rate=\"150%\">Tajna</prosody>"
+            + "<sub alias=\"tajna poruka\">TP</sub><!-- tajna --><![CDATA[tajna]]><break time='1s'/></speak>"
+        #expect(SSMLParser.markup(in: ssml)
+            == "<speak xml:lang=\"hr-HR\"><prosody rate=\"150%\"></prosody><sub alias></sub><break time='1s'/></speak>")
+    }
+
     @Test func readsProsodyRateAndPitch() {
         let utterance = SSMLParser.parse(
             "<speak><prosody rate=\"1.5\" pitch=\"0.75\">Dobar dan</prosody></speak>"

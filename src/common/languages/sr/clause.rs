@@ -2223,7 +2223,14 @@ fn alone_not_am(a: Around, opens: bool) -> bool {
         && clause.iter().filter(|w| participle(w)).count() == 1;
     let by_himself =
         infinitive(previous) && (finite || clause.iter().any(|w| is_one_of(w, DOES) || is_one_of(w, WISHES)));
-    twice || by_himself || a.is(-1, &["potpuno", "sasvim", "posve", "skroz"])
+    // Napravio sam to sam, Uvijek sam bio sam: the auxiliary stands there already; but
+    // Bolestan sam i zaljubljen sam, Kao što sam rekao umoran sam (ISSUES.md I-190)
+    let again = clause.iter().position(|w| eq(w, "sam")).is_some_and(|first| {
+        (start == 0 || participle(previous))
+            && !clause[first..].iter().any(|w| is_one_of(w, &["i", "a", "ni"]))
+            && clause.iter().filter(|w| participle(w)).count() <= 1
+    });
+    twice || again || by_himself || a.is(-1, &["potpuno", "sasvim", "posve", "skroz"])
 }
 
 /// Ne smijem ići sam: what stands before the infinitive

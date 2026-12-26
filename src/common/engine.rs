@@ -1492,7 +1492,11 @@ impl Engine {
             problems.extend(crate::dictionary::problem(&json).map(|problem| format!("{name}: {problem}")));
             Some(json)
         };
-        self.user_dictionary.load_with(Kind::Pronunciation.user_file(), &mut checked, PronunciationDictionary::append);
+        self.user_dictionary.load_with(
+            Kind::Pronunciation.user_file(),
+            &mut checked,
+            PronunciationDictionary::append_plain,
+        );
         self.user_spelling.load_with(Kind::Spelling.user_file(), &mut checked, SpellingDictionary::append);
         self.user_emoji.load_with(Kind::Emoji.user_file(), &mut checked, EmojiDictionary::append);
         self.user_dictionary_report = problems.join("; ");
