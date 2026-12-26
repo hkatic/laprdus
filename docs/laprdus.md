@@ -1448,7 +1448,7 @@ Primjer datoteke:
 ```
 
 - `word`: riječ, osnova (`*`) ili popis oblika (`|`).
-- `verb`: glagol. Piše se cijela osnova s naglaskom infinitiva, znak `=` i vrsta: `i` za glagole na -iti/-im, `a` na -ati/-am, `u` na -nuti/-nem, `t` na -ati s drugom osnovom u prezentu i `e` za tu osnovu (`pok'a:z=t` i `pok'a:ž=e`). Iza vrste mogu stajati oznake: `<` pomiče naglasak jedan slog unatrag u prezentu, `p` i u trpnom pridjevu (tako govore Stojan i Mirsad, Zvonko zadržava naglasak infinitiva), `!` da i Zvonko pomiče naglasak kao rječnici (*ùključen*), `n` kad je imperativ jednak obliku neke imenice (potvrdi, uredi), pa se čita kao glagol samo na početku rečenice. Glagol s dugim *ije* u korijenu piše se kao `korijen:vrsta` i vrijedi sa svakim prefiksom.
+- `verb`: glagol. Piše se cijela osnova s naglaskom infinitiva, znak `=` i vrsta: `i` za glagole na -iti/-im, `a` na -ati/-am, `u` na -nuti/-nem, `t` na -ati s drugom osnovom u prezentu i `e` za tu osnovu (`pok'a:z=t` i `pok'a:ž=e`). Iza vrste mogu stajati oznake: `<` pomiče naglasak jedan slog unatrag u prezentu, `p` i u trpnom pridjevu (*ùključim, ùključen*), na hrvatskom, srpskom i bosanskom jednako, `n` kad je imperativ jednak obliku neke imenice (potvrdi, uredi), pa se čita kao glagol samo na početku rečenice. Glagol s dugim *ije* u korijenu piše se kao `korijen:vrsta` i vrijedi sa svakim prefiksom.
 - `language`: `hr`, `sr`, `bs`, `sl` ili `es` ograničava unos na taj jezik, kojim god glasom se govori; bez toga vrijedi za sve jezike osim španjolskog, koji koristi samo unose u kojima je naveden (samo riječi, s jednim apostrofom ispred naglašenog samoglasnika: `v'ideo`).
 - `comment`: bilješka za vas, Laprdus je ne čita.
 
@@ -1904,6 +1904,8 @@ Naglasak slovenskih riječi glasovi uzimaju iz tablica izrađenih iz dvaju slove
 - OptiLEX, Slovar izgovarjav (Jerneja Žganec Gros, Tanja Mirtič, Miroslav Romih, Kozma Ahačič; ZRC SAZU, Inštitut za slovenski jezik Frana Ramovša, Ljubljana 2022, DOI 10.3986/9789610506720).
 
 Tablice se nalaze u izvornom kodu programa (`src/common/languages/sl/tables/`), a način na koji su izrađene opisan je u dokumentaciji za razvoj.
+
+Koja ekavska ili ikavska riječ odgovara kojoj ijekavskoj (*mleko*, *mliko*, *mlijeko*) glasovi uzimaju iz tablice izrađene iz leksikona hrLex 1.3 i srLex 1.3 (Nikola Ljubešić; CLARIN.SI, http://hdl.handle.net/11356/1232 i http://hdl.handle.net/11356/1233), pod licencom CC BY-SA 4.0. Tablica je u `src/common/languages/hr/tables/jat.txt`.
 
 ---
 

@@ -8,20 +8,20 @@ tools/formant/persons.tsv (given names and surnames), both with their
 dictionary accents, and writes the tables of the Croatian, Serbian and
 Bosnian lexicons, src/common/languages/{hr,sr,bs}/tables/places.txt and
 persons.txt: one entry per line in the notation of the lexicon
-(lexicon/entries.rs), first the entries the three languages share, then the
-language's own, which win (Lexicon::build() in lexicon/mod.rs reads them in
-order). A personal name wins over a place of the same spelling. The front
+(lexicon/entries.rs), the same files in the three folders (the maintainer,
+26 December 2026, ISSUES.md I-199: one set of accents for the three
+languages). A personal name wins over a place of the same spelling. The front
 end uses an entry for a word written with a capital letter, and also for a
 word written small or all in capitals when the entry's form is only a name:
 "+" marks it (the maintainer's rule of 2026-12-08, ISSUES.md I-36).
 
-Each row of places.tsv is one place for one or more languages:
+Each row of places.tsv is one place:
 
-    name  country  langs  nominative  genitive  dl  gender  number  mid  source  [without]
+    name  country  nominative  genitive  dl  gender  number  mid  source  [without]
 
-    Knin    HR  hr,sr,bs  Knȋn      Knína   -   m  -   -  HJP
-    Rijeka  HR  hr,sr,bs  Rijéka    -       -   ž  -   -  HJP
-    Vinkovci HR hr,sr,bs  Vȋnkōvci  Vȋnkovācā - m  pl  -  HJP
+    Knin    HR  Knȋn      Knína   -   m  -   -  HJP
+    Rijeka  HR  Rijéka    -       -   ž  -   -  HJP
+    Vinkovci HR Vȋnkōvci  Vȋnkovācā - m  pl  -  HJP
 
 - nominative and genitive carry the dictionary's accents (ȁ à ȃ á, ā for a
   length after the accent); the genitive gives the accent of the other cases
@@ -35,17 +35,16 @@ Each row of places.tsv is one place for one or more languages:
   only (the cases of Ìda spelled like the verb forms ide, idi).
 - without: forms left out, comma-separated (a form that is also a frequent
   word or a personal name of another accent: Nína of Nȋn against Nȉna).
-- langs: the voices the row is for. The Croatian voice drops the length
-  after the accent, as everywhere in the lexicon; the Serbian and Bosnian
-  voices keep it.
+The dictionaries' lengths after the accent stay in the rows and are left
+out of the tables, as the voices do not say them.
 
 Each row of persons.tsv is one given name or surname:
 
-    name  kind  langs  nominative  genitive  mid  source  [without]
+    name  kind  nominative  genitive  mid  source  [without]
 
-    Ivan     m  hr,sr,bs  Ìvan     -  -  HJP
-    Marija   ž  hr,sr,bs  Màrija   -  -  HJP
-    Kovačević p  hr,sr,bs Kováčević -  -  HJP
+    Ivan     m  Ìvan     -  -  HJP
+    Marija   ž  Màrija   -  -  HJP
+    Kovačević p Kováčević -  -  HJP
 
 - kind: m (a man's name), ž (a woman's name), p (a surname). Names and
   surnames keep the accent of the nominative in every case (Ìvan, Ìvana;
@@ -56,7 +55,8 @@ Each row of persons.tsv is one given name or surname:
 
 The rows were collected in October 2026 from Hrvatski jezični portal,
 Wiktionary and Vuk's Srpski rječnik (through Raskovnik) for the names whose
-forms the rules of the front end got wrong; see "Place names" and "Personal
+forms the rules of the front end got wrong. Where they disagree, HJP decides.
+See "Place names" and "Personal
 names" in docs/formant.md. Two names may not give one spelling two accents:
 the script reports such a pair and leaves the form out.
 
@@ -67,6 +67,9 @@ Serbian (sr-Latn) accepts together with another form of the same name, or
 a nominative Hrvatski jezični portal has as a common word (pȕla beside
 Púla, which Hunspell does not know).
 Kátić: katić is only a name; Vȇra is not, vera and vere being common words.
+"+" in the column mid makes every form of a name one that is only a name,
+whatever the dictionaries accept (Kítić, Dívić: kitiću and diviću are also
+futures in the Serbian spelling, with the same accent).
 The Serbian dictionary lists many places small, with the suffixes of their
 adjectives but without their cases (drina, zagreb, knin), which do not make
 them common words. The verdicts are kept in
@@ -448,13 +451,14 @@ def read_rows(path):
         if not line.strip() or line.startswith('#'):
             continue
         f = line.rstrip('\n').split('\t')
-        if len(f) < 10:
-            sys.exit('%s:%d: expected 10 columns' % (path, number))
+        if len(f) < 9:
+            sys.exit('%s:%d: expected 9 columns' % (path, number))
         f = [x if x != '-' else '' for x in f]
-        rows.append(dict(name=f[0], country=f[1], langs=f[2].split(','), nom=f[3], gen=f[4],
-                         dl=f[5], gender=f[6], plural=f[7] == 'pl',
-                         mid=f[8] == '=' or (set(f[8][1:].split(',')) if f[8].startswith('=') else False),
-                         source=f[9], without=set(f[10].split(',')) if len(f) > 10 and f[10] else set()))
+        rows.append(dict(name=f[0], country=f[1], nom=f[2], gen=f[3],
+                         dl=f[4], gender=f[5], plural=f[6] == 'pl',
+                         mid=f[7] == '=' or (set(f[7][1:].split(',')) if f[7].startswith('=') else False),
+                         name_only=f[7] == '+',
+                         source=f[8], without=set(f[9].split(',')) if len(f) > 9 and f[9] else set()))
     return rows
 
 
@@ -466,13 +470,14 @@ def read_persons(path):
         if not line.strip() or line.startswith('#'):
             continue
         f = line.rstrip('\n').split('\t')
-        if len(f) < 7:
-            sys.exit('%s:%d: expected 7 columns' % (path, number))
+        if len(f) < 6:
+            sys.exit('%s:%d: expected 6 columns' % (path, number))
         f = [x if x != '-' else '' for x in f]
-        rows.append(dict(name=f[0], kind=f[1], langs=f[2].split(','), nom=f[3], gen=f[4],
-                         mid=f[5] == '=' or (set(f[5][1:].split(',')) if f[5].startswith('=') else False),
-                         source=f[6],
-                         without=set(f[7].split(',')) if len(f) > 7 and f[7] else set()))
+        rows.append(dict(name=f[0], kind=f[1], nom=f[2], gen=f[3],
+                         mid=f[4] == '=' or (set(f[4][1:].split(',')) if f[4].startswith('=') else False),
+                         name_only=f[4] == '+',
+                         source=f[5],
+                         without=set(f[6].split(',')) if len(f) > 6 and f[6] else set()))
     return rows
 
 
@@ -544,70 +549,63 @@ def main():
         hunspell_dir = args[i + 1]
         args = args[:i] + args[i + 2:]
     out_root = args[0] if args else LANGUAGES
-    # (kind, name) -> language -> (lex forms without and with the length
-    # after the accent, mid); kind is "place" or "person"
+    # (kind, name) -> (lex forms, mid, name_only); kind is "place" or
+    # "person"; two rows of one name are taken together
     by_name = {}
+
+    def put(key, forms, row):
+        old, mid, name_only = by_name.get(key, ([], False, False))
+        if key in by_name and mid != row['mid']:
+            sys.exit('%s: two rows with different marks' % row['name'])
+        by_name[key] = (list(dict.fromkeys(old + [f.lex(False) for f in forms])), row['mid'],
+                        name_only or row['name_only'])
+
     for row in read_rows(TSV):
         words = words_of(row['nom'], row['gen'], row['dl'], row['gender'], row['plural'])
         forms = [f for ws in words for f in ws if f.plain not in row['without']]
         if forms:
-            for lang in row['langs']:
-                by_name.setdefault(('place', row['name']), {})[lang] = (
-                    list(dict.fromkeys(f.lex(False) for f in forms)),
-                    list(dict.fromkeys(f.lex(True) for f in forms)), row['mid'])
+            put(('place', row['name']), forms, row)
     for row in read_persons(PERSONS_TSV):
         nom = analyse(row['nom'])
         if nom is None:
             sys.exit('%s: no accent in "%s"' % (row['name'], row['nom']))
         gen = analyse(row['gen']) if row['gen'] else None
-        forms = [f for f in decline_person(nom, gen, row['kind']) if f.plain not in row['without']]
-        for lang in row['langs']:
-            by_name.setdefault(('person', row['name']), {})[lang] = (
-                list(dict.fromkeys(f.lex(False) for f in forms)),
-                list(dict.fromkeys(f.lex(True) for f in forms)), row['mid'])
+        put(('person', row['name']),
+            [f for f in decline_person(nom, gen, row['kind']) if f.plain not in row['without']], row)
 
     def plain(lex):
         return re.sub(r"[\^/:']", '', lex)
 
-    def drop(key, lang, p):
-        short, full, mid = by_name[key][lang]
-        keep = [i for i, x in enumerate(short) if plain(x) != p]
-        by_name[key][lang] = ([short[i] for i in keep], [full[i] for i in keep], mid)
+    def drop(key, p):
+        forms, mid, name_only = by_name[key]
+        by_name[key] = ([f for f in forms if plain(f) != p], mid, name_only)
 
     # One spelling may not have two accents (the later entry would silently
     # win). Between two places or two persons the form is left out and
     # reported; a person's name wins over a place.
-    for lang in LANGS:
-        seen = {}
-        for key, langs in by_name.items():
-            if lang in langs:
-                short, full, mid = langs[lang]
-                for f in (short if lang == 'hr' else full):
-                    seen.setdefault(plain(f), set()).add((f, key))
-        for p, uses in sorted(seen.items()):
-            if len({f for f, _ in uses}) == 1:
-                continue
-            persons = {f for f, key in uses if key[0] == 'person'}
-            if len(persons) == 1:
-                for f, key in uses:
-                    if key[0] == 'place':
-                        drop(key, lang, p)
-                continue
-            print('%s: %s has two accents (%s); left out' %
-                  (lang, p, ', '.join(sorted('%s in %s' % (f, key[1]) for f, key in uses))),
-                  file=sys.stderr)
+    seen = {}
+    for key, (forms, mid, name_only) in by_name.items():
+        for f in forms:
+            seen.setdefault(plain(f), set()).add((f, key))
+    for p, uses in sorted(seen.items()):
+        if len({f for f, _ in uses}) == 1:
+            continue
+        persons = {f for f, key in uses if key[0] == 'person'}
+        if len(persons) == 1:
             for f, key in uses:
-                drop(key, lang, p)
-    def is_mid(mid, f):
-        return mid is True or (bool(mid) and plain(f) in mid)
-    # By language: a name may open a sentence as the name in one language and
-    # keep the common reading there in another (Marko from I-58 to I-87)
-    mid_plain = {lang: {plain(f) for langs in by_name.values() if lang in langs
-                        for f in langs[lang][0] if is_mid(langs[lang][2], f)} for lang in LANGS}
+                if key[0] == 'place':
+                    drop(key, p)
+            continue
+        print('%s has two accents (%s); left out' %
+              (p, ', '.join(sorted('%s in %s' % (f, key[1]) for f, key in uses))), file=sys.stderr)
+        for f, key in uses:
+            drop(key, p)
+
+    mid_plain = {plain(f) for forms, mid, name_only in by_name.values() for f in forms
+                 if mid is True or (mid and plain(f) in mid)}
     # A form that is only a name ("+"): not "=", and no Hunspell dictionary
     # of the three knows it written small
-    spellings = {plain(f).lower() for langs in by_name.values()
-                 for short, full, mid in langs.values() for f in short + full}
+    spellings = {plain(f).lower() for forms, mid, name_only in by_name.values() for f in forms}
     nominatives = set()
     for row in read_rows(TSV) + read_persons(PERSONS_TSV):
         for w in row['nom'].replace('-', ' ').split():
@@ -621,51 +619,25 @@ def main():
     # places small with their adjectives' suffixes (drina, zagreb, knin) but
     # not their cases; a common word comes with its cases (vera, vere, veri).
     # Then none of the name's forms is only a name: Hunspell may know one
-    # form of a common word and not another. For a name with a row for the
-    # Croatian voice alone only Croatian counts there (diviću, kitiću are
-    # futures of the Serbian and Bosnian spelling; Croatian writes divit ću).
-    def common_in(forms, croatian):
-        if croatian:
-            return [w for w in forms if w in WRITTEN_COMMON or any(c in verdicts[w] for c in 'hj')]
-        serbian = [w for w in forms if 's' in verdicts[w]]
-        return [w for w in forms
-                if w in WRITTEN_COMMON or any(c in verdicts[w] for c in 'hbj') or len(serbian) > 1]
-    own_row = {(kind, row['name']) for kind, rows in (('place', read_rows(TSV)), ('person', read_persons(PERSONS_TSV)))
-               for row in rows if list(row['langs']) == ['hr']}
-    not_only = {lang: set() for lang in LANGS}
-    for key, langs in by_name.items():
-        forms = {plain(f).lower() for short, full, mid in langs.values() for f in short + full}
-        for lang in LANGS:
-            if common_in(sorted(forms), lang == 'hr' and key in own_row or set(langs) == {'hr'}):
-                not_only[lang] |= forms
+    # form of a common word and not another.
+    not_only = set()
+    for forms, mid, name_only in by_name.values():
+        small = {plain(f).lower() for f in forms}
+        serbian = [w for w in small if 's' in verdicts[w]]
+        if not name_only and any(w in WRITTEN_COMMON or any(c in verdicts[w] for c in 'hbj') or
+                                 (w in serbian and len(serbian) > 1) for w in small):
+            not_only |= small
 
-    def emit(forms, langs):
-        marked = [f for f in forms if any(plain(f) in mid_plain[lang] for lang in langs)]
-        only = [f for f in forms if f not in marked and all(plain(f).lower() not in not_only[lang] for lang in langs)]
+    def emit(forms):
+        marked = [f for f in forms if plain(f) in mid_plain]
+        only = [f for f in forms if f not in marked and plain(f).lower() not in not_only]
         other = [f for f in forms if f not in marked and f not in only]
         return ['=' + e for e in group(marked)] + ['+' + e for e in group(only)] + group(other)
 
     tables = {}
-    for kind, prefix in (('place', 'PLACES'), ('person', 'PERSONS')):
-        t = {'COMMON': [], 'CROATIAN': [], 'SERBIAN': [], 'BOSNIAN': []}
-        lang_table = {'hr': 'CROATIAN', 'sr': 'SERBIAN', 'bs': 'BOSNIAN'}
-        for key in sorted((k for k in by_name if k[0] == kind), key=lambda k: k[1].lower()):
-            langs = by_name[key]
-            shorts = {tuple(v[0]) for v in langs.values()}
-            marks = {tuple(plain(f) in mid_plain[lang] for f in v[0]) for lang, v in langs.items()}
-            only = {tuple(plain(f).lower() in not_only[lang] for f in v[0]) for lang, v in langs.items()}
-            if len(langs) == 3 and len(shorts) == 1 and len(marks) == 1 and len(only) == 1:
-                short = langs['hr'][0]
-                t['COMMON'] += emit(short, LANGS)
-                for lang in ('sr', 'bs'):
-                    full = langs[lang][1]
-                    if full != short:
-                        t[lang_table[lang]] += emit(full, (lang,))
-            else:
-                for lang, (short, full, _) in langs.items():
-                    t[lang_table[lang]] += emit(short if lang == 'hr' else full, (lang,))
-        for name, entries in t.items():
-            tables['%s_%s' % (prefix, name)] = entries
+    for kind, filename in (('place', 'places.txt'), ('person', 'persons.txt')):
+        names = sorted((k for k in by_name if k[0] == kind), key=lambda k: k[1].lower())
+        tables[filename] = list(dict.fromkeys(e for key in names for e in emit(by_name[key][0])))
 
     # Towns, villages and regions (places.txt) and given names and surnames
     # (persons.txt) whose case forms the rules get wrong, with the accents of
@@ -673,18 +645,12 @@ def main():
     # docs/formant.md). Used for words written with a capital letter; "="
     # marks a name spelled like a common word, not used for the first word
     # of a clause; "+" a form that is only a name, also used for a word
-    # written small or all in capitals. One entry per line: the entries all three languages
-    # share, then the language's own, so that its own win (Lexicon::build()
-    # of lexicon/mod.rs reads the lines in order and a later line overrides
-    # an earlier one of the same spelling). The files have no comments: every
-    # line is an entry.
-    for table in tables:
-        tables[table] = list(dict.fromkeys(tables[table]))
-    for lang, own in (('hr', 'CROATIAN'), ('sr', 'SERBIAN'), ('bs', 'BOSNIAN')):
+    # written small or all in capitals. One entry per line; the files have no
+    # comments: every line is an entry.
+    for lang in LANGS:
         folder = os.path.join(out_root, lang, 'tables')
         os.makedirs(folder, exist_ok=True)
-        for prefix, filename in (('PLACES', 'places.txt'), ('PERSONS', 'persons.txt')):
-            entries = tables[prefix + '_COMMON'] + tables['%s_%s' % (prefix, own)]
+        for filename, entries in tables.items():
             for e in entries:
                 if not e or '\n' in e or '\r' in e:
                     sys.exit('%s: an entry that is not one line: %r' % (filename, e))

@@ -76,14 +76,6 @@ pub const QUESTION_WORDS: &[&str] = &[
     "kome", "koga", "kim", "kakav", "kakva", "kakvo",
 ];
 
-/// Verb forms that hand their accent to a preceding "ne" (nè znām, nè mogu).
-/// Croatian does this with monosyllables only.
-pub const NE_SHIFT_VERBS: &[&str] = &[
-    "mogu", "može", "možeš", "znamo", "znate", "znaju", "želim", "želi", "volim", "voli", "vidim", "vidi", "radim",
-    "radi", "treba", "smijem", "smije", "smem", "sme", "dajem", "daje", "kažem", "kaže", "mislim", "misli", "idem",
-    "ide", "čujem", "čuje", "piše", "čita", "pada", "boli", "valja", "mari", "brini", "diraj", "pitaj",
-];
-
 /// Two-letter words written vowel + consonant that are real words, so an
 /// all-caps "ON" or "IZ" is not spelled out like "IT" or "UK".
 const SHORT_VC_WORDS: &[&str] =

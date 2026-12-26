@@ -76,27 +76,6 @@ pub const QUESTION_WORDS: &[&str] = &[
     "kome", "koga", "kim", "kakav", "kakva", "kakvo",
 ];
 
-/// Verb forms that hand their accent to a preceding "ne" (nè znām, nè mogu).
-/// Croatian does this with monosyllables only.
-pub const NE_SHIFT_VERBS: &[&str] = &[
-    "mogu", "može", "možeš", "znamo", "znate", "znaju", "želim", "želi", "volim", "voli", "vidim", "vidi", "radim",
-    "radi", "treba", "smijem", "smije", "smem", "sme", "dajem", "daje", "kažem", "kaže", "mislim", "misli", "idem",
-    "ide", "čujem", "čuje", "piše", "čita", "pada", "boli", "valja", "mari", "brini", "diraj", "pitaj",
-];
-
-/// Bosnian keeps the old accent shift onto prepositions most consistently
-/// (ù grād, nà more, zà mene). Limited to words known to have a falling accent.
-pub const PROCLITIC_SHIFT_HOSTS: &[&str] = &[
-    "grad", "kuću", "vodu", "more", "zemlju", "glavu", "ruku", "nogu", "stranu", "zimu", "dušu", "goru", "polje",
-    "brdo", "nebo", "ime", "sunce", "srce", "oko", "uho", "dan", "noć", "put", "most", "brod", "zid", "rad", "red",
-    "led", "dom", "rod", "pamet", "jesen", "večer", "kraj", "vrat", "zrak", "zub", "sud", "sat", "mene", "tebe",
-    "sebe", "sto", "stol", "lice",
-];
-
-/// The prepositions that take the accent of those hosts.
-pub const SHIFTING_PREPOSITIONS: &[&str] =
-    &["u", "na", "za", "o", "po", "od", "do", "iz", "uz", "niz", "pod", "nad", "pred", "kroz", "bez", "kod", "pri"];
-
 /// Two-letter words written vowel + consonant that are real words, so an
 /// all-caps "ON" or "IZ" is not spelled out like "IT" or "UK".
 const SHORT_VC_WORDS: &[&str] =
