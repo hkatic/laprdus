@@ -45,9 +45,10 @@ _AFTER = r"(?![\w]|[/.:,‑-]\d)"
 # A space after a period: an ordinary, no-break, narrow no-break or thin one
 _SPACE = "[    ]?"
 
-# 2026-11-18, 2026/11/18, and the T before the time of ISO 8601
+# 2026-11-18, 2026/11/18, and the T before the time of ISO 8601, with the time
+# where the offset of a time zone follows it (T11:09-05:00)
 _YEAR_FIRST = re.compile(
-	_BEFORE + r"(\d{4})([-/‑])(\d{2})\2(\d{2})(?:(T)(?=\d{2}:)|" + _AFTER + ")"
+	_BEFORE + r"(\d{4})([-/‑])(\d{2})\2(\d{2})(?:(T)(?=\d{2}:)([\d:]+(?=-))?|" + _AFTER + ")"
 )
 # 18/11/2026, 18-11-2026, 18/11/26, 18/XI/2026, 11/18/2026
 _SLASHED = re.compile(
@@ -84,12 +85,14 @@ def spaced_dates(text, level=0):
 		return {"/": slashes}.get(separator, hyphens)
 
 	def year_first(match):
-		year, separator, month, day, t = match.group(1, 2, 3, 4, 5)
+		year, separator, month, day, t, time = match.group(1, 2, 3, 4, 5, 6)
 		if not allowed(separator) or _telephone_before(text, match.start()):
 			return match.group(0)
 		if not (1000 <= int(year) <= 2999 and 1 <= int(month) <= 12 and 1 <= int(day) <= 31):
 			return match.group(0)
-		return _spaced(int(day), int(month), year) + (" " if t else "")
+		# The offset is set off from the time, as the engine does: written
+		# together the two are a range of times, "11:09 do 5:00"
+		return _spaced(int(day), int(month), year) + (" " if t else "") + (time + " " if time else "")
 
 	def slashed(match):
 		first, separator, second, year = match.group(1, 2, 3, 4)
