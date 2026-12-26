@@ -159,6 +159,7 @@ Nothing at the moment.
 - **Was:** *nula puta osamdeset milijuna sedamdeset tisuća pet*
 - **Now:** digit by digit with its letters by name: *nula iks osam nula nula sedam…*, in both number modes
 - **Not told apart:** *0x0*, which is *nula puta nula* as before
+- **English and Spanish:** their readers do not reach the shared rule and have one of their own, on their branches
 - **Test:** `a_hexadecimal_number_is_read_digit_by_digit` (`src/common/text/numbers/tests.rs`)
 - **Fixed in:** the commit of this entry
 - **To confirm:** by ear
