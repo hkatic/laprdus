@@ -1117,10 +1117,10 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("obavijestima", "ȍbavijestima"),
         ("obavijestiti", "obavijéstiti"),
         ("obavijestio", "obavijéstio"),
-        ("obavijestim", "obavijéstīm"),
+        ("obavijestim", "obàvijestim"),
         ("dodatno", "dȍdatno"),
         ("dodatnih", "dȍdatnih"),
-        ("mogućnost", "mogúćnōst"),
+        ("mogućnost", "mogúćnost"),
         ("mogućnosti", "mogúćnosti"),
         ("mogućnostima", "mogúćnostima"),
         ("kapacitet", "kapacitét"),
@@ -1139,11 +1139,11 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("signale", "signále"),
         ("pozadina", "pòzadina"),
         ("pozadinu", "pòzadinu"),
-        ("privatnost", "privátnōst"),
+        ("privatnost", "privátnost"),
         ("privatnosti", "privátnosti"),
-        ("sigurnost", "sigúrnōst"),
+        ("sigurnost", "sigúrnost"),
         ("sigurnošću", "sigúrnošću"),
-        ("novčanik", "novčànīk"),
+        ("novčanik", "novčànik"),
         ("novčanici", "novčaníci"),
         ("novčanika", "novčaníka"),
         ("proslijediti", "proslijéditi"),
@@ -1162,21 +1162,21 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("promijeni", "promijéni"),
         ("zalijepi", "zalijépi"),
         ("primijeni", "primijéni"),
-        ("zamijenjen", "zamijénjen"),
+        ("zamijenjen", "zàmijenjen"),
         ("upotrijebi", "upotrijébi"),
         ("primijetio", "primijétio"),
-        ("pomiješaj", "pomijéšaj"),
-        ("zahtijeva", "zahtijéva"),
+        ("pomiješaj", "pòmiješaj"),
+        ("zahtijeva", "zàhtijeva"),
         ("razumijevanje", "razumijévanje"),
-        ("polijeće", "polijéće"),
+        ("polijeće", "pòlijeće"),
         ("Zvonko", "Zvónko"),
         ("Zvonka", "Zvónka"),
         ("Zvonkov", "Zvónkov"),
         ("Vlado", "Vládo"),
         ("uredi", "urédi"),
         ("uredio", "urédio"),
-        ("uredim", "urédim"),
-        ("uređeno", "uréđeno"),
+        ("uredim", "ùredim"),
+        ("uređeno", "ùređeno"),
         ("otvori", "otvòri"),
         // òtvorim, pòtvrđeno since a Croatian tester's list of 2026-12-17
         // (ISSUES.md I-76); òtvoren since the accent queue of 2026-12-23
@@ -1198,7 +1198,7 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("pokreni", "pokréni"),
         ("pokrenuo", "pokrénuo"),
         ("prikaži", "prikáži"),
-        ("prikazan", "prikázan"),
+        ("prikazan", "prìkazan"),
         ("napiši", "napíši"),
         ("odaberi", "odabèri"),
         ("pošalji", "pošàlji"),
@@ -1221,12 +1221,12 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("kupujem", "kùpujem"),
         ("napreduje", "nàpreduje"),
         ("sudjeluju", "sùdjeluju"),
-        ("označava", "označáva"),
-        ("označavam", "označávam"),
+        ("označava", "oznàčava"),
+        ("označavam", "oznàčavam"),
         ("označavaju", "označávaju"),
-        ("rješava", "rješáva"),
-        ("obavještavam", "obavještávam"),
-        ("uživa", "užíva"),
+        ("rješava", "rjèšava"),
+        ("obavještavam", "obavjèštavam"),
+        ("uživa", "ùživa"),
         ("pokrivaju", "pokrívaju"),
         ("oluje", "olúje"),
         ("telefon", "telèfon"),
@@ -1277,7 +1277,7 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("zaustavljanja", "zaùstavljanja"),
         ("zaustavljati", "zaùstavljati"),
         ("nepoznata", "nȅpoznata"),
-        ("nepotpisana", "nepòtpīsana"),
+        ("nepotpisana", "nepòtpisana"),
         ("neispunjen", "neìspunjen"),
         ("Nataša", "Nàtaša"),
         ("Natašom", "Nàtašom"),
@@ -1301,9 +1301,9 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("tisućiti", "tìsućiti"),
         ("dvije tisuće", "dvije tìsuće"),
         ("dvadeset jedna tisuća", "dvadeset jedna tìsuća"),
-        ("pet tisuća", "pet tȉsūćā"),
-        ("dvadeset tisuća", "dvadeset tȉsūćā"),
-        ("sto tisuća", "sto tȉsūćā"),
+        ("pet tisuća", "pet tȉsuća"),
+        ("dvadeset tisuća", "dvadeset tȉsuća"),
+        ("sto tisuća", "sto tȉsuća"),
         ("milijarda", "milijárda"),
         ("milijarde", "milijárde"),
         ("milijardi", "milijárdi"),
@@ -1345,13 +1345,13 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("legalan", "lègalan"),
         ("legalno", "lègalno"),
         ("legalnih", "lègalnih"),
-        ("legalnost", "legálnōst"),
+        ("legalnost", "legálnost"),
         ("ilegalan", "ȉlegalan"),
         ("ilegalno", "ȉlegalno"),
         ("jednostavan", "jȅdnostavan"),
         ("jednostavno", "jȅdnostavno"),
         ("jednostavnije", "jednostàvnije"),
-        ("jednostavnost", "jednostávnōst"),
+        ("jednostavnost", "jednostávnost"),
         ("Instagram", "Ȉnstagram"),
         ("Instagramu", "Ȉnstagramu"),
         ("ubrzanje", "ubrzánje"),
@@ -1656,9 +1656,8 @@ fn lexicon_accents_cover_the_whole_paradigm() {
     ];
     expect_different(&mut speaker, nouns);
 
-    // Mirsad follows the dictionaries' shifts throughout; Croatian also
-    // shifts podijeliti and proslijediti, while keeping the root accent in
-    // the other verbs here.
+    // The verbs shift as in the dictionaries in every voice (ISSUES.md I-199;
+    // Croatian did so in podijeliti and proslijediti alone until 2026-12-26)
     let bosnian: &[Accented] = &[
         ("podijelim", "pòdijelim"),
         ("podijeljen", "pòdijeljen"),
@@ -1667,20 +1666,20 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("pomiješam", "pòmiješam"),
         ("upotrijebim", "upòtrijebim"),
         ("uredi", "urédi"),
-        ("uredim", "ùrēdim"),
-        ("uređen", "ùrēđen"),
+        ("uredim", "ùredim"),
+        ("uređen", "ùređen"),
         ("otvorim", "òtvorim"),
         ("otvorio", "otvòrio"),
-        ("pročitan", "pròčitan"),
-        ("pokrenut", "pòkrēnut"),
-        ("prikažem", "prìkāžem"),
+        ("pročitan", "prȍčitan"),
+        ("pokrenut", "pòkrenut"),
+        ("prikažem", "prìkažem"),
         ("prikaži", "prikáži"),
         ("uključuje", "ukljùčuje"),
-        ("označava", "oznàčāva"),
-        ("uživam", "ùžīvam"),
-        ("rješava", "rjèšāva"),
-        ("ne znam", "nèznām"),
-        ("ne znamo", "nèznāmo"),
+        ("označava", "oznàčava"),
+        ("uživam", "ùživam"),
+        ("rješava", "rjèšava"),
+        ("ne znam", "nèznam"),
+        ("ne znamo", "nèznamo"),
     ];
     speaker.set_voice("mirsad").expect("mirsad");
     expect_same(&mut speaker, bosnian);
@@ -1688,7 +1687,7 @@ fn lexicon_accents_cover_the_whole_paradigm() {
     // The common ekavian verbs are listed stem by stem.
     let ekavian: &[Accented] = &[
         ("podelio", "podélio"),
-        ("podelim", "pòdēlim"),
+        ("podelim", "pòdelim"),
         ("zalepi", "zalépi"),
         ("pomešao", "poméšao"),
         ("prosledi", "proslédi"),
@@ -1744,8 +1743,8 @@ fn croatian_ideja_besplatan_and_podijelim_follow_dictionary_accents() {
         ("podijeli", "podijéli"),
         ("podijelite", "podijélite"),
         // Other prefixes must not inherit the podijeliti override.
-        ("raspodijelim", "raspodijélim"),
-        ("dodijelim", "dodijélim"),
+        ("raspodijelim", "raspòdijelim"),
+        ("dodijelim", "dòdijelim"),
         ("To je ideja", "To je idéja"),
         ("Ulaz je besplatan", "Ulaz je bèsplatan"),
         ("Želim da podijelim ideju", "Želim da pòdijelim idéju"),
@@ -1798,8 +1797,8 @@ fn croatian_proslijediti_shifts_its_present_and_passive_accents() {
         ("Želim da proslijedim poruku", "Želim da pròslijedim poruku"),
         ("Proslijedi poruku", "Proslijédi poruku"),
         // Other prefixes and the imperfective retain their existing rules.
-        ("naslijedim", "naslijédim"),
-        ("naslijeđen", "naslijéđen"),
+        ("naslijedim", "nàslijedim"),
+        ("naslijeđen", "nàslijeđen"),
         ("prosljeđivati", "prosljeđívati"),
         ("prosljeđujem", "prosljèđujem"),
     ];
@@ -2010,15 +2009,16 @@ fn croatian_pobjednik_and_dvadeset_families_follow_dictionary_accents() {
 #[test]
 fn the_tens_keep_their_long_first_vowel() {
     // The long first vowel prevents the earlier clipped "dva deset".
-    // Twenty has the dictionaries' rising tone (dvádesēt), in Serbian and
-    // Bosnian since 2026-12-23 (ISSUES.md I-88) and with its long last vowel,
-    // which Croatian leaves out; thirty keeps the falling accent.
+    // Twenty has the dictionaries' rising tone (dvádeset), in Serbian and
+    // Bosnian since 2026-12-23 (ISSUES.md I-88), without the long last vowel
+    // since the three share their accents (I-199); thirty keeps the falling
+    // accent.
     let mut speaker = Speaker::empty();
     for voice in FORMANT_VOICES {
         speaker.set_voice(voice).expect(voice);
         let plain = speaker.say("dvadeset");
         let short_falling = speaker.say("dvȁdeset");
-        let long_rising = speaker.say(if voice == "zvonko" { "dvádeset" } else { "dvádesēt" });
+        let long_rising = speaker.say("dvádeset");
         info!("{voice}: dvadeset {} samples, dvȁdeset {} samples", plain.len(), short_falling.len());
         assert!(plain.len() > short_falling.len() + 22050 / 40, "{voice}"); // 25 ms or more
         assert!(plain != short_falling, "{voice}");
@@ -2061,7 +2061,7 @@ fn collected_croatian_accents_retain_tone_and_inflection() {
         ("činjenicama", "čȉnjenicama"),
         ("nemoguće", "nȅmoguće"),
         ("nemogućega", "nȅmogućega"),
-        ("nemogućnost", "nemogúćnōst"),
+        ("nemogućnost", "nemogúćnost"),
         ("popodne", "popódne"),
         ("popodneva", "popódneva"),
         ("popodnevima", "popódnevima"),
@@ -2143,8 +2143,8 @@ fn collected_croatian_accents_retain_tone_and_inflection() {
         ("zaštitio", "zaštítio"),
         ("zaštiti", "zaštíti"),
         ("zaštitite", "zaštítite"),
-        ("nezaštićen", "nezàštīćen"),
-        ("nezaštićenima", "nezàštīćenima"),
+        ("nezaštićen", "nezàštićen"),
+        ("nezaštićenima", "nezàštićenima"),
         ("zaštićenost", "zàštićenost"),
         ("zaštićenošću", "zàštićenošću"),
         ("dokument je zaštićen", "dokument je zàštićen"),
@@ -2576,7 +2576,7 @@ fn the_third_listener_list_follows_the_dictionaries_in_every_voice() {
         ("zvonko", "potencijalan", "pȍtencijalan"),
         ("zvonko", "potencijalno", "pȍtencijalno"),
         ("zvonko", "potencijalnih", "pȍtencijalnih"),
-        ("zvonko", "potencijalnost", "potencijálnōst"),
+        ("zvonko", "potencijalnost", "potencijálnost"),
         ("zvonko", "snalaženje", "snàlaženje"),
         ("zvonko", "snalaženja", "snàlaženja"),
         ("zvonko", "snalaženjem", "snàlaženjem"),
@@ -2612,8 +2612,8 @@ fn the_third_listener_list_follows_the_dictionaries_in_every_voice() {
         ("zvonko", "doživi", "dožívi"),
         ("zvonko", "doživite", "dožívite"),
         ("zvonko", "Doživite nešto novo", "Dožívite nešto novo"),
-        ("zvonko", "doživim", "dožívim"),
-        ("zvonko", "dožive", "dožíve"),
+        ("zvonko", "doživim", "dòživim"),
+        ("zvonko", "dožive", "dòžive"),
         ("zvonko", "doživljen", "dòživljen"),
         ("zvonko", "doživljeno", "dòživljeno"),
         ("zvonko", "doživljaj", "dȍživljaj"),
@@ -2646,22 +2646,22 @@ fn the_third_listener_list_follows_the_dictionaries_in_every_voice() {
         ("zvonko", "formantni", "fòrmantni"),
         ("zvonko", "interes", "ȉnteres"),
         ("zvonko", "interesima", "ȉnteresima"),
-        ("stojan", "prijateljstvo", "prijatéljstvo"),
+        ("stojan", "prijateljstvo", "prijatèljstvo"),
         ("stojan", "nevidljiv", "nevìdljiv"),
         ("stojan", "potencijala", "potencijála"),
-        ("stojan", "potencijalno", "pȍtencijālno"),
-        ("stojan", "snalaženje", "snàlažēnje"),
-        ("stojan", "snaći", "snáći"),
-        ("stojan", "simulacijski", "simulácījski"),
+        ("stojan", "potencijalno", "pȍtencijalno"),
+        ("stojan", "snalaženje", "snàlaženje"),
+        ("stojan", "snaći", "snȃći"),
+        ("stojan", "simulacijski", "simulácijski"),
         ("stojan", "doživeti", "dožíveti"),
         ("stojan", "doživeo", "dožíveo"),
-        ("stojan", "doživim", "dožívīm"),
-        ("stojan", "doživljaj", "dȍživljāj"),
+        ("stojan", "doživim", "dòživim"),
+        ("stojan", "doživljaj", "dȍživljaj"),
         ("stojan", "doživljavaju", "doživljávaju"),
         ("stojan", "poštovanje", "poštovánje"),
         ("stojan", "interesantno", "interesàntno"),
         ("stojan", "interesovati", "ȉnteresovati"),
-        ("stojan", "interesujem", "ȉnteresujēm"),
+        ("stojan", "interesujem", "ȉnteresujem"),
         ("stojan", "otvaraju", "otváraju"),
         ("stojan", "poštovaću", "poštòvaću"),
         // Words around these rules that keep their own accent (review of
@@ -2679,11 +2679,11 @@ fn the_third_listener_list_follows_the_dictionaries_in_every_voice() {
         ("zvonko", "ljetovati", "ljȅtovati"),
         ("stojan", "verovaćemo", "vȅrovaćemo"),
         ("stojan", "interesovaćeš", "ȉnteresovaćeš"),
-        ("mirsad", "prijatelj", "prìjatelj"),
+        ("mirsad", "prijatelj", "pȑijatelj"),
         ("mirsad", "prijateljstvo", "prijatèljstvo"),
         ("mirsad", "doživjeti", "dožívjeti"),
-        ("mirsad", "doživim", "dožívīm"),
-        ("mirsad", "snalaženje", "snàlažēnje"),
+        ("mirsad", "doživim", "dòživim"),
+        ("mirsad", "snalaženje", "snàlaženje"),
         ("mirsad", "poštovanje", "poštovánje"),
     ];
     let mut speaker = check_accents_by_voice(CASES);
@@ -2718,7 +2718,7 @@ fn the_fourth_listener_list_follows_the_dictionaries_in_every_voice() {
         ("zvonko", "proizvodnjom", "proizvòdnjom"),
         ("zvonko", "proizvodnjama", "proizvòdnjama"),
         ("zvonko", "proizvod", "proìzvod"),
-        ("zvonko", "proizvoda", "proìzvoda"),
+        ("zvonko", "proizvoda", "pròizvoda"),
         ("zvonko", "proizvodi", "proìzvodi"),
         ("zvonko", "Proizvodi", "Proìzvodi"),
         ("zvonko", "proizvodima", "proìzvodima"),
@@ -2729,7 +2729,7 @@ fn the_fourth_listener_list_follows_the_dictionaries_in_every_voice() {
         ("zvonko", "proizvedeno", "proizvèdeno"),
         ("zvonko", "proizvoditi", "proizvòditi"),
         ("zvonko", "proizvodio", "proizvòdio"),
-        ("zvonko", "proizvodim", "proizvòdim"),
+        ("zvonko", "proizvodim", "proìzvodim"),
         ("zvonko", "proizvođenje", "proìzvođenje"),
         ("zvonko", "proizvođača", "proizvođáča"),
         ("zvonko", "vodič", "vòdič"),
@@ -2756,21 +2756,21 @@ fn the_fourth_listener_list_follows_the_dictionaries_in_every_voice() {
         ("zvonko", "napominjem", "napòminjem"),
         ("zvonko", "napominjao", "napòminjao"),
         ("stojan", "Egipat", "Ègipat"),
-        ("stojan", "Egipćanka", "Ègipćānka"),
+        ("stojan", "Egipćanka", "Ègipćanka"),
         ("stojan", "proizvodnja", "proizvòdnja"),
         ("stojan", "proizvod", "proìzvod"),
         ("stojan", "proizvedeno", "proizvèdeno"),
         ("stojan", "proizvodim", "proìzvodim"),
-        ("stojan", "vodič", "vòdīč"),
+        ("stojan", "vodič", "vòdič"),
         ("stojan", "vodiča", "vodíča"),
-        ("stojan", "poluvodič", "poluvòdīč"),
+        ("stojan", "poluvodič", "poluvòdič"),
         ("stojan", "napomena", "nȁpomena"),
         ("stojan", "napomene", "nȁpomene"),
         ("stojan", "napomenuti", "napoménuti"),
         ("stojan", "napominjem", "napòminjem"),
         ("mirsad", "Egipat", "Ègipat"),
         ("mirsad", "proizvodnja", "proizvòdnja"),
-        ("mirsad", "vodič", "vòdīč"),
+        ("mirsad", "vodič", "vòdič"),
         ("mirsad", "vodiču", "vodíču"),
         ("mirsad", "napomene", "nȁpomene"),
     ];
@@ -2902,7 +2902,7 @@ fn the_sixth_listener_list_follows_the_dictionaries_in_every_voice() {
         ("zvonko", "tuga", "tȗga"),
         ("zvonko", "tuzi", "tȗzi"),
         ("zvonko", "tužno", "túžno"),
-        ("stojan", "tužno", "tȗžno"),
+        ("stojan", "tužno", "túžno"),
         ("zvonko", "tužan", "túžan"),
         ("zvonko", "tužna", "túžna"),
         ("zvonko", "tužni", "tȗžni"),
@@ -2921,27 +2921,27 @@ fn the_sixth_listener_list_follows_the_dictionaries_in_every_voice() {
         ("zvonko", "ruža", "rúža"),
         ("zvonko", "ružama", "rúžama"),
         ("stojan", "karijera", "karijéra"),
-        ("stojan", "premijer", "premìjēr"),
-        ("stojan", "umetnik", "ùmetnīk"),
-        ("stojan", "umetnost", "ùmetnōst"),
-        ("stojan", "album", "àlbūm"),
-        ("stojan", "beskompromisan", "bȅskompromisan"),
-        ("stojan", "zanima", "zànīma"),
-        ("stojan", "plaćenik", "plȃćenīk"),
+        ("stojan", "premijer", "premìjer"),
+        ("stojan", "umetnik", "ùmetnik"),
+        ("stojan", "umetnost", "ùmetnost"),
+        ("stojan", "album", "àlbum"),
+        ("stojan", "beskompromisan", "bèskompromisan"),
+        ("stojan", "zanima", "zànima"),
+        ("stojan", "plaćenik", "plȃćenik"),
         ("stojan", "odelo", "odélo"),
         ("stojan", "obeležen", "obèležen"),
-        ("stojan", "gubitaka", "gùbītākā"),
-        ("stojan", "debil", "dèbīl"),
-        ("stojan", "ljubavnik", "ljúbāvnīk"),
-        ("stojan", "nezaobilazan", "nȅzaobilāzan"),
-        ("stojan", "tugom", "tȗgōm"),
-        ("stojan", "tužan", "tȗžan"),
+        ("stojan", "gubitaka", "gùbitaka"),
+        ("stojan", "debil", "dèbil"),
+        ("stojan", "ljubavnik", "ljúbavnik"),
+        ("stojan", "nezaobilazan", "nȅzaobilazan"),
+        ("stojan", "tugom", "tȗgom"),
+        ("stojan", "tužan", "túžan"),
         ("zvonko", "zvijer", "zvȋjer"),
-        ("mirsad", "umjetnik", "ùmjetnīk"),
-        ("mirsad", "gubitaka", "gubítākā"),
+        ("mirsad", "umjetnik", "ùmjetnik"),
+        ("mirsad", "gubitaka", "gùbitaka"),
         ("mirsad", "ljubav", "ljúbav"),
         ("mirsad", "izdanje", "izdánje"),
-        ("mirsad", "bojom", "bójōm"),
+        ("mirsad", "bojom", "bójom"),
     ];
     let mut speaker = check_accents_by_voice(CASES);
     // The old readings are gone
@@ -2987,7 +2987,7 @@ fn the_seventh_and_eighth_listener_lists_follow_the_dictionaries_in_every_voice(
         ("zvonko", "reproduktivan", "rȅproduktivan"),
         ("stojan", "nikada", "nȉkada"),
         ("stojan", "poboljšanje", "poboljšánje"),
-        ("stojan", "reproducirano", "reprodùcīrano"),
+        ("stojan", "reproducirano", "reprodùcirano"),
         ("mirsad", "nikad", "nȉkad"),
         ("mirsad", "obećanja", "obećánja"),
         // The eighth list (2026-10-09)
@@ -3000,7 +3000,7 @@ fn the_seventh_and_eighth_listener_lists_follow_the_dictionaries_in_every_voice(
         ("zvonko", "zdravljem", "zdrȃvljem"),
         ("zvonko", "zdravstvo", "zdràvstvo"),
         ("zvonko", "zdravstvenoga", "zdràvstvenoga"),
-        ("stojan", "karata", "kȁrātā"),
+        ("stojan", "karata", "kȁrata"),
         ("mirsad", "zdravlje", "zdrȃvlje"),
         ("zvonko", "privitak", "privítak"),
         ("zvonko", "privitku", "privítku"),
@@ -3009,8 +3009,8 @@ fn the_seventh_and_eighth_listener_lists_follow_the_dictionaries_in_every_voice(
         ("zvonko", "privitci", "privítci"),
         ("zvonko", "privitaka", "prìvitaka"),
         ("zvonko", "privijen", "prìvijen"),
-        ("stojan", "privitaka", "prìvītākā"),
-        ("mirsad", "privitaka", "privítākā"),
+        ("stojan", "privitaka", "prìvitaka"),
+        ("mirsad", "privitaka", "prìvitaka"),
         // The ninth list (2026-10-09)
         ("zvonko", "različit", "rázličit"),
         ("zvonko", "različitoga", "rázličitoga"),
@@ -3026,8 +3026,8 @@ fn the_seventh_and_eighth_listener_lists_follow_the_dictionaries_in_every_voice(
         ("zvonko", "dokumenti", "dokumènti"),
         ("zvonko", "dokumenata", "dokumènata"),
         ("zvonko", "Danijela", "Danijéla"),
-        ("stojan", "različitost", "rázličitōst"),
-        ("stojan", "dokumenata", "dokumènātā"),
+        ("stojan", "različitost", "rázličitost"),
+        ("stojan", "dokumenata", "dokumènata"),
         // vijest (2026-10-09)
         ("zvonko", "vijest", "vijȇst"),
         ("zvonko", "vijesti", "vijȇsti"),
@@ -3053,8 +3053,8 @@ fn the_seventh_and_eighth_listener_lists_follow_the_dictionaries_in_every_voice(
         ("zvonko", "razmičem", "ràzmičem"),
         ("zvonko", "ipsilon", "ȉpsilon"),
         ("zvonko", "epsilon", "èpsilon"),
-        ("stojan", "razmaka", "rázmākā"),
-        ("stojan", "ipsilon", "ȉpsilōn"),
+        ("stojan", "razmaka", "rázmaka"),
+        ("stojan", "ipsilon", "ȉpsilon"),
         // carstvo, kraljevstvo (2026-10-09)
         ("zvonko", "carstvo", "cȃrstvo"),
         ("zvonko", "carstvima", "cȃrstvima"),
@@ -3063,8 +3063,8 @@ fn the_seventh_and_eighth_listener_lists_follow_the_dictionaries_in_every_voice(
         ("zvonko", "kraljevstvo", "králjevstvo"),
         ("zvonko", "kraljevstvom", "králjevstvom"),
         ("zvonko", "kraljevstava", "králjevstava"),
-        ("stojan", "carstava", "cȃrstāvā"),
-        ("mirsad", "kraljevstava", "králjevstāvā"),
+        ("stojan", "carstava", "cȃrstava"),
+        ("mirsad", "kraljevstava", "králjevstava"),
         // ćar, čar, čarati; pritisnuti, ujediniti (2026-10-09)
         ("zvonko", "ćar", "ćȃr"),
         ("zvonko", "čar", "čȃr"),
@@ -3092,8 +3092,8 @@ fn the_seventh_and_eighth_listener_lists_follow_the_dictionaries_in_every_voice(
         ("zvonko", "ujedinio", "ujedínio"),
         ("zvonko", "ujedinim", "ujèdinim"),
         ("zvonko", "Ujedinjeno Kraljevstvo", "Ujèdinjeno Králjevstvo"),
-        ("stojan", "čaram", "čȃrām"),
-        ("stojan", "ujedinjen", "ujèdīnjen"),
+        ("stojan", "čaram", "čȃram"),
+        ("stojan", "ujedinjen", "ujèdinjen"),
         ("zvonko", "minimalac", "minimálac"),
         ("zvonko", "minimalca", "minimálca"),
         ("zvonko", "na minimalcu", "na minimálcu"),
@@ -3106,15 +3106,15 @@ fn the_seventh_and_eighth_listener_lists_follow_the_dictionaries_in_every_voice(
         ("zvonko", "firmi", "fȋrmi"),
         ("zvonko", "firmama", "fȋrmama"),
         ("stojan", "firme", "fȋrme"),
-        ("stojan", "minimalan", "mȉnimālan"),
+        ("stojan", "minimalan", "mȉnimalan"),
         // The eleventh list (2026-10-10)
         ("zvonko", "trenutak", "trenútak"),
         ("zvonko", "trenuci", "trenúci"),
         ("zvonko", "trenutaka", "trènutaka"),
         ("zvonko", "podataka", "pòdataka"),
-        ("stojan", "trenutaka", "trènūtākā"),
-        ("mirsad", "trenutaka", "trenútākā"),
-        ("mirsad", "podataka", "podátākā"),
+        ("stojan", "trenutaka", "trènutaka"),
+        ("mirsad", "trenutaka", "trènutaka"),
+        ("mirsad", "podataka", "pòdataka"),
         ("zvonko", "sitnica", "sitnìca"),
         ("zvonko", "sitnice", "sitnìce"),
         ("zvonko", "sitnicama", "sitnìcama"),
@@ -3131,17 +3131,17 @@ fn the_seventh_and_eighth_listener_lists_follow_the_dictionaries_in_every_voice(
         ("zvonko", "zapažanje", "zapážanje"),
         ("zvonko", "opaziti", "òpaziti"),
         ("zvonko", "opažen", "òpažen"),
-        ("stojan", "zapažam", "zàpāžam"),
+        ("stojan", "zapažam", "zàpažam"),
         ("zvonko", "zanat", "zànat"),
         ("zvonko", "zanata", "zanáta"),
         ("zvonko", "zanatima", "zanátima"),
         ("zvonko", "zanatski", "zànatski"),
-        ("stojan", "zanat", "zànāt"),
+        ("stojan", "zanat", "zànat"),
         ("zvonko", "pismo", "písmo"),
         ("zvonko", "pisma", "písma"),
         ("zvonko", "pismima", "písmima"),
         ("zvonko", "pisama", "pȋsama"),
-        ("stojan", "pisama", "pȋsāmā"),
+        ("stojan", "pisama", "pȋsama"),
         ("zvonko", "star", "stȁr"),
         ("zvonko", "stari", "stȃri"),
         ("zvonko", "stara", "stȃra"),
@@ -3158,7 +3158,7 @@ fn the_seventh_and_eighth_listener_lists_follow_the_dictionaries_in_every_voice(
         ("zvonko", "detaljan", "dètaljan"),
         ("zvonko", "detaljna", "dètaljna"),
         ("zvonko", "detaljno", "dȅtaljno"),
-        ("stojan", "detalj", "dètālj"),
+        ("stojan", "detalj", "dètalj"),
     ];
     let mut speaker = check_accents_by_voice(CASES);
     // The old readings are gone, and the loans in -ada keep theirs
@@ -3222,18 +3222,18 @@ fn age_and_time_compounds_and_cestitka_follow_the_dictionaries() {
         ("zvonko", "čestitaj", "čèstitaj"),
         ("stojan", "petogodišnji", "petogòdišnji"),
         ("stojan", "stogodišnjica", "stogòdišnjica"),
-        ("stojan", "šestomesečna", "šestomèsečna"),
-        ("stojan", "devetomesečni", "devetomèsečni"),
-        ("stojan", "petodnevni", "petòdnēvni"),
-        ("stojan", "dvonedeljni", "dvonèdēljni"),
+        ("stojan", "šestomesečna", "šestòmesečna"),
+        ("stojan", "devetomesečni", "devetòmesečni"),
+        ("stojan", "petodnevni", "petòdnevni"),
+        ("stojan", "dvonedeljni", "dvònedeljni"),
         ("stojan", "maloletan", "malòletan"),
         ("stojan", "punoletnost", "punòletnost"),
-        ("stojan", "polugodište", "polugòdīšte"),
-        ("stojan", "godišnjak", "gòdišnjāk"),
+        ("stojan", "polugodište", "polugòdište"),
+        ("stojan", "godišnjak", "gòdišnjak"),
         ("stojan", "čestitka", "čèstitka"),
-        ("stojan", "čestitam", "čèstītam"),
+        ("stojan", "čestitam", "čèstitam"),
         ("stojan", "čestitati", "čestítati"),
-        ("mirsad", "šestomjesečna", "šestomjèsečna"),
+        ("mirsad", "šestomjesečna", "šestòmjesečna"),
         ("mirsad", "petogodišnji", "petogòdišnji"),
         ("mirsad", "maloljetnik", "malòljetnik"),
         ("mirsad", "čestitke", "čèstitke"),
@@ -3278,11 +3278,11 @@ fn place_names_follow_the_dictionaries_in_their_case_forms() {
         ("zvonko", "u Zvorniku", "u Zvorníku"),
         ("zvonko", "Idem u Niš.", "Idem u Nȋš."),
         ("zvonko", "iz Niša", "iz Níša"),
-        ("stojan", "Beograd", "Beògrad"),
-        ("stojan", "u Beogradu", "u Beògradu"),
+        ("stojan", "Beograd", "Bȅograd"),
+        ("stojan", "u Beogradu", "u Bȅogradu"),
         ("stojan", "Valjevo", "Vȃljevo"),
         ("stojan", "Čačak", "Čáčak"),
-        ("stojan", "Zaječar", "Zȁječār"),
+        ("stojan", "Zaječar", "Zȁječar"),
         ("stojan", "u Kninu", "u Knínu"),
         ("mirsad", "Ilidža", "Ilìdža"),
         ("mirsad", "u Zvorniku", "u Zvorníku"),
@@ -3337,9 +3337,9 @@ fn personal_names_follow_the_dictionaries_in_their_case_forms() {
         ("zvonko", "Božidar", "Bòžidar"),
         ("zvonko", "Dragan Ranković", "Dragan Ránković"),
         ("zvonko", "s Idom", "s Ídom"),
-        ("stojan", "Božidar", "Bȍžidār"),
+        ("stojan", "Božidar", "Bòžidar"),
         ("stojan", "Đorđe", "Đȏrđe"),
-        ("stojan", "Radomir", "Rȁdomīr"),
+        ("stojan", "Radomir", "Rȁdomir"),
         ("stojan", "rekao je Ante", "rekao je Ánte"),
     ];
     let mut speaker = check_accents_by_voice(CASES);
@@ -3768,7 +3768,7 @@ fn english_words_are_stressed_where_english_stresses_them() {
     // Bosnian voices keep the length after the accent.
     const NATIVE: &[(&str, &str)] = &[("telefon", "telèfon"), ("telefona", "telefóna")];
     const NATIVE_HR: &[(&str, &str)] = &[("operater", "operàter"), ("distributer", "distribùter")];
-    const NATIVE_SR: &[(&str, &str)] = &[("operater", "operàtēr"), ("distributer", "distribùtēr")];
+    const NATIVE_SR: &[(&str, &str)] = &[("operater", "operàter"), ("distributer", "distribùter")];
     for voice in FORMANT_VOICES {
         info!("{voice}");
         let mut speaker = Speaker::new(voice);
@@ -3852,12 +3852,12 @@ fn word_class_rules_place_the_accent_of_loans_derived_nouns_and_prefixed_verbs()
         ("pogledala", "pògledala"), // ŠR/HJP perfective, lexical exception
         ("pogledamo", "pògledamo"),
         ("napravio", "nàpravio"), // HJP nàpraviti, in VERBS since a tester's report of 2026-11-26
-        ("dočekali", "dočèkali"),
-        ("iskusio", "iskùsio"),
+        ("dočekali", "dòčekali"),
+        ("iskusio", "iskúsio"),
         ("zahvalismo", "zahválismo"), // zahválismo (VERBS: zahváliti)
         ("zatražismo", "zatrážismo"),
         ("pohvalismo", "pohválismo"),
-        ("ispitasmo", "ispìtasmo"),
+        ("ispitasmo", "ispítasmo"),
         ("pokušavši", "pòkušavši"), // pòkušavši (ŠR/HJP pòkušati)
         ("poželjeti", "požèljeti"),
         // verbs in -ovati
@@ -3930,9 +3930,9 @@ fn word_class_rules_place_the_accent_of_loans_derived_nouns_and_prefixed_verbs()
     // Stojan keeps the length the dictionaries write after the retracted
     // accent of the nominative.
     const SERBIAN: &[(&str, &str)] = &[
-        ("čarobnjak", "čaròbnjāk"),
-        ("prodavač", "prodàvāč"),
-        ("zarobljenik", "zaròbljenīk"),
+        ("čarobnjak", "čaròbnjak"),
+        ("prodavač", "prodàvač"),
+        ("zarobljenik", "zaròbljenik"),
         ("prodavača", "prodaváča"),
     ];
     speaker.set_voice("stojan").expect("stojan");
@@ -5739,7 +5739,7 @@ fn letters_are_spelled_by_their_names_in_the_language_of_the_voice() {
     assert!(speaker.spell("љ") == speaker.say("lje"));
     assert!(speaker.spell("б") == speaker.spell("b"));
     assert!(speaker.spell("Ј") == speaker.say("je")); // the Cyrillic Ј
-    assert!(speaker.spell("y") == speaker.say("ȉpsilōn"));
+    assert!(speaker.spell("y") == speaker.say("ȉpsilon"));
 
     // Bosnian follows the Croatian names
     speaker.set_voice("mirsad").expect("mirsad");

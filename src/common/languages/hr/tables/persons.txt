@@ -64,6 +64,7 @@ Baz/a:l|a|e|i|u|om
 +Beden/i:k|a|u|om
 +B/e:gić||a|u|em
 +B/e:go
+=B/el|a|e|i|u|om
 +Belam/a:rić||a|u|em
 +Belost/e:n|ec|ca|cu|cem
 +B/e:nce
@@ -84,6 +85,7 @@ Bl^a:ž||a|u|em
 +B^o:ris||u|om
 B/o:rk|o|a|u|om
 B^o:rn|a|e|i|u|om
++B/ožidar
 +B/o:žo
 +Br/a:dić||a|u|em
 +Br/animir||a|u|om
@@ -135,6 +137,7 @@ D^espotović||a|u|em
 D^i:nk|a|e|i|u|om
 D^i:nk|o|a|u|om
 D/i:no
++D/i:vić||a|u|em
 +D/i:vković||a|u|em
 +Dom/inik|e|i
 +D/ominović||a|u|em
@@ -291,6 +294,7 @@ K/a:ta
 +K/e:rdić||a|u|em
 +K/i:kić||a|u|em
 +K/irigin||a|u|om
++K/i:tić||a|u|em
 +Klad/ušak
 +Kl/a:ić||a|u|em
 +Kl/a:jić||a|u|em
@@ -350,6 +354,7 @@ L/e:nom
 +L^i:dij|a|e|i|om
 +L/i:no
 +Lis/inski
++Ljep/osav|a|e|i|u|om
 +Lj^e:rk|a|e|i|u|om
 =Lj/u:b|e|i
 Lj/u:b|a|u|om
@@ -599,6 +604,7 @@ T^o:ma
 +V/asilij|e|a|u|em
 +V/a:so
 +V^elimir||a|u|om
++V^elimir|a|e|i|u|om
 +V/elizar
 V/e:ljk|o|a|u|om
 V/e:ljković||a|u|em
@@ -618,6 +624,8 @@ Ver/onik|a|e|i|u|om
 +Vitr^u:vij|e|a|u|em
 +V/ićentij|e|a|u|em
 +Vl/adimir||a|u|om
+=Vl/adimire
++Vl/adimir|a|i|u|om
 +Vl/a:ho
 +Vl/astimir||a|u|om
 +Vodop/i:v|ec|ca|cu|cem
@@ -665,6 +673,7 @@ Zl^a:t|e|i
 +Đ/urđij|a|e|i|u|om
 Š/a:mij|a|e|i|u|om
 +Š/a:ntić||a|u|em
+Š/a:r|ac|ca|cu|cem
 +Š/a:rić||a|u|em
 +Š/a:rčević||a|u|em
 +Š^egedin||a|u|om
@@ -693,11 +702,3 @@ Zl^a:t|e|i
 +Ž/e:pić||a|u|em
 Ž^i:vk|o|a|u|om
 +Ž/i:vković||a|u|em
-+B/ožidar
-+D/i:vić||a|u|em
-+K/i:tić||a|u|em
-+Ljep/osav|a|e|i|u|om
-+V^elimir|a|e|i|u|om
-=Vl/adimire
-+Vl/adimir|a|i|u|om
-Š/a:r|ac|ca|cu|cem

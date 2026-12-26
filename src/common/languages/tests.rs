@@ -92,7 +92,7 @@ fn phones_of(utterance: &Utterance) -> String {
 
 /// The three languages that share the words of these tests. The Croatian words
 /// of October 2026 are read alike in Serbian and Bosnian since 2026-12-23
-/// (ISSUES.md I-88), with the length after the accent that Croatian leaves out.
+/// (ISSUES.md I-88), and all without the length after the accent since I-199.
 const THREE: [Language; 3] = [Language::Croatian, Language::Serbian, Language::Bosnian];
 
 /// Kolica to Dragojevic keep sourced accents in their ordinary forms
@@ -124,8 +124,6 @@ fn kolica_to_dragojevic_keep_sourced_accents_in_their_ordinary_forms() {
         (&["Dragojević", "Dragojevića", "Dragojeviću", "Dragojevićem"], 0, F, false),
     ];
     for language in THREE {
-        // Croatian alone leaves the length after the accent out
-        let lengths = language != Language::Croatian;
         let mut frontend = Frontend::new(language);
         for &(forms, stress, tone, long_vowel) in paradigms {
             for &text in forms {
@@ -135,7 +133,7 @@ fn kolica_to_dragojevic_keep_sourced_accents_in_their_ordinary_forms() {
                 assert_eq!(vowels[stress].accent, tone, "{language:?} {text}");
                 assert_eq!(vowels[stress].is_long, long_vowel, "{language:?} {text}");
                 for (i, vowel) in vowels.iter().enumerate() {
-                    assert!(i == stress || !vowel.is_long || lengths, "{language:?} {text}");
+                    assert!(i == stress || !vowel.is_long, "{language:?} {text}");
                 }
                 require_one_word(&utterance, text);
             }
@@ -199,8 +197,6 @@ fn collected_croatian_words_retain_sourced_accents_through_inflection() {
         (&["kȁfanica", "lȁganica"], 0, F, false),
     ];
     for language in THREE {
-        // Croatian alone leaves the length after the accent out
-        let lengths = language != Language::Croatian;
         let frontend = Frontend::new(language);
         for &(forms, stress, tone, long_vowel) in paradigms {
             for &text in forms {
@@ -211,7 +207,7 @@ fn collected_croatian_words_retain_sourced_accents_through_inflection() {
                 assert_eq!(vowels[stress].accent, tone, "{language:?} {text}");
                 assert_eq!(vowels[stress].is_long, long_vowel, "{language:?} {text}");
                 for vowel in &vowels {
-                    assert!(vowel.stressed || !vowel.is_long || lengths, "{language:?} {text}");
+                    assert!(vowel.stressed || !vowel.is_long, "{language:?} {text}");
                 }
             }
         }
@@ -289,8 +285,6 @@ fn drinks_and_cevap_keep_sourced_croatian_accents_through_inflection() {
         (&["ćȅvap"], 0, F, false),
     ];
     for language in THREE {
-        // Croatian alone leaves the length after the accent out
-        let lengths = language != Language::Croatian;
         let frontend = Frontend::new(language);
         for &(forms, stress, tone, long_vowel) in paradigms {
             for &text in forms {
@@ -301,7 +295,7 @@ fn drinks_and_cevap_keep_sourced_croatian_accents_through_inflection() {
                 assert_eq!(vowels[stress].accent, tone, "{language:?} {text}");
                 assert_eq!(vowels[stress].is_long, long_vowel, "{language:?} {text}");
                 for vowel in &vowels {
-                    assert!(vowel.stressed || !vowel.is_long || lengths, "{language:?} {text}");
+                    assert!(vowel.stressed || !vowel.is_long, "{language:?} {text}");
                 }
             }
         }
@@ -397,8 +391,6 @@ fn svetac_and_hope_verbs_retain_sourced_accents_across_their_paradigms() {
         ("svȅtac", 0, F, false), ("nàdati", 0, R, false), ("pònadali", 0, R, false),
     ];
     for language in THREE {
-        // Croatian alone leaves the length after the accent out
-        let lengths = language != Language::Croatian;
         let frontend = Frontend::new(language);
         for &(text, stress, tone, long_vowel) in cases {
             let utterance = read(&frontend, text);
@@ -408,7 +400,7 @@ fn svetac_and_hope_verbs_retain_sourced_accents_across_their_paradigms() {
             assert_eq!(vowels[stress].accent, tone, "{language:?} {text}");
             assert_eq!(vowels[stress].is_long, long_vowel, "{language:?} {text}");
             for vowel in &vowels {
-                assert!(vowel.stressed || !vowel.is_long || lengths, "{language:?} {text}");
+                assert!(vowel.stressed || !vowel.is_long, "{language:?} {text}");
             }
         }
     }
@@ -696,8 +688,6 @@ fn collected_croatian_accents_retain_quantity_tone_and_inflection() {
         ("povučena", 4, 1, R, false), ("povučenima", 5, 1, R, false),
     ];
     for language in THREE {
-        // Croatian alone leaves the length after the accent out
-        let lengths = language != Language::Croatian;
         let frontend = Frontend::new(language);
         for &(text, syllables, stress, tone, long_vowel) in cases {
             // višemjèsečnī in the Serbian dictionary, a rule of its own there
@@ -712,7 +702,7 @@ fn collected_croatian_accents_retain_quantity_tone_and_inflection() {
             assert_eq!(vowels[stress].accent, tone, "{language:?} {text}");
             assert_eq!(vowels[stress].is_long, long_vowel, "{language:?} {text}");
             for vowel in &vowels {
-                assert!(vowel.stressed || !vowel.is_long || lengths, "{language:?} {text}");
+                assert!(vowel.stressed || !vowel.is_long, "{language:?} {text}");
             }
         }
         // Noun corrections must not lengthen homographic verbal forms.
@@ -821,8 +811,6 @@ fn pacijentima_through_dusa_retain_sourced_accents_and_inflections() {
         ("Dženanom", 3, 1, R, false),
     ];
     for language in THREE {
-        // Croatian alone leaves the length after the accent out
-        let lengths = language != Language::Croatian;
         let frontend = Frontend::new(language);
         for &(text, syllables, stress, tone, long_vowel) in cases {
             let utterance = read(&frontend, text);
@@ -833,7 +821,7 @@ fn pacijentima_through_dusa_retain_sourced_accents_and_inflections() {
             assert_eq!(vowels[stress].accent, tone, "{language:?} {text}");
             assert_eq!(vowels[stress].is_long, long_vowel, "{language:?} {text}");
             for vowel in &vowels {
-                assert!(vowel.stressed || !vowel.is_long || lengths, "{language:?} {text}");
+                assert!(vowel.stressed || !vowel.is_long, "{language:?} {text}");
             }
         }
     }
@@ -1001,24 +989,109 @@ fn user_tiflo_words_stems_and_verbs_override_splitting() {
     assert_eq!(stressed_syllables(&read(&frontend, "tiflonova")), [0, 2]);
 }
 
-/// The tiflo pronunciation preference stays Croatian
+/// The tiflo pronunciation preference holds in the three languages (I-199)
 #[test]
-fn the_tiflo_pronunciation_preference_stays_croatian() {
-    for language in [Language::Serbian, Language::Bosnian] {
+fn the_tiflo_pronunciation_preference_holds_in_the_three_languages() {
+    for language in THREE {
         let frontend = Frontend::new(language);
         let brand = read(&frontend, "tiflonova");
-        assert_eq!(stressed_syllables(&brand), [1]);
-        assert!(nuclei(&brand)[1].is_long);
+        assert_eq!(stressed_syllables(&brand), [0, 2], "{language:?}");
         require_one_word(&brand, "tiflonova");
-        let term = read(&frontend, "tiflologija");
-        assert_eq!(stressed_syllables(&term), [2]);
-        require_one_word(&term, "tiflologija");
+        let prefix = read(&frontend, "tiflo");
+        assert_eq!(stressed_syllables(&prefix), [0], "{language:?}");
+        assert_eq!(prefix.syllable_count, 2);
+        require_one_word(&prefix, "tiflo");
     }
-    let frontend = Frontend::new(Language::Croatian);
-    let prefix = read(&frontend, "tiflo");
-    assert_eq!(stressed_syllables(&prefix), [0]);
-    assert_eq!(prefix.syllable_count, 2);
-    require_one_word(&prefix, "tiflo");
+}
+
+/// Croatian, Serbian and Bosnian have one set of accents (the maintainer, 26
+/// December 2026, ISSUES.md I-199: "it's best for all words to be accentuated the
+/// same for all 3 languages unless I specify a difference in the future"). Their
+/// folders stay complete copies, and the files that decide an accent are the same
+/// text. A difference the maintainer asks for goes into a file of the language
+/// that is not here, or this list says why the file is left out.
+#[test]
+fn the_three_languages_have_one_set_of_accents() {
+    macro_rules! copies {
+        ($($file:literal),+ $(,)?) => {
+            [$(($file, [
+                include_str!(concat!("hr/", $file)),
+                include_str!(concat!("sr/", $file)),
+                include_str!(concat!("bs/", $file)),
+            ])),+]
+        };
+    }
+    let files = copies![
+        "clause.rs",
+        "stress.rs",
+        "verbs.rs",
+        "lexicon/mod.rs",
+        "lexicon/entries.rs",
+        "lexicon/verbs.rs",
+        "tables/english.txt",
+        "tables/jat.txt",
+        "tables/persons.txt",
+        "tables/places.txt",
+    ];
+    for (file, [hr, sr, bs]) in files {
+        for (language, copy) in [("sr", sr), ("bs", bs)] {
+            let line = hr.lines().zip(copy.lines()).position(|(a, b)| a != b).map(|at| at + 1);
+            assert!(hr == copy, "languages/{language}/{file} is not hr/{file}; first other line: {line:?}");
+        }
+    }
+}
+
+/// An ekavian or ikavian word has the accent of its ijekavian spelling, in the
+/// three languages (I-199)
+#[test]
+fn ekavian_and_ikavian_words_have_the_accent_of_the_ijekavian_ones() {
+    #[rustfmt::skip]
+    let words: &[(&str, &str)] = &[
+        ("mlijeko", "mleko mliko"), ("mlijeka", "mleka mlika"), ("lijepa", "lepa lipa"), ("vrijeme", "vreme vrime"),
+        ("vremena", "vremena"), ("dijete", "dete dite"), ("djeca", "deca dica"), ("uvijek", "uvek uvik"),
+        ("vjera", "vera"), ("mjesto", "mesto misto"), ("bijela", "bela bila"), ("bijele", "bele"),
+        ("rijeka", "reka"), ("riječ", "reč rič"), ("riječi", "reči"), ("svijet", "svet svit"),
+        ("snijeg", "sneg snig"), ("predsjednik", "predsednik"), ("predsjednica", "predsednica"),
+        ("primijetiti", "primetiti"), ("primijeti", "primeti"), ("promijeniti", "promeniti prominiti"),
+        ("promijenio", "promenio"), ("podijeli", "podeli"), ("razumjeti", "razumeti razumiti"), ("vidjeti", "videti viditi"),
+        ("željeti", "želeti željiti"), ("vidio", "video"), ("sjećam", "sećam"), ("sjećanje", "sećanje"),
+        ("osjećaj", "osećaj osićaj"), ("osjećam", "osećam osićam"), ("ponedjeljak", "ponedeljak ponediljak"),
+        ("nedjelja", "nedelja nedilja"), ("prijevoz", "prevoz"), ("prijelaz", "prelaz"), ("cijena", "cena cina"),
+        ("cijeli", "celi cili"), ("lijevo", "levo livo"), ("ljepši", "lepši lipši"), ("vjernik", "vernik virnik"),
+        ("vijest", "vest vist"), ("vijesti", "vesti visti"), ("savjet", "savet savit"), ("svjetlo", "svetlo svitlo"),
+        ("bježati", "bežati bižati"), ("htjela", "htela htila"), ("smijeh", "smeh smih"), ("tijelo", "telo tilo"),
+        ("obavijestiti", "obavestiti"), ("obavještava", "obaveštava"), ("rješenje", "rešenje rišenje"),
+        ("zahtjev", "zahtev"), ("gdje", "gde gdi"), ("ovdje", "ovde ovdi"), ("cvijeće", "cveće cviće"),
+        ("djevojka", "devojka divojka"), ("pjesma", "pesma pisma"), ("lijek", "lek lik"),
+    ];
+    // Spelled like another word, which it is read as: bila of biti, pisma of
+    // pismo, lik the figure
+    const OTHER_WORDS: &[&str] = &["bila", "pisma", "lik", "lipa", "željiti"];
+    for language in THREE {
+        let frontend = Frontend::new(language);
+        for &(ijekavian, others) in words {
+            let wanted = stress_of(&read(&frontend, ijekavian), 0);
+            for other in others.split(' ').filter(|other| !OTHER_WORDS.contains(other)) {
+                assert_eq!(stress_of(&read(&frontend, other), 0), wanted, "{language:?} {other}: {ijekavian}");
+            }
+        }
+    }
+    // The readings by the sentence see the ijekavian spelling too
+    #[rustfmt::skip]
+    let clauses: &[(&str, &str, u16)] = &[
+        ("lepa vremena", "lijepa vremena", 1), ("Danas je Sveta Petka", "Danas je Sveta Petka", 3),
+        ("posle nastupa", "poslije nastupa", 1), ("svetla boja", "svijetla boja", 1),
+    ];
+    for language in THREE {
+        let frontend = Frontend::new(language);
+        for &(text, ijekavian, word) in clauses {
+            assert_eq!(
+                stress_of(&read(&frontend, text), word),
+                stress_of(&read(&frontend, ijekavian), word),
+                "{language:?} {text}"
+            );
+        }
+    }
 }
 
 /// Collected Croatian words follow checked dictionary accents
@@ -1413,7 +1486,7 @@ fn presvlacenje_keeps_the_root_accent_across_noun_cases() {
             let vowels = nuclei(&utterance);
             assert_eq!(vowels[1].accent, R, "{language:?} {text}");
             assert!(vowels[1].is_long, "{language:?} {text}");
-            assert_eq!(vowels[2].is_long, language != Language::Croatian, "{language:?} {text}");
+            assert!(!vowels[2].is_long, "{language:?} {text}");
         }
     }
 }
@@ -1615,7 +1688,7 @@ fn ije_is_two_syllables_where_it_is_not_jat() {
 
 /// nijedan is ni + jedan, three syllables, not the long ije of jat that had
 /// made it "njédan" (ISSUES.md I-44), in every form and language; nìjedan in
-/// Croatian (the tester), nijèdan in Serbian and Bosnian (HJP, Wiktionary);
+/// the three languages (the tester and the maintainer, I-44 and I-199);
 /// Croatian nijedanput on dan (the tester, 2026-12-11, I-51; HJP nijedànpūt)
 #[test]
 fn nijedan_is_three_syllables_in_every_form() {
@@ -1635,11 +1708,7 @@ fn nijedan_is_three_syllables_in_every_form() {
         ] {
             let vowels = nuclei(&read(&frontend, text));
             let count = if matches!(text, "nijedanput" | "Nijednu stvar") { 4 } else { 3 };
-            let stress = match (language, text) {
-                (_, "nijedanput") => 2,
-                (Language::Croatian, _) => 0,
-                _ => 1,
-            };
+            let stress = if text == "nijedanput" { 2 } else { 0 };
             assert_eq!(vowels.len(), count, "{language:?} {text}");
             assert_eq!(vowels[0].ph, Ph::I, "{language:?} {text}");
             assert!(vowels[stress].stressed, "{language:?} {text}");
@@ -1701,8 +1770,6 @@ fn testament_to_nogomet_families_follow_the_checked_croatian_paradigms() {
           "nogometašicom", "nogometašicama"], 3, R, false),
     ];
     for language in THREE {
-        // Croatian alone leaves the length after the accent out
-        let lengths = language != Language::Croatian;
         let frontend = Frontend::new(language);
         for &(words, stress, tone, long_vowel) in families {
             for &text in words {
@@ -1712,7 +1779,7 @@ fn testament_to_nogomet_families_follow_the_checked_croatian_paradigms() {
                 assert_eq!(vowels[stress].accent, tone, "{language:?} {text}");
                 assert_eq!(vowels[stress].is_long, long_vowel, "{language:?} {text}");
                 for vowel in &vowels {
-                    assert!(vowel.stressed || !vowel.is_long || lengths, "{language:?} {text}");
+                    assert!(vowel.stressed || !vowel.is_long, "{language:?} {text}");
                 }
             }
         }
@@ -1831,19 +1898,15 @@ fn collected_croatian_accents_preserve_stress_tone_and_vowel_quantity() {
         ("toboganima", 0, F, false), ("Tobogan", 0, F, false),
     ];
     for language in THREE {
-        // Croatian alone leaves the length after the accent out
-        let lengths = language != Language::Croatian;
         let frontend = Frontend::new(language);
         for &(text, stress, tone, long_vowel) in cases {
-            // The short mnom is the maintainer's wish for Croatian alone
-            let long_vowel = long_vowel || (text == "mnom" && language != Language::Croatian);
             let vowels = nuclei(&read(&frontend, text));
             assert_eq!(stressed_count(&vowels), 1, "{language:?} {text}");
             assert!(vowels[stress].stressed, "{language:?} {text}");
             assert_eq!(vowels[stress].accent, tone, "{language:?} {text}");
             assert_eq!(vowels[stress].is_long, long_vowel, "{language:?} {text}");
             for vowel in &vowels {
-                assert!(vowel.stressed || !vowel.is_long || lengths, "{language:?} {text}");
+                assert!(vowel.stressed || !vowel.is_long, "{language:?} {text}");
             }
         }
     }
@@ -1871,14 +1934,14 @@ fn a_croatian_testers_accents_of_2026_11_26() {
         ("napraviti", 0, R, false), ("napravim", 0, R, false),
         ("napravio", 0, R, false), ("napravljen", 0, R, false),
         ("metoda", 1, R, true), ("metode", 1, R, true),
-        ("instrument", 2, R, false), ("instrumenta", 2, R, false),
-        ("korištenjem", 0, R, false), ("korištenje", 0, R, false),
-        ("pauzira", 2, R, true), ("pauzirati", 2, R, true),
+        ("instrument", 1, R, false), ("instrumenta", 1, R, false),
+        ("korištenjem", 1, R, true), ("korištenje", 1, R, true),
+        ("pauzira", 1, R, false), ("pauzirati", 2, R, true),
         ("nastalu", 0, R, false), ("nastala", 0, R, false),
         ("nastao", 0, R, false),
-        ("ostavljanja", 0, R, false), ("ostavljati", 0, R, false),
+        ("ostavljanja", 1, R, true), ("ostavljati", 0, R, false),
         ("praznina", 1, R, false),
-        ("pokriveni", 1, R, false), ("pokriven", 1, R, false),
+        ("pokriveni", 0, R, false), ("pokriven", 0, R, false),
         // The stress where it was, now long
         ("zarez", 0, R, true), ("zareza", 0, R, true),
         ("znak", 0, F, true), ("znaka", 0, F, true),
@@ -1902,14 +1965,12 @@ fn a_croatian_testers_accents_of_2026_11_26() {
         ("šum", 0, F, true),
         ("disanje", 0, R, true), ("disati", 0, R, true),
         ("dišem", 0, F, true),
-        ("umetanje", 1, R, true),
+        ("umetanje", 0, R, false),
         // Not taken by the new entries: the verbs of the homographs
         ("namještaju", 1, R, true), ("uvodi", 1, R, false),
         ("načinio", 1, R, false), ("pauza", 0, R, false),
     ];
     for language in THREE {
-        // Croatian alone leaves the length after the accent out
-        let lengths = language != Language::Croatian;
         let frontend = Frontend::new(language);
         for &(text, stress, tone, long_vowel) in cases {
             let vowels = nuclei(&read(&frontend, text));
@@ -1918,7 +1979,7 @@ fn a_croatian_testers_accents_of_2026_11_26() {
             assert_eq!(vowels[stress].accent, tone, "{language:?} {text}");
             assert_eq!(vowels[stress].is_long, long_vowel, "{language:?} {text}");
             for vowel in &vowels {
-                assert!(vowel.stressed || !vowel.is_long || lengths, "{language:?} {text}");
+                assert!(vowel.stressed || !vowel.is_long, "{language:?} {text}");
             }
         }
     }
@@ -1997,7 +2058,7 @@ fn a_croatian_testers_accents_of_2026_12_10() {
         ("primjerka", 0, R, true), ("pojedinci", 2, R, true), ("pojedinačno", 2, R, false),
         ("komunjara", 1, R, false), ("ustaštvo", 1, R, false), ("vjerodostojnost", 2, R, false),
         ("siromaštvu", 2, R, true), ("raspolaganju", 2, R, true), ("simboliku", 1, R, false),
-        ("rekvizit", 2, R, true), ("rekvizita", 2, R, true), ("junak", 0, R, false),
+        ("rekvizit", 1, R, false), ("rekvizita", 2, R, true), ("junak", 0, R, false),
         ("junaka", 1, R, true), ("junaci", 1, R, true), ("junaštvo", 1, R, true),
         ("muškaraca", 1, R, true), ("jugonostalgičara", 3, R, false), ("etikete", 2, R, true),
         ("rečenicu", 1, R, false), ("Evanđelje", 1, R, false), ("rukav", 0, R, false),
@@ -2035,15 +2096,12 @@ fn a_croatian_testers_accents_of_2026_12_10() {
             assert_eq!(vowels[stress].accent, tone, "{language:?} {text}");
             assert_eq!(vowels[stress].is_long, long_vowel, "{language:?} {text}");
         }
-        // The present shifts back in Serbian and Bosnian, and nijèdan is
-        // theirs (the maintainer, ISSUES.md I-44)
+        // The present shifts back, and nìjedan is the same in the three
+        // languages (the maintainer, ISSUES.md I-44 and I-199)
         #[rustfmt::skip]
-        let apart: &[(&str, usize, Accent, bool)] = if language == Language::Croatian {
-            &[("zagovaram", 2, R, true), ("protivim", 1, R, true), ("nijedan", 0, R, false), ("nijednoj", 0, R, false)]
-        } else {
-            &[("zagovaram", 1, R, false), ("protivim", 0, R, false), ("nijedan", 1, R, false), ("nijednoj", 1, R, false)]
-        };
-        for &(text, stress, tone, long_vowel) in apart {
+        let shifted: &[(&str, usize, Accent, bool)] =
+            &[("zagovaram", 1, R, false), ("protivim", 0, R, false), ("nijedan", 0, R, false), ("nijednoj", 0, R, false)];
+        for &(text, stress, tone, long_vowel) in shifted {
             let vowels = nuclei(&read(&frontend, text));
             assert!(vowels[stress].stressed, "{language:?} {text}");
             assert_eq!(vowels[stress].accent, tone, "{language:?} {text}");
@@ -2467,8 +2525,6 @@ fn collected_homographs_use_nearby_grammatical_cues() {
     for language in THREE {
         let frontend = Frontend::new(language);
         for &(text, word, stress, tone, long_vowel) in cases {
-            // The short mnom is the maintainer's wish for Croatian alone
-            let long_vowel = long_vowel || (text == "sa mnom" && language != Language::Croatian);
             let vowels = word_nuclei(&read(&frontend, text), word);
             assert_eq!(stressed_count(&vowels), 1, "{language:?} {text}");
             assert!(vowels[stress].stressed, "{language:?} {text}");
@@ -2484,8 +2540,8 @@ fn collected_accent_corrections_respect_explicit_and_user_choices() {
     for language in THREE {
         let mut frontend = Frontend::new(language);
         assert!(nuclei(&read(&frontend, "mnȏm"))[0].is_long);
-        // The requested short mnom applies only to Croatian.
-        assert_eq!(nuclei(&read(&frontend, "mnom"))[0].is_long, language != Language::Croatian);
+        // The requested short mnom, in the three languages since I-199
+        assert!(!nuclei(&read(&frontend, "mnom"))[0].is_long);
         assert!(!nuclei(&read(&frontend, "tȕ"))[0].is_long);
         assert!(nuclei(&read(&frontend, "o dogáđaju"))[2].is_long);
         assert!(!nuclei(&read(&frontend, "s nebèsa"))[1].is_long);
@@ -2616,7 +2672,7 @@ fn the_letters_of_a_designation_are_letters_whatever_word_they_spell() {
     assert_eq!(split_at_breaks(&private_use).len(), 1);
 
     let sr = Frontend::new(Language::Serbian);
-    assert_eq!(sounds(&sr, "Marjan A\u{FDD1} sedamnaest"), "m'arjan 'a sed'amnae:st");
+    assert_eq!(sounds(&sr, "Marjan A\u{FDD1} sedamnaest"), "m'arjan 'a sed'amnaest");
 }
 
 /// A short pause inside a clause splits it into parts
@@ -2760,23 +2816,23 @@ fn stress_of(utterance: &Utterance, word: u16) -> Vec<(usize, Accent, bool)> {
 
 /// The Croatian words of October 2026 and the tester's list of 26 November
 /// in Serbian and Bosnian (the maintainer, 2026-12-23; ISSUES.md I-88): the
-/// ekavian spellings, the lengths after the accent as HJP and Školski rječnik
-/// give them, and the readings by the clause.
+/// ekavian spellings, without the lengths after the accent (I-199), and the readings by
+/// the clause.
 #[test]
 fn the_croatian_words_of_october_and_november_in_serbian_and_bosnian() {
     // The word, its stressed syllable, the tone, and its long syllables
     #[rustfmt::skip]
     let words: &[(&str, usize, Accent, &[usize])] = &[
-        ("savet", 0, R, &[0]), ("saveta", 0, R, &[0]), ("nameštaj", 0, F, &[2]), ("osećaj", 0, F, &[2]),
-        ("veština", 1, R, &[]), ("nežan", 0, F, &[]), ("nežna", 0, R, &[]), ("pobednik", 0, R, &[2]),
-        ("pobednički", 0, R, &[]), ("svetloplav", 0, R, &[0, 2]), ("posekotina", 2, R, &[]),
-        ("evropski", 0, R, &[]), ("Evropska", 0, R, &[]), ("korišćenje", 0, R, &[2]), ("delimičan", 0, F, &[]),
-        ("ostareti", 0, R, &[]), ("budućnost", 1, R, &[1, 2]), ("budućnosti", 1, R, &[1]),
-        ("instrument", 2, R, &[]), ("pozicija", 1, R, &[1]), ("zarez", 0, R, &[0]), ("način", 0, R, &[0]),
-        ("događaj", 0, F, &[2]), ("nogomet", 0, F, &[2]), ("stanovnik", 1, R, &[2]), ("stanovnika", 2, R, &[2]),
-        ("vatrogasaca", 1, R, &[2, 3, 4]), ("bogatstava", 0, R, &[2, 3]),
+        ("savet", 0, R, &[0]), ("saveta", 0, R, &[0]), ("nameštaj", 0, F, &[]), ("osećaj", 0, F, &[]),
+        ("veština", 1, R, &[]), ("nežan", 0, F, &[]), ("nežna", 0, R, &[]), ("pobednik", 0, R, &[]),
+        ("pobednički", 0, R, &[]), ("svetloplav", 0, R, &[0]), ("posekotina", 2, R, &[]),
+        ("evropski", 0, R, &[]), ("Evropska", 0, R, &[]), ("korišćenje", 1, R, &[1]), ("delimičan", 0, F, &[]),
+        ("ostareti", 0, R, &[]), ("budućnost", 1, R, &[1]), ("budućnosti", 1, R, &[1]),
+        ("instrument", 1, R, &[]), ("pozicija", 1, R, &[1]), ("zarez", 0, R, &[0]), ("način", 0, R, &[0]),
+        ("događaj", 0, F, &[]), ("nogomet", 0, F, &[]), ("stanovnik", 1, R, &[]), ("stanovnika", 2, R, &[2]),
+        ("vatrogasaca", 1, R, &[]), ("bogatstava", 0, R, &[]),
         ("travanj", 0, F, &[0]), ("travnja", 0, F, &[0]), ("trava", 0, R, &[0]), ("lipnja", 0, F, &[0]), ("napraviti", 0, R, &[]), ("disati", 0, R, &[0]),
-        ("dišem", 0, F, &[0, 1]), ("vuče", 0, R, &[0, 1]),
+        ("dišem", 0, F, &[0]), ("vuče", 0, R, &[0]),
     ];
     // The clause, the word in it (from 0), and how that is read
     #[rustfmt::skip]
@@ -2784,7 +2840,9 @@ fn the_croatian_words_of_october_and_november_in_serbian_and_bosnian() {
         // the future of biti in one word, and the being
         ("Biće održano", 0, "bȉće"), ("Muzej biće otvoren", 1, "bȉće"), ("Ovo biće teško", 1, "bȉće"),
         ("Ja biću tamo", 1, "bȉću"), ("živo biće", 1, "bíće"), ("ljudsko biće", 1, "bíće"), ("biće koje misli", 0, "bíće"),
-        ("prema tom biću", 2, "bíću"),
+        ("prema tom biću", 2, "bíću"), ("Biće", 0, "bíće"), ("Čovjek je biće", 2, "bíće"), ("Biće je nestalo", 0, "bíće"),
+        ("To je predrago biće", 3, "bíće"), ("Slatko biće u svemiru", 1, "bíće"), ("Biće čiji je smisao drugačiji", 0, "bíće"),
+        ("Koliko biće", 1, "bȉće"), ("Tamo biće i hrane", 1, "bȉće"), ("Sve biće u redu", 1, "bȉće"),
         // the genitive plural and its long ending
         ("pet sati", 1, "sátī"), ("nekoliko dana", 1, "dánā"), ("godinu dana", 1, "dánā"), ("svakog dana", 1, "dȃna"),
         ("nedelju dana", 1, "dánā"), ("mnogo stvari", 1, "stvárī"),
@@ -2880,7 +2938,7 @@ fn lepeza_and_the_words_that_begin_like_lep_beo_and_mleko() {
         ("bilježenje", 0, false), ("beležiti", 0, false), ("beleži", 0, false), ("beležio", 0, false),
         ("beleženje", 0, false), ("zabilježiti", 1, false), ("zabeležiti", 1, false),
         ("ljepota", 1, false), ("ljepote", 1, false), ("ljepotom", 1, false), ("lepota", 1, false),
-        ("mljekarstvo", 1, true), ("mlekarstvo", 1, true), ("mljekarnica", 0, false), ("mlekarnica", 0, false),
+        ("mljekarstvo", 1, true), ("mlekarstvo", 1, true), ("mljekarnica", 1, true), ("mlekarnica", 1, true),
         ("mljekara", 1, true), ("mlekara", 1, true), ("bjelutak", 1, true),
         ("lepršav", 1, false), ("lepršava", 1, false), ("lepršavo", 1, false), ("lepršavi", 1, false),
         ("lepršavog", 1, false), ("lepršavih", 1, false), ("lepršavim", 1, false), ("lepršavije", 2, false),
@@ -2929,35 +2987,35 @@ fn lepeza_and_the_words_that_begin_like_lep_beo_and_mleko() {
 
 /// The Croatian tester's lists of 8 to 17 December 2026 in Serbian and
 /// Bosnian (the maintainer, 2026-12-23; ISSUES.md I-87): the ekavian
-/// spellings, with the lengths after the accent that HJP and Školski rječnik
-/// give the word, and the readings by the clause with these languages' words.
+/// spellings, without the lengths after the accent (I-199), and the readings by
+/// the clause with these languages' words.
 #[test]
 fn the_testers_lists_of_december_in_serbian_and_bosnian() {
     // The word, its stressed syllable, the tone, and its long syllables
     #[rustfmt::skip]
     let words: &[(&str, usize, Accent, &[usize])] = &[
-        ("vernik", 0, F, &[0, 1]), ("vernici", 0, F, &[0, 1]), ("zamenu", 0, F, &[0]), ("savest", 0, R, &[0]),
-        ("rečnik", 0, F, &[0, 1]), ("rečnicima", 0, F, &[0, 1]), ("primer", 0, R, &[0]), ("primerak", 0, R, &[0]), ("primerka", 0, R, &[0, 1]),
-        ("primeraka", 0, R, &[0, 2, 3]), ("verodostojan", 2, R, &[3]), ("pevačica", 1, R, &[]),
-        ("menjačnica", 1, R, &[]), ("pridev", 0, R, &[0]), ("provera", 0, F, &[]), ("proverim", 0, R, &[0]),
-        ("osvežiti", 1, R, &[]), ("vetrovit", 1, R, &[]), ("povetarac", 2, R, &[2]), ("slepoća", 1, R, &[]),
-        ("svetlina", 1, R, &[]), ("podsetiti", 0, R, &[]), ("podrazumeva", 2, R, &[3, 4]),
-        ("podrazumevaju", 3, R, &[3, 5]), ("delimično", 0, F, &[]), ("jevanđelje", 1, R, &[2]),
+        ("vernik", 0, F, &[0]), ("vernici", 0, F, &[0]), ("zamenu", 0, F, &[0]), ("savest", 0, R, &[0]),
+        ("rečnik", 0, F, &[0]), ("rečnicima", 0, F, &[0]), ("primer", 0, R, &[0]), ("primerak", 0, R, &[0]), ("primerka", 0, R, &[0]),
+        ("primeraka", 0, R, &[0]), ("verodostojan", 2, R, &[]), ("pevačica", 1, R, &[]),
+        ("menjačnica", 1, R, &[]), ("pridev", 0, R, &[0]), ("provera", 0, F, &[]), ("proverim", 0, R, &[]),
+        ("osvežiti", 0, R, &[]), ("vetrovit", 1, R, &[]), ("povetarac", 2, R, &[2]), ("slepoća", 1, R, &[]),
+        ("svetlina", 1, R, &[]), ("podsetiti", 0, R, &[]), ("podrazumeva", 2, R, &[]),
+        ("podrazumevaju", 3, R, &[3]), ("delimično", 0, F, &[]), ("jevanđelje", 1, R, &[]),
         ("direktorijum", 2, R, &[2]), ("zabrana", 0, F, &[0]), ("sudbina", 0, F, &[]), ("započeti", 1, R, &[]),
-        ("započet", 0, F, &[2]), ("muškarac", 1, R, &[1]), ("muškaraca", 1, R, &[1]),
-        ("zec", 0, F, &[0]), ("zečevi", 0, F, &[]), ("naslov", 0, R, &[0]), ("stranaka", 0, F, &[0, 1, 2]),
-        ("političar", 1, R, &[3]), ("dodataka", 1, R, &[1, 2, 3]), ("zvučnik", 0, F, &[0, 1]),
-        ("smetaju", 0, R, &[0, 2]), ("pokušavaju", 2, R, &[2, 4]),
+        ("započet", 0, F, &[]), ("muškarac", 1, R, &[1]), ("muškaraca", 1, R, &[1]),
+        ("zec", 0, F, &[0]), ("zečevi", 0, F, &[]), ("naslov", 0, R, &[0]), ("stranaka", 0, F, &[0]),
+        ("političar", 1, R, &[]), ("dodataka", 1, R, &[1]), ("zvučnik", 0, F, &[0]),
+        ("smetaju", 0, R, &[0]), ("pokušavaju", 2, R, &[2]),
     ];
     // The clause, the word in it (from 0), and how that is read
     #[rustfmt::skip]
     let clauses: &[(&str, u16, &str)] = &[
         // the third person and the command
         ("Neko uključi svetlo", 1, "ùključi"), ("Niko ne završi posao", 2, "zàvrši"), ("Uključi svetlo", 0, "ukljúči"),
-        ("Rat završi za godinu dana", 1, "zàvrši"), ("Najpre završi prijavu", 1, "zavŕši"), ("Ona proveri poštu", 1, "próveri"),
+        ("Rat završi za godinu dana", 1, "zàvrši"), ("Najpre završi prijavu", 1, "zavŕši"), ("Ona proveri poštu", 1, "pròveri"),
         ("U proveri je utvrđeno", 1, "prȍveri"),
         // boja and pojava by "se"
-        ("Ko se boji mraka", 2, "bòji"), ("Menjaju se boje", 2, "bóje"), ("kad se na ekranu pojave poruke", 4, "pojáve"),
+        ("Ko se boji mraka", 2, "bòji"), ("Menjaju se boje", 2, "bóje"), ("kad se na ekranu pojave poruke", 4, "pòjave"),
         ("Dve boje", 1, "bóje"),
         // the genitive of poziv, nastup, pristup, and the verbs
         ("posle poziva", 1, "póziva"), ("pre nastupa", 1, "nástupa"), ("tokom nastupa", 1, "nástupa"),
@@ -2988,8 +3046,8 @@ fn the_testers_lists_of_december_in_serbian_and_bosnian() {
                 "{language:?} {text}"
             );
         }
-        // nè rādī, one word with the accent on "ne", but the command Ne rádi to!
-        assert_eq!(stress_of(&read(&frontend, "Ne radi to"), 0), [(0, R, false)], "{language:?}");
+        // rȃdi, whose accent does not move to "ne" (I-199), and the command Ne rádi to!
+        assert_eq!(stress_of(&read(&frontend, "Ne radi to"), 1), [(0, F, true)], "{language:?}");
         let command = frontend.process(&chars("Ne radi to"), Punctuation::Exclamation, false);
         assert_eq!(stress_of(&command, 1), [(0, R, true)], "{language:?}");
         // The preposition leans on its noun and is short
@@ -3008,26 +3066,26 @@ fn a_croatian_testers_accents_of_2026_12_15() {
         "Bóji", "Dívić", "Fáruk", "Fáruka", "Káta", "Kìnez", "Kinéza", "Kinézi", "Kítić", "Kítića", "Kòliko",
         "Mȃrko", "Márković", "Márkovića", "Mȋrka", "Mȋrko", "Nȋz", "Tȏma", "Vínković", "Vláda", "Zȃbrana",
         "Zdrávković", "Zdrávkovića", "algorìtam", "algorìtamski", "algorìtma", "algorìtmi", "bója", "bójama", "bóje",
-        "bóji", "bójom", "bóju", "cìtat", "citáti", "dáljinski", "dáljinskog", "definícija", "definícijama",
+        "bóji", "bójom", "bóju", "cìtat", "citáti", "dàljinski", "dàljinskog", "definícija", "definícijama",
         "definícije", "defìnisati", "defìnišem", "direktórij", "direktórija", "direktóriji", "direktórijima",
         "dívić", "djȅlimično", "dobrodòšlica", "dobrodòšlice", "dodátaka", "dokumènata", "dokumènta", "dokumènti",
         "dokumèntima", "dokumèntu", "eksponènti", "elemènata", "elemènta", "elemènti", "fáruk", "fókus",
         "funkcionálnost", "glúha", "gluhoslijépe", "glúpa", "gnjȃvim", "iskljúči", "ìspravljanja", "ìstaknem",
-        "istàkni", "ìstaknut", "ìstaknuta", "ìstaknuto", "ìsticanje", "ívkić", "izgováraj", "izgovòri", "ìzgrađen",
+        "istàkni", "ìstaknut", "ìstaknuta", "ìstaknuto", "ìsticanje", "ívkić", "izgòvaraj", "izgovòri", "ìzgrađen",
         "ìzgrađena", "ìzgrađeno", "jȃko", "jȃvlja", "jȃvljaj", "jávljaju", "jȃvljam", "jávljanja", "jávljanje",
         "jávljati", "jednàdžba", "kandìdat", "kandidáti", "katastrófa", "kìnez", "kinézu", "kítić", "kòliko",
-        "konkrètnih", "kontrolíra", "koordináte", "lȃžan", "lážna", "lȃžni", "lȃžnih", "lȃžno", "lȃžnom", "lìvada",
+        "konkrètnih", "kontròlira", "koordináte", "lȃžan", "lážna", "lȃžni", "lȃžnih", "lȃžno", "lȃžnom", "lìvada",
         "logarìtam", "logarìtma", "mȃlj", "málja", "máljevi", "márković", "milisekúndama", "mȋrko", "mȏg", "mȏga",
         "mȏm", "mȏme", "nàdzirati", "napísati", "nàpiše", "nàpišem", "nàpišeš", "nápredan", "nápredna", "náprednih",
-        "nápredno", "náredbene", "nástup", "nástupa", "nastúpam", "nastúpati", "nástupe", "nástupima", "nastúpiti",
+        "nápredno", "náredbene", "nástup", "nástupa", "nàstupam", "nastúpati", "nástupe", "nástupima", "nastúpiti",
         "nenáredbenim", "nȅpravilan", "nȅsebičan", "nȋz", "nízova", "nízovi", "nȋzu", "oblíka", "oblikovánje",
-        "òstala", "òstale", "òstali", "òstalih", "òstalo", "òstalog", "osvjèženo", "osvjèži", "osvjèžim",
+        "òstala", "òstale", "òstali", "òstalih", "òstalo", "òstalog", "òsvježeno", "òsvježi", "òsvježim",
         "performànse", "pláća", "pláćaju", "plȃćam", "pláćama", "plȃćamo", "pláćao", "pláćati", "pláće", "pláći",
         "pláćom", "pláću", "plȃn", "plȃna", "plȃnom", "plȁnova", "plȁnovi", "plȃnu", "podrazùmijeva",
         "podrazumijévaju", "podrazùmijevani", "podrazùmijevano", "podrazùmjevano", "pódručja", "pódručje",
         "pódručjima", "pogòtovo", "pòkupi", "pòkupila", "pòkupili", "pòkupim", "pòkupio", "pòkupiti", "pòkupljen",
         "pònaša", "pònašaj", "ponášaju", "pònašam", "ponášanje", "ponášao", "ponášati", "pònavlja", "pònavljaj",
-        "pònavljam", "ponávljanje", "pònavljaš", "ponávljati", "porádi", "porádim", "porádio", "poráditi",
+        "pònavljam", "ponávljanje", "pònavljaš", "ponávljati", "porádi", "pòradim", "porádio", "poráditi",
         "poravnánja", "poravnánje", "porinúće", "poslùžitelj", "poteškòće", "pòzdravlja", "pòzdravljam",
         "pòzdravljanje", "pòzdravljati", "póziv", "póziva", "pózivi", "pózivima", "prèčac", "prečàca", "prečàci",
         "prečàcima", "prégled", "prégleda", "prégledi", "préglednici", "préglednik", "préglednika", "prékid",
@@ -3035,36 +3093,23 @@ fn a_croatian_testers_accents_of_2026_12_15() {
         "prilàgođen", "prilàgođenog", "prȋma", "prímaju", "prȋmam", "prímanja", "prímanje", "prímao", "prímati",
         "príručnik", "prístup", "pristúpati", "pristúpiti", "prȏći", "prodavaònica", "prȏđem", "pròfil", "profíla",
         "profíli", "profílima", "profílu", "próđi", "pròmil", "promíla", "promílom", "próred", "prȍvjera",
-        "prȍvjere", "próvjeren", "próvjeri", "próvjerim", "próvjerio", "próvjerite", "próvjeriti", "pȗt", "púta",
+        "prȍvjere", "pròvjeren", "pròvjeri", "pròvjerim", "pròvjerio", "pròvjerite", "pròvjeriti", "pȗt", "púta",
         "pútem", "pútevi", "pútovi", "pútu", "račùnar", "računára", "računáre", "računári", "rȃsprava",
-        "razlùčivost", "razmíšlja", "razmíšljaju", "razmíšljam", "razmíšljanje", "razmíšljao", "razmíšljati",
+        "razlùčivost", "ràzmišlja", "razmíšljaju", "ràzmišljam", "razmíšljanje", "razmíšljao", "razmíšljati",
         "rȕkovanja", "rȕkovanje", "rȕkovao", "rȕkovati", "rȗkuje", "rȗkujem", "simbóla", "slabovídnost", "sljepòća",
         "sȕdbina", "sȕdbine", "sȕdbinski", "svjetlìna", "svȏg", "svȏga", "svójstva", "svȏm", "svȏme", "tàlenat",
         "tàlenata", "tàlent", "tàlenta", "tàlenti", "tícati", "tȋče", "tȋču", "tipkóvnički", "tipkóvničkim", "tvȏg",
         "tvȏga", "tvȏm", "tvórnica", "tvórničke", "ukljúči", "únos", "únosa", "únosom", "ùnutar", "ùpisan",
         "ùpisani", "ùpisanih", "uporédi", "upòredim", "upòredimo", "uporédio", "uporédite", "uporéditi",
-        "upràvitelj", "upràvitelja", "uređìvačke", "uređìvački", "usvája", "usvájam", "usvájamo", "usvájanje",
-        "usvájati", "uvláčenje", "uvláčim", "uvláčiti", "vínković", "vláda", "vládaju", "vlȃdam", "vládao",
+        "upràvitelj", "upràvitelja", "uređìvačke", "uređìvački", "ùsvaja", "ùsvajam", "ùsvajamo", "usvájanje",
+        "usvájati", "uvláčenje", "ùvlačim", "uvláčiti", "vínković", "vláda", "vládaju", "vlȃdam", "vládao",
         "vládati", "vláde", "vládi", "vládu", "zȃbrana", "zȃbrane", "zȃbranu", "záglavlja", "zápis", "zápisa",
         "zápisi", "zápisnik", "zdrávković", "zemálja",
-    ];
-    // Serbian and Bosnian move the present and the participle one syllable back
-    // where the dictionaries do, in every verb (nàstūpām; docs/formant.md,
-    // "Stress"); the tester's Croatian has the infinitive's syllable
-    #[rustfmt::skip]
-    const SHIFTED: &[&str] = &[
-        "nastupam", "poradim", "razmišlja", "razmišljam", "usvaja", "usvajam", "usvajamo", "uvlačim",
     ];
     for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
         let frontend = Frontend::new(language);
         for &marked in WORDS {
             let plain: String = marked.chars().map(unmarked).collect();
-            if language != Language::Croatian && SHIFTED.contains(&&plain[..]) {
-                let stress = stress_of(&read(&frontend, &plain), 0);
-                let back = stress_of(&read(&frontend, marked), 0)[0].0 - 1;
-                assert!(matches!(stress[..], [(at, R, false)] if at == back), "{language:?} {plain}: {stress:?}");
-                continue;
-            }
             // The small diviću and kitiću are futures there (I will marvel,
             // adorn), so that divić and kitić are not only names
             if language != Language::Croatian && ["divić", "kitić"].contains(&&plain[..]) {
@@ -3108,10 +3153,10 @@ fn croatian_readings_by_context_of_2026_12_15() {
     #[rustfmt::skip]
     let cases: &[(&str, u16, &str)] = &[
         // pojaviti se, bojati se by their "se"; the nouns pojava, boja
-        ("Na zaslonu se pojave poruke", 3, "pojáve"), ("Pojave se greške", 0, "pojáve"),
-        ("kad se na zaslonu pojavi", 4, "pojávi"),
+        ("Na zaslonu se pojave poruke", 3, "pòjave"), ("Pojave se greške", 0, "pòjave"),
+        ("kad se na zaslonu pojavi", 4, "pòjavi"),
         ("plava boja", 1, "bója"), ("u boji", 1, "bóji"), ("bijele boje", 1, "bóje"),
-        ("Boji se mraka", 0, "bòji"), ("Boji li se mraka", 0, "bòji"), ("Čega se ljudi boje", 3, "bòje"),
+        ("Pojavi se", 0, "pojávi"), ("Boji se mraka", 0, "bòji"), ("Boji li se mraka", 0, "bòji"), ("Čega se ljudi boje", 3, "bòje"),
         // the command, alone and after a noun, and the third person
         ("Uključi zvuk", 0, "ukljúči"), ("Tipka uključi", 1, "ukljúči"), ("Klikni i isključi", 2, "iskljúči"),
         ("Molim te uključi zvuk", 2, "ukljúči"),
@@ -3125,8 +3170,8 @@ fn croatian_readings_by_context_of_2026_12_15() {
         ("nastupa", 0, "nástupa"), ("poziva", 0, "póziva"), ("pet poziva", 1, "póziva"), ("broj poziva", 1, "póziva"),
         ("od posljednjeg nastupa", 2, "nástupa"), ("nema pristupa", 1, "prístupa"), ("Pregled poziva", 1, "póziva"),
         ("dva propuštena poziva", 2, "póziva"), ("Zabrana pristupa", 1, "prístupa"),
-        ("On nastupa u Zagrebu", 1, "nastúpa"), ("Često nastupa", 1, "nastúpa"), ("Nastupa na festivalima", 0, "nastúpa"),
-        ("Marko poziva", 1, "pòziva"), ("koji se poziva na zakon", 2, "pòziva"), ("tko pristupa", 1, "pristúpa"),
+        ("On nastupa u Zagrebu", 1, "nàstupa"), ("Često nastupa", 1, "nàstupa"), ("Nastupa na festivalima", 0, "nàstupa"),
+        ("Marko poziva", 1, "pòziva"), ("koji se poziva na zakon", 2, "pòziva"), ("tko pristupa", 1, "prìstupa"),
         ("On pregleda poštu", 1, "prègleda"), ("On prekida vezu", 1, "prèkida"), ("prekida veze", 0, "prékida"),
         // The sentences of the review of 2026-12-15: what surrounds them
         // calls for the genitive, or only looks so
@@ -3134,20 +3179,20 @@ fn croatian_readings_by_context_of_2026_12_15() {
         ("nakon njihova nastupa", 2, "nástupa"), ("kvaliteta nastupa", 1, "nástupa"),
         ("za vrijeme nastupa", 2, "nástupa"), ("Koliko poziva imam", 1, "póziva"),
         ("obavijesti poruka i poziva", 3, "póziva"), ("On ih poziva", 2, "pòziva"), ("Njega poziva", 1, "pòziva"),
-        ("Dva puta nastupa u Zagrebu", 2, "nastúpa"), ("Drugi dan nastupa Oliver", 2, "nastúpa"),
-        ("gost nastupa večeras", 1, "nastúpa"), ("Nakon toga nastupa Gibonni", 2, "nastúpa"),
-        ("psiholog poziva na oprez", 1, "pòziva"), ("Sanja nastupa večeras", 1, "nastúpa"),
+        ("Dva puta nastupa u Zagrebu", 2, "nàstupa"), ("Drugi dan nastupa Oliver", 2, "nàstupa"),
+        ("gost nastupa večeras", 1, "nàstupa"), ("Nakon toga nastupa Gibonni", 2, "nàstupa"),
+        ("psiholog poziva na oprez", 1, "pòziva"), ("Sanja nastupa večeras", 1, "nàstupa"),
         // "se" a few words before uključi, a label's adverb, a command joined
         ("Računalo se iznenada isključi", 3, "ìsključi"), ("Zaslon se nakon minute isključi", 4, "ìsključi"),
         ("Automatski uključi titlove", 1, "ukljúči"), ("Računalo automatski uključi zvuk", 2, "ùključi"),
         ("U postavkama pronađi Bluetooth i uključi ga", 5, "ukljúči"), ("Javi se i uključi zvuk", 3, "ukljúči"),
         // the "se" of another verb beside pojave and boje
-        ("kad se pojave titlovi", 2, "pojáve"), ("dok se ne pojavi", 3, "pojávi"), ("Na uređaju se pojave obavijesti", 3, "pojáve"),
+        ("kad se pojave titlovi", 2, "pòjave"), ("dok se ne pojavi", 3, "pòjavi"), ("Na uređaju se pojave obavijesti", 3, "pòjave"),
         ("Prikazuju se boje", 2, "bóje"), ("Što se tiče boje", 3, "bóje"), ("Boje se invertiraju", 0, "bóje"),
         ("Boje se mraka", 0, "bòje"),
         // the prepositions niz and poradi, the noun u provjeri
         ("niz podataka", 0, "nȋz"), ("poradi toga", 0, "pȍradi"), ("Poradi na tome", 0, "porádi"),
-        ("poradi", 0, "porádi"), ("u provjeri", 1, "prȍvjeri"), ("Provjeri", 0, "Próvjeri"),
+        ("poradi", 0, "porádi"), ("u provjeri", 1, "prȍvjeri"), ("Provjeri", 0, "Pròvjeri"),
         // the names, also opening a sentence; tom stays, and kat is long and
         // falling since the maintainer's queue of 2026-12-23 (I-86)
         ("Katu treba popravak", 0, "kȃtu"), ("na drugom katu", 2, "kátu"),
@@ -3157,12 +3202,6 @@ fn croatian_readings_by_context_of_2026_12_15() {
     for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
         let frontend = Frontend::new(language);
         for &(text, word, marked) in cases {
-            // The present shifts here (HJP nàstūpām, prìstūpām)
-            let marked = match marked {
-                "nastúpa" if language != Language::Croatian => "nàstupa",
-                "pristúpa" if language != Language::Croatian => "prìstupa",
-                _ => marked,
-            };
             assert_eq!(
                 stress_of(&read(&frontend, text), word),
                 stress_of(&read(&frontend, marked), 0),
@@ -3204,10 +3243,10 @@ fn a_croatian_testers_accents_of_2026_12_17() {
         "arhìtekata", "àspekata", "cȓn", "cŕna", "cȓne", "cȓni", "cȓnih", "cȓno", "cȓnog", "cȓnoj", "cȓnom", "cȓnu",
         "dȃje", "dȃjem", "dȃjemo", "dȃjete", "dȃješ", "dȃju", "dávala", "dávao", "dávati", "dèfekata", "dijàlekata",
         "dòvršen", "dòvršena", "dòvršeno", "dòvršenog", "dovŕšila", "dòvršim", "dovŕšio", "dovŕšiti", "dòvršiš",
-        "dváput", "èfekata", "ìnsekata", "intèlekata", "ìzdrže", "izgòvara", "izgováraj", "izgováraju", "izgòvaram",
+        "dváput", "èfekata", "ìnsekata", "intèlekata", "ìzdrže", "izgòvara", "izgòvaraj", "izgováraju", "izgòvaram",
         "izgòvaramo", "izgovárao", "izgovárati", "izgòvaraš", "ìzvršen", "ìzvršim", "izvŕšiti", "jedànput",
-        "kònflikata", "kréni", "krétanja", "krétanje", "krȕh", "krùmpir", "krùmpira", "krùmpire", "krùmpiri",
-        "krùmpirom", "krùmpiru", "kȓv", "kùhača", "kùhače", "kùhačom", "kùhaču", "kvȃr", "kvȃra", "kváran", "kvȃre",
+        "kònflikata", "kréni", "krétanja", "krétanje", "krȕh", "krùmpir", "krumpíra", "krumpíre", "krumpíri",
+        "krumpírom", "krumpíru", "kȓv", "kùhača", "kùhače", "kùhačom", "kùhaču", "kvȃr", "kvȃra", "kváran", "kvȃre",
         "kvȃri", "kvȃrim", "kvário", "kváriti", "kvȃriš", "kvárna", "kvȃrni", "kvȃrno", "kvȃrnog", "lìmun", "lìmuna",
         "lìmuni", "lìmunom", "lìmunu", "mȇsa", "mȇso", "mȇsom", "mȇsu", "motòrici", "motòrika", "motòrike",
         "motòrikom", "motòriku", "národna", "národne", "národni", "národnih", "národno", "národnog", "národnom",
@@ -3215,7 +3254,7 @@ fn a_croatian_testers_accents_of_2026_12_17() {
         "nìvo", "nivòa", "nivòi", "nivòom", "nivòu", "nȏž", "nóža", "nóžem", "nóževa", "nóževi", "nóžu", "òbnovim",
         "òbnovljen", "òdrže", "òdržim", "okrétanje", "òtvoren", "òtvorena", "òtvoreno", "òtvorim", "òtvorimo",
         "otvòrio", "otvòriti", "òtvoriš", "palàčinaka", "palačínka", "palačínkama", "palačínke", "palačínku",
-        "plàfon", "plàfona", "plàfonom", "plàfonu", "plȃv", "pláva", "plȃve", "plȃvi", "plȃvih", "plȃvim", "plȃvo",
+        "plàfon", "plafóna", "plafónom", "plafónu", "plȃv", "pláva", "plȃve", "plȃvi", "plȃvih", "plȃvim", "plȃvo",
         "plȃvog", "plȃvoj", "plȃvom", "plȃvu", "pláža", "plážama", "pláže", "pláži", "plážom", "plážu", "pódne",
         "pódneva", "pódnevu", "pòdrže", "pojačánja", "pojačánje", "pokréni", "pokrétanja", "pokrétanje", "pokrétanju",
         "pòkvaren", "pòkvarim", "pokváriti", "pònovim", "ponòvio", "ponòviti", "pònoviš", "pònovljen", "pònovljena",
@@ -3239,7 +3278,7 @@ fn a_croatian_testers_accents_of_2026_12_17() {
         "smȇđi", "smȇđih", "smȇđim", "smȇđoj", "smȇđu", "stȃvka", "stȃvke", "stȃvku", "súnčan", "súnčana", "súnčani",
         "súnčano", "súnčanog", "táblica", "táblicama", "táblice", "táblici", "táblicom", "táblicu", "tríput",
         "ùtvrdim", "utvŕditi", "ùtvrđeno", "vjetròvit", "vjetròvita", "vjetròviti", "vjetròvito", "vjetròvitog",
-        "vòda", "vòde", "vráta", "vrátima", "zàdržan", "zàdržana", "zadržáva", "zadržávam", "zadržávati", "zàdrže",
+        "vòda", "vòde", "vráta", "vrátima", "zàdržan", "zàdržana", "zadr̀žava", "zadr̀žavam", "zadržávati", "zàdrže",
         "zàdržim", "zàdržimo", "zàdržiš", "zàtvoreno", "zàtvorim", "zatvòriti", "zàtvoriš", "zȃštita", "zȃštite",
         "zaštítio", "zaštítiti", "záštitni", "záštitnik", "záštitnika", "záštitnog", "zȃštitom", "zȃštitu", "zȋd",
         "zȋda", "zȋdom", "zȋdu", "zlȃta", "zlátna", "zlȃtne", "zlȃtni", "zlȃtnih", "zlȃtno", "zlȃtnog", "zlȃtnoj",
@@ -3266,21 +3305,10 @@ fn a_croatian_testers_accents_of_2026_12_17() {
         ("zelenu", 0, false), ("zidovi", 0, false), ("zlatan", 0, false), ("čaša", 0, false), ("čaše", 0, false),
         ("šalica", 0, false), ("šalice", 0, false), ("žlica", 0, false),
     ];
-    // Serbian and Bosnian move the present and the participle one syllable back
-    // where the dictionaries do, in every verb (nàstūpām; docs/formant.md,
-    // "Stress"); the tester's Croatian has the infinitive's syllable
-    #[rustfmt::skip]
-    const SHIFTED: &[&str] = &["zadržava", "zadržavam"];
     for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
         let frontend = Frontend::new(language);
         for &marked in WORDS {
-            let plain: String = marked.chars().map(unmarked).collect();
-            if language != Language::Croatian && SHIFTED.contains(&&plain[..]) {
-                let stress = stress_of(&read(&frontend, &plain), 0);
-                let back = stress_of(&read(&frontend, marked), 0)[0].0 - 1;
-                assert!(matches!(stress[..], [(at, R, false)] if at == back), "{language:?} {plain}: {stress:?}");
-                continue;
-            }
+            let plain: String = marked.chars().map(unmarked).filter(|&c| c != '\u{300}').collect();
             let wanted = stress_of(&read(&frontend, marked), 0);
             assert_eq!(wanted.len(), 1, "{language:?} {marked}");
             for text in [plain.clone(), plain.to_uppercase()] {
@@ -3385,7 +3413,7 @@ fn croatian_readings_by_context_of_2026_12_17() {
         ("Zatim ponovi", 1, 1, false), ("Ponovi zadnju radnju", 0, 1, false), ("Molim te ponovi", 2, 1, false),
         ("Potvrdi odabir", 0, 1, true), ("Dvaput potvrdi", 1, 1, true), ("Dovrši postavljanje", 0, 1, true),
         ("Otvori vrata", 0, 1, false), ("Zatvori prozor", 0, 1, false), ("Održi govor", 0, 1, false),
-        ("Izgovaraj polako", 0, 2, true), ("Posadi drvo", 0, 1, true),
+        ("Izgovaraj polako", 0, 1, false), ("Posadi drvo", 0, 1, true),
         ("Sadrži oglase", 0, 0, false), ("Program sadrži oglase", 1, 0, false), ("On ponovi pitanje", 1, 0, false),
         ("Kad dovrši posao", 1, 0, false), ("On održi govor", 1, 0, false), ("da zadrži svog kapetana", 1, 0, false),
         ("Kako se izgovara ova riječ", 2, 1, false), ("On prevodi knjigu", 1, 0, false),
@@ -3418,11 +3446,6 @@ fn croatian_readings_by_context_of_2026_12_17() {
     for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
         let frontend = Frontend::new(language);
         for &(text, word, marked) in cases {
-            // "ne" takes the accent of rȃdi there (nè rādī)
-            if text == "Ne radi" && language != Language::Croatian {
-                assert_eq!(stress_of(&read(&frontend, text), 0).len(), 1, "{language:?}");
-                continue;
-            }
             assert_eq!(
                 stress_of(&read(&frontend, text), word),
                 stress_of(&read(&frontend, marked), 0),
@@ -3611,7 +3634,7 @@ fn emodzi_is_stressed_on_the_o_in_every_form() {
 /// App names on the syllable English stresses, in every form (the
 /// maintainer's report of 2026-12-15, ISSUES.md I-60): Notepad and others
 /// the rules stressed in the middle; Telegram with a capital, beside the
-/// Serbian and Bosnian telègram; Amazona, also the river, as before.
+/// Amazona, also the river, as before.
 #[test]
 fn app_names_are_stressed_as_in_english() {
     for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
@@ -3647,10 +3670,8 @@ fn app_names_are_stressed_as_in_english() {
             assert_eq!(stressed_syllables(&read(&frontend, word)), [0], "{language:?} {word}");
         }
         assert_eq!(stress_of(&read(&frontend, "Pošalji na Telegram"), 2)[0].0, 0, "{language:?}");
-        // The telegram: HJP and Školski rječnik tȅlegram, so in Croatian the
-        // same; Serbian and Bosnian as before
-        let telegram = stress_of(&read(&frontend, "Poslao je telegram"), 2)[0].0;
-        assert_eq!(telegram, usize::from(language != Language::Croatian), "{language:?}");
+        // The telegram: HJP and Školski rječnik tȅlegram, so the same
+        assert_eq!(stress_of(&read(&frontend, "Poslao je telegram"), 2)[0].0, 0, "{language:?}");
         assert_eq!(stressed_syllables(&read(&frontend, "Amazona")), [2], "{language:?}");
     }
 }
@@ -3794,7 +3815,7 @@ fn the_second_accent_queue_of_2026_12_23() {
         "počétak", "počétka", "počétaka", "požrtvóvnost", "požrtvóvnosti", "gostióna", "gostióne", "gostiónu",
         "bȋvši", "bȋvša", "bȋvše", "bȋvšeg", "bȋvšim", "obrazovánje", "obrazovánja", "obrazovánju",
         "názor", "názora", "Názorova", "Názorovoj", "Néda",
-        "pròvesti", "pròveo", "pròvela", "pròvelo", "pròveli", "pròvele", "renovírana", "renovíran", "renovírano",
+        "pròvesti", "pròveo", "pròvela", "pròvelo", "pròveli", "pròvele", "renòvirana", "renòviran", "renòvirano",
         "kolègica", "kolègice", "kolègicu", "koléga", "kolége", "kolégi", "kolégu", "kolégama",
         "bùtik", "butíka", "butíku", "butíci", "butícima", "dijàspora", "dijàspore", "dijàspori", "pȏst",
         "nȅzaobilazan", "nȅzaobilazna", "nȅzaobilazno", "kasèta", "kasète", "kasètu", "kazèta", "kazète",
@@ -3811,7 +3832,7 @@ fn the_second_accent_queue_of_2026_12_23() {
         "arsènal", "arsenála", "arsenálu", "arsenáli", "dóslovno", "dóslovan", "dóslovni",
         "òtvoren", "òtvorena", "òtvoreno", "òtvorenih", "òtvorenim", "otvòriti", "otvòrio",
         "isúšiti", "isúšio", "isúšila", "Jána", "Jáne", "Jȃn", "Sára", "Sáre", "Sáru",
-        "dijagnóza", "dijagnóze", "dijagnózu", "prilagođávati", "prilagođávam", "prilagođávamo", "prilagođávaju",
+        "dijagnóza", "dijagnóze", "dijagnózu", "prilagođávati", "prilagòđavam", "prilagòđavamo", "prilagođávaju",
         "pìjun", "pijúna", "pijúni", "kupòvina", "kupòvine", "kupòvinu", "pȃmćenje", "pȃmćenja", "zȃliha", "zȃlihe",
         "šampánjac", "šampánjca", "šampánjci",
         "prèdlažem", "prèdlaže", "prèdlažemo", "prèdlažu", "predlágati", "predlágao", "predláži",
@@ -4004,7 +4025,7 @@ fn the_third_accent_queue_of_2026_12_23() {
         "fantázijska", "fantázijskih",
         "mrȃk", "mrȃka", "tvórnički", "tvórničkih", "žȇnka", "lȉstopad",
     ];
-    // Ekavian spellings, in Serbian and Bosnian
+    // Ekavian spellings
     #[rustfmt::skip]
     const EKAVIAN: &[&str] = &[
         "svèdok", "svedòka", "svedòci", "svedòcima", "vȇst", "vȇsti", "vȇsnik", "vȇsnici", "svedočànstvo", "svedočànstva",
@@ -4012,8 +4033,7 @@ fn the_third_accent_queue_of_2026_12_23() {
     ];
     for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
         let frontend = Frontend::new(language);
-        let ekavian = if language == Language::Croatian { &[][..] } else { EKAVIAN };
-        for &marked in WORDS.iter().chain(ekavian) {
+        for &marked in WORDS.iter().chain(EKAVIAN) {
             let plain: String = marked.chars().map(unmarked).filter(|&c| c != '\u{300}').collect();
             let wanted = stress_of(&read(&frontend, marked), 0);
             assert_eq!(wanted.len(), 1, "{marked}");
@@ -4027,15 +4047,13 @@ fn the_third_accent_queue_of_2026_12_23() {
             assert!(matches!(stress[..], [(0, _, false)]), "{language:?} {word}: {stress:?}");
         }
     }
-    // Serbian and Bosnian keep the length after the accent, which Croatian
-    // leaves out: nȍvinār, zatvorènīk
+    // No language keeps the length after the accent (nȍvinār, zatvorènīk) since
+    // I-199, but for the words of LONG_AFTER
     for word in ["novinar", "zatvorenik", "svjedočanstava", "intimnost", "medijski"] {
-        let long = |language| {
+        for language in THREE {
             let vowels = nuclei(&read(&Frontend::new(language), word));
-            vowels.iter().filter(|vowel| !vowel.stressed && vowel.is_long).count()
-        };
-        assert_eq!(long(Language::Croatian), 0, "{word}");
-        assert!(long(Language::Serbian) > 0 && long(Language::Bosnian) > 0, "{word}");
+            assert!(vowels.iter().all(|vowel| vowel.stressed || !vowel.is_long), "{language:?} {word}");
+        }
     }
 }
 
@@ -4054,13 +4072,13 @@ fn readings_by_context_of_the_third_accent_queue_of_2026_12_23() {
         ("Zbog brojnih upita kasnimo", 2, "ùpita"), ("Hvala na slanju upita", 3, "ùpita"),
         ("Primili smo mnogo upita kako se prijaviti", 3, "ùpita"), ("Kako poslati više od jednog upita", 5, "ùpita"),
         ("Rezultat upita je prazan", 1, "ùpita"), ("Pošalji nam detalje upita da ti pomognemo", 3, "ùpita"),
-        ("Upita Ivan", 0, "upíta"), ("upita ga boginja", 0, "upíta"), ("Upita me kako sam", 0, "upíta"),
-        ("Marko upita gdje je knjiga", 1, "upíta"), ("Onda upita konobara za račun", 1, "upíta"),
-        ("On priđe i upita ga kako se zove", 3, "upíta"), ("Učitelj upita učenike o zadaći", 1, "upíta"),
-        ("Žena upita prodavača za cijenu", 1, "upíta"), ("Da te netko upita što radiš", 3, "upíta"),
-        ("Majka ga upita je li gladan", 2, "upíta"), ("Zatim ih upita da mu kažu boju", 2, "upíta"),
-        ("Upita je kako se zove", 0, "upíta"), ("Djevojka tiho upita može li ući", 2, "upíta"),
-        ("Neka upita recepciju", 1, "upíta"), ("Tada upita Ana gdje smo bili", 1, "upíta"),
+        ("Upita Ivan", 0, "ùpita"), ("upita ga boginja", 0, "ùpita"), ("Upita me kako sam", 0, "ùpita"),
+        ("Marko upita gdje je knjiga", 1, "ùpita"), ("Onda upita konobara za račun", 1, "ùpita"),
+        ("On priđe i upita ga kako se zove", 3, "ùpita"), ("Učitelj upita učenike o zadaći", 1, "ùpita"),
+        ("Žena upita prodavača za cijenu", 1, "ùpita"), ("Da te netko upita što radiš", 3, "ùpita"),
+        ("Majka ga upita je li gladan", 2, "ùpita"), ("Zatim ih upita da mu kažu boju", 2, "ùpita"),
+        ("Upita je kako se zove", 0, "ùpita"), ("Djevojka tiho upita može li ući", 2, "ùpita"),
+        ("Neka upita recepciju", 1, "ùpita"), ("Tada upita Ana gdje smo bili", 1, "ùpita"),
         ("Ptica ima dva krila", 3, "kríla"), ("Krila su mu slomljena", 0, "kríla"), ("Dobio je krila", 2, "kríla"),
         ("Ljubav joj je dala krila", 4, "kríla"), ("Dao mi je krila", 3, "kríla"), ("Krila se otvaraju", 0, "kríla"),
         ("Šire se krila", 2, "kríla"), ("Ptica je krila raširila", 2, "kríla"), ("Raširila su se krila", 3, "kríla"),
@@ -4106,7 +4124,7 @@ fn readings_by_context_of_the_third_accent_queue_of_2026_12_23() {
         ("Osuđenici su pobjegli", 0, "osuđeníci"), ("Pomozi mladoj osuđenici", 2, "osuđènici"),
         ("Žena je došla", 0, "žèna"), ("Pet žena je došlo", 1, "žéna"), ("Mnogo žena radi", 1, "žéna"),
         ("Ima mnogo budala", 2, "budála"), ("Kakva budala", 1, "budàla"), ("Pet svjedoka je čulo", 1, "svjedóka"),
-        ("Ispitali su svjedoka", 2, "svjedòka"), ("Kad me urednik ovog portala upita da izaberem pjesmu", 5, "upíta"),
+        ("Ispitali su svjedoka", 2, "svjedòka"), ("Kad me urednik ovog portala upita da izaberem pjesmu", 5, "ùpita"),
         ("Novinarov tekst", 0, "nȍvinarov"), ("Svjedokova izjava", 0, "svjedòkova"), ("Naučnikov rad", 0, "náučnikov"),
         // The present and the command of dopustiti
         ("Ne mogu to da dopustim", 4, "dòpustim"), ("Ako dopustite", 1, "dòpustite"),
@@ -4122,15 +4140,15 @@ fn readings_by_context_of_the_third_accent_queue_of_2026_12_23() {
         ("O zatvorenici se malo zna", 1, "zatvorènici"), ("Zatvorenici je pozlilo", 0, "zatvorènici"),
         ("Osudi nasilje", 0, "osúdi"),
         // An independent review of the first version and new sentences
-        ("Upita ima li još kruha", 0, "upíta"), ("Upita ga ima li djece", 0, "upíta"),
-        ("Upita nas ima li mjesta u autu", 0, "upíta"), ("Upita koliko ima do Zagreba", 0, "upíta"),
-        ("Upita je li bilo problema na putu", 0, "upíta"), ("Upita može li dobiti više vremena", 0, "upíta"),
-        ("Marija ga upita ima li novaca", 2, "upíta"), ("On upita ima li još slobodnih mjesta", 1, "upíta"),
-        ("Profesor upita studenta zašto kasni", 1, "upíta"), ("Ravnatelj upita roditelje zašto kasne", 1, "upíta"),
-        ("Trener upita igrača može li nastaviti", 1, "upíta"), ("Predsjednik upita ministra što misli", 1, "upíta"),
-        ("Sutkinja upita svjedoka je li sve razumio", 1, "upíta"),
-        ("Stariji gospodin upita koliko košta karta", 2, "upíta"),
-        ("Prodavačica upita treba li mi vrećica", 1, "upíta"), ("Vozač upita kamo idemo", 1, "upíta"),
+        ("Upita ima li još kruha", 0, "ùpita"), ("Upita ga ima li djece", 0, "ùpita"),
+        ("Upita nas ima li mjesta u autu", 0, "ùpita"), ("Upita koliko ima do Zagreba", 0, "ùpita"),
+        ("Upita je li bilo problema na putu", 0, "ùpita"), ("Upita može li dobiti više vremena", 0, "ùpita"),
+        ("Marija ga upita ima li novaca", 2, "ùpita"), ("On upita ima li još slobodnih mjesta", 1, "ùpita"),
+        ("Profesor upita studenta zašto kasni", 1, "ùpita"), ("Ravnatelj upita roditelje zašto kasne", 1, "ùpita"),
+        ("Trener upita igrača može li nastaviti", 1, "ùpita"), ("Predsjednik upita ministra što misli", 1, "ùpita"),
+        ("Sutkinja upita svjedoka je li sve razumio", 1, "ùpita"),
+        ("Stariji gospodin upita koliko košta karta", 2, "ùpita"),
+        ("Prodavačica upita treba li mi vrećica", 1, "ùpita"), ("Vozač upita kamo idemo", 1, "ùpita"),
         ("Od vas smo dobili puno upita kada počinju prijave", 5, "ùpita"),
         ("Primili smo vas i vašeg upita se sjećamo", 5, "ùpita"), ("Bilo je i upita kako se učlaniti", 3, "ùpita"),
         ("Upita smo dobili na stotine", 0, "ùpita"), ("Upita dolazi sa svih strana", 0, "ùpita"),
@@ -4184,7 +4202,7 @@ fn readings_by_context_of_the_third_accent_queue_of_2026_12_23() {
         ("Dete je krilo igračku", 2, "krȉlo"), ("Preduzeće je krilo gubitke", 2, "krȉlo"), ("Šta se krilo iza vrata", 2, "krȉlo"),
         ("Šta je Ana krila", 3, "krȉla"), ("Cela porodica je krila istinu", 3, "krȉla"), ("Krila se na belom svetu", 0, "krȉla"),
         ("Bela krila", 1, "kríla"), ("Donela je batake i krila", 4, "kríla"), ("Levo krilo zgrade", 1, "krílo"),
-        ("Neko upita gde je izlaz", 1, "upíta"), ("Dete upita majku šta je to", 1, "upíta"), ("Upita ga gde živi", 0, "upíta"),
+        ("Neko upita gde je izlaz", 1, "ùpita"), ("Dete upita majku šta je to", 1, "ùpita"), ("Upita ga gde živi", 0, "ùpita"),
         ("Posle upita javiće vam se agent", 1, "ùpita"), ("Stiglo je na hiljade upita", 4, "ùpita"),
         ("Istorija upita", 1, "ùpita"), ("Hiljadu žena", 1, "žéna"), ("Udruženje žena", 1, "žéna"), ("Pet svedoka", 1, "svedóka"),
         ("Doveli su svedoka", 2, "svedòka"), ("Ako mi dopustite da objasnim", 2, "dòpustite"),
@@ -4302,13 +4320,11 @@ fn readings_by_context_of_the_accent_queue_of_2026_12_22() {
             let stress = stress_of(&read(&frontend, text), word);
             assert!(matches!(stress[..], [(0, _, false)]), "{language:?} {text}: {stress:?}");
         }
-        // nas at the head of a clause and in "i nas" at its end: short in
-        // Croatian, as it was, and the long nȃs Serbian and Bosnian had
-        let croatian = language == Language::Croatian;
+        // nas at the head of a clause and in "i nas" at its end, short
         for (text, word) in [("Nas zanima vaše mišljenje", 0), ("Nas dvoje idemo kući", 0), ("Pozvali su i nas", 3)]
         {
             let nas = stress_of(&read(&frontend, text), word);
-            assert!(matches!(nas[..], [(0, _, long)] if long != croatian), "{language:?} {text}: {nas:?}");
+            assert!(matches!(nas[..], [(0, _, false)]), "{language:?} {text}: {nas:?}");
         }
         // the noun after a preposition, long; Bosnian moves its falling accent
         // onto the preposition, nà krāj, as before
@@ -4572,9 +4588,9 @@ fn the_accent_queue_of_2026_12_25() {
         "kàvanskima", "kàfanska", "kàfanskom", "kàfanskima", "učìniti", "učìnilo", "učìnite", "ùčinim", "ùčine",
         "ùčinjen", "ùčinjenoga", "ùčinjenima", "ùčinak", "ùčinka", "ùčinkom", "ùčinke", "ùčinci", "ùčincima",
         "ùčinaka", "učinkòvit", "učinkòvitoga", "učinkòvitima", "načìniti", "načìnilo", "načìnite", "nàčinim",
-        "nàčiniš", "nàčinjen", "nàčinjenoga", "nàčinjenima", "prevàrant", "prevàrantom", "prevàrantima",
-        "prevàranata", "prevàrantica", "prevàranticu", "prevàranticama", "prevàrantska", "prevàrantskom",
-        "prevàrantskima", "Dávid", "Dávidu", "Dávidom", "Mújo", "Múju", "Múje", "lúka", "lúkama", "lȗku", "lúci",
+        "nàčiniš", "nàčinjen", "nàčinjenoga", "nàčinjenima", "prevarànt", "prevaràntom", "prevaràntima",
+        "prevarànata", "prevaràntica", "prevarànticu", "prevarànticama", "prevaràntska", "prevaràntskom",
+        "prevaràntskima", "Dávid", "Dávidu", "Dávidom", "Mújo", "Múju", "Múje", "lúka", "lúkama", "lȗku", "lúci",
         "názivnik", "názivniku", "názivnike", "názivnici", "názivnicima", "názivniče", "škȏla", "škȏlu", "škȏlama",
         "škȏlica", "škȏlicu", "škȏlicama", "škòlska", "škòlskom", "škòlskima", "školárac", "školárca", "školárci",
         "školárcima", "škòlarka", "škòlarku", "škòlarkama", "škòlstvo", "škòlstvu", "škòlstvom", "školàrina",
@@ -4596,7 +4612,7 @@ fn the_accent_queue_of_2026_12_25() {
         "polufinàlist", "polufinàlistom", "polufinàlistima", "fìnalna", "fìnalnom", "fìnalnima", "polufìnalna",
         "polufìnalnom", "polufìnalnima", "nìvo", "nivòa", "nivòi", "nivòima", "diplóma", "diplómu", "diplómama",
         "dìplomska", "dìplomskom", "dìplomskima", "diplomírati", "diplomírala", "diplomírali", "diplòmant",
-        "diplòmantom", "diplòmantima", "diplòmat", "diplòmatom", "diplòmatima", "žìri", "žirìja", "žirìji",
+        "diplòmantom", "diplòmantima", "diplòmat", "diplòmatom", "diplòmatima", "žirí", "žirìja", "žirìji",
         "žirìjima", "štédjeti", "štédiš", "štédjećete", "štédeti", "štédevši", "štédećete", "štéđenje", "štéđenju",
         "štéđenjem", "uštédjeti", "uštédio", "uštédjećete", "uštédeti", "uštédelo", "uštédeo", "ùštedim", "ùštedimo",
         "ùšteđen", "ùšteđenoga", "ùšteđenima", "ȕšteda", "ȕštedu", "ȕštedama", "ùštedi", "štèdljiv", "štèdljivoga",
@@ -4604,8 +4620,8 @@ fn the_accent_queue_of_2026_12_25() {
         "štȇdnom", "štȇdnima", "tàlent", "tàlentom", "tàlentima", "tàlenata", "zatvòriti", "zatvòrilo", "zatvòrite",
         "zàtvoren", "zàtvorenoga", "zàtvorenima", "zàtvorenost", "zàtvorenosti", "zàtvorenostima", "zàtvorenošću",
         "zatvorèniji", "zatvorènijem", "zatvorènijih", "investícija", "investíciju", "investícijama", "investícijska",
-        "investícijskom", "investícijskima", "invèstitor", "invèstitorom", "invèstitorima", "investírati",
-        "investíralo", "investírale", "bùdžet", "budžèta", "budžèti", "budžètima", "bùdžetska", "bùdžetskom",
+        "investícijskom", "investícijskima", "investítor", "investítorom", "investítorima", "investírati",
+        "investíralo", "investírale", "bùdžet", "bùdžeta", "bùdžeti", "bùdžetima", "bùdžetska", "bùdžetskom",
         "bùdžetskima", "infrastruktúra", "infrastruktúru", "infrastruktúrama", "infrastrùkturna", "infrastrùkturnom",
         "infrastrùkturnima", "infrastrùkturan", "struktúra", "struktúru", "struktúrama", "strùkturna", "strùkturnom",
         "strùkturnima", "strùkturan", "konzumírati", "konzumíralo", "konzumíraju", "konzùmiram", "konzùmira",
@@ -4629,8 +4645,8 @@ fn the_accent_queue_of_2026_12_25() {
         "nàpustim", "nàpuste", "nàpušten", "nàpuštenoga", "nàpuštenima", "napúštati", "napúštalo", "napúštaju",
         "nàpuštam", "nàpuštate", "nàpuštajte", "napúštanje", "napúštanju", "napúštanjem", "propústiti", "propústili",
         "propústivši", "pròpustim", "pròpušten", "pròpuštenoga", "pròpuštenima", "propúštati", "propúštalo",
-        "propúštaju", "pròpuštam", "pròpuštamo", "pròpuštaj", "propúštanje", "propúštanju", "propúštanjem", "pròpust",
-        "pròpustom", "pròpustima", "stáblo", "stáblu", "stáblima", "stabála", "zaòbići", "zaòbić", "zaòbiđem",
+        "propúštaju", "pròpuštam", "pròpuštamo", "pròpuštaj", "propúštanje", "propúštanju", "propúštanjem", "própust",
+        "própustom", "própustima", "stáblo", "stáblu", "stáblima", "stabála", "zaòbići", "zaòbić", "zaòbiđem",
         "zaòbiđemo", "zaòbiđu", "zaobíđi", "zaobíđite", "zaobíđoh", "zaòbišao", "zaòbišli", "zaòbišavši", "zaòbiđen",
         "zaòbiđenoga", "zaòbiđenima", "zaobìlaziti", "zaobìlazila", "zaobìlazili", "òbići", "òbić", "òbiđem",
         "òbiđemo", "òbiđu", "obíđi", "obíđite", "obíđoh", "òbišao", "òbišli", "òbišavši", "òbiđen", "òbiđenoga",
@@ -4651,11 +4667,11 @@ fn the_accent_queue_of_2026_12_25() {
         "rȏd", "rȍda", "rȍdom", "ròdu", "rȍdovi", "rȍdove", "rȍdovima", "rȍdbina", "rȍdbinu", "rȍdbinama", "rȍdna",
         "rȍdnom", "rȍdnima", "kȏda", "kȏdom", "kȏdna", "kȏdnom", "kȏdnima", "kodírati", "kodírala", "kodírali",
         "hipotéza", "hipotézu", "hipotézama", "hipòtetska", "hipòtetskom", "hipòtetskima", "hipotètičan",
-        "hipotètična", "hipotètičnom", "hipotètičnima", "tíme", "njíme", "tȋm", "tȋmu", "tȋmom", "tìmovi", "tìmove",
-        "tìmovima", "tȋmska", "tȋmskom", "tȋmskima", "zíma", "zímom", "zímama", "zȋmu", "zȋmi", "zȋmska", "zȋmskom",
-        "zȋmskima", "zimòvati", "zimòvala", "zimòvali", "građevína", "građevínu", "građevínama", "grȁđevinska",
+        "hipotètična", "hipotètičnom", "hipotètičnima", "tíme", "njíme", "tȋm", "tȋmu", "tȋmom", "tímovi", "tímove",
+        "tímovima", "tȋmska", "tȋmskom", "tȋmskima", "zíma", "zímom", "zímama", "zȋmu", "zȋmi", "zȋmska", "zȋmskom",
+        "zȋmskima", "zimòvati", "zimòvala", "zimòvali", "gràđevina", "gràđevinu", "gràđevinama", "grȁđevinska",
         "grȁđevinskom", "grȁđevinskima", "grȁđevna", "grȁđevnom", "grȁđevnima", "građevìnar", "građevinára",
-        "građevináre", "građevinárima", "građevinárstvo", "građevinárstvu", "građevinárstvom", "statút", "statútom",
+        "građevináre", "građevinárima", "građevinárstvo", "građevinárstvu", "građevinárstvom", "stàtut", "statútom",
         "statútima", "stȁtutarna", "stȁtutarnom", "stȁtutarnima", "stȁtutaran", "zóna", "zónu", "zónama", "zȏnska",
         "zȏnskom", "zȏnskima", "kontròlisati", "kontròlisalo", "kontròlisavši", "kontròlišem", "kontròlišete",
         "kontròlišite", "kontròlisan", "kontròlisanoga", "kontròlisanima", "kontròlisanje", "kontròlisanju",
@@ -4684,21 +4700,158 @@ fn the_accent_queue_of_2026_12_25() {
         "zàsramljenoga", "zàsramljenima", "finalizírati", "finalizírala", "strukturírati", "strukturírala",
         "distribuírati", "distribuírala", "žirírati", "žirírala",
     ];
-    // Ekavian spellings, in Serbian and Bosnian
+    // Ekavian spellings
     #[rustfmt::skip]
     const EKAVIAN: &[&str] = &[
         "ćérka", "ćérku", "ćérkama", "ćérci", "ćȇr", "ćȅri", "ćȅrju", "ćèrima", "prèpun", "prèpunoga", "prèpunima",
     ];
     for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
         let frontend = Frontend::new(language);
-        let ekavian = if language == Language::Croatian { &[][..] } else { EKAVIAN };
-        for &marked in WORDS.iter().chain(ekavian) {
+        for &marked in WORDS.iter().chain(EKAVIAN) {
             let plain: String = marked.chars().map(unmarked).filter(|&c| c != '\u{300}').collect();
             let wanted = stress_of(&read(&frontend, marked), 0);
             assert_eq!(wanted.len(), 1, "{marked}");
             for text in [plain.clone(), plain.to_uppercase()] {
                 assert_eq!(stress_of(&read(&frontend, &text), 0), wanted, "{language:?}: {text}");
             }
+        }
+    }
+}
+
+/// The accent queue and the test results of 26 December 2026 (ISSUES.md I-200,
+/// I-3, I-43, I-58, I-76, I-87 to I-90, I-130, I-171): each word in its forms, as
+/// the maintainer marked it, the tone and the other cases as HJP and Školski
+/// rječnik have them; and the words formed from them.
+#[test]
+fn the_accent_queue_and_the_test_results_of_2026_12_26() {
+    #[rustfmt::skip]
+    const WORDS: &[&str] = &[
+        // the queue
+        "bȍlestan", "bȍlesna", "bȍlesnih", "bȍlesnoga", "bolèsnik", "bolesníka", "bolesníci", "bolesníkom", "bolèsnica",
+        "bolèsničkim", "brȏd", "brȍda", "brȍdu", "brȍdom", "brȍdovi", "brȍdovima", "dnȇvno", "dnȇvni", "dnȇvnih",
+        "dnȇvnik", "dòbiva", "dòbivam", "dòbivamo", "dobívati", "dobívaju", "dóza", "dóze", "dózama", "krùmpir",
+        "krumpíra", "krumpíri", "krumpírom", "kúna", "kúne", "kúnama", "kúpac", "kúpca", "kúpci", "kúpcima", "kȗpaca",
+        "kúpnja", "kúpnju", "lȗd", "lúda", "lȗdi", "lȗdo", "lȗdim", "mȏre", "mȏra", "mȏru", "mȏrem", "pȋn", "pȋna",
+        "pȋnom", "pròizvoda", "proìzvod", "proìzvodi", "proìzvodima", "prólaz", "prólaza", "prólazu", "prólaznik",
+        "prólaznici", "prólazna", "prólaznost", "pròpisano", "pròpisan", "pròpisane", "rázred", "rázreda", "rázredima",
+        "rázredni", "sájam", "sájma", "sájmovi", "sájamski", "stùpac", "stúpcem", "stúpca", "stúpci", "stúpcima",
+        "stȗpaca", "ȗra", "ȗre", "ȗru", "ȗrama", "vȃn", "zájam", "zájma", "zájmovi", "zvȗčnicima", "zvȗčnik",
+        "zvȗčnika", "cigarète", "cigarèta", "cigarètama", "desétak", "izáđi", "izáđite", "ìzađem", "mogúćnosti",
+        "mogúćnost", "mogúćnošću", "naglàšava", "naglàšavam", "naglašávati", "naglašávaju", "popìjena", "popìjeno",
+        "poduzéće", "poduzéća", "poduzéćima", "situácija", "situácije", "situácijama", "stotínjak", "člànak",
+        "článku", "článka", "článci", "člȃnaka", "šétali", "šétati", "šétao", "šȇtam", "šȇtamo", "šȇta", "šétaju",
+        "šétnja", "šétnjom", "šȇće", "šȇćem", "šȇćemo",
+        // the test results
+        "gràđevina", "gràđevinu", "stàtut", "statúta", "bùdžet", "bùdžeta", "investítor", "investítora", "prevarànt",
+        "prevarànta", "própust", "própusta", "tȋm", "tímovi", "tímovima", "žirí", "žirìja", "mljekárnica",
+        "mlekárnica", "plàfon", "plafóna", "plafónom", "jùnak", "junáka", "junáci", "pròtivim", "zagòvaram",
+        "rekvìzit", "rekvizíta", "koríštenje", "koríštenjem", "ostávljanja", "ostávljanje", "pòkriveni", "pòkriven",
+        "ùmetanje", "ùmetanja", "instrùment", "instrùmenta", "paùzira", "pauzírati", "prédsednik", "prédsjednik",
+        "prédsjednica", "prédsedništvo", "èvropski", "èuropski", "èvropskoga", "pròveri", "pròvjeri", "pròveriti",
+        "òsvježeno", "òsveženo", "izgòvaraj", "izgòvaram", "izgovárati", "kontròlira", "kontrolírati", "dàljinski",
+        "dàljinskim", "ùpita", "upítati", "zagovòrnik", "zagovorníka",
+    ];
+    // Stressed on the first syllable, with the second long after it
+    const LONG_AFTER: &[(&str, usize)] = &[("junak", 1), ("nivo", 1)];
+    for language in THREE {
+        let frontend = Frontend::new(language);
+        for &marked in WORDS {
+            let plain: String = marked.chars().map(unmarked).collect();
+            let wanted = stress_of(&read(&frontend, marked), 0);
+            assert_eq!(wanted.len(), 1, "{marked}");
+            for text in [plain.clone(), plain.to_uppercase()] {
+                let stress = stress_of(&read(&frontend, &text), 0);
+                let same = matches!((&stress[..], &wanted[..]), ([(a, tone, x)], [(b, wish, y)])
+                    if a == b && x == y && (tone == wish || *tone == Accent::Neutral));
+                assert!(same, "{language:?} {text}: {stress:?}, not {wanted:?}");
+            }
+        }
+        for &(text, long) in LONG_AFTER {
+            let vowels = nuclei(&read(&frontend, text));
+            assert!(vowels[0].stressed && !vowels[0].is_long && vowels[long].is_long, "{language:?} {text}");
+        }
+    }
+}
+
+/// Common verbs with the accents of Školski rječnik and HJP in every form
+/// (ISSUES.md I-199): the present and both participles, and the nouns that are
+/// spelled like one of them.
+#[test]
+fn common_verbs_have_the_accents_of_the_dictionaries() {
+    #[rustfmt::skip]
+    const WORDS: &[&str] = &[
+        "òstajati", "òstajem", "òstaje", "òstajao", "pòčinje", "pòčinjao", "djȅlovati", "djȅluje", "djȅlovanje",
+        "pòstajati", "pòstaje", "pomágati", "pòmažem", "òvisi", "òvisio", "prìpada", "ùzimati", "ùzima",
+        "ùzimaju", "òbavljam", "òbavljanje", "pòdsjeća", "ùbija", "ubíjati", "izdvájati", "ìzdvaja", "prìhvaća",
+        "osigùrati", "ùpravlja", "ùpravljanje", "dòčekati", "dòčeka", "pretpòstavlja", "supròtstavlja",
+        "zanemáriti", "zanèmaren", "ogràničiti", "ogràničen", "izvúčem", "izvúci", "izvùčen", "ìzvukao",
+        "privúčem", "zatèčem", "zàtekao", "izrèčem", "izrèčen", "ispèčem", "ukrádem", "povèdem", "privèdem",
+        "dovèzem", "pòmogao", "ìzašao", "pòstigao", "pòdigao", "nàišao", "pòbjegao", "pòbegao", "pòstignut",
+        "pòdignut", "prȅuzet", "prȅuzeta", "ȍduzet", "pȍduzete", "ȕpoznat", "ȕpoznata", "prȅpoznat", "odbìjen",
+        "dòživim", "prèživim", "ìzvolim", "ùvidjeti", "òblikuj", "ȉmenuj", "nástoj", "odùstaj", "gòvoren",
+        "dònošen", "nàvođen", "ìznošen", "prènošen", "kȕpovan", "dȁrovan", "organìzovan", "angàžovan",
+        "regùlisati", "regùlišem", "infòrmisan", "formùlisan", "defìnišem", "zaùstavi", "zabòravi", "izàberem",
+        "òpere", "ùgovori", "ùgovore", "òdaziva", "ìzazovan",
+    ];
+    for language in THREE {
+        let frontend = Frontend::new(language);
+        for &marked in WORDS {
+            let plain: String = marked.chars().map(unmarked).collect();
+            let wanted = stress_of(&read(&frontend, marked), 0);
+            let stress = stress_of(&read(&frontend, &plain), 0);
+            let same = matches!((&stress[..], &wanted[..]), ([(a, tone, x)], [(b, wish, y)])
+                if a == b && x == y && (tone == wish || *tone == Accent::Neutral));
+            assert!(same, "{language:?} {plain}: {stress:?}, not {wanted:?}");
+        }
+        // The noun at the head of a clause, and the command
+        for (text, syllable) in [
+            ("Dogovori su potpisani", 0),
+            ("Dogovori sastanak", 2),
+            ("Ugovori vrijede", 0),
+            ("Doživi nešto novo", 1),
+            ("Doživite nešto novo", 1),
+            ("Preživi rat", 1),
+        ] {
+            assert_eq!(stress_of(&read(&frontend, text), 0)[0].0, syllable, "{language:?} {text}");
+        }
+    }
+}
+
+/// The queue and the test results of 26 December 2026 inside a clause: the
+/// sentences of the maintainer, and those that hold the other word.
+#[test]
+fn readings_by_context_of_the_accent_queue_of_2026_12_26() {
+    #[rustfmt::skip]
+    let cases: &[(&str, u16, usize, bool)] = &[
+        // to gather and to buy: the word, its stressed syllable, whether long
+        ("Kupi prnje", 0, 0, false), ("Kupi se i odlazi", 0, 0, false), ("Kupi to što si prosuo", 0, 0, false),
+        ("Kupi svoje krpe i izađi van", 0, 0, false), ("Kupi svoje krpe i izađi van", 4, 1, true),
+        ("Kupi", 0, 0, true), ("kupi mi auto", 0, 0, true), ("Kupi cigarete", 0, 0, true),
+        ("Danas kupi mlijeko", 1, 0, true), ("Ne zaboravi kupiti kruh", 2, 0, true), ("Kupi mi krpe", 0, 0, true),
+        // to swear, and the money
+        ("Kune se u svoju djecu", 0, 0, false), ("Ne kuni se", 1, 0, false), ("Dvije kune", 1, 0, true),
+        // the passages and the omissions, and the verbs
+        ("Hodali smo kroz prolaze", 3, 0, true), ("Dani prolaze", 1, 0, false), ("Veliki propusti", 1, 0, true),
+        // the verbs of the test results
+        ("On nastupa u Zagrebu", 1, 0, false), ("Pojave se greške", 0, 0, false), ("Pojave su rijetke", 0, 0, false),
+        ("Marko upita gdje je knjiga", 1, 0, false), ("Ona proveri poštu", 1, 0, false),
+        // the future of biti, and the being
+        ("Muzej biće otvoren", 1, 0, false), ("Živo biće", 1, 0, true),
+        // delo: a work or a deed, and a part
+        ("Osumnjičen je za krivična dela", 4, 0, false), ("Broj krivičnih dela raste", 2, 0, false),
+        ("Njegova dela su poznata", 1, 0, false), ("Uhvaćen je na delu", 3, 0, false),
+        ("Iz tog dela grada", 2, 0, true), ("U ovom delu grada", 2, 0, true), ("Na delu puta je zastoj", 1, 0, true),
+        // names of other languages
+        ("Čajkovskij je skladatelj", 0, 1, false), ("Dostojevski je pisac", 0, 2, false), ("Lech Valensa", 1, 1, false),
+    ];
+    for language in THREE {
+        let frontend = Frontend::new(language);
+        for &(text, word, syllable, long) in cases {
+            let stress = stress_of(&read(&frontend, text), word);
+            assert!(
+                matches!(stress[..], [(at, _, is_long)] if at == syllable && is_long == long),
+                "{language:?} {text}: {stress:?}"
+            );
         }
     }
 }
