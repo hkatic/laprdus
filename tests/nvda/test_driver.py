@@ -55,6 +55,7 @@ What is covered:
   as the engine speaks that accent, by Zvonko for a voice that does not
   speak English; the switch of letter sounds not shown in English.
 """
+import faulthandler
 import importlib.util
 import json
 import os
@@ -689,10 +690,14 @@ def test_terminate_while_speaking():
             del S.FED[:]
             synth.speak([text, IndexCommand(1)])
             check("the thread is in feed()", feeding.wait(10))
+            # Once, on GitHub (2026-12-26), a closing waited for the player
+            # all the same, and nothing said where: the log now does
+            faulthandler.dump_traceback_later(3, file=sys.stderr)
             began = time.monotonic()
             synth.terminate()
             return synth, engine, thread, destroyed, time.monotonic() - began
         finally:
+            faulthandler.cancel_dump_traceback_later()
             S.HOOKS.update(feed=None, stop=None)
 
     for name, stops_needed in (
