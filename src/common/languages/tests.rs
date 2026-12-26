@@ -5075,3 +5075,22 @@ fn luka_suma_and_kod_are_told_apart() {
         }
     }
 }
+
+/// Napravio sam to sam (ISSUES.md I-190): behind the auxiliary the second sam is alone, sâm;
+/// not the auxiliary of a second statement.
+#[test]
+fn the_second_sam_of_a_clause_is_alone() {
+    #[rustfmt::skip]
+    let cases: &[(&str, u16, bool)] = &[
+        ("Napravio sam to sam", 3, true), ("Uvijek sam bio sam", 3, true), ("Sve sam napravio sam", 3, true),
+        ("Jučer sam ručao sam", 3, true), ("Došao sam kući sam", 3, true),
+        ("Napravio sam to sam", 1, false), ("Bio sam tu i još sam", 5, false), ("Bolestan sam i zaljubljen sam", 4, false),
+    ];
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        for &(text, word, alone) in cases {
+            let vowels = word_nuclei(&read(&frontend, text), word);
+            assert_eq!(stressed_count(&vowels) > 0, alone, "{language:?} {text} {word}");
+        }
+    }
+}

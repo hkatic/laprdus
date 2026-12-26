@@ -499,6 +499,10 @@ def test_dates():
     check("a slashed date with leading zeros", spaced("05/03/1985") == "5. 3. 1985")
     check("a two-digit year after slashes", spaced("18/11/26") == "18. 11. 26")
     check("the time of ISO 8601", spaced("2026-11-18T10:30") == "18. 11. 2026 10:30")
+    # The offset of a time zone is no second time of a range (ISSUES.md I-178)
+    check("the offset of ISO 8601", spaced("2026-11-18T10:30-05:00") == "18. 11. 2026 10:30 -05:00")
+    check("the offset behind seconds", spaced("2026-11-18T10:30:15-05:00.") == "18. 11. 2026 10:30:15 -05:00.")
+    check("the offset with a plus", spaced("2026-11-18T10:30+01:00") == "18. 11. 2026 10:30+01:00")
     for text in (
         # The periods between digits are carried, not rewritten
         "18.11.2026", "2026.11.18", "18.11.", "05.03.1985", "18. 11. 2026", "18. 11. 2026",

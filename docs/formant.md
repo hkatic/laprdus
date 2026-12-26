@@ -7738,7 +7738,8 @@ byte for byte what it was.
   before, now for the feminine too (*za eno stopinjo Celzija*); *nič* keeps
   the genitive plural in every case (SP 2001 *nìč* "pri nič stopinj Celzija se
   led taja"). A decimal stays as it was (*do 2,5 %* *do dve celi pet
-  odstotka*), and a unit's abbreviation too (*v 5 min*).
+  odstotka*), and a unit's abbreviation too (*v 5 min*), but for 1 and 2 since
+  2026-12-26 (*od 1 min* *od ene min*, *z 2 GB* *z dvema GB*).
 - **A minus** glued to the number, after a space, a bracket or at the start
   (hyphen-minus, U+2212, the en dash): *minus pet, minus pet stopinj Celzija,
   od minus tri do ena* (Pravopis 8.0 § 26 "–10 °C"; SP 2001 *mínus*
@@ -7760,7 +7761,9 @@ byte for byte what it was.
   razredu* (*v sedmem in osmem razredu*), *8.30–16.00* and *8:30–16:00*. A
   hyphen joins a range only between numbers of up to two digits or two years,
   with the right one larger (*716-844* is a telephone number, *5-3* a
-  subtraction), the en dash always. Since the listener's answers of the same
+  subtraction), and since 2026-12-26 between two of three digits before a unit or
+  a counted noun (*200-250 ml*), the en dash always but for a result (*Zmagali so
+  3–1* *tri ena*). Since the listener's answers of the same
   day a range written with words is one too, *do* between any two numbers
   and *in* after *med*, so that both numbers take the case of the preposition
   before the first: *od 5 do 10 %* *od petih do desetih odstotkov*, *od 1 do 2
@@ -8566,6 +8569,33 @@ a preposition of that case (*iz članka 5. stavka 2.*, *točki (b) stavku 1.*), 
 behind a comma, an adjective or a verb (*Račun, stavka 5.*, *Osporavam stavku 3.*).
 
 On the 994,495 sentences with a number 3,429 moved, none of them Slovenian.
+
+**Agreement across words, ranks and results (2026-12-26, I-173 to I-189).** A preposition
+governs every counted phrase that *i, ili, te* or a comma joins to the first: *s 1 retkom
+i 1 stupcem* s jednim retkom i jednim stupcem, Slovenian *z 2 vrsticama in 3 stolpci* in
+tremi stolpci. A 1 before a genitive is *jednog* without a preposition too (*Instaliranje 1
+dodatka, Imam 1 psa*, Slovenian *cena 1 ure* ene), by lists from hrLex 1.3 and srLex 1.3
+and, for the Slovenian nouns in *-e*, by endings and exceptions measured on Sloleks 3.1;
+a noun that is also a feminine nominative (*lista, snimka*) stays *jedna*. Before a unit the
+1 has the case of the preposition (*od 1 €* jednog eura, *za 1 min* jednu min); in
+Slovenian 1 and 2 have (*od 1 min* ene, *z 2 GB* dvema), and from 3 on the number before an
+abbreviation is plain, as before.
+
+An ordinal is one before what it ranks by (*3. po veličini grad* treći, *Ona je 2. po
+redu* druga), before a second one (*s 24. na 25. prosinca* dvadeset četvrtog) and, as a day,
+before a verb in the first person (*Od 1. radim* prvog). An ending written on to a number
+makes one word with it: *90-ih* devedesetih, *10-ak* desetak, *5-ero* petero; Slovenian
+*4-ih* is the cardinal *štirih*, *90-ih* devetdesetih.
+
+A dash between two small numbers that do not rise is a result and silent (*3–1* tri
+jedan), unless a unit or *od* makes it a range (*22–6 h*). Two numbers of three digits with a
+hyphen are a range where they rise and a unit or a counted noun follows (*200-250 ml*);
+*716-844* stays two numbers. A hexadecimal number is read digit by digit (*0x80070005* nula
+iks osam nula nula sedam nula nula nula pet).
+
+Old engine against new on 900,562 lines in the three languages (the corpora named above):
+5,186 Croatian, 4,771 Serbian and 990 Bosnian ones moved, and 3,088 of 618,227 Slovenian
+ones. The kinds of change were read, the frequent ones in samples.
 
 **Currency amounts (2026-11-09).** The shared number normalizer now recognizes
 monetary structure before the phone/identifier and grammatical fallback rules.
