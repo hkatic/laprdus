@@ -70,7 +70,8 @@ with a no-break space *do 7. listopada* was *do sedam. listopada*. Test:
 - **Neuter nouns in -e**: `NEUTER_E` and the endings of `is_neuter_e()`
   (*stoljeće, poduzeće, dostignuće*).
 - **Slovenian *ob 1***: only the end of the phrase makes it the hour
-  (`is_punct_or_end()`), never a letter that is not ASCII (*ob 1 šoli*).
+  (`is_punct_or_end()`; for a period, a comma and a colon written on to it
+  `ends_phrase()`, *Pridem ob 5.*, I-194), never a letter that is not ASCII (*ob 1 šoli*).
 
 Tests: the ten before `versions_marks_and_sections_are_no_dates` in
 `src/common/text/numbers/tests.rs`.
@@ -81,7 +82,10 @@ The helpers are on `Text` in `scan.rs`, the grammar in each language's
 `numerals.rs` (three copies for `hr`, `sr`, `bs`; `sl` has its own).
 
 - **No date** (I-142): `Text::is_version()` (names of systems, programs and
-  standards, *verzija, inačica, različica*, a glued *v*), and `is_labelled()` of the
+  standards, *verzija, inačica, različica*, a glued *v*; a name that a
+  pronunciation dictionary rewrites, *iOS* to *AjOEs*, is found before the
+  dictionaries by `versioned_programs()` and handed to the converter in `Text`,
+  I-193: **a rule that asks for a word sees it as the dictionaries left it**), and `is_labelled()` of the
   language: sections (`DECIMAL_LABELS`) and what is measured (`MEASURES`, also
   across *je, iznosi, od*). A date is the default. Before adding a name, ask
   whether a date can stand behind it (*Zoom 5.3.*, *Dela 5.3.*).
@@ -472,10 +476,48 @@ Laprdus speaks, `filter_sequence()` (`_speechFilter.py`, no NVDA imports)
    `characterProcessing.processSpeechSymbols(locale, "0.0", level) != "0.0"`,
    so in practice Slovenian and nothing else. The engine reads a one dot
    leader between two ASCII digits as the period again, first thing in
-   `Engine::preprocess()` (`restore_carried_points()` in
+   `Engine::preprocess()` (`restore_carried_signs()` in
    `src/common/text/numbers/mod.rs`; before the dictionaries, so a user entry
    `1.5` matches too), so dates, `ob 8.30`, `3.14`, `132.457` and addresses
-   get exactly the text they get in Croatian.
+   get exactly the text they get in Croatian. A comma between digits goes the
+   same way (U+066B, the probe `"0,0"`): the Slovenian table made `2 celih,5` of
+   *2,5* (2026-12-26, I-195).
+
+**The other signs a number is read by** (2026-12-26, I-196; `_signs.py`,
+`carried_signs()`, between the two steps above). With the punctuation off NVDA
+drops the period of `1., 2. i 3. razred` and `2023./2024.`, the slash and the
+degree sign, and at every level it takes a hyphen behind any sign for a minus
+(`10.-15. svibnja`, `10%-20%`: *minus*). So the fixes of the engine were right in
+every program but NVDA. The add-on writes such a sign as a character no table of
+NVDA names (checked in the hr, sr, bs, sl and en tables, symbols and CLDR), and
+`restore_carried_signs()` makes it the sign again:
+
+| Sign | Carried as | Where, and up to which level |
+|------|-----------|------------------------------|
+| `.` behind a digit | U+2024 | before `,` `;` `:` (below *all*), a dash (below *most*), a letter or a slash and a digit (below *some*) |
+| `/` | U+FF0F | between numbers, below *some* |
+| `%` | U+FF05 | in a range only, both of them, below *most* |
+| `°` | U+02DA | before C or F and in a range, every level |
+| `,` | U+066B | between digits, where the table does not keep it |
+| `-` | U+2011 | behind `.` `%` `‰` `°` `€` `$` `£` and before a digit, below *most* |
+
+- **The user's punctuation level decides which signs are named**; the add-on only
+  sees to it that the number is read right. A lone `20 %`, a plus and an equals sign
+  are NVDA's.
+- **A period before a letter** (`7.listopada`, `125.pdf`) is carried whatever the word is; the
+  engine keeps it for an ordinal and drops it for a file name, since only
+  `silent_dot_end()` knows the two apart.
+- **Not used**, because a table names them: U+2010, U+2044, U+2215, U+201A, U+2212,
+  U+00AD. U+2010 is read as the hyphen all the same: NVDA's Unicode normalization
+  makes it of U+2011.
+- **Change the two sides together**: `test_signs` of
+  `tests/nvda/test_global_plugin.py` and
+  `the_carried_signs_of_a_number_are_themselves_again` of
+  `src/common/text/numbers/tests.rs` hold the same examples.
+- **Before a fix of a number is called done for NVDA**, put its sentence through
+  NVDA's own `processSpeechSymbols()` and dictionaries at the level *none*: most
+  users have the punctuation off, and the engine's tests do not see what is lost
+  there.
 
 The filter follows `LangChangeCommand`s as `speech.speak()` does (automatic
 language and dialect switching): the stretch's locale decides the probe, and

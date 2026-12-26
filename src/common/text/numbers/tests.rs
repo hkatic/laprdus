@@ -1499,7 +1499,7 @@ fn a_date_is_read_in_every_written_form() {
 /// words).
 #[test]
 fn a_one_dot_leader_between_digits_is_a_period() {
-    use super::restore_carried_points as restore;
+    use super::restore_carried_signs as restore;
     let c = super::DOT_LEADER;
     for (carried, written) in [
         (format!("18{c}11{c}2026"), "18.11.2026".to_owned()),
@@ -1515,6 +1515,105 @@ fn a_one_dot_leader_between_digits_is_a_period() {
         assert_eq!(restore(&text), text);
     }
     assert!(matches!(restore("18.11.2026"), std::borrow::Cow::Borrowed(_)));
+}
+
+/// The other signs the NVDA add-on carries past NVDA's symbol tables
+/// (`_signs.py`): the text is again what the page says (ISSUES.md I-195, I-196).
+#[test]
+fn the_carried_signs_of_a_number_are_themselves_again() {
+    use super::restore_carried_signs as restore;
+    for (carried, written) in [
+        ("1\u{2024}, 2. i 3. razred", "1., 2. i 3. razred"),
+        ("školska godina 2023\u{2024}\u{FF0F}2024.", "školska godina 2023./2024."),
+        ("u sezoni 2020\u{FF0F}21. igrao je", "u sezoni 2020/21. igrao je"),
+        ("5\u{2024}a\u{FF0F}5\u{2024}b razred", "5.a/5.b razred"),
+        ("1\u{FF0F}2 žličice", "1/2 žličice"),
+        ("10\u{2024}\u{2011}15. svibnja", "10.-15. svibnja"),
+        ("10\u{2024}- 15. svibnja", "10.- 15. svibnja"),
+        ("5\u{2024}–7. 10. 2026.", "5.–7. 10. 2026."),
+        ("8\u{2024}- €", "8.- €"),
+        ("10\u{FF05}\u{2011}20\u{FF05}", "10%-20%"),
+        ("5 \u{FF05}\u{2010}10 \u{FF05}", "5 %-10 %"),
+        ("20 \u{02DA}C", "20 °C"),
+        ("17\u{02DA}–19\u{02DA}C", "17°–19°C"),
+        ("€\u{2011}30", "€-30"),
+        ("2\u{066B}5 kg", "2,5 kg"),
+        ("7\u{2024}listopada", "7.listopada"),
+        ("u članku 5\u{2024}; ako", "u članku 5.; ako"),
+        ("Prema članku 5\u{2024}Zakona o radu", "Prema članku 5.Zakona o radu"),
+        // The period of a file name is not spoken with the punctuation off
+        ("Račun 125\u{2024}pdf", "Račun 125 pdf"),
+        ("1\u{2024}mp3", "1 mp3"),
+        ("7\u{2024}listopada, 125\u{2024}pdf, 8\u{2024}listopada", "7.listopada, 125 pdf, 8.listopada"),
+    ] {
+        assert_eq!(restore(carried), written, "{carried}");
+    }
+    // Signs of a text of its own
+    for text in
+        ["a\u{FF0F}b", "\u{FF0F}5", "sto\u{FF05}", "\u{02DA}C", "web\u{2011}stranica", "MPEG\u{2011}4", "a\u{066B}5"]
+    {
+        assert_eq!(restore(text), text);
+    }
+}
+
+/// The names of programs a dictionary has rewritten are names of programs still
+/// (ISSUES.md I-193): the numbers behind them are read as behind the name itself.
+#[test]
+fn a_version_behind_a_rewritten_name_is_no_date() {
+    use super::versioned_programs;
+    let rewrite = |text: &str| {
+        let renamed = [("iOS", "AjOEs"), ("Windows", "Vindous"), ("Claude", "Klod"), ("VoiceOver", "Vojs Over")];
+        renamed.iter().fold(text.to_owned(), |text, (name, sound)| text.replace(name, sound))
+    };
+    for language in [Croatian, Serbian, Bosnian, Slovenian] {
+        let n = NumberReader::new(language);
+        for text in [
+            "Koristim iOS 18.2.",
+            "Koristim Windows 8.1.",
+            "Radi na Windowsu 8.1. Vidimo se 18.2.",
+            "u iOS-u 18.2. radi",
+            "Claude 4.5. i VoiceOver 5.3.",
+            "iOS 18.2. i iOS 18.3.",
+            "Rođen je 5.3. u Zagrebu",
+            "verzija 18.2.2026.",
+            "Windows 10, 5.3.",
+        ] {
+            let programs = versioned_programs(text, rewrite);
+            for (read, plain) in [
+                (n.convert_numbers_with(&rewrite(text), &programs), n.convert_numbers(text)),
+                (n.convert_digits_with(&rewrite(text), &programs), n.convert_digits(text)),
+            ] {
+                assert_eq!(read, rewrite(&plain), "{language:?}: {text}");
+            }
+        }
+    }
+    // Only the names that were rewritten, each once, and only before a version
+    assert_eq!(versioned_programs("iOS 18.2. i iOS 18.3., iOS 18, Firefox 5.3.", rewrite), ["AjOEs"]);
+    assert!(versioned_programs("Koristim Windows 10 i iOS 18.", rewrite).is_empty());
+}
+
+/// ISSUES.md I-194: a period, a comma or a colon behind the hour ends the
+/// phrase as the end of the text does. SP 2001 *pét*: priti ob petih |ob 5h|.
+#[test]
+fn a_slovenian_hour_before_a_punctuation_mark() {
+    assert_slovenian(&[
+        ("Pridem ob 5.", "Pridem ob petih."),
+        ("Dobimo se ob 1.", "Dobimo se ob enih."),
+        ("Pridem ob 5, prav?", "Pridem ob petih, prav?"),
+        ("Pridem ob 5. Prinesi kruh.", "Pridem ob petih. Prinesi kruh."),
+        ("Ob 13: kosilo", "Ob trinajstih: kosilo"),
+        ("(pridem ob 5.)", "(pridem ob petih.)"),
+        ("„Pridem ob 5.“", "„Pridem ob petih.“"),
+        ("Pridem ob 5...", "Pridem ob petih..."),
+        ("Pridem ob 5.\nna kosilo", "Pridem ob petih.\nna kosilo"),
+        // As before
+        ("Pridem ob 5", "Pridem ob petih"),
+        ("ob 5. uri", "ob peti uri"),
+        ("ob 5. minuti", "ob peti minuti"),
+        ("ob 10. obletnici", "ob deseti obletnici"),
+        ("ob 5, 6 in 7", &numbers(Slovenian, "ob 5, 6 in 7")),
+    ]);
+    assert!(numbers(Slovenian, "ob 5.30").contains("petih"));
 }
 
 /// A Slovenian listener's report of 2026-11-24: a whole hour before uri is
