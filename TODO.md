@@ -16,16 +16,21 @@ They do not run yet: steps on the maintainer's side are open, and they are not a
 
 ## The results of the listening test (2026-12-26)
 
-- [x] Ranges behind a verb: *Igra ima 1-6 igrača*, *Traje 1-2 godine* (I-125, I-140; the commit of this entry)
-- [x] SAPI5 finds the voice for every language id (I-132; the commit of this entry)
+The maintainer went through the listening test and wrote 51 lines into the Croatian accent queue. What they confirmed is removed from here and from ISSUES.md, with the 14 issues they left to Claude to test (I-9, I-62 to I-68, I-70 to I-73, I-114, I-136): each was run with a settings folder of its own, through the command-line program, the SAPI5 driver, the Configurator and the NVDA driver, and I-9 with the configuration code of the installed NVDA.
 
-## The listening test (2026-12-26)
+Decisions (the maintainer's, 2026-12-26):
+- Croatian, Serbian and Bosnian have the same accents, in ekavian, ikavian and ijekavian spelling, unless the maintainer asks for a difference.
+- Every verb has the dictionary's accent in the present, in all three (*odgòvara, instàlira*). The accent queue wins where it says otherwise.
+- No long vowel behind the accent, but in a word marked so (*Junaak, Nivoo*).
+- The sixteen issues with nothing to hear stay open until something shows that they are right.
 
-The maintainer goes through the fixes that wait for a confirmation with two text files of sentences and what is to be heard. Each sentence is put through the text processing of the installed NVDA first. The results of the second file came the same day: sixteen issues confirmed and removed, and one new:
+In order:
 
-1. [x] The degree sign and the period of a file name in NVDA (I-198; the commit of this entry)
-
-- [ ] Remove from both files what the maintainer confirms (the first file is still to be heard)
+1. [x] One set of accents for the three languages (I-199; the commit of this entry)
+2. [x] The accent queue and the words of the results (I-200; the commit of this entry)
+3. [x] Ranges behind a verb: *Igra ima 1-6 igrača*, *Traje 1-2 godine* (I-125, I-140; the commit of this entry)
+4. [x] SAPI5 finds the voice for every language id (I-132; the commit of this entry)
+5. [ ] The maintainer's check by ear, with one text file, as before
 
 Left for later:
 
@@ -35,29 +40,9 @@ Left for later:
 
 ## A fourteenth code review of `beta` (2026-12-26)
 
-Twenty findings, I-173 to I-192. Each was confirmed before anything was changed: seventeen on the old engine, and I-178, I-191 and I-192 by reading the code. The maintainer decided two of them the same day: ranges of three digits (I-189) and the entries of the user's dictionary (I-191).
+Twenty findings, I-173 to I-192; one is left to confirm:
 
-In order:
-
-1. [x] *36 točka 6.*, a fault of I-170 (I-173; the commit of this entry)
-2. [x] *s 1 stavkom* (I-174; the commit of this entry)
-3. [x] *s 1 retkom i 1 stupcem* (I-175; the commit of this entry)
-4. [x] *2 obavijesti* (I-176; the commit of this entry)
-5. [x] *Instaliranje 1 dodatka* (I-177; the commit of this entry)
-6. [x] The offset of a time zone in the NVDA add-on (I-178; the commit of this entry)
-7. [x] *Soba za 2 s doručkom* (I-180; the commit of this entry)
-8. [x] *Od 1. radim* (I-181; the commit of this entry)
-9. [x] *s 24. na 25. prosinca* (I-182; the commit of this entry)
-10. [x] *od 1 €*, *za 1 min* (I-183; the commit of this entry)
-11. [x] *3. po veličini* (I-184; the commit of this entry)
-12. [x] *u 5. min* (I-185; the commit of this entry)
-13. [x] *2 kolege*, *1 oko*, *51 lipa* (I-186; the commit of this entry)
-14. [x] *90-ih, 10-ak, 5-ero* (I-187; the commit of this entry)
-15. [x] *Pobijedili su 3–1* (I-188; the commit of this entry)
-16. [x] *200-250 ml* (I-189; the commit of this entry)
-17. [x] *Napravio sam to sam* (I-190; the commit of this entry)
-18. [x] The user's dictionary entries are plain text (I-191; the commit of this entry)
-19. [x] The log of the Apple speech extension (I-192; the commit of this entry)
+1. [x] The log of the Apple speech extension (I-192; the commit of this entry)
 
 A question for the Slovenian tester:
 
@@ -69,32 +54,11 @@ Left for later, read as before this round:
 - [ ] *Bila je 1. na cilju*: an ordinal before a preposition is the cardinal
 - [ ] *1–4* as a result is *jedan do četiri*
 
-## The accent queue of 25 December (2026-12-25)
-
-- [x] The 162 lines of the Croatian queue, in Serbian and Bosnian too, and the spellings of two words told apart by the sentence (I-171; 7f22fe3a)
-- [x] *luka* long but for the onion, *šuma* short but for the noise and the verb, *kod* long after *bar, QR, PIN, PUK* (I-172; 79cc3b91, and *kod* at the end of a sentence in the commit after it)
-
 ## A thirteenth code review of `beta` (2026-12-25)
 
-Fourteen findings, I-155 to I-168, each confirmed on the old engine before anything was changed; I-169 was found on the way. The fixes of the numbers were then read by reviewers of their own, three times, and what they found was fixed with them.
+Fourteen findings, I-155 to I-168; one is left to confirm:
 
-In order:
-
-1. [x] Anniversaries and places over a thousand: *1700. godišnjica* (I-155; the commit of this entry)
-2. [x] Clock times with a hyphen: *8:30-16:00* (I-156; the commit of this entry)
-3. [x] Ordinals behind the part of a law: *Stavak 1. primjenjuje se* (I-157; the commit of this entry)
-4. [x] Nouns that look like verbs: *bez 1 krumpira* (I-159; the commit of this entry)
-5. [x] 1 and 2 behind *igrač, uređaj, ekran* (I-160; the commit of this entry)
-6. [x] A unit before a dash or an arrow: *22 °C→24 °C* (I-161; the commit of this entry)
-7. [x] A date behind what is measured: *Temperature od 5.3. do 10.3.* (I-162; the commit of this entry)
-8. [x] Several classes with letters: *5. a i 5. b razreda* (I-163; the commit of this entry)
-9. [x] The gender in a Slovenian range with a decimal: *2-2,5 metrov* (I-165; the commit of this entry)
-10. [x] *za 1-1,5 godinu* (I-166; the commit of this entry)
-11. [x] The unit on both numbers: *10%-20%* (I-167; the commit of this entry)
-12. [x] `cargo xtask install` with `CARGO_BUILD_TARGET` (I-168; the commit of this entry)
-13. [x] *1. problem*, *1. tim*, found on the way (I-169; the commit of this entry)
-
-14. [x] *Članak 5.* at the end of a sentence is *članak peti* too, the maintainer's answer to the question of this round (I-170; the commit of this entry)
+1. [x] `cargo xtask install` with `CARGO_BUILD_TARGET` (I-168; the commit of this entry)
 
 Left for later, read as before this round:
 
@@ -107,75 +71,26 @@ Left for later, read as before this round:
 
 ## A twelfth code review of `beta` (2026-12-25)
 
-Twelve findings, I-142 to I-153, all in the reading of numbers and each confirmed on the old engine before anything was changed; I-154 was found on the way.
-
-In order:
-
-1. [x] File names: *125.pdf* (I-143; the commit of this entry)
-2. [x] Years before a small letter: *1995. osnovan* (I-144; the commit of this entry)
-3. [x] Ranges with a decimal: *0,5-1 ml* (I-145; the commit of this entry)
-4. [x] Steps in small letters: *1. otvorite* (I-146; the commit of this entry)
-5. [x] 1 and 2 before a verb, *1. dio* (I-149; the commit of this entry)
-6. [x] IP addresses: *192.168.100.200* (I-150; the commit of this entry)
-7. [x] *krajem 19. i početkom 20. stoljeća* (I-151; the commit of this entry)
-8. [x] Classes with a letter: *3. b razreda* (I-152; the commit of this entry)
-9. [x] *€5–10* (I-153; the commit of this entry)
-10. [x] *2. dana*, found on the way (I-154; the commit of this entry)
-
 Left for later:
 
-- [ ] A range of prices with a scale behind it: *$5–10 milijuna* (I-153)
-- [ ] A program's version whose name is not in the list, at the end of a sentence (I-142)
+- [ ] A range of prices with a scale behind it: *$5–10 milijuna*
+- [ ] A program's version whose name is not in the list, at the end of a sentence
 
 ## An eleventh code review of `beta` (2026-12-25)
 
-Seven findings, I-135 to I-141, each confirmed on the old engine before anything was changed. I-136 was confirmed by reading the code.
+Seven findings, I-135 to I-141; one is left to confirm:
 
-In order:
-
-1. [x] Decimals with a leading zero: *0.005 mg* (I-135; the commit of this entry)
-2. [x] The Configurator and a dictionary that is not UTF-8 (I-136; the commit of this entry)
-3. [x] Thousands before a dash, a unit or a degree sign: *10.000–15.000 kuna* (I-137; the commit of this entry)
-4. [x] Ranges of ordinals with one period: *5-7. listopada* (I-138; the commit of this entry)
-5. [x] *2-3x dnevno*, *2-3-dnevni* (I-139; the commit of this entry)
-6. [x] The gender in ranges from 1 to 5 or more: *1-6 igrača* (I-140; the commit of this entry)
-7. [x] The words formed from *dijeta* (I-141; the commit of this entry)
+1. [x] The gender in ranges from 1 to 5 or more: *1-6 igrača* (I-140; the commit of this entry)
 
 ## A tenth code review of `beta` (2026-12-25)
 
-Twelve findings, I-123 to I-134, each confirmed before anything is changed.
+Twelve findings, I-123 to I-134; five are left to confirm:
 
-In order:
-
-1. [x] *-ije-* of two syllables: *Dimitrijević*, *Kijev*, *popijena* (I-123; the commit of this entry)
-2. [x] Neuter nouns in *-e*: *21. stoljeće* (I-124; the commit of this entry)
-3. [x] Ranges that begin with 1: *1-2 dana* (I-125; the commit of this entry)
-4. [x] Ranges of ordinals with a blank before the hyphen: *10. - 15. svibnja* (I-126; the commit of this entry)
-5. [x] Slovenian *ob 1 šoli* (I-131; the commit of this entry)
-6. [x] Letters written with a combining mark (I-129; the commit of this entry)
-7. [x] Letters of neighbouring languages: *Erdoğan* (I-130; the commit of this entry)
-8. [x] SAPI5: the language ids of Serbian (I-132; the commit of this entry)
-9. [x] The CLI and arguments that are not UTF-8 (I-133; the commit of this entry)
-10. [x] Android: a slider moved twice quickly (I-134; the commit of this entry)
-
-## Prices still read wrongly (2026-12-24)
-
-Found in the review of the prices behind a dash or in brackets (I-106, confirmed).
-
-1. [x] Prices written *8,- €* (I-108; 07ab5c20)
-2. [x] A price or a number behind a telephone number (I-109; 07ab5c20)
-3. [x] Numbers in typographic quotation marks (I-118, found on the way; 37fdceaa)
-4. [x] A telephone number wholly in brackets (I-119, found on the way; 37fdceaa)
-5. [x] A telephone number whose plus sign the screen reader took, behind *tel.* (I-120, found on the way; 309843e7)
-6. [x] A number behind or before a no-break space (I-121, found on the way; 4a9116b1)
-
-To check by ear (the maintainer), in NVDA with the punctuation level "none" or "some":
-- *Kava 8,- €*, *Cijena: 1.250,- €*, *Cijena: 8,- € - 10,- €* (I-108).
-- *Taksi +385 91 234 5678 - 20 €*, *Nazovi +385 91 234 5678 - 24 sata dnevno*, *Taksi 091 234 5678 - 20 €* (I-109).
-- *„Kava 8 €“*, *„7. listopada“*, *„1. mjesto“* (I-118).
-- *Ivan (091 234 5678)* (I-119).
-- *Tel. +385 91 234 5678* with NVDA's punctuation level "none" (I-120).
-- With a narrow no-break space (U+202F) for each blank, since NVDA sends an ordinary blank for U+00A0: *do 7. listopada*, *u 1. razredu*, *za 2 kuće*, *ima 1 000 000 ljudi*, *Nazovi 091 234 5678* (I-121).
+1. [x] Ranges that begin with 1: *1-2 dana* (I-125; the commit of this entry)
+2. [x] Letters of neighbouring languages: *Erdoğan* (I-130; the commit of this entry)
+3. [x] SAPI5: the language ids of Serbian (I-132; the commit of this entry)
+4. [x] The CLI and arguments that are not UTF-8 (I-133; the commit of this entry)
+5. [x] Android: a slider moved twice quickly (I-134; the commit of this entry)
 
 ## The tests
 
@@ -189,39 +104,28 @@ Two findings, I-115 and I-116, and I-117, found on the way. I-115 (NVDA and a `s
 
 ## An eighth code review of `beta` (2026-12-24)
 
-Five findings, I-110 to I-114. Only digit by digit does anything sound different (I-111).
+Five findings, I-110 to I-114; two are left to confirm:
 
-In order:
-
-1. [x] Digit by digit, a dash before a number is not a minus (I-111; the commit of this entry)
-2. [x] A dictionary with a letter that is not UTF-8 keeps its other entries and is reported (I-114; the commit of this entry)
-3. [x] A SAPI5 voice does not miss settings saved while it reads them, and no reader finds a file half written (I-112; the commit of this entry)
-4. [x] Android: an unforced rate or pitch of 1.0 reads as normal (I-110; 3a503570). The same rule for iPhone and Mac was taken out again: there was never a 1.0 for them (the commit of this note)
-5. [x] A failed reading of the nights' list ends the nightly's step (I-113; the commit of this entry)
+1. [x] Android: an unforced rate or pitch of 1.0 reads as normal (I-110; 3a503570). The same rule for iPhone and Mac was taken out again: there was never a 1.0 for them (the commit of this note)
+2. [x] A failed reading of the nights' list ends the nightly's step (I-113; the commit of this entry)
 
 To check by hand (the maintainer):
 - On an Android phone: an update over 1.0 with the rate moved and not forced (I-110).
-- Digit by digit: *Radno vrijeme 8:00 - 16:00*, *20 - 30*, *Temperatura -5* (I-111).
-- The Configurator: save the settings and a dictionary while a SAPI5 voice speaks (I-112).
 
 ## A seventh code review of `beta` (2026-12-24)
 
-Eight findings of a review of `beta`, each confirmed before anything was changed: I-97 to I-104, and what the sixth of them showed of the nightly's groups, I-105. Only the prices of I-98 sound different.
+Eight findings of a review of `beta`, each confirmed before anything was changed: I-97 to I-104, and what the sixth of them showed of the nightly's groups, I-105.
 
 In order:
 
-1. [x] NVDA: the engine is destroyed only when the speech thread has ended (I-97; the commit of this entry)
-2. [x] A dash after a price is not a minus (I-98; the commit of this entry)
-3. [x] After a panic the engine puts the user's voice, language and settings back (I-99; the commit of this entry)
-4. [x] The length of a long silence does not run over (I-100; the commit of this entry)
-5. [x] The Linux packages are built from the tarball just made (I-101; the commit of this entry)
-6. [x] A nightly can be repeated after its TestFlight upload (I-102), and its build goes to the groups the variable names (I-105; the commit of this entry)
-7. [x] A passing fault of App Store Connect does not end the nightly (I-103; the commit of this entry)
-8. [x] macOS: the installed removal script removes its own installation (I-104; the commit of this entry)
+1. [x] After a panic the engine puts the user's voice, language and settings back (I-99; the commit of this entry)
+2. [x] The length of a long silence does not run over (I-100; the commit of this entry)
+3. [x] The Linux packages are built from the tarball just made (I-101; the commit of this entry)
+4. [x] A nightly can be repeated after its TestFlight upload (I-102), and its build goes to the groups the variable names (I-105; the commit of this entry)
+5. [x] A passing fault of App Store Connect does not end the nightly (I-103; the commit of this entry)
+6. [x] macOS: the installed removal script removes its own installation (I-104; the commit of this entry)
 
 To check by hand (the maintainer):
-- NVDA: reset the configuration (NVDA+Ctrl+R), exit, and change the synthesizer, in the middle of a long text at a slow rate (I-97).
-- *Karta 20 € - (novo)* and *Stanje 20 €-* (I-98).
 - On the Mac: `./install.sh ~/laprdus-test` of the tarball, then the removal command it prints (I-104); the Linux packages with an older `laprdus-*.tar.xz` in `dist/linux-packages/` (I-101).
 
 ## A sixth code review of `beta` (2026-12-23)
@@ -246,30 +150,10 @@ Three findings of a review of `beta`, each reproduced before anything was change
 In order:
 
 1. [x] The build steps take what Cargo built from the folder Cargo names (I-91; the commit of this entry)
-2. [x] The emoji step leaves the text's own spaces alone (I-92; the commit of this entry)
-3. [x] Slovenian: the clause marks are noncharacters (I-93; the commit of this entry)
+2. [x] Slovenian: the clause marks are noncharacters (I-93; the commit of this entry)
 
 To check by hand on Windows (the maintainer):
 - `cargo xtask windows` and `cargo xtask windows-legacy` stage the programs in `dist/` as before.
-- NVDA in Excel with the emoji switched on: a cell's contents, a pause, its address.
-
-## The third accent queue of 2026-12-23
-
-The maintainer's Croatian queue: 55 lines, and the related words named after the report (I-86), for Serbian and Bosnian too. The other queues are empty.
-
-Decisions (the maintainer's, 2026-12-23):
-- Against the dictionaries, as marked: *kȃt*, *tígar*, *máfija*, *náučnik*, *fantázija*, *mafijáš*. The plural *katovi* stays short.
-- *distanca* has a short *a*, distànca, in every case.
-- Words related to a corrected one are always corrected too, after trusted sources (`AGENTS.md`, "Accent queues").
-- A Croatian accent goes into Serbian and Bosnian too, unless it is written for one language alone (`AGENTS.md`).
-
-1. [x] The words in every form, and the readings by the clause (I-86; the commit of this entry)
-2. [x] The same in Serbian and Bosnian, with the metres and grams of I-81 (the commit of this entry)
-3. [x] The Croatian tester's lists of 8 to 17 December (I-35, I-43, I-48, I-49, I-51 to I-53, I-57, I-58, I-76) in Serbian and Bosnian, by the maintainer's answer (I-87; the commit of this entry)
-4. [x] The words of October and of 26 November (I-3) in Serbian and Bosnian, by the maintainer's answer, some 490 entries (I-88; the commit of this entry)
-5. [ ] The maintainer's check by ear
-6. [x] Serbian: *rekao*, *rekla* no longer have the accent of *reka*; *izrekao* and its like in the three languages (I-89; the commit of this entry)
-7. [x] *lepeza* on the second syllable, long; *leptir*, *beležiti*, *mlekar* and the words formed from them (I-90; the commit of this entry)
 
 ## The settings on the iPhone, Liquid Glass and dark mode (2026-12-23)
 
@@ -285,8 +169,7 @@ In order:
 
 1. [x] Apple: the settings on three screens, the notes, Liquid Glass on the Speak button (I-83; the commit of this entry)
 2. [x] Android: the window behind the screens is dark in dark mode too, so nothing light flashes before the first screen (the commit of this entry)
-3. [x] Windows: what was still light in the Configurator's dark mode, high contrast, and a switch while a dialog is open (I-84); the installer (the commit of this entry)
-4. [ ] The maintainer's check with VoiceOver on the iPhone: the scrolling, and whether the notes below the groups are wanted as stops
+3. [ ] The maintainer's check with VoiceOver on the iPhone: the scrolling, and whether the notes below the groups are wanted as stops
 
 ## Voice tags, SSML and a pause between words (2026-12-22)
 
@@ -311,8 +194,7 @@ In order:
 9. [x] The Configurator, with both settings. The dialog keeps its height, the rows of the pauses and the options stand closer; its test runs on Windows only
 10. [x] The documents: the user guide and the add-on's four manuals (4.4, 4.10, 4.11), the changelogs, the developer guide and `.claude/rules/markup.md`
 11. [x] The pause between words in steps of 5 ms (the commit of this entry). Android and Apple moved it by 50 ms, NVDA and the Configurator by 10, far too coarse for a silence between words. On Android and Apple the slider goes by 5 ms up to 200 ms and by 50 ms above, so that it stays short for a screen reader; the engine took any millisecond already
-12. [x] A second check of the whole, with two independent reviews (I-80; the commit of this entry)
-13. [ ] The maintainer's check by ear: emphasis, the melody over a change in the middle of a sentence, the pause between words at several rates, the tags under NVDA; and JAWS, which no test of ours runs
+12. [ ] The maintainer's check by ear: emphasis, the melody over a change in the middle of a sentence, the pause between words at several rates, the tags under NVDA; and JAWS, which no test of ours runs
 
 ## The feedback folder (2026-12-17)
 
@@ -326,10 +208,8 @@ Decisions (the maintainer's, 2026-12-17):
 
 In order:
 
-1. [x] Croatian: the sixth list and *navodi* by context (I-76; the commit of this entry). Every word of the list is read as marked; 446 spellings and 2,320 sentences of hr500k move, all of the list and its families; Serbian, Bosnian and Slovenian as before
-2. [x] *emoji* and *One UI* in the bundled dictionary, *emodži* on its o in every form (I-77; the commit of this entry). The Slovenian `forms.txt` regenerated: one form shorter, 96,217
-3. [x] Questions for the testers in their folders (`pitanja_2026-12-17.txt`): eleven new ones for the Croatian tester and the ten of 15 December again; *emódži* and One UI for the Slovenian tester, and the twelve earlier ones again
-4. [x] The full check and an independent review: the workspace tests (366), the front end old against new over 104,931 spellings in the four languages and 24,763 sentences, every golden hash old against new (119 of 68,207 renderings differ, each in a line with a word of the round). The review found commands and "let us" forms read as the present, and cues of *navodi* that fired on surnames, adverbs and nouns; fixed, with its sentences in the test. Left for the tester's answer: a command after its object or an adverb (*Tipku zadrži dvije sekunde*) is read as the present
+1. [x] Questions for the testers in their folders (`pitanja_2026-12-17.txt`): eleven new ones for the Croatian tester and the ten of 15 December again; *emódži* and One UI for the Slovenian tester, and the twelve earlier ones again
+2. [x] The full check and an independent review: the workspace tests (366), the front end old against new over 104,931 spellings in the four languages and 24,763 sentences, every golden hash old against new (119 of 68,207 renderings differ, each in a line with a word of the round). The review found commands and "let us" forms read as the present, and cues of *navodi* that fired on surnames, adverbs and nouns; fixed, with its sentences in the test. Left for the tester's answer: a command after its object or an adverb (*Tipku zadrži dvije sekunde*) is read as the present
 
 ## Android: a message after an action on a dictionary entry (2026-12-16)
 
@@ -358,44 +238,14 @@ Decision (2026-12-16): `Engine::set_params()` goes on leaving the pauses after c
 In order:
 
 1. [x] The pause getters answer the pauses that are spoken, also after the parameters were set in one call (I-74): 825c1e6
-2. [x] NVDA: no Laprdus menu on the sign-in screen and other secure screens (I-75)
-
-To check by hand on Windows (the maintainer):
-- NVDA on the sign-in screen, with the settings copied to it (NVDA's General settings, "Use currently saved settings during sign-in and on secure screens"): the NVDA menu has no Laprdus submenu, and Laprdus speaks as before. In the ordinary session the submenu is there and both items work.
 
 ## A third code review of `beta` (2026-12-15)
 
 Seven findings of a review of the whole of `beta`, each checked against the code: I-67 to I-73. The maintainer's word: fix all, and make sure nothing breaks. As in the two rounds below, every fix only adds tolerance: a file that is read right today is read the same way, and the audio of the golden corpus is the same before and after.
 
-Decision (2026-12-15): a switch of `settings.json` under NVDA (I-73) is read as I-66 reads a number. A real `true` or `false` is itself; text that plainly says so (`"true"`, `"false"`, `"1"`, `"0"`, `"yes"`, `"no"`, `"on"`, `"off"`) and a number are taken, so what turns a switch on under NVDA today still does; anything else is the default. The review had proposed a real boolean alone.
-
 In order:
 
-1. [x] A spelling entry that reads like an announcement is spoken as text, and no longer ends the host (I-67): 58e0d35
-2. [x] A `settings.json` that is there is never written by a reading (I-68): 930a707
-3. [x] The user's dictionaries also where no `settings.json` can be written: the engine, SAPI5, the command-line program (I-69): 8e6a7c5
-4. [x] The Configurator's dictionary editor reads the keys the engine reads: `character`, `pronunciation`, `emoji`, `text` (I-70): 08364c0
-5. [x] The Configurator's dictionary editor reads `\uXXXX` (I-71): 37ca7c9
-6. [x] A commented-out key inside an accent lexicon entry is a comment (I-72): 9b40412
-7. [x] NVDA: a switch of the wrong kind reads as its default (I-73): a19929e
-
-To check by hand on Windows (the maintainer):
-- The Configurator's dictionary editor with a `spelling.json` written as the manual shows (`character`, `pronunciation`): the entries are listed, and still there after a save.
-- NVDA with `"force": {"speed": "false"}` in `settings.json`: NVDA's rate slider works.
-
-## A second code review of `beta` (2026-12-15)
-
-A review of the three fixes below found three faults in them, each checked against the code: I-64, I-65, I-66. As before, every fix only adds tolerance: a file that is read today is read the same way.
-
-Decisions (the maintainer's, 2026-12-15):
-- A dictionary that is JSON but for `//` and `/* */` comments is read whole and not reported, like one with trailing commas. `settings.json` stays as it is: a comment there still means the defaults.
-- The Configurator's own dictionary reader, which the review did not cover, finds the entries with the engine's scanner in the same round.
-
-In order:
-
-1. [x] A slip in one dictionary entry costs that entry, not every entry after it (I-64): a507227
-2. [x] Comments in a dictionary; the Configurator reads the entries as the engine does (I-65): 1911ec3
-3. [x] NVDA: a value of the wrong kind in `settings.json` costs only itself (I-66): 7435aba
+1. [x] The user's dictionaries also where no `settings.json` can be written: the engine, SAPI5, the command-line program (I-69): 8e6a7c5
 
 ## A code review of `beta` (2026-12-15)
 
@@ -404,8 +254,6 @@ Three findings of a code review, each checked against the code: I-61, I-62, I-63
 In order:
 
 1. [x] The voice files are packed without a key; a key that is still named gets a warning (I-61): 00c2e1a
-2. [x] NVDA: the user's dictionaries also without a readable `settings.json` (I-62): 6b6a9b3
-3. [x] A hand-edited dictionary keeps its entries: trailing commas forgiven, a broken file read entry by entry as in 1.0, and a report of such a file (I-63): c6ec3d2
 
 ## The feedback folder (2026-12-15)
 
@@ -417,19 +265,13 @@ Decisions (the maintainer's, 2026-12-15):
 
 In order:
 
-1. [x] Croatian: the fifth list, the names and the readings by context (I-58): d5303e8
-2. [x] Slovenian: compounds of samo- (I-59): ddca916
-3. [x] App names in the four languages (I-60): 4e2cb90
-4. [x] Questions for the testers in their folders (`pitanja_2026-12-15.txt`)
-5. [x] The full check, an independent review, the merges, build 64 on the devices, the push
+1. [x] Questions for the testers in their folders (`pitanja_2026-12-15.txt`)
+2. [x] The full check, an independent review, the merges, build 64 on the devices, the push
    - [x] An independent review of the three: 14 readings that had become worse, all fixed before the commits but the river's Amazonu and Amazonom (I-60); their sentences are in the tests
    - [x] `beta`: the workspace tests (349, none failed); the front end over 131,000 spellings, old (252664d) against new: 708 move in Croatian, 7 in Serbian and Bosnian (the app names), 41 in Slovenian; the golden corpus: 100 of 68,207 renderings differ, 37 Croatian and 3 Slovenian lines, each with a word of the three issues
    - [x] The merges, without conflicts: `beta` into `dev` (1bb553f), `dev` into `lang-pl` (5de2976), `lang-en` (109a089) and `lang-es-419` (0bff556), those into `lang-wip` (372818f, the same patch as `dev`'s); the workspace tests pass on each (349, 397, 416, 375 and 489)
    - [x] Build 64 from `lang-wip` (3e7844b) on the Mac (/Applications, the app and the extension at 64) and the S22 (versionCode 64, an empty crash log; the nine non-UI instrumented classes pass one by one, 70 tests); the six branches pushed; "Build and test" passed on `beta`, `dev` and `lang-wip` (runs 49481443279, 49481443142, 49481501585), "Linux packages" on `beta` and `dev` (49481443307, 49481446817)
    - [x] Build 64 on the iPhone (2.1.0 build 64), once it was unlocked
-6. [x] The maintainer's report on build 64, the same day: the bare *dokument* still on the wrong syllable. *dokumènt* and *eksponènt* like their other forms; *element* stays èlement (the maintainer's decision; I-58): c733b0f
-   - [x] The merges without conflicts; the workspace tests pass on `beta` (349) and `lang-wip` (489); of 131,000 spellings, old against new, only *dokument* and *eksponent* move, in Croatian alone
-   - [x] Build 65 from `lang-wip` (8981a29) on the Mac, the S22 (versionCode 65, an empty crash log; the nine non-UI instrumented classes pass, 70 tests) and the iPhone (2.1.0 build 65); the six branches pushed; "Build and test" passed on `beta`, `dev` and `lang-wip` (runs 49497698911, 49497699971, 49497697939, the last on its second attempt: a download of the Android job had failed), "Linux packages" on `beta` and `dev` (49497698909, 49497699908)
 
 ## The feedback folder (2026-12-11, evening)
 
@@ -441,9 +283,8 @@ Decisions (the maintainer's, 2026-12-11, evening):
 
 In order:
 
-1. [x] Croatian: napredak in every form, long on the first syllable; paket's forms with an ending, long on the second; pakètić and nàpredovati by the dictionaries (I-57): 82e2c2f
-2. [x] The questions file of 2026-12-11 for the Croatian tester: the three words added, with pakètić and nàpredovati (items 14 to 16 of an evening section; no question, the maintainer decided paket)
-3. [x] The full check (workspace tests, the front end and the golden corpus old against new), the merges, build 63 on the devices, the push
+1. [x] The questions file of 2026-12-11 for the Croatian tester: the three words added, with pakètić and nàpredovati (items 14 to 16 of an evening section; no question, the maintainer decided paket)
+2. [x] The full check (workspace tests, the front end and the golden corpus old against new), the merges, build 63 on the devices, the push
    - [x] `beta`: the workspace tests (344, none failed); the front end over 23,852 words, old against new: only paketi, paketima and paketom move (the list has no other form of the words), in Croatian; the golden corpus old against new, every set: no rendering changed (its one form of the words, *napreduje*, was right before)
    - [x] The merges, without conflicts but for `ISSUES.md` on `lang-pl` (its open I-34 and I-23 kept): `beta` into `dev` (dc149b7; the two differ in the version files of 2.1.0 alone), `dev` into `lang-pl` (31afd24), `lang-en` (b4fae4e) and `lang-es-419` (e55c432), those into `lang-wip` (a35cdc0, 77a4820, 673ed8d). Each branch's change to `src` and `docs` is `beta`'s, line for line. The workspace tests: `lang-pl` 392, `lang-en` 410, `lang-es-419` 370, `lang-wip` 483, none failed
    - [x] Build 63 from `lang-wip` (cfbc9d9) on the Mac (/Applications, the app and the extension at 63, the extension registered from there, the new entries in its binary), the iPhone (2.1.0 build 63) and the S22 (versionCode 63, an empty crash log; the nine non-UI instrumented classes pass one by one, 70 tests); the six branches pushed; "Build and test" passed on `beta`, `dev` and `lang-wip` (runs 48869832554, 48869832099, 48869835970), "Linux packages" on `beta` and `dev` (48869832556, 48869831777). On `dev` both had first failed on the network (the Gradle plugin foojay-resolver-convention; an Ubuntu mirror in the middle of a sync, "File has unexpected size") and passed when their failed jobs were run again
@@ -459,14 +300,8 @@ Decisions (the maintainer's, 2026-12-11):
 
 In order:
 
-1. [x] hr, sr, bs: one before a feminine noun in -e, 1 minute (I-50): b50a7d6
-2. [x] Croatian: the tester's fourth list and the words of answer 17 (I-51): 2d1f0ac
-3. [x] Croatian: vremena and imena, the plural and the genitive singular (I-52): 5f3cf45
-4. [x] Croatian: prava, pravo before a noun the adjective (I-53): 1fc0f93
-5. [x] The r of the Slavic languages (I-55): d6763bd
-6. [x] Slovenian: the long a (I-56): d6763bd
-7. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-11.txt`, with listening files in `zvuk_2026-12-11/`: the r before and after, and an A/B of one tap or a short trill at the start of a word after a vowel): d6763bd
-8. [x] The full check, an independent review, the merges, build 62 on the devices, the push
+1. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-11.txt`, with listening files in `zvuk_2026-12-11/`: the r before and after, and an A/B of one tap or a short trill at the start of a word after a vowel): d6763bd
+2. [x] The full check, an independent review, the merges, build 62 on the devices, the push
    - [x] An independent review of I-50 to I-54: six findings, all fixed in ed95db8 (the neuters in -đe, -će, -ce and Serbian 1 minuti; padežem and the imperative dopuni; vremena after a word of quantity and ona; pravo je with a predicate, imati and governing nouns; the Slovenian verb overja)
    - [x] The workspace tests on `beta` pass; the golden corpus, old (e232efe) against new: Josip's 9,066 renderings unchanged, every hr, sr and bs difference has an r in its spoken words (dolar, tri, četiri and razmak count), and the Slovenian ones without an r come from the long a alone (250 of 1,493 rendered by a build without the shorter a: all equal to old)
    - [x] An independent review of I-55 and I-56: no fault in the code; fixed in ddaaaa4: a lone letter R after a vowel (Slovenian "veliki R", "Obrisano R") had the shortest r and now has the word-start form; the acoustic test's "still a contact" could pass on a stop's dip, so the segments of each r are tested in `builder.rs`; the docs' lengths of táta and téta were the words', and not every rendering with an r changed
@@ -493,9 +328,8 @@ The maintainer's decisions of the morning hold: Croatian only, on `beta`, then `
 
 In order:
 
-1. [x] Croatian: ljubimac and narudžba in every form, and the feminine ljubimica and narudžbenica by the dictionaries (I-48): 0ec6daf
-2. [x] The questions file of 2026-12-10 for the Croatian tester: the two words added (items 14 and 15), and ljubimica asked (16); the morning's questions of both testers listed below: 5fc84e5
-3. [x] The full check (workspace tests, the golden corpus old against new), the merges, build 61 on the devices, the push
+1. [x] The questions file of 2026-12-10 for the Croatian tester: the two words added (items 14 and 15), and ljubimica asked (16); the morning's questions of both testers listed below: 5fc84e5
+2. [x] The full check (workspace tests, the golden corpus old against new), the merges, build 61 on the devices, the push
    - [x] Build 61 from `lang-wip` (f3d9bfd) on the Mac (/Applications, the app and the extension at 61, the extension registered from there), the iPhone (2.1.0 build 61) and the S22 (versionCode 61, an empty crash log; the seven non-UI instrumented classes pass one by one, 45 tests); `lang-pl` (382), `lang-en` (400) and `lang-es-419` (360) pass the workspace tests; the six branches pushed; "Build and test" passed on `beta`, `dev` and `lang-wip` (runs 48572959627, 48572962476, 48573065810), "Linux packages" on `beta` and `dev` (48572959623, 48572962966)
    - Found on the way: run together in one `am instrument` call, the seven classes fail `LaprdusTTSEngineEndToEndTest.aSlovenianUserEntryAppliesInSlovenianOnly` ("the entry of user_sl.json is not applied in Slovenian"), twice in a row; alone and with its own class it passes. State left by an earlier class; not looked into
 
@@ -510,12 +344,8 @@ Decisions (the maintainer's, 2026-12-10):
 
 In order:
 
-1. [x] Croatian: the tester's third list, every form of each word (I-43): 2f02db9
-2. [x] nijedan in Croatian, Serbian and Bosnian (I-44): 2f02db9
-3. [x] HRT in capitals spelled, in Croatian (I-45): d4011bd
-4. [x] Slovenian app names (I-47): cb169ee
-5. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-10.txt`): 25f0151
-6. [x] The full check, an independent review, the merges, build 60 on the devices, the push
+1. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-10.txt`): 25f0151
+2. [x] The full check, an independent review, the merges, build 60 on the devices, the push
    - [x] An independent review of the round: five findings, all fixed in 930b0dd (second commands after i, samo, molim vas read as the present; nijednu; the twins of napad, pravo, tragedija, svjetonazor; Windows, the possessives of Google and YouTube; this file's commits). Found with it: the dictionary's Vindous had made Slovenian Windows meni the verb
    - [x] The golden corpus, old against new: every difference is a word of the round (Croatian: the list, HRT, nijedan; Serbian and Bosnian: the dictionary's boost and iPhone; Slovenian: the app names and the same two)
    - [x] The merges: `beta` into `dev` (28506b0; the two differ in the version files of 2.1.0 alone), `dev` into `lang-pl` (03a9bf4), `lang-en` (d9f5afe) and `lang-es-419` (39be4e4), those into `lang-wip` (fb88f13, b04c561, 0842dea). On `lang-pl`, `lang-en` and `lang-wip` the fourteen technical words carry `"languages"`: hr, sr, bs, sl like every bundled entry there (tested in Polish and English); `lang-es-419` has no such field, and every bundled entry is Spanish too there, as before. `lang-wip`'s change equals `dev`'s file by file but for the conflict resolutions and the two branch tests; every branch passes the workspace tests; `lang-wip` renders hr, sr, bs, sl as `beta` does (golden corpus, every set)
@@ -533,23 +363,12 @@ Decisions (the maintainer's, 2026-12-09):
 
 In order:
 
-1. [x] Croatian: započeto, otključan, zaključan, heroj, zec, zečevi (I-35): 5ad51d7
-2. [x] Names in any case: Croatian, Serbian, Bosnian (I-36): 06d640f
-3. [x] Slovenian: naglasi (I-37): 7537d87
-4. [x] Slovenian: dvopičje, podpičje (I-38): 7537d87
-5. [x] Slovenian: the syllabic r (I-39): 56ada59
-6. [x] Slovenian: OptiLEX and the rest of Sloleks; the homographs (I-40). Sources compared on Fran before one wins; Sloleks's hand-checked entries are never overridden wholesale: 6632754
-   - [x] OptiLEX's stress in the network-accented forms it covers (Fran: 105 of 120 for OptiLEX)
-   - [x] The homographs audited; the top 100 read one way only go to the tester (no rule this round)
-   - [x] The sounds audited: OptiLEX's schwa not taken; the genitive plural in -l (del, pravil) stays [l], asked
-7. [x] Names in any case: Slovenian (I-41), before 6, whose Fran checks were still running; it takes OptiLEX's common words from the PDF: 7db7b06
-   Found with it: words in capitals with a syllabic r were spelled letter by letter in every language (I-42): 8611710
-8. [ ] The general notes again (I-4 to I-8): šok, HSignal, MP3; on the S22, what TalkBack sends for Backspace and Delete
+1. [ ] The general notes again (I-4 to I-8): šok, HSignal, MP3; on the S22, what TalkBack sends for Backspace and Delete
    - [x] I-5 to I-8 hold on the current code (their tests pass; HSignal "ha sìgnal", ESignal "e sìgnal")
    - [x] Samsung's TalkBack 16.0.01.0, read from its APK: Google's templates and its own "Izbrisano: %s", "Besedilo »%s« je izbrisano", now recognized: 6cffbf6
    - [ ] Log on the phone what it sends for Backspace and Delete in hr, sr, bs, sl (the phone was locked)
-9. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-09.txt` in the Slovenian and the Croatian folder): 39ed0ad
-10. [x] The full check, the merges, build 59 on the devices, the push
+2. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-09.txt` in the Slovenian and the Croatian folder): 39ed0ad
+3. [x] The full check, the merges, build 59 on the devices, the push
    - [x] `beta`: workspace tests (327), the NVDA driver through the runner (all but the 4 checks that need %APPDATA%), Windows-target clippy (one old warning), the golden corpus of hr, sr, bs, sl unchanged by 9baaee8
    - [x] An independent review of the round: five findings, all fixed in 9baaee8 (trije/štirje before a masculine plural, a deleted period after Izbrisano:, the homograph audit without č/š/ž, capitalized lemmas in the merge, the generator's mirror of -išče)
    - [x] The merges: `beta` into `dev` (1b75ab4; the engine, tools, tests, data and documents of the two are identical, they differ in the version files of 2.1.0 alone), `dev` into `lang-pl` (810c778), `lang-en` (44dc653) and `lang-es-419` (d5232dc), and those into `lang-wip` (6102b65, 2139869, c060692). Each branch: the workspace tests (`lang-pl` 375, `lang-en` 393, `lang-es-419` 353, `lang-wip` 466, none failed), its own language's renderings as before the merge, hr, sr, bs and sl's as on `beta`; `lang-wip`'s change from the merges is `beta`'s change to `dev`, file for file, except the deletion matcher of `engine.rs` (with `lang-en`'s language argument) and the order of TODO.md; the NVDA driver through the runner on `lang-wip` (262 checks, the 4 that need %APPDATA% fail on the Mac)
@@ -669,9 +488,8 @@ The maintainer's report of 2026-12-02: the Android app crashed at every start af
 1. [x] Android: the crash at every start (I-10), the saved voice in the voice dialog (I-11), `JniContractTest`, and two instrumented tests that had never run: e40c7ae
 2. [x] Apple: the saved voice in the voice picker (I-11): d3bb3ed
 3. [x] SAPI5: the tokens of 1.0 and of the betas (I-12), the voice's methods catch a panic (I-14): fbc18a6
-4. [x] NVDA: voice dictionaries follow the voices' names (I-13): fbc18a6; the test's output on Windows a5437c6
-5. [x] Build 43 on the S22, the Mac and the iPhone. On the Mac `say` speaks Josip, Zvonko, Krešimir and Boštjan. On the S22, with the maintainer's saved settings: all 82 instrumented tests; the migration from credential-encrypted storage, plain and stopped at each of the eight crash points; a reboot into it, locked (the service on the defaults, TalkBack speaking through it) and unlocked (the settings back, spoken with at once). No crash anywhere
-6. [x] Merge `beta` into `dev` (9c1777c, and 2818700 for a5437c6) and `dev` into `lang-pl` (183ab9b, and 7399872 for a5437c6: 8 files in conflict, all of this round; on `lang-pl` also `LaprdusPolish` of the first Polish test builds in `OLD_TOKENS`, the installer and the add-on, 24 pairs, the Apple string in Polish, and the Polish names in the voice dictionary tests). "Build and test" passes on `beta` and `dev`; the first run on `beta` stopped at the new test, which printed Đ to a cp1252 console (a5437c6)
+4. [x] Build 43 on the S22, the Mac and the iPhone. On the Mac `say` speaks Josip, Zvonko, Krešimir and Boštjan. On the S22, with the maintainer's saved settings: all 82 instrumented tests; the migration from credential-encrypted storage, plain and stopped at each of the eight crash points; a reboot into it, locked (the service on the defaults, TalkBack speaking through it) and unlocked (the settings back, spoken with at once). No crash anywhere
+5. [x] Merge `beta` into `dev` (9c1777c, and 2818700 for a5437c6) and `dev` into `lang-pl` (183ab9b, and 7399872 for a5437c6: 8 files in conflict, all of this round; on `lang-pl` also `LaprdusPolish` of the first Polish test builds in `OLD_TOKENS`, the installer and the add-on, 24 pairs, the Apple string in Polish, and the Polish names in the voice dictionary tests). "Build and test" passes on `beta` and `dev`; the first run on `beta` stopped at the new test, which printed Đ to a cp1252 console (a5437c6)
 
 Questions:
 - For the maintainer: the Windows parts (I-12, I-13, I-14) are tested by CI and by models of NVDA. The installer's `MoveDefaultVoice` and the add-on in a real NVDA are to be checked by hand (see "To confirm" in ISSUES.md).
@@ -680,26 +498,25 @@ Questions:
 
 The maintainer's request of 2026-12-01, after "Voices by language": fix the add-on's install tasks (I-9), remove Vlado, make Đedo of Josip, give every kind of dictionary a global file and one per language (user and bundled, chosen in every dictionary editor), and add bass and treble on every platform with more Laprdus settings in NVDA's voice settings. All of it goes on `beta` (2.0) by the maintainer's decision, although `beta` takes fixes only, then into `dev` and `lang-pl`. Decisions: a saved `vlado` is Josip; Đedo is derived from Josip (base pitch 0.75, Male, Senior) and stays native Serbian; the user's dictionaries win over the bundled ones (pronunciation: user language, user global, bundled language, bundled global); NVDA gets Bass, Treble, Volume boost, letter sounds, numbers as digits, the sentence, comma and newline pauses and the spelling speed as its own settings, taken once from `settings.json`; bass and treble 0-100, 50 leaves the sound exactly as it is, a shelf at 200 Hz and at 4 kHz from -12 to +12 dB. In order:
 
-1. [x] NVDA: the install tasks work on NVDA's real configuration (I-9): ab1f1f8
-2. [x] Vlado removed (recordings, data, registry); Đedo made of Josip: e4f3910
-3. [x] Platforms: a saved Vlado is Josip: e4f3910 (with 2)
-4. [x] Documents: Vlado removed, Đedo made of Josip: 6e559bb
-5. [x] Dictionaries by language: the engine: 5fda8ec
-6. [x] Dictionaries by language: the C API: 0457906
-7. [x] Dictionaries by language: NVDA: 8fa7b8c
-8. [x] Dictionaries by language: the Configurator: 85ee5b7
-9. [x] Dictionaries by language: Android: b656876
-10. [x] Dictionaries by language: Apple: 9f46093 (built by CI only)
-11. [x] Dictionaries by language: documents: 98f7c84 (with 18)
-12. [x] Bass and treble: the engine: a2b4387
-13. [x] Bass and treble: the C API and the CLI: 39bef51
-14. [x] Bass and treble: the Configurator: 7107aff
-15. [x] NVDA: bass, treble, volume boost, reading and spelling settings: a718ded
-16. [x] Bass and treble: Android: 13848ff
-17. [x] Bass and treble: Apple: 3131a3c (built by CI only)
-18. [x] Bass and treble and the NVDA settings: documents: 98f7c84
-19. [x] The full local rebuild (2026-12-01): `cargo xtask data`, `windows`, `windows-legacy`; `cargo test --release --workspace` (20 suites, every one passed) and `cargo fmt --check`; the NVDA add-on and the SAPI5 installer; every Python test of `tests/nvda` and `tests/windows` with a 64-bit Python (the SAPI5 driver test on x64 and on the legacy x64 driver, the legacy imports, the installer's languages); the Android unit tests, lint, the debug APK and the instrumented tests compiled. The old/new comparison against the library of 7aa979f (frozen corpus and hooks): every rendering the same but those of Vlado (now Josip) and of Đedo (now made of Josip). Not done: the APK on the phone; the Apple app (CI); Linux (CI)
-20. [x] Merge `beta` into `dev` (526c55d) and `dev` into `lang-pl`: first "Voices by language" (9608c5b, Polish strings a354278), then this round (29d82c8, Polish strings ee2c206); 17 voices in hr, sr and bs, 13 in sl and pl, 77 system voices on `lang-pl`. The old/new comparisons on `lang-pl`: the first changed only Josip in Slovenian (now Zvonko), the second only Vlado (now Josip) and Đedo (now made of Josip). The Polish texts of both are Claude's: a check by the Polish tester
+1. [x] Vlado removed (recordings, data, registry); Đedo made of Josip: e4f3910
+2. [x] Platforms: a saved Vlado is Josip: e4f3910 (with 2)
+3. [x] Documents: Vlado removed, Đedo made of Josip: 6e559bb
+4. [x] Dictionaries by language: the engine: 5fda8ec
+5. [x] Dictionaries by language: the C API: 0457906
+6. [x] Dictionaries by language: NVDA: 8fa7b8c
+7. [x] Dictionaries by language: the Configurator: 85ee5b7
+8. [x] Dictionaries by language: Android: b656876
+9. [x] Dictionaries by language: Apple: 9f46093 (built by CI only)
+10. [x] Dictionaries by language: documents: 98f7c84 (with 18)
+11. [x] Bass and treble: the engine: a2b4387
+12. [x] Bass and treble: the C API and the CLI: 39bef51
+13. [x] Bass and treble: the Configurator: 7107aff
+14. [x] NVDA: bass, treble, volume boost, reading and spelling settings: a718ded
+15. [x] Bass and treble: Android: 13848ff
+16. [x] Bass and treble: Apple: 3131a3c (built by CI only)
+17. [x] Bass and treble and the NVDA settings: documents: 98f7c84
+18. [x] The full local rebuild (2026-12-01): `cargo xtask data`, `windows`, `windows-legacy`; `cargo test --release --workspace` (20 suites, every one passed) and `cargo fmt --check`; the NVDA add-on and the SAPI5 installer; every Python test of `tests/nvda` and `tests/windows` with a 64-bit Python (the SAPI5 driver test on x64 and on the legacy x64 driver, the legacy imports, the installer's languages); the Android unit tests, lint, the debug APK and the instrumented tests compiled. The old/new comparison against the library of 7aa979f (frozen corpus and hooks): every rendering the same but those of Vlado (now Josip) and of Đedo (now made of Josip). Not done: the APK on the phone; the Apple app (CI); Linux (CI)
+19. [x] Merge `beta` into `dev` (526c55d) and `dev` into `lang-pl`: first "Voices by language" (9608c5b, Polish strings a354278), then this round (29d82c8, Polish strings ee2c206); 17 voices in hr, sr and bs, 13 in sl and pl, 77 system voices on `lang-pl`. The old/new comparisons on `lang-pl`: the first changed only Josip in Slovenian (now Zvonko), the second only Vlado (now Josip) and Đedo (now made of Josip). The Polish texts of both are Claude's: a check by the Polish tester
 
 Questions:
 - For the maintainer: Đedo is now Josip's recordings: by ear, his pitch, his tempo and his s in hr, sr and bs.
@@ -724,7 +541,6 @@ The maintainer's request of 2026-12-01 changes the rule "every voice speaks ever
 11. [ ] Merge `beta` into `dev` (done: 7d4e9c3, and again with this file) and `dev` into `lang-pl`; Polish names (Janusz, Franciszek, Piotr), the recorded voices left out of Polish. The merge into `lang-pl` waits for the maintainer's check of `beta`: tried on 2026-12-01 and backed out, 37 files conflict, and it needs the Polish manual and catalog, the Configurator's Polish table, `voice_stood_in` in Polish and the counts of 80 voices
 
 Questions:
-- With 13 to 18 tokens per language, which token does SAPI pick on a `<lang>` tag? Zvonko's are listed first and marked `VendorPreferred`; to be checked by hand after installing.
 - For the maintainer: by ear and by hand, the voice list of NVDA's voice settings changing with the Language combo (and Josip giving way to Boštjan for Slovenian), the SAPI5 voice names, the Configurator's note in place of the voice choice.
 - For the maintainer: install the debug APK on the phone (uninstalling the Laprdus signed with the other key first)?
 - For the maintainer: the Slovenian texts of the manual, the Configurator's note and the Android string are Claude's translations; a check by the Slovenian listener?
@@ -733,14 +549,9 @@ Questions:
 
 In the order the maintainer asked for:
 
-1. [x] Slovenian clock times, the listener's second answers (I-1, I-2): b915469
-2. [x] Croatian accents of the tester's 38 words (I-3): 3f91015
-3. [x] Android: TalkBack's deleted character (I-4): e63237e
+1. [x] Android: TalkBack's deleted character (I-4): e63237e
    - [ ] On the phone: install the debug APK, delete characters with TalkBack in a text field, and read in `SpeechRequestLog` what TalkBack sends (the phone was not connected on 2026-11-26)
-4. [x] "šok" read "šokej": whole-word dictionary entries next to č, ć, đ, š, ž (I-5): 9a0852f
-5. [x] MP3, MP4, MPEG4, ID3 never ordinals (I-6): 530a91e
-6. [x] HSignal, ESignal (I-8): 3278496
-7. [x] The full local rebuild of 3278496 (2026-11-26): dist/ for Windows and the legacy build, the NVDA add-on, the SAPI5 installer (both launched), the debug APK; every Python test of tests/nvda and tests/windows passed
+2. [x] The full local rebuild of 3278496 (2026-11-26): dist/ for Windows and the legacy build, the NVDA add-on, the SAPI5 installer (both launched), the debug APK; every Python test of tests/nvda and tests/windows passed
 
 ## Later
 
@@ -751,7 +562,6 @@ In the order the maintainer asked for:
 - **For the Croatian tester** (asked on 2026-12-15, `Croatian Testers Feedback/pitanja_2026-12-15.txt`), all I-58 but the last:
   - The bare citat as before (cìtat, citáta): right, or citát?
   - toliko, ukoliko on the first syllable too, like koliko?
-  - napísan beside nàpišem, or nàpisan? The presents razmíšljam, nastúpam, pristúpam, osvjèžim? ìstaknem beside istàknuti?
   - planovi short beside the long plan? prézimena or prezimèna? profíli (the dictionaries) or profìli (the list)?
   - mog, mom, tvog, tvom, svog long along with svom?
   - poziva the verb short (HJP pòzīva) beside the long póziva of the noun?
@@ -774,8 +584,6 @@ In the order the maintainer asked for:
   - Should "nič pet" also go after od, pred, po and med? Today `od 8:05` is "od osme in pet minut" and `pred 10:05` "pred deseto in pet minut". The maintainer asked to change only *do* for now.
   - `od 8:05 do 16:00` is read "od osmih in pet minut do šestnajstih".
 - **For the maintainer:**
-  - Croatian: four words follow the tester against HJP, each stressed one syllable after HJP's rising accent: instrumént (HJP instrùment), pauzíra (paùzīrām), pozícija (pòzīcija), umétanje (ùmetānje). Keep them, or ask the tester again?
+  - Croatian: *pozicija* follows the tester, pozícija, against HJP's pòzīcija. Keep it? (The other three of this question are in the queue of 2026-12-26.)
   - Croatian: *kraj* is long now (HJP krȃj, the noun), also where it is the preposition, which HJP has short (krȁj kuće).
   - Croatian: *control* is stressed on its first syllable now, but its *c* is still read [ts] ("tsontrol"), as the English words keep the voices' letter sounds. Should it be "kontrol"?
-  - Where was MP3 (or MP4, ID3) heard as an ordinal: which app, and what exact text?
-  - ESignal: after the fix, is the stress on "si" right by ear?

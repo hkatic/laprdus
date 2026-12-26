@@ -1409,7 +1409,7 @@ Primer datoteke:
 ```
 
 - `word`: beseda, osnova (`*`) ali seznam oblik (`|`).
-- `verb`: glagol. Piše se celotna osnova z naglasom nedoločnika, znak `=` in razred: `i` za glagole na -iti/-im, `a` na -ati/-am, `u` na -nuti/-nem, `t` na -ati z drugo osnovo v sedanjiku in `e` za to osnovo (`pok'a:z=t` in `pok'a:ž=e`). Za razredom so lahko oznake: `<` premakne naglas za en zlog nazaj v sedanjiku, `p` tudi v trpnem deležniku (tako govorita Stojan in Mirsad, Zvonko ohrani naglas nedoločnika), `n`, kadar je velelnik enak obliki nekega samostalnika (potvrdi, uredi), zato se bere kot glagol samo na začetku povedi. Glagol z dolgim *ije* v korenu se piše kot `korijen:vrsta` in velja s vsako predpono.
+- `verb`: glagol. Piše se celotna osnova z naglasom nedoločnika, znak `=` in razred: `i` za glagole na -iti/-im, `a` na -ati/-am, `u` na -nuti/-nem, `t` na -ati z drugo osnovo v sedanjiku in `e` za to osnovo (`pok'a:z=t` in `pok'a:ž=e`). Za razredom so lahko oznake: `<` premakne naglas za en zlog nazaj v sedanjiku, `p` tudi v trpnem deležniku (*ùključim, ùključen*), v hrvaščini, srbščini in bosanščini enako, `n`, kadar je velelnik enak obliki nekega samostalnika (potvrdi, uredi), zato se bere kot glagol samo na začetku povedi. Glagol z dolgim *ije* v korenu se piše kot `korijen:vrsta` in velja s vsako predpono.
 - `language`: `hr`, `sr`, `bs` ali `sl` omeji vnos na ta jezik, s katerim koli glasom se govori; brez tega velja za vse jezike. Slovenski vnos se piše v zapisu slovenskih slovarjev (`mésto`, `člôvek`, `p'əs`, `d'é:la*`): ostrivec za dolgi naglašeni samoglasnik (ozka é, ó), strešica za dolga široka ê, ô, krativec za kratki naglašeni, `ə` za polglasnik in `w` za l, ki se izgovori kot u (bíw).
 - `comment`: opomba za vas, Laprdus je ne bere.
 

@@ -569,6 +569,10 @@ OptiLEX, Slovar izgovarjav (Jerneja Žganec Gros, Tanja Mirtič, Miroslav Romih,
 DOI [10.3986/9789610506720](https://doi.org/10.3986/9789610506720)). How the tables are made is described in
 "4a. Slovenian" of [docs/formant.md](docs/formant.md).
 
+Which ekavian or ikavian spelling stands for which ijekavian word (`src/common/languages/{hr,sr,bs}/tables/jat.txt`) is
+derived from hrLex 1.3 and srLex 1.3 (Nikola Ljubešić; CLARIN.SI, [11356/1232](http://hdl.handle.net/11356/1232) and
+[11356/1233](http://hdl.handle.net/11356/1233)), both under CC BY-SA 4.0. `tools/formant/jat_words.py` makes the table.
+
 ## Author
 
 **Hrvoje Katić**
