@@ -217,13 +217,41 @@ enum SSMLParser {
         firstAttribute("interpret-as", inTags: [tag])?.lowercased() == "characters"
     }
 
-    /// The tags of an SSML string with the spoken text left out, for logging.
+    /// The attributes `markup(in:)` names with their values: what a host asks for.
+    /// The others can hold text, as the `alias` of `<sub>` does.
+    private static let loggedAttributes: Set<String> = [
+        "rate", "pitch", "volume", "range", "contour", "time", "strength", "level",
+        "interpret-as", "format", "xml:lang", "gender", "age", "version",
+    ]
+
+    /// The tags of an SSML string with the spoken text left out, for logging: each
+    /// is written anew from its name and the attributes of `loggedAttributes`, so
+    /// that no text of the user's reaches the log (ISSUES.md I-192).
     static func markup(in ssml: String) -> String {
-        guard let regex = try? NSRegularExpression(pattern: "<[^>]+>") else { return "" }
+        guard let tagRegex = try? NSRegularExpression(pattern: "<[^>]+>"),
+              let attributeRegex = try? NSRegularExpression(
+                pattern: "([\\w:-]+)\\s*=\\s*(\"[^\"]*\"|'[^']*')"
+              )
+        else { return "" }
         let range = NSRange(ssml.startIndex..., in: ssml)
-        return regex.matches(in: ssml, range: range)
-            .compactMap { Range($0.range, in: ssml).map { String(ssml[$0]) } }
-            .joined()
+        var written = ""
+        for match in tagRegex.matches(in: ssml, range: range) {
+            guard let tagRange = Range(match.range, in: ssml) else { continue }
+            let tag = String(ssml[tagRange])
+            let name = elementName(of: tag)
+            // A comment or a CDATA section, whose text is the user's
+            guard !name.isEmpty else { continue }
+            written += (tag.hasPrefix("</") ? "</" : "<") + name
+            for attribute in attributeRegex.matches(in: tag, range: NSRange(tag.startIndex..., in: tag)) {
+                guard let keyRange = Range(attribute.range(at: 1), in: tag),
+                      let valueRange = Range(attribute.range(at: 2), in: tag)
+                else { continue }
+                let key = tag[keyRange].lowercased()
+                written += loggedAttributes.contains(key) ? " \(key)=\(tag[valueRange])" : " \(key)"
+            }
+            written += tag.hasSuffix("/>") ? "/>" : ">"
+        }
+        return written
     }
 
     /// Length of a <break>: `time="500ms"` / `time="1.5s"`, or the SSML

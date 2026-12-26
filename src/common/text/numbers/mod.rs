@@ -16,6 +16,7 @@ pub(crate) mod scan;
 mod tests;
 
 use crate::language::Language;
+use crate::text::marks::LETTER_CODE_MARK;
 use cardinal::Numerals;
 use scan::{Out, Text, Unit, join_parts};
 use std::borrow::Cow;
@@ -271,6 +272,26 @@ impl NumberReader {
         }
     }
 
+    /// Reads a hexadecimal number (`Text::hexadecimal_end()`) character by character,
+    /// as the code of an error is dictated: 0x80070005 is nula x osam nula nula sedam
+    /// ... Its letters are marked as those of a designation. Until 2026-12-26 its x was
+    /// taken for that of 2x, and the rest for a number (ISSUES.md I-179).
+    fn read_hexadecimal(&self, t: Text, i: usize, out: &mut Out) -> Option<usize> {
+        let end = t.hexadecimal_end(i)?;
+        for k in i..end {
+            if k > i {
+                out.push(b' ');
+            }
+            if t.is_digit(k) {
+                out.push_str(self.digit_name(t.at(k)));
+            } else {
+                out.push(t.at(k).to_ascii_uppercase());
+                out.push_str(LETTER_CODE_MARK.encode_utf8(&mut [0; 4]));
+            }
+        }
+        Some(end)
+    }
+
     /// Convert all numbers in text to words (whole number mode): "123" ->
     /// "sto dvadeset tri".
     pub fn convert_numbers(&self, text: &str) -> String {
@@ -302,6 +323,11 @@ impl NumberReader {
             }
 
             cells::mark_cell_address(t, i, &mut out);
+            if let Some(end) = self.read_hexadecimal(t, i, &mut out) {
+                i = end;
+                after_number = true;
+                continue;
+            }
             if let Some(end) = currency::convert(self, t, i, &mut out, false) {
                 i = end;
                 after_number = true;
@@ -464,6 +490,10 @@ impl NumberReader {
             }
 
             cells::mark_cell_address(t, i, &mut out);
+            if let Some(end) = self.read_hexadecimal(t, i, &mut out) {
+                i = end;
+                continue;
+            }
             if let Some(end) = currency::convert(self, t, i, &mut out, true) {
                 i = end;
                 continue;
