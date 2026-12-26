@@ -291,6 +291,21 @@ fn number_at(chars: &[char], i: usize, accent: Accent) -> (usize, String) {
     with_unit(end, cardinal(&digits, accent), digits == "1")
 }
 
+/// A hexadecimal number written with 0x at `i`, the code of an error or an address,
+/// and where it ends: dictated character by character, 0x80070005 zero x eight zero
+/// zero seven ... Two digits or more: 0x5 may be a product (ISSUES.md I-179).
+fn hexadecimal(chars: &[char], i: usize) -> Option<(usize, String)> {
+    if chars[i] != '0' || !matches!(chars.get(i + 1), Some('x' | 'X')) {
+        return None;
+    }
+    let end = (i + 2..chars.len()).find(|&k| !chars[k].is_ascii_hexdigit()).unwrap_or(chars.len());
+    if end < i + 4 || chars.get(end).copied().is_some_and(is_word_char) {
+        return None;
+    }
+    let name = |c: &char| if c.is_ascii_digit() { by_digit(&c.to_string()) } else { format!("{LETTER}{c}") };
+    Some((end, chars[i..end].iter().map(name).collect::<Vec<_>>().join(" ")))
+}
+
 fn push_words(out: &mut String, words: &str, after: Option<char>) {
     if out.chars().next_back().is_some_and(is_word_char) {
         out.push(' ');
@@ -309,6 +324,11 @@ pub(super) fn read(text: &str, digit_mode: bool, accent: Accent) -> String {
     while i < chars.len() {
         let c = chars[i];
         let at_start = i == 0 || !is_word_char(chars[i - 1]);
+        if at_start && let Some((end, words)) = hexadecimal(&chars, i) {
+            push_words(&mut out, &words, chars.get(end).copied());
+            i = end;
+            continue;
+        }
         if at_start && !digit_mode {
             let found = phone::at(&chars, i, accent)
                 .or_else(|| dates::at(&chars, i, accent))

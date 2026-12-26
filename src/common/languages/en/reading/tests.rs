@@ -69,6 +69,18 @@ fn numbers_in_a_text() {
     assert_eq!(read("on 03/04/2027", true, GB), "on zero three/zero four/two zero two seven");
 }
 
+/// The code of an error is dictated (ISSUES.md I-179)
+#[test]
+fn a_hexadecimal_number_is_read_digit_by_digit() {
+    all(&[
+        ("Error 0x80070005.", "Error zero ^x eight zero zero seven zero zero zero five."),
+        ("(0xC0a5)", "(zero ^x ^C zero ^a five)"),
+    ]);
+    assert!(read("Error 0x80070005", true, US).ends_with("eight zero zero seven zero zero zero five"));
+    // One digit may be a product, and a longer word is no number
+    assert!(!said("0x5", US).contains('^') && !said("0x80zz", US).contains('^'));
+}
+
 #[test]
 fn every_ordinal_from_the_first_to_the_thousandth() {
     for n in 1..=1000 {
