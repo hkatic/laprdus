@@ -1648,6 +1648,25 @@ fn is_punct_or_end(t: Text, pos: usize) -> bool {
         || dash_at(t, pos)
 }
 
+/// Whether the period, comma or colon at `pos` ends the phrase of the number
+/// before it: Pridem ob 5., Pridem ob 5, prav? (ISSUES.md I-194). Not the
+/// ordinal's before a small letter (ob 5. uri), the separator of a time or a
+/// decimal (ob 5.30), a comma before another number (ob 5, 6 in 7) or a sign
+/// with a letter written on to it.
+fn ends_phrase(t: Text, pos: usize) -> bool {
+    let mut end = pos + 1;
+    while t.at(pos) == b'.' && t.at(end) == b'.' {
+        end += 1; // Pridem ob 5...
+    }
+    let next = t.skip_spaces(end);
+    match t.at(end) {
+        _ if end >= t.len() || next >= t.len() => true,
+        b'\n' | b')' | b']' | b'"' | b'\'' => true,
+        b' ' | b'\t' => !t.is_digit(next) && !(t.at(pos) == b'.' && t.lowercase_at(next)),
+        _ => t.is_quotation(end),
+    }
+}
+
 /// A number with a unit's sign: the noun in the form the number asks for,
 /// the number agreeing with it (en odstotek, dva odstotka, trije odstotki,
 /// štirje evri, pet odstotkov, enaindvajset odstotkov, sto en evro, ena
@@ -2658,7 +2677,9 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
             if h_at(w) {
                 hour = true;
                 pos = w + 1;
-            } else if !matches!(t.at(pos), b'.' | b',' | b':') {
+            } else if matches!(t.at(pos), b'.' | b',' | b':') {
+                hour = ends_phrase(t, pos);
+            } else {
                 let next = t.next_word(pos);
                 hour = is_punct_or_end(t, w)
                     || (!next.word.is_empty() && !next.lowercase && !t.is_digit(next.begin))

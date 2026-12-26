@@ -2,9 +2,9 @@
 # LaprdusTTS Global Plugin
 # Adds the Laprdus menu to NVDA's main menu (not in NVDA's secure mode),
 # hands Laprdus the text as written whichever NVDA driver it speaks through
-# (_speechFilter.py), gives an NVDA before 2024.4 the add-on's symbol
-# dictionaries (_symbols.py), and has the pauses in NVDA's voice settings read
-# in milliseconds (_pauseSliders.py)
+# (_speechFilter.py, _wordSplits.py), gives an NVDA before 2024.4 the add-on's
+# symbol dictionaries (_symbols.py), and has the pauses in NVDA's voice settings
+# read in milliseconds (_pauseSliders.py)
 
 from __future__ import unicode_literals
 
@@ -18,7 +18,7 @@ import wx
 import addonHandler
 from logHandler import log
 
-from . import _speechFilter, _symbols, _voiceTags
+from . import _speechFilter, _symbols, _voiceTags, _wordSplits
 
 # It stands on NVDA's own classes: without it the pauses are read as NVDA
 # reads any slider, and all the rest works
@@ -87,24 +87,26 @@ def _speechContext(speaks, level=None, english=None, voiceTags=False):
         language = languageHandler.getLanguage()
     kept = {}
 
-    def keepsPeriod(locale):
-        # Whether NVDA's table for the locale leaves a period between digits
-        # alone at this level (it does in hr, sr, bs and en, not in sl);
-        # when NVDA cannot tell, the period is carried, which is harmless
-        if locale not in kept:
+    def keeps(locale, sample):
+        # Whether NVDA's table for the locale leaves the sign between two
+        # digits alone at this level (a period and a comma are in hr, sr, bs
+        # and en, not in sl); when NVDA cannot tell, the sign is carried,
+        # which is harmless
+        if (locale, sample) not in kept:
             try:
                 import characterProcessing
-                kept[locale] = characterProcessing.processSpeechSymbols(locale, "0.0", level) == "0.0"
+                kept[locale, sample] = characterProcessing.processSpeechSymbols(locale, sample, level) == sample
             except Exception:
-                kept[locale] = False
-        return kept[locale]
+                kept[locale, sample] = False
+        return kept[locale, sample]
 
     return _speechFilter.Context(
         level=level,
         language=language,
         auto_language=bool(conf["autoLanguageSwitching"]),
         auto_dialect=bool(conf["autoDialectSwitching"]),
-        keeps_period=keepsPeriod,
+        keeps_period=lambda locale: keeps(locale, "0.0"),
+        keeps_comma=lambda locale: keeps(locale, "0,0"),
         speaks=speaks,
         lang_change=LangChangeCommand,
         english=english,
@@ -138,6 +140,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                     self._processTextHook = _speechFilter.ProcessTextHook(module, self._filterText)
             except Exception:
                 log.debugWarning("Laprdus: the speech filter could not be put before processText", exc_info=True)
+        # NVDA's built-in dictionary, which splits iPhone and MP3
+        self._builtinDictionaryHook = None
+        try:
+            import speechDictHandler
+            dictionary = _wordSplits.builtin_dictionary(speechDictHandler)
+            if dictionary is not None:
+                self._builtinDictionaryHook = _wordSplits.BuiltinDictionaryHook(dictionary, self._laprdusSpeaks)
+        except Exception:
+            log.debugWarning("Laprdus: NVDA's built-in dictionary could not be replaced", exc_info=True)
         # NVDA before 2024.4 ignores the manifest's symbol dictionaries
         self._symbolDictionaryHook = None
         try:
@@ -162,6 +173,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         if _pauseSliders is not None:
             _pauseSliders.choose_overlay(obj, clsList)
 
+    @staticmethod
+    def _laprdusSpeaks():
+        """Whether NVDA speaks through a Laprdus voice."""
+        import synthDriverHandler
+        return _speechFilter.laprdus_speaker(synthDriverHandler.getSynth()) is not None
+
     def _filterSpeech(self, speechSequence):
         """speech.extensions.filter_speechSequence: while Laprdus speaks, its
         texts as written (see _speechFilter.py); any other synthesizer's
@@ -185,8 +202,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         way to NVDA's symbol processing, in the language NVDA speaks it in,
         as _filterSpeech() would hand it on; any other synthesizer's text is
         left as it is."""
-        # Most texts have no digit and no voice tag, and nothing to rewrite
-        if not isinstance(text, str) or not any(c == "`" or c.isdigit() for c in text):
+        # Most texts have nothing to rewrite
+        if not isinstance(text, str) or not _speechFilter.may_rewrite(text):
             return text
         try:
             import synthDriverHandler
@@ -335,7 +352,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             except Exception:
                 pass
             self._speechFilterRegistered = False
-        for name in ("_processTextHook", "_symbolDictionaryHook"):
+        for name in ("_processTextHook", "_builtinDictionaryHook", "_symbolDictionaryHook"):
             hook = getattr(self, name, None)
             if hook is not None:
                 try:

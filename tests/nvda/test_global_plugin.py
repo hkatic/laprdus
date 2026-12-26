@@ -7,7 +7,8 @@ Laprdus speaks, through its own driver or through NVDA's SAPI5 driver with
 a Laprdus voice, the filter writes a date whose separators NVDA would drop
 as "18. 11. 2026" (_dates.py) and a period between two digits that NVDA's
 table would drop (the Slovenian one) as a one dot leader (U+2024), which the
-engine reads as the period (_speechFilter.py). It runs here against the
+engine reads as the period (_speechFilter.py), and so the other signs a number
+is read by (_signs.py). It runs here against the
 stubbed NVDA modules of nvda_stubs.py.
 
     python tests/nvda/test_global_plugin.py
@@ -32,6 +33,9 @@ What is covered:
   SAPI5 voice that of settings.json) the backquote of every valid tag is
   carried, and no other;
 - the dates of _dates.py, and the Slovenian symbols of the add-on;
+- the other signs a number is read by (_signs.py), and soft hyphens;
+- NVDA's built-in dictionary, which splits no word while Laprdus speaks
+  (_wordSplits.py), in NVDA up to 2025 and in 2026;
 - an NVDA before 2024.2 (2023.3.4 is the last for Windows 7 and 8), which
   has no such filter: the plugin puts the same rules in front of the
   processText() of NVDA's speech module (speech.speech, or the speech
@@ -534,6 +538,131 @@ def test_dates():
     check("periods before a Roman month are NVDA's at the level some", spaced("18.XI.2026", 100) == "18.XI.2026")
     check("hyphens are silent at the level some", spaced("2026-11-18", 100) == "18. 11. 2026")
     check("hyphens are NVDA's at the level most", spaced("2026-11-18", 200) == "2026-11-18")
+
+
+PERIOD, SLASH, PERCENT, COMMA, DEGREE, HYPHEN = "\u2024\uff0f\uff05\u066b\u02da\u2011"
+
+
+def test_signs():
+    """The signs a number is read by reach the engine (_signs.py), at the levels
+    where NVDA would drop them or say minus; the rest is NVDA's (I-195, I-196).
+    What the engine makes of them is tested there:
+    the_carried_signs_of_a_number_are_themselves_again."""
+    live = plugin.GlobalPlugin()
+    laprdus = Synth("laprdus", "zvonko")
+    p, s, r, c, d, h = PERIOD, SLASH, PERCENT, COMMA, DEGREE, HYPHEN
+
+    def out(text, level=0, language="hr_HR"):
+        settings(level, language)
+        result = filtered(laprdus, [text])[0]
+        check("twice is once: %a" % text, filtered(laprdus, [result])[0] == result)
+        return result
+
+    # text, what NVDA is handed, and the level from which NVDA has it as written
+    for text, carried, until in (
+        ("1., 2. i 3. razred", "1%s, 2. i 3. razred" % p, 300),
+        ("u članku 5.; ako", "u članku 5%s; ako" % p, 300),
+        ("10.-15. svibnja", "10%s%s15. svibnja" % (p, h), 200),
+        ("5.–7. 10. 2026.", "5%s–7. 10. 2026." % p, 200),
+        ("5.10.-15.10.", "5.10%s%s15.10." % (p, h), 200),
+        ("8.- €", "8%s- €" % p, 200),
+        ("10%-20%", "10%s%s20%s" % (r, h, r), 200),
+        ("1,5 %–2 %", "1,5 %s–2 %s" % (r, r), 200),
+        ("20$-30$", "20$%s30$" % h, 200),
+        ("€-30", "€%s30" % h, 200),
+        ("2023./2024.", "2023%s%s2024." % (p, s), 100),
+        ("u sezoni 2020/21. je", "u sezoni 2020%s21. je" % s, 100),
+        ("24./25. prosinca", "24%s%s25. prosinca" % (p, s), 100),
+        ("5.a/5.b razred", "5%sa%s5%sb razred" % (p, s, p), 100),
+        ("1/2 žličice", "1%s2 žličice" % s, 100),
+        ("+385/91/234-5678", "+385%s91%s234-5678" % (s, s), 100),
+        ("7.listopada", "7%slistopada" % p, 100),
+        ("Račun 125.pdf", "Račun 125%spdf" % p, 100),
+        ("20 °C", "20 %sC" % d, None),
+        ("17°–19°C", "17%s–19%sC" % (d, d), None),
+        ("22 °C→24 °C", "22 %sC→24 %sC" % (d, d), None),
+    ):
+        for level in (0, 100, 200, 300):
+            expected = carried if until is None or level < until else text
+            got = out(text, level)
+            check("level %d: %a is %a, got %a" % (level, text, expected, got), got == expected)
+    # A sign no number is read by is NVDA's
+    for text in (
+        "20 %", "5 + 3", "5 °", "10 % - 20 %", "10-15", "-5", "datoteka.txt", "konec.", "A/B", "PS/2", "1. mjesto",
+        "2.5", "2,5", "https://a.hr/b", "10–15", "3 - 2", "°C", "360° pogled", "20 °Č",
+    ):
+        check("%a is left alone" % text, out(text) == text)
+    # The Slovenian table makes a word of the decimal comma
+    check("the Slovenian decimal comma is carried", out("2,5 kg", 0, "sl_SI") == "2%s5 kg" % c)
+    check("at every level", out("1.234,5", 300, "sl_SI") == "1%s234%s5" % (p, c))
+    check("not a comma between words", out("5, 6 in 7,", 0, "sl_SI") == "5, 6 in 7,")
+    # Soft hyphens
+    word = "raz\u00ad\u00adu\u00admije\u00advanje"
+    check("a soft hyphen is taken out of its word", out(word) == "razumijevanje")
+    check("and is NVDA's from the level at which it is named", out(word, 200) == word)
+    check("another synthesizer gets everything as it was",
+          filtered(Synth("espeak", "hr"), ["10%-20% " + word]) == ["10%-20% " + word])
+    live.terminate()
+
+    # NVDA before 2024.2
+    settings(0, "hr_HR")
+    with OldNVDA() as nvda:
+        live = plugin.GlobalPlugin()
+        check("old NVDA: the signs are carried", spoken(nvda, laprdus, ["1., 2. i 3."]) == ["1%s, 2. i 3." % p])
+        check("old NVDA: a soft hyphen in a text without a digit", spoken(nvda, laprdus, [word]) == ["razumijevanje"])
+        live.terminate()
+
+
+def test_builtin_dictionary():
+    """NVDA's built-in dictionary puts blanks into iPhone and MP3; while
+    Laprdus speaks it does not (_wordSplits.py, I-197)."""
+    handler, dictionary = S.speechDictHandler, S.BUILTIN_DICTIONARY
+    laprdus, other = Synth("laprdus", "zvonko"), Synth("espeak", "hr")
+    sapi = Synth("sapi5", LAPRDUS_HR.id, [LAPRDUS_HR])
+
+    class Definition:
+        name = "builtin"
+
+    Definition.dictionary = dictionary
+    first = type("Temporary", (), {"name": "temp", "dictionary": S.SpeechDict()})
+
+    def check_all(nvda):
+        for text, split in (
+            ("iPhone", "i Phone"), ("macOS", "mac OS"), ("YouTube", "You Tube"), ("MP3 128 kbps", "MP 3 128 kbps"),
+            ("A17", "A 17"), ("0x80070005", "0x 80070005"), ("IPhone", "I Phone"), ("eRačun", "e Račun"),
+        ):
+            for synth in (laprdus, sapi):
+                S.CURRENT_SYNTH[0] = synth
+                check("%s, %s: %s stays as written" % (nvda, synth.name, text), dictionary.sub(text) == text)
+            S.CURRENT_SYNTH[0] = other
+            check("%s: another synthesizer gets %s" % (nvda, split), dictionary.sub(text) == split)
+        S.CURRENT_SYNTH[0] = laprdus
+        check("%s: capitals before a word are set off" % nvda, dictionary.sub("NVDAObject") == "NVDA Object")
+
+    live = plugin.GlobalPlugin()
+    check_all("NVDA up to 2025")
+    live.terminate()
+    check("terminate() gives NVDA its dictionary back", dictionary.sub("iPhone") == "i Phone"
+          and "sub" not in dictionary.__dict__)
+    kept = handler.__dict__.pop("dictionaries")
+    handler.listAvailableSpeechDictDefinitions = lambda: [first, Definition]
+    try:
+        live = plugin.GlobalPlugin()
+        check_all("NVDA 2026")
+        ours = dictionary.sub
+        dictionary.sub = lambda text: ours(text)
+        live.terminate()
+        check("a later add-on's wrapper stays, and gets NVDA's rules", dictionary.sub("iPhone") == "i Phone")
+        del dictionary.sub
+        # An NVDA that keeps its dictionaries otherwise
+        handler.listAvailableSpeechDictDefinitions = lambda: 1 // 0
+        del S.WARNINGS[:]
+        live = plugin.GlobalPlugin()
+        check("an NVDA without it still loads the plugin", live._builtinDictionaryHook is None and len(S.WARNINGS) == 1)
+        live.terminate()
+    finally:
+        del handler.listAvailableSpeechDictDefinitions
+        handler.dictionaries = kept
 
 
 def test_symbols():
@@ -1090,6 +1219,8 @@ if __name__ == "__main__":
     test_voice_tags()
     test_voice_tags_in_an_old_nvda()
     test_dates()
+    test_signs()
+    test_builtin_dictionary()
     test_symbols()
     test_old_nvda()
     test_old_and_new_nvda_hand_laprdus_the_same_text()

@@ -22,15 +22,20 @@
 # report from Windows 7: dates were read in Croatian, not in Slovenian,
 # through the add-on's driver and SAPI5 alike). For each text it
 #
-# 1. writes a date whose separators NVDA would drop as "18. 11. 2026"
-#    (_dates.py), and then
-# 2. writes a period between two digits as a one dot leader (U+2024), which
-#    no table of NVDA names, wherever NVDA's table for that text would not
-#    keep the period at the user's level; the engine reads a one dot leader
-#    between digits as the period again (restore_carried_points() in
-#    src/common/text/numbers/mod.rs), before its dictionaries and numbers, and
-# 3. where the user has switched the voice tags on, writes the backquote of
+# 1. takes the soft hyphens out of its words (_signs.py),
+# 2. writes a date whose separators NVDA would drop as "18. 11. 2026"
+#    (_dates.py),
+# 3. writes the other signs its numbers are read by as characters no table of
+#    NVDA names, where NVDA would drop them at the user's level (_signs.py),
+# 4. writes a period between two digits as such a one, the one dot leader
+#    (U+2024), and a comma as U+066B, wherever NVDA's table for that text would
+#    not keep them (the Slovenian one: "2 celih,5"), and
+# 5. where the user has switched the voice tags on, writes the backquote of
 #    every one as a character NVDA leaves alone (_voiceTags.py).
+#
+# The engine reads those characters as the signs again
+# (restore_carried_signs() in src/common/text/numbers/mod.rs), before its
+# dictionaries and numbers.
 #
 # Laprdus therefore gets in Slovenian exactly what it gets in Croatian. A
 # stretch NVDA's automatic language switching gives another synthesizer's
@@ -44,9 +49,9 @@
 # (tests/nvda/test_global_plugin.py runs it without NVDA). Python 3.7.
 import re
 
-from . import _dates, _english, _voiceTags
+from . import _dates, _english, _signs, _voiceTags
 
-CARRIER = "\u2024"
+CARRIER = _signs.PERIOD
 _PERIOD_BETWEEN_DIGITS = re.compile(r"(?<=[0-9])\.(?=[0-9])")
 
 # The languages Laprdus speaks, and the three-letter codes of them
@@ -165,8 +170,8 @@ class Context(object):
 	level: the punctuation level (characterProcessing.SymbolLevel);
 	language: the language NVDA speaks by default (speech.getCurrentLanguage());
 	auto_language, auto_dialect: NVDA's automatic language and dialect switching;
-	keeps_period(locale): whether NVDA's table for `locale` keeps a period
-	between digits at `level`;
+	keeps_period(locale), keeps_comma(locale): whether NVDA's table for
+	`locale` keeps a period, a comma between digits at `level`;
 	speaks(language): what laprdus_speaker() returned;
 	lang_change: NVDA's LangChangeCommand class, or None;
 	english(language): what laprdus_english() returned, or None where no
@@ -174,13 +179,14 @@ class Context(object):
 	voice_tags: what voice_tags_on() returned.
 	"""
 
-	def __init__(self, level, language, auto_language, auto_dialect, keeps_period, speaks, lang_change,
-			english=None, voice_tags=False):
+	def __init__(self, level, language, auto_language, auto_dialect, keeps_period, keeps_comma, speaks,
+			lang_change, english=None, voice_tags=False):
 		self.level = level
 		self.language = language or ""
 		self.auto_language = auto_language
 		self.auto_dialect = auto_dialect
 		self.keeps_period = keeps_period
+		self.keeps_comma = keeps_comma
 		self.speaks = speaks
 		self.lang_change = lang_change
 		self.english = english
@@ -192,6 +198,12 @@ def carried_periods(text):
 	return _PERIOD_BETWEEN_DIGITS.sub(CARRIER, text)
 
 
+def may_rewrite(text):
+	"""Whether filter_text() could change `text`: most texts have no digit, no
+	voice tag and no soft hyphen."""
+	return any(c == "`" or c == _signs.SOFT_HYPHEN or c.isdigit() for c in text)
+
+
 def filter_text(text, language, context):
 	"""One text of a speech sequence, which NVDA speaks in `language`,
 	rewritten for NVDA's symbol processing when Laprdus speaks it; otherwise
@@ -201,12 +213,17 @@ def filter_text(text, language, context):
 	asked = language if context.auto_language else None
 	if not text or not context.speaks(asked):
 		return text
+	text = _signs.without_soft_hyphens(text, context.level)
 	if context.english is not None and context.english(asked):
+		# English carries what its own numbers need
 		text = _english.kept(text, context.level)
 	else:
 		text = _dates.spaced_dates(text, context.level)
+		text = _signs.carried_signs(text, context.level)
 	if _PERIOD_BETWEEN_DIGITS.search(text) and not context.keeps_period(language):
 		text = carried_periods(text)
+	if _signs.has_comma(text) and not context.keeps_comma(language):
+		text = _signs.carried_commas(text)
 	if context.voice_tags:
 		text = _voiceTags.carried_tags(text)
 	return text

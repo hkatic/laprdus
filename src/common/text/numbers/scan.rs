@@ -432,11 +432,16 @@ impl OrdinalChain<'_> {
     }
 }
 
-/// The text a number stands in.
+/// The text a number stands in, and the names of programs in it that a
+/// pronunciation dictionary has rewritten (`versioned_programs()`).
 #[derive(Clone, Copy)]
-pub(crate) struct Text<'a>(pub &'a str);
+pub(crate) struct Text<'a>(pub &'a str, pub &'a [String]);
 
 impl<'a> Text<'a> {
+    pub(crate) fn new(text: &'a str) -> Self {
+        Self(text, &[])
+    }
+
     pub(crate) fn len(self) -> usize {
         self.0.len()
     }
@@ -667,6 +672,10 @@ impl<'a> Text<'a> {
         let word = latin(&prev.word).to_lowercase();
         // v8.1., written together: apart it is the Slovenian preposition
         word == "v" && prev.end == i
+            || self.1.iter().any(|name| {
+                let end = self.blanks_begin(i);
+                self.has_before(end, name) && !self.after_letter(end - name.len())
+            })
             || NAMES.iter().any(|name| word.strip_prefix(name).is_some_and(|ending| ENDINGS.contains(&ending)))
     }
 
