@@ -171,6 +171,7 @@ Sources: DPD "números", "cardinales", "ordinales", "uno", "ciento", "mil", "fec
 | Roman numerals | I to XXXIX where the word before asks for them (*siglo XXI, Felipe II*) | *Ortografía* |
 | Times | `12:05` *doce y cinco*, `14:00 h` *catorce horas*, `12:05:30` *doce horas cinco minutos y treinta segundos*, `00:15` *cero horas quince* | DPD "hora"; wording ours |
 | Dates | day, month, year; month first where the second number is no month; ISO; *primero de mayo* | DPD "fecha" |
+| Hexadecimal | `0x80070005` *cero equis ocho cero cero siete cero cero cero cinco*, every character by its name, from two digits on; `0x5` may be a product | a decision of 2026-12-26 (I-179) |
 | Money | `$` *pesos*, `US$` *dólares*, `B/.` *balboas*, `€` *euros*; *con cincuenta centavos*, and the cents alone where the whole is zero (`$0.50` *cincuenta centavos*, DPD "números"); `-$5` and `$-5` *menos cinco pesos*; `$5 millones` *cinco millones de pesos*, `$5 mil` *cinco mil pesos*; *balboa, lempira, córdoba* are masculine (CLDR es, es.wiktionary.org). Brackets are not read as a minus | `$` as pesos is a decision |
 | Telephones | digits in the groups they are written in | a decision |
 | Ranges | with *a* (*10-15* *diez a quince*); `24/7` *veinticuatro siete* | |
