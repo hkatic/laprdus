@@ -1540,6 +1540,7 @@ fn the_carried_signs_of_a_number_are_themselves_again() {
         ("2\u{066B}5 kg", "2,5 kg"),
         ("7\u{2024}listopada", "7.listopada"),
         ("u članku 5\u{2024}; ako", "u članku 5.; ako"),
+        ("el 1\u{2024}º piso, la 2\u{2024}ª vez", "el 1.º piso, la 2.ª vez"),
         ("Prema članku 5\u{2024}Zakona o radu", "Prema članku 5.Zakona o radu"),
         // The period of a file name is not spoken with the punctuation off
         ("Račun 125\u{2024}pdf", "Račun 125 pdf"),
