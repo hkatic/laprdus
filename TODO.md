@@ -16,20 +16,16 @@ They do not run yet: steps on the maintainer's side are open, and they are not a
 
 ## The listening test (2026-12-26)
 
-The maintainer goes through the fixes that wait for a confirmation with a text file of sentences and what is to be heard. Each sentence was put through the text processing of the installed NVDA first, which showed five faults:
+The maintainer goes through the fixes that wait for a confirmation with two text files of sentences and what is to be heard. Each sentence is put through the text processing of the installed NVDA first. The results of the second file came the same day: sixteen issues confirmed and removed, and one new:
 
-1. [x] *Koristim iOS 18.2.* (I-193; the commit of this entry)
-2. [x] *Pridem ob 5.* (I-194; the commit of this entry)
-3. [x] Slovenian decimals in NVDA (I-195; the commit of this entry)
-4. [x] The signs NVDA takes away (I-196; the commit of this entry)
-5. [x] The words NVDA splits (I-197; the commit of this entry)
+1. [x] The degree sign and the period of a file name in NVDA (I-198; the commit of this entry)
 
-- [ ] Remove from both files what the maintainer confirms
+- [ ] Remove from both files what the maintainer confirms (the first file is still to be heard)
 
 Left for later:
 
 - [ ] Once, on GitHub on 2026-12-26 (32-bit Python, run 51901174766), closing the NVDA driver waited the whole 10 seconds for a player that hung, instead of giving up after one (`test_terminate_while_speaking`). Not repeated in some 3,300 closings here, 2,500 of them 32-bit, and no lock found that could do it. The test now prints where every thread stands when a closing takes over 3 seconds: look there if it comes back
-- [ ] *„Pizza“ - 8 €* in NVDA with the punctuation off is *minus osam eura* (see I-196)
+- [ ] *„Pizza“ - 8 €* in NVDA with the punctuation off is *minus osam eura* (quotation marks or asterisks before a price with a dash: NVDA writes two spaces there)
 - [ ] Two capitals and more with an ending written on to them (*SMSova, HDZa, USBom*) are read as a word by the engine and split in the wrong place by NVDA. The spelling with a hyphen (*SMS-ova*) is right
 
 ## A fourteenth code review of `beta` (2026-12-26)
@@ -44,20 +40,19 @@ In order:
 4. [x] *2 obavijesti* (I-176; the commit of this entry)
 5. [x] *Instaliranje 1 dodatka* (I-177; the commit of this entry)
 6. [x] The offset of a time zone in the NVDA add-on (I-178; the commit of this entry)
-7. [x] *0x80070005* (I-179; the commit of this entry)
-8. [x] *Soba za 2 s doručkom* (I-180; the commit of this entry)
-9. [x] *Od 1. radim* (I-181; the commit of this entry)
-10. [x] *s 24. na 25. prosinca* (I-182; the commit of this entry)
-11. [x] *od 1 €*, *za 1 min* (I-183; the commit of this entry)
-12. [x] *3. po veličini* (I-184; the commit of this entry)
-13. [x] *u 5. min* (I-185; the commit of this entry)
-14. [x] *2 kolege*, *1 oko*, *51 lipa* (I-186; the commit of this entry)
-15. [x] *90-ih, 10-ak, 5-ero* (I-187; the commit of this entry)
-16. [x] *Pobijedili su 3–1* (I-188; the commit of this entry)
-17. [x] *200-250 ml* (I-189; the commit of this entry)
-18. [x] *Napravio sam to sam* (I-190; the commit of this entry)
-19. [x] The user's dictionary entries are plain text (I-191; the commit of this entry)
-20. [x] The log of the Apple speech extension (I-192; the commit of this entry)
+7. [x] *Soba za 2 s doručkom* (I-180; the commit of this entry)
+8. [x] *Od 1. radim* (I-181; the commit of this entry)
+9. [x] *s 24. na 25. prosinca* (I-182; the commit of this entry)
+10. [x] *od 1 €*, *za 1 min* (I-183; the commit of this entry)
+11. [x] *3. po veličini* (I-184; the commit of this entry)
+12. [x] *u 5. min* (I-185; the commit of this entry)
+13. [x] *2 kolege*, *1 oko*, *51 lipa* (I-186; the commit of this entry)
+14. [x] *90-ih, 10-ak, 5-ero* (I-187; the commit of this entry)
+15. [x] *Pobijedili su 3–1* (I-188; the commit of this entry)
+16. [x] *200-250 ml* (I-189; the commit of this entry)
+17. [x] *Napravio sam to sam* (I-190; the commit of this entry)
+18. [x] The user's dictionary entries are plain text (I-191; the commit of this entry)
+19. [x] The log of the Apple speech extension (I-192; the commit of this entry)
 
 A question for the Slovenian tester:
 
@@ -83,20 +78,18 @@ In order:
 1. [x] Anniversaries and places over a thousand: *1700. godišnjica* (I-155; the commit of this entry)
 2. [x] Clock times with a hyphen: *8:30-16:00* (I-156; the commit of this entry)
 3. [x] Ordinals behind the part of a law: *Stavak 1. primjenjuje se* (I-157; the commit of this entry)
-4. [x] *godina* behind a year: *školska 2023./2024. godina* (I-158; the commit of this entry)
-5. [x] Nouns that look like verbs: *bez 1 krumpira* (I-159; the commit of this entry)
-6. [x] 1 and 2 behind *igrač, uređaj, ekran* (I-160; the commit of this entry)
-7. [x] A unit before a dash or an arrow: *22 °C→24 °C* (I-161; the commit of this entry)
-8. [x] A date behind what is measured: *Temperature od 5.3. do 10.3.* (I-162; the commit of this entry)
-9. [x] Several classes with letters: *5. a i 5. b razreda* (I-163; the commit of this entry)
-10. [x] Several seasons: *2019./20. i 2020./21.* (I-164; the commit of this entry)
-11. [x] The gender in a Slovenian range with a decimal: *2-2,5 metrov* (I-165; the commit of this entry)
-12. [x] *za 1-1,5 godinu* (I-166; the commit of this entry)
-13. [x] The unit on both numbers: *10%-20%* (I-167; the commit of this entry)
-14. [x] `cargo xtask install` with `CARGO_BUILD_TARGET` (I-168; the commit of this entry)
-15. [x] *1. problem*, *1. tim*, found on the way (I-169; the commit of this entry)
+4. [x] Nouns that look like verbs: *bez 1 krumpira* (I-159; the commit of this entry)
+5. [x] 1 and 2 behind *igrač, uređaj, ekran* (I-160; the commit of this entry)
+6. [x] A unit before a dash or an arrow: *22 °C→24 °C* (I-161; the commit of this entry)
+7. [x] A date behind what is measured: *Temperature od 5.3. do 10.3.* (I-162; the commit of this entry)
+8. [x] Several classes with letters: *5. a i 5. b razreda* (I-163; the commit of this entry)
+9. [x] The gender in a Slovenian range with a decimal: *2-2,5 metrov* (I-165; the commit of this entry)
+10. [x] *za 1-1,5 godinu* (I-166; the commit of this entry)
+11. [x] The unit on both numbers: *10%-20%* (I-167; the commit of this entry)
+12. [x] `cargo xtask install` with `CARGO_BUILD_TARGET` (I-168; the commit of this entry)
+13. [x] *1. problem*, *1. tim*, found on the way (I-169; the commit of this entry)
 
-16. [x] *Članak 5.* at the end of a sentence is *članak peti* too, the maintainer's answer to the question of this round (I-170; the commit of this entry)
+14. [x] *Članak 5.* at the end of a sentence is *članak peti* too, the maintainer's answer to the question of this round (I-170; the commit of this entry)
 
 Left for later, read as before this round:
 
@@ -130,19 +123,16 @@ Twelve findings, I-142 to I-153, all in the reading of numbers and each confirme
 
 In order:
 
-1. [x] Versions, marks and sections read as dates: *iOS 18.2.* (I-142; the commit of this entry)
-2. [x] File names: *125.pdf* (I-143; the commit of this entry)
-3. [x] Years before a small letter: *1995. osnovan* (I-144; the commit of this entry)
-4. [x] Ranges with a decimal: *0,5-1 ml* (I-145; the commit of this entry)
-5. [x] Steps in small letters: *1. otvorite* (I-146; the commit of this entry)
-6. [x] Ordinals with commas: *1., 2. i 3. razred* (I-147; the commit of this entry)
-7. [x] Ordinals with a slash: *2023./2024.* (I-148; the commit of this entry)
-8. [x] 1 and 2 before a verb, *1. dio* (I-149; the commit of this entry)
-9. [x] IP addresses: *192.168.100.200* (I-150; the commit of this entry)
-10. [x] *krajem 19. i početkom 20. stoljeća* (I-151; the commit of this entry)
-11. [x] Classes with a letter: *3. b razreda* (I-152; the commit of this entry)
-12. [x] *€5–10* (I-153; the commit of this entry)
-13. [x] *2. dana*, found on the way (I-154; the commit of this entry)
+1. [x] File names: *125.pdf* (I-143; the commit of this entry)
+2. [x] Years before a small letter: *1995. osnovan* (I-144; the commit of this entry)
+3. [x] Ranges with a decimal: *0,5-1 ml* (I-145; the commit of this entry)
+4. [x] Steps in small letters: *1. otvorite* (I-146; the commit of this entry)
+5. [x] 1 and 2 before a verb, *1. dio* (I-149; the commit of this entry)
+6. [x] IP addresses: *192.168.100.200* (I-150; the commit of this entry)
+7. [x] *krajem 19. i početkom 20. stoljeća* (I-151; the commit of this entry)
+8. [x] Classes with a letter: *3. b razreda* (I-152; the commit of this entry)
+9. [x] *€5–10* (I-153; the commit of this entry)
+10. [x] *2. dana*, found on the way (I-154; the commit of this entry)
 
 Left for later:
 
@@ -181,14 +171,12 @@ In order:
 2. [x] Neuter nouns in *-e*: *21. stoljeće* (I-124; the commit of this entry)
 3. [x] Ranges that begin with 1: *1-2 dana* (I-125; the commit of this entry)
 4. [x] Ranges of ordinals with a blank before the hyphen: *10. - 15. svibnja* (I-126; the commit of this entry)
-5. [x] Fractions: *1/2 žličice* (I-127; the commit of this entry)
-6. [x] Slovenian *ob 1 šoli* (I-131; the commit of this entry)
-7. [x] Invisible characters inside a word (I-128; the commit of this entry)
-8. [x] Letters written with a combining mark (I-129; the commit of this entry)
-9. [x] Letters of neighbouring languages: *Erdoğan* (I-130; the commit of this entry)
-10. [x] SAPI5: the language ids of Serbian (I-132; the commit of this entry)
-11. [x] The CLI and arguments that are not UTF-8 (I-133; the commit of this entry)
-12. [x] Android: a slider moved twice quickly (I-134; the commit of this entry)
+5. [x] Slovenian *ob 1 šoli* (I-131; the commit of this entry)
+6. [x] Letters written with a combining mark (I-129; the commit of this entry)
+7. [x] Letters of neighbouring languages: *Erdoğan* (I-130; the commit of this entry)
+8. [x] SAPI5: the language ids of Serbian (I-132; the commit of this entry)
+9. [x] The CLI and arguments that are not UTF-8 (I-133; the commit of this entry)
+10. [x] Android: a slider moved twice quickly (I-134; the commit of this entry)
 
 ## Prices still read wrongly (2026-12-24)
 
@@ -495,11 +483,10 @@ In order:
 2. [x] Croatian: the tester's fourth list and the words of answer 17 (I-51): 2d1f0ac
 3. [x] Croatian: vremena and imena, the plural and the genitive singular (I-52): 5f3cf45
 4. [x] Croatian: prava, pravo before a noun the adjective (I-53): 1fc0f93
-5. [x] The technical words in their case forms (I-54): e232efe
-6. [x] The r of the Slavic languages (I-55): d6763bd
-7. [x] Slovenian: the long a (I-56): d6763bd
-8. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-11.txt`, with listening files in `zvuk_2026-12-11/`: the r before and after, and an A/B of one tap or a short trill at the start of a word after a vowel): d6763bd
-9. [x] The full check, an independent review, the merges, build 62 on the devices, the push
+5. [x] The r of the Slavic languages (I-55): d6763bd
+6. [x] Slovenian: the long a (I-56): d6763bd
+7. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-11.txt`, with listening files in `zvuk_2026-12-11/`: the r before and after, and an A/B of one tap or a short trill at the start of a word after a vowel): d6763bd
+8. [x] The full check, an independent review, the merges, build 62 on the devices, the push
    - [x] An independent review of I-50 to I-54: six findings, all fixed in ed95db8 (the neuters in -đe, -će, -ce and Serbian 1 minuti; padežem and the imperative dopuni; vremena after a word of quantity and ona; pravo je with a predicate, imati and governing nouns; the Slovenian verb overja)
    - [x] The workspace tests on `beta` pass; the golden corpus, old (e232efe) against new: Josip's 9,066 renderings unchanged, every hr, sr and bs difference has an r in its spoken words (dolar, tri, četiri and razmak count), and the Slovenian ones without an r come from the long a alone (250 of 1,493 rendered by a build without the shorter a: all equal to old)
    - [x] An independent review of I-55 and I-56: no fault in the code; fixed in ddaaaa4: a lone letter R after a vowel (Slovenian "veliki R", "Obrisano R") had the shortest r and now has the word-start form; the acoustic test's "still a contact" could pass on a stop's dip, so the segments of each r are tested in `builder.rs`; the docs' lengths of táta and téta were the words', and not every rendering with an r changed
@@ -548,10 +535,9 @@ In order:
 1. [x] Croatian: the tester's third list, every form of each word (I-43): 2f02db9
 2. [x] nijedan in Croatian, Serbian and Bosnian (I-44): 2f02db9
 3. [x] HRT in capitals spelled, in Croatian (I-45): d4011bd
-4. [x] The fourteen technical words in the bundled dictionary (I-46): 4c574cb
-5. [x] Slovenian app names (I-47): cb169ee
-6. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-10.txt`): 25f0151
-7. [x] The full check, an independent review, the merges, build 60 on the devices, the push
+4. [x] Slovenian app names (I-47): cb169ee
+5. [x] Documents; questions for the testers in their folders (`pitanja_2026-12-10.txt`): 25f0151
+6. [x] The full check, an independent review, the merges, build 60 on the devices, the push
    - [x] An independent review of the round: five findings, all fixed in 930b0dd (second commands after i, samo, molim vas read as the present; nijednu; the twins of napad, pravo, tragedija, svjetonazor; Windows, the possessives of Google and YouTube; this file's commits). Found with it: the dictionary's Vindous had made Slovenian Windows meni the verb
    - [x] The golden corpus, old against new: every difference is a word of the round (Croatian: the list, HRT, nijedan; Serbian and Bosnian: the dictionary's boost and iPhone; Slovenian: the app names and the same two)
    - [x] The merges: `beta` into `dev` (28506b0; the two differ in the version files of 2.1.0 alone), `dev` into `lang-pl` (03a9bf4), `lang-en` (d9f5afe) and `lang-es-419` (39be4e4), those into `lang-wip` (fb88f13, b04c561, 0842dea). On `lang-pl`, `lang-en` and `lang-wip` the fourteen technical words carry `"languages"`: hr, sr, bs, sl like every bundled entry there (tested in Polish and English); `lang-es-419` has no such field, and every bundled entry is Spanish too there, as before. `lang-wip`'s change equals `dev`'s file by file but for the conflict resolutions and the two branch tests; every branch passes the workspace tests; `lang-wip` renders hr, sr, bs, sl as `beta` does (golden corpus, every set)
@@ -1048,7 +1034,7 @@ In the order the maintainer asked for:
 3. [x] Android: TalkBack's deleted character (I-4): e63237e
    - [ ] On the phone: install the debug APK, delete characters with TalkBack in a text field, and read in `SpeechRequestLog` what TalkBack sends (the phone was not connected on 2026-11-26)
 4. [x] "šok" read "šokej": whole-word dictionary entries next to č, ć, đ, š, ž (I-5): 9a0852f
-5. [x] MP3, MP4, MPEG4, ID3 never ordinals; `MP3 128 kbps` (I-6, I-7): 530a91e
+5. [x] MP3, MP4, MPEG4, ID3 never ordinals (I-6): 530a91e
 6. [x] HSignal, ESignal (I-8): 3278496
 7. [x] The full local rebuild of 3278496 (2026-11-26): dist/ for Windows and the legacy build, the NVDA add-on, the SAPI5 installer (both launched), the debug APK; every Python test of tests/nvda and tests/windows passed
 
