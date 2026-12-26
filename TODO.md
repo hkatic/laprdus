@@ -14,6 +14,10 @@ They do not run yet: steps on the maintainer's side are open, and they are not a
 - At the second night, the first is still on the page (I-113).
 - With the Apple secrets: the build reaches the testers' groups (I-105), and "Re-run failed jobs" of a night whose upload went through (I-102).
 
+## The results of the listening test (2026-12-26)
+
+- [x] SAPI5 finds the voice for every language id (I-132; the commit of this entry)
+
 ## The listening test (2026-12-26)
 
 The maintainer goes through the fixes that wait for a confirmation with two text files of sentences and what is to be heard. Each sentence is put through the text processing of the installed NVDA first. The results of the second file came the same day: sixteen issues confirmed and removed, and one new:

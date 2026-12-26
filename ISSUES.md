@@ -628,10 +628,11 @@ Nothing at the moment.
 - **Reported:** a tenth code review of `beta`, 2026-12-25
 - **Was:** `<lang xml:lang="sr-Latn-RS">` arrives as 0x241A, and the driver knew 0x081A alone (found by reading the code)
 - **Now:** every id Windows has for the four languages is known (`Language::from_lcid()`, which the Configurator uses too). Two ids of one language are no change of language
-- **Checked:** compiled for Windows on Linux; the driver has not run
-- **Tests:** `windows_language_identifiers` (`src/common/language.rs`), `only_a_change_of_language_is_one` (`src/platform/windows/sapi5/src/runs.rs`, runs on Windows alone)
+- **Again, 2026-12-26:** the maintainer heard no change. SAPI itself chooses the voice for a language, by the ids its token lists, and ours listed one: with 81A the text went to a Serbian voice, with 241A it stayed. Each token lists every id of its language now, the first as before (`Language::lcids()`)
+- **Checked:** through SAPI on Windows, in a registry of the test's own: 27 pairs of a voice and an id, 12 of them wrong before
+- **Tests:** `windows_language_identifiers` (`src/common/language.rs`), `only_a_change_of_language_is_one` (`src/platform/windows/sapi5/src/runs.rs`, runs on Windows alone), `tests/windows/test_sapi5_language.py` (SAPI itself; GitHub runs it with 64 and 32 bits)
 - **Fixed in:** the commit of this entry
-- **To confirm:** "Build and test" on GitHub, and a Croatian voice with `<lang xml:lang="sr-Latn-RS">` in SSML
+- **To confirm:** the maintainer, with the next installer: a Croatian voice with `<lang langid="241A">` or `<lang xml:lang="sr-Latn-RS">` around *Imam 2000 dinara*
 
 ### I-131 Slovenian: *ob 1* before a word in *č*, *š*, *ž* was the hour
 
