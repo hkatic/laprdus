@@ -5790,9 +5790,11 @@ fn polish_words_said_alone_fall_in_their_stressed_syllable_2026_12_03() {
     for voice in FORMANT_VOICES {
         let mut speaker = Speaker::new(voice);
         let mut lengths = Vec::new();
-        for language in ["pl", "hr"] {
+        // The Croatian dom has a long vowel (dȏm; I-201), so the mark asks for
+        // the short one of the Polish word
+        for (language, words) in [("pl", ["ten", "pan", "dom"]), ("hr", ["ten", "pan", "dȍm"])] {
             assert!(speaker.set_language(language));
-            lengths.push(["ten", "pan", "dom"].map(|word| speaker.say(word).len() as f64 / 22.05));
+            lengths.push(words.map(|word| speaker.say(word).len() as f64 / 22.05));
         }
         for (k, word) in ["ten", "pan", "dom"].iter().enumerate() {
             let (polish, croatian) = (lengths[0][k], lengths[1][k]);
