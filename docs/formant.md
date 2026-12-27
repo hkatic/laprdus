@@ -2578,8 +2578,7 @@ words formed from them are those of Školski rječnik and HJP.
 
 Where a mark and the dictionaries differ, the mark is followed: *koríštenje* and
 *ostávljanje* (HJP *kòrištēnje, òstavljānje*), *stùpac* and *člànak*, short in that
-form alone (*stúpcem, článku*); *jùnāk* and *nìvō* keep the length after the accent;
-*proizvod* is the dictionaries' but for *pròizvoda*.
+form alone (*stúpcem, článku*); *jùnāk* and *nìvō* keep the length after the accent.
 
 By the clause: *kupi* is short for collecting (*Kupi prnje!, Kupi svoje krpe*) and
 long for buying (*Kupi cigarete, Tata, kupi mi auto*), which is the default; *upita*
@@ -2587,6 +2586,41 @@ and *pojave* are the verbs behind a subject (*Učitelj ùpita đaka, Pojave se g
 Tests: `the_accent_queue_and_the_test_results_of_2026_12_26` and
 `readings_by_context_of_the_accent_queue_of_2026_12_26` in
 `src/common/languages/tests.rs`.
+
+**The test results, 27 December 2026.**
+
+The words the maintainer corrected in the results of the next listening test
+(`ISSUES.md` I-200), in the three languages. Four of them were in no list, so
+they had the short first syllable of every word the voices do not know.
+
+| Word | Reading | Dictionaries |
+|------|---------|--------------|
+| proizvod | *pròizvod, pròizvoda, pròizvodi, pròizvodima*; the verb stays *proìzvodi, proìzvode* | HJP, Školski rječnik *proìzvod*: the mark is followed |
+| zagovornik | *zàgovornik, zàgovornika, zàgovornici, zàgovornica, zàgovornički* | Školski *zàgovornīk* (HJP *zagovòrnīk*, the reading of the day before) |
+| uvjet | *úvjet, úvjeta, úvjeti*; *úvjetan, úvjetno, úvjetovati, predúvjet*, but *bȅzuvjetan* | HJP *úvjet* (Školski *ùvjet*) |
+| ključ | *kljȗč, kljúča, kljúčevi*; *kljȕčan, kljȕčni, kljùčić, kljùčar* | both; *ključan* as Školski has it (HJP *kljȗčan*) |
+| stol | *stȏl, stòla, stòlovi*, G pl *stȍlova*; *stȏlni, stȏlnjak, stòlac, stólca* | both |
+| tableta | *tablèta, tablète*, G pl *tabléta* behind a number (*pet tableta*), and *pet cigaréta* with it; the device *tàblet* has the same syllable in the forms it shares with the pill | both for the pill; the device is in neither |
+
+*kartica* was marked short, which it is (*kàrtica*): its *a* lasts 100 ms at
+the normal rate, a long one 141. The *r* before a consonant adds some 50 ms of
+sound like a vowel's, which is the likely reason why it was heard as long; left
+as it is until the maintainer has heard other words of the kind.
+
+*proizvodi* and *proizvode* are the noun's or the verb's by the clause
+(`they_produce()` in `clause.rs`): *Naši proizvodi, Proizvodi su skupi, Kupujem
+proizvode*, but *Tvrtka proizvodi hranu, Proizvodi se u Kini, krave koje
+proizvode mlijeko*. Of the 74 in hr500k and SETimes.SR 72 are read as what they
+are (one of the corpus's own tags is wrong). Of the 120,000 commonest spellings
+of hrLex and srLex 105 moved, all of these words, the same in the three
+languages. Test: `the_test_results_of_2026_12_27` in
+`src/common/languages/tests.rs`.
+
+The 400 commonest nouns and adjectives of hr500k were then compared with
+Školski rječnik: of the 371 with one entry 20 have another syllable in some form
+and 34 another length. Some of these are marks of the maintainer or a tester; 28
+are in no list (*broj, član, dom, gost, klub, banka, kriza, vrsta, promet,
+republika, demokratski*). Nothing was changed for them.
 
 **The accent queue, 25 December 2026.**
 
@@ -5101,7 +5135,8 @@ word this changes is a clause-initial *Koristi*, now the verb rather than
 the noun *kȍristi*. The proizvod- family had the same fault as
 *proizvodnja* (the accent on *pro-*), so *proizvod*, *proizvesti* and the
 present of *proizvoditi* were fixed with it; *proizvodi* and *proizvode*
-are the noun's (*proìzvodi*), which is also the dictionaries' present.
+are the noun's (*proìzvodi*), which is also the dictionaries' present (the
+noun is *pròizvod* since 27 December 2026).
 
 Found along the way and left as they are: *kanala, generala, kapitala* and
 the other genitives in *-ala* of nouns in *-al* still have the first
