@@ -1971,7 +1971,8 @@ The front end tries, in this order:
 
 1. accent marks in the text itself (`telèfon`, `gláva`, `kȕća`, `grȃd`, `ā`),
 2. the built-in lexicon (exact form, then stems; between the two, the table
-   of English words, see "English words" below),
+   of English words, see "English words" below), and after it the generated
+   table of common words, `tables/stress.txt` ("The table of common words"),
 3. for a word spelled the English way, the English rules (same section);
    for the others, suffix rules for loans and derived words (*-irati*, *-acija*, *-izam*,
    *-ura*, *-tika*, *-ator*, *-itet*, penultimate stress for *-ent*, *-ist*,
@@ -1981,10 +1982,10 @@ The front end tries, in this order:
    three-syllable *Pètrović*, *Màrković* keep the first), for feminine agent
    nouns in *-ačica* (*pjevàčica*) and for nouns in *-ina* of four or more
    syllables (*veličìna*, *Katarína*, *balerína*; *-ovina/-evina* on the
-   syllable before: *dòmovina*, *králjevina*),
+   syllable before: *králjevina*),
    then the word-class rules described under "Word classes" below (nouns
    with a long last stem syllable, prefixed verbs, verbs in *-ovati*, nouns
-   in *-ica* and *-anin*, adjectives in *-izan/-ozan*),
+   in *-ica* and *-anin*, adjectives in *-izan/-ozan*, the measured endings),
 4. the first syllable, the most common position in Neo-Štokavian.
 
 The name and *-ina* rules and the lexicon entries for names, surnames and
@@ -2056,7 +2057,7 @@ that day.**
   (*pògledati, natjerati, raspravljati, napustiti, pokriven* and with it *dobiven,
   otkriven*) or spelled like a commoner noun (*ùgovore, òbuku, ìzazove*).
 - **Verbs with *-ovan* and *-isati*, by rule:** the participle one syllable before the
-  suffix (*kȕpovan, organìzovan*), and the Serbian verbs as *defìnisati, kontròlisati*
+  suffix (*kȕpovan, organìzirati*; *orgànizovan* since I-201), and the Serbian verbs as *defìnisati, kontròlisati*
   (*regùlišem, infòrmisan*).
 - *Dogovori su potpisani*: before *su, nisu, moraju* and the like a word that is a
   command and a noun is the noun.
@@ -2074,6 +2075,58 @@ that day.**
   bili, mira, pisma*).
 - **Checked**: of the 54,573 words six are read differently in one of the three, all
   by the list above.
+
+**The table of common words, 27 December 2026.**
+
+The maintainer asked for a default stress that need not be corrected word by word
+(`ISSUES.md` I-201). Until then a word in no list got the accent of its ending or,
+failing that, the first syllable. Measured against recorded speech, that was right
+for most short words and wrong for many long ones, too early (*rȅpublika,
+zȁkonodavstvo*) more often than too late (*kultùran, analitíčar*).
+
+- **The sources.** ParlaSpeech 3.0 (CLARIN.SI
+  [11356/1833](http://hdl.handle.net/11356/1833), CC BY-SA 4.0) has the stressed
+  syllable of some 13 million words spoken in the Croatian and the Serbian parliament.
+  It has no length and no tone, and nothing from Bosnia. Those two come from Školski
+  rječnik hrvatskoga jezika, the Serbo-Croatian entries of Wiktionary
+  ([kaikki.org](https://kaikki.org/dictionary/Serbo-Croatian/), CC BY-SA 4.0) and, for
+  verbs, HJP. The forms of a word and their frequency are those of hrLex and srLex 1.3.
+- **The order.** The maintainer's mark and what a tester confirmed, then the
+  hand-written lexicon. For the rest: what nearly every speaker of both countries says
+  (*parlamènt, korèktno*; the maintainer, 27 December 2026), Školski rječnik,
+  Wiktionary, the clear speech of one country. Where the two dictionaries have another
+  syllable, the speakers decide between them, if both countries lean the same way
+  (*mȅđusobno*). A verb has its paradigm from Školski rječnik or HJP.
+- **Persons in *-ent, -ist, -olog*** keep the dictionaries' accent unless both countries
+  have another one, because many Croatian speakers say them a syllable later than any
+  dictionary.
+- **The table**, `tables/stress.txt`, holds only what the rules have otherwise. Two
+  accents of one spelling stay out of it, and with the rules that read the clause.
+  Ekavian and ikavian spellings come to it through `tables/jat.txt`.
+- **The lock.** `tests/accents/confirmed.txt` has the 7,180 words the maintainer or a
+  tester has marked or confirmed; `the_confirmed_words_keep_their_accents` fails when
+  one changes.
+- **The rules** for endings were compared with the same evidence: see
+  `measured_ending()`, `izan_adjective()` and *-an* under "Word classes".
+
+| Words with a clear syllable in the recordings | Before | Now | Built without that country |
+|-----------------------------------------------|--------|-----|----------------------------|
+| Croatian, in running speech | 96.4 % | 99.3 % | 98.4 % |
+| Croatian, each word once | 87.7 % | 95.9 % | 92.2 % |
+| Serbian, in running speech | 95.2 % | 98.7 % | 97.2 % |
+| Serbian, each word once | 88.9 % | 96.7 % | 93.7 % |
+
+The last column is the honest one for a word the table has not heard: it is made from
+the recordings of the other country and the dictionaries alone. (The endings were
+chosen with both countries in view.) Always stressing the first syllable would be right
+in 83.7 % of the Serbian speech.
+
+Not covered: Bosnian speech, of which there are no such recordings, so that it has the
+common set unmeasured; the lengths of the pronouns (*tȏ, svȏj*), which are as they were;
+rare words. `tools/formant/stress_words.py check` lists the commonest words that still
+differ from the speakers or the dictionaries. Most of them are the maintainer's or a
+tester's marks. Tests: `common_words_have_the_accents_of_the_speakers_and_the_dictionaries`
+in `src/common/languages/tests.rs`.
 
 **A Croatian tester's list of 38 words, 26 November 2026.**
 
@@ -4445,10 +4498,10 @@ are lexicon entries.
   behind it: *telèfōn, restòrān, prodàvāč, čaròbnjāk, inžènjēr, vitàmīn*.
   Stojan and Mirsad say exactly that; Zvonko leaves the unstressed length
   out (*restòran, prodàvač, čaròbnjak*), as with *sìgnal* and *kòntrolni*
-  above. The nouns in *-enik/-anik* keep the accent of their participle in
-  the nominative, the syllable before the suffix (*zaròbljenīk,
-  zapòslenīk, osigùranīk*; HJP and Školski rječnik have *zarobljènīk,
-  zaposlènīk*, one syllable back like the other nouns). Those of three
+  above. The nouns in *-enik/-anik* that are in no table keep the accent of
+  their participle in the nominative, the syllable before the suffix
+  (*uhìćenik*); the common ones have the dictionaries' *zarobljènik,
+  zaposlènik, osigurànik* since I-201. Those of three
   syllables keep the first syllable in every case form (*ȕčenīk, ȕčenīka,
   pòznanīk, pòdanīk, ùstanīk*; see the fifth list below). The nouns in
   *-anac, -inac, -unac* keep the long vowel in the nominative too, because
@@ -4463,7 +4516,9 @@ are lexicon entries.
   *-ati* (*imate, gledati*); *-an* only with two syllables before it, not
   after a prefix and not after *-av-, -iv-, -ir-*, because of the passive
   participles (*pȍslana, pròdāvāna, planírana*) and the names (*Ìvana,
-  Stjȅpana*); *-er, -et, -id* with two syllables before them (*programéra,
+  Stjȅpana*), and in the nominative only for the nouns the rule lists, because
+  that shape is mostly an adjective's (*kȕltūran, prȁvedan, stȁbīlan*, which had
+  the accent of *kapètan* until I-201); *-er, -et, -id* with two syllables before them (*programéra,
   kabinéta, piramída*, but *jȅzera, vȅčera, sȅrvera, prȅdmeta, dȅteta,
   ȕvida*), *-et* not before *-e* (*odaberete*); *-ak* only as *-njak,
   -ljak*, with the plural *-njaci* (*jùnāk, čàrdak, pȅtak* go both ways);
@@ -4504,16 +4559,26 @@ are lexicon entries.
   the fused future forms longer than their stems reach (*vȅrovaćemo*).
 - **Nouns in *-ica*** (`ica_noun()`) of four or more syllables built on
   *-ar, -on, -un, -ovn, -ern, -arn, -telj* have the accent on that syllable
-  (*čuvàrica, kuhàrica, radiònica, račùnica, putòvnica, cvjećàrnica,
+  (*čuvàrica, radiònica, račùnica, cvjećàrnica,
   ravnatèljica, voditèljica*), like *-ačica*. The others are left alone,
   because many keep the first syllable (*pȍzornica, ȉskaznica, slȕžbenica,
   djèvōjčica*).
 - **Inhabitants in *-čanin, -ćanin, -đanin, -šanin, -žanin, -janin,
   -ljanin, -njanin*** (`anin_noun()`): the accent is on the syllable before
   the suffix in the singular cases that keep the *-in-* (*gràđanin,
-  Rìmljanin, kr̀šćanin, držàvljanin, Lìčanin*).
-- **Adjectives in *-izan, -ozan*** (`izan_adjective()`): *precìzan,
-  koncìzna, nervózan, religiózni, grandiózno*.
+  Rìmljanin, kr̀šćanin, Lìčanin*).
+- **Adjectives in *-izan, -ozan*** (`izan_adjective()`): the suffix, for the few that
+  are in no list; those in *-ozan* keep the first syllable (*nèrvozan, rȅligiozni*;
+  *nervózan* until I-201).
+- **Measured endings** (`measured_ending()`, I-201): endings of which nine of ten
+  words have one accent, by the recordings and dictionaries of "The table of
+  common words". The syllable before the ending: *-ičar, -ičarka, -itelj, -atelj*
+  and their *-ski, -nošenje, -vođenje, -voženje, -ajući*, the adjectives in *-iv*
+  from verbs (*analìtičar, ròditeljski, dònošenje, odgovàrajuća, izvèdiv*). The
+  ending itself: *redòvit, prvènstvo, čovječànstvo, gospodárstvo,
+  profesionálac, konzervatívac, izgrádnja, stabílnost, aktívnost*. Not taken,
+  because their words are divided: *-nost* after other consonants, *-ovina, -ica,
+  -njak, -ski, -er*, compounds.
 - **Adjectives in *-antan, -entan*** (`ant_adjective()`): the accent of
   *-ant-, -ent-* in every form, *interesàntan, interesàntno, elegàntna,
   toleràntnī, kompetèntan, inteligèntnōst* (HJP, Školski rječnik, Rečnik
@@ -4566,7 +4631,7 @@ are lexicon entries.
   of nouns in *-ica, -ka, -ja* (*kraljičina, bakina, Majina*), the
   inhabitants (*građanina*) and the augmentatives in *-etina, -urina,
   -ština, -avina, -čina*, which have the accent on the syllable before the
-  suffix (*kućètina, ptičùrina, čakàvština, mješàvina, junàčina*). The
+  suffix (*kućètina, ptičùrina, čakàvština, junàčina*). The
   common three-syllable nouns (*brzìna, planìna, širìna, ravnìna, trećìna,
   čistìna*) are lexicon entries, because the rest of that shape are mostly
   possessives and nouns with the first syllable stressed (*mȁmina,
@@ -4725,9 +4790,9 @@ speech rather than the dictionary, at the request of a native listener:
 
 - unstressed length is left out where it is not heard (*dȍdatno, kòntrolni,
   sìgnal* for the dictionaries' *dȍdātno, kòntrōlnī, sìgnāl*);
-- nouns in *-itet* keep the long *e* prominent in the nominative too:
-  Zvonko says *kapacitét, identitét* next to *kapacitéta*, where the
-  dictionaries have *kapacìtēt*. Stojan and Mirsad follow the dictionaries;
+- (until 27 December 2026 nouns in *-itet* kept the long *e* in the nominative
+  too, *kapacitét*; the maintainer chose the dictionaries' *kapacìtet,
+  identìtet* next to *kapacitéta* then, in the three languages;)
 - of *obavijestimo* and *obavijestite*, which are both present and
   imperative, the first is read as present (*obàvijēstīmo*) and the second
   as imperative (*obavijéstite*), the more frequent use of each.

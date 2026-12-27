@@ -74,6 +74,17 @@ pub struct StressRules<'a> {
 const A_CASES: &[&str] = &["a", "e", "i", "u", "om", "ama"];
 const NOUN_ENDINGS: &[&str] = &["", "a", "u", "om", "e", "i", "ima"];
 
+/// How the stems of the longer verbs in -ovati end (organiz-ovati, kritik-ovati,
+/// konstat-ovati). The present in -ujem is told by it from that of the verbs in
+/// -ivati (prikàzujem, zakljùčujem: a palatal, -az, -už and so on), in all of the
+/// verbs of hrLex and srLex 1.3 used a hundred times, but for the stems below.
+#[rustfmt::skip] // rows of endings
+const OVATI_STEMS: &[&str] = &[
+    "iz", "ik", "it", "et", "ed", "tv", "nt", "od", "ut", "on", "en", "in", "kt", "uk", "il", "st", "el", "rt", "at",
+    "str", "ult", "ard", "id", "and", "end", "ol", "am", "ul", "eg", "ig", "mf", "rb", "nz", "eag", "angaž", "eres",
+];
+const IVATI_STEMS: &[&str] = &["pit", "vik", "priz", "sniz", "poniz", "obliz", "uliz", "griz", "mig"];
+
 impl<'a> StressRules<'a> {
     pub fn new(word: &'a Word, opens_clause: bool, user_verbs: Option<&'a [VerbRoot]>) -> Self {
         Self {
@@ -179,6 +190,7 @@ impl<'a> StressRules<'a> {
             || self.teljstvo_noun(r)
             || self.ljiv_adjective(r)
             || self.ant_adjective(r)
+            || self.measured_ending(r)
         {
             return *r;
         }
@@ -188,8 +200,15 @@ impl<'a> StressRules<'a> {
         // prikàzuje, urèđuju, kùpujem, pùtujući). The few verbs in -ovati
         // that keep it on the first syllable (nàpredujem, sùdjelujem) are
         // in the lexicon.
-        const UJ_ENDINGS: &[&str] = &["em", "eš", "e", "emo", "ete", "u", "ući", "", "mo", "te"];
+        const UJ_ENDINGS: &[&str] = &[
+            "em", "eš", "e", "emo", "ete", "u", "ući", "uća", "uće", "uću", "ućeg", "ućega", "ućem", "ućemu", "ućoj",
+            "ućom", "ućih", "ućim", "ućima", "", "mo", "te",
+        ];
         if n >= 3 && self.before_suffix("uj", UJ_ENDINGS, r) {
+            let base = &self.w[..self.suffix_at("uj", UJ_ENDINGS).unwrap_or(0)];
+            if ends_with_any(base, OVATI_STEMS) && !ends_with_any(base, IVATI_STEMS) {
+                r.nucleus -= self.drawn_back(base);
+            }
             r.accent = Accent::Rising;
             return *r;
         }
@@ -248,12 +267,15 @@ impl<'a> StressRules<'a> {
             return *r;
         }
         // The participle of the verbs in -ovati, one syllable before the suffix
-        // too: kȕpovān, dȁrovān, pȍštovān (Školski rječnik), organìzovan,
-        // angàžovan (the Serbian verbs; HJP òbrazovān, zainterèsīrān)
+        // too: kȕpovān, dȁrovān, pȍštovān (Školski rječnik); of the longer ones
+        // a syllable before that, as in the other forms: òbrazovān (HJP),
+        // orgànizovān, àngažovān, see ov_verb()
         let mut suffix = StressResult::default();
         if n >= 3 && self.at_suffix("ov", &[AN_ENDINGS, &["an"]].concat(), 0, &mut suffix) && suffix.nucleus > 0 {
-            r.nucleus = suffix.nucleus - 1;
-            r.accent = if r.nucleus == 0 { Accent::Falling } else { Accent::Rising };
+            let base = &self.w[..self.nucleus_letter(suffix.nucleus)];
+            let back = self.drawn_back(base);
+            r.nucleus = suffix.nucleus - 1 - back;
+            r.accent = if r.nucleus == 0 && back == 0 { Accent::Falling } else { Accent::Rising };
             return *r;
         }
         // The Serbian verbs in -isati: defìnisati, kontròlisati, inspìrisati,
@@ -265,14 +287,36 @@ impl<'a> StressRules<'a> {
             "anjem",
         ];
         const IS_PRESENT: &[&str] = &["em", "eš", "e", "emo", "ete", "u", "ući", "imo", "ite"];
+        // The stem ends in one of these, behind a prefix or behind nothing
+        // (pisati, opisati, opišem): the letters belong to the root. So they do
+        // in ovisan and nezavisan, not in promòvisan
+        const OWN_ROOTS: &[&str] =
+            &["pis", "piš", "sis", "siš", "bris", "briš", "dis", "diš", "miris", "miriš", "kis", "vis", "viš"];
+        const OTHER_WORDS: &[&str] = &["okoliš", "misao"];
+        let own_root = |stem: &[char]| {
+            let adjective = ends_with_any(stem, &["ovis", "zavis"]) && !ends_with(stem, "promovis");
+            adjective
+                || OWN_ROOTS.iter().any(|root| {
+                    ends_with(stem, root) && {
+                        let before = &stem[..stem.len() - length(root)];
+                        is_verbal_prefix(before) || eq(before, "naj")
+                    }
+                })
+        };
+        let is_endings = &[IS_ENDINGS, AN_ENDINGS].concat();
         let mut suffix = StressResult::default();
-        if n >= 4
-            && (self.at_suffix("is", &[IS_ENDINGS, AN_ENDINGS].concat(), 0, &mut suffix)
-                || self.at_suffix("iš", IS_PRESENT, 0, &mut suffix))
-            && suffix.nucleus > 1
-            && !["pis", "piš", "bris", "briš", "dis", "diš", "miris", "miriš", "kis", "vis", "viš", "okoliš", "misao"]
-                .iter()
-                .any(|root| self.w.windows(length(root)).any(|part| eq(part, root)))
+        let stem = if self.at_suffix("is", is_endings, 0, &mut suffix) {
+            self.suffix_at("is", is_endings)
+        } else if self.at_suffix("iš", IS_PRESENT, 0, &mut suffix) && suffix.nucleus > 1 {
+            self.suffix_at("iš", IS_PRESENT)
+        } else {
+            None
+        };
+        if let Some(at) = stem
+            && n >= 4
+            && suffix.nucleus > 0
+            && !own_root(&self.w[..at + 2])
+            && !OTHER_WORDS.iter().any(|word| self.w.windows(length(word)).any(|part| eq(part, word)))
         {
             r.nucleus = suffix.nucleus - 1;
             r.accent = Accent::Rising;
@@ -371,17 +415,19 @@ impl<'a> StressRules<'a> {
         }
 
         // -itet: the case forms have a long rising e (kapacitéta,
-        // identitétu, kvalitéta). In the nominative the dictionaries move
-        // the accent one syllable back (kapacìtēt); it is commonly spoken
-        // with the e still long and prominent there (kapacitét), and that is
-        // what the voices do.
+        // identitétu), and the nominative the accent one syllable back
+        // (kapacìtet, identìtet), as the dictionaries have it: the
+        // maintainer's choice of 27 December 2026, kapacitét until then.
         if n >= 3 && self.at_suffix("itet", NOUN_ENDINGS, 2, r) {
-            r.is_long = true;
+            r.is_long = !ends_with(self.w, "itet");
+            r.nucleus -= i32::from(!r.is_long);
+            r.accent = Accent::Rising;
             return *r;
         }
-        // -ator: organizátor
+        // -ator: organizátora, but the nominative organìzator
         if n >= 3 && self.at_suffix("ator", NOUN_ENDINGS, 0, r) {
-            r.is_long = true;
+            r.is_long = !ends_with(self.w, "ator");
+            r.nucleus = (r.nucleus - i32::from(!r.is_long)).max(0);
             return *r;
         }
 
@@ -406,7 +452,7 @@ impl<'a> StressRules<'a> {
         // -ičan, -ički: elèktričan, polìtički
         const IC_ENDINGS: &[&str] = &[
             "an", "na", "no", "ni", "ne", "nu", "nog", "nom", "nih", "nim", "noj", "ki", "ka", "ko", "ke", "ku", "kog",
-            "kom", "kih", "kim", "koj", "koga", "kome", "nima", "kima",
+            "kom", "kih", "kim", "koj", "koga", "kome", "nima", "kima", "noga", "nome", "nomu", "komu",
         ];
         if n >= 4 && self.before_suffix("ič", IC_ENDINGS, r) {
             return *r;
@@ -424,9 +470,10 @@ impl<'a> StressRules<'a> {
 
         // Word classes rather than single suffixes, from the most to the
         // least specific. The verbs first: a prefixed verb's forms would
-        // otherwise be read as nouns (izabrana, pokušamo).
-        if self.prefixed_verb(r)
-            || self.ov_verb(r)
+        // otherwise be read as nouns (izabrana, pokušamo), and those in -ovati
+        // before them, since organizovati has no prefix.
+        if self.ov_verb(r)
+            || self.prefixed_verb(r)
             || self.ica_noun(r)
             || self.anin_noun(r)
             || self.izan_adjective(r)
@@ -511,8 +558,28 @@ impl<'a> StressRules<'a> {
         if !self.at_suffix("ov", OV_ENDINGS, 0, r) {
             return false;
         }
+        r.nucleus -= 2 * self.drawn_back(&self.w[..self.nucleus_letter(r.nucleus)]);
         r.accent = Accent::Rising;
         true
+    }
+
+    /// 1 for the stem of a verb in -ovati that has two syllables or more, else
+    /// 0. Such a verb has the accent on the last syllable but one of its stem in
+    /// every form: kònstatovati, kònstatujēm, kònstatovān, orgànizovati, as the
+    /// native sàvjetovati, ùzrokovati have it. 55 of the 58 in the Serbo-Croatian
+    /// entries of Wiktionary do, and so do the speakers of both parliaments
+    /// (ParlaSpeech 3.0; ISSUES.md I-201). Not a verb in -òvati behind a prefix:
+    /// otputòvati, òtputujēm, ispoštòvati.
+    fn drawn_back(&self, stem: &[char]) -> i32 {
+        const ROOTS: &[&str] =
+            &["kup", "pošt", "put", "posl", "gost", "dar", "stan", "trg", "rat", "glas", "njeg", "bol", "škol", "pak"];
+        let prefixed = ROOTS.iter().any(|root| {
+            ends_with(stem, root) && {
+                let before = &stem[..stem.len() - length(root)];
+                is_verbal_prefix(before) || eq(before, "ot")
+            }
+        });
+        i32::from(!prefixed && self.letters.iter().filter(|&&at| at < stem.len()).count() > 1)
     }
 
     /// Nouns in -ica of four or more syllables built on -ar, -on, -un,
@@ -556,8 +623,9 @@ impl<'a> StressRules<'a> {
         true
     }
 
-    /// Adjectives in -izan and -ozan: precìzan, koncìzna, nervózan,
-    /// religiózni, grandiózno.
+    /// Adjectives in -izan, precìzan, koncìzna, and in -ozan, which keep the
+    /// first syllable: nèrvozan, rȅligiozni, ȁmbiciozno (HJP; the speakers of
+    /// both parliaments; ISSUES.md I-201).
     fn izan_adjective(&self, r: &mut StressResult) -> bool {
         const ADJ_ENDINGS: &[&str] = &[
             "an", "na", "no", "ni", "ne", "nu", "nog", "nom", "nih", "nim", "noj", "noga", "nome", "nomu", "nima",
@@ -567,9 +635,102 @@ impl<'a> StressRules<'a> {
             return true;
         }
         if self.at_suffix("oz", ADJ_ENDINGS, 0, r) {
-            r.is_long = true;
+            r.nucleus = 0;
             return true;
         }
+        false
+    }
+
+    /// Endings with one accent, by what the speakers of the Croatian and the
+    /// Serbian parliament (ParlaSpeech 3.0) and the dictionaries say of the
+    /// words that have them; nine of ten words follow each (ISSUES.md I-201,
+    /// docs/formant.md; `tools/formant/stress_words.py` lists the others in
+    /// tables/stress.txt).
+    fn measured_ending(&self, r: &mut StressResult) -> bool {
+        const ADJ: &[&str] = &[
+            "", "a", "o", "i", "e", "u", "og", "oga", "om", "ome", "omu", "oj", "ih", "im", "ima", "ost", "osti",
+            "ošću",
+        ];
+        const SOFT: &[&str] = &["i", "a", "e", "u", "eg", "ega", "em", "emu", "oj", "om", "ih", "im", "ima"];
+        const NJE: &[&str] = &["e", "a", "u", "em", "ima"];
+        const AC: &[&str] = &["ac", "ca", "cu", "cem", "ci", "ce", "cima"];
+        const STVO: &[&str] = &["o", "a", "u", "om", "ima"];
+        let w = self.w;
+        if self.count() < 3 {
+            return false;
+        }
+        // The syllable before: analìtičar, krìtičar, polìtičarka; ùčitelj,
+        // ròditelj, ròditeljski; dònošenje, ùvođenje, spròvođenje; zàbrinjavajući,
+        // odgovàrajuća; rukòvodilac
+        let before = self.before_suffix("ičar", NOUN_ENDINGS, r)
+            || self.before_suffix("ičark", A_CASES, r)
+            || ["itelj", "atelj"].iter().any(|telj| {
+                self.before_suffix(telj, NOUN_ENDINGS, r)
+                    || self.before_suffix(telj, &["em", "ev", "eva", "evo", "evi", "eve", "evu"], r)
+                    || self.before_suffix(&format!("{telj}sk"), ADJ, r)
+            })
+            || ["nošenj", "vođenj", "voženj"].iter().any(|noun| self.before_suffix(noun, NJE, r))
+            || (self.count() >= 4 && self.before_suffix("ajuć", SOFT, r))
+            || (self.count() >= 4
+                && (self.before_suffix("ilac", &["", "a"], r)
+                    || self.before_suffix("ioc", &["a", "u", "em", "i", "e", "ima"], r)));
+        if before {
+            r.accent = Accent::Rising;
+            return true;
+        }
+        // So in the adjectives in -iv from verbs: izvèdiv, prènosiv,
+        // nezamìsliv, neùništiv; not in the loans (kȍlektiv, motív, ȍbjektivan)
+        // and the nouns (nȁziv, pȍziv)
+        if let Some(at) = self.suffix_at("iv", ADJ).filter(|&at| at > 1)
+            && (matches!(w[at - 1], 'b' | 'č' | 'ć' | 'd' | 'đ' | 'g' | 'k' | 'l' | 'm' | 'n' | 'p' | 'r' | 'š' | 'ž')
+                || ends_with_any(&w[..at], &["st", "št", "nos"]))
+            && self.before_suffix("iv", ADJ, r)
+        {
+            r.accent = Accent::Rising;
+            return true;
+        }
+        // The vowel of the ending: redòvit, duhòvit; izgrádnja, odvòdnja;
+        // čovječànstvo, prvènstvo, ubòjstvo with a short one, gospodárstvo,
+        // profesionálac, konzervatívac, poslodávac with a long one;
+        // not mȁjčinstvo, mȅntorstvo
+        let long = [("arstv", STVO), ("atstv", STVO), ("etstv", STVO)].into_iter().chain([
+            ("onal", AC),
+            ("ual", AC),
+            ("ijal", AC),
+            ("ativ", AC),
+            ("dav", AC),
+        ]);
+        let short = [("anstv", STVO), ("enstv", STVO), ("ojstv", STVO), ("ovit", ADJ)];
+        for (suffix, endings, is_long) in
+            long.map(|(s, e)| (s, e, true)).chain(short.into_iter().map(|(s, e)| (s, e, false)))
+        {
+            // The last vowel of the suffix: ual, ijal, onal, ativ, dav
+            let vowel = suffix.char_indices().filter(|&(_, c)| is_vowel_letter(c)).map(|(at, _)| at).next_back();
+            let vowel = if suffix == "ovit" { Some(0) } else { vowel };
+            if self.at_suffix(suffix, endings, vowel.unwrap_or(0), r) && r.nucleus > 0 {
+                r.is_long = is_long;
+                r.accent = Accent::Rising;
+                return true;
+            }
+        }
+        if self.at_suffix("gradnj", A_CASES, 2, r) || self.at_suffix("vodnj", A_CASES, 1, r) {
+            r.is_long = has_at(w, self.nucleus_letter(r.nucleus), "adnj");
+            r.accent = Accent::Rising;
+            return true;
+        }
+        // Nouns in -nost whose adjective ends in a vowel and l, r, v or j:
+        // stabílnost, populárnost, aktívnost, okólnost, sigúrnost
+        if let Some(at) = self.suffix_at("nost", &["", "i", "ima"]).or(self.suffix_at("nošću", &[""]))
+            && at > 1
+            && matches!(w[at - 1], 'l' | 'r' | 'v' | 'j')
+            && is_vowel_letter(w[at - 2])
+        {
+            r.nucleus = self.nucleus_at(at - 2);
+            r.is_long = true;
+            r.accent = Accent::Rising;
+            return r.nucleus >= 0;
+        }
+        *r = StressResult::default();
         false
     }
 
@@ -996,11 +1157,22 @@ impl<'a> StressRules<'a> {
         // -an also needs two syllables before it and no -av-/-iv-/-ir-,
         // because of the passive participles (poslana, prodavana,
         // planirana) and the names (Ìvana, Stjȅpana): kapetan, Talijan,
-        // šarlatan. Not -alan: the adjectives in -alan keep the first
-        // syllable whatever their length (lègālan, nȍrmālan, ȉlegālan,
-        // ȍriginālan, prȍfesionālan).
+        // šarlatan. The bare form is mostly that of an adjective, which keeps
+        // the first syllable as its other forms do (kȕltūran, prȁvedan,
+        // nȍrmālan, prȍfesionālan; until ISSUES.md I-201 the voices said
+        // kultùran, kȕlturna), so there only the nouns are taken.
         if rhyme_is(&["an"]) {
-            return k >= 2 && !self.prefixed_word() && !preceded_by(&["av", "iv", "ir", "al"]);
+            const NOUNS: &[&str] = &[
+                "kapet", "veter", "partiz", "karav", "oce", "uraga", "šarlat", "pelik", "katamar", "parmez", "tulip",
+                "porcul", "ramaz", "patlidž", "tobog", "padišah", "talib", "ombudsm", "asortim", "aranžm", "apartm",
+                "amandm", "angažm", "muslim", "kapel", "velik", "mališ", "departm", "pirom", "megalom", "mitom",
+                "erotom", "kormor", "filigr", "medijap",
+            ];
+            let noun = || ends_with(&stem[..p], "ij") || is_one_of(&stem[..p], NOUNS);
+            return k >= 2
+                && !self.prefixed_word()
+                && !preceded_by(&["av", "iv", "ir", "al"])
+                && (!nominative || noun());
         }
         // -er, -et, -id need two syllables before them: programer,
         // inženjer, dizajner, kabinet, piramida, invalid, but jȅzera,
@@ -1426,6 +1598,11 @@ impl<'a> StressRules<'a> {
             return false;
         }
         eq(stem, "gor") || ends_with_any(stem, &["j", "ć", "đ", "č", "ž", "š"])
+    }
+
+    /// The letter a nucleus comes from.
+    fn nucleus_letter(&self, k: i32) -> usize {
+        usize::try_from(k).ok().and_then(|k| self.letters.get(k)).copied().unwrap_or(0)
     }
 
     /// The syllable whose nucleus is at `letter`, -1 for none.
