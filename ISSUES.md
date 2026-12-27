@@ -15,31 +15,16 @@ Nothing at the moment.
 
 ## Fixed, waiting for confirmation
 
-### I-200 The accent queue and the test results of 26 December
+### I-200 Words the maintainer marked in the accent queue and the test results
 
 - **Where:** the engine, Croatian, Serbian and Bosnian
-- **Reported:** the maintainer, 2026-12-26: 51 lines of the Croatian accent queue, and some 35 words in the results of the listening test. The rest of I-3, I-43, I-57, I-58, I-76, I-86 to I-90 and I-171 is confirmed, so those entries are gone
-- **Now, words:** every one as marked, in all its forms, with the words formed from it after HJP and Školski rječnik: *bȍlestan, lȗd, lúda, mȏre, dóza, kúpac, člànak, situácija, poduzéće, stotínjak, prólaz, prólaznik* and the others (`docs/formant.md`, "The accent queue and the test results, 26 December 2026")
-- **Now, by the sentence:** *kupi* is short for collecting (*Kupi prnje!*) and long for buying (*Kupi cigarete*); *pojave, nastupa, upita* are told apart from the nouns
-- **Otherwise than the dictionaries, as marked:** the list is in `docs/formant.md`
-- **Checked:** every line and every word of the results in ordinary spelling, in the three languages, with its whole paradigm
-- **Tests:** `the_accent_queue_and_the_test_results_of_2026_12_26`, `readings_by_context_of_the_accent_queue_of_2026_12_26` (`src/common/languages/tests.rs`)
+- **Reported:** the maintainer, 2026-12-26 (51 lines of the Croatian accent queue, and some 35 words in the results of the listening test) and 2026-12-27 (seven words in the results of the next one; everything else of the first round is confirmed, and I-125 in Croatian, I-130, I-132, I-140 and I-199 with it)
+- **Now, 2026-12-27:** *pròizvod* in every case, *zàgovornik, úvjet, kljȗč kljúčevi, stȏl, tablèta*, with their paradigms and the words formed from them (`docs/formant.md`, "The test results, 27 December 2026"). *Proizvodi* and *proizvode* are told apart from the verb (*Tvrtka proìzvodi hranu*)
+- **Not changed:** *kartica*, marked short, is short already (100 ms, a long *a* 141); the *r* behind it may make it sound long. The listening test asks about other words of the kind
+- **Checked:** every word with its whole paradigm, in the three languages; of the 120,000 commonest spellings only these words moved
+- **Tests:** `the_test_results_of_2026_12_27`, `the_accent_queue_and_the_test_results_of_2026_12_26` (`src/common/languages/tests.rs`)
 - **Fixed in:** the commit of this entry
 - **To confirm:** by ear
-
-### I-199 Croatian, Serbian and Bosnian stressed the same words differently
-
-- **Where:** the engine, Croatian, Serbian and Bosnian
-- **Reported:** the maintainer, 2026-12-26, in the results for I-88 and I-89: the three have to share their accents, in ekavian, ikavian and ijekavian spelling, so that a word is tested once
-- **Was:** 3,600 of 54,573 common words had another accent in Serbian than in Croatian
-- **Now:** one set of rules, one lexicon and one table of names, the same text in the three folders. An ekavian or ikavian word has the accent of its ijekavian spelling (*mleko, mliko* as *mlijeko*; `tables/jat.txt`). Where the three disagreed, the maintainer's or a tester's word came first, then Školski rječnik, then HJP
-- **With it, all verbs:** the present and the participle have the dictionary's accent in all three, *-irati* too (*odgòvara, zavr̀šava, instàlira*); the command keeps its own (*Uključi zvuk*). The 1,600 commonest verbs were compared with Školski rječnik and HJP in every form: 476 had one stressed on another syllable or of another length (*ostajati, uzimati, ovisi, pripada, izvuci, pomogao, preuzet*) and follow them now, but for those the maintainer or a tester marked
-- **With it, no length behind the accent** in Serbian and Bosnian, as in Croatian, but in words marked so; and the accent no longer moves to *ne* or a preposition (*ne mogu, u grad*)
-- **With it, *biće*** in Croatian too: long for the being (*Čovjek je biće*), short for the future (*Muzej biće otvoren*)
-- **Different still:** the names of letters and signs, number words (these stay each language's own, the maintainer, 2026-12-26), and *HRT*, Croatian alone
-- **Tests:** `the_three_languages_have_one_set_of_accents`, `common_verbs_have_the_accents_of_the_dictionaries`, `ekavian_and_ikavian_words_have_the_accent_of_the_ijekavian_ones` (`src/common/languages/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear, a few words in each language
 
 ### I-192 The log of the Apple speech extension could hold spoken text
 
@@ -70,18 +55,6 @@ Nothing at the moment.
 - **Spanish:** its reader is its own and had the same fault (*ciento noventa y dos mil ciento sesenta y ocho millones*); fixed on `lang-es-419` (`in_ip_address()` in `languages/es/reading.rs`), *$1.200.100.200* and *1.200.100.200 pesos* stay amounts. Test: `decimal_signs_and_thousands` (`languages/es/tests.rs`)
 - **To confirm:** by ear, with a Spanish listener
 
-### I-140 Ranges from 1 to 5 or more had the wrong gender
-
-- **Where:** the engine, Croatian, Serbian and Bosnian
-- **Reported:** an eleventh code review of `beta`, 2026-12-25
-- **Was:** every noun in *-a* in no list was feminine: *1-6 igrača* was *jedna do šest igrača*, *1-10 pitanja* *jedna*; *1-5 gostiju* was *jednu*, *1-5 sekundi* *jednoj*, *nakon 1-5 minuta* *jednog*
-- **Now:** *jedan do šest igrača, jedno do deset pitanja, jedan do pet gostiju, jedna do pet sekundi, nakon jedne do pet minuta* (Serbian *jednog*, where *minut* is masculine), *s jednim do pet prijatelja*; *2-5 žlica* is *dvije do pet žlica*. The gender comes from lists of the commonest nouns and from endings; a noun in neither is masculine
-- **Again, 2026-12-26:** behind a verb the range is its object: *Igra ima jednog do šest igrača* (I-125)
-- **Checked:** on the genitive plurals in *-a* of hrLex and srLex 1.3, by frequency: 96 of 100 are right in Croatian and Serbian, 56 and 54 before
-- **Tests:** `a_range_from_one_to_five_or_more_has_the_nouns_gender` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** the maintainer, by ear: *Igra ima 1-6 igrača*. Rarer nouns can still have the wrong gender
-
 ### I-134 Android: a slider moved twice quickly could jump back
 
 - **Where:** the settings screen of the Android app
@@ -103,43 +76,16 @@ Nothing at the moment.
 - **Fixed in:** the commit of this entry
 - **To confirm:** nothing by ear: the test runs the program itself
 
-### I-132 SAPI5: text marked as Serbian with today's language ids stayed in the voice's language
-
-- **Where:** the SAPI5 driver
-- **Reported:** a tenth code review of `beta`, 2026-12-25
-- **Was:** `<lang xml:lang="sr-Latn-RS">` arrives as 0x241A, and the driver knew 0x081A alone (found by reading the code)
-- **Now:** every id Windows has for the four languages is known (`Language::from_lcid()`, which the Configurator uses too). Two ids of one language are no change of language
-- **Again, 2026-12-26:** the maintainer heard no change. SAPI itself chooses the voice for a language, by the ids its token lists, and ours listed one: with 81A the text went to a Serbian voice, with 241A it stayed. Each token lists every id of its language now, the first as before (`Language::lcids()`)
-- **Checked:** through SAPI on Windows, in a registry of the test's own: 27 pairs of a voice and an id, 12 of them wrong before
-- **Tests:** `windows_language_identifiers` (`src/common/language.rs`), `only_a_change_of_language_is_one` (`src/platform/windows/sapi5/src/runs.rs`, runs on Windows alone), `tests/windows/test_sapi5_language.py` (SAPI itself; GitHub runs it with 64 and 32 bits)
-- **Fixed in:** the commit of this entry
-- **To confirm:** the maintainer, with the next installer: a Croatian voice with `<lang langid="241A">` or `<lang xml:lang="sr-Latn-RS">` around *Imam 2000 dinara*
-
-### I-130 Letters of neighbouring languages split a name
-
-- **Where:** the engine, all four languages
-- **Reported:** a tenth code review of `beta`, 2026-12-25
-- **Was:** *Erdoğan* was read *erdo an*, *Wałęsa* *vals a*, *Brașov* *bra ov*, *Чайковский* *ča kovski*
-- **Now:** *Erdogan*, *Valensa*, *Brašov*, *Čajkovskij*: Turkish, Romanian, Polish, Baltic, Vietnamese and other letters have a near reading, and so have the letters of Russian, Ukrainian and Bulgarian. A letter without one is left out and the word stays one
-- **Again, 2026-12-26:** *Čajkovskij* and *Valensa* on the second syllable, *Dostojevski* on the third, by the maintainer's results and HJP
-- **Checked:** old engine against new: in the golden corpus only texts written in phonetic signs moved
-- **Tests:** `letters_of_other_languages_leave_a_name_one_word` (`src/common/languages/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** the maintainer, by ear: *Erdoğan*, *Wałęsa*, *Brașov*, *Чайковский*
-
 ### I-125 A range that begins with 1 had the wrong gender
 
-- **Where:** the engine, all four languages
+- **Where:** the engine, all four languages; confirmed by the maintainer in Croatian (2026-12-27), so Slovenian is left
 - **Reported:** a tenth code review of `beta`, 2026-12-25
-- **Was:** *1-2 dana* was read *jedna do dva dana*, *1-2 godine* *jedne do dvije godine*, *2-5 godina* *dva do pet godina*, Slovenian *1–3 leta* *ena do tri leta*
-- **Now:** *jedan do dva dana*, *jedna do dvije godine*, *jedno do dva mjesta*, *za jednu do dvije godine*, *dvije do pet godina*; Slovenian *eno do tri leta*, *en do dva meseca*, *eno do pet let*
-- **Again, 2026-12-26:** the maintainer's results: a range behind a verb is its object and has the accusative (*Traje jednu do dvije godine, Popij jednu do dvije tablete, Igra ima jednog do šest igrača*), and people and animals have it behind *za* too. *Treba, dolazi, prođe, potrebna je* and the head of a sentence keep the nominative. The same for numbers written as words (*Traje 1 do 2 dana, 1 ili 2 godine*) and for units (*Traje jednu min*)
-- **Left as it is:** *Lotus 1-2-3* is still taken for a range; masculine and neuter nouns the lists do not know take the masculine
+- **Was:** Slovenian *1–3 leta* was *ena do tri leta*
+- **Now:** *eno do tri leta*, *en do dva meseca*, *eno do pet let*
 - **Checked:** old engine against new on the golden corpus and on 8,867 sentences of SUK 1.1 with a digit; the Slovenian forms in SSKJ² and SP 2001
-- **Checked, 2026-12-26:** old engine against new on all sentences of hr500k and SETimes.SR; of the numbers from one to nine there that a verb counts, no nominative became an accusative (59 of 59), and 21 of 34 accusatives are read as such in Croatian, 13 before
-- **Tests:** `a_range_that_begins_with_one_has_the_nouns_gender`, `a_range_from_one_has_the_case_its_verb_asks_for` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** the maintainer, by ear: *Traje 1-2 godine*, *Popij 1-2 tablete*, *Igra ima 1-6 igrača*; the listener, Slovenian: *1–3 leta*, *1–2 meseca*, *1–5 let*
+- **Tests:** `a_range_that_begins_with_one_has_the_nouns_gender` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** 1f75b300
+- **To confirm:** the listener, Slovenian: *1–3 leta*, *1–2 meseca*, *1–5 let*
 
 ### I-122 The dark mode test failed where Windows shows the access keys from the start
 
