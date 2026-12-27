@@ -304,16 +304,24 @@ fn analyze(frontend: &Frontend, word: &mut Word, first: bool, at_head: bool, ver
         }
         if entry.is_none() && !word.user_accent && !word.english {
             let shortest = if word.w.len() > 3 { word.w.len() - 3 } else { 1 }.max(2);
+            // The comparative in -iji has an accent of its own, which the rules
+            // give it (bogàtijī, not that of bȍgat*; I-201)
+            let positive = ends_with_any(&word.w, &["iji", "ija", "ije", "iju"]).then_some(shortest);
             for len in (shortest..=word.w.len()).rev() {
                 let prefix = &word.w[..len];
                 entry = frontend.user_stems.get(prefix).copied();
                 word.user_accent |= entry.is_some();
-                if entry.is_none() && !command_at_head {
+                if entry.is_none() && !command_at_head && positive != Some(len) {
                     entry = lexicon.stems.get(prefix).copied();
                 }
                 if entry.is_some() {
                     break;
                 }
+            }
+            // The generated table of common words, after every entry written
+            // by hand and before the rules
+            if entry.is_none() && !command_at_head {
+                entry = lexicon.common.get(&word.w);
             }
         }
         if let Some(entry) = entry {

@@ -1907,6 +1907,8 @@ Tablice se nalaze u izvornom kodu programa (`src/common/languages/sl/tables/`), 
 
 Koja ekavska ili ikavska riječ odgovara kojoj ijekavskoj (*mleko*, *mliko*, *mlijeko*) glasovi uzimaju iz tablice izrađene iz leksikona hrLex 1.3 i srLex 1.3 (Nikola Ljubešić; CLARIN.SI, http://hdl.handle.net/11356/1232 i http://hdl.handle.net/11356/1233), pod licencom CC BY-SA 4.0. Tablica je u `src/common/languages/hr/tables/jat.txt`.
 
+Naglasak čestih hrvatskih, srpskih i bosanskih riječi glasovi uzimaju iz tablice izrađene iz snimaka govora u hrvatskom i srpskom parlamentu ParlaSpeech 3.0 (Nikola Ljubešić, Peter Rupnik, Ivan Porupski, Taja Kuzman Pungeršek, Danijel Koržinek, Matyáš Kopp; CLARIN.SI, http://hdl.handle.net/11356/1833), iz leksikona hrLex 1.3 i srLex 1.3 te iz srpskohrvatskih natuknica engleskoga Wikirječnika (https://en.wiktionary.org, preko https://kaikki.org), sve pod licencom CC BY-SA 4.0, a uspoređena je sa Školskim rječnikom hrvatskoga jezika i Hrvatskim jezičnim portalom. Tablica je u `src/common/languages/hr/tables/stress.txt`, pod istom licencom.
+
 ---
 
 Zadnja izmjena: kolovoz 2026.

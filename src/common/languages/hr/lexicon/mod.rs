@@ -25,6 +25,10 @@
 //! The entries are for the ijekavian spelling. `tables/jat.txt`, written by
 //! `tools/formant/jat_words.py`, has the ekavian and ikavian spellings of 18,000
 //! words (mleko and mliko: mlijeko), which are read as that word.
+//!
+//! `tables/stress.txt`, written by `tools/formant/stress_words.py` from recorded
+//! speech and open dictionaries, has the common words that no entry here has and
+//! the rules get wrong (ISSUES.md I-201). It is asked after every entry.
 
 mod entries;
 mod verbs;
@@ -57,6 +61,37 @@ pub struct Lexicon {
     /// The ijekavian spelling of an ekavian or ikavian one (mleko, mliko:
     /// mlijeko).
     pub ijekavian: HashMap<Vec<char>, Vec<char>>,
+    /// The words of `tables/stress.txt`: after the entries, before the rules.
+    pub common: CommonWords,
+}
+
+/// The rows of `tables/stress.txt`: the stem of each, its accent and its endings
+/// as they are written. Its 52,000 forms are told apart when a word is looked
+/// up, which starts the voices faster than an entry for each would.
+#[derive(Debug, Default)]
+pub struct CommonWords(HashMap<Vec<char>, Vec<(LexEntry, &'static str)>>);
+
+impl CommonWords {
+    fn read(table: &'static str) -> Self {
+        let mut words: HashMap<_, Vec<_>> = HashMap::with_capacity(12_000);
+        for row in table.lines() {
+            // The accent is always in the stem; a row of one form has no ending
+            let (stem, endings) = row.split_once('|').unwrap_or((row, ""));
+            if let Ok(parsed) = parse_lex_entry(&chars(stem)) {
+                words.entry(parsed.plain).or_default().push((parsed.entry, endings));
+            }
+        }
+        CommonWords(words)
+    }
+
+    /// The accent of a word that is a form of one of the rows
+    pub fn get(&self, word: &[char]) -> Option<LexEntry> {
+        (1..=word.len()).find_map(|at| {
+            let (stem, ending) = word.split_at(at);
+            let is_form = |endings: &str| endings.split('|').any(|e| e.chars().eq(ending.iter().copied()));
+            self.0.get(stem)?.iter().find(|(_, endings)| is_form(endings)).map(|&(entry, _)| entry)
+        })
+    }
 }
 
 /// The rows of `tables/jat.txt`: e, i or b (ekavian, ikavian, both), a space and
@@ -94,7 +129,11 @@ fn read_jats(table: &str) -> HashMap<Vec<char>, Vec<char>> {
 
 impl Lexicon {
     fn build() -> Self {
-        let mut lexicon = Lexicon { ijekavian: read_jats(include_str!("../tables/jat.txt")), ..Lexicon::default() };
+        let mut lexicon = Lexicon {
+            ijekavian: read_jats(include_str!("../tables/jat.txt")),
+            common: CommonWords::read(include_str!("../tables/stress.txt")),
+            ..Lexicon::default()
+        };
         // A later entry of the table overrides an earlier one of the same
         // spelling.
         for (entry, long_after) in

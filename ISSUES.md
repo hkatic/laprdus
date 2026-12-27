@@ -15,6 +15,18 @@ Nothing at the moment.
 
 ## Fixed, waiting for confirmation
 
+### I-201 Common words in no list were stressed on the wrong syllable
+
+- **Where:** the engine, Croatian, Serbian and Bosnian
+- **Reported:** the maintainer, 2026-12-27: many words are stressed on the second or third syllable, and looking for them by hand is a painstaking job
+- **Was:** a word in no list had the accent of its ending or the first syllable. Of the words with a clear syllable in the recordings of the Croatian and the Serbian parliament (ParlaSpeech 3.0) some 12 in 100 had another one, in running speech 4 to 5 in 100: too early in most (*rȅpublika, zȁkonodavstvo*), too late in the rest (*kultùran, analitíčar, košàrica*)
+- **Now:** a generated table of 9,700 common words (`tables/stress.txt`, from the recordings and the dictionaries), better rules for endings (*analìtičar, dònošenje, prvènstvo, stabílnost, kapacìtet*), and 130 or so entries of the hand-written lexicon corrected that nobody had confirmed (*vìsoko, zlòčinac*). In running speech 1 in 100 or fewer still differ. *Kapacìtet, identìtet* and *parlamènt* are the maintainer's choices of that day
+- **Kept:** every word the maintainer or a tester has marked or confirmed, 7,180 of them (`tests/accents/confirmed.txt`)
+- **Checked:** the table made from one country's recordings and tested on the other's: 98.4 % of running Croatian speech (96.4 before) and 97.2 % of Serbian (95.2). Bosnian speech is in no such recording and is not measured
+- **Tests:** `the_confirmed_words_keep_their_accents`, `common_words_have_the_accents_of_the_speakers_and_the_dictionaries` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear, the words of the listening test
+
 ### I-200 *Košarica* and its family, the last of the words the maintainer marked
 
 - **Where:** the engine, Croatian, Serbian and Bosnian
