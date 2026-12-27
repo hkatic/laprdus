@@ -24,15 +24,11 @@ Decisions (the maintainer's, 2026-12-26):
 - No long vowel behind the accent, but in a word marked so (*Junaak, Nivoo*).
 - The sixteen issues with nothing to hear stay open until something shows that they are right.
 
-In order:
-
-1. [x] *Košarica* and the words formed from *koš* (I-200; the commit of this entry)
-2. [x] The stress of common words from recorded speech and the dictionaries, with a lock on every confirmed word (I-201; the commit of this entry)
-3. [ ] The maintainer's check of them by ear, and what is left of the test file
+- [ ] What is left of the test file: the voice of 1.0 on Windows, the phones and the Mac
 
 Decisions of 2026-12-27: where nearly all speakers of both countries differ from the dictionaries, the speakers win (*parlamènt*), but not over a word already corrected; words in *-itet* as in the dictionaries (*kapacìtet*).
 
-Confirmed on 2026-12-27 and removed: I-130, I-132, I-140 and I-199, I-125 for Croatian, and every word of I-200 before *košarica*.
+Confirmed on 2026-12-27 and removed: I-130, I-132, I-140, I-199, I-200 and I-201, and I-125 for Croatian. The words of I-201 that were heard are in `tests/accents/confirmed.txt` too.
 
 Left for later:
 
