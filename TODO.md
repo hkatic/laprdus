@@ -27,13 +27,12 @@ Decisions (the maintainer's, 2026-12-26):
 In order:
 
 1. [x] *Košarica* and the words formed from *koš* (I-200; the commit of this entry)
-2. [ ] The maintainer's check of them by ear, and what is left of the test file
+2. [x] The stress of common words from recorded speech and the dictionaries, with a lock on every confirmed word (I-201; the commit of this entry)
+3. [ ] The maintainer's check of them by ear, and what is left of the test file
+
+Decisions of 2026-12-27: where nearly all speakers of both countries differ from the dictionaries, the speakers win (*parlamènt*), but not over a word already corrected; words in *-itet* as in the dictionaries (*kapacìtet*).
 
 Confirmed on 2026-12-27 and removed: I-130, I-132, I-140 and I-199, I-125 for Croatian, and every word of I-200 before *košarica*.
-
-Questions for the maintainer:
-
-- [ ] Should the common nouns and adjectives be compared with the dictionaries, as the verbs were (I-199)? Of the 371 commonest 28 that are in no list have another syllable or length than Školski rječnik (*broj, dom, gost, klub, banka, kriza, promet, republika, demokratski*); the words of 27 December were such words too, *košarica* the last
 
 Left for later:
 

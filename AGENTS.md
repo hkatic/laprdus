@@ -83,7 +83,10 @@ two mean the same.
    diff. Ignore comments and examples. If all queues are empty, report that and
    change nothing.
 2. Before editing, check what the engine already does with ordinary, unmarked
-   input. A bare lemma includes its applicable inflections: check cases, number,
+   input. For Croatian, Serbian and Bosnian also look the word and its family up
+   in the sources of `tools/formant/stress_words.py` (its `check` lists where the
+   engine differs from the speakers and the dictionaries), so that the whole
+   family is corrected at once and the user need not find its other words. A bare lemma includes its applicable inflections: check cases, number,
    conjugations and accent shifts as relevant. An explicit form or context
    narrows the scope. The words formed from it (its adjective, the feminine,
    the abstract noun, its verb: *zatvor*, *zatvorski*, *zatvorenica*) are
@@ -113,7 +116,9 @@ two mean the same.
    dictionary. The tests are in `cargo test --release -p laprdus --lib`. Do not
    claim that a front end test proves what an installed voice sounds like. If
    the reported speech differs from clean test output, leave the entry pending
-   and report the discrepancy.
+   and report the discrepancy. For Croatian, Serbian and Bosnian add the word with
+   its confirmed forms to `tests/accents/confirmed.txt`, which keeps later changes
+   from moving it again.
 5. Re-read each queue before updating it. Remove only the exact pending lines
    whose full scope was verified, from the same file. Keep ambiguous, failed,
    partially verified and newly added entries, the examples and unrelated edits.

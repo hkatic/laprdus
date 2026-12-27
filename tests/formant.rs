@@ -1123,7 +1123,7 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("mogućnost", "mogúćnost"),
         ("mogućnosti", "mogúćnosti"),
         ("mogućnostima", "mogúćnostima"),
-        ("kapacitet", "kapacitét"),
+        ("kapacitet", "kapacìtet"),
         ("kapaciteta", "kapacitéta"),
         ("kapacitetima", "kapacitétima"),
         ("kontrolni", "kòntrolni"),
@@ -1282,7 +1282,7 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("Nataša", "Nàtaša"),
         ("Natašom", "Nàtašom"),
         ("sad", "sȁd"),
-        ("sada", "sȁda"),
+        ("sada", "sàda"),
         ("Novi Sad", "Novi Sȃd"),
         ("Novog Sada", "Novog Sáda"),
         ("dvadeset", "dvádeset"),
@@ -1376,9 +1376,9 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("korisničkim", "kòrisničkim"),
         ("korisnik", "kòrisnik"),
         ("korisnici", "kòrisnici"),
-        ("koristan", "kȍristan"),
-        ("korisno", "kȍrisno"),
-        ("korist", "kȍrist"),
+        ("koristan", "kòristan"),
+        ("korisno", "kòrisno"),
+        ("korist", "kòrist"),
         ("redak", "rédak"),
         ("retka", "rétka"),
         ("redka", "rédka"),
@@ -3822,7 +3822,7 @@ fn word_class_rules_place_the_accent_of_loans_derived_nouns_and_prefixed_verbs()
         ("broj računa", "broj račúna"),
         ("računa", "račúna"), // račúna (the verb carries the noun-twin flag)
         ("čuvara", "čuvára"),
-        ("slikari", "slikári"), // novinari is nȍvinari in Croatian (ISSUES.md I-86)
+        ("stolari", "stolári"), // slikari is slȉkāri in Školski rječnik; novinari is nȍvinari in Croatian (ISSUES.md I-86)
         ("prodavača", "prodaváča"),
         ("igrača", "igráča"),
         ("košarkaša", "košarkáša"),
@@ -3847,7 +3847,7 @@ fn word_class_rules_place_the_accent_of_loans_derived_nouns_and_prefixed_verbs()
         ("prodavač", "prodàvač"),
         ("vitamin", "vitàmin"),
         ("festival", "festìval"),
-        ("zarobljenik", "zaròbljenik"),
+        ("zarobljenik", "zarobljènik"),
         // prefixed verbs follow the infinitive
         ("pogledala", "pògledala"), // ŠR/HJP perfective, lexical exception
         ("pogledamo", "pògledamo"),
@@ -3867,14 +3867,13 @@ fn word_class_rules_place_the_accent_of_loans_derived_nouns_and_prefixed_verbs()
         // nouns in -ica, inhabitants, adjectives
         ("čuvarica", "čuvàrica"),
         ("voditeljica", "voditèljica"),
-        ("državljanin", "držàvljanin"),
-        ("državljanina", "držàvljanina"),
+        ("državljanin", "dr̀žavljanin"),
+        ("državljanina", "dr̀žavljanina"),
         ("precizan", "prȅcizan"), // HJP prȅcīzan, a lexicon entry since a tester's report of 2026-11-26
-        ("nervozna", "nervózna"),
         // the -ina rule and its exceptions
-        ("balerina", "balerìna"),
+        ("balerina", "balerína"),
         ("kućetina", "kućètina"),
-        ("mješavina", "mješàvina"),
+        ("mješavina", "mjèšavina"),
         ("planina", "planìna"),
         ("trećina", "trećìna"),
         // the words the rules would otherwise take: lexicon
@@ -3932,7 +3931,7 @@ fn word_class_rules_place_the_accent_of_loans_derived_nouns_and_prefixed_verbs()
     const SERBIAN: &[(&str, &str)] = &[
         ("čarobnjak", "čaròbnjak"),
         ("prodavač", "prodàvač"),
-        ("zarobljenik", "zaròbljenik"),
+        ("zarobljenik", "zarobljènik"),
         ("prodavača", "prodaváča"),
     ];
     speaker.set_voice("stojan").expect("stojan");

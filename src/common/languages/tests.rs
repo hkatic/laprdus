@@ -2013,7 +2013,7 @@ fn a_croatian_testers_accents_of_2026_12_08() {
         ("zečeve", 0, F, false), ("zečev", 0, F, false),
         ("zečevo", 0, F, false),
         // Not taken by the new entries
-        ("heroina", 2, R, false),
+        ("heroina", 2, R, true),
     ];
     for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
         let frontend = Frontend::new(language);
@@ -2147,7 +2147,7 @@ fn a_croatian_testers_accents_of_2026_12_10() {
         ("pusti", 0, Accent::Neutral, false), ("razlikovati", 0, R, true), ("usud", 0, Accent::Neutral, false),
         ("zamjenik", 0, R, false), ("karakterističan", 3, R, false),
         ("pojedinaca", 2, R, false), ("tragedijski", 1, R, false), ("tragedijskog", 1, R, false),
-        ("svjetonazorski", 0, Accent::Neutral, false), ("svjetonazorskih", 0, Accent::Neutral, false),
+        ("svjetonazorski", 2, R, false), ("svjetonazorskih", 2, R, false),
     ];
         for &(text, stress, tone, long_vowel) in unchanged {
             let vowels = nuclei(&read(&frontend, text));
@@ -2812,6 +2812,39 @@ fn unmarked(c: char) -> char {
 fn stress_of(utterance: &Utterance, word: u16) -> Vec<(usize, Accent, bool)> {
     let vowels = word_nuclei(utterance, word);
     vowels.iter().enumerate().filter(|(_, v)| v.stressed).map(|(i, v)| (i, v.accent, v.is_long)).collect()
+}
+
+/// The words whose accent the maintainer or a tester gave or confirmed
+/// (`tests/accents/confirmed.txt`; ISSUES.md I-201): no table and no rule may
+/// change one of them.
+#[test]
+fn the_confirmed_words_keep_their_accents() {
+    let confirmed = include_str!("../../../tests/accents/confirmed.txt");
+    let rows: Vec<(&str, &str)> =
+        confirmed.lines().filter(|row| !row.starts_with('#')).filter_map(|row| row.split_once(' ')).collect();
+    assert!(rows.len() > 5000, "{} rows", rows.len());
+    for language in THREE {
+        let frontend = Frontend::new(language);
+        let mut changed = Vec::new();
+        for &(word, wanted) in &rows {
+            let utterance = read(&frontend, &format!("Riječ {word}"));
+            let accents: Vec<String> = stress_of(&utterance, 1)
+                .iter()
+                .map(|&(syllable, tone, long)| {
+                    let tone = match tone {
+                        F => '^',
+                        R => '/',
+                        _ => '\'',
+                    };
+                    format!("{}{tone}{}", syllable + 1, if long { ":" } else { "" })
+                })
+                .collect();
+            if accents != [wanted] {
+                changed.push(format!("{word} {wanted}: now {}", accents.join(" ")));
+            }
+        }
+        assert!(changed.is_empty(), "{language:?}: {} changed\n{}", changed.len(), changed.join("\n"));
+    }
 }
 
 /// The Croatian words of October 2026 and the tester's list of 26 November
@@ -4245,8 +4278,8 @@ fn readings_by_context_of_the_accent_queue_of_2026_12_22() {
         ("Neka ostane kraj nas", 2, "krȁj"), ("Neka ostane kraj nas", 3, "nȃs"), ("Ja sam za nas", 3, "nȃs"),
         ("Išao sam u Novi Sad", 4, "Sȃd"), ("Bio sam u Novom Sadu", 4, "Sádu"), ("Vratio sam se iz Novog Sada", 5, "Sáda"),
         ("Sad će doći", 0, "sȁd"), ("Sad želim jesti", 0, "sȁd"), ("Bilo je bolje prije nego što je sad", 7, "sȁd"),
-        ("Sada ćemo učiti jednu novu pjesmu", 0, "sȁda"), ("Neka ostane ovako za sada", 4, "sȁda"),
-        ("Nikad nije bilo ovako do sada", 5, "sȁda"), ("Od sada ćemo raditi ovako", 1, "sȁda"),
+        ("Sada ćemo učiti jednu novu pjesmu", 0, "sàda"), ("Neka ostane ovako za sada", 4, "sàda"),
+        ("Nikad nije bilo ovako do sada", 5, "sàda"), ("Od sada ćemo raditi ovako", 1, "sàda"),
         ("Dobro se provodi", 2, "pròvodi"), ("Dobro sam se provodio", 3, "pròvodio"),
         ("Ovaj plan se upravo provodi", 4, "provòdi"), ("On me provodi kroz situaciju", 2, "provòdi"),
         ("Idem na sprovod", 2, "spróvod"), ("Naručio sam cvijeće za sprovod", 4, "spróvod"),
@@ -4827,6 +4860,37 @@ fn the_test_results_of_2026_12_27() {
     }
 }
 
+/// Words nobody had listed, which the voices stressed on another syllable until
+/// tables/stress.txt and the endings of `measured_ending()` (ISSUES.md I-201)
+#[test]
+fn common_words_have_the_accents_of_the_speakers_and_the_dictionaries() {
+    #[rustfmt::skip]
+    const TABLE: &[&str] = &[
+        "repùblika", "repùblike", "zakonodàvstvo", "zakonodàvstva", "parlamènt", "parlamènta",
+        "korèktno", "ȁpsolutno", "demòkratski", "kùlturan", "kùlturna", "stȁbilan", "mȍderan", "àktivan",
+        "bánka", "bánke", "brȏj", "brȍja", "klȗb", "kríza", "prómet", "hlȃdnjak", "kapacìtet", "kapacitéta",
+        "nòvine", "vìsoko", "vìsoka", "bogàtiji", "vjerojátnost",
+        "trȗdim", "trúditi", "rezùltira", "rezultíraju", "sàčekati", "bòriti", "òtvaram", "otváraju",
+    ];
+    #[rustfmt::skip]
+    const ENDINGS: &[&str] = &[
+        "mitològičar", "mitològičarka", "retòričaru", "skȁndalozna", "glȁmurozan", "karizmàtičan",
+        "sugestibilìtet", "sugestibilitéta", "ràznošenje", "spròvođenja", "neizvèdivo", "neprilagòdljivost",
+        "plahòvit", "stjenòvita", "školskográdnja", "djevičànstvo", "vinogradárstvo", "regulárnost",
+        "senzuálnosti", "masívnost", "revalorìzator", "prosvjètitelja", "ciklòstilac",
+    ];
+    for language in THREE {
+        let frontend = Frontend::new(language);
+        for &marked in TABLE.iter().chain(ENDINGS) {
+            let plain: String = marked.chars().map(unmarked).collect();
+            let (stress, wanted) = (stress_of(&read(&frontend, &plain), 0), stress_of(&read(&frontend, marked), 0));
+            let same = matches!((&stress[..], &wanted[..]), ([(a, tone, x)], [(b, wish, y)])
+                if a == b && x == y && (tone == wish || *tone == Accent::Neutral));
+            assert!(same, "{language:?} {plain}: {stress:?}, not {marked}");
+        }
+    }
+}
+
 /// Common verbs with the accents of Školski rječnik and HJP in every form
 /// (ISSUES.md I-199): the present and both participles, and the nouns that are
 /// spelled like one of them.
@@ -4843,7 +4907,7 @@ fn common_verbs_have_the_accents_of_the_dictionaries() {
         "dovèzem", "pòmogao", "ìzašao", "pòstigao", "pòdigao", "nàišao", "pòbjegao", "pòbegao", "pòstignut",
         "pòdignut", "prȅuzet", "prȅuzeta", "ȍduzet", "pȍduzete", "ȕpoznat", "ȕpoznata", "prȅpoznat", "odbìjen",
         "dòživim", "prèživim", "ìzvolim", "ùvidjeti", "òblikuj", "ȉmenuj", "nástoj", "odùstaj", "gòvoren",
-        "dònošen", "nàvođen", "ìznošen", "prènošen", "kȕpovan", "dȁrovan", "organìzovan", "angàžovan",
+        "dònošen", "nàvođen", "ìznošen", "prènošen", "kȕpovan", "dȁrovan", "orgànizovan", "àngažovan",
         "regùlisati", "regùlišem", "infòrmisan", "formùlisan", "defìnišem", "zaùstavi", "zabòravi", "izàberem",
         "òpere", "ùgovori", "ùgovore", "òdaziva", "ìzazovan",
     ];
