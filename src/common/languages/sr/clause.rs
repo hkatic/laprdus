@@ -1821,20 +1821,22 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>], p
             "veština",
             "tableta",
             "cigareta",
+            "košara",
         ]) && plural_genitive_cue(previous)
         {
             // Homographic G plurals: žiráfā, pážnjā, nȁbāvā,
             // drúštvā, vúkā, vrágā, kompònēntā, zvúkā, snȋmkā, komódā and
-            // rȁstāvā, stáblā, ankétā, vještínā, tablétā, cigarétā (Školski
-            // rječnik).
+            // rȁstāvā, stáblā, ankétā, vještínā, tablétā, cigarétā, kȍšārā
+            // (Školski rječnik).
             let stress = if is(&["cigareta"]) {
                 2
             } else {
                 usize::from(is(&["žirafa", "komponenta", "komoda", "anketa", "vještina", "veština", "tableta"]))
             };
             word.stress = Some(stress);
-            word.accent = if is(&["nabava", "snimka", "rastava"]) { Accent::Falling } else { Accent::Rising };
-            word.set_long(stress, !is(&["nabava", "komponenta", "rastava"]));
+            word.accent =
+                if is(&["nabava", "snimka", "rastava", "košara"]) { Accent::Falling } else { Accent::Rising };
+            word.set_long(stress, !is(&["nabava", "komponenta", "rastava", "košara"]));
         } else if is(&["komponenti"]) {
             // The isolated/G plural kompònentī contrasts with singular
             // DL komponènti. A singular modifier or a nearby governing
