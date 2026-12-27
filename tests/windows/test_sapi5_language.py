@@ -91,7 +91,7 @@ def main():
         driver.check("the driver registers itself", registered == 0, hex(registered & 0xFFFFFFFF))
         voices = {token.GetDescription(): token for token in voice.GetVoices()}
         driver.check("SAPI has the voices of this driver alone",
-                     len(voices) == 64 and all(name.startswith("Laprdus ") for name in voices), sorted(voices)[:5])
+                     len(voices) == 89 and all(name.startswith("Laprdus ") for name in voices), sorted(voices)[:5])
 
         def speak(name, text, flags=SPF_IS_XML):
             voice.Voice = voices[name]
