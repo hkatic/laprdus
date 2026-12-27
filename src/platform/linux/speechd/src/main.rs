@@ -64,8 +64,9 @@ fn volume_of(volume: i32) -> f32 {
 }
 
 /// The dictionaries installed with the voices, as every platform loads
-/// them: pronunciation, spelling, and the emoji names with the Slovenian
-/// ones next to them (`emoji_sl.json`, found by the engine).
+/// them: pronunciation, spelling, and the emoji names with the Slovenian,
+/// Polish, Spanish and English ones next to them (`emoji_sl.json`,
+/// `emoji_pl.json`, `emoji_es.json`, `emoji_en.json`, found by the engine).
 fn load_bundled_dictionaries(engine: &mut Engine, data_dir: &Path) {
     // internal.json, spelling.json, emoji.json and the files of single
     // languages next to them (emoji_sl.json)
@@ -102,14 +103,20 @@ fn strip_ssml_tags(text: &str) -> String {
 
 /// The lines of `LIST VOICES`: every voice in each language it speaks, under
 /// its name in that language, the id as the variant; only a language and a
-/// variant asked for.
+/// variant asked for. English is three languages, "en-US", "en-GB" and
+/// "en-AU": "en" lists the voices of the three, a tag with a region those of
+/// its accent.
 fn voice_list(language: Option<&str>, variant: Option<&str>) -> String {
     let mut list = String::new();
     for voice in VOICES {
         for spoken in voice.languages() {
             let code = spoken.code();
             let wanted = language.is_none_or(|language| {
-                language.eq_ignore_ascii_case(code) || language.eq_ignore_ascii_case(spoken.short_code())
+                language.eq_ignore_ascii_case(code)
+                    || language.eq_ignore_ascii_case(spoken.short_code())
+                    || language.eq_ignore_ascii_case(spoken.dictionary_code())
+                    // One Spanish for every region: es-PA and es-MX are it too
+                    || (spoken == Language::Spanish && Language::parse(language) == Some(spoken))
             }) && variant.is_none_or(|variant| variant.eq_ignore_ascii_case(voice.id));
             if let Some(name) = voice.name_in(spoken).filter(|_| wanted) {
                 list += &format!("200-{name}\t{code}\t{}\n", voice.id);
@@ -120,9 +127,9 @@ fn voice_list(language: Option<&str>, variant: Option<&str>) -> String {
 }
 
 /// The voice of an SSIP voice type: the same for every language (a client
-/// may set the voice before the language). In Slovenian, which the recorded
-/// voices do not speak, Zvonko speaks for MALE2, MALE3, FEMALE1 and
-/// CHILD_MALE.
+/// may set the voice before the language). In Slovenian, Polish, Spanish and
+/// English, which the recorded voices do not speak, Zvonko speaks for MALE2,
+/// MALE3, FEMALE1 and CHILD_MALE.
 fn symbolic_voice(voice_type: &str) -> Option<&'static str> {
     match voice_type.to_ascii_lowercase().as_str() {
         "male1" => Some(DEFAULT_VOICE_ID),
@@ -218,6 +225,8 @@ struct Module {
     configured_speed: f32,
     configured_pitch: f32,
     configured_inflection: f32,
+    /// The English the user chose (`voice.english` of settings.json).
+    english: Option<Language>,
     spelling_mode: bool,
     debug: bool,
     speaking: bool,
@@ -252,6 +261,7 @@ impl Module {
             configured_speed: 1.0,
             configured_pitch: 1.0,
             configured_inflection: 0.5,
+            english: None,
             spelling_mode: false,
             debug: false,
             speaking: false,
@@ -285,6 +295,7 @@ impl Module {
         };
         config.load_settings();
         self.engine.apply_user_config(&config);
+        self.english = Language::parse(&config.settings.english);
         let params = self.engine.params();
         (self.configured_speed, self.configured_pitch, self.configured_inflection) =
             (params.speed, params.user_pitch, params.inflection_level);
@@ -401,8 +412,11 @@ impl Module {
             // The language is switched and the voice kept (Zvonko speaks for
             // it in a language it does not speak); a language Laprdus does
             // not speak changes nothing.
+            // English without a region ("en") is the English the user
+            // chose (`voice.english` of settings.json), else that of the
+            // system's region, else American.
             "language" if !unset => {
-                if let Some(language) = Language::parse(value) {
+                if let Some(language) = Language::resolve(value, self.english, Language::system_region().as_deref()) {
                     self.language = Some(language);
                     self.engine.set_language(Some(language));
                 }
@@ -774,19 +788,48 @@ mod tests {
     }
 
     #[test]
-    fn the_bundled_emoji_names_are_loaded_slovenian_too() {
+    fn the_bundled_emoji_names_are_loaded_slovenian_and_polish_too() {
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../data/dictionary");
-        assert!(data.join("emoji_sl.json").is_file(), "{} has no emoji_sl.json: run cargo xtask data", data.display());
+        for file in ["emoji_sl.json", "emoji_pl.json"] {
+            assert!(data.join(file).is_file(), "{} has no {file}: run cargo xtask data", data.display());
+        }
         let mut engine = Engine::new();
         engine.set_voice(DEFAULT_VOICE_ID, Path::new("")).expect("Zvonko needs no data");
         load_bundled_dictionaries(&mut engine, &data);
         engine.update_params(|params| params.emoji_enabled = true);
-        let mut say = |language| {
+        // Each language reads the emoji by its own name, as if the name had
+        // been written (the names of CLDR's hr, sl and pl annotations).
+        for (language, name) in [
+            (Language::Croatian, "nasmijano lice"),
+            (Language::Slovenian, "režeči obraz"),
+            (Language::Polish, "szeroko uśmiechnięta twarz"),
+        ] {
             engine.set_language(Some(language));
-            engine.synthesize("😀").unwrap_or_default()
-        };
-        let (croatian, slovenian) = (say(Language::Croatian), say(Language::Slovenian));
-        assert!(!croatian.is_empty() && !slovenian.is_empty() && croatian != slovenian);
+            let emoji = engine.synthesize("😀").unwrap_or_default();
+            assert!(!emoji.is_empty(), "{language:?}");
+            assert_eq!(emoji, engine.synthesize(name).unwrap_or_default(), "{language:?}");
+        }
+    }
+
+    #[test]
+    fn the_polish_voices_are_listed_and_polish_is_taken_back() {
+        // In Polish the 13 voices that speak it, under their
+        // Polish names (the maintainer's of 2026-12-01: Zvonko is Janusz).
+        assert_eq!(Language::ALL.len(), 9);
+        for language in ["pl", "pl-PL", "PL-pl"] {
+            let polish = voice_list(Some(language), None);
+            assert_eq!(polish.lines().count(), 13, "{language}: {polish}");
+            assert!(polish.lines().all(|voice| voice.split('\t').nth(1) == Some("pl-PL")), "{polish}");
+        }
+        assert_eq!(voice_list(Some("pl"), Some("zvonko")), "200-Janusz\tpl-PL\tzvonko\n");
+        assert_eq!(voice_list(Some("pl"), Some("josip")), "");
+        assert_eq!(voice_list(Some("xx"), None), "");
+        // What the list names, SET LANGUAGE takes back.
+        for spoken in Language::ALL {
+            assert_eq!(Language::parse(spoken.code()), Some(spoken));
+            assert_eq!(Language::parse(spoken.short_code()), Some(spoken));
+        }
+        assert_eq!(Language::parse("pl"), Some(Language::Polish));
     }
 
     #[test]
@@ -811,6 +854,13 @@ mod tests {
             ("Milorad", "zvonko"),
             ("Aleksandar", "mirsad"),
             ("MATJAZ", "stojan"),
+            ("Janusz", "zvonko"),
+            ("franciszek", "stojan"),
+            ("Piotr", "mirsad"),
+            // English (2026-12-08)
+            ("Michael", "zvonko"),
+            ("john", "stojan"),
+            ("CHRIS", "mirsad"),
         ] {
             assert_eq!(voice::by_name(name).map(|voice| voice.id), Some(id), "{name}");
         }
@@ -824,17 +874,42 @@ mod tests {
     #[test]
     fn the_voice_list_names_each_voice_in_its_languages() {
         let all = voice_list(None, None);
-        assert_eq!(all.lines().count(), 64, "{all}");
+        assert_eq!(all.lines().count(), 89, "{all}");
+        // English: Michael, John and Chris alone, in each of the three accents
+        let english = voice_list(Some("en"), None);
+        assert_eq!(
+            english,
+            "200-Michael\ten-US\tzvonko\n200-Michael\ten-GB\tzvonko\n200-Michael\ten-AU\tzvonko\n\
+             200-John\ten-US\tstojan\n200-John\ten-GB\tstojan\n200-John\ten-AU\tstojan\n\
+             200-Chris\ten-US\tmirsad\n200-Chris\ten-GB\tmirsad\n200-Chris\ten-AU\tmirsad\n"
+        );
+        assert_eq!(
+            voice_list(Some("en-GB"), None),
+            "200-Michael\ten-GB\tzvonko\n200-John\ten-GB\tstojan\n200-Chris\ten-GB\tmirsad\n"
+        );
+        assert_eq!(voice_list(Some("en_au"), Some("mirsad")), "200-Chris\ten-AU\tmirsad\n");
         let slovenian = voice_list(Some("sl"), None);
         assert_eq!(slovenian.lines().count(), 13, "{slovenian}");
         assert!(slovenian.contains("200-Boštjan\tsl-SI\tzvonko\n"), "{slovenian}");
         assert!(!slovenian.contains("josip") && !slovenian.contains("djedo"), "{slovenian}");
+        assert_eq!(
+            voice_list(Some("es"), None),
+            "200-Mateo\tes-419\tzvonko\n200-Gabriel\tes-419\tstojan\n200-Rafael\tes-419\tmirsad\n"
+        );
+        for region in ["es-419", "es-MX", "es-PA", "es_ES"] {
+            assert_eq!(voice_list(Some(region), None), voice_list(Some("es"), None), "{region}");
+        }
         let croatian = voice_list(Some("hr-HR"), None);
         assert_eq!(croatian.lines().count(), 17, "{croatian}");
         assert!(croatian.contains("200-Krešimir\thr-HR\tstojan\n"), "{croatian}");
         assert!(croatian.contains("200-Đedo\thr-HR\tdjedo\n"), "{croatian}");
         assert_eq!(voice_list(Some("sr"), Some("mirsad")), "200-Aleksandar\tsr-RS\tmirsad\n");
         assert_eq!(voice_list(Some("sl"), Some("josip")), "");
+        let polish = voice_list(Some("pl"), None);
+        assert_eq!(polish.lines().count(), 13, "{polish}");
+        assert!(polish.contains("200-Franciszek\tpl-PL\tstojan\n"), "{polish}");
+        assert!(polish.contains("200-Piotr\tpl-PL\tmirsad\n"), "{polish}");
+        assert!(!polish.contains("josip") && !polish.contains("djedo"), "{polish}");
     }
 
     /// What a module writes, for the test to read.
@@ -944,6 +1019,26 @@ mod tests {
         let (replies, key) = served.command("KEY", &["a"]);
         assert_eq!(replies, SPOKEN);
         assert!(!key.is_empty());
+    }
+
+    /// The English the user chose is read where the engine is set up, so the
+    /// module still has it with an engine made anew.
+    #[test]
+    fn the_users_english_outlives_a_panic() {
+        let mut served = Served::new();
+        assert_eq!(served.module.english, None);
+        let folder = served.module.config_dir.clone().expect("the folder of the test");
+        std::fs::write(folder.join("settings.json"), r#"{"voice": {"english": "en-AU"}}"#).expect("settings");
+        assert_eq!(served.module.guarded(|_| panic!("the engine panics, says the test")), None::<()>);
+        assert_eq!(served.module.english, Some(Language::EnglishAu));
+        assert_eq!(
+            served.command("SET", &["language=en"]).0.last().map(String::as_str),
+            Some("203 OK SETTINGS RECEIVED")
+        );
+        assert_eq!(served.module.engine.language(), Language::EnglishAu);
+        // and after the next panic the module speaks that English again
+        assert_eq!(served.module.guarded(|_| panic!("the engine panics, says the test")), None::<()>);
+        assert_eq!(served.module.engine.language(), Language::EnglishAu);
     }
 
     #[test]

@@ -1,0 +1,300 @@
+{
+ "texts": [
+  {
+   "accent": "en-US",
+   "register": "everyday",
+   "site": "en.wikivoyage.org",
+   "title": "Chicago",
+   "revision": 5451906,
+   "timestamp": "2026-12-08T20:53:23Z",
+   "tokens": 23795,
+   "types": 4577,
+   "share": {
+    "function": 34.75,
+    "verified": 31.14,
+    "confirmed": 22.88,
+    "single": 8.89,
+    "derived": 0.01,
+    "ending": 0.31,
+    "compound": 0.5,
+    "rules": 0.55,
+    "spelled": 0.98
+   },
+   "from_a_source": 98.47
+  },
+  {
+   "accent": "en-US",
+   "register": "professional",
+   "site": "en.wikipedia.org",
+   "title": "Federal Reserve",
+   "revision": 1388590995,
+   "timestamp": "2026-11-28T23:14:21Z",
+   "tokens": 9886,
+   "types": 1982,
+   "share": {
+    "function": 34.7,
+    "verified": 31.9,
+    "confirmed": 21.0,
+    "single": 10.11,
+    "derived": 0.02,
+    "ending": 0.09,
+    "compound": 0.13,
+    "rules": 0.46,
+    "spelled": 1.6
+   },
+   "from_a_source": 97.95
+  },
+  {
+   "accent": "en-US",
+   "register": "academic",
+   "site": "en.wikipedia.org",
+   "title": "Hubble Space Telescope",
+   "revision": 1390273367,
+   "timestamp": "2026-12-08T14:29:48Z",
+   "tokens": 13392,
+   "types": 2738,
+   "share": {
+    "function": 34.83,
+    "verified": 31.74,
+    "confirmed": 20.17,
+    "single": 9.6,
+    "derived": 0.0,
+    "ending": 0.37,
+    "compound": 0.46,
+    "rules": 0.88,
+    "spelled": 1.96
+   },
+   "from_a_source": 97.16
+  },
+  {
+   "accent": "en-GB",
+   "register": "everyday",
+   "site": "en.wikivoyage.org",
+   "title": "London",
+   "revision": 5451756,
+   "timestamp": "2026-12-08T16:05:03Z",
+   "tokens": 27163,
+   "types": 4416,
+   "share": {
+    "function": 35.33,
+    "verified": 31.04,
+    "confirmed": 22.88,
+    "single": 2.98,
+    "derived": 5.1,
+    "ending": 0.35,
+    "compound": 0.9,
+    "rules": 0.64,
+    "spelled": 0.77
+   },
+   "from_a_source": 98.59
+  },
+  {
+   "accent": "en-GB",
+   "register": "professional",
+   "site": "en.wikipedia.org",
+   "title": "Bank of England",
+   "revision": 1390277314,
+   "timestamp": "2026-12-08T15:11:26Z",
+   "tokens": 8167,
+   "types": 1977,
+   "share": {
+    "function": 39.22,
+    "verified": 32.23,
+    "confirmed": 18.13,
+    "single": 2.53,
+    "derived": 5.63,
+    "ending": 0.26,
+    "compound": 0.54,
+    "rules": 0.66,
+    "spelled": 0.8
+   },
+   "from_a_source": 98.54
+  },
+  {
+   "accent": "en-GB",
+   "register": "academic",
+   "site": "en.wikipedia.org",
+   "title": "Jodrell Bank Observatory",
+   "revision": 1373783629,
+   "timestamp": "2026-09-07T22:39:11Z",
+   "tokens": 3649,
+   "types": 1161,
+   "share": {
+    "function": 37.05,
+    "verified": 29.05,
+    "confirmed": 16.09,
+    "single": 3.89,
+    "derived": 7.02,
+    "ending": 0.66,
+    "compound": 0.79,
+    "rules": 2.71,
+    "spelled": 2.74
+   },
+   "from_a_source": 94.55
+  },
+  {
+   "accent": "en-AU",
+   "register": "everyday",
+   "site": "en.wikivoyage.org",
+   "title": "Sydney",
+   "revision": 5443535,
+   "timestamp": "2026-11-29T00:46:46Z",
+   "tokens": 20931,
+   "types": 3753,
+   "share": {
+    "function": 35.33,
+    "verified": 0.01,
+    "confirmed": 0.0,
+    "single": 16.44,
+    "derived": 45.24,
+    "ending": 0.27,
+    "compound": 0.86,
+    "rules": 0.79,
+    "spelled": 1.06
+   },
+   "from_a_source": 98.15
+  },
+  {
+   "accent": "en-AU",
+   "register": "professional",
+   "site": "en.wikipedia.org",
+   "title": "Reserve Bank of Australia",
+   "revision": 1385402155,
+   "timestamp": "2026-11-13T03:48:08Z",
+   "tokens": 3500,
+   "types": 911,
+   "share": {
+    "function": 38.34,
+    "verified": 0.0,
+    "confirmed": 0.0,
+    "single": 15.51,
+    "derived": 44.54,
+    "ending": 0.0,
+    "compound": 0.2,
+    "rules": 0.29,
+    "spelled": 1.11
+   },
+   "from_a_source": 98.6
+  },
+  {
+   "accent": "en-AU",
+   "register": "academic",
+   "site": "en.wikipedia.org",
+   "title": "Parkes Observatory",
+   "revision": 1387936661,
+   "timestamp": "2026-11-26T02:27:34Z",
+   "tokens": 2236,
+   "types": 826,
+   "share": {
+    "function": 34.79,
+    "verified": 0.0,
+    "confirmed": 0.0,
+    "single": 10.33,
+    "derived": 48.79,
+    "ending": 0.27,
+    "compound": 0.54,
+    "rules": 1.92,
+    "spelled": 3.35
+   },
+   "from_a_source": 94.72
+  }
+ ],
+ "by_accent": {
+  "en-US": {
+   "tokens": 47073,
+   "from_a_source": 97.99,
+   "share": {
+    "function": 34.76,
+    "verified": 31.47,
+    "confirmed": 21.71,
+    "single": 9.35,
+    "derived": 0.01,
+    "ending": 0.28,
+    "compound": 0.41,
+    "rules": 0.62,
+    "spelled": 1.39
+   }
+  },
+  "en-GB": {
+   "tokens": 38979,
+   "from_a_source": 98.2,
+   "share": {
+    "function": 36.31,
+    "verified": 31.1,
+    "confirmed": 21.25,
+    "single": 2.97,
+    "derived": 5.39,
+    "ending": 0.36,
+    "compound": 0.81,
+    "rules": 0.84,
+    "spelled": 0.96
+   }
+  },
+  "en-AU": {
+   "tokens": 26667,
+   "from_a_source": 97.92,
+   "share": {
+    "function": 35.68,
+    "verified": 0.01,
+    "confirmed": 0.0,
+    "single": 15.81,
+    "derived": 45.45,
+    "ending": 0.24,
+    "compound": 0.75,
+    "rules": 0.82,
+    "spelled": 1.26
+   }
+  }
+ },
+ "by_register": {
+  "everyday": {
+   "tokens": 71889,
+   "from_a_source": 98.42,
+   "share": {
+    "function": 35.14,
+    "verified": 22.04,
+    "confirmed": 16.22,
+    "single": 8.86,
+    "derived": 15.1,
+    "ending": 0.31,
+    "compound": 0.75,
+    "rules": 0.66,
+    "spelled": 0.92
+   }
+  },
+  "professional": {
+   "tokens": 21553,
+   "from_a_source": 98.28,
+   "share": {
+    "function": 37.0,
+    "verified": 26.85,
+    "confirmed": 16.5,
+    "single": 8.11,
+    "derived": 9.38,
+    "ending": 0.14,
+    "compound": 0.3,
+    "rules": 0.51,
+    "spelled": 1.22
+   }
+  },
+  "academic": {
+   "tokens": 19277,
+   "from_a_source": 96.38,
+   "share": {
+    "function": 35.25,
+    "verified": 27.55,
+    "confirmed": 17.06,
+    "single": 8.6,
+    "derived": 6.99,
+    "ending": 0.41,
+    "compound": 0.53,
+    "rules": 1.35,
+    "spelled": 2.27
+   }
+  }
+ },
+ "review": {
+  "words": 665,
+  "tokens": 2202
+ }
+}

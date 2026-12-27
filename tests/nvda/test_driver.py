@@ -39,6 +39,11 @@ What is covered:
   next utterance is spoken whole; a long text is played clause by clause;
 - a setting NVDA changes while the speech thread synthesizes waits for the
   item to end;
+- Polish: the fifth language of the Language setting, the tags NVDA and
+  automatic language switching give it, and a Polish stretch of a Croatian
+  sequence spoken as the engine speaks Polish; the 13 voices of Polish under
+  their Polish names (Janusz, Franciszek, Piotr), and Josip, who does not
+  speak Polish, giving way to Zvonko (Janusz);
 - terminate() in the middle of an utterance: the player is stopped until the
   speech thread has ended, and the engine is destroyed only then;
 - NVDA's voice dictionaries follow the voices' names: those of the old
@@ -47,7 +52,13 @@ What is covered:
 - the user's dictionaries are loaded, and a change of them is read, also
   without a settings.json or with one the driver cannot use;
 - a user dictionary that a hand edit left short of JSON keeps the entries
-  that can be read, and the engine's report names the file.
+  that can be read, and the engine's report names the file;
+- English: its three accents as three languages of the Language setting;
+  English with a region is that accent, English alone the English of the
+  setting, else the one of Windows's region, else American; the voices
+  Michael, John and Chris alone; an English stretch of Croatian text spoken
+  as the engine speaks that accent, by Zvonko for a voice that does not
+  speak English; the switch of letter sounds not shown in English.
 """
 import faulthandler
 import importlib.util
@@ -182,6 +193,88 @@ def test_spelling_mode():
     out = run(synth, typed)
     check("names in settings.json are taken by a fresh NVDA", out and out[-1] == name and not synth._get_letterSounds())
     synth.terminate()
+
+
+def test_letter_sounds_only_where_letters_are_sounded():
+    """Polish is spelled by the letter names whatever the switch says (the
+    maintainer's rule of 2026-12-02): NVDA's voice settings do not show
+    "Spell letters by their sounds" while the Language setting is Polish,
+    and the switch keeps its value, saved and loaded, for the other
+    languages."""
+    import nvda_config as C
+    write_settings("sounds")
+    synth = new_synth()
+    e = synth._engine
+    typed = [CharacterModeCommand(True), "b", CharacterModeCommand(False), IndexCommand(1)]
+    panel = S.VoiceSettingsPanel(synth)
+    S.WINDOWS[:] = [S.Window(panel)]
+    check("Croatian shows the switch", synth.isSupported("letterSounds") and "letterSounds" in panel.shownSettings())
+    sound = run(synth, typed)
+
+    synth._set_language("pl")
+    S.run_gui()
+    check("Polish does not", not synth.isSupported("letterSounds"))
+    check("... and the open panel hides it at once, and only it",
+          "letterSounds" not in panel.shownSettings()
+          and panel.shownSettings() == [s for s in panel.controls if s != "letterSounds"])
+    e.set_spelling_mode(False)
+    name = spelled(synth, "b")
+    e.set_spelling_mode(True)
+    out = run(synth, typed)
+    check("a typed Polish letter is named with the switch on", out and out[-1] == name and synth._get_letterSounds())
+
+    synth._set_language("hr")
+    S.run_gui()
+    check("back in Croatian the panel shows the switch again, on",
+          synth.isSupported("letterSounds") and "letterSounds" in panel.shownSettings() and synth._get_letterSounds())
+    out = run(synth, typed)
+    check("... and the letter is sounded", out and sound and out[-1] == sound[-1])
+    S.WINDOWS[:] = []
+    synth.terminate()
+
+    saved_conf = S.config.conf
+    saved_default = drv._default_language
+    try:
+        def start(conf, language):
+            # NVDA makes the driver in its own language, then loads the
+            # saved settings
+            S.config.conf = conf
+            drv._default_language = lambda: language
+            synth = drv.SynthDriver()
+            synth.initSettings()
+            return synth
+
+        # The switch set in Croatian, then the language set to Polish before
+        # OK: the switch is saved too
+        conf = C.ConfigManager(spec={"speech": {}})
+        synth = start(conf, "hr")
+        synth._set_letterSounds(False)
+        synth._set_language("pl")
+        synth.saveSettings()
+        section = conf["speech"]["laprdus"]
+        check("the switch is saved while Polish is chosen",
+              section["language"] == "pl" and section.isSet("letterSounds") and section["letterSounds"] is False)
+        synth.terminate()
+
+        # NVDA in Polish loads the switch it does not show, and knows its type
+        synth = start(conf, "pl")
+        check("NVDA in Polish registers the switch's spec", "letterSounds" in conf["speech"]["laprdus"].spec)
+        check("... and loads it, not shown", not synth._get_letterSounds() and not synth.isSupported("letterSounds"))
+        synth._set_language("hr")
+        check("... so that Croatian has the saved value",
+              not synth._get_letterSounds() and not synth._engine.get_spelling_mode())
+        synth.terminate()
+
+        # A fresh NVDA in Polish takes the switch from settings.json once
+        write_settings("names")
+        conf = C.ConfigManager(spec={"speech": {}})
+        synth = start(conf, "pl")
+        check("a fresh NVDA in Polish takes names from settings.json",
+              not synth._get_letterSounds() and conf["speech"]["laprdus"].isSet("letterSounds"))
+        synth.terminate()
+    finally:
+        S.config.conf = saved_conf
+        drv._default_language = saved_default
 
 
 def test_capital_pitch(force_pitch):
@@ -639,6 +732,47 @@ def test_cancel():
     synth.terminate()
 
 
+def test_polish():
+    check("Polish is the fifth language", list(drv.LANGUAGES)[:6] == ["hr", "sr", "bs", "sl", "pl", "es"])
+    for tag in ("pl", "pl_PL", "pl-PL", "PL", "pol"):
+        check("the tag %s is Polish" % tag, drv._language_from_tag(tag) == "pl")
+    write_settings("sounds")
+    text = "Dzień dobry, mam 21 lat."
+    polish = new_synth()
+    polish._set_language("pl")
+    check("the Language setting holds Polish", polish._get_language() == "pl")
+    expected = spoken(polish, text)
+    check("Polish: the driver speaks what the engine speaks",
+          b"".join(run(polish, [text, IndexCommand(1)])) == expected)
+    # Voices by language (2026-12-01): the 13 voices that speak Polish, under
+    # their Polish names
+    polish_names = names(polish)
+    check("Polish lists 13 voices, Zvonko as Janusz, Stojan as Franciszek, Mirsad as Piotr",
+          len(polish_names) == 13 and all(name in polish_names for name in ("Janusz", "Franciszek", "Piotr"))
+          and "Zvonko" not in polish_names)
+    check("Polish lists no recorded voice", "Josip" not in polish_names and "Đedo" not in polish_names)
+    check("the singing voices keep their names in Polish", "Dalmacija Klapa" in polish_names)
+    polish.terminate()
+    croatian = new_synth()
+    in_croatian = spoken(croatian, text)
+    out = b"".join(run(croatian, [LangChangeCommand("pl_PL"), text, IndexCommand(1)]))
+    check("a Polish stretch of a Croatian sequence is spoken in Polish", out == expected)
+    check("... not in Croatian", out != in_croatian)
+    croatian.terminate()
+    # Josip does not speak Polish: Zvonko speaks a Polish stretch for him, and
+    # choosing Polish switches the voice to Zvonko (Janusz)
+    josip = new_synth()
+    josip._set_voice("josip")
+    out = b"".join(run(josip, [LangChangeCommand("pl_PL"), text, IndexCommand(1)]))
+    check("a Polish stretch for Josip is spoken by Zvonko", out == expected)
+    check("... and Josip stays the voice", josip._get_voice() == "josip")
+    josip._set_language("pl")
+    S.run_gui()
+    check("choosing Polish switches Josip to Zvonko, named Janusz",
+          josip._get_voice() == "zvonko" and S.CHANGED_VOICES[-1:] == [("zvonko", "Janusz")])
+    josip.terminate()
+
+
 def test_terminate_while_speaking():
     """NVDA closes the driver in the middle of an utterance: on exit, when the
     user chooses another synthesizer, and when the configuration is reset.
@@ -748,6 +882,12 @@ def test_voices_follow_the_language():
           and synth.availableVoices["zvonko"].displayName == "Boštjan")
     synth._set_language("sr")
     check("Serbian names Zvonko Milorad", synth.availableVoices["zvonko"].displayName == "Milorad")
+    # Latin American Spanish (2026-12-03): the three formant voices alone
+    synth._set_language("es")
+    check("Spanish lists Mateo, Gabriel and Rafael alone", names(synth) == ["Mateo", "Gabriel", "Rafael"])
+    check("the voice stays Zvonko, named Mateo", synth._get_voice() == "zvonko")
+    check("Spanish comes before the three Englishes", list(synth.availableLanguages)
+          == ["hr", "sr", "bs", "sl", "pl", "es", "en_us", "en_gb", "en_au"])
     synth.terminate()
 
 
@@ -847,6 +987,13 @@ def test_a_stretch_the_voice_does_not_speak_is_spoken_by_zvonko():
     out = run(synth, ["Dobar dan.", IndexCommand(2)])
     synth._engine.set_language("hr")
     check("Josip speaks the next Croatian text", b"".join(out) == spoken(synth, "Dobar dan.") != expected)
+    # Spanish (2026-12-03), whatever the region of the tag
+    zvonko._engine.set_language("es")
+    expected = spoken(zvonko, "Buenos días.")
+    for tag in ("es", "es_MX", "es_ES", "es-419", "spa"):
+        out = run(synth, [LangChangeCommand(tag), "Buenos días.", IndexCommand(3)])
+        check("a stretch in %s is spoken in Spanish" % tag, len(expected) > 20000 and b"".join(out) == expected)
+    synth._engine.set_language("hr")
     zvonko.terminate()
     synth.terminate()
 
@@ -1118,6 +1265,134 @@ def test_a_hand_edited_user_dictionary_keeps_its_entries():
         synth.terminate()
 
 
+def test_english():
+    """English (2026-12-08) is three languages, its reference accents:
+    General American, Standard Southern British and General Australian."""
+    check("the three accents of English end the language list",
+          list(drv.LANGUAGES)[-3:] == ["en_us", "en_gb", "en_au"])
+    for tag, language in (
+        ("en_US", "en_us"), ("en-US", "en_us"), ("en_us", "en_us"), ("EN_us", "en_us"),
+        ("en_GB", "en_gb"), ("en-gb", "en_gb"), ("en_gb", "en_gb"),
+        ("en_AU", "en_au"), ("en-AU", "en_au"), ("en_au", "en_au"),
+        # Another region: the reference accent nearest to it (the engine's choice)
+        ("en_NZ", "en_au"), ("en_IE", "en_gb"), ("en_CA", "en_us"),
+    ):
+        check("the tag %s is %s" % (tag, language), drv._language_from_tag(tag) == language)
+        check("... whatever English is chosen", drv._language_from_tag(tag, "en_au" if language != "en_au" else "en_gb") == language)
+
+    # English alone: the English of the Language setting, else the accent of
+    # Windows's region, else American
+    lib = sys.modules[drv.__name__ + "._laprdus"]
+    real_region = lib.system_region
+    try:
+        for region, language in ((None, "en_us"), ("US", "en_us"), ("GB", "en_gb"), ("AU", "en_au"),
+                                 ("HR", "en_us"), ("NZ", "en_us")):
+            lib.system_region = lambda region=region: region
+            for tag in ("en", "EN", "eng", "en_001"):
+                check("%s in the region %s is %s" % (tag, region, language), drv._language_from_tag(tag) == language)
+                check("... and the chosen English where there is one", drv._language_from_tag(tag, "en_au") == "en_au")
+
+        write_settings("sounds")
+        text = "The meeting is on 03/04/2027, at half past nine."
+        rendered = {}
+        for language in ("en_us", "en_gb", "en_au"):
+            synth = new_synth()
+            synth._set_language(language)
+            S.run_gui()
+            check("the Language setting holds %s" % language, synth._get_language() == language)
+            check("%s lists Michael, John and Chris alone" % language, names(synth) == ["Michael", "John", "Chris"])
+            check("%s: the voice stays Zvonko, named Michael" % language,
+                  synth._get_voice() == "zvonko" and synth.availableVoices["zvonko"].displayName == "Michael")
+            rendered[language] = spoken(synth, text)
+            check("%s: the driver speaks what the engine speaks" % language,
+                  len(rendered[language]) > 40000 and b"".join(run(synth, [text, IndexCommand(1)])) == rendered[language])
+            other = "en_gb" if language != "en_gb" else "en_au"
+            check("%s: what the driver says it speaks a stretch in" % language,
+                  synth.languageSpoken(None) == language and synth.languageSpoken("en") == language
+                  and synth.languageSpoken("en_" + other[3:].upper()) == other
+                  and synth.languageSpoken("hr_HR") == "hr" and synth.languageSpoken("de") == language)
+            synth.terminate()
+        check("the three accents are three renderings", len(set(rendered.values())) == 3)
+        check("the language list names the three", new_languages()[-3:] == ["en_us", "en_gb", "en_au"])
+
+        # An English stretch of Croatian text
+        croatian = new_synth()
+        in_croatian = spoken(croatian, text)
+        for tag, language in (("en_GB", "en_gb"), ("en_US", "en_us"), ("en-AU", "en_au")):
+            out = b"".join(run(croatian, [LangChangeCommand(tag), text, IndexCommand(1)]))
+            check("a stretch in %s of a Croatian sequence is spoken in that accent" % tag,
+                  out == rendered[language] != in_croatian)
+        lib.system_region = lambda: "AU"
+        out = b"".join(run(croatian, [LangChangeCommand("en"), text, IndexCommand(2)]))
+        check("English alone under a Croatian setting is the accent of Windows's region", out == rendered["en_au"])
+        lib.system_region = lambda: None
+        out = b"".join(run(croatian, [LangChangeCommand("en"), text, IndexCommand(3)]))
+        check("... and American where Windows names none of the three", out == rendered["en_us"])
+        check("the driver says so to the speech filter",
+              croatian.languageSpoken("en") == "en_us" and croatian.languageSpoken(None) == "hr"
+              and croatian.languageSpoken("sl") == "sl")
+        out = b"".join(run(croatian, [text, IndexCommand(4)]))
+        check("the next sequence is Croatian again", out == in_croatian)
+        croatian.terminate()
+
+        # A voice that does not speak English: Zvonko speaks the stretch, and
+        # choosing English switches the voice to Zvonko (Michael)
+        for voice in ("josip", "dalmacija_klapa"):
+            synth = new_synth()
+            synth._set_voice(voice)
+            out = b"".join(run(synth, [LangChangeCommand("en_GB"), text, IndexCommand(1)]))
+            check("an English stretch for %s is spoken by Zvonko" % voice, out == rendered["en_gb"])
+            check("... and %s stays the voice" % voice, synth._get_voice() == voice)
+            synth._set_language("en_gb")
+            S.run_gui()
+            check("choosing English switches %s to Zvonko, named Michael" % voice,
+                  synth._get_voice() == "zvonko" and S.CHANGED_VOICES[-1:] == [("zvonko", "Michael")])
+            synth.terminate()
+    finally:
+        lib.system_region = real_region
+
+    # English is spelled by the names of its letters whatever the switch says
+    # (the maintainer's rule of 2026-12-02 for a language whose spelling is
+    # not phonemic): NVDA's voice settings do not show the switch in English
+    write_settings("sounds")
+    synth = new_synth()
+    typed = [CharacterModeCommand(True), "b", CharacterModeCommand(False), IndexCommand(1)]
+    panel = S.VoiceSettingsPanel(synth)
+    S.WINDOWS[:] = [S.Window(panel)]
+    check("Croatian shows the switch of letter sounds",
+          synth.isSupported("letterSounds") and "letterSounds" in panel.shownSettings())
+    sound = run(synth, typed)
+    for language in ("en_us", "en_gb", "en_au"):
+        synth._set_language(language)
+        S.run_gui()
+        check("%s does not" % language, not synth.isSupported("letterSounds"))
+        check("... and the open panel hides it, and only it",
+              panel.shownSettings() == [s for s in panel.controls if s != "letterSounds"])
+        synth._engine.set_spelling_mode(False)
+        name = spelled(synth, "b")
+        synth._engine.set_spelling_mode(True)
+        out = run(synth, typed)
+        check("a typed letter is named in %s with the switch on" % language,
+              out and out[-1] == name and synth._get_letterSounds())
+    synth._set_language("hr")
+    S.run_gui()
+    check("back in Croatian the panel shows the switch again, on",
+          synth.isSupported("letterSounds") and "letterSounds" in panel.shownSettings() and synth._get_letterSounds())
+    out = run(synth, typed)
+    check("... and the letter is sounded", out and sound and out[-1] == sound[-1])
+    S.WINDOWS[:] = []
+    synth.terminate()
+
+
+def new_languages():
+    """The Language setting's list of a driver, by NVDA's codes."""
+    synth = new_synth()
+    try:
+        return list(synth.availableLanguages)
+    finally:
+        synth.terminate()
+
+
 def test_settings_from_the_file_are_taken_once():
     """The volume boost and the reading settings were read from settings.json
     until 2026-12-01; since then they are NVDA's own, each taken from the
@@ -1261,6 +1536,7 @@ def test_voice_dictionaries_follow_the_names():
     try:
         synth = new_synth()
         check("at the start, a beta's dictionary of Stojan is Krešimir's", os.path.exists(path("Krešimir")))
+        check("... and Franciszek's in Polish", os.path.exists(path("Franciszek")))
         check("... and 1.0's dictionary of Josip is Josip's", os.path.exists(path("Josip")))
         check("... once: NVDA's configuration records it",
               S.config.conf["speech"]["laprdus"].get("voiceDictionariesCopied") == "1")
@@ -1288,7 +1564,7 @@ def test_voice_dictionaries_follow_the_names():
 
 
 def test_settings_order():
-    ids = [getattr(s, "id", s) for s in drv.SynthDriver.supportedSettings]
+    ids = [getattr(s, "id", s) for s in drv.SynthDriver._allSettings]
     check("the Language setting comes before the Voice setting",
           ids[:2] == ["language", "voice"])
 
@@ -1296,6 +1572,7 @@ def test_settings_order():
 if __name__ == "__main__":
     test_settings_order()
     test_spelling_mode()
+    test_letter_sounds_only_where_letters_are_sounded()
     test_capital_pitch(force_pitch=False)
     test_capital_pitch(force_pitch=True)
     test_rate_and_volume()
@@ -1308,6 +1585,7 @@ if __name__ == "__main__":
     test_items_and_phone_numbers()
     test_carried_periods_and_the_settings_file()
     test_cancel()
+    test_polish()
     test_terminate_while_speaking()
     test_voices_follow_the_language()
     test_a_language_the_voice_does_not_speak_switches_to_zvonko()
@@ -1318,6 +1596,7 @@ if __name__ == "__main__":
     test_a_value_of_the_wrong_kind_costs_only_itself()
     test_a_switch_of_the_wrong_kind_is_not_on()
     test_a_hand_edited_user_dictionary_keeps_its_entries()
+    test_english()
     test_settings_from_the_file_are_taken_once()
     test_voice_dictionaries_follow_the_names()
     print("%d failed" % len(failures))

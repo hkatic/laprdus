@@ -44,6 +44,13 @@ struct EngineTests {
         #expect(VoiceCatalog.voices(for: slovenian).count == 13)
         #expect(VoiceCatalog.voices(for: croatian).count == 17)
         #expect(VoiceCatalog.voice(withID: "djedo")?.baseVoiceID == "josip")
+        // Polish (2026-12-01): Janusz, Franciszek, Piotr; not the recorded voices
+        let polish = try #require(Language.language(matching: "pl"))
+        #expect(zvonko.name(in: polish) == "Janusz")
+        #expect(stojan.name(in: polish) == "Franciszek")
+        #expect(VoiceCatalog.voice(withID: "mirsad")?.name(in: polish) == "Piotr")
+        #expect(!josip.speaks(polish))
+        #expect(VoiceCatalog.voices(for: polish).count == 13)
     }
 
     /// A picker shows the saved voice also where it does not speak the
@@ -74,6 +81,7 @@ struct EngineTests {
         #expect(VoiceCatalog.defaultVoiceID(forLanguage: "sr-RS") == "zvonko")
         #expect(VoiceCatalog.defaultVoiceID(forLanguage: "bs-BA") == "zvonko")
         #expect(VoiceCatalog.defaultVoiceID(forLanguage: "sl-SI") == "zvonko")
+        #expect(VoiceCatalog.defaultVoiceID(forLanguage: "pl-PL") == "zvonko")
         #expect(LaprdusEngine.defaultVoiceID == "zvonko")
     }
 
@@ -100,19 +108,126 @@ struct EngineTests {
     }
 
     @Test func languagesComeFromTheEngine() throws {
-        #expect(Language.all.map(\.code) == ["hr-HR", "sr-RS", "bs-BA", "sl-SI"])
-        #expect(Language.all.map(\.shortCode) == ["hr", "sr", "bs", "sl"])
-        #expect(Language.all.map(\.englishName) == ["Croatian", "Serbian", "Bosnian", "Slovenian"])
-        #expect(LaprdusEngine.languages.count == 4)
+        #expect(Language.all.map(\.code) == [
+            "hr-HR", "sr-RS", "bs-BA", "sl-SI", "pl-PL", "es-419", "en-US", "en-GB", "en-AU",
+        ])
+        #expect(Language.all.map(\.shortCode) == ["hr", "sr", "bs", "sl", "pl", "es", "en_us", "en_gb", "en_au"])
+        #expect(Language.all.map(\.englishName) == [
+            "Croatian", "Serbian", "Bosnian", "Slovenian", "Polish", "Spanish",
+            "English (United States)", "English (United Kingdom)", "English (Australia)",
+        ])
+        #expect(LaprdusEngine.languages.count == 9)
         #expect(Language.language(matching: "sr")?.code == "sr-RS")
         #expect(Language.language(matching: "bs_BA")?.code == "bs-BA")
         #expect(Language.language(matching: "sl")?.code == "sl-SI")
         #expect(Language.language(matching: "sl-SI")?.code == "sl-SI")
+        #expect(Language.language(matching: "pl")?.code == "pl-PL")
+        #expect(Language.language(matching: "pl_PL")?.code == "pl-PL")
         #expect(Language.language(matching: "sr-Latn-RS")?.code == "sr-RS")
+        // One Latin American profile for every Spanish tag (2026-12-03)
+        for tag in ["es", "es-419", "es_419", "es-MX", "es-PA", "es-ES"] {
+            #expect(Language.language(matching: tag)?.code == "es-419")
+        }
         #expect(Language.language(matching: "HR-hr")?.code == "hr-HR")
-        #expect(Language.language(matching: "en-US") == nil)
+        #expect(Language.language(matching: "de-DE") == nil)
         #expect(Language.language(matching: "") == nil)
         #expect(Language.language(matching: VoiceCatalog.defaultLanguageCode) != nil)
+    }
+
+    /// English is three languages, its accents (2026-12-08): a language of
+    /// the app is named with its accent, and English alone is none of them.
+    @Test func anEnglishIsNamedWithItsAccent() throws {
+        #expect(Language.language(matching: "en-US")?.shortCode == "en_us")
+        #expect(Language.language(matching: "en_GB")?.code == "en-GB")
+        #expect(Language.language(matching: "en_au")?.code == "en-AU")
+        #expect(Language.language(matching: "EN-gb")?.code == "en-GB")
+        #expect(Language.language(matching: "en") == nil)
+        #expect(Language.language(matching: "en-CA") == nil)
+        // The languages of the picker have names of their own
+        let names = Set(Language.all.map(\.localizedName))
+        #expect(names.count == Language.all.count)
+    }
+
+    /// What the system's languages mean for the user, by the engine's rule:
+    /// the region chooses the accent; English alone is the English chosen,
+    /// else that of the device's region, else American.
+    @Test func englishOfTheSystemIsResolvedByTheEngine() throws {
+        #expect(Language.spoken(for: "en-GB")?.code == "en-GB")
+        #expect(Language.spoken(for: "en-AU", chosenEnglish: "en-US", region: "GB")?.code == "en-AU")
+        #expect(Language.spoken(for: "en-NZ")?.code == "en-AU")
+        #expect(Language.spoken(for: "en-IE")?.code == "en-GB")
+        #expect(Language.spoken(for: "en-CA")?.code == "en-US")
+        #expect(Language.spoken(for: "en", chosenEnglish: "en-GB", region: "US")?.code == "en-GB")
+        #expect(Language.spoken(for: "en", region: "AU")?.code == "en-AU")
+        #expect(Language.spoken(for: "en-HR", region: "HR")?.code == "en-US")
+        #expect(Language.spoken(for: "en")?.code == "en-US")
+        #expect(Language.spoken(for: "sl-SI", chosenEnglish: "en-GB", region: "AU")?.code == "sl-SI")
+        #expect(Language.spoken(for: "sr-Latn-RS")?.code == "sr-RS")
+        #expect(Language.spoken(for: "de-DE") == nil)
+        // A new installation: the first preferred language Laprdus speaks
+        #expect(Language.defaultCode(preferred: ["de-DE", "hr-HR", "en-GB"], region: "DE") == "hr-HR")
+        #expect(Language.defaultCode(preferred: ["en-GB", "hr-HR"], region: "HR") == "en-GB")
+        #expect(Language.defaultCode(preferred: ["en-HR", "hr-HR"], region: "HR") == "en-US")
+        #expect(Language.defaultCode(preferred: ["en", "hr-HR"], region: "AU") == "en-AU")
+        #expect(Language.defaultCode(preferred: ["de-DE", "fr-FR"], region: "DE") == "hr-HR")
+        #expect(Language.defaultCode(preferred: [], region: nil) == "hr-HR")
+    }
+
+    /// Only a language spelled phonemically can be spelled by the sounds of
+    /// its letters; Polish, Spanish and English are spelled by the letter
+    /// names, and the settings hide the switch for them (the maintainer's
+    /// rule of 2026-12-02).
+    @Test func onlyAPhonemicLanguageIsSpelledBySound() throws {
+        #expect(Language.all.filter(\.spellsBySound).map(\.shortCode) == ["hr", "sr", "bs", "sl"])
+        #expect(Language.language(matching: "pl")?.spellsBySound == false)
+        #expect(Language.language(matching: "es-419")?.spellsBySound == false)
+        #expect(Language.language(matching: "en-GB")?.spellsBySound == false)
+    }
+
+    /// Michael, John and Chris are the voices of English, in each accent,
+    /// and the three accents do not sound alike: the same text renders
+    /// differently in each, and differently from Croatian.
+    @Test func englishHasThreeAccentsAndThreeVoices() throws {
+        let croatian = try #require(Language.language(matching: "hr"))
+        let englishes = try ["en-US", "en-GB", "en-AU"].map { try #require(Language.language(matching: $0)) }
+        for english in englishes {
+            #expect(VoiceCatalog.voices(for: english).map(\.id) == ["zvonko", "stojan", "mirsad"])
+            #expect(VoiceCatalog.voices(for: english).map { $0.name(in: english) } == ["Michael", "John", "Chris"])
+            #expect(VoiceCatalog.voice(withID: "josip")?.speaks(english) == false)
+            #expect(VoiceCatalog.voice(withID: "dalmacija_klapa")?.speaks(english) == false)
+            // The saved voice is listed where it does not speak the language
+            #expect(VoiceCatalog.pickerVoices(for: english, saved: "josip").map(\.id)
+                == ["josip", "zvonko", "stojan", "mirsad"])
+            #expect(english.sampleText.hasPrefix("Hello."))
+            #expect(english.isAccent)
+            #expect(english.dictionaryCode == "en")
+        }
+        #expect(!croatian.isAccent)
+        #expect(croatian.dictionaryCode == "hr")
+
+        let engine = try LaprdusEngine()
+        try engine.loadVoice("zvonko", dictionaries: .bundledOnly)
+        let text = "The car is parked far away, by the water."
+        var renderings: [[Int16]] = []
+        try engine.setLanguage("hr")
+        renderings.append(try engine.synthesize(text).samples)
+        for english in englishes {
+            try engine.setLanguage(english.code)
+            #expect(engine.currentLanguage == english.code)
+            renderings.append(try engine.synthesize(text).samples)
+        }
+        for (index, rendering) in renderings.enumerated() {
+            #expect(!rendering.isEmpty)
+            for other in renderings[..<index] {
+                #expect(rendering != other)
+            }
+        }
+        // A recorded voice does not speak English: Michael speaks for it
+        try engine.setLanguage("en-GB")
+        let michael = try engine.synthesize(text).samples
+        try engine.loadVoice("josip", dictionaries: .bundledOnly)
+        #expect(engine.currentVoice == "josip")
+        #expect(try engine.synthesize(text).samples == michael)
     }
 
     /// Once chosen, the language sticks across voice changes, and every
@@ -144,6 +259,13 @@ struct EngineTests {
         try engine.setLanguage("sl")
         #expect(engine.currentLanguage == "sl-SI")
         #expect(try engine.synthesize("Dober dan, kako ste?").samples.count > 0)
+        try engine.setLanguage("pl")
+        #expect(engine.currentLanguage == "pl-PL")
+        #expect(try engine.synthesize("Dzień dobry, jak się masz?").samples.count > 0)
+        try engine.setLanguage("es")
+        #expect(engine.currentLanguage == "es-419")
+        let spanish = try engine.synthesize("1000 i 200").samples
+        #expect(!spanish.isEmpty && spanish != croatian && spanish != serbian)
         try engine.setLanguage("bs")
         #expect(throws: LaprdusEngineError.self) {
             try engine.setLanguage("xx-YY")
@@ -155,20 +277,50 @@ struct EngineTests {
     /// entry naming both, and the identifiers map back to what they name.
     @Test func providerVoicesCoverEveryVoiceInEveryLanguageItSpeaks() throws {
         let entries = VoiceCatalog.providerVoices
-        #expect(entries.count == 64)
-        #expect(Set(entries.map(\.identifier)).count == 64)
+        #expect(entries.count == 89)
+        #expect(Set(entries.map(\.identifier)).count == 89)
         for language in Language.all {
-            #expect(entries.filter { $0.language == language }.count == (language.shortCode == "sl" ? 13 : 17))
+            let voices = ["sl": 13, "pl": 13, "es": 3, "en_us": 3, "en_gb": 3, "en_au": 3][language.shortCode] ?? 17
+            #expect(entries.filter { $0.language == language }.count == voices)
         }
+        // English: Michael, John and Chris in each accent, the accent in the identifier
+        #expect(entries.last?.identifier == "com.hrvojekatic.laprdus.mirsad.en_au")
+        #expect(entries.filter { $0.language.shortCode == "en_gb" }.map(\.identifier) == [
+            "com.hrvojekatic.laprdus.zvonko.en_gb",
+            "com.hrvojekatic.laprdus.stojan.en_gb",
+            "com.hrvojekatic.laprdus.mirsad.en_gb",
+        ])
+        #expect(entries.filter { $0.language.shortCode == "en_us" }.map { $0.voice.name(in: $0.language) }
+            == ["Michael", "John", "Chris"])
+        let johnAustralian = try #require(VoiceCatalog.providerVoice(forIdentifier: "com.hrvojekatic.laprdus.stojan.en_au"))
+        #expect(johnAustralian.voice.id == "stojan")
+        #expect(johnAustralian.language.code == "en-AU")
+        // A voice that does not speak English is the default voice in it,
+        // and English without its accent names no voice
+        #expect(VoiceCatalog.providerVoice(forIdentifier: "com.hrvojekatic.laprdus.becarac.en_gb")?.voice.id == "zvonko")
+        #expect(VoiceCatalog.providerVoice(forIdentifier: "com.hrvojekatic.laprdus.zvonko.en") == nil)
         #expect(!entries.contains { $0.identifier == "com.hrvojekatic.laprdus.josip.sl" })
         #expect(entries.first?.identifier == "com.hrvojekatic.laprdus.josip.hr")
         #expect(entries.contains { $0.identifier == "com.hrvojekatic.laprdus.zvonko.sr" })
         #expect(entries.contains { $0.identifier == "com.hrvojekatic.laprdus.sarajevo_bembasa.bs" })
         #expect(entries.contains { $0.identifier == "com.hrvojekatic.laprdus.zvonko.sl" })
+        #expect(!entries.contains { $0.identifier == "com.hrvojekatic.laprdus.josip.pl" })
+        // Spanish is the last language before the three Englishes
+        #expect(entries.last { $0.language.shortCode == "es" }?.identifier == "com.hrvojekatic.laprdus.mirsad.es")
+        #expect(entries.firstIndex { $0.language.shortCode == "es" }! < entries.firstIndex { $0.language.shortCode == "en_us" }!)
+        #expect(entries.contains { $0.identifier == "com.hrvojekatic.laprdus.zvonko.pl" })
+        #expect(entries.contains { $0.identifier == "com.hrvojekatic.laprdus.becarac.pl" })
+        #expect(entries.filter { $0.language.shortCode == "es" }.map { $0.voice.name(in: $0.language) }
+            == ["Mateo", "Gabriel", "Rafael"])
+        #expect(VoiceCatalog.providerVoice(forIdentifier: "com.hrvojekatic.laprdus.becarac.es")?.voice.id == "zvonko")
         // Josip in Slovenian, kept by a host from before 2026-12-01: Zvonko
         let josipSlovenian = try #require(VoiceCatalog.providerVoice(forIdentifier: "com.hrvojekatic.laprdus.josip.sl"))
         #expect(josipSlovenian.voice.id == "zvonko")
         #expect(josipSlovenian.language.code == "sl-SI")
+        // Đedo in Polish, listed by the first Polish test builds: Zvonko
+        let djedoPolish = try #require(VoiceCatalog.providerVoice(forIdentifier: "com.hrvojekatic.laprdus.djedo.pl"))
+        #expect(djedoPolish.voice.id == "zvonko")
+        #expect(djedoPolish.language.code == "pl-PL")
 
         for entry in entries {
             let resolved = try #require(VoiceCatalog.providerVoice(forIdentifier: entry.identifier))
@@ -454,9 +606,21 @@ struct DictionaryStoreTests {
         #expect(DictionaryType.spelling.fileName(for: croatian) == "spelling_hr.json")
         #expect(DictionaryType.emoji.fileName(for: serbian) == "emoji_sr.json")
         #expect(DictionaryType.accents.fileName(for: bosnian) == "accents_bs.json")
-        #expect(DictionaryStore.languages.count == Language.all.count + 1)
+        #expect(DictionaryStore.languages.count == Language.dictionaries.count + 1)
         #expect(DictionaryStore.languages[0] == nil)
-        #expect(DictionaryStore.languages.compactMap { $0 }.map(\.shortCode) == ["hr", "sr", "bs", "sl"])
+        #expect(DictionaryStore.languages.compactMap { $0 }.map(\.shortCode) == ["hr", "sr", "bs", "sl", "pl", "es", "en"])
+        // English has one set of files for its three accents
+        let english = try #require(Language.dictionary(matching: "en"))
+        #expect(english.localizedName == String(localized: "English"))
+        #expect(english.englishName == "English")
+        #expect(DictionaryType.main.fileName(for: english) == "user_en.json")
+        for accent in ["en-US", "en-GB", "en-AU"] {
+            let language = try #require(Language.language(matching: accent))
+            #expect(DictionaryType.accents.fileName(for: language) == "accents_en.json")
+            #expect(Language.dictionary(matching: language.shortCode) == english)
+        }
+        #expect(Language.dictionary(matching: "sl") == slovenian)
+        #expect(Language.dictionary(matching: "de") == nil)
 
         let (store, dir) = try makeStore()
         defer { try? FileManager.default.removeItem(at: dir) }

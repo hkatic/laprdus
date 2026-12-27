@@ -15,6 +15,11 @@ fn item() -> String {
 /// ... and the mark after the letters of a designation.
 const CODE: char = LETTER_CODE_MARK;
 
+/// The languages that share the telephone numbers of `phone.rs` (groups as
+/// cardinals, the pause after the subscriber's third digit). Spanish reads its
+/// own (`languages/es/reading.rs`).
+const GROUPED_TELEPHONES: [Language; 4] = [Croatian, Serbian, Bosnian, Slovenian];
+
 fn numbers(language: Language, text: &str) -> String {
     NumberReader::new(language).convert_numbers(text)
 }
@@ -88,7 +93,7 @@ fn telephone_groups_honor_the_number_mode_in_every_language() {
         ("+3858001234", "+ 385|800|1234"),
         ("+80012345678", "+ 800|1234|5678"),
     ];
-    for language in Language::ALL {
+    for language in GROUPED_TELEPHONES {
         let n = NumberReader::new(language);
         for by_digit in [false, true] {
             let convert = |text: &str| if by_digit { n.convert_digits(text) } else { n.convert_numbers(text) };
@@ -138,7 +143,7 @@ fn telephone_numbers_whose_plus_sign_a_screen_reader_took() {
         ("381 11 123 4567", "381|11|123|4567"),
         ("381 64 123 4567", "381|64|123|4567"),
     ];
-    for language in Language::ALL {
+    for language in GROUPED_TELEPHONES {
         let n = NumberReader::new(language);
         for by_digit in [false, true] {
             let convert = |text: &str| if by_digit { n.convert_digits(text) } else { n.convert_numbers(text) };
@@ -1537,6 +1542,7 @@ fn the_carried_signs_of_a_number_are_themselves_again() {
         ("2\u{066B}5 kg", "2,5 kg"),
         ("7\u{2E33}listopada", "7.listopada"),
         ("u članku 5\u{2024}; ako", "u članku 5.; ako"),
+        ("el 1\u{2E33}º piso, la 2\u{2E33}ª vez", "el 1.º piso, la 2.ª vez"),
         ("Prema članku 5\u{2E33}Zakona o radu", "Prema članku 5.Zakona o radu"),
         // The period of a file name is not spoken with the punctuation off
         ("Račun 125\u{2E33}pdf", "Račun 125 pdf"),
@@ -1952,6 +1958,59 @@ fn the_number_of_a_format_name_is_never_an_ordinal() {
     ] {
         for (text, expected) in cases {
             assert_eq!(numbers(language, text), expected, "{language:?} {text}");
+        }
+    }
+}
+
+/// The scale words of each language, and the form a group that ends in one
+/// asks of them: the singular above the thousand in Croatian, Serbian and
+/// Bosnian (dvadeset jedan milijun), the genitive plural of a compound in
+/// Slovenian (enaindvajset milijonov) and of every number that ends in one
+/// in Polish (dwadzieścia jeden milionów)
+#[test]
+fn the_scale_words_of_each_language() {
+    for (language, rows) in [
+        (
+            Language::Croatian,
+            &[
+                ("1000", "tisuću"),
+                ("21000", "dvadeset jedna tisuća"),
+                ("21000000", "dvadeset jedan milijun"),
+                ("1000000000000", "bilijun"),
+                ("1000000000000000000000000", "kvadrilijun"),
+            ][..],
+        ),
+        (
+            Language::Serbian,
+            &[("1000", "hiljadu"), ("21000", "dvadeset jedna hiljada"), ("21000000", "dvadeset jedan milion")][..],
+        ),
+        (
+            Language::Bosnian,
+            &[("1000", "hiljadu"), ("21000", "dvadeset jedna hiljada"), ("21000000", "dvadeset jedan milion")][..],
+        ),
+        (
+            Language::Slovenian,
+            &[
+                ("1000", "tisoč"),
+                ("21000", "enaindvajset tisoč"),
+                ("21000000", "enaindvajset milijonov"),
+                ("1000000000000", "bilijon"),
+            ][..],
+        ),
+        (
+            Language::Polish,
+            &[
+                ("1000", "tysiąc"),
+                ("21000", "dwadzieścia jeden tysięcy"),
+                ("21000000", "dwadzieścia jeden milionów"),
+                ("1000000000000", "bilion"),
+                ("1000000000000000000000000", "kwadrylion"),
+            ][..],
+        ),
+    ] {
+        let reader = NumberReader::new(language);
+        for &(number, words) in rows {
+            assert_eq!(reader.number_to_words(number), words, "{language:?} {number}");
         }
     }
 }

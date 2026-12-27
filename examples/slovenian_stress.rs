@@ -30,9 +30,10 @@ use laprdus::text::numbers::NumberReader;
 use laprdus::text::{Frontend as _, Punctuation};
 use std::io::{BufRead, Write};
 
-const NAMES: [&str; Ph::COUNT] = [
+const NAMES: [&str; Ph::IPl as usize + 1] = [
     "_", "a", "e", "i", "o", "u", "@", "E", "O", "é", "ó", "ə", "w", "j", "v", "l", "lj", "m", "n", "nj", "ŋ", "r",
-    "p", "b", "t", "d", "k", "g", "c", "dz", "č", "dž", "ć", "đ", "f", "s", "z", "š", "ž", "ś", "ź", "h", "ɣ", "l",
+    "p", "b", "t", "d", "k", "g", "c", "dz", "č", "dž", "ć", "đ", "f", "s", "z", "š", "ž", "ś", "ź", "h", "ɣ", "y",
+    "w̃", "j̃", "ɕ", "ʑ", "dz̪", "l", "l", "ɲ", "i",
 ];
 
 fn main() -> std::io::Result<()> {

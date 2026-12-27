@@ -30,7 +30,7 @@ data class SettingsUiState(
     val isLoading: Boolean = true,
     val availableVoices: List<VoiceInfo> = emptyList(),
     val selectedVoiceId: String = SettingsRepository.DEFAULT_VOICE,
-    /** The chosen language ("hr", "sr", "bs" or "sl"); the voice list shows its voices. */
+    /** The chosen language ("hr", "sr", "bs", "sl", "pl" or "es"); the voice list shows its voices. */
     val language: String = SettingsRepository.DEFAULT_LANGUAGE,
     val speed: Float = SettingsRepository.DEFAULT_SPEED,
     val pitch: Float = SettingsRepository.DEFAULT_PITCH,
@@ -65,6 +65,12 @@ data class SettingsUiState(
     val spellingSpeed: Int = SettingsRepository.DEFAULT_SPELLING_SPEED,
     /** True when letters are spelled by their sounds (the default) instead of their names. */
     val letterSounds: Boolean = SettingsRepository.DEFAULT_SPELLING_MODE == SettingsRepository.SPELLING_MODE_SOUNDS,
+    /**
+     * The languages the engine spells by the letter names whatever
+     * [letterSounds] says (Polish; `LaprdusTTS.languageSpellsBySound`): the
+     * switch is not shown while one of them is spoken.
+     */
+    val lettersByNameLanguages: Set<String> = emptySet(),
     // Dictionary settings
     val userDictionariesEnabled: Boolean = SettingsRepository.DEFAULT_USER_DICTIONARIES_ENABLED,
     val error: String? = null,
@@ -179,6 +185,9 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val voices = withContext(Dispatchers.Default) { tts.getAllVoices() }
+                val byName = withContext(Dispatchers.Default) {
+                    Language.ALL.filterNot { LaprdusTTS.languageSpellsBySound(it) }.toSet()
+                }
                 var wpmVoice: String? = null
                 var wpm = 0f
                 val prepare: suspend (SettingsRepository.TTSSettings) -> Unit = { saved ->
@@ -192,6 +201,7 @@ class SettingsViewModel @Inject constructor(
                         state.copy(
                             isLoading = false,
                             availableVoices = voices,
+                            lettersByNameLanguages = byName,
                             selectedVoiceId = saved.defaultVoice,
                             language = saved.language,
                             speed = saved.speed,
@@ -290,7 +300,7 @@ class SettingsViewModel @Inject constructor(
     /**
      * The voice switches to the default voice when the language the user
      * chose to speak is one it does not speak (2026-12-01: the recorded
-     * voices do not speak Slovenian).
+     * voices do not speak Slovenian and Polish).
      */
     private fun keepVoiceFor(language: String) {
         val state = _uiState.value

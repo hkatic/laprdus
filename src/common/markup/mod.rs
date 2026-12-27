@@ -67,8 +67,8 @@ pub struct HostLocks {
     pub language: bool,
 }
 
-/// How much a word stands out.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+/// How much a word stands out, from the least to the most.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Emphasis {
     /// Less than the words around it, and quicker.
     Reduced,

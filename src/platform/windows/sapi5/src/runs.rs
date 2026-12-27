@@ -295,7 +295,7 @@ mod tests {
         // The system's language on every text says nothing about the voice
         assert_eq!(styles(&runs![("Dobar", language(0x41A)), (" dan", language(0x41A))]), [Style::DEFAULT]);
         assert_eq!(styles(&runs![("Dober dan", language(0x424))]), [Style::DEFAULT]);
-        for own in [0, 0x409, 0x41A] {
+        for own in [0, 0x407, 0x409, 0x41A] {
             let runs = runs![("Kaže ", language(own)), ("dober dan", language(0x424)), (" i ode.", language(own))];
             assert_eq!(styles(&runs), [Style::DEFAULT, sl, Style::DEFAULT]);
         }
@@ -308,6 +308,6 @@ mod tests {
         }
         assert_eq!(styles(&runs![("Каже ", language(0x281A)), ("dobar dan", language(0x241A))]), [Style::DEFAULT]);
         // A language Laprdus does not speak changes nothing
-        assert_eq!(styles(&runs![("Kaže ", language(0x41A)), ("hello", language(0x409))]), [Style::DEFAULT]);
+        assert_eq!(styles(&runs![("Kaže ", language(0x41A)), ("hallo", language(0x407))]), [Style::DEFAULT]);
     }
 }

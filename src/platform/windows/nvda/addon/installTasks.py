@@ -136,10 +136,10 @@ def _removeDeprecatedConfigValues():
 # of this version (one per voice and language since 2026-12-01) for the same
 # voice in the language it spoke: 1.0's one token per voice ("LaprdusJosip",
 # kept until 2026-10-16), and the one token per language of October and
-# November 2026 ("LaprdusCroatian"), now the language's Zvonko. The pairs are
-# OLD_TOKENS of src/platform/windows/sapi5/src/tokens.rs, whose test checks
-# that this table is the same; until 2026-12-02 only the language tokens were
-# here.
+# November 2026 ("LaprdusCroatian"; Polish in the first Polish test builds),
+# now the language's Zvonko. The pairs are OLD_TOKENS of
+# src/platform/windows/sapi5/src/tokens.rs, whose test checks that this table
+# is the same; until 2026-12-02 only the language tokens were here.
 _OLD_SAPI5_TOKENS = {
     "laprdusjosip": "Laprdus_101_hr_josip",
     "laprdusvlado": "Laprdus_201_sr_josip",
@@ -164,6 +164,7 @@ _OLD_SAPI5_TOKENS = {
     "laprdusserbian": "Laprdus_200_sr_zvonko",
     "laprdusbosnian": "Laprdus_300_bs_zvonko",
     "laprdusslovenian": "Laprdus_400_sl_zvonko",
+    "laprduspolish": "Laprdus_500_pl_zvonko",
 }
 
 

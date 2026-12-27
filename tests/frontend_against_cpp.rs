@@ -47,7 +47,7 @@ fn describe(utt: &Utterance) -> (String, String) {
         utt.syllable_count,
         utt.focus_word,
         u8::from(utt.isolated_sound),
-        u8::from(utt.slovenian)
+        u8::from(utt.accent_weak_words)
     );
     let mut phones = String::new();
     for p in &utt.phones {

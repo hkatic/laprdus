@@ -66,9 +66,10 @@ fn require_one_word(utterance: &Utterance, context: &str) {
 /// The phones of a clause as text: words apart, ' before a stressed nucleus,
 /// : after a long one.
 fn phones_of(utterance: &Utterance) -> String {
-    const NAMES: [&str; Ph::COUNT] = [
+    const NAMES: [&str; Ph::IPl as usize + 1] = [
         "_", "a", "e", "i", "o", "u", "@", "E", "O", "é", "ó", "ə", "w", "j", "v", "l", "lj", "m", "n", "nj", "ŋ", "r",
-        "p", "b", "t", "d", "k", "g", "c", "dz", "č", "dž", "ć", "đ", "f", "s", "z", "š", "ž", "ś", "ź", "h", "ɣ", "l",
+        "p", "b", "t", "d", "k", "g", "c", "dz", "č", "dž", "ć", "đ", "f", "s", "z", "š", "ž", "ś", "ź", "h", "ɣ", "y",
+        "w̃", "j̃", "ɕ", "ʑ", "dz̪", "l", "l", "ɲ", "i",
     ];
     let mut out = String::new();
     let mut word = None;
@@ -4398,7 +4399,7 @@ fn a_change_of_style_leaves_the_reading_alone() {
                 }
                 for letter_sounds in [false, true] {
                     let whole = frontend.process(&chars(&words.join(" ")), clause.punct, letter_sounds);
-                    let marked = frontend.process(&chars(&words.join(" \u{FDD3} ")), clause.punct, letter_sounds);
+                    let marked = frontend.process(&chars(&words.join(" \u{FDD5} ")), clause.punct, letter_sounds);
                     assert_eq!(plain(&marked), plain(&whole), "{language:?}: {words:?}");
                     let styles: Vec<u16> = marked.phones.iter().map(|phone| phone.style).collect();
                     assert!(styles.is_sorted(), "{language:?}: {words:?}: {styles:?}");
@@ -4498,6 +4499,65 @@ fn the_pause_between_words_changes_no_accent() {
                 assert!(with.phones.first().is_none_or(|phone| !phone.word_pause), "{language:?}: {text}");
             }
         }
+    }
+}
+
+/// The words of a clause as the phones between two of the user's pauses.
+fn words_between_pauses(language: Language, text: &str) -> Vec<Vec<Ph>> {
+    let utterance = Frontend::new(language).read(&chars(text), Punctuation::Period, false, true);
+    let mut words: Vec<Vec<Ph>> = vec![Vec::new()];
+    for phone in &utterance.phones {
+        if phone.word_pause {
+            words.push(Vec::new());
+        }
+        words.last_mut().unwrap().push(phone.ph);
+    }
+    words
+}
+
+/// The same pause in the languages with a front end of their own: a word next
+/// to a pause has the sounds it has alone, and what is written as one, or
+/// cannot be said alone, stays whole.
+#[test]
+fn the_pause_between_words_in_polish_spanish_and_english() {
+    use crate::text::marks::LETTER_CODE_MARK;
+    let cases: &[(Language, String, usize)] = &[
+        (Language::Polish, "Widzę ten dom".into(), 3),
+        // w and z cannot be said alone, od can
+        (Language::Polish, "Mieszkam w domu z bratem".into(), 3),
+        (Language::Polish, "chleb od brata".into(), 3),
+        (Language::Polish, "mój USB działa".into(), 3),
+        (Language::Spanish, "los amigos de Ana".into(), 4),
+        (Language::Spanish, "un curso teórico-práctico".into(), 3),
+        (Language::Spanish, "mi USB funciona".into(), 3),
+        (Language::Spanish, format!("la celda B{LETTER_CODE_MARK} cinco"), 3),
+        (Language::EnglishUs, "I asked for the red one".into(), 6),
+        (Language::EnglishUs, "the state-of-the-art phone".into(), 3),
+        (Language::EnglishUs, "my USB works".into(), 3),
+        (Language::EnglishGb, "far away".into(), 2),
+        (Language::EnglishAu, "JavaScript files".into(), 2),
+        // (the English mark stands before its letter)
+        (Language::EnglishUs, format!("the {LETTER_CODE_MARK}U {LETTER_CODE_MARK}S army"), 3),
+        (Language::EnglishUs, format!("cell {LETTER_CODE_MARK}A seventeen"), 2),
+    ];
+    for (language, text, count) in cases {
+        let words = words_between_pauses(*language, text);
+        assert_eq!(words.len(), *count, "{language:?}: {text}: {words:?}");
+        assert!(words.iter().all(|word| !word.is_empty()), "{language:?}: {text}: {words:?}");
+    }
+    // Nothing passes from one word to the next over a pause: the voicing of
+    // Polish, the Spanish d between vowels, the English linking r
+    for (language, text) in [
+        (Language::Polish, "chleb od brata"),
+        (Language::Polish, "jak dobrze"),
+        (Language::Spanish, "la duda"),
+        (Language::Spanish, "los dedos"),
+        (Language::EnglishGb, "far away"),
+        (Language::EnglishUs, "get up"),
+    ] {
+        let apart = words_between_pauses(language, text);
+        let alone: Vec<Vec<Ph>> = text.split(' ').map(|word| words_between_pauses(language, word).concat()).collect();
+        assert_eq!(apart, alone, "{language:?}: {text}");
     }
 }
 

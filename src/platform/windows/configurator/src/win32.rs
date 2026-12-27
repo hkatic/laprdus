@@ -47,10 +47,10 @@ use windows::Win32::UI::WindowsAndMessaging::{
     CallWindowProcW, DefWindowProcW, DialogBoxParamW, EVENT_OBJECT_VALUECHANGE, EndDialog, EnumChildWindows, GWL_STYLE,
     GWLP_USERDATA, GWLP_WNDPROC, GetClassNameW, GetDesktopWindow, GetDlgCtrlID, GetDlgItem, GetParent, GetWindowRect,
     GetWindowTextLengthW, GetWindowTextW, LoadStringW, MB_ICONERROR, MB_ICONWARNING, MB_OK, MessageBoxW, OBJID_CLIENT,
-    SPI_GETHIGHCONTRAST, SWP_NOSIZE, SWP_NOZORDER, SendMessageW, SetWindowPos, SetWindowTextW, SystemParametersInfoW,
-    UISF_HIDEACCEL, UISF_HIDEFOCUS, WINDOW_LONG_PTR_INDEX, WM_CLOSE, WM_COMMAND, WM_CTLCOLORBTN, WM_CTLCOLORDLG,
-    WM_CTLCOLOREDIT, WM_CTLCOLORLISTBOX, WM_CTLCOLORSTATIC, WM_DESTROY, WM_HSCROLL, WM_INITDIALOG, WM_NOTIFY,
-    WM_QUERYUISTATE, WM_SETTINGCHANGE, WM_SYSCOLORCHANGE, WNDPROC,
+    SPI_GETHIGHCONTRAST, SW_HIDE, SW_SHOW, SWP_NOSIZE, SWP_NOZORDER, SendMessageW, SetWindowPos, SetWindowTextW,
+    ShowWindow, SystemParametersInfoW, UISF_HIDEACCEL, UISF_HIDEFOCUS, WINDOW_LONG_PTR_INDEX, WM_CLOSE, WM_COMMAND,
+    WM_CTLCOLORBTN, WM_CTLCOLORDLG, WM_CTLCOLOREDIT, WM_CTLCOLORLISTBOX, WM_CTLCOLORSTATIC, WM_DESTROY, WM_HSCROLL,
+    WM_INITDIALOG, WM_NOTIFY, WM_QUERYUISTATE, WM_SETTINGCHANGE, WM_SYSCOLORCHANGE, WNDPROC,
 };
 #[cfg(target_pointer_width = "64")]
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -439,6 +439,12 @@ impl Window {
     pub fn enable(self, enabled: bool) {
         // SAFETY: plain values.
         let _ = unsafe { EnableWindow(self.hwnd(), enabled) };
+    }
+
+    /// Shows or hides the window; a hidden control keeps its state.
+    pub fn show(self, visible: bool) {
+        // SAFETY: plain values.
+        let _ = unsafe { ShowWindow(self.hwnd(), if visible { SW_SHOW } else { SW_HIDE }) };
     }
 
     pub fn focus(self) {

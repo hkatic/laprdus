@@ -2,6 +2,36 @@
 
 This file lists what changed for users between released versions of Laprdus, on every platform. Changes made during the development of a version (alpha, beta and release candidate builds) are not listed separately: each entry describes the released version as a whole.
 
+## Version 2.1
+
+### All platforms
+
+- English is now a supported language, in three reference accents, each with its own pronunciation, sounds and sentence melody: American English (General American), British English (Standard Southern British) and Australian English (General Australian). Zvonko, Stojan and Mirsad speak it under the names Michael, John and Chris. The recorded voices and the singing voices don't speak English: where they are chosen, Zvonko (Michael) speaks English for them.
+- English reads numbers, dates, times, amounts of money and telephone numbers the way of the accent being spoken: *one hundred and five* in British and Australian English and *one hundred five* in American English; a date with the month first in American English and the day first in British and Australian English (03/04/2027 is March the fourth to an American and the third of April to the others), while figures that are no date in that order stay figures; a telephone number figure by figure in its groups, with *oh* and *double* in British and Australian English. Abbreviations such as *Mr.* and *e.g.* are read in full and don't end the sentence.
+- Words written together are read as their parts (*BVIAccessibility* is *B V I accessibility*), and a statement, a question, an exclamation and the items of a list each have the melody of the accent; the Australian rise is heard where a sentence goes on, never at its end. Emoji have their English names, in the words of each accent (*eggplant* and *aubergine*).
+- English is spelled by the letter names alone, whatever the "Spell letters by their sounds" switch says, and the settings hide the switch while English is the language. *z* is *zee* in American English and *zed* in British and Australian English.
+- English without a region, as many programs ask for it, is the English you chose in the settings, else that of your system's region when it is the United States, the United Kingdom or Australia, else American English. English of another region is spoken in the nearest of the three accents (New Zealand: Australian; Ireland, India, South Africa: British; Canada: American).
+- The update changes none of your settings. An existing installation follows your system, as it does for every language Laprdus speaks: where your system, your screen reader or a program asks for English, Laprdus now speaks English, where until now it spoke Croatian or the language chosen in Laprdus instead.
+- English has its own pronunciation, spelling, emoji and accent dictionaries, one set for the three accents, and an entry can be limited to one accent. An English entry of the accent dictionary is the word and its pronunciation in a notation described in the user guide.
+
+### Windows (SAPI5 and NVDA)
+
+- SAPI5 registers Michael, John and Chris in each of the three Englishes, nine voices more ("Laprdus Michael - English (United Kingdom)"). They don't make themselves the default English voice of Windows.
+- NVDA: the Language setting has English (United States), English (United Kingdom) and English (Australia), each with Michael, John and Chris. With NVDA's automatic language switching, text marked as English is spoken in the accent of its region, and English without a region in the English you chose, else in that of the region of Windows' regional format. At the lowest punctuation level, where NVDA's English symbol table replaces the slash and the plus sign with spaces, the add-on keeps an English date and a telephone number readable as a date and a telephone number.
+- The Laprdus Configurator's dictionary editor has English in its Language list: one dictionary for the three accents.
+
+### Linux
+
+- The command-line tool takes `-L en-US`, `-L en-GB`, `-L en-AU` and `-L en`, and Speech Dispatcher lists Michael, John and Chris under en-US, en-GB and en-AU (`spd-say -l en-GB -y John`). English without a region is the `english` setting under `voice` in `settings.json`, else that of the system's locale, else American English.
+
+### Android
+
+- Laprdus offers Michael, John and Chris to the system under American, British and Australian English (nine system voices more), and the Language setting has the three Englishes. With "Force language" off and the phone in English, the app and TalkBack now speak English, in the accent of the phone's region.
+
+### iPhone, iPad and Mac
+
+- Michael, John and Chris are listed under American, British and Australian English in Spoken Content and in VoiceOver's voice settings, and the app's Language picker has the three Englishes.
+
 ## Version 2.0
 
 ### All platforms

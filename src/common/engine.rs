@@ -17,19 +17,20 @@ use crate::dictionary::spelling::SpellingDictionary;
 use crate::dictionary::{Kind, Layered, language_file};
 use crate::formant::synthesizer::FormantSynthesizer;
 use crate::language::Language;
-use crate::languages;
+use crate::languages::{self, Announcements};
 use crate::markup::passage::{Passage, Step};
 use crate::markup::tags::{self, TagState};
-use crate::markup::{HostLocks, Markup, Piece, Spelling, Style, TextOptions, passage, ssml};
+use crate::markup::{Emphasis, HostLocks, Markup, Piece, Spelling, Style, TextOptions, passage, ssml};
 use crate::params::{NumberMode, PauseSettings, SpellingMode, VoiceParams, spelling_rate_factor};
 use crate::prosody::Delivery;
 use crate::text::characters::{compose, normalize};
 use crate::text::clauses::{Clause, split_clauses};
-use crate::text::frontend::{UserLexicon, is_foreign_letter, is_letter_name, letter_name, spelling_letter};
+use crate::text::frontend::{LanguageWords, UserLexicon, is_letter_name, letter_name, spelling_letter};
 use crate::text::numbers::{NumberReader, restore_carried_signs, versioned_programs};
 use crate::text::{Punctuation, marks};
 use crate::voice::{self, Synthesis, Voice};
 use crate::{SAMPLE_RATE, samples_in, silence};
+use std::borrow::Cow;
 use std::fmt;
 use std::ops::ControlFlow;
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
@@ -463,9 +464,16 @@ impl Engine {
     }
 
     /// Whether the voice in use does not speak the language spoken now.
-    /// Recordings loaded without a voice id speak every language.
+    /// Recordings loaded without a voice id speak every language whose sounds
+    /// recordings have: not one with a realization of its own
+    /// (`Rules::realization()`), whose phones are the formant voices'.
     fn standing_in(&self) -> bool {
-        self.voice.is_some_and(|voice| !voice.speaks(self.language))
+        match self.voice {
+            Some(voice) => !voice.speaks(self.language),
+            None => {
+                matches!(self.backend, Backend::Recorded(_)) && languages::rules(self.language).realization().is_some()
+            }
+        }
     }
 
     /// The parameters the synthesizer speaking now gets: the stand-in has the
@@ -639,6 +647,7 @@ impl Engine {
         chunk_ms: u32,
         mut callback: impl FnMut(&[i16]) -> ControlFlow<()>,
     ) -> Result<(), Error> {
+        let text = &*self.frontend.normalize(text);
         let chunk = samples_in(chunk_ms);
         let mut out = Output { sink: Some(Sink { callback: &mut callback, chunk }), audio: Vec::new() };
         self.guarded(|engine| engine.speak_request(text, options, &mut out))
@@ -780,12 +789,24 @@ impl Engine {
     }
 
     fn speak_styled(&mut self, mut pieces: Vec<Piece>, out: &mut Output<'_>) -> Result<(), Error> {
+        let mut in_word = false; // the text before ends in the middle of a word
         for piece in &mut pieces {
-            if let Piece::Text { style, .. } = piece {
-                // What is in use already is no change
-                style.voice = style.voice.filter(|voice| self.voice.is_none_or(|now| now.id != voice.id));
-                style.language = style.language.filter(|&language| language != self.language);
+            let Piece::Text { text, style } = piece else {
+                in_word = false;
+                continue;
+            };
+            // What is in use already is no change
+            style.voice = style.voice.filter(|voice| self.voice.is_none_or(|now| now.id != voice.id));
+            style.language = style.language.filter(|&language| language != self.language);
+            let ends_in_word = text.chars().next_back().map_or(in_word, char::is_alphanumeric);
+            let english = style.language.unwrap_or(self.language).is_english();
+            if english && style.emphasis > Emphasis::Normal && style.spelling == Spelling::None {
+                // English puts its main accent on the word that is
+                // emphasized; the sentence stays as it is otherwise
+                style.emphasis = Emphasis::Normal;
+                *text = marks::mark_focus_after(text, in_word);
             }
+            in_word = ends_in_word;
         }
         self.speak_steps(&passage::steps(pieces), out)
     }
@@ -934,7 +955,7 @@ impl Engine {
     /// ([`synthesize_announcement`](Self::synthesize_announcement)), or text.
     fn speak_text(&mut self, text: &str, manner: &Manner<'_>, out: &mut Output<'_>) -> Result<(), Error> {
         if let [style] = manner.styles
-            && let Some(announcement) = Announcement::of(&normalize(text))
+            && let Some(announcement) = Announcement::of(&self.frontend.normalize(&normalize(text)), &self.frontend)
         {
             // Short: synthesized whole, then handed over in chunks.
             self.begin_utterance()?;
@@ -972,15 +993,18 @@ impl Engine {
             return Ok(()); // valid, just no audio
         }
         let digits = manner.styles.first().is_some_and(|style| style.digits);
-        let prepared = if manner.styles.len() > 1 {
+        // The language's own reading of the text is made here, not in
+        // `speak_text()` alone: what a spelled character is called comes this
+        // way without passing it
+        let clauses = if manner.styles.len() > 1 {
             // The words are read as if there were no change of style
             let (bare, places) = passage::without_marks(text);
-            let read = |part: &str| self.preprocess(part, digits);
-            passage::with_marks(&read(&bare), &bare, &places, &read)
+            let read = |part: &str| self.preprocess(&self.frontend.normalize(part), digits);
+            let marked = passage::with_marks(&read(&bare), &bare, &places, &read);
+            self.segment(&marked.unwrap_or_else(|| read(text)))
         } else {
-            None
+            self.segment(&self.preprocess(&self.frontend.normalize(text), digits))
         };
-        let clauses = self.segment(&prepared.unwrap_or_else(|| self.preprocess(text, digits)));
         self.synthesize_clauses(&clauses, manner, out)
     }
 
@@ -1017,13 +1041,14 @@ impl Engine {
         // add-on, past NVDA's symbol tables) are themselves again before
         // anything reads the text.
         let mut text = restore_carried_signs(text).into_owned();
+        let shared = self.frontend.uses_shared_dictionaries();
         // The user's emoji entries, of the language spoken and for every
         // language, then the bundled ones in the same order.
         if self.params.emoji_enabled {
             let layers: Vec<&EmojiDictionary> = self
                 .user_emoji
                 .layers(self.language)
-                .chain(self.emoji.layers(self.language))
+                .chain(self.emoji.layers_shared(self.language, shared))
                 .filter(|layer| !layer.is_empty())
                 .collect();
             text = replace_emojis(&text, &layers);
@@ -1033,15 +1058,25 @@ impl Engine {
         // each the language's own before those for every language: the
         // user's entry wins over a bundled one for the same text (the
         // maintainer's decision of 2026-12-01; the bundled ones went first
-        // until then, and such a user entry never applied).
+        // until then, and such a user entry never applied). An entry marked
+        // for some languages (`DictionaryEntry::languages`) applies, in any
+        // layer, only while one of them is spoken.
         let rewrite = |text: &str| {
-            let layers = self.user_dictionary.layers(self.language).chain(self.dictionary.layers(self.language));
-            layers.filter(|layer| !layer.is_empty()).fold(text.to_owned(), |text, layer| layer.apply(&text))
+            let bundled = self.dictionary.layers_shared(self.language, shared);
+            let layers = self.user_dictionary.layers(self.language).chain(bundled);
+            layers
+                .filter(|layer| !layer.is_empty())
+                .fold(text.to_owned(), |text, layer| layer.apply_in(&text, self.language))
         };
         // The names of programs whose version stands behind them, as the
         // entries leave them: the number reader has to know them again
         let programs = versioned_programs(&text, rewrite);
         text = rewrite(&text);
+        // What the language reads in its own way: Polish and Spanish
+        // abbreviations, Polish Roman numerals
+        if let Cow::Owned(rewritten) = self.frontend.rewrite_text(&text) {
+            text = rewritten;
+        }
         match self.params.number_mode {
             NumberMode::WholeNumbers if !digits => self.numbers.convert_numbers_with(&text, &programs),
             _ => self.numbers.convert_digits_with(&text, &programs),
@@ -1139,6 +1174,7 @@ impl Engine {
 
         let mut audio = Vec::new();
         let mut final_pause_ms = 0;
+        let text = &*self.frontend.normalize(text);
         let mut characters = text.chars().peekable();
         let mut buffer = [0; 4];
         while let Some(character) = characters.next() {
@@ -1170,15 +1206,34 @@ impl Engine {
     /// none. The user's spelling entries win, except that in sound mode an
     /// entry that is merely a letter's name gives way to the sound.
     fn spell_character(&mut self, character: &str) -> Result<Vec<i16>, Error> {
-        let letter = character.chars().next().map(spelling_letter).unwrap_or_default();
-        let user = self.user_spelling.layers(self.language).find_map(|layer| layer.find(character)).map(str::to_owned);
+        let language = self.language;
+        let user = self.user_spelling.layers(language).find_map(|layer| layer.find(character)).map(str::to_owned);
+        if !self.frontend.uses_shared_dictionaries() {
+            // Spanish: names alone, in both modes, and the language's own for
+            // every letter; the folding and the names below are those of the
+            // other languages. (Polish has no letter sounds either, but reads
+            // its letters below.)
+            let text = user
+                .or_else(|| self.frontend.spelled_name(character).map(str::to_owned))
+                .or_else(|| {
+                    let mut bundled = self.spelling.layers_shared(language, false);
+                    bundled.find_map(|layer| layer.find(character)).map(str::to_owned)
+                })
+                .unwrap_or_else(|| character.to_owned());
+            // As text: an entry that reads like an announcement is not one
+            return self.words(&text);
+        }
+        let words = self.frontend.words();
+        let alphabet = words.alphabet();
+        let letter = character.chars().next().map(|c| letter_of(c, words)).unwrap_or_default();
         let user_is_a_letter_name =
-            || user.as_deref().is_some_and(|user| is_letter_name(&letter, &user.chars().collect::<Vec<_>>()));
-        // q, x and y are not letters of the language: named in both modes.
-        // Nor is w, but its name ends in another letter, and that follows
-        // the mode.
-        let sound_mode = self.params.spelling_mode == SpellingMode::LetterSounds;
-        let sounds = sound_mode && !is_foreign_letter(&letter);
+            || user.as_deref().is_some_and(|user| is_letter_name(&letter, &user.chars().collect::<Vec<_>>(), language));
+        // The letters of other alphabets (q, x and y in Croatian) are named
+        // in both modes. So is w where it is foreign, but its name ends in
+        // another letter, and that follows the mode. A language whose
+        // spelling is not phonemic (Polish) names every letter in both modes.
+        let sound_mode = self.params.spelling_mode == SpellingMode::LetterSounds && self.frontend.letter_sounds();
+        let sounds = sound_mode && !alphabet.is_foreign(&letter);
 
         let text = if letter.is_empty() {
             // The bundled spelling dictionary has Croatian names; a
@@ -1210,7 +1265,10 @@ impl Engine {
                 });
             }
             user.unwrap_or_default()
-        } else if letter == ['w'] && (user.is_none() || (sound_mode && user_is_a_letter_name())) {
+        } else if letter == ['w']
+            && !alphabet.w_is_a_letter()
+            && (user.is_none() || (sound_mode && user_is_a_letter_name()))
+        {
             // The front end's reading: dvojni ve by names, dvojni və by sounds.
             "w".to_owned()
         } else {
@@ -1238,6 +1296,7 @@ impl Engine {
             phoneme: phoneme.to_owned(),
             case_sensitive,
             whole_word,
+            languages: None,
         });
     }
 
@@ -1476,7 +1535,7 @@ impl Engine {
         self.user_emoji.load_with(Kind::Emoji.user_file(), &mut checked, EmojiDictionary::append);
         self.user_dictionary_report = problems.join("; ");
         let mut accents = Vec::new();
-        for language in std::iter::once(None).chain(Language::ALL.map(Some)) {
+        for language in std::iter::once(None).chain(Language::DICTIONARIES.map(Some)) {
             let name = language_file(Kind::Accents.user_file(), language);
             if let Some(json) = read(&name) {
                 accents.push((name, json.trim_start_matches('\u{FEFF}').to_owned(), language));
@@ -1522,9 +1581,11 @@ struct Announcement {
 }
 
 impl Announcement {
-    /// A capital letter or a deleted character announced in words.
-    fn of(text: &str) -> Option<Self> {
-        split_capital_announcement(text).or_else(|| split_deletion_announcement(text))
+    /// A capital letter or a deleted character announced in words, in the
+    /// words of the shared lists or of the language spoken.
+    fn of(text: &str, frontend: &languages::Frontend) -> Option<Self> {
+        let (words, own) = (frontend.words(), frontend.announcements());
+        split_capital_announcement(text, words, own).or_else(|| split_deletion_announcement(text, words, own))
     }
 }
 
@@ -1540,9 +1601,16 @@ fn announcement_tokens(text: &str) -> Vec<&str> {
     trimmed.split(SPACE).filter(|token| !token.is_empty()).collect()
 }
 
-/// A word lowercased, Cyrillic in Latin letters; None for anything but letters.
-fn plain_word(word: &str) -> Option<String> {
-    let letters: Vec<Vec<char>> = word.chars().map(spelling_letter).collect();
+/// The letter a character stands for in the language spoken (Cyrillic in
+/// Latin letters, lowercased), empty for anything but a letter.
+fn letter_of(c: char, words: &dyn LanguageWords) -> Vec<char> {
+    words.spelling_letter(c).unwrap_or_else(|| spelling_letter(c))
+}
+
+/// A word lowercased, Cyrillic in Latin letters, in the letters of the
+/// language spoken; None for anything but letters.
+fn plain_word(word: &str, words: &dyn LanguageWords) -> Option<String> {
+    let letters: Vec<Vec<char>> = word.chars().map(|c| letter_of(c, words)).collect();
     (!letters.iter().any(Vec::is_empty)).then(|| letters.concat().into_iter().collect::<String>())
 }
 
@@ -1558,17 +1626,22 @@ fn is_quote(c: char) -> bool {
 /// (Croatian) and "cap N". They send it as text, not as a spelled character,
 /// so without this the letter is read by its name in every spelling mode, and
 /// at the speech rate.
-fn split_capital_announcement(text: &str) -> Option<Announcement> {
+fn split_capital_announcement(text: &str, language: &dyn LanguageWords, own: &Announcements) -> Option<Announcement> {
     const FIRST: [&str; 3] = ["veliko", "cap", "capital"];
     const MORE: [&str; 3] = ["slovo", "početno", "letter"];
     let tokens = announcement_tokens(text);
     let (letter, words) = tokens.split_last().filter(|_| (2..=4).contains(&tokens.len()))?;
     let mut letters = letter.chars();
-    if letters.next().is_none_or(|c| spelling_letter(c).is_empty()) || letters.next().is_some() {
+    if letters.next().is_none_or(|c| letter_of(c, language).is_empty()) || letters.next().is_some() {
         return None;
     }
-    let known = words.iter().enumerate().all(|(i, word)| {
-        plain_word(word).is_some_and(|word| if i == 0 { FIRST } else { MORE }.contains(&word.as_str()))
+    // The shared words, then the language's own
+    let known = [(&FIRST[..], &MORE[..]), (own.capital_first, own.capital_more)].iter().any(|&(first, more)| {
+        !first.is_empty()
+            && words.iter().enumerate().all(|(i, word)| {
+                plain_word(word, language)
+                    .is_some_and(|word| if i == 0 { first } else { more }.contains(&word.as_str()))
+            })
     });
     known.then(|| Announcement { before: words.join(" "), character: (*letter).to_owned(), after: String::new() })
 }
@@ -1587,7 +1660,7 @@ fn split_capital_announcement(text: &str) -> Option<Announcement> {
 /// izbrisan" with the w as duplo ve at the speech rate, a deleted a as the
 /// conjunction), and must sound as when spelling or typing. Only one
 /// character: a deleted word stays text.
-fn split_deletion_announcement(text: &str) -> Option<Announcement> {
+fn split_deletion_announcement(text: &str, language: &dyn LanguageWords, own: &Announcements) -> Option<Announcement> {
     // The words before and after the character, lowercased, Cyrillic in Latin
     const TEMPLATES: [(&[&str], &[&str]); 7] = [
         (&["tekst"], &["izbrisan"]),
@@ -1599,7 +1672,8 @@ fn split_deletion_announcement(text: &str) -> Option<Announcement> {
         (&["text"], &["deleted"]),
     ];
     let tokens = announcement_tokens(text);
-    TEMPLATES.iter().find_map(|&(before, after)| {
+    // The shared templates, then the language's own
+    TEMPLATES.iter().chain(own.deleted).find_map(|&(before, after)| {
         if tokens.len() != before.len() + 1 + after.len() {
             return None;
         }
@@ -1620,8 +1694,11 @@ fn split_deletion_announcement(text: &str) -> Option<Announcement> {
         // Izbrisano m is text with a lone letter in it)
         let words_match = |words: &[&str], expected: &[&str]| {
             words.iter().zip(expected).all(|(word, expected)| match expected.strip_suffix(':') {
-                Some(expected) => word.strip_suffix(':').and_then(plain_word).is_some_and(|word| word == expected),
-                None => plain_word(word).is_some_and(|word| word == *expected),
+                Some(expected) => word
+                    .strip_suffix(':')
+                    .and_then(|word| plain_word(word, language))
+                    .is_some_and(|word| word == expected),
+                None => plain_word(word, language).is_some_and(|word| word == *expected),
             })
         };
         (words_match(&tokens[..before.len()], before) && words_match(&tokens[before.len() + 1..], after)).then(|| {
@@ -1678,9 +1755,41 @@ mod tests {
             ("veliko slovo N", announcement("veliko slovo", "N", "")),
             ("veliko N je slovo", None),
         ] {
-            assert_eq!(Announcement::of(text), expected, "{text}");
+            assert_eq!(Announcement::of(text, &languages::Frontend::new(Croatian)), expected, "{text}");
         }
     }
+
+    /// A language's own words of the announcements, in its letters: Polish
+    /// "duże A" (NVDA), "wielka litera A" and "Usunięto a" (TalkBack), with
+    /// the shared words too; in the other languages they are text
+    #[test]
+    fn a_languages_own_announcements() {
+        let polish = languages::Frontend::new(Language::Polish);
+        for (text, expected) in [
+            ("duże A", announcement("duże", "A", "")),
+            ("Duże Ą", announcement("Duże", "Ą", "")),
+            ("duże Ż", announcement("duże", "Ż", "")),
+            ("wielka litera B", announcement("wielka litera", "B", "")),
+            ("Usunięto a", announcement("Usunięto", "a", "")),
+            ("Usunięto ł.", announcement("Usunięto", "ł", "")),
+            ("cap A", announcement("cap", "A", "")),
+            ("b deleted", announcement("", "b", "deleted")),
+            ("duże AB", None),
+            ("Usunięto ab", None),
+            ("duże litery A", None),
+        ] {
+            assert_eq!(Announcement::of(text, &polish), expected, "{text}");
+        }
+        // A letter written with a combining mark is the letter, once the
+        // language has normalized the text
+        let text = polish.normalize("duże Z\u{307}");
+        assert_eq!(Announcement::of(&text, &polish), announcement("duże", "Ż", ""));
+        let croatian = languages::Frontend::new(Croatian);
+        for text in ["duże A", "Duže A", "wielka litera B", "Usunięto a", "veliko Ą"] {
+            assert_eq!(Announcement::of(text, &croatian), None, "{text}");
+        }
+    }
+
     use crate::language::Language::{Croatian, Serbian, Slovenian};
 
     /// A configuration directory of one test with these files in it, read.
@@ -2088,7 +2197,8 @@ mod tests {
         let config = configuration("times", &[("user.json", USER)]);
         let before = config.modified_times();
         assert_eq!(before.len(), UserConfig::files().len());
-        assert_eq!(UserConfig::files().len(), 1 + 4 * (1 + Language::COUNT));
+        assert_eq!(UserConfig::files().len(), 1 + 4 * (1 + Language::DICTIONARIES.len()));
+        assert!(UserConfig::files().iter().any(|name| name == "accents_en.json"));
         std::fs::write(config.path("accents_sl.json").unwrap(), r#"{"entries": []}"#).unwrap();
         assert_ne!(config.modified_times(), before);
         std::fs::remove_file(config.path("accents_sl.json").unwrap()).unwrap();
@@ -2125,6 +2235,24 @@ mod tests {
         assert_eq!(engine.params().speed, 1.0);
     }
 
+    /// A spelling entry that reads like an announcement is text in Spanish
+    /// too, which names every character itself and reads a user's entry on
+    /// a way of its own through `spell_character()`: that way led to
+    /// `speak_text()` too (I-67).
+    #[test]
+    fn a_spanish_spelling_entry_that_reads_like_an_announcement_is_text() {
+        let mut engine = zvonko();
+        engine.set_language(Some(Language::Spanish));
+        engine.add_spelling_entry("A", "cap A");
+        engine.add_spelling_entry(".", ". deleted");
+        let spelled = engine.synthesize_spelled("A", true).unwrap().0;
+        assert!(!spelled.is_empty());
+        let announced = engine.synthesize("cap A").unwrap();
+        assert!(announced.len() > spelled.len() && announced.ends_with(&spelled));
+        assert!(!engine.synthesize_spelled(".", true).unwrap().0.is_empty());
+        assert!(!engine.synthesize(". deleted").unwrap().is_empty());
+    }
+
     /// A user's spelling entry that reads like the announcement of a
     /// character is spoken as its text (I-67). Until 2026-12-15 the entry
     /// "veliko A" of the letter A was taken for the announcement of a capital
@@ -2157,6 +2285,23 @@ mod tests {
         engine.add_spelling_entry(".", "Izbrisano: .");
         assert!(!engine.synthesize_spelled(".", true).unwrap().0.is_empty());
         assert!(!engine.synthesize("Izbrisano: .").unwrap().is_empty());
+        assert!(!engine.synthesize(". deleted").unwrap().is_empty());
+    }
+
+    /// The same in a language that names every character itself and reads a
+    /// user's entry on a way of its own through `spell_character()`
+    /// (English): that way led to `speak_text()` too.
+    #[test]
+    fn an_english_spelling_entry_that_reads_like_an_announcement_is_text() {
+        let mut engine = zvonko();
+        engine.set_language(Some(Language::EnglishUs));
+        engine.add_spelling_entry("A", "cap A");
+        engine.add_spelling_entry(".", ". deleted");
+        let spelled = engine.synthesize_spelled("A", true).unwrap().0;
+        assert!(!spelled.is_empty());
+        let announced = engine.synthesize("cap A").unwrap();
+        assert!(announced.len() > spelled.len() && announced.ends_with(&spelled));
+        assert!(!engine.synthesize_spelled(".", true).unwrap().0.is_empty());
         assert!(!engine.synthesize(". deleted").unwrap().is_empty());
     }
 
@@ -2214,12 +2359,16 @@ mod tests {
             (Language::Croatian, "Zovi +385 91 123 4567 odmah! Google Play i Facebook 😀 rade."),
             (Language::Serbian, "Imam 2 knjige i 200 dinara, a u 3 sata dolazi 5 ljudi."),
             (Language::Slovenian, "Imam 2 knjigi, s 5 ljudmi, ob 3 uri, pred 2 dnevoma."),
+            (Language::Polish, "Mam 2 książki i 5 kotów, a 7 października 2026 o 12:30 jadę do 3 miast."),
+            (Language::Spanish, "Tengo 2 libros y 21 casas, son las 12:05 y vivo en el 3 piso."),
+            (Language::EnglishUs, "I have 2 books and $21, and on 10/7/2026 at 12:30 I call 555-0123."),
+            (Language::EnglishGb, "I have 2 books and £21, and on 7/10/2026 at 12:30 I leave."),
         ] {
             engine.set_language(Some(language));
             let whole = engine.segment(&engine.preprocess(text, false));
             let words: Vec<&str> = text.split(' ').collect();
             for i in 1..words.len() {
-                let marked = format!("{} \u{FDD3} {}", words[..i].join(" "), words[i..].join(" "));
+                let marked = format!("{} {} {}", words[..i].join(" "), marks::STYLE_MARK, words[i..].join(" "));
                 let (bare, places) = passage::without_marks(&marked);
                 assert_eq!(bare, text);
                 let prepared = passage::with_marks(&engine.preprocess(&bare, false), &bare, &places, &|part| {
@@ -2305,8 +2454,8 @@ mod tests {
         ] {
             engine.set_language(Some(language));
             let read = |text: &str| engine.preprocess(text, false);
-            let (bare, places) = passage::without_marks(&marked.replace('#', "\u{FDD3}"));
-            let text = passage::with_marks(&read(&bare), &bare, &places, &read).unwrap().replace('\u{FDD3}', "#");
+            let (bare, places) = passage::without_marks(&marked.replace('#', "\u{FDD5}"));
+            let text = passage::with_marks(&read(&bare), &bare, &places, &read).unwrap().replace('\u{FDD5}', "#");
             let text = text.replace(marks::MINOR_BREAK_MARK, "~");
             assert_eq!(text.split_whitespace().collect::<Vec<_>>().join(" "), wanted, "{marked}");
         }

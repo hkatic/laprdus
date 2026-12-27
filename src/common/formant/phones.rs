@@ -1,5 +1,6 @@
 //! Phone inventory and acoustic targets (Croatian, Serbian, Bosnian,
-//! Slovenian).
+//! Slovenian). The phones of Latin American Spanish are here by name alone:
+//! their targets are in `languages/es/phones.rs`.
 //!
 //! Vowel formants follow the measurements of adult male speakers of standard
 //! Croatian (Bakran & Stamenković 1990; Bakran 1996, "Zvučna slika hrvatskoga
@@ -15,6 +16,8 @@
 //! it; docs/formant.md records the sources.
 
 use super::klatt::{NOISE_PEAKS, PARALLEL_FORMANTS};
+use crate::languages::en;
+use crate::languages::es;
 
 /// Phones of standard Croatian/Serbian/Bosnian, including the allophones the
 /// synthesizer produces on its own ([ŋ], [ɕ], [ʑ], [ɣ], [dz], schwa), and the
@@ -92,14 +95,162 @@ pub enum Ph {
     H,
     /// h before a voiced obstruent [ɣ].
     Gh,
+    /// Polish y [ɨ].
+    Y,
+    /// The nasal glide [w̃] of the Polish ą and ę before a fricative.
+    Wn,
+    /// The nasal glide [j̃] of the Polish ń before a fricative, and of ą and
+    /// ę before ś and ź.
+    Jn,
+    /// Polish ś [ɕ]. A phone of its own, so that it can change without
+    /// changing the ś of Croatian, Serbian and Bosnian (`Sj`).
+    SoftS,
+    /// Polish ź [ʑ] (as `SoftS` is to `Sj`, to `Zj`).
+    SoftZ,
+    /// Polish dz [dz] (as `SoftS` is to `Sj`, to `Dz`, the c before a voiced
+    /// obstruent).
+    DzPl,
     /// The clear l of Slovenian (Slovenski pravopis 2001, § 636-637: never a
     /// hard l). A phone of its own, so that the dark l of Croatian, Serbian
     /// and Bosnian (`L`) stays as it is.
     ClearL,
+    /// The l of Polish, a clear l (as `SoftS` is to `Sj`, a phone of its own
+    /// beside `ClearL`, so that it can change for Polish alone).
+    LPl,
+    /// Polish ń [ɲ] (as `SoftS` is to `Sj`, to `Nj`): its murmur is the
+    /// palatal one of eSpeak NG's Polish.
+    NjPl,
+    /// Polish i, fronter than the Croatian one (as `SoftS` is to `Sj`, to `I`).
+    IPl,
+
+    // Latin American Spanish. Phones of their own, down to the vowels, with
+    // the targets of `languages/es/phones.rs` and the realization of
+    // `languages/es/realization.rs`; no other language uses them.
+    EsA,
+    EsE,
+    EsI,
+    EsO,
+    EsU,
+    /// The glide of a diphthong [j] (bien, aire).
+    EsJ,
+    /// The glide of a diphthong [w] (bueno, causa), and hu- (hueso).
+    EsW,
+    EsP,
+    /// Dental.
+    EsT,
+    EsK,
+    /// b, v after a pause or a nasal.
+    EsB,
+    /// Dental, after a pause, n or l.
+    EsD,
+    EsG,
+    /// b, v elsewhere [β̞].
+    EsBh,
+    /// d elsewhere [ð̞].
+    EsDh,
+    /// g elsewhere [ɣ̞].
+    EsGh,
+    /// y, ll [ʝ].
+    EsYe,
+    /// y, ll after a pause, n or l [ɟʝ].
+    EsYeStop,
+    EsCh,
+    EsF,
+    EsS,
+    /// j, g before e and i [x].
+    EsX,
+    EsM,
+    /// n before f [ɱ].
+    EsMf,
+    /// n before t, d (dental).
+    EsNt,
+    EsN,
+    /// n before ch, y, ll (palatalized).
+    EsNj,
+    /// n before k, g, j [ŋ].
+    EsNg,
+    /// ñ [ɲ].
+    EsNy,
+    EsL,
+    /// r: one contact.
+    EsTap,
+    /// rr, and r at the start of a word or after n, l, s.
+    EsTrill,
+
+    // English (`languages/en`): the vowels by the lexical set they are in an
+    // accent (J. C. Wells, Accents of English, 1982), which each of the three
+    // accents realizes in its own way, and the consonants. Their rows are in
+    // `languages/en/phones.rs`; none of the phones above is used for English.
+    EnKit,
+    EnDress,
+    EnTrap,
+    /// The rounded LOT of British and Australian English; American LOT is
+    /// `EnPalm`.
+    EnLot,
+    EnStrut,
+    EnFoot,
+    EnFleece,
+    EnGoose,
+    EnPalm,
+    EnThought,
+    /// American [ɝ], British and Australian [ɜː].
+    EnNurse,
+    EnFace,
+    EnGoat,
+    EnPrice,
+    EnChoice,
+    EnMouth,
+    /// The centring diphthongs and long vowels of the accents without r
+    /// after a vowel: near, square, cure.
+    EnNear,
+    EnSquare,
+    EnCure,
+    /// commA.
+    EnSchwa,
+    /// The unstressed close vowel of happY.
+    EnHappy,
+    /// American lettER [ɚ].
+    EnErr,
+    EnP,
+    EnB,
+    EnT,
+    EnD,
+    EnK,
+    EnG,
+    /// [tʃ].
+    EnCh,
+    /// [dʒ].
+    EnJh,
+    EnF,
+    EnV,
+    /// [θ].
+    EnTh,
+    /// [ð].
+    EnDh,
+    EnS,
+    EnZ,
+    /// [ʃ].
+    EnSh,
+    /// [ʒ].
+    EnZh,
+    EnH,
+    EnM,
+    EnN,
+    /// [ŋ].
+    EnNg,
+    EnL,
+    /// The approximant [ɹ].
+    EnR,
+    EnJ,
+    EnW,
+    /// The tap [ɾ] of American and Australian t and d between vowels.
+    EnFlap,
+    /// The glottal stop [ʔ].
+    EnGlottal,
 }
 
 impl Ph {
-    pub const COUNT: usize = Ph::ClearL as usize + 1;
+    pub const COUNT: usize = Ph::EnGlottal as usize + 1;
 
     /// Acoustic definition of the phone.
     pub fn def(self) -> &'static PhDef {
@@ -112,6 +263,11 @@ impl Ph {
 
     pub fn is_vowel(self) -> bool {
         self.class() == PhClass::Vowel
+    }
+
+    /// A vowel or the glide of a Spanish diphthong.
+    pub(crate) fn is_spanish_vowel(self) -> bool {
+        matches!(self, Ph::EsA | Ph::EsE | Ph::EsI | Ph::EsO | Ph::EsU | Ph::EsJ | Ph::EsW)
     }
 
     /// Obstruents take part in voicing assimilation; sonorants and /v/ do not.
@@ -339,6 +495,13 @@ const fn table() -> [PhDef; Ph::COUNT] {
     t[Ph::A as usize] = vowel([710.0, 1230.0, 2500.0, 3600.0], [105.0, 110.0, 140.0], 1.00, 80.0);
     t[Ph::E as usize] = vowel([460.0, 1820.0, 2480.0, 3550.0], [90.0, 110.0, 150.0], 0.92, 74.0);
     t[Ph::I as usize] = vowel([290.0, 2150.0, 2700.0, 3300.0], [75.0, 115.0, 180.0], 0.80, 66.0);
+    // The Polish i is fronter: F2 2349 Hz, F3 2928 (quartiles of F2
+    // 2211-2449) in 55 words of a male speaker of Lingua Libre (Olaf; the
+    // middle of the steadiest i, `tools/formant/softness.py`), 2320 and 2850
+    // in eSpeak NG's Polish (`vowel/i_7`), against this i's 2150 and 2700
+    // (2026-12-02). Its partner y is a vowel of its own (`Y`), and every one
+    // of the tester's soft syllables (li, ni, ti, di, si, zi) ends in it.
+    t[Ph::IPl as usize] = vowel([280.0, 2350.0, 2950.0, 3500.0], [75.0, 115.0, 180.0], 0.80, 66.0);
     t[Ph::O as usize] = vowel([480.0, 900.0, 2550.0, 3500.0], [95.0, 105.0, 150.0], 0.92, 74.0);
     t[Ph::U as usize] = vowel([320.0, 760.0, 2450.0, 3200.0], [80.0, 100.0, 150.0], 0.80, 66.0);
     // Schwa: the vocalic part of syllabic r (measured as a full, rather open
@@ -375,6 +538,18 @@ const fn table() -> [PhDef; Ph::COUNT] {
         ..vowel([500.0, 1380.0, 2500.0, 3450.0], [100.0, 120.0, 160.0], 0.86, 52.0)
     };
 
+    // ---- Polish ----
+    // y [ɨ], a close central vowel, has a higher F1 and a lower F2 than i in
+    // both studies at hand: Jassem (1992, Archives of Acoustics 17/2, table 1,
+    // isolated vowels of 8 men and 2 women) i 190-270 / 2100-2200, ɨ 260-370
+    // / 1700-2300 Hz; Nowak (2006, Vowel reduction in Polish, tables 5.1.1 and
+    // 6.1.1, connected speech, the means of the two men) i 344 / 2041, ɨ 417 /
+    // 1603 Hz, ɨ the shortest vowel with i (figure 4.3.2.1). From the I of
+    // this table (290 / 2150) by those differences, inside Jassem's ranges.
+    // F3 and F4 are in neither study: those of E, the vowel whose F2 is
+    // nearest, until measured.
+    t[Ph::Y as usize] = vowel([365.0, 1750.0, 2480.0, 3550.0], [85.0, 115.0, 160.0], 0.84, 66.0);
+
     // ---- Glides and liquids ----
     // /j/ is a true constriction, not a weak /i/: F1 low (250-300 Hz in
     // synthesizer A and in the recordings at a word start), F2 about 2000 Hz
@@ -387,6 +562,7 @@ const fn table() -> [PhDef; Ph::COUNT] {
         f4: 3600.0,
         ..sonorant(Glide, [270.0, 2150.0, 3050.0], [60.0, 110.0, 180.0], 0.88, 58.0, 0.20, 48.0, 3, 0.18)
     };
+    t[Ph::Jn as usize] = t[Ph::J as usize];
     // /v/ is labiodental: a weak, dull murmur with some friction, as in the
     // classic synthesizers (synthesizer A's v carries flat noise up to 5 kHz,
     // synthesizer C's is a voiced fricative). Without the friction, and with
@@ -414,6 +590,10 @@ const fn table() -> [PhDef; Ph::COUNT] {
         f4: 3300.0,
         ..sonorant(Glide, [300.0, 720.0, 2250.0], [70.0, 110.0, 170.0], 0.82, 56.0, 0.25, 50.0, 3, 0.10)
     };
+    // The Polish nasal glides [w̃] and [j̃] (the ą and ę of wąs, gęsty, the ń
+    // of koński) start as W and J: the builder couples the nose to them as
+    // to a nasal consonant.
+    t[Ph::Wn as usize] = t[Ph::W as usize];
     // /l/: clearly louder than /v/, visible F2 and F3. It is a dark l: F2
     // stays low whatever the vowels around it (recorded 1150-1300 Hz next to e
     // and i, 1000-1100 Hz next to o and u). With more colour from the vowels
@@ -444,6 +624,18 @@ const fn table() -> [PhDef; Ph::COUNT] {
         f4: 3000.0,
         ..sonorant(Liquid, [330.0, 1450.0, 2600.0], [60.0, 100.0, 60.0], 0.85, 62.0, 0.25, 40.0, 4, 0.35)
     };
+    // The l of Polish: clear, and steady whatever vowel comes after it.
+    // Stolarski 2010 (20 speakers, both sexes) has F2 at 1584 Hz before a,
+    // o, e, u and 1980 before i; Apple's Polish voice Zosia (a woman's) holds
+    // it at 1450-1540 Hz before a, o, u and e alike (las, lato, lody, lufa,
+    // lekarz) and 1750-1930 before i (lis, linia, klient). On a man's scale
+    // that is 1280 Hz (Zosia / 1.17) to about 1450 (Stolarski's men): F2 1380
+    // Hz, coloured as little as the dark l. Before i the front end marks it
+    // softened and the builder raises it (`PALATALIZED_L_F2`).
+    t[Ph::LPl as usize] = PhDef {
+        f4: 3000.0,
+        ..sonorant(Liquid, [330.0, 1380.0, 2600.0], [60.0, 100.0, 60.0], 0.70, 62.0, 0.25, 40.0, 4, 0.15)
+    };
     t[Ph::Lj as usize] = PhDef {
         tilt: 6.0,
         ..sonorant(Liquid, [335.0, 1800.0, 2820.0], [55.0, 120.0, 200.0], 0.55, 70.0, 0.15, 55.0, 4, 0.05)
@@ -462,6 +654,17 @@ const fn table() -> [PhDef; Ph::COUNT] {
     t[Ph::M as usize] = nasal(1050.0, 2250.0, 900.0, 0.70, 2150.0, 0.65, 60.0, 36.0);
     t[Ph::N as usize] = PhDef { tilt: 3.0, ..nasal(1650.0, 2600.0, 1750.0, 0.40, 2750.0, 0.40, 54.0, 45.0) };
     t[Ph::Nj as usize] = nasal(1750.0, 2600.0, 2400.0, 0.10, 2850.0, 0.30, 68.0, 55.0);
+    // Polish ń. The nj above lies 80 Hz over n (1720 against 1640 Hz in the
+    // words), and the Polish tester heard ni as not softened (2026-12-02).
+    // eSpeak NG's palatal nasal (`n^` of its `phonemes`), the formant model
+    // the maintainer named, has its murmur at its i's F2 (2250-2340 Hz, its i
+    // 2320, its n 1530-1570) and its F3 above the i's (3100-3160, the i
+    // 2850); Olaf's ń (Lingua Libre, male) starts at 2250-2490 (nic, nim,
+    // nie) under a strong low resonance. Here the murmur at the Polish i's F2
+    // and 250 Hz over its F3. Its level is Olaf's, not eSpeak's: eSpeak's ń
+    // is 8 dB under the vowel, Olaf's 0-5 dB (nic, nim, nie, bania, linia).
+    // Croatian keeps nj, where a murmur this high was heard as j.
+    t[Ph::NjPl as usize] = PhDef { av: 0.7, ..nasal(2350.0, 3200.0, 2400.0, 0.10, 2850.0, 0.30, 68.0, 55.0) };
     t[Ph::Ng as usize] = nasal(1150.0, 2300.0, 1700.0, 0.45, 2100.0, 0.45, 52.0, 55.0);
 
     // ---- Tap /r/ ----
@@ -622,6 +825,9 @@ const fn table() -> [PhDef; Ph::COUNT] {
         SJ_NOISE,
         0.0,
     );
+    // Polish ś and ź start as the ś and ź of the other languages.
+    t[Ph::SoftS as usize] = t[Ph::Sj as usize];
+    t[Ph::SoftZ as usize] = t[Ph::Zj as usize];
 
     // Velar fricative: aspiration and friction shaped by the neighbouring
     // vowel's formants. h was af 0.06, ah 0.30 until the match to the
@@ -659,6 +865,8 @@ const fn table() -> [PhDef; Ph::COUNT] {
     );
     t[Ph::Dz as usize] =
         with_noise(obstruent(Affricate, true, [230.0, 1650.0, 2650.0], c, 80.0, 44.0, 8), 0.34, [0.0; 3], C_NOISE, 0.0);
+    // Polish dz starts as the dz of the other languages.
+    t[Ph::DzPl as usize] = t[Ph::Dz as usize];
 
     // The friction of č/dž and ć/đ sits about 200 Hz below that of š and [ɕ]:
     // measured on recordings the affricates' centroids are lower than the
@@ -697,6 +905,20 @@ const fn table() -> [PhDef; Ph::COUNT] {
         0.0,
     );
 
+    // ---- Latin American Spanish ----
+    let mut i = 0;
+    while i < es::phones::ALL.len() {
+        t[es::phones::ALL[i] as usize] = es::phones::phone(es::phones::ALL[i]);
+        i += 1;
+    }
+
+    // ---- English ----
+    let mut i = 0;
+    while i < en::phones::ALL.len() {
+        t[en::phones::ALL[i] as usize] = en::phones::phone(en::phones::ALL[i]);
+        i += 1;
+    }
+
     t
 }
 
@@ -734,6 +956,12 @@ pub struct Phone {
     pub syllable: i16,
     /// Syllable count of the containing word.
     pub word_syllables: u8,
+    /// Softened (palatalized): in Polish an l, t, d, or an s or z kept hard,
+    /// before i or the j an i makes (lis, tir, radio, sinus), and a soft
+    /// consonant before a vowel (ń, ś, ź, ć, dź: nie, siano). The builder
+    /// raises a softened l and starts the vowel after it at the palatal F2.
+    /// Only the Polish front end sets it.
+    pub palatalized: bool,
     /// How many changes of style (`STYLE_MARK`) the clause has had up to
     /// this word.
     pub style: u16,
@@ -759,6 +987,7 @@ impl Default for Phone {
             word: 0,
             syllable: -1,
             word_syllables: 1,
+            palatalized: false,
             style: 0,
         }
     }

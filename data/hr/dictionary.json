@@ -7,6 +7,7 @@
             "phoneme": "Okej",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Croatian pronunciation of OK"
         },
         {
@@ -14,6 +15,7 @@
             "phoneme": "En El O",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Neidentificirani leteći objekt, read as letter names"
         },
         {
@@ -21,6 +23,7 @@
             "phoneme": "Ze Ge",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Zagreb airport/city code"
         },
         {
@@ -28,6 +31,7 @@
             "phoneme": "Be Ge",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Belgrade city code"
         },
         {
@@ -35,6 +39,7 @@
             "phoneme": "Be Ha",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Bosnia and Herzegovina country code"
         },
         {
@@ -42,6 +47,7 @@
             "phoneme": "Er Es",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Serbia country code"
         },
         {
@@ -49,6 +55,7 @@
             "phoneme": "De Em",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Direct message abbreviation"
         },
         {
@@ -56,6 +63,7 @@
             "phoneme": "Ha Er",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Croatia country code"
         },
         {
@@ -63,6 +71,7 @@
             "phoneme": "Te Ve",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Television"
         },
         {
@@ -70,6 +79,7 @@
             "phoneme": "Fejzbuk",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Social media platform"
         },
         {
@@ -77,6 +87,7 @@
             "phoneme": "Watsap",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Messaging app"
         },
         {
@@ -84,6 +95,7 @@
             "phoneme": "ČetDžipiti",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "AI chatbot"
         },
         {
@@ -91,6 +103,7 @@
             "phoneme": "SnepČet",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Social media platform"
         },
         {
@@ -98,6 +111,7 @@
             "phoneme": "Mesindžer$1",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Messaging app with its Croatian and Slovenian case endings, the longer endings first (the match is not taken back for a shorter one); first-syllable stress in the accent lexicons"
         },
         {
@@ -105,6 +119,7 @@
             "phoneme": "Vintoker$1",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Speech synthesizer with its Croatian and Slovenian case endings, the longer endings first; user-requested vin-TO-ker in the accent lexicons"
         },
         {
@@ -112,6 +127,7 @@
             "phoneme": "Tims",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Microsoft Teams"
         },
         {
@@ -119,6 +135,7 @@
             "phoneme": "Autluk",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Microsoft Outlook"
         },
         {
@@ -126,6 +143,7 @@
             "phoneme": "Gugl",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Technology company"
         },
         {
@@ -133,6 +151,7 @@
             "phoneme": "Majkrosoft",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Technology company"
         },
         {
@@ -140,6 +159,7 @@
             "phoneme": "Epl",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Technology company"
         },
         {
@@ -147,6 +167,7 @@
             "phoneme": "Jutjub",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Video sharing platform"
         },
         {
@@ -154,6 +175,7 @@
             "phoneme": "Džimeil",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Email service"
         },
         {
@@ -161,6 +183,7 @@
             "phoneme": "Te Te Es",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Text-to-speech abbreviation"
         },
         {
@@ -168,6 +191,7 @@
             "phoneme": "Lukaut",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Microsoft Lookout"
         },
         {
@@ -175,6 +199,7 @@
             "phoneme": "Em Es",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Microsoft abbreviation"
         },
         {
@@ -182,6 +207,7 @@
             "phoneme": "Džeminai",
             "caseSensitive": false,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "Google Gemini AI"
         },
         {
@@ -189,118 +215,135 @@
             "phoneme": "AjOEs",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "Apple's system for the iPhone; a Croatian tester's list of 2026-12-10, for every language (ISSUES.md I-46)"
+            "languages": ["hr", "sr", "bs", "sl"],
+            "comment": "Apple's system for the iPhone; a Croatian tester's list of 2026-12-10, for Croatian, Serbian, Bosnian and Slovenian (ISSUES.md I-46)"
         },
         {
             "grapheme": "MacOS",
             "phoneme": "MekOEs",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "Apple's system for the Mac; a Croatian tester's list of 2026-12-10, for every language (ISSUES.md I-46)"
+            "languages": ["hr", "sr", "bs", "sl"],
+            "comment": "Apple's system for the Mac; a Croatian tester's list of 2026-12-10, for Croatian, Serbian, Bosnian and Slovenian (ISSUES.md I-46)"
         },
         {
             "grapheme": "mac",
             "phoneme": "Mek",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "Apple's computer; a Croatian tester's list of 2026-12-10, for every language (ISSUES.md I-46)"
+            "languages": ["hr", "sr", "bs", "sl"],
+            "comment": "Apple's computer; a Croatian tester's list of 2026-12-10, for Croatian, Serbian, Bosnian and Slovenian (ISSUES.md I-46)"
         },
         {
             "grapheme": "VoiceOver(jema|jem|jev|jih|ji|ja|ju|je|oma|ima|ih|ov|om|a|u|e|i)?",
             "phoneme": "VoisOver$1",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "Apple's screen reader; a Croatian tester's list of 2026-12-10, for every language (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
+            "languages": ["hr", "sr", "bs", "sl"],
+            "comment": "Apple's screen reader; a Croatian tester's list of 2026-12-10, for Croatian, Serbian, Bosnian and Slovenian (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
         },
         {
             "grapheme": "TestFlight(oma|ima|ih|ov|om|a|u|e|i)?",
             "phoneme": "TestFlait$1",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "Apple's beta testing app; a Croatian tester's list of 2026-12-10, for every language (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
+            "languages": ["hr", "sr", "bs", "sl"],
+            "comment": "Apple's beta testing app; a Croatian tester's list of 2026-12-10, for Croatian, Serbian, Bosnian and Slovenian (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
         },
         {
             "grapheme": "iPhon(?:e)?(oma|ima|ih|ov|om|a|u|e|i)?",
             "phoneme": "Ajfon$1",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "Apple's phone; a Croatian tester's list of 2026-12-10, for every language (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
+            "languages": ["hr", "sr", "bs", "sl"],
+            "comment": "Apple's phone; a Croatian tester's list of 2026-12-10, for Croatian, Serbian, Bosnian and Slovenian (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
         },
         {
             "grapheme": "iPad(oma|ima|ih|ov|om|a|u|e|i)?",
             "phoneme": "Ajped$1",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "Apple's tablet; a Croatian tester's list of 2026-12-10, for every language (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
+            "languages": ["hr", "sr", "bs", "sl"],
+            "comment": "Apple's tablet; a Croatian tester's list of 2026-12-10, for Croatian, Serbian, Bosnian and Slovenian (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
         },
         {
             "grapheme": "iPadOS",
             "phoneme": "AjPedOEs",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "Apple's system for the iPad; a Croatian tester's list of 2026-12-10, for every language (ISSUES.md I-46)"
+            "languages": ["hr", "sr", "bs", "sl"],
+            "comment": "Apple's system for the iPad; a Croatian tester's list of 2026-12-10, for Croatian, Serbian, Bosnian and Slovenian (ISSUES.md I-46)"
         },
         {
             "grapheme": "iPod(oma|ima|ih|ov|om|a|u|e|i)?",
             "phoneme": "Ajpod$1",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "Apple's music player; a Croatian tester's list of 2026-12-10, for every language (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
+            "languages": ["hr", "sr", "bs", "sl"],
+            "comment": "Apple's music player; a Croatian tester's list of 2026-12-10, for Croatian, Serbian, Bosnian and Slovenian (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
         },
         {
             "grapheme": "boost(om|a|u|e)?",
             "phoneme": "buust$1",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "As in volume boost; the doubled u as the tester wrote it; a Croatian tester's list of 2026-12-10, for every language (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
+            "languages": ["hr", "sr", "bs", "sl"],
+            "comment": "As in volume boost; the doubled u as the tester wrote it; a Croatian tester's list of 2026-12-10, for Croatian, Serbian, Bosnian and Slovenian (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
         },
         {
             "grapheme": "play(em|a|u)?",
             "phoneme": "plej$1",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "As in Google Play; a Croatian tester's list of 2026-12-10, for every language (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
+            "languages": ["hr", "sr", "bs", "sl"],
+            "comment": "As in Google Play; a Croatian tester's list of 2026-12-10, for Croatian, Serbian, Bosnian and Slovenian (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
         },
         {
             "grapheme": "Windows(oma|ima|ih|ov|om|a|u|e|i)?",
             "phoneme": "Vindous$1",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "Microsoft's system; a Croatian tester's list of 2026-12-10, for every language (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
+            "languages": ["hr", "sr", "bs", "sl"],
+            "comment": "Microsoft's system; a Croatian tester's list of 2026-12-10, for Croatian, Serbian, Bosnian and Slovenian (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
         },
         {
             "grapheme": "PC",
             "phoneme": "PiiSii",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "Personal computer; the doubled i as the tester wrote it; a Croatian tester's list of 2026-12-10, for every language (ISSUES.md I-46)"
+            "languages": ["hr", "sr", "bs", "sl"],
+            "comment": "Personal computer; the doubled i as the tester wrote it; a Croatian tester's list of 2026-12-10, for Croatian, Serbian, Bosnian and Slovenian (ISSUES.md I-46)"
         },
         {
             "grapheme": "github(oma|ima|ih|ov|om|a|u|e|i)?",
             "phoneme": "GitHab$1",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "Code hosting service; a Croatian tester's list of 2026-12-10, for every language (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
+            "languages": ["hr", "sr", "bs", "sl"],
+            "comment": "Code hosting service; a Croatian tester's list of 2026-12-10, for Croatian, Serbian, Bosnian and Slovenian (ISSUES.md I-46); with its case forms, the longer endings first (a Croatian tester's answer of 2026-12-10, question 12, ISSUES.md I-54)"
         },
         {
             "grapheme": "emoji(jema|jima|jem|jev|jih|ji|ja|ju|je)?",
             "phoneme": "emodži$1",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "The picture characters; a Croatian tester's list of 2026-12-17, for every language (ISSUES.md I-77); with its Croatian and Slovenian case endings, the longer endings first; stressed on the o in every form in the accent lexicons (Sprotni slovar slovenskega jezika: emódži)"
+            "languages": ["hr", "sr", "bs", "sl"],
+            "comment": "The picture characters; a Croatian tester's list of 2026-12-17, for Croatian, Serbian, Bosnian and Slovenian (ISSUES.md I-77); with its Croatian and Slovenian case endings, the longer endings first; stressed on the o in every form in the accent lexicons (Sprotni slovar slovenskega jezika: emódži)"
         },
         {
             "grapheme": "OneUI",
             "phoneme": "uanJuuAj",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "Samsung's interface, as the tester wrote it; a Croatian tester's list of 2026-12-17, for every language (ISSUES.md I-77)"
+            "languages": ["hr", "sr", "bs", "sl"],
+            "comment": "Samsung's interface, as the tester wrote it; a Croatian tester's list of 2026-12-17, for Croatian, Serbian, Bosnian and Slovenian (ISSUES.md I-77)"
         },
         {
             "grapheme": "One UI",
             "phoneme": "uanJuuAj",
             "caseSensitive": true,
             "wholeWord": true,
+            "languages": ["hr", "sr", "bs", "sl"],
             "comment": "The same name as Samsung writes it, with these capitals only: one UI in a sentence of English is left alone (ISSUES.md I-77)"
         }
     ]

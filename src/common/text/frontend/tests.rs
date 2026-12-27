@@ -3,6 +3,7 @@
 
 use super::letters::{chars, to_lower};
 use super::notation::parse_lex_entry;
+use super::user_lexicon::language_bit;
 use super::{UserLexicon, is_foreign_letter, is_letter_name, letter_name, spelling_letter};
 use crate::formant::phones::{Accent, Ph};
 use crate::language::Language;
@@ -72,8 +73,19 @@ fn letters_have_the_names_of_their_language() {
         ("b", "   ", false),
         ("1", "", false),
     ] {
-        assert_eq!(is_letter_name(&chars(letter), &chars(text)), is_name, "{letter} {text:?}");
+        assert_eq!(is_letter_name(&chars(letter), &chars(text), Language::Croatian), is_name, "{letter} {text:?}");
     }
+    // The names of the Polish letters are names while Polish is spoken, and
+    // words like any other in the languages that do not have them
+    for (letter, text) in [("z", "zet"), ("g", "gie"), ("w", "wu"), ("y", "igrek")] {
+        for language in Language::ALL {
+            let is_name = language == Language::Polish;
+            assert_eq!(is_letter_name(&chars(letter), &chars(text), language), is_name, "{letter} {text:?}");
+        }
+    }
+    // ... and the shared names are names in Polish too, as in the other four
+    assert!(Language::ALL.iter().all(|&language| is_letter_name(&['b'], &chars("be"), language)));
+    assert!(is_letter_name(&['š'], &chars("ša"), Language::Polish));
 }
 
 #[test]
@@ -124,7 +136,10 @@ fn the_users_lexicon_counts_what_it_takes_and_what_it_skips() {
     for (json, error) in [
         (r#"{"entries":[{"verb":"xyz"}]}"#, "xyz: expected root:classes[:prefixes] with a long ije (i a t e)"),
         (r#"{"entries":[{"verb":"zatrub=i"}]}"#, "zatrub=i: expected st'e:m=classes (i a t u e n < p P)"),
-        (r#"{"entries":[{"word":"a'a","language":"de"}]}"#, "de: unknown language (hr, sr, bs, sl)"),
+        (
+            r#"{"entries":[{"word":"a'a","language":"de"}]}"#,
+            "de: unknown language (hr, sr, bs, sl, pl, es, en, en_us, en_gb, en_au)",
+        ),
         (r#"{"entries":[{"word":"a'a","verb":"b"}]}"#, "a'a: both word and verb"),
         (r#"{"entries":[{"verb":"dijel:i","language":"sl"}]}"#, "dijel:i: Slovenian has word entries only"),
         (r#"{"entries":[{"comment":"x"}]}"#, r#"{"comment":"x"}: neither word nor verb"#),
@@ -182,6 +197,45 @@ fn the_users_lexicon_counts_what_it_takes_and_what_it_skips() {
         let (lexicon, report) = UserLexicon::parse(json);
         assert!(lexicon.is_empty() && report.words == 0 && report.verbs == 0, "{json}");
     }
+}
+
+#[test]
+fn the_users_lexicon_takes_english_words_for_every_accent_or_one() {
+    // "en" is the three accents; one accent may have a word its own way
+    let json = r#"{ "entries": [
+        { "word": "Tomato = t@m'Ato", "language": "en" },
+        { "word": "tomato=t@m'eto", "language": "en_us" },
+        { "word": "tomato", "language": "en" },
+        { "word": "tomato=tmt", "language": "en" },
+        { "word": "tomato=t@mAto", "language": "en_gb" },
+        { "word": "to mato=t@m'Ato", "language": "en_au" },
+        { "verb": "tomato=t@m'Ato", "language": "en" },
+    ] }"#;
+    let (lexicon, report) = UserLexicon::parse(json);
+    assert_eq!((report.words, report.verbs, report.rejected), (2, 0, 5));
+    assert_eq!(report.first_error, "tomato: an English entry is written word=pronunciation");
+    let all = Language::ENGLISH.iter().fold(0, |bits, &language| bits | language_bit(language));
+    assert_eq!(
+        lexicon.english["tomato"],
+        [(all, "t@m'Ato".to_string()), (language_bit(Language::EnglishUs), "t@m'eto".to_string())]
+    );
+    assert!(lexicon.words.is_empty() && lexicon.verbs.is_empty());
+
+    // The file of English: an entry without a language is for the three
+    // accents, one for an accent stays that accent's, another language's is
+    // refused; and the file of another language refuses an English entry
+    let english = r#"{ "entries": [
+        { "word": "data=d'At@" },
+        { "word": "data=d'et@", "language": "en_us" },
+        { "word": "data=d'a:ta", "language": "hr" },
+    ] }"#;
+    let (lexicon, report) = UserLexicon::parse_files(&[("accents_en.json", english, Some(Language::EnglishUs))]);
+    assert_eq!((report.words, report.rejected), (2, 1));
+    assert!(report.first_error.contains("an entry for another language in the file of en"), "{}", report.first_error);
+    assert_eq!(lexicon.english["data"].len(), 2);
+    let (lexicon, report) = UserLexicon::parse_files(&[("accents_sl.json", english, Some(Language::Slovenian))]);
+    assert_eq!((report.words, report.rejected), (0, 3), "{}", report.first_error);
+    assert!(lexicon.english.is_empty());
 }
 
 #[test]
@@ -370,11 +424,38 @@ fn no_text_makes_a_front_end_panic() {
                 let _ = frontend.letter_sound(&text);
             }
             for language in Language::ALL {
-                let _ = is_letter_name(&letter, &text);
+                let _ = is_letter_name(&letter, &text, language);
                 let _ = letter_name(&text, language);
             }
         }
     }
+}
+
+/// The letters of a language's own alphabet are its own: in Croatian,
+/// Serbian, Bosnian and Slovenian ą and ę are on and en (since 2026-12-25,
+/// I-130; they ended the word before), ó is an o with an accent mark, ł, ś, ź,
+/// ż are the letters of another alphabet rewritten, w alone is named in two
+/// words and www by the name of v, as before Polish had them
+#[test]
+fn the_shared_alphabet_keeps_the_letters_as_they_were() {
+    use super::tokenizer::{expand_words, tokenize};
+    for words in
+        [&crate::languages::hr::words::Words as &dyn super::LanguageWords, &crate::languages::sl::frontend::Slovenian]
+    {
+        let tokens = tokenize(&chars("idę łódź"), words);
+        let spellings: Vec<String> = tokens.iter().map(|word| string(&word.w)).collect();
+        assert_eq!(spellings, ["iden", "lodz"]);
+        assert_ne!(tokens[1].marks[1], 0, "ó is an o with an accent mark");
+        let named = expand_words(tokenize(&chars("w"), words), words, false);
+        assert_eq!(named.len(), 2, "w is named in two words");
+        let address = expand_words(tokenize(&chars("www"), words), words, false);
+        assert_eq!(string(&address[0].w), string(&chars(words.letter_name(&['v']))), "www is read by the name of v");
+    }
+    // ... and in Polish they are letters of the word
+    let polish = &crate::languages::pl::frontend::Polish;
+    let tokens = tokenize(&chars("idę łódź"), polish);
+    assert_eq!(tokens.iter().map(|word| string(&word.w)).collect::<Vec<_>>(), ["idę", "łódź"]);
+    assert!(tokens.iter().all(|word| word.marks.iter().all(|&mark| mark == 0)));
 }
 
 /// A word of four or five capitals with a syllabic r after its first letter

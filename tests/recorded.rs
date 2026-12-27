@@ -138,6 +138,40 @@ fn recorded_slovenian_spelling_uses_slovenian_names() {
     check_slovenian_spelling(&mut josip);
 }
 
+/// Polish y, ś, ź and dz have units of their own in the recorded voice
+/// (made from the e, the friction of ć and đ, the closure of d and the
+/// friction of z), and no longer sound as i, š, ž and c. Josip and the voices
+/// made of him do not speak Polish (the maintainer's decision of 2026-12-01:
+/// Zvonko, Janusz in Polish, speaks for them), so the units are heard from
+/// Josip's recordings loaded without a voice id, which speak every language;
+/// they stay in the code for the day the recorded voices speak Polish.
+#[test]
+fn recorded_voices_have_the_polish_sounds() {
+    let mut speaker = Speaker::empty();
+    speaker.load_recordings(&data_dir().join("Josip.bin"), &[]).unwrap_or_else(|error| panic!("Josip.bin: {error}"));
+    assert!(speaker.set_language("pl"));
+    assert!(speaker.is_initialized() && !speaker.is_formant() && speaker.speaking_voice().is_none());
+    for (polish, other) in [("byt", "bit"), ("oś", "osz"), ("woź", "wóż"), ("dzwon", "cwon")] {
+        let (own, stand_in) = (speaker.say(polish), speaker.say(other));
+        assert!(own.len() > 22050 / 10, "{polish} is silent");
+        assert!(own != stand_in, "{polish} sounds as {other}");
+    }
+
+    // Chosen by id, Josip is spoken by Zvonko in Polish, and comes back in
+    // Croatian.
+    let text = "Dzień dobry, która jest godzina?";
+    let mut zvonko = Speaker::new("zvonko");
+    assert!(zvonko.set_language("pl"));
+    let expected = zvonko.say(text);
+    let mut josip = Speaker::new("josip");
+    assert!(josip.set_language("pl"));
+    assert_eq!(josip.language_code(), "pl-PL");
+    assert_eq!((josip.voice_id(), josip.speaking_voice().map(|voice| voice.id)), ("josip", Some("zvonko")));
+    assert!(!expected.is_empty() && josip.say(text) == expected);
+    assert!(josip.set_language("hr"));
+    assert_eq!(josip.speaking_voice().map(|voice| voice.id), Some("josip"));
+}
+
 #[test]
 fn a_language_a_recorded_voice_does_not_speak_is_spoken_by_zvonko() {
     // The maintainer's decision of 2026-12-01: Josip and the voices made of
@@ -193,6 +227,31 @@ fn a_language_a_recorded_voice_does_not_speak_is_spoken_by_zvonko() {
         assert_eq!(speaker.speaking_voice().map(|voice| voice.id), Some(id));
         assert!(speaker.say(text) == croatian, "{id}: Croatian again");
     }
+}
+
+#[test]
+fn spanish_is_spoken_by_zvonko_for_the_recorded_voices_and_the_singing_presets() {
+    // 2026-12-03: the Spanish phones are the formant voices' alone, so even
+    // recordings loaded without a voice id, which speak every other language,
+    // have Zvonko for it and come back afterwards.
+    let text = "¿Cómo está Rafael? Son 21 libros.";
+    let mut zvonko = Speaker::new("zvonko");
+    assert!(zvonko.set_language("es-419"));
+    let expected = zvonko.say(text);
+    assert!(!expected.is_empty());
+    for id in ["josip", "baba", "djedo", "orguljas", "becarac"] {
+        let mut speaker = Speaker::new(id);
+        assert!(speaker.set_language("es"));
+        assert_eq!((speaker.voice_id(), speaker.speaking_voice().map(|voice| voice.id)), (id, Some("zvonko")));
+        assert!(speaker.say(text) == expected, "{id}");
+    }
+    let mut engine = Speaker::empty();
+    engine.load_recordings(&data_dir().join("Josip.bin"), &[]).expect("the recordings");
+    let croatian = engine.say("Dobar dan");
+    assert!(engine.set_language("es-419"));
+    assert!(engine.say(text) == expected, "recordings without a voice id");
+    assert!(engine.set_language("hr"));
+    assert!(engine.say("Dobar dan") == croatian);
 }
 
 #[test]

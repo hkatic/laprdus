@@ -7,6 +7,7 @@
 
 use super::klatt::{FRAME_MS, Frame, NOISE_PEAKS};
 use super::phones::{NoiseSpec, Ph, PhClass, PhDef, Phone, needs_vowel_separation};
+use super::realization::{Part, Realization, Sound};
 use super::singing::Note;
 use super::voice::FormantVoice;
 use crate::math::pow2f;
@@ -50,6 +51,15 @@ const VOWEL_WORD_LENGTH: f32 = 1.30;
 /// The stressed long vowel of a function word (tȋ, mȋ, vȋ, jȃ, ȏn, svȋ, vȇć),
 /// relative to the inherent duration; a content word's has 1.90.
 const WEAK_LONG_VOWEL: f32 = 1.70;
+/// A nasal after the last vowel of a statement, where the language lengthens
+/// it (`Utterance::long_final_nasal`, Polish): its length times this. RHVoice's
+/// three Polish men hold the n of klient, student, moment and seven other
+/// words in -nt for 115-130 ms and a word-final n or m (ten, sen, pan, dom,
+/// tam) for 120-215; Olaf of Lingua Libre the n of klient for 90 ms, Apple's
+/// Zosia for 70. Without it the n lasted 52-65 ms, and the vowel before it,
+/// which the clause's end lengthens, was as long as the stressed one
+/// (klient: i 96 ms, e 96, n 52).
+const FINAL_NASAL_STRETCH: f32 = 2.0;
 // The one-vowel-word cue at every vowel-to-vowel word boundary. The dip
 // shrinks with the rate like the sounds around it.
 const VOWEL_BOUNDARY_DIP: f32 = 0.15; // voicing at the join
@@ -159,6 +169,64 @@ const D_F1_SNAP: f32 = 0.72;
 /// and no vowel follows that the deep dip would set it off from.
 const FINAL_L_F1: f32 = 420.0;
 
+/// F2 of the softened l of Polish, before i (Hz on Zvonko's scale, before
+/// the i colours it). Apple's Zosia, a woman's voice, has it at 1750-1930 Hz
+/// in lis, linia, klient: 29 % of the way from her plain l (1450-1550) to her
+/// i (2450-2650). Stolarski 2010 (20 speakers, both sexes) has 1980 Hz before
+/// i against 1584 before a, o, e, u: about half way to a Polish i. Between
+/// the two, 1560 here becomes 1650-1700 in the word (the plain l 1300-1370,
+/// the i 2140): clearly above the plain l, and under the palatal lj [ʎ]
+/// (1800), which the tester said this l is not (Jassem 1973 too: [lʲ] about
+/// 2200 Hz against [ʎ] 2400, a man's voice).
+const PALATALIZED_L_F2: f32 = 1560.0;
+
+/// The vowel after a softened or soft consonant of Polish (ń ś ź ć dź before a
+/// vowel; t d s z before i) starts as in eSpeak NG's Polish, the formant
+/// synthesizer the maintainer named as the model (2026-12-02): its soft t;,
+/// d;, ś, ź, ć, dź give the vowel after them `Vowelin f2=2700 400 600 f3=300
+/// 80` (`phsource/ph_polish`, `phonemes`), which its `AdjustFormants()`
+/// (`synthesize.c`) applies as half the way from the vowel's F2 to 2700 Hz,
+/// at least 400 and at most 600 Hz, with F3 up and the formants moving
+/// linearly back over about 70 ms. Measured in its speech
+/// (`tools/formant/softness.py`): the i 300-350 Hz over its own at the onset
+/// (tir, dziki, cisza, sito, zima), the e 340-365 (nie, ziemia), the a
+/// 410-510 (siano, ciało, dziadek), the o 320 (siostra, ciocia), the u
+/// 440-565 (dziura, ciut, niósł), back within 30-45 ms; F3 120-260 Hz up
+/// (Nowak 2006: 270 Hz higher over front vowels, up to 407 over back ones).
+/// Here the same rule on the voice's scale: the Polish i (2350 Hz) starts
+/// 400 Hz high, an e 430, an a, o, u 600. The 600 matters: our hard t, d, s,
+/// n raise an o or a u more than eSpeak's do (dom 410 Hz at the onset, its
+/// 170), and with less the o of siok would start where the o of sok does.
+/// F3 rises 200 Hz (eSpeak's d;; its t;'s 300 gave 350-460 here). Before,
+/// the vowel started half way to 2150 Hz: no rise on the i at all (the
+/// tester's li, ni, ti, di, si, zi "sometimes not softened", 2026-12-02), and
+/// 800-1250 Hz on o and u.
+const PALATAL_LOCUS_F2: f32 = 2700.0;
+const PALATAL_RISE_MIN: f32 = 400.0;
+const PALATAL_RISE_MAX: f32 = 600.0;
+const PALATAL_F3_RISE: f32 = 200.0;
+/// ... and the time it takes to leave it (ms; never more than
+/// `PALATAL_ONSET_SHARE_OF_VOWEL` of the vowel, so that a short unstressed
+/// vowel keeps its glide too). The j after a softened consonant, and the i
+/// after a softened labial (I-26) and after ń, start at their own F2 instead:
+/// eSpeak's i after its ń, whose murmur is at the i's F2 already, has only
+/// the F3 up, and its labials have no rise (bilet, wino, pić); the softened
+/// labial of pies, biały is followed by a full j (Stolarski 2010, p. 165).
+const PALATAL_ONSET_MS: f32 = 50.0;
+/// The j that Polish puts between its i and a vowel (klient [klijent],
+/// Julia, Mariola) is the passage from the i to the vowel, not a constriction
+/// of its own: its F1, F2 and F3 are the i's moved this share of the way to
+/// the vowel after it. RHVoice's Polish men in klient (the i, the j and the e
+/// of each): F1 0.20-0.35 of the way, F2 0.19-0.44, F3 0.45-0.75; Olaf of
+/// Lingua Libre: F3 level at 2750, F2 easing from 2260 to 2050, F1 rising
+/// into the e. With the j's own targets (F2 2150, F3 3050: the high F3 that
+/// tells a Croatian j from an i) klient had a j that F2 fell to and F3 rose
+/// to between its i and its e (2026-12-02: "still wrong compared to other
+/// Polish synthesizers"). A j at the start or end of a word keeps them:
+/// Olaf's j of Jezusik and kij has F3 at 3000-3400, above his i.
+const GLIDE_AFTER_I: [f32; 3] = [0.25, 0.3, 0.5];
+const PALATAL_ONSET_SHARE_OF_VOWEL: f32 = 0.6;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum SegKind {
     Plain,
@@ -215,6 +283,23 @@ struct Seg {
     noise: Option<NoiseSpec>,
     /// Leaves its left boundary slowly (the vowel after nj).
     slow_onset: bool,
+    /// Leaves the left boundary at an even pace (the palatal onset of
+    /// Polish: eSpeak NG moves its formants linearly between frames).
+    linear_onset: bool,
+    /// The voicing at its end, as a share of `av` (a language with a
+    /// realization of its own; 1 elsewhere).
+    av_end: f32,
+    /// F1 to F3 where they are not those of the phone's row (`Sound::f`).
+    f: Option<[f32; 3]>,
+    /// An antiresonance and its pole while the segment lasts (`Sound::zero`).
+    zero: Option<[f32; 4]>,
+}
+
+impl Seg {
+    /// The segment's own F1 to F3: the realization's, or the phone's row.
+    fn row_f(&self) -> [f32; 3] {
+        self.f.unwrap_or(self.ph.def().f)
+    }
 }
 
 /// The notes one syllable is sung on, and the rest after them.
@@ -288,6 +373,8 @@ pub struct ClauseBuilder<'a> {
     ph: &'a [Phone],
     melody: Option<Melody<'a>>,
     singing: bool,
+    /// The language's own realization; `None` for the values of this file.
+    realization: Option<&'static dyn Realization>,
     tempo: f32,
     speed: f32,
     total_ms: f32,
@@ -320,6 +407,7 @@ impl<'a> ClauseBuilder<'a> {
             ph: &utt.phones,
             melody,
             singing,
+            realization: utt.realized_by.and_then(|language| crate::languages::rules(language).realization()),
             tempo,
             speed,
             total_ms: 0.0,
@@ -346,7 +434,35 @@ impl<'a> ClauseBuilder<'a> {
         if *TRACE.get_or_init(|| std::env::var_os("LAPRDUS_TRACE_SEGMENTS").is_some()) {
             self.trace_segments();
         }
+        static TRACE_FRAMES: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        if *TRACE_FRAMES.get_or_init(|| std::env::var_os("LAPRDUS_TRACE_FRAMES").is_some()) {
+            self.trace_frames();
+        }
         self.frames
+    }
+
+    /// Debug aid: every frame on stderr, with its time in the rendered clause:
+    /// the formants, the voicing, breath and friction, and the nasal share, so
+    /// that a transition measured in the output can be compared with the one
+    /// that was asked for.
+    fn trace_frames(&self) {
+        eprintln!("frames (ms from the clause start):");
+        eprintln!("     ms     f1     f2     f3     f4    av    ah    af nasal   zero");
+        for (j, fr) in self.frames.iter().enumerate() {
+            eprintln!(
+                "  {:5.0}  {:5.0}  {:5.0}  {:5.0}  {:5.0} {:5.2} {:5.2} {:5.2} {:5.2}  {:5.0}",
+                j as f32 * FRAME_MS,
+                fr.f[0],
+                fr.f[1],
+                fr.f[2],
+                fr.f[3],
+                fr.av,
+                fr.ah,
+                fr.af,
+                fr.nasal,
+                fr.zero[0]
+            );
+        }
     }
 
     /// Debug aid: the segment table on stderr, with the time of each segment
@@ -404,6 +520,13 @@ impl<'a> ClauseBuilder<'a> {
 
     fn assign_durations(&mut self) {
         let utt = self.utt;
+        if let Some(own) = self.realization {
+            self.dur = own.durations(utt, self.speed);
+            if self.singing {
+                self.fit_durations_to_notes();
+            }
+            return;
+        }
         let last_syl = utt.syllable_count - 1;
         let final_stretch = if utt.minor_break {
             MINOR_BREAK_STRETCH
@@ -463,7 +586,7 @@ impl<'a> ClauseBuilder<'a> {
                         if p.word_syllables == 1 && p.is_long {
                             factor *= 1.12;
                         }
-                        if utt.slovenian && p.is_long && p.ph == Ph::A {
+                        if utt.short_long_a && p.is_long && p.ph == Ph::A {
                             factor *= SL_LONG_A_SHARE;
                         }
                     } else if p.vowel_word {
@@ -531,6 +654,13 @@ impl<'a> ClauseBuilder<'a> {
                     }
                     if i > last_nucleus {
                         factor *= 1.20;
+                        if utt.long_final_nasal
+                            && def.cls == PhClass::Nasal
+                            && matches!(utt.kind, ClauseKind::Statement | ClauseKind::Exclamation)
+                            && !utt.minor_break
+                        {
+                            factor *= FINAL_NASAL_STRETCH;
+                        }
                     }
                     if prev.is_some_and(|n| n.ph == p.ph) {
                         factor *= 0.60;
@@ -706,17 +836,22 @@ impl<'a> ClauseBuilder<'a> {
             f0_shift: 0.0,
             noise: None,
             slow_onset: false,
+            linear_onset: false,
+            av_end: 1.0,
+            f: None,
+            zero: None,
         });
         self.segs.last_mut().expect("a segment was just pushed")
     }
 
-    fn noise_for(&self, ph: Ph) -> NoiseSpec {
+    /// The noise of a phone, or the spectrum a sound brings with it.
+    fn noise_for(&self, ph: Ph, own: Option<NoiseSpec>) -> NoiseSpec {
         let voice = self.voice;
-        let mut spec = ph.def().noise;
+        let mut spec = own.unwrap_or(ph.def().noise);
         let shift = match ph {
             Ph::Ch | Ph::Dzh => voice.hard_palatal_shift * voice.hard_affricate_shift,
             Ph::Sh | Ph::Zh => voice.hard_palatal_shift,
-            Ph::Tj | Ph::Dj | Ph::Sj | Ph::Zj => voice.soft_palatal_shift,
+            Ph::Tj | Ph::Dj | Ph::Sj | Ph::Zj | Ph::SoftS | Ph::SoftZ => voice.soft_palatal_shift,
             _ => 1.0,
         };
         for f in &mut spec.f {
@@ -749,22 +884,73 @@ impl<'a> ClauseBuilder<'a> {
     /// The vocalic stretch after a contact, with the faint transient of the
     /// tongue tip leaving the ridge.
     fn r_release(&mut self, phone: usize, ms: f32, level: f32) {
-        let noise = self.noise_for(Ph::R);
+        let noise = self.noise_for(Ph::R, None);
         let seg = self.r_vocoid(phone, ms, level);
         seg.burst = Ph::R.def().af;
         seg.burst_decay = 3.0;
         seg.noise = Some(noise);
     }
 
+    /// The user's pause between words, where one stands before phone `i`:
+    /// silence within the clause, so that its melody goes on over it.
+    fn add_word_pause(&mut self, i: usize) {
+        if self.ph[i].word_pause {
+            self.add_seg(Ph::Sil, SegKind::Plain, i, self.utt.word_pause_ms as f32).av = 0.0;
+        }
+    }
+
+    /// The segments of a language with a realization of its own.
+    fn add_realized(&mut self, own: &dyn Realization) {
+        let mut sounds = Vec::new();
+        for i in 0..self.ph.len() {
+            self.add_word_pause(i);
+            sounds.clear();
+            own.segments(self.utt, i, self.dur[i], self.speed, &mut sounds);
+            for &sound in &sounds {
+                let noise = sound.noise.then(|| self.noise_for(sound.ph, sound.spectrum));
+                let tilt = self.voice.tilt + sound.tilt;
+                let kind = match sound.part {
+                    Part::Plain => SegKind::Plain,
+                    Part::Closure => SegKind::Closure,
+                    Part::Release => SegKind::Release,
+                };
+                let Sound {
+                    has_target, abrupt, av, ah, af, burst, burst_decay, nasal, f0_shift, av_end, f, zero, ..
+                } = sound;
+                let seg = self.add_seg(sound.ph, kind, i, sound.ms);
+                let bw = [sound.b1.unwrap_or(seg.bw[0]), seg.bw[1], seg.bw[2]];
+                *seg = Seg {
+                    has_target,
+                    abrupt,
+                    av,
+                    ah,
+                    af,
+                    burst,
+                    burst_decay,
+                    tilt,
+                    nasal,
+                    f0_shift,
+                    noise,
+                    bw,
+                    av_end,
+                    f,
+                    zero,
+                    ..*seg
+                };
+            }
+        }
+    }
+
     fn expand_segments(&mut self) {
         let voice = self.voice;
+        if let Some(own) = self.realization {
+            self.add_realized(own);
+        }
+        // The values of this file, for every other language.
+        let phones = if self.realization.is_some() { &[] } else { self.ph };
         let utt = self.utt;
-        for (i, p) in self.ph.iter().enumerate() {
-            if p.word_pause {
-                // The user's pause between words: silence within the clause,
-                // so that its melody goes on over it
-                self.add_seg(Ph::Sil, SegKind::Plain, i, utt.word_pause_ms as f32).av = 0.0;
-            }
+        for (i, p) in phones.iter().enumerate() {
+            self.add_word_pause(i);
             let def = p.ph.def();
             let prev = utt.before(i);
             let next = utt.after(i);
@@ -798,7 +984,7 @@ impl<'a> ClauseBuilder<'a> {
                     seg.tilt = voice.tilt + if p.stressed || p.vowel_word || singing { 0.0 } else { 1.5 };
                     // Intrinsic pitch: high vowels are slightly higher.
                     seg.f0_shift = match p.ph {
-                        Ph::I | Ph::U => 0.5,
+                        Ph::I | Ph::IPl | Ph::U => 0.5,
                         Ph::A => -0.4,
                         _ => 0.0,
                     };
@@ -810,7 +996,7 @@ impl<'a> ClauseBuilder<'a> {
                     // at the default spelling speed) into a hum like the
                     // murmur of m or n.
                     let len = if p.ph == Ph::V && prev.is_none() { d.min(INITIAL_V_MS) } else { d };
-                    let noise = (def.af > 0.0).then(|| self.noise_for(p.ph));
+                    let noise = (def.af > 0.0).then(|| self.noise_for(p.ph, None));
                     let seg = self.add_seg(p.ph, SegKind::Plain, i, len);
                     seg.has_target = true;
                     seg.av = def.av;
@@ -818,6 +1004,11 @@ impl<'a> ClauseBuilder<'a> {
                     if noise.is_some() {
                         seg.af = def.af;
                         seg.noise = noise;
+                    }
+                    // The Polish nasal glides: the nose open as for a nasal
+                    // consonant (wąs, gęsty, koński)
+                    if matches!(p.ph, Ph::Wn | Ph::Jn) {
+                        seg.nasal = 1.0;
                     }
                     // Right after a stop or affricate the release already
                     // marks the boundary, and at a fast rate the burst ran
@@ -995,7 +1186,7 @@ impl<'a> ClauseBuilder<'a> {
                         });
                     }
 
-                    let noise = Some(self.noise_for(p.ph));
+                    let noise = Some(self.noise_for(p.ph, None));
                     let cl = self.add_seg(p.ph, SegKind::Closure, i, closure);
                     if voiced {
                         // Voice bar: low-frequency murmur during the closure,
@@ -1109,7 +1300,7 @@ impl<'a> ClauseBuilder<'a> {
                         closure = closure.min(if voiced { INITIAL_VOICE_BAR_MS } else { INITIAL_CLOSURE_MS });
                     }
 
-                    let noise = Some(self.noise_for(p.ph));
+                    let noise = Some(self.noise_for(p.ph, None));
                     let cl = self.add_seg(p.ph, SegKind::Closure, i, closure);
                     if voiced {
                         cl.av = 0.60;
@@ -1129,7 +1320,7 @@ impl<'a> ClauseBuilder<'a> {
                 }
 
                 PhClass::Fricative => {
-                    let noise = Some(self.noise_for(p.ph));
+                    let noise = Some(self.noise_for(p.ph, None));
                     let seg = self.add_seg(p.ph, SegKind::Plain, i, d);
                     seg.noise = noise;
                     let strength = if matches!(p.ph, Ph::H | Ph::Gh) { voice.h_strength } else { 1.0 };
@@ -1142,12 +1333,13 @@ impl<'a> ClauseBuilder<'a> {
                         // friction of his s and š. Now the friction is 3 dB (z) and
                         // 2 dB (ž) under the voiceless partner's, 5-6 dB over v's,
                         // and the voicing is that of the voiced affricates' release.
-                        // The palatal ʑ and the velar ɣ are as they were.
-                        let sibilant = matches!(p.ph, Ph::Z | Ph::Zh);
+                        // The palatal ʑ and the velar ɣ are as they were. The
+                        // Polish ź is a sibilant with the friction of ž.
+                        let sibilant = matches!(p.ph, Ph::Z | Ph::Zh | Ph::SoftZ);
                         seg.av = if sibilant { VOICED_SIBILANT_AV } else { 0.42 };
                         let share = match p.ph {
                             Ph::Z => Z_FRICTION,
-                            Ph::Zh => ZH_FRICTION,
+                            Ph::Zh | Ph::SoftZ => ZH_FRICTION,
                             _ => 0.50,
                         };
                         seg.af = def.af * share * strength;
@@ -1212,6 +1404,9 @@ impl<'a> ClauseBuilder<'a> {
 
     fn vowel_target(&self, seg: &Seg) -> [f32; 3] {
         let def = seg.ph.def();
+        if self.realization.is_some() {
+            return seg.row_f().map(|f| f * self.voice.formant_scale);
+        }
         let p = self.phone_at(seg.phone);
         // Unstressed vowels are slightly centralized; BCS has no real vowel
         // reduction, so the effect is kept small.
@@ -1268,8 +1463,23 @@ impl<'a> ClauseBuilder<'a> {
             let mut seg = self.segs[i];
             let def = seg.ph.def();
             let ci = ctx[i];
-            let mut cv = match ci {
-                Some(ci) if ci != i => self.vowel_target(&self.segs[ci]),
+            // A language with a realization of its own may name another sound
+            // as the context (Spanish: the glide of "cuadro", the vowel before
+            // the g of "signo"); nothing changes for the other languages.
+            let phone = usize::try_from(seg.phone).ok().filter(|&phone| phone < self.utt.phones.len());
+            let named = self.realization.zip(phone).and_then(|(own, phone)| own.context(self.utt, phone)).and_then(
+                |ctx_phone| {
+                    if phone.is_some_and(|p| p > ctx_phone) {
+                        self.segs.iter().rposition(|other| other.phone == ctx_phone as i32)
+                    } else {
+                        self.segs.iter().position(|other| other.phone == ctx_phone as i32)
+                    }
+                },
+            );
+            let mut cv = match (named, ci) {
+                (Some(cs), _) if is_full_vowel(&self.segs[cs]) => self.vowel_target(&self.segs[cs]),
+                (Some(cs), _) => self.segs[cs].row_f().map(|f| f * scale),
+                (None, Some(ci)) if ci != i => self.vowel_target(&self.segs[ci]),
                 _ => schwa,
             };
 
@@ -1310,6 +1520,25 @@ impl<'a> ClauseBuilder<'a> {
                 loc[2] = if cv[1] > 1500.0 * scale { loc[1] + 450.0 * scale } else { 2050.0 * scale };
             }
 
+            // Where the language says so (English), a stop closure immediately
+            // after a vowel coarticulates with that preceding vowel (so the
+            // offglide of "Michael" or "like" pinches into a velar closure
+            // instead of crashing down toward a following dark /l/ like a /p/).
+            let place_ctx = if self.realization.is_some_and(|own| own.closes_from_the_vowel())
+                && seg.kind == SegKind::Closure
+                && i > 0
+                && is_full_vowel(&self.segs[i - 1])
+            {
+                Some(self.segs[i - 1].row_f())
+            } else {
+                named.or(ci).map(|c| self.segs[c].row_f())
+            };
+            let place = self.realization.and_then(|own| own.place(seg.ph, place_ctx));
+            if let Some(place) = place {
+                loc[1] = place[0] * scale;
+                loc[2] = place[1] * scale;
+            }
+
             seg.coart = def.coart;
             if seg.has_target {
                 // Sonorants take colour from the vowels on both sides; the
@@ -1328,11 +1557,32 @@ impl<'a> ClauseBuilder<'a> {
                     }
                     _ => cv,
                 };
-                let final_l = matches!(seg.ph, Ph::L | Ph::ClearL) && self.utt.after(seg.phone as usize).is_none();
+                // the j between the Polish i and a vowel: the i moving on
+                let glide_after_i = seg.ph == Ph::J
+                    && i > 0
+                    && self.segs[i - 1].ph == Ph::IPl
+                    && ci.is_some_and(|ci| ci > i && self.segs[ci].ph.is_vowel());
+                if let Some(next) = ci.filter(|_| glide_after_i) {
+                    let iv = self.vowel_target(&self.segs[i - 1]);
+                    let nv = self.vowel_target(&self.segs[next]);
+                    seg.tgt = std::array::from_fn(|k| iv[k] + GLIDE_AFTER_I[k] * (nv[k] - iv[k]));
+                    seg.anchor = seg.tgt;
+                    seg.own = seg.tgt;
+                    self.segs[i] = seg;
+                    continue;
+                }
+                let final_l =
+                    matches!(seg.ph, Ph::L | Ph::ClearL | Ph::LPl) && self.utt.after(seg.phone as usize).is_none();
+                let softened_l = seg.ph == Ph::LPl && self.phone_at(seg.phone).is_some_and(|phone| phone.palatalized);
                 for k in 0..3 {
-                    let base = def.f[k] * scale;
+                    let base = if k == 1 && softened_l { PALATALIZED_L_F2 * scale } else { seg.row_f()[k] * scale };
                     let colour = if k == 0 { def.tgt_coart * 0.5 } else { def.tgt_coart };
                     seg.tgt[k] = base + colour * (mix[k] - base);
+                    // A place the language works out from the vowel already
+                    // has the vowel's colour.
+                    if k > 0 && place.is_some() {
+                        seg.tgt[k] = loc[k];
+                    }
                     if k == 0 && final_l {
                         seg.tgt[0] = FINAL_L_F1 * scale;
                     }
@@ -1377,6 +1627,22 @@ impl<'a> ClauseBuilder<'a> {
                 self.segs[i].slow_onset = true;
             }
         }
+        // Polish: the vowel after a softened or soft consonant starts at the
+        // palatal onset (`PALATAL_LOCUS_F2`); the j after a softened
+        // consonant (pies, biały, radio) starts at its own F2, with its F1
+        // and F3 as they were. Not the vowel after the soft l, which carries
+        // its softness itself: Olaf's i rises from it (1690-1850 Hz) into the
+        // i within 20 ms, with no peak above the i (klientowski, lisa), and
+        // eSpeak has no soft l to follow.
+        let palatal_onset: Vec<bool> = (0..n)
+            .map(|i| {
+                i > 0
+                    && (self.segs[i].ph.is_vowel() || self.segs[i].ph == Ph::J)
+                    && !(self.segs[i - 1].ph == Ph::LPl && self.segs[i].ph.is_vowel())
+                    && self.segs[i - 1].phone != self.segs[i].phone
+                    && self.phone_at(self.segs[i - 1].phone).is_some_and(|phone| phone.palatalized)
+            })
+            .collect();
 
         // Boundary values and transition times.
         for seg in &mut self.segs {
@@ -1405,7 +1671,7 @@ impl<'a> ClauseBuilder<'a> {
                 // The tongue tip makes its contact for /l/ quickly and lets go
                 // slowly: in the recordings F2 drops into an l within 25 ms
                 // and takes 60-80 ms to leave it.
-                if !x_dominates && matches!(y.ph, Ph::L | Ph::ClearL) {
+                if !x_dominates && matches!(y.ph, Ph::L | Ph::ClearL | Ph::LPl) {
                     t_other *= 0.5;
                 }
                 // The mouth opens fast when a stop is released: by the end of
@@ -1414,7 +1680,12 @@ impl<'a> ClauseBuilder<'a> {
                 // 330 Hz here), and the rest follows within a few
                 // milliseconds. With F1 held low the vowel swelled over
                 // 20-30 ms and p, b, d sounded soft.
-                if k == 0 && x_dominates && x.kind == SegKind::Release && x.ph.class() == PhClass::Stop {
+                let stop_release = k == 0 && x_dominates && x.kind == SegKind::Release;
+                if let Some(own) = self.realization.filter(|_| stop_release && x.ph.class() == PhClass::Stop) {
+                    let (snap, ms) = own.opening(x.ph);
+                    v = x.anchor[0] + snap * (y.own[0] - x.anchor[0]);
+                    t_other = t_other.min(self.transition_rate(ms));
+                } else if k == 0 && x_dominates && x.kind == SegKind::Release && x.ph.class() == PhClass::Stop {
                     // After p and b the vowel snaps in, as in synthesizer B
                     // and the Klatt voice (full level within 6-8 ms).
                     let labial = matches!(x.ph, Ph::P | Ph::B);
@@ -1444,6 +1715,33 @@ impl<'a> ClauseBuilder<'a> {
             }
             self.segs[i] = x;
             self.segs[i + 1] = y;
+        }
+        for i in (1..n).filter(|&i| palatal_onset[i]) {
+            let before = self.segs[i - 1].ph;
+            let y = &mut self.segs[i];
+            let own = if y.has_target { y.tgt } else { y.own };
+            let glide = f32::min(PALATAL_ONSET_MS, PALATAL_ONSET_SHARE_OF_VOWEL * y.dur);
+            let (f2, f3) = if y.ph == Ph::J || matches!(before, Ph::P | Ph::B | Ph::M | Ph::F | Ph::V) {
+                // at its own F2, where the boundary is lower
+                (y.lb[1].max(own[1]), y.lb[2])
+            } else if before == Ph::NjPl && y.ph == Ph::IPl {
+                (own[1], own[2] + PALATAL_F3_RISE * scale)
+            } else {
+                // eSpeak's `AdjustFormants()` (`synthesize.c`): half the way
+                // to the locus, at least the minimum and at most the maximum
+                let rise = (0.5 * (PALATAL_LOCUS_F2 * scale - own[1]))
+                    .clamp(PALATAL_RISE_MIN * scale, PALATAL_RISE_MAX * scale);
+                (own[1] + rise, own[2] + PALATAL_F3_RISE * scale)
+            };
+            for (k, f) in [(1, f2), (2, f3)] {
+                y.tl[k] = y.tl[k].max(glide);
+                y.lb[k] = f;
+            }
+            y.linear_onset = y.ph.is_vowel();
+            // the consonant ends where the vowel begins
+            let x = &mut self.segs[i - 1];
+            x.rb[1] = f2;
+            x.rb[2] = f3;
         }
         for seg in &mut self.segs {
             for k in 0..3 {
@@ -1504,6 +1802,7 @@ impl<'a> ClauseBuilder<'a> {
             (vec![0f32; count], vec![0f32; count], vec![0f32; count], vec![0f32; count]);
         let mut tilt = vec![voice.tilt; count];
         let mut nasal = vec![0f32; count];
+        let mut zero = vec![[0f32; 4]; count];
         let mut level = vec![1f32; count];
         self.seg_of_frame = vec![-1; count];
         let mut noise_seg = vec![-1i32; count];
@@ -1512,6 +1811,7 @@ impl<'a> ClauseBuilder<'a> {
         // down along the clause and drops on the last syllable of a statement.
         let last_syl = utt.syllable_count - 1;
         let falling_end = utt.kind == ClauseKind::Statement;
+        let own_levels = self.realization.map(|own| own.levels());
 
         let nsegs = self.segs.len();
         for (si, seg) in self.segs.iter().enumerate() {
@@ -1534,7 +1834,13 @@ impl<'a> ClauseBuilder<'a> {
                 // The voice bar of b, d, g weakens over the second half of the
                 // closure (by 10-15 dB in the recordings, 7 dB here), so the
                 // release stands out against it.
-                if seg.kind == SegKind::Closure && seg.av > 0.0 && seg.ph.class() == PhClass::Stop && seg.dur > 0.0 {
+                if own_levels.is_some() {
+                    av[idx] *= 1.0 + (seg.av_end - 1.0) * t / seg.dur.max(1.0);
+                } else if seg.kind == SegKind::Closure
+                    && seg.av > 0.0
+                    && seg.ph.class() == PhClass::Stop
+                    && seg.dur > 0.0
+                {
                     let fade = if seg.ph == Ph::B { 0.35 } else { 0.55 };
                     av[idx] *= 1.0 - fade * (2.0 * t / seg.dur - 1.0).clamp(0.0, 1.0);
                     if seg.ph == Ph::D {
@@ -1554,6 +1860,9 @@ impl<'a> ClauseBuilder<'a> {
                 af[idx] = seg.af;
                 tilt[idx] = seg.tilt;
                 nasal[idx] = seg.nasal;
+                if let Some(own) = seg.zero {
+                    zero[idx] = [own[0] * voice.formant_scale, own[1], own[2] * voice.formant_scale, own[3]];
+                }
 
                 if seg.burst > 0.0 {
                     burst[idx] = if seg.burst_decay > 0.0 {
@@ -1563,7 +1872,8 @@ impl<'a> ClauseBuilder<'a> {
                         // the transient of the stop release in front
                         let fall = f32::min(12.0, seg.dur * 0.3);
                         let remain = seg.dur - t;
-                        let attack = if t < 6.0 { AFFRICATE_ATTACK } else { 1.0 };
+                        let attack = own_levels.map_or(AFFRICATE_ATTACK, |own| own.affricate_attack);
+                        let attack = if t < 6.0 { attack } else { 1.0 };
                         seg.burst * attack * if remain < fall { remain / fall } else { 1.0 }
                     };
                 }
@@ -1572,7 +1882,16 @@ impl<'a> ClauseBuilder<'a> {
                 }
 
                 let mut gain = 1.0;
-                if !self.singing {
+                if let Some(own) = own_levels.filter(|_| !self.singing) {
+                    gain = 1.0 - own.decline * (seg.start + t) / self.total_ms.max(1.0);
+                    if falling_end && utt.syllable_count > 1 && p.is_some_and(|p| i32::from(p.syllable) == last_syl) {
+                        gain *= own.final_gain;
+                        tilt[idx] += own.final_tilt;
+                    }
+                    if last_seg && seg.av > 0.0 && seg.dur > 0.0 {
+                        gain *= 1.0 - own.final_fade * (2.0 * t / seg.dur - 1.0).max(0.0);
+                    }
+                } else if !self.singing {
                     gain = 1.0 - 0.12 * (seg.start + t) / self.total_ms.max(1.0);
                     if falling_end && utt.syllable_count > 1 && p.is_some_and(|p| i32::from(p.syllable) == last_syl) {
                         gain *= 0.84;
@@ -1590,11 +1909,11 @@ impl<'a> ClauseBuilder<'a> {
             }
         }
 
-        // Vowels across a word boundary ("video uradak", "moju ulicu"): the
-        // voice dips briefly at the join, as at a soft glottal onset. This
-        // also keeps one-vowel words distinct next to /j/. No extra time is
-        // added, and vowels within a word and sung legato stay joined.
-        if !self.singing {
+        // Vowels across a word boundary ("video uradak", "the English", "to a"):
+        // the voice dips briefly at the join, as at a soft glottal onset. A
+        // language with a realization of its own says whether (English does;
+        // Spanish joins such vowels).
+        if !self.singing && self.realization.is_none_or(|own| own.parts_vowels_of_words()) {
             for pair in self.segs.windows(2) {
                 let (x, y) = (&pair[0], &pair[1]);
                 if x.kind != SegKind::Plain || y.kind != SegKind::Plain || x.ph == Ph::Sil || y.ph == Ph::Sil {
@@ -1751,6 +2070,7 @@ impl<'a> ClauseBuilder<'a> {
                     fr.tilt += extra_tilt;
                 }
                 fr.nasal = nasal[idx];
+                fr.zero = zero[idx];
                 fr.oq = voice.open_quotient;
 
                 if let Some(spec) = usize::try_from(noise_seg[idx]).ok().and_then(|ns| self.segs[ns].noise) {
@@ -1898,6 +2218,16 @@ impl<'a> ClauseBuilder<'a> {
     fn collect_syllables(&self) -> Vec<Syllable> {
         let mut syls = vec![Syllable::default(); self.utt.syllable_count.max(0) as usize];
         for seg in &self.segs {
+            // where each syllable starts, its onset included
+            if let Some(syl) = self
+                .phone_at(seg.phone)
+                .filter(|p| seg.ph != Ph::Sil && p.ph != Ph::Sil)
+                .and_then(|p| usize::try_from(p.syllable).ok())
+                .and_then(|s| syls.get_mut(s))
+                && (syl.s0 < 0.0 || seg.start < syl.s0)
+            {
+                syl.s0 = seg.start;
+            }
             // (a pause between words belongs to the phone after it)
             let nucleus = |p: &&Phone| seg.ph != Ph::Sil && (p.nucleus || p.nucleus_tail);
             let Some(p) = self.phone_at(seg.phone).filter(nucleus) else { continue };
@@ -1921,18 +2251,26 @@ impl<'a> ClauseBuilder<'a> {
             return self.build_sung_pitch();
         }
         let count = self.frames.len();
-        let intonation = Intonation::new(self.utt, &self.collect_syllables(), self.total_ms, self.voice.pitch_range);
+        let syllables = self.collect_syllables();
+        let own = self.realization.map(|own| own.melody(self.utt, &syllables, self.total_ms, self.speed));
+        let intonation = Intonation::new(self.utt, &syllables, self.total_ms, self.voice.pitch_range);
         // The melody, and the segmental effects on pitch.
         let mut st: Vec<f32> = (0..count)
             .map(|j| {
                 let shift = usize::try_from(self.seg_of_frame[j]).map_or(0.0, |si| self.segs[si].f0_shift);
-                intonation.at(self.frame_time(j)) + shift
+                let t = self.frame_time(j);
+                shift
+                    + match &own {
+                        Some(points) => self.voice.pitch_range * on_line(points, t),
+                        None => intonation.at(t),
+                    }
             })
             .collect();
 
         // Smooth the contour (forward and backward for zero lag): the larynx
         // cannot follow corners.
-        smooth_both_ways(&mut st, (-FRAME_MS / 16.0).exp());
+        let smooth_ms = self.realization.map_or(16.0, |own| own.smoothing_ms(self.speed));
+        smooth_both_ways(&mut st, (-FRAME_MS / smooth_ms).exp());
 
         // Pitch starts higher after a voiceless consonant and settles quickly.
         for pair in self.segs.windows(2) {
@@ -1942,7 +2280,8 @@ impl<'a> ClauseBuilder<'a> {
             }
             let j0 = self.lead + frame_of(seg.start);
             for j in j0..(j0 + 30).min(count as i32) {
-                st[j as usize] += 0.9 * (-((j - j0) as f32 * FRAME_MS) / 18.0).exp();
+                let rise = self.realization.map_or(0.9, |own| own.levels().voiceless_pitch);
+                st[j as usize] += rise * (-((j - j0) as f32 * FRAME_MS) / 18.0).exp();
             }
         }
 
@@ -1954,6 +2293,16 @@ impl<'a> ClauseBuilder<'a> {
         for (frame, st) in self.frames.iter_mut().zip(st) {
             frame.f0 = (base * pow2f(level * st / 12.0)).clamp(45.0, 480.0);
         }
+    }
+}
+
+/// The height at `t` of a line through points in rising time.
+fn on_line(points: &[(f32, f32)], t: f32) -> f32 {
+    let after = points.partition_point(|&(time, _)| time <= t);
+    match (after.checked_sub(1).and_then(|i| points.get(i)), points.get(after)) {
+        (Some(&(t0, st0)), Some(&(t1, st1))) => st0 + (st1 - st0) * (t - t0) / (t1 - t0).max(1.0),
+        (Some(&(_, st)), None) | (None, Some(&(_, st))) => st,
+        (None, None) => 0.0,
     }
 }
 
@@ -1996,6 +2345,9 @@ fn formant_at(seg: &Seg, k: usize, t: f32) -> f32 {
             let u = t / seg.tl[k];
             return seg.lb[k] + (seg.tgt[k] - seg.lb[k]) * u * u * (3.0 - 2.0 * u);
         }
+        if seg.linear_onset {
+            return seg.lb[k] + (seg.tgt[k] - seg.lb[k]) * t / seg.tl[k];
+        }
         // leaving a consonant: fast at first, settling into the target
         let x = 1.0 - t / seg.tl[k];
         return seg.tgt[k] + (seg.lb[k] - seg.tgt[k]) * x * x;
@@ -2016,6 +2368,59 @@ mod tests {
     use crate::languages::{Frontend, hr::formant::ZVONKO};
     use crate::prosody::split_at_breaks;
     use crate::text::{Frontend as _, Punctuation};
+
+    /// The segments of a statement in Zvonko's voice, with their lengths and
+    /// targets.
+    fn segments(language: Language, text: &str) -> Vec<Seg> {
+        let voice = crate::voice::find("zvonko").and_then(|voice| voice.speaker()).expect("Zvonko is a formant voice");
+        let chars: Vec<char> = text.chars().collect();
+        let utt = Frontend::new(language).process(&chars, Punctuation::Period, false);
+        let params = VoiceParams::default();
+        let mut builder = ClauseBuilder::new(voice, &params, &utt, None);
+        builder.assign_durations();
+        builder.expand_segments();
+        builder.compute_formants();
+        builder.segs
+    }
+
+    fn first(segs: &[Seg], ph: Ph) -> Seg {
+        *segs.iter().find(|seg| seg.ph == ph).unwrap_or_else(|| panic!("no {ph:?}"))
+    }
+
+    #[test]
+    fn the_j_between_the_polish_i_and_a_vowel_is_a_glide_2026_12_03() {
+        // klient [klijent]: the j lies between the i and the e in F1, F2 and
+        // F3, as in RHVoice's Polish voices and Olaf's speech; between two
+        // i's (Polish iii is i-j-i-j-i) it stays between them, with no dip
+        for text in ["klient", "iii"] {
+            let segs = segments(Language::Polish, text);
+            let at = segs.iter().position(|seg| seg.ph == Ph::J).expect("a j");
+            let (i, j, v) = (segs[at - 1], segs[at], segs[at + 1]);
+            for k in 0..3 {
+                let between = (i.tgt[k].min(v.tgt[k]) - 1.0..=i.tgt[k].max(v.tgt[k]) + 1.0).contains(&j.tgt[k]);
+                assert!(between, "{text} F{}: i {} j {} vowel {}", k + 1, i.tgt[k], j.tgt[k], v.tgt[k]);
+            }
+        }
+        // any other j keeps its high F3 (Olaf's Jezusik, kij), and so does
+        // the Croatian j of klijent
+        let segs = segments(Language::Polish, "moja");
+        assert!(first(&segs, Ph::J).tgt[2] > 2900.0);
+        let segs = segments(Language::Croatian, "klijent");
+        assert!(first(&segs, Ph::J).tgt[2] > first(&segs, Ph::I).tgt[2]);
+    }
+
+    #[test]
+    fn the_final_nasal_of_a_polish_statement_is_long_2026_12_03() {
+        let nasal =
+            |language, text| segments(language, text).iter().find(|seg| seg.ph == Ph::N).map_or(0.0, |seg| seg.dur);
+        // RHVoice's Polish men: 115-215 ms; Olaf 90; before 52-65
+        for text in ["ten", "klient", "pan"] {
+            let (polish, croatian) = (nasal(Language::Polish, text), nasal(Language::Croatian, text));
+            assert!(polish > 1.8 * croatian && polish > 90.0, "{text}: {polish} against {croatian} ms");
+        }
+        // only after the last vowel of a statement
+        assert_eq!(nasal(Language::Polish, "nam"), nasal(Language::Croatian, "nam"));
+    }
 
     /// The voicing of the segments of every r that is not syllabic in a
     /// text, one list per r, in order (letters spelled by their sounds).

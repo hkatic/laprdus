@@ -32,15 +32,15 @@ import laprdus as drv  # noqa: E402
 
 failures = []
 
-# The voices' names now (laprdus_get_voice_name in hr, sr, bs, sl)
+# The voices' names now (laprdus_get_voice_name in hr, sr, bs, sl, pl)
 NAMES = {
     "josip": ["Josip"],
     "detence": ["Detence"],
     "baba": ["Baba"],
     "djedo": ["Đedo"],
-    "zvonko": ["Boštjan", "Milorad", "Senad", "Zvonko"],
-    "stojan": ["Enes", "Krešimir", "Matjaž", "Stojan"],
-    "mirsad": ["Aleksandar", "Ante", "Jernej", "Mirsad"],
+    "zvonko": ["Boštjan", "Janusz", "Milorad", "Senad", "Zvonko"],
+    "stojan": ["Enes", "Franciszek", "Krešimir", "Matjaž", "Stojan"],
+    "mirsad": ["Aleksandar", "Ante", "Jernej", "Mirsad", "Piotr"],
     "dalmacija_klapa": ["Dalmacija Klapa"],
     "becarac": ["Bećarac"],
 }
@@ -105,10 +105,10 @@ def test_a_beta_name_goes_to_every_name_now():
     with Folder() as folder:
         folder.write("Stojan", "Stojan's entries")
         copied = folder.copy()
-        check("Stojan's dictionary is Krešimir's, Enes's and Matjaž's",
-              [folder.read(name) for name in ("Krešimir", "Enes", "Matjaž")] == ["Stojan's entries"] * 3)
+        check("Stojan's dictionary is Krešimir's, Enes's, Matjaž's and Franciszek's",
+              [folder.read(name) for name in ("Krešimir", "Enes", "Matjaž", "Franciszek")] == ["Stojan's entries"] * 4)
         check("... and stays Stojan's", folder.read("Stojan") == "Stojan's entries")
-        check("three copies", len(copied) == 3, copied)
+        check("four copies", len(copied) == 4, copied)
         check("a second run copies nothing", folder.copy() == [])
 
 

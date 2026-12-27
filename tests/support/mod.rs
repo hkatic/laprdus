@@ -817,6 +817,39 @@ pub fn peak_pitch_hz_in(audio: &[i16], from: f64, to: f64) -> f64 {
     best
 }
 
+/// [`peak_pitch_hz`] of the windows that are a voice and not a hiss: those
+/// whose correlation at that pitch is at least 0.35 (a moving pitch has no
+/// more over 93 ms; a hiss has under 0.2). Where s and sh stand 10 dB under
+/// the vowels, as measured English ones do, the windows they fill pass the
+/// energy gate of [`peak_pitch_hz_in`] and are read as a pitch of any
+/// height.
+pub fn voiced_peak_pitch_hz_in(audio: &[i16], from: f64, to: f64) -> f64 {
+    const WINDOW: usize = 2048;
+    let min_lag = 22050 / 400;
+    let max_lag = 22050 / 50;
+    let top = pitch_windows(audio.len(), from, to).map(|start| energy_at(audio, start, WINDOW)).fold(0.0, f64::max);
+    let mut best = 0.0f64;
+    for start in pitch_windows(audio.len(), from, to) {
+        if energy_at(audio, start, WINDOW) <= 0.1 * top {
+            continue;
+        }
+        let hz = pitch_at(audio, start, WINDOW);
+        if hz <= 0.0 {
+            continue;
+        }
+        let lag = ((FS / hz).round() as usize).clamp(min_lag, max_lag);
+        if correlation(audio, start, WINDOW, lag) >= 0.35 {
+            best = best.max(hz);
+        }
+    }
+    best
+}
+
+/// [`voiced_peak_pitch_hz_in`] of the whole audio.
+pub fn voiced_peak_pitch_hz(audio: &[i16]) -> f64 {
+    voiced_peak_pitch_hz_in(audio, 0.0, 1.0)
+}
+
 /// Where the pitch is highest, in ms from the start: the highest of the
 /// 40 ms windows (10 ms apart) loud and periodic enough to be a vowel; -1
 /// when there is none.
@@ -911,6 +944,55 @@ pub fn final_pitch_hz(audio: &[i16]) -> f64 {
         start -= 128;
     }
     fallback_hz
+}
+
+/// The audio under about 1 kHz: twice the mean of 1 ms. The voice keeps its
+/// pitch there and the burst of a final t, which lies above 2 kHz, is all but
+/// gone: [`final_pitch_hz`] measures 35 ms at a time, and where a short last
+/// vowel and the burst after it fall into one window it would find the window
+/// not periodic enough and look for the pitch earlier in the vowel.
+pub fn voice_band(audio: &[i16]) -> Vec<i16> {
+    const SPAN: usize = 22;
+    let mean = |input: &[f64]| -> Vec<f64> {
+        let mut out = vec![0.0; input.len()];
+        let mut sum = 0.0;
+        for i in 0..input.len() {
+            sum += input[i];
+            if i >= SPAN {
+                sum -= input[i - SPAN];
+            }
+            out[i] = sum / SPAN as f64;
+        }
+        out
+    };
+    let once = mean(&audio.iter().map(|&x| f64::from(x)).collect::<Vec<_>>());
+    mean(&once).into_iter().map(|x| x.round() as i16).collect()
+}
+
+/// The pitch where the voice of the last vowel ends: the last 35 ms window
+/// that is within 6 dB of the loudest and periodic. [`final_pitch_hz`] goes
+/// on to the last sound of any level, and after a final b, d or g whose
+/// voice dies in the closure, as English ones do before a pause, that is the
+/// ringing of the closed mouth's first formant.
+pub fn final_vowel_pitch_hz(audio: &[i16]) -> f64 {
+    const WINDOW: usize = 768;
+    if audio.len() < WINDOW {
+        return 0.0;
+    }
+    let loudest = frame_starts(audio.len(), WINDOW, 128).map(|s| energy_at(audio, s, WINDOW)).fold(0.0, f64::max);
+    let mut start = audio.len() - WINDOW;
+    loop {
+        if energy_at(audio, start, WINDOW) >= 0.25 * loudest {
+            let hz = pitch_at(audio, start, WINDOW);
+            if hz > 0.0 && correlation(audio, start, WINDOW, (FS / hz).round() as usize) >= 0.4 {
+                return hz;
+            }
+        }
+        if start < 128 {
+            return 0.0;
+        }
+        start -= 128;
+    }
 }
 
 /// Pitch of the loudest window in each quarter of the audio, to see how much

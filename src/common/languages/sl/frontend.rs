@@ -99,7 +99,7 @@ pub fn process(
     word_pauses: bool,
     user: Option<&Lexicon>,
 ) -> Utterance {
-    let mut utt = Utterance { slovenian: true, word_pauses, ..Utterance::default() };
+    let mut utt = Utterance { accent_weak_words: true, short_long_a: true, word_pauses, ..Utterance::default() };
     // The engine's marks: a clause opening with da, naj, kako ... follows; the
     // sentence ends in a question mark or an exclamation mark; the clause is
     // an address (Pero, kje si?)

@@ -71,11 +71,12 @@ def _speakModule():
     return None
 
 
-def _speechContext(speaks, level=None, voiceTags=False):
+def _speechContext(speaks, level=None, english=None, voiceTags=False):
     """NVDA's settings for _speechFilter.filter_sequence() and filter_text(),
     read for one sequence or text; `level` is the punctuation level NVDA
-    processes the text at, when it is known (else the user's), `voiceTags`
-    whether the user has the voice tags on."""
+    processes the text at, when it is known (else the user's); `english`
+    tells which text Laprdus speaks in English (laprdus_english()),
+    `voiceTags` whether the user has the voice tags on."""
     import config
     import speech
     conf = config.conf["speech"]
@@ -108,6 +109,7 @@ def _speechContext(speaks, level=None, voiceTags=False):
         keeps_comma=lambda locale: keeps(locale, "0,0"),
         speaks=speaks,
         lang_change=LangChangeCommand,
+        english=english,
         voice_tags=voiceTags,
     )
 
@@ -187,8 +189,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             speaks = _speechFilter.laprdus_speaker(synth)
             if speaks is None:
                 return speechSequence
+            english = _speechFilter.laprdus_english(synth)
             voiceTags = _speechFilter.voice_tags_on(synth, self._settingsFile)
-            return _speechFilter.filter_sequence(speechSequence, _speechContext(speaks, voiceTags=voiceTags))
+            context = _speechContext(speaks, english=english, voiceTags=voiceTags)
+            return _speechFilter.filter_sequence(speechSequence, context)
         except Exception:
             log.debugWarning("Laprdus: the speech filter failed", exc_info=True)
             return speechSequence
@@ -207,8 +211,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             speaks = _speechFilter.laprdus_speaker(synth)
             if speaks is None:
                 return text
+            english = _speechFilter.laprdus_english(synth)
             voiceTags = _speechFilter.voice_tags_on(synth, self._settingsFile)
-            return _speechFilter.filter_text(text, locale or "", _speechContext(speaks, symbolLevel, voiceTags))
+            context = _speechContext(speaks, symbolLevel, english=english, voiceTags=voiceTags)
+            return _speechFilter.filter_text(text, locale or "", context)
         except Exception:
             log.debugWarning("Laprdus: the speech filter failed", exc_info=True)
             return text
@@ -260,8 +266,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 item = mainMenu.FindItemByPosition(i)
                 if item:
                     label = item.GetItemLabelText().replace('&', '').lower()
-                    # English; Croatian and Serbian; Serbian in Cyrillic; Slovenian
-                    if label in ('help', 'pomoć', 'помоћ', 'pomoč'):
+                    # English; Croatian and Serbian; Serbian in Cyrillic; Slovenian; Polish
+                    if label in ('help', 'pomoć', 'помоћ', 'pomoč', 'pomoc'):
                         helpIndex = i
                         break
 

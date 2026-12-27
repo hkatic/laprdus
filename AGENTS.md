@@ -67,6 +67,20 @@ two mean the same.
   `src/common/text/frontend/notation.rs`: `restoRaanu`, rising, is
   `restor/a:nu`. For Slovenian it is that of `src/common/languages/sl/lexicon.rs`.
   The bars of a queue are not the `|` of that notation.
+- Polish: the notation, the hand entries (each with its source) and the stress
+  classes are in `lexicon.rs` and `stress.rs` of `src/common/languages/pl/`; the
+  tables are generated. Read `.claude/rules/polish.md` first. `cargo run
+  --release --example polish_phones < sentences.txt` prints the reading.
+- English: a queue for each accent (`en-US`, `en-GB`, `en-AU`), and an entry
+  changes that accent alone. The lexicon is generated: a word goes into
+  `tools/english/accents.tsv` with its accents and source, never into
+  `src/common/languages/en/tables/` by hand. Read `.claude/rules/english.md`
+  first. `cargo run --release --example english_phones -- --locale en-GB "far
+  away"` prints the reading.
+- Spanish: one queue, because es-419 is one profile for every region. The stress
+  follows the spelling, by the rules of `src/common/languages/es/stress.rs`;
+  there is no built-in word list. Read `.claude/rules/spanish.md` first. `cargo
+  run --release --example spanish_phones < sentences.txt` prints the reading.
 - Apply only distinctions relevant to the language or variant. Do not copy
   Croatian accent categories into other languages.
 

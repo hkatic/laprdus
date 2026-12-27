@@ -174,7 +174,7 @@ else
 fi
 
 # Test dictionaries
-for DICTIONARY in internal.json spelling.json emoji.json emoji_sl.json; do
+for DICTIONARY in internal.json spelling.json emoji.json emoji_sl.json emoji_pl.json emoji_en.json; do
     if [ -f "${DATA_DIR}/${DICTIONARY}" ]; then
         pass "Dictionary ${DICTIONARY} exists"
     else
@@ -221,7 +221,7 @@ else
 fi
 
 # Test the language option: Zvonko speaks every language
-for LANG_CODE in hr sr bs sl; do
+for LANG_CODE in hr sr bs sl pl; do
     if run "${PREFIX}/bin/laprdus" -v zvonko -L "${LANG_CODE}" -o "${TEST_OUTPUT}" "1000" && synthesized; then
         pass "Language ${LANG_CODE} works with -L"
     else

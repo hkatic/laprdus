@@ -4,7 +4,7 @@
 //! jedna kuća, dvije kuće, jedan euro, dva eura, pet stepeni Celzijusa,
 //! hiljadu tristo sedamnaest).
 
-use crate::text::numbers::cardinal::{Numerals, ScaleAgreement};
+use crate::text::numbers::cardinal::{Numerals, SOUTH_SLAVIC_SCALES, ScaleAgreement};
 use crate::text::numbers::scan::{
     ChainLink, Decimal, DecimalRange, Link, Next, OrdinalChain, Out, Prev, Text, Unit, UnitAt, UnitRange, group_value,
     is_year, join_parts, last_digit, last_token, latin, latin_word, part_break, read_glued_minus, say, small_value,
@@ -51,8 +51,10 @@ static NUMERALS: Numerals = Numerals {
     thousand: ["hiljadu", "hiljade", "hiljade", "hiljada"],
     million: ["lion", "liona", "liona", "liona"],
     milliard: ["lijarda", "lijarde", "lijarde", "lijardi"],
+    scales: SOUTH_SLAVIC_SCALES,
     feminine_thousand: true,
     ones_first: false,
+    plural_after_compound_one: false,
     scale_agreement: ScaleAgreement::OneAndTwo { one: "jedna", two: "dvije" },
 };
 

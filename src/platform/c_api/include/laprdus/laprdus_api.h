@@ -82,8 +82,8 @@ typedef struct LaprdusVoiceInfo {
     const char* id;              // Internal ID, plain ASCII: "josip", "djedo", "lika_velebit"
     const char* display_name;    // Name in the native language: "Josip", "Đedo", "Dalmacija Klapa", "Stojan"
                                  // (in another language: laprdus_get_voice_name)
-    const char* language_code;   // Native language: "hr-HR", "sr-RS", "bs-BA" or "sl-SI" (see laprdus_voice_speaks)
-    uint16_t language_lcid;      // Windows LCID of the native language: 0x041A, 0x081A, 0x141A or 0x0424
+    const char* language_code;   // Native language: "hr-HR", "sr-RS" or "bs-BA" (see laprdus_voice_speaks)
+    uint16_t language_lcid;      // Windows LCID of the native language: 0x041A, 0x081A or 0x141A
     const char* gender;          // "Male" or "Female"
     const char* age;             // "Child", "Adult", or "Senior"
     float base_pitch;            // Base pitch multiplier (1.0 for normal)
@@ -96,11 +96,11 @@ typedef struct LaprdusVoiceInfo {
 // =============================================================================
 
 typedef struct LaprdusLanguageInfo {
-    const char* code;            // "hr-HR", "sr-RS", "bs-BA", "sl-SI"
-    const char* short_code;      // "hr", "sr", "bs", "sl"
-    uint16_t lcid;               // Windows LCID: 0x041A, 0x081A, 0x141A, 0x0424
-    const char* english_name;    // "Croatian", "Serbian", "Bosnian", "Slovenian"
-    const char* native_name;     // "Hrvatski", "Srpski", "Bosanski", "Slovenščina"
+    const char* code;            // "hr-HR", "sr-RS", "bs-BA", "sl-SI", "pl-PL", "es-419"
+    const char* short_code;      // "hr", "sr", "bs", "sl", "pl", "es"
+    uint16_t lcid;               // Windows LCID: 0x041A, 0x081A, 0x141A, 0x0424, 0x0415, 0x580A
+    const char* english_name;    // "Croatian", "Serbian", "Bosnian", "Slovenian", "Polish", "Spanish"
+    const char* native_name;     // "Hrvatski", "Srpski", "Bosanski", "Slovenščina", "Polski", "Español"
 } LaprdusLanguageInfo;
 
 // =============================================================================
@@ -528,7 +528,7 @@ LAPRDUS_API const char* LAPRDUS_CALL laprdus_get_default_voice(void);
 
 /**
  * The name of a voice in a language: the formant voices have one in each
- * ("Krešimir" is stojan in Croatian, "Boštjan" zvonko in Slovenian), every
+ * ("Krešimir" is stojan in Croatian, "Mateo" zvonko in Spanish), every
  * other voice has its display name in each language it speaks.
  * @param voice_id Voice ID (ids of earlier versions are accepted).
  * @param language Language tag or name, as laprdus_set_language() takes it;
@@ -544,9 +544,9 @@ LAPRDUS_API const char* LAPRDUS_CALL laprdus_get_voice_name(
 );
 
 /**
- * Whether a voice speaks a language. The formant voices and the singing
- * presets speak every language; Josip, Detence, Baba and Đedo speak
- * Croatian, Serbian and Bosnian.
+ * Whether a voice speaks a language. The formant voices speak every language,
+ * the singing presets every one but Spanish; Josip, Detence, Baba and Đedo
+ * speak Croatian, Serbian and Bosnian.
  * @param voice_id Voice ID (ids of earlier versions are accepted).
  * @param language Language tag or name, as laprdus_set_language() takes it.
  * @return 1 if it does, 0 if it does not, LAPRDUS_ERROR_INVALID_PARAMETER for
@@ -580,16 +580,19 @@ LAPRDUS_API const char* LAPRDUS_CALL laprdus_get_speaking_voice(LaprdusHandle ha
 // (a recorded voice in Slovenian) the default voice speaks for it until a
 // language it speaks is set again (laprdus_get_speaking_voice()). Recordings
 // loaded without a voice ID (laprdus_init_from_file() and the like) speak
-// every language.
+// every language but Spanish, which Zvonko speaks for them.
+//
+// Spanish is one profile, Latin American (es-419): every tag of Spanish
+// ("es", "es-MX", "es-PA", "es-ES") chooses it, with no difference in sound.
 
 /**
- * Number of languages (4: Croatian, Serbian, Bosnian, Slovenian).
+ * Number of languages (6: Croatian, Serbian, Bosnian, Slovenian, Polish, Spanish).
  */
 LAPRDUS_API uint32_t LAPRDUS_CALL laprdus_get_language_count(void);
 
 /**
  * Information about a language by index (0 = Croatian, 1 = Serbian,
- * 2 = Bosnian, 3 = Slovenian).
+ * 2 = Bosnian, 3 = Slovenian, 4 = Polish, 5 = Spanish).
  * @param index Language index (0 to count-1).
  * @param out_info Pointer to receive the language information.
  * @return LAPRDUS_OK on success, error code on failure.
@@ -606,8 +609,9 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_get_language_info(
  * @param handle Engine handle.
  * @param language Language tag or name, in any case: "hr", "hr-HR",
  *        "hr_HR", "hrv", "sr", "sr-Latn-RS", "srp", "bs", "bs-BA", "bos",
- *        "sl", "sl-SI", "slv", "Croatian", "hrvatski", "Slovenian",
- *        "slovenščina", ... NULL or "" returns to the voice's
+ *        "sl", "sl-SI", "slv", "pl", "pl-PL", "pol", "es", "es-419", "spa",
+ *        "Croatian", "hrvatski", "Slovenian", "slovenščina", "Polish", "polski",
+ *        "Spanish", ... NULL or "" returns to the voice's
  *        native language, now and after every later voice change.
  * @return LAPRDUS_OK, or LAPRDUS_ERROR_INVALID_PARAMETER for an unknown tag.
  */
@@ -617,11 +621,59 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_set_language(
 );
 
 /**
- * Language spoken at the moment, as "hr-HR", "sr-RS", "bs-BA" or "sl-SI".
+ * Language spoken at the moment, as "hr-HR", "sr-RS", "bs-BA", "sl-SI",
+ * "pl-PL", "es-419", "en-US", "en-GB" or "en-AU".
  * @param handle Engine handle.
  * @return Language code, or NULL for an invalid handle.
  */
 LAPRDUS_API const char* LAPRDUS_CALL laprdus_get_language(LaprdusHandle handle);
+
+/**
+ * Whether the letters of a language may be spelled by their sounds: 1 for
+ * Croatian, Serbian, Bosnian and Slovenian, whose spelling is phonemic; 0 for
+ * Polish, Spanish and English, which are spelled by the names of their letters
+ * in both spelling modes.
+ * A settings screen hides its "letters by their sounds" switch while such a
+ * language is the one chosen. Needs no handle.
+ * @param language A language tag or name, as laprdus_set_language() takes it.
+ * @return 1 or 0, or LAPRDUS_ERROR_INVALID_PARAMETER for NULL or an unknown tag.
+ */
+LAPRDUS_API int LAPRDUS_CALL laprdus_language_spells_by_sound(const char* language);
+
+/**
+ * The language a host's tag means, where English without a region is the
+ * user's own choice among the three English accents: "en-US" (General
+ * American), "en-GB" (Standard Southern British) and "en-AU" (General
+ * Australian) are three languages here. English with a region is the accent
+ * of that region, or the reference accent nearest to it ("en-NZ" is "en-AU",
+ * "en-IE" "en-GB", "en-CA" "en-US": a choice of the engine's, not a claim
+ * about those accents); English alone ("en", "eng", "English", "en-001") is
+ * chosen_english when that names an English accent, else the accent of
+ * system_region when it is "US", "GB" or "AU", else "en-US". Every other tag
+ * is what laprdus_set_language() makes of it. Needs no handle.
+ * @param language A language tag or name, as laprdus_set_language() takes it.
+ * @param chosen_english The English the user chose in the settings ("en-GB"),
+ *        or NULL.
+ * @param system_region The region of the system ("AU"), or NULL.
+ * @return The language's code (static, UTF-8), which laprdus_set_language()
+ *         takes, or NULL for NULL or an unknown tag.
+ */
+LAPRDUS_API const char* LAPRDUS_CALL laprdus_resolve_language(
+    const char* language,
+    const char* chosen_english,
+    const char* system_region
+);
+
+/**
+ * The code in the names of a language's dictionary files: "sl" for
+ * user_sl.json, emoji_sl.json and accents_sl.json. The three English accents
+ * share one set of files, "en" (user_en.json), so a dictionary editor lists
+ * English once; an accent entry may still name one accent by its short code
+ * ("en_gb"). Needs no handle.
+ * @param language A language tag or name, as laprdus_set_language() takes it.
+ * @return The code (static, UTF-8), or NULL for NULL or an unknown tag.
+ */
+LAPRDUS_API const char* LAPRDUS_CALL laprdus_get_dictionary_code(const char* language);
 
 // =============================================================================
 // Synthesis Functions
@@ -939,6 +991,8 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_load_dictionary_from_memory(
  * entries for every language (after them; the user's dictionaries of
  * laprdus_load_user_dictionaries come before them).
  * Keeps existing entries and adds new ones from the file.
+ * The bundled entries for every language do not reach Spanish, so these do not
+ * either; a user's dictionary for every language does.
  * @param handle Engine handle.
  * @param dictionary_path Path to the dictionary JSON file.
  * @return LAPRDUS_OK on success, error code on failure.
@@ -1080,8 +1134,8 @@ LAPRDUS_API int32_t LAPRDUS_CALL laprdus_synthesize_spelled_ex(
  * Load an emoji dictionary from a JSON file.
  * The emoji dictionary maps emoji characters to their spoken text. A
  * dictionary of another language lying next to it, named after the
- * language's short code (emoji_sl.json next to emoji.json, the Slovenian
- * names), is loaded with it and used while that language is spoken; the
+ * language's short code (emoji_sl.json and emoji_pl.json next to emoji.json,
+ * the Slovenian and Polish names), is loaded with it and used while that language is spoken; the
  * user's entries (laprdus_append_emoji_dictionary) win in every language.
  * @param handle Engine handle.
  * @param dictionary_path Path to the emoji dictionary JSON file.
@@ -1133,7 +1187,9 @@ LAPRDUS_API void LAPRDUS_CALL laprdus_clear_emoji_dictionary(LaprdusHandle handl
  *   { "entries": [ { "word": "kontr'o:l*" }, { "word": "sign'a:l|a|u|om" },
  *                  { "verb": "ur'e:d=i<p" }, { "verb": "dijel:i", "language": "hr" } ] }
  * "word" is a word, a stem (*) or a paradigm (|); "verb" a whole stem or a
- * root with a long ije; "language" (hr, sr, bs, sl) limits an entry to one language (laprdus_set_language).
+ * root with a long ije; "language" (hr, sr, bs, sl, pl, es) limits an entry to one language (laprdus_set_language).
+ * Spanish takes "word" entries alone, one apostrophe before the stressed vowel, and only from an
+ * entry that names it or from accents_es.json: an entry without a language is not used in Spanish.
  * A Slovenian "word" is written in the notation of the Slovenian lexicon (mésto, člôvek, p'əs, d'é:la*).
  * Only the formant voices (Zvonko, Stojan, Mirsad and the singing presets)
  * use it; it is kept across voice changes. The file is parsed once; a bad
@@ -1329,10 +1385,12 @@ typedef enum {
 } LaprdusSpellingMode;
 
 /**
- * Choose whether spelled letters are read by their names (the default) or
- * by their sounds. Letter names follow the language spoken. The
+ * Choose whether spelled letters are read by their sounds (the default) or
+ * by their names. Letter names follow the language spoken. The
  * foreign letters q, w, x and y, digits, punctuation and symbols are read by
- * name in both modes.
+ * name in both modes, and so is every letter of a language whose spelling is
+ * not phonemic (Polish: see laprdus_language_spells_by_sound()); the mode set
+ * here is kept for the other languages.
  * @param handle Engine handle.
  * @param mode Spelling mode.
  * @return LAPRDUS_OK on success, error code on failure.

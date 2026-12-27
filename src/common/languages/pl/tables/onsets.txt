@@ -1,0 +1,400 @@
+b
+b h
+b l
+b r
+b r d
+b r dz
+b r n
+b r w
+b rz
+b rz d
+b rz m
+b z
+b z d
+b ł
+c
+c k l
+c l
+c m
+c n
+c r
+c w
+c ł
+ch
+ch c
+ch l
+ch m
+ch r
+ch rz
+ch rz c
+ch rz cz
+ch rz t
+ch w
+ch ł
+cz
+cz c
+cz ch
+cz cz
+cz k
+cz t
+cz w
+cz ł
+d
+d b
+d h
+d l
+d m
+d n
+d p
+d r
+d r g
+d r g n
+d r w
+d r ż
+d rz
+d rz w
+d w
+d ł
+dz
+dz b
+dz w
+dź g
+dź g n
+dź w
+dż
+dż dż
+f
+f l
+f r
+g
+g b
+g d
+g dz
+g h
+g l
+g m
+g n
+g r
+g rz
+g rz b
+g rz m
+g w
+g w d
+g z
+g ł
+h
+h l
+h r
+h ł
+j
+k
+k c
+k h
+k h m
+k l
+k l n
+k l w
+k m
+k n
+k p
+k r
+k r n
+k r t
+k r w
+k rz
+k rz cz
+k rz t
+k s
+k sz cz
+k sz t
+k t
+k w
+k ł
+l
+l g
+l g n
+l h
+l l
+l n
+l w
+l ś n
+l ż
+m
+m ch
+m d l
+m d ł
+m g
+m g l
+m g n
+m g ł
+m j
+m k n
+m l
+m n
+m r
+m rz
+m s t
+m sz
+m sz cz
+m ł
+m ś c
+m ż
+n
+n g
+p
+p c
+p ch
+p ch l
+p ch n
+p ch ł
+p f
+p h
+p j
+p l
+p l w
+p n
+p r
+p rz
+p rz t
+p s
+p s k
+p s t r
+p sz
+p sz cz
+p t
+p ł
+p ł c
+r
+r d
+r dz
+r h
+r t
+r w
+r ż
+r ż n
+rz
+rz g
+s
+s c
+s c j
+s c r
+s ch
+s ch l
+s ch m
+s ch n
+s ch r
+s ch rz
+s ch w
+s ch ł
+s f
+s f r
+s g r
+s h
+s j
+s k
+s k l
+s k n
+s k r
+s k r w
+s k rz
+s k w
+s k ł
+s l
+s m
+s m r
+s n
+s p
+s p l
+s p r
+s p rz
+s p ł
+s r
+s s
+s t
+s t ch
+s t r
+s t rz
+s t w
+s t ł
+s w
+s ł
+sz
+sz cz
+sz cz w
+sz k
+sz k l
+sz k r
+sz k w
+sz k ł
+sz l
+sz m
+sz n
+sz p
+sz p r
+sz r
+sz t
+sz t r
+sz w
+sz ł
+t
+t b
+t ch
+t ch n
+t cz
+t h
+t h r
+t k
+t k l
+t k n
+t k w
+t l
+t n
+t r
+t r w
+t rz
+t rz c
+t rz m
+t rz n
+t rz p
+t s
+t w
+t ł
+w
+w b
+w b r
+w c
+w ch
+w ch ł
+w cz
+w d
+w d r
+w dz
+w g l
+w g n
+w g r
+w g ł
+w h
+w j
+w k
+w k l
+w k r
+w k rz
+w k ł
+w l
+w m
+w n
+w p
+w p l
+w p r
+w p rz
+w p ł
+w r
+w rz
+w s
+w s ch
+w s k
+w s k r
+w s k rz
+w s p
+w s t
+w s t r
+w s t rz
+w s ł
+w sz
+w sz cz
+w t
+w t r
+w t ł
+w w
+w z
+w z b
+w z b r
+w z d
+w z d r
+w z d ł
+w z g
+w z g l
+w z l
+w z m
+w z n
+w z r
+w z w
+w ł
+w ś c
+w ś l
+w ś r
+w ż
+w ż d
+z
+z b
+z b l
+z b r
+z b rz
+z b ł
+z d
+z d j
+z d m
+z d r
+z d rz
+z d w
+z d ł
+z dz
+z dz w
+z g
+z g l
+z g n
+z g r
+z g rz
+z g w
+z g ł
+z h
+z j
+z l
+z m
+z m n
+z m r
+z n
+z r
+z rz
+z s
+z s t
+z sz
+z w
+z w l
+z w r
+z w ł
+z z
+z ł
+z ż
+ć m
+ć p
+ć w
+ł
+ł b
+ł g
+ł k
+ł z
+ł ż
+ś
+ś c
+ś l
+ś m
+ś n
+ś p
+ś r
+ś w
+ź dz
+ź dź b
+ź dź b ł
+ź l
+ź r
+ż
+ż b
+ż d
+ż dż
+ż l
+ż m
+ż n
+ż r
+ż w
+ż ł

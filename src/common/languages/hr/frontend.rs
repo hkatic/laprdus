@@ -63,7 +63,7 @@ impl LanguageFrontend for Frontend {
         self.user_verbs.clear();
         let Some(lexicon) = lexicon else { return };
 
-        let mine = |languages: u8| languages == 0 || languages & language_bit(Language::Croatian) != 0;
+        let mine = |languages: u16| languages == 0 || languages & language_bit(Language::Croatian) != 0;
         for word in lexicon.words.iter().filter(|word| mine(word.languages)) {
             let entries = if word.stem { &mut self.user_stems } else { &mut self.user_exact };
             entries.insert(word.plain.clone(), word.entry);

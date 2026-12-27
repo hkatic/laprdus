@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # LaprdusTTS NVDA SynthDriver
-# Croatian/Serbian/Bosnian/Slovenian text-to-speech synthesizer for NVDA
+# Croatian/Serbian/Bosnian/Slovenian/Polish/Spanish text-to-speech synthesizer for NVDA
 # Compatible with NVDA 2019.3 to 2026.1
 
 import queue as Queue
@@ -39,9 +39,10 @@ _DEBUG_LOG_PATH = _os.path.join(_tempfile.gettempdir(), "laprdus_debug.log") if 
 # The default voice of every language; the language is a setting of its own
 # (see _default_language). Since 2026-12-01 a voice speaks the languages it
 # has a name in: Zvonko, Stojan and Mirsad every language under a name of
-# each (Stojan is Krešimir in Croatian, Zvonko Boštjan in Slovenian), the
-# singing voices every language, Josip, Detence, Baba and Đedo Croatian,
-# Serbian and Bosnian. The voice list follows the Language setting.
+# each (Stojan is Krešimir in Croatian, Zvonko Boštjan in Slovenian and
+# Janusz in Polish, Mateo in Spanish), the singing voices every language but
+# Spanish, Josip, Detence, Baba and Đedo Croatian, Serbian and Bosnian. The
+# voice list follows the Language setting.
 DEFAULT_VOICE = "zvonko"
 
 # The languages of the engine, as NVDA language codes, in the
@@ -52,8 +53,18 @@ LANGUAGES = OrderedDict([
     ("sr", "Srpski"),
     ("bs", "Bosanski"),
     ("sl", "Slovenščina"),
+    ("pl", "Polski"),
+    # Latin American Spanish (es-419), one profile for every tag of Spanish
+    ("es", "Español"),
+    # English is three languages, its reference accents: General American,
+    # Standard Southern British and General Australian (2026-12-08)
+    ("en_us", "English (United States)"),
+    ("en_gb", "English (United Kingdom)"),
+    ("en_au", "English (Australia)"),
 ])
 DEFAULT_LANGUAGE = "hr"
+# English where nothing says which: the engine's own choice
+DEFAULT_ENGLISH = "en_us"
 
 # Three-letter ISO codes a LangChangeCommand or a saved setting might carry
 _LANGUAGE_ALIASES = {
@@ -61,6 +72,9 @@ _LANGUAGE_ALIASES = {
     "srp": "sr",
     "bos": "bs",
     "slv": "sl",
+    "pol": "pl",
+    "spa": "es",
+    "eng": "en",
 }
 
 # Voice ids of earlier versions and the ids that replaced them. The DLL
@@ -220,12 +234,39 @@ def _default_voice():
     return DEFAULT_VOICE
 
 
-def _language_from_tag(tag):
-    """The Laprdus language ("hr", "sr", "bs", "sl") a language tag asks for,
-    or None when it is empty or one Laprdus does not speak.
+def _english_from_tag(tag, chosen_english=None):
+    """Which English ("en_us", "en_gb", "en_au") an English tag asks for.
 
-    Accepts NVDA's forms ("hr", "hr_HR", "sr_Latn", "bs_BA", "sl_SI"), BCP 47
-    ones ("hr-HR", "sr-Latn-RS") and ISO 639-2 codes ("hrv", "srp", "bos", "slv").
+    The engine decides (laprdus_resolve_language): English with a region is
+    the accent of that region ("en_GB"), or the reference accent nearest to
+    it ("en_NZ" is Australian); English alone ("en") is `chosen_english`,
+    the English of the Language setting when that is an English, else the
+    accent of the region of Windows, else American.
+    """
+    code = None
+    try:
+        from . import _laprdus
+        code = _laprdus.resolve_language(str(tag).strip(), chosen_english, _laprdus.system_region())
+    except Exception:
+        # No library yet
+        code = None
+    language = (code or "").lower().replace("-", "_")
+    if language in LANGUAGES and language.startswith("en"):
+        return language
+    return chosen_english if chosen_english in LANGUAGES else DEFAULT_ENGLISH
+
+
+def _language_from_tag(tag, chosen_english=None):
+    """The Laprdus language ("hr", "sr", "bs", "sl", "pl", "es", "en_us",
+    "en_gb", "en_au") a language tag asks for, or None when it is empty or one
+    Laprdus does not speak.
+
+    Accepts NVDA's forms ("hr", "hr_HR", "sr_Latn", "bs_BA", "sl_SI", "pl"),
+    BCP 47 ones ("hr-HR", "sr-Latn-RS") and ISO 639-2 codes ("hrv", "srp",
+    "bos", "slv", "pol").
+    English is the accent of its region, and without one what
+    _english_from_tag() says (`chosen_english`: the Language setting when it
+    is an English).
     """
     if not tag:
         return None
@@ -234,12 +275,21 @@ def _language_from_tag(tag):
     except Exception:
         return None
     primary = _LANGUAGE_ALIASES.get(primary, primary)
+    if primary == "en":
+        return _english_from_tag(tag, chosen_english)
     return primary if primary in LANGUAGES else None
+
+
+def _is_english(language):
+    """Whether a language of LANGUAGES is one of the English accents."""
+    return bool(language) and str(language).startswith("en")
 
 
 def _default_language():
     """Language of a new installation: NVDA's language when Laprdus speaks
-    it (Croatian, Serbian, Bosnian or Slovenian), otherwise Croatian.
+    it (Croatian, Serbian, Bosnian, Slovenian, Polish, Spanish, or English in
+    the accent of the region of Windows' regional format, else American),
+    otherwise Croatian.
 
     NVDA saves the language the user picks, so this only applies until then.
     """
@@ -388,6 +438,11 @@ except ImportError:
             def __init__(self, id, displayName):
                 self.id = id
                 self.displayName = displayName
+
+
+def _setting_id(setting):
+    """A setting's id (NVDA's settings are DriverSetting objects)."""
+    return getattr(setting, "id", setting)
 
 
 def _language_setting():
@@ -558,6 +613,31 @@ _SETTINGS_FROM_FILE = (
 # already (not a setting: NVDA keeps a key it does not know)
 _SEEDED_KEY = "takenFromSettingsFile"
 
+# The settings shown only while the Language setting is a language spelled
+# by the sounds of its letters (Croatian, Serbian, Bosnian, Slovenian): the
+# maintainer's rule of 2026-12-02. Polish, and any language like it later,
+# is spelled by the letter names whatever the switch says, so NVDA's voice
+# settings do not show it then; its value is kept, and saved, for the other
+# languages (SynthDriver._get_supportedSettings).
+_BY_SOUND_SETTINGS = ("letterSounds",)
+# Whether the engine spells a language by sound, by language code
+_spellsBySound = {}
+
+
+def _spells_by_sound(language):
+    """Whether the engine spells a language ("hr", "pl") by the sounds of its
+    letters (laprdus_language_spells_by_sound, asked once per language)."""
+    known = _spellsBySound.get(language)
+    if known is None:
+        try:
+            from . import _laprdus
+            known = bool(_laprdus.language_spells_by_sound(language))
+        except Exception:
+            # No library yet: show the switch, as before
+            return True
+        _spellsBySound[language] = known
+    return known
+
 
 def _createCustomSettings():
     """The add-on's own settings in NVDA's voice settings (and some in the
@@ -716,8 +796,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
     # Supported settings - MUST be a tuple
     # Base settings always available, in the order NVDA's voice settings and
     # synth settings ring show them. The language (Croatian, Serbian, Bosnian,
-    # Slovenian) is chosen separately from the voice and comes first: the
-    # voice list shows the voices of that language, under their names in it.
+    # Slovenian, Polish, Spanish) is chosen separately from the voice and comes
+    # first: the voice list shows the voices of that language, under their names
+    # in it.
     _baseSettings = [
         _language_setting(),
         synthDriverHandler.SynthDriver.VoiceSetting(),
@@ -729,14 +810,56 @@ class SynthDriver(synthDriverHandler.SynthDriver):
     ]
     # Add custom settings if autoSettingsUtils is available
     _baseSettings.extend(_createCustomSettings())
-    supportedSettings = tuple(_baseSettings)
+    # Every setting of the driver, in their order; supportedSettings is the
+    # part NVDA shows for the language chosen
+    _allSettings = tuple(_baseSettings)
+
+    def _get_supportedSettings(self):
+        """The settings NVDA shows, loads and saves (NVDA reads them from the
+        instance only, 2019.3 to 2026): every setting, except those of
+        _BY_SOUND_SETTINGS while the Language setting is a language spelled
+        by the letter names (Polish). NVDA's voice settings panel hides such
+        a setting's control when the language changes and shows it again
+        (updateDriverSettings, called by _refreshVoicePanels); its value is
+        loaded and saved all the same (loadSettings, saveSettings), and its
+        spec registered (getConfigSpec)."""
+        language = getattr(self, "_language", None)
+        if not language or _spells_by_sound(language):
+            return self._allSettings
+        return tuple(setting for setting in self._allSettings if _setting_id(setting) not in _BY_SOUND_SETTINGS)
+
+    def _hasSetting(self, setting_id):
+        """Whether the driver has a setting, shown in this language or not."""
+        return any(_setting_id(setting) == setting_id for setting in self._allSettings)
+
+    def _bySoundSettings(self):
+        return [setting for setting in self._allSettings if _setting_id(setting) in _BY_SOUND_SETTINGS]
+
+    def getConfigSpec(self):
+        """The spec of every setting, also of one not shown in this language,
+        which NVDA's initSettings registers: a switch saved while Croatian was
+        chosen is read as a boolean while Polish is."""
+        return self._getConfigSpecForSettings(self._allSettings)
+
+    def saveSettings(self):
+        """NVDA's saving of the settings shown, and of those not shown in this
+        language: the switch set in Croatian is kept when the panel's
+        language is changed to Polish before OK."""
+        super(SynthDriver, self).saveSettings()
+        supported = set(_setting_id(setting) for setting in self.supportedSettings)
+        hidden = [setting for setting in self._bySoundSettings() if _setting_id(setting) not in supported]
+        if hidden:
+            try:
+                self._saveSpecificSettings(self, hidden)
+            except Exception:
+                log.debugWarning("LaprdusTTS: could not save the settings not shown", exc_info=True)
 
     # Supported speech commands - use set literal. LangChangeCommand
     # (NVDA's automatic language switching) switches among Croatian,
-    # Serbian, Bosnian and Slovenian for the text that follows it; other languages
-    # fall back to the Language setting. The voice never changes: in a
-    # language it does not speak (Josip in Slovenian) the engine has Zvonko
-    # speak that text.
+    # Serbian, Bosnian, Slovenian, Polish and Spanish for the text that follows
+    # it; other languages fall back to the Language setting. The voice never
+    # changes: in a language it does not speak (Josip in Slovenian, Polish or
+    # Spanish) the engine has Zvonko speak that text.
     # PitchCommand makes NVDA send its capital pitch change (the "Capital
     # pitch change percentage" of the voice settings) around a spelled
     # capital letter; without it NVDA sets that change to zero for this
@@ -988,7 +1111,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                    prosody=None, continues=False):
         """Queue one item for the speech thread: text to speak (spelled when
         `spelled`), or, with breakMs > 0, silence of that length (NVDA's
-        BreakCommand). `lang` is the language ("hr", "sr", "bs", "sl") a
+        BreakCommand). `lang` is the language ("hr", "sr", "bs", "sl", "pl") a
         LangChangeCommand asked for, or None for the Language setting.
         `prosody` holds the changes the PitchCommand, RateCommand and
         VolumeCommand in force for this text ask for ({"pitch": (offset,
@@ -999,7 +1122,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                               self._cancelCount, continues))
 
     def _applyLanguage(self, lang):
-        """Make the engine speak `lang` ("hr", "sr", "bs" or "sl"; None for the
+        """Make the engine speak `lang` ("hr", "sr", "bs", "sl" or "pl"; None for the
         Language setting), unless it already does.
 
         Called from the speech thread before every synthesis and from the
@@ -1106,7 +1229,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         the Laprdus spelling speed.
 
         `lang` is the language a LangChangeCommand chose for this text
-        ("hr", "sr", "bs", "sl"), or None for the Language setting; the engine is
+        ("hr", "sr", "bs", "sl", "pl"), or None for the Language setting; the engine is
         switched to it here, in the speech thread, just before synthesis.
         `prosody` holds the pitch, rate and volume changes NVDA's prosody
         commands ask for this text (a capital letter is spelled with the
@@ -1276,7 +1399,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             "char_mode": False,
             "pendingIndex": None,  # Index that will be associated with the NEXT text
             # Language of the text from here on: None is the Language
-            # setting; a LangChangeCommand for Croatian, Serbian, Bosnian or Slovenian
+            # setting; a LangChangeCommand for one of the engine's languages
             # sets it for the rest of the utterance (the next utterance
             # starts from the setting again), one for any other language,
             # or with None, returns to the setting, as the synthesizer B driver does
@@ -1340,7 +1463,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                 # The text so far keeps its language; what follows gets the
                 # new one. The voice does not change.
                 flush()
-                state["lang"] = _language_from_tag(item.lang)
+                state["lang"] = _language_from_tag(item.lang, self._chosenEnglish())
                 _debug_log("Language changed to %s (requested %s)" % (
                     state["lang"] or "setting (%s)" % self._language, item.lang))
 
@@ -2117,11 +2240,25 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
     def _get_language(self):
         """The language the voice speaks when the text asks for none:
-        "hr", "sr", "bs" or "sl" (NVDA saves it as speech.laprdus.language)."""
+        "hr", "sr", "bs", "sl" or "pl" (NVDA saves it as speech.laprdus.language)."""
         return self._language
 
+    def _chosenEnglish(self):
+        """The English of the Language setting, which English without a
+        region is spoken in ("en" in a LangChangeCommand), or None while the
+        setting is another language."""
+        language = getattr(self, "_language", None)
+        return language if _is_english(language) else None
+
+    def languageSpoken(self, tag=None):
+        """The language ("hr", "en_gb") the driver speaks the text after a
+        LangChangeCommand for `tag` in: the tag's, or the Language setting
+        for None and for a language Laprdus does not speak. The add-on's
+        speech filter asks (globalPlugins/laprdus/_speechFilter.py)."""
+        return _language_from_tag(tag, self._chosenEnglish()) or self._language
+
     def _set_language(self, value):
-        lang = _language_from_tag(value)
+        lang = _language_from_tag(value, self._chosenEnglish())
         if lang is None:
             log.warning("LaprdusTTS: unknown language %r, keeping %s" % (value, self._language))
             return
@@ -2157,6 +2294,13 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             super(SynthDriver, self).loadSettings(onlyChanged)
         finally:
             self._loadingSettings = False
+        # NVDA loads the settings shown for the language of the moment it
+        # starts, before the saved language is set: the switch hidden in
+        # Polish is loaded here whatever the language (_get_supportedSettings)
+        try:
+            self._loadSpecificSettings(self, self._bySoundSettings(), onlyChanged)
+        except Exception:
+            log.debugWarning("LaprdusTTS: could not load the settings not shown", exc_info=True)
         if not self._laprdus.voice_speaks(self._voice, self._language):
             log.info("LaprdusTTS: voice %s does not speak %s, using %s" % (self._voice, self._language, DEFAULT_VOICE))
             self._changeVoice(DEFAULT_VOICE)
@@ -2237,7 +2381,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
         try:
             pending = [entry for entry in _SETTINGS_FROM_FILE
-                       if entry[0] not in done and self.isSupported(entry[0]) and not saved(entry[0])]
+                       if entry[0] not in done and self._hasSetting(entry[0]) and not saved(entry[0])]
         except Exception:
             log.debugWarning("LaprdusTTS: could not read NVDA's settings", exc_info=True)
             return
@@ -2399,6 +2543,13 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                 voiceList.Set([voice.displayName for voice in voices])
                 if self._voice in ids:
                     voiceList.SetSelection(ids.index(self._voice))
+                # The settings shown follow the language: NVDA hides the
+                # control of a setting no longer supported (the switch of
+                # letter sounds in Polish) and shows it again, the same in
+                # NVDA 2019.3 and 2026
+                update = getattr(window, "updateDriverSettings", None)
+                if update is not None:
+                    update(changedSetting="language")
             except Exception:
                 log.debugWarning("LaprdusTTS: could not refresh a voice settings panel", exc_info=True)
 
@@ -2410,7 +2561,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         try:
             import config
             section = config.conf["speech"][self.name]
-            savedLanguage = _language_from_tag(section["language"])
+            savedLanguage = _language_from_tag(section["language"], self._chosenEnglish())
             savedVoice = _normalize_voice_id(section["voice"])
         except Exception:
             return
@@ -2454,7 +2605,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             description = None
             if languageHandler is not None:
                 try:
-                    description = languageHandler.getLanguageDescription(code)
+                    # NVDA writes a region in capitals ("en_GB" for "en_gb")
+                    parts = code.split("_")
+                    locale = "_".join(parts[:1] + [part.upper() for part in parts[1:]])
+                    description = languageHandler.getLanguageDescription(locale)
                 except Exception:
                     description = None
             if not description:

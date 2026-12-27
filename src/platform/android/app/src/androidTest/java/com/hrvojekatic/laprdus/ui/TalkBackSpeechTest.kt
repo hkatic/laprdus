@@ -10,12 +10,15 @@ import com.hrvojekatic.laprdus.SettingsActivity
 import com.hrvojekatic.laprdus.service.SpeechRequestLog
 import com.hrvojekatic.laprdus.R
 import com.hrvojekatic.laprdus.data.SettingsRepository
+import com.hrvojekatic.laprdus.tts.Language
+import com.hrvojekatic.laprdus.tts.LaprdusTTS
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,7 +28,10 @@ import org.junit.runner.RunWith
  *
  * Runs only where TalkBack is on and Laprdus is its engine (the developer's
  * test phone); skipped elsewhere. It changes no setting of TalkBack or of
- * the phone. The transcript goes to logcat (tag TalkBackWalker) and to
+ * the phone. While the language the screen follows is spelled by letter
+ * names (Polish), whose screen has no letter-sounds switch (the maintainer's
+ * rule of 2026-12-02), it speaks Croatian for its run and puts the app's
+ * language back afterwards. The transcript goes to logcat (tag TalkBackWalker) and to
  * `Android/data/com.hrvojekatic.laprdus/files/talkback/`.
  */
 @RunWith(AndroidJUnit4::class)
@@ -43,7 +49,31 @@ class TalkBackSpeechTest {
         // the system switches TalkBack off for the test.
         automation = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
         walker = TalkBackWalker(automation, context.packageName)
+        // The screen shows the letter-sounds switch only for a language
+        // spelled by its sounds; on a phone set to Polish it would be missing
+        // (found on 2026-12-02: "no spelling switch").
+        val settings = SettingsRepository.getInstance(context)
+        val saved = runBlocking { settings.readSettingsNow() }
+        if (!LaprdusTTS.languageSpellsBySound(Language.effective(saved.forceLanguage, saved.language))) {
+            savedLanguage = saved.language to saved.forceLanguage
+            runBlocking {
+                settings.setLanguage("hr")
+                settings.setForceLanguage(true)
+            }
+        }
         SpeechRequestLog.clear()
+    }
+
+    private var savedLanguage: Pair<String, Boolean>? = null
+
+    @After
+    fun restoreLanguage() {
+        val (language, force) = savedLanguage ?: return
+        runBlocking {
+            val settings = SettingsRepository.getInstance(context)
+            settings.setLanguage(language)
+            settings.setForceLanguage(force)
+        }
     }
 
     /** Opens Settings and waits until TalkBack speaks through this process again. */

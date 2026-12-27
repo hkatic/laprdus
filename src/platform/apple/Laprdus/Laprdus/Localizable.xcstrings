@@ -21,6 +21,12 @@
             "state" : "translated",
             "value" : "%@ (kopija)"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (kopia)"
+          }
         }
       }
     },
@@ -31,6 +37,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ (u ovom jeziku: %2$@)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (w tym języku: %2$@)"
           }
         },
         "sl" : {
@@ -62,6 +74,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
         }
       }
     },
@@ -84,6 +102,12 @@
             "state" : "translated",
             "value" : "%lld ms"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ms"
+          }
         }
       }
     },
@@ -95,16 +119,22 @@
             "value" : "Obrnuti apostrof i kratka oznaka u tekstu mijenjaju brzinu, visinu ili glas"
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obrnuti apostrof i kratka oznaka u tekstu menjaju brzinu, visinu ili glas"
+            "value" : "Grawis i krótki kod w tekście zmieniają szybkość, wysokość lub głos"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Krativec in kratka oznaka v besedilu spremenita hitrost, višino ali glas"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrnuti apostrof i kratka oznaka u tekstu menjaju brzinu, visinu ili glas"
           }
         }
       }
@@ -128,6 +158,12 @@
             "state" : "translated",
             "value" : "O aplikaciji"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informacje"
+          }
         }
       }
     },
@@ -149,6 +185,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Laprdusu"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O aplikacji Laprdus"
           }
         }
       }
@@ -172,6 +214,12 @@
             "state" : "translated",
             "value" : "Dodaj vnos"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj wpis"
+          }
         }
       }
     },
@@ -193,6 +241,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dodaj vnos"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj wpis"
           }
         }
       }
@@ -216,6 +270,12 @@
             "state" : "translated",
             "value" : "Odrasel"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dorosły"
+          }
         }
       }
     },
@@ -237,6 +297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Napredno"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaawansowane"
           }
         }
       }
@@ -260,6 +326,12 @@
             "state" : "translated",
             "value" : "Informacije o aplikaciji"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informacje o aplikacji"
+          }
         }
       }
     },
@@ -281,6 +353,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prednost nastavitev Laprdusa"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadpisywanie ustawień aplikacji"
           }
         }
       }
@@ -304,6 +382,12 @@
             "state" : "translated",
             "value" : "Uporabi uporabniške slovarje"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używaj słowników użytkownika"
+          }
         }
       }
     },
@@ -326,6 +410,12 @@
             "state" : "translated",
             "value" : "Ali ste prepričani, da želite izbrisati ta vnos iz slovarja?"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czy na pewno chcesz usunąć ten wpis ze słownika?"
+          }
         }
       }
     },
@@ -337,16 +427,22 @@
             "value" : "Glasovne oznake s obrnutim apostrofom"
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Glasovne oznake sa obrnutim apostrofom"
+            "value" : "Znaczniki głosowe z grawisem"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glasovne oznake s krativcem"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasovne oznake sa obrnutim apostrofom"
           }
         }
       }
@@ -370,6 +466,12 @@
             "state" : "translated",
             "value" : "Bosanščina"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bośniacki"
+          }
         }
       }
     },
@@ -391,6 +493,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slovenščina"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słoweński"
+          }
+        }
+      }
+    },
+    "Polish" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poljski"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poljski"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poljščina"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polski"
           }
         }
       }
@@ -414,6 +550,12 @@
             "state" : "translated",
             "value" : "Prekliči"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj"
+          }
         }
       }
     },
@@ -435,6 +577,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Razlikuj velike in male črke"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uwzględniaj wielkość liter"
           }
         }
       }
@@ -458,6 +606,12 @@
             "state" : "translated",
             "value" : "Otrok"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziecko"
+          }
         }
       }
     },
@@ -479,6 +633,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Komentar (neobvezno)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komentarz (opcjonalnie)"
           }
         }
       }
@@ -502,6 +662,12 @@
             "state" : "translated",
             "value" : "Pišite avtorju po e-pošti"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyślij e-mail do autora"
+          }
         }
       }
     },
@@ -523,6 +689,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pretvori emodžije v besedilne opise"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamieniaj emoji na ich opisy tekstowe"
           }
         }
       }
@@ -546,6 +718,12 @@
             "state" : "translated",
             "value" : "Avtorske pravice © 2026, Hrvoje Katić"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prawa autorskie © 2026, Hrvoje Katić"
+          }
         }
       }
     },
@@ -567,6 +745,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hrvaščina"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorwacki"
           }
         }
       }
@@ -590,6 +774,12 @@
             "state" : "translated",
             "value" : "Izbriši"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń"
+          }
         }
       }
     },
@@ -611,6 +801,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Izbriši vnos"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń wpis"
           }
         }
       }
@@ -634,6 +830,12 @@
             "state" : "translated",
             "value" : "Želite izbrisati vnos?"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunąć wpis?"
+          }
         }
       }
     },
@@ -655,6 +857,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diagnostika"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostyka"
           }
         }
       }
@@ -678,6 +886,12 @@
             "state" : "translated",
             "value" : "Slovarji"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słowniki"
+          }
         }
       }
     },
@@ -699,6 +913,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vrsta slovarja"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ słownika"
           }
         }
       }
@@ -722,6 +942,12 @@
             "state" : "translated",
             "value" : "Branje števil po števkah"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liczby cyfra po cyfrze"
+          }
         }
       }
     },
@@ -743,6 +969,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Podvoji"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplikuj"
           }
         }
       }
@@ -766,6 +998,12 @@
             "state" : "translated",
             "value" : "Trajanje tišine za vejicami za naraven ritem govora"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Długość ciszy po przecinkach, dla naturalnego rytmu oddechu"
+          }
         }
       }
     },
@@ -788,6 +1026,12 @@
             "state" : "translated",
             "value" : "Trajanje tišine za pikami, klicaji in vprašaji"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Długość ciszy po kropkach, wykrzyknikach i znakach zapytania"
+          }
         }
       }
     },
@@ -799,16 +1043,22 @@
             "value" : "Trajanje tišine između riječi, za polagano i razgovijetno čitanje"
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trajanje tišine između reči, za polagano i razgovetno čitanje"
+            "value" : "Czas ciszy między słowami, do powolnego i wyraźnego czytania"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trajanje tišine med besedami za počasno in razločno branje"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trajanje tišine između reči, za polagano i razgovetno čitanje"
           }
         }
       }
@@ -832,6 +1082,12 @@
             "state" : "translated",
             "value" : "Trajanje tišine ob prehodu v novo vrstico ali odstavek"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Długość ciszy przy przejściu do nowego wiersza lub akapitu"
+          }
         }
       }
     },
@@ -853,6 +1109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uredi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj"
           }
         }
       }
@@ -876,6 +1138,12 @@
             "state" : "translated",
             "value" : "Uredi vnos"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj wpis"
+          }
         }
       }
     },
@@ -897,6 +1165,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slovar emodžijev"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słownik emoji"
           }
         }
       }
@@ -920,6 +1194,100 @@
             "state" : "translated",
             "value" : "Omogoči branje emodžijev"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czytaj emoji"
+          }
+        }
+      }
+    },
+    "English" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engleski"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engleski"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angleščina"
+          }
+        }
+      }
+    },
+    "English (Australia)" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engleski (Australija)"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engleski (Australija)"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angleščina (Avstralija)"
+          }
+        }
+      }
+    },
+    "English (United Kingdom)" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engleski (Ujedinjeno Kraljevstvo)"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engleski (Ujedinjeno Kraljevstvo)"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angleščina (Združeno kraljestvo)"
+          }
+        }
+      }
+    },
+    "English (United States)" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engleski (Sjedinjene Američke Države)"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engleski (Sjedinjene Države)"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angleščina (Združene države Amerike)"
+          }
         }
       }
     },
@@ -941,6 +1309,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vnesite besedilo, ki ga želite slišati…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz tekst, który chcesz usłyszeć…"
           }
         }
       }
@@ -964,6 +1338,12 @@
             "state" : "translated",
             "value" : "Napaka pri sintezi govora"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Błąd podczas syntezy mowy"
+          }
         }
       }
     },
@@ -985,6 +1365,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Napaka pri izbiri jezika"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Błąd podczas wybierania języka"
           }
         }
       }
@@ -1008,6 +1394,12 @@
             "state" : "translated",
             "value" : "Napaka pri izbiri glasu"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Błąd podczas wybierania głosu"
+          }
         }
       }
     },
@@ -1029,6 +1421,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Napaka pri zagonu govornega sintetizatorja"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Błąd podczas uruchamiania syntezatora mowy"
           }
         }
       }
@@ -1052,6 +1450,12 @@
             "state" : "translated",
             "value" : "Napaka: %@"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Błąd: %@"
+          }
         }
       }
     },
@@ -1073,6 +1477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ženski"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Żeński"
           }
         }
       }
@@ -1096,6 +1506,12 @@
             "state" : "translated",
             "value" : "Vsili višino glasu v Laprdusu"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wymuś wysokość głosu Laprdusa"
+          }
         }
       }
     },
@@ -1117,6 +1533,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vsili hitrost govora v Laprdusu"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wymuś tempo mowy Laprdusa"
           }
         }
       }
@@ -1140,6 +1562,12 @@
             "state" : "translated",
             "value" : "Povečaj glasnost govora"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wzmocnij głośność mowy"
+          }
         }
       }
     },
@@ -1161,6 +1589,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vsili glasnost govora v Laprdusu"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wymuś głośność mowy Laprdusa"
           }
         }
       }
@@ -1184,6 +1618,12 @@
             "state" : "translated",
             "value" : "Glasnejši govor za hrupno okolje in telefonsko slušalko. Govor je občutno glasnejši; najmočnejši vrhovi so zglajeni, da se zvok ne popači"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Głośniejsza mowa w hałaśliwych miejscach i w słuchawce telefonu. Znacznie głośniejsza; najsilniejsze szczyty są zaokrąglane, aby dźwięk nigdy się nie zniekształcał"
+          }
         }
       }
     },
@@ -1205,6 +1645,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Formantni glas"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Głos formantowy"
           }
         }
       }
@@ -1228,6 +1674,12 @@
             "state" : "translated",
             "value" : "Jezik"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Język"
+          }
         }
       }
     },
@@ -1250,6 +1702,12 @@
             "state" : "translated",
             "value" : "Laprdus Retro TTS (pretvorba besedila v govor)"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laprdus Retro TTS (zamiana tekstu na mowę)"
+          }
         }
       }
     },
@@ -1258,6 +1716,12 @@
       "isCommentAutoGenerated" : true,
       "localizations" : {
         "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laprdus TTS"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laprdus TTS"
@@ -1284,6 +1748,12 @@
             "state" : "translated",
             "value" : "Pravne informacije"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informacje prawne"
+          }
         }
       }
     },
@@ -1305,6 +1775,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nalaganje…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wczytywanie…"
           }
         }
       }
@@ -1328,6 +1804,12 @@
             "state" : "translated",
             "value" : "Glavno"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Główne"
+          }
         }
       }
     },
@@ -1349,6 +1831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glavni slovar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słownik główny"
           }
         }
       }
@@ -1372,6 +1860,12 @@
             "state" : "translated",
             "value" : "Moški"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Męski"
+          }
         }
       }
     },
@@ -1393,6 +1887,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ujemanje samo s celo besedo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopasowuj tylko całe słowa"
           }
         }
       }
@@ -1416,6 +1916,12 @@
             "state" : "translated",
             "value" : "Ni še vnosov. Za dodajanje tapnite +."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak wpisów. Stuknij +, aby dodać wpis."
+          }
         }
       }
     },
@@ -1437,6 +1943,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Izvirno besedilo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekst oryginalny"
           }
         }
       }
@@ -1460,6 +1972,12 @@
             "state" : "translated",
             "value" : "Premor za vejicami"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauza po przecinkach"
+          }
         }
       }
     },
@@ -1481,6 +1999,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Premor za povedmi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauza po zdaniach"
           }
         }
       }
@@ -1504,6 +2028,12 @@
             "state" : "translated",
             "value" : "Premor ob novi vrstici"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauza przy nowym wierszu"
+          }
         }
       }
     },
@@ -1515,16 +2045,22 @@
             "value" : "Pauza između riječi"
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pauza između reči"
+            "value" : "Pauza między słowami"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Premor med besedami"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauza između reči"
           }
         }
       }
@@ -1548,6 +2084,12 @@
             "state" : "translated",
             "value" : "Beri števila kot posamezne števke (123 → ena dva tri)"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czytaj liczby jako pojedyncze cyfry (123 → jeden dwa trzy)"
+          }
         }
       }
     },
@@ -1569,6 +2111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preberite licenco GPL 3.0 na spletu"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeczytaj licencję GPL 3.0 w internecie"
           }
         }
       }
@@ -1592,6 +2140,12 @@
             "state" : "translated",
             "value" : "Preberite pravilnik o zasebnosti na spletu"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeczytaj politykę prywatności w internecie"
+          }
         }
       }
     },
@@ -1613,6 +2167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Premori med branjem"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauzy podczas czytania"
           }
         }
       }
@@ -1636,6 +2196,12 @@
             "state" : "translated",
             "value" : "Posneti glas"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Głos nagrany"
+          }
         }
       }
     },
@@ -1658,6 +2224,12 @@
             "state" : "translated",
             "value" : "Nadomestna izgovarjava"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wymowa zastępcza"
+          }
         }
       }
     },
@@ -1669,16 +2241,22 @@
             "value" : "Vrati zadanu pauzu između riječi"
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vrati podrazumevanu pauzu između reči"
+            "value" : "Przywróć domyślną pauzę między słowami"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obnovi privzeti premor med besedami"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati podrazumevanu pauzu između reči"
           }
         }
       }
@@ -1702,6 +2280,12 @@
             "state" : "translated",
             "value" : "Obnovi privzeto višino glasu"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślną wysokość głosu"
+          }
         }
       }
     },
@@ -1723,6 +2307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obnovi privzeto hitrost govora"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślne tempo mowy"
           }
         }
       }
@@ -1746,6 +2336,12 @@
             "state" : "translated",
             "value" : "Obnovi privzeto glasnost govora"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślną głośność mowy"
+          }
         }
       }
     },
@@ -1767,6 +2363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obnovi privzeto hitrost črkovanja"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślne tempo literowania"
           }
         }
       }
@@ -1790,6 +2392,12 @@
             "state" : "translated",
             "value" : "Shrani"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowaj"
+          }
         }
       }
     },
@@ -1811,6 +2419,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Izberite vrsto slovarja"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz typ słownika"
           }
         }
       }
@@ -1834,6 +2448,12 @@
             "state" : "translated",
             "value" : "Izberite jezik, v katerem govorijo glasovi"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz język, w którym mówią głosy"
+          }
         }
       }
     },
@@ -1855,6 +2475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Izberite glas za sintezo govora"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz głos do syntezy mowy"
           }
         }
       }
@@ -1878,6 +2504,12 @@
             "state" : "translated",
             "value" : "Starejši"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starszy"
+          }
         }
       }
     },
@@ -1899,6 +2531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Srbščina"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serbski"
           }
         }
       }
@@ -1922,6 +2560,12 @@
             "state" : "translated",
             "value" : "Nastavitve"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawienia"
+          }
         }
       }
     },
@@ -1943,6 +2587,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nastavitve in slovarji niso v skupni rabi s sistemskimi glasovi. Ponovna namestitev Laprdusa bi morala odpraviti težavo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawienia i słowniki nie są udostępniane głosom systemowym. Ponowna instalacja Laprdusa powinna rozwiązać ten problem."
           }
         }
       }
@@ -1966,6 +2616,40 @@
             "state" : "translated",
             "value" : "Pojoči glas"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Głos śpiewający"
+          }
+        }
+      }
+    },
+    "Spanish" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Španjolski"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Španski"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Španščina"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiszpański"
+          }
         }
       }
     },
@@ -1987,6 +2671,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preberi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeczytaj"
           }
         }
       }
@@ -2010,6 +2700,12 @@
             "state" : "translated",
             "value" : "Prebere vneseno besedilo"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odczytuje wpisany tekst"
+          }
         }
       }
     },
@@ -2031,6 +2727,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Govor"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mowa"
           }
         }
       }
@@ -2054,6 +2756,12 @@
             "state" : "translated",
             "value" : "Višina glasu"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysokość głosu"
+          }
         }
       }
     },
@@ -2075,6 +2783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hitrost govora"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo mowy"
           }
         }
       }
@@ -2098,6 +2812,12 @@
             "state" : "translated",
             "value" : "Glasnost govora"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Głośność mowy"
+          }
         }
       }
     },
@@ -2119,6 +2839,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nižje vrednosti dodajo daljše premore za vsakim znakom. Znaki se vedno izgovarjajo z običajno hitrostjo govora. 100% ne doda premora; privzeto je 50%."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niższe wartości wydłużają pauzę po każdym znaku. Znaki są zawsze wymawiane w zwykłym tempie mowy. 100% nie dodaje pauzy; domyślnie 50%."
           }
         }
       }
@@ -2142,6 +2868,12 @@
             "state" : "translated",
             "value" : "Slovar črkovanja"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słownik literowania"
+          }
         }
       }
     },
@@ -2163,6 +2895,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Črkuj z glasovi črk"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Literuj dźwiękami liter"
           }
         }
       }
@@ -2186,6 +2924,12 @@
             "state" : "translated",
             "value" : "Izklopljeno: imena črk (be, ce, de). Vklopljeno: glasovi črk (b, c, d) pri črkovanju in tipkanju"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłączone: nazwy liter (be, ce, de). Włączone: dźwięki liter (b, c, d), podczas literowania i pisania"
+          }
         }
       }
     },
@@ -2207,6 +2951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hitrost črkovanja"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo literowania"
           }
         }
       }
@@ -2230,6 +2980,12 @@
             "state" : "translated",
             "value" : "Ustavi"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatrzymaj"
+          }
         }
       }
     },
@@ -2251,6 +3007,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ustavi trenutni govor"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatrzymuje bieżącą mowę"
           }
         }
       }
@@ -2274,6 +3036,12 @@
             "state" : "translated",
             "value" : "Podpora"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wsparcie"
+          }
         }
       }
     },
@@ -2295,6 +3063,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Polje za vnos besedila, ki bo prebrano"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pole na tekst, który zostanie odczytany"
           }
         }
       }
@@ -2318,6 +3092,12 @@
             "state" : "translated",
             "value" : "Besedilo za branje"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekst do odczytania"
+          }
         }
       }
     },
@@ -2339,6 +3119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To polje je obvezno"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To pole jest wymagane"
           }
         }
       }
@@ -2362,6 +3148,12 @@
             "state" : "translated",
             "value" : "Uporabi prilagojeno izgovarjavo besed iz uporabniških slovarjev"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używaj własnej wymowy słów ze słowników użytkownika"
+          }
         }
       }
     },
@@ -2383,6 +3175,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prezri višino glasu, ki jo zahteva aplikacija. Sicer višina glasu aplikacije zviša ali zniža višino glasu v Laprdusu"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignoruj wysokość głosu, której żąda aplikacja. W przeciwnym razie wysokość głosu aplikacji podwyższa lub obniża wysokość głosu Laprdusa"
           }
         }
       }
@@ -2406,6 +3204,12 @@
             "state" : "translated",
             "value" : "Prezri hitrost, ki jo zahteva aplikacija. Sicer hitrost aplikacije pospeši ali upočasni hitrost govora v Laprdusu"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignoruj tempo mowy, którego żąda aplikacja. W przeciwnym razie tempo aplikacji przyspiesza lub spowalnia tempo mowy Laprdusa"
+          }
         }
       }
     },
@@ -2427,6 +3231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uporabi nastavitve glasnosti v Laprdusu namesto nastavitev aplikacije"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używaj ustawień głośności Laprdusa zamiast ustawień aplikacji"
           }
         }
       }
@@ -2450,6 +3260,12 @@
             "state" : "translated",
             "value" : "Različica: %1$@ (gradnja %2$@)"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wersja: %1$@ (kompilacja %2$@)"
+          }
         }
       }
     },
@@ -2471,6 +3287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glas"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Głos"
           }
         }
       }
@@ -2494,6 +3316,12 @@
             "state" : "translated",
             "value" : "Intonacija"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intonacja"
+          }
         }
       }
     },
@@ -2515,6 +3343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obseg spreminjanja višine glasu: 0% pomeni enoličen govor, 50% naravno spreminjanje, 100% največje spreminjanje"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakres zmian wysokości głosu: 0% to mowa monotonna, 50% naturalne zmiany, 100% największe"
           }
         }
       }
@@ -2538,6 +3372,12 @@
             "state" : "translated",
             "value" : "Pospešek"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przyspieszenie"
+          }
         }
       }
     },
@@ -2559,6 +3399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pomnoži hitrost govora, tako da zgornja meja razpona doseže višjo ali nižjo hitrost"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mnoży tempo mowy, dzięki czemu górna granica zakresu tempa sięga wyższego lub niższego tempa"
           }
         }
       }
@@ -2582,6 +3428,12 @@
             "state" : "translated",
             "value" : "%1$@ (do %2$lld besed/min)"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (do %2$lld słów/min)"
+          }
         }
       }
     },
@@ -2603,6 +3455,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obnovi privzeto intonacijo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślną intonację"
           }
         }
       }
@@ -2626,6 +3484,12 @@
             "state" : "translated",
             "value" : "Obnovi privzeti pospešek"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślne przyspieszenie"
+          }
         }
       }
     },
@@ -2647,6 +3511,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Velikost glave"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozmiar głowy"
           }
         }
       }
@@ -2670,6 +3540,12 @@
             "state" : "translated",
             "value" : "Dolžina govornega trakta: 0 % veliko daljši (nižji formanti, velikan), 50 % glas, kakršen je, 100 % veliko krajši (višji formanti, otrok)"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Długość kanału głosowego: 0% znacznie dłuższy (niższe formanty, olbrzym), 50% głos bez zmian, 100% znacznie krótszy (wyższe formanty, dziecko)"
+          }
         }
       }
     },
@@ -2691,6 +3567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obnovi privzeto velikost glave"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślny rozmiar głowy"
           }
         }
       }
@@ -2714,6 +3596,12 @@
             "state" : "translated",
             "value" : "Dih"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oddech"
+          }
         }
       }
     },
@@ -2735,6 +3623,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dih v glasu: 0 % napet, trd glas, 50 % glas, kakršen je, 100 % šepet (formantni glasovi)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oddech w głosie: 0% głos napięty, twardy, 50% głos bez zmian, 100% szept (głosy formantowe)"
           }
         }
       }
@@ -2758,6 +3652,12 @@
             "state" : "translated",
             "value" : "Obnovi privzeti dih"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślny oddech"
+          }
         }
       }
     },
@@ -2779,6 +3679,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hrapavost"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chropowatość"
           }
         }
       }
@@ -2802,6 +3708,12 @@
             "state" : "translated",
             "value" : "Hrapavost glasu: 0 % povsem miren glas, 50 % glas, kakršen je, nad 50 % hripavost, ki narašča do 100 % (formantni glasovi)"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chropowatość głosu: 0% głos idealnie równy, 50% głos bez zmian, powyżej 50% chrypka narastająca do 100% (głosy formantowe)"
+          }
         }
       }
     },
@@ -2823,6 +3735,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obnovi privzeto hrapavost"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślną chropowatość"
           }
         }
       }
@@ -2846,6 +3764,12 @@
             "state" : "translated",
             "value" : "Svetlost"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jasność"
+          }
         }
       }
     },
@@ -2867,6 +3791,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Barva tona: 0 % temno, 50 % glas, kakršen je, 100 % ostro; nižje vrednosti omilijo tudi glasove, kot sta s in š"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barwa głosu: 0% matowa, 50% głos bez zmian, 100% ostra; niższe wartości łagodzą też głoski takie jak s i sz"
           }
         }
       }
@@ -2890,6 +3820,12 @@
             "state" : "translated",
             "value" : "Obnovi privzeto svetlost"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślną jasność"
+          }
         }
       }
     },
@@ -2911,6 +3847,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Naglasni slovar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słownik akcentów"
           }
         }
       }
@@ -2934,6 +3876,12 @@
             "state" : "translated",
             "value" : "Vnos (beseda, osnova, seznam oblik ali glagol z naglasom)"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpis (słowo, temat, lista form lub czasownik z akcentem)"
+          }
         }
       }
     },
@@ -2955,6 +3903,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vrsta vnosa"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rodzaj wpisu"
           }
         }
       }
@@ -2978,6 +3932,12 @@
             "state" : "translated",
             "value" : "Beseda"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słowo"
+          }
         }
       }
     },
@@ -2999,6 +3959,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glagol"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czasownik"
           }
         }
       }
@@ -3022,6 +3988,12 @@
             "state" : "translated",
             "value" : "Vsi jeziki"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie języki"
+          }
         }
       }
     },
@@ -3043,6 +4015,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vnos ni veljaven: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpis jest nieprawidłowy: %@"
           }
         }
       }
@@ -3066,6 +4044,12 @@
             "state" : "translated",
             "value" : "Oznake: ' pred naglašenim samoglasnikom (ton se izbere samodejno), ^ padajoči naglas, / rastoči naglas, : za dolgim samoglasnikom, * na koncu osnove (kontr'o:l* zajame kontróla, kontróle, kontrólom), | med oblikami (sign'a:l|a|u|om). Glagol: celotna osnova, = in razred (ur'e:d=i<p za uréditi, urédim) ali koren z dolgim ije (dijel:i za podijeliti)."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oznaczenia: ' przed akcentowaną samogłoską (ton zostanie dobrany automatycznie), ^ akcent opadający, / akcent wznoszący, : po długiej samogłosce, * na końcu tematu (kontr'o:l* obejmuje kontróla, kontróle, kontrólom), | między formami (sign'a:l|a|u|om). Czasownik: cały temat, = i klasa (ur'e:d=i<p dla uréditi, urédim) albo rdzeń z długim ije (dijel:i dla podijeliti)."
+          }
         }
       }
     },
@@ -3087,6 +4071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Izberite jezik slovarja"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz język słownika"
           }
         }
       }
@@ -3110,6 +4100,12 @@
             "state" : "translated",
             "value" : "Vnosi za posamezen jezik veljajo samo, ko se govori ta jezik, in imajo prednost pred vnosi za vse jezike."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisy dla jednego języka obowiązują tylko wtedy, gdy mowa jest w tym języku, i mają pierwszeństwo przed wpisami dla wszystkich języków."
+          }
         }
       }
     },
@@ -3131,6 +4127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nizki toni"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tony niskie"
           }
         }
       }
@@ -3154,6 +4156,12 @@
             "state" : "translated",
             "value" : "Nizki toni, pod 200 Hz: 0 % šibkejši za 12 dB, 50 % zvok, kakršen je, 100 % močnejši za 12 dB"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tony niskie, poniżej 200 Hz: 0% słabsze o 12 dB, 50% dźwięk bez zmian, 100% mocniejsze o 12 dB"
+          }
         }
       }
     },
@@ -3175,6 +4183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obnovi privzete nizke tone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślne tony niskie"
           }
         }
       }
@@ -3198,6 +4212,12 @@
             "state" : "translated",
             "value" : "Visoki toni"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tony wysokie"
+          }
         }
       }
     },
@@ -3220,6 +4240,12 @@
             "state" : "translated",
             "value" : "Visoki toni, nad 4 kHz: 0 % šibkejši za 12 dB, 50 % zvok, kakršen je, 100 % močnejši za 12 dB"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tony wysokie, powyżej 4 kHz: 0% słabsze o 12 dB, 50% dźwięk bez zmian, 100% mocniejsze o 12 dB"
+          }
         }
       }
     },
@@ -3241,6 +4267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obnovi privzete visoke tone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślne tony wysokie"
           }
         }
       }
@@ -3265,6 +4297,12 @@
             "state" : "translated",
             "value" : "%lld %%"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%%"
+          }
         }
       }
     },
@@ -3286,6 +4324,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Srednji toni"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tony średnie"
           }
         }
       }
@@ -3309,6 +4353,12 @@
             "state" : "translated",
             "value" : "Srednji toni, okoli 1 kHz (od 500 Hz do 2 kHz): 0 % šibkejši za 12 dB, 50 % zvok, kakršen je, 100 % močnejši za 12 dB"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tony średnie, około 1 kHz (od 500 Hz do 2 kHz): 0% słabsze o 12 dB, 50% dźwięk bez zmian, 100% mocniejsze o 12 dB"
+          }
         }
       }
     },
@@ -3330,6 +4380,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obnovi privzete srednje tone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślne tony średnie"
           }
         }
       }
@@ -3353,6 +4409,12 @@
             "state" : "translated",
             "value" : "Obnovi privzeti premor za povedmi"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślną pauzę po zdaniach"
+          }
         }
       }
     },
@@ -3374,6 +4436,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obnovi privzeti premor za vejicami"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślną pauzę po przecinkach"
           }
         }
       }
@@ -3397,6 +4465,12 @@
             "state" : "translated",
             "value" : "Obnovi privzeti premor ob novi vrstici"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślną pauzę przy nowym wierszu"
+          }
         }
       }
     },
@@ -3408,16 +4482,22 @@
             "value" : "Više postavki glasa"
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Više podešavanja glasa"
+            "value" : "Więcej ustawień głosu"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Več nastavitev glasu"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Više podešavanja glasa"
           }
         }
       }
@@ -3430,16 +4510,22 @@
             "value" : "Ubrzanje, intonacija, pojačanje glasnoće, kvaliteta glasa te niski, srednji i visoki tonovi"
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ubrzanje, intonacija, pojačanje jačine, kvalitet glasa i niski, srednji i visoki tonovi"
+            "value" : "Przyspieszenie, intonacja, wzmocnienie głośności, jakość głosu, tony niskie, średnie i wysokie"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pospešek, intonacija, povečanje glasnosti, kakovost glasu ter nizki, srednji in visoki toni"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubrzanje, intonacija, pojačanje jačine, kvalitet glasa i niski, srednji i visoki tonovi"
           }
         }
       }
@@ -3452,16 +4538,22 @@
             "value" : "Pauze nakon rečenica, zareza i novih redaka, pauza između riječi i brzina slovkanja"
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pauze posle rečenica, zareza i novih redova, pauza između reči i brzina sricanja"
+            "value" : "Pauzy po zdaniach, po przecinkach i przy nowym wierszu, pauza między słowami i tempo literowania"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Premori za povedmi, vejicami in ob novih vrsticah, premor med besedami in hitrost črkovanja"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauze posle rečenica, zareza i novih redova, pauza između reči i brzina sricanja"
           }
         }
       }
@@ -3474,16 +4566,22 @@
             "value" : "Kad je uključeno, Laprdus zadržava svoju brzinu, visinu ili glasnoću, bez obzira na to što aplikacija traži."
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kad je uključeno, Laprdus zadržava svoju brzinu, visinu ili jačinu, bez obzira na to šta aplikacija traži."
+            "value" : "Gdy włączone, Laprdus zachowuje własne tempo, wysokość lub głośność, bez względu na to, czego żąda aplikacja."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ko je vklopljeno, Laprdus ohrani svojo hitrost, višino ali glasnost, ne glede na to, kaj zahteva aplikacija."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kad je uključeno, Laprdus zadržava svoju brzinu, visinu ili jačinu, bez obzira na to šta aplikacija traži."
           }
         }
       }
@@ -3496,16 +4594,22 @@
             "value" : "Glasovne oznake kratke su oznake u tekstu koje mijenjaju brzinu, visinu ili glas. Znamenku po znamenku, 123 se čita kao jedan dva tri."
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Glasovne oznake su kratke oznake u tekstu koje menjaju brzinu, visinu ili glas. Cifru po cifru, 123 se čita kao jedan dva tri."
+            "value" : "Znaczniki głosowe to krótkie kody w tekście, które zmieniają tempo, wysokość lub głos. Cyfra po cyfrze 123 czytane jest jako jeden dwa trzy."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glasovne oznake so kratke oznake v besedilu, ki spremenijo hitrost, višino ali glas. Po števkah se 123 prebere kot ena dva tri."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasovne oznake su kratke oznake u tekstu koje menjaju brzinu, visinu ili glas. Cifru po cifru, 123 se čita kao jedan dva tri."
           }
         }
       }
@@ -3518,16 +4622,22 @@
             "value" : "Svoje unose uređujete na kartici Rječnici."
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Svoje unose uređujete na kartici Rečnici."
+            "value" : "Własne wpisy edytujesz na karcie Słowniki."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Svoje vnose urejate na zavihku Slovarji."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svoje unose uređujete na kartici Rečnici."
           }
         }
       }
@@ -3540,16 +4650,22 @@
             "value" : "Ubrzanje množi brzinu govora. Intonacija na 0% zvuči monotono. Pojačanje glasnoće namijenjeno je bučnim mjestima i slušalici telefona."
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ubrzanje množi brzinu govora. Intonacija na 0% zvuči monotono. Pojačanje jačine namenjeno je bučnim mestima i slušalici telefona."
+            "value" : "Przyspieszenie mnoży tempo mowy. Intonacja 0% to głos monotonny. Wzmocnienie głośności jest przeznaczone do głośnych miejsc i słuchawki telefonu."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pospešek pomnoži hitrost govora. Intonacija pri 0 % zveni enolično. Povečanje glasnosti je namenjeno hrupnemu okolju in telefonski slušalki."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubrzanje množi brzinu govora. Intonacija na 0% zvuči monotono. Pojačanje jačine namenjeno je bučnim mestima i slušalici telefona."
           }
         }
       }
@@ -3562,16 +4678,22 @@
             "value" : "Kvaliteta glasa"
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kvalitet glasa"
+            "value" : "Jakość głosu"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kakovost glasu"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvalitet glasa"
           }
         }
       }
@@ -3584,16 +4706,22 @@
             "value" : "50% je glas kakav jest. Dah i hrapavost mijenjaju samo formantne glasove."
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "50% je glas kakav jeste. Dah i hrapavost menjaju samo formantne glasove."
+            "value" : "50% to głos bez zmian. Oddech i chropowatość zmieniają tylko głosy formantowe."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "50 % je glas, kakršen je. Dih in hrapavost spremenita samo formantne glasove."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50% je glas kakav jeste. Dah i hrapavost menjaju samo formantne glasove."
           }
         }
       }
@@ -3606,16 +4734,22 @@
             "value" : "Niski, srednji i visoki tonovi"
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niski, srednji i visoki tonovi"
+            "value" : "Tony niskie, średnie i wysokie"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nizki, srednji in visoki toni"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niski, srednji i visoki tonovi"
           }
         }
       }
@@ -3628,16 +4762,22 @@
             "value" : "50% je zvuk kakav jest, 0% je slabiji za 12 dB, a 100% jači za 12 dB."
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "50% je zvuk kakav jeste, 0% je slabiji za 12 dB, a 100% jači za 12 dB."
+            "value" : "50% to dźwięk bez zmian, 0% jest o 12 dB słabsze, a 100% o 12 dB mocniejsze."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "50 % je zvok, kakršen je, 0 % je šibkejši za 12 dB, 100 % pa močnejši za 12 dB."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50% je zvuk kakav jeste, 0% je slabiji za 12 dB, a 100% jači za 12 dB."
           }
         }
       }
@@ -3650,16 +4790,22 @@
             "value" : "Koliko dugo Laprdus šuti, u milisekundama."
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Koliko dugo Laprdus ćuti, u milisekundama."
+            "value" : "Jak długo Laprdus milczy, w milisekundach."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kako dolgo Laprdus molči, v milisekundah."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koliko dugo Laprdus ćuti, u milisekundama."
           }
         }
       }
@@ -3672,16 +4818,22 @@
             "value" : "Slovkanje"
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sricanje"
+            "value" : "Literowanie"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Črkovanje"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sricanje"
           }
         }
       }
@@ -3694,16 +4846,22 @@
             "value" : "Niže vrijednosti dodaju dužu pauzu nakon svakog znaka."
           }
         },
-        "sr" : {
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niže vrednosti dodaju dužu pauzu posle svakog znaka."
+            "value" : "Niższe wartości wydłużają pauzę po każdym znaku."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nižje vrednosti dodajo daljši premor za vsakim znakom."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niže vrednosti dodaju dužu pauzu posle svakog znaka."
           }
         }
       }

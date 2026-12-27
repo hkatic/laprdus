@@ -838,6 +838,27 @@ api! {
         handle.as_ref().map_or(std::ptr::null(), |h| c_str(h.engine.language().code()))
     }
 
+    fn laprdus_language_spells_by_sound(language: *const c_char) -> i32 = LAPRDUS_ERROR_INVALID_PARAMETER => {
+        match string(language).and_then(|tag| Language::parse(&tag)) {
+            Some(language) => i32::from(language.spells_by_sound()),
+            None => LAPRDUS_ERROR_INVALID_PARAMETER,
+        }
+    }
+
+    fn laprdus_resolve_language(language: *const c_char, chosen_english: *const c_char, system_region: *const c_char) -> *const c_char = std::ptr::null() => {
+        let chosen = string(chosen_english).and_then(|tag| Language::parse(&tag));
+        let region = string(system_region).filter(|region| !region.is_empty());
+        string(language)
+            .and_then(|tag| Language::resolve(&tag, chosen, region.as_deref()))
+            .map_or(std::ptr::null(), |language| c_str(language.code()))
+    }
+
+    fn laprdus_get_dictionary_code(language: *const c_char) -> *const c_char = std::ptr::null() => {
+        string(language)
+            .and_then(|tag| Language::parse(&tag))
+            .map_or(std::ptr::null(), |language| c_str(language.dictionary_code()))
+    }
+
     // Pronunciation dictionary
 
     fn laprdus_load_dictionary(handle: LaprdusHandle, dictionary_path: *const c_char) -> LaprdusError = LAPRDUS_ERROR_LOAD_FAILED => {

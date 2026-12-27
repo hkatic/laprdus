@@ -22,6 +22,7 @@ const NO_DATA: &str = "/nonexistent/laprdus-data";
 
 /// `LaprdusSpellingMode` and `LaprdusNumberMode` of the header.
 const LAPRDUS_SPELLING_LETTER_NAMES: c_int = 0;
+const LAPRDUS_SPELLING_LETTER_SOUNDS: c_int = 1;
 const LAPRDUS_NUMBER_MODE_WHOLE: c_int = 0;
 
 /// The directory of `Josip.bin`.
@@ -271,7 +272,7 @@ fn c_api_lists_voices() {
 
     assert_eq!(default_voice(), "zvonko");
     // SAFETY: no arguments.
-    assert_eq!(unsafe { laprdus_get_language_count() }, 4);
+    assert_eq!(unsafe { laprdus_get_language_count() }, 9);
 }
 
 /// C API initializes with voice
@@ -549,20 +550,25 @@ fn old_voice_ids_load_the_renamed_voices() {
     assert!(voice_info_by_id(None).is_err());
 }
 
-/// The four languages are listed and Zvonko is the default voice
+/// The languages are listed and Zvonko is the default voice
 #[test]
-fn the_four_languages_are_listed_and_zvonko_is_the_default_voice() {
+fn the_languages_are_listed_and_zvonko_is_the_default_voice() {
     assert_eq!(default_voice(), "zvonko");
     let zvonko = voice_info_by_id(Some(&default_voice())).expect("the default voice");
     assert!(zvonko.data_filename.is_null());
 
     // SAFETY: no arguments.
-    assert_eq!(unsafe { laprdus_get_language_count() }, 4);
-    const EXPECTED: [(&str, &str, u16, &str, &str); 4] = [
+    assert_eq!(unsafe { laprdus_get_language_count() }, 9);
+    const EXPECTED: [(&str, &str, u16, &str, &str); 9] = [
         ("hr-HR", "hr", 0x041A, "Croatian", "Hrvatski"),
         ("sr-RS", "sr", 0x081A, "Serbian", "Srpski"),
         ("bs-BA", "bs", 0x141A, "Bosnian", "Bosanski"),
         ("sl-SI", "sl", 0x0424, "Slovenian", "Slovenščina"),
+        ("pl-PL", "pl", 0x0415, "Polish", "Polski"),
+        ("es-419", "es", 0x580A, "Spanish", "Español"),
+        ("en-US", "en_us", 0x0409, "English (United States)", "English (United States)"),
+        ("en-GB", "en_gb", 0x0809, "English (United Kingdom)", "English (United Kingdom)"),
+        ("en-AU", "en_au", 0x0C09, "English (Australia)", "English (Australia)"),
     ];
     // SAFETY: all zero is a valid value of the structure (pointers and an integer).
     let mut info: LaprdusLanguageInfo = unsafe { std::mem::zeroed() };
@@ -578,16 +584,119 @@ fn the_four_languages_are_listed_and_zvonko_is_the_default_voice() {
     // SAFETY: an index past the end and a NULL out pointer are what the call
     // is asked to refuse.
     unsafe {
-        assert_eq!(laprdus_get_language_info(4, &mut info), LAPRDUS_ERROR_INVALID_PARAMETER);
+        assert_eq!(laprdus_get_language_info(9, &mut info), LAPRDUS_ERROR_INVALID_PARAMETER);
         assert_eq!(laprdus_get_language_info(0, null_mut()), LAPRDUS_ERROR_INVALID_PARAMETER);
     }
 
-    // Every voice's native language is one of the four
+    // Every voice's native language is one of the first four: no voice is
+    // natively Slovenian, Polish, Spanish or English; the formant voices speak
+    // them when asked, the singing presets Slovenian and Polish
     // SAFETY: no arguments.
     for i in 0..unsafe { laprdus_get_voice_count() } {
         let code = text(voice_info(i).expect("a voice").language_code);
         assert!(["hr-HR", "sr-RS", "bs-BA", "sl-SI"].contains(&code.as_str()), "{code}");
     }
+}
+
+/// English is three languages: the region chooses the accent, English alone
+/// is the user's choice, then the system's region, then American; and only
+/// Michael, John and Chris speak it
+#[test]
+fn english_is_three_accents_and_three_voices() {
+    let resolve = |tag: &str, chosen: Option<&str>, region: Option<&str>| -> Option<String> {
+        let tag = CString::new(tag).unwrap();
+        let chosen = chosen.map(|chosen| CString::new(chosen).unwrap());
+        let region = region.map(|region| CString::new(region).unwrap());
+        // SAFETY: C strings that live through the call, or NULL.
+        let code = unsafe {
+            laprdus_resolve_language(
+                tag.as_ptr(),
+                chosen.as_ref().map_or(std::ptr::null(), |chosen| chosen.as_ptr()),
+                region.as_ref().map_or(std::ptr::null(), |region| region.as_ptr()),
+            )
+        };
+        (!code.is_null()).then(|| text(code))
+    };
+    for (tag, chosen, region, code) in [
+        ("en-US", None, None, Some("en-US")),
+        ("en_GB", Some("en-AU"), Some("US"), Some("en-GB")),
+        ("en-AU", Some("en-US"), Some("GB"), Some("en-AU")),
+        ("en", None, None, Some("en-US")),
+        ("en", Some("en-GB"), Some("AU"), Some("en-GB")),
+        ("en", None, Some("AU"), Some("en-AU")),
+        ("English", None, Some("gb"), Some("en-GB")),
+        ("en-001", None, Some("DE"), Some("en-US")),
+        ("eng", Some("hr"), None, Some("en-US")),
+        ("en-NZ", Some("en-US"), None, Some("en-AU")),
+        ("en-IE", None, None, Some("en-GB")),
+        ("en-CA", Some("en-GB"), None, Some("en-US")),
+        ("sl", Some("en-GB"), Some("AU"), Some("sl-SI")),
+        ("de", Some("en-GB"), Some("AU"), None),
+    ] {
+        assert_eq!(resolve(tag, chosen, region).as_deref(), code, "{tag} {chosen:?} {region:?}");
+    }
+    // SAFETY: NULL is what the call is asked to refuse.
+    assert!(unsafe { laprdus_resolve_language(std::ptr::null(), std::ptr::null(), std::ptr::null()) }.is_null());
+
+    // One set of dictionary files for the three accents
+    let dictionary = |tag: &str| -> Option<String> {
+        let tag = CString::new(tag).unwrap();
+        // SAFETY: a C string that lives through the call.
+        let code = unsafe { laprdus_get_dictionary_code(tag.as_ptr()) };
+        (!code.is_null()).then(|| text(code))
+    };
+    for (tag, code) in [
+        ("en-US", Some("en")),
+        ("en_gb", Some("en")),
+        ("en-AU", Some("en")),
+        ("en", Some("en")),
+        ("hr", Some("hr")),
+        ("sr-RS", Some("sr")),
+        ("bs", Some("bs")),
+        ("slv", Some("sl")),
+        ("de", None),
+        ("", None),
+    ] {
+        assert_eq!(dictionary(tag).as_deref(), code, "{tag}");
+    }
+    // SAFETY: NULL is what the call is asked to refuse.
+    assert!(unsafe { laprdus_get_dictionary_code(std::ptr::null()) }.is_null());
+
+    let name = |voice: &str, tag: &str| -> Option<String> {
+        let (voice, tag) = (CString::new(voice).unwrap(), CString::new(tag).unwrap());
+        // SAFETY: C strings that live through the call.
+        let name = unsafe { laprdus_get_voice_name(voice.as_ptr(), tag.as_ptr()) };
+        (!name.is_null()).then(|| text(name))
+    };
+    for tag in ["en-US", "en-GB", "en-AU"] {
+        assert_eq!(name("zvonko", tag).as_deref(), Some("Michael"), "{tag}");
+        assert_eq!(name("stojan", tag).as_deref(), Some("John"), "{tag}");
+        assert_eq!(name("mirsad", tag).as_deref(), Some("Chris"), "{tag}");
+        for voice in ["josip", "detence", "baba", "djedo", "orguljas", "dalmacija_klapa", "becarac", "solunac"] {
+            assert_eq!(name(voice, tag), None, "{voice} {tag}");
+        }
+    }
+
+    // The language set changes what is said: the same digits, three readings
+    let engine = Engine::formant("zvonko");
+    let mut heard = Vec::new();
+    for tag in ["hr", "en-US", "en-GB", "en-AU"] {
+        assert_eq!(engine.set_language(Some(tag)), LAPRDUS_OK, "{tag}");
+        heard.push(engine.speak("The car is hard to start: 105."));
+    }
+    for (i, first) in heard.iter().enumerate() {
+        assert!(!first.is_empty());
+        for second in &heard[i + 1..] {
+            assert!(first != second);
+        }
+    }
+    // A recorded voice does not speak English: Michael speaks for it
+    let engine = Engine::new();
+    assert_eq!(engine.set_voice("josip", &data_dir()), LAPRDUS_OK);
+    assert_eq!(engine.set_language(Some("en-GB")), LAPRDUS_OK);
+    assert_eq!(engine.voice(), "josip");
+    // SAFETY: a live handle.
+    assert_eq!(text(unsafe { laprdus_get_speaking_voice(engine.0) }), "zvonko");
 }
 
 // =============================================================================
@@ -613,6 +722,7 @@ fn the_language_is_chosen_by_a_tag() {
         (&["SR", "sr-RS", "sr_RS", "srp", "sr-Latn-RS", "Serbian", "srpski"][..], "sr-RS"),
         (&["BS", "bs-BA", "bs_BA", "bos", "Bosnian", "bosanski"][..], "bs-BA"),
         (&["sl", "sl-SI", "SL_si", "slv", "Slovenian", "Slovene", "slovenščina"][..], "sl-SI"),
+        (&["pl", "pl-PL", "PL_pl", "pol", "Polish", "polski"][..], "pl-PL"),
     ] {
         for tag in tags {
             assert_eq!(engine.set_language(Some(tag)), LAPRDUS_OK, "{tag}");
@@ -621,7 +731,7 @@ fn the_language_is_chosen_by_a_tag() {
     }
     assert_eq!(engine.set_language(Some("bs")), LAPRDUS_OK);
     assert_eq!(engine.set_language(Some("de")), LAPRDUS_ERROR_INVALID_PARAMETER);
-    assert_eq!(engine.set_language(Some("english")), LAPRDUS_ERROR_INVALID_PARAMETER);
+    assert_eq!(engine.set_language(Some("french")), LAPRDUS_ERROR_INVALID_PARAMETER);
     assert_eq!(engine.language(), "bs-BA");
     assert!(engine.speak("2000") == zvonko_bosnian);
     // SAFETY: a NULL handle is what the calls are asked to refuse.
@@ -632,15 +742,16 @@ fn the_language_is_chosen_by_a_tag() {
 }
 
 /// The maintainer's request of 2026-12-01: the formant voices are named in
-/// each language, the recorded voices speak Croatian, Serbian and Bosnian.
+/// each language (in Polish Janusz, Franciszek, Piotr), the recorded voices
+/// speak Croatian, Serbian and Bosnian.
 #[test]
 fn a_voice_has_a_name_in_each_language_it_speaks() {
     for (id, names) in [
-        ("zvonko", ["Zvonko", "Milorad", "Senad", "Boštjan"]),
-        ("stojan", ["Krešimir", "Stojan", "Enes", "Matjaž"]),
-        ("mirsad", ["Ante", "Aleksandar", "Mirsad", "Jernej"]),
+        ("zvonko", ["Zvonko", "Milorad", "Senad", "Boštjan", "Janusz", "Mateo"]),
+        ("stojan", ["Krešimir", "Stojan", "Enes", "Matjaž", "Franciszek", "Gabriel"]),
+        ("mirsad", ["Ante", "Aleksandar", "Mirsad", "Jernej", "Piotr", "Rafael"]),
     ] {
-        for (tag, name) in ["hr", "sr-RS", "bosanski", "sl"].into_iter().zip(names) {
+        for (tag, name) in ["hr", "sr-RS", "bosanski", "sl", "polski", "es-419"].into_iter().zip(names) {
             assert_eq!(voice_name(Some(id), Some(tag)).as_deref(), Some(name), "{id} {tag}");
             assert_eq!(voice_speaks(Some(id), Some(tag)), 1, "{id} {tag}");
         }
@@ -648,15 +759,21 @@ fn a_voice_has_a_name_in_each_language_it_speaks() {
     // The native name for NULL or "", as LaprdusVoiceInfo.display_name
     assert_eq!(voice_name(Some("stojan"), None).as_deref(), Some("Stojan"));
     assert_eq!(voice_name(Some("mirsad"), Some("")).as_deref(), Some("Mirsad"));
-    // The recorded voices: one name, and not in Slovenian; old ids are accepted
+    // The recorded voices: one name, and not in Slovenian or Polish; old ids
+    // are accepted
     for id in ["josip", "vlado", "detence", "baba", "djed"] {
         assert_eq!(voice_speaks(Some(id), Some("bs")), 1, "{id}");
         assert_eq!(voice_speaks(Some(id), Some("sl-SI")), 0, "{id}");
         assert_eq!(voice_name(Some(id), Some("sl")), None, "{id}");
+        assert_eq!(voice_speaks(Some(id), Some("pl-PL")), 0, "{id}");
+        assert_eq!(voice_name(Some(id), Some("pl")), None, "{id}");
     }
     assert_eq!(voice_name(Some("djed"), Some("hr")).as_deref(), Some("Đedo"));
-    // The singing presets: every language, one name
+    // The singing presets: one name, and not in Spanish
     assert_eq!(voice_name(Some("klapa"), Some("sl")).as_deref(), Some("Dalmacija Klapa"));
+    assert_eq!(voice_name(Some("klapa"), Some("pl")).as_deref(), Some("Dalmacija Klapa"));
+    assert_eq!(voice_speaks(Some("klapa"), Some("es-419")), 0);
+    assert_eq!(voice_name(Some("klapa"), Some("es")), None);
     // Unknown voices and languages, and NULL
     assert_eq!(voice_name(Some("nobody"), Some("hr")), None);
     assert_eq!(voice_name(Some("zvonko"), Some("de")), None);
@@ -689,6 +806,13 @@ fn zvonko_speaks_for_a_voice_in_a_language_it_does_not_speak() {
     assert_eq!(josip.set_language(Some("hr")), LAPRDUS_OK);
     assert_eq!(josip.speaking_voice().as_deref(), Some("josip"));
     assert!(josip.speak(text) == croatian);
+    // And in Polish
+    let polish_text = "Dzień dobry, jak się masz?";
+    assert_eq!(zvonko.set_language(Some("pl")), LAPRDUS_OK);
+    let polish = zvonko.speak(polish_text);
+    assert_eq!(josip.set_language(Some("pl")), LAPRDUS_OK);
+    assert_eq!(josip.speaking_voice().as_deref(), Some("zvonko"));
+    assert!(!polish.is_empty() && josip.speak(polish_text) == polish);
     // SAFETY: a NULL handle is what the call is asked to refuse.
     assert!(unsafe { laprdus_get_speaking_voice(null_mut()) }.is_null());
     assert_eq!(Engine::new().speaking_voice(), None);
@@ -925,6 +1049,48 @@ fn spelling_mode_works_with_formant_voices() {
         assert!(!samples.is_null());
         laprdus_free_buffer(samples);
     }
+}
+
+/// Polish is spelled by the names of its letters in both spelling modes, so
+/// the settings screens ask which languages may be spelled by their sounds
+#[test]
+fn only_a_phonemic_spelling_is_spelled_by_sounds() {
+    let spells_by_sound = |tag: Option<&str>| {
+        let tag = tag.map(c);
+        // SAFETY: a C string or NULL.
+        unsafe { laprdus_language_spells_by_sound(tag.as_ref().map_or(null(), |tag| tag.as_ptr())) }
+    };
+    for tag in ["hr", "sr-Latn-RS", "bs_BA", "sl", "Slovenian"] {
+        assert_eq!(spells_by_sound(Some(tag)), 1, "{tag}");
+    }
+    for tag in ["pl", "pl-PL", "pol", "polski", "es-419", "en", "en-GB", "en_au", "English"] {
+        assert_eq!(spells_by_sound(Some(tag)), 0, "{tag}");
+    }
+    for tag in [None, Some(""), Some("klingon")] {
+        assert_eq!(spells_by_sound(tag), LAPRDUS_ERROR_INVALID_PARAMETER, "{tag:?}");
+    }
+
+    // In Polish a letter spelled by its sound is its name, as by names
+    let spell = |language: &CStr, mode: c_int| {
+        let engine = Engine::formant("zvonko");
+        let mut samples = null_mut();
+        let mut format = LaprdusAudioFormat { sample_rate: 0, bits_per_sample: 0, channels: 0 };
+        // SAFETY: a live handle, C strings and two valid out pointers; the
+        // buffer is copied and freed once.
+        unsafe {
+            assert_eq!(laprdus_set_language(engine.0, language.as_ptr()), LAPRDUS_OK);
+            assert_eq!(laprdus_set_spelling_mode(engine.0, mode), LAPRDUS_OK);
+            let count = laprdus_synthesize_spelled(engine.0, c"z".as_ptr(), &mut samples, &mut format);
+            assert!(count > 0);
+            let audio = std::slice::from_raw_parts(samples, count as usize).to_vec();
+            laprdus_free_buffer(samples);
+            // The mode set is kept, whatever the language does with it
+            assert_eq!(laprdus_get_spelling_mode(engine.0), mode);
+            audio
+        }
+    };
+    assert_eq!(spell(c"pl", LAPRDUS_SPELLING_LETTER_SOUNDS), spell(c"pl", LAPRDUS_SPELLING_LETTER_NAMES));
+    assert_ne!(spell(c"hr", LAPRDUS_SPELLING_LETTER_SOUNDS), spell(c"hr", LAPRDUS_SPELLING_LETTER_NAMES));
 }
 
 /// A host may leave the final silence of spelled text out and get its length
@@ -1594,4 +1760,37 @@ fn dictionaries_are_loaded_in_layers_by_language() {
     for dir in [bundled, user, empty] {
         let _ = std::fs::remove_dir_all(dir);
     }
+}
+
+/// Spanish through the C API (2026-12-03): audio of every voice that has it,
+/// one profile behind every tag of Spanish, the voice's other languages as
+/// they were, and Zvonko speaking for a recorded voice.
+#[test]
+fn spanish_is_spoken_through_the_c_api() {
+    let text = "¿Cómo está Rafael? El perro corre, pero no salta.";
+    let mut said = Vec::new();
+    for id in ["zvonko", "stojan", "mirsad"] {
+        let engine = Engine::formant(id);
+        let croatian = engine.speak("Dobar dan.");
+        assert_eq!(engine.set_language(Some("es-419")), LAPRDUS_OK);
+        assert_eq!(engine.language(), "es-419");
+        assert_eq!(engine.speaking_voice().as_deref(), Some(id));
+        let audio = engine.speak(text);
+        assert!(audio.len() > 22050 && audio.iter().any(|&sample| sample.abs() > 5000), "{id}");
+        assert_eq!(audio, engine.speak(text), "{id} is not deterministic");
+        for tag in ["es", "es-MX", "es-PA", "es-ES", "spa", "Spanish", "español"] {
+            assert_eq!(engine.set_language(Some(tag)), LAPRDUS_OK, "{tag}");
+            assert_eq!(engine.speak(text), audio, "{tag}");
+        }
+        assert_eq!(engine.set_language(Some("")), LAPRDUS_OK);
+        assert_eq!(engine.speak("Dobar dan."), croatian, "{id}");
+        said.push(audio);
+    }
+    assert!(said[0] != said[1] && said[1] != said[2] && said[0] != said[2]);
+
+    let josip = Engine::new();
+    assert_eq!(josip.set_voice("josip", &data_dir()), LAPRDUS_OK);
+    assert_eq!(josip.set_language(Some("es-419")), LAPRDUS_OK);
+    assert_eq!(josip.speaking_voice().as_deref(), Some("zvonko"));
+    assert_eq!(josip.speak(text), said[0]);
 }

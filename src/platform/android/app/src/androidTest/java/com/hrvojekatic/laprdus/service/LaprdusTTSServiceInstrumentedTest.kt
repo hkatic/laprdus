@@ -118,6 +118,10 @@ class LaprdusTTSServiceInstrumentedTest {
         assertEquals("Bo\u0161tjan", byId.getValue("zvonko").nameIn("sl"))
         assertFalse(byId.getValue("josip").speaks("sl"))
         assertTrue(byId.getValue("dalmacija_klapa").speaks("sl"))
+        assertEquals("Janusz", byId.getValue("zvonko").nameIn("pl"))
+        assertFalse(byId.getValue("josip").speaks("pl"))
+        assertEquals("Mateo", byId.getValue("zvonko").nameIn("es"))
+        assertFalse(byId.getValue("dalmacija_klapa").speaks("es"))
         assertEquals("\u0110edo", byId.getValue("djedo").displayName)
         assertEquals("Dalmacija Klapa", byId.getValue("dalmacija_klapa").displayName)
         assertEquals("Lika Velebit", byId.getValue("lika_velebit").displayName)
@@ -173,8 +177,10 @@ class LaprdusTTSServiceInstrumentedTest {
             // Tags are accepted; unknown languages are refused and change nothing
             assertTrue(tts.setLanguage("bs-BA"))
             assertEquals("bs", tts.spokenLanguage)
-            assertFalse(tts.setLanguage("en"))
+            assertFalse(tts.setLanguage("de"))
             assertEquals("bs", tts.spokenLanguage)
+            assertTrue(tts.setLanguage("pl-PL"))
+            assertEquals("pl", tts.spokenLanguage)
 
             // Serbian and Croatian number words differ: 200 is "dvjesto" / "dvesta"
             assertTrue(tts.setVoice("zvonko", context.assets))
@@ -195,6 +201,15 @@ class LaprdusTTSServiceInstrumentedTest {
             val josipSlovenian = tts.synthesize("Dober dan.")
             assertNotNull(josipSlovenian)
             assertTrue("Zvonko speaks Slovenian for Josip", josipSlovenian!!.contentEquals(zvonkoSlovenian!!))
+
+            // ... nor Polish: Zvonko (Janusz) speaks it for him
+            assertTrue(tts.setVoice("zvonko", context.assets))
+            assertTrue(tts.setLanguage("pl"))
+            val zvonkoPolish = tts.synthesize("Dzień dobry.")
+            assertTrue(tts.setVoice("josip", context.assets))
+            val josipPolish = tts.synthesize("Dzień dobry.")
+            assertNotNull(josipPolish)
+            assertTrue("Zvonko speaks Polish for Josip", josipPolish!!.contentEquals(zvonkoPolish!!))
         } finally {
             tts.setLanguage(null)
         }

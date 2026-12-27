@@ -12,12 +12,18 @@
 		FA0000000000000000000024 /* spelling.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000024 /* spelling.json */; };
 		FA0000000000000000000025 /* emoji.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000025 /* emoji.json */; };
 		FA0000000000000000000090 /* emoji_sl.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000090 /* emoji_sl.json */; };
+		FA0000000000000000000091 /* emoji_pl.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000091 /* emoji_pl.json */; };
+		FA0000000000000000000E50 /* emoji_es.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000E50 /* emoji_es.json */; };
+		FA0000000000000000000E60 /* emoji_en.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000E60 /* emoji_en.json */; };
 		FA0000000000000000000030 /* LaprdusVoices.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000030 /* LaprdusVoices.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		FB0000000000000000000021 /* Josip.bin in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000021 /* Josip.bin */; };
 		FB0000000000000000000023 /* internal.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000023 /* internal.json */; };
 		FB0000000000000000000024 /* spelling.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000024 /* spelling.json */; };
 		FB0000000000000000000025 /* emoji.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000025 /* emoji.json */; };
 		FB0000000000000000000090 /* emoji_sl.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000090 /* emoji_sl.json */; };
+		FB0000000000000000000091 /* emoji_pl.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000091 /* emoji_pl.json */; };
+		FB0000000000000000000E50 /* emoji_es.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000E50 /* emoji_es.json */; };
+		FB0000000000000000000E60 /* emoji_en.json in Resources */ = {isa = PBXBuildFile; fileRef = FC0000000000000000000E60 /* emoji_en.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,6 +65,9 @@
 		FC0000000000000000000024 /* spelling.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = spelling.json; path = ../../../../data/dictionary/spelling.json; sourceTree = "<group>"; };
 		FC0000000000000000000025 /* emoji.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = emoji.json; path = ../../../../data/dictionary/emoji.json; sourceTree = "<group>"; };
 		FC0000000000000000000090 /* emoji_sl.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = emoji_sl.json; path = ../../../../data/dictionary/emoji_sl.json; sourceTree = "<group>"; };
+		FC0000000000000000000091 /* emoji_pl.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = emoji_pl.json; path = ../../../../data/dictionary/emoji_pl.json; sourceTree = "<group>"; };
+		FC0000000000000000000E50 /* emoji_es.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = emoji_es.json; path = ../../../../data/dictionary/emoji_es.json; sourceTree = "<group>"; };
+		FC0000000000000000000E60 /* emoji_en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = emoji_en.json; path = ../../../../data/dictionary/emoji_en.json; sourceTree = "<group>"; };
 		FC0000000000000000000030 /* LaprdusVoices.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LaprdusVoices.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -148,6 +157,9 @@
 				FC0000000000000000000024 /* spelling.json */,
 				FC0000000000000000000025 /* emoji.json */,
 				FC0000000000000000000090 /* emoji_sl.json */,
+				FC0000000000000000000091 /* emoji_pl.json */,
+				FC0000000000000000000E50 /* emoji_es.json */,
+				FC0000000000000000000E60 /* emoji_en.json */,
 			);
 			name = VoiceData;
 			sourceTree = "<group>";
@@ -258,6 +270,7 @@
 				hr,
 				sr,
 				sl,
+				pl,
 				Base,
 			);
 			mainGroup = EE8A57CB301DD71100716E81;
@@ -284,6 +297,9 @@
 				FA0000000000000000000024 /* spelling.json in Resources */,
 				FA0000000000000000000025 /* emoji.json in Resources */,
 				FA0000000000000000000090 /* emoji_sl.json in Resources */,
+				FA0000000000000000000091 /* emoji_pl.json in Resources */,
+				FA0000000000000000000E50 /* emoji_es.json in Resources */,
+				FA0000000000000000000E60 /* emoji_en.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -303,6 +319,9 @@
 				FB0000000000000000000024 /* spelling.json in Resources */,
 				FB0000000000000000000025 /* emoji.json in Resources */,
 				FB0000000000000000000090 /* emoji_sl.json in Resources */,
+				FB0000000000000000000091 /* emoji_pl.json in Resources */,
+				FB0000000000000000000E50 /* emoji_es.json in Resources */,
+				FB0000000000000000000E60 /* emoji_en.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -423,7 +442,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 47;
+				CURRENT_PROJECT_VERSION = 91;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 3GAM6Z3A2W;
 				LAPRDUS_APP_GROUP = group.com.hrvojekatic.laprdus;
@@ -490,7 +509,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 47;
+				CURRENT_PROJECT_VERSION = 91;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 3GAM6Z3A2W;
 				LAPRDUS_APP_GROUP = group.com.hrvojekatic.laprdus;
@@ -524,7 +543,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "Config/Laprdus.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 47;
+				CURRENT_PROJECT_VERSION = 91;
 				DEVELOPMENT_TEAM = 3GAM6Z3A2W;
 				LAPRDUS_APP_GROUP = group.com.hrvojekatic.laprdus;
 				"LAPRDUS_APP_GROUP[sdk=macosx*]" = "$(TeamIdentifierPrefix)com.hrvojekatic.laprdus";
@@ -574,7 +593,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "Config/Laprdus.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 47;
+				CURRENT_PROJECT_VERSION = 91;
 				DEVELOPMENT_TEAM = 3GAM6Z3A2W;
 				LAPRDUS_APP_GROUP = group.com.hrvojekatic.laprdus;
 				"LAPRDUS_APP_GROUP[sdk=macosx*]" = "$(TeamIdentifierPrefix)com.hrvojekatic.laprdus";
@@ -622,7 +641,7 @@
 				ALLOW_TARGET_PLATFORM_SPECIALIZATION = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 47;
+				CURRENT_PROJECT_VERSION = 91;
 				DEVELOPMENT_TEAM = 3GAM6Z3A2W;
 				LAPRDUS_APP_GROUP = group.com.hrvojekatic.laprdus;
 				"LAPRDUS_APP_GROUP[sdk=macosx*]" = "$(TeamIdentifierPrefix)com.hrvojekatic.laprdus";
@@ -653,7 +672,7 @@
 				ALLOW_TARGET_PLATFORM_SPECIALIZATION = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 47;
+				CURRENT_PROJECT_VERSION = 91;
 				DEVELOPMENT_TEAM = 3GAM6Z3A2W;
 				LAPRDUS_APP_GROUP = group.com.hrvojekatic.laprdus;
 				"LAPRDUS_APP_GROUP[sdk=macosx*]" = "$(TeamIdentifierPrefix)com.hrvojekatic.laprdus";
@@ -684,7 +703,7 @@
 				ALLOW_TARGET_PLATFORM_SPECIALIZATION = YES;
 				CODE_SIGN_ENTITLEMENTS = "Config/LaprdusVoices.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 47;
+				CURRENT_PROJECT_VERSION = 91;
 				DEVELOPMENT_TEAM = 3GAM6Z3A2W;
 				LAPRDUS_APP_GROUP = group.com.hrvojekatic.laprdus;
 				"LAPRDUS_APP_GROUP[sdk=macosx*]" = "$(TeamIdentifierPrefix)com.hrvojekatic.laprdus";
@@ -727,7 +746,7 @@
 				ALLOW_TARGET_PLATFORM_SPECIALIZATION = YES;
 				CODE_SIGN_ENTITLEMENTS = "Config/LaprdusVoices.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 47;
+				CURRENT_PROJECT_VERSION = 91;
 				DEVELOPMENT_TEAM = 3GAM6Z3A2W;
 				LAPRDUS_APP_GROUP = group.com.hrvojekatic.laprdus;
 				"LAPRDUS_APP_GROUP[sdk=macosx*]" = "$(TeamIdentifierPrefix)com.hrvojekatic.laprdus";

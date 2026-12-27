@@ -112,6 +112,10 @@ pub struct Frame {
     pub b: [f32; CASCADE_VARIABLE],
     /// Nasal coupling 0..1 (separates the zero from the pole).
     pub nasal: f32,
+    /// An antiresonance of the tract and the resonance that comes with it,
+    /// the frequency and bandwidth of each (Hz): the side branch of a nasal's
+    /// closed mouth. A frequency of 0 is none, and nothing runs.
+    pub zero: [f32; 4],
     /// Extra source spectral tilt (dB down at 3 kHz).
     pub tilt: f32,
     /// Glottal open quotient.
@@ -136,6 +140,7 @@ impl Default for Frame {
             f: [500.0, 1500.0, 2500.0, 3500.0],
             b: [60.0, 90.0, 150.0, 250.0],
             nasal: 0.0,
+            zero: [0.0; 4],
             tilt: 0.0,
             oq: 0.6,
             pa: [0.0; PARALLEL_FORMANTS],
@@ -428,6 +433,13 @@ impl AntiResonator {
     fn clear(&mut self) {
         (self.x1, self.x2) = (0.0, 0.0);
     }
+
+    /// Takes a sample in without changing it, so that the filter starts from
+    /// the sound as it is when it is next switched on.
+    fn pass(&mut self, x: f64) {
+        self.x2 = self.x1;
+        self.x1 = x;
+    }
 }
 
 /// A general second-order section.
@@ -622,6 +634,14 @@ pub struct KlattSynth {
     upper: [Resonator; CASCADE_FIXED],
     nasal_pole: Resonator,
     nasal_zero: AntiResonator,
+    /// The pole and the antiresonance of `Frame::zero`; whether a frame has
+    /// asked for them and they still sound (the pole runs on between two
+    /// uses, so that it starts from the sound as it is), and whether the
+    /// pair is in the path now.
+    branch_pole: Resonator,
+    branch_zero: AntiResonator,
+    branch_used: bool,
+    branch_on: bool,
     noise_bank: [NoisePeak; NOISE_PEAKS],
     parallel: [Resonator; PARALLEL_FORMANTS],
     fric_lp: [LowPass; 2],
@@ -677,6 +697,10 @@ impl KlattSynth {
             upper: Default::default(),
             nasal_pole: Default::default(),
             nasal_zero: Default::default(),
+            branch_pole: Default::default(),
+            branch_zero: Default::default(),
+            branch_used: false,
+            branch_on: false,
             noise_bank: Default::default(),
             parallel: Default::default(),
             fric_lp: Default::default(),
@@ -758,6 +782,9 @@ impl KlattSynth {
         self.ceiling.iter_mut().flatten().for_each(LowPass::clear);
         self.nasal_pole.clear();
         self.nasal_zero.clear();
+        self.branch_pole.clear();
+        self.branch_zero.clear();
+        (self.branch_used, self.branch_on) = (false, false);
         (self.phase, self.phase_up, self.phase_down, self.phase_sub) = (0.0, 0.0, 0.0, 0.0);
         self.reverb.clear();
         self.period_jitter = 1.0;
@@ -819,6 +846,18 @@ impl KlattSynth {
         let zero =
             f64::from(q.nasal_pole) + f64::from(fr.nasal).clamp(0.0, 1.0) * f64::from(q.nasal_zero - q.nasal_pole);
         self.nasal_zero.set(zero, 90.0);
+
+        self.branch_on = fr.zero[0] > 0.0;
+        if self.branch_on {
+            self.branch_zero.set(fr.zero[0].into(), fr.zero[1].into());
+            self.branch_pole.set(fr.zero[2], fr.zero[3]);
+            self.branch_used = true;
+        } else if self.branch_used && self.branch_pole.rung_out() {
+            // Nothing of the last use is left in the pair
+            self.branch_pole.clear();
+            self.branch_zero.clear();
+            self.branch_used = false;
+        }
 
         for (i, peak) in self.noise_bank.iter_mut().enumerate() {
             peak.set(fr.np_f[i].into(), fr.np_b[i].into());
@@ -964,6 +1003,13 @@ impl KlattSynth {
                     mid.np_b[i] = mid_of(prev.np_b[i], next.np_b[i]);
                 }
                 mid.nasal = mid_of(prev.nasal, next.nasal);
+                // An antiresonance is there or not (a closure is made at once): each half
+                // of the frame has that of the frame it lies nearer to
+                mid.zero = match (prev.zero[0] > 0.0, next.zero[0] > 0.0) {
+                    (true, true) => std::array::from_fn(|i| mid_of(prev.zero[i], next.zero[i])),
+                    _ if half == 0 => prev.zero,
+                    _ => next.zero,
+                };
                 mid.tilt = mid_of(prev.tilt, next.tilt);
                 self.update_coefficients(&mid);
                 // No frication, and none left in its filters: the branch is
@@ -1027,6 +1073,15 @@ impl KlattSynth {
 
                     // ---- Cascade vocal tract ----
                     let mut y = self.nasal_pole.tick(self.nasal_zero.tick(source));
+                    if self.branch_used {
+                        let with_pole = self.branch_pole.tick(y);
+                        if self.branch_on {
+                            y = self.branch_zero.tick(with_pole);
+                        } else {
+                            // Out of the path, and ready for the next use
+                            self.branch_zero.pass(with_pole);
+                        }
+                    }
                     for resonator in self.upper.iter_mut().rev().chain(self.cascade.iter_mut().rev()) {
                         y = resonator.tick(y);
                     }

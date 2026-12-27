@@ -498,16 +498,34 @@ def main():
         speak(engine, stopped, (SPVA_SPEAK, text, 0), (SPVA_BOOKMARK, "3", 0))
         check("a bookmark after a stop is not reported", stopped.events == [], f"{stopped.events}")
 
-        for language, sample in (("sr", "Имам 2000 динара."), ("bs", "Imam 2000 maraka."), ("sl", "Imam 2 uri časa.")):
+        for language, sample in (("sr", "Имам 2000 динара."), ("bs", "Imam 2000 maraka."), ("sl", "Imam 2 uri časa."),
+                                 ("pl", "Mam 2000 złotych."), ("es", "Son las 12:05.")):
             engine, token = engine_for(language)
             check(f"a token of language {language} speaks {language}",
                   speak(engine, Site(), (SPVA_SPEAK, sample, 0)) == reference.render(language, sample))
         check("the languages differ", reference.render("hr", "2000") != reference.render("sr", "2000"))
 
+        # English: each accent is a language of its own, and what SAPI's XML
+        # emphasizes (<emph>, the fragment's EmphAdj) carries the main accent
+        # of its sentence: the engine writes its focus mark (U+FDD3) before
+        # those words. In the other languages the word itself is stressed.
+        mark = "\ufdd3"
+        for language in ("en_us", "en_gb", "en_au"):
+            engine, token = engine_for(language)
+            plain = speak(engine, Site(), (SPVA_SPEAK, "I asked for the red one.", 0))
+            check(f"a token of language {language} speaks it", plain == reference.render(language, "I asked for the red one."))
+            emphasized = speak(engine, Site(), (SPVA_SPEAK, "I asked for the ", 0), (SPVA_SPEAK, "red", 0, {"EmphAdj": 1}),
+                               (SPVA_SPEAK, " one.", 0))
+            check(f"{language}: an emphasized word carries the main accent",
+                  emphasized == reference.render(language, f"I asked for the {mark}red one.") and emphasized != plain)
+        check("the three accents differ",
+              len({reference.render(language, "I can't dance in the bath.") for language in ("en_us", "en_gb", "en_au")}) == 3)
+
         # One token per voice and language since 2026-12-01: the token's
         # VoiceId is the voice (Stojan in Croatian is Krešimir), and
         # voice.default of settings.json no longer chooses a SAPI5 voice
-        for voice, language, sample in (("stojan", "hr", "Imam 2000 kuna."), ("mirsad", "sl", "Imam 2 uri časa.")):
+        for voice, language, sample in (("stojan", "hr", "Imam 2000 kuna."), ("mirsad", "sl", "Imam 2 uri časa."),
+                                        ("stojan", "pl", "Mam 2000 złotych."), ("stojan", "es", "Son las 12:05.")):
             engine, token = engine_for(language, voice)
             check(f"a token of {voice} in {language} speaks with {voice}",
                   speak(engine, Site(), (SPVA_SPEAK, sample, 0)) == reference.render(language, sample, voice=voice))

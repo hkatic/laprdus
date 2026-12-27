@@ -41,18 +41,22 @@
 # stretch NVDA's automatic language switching gives another synthesizer's
 # voice through SAPI5 is left as NVDA would send it.
 #
+# English text (2026-12-08) is not given the dates of step 1, which English
+# would read as three numbers: it keeps what its own dates and telephone
+# numbers need (_english.py). Step 2 is the same for it.
+#
 # No NVDA module is imported here: the global plugin hands everything in
 # (tests/nvda/test_global_plugin.py runs it without NVDA). Python 3.7.
 import re
 
-from . import _dates, _signs, _voiceTags
+from . import _dates, _english, _signs, _voiceTags
 
 CARRIER = _signs.PERIOD
 _PERIOD_BETWEEN_DIGITS = re.compile(r"(?<=[0-9])\.(?=[0-9])")
 
 # The languages Laprdus speaks, and the three-letter codes of them
-LAPRDUS_LANGUAGES = ("hr", "sr", "bs", "sl")
-_ALIASES = {"hrv": "hr", "srp": "sr", "bos": "bs", "slv": "sl"}
+LAPRDUS_LANGUAGES = ("hr", "sr", "bs", "sl", "pl", "es")
+_ALIASES = {"hrv": "hr", "srp": "sr", "bos": "bs", "slv": "sl", "pol": "pl", "spa": "es", "eng": "en"}
 # NVDA's SAPI5 drivers: sapi5_32 is the 32-bit one of a 64-bit NVDA
 _SAPI5_DRIVERS = ("sapi5", "sapi5_32")
 
@@ -76,7 +80,7 @@ def laprdus_speaker(synth):
 	Laprdus still speaks that text."""
 	name = getattr(synth, "name", None)
 	if name == "laprdus":
-		# The driver speaks every text, in one of its four languages
+		# The driver speaks every text, in one of its languages
 		return lambda language: True
 	if name not in _SAPI5_DRIVERS:
 		return None
@@ -90,7 +94,7 @@ def laprdus_speaker(synth):
 
 	def speaks(language):
 		# SAPI picks the voice of a <lang> tag's language: a Laprdus voice for
-		# the four, another one for any other language when one is installed
+		# its languages, another one for any other language when one is installed
 		primary = _primary(language)
 		if primary is None or primary in LAPRDUS_LANGUAGES:
 			return True
@@ -98,12 +102,57 @@ def laprdus_speaker(synth):
 			others = list(voices.items())
 		except Exception:
 			return True
+		# English (2026-12-08): other vendors have voices of it too, and
+		# Laprdus speaks the stretch where it has one of its own
+		if any(
+			_primary(getattr(info, "language", None)) == primary and _is_laprdus(voice_id, info)
+			for voice_id, info in others
+		):
+			return True
 		return not any(
 			_primary(getattr(info, "language", None)) == primary and not _is_laprdus(voice_id, info)
 			for voice_id, info in others
 		)
 
 	return speaks
+
+
+def laprdus_english(synth):
+	"""A function that tells, for the language a LangChangeCommand chose
+	(None: none), whether Laprdus speaks that text in English; `synth` is one
+	laprdus_speaker() knows.
+
+	The add-on's driver says which language it will speak a stretch in
+	(languageSpoken(): the stretch's when Laprdus speaks it, else its
+	Language setting). Through SAPI5 an English stretch is English where a
+	Laprdus voice of English is installed, and text without a language is
+	English when the voice in use is one."""
+	if getattr(synth, "name", None) == "laprdus":
+		spoken = getattr(synth, "languageSpoken", None)
+
+		def english(language):
+			try:
+				if callable(spoken):
+					return _primary(spoken(language)) == "en"
+				return _primary(language or getattr(synth, "language", None)) == "en"
+			except Exception:
+				return False
+
+		return english
+
+	def english(language):
+		try:
+			voices = synth.availableVoices
+			if not language:
+				return _primary(getattr(voices.get(synth.voice), "language", None)) == "en"
+			return _primary(language) == "en" and any(
+				_primary(getattr(info, "language", None)) == "en" and _is_laprdus(voice_id, info)
+				for voice_id, info in list(voices.items())
+			)
+		except Exception:
+			return False
+
+	return english
 
 
 def voice_tags_on(synth, settings_file):
@@ -125,11 +174,13 @@ class Context(object):
 	`locale` keeps a period, a comma between digits at `level`;
 	speaks(language): what laprdus_speaker() returned;
 	lang_change: NVDA's LangChangeCommand class, or None;
+	english(language): what laprdus_english() returned, or None where no
+	text is English;
 	voice_tags: what voice_tags_on() returned.
 	"""
 
 	def __init__(self, level, language, auto_language, auto_dialect, keeps_period, keeps_comma, speaks,
-			lang_change, voice_tags=False):
+			lang_change, english=None, voice_tags=False):
 		self.level = level
 		self.language = language or ""
 		self.auto_language = auto_language
@@ -138,6 +189,7 @@ class Context(object):
 		self.keeps_comma = keeps_comma
 		self.speaks = speaks
 		self.lang_change = lang_change
+		self.english = english
 		self.voice_tags = voice_tags
 
 
@@ -158,11 +210,16 @@ def filter_text(text, language, context):
 	the text as it is. Applying it twice is applying it once."""
 	# With automatic language switching NVDA hands the synthesizer the
 	# language of every stretch, the default one too
-	if not text or not context.speaks(language if context.auto_language else None):
+	asked = language if context.auto_language else None
+	if not text or not context.speaks(asked):
 		return text
 	text = _signs.without_soft_hyphens(text, context.level)
-	text = _dates.spaced_dates(text, context.level)
-	text = _signs.carried_signs(text, context.level)
+	if context.english is not None and context.english(asked):
+		# English carries what its own numbers need
+		text = _english.kept(text, context.level)
+	else:
+		text = _dates.spaced_dates(text, context.level)
+		text = _signs.carried_signs(text, context.level)
 	if _PERIOD_BETWEEN_DIGITS.search(text) and not context.keeps_period(language):
 		text = carried_periods(text)
 	if _signs.has_comma(text) and not context.keeps_comma(language):

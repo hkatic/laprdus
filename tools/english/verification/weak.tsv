@@ -1,0 +1,48 @@
+# The forms a published description gives a function word in connected speech: the accent (U American,
+# G British, A Australian), the word, its forms (the description's own symbols, a space between them), and
+# where they were read. The third source of the verification tables for a word in a sentence.
+# A: R. Mannell and F. Cox, "Phonemic (broad) transcription of Australian English", Macquarie University
+# (page last updated 23 June 2026; read in the Wayback Machine's copy of 26 June 2026), "(i) Function words":
+# the citation form, the forms of continuous speech and of rapid speech
+A	an	æn ən n	Mannell and Cox, Function words
+A	and	ænd ənd ən n	Mannell and Cox, Function words
+A	are	ɐː ə	Mannell and Cox, Function words
+A	as	æz əz z	Mannell and Cox, Function words
+A	at	æt ət	Mannell and Cox, Function words
+A	but	bɐt bət	Mannell and Cox, Function words
+A	can	kæn kən	Mannell and Cox, Function words
+A	for	foː fə	Mannell and Cox, Function words
+A	from	fɹɔm fɹəm	Mannell and Cox, Function words
+A	has	hæz həz əz z	Mannell and Cox, Function words
+A	have	hæv həv əv v	Mannell and Cox, Function words
+A	of	ɔv əv ə v	Mannell and Cox, Function words
+A	than	ðæn ðən	Mannell and Cox, Function words
+A	that	ðæt ðət	Mannell and Cox, Function words
+A	them	ðem ðəm m	Mannell and Cox, Function words
+A	to	tʉː tə	Mannell and Cox, Function words
+A	us	ɐs əs	Mannell and Cox, Function words
+A	was	wɔz wəz	Mannell and Cox, Function words
+A	were	wɜː wə	Mannell and Cox, Function words
+A	will	wɪl wəl l	Mannell and Cox, Function words
+A	would	wʊd wəd əd d	Mannell and Cox, Function words
+A	you	jʉː jə	Mannell and Cox, Function words
+# G: the phonemic transcription of the passage in P. Roach, "British English: Received Pronunciation",
+# JIPA 34(2), 2004, p. 244 (one speaker reading "The North Wind and the Sun"), and J. C. Wells's
+# phonetic blog, "strong and weak", March 2011 ("All examples from BrE")
+G	and	ənd ən ænd	Roach 2004, p. 244
+G	were	wə	Roach 2004, p. 244
+G	was	wəz	Roach 2004, p. 244
+G	that	ðət	Roach 2004, p. 244
+G	than	ðən	Roach 2004, p. 244
+G	as	əz	Roach 2004, p. 244
+G	but	bət	Roach 2004, p. 244
+G	to	tʊ	Roach 2004, p. 244
+G	of	əv	Roach 2004, p. 244
+G	the	ðə ði	Roach 2004, p. 244
+G	at	æt ət	Wells 2011, strong and weak; Roach 2004, p. 244
+G	them	ðem ðəm	Wells 2011, strong and weak
+G	from	frɒm frəm	Wells 2011, strong and weak
+G	us	ʌs əs	Wells 2011, strong and weak
+G	are	ɑː ə	Wells 2011, strong and weak
+G	for	fɔː fə	Wells 2011, strong and weak
+# U: no description of the American weak forms was read.

@@ -3,9 +3,10 @@
 //! A voice speaks the languages it has a name in (the maintainer's decision
 //! of 2026-12-01). The formant voices speak every language under a name of
 //! each (Zvonko is Milorad in Serbian, Senad in Bosnian, Boštjan in
-//! Slovenian); the singing presets speak every language under one name; the
-//! recorded voices, Josip and the voices made of him, speak Croatian,
-//! Serbian and Bosnian only. In a language the voice in use does
+//! Slovenian, Janusz in Polish, Mateo in Spanish); the singing presets speak
+//! Croatian, Serbian, Bosnian, Slovenian and Polish under one name; the
+//! recorded voices, Josip and the voices made of him, speak Croatian, Serbian
+//! and Bosnian only. In a language the voice in use does
 //! not speak, [`stand_in()`] speaks for it (`Engine::speaking_voice()`).
 //! A voice's `language` is its native one, spoken until the host asks for
 //! another. Names carry no language and no "Laprdus" prefix: the platforms
@@ -65,6 +66,12 @@ pub enum Synthesis {
     /// Synthesized by rule; no data file.
     Formant(&'static FormantVoice),
 }
+
+/// The languages of the singing presets. A new language is not added by
+/// itself: whether the presets sing it is the maintainer's decision (Spanish
+/// and English have none, December 2026).
+pub static PRESET_LANGUAGES: [Language; 5] =
+    [Language::Croatian, Language::Serbian, Language::Bosnian, Language::Slovenian, Language::Polish];
 
 /// One voice of the engine.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -152,13 +159,14 @@ impl Voice {
         }
     }
 
-    /// A singing preset of this formant voice: every language, one name.
+    /// A singing preset of this formant voice: the languages of
+    /// [`PRESET_LANGUAGES`], one name.
     pub const fn preset(&self, speaker: &'static FormantVoice, name: &'static str) -> Self {
         Self {
             id: speaker.id,
             display_name: name,
             names: None,
-            languages: None,
+            languages: Some(&PRESET_LANGUAGES),
             base_voice_id: Some(self.id),
             synthesis: Synthesis::Formant(speaker),
             ..*self
@@ -364,7 +372,7 @@ pub fn voices_for(language: Language) -> impl Iterator<Item = &'static Voice> {
 }
 
 /// The voice that speaks a language for a voice that does not speak it (a
-/// recorded voice in Slovenian): the default voice, which speaks every
+/// recorded voice in Slovenian or Polish): the default voice, which speaks every
 /// language.
 pub fn stand_in(_language: Language) -> &'static Voice {
     default_voice()
@@ -419,16 +427,26 @@ mod tests {
     fn the_formant_voices_are_named_in_every_language() {
         use Language::*;
         let names = |id| Language::ALL.map(|language| find(id).unwrap().name_in(language).unwrap());
-        assert_eq!(names("zvonko"), ["Zvonko", "Milorad", "Senad", "Boštjan"]);
-        assert_eq!(names("stojan"), ["Krešimir", "Stojan", "Enes", "Matjaž"]);
-        assert_eq!(names("mirsad"), ["Ante", "Aleksandar", "Mirsad", "Jernej"]);
+        assert_eq!(
+            names("zvonko"),
+            ["Zvonko", "Milorad", "Senad", "Boštjan", "Janusz", "Mateo", "Michael", "Michael", "Michael"]
+        );
+        assert_eq!(
+            names("stojan"),
+            ["Krešimir", "Stojan", "Enes", "Matjaž", "Franciszek", "Gabriel", "John", "John", "John"]
+        );
+        assert_eq!(
+            names("mirsad"),
+            ["Ante", "Aleksandar", "Mirsad", "Jernej", "Piotr", "Rafael", "Chris", "Chris", "Chris"]
+        );
         for voice in VOICES {
             assert_eq!(voice.name_in(voice.language), Some(voice.display_name), "{}", voice.id);
             assert!(voice.speaks(voice.language), "{}", voice.id);
         }
-        // The singing presets speak every language under one name.
+        // The singing presets speak their four languages under one name.
         let klapa = find("dalmacija_klapa").unwrap();
-        assert!(Language::ALL.iter().all(|&language| klapa.name_in(language) == Some("Dalmacija Klapa")));
+        assert!(PRESET_LANGUAGES.iter().all(|&language| klapa.name_in(language) == Some("Dalmacija Klapa")));
+        assert_eq!(klapa.name_in(Spanish), None);
         assert_eq!(find("trubac").unwrap().name_in(Croatian), Some("Trubač - Kreće se lađa francuska"));
     }
 
@@ -439,11 +457,17 @@ mod tests {
             let voice = find(id).unwrap();
             assert_eq!(voice.languages().collect::<Vec<_>>(), [Croatian, Serbian, Bosnian], "{id}");
             assert_eq!(voice.name_in(Slovenian), None, "{id}");
+            assert_eq!(voice.name_in(Polish), None, "{id}");
             assert_eq!(voice.name_in(Serbian), Some(voice.display_name), "{id}");
         }
         let counts = Language::ALL.map(|language| voices_for(language).count());
-        assert_eq!(counts, [17, 17, 17, 13]);
+        // Spanish and English have the three formant voices alone: Mateo,
+        // Gabriel, Rafael; Michael, John, Chris
+        assert_eq!(counts, [17, 17, 17, 13, 13, 3, 3, 3, 3]);
+        let spanish: Vec<_> = voices_for(Spanish).map(|voice| voice.id).collect();
+        assert_eq!(spanish, ["zvonko", "stojan", "mirsad"]);
         assert!(voices_for(Slovenian).all(|voice| voice.is_formant()));
+        assert!(voices_for(Polish).all(|voice| voice.is_formant()));
         for language in Language::ALL {
             assert!(stand_in(language).speaks(language));
             assert_eq!(stand_in(language).id, DEFAULT_VOICE_ID);

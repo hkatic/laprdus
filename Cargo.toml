@@ -17,7 +17,7 @@ all = { level = "warn", priority = -1 }
 
 [package]
 name = "laprdus"
-description = "Croatian, Serbian, Bosnian and Slovenian text-to-speech engine"
+description = "Croatian, Serbian, Bosnian, Slovenian and Spanish text-to-speech engine"
 version.workspace = true
 license-file.workspace = true
 repository.workspace = true

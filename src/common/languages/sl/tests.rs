@@ -35,9 +35,10 @@ fn user(json: &str) -> Option<Arc<UserLexicon>> {
 /// The phones of a clause as text: words apart, ' before a stressed nucleus,
 /// : after a long one.
 fn phones_of(utterance: &Utterance) -> String {
-    const NAMES: [&str; Ph::COUNT] = [
+    const NAMES: [&str; Ph::IPl as usize + 1] = [
         "_", "a", "e", "i", "o", "u", "@", "E", "O", "é", "ó", "ə", "w", "j", "v", "l", "lj", "m", "n", "nj", "ŋ", "r",
-        "p", "b", "t", "d", "k", "g", "c", "dz", "č", "dž", "ć", "đ", "f", "s", "z", "š", "ž", "ś", "ź", "h", "ɣ", "l",
+        "p", "b", "t", "d", "k", "g", "c", "dz", "č", "dž", "ć", "đ", "f", "s", "z", "š", "ž", "ś", "ź", "h", "ɣ", "y",
+        "w̃", "j̃", "ɕ", "ʑ", "dz̪", "l", "l", "ɲ", "i",
     ];
     let mut out = String::new();
     let mut word = None;
@@ -1543,7 +1544,7 @@ fn a_short_pause_inside_a_clause_splits_it_into_parts() {
     let time = sl.process(&chars("dvanajst \u{FDD0} enaindvajset"), Punctuation::Period, true);
     assert_eq!(breaks(&time), [1]);
     assert_eq!(split_at_breaks(&time).len(), 2);
-    assert!(split_at_breaks(&time)[1].slovenian);
+    assert!(split_at_breaks(&time)[1].accent_weak_words);
 }
 
 /// A listener's report of 2026-11-18: Minimiraj is stressed on its third

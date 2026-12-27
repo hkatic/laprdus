@@ -55,7 +55,7 @@ fn a_document_that_asks_for_nothing_is_its_text() {
         let wanted = plain(&mut engine, text);
         for document in [
             format!("<speak>{text}</speak>"),
-            format!("<?xml version=\"1.0\"?>\n<speak version=\"1.1\" xml:lang=\"en-US\">\n  {text}\n</speak>\n"),
+            format!("<?xml version=\"1.0\"?>\n<speak version=\"1.1\" xml:lang=\"de-DE\">\n  {text}\n</speak>\n"),
             // What Orca sends through Speech Dispatcher
             "<speak><mark name=\"0:5\"/>Dobar <mark name=\"6:9\"/>dan, <mark name=\"11:16\"/>svima! Kako <mark \
              name=\"3\"/>ste? U 12:30 imamo 25 kuna.</speak>"
@@ -425,4 +425,26 @@ fn an_emphasis_in_spelled_text_is_not_spelled() {
     // (the emphasized letter is a little longer)
     assert!((whole.len()..whole.len() + 1000).contains(&parts.len()), "{} and {}", whole.len(), parts.len());
     same(&spell("a<prosody pitch=\"+0%\">b</prosody>c"), &whole, "no change");
+}
+
+/// English has an accent of its own for the word a sentence is about, and an
+/// emphasized word carries it: the audio is that of the engine's focus mark
+/// before the word. The words after it are read as they are.
+#[test]
+fn an_emphasized_word_carries_the_main_accent_of_an_english_sentence() {
+    let mut engine = tagged("zvonko");
+    for language in [Language::EnglishUs, Language::EnglishGb, Language::EnglishAu] {
+        engine.set_language(Some(language));
+        let mut say = |text: &str| engine.synthesize(text).unwrap();
+        let neutral = say("I asked for the red one.");
+        let focused = say("I asked for the \u{FDD3}red one.");
+        assert_ne!(focused, neutral, "{language:?}");
+        for text in [
+            "<speak>I asked for the <emphasis>red</emphasis> one.</speak>",
+            "<speak>I asked for the <emphasis level=\"strong\">red</emphasis> one.</speak>",
+            "I asked for the `3 red one.",
+        ] {
+            same(&say(text), &focused, &format!("{language:?}: {text}"));
+        }
+    }
 }

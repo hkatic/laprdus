@@ -3,7 +3,7 @@
 Name:           laprdus
 Version:        2.1.0
 Release:        1%{?dist}
-Summary:        Croatian/Serbian/Bosnian/Slovenian Text-to-Speech Engine
+Summary:        Croatian/Serbian/Bosnian/Slovenian/Polish/Spanish/English Text-to-Speech Engine
 
 License:        GPL-3.0-or-later
 URL:            https://hrvojekatic.com/laprdus
@@ -18,15 +18,17 @@ BuildRequires:  alsa-lib-devel
 Requires:       speech-dispatcher
 
 %description
-LaprdusTTS is a text-to-speech engine for Croatian, Serbian, Bosnian and
-Slovenian,
+LaprdusTTS is a text-to-speech engine for Croatian, Serbian, Bosnian,
+Slovenian, Polish, Latin American Spanish and English (American, British
+and Australian),
 with voices synthesized by rule (formant synthesis) and voices rendered
 from pre-recorded phoneme samples.
 
 Features:
 * Voices: Zvonko (default), Stojan and Mirsad, named in each language,
-  speak Croatian, Serbian, Bosnian and Slovenian; Josip, Detence, Baba
-  and Đedo speak Croatian, Serbian and Bosnian; ten singing voices
+  speak all seven languages; Josip, Detence, Baba and Đedo speak
+  Croatian, Serbian and Bosnian; ten singing voices (not in Spanish
+  and English)
 * Speech Dispatcher integration for use with Orca screen reader
 * Command-line utility for terminal-based speech synthesis
 * Adjustable speech rate, pitch, and volume
@@ -39,8 +41,8 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 
 %description devel
 This package provides the development headers for LaprdusTTS,
-allowing developers to integrate Croatian, Serbian, Bosnian and Slovenian
-text-to-speech into their applications.
+allowing developers to integrate Croatian, Serbian, Bosnian, Slovenian,
+Polish, Spanish and English text-to-speech into their applications.
 
 %prep
 %autosetup

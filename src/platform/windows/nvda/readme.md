@@ -60,7 +60,7 @@ Version 2.0
 
 ### 1.1 What is Laprdus?
 
-Laprdus is a text-to-speech (TTS) synthesizer for Croatian, Serbian, Bosnian and Slovenian. Its original voices use concatenative synthesis, joining prerecorded phoneme units to produce speech, while its formant voices compute speech entirely by rule, with no recordings. The formant voices speak all four languages, each under a name of its own in every language, and the original voices speak Croatian, Serbian and Bosnian. Although it doesn't reach the quality of modern neural TTS systems, Laprdus offers high performance and minimal memory use.
+Laprdus is a text-to-speech (TTS) synthesizer for Croatian, Serbian, Bosnian, Slovenian, Polish, Latin American Spanish and English. Its original voices use concatenative synthesis, joining prerecorded phoneme units to produce speech, while its formant voices compute speech entirely by rule, with no recordings. The formant voices speak all seven languages, each under a name of its own in every language, and the original voices speak Croatian, Serbian and Bosnian. English is spoken in three reference accents, each with pronunciation rules, sounds and intonation of its own: American (General American), British (Standard Southern British) and Australian (General Australian). Although it doesn't reach the quality of modern neural TTS systems, Laprdus offers high performance and minimal memory use.
 
 Laprdus was developed to give screen reader users simple, fast access to computers and mobile devices in their native language, free of charge.
 
@@ -87,8 +87,8 @@ Laprdus is available on the following platforms:
 
 Laprdus offers the following features:
 
-- Speech in Croatian, Serbian, Bosnian and Slovenian (Latin and Cyrillic scripts are supported)
-- Seventeen voices (one base, three derived, three formant and ten singing): the formant and singing voices speak all four languages (Croatian, Serbian, Bosnian and Slovenian), the formant ones under a name of their own in each, and the base and derived voices Croatian, Serbian and Bosnian; you choose the language separately from the voice
+- Speech in Croatian, Serbian, Bosnian, Slovenian, Polish, Latin American Spanish and English (Latin and Cyrillic scripts are supported; English in American, British and Australian pronunciation)
+- Seventeen voices (one base, three derived, three formant and ten singing): the formant voices speak all seven languages (Croatian, Serbian, Bosnian, Slovenian, Polish, Spanish and English), under a name of their own in each, the singing voices all but Spanish and English, and the base and derived voices Croatian, Serbian and Bosnian; you choose the language separately from the voice
 - Adjustable speech rate
 - Adjustable pitch
 - Adjustable volume
@@ -144,8 +144,11 @@ To install Laprdus on Windows, follow these steps:
     - Laprdus Krešimir - Croatian
     - Laprdus Milorad - Serbian
     - Laprdus Boštjan - Slovenian
+    - Laprdus Janusz - Polish
+    - Laprdus Mateo - Spanish
+    - Laprdus Michael - English (United Kingdom)
 
-    There are 64 of them: Zvonko, Stojan, Mirsad and the ten singing voices in all four languages, and Josip, Detence, Baba and Đedo in Croatian, Serbian and Bosnian. Zvonko, Stojan and Mirsad have a name of their own in each language, so Krešimir is Stojan speaking Croatian and Boštjan is Zvonko speaking Slovenian (see [6.1](#61-available-voices)). The SAPI5 voice you choose sets both the voice and the language. During installation, upgrade and repair, the installer removes the voices registered by earlier versions (one for each language, and before that one for each Laprdus voice); if Windows' default voice was one of them, it becomes Zvonko in the same language.
+    There are 89 of them: Zvonko, Stojan and Mirsad in Croatian, Serbian, Bosnian, Slovenian, Polish, Spanish and each of the three Englishes, the ten singing voices in all but Spanish and English, and Josip, Detence, Baba and Đedo in Croatian, Serbian and Bosnian. Zvonko, Stojan and Mirsad have a name of their own in each language, so Krešimir is Stojan speaking Croatian, Boštjan is Zvonko speaking Slovenian, Janusz is Zvonko speaking Polish, and Michael, John and Chris are Zvonko, Stojan and Mirsad speaking English (see [6.1](#61-available-voices)). The SAPI5 voice you choose sets both the voice and the language. During installation, upgrade and repair, the installer removes the voices registered by earlier versions (one for each language, and before that one for each Laprdus voice); if Windows' default voice was one of them, it becomes Zvonko in the same language.
 
 ### 2.2 NVDA add-on
 
@@ -335,6 +338,9 @@ laprdus -v djedo "Zdravo svete!"
 laprdus -L sr "Zdravo svete!"
 laprdus -v djedo -L hr "Dobar dan svima!"
 
+# English in one of its accents: en-US (American), en-GB (British), en-AU (Australian)
+laprdus -L en-GB "Good morning, everyone!"
+
 # Adjust the speech rate
 laprdus -r 1.5 "Brži govor"
 
@@ -353,7 +359,7 @@ echo "Tekst" | laprdus
 | Option | Description |
 |--------|------|
 | `-v, --voice` | Select a voice (zvonko (default), stojan, mirsad, josip, detence, baba, djedo or a singing voice: orguljas, dalmacija_klapa, trubac, harmonikas, sevdalija, sazlija, lika_velebit, solunac, sarajevo_bembasa, becarac) |
-| `-L, --language` | Language: `hr`, `sr`, `bs` or `sl`, one the voice speaks (`laprdus -l` lists them; Josip and the voices derived from him don't speak Slovenian); without this option, a voice speaks its native language |
+| `-L, --language` | Language: `hr`, `sr`, `bs`, `sl`, `pl`, `es`, `en-US`, `en-GB` or `en-AU`, one the voice speaks (`laprdus -l` lists them; Josip and the voices derived from him don't speak Slovenian, Polish, Spanish or English, nor the singing voices Spanish or English); `en` alone is the English set as `english` under `voice` in `settings.json`, else that of the system's region (`LC_ALL`, `LC_MESSAGES` or `LANG`) when it's the US, the United Kingdom or Australia, else American; English of another region is the nearest of the three accents (`en-NZ` Australian, `en-IE` British, `en-CA` American); without this option, a voice speaks its native language |
 | `-r, --speech-rate` | Speech rate (0.5-2.0, default: 1.0; formant voices 0.25-4.0) |
 | `-p, --speech-pitch` | Pitch (0.5-2.0, default: 1.0; formant voices 0.25-4.0) |
 | `-I, --inflection` | Inflection level, 0-100 (default: 50; 0 is a monotone) |
@@ -393,8 +399,8 @@ When you use Laprdus with the NVDA screen reader, you can change the voice setti
 1. Open the NVDA menu (NVDA+N)
 2. Select the Preferences submenu, then Settings > the Speech category
 3. In the dialog, you can adjust:
-    - Language (Croatian, Serbian, Bosnian or Slovenian)
-    - Voice (the voices of the selected language, under their names in it: 17 in Croatian, Serbian and Bosnian, 13 in Slovenian, as in [6.1](#61-available-voices); the default is Zvonko)
+    - Language (Croatian, Serbian, Bosnian, Slovenian, Polish, Spanish, or English: United States, United Kingdom or Australia)
+    - Voice (the voices of the selected language, under their names in it: 17 in Croatian, Serbian and Bosnian, 13 in Slovenian and in Polish, 3 in Spanish, 3 in each English (Michael, John and Chris), as in [6.1](#61-available-voices); the default is Zvonko)
     - Rate
     - Pitch
     - Inflection (the level of the sentence melody, see [4.6](#46-inflection))
@@ -407,18 +413,20 @@ When you use Laprdus with the NVDA screen reader, you can change the voice setti
 
 **Settings taken from the Laprdus Configurator once.** The volume boost, spelling letters by their sounds, reading numbers digit by digit, the three pauses and the spelling speed are NVDA's own settings, which NVDA saves like its other voice settings (in configuration profiles too). The Laprdus Configurator has them as well, and until this version the add-on used the Configurator's values. So that nothing you set there is lost, the add-on takes each of these settings from the Configurator (`settings.json`) once: the first time NVDA has no saved value of it, for example after you install this version. After that, change them in NVDA's voice settings: the Configurator's values of these settings apply only to programs that use SAPI5. If you reset NVDA's configuration to factory defaults, the add-on takes them from the Configurator once more. The voice quality, bass, midrange and treble have always been NVDA's own settings and aren't taken from the Configurator. Emoji reading, the switches that force the Laprdus rate, pitch and volume, and the user dictionaries are still set in the Configurator, for NVDA and SAPI5 alike. The pause between words and the voice tags are not taken: in NVDA the pause is 0 and the tags are off until you change them there.
 
-**The language is separate from the voice.** You choose the language in a separate "Language" drop-down list, which comes before the voice, as in synthesizer B, and the "Voice" list shows the voices of that language, under their names in it. Zvonko, Stojan and Mirsad speak all four languages and have a name of their own in each: Stojan is Krešimir in Croatian, Zvonko is Boštjan in Slovenian. The singing voices speak all four languages under the same names, and Josip, Detence, Baba and Đedo speak Croatian, Serbian and Bosnian. When you choose another language, the voice list changes at once; if your voice doesn't speak the new language (Josip and Slovenian), the voice becomes Zvonko. The language determines the pronunciation rules, the accent dictionary, the letter names when spelling and the words for numbers (*tisuća*, *milijun* in Croatian; *hiljada*, *milion* in Serbian and Bosnian; *tisoč*, *milijon* in Slovenian): this way, Josip can speak Serbian, and Stojan Croatian or Slovenian. A new installation starts in NVDA's language if that's Croatian, Serbian, Bosnian or Slovenian, and otherwise in Croatian; NVDA remembers the language you choose, like its other settings. Language is also in the synth settings ring (Ctrl+NVDA+arrow keys). NVDA names its voice dictionaries after the voice's name, so Stojan's voice dictionary in Serbian is not Krešimir's in Croatian.
+**The language is separate from the voice.** You choose the language in a separate "Language" drop-down list, which comes before the voice, as in synthesizer B, and the "Voice" list shows the voices of that language, under their names in it. Zvonko, Stojan and Mirsad speak all seven languages and have a name of their own in each: Stojan is Krešimir in Croatian, Zvonko is Boštjan in Slovenian, Janusz in Polish, Mateo in Spanish and Michael in English. The singing voices speak Croatian, Serbian, Bosnian, Slovenian and Polish under the same names, and Josip, Detence, Baba and Đedo speak Croatian, Serbian and Bosnian. When you choose another language, the voice list changes at once; if your voice doesn't speak the new language (Josip and Slovenian, Polish, Spanish or English), the voice becomes Zvonko. The language determines the pronunciation rules, the accent dictionary, the letter names when spelling and the words for numbers (*tisuća*, *milijun* in Croatian; *hiljada*, *milion* in Serbian and Bosnian; *tisoč*, *milijon* in Slovenian; *tysiąc*, *milion* in Polish, where numerals agree with their nouns in case and gender; *thousand*, *million* in English): this way, Josip can speak Serbian, and Stojan Croatian, Slovenian or Polish. A new installation starts in NVDA's language if Laprdus speaks it (English in the accent of the region of Windows' regional format when that's the United States, the United Kingdom or Australia, otherwise in American English), and otherwise in Croatian; NVDA remembers the language you choose, like its other settings. Language is also in the synth settings ring (Ctrl+NVDA+arrow keys). NVDA names its voice dictionaries after the voice's name, so Stojan's voice dictionary in Serbian is not Krešimir's in Croatian.
 
-**Automatic language switching.** When "Automatic language switching (when supported)" is turned on in NVDA's speech settings, Laprdus speaks text marked as Croatian, Serbian, Bosnian or Slovenian in that language, with the same voice; where that voice doesn't speak the language (a Slovenian text with Josip), Zvonko speaks that text. It speaks text in any other language in the language you chose. The voice you chose never changes.
+**Automatic language switching.** When "Automatic language switching (when supported)" is turned on in NVDA's speech settings, Laprdus speaks text marked as Croatian, Serbian, Bosnian, Slovenian, Polish, Spanish or English in that language, with the same voice; where that voice doesn't speak the language (a Slovenian, Polish or English text with Josip), Zvonko speaks that text. Text marked as English of the United States, the United Kingdom or Australia is spoken in that accent, and English of another region in the nearest of the three (New Zealand: Australian; Ireland, India, South Africa: British; Canada: American); English that names no region is spoken in the English you chose in the "Language" list, or, when you chose another language, in the accent of the region of Windows' regional format (otherwise American). It speaks text in any other language in the language you chose. The voice you chose never changes.
 
 **Dates and numbers in Slovenian.** NVDA's Slovenian symbol table turns a period between digits into a space at the lower punctuation levels and into the word "pika" at the higher ones, and drops the hyphen and the em dash at the lower levels, while its Croatian, Serbian and Bosnian tables keep them. With every NVDA the add-on works with (2019.3 and later, NVDA 2023.3.4 on Windows 7 and 8 included), the add-on hands Laprdus dates ("18.11.2026", "18/11/2026"), times ("ob 8.30"), decimals ("3.14") and words with a hyphen ("2-krat") as they are written, also when NVDA speaks with the Laprdus SAPI5 voices. In Slovenian the add-on keeps the hyphen and the em dash for other synthesizers too.
+
+**Dates and telephone numbers in English.** NVDA's English symbol table names the slash and the plus sign at every punctuation level but the lowest, where it writes a space for them, so that 03/04/2027 would reach Laprdus as three numbers and a telephone number without its plus. At that level the add-on therefore writes the slashes of a date with a four-figure year as hyphens and the plus of a telephone number as the word "plus", so that Laprdus reads them as the date and the telephone number they are; and it doesn't space the parts of a date in English text, as it does for the other languages. Laprdus reads a date in the order of the English being spoken: the month first in American English, the day first in British and Australian English, so 03/04/2027 is March the fourth to an American and the third of April to the others.
 
 ### 3.4 Android app
 
 The Laprdus Android app includes a settings screen where you can:
 
 1. Choose a voice (the list shows the voices of the language spoken, under their names in it)
-2. Choose the language (Croatian, Serbian, Bosnian or Slovenian) for speech in the app itself; speech requested by other apps and TalkBack uses the language they request, unless "Force language" is on
+2. Choose the language (Croatian, Serbian, Bosnian, Slovenian, Polish, Spanish, or English: United States, United Kingdom or Australia) for speech in the app itself; speech requested by other apps and TalkBack uses the language they request, unless "Force language" is on
 3. Adjust the speech rate
 4. Adjust the pitch
 5. Adjust the volume
@@ -505,6 +513,8 @@ Laprdus can read numbers in two ways:
 
 Reading as words supports numbers up to a centillion (10^303) and uses the correct grammatical forms of the selected language.
 
+**English** reads numbers, dates, times, amounts of money and telephone numbers the way of the accent being spoken: *one hundred and five* in British and Australian English and *one hundred five* in American English, dates with the month first in American English and the day first in British and Australian English, telephone numbers figure by figure in their groups (*double oh seven* in British and Australian English).
+
 In NVDA, reading digit by digit is the "Speak numbers digit by digit" check box in NVDA's voice settings (see [3.3](#33-nvda-settings)).
 
 ### 4.6 Inflection
@@ -527,14 +537,16 @@ In NVDA, NVDA's Inflection slider in the voice settings sets the inflection leve
 
 When the screen reader spells text or speaks characters as you type, Laprdus reads each letter in one of two ways:
 
-- **By letter name**: *a, be, ce, če, će, de, dže, đe, e, ef, ge, ha, i, je, ka, el, elj, em, en, enj, o, pe, er, es, eš, te, u, ve, ze, že*; foreign letters *ku, duplo ve, iks, ipsilon*. These are the names from the Croatian orthography, and they also apply in Bosnian. In Serbian, every voice follows the decision of the Committee for the Standardization of the Serbian Language: *lje, nje* and *ša* instead of *elj, enj* and *eš*, with the other letters the same, Cyrillic as well as Latin (*Љ* is *lje*, *Ш* is *ša*). In Slovenian, the names follow Slovenski pravopis: the same names for its 25 letters, *dvojni ve* for W, and *mehki če* and *mehki dže* for Ć and Đ. The selected language determines the names, not the voice: Josip says *lje* in Serbian, Stojan says *elj* in Croatian.
-- **By letter sound** (default): instead of the name, Laprdus speaks the sound the letter stands for, as when a child learns to read and as synthesizer B's Croatian voice spells letters: the consonant followed by a short neutral vowel (*bə, cə, čə, fə, sə, mə*), and vowels as vowels. The foreign letters *q, w, x* and *y* aren't part of the native alphabet, so they're read by name here too (*ku, duplo ve, iks, ipsilon*). The Slovenian alphabet has no *ć* and no *đ*, so in Slovenian a spelled or typed *ć* is *mehki ć* and *đ* is *mehki đ*, with the letter as a sound; in words (*Katić*, *Đurić*) they are read as before. English names and English pronunciation aren't used.
+- **By letter name**: *a, be, ce, če, će, de, dže, đe, e, ef, ge, ha, i, je, ka, el, elj, em, en, enj, o, pe, er, es, eš, te, u, ve, ze, že*; foreign letters *ku, duplo ve, iks, ipsilon*. These are the names from the Croatian orthography, and they also apply in Bosnian. In Serbian, every voice follows the decision of the Committee for the Standardization of the Serbian Language: *lje, nje* and *ša* instead of *elj, enj* and *eš*, with the other letters the same, Cyrillic as well as Latin (*Љ* is *lje*, *Ш* is *ša*). In Slovenian, the names follow Slovenski pravopis: the same names for its 25 letters, *dvojni ve* for W, and *mehki če* and *mehki dže* for Ć and Đ. In Polish, the names are those of the Polish Language Council (Rada Języka Polskiego) and the SGJP dictionary: *a, ą, be, ce, cie, de, e, ę, ef, gie, ha, i, jot, ka, el, eł, em, en, eń, o, pe, er, es, eś, te, u, wu, igrek* (y)*, zet, ziet* (ź)*, żet* (ż); foreign letters *ku* (q), *fau* (v), *iks* (x); *ó* is *u kreska*, the name RHVoice gives it. The selected language determines the names, not the voice: Josip says *lje* in Serbian, Stojan says *elj* in Croatian.
+- **By letter sound** (default): instead of the name, Laprdus speaks the sound the letter stands for, as when a child learns to read and as synthesizer B's Croatian voice spells letters: the consonant followed by a short neutral vowel (*bə, cə, čə, fə, sə, mə*), and vowels as vowels. The foreign letters *q, w, x* and *y* aren't part of the native alphabet, so they're read by name here too (*ku, duplo ve, iks, ipsilon*). Polish is always spelled by letter names (see below). The Slovenian alphabet has no *ć* and no *đ*, so in Slovenian a spelled or typed *ć* is *mehki ć* and *đ* is *mehki đ*, with the letter as a sound; in words (*Katić*, *Đurić*) they are read as before. English names and English pronunciation aren't used. In Spanish, letters are always read by name (*be, ce, uve, ye, zeta*), whatever this setting says.
 
-The spelling mode is the "Spell letters by their sounds" switch, on in a new installation, in the advanced settings (Windows: the Options group in the Configurator; Android and Apple: the Advanced section; NVDA: NVDA's voice settings; command line: `-m`). It applies to spelling, typing and a letter standing alone in a message; words are still spoken normally. In both modes, numbers, punctuation and symbols are read by their names from the spelling dictionary. Spelling speed is described in [4.4](#44-pauses).
+The spelling mode is the "Spell letters by their sounds" switch, on in a new installation, in the advanced settings (Windows: the Options group in the Configurator; Android and Apple: the Advanced section; NVDA: NVDA's voice settings; command line: `-m`). It applies to spelling, typing and a letter standing alone in a message; words are still spoken normally. In both modes, numbers, punctuation and symbols are read by their names from the spelling dictionary. Spelling speed is described in [4.4](#44-pauses). Polish and Spanish are exceptions (English is another, see below): Polish letters don't each stand for one sound (*cz, sz, rz, ch*, *ó* and *u*), so the letters of both are always spelled by their names, whatever the switch says. While one of them is the selected language, NVDA's voice settings and the Android and Apple settings don't show the switch, and neither does the Configurator with its interface in Polish; the switch keeps its value for the other languages.
+
+**English** is always spelled by the letter names, whatever the switch says: the sound of an English letter depends on the word it's in. NVDA's voice settings and the Android and Apple apps don't show the switch while English is the language. *z* is *zee* in American English and *zed* in British and Australian English.
 
 **Capital letters.** If the screen reader is set to announce capitals with a word ("veliko N" in NVDA, "veliko slovo N" in TalkBack, "veliko početno slovo N" in VoiceOver, "cap N" in English), Laprdus speaks the word normally and spells the letter like any other: by name or by sound, according to the selected mode, and at the spelling speed. NVDA most often marks capitals with a higher pitch: the "Capital pitch change percentage" setting in the voice settings (default 30) raises the pitch of a spelled capital, and the next character or word returns to the pitch of the slider. This also applies when forcing the Laprdus pitch is on: the change is then calculated from the middle of NVDA's pitch slider.
 
-**A letter alone in a message.** Screen readers often report a character inside a message: "Obrisano B", "B odabrano", "veliko slovo B" when they send the parts of an announcement separately. A consonant that stands alone like this, as a word of its own, is read in the selected mode, like a spelled letter: by sound (*bə*) when letter sounds are on, by name (*be*) when they're off. The same goes for such a letter in ordinary text (*Plan B*, *tipka F 5*). The prepositions *s* and *k* (in Slovenian also *v, z, h*) before a word stay prepositions, abbreviations (*USB*, *s.a.r.s.*) and letters in compounds (*S-klasa*) are read by name, and the foreign letters *q, w, x, y* always by name.
+**A letter alone in a message.** Screen readers often report a character inside a message: "Obrisano B", "B odabrano", "veliko slovo B" when they send the parts of an announcement separately. A consonant that stands alone like this, as a word of its own, is read in the selected mode, like a spelled letter: by sound (*bə*) when letter sounds are on, by name (*be*) when they're off. The same goes for such a letter in ordinary text (*Plan B*, *tipka F 5*). The prepositions *s* and *k* (in Slovenian also *v, z, h*; in Polish *w, z*) before a word stay prepositions, abbreviations (*USB*, *s.a.r.s.*) and letters in compounds (*S-klasa*) are read by name, and the foreign letters *q, w, x, y* always by name, as is every letter in Polish.
 
 **The spelling dictionary and letter sounds.** Your entries in the spelling dictionary (section [5.4](#54-spelling-dictionary-spellingjson)) apply in both modes, with one exception: when letters are spelled by sound, an entry that is only a letter's name (*be*, *jot*, *lje*) counts as a name too and gives way to the sound, while an entry that says something else (for example, *B* → *bum*) is spoken as you wrote it. This way, old entries you used to correct the names don't turn off the sounds.
 
@@ -547,7 +559,7 @@ On Windows, you can adjust additional settings in the Laprdus Configurator:
 
 On the Windows sign-in screen and the other secure screens, the NVDA menu has no Laprdus submenu, so that no program can be started from them.
 
-The Configurator is available in Croatian, Serbian, Slovenian and English. It follows the Windows display language, and when you open it from the NVDA menu, it follows NVDA's language. A Bosnian display language gives Croatian text, and any other language gives English. The installer also offers those four languages, and the NVDA add-on follows NVDA's language.
+The Configurator is available in Croatian, Serbian, Slovenian, Polish and English. It follows the Windows display language, and when you open it from the NVDA menu, it follows NVDA's language. A Bosnian display language gives Croatian text, and any other language gives English. The installer also offers those five languages, and the NVDA add-on and this guide, also in English, Croatian, Serbian, Slovenian and Polish, follow NVDA's language.
 
 The Configurator lets you adjust:
 
@@ -624,7 +636,7 @@ SSML is a W3C standard with which programs mark in a text how it should be spoke
 | `<break>` | A pause, given by its length (`time`) or strength (`strength`), at most 10 seconds |
 | `<p>`, `<s>` | Paragraph and sentence: a short pause between them |
 | `<voice>` | Voice, by its name (`name`), language, gender or age |
-| `<lang>` | Language: Croatian, Serbian, Bosnian or Slovenian; with any other the language stays as it was |
+| `<lang>` | Language: any that Laprdus speaks (Croatian, Serbian, Bosnian, Slovenian, Polish, Spanish and English); with any other the language stays as it was |
 | `<say-as>` | Spelling (`characters`), digit by digit (`digits`) or a date (`date`) |
 | `<emphasis>` | Emphasis on words |
 | `<sub>` | The replacement (`alias`) is spoken instead of the text |
@@ -654,7 +666,7 @@ Laprdus uses three types of dictionaries, each with its own purpose, plus the ac
 | **Emoji dictionary** | `emoji.json` | Converts emoji to a text description |
 | **Accent dictionary** | `accents.json` | Sets the stress, length and tone of words for formant voices (see [5.11](#511-accent-dictionary-accentsjson)) |
 
-**Dictionaries for one language.** Each of these dictionaries can also have a file for a single language, with the language's code in its name: `user_hr.json`, `user_sr.json`, `user_bs.json` and `user_sl.json`, and in the same way `spelling_sl.json`, `emoji_sr.json` or `accents_bs.json`. A file without a code applies to every language. While Laprdus speaks a language, the entries of that language's file come first, then those of the file for every language, and your entries always come before the built-in ones, so your entry for a word wins over Laprdus's own pronunciation of it. In the Laprdus Configurator you choose the file with the Language list next to the dictionary type (see [5.6](#56-editing-dictionaries-on-windows-laprdus-configurator)); the Android app and the app for iPhone, iPad and Mac offer the same choice in their dictionary editors.
+**Dictionaries for one language.** Each of these dictionaries can also have a file for a single language, with the language's code in its name: `user_hr.json`, `user_sr.json`, `user_bs.json`, `user_sl.json` and `user_pl.json`, and in the same way `spelling_sl.json`, `emoji_sr.json` or `accents_bs.json`. English has one set for its three accents: `user_en.json`, `emoji_en.json`, `accents_en.json` and so on. A file without a code applies to every language. While Laprdus speaks a language, the entries of that language's file come first, then those of the file for every language, and your entries always come before the built-in ones, so your entry for a word wins over Laprdus's own pronunciation of it. In the Laprdus Configurator you choose the file with the Language list next to the dictionary type (see [5.6](#56-editing-dictionaries-on-windows-laprdus-configurator)); the Android app and the app for iPhone, iPad and Mac offer the same choice in their dictionary editors.
 
 ### 5.2 Dictionary file locations
 
@@ -948,7 +960,7 @@ The Laprdus Configurator provides a graphical interface for managing dictionarie
     - **Emoji dictionary** - for converting emoji to text
     - **Accent dictionary** - for the stress, length and tone of a word, for all its forms at once (notation in [5.11](#511-accent-dictionary-accentsjson))
 4. Use the Down Arrow key to select the dictionary type you want
-5. Next to it, the **Language** list chooses the file: *All languages* edits the dictionary for every language, and Croatian, Serbian, Bosnian or Slovenian the dictionary of that language alone (see [5.1](#51-types-of-dictionaries)). When you change the type or the language, the Configurator first saves the dictionary you were editing
+5. Next to it, the **Language** list chooses the file: *All languages* edits the dictionary for every language, and Croatian, Serbian, Bosnian, Slovenian, Polish, Spanish or English the dictionary of that language alone, English one for its three accents (see [5.1](#51-types-of-dictionaries)). When you change the type or the language, the Configurator first saves the dictionary you were editing
 
 **Adding a new entry:**
 
@@ -986,7 +998,7 @@ When the accent dictionary is selected, the entry dialog has different fields:
 
 - **Entry:** a word, stem, list of forms or verb with accent marks, in the notation from [5.11](#511-accent-dictionary-accentsjson), for example, `kontr'o:l*` or `ur'e:d=i<p`
 - **Kind of entry:** *Word* (a word, a stem with `*` or forms with `|`) or *Verb* (a whole stem with the `=` sign and the class, or a root with a long *ije*)
-- **Language:** *All languages*, or Croatian, Serbian, Bosnian or Slovenian if the entry applies to only one language; in the accent dictionary of one language, the field shows that language and can't be changed
+- **Language:** *All languages*, or Croatian, Serbian, Bosnian, Slovenian, Polish, Spanish or English if the entry applies to only one language; in the accent dictionary of one language, the field shows that language and can't be changed
 - **Comment:** an optional note, for example, the forms the entry covers
 
 A short reminder of the marks appears below the fields. The entry is checked with the same rules Laprdus reads it by: the Configurator rejects an entry with no accent mark, with two accents or with an unknown verb class and tells you what's wrong, so an entry that would be skipped at load time can't get into the file. Duplicating doesn't change the text of the entry.
@@ -1023,7 +1035,7 @@ Tap the drop-down list and select the type you want.
     - **Comment (optional):** A description of the entry (for example, "Social network")
 3. Tap the **"Save"** button at the bottom of the screen
 
-For the accent dictionary, the entry screen has the fields **Entry** (a word, stem, forms or verb with its accent, for example, `kontr'o:l*`), **Kind of entry** (word or verb), **Language** (all languages or one of the four) and **Comment (optional)**, with a reminder of the marks below them. The app rejects an entry that isn't valid and shows the reason below the field.
+For the accent dictionary, the entry screen has the fields **Entry** (a word, stem, forms or verb with its accent, for example, `kontr'o:l*`), **Kind of entry** (word or verb), **Language** (all languages or one of the seven) and **Comment (optional)**, with a reminder of the marks below them. The app rejects an entry that isn't valid and shows the reason below the field.
 
 **Step 4: Edit an existing entry**
 
@@ -1286,7 +1298,7 @@ With this entry, words such as "information" contain the pronunciation "šen" in
     - Linux: `~/.config/Laprdus/`
 
 6. **The entry is in the file of another language**
-    - An entry in `user_sl.json` applies only while Laprdus speaks Slovenian; entries for every language belong in `user.json`
+    - An entry in `user_sl.json` applies only while Laprdus speaks Slovenian, one in `user_en.json` while it speaks English in any of its three accents; entries for every language belong in `user.json`
     - In the Configurator, check the Language list next to the dictionary type
 
 #### Problem: A word is replaced in the wrong places
@@ -1410,7 +1422,7 @@ Example file:
 
 - `word`: a word, stem (`*`) or list of forms (`|`).
 - `verb`: a verb. Write the whole stem with the accent of the infinitive, the `=` sign and the class: `i` for verbs in -iti/-im, `a` for -ati/-am, `u` for -nuti/-nem, `t` for -ati with a different stem in the present tense and `e` for that stem (`pok'a:z=t` and `pok'a:ž=e`). Markers can follow the class: `<` moves the accent one syllable back in the present tense, `p` also in the passive participle (*ùključim, ùključen*), the same in Croatian, Serbian and Bosnian, and `n` is for an imperative that is the same as a form of a noun (potvrdi, uredi), so it's read as a verb only at the start of a sentence. A verb with a long *ije* in its root is written as `korijen:vrsta` (root:class) and applies with every prefix.
-- `language`: `hr`, `sr`, `bs` or `sl` limits the entry to that language, whichever voice is speaking; without it, the entry applies to all languages. A Slovenian entry is written in the notation of Slovenian dictionaries (`mésto`, `člôvek`, `p'əs`, `d'é:la*`): an acute for a long stressed vowel (close é, ó), a circumflex for long open ê, ô, a grave for a short stressed vowel, `ə` for the schwa and `w` for an l pronounced like u (bíw).
+- `language`: `hr`, `sr`, `bs`, `sl`, `pl`, `es` or `en` limits the entry to that language (`en` is English in its three accents, `en_us`, `en_gb` and `en_au` one accent alone), whichever voice is speaking; without it, the entry applies to all languages but Spanish and English (to Slovenian and Polish when it reads in their notation), which use only entries that name them (in Spanish, words alone, with one apostrophe before the stressed vowel: `v'ideo`). A Slovenian entry is written in the notation of Slovenian dictionaries (`mésto`, `člôvek`, `p'əs`, `d'é:la*`): an acute for a long stressed vowel (close é, ó), a circumflex for long open ê, ô, a grave for a short stressed vowel, `ə` for the schwa and `w` for an l pronounced like u (bíw). A Polish entry is always a word (there are no verb entries in Polish) and is written in its own notation: `'` before the stressed vowel (`matem'atyka`, `men'u`); `-` between two letters that are two sounds where the rules would read one (`mar-znąć`: r and z, not rz; `pod-ziemny`; `s-inus`: a hard s; `ne-utralny`: two vowels, not a diphthong); the spelling, an equals sign and the reading where the letters are read differently from how they're written (`jury=ż'iri`); a `*` at the end makes the entry a stem for every word that begins with its letters (`mar-zn*`: marznąć, marzniesz). English entries are described below.
 - `comment`: a note for you; Laprdus doesn't read it.
 
 An exact form takes precedence over a stem, a longer stem over a shorter one, and your entry over a built-in one. Accent marks written in the text itself, or in a main dictionary replacement (`telèfon`), take precedence over everything.
@@ -1421,13 +1433,34 @@ An invalid entry (no accent mark, two accents, an unknown letter or an unknown v
 laprdus -v zvonko "kontrola, signala, uredio"
 ```
 
+**English.** English is corrected by entries for whole words, in `accents_en.json` or with the `language` field; verbs, stems and lists of forms don't apply to English. An English entry is the word, the `=` sign and how it's said, one character for each sound, with `'` before the stressed vowel and `%` before a vowel with a secondary stress. The vowels are named after the words of J. C. Wells's lexical sets (*Accents of English*, 1982), so that one entry serves the three accents: Laprdus makes each accent's own vowels from it, and an `r` written where American English has one is silent in British and Australian English when no vowel follows it. START is written `Ar`, NORTH and FORCE `Or`, NURSE `3r`, the ending of *letter* `@r`. An entry without `'`, or with a sign the notation doesn't have, is skipped; you can hear an entry with `laprdus -L en-US "tomato"`. A word whose accents differ in a way the sets don't capture gets an entry for one accent:
+
+```json
+{
+    "version": "1.0",
+    "entries": [
+        { "word": "tomato=t@m'Ato", "language": "en", "comment": "PALM, as in British and Australian English" },
+        { "word": "tomato=t@m'eto", "language": "en_us", "comment": "FACE in American English" }
+    ]
+}
+```
+
+```text
+I KIT      E DRESS    a TRAP     Q LOT      V STRUT    U FOOT     @ commA
+i FLEECE   u GOOSE    A PALM     O THOUGHT  3 NURSE    y happY
+e FACE     o GOAT     Y PRICE    W MOUTH    X CHOICE
+B BATH     C CLOTH    7 NEAR     8 SQUARE   9 CURE
+p b t d k g   c (tʃ)  J (dʒ)   f v T (θ) D (ð) s z S (ʃ) Z (ʒ) h
+m n N (ŋ) l r j w
+```
+
 **Editing:** you edit the accent dictionary like the other dictionaries: in the Laprdus Configurator on Windows (**Dictionaries...** button, dictionary type *Accent dictionary*, see [5.6](#56-editing-dictionaries-on-windows-laprdus-configurator)), in the Android app ([5.7](#57-editing-dictionaries-on-android)) and in the app for iPhone, iPad and Mac (Dictionaries tab, type *Accent Dictionary*). Every entry has the fields Entry, Kind of entry (word or verb), Language and Comment, and the editor checks it with the same rules Laprdus reads it by, so an invalid entry can't be saved. You can still edit the file by hand ([5.8](#58-editing-json-files-by-hand-advanced)); the apps on Android and Apple read it from the same folder as the other dictionaries when user dictionaries are on.
 
 ## 6. Voices
 
 ### 6.1 Available voices
 
-Laprdus includes seventeen voices - one base, three derived, three formant and ten singing. **A voice speaks the languages it has a name in.** The formant voices Zvonko, Stojan and Mirsad speak all four languages and have a name of their own in each (the "Languages and names" column), the singing voices speak all four under the same names, and the base and derived voices speak Croatian, Serbian and Bosnian; where a voice is asked for a language it doesn't speak (a Slovenian text with Josip), Zvonko speaks that text. The voice determines only the sound; the language (Croatian, Serbian, Bosnian or Slovenian) determines the pronunciation rules, the accent dictionary, the number words (*tisuća* / *hiljada* / *tisoč*) and the letter names when spelling, and you choose it separately from the voice, in a different way on each platform (see [6.3](#63-choosing-a-voice)). *Native language* in the table is the language a voice speaks when nothing else is requested. **The default voice is Zvonko**, on all platforms and for all languages. The voice ID (in the ID column) is the same in every language and is written without diacritics on purpose, so that voices register safely on every platform; IDs from earlier versions (`djed`, `klapa`, `pjevac`, `pevac`, `solist`) still work in saved settings and scripts. Vlado, a voice of earlier versions, has been removed: where he was chosen (`vlado`), Josip speaks.
+Laprdus includes seventeen voices - one base, three derived, three formant and ten singing. **A voice speaks the languages it has a name in.** The formant voices Zvonko, Stojan and Mirsad speak all seven languages, English in each of its three accents, and have a name of their own in each (the "Languages and names" column), the singing voices speak all but Spanish and English under the same names, and the base and derived voices speak Croatian, Serbian and Bosnian; where a voice is asked for a language it doesn't speak (a Slovenian, Polish or English text with Josip), Zvonko speaks that text. The voice determines only the sound; the language (Croatian, Serbian, Bosnian, Slovenian, Polish, Spanish or English) determines the pronunciation rules, the accent dictionary, the number words (*tisuća* / *hiljada* / *tisoč* / *tysiąc* / *thousand*) and the letter names when spelling, and you choose it separately from the voice, in a different way on each platform (see [6.3](#63-choosing-a-voice)). *Native language* in the table is the language a voice speaks when nothing else is requested. Spanish is Latin American Spanish in its first version, which native speakers have not yet reviewed. **The default voice is Zvonko**, on all platforms and for all languages. The voice ID (in the ID column) is the same in every language and is written without diacritics on purpose, so that voices register safely on every platform; IDs from earlier versions (`djed`, `klapa`, `pjevac`, `pevac`, `solist`) still work in saved settings and scripts. Vlado, a voice of earlier versions, has been removed: where he was chosen (`vlado`), Josip speaks.
 
 | Voice | ID | Type | Native language | Languages and names | Description |
 |------|--------|-------|---------------|------|------|
@@ -1435,19 +1468,19 @@ Laprdus includes seventeen voices - one base, three derived, three formant and t
 | **Detence** | `detence` | Derived | Croatian | Croatian, Serbian, Bosnian | Child's voice. Derived from the Josip voice with a raised pitch. |
 | **Baba** | `baba` | Derived | Croatian | Croatian, Serbian, Bosnian | Older female voice. Derived from the Josip voice with a slightly raised pitch. |
 | **Đedo** | `djedo` | Derived | Serbian | Croatian, Serbian, Bosnian | Older male voice. Derived from the Josip voice with a lowered pitch. |
-| **Zvonko** | `zvonko` | Formant | Croatian | Croatian *Zvonko*, Serbian *Milorad*, Bosnian *Senad*, Slovenian *Boštjan* | Male voice. Speech is generated by rule, without recordings. Default voice. |
-| **Stojan** | `stojan` | Formant | Serbian | Croatian *Krešimir*, Serbian *Stojan*, Bosnian *Enes*, Slovenian *Matjaž* | Male voice, deeper and darker. Speech is generated by rule, without recordings. |
-| **Mirsad** | `mirsad` | Formant | Bosnian | Croatian *Ante*, Serbian *Aleksandar*, Bosnian *Mirsad*, Slovenian *Jernej* | Male voice, higher and more melodic. Speech is generated by rule, without recordings. |
-| **Orguljaš - Vila Velebita** | `orguljas` | Singing | Croatian | all four, the same name | Zvonko at the organ: sings *Vila Velebita*. |
-| **Dalmacija Klapa** | `dalmacija_klapa` | Singing | Croatian | all four, the same name | Zvonko as a whole klapa: sings *Vila Velebita*. |
-| **Lika Velebit** | `lika_velebit` | Singing | Croatian | all four, the same name | Zvonko sings in his own voice, at his own pitch: *Vila Velebita*. |
-| **Trubač - Kreće se lađa francuska** | `trubac` | Singing | Serbian | all four, the same name | Stojan as a trumpet: sings *Kreće se lađa francuska*. |
-| **Harmonikaš - Kreće se lađa francuska** | `harmonikas` | Singing | Serbian | all four, the same name | Stojan as an accordion: sings *Kreće se lađa francuska*. |
-| **Solunac** | `solunac` | Singing | Serbian | all four, the same name | Stojan sings in his own voice: *Kreće se lađa francuska*. |
-| **Sevdalija - Kad ja pođoh na Bembašu** | `sevdalija` | Singing | Bosnian | all four, the same name | Mirsad sings sevdah: *Kad ja pođoh na Bembašu*. |
-| **Sazlija - Kad ja pođoh na Bembašu** | `sazlija` | Singing | Bosnian | all four, the same name | Mirsad as a saz: sings *Kad ja pođoh na Bembašu*. |
-| **Sarajevo Bembaša** | `sarajevo_bembasa` | Singing | Bosnian | all four, the same name | Mirsad sings in his own voice: *Kad ja pođoh na Bembašu*. |
-| **Bećarac** | `becarac` | Singing | Croatian | all four, the same name | Zvonko sings a bećarac in his own voice: every ten-syllable couplet fits the tune. |
+| **Zvonko** | `zvonko` | Formant | Croatian | Croatian *Zvonko*, Serbian *Milorad*, Bosnian *Senad*, Slovenian *Boštjan*, Polish *Janusz*, Spanish *Mateo*, English *Michael* | Male voice. Speech is generated by rule, without recordings. Default voice. |
+| **Stojan** | `stojan` | Formant | Serbian | Croatian *Krešimir*, Serbian *Stojan*, Bosnian *Enes*, Slovenian *Matjaž*, Polish *Franciszek*, Spanish *Gabriel*, English *John* | Male voice, deeper and darker. Speech is generated by rule, without recordings. |
+| **Mirsad** | `mirsad` | Formant | Bosnian | Croatian *Ante*, Serbian *Aleksandar*, Bosnian *Mirsad*, Slovenian *Jernej*, Polish *Piotr*, Spanish *Rafael*, English *Chris* | Male voice, higher and more melodic. Speech is generated by rule, without recordings. |
+| **Orguljaš - Vila Velebita** | `orguljas` | Singing | Croatian | all but Spanish and English, the same name | Zvonko at the organ: sings *Vila Velebita*. |
+| **Dalmacija Klapa** | `dalmacija_klapa` | Singing | Croatian | all but Spanish and English, the same name | Zvonko as a whole klapa: sings *Vila Velebita*. |
+| **Lika Velebit** | `lika_velebit` | Singing | Croatian | all but Spanish and English, the same name | Zvonko sings in his own voice, at his own pitch: *Vila Velebita*. |
+| **Trubač - Kreće se lađa francuska** | `trubac` | Singing | Serbian | all but Spanish and English, the same name | Stojan as a trumpet: sings *Kreće se lađa francuska*. |
+| **Harmonikaš - Kreće se lađa francuska** | `harmonikas` | Singing | Serbian | all but Spanish and English, the same name | Stojan as an accordion: sings *Kreće se lađa francuska*. |
+| **Solunac** | `solunac` | Singing | Serbian | all but Spanish and English, the same name | Stojan sings in his own voice: *Kreće se lađa francuska*. |
+| **Sevdalija - Kad ja pođoh na Bembašu** | `sevdalija` | Singing | Bosnian | all but Spanish and English, the same name | Mirsad sings sevdah: *Kad ja pođoh na Bembašu*. |
+| **Sazlija - Kad ja pođoh na Bembašu** | `sazlija` | Singing | Bosnian | all but Spanish and English, the same name | Mirsad as a saz: sings *Kad ja pođoh na Bembašu*. |
+| **Sarajevo Bembaša** | `sarajevo_bembasa` | Singing | Bosnian | all but Spanish and English, the same name | Mirsad sings in his own voice: *Kad ja pođoh na Bembašu*. |
+| **Bećarac** | `becarac` | Singing | Croatian | all but Spanish and English, the same name | Zvonko sings a bećarac in his own voice: every ten-syllable couplet fits the tune. |
 
 ### 6.2 Base and derived voices
 
@@ -1459,24 +1492,24 @@ Laprdus includes seventeen voices - one base, three derived, three formant and t
 - **Baba** uses Josip's phonemes at a pitch of 1.2x (slightly higher voice)
 - **Đedo** uses Josip's phonemes at a pitch of 0.75x (lower voice)
 
-Base and derived voices speak Croatian, Serbian and Bosnian: Josip says *hiljada* and spells *lje* in Serbian, Đedo says *tisuća* and *elj* in Croatian. They are not meant for Slovenian: when Slovenian is chosen, Zvonko (Boštjan) speaks in their place.
+Base and derived voices speak Croatian, Serbian and Bosnian: Josip says *hiljada* and spells *lje* in Serbian, Đedo says *tisuća* and *elj* in Croatian. They are not meant for Slovenian, Polish, Spanish or English: when one of those is chosen, Zvonko (Boštjan in Slovenian, Janusz in Polish, Mateo in Spanish, Michael in English) speaks in their place.
 
 **Formant voices** (Zvonko, Stojan, Mirsad) use no recordings. Speech is computed entirely by rule, as with classic formant synthesizers: the sounds, stress and sentence intonation are worked out from the text, and then a formant synthesizer generates the audio. As a result, these voices:
 
 - don't need voice data files
 - stay clean and intelligible at very high rates, because rate and pitch don't come from audio processing after the fact
 - have sentence intonation (statement, question, comma, exclamation)
-- say numbers, like all voices, according to the selected language (Croatian: *tisuća*, *milijun*; Serbian: *hiljada*, *milion*, *dvesta*; Bosnian: *hiljada*, *milion*, *dvjesto*; Slovenian: *tisoč*, *milijon*, *enaindvajset*)
+- say numbers, like all voices, according to the selected language (Croatian: *tisuća*, *milijun*; Serbian: *hiljada*, *milion*, *dvesta*; Bosnian: *hiljada*, *milion*, *dvjesto*; Slovenian: *tisoč*, *milijon*, *enaindvajset*; Polish: *tysiąc*, *milion*, *dwadzieścia jeden*; Spanish: *mil*, *millón*, *veintiuno*; English: *thousand*, *million*, and in British and Australian English *one hundred and five*)
 
 If a formant voice stresses a word on the wrong syllable, you can set the stress in the pronunciation dictionary with the usual accent marks, for example, `telèfon`, `gláva`, `kȕća` or `grȃd`.
 
-**Singing voices** (Orguljaš - Vila Velebita, Dalmacija Klapa, Lika Velebit and Bećarac in Zvonko's voice; Trubač - Kreće se lađa francuska, Harmonikaš - Kreće se lađa francuska and Solunac in Stojan's; Sevdalija - Kad ja pođoh na Bembašu, Sazlija - Kad ja pođoh na Bembašu and Sarajevo Bembaša in Mirsad's) are formant voices that sing text instead of speaking it, as the singing voices of classic synthesizers and desktop computers did. Each syllable gets one note of a folk song (Zvonko's voices sing *Vila Velebita*, Stojan's *Kreće se lađa francuska*, Mirsad's *Kad ja pođoh na Bembašu*), in whichever of the four languages is selected; the first verse of the song fits the melody exactly, and any other text is sung to the same melody, syllable by syllable, starting over with each new sentence the program sends. Speech rate sets the tempo, pitch transposes the song, and inflection sets the vibrato depth (0% turns it off). Instead of a larynx, each voice has its own "instrument": an organ with church reverb, a klapa of several voices with a bass an octave lower, a trumpet, two accordion reeds tuned a few cents apart, a sevdah singer's voice with a wide vibrato, and a saz with tremolo. Lika Velebit, Solunac and Sarajevo Bembaša sing in the ordinary voices of Zvonko, Stojan and Mirsad, with no instrument or reverb, and their song is transposed to the pitch at which they normally speak.
+**Singing voices** (Orguljaš - Vila Velebita, Dalmacija Klapa, Lika Velebit and Bećarac in Zvonko's voice; Trubač - Kreće se lađa francuska, Harmonikaš - Kreće se lađa francuska and Solunac in Stojan's; Sevdalija - Kad ja pođoh na Bembašu, Sazlija - Kad ja pođoh na Bembašu and Sarajevo Bembaša in Mirsad's) are formant voices that sing text instead of speaking it, as the singing voices of classic synthesizers and desktop computers did. Each syllable gets one note of a folk song (Zvonko's voices sing *Vila Velebita*, Stojan's *Kreće se lađa francuska*, Mirsad's *Kad ja pođoh na Bembašu*), in whichever of their five languages (Croatian, Serbian, Bosnian, Slovenian, Polish) is selected; the first verse of the song fits the melody exactly, and any other text is sung to the same melody, syllable by syllable, starting over with each new sentence the program sends. Speech rate sets the tempo, pitch transposes the song, and inflection sets the vibrato depth (0% turns it off). Instead of a larynx, each voice has its own "instrument": an organ with church reverb, a klapa of several voices with a bass an octave lower, a trumpet, two accordion reeds tuned a few cents apart, a sevdah singer's voice with a wide vibrato, and a saz with tremolo. Lika Velebit, Solunac and Sarajevo Bembaša sing in the ordinary voices of Zvonko, Stojan and Mirsad, with no instrument or reverb, and their song is transposed to the pitch at which they normally speak.
 
 ### 6.3 Choosing a voice
 
 #### Windows SAPI5
 
-SAPI5 offers each Laprdus voice once for every language it speaks, 64 voices, each named Laprdus, then the voice's name in that language and the language: Laprdus Zvonko - Croatian, Laprdus Krešimir - Croatian (Stojan), Laprdus Boštjan - Slovenian (Zvonko), Laprdus Đedo - Serbian and so on. The SAPI5 voice chooses both the voice and the language; the Laprdus Configurator has no voice selection, and its settings apply to all of them. The default voice is Zvonko.
+SAPI5 offers each Laprdus voice once for every language it speaks, 89 voices, each named Laprdus, then the voice's name in that language and the language: Laprdus Zvonko - Croatian, Laprdus Krešimir - Croatian (Stojan), Laprdus Boštjan - Slovenian (Zvonko), Laprdus Janusz - Polish (Zvonko), Laprdus Michael - English (United Kingdom) (Zvonko), Laprdus Đedo - Serbian and so on. The SAPI5 voice chooses both the voice and the language; the Laprdus Configurator has no voice selection, and its settings apply to all of them. The default voice is Zvonko.
 
 1. Open Control Panel
 2. Select "Ease of Access" > "Speech Recognition" > "Text to Speech"
@@ -1491,8 +1524,8 @@ In NVDA you choose the language and the voice separately (see [3.3](#33-nvda-set
 
 1. Open the NVDA menu (NVDA+N)
 2. Select Preferences > Settings > Speech
-3. In the "Language" drop-down list, select Croatian, Serbian, Bosnian or Slovenian
-4. In the "Voice" drop-down list, select the voice you want (the voices of that language: 17 in Croatian, Serbian and Bosnian, 13 in Slovenian)
+3. In the "Language" drop-down list, select Croatian, Serbian, Bosnian, Slovenian, Polish, Spanish or one of the three Englishes (English (United States), English (United Kingdom), English (Australia))
+4. In the "Voice" drop-down list, select the voice you want (the voices of that language: 17 in Croatian, Serbian and Bosnian, 13 in Slovenian and in Polish, 3 in Spanish, 3 in each English)
 5. Press "OK" or "Apply"
 
 **Method 2: Synth settings ring**
@@ -1500,11 +1533,11 @@ In NVDA you choose the language and the voice separately (see [3.3](#33-nvda-set
 1. Press Ctrl+NVDA+Left Arrow or Right Arrow until you reach the "Voice" or "Language" setting, then use the Up or Down Arrow key to change the value
 2. Or press Ctrl+NVDA+V to open the voice selection dialog
 
-If NVDA's "Automatic language switching (when supported)" option is on, Laprdus switches among Croatian, Serbian, Bosnian and Slovenian on its own, according to the language of the text, without changing the voice; where the voice doesn't speak that language, Zvonko speaks that text.
+If NVDA's "Automatic language switching (when supported)" option is on, Laprdus switches among Croatian, Serbian, Bosnian, Slovenian, Polish, Spanish and the three Englishes on its own, according to the language of the text, without changing the voice; where the voice doesn't speak that language, Zvonko speaks that text.
 
 #### Linux (Speech Dispatcher)
 
-Speech Dispatcher lists every voice for each language it speaks, under its name in that language (Stojan is listed as Krešimir under Croatian), and a voice can be chosen by any of its names. The language of the request (`-l`) sets the language, and the voice (`-y`) stays the one you chose; with no voice chosen, Zvonko speaks, in all four languages. The symbolic voices are the same for all languages: MALE1 is Zvonko, MALE2 Josip, MALE3 Đedo, FEMALE1 Baba, CHILD_MALE Detence; in Slovenian, which the recorded voices don't speak, Zvonko speaks for them.
+Speech Dispatcher lists every voice for each language it speaks, under its name in that language (Stojan is listed as Krešimir under Croatian), and a voice can be chosen by any of its names. The language of the request (`-l`) sets the language, and the voice (`-y`) stays the one you chose; with no voice chosen, Zvonko speaks, in every language. English is three languages, `en-US`, `en-GB` and `en-AU`; `-l en` alone is the English set as `english` under `voice` in `settings.json`, else the accent of the system's region when that's the US, the United Kingdom or Australia, else American English. The symbolic voices are the same for all languages: MALE1 is Zvonko, MALE2 Josip, MALE3 Đedo, FEMALE1 Baba, CHILD_MALE Detence; in Slovenian, Polish, Spanish and English, which the recorded voices don't speak, Zvonko speaks for them.
 
 ```bash
 # List the available voices
@@ -1519,6 +1552,8 @@ spd-say -o laprdus -l sr -y Zvonko "Zvonko govori srpski"
 spd-say -o laprdus -l hr -y Đedo "Đedo govori hrvatski"
 spd-say -o laprdus -l bs "Zvonko govori bosanski"
 spd-say -o laprdus -l sl "Zvonko govori slovensko"
+spd-say -o laprdus -l pl "Zvonko mówi po polsku"
+spd-say -o laprdus -l en-GB -y John "John speaks British English"
 ```
 
 To make a permanent change in the Orca screen reader:
@@ -1528,7 +1563,7 @@ To make a permanent change in the Orca screen reader:
 
 #### Android
 
-Laprdus offers the system every voice under each language it speaks (64 system voices: Josip and the voices derived from him aren't offered under Slovenian). The language requested by TalkBack or another app sets the language, and the voice stays the one selected in the app (where it doesn't speak that language, Zvonko speaks); the default is Zvonko.
+Laprdus offers the system every voice under each language it speaks (89 system voices: Josip and the voices derived from him aren't offered under Slovenian, Polish, Spanish and English, nor the singing voices under Spanish and English). The language requested by TalkBack or another app sets the language, and the voice stays the one selected in the app (where it doesn't speak that language, Zvonko speaks); the default is Zvonko.
 
 1. Open the Laprdus app
 2. Tap "Laprdus Settings"

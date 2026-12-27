@@ -237,6 +237,7 @@
 #define IDS_ERROR_ACCENT_EMPTY      1256
 #define IDS_ERROR_ACCENT_INVALID    1257  // "%s" = the parser's reason
 #define IDS_ACCENT_LANG_SL          1259
+#define IDS_ACCENT_LANG_PL          1271
 #define IDS_ERROR_TITLE             1260
 // 1261 was IDS_DECIMAL_SEPARATOR until 2026-12-02: no value has decimals
 #define IDS_DUPLICATE_SUFFIX        1262  // " (copy)", after a duplicated entry's text
@@ -249,15 +250,18 @@
 #define IDS_ROUGHNESS_LABEL         1268
 #define IDS_BRIGHTNESS_LABEL        1269
 #define IDS_VOICE_QUALITY_RESTORE   1270
-// 1271 is IDS_ACCENT_LANG_PL on the branch of Polish (lang-pl)
 // The dictionary editor's language (2026-12-01)
 #define IDS_DICT_LANG_LABEL         1272
 // Bass and treble in the voice quality dialog (2026-12-01), midrange (2026-12-02)
 #define IDS_BASS_LABEL              1273
 #define IDS_TREBLE_LABEL            1274
 #define IDS_MID_LABEL               1275
+// Spanish in the lists of languages (2026-12-03)
+#define IDS_ACCENT_LANG_ES          1276
+// English in the lists of languages (2026-12-08)
+#define IDS_ACCENT_LANG_EN          1277
 // The pause between words and the voice tags (2026-12-22)
-#define IDS_WORD_LABEL              1276
-#define IDS_VOICE_TAGS              1277
+#define IDS_WORD_LABEL              1278
+#define IDS_VOICE_TAGS              1279
 
 #endif // LAPRDUS_CONFIG_RESOURCE_H

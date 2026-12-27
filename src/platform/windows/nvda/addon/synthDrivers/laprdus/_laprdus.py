@@ -100,11 +100,11 @@ class LaprdusVoiceInfo(ctypes.Structure):
 class LaprdusLanguageInfo(ctypes.Structure):
     """Language information structure (laprdus_get_language_info)."""
     _fields_ = [
-        ("code", ctypes.c_char_p),          # "hr-HR", "sr-RS", "bs-BA", "sl-SI"
-        ("short_code", ctypes.c_char_p),    # "hr", "sr", "bs", "sl"
-        ("lcid", ctypes.c_uint16),          # 0x041A, 0x081A, 0x141A
-        ("english_name", ctypes.c_char_p),  # "Croatian", "Serbian", "Bosnian", "Slovenian"
-        ("native_name", ctypes.c_char_p),   # "Hrvatski", "Srpski", "Bosanski", "Slovenščina"
+        ("code", ctypes.c_char_p),          # "hr-HR", "sr-RS", "bs-BA", "sl-SI", "pl-PL", "es-419"
+        ("short_code", ctypes.c_char_p),    # "hr", "sr", "bs", "sl", "pl", "es"
+        ("lcid", ctypes.c_uint16),          # 0x041A, 0x081A, 0x141A, 0x0424, 0x0415, 0x580A
+        ("english_name", ctypes.c_char_p),  # "Croatian", "Serbian", "Bosnian", "Slovenian", "Polish", "Spanish"
+        ("native_name", ctypes.c_char_p),   # "Hrvatski", "Srpski", "Bosanski", "Slovenščina", "Polski", "Español"
     ]
 
 
@@ -338,6 +338,16 @@ def _configure_functions(lib):
     if hasattr(lib, "laprdus_voice_speaks"):
         lib.laprdus_voice_speaks.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
         lib.laprdus_voice_speaks.restype = ctypes.c_int
+    # Whether a language can be spelled by the sounds of its letters
+    # (2026-12-02). A library without it (none the add-on ships) is treated
+    # as one that spells every language by sound.
+    if hasattr(lib, "laprdus_language_spells_by_sound"):
+        lib.laprdus_language_spells_by_sound.argtypes = [ctypes.c_char_p]
+        lib.laprdus_language_spells_by_sound.restype = ctypes.c_int
+    # Which of the three English accents a tag means (2026-12-08)
+    if hasattr(lib, "laprdus_resolve_language"):
+        lib.laprdus_resolve_language.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p]
+        lib.laprdus_resolve_language.restype = ctypes.c_char_p
 
     # Language selection
     lib.laprdus_get_language_count.argtypes = []
@@ -652,6 +662,46 @@ def voice_speaks(voice_id, language):
     return lib.laprdus_voice_speaks(_utf8(voice_id), _utf8(language)) == 1
 
 
+def language_spells_by_sound(language):
+    """Whether the engine can spell a language ("hr", "pl" ...) by the sounds
+    of its letters: only a language spelled phonemically (Croatian, Serbian,
+    Bosnian, Slovenian). Polish is spelled by the letter names whatever the
+    spelling mode says (the maintainer's rule of 2026-12-02)."""
+    lib = _load_library()
+    if not hasattr(lib, "laprdus_language_spells_by_sound"):
+        return True
+    return lib.laprdus_language_spells_by_sound(_utf8(language)) == 1
+
+
+def resolve_language(tag, chosen_english=None, system_region=None):
+    """The code of the language a tag means ("en-GB" for "en_GB", "hr-HR" for
+    "hr"), or None for one the engine does not speak. English is three
+    languages here, its reference accents: English with a region is the
+    accent of that region, or the one nearest to it, and English alone ("en")
+    is `chosen_english`, the English the user chose in the settings, else the
+    accent of `system_region` ("US", "GB", "AU"), else American
+    (laprdus_resolve_language)."""
+    lib = _load_library()
+    if not hasattr(lib, "laprdus_resolve_language"):
+        return None
+    return _decode_str(lib.laprdus_resolve_language(_utf8(tag), _utf8(chosen_english), _utf8(system_region)))
+
+
+def system_region():
+    """The region of the user's regional format in Windows ("GB" of "en-GB"),
+    which says how the user writes a date; None where Windows does not say."""
+    try:
+        name = ctypes.create_unicode_buffer(85)
+        if not ctypes.windll.kernel32.GetUserDefaultLocaleName(name, 85):
+            return None
+        for part in name.value.replace("_", "-").split("-")[1:]:
+            if len(part) == 2 and part.isalpha():
+                return part.upper()
+    except Exception:
+        pass
+    return None
+
+
 def get_default_voice():
     """Id of the default voice of every language ("zvonko")."""
     lib = _load_library()
@@ -659,14 +709,14 @@ def get_default_voice():
 
 
 def get_language_count():
-    """Number of languages of the engine (4)."""
+    """Number of languages of the engine (5)."""
     lib = _load_library()
     return lib.laprdus_get_language_count()
 
 
 def get_language_info(index):
     """
-    Get language information by index (0 Croatian, 1 Serbian, 2 Bosnian, 3 Slovenian).
+    Get language information by index (0 Croatian, 1 Serbian, 2 Bosnian, 3 Slovenian, 4 Polish, 5 Spanish).
 
     Returns:
         dict with keys code ("hr-HR"), short_code ("hr"), lcid,

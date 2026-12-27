@@ -1,0 +1,41 @@
+# The English listening set (tools/english/listening.py). Columns: id; the text ({word} marks the word the
+# sentence is about, as a host's emphasis does: the engine's focus mark); what a listener is asked (melody:
+# statement, question or exclamation; words: what was said and which English; letters and digits: write
+# them down); the voices (Michael, or all three); the rates (1 alone, or 1 and fast).
+# The first-hearing sheet shows none of these texts.
+id	text	question	voices	rates
+M01	You finished the report.	melody	all	both
+M02	You finished the report?	melody	all	both
+M03	You finished the report!	melody	all	both
+M04	When did you finish the report?	melody	all	both
+M05	Did you finish the report?	melody	all	both
+M06	We need apples, pears, plums and grapes.	melody	michael	both
+M07	I asked for the {red} one.	melody	michael	both
+M08	I {asked} for the red one.	melody	michael	both
+M09	John, the report is ready.	melody	all	both
+M10	I wonder whether you finished the report.	melody	michael	both
+M11	You finished the report, didn't you?	melody	michael	both
+M12	When I got to the station, the train had already gone.	melody	michael	both
+M13	The report was finished on time.	melody	all	both
+M14	The ready meals are here.	melody	all	both
+W01	Car. Hard. Far away.	words	michael	one
+W02	Bath. Dance. Can't.	words	michael	one
+W03	Goat. Face. Price.	words	michael	one
+W04	Ladder. Latter. Water.	words	michael	one
+W05	They will record the record.	words	michael	one
+W06	Photograph. Photography.	words	michael	one
+W07	I want to go. I can swim. Bread and butter.	words	michael	one
+W08	Who are you talking to? Yes, I can. You and me.	words	michael	one
+W09	Though. Through. Rough. Cough.	words	michael	one
+W10	Lead the way. It is made of lead. Wind the clock.	words	michael	one
+W11	Sheep, ship. Full, fool. Thin, thing. Vine, wine.	words	michael	one
+W12	Open BVIAccessibility, then NVDASettings and screenReaderSettings.	words	michael	both
+W13	Navigation landmark. OK button. Collapsed. Edit, read only.	words	michael	both
+W14	In 1984 she was fourteen. Fifteen minutes, thirty seconds.	words	michael	both
+N01	The meeting is on 03/04/2027, not on 14/01/2027.	words	michael	one
+N02	The 1st, 2nd, 3rd, 11th, 21st and 101st.	words	michael	one
+N03	It costs $4.99, or £3.50 at 8:30.	words	michael	one
+L01	PVBTDNM	letters	michael	both
+L02	QGZJHYEA	letters	michael	both
+D01	Call +44 20 7946 0958 or +1 202 555 0143.	digits	michael	both
+D02	+61 2 5550 1234	digits	michael	both

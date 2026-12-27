@@ -5,7 +5,7 @@
 //! shared intonation model.
 
 use super::psola::{PitchContour, Segment};
-use super::unit_bank::UnitBank;
+use super::unit_bank::{Derived, UnitBank, UnitId};
 use super::voice_data::Sound;
 use crate::formant::phones::{Ph, PhClass, Phone, needs_vowel_separation};
 use crate::math::pow2f;
@@ -50,13 +50,30 @@ pub struct ClausePlan<'a> {
     pub total_samples: f32,
 }
 
-/// The recording that speaks a phone of the front end; `None` for a phone
-/// without one (the schwa of a syllabic consonant).
-pub fn unit_for(ph: Ph) -> Option<Sound> {
+/// The unit that speaks a phone of the front end; `None` for a phone without
+/// one (the schwa of a syllabic consonant).
+pub fn unit_for(ph: Ph) -> Option<UnitId> {
+    // Polish: y, ś, ź and dz from units made of other recordings, the nasal
+    // glides on u and j
+    let derived = match ph {
+        Ph::Y => Some(Derived::Y),
+        Ph::SoftS => Some(Derived::SoftS),
+        Ph::SoftZ => Some(Derived::SoftZ),
+        Ph::DzPl => Some(Derived::Dz),
+        _ => None,
+    };
+    if let Some(derived) = derived {
+        return Some(UnitId::Derived(derived));
+    }
+    recording_for(ph).map(UnitId::Recorded)
+}
+
+/// The recording that speaks a phone; `None` for a phone without one.
+fn recording_for(ph: Ph) -> Option<Sound> {
     Some(match ph {
         Ph::Sil => Sound::Silence,
         Ph::A => Sound::A,
-        Ph::I => Sound::I,
+        Ph::I | Ph::IPl => Sound::I,
         Ph::U => Sound::U,
         Ph::Schwa => return None,
         // Slovenian: the open vowels on the recorded e and o, the schwa on a
@@ -66,11 +83,11 @@ pub fn unit_for(ph: Ph) -> Option<Sound> {
         Ph::W => Sound::U,
         Ph::J => Sound::J,
         Ph::V => Sound::V,
-        Ph::L | Ph::ClearL => Sound::L,
+        Ph::L | Ph::ClearL | Ph::LPl => Sound::L,
         Ph::Lj => Sound::Lj,
         Ph::M => Sound::M,
         Ph::N | Ph::Ng => Sound::N,
-        Ph::Nj => Sound::Nj,
+        Ph::Nj | Ph::NjPl => Sound::Nj,
         Ph::R => Sound::R,
         Ph::P => Sound::P,
         Ph::B => Sound::B,
@@ -88,6 +105,95 @@ pub fn unit_for(ph: Ph) -> Option<Sound> {
         Ph::Sh | Ph::Sj => Sound::Sh,
         Ph::Zh | Ph::Zj => Sound::Zh,
         Ph::H | Ph::Gh => Sound::H,
+        Ph::Wn => Sound::U,
+        Ph::Jn => Sound::J,
+        Ph::Y => Derived::Y.fallback(),
+        Ph::SoftS => Derived::SoftS.fallback(),
+        Ph::SoftZ => Derived::SoftZ.fallback(),
+        Ph::DzPl => Derived::Dz.fallback(),
+        // Spanish has no recordings: the recorded voices do not speak it, and
+        // the engine's stand-in does (`Engine::standing_in()`).
+        Ph::EsA
+        | Ph::EsE
+        | Ph::EsI
+        | Ph::EsO
+        | Ph::EsU
+        | Ph::EsJ
+        | Ph::EsW
+        | Ph::EsP
+        | Ph::EsT
+        | Ph::EsK
+        | Ph::EsB
+        | Ph::EsD
+        | Ph::EsG
+        | Ph::EsBh
+        | Ph::EsDh
+        | Ph::EsGh
+        | Ph::EsYe
+        | Ph::EsYeStop
+        | Ph::EsCh
+        | Ph::EsF
+        | Ph::EsS
+        | Ph::EsX
+        | Ph::EsM
+        | Ph::EsMf
+        | Ph::EsNt
+        | Ph::EsN
+        | Ph::EsNj
+        | Ph::EsNg
+        | Ph::EsNy
+        | Ph::EsL
+        | Ph::EsTap
+        | Ph::EsTrill => return None,
+        // English has no recordings: the recorded voices do not speak it.
+        Ph::EnKit
+        | Ph::EnDress
+        | Ph::EnTrap
+        | Ph::EnLot
+        | Ph::EnStrut
+        | Ph::EnFoot
+        | Ph::EnFleece
+        | Ph::EnGoose
+        | Ph::EnPalm
+        | Ph::EnThought
+        | Ph::EnNurse
+        | Ph::EnFace
+        | Ph::EnGoat
+        | Ph::EnPrice
+        | Ph::EnChoice
+        | Ph::EnMouth
+        | Ph::EnNear
+        | Ph::EnSquare
+        | Ph::EnCure
+        | Ph::EnSchwa
+        | Ph::EnHappy
+        | Ph::EnErr
+        | Ph::EnP
+        | Ph::EnB
+        | Ph::EnT
+        | Ph::EnD
+        | Ph::EnK
+        | Ph::EnG
+        | Ph::EnCh
+        | Ph::EnJh
+        | Ph::EnF
+        | Ph::EnV
+        | Ph::EnTh
+        | Ph::EnDh
+        | Ph::EnS
+        | Ph::EnZ
+        | Ph::EnSh
+        | Ph::EnZh
+        | Ph::EnH
+        | Ph::EnM
+        | Ph::EnN
+        | Ph::EnNg
+        | Ph::EnL
+        | Ph::EnR
+        | Ph::EnJ
+        | Ph::EnW
+        | Ph::EnFlap
+        | Ph::EnGlottal => return None,
     })
 }
 
@@ -300,10 +406,10 @@ pub fn plan_clause<'a>(
         // The release vowel of a letter's sound: the "e" recording, a little
         // softer than a full vowel.
         let release_vowel = p.ph == Ph::Schwa && d_ms > 0.0;
-        let sound = if release_vowel { Some(Sound::E) } else { unit_for(p.ph) };
+        let sound = if release_vowel { Some(UnitId::Recorded(Sound::E)) } else { unit_for(p.ph) };
         let unit = sound
-            .filter(|&sound| sound != Sound::Silence)
-            .map(|sound| bank.unit(sound))
+            .filter(|&sound| sound != UnitId::Recorded(Sound::Silence))
+            .map(|sound| bank.unit_of(sound))
             .filter(|unit| unit.loaded && unit.sounding_length() > 0);
         let t0_ms = cursor / samples_per_ms;
 
@@ -325,7 +431,9 @@ pub fn plan_clause<'a>(
         // which is short and all there is of a t.
         s.hiss = matches!(
             sound,
-            Some(Sound::S | Sound::Z | Sound::Sh | Sound::Zh | Sound::C | Sound::Ch | Sound::Tj | Sound::Dj | Sound::F)
+            Some(UnitId::Recorded(
+                Sound::S | Sound::Z | Sound::Sh | Sound::Zh | Sound::C | Sound::Ch | Sound::Tj | Sound::Dj | Sound::F
+            )) | Some(UnitId::Derived(Derived::SoftS | Derived::SoftZ | Derived::Dz))
         );
         let class = p.ph.class();
         if matches!(class, PhClass::Stop | PhClass::Affricate) {

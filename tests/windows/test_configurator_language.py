@@ -3,7 +3,7 @@
     python tests/windows/test_configurator_language.py [path to laprdgui.exe] [--screenshots DIR]
 
 What is covered:
-- the string tables (English, Croatian, Serbian, Slovenian) hold the same
+- the string tables (English, Croatian, Serbian, Slovenian, Polish) hold the same
   strings, with the same format specifiers, short enough for the 512-character
   buffer of LoadStringW;
 - no two controls of a dialog share an access key in any language;
@@ -36,7 +36,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RESOURCE_H = os.path.join(ROOT, "src", "platform", "windows", "configurator", "resource.h")
 
-LANGUAGES = {"en": 0x0409, "hr": 0x041A, "sr": 0x241A, "sl": 0x0424}
+LANGUAGES = {"en": 0x0409, "hr": 0x041A, "sr": 0x241A, "sl": 0x0424, "pl": 0x0415}
 
 # (the dialog's strings that can hold an access key)
 DIALOG_KEYS = {
@@ -90,7 +90,7 @@ failures = []
 
 
 def check(name, ok, detail=""):
-    print("%s %s%s" % ("ok  " if ok else "FAIL", name, (": %s" % detail) if detail and not ok else ""))
+    print("%s %s%s" % ("ok  " if ok else "FAIL", name, (": %s" % (detail,)) if detail and not ok else ""))
     if not ok:
         failures.append(name)
 
@@ -160,10 +160,10 @@ def test_tables(exe):
             check("%s %s dialog: access keys are unique" % (code, dialog), not repeated, repeated)
             ascii_only = [k for k in letters if ord(k) > 127]
             check("%s %s dialog: access keys are on every keyboard" % (code, dialog), not ascii_only, ascii_only)
-    for code in ("hr", "sr", "sl"):
+    for code in ("hr", "sr", "sl", "pl"):
         same = [n for n, t in tables[code].items()
                 if t == tables["en"][n] and n not in ("VALUE_MS", "VALUE_PERCENT", "TEST", "DICT_ADD",
-                                                       "TEST_TEXT", "ACCENT_LANG_ALL")
+                                                       "TEST_TEXT", "ACCENT_LANG_ALL", "OK")
                 and not re.fullmatch(r"[\W\d%a-z]*", t)]
         check("%s is translated" % code, not same, same)
     return tables
@@ -436,15 +436,16 @@ def test_dialogs(exe, tables, shots):
                      "z": "WORD_LABEL", "aa": "VOICE_TAGS"}
     # Without the option: Windows's display language (the machine's, so only the
     # ones with a table of their own can be told from here)
-    display = {0x0409: "en", 0x041A: "hr", 0x241A: "sr", 0x0424: "sl"}.get(kernel32.GetUserDefaultUILanguage())
+    display = {0x0409: "en", 0x041A: "hr", 0x241A: "sr", 0x0424: "sl", 0x0415: "pl"}.get(kernel32.GetUserDefaultUILanguage())
     if display:
         app = Configurator(exe, name, desktop, None)
         check("without --language it reads Windows's display language (%s)" % display,
               app.main and get_text(app.main) == tables[display]["APP_TITLE"], app.main and get_text(app.main))
         app.stop()
 
-    for tag, table_code in (("en", "en"), ("hr", "hr"), ("sr", "sr"), ("sl", "sl"), ("hr_HR", "hr"), ("sr_Latn", "sr"),
-                            ("sr-Cyrl-RS", "sr"), ("sl_SI", "sl"), ("bs", "hr"), ("de", "en"), ("pt_BR", "en")):
+    for tag, table_code in (("en", "en"), ("hr", "hr"), ("sr", "sr"), ("sl", "sl"), ("pl", "pl"), ("hr_HR", "hr"),
+                            ("sr_Latn", "sr"), ("sr-Cyrl-RS", "sr"), ("sl_SI", "sl"), ("pl_PL", "pl"), ("bs", "hr"),
+                            ("de", "en"), ("pt_BR", "en")):
         table = tables[table_code]
         app = Configurator(exe, name, desktop, tag)
         if not app.main:
@@ -470,6 +471,13 @@ def test_dialogs(exe, tables, shots):
             check("%s acceleration value begins with a percentage" % tag, re.match(percent + " ", value), value)
             check_accessible_value("%s acceleration" % tag, app.main, 1079, 1084)
             check_accessible_value("%s comma pause" % tag, app.main, 1051, 1052)
+            # Polish is spelled by the letter names whatever the switch says
+            # (the maintainer's rule of 2026-12-02): the switch of letter
+            # sounds is not shown under a Polish interface, whose Test button
+            # speaks Polish
+            sounds = user32.GetDlgItem(app.main, 1086)  # IDC_SPELLING_SOUNDS_CHECK
+            check("%s %s the switch of letter sounds" % (tag, "hides" if tag == "pl" else "shows"),
+                  sounds and bool(user32.IsWindowVisible(sounds)) == (tag != "pl"))
             check_accessible_value("%s pause between words" % tag, app.main, 1054, 1055)
             for slider, what, steps in ((1051, "comma pause", (10, 200)), (1054, "pause between words", (5, 50))):
                 control = user32.GetDlgItem(app.main, slider)
@@ -529,7 +537,7 @@ def test_dialogs(exe, tables, shots):
                 # are of that language, shown and fixed in the entry dialog
                 languages = user32.GetDlgItem(dictionaries, IDC_DICT_LANG_COMBO)
                 count = user32.SendMessageW(languages, 0x0146, 0, 0)  # CB_GETCOUNT
-                check("%s dictionaries: every language and one for each" % tag, count == 5, count)
+                check("%s dictionaries: every language and one for each" % tag, count == 8, count)
                 user32.SendMessageW(languages, 0x014E, 4, 0)  # CB_SETCURSEL: Slovenian
                 user32.PostMessageW(dictionaries, WM_COMMAND, IDC_DICT_LANG_COMBO | (1 << 16), languages)
                 time.sleep(0.2)

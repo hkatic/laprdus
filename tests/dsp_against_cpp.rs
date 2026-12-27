@@ -24,11 +24,11 @@ use laprdus::prosody::{ClauseKind, Utterance, split_at_breaks};
 use laprdus::silence;
 use std::path::{Path, PathBuf};
 
-const PHONES: [Ph; Ph::COUNT] = {
+const PHONES: [Ph; Ph::IPl as usize + 1] = {
     use Ph::*;
     [
         Sil, A, E, I, O, U, Schwa, Eh, Oh, Ee, Oo, Ax, W, J, V, L, Lj, M, N, Nj, Ng, R, P, B, T, D, K, G, C, Dz, Ch,
-        Dzh, Tj, Dj, F, S, Z, Sh, Zh, Sj, Zj, H, Gh, ClearL,
+        Dzh, Tj, Dj, F, S, Z, Sh, Zh, Sj, Zj, H, Gh, Y, Wn, Jn, SoftS, SoftZ, DzPl, ClearL, LPl, NjPl, IPl,
     ]
 };
 
@@ -69,6 +69,8 @@ fn utterance(flags: &str, phones: &str) -> Utterance {
                 word: n[4] as u16,
                 syllable: n[5] as i16,
                 word_syllables: n[6] as u8,
+                // the C++ engine had no softened consonants (Polish, I-25)
+                palatalized: false,
                 style: 0,
                 word_pause: false,
             }
@@ -86,7 +88,7 @@ fn utterance(flags: &str, phones: &str) -> Utterance {
         syllable_count: flags[1],
         focus_word: flags[2],
         isolated_sound: flags[3] == 1,
-        slovenian: flags[4] == 1,
+        accent_weak_words: flags[4] == 1,
         ..Utterance::default()
     }
 }

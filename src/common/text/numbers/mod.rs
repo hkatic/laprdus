@@ -83,7 +83,8 @@ pub(crate) fn restore_carried_signs(text: &str) -> Cow<'_, str> {
                 '.'
             }
             DOT_LEADER | CARRIED_LETTER_PERIOD if digit_behind && next.is_alphabetic() => {
-                if next.is_lowercase() {
+                // 1.º and 2.ª are ordinals in Spanish, and nowhere a file name
+                if next.is_lowercase() && !matches!(next, 'º' | 'ª') {
                     glued.push(out.len());
                 }
                 '.'
@@ -241,6 +242,19 @@ pub(crate) trait Grammar: Sync {
 
     /// A number with a decimal comma, in words.
     fn decimal(&self, r: &NumberReader, whole: &str, fraction: &str) -> String;
+
+    /// The whole text with its numbers in words, for a language that reads
+    /// its numbers by rules of its own; `by_digit` in the digit mode. `None`
+    /// leaves the text to the shared paths.
+    fn read_text(&self, _text: &str, _by_digit: bool) -> Option<String> {
+        None
+    }
+
+    /// A number written with digits alone, in words, for a language whose
+    /// number words the shared [`Numerals`] cannot describe.
+    fn cardinal(&self, _number: &str) -> Option<String> {
+        None
+    }
 }
 
 /// A range of amounts of one currency: the whole numbers and what stands behind
@@ -398,6 +412,9 @@ impl NumberReader {
     /// a number is a version ([`versioned_programs`]).
     pub(crate) fn convert_numbers_with(&self, text: &str, programs: &[String]) -> String {
         let text = &*ordinary_blanks(text);
+        if let Some(read) = self.grammar.read_text(text, false) {
+            return read;
+        }
         // A date written with slashes, hyphens, the year first or a Roman
         // month is read as the dotted one
         let text = &*dates::normalize(text);
@@ -580,6 +597,9 @@ impl NumberReader {
     /// The same with the names of programs, as [`Self::convert_numbers_with`].
     pub(crate) fn convert_digits_with(&self, text: &str, programs: &[String]) -> String {
         let text = &*ordinary_blanks(text);
+        if let Some(read) = self.grammar.read_text(text, true) {
+            return read;
+        }
         let text = &*dates::normalize(text);
         let t = Text(text, programs);
         let length = t.len();

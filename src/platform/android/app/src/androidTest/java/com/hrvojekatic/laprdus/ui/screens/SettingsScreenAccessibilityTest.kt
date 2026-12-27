@@ -67,7 +67,7 @@ class SettingsScreenAccessibilityTest {
     // Boštjan in Slovenian, which the recorded voices do not speak
     private val voices = listOf(
         VoiceInfo("zvonko", "Zvonko", "hr-HR", "Male", "Adult", 1.0f, isFormant = true,
-            names = mapOf("hr" to "Zvonko", "sr" to "Milorad", "bs" to "Senad", "sl" to "Boštjan")),
+            names = mapOf("hr" to "Zvonko", "sr" to "Milorad", "bs" to "Senad", "sl" to "Boštjan", "pl" to "Janusz")),
         VoiceInfo("josip", "Josip", "hr-HR", "Male", "Adult", 1.0f,
             names = mapOf("hr" to "Josip", "sr" to "Josip", "bs" to "Josip")),
         VoiceInfo("djedo", "Đedo", "sr-RS", "Male", "Senior", 0.75f, "josip",
@@ -177,6 +177,36 @@ class SettingsScreenAccessibilityTest {
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.On))
             .performClick()
         assertEquals(listOf("letterSounds false"), actions.calls)
+    }
+
+    /**
+     * Polish is spelled by the letter names whatever the switch says (the
+     * maintainer's rule of 2026-12-02): the switch is not shown while Polish
+     * is the language spoken, chosen or followed from the system, and is
+     * shown again for a language spelled by its sounds.
+     */
+    @Test
+    fun spellingSwitch_isNotShownWhilePolishIsChosen() {
+        show(state.copy(language = "pl", lettersByNameLanguages = setOf("pl")))
+        // The reading section is there (a slider's title is its content
+        // description), without the switch
+        assertTrue(rule.onAllNodes(hasContentDescription(s(R.string.setting_spelling_speed), substring = true))
+            .fetchSemanticsNodes().isNotEmpty())
+        assertTrue(rule.onAllNodes(hasText(s(R.string.setting_spelling_mode))).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun spellingSwitch_isNotShownWhilePolishIsFollowedFromTheSystem() {
+        show(state.copy(language = "hr", lettersByNameLanguages = setOf("pl")), systemLanguage = "pl")
+        assertTrue(rule.onAllNodes(hasContentDescription(s(R.string.setting_spelling_speed), substring = true))
+            .fetchSemanticsNodes().isNotEmpty())
+        assertTrue(rule.onAllNodes(hasText(s(R.string.setting_spelling_mode))).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun spellingSwitch_isShownWhileCroatianIsFollowedForPolishChosen() {
+        show(state.copy(language = "pl", lettersByNameLanguages = setOf("pl")), systemLanguage = "hr")
+        rule.onNode(hasText(s(R.string.setting_spelling_mode)) and hasRole(Role.Switch)).performScrollTo().assertExists()
     }
 
     @Test
@@ -495,6 +525,13 @@ class SettingsScreenAccessibilityTest {
     fun languageRow_followingTheSystem_isDisabledAndSaysWhy() {
         show(systemLanguage = "sl")
         val follows = s(R.string.language_follows_system, s(R.string.language_slovenian))
+        rule.onNode(hasTexts(s(R.string.language_label), follows)).assertIsNotEnabled()
+    }
+
+    @Test
+    fun languageRow_followingAPolishSystem_namesPolish() {
+        show(systemLanguage = "pl")
+        val follows = s(R.string.language_follows_system, s(R.string.language_polish))
         rule.onNode(hasTexts(s(R.string.language_label), follows)).assertIsNotEnabled()
     }
 

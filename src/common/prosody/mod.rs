@@ -4,6 +4,7 @@
 pub mod intonation;
 
 use crate::formant::phones::Phone;
+use crate::language::Language;
 use crate::params::{CONCAT_SPEED_MAX, VoiceParams};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -21,6 +22,39 @@ pub enum ClauseKind {
     Exclamation,
 }
 
+/// The sizes of the boundary movements a language's melody has where they
+/// are not those of read Croatian ([`intonation`]). The default is the
+/// model's own values, which Croatian, Serbian, Bosnian and Slovenian keep;
+/// a front end sets another (Polish: `languages/pl/melody.rs`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Melody {
+    /// The fall after the last accent of a statement, in semitones under the
+    /// level (times the voice's pitch range).
+    pub statement_fall: f32,
+    /// ... of an exclamation.
+    pub exclamation_fall: f32,
+    /// Whether a question with a question word ends going up. Where it does
+    /// not, a question of two words or more ends as a statement does: the
+    /// last accent falls in its syllable (with `Utterance::falling_nucleus`)
+    /// and the voice comes down by `statement_fall`; a question word said
+    /// alone ("Co?") keeps the rise.
+    pub wh_question_rises: bool,
+}
+
+impl Melody {
+    /// The values of the model, tuned on read Croatian.
+    pub const SHARED: Melody = Melody { statement_fall: 4.5, exclamation_fall: 5.5, wh_question_rises: true };
+}
+
+impl Default for Melody {
+    fn default() -> Self {
+        Self::SHARED
+    }
+}
+
+// The values are constants of the front ends, never NaN.
+impl Eq for Melody {}
+
 /// One clause as phones.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Utterance {
@@ -33,14 +67,41 @@ pub struct Utterance {
     pub isolated_sound: bool,
     /// False when the clause goes on a sentence (after a comma).
     pub sentence_initial: bool,
-    /// Made by the Slovenian front end.
-    pub slovenian: bool,
+    /// A weak word stressed after its first syllable (Slovenian potém,
+    /// sevéda) gets the accent of a content word ([`intonation`]), where the
+    /// language's front end sets it.
+    pub accent_weak_words: bool,
+    /// A stressed long a keeps `SL_LONG_A_SHARE` of its length in the
+    /// formant builder (Slovenian sets it: Srebot-Rejec 1988 measured it at
+    /// 1.67 times the unstressed a, not Croatian's 1.90).
+    pub short_long_a: bool,
+    /// The last accent of a statement or an exclamation falls from a peak
+    /// early in its syllable, inside the stressed vowel, instead of peaking
+    /// in the middle of the vowel and falling after it ([`intonation`]), and
+    /// a word said alone starts high. Polish sets it: Demenko, Wagner, Jilka
+    /// and Möbius 2007 put the peak of a Polish falling accent before the end
+    /// of a phrase in the first third of its syllable.
+    pub falling_nucleus: bool,
+    /// A nasal after the last vowel of a statement or an exclamation takes
+    /// the lengthening of the clause's end (Polish sets it: the final n of
+    /// klient, ten, moment).
+    pub long_final_nasal: bool,
+    /// The language whose own realization (`formant::realization`) renders
+    /// the phones; `None` for the rules of `ClauseBuilder`.
+    pub realized_by: Option<Language>,
+    /// The sizes of the clause's boundary movements (Polish sets its own).
+    pub melody: Melody,
     /// Ends at a short pause inside the clause ([`split_at_breaks`]).
     pub minor_break: bool,
     /// ... the pause between two items: [`item_break_pause_ms`].
     pub item_break: bool,
     /// Goes on after such a pause.
     pub continued: bool,
+    /// The tune of the clause where the language's own melody tells more
+    /// kinds apart than [`ClauseKind`] does (English: a list item, a tag
+    /// question, a question with a statement's word order); the language
+    /// defines the numbers, and 0 is the tune of the kind.
+    pub tune: u8,
     /// Ends where only the style changes: a short pause without its silence.
     pub style_break: bool,
     /// The style its phones are spoken in (`Phone::style`).
@@ -80,10 +141,16 @@ impl Default for Utterance {
             focus_word: -1,
             isolated_sound: false,
             sentence_initial: true,
-            slovenian: false,
+            accent_weak_words: false,
+            short_long_a: false,
+            falling_nucleus: false,
+            long_final_nasal: false,
+            realized_by: None,
+            melody: Melody::SHARED,
             minor_break: false,
             item_break: false,
             continued: false,
+            tune: 0,
             style_break: false,
             style: 0,
             word_pauses: false,
@@ -256,10 +323,17 @@ pub fn split_at_breaks(utt: &Utterance) -> Vec<Utterance> {
             },
             isolated_sound: false,
             sentence_initial: utt.sentence_initial && begin == 0,
-            slovenian: utt.slovenian,
+            accent_weak_words: utt.accent_weak_words,
+            short_long_a: utt.short_long_a,
+            falling_nucleus: utt.falling_nucleus,
+            long_final_nasal: utt.long_final_nasal,
+            realized_by: utt.realized_by,
+            melody: utt.melody,
             minor_break: i < n,
             item_break: i < n && utt.phones[i].item_break,
             continued: begin > 0,
+            // The tune belongs to the end of the clause
+            tune: if i == n { utt.tune } else { 0 },
             style_break: i < n && !utt.phones[i].break_before,
             style,
             word_pauses: utt.word_pauses,

@@ -1,0 +1,128 @@
+# Words and phrases the verification tables must hold whatever their frequency: the checks the request for
+# English named, minimal pairs, heteronyms in a sentence that tells which, irregular spellings, names, and
+# words no dictionary has. Columns: the word or phrase; a sentence it is read in (- for the word alone);
+# the use that picks a heteronym's form in Wiktionary: its part of speech (noun, verb, adj) and the number of
+# its etymology in Wiktionary's entry (lead noun/1 is the metal, lead verb/2 to guide); - for any.
+car	-	-
+hard	-	-
+far away	-	-
+bath	-	-
+dance	-	-
+can't	-	-
+goat	-	-
+face	-	-
+price	-	-
+ladder	-	-
+latter	-	-
+water	-	-
+record	They broke the record.	noun/1
+record	Please record the meeting.	verb/2
+photograph	-	-
+photography	-	-
+to	I want to go home.	-
+to	Who did you give it to?	-
+can	I can see it.	-
+can	Yes, I can.	-
+and	bread and butter	-
+of	a cup of tea	-
+for	This is for you.	-
+was	It was late.	-
+were	They were late.	-
+at	Look at this.	-
+from	I come from London.	-
+them	I saw them today.	-
+that	I know that it works.	-
+than	It is bigger than mine.	-
+as	It is as good as new.	-
+but	small but strong	-
+us	Tell us more.	-
+are	Where are you?	-
+the	the book	-
+the	the apple	-
+lead	They lead the way.	verb/2
+lead	The pipe is made of lead.	noun/1
+read	I read every day.	verb/1
+read	I read it yesterday.	verb/2
+wind	The wind is cold.	noun/1
+wind	Wind the clock.	verb/2
+live	We live here.	verb/1
+live	It is a live show.	adj/2
+tear	A tear ran down her face.	noun/2
+tear	Do not tear the page.	verb/1
+though	-	-
+through	-	-
+rough	-	-
+cough	-	-
+ship	-	-
+sheep	-	-
+bit	-	-
+beat	-	-
+bed	-	-
+bad	-	-
+cot	-	-
+caught	-	-
+pull	-	-
+pool	-	-
+cat	-	-
+cut	-	-
+hat	-	-
+heart	-	-
+luck	-	-
+look	-	-
+merry	-	-
+marry	-	-
+pour	-	-
+poor	-	-
+paw	-	-
+tune	-	-
+new	-	-
+tomato	-	-
+schedule	-	-
+garage	-	-
+privacy	-	-
+vitamin	-	-
+laboratory	-	-
+advertisement	-	-
+london	-	-
+sydney	-	-
+melbourne	-	-
+chicago	-	-
+michael	-	-
+sarah	-	-
+blorfing	-	-
+zentrify	-	-
+# Minimal pairs for the contrasts the coverage matrix (`matrix.py`) found without one among the confirmed
+# rows: n and ng, v and w, th and dh, ch and j, s and sh, f and th, d and dh, b and v, l and r; the vowels
+# of fairy and ferry, of full and fool, of Mary, merry and marry
+sin	-	-
+sing	-	-
+thin	-	-
+thing	-	-
+win	-	-
+wing	-	-
+vine	-	-
+wine	-	-
+vest	-	-
+west	-	-
+thigh	-	-
+thy	-	-
+ether	-	-
+either	-	-
+cheap	-	-
+jeep	-	-
+choke	-	-
+joke	-	-
+sip	-	-
+ship	-	-
+fin	-	-
+den	-	-
+then	-	-
+berry	-	-
+very	-	-
+light	-	-
+right	-	-
+ferry	-	-
+fairy	-	-
+full	-	-
+fool	-	-
+mary	-	-

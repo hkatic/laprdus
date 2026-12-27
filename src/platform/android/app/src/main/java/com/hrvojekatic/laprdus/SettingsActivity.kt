@@ -40,8 +40,10 @@ class SettingsActivity : ComponentActivity() {
                 // The system language (a system service call): read again only
                 // when the configuration changes, not on every recomposition.
                 val configuration = LocalConfiguration.current
-                val systemLanguage = remember(configuration) {
-                    Language.deviceLanguage(SystemLanguage.locale(this@SettingsActivity))
+                // An English system whose region has no accent of its own
+                // ("en-DE") speaks the English of the Language setting
+                val systemLanguage = remember(configuration, uiState.language) {
+                    Language.deviceLanguage(SystemLanguage.locale(this@SettingsActivity), uiState.language)
                 }
 
                 SettingsScreen(

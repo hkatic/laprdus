@@ -1,0 +1,60 @@
+# What a published description of an accent says of a word: the accent (U American, G British, A Australian),
+# the word, the vowel the description gives it (in the IPA, as the description writes it), and where it was
+# read. The third check of the verification tables, for the vowel that carries the word's stress.
+# U: Labov, Ash and Boberg, Atlas of North American English (2006), ch. 2, Table 2.1, p. 11 (after Kurath 1977)
+U	bit	ɪ	ANAE Table 2.1, p. 11
+U	bet	ɛ	ANAE Table 2.1, p. 11
+U	bat	æ	ANAE Table 2.1, p. 11
+U	foot	ʊ	ANAE Table 2.1, p. 11
+U	hut	ʌ	ANAE Table 2.1, p. 11
+U	hot	ɑ	ANAE Table 2.1, p. 11
+U	beat	i	ANAE Table 2.1, p. 11
+U	bait	e	ANAE Table 2.1, p. 11
+U	bite	ai	ANAE Table 2.1, p. 11
+U	hurt	ɜ	ANAE Table 2.1, p. 11
+U	boot	u	ANAE Table 2.1, p. 11
+U	boat	o	ANAE Table 2.1, p. 11
+U	bought	ɔ	ANAE Table 2.1, p. 11
+U	bout	au	ANAE Table 2.1, p. 11
+# G: P. Roach, "British English: Received Pronunciation", JIPA 34(2), 2004, pp. 242-243, doi:10.1017/S0025100304001768
+G	pit	ɪ	Roach 2004, p. 242
+G	pet	e	Roach 2004, p. 242
+G	pat	æ	Roach 2004, p. 242
+G	cut	ʌ	Roach 2004, p. 242
+G	pot	ɒ	Roach 2004, p. 242
+G	put	ʊ	Roach 2004, p. 242
+G	key	iː	Roach 2004, p. 242
+G	half	ɑː	Roach 2004, p. 242
+G	paw	ɔː	Roach 2004, p. 242
+G	coo	uː	Roach 2004, p. 242
+G	cur	ɜː	Roach 2004, p. 242
+G	bay	eɪ	Roach 2004, p. 242
+G	buy	aɪ	Roach 2004, p. 242
+G	boy	ɔɪ	Roach 2004, p. 242
+G	go	əʊ	Roach 2004, p. 242
+G	cow	aʊ	Roach 2004, p. 242
+G	peer	ɪə	Roach 2004, p. 242
+G	pear	eə	Roach 2004, p. 242
+G	poor	ʊə	Roach 2004, p. 242
+# A: F. Cox and S. Palethorpe, "Australian English", JIPA 37(3), 2007, pp. 343-344, doi:10.1017/S0025100307003192
+# (the column of Harrington, Cox and Evans 1997)
+A	bead	iː	Cox and Palethorpe 2007, p. 343
+A	bid	ɪ	Cox and Palethorpe 2007, p. 343
+A	bed	e	Cox and Palethorpe 2007, p. 343
+A	bad	æ	Cox and Palethorpe 2007, p. 343
+A	hard	ɐː	Cox and Palethorpe 2007, p. 344
+A	bud	ɐ	Cox and Palethorpe 2007, p. 344
+A	pod	ɔ	Cox and Palethorpe 2007, p. 344
+A	board	oː	Cox and Palethorpe 2007, p. 344
+A	good	ʊ	Cox and Palethorpe 2007, p. 344
+A	booed	ʉː	Cox and Palethorpe 2007, p. 344
+A	bird	ɜː	Cox and Palethorpe 2007, p. 344
+A	bayed	æɪ	Cox and Palethorpe 2007, p. 344
+A	bide	ɑe	Cox and Palethorpe 2007, p. 344
+A	bowed	æɔ	Cox and Palethorpe 2007, p. 344
+A	loud	æɔ	Cox and Palethorpe 2007, p. 344
+A	bode	əʉ	Cox and Palethorpe 2007, p. 344
+A	boyd	oɪ	Cox and Palethorpe 2007, p. 344
+A	beard	ɪə	Cox and Palethorpe 2007, p. 344
+A	bared	eː	Cox and Palethorpe 2007, p. 344
+A	cared	eː	Cox and Palethorpe 2007, p. 344

@@ -4,8 +4,8 @@ Zvonko (Croatian), Stojan (Serbian) and Mirsad (Bosnian) are synthesized by
 rule. Nothing is recorded: the text is turned into sounds, the sounds into
 control tracks (formants, amplitudes, pitch), and the tracks into audio by a
 formant synthesizer. This is the approach of the classic formant synthesizers. Every
-voice also speaks Slovenian, which has a text front end of its own
-(section 4a).
+voice also speaks Slovenian and Polish, which have text front ends of their
+own (sections 4a and 4b).
 
 The synthesizers the voices were compared with are not named in this
 document or in the code; they were used for comparison only. They appear as
@@ -9340,6 +9340,928 @@ and `src/common/text/numbers/tests.rs`. Run the latter:
 cargo test --release --lib text::numbers
 ```
 
+## 4b. Polish (`src/common/languages/pl/`)
+
+Polish was added on the branch `lang-pl` from 2026-11-30 as the fifth
+language of every voice (`Language::Polish`, "pl-PL", "pl", "pol", LCID
+0x0415, Polski), for a first build that goes to a Polish tester. It shares
+the tokenizer, the clause structure and the flattening into one phone string
+with the other languages (the shared `src/common/text/frontend/`, called from
+`process()` in `src/common/languages/pl/frontend.rs`); its letters, its
+letter-to-sound rules, its stress, its numerals and its abbreviations live in
+its own folder, which uses no other language's folder. The target is the
+exemplary norm (norma wzorcowa) of the standard language. Where the sources
+give two variants as equally correct, the comment at the rule says which one
+is coded and why, and the other goes on the tester's list in `TODO.md`. A
+variant WSJP or WSPP marks as colloquial (pot.) is never the one coded.
+
+The sources, each named in the code where it is used:
+
+- **WSJP**: *Wielki słownik języka polskiego PAN* (wsjp.pl), its entries
+  with their numbers, and its rules of compilation (*Zasady opracowania
+  WSJP PAN*, 2.5 on the pronunciation, with `-` between letters that are two
+  sounds). `tools/formant/polish_wsjp.py` looks entries up slowly, one at a
+  time, and keeps every page in a cache
+  (`C:\Users\hrvoj\laprdus-sources\polish\wsjp\cache`); only the
+  pronunciation and the stress are taken from it.
+- **Dunaj 2006**: B. Dunaj, "Zasady poprawnej wymowy polskiej", *Język
+  Polski* 86/3 (2006), 161-172, the careful standard pronunciation (wymowa
+  staranna) after the discussion of the Polish Academy's Commission for
+  Language Culture; cited by its sections ("Dunaj § 19").
+- **RJP**: the Rada Języka Polskiego's *Zasady pisowni i interpunkcji
+  polskiej* (2026): the abbreviations (6.1-6.3), the acronyms and their
+  endings (7), the ordinals with a period, dates and hours (11), the letter
+  names (7.1).
+- **ZPE**: the lesson "Zasady akcentowania wyrazów w języku polskim" of the
+  Zintegrowana Platforma Edukacyjna; the pronunciation advice of the
+  University of Gdańsk; the language advice of PWN (Czesak 2004 after Jadacka
+  1999, Kłosińska 2018, Bańko 2007, the advice of 24.05.2012 on the letter
+  names).
+- **SGJP**: *Słownik gramatyczny języka polskiego* through its Morfeusz 2
+  dump (BSD), for every word form, class and case; **wordfreq** for the
+  frequencies; the **Unicode CLDR** 49 Polish annotations for the emoji
+  names and its number formats; **WikiPron**'s broad Polish transcriptions
+  as a cross-check only; the PolFon bibliography for the measurements.
+- **Measurements of y**: W. Jassem, *Archives of Acoustics* 17/2 (1992),
+  table 1 (isolated vowels); P. Nowak, *Vowel reduction in Polish* (2006),
+  tables 5.1.1 and 6.1.1 (connected speech).
+
+### Sounds
+
+Seven phones were appended to `Ph` for Polish (`src/common/formant/phones.rs`),
+so the other languages, which never produce them, sound as they did (`LPl`,
+the clear l, is under "The clear l and the softened consonants" below):
+
+- `Y` [ɨ]: F1 365, F2 1750 Hz, from the `I` of the table by the differences
+  between i and ɨ in both studies (Jassem: i 190-270 / 2100-2200, ɨ 260-370 /
+  1700-2300; Nowak: i 344 / 2041, ɨ 417 / 1603), inside Jassem's ranges; F3
+  and F4 those of `E`, which neither study measures.
+- `Wn`, `Jn`: the nasal glides [w̃] and [j̃] of ą and ę at the end and before
+  a fricative ([j̃] before ś, ź) and of ń before a fricative: `W` and `J` with
+  the nose open (the builder's glide branch takes the nasal coupling).
+- `SoftS`, `SoftZ`, `DzPl`: ś, ź and dz, copies of the ś, ź (with ž's
+  friction) and dz of the other languages, so that they can change for Polish
+  alone.
+
+The recorded voices have no recordings of these sounds, so
+`concatenative/unit_bank.rs` makes units for them the first time a voice
+speaks them (`UnitId`, `Derived`, `UnitBank::unit_of`): y from the e with
+its spectrum scaled by 0.85 (Josip's e 440/2033 Hz and Vlado's 413/2066 come
+to about the published y; the recordings named Y are i's), ś and ź from the
+friction of ć and đ after an 8 ms burst, dz from the closure of d and the
+strong friction of z. A unit shorter than 20 ms falls back to i, š, ž, c.
+`examples/recorded_units.rs` prints them. Josip's ź has only 25 ms of
+friction, and dż and dź share the đ recording: both are on the tester's list.
+Since the merge of "voices by language" (2026-12-01) the recorded voices do
+not speak Polish (the maintainer's decision): Zvonko, named Janusz in Polish,
+speaks for them, and these units are heard only from recordings loaded
+without a voice id (`Engine::load_recordings*`), which speak every language
+(`recorded_voices_have_the_polish_sounds` in `tests/recorded.rs`). They stay
+in the code for the day the recorded voices speak Polish.
+
+### The clear l and the softened consonants (I-25)
+
+The Polish tester's second report (2026-12-02): "in words with li, ni, ti,
+di, si, zi the softening is sometimes not quite pronounced; it happens at
+random. klient is stressed wrong and its li is not softened at all: not
+kljent but something like kljient, with a soft l that is not quite the
+Croatian lj." Until then Polish had the dark l of Croatian (`Ph::L`, F2
+1100 Hz) and no softened consonant: li, ti, di and the hard si, zi of
+`apart.rs` were the plain l, t, d, s, z before an i.
+
+**Sources.** Stolarski 2010, "Palatalization of consonants in Polish before
+/i/ and /j/" (20 speakers, both sexes): every consonant is softened before i;
+F2 of the l 1584 Hz before a, o, e, u, 1820 before j, 1980 before i. Jassem
+1973: [lʲ] about 2200 Hz, [ʎ] about 2400 (a man's voice); Kosiel 1970: the l
+at 1550-1750 Hz. WSJP, *Zasady opracowania* 2.5: its hyphen marks a softened
+(zmiękczona) consonant, not a soft one: sinus [s-inus], zirytowany
+[z-irytowany] are [sʲ], [zʲ], not ś, ź. PolFon (after Maciołek and Tambor
+2012): [lʲ] lis, [tʲ] tir, gratis, and [pʲ bʲ mʲ fʲ vʲ kʲ gʲ xʲ rʲ]. Nowak
+2006: F2 at the onset of a vowel about 270 Hz higher after a palatalized
+consonant (front vowels), up to 407 Hz after the palatals (back vowels).
+
+**Measured** (`tools/formant/laterals.py`, Praat's Burg tracker every 10 ms;
+F2 at the voice onset and every 10 ms after it with a scratch script of the
+same kind). The reference is Apple's Polish voice Zosia (`say -v Zosia`), a
+woman's, put on Zvonko's scale by 1.17 (her i 2450-2650 Hz, Janusz's 2140)
+and checked against the men's values above. The male speakers of Lingua
+Libre (Wikimedia Commons, `LL-Q809 (pol)-<speaker>-<word>.wav`, CC BY-SA 4.0;
+kept outside the repository with the list of the files), fetched slowly on
+the second try because Wikimedia refused the first, confirm it on a man's
+voice; their recordings are noisier and the tracker fails on some vowels,
+which are left out:
+
+- Olaf's l: 1070-1220 Hz before a and u (laba, lud), just above his a
+  (about 1000 Hz); 1750-1880 before i (lisa, lid, lik; lip 1570-1600, linia
+  up to 2190), about half way from his a to his i (2330-2610). Janusz's
+  plain l is just above his a too, and his softened l at 49 % of the way
+  from his a (1230) to his i (2140).
+- The i after t (tip, tipi, tibia; Poemat's tir) and after s (sigma,
+  sitcom) is high from the voice onset; after ć the vowel starts high and
+  falls over 50-60 ms (ciek: e from 2520 to 1630 Hz; ciach: a 300-400 Hz
+  above his a).
+- Friction: Olaf's s 5820-6890 Hz, ś 4060-5030, š 3030-4325 (centroids);
+  Zvonko's 5800, 4300, 3550.
+
+| | Zosia | ÷ 1.17 | Janusz before | Janusz now |
+|---|---|---|---|---|
+| l before a, o, u, e (ala, las, lato, lody, lufa, lekarz) | 1450-1550 | 1240-1325 | 1040-1210 | 1270-1470 |
+| l before i (lis, linia, klient) | 1750-1930 | 1500-1650 | 1260-1330 | 1640-1720 |
+| i after t, s (tir, sinus), at the voice onset | 2550-2600, flat | 2180-2220 | 1960-1980, rising over 30 ms | 2140-2215, flat |
+| a after ś, ć (siano, ciało), the first 30-40 ms | 2050-2160, then her a 1650 | 1750-1850, a 1410 | 1900 falling to 1530 within 20 ms, a 1230 | 2010 falling to 1630 over 30 ms |
+| e, a after ń, ź, dź (nie, ziemia, dziadek) | 2370-2470 to the vowel over 60-90 ms | | over 50 ms | over 60-70 ms |
+
+**What changed.**
+
+- `Ph::LPl`, the l of Polish (`consonant('l')`): a clear l with F2 1380 Hz,
+  coloured by the next vowel as little as the dark l (`tgt_coart` 0.15),
+  with the dark l's quick contact and its F1 at the end of a clause.
+- `Phone::palatalized`, set by `soften()` in `pl/phonemize.rs` alone: on l,
+  t, d, s, z before i or the j an i makes (radio [radʲjo], Julia), not before
+  a j written as j (zjazd, odjechać); on ń, ś, ź, ć, dź before a vowel other
+  than i. No other front end sets it, so their output cannot move.
+- The builder (`compute_formants()`, `PALATALIZED_L_F2`, `PALATAL_LOCUS_F2`,
+  `PALATAL_ONSET_SHARE`, `PALATAL_ONSET_MS`): a softened l takes F2 1560 Hz
+  before the i colours it, which comes to 1640-1720 in the word, 29 % of the
+  way from the plain l to the i as in Zosia, under the lj [ʎ] (1800) that the
+  tester said this is not. The vowel after a marked consonant starts half way
+  from its own F2 to 2150 Hz, or higher where the consonant's locus already
+  is, and leaves it over 60 ms (at most 60 % of the vowel) with nj's slow
+  onset. At rate 2 the glide is 30 ms, at rate 3 20 ms: it shrinks with the
+  vowel and is not lost. (This left the i itself flat; the second round,
+  "The soft consonants as eSpeak NG builds them" below, replaced it with
+  eSpeak's rule.)
+- `polish_phones --ipa` prints lʲ, tʲ, dʲ, sʲ, zʲ.
+
+**klient.** Read kli-jent with the stress on kli since 343c262 (WSJP 19328
+[klijent]); Zosia's pitch has its peak on kli and falls through -jent, and so
+does Janusz's now (145 Hz on the i, 85 at the n), and Olaf's (cienki klient:
+loudest and highest at kli). KaMan's klient has its highest pitch at kli
+too, with a short i (about 40 ms) and a longer, slightly louder -ent. The first Polish build made
+the i a j and said kljent in one syllable, which is probably what the tester
+heard (their build is not known). klienta keeps WSJP's stress on -jen-:
+Zosia's pitch falls from the i there, and so does KaMan's (opiekun
+klienta), but KaMan's loudest and longest stretch is the e of -jen- (81-83
+dB, about 200 ms). The pitch of these words read alone is no stress cue by
+itself: Olaf's klientowski also falls from the start, with no peak on -tow-.
+
+**Measured and left as they are** (the maintainer's scope: reported, and a
+question for the tester). p and f before i: the i starts about 300 Hz low
+and takes 30 ms to reach its height (pisać 1830 Hz, film 1950), where Zosia's
+is at full height within 10-20 ms, and Olaf's from the voice onset (pik
+2220, pij 2420, fin 2290 Hz); after k and ch it is high from the start in
+all of them. ś against š: friction centroid 4280-4500 Hz against 3120-3560 in
+the three voices, a ratio of 1.21-1.37 (Zosia 4945 against 4070, 1.21), so
+`soft_palatal_shift` stays. p, b, m, f and w were softened afterwards, at
+the maintainer's decision: "The softened labials (I-26)" below.
+
+**Tests.** `l_t_d_s_z_before_i_are_softened_2026_12_02` in `pl/tests.rs`;
+`polish_soft_consonants_are_heard` in `tests/formant.rs` (F2 at the head of
+lis 1580-1660 Hz against las 1290-1360 and Croatian lis 1200-1260; F2 at
+the onset of the a of siano 1980 against sano 1410-1500, for the three
+voices). The old/new comparison of `golden.py render` and `diff`: all 68,207 renderings of hr, sr, bs and sl and the 656 of the hooks corpus the same; the same corpus read in Polish (the formant, digits, names and spelled sets with Polish in place of the four languages, 13,005 renderings, a scratch run) moved in 6,026.
+
+### Compared with eSpeak NG
+
+At the maintainer's request of 2026-12-02 ("eSpeak is of formant type, so
+maybe we'll have more luck with it"), the Polish of eSpeak NG 1.52.0
+(`espeak-ng -v pl`, Homebrew; GPL-3.0: its phoneme tables `phsource/ph_polish`
+and `phonemes` and its rules `dictsource/pl_rules` were read as a reference,
+nothing is copied; the sources in `~/git/laprdus-sources/polish/espeak-ng/`)
+was measured as Zosia and Olaf were.
+
+**How it builds the soft consonants.** Its palatal ś, ź, ć, dź and the t;,
+d; of Polish (t, d before i) all give the vowel next to them an F2 locus of
+2700 Hz, clamped to 400-600 Hz above the vowel's own F2, F3 200-300 Hz up,
+over 70-80 ms: a fixed rise whatever the vowel, where ours (until the second
+round of I-25 below) is half the way
+from the vowel to 2150 Hz (`PALATAL_ONSET_SHARE`), or the consonant's own
+locus where that is higher.
+
+**Its front end is no model.** It reads klient as one syllable, *kljent*
+(the reading the tester rejected), zip with a soft ź (the tester: hard),
+never softens l, reads sinus with a plain s against WSJP's [s-inus], and
+softens b and m before i (bilet, miasto) but not p, f, k, w (pisać, film,
+kino, wino), radio with a plain d.
+
+**Measured** (F2 in Hz; Olaf from Lingua Libre):
+
+| | eSpeak NG | Janusz | Olaf |
+|---|---|---|---|
+| a / i | 1275 / 2320 | 1230 / 2140 | 1000-1100 / 2330-2610 |
+| l before a (ala) | 1380 | 1340 | 1070-1220 |
+| l before i (lis, linia) | 1430-1750, rising into the i | 1640-1720, held | 1750-1880, held |
+| i after t (tir) | 2690 falling to 2320 over 60 ms | flat at 2140 | about flat (tibia +120, falling) |
+| a after ś, ć (siano, ciało) | 1920-1945, back over 50 ms | 2010-2080, back over 60 ms | +300-400, back over 50 ms |
+| e after ń (nie) | +270, over 30 ms | +440, over 50 ms | |
+| e after ź (ziemia) | +500-780, over 80 ms | +230, over 60 ms | |
+| i after p, f (pisać, pik; film, fin) | 100 Hz low, up within 30 ms; flat | 300 and 190 Hz low, up over 30 ms (since I-26: at its height from the start) | flat |
+| friction s, ś, š (centroid) | 5760, 4560, 4000 | 5800, 4300, 3550 | 5820-6890, 4060-5030, 3030-4325 |
+
+The plain l, the frictions and the vowel after ś, ć are where eSpeak's are.
+The softened l is held as in Olaf's speech, which eSpeak does not do. The
+one difference that all three references share against ours is the i after
+p and f, which they start at or near its full height; the maintainer then
+asked for p, b, m, f, w to be softened, after a check of other trusted
+sources (next section). eSpeak and the listening files of both are in the
+scratchpad of the session, not in the repository.
+
+### The softened labials (I-26)
+
+At the maintainer's decision of 2026-12-02, after the comparison above
+("Yep, but also check other trusted Polish sources to confirm
+correctness"), p, b, m, f and w are softened before i and before the j an i
+makes, as l, t, d, s and z are.
+
+**Sources.**
+
+- Stolarski 2010, pp. 164-165: the palatalization of a consonant before /i/
+  "is obligatory in Polish"; the labials "are always palatalized when
+  followed by /i/ and always non-palatal when followed by /ɨ/", and in
+  biały, wieś, fioletowy, pióro a palatalized labial is followed by a /j/
+  ("consonants are also palatalized if they are followed by /j/"), more
+  weakly and less regularly than before /i/ (Dłuska 1983, Sawicka 1995; his
+  l: 1820 Hz before j against 1980 before i).
+- *Encyklopedia języka polskiego* (Ossolineum 1991), p. 332, as the
+  University of Warsaw's dictionary of the history of grammatical terms
+  quotes it (shtg.uw.edu.pl, entry 2322, *spółgłoska zmiękczona*):
+  "Zmiękczone są s. wargowe: p' b' f' v' m'".
+- Jassem 2003 (the IPA's illustration of Polish, JIPA 33) writes such words
+  with the labial and a /j/ (/ˈvjetʃnɨ/ wieczny, /pʂɛtɕɛmˈbjorstfɔ/
+  przedsiębiorstwo), as the front end reads them; being phonemic, it says
+  nothing of the labial's own colour.
+- PolFon (after Maciołek and Tambor 2012): pʲ bʲ mʲ fʲ vʲ.
+- Not read: Maciołek and Tambor's guide itself (the University of Silesia's
+  repository did not answer on 2026-12-02) and Dunaj 2006's passage on the
+  labials (no copy on the Mac). eSpeak NG softens b and m before i but not
+  p, f, w: no model, as above.
+
+**What changed.** `soften()` marks p, b, m, f and w (a w devoiced to f too:
+kwiat) before i and before the j an i makes; a y and a j written as j soften
+nothing (być, objazd). The builder starts the i after them at the palatal
+locus, as after t, and a j after any softened consonant at its own F2
+(2150 Hz, the palatal locus), with its F1 and F3 as they were: pies, biały,
+and also radio and Julia, whose d and l were marked already. k, g, ch and r
+before i stay as they are (the maintainer's scope).
+
+**Measured** (Janusz, F2 in Hz from the voice onset, every 10 ms):
+
+| | Before | After | References |
+|---|---|---|---|
+| the i of pić, film, piwo | 1808-1950, at its height after 30-40 ms | 2071-2157 from the start | Olaf's pij 2424, flat; eSpeak flat; Zosia at her i's height within 10-20 ms |
+| the j of pies, fiołek | 1768-1781, rising to 1927-2086 over 40 ms | 2012-2063 from the start | Zosia at the top within 10-20 ms; eSpeak falling from 2183-2193 |
+| the i of bić, miły, wino at its height | 100-110 ms after the murmur starts | 60-80 ms | |
+| the j of biały, miasto, wiara | 1680-1830 | 1930-2040 | |
+
+**Tests.** `labials_before_i_are_softened_2026_12_02` in `pl/tests.rs`;
+`polish_soft_consonants_are_heard` in `tests/formant.rs` measures the F2 at
+the onset after p: Polish pik 2219-2327 Hz against Croatian 2067-2133, pies
+2143-2237 against Croatian pjes 1894-1974, in the three voices. The old/new comparison of `golden.py render` and `diff`: all 68,207 renderings of hr,
+sr, bs and sl and the 656 of the hooks corpus the same; the same corpus read
+in Polish (13,005 renderings, a scratch run) moved in 2,355.
+
+### The soft consonants as eSpeak NG builds them (I-25, second round)
+
+The maintainer's report of 2026-12-02, after build 51: "I don't see any
+difference in the word klient. Re-read the tester's message and compare with
+eSpeak's phoneme pronunciations as I told you." Every syllable of the
+tester's report (li, ni, ti, di, si, zi, klient) and the soft consonants
+before the other vowels were measured in eSpeak NG, in build 51 and in
+Olaf's speech, with `tools/formant/softness.py` (F2 at the vowel onset and
+every 10 ms after it, the vowel's own F2 and F3, the F3 rise, the consonant
+before it; `--steady-i` for where an i lies; the onsets of our voices from
+`LAPRDUS_TRACE_SEGMENTS`).
+
+**How eSpeak builds them** (its sources: `AdjustFormants()` in
+`src/libespeak-ng/synthesize.c`, `phsource/ph_polish`, `phonemes`):
+
+- The vowel after its t;, d; (t, d before i), ś, ź, ć, dź: F2 moved half the
+  way to 2700 Hz, by at least 400 Hz and at most 600 (`Vowelin f2=2700 400
+  600`), F3 up 200-300 Hz, over 70-80 ms scaled with the rate, with the
+  formants moving linearly between its frames. In its speech the i starts
+  300-350 Hz over its own and is back within 30-45 ms; the a, e, o, u start
+  320-560 Hz over theirs.
+- Its ń (`n^`) has its murmur at its i's F2 (2250-2340 Hz, its n 1530-1570)
+  and its F3 over the i's (3100-3160 Hz, the i 2850), and the i after it is
+  level.
+- Its i lies at 2320 Hz, F3 2850 (`vowel/i_7`). It has no soft l.
+
+**Build 51 against it.** The i after t, d, dź was flat (-30 to +60 Hz at the
+onset) and after s, z, ć 95-255 Hz high for one frame: half the way from an i
+at 2140 Hz to a locus of 2150 is no rise. The ń was the Croatian nj, its
+murmur at 1720 Hz, so the i after it came from below (up to 275 Hz). The i
+lay at 2090-2170 Hz, the Croatian one. The a, o, u after a soft consonant
+started 700-1250 Hz high, at the consonant's own locus. Our hard t, d, s, n
+raise F2 at the start of an o or u more than eSpeak's do (dom +410 Hz, nos
++490; eSpeak +170, +280), so a soft onset that is eSpeak's size only by its
+lower bound would lie near them.
+
+**Real speech** (Olaf of Lingua Libre, as above; KaMan's two words and
+Poemat's, whose vocal tract is not a man's, are too few or too far):
+
+- His i: F2 2349 Hz, F3 2928, F1 274 (55 words; F2 quartiles 2211-2449).
+- His soft l before i: 1690-1850 Hz (lisa, klientowski), and the i after it
+  reached within 20 ms with no peak above it.
+- The i after dź starts 350-540 Hz over its own (dzida, dzidzia), after ś
+  100-250 Hz and falls (sidło, sito), after t and ć nearly level (tibia,
+  cichcem): eSpeak's one rule is about their middle. His ś, ź, dź before a
+  and o hold 2100-2470 Hz through the release and reach the vowel within
+  15-25 ms (ziom, ziać, dziady).
+- Levels against the next vowel: the l 1-8 dB under it (lila, lisa,
+  klientowski), n and ń 0-5 dB (nas, nam, nic, nim, nie, bania, linia),
+  where eSpeak's l is 9 dB under, its ń 8 and its n 12: here Olaf decides.
+- Jassem 2003 (the IPA's illustration of Polish) gives the vowels of a man
+  only as a figure whose axis puts his i at about 1620 Hz, and Nowak 2006's
+  means are figures that could not be read; neither is used for the i.
+
+**What changed.**
+
+- The builder (`PALATAL_LOCUS_F2` 2700 Hz, `PALATAL_RISE_MIN` 400,
+  `PALATAL_RISE_MAX` 600, `PALATAL_F3_RISE` 200, `PALATAL_ONSET_MS` 50):
+  eSpeak's rule. The vowel after a softened t, d, s, z or a soft ś, ź, ć,
+  dź, ń starts half the way to 2700 Hz (on the voice's scale), at least 400
+  and at most 600 Hz over its own F2, with F3 200 Hz up (eSpeak's 300 gave
+  ours 350-460), and goes to its own linearly over 50 ms (at most 60 % of
+  the vowel). The i after ń starts at its own F2 with only the F3 up, as
+  eSpeak's; the i after a softened labial and the j after any softened
+  consonant at their own F2 (I-26); the i after the soft l is not touched
+  (Olaf). `PALATAL_ONSET_SHARE` and nj's slow onset for Polish are gone.
+- `soften()` marks ń, ś, ź, ć, dź before i too (nic, siła, zima, cisza,
+  dziki), not at the end of a word or before a consonant (koń, dzień, gęś).
+- `Ph::NjPl`, the ń of Polish: the murmur at 2350 and 3200 Hz, at the
+  Polish i's F2 and 250 Hz over its F3, its level Olaf's (`av` 0.7).
+  Croatian keeps nj, where a murmur this high was heard as j.
+- `Ph::IPl`, the i of Polish: F1 280, F2 2350, F3 2950, F4 3500 Hz (Olaf's
+  2349 and 2928, eSpeak's 2320 and 2850). Its partner y stays `Y`.
+- `Ph::LPl` a little quieter (`av` 0.85 to 0.70): Olaf's l is 1-8 dB under
+  the vowel.
+
+**Measured** (Janusz, F2 rise over the vowel's own at the onset and 10 ms
+later, Hz):
+
+| | eSpeak NG | Build 51 | Now |
+|---|---|---|---|
+| i after t, d (tir, tik, tipi, dinar, dip, Dino) | +300-340, +230-270 | -30 to +60 | +260-410, +310-420 |
+| i after ś, ź, ć, dź (sito, siła, sik, zima, cisza, cicho, dziki, dzida, dziś) | +300-350, +220-290 | 0-255, one frame | +370-570, +300-500 |
+| i after the hard s, z of loans (sinus, zip; WSJP [s-inus]) | none (a plain s) | +80 | +420 |
+| i after ń (nic, nim, nimi, nigdy) | level, F3 +240-280 | from below (murmur 1720) | level, F3 +310-370 |
+| i after the soft l (lis, lipa, linia, klient) | plain l 1410, the i rising from it | lʲ 1670-1720, the i level at 2100 | lʲ 1670-1740, the i rising from it to 2250-2360 |
+| e, a after ń, ś, ź, ć, dź (nie, siano, ziemia, ciało, dziadek) | +340-510 | +170-720 | +440-610 |
+| o, u after them (siostra, ciocia, dziura, niósł, ciut, siódmy) | +320-560 | +800-1250 | +490-700 |
+| the i itself, F2 / F3 | 2320 / 2850 | 2090-2170 / 2700 | 2250-2360 / 2900-2950 |
+
+The soft o against the hard o: siok starts 240-310 Hz over sok in the three
+voices (eSpeak 100-140), the u of ciuk 130-230 over tuk, the a of ciak 260
+over tak (eSpeak 270). In one clause (Ten klient zna tir sito dziki las i nic
+nie mówi cioci ani ziemi), in the three voices: ti, si, dzi start 300-380 Hz
+high at rates 0.5 and 1, ź before e 360-410, ć before o 510-530; at rate 2
+200-270; at rate 2 with acceleration 2, where the i lasts about 20 ms,
+30-200, about what a 25 ms analysis window can see. ni stays level and li
+rises from the l in every voice and at every rate.
+
+**Tests.** `soft_consonants_are_marked_before_i_too_2026_12_02` in
+`pl/tests.rs` (and the Polish i and ń against the Croatian ones);
+`polish_soft_syllables_are_built_as_espeak_builds_them` in `tests/formant.rs`,
+in the three voices: the band 1700-3400 Hz of the i after t, ś, ć lies
+190-260 Hz higher in its first 23 ms than 50 ms later (Croatian -40 to 160),
+the i after the soft l rises, the Polish i lies 320-400 Hz over the Croatian
+in that band, the murmur of nic 435-590 Hz over Croatian nj's, the o of siok
+starts 230-350 Hz over the o of sok. The old/new comparison of `golden.py
+render` and `diff` against build 51 (0c19c0a): all 68,207 renderings of hr,
+sr, bs and sl and the 656 of the hooks corpus the same; the same corpus read
+in Polish (13,005 renderings, a scratch run) moved in 9,424.
+
+### The melody of a word said alone, the final n and the j of klient (I-25, third round)
+
+The maintainer's report of 2026-12-02, after build 52: "there's still wrong
+pronunciation of klient comparing to other Polish synths." The word was
+compared, segment by segment, in every Polish synthesizer at hand and in real
+speech:
+
+- **RHVoice**, the tester's own synthesizer: its Polish voices from Debian's
+  non-free `rhvoice-polish` (1.14) in a container, Natan, Michał and Cezary
+  (men) and Magda and Alicja; the recipe is in `tools/formant/lone_words.py`.
+  The renderings are kept outside the repository, in
+  `~/git/laprdus-sources/polish/rhvoice-renders/`.
+- eSpeak NG (klj'Ent, one syllable: no model for this word), Apple's Zosia.
+- Olaf and KaMan of Lingua Libre ("cienki klient", "klientowski").
+
+Four things set ours apart, and only the last is klient's own:
+
+| | RHVoice (3 men), Olaf, Zosia | Build 52 |
+|---|---|---|
+| Pitch | highest at the l, falling through the i | rising in the i (120 to 145 Hz), highest at the j, falling on -jent |
+| i, j, e | one passage: F2 eases from the i, F3 falls, F1 rises | i at 2350 Hz, then a j that F2 falls to (2120) and F3 rises to (3040), then e |
+| Lengths | i and j 130-160 ms, e 50-80, n 90-130 | i 96, j 53, e 96, n 52 |
+
+With its peak late in the i and the long e under the fall, "jent" sounded
+stressed, although the stress is on kli (WSJP; Zosia; RHVoice).
+
+**The melody of a word said alone.** Our accent model (the "pointed hats"
+of read Croatian, section 5 below) rises to the middle of the stressed
+vowel and lets the clause's fall start after it, so in a word said alone the
+fall lands on the syllable after the stress: the pattern of a Croatian
+rising accent. Every Polish reference falls inside the stressed syllable.
+Means over 14 words with a voiceless consonant between their two vowels
+(`lone_words.py --melody`; semitones over the word's last voiced frames):
+
+| | stressed vowel: start, middle, end | next vowel: start, middle, end |
+|---|---|---|
+| Olaf (real speech) | +2.1, +0.8, +0.2 | +0.5, +0.1, 0 |
+| RHVoice Natan | +6.3, +5.9, +1.4 | +2.6, -0.2, 0 |
+| RHVoice Michał | +5.8, +4.7, +2.3 | +2.3, -0.4, 0 |
+| RHVoice Cezary | +6.1, +5.7, +0.1 | -0.1, -2.6, 0 |
+| Build 52 | +6.4, +8.0, +7.9 | +4.0, +1.6, 0 |
+| Now | +8.4, +5.4, +2.1 | +1.1, +0.2, 0 |
+
+In longer words RHVoice is high before the stress too (ulica, Okocim,
+cichutko, klientowski: the first syllables at the peak's height, the fall on
+the stressed one); ours was low there and rose into it. Demenko, Wagner,
+Jilka and Möbius 2007 ("Comparative investigation of peak alignment in
+Polish and German unit selection corpora", 6th ISCA Speech Synthesis
+Workshop, 4.2.2; 3,031 falling accents of the Polish BOSS corpus): before
+the end of a phrase the peak of a falling accent lies "in the first third
+of the accented syllable (mean: 29.94%, median: 16.49%)", 20.85 % for the
+accent whose fall is in the accented syllable itself, measured from the
+syllable's start; in phrase-initial feet at 76-79 %, where our accents
+before the last one have it. In a sentence our last accent already fell
+(okno in "Mama kupiła nowe okno.", as RHVoice's), and the accents before it
+rise as RHVoice's do: only a word said alone, which is most of what a
+screen reader says, had the wrong shape.
+
+Now (`Utterance::falling_nucleus`, set by the Polish front end; the
+intonation model, `FALLING_NUCLEUS_PEAK` 0.2, `FALLING_NUCLEUS_ONSET` 0.85):
+the last accent of a statement or exclamation peaks a fifth of the way
+through its syllable, counted from its onset (`Syllable::s0`, which the
+builder now fills), is down by the end of the stressed vowel, and the
+clause's fall starts at the same peak; a word said alone starts high. The
+pitch peak of lato, ulica, klient and pianino moved from 30-60 % of the word
+to 4-15 % in the three voices, at rates 0.5 to 2. Questions, commas and the
+accents before the last one are as they were.
+
+**The final n.** RHVoice's three men hold the n of klient, student, moment
+and seven more words in -nt for 115-130 ms, and a final n or m (ten, sen,
+pan, dom, tam) for 120-215 (`lone_words.py --final-nasal`); Olaf's n of
+klient lasts 90 ms, KaMan's and Zosia's 70. Ours lasted 52-65 ms, while the
+clause's end lengthened the vowel before it. Now a nasal after the last
+vowel of a statement is twice as long (`Utterance::long_final_nasal`,
+`FINAL_NASAL_STRETCH`): klient's n 105 ms, ten, pan and dom 57-70 ms longer
+than in Croatian.
+
+**The j between the Polish i and a vowel.** WSJP writes klient [klijent],
+and RHVoice's rule inserts the j as well, but in no reference is it a
+constriction: RHVoice's F2 goes 0.19-0.44 of the way from the i to the e at
+the j, F3 0.45-0.75, F1 0.20-0.35; Olaf's F3 stays level at 2750 while F2
+eases from 2260 to 2050. Ours had the Croatian j's own targets (F2 2150, F3
+3050, the high F3 that tells a j from an i in "ija"), which after the Polish
+i made F2 fall and F3 rise. Now a j right after the Polish i aims a share of
+the way from the i to the vowel after it (`GLIDE_AFTER_I`: 0.25, 0.3, 0.5):
+klient's j F1 323, F2 2190, F3 2800 Hz, between the i (250, 2350, 2950) and
+the e (505, 1780, 2620); between two i's it stays at the i. Any other j
+keeps its targets: Olaf's word-initial and final j (Jezusik, kij) has F3 at
+3000-3400 Hz, above his i.
+
+Left as it is: the e of klient (96 ms; RHVoice 50-80, Olaf 35, KaMan 90,
+Zosia 100) and its F1 (500 Hz; RHVoice's 430 after the j), which vary as
+much between the references as ours differs from them.
+
+**Tests.** `a_falling_nucleus_peaks_early_in_its_syllable_and_falls_in_its_vowel_2026_12_03`
+(the intonation model, with questions and commas unchanged),
+`the_j_between_the_polish_i_and_a_vowel_is_a_glide_2026_12_03` and
+`the_final_nasal_of_a_polish_statement_is_long_2026_12_03` (the builder),
+`polish_words_said_alone_fall_in_their_stressed_syllable_2026_12_03` in
+`tests/formant.rs` (the three voices). An old/new run of `golden.py`
+against build 52: Croatian, Serbian, Bosnian and Slovenian identical (68,207
+renderings), the hooks too (656); Polish moved in 731 of 733 numbers, 8,900
+of 9,066 texts, 886 of 907 names and 1,857 of 2,299 spelled texts, since the
+melody of every statement's last accent changed. Spelling by name: em, en
+and eń are said alone, so their nasal grew from 65-80 to 120-150 ms
+(RHVoice's men: 160-230) and the alphabet takes 1.5 % longer.
+
+### The end of a Polish statement and the wh-question (I-33)
+
+The maintainer's report of 2026-12-07: the Polish voice's intonation is
+slightly low and less natural than in the other languages. Measured before
+anything was changed (build 53, `lang-pl` at 74f3421, Janusz, every setting
+at its default, a fresh configuration):
+
+- **The voice as a whole is not low.** Over the 129 sentences of the Polish
+  dev set of Google's FLEURS (CC BY 4.0) that men read, Janusz's median pitch
+  is 115 Hz, the 243 men's recordings 121.5 Hz (the middle half 99-142);
+  his 10th and 90th percentiles lie 1.4 semitones under and 1.7 over his
+  median, theirs 1.8 and 2.4; the sentence starts alike (the highest point
+  of the first 150 ms 3.4 semitones over the median in both); he reads 5.6
+  syllables a second of speech at rate 1.0, they 5.9. Croatian and Slovenian
+  sentences of the same kinds have the same median (114-126 Hz). A higher
+  base pitch would have been the wrong cure.
+- **The end of every statement is.** The same sentences end 5.9 semitones
+  under Janusz's median (the middle half -6.2 to -5.6), and the last 145 ms
+  lie level within a semitone of the end; the men end 2.0 semitones under
+  theirs (-2.9 to -0.9; -2.2 with the pitch tracked down to 40 Hz, so creak
+  hides no deeper end), level for 45 ms. Their pitch comes down gradually,
+  1.0 semitone under the median half a second before the end, 2.0 at it;
+  Janusz's stayed level until 300 ms before the end, then fell 5.5 semitones
+  in 200 ms. The fall of read Croatian (4.5 semitones under the level, the
+  model's `fall_after_nucleus`), which the Polish stressed syllable before
+  the last completes inside its own vowel (`falling_nucleus`, I-25), left
+  the last syllable, and the long final n, at the bottom of the range.
+- **A word said alone** fell 9-10 semitones, from 136-147 Hz to 81-85 Hz:
+  klient's median pitch was 87 Hz (Croatian klijent 120, Slovenian stranka
+  123). Olaf of Lingua Libre falls 4.3 semitones over lato, 6.2 over rzeka,
+  6.6 over ulica and ends at 98-118 Hz, near his median; monosyllables
+  (chleb, kot, pies, trzy) fell as far as his already.
+- **Every wh-question ended going up** (Kiedy wracasz? +0.4 semitones over
+  its median at the end). Grabe and Karpiński 2003 ("Universal and
+  language-specific aspects of intonation in English and Polish", 15th
+  ICPhS, Table 1; six speakers of standard Polish): Polish wh-questions end
+  in ML in 50 % and LH in 38.9 % (two of the six always rose, two always
+  fell); declaratives in ML in 79.2 % (the nuclear syllable lower than a
+  high before it, then low), HL 10.4 %; yes/no questions with czy LH
+  66.7 %, MH 27.8 %; without czy LH 94.4 %, MH 5.6 %. Żygis, Pape, Jesus and
+  Jaskuła 2014 (Speech Prosody 7, 16 speakers of standard Polish, Widzi ten
+  bluszcz? and Widzi ten bluszcz.): the last vowel of the question rises by
+  81 Hz in men, the statement's falls by 17 Hz, with no difference in
+  length. Our yes/no questions, with czy and without, rose 7.5 semitones over
+  the last two syllables, as they should, and are unchanged.
+
+Now (`languages/pl/melody.rs`, the hook `Utterance::melody` of type
+`prosody::Melody`, whose default `Melody::SHARED` holds the model's own
+values for Croatian, Serbian, Bosnian and Slovenian):
+
+- A Polish statement ends with a fall of 1.0 semitone under the level
+  (`statement_fall`; Croatian 4.5), from the peak of its last accent, which
+  stays where I-25 put it. Over the FLEURS sentences Janusz now ends 2.4
+  semitones under his median (the middle half -2.7 to -2.2; the men -2.9 to
+  -0.9) after a last movement of 3-4 semitones. The value was chosen from
+  0.5, 1.0, 1.5 and 2.0 (ends -1.9, -2.4, -2.9 and -3.4): 0.5 matches the
+  men's median end best, 1.0 keeps more of the fall a statement needs to
+  sound finished; the listening set has all four for a native listener.
+- An exclamation falls by the same share of the Croatian value (1.22
+  semitones; it fell to 69-70 Hz, now 97). No Polish measurement of
+  exclamations was at hand: the value is provisional.
+- A wh-question falls at its end as a statement does
+  (`wh_question_rises: false`): its question word keeps the high start the
+  model gives it (Grabe and Karpiński: "a very strong prominence occurred
+  early in the phrase ... especially strong in wh-questions"), its last
+  accent falls in its syllable, and it ends where a statement ends. A
+  question word said alone (*Co?*, *Gdzie?*) keeps the model's rise: one
+  word is all the question there is, and Grabe and Karpiński's
+  wh-questions were sentences. The rise (LH) of the other 38.9 % is a
+  question for the Polish tester.
+- Words said alone fall 5.4-6.6 semitones (lato, rzeka, ulica, samochód,
+  klient) and end at 100-104 Hz; klient's median is 105 Hz.
+
+Measured and left as it is: the men are lower than Janusz in the half second
+before the end (the mean of -500 to -250 ms 1.34 semitones under the median
+against his 0.41; the ML of Grabe and Karpiński: a nucleus lower than the
+high before it). Lowering the peak of the last accent of a statement after
+another accent brought that window to -0.81 (60 % of the peak) and -1.08
+(30 %), but took the highest point of the last 600 ms from +0.70 to +0.24
+and +0.02 semitones over the median, where the men's is +1.38, and weakens
+the pitch of the last word's stress that I-25 had to restore for klient:
+not done. Durations, segments and levels are untouched (a pitch change only:
+every rendering has the same length as before, at every rate).
+
+Not changed, and checked: the stress of matematyka (ma-te-MA-ty-ka) and
+zrobiliśmy (zro-BI-li-śmy; Dunaj 2006, § 19.1 and 19.3), the phones of
+kasa, kasza, Kasia, cena, czeka, cień, dzwon, dżem, dzień, trzy, szczotka,
+źdźbło [ʑdʑbwɔ], wstrząs [fstʂɔw̃s], ręka [rɛŋka], ząb [zɔmp], wąż [vɔw̃ʂ],
+idę [idɛ], chleb [xlɛp], chleba, prośba [prɔʑba]. Found on the way and not
+part of this change: `godz.` after a number is read *godzina* whatever the
+number and case (3 godz. *trzy godzina*, po 3 godz. *po trzy godzina*,
+5 godz. *pięć godzina*), where `min.` and `km` agree (I-34).
+
+**Tests.** `a_melody_of_its_own_sets_the_boundary_movements_2026_12_07`
+(the model: the default is the old values; a smaller fall ends a statement
+3.5 semitones higher with its peak where it was; a wh-question that does
+not rise ends where its statement ends, a question word alone keeps its
+rise; yes/no questions and commas are the model's whatever the melody), `polish_clauses_carry_the_polish_melody_2026_12_07`
+(every Polish clause carries it, the other four languages the model's),
+`polish_statements_end_as_polish_speakers_end_them_2026_12_07` in
+`tests/formant.rs` (the three voices: words said alone fall 3-8 semitones,
+a statement 2-7 from its peak, a wh-question falls to where the statement
+ends, a yes/no question ends over 5 semitones above it).
+`polish_soft_syllables_are_built_as_espeak_builds_them` measures its i on a
+level pitch now: the centroid of one frame of a voiced vowel moves with its
+harmonics, and a pitch 2 Hz higher there moved it by 28 Hz.
+
+### Letters to sounds (`phonemize.rs`)
+
+Dunaj 2006, section by section (the test table `the_polish_phones` in
+`pl/tests.rs` holds his examples with their sections):
+
+- ą and ę by the sound after them (1.1, 1.2): at the end ą with the nasal
+  glide and ę oral (idą, idę); before a fricative the nasal glide, [j̃]
+  before ś and ź (kęs, wąchać, gęś); before a stop or an affricate the oral
+  vowel and the nasal consonant of its place (zęby, kąpać, mądry, ręczny,
+  chęć, sędzia, ręka [rEŋka]); before l and ł the oral vowel (wzięli,
+  wziął); a plain e in piętnaście, dziewiętnaście.
+- i at the head of a word without j; i after a vowel with j (moi, kraina),
+  not after a prefix (zainteresować) (3, 4); pi, bi, mi, wi, fi and kie, gie
+  before a vowel as the consonant and a j (piasek, miasto, biologia, dieta,
+  kiedy) (8-10); -ii, -ji with a j (arii, Azji) (6).
+- au and eu (5): diphthongs in loans (auto, euro), two vowels after a prefix
+  and in laurka, -eusz, -eum (nauka, zaufanie, jubileusz, liceum); the loans
+  in -izm, -ista, -oid with no j between the vowels (ateista, egoizm,
+  android: 4.3 and WSJP, found by the cross-check); a final double consonant
+  of a loan is one (boss, grill: 18.2 and WSJP).
+- ń (16): ń at the end, [j̃] before a fricative (koński), j and the nasal of
+  the next stop's place before a stop (końcowy, hańba); the velar n before k
+  and g (bank, panienka) (13); ł is [u̯] and h is ch (14, 15).
+- Voicing (17, 18): the end of a word before a pause is voiceless (bób,
+  napad, staw, gwiazd); a cluster takes the voicing of its last obstruent
+  (kredka, liczba, prośba, Afganistan), across words too (jak dobrze); rz and
+  w after a voiceless consonant are voiceless (przykro, trzeba, kwas,
+  świat); a final -zm, -źń and -dł keep the sonorant and devoice the
+  obstruent (romantyzm [rOmantysm], bojaźń, jadł [jatw]); warszawski with
+  fsk, radca with tc, rozcinać with sć; a preposition keeps its voicing
+  before a vowel and takes that of an obstruent (w oknie, w szkole).
+
+**Two letters that are two sounds** (`apart.rs`, the Polish tester's report
+of 2026-12-02, I-20 and I-21). The tester gave RHVoice's Polish rules,
+which they wrote with a colleague, as the specification
+(github.com/RHVoice/polish-src: `g2p.foma`, `checktrans-tests.ini`;
+github.com/RHVoice/Polish: `userdict/src/dict.txt`; LGPL 2.1 or later). Their
+classes are re-implemented in `apart.rs`, which marks a letter that is a
+sound apart from the one before. `units()` in `phonemize.rs` makes no
+digraph across that letter and takes no softness from its i. The contexts
+are RHVoice's as written: the first port narrowed them where SGJP's forms
+showed them catching other words, and the maintainer's answer of 2026-12-02
+to the tester's questions ("for now, apply the rules from RHVoice;
+afterwards, we'll see") took that back.
+
+- si hard: before g and l, m or n (sigma, pleksiglas, designer); before li
+  and c or k (silikon, nasilicie, Silicki); before n and g, olo or us
+  (sinus, cosinus, singiel, sinolog); before an s that is no part of sz,
+  unless t or k follows (aksis, synopsis, Krzesisław; not basista, nosiska);
+  after k before r (eliksir; not the locative eliksirze, whose rz RHVoice
+  reads first), after p before l (epsilon), after s before any letter but e
+  (fortissimo, wyssij; not ssie); pepsi; sim at the head of a word (sim,
+  Simon, Simiński); before z, unless ą, m or o follows (sizal, marksizuj; not
+  psiząb, marksizm). An i that leaves s or z hard is a vowel before a vowel
+  (Bezia).
+- zi hard: at the head of a word before a consonant, z- before a word in i-
+  (zidentyfikować, zignorować, zintegrować, ziścić, Zimbabwe, zin, Zinkiewicz,
+  Zimecki). The exceptions keep ź: zim at the end and before a vowel or n
+  (zima, zimny, zimie, Zimiński, and zimitować, which WSJP reads
+  [z-imitować]), and the verb zipać. After nie- before d, l, n
+  (niezidentyfikowany, niezintegrowany). Also hard: bez- before i, not in
+  bezik (bezimienny, bezideowy, ubezimiennić), dez- before i, not before e
+  (dezintegracja; not artrodezie), roz- before i at the head of a word
+  (rozigrany, Roziński), a-zi-r after any letter but k (nazir; not
+  kazirodztwo), zill (mozilla; not godzilla, whose dz is one sound), muezin,
+  Zanzibar. The noun zip is hard by the tester's word ("zip stays zip, it
+  does not become źip"), against RHVoice, which softens it with the verb
+  zipać, whose zipie stays soft (also the noun's locative).
+- dz, dź, dż across a prefix:
+  - od-z at the head of a word (after nie-), not before i (odznaka, odzew,
+    odzyskać, odzwonić, nieodzowny; not odzież, odzienie);
+  - nad-z before any letter but e, i, y, and before ero (nadzór,
+    nadzwyczajny, ponadzakładowy, nadzerowy; not nadzieja, nadzy,
+    Szewardnadze);
+  - pod-z before ak, am, wr, e (podzakres, podzamcze, podzwrotnikowy,
+    podzespół; not podzielić, podzwonić), and before b (podzbiór, WSJP 56513,
+    beyond RHVoice's rules);
+  - przed-zawał- and śród-z from RHVoice's list (przedzawałowy, śródziemny);
+  - d-ź: odziom-, odzip- at the head of a word, (nie)podziem-, nadziem-,
+    (nie)podzięb- (odziomek, odzipnąć, podziemny, nadziemny); od-ziębić and
+    pod-ziomek by WSJP (122618, 126300), beyond RHVoice's rules;
+  - d-ż: bud-że (budżet), nad-ż and pod-ż before ar, er (nadżerka,
+    podżartować; not menadżer), pod-ż before a vowel (podżegać, podżółkły),
+    od-ż at the head of a word (after nie-, współ-) before a vowel (odżywka,
+    odżałować), nad-ż at the head of a word and skądże from RHVoice's list.
+- rz as r and z: ma-rz before l, ł, n, ń (marzli, marzł, marznie, zmarzły)
+  and before a (zamarzać, rozmarzać, Kaczmarza), not in kałamarza,
+  karczmarza, kramarza, rymarza, dymarza, przekomarzać, umarzać, marzanna,
+  marzanowaty; mier-zi, mier-zł (mierzić, obmierzły); erzac, erzatz; super-,
+  hiper-, cyber- before z (superzdrowy, Superze).
+- q is ku (`g2p.foma`): quiz kuuis, quad kuuat, Quebec kuuebec, tequila,
+  Iraq iraku. The words of RHVoice's list read kf: quasi, qui, quo, quorum
+  and aqu- (aqua, aquapark, WSJP 2172 [akfapark]).
+- x before ie is k and ś (fixie, Xiegi); the i of klie is a vowel with a j
+  after it (klient klijent, WSJP 19328; Kliem); przy- is a prefix before i
+  (przyimek without j); u before a or y at the end of a word has a w after
+  it (statua statuwa, statuy, Belgraua), so statua is stressed on the second
+  syllable from the end (WSJP 39300 has [stAtua]).
+
+WSJP agrees with these where it gives a reading: [s-inus], [kos-inus],
+[s-ilikon], [s-ilos], [s-im], s-ingiel, [s-inolog], [z-iścić],
+[z-integrować], [z-ignorować], [bez-imjenny], [dez-integracja],
+[mu-E-z-in], [od-znaka], [nad-zór], [pod-zbiór], [pod-zespuł],
+[pod-zamcze], [pod-ziemie], [śród-ziemny], [od-ziębić], [od-ziomek],
+[bud-żet], [od-żyfka], [pod-żegać], [zamar-zać], [rozmar-zać],
+[przymar-zać], [odmar-zać], [mier-zić], [obmier-zły], [kforum], [klijent],
+[menadżer]. Where it does not, RHVoice is followed: [z-imitować], [stAtua],
+[kfis] (quiz), [kład] (quad), and the other q words; `polish_words.py wsjp`
+leaves those readings out of `wsjp.txt` (`RHVOICE_DECIDES`,
+`RHVOICE_DECIDES_ENTRIES`).
+
+The lexicon has the words of RHVoice's list: siesta, sitar (sitarze too),
+sirtaki, silos, maksimum, quasi [kfazi], qui, quo, quorum, Sidney, Kasim,
+Murzasichle; and designer [dizajner], franchising [franczajz-iŋk] by WSJP.
+The test table `the_rules_of_rhvoice` in `pl/tests.rs` holds a word or more
+of each class, with its source.
+
+Checked against RHVoice itself: its `g2p.foma` compiled with foma and
+applied to the 937,230 SGJP forms with a letter its classes decide, against
+the phones of `polish_phones --ipa`, voicing and the place of a nasal left
+aside (RHVoice's transducer leaves them to its voice). Before the
+maintainer's answer 7,513 forms read otherwise; after it 4,096, and 3,469
+forms moved, each to RHVoice's reading. Of the 4,096: 2,205 have a nasal
+vowel before l or ł, read as Dunaj has it (brząknęli), and 1,070 the
+diphthongs au, eu (pauza [pawza]); 309 are words of RHVoice's own list,
+which its transducer alone lacks (nadżółkły, maksima, aquapark, silos,
+śródziemny); 318 forms are of the WSJP splits beyond its rules (odziębić,
+podzbiór, podziomek) and the locative eliksirze; 34 are zip and the names
+Zipf, Zipper, Zipser, hard; and about 160 are WSJP's loans (design,
+franchising, leasing, musical), Dunaj's trzcina, and acronyms read by their
+letters.
+
+The lexicon notation (`lexicon.rs`; the same for the user's entries with
+`"language": "pl"`): `'` before the stressed vowel (`matem'atyka`,
+`men'u`), `-` between two letters that are two sounds (`mar-znąć`,
+`pod-ziemny`, `s-inus`, `ne-utralny`), `spelling=reading` where the letters
+read differ from those written (`jury=ż'iri`), and a final `*` for a stem
+(`mar-zn*`: marznąć, marzniesz). Polish has word entries only; an entry
+without a language is used for Polish too when it reads in its notation.
+`examples/polish_phones.rs` prints the phones of sentences (`--ipa` for the
+cross-check).
+
+### Stress (`stress.rs`)
+
+The second syllable from the end (Dunaj § 19, ZPE), with the classes of
+exceptions a rule can find:
+
+- the loans in -ika/-yka and the nouns of persons in -ik/-yk, on the third
+  syllable from the end in the forms as long as the nominative (matematyka,
+  matematyki, muzyką) or, of a person, as the genitive (matematyków,
+  katolików), on the second in the others (matematykami) (Dunaj § 19.1-2,
+  ZPE, Gdańsk); not narkotyki, kanonika, Fryderyka;
+- the host of a mobile ending stressed as a word of its own: pisaliśmy,
+  czytałbym, napisalibyśmy, and the conjunctions żebyśmy, jeśliby (Dunaj
+  § 19.3-4, ZPE); the nouns and adverbs that only end so (żałoby,
+  specjaliście) are kept apart by `tables/mobile_guard.txt`, generated from
+  SGJP;
+- the numerals in -kroć (częstokroć, tysiąckroć) and of 400 to 900
+  (czterysta, siedemset);
+- the words of Dunaj's § 19 one by one as WSJP gives them first (prezydent,
+  uniwersytet, rzeczpospolita, ryzyko, minimum on the third syllable from
+  the end; komitet and nauka on the second, WSJP's first reading), the final
+  stress of the French loans (menu, jury, foyer, atelier), the
+  interjections (ahoj, ojej) and the one-syllable words after eks-, wice-
+  (eksmąż, wicekról) (`HAND_ENTRIES` in `lexicon.rs`, each with its source).
+
+**The words WSJP reads otherwise.** `polish_wsjp.py lookup` asked WSJP for
+the 2,391 words of SGJP and wordfreq where the rules were most likely to go
+wrong (frequent loans, -ika/-yka and -ik/-yk, an i after a consonant that
+may be hard, rz and dz that may be two letters, au and eu, the numerals),
+one entry every two seconds, kept in the cache. `polish_words.py wsjp` takes
+WSJP's first reading of each (never a colloquial one), reads the word with
+and without it, and keeps the readings that change it: the -ika/-yka and
+-ik/-yk stems WSJP stresses on the third syllable from the end go to
+`tables/ika_stems.txt`, where the class rule takes every form as long as the
+nominative (krytyka, krytyki, krytyką; not krytykami), and the other words go
+to `tables/wsjp.txt` in every SGJP form: a loan's respelling (weekend
+[łikend], weekendu, weekendy; keyboard [kibort] with the final d kept for
+keyboardu), a hyphen between letters that are two sounds (zignorować,
+zignoruję; podziemie; city), a stress where the forms are as long as the
+word (autorytet, technikum). A diphthong WSJP marks by the syllable
+boundary after it (neutron [nEu-tron], against the two vowels of the
+rules' neutr-, which WSJP gives as colloquial) is written with ł. The
+numerals WSJP respells (dziesięć [dziesieńć]) say what the rules make
+already and are left to them, but pięćdziesiąt, sześćdziesiąt and
+dziewięćdziesiąt are hand entries without the ć (WSJP 37542, 37649, 37564:
+the rules made a long dź); one reading that is no single word is left out,
+and audiometria, whose WSJP reading lacks the t. The hand entries win. A
+reading without a stress mark keeps the stress rules, applied to the
+letters it reads (marznęliśmy on the host of its mobile ending).
+Of the 2,391 words looked up, 455 have a pronunciation in WSJP: 105 stems
+and 104 words (1,341 forms) read otherwise than the rules and went into the
+tables.
+
+Accentual groups (the PWN advice: Czesak 2004, Kłosińska 2018): a
+one-syllable word after nie is stressed with it (nie wiem), a one-syllable
+pronoun or noun after a preposition takes the stress on the preposition
+(do nas, koło nas, na wieś, za mąż; not bez burz, za wsią), and the set
+phrases are stressed on their first word (w ogóle, Dunaj § 19.6).
+
+### Capitals and acronyms
+
+A word in capitals of up to five letters is a word or an acronym by the
+shapes of Polish words (`tables/onsets.txt`, `codas.txt` and `short.txt`,
+written by `polish_words.py capitals` from SGJP and wordfreq): ZUS, PIT,
+VAT, PAN are words, PKO, PZU, NVDA, HDMI letters; WSJP's own readings win
+(OSP by its letters, GOPR, TOPR, EFTA as words, AIDS [ajts]). A letter alone
+is a word only where it is one (a, i, o, u; w and z lean on the next word).
+Letters written with combining marks are composed first (`Rules::normalize`).
+
+The Polish tester's report of 2026-12-02 (I-22: "abbreviations are read with
+these letter names too"):
+- DNA (WSJP 1920 deenA), CIA, NGO, SSO, DOC and DOTM are read by their
+  letters in capitals. The shapes would make them words.
+- PFRON is read as a word, [pEfron] (WSJP 97561).
+- The initialisms of RHVoice's Polish list (`userdict/src/dict.txt`, the
+  entries marked `/i`) are read by their letters in small letters too: usb,
+  nvda, pzu, hdmi, onz, cpu, lte, usd.
+- Not dna, a form of dno. doc, etc, itd, itp and odp are read by their
+  letters as RHVoice's list has them, also with their period (doc.
+  Kowalski de-o-ce, itd. i-te-de): the maintainer's answer of 2026-12-02,
+  where the RJP reads them docent, et cetera, i tak dalej, i tym podobne,
+  odpowiedź.
+- mBank, mToken, mObywatel and mPacjent are read with em (RHVoice's
+  `(m=em)bank`).
+- Every name is the tester's list (be, gie, zet, fał for v). An acronym has
+  one stress, on its last letter, and its names keep their own sounds: no
+  voicing passes from one to the next (USB u-es-be, not u-ez-be), as
+  RHVoice's `lseq.foma` joins them (`own_end` of `assimilate()`).
+- WSJP reads CIA by its English names [s-i-aj-Ej]; Laprdus reads it by the
+  Polish names, as RHVoice does (the maintainer's answer of 2026-12-02).
+
+### Numbers, dates, abbreviations
+
+- **Numerals** (`numerals.rs`, `nouns.rs`; tables written by
+  `polish_words.py numbers` from SGJP: every numeral by case, gender,
+  collective or not; 59,043 noun forms with their class, number and cases;
+  the cases of each preposition; the nouns of the units): a number takes the
+  gender and case of the noun after it and the case of the preposition
+  before it (jedną osobę, dwie osoby, dwaj studenci and dwóch studentów,
+  dwoje dzieci, do pięciu lat, z dwiema osobami, dwudziestu dwóch
+  studentów); jeden inside a compound unchanged; the long scale (milion,
+  miliard, bilion, biliard, trylion ... WSJP, SGJP), and a number that ends
+  in jeden takes the genitive plural (dwadzieścia jeden milionów). Groups of
+  three digits with spaces are one number. The units and currencies the RJP
+  writes (zł, gr, PLN, €, $, £, %, °C, km, kg ...) and tys., mln, mld are
+  read with their nouns; an amount in złote has its grosze.
+- **Ordinals, dates, hours** (RJP 11): an ordinal with a period before a
+  noun takes the noun's gender, number and case (trzecie miejsce, w
+  dwudziestym pierwszym wieku); an hour is the feminine ordinal of godzina in
+  the preposition's case (o siódmej trzydzieści, od ósmej do szesnastej
+  trzydzieści); a date has its day and year in the genitive and its month by
+  name, the day in the nominative where the sentence names it; a year before
+  r. or rok, or after a month, takes its case (w dwa tysiące dwudziestym
+  szóstym roku); lata 90. are lata dziewięćdziesiąte. Nine-digit numbers and
+  landline numbers are read in their groups with the comma pause.
+- **Abbreviations** (`abbreviations.rs`, `Rules::rewrite_text`, run after
+  the dictionaries and before the numbers): 44, each with its source in RJP
+  6.1-6.3 or a WSJP entry: np., tzn., m.in. as na przykład, to znaczy,
+  między innymi; itd., itp., etc., odp., doc. by their letters (RHVoice's
+  list, above; the RJP reads itd. and itp. as i tak dalej, i tym podobne);
+  ul., prof.,
+  dr, ks., nr, godz. in the case of the preposition before them (na ulicy, z
+  profesorem); dr before a woman's name as doktor; tzw. and św. agreeing with
+  the next word; ok. as około before a number. Roman numerals are ordinals
+  before and after the nouns they count and after a name (w dwudziestym
+  wieku, rozdział trzeci, Jana Pawła drugiego).
+- The 26 bundled pronunciation entries (`data/hr/dictionary.json`) are for
+  hr, sr, bs and sl only (`"languages"`), so Polish does not read ok. as
+  Okej.
+
+### Spelling, symbols, emoji
+
+The letter names (`words.rs`) are SGJP's nouns, the RJP's jot, zet, żet and
+ó *u kreska*, RHVoice's name (`spell.foma`; SGJP and the PWN advice have
+*o kreskowane*: the maintainer's answer of 2026-12-02 takes RHVoice's), v
+*fau* as in SGJP; the marks are spelled
+by the RJP's names (kropka, przecinek, łącznik, ukośnik) and NVDA's Polish
+symbol table for the rest. The names of letters are letter names only while
+Polish is spoken (`LanguageWords::shares_letter_names`). The screen readers'
+announcements are NVDA's "duże" and TalkBack's "wielka litera" and
+"Usunięto" (`Rules::announcements`). `data/pl/emoji.json` names the 1,121
+emoji of the bundled set by the CLDR's Polish annotations for speech
+(`polish_words.py emoji`), staged as `emoji_pl.json`.
+
+**By names in both spelling modes** (I-19, the tester's first report of
+2026-12-02: "we do not use our schwa: be, gie, ka, fał, wu ... z is zet").
+A Polish letter does not stand for one sound (*cz, sz, rz, ch*, *ó* and *u*,
+the softening before i), so the letters-as-sounds mode of the four phonemic
+languages ("bə", "zə") has nothing to stand on: `Rules::letter_sounds()` is
+false for Polish, `languages::Frontend::process()` and
+`Engine::spell_character()` read a letter by its name while Polish is spoken
+(spelling, typing, the screen readers' capital and deletion announcements, a
+letter alone in running text), and the user's mode stays as it was for the
+other languages. The settings screens ask `laprdus_language_spells_by_sound()`
+and do not show the switch while Polish is chosen. The maintainer's standing
+rule: every new language decides this at the start (CLAUDE.md, "Adding a
+language"; `.claude/rules/spelling.md`).
+
+### Checking
+
+- `cargo test --release -p laprdus --lib languages::pl` (the rules with their
+  sources), `cargo test --release --test formant polish` and `--test recorded
+  polish` (every voice, the spelled letters, y not i, emoji and marks, the
+  recorded units).
+- `python tools/formant/polish_words.py crosscheck`: the words of WikiPron's
+  Polish transcriptions through the front end; 22,007 of the 22,842 words of
+  Zipf 3 or more were the same on 2026-11-30, most of the rest variants the
+  norm gives as equal.
+- Every change to shared code is checked with the old/new comparison of the
+  frozen corpus and `tests/golden/hooks.jsonl` (`golden.py render` and
+  `diff`): no rendering of hr, sr, bs or sl may move.
+
+Not in the first build, on the tester's list: the clear and dark l, devoiced
+sonorants, secondary stress, the speaker's own preferences among the
+variants Dunaj allows.
+
 ## 5. Timing and melody (`src/common/formant/builder.rs`, `src/common/prosody/intonation.rs`)
 
 **Durations** start from the inherent value and are scaled by context:
@@ -9402,9 +10324,11 @@ their tempo (`Voice::nominal_wpm()`), so the top of a 2.0 slider is
   semitones; now *tem* is 1.5 to 2 semitones above *po*),
 - a boundary movement chosen by the punctuation that ended the clause:
   - statement: a drop of 4.5 semitones completed within 180 ms of the last
-    accent, after which the voice stays low,
+    accent, after which the voice stays low (Polish 1.0, inside the stressed
+    vowel: `Utterance::melody`, "The end of a Polish statement and the
+    wh-question" in 4b),
   - exclamation: wider movements throughout, a raised first and last accent
-    and a drop of 5.5 semitones,
+    and a drop of 5.5 semitones (Polish 1.22),
   - comma, semicolon, colon: a fall of 1.5 semitones after the last accent
     and a rise of 2.5 on the last syllable (from the middle of the last
     accent when that is the last syllable), so the clause ends about at the
@@ -9415,7 +10339,9 @@ their tempo (`Voice::nominal_wpm()`), so the top of a 2.0 slider is
     Serbian questions); the focused word is the one before *li* if there is
     one, otherwise the last one,
   - wh-question: the highest peak on the question word, the statement's drop
-    after the last accent, and then a rise on the last syllable,
+    after the last accent, and then a rise on the last syllable (Polish: no
+    rise, it ends as a statement does, unless the question word is all
+    there is),
   - every question ends going up (see below),
 - small segmental effects (high vowels slightly higher, a dip in voiced
   obstruents, a raised onset after voiceless ones).
@@ -9854,6 +10780,23 @@ Croatian speaker 11.1%; synthesizer B (Croatian) 23.2%; Josip 33.1%.
   towns and nouns in -ina), consulted October 2026; N. Anđić, *Naglasne
   osobitosti imena i prezimena*, Osijek 2021 (on the variation in personal
   names).
+- Polish: *Wielki słownik języka polskiego PAN* (wsjp.pl) and *Zasady
+  opracowania WSJP PAN*; B. Dunaj, "Zasady poprawnej wymowy polskiej",
+  *Język Polski* 86/3 (2006); Rada Języka Polskiego, *Zasady pisowni i
+  interpunkcji polskiej* (2026); the lesson "Zasady akcentowania wyrazów w
+  języku polskim" (Zintegrowana Platforma Edukacyjna); the language advice of
+  PWN and of the University of Gdańsk; *Słownik gramatyczny języka polskiego*
+  (SGJP, Morfeusz 2); W. Jassem, *Archives of Acoustics* 17/2 (1992); P.
+  Nowak, *Vowel reduction in Polish* (2006); the Unicode CLDR 49 Polish
+  annotations; WikiPron (a cross-check); for the melody E. Grabe, M.
+  Karpiński, "Universal and language-specific aspects of intonation in
+  English and Polish", 15th ICPhS, Barcelona 2003; M. Żygis, D. Pape, L. M.
+  T. Jesus, M. Jaskuła, "Intended intonation of statements and polar
+  questions in Polish in whispered, semi-whispered and normal speech modes",
+  Speech Prosody 7, 2014, pp. 678-682; G. Demenko, A. Wagner, M. Jilka, B.
+  Möbius, SSW6 2007; the Polish dev set of A. Conneau et al., FLEURS (Google,
+  2022, CC BY 4.0) and the Lingua Libre recordings of Olaf (CC BY-SA) as
+  measured native speech. See "4b. Polish".
 - Slovenian: *Slovenski pravopis 2001, Pravila* (SAZU and ZRC SAZU; the
   PDF on Fran.si), §§ 7-11 (letter names, number names), 253 and 536
   (numbers), 615-744 (vowels, l, v, the schwa, assimilation), 896-911 and

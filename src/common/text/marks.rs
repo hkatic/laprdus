@@ -9,6 +9,7 @@
 //!
 //! The marks here count up from U+FDD0. U+FDE8 to U+FDEF are the marks of a
 //! Slovenian clause (`languages/sl/marks.rs`): a new mark takes neither.
+//! U+FDE0 is Spanish's (`languages/es/text.rs`).
 
 /// A short pause inside a clause, before the next word: between the hours,
 /// minutes and seconds of a clock time (12:30:45) and between the day, month
@@ -33,6 +34,42 @@ pub const LETTER_CODE_MARK: char = '\u{FDD1}';
 /// November 2026).
 pub const ITEM_BREAK_MARK: char = '\u{FDD2}';
 
+/// Before a word: the word the sentence is about, which carries its main
+/// accent whatever its place (I *asked* for the red one). The engine writes
+/// it for an emphasis it was given in an English text (SSML's `<emphasis>`,
+/// SAPI's `<emph>`, a voice tag); a language whose melody has no such accent
+/// passes it over. Capital letters never mean it.
+pub const FOCUS_MARK: char = '\u{FDD3}';
+
+/// `text` with [`FOCUS_MARK`] before each of its words: a stretch that is
+/// emphasized. A word begins at a letter or a figure after a blank or at the
+/// head of the text; what is there already is kept as it is.
+pub fn mark_focus(text: &str) -> String {
+    mark_focus_after(text, false)
+}
+
+/// The same for a text that may go on with a word begun before it
+/// (`un<emphasis>read</emphasis>`), whose rest is no word to mark.
+pub fn mark_focus_after(text: &str, in_word: bool) -> String {
+    let mut out = String::with_capacity(text.len() + 8);
+    let mut at_head = !in_word;
+    for c in text.chars() {
+        if at_head && c.is_alphanumeric() {
+            out.push(FOCUS_MARK);
+        }
+        at_head = c.is_whitespace();
+        out.push(c);
+    }
+    out
+}
+
+/// After the words of a clause, followed by one letter: the tune of the
+/// clause where `Rules::mark_clauses()`, which sees the clauses around it,
+/// knows more than the clause shows (an item of a list, a name called after
+/// a sentence). The language that writes it defines the letters and reads
+/// them in its own front end.
+pub const TUNE_MARK: char = '\u{FDD4}';
+
 /// A change of the way the text is spoken, before the next word: the rate,
 /// the pitch, the volume, the emphasis ... that SSML or a voice tag gives a
 /// part of a text (`crate::markup`). The engine writes one, as a word of its
@@ -41,7 +78,7 @@ pub const ITEM_BREAK_MARK: char = '\u{FDD2}';
 /// preposition of "s <emphasis>Petrom</emphasis>" is no lone letter); the
 /// synthesizers render the parts one after another. Only a text with markup
 /// has them.
-pub const STYLE_MARK: char = '\u{FDD3}';
+pub const STYLE_MARK: char = '\u{FDD5}';
 
 /// How many changes of style a text has.
 pub fn style_changes(text: &[char]) -> usize {

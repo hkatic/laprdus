@@ -164,7 +164,7 @@ fn songs_and_spelled_characters_have_no_pause_between_words() {
         let text = "Vila Velebita, ti našeg roda diko.";
         assert!(engine(voice, 500).synthesize(text).unwrap() == engine(voice, 0).synthesize(text).unwrap(), "{voice}");
     }
-    for language in [Language::Croatian, Language::Slovenian] {
+    for language in Language::ALL {
         for voice in ["zvonko", "josip"] {
             let spell = |word_pause_ms| {
                 let mut engine = engine(voice, word_pause_ms);
@@ -209,5 +209,31 @@ fn a_spelled_character_leaves_the_text_after_it_alone() {
         engine.synthesize("Dobar").unwrap();
         engine.synthesize_spelled("a", true).unwrap();
         assert!(engine.synthesize_with("dan", next).unwrap() == alone, "{mode:?}");
+    }
+}
+
+/// Polish, Spanish and English have front ends and sounds of their own: the
+/// pause is as long there, the melody goes on over it, and 0 is no pause.
+#[test]
+fn the_pause_in_polish_spanish_and_english() {
+    for (language, text, pauses) in [
+        (Language::Polish, "Widzę nowy dom i małe lasy.", 5),
+        (Language::Spanish, "Vamos a la nueva montaña.", 4),
+        (Language::EnglishUs, "We know all our new men.", 5),
+        (Language::EnglishGb, "We know all our new men.", 5),
+        (Language::EnglishAu, "We know all our new men.", 5),
+    ] {
+        for voice in ["zvonko", "stojan", "mirsad"] {
+            let say = |word_pause_ms| {
+                let mut engine = engine(voice, word_pause_ms);
+                engine.set_language(Some(language));
+                engine.synthesize(text).unwrap()
+            };
+            let (plain, paused) = (say(0), say(300));
+            about(&silences(&plain), &[], &format!("{voice}, {language:?}"));
+            about(&silences(&paused), &vec![300.0; pauses], &format!("{voice}, {language:?}"));
+            let (a, b) = (pitch_hz_in(&plain, 0.0, 0.3), pitch_hz_in(&paused, 0.0, 0.3));
+            assert!((a / b - 1.0).abs() < 0.12, "{voice}, {language:?}: {a:.0} and {b:.0} Hz");
+        }
     }
 }

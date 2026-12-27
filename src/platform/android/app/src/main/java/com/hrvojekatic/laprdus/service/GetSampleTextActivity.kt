@@ -30,7 +30,11 @@ class GetSampleTextActivity : Activity() {
                 withTimeoutOrNull(2_000) { SettingsRepository.getInstance(this@GetSampleTextActivity).readSettingsNow() }
             }
         }.getOrNull() ?: SettingsRepository.TTSSettings()
-        val requested = Language.fromTag(intent?.getStringExtra("language"))
+        // English comes with its country, which chooses the accent
+        val requested = Language.fromTag(
+            Language.tag(intent?.getStringExtra("language"), intent?.getStringExtra("country")),
+            settings.language, SystemLanguage.locale(this).country
+        )
         val language = if (!settings.forceLanguage && requested != null) requested
             else Language.effective(settings.forceLanguage, settings.language, SystemLanguage.locale(this))
         val sampleText = SpeechSamples.system(this, language)

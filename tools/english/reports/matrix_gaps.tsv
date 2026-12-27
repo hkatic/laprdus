@@ -1,0 +1,1803 @@
+# Contexts the held-out text has and no verified or single-source row does, most frequent first
+# boundary: '' inside a syllable, '.' between syllables, '#' between words; stress S or U per phone
+locale	kind	phones	boundary	stress	times in the text
+en-US	pair	ə v		UU	3520
+en-US	pair	ə s	#	US	1730
+en-US	pair	n ð	#	UU	1723
+en-US	pair	z ə	#	UU	1246
+en-US	pair	v ð	#	UU	1126
+en-US	pair	ɑ n		UU	1050
+en-US	pair	n s	#	US	1000
+en-US	pair	ə f	#	US	930
+en-US	pair	ə b	#	US	905
+en-US	pair	i ə	#	UU	886
+en-US	pair	ə t	#	US	850
+en-US	pair	n ə	#	UU	812
+en-US	pair	ɾ ə	#	SU	780
+en-US	pair	z ə	#	SU	731
+en-US	pair	b aɪ		UU	724
+en-US	pair	ɪ ð		UU	718
+en-US	pair	ɚ ə	#	UU	707
+en-US	pair	ə m	#	US	676
+en-US	pair	ə p	#	US	644
+en-US	pair	i s	#	US	626
+en-US	pair	s ə	#	SU	596
+en-US	pair	ə l	#	US	581
+en-US	pair	ə k	#	US	576
+en-US	pair	i f	#	US	568
+en-US	pair	ɚ ð	#	UU	554
+en-US	pair	z ð	#	UU	549
+en-US	pair	ə n	#	US	517
+en-US	pair	i t	#	US	506
+en-US	pair	i n		UU	502
+en-US	pair	n t	#	US	500
+en-US	pair	ə w	#	US	492
+en-US	pair	h ə		UU	479
+en-US	pair	i ɪ	#	UU	467
+en-US	pair	t ə	#	SU	458
+en-US	pair	t ð	#	UU	455
+en-US	pair	ə ð	#	UU	451
+en-US	pair	z ɪ	#	UU	447
+en-US	pair	n n	#	US	443
+en-US	pair	t s	#	SS	442
+en-US	pair	n ə	#	SU	438
+en-US	pair	ɚ s	#	US	428
+en-US	pair	n m	#	US	427
+en-US	pair	z ɝ		SS	424
+en-US	pair	ɚ ɪ	#	UU	410
+en-US	pair	ɪ ɾ		UU	409
+en-US	pair	ə ɹ	#	US	404
+en-US	pair	ə ɡ	#	US	401
+en-US	pair	ə h	#	US	398
+en-US	pair	ɪ f		UU	389
+en-US	pair	ɾ ə	#	UU	377
+en-US	pair	ɾ ɪ	#	UU	377
+en-US	pair	n p	#	US	377
+en-US	pair	n ɪ	#	UU	375
+en-US	pair	ə d	#	US	374
+en-US	pair	ɹ oʊ		UU	368
+en-US	pair	n b	#	US	359
+en-US	pair	ŋ ə	#	UU	356
+en-US	pair	n f	#	US	354
+en-US	pair	z s	#	US	352
+en-US	pair	ŋ ð	#	UU	350
+en-US	pair	t ð	#	SU	340
+en-US	pair	n w	#	US	340
+en-US	pair	ɚ t	#	US	328
+en-US	pair	k ə	#	SU	325
+en-US	pair	s ə	#	UU	323
+en-US	pair	n t	.	UU	322
+en-US	pair	i ɛ	#	SS	317
+en-US	pair	d s	#	US	316
+en-US	pair	ɾ ɪ	#	SU	316
+en-US	pair	d t	#	SU	315
+en-US	pair	d ð	#	SU	313
+en-US	pair	i ɛ	#	US	305
+en-US	pair	i p	#	US	296
+en-US	pair	d ə	#	SU	290
+en-US	pair	ɪ l		UU	290
+en-US	pair	n k	#	US	289
+en-US	pair	s ð	#	SU	285
+en-US	pair	ɹ ɾ		SS	284
+en-US	pair	ə ʔ		UU	281
+en-US	pair	z w	#	US	274
+en-US	pair	t t	#	SS	273
+en-US	pair	n l	#	US	272
+en-US	pair	s t	#	SS	270
+en-US	pair	s ɪ	#	SU	262
+en-US	pair	s s	#	SS	260
+en-US	pair	n h	#	US	258
+en-US	pair	ʌ m		UU	258
+en-US	pair	s ʌ		UU	257
+en-US	pair	z ɪ	#	SU	255
+en-US	pair	ɚ k	#	US	254
+en-US	pair	i ɪ	#	US	254
+en-US	pair	ð ɪ		UU	252
+en-US	pair	n h	#	SS	252
+en-US	pair	i w	#	US	251
+en-US	pair	d b	#	UU	251
+en-US	pair	m ð	#	UU	249
+en-US	pair	n d	#	US	235
+en-US	pair	n ɹ	#	US	232
+en-US	pair	d n	#	US	232
+en-US	pair	n s	#	SS	231
+en-US	pair	ə j	#	US	230
+en-US	pair	t s	#	US	229
+en-US	pair	n b	#	UU	227
+en-US	pair	ɚ m	#	US	225
+en-US	pair	l ə	#	SU	225
+en-US	pair	v s	#	US	224
+en-US	pair	u ə	#	UU	224
+en-US	pair	u θ	#	SS	224
+en-US	pair	n θ	#	SS	220
+en-US	pair	aɪ ð	#	UU	219
+en-US	pair	i m	#	US	219
+en-US	pair	n ð	#	SU	219
+en-US	pair	i eɪ	#	US	216
+en-US	pair	ɚ b	#	US	216
+en-US	pair	t f	#	SS	216
+en-US	pair	z ɚ	#	UU	216
+en-US	pair	t p	#	SS	213
+en-US	pair	z t	#	UU	212
+en-US	pair	d ə	#	UU	210
+en-US	pair	z n	#	US	208
+en-US	pair	l ɹ	#	UU	206
+en-US	pair	l̩ s	#	US	205
+en-US	pair	i n	#	US	205
+en-US	pair	z f	#	UU	203
+en-US	pair	l̩ ə	#	UU	200
+en-US	pair	z p	#	US	199
+en-US	pair	n ɪ	#	SU	199
+en-US	pair	m ə	#	UU	196
+en-US	pair	z ð	#	SU	196
+en-US	pair	n t	#	SS	195
+en-US	pair	eɪ ɾ		SS	193
+en-US	pair	t t	#	SU	192
+en-US	pair	d s	#	SS	190
+en-US	pair	ð eɪ		UU	190
+en-US	pair	f j	#	UU	189
+en-US	pair	ɛ ɹ		UU	188
+en-US	pair	t ɪ	#	SU	187
+en-US	pair	ʊ d		UU	186
+en-US	pair	i k	#	US	185
+en-US	pair	ə ɹ	#	UU	185
+en-US	pair	m ə	#	SU	185
+en-US	pair	i ð	#	UU	184
+en-US	pair	z s	#	SS	183
+en-US	pair	d ɪ	#	UU	183
+en-US	pair	ə b		UU	182
+en-US	pair	ɚ n	#	US	182
+en-US	pair	ə k	#	UU	182
+en-US	pair	s s	#	US	181
+en-US	pair	ŋ s	#	US	181
+en-US	pair	t ə	#	UU	181
+en-US	pair	tʃ ə	#	SU	181
+en-US	pair	ɚ l	#	US	179
+en-US	pair	ŋ ɪ	#	UU	178
+en-US	pair	ɚ p	#	US	176
+en-US	pair	z l	#	US	176
+en-US	pair	ɹ ð	#	SU	176
+en-US	pair	ɚ f	#	US	175
+en-US	pair	z b	#	US	172
+en-US	pair	t k	#	SS	172
+en-US	pair	ɹ ə	#	SU	171
+en-US	pair	n f	#	UU	171
+en-US	pair	i t	#	UU	170
+en-US	pair	ə b	#	UU	170
+en-US	pair	d ɪ	#	SU	170
+en-US	pair	t w	#	UU	169
+en-US	pair	z w	#	UU	168
+en-US	pair	t f	#	SU	167
+en-US	pair	l s	#	SS	167
+en-US	pair	s ɪ	#	UU	165
+en-US	pair	ɚ ɚ	#	UU	165
+en-US	pair	d t	#	UU	164
+en-US	pair	d t	#	US	162
+en-US	pair	z f	#	US	161
+en-US	pair	z ɔ	#	US	161
+en-US	pair	i θ	#	US	160
+en-US	pair	n ɪ	#	US	159
+en-US	pair	ə d	#	UU	159
+en-US	pair	z k	#	US	158
+en-US	pair	v ə	#	UU	158
+en-US	pair	ə w	.	UU	156
+en-US	pair	z m	#	US	156
+en-US	pair	ɹ b	.	SU	156
+en-US	pair	n ɛ	#	US	156
+en-US	pair	d f	#	US	155
+en-US	pair	ə v	#	US	153
+en-US	pair	i d	#	US	153
+en-US	pair	ɚ w	#	US	153
+en-US	pair	p ə	#	SU	152
+en-US	pair	t b	#	SS	152
+en-US	pair	k ɪ	#	SU	152
+en-US	pair	z h	#	US	151
+en-US	pair	z ɪ	#	US	150
+en-US	pair	n p	#	SS	150
+en-US	pair	t h	#	SS	150
+en-US	pair	aɪ ɾ		SS	149
+en-US	pair	t b	#	SU	148
+en-US	pair	ð ð	#	UU	148
+en-US	pair	i eɪ	#	SS	148
+en-US	pair	ɚ ɹ	#	US	147
+en-US	pair	i b	#	US	147
+en-US	pair	d b	#	SU	147
+en-US	pair	n ɡ	#	US	147
+en-US	pair	d f	#	SU	147
+en-US	pair	v ɪ	#	US	146
+en-US	pair	s t	#	SU	144
+en-US	pair	s w	#	SS	144
+en-US	pair	i s	#	SS	143
+en-US	pair	t t	#	US	143
+en-US	pair	eɪ ɛ	#	SS	143
+en-US	pair	t k	#	US	143
+en-US	pair	v t	#	US	142
+en-US	pair	n t	#	UU	142
+en-US	pair	t d	#	SS	142
+en-US	pair	l b	#	US	142
+en-US	pair	i l	#	US	141
+en-US	pair	ð ə	#	UU	141
+en-US	pair	i h	#	US	141
+en-US	pair	v ə	#	SU	140
+en-US	pair	u ɛ	#	SS	139
+en-US	pair	n eɪ	#	US	139
+en-US	pair	z ɚ	#	SU	139
+en-US	pair	z t	#	US	138
+en-US	pair	u b		SS	138
+en-US	pair	z t	#	SU	137
+en-US	pair	ɹ ɪ	#	SU	136
+en-US	pair	u k	#	UU	136
+en-US	pair	i ɹ	#	US	135
+en-US	pair	ə ə	#	UU	134
+en-US	pair	v b	#	SS	133
+en-US	pair	ɚ ɔ	#	US	132
+en-US	pair	i t	#	SS	131
+en-US	pair	ʔ w	#	SS	130
+en-US	pair	l̩ t	#	US	129
+en-US	pair	n t	#	SU	129
+en-US	pair	v m	#	US	129
+en-US	pair	i d	#	SS	128
+en-US	pair	n k	#	UU	128
+en-US	pair	θ ə	#	SU	127
+en-US	pair	v l	#	US	127
+en-US	pair	d ð	#	UU	127
+en-US	pair	l̩ p	#	US	127
+en-US	pair	s p	#	SS	126
+en-US	pair	ɹ s	#	SS	124
+en-US	pair	z k	#	UU	124
+en-US	pair	n ɔ	#	US	123
+en-US	pair	l ɪ	#	SU	123
+en-US	pair	k s	#	SS	123
+en-US	pair	t w	#	SU	122
+en-US	pair	n w	#	UU	122
+en-US	pair	ŋ t	#	UU	122
+en-US	pair	i oʊ	#	US	122
+en-US	pair	ɚ t	#	UU	122
+en-US	pair	ɚ h	#	US	120
+en-US	pair	b z	.	US	119
+en-US	pair	n dʒ	#	US	118
+en-US	pair	aʊ ɾ		SS	118
+en-US	pair	d ɪ	#	US	117
+en-US	pair	ə s	#	UU	117
+en-US	pair	ə tʃ	#	US	117
+en-US	pair	u s	#	SS	116
+en-US	pair	i ɑ	#	US	116
+en-US	pair	z f	#	SU	116
+en-US	pair	ʒ ɚ		UU	115
+en-US	pair	l̩ u	.	US	114
+en-US	pair	n d	#	UU	114
+en-US	pair	i æ	#	US	114
+en-US	pair	u ʒ	.	SU	114
+en-US	pair	z b	#	UU	113
+en-US	pair	z w	#	SU	113
+en-US	pair	l̩ k	#	US	113
+en-US	pair	k ð	#	SU	113
+en-US	pair	d t	#	SS	113
+en-US	pair	m s	#	US	112
+en-US	pair	ɚ d	#	US	112
+en-US	pair	i f	#	UU	111
+en-US	pair	d eɪ	#	US	111
+en-US	pair	s f	#	SU	111
+en-US	pair	ə j	#	UU	110
+en-US	pair	s f	#	SS	110
+en-US	pair	ɚ ɪ	#	US	110
+en-US	pair	v b	#	US	110
+en-US	pair	z d	#	US	109
+en-US	pair	t p	#	US	109
+en-US	pair	z m	#	SS	108
+en-US	pair	ə dʒ	#	US	108
+en-US	pair	ʔ m	#	SS	108
+en-US	pair	θ i		SS	108
+en-US	pair	ə p	#	UU	108
+en-US	pair	l̩ ɪ	#	UU	107
+en-US	pair	ʔ l	#	US	107
+en-US	pair	tʃ ɪ	#	SU	107
+en-US	pair	ŋ f	#	UU	107
+en-US	pair	k w		UU	106
+en-US	pair	n n	#	SS	106
+en-US	pair	t ɪ	#	SS	106
+en-US	pair	w ʊ		UU	106
+en-US	pair	eɪ ə	#	SU	105
+en-US	pair	t ɪ	#	UU	105
+en-US	pair	b ɝ		UU	105
+en-US	pair	n j	#	US	105
+en-US	triple	n ð ə	#|	UUU	1412
+en-US	triple	ð ə s	|#	UUS	1170
+en-US	triple	ə v ð	|#	UUU	1114
+en-US	triple	v ð ə	#|	UUU	958
+en-US	triple	ɪ n ð	|#	UUU	749
+en-US	triple	w ɪ ð	|	UUU	718
+en-US	triple	ð ə b	|#	UUS	674
+en-US	triple	ð ə f	|#	UUS	631
+en-US	triple	ə n s	|#	UUS	606
+en-US	triple	ə n ð	|#	UUU	549
+en-US	triple	ə n ə	|#	UUU	549
+en-US	triple	ð ə t	|#	UUS	524
+en-US	triple	t i n	|	UUU	502
+en-US	triple	aɪ n t	|.	SSU	492
+en-US	triple	ɚ ð ə	#|	UUU	467
+en-US	triple	ə s ɪ	#|	USS	442
+en-US	triple	ɑ n ð	|#	UUU	421
+en-US	triple	ð ə m	|#	UUS	414
+en-US	triple	z ð ə	#|	UUU	413
+en-US	triple	t ə ð	|#	UUU	409
+en-US	triple	ə t ð	|#	UUU	388
+en-US	triple	ð ə p	|#	UUS	373
+en-US	triple	ə ð ə	#|	UUU	368
+en-US	triple	ɪ ŋ ə	|#	UUU	356
+en-US	triple	ð ə l	|#	UUS	356
+en-US	triple	ɪ ŋ ð	|#	UUU	350
+en-US	triple	ə b æ	#|	USS	339
+en-US	triple	z ɝ v	|	SSS	335
+en-US	triple	s k oʊ	|	SSS	334
+en-US	triple	ɾ ə v	#|	SUU	333
+en-US	triple	ə z ə	|#	UUU	332
+en-US	triple	ð ə n	|#	UUS	331
+en-US	triple	ɪ z ə	|#	UUU	328
+en-US	triple	k oʊ p	|	SSS	326
+en-US	triple	ə s k	.|	USS	325
+en-US	triple	ð ə k	|#	UUS	325
+en-US	triple	z ə n	#|	UUU	318
+en-US	triple	t ð ə	#|	UUU	309
+en-US	triple	ð ə w	|#	UUS	305
+en-US	triple	ɪ z ɝ	.|	USS	304
+en-US	triple	ə n ɪ	|#	UUU	298
+en-US	triple	z ə v	#|	UUU	296
+en-US	triple	ə f ɛ	#|	USS	294
+en-US	triple	l ə s	|.	UUS	292
+en-US	triple	t i f	|#	UUS	287
+en-US	triple	i ə v	#|	UUU	287
+en-US	triple	ə n p	|#	UUS	286
+en-US	triple	t i n	|	SSS	285
+en-US	triple	ə n t	|#	UUS	283
+en-US	triple	z ə n	#|	SUU	283
+en-US	triple	ə n m	|#	UUS	276
+en-US	triple	n n aɪ	#|	USS	272
+en-US	triple	ŋ ð ə	#|	UUU	271
+en-US	triple	t ð ə	#|	SUU	269
+en-US	triple	t i t	|#	UUS	268
+en-US	triple	z ɪ n	#|	UUU	267
+en-US	triple	w ɪ l	|	UUU	266
+en-US	triple	s t ə	|#	SSU	265
+en-US	triple	s ʌ m	|	UUU	257
+en-US	triple	ə n b	|#	UUS	255
+en-US	triple	d t ə	#|	SUU	252
+en-US	triple	d ð ə	#|	SUU	251
+en-US	triple	ð ə ɹ	|#	UUS	249
+en-US	triple	ə m ð	|#	UUU	249
+en-US	triple	ɪ ɹ oʊ	.|	SUU	246
+en-US	triple	ð ɪ s	|	UUU	245
+en-US	triple	z ɪ ɹ	|.	SSU	244
+en-US	triple	f ɚ ð	|#	UUU	241
+en-US	triple	ə s t	#|	USS	240
+en-US	triple	t ə s	|#	UUS	232
+en-US	triple	i ə n	#|	UUU	231
+en-US	triple	ə z ð	|#	UUU	228
+en-US	triple	t ə v	#|	SUU	226
+en-US	triple	t s ə	|#	SSU	223
+en-US	triple	ð ə ɡ	|#	UUS	223
+en-US	triple	ɪ ɾ ɪ	|#	UUU	220
+en-US	triple	t u θ	|#	SSS	220
+en-US	triple	s ð ə	#|	SUU	219
+en-US	triple	b aɪ ð	|#	UUU	219
+en-US	triple	s ə n	#|	SUU	219
+en-US	triple	ɾ i ə	|#	UUU	219
+en-US	triple	ə n f	|#	UUS	219
+en-US	triple	ə n k	|#	UUS	218
+en-US	triple	ɚ z ə	|#	UUU	214
+en-US	triple	n ð i	#|	UUU	212
+en-US	triple	ð i ɛ	|#	UUS	211
+en-US	triple	n s ɪ	#|	USS	210
+en-US	triple	ə n b	|#	UUU	209
+en-US	triple	i t w	#|	USS	208
+en-US	triple	ɚ ə v	#|	UUU	208
+en-US	triple	ɝ ɾ i	.|	SUU	207
+en-US	triple	ə v s	|#	UUS	206
+en-US	triple	ɹ ɾ ə	|#	SSU	206
+en-US	triple	m ð ə	#|	UUU	206
+en-US	triple	θ ɝ ɾ	|.	SSU	206
+en-US	triple	t i s	|#	UUS	205
+en-US	triple	ð ə h	|#	UUS	205
+en-US	triple	ɪ n s	|#	UUS	204
+en-US	triple	ə n w	|#	UUS	203
+en-US	triple	i f ɔ	#|	USS	202
+en-US	triple	ə l ɹ	|#	UUU	201
+en-US	triple	n d ə	|#	UUU	201
+en-US	triple	n ə v	#|	UUU	201
+en-US	triple	l ɹ ɪ	#|	UUU	200
+en-US	triple	h ə v	|	UUU	198
+en-US	triple	n h ʌ	#|	SSS	198
+en-US	triple	ə t ɹ	#|	USS	198
+en-US	triple	ə s ɛ	#|	USS	197
+en-US	triple	u θ aʊ	#|	SSS	197
+en-US	triple	s ə v	#|	SUU	195
+en-US	triple	ð ə d	|#	UUS	194
+en-US	triple	h ə z	|	UUU	191
+en-US	triple	ɪ f j	|#	UUU	189
+en-US	triple	t ɪ k	|.	SSU	189
+en-US	triple	h ʌ b	|.	SSU	188
+en-US	triple	i s ɪ	#|	USS	187
+en-US	triple	ð ɛ ɹ	|	UUU	187
+en-US	triple	ɪ n n	|#	UUS	186
+en-US	triple	ə n t	|.	UUU	184
+en-US	triple	s t i	|	UUU	183
+en-US	triple	aɪ ð ə	#|	UUU	182
+en-US	triple	ə n d	|#	UUS	182
+en-US	triple	f j u	#|	UUU	182
+en-US	triple	ɪ ŋ s	|#	UUS	181
+en-US	triple	ə j u	#|	USS	181
+en-US	triple	ə p ɹ	#|	USS	180
+en-US	triple	i s ɛ	#|	USS	180
+en-US	triple	i f aɪ	#|	USS	180
+en-US	triple	d n aɪ	#|	USS	180
+en-US	triple	n s ɛ	#|	USS	179
+en-US	triple	ɪ ŋ ɪ	|#	UUU	178
+en-US	triple	i ɪ n	#|	UUU	178
+en-US	triple	ɪ k s	|.	SSU	177
+en-US	triple	ə n h	|#	UUS	177
+en-US	triple	ɪ n ə	|#	UUU	175
+en-US	triple	ɾ ə n	#|	SUU	175
+en-US	triple	n ə n	#|	UUU	174
+en-US	triple	t u ə	|#	UUU	173
+en-US	triple	ə n ɹ	|#	UUS	173
+en-US	triple	z ə v	#|	SUU	172
+en-US	triple	n d ɪ	|#	UUU	171
+en-US	triple	ð ə j	|#	UUS	171
+en-US	triple	ɚ ə n	#|	UUU	168
+en-US	triple	n ð ə	#|	SUU	168
+en-US	triple	l æ ʃ	|	SSS	167
+en-US	triple	ʌ n ə	|#	SSU	165
+en-US	triple	n t i	.|	UUU	165
+en-US	triple	ɪ f t	|.	SSU	165
+en-US	triple	z t ə	#|	UUU	165
+en-US	triple	z ɪ n	#|	SUU	164
+en-US	triple	s ɪ n	#|	SUU	163
+en-US	triple	s l æ	|	SSS	163
+en-US	triple	ɪ z ð	|#	UUU	162
+en-US	triple	ə ɾ ə	|#	UUU	160
+en-US	triple	d b aɪ	#|	UUU	160
+en-US	triple	ə k ɑ	#|	USS	159
+en-US	triple	t t ə	#|	SUU	158
+en-US	triple	ə w ə	.|	UUU	156
+en-US	triple	ɹ ɛ s	|.	SSU	153
+en-US	triple	ə n f	|#	UUU	152
+en-US	triple	ɑ ɹ ɾ	|	SSS	151
+en-US	triple	ð i ɪ	|#	UUS	151
+en-US	triple	ʌ n θ	|#	SSS	151
+en-US	triple	i ɪ n	#|	USS	151
+en-US	triple	ɾ ɪ z	#|	UUU	149
+en-US	triple	ə k ə	#|	UUU	149
+en-US	triple	ɪ ð ð	|#	UUU	148
+en-US	triple	ə n l	|#	UUS	147
+en-US	triple	s t s	|#	SSS	147
+en-US	triple	ð ɚ ɚ	|#	UUU	147
+en-US	triple	n ə v	#|	SUU	146
+en-US	triple	t ə b	|#	UUU	145
+en-US	triple	ɾ ɪ n	#|	SUU	144
+en-US	triple	ə t ɛ	#|	USS	142
+en-US	triple	d t ə	#|	UUU	141
+en-US	triple	ə n n	|#	UUS	141
+en-US	triple	i t ə	#|	UUU	141
+en-US	triple	ɪ ð ə	|#	UUU	141
+en-US	triple	ɚ ɪ z	#|	UUU	141
+en-US	triple	z ð ə	#|	SUU	140
+en-US	triple	ɹ ð ə	#|	SUU	139
+en-US	triple	n d ə	|#	SSU	139
+en-US	triple	ə l b	|#	UUS	139
+en-US	triple	ɪ n t	|.	UUU	138
+en-US	triple	t ə t	|#	UUS	138
+en-US	triple	ə v ə	|#	UUU	138
+en-US	triple	ə v ɪ	|#	UUS	138
+en-US	triple	ə ɹ ɪ	#|	UUU	137
+en-US	triple	n t ə	.|	UUU	137
+en-US	triple	ɾ i s	|#	UUS	137
+en-US	triple	t u b	|	SSS	137
+en-US	triple	k ə v	#|	SUU	136
+en-US	triple	ə b i	#|	UUU	136
+en-US	triple	n b i	#|	UUU	136
+en-US	triple	l i ə	|#	UUU	136
+en-US	triple	j u k	|#	UUU	136
+en-US	triple	ə z w	|#	UUS	135
+en-US	triple	n θ aʊ	#|	SSS	135
+en-US	triple	ə m ə	|#	UUU	135
+en-US	triple	ŋ k ə	|#	SSU	135
+en-US	triple	f ɚ ə	|#	UUU	135
+en-US	triple	v ð i	#|	UUU	133
+en-US	triple	i t u	#|	USS	132
+en-US	triple	ɾ ɪ n	#|	UUU	132
+en-US	triple	ə v t	|#	UUS	132
+en-US	triple	ɪ n t	|#	UUS	132
+en-US	triple	n s t	#|	USS	132
+en-US	triple	ɪ ɾ ə	|#	UUU	130
+en-US	triple	i ð ə	#|	UUU	130
+en-US	triple	ə n t	|#	UUU	130
+en-US	triple	ə s i	#|	USS	129
+en-US	triple	u k ə	#|	UUU	129
+en-US	triple	i w ʌ	#|	USS	128
+en-US	triple	n̩ d n	|#	UUS	127
+en-US	triple	n t w	#|	USS	126
+en-US	triple	aɪ n h	|#	SSS	126
+en-US	triple	ə ɡ ɹ	#|	USS	126
+en-US	triple	z w ɛ	#|	USS	125
+en-US	triple	p i ɛ	|#	SSS	125
+en-US	triple	ɔ ɹ ɾ	|	SSS	125
+en-US	triple	ə z ɪ	|#	UUU	124
+en-US	triple	ɛ n s	|.	SSU	124
+en-US	triple	ɛ s t	|#	SSS	124
+en-US	triple	ə ɾ ɚ	.|	UUU	123
+en-US	triple	ə t u	#|	USS	122
+en-US	triple	d b aɪ	#|	SUU	122
+en-US	triple	ɪ ŋ t	|#	UUU	122
+en-US	triple	n z ə	|#	UUU	121
+en-US	triple	s t ə	#|	SUU	120
+en-US	triple	ə b z	|.	UUS	119
+en-US	triple	n ə n	#|	SUU	119
+en-US	triple	b ɪ n	|	UUU	119
+en-US	triple	ʒ ə w	|.	UUU	119
+en-US	triple	z f ɚ	#|	UUU	119
+en-US	triple	l b æ	#|	USS	119
+en-US	triple	s ə v	#|	UUU	118
+en-US	triple	ə v l	|#	UUS	118
+en-US	triple	z ɔ l	#|	USS	118
+en-US	triple	t ɚ ɑ	|.	UUS	118
+en-US	triple	ɚ ɑ n	.|	USS	118
+en-US	triple	ɚ ɪ n	#|	UUU	117
+en-US	triple	ə n ɪ	|#	UUS	116
+en-US	triple	t ɪ n	#|	SUU	116
+en-US	triple	ɪ t w	|#	UUU	116
+en-US	triple	ə w ɝ	#|	USS	116
+en-US	triple	ə m ɪ	#|	USS	116
+en-US	triple	t ə m	|#	UUS	115
+en-US	triple	ə n w	|#	UUU	115
+en-US	triple	ʌ tʃ ə	|#	SSU	115
+en-US	triple	t s ə	|#	UUU	115
+en-US	triple	n s ɪ	.|	SUU	114
+en-US	triple	i n aɪ	#|	USS	114
+en-US	triple	ə n k	|#	UUU	114
+en-US	triple	b l̩ u	|.	UUS	114
+en-US	triple	n ə t	|.	UUS	114
+en-US	triple	eɪ ɾ ə	|#	SSU	114
+en-US	triple	ə v m	|#	UUS	114
+en-US	triple	d z ə	|#	SSU	114
+en-US	triple	u ʒ ə	.|	SUU	114
+en-US	triple	z ɪ n	#|	USS	113
+en-US	triple	ə m eɪ	#|	USS	113
+en-US	triple	ə s ʌ	#|	USS	113
+en-US	triple	ɹ eɪ l	|	SSS	113
+en-US	triple	i ɛ m	#|	SSS	113
+en-US	triple	ɪ z n	|#	UUS	113
+en-US	triple	w ə l	|.	UUU	113
+en-US	triple	æ ŋ k	|.	SSU	113
+en-US	triple	b z ɝ	.|	USS	112
+en-US	triple	ə ɾ ɪ	|#	UUU	112
+en-US	triple	ð ð ə	#|	UUU	112
+en-US	triple	n ɪ n	#|	UUU	112
+en-US	triple	n t ə	#|	SUU	111
+en-US	triple	j u ʒ	|.	SSU	111
+en-US	triple	t ɹ ɑ	|	SSS	110
+en-US	triple	ð i ə	|#	UUU	110
+en-US	triple	i z ə	|#	UUU	110
+en-US	triple	z t ə	#|	SUU	110
+en-US	triple	eɪ ɛ m	#|	SSS	110
+en-US	triple	ə s eɪ	#|	USS	109
+en-US	triple	ɾ ɪ ɾ	|	UUU	108
+en-US	triple	ə d s	|#	UUS	108
+en-US	triple	ɑ ɹ b	|.	SSU	108
+en-US	triple	ɚ t ə	#|	UUU	108
+en-US	triple	ɝ v b	|#	SSS	108
+en-US	triple	i n n	|#	UUS	107
+en-US	triple	ə s p	#|	USS	107
+en-US	triple	ɪ ŋ f	|#	UUU	107
+en-US	triple	s ə n	#|	UUU	107
+en-US	triple	t ə f	|#	UUS	106
+en-US	triple	ə f ɝ	#|	USS	106
+en-US	triple	ɾ i f	|#	UUS	106
+en-US	triple	z w ɪ	#|	UUU	106
+en-US	triple	ə d ɪ	#|	UUU	105
+en-US	triple	n d ð	|#	SSU	105
+en-US	triple	t i θ	|#	UUS	105
+en-US	triple	ə l ɑ	#|	USS	105
+en-US	triple	z k ə	#|	UUU	105
+en-US	triple	ɪ n l	|#	UUS	105
+en-US	triple	k s ə	|#	SSU	104
+en-US	triple	t w ə	#|	UUU	104
+en-GB	pair	ə s	#	US	2149
+en-GB	pair	ə ɹ		UU	1970
+en-GB	pair	n ð	#	UU	1723
+en-GB	pair	z ə	#	UU	1484
+en-GB	pair	ə t	#	US	1197
+en-GB	pair	ə f	#	US	1139
+en-GB	pair	v ð	#	UU	1126
+en-GB	pair	ə b	#	US	1118
+en-GB	pair	n s	#	US	1095
+en-GB	pair	ə ð	#	UU	1041
+en-GB	pair	ɒ n		UU	1038
+en-GB	pair	t ə	#	SU	1016
+en-GB	pair	d ə	#	UU	966
+en-GB	pair	i ə	#	UU	956
+en-GB	pair	ɹ ə	#	UU	940
+en-GB	pair	ə m	#	US	905
+en-GB	pair	z ə	#	SU	857
+en-GB	pair	n ə	#	UU	832
+en-GB	pair	ə p	#	US	823
+en-GB	pair	ə k	#	US	823
+en-GB	pair	ə l	#	US	758
+en-GB	pair	ɪ ð		UU	721
+en-GB	pair	ə n	#	US	685
+en-GB	pair	s ə	#	SU	683
+en-GB	pair	ə w	#	US	646
+en-GB	pair	i s	#	US	628
+en-GB	pair	n t	#	US	590
+en-GB	pair	d ə	#	SU	583
+en-GB	pair	i f	#	US	565
+en-GB	pair	z ð	#	UU	549
+en-GB	pair	ə ɹ	#	US	534
+en-GB	pair	t iː		UU	526
+en-GB	pair	iː n		UU	526
+en-GB	pair	ə h	#	US	517
+en-GB	pair	n n	#	US	514
+en-GB	pair	i t	#	US	506
+en-GB	pair	ə d	#	US	504
+en-GB	pair	i ɪ	#	UU	494
+en-GB	pair	h ə		UU	493
+en-GB	pair	ə ɡ	#	US	480
+en-GB	pair	z ɪ	#	UU	467
+en-GB	pair	n f	#	US	465
+en-GB	pair	n ʔ		SS	454
+en-GB	pair	n ə	#	SU	447
+en-GB	pair	n m	#	US	428
+en-GB	pair	z ɜː		SS	424
+en-GB	pair	ɹ ɪ	#	UU	419
+en-GB	pair	t ɪ	#	SU	417
+en-GB	pair	t ə	#	UU	400
+en-GB	pair	ʔ ð	#	UU	396
+en-GB	pair	n ɪ	#	UU	390
+en-GB	pair	n p	#	US	388
+en-GB	pair	ɪ f		UU	384
+en-GB	pair	a ʔ		SS	383
+en-GB	pair	ŋ ə	#	UU	380
+en-GB	pair	n b	#	US	360
+en-GB	pair	s ə	#	UU	354
+en-GB	pair	n w	#	US	352
+en-GB	pair	z s	#	US	351
+en-GB	pair	ŋ ð	#	UU	350
+en-GB	pair	k ə	#	SU	342
+en-GB	pair	t ɪ	#	UU	340
+en-GB	pair	d ɪ	#	UU	337
+en-GB	pair	n t	.	UU	327
+en-GB	pair	uː ə	#	UU	325
+en-GB	pair	ɒ ʔ		SS	321
+en-GB	pair	iː ɛ	#	SS	315
+en-GB	pair	d t	#	SU	315
+en-GB	pair	d ð	#	SU	311
+en-GB	pair	i p	#	US	308
+en-GB	pair	ə j	#	US	301
+en-GB	pair	ɪ l		UU	293
+en-GB	pair	n k	#	US	292
+en-GB	pair	s ð	#	SU	290
+en-GB	pair	z w	#	US	276
+en-GB	pair	s t	#	SS	272
+en-GB	pair	n l	#	US	272
+en-GB	pair	aʊ ʔ		SS	268
+en-GB	pair	d ɪ	#	SU	267
+en-GB	pair	s ɪ	#	SU	265
+en-GB	pair	n h	#	US	261
+en-GB	pair	z ɪ	#	SU	260
+en-GB	pair	s s	#	SS	258
+en-GB	pair	ʌ m		UU	258
+en-GB	pair	s ʌ		UU	257
+en-GB	pair	ð ɪ		UU	256
+en-GB	pair	ə k	#	UU	254
+en-GB	pair	ə ɹ	#	UU	253
+en-GB	pair	ʔ s	#	SS	253
+en-GB	pair	i w	#	US	252
+en-GB	pair	d b	#	UU	251
+en-GB	pair	n h	#	SS	249
+en-GB	pair	m ð	#	UU	247
+en-GB	pair	n d	#	US	247
+en-GB	pair	i ɪ	#	US	243
+en-GB	pair	l ə	#	SU	242
+en-GB	pair	uː ə	.	UU	231
+en-GB	pair	i eɪ	#	US	229
+en-GB	pair	ə v	#	US	227
+en-GB	pair	n b	#	UU	226
+en-GB	pair	n s	#	SS	226
+en-GB	pair	n ð	#	SU	225
+en-GB	pair	uː θ	#	SS	223
+en-GB	pair	v s	#	US	222
+en-GB	pair	n ɹ	#	US	220
+en-GB	pair	i m	#	US	220
+en-GB	pair	aɪ ð	#	UU	219
+en-GB	pair	l̩ ə	#	UU	219
+en-GB	pair	l̩ s	#	US	217
+en-GB	pair	i ɛ	#	US	217
+en-GB	pair	n θ	#	SS	215
+en-GB	pair	z t	#	UU	211
+en-GB	pair	ə d	#	UU	210
+en-GB	pair	d s	#	US	210
+en-GB	pair	z n	#	US	210
+en-GB	pair	l ɹ	#	UU	209
+en-GB	pair	m ə	#	SU	209
+en-GB	pair	ɔː ɹ		SS	207
+en-GB	pair	ə b	#	UU	207
+en-GB	pair	tʃ ə	#	SU	206
+en-GB	pair	ə b		UU	203
+en-GB	pair	z p	#	US	203
+en-GB	pair	i ð	#	UU	203
+en-GB	pair	ɹ əʊ		UU	201
+en-GB	pair	ə s	#	UU	200
+en-GB	pair	z f	#	UU	200
+en-GB	pair	ʊ d		UU	199
+en-GB	pair	z ð	#	SU	197
+en-GB	pair	n ɪ	#	SU	196
+en-GB	pair	i k	#	US	194
+en-GB	pair	m ə	#	UU	194
+en-GB	pair	i n	#	US	192
+en-GB	pair	d s	#	SS	191
+en-GB	pair	ð eɪ		UU	190
+en-GB	pair	f j	#	UU	189
+en-GB	pair	n t	#	SS	188
+en-GB	pair	ð ɛː		UU	187
+en-GB	pair	ə dʒ	#	US	185
+en-GB	pair	t s	#	SS	183
+en-GB	pair	ɹ ə	#	SU	182
+en-GB	pair	ŋ ɪ	#	UU	181
+en-GB	pair	ŋ s	#	US	180
+en-GB	pair	ɛ ʔ		SS	180
+en-GB	pair	z l	#	US	179
+en-GB	pair	z b	#	US	177
+en-GB	pair	z s	#	SS	177
+en-GB	pair	ʔ t	#	SS	176
+en-GB	pair	s s	#	US	175
+en-GB	pair	ʔ ð	#	SU	174
+en-GB	pair	ə t	#	UU	171
+en-GB	pair	z w	#	UU	171
+en-GB	pair	i t	#	UU	170
+en-GB	pair	ʔ s	#	US	168
+en-GB	pair	t ð	#	SU	167
+en-GB	pair	z f	#	US	164
+en-GB	pair	d t	#	UU	164
+en-GB	pair	n f	#	UU	164
+en-GB	pair	n p	#	SS	162
+en-GB	pair	l s	#	SS	162
+en-GB	pair	v ə	#	UU	161
+en-GB	pair	ə j	#	UU	160
+en-GB	pair	s ɪ	#	UU	160
+en-GB	pair	ʔ w	#	UU	159
+en-GB	pair	i θ	#	US	159
+en-GB	pair	n ɪ	#	US	158
+en-GB	pair	ʃ n	.	SU	158
+en-GB	pair	p ə	#	SU	158
+en-GB	pair	z k	#	US	157
+en-GB	pair	z m	#	US	157
+en-GB	pair	i d	#	US	155
+en-GB	pair	ɛː ɹ		SS	154
+en-GB	pair	k ɪ	#	SU	154
+en-GB	pair	ə tʃ	#	US	152
+en-GB	pair	z h	#	US	151
+en-GB	pair	ʔ f	#	SS	150
+en-GB	pair	t h	#	SS	150
+en-GB	pair	i b	#	US	149
+en-GB	pair	ə ə	#	UU	149
+en-GB	pair	z ɪə		SS	149
+en-GB	pair	ʔ p	#	SS	148
+en-GB	pair	n ɡ	#	US	148
+en-GB	pair	ð ð	#	UU	148
+en-GB	pair	d n	#	US	148
+en-GB	pair	iː eɪ	#	SS	148
+en-GB	pair	d b	#	SU	147
+en-GB	pair	l̩ t	#	US	145
+en-GB	pair	ə p	#	UU	144
+en-GB	pair	l b	#	US	144
+en-GB	pair	v t	#	US	143
+en-GB	pair	d f	#	SU	143
+en-GB	pair	s w	#	SS	143
+en-GB	pair	i l	#	US	142
+en-GB	pair	s t	#	SU	142
+en-GB	pair	n t	#	UU	142
+en-GB	pair	v ɪ	#	US	142
+en-GB	pair	ð ə	#	UU	141
+en-GB	pair	v ə	#	SU	141
+en-GB	pair	i h	#	US	141
+en-GB	pair	z t	#	US	140
+en-GB	pair	iː d	#	SS	140
+en-GB	pair	eɪ ɛ	#	SS	140
+en-GB	pair	n eɪ	#	US	139
+en-GB	pair	ə w	#	UU	138
+en-GB	pair	n θ	#	US	138
+en-GB	pair	z ɪ	#	US	138
+en-GB	pair	z t	#	SU	138
+en-GB	pair	uː b		SS	138
+en-GB	pair	uː ɛ	#	SS	137
+en-GB	pair	iː s	#	SS	137
+en-GB	pair	ɛ s	.	SS	136
+en-GB	pair	uː k	#	UU	136
+en-GB	pair	ə θ	#	US	135
+en-GB	pair	ɔː ɹ		UU	134
+en-GB	pair	ɒ s	.	US	133
+en-GB	pair	n k	#	UU	133
+en-GB	pair	v b	#	SS	133
+en-GB	pair	z ɔː	#	US	130
+en-GB	pair	n t	#	SU	129
+en-GB	pair	d ð	#	UU	129
+en-GB	pair	v m	#	US	129
+en-GB	pair	iː t	#	SS	128
+en-GB	pair	ʔ w	#	SS	128
+en-GB	pair	s p	#	SS	128
+en-GB	pair	z k	#	UU	128
+en-GB	pair	i ɹ	#	US	128
+en-GB	pair	v l	#	US	127
+en-GB	pair	l̩ p	#	US	126
+en-GB	pair	θ ə	#	SU	123
+en-GB	pair	n w	#	UU	122
+en-GB	pair	i əʊ	#	US	122
+en-GB	pair	k s	#	SS	122
+en-GB	pair	l ɪ	#	SU	121
+en-GB	pair	ʔ k	#	US	120
+en-GB	pair	b z	.	US	119
+en-GB	pair	ə f	#	UU	119
+en-GB	pair	ʒ uː		UU	118
+en-GB	pair	ʔ t	#	SU	117
+en-GB	pair	eɪ tʃ		SS	117
+en-GB	pair	d ɪ	#	US	116
+en-GB	pair	z f	#	SU	116
+en-GB	pair	ŋ t	#	UU	115
+en-GB	pair	uː s	#	SS	114
+en-GB	pair	ɹ ɪ	#	SU	114
+en-GB	pair	z b	#	UU	114
+en-GB	pair	l̩ j	.	US	114
+en-GB	pair	l̩ k	#	US	114
+en-GB	pair	n ɛ	#	US	114
+en-GB	pair	uː ʒ	.	SU	114
+en-GB	pair	eɪ ə	#	SU	113
+en-GB	pair	ɹ ɪ	#	US	113
+en-GB	pair	k ð	#	SU	113
+en-GB	pair	d t	#	SS	113
+en-GB	pair	m s	#	US	112
+en-GB	pair	ʔ l	#	US	112
+en-GB	pair	d eɪ	#	US	111
+en-GB	pair	z d	#	US	111
+en-GB	pair	l̩ ɪ	#	UU	111
+en-GB	pair	tʃ ɪ	#	SU	110
+en-GB	pair	z w	#	SU	110
+en-GB	pair	n d	#	UU	110
+en-GB	pair	v b	#	US	110
+en-GB	pair	ɑː b	.	SU	110
+en-GB	pair	t ɒ	#	SU	109
+en-GB	pair	i f	#	UU	109
+en-GB	pair	s f	#	SU	109
+en-GB	pair	ə ʃ	#	UU	109
+en-GB	pair	i ɒ	#	UU	108
+en-GB	pair	z m	#	SS	108
+en-GB	pair	n d	#	SS	108
+en-GB	pair	ə ʃ	#	US	107
+en-GB	pair	ʔ m	#	SS	106
+en-GB	pair	ʔ d	#	SS	106
+en-GB	pair	d f	#	SS	106
+en-GB	pair	n dʒ	#	US	106
+en-GB	pair	w ʊ		UU	106
+en-GB	pair	k w		UU	105
+en-GB	pair	z ɹ	#	UU	105
+en-GB	pair	l̩ b	#	US	105
+en-GB	pair	t ɪ	#	SS	105
+en-GB	pair	s f	#	SS	104
+en-GB	pair	n j	#	US	104
+en-GB	pair	n ɔː	#	US	103
+en-GB	pair	ɑː ɡ	.	SS	103
+en-GB	pair	l ð	#	SU	102
+en-GB	pair	v s	#	SS	102
+en-GB	pair	s w	#	SU	102
+en-GB	pair	m t	#	SU	102
+en-GB	pair	d k	#	SS	101
+en-GB	pair	n s	#	UU	101
+en-GB	pair	d w	#	SS	100
+en-GB	pair	ʔ f	#	SU	100
+en-GB	pair	v f	#	US	100
+en-GB	pair	n ɹ	#	UU	100
+en-GB	pair	l̩ t	#	UU	99
+en-GB	pair	ŋ f	#	UU	99
+en-GB	pair	z f	#	SS	98
+en-GB	pair	n n	#	SS	98
+en-GB	pair	ɹ ɔː	#	US	98
+en-GB	pair	əʊ ə	#	UU	98
+en-GB	pair	d p	#	SS	98
+en-GB	triple	n ð ə	#|	UUU	1435
+en-GB	triple	ð ə s	|#	UUS	1211
+en-GB	triple	ə v ð	|#	UUU	1114
+en-GB	triple	v ð ə	#|	UUU	958
+en-GB	triple	ə ɹ ə	|#	UUU	880
+en-GB	triple	ə ð ə	#|	UUU	874
+en-GB	triple	t w ɛ	|	SSS	841
+en-GB	triple	ɪ n ð	|#	UUU	754
+en-GB	triple	ə n s	|#	UUS	745
+en-GB	triple	w ɪ ð	|	UUU	721
+en-GB	triple	ð ə b	|#	UUS	686
+en-GB	triple	ð ə f	|#	UUS	679
+en-GB	triple	d ə n	#|	UUU	605
+en-GB	triple	ð ə t	|#	UUS	579
+en-GB	triple	ə n ə	|#	UUU	576
+en-GB	triple	ə n ð	|#	UUU	547
+en-GB	triple	ə z ə	|#	UUU	528
+en-GB	triple	t iː n	|	UUU	526
+en-GB	triple	ə s ɪ	#|	USS	503
+en-GB	triple	aɪ n t	|.	SSU	492
+en-GB	triple	t ə ð	|#	UUU	482
+en-GB	triple	ɪ z ə	|#	UUU	463
+en-GB	triple	ɹ i ə	|.	UUU	455
+en-GB	triple	t ə v	#|	SUU	443
+en-GB	triple	ð ə m	|#	UUS	440
+en-GB	triple	z ð ə	#|	UUU	438
+en-GB	triple	ə d ə	|#	UUU	432
+en-GB	triple	ɒ n ð	|#	UUU	421
+en-GB	triple	ə ɹ ɪ	|#	UUU	399
+en-GB	triple	t i f	|#	UUS	392
+en-GB	triple	ð ə p	|#	UUS	392
+en-GB	triple	ɪ ŋ ə	|#	UUU	380
+en-GB	triple	ə b a	#|	USS	380
+en-GB	triple	ə n t	|#	UUS	378
+en-GB	triple	ə ʔ ð	|#	UUU	370
+en-GB	triple	ð ə l	|#	UUS	366
+en-GB	triple	f ə ɹ	|	UUU	357
+en-GB	triple	ɪ ŋ ð	|#	UUU	350
+en-GB	triple	ð ə ɹ	|	UUU	347
+en-GB	triple	n n aɪ	#|	USS	343
+en-GB	triple	ð ə k	|#	UUS	337
+en-GB	triple	ð ə n	|#	UUS	336
+en-GB	triple	t i s	|#	UUS	335
+en-GB	triple	z ɜː v	|	SSS	335
+en-GB	triple	s k əʊ	|	SSS	331
+en-GB	triple	ə s t	#|	USS	327
+en-GB	triple	ə n f	|#	UUS	327
+en-GB	triple	k əʊ p	|	SSS	326
+en-GB	triple	z ə n	#|	UUU	323
+en-GB	triple	ə n ɪ	|#	UUU	321
+en-GB	triple	ð ə w	|#	UUS	315
+en-GB	triple	ɪ z ɜː	.|	USS	308
+en-GB	triple	t i t	|#	UUS	305
+en-GB	triple	t ə s	|#	UUS	305
+en-GB	triple	z ə v	#|	UUU	300
+en-GB	triple	n t iː	.|	SUU	290
+en-GB	triple	ə n p	|#	UUS	288
+en-GB	triple	ə f ɛ	#|	USS	288
+en-GB	triple	i ə v	#|	UUU	287
+en-GB	triple	ə n m	|#	UUS	282
+en-GB	triple	z ə n	#|	SUU	279
+en-GB	triple	z ɪ n	#|	UUU	276
+en-GB	triple	ʔ ð ə	#|	UUU	276
+en-GB	triple	ŋ ð ə	#|	UUU	275
+en-GB	triple	ð a ʔ	|	SSS	273
+en-GB	triple	s t ə	|#	SSU	272
+en-GB	triple	ə t ɹ	#|	USS	272
+en-GB	triple	t ə ɹ	|	UUU	271
+en-GB	triple	t s ə	|#	SSU	267
+en-GB	triple	ə z ð	|#	UUU	266
+en-GB	triple	w ɪ l	|	UUU	266
+en-GB	triple	ə n b	|#	UUS	266
+en-GB	triple	t iː n	|	SSS	260
+en-GB	triple	ə s ɛ	#|	USS	259
+en-GB	triple	d ð ə	#|	SUU	259
+en-GB	triple	s ʌ m	|	UUU	257
+en-GB	triple	ð ə ɹ	|#	UUS	256
+en-GB	triple	t i ə	|#	UUU	253
+en-GB	triple	d t ə	#|	SUU	252
+en-GB	triple	i ə n	.|	UUU	252
+en-GB	triple	n s ɪ	#|	USS	251
+en-GB	triple	ð ɪ s	|	UUU	249
+en-GB	triple	ə m ð	|#	UUU	247
+en-GB	triple	f ə ð	|#	UUU	241
+en-GB	triple	l ɪ s	|.	UUS	237
+en-GB	triple	f ɛ d	|.	SSU	237
+en-GB	triple	s ð ə	#|	SUU	236
+en-GB	triple	ɛ d ɹ	.|	SUU	235
+en-GB	triple	ə j uː	#|	USS	234
+en-GB	triple	i ə n	#|	UUU	233
+en-GB	triple	n d ə	|#	UUU	231
+en-GB	triple	n s ɛ	#|	USS	231
+en-GB	triple	ə ɹ ɪ	#|	UUU	230
+en-GB	triple	ð ə ɡ	|#	UUS	229
+en-GB	triple	ə p ɹ	#|	USS	226
+en-GB	triple	ə k ə	#|	UUU	226
+en-GB	triple	ə n n	|#	UUS	224
+en-GB	triple	t ɪ n	#|	SUU	222
+en-GB	triple	ə n w	|#	UUS	222
+en-GB	triple	θ ɜː t	|.	SSU	222
+en-GB	triple	ə n k	|#	UUS	221
+en-GB	triple	b aɪ ð	|#	UUU	219
+en-GB	triple	t uː θ	|#	SSS	218
+en-GB	triple	s ə n	#|	SUU	217
+en-GB	triple	ð ə h	|#	UUS	216
+en-GB	triple	n ð i	#|	UUU	213
+en-GB	triple	ə n b	|#	UUU	211
+en-GB	triple	l ɹ ɪ	#|	UUU	208
+en-GB	triple	ɜː t i	.|	SUU	207
+en-GB	triple	m ð ə	#|	UUU	206
+en-GB	triple	ɹ ə v	#|	UUU	205
+en-GB	triple	ə v s	|#	UUS	204
+en-GB	triple	i t w	#|	USS	204
+en-GB	triple	ə l ɹ	|#	UUU	203
+en-GB	triple	ɪ n s	|#	UUS	203
+en-GB	triple	ð ə d	|#	UUS	202
+en-GB	triple	n ə v	#|	UUU	202
+en-GB	triple	i f ɔː	#|	USS	201
+en-GB	triple	ə n h	|#	UUS	201
+en-GB	triple	h ə v	|	UUU	198
+en-GB	triple	n h ʌ	#|	SSS	198
+en-GB	triple	uː θ aʊ	#|	SSS	197
+en-GB	triple	s ə v	#|	SUU	196
+en-GB	triple	t ə n	#|	SUU	195
+en-GB	triple	ə n d	|#	UUS	193
+en-GB	triple	h ə z	|	UUU	191
+en-GB	triple	n t w	#|	USS	189
+en-GB	triple	ɪ f j	|#	UUU	189
+en-GB	triple	t uː ə	|#	UUU	188
+en-GB	triple	h ʌ b	|.	SSU	188
+en-GB	triple	ə n t	|.	UUU	187
+en-GB	triple	i ɪ n	#|	UUU	186
+en-GB	triple	i s ɪ	#|	USS	185
+en-GB	triple	n d ɪ	|#	UUU	185
+en-GB	triple	ɪ z ð	|#	UUU	184
+en-GB	triple	n ð ə	#|	SUU	183
+en-GB	triple	aɪ ð ə	#|	UUU	182
+en-GB	triple	f j uː	#|	UUU	182
+en-GB	triple	ɪ ŋ ɪ	|#	UUU	181
+en-GB	triple	i f aɪ	#|	USS	181
+en-GB	triple	ɪ ŋ s	|#	UUS	180
+en-GB	triple	ɪ k s	|.	SSU	178
+en-GB	triple	ɔɪ n ʔ	|	SSS	178
+en-GB	triple	ɪ n ə	|#	UUU	178
+en-GB	triple	i s ɛ	#|	USS	177
+en-GB	triple	ð ə j	|#	UUS	177
+en-GB	triple	n ə n	#|	UUU	176
+en-GB	triple	n̩ d ə	|#	UUU	176
+en-GB	triple	ɪ t ɪ	|#	UUU	175
+en-GB	triple	d ɪ n	#|	UUU	175
+en-GB	triple	ɪ n n	|#	UUS	175
+en-GB	triple	ɹ ə n	#|	UUU	174
+en-GB	triple	t ə t	|#	UUS	172
+en-GB	triple	n ɒ ʔ	|	SSS	172
+en-GB	triple	ɪ f t	|.	SSU	171
+en-GB	triple	ə n ɹ	|#	UUS	171
+en-GB	triple	ə t ɛ	#|	USS	170
+en-GB	triple	d ə v	#|	SUU	170
+en-GB	triple	ə z ɪ	|#	UUU	169
+en-GB	triple	z ə v	#|	SUU	168
+en-GB	triple	s ɪ n	#|	SUU	167
+en-GB	triple	z ɪ n	#|	SUU	167
+en-GB	triple	l a ʃ	|	SSS	167
+en-GB	triple	ʌ n ə	|#	SSU	166
+en-GB	triple	z t ə	#|	UUU	164
+en-GB	triple	ɹ eɪ ʔ	|	SSS	162
+en-GB	triple	s l a	|	SSS	162
+en-GB	triple	d b aɪ	#|	UUU	160
+en-GB	triple	ə k ɒ	#|	USS	159
+en-GB	triple	t ɪ z	#|	UUU	159
+en-GB	triple	ə n f	|#	UUU	159
+en-GB	triple	i ð ə	#|	UUU	158
+en-GB	triple	n z ə	|#	UUU	158
+en-GB	triple	z ð ə	#|	SUU	158
+en-GB	triple	ə z w	|#	UUS	157
+en-GB	triple	ə d ɪ	#|	UUU	157
+en-GB	triple	l i ə	|#	UUU	155
+en-GB	triple	t ə b	|#	UUU	154
+en-GB	triple	f ɔː t	|.	SSU	153
+en-GB	triple	ɹ eɪ l	|.	SSU	151
+en-GB	triple	l i ə	|.	UUU	151
+en-GB	triple	ə s iː	#|	USS	150
+en-GB	triple	ə ɡ ɹ	#|	USS	150
+en-GB	triple	ʌ n θ	|#	SSS	149
+en-GB	triple	ə n l	|#	UUS	148
+en-GB	triple	ɪ ð ð	|#	UUU	148
+en-GB	triple	ɹ ɒ n	|	SSS	148
+en-GB	triple	ð i ɛ	|#	UUS	148
+en-GB	triple	t s ə	|#	UUU	148
+en-GB	triple	s t i	|	UUU	147
+en-GB	triple	ð i ɪ	|#	UUS	147
+en-GB	triple	ə t w	#|	USS	146
+en-GB	triple	s t s	|#	SSS	146
+en-GB	triple	ə z s	|#	UUS	146
+en-GB	triple	n ə v	#|	SUU	145
+en-GB	triple	n t ə	.|	UUU	145
+en-GB	triple	i z ə	|#	UUU	145
+en-GB	triple	i ɪ n	#|	USS	145
+en-GB	triple	ʔ ð ə	#|	SUU	143
+en-GB	triple	d ɪ n	#|	SUU	143
+en-GB	triple	ɹ ɪ z	#|	UUU	143
+en-GB	triple	ə b i	#|	UUU	142
+en-GB	triple	ə m eɪ	#|	USS	142
+en-GB	triple	n d ə	|#	SSU	142
+en-GB	triple	d ə n	#|	SUU	142
+en-GB	triple	d t ə	#|	UUU	141
+en-GB	triple	i t ə	#|	UUU	141
+en-GB	triple	ɪ ð ə	|#	UUU	141
+en-GB	triple	ə v ə	|#	UUU	141
+en-GB	triple	ə l b	|#	UUS	139
+en-GB	triple	ɔː t i	.|	SUU	138
+en-GB	triple	ɪ n t	|.	UUU	138
+en-GB	triple	ɛ n s	|.	SSU	137
+en-GB	triple	t ð ə	#|	SUU	137
+en-GB	triple	j uː b	|	SSS	137
+en-GB	triple	t i eɪ	|#	UUS	136
+en-GB	triple	k ə v	#|	SUU	136
+en-GB	triple	ə t uː	#|	USS	136
+en-GB	triple	ə s p	#|	USS	136
+en-GB	triple	j uː k	|#	UUU	136
+en-GB	triple	ð i ə	|#	UUU	135
+en-GB	triple	n θ aʊ	#|	SSS	135
+en-GB	triple	ŋ k ə	|#	SSU	135
+en-GB	triple	ʃ n l̩	.|	SUU	134
+en-GB	triple	t i θ	|#	UUS	134
+en-GB	triple	ə v ɪ	|#	UUS	134
+en-GB	triple	v ð i	#|	UUU	133
+en-GB	triple	ə t ə	#|	UUU	133
+en-GB	triple	ə v t	|#	UUS	133
+en-GB	triple	ɪ n t	|#	UUS	133
+en-GB	triple	n s t	#|	USS	133
+en-GB	triple	ɒ s t	.|	USS	132
+en-GB	triple	ə j uː	#|	UUU	132
+en-GB	triple	ə w ɜː	#|	USS	132
+en-GB	triple	n b i	#|	UUU	132
+en-GB	triple	ə m ɪ	#|	USS	132
+en-GB	triple	t ə k	|#	UUS	131
+en-GB	triple	ɹ i ə	|#	UUU	130
+en-GB	triple	ə m ə	|#	UUU	130
+en-GB	triple	t ə m	|#	UUS	130
+en-GB	triple	ə n t	|#	UUU	130
+en-GB	triple	ə s ʌ	#|	USS	129
+en-GB	triple	uː k ə	#|	UUU	129
+en-GB	triple	ɪ k ɪ	.|	SUU	129
+en-GB	triple	i w ʌ	#|	USS	128
+en-GB	triple	d z ə	|#	SSU	128
+en-GB	triple	uː ə l	.|.	UUU	128
+en-GB	triple	ɹ ɛ s	|.	SSS	127
+en-GB	triple	i t uː	#|	USS	126
+en-GB	triple	j uː ɛ	|#	SSS	126
+en-GB	triple	aɪ n h	|#	SSS	126
+en-GB	triple	t i w	|#	UUS	125
+en-GB	triple	b ɪ n	|	UUU	125
+en-GB	triple	p iː ɛ	|#	SSS	125
+en-GB	triple	n f ɔː	#|	USS	125
+en-GB	triple	ɪ ʔ w	|#	UUU	124
+en-GB	triple	ɛ s t	|#	SSS	124
+en-GB	triple	k s ə	|#	SSU	123
+en-GB	triple	ɹ ɪ n	#|	UUU	123
+en-GB	triple	t ə f	|#	UUS	122
+en-GB	triple	ə m ɛ	#|	USS	122
+en-GB	triple	d b aɪ	#|	SUU	122
+en-GB	triple	ə s eɪ	#|	USS	121
+en-GB	triple	j uː ə	|#	UUU	121
+en-GB	triple	s t ə	#|	SUU	120
+en-GB	triple	ə b z	|.	UUS	119
+en-GB	triple	ɪ z ɪ	|#	UUU	119
+en-GB	triple	z ɔː l	#|	USS	119
+en-GB	triple	z f ə	#|	UUU	119
+en-GB	triple	l b a	#|	USS	119
+en-GB	triple	ə n w	|#	UUU	118
+en-GB	triple	ə v l	|#	UUS	118
+en-GB	triple	ʒ uː ə	|.	UUU	118
+en-GB	triple	t ə p	|#	UUS	118
+en-GB	triple	ə l ʌ	#|	USS	118
+en-GB	triple	ə n ɪ	|#	UUS	117
+en-GB	triple	n ə n	#|	SUU	117
+en-GB	triple	ə f ɜː	#|	USS	117
+en-GB	triple	s ə v	#|	UUU	117
+en-GB	triple	ɛ s t	.|	SSS	117
+en-GB	triple	a ʃ n	|.	SSU	116
+en-GB	triple	n t i	.|	UUU	116
+en-GB	triple	ə w ɛ	#|	USS	116
+en-GB	triple	ə ð i	#|	UUU	116
+en-GB	triple	ə n k	|#	UUU	116
+en-GB	triple	ə p ɑː	#|	USS	115
+en-GB	triple	ə ɹ ɛ	#|	USS	115
+en-GB	triple	ə n aɪ	#|	USS	115
+en-GB	triple	ʌ tʃ ə	|#	SSU	115
+en-GB	triple	ɪ ŋ t	|#	UUU	115
+en-GB	triple	ɪ z n	|#	UUS	115
+en-GB	triple	ə m əʊ	#|	USS	114
+en-GB	triple	ə s t	|	UUU	114
+en-GB	triple	b l̩ j	|.	UUS	114
+en-GB	triple	l̩ j uː	.|	USS	114
+en-GB	triple	ə v m	|#	UUS	114
+en-GB	triple	n ɪ n	#|	UUU	114
+en-GB	triple	ə b ɹ	#|	USS	113
+en-GB	triple	n k ə	#|	UUU	113
+en-GB	triple	ɹ eɪ l	|	SSS	113
+en-AU	pair	ə s	#	US	2149
+en-AU	pair	ə ɹ		UU	1970
+en-AU	pair	z ə	#	UU	1913
+en-AU	pair	n ð	#	UU	1723
+en-AU	pair	i ə	#	UU	1361
+en-AU	pair	ɾ ə	#	UU	1302
+en-AU	pair	ɹ ə	#	UU	1273
+en-AU	pair	ə t	#	US	1197
+en-AU	pair	ð i		UU	1167
+en-AU	pair	n ə	#	UU	1155
+en-AU	pair	ə f	#	US	1141
+en-AU	pair	ɾ ə	#	SU	1136
+en-AU	pair	v ð	#	UU	1126
+en-AU	pair	ə b	#	US	1118
+en-AU	pair	z ə	#	SU	1104
+en-AU	pair	n s	#	US	1095
+en-AU	pair	ə ð	#	UU	1041
+en-AU	pair	ɔ n		UU	1038
+en-AU	pair	n i		UU	1009
+en-AU	pair	s ə	#	SU	936
+en-AU	pair	ə m	#	US	905
+en-AU	pair	ə p	#	US	823
+en-AU	pair	ə k	#	US	823
+en-AU	pair	ə l	#	US	758
+en-AU	pair	ə ð		UU	721
+en-AU	pair	ə n	#	US	685
+en-AU	pair	ə w	#	US	646
+en-AU	pair	t ə	#	SU	637
+en-AU	pair	n ə	#	SU	631
+en-AU	pair	i s	#	US	628
+en-AU	pair	n t	#	US	590
+en-AU	pair	h ə		UU	583
+en-AU	pair	i f	#	US	581
+en-AU	pair	z ə		UU	571
+en-AU	pair	z ð	#	UU	549
+en-AU	pair	ŋ ə	#	UU	549
+en-AU	pair	ə ʔ		UU	537
+en-AU	pair	ə ɹ	#	US	534
+en-AU	pair	iː n		UU	526
+en-AU	pair	ə h	#	US	517
+en-AU	pair	n n	#	US	514
+en-AU	pair	t iː		UU	509
+en-AU	pair	i t	#	US	506
+en-AU	pair	ə d	#	US	504
+en-AU	pair	s ə	#	UU	503
+en-AU	pair	t ʉː		UU	499
+en-AU	pair	k ə	#	SU	487
+en-AU	pair	ə ɡ	#	US	480
+en-AU	pair	n f	#	US	470
+en-AU	pair	d ə	#	SU	460
+en-AU	pair	t ð	#	UU	457
+en-AU	pair	l əʉ		SS	444
+en-AU	pair	ʃ ɪ		UU	439
+en-AU	pair	t s	#	SS	436
+en-AU	pair	ɐː ɡ	.	SU	436
+en-AU	pair	n m	#	US	428
+en-AU	pair	z ɜː		SS	424
+en-AU	pair	d ə	#	UU	418
+en-AU	pair	n p	#	US	388
+en-AU	pair	ʉː ə	#	UU	387
+en-AU	pair	ɜː v		SS	387
+en-AU	pair	ɜː v	.	SU	385
+en-AU	pair	ɡ əʉ		UU	379
+en-AU	pair	j ʊ		UU	369
+en-AU	pair	ɔ p		SS	365
+en-AU	pair	d n	.	SU	361
+en-AU	pair	n b	#	US	360
+en-AU	pair	ɐː k		SS	357
+en-AU	pair	l ə	#	SU	356
+en-AU	pair	n w	#	US	352
+en-AU	pair	z s	#	US	351
+en-AU	pair	ŋ ð	#	UU	350
+en-AU	pair	ə f		UU	344
+en-AU	pair	t ð	#	SU	341
+en-AU	pair	n t	.	UU	327
+en-AU	pair	iː e	#	SS	315
+en-AU	pair	d t	#	SU	315
+en-AU	pair	l̩ ə	#	UU	314
+en-AU	pair	tʃ ə	#	SU	313
+en-AU	pair	d ð	#	SU	311
+en-AU	pair	i p	#	US	308
+en-AU	pair	ə j	#	US	301
+en-AU	pair	əʉ z		SS	293
+en-AU	pair	n k	#	US	292
+en-AU	pair	s ð	#	SU	290
+en-AU	pair	t ə	#	UU	285
+en-AU	pair	m ə	#	SU	279
+en-AU	pair	ɹ ə	#	SU	279
+en-AU	pair	z w	#	US	276
+en-AU	pair	æɪ ɾ		SS	276
+en-AU	pair	e f		SS	272
+en-AU	pair	s t	#	SS	272
+en-AU	pair	n l	#	US	272
+en-AU	pair	t t	#	SS	272
+en-AU	pair	n h	#	US	261
+en-AU	pair	s s	#	SS	258
+en-AU	pair	ɐ m		UU	258
+en-AU	pair	s ɐ		UU	257
+en-AU	pair	ə k	#	UU	254
+en-AU	pair	ə ɹ	#	UU	253
+en-AU	pair	i w	#	US	252
+en-AU	pair	d b	#	UU	251
+en-AU	pair	n h	#	SS	249
+en-AU	pair	m ð	#	UU	247
+en-AU	pair	n d	#	US	247
+en-AU	pair	p ə	#	SU	246
+en-AU	pair	m ə	#	UU	245
+en-AU	pair	e d	.	SU	245
+en-AU	pair	i ɪ	#	US	243
+en-AU	pair	ɐː k	.	SU	237
+en-AU	pair	n̩ ɾ		UU	235
+en-AU	pair	t f	#	SS	231
+en-AU	pair	ʉː ə	.	UU	231
+en-AU	pair	ə ə	#	UU	230
+en-AU	pair	i æɪ	#	US	229
+en-AU	pair	t s	#	US	229
+en-AU	pair	ə v	#	US	227
+en-AU	pair	n b	#	UU	226
+en-AU	pair	n s	#	SS	226
+en-AU	pair	n ð	#	SU	225
+en-AU	pair	ɜː ɾ	.	SU	224
+en-AU	pair	ʉː θ	#	SS	223
+en-AU	pair	v s	#	US	222
+en-AU	pair	v ə	#	UU	222
+en-AU	pair	n ɹ	#	US	220
+en-AU	pair	i m	#	US	220
+en-AU	pair	ɑe ð	#	UU	219
+en-AU	pair	ɜː s		SS	219
+en-AU	pair	l̩ s	#	US	217
+en-AU	pair	i e	#	US	217
+en-AU	pair	n θ	#	SS	215
+en-AU	pair	t p	#	SS	214
+en-AU	pair	z t	#	UU	211
+en-AU	pair	ə d	#	UU	210
+en-AU	pair	d s	#	US	210
+en-AU	pair	z n	#	US	210
+en-AU	pair	l ɹ	#	UU	209
+en-AU	pair	oː ɹ		SS	208
+en-AU	pair	v æɪ		SS	208
+en-AU	pair	ə b	#	UU	207
+en-AU	pair	ʊ l	.	UU	207
+en-AU	pair	ə b		UU	203
+en-AU	pair	z p	#	US	203
+en-AU	pair	i ð	#	UU	203
+en-AU	pair	ɹ əʉ		UU	202
+en-AU	pair	ə s	#	UU	200
+en-AU	pair	z f	#	UU	200
+en-AU	pair	æɪ ə	#	SU	198
+en-AU	pair	z ð	#	SU	197
+en-AU	pair	ɐ n	.	SU	196
+en-AU	pair	i k	#	US	194
+en-AU	pair	i n	#	US	192
+en-AU	pair	d s	#	SS	191
+en-AU	pair	k j		UU	190
+en-AU	pair	ð æɪ		UU	190
+en-AU	pair	f j	#	UU	189
+en-AU	pair	t t	#	SU	188
+en-AU	pair	n t	#	SS	188
+en-AU	pair	ð eː		UU	187
+en-AU	pair	v ɜː		SS	187
+en-AU	pair	ɑe ɾ		SS	187
+en-AU	pair	ə dʒ	#	US	185
+en-AU	pair	v ə	#	SU	182
+en-AU	pair	ŋ s	#	US	180
+en-AU	pair	z l	#	US	179
+en-AU	pair	z b	#	US	177
+en-AU	pair	z s	#	SS	177
+en-AU	pair	əʉ ə	#	UU	175
+en-AU	pair	s s	#	US	175
+en-AU	pair	ð əʉ		SS	175
+en-AU	pair	t k	#	SS	172
+en-AU	pair	ə t	#	UU	171
+en-AU	pair	z w	#	UU	171
+en-AU	pair	i t	#	UU	170
+en-AU	pair	ʊ d		UU	169
+en-AU	pair	oː ɾ		SS	166
+en-AU	pair	ɐː ɾ		SS	164
+en-AU	pair	z f	#	US	164
+en-AU	pair	d t	#	UU	164
+en-AU	pair	n p	#	SS	162
+en-AU	pair	l s	#	SS	162
+en-AU	pair	ə j	#	UU	160
+en-AU	pair	ʔ w	#	UU	159
+en-AU	pair	i θ	#	US	159
+en-AU	pair	n f	#	UU	159
+en-AU	pair	ʃ n	.	SU	158
+en-AU	pair	əʉ ɾ	.	SU	158
+en-AU	pair	n ɪ	#	US	157
+en-AU	pair	iː ə	#	SU	157
+en-AU	pair	z k	#	US	157
+en-AU	pair	z m	#	US	157
+en-AU	pair	p əʉ		SS	156
+en-AU	pair	oː θ		SS	155
+en-AU	pair	i d	#	US	155
+en-AU	pair	t d	#	SS	155
+en-AU	pair	j ɪə		SS	154
+en-AU	pair	ð ə	#	UU	154
+en-AU	pair	eː ɹ		SS	154
+en-AU	pair	θ ə	#	SU	153
+en-AU	pair	ə tʃ	#	US	152
+en-AU	pair	t f	#	SU	151
+en-AU	pair	t b	#	SS	151
+en-AU	pair	z h	#	US	151
+en-AU	pair	z ɪə		SS	150
+en-AU	pair	t h	#	SS	150
+en-AU	pair	i b	#	US	149
+en-AU	pair	n ɡ	#	US	148
+en-AU	pair	ð ð	#	UU	148
+en-AU	pair	d n	#	US	148
+en-AU	pair	iː æɪ	#	SS	148
+en-AU	pair	t əʉ		SS	147
+en-AU	pair	t b	#	SU	147
+en-AU	pair	d b	#	SU	147
+en-AU	pair	l̩ t	#	US	145
+en-AU	pair	t t	#	US	145
+en-AU	pair	ə p	#	UU	144
+en-AU	pair	l b	#	US	144
+en-AU	pair	v t	#	US	143
+en-AU	pair	d f	#	SU	143
+en-AU	pair	s w	#	SS	143
+en-AU	pair	i l	#	US	142
+en-AU	pair	s t	#	SU	142
+en-AU	pair	n t	#	UU	142
+en-AU	pair	t k	#	US	142
+en-AU	pair	v ɪ	#	US	142
+en-AU	pair	i h	#	US	141
+en-AU	pair	z t	#	US	140
+en-AU	pair	iː d	#	SS	140
+en-AU	pair	b z		SS	140
+en-AU	pair	æɪ e	#	SS	140
+en-AU	pair	n æɪ	#	US	139
+en-AU	pair	ɑe s	.	SU	139
+en-AU	pair	ə w	#	UU	138
+en-AU	pair	n θ	#	US	138
+en-AU	pair	z ɪ	#	US	138
+en-AU	pair	z t	#	SU	138
+en-AU	pair	ʉː b		SS	138
+en-AU	pair	ʉː e	#	SS	137
+en-AU	pair	iː s	#	SS	137
+en-AU	pair	e s	.	SS	136
+en-AU	pair	ʉː k	#	UU	136
+en-AU	pair	ə θ	#	US	135
+en-AU	pair	æɔ ɾ		SS	135
+en-AU	pair	oː ɹ		UU	134
+en-AU	pair	ɔ s	.	US	133
+en-AU	pair	n k	#	UU	133
+en-AU	pair	ɜː n	.	SU	133
+en-AU	pair	v b	#	SS	133
+en-AU	pair	æ b	.	SU	131
+en-AU	pair	ŋ z		UU	131
+en-AU	pair	z oː	#	US	130
+en-AU	pair	n t	#	SU	129
+en-AU	pair	d ð	#	UU	129
+en-AU	pair	v m	#	US	129
+en-AU	pair	ɜː k	.	SU	129
+en-AU	pair	iː t	#	SS	128
+en-AU	pair	ʔ w	#	SS	128
+en-AU	pair	s p	#	SS	128
+en-AU	pair	æ ɾ		SS	128
+en-AU	pair	ɔ ɾ		SS	128
+en-AU	pair	z k	#	UU	128
+en-AU	pair	i ɹ	#	US	128
+en-AU	pair	eː p	.	SS	128
+en-AU	pair	æ ʔ		SS	127
+en-AU	pair	v l	#	US	127
+en-AU	pair	ɪə z		SS	126
+en-AU	pair	ʉː ə	#	SU	126
+en-AU	pair	l̩ p	#	US	126
+en-AU	pair	əʉ m		SS	126
+en-AU	pair	l t	.	SU	123
+en-AU	pair	n w	#	UU	122
+en-AU	pair	i əʉ	#	US	122
+en-AU	pair	k s	#	SS	122
+en-AU	pair	ə ð	.	US	121
+en-AU	pair	e ɡ	.	SU	121
+en-AU	pair	b z	.	US	119
+en-AU	pair	k j		SS	119
+en-AU	pair	ʒ ʉː		UU	118
+en-AU	pair	ə f	#	UU	117
+en-AU	pair	æɪ tʃ		SS	117
+en-AU	pair	z f	#	SU	116
+en-AU	pair	ŋ t	#	UU	115
+en-AU	pair	p j		UU	115
+en-AU	pair	ʉː s	#	SS	114
+en-AU	pair	z b	#	UU	114
+en-AU	pair	l̩ j	.	US	114
+en-AU	pair	l̩ k	#	US	114
+en-AU	pair	n e	#	US	114
+en-AU	pair	ʉː ʒ	.	SU	114
+en-AU	pair	ɹ ɪ	#	US	113
+en-AU	pair	k ð	#	SU	113
+en-AU	pair	d t	#	SS	113
+en-AU	pair	m s	#	US	112
+en-AU	pair	ʔ l	#	US	112
+en-AU	pair	æɪ ʔ		SS	111
+en-AU	pair	z d	#	US	111
+en-AU	pair	ɐː dʒ	.	SU	110
+en-AU	pair	z w	#	SU	110
+en-AU	pair	n d	#	UU	110
+en-AU	pair	v b	#	US	110
+en-AU	triple	n ð ə	#|	UUU	1467
+en-AU	triple	ə n ð	|#	UUU	1301
+en-AU	triple	ə z ə	|#	UUU	1252
+en-AU	triple	ð ə s	|#	UUS	1211
+en-AU	triple	ə ɹ ə	|#	UUU	1198
+en-AU	triple	ə v ð	|#	UUU	1126
+en-AU	triple	ə n ə	|#	UUU	1057
+en-AU	triple	ə ɾ ə	|#	UUU	1056
+en-AU	triple	n t i	.|	SUU	1023
+en-AU	triple	v ð ə	#|	UUU	972
+en-AU	triple	ə n s	|#	UUS	948
+en-AU	triple	n ɑe n	|	SSS	894
+en-AU	triple	ə ð ə	#|	UUU	892
+en-AU	triple	t w e	|	SSS	841
+en-AU	triple	ɾ ə n	#|	UUU	752
+en-AU	triple	w ə ð	|	UUU	721
+en-AU	triple	ð ə b	|#	UUS	686
+en-AU	triple	ð ə f	|#	UUS	679
+en-AU	triple	s ə z	|	UUU	618
+en-AU	triple	z ə n	#|	UUU	599
+en-AU	triple	ð ə t	|#	UUS	579
+en-AU	triple	ə ɾ ə	.|	UUU	557
+en-AU	triple	ɪ ŋ ə	|#	UUU	549
+en-AU	triple	ə n t	|#	UUS	511
+en-AU	triple	t iː n	|	UUU	509
+en-AU	triple	ə s ɪ	#|	USS	503
+en-AU	triple	ɑe n t	|.	SSU	492
+en-AU	triple	t ə ð	|#	UUU	461
+en-AU	triple	z ð ə	#|	UUU	455
+en-AU	triple	n d ɹ	.|	SUU	451
+en-AU	triple	ə z ð	|#	UUU	450
+en-AU	triple	z ə n	#|	SUU	446
+en-AU	triple	h ɐ n	|	SSS	445
+en-AU	triple	ð ə m	|#	UUS	440
+en-AU	triple	θ ɹ iː	|	SSS	430
+en-AU	triple	ɔ n ð	|#	UUU	421
+en-AU	triple	i ə n	#|	UUU	419
+en-AU	triple	ə t ð	|#	UUU	409
+en-AU	triple	ə n n	|#	UUS	399
+en-AU	triple	n d ə	|#	UUU	395
+en-AU	triple	ð ə p	|#	UUS	392
+en-AU	triple	ɹ ə z	|.	UUS	385
+en-AU	triple	s ə n	#|	SUU	384
+en-AU	triple	ə b æ	#|	USS	380
+en-AU	triple	ɹ ə ɾ	|	UUU	374
+en-AU	triple	ə n f	|#	UUS	374
+en-AU	triple	ɪ k ɐː	.|	USS	373
+en-AU	triple	ʃ ɪ k	|.	UUS	371
+en-AU	triple	k ɐː ɡ	|.	SSU	371
+en-AU	triple	ɐː ɡ əʉ	.|	SUU	371
+en-AU	triple	ə n m	|#	UUS	367
+en-AU	triple	ɜː v ə	.|	SUU	366
+en-AU	triple	ð ə l	|#	UUS	366
+en-AU	triple	s ɪ d	|	SSS	363
+en-AU	triple	ɪ d n	|.	SSU	359
+en-AU	triple	d n i	.|	SUU	359
+en-AU	triple	f ə ɹ	|	UUU	357
+en-AU	triple	t s ə	|#	SSU	353
+en-AU	triple	ɪ ŋ ð	|#	UUU	350
+en-AU	triple	ə n p	|#	UUS	350
+en-AU	triple	ð ə ɹ	|	UUU	347
+en-AU	triple	n n ɑe	#|	USS	343
+en-AU	triple	t ð ə	#|	UUU	343
+en-AU	triple	s t ə	|#	SSU	339
+en-AU	triple	ð ə k	|#	UUS	337
+en-AU	triple	ð ə n	|#	UUS	336
+en-AU	triple	z ɜː v	|	SSS	335
+en-AU	triple	ɾ ə v	#|	SUU	333
+en-AU	triple	ə n b	|#	UUS	333
+en-AU	triple	e n i	.|	SUU	333
+en-AU	triple	s k əʉ	|	SSS	331
+en-AU	triple	ə s t	#|	USS	327
+en-AU	triple	k əʉ p	|	SSS	326
+en-AU	triple	ə n t	|.	UUU	325
+en-AU	triple	ɾ i ə	|#	UUU	321
+en-AU	triple	ɾ ə n	#|	SUU	319
+en-AU	triple	ð ə w	|#	UUS	315
+en-AU	triple	ə z ɜː	.|	USS	310
+en-AU	triple	ə n w	|#	UUS	308
+en-AU	triple	t i f	|#	UUS	302
+en-AU	triple	z ə v	#|	UUU	300
+en-AU	triple	ɹ ə n	#|	UUU	297
+en-AU	triple	l ə s	|.	UUS	296
+en-AU	triple	s ɜː v	|.	SSU	296
+en-AU	triple	n t iː	.|	SUU	290
+en-AU	triple	n ə n	#|	UUU	290
+en-AU	triple	t ð ə	#|	SUU	288
+en-AU	triple	ə f e	#|	USS	288
+en-AU	triple	i ə v	#|	UUU	287
+en-AU	triple	w ə l	|	UUU	286
+en-AU	triple	ŋ ð ə	#|	UUU	284
+en-AU	triple	ə t ɹ	#|	USS	272
+en-AU	triple	t ə s	|#	UUS	271
+en-AU	triple	t i t	|#	UUS	268
+en-AU	triple	d ð ə	#|	SUU	268
+en-AU	triple	ə n k	|#	UUS	267
+en-AU	triple	ɹ æɪ ɾ	|.	SSU	261
+en-AU	triple	t iː n	|	SSS	260
+en-AU	triple	ə s e	#|	USS	259
+en-AU	triple	p ɐː k	|	SSS	257
+en-AU	triple	s ɐ m	|	UUU	257
+en-AU	triple	ð ə ɹ	|#	UUS	256
+en-AU	triple	d t ə	#|	SUU	253
+en-AU	triple	ə n l	|#	UUS	253
+en-AU	triple	n s ɪ	#|	USS	251
+en-AU	triple	ð ə s	|	UUU	249
+en-AU	triple	t ɹ ɔ	|	SSS	247
+en-AU	triple	ə m ð	|#	UUU	247
+en-AU	triple	s ð ə	#|	SUU	244
+en-AU	triple	ɾ ə ɾ	|	UUU	242
+en-AU	triple	f ə ð	|#	UUU	241
+en-AU	triple	ə s ə	.|	UUU	241
+en-AU	triple	n t s	|	UUU	241
+en-AU	triple	ə z s	|#	UUS	240
+en-AU	triple	h ə z	|	UUU	240
+en-AU	triple	t ʉː ə	|#	UUU	237
+en-AU	triple	ə n h	|#	UUS	235
+en-AU	triple	e d ɹ	.|	SUU	235
+en-AU	triple	ə j ʉː	#|	USS	234
+en-AU	triple	f e d	|.	SSU	234
+en-AU	triple	ə z w	|#	UUS	232
+en-AU	triple	n s e	#|	USS	231
+en-AU	triple	ð ə ɡ	|#	UUS	229
+en-AU	triple	ɹ ə s	|.	UUS	228
+en-AU	triple	ə k ə	#|	UUU	227
+en-AU	triple	ə p ɹ	#|	USS	226
+en-AU	triple	ɪ n s	|.	SSU	225
+en-AU	triple	f ɪ f	|	SSS	225
+en-AU	triple	l i ə	|#	UUU	225
+en-AU	triple	m e n	|.	SSU	224
+en-AU	triple	ə v s	|#	UUS	222
+en-AU	triple	ə n d	|#	UUS	222
+en-AU	triple	ə v ə	|#	UUU	222
+en-AU	triple	t ə v	#|	SUU	220
+en-AU	triple	d ɐ b	|.	SSU	220
+en-AU	triple	b ɑe ð	|#	UUU	219
+en-AU	triple	t ʉː θ	|#	SSS	218
+en-AU	triple	ə n b	|#	UUU	218
+en-AU	triple	ɹ æ n	|	SSS	218
+en-AU	triple	ð ə h	|#	UUS	216
+en-AU	triple	n z ə	|#	UUU	215
+en-AU	triple	n d ə	|#	SSU	214
+en-AU	triple	ə n ə	.|	UUU	214
+en-AU	triple	n ð i	#|	UUU	213
+en-AU	triple	t ə n	#|	SUU	210
+en-AU	triple	ə l ɹ	|#	UUU	209
+en-AU	triple	l ɹ ə	#|	UUU	209
+en-AU	triple	n ə ɾ	|.	UUU	209
+en-AU	triple	m ð ə	#|	UUU	209
+en-AU	triple	n ə n	#|	SUU	209
+en-AU	triple	ɜː ɾ i	.|	SUU	207
+en-AU	triple	j ʊ l	|.	UUU	207
+en-AU	triple	ʊ l ə	.|	UUU	207
+en-AU	triple	θ ɜː ɾ	|.	SSU	206
+en-AU	triple	t i s	|#	UUS	205
+en-AU	triple	ɹ ə v	#|	UUU	205
+en-AU	triple	ɡ ɐ v	|.	SSU	205
+en-AU	triple	i t w	#|	USS	204
+en-AU	triple	z n̩ ɾ	|	UUU	204
+en-AU	triple	ə n ɹ	|#	UUS	204
+en-AU	triple	ə ɹ ə	#|	UUU	203
+en-AU	triple	n s t	.|	SUU	203
+en-AU	triple	ð ə d	|#	UUS	202
+en-AU	triple	ð i ə	|#	UUU	202
+en-AU	triple	n̩ ɾ ə	|#	UUU	202
+en-AU	triple	n ə v	#|	UUU	202
+en-AU	triple	k ə t	|	UUU	202
+en-AU	triple	s t ɔ	|	SSS	202
+en-AU	triple	i f oː	#|	USS	201
+en-AU	triple	ʉː n ə	.|	SUU	201
+en-AU	triple	t s ə	|#	UUU	200
+en-AU	triple	h ə v	|	UUU	198
+en-AU	triple	n h ɐ	#|	SSS	198
+en-AU	triple	l ə z	|	UUU	198
+en-AU	triple	ʉː θ æɔ	#|	SSS	197
+en-AU	triple	s ə v	#|	SUU	196
+en-AU	triple	ɾ ə z	#|	UUU	195
+en-AU	triple	i z ə	|#	UUU	194
+en-AU	triple	ɐ n ə	|#	SSU	190
+en-AU	triple	ŋ ə n	#|	UUU	189
+en-AU	triple	æɪ n z	|	SSS	189
+en-AU	triple	n t w	#|	USS	189
+en-AU	triple	ə f j	|#	UUU	189
+en-AU	triple	t ɪ k	|.	SSU	189
+en-AU	triple	n ð ə	#|	SUU	188
+en-AU	triple	h ɐ b	|.	SSU	188
+en-AU	triple	ɔ m ə	.|	SUU	185
+en-AU	triple	i s ɪ	#|	USS	185
+en-AU	triple	s ə n	#|	UUU	185
+en-AU	triple	ə s ə	|#	UUU	184
+en-AU	triple	ɑe ð ə	#|	UUU	183
+en-AU	triple	ɜː s t	|	SSS	183
+en-AU	triple	ə m ə	|#	UUU	182
+en-AU	triple	f j ʉː	#|	UUU	182
+en-AU	triple	dʒ ə z	|	UUU	181
+en-AU	triple	i f ɑe	#|	USS	181
+en-AU	triple	ɪ ŋ s	|#	UUS	180
+en-AU	triple	v ə s	|.	UUU	179
+en-AU	triple	ɹ i ə	|#	UUU	178
+en-AU	triple	ɪ k s	|.	SSU	178
+en-AU	triple	ɪ k ə	.|	SUU	178
+en-AU	triple	i s e	#|	USS	177
+en-AU	triple	ð ə j	|#	UUS	177
+en-AU	triple	d ə n	#|	SUU	173
+en-AU	triple	ɪ f t	|.	SSU	171
+en-AU	triple	ə z n	|#	UUS	171
+en-AU	triple	ɐː k ə	.|	SUU	171
+en-AU	triple	ə t e	#|	USS	170
+en-AU	triple	ŋ k ə	|#	SSU	170
+en-AU	triple	ɪ z ə	.|	SUU	169
+en-AU	triple	z ə v	#|	SUU	168
+en-AU	triple	k s ə	|#	SSU	167
+en-AU	triple	ɹ ə ɾ	|.	UUU	167
+en-AU	triple	l æ ʃ	|	SSS	167
+en-AU	triple	i ð ə	#|	UUU	166
+en-AU	triple	d z ə	|#	SSU	166
+en-AU	triple	z ð ə	#|	SUU	165
+en-AU	triple	z t ə	#|	UUU	164
+en-AU	triple	æɪ ɾ ə	|#	SSU	164
+en-AU	triple	ə z p	|#	UUS	163
+en-AU	triple	z w ə	#|	UUU	163
+en-AU	triple	ə v æɪ	.|	USS	163
+en-AU	triple	s l æ	|	SSS	163
+en-AU	triple	ə d ə	#|	UUU	162
+en-AU	triple	ə d b	|#	UUU	162
+en-AU	triple	ɹ ə z	#|	UUU	162
+en-AU	triple	f ɜː s	|	SSS	160
+en-AU	triple	d b ɑe	#|	UUU	160
+en-AU	triple	ə k ɔ	#|	USS	159
+en-AU	triple	n t ə	.|	UUU	159
+en-AU	triple	ə n f	|#	UUU	159
+en-AU	triple	m æɪ n	|	SSS	158
+en-AU	triple	ə m e	.|	USS	158
+en-AU	triple	ʊə ɹ ə	.|	SUU	158
+en-AU	triple	t ɔ p	|	SSS	158
+en-AU	triple	k j ʊ	|	UUU	158
+en-AU	triple	t t ə	#|	SUU	157
+en-AU	triple	n t ɪ	.|	USS	156
+en-AU	triple	d ə p	|.	UUS	156
+en-AU	triple	ə ð ə	|#	UUU	154
+en-AU	triple	k ə n	#|	SUU	154
+en-AU	triple	ə d s	|#	UUS	152
+en-AU	triple	ɾ ə ɹ	|	UUU	152
+en-AU	triple	ɹ æɪ l	|.	SSU	151
+en-AU	triple	l i ə	|.	UUU	151
+en-AU	triple	tʃ ə z	#|	SUU	151
+en-AU	triple	ə s iː	#|	USS	150
+en-AU	triple	ə ɡ ɹ	#|	USS	150
+en-AU	triple	f oː ɾ	|.	SSU	149
+en-AU	triple	t ə b	|#	UUU	149
+en-AU	triple	ɐ n θ	|#	SSS	149
+en-AU	triple	ə n ɪ	|#	UUS	148
+en-AU	triple	t ə ɹ	|	UUU	148
+en-AU	triple	ə ð ð	|#	UUU	148
+en-AU	triple	ɹ ɔ n	|	SSS	148
+en-AU	triple	ð i e	|#	UUS	148
+en-AU	triple	s t i	|	UUU	147
+en-AU	triple	ð i ɪ	|#	UUS	147
+en-AU	triple	t ə t	|#	UUS	147
+en-AU	triple	ə t w	#|	USS	146
+en-AU	triple	s t s	|#	SSS	146
+en-AU	triple	n ə v	#|	SUU	145
+en-AU	triple	i ɪ n	#|	USS	145
+en-AU	triple	d ɔ l	|.	SSU	144
+en-AU	triple	ʔ w ə	#|	UUU	143
+en-AU	triple	ə v t	|#	UUS	143
+en-AU	triple	n oː θ	|	SSS	142
+en-AU	triple	ə b i	#|	UUU	142
+en-AU	triple	ə n ɡ	|#	UUS	142
+en-AU	triple	ə m æɪ	#|	USS	142
+en-AU	triple	ə v ɪ	|#	UUS	142
+en-AU	triple	d t ə	#|	UUU	141
+en-AU	triple	i t ə	#|	UUU	141
+en-AU	triple	b ə t	|.	UUS	141
+en-AU	triple	ə l b	|#	UUS	141
+en-AU	triple	ə z t	|#	UUU	139
+en-AU	triple	ə ʔ w	|#	UUU	138
+en-AU	triple	m iː ɾ	|.	SSU	137
+en-AU	triple	e n s	|.	SSU	137
+en-AU	triple	ɾ i s	|#	UUS	137
+en-AU	triple	t w iː	|	SSS	137
+en-AU	triple	j ʉː b	|	SSS	137
+en-AU	triple	i ə z	#|	UUU	136
+en-AU	triple	k ə v	#|	SUU	136
+en-AU	triple	ə t ʉː	#|	USS	136
+en-AU	triple	ə t w	.|	USS	136
+en-AU	triple	n z ə	|#	SSU	136
+en-AU	triple	ə s p	#|	USS	136
+en-AU	triple	j ʉː k	|#	UUU	136
+en-AU	triple	ə d t	|#	UUU	135
+en-AU	triple	n θ æɔ	#|	SSS	135
+en-AU	triple	ə n t	|#	UUU	135
+en-AU	triple	ʃ n l̩	.|	SUU	134
+en-AU	triple	v ð i	#|	UUU	133
+en-AU	triple	ə t ə	#|	UUU	133
+en-AU	triple	ɾ ə v	|	UUU	133
+en-AU	triple	ə n k	|#	UUU	133
+en-AU	triple	n s t	#|	USS	133
+en-AU	triple	ɑe ɾ ə	|#	SSU	133
+en-AU	triple	ɾ ə z	#|	SUU	133

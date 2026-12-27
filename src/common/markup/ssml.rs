@@ -434,9 +434,13 @@ impl Parser<'_, '_> {
     }
 
     /// `xml:lang`: a language that Laprdus does not speak keeps the one that
-    /// holds. NVDA writes its own language on `<speak>`.
+    /// holds, and so does English without a region where English is spoken.
+    /// NVDA writes its own language on `<speak>`.
     fn language(&mut self, tag: &Tag<'_>) {
-        if let Some(language) = tag.attribute("xml:lang").and_then(|code| Language::parse(code.trim())) {
+        let now = self.style.language.unwrap_or(self.context.language);
+        if let Some(language) =
+            tag.attribute("xml:lang").and_then(|code| Language::resolve(code.trim(), Some(now), None))
+        {
             self.speak(language);
         }
     }

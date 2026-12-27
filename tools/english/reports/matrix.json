@@ -1,0 +1,4773 @@
+{
+ "en-US": {
+  "letters": "ˈeɪ ˈbi ˈsi ˈdi ˈi ˈɛf ˈdʒi ˈeɪtʃ ˈaɪ ˈdʒeɪ ˈkeɪ ˈɛl ˈɛm ˈɛn ˈoʊ ˈpi ˈkju ˈɑɹ ˈɛs ˈti ˈju ˈvi ˈdʌ.bl̩.ˌu ˈɛks ˈwaɪ ˈzi",
+  "phones": {
+   "ə (U)": {
+    "text": 47412,
+    "confirmed rows": 516
+   },
+   "n (U)": {
+    "text": 20438,
+    "confirmed rows": 257
+   },
+   "n (S)": {
+    "text": 19154,
+    "confirmed rows": 347
+   },
+   "s (S)": {
+    "text": 18908,
+    "confirmed rows": 437
+   },
+   "ɪ (U)": {
+    "text": 18258,
+    "confirmed rows": 274
+   },
+   "t (S)": {
+    "text": 17820,
+    "confirmed rows": 426
+   },
+   "ɹ (S)": {
+    "text": 15399,
+    "confirmed rows": 398
+   },
+   "ɛ (S)": {
+    "text": 14307,
+    "confirmed rows": 320
+   },
+   "t (U)": {
+    "text": 13093,
+    "confirmed rows": 162
+   },
+   "ɚ (U)": {
+    "text": 12543,
+    "confirmed rows": 225
+   },
+   "i (U)": {
+    "text": 11609,
+    "confirmed rows": 201
+   },
+   "k (S)": {
+    "text": 11313,
+    "confirmed rows": 314
+   },
+   "ɪ (S)": {
+    "text": 11055,
+    "confirmed rows": 309
+   },
+   "l (S)": {
+    "text": 10920,
+    "confirmed rows": 305
+   },
+   "ð (U)": {
+    "text": 10759,
+    "confirmed rows": 22
+   },
+   "z (U)": {
+    "text": 9343,
+    "confirmed rows": 105
+   },
+   "eɪ (S)": {
+    "text": 9060,
+    "confirmed rows": 193
+   },
+   "s (U)": {
+    "text": 9045,
+    "confirmed rows": 165
+   },
+   "d (S)": {
+    "text": 8291,
+    "confirmed rows": 274
+   },
+   "p (S)": {
+    "text": 8115,
+    "confirmed rows": 235
+   },
+   "m (S)": {
+    "text": 8049,
+    "confirmed rows": 215
+   },
+   "ɹ (U)": {
+    "text": 7901,
+    "confirmed rows": 137
+   },
+   "æ (S)": {
+    "text": 7687,
+    "confirmed rows": 192
+   },
+   "ɑ (S)": {
+    "text": 7574,
+    "confirmed rows": 168
+   },
+   "d (U)": {
+    "text": 7311,
+    "confirmed rows": 117
+   },
+   "i (S)": {
+    "text": 7045,
+    "confirmed rows": 181
+   },
+   "v (U)": {
+    "text": 6953,
+    "confirmed rows": 56
+   },
+   "aɪ (S)": {
+    "text": 6755,
+    "confirmed rows": 157
+   },
+   "ɾ (U)": {
+    "text": 6629,
+    "confirmed rows": 151
+   },
+   "ʌ (S)": {
+    "text": 6595,
+    "confirmed rows": 136
+   },
+   "l (U)": {
+    "text": 6452,
+    "confirmed rows": 127
+   },
+   "f (S)": {
+    "text": 6204,
+    "confirmed rows": 155
+   },
+   "ɔ (S)": {
+    "text": 5933,
+    "confirmed rows": 144
+   },
+   "k (U)": {
+    "text": 5900,
+    "confirmed rows": 111
+   },
+   "w (S)": {
+    "text": 5824,
+    "confirmed rows": 129
+   },
+   "z (S)": {
+    "text": 5791,
+    "confirmed rows": 138
+   },
+   "oʊ (S)": {
+    "text": 5193,
+    "confirmed rows": 124
+   },
+   "b (S)": {
+    "text": 5175,
+    "confirmed rows": 121
+   },
+   "u (S)": {
+    "text": 4911,
+    "confirmed rows": 108
+   },
+   "b (U)": {
+    "text": 4824,
+    "confirmed rows": 53
+   },
+   "m (U)": {
+    "text": 4402,
+    "confirmed rows": 80
+   },
+   "f (U)": {
+    "text": 3606,
+    "confirmed rows": 38
+   },
+   "ʃ (U)": {
+    "text": 3590,
+    "confirmed rows": 79
+   },
+   "v (S)": {
+    "text": 3511,
+    "confirmed rows": 94
+   },
+   "ɝ (S)": {
+    "text": 3335,
+    "confirmed rows": 71
+   },
+   "h (S)": {
+    "text": 3168,
+    "confirmed rows": 80
+   },
+   "ŋ (U)": {
+    "text": 3158,
+    "confirmed rows": 100
+   },
+   "l̩ (U)": {
+    "text": 3074,
+    "confirmed rows": 77
+   },
+   "aʊ (S)": {
+    "text": 2844,
+    "confirmed rows": 46
+   },
+   "ɡ (S)": {
+    "text": 2793,
+    "confirmed rows": 80
+   },
+   "p (U)": {
+    "text": 2646,
+    "confirmed rows": 72
+   },
+   "θ (S)": {
+    "text": 2462,
+    "confirmed rows": 43
+   },
+   "w (U)": {
+    "text": 2422,
+    "confirmed rows": 6
+   },
+   "j (U)": {
+    "text": 2301,
+    "confirmed rows": 27
+   },
+   "tʃ (S)": {
+    "text": 2071,
+    "confirmed rows": 45
+   },
+   "u (U)": {
+    "text": 2023,
+    "confirmed rows": 19
+   },
+   "ŋ (S)": {
+    "text": 1856,
+    "confirmed rows": 39
+   },
+   "j (S)": {
+    "text": 1765,
+    "confirmed rows": 45
+   },
+   "dʒ (S)": {
+    "text": 1582,
+    "confirmed rows": 45
+   },
+   "oʊ (U)": {
+    "text": 1370,
+    "confirmed rows": 13
+   },
+   "dʒ (U)": {
+    "text": 1345,
+    "confirmed rows": 44
+   },
+   "ɾ (S)": {
+    "text": 1317,
+    "confirmed rows": 3
+   },
+   "ɑ (U)": {
+    "text": 1200,
+    "confirmed rows": 2
+   },
+   "n̩ (U)": {
+    "text": 1200,
+    "confirmed rows": 34
+   },
+   "ʊ (S)": {
+    "text": 1101,
+    "confirmed rows": 34
+   },
+   "ɡ (U)": {
+    "text": 1089,
+    "confirmed rows": 25
+   },
+   "ʃ (S)": {
+    "text": 1006,
+    "confirmed rows": 33
+   },
+   "ð (S)": {
+    "text": 1004,
+    "confirmed rows": 24
+   },
+   "aɪ (U)": {
+    "text": 899,
+    "confirmed rows": 3
+   },
+   "ɔ (U)": {
+    "text": 852,
+    "confirmed rows": 5
+   },
+   "tʃ (U)": {
+    "text": 729,
+    "confirmed rows": 22
+   },
+   "ʔ (S)": {
+    "text": 720,
+    "confirmed rows": 6
+   },
+   "h (U)": {
+    "text": 712,
+    "confirmed rows": 4
+   },
+   "ɛ (U)": {
+    "text": 660,
+    "confirmed rows": 12
+   },
+   "ɔɪ (S)": {
+    "text": 578,
+    "confirmed rows": 15
+   },
+   "ʌ (U)": {
+    "text": 552,
+    "confirmed rows": 3
+   },
+   "ʔ (U)": {
+    "text": 456,
+    "confirmed rows": 0
+   },
+   "æ (U)": {
+    "text": 415,
+    "confirmed rows": 7
+   },
+   "ʒ (U)": {
+    "text": 354,
+    "confirmed rows": 5
+   },
+   "eɪ (U)": {
+    "text": 281,
+    "confirmed rows": 0
+   },
+   "θ (U)": {
+    "text": 248,
+    "confirmed rows": 7
+   },
+   "ʊ (U)": {
+    "text": 232,
+    "confirmed rows": 1
+   },
+   "ɝ (U)": {
+    "text": 121,
+    "confirmed rows": 1
+   },
+   "aʊ (U)": {
+    "text": 48,
+    "confirmed rows": 1
+   },
+   "ʒ (S)": {
+    "text": 18,
+    "confirmed rows": 1
+   },
+   "ə (S)": {
+    "text": 10,
+    "confirmed rows": 0
+   },
+   "ɔɪ (U)": {
+    "text": 2,
+    "confirmed rows": 0
+   },
+   "ɚ (S)": {
+    "text": 2,
+    "confirmed rows": 0
+   }
+  },
+  "phones without a confirmed row": [
+   "eɪ (U)",
+   "ɔɪ (U)",
+   "ə (S)",
+   "ɚ (S)",
+   "ʔ (U)"
+  ],
+  "graphemes": [
+   {
+    "grapheme": "a",
+    "words of the text": 42256,
+    "confirmed words": 792
+   },
+   {
+    "grapheme": "b",
+    "words of the text": 9674,
+    "confirmed words": 172
+   },
+   {
+    "grapheme": "c",
+    "words of the text": 17189,
+    "confirmed words": 435
+   },
+   {
+    "grapheme": "d",
+    "words of the text": 18795,
+    "confirmed words": 432
+   },
+   {
+    "grapheme": "e",
+    "words of the text": 50886,
+    "confirmed words": 1151
+   },
+   {
+    "grapheme": "f",
+    "words of the text": 11258,
+    "confirmed words": 179
+   },
+   {
+    "grapheme": "g",
+    "words of the text": 10106,
+    "confirmed words": 305
+   },
+   {
+    "grapheme": "h",
+    "words of the text": 22529,
+    "confirmed words": 319
+   },
+   {
+    "grapheme": "i",
+    "words of the text": 32867,
+    "confirmed words": 741
+   },
+   {
+    "grapheme": "j",
+    "words of the text": 946,
+    "confirmed words": 29
+   },
+   {
+    "grapheme": "k",
+    "words of the text": 4586,
+    "confirmed words": 110
+   },
+   {
+    "grapheme": "l",
+    "words of the text": 19288,
+    "confirmed words": 498
+   },
+   {
+    "grapheme": "m",
+    "words of the text": 11953,
+    "confirmed words": 284
+   },
+   {
+    "grapheme": "n",
+    "words of the text": 35329,
+    "confirmed words": 692
+   },
+   {
+    "grapheme": "o",
+    "words of the text": 36919,
+    "confirmed words": 693
+   },
+   {
+    "grapheme": "p",
+    "words of the text": 10184,
+    "confirmed words": 301
+   },
+   {
+    "grapheme": "q",
+    "words of the text": 577,
+    "confirmed words": 14
+   },
+   {
+    "grapheme": "r",
+    "words of the text": 33308,
+    "confirmed words": 757
+   },
+   {
+    "grapheme": "s",
+    "words of the text": 32178,
+    "confirmed words": 688
+   },
+   {
+    "grapheme": "t",
+    "words of the text": 43650,
+    "confirmed words": 752
+   },
+   {
+    "grapheme": "u",
+    "words of the text": 15087,
+    "confirmed words": 331
+   },
+   {
+    "grapheme": "v",
+    "words of the text": 6012,
+    "confirmed words": 145
+   },
+   {
+    "grapheme": "w",
+    "words of the text": 7923,
+    "confirmed words": 178
+   },
+   {
+    "grapheme": "x",
+    "words of the text": 1129,
+    "confirmed words": 27
+   },
+   {
+    "grapheme": "y",
+    "words of the text": 10105,
+    "confirmed words": 219
+   },
+   {
+    "grapheme": "z",
+    "words of the text": 424,
+    "confirmed words": 8
+   },
+   {
+    "grapheme": "th",
+    "words of the text": 13352,
+    "confirmed words": 92
+   },
+   {
+    "grapheme": "sh",
+    "words of the text": 1155,
+    "confirmed words": 37
+   },
+   {
+    "grapheme": "ch",
+    "words of the text": 2994,
+    "confirmed words": 63
+   },
+   {
+    "grapheme": "tch",
+    "words of the text": 112,
+    "confirmed words": 6
+   },
+   {
+    "grapheme": "ph",
+    "words of the text": 247,
+    "confirmed words": 6
+   },
+   {
+    "grapheme": "gh",
+    "words of the text": 1097,
+    "confirmed words": 31
+   },
+   {
+    "grapheme": "ng",
+    "words of the text": 4236,
+    "confirmed words": 135
+   },
+   {
+    "grapheme": "nk",
+    "words of the text": 974,
+    "confirmed words": 10
+   },
+   {
+    "grapheme": "ck",
+    "words of the text": 865,
+    "confirmed words": 24
+   },
+   {
+    "grapheme": "wh",
+    "words of the text": 1088,
+    "confirmed words": 17
+   },
+   {
+    "grapheme": "wr",
+    "words of the text": 53,
+    "confirmed words": 5
+   },
+   {
+    "grapheme": "kn",
+    "words of the text": 179,
+    "confirmed words": 6
+   },
+   {
+    "grapheme": "gn",
+    "words of the text": 271,
+    "confirmed words": 8
+   },
+   {
+    "grapheme": "qu",
+    "words of the text": 550,
+    "confirmed words": 14
+   },
+   {
+    "grapheme": "dg",
+    "words of the text": 160,
+    "confirmed words": 5
+   },
+   {
+    "grapheme": "ough",
+    "words of the text": 388,
+    "confirmed words": 12
+   },
+   {
+    "grapheme": "augh",
+    "words of the text": 6,
+    "confirmed words": 2
+   },
+   {
+    "grapheme": "igh",
+    "words of the text": 633,
+    "confirmed words": 17
+   },
+   {
+    "grapheme": "ee",
+    "words of the text": 1676,
+    "confirmed words": 52
+   },
+   {
+    "grapheme": "ea",
+    "words of the text": 2872,
+    "confirmed words": 121
+   },
+   {
+    "grapheme": "ei",
+    "words of the text": 534,
+    "confirmed words": 11
+   },
+   {
+    "grapheme": "ie",
+    "words of the text": 1362,
+    "confirmed words": 42
+   },
+   {
+    "grapheme": "ey",
+    "words of the text": 885,
+    "confirmed words": 12
+   },
+   {
+    "grapheme": "ai",
+    "words of the text": 1585,
+    "confirmed words": 45
+   },
+   {
+    "grapheme": "ay",
+    "words of the text": 1414,
+    "confirmed words": 30
+   },
+   {
+    "grapheme": "oa",
+    "words of the text": 498,
+    "confirmed words": 9
+   },
+   {
+    "grapheme": "oo",
+    "words of the text": 1024,
+    "confirmed words": 33
+   },
+   {
+    "grapheme": "ou",
+    "words of the text": 4367,
+    "confirmed words": 91
+   },
+   {
+    "grapheme": "ow",
+    "words of the text": 1266,
+    "confirmed words": 45
+   },
+   {
+    "grapheme": "oi",
+    "words of the text": 298,
+    "confirmed words": 11
+   },
+   {
+    "grapheme": "oy",
+    "words of the text": 184,
+    "confirmed words": 6
+   },
+   {
+    "grapheme": "au",
+    "words of the text": 721,
+    "confirmed words": 13
+   },
+   {
+    "grapheme": "aw",
+    "words of the text": 185,
+    "confirmed words": 10
+   },
+   {
+    "grapheme": "ew",
+    "words of the text": 565,
+    "confirmed words": 10
+   },
+   {
+    "grapheme": "eu",
+    "words of the text": 209,
+    "confirmed words": 3
+   },
+   {
+    "grapheme": "ue",
+    "words of the text": 618,
+    "confirmed words": 19
+   },
+   {
+    "grapheme": "ui",
+    "words of the text": 537,
+    "confirmed words": 11
+   },
+   {
+    "grapheme": "ar",
+    "words of the text": 6185,
+    "confirmed words": 130
+   },
+   {
+    "grapheme": "er",
+    "words of the text": 9024,
+    "confirmed words": 206
+   },
+   {
+    "grapheme": "ir",
+    "words of the text": 1215,
+    "confirmed words": 30
+   },
+   {
+    "grapheme": "or",
+    "words of the text": 5609,
+    "confirmed words": 95
+   },
+   {
+    "grapheme": "ur",
+    "words of the text": 2615,
+    "confirmed words": 57
+   },
+   {
+    "grapheme": "air",
+    "words of the text": 275,
+    "confirmed words": 7
+   },
+   {
+    "grapheme": "ear",
+    "words of the text": 598,
+    "confirmed words": 29
+   },
+   {
+    "grapheme": "eer",
+    "words of the text": 53,
+    "confirmed words": 4
+   },
+   {
+    "grapheme": "ore",
+    "words of the text": 550,
+    "confirmed words": 8
+   },
+   {
+    "grapheme": "our",
+    "words of the text": 841,
+    "confirmed words": 17
+   },
+   {
+    "grapheme": "ure",
+    "words of the text": 383,
+    "confirmed words": 13
+   },
+   {
+    "grapheme": "tion",
+    "words of the text": 1979,
+    "confirmed words": 49
+   },
+   {
+    "grapheme": "sion",
+    "words of the text": 299,
+    "confirmed words": 10
+   },
+   {
+    "grapheme": "cian",
+    "words of the text": 12,
+    "confirmed words": 0
+   },
+   {
+    "grapheme": "ous",
+    "words of the text": 371,
+    "confirmed words": 13
+   },
+   {
+    "grapheme": "le",
+    "words of the text": 3519,
+    "confirmed words": 97
+   },
+   {
+    "grapheme": "mb",
+    "words of the text": 439,
+    "confirmed words": 8
+   }
+  ],
+  "contrasts": [
+   {
+    "contrast": "aɪ:aʊ",
+    "confirmed pair": "bite / bout"
+   },
+   {
+    "contrast": "aɪ:eɪ",
+    "confirmed pair": "thy / they"
+   },
+   {
+    "contrast": "aɪ:oʊ",
+    "confirmed pair": "thy / though"
+   },
+   {
+    "contrast": "aɪ:u",
+    "confirmed pair": "bite / boot"
+   },
+   {
+    "contrast": "aɪ:æ",
+    "confirmed pair": "bite / bat"
+   },
+   {
+    "contrast": "aɪ:ɑ",
+    "confirmed pair": "light / lot"
+   },
+   {
+    "contrast": "aɪ:ɔ",
+    "confirmed pair": "bite / bought"
+   },
+   {
+    "contrast": "aɪ:ɔɪ",
+    "confirmed pair": "bide / boyd"
+   },
+   {
+    "contrast": "aɪ:ɛ",
+    "confirmed pair": "price / press"
+   },
+   {
+    "contrast": "aɪ:ɝ",
+    "confirmed pair": "bide / bird"
+   },
+   {
+    "contrast": "aɪ:ɪ",
+    "confirmed pair": "bite / bit"
+   },
+   {
+    "contrast": "aɪ:ʊ",
+    "confirmed pair": "like / look"
+   },
+   {
+    "contrast": "aɪ:ʌ",
+    "confirmed pair": "bite / but"
+   },
+   {
+    "contrast": "aʊ:eɪ",
+    "confirmed pair": "bout / bait"
+   },
+   {
+    "contrast": "aʊ:oʊ",
+    "confirmed pair": "bout / boat"
+   },
+   {
+    "contrast": "aʊ:u",
+    "confirmed pair": "bout / boot"
+   },
+   {
+    "contrast": "aʊ:æ",
+    "confirmed pair": "count / can't"
+   },
+   {
+    "contrast": "aʊ:ɑ",
+    "confirmed pair": "our / are"
+   },
+   {
+    "contrast": "aʊ:ɔ",
+    "confirmed pair": "bout / bought"
+   },
+   {
+    "contrast": "aʊ:ɔɪ",
+    "confirmed pair": "bowed / boyd"
+   },
+   {
+    "contrast": "aʊ:ɛ",
+    "confirmed pair": "bout / bet"
+   },
+   {
+    "contrast": "aʊ:ɝ",
+    "confirmed pair": "bowed / bird"
+   },
+   {
+    "contrast": "aʊ:ɪ",
+    "confirmed pair": "bout / bit"
+   },
+   {
+    "contrast": "aʊ:ʊ",
+    "text pair (not confirmed)": "fowler / fuller"
+   },
+   {
+    "contrast": "aʊ:ʌ",
+    "confirmed pair": "bout / but"
+   },
+   {
+    "contrast": "eɪ:oʊ",
+    "confirmed pair": "they / though"
+   },
+   {
+    "contrast": "eɪ:u",
+    "confirmed pair": "bait / boot"
+   },
+   {
+    "contrast": "eɪ:æ",
+    "confirmed pair": "later / ladder"
+   },
+   {
+    "contrast": "eɪ:ɑ",
+    "confirmed pair": "shape / shop"
+   },
+   {
+    "contrast": "eɪ:ɔ",
+    "confirmed pair": "bait / bought"
+   },
+   {
+    "contrast": "eɪ:ɔɪ",
+    "confirmed pair": "bayed / boyd"
+   },
+   {
+    "contrast": "eɪ:ɛ",
+    "confirmed pair": "later / letter"
+   },
+   {
+    "contrast": "eɪ:ɝ",
+    "confirmed pair": "bayed / bird"
+   },
+   {
+    "contrast": "eɪ:ɪ",
+    "confirmed pair": "shape / ship"
+   },
+   {
+    "contrast": "eɪ:ʊ",
+    "confirmed pair": "lake / look"
+   },
+   {
+    "contrast": "eɪ:ʌ",
+    "confirmed pair": "bait / but"
+   },
+   {
+    "contrast": "oʊ:u",
+    "confirmed pair": "throw / through"
+   },
+   {
+    "contrast": "oʊ:æ",
+    "confirmed pair": "both / bath"
+   },
+   {
+    "contrast": "oʊ:ɑ",
+    "confirmed pair": "goat / got"
+   },
+   {
+    "contrast": "oʊ:ɔ",
+    "confirmed pair": "boat / bought"
+   },
+   {
+    "contrast": "oʊ:ɔɪ",
+    "confirmed pair": "bode / boyd"
+   },
+   {
+    "contrast": "oʊ:ɛ",
+    "confirmed pair": "goat / get"
+   },
+   {
+    "contrast": "oʊ:ɝ",
+    "confirmed pair": "both / birth"
+   },
+   {
+    "contrast": "oʊ:ɪ",
+    "confirmed pair": "boat / bit"
+   },
+   {
+    "contrast": "oʊ:ʊ",
+    "confirmed pair": "code / could"
+   },
+   {
+    "contrast": "oʊ:ʌ",
+    "confirmed pair": "boat / but"
+   },
+   {
+    "contrast": "u:æ",
+    "confirmed pair": "boot / bat"
+   },
+   {
+    "contrast": "u:ɑ",
+    "confirmed pair": "shoot / shot"
+   },
+   {
+    "contrast": "u:ɔ",
+    "confirmed pair": "boot / bought"
+   },
+   {
+    "contrast": "u:ɔɪ",
+    "confirmed pair": "booed / boyd"
+   },
+   {
+    "contrast": "u:ɛ",
+    "confirmed pair": "boot / bet"
+   },
+   {
+    "contrast": "u:ɝ",
+    "confirmed pair": "booed / bird"
+   },
+   {
+    "contrast": "u:ɪ",
+    "confirmed pair": "boot / bit"
+   },
+   {
+    "contrast": "u:ʊ",
+    "confirmed pair": "pool / pull"
+   },
+   {
+    "contrast": "u:ʌ",
+    "confirmed pair": "boot / but"
+   },
+   {
+    "contrast": "æ:ɑ",
+    "confirmed pair": "cat / cot"
+   },
+   {
+    "contrast": "æ:ɔ",
+    "confirmed pair": "bat / bought"
+   },
+   {
+    "contrast": "æ:ɔɪ",
+    "confirmed pair": "bad / boyd"
+   },
+   {
+    "contrast": "æ:ɛ",
+    "confirmed pair": "ladder / letter"
+   },
+   {
+    "contrast": "æ:ɝ",
+    "confirmed pair": "bath / birth"
+   },
+   {
+    "contrast": "æ:ɪ",
+    "confirmed pair": "bat / bit"
+   },
+   {
+    "contrast": "æ:ʊ",
+    "confirmed pair": "lack / look"
+   },
+   {
+    "contrast": "æ:ʌ",
+    "confirmed pair": "bat / but"
+   },
+   {
+    "contrast": "ɑ:ɔ",
+    "confirmed pair": "car / core"
+   },
+   {
+    "contrast": "ɑ:ɔɪ",
+    "confirmed pair": "john / join"
+   },
+   {
+    "contrast": "ɑ:ɛ",
+    "confirmed pair": "car / care"
+   },
+   {
+    "contrast": "ɑ:ɝ",
+    "confirmed pair": "hot / hurt"
+   },
+   {
+    "contrast": "ɑ:ɪ",
+    "confirmed pair": "shop / ship"
+   },
+   {
+    "contrast": "ɑ:ʊ",
+    "confirmed pair": "pot / put"
+   },
+   {
+    "contrast": "ɑ:ʌ",
+    "confirmed pair": "cot / cut"
+   },
+   {
+    "contrast": "ɔ:ɔɪ",
+    "confirmed pair": "all / oil"
+   },
+   {
+    "contrast": "ɔ:ɛ",
+    "confirmed pair": "core / care"
+   },
+   {
+    "contrast": "ɔ:ɝ",
+    "confirmed pair": "paw / per"
+   },
+   {
+    "contrast": "ɔ:ɪ",
+    "confirmed pair": "bought / bit"
+   },
+   {
+    "contrast": "ɔ:ʊ",
+    "confirmed pair": "paul / pull"
+   },
+   {
+    "contrast": "ɔ:ʌ",
+    "confirmed pair": "bought / but"
+   },
+   {
+    "contrast": "ɔɪ:ɛ",
+    "confirmed pair": "boyd / bed"
+   },
+   {
+    "contrast": "ɔɪ:ɝ",
+    "confirmed pair": "boyd / bird"
+   },
+   {
+    "contrast": "ɔɪ:ɪ",
+    "confirmed pair": "boyd / bid"
+   },
+   {
+    "contrast": "ɔɪ:ʊ",
+    "text pair (not confirmed)": "foil / full"
+   },
+   {
+    "contrast": "ɔɪ:ʌ",
+    "confirmed pair": "boyd / bud"
+   },
+   {
+    "contrast": "ɛ:ɝ",
+    "confirmed pair": "bed / bird"
+   },
+   {
+    "contrast": "ɛ:ɪ",
+    "confirmed pair": "bet / bit"
+   },
+   {
+    "contrast": "ɛ:ʊ",
+    "confirmed pair": "pear / poor"
+   },
+   {
+    "contrast": "ɛ:ʌ",
+    "confirmed pair": "bet / but"
+   },
+   {
+    "contrast": "ɝ:ɪ",
+    "confirmed pair": "bird / bid"
+   },
+   {
+    "contrast": "ɝ:ʊ",
+    "confirmed pair": "word / would"
+   },
+   {
+    "contrast": "ɝ:ʌ",
+    "confirmed pair": "bird / bud"
+   },
+   {
+    "contrast": "ɪ:ʊ",
+    "confirmed pair": "peer / poor"
+   },
+   {
+    "contrast": "ɪ:ʌ",
+    "confirmed pair": "bit / but"
+   },
+   {
+    "contrast": "ʊ:ʌ",
+    "confirmed pair": "look / luck"
+   },
+   {
+    "contrast": "p:b",
+    "confirmed pair": "bath / path"
+   },
+   {
+    "contrast": "t:d",
+    "confirmed pair": "hard / heart"
+   },
+   {
+    "contrast": "k:ɡ",
+    "confirmed pair": "card / guard"
+   },
+   {
+    "contrast": "f:v",
+    "confirmed pair": "half / have"
+   },
+   {
+    "contrast": "θ:ð",
+    "confirmed pair": "thy / thigh"
+   },
+   {
+    "contrast": "s:z",
+    "confirmed pair": "ice / eyes"
+   },
+   {
+    "contrast": "ʃ:ʒ",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "tʃ:dʒ",
+    "confirmed pair": "jeep / cheap"
+   },
+   {
+    "contrast": "θ:f",
+    "confirmed pair": "fin / thin"
+   },
+   {
+    "contrast": "ð:d",
+    "confirmed pair": "die / thy"
+   },
+   {
+    "contrast": "θ:s",
+    "confirmed pair": "face / faith"
+   },
+   {
+    "contrast": "s:ʃ",
+    "confirmed pair": "so / show"
+   },
+   {
+    "contrast": "tʃ:ʃ",
+    "confirmed pair": "cheap / sheep"
+   },
+   {
+    "contrast": "v:w",
+    "confirmed pair": "vine / wine"
+   },
+   {
+    "contrast": "v:b",
+    "confirmed pair": "boat / vote"
+   },
+   {
+    "contrast": "l:ɹ",
+    "confirmed pair": "call / core"
+   },
+   {
+    "contrast": "w:ɹ",
+    "confirmed pair": "wing / ring"
+   },
+   {
+    "contrast": "m:n",
+    "confirmed pair": "mine / nine"
+   },
+   {
+    "contrast": "n:ŋ",
+    "confirmed pair": "sin / sing"
+   },
+   {
+    "contrast": "h:∅",
+    "confirmed pair": "it / hit"
+   },
+   {
+    "contrast": "j:∅",
+    "confirmed pair": "or / your"
+   },
+   {
+    "contrast": "p:t",
+    "confirmed pair": "ship / shit"
+   },
+   {
+    "contrast": "t:k",
+    "confirmed pair": "back / bat"
+   },
+   {
+    "contrast": "b:d",
+    "confirmed pair": "bed / dead"
+   },
+   {
+    "contrast": "d:ɡ",
+    "confirmed pair": "bad / bag"
+   }
+  ],
+  "contrasts without a confirmed minimal pair": 3,
+  "onsets": {
+   "attested": 80,
+   "covered": 53,
+   "share of kinds": 0.6625,
+   "share of running text": 0.9989
+  },
+  "codas": {
+   "attested": 162,
+   "covered": 95,
+   "share of kinds": 0.5864,
+   "share of running text": 0.9853
+  },
+  "onsets without a confirmed row": [
+   "k j",
+   "s n",
+   "s p l",
+   "s f",
+   "p w",
+   "p j",
+   "ʃ ɹ",
+   "ʒ",
+   "ʃ w",
+   "z w",
+   "l t",
+   "k s b ɹ",
+   "d w",
+   "ɡ w",
+   "k t dʒ",
+   "k h",
+   "ɡ j",
+   "ɡ l b",
+   "p t d",
+   "k ɹ j",
+   "s ʃ",
+   "s k j",
+   "θ w",
+   "v w",
+   "s d n",
+   "v s",
+   "v ɹ"
+  ],
+  "codas without a confirmed row": [
+   "ʔ",
+   "ɹ ɾ",
+   "n ʔ",
+   "ɹ k s",
+   "l d z",
+   "l v",
+   "ɹ ʔ",
+   "ɹ dʒ d",
+   "f s",
+   "n tʃ t",
+   "ɹ m d",
+   "ɹ k t",
+   "s k s",
+   "ɹ f",
+   "θ s",
+   "ŋ θ s",
+   "ŋ θ",
+   "t θ",
+   "k s θ",
+   "ŋ k t",
+   "f t s",
+   "m p s",
+   "l m z",
+   "l f θ",
+   "ɹ l",
+   "ɹ n d",
+   "l ʔ",
+   "l k",
+   "ɹ ɡ",
+   "l m d",
+   "ɹ b d",
+   "ɹ p",
+   "p t s",
+   "d θ",
+   "ɹ m θ",
+   "m p t s",
+   "l s t",
+   "p s t",
+   "ŋ d",
+   "ɡ d"
+  ],
+  "pairs": {
+   "attested": 5375,
+   "covered": 1176,
+   "share of kinds": 0.2188,
+   "share of running text": 0.7123
+  },
+  "pairs, verified rows alone": {
+   "attested": 5375,
+   "covered": 1125,
+   "share of kinds": 0.2093,
+   "share of running text": 0.7051
+  },
+  "triples": {
+   "attested": 39781,
+   "covered": 2863,
+   "share of kinds": 0.072,
+   "share of running text": 0.396
+  },
+  "pairs by boundary": {
+   "inside a syllable": {
+    "attested": 1181,
+    "covered": 746,
+    "share of kinds": 0.6317,
+    "share of running text": 0.9439
+   },
+   "between syllables": {
+    "attested": 1305,
+    "covered": 430,
+    "share of kinds": 0.3295,
+    "share of running text": 0.8852
+   },
+   "between words": {
+    "attested": 2889,
+    "covered": 0,
+    "share of kinds": 0.0,
+    "share of running text": 0.0
+   }
+  }
+ },
+ "en-GB": {
+  "letters": "ˈeɪ ˈbiː ˈsiː ˈdiː ˈiː ˈɛf ˈdʒiː ˈeɪtʃ ˈaɪ ˈdʒeɪ ˈkeɪ ˈɛl ˈɛm ˈɛn ˈəʊ ˈpiː ˈkjuː ˈɑːɹ ˈɛs ˈtiː ˈjuː ˈviː ˈdʌ.bl̩.ˌjuː ˈɛks ˈwaɪ ˈzɛd",
+  "phones": {
+   "ə (U)": {
+    "text": 54103,
+    "confirmed rows": 561
+   },
+   "ɪ (U)": {
+    "text": 23792,
+    "confirmed rows": 430
+   },
+   "n (U)": {
+    "text": 21182,
+    "confirmed rows": 252
+   },
+   "s (S)": {
+    "text": 18943,
+    "confirmed rows": 431
+   },
+   "n (S)": {
+    "text": 18895,
+    "confirmed rows": 342
+   },
+   "t (U)": {
+    "text": 16084,
+    "confirmed rows": 266
+   },
+   "t (S)": {
+    "text": 16065,
+    "confirmed rows": 410
+   },
+   "ɛ (S)": {
+    "text": 12582,
+    "confirmed rows": 267
+   },
+   "k (S)": {
+    "text": 11299,
+    "confirmed rows": 303
+   },
+   "i (U)": {
+    "text": 10965,
+    "confirmed rows": 156
+   },
+   "ð (U)": {
+    "text": 10859,
+    "confirmed rows": 22
+   },
+   "l (S)": {
+    "text": 10828,
+    "confirmed rows": 301
+   },
+   "ɹ (U)": {
+    "text": 10487,
+    "confirmed rows": 151
+   },
+   "ɪ (S)": {
+    "text": 10023,
+    "confirmed rows": 263
+   },
+   "ɹ (S)": {
+    "text": 10002,
+    "confirmed rows": 237
+   },
+   "z (U)": {
+    "text": 9404,
+    "confirmed rows": 107
+   },
+   "d (U)": {
+    "text": 9356,
+    "confirmed rows": 164
+   },
+   "eɪ (S)": {
+    "text": 8943,
+    "confirmed rows": 180
+   },
+   "s (U)": {
+    "text": 8912,
+    "confirmed rows": 150
+   },
+   "d (S)": {
+    "text": 8809,
+    "confirmed rows": 263
+   },
+   "p (S)": {
+    "text": 8164,
+    "confirmed rows": 232
+   },
+   "m (S)": {
+    "text": 8080,
+    "confirmed rows": 214
+   },
+   "a (S)": {
+    "text": 6975,
+    "confirmed rows": 162
+   },
+   "aɪ (S)": {
+    "text": 6797,
+    "confirmed rows": 159
+   },
+   "iː (S)": {
+    "text": 6749,
+    "confirmed rows": 162
+   },
+   "v (U)": {
+    "text": 6739,
+    "confirmed rows": 52
+   },
+   "ʌ (S)": {
+    "text": 6727,
+    "confirmed rows": 131
+   },
+   "l (U)": {
+    "text": 6565,
+    "confirmed rows": 114
+   },
+   "f (S)": {
+    "text": 6266,
+    "confirmed rows": 156
+   },
+   "k (U)": {
+    "text": 5879,
+    "confirmed rows": 117
+   },
+   "w (S)": {
+    "text": 5738,
+    "confirmed rows": 122
+   },
+   "z (S)": {
+    "text": 5588,
+    "confirmed rows": 132
+   },
+   "ɒ (S)": {
+    "text": 5282,
+    "confirmed rows": 153
+   },
+   "b (S)": {
+    "text": 5145,
+    "confirmed rows": 119
+   },
+   "əʊ (S)": {
+    "text": 4961,
+    "confirmed rows": 124
+   },
+   "b (U)": {
+    "text": 4945,
+    "confirmed rows": 55
+   },
+   "uː (S)": {
+    "text": 4833,
+    "confirmed rows": 104
+   },
+   "ɔː (S)": {
+    "text": 4763,
+    "confirmed rows": 99
+   },
+   "m (U)": {
+    "text": 4367,
+    "confirmed rows": 78
+   },
+   "ɑː (S)": {
+    "text": 4077,
+    "confirmed rows": 87
+   },
+   "v (S)": {
+    "text": 3709,
+    "confirmed rows": 96
+   },
+   "f (U)": {
+    "text": 3518,
+    "confirmed rows": 38
+   },
+   "ʃ (U)": {
+    "text": 3473,
+    "confirmed rows": 75
+   },
+   "ɜː (S)": {
+    "text": 3285,
+    "confirmed rows": 68
+   },
+   "ʔ (S)": {
+    "text": 3169,
+    "confirmed rows": 13
+   },
+   "h (S)": {
+    "text": 3153,
+    "confirmed rows": 80
+   },
+   "ŋ (U)": {
+    "text": 3152,
+    "confirmed rows": 99
+   },
+   "l̩ (U)": {
+    "text": 3152,
+    "confirmed rows": 75
+   },
+   "aʊ (S)": {
+    "text": 2844,
+    "confirmed rows": 44
+   },
+   "j (S)": {
+    "text": 2801,
+    "confirmed rows": 61
+   },
+   "p (U)": {
+    "text": 2592,
+    "confirmed rows": 72
+   },
+   "ɡ (S)": {
+    "text": 2414,
+    "confirmed rows": 80
+   },
+   "θ (S)": {
+    "text": 2402,
+    "confirmed rows": 42
+   },
+   "ʔ (U)": {
+    "text": 2330,
+    "confirmed rows": 5
+   },
+   "w (U)": {
+    "text": 2319,
+    "confirmed rows": 8
+   },
+   "uː (U)": {
+    "text": 2185,
+    "confirmed rows": 14
+   },
+   "j (U)": {
+    "text": 2172,
+    "confirmed rows": 23
+   },
+   "tʃ (S)": {
+    "text": 2059,
+    "confirmed rows": 44
+   },
+   "ŋ (S)": {
+    "text": 1863,
+    "confirmed rows": 40
+   },
+   "dʒ (S)": {
+    "text": 1575,
+    "confirmed rows": 44
+   },
+   "əʊ (U)": {
+    "text": 1544,
+    "confirmed rows": 12
+   },
+   "ɡ (U)": {
+    "text": 1463,
+    "confirmed rows": 25
+   },
+   "dʒ (U)": {
+    "text": 1327,
+    "confirmed rows": 45
+   },
+   "ɒ (U)": {
+    "text": 1265,
+    "confirmed rows": 2
+   },
+   "n̩ (U)": {
+    "text": 1204,
+    "confirmed rows": 32
+   },
+   "ʃ (S)": {
+    "text": 1195,
+    "confirmed rows": 32
+   },
+   "ɛː (S)": {
+    "text": 1178,
+    "confirmed rows": 33
+   },
+   "aɪ (U)": {
+    "text": 1119,
+    "confirmed rows": 9
+   },
+   "ð (S)": {
+    "text": 1025,
+    "confirmed rows": 24
+   },
+   "ɪə (S)": {
+    "text": 1010,
+    "confirmed rows": 29
+   },
+   "ɔː (U)": {
+    "text": 767,
+    "confirmed rows": 6
+   },
+   "tʃ (U)": {
+    "text": 735,
+    "confirmed rows": 20
+   },
+   "h (U)": {
+    "text": 702,
+    "confirmed rows": 3
+   },
+   "ʊ (U)": {
+    "text": 581,
+    "confirmed rows": 6
+   },
+   "ɔɪ (S)": {
+    "text": 580,
+    "confirmed rows": 15
+   },
+   "ʊ (S)": {
+    "text": 574,
+    "confirmed rows": 25
+   },
+   "ʌ (U)": {
+    "text": 548,
+    "confirmed rows": 4
+   },
+   "iː (U)": {
+    "text": 528,
+    "confirmed rows": 0
+   },
+   "ʊə (S)": {
+    "text": 461,
+    "confirmed rows": 7
+   },
+   "ɛ (U)": {
+    "text": 377,
+    "confirmed rows": 10
+   },
+   "eɪ (U)": {
+    "text": 319,
+    "confirmed rows": 1
+   },
+   "ʒ (U)": {
+    "text": 316,
+    "confirmed rows": 6
+   },
+   "a (U)": {
+    "text": 286,
+    "confirmed rows": 6
+   },
+   "θ (U)": {
+    "text": 271,
+    "confirmed rows": 7
+   },
+   "ɛː (U)": {
+    "text": 200,
+    "confirmed rows": 0
+   },
+   "ɜː (U)": {
+    "text": 122,
+    "confirmed rows": 1
+   },
+   "i (S)": {
+    "text": 76,
+    "confirmed rows": 2
+   },
+   "ʊə (U)": {
+    "text": 71,
+    "confirmed rows": 2
+   },
+   "ɑː (U)": {
+    "text": 58,
+    "confirmed rows": 1
+   },
+   "ɪə (U)": {
+    "text": 52,
+    "confirmed rows": 2
+   },
+   "aʊ (U)": {
+    "text": 50,
+    "confirmed rows": 1
+   },
+   "ʒ (S)": {
+    "text": 26,
+    "confirmed rows": 0
+   },
+   "ə (S)": {
+    "text": 12,
+    "confirmed rows": 0
+   },
+   "ɔɪ (U)": {
+    "text": 2,
+    "confirmed rows": 0
+   }
+  },
+  "phones without a confirmed row": [
+   "iː (U)",
+   "ɔɪ (U)",
+   "ə (S)",
+   "ɛː (U)",
+   "ʒ (S)"
+  ],
+  "graphemes": [
+   {
+    "grapheme": "a",
+    "words of the text": 42256,
+    "confirmed words": 763
+   },
+   {
+    "grapheme": "b",
+    "words of the text": 9674,
+    "confirmed words": 172
+   },
+   {
+    "grapheme": "c",
+    "words of the text": 17189,
+    "confirmed words": 431
+   },
+   {
+    "grapheme": "d",
+    "words of the text": 18795,
+    "confirmed words": 418
+   },
+   {
+    "grapheme": "e",
+    "words of the text": 50886,
+    "confirmed words": 1130
+   },
+   {
+    "grapheme": "f",
+    "words of the text": 11258,
+    "confirmed words": 180
+   },
+   {
+    "grapheme": "g",
+    "words of the text": 10106,
+    "confirmed words": 305
+   },
+   {
+    "grapheme": "h",
+    "words of the text": 22529,
+    "confirmed words": 318
+   },
+   {
+    "grapheme": "i",
+    "words of the text": 32867,
+    "confirmed words": 719
+   },
+   {
+    "grapheme": "j",
+    "words of the text": 946,
+    "confirmed words": 30
+   },
+   {
+    "grapheme": "k",
+    "words of the text": 4586,
+    "confirmed words": 110
+   },
+   {
+    "grapheme": "l",
+    "words of the text": 19288,
+    "confirmed words": 478
+   },
+   {
+    "grapheme": "m",
+    "words of the text": 11953,
+    "confirmed words": 282
+   },
+   {
+    "grapheme": "n",
+    "words of the text": 35329,
+    "confirmed words": 681
+   },
+   {
+    "grapheme": "o",
+    "words of the text": 36919,
+    "confirmed words": 675
+   },
+   {
+    "grapheme": "p",
+    "words of the text": 10184,
+    "confirmed words": 298
+   },
+   {
+    "grapheme": "q",
+    "words of the text": 577,
+    "confirmed words": 14
+   },
+   {
+    "grapheme": "r",
+    "words of the text": 33308,
+    "confirmed words": 733
+   },
+   {
+    "grapheme": "s",
+    "words of the text": 32178,
+    "confirmed words": 669
+   },
+   {
+    "grapheme": "t",
+    "words of the text": 43650,
+    "confirmed words": 744
+   },
+   {
+    "grapheme": "u",
+    "words of the text": 15087,
+    "confirmed words": 310
+   },
+   {
+    "grapheme": "v",
+    "words of the text": 6012,
+    "confirmed words": 143
+   },
+   {
+    "grapheme": "w",
+    "words of the text": 7923,
+    "confirmed words": 173
+   },
+   {
+    "grapheme": "x",
+    "words of the text": 1129,
+    "confirmed words": 26
+   },
+   {
+    "grapheme": "y",
+    "words of the text": 10105,
+    "confirmed words": 213
+   },
+   {
+    "grapheme": "z",
+    "words of the text": 424,
+    "confirmed words": 8
+   },
+   {
+    "grapheme": "th",
+    "words of the text": 13352,
+    "confirmed words": 92
+   },
+   {
+    "grapheme": "sh",
+    "words of the text": 1155,
+    "confirmed words": 37
+   },
+   {
+    "grapheme": "ch",
+    "words of the text": 2994,
+    "confirmed words": 63
+   },
+   {
+    "grapheme": "tch",
+    "words of the text": 112,
+    "confirmed words": 6
+   },
+   {
+    "grapheme": "ph",
+    "words of the text": 247,
+    "confirmed words": 6
+   },
+   {
+    "grapheme": "gh",
+    "words of the text": 1097,
+    "confirmed words": 32
+   },
+   {
+    "grapheme": "ng",
+    "words of the text": 4236,
+    "confirmed words": 133
+   },
+   {
+    "grapheme": "nk",
+    "words of the text": 974,
+    "confirmed words": 11
+   },
+   {
+    "grapheme": "ck",
+    "words of the text": 865,
+    "confirmed words": 24
+   },
+   {
+    "grapheme": "wh",
+    "words of the text": 1088,
+    "confirmed words": 16
+   },
+   {
+    "grapheme": "wr",
+    "words of the text": 53,
+    "confirmed words": 5
+   },
+   {
+    "grapheme": "kn",
+    "words of the text": 179,
+    "confirmed words": 6
+   },
+   {
+    "grapheme": "gn",
+    "words of the text": 271,
+    "confirmed words": 8
+   },
+   {
+    "grapheme": "qu",
+    "words of the text": 550,
+    "confirmed words": 14
+   },
+   {
+    "grapheme": "dg",
+    "words of the text": 160,
+    "confirmed words": 5
+   },
+   {
+    "grapheme": "ough",
+    "words of the text": 388,
+    "confirmed words": 12
+   },
+   {
+    "grapheme": "augh",
+    "words of the text": 6,
+    "confirmed words": 2
+   },
+   {
+    "grapheme": "igh",
+    "words of the text": 633,
+    "confirmed words": 18
+   },
+   {
+    "grapheme": "ee",
+    "words of the text": 1676,
+    "confirmed words": 52
+   },
+   {
+    "grapheme": "ea",
+    "words of the text": 2872,
+    "confirmed words": 118
+   },
+   {
+    "grapheme": "ei",
+    "words of the text": 534,
+    "confirmed words": 11
+   },
+   {
+    "grapheme": "ie",
+    "words of the text": 1362,
+    "confirmed words": 40
+   },
+   {
+    "grapheme": "ey",
+    "words of the text": 885,
+    "confirmed words": 12
+   },
+   {
+    "grapheme": "ai",
+    "words of the text": 1585,
+    "confirmed words": 45
+   },
+   {
+    "grapheme": "ay",
+    "words of the text": 1414,
+    "confirmed words": 30
+   },
+   {
+    "grapheme": "oa",
+    "words of the text": 498,
+    "confirmed words": 9
+   },
+   {
+    "grapheme": "oo",
+    "words of the text": 1024,
+    "confirmed words": 32
+   },
+   {
+    "grapheme": "ou",
+    "words of the text": 4367,
+    "confirmed words": 81
+   },
+   {
+    "grapheme": "ow",
+    "words of the text": 1266,
+    "confirmed words": 43
+   },
+   {
+    "grapheme": "oi",
+    "words of the text": 298,
+    "confirmed words": 11
+   },
+   {
+    "grapheme": "oy",
+    "words of the text": 184,
+    "confirmed words": 6
+   },
+   {
+    "grapheme": "au",
+    "words of the text": 721,
+    "confirmed words": 10
+   },
+   {
+    "grapheme": "aw",
+    "words of the text": 185,
+    "confirmed words": 6
+   },
+   {
+    "grapheme": "ew",
+    "words of the text": 565,
+    "confirmed words": 10
+   },
+   {
+    "grapheme": "eu",
+    "words of the text": 209,
+    "confirmed words": 2
+   },
+   {
+    "grapheme": "ue",
+    "words of the text": 618,
+    "confirmed words": 18
+   },
+   {
+    "grapheme": "ui",
+    "words of the text": 537,
+    "confirmed words": 11
+   },
+   {
+    "grapheme": "ar",
+    "words of the text": 6185,
+    "confirmed words": 124
+   },
+   {
+    "grapheme": "er",
+    "words of the text": 9024,
+    "confirmed words": 201
+   },
+   {
+    "grapheme": "ir",
+    "words of the text": 1215,
+    "confirmed words": 31
+   },
+   {
+    "grapheme": "or",
+    "words of the text": 5609,
+    "confirmed words": 94
+   },
+   {
+    "grapheme": "ur",
+    "words of the text": 2615,
+    "confirmed words": 51
+   },
+   {
+    "grapheme": "air",
+    "words of the text": 275,
+    "confirmed words": 7
+   },
+   {
+    "grapheme": "ear",
+    "words of the text": 598,
+    "confirmed words": 29
+   },
+   {
+    "grapheme": "eer",
+    "words of the text": 53,
+    "confirmed words": 4
+   },
+   {
+    "grapheme": "ore",
+    "words of the text": 550,
+    "confirmed words": 8
+   },
+   {
+    "grapheme": "our",
+    "words of the text": 841,
+    "confirmed words": 14
+   },
+   {
+    "grapheme": "ure",
+    "words of the text": 383,
+    "confirmed words": 12
+   },
+   {
+    "grapheme": "tion",
+    "words of the text": 1979,
+    "confirmed words": 45
+   },
+   {
+    "grapheme": "sion",
+    "words of the text": 299,
+    "confirmed words": 10
+   },
+   {
+    "grapheme": "cian",
+    "words of the text": 12,
+    "confirmed words": 0
+   },
+   {
+    "grapheme": "ous",
+    "words of the text": 371,
+    "confirmed words": 7
+   },
+   {
+    "grapheme": "le",
+    "words of the text": 3519,
+    "confirmed words": 95
+   },
+   {
+    "grapheme": "mb",
+    "words of the text": 439,
+    "confirmed words": 8
+   }
+  ],
+  "contrasts": [
+   {
+    "contrast": "a:aɪ",
+    "confirmed pair": "bat / bite"
+   },
+   {
+    "contrast": "a:aʊ",
+    "confirmed pair": "bat / bout"
+   },
+   {
+    "contrast": "a:eɪ",
+    "confirmed pair": "latter / later"
+   },
+   {
+    "contrast": "a:iː",
+    "confirmed pair": "ladder / leader"
+   },
+   {
+    "contrast": "a:uː",
+    "confirmed pair": "bat / boot"
+   },
+   {
+    "contrast": "a:ɑː",
+    "confirmed pair": "had / hard"
+   },
+   {
+    "contrast": "a:ɒ",
+    "confirmed pair": "cat / cot"
+   },
+   {
+    "contrast": "a:ɔɪ",
+    "confirmed pair": "bad / boyd"
+   },
+   {
+    "contrast": "a:ɔː",
+    "confirmed pair": "bat / bought"
+   },
+   {
+    "contrast": "a:əʊ",
+    "confirmed pair": "bat / boat"
+   },
+   {
+    "contrast": "a:ɛ",
+    "confirmed pair": "had / head"
+   },
+   {
+    "contrast": "a:ɛː",
+    "confirmed pair": "bad / bared"
+   },
+   {
+    "contrast": "a:ɜː",
+    "confirmed pair": "had / heard"
+   },
+   {
+    "contrast": "a:ɪ",
+    "confirmed pair": "bat / bit"
+   },
+   {
+    "contrast": "a:ɪə",
+    "confirmed pair": "bad / beard"
+   },
+   {
+    "contrast": "a:ʊ",
+    "confirmed pair": "lack / look"
+   },
+   {
+    "contrast": "a:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "a:ʌ",
+    "confirmed pair": "bat / but"
+   },
+   {
+    "contrast": "aɪ:aʊ",
+    "confirmed pair": "bite / bout"
+   },
+   {
+    "contrast": "aɪ:eɪ",
+    "confirmed pair": "thy / they"
+   },
+   {
+    "contrast": "aɪ:iː",
+    "confirmed pair": "thy / the"
+   },
+   {
+    "contrast": "aɪ:uː",
+    "confirmed pair": "bite / boot"
+   },
+   {
+    "contrast": "aɪ:ɑː",
+    "confirmed pair": "buy / bar"
+   },
+   {
+    "contrast": "aɪ:ɒ",
+    "confirmed pair": "light / lot"
+   },
+   {
+    "contrast": "aɪ:ɔɪ",
+    "confirmed pair": "bide / boyd"
+   },
+   {
+    "contrast": "aɪ:ɔː",
+    "confirmed pair": "bite / bought"
+   },
+   {
+    "contrast": "aɪ:əʊ",
+    "confirmed pair": "thy / though"
+   },
+   {
+    "contrast": "aɪ:ɛ",
+    "confirmed pair": "price / press"
+   },
+   {
+    "contrast": "aɪ:ɛː",
+    "confirmed pair": "thy / their"
+   },
+   {
+    "contrast": "aɪ:ɜː",
+    "confirmed pair": "bide / bird"
+   },
+   {
+    "contrast": "aɪ:ɪ",
+    "confirmed pair": "bite / bit"
+   },
+   {
+    "contrast": "aɪ:ɪə",
+    "confirmed pair": "bide / beard"
+   },
+   {
+    "contrast": "aɪ:ʊ",
+    "confirmed pair": "like / look"
+   },
+   {
+    "contrast": "aɪ:ʊə",
+    "text pair (not confirmed)": "thai / tour"
+   },
+   {
+    "contrast": "aɪ:ʌ",
+    "confirmed pair": "bite / but"
+   },
+   {
+    "contrast": "aʊ:eɪ",
+    "confirmed pair": "bout / bait"
+   },
+   {
+    "contrast": "aʊ:iː",
+    "confirmed pair": "cow / key"
+   },
+   {
+    "contrast": "aʊ:uː",
+    "confirmed pair": "cow / coo"
+   },
+   {
+    "contrast": "aʊ:ɑː",
+    "confirmed pair": "cow / car"
+   },
+   {
+    "contrast": "aʊ:ɒ",
+    "text pair (not confirmed)": "bound / bond"
+   },
+   {
+    "contrast": "aʊ:ɔɪ",
+    "confirmed pair": "bowed / boyd"
+   },
+   {
+    "contrast": "aʊ:ɔː",
+    "confirmed pair": "cow / core"
+   },
+   {
+    "contrast": "aʊ:əʊ",
+    "confirmed pair": "cow / co"
+   },
+   {
+    "contrast": "aʊ:ɛ",
+    "confirmed pair": "bout / bet"
+   },
+   {
+    "contrast": "aʊ:ɛː",
+    "confirmed pair": "cow / care"
+   },
+   {
+    "contrast": "aʊ:ɜː",
+    "confirmed pair": "cow / cur"
+   },
+   {
+    "contrast": "aʊ:ɪ",
+    "confirmed pair": "bout / bit"
+   },
+   {
+    "contrast": "aʊ:ɪə",
+    "confirmed pair": "bowed / beard"
+   },
+   {
+    "contrast": "aʊ:ʊ",
+    "text pair (not confirmed)": "fowler / fuller"
+   },
+   {
+    "contrast": "aʊ:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "aʊ:ʌ",
+    "confirmed pair": "bout / but"
+   },
+   {
+    "contrast": "eɪ:iː",
+    "confirmed pair": "they / the"
+   },
+   {
+    "contrast": "eɪ:uː",
+    "confirmed pair": "bait / boot"
+   },
+   {
+    "contrast": "eɪ:ɑː",
+    "confirmed pair": "hate / heart"
+   },
+   {
+    "contrast": "eɪ:ɒ",
+    "confirmed pair": "shape / shop"
+   },
+   {
+    "contrast": "eɪ:ɔɪ",
+    "confirmed pair": "bayed / boyd"
+   },
+   {
+    "contrast": "eɪ:ɔː",
+    "confirmed pair": "face / force"
+   },
+   {
+    "contrast": "eɪ:əʊ",
+    "confirmed pair": "they / though"
+   },
+   {
+    "contrast": "eɪ:ɛ",
+    "confirmed pair": "later / letter"
+   },
+   {
+    "contrast": "eɪ:ɛː",
+    "confirmed pair": "they / their"
+   },
+   {
+    "contrast": "eɪ:ɜː",
+    "confirmed pair": "bayed / bird"
+   },
+   {
+    "contrast": "eɪ:ɪ",
+    "confirmed pair": "shape / ship"
+   },
+   {
+    "contrast": "eɪ:ɪə",
+    "confirmed pair": "bayed / beard"
+   },
+   {
+    "contrast": "eɪ:ʊ",
+    "confirmed pair": "lake / look"
+   },
+   {
+    "contrast": "eɪ:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "eɪ:ʌ",
+    "confirmed pair": "bait / but"
+   },
+   {
+    "contrast": "iː:uː",
+    "confirmed pair": "key / coo"
+   },
+   {
+    "contrast": "iː:ɑː",
+    "confirmed pair": "key / car"
+   },
+   {
+    "contrast": "iː:ɒ",
+    "confirmed pair": "sheep / shop"
+   },
+   {
+    "contrast": "iː:ɔɪ",
+    "confirmed pair": "bead / boyd"
+   },
+   {
+    "contrast": "iː:ɔː",
+    "confirmed pair": "key / core"
+   },
+   {
+    "contrast": "iː:əʊ",
+    "confirmed pair": "key / co"
+   },
+   {
+    "contrast": "iː:ɛ",
+    "confirmed pair": "beat / bet"
+   },
+   {
+    "contrast": "iː:ɛː",
+    "confirmed pair": "key / care"
+   },
+   {
+    "contrast": "iː:ɜː",
+    "confirmed pair": "key / cur"
+   },
+   {
+    "contrast": "iː:ɪ",
+    "confirmed pair": "sheep / ship"
+   },
+   {
+    "contrast": "iː:ɪə",
+    "confirmed pair": "bead / beard"
+   },
+   {
+    "contrast": "iː:ʊ",
+    "confirmed pair": "feel / full"
+   },
+   {
+    "contrast": "iː:ʊə",
+    "confirmed pair": "tea / tour"
+   },
+   {
+    "contrast": "iː:ʌ",
+    "confirmed pair": "beat / but"
+   },
+   {
+    "contrast": "uː:ɑː",
+    "confirmed pair": "coo / car"
+   },
+   {
+    "contrast": "uː:ɒ",
+    "confirmed pair": "shoot / shot"
+   },
+   {
+    "contrast": "uː:ɔɪ",
+    "confirmed pair": "booed / boyd"
+   },
+   {
+    "contrast": "uː:ɔː",
+    "confirmed pair": "coo / core"
+   },
+   {
+    "contrast": "uː:əʊ",
+    "confirmed pair": "coo / co"
+   },
+   {
+    "contrast": "uː:ɛ",
+    "confirmed pair": "boot / bet"
+   },
+   {
+    "contrast": "uː:ɛː",
+    "confirmed pair": "coo / care"
+   },
+   {
+    "contrast": "uː:ɜː",
+    "confirmed pair": "coo / cur"
+   },
+   {
+    "contrast": "uː:ɪ",
+    "confirmed pair": "boot / bit"
+   },
+   {
+    "contrast": "uː:ɪə",
+    "confirmed pair": "booed / beard"
+   },
+   {
+    "contrast": "uː:ʊ",
+    "confirmed pair": "pool / pull"
+   },
+   {
+    "contrast": "uː:ʊə",
+    "confirmed pair": "to / tour"
+   },
+   {
+    "contrast": "uː:ʌ",
+    "confirmed pair": "boot / but"
+   },
+   {
+    "contrast": "ɑː:ɒ",
+    "confirmed pair": "heart / hot"
+   },
+   {
+    "contrast": "ɑː:ɔɪ",
+    "confirmed pair": "bar / boy"
+   },
+   {
+    "contrast": "ɑː:ɔː",
+    "confirmed pair": "car / core"
+   },
+   {
+    "contrast": "ɑː:əʊ",
+    "confirmed pair": "car / co"
+   },
+   {
+    "contrast": "ɑː:ɛ",
+    "confirmed pair": "hard / head"
+   },
+   {
+    "contrast": "ɑː:ɛː",
+    "confirmed pair": "car / care"
+   },
+   {
+    "contrast": "ɑː:ɜː",
+    "confirmed pair": "car / cur"
+   },
+   {
+    "contrast": "ɑː:ɪ",
+    "confirmed pair": "heart / hit"
+   },
+   {
+    "contrast": "ɑː:ɪə",
+    "confirmed pair": "bar / beer"
+   },
+   {
+    "contrast": "ɑː:ʊ",
+    "confirmed pair": "part / put"
+   },
+   {
+    "contrast": "ɑː:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "ɑː:ʌ",
+    "confirmed pair": "heart / hut"
+   },
+   {
+    "contrast": "ɒ:ɔɪ",
+    "confirmed pair": "john / join"
+   },
+   {
+    "contrast": "ɒ:ɔː",
+    "confirmed pair": "cot / caught"
+   },
+   {
+    "contrast": "ɒ:əʊ",
+    "confirmed pair": "got / goat"
+   },
+   {
+    "contrast": "ɒ:ɛ",
+    "confirmed pair": "got / get"
+   },
+   {
+    "contrast": "ɒ:ɛː",
+    "text pair (not confirmed)": "fos / fares"
+   },
+   {
+    "contrast": "ɒ:ɜː",
+    "confirmed pair": "hot / hurt"
+   },
+   {
+    "contrast": "ɒ:ɪ",
+    "confirmed pair": "shop / ship"
+   },
+   {
+    "contrast": "ɒ:ɪə",
+    "text pair (not confirmed)": "fos / fears"
+   },
+   {
+    "contrast": "ɒ:ʊ",
+    "confirmed pair": "pot / put"
+   },
+   {
+    "contrast": "ɒ:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "ɒ:ʌ",
+    "confirmed pair": "cot / cut"
+   },
+   {
+    "contrast": "ɔɪ:ɔː",
+    "confirmed pair": "boyd / board"
+   },
+   {
+    "contrast": "ɔɪ:əʊ",
+    "confirmed pair": "boyd / bode"
+   },
+   {
+    "contrast": "ɔɪ:ɛ",
+    "confirmed pair": "boyd / bed"
+   },
+   {
+    "contrast": "ɔɪ:ɛː",
+    "confirmed pair": "boyd / bared"
+   },
+   {
+    "contrast": "ɔɪ:ɜː",
+    "confirmed pair": "boyd / bird"
+   },
+   {
+    "contrast": "ɔɪ:ɪ",
+    "confirmed pair": "boyd / bid"
+   },
+   {
+    "contrast": "ɔɪ:ɪə",
+    "confirmed pair": "boyd / beard"
+   },
+   {
+    "contrast": "ɔɪ:ʊ",
+    "text pair (not confirmed)": "foil / full"
+   },
+   {
+    "contrast": "ɔɪ:ʊə",
+    "text pair (not confirmed)": "toy / tour"
+   },
+   {
+    "contrast": "ɔɪ:ʌ",
+    "confirmed pair": "boyd / bud"
+   },
+   {
+    "contrast": "ɔː:əʊ",
+    "confirmed pair": "core / co"
+   },
+   {
+    "contrast": "ɔː:ɛ",
+    "confirmed pair": "bought / bet"
+   },
+   {
+    "contrast": "ɔː:ɛː",
+    "confirmed pair": "core / care"
+   },
+   {
+    "contrast": "ɔː:ɜː",
+    "confirmed pair": "core / cur"
+   },
+   {
+    "contrast": "ɔː:ɪ",
+    "confirmed pair": "bought / bit"
+   },
+   {
+    "contrast": "ɔː:ɪə",
+    "confirmed pair": "board / beard"
+   },
+   {
+    "contrast": "ɔː:ʊ",
+    "confirmed pair": "paul / pull"
+   },
+   {
+    "contrast": "ɔː:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "ɔː:ʌ",
+    "confirmed pair": "bought / but"
+   },
+   {
+    "contrast": "əʊ:ɛ",
+    "confirmed pair": "goat / get"
+   },
+   {
+    "contrast": "əʊ:ɛː",
+    "confirmed pair": "co / care"
+   },
+   {
+    "contrast": "əʊ:ɜː",
+    "confirmed pair": "co / cur"
+   },
+   {
+    "contrast": "əʊ:ɪ",
+    "confirmed pair": "boat / bit"
+   },
+   {
+    "contrast": "əʊ:ɪə",
+    "confirmed pair": "bode / beard"
+   },
+   {
+    "contrast": "əʊ:ʊ",
+    "confirmed pair": "code / could"
+   },
+   {
+    "contrast": "əʊ:ʊə",
+    "text pair (not confirmed)": "toe / tour"
+   },
+   {
+    "contrast": "əʊ:ʌ",
+    "confirmed pair": "boat / but"
+   },
+   {
+    "contrast": "ɛ:ɛː",
+    "confirmed pair": "bed / bared"
+   },
+   {
+    "contrast": "ɛ:ɜː",
+    "confirmed pair": "head / heard"
+   },
+   {
+    "contrast": "ɛ:ɪ",
+    "confirmed pair": "bet / bit"
+   },
+   {
+    "contrast": "ɛ:ɪə",
+    "confirmed pair": "bed / beard"
+   },
+   {
+    "contrast": "ɛ:ʊ",
+    "confirmed pair": "fell / full"
+   },
+   {
+    "contrast": "ɛ:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "ɛ:ʌ",
+    "confirmed pair": "bet / but"
+   },
+   {
+    "contrast": "ɛː:ɜː",
+    "confirmed pair": "care / cur"
+   },
+   {
+    "contrast": "ɛː:ɪ",
+    "confirmed pair": "bared / bid"
+   },
+   {
+    "contrast": "ɛː:ɪə",
+    "confirmed pair": "bared / beard"
+   },
+   {
+    "contrast": "ɛː:ʊ",
+    "confirmed pair": "cared / could"
+   },
+   {
+    "contrast": "ɛː:ʊə",
+    "confirmed pair": "yeah / you're"
+   },
+   {
+    "contrast": "ɛː:ʌ",
+    "confirmed pair": "bared / bud"
+   },
+   {
+    "contrast": "ɜː:ɪ",
+    "confirmed pair": "bird / bid"
+   },
+   {
+    "contrast": "ɜː:ɪə",
+    "confirmed pair": "bird / beard"
+   },
+   {
+    "contrast": "ɜː:ʊ",
+    "confirmed pair": "word / would"
+   },
+   {
+    "contrast": "ɜː:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "ɜː:ʌ",
+    "confirmed pair": "bird / bud"
+   },
+   {
+    "contrast": "ɪ:ɪə",
+    "confirmed pair": "bid / beard"
+   },
+   {
+    "contrast": "ɪ:ʊ",
+    "confirmed pair": "fit / foot"
+   },
+   {
+    "contrast": "ɪ:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "ɪ:ʌ",
+    "confirmed pair": "bit / but"
+   },
+   {
+    "contrast": "ɪə:ʊ",
+    "confirmed pair": "weird / would"
+   },
+   {
+    "contrast": "ɪə:ʊə",
+    "confirmed pair": "year / you're"
+   },
+   {
+    "contrast": "ɪə:ʌ",
+    "confirmed pair": "beard / bud"
+   },
+   {
+    "contrast": "ʊ:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "ʊ:ʌ",
+    "confirmed pair": "look / luck"
+   },
+   {
+    "contrast": "ʊə:ʌ",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "p:b",
+    "confirmed pair": "bit / pit"
+   },
+   {
+    "contrast": "t:d",
+    "confirmed pair": "hard / heart"
+   },
+   {
+    "contrast": "k:ɡ",
+    "confirmed pair": "card / guard"
+   },
+   {
+    "contrast": "f:v",
+    "confirmed pair": "ferry / very"
+   },
+   {
+    "contrast": "θ:ð",
+    "confirmed pair": "thy / thigh"
+   },
+   {
+    "contrast": "s:z",
+    "confirmed pair": "course / cause"
+   },
+   {
+    "contrast": "ʃ:ʒ",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "tʃ:dʒ",
+    "confirmed pair": "jeep / cheap"
+   },
+   {
+    "contrast": "θ:f",
+    "confirmed pair": "fin / thin"
+   },
+   {
+    "contrast": "ð:d",
+    "confirmed pair": "die / thy"
+   },
+   {
+    "contrast": "θ:s",
+    "confirmed pair": "face / faith"
+   },
+   {
+    "contrast": "s:ʃ",
+    "confirmed pair": "so / show"
+   },
+   {
+    "contrast": "tʃ:ʃ",
+    "confirmed pair": "cheap / sheep"
+   },
+   {
+    "contrast": "v:w",
+    "confirmed pair": "vine / wine"
+   },
+   {
+    "contrast": "v:b",
+    "confirmed pair": "boat / vote"
+   },
+   {
+    "contrast": "l:ɹ",
+    "confirmed pair": "led / red"
+   },
+   {
+    "contrast": "w:ɹ",
+    "confirmed pair": "wing / ring"
+   },
+   {
+    "contrast": "m:n",
+    "confirmed pair": "mine / nine"
+   },
+   {
+    "contrast": "n:ŋ",
+    "confirmed pair": "sin / sing"
+   },
+   {
+    "contrast": "h:∅",
+    "confirmed pair": "it / hit"
+   },
+   {
+    "contrast": "j:∅",
+    "confirmed pair": "air / yeah"
+   },
+   {
+    "contrast": "p:t",
+    "confirmed pair": "ship / shit"
+   },
+   {
+    "contrast": "t:k",
+    "confirmed pair": "crew / true"
+   },
+   {
+    "contrast": "b:d",
+    "confirmed pair": "bed / dead"
+   },
+   {
+    "contrast": "d:ɡ",
+    "confirmed pair": "bid / big"
+   }
+  ],
+  "contrasts without a confirmed minimal pair": 20,
+  "onsets": {
+   "attested": 83,
+   "covered": 57,
+   "share of kinds": 0.6867,
+   "share of running text": 0.9989
+  },
+  "codas": {
+   "attested": 123,
+   "covered": 78,
+   "share of kinds": 0.6341,
+   "share of running text": 0.9679
+  },
+  "onsets without a confirmed row": [
+   "k j",
+   "s n",
+   "s p l",
+   "s f",
+   "p w",
+   "p j",
+   "ʃ ɹ",
+   "ʃ w",
+   "z w",
+   "l ʔ",
+   "k s b ɹ",
+   "ʒ",
+   "d w",
+   "ɡ w",
+   "k t dʒ",
+   "k h",
+   "ɡ j",
+   "ɡ l b",
+   "p t d",
+   "s ʃ",
+   "s k j",
+   "θ w",
+   "v w",
+   "s d n",
+   "v s",
+   "v ɹ"
+  ],
+  "codas without a confirmed row": [
+   "ɹ",
+   "n ʔ",
+   "l d z",
+   "l v",
+   "l ʔ",
+   "f s",
+   "n tʃ t",
+   "θ s",
+   "s k s",
+   "ŋ θ s",
+   "t θ",
+   "k s θ",
+   "ŋ k t",
+   "f t s",
+   "m p s",
+   "l m z",
+   "l f θ",
+   "l k",
+   "l m d",
+   "p t s",
+   "d θ",
+   "m θ",
+   "m p t s",
+   "l s t",
+   "l ʃ",
+   "p s t",
+   "ŋ d",
+   "ɡ d",
+   "p f",
+   "s p",
+   "ð z",
+   "ŋ k t s",
+   "ŋ s t",
+   "d t s",
+   "p θ s",
+   "l k s",
+   "p z",
+   "b n b",
+   "ʔ ɡ p",
+   "m k"
+  ],
+  "pairs": {
+   "attested": 5616,
+   "covered": 1181,
+   "share of kinds": 0.2103,
+   "share of running text": 0.7118
+  },
+  "pairs, verified rows alone": {
+   "attested": 5616,
+   "covered": 1166,
+   "share of kinds": 0.2076,
+   "share of running text": 0.7095
+  },
+  "triples": {
+   "attested": 40009,
+   "covered": 2770,
+   "share of kinds": 0.0692,
+   "share of running text": 0.3792
+  },
+  "pairs by boundary": {
+   "inside a syllable": {
+    "attested": 1247,
+    "covered": 776,
+    "share of kinds": 0.6223,
+    "share of running text": 0.9487
+   },
+   "between syllables": {
+    "attested": 1316,
+    "covered": 405,
+    "share of kinds": 0.3078,
+    "share of running text": 0.8768
+   },
+   "between words": {
+    "attested": 3053,
+    "covered": 0,
+    "share of kinds": 0.0,
+    "share of running text": 0.0
+   }
+  }
+ },
+ "en-AU": {
+  "letters": "ˈæɪ ˈbiː ˈsiː ˈdiː ˈiː ˈef ˈdʒiː ˈæɪtʃ ˈɑe ˈdʒæɪ ˈkæɪ ˈel ˈem ˈen ˈəʉ ˈpiː ˈkjʉː ˈɐːɹ ˈes ˈtiː ˈjʉː ˈviː ˈdɐ.bl̩.ˌjʉː ˈeks ˈwɑe ˈzed",
+  "phones": {
+   "ə (U)": {
+    "text": 71019,
+    "confirmed rows": 333
+   },
+   "n (U)": {
+    "text": 21182,
+    "confirmed rows": 125
+   },
+   "s (S)": {
+    "text": 18944,
+    "confirmed rows": 255
+   },
+   "n (S)": {
+    "text": 18896,
+    "confirmed rows": 185
+   },
+   "t (S)": {
+    "text": 17171,
+    "confirmed rows": 245
+   },
+   "e (S)": {
+    "text": 12583,
+    "confirmed rows": 169
+   },
+   "t (U)": {
+    "text": 12512,
+    "confirmed rows": 71
+   },
+   "k (S)": {
+    "text": 11299,
+    "confirmed rows": 173
+   },
+   "i (U)": {
+    "text": 10965,
+    "confirmed rows": 92
+   },
+   "ð (U)": {
+    "text": 10859,
+    "confirmed rows": 12
+   },
+   "l (S)": {
+    "text": 10828,
+    "confirmed rows": 171
+   },
+   "ɹ (U)": {
+    "text": 10488,
+    "confirmed rows": 73
+   },
+   "ɪ (S)": {
+    "text": 10084,
+    "confirmed rows": 168
+   },
+   "ɹ (S)": {
+    "text": 10003,
+    "confirmed rows": 144
+   },
+   "z (U)": {
+    "text": 9404,
+    "confirmed rows": 45
+   },
+   "æɪ (S)": {
+    "text": 8943,
+    "confirmed rows": 124
+   },
+   "s (U)": {
+    "text": 8912,
+    "confirmed rows": 65
+   },
+   "d (S)": {
+    "text": 8236,
+    "confirmed rows": 157
+   },
+   "p (S)": {
+    "text": 8164,
+    "confirmed rows": 137
+   },
+   "m (S)": {
+    "text": 8080,
+    "confirmed rows": 119
+   },
+   "ɾ (U)": {
+    "text": 7631,
+    "confirmed rows": 61
+   },
+   "æ (S)": {
+    "text": 7191,
+    "confirmed rows": 97
+   },
+   "d (U)": {
+    "text": 6967,
+    "confirmed rows": 44
+   },
+   "ɪ (U)": {
+    "text": 6835,
+    "confirmed rows": 101
+   },
+   "ɑe (S)": {
+    "text": 6797,
+    "confirmed rows": 115
+   },
+   "iː (S)": {
+    "text": 6748,
+    "confirmed rows": 96
+   },
+   "v (U)": {
+    "text": 6739,
+    "confirmed rows": 27
+   },
+   "ɐ (S)": {
+    "text": 6727,
+    "confirmed rows": 74
+   },
+   "l (U)": {
+    "text": 6565,
+    "confirmed rows": 59
+   },
+   "f (S)": {
+    "text": 6348,
+    "confirmed rows": 95
+   },
+   "k (U)": {
+    "text": 5879,
+    "confirmed rows": 59
+   },
+   "w (S)": {
+    "text": 5738,
+    "confirmed rows": 73
+   },
+   "z (S)": {
+    "text": 5589,
+    "confirmed rows": 69
+   },
+   "ɔ (S)": {
+    "text": 5279,
+    "confirmed rows": 56
+   },
+   "b (S)": {
+    "text": 5145,
+    "confirmed rows": 80
+   },
+   "əʉ (S)": {
+    "text": 4958,
+    "confirmed rows": 32
+   },
+   "b (U)": {
+    "text": 4945,
+    "confirmed rows": 21
+   },
+   "ʉː (S)": {
+    "text": 4833,
+    "confirmed rows": 51
+   },
+   "oː (S)": {
+    "text": 4767,
+    "confirmed rows": 49
+   },
+   "m (U)": {
+    "text": 4367,
+    "confirmed rows": 41
+   },
+   "ɐː (S)": {
+    "text": 3861,
+    "confirmed rows": 31
+   },
+   "v (S)": {
+    "text": 3709,
+    "confirmed rows": 48
+   },
+   "ʃ (U)": {
+    "text": 3473,
+    "confirmed rows": 43
+   },
+   "f (U)": {
+    "text": 3436,
+    "confirmed rows": 25
+   },
+   "ɜː (S)": {
+    "text": 3285,
+    "confirmed rows": 20
+   },
+   "h (S)": {
+    "text": 3153,
+    "confirmed rows": 56
+   },
+   "l̩ (U)": {
+    "text": 3153,
+    "confirmed rows": 43
+   },
+   "ŋ (U)": {
+    "text": 3152,
+    "confirmed rows": 60
+   },
+   "æɔ (S)": {
+    "text": 2844,
+    "confirmed rows": 32
+   },
+   "j (S)": {
+    "text": 2801,
+    "confirmed rows": 21
+   },
+   "p (U)": {
+    "text": 2593,
+    "confirmed rows": 36
+   },
+   "ɡ (S)": {
+    "text": 2414,
+    "confirmed rows": 40
+   },
+   "θ (S)": {
+    "text": 2402,
+    "confirmed rows": 25
+   },
+   "w (U)": {
+    "text": 2319,
+    "confirmed rows": 4
+   },
+   "ʉː (U)": {
+    "text": 2185,
+    "confirmed rows": 6
+   },
+   "j (U)": {
+    "text": 2172,
+    "confirmed rows": 9
+   },
+   "tʃ (S)": {
+    "text": 2059,
+    "confirmed rows": 30
+   },
+   "ŋ (S)": {
+    "text": 1863,
+    "confirmed rows": 20
+   },
+   "ɾ (S)": {
+    "text": 1748,
+    "confirmed rows": 3
+   },
+   "dʒ (S)": {
+    "text": 1575,
+    "confirmed rows": 23
+   },
+   "əʉ (U)": {
+    "text": 1545,
+    "confirmed rows": 4
+   },
+   "ɡ (U)": {
+    "text": 1463,
+    "confirmed rows": 9
+   },
+   "dʒ (U)": {
+    "text": 1327,
+    "confirmed rows": 23
+   },
+   "ɔ (U)": {
+    "text": 1265,
+    "confirmed rows": 0
+   },
+   "n̩ (U)": {
+    "text": 1204,
+    "confirmed rows": 18
+   },
+   "ʃ (S)": {
+    "text": 1195,
+    "confirmed rows": 24
+   },
+   "eː (S)": {
+    "text": 1178,
+    "confirmed rows": 25
+   },
+   "ɑe (U)": {
+    "text": 1119,
+    "confirmed rows": 6
+   },
+   "ð (S)": {
+    "text": 1025,
+    "confirmed rows": 16
+   },
+   "ɪə (S)": {
+    "text": 991,
+    "confirmed rows": 12
+   },
+   "ʔ (S)": {
+    "text": 847,
+    "confirmed rows": 1
+   },
+   "oː (U)": {
+    "text": 767,
+    "confirmed rows": 0
+   },
+   "tʃ (U)": {
+    "text": 735,
+    "confirmed rows": 10
+   },
+   "ʔ (U)": {
+    "text": 703,
+    "confirmed rows": 0
+   },
+   "h (U)": {
+    "text": 702,
+    "confirmed rows": 0
+   },
+   "ʊ (U)": {
+    "text": 581,
+    "confirmed rows": 0
+   },
+   "oɪ (S)": {
+    "text": 580,
+    "confirmed rows": 12
+   },
+   "ʊ (S)": {
+    "text": 574,
+    "confirmed rows": 23
+   },
+   "ɐ (U)": {
+    "text": 548,
+    "confirmed rows": 1
+   },
+   "iː (U)": {
+    "text": 528,
+    "confirmed rows": 0
+   },
+   "ʊə (S)": {
+    "text": 460,
+    "confirmed rows": 3
+   },
+   "e (U)": {
+    "text": 377,
+    "confirmed rows": 5
+   },
+   "æɪ (U)": {
+    "text": 319,
+    "confirmed rows": 1
+   },
+   "ʒ (U)": {
+    "text": 316,
+    "confirmed rows": 2
+   },
+   "æ (U)": {
+    "text": 287,
+    "confirmed rows": 5
+   },
+   "θ (U)": {
+    "text": 271,
+    "confirmed rows": 6
+   },
+   "eː (U)": {
+    "text": 200,
+    "confirmed rows": 0
+   },
+   "ɜː (U)": {
+    "text": 122,
+    "confirmed rows": 0
+   },
+   "i (S)": {
+    "text": 76,
+    "confirmed rows": 0
+   },
+   "ʊə (U)": {
+    "text": 71,
+    "confirmed rows": 0
+   },
+   "ɐː (U)": {
+    "text": 57,
+    "confirmed rows": 1
+   },
+   "ɪə (U)": {
+    "text": 52,
+    "confirmed rows": 0
+   },
+   "æɔ (U)": {
+    "text": 50,
+    "confirmed rows": 1
+   },
+   "ʒ (S)": {
+    "text": 26,
+    "confirmed rows": 0
+   },
+   "ə (S)": {
+    "text": 13,
+    "confirmed rows": 0
+   },
+   "oɪ (U)": {
+    "text": 2,
+    "confirmed rows": 0
+   }
+  },
+  "phones without a confirmed row": [
+   "eː (U)",
+   "h (U)",
+   "i (S)",
+   "iː (U)",
+   "oɪ (U)",
+   "oː (U)",
+   "ɔ (U)",
+   "ə (S)",
+   "ɜː (U)",
+   "ɪə (U)",
+   "ʊ (U)",
+   "ʊə (U)",
+   "ʒ (S)",
+   "ʔ (U)"
+  ],
+  "graphemes": [
+   {
+    "grapheme": "a",
+    "words of the text": 42256,
+    "confirmed words": 427
+   },
+   {
+    "grapheme": "b",
+    "words of the text": 9674,
+    "confirmed words": 99
+   },
+   {
+    "grapheme": "c",
+    "words of the text": 17189,
+    "confirmed words": 229
+   },
+   {
+    "grapheme": "d",
+    "words of the text": 18795,
+    "confirmed words": 227
+   },
+   {
+    "grapheme": "e",
+    "words of the text": 50886,
+    "confirmed words": 613
+   },
+   {
+    "grapheme": "f",
+    "words of the text": 11258,
+    "confirmed words": 111
+   },
+   {
+    "grapheme": "g",
+    "words of the text": 10106,
+    "confirmed words": 169
+   },
+   {
+    "grapheme": "h",
+    "words of the text": 22529,
+    "confirmed words": 200
+   },
+   {
+    "grapheme": "i",
+    "words of the text": 32867,
+    "confirmed words": 422
+   },
+   {
+    "grapheme": "j",
+    "words of the text": 946,
+    "confirmed words": 14
+   },
+   {
+    "grapheme": "k",
+    "words of the text": 4586,
+    "confirmed words": 67
+   },
+   {
+    "grapheme": "l",
+    "words of the text": 19288,
+    "confirmed words": 270
+   },
+   {
+    "grapheme": "m",
+    "words of the text": 11953,
+    "confirmed words": 154
+   },
+   {
+    "grapheme": "n",
+    "words of the text": 35329,
+    "confirmed words": 366
+   },
+   {
+    "grapheme": "o",
+    "words of the text": 36919,
+    "confirmed words": 329
+   },
+   {
+    "grapheme": "p",
+    "words of the text": 10184,
+    "confirmed words": 171
+   },
+   {
+    "grapheme": "q",
+    "words of the text": 577,
+    "confirmed words": 8
+   },
+   {
+    "grapheme": "r",
+    "words of the text": 33308,
+    "confirmed words": 357
+   },
+   {
+    "grapheme": "s",
+    "words of the text": 32178,
+    "confirmed words": 359
+   },
+   {
+    "grapheme": "t",
+    "words of the text": 43650,
+    "confirmed words": 397
+   },
+   {
+    "grapheme": "u",
+    "words of the text": 15087,
+    "confirmed words": 154
+   },
+   {
+    "grapheme": "v",
+    "words of the text": 6012,
+    "confirmed words": 72
+   },
+   {
+    "grapheme": "w",
+    "words of the text": 7923,
+    "confirmed words": 91
+   },
+   {
+    "grapheme": "x",
+    "words of the text": 1129,
+    "confirmed words": 17
+   },
+   {
+    "grapheme": "y",
+    "words of the text": 10105,
+    "confirmed words": 120
+   },
+   {
+    "grapheme": "z",
+    "words of the text": 424,
+    "confirmed words": 5
+   },
+   {
+    "grapheme": "th",
+    "words of the text": 13352,
+    "confirmed words": 56
+   },
+   {
+    "grapheme": "sh",
+    "words of the text": 1155,
+    "confirmed words": 25
+   },
+   {
+    "grapheme": "ch",
+    "words of the text": 2994,
+    "confirmed words": 39
+   },
+   {
+    "grapheme": "tch",
+    "words of the text": 112,
+    "confirmed words": 3
+   },
+   {
+    "grapheme": "ph",
+    "words of the text": 247,
+    "confirmed words": 3
+   },
+   {
+    "grapheme": "gh",
+    "words of the text": 1097,
+    "confirmed words": 22
+   },
+   {
+    "grapheme": "ng",
+    "words of the text": 4236,
+    "confirmed words": 79
+   },
+   {
+    "grapheme": "nk",
+    "words of the text": 974,
+    "confirmed words": 7
+   },
+   {
+    "grapheme": "ck",
+    "words of the text": 865,
+    "confirmed words": 15
+   },
+   {
+    "grapheme": "wh",
+    "words of the text": 1088,
+    "confirmed words": 11
+   },
+   {
+    "grapheme": "wr",
+    "words of the text": 53,
+    "confirmed words": 3
+   },
+   {
+    "grapheme": "kn",
+    "words of the text": 179,
+    "confirmed words": 1
+   },
+   {
+    "grapheme": "gn",
+    "words of the text": 271,
+    "confirmed words": 6
+   },
+   {
+    "grapheme": "qu",
+    "words of the text": 550,
+    "confirmed words": 8
+   },
+   {
+    "grapheme": "dg",
+    "words of the text": 160,
+    "confirmed words": 4
+   },
+   {
+    "grapheme": "ough",
+    "words of the text": 388,
+    "confirmed words": 6
+   },
+   {
+    "grapheme": "augh",
+    "words of the text": 6,
+    "confirmed words": 1
+   },
+   {
+    "grapheme": "igh",
+    "words of the text": 633,
+    "confirmed words": 15
+   },
+   {
+    "grapheme": "ee",
+    "words of the text": 1676,
+    "confirmed words": 33
+   },
+   {
+    "grapheme": "ea",
+    "words of the text": 2872,
+    "confirmed words": 65
+   },
+   {
+    "grapheme": "ei",
+    "words of the text": 534,
+    "confirmed words": 4
+   },
+   {
+    "grapheme": "ie",
+    "words of the text": 1362,
+    "confirmed words": 27
+   },
+   {
+    "grapheme": "ey",
+    "words of the text": 885,
+    "confirmed words": 7
+   },
+   {
+    "grapheme": "ai",
+    "words of the text": 1585,
+    "confirmed words": 32
+   },
+   {
+    "grapheme": "ay",
+    "words of the text": 1414,
+    "confirmed words": 18
+   },
+   {
+    "grapheme": "oa",
+    "words of the text": 498,
+    "confirmed words": 5
+   },
+   {
+    "grapheme": "oo",
+    "words of the text": 1024,
+    "confirmed words": 24
+   },
+   {
+    "grapheme": "ou",
+    "words of the text": 4367,
+    "confirmed words": 51
+   },
+   {
+    "grapheme": "ow",
+    "words of the text": 1266,
+    "confirmed words": 15
+   },
+   {
+    "grapheme": "oi",
+    "words of the text": 298,
+    "confirmed words": 7
+   },
+   {
+    "grapheme": "oy",
+    "words of the text": 184,
+    "confirmed words": 6
+   },
+   {
+    "grapheme": "au",
+    "words of the text": 721,
+    "confirmed words": 3
+   },
+   {
+    "grapheme": "aw",
+    "words of the text": 185,
+    "confirmed words": 5
+   },
+   {
+    "grapheme": "ew",
+    "words of the text": 565,
+    "confirmed words": 6
+   },
+   {
+    "grapheme": "eu",
+    "words of the text": 209,
+    "confirmed words": 0
+   },
+   {
+    "grapheme": "ue",
+    "words of the text": 618,
+    "confirmed words": 10
+   },
+   {
+    "grapheme": "ui",
+    "words of the text": 537,
+    "confirmed words": 6
+   },
+   {
+    "grapheme": "ar",
+    "words of the text": 6185,
+    "confirmed words": 51
+   },
+   {
+    "grapheme": "er",
+    "words of the text": 9024,
+    "confirmed words": 85
+   },
+   {
+    "grapheme": "ir",
+    "words of the text": 1215,
+    "confirmed words": 17
+   },
+   {
+    "grapheme": "or",
+    "words of the text": 5609,
+    "confirmed words": 45
+   },
+   {
+    "grapheme": "ur",
+    "words of the text": 2615,
+    "confirmed words": 22
+   },
+   {
+    "grapheme": "air",
+    "words of the text": 275,
+    "confirmed words": 5
+   },
+   {
+    "grapheme": "ear",
+    "words of the text": 598,
+    "confirmed words": 9
+   },
+   {
+    "grapheme": "eer",
+    "words of the text": 53,
+    "confirmed words": 1
+   },
+   {
+    "grapheme": "ore",
+    "words of the text": 550,
+    "confirmed words": 3
+   },
+   {
+    "grapheme": "our",
+    "words of the text": 841,
+    "confirmed words": 7
+   },
+   {
+    "grapheme": "ure",
+    "words of the text": 383,
+    "confirmed words": 5
+   },
+   {
+    "grapheme": "tion",
+    "words of the text": 1979,
+    "confirmed words": 26
+   },
+   {
+    "grapheme": "sion",
+    "words of the text": 299,
+    "confirmed words": 4
+   },
+   {
+    "grapheme": "cian",
+    "words of the text": 12,
+    "confirmed words": 0
+   },
+   {
+    "grapheme": "ous",
+    "words of the text": 371,
+    "confirmed words": 5
+   },
+   {
+    "grapheme": "le",
+    "words of the text": 3519,
+    "confirmed words": 48
+   },
+   {
+    "grapheme": "mb",
+    "words of the text": 439,
+    "confirmed words": 3
+   }
+  ],
+  "contrasts": [
+   {
+    "contrast": "e:eː",
+    "confirmed pair": "ferry / fairy"
+   },
+   {
+    "contrast": "e:iː",
+    "confirmed pair": "bet / beat"
+   },
+   {
+    "contrast": "e:oɪ",
+    "confirmed pair": "bed / boyd"
+   },
+   {
+    "contrast": "e:oː",
+    "confirmed pair": "bed / board"
+   },
+   {
+    "contrast": "e:æ",
+    "confirmed pair": "head / had"
+   },
+   {
+    "contrast": "e:æɔ",
+    "confirmed pair": "bet / bout"
+   },
+   {
+    "contrast": "e:æɪ",
+    "confirmed pair": "bet / bait"
+   },
+   {
+    "contrast": "e:ɐ",
+    "confirmed pair": "bet / but"
+   },
+   {
+    "contrast": "e:ɐː",
+    "confirmed pair": "head / hard"
+   },
+   {
+    "contrast": "e:ɑe",
+    "confirmed pair": "press / price"
+   },
+   {
+    "contrast": "e:ɔ",
+    "confirmed pair": "get / got"
+   },
+   {
+    "contrast": "e:əʉ",
+    "confirmed pair": "get / goat"
+   },
+   {
+    "contrast": "e:ɜː",
+    "confirmed pair": "bed / bird"
+   },
+   {
+    "contrast": "e:ɪ",
+    "confirmed pair": "bet / bit"
+   },
+   {
+    "contrast": "e:ɪə",
+    "confirmed pair": "bed / beard"
+   },
+   {
+    "contrast": "e:ʉː",
+    "confirmed pair": "bet / boot"
+   },
+   {
+    "contrast": "e:ʊ",
+    "confirmed pair": "fell / full"
+   },
+   {
+    "contrast": "e:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "eː:iː",
+    "confirmed pair": "bear / be"
+   },
+   {
+    "contrast": "eː:oɪ",
+    "confirmed pair": "bear / boy"
+   },
+   {
+    "contrast": "eː:oː",
+    "confirmed pair": "pear / poor"
+   },
+   {
+    "contrast": "eː:æ",
+    "text pair (not confirmed)": "carey / carrie"
+   },
+   {
+    "contrast": "eː:æɔ",
+    "confirmed pair": "air / our"
+   },
+   {
+    "contrast": "eː:æɪ",
+    "confirmed pair": "bear / bay"
+   },
+   {
+    "contrast": "eː:ɐ",
+    "text pair (not confirmed)": "bears / buzz"
+   },
+   {
+    "contrast": "eː:ɐː",
+    "confirmed pair": "care / car"
+   },
+   {
+    "contrast": "eː:ɑe",
+    "confirmed pair": "their / thy"
+   },
+   {
+    "contrast": "eː:ɔ",
+    "text pair (not confirmed)": "fares / fos"
+   },
+   {
+    "contrast": "eː:əʉ",
+    "text pair (not confirmed)": "air / au"
+   },
+   {
+    "contrast": "eː:ɜː",
+    "confirmed pair": "care / cur"
+   },
+   {
+    "contrast": "eː:ɪ",
+    "confirmed pair": "cared / kid"
+   },
+   {
+    "contrast": "eː:ɪə",
+    "confirmed pair": "bear / beer"
+   },
+   {
+    "contrast": "eː:ʉː",
+    "confirmed pair": "hair / who"
+   },
+   {
+    "contrast": "eː:ʊ",
+    "confirmed pair": "cared / could"
+   },
+   {
+    "contrast": "eː:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "iː:oɪ",
+    "confirmed pair": "bead / boyd"
+   },
+   {
+    "contrast": "iː:oː",
+    "confirmed pair": "bead / board"
+   },
+   {
+    "contrast": "iː:æ",
+    "confirmed pair": "beat / bat"
+   },
+   {
+    "contrast": "iː:æɔ",
+    "confirmed pair": "beat / bout"
+   },
+   {
+    "contrast": "iː:æɪ",
+    "confirmed pair": "sheep / shape"
+   },
+   {
+    "contrast": "iː:ɐ",
+    "confirmed pair": "beat / but"
+   },
+   {
+    "contrast": "iː:ɐː",
+    "confirmed pair": "lee / la"
+   },
+   {
+    "contrast": "iː:ɑe",
+    "confirmed pair": "beat / bite"
+   },
+   {
+    "contrast": "iː:ɔ",
+    "confirmed pair": "heat / hot"
+   },
+   {
+    "contrast": "iː:əʉ",
+    "confirmed pair": "beat / boat"
+   },
+   {
+    "contrast": "iː:ɜː",
+    "confirmed pair": "bead / bird"
+   },
+   {
+    "contrast": "iː:ɪ",
+    "confirmed pair": "sheep / ship"
+   },
+   {
+    "contrast": "iː:ɪə",
+    "confirmed pair": "bead / beard"
+   },
+   {
+    "contrast": "iː:ʉː",
+    "confirmed pair": "beat / boot"
+   },
+   {
+    "contrast": "iː:ʊ",
+    "confirmed pair": "feel / full"
+   },
+   {
+    "contrast": "iː:ʊə",
+    "text pair (not confirmed)": "t / tour"
+   },
+   {
+    "contrast": "oɪ:oː",
+    "confirmed pair": "boyd / board"
+   },
+   {
+    "contrast": "oɪ:æ",
+    "text pair (not confirmed)": "oil / al"
+   },
+   {
+    "contrast": "oɪ:æɔ",
+    "confirmed pair": "boyd / bowed"
+   },
+   {
+    "contrast": "oɪ:æɪ",
+    "confirmed pair": "boyd / bayed"
+   },
+   {
+    "contrast": "oɪ:ɐ",
+    "confirmed pair": "boyd / bud"
+   },
+   {
+    "contrast": "oɪ:ɐː",
+    "text pair (not confirmed)": "boy / bar"
+   },
+   {
+    "contrast": "oɪ:ɑe",
+    "confirmed pair": "boyd / bide"
+   },
+   {
+    "contrast": "oɪ:ɔ",
+    "text pair (not confirmed)": "coin / con"
+   },
+   {
+    "contrast": "oɪ:əʉ",
+    "confirmed pair": "boyd / bode"
+   },
+   {
+    "contrast": "oɪ:ɜː",
+    "confirmed pair": "boyd / bird"
+   },
+   {
+    "contrast": "oɪ:ɪ",
+    "confirmed pair": "boyd / bid"
+   },
+   {
+    "contrast": "oɪ:ɪə",
+    "confirmed pair": "boyd / beard"
+   },
+   {
+    "contrast": "oɪ:ʉː",
+    "confirmed pair": "boyd / booed"
+   },
+   {
+    "contrast": "oɪ:ʊ",
+    "text pair (not confirmed)": "foil / full"
+   },
+   {
+    "contrast": "oɪ:ʊə",
+    "text pair (not confirmed)": "toy / tour"
+   },
+   {
+    "contrast": "oː:æ",
+    "confirmed pair": "all / al"
+   },
+   {
+    "contrast": "oː:æɔ",
+    "confirmed pair": "board / bowed"
+   },
+   {
+    "contrast": "oː:æɪ",
+    "confirmed pair": "board / bayed"
+   },
+   {
+    "contrast": "oː:ɐ",
+    "confirmed pair": "board / bud"
+   },
+   {
+    "contrast": "oː:ɐː",
+    "confirmed pair": "for / far"
+   },
+   {
+    "contrast": "oː:ɑe",
+    "confirmed pair": "board / bide"
+   },
+   {
+    "contrast": "oː:ɔ",
+    "text pair (not confirmed)": "aud / odd"
+   },
+   {
+    "contrast": "oː:əʉ",
+    "confirmed pair": "board / bode"
+   },
+   {
+    "contrast": "oː:ɜː",
+    "confirmed pair": "board / bird"
+   },
+   {
+    "contrast": "oː:ɪ",
+    "confirmed pair": "board / bid"
+   },
+   {
+    "contrast": "oː:ɪə",
+    "confirmed pair": "board / beard"
+   },
+   {
+    "contrast": "oː:ʉː",
+    "confirmed pair": "board / booed"
+   },
+   {
+    "contrast": "oː:ʊ",
+    "confirmed pair": "fall / full"
+   },
+   {
+    "contrast": "oː:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "æ:æɔ",
+    "confirmed pair": "bat / bout"
+   },
+   {
+    "contrast": "æ:æɪ",
+    "confirmed pair": "bat / bait"
+   },
+   {
+    "contrast": "æ:ɐ",
+    "confirmed pair": "bat / but"
+   },
+   {
+    "contrast": "æ:ɐː",
+    "confirmed pair": "had / hard"
+   },
+   {
+    "contrast": "æ:ɑe",
+    "confirmed pair": "bat / bite"
+   },
+   {
+    "contrast": "æ:ɔ",
+    "confirmed pair": "hat / hot"
+   },
+   {
+    "contrast": "æ:əʉ",
+    "confirmed pair": "bat / boat"
+   },
+   {
+    "contrast": "æ:ɜː",
+    "confirmed pair": "hat / hurt"
+   },
+   {
+    "contrast": "æ:ɪ",
+    "confirmed pair": "bat / bit"
+   },
+   {
+    "contrast": "æ:ɪə",
+    "text pair (not confirmed)": "narrow / nero"
+   },
+   {
+    "contrast": "æ:ʉː",
+    "confirmed pair": "bat / boot"
+   },
+   {
+    "contrast": "æ:ʊ",
+    "confirmed pair": "pat / put"
+   },
+   {
+    "contrast": "æ:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "æɔ:æɪ",
+    "confirmed pair": "bout / bait"
+   },
+   {
+    "contrast": "æɔ:ɐ",
+    "confirmed pair": "bout / but"
+   },
+   {
+    "contrast": "æɔ:ɐː",
+    "confirmed pair": "our / are"
+   },
+   {
+    "contrast": "æɔ:ɑe",
+    "confirmed pair": "bout / bite"
+   },
+   {
+    "contrast": "æɔ:ɔ",
+    "text pair (not confirmed)": "bound / bond"
+   },
+   {
+    "contrast": "æɔ:əʉ",
+    "confirmed pair": "bout / boat"
+   },
+   {
+    "contrast": "æɔ:ɜː",
+    "confirmed pair": "bowed / bird"
+   },
+   {
+    "contrast": "æɔ:ɪ",
+    "confirmed pair": "bout / bit"
+   },
+   {
+    "contrast": "æɔ:ɪə",
+    "confirmed pair": "bowed / beard"
+   },
+   {
+    "contrast": "æɔ:ʉː",
+    "confirmed pair": "bout / boot"
+   },
+   {
+    "contrast": "æɔ:ʊ",
+    "text pair (not confirmed)": "fowler / fuller"
+   },
+   {
+    "contrast": "æɔ:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "æɪ:ɐ",
+    "confirmed pair": "bait / but"
+   },
+   {
+    "contrast": "æɪ:ɐː",
+    "confirmed pair": "a / are"
+   },
+   {
+    "contrast": "æɪ:ɑe",
+    "confirmed pair": "bait / bite"
+   },
+   {
+    "contrast": "æɪ:ɔ",
+    "confirmed pair": "hate / hot"
+   },
+   {
+    "contrast": "æɪ:əʉ",
+    "confirmed pair": "bait / boat"
+   },
+   {
+    "contrast": "æɪ:ɜː",
+    "confirmed pair": "bayed / bird"
+   },
+   {
+    "contrast": "æɪ:ɪ",
+    "confirmed pair": "shape / ship"
+   },
+   {
+    "contrast": "æɪ:ɪə",
+    "confirmed pair": "bayed / beard"
+   },
+   {
+    "contrast": "æɪ:ʉː",
+    "confirmed pair": "bait / boot"
+   },
+   {
+    "contrast": "æɪ:ʊ",
+    "confirmed pair": "lake / look"
+   },
+   {
+    "contrast": "æɪ:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "ɐ:ɐː",
+    "confirmed pair": "stuff / staff"
+   },
+   {
+    "contrast": "ɐ:ɑe",
+    "confirmed pair": "but / bite"
+   },
+   {
+    "contrast": "ɐ:ɔ",
+    "confirmed pair": "hut / hot"
+   },
+   {
+    "contrast": "ɐ:əʉ",
+    "confirmed pair": "but / boat"
+   },
+   {
+    "contrast": "ɐ:ɜː",
+    "confirmed pair": "bud / bird"
+   },
+   {
+    "contrast": "ɐ:ɪ",
+    "confirmed pair": "but / bit"
+   },
+   {
+    "contrast": "ɐ:ɪə",
+    "confirmed pair": "bud / beard"
+   },
+   {
+    "contrast": "ɐ:ʉː",
+    "confirmed pair": "but / boot"
+   },
+   {
+    "contrast": "ɐ:ʊ",
+    "text pair (not confirmed)": "luck / look"
+   },
+   {
+    "contrast": "ɐ:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "ɐː:ɑe",
+    "confirmed pair": "are / i"
+   },
+   {
+    "contrast": "ɐː:ɔ",
+    "text pair (not confirmed)": "calm / com"
+   },
+   {
+    "contrast": "ɐː:əʉ",
+    "confirmed pair": "bath / both"
+   },
+   {
+    "contrast": "ɐː:ɜː",
+    "confirmed pair": "car / cur"
+   },
+   {
+    "contrast": "ɐː:ɪ",
+    "confirmed pair": "card / kid"
+   },
+   {
+    "contrast": "ɐː:ɪə",
+    "confirmed pair": "far / fear"
+   },
+   {
+    "contrast": "ɐː:ʉː",
+    "text pair (not confirmed)": "are / aew"
+   },
+   {
+    "contrast": "ɐː:ʊ",
+    "confirmed pair": "part / put"
+   },
+   {
+    "contrast": "ɐː:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "ɑe:ɔ",
+    "confirmed pair": "guide / god"
+   },
+   {
+    "contrast": "ɑe:əʉ",
+    "confirmed pair": "bite / boat"
+   },
+   {
+    "contrast": "ɑe:ɜː",
+    "confirmed pair": "bide / bird"
+   },
+   {
+    "contrast": "ɑe:ɪ",
+    "confirmed pair": "bite / bit"
+   },
+   {
+    "contrast": "ɑe:ɪə",
+    "confirmed pair": "bide / beard"
+   },
+   {
+    "contrast": "ɑe:ʉː",
+    "confirmed pair": "bite / boot"
+   },
+   {
+    "contrast": "ɑe:ʊ",
+    "confirmed pair": "like / look"
+   },
+   {
+    "contrast": "ɑe:ʊə",
+    "text pair (not confirmed)": "thai / tour"
+   },
+   {
+    "contrast": "ɔ:əʉ",
+    "confirmed pair": "got / goat"
+   },
+   {
+    "contrast": "ɔ:ɜː",
+    "confirmed pair": "hot / hurt"
+   },
+   {
+    "contrast": "ɔ:ɪ",
+    "confirmed pair": "hot / hit"
+   },
+   {
+    "contrast": "ɔ:ɪə",
+    "text pair (not confirmed)": "fos / fears"
+   },
+   {
+    "contrast": "ɔ:ʉː",
+    "text pair (not confirmed)": "bomb / boom"
+   },
+   {
+    "contrast": "ɔ:ʊ",
+    "confirmed pair": "god / good"
+   },
+   {
+    "contrast": "ɔ:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "əʉ:ɜː",
+    "confirmed pair": "both / birth"
+   },
+   {
+    "contrast": "əʉ:ɪ",
+    "confirmed pair": "boat / bit"
+   },
+   {
+    "contrast": "əʉ:ɪə",
+    "confirmed pair": "bode / beard"
+   },
+   {
+    "contrast": "əʉ:ʉː",
+    "confirmed pair": "boat / boot"
+   },
+   {
+    "contrast": "əʉ:ʊ",
+    "text pair (not confirmed)": "bowls / bulls"
+   },
+   {
+    "contrast": "əʉ:ʊə",
+    "text pair (not confirmed)": "toe / tour"
+   },
+   {
+    "contrast": "ɜː:ɪ",
+    "confirmed pair": "bird / bid"
+   },
+   {
+    "contrast": "ɜː:ɪə",
+    "confirmed pair": "bird / beard"
+   },
+   {
+    "contrast": "ɜː:ʉː",
+    "confirmed pair": "bird / booed"
+   },
+   {
+    "contrast": "ɜː:ʊ",
+    "text pair (not confirmed)": "bourke / book"
+   },
+   {
+    "contrast": "ɜː:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "ɪ:ɪə",
+    "confirmed pair": "bid / beard"
+   },
+   {
+    "contrast": "ɪ:ʉː",
+    "confirmed pair": "bit / boot"
+   },
+   {
+    "contrast": "ɪ:ʊ",
+    "confirmed pair": "fit / foot"
+   },
+   {
+    "contrast": "ɪ:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "ɪə:ʉː",
+    "confirmed pair": "beard / booed"
+   },
+   {
+    "contrast": "ɪə:ʊ",
+    "text pair (not confirmed)": "geared / good"
+   },
+   {
+    "contrast": "ɪə:ʊə",
+    "text pair (not confirmed)": "tear / tour"
+   },
+   {
+    "contrast": "ʉː:ʊ",
+    "confirmed pair": "fool / full"
+   },
+   {
+    "contrast": "ʉː:ʊə",
+    "confirmed pair": "too / tour"
+   },
+   {
+    "contrast": "ʊ:ʊə",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "p:b",
+    "confirmed pair": "bath / path"
+   },
+   {
+    "contrast": "t:d",
+    "confirmed pair": "bid / bit"
+   },
+   {
+    "contrast": "k:ɡ",
+    "confirmed pair": "could / good"
+   },
+   {
+    "contrast": "f:v",
+    "confirmed pair": "ferry / very"
+   },
+   {
+    "contrast": "θ:ð",
+    "confirmed pair": "thy / thigh"
+   },
+   {
+    "contrast": "s:z",
+    "confirmed pair": "once / ones"
+   },
+   {
+    "contrast": "ʃ:ʒ",
+    "gap": "no minimal pair in the rows or the text"
+   },
+   {
+    "contrast": "tʃ:dʒ",
+    "confirmed pair": "jeep / cheap"
+   },
+   {
+    "contrast": "θ:f",
+    "confirmed pair": "fin / thin"
+   },
+   {
+    "contrast": "ð:d",
+    "confirmed pair": "die / thy"
+   },
+   {
+    "contrast": "θ:s",
+    "confirmed pair": "face / faith"
+   },
+   {
+    "contrast": "s:ʃ",
+    "confirmed pair": "sip / ship"
+   },
+   {
+    "contrast": "tʃ:ʃ",
+    "confirmed pair": "cheap / sheep"
+   },
+   {
+    "contrast": "v:w",
+    "confirmed pair": "vine / wine"
+   },
+   {
+    "contrast": "v:b",
+    "confirmed pair": "boat / vote"
+   },
+   {
+    "contrast": "l:ɹ",
+    "confirmed pair": "led / red"
+   },
+   {
+    "contrast": "w:ɹ",
+    "confirmed pair": "west / rest"
+   },
+   {
+    "contrast": "m:n",
+    "confirmed pair": "them / then"
+   },
+   {
+    "contrast": "n:ŋ",
+    "confirmed pair": "sin / sing"
+   },
+   {
+    "contrast": "h:∅",
+    "confirmed pair": "it / hit"
+   },
+   {
+    "contrast": "j:∅",
+    "text pair (not confirmed)": "a / yea"
+   },
+   {
+    "contrast": "p:t",
+    "confirmed pair": "ship / shit"
+   },
+   {
+    "contrast": "t:k",
+    "confirmed pair": "sick / sit"
+   },
+   {
+    "contrast": "b:d",
+    "confirmed pair": "bed / dead"
+   },
+   {
+    "contrast": "d:ɡ",
+    "confirmed pair": "die / guy"
+   }
+  ],
+  "contrasts without a confirmed minimal pair": 39,
+  "onsets": {
+   "attested": 83,
+   "covered": 52,
+   "share of kinds": 0.6265,
+   "share of running text": 0.9952
+  },
+  "codas": {
+   "attested": 124,
+   "covered": 66,
+   "share of kinds": 0.5323,
+   "share of running text": 0.9585
+  },
+  "onsets without a confirmed row": [
+   "z",
+   "t j",
+   "s w",
+   "k j",
+   "ɡ l",
+   "s n",
+   "b j",
+   "s p l",
+   "s f",
+   "p w",
+   "p j",
+   "ʃ ɹ",
+   "ʃ w",
+   "z w",
+   "l t",
+   "k s b ɹ",
+   "ʒ",
+   "d w",
+   "ɡ w",
+   "k t dʒ",
+   "k h",
+   "ɡ j",
+   "ɡ l b",
+   "p t d",
+   "s ʃ",
+   "s k j",
+   "θ w",
+   "v w",
+   "s d n",
+   "v s",
+   "v ɹ"
+  ],
+  "codas without a confirmed row": [
+   "ɹ",
+   "ʔ",
+   "b z",
+   "n ʔ",
+   "s t s",
+   "f t",
+   "l d z",
+   "l v",
+   "n tʃ",
+   "dʒ d",
+   "f s",
+   "n θ s",
+   "ɡ z",
+   "n tʃ t",
+   "l t s",
+   "θ s",
+   "l v d",
+   "s k s",
+   "f θ",
+   "ŋ θ s",
+   "t θ",
+   "l s",
+   "k s θ",
+   "ŋ k t",
+   "l ʔ",
+   "s k t",
+   "f t s",
+   "m p s",
+   "l m z",
+   "l f θ",
+   "l k",
+   "l m d",
+   "p t s",
+   "d θ",
+   "m θ",
+   "m p t s",
+   "l s t",
+   "l ʃ",
+   "p s t",
+   "ŋ d"
+  ],
+  "pairs": {
+   "attested": 5587,
+   "covered": 909,
+   "share of kinds": 0.1627,
+   "share of running text": 0.6685
+  },
+  "pairs, verified rows alone": {
+   "attested": 5587,
+   "covered": 34,
+   "share of kinds": 0.0061,
+   "share of running text": 0.1028
+  },
+  "triples": {
+   "attested": 38527,
+   "covered": 1677,
+   "share of kinds": 0.0435,
+   "share of running text": 0.29
+  },
+  "pairs by boundary": {
+   "inside a syllable": {
+    "attested": 1267,
+    "covered": 643,
+    "share of kinds": 0.5075,
+    "share of running text": 0.9013
+   },
+   "between syllables": {
+    "attested": 1287,
+    "covered": 266,
+    "share of kinds": 0.2067,
+    "share of running text": 0.7814
+   },
+   "between words": {
+    "attested": 3033,
+    "covered": 0,
+    "share of kinds": 0.0,
+    "share of running text": 0.0
+   }
+  }
+ },
+ "source of the attested contexts": "the nine held-out pages of coverage.py, read by the engine"
+}

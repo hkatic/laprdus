@@ -93,8 +93,8 @@ fn data() -> Outcome {
     fs::create_dir_all(&voices)?;
     fs::create_dir_all(&dictionaries)?;
     let mut written = std::collections::HashSet::new();
-    for language in Language::ALL {
-        let source = data.join(language.short_code());
+    for language in Language::DICTIONARIES {
+        let source = data.join(language.dictionary_code());
         let Ok(entries) = fs::read_dir(&source) else { continue };
         let mut folders: Vec<_> =
             entries.flatten().map(|entry| entry.path()).filter(|path| has_recordings(path)).collect();

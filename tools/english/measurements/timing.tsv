@@ -1,0 +1,158 @@
+# Published values behind the timing and the consonants of English, as read from the sources themselves
+# (docs/english.md names each with its DOI or address, table and page). ms, Hz, dB.
+#
+# K79   Klatt 1979, "Synthesis by rule of segmental durations in English sentences", Proc. 9th ICPhS II, 290-297:
+#       one man (the author, American) reading paragraphs. Table 1 (p. 292): inherent and minimum duration of each
+#       segment; the rules (pp. 295-296): DUR = (INHDUR - MINDUR) * PRCNT / 100 + MINDUR, PRCNT the product of the
+#       rules' percentages.
+# LA64  Lisker and Abramson 1964, Word 20(3), Tables 6 and 17: voice onset time, 4 American speakers.
+# LA67  Lisker and Abramson 1967, Language and Speech 10(1), doi:10.1177/002383096701000101.
+# MI19  Millasseau, Bruggeman, Yuen and Demuth 2019, Proc. ICPhS, paper 54, Tables 2 and 3: 10 adults, Sydney.
+# AN10  Antoniou, Best, Tyler and Kroos 2010, J. Phonetics 38(4), doi:10.1016/j.wocn.2010.09.005: 8 adults, Sydney.
+# HJS10 Herd, Jongman and Sereno 2010, J. Phonetics 38, doi:10.1016/j.wocn.2010.06.003: 20 speakers, Kansas.
+# JWW00 Jongman, Wayland and Wong 2000, JASA 108(3), doi:10.1121/1.1288413: 20 American speakers.
+# EW92  Espy-Wilson 1992, JASA 92(2), Table VI (p. 747): 2 men and 2 women, American.
+# HA95  Hagiwara 1995, UCLA Working Papers in Phonetics 90, Tables 7.1-7.3: 6 men, Southern California.
+# K80   Klatt 1980, JASA 67(3), doi:10.1121/1.383940, Table III (p. 987): values for synthesis, the author's voice,
+#       consonants before front vowels.
+#
+# kind	key	a	b	c	d	e	f	source	note
+# ---- K79 Table 1: segment, example, INHDUR, MINDUR
+dur	IY	beet	160	50				K79
+dur	IH	bit	130	40				K79
+dur	EY	bait	190	70				K79
+dur	EH	bet	150	60				K79
+dur	OW	boat	220	70				K79
+dur	AH	but	140	50				K79
+dur	UW	boot	210	60				K79
+dur	UH	book	160	50				K79
+dur	AE	bat	230	60				K79
+dur	AA	Bob	240	80				K79
+dur	AO	bought	240	80				K79
+dur	RR	bird	180	60				K79
+dur	AY	bite	250	90				K79
+dur	AW	bout	260	100				K79
+dur	OY	boy	280	110				K79
+dur	YU	beauty	230	100				K79
+dur	AX	about	120	40				K79
+dur	IR	beer	230	100				K79
+dur	ER	bear	270	100				K79
+dur	AR	bar	260	100				K79
+dur	OR	boar	240	100				K79
+dur	UR	poor	230	100				K79
+dur	W	wet	80	60				K79
+dur	Y	yet	80	40				K79
+dur	R	rent	80	30				K79
+dur	L	let	80	40				K79
+dur	WH	which	70	60				K79
+dur	H	hat	80	20				K79
+dur	EL	bottle	160	110				K79
+dur	LX	bill	90	70				K79
+dur	M	met	70	60				K79
+dur	N	net	65	35				K79
+dur	NG	sing	80	50				K79
+dur	EM	keep'em	170	110				K79
+dur	EN	button	170	100				K79
+dur	F	fin	120	60				K79
+dur	V	vat	60	40				K79
+dur	TH	thin	110	40				K79
+dur	DH	that	50	30				K79
+dur	S	sat	125	50				K79
+dur	Z	zoo	75	40				K79
+dur	SH	shin	125	50				K79
+dur	ZH	azure	70	40				K79
+dur	P	pet	85	50				K79
+dur	B	bet	80	50				K79
+dur	T	ten	65	40				K79
+dur	D	debt	65	40				K79
+dur	K	core	65	50				K79
+dur	G	gore	65	50				K79
+dur	DX	butter	20	20				K79
+dur	TQ	at Alan	65	50				K79
+dur	Q	Ma opted	20	20				K79
+dur	CH closure	chin	70	50				K79
+dur	CH frication	chin	60	40				K79
+dur	J closure	gin	70	50				K79
+dur	J frication	gin	30	20				K79
+# ---- K79 rules: number, what, PRCNT1
+rule	1	pause before a main clause inside the sentence and at a comma	200 ms					K79
+rule	2	clause-final: the syllabic segment of the last syllable before the pause, and the consonants after it	140					K79
+rule	3	a syllabic segment not in a phrase-final syllable	60					K79
+rule	3	a phrase-final postvocalic liquid or nasal	140					K79
+rule	4	a syllabic segment not in a word-final syllable	85					K79
+rule	5	a syllabic segment in a polysyllabic word	80					K79
+rule	6	a consonant not word-initial	85					K79
+rule	7	unstressed: MINDUR halved; unstressed and secondary-stressed syllabic in a word-medial syllable	50					K79
+rule	7	... other syllabic	70					K79
+rule	7	... prevocalic liquid or glide	10					K79
+rule	7	... all others	70					K79
+rule	8	an emphasized vowel	140					K79
+rule	9	a vowel in an open word-final syllable	120					K79
+rule	9	a vowel before a voiced fricative	160					K79
+rule	9	a vowel before a voiced plosive	120					K79
+rule	9	a vowel before an unstressed nasal	85					K79
+rule	9	a vowel before a voiceless plosive	70					K79
+rule	9	all others	100					K79
+rule	9	if not phrase-final, rule 9's PRCNT1 becomes 70 + 0.3 * PRCNT1						K79
+rule	10	a vowel followed by a vowel	120					K79
+rule	10	a vowel preceded by a vowel	70					K79
+rule	10	a consonant surrounded by consonants	50					K79
+rule	10	a consonant preceded by a consonant	70					K79
+rule	10	a consonant followed by a consonant	70					K79
+rule	11	a stressed vowel or sonorant after an aspirated plosive	+25 ms					K79
+# ---- voice onset time: condition, p, t, k, b, d, g (lag; b d g without the tokens that had lead)
+vot	US isolated words	58	70	80	1	5	21	LA64 Table 6	4 speakers
+vot	US sentences, word-initial	28	39	43	7	9	17	LA64 Table 17	sentence-initial
+vot	US sentences, not initial	34	37	49	4	7	16	LA64 Table 17
+vot	US words, stressed	59	67	84				LA67 Table 1	3 speakers
+vot	US words, unstressed	38	45	55				LA67 Table 1
+vot	US sentences, stressed	35	48	55	10	10	20	LA67 Figs. 3.1-3.3	10 speakers
+vot	US sentences, unstressed	34	40	45	10	15	21	LA67 Figs. 3.1-3.3
+vot	AU word-initial	63	78	77	9	15	24	MI19 Table 2	"See this X"
+vot	AU closure of the same	87	58	73	110	85	88	MI19 Table 3	may hold a pause
+vot	AU medial before the stress	71.5	81.4		-2.7	-9.9		AN10 Table 6
+vot	AU medial after the stress	56.1	75.2		-9.9	-31.2		AN10 Table 6
+# ---- the tap
+flap	US duration, d and t	30.4	29.5					HJS10 p. 511
+flap	US per speaker, least and most	24	41					HJS10 Table 2
+flap	US share of medial t and d after the stress that are taps (%)	76	99					HJS10 p. 509
+# ---- fricatives: f/v, th/dh, s/z, sh/zh
+fric	spectral peak	7733	7470	6839	3820			JWW00 p. 1256	11 kHz low-pass
+fric	spectral mean	5108	5137	6133	4229			JWW00 Table I
+fric	noise minus vowel, voiceless (dB)	-20.8	-21.9	-11.0	-9.9			JWW00 Table V
+fric	noise minus vowel, voiced (dB)	-13.1	-14.0	-9.0	-8.3			JWW00 Table V
+fric	duration, voiceless	166	163	178	178			JWW00 Table VI	"Say ___ again"
+fric	duration, voiced	80	88	118	123			JWW00 Table VI
+fric	F2 at the vowel's onset, men	1509	1701	1697	1849			JWW00 Table IV
+# ---- approximants: F1 F2 F3 F4
+approx	w before a vowel	381	848	2320	3525			EW92 Table VI	2 men, 2 women
+approx	l before a vowel	399	1074	2553	3767			EW92 Table VI
+approx	r before a vowel	419	1285	1779	3350			EW92 Table VI
+approx	j before a vowel	317	2142	2827	3661			EW92 Table VI
+approx	l after a vowel	465	898	2630	3650			EW92 Table VI
+approx	r after a vowel	503	1300	1830	3391			EW92 Table VI
+approx	r word-initial, men	297	1020	1516				HA95 Table 7.1
+approx	r syllabic (bird), men	429	1362	1679				HA95 Table 7.2
+approx	r final, men	437	1392	1768				HA95 Table 7.3
+# ---- K80 Table III: F1 F2 F3 B1 B2 B3 then A2 A3 A4 A5 A6 AB in the note
+k80	w	290	610	2150	50	80	60	K80
+k80	y	260	2070	3020	40	250	500	K80
+k80	r	310	1060	1380	70	100	120	K80
+k80	l	310	1050	2880	50	100	280	K80
+k80	f	340	1100	2080	200	120	150	K80	0 0 0 0 0 57
+k80	v	220	1100	2080	60	90	120	K80	0 0 0 0 0 57
+k80	th	320	1290	2540	200	90	200	K80	0 0 0 0 28 48
+k80	dh	270	1290	2540	60	80	170	K80	0 0 0 0 28 48
+k80	s	320	1390	2530	200	80	200	K80	0 0 0 0 52 0
+k80	z	240	1390	2530	70	60	180	K80	0 0 0 0 52 0
+k80	sh	300	1840	2750	200	100	300	K80	0 57 48 48 46 0
+k80	ch	350	1800	2820	200	90	300	K80	0 44 60 53 53 0
+k80	jh	260	1800	2820	60	80	270	K80	0 44 60 53 53 0
+k80	p	400	1100	2150	300	150	220	K80	0 0 0 0 0 63
+k80	b	200	1100	2150	60	110	130	K80	0 0 0 0 0 63
+k80	t	400	1600	2600	300	120	250	K80	0 30 45 57 63 0
+k80	d	200	1600	2600	60	100	170	K80	0 47 60 62 60 0
+k80	k	300	1990	2850	250	160	330	K80	0 53 43 45 45 0
+k80	g	200	1990	2850	60	150	280	K80	0 53 43 45 45 0
+k80	m	480	1270	2130	40	200	200	K80	nasal pole 270, nasal zero 450
+k80	n	480	1340	2470	40	300	300	K80	nasal pole 270, nasal zero 450

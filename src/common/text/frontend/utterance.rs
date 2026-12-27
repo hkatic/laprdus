@@ -1,8 +1,8 @@
 //! From the analysed words of a clause to the utterance the synthesizers
 //! take: the clause type, and the words flattened into one string of phones.
 
-use super::Word;
-use super::letters::{consonant_phone, eq, is_foreign_letter, is_vowel_letter};
+use super::letters::{eq, is_vowel_letter};
+use super::{Alphabet, Word};
 use crate::formant::phones::{Ph, Phone};
 use crate::prosody::{ClauseKind, Utterance};
 use crate::text::Punctuation;
@@ -65,22 +65,13 @@ pub fn finish_utterance(
     }
 
     let styles = word_styles(words);
-    // Whether the word said last can stand before a pause: a preposition
-    // without a vowel (s, k) cannot be said alone
-    let mut can_pause = false;
+    let pauses = if utt.word_pauses { pauses_between(words) } else { vec![false; words.len()] };
     let mut word_is_clitic = Vec::with_capacity(words.len());
     let mut syllable = 0usize;
     for (wi, word) in words.iter().enumerate() {
         word_is_clitic.push(word.clitic && !word.joined);
         let n = word.nuclei.len();
         let mut current = syllable; // consonants before the first vowel
-        let word_pause = utt.word_pauses && can_pause && !word.attached;
-        if !word.phones.is_empty() {
-            // (Slovenian v is a vowel before a consonant, u mestu, and is
-            // one consonant on paper all the same)
-            let one_consonant = matches!(word.w[..], [c] if !is_vowel_letter(c)) && !word.letter_name;
-            can_pause = n > 0 && !one_consonant;
-        }
         for (pi, &phone) in word.phones.iter().enumerate() {
             let mut phone = phone;
             // Wraps past 65,535 words, as the syllable does past 32,767
@@ -90,7 +81,7 @@ pub fn finish_utterance(
             // A short pause before the word, when something was said before it
             phone.break_before = pi == 0 && word.break_before && !word.joined && !utt.phones.is_empty();
             phone.item_break = phone.break_before && word.item_break;
-            phone.word_pause = pi == 0 && word_pause;
+            phone.word_pause = pi == 0 && pauses[wi];
             phone.style = styles[wi];
             phone.prominence = word.prominence;
             phone.word_syllables = group_syllables[group[wi]].min(255) as u8;
@@ -132,6 +123,27 @@ pub fn finish_utterance(
         }
     }
     word_is_clitic
+}
+
+/// Where the user's pause between words stands: for each word, whether one is
+/// before it. None is inside what is written together, or after a preposition
+/// without a vowel (s, k), which cannot be said alone.
+pub fn pauses_between(words: &[Word]) -> Vec<bool> {
+    // Whether the word said last can stand before a pause
+    let mut can_pause = false;
+    words
+        .iter()
+        .map(|word| {
+            let pause = can_pause && !word.attached;
+            if !word.phones.is_empty() {
+                // (Slovenian v is a vowel before a consonant, u mestu, and is
+                // one consonant on paper all the same)
+                let one_consonant = matches!(word.w[..], [c] if !is_vowel_letter(c)) && !word.letter_name;
+                can_pause = !word.nuclei.is_empty() && !one_consonant;
+            }
+            pause
+        })
+        .collect()
 }
 
 /// The style of each word (`Word::style`): never lower than that of the word
@@ -184,15 +196,19 @@ pub fn ensure_accent(words: &mut [Word]) {
 /// tell from the next letter, and a stop cannot be heard at all without a
 /// release.
 pub fn letter_sound(letter: &[char], vowel: impl Fn(char) -> Ph) -> Utterance {
+    letter_sound_in(letter, vowel, &Alphabet::SOUTH_SLAVIC)
+}
+
+/// [`letter_sound`] with the letters of a language's alphabet.
+pub fn letter_sound_in(letter: &[char], vowel: impl Fn(char) -> Ph, alphabet: &Alphabet) -> Utterance {
     let mut utt = Utterance { isolated_sound: true, syllable_count: 1, ..Utterance::default() };
     let (first, is_vowel) = match *letter {
-        ['l', 'j'] => (Ph::Lj, false),
-        ['n', 'j'] => (Ph::Nj, false),
-        ['d', 'ž'] => (Ph::Dzh, false),
-        [c] if is_foreign_letter(letter) || (!is_vowel_letter(c) && consonant_phone(c) == Ph::Sil) => return utt,
-        [c] if is_vowel_letter(c) => (vowel(c), true),
-        [c] => (consonant_phone(c), false),
-        _ => return utt,
+        [_] if alphabet.is_foreign(letter) => return utt,
+        [c] if alphabet.is_vowel(c) => (vowel(c), true),
+        _ => match (alphabet.consonant)(letter) {
+            Ph::Sil => return utt,
+            ph => (ph, false),
+        },
     };
     let phone = |ph: Ph, word_start: bool| Phone {
         ph,

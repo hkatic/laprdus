@@ -43,8 +43,8 @@ import java.util.Locale
 
 /**
  * Android TextToSpeechService implementation for system-wide TTS.
- * Speaks Croatian (hr-HR), Serbian (sr-RS), Bosnian (bs-BA) and Slovenian (sl-SI) with every
- * voice: the system sees one voice per (voice x language), named
+ * Speaks Croatian (hr-HR), Serbian (sr-RS), Bosnian (bs-BA), Slovenian (sl-SI) and Polish
+ * (pl-PL) with every voice: the system sees one voice per (voice x language), named
  * `<id>-<language>` (`zvonko-hr`, `djedo-sr`, `lika_velebit-bs`).
  *
  * This service allows other apps to use Laprdus as their TTS engine. The
@@ -504,10 +504,13 @@ class LaprdusTTSService : TextToSpeechService() {
 
     /**
      * Check if a language is supported.
-     * Supports Croatian (hr), Serbian (sr), Bosnian (bs) and Slovenian (sl).
+     * Supports Croatian (hr), Serbian (sr), Bosnian (bs), Slovenian (sl),
+     * Polish (pl) and Latin American Spanish (es-419): a Spanish request of
+     * any other region is spoken by the same profile, so it gets the language
+     * alone, not the country.
      *
      * The Android framework passes ISO3 codes on this boundary ("hrv"/"HRV",
-     * "srp"/"SRB", "bos"/"BIH", "slv"/"SVN"), while apps may pass ISO2 ("hr"/"HR"), so both
+     * "srp"/"SRB", "bos"/"BIH", "slv"/"SVN", "pol"/"POL", "spa"/"419"), while apps may pass ISO2 ("hr"/"HR"), so both
      * are accepted.
      *
      * For any other language this deliberately still reports LANG_AVAILABLE
@@ -550,6 +553,30 @@ class LaprdusTTSService : TextToSpeechService() {
                     TextToSpeech.LANG_AVAILABLE
                 }
             }
+            "pl", "pol" -> {
+                if (normalizedCountry == "pl" || normalizedCountry == "pol") {
+                    TextToSpeech.LANG_COUNTRY_AVAILABLE
+                } else {
+                    TextToSpeech.LANG_AVAILABLE
+                }
+            }
+            "es", "spa" -> {
+                if (normalizedCountry == "419") {
+                    TextToSpeech.LANG_COUNTRY_AVAILABLE
+                } else {
+                    TextToSpeech.LANG_AVAILABLE
+                }
+            }
+            // English (2026-12-08): the country chooses the accent, General
+            // American, Standard Southern British or General Australian;
+            // another country gets the accent nearest to it, or the user's
+            "en", "eng" -> {
+                if (Language.isEnglishCountry(country)) {
+                    TextToSpeech.LANG_COUNTRY_AVAILABLE
+                } else {
+                    TextToSpeech.LANG_AVAILABLE
+                }
+            }
             else -> TextToSpeech.LANG_AVAILABLE
         }
     }
@@ -575,7 +602,8 @@ class LaprdusTTSService : TextToSpeechService() {
      */
     override fun onLoadLanguage(lang: String, country: String?, variant: String?): Int {
         val available = onIsLanguageAvailable(lang, country, variant)
-        val language = selection.requestLanguage(lang)
+        val chosen = (cachedSettings ?: SettingsRepository.TTSSettings()).language
+        val language = selection.requestLanguage(Language.tag(lang, country), chosen, systemLocale().country)
 
         return try {
             if (!ensureConfiguredVoiceLoaded()) {
@@ -611,8 +639,9 @@ class LaprdusTTSService : TextToSpeechService() {
 
     /**
      * Get all available voices: every Laprdus voice in every language it
-     * speaks, named `<id>-<language>` with that language's locale (64 in
-     * all: the recorded voices do not speak Slovenian).
+     * speaks, named `<id>-<language>` with that language's locale (80 in
+     * all: the recorded voices do not speak Slovenian, Polish and Spanish, the
+     * singing ones Spanish).
      */
     override fun onGetVoices(): List<Voice> {
         val voices = mutableListOf<Voice>()
@@ -696,8 +725,8 @@ class LaprdusTTSService : TextToSpeechService() {
     ): String {
         val settings = cachedSettings ?: SettingsRepository.TTSSettings()
         return selection.defaultVoiceNameFor(
-            lang, Language.effective(settings.forceLanguage, settings.language, systemLocale()),
-            tts?.getAllVoices() ?: emptyList()
+            Language.tag(lang, country), Language.effective(settings.forceLanguage, settings.language, systemLocale()),
+            tts?.getAllVoices() ?: emptyList(), settings.language, systemLocale().country
         )
     }
 
@@ -821,7 +850,8 @@ class LaprdusTTSService : TextToSpeechService() {
                 // when the language is forced. Zvonko speaks for a voice that
                 // does not speak it.
                 val language = selection.languageFor(
-                    request.language, settings.forceLanguage, settings.language, systemLocale()
+                    Language.tag(request.language, request.country),
+                    settings.forceLanguage, settings.language, systemLocale()
                 )
                 engine.setLanguage(language)
                 spokenLanguage = language

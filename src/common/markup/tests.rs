@@ -92,11 +92,13 @@ fn nvdas_example() {
          <phoneme alphabet=\"ipa\" ph=\"phIpa\">phText</phoneme></voice></prosody></speak>",
     );
     assert_eq!(outline(&pieces), ["t1", "t2", "|", "c", "phText"]);
-    assert_eq!(style_of(&pieces, "t1"), Style::DEFAULT);
+    // (NVDA's language, which Laprdus speaks; not the German of the voice)
+    let english = Style { language: Some(Language::EnglishUs), ..Style::DEFAULT };
+    assert_eq!(style_of(&pieces, "t1"), english);
     near(style_of(&pieces, "t2").pitch, 2.0);
     near(style_of(&pieces, "t2").volume, 1.0); // the full level is the top
     assert_eq!(style_of(&pieces, "c").spelling, Spelling::Characters);
-    assert_eq!(style_of(&pieces, "phText"), Style::DEFAULT);
+    assert_eq!(style_of(&pieces, "phText"), english);
 }
 
 /// The values of Apple's `SSMLParser.swift`.
@@ -280,7 +282,13 @@ fn a_text_made_to_be_slow_is_not() {
 #[test]
 fn languages_and_voices() {
     let language = |text: &str| style_of(&parse(text), "x").language;
-    assert_eq!(language("<speak xml:lang=\"en-US\">x</speak>"), None);
+    assert_eq!(language("<speak xml:lang=\"de-DE\">x</speak>"), None);
+    assert_eq!(language("<speak xml:lang=\"pl\">x</speak>"), Some(Language::Polish));
+    assert_eq!(language("<speak xml:lang=\"es-MX\">x</speak>"), Some(Language::Spanish));
+    // English without a region is General American, but where English is
+    // spoken it is the accent there
+    assert_eq!(language("<speak xml:lang=\"en\">x</speak>"), Some(Language::EnglishUs));
+    assert_eq!(language("<speak xml:lang=\"en-GB\"><lang xml:lang=\"en\">x</lang></speak>"), Some(Language::EnglishGb));
     assert_eq!(language("<speak xml:lang=\"sr-RS\">x</speak>"), Some(Language::Serbian));
     assert_eq!(language("<speak><lang xml:lang=\"sl\">x</lang></speak>"), Some(Language::Slovenian));
     assert_eq!(language("<speak xml:lang=\"sl\"><lang xml:lang=\"de\">x</lang></speak>"), Some(Language::Slovenian));
@@ -666,8 +674,8 @@ fn tags_work_inside_ssml() {
 fn a_change_of_style_goes_to_the_edge_of_a_word() {
     let passage = |text: &str| match &steps(parse(text))[..] {
         [Step::Passage(passage)] => {
-            assert_eq!(passage.styles.len() - 1, passage.text.matches('\u{FDD3}').count());
-            passage.text.replace('\u{FDD3}', "#").split_whitespace().collect::<Vec<_>>().join(" ")
+            assert_eq!(passage.styles.len() - 1, passage.text.matches('\u{FDD5}').count());
+            passage.text.replace('\u{FDD5}', "#").split_whitespace().collect::<Vec<_>>().join(" ")
         }
         other => panic!("{other:?}"),
     };
@@ -695,11 +703,11 @@ fn a_change_of_style_goes_to_the_edge_of_a_word() {
 #[test]
 fn marks_come_back_to_their_words() {
     let read = |marked: &str, prepare: &dyn Fn(&str) -> String| {
-        let marked = marked.replace('#', "\u{FDD3}");
+        let marked = marked.replace('#', "\u{FDD5}");
         let (bare, places) = without_marks(&marked);
         let text = with_marks(&prepare(&bare), &bare, &places, prepare)?;
-        assert_eq!(text.matches('\u{FDD3}').count(), marked.matches('\u{FDD3}').count());
-        Some(text.replace('\u{FDD3}', "#").split_whitespace().collect::<Vec<_>>().join(" "))
+        assert_eq!(text.matches('\u{FDD5}').count(), marked.matches('\u{FDD5}').count());
+        Some(text.replace('\u{FDD5}', "#").split_whitespace().collect::<Vec<_>>().join(" "))
     };
     let numbers = |text: &str| {
         text.replace("25 kn", "dvadeset pet kuna")
@@ -739,7 +747,7 @@ fn marks_come_back_to_their_words() {
     }
     // The text without marks is the text there was
     for (marked, bare) in
-        [("a  \u{FDD3} b", "a b"), ("da, \u{FDD3}  a", "da, a"), ("Kraj. \u{FDD3} Novi", "Kraj. Novi")]
+        [("a  \u{FDD5} b", "a b"), ("da, \u{FDD5}  a", "da, a"), ("Kraj. \u{FDD5} Novi", "Kraj. Novi")]
     {
         assert_eq!(without_marks(marked).0, bare);
     }

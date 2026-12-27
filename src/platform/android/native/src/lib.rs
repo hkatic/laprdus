@@ -213,7 +213,7 @@ fn voice_loader(env: &mut JNIEnv, manager: &JObject) -> Option<impl FnMut(&str) 
 /// Windows installations that no APK has.
 fn bundled_dictionary_names() -> impl Iterator<Item = String> {
     Kind::ALL.into_iter().filter_map(Kind::bundled_file).flat_map(|name| {
-        std::iter::once(None).chain(Language::ALL.map(Some)).map(move |language| language_file(name, language))
+        std::iter::once(None).chain(Language::DICTIONARIES.map(Some)).map(move |language| language_file(name, language))
     })
 }
 
@@ -238,6 +238,22 @@ pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeCheckAc
         Ok(report) if report.rejected > 0 => java_string(&mut env, &report.first_error),
         _ => std::ptr::null_mut(),
     }
+}
+
+/// Whether the engine can spell a language ("hr", "pl" ...) by the sounds of
+/// its letters: only a language spelled phonemically. Polish is spelled by
+/// the letter names whatever the switch says (the maintainer's rule of
+/// 2026-12-02), and the settings screen does not show the switch then. A
+/// tag the engine does not know shows the switch, as before.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeLanguageSpellsBySound(
+    mut env: JNIEnv,
+    _class: JObject,
+    tag: JString,
+) -> jboolean {
+    let tag = text(&mut env, &tag);
+    let by_sound = catch_unwind(|| Language::parse(&tag).is_none_or(Language::spells_by_sound)).unwrap_or(true);
+    jboolean::from(by_sound)
 }
 
 #[unsafe(no_mangle)]
