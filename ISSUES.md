@@ -15,14 +15,14 @@ Nothing at the moment.
 
 ## Fixed, waiting for confirmation
 
-### I-200 Words the maintainer marked in the accent queue and the test results
+### I-200 *Košarica* and its family, the last of the words the maintainer marked
 
 - **Where:** the engine, Croatian, Serbian and Bosnian
-- **Reported:** the maintainer, 2026-12-26 (51 lines of the Croatian accent queue, and some 35 words in the results of the listening test) and 2026-12-27 (seven words in the results of the next one; everything else of the first round is confirmed, and I-125 in Croatian, I-130, I-132, I-140 and I-199 with it)
-- **Now, 2026-12-27:** *pròizvod* in every case, *zàgovornik, úvjet, kljȗč kljúčevi, stȏl, tablèta*, with their paradigms and the words formed from them (`docs/formant.md`, "The test results, 27 December 2026"). *Proizvodi* and *proizvode* are told apart from the verb (*Tvrtka proìzvodi hranu*)
-- **Not changed:** *kartica*, marked short, is short already (100 ms, a long *a* 141); the *r* behind it may make it sound long. The listening test asks about other words of the kind
-- **Checked:** every word with its whole paradigm, in the three languages; of the 120,000 commonest spellings only these words moved
-- **Tests:** `the_test_results_of_2026_12_27`, `the_accent_queue_and_the_test_results_of_2026_12_26` (`src/common/languages/tests.rs`)
+- **Reported:** the maintainer, 2026-12-27, in the results of the third listening test: *Košarica*, not *košArica*. The words of the accent queue and of the results of 2026-12-26 and 2026-12-27 before it are confirmed, *kartica* too, which stays as it was
+- **Was:** in no list, so the rules for *-ica* and *-ar* stressed the second syllable: *košàrica, košára*; *košarka, košarkaški, košarkašica* had the first
+- **Now:** *kòšarica, kòšara* (G pl *kȍšara*), *kòšarka, košàrkaški, košarkàšica, košàrački, košaráštvo*, as in Školski rječnik and HJP, in every case (`docs/formant.md`, "The test results, 27 December 2026")
+- **Checked:** every form in the three languages; of the 120,000 commonest spellings only 27 forms of these words moved
+- **Tests:** `the_test_results_of_2026_12_27` (`src/common/languages/tests.rs`)
 - **Fixed in:** the commit of this entry
 - **To confirm:** by ear
 

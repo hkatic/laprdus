@@ -26,15 +26,14 @@ Decisions (the maintainer's, 2026-12-26):
 
 In order:
 
-1. [x] The accent queue and the words of the results of both days (I-200; the commit of this entry)
-2. [ ] The maintainer's check by ear of the words of 27 December, and what is left of the test file
+1. [x] *Košarica* and the words formed from *koš* (I-200; the commit of this entry)
+2. [ ] The maintainer's check of them by ear, and what is left of the test file
 
-Confirmed on 2026-12-27 and removed: I-130, I-132, I-140 and I-199, and I-125 for Croatian.
+Confirmed on 2026-12-27 and removed: I-130, I-132, I-140 and I-199, I-125 for Croatian, and every word of I-200 before *košarica*.
 
 Questions for the maintainer:
 
-- [ ] Should the common nouns and adjectives be compared with the dictionaries, as the verbs were (I-199)? Of the 371 commonest 28 that are in no list have another syllable or length than Školski rječnik (*broj, dom, gost, klub, banka, kriza, promet, republika, demokratski*); the words of 27 December were such words too
-- [ ] Is a short vowel before *r* and a consonant heard as long in other words than *kartica*? If so, it is the length of the *r* there, and not the accent
+- [ ] Should the common nouns and adjectives be compared with the dictionaries, as the verbs were (I-199)? Of the 371 commonest 28 that are in no list have another syllable or length than Školski rječnik (*broj, dom, gost, klub, banka, kriza, promet, republika, demokratski*); the words of 27 December were such words too, *košarica* the last
 
 Left for later:
 
