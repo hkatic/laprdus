@@ -2103,7 +2103,7 @@ zȁkonodavstvo*) more often than too late (*kultùran, analitíčar*).
 - **The table**, `tables/stress.txt`, holds only what the rules have otherwise. Two
   accents of one spelling stay out of it, and with the rules that read the clause.
   Ekavian and ikavian spellings come to it through `tables/jat.txt`.
-- **The lock.** `tests/accents/confirmed.txt` has the 7,180 words the maintainer or a
+- **The lock.** `tests/accents/confirmed.txt` has the 7,220 words the maintainer or a
   tester has marked or confirmed; `the_confirmed_words_keep_their_accents` fails when
   one changes.
 - **The rules** for endings were compared with the same evidence: see
