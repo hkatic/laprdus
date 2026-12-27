@@ -415,7 +415,7 @@ pub(crate) static VERBS: &[&str] = &[
     "prob'i:j=a<p", "zanem'a:r=i<p", "/izvir=te", "/istjec=t", "popr'i:m=a<p", "izb'i:j=a<p",
     "prednj'a:č=i<", "/okup=i", "/opad=a", "isp'u:št=a<p", "/ustaj=te", "obn'a:š=a<", "odg'a:đ=a<p",
     "prigov'a:r=a<", "n/abavlj=a", "d/otic=t", "zagr'eb=apn", "s/astavlj=a", "zaob'ilaz=i",
-    "op'u:št=a<p", "/uvjetov=t", "/uvjetuj=e", "za'igr=a<p", "pr/ezir=te", "d/opir=te", "isp'i:t=a<p",
+    "op'u:št=a<p", "/u:vjetov=t", "/u:vjetuj=e", "za'igr=a<p", "pr/ezir=te", "d/opir=te", "isp'i:t=a<p",
     "z/ahvać=a", "pr/odir=te", "/otim=a", "/ustraj=te", "gr/anič=i", "uv'i:đ=a<p", "/uzvrać=a",
     "pr/osvjedov=t", "pr/osvjeduj=e", "dos'e:g=u<p", "os'u:š=i<p", "razdv'a:j=a<p", "vel'ič=ap",
     "ustan'ov=i<pn", "pr/iček=a", "šk^olov=t", "šk^oluj=e", "pr/i:lič=i", "pr/omisl=i", "p/ovjerov=t",
