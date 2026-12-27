@@ -2605,7 +2605,14 @@ they had the short first syllable of every word the voices do not know.
 *kartica* was marked short, which it is (*kàrtica*): its *a* lasts 100 ms at
 the normal rate, a long one 141. The *r* before a consonant adds some 50 ms of
 sound like a vowel's, which is the likely reason why it was heard as long; left
-as it is until the maintainer has heard other words of the kind.
+as it is, which the maintainer confirmed later that day, with *partija, verzija,
+marka, morski*.
+
+*košarica* was the one word marked in the results after these (the rest is
+confirmed): *kòšarica* in every case, not *košàrica*, as in Školski rječnik and
+HJP. From the same sources *kòšara* (G pl *kȍšara* behind a number or *mnogo*),
+*kòšarka, košàrkaški, košarkàšica*, and HJP's *košàrački, košaráštvo*;
+*košàrkaš, košarkáša* was right already.
 
 *proizvodi* and *proizvode* are the noun's or the verb's by the clause
 (`they_produce()` in `clause.rs`): *Naši proizvodi, Proizvodi su skupi, Kupujem

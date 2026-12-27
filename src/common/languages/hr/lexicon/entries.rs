@@ -2624,6 +2624,12 @@ pub(super) static ENTRIES: &[&str] = &[
     // has the syllable of the other loans in -et (pàket, pakéta) in the forms
     // the two share
     "tabl/et|a|e|i|u|o|om|ama|ima", "t/ablet",
+    // The maintainer: Košarica on the first syllable, as Školski and HJP have it
+    // (kòšarica); with it kòšara, G pl kȍšārā (clause.rs), kòšārka, košàrkāškī,
+    // košarkàšica, and HJP's košàrāčkī, košaráštvo. košàrkaš košarkáša is a rule
+    "k/ošaric|a|e|i|u|o|om|ama", "k/ošar|a|e|i|u|o|om|ama", "k/ošark|a|e|i|u|o|om|ama", "k/ošarci",
+    "koš/arkašk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "košark/ašic|a|e|i|u|o|om|ama",
+    "koš/aračk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "košar/a:štv|o|a|u|om",
     // ---- Irregular verbs, from the comparison with Školski rječnik of 26 December
     // 2026 (ISSUES.md I-199; the regular ones are in verbs.rs) ----
     // Školski rječnik izvúčem, izvúkū, izvúci, izvùčen, ìzvūkao, like povúčem above
