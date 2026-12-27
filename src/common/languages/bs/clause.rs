@@ -1819,12 +1819,19 @@ fn homographs(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>], p
             "anketa",
             "vještina",
             "veština",
+            "tableta",
+            "cigareta",
         ]) && plural_genitive_cue(previous)
         {
             // Homographic G plurals: žiráfā, pážnjā, nȁbāvā,
             // drúštvā, vúkā, vrágā, kompònēntā, zvúkā, snȋmkā, komódā and
-            // rȁstāvā, stáblā, ankétā, vještínā (Školski rječnik).
-            let stress = usize::from(is(&["žirafa", "komponenta", "komoda", "anketa", "vještina", "veština"]));
+            // rȁstāvā, stáblā, ankétā, vještínā, tablétā, cigarétā (Školski
+            // rječnik).
+            let stress = if is(&["cigareta"]) {
+                2
+            } else {
+                usize::from(is(&["žirafa", "komponenta", "komoda", "anketa", "vještina", "veština", "tableta"]))
+            };
             word.stress = Some(stress);
             word.accent = if is(&["nabava", "snimka", "rastava"]) { Accent::Falling } else { Accent::Rising };
             word.set_long(stress, !is(&["nabava", "komponenta", "rastava"]));
@@ -3478,6 +3485,8 @@ fn readings_of_the_queue_of_2026_12_26(words: &mut [Word], spelling: &[Vec<char>
             swears(a).then_some((0, Accent::Rising, false))
         } else if is(&["prolazi", "prolaze", "propusti", "propuste"]) {
             passages_or_omissions(a).then_some(LONG_RISING)
+        } else if is(&["proizvodi", "proizvode"]) {
+            they_produce(a).then_some((1, Accent::Rising, false))
         } else if is_one_of(&words[i].w, &["dela", "dijela", "delu", "dijelu", "delom", "dijelom"]) {
             works_or_deeds(&words[i].w, a).then_some(SHORT)
         } else {
@@ -3601,6 +3610,45 @@ fn passages_or_omissions(a: Around) -> bool {
                 || (w[w.len() - 2] == 'n' && !is_vowel_letter(w[w.len() - 3])))
     });
     a.is(-1, before) && !a.is(1, &["se", "ga", "je", "ih", "kroz"]) || adjective && !a.is(1, &["kroz"])
+}
+
+/// The verb proìzvodi, proìzvode beside the noun pròizvod (the maintainer,
+/// 27 December 2026): Tvrtka proizvodi hranu, Proizvodi se u Kini, krave koje
+/// proizvode mlijeko; but Naši proizvodi, Proizvodi su skuplji, Kupujem
+/// proizvode. Read on the 74 of them in hr500k and SETimes.SR.
+fn they_produce(a: Around) -> bool {
+    const WHO: &[&str] = &[
+        "koji", "koja", "koje", "što", "šta", "tko", "ko", "da", "ne", "on", "ona", "ono", "oni", "one", "ga", "ih",
+        "ju", "još", "uvijek", "uvek", "također", "takođe", "sami", "sebi", "ljudi", "mi", "ti",
+    ];
+    // Proizvodi hranu, proizvode struju; not proizvode u, proizvodi su
+    let object = a.word(1).is_some_and(|w| w.len() > 3 && w[w.len() - 1] == 'u' && !ends_with(w, "ju"))
+        || a.is(1, &["struju", "energiju", "se", "li", "ga", "ih", "ju"]);
+    if a.is(0, &["proizvode"]) {
+        let who = a.is(-1, WHO) && !(a.is(-1, &["one"]) && a.is(-2, &["za", "na", "u", "sve"]));
+        let several =
+            a.ends(-1, &["ice", "ije", "tke", "jke"]) || a.is(-1, &["krave", "pčele", "firme", "zemlje", "države"]);
+        return who
+            || a.is(-1, &["se"])
+            || a.is(-2, &["se"]) && (!a.ends(-1, &["e"]) || a.is(-1, &["inače", "danas"]))
+            || several
+            || object;
+    }
+    if object && !a.is(1, &["se"]) {
+        return true;
+    }
+    // Many things: su, koji su, postaju, mogu
+    let many = a.is(1, &["su", "nisu", "jesu", "koji", "kojima", "kojih", "mogu", "moraju", "trebaju", "imaju", "bi"])
+        || a.ends(1, &["aju", "uju", "eju"])
+        || a.is(-1, &["su", "nisu", "jesu", "postoje", "nude", "koriste", "nalaze", "kriju", "ovo", "to"])
+        || a.ends(-1, &["aju", "uju"]);
+    let whose = a.ends(-1, &["ski", "čki", "ški", "vi", "ti", "ni", "ji", "ši"])
+        || a.is(-1, &["dobri", "stari", "drugi", "neki", "mnogi", "mali", "ostali", "skupi", "jeftini"]);
+    if many || (whose && !a.is(-1, WHO) && !a.is(-1, &["ni", "niti"])) {
+        return false;
+    }
+    // The head of a sentence or a heading: Proizvodi, Proizvodi za kosu
+    object || a.word(-1).is_some_and(|w| !is_one_of(w, &["i", "ili", "te"]))
 }
 
 const DATIVES: &[&str] = &["mi", "ti", "mu", "joj", "nam", "vam", "im"];

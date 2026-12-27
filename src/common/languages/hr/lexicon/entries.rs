@@ -561,11 +561,12 @@ pub(super) static ENTRIES: &[&str] = &[
     // Ègipat, Ègipta in every case against the rule for -at; ègipatskī,
     // Ègipćanin, Ègipćani, Ègipćānka
     "/egip*", "/egipatsk*", "/egipćan*", "/egipćank*",
-    // proizvòdnja in every case; proìzvod, proìzvoda (an exact paradigm: a
-    // stem would take proizvòditi, proizvòdio). The adjective stays on the
-    // first syllable as in HJP (prȍizvodnī). The verbs are in VERBS, except
-    // proìzvesti, proìzveo and the verbal noun proìzvođēnje
-    "proizv'odnj*", "pro'izvod||a|u|om|e|i|ima|eći",
+    // proizvòdnja in every case; the noun proizvod is with the test results of
+    // 27 December 2026 below (an exact paradigm: a stem would take proizvòditi,
+    // proizvòdio). The adjective stays on the first syllable as in HJP
+    // (prȍizvodnī). The verbs are in VERBS, except proìzvesti, proìzveo and the
+    // verbal noun proìzvođēnje
+    "proizv'odnj*", "pro'izvodeći",
     "pro'izve|sti|st|o|la|lo|li|le|vši|šću|šćeš|šće|šćemo|šćete", "pro'izvođenj*",
     // vòdīč, but vodíča, vodíči in the other cases; poluvòdīč the same
     "v/odič", "vod'i:č|a|u|em|i|e|ima", "poluv'odič", "poluvod'i:č|a|u|em|i|e|ima",
@@ -2526,7 +2527,7 @@ pub(super) static ENTRIES: &[&str] = &[
 
     // ---- The queue and the test results of 26 December 2026 (ISSUES.md I-200) ----
     // The maintainer's marks, the other forms from HJP and Školski rječnik. A
-    // mark departs from both in proizvoda, prolaz, stupac and članak (short,
+    // mark departs from both in prolaz, stupac and članak (short,
     // long in the other cases), građevina's kin, investitor, prevarant,
     // propust, žiri, mljekarnica, korištenje, ostavljanje, pokriven, umetanje
     "b^olestan", "b^olesn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "bol/esničk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
@@ -2542,8 +2543,6 @@ pub(super) static ENTRIES: &[&str] = &[
     "l/udil|o|a|u|om|ima", "l/u:dnic|a|e|i|u|o|om|ama", "pol/u:d|jeti|jet|io|jela|jelo|jeli|jele|jevši",
     "pol/u:d|eti|et|eo|ela|elo|eli|ele|evši",
     "m^o:r|e|u|em|ima", "p^i:n||a|u|om", "p/i:nov|i|a|e|ima",
-    // The mark is the genitive's alone; proìzvod in the other cases
-    "pr/oizvoda",
     // prȍlazi and prȍlaze are the verb's, but for "kroz prolaze"
     "pr/o:laz||a|u|om|ima", "pr/o:lazni|k|ka|ku|kom|ke|če|ci|cima", "pr/o:laznic|a|e|i|u|o|om|ama",
     "r/a:zred||a|u|om|i|e|ima", "r/a:zredn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "r/a:zredni|k|ka|ku|kom|ke|če|ci|cima",
@@ -2591,10 +2590,9 @@ pub(super) static ENTRIES: &[&str] = &[
     "rij^e:čn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "r/ije:dak", "r/ije:tk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "lj^epš|i|a|e|u|eg|ega|em|emu|oj|om|ih|im|ima", "l/ije:pljenj|e|a|u|em",
     "b/ije:ljenj|e|a|u|em", "b/ije:lac", "b/ije:lc|a|u|em|i|e|ima", "mlj/ekar", "mlj/ekarsk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     // Formed from words of the queue and the test results, as HJP has them:
-    // kúpnja, prólazan, prólaznōst, šétnjica, zagovòrnīk (G zagovorníka)
+    // kúpnja, prólazan, prólaznōst, šétnjica
     "k/u:pnj|a|e|i|u|o|om|ama", "pr/o:lazan", "pr/o:lazn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
-    "pr/o:laznost||i|ima", "pr/o:laznošću", "š/e:tnjic|a|e|i|u|o|om|ama", "zagov/ornik", "zagovorn/i:|ka|ku|kom|ke|ci|cima",
-    "zagov/ornic|a|e|u|o|om|ama", "zagov/orničk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "pr/o:laznost||i|ima", "pr/o:laznošću", "š/e:tnjic|a|e|i|u|o|om|ama",
     "pr/e:dsjedništava", "pr/e:dsedništava",
     // Školski rječnik and HJP: prijȇvara, and prȅvara beside it
     "pr^ije:var|a|e|i|u|o|om|ama", "pr^evar|a|e|u|o|om|ama",
@@ -2604,6 +2602,28 @@ pub(super) static ENTRIES: &[&str] = &[
     // Croatian says one syllable back, as gorbačòv is Gòrbačov
     "čajk/ovsk|ij|i|og|oga|om|ome|omu|im|a|u", "dostoj/evsk|ij|i|og|oga|om|ome|omu|im|a|u",
     "val/ens|a|e|i|u|o|om", "val/es|a|e|i|u|o|om", "/erdogan||a|u|om|e|ov|ova|ovo|ovi|ove|ovu", "br/ašov||a|u|om",
+    // ---- The test results of 27 December 2026 (ISSUES.md I-200) ----
+    // proizvod on the first syllable in every case, as the maintainer hears it
+    // (HJP, Školski proìzvod); proìzvodi and proìzvode are the verb's, by the
+    // clause (they_produce() in clause.rs)
+    "pr/oizvod||a|u|om|e|i|ima",
+    // Školski zàgovornīk, zàgovornica (HJP zagovòrnīk)
+    "z/agovorni|k|ka|ku|kom|ke|ci|cima", "z^agovorniče", "z/agovornic|a|e|i|u|o|om|ama",
+    "z/agovorničk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "z/agovorništv|o|a|u|om",
+    // HJP úvjet, predúvjet, úvjetan, úvjetovati (Školski ùvjet), but bȅzuvjetan
+    "/u:vjet||a|u|om|i|e|ima", "pred/u:vjet||a|u|om|i|e|ima", "/u:vjetan", "/u:vjetn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "/u:vjetnost||i|ima", "/u:vjetnošću", "/u:vjetovanost||i|ima", "/u:vjetovanošću", "/u:vjetovanj|e|a|u|em",
+    "b^ezuvjetan", "b^ezuvjetn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    // Školski and HJP kljȗč, kljúča, kljúčevi; Školski kljȕčan
+    "klj^u:č", "klj/u:č|a|u|em|i|e|ima", "klj/u:čev|i|a|e|ima", "klj^učan", "klj^učn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "klj/učić||a|u|em|i|e|ima", "klj/učar", "ključ/a:r|a|u|em|e|i|ima",
+    // Školski and HJP stȏl, stòla, stòlovi; stȏlnī, stȏlnjāk; stòlac, stólca
+    "st^o:l", "st/ol|a|u|om|e", "st/olov|i|e|ima", "st^olova", "st^o:ln|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "st^o:lnja|k|ka|ku|kom|ke|ci|cima", "st/olac", "st/o:lc|a|u|em|i|e|ima", "st^olaca",
+    // Školski and HJP tablèta, G pl tablétā (clause.rs). The device, in neither,
+    // has the syllable of the other loans in -et (pàket, pakéta) in the forms
+    // the two share
+    "tabl/et|a|e|i|u|o|om|ama|ima", "t/ablet",
     // ---- Irregular verbs, from the comparison with Školski rječnik of 26 December
     // 2026 (ISSUES.md I-199; the regular ones are in verbs.rs) ----
     // Školski rječnik izvúčem, izvúkū, izvúci, izvùčen, ìzvūkao, like povúčem above
@@ -2698,7 +2718,7 @@ pub(super) static ENTRIES: &[&str] = &[
     "uš'iven||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "zaš'iven||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     // The commands of verbs in -uj- and -staj-, which end with their stem (Školski: òblikūj, odùstāj); zagrèbati beside Zágreb
     "/oblikuj||mo|te", "/odlikuj||mo|te", "^imenuj||mo|te", "/obiluj||mo|te", "n/a:likuj||mo|te",
-    "/uvjetuj||mo|te", "pr/osvjeduj||mo|te", "p/osreduj||mo|te", "pr/o:metuj||mo|te", "d/olikuj||mo|te",
+    "/u:vjetuj||mo|te", "pr/osvjeduj||mo|te", "p/osreduj||mo|te", "pr/o:metuj||mo|te", "d/olikuj||mo|te",
     "p^ametuj||mo|te", "n/a:stoj||mo|te", "od'ustaj||mo|te", "za'ostaj||mo|te", "iz'ostaj||mo|te",
     "pre'ostaj||mo|te", "zagr'eb|ati|at|ala|alo|ali|ale|am|aš|amo|ate|aju|aj|ajmo|ajte",
     // Adjectives and nouns the rules for -ovan, -isan and the verbs above would take (HJP ùgovor, ìzazōvan, òdaziv, òbrazovān)

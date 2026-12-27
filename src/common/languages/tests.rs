@@ -4690,7 +4690,7 @@ fn the_accent_queue_and_the_test_results_of_2026_12_26() {
         "dnȇvnik", "dòbiva", "dòbivam", "dòbivamo", "dobívati", "dobívaju", "dóza", "dóze", "dózama", "krùmpir",
         "krumpíra", "krumpíri", "krumpírom", "kúna", "kúne", "kúnama", "kúpac", "kúpca", "kúpci", "kúpcima", "kȗpaca",
         "kúpnja", "kúpnju", "lȗd", "lúda", "lȗdi", "lȗdo", "lȗdim", "mȏre", "mȏra", "mȏru", "mȏrem", "pȋn", "pȋna",
-        "pȋnom", "pròizvoda", "proìzvod", "proìzvodi", "proìzvodima", "prólaz", "prólaza", "prólazu", "prólaznik",
+        "pȋnom", "prólaz", "prólaza", "prólazu", "prólaznik",
         "prólaznici", "prólazna", "prólaznost", "pròpisano", "pròpisan", "pròpisane", "rázred", "rázreda", "rázredima",
         "rázredni", "sájam", "sájma", "sájmovi", "sájamski", "stùpac", "stúpcem", "stúpca", "stúpci", "stúpcima",
         "stȗpaca", "ȗra", "ȗre", "ȗru", "ȗrama", "vȃn", "zájam", "zájma", "zájmovi", "zvȗčnicima", "zvȗčnik",
@@ -4707,7 +4707,7 @@ fn the_accent_queue_and_the_test_results_of_2026_12_26() {
         "ùmetanje", "ùmetanja", "instrùment", "instrùmenta", "paùzira", "pauzírati", "prédsednik", "prédsjednik",
         "prédsjednica", "prédsedništvo", "èvropski", "èuropski", "èvropskoga", "pròveri", "pròvjeri", "pròveriti",
         "òsvježeno", "òsveženo", "izgòvaraj", "izgòvaram", "izgovárati", "kontròlira", "kontrolírati", "dàljinski",
-        "dàljinskim", "ùpita", "upítati", "zagovòrnik", "zagovorníka",
+        "dàljinskim", "ùpita", "upítati",
     ];
     // Stressed on the first syllable, with the second long after it
     const LONG_AFTER: &[(&str, usize)] = &[("junak", 1), ("nivo", 1)];
@@ -4727,6 +4727,51 @@ fn the_accent_queue_and_the_test_results_of_2026_12_26() {
         for &(text, long) in LONG_AFTER {
             let vowels = nuclei(&read(&frontend, text));
             assert!(vowels[0].stressed && !vowels[0].is_long && vowels[long].is_long, "{language:?} {text}");
+        }
+    }
+}
+
+/// The words the maintainer corrected in the results of 27 December 2026
+/// (ISSUES.md I-200), with their paradigms and what is formed from them, and
+/// proizvodi and proizvode, the noun's or the verb's by the clause.
+#[test]
+fn the_test_results_of_2026_12_27() {
+    // The sentence, the word asked about, and how it is read
+    #[rustfmt::skip]
+    let cases: &[(&str, u16, &str)] = &[
+        ("Proizvod je nov", 0, "pròizvod"), ("proizvodu", 0, "pròizvodu"), ("proizvodom", 0, "pròizvodom"),
+        ("Popis svih proizvoda", 2, "pròizvoda"), ("PROIZVODIMA", 0, "pròizvodima"),
+        ("Proizvodi", 0, "pròizvodi"), ("Naši proizvodi su skupi", 1, "pròizvodi"),
+        ("Mliječni proizvodi", 1, "pròizvodi"), ("Proizvodi za kosu", 0, "pròizvodi"),
+        ("Dodajte proizvode u košaricu", 1, "pròizvode"), ("Kupujem ekološke proizvode", 2, "pròizvode"),
+        ("Tvrtka proizvodi hranu", 1, "proìzvodi"), ("Proizvodi se u Kini", 0, "proìzvodi"),
+        ("Auto koji se proizvodi u Kini", 3, "proìzvodi"), ("Krave proizvode mlijeko", 1, "proìzvode"),
+        ("Oni ne proizvode ništa", 2, "proìzvode"), ("Pčele koje proizvode med", 2, "proìzvode"),
+        ("proizvođač", 0, "proizvòđač"), ("proizvodnja", 0, "proizvòdnja"), ("proizvoditi", 0, "proizvòditi"),
+        ("proizvodeći", 0, "proìzvodeći"), ("proizvodni", 0, "prȍizvodni"),
+        ("Zagovornik mira", 0, "zàgovornik"), ("zagovornika", 0, "zàgovornika"), ("zagovornici", 0, "zàgovornici"),
+        ("zagovornica", 0, "zàgovornica"), ("zagovornički", 0, "zàgovornički"), ("Zagovaram mir", 0, "zagòvaram"),
+        ("Prihvaćam uvjete", 1, "úvjete"), ("uvjet", 0, "úvjet"), ("UVJETIMA", 0, "úvjetima"),
+        ("uvjetno", 0, "úvjetno"), ("uvjetan", 0, "úvjetan"), ("uvjetovano", 0, "úvjetovano"),
+        ("uvjetuje", 0, "úvjetuje"), ("preduvjeti", 0, "predúvjeti"), ("bezuvjetno", 0, "bȅzuvjetno"),
+        ("Izvučem karticu iz utora", 1, "kàrticu"), ("Izvuci karticu iz utora", 1, "kàrticu"),
+        ("Ne zaboravi ključeve", 2, "kljúčeve"), ("Ključ je u bravi", 0, "kljȗč"), ("ključa", 0, "kljúča"),
+        ("ključem", 0, "kljúčem"), ("Deset ključeva", 1, "kljúčeva"), ("ključni", 0, "kljȕčni"),
+        ("ključna", 0, "kljȕčna"), ("ključić", 0, "kljùčić"),
+        ("Stol za jednog do četiri gosta", 0, "stȏl"), ("stola", 0, "stòla"), ("Na stolu je knjiga", 1, "stòlu"),
+        ("stolovi", 0, "stòlovi"), ("stolno", 0, "stȏlno"), ("stolnjak", 0, "stȏlnjak"), ("stolca", 0, "stólca"),
+        ("Popij jednu do dvije tablete", 4, "tablète"), ("tableta", 0, "tablèta"), ("tabletama", 0, "tablètama"),
+        ("Popio je pet tableta", 3, "tabléta"), ("Popušio je pet cigareta", 3, "cigaréta"),
+        ("Tablet je na stolu", 0, "tàblet"),
+    ];
+    for language in THREE {
+        let frontend = Frontend::new(language);
+        for &(text, word, marked) in cases {
+            let (stress, wanted) = (stress_of(&read(&frontend, text), word), stress_of(&read(&frontend, marked), 0));
+            assert_eq!(wanted.len(), 1, "{marked}");
+            let same = matches!((&stress[..], &wanted[..]), ([(a, tone, x)], [(b, wish, y)])
+                if a == b && x == y && (tone == wish || *tone == Accent::Neutral));
+            assert!(same, "{language:?} {text}: {stress:?}, not {marked}");
         }
     }
 }
