@@ -14,7 +14,7 @@ They do not run yet: steps on the maintainer's side are open, and they are not a
 - At the second night, the first is still on the page (I-113).
 - With the Apple secrets: the build reaches the testers' groups (I-105), and "Re-run failed jobs" of a night whose upload went through (I-102).
 
-## The results of the listening test (2026-12-26)
+## The results of the listening test (2026-12-26 and 27)
 
 The maintainer went through the listening test and wrote 51 lines into the Croatian accent queue. What they confirmed is removed from here and from ISSUES.md, with the 14 issues they left to Claude to test (I-9, I-62 to I-68, I-70 to I-73, I-114, I-136): each was run with a settings folder of its own, through the command-line program, the SAPI5 driver, the Configurator and the NVDA driver, and I-9 with the configuration code of the installed NVDA.
 
@@ -26,11 +26,15 @@ Decisions (the maintainer's, 2026-12-26):
 
 In order:
 
-1. [x] One set of accents for the three languages (I-199; the commit of this entry)
-2. [x] The accent queue and the words of the results (I-200; the commit of this entry)
-3. [x] Ranges behind a verb: *Igra ima 1-6 igrača*, *Traje 1-2 godine* (I-125, I-140; the commit of this entry)
-4. [x] SAPI5 finds the voice for every language id (I-132; the commit of this entry)
-5. [ ] The maintainer's check by ear, with one text file, as before
+1. [x] The accent queue and the words of the results of both days (I-200; the commit of this entry)
+2. [ ] The maintainer's check by ear of the words of 27 December, and what is left of the test file
+
+Confirmed on 2026-12-27 and removed: I-130, I-132, I-140 and I-199, and I-125 for Croatian.
+
+Questions for the maintainer:
+
+- [ ] Should the common nouns and adjectives be compared with the dictionaries, as the verbs were (I-199)? Of the 371 commonest 28 that are in no list have another syllable or length than Školski rječnik (*broj, dom, gost, klub, banka, kriza, promet, republika, demokratski*); the words of 27 December were such words too
+- [ ] Is a short vowel before *r* and a consonant heard as long in other words than *kartica*? If so, it is the length of the *r* there, and not the accent
 
 Left for later:
 
@@ -81,21 +85,13 @@ Left for later:
 - [ ] A range of prices with a scale behind it: *$5–10 milijuna*
 - [ ] A program's version whose name is not in the list, at the end of a sentence
 
-## An eleventh code review of `beta` (2026-12-25)
-
-Seven findings, I-135 to I-141; one is left to confirm:
-
-1. [x] The gender in ranges from 1 to 5 or more: *1-6 igrača* (I-140; the commit of this entry)
-
 ## A tenth code review of `beta` (2026-12-25)
 
-Twelve findings, I-123 to I-134; five are left to confirm:
+Twelve findings, I-123 to I-134; three are left to confirm:
 
-1. [x] Ranges that begin with 1: *1-2 dana* (I-125; the commit of this entry)
-2. [x] Letters of neighbouring languages: *Erdoğan* (I-130; the commit of this entry)
-3. [x] SAPI5: the language ids of Serbian (I-132; the commit of this entry)
-4. [x] The CLI and arguments that are not UTF-8 (I-133; the commit of this entry)
-5. [x] Android: a slider moved twice quickly (I-134; the commit of this entry)
+1. [x] Ranges that begin with 1, in Slovenian: *1–3 leta* (I-125; 1f75b300)
+2. [x] The CLI and arguments that are not UTF-8 (I-133; the commit of this entry)
+3. [x] Android: a slider moved twice quickly (I-134; the commit of this entry)
 
 ## The tests
 
