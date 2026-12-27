@@ -4823,6 +4823,15 @@ fn the_test_results_of_2026_12_27() {
         ("Popij jednu do dvije tablete", 4, "tablète"), ("tableta", 0, "tablèta"), ("tabletama", 0, "tablètama"),
         ("Popio je pet tableta", 3, "tabléta"), ("Popušio je pet cigareta", 3, "cigaréta"),
         ("Tablet je na stolu", 0, "tàblet"),
+        // The next results, of the same day
+        ("Dodajte proizvode u košaricu", 3, "kòšaricu"), ("Košarica je prazna", 0, "kòšarica"),
+        ("KOŠARICE", 0, "kòšarice"), ("košarici", 0, "kòšarici"), ("košaricom", 0, "kòšaricom"),
+        ("košaricama", 0, "kòšaricama"), ("Košara je puna", 0, "kòšara"), ("košare", 0, "kòšare"),
+        ("košaru", 0, "kòšaru"), ("košarama", 0, "kòšarama"), ("Kupi pet košara", 2, "kȍšara"),
+        ("košarka", 0, "kòšarka"), ("košarku", 0, "kòšarku"), ("košarci", 0, "kòšarci"),
+        ("košarkaš", 0, "košàrkaš"), ("košarkaša", 0, "košarkáša"), ("košarkaši", 0, "košarkáši"),
+        ("košarkaški", 0, "košàrkaški"), ("Košarkaška momčad", 0, "košàrkaška"),
+        ("košarkašica", 0, "košarkàšica"), ("košarački", 0, "košàrački"), ("košaraštvo", 0, "košaráštvo"),
     ];
     for language in THREE {
         let frontend = Frontend::new(language);
