@@ -31,13 +31,13 @@ paths:
 - **Numbers** follow CLDR es-419 (point decimal, comma thousands); several countries write them the other way round. An amount of money with one point before exactly three digits is thousands (`Number::of_money()` in `reading.rs`: `$1.500`, `1.500 pesos`), not before *millones*, not with a leading zero.
 - **User entries**: `accents_es.json`, or `accents.json` with `"language": "es"` (an apostrophe before the stressed vowel, or the accent). An entry without a language is South Slavic notation and does not apply.
 
-## Beside Polish (on `lang-wip`)
+## Beside Polish
 
 The maintainer's decisions of 2026-12-03 (`TODO.md` has them with the merge order):
 
-- SAPI token numbers are fixed (`token_number()` in `src/platform/windows/sapi5/src/tokens.rs`): Polish keeps 5, Spanish has 6. On `lang-wip` both are in it. The index of the C API's language list may move: the NVDA add-on and the Apple app only count through it, and nothing in the repository saves it.
-- The switch for letter sounds is hidden in Spanish on `lang-wip`, as in Polish: every settings screen asks `Language::spells_by_sound()`, which asks the `letter_sounds()` that Spanish answers. On `lang-es-419` alone it stays visible and does nothing. Hiding it is a condition for shipping Spanish.
-- The hooks above have the names `lang-pl` uses where it has the same concept. `Engine::spell_character()` takes the Spanish path by `uses_shared_dictionaries()`, not by `letter_sounds()`: Polish has no letter sounds either, but reads its letters by the ordinary path.
+- SAPI token numbers are fixed (`token_number()` in `src/platform/windows/sapi5/src/tokens.rs`): Polish has 5, Spanish 6. The index of the C API's language list may move: the NVDA add-on and the Apple app only count through it, and nothing in the repository saves it.
+- The switch for letter sounds is hidden in Spanish, as in Polish: every settings screen asks `Language::spells_by_sound()`, which asks the `letter_sounds()` that Spanish answers.
+- The hooks above have the names Polish uses where it has the same concept. `Engine::spell_character()` takes the Spanish path by `uses_shared_dictionaries()`, not by `letter_sounds()`: Polish has no letter sounds either, but reads its letters by the ordinary path.
 
 ## Checking a change
 

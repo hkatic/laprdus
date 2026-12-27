@@ -47,7 +47,7 @@ paths:
 - **Focus** comes from the engine's focus mark (`text::marks::mark_focus_after()`), which the engine writes for an emphasized word of any markup: SSML's `<emphasis>`, SAPI's `<emph>`, a voice tag (`speak_styled()` in `engine.rs`; `.claude/rules/markup.md`), never from capital letters.
 - **The Australian high rise** is a continuation tune, never the end of a statement or a short item (`english_lists_go_on_and_the_australian_rise_is_never_a_sentences_end`).
 - **NVDA**: the add-on's speech filter gives English text no spaced dates and, at the punctuation level "none", writes a date's slashes as hyphens and a telephone number's plus as the word (`globalPlugins/laprdus/_english.py`, vectors in `tests/nvda/english_text.tsv`, checked by both the add-on's and the engine's tests).
-- **Shared code** touched for English (`Sound.zero`, `Sound.spectrum`, `noise_for`, `for_language()`, `Language::tagged()`, `language_bit` as u16) runs for no other language: every such change is checked with `golden.py render` and `diff` against the baseline for hr, sr, bs and sl (and pl and es on `lang-wip`), which must list nothing.
+- **Shared code** touched for English (`Sound.zero`, `Sound.spectrum`, `noise_for`, `for_language()`, `Language::tagged()`, `language_bit` as u16) runs for no other language: every such change is checked with `golden.py render` and `diff` against the baseline for hr, sr, bs and sl (and pl and es), which must list nothing.
 
 ## Checks
 
