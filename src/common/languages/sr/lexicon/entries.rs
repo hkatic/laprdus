@@ -26,7 +26,7 @@ pub(super) static ENTRIES: &[&str] = &[
     // Forty to ninety stress the "de"
     // (četrdèsēt); the Croatian voice has them without the final length
     // (its own forms, below), the Serbian and Bosnian ordinals are dvadèsētī.
-    "dv^a:deset*", "tr^i:deset*",
+    "dv^a:deset*", "tr^i:deset*", "trides/e:tak",
     "četrd'ese:t*", "ped'ese:t*", "šezd'ese:t*",
     "sedamd'ese:t*", "osamd'ese:t*", "deved'ese:t*",
     "st^o:", "dvj^esto", "dvj^esta", "dv^esta", "tr^isto", "tr^ista",
@@ -60,17 +60,17 @@ pub(super) static ENTRIES: &[&str] = &[
     "c^ije:l*", "c^e:l*",
 
     // ---- Very frequent words: tone and length ----
-    "d^a:n", "d^obar", "d^obro", "d^obra", "hv/a:la", "m^oli:m",
+    "d^a:n", "d^obar", "d/obro", "d/obra", "hv/a:la", "m^oli:m",
     "n^o:ć", "j^utro", "v^eče:r", "zdr^avo", "b^o:g", "d^a", "n^e",
     "v/oda", "v/ode", "ž/ena", "ž/ene", "j/ezik*", "k^uć*", "gl/a:v*",
     "r/u:k*", "n/og*", "s/estr*", "z/emlj*", "gr^a:d", "s^i:n",
-    "m^a:jk*", "^otac", "br^at", "lj^u:di", "d/ije:te", "sv^ije:t",
+    "m^a:jk*", "/otac", "br^at", "lj^u:di", "d/ije:te", "sv^ije:t",
     "r^ije:č", "vr/ije:me", "l/ije:p*", "ml/ije:k*", "r/ije:k*",
-    "b/ije:l*", "mj^esto", "p^osao", "r/a:di*", "r^a:d",
+    "b/ije:l*", "mj^esto", "p/osao", "r/a:di*", "r^a:d",
     "zn^a:m", "zn^a:š", "zn^a:", "zn^a:mo", "zn^a:te",
     "^ima:m", "^ima:š", "^ima:",
-    "s^ada", "s^ad", "t^ada", "k^ada", "/o:vdje", "/o:vde",
-    "t/a:mo", "/ovamo", "d^anas", "s^utra", "j^uče:r", "j^uče:",
+    "s/ada", "s^ad", "t/ada", "k/ada", "/o:vdje", "/o:vde",
+    "t/a:mo", "/ovamo", "d/anas", "s^utra", "j/uče:r", "j/uče:",
 
     // ---- Words with non-initial stress ----
     "doviđ'e:nja", "dobrod'oš*", "izv'ol*", "izv'i:ni*", "opr'osti*",
@@ -78,41 +78,41 @@ pub(super) static ENTRIES: &[&str] = &[
     "ov'ako", "on'ako", "tol'iko", "ukol'iko", "odj'ednom",
     // ȉnāče against the rule for -ač (ináče); uòstālom, ionàkō
     "^inače", "u'ostalom", "ion'ako",
-    "otpr'ilike", "zan'imljiv*", "izgl'e:da*", "post'oj*",
+    "otpr/i:like", "zan'imljiv*", "izgl'e:da*", "post'oj*", "p/o:stojeć*",
     "raz'umije*", "raz'ume*", "raz'umje*", "gov'orio", "gov'orila",
     "gov'orili", "gov'oril*", "poč'e:tak", "poč'e:tk*", "završ'e:tak",
     "završ'e:tk*", "dod'a:tak", "dod'a:tk*", "pod'a:tak",
     "pod'a:tk*", "zad'a:tak", "zad'a:tk*", "ost'a:tak", "ost'a:tk*",
     "izuz'e:tak", "izuz'e:tk*", "tren'u:tak", "tren'u:tk*",
-    "slob'od*", "zadov'oljstv*", "nem'oguć*",
+    "slob'od*", "zadov/o:ljstv*", "nem'oguć*",
     // jȅdnostavan, jȅdnostavno, jednostàvniji, jednostávnōst
     "j^ednostav*", "j^ednostavn*", "jednost'avnij*",
     "jednost'a:vno:st", "jednost'a:vnost*", "jednost'a:vnošću",
     // lègalan, ȉlegalan (the rule for -alan gives the first syllable, these
     // set the tone) and legálnōst, ilegálnōst
     "l/egal*", "l/egaln*", "leg'a:lno:st", "leg'a:lnost*", "leg'a:lnošću",
-    "^ilegal*", "^ilegaln*", "ileg'a:lno:st", "ileg'a:lnost*", "ileg'a:lnošću",
+    "^ilegal*", "ileg/a:lac", "ileg/a:lc*", "il/egalaca", "^ilegaln*", "ileg'a:lno:st", "ileg'a:lnost*", "ileg'a:lnošću",
     // slobòda, but the adjective and adverb slȍbodan, slȍbodno; the name
     // Slobòdan keeps its cases (Slobòdana), the nominative goes to the
     // commoner adjective
-    "sl^obodan", "sl^obodn*", "sl^obodnij*", "sl^obodn|oga|ome|ima",
+    "sl^obodan", "sl^obodn*", "slob/odnij*", "sl^obodn|oga|ome|ima",
     // snága, snázi, snážan, snážno
     "sn/a:g*", "sn/a:zi", "sn/a:žan", "sn/a:žn*", "sn/a:žnij*",
     "intelig'ent*",
 
     // ---- Abstract nouns in -ina ----
-    "brz'in*", "vis'in*", "duž'in*", "šir'in*", "dub'in*", "dalj'in*",
-    "topl'in*", "tiš'in*", "vruć'in*", "velič'in*", "količ'in*",
-    "tež'in*", "sred'in*", "plan'in*", "dol'in*", "već'in*",
-    "manj'in*", "cjel'in*", "cel'in*", "bliz'in*", "jač'in*",
+    "brz'in*", "b/rzinsk*", "vis'in*", "v/isinsk*", "duž'in*", "šir'in*", "dub'in*", "dalj'in*",
+    "topl'in*", "t/oplinsk*", "tiš'in*", "vruć'in*", "velič'in*", "količ'in*",
+    "tež'in*", "sred'in*", "plan'in*", "pl/aninsk*", "plan/inar", "planin/a:r|a|u|om|i|e|ima", "dol'in*", "već'in*", "v/ećinsk*",
+    "manj'in*", "m/anjinsk*", "cjel'in*", "cel'in*", "bliz'in*", "jač'in*",
     "glasn'oć*",
 
     // ---- Technology and screen reader vocabulary ----
-    "sint'e:z*", "rač'unal*", "rač'una:r*", "kompj'u:ter*", "m/obitel*",
-    "datot'e:k*", "pretraž'ivač*", "kontr'o:l*", "adr'es*", "tastat'u:r*",
-    "'internet*", "^instagram*", "'auto", "'autor*", "aut'obus*", "autom'obi:l*",
-    "aut'omat*", "telev'i:zor*", "kil'omet*", "cent'imet*", "mil'imet*",
-    "sek'u:nd*", "min'u:t*", "r/a:dio", "L'aprdus*", "l'aprd*",
+    "sint'e:z*", "rač'unal*", "rač'una:r*", "kompj/uter*", "m/obitel*",
+    "datot'e:k*", "pretraž/ivač", "pretraživ/a:č|a|u|em|i|e|ima", "kontr'o:l*", "adr'es*", "adres/a:r|a|u|om|i|e|ima", "adres/a:t|a|u|om|i|e|ima", "tastat'u:r*",
+    "^internet*", "^instagram*", "/auto", "/autor*", "aut/o:bus*", "autom'obi:l*",
+    "aut'omat*", "autom/a:t|a|u|om|i|e|ima", "tel/evizor*", "kil'omet*", "cent'imet*", "mil'imet*",
+    "sek/und*", "min'u:t*", "minut/a:ž*", "r/a:dio", "L'aprdus*", "l'aprd*",
     // emòtikon in every case; not in the dictionaries, accented like
     // emòcija, against the rule for loans in -on (emotikóna)
     "em'otikon*",
@@ -133,12 +133,12 @@ pub(super) static ENTRIES: &[&str] = &[
     // rȍđendān, rȍđendāna (HJP, Školski rječnik, Wiktionary); the default
     // rules stressed the second syllable (rođèndan, rođendána)
     "r^ođendan*",
-    // kòrisnīk, kòrisnica, kòrisnički (HJP) and the adjective kȍristan,
-    // kȍrisno, the noun kȍrīst; the verb kòristiti is in VERBS, and
+    // kòrisnīk, kòrisnica, kòrisnički (HJP) and kòristan, kòrisna, kòrist
+    // (Školski rječnik; HJP kȍrīstan, kȍrīst); the verb kòristiti is in VERBS, and
     // "koristi" is read as the noun
     "k/orisnik*", "k/orisnic*", "k/orisniče", "k/orisničk*",
-    "k^oristan", "k^orisn|a|o|i|e|u|og|om|oj|ih|im|ima|oga|ome",
-    "k^orist", "k^oristi",
+    "k/oristan", "k/orisn|a|o|i|e|u|og|om|oj|ih|im|ima|oga|ome",
+    "k/orist", "k/oristi",
     // rédak, rétka, réci, rȇdākā (HJP), also spelled redka, redci; "reci"
     // stays the imperative rèci, the far commoner word
     "r/e:dak", "r/e:tk|a|u|om|e|i|o|ih|im|ima|og|oj", "r/e:dk|a|u|om|e|i",
@@ -158,7 +158,7 @@ pub(super) static ENTRIES: &[&str] = &[
     // ---- Places ----
     "Z'a:greb*", "Be'ograd*", "S/arajev*", "Eur'o:p*",
     "Evr'o:p*", "Am'erik*", "H'rva:tsk*", "H'rva:t*",
-    "S'rbij*", "s'rpsk*", "B^osn*", "b^osa:nsk*", "H/ercegovin*",
+    "S'rbij*", "s^rpsk*", "B^osn*", "b/osansk*", "H/ercegovin*",
     "'Austrij*", "Austr'a:lij*", "C'rn*",
     // The adjectives of the counties and regions (Zagrebačka, Primorsko-
     // goranska, Ličko-senjska, Šibensko-kninska, Splitsko-dalmatinska,
@@ -173,30 +173,30 @@ pub(super) static ENTRIES: &[&str] = &[
     "/austrijsk*", "a/ustralijsk*",
 
     // ---- Days ----
-    "pon'edjelj*", "pon'edelj*", "^utor*", "sr/ije:d*", "sr/e:d*",
-    "četv'rtak", "četv'rtk*", "p/e:tak", "p/e:tk*", "s^ubot*", "n^edjelj*", "n^edelj*",
+    "pon'edjelj*", "pon'edelj*", "/utor*", "sr/ije:d*", "sr/e:d*",
+    "četv/r:tak", "četv/r:tk*", "p/e:tak", "p/e:tk*", "s/ubot*", "n^edjelj*", "n^edelj*",
 
     // ---- Exceptions to the -ina rule (see StressRules::strong) ----
     "g^odin*", "^istin*", "c^arin*", "l/avin*", "st^otin*", "lj^etin*",
-    "p/okrajin*", "/otadžbin*", "p/ostojbin*", "deset'in*",
+    "p/okrajin*", "/otadžbin*", "p/ostojbin*", "des/etin*",
     "sv^injetin*", "g/ovedin*", "p/iletin*", "j/anjetin*", "j/agnjetin*",
     "t/eletin*", "j/unetin*", "p^aučin*", "K^utin*", "Kr^apin*",
     "j/edina", "j/edine", "j/edini", "j/edinu", "j/edino", "j/edinom",
     "j/edinog", "j/edinoj", "j/edinih", "j/edinim", "j/edinoga",
     // loans with a long i
     "maš'i:n*", "kab'i:n|a|e|i|u|om|ama", "vitr'i:n*", "medic'i:n*", "vakc'i:n*",
-    "benz'i:n*", "discipl'i:n*", "rut'i:n*", "kuž'i:n*", "terr'i:n*",
+    "b/enzin", "benz/i:n|a|u|om|i|e|ima", "b/enzinsk*", "discipl/in*", "d'isciplinsk*", "rut/in*", "r/utinsk*", "kuž'i:n*", "terr'i:n*",
 
     // ---- Nouns in -ica with non-initial stress ----
-    "učit'eljic*", "jed'inic*", "tipk'o:vnic*", "uči'onic*", "radi'onic*",
-    "lub'enic*", "gol'ubic*", "kob'asic*", "prodava'onic*", "spav'aonic*",
-    "čit'aonic*", "bolnič'a:rk*",
+    "učit'eljic*", "jed'inic*", "tipk'o:vnic*", "uči/o:nic*", "radi'onic*",
+    "lub'enic*", "gol'ubic*", "kob'asic*", "prodava'onic*", "spava/o:nic*",
+    "čita/o:nic*", "bolnič'a:rk*",
 
     // ---- Frequent words the rules get wrong ----
-    "ob'i:telj*", "kal'enda:r*", "svej'edno", "bic'ikl*", "gosp'ođic*",
-    "tak'o:đer", "stan'o:vni*", "stan'o:vnik*", "sveuč'ilišn*",
-    "iz'u:zetn*", "pojed'in*", "pojed'inac", "pojed'inc*", "ist'ovremen*",
-    "vjer'ojatn*", "ver'ovatn*", "nar'avn*",
+    "ob'i:telj*", "kal/endar", "kalend/a:r|a|u|om|i|e|ima", "kal/endarsk*", "svej'edno", "bic'ikl*", "g^ospođic*",
+    "tak'o:đer", "stan'o:vni*", "stan'o:vnik*", "sve/učilišn*",
+    "^izuzetn*", "pojed'in*", "pojed'inac", "pojed'inc*", "ist'ovremen*",
+    "vjer'ojatn*", "vjeroj/a:tnost|i|ima", "vjeroj/a:tnošću", "ver'ovatn*", "nar'avn*",
     "objašnj'e:nj*", "/obrazovanj*", "/obrazovn*", "/obrazov*", "/obrazuj*", "infor'ma:cij*",
 
     // ---- Nouns in -tak: the plural loses the t (podátak, podáci), the
@@ -351,27 +351,27 @@ pub(super) static ENTRIES: &[&str] = &[
     "Zagrepč'an*", "Spl'ićan*", "Riječ'an*", "Sarajl'ij*",
 
     // ---- Food, places in town, everyday loans ----
-    "rest'ora:n*", "aer'odrom*", "apot'e:k*", "ljek'a:rn*", "trg'ovin*",
-    "kupa'onic*", "bibliot'e:k*", "ban'a:n*", "čokol'a:d*", "sal'a:t*",
-    "par'adajz*", "fak'ulte:t*", "sveuč'ilišt*", "ćev'a:p*",
+    "rest'ora:n*", "'aerodrom*", "apot'e:k*", "apot/ekar", "apotek/a:r|a|u|om|i|e|ima", "lj/ekarn*", "trg'ovin*", "t/rgovinsk*",
+    "kupa/o:nic*", "bibliot'e:k*", "bibliot/ekar", "bibliotek/a:r|a|u|om|i|e|ima", "ban'a:n*", "čokol'a:d*", "č^okoladn*", "sal'a:t*",
+    "parad/ajz*", "fak/ultet", "fakult/e:t|a|u|om|i|e|ima", "fak/ultetsk*", "sve/učilišt*", "ćev'a:p*",
 
     // ---- Words shaped like the loans with a long last stem syllable
     // (StressRules::long_stem) that keep their native accent ----
     // zákon, nágrada; spȍmenīk, zàmjenīk, ùdžbenīk, zlòčin next to zločínac;
     // vòjnīk but vojníka; mȅnadžer, hȁmburger
-    "z/a:kon*", "n/a:grad*", "sp^omenik*", "z/amjenik*", "'udžbenik*",
-    "zl/očin*", "zloč'inc*", "zloč'inac", "v/ojnik", "v/ojniče",
+    "z/a:kon*", "n^agrad|a|e|i|u|o|om|ama", "n^agradn*", "sp^omenik*", "z/amjenik*", "'udžbenik*",
+    "zl/očin*", "zl/očinc*", "zl/očinac", "v/ojnik", "v/ojniče",
     "vojn'i:|ka|ku|kom|ci|cima|ke", "m^enadžer*", "h^amburger*",
-    "čvrst'in*", "četvrt'in*", "pol'ovic*", "činj'enic*", "b'aterij*",
+    "čvrst'in*", "četv/rtin*", "pol'ovic*", "činj'enic*", "b'aterij*",
     "b'aterijsk*",
-    "/ogledal*", "četvrt'i:nk*", "Dalmat'i:nk*", "b/ogat*", "pr^evar*", "s/udar*",
-    "dom'aćin*", "dom'aćic*", "B/alkan", "Balk'a:n|a|u|om|e|i|ima", "balk'a:nsk*",
+    "ogl/edal*", "četvrt'i:nk*", "Dalmat'i:nk*", "b/ogat*", "bog/ataš", "bogat/a:š|a|u|em|i|e|ima", "pr^evar*", "s/udar*",
+    "dom'aćin*", "dom'aćic*", "B/alkan", "Balk'a:n|a|u|om|e|i|ima", "b/alkansk*",
     // Three-syllable nouns in -ina (the rule needs four syllables, see
     // StressRules::strong): abstract nouns and loans with a long i
-    "ravn'in*", "niz'in*", "treć'in*", "osm'in*", "pet'in*", "šest'in*",
-    "sedm'in*", "devet'in*", "čist'in*", "led'in*", "vrl'in*", "tuđ'in*",
-    "crn'in*", "bjel'in*", "bel'in*", "modr'in*", "vedr'in*", "puč'in*",
-    "turb'i:n*", "doktr'i:n*", "kant'i:n*", "delf'i:n*", "dup'i:n*", "pingv'i:n*",
+    "ravn'in*", "niz'in*", "n/izinsk*", "treć'in*", "osm'in*", "pet'in*", "šest'in*",
+    "sedm'in*", "dev/etin*", "čist'in*", "l/edin*", "vrl'in*", "tuđ'in*",
+    "crn'in*", "bjel'in*", "bel'in*", "modr'in*", "vedr'in*", "p/učin*",
+    "turb'i:n*", "t/urbinsk*", "doktr'i:n*", "kant'i:n*", "d/elfin", "delf/i:n|a|u|om|i|e|ima", "d/upin", "dup/i:n|a|u|om|i|e|ima", "p/ingvin", "pingv/i:n|a|u|om|i|e|ima",
     "term'i:n|a|u|om|e|i|ima",
     // ùmire (umrijeti), not umíre (umiriti) and not papíre
     "'umir|e|em|eš|emo|ete|u|ući", "'izumir|e|em|eš|emo|ete|u|ući",
@@ -544,7 +544,7 @@ pub(super) static ENTRIES: &[&str] = &[
     // ȉnteresujēm, zàinteresovati, zàinteresujēm, nezàinteresovān (Rečnik
     // Matice srpske) against the rules for -ovati and -ujem
     "^interes||a|u|e|om|i|ima|ni|na|no|ne|nu|nog|nom|noj|nih|nim|nima|noga|nome|nomu",
-    "^interesov*", "^interesovanj*", "^interesuj*", "^interesujući",
+    "^interesov*", "interesov/a:nj|e|a|u|em|ima", "^interesuj*", "^interesujući",
     // The adjectives of nouns in -ant, -ent keep the noun's accent against
     // the rule for -antan (fòrmant, fòrmantnī; pàtentnī, gàrantnī,
     // dijàmantan, cèmentnī, sègmentan, pìgmentnī, tàngentnī, prézentnī in
@@ -602,8 +602,8 @@ pub(super) static ENTRIES: &[&str] = &[
     "^izgled||a|u|om|i|e|ima", "/izgled|am|aš|amo|ate|aj|ajmo|ajte",
     "izgl'e:dajući",
     // žìvot, but živòta, živòte in the other cases; žìvotnī; živòtinja
-    "ž/ivot", "živ/ot|a|u|om|i|e|ima", "ž/ivotan", "ž/ivotn*",
-    "ž/ivotn|oga|ome|omu|ima", "živ/otinj*", "živ/otinjama", "živ/otinjsk*",
+    "ž/ivot", "živ/ot|a|u|om|i|e|ima", "ž^ivotan", "ž^ivotn*", "živ/otnij*",
+    "ž^ivotn|oga|ome|omu|ima", "živ/otinj*", "živ/otinjama", "živ/otinjsk*",
     // spávati, némati (VERBS), but the present and the imperative spȃvām,
     // spȃvā, spȃvāj, nȇmām, nȇmā, nȇmāj have the falling accent
     "sp^a:v|am|aš|a|amo|ate|aj|ajmo|ajte", "n^e:m|am|aš|a|amo|ate|aj|ajmo|ajte",
@@ -830,14 +830,14 @@ pub(super) static ENTRIES: &[&str] = &[
     // ---- Words that only the Serbian or the Bosnian lexicon had until the three
     // became one text (ISSUES.md I-199), without the lengths after the accent ----
     // The months of Serbian and Bosnian (HJP; Rečnik Matice srpske)
-    "m^a:j", "j^u:n", "j^u:l", "okt'o:bar", "j^anuar*", "f^ebruar*", "/april*", "^avgust*", "sept'embr*", "okt'o:br*",
+    "m^a:j", "j^u:n", "j^u:l", "/oktobar", "j^anuar*", "f^ebruar*", "/april", "/aprilsk*", "apr/i:l|a|u|om|e|i|ima", "/avgust*", "sept'embr*", "okt'o:br*",
     "nov'embr*", "dec'embr*", "^august*",
     // r^eći and its forms (HJP, Školski rječnik), which a stem of réka had taken (I-89)
     "r^eći", "r^ekao", "r/ekla", "r^ekl|o|i|e", "r^ekavši", "r/eko|h|smo|ste|še", "r^eče", "r/ecite",
     "r^ekn|em|eš|e|emo|ete|u",
     // The ekavian spellings, with the accents of their ijekavian words, and the words
     // only Serbian or Bosnian writes (HJP, Rečnik Matice srpske, Alić)
-    "d/e:te", "vr/e:me", "sv^e:t", "r^e:č", "/ožuj|ak|ka|ku|kom|ci|ke|cima", "pr^osin|ac|ca|cu|cem|ci|ce|cima",
+    "d/e:te", "vr/e:me", "sv^e:t", "r^e:č", "/ožuj|ak|ka|ku|kom|ci|ke|cima", "pr/osin|ac|ca|cu|cem|ci|ce|cima",
     "/ostare|ti|t|o|la|lo|li|le|vši|ću|ćeš|će|ćemo|ćete", "vešt/in|a|e|i|u|o|om|ama", "posek/otin|a|e|i|u|o|om|ama",
     "n^ežan", "n/ežna", "n^ežn|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "^osećaj||a|em|i|e|ima",
     "svetlopl/a:v|a|o|e|u|om", "sv/e:tloplav||i|og|oga|ome|omu|oj|ih|im|ima", "p/obedni|k|ka|ku|kom|če|ci|cima|ke",
@@ -1412,18 +1412,18 @@ pub(super) static ENTRIES: &[&str] = &[
     // Forty to ninety without the length of the last syllable (četrdèset,
     // pedèset for the dictionaries' četrdèsēt, pedèsēt), as the other
     // entries for this voice do. Ordinals and -ak forms follow the stem.
-    "četrd'eset", "četrd'eset*", "ped'eset", "ped'eset*", "šezd'eset", "šezd'eset*",
+    "četrd'eset", "četrd'eset*", "ped'eset", "ped'eset*", "pedes/e:tak", "šezd'eset", "šezd'eset*",
     "sedamd'eset", "sedamd'eset*", "osamd'eset", "osamd'eset*",
     "deved'eset", "deved'eset*",
-    "pr/ofesor*", "pr/ocent*", "d'irektor*", "V^ojvodin*", "'ukrajin*",
+    "pr/ofesor*", "profes/oric*", "pr/ocent*", "d/irektor*", "direkt/oric*", "V^ojvodin*", "'ukrajin*",
     // HJP and Školski rječnik: trȃvanj, svȋbanj, lȋpanj, rȗjan (long rising
     // until 26 December 2026), tráva
     "s^iječ*", "v/eljač*", "/ožuj*", "tr/a:v*",
     "tr^a:v|anj|nja|nju|njem|nji|nje|njima", "sv^i:b|anj|nja|nju|njem|nji|nje|njima",
     "l^i:p|anj|nja|nju|njem|nji|nje|njima", "r^u:j|an|na|nu|nom|ni|ne|nima",
     "tr^a:vanjsk*", "sv^i:banjsk*", "l^i:panjsk*", "r^u:jansk*",
-    "s'rp*", "k^olovoz*", "l^istopad*", "st^uden*",
-    "pr^osin*",
+    "s^r:p|anj|nja|nju|njem|nji|nje|njima", "k^olovoz*", "l^istopad*", "st/uden*",
+    "pr/osin*",
     // Školski rječnik obavijéstiti, obàvijēstīm, obàvijēšten; razumijévati,
     // razùmijēvām (VERBS and the entries above); zapòčēti, zȁpočnēm; preùzēti,
     // prȅuzmēm, odùzēti, ȍduzmēm and the others of uzeti. The Croatian voices had
@@ -1903,7 +1903,7 @@ pub(super) static ENTRIES: &[&str] = &[
     "pr/i:ručni|k|ka|ku|kom|ke|ci|cima|če",
     "pr/i:stup||a|u|om|i|e|ima",
     "pr/o:red||a|u|om|i|e|ima",
-    "sv/o:jstv|o|a|u|om|ima", "sv^o:jstava",
+    "sv/o:jstv|o|a|u|om|ima", "svojst/a:va",
     "tv/o:rnic|a|e|i|u|o|om|ama", "tv/o:rničk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "/u:nos||a|u|om|ima",
     "vl/a:d|a|e|i|u|o|om|ama",
@@ -2554,7 +2554,7 @@ pub(super) static ENTRIES: &[&str] = &[
     "zajmod/a:vac", "zajmod/a:vc|a|u|em|i|e|ima", "zajm/odavaca",
     "zajmopr/i:mac", "zajmopr/i:mc|a|u|em|i|e|ima", "zajm/oprimaca",
     "cigar/et|a|e|i|u|o|om|ama", "cig/aretn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
-    "des/e:tak", "des/e:tka", "des/e:tc|i|ima", "d/esetaka", "d/esetk|e|i|u|o|om|ama",
+    "des/e:tak", "des/e:tka", "des/e:tc|i|ima", "des/etaka", "d/esetk|i|u|o|om|ama", "des/e:tke",
     "iz/a:đ|i|ite|imo", "iz/i:đ|i|ite|imo", "stot/i:njak",
     "poduz/e:ć|e|a|u|em|ima", "preduz/e:ć|e|a|u|em|ima",
     "p^oduzetni|k|ka|ku|kom|ke|če|ci|cima", "p^oduzetnic|a|e|i|u|o|om|ama", "p^oduzetničk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
@@ -2729,6 +2729,27 @@ pub(super) static ENTRIES: &[&str] = &[
     "pre'ostaj||mo|te", "zagr'eb|ati|at|ala|alo|ali|ale|am|aš|amo|ate|aju|aj|ajmo|ajte",
     // Adjectives and nouns the rules for -ovan, -isan and the verbs above would take (HJP ùgovor, ìzazōvan, òdaziv, òbrazovān)
     "/ugovori", "/ugovore", "/izazovan", "/odaziva", "ne/obrazovan*", "visoko/obrazovan*", "n/eredovan",
+    // Adjectives of places, and words the stems above took along (I-201). HJP:
+    // zàgrepčanin, bèrlīnskī, lòndōnskī, vùkovārskī, vàraždīnskī, ljùbljānskī,
+    // màšīnskī, ràketnī, rȁčunālnī, póstojān, radìkāl; the speakers of both
+    // parliaments the same. Beogradski goes with Bȅograd, above
+    "z'agrepčan*", "b^eogradsk*", // nòvine, the paper, and not novìna, news
+    "n/ovin|a|e|i|u|o|om|ama", // video, the noun and the ekavian vidio alike
+    "v^ideo",
+    // vìsok, vìsoka, as nearly all speakers of both countries say (visòka in the
+    // dictionaries)
+    "v/isok||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    // a stem written for another word had these
+    "vjeroj/a:tnost*", "vjeroj/a:tnošću", "pojed/i:nost*", "pojed/i:nošću",
+    "gl/avar", "glav/a:r|a|u|e|om|em|i|ima", "tr/avar", "trav/a:r|a|u|e|om|em|i|ima",
+    "m/aslinar", "maslin/a:r|a|u|e|om|em|i|ima", "ves/eljak", "vesel/ja:k|a|u|e|om", "vesel/ja:c|i|ima",
+    "stud/e:nac", "stud/e:nc|a|u|em|i|e|ima", "gl/avic|a|e|i|u|o|om|ama", "automob/ilist*",
+    "nedj/eljiv*", "t/uđin", "tuđ/i:n|a|u|e|om|i|ima", "s/alatn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "b/o:lničark|a|e|i|u|o|om|ama",
+    "tr^u:d|im|iš|i|imo|ite|e",
+    "četrdes/e:tak", "šezdes/e:tak", "sedamdes/e:tak", "osamdes/e:tak", "devedes/e:tak",
+ "b/erlinsk*", "l/ondonsk*", "m/adridsk*", "/atensk*", "v/ukovarsk*",
+    "v/araždinsk*", "lj/ubljansk*", "m/ašinsk*", "r/aketn*", "r^ačunaln*", "p/o:stojan*",
+    "rad/ikal", "radik/a:l|a|u|om|i|e|ima", "kontrol/o:r|a|u|om|i|e|ima", "vjer/ovnik", "c^eler*",
 ];
 
 /// Words that keep the length after their accent, which the voices otherwise

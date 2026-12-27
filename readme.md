@@ -573,6 +573,13 @@ Which ekavian or ikavian spelling stands for which ijekavian word (`src/common/l
 derived from hrLex 1.3 and srLex 1.3 (Nikola Ljubešić; CLARIN.SI, [11356/1232](http://hdl.handle.net/11356/1232) and
 [11356/1233](http://hdl.handle.net/11356/1233)), both under CC BY-SA 4.0. `tools/formant/jat_words.py` makes the table.
 
+The stress of common Croatian, Serbian and Bosnian words (`src/common/languages/{hr,sr,bs}/tables/stress.txt`) is derived
+from [ParlaSpeech 3.0](http://hdl.handle.net/11356/1833) (Nikola Ljubešić, Peter Rupnik, Ivan
+Porupski, Taja Kuzman Pungeršek, Danijel Koržinek, Matyáš Kopp; CLARIN.SI), hrLex 1.3 and srLex 1.3, and the Serbo-Croatian entries of the English
+[Wiktionary](https://en.wiktionary.org) as extracted by [kaikki.org](https://kaikki.org/dictionary/Serbo-Croatian/)
+(Tatu Ylonen), all under CC BY-SA 4.0, and was compared with *Školski rječnik hrvatskoga jezika* (rjecnik.hr) and
+*Hrvatski jezični portal* (hjp.znanje.hr). The table is under CC BY-SA 4.0. `tools/formant/stress_words.py` makes it.
+
 ## Author
 
 **Hrvoje Katić**
