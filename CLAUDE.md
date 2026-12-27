@@ -62,12 +62,12 @@ Since 2026-11-27, at the maintainer's request, 2.0 is finished on a branch of it
 
 **Always commit and push** (the maintainer, 2026-12-25). The maintainer works on the project from several machines, and the files must be the same on all of them. Finished work is committed and pushed in the same session, without asking; `git fetch` before starting, and pull if the branch is behind. Never a force push. What is unfinished or fails its tests is not pushed, and the report says so.
 
-**Work on `beta` always goes on into `dev`, and from there into every language branch** (the maintainer, 2026-12-25): the fixes and features of 2.0 belong in 2.1.0 too. After the commit on `beta`, in the same session:
+**Work on `beta` always goes on into `dev`** (the maintainer, 2026-12-25): the fixes and features of 2.0 belong in 2.1.0 too. After the commit on `beta`, in the same session:
 1. `beta` into `dev`.
-2. `dev` into every `lang-*` branch of one language (`git branch -r --list 'origin/lang-*'`; today `lang-pl`, `lang-es-419`, `lang-en`).
-3. Those into `lang-wip`, which only takes merges.
-4. Each merge is built and its engine tests pass (`cargo test --release -p laprdus --lib`, and the suites the change touches) before it is pushed: a language branch has a language more, whose folder the change may have to reach too.
-5. Every branch is pushed, and the one that was checked out is checked out again.
+2. The merge is built and its engine tests pass (`cargo test --release -p laprdus --lib`, and the suites the change touches) before it is pushed: `dev` has Polish, Latin American Spanish and English too, whose folders the change may have to reach.
+3. Both branches are pushed, and the one that was checked out is checked out again.
+
+The three languages had branches of their own (`lang-pl`, `lang-es-419`, `lang-en`, and `lang-wip` with all three) until 2026-12-27, when the maintainer had them merged into `dev` and deleted. Where an older note names one of them, it means `dev`.
 
 The "Build and test" workflow runs on pushes to all three; "Linux packages" runs on pushes to `dev` and `beta`.
 
