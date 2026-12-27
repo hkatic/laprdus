@@ -44,6 +44,7 @@ ambijenti 3/
 ambijentima 3/
 ambijentom 3/
 ambijentu 3/
+analitičar 3/
 analiza 3/:
 android 2/
 angažovan 1/
@@ -119,6 +120,7 @@ balkona 2/:
 balzam 1'
 balzama 1'
 balzamom 1'
+banka 1/:
 bankarstva 2/:
 bankarstvo 2/:
 bankarstvom 2/:
@@ -320,12 +322,14 @@ bračni 1^:
 bračnih 1^:
 bračnog 1^:
 brašov 1/
+brinem 1^
 brod 1^:
 broda 1^
 brodom 1^
 brodovi 1^
 brodovima 1^
 brodu 1^
+broj 1^:
 brzina 2/
 brži 1^
 budala 2/
@@ -408,6 +412,7 @@ daješ 1^:
 dajte 1^:
 daju 1^:
 dala 1'
+daleko 2/
 dali 1'
 daljinski 1/
 daljinskim 1/
@@ -476,6 +481,7 @@ dekagram 1/
 dekamet 2/
 delimičan 1^
 delimično 1^
+demokratski 2/
 depresiv 2/
 depresivac 3/:
 depresivaca 2/
@@ -599,6 +605,7 @@ djelovanje 1^
 djelovati 1^
 djeluje 1^
 djevojka 1/
+djevojčica 2/
 dnevni 1^:
 dnevnih 1^:
 dnevnik 1^:
@@ -674,6 +681,7 @@ donijeli 1^
 donijeta 1'
 donijevši 1'
 donošen 1/
+donošenje 1/
 dopuna 1^
 dopune 1^
 dopunom 1^
@@ -1015,6 +1023,7 @@ godišnjakinjama 3/
 godišnji 1/
 gori 1'
 gospodar 2/
+gospodarstva 3/:
 gospodo 1^
 gostiona 3/:
 gostione 3/:
@@ -1089,8 +1098,10 @@ hipotetskom 2/
 hipoteza 3/:
 hipotezama 3/:
 hipotezu 3/:
+hladnjak 1^:
 hotelijer 3/
 hotelijerski 3/
+hotelu 2/
 hrabar 1/:
 hrabri 1^:
 hrabrost 1/:
@@ -1120,6 +1131,7 @@ ideji 2/:
 idejo 2/:
 idejom 2/:
 ideju 2/:
+identitet 3/
 igrača 2/:
 ikad 1^
 ikada 1^
@@ -1315,6 +1327,7 @@ izgovarati 3/:
 izgovaraš 2/
 izgovoreni 2/
 izgovori 1'
+izgradnja 2/:
 izgrađen 1/
 izgrađena 1/
 izgrađeno 1/
@@ -1544,6 +1557,7 @@ ključni 1^
 klompa 1^:
 klompama 1^:
 klompu 1^:
+klub 1^:
 knedla 1/:
 knedle 1/:
 knedlu 1/:
@@ -1699,6 +1713,7 @@ konzumom 1/
 koordinata 4/:
 koordinate 4/:
 koprivnički 1/
+korektno 2/
 korijenski 1'
 korisnica 1/
 korisnici 1/
@@ -1817,6 +1832,7 @@ krivljima 1^
 krivo 1^:
 krivoga 1^:
 krivče 1^:
+kriza 1/:
 križ 1^:
 križa 1/:
 križaju 1/:
@@ -1851,6 +1867,7 @@ kuhaču 1/
 kulisa 2/
 kulise 2/
 kulisu 2/
+kulturan 1/
 kuna 1/:
 kunama 1/:
 kune 1/:
@@ -1871,6 +1888,7 @@ kupovinu 2/
 kupujem 1/
 kuća 1^
 kućetina 2/
+kvalitet 2/
 kvar 1^:
 kvara 1^:
 kvaran 1/:
@@ -2239,6 +2257,7 @@ mišljenjem 1^
 mišljenju 1^
 mišlju 1^:
 mjenjačnica 2/
+mjesecima 2/:
 mjesto 1^
 mlad 1^:
 mlada 1/:
@@ -2895,6 +2914,7 @@ novinarov 1^
 novinarstva 3/:
 novinarstvo 3/:
 novinaru 1^
+novine 1/
 novogodišnja 3/
 novogodišnji 3/
 novčanici 3/:
@@ -3022,6 +3042,7 @@ odbijen 2/
 odbitak 2/:
 odelo 2/:
 odgovara 2/
+odgovarajuća 3/:
 odgovarati 3/:
 odgovornost 3/:
 odgovornosti 3/:
@@ -3121,7 +3142,10 @@ općenito 2/
 oranica 2/
 oranice 2/
 organizacija 4/:
+organizator 3/
 organizovan 2/
+organizovati 2/
+organizuje 2/
 originalan 1^
 osećaj 1^
 osećaju 1/
@@ -3252,6 +3276,7 @@ otvorimo 1/
 otvorio 2/
 otvoriti 2/
 otvoriš 1/
+ovakav 2/
 ovdje 1/:
 ovisi 1/
 ovisio 1/
@@ -3332,6 +3357,7 @@ pamćenje 1^:
 pantera 2/:
 panterama 2/:
 parametara 1^
+parlamenta 3/
 patentni 1/
 patreon 1'
 patreonu 1'
@@ -3861,6 +3887,7 @@ posjeti 1'
 posjetila 1/
 posjetim 1/
 posjetio 1/
+posjetitelji 2/
 posjetiti 1/
 posjećen 1/
 poslana 1'
@@ -4409,6 +4436,7 @@ promatrati 2/:
 promatraš 1/
 promenio 2/:
 promeniti 2/:
+promet 1/:
 promijeni 1/
 promijenio 2/:
 promijeniti 2/:
@@ -4634,6 +4662,7 @@ prvak 1/
 prvaka 2/:
 prvaku 2/:
 prvenstveno 2/
+prvenstvo 2/
 ptičurina 2/
 pula 1'
 punoletan 2/
@@ -4881,6 +4910,7 @@ red 1^:
 redak 1/:
 redaka 1^:
 redovan 1^
+redovito 2/
 redovna 1^
 redovne 1^
 redovni 1^
@@ -4926,6 +4956,7 @@ reproducirao 4/:
 reproducirati 4/:
 reproduktivan 1^
 repu 1^:
+republika 2/
 restoran 2/
 restorana 3/:
 restorane 3/:
@@ -4940,6 +4971,7 @@ retku 1/:
 revno 1^:
 rezultat 2/
 rezultata 3/:
+rezultati 3/:
 rezultatima 3/:
 reći 1^
 reče 1^
@@ -5101,6 +5133,7 @@ savjeta 1/:
 savjetujem 1/:
 sazrijevanja 2/:
 sazrijevanje 2/:
+sačekaj 1/
 sažeci 2/:
 sažecima 2/:
 sažetak 2/:
@@ -5430,6 +5463,7 @@ sredstva 1/
 sredstvo 1/
 sretstava 2/:
 stabala 2/:
+stabilnost 2/:
 stabla 1/:
 stablima 1/:
 stablo 1/:
@@ -5665,6 +5699,7 @@ svedoka 2/
 svedočanstva 3/
 svedočanstvo 3/
 svedočenje 1/
+svemir 1^
 svetac 1/:
 svetaca 1^:
 svetca 1/:
@@ -5904,6 +5939,7 @@ tromjesečni 1/
 trotjedni 1/
 trud 1^:
 truda 1/:
+trudim 1^:
 trudima 1/:
 trudom 1/:
 trudova 1/:
@@ -5958,6 +5994,7 @@ udara 1'
 udobnost 2/:
 udobnosti 2/:
 udžbenik 1'
+uglavnom 2/
 ugljenik 2/
 ugljenika 3/:
 ugostitelj 2/
@@ -6306,6 +6343,7 @@ virom 1^:
 virovi 1^
 virovima 1^
 viru 1^:
+visoko 1/
 vitamin 2/
 vitaminima 3/:
 viđa 1^:
