@@ -1056,6 +1056,47 @@ fn dna_is_the_acid_or_the_bottom_by_the_sentence() {
     }
 }
 
+/// STA in capitals is the news agency, spelled (I-217; the maintainer's answer of
+/// 2026-12-28), but in a text of capitals a word: šta without its diacritic, and the
+/// Slovenian verb.
+#[test]
+fn sta_is_the_agency_or_the_word_by_the_sentence() {
+    let agency = [
+        "STA",
+        "Izvor: STA.",
+        "Izvor: FENA, STA, SRNA",
+        "(STA)",
+        "Pripravila Matjaž Polanič in STA",
+        "Agencija STA i Hina",
+        "Kot so za STA povedali v Lisci",
+        "novinar STA-e",
+    ];
+    let word = ["STA RADIS", "KJE STA BILA", "TUKAJ STA dva KLJUČA", "KI STA JI SKUPAJ", "Kje sta bila?", "Sta doma?"];
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian, Language::Slovenian] {
+        let frontend = Frontend::new(language);
+        let read = |text: &str| -> String {
+            let mut clauses = crate::text::clauses::split_clauses(&chars(text));
+            frontend.mark_clauses(&mut clauses);
+            clauses.iter().map(|clause| phones_of(&frontend.process(&clause.text, clause.punct, false)) + " ").collect()
+        };
+        let spelled = |text: &str| {
+            let letters: String =
+                read(text).chars().filter(|c| c.is_alphabetic()).flat_map(char::to_lowercase).collect();
+            letters.contains("estea") || letters.contains("estéa")
+        };
+        for text in agency {
+            assert!(spelled(text), "{language:?} {text}: {}", read(text));
+        }
+        for text in word {
+            assert!(!spelled(text), "{language:?} {text}: {}", read(text));
+        }
+    }
+    let frontend = Frontend::new(Language::Serbian);
+    let mut clauses = crate::text::clauses::split_clauses(&chars("Јавља СТА."));
+    frontend.mark_clauses(&mut clauses);
+    assert!(clauses[0].text.contains(&crate::text::marks::LETTER_CODE_MARK));
+}
+
 /// Croatian, Serbian and Bosnian have one set of accents (the maintainer, 26
 /// December 2026, ISSUES.md I-199: "it's best for all words to be accentuated the
 /// same for all 3 languages unless I specify a difference in the future"). Their

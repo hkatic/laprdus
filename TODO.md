@@ -32,24 +32,22 @@ Confirmed on 2026-12-27 and removed: I-130, I-132, I-140, I-199, I-200 and I-201
 
 Left for later:
 
-- [ ] Once, on GitHub on 2026-12-26 (32-bit Python, run 51901174766), closing the NVDA driver waited the whole 10 seconds for a player that hung, instead of giving up after one (`test_terminate_while_speaking`). Not repeated in some 3,300 closings here, 2,500 of them 32-bit, and no lock found that could do it. The test now prints where every thread stands when a closing takes over 3 seconds: look there if it comes back
+- [ ] Once, on GitHub on 2026-12-26 (32-bit Python, run 51901174766), closing the NVDA driver waited the whole 10 seconds for a player that hung, instead of giving up after one (`test_terminate_while_speaking`). Not repeated in some 3,300 closings here, 2,500 of them 32-bit, and no lock found that could do it. Again on 2026-12-28 (64-bit Python 3.13, run 52222554891; the same code passed on `dev`), now with the threads in the log: NVDA's thread stood in one `thread.join(timeout=0.02)` of `_endSpeechThread()` until the player let go. Some 150,000 such waits with Python 3.13.17 here, a third of them in the driver's own shape, all kept to their time. Either the join does not keep to its time or Python's global lock is held: the test now prints which ("the pulse stood still"). Look there if it comes back; in the first case the driver can wait for an event of its own thread instead
 - [ ] *„Pizza“ - 8 €* in NVDA with the punctuation off is *minus osam eura* (quotation marks or asterisks before a price with a dash: NVDA writes two spaces there)
 - [ ] Two capitals and more with an ending written on to them (*SMSova, HDZa, USBom*) are read as a word by the engine and split in the wrong place by NVDA. The spelling with a hyphen (*SMS-ova*) is right
 
 ## The results of the listening test (2026-12-28)
 
-The maintainer confirmed I-204, I-205, I-209, I-210, I-212 and I-213, and I-202 for Croatian; they are removed from here and from ISSUES.md. From the answers:
+Two rounds on one day. The maintainer confirmed I-204 to I-210 and I-212 to I-216, and I-202 for Croatian; they are removed from here and from ISSUES.md. From the answers to the questions:
 
-- [x] DNA in capitals by its sentence (I-216; the commit of this entry)
-- [x] The *st.* of a century written out as *stoljeća, stoljeću* (I-215; the commit of this entry; I-211 is part of it)
-- [x] *Odbor ima 21 člana*, *Imamo 1 učenika* (I-214; the commit of this entry)
+- [x] *STA* in capitals is spelled (I-217; the commit of this entry)
+- [x] A century in Roman numerals is an ordinal (I-218; the commit of this entry)
 
-Decision: a noun is read as it is written. The sentences of the test for I-206 to I-208 (*Nedostaje 21 učenika*) were wrong; the correct ones are in it now.
+Decision: a noun is read as it is written (*21 učenika* is not corrected to *21 učenik*).
 
 Questions:
 
-- [ ] For the maintainer: *STA* in capitals is read as the word *sta*, in all four languages. Should it be spelled?
-- [ ] For the maintainer: a century in Roman numerals is read as a word, *u XIX. stoljeću* as *u ksiks. stoljeću*, and *st.* behind it by its letters. Should such numbers be read as ordinals?
+- [ ] For the maintainer: other Roman numerals are still read by their letters, *II. svjetski rat* as *i i svjetski rat*, *Ivan Pavao II.* as *i i*. Should they be ordinals too?
 - [ ] For the Slovenian tester: should *st.* be read as *stoletja, stoletju* (*v 18. st.*)? It is *v osemnajstem st.* now. And should *DNA* be spelled? It is the word *dna*
 
 ## A fifteenth code review of `beta` (2026-12-27)
@@ -58,13 +56,11 @@ Twelve findings, I-202 to I-213, all fixed on 2026-12-28 (0dcda49a). Left to con
 
 1. [x] FBI, NBA, GPU spelled (I-202), in Slovenian
 2. [x] The silence before a long text with many versions (I-203)
-3. [x] *21 učenik* (I-206)
-4. [x] *21 sekundu* (I-207)
-5. [x] *3x1 tabletu* (I-208)
 
 Left for later:
 
 - [ ] *u 2. pol. 19. st.* is *u drugi pol.*: the abbreviation of *polovica* before a century has no gender
+- [ ] A century in a text of capitals, *U 19. STOLJEĆU* or *U XIX. STOLJEĆU*, is *u devetnaest, stoljeću*: the period before a capital ends the sentence
 
 A question for the Slovenian tester:
 

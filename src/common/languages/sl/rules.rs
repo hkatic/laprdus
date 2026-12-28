@@ -2,15 +2,17 @@
 //! accent entries, the number words and the hooks of the number converter.
 
 use super::frontend::{self, Slovenian as Words};
-use super::{marks, numerals, words};
+use super::{abbreviations, marks, numerals, words};
 use crate::languages::{LanguageFrontend, Rules};
 use crate::prosody::Utterance;
 use crate::text::Punctuation;
 use crate::text::clauses::Clause;
 use crate::text::frontend::{LanguageWords, UserLexicon};
 use crate::text::numbers::cardinal::{Numerals, SOUTH_SLAVIC_SCALES, ScaleAgreement};
+use crate::text::numbers::roman::{self, Centuries};
 use crate::text::numbers::scan::{Link, Out, Text, Unit, join_parts};
 use crate::text::numbers::{Grammar, NumberReader, PriceRange};
+use std::borrow::Cow;
 use std::sync::Arc;
 
 /// Slovenian, as the engine asks for it.
@@ -38,6 +40,7 @@ impl Rules for Slovenian {
     }
 
     fn mark_clauses(&self, clauses: &mut [Clause]) {
+        abbreviations::mark_clauses(clauses);
         marks::mark_clauses(clauses);
     }
 
@@ -139,9 +142,23 @@ static NUMERALS: Numerals = Numerals {
 /// How Slovenian reads numbers, as the number converter asks.
 struct Numbers;
 
+/// The centuries in Roman numerals, which have their period: v XIX. stoletju, but V
+/// stoletju is the preposition.
+const CENTURIES: Centuries = Centuries {
+    is_noun: |word| word.starts_with("stoletj"),
+    abbreviations: &["st", "stol"],
+    joining: &["in", "ali", "ter", "do", "oziroma", "pa"],
+    passage: [&["iz", "z", "s", "od"], &["v", "na"]],
+    without_period: false,
+};
+
 impl Grammar for Numbers {
     fn numerals(&self) -> &'static Numerals {
         &NUMERALS
+    }
+
+    fn write_out<'a>(&self, text: &'a str) -> Cow<'a, str> {
+        roman::centuries(text, &CENTURIES)
     }
 
     fn units(&self) -> &'static [Unit; 4] {

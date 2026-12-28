@@ -5,6 +5,7 @@
 //! hiljadu tristo sedamnaest).
 
 use crate::text::numbers::cardinal::{Numerals, SOUTH_SLAVIC_SCALES, ScaleAgreement};
+use crate::text::numbers::roman::{self, Centuries};
 use crate::text::numbers::scan::{
     ChainLink, Decimal, DecimalRange, Link, Next, OrdinalChain, Out, Prev, Text, Unit, UnitAt, UnitRange, group_value,
     is_year, join_parts, last_digit, last_token, latin, latin_word, part_break, read_glued_minus, say, small_value,
@@ -1029,6 +1030,12 @@ fn ordinal_ending(t: Text, start: usize, after: usize, numbers: &[&str], next: &
             _ => "og",
         };
     }
+    // (u ranom 19. veku, pred 20. vekom)
+    match ["vek", "vijek"].iter().find_map(|stem| next.strip_prefix(stem)) {
+        Some("u") => return "om",
+        Some("om" | "ovima") => return "im",
+        _ => {}
+    }
     // opekline 2. st., u 2. st. istog članka: the degree and the paragraph, whose
     // abbreviation is read as written
     if next == "st" {
@@ -1131,6 +1138,19 @@ fn ordinal_ending(t: Text, start: usize, after: usize, numbers: &[&str], next: &
     let days = FROM.contains(&prev) && numbers.iter().all(|number| (1..=31).contains(&small_value(number)));
     if days && ["i", "u", "o"].contains(&ending) { "og" } else { ending }
 }
+
+/// The centuries in Roman numerals: u XIX. stoljeću, XX век.
+const CENTURIES: Centuries = Centuries {
+    is_noun: |word| {
+        const ENDINGS: [&str; 9] = ["", "a", "u", "e", "om", "ova", "ovi", "ove", "ovima"];
+        let century = ["vek", "vijek"].iter().find_map(|stem| word.strip_prefix(stem));
+        word.starts_with("stoljeć") || word.starts_with("stoleć") || century.is_some_and(|end| ENDINGS.contains(&end))
+    },
+    abbreviations: &["st", "stolj"],
+    joining: &["i", "ili", "te", "do", "odnosno", "a", "pa"],
+    passage: [&["iz", "s", "sa", "od"], &["u", "na"]],
+    without_period: true,
+};
 
 /// The text with the abbreviation of a century written out in the case of its ordinal: iz
 /// 18. st. u Splitu is iz 18. stoljeća u Splitu, u 20. st. is u 20. stoljeću (the
@@ -5015,7 +5035,10 @@ impl Grammar for Numbers {
     }
 
     fn write_out<'a>(&self, text: &'a str) -> Cow<'a, str> {
-        write_out_centuries(text)
+        match roman::centuries(text, &CENTURIES) {
+            Cow::Borrowed(text) => write_out_centuries(text),
+            Cow::Owned(text) => Cow::Owned(write_out_centuries(&text).into_owned()),
+        }
     }
 
     fn is_command(&self, t: Text, start: usize, next: usize) -> bool {

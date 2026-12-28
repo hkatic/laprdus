@@ -151,8 +151,8 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
             continue;
         }
         if raw == LETTER_CODE_MARK {
-            let dna = t.current.w == ['d', 'n', 'a'];
-            t.current.code = !t.current.w.is_empty() && t.current.w.len() <= 2 || dna;
+            let spelled = matches!(t.current.w[..], ['d', 'n', 'a'] | ['s', 't', 'a']);
+            t.current.code = !t.current.w.is_empty() && t.current.w.len() <= 2 || spelled;
             t.flush();
             continue;
         }

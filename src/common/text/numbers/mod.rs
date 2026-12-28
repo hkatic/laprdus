@@ -11,6 +11,7 @@ mod cells;
 mod currency;
 mod dates;
 mod phone;
+pub(crate) mod roman;
 pub(crate) mod scan;
 #[cfg(test)]
 mod tests;

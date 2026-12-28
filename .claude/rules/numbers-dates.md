@@ -258,6 +258,10 @@ Tests: the ten from `a_number_agrees_across_a_conjunction` on in
   st. 2.*) nor a burn (*opekline 2. st.*). It is the only abbreviation that is written out, by
   the maintainer's answer of 2026-12-28. In `sl` (I-211) the *st* branch of `ordinal_ending()`:
   the number is the ordinal, *st.* is read as written.
+- **Centuries in Roman numerals** (I-218): `roman::centuries()` (`numbers/roman.rs`) writes them
+  as *19.* before anything else, by the `CENTURIES` of the language (its nouns, what joins two
+  numerals, whether the period may be missing). Only before the noun, or joined to a numeral
+  that stands before it. *I* without a period is the conjunction at the head of a sentence.
 - **A person that is counted** (`hr`, `sr`, `bs`; I-214): *Vidim 21 učenika* and *Imamo 1 učenika*
   have *jednog*, where a verb asks for an object (`object_before()`) and behind 1 alone. *21
   učenika* elsewhere is written against the grammar (for *21 učenik*) and keeps *jedan*: the
