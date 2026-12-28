@@ -15,6 +15,7 @@
 #   ./scripts/build-all.sh nvda               # Build NVDA addon only
 #   ./scripts/build-all.sh android            # Build Android APK only
 #   ./scripts/build-all.sh linux              # Build Linux only
+#   ./scripts/build-all.sh linda              # Build the add-on for the screen reader Linda (on Linux)
 #   ./scripts/build-all.sh linux-packages     # .deb, .rpm, Arch package, tarball, built and tested in containers (Docker)
 #   ./scripts/build-all.sh macos              # Build macOS only
 #   ./scripts/build-all.sh macos-release      # macOS release: signed, notarized DMG + CLI tarball
@@ -173,6 +174,17 @@ build_linux() {
     log_info "Install them with: sudo cargo xtask install --prefix /usr"
 }
 
+# Build the add-on for the screen reader Linda, dist/linda-<arch>/*.nvda-addon.
+# Needs msgfmt (GNU gettext) and a Python with Python-Markdown: python3, or the
+# one the variable PYTHON names.
+build_linda_addon() {
+    log_info "Building the Linda add-on..."
+
+    # Packs the voice data itself; prints the package's path at the end
+    cargo xtask linda
+    log_success "Linda add-on built successfully"
+}
+
 # Build macOS components (C API library + CLI) for the host architecture
 build_macos() {
     log_info "Building macOS components..."
@@ -265,6 +277,9 @@ main() {
             generate_voice_data
             build_linux
             ;;
+        linda)
+            build_linda_addon
+            ;;
         linux-packages)
             # In Docker containers, on any host: the options of
             # scripts/linux-packages.sh (--arch, --no-test, a format) follow.
@@ -302,7 +317,7 @@ main() {
             ;;
         *)
             log_error "Unknown target: $TARGET"
-            echo "Usage: $0 [all|sapi5|nvda|android|linux|linux-packages|macos|macos-release|voice-data]"
+            echo "Usage: $0 [all|sapi5|nvda|android|linux|linda|linux-packages|macos|macos-release|voice-data]"
             exit 1
             ;;
     esac

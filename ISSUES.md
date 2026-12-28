@@ -18,6 +18,16 @@ Testers are named by role only.
 - **Was:** `3 godz.` is read *trzy godzina*, `po 3 godz.` *po trzy godzina*, `5 godz. pracy` *pięć godzina pracy*, `ok. 3 godz.` *około trzy godzina*; the full word agrees (`ok. 3 godzin` *około trzech godzin*, `3 godziny`), and so do `min.` and `km` (`5 min.` *pięć minut*, `ok. 3 km` *około trzech kilometrów*). `o godz. 14:30` is right (*o godzinie czternastej trzydzieści*).
 - **Wanted:** `godz.` after a number in the number's case and agreement, as the units are (the forms from SGJP, the abbreviation from the RJP's *Zasady pisowni*, 6.1-6.3). Not fixed: a separate change from I-33.
 
+### I-235 What the review of the add-on for Linda showed about the NVDA add-on
+
+- **Where:** the NVDA add-on for Windows; found in its code, not yet tried in NVDA on Windows
+- **Reported:** the review of the add-on for Linda, 2026-12-28, whose driver has none of these any more
+- **Pauses:** they are fed as zero bytes, which NVDA's `wasapi.cpp` takes out at the start of an item ("Trim leading silence in speech audio"). So the pause after a spelled character, the pause between words and the pause of a voice tag are probably lost where an item begins with them
+- **The last spoken text:** the filter's own characters (U+2024 for a period between digits in Slovenian, U+FF05 for a percent sign and others) are in what NVDA copies as the last spoken text and shows in the speech viewer and in braille, so a copied address is not the one on the screen. `ProcessTextHook` in place of `filter_speechSequence` mends it
+- **The settings ring:** after a configuration profile that changes only the language, it goes on with the voices of the language before
+- **A saved setting that is out of range:** NVDA takes another synthesizer, and the driver it gave up can save the defaults over the user's other settings
+- **Text marked as German:** its dates, times and addresses lose their periods, because the sample `0.0` alone does not show that table's rules for them. The same for Slovenian text while the voice speaks another language, automatic language switching is off and "Report language changes while reading" is on
+
 ## Fixed, waiting for confirmation
 
 ### I-234 The speed and pitch of a `settings.json` written by hand were ignored

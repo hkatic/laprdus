@@ -125,6 +125,7 @@ This file lists what changed for users between released versions of Laprdus, on 
 
 ### Linux
 
+- Laprdus has an add-on for Linda, the screen reader for Linux made from NVDA. It speaks through a native Linux library, without Speech Dispatcher, and has the voice settings of the NVDA add-on: the language, the voice, the voice quality, the volume boost, bass, midrange and treble, the pauses, spelling, the voice tags and the rest. There is no Laprdus menu and no Configurator in it; the user guide describes how to install it and where its dictionaries are.
 - Fixed: Speech Dispatcher ignored the pauses of your `settings.json`, replaced the bundled pronunciation dictionary with your own instead of adding your entries to it, and read no emoji at all, the Slovenian emoji names included; and a text with `&`, `<` or `>` arrived as `&amp;`, `&lt;` and `&gt;` and was read that way. All four now work as on the other platforms.
 - Fixed: a `settings.json` that could not be read, or that was empty or damaged, was replaced by a file with the default settings. It is now left as it is, and the default settings are used until it is mended.
 - Fixed: when the Laprdus settings folder could not be written to and had no `settings.json`, Speech Dispatcher and the command-line tool did not use your dictionaries. They now do, with the default settings.

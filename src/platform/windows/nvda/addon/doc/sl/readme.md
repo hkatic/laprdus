@@ -80,7 +80,7 @@ Laprdus je na voljo na teh platformah:
 
 - **Windows 7 (s servisnim paketom SP1), 8, 8.1, 10 in 11** – prek standarda Microsoft SAPI5, zato lahko Laprdus uporabljate v vseh programih, ki podpirajo govor v sistemu Windows, tudi v bralnikih zaslona, kot so Pripovedovalec, NVDA in JAWS
 - **Neposredna integracija z bralnikom zaslona NVDA** – na voljo je tudi kot poseben dodatek za brezplačni bralnik zaslona NVDA za Windows; zadnji NVDA za Windows 7 in 8 je 2023.3, za Windows 8.1 pa 2025.3, dodatek deluje z obema
-- **Linux** – prek sistema Speech Dispatcher za bralnik zaslona Orca in kot program za ukazno vrstico
+- **Linux** – prek sistema Speech Dispatcher za bralnik zaslona Orca, kot dodatek za bralnik zaslona Linda in kot program za ukazno vrstico
 - **Android** – kot vgrajen govorni sintetizator za naprave Android
 
 ### 1.4 Zmožnosti
@@ -255,6 +255,22 @@ Laprdus se po namestitvi samodejno nastavi za Speech Dispatcher. Za uporabo z br
 
 4. S tipko Tab poiščite »Apply« (Uporabi) in zaprite nastavitve
 
+#### Dodatek za bralnik zaslona Linda
+
+Linda je bralnik zaslona za Linux, ki je nastal iz NVDA, in zanj obstaja poseben dodatek Laprdus. Dodatek ne potrebuje nobenega drugega Laprdusovega paketa in ne uporablja sistema Speech Dispatcher. Dodatek NVDA za Windows v Lindi ne deluje, dodatek za Lindo pa ne deluje v NVDA.
+
+1. Prenesite dodatek za Lindo (datoteka, katere ime se začne z `linda-laprdus` in konča z `.nvda-addon`)
+2. Odprite Lindin meni: pritisnite tipko Linda + N (tipka Linda je Insert ali Caps Lock, če ste jo tako nastavili)
+3. Izberite »Tools« (Orodja), nato »Add-on store...« (Trgovina z dodatki)
+4. S tipko Tab poiščite gumb »Install from external source« (Namesti iz zunanjega vira) in pritisnite Enter
+5. Izberite preneseno datoteko in potrdite, da želite namestiti dodatek
+6. Zaprite trgovino z dodatki in potrdite, ko Linda zahteva ponovni zagon
+7. Pritisnite Control + tipka Linda + S, s puščico dol na seznamu poiščite »Laprdus« in pritisnite Enter
+
+Če Linda po posodobitvi dodatka govori z drugim sintetizatorjem, jo še enkrat znova zaženite: Laprdus se takrat vrne, z vašimi nastavitvami.
+
+Nastavitve glasu v Lindi so opisane v [3.3](#33-nastavitve-v-nvda).
+
 ### 2.4 Android
 
 #### 1. korak: prenos datoteke APK
@@ -420,6 +436,16 @@ Ko Laprdus uporabljate z bralnikom zaslona NVDA, nastavitve glasu spremenite tak
 **Datumi in števila v slovenščini.** Slovenska tabela simbolov NVDA piko med števkami pri nižjih ravneh ločil spremeni v presledek, pri višjih pa v besedo »pika«, vezaj in dolgo črtico pa pri nižjih ravneh izpusti, medtem ko ju hrvaška, srbska in bosanska tabela ohranijo. V vsaki različici NVDA, s katero dodatek deluje (od 2019.3 dalje, tudi v NVDA 2023.3.4 v sistemih Windows 7 in 8), dodatek Laprdusu preda datume (»18.11.2026«, »18/11/2026«), čas (»ob 8.30«), decimalna števila (»3.14«) in besede z vezajem (»2-krat«) tako, kot so zapisani, tudi kadar NVDA govori z glasovi Laprdus SAPI5. Vezaj in dolgo črtico dodatek v slovenščini ohrani tudi za druge sintetizatorje.
 
 **Datumi in telefonske številke v angleščini.** Angleška tabela simbolov NVDA poševnico in plus izgovori na vsaki ravni ločil razen najnižje, na kateri ju nadomesti s presledkom, zato bi 03/04/2027 prišlo do Laprdusa kot tri števila, telefonska številka pa brez plusa. Na tej ravni dodatek zato poševnice datuma s štirimestnim letom zapiše kot vezaje, plus telefonske številke pa kot besedo »plus«, tako da ju Laprdus prebere kot datum in telefonsko številko; delov datuma v angleškem besedilu ne loči s presledki kot v drugih jezikih. Laprdus datum prebere v vrstnem redu angleščine, v kateri govori: v ameriški najprej mesec, v britanski in avstralski najprej dan, zato je 03/04/2027 v ameriški 4. marca, v drugih dveh pa 3. aprila.
+
+#### Nastavitve glasu v bralniku zaslona Linda
+
+Dodatek za Lindo ima enake nastavitve glasu na istem mestu: Lindin meni (tipka Linda + N) > Izbire > Nastavitve > kategorija Govor. Linda ima tudi krog nastavitev sinteze (Control + tipka Linda + puščice). Vse, kar je zgoraj zapisano o jeziku, glasovih in samodejni menjavi jezika, velja tudi za Lindo. Razlike so te:
+
+- Podmenija Laprdus in Konfiguratorja Laprdus ni. Vse nastavitve glasu so Lindine lastne in se začnejo s privzetimi vrednostmi; nobena se ne prevzame iz drugega programa
+- Uporabniške slovarje urejate ročno, v mapi `~/.config/Laprdus/` (glejte [5.2](#52-kje-so-datoteke-slovarjev) in [5.8](#58-ročno-urejanje-datotek-json-napredno)). Linda spremembo uporabi pri naslednjem besedilu, ki ga izgovori, brez ponovnega zagona
+- Branje emodžijev, premor za črkovanim znakom in stikala za vsiljevanje hitrosti, višine in glasnosti Laprdusa se vzamejo iz datoteke `settings.json` v isti mapi (glejte [5.5](#55-slovar-emodžijev-emojijson)). Dodatek to datoteko samo bere in je nikoli ne spremeni
+- Če so v slovarju napake, je sporočilo o njih v Lindinem dnevniku
+- Angleško besedilo brez navedene regije, medtem ko je v nastavitvi Jezik izbran drug jezik, se bere v izgovarjavi regije iz jezika sistema (`LC_ALL`, `LC_MESSAGES` ali `LANG`), če so to ZDA, Združeno kraljestvo ali Avstralija, sicer pa v ameriški
 
 ### 3.4 Aplikacija za Android
 
@@ -594,9 +620,9 @@ Kar nizki, srednji in visoki toni okrepijo, omejevalnik zadrži pod polno glasno
 
 Glasovna oznaka je kratek ukaz v samem besedilu: krativec (znak `` ` ``) in takoj za njim koda. Z njo je del besedila lahko izgovorjen z drugo hitrostjo, višino ali z drugim glasom. Oznake so izklopljene, dokler jih ne vklopite, in se do takrat berejo kot vsako drugo besedilo.
 
-Vklopi jih nastavitev »Glasovne oznake s krativcem«: v NVDA-jevih nastavitvah glasu, v Konfiguratorju Laprdus (skupina Možnosti), v sistemu Android v razdelku Branje, v napravah Apple pa v razdelku Napredno. V programu za ukazno vrstico je to možnost `--voice-tags`. Nastavitev v Konfiguratorju velja za programe, ki uporabljajo SAPI5, torej tudi za NVDA, kadar govori z glasom SAPI5 Laprdusa.
+Vklopi jih nastavitev »Glasovne oznake s krativcem«: v NVDA-jevih in Lindinih nastavitvah glasu, v Konfiguratorju Laprdus (skupina Možnosti), v sistemu Android v razdelku Branje, v napravah Apple pa v razdelku Napredno. V programu za ukazno vrstico je to možnost `--voice-tags`. Nastavitev v Konfiguratorju velja za programe, ki uporabljajo SAPI5, torej tudi za NVDA, kadar govori z glasom SAPI5 Laprdusa.
 
-V sistemu Linux jih vklopi `"voice_tags": true` v razdelku `speech` datoteke `settings.json`. Za Speech Dispatcher to ni dovolj: s svojimi običajnimi nastavitvami krativec odstrani iz besedila ali ga prebere z imenom, preden besedilo pride do Laprdusa. Da bi oznake prispele, v datoteko `speechd.conf` (v mapi `/etc/speech-dispatcher` ali `~/.config/speech-dispatcher`) dodajte vrstico `SymbolsPreproc "none"` in znova zaženite Speech Dispatcher. Ta potem ne imenuje več ločil in simbolov, zato to storite le, če oznake potrebujete.
+V drugih programih v sistemu Linux jih vklopi `"voice_tags": true` v razdelku `speech` datoteke `settings.json`. Za Speech Dispatcher to ni dovolj: s svojimi običajnimi nastavitvami krativec odstrani iz besedila ali ga prebere z imenom, preden besedilo pride do Laprdusa. Da bi oznake prispele, v datoteko `speechd.conf` (v mapi `/etc/speech-dispatcher` ali `~/.config/speech-dispatcher`) dodajte vrstico `SymbolsPreproc "none"` in znova zaženite Speech Dispatcher. Ta potem ne imenuje več ločil in simbolov, zato to storite le, če oznake potrebujete.
 
 **Pred branjem tabele oznake izklopite.** Če tabelo poslušate z Laprdusom, ko so vklopljene, jih Laprdus izvede, namesto da bi jih prebral.
 
@@ -903,6 +929,19 @@ Slovar emodžijev pretvarja emodžije v govorjeno besedilo.
 2. S tipko Tab poiščite možnost »Beri emodžije«
 3. Označite potrditveno polje
 4. S tipko Tab izberite »V redu« in pritisnite Enter
+
+**Linux (Linda, Speech Dispatcher):**
+
+1. Odprite datoteko `~/.config/Laprdus/settings.json` v urejevalniku besedil. Če je ni, jo ustvarite s to vsebino:
+
+        {
+            "speech": {
+                "emoji": true
+            }
+        }
+
+2. Če datoteka obstaja, v njenem razdelku `speech` nastavite `"emoji"` na `true` in jo shranite
+3. Če uporabljate Speech Dispatcher, ga znova zaženite; Linda spremembo uporabi pri naslednjem besedilu, ki ga izgovori
 
 **Android:**
 

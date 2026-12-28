@@ -80,7 +80,7 @@ Laprdus is available on the following platforms:
 
 - **Windows 7 (with Service Pack 1), 8, 8.1, 10 and 11** - through the Microsoft SAPI5 standard, so you can use Laprdus in any program that supports Windows speech, including screen readers such as Narrator, NVDA and JAWS
 - **Direct integration with the NVDA screen reader** - also available as a separate add-on for NVDA, the free Windows screen reader; the last NVDA for Windows 7 and 8 is 2023.3 and for Windows 8.1 it is 2025.3, and the add-on works with both
-- **Linux** - through Speech Dispatcher for the Orca screen reader, and as a command-line program
+- **Linux** - through Speech Dispatcher for the Orca screen reader, as an add-on for the Linda screen reader, and as a command-line program
 - **Android** - as a built-in speech synthesizer for Android devices
 
 ### 1.4 Features
@@ -255,6 +255,22 @@ After installation, Laprdus is configured for Speech Dispatcher automatically. T
 
 4. Press Tab to find "Apply" and close the settings
 
+#### Add-on for the Linda screen reader
+
+Linda is a screen reader for Linux made from NVDA, and Laprdus has an add-on of its own for it. The add-on needs no other Laprdus package and doesn't go through Speech Dispatcher. The NVDA add-on for Windows doesn't work in Linda, and the add-on for Linda doesn't work in NVDA.
+
+1. Download the add-on for Linda (the file whose name begins with `linda-laprdus` and ends with `.nvda-addon`)
+2. Open the Linda menu: press Linda+N (the Linda key is Insert, or Caps Lock if you set it so)
+3. Select Tools, then "Add-on store..."
+4. Press Tab to find the "Install from external source" button and press Enter
+5. Select the file you downloaded, and confirm that you want to install the add-on
+6. Close the add-on store, and confirm when Linda asks to restart
+7. Press Ctrl+Linda+S, use the Down Arrow key to find "Laprdus" in the list, and press Enter
+
+If Linda speaks with another synthesizer after you update the add-on, restart Linda once more: Laprdus comes back then, with your settings.
+
+The voice settings in Linda are described in [3.3](#33-nvda-settings).
+
 ### 2.4 Android
 
 #### Step 1: Download the APK file
@@ -420,6 +436,16 @@ When you use Laprdus with the NVDA screen reader, you can change the voice setti
 **Dates and numbers in Slovenian.** NVDA's Slovenian symbol table turns a period between digits into a space at the lower punctuation levels and into the word "pika" at the higher ones, and drops the hyphen and the em dash at the lower levels, while its Croatian, Serbian and Bosnian tables keep them. With every NVDA the add-on works with (2019.3 and later, NVDA 2023.3.4 on Windows 7 and 8 included), the add-on hands Laprdus dates ("18.11.2026", "18/11/2026"), times ("ob 8.30"), decimals ("3.14") and words with a hyphen ("2-krat") as they are written, also when NVDA speaks with the Laprdus SAPI5 voices. In Slovenian the add-on keeps the hyphen and the em dash for other synthesizers too.
 
 **Dates and telephone numbers in English.** NVDA's English symbol table names the slash and the plus sign at every punctuation level but the lowest, where it writes a space for them, so that 03/04/2027 would reach Laprdus as three numbers and a telephone number without its plus. At that level the add-on therefore writes the slashes of a date with a four-figure year as hyphens and the plus of a telephone number as the word "plus", so that Laprdus reads them as the date and the telephone number they are; and it doesn't space the parts of a date in English text, as it does for the other languages. Laprdus reads a date in the order of the English being spoken: the month first in American English, the day first in British and Australian English, so 03/04/2027 is March the fourth to an American and the third of April to the others.
+
+#### Voice settings in the Linda screen reader
+
+The add-on for Linda has the same voice settings in the same place: the Linda menu (Linda+N) > Preferences > Settings > the Speech category. Linda has the synth settings ring too (Ctrl+Linda+arrow keys). What is said above about the language, the voices and automatic language switching is true for Linda as well. The differences:
+
+- There is no Laprdus submenu and no Laprdus Configurator. All voice settings are Linda's own and start with their default values; none are taken from another program
+- You edit the user dictionaries by hand, in the folder `~/.config/Laprdus/` (see [5.2](#52-dictionary-file-locations) and [5.8](#58-editing-json-files-by-hand-advanced)). Linda uses a change from the next text it speaks, without a restart
+- Emoji reading, the pause after a spelled character and the switches that force the Laprdus rate, pitch and volume come from the file `settings.json` in the same folder (see [5.5](#55-emoji-dictionary-emojijson)). The add-on only reads that file and never changes it
+- If a dictionary has a mistake, the message about it is in Linda's log
+- English text without a region, while the Language setting is another language, is read in the accent of the region of the system's language (`LC_ALL`, `LC_MESSAGES` or `LANG`) when that is the United States, the United Kingdom or Australia, and otherwise in the American one
 
 ### 3.4 Android app
 
@@ -594,9 +620,9 @@ A limiter keeps what bass, midrange and treble raise under full loudness, so not
 
 A voice tag is a short command in the text itself: a backquote (the character `` ` ``) with a code right after it. It makes a part of the text be spoken at another rate or pitch, or in another voice. The tags are off until you turn them on, and until then they're read like any other text.
 
-The setting that turns them on is "Backquote voice tags": in NVDA's voice settings, in the Laprdus Configurator (the Options group), in the Reading section on Android, and in the Advanced section on Apple devices. In the command-line program it's the `--voice-tags` option. The Configurator's setting applies to programs that use SAPI5, and so to NVDA when it speaks with a Laprdus SAPI5 voice.
+The setting that turns them on is "Backquote voice tags": in NVDA's and Linda's voice settings, in the Laprdus Configurator (the Options group), in the Reading section on Android, and in the Advanced section on Apple devices. In the command-line program it's the `--voice-tags` option. The Configurator's setting applies to programs that use SAPI5, and so to NVDA when it speaks with a Laprdus SAPI5 voice.
 
-On Linux, `"voice_tags": true` in the `speech` section of `settings.json` turns them on. For Speech Dispatcher that isn't enough: with its usual settings it takes the backquote out of the text or reads its name before the text gets to Laprdus. For the tags to arrive, add the line `SymbolsPreproc "none"` to the file `speechd.conf` (in the folder `/etc/speech-dispatcher` or `~/.config/speech-dispatcher`) and restart Speech Dispatcher. It then no longer names punctuation and symbols, so do this only if you need the tags.
+In the other programs on Linux, `"voice_tags": true` in the `speech` section of `settings.json` turns them on. For Speech Dispatcher that isn't enough: with its usual settings it takes the backquote out of the text or reads its name before the text gets to Laprdus. For the tags to arrive, add the line `SymbolsPreproc "none"` to the file `speechd.conf` (in the folder `/etc/speech-dispatcher` or `~/.config/speech-dispatcher`) and restart Speech Dispatcher. It then no longer names punctuation and symbols, so do this only if you need the tags.
 
 **Turn the tags off before reading the table.** If you listen to the table with Laprdus while they're on, Laprdus carries them out instead of reading them.
 
@@ -903,6 +929,19 @@ The emoji dictionary converts emoji symbols to spoken text.
 2. Press Tab to find the "Speak emoji" option
 3. Select the check box
 4. Press Tab to select "OK" and press Enter
+
+**Linux (Linda, Speech Dispatcher):**
+
+1. Open the file `~/.config/Laprdus/settings.json` in a text editor. If it isn't there, create it with this content:
+
+        {
+            "speech": {
+                "emoji": true
+            }
+        }
+
+2. If the file is there, set `"emoji"` to `true` in its `speech` section and save it
+3. For Speech Dispatcher, restart it; Linda uses the change from the next text it speaks
 
 **Android:**
 

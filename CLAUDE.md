@@ -9,6 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 LaprdusTTS is a Croatian/Serbian/Bosnian/Slovenian/Polish/Latin American Spanish/English (American, British, Australian) text-to-speech (TTS) engine supporting:
 - **SAPI5** (Windows Speech API) for system-wide TTS integration
 - **NVDA** screen reader synthesizer driver
+- **Linda**, a fork of NVDA for Linux: an add-on with a native library
 
 It has two kinds of voices:
 - **Concatenative** voices (Josip and the voices derived from him) are rendered from pre-recorded phoneme WAV files by TD-PSOLA. See "Recorded Voices" below and `docs/concatenative.md`.
@@ -33,6 +34,7 @@ This file holds what every task needs, and Claude Code loads all of it at every 
 | `android.md` | The Android app: building, toolchain and Play requirements, the settings screen and TalkBack, Direct Boot storage, the two native engines, device testing |
 | `apple.md` | The macOS library, CLI and release build; the Apple app and speech extension |
 | `linux.md` | Linux: Speech Dispatcher, building, dependencies, installation, packages and their tests |
+| `linda.md` | The add-on for the screen reader Linda (a fork of NVDA for Linux): the driver, `cargo xtask linda`, its tests, and that the maintainer's running Linda is never touched |
 | `cli.md` | The command-line program: usage and options |
 | `nightly.md` | The nightly builds: what starts them, the version of each platform, the download site on Cloudflare R2, TestFlight, the NVDA add-on store, the secrets |
 
@@ -81,7 +83,7 @@ The engine and every program are written in Rust (migrated from C++ in November 
 
 ### Build System
 - **Cargo** workspace at the repository root (Rust 1.85 or newer, edition 2024). The root crate `laprdus` is the engine (`[lib] path = "src/common/lib.rs"`); every program is a member crate under `src/platform/`
-- **`cargo xtask <step>`** (`tools/xtask`) runs the build steps Cargo does not do by itself: `data`, `windows`, `windows-legacy`, `build`, `install`, `dist` (`cargo xtask` alone lists them)
+- **`cargo xtask <step>`** (`tools/xtask`) runs the build steps Cargo does not do by itself: `data`, `windows`, `windows-legacy`, `build`, `install`, `dist`, `linda` (`cargo xtask` alone lists them)
 - Platforms: Windows 7 SP1 and later (Windows 10 and later with Rust's ordinary Windows targets; Windows 7 SP1, 8 and 8.1, which those targets no longer run on, with a second build of the same programs: see "Windows 7 SP1, 8 and 8.1 (the legacy build)" below), Linux, macOS, Android, Apple
 - Architectures: x64, x86, ARM64, ARM (the Rust targets are listed under "Packages and targets" below)
 - Build: `cargo xtask data`, then `cargo xtask windows` and `cargo xtask windows-legacy` (Windows) or `cargo xtask build` (Linux, macOS)
@@ -93,9 +95,9 @@ The engine and every program are written in Rust (migrated from C++ in November 
 |------|---------|
 | `src/common/` | The engine (crate `laprdus`): everything that is the same for every language and platform |
 | `src/common/languages/<code>/` | One folder per language (`hr`, `sr`, `bs`, `sl`, `pl`, `es`, `en`), complete and independent: front end, stress, lexicon, numerals, words, the generated data files in `tables/`, and its voices (`formant/`, `concatenative/`) |
-| `src/platform/` | One crate or project per platform: `c_api`, `cli`, `windows/sapi5`, `windows/configurator`, `windows/legacy`, `windows/nvda`, `linux/speechd`, `android/`, `apple/` |
+| `src/platform/` | One crate or project per platform: `c_api`, `cli`, `windows/sapi5`, `windows/configurator`, `windows/legacy`, `windows/nvda`, `linux/speechd`, `linux/linda`, `android/`, `apple/` |
 | `data/<code>/` | Checked-in data of a language: the recordings (`data/hr/Josip/*.wav`), `data/hr/dictionary.json`, `spelling.json`, `emoji.json`, `data/sl/emoji.json`, `data/pl/emoji.json`, `data/es/emoji.json`, `data/en/emoji.json`. `cargo xtask data` makes `data/voices/*.bin` and `data/dictionary/*.json` from them and removes any other file there; both folders are build products and are not checked in |
-| `tools/xtask/` | The build steps (`src/main.rs`: `data`, `windows`; `src/install.rs`: `build`, `install`, `dist`) |
+| `tools/xtask/` | The build steps (`src/main.rs`: `data`, `windows`; `src/install.rs`: `build`, `install`, `dist`, `linda`) |
 | `tools/formant/` | Table generators and measurement scripts (Python) |
 | `tools/golden/`, `tests/golden/` | Hashes of the last C++ engine's output and the scripts that record and check them |
 | `tests/` | Integration tests of the engine (`formant.rs`, `recorded.rs`, `*_against_cpp.rs`), and the Python tests of the NVDA driver and the Windows programs |
@@ -156,6 +158,7 @@ Rules of the layout:
 | `src/platform/windows/sapi5/` | SAPI5 COM driver (laprd32.dll, laprd64.dll); it also exports the C API, which the NVDA add-on loads it for |
 | `src/platform/windows/configurator/` | Laprdus Configurator (laprdgui.exe) |
 | `src/platform/linux/speechd/` | Speech Dispatcher module (sd_laprdus) |
+| `src/platform/linux/linda/` | The add-on for the screen reader Linda: a Python driver, the C API library, `build.py` |
 | `src/platform/android/` | The Android app (Gradle project); `native/` is the JNI crate (`laprdus-android`, liblaprdus.so) |
 | `src/platform/apple/` | The Apple app and speech extension (Xcode project in `Laprdus/`), `build-rust-engine.sh`; built for the iPhone and as the notarized macOS release on 2026-11-18, not yet tested with VoiceOver |
 | `src/platform/windows/legacy/` | The build for Windows 7 SP1, 8 and 8.1: `README.md`, `toolchain.txt` (the pinned nightly) and `compat/` (crate `laprdus-win7`, the hook that answers `combase.dll` with `ole32.dll`) |
@@ -379,8 +382,9 @@ Everything is built by Cargo. `cargo xtask <step>` (an alias in `.cargo/config.t
 | `cargo xtask build` | Linux, macOS: runs `data`, then builds the CLI, the C API library and, on Linux, the Speech Dispatcher module |
 | `cargo xtask install` | Linux, macOS: builds and installs them with the C API header, the voice data and the dictionaries: `--destdir DIR` (a package's staging root), `--prefix DIR` (default `/usr/local`), `--libdir DIR`, `--moduledir DIR` |
 | `cargo xtask dist` | Linux, macOS: the release tarball with its install script, in `dist/<os>-<arch>/` |
+| `cargo xtask linda` | Linux: runs `data`, builds the C API library and packs the add-on for Linda in `dist/linda-<arch>/` (`.claude/rules/linda.md`) |
 
-`build`, `install` and `dist` also take `--universal` and `--codesign-identity ID` (macOS) and `--locked`, `--offline`, `--frozen` (handed on to Cargo); `windows` and `windows-legacy` take those three too. An option's value follows it or an equals sign (`--prefix /usr`, `--prefix=/usr`), and **a step refuses what is not an option of its own** (`given()` and `options_of()` in `tools/xtask/src/main.rs`): an argument it does not know, the option of another step (`build --prefix`), an option without a value or with an empty one, or given twice. Until 2026-12-23 (I-95) all of that was passed over without a word: `install --destdir=pkg --prefix=/usr` installed into `/usr/local` of the machine it ran on, and the workflow's `windows --locked` built without `--locked`. A new option goes into `options_of()`, the usage text and, when a script of the repository uses it, the test `the_repositorys_own_command_lines_are_taken`.
+`build`, `install` and `dist` also take `--universal` and `--codesign-identity ID` (macOS) and `--locked`, `--offline`, `--frozen` (handed on to Cargo); `windows`, `windows-legacy` and `linda` take those three too. An option's value follows it or an equals sign (`--prefix /usr`, `--prefix=/usr`), and **a step refuses what is not an option of its own** (`given()` and `options_of()` in `tools/xtask/src/main.rs`): an argument it does not know, the option of another step (`build --prefix`), an option without a value or with an empty one, or given twice. Until 2026-12-23 (I-95) all of that was passed over without a word: `install --destdir=pkg --prefix=/usr` installed into `/usr/local` of the machine it ran on, and the workflow's `windows --locked` built without `--locked`. A new option goes into `options_of()`, the usage text and, when a script of the repository uses it, the test `the_repositorys_own_command_lines_are_taken`.
 
 The steps that copy what Cargo built (`windows`, `windows-legacy`, `install`, `dist`) ask Cargo where that is (`target_dir()` in `tools/xtask/src/main.rs`, from `cargo metadata`), and so does `src/platform/apple/build-rust-engine.sh`: `target/` of the repository unless `CARGO_TARGET_DIR` or `build.target-dir` of a Cargo configuration file names another folder. Never put the path together from `target/` in a new step: until 2026-12-23 these looked there whatever Cargo had been told, and staged the programs of an earlier build without a word. Since 2026-12-25 (I-168) `build`, `install` and `dist` do not put a path together at all: they take the files Cargo names in its messages (`--message-format=json-render-diagnostics`, `tools/xtask/src/install.rs`), which are in `target/<target>/release` when `CARGO_BUILD_TARGET` or `build.target` is set, and a file Cargo does not name is an error.
 
@@ -406,6 +410,7 @@ scripts\build-all.cmd                 # Windows CMD
 ./scripts/build-all.sh android        # Android APK only
 ./scripts/build-all.sh linux          # Linux only
 ./scripts/build-all.sh macos          # macOS only
+./scripts/build-all.sh linda          # The add-on for the screen reader Linda (Linux)
 ./scripts/build-all.sh voice-data     # Generate voice data only
 ```
 
@@ -566,6 +571,7 @@ cd ../../..
 | Android APK (debug) | `src/platform/android/app/build/outputs/apk/debug/app-debug.apk` |
 | Android APK (release) | `src/platform/android/app/build/outputs/apk/release/app-release-unsigned.apk` (the project has no signing config) |
 | NVDA Addon | `src/platform/windows/nvda/laprdus-*.nvda-addon` |
+| Add-on for Linda | `dist/linda-<arch>/linda-laprdus-<version>-<arch>.nvda-addon` |
 
 ### Dictionary Updates
 
@@ -664,6 +670,8 @@ cd src/platform/android && export JAVA_HOME="/c/Program Files/Android/Android St
 
 ### CRITICAL: NVDA Addon Build Requirements
 
+These rules are for the NVDA add-on for Windows; the add-on for Linda is packed by `cargo xtask linda`.
+
 **ALWAYS use SCons to build the NVDA addon:**
 ```bash
 (cd src/platform/windows/nvda && scons)
@@ -756,7 +764,7 @@ What is where:
 - The recorded voices need the packed recordings: `data/voices/Josip.bin` from `cargo xtask data`, or the directory `LAPRDUS_DATA` names; without them those tests fail and say so. The bundled dictionaries are read from `data/dictionary`.
 - `LAPRDUS_TEST_INFO=1` (with `-- --nocapture`) prints the measured values behind the thresholds.
 - **Against the C++ engine.** `tests/dsp_against_cpp.rs`, `tests/frontend_against_cpp.rs` and `tests/numbers_against_cpp.rs` compare the formant synthesizer (since 2026-11-17 without the clauses that have a z or ž, and without the recorded voices, which sound different on purpose), the front end and the number converter with dumps the last C++ engine wrote. The dumps are local files in `build/golden` (`LAPRDUS_GOLDEN` names another folder for the front end and the numbers), too large for the repository, and the program that wrote them went with the C++ sources; **the three tests pass without the dumps**, having checked nothing. `tools/golden/golden.py check <library> <data dir> <dictionary dir> [set ...]` renders the corpus `tests/golden/corpus.jsonl` through the C API (the library is `laprdus-capi`'s, e.g. `target/release/laprdus_capi.dll`) and compares it with the hashes in `tests/golden/*.tsv`, recorded from the C++ engine on Windows x64 before the port (the rows of Vlado and of Đedo left the sets on 2026-12-01, when Vlado was removed and Đedo made of Josip's recordings). One intended difference: a spelled `]` is now named (the C++ spelling dictionary parser could not read that entry and left it silent).
-- Python tests: `python tests/nvda/test_driver.py`, `python tests/nvda/test_global_plugin.py` (the add-on's speech filter; no build needed), `python tests/nvda/test_install_tasks.py` (the add-on's install tasks against a model of NVDA's configuration, `tests/nvda/nvda_config.py`; no build needed), `python tests/nvda/test_voice_dictionaries.py` (the copy of NVDA voice dictionaries from the voices' old names; no build needed), `python tests/nvda/test_manuals.py`, `python tests/windows/test_configurator_language.py`, `python tests/windows/test_sapi5_driver.py` (the last needs `cargo xtask windows` and `comtypes`), `python tests/windows/test_sapi5_language.py` (text in another language through SAPI itself; the same needs), `python tests/windows/test_legacy_imports.py` (needs `cargo xtask windows-legacy`), `python tests/nvda/test_python37.py`, `python tests/nightly/test_testflight_distribute.py` (the TestFlight script against a stand-in for App Store Connect; no build needed), `python tests/nightly/test_nightly_list.py` (the nightly steps that go by the list of the nights before and by what the NVDA add-on store has; no build needed). Shell: `bash tests/macos/test_tarball_scripts.sh` (the macOS tarball's install and removal scripts, on any system).
+- Python tests: `python tests/nvda/test_driver.py`, `python tests/nvda/test_global_plugin.py` (the add-on's speech filter; no build needed), `python tests/nvda/test_install_tasks.py` (the add-on's install tasks against a model of NVDA's configuration, `tests/nvda/nvda_config.py`; no build needed), `python tests/nvda/test_voice_dictionaries.py` (the copy of NVDA voice dictionaries from the voices' old names; no build needed), `python tests/nvda/test_manuals.py`, `python tests/windows/test_configurator_language.py`, `python tests/windows/test_sapi5_driver.py` (the last needs `cargo xtask windows` and `comtypes`), `python tests/windows/test_sapi5_language.py` (text in another language through SAPI itself; the same needs), `python tests/windows/test_legacy_imports.py` (needs `cargo xtask windows-legacy`), `python tests/nvda/test_python37.py`, `python tests/nightly/test_testflight_distribute.py` (the TestFlight script against a stand-in for App Store Connect; no build needed), `python tests/nightly/test_nightly_list.py` (the nightly steps that go by the list of the nights before and by what the NVDA add-on store has; no build needed). The add-on for Linda: `tests/linda/` (`.claude/rules/linda.md`). Shell: `bash tests/macos/test_tarball_scripts.sh` (the macOS tarball's install and removal scripts, on any system).
 
 #### Linux tests and packages
 
