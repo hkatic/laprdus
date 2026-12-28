@@ -146,6 +146,12 @@ pub trait LanguageWords {
     fn spelling_letter(&self, _c: char) -> Option<Vec<char>> {
         None
     }
+    /// Whether three letters in capitals, two consonants and a vowel, are a word
+    /// (SVE, TKO, PRO) and no abbreviation spelled by its letters (FBI, NBA, GPU;
+    /// ISSUES.md I-202). A language that does not say reads them all as words.
+    fn is_short_ccv_word(&self, _w: &[char]) -> bool {
+        true
+    }
     /// A word that in capitals is an abbreviation spelled by its letters,
     /// though it could be read (Croatian HRT, hrt). No language but
     /// Croatian has one.

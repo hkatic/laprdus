@@ -20,6 +20,130 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-213 Serbian 2 min was *dve min*
+
+- **Where:** Serbian
+- **Reported:** a fifteenth code review of `beta`, 2026-12-27
+- **Was:** the abbreviation was feminine in counting, though *u petom min* had the masculine *minut*
+- **Now:** *dva min, jedan min, za jedan min, pre jednog min*
+- **Tests:** `one_before_a_unit_is_in_the_case_of_the_preposition` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** *2 min* with a Serbian voice
+
+### I-212 od 1 do 2 € was *od jedan do dva eura*
+
+- **Where:** Croatian, Serbian, Bosnian
+- **Reported:** a fifteenth code review of `beta`, 2026-12-27
+- **Was:** the first number had the case of its preposition before a word, but not before a sign or an abbreviation of two letters
+- **Now:** *od jednog do dva eura, između jednog i dva eura, od jedne do dvije kn, od jednog do dva kg*; *posto* and the hour stay as they were
+- **Tests:** `a_range_before_a_unit_is_in_the_case_of_the_preposition` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** *od 1 do 2 €*
+
+### I-211 iz 18. st. was *iz osamnaest st.*
+
+- **Where:** every language
+- **Reported:** a fifteenth code review of `beta`, 2026-12-27
+- **Was:** no ordinal before the abbreviation of the century, and *u 18. stolj.* was *osamnaesti*
+- **Now:** *iz osamnaestog st., u dvadesetom st., početkom devetnaestog st.*. The abbreviation itself is read as written, since the engine expands none
+- **Checked:** the 29 places with such a century in 60,000 pieces of the Croatian parliament's transcripts, and the two of SUK 1.1, read one by one
+- **Tests:** `a_century_before_its_abbreviation_is_an_ordinal` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** *Crkva iz 18. st.*
+
+### I-210 2 i pol godine was *dva i pol godine*
+
+- **Where:** Croatian, Serbian, Bosnian
+- **Reported:** a fifteenth code review of `beta`, 2026-12-27
+- **Was:** the number before a half counted nothing
+- **Now:** *dvije i pol godine, dve i po godine, jednu i pol godinu*; *dva i pol sata* as before
+- **Tests:** `a_number_and_a_half_agrees_with_the_noun` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** *Traje 2 i pol godine*
+
+### I-209 A unit written on to its number did not agree with it
+
+- **Where:** every language
+- **Reported:** a fifteenth code review of `beta`, 2026-12-27
+- **Was:** 2min was *dva min*, 1min *jedan min*, where 2 min was *dvije min*
+- **Now:** the same as with a blank: *dvije min, za jednu min, od jednog kg*; the s of *iPhone 2s* stays a name's
+- **Tests:** `a_unit_written_on_to_its_number_agrees` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** *2min* and *za 1min*
+
+### I-208 3x1 tableta was *tri puta jedan tableta*
+
+- **Where:** every language
+- **Reported:** a fifteenth code review of `beta`, 2026-12-27
+- **Was:** the 1 or 2 behind the x was taken for a part of a name; Slovenian *1x2 tablete* was *enkrat dva*
+- **Now:** *tri puta jedna tableta, jedanput dvije tablete, enkrat dve tablete*
+- **Tests:** `a_sign_before_a_number_is_no_letter` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** *3x1 tableta dnevno*
+
+### I-207 21 sekundi was *dvadeset jednoj sekundi*
+
+- **Where:** Croatian, Serbian, Bosnian
+- **Reported:** a fifteenth code review of `beta`, 2026-12-27
+- **Was:** the genitive plural in -i was taken for the dative
+- **Now:** *traje dvadeset jedna sekundi, od dvadeset jedne sekundi*; the dative only behind its prepositions (*u dvadeset jednoj sekundi*). So too *21 torbi* and *31 milijardi*, which had *jedan*
+- **Tests:** `a_noun_behind_21_has_its_gender` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** *Traje 21 sekundi*
+
+### I-206 21 učenika was *dvadeset jedna učenika*
+
+- **Where:** Croatian, Serbian, Bosnian
+- **Reported:** a fifteenth code review of `beta`, 2026-12-27
+- **Was:** behind 21, 31 and so on every noun in -a that no list named was feminine
+- **Now:** *dvadeset jedan učenika, dvadeset jedna kuća*: by endings and short lists from hrLex and srLex
+- **Checked:** the nouns behind such numbers in the recordings of two parliaments: 491 of 498 right; and some 96 of 100 of all nouns in -a by frequency
+- **Tests:** `a_noun_behind_21_has_its_gender` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** *U razredu je 21 učenik* and *od 21 učenika*, *31 vojnika*
+
+### I-205 Digit by digit the letters behind a number ran into its last digit
+
+- **Where:** the number mode digit by digit, every language
+- **Reported:** a fifteenth code review of `beta`, 2026-12-27
+- **Was:** 5kg was *petkg*, 15min *jedan petmin*
+- **Now:** *pet kg*, *jedan pet min*
+- **Tests:** `digits_are_set_off_from_the_letters_behind_them` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** *5kg* with the digits read one by one
+
+### I-204 A number behind a bullet, an arrow or another sign was part of a word
+
+- **Where:** every language
+- **Reported:** a fifteenth code review of `beta`, 2026-12-27
+- **Was:** •1. mjesto was *jedan. mjesto*, ≥2 godine *dva godine*, and ☎091 234 5678 had no pauses between its groups; • 1. glava, with a blank, was *prvog glava*
+- **Now:** only a letter or a digit before the number, or a dash between it and a word, makes it a part of one (`Text::is_written_on()`)
+- **Tests:** `a_sign_before_a_number_is_no_letter` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** a list with bullets in a browser or in Word
+
+### I-203 A long silence before a long text with many versions
+
+- **Where:** every platform
+- **Reported:** a fifteenth code review of `beta`, 2026-12-27
+- **Was:** before the first sound the whole text up to each version (*Windows 8.1*) was put through the dictionaries: 2 s for 100 KB, 8 s for 200 KB, 34 s for 400 KB, and a stop had no effect meanwhile
+- **Now:** only the last eight words before each version, all in one go: 0.09 s for 400 KB
+- **Checked:** the time to the first sound, the old build and the new on one machine
+- **Tests:** `the_versions_of_a_long_text_are_rewritten_once` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** nothing by ear
+
+### I-202 FBI, NBA, GPU, CPU and KPI were read as one syllable
+
+- **Where:** every language
+- **Reported:** a fifteenth code review of `beta`, 2026-12-27
+- **Was:** three capitals, two consonants and a vowel, were always a word: *fbi, mba, kpu*. BBC, USB and PDF were right. Slovenian ZDA was *zda*
+- **Now:** they are a word only where words begin so (SVE, TKO, DVA, PRO); any other is spelled. The beginnings are those of real words in hrLex and srLex, and in Sloleks for Slovenian. DNA and STA stay words, as they were
+- **Checked:** SUK 1.1: of the Slovenian abbreviations of this shape ZDA is the commonest (314)
+- **Tests:** `three_capitals_that_open_no_word_are_spelled` (`src/common/text/frontend/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** *FBI i NBA*, *Nova GPU*, and Slovenian *v ZDA*
+
 ### I-192 The log of the Apple speech extension could hold spoken text
 
 - **Where:** the Apple speech extension

@@ -4,6 +4,24 @@
 
 use crate::text::frontend::letters::{eq, is_one_of};
 
+/// The two consonants that a real word of three letters begins with (vse, kdo, gre,
+/// dva, šla, hči among the forms of Sloleks 3.1), and those of the short names PRO,
+/// CRO, SKI, PLA and the English THE, SHE, CHI. Three letters in capitals that begin
+/// otherwise are an abbreviation: FBI, NBA, GPU, KPI, JLA, HSE (ISSUES.md I-202).
+#[rustfmt::skip]
+const CCV_ONSETS: &[&str] = &[
+    "bl", "br", "ch", "cr", "cv", "dn", "dr", "dv", "gd", "gl", "gn", "gr", "hč", "kd", "kj", "kl", "kr", "kv",
+    "mr", "nj", "pl", "pn", "pr", "ps", "rd", "rj", "rt", "rž", "sh", "sk", "sl", "sm", "sn", "sp", "sr", "st",
+    "sv", "šč", "šl", "št", "th", "tj", "tk", "tl", "tr", "vr", "vs", "zl", "zn", "zr", "zv", "žd", "žg", "žr",
+];
+
+/// Whether three letters in capitals, two consonants and a vowel, are a word. ZDA is
+/// none, though zdi is one, nor is PSA: SUK 1.1 has ZDA 314 times and PSA 11 times, all
+/// of them the abbreviation.
+pub fn is_short_ccv_word(w: &[char]) -> bool {
+    w.get(..2).is_some_and(|onset| is_one_of(onset, CCV_ONSETS)) && !eq(w, "psa") || eq(w, "zdi")
+}
+
 /// Slovenska abeceda (Slovenski pravopis 2001, § 7-9, "Imena črk"): the
 /// vowels á é í ó ú, the consonants bé cé čé dé ef gé há jé ká èl èm èn pé èr
 /// ès èš té vé zé žé (the rules also allow the sound with a schwa, bə, cə,

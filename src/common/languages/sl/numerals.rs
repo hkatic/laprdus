@@ -912,6 +912,20 @@ fn ordinal_ending(prev: &str, next: &str, after_next: &str) -> &'static str {
     if is_month_genitive(next) {
         return "ega"; // sedmega oktobra
     }
+    // (• 1. glava: a sign is no word that governs)
+    let after_subject = prev.chars().all(|c| !c.is_alphanumeric()) || BEFORE_SUBJECT.contains(&prev);
+    // A century: v osemnajstem st., konec devetnajstega st.; the abbreviation itself is
+    // read as it is written (ISSUES.md I-211)
+    if next == "st" {
+        return match prev {
+            _ if after_subject => "o",
+            "z" | "s" => "ega",
+            _ if WITH_LOCATIVE.contains(&prev) => "em",
+            _ if WITH_INSTRUMENTAL.contains(&prev) => "im",
+            _ if WITH_DATIVE.contains(&prev) => "emu",
+            _ => "ega",
+        };
+    }
     if next.len() < 3 || NOT_COUNTED.contains(&next) || next.ends_with("uje") || next.ends_with("jte") {
         return "";
     }
@@ -956,7 +970,7 @@ fn ordinal_ending(prev: &str, next: &str, after_next: &str) -> &'static str {
             Some(NounA::Genitive) => "ega",
             Some(NounA::Masculine) => "i",
             // prva stran; odstavka tretjega člena
-            None if prev.is_empty() || BEFORE_SUBJECT.contains(&prev) => "a",
+            None if after_subject => "a",
             None => "ega",
         },
         // tretje nadstropje; prve knjige
@@ -1373,7 +1387,9 @@ fn agreeing_form(t: Text, start: usize, end: usize, last: &str, alone: bool) -> 
         return name_of_number;
     }
 
-    if start > 0 && (t.is_letter(start - 1) || t.at(start - 1) == b'-') {
+    // (•1 knjiga: a sign is no letter; 3x1 tableta: the 1 counts; ISSUES.md I-204, I-208)
+    let written_on = start > 0 && !t.is_digit(start - 1) && t.is_written_on(start) && !t.is_multiplied(start);
+    if written_on || start > 0 && t.at(start - 1) == b'-' {
         return None;
     }
 
@@ -1414,10 +1430,18 @@ fn agreeing_form(t: Text, start: usize, end: usize, last: &str, alone: bool) -> 
     while matches!(t.at(word), b' ' | b'\t') {
         word += 1;
     }
+    // An abbreviated unit written on to it is counted as one behind a blank: 2min, za
+    // 1min, but not the s of a name (iPhone 2s; ISSUES.md I-209)
+    let written_unit = word == end && {
+        let unit = t.next_word(end).word;
+        let small = unit.to_ascii_lowercase();
+        let name = unit.len() == 1 && (small != unit || t.prev_word(start).word.chars().any(char::is_uppercase));
+        !name && [MASCULINE_UNITS, FEMININE_UNITS].iter().any(|units| units.contains(&small.as_str()))
+    };
     // Nothing after it, or a mark glued to it (2. 2, 2)); a letter glued to it is
-    // a unit or a compound (2kg, 2-krat, 2-letni), and a capitalized word before
+    // a compound (2-krat, 2-letni) or a name's, and a capitalized word before
     // it at the head of a clause a name like the one inside (Pentium 2)
-    if word == end || word >= t.len() {
+    if word == end && !written_unit || word >= t.len() {
         let glued = word == end
             && (t.is_letter(word)
                 || (t.at(word) == b'-' && t.is_letter(word + 1))

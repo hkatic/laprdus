@@ -504,3 +504,27 @@ fn hrt_in_capitals_is_spelled_in_croatian() {
         }
     }
 }
+
+/// Three letters in capitals, two consonants and a vowel, are a word only where words
+/// begin so: FBI, NBA, GPU, CPU, KPI are spelled, SVE, TKO, PRO are read (ISSUES.md I-202).
+#[test]
+fn three_capitals_that_open_no_word_are_spelled() {
+    let southern = [Language::Croatian, Language::Serbian, Language::Bosnian];
+    // The names of three letters have more than three sounds
+    let check = |language: Language, texts: &str, spelled: bool| {
+        let frontend = Frontend::new(language);
+        for text in texts.split(' ') {
+            let utt = frontend.process(&chars(text), Punctuation::Period, false);
+            assert_eq!(utt.phones.len() > 3, spelled, "{language:?} {text}");
+        }
+    };
+    for language in southern.into_iter().chain([Language::Slovenian]) {
+        check(language, "FBI NBA GPU CPU KPI NLO GMO PBA SDA JNA HDI ZDA BBC USB PDF", true);
+        check(language, "PRI DVA TRI STO SVE PRO CRO SKI THE SMO DNI ZLO fbi Nba", false);
+    }
+    for language in southern {
+        check(language, "ŠTO ŠTA TKO ZNA GĐA KĆI NJE GDE BRE DNO PSI PSA TLO SNA VRE", false);
+    }
+    check(Language::Slovenian, "KDO KJE VSE VSI GRE STE SVA ZNA HČI ŠLA ZDI TJA PSI", false);
+    check(Language::Slovenian, "PSA HSE JLA", true);
+}

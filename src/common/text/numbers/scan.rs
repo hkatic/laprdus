@@ -501,6 +501,25 @@ impl<'a> Text<'a> {
         self.0.get(..pos).and_then(|before| before.chars().next_back()).is_some_and(char::is_alphabetic)
     }
 
+    /// Whether the number at `start` is written on to a word, a name or another number,
+    /// which it then belongs to: T2, 20:03, MPEG‑4, A–2, 716–844. Any other sign sets it
+    /// off, though `is_word()` counts it as a letter: •1. nagrada, →2 godine, ≥2, a dash
+    /// that begins a line (ISSUES.md I-204).
+    pub(crate) fn is_written_on(self, start: usize) -> bool {
+        let mut before = self.0.get(..start).unwrap_or("").chars().rev();
+        match before.next() {
+            Some('\u{2010}'..='\u{2015}') => before.next().is_some_and(char::is_alphanumeric),
+            Some(c) => c.is_alphanumeric(),
+            None => false,
+        }
+    }
+
+    /// Whether the number at `start` is the second one of a product: 3x1 tableta, where
+    /// the 1 counts the tablets (ISSUES.md I-208).
+    pub(crate) fn is_multiplied(self, start: usize) -> bool {
+        start >= 2 && matches!(self.at(start - 1), b'x' | b'X') && self.is_digit(start - 2)
+    }
+
     /// Whether an en or em dash stands before `pos`, with blanks after it or
     /// without.
     pub(crate) fn after_dash(self, pos: usize) -> bool {

@@ -36,6 +36,29 @@ Left for later:
 - [ ] *„Pizza“ - 8 €* in NVDA with the punctuation off is *minus osam eura* (quotation marks or asterisks before a price with a dash: NVDA writes two spaces there)
 - [ ] Two capitals and more with an ending written on to them (*SMSova, HDZa, USBom*) are read as a word by the engine and split in the wrong place by NVDA. The spelling with a hyphen (*SMS-ova*) is right
 
+## A fifteenth code review of `beta` (2026-12-27)
+
+Twelve findings, I-202 to I-213, all fixed on 2026-12-28 (the commit of this entry) and waiting for confirmation:
+
+1. [x] FBI, NBA, GPU spelled (I-202)
+2. [x] The silence before a long text with many versions (I-203)
+3. [x] A number behind a bullet or an arrow (I-204)
+4. [x] Letters behind digits read one by one (I-205)
+5. [x] *21 učenika* (I-206)
+6. [x] *21 sekundi* (I-207)
+7. [x] *3x1 tableta* (I-208)
+8. [x] *2min* as *2 min* (I-209)
+9. [x] *2 i pol godine* (I-210)
+10. [x] *iz 18. st.* (I-211)
+11. [x] *od 1 do 2 €* (I-212)
+12. [x] Serbian *2 min* (I-213)
+
+Questions for the maintainer and the testers:
+
+- [ ] *DNA* in capitals is read as the word *dna*, and *STA* as *sta*, in all four languages. Should they be spelled, as FBI is now?
+- [ ] Should *st.* behind a number of a century be read as *stoljeća, stoljeću*? The engine expands no abbreviation (the decision of October 2026), so it says *iz osamnaestog st.*
+- [ ] For the Slovenian tester: *2 in pol metra* is *dve in pol metra*, and *1 in pol leta* is *ena in pol leta*. Should the number agree with the noun (*dva in pol metra, eno in pol leto*)?
+
 ## A fourteenth code review of `beta` (2026-12-26)
 
 Twenty findings, I-173 to I-192; one is left to confirm:
