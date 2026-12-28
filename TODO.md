@@ -19,7 +19,8 @@ They do not run yet: steps on the maintainer's side are open, and they are not a
 The maintainer asked for a native add-on for Linda, a fork of NVDA for Linux, with NVDA's voice settings and without the Laprdus menu and the Configurator (`.claude/rules/linda.md`).
 
 - [x] The driver, the package (`cargo xtask linda`), the guide in four languages, the tests, in a real Linda in a sandbox too (the commit of this entry)
-- [ ] The maintainer's test in daily use: the sound, how fast it answers, long reading, a stop
+- [x] Built, tested and installed on the maintainer's computer after every work, the Speech Dispatcher version too, without a password (`scripts/linux-test-build.sh`; "Testing on the Linux machine" in `AGENTS.md`; the commit of this entry)
+- [ ] The maintainer's test in daily use: the sound, how fast it answers, long reading, a stop. The test file of 2026-12-28 (`Laprdus test 2026-12-28.txt`, 55 tests) has it, with I-96, I-221, I-224 to I-233, the Slovenian halves of I-17, I-125, I-202, I-226 and I-232, voice tags and the pause between words
 - [ ] A package for others: built on an older C library (the `ubuntu:22.04` container of the Linux packages) and for aarch64, and its place on the download site and in the nightly builds
 - [ ] The faults its review found in the NVDA add-on for Windows too (I-235)
 - [ ] A graphical configurator for Linux (the maintainer: later)

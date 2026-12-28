@@ -3,6 +3,7 @@
 
     cargo xtask linda
     python3 tests/linda/test_in_linda.py [PACKAGE]
+    python3 tests/linda/test_in_linda.py --listen FILE [PACKAGE]
 
 Three runs at once, about a minute, each in a sandbox of its own (bubblewrap)
 that has none of the live session: no desktop, no sound, no keyboard, no
@@ -14,6 +15,9 @@ settings, no network. A Linda that is running is not touched.
 - settings: Linda runs in a graphical session, and the voice settings are gone
   through with the keyboard, changed and saved;
 - installed: the Linda that is installed on this system loads the driver.
+
+With --listen only the pairs of lines of a test file for the ear are spoken:
+what is to be read must sound as what is to be heard.
 
 Needs a checkout of Linda (LINDA_SOURCE, ~/git/linda if not set), an installed
 Linda of the same version, made by Nix (LINDA_PROGRAM, or `linda` on the PATH),
@@ -46,7 +50,7 @@ def launcher_environment(program: Path) -> dict[str, str]:
     return found
 
 
-def sandbox(part: str, package: Path, source: Path, program: Path) -> list[str]:
+def sandbox(part: str, package: Path, source: Path, program: Path, more=()) -> list[str]:
     python = re.search(r"'(/nix/store/[^']*/bin/python3)'", (program.parent / ".linda-wrapped").read_text())[1]
     share = program.parent.parent / "share/linda"
     environment = {
@@ -66,9 +70,9 @@ def sandbox(part: str, package: Path, source: Path, program: Path) -> list[str]:
     # After /tmp, where a checkout may be
     for path in (str(source), str(HERE)):
         command += ["--ro-bind", path, path]
-    command += ["--ro-bind", str(package), f"/tmp/{package.name}"]
+    command += ["--ro-bind", str(package), f"/tmp/{package.name}", *more]
     inside = [python, "-B", str(HERE / Path(__file__).name), "--inside", part, f"/tmp/{package.name}"]
-    if part != "speak":
+    if part not in ("speak", "listen"):
         environment |= {"LINDA_RIG_COMPOSITOR": "mutter", "AT_SPI_BUS_LAUNCHER": "/usr/lib/at-spi-bus-launcher",
                         "GSETTINGS_BACKEND": "memory", "GNOME_ACCESSIBILITY": "1"}
         rig = source / "tests/linux"
@@ -80,9 +84,31 @@ def sandbox(part: str, package: Path, source: Path, program: Path) -> list[str]:
     return [*command, "--", "bash", "-c", f'{setup}; "$@" </dev/null >/tmp/log 2>&1; cat /tmp/log', "bash", *inside]
 
 
+def judge(pairs: list[str]) -> str:
+    """The lines of LISTEN's report: a pair is right when both sound the same, or
+    have the same sounds with another melody or pause (*Tom V. je*, *Tom ve je*)."""
+    lines = []
+    for language, title, read, written, *texts, same in map(json.loads, pairs):
+        if not same:
+            example = ["cargo", "run", "--quiet", "--release", "--example", "slovenian_stress", "--", language]
+            done = subprocess.run(example, input="\n".join(texts) + "\n", capture_output=True, text=True, check=True, cwd=HERE.parent.parent)
+            phones = [line.partition("\t")[2] for line in done.stdout.splitlines()]
+            plain = [re.sub(r"[^\w@]", "", line).lower() for line in phones]
+            if len(plain) != 2 or not plain[0] or plain[0] != plain[1]:
+                lines.append(f"FAIL {title}: {read} IS {phones}, NOT {written}")
+                continue
+        lines.append(f"ok   {title}: {read} ({'the same sound' if same else 'the same sounds, another melody'})")
+    return "\n".join(lines)
+
+
 def outside():
-    arguments = [argument for argument in sys.argv[1:] if argument not in PARTS]
-    parts = [argument for argument in sys.argv[1:] if argument in PARTS] or list(PARTS)
+    arguments, listening = sys.argv[1:], []
+    if "--listen" in arguments:
+        at = arguments.index("--listen")
+        listening = ["--ro-bind", str(Path(arguments[at + 1]).resolve()), "/tmp/listen.txt"]
+        del arguments[at:at + 2]
+    parts = ["listen"] if listening else [argument for argument in arguments if argument in PARTS] or list(PARTS)
+    arguments = [argument for argument in arguments if argument not in PARTS]
     sys.argv[1:] = arguments
     import rig
 
@@ -93,7 +119,7 @@ def outside():
     runs = {}
     for part in parts:
         output = tempfile.TemporaryFile()
-        command = sandbox(part, rig.package(), source, Path(program).resolve())
+        command = sandbox(part, rig.package(), source, Path(program).resolve(), listening)
         runs[part] = subprocess.Popen(["timeout", "-k", "3", "110", *command], stdout=output, stderr=output), output
     failed = []
     for part, (process, output) in runs.items():
@@ -101,6 +127,7 @@ def outside():
         output.seek(0)
         text = output.read().decode("utf-8", "replace")
         whole = f"finished {part}" in text
+        text = "\n".join([re.sub(r"^PAIR .*\n", "", text, flags=re.M), judge(re.findall(r"^PAIR (.*)", text, re.M))])
         print(f"\n--- {part}")
         print(text if not whole or "FAIL" in text else "\n".join(re.findall(r"^(?:ok  |  +).*", text, re.M)))
         if not whole:
@@ -120,7 +147,7 @@ def check(name, ok, detail=None):
 
 
 #: Run in a Python with Linda's modules, by Linda's own harness.
-SPEAK = r'''
+START = r'''
 import os, threading, time, wave
 import core
 # core.main's first import after config: Linda's modules import one another, and
@@ -220,6 +247,9 @@ def gaps(samples, least):
             start = None
     return found
 
+'''
+
+SPEAK = START + r'''
 check("the voice is heard, sample for sample", same(heard(["Dobar dan, kako ste?"]), "Dobar dan, kako ste?"))
 check("a date reaches the voice through Linda's symbols", same(heard(["Danas je 28.12.2026."]), "Danas je 28.12.2026."))
 check("a word reaches it as written", same(heard(["iPhone i MP3"]), "iPhone i MP3"))
@@ -280,10 +310,45 @@ nvwave.terminate()
 '''
 
 
-def speak(harness, package):
+#: The pairs of lines of a test file for the ear (AGENTS.md, "Testing on the
+#: Linux machine"): what is read must sound as what is written under it. Spoken
+#: as the maintainer's Linda speaks: its own language English, the punctuation off.
+LISTEN = START + r'''
+import json, re
+languageHandler.setLanguage("en")
+config.conf["speech"]["symbolLevel"] = characterProcessing.SymbolLevel.NONE
+pairs = 0
+with open("/tmp/listen.txt", encoding="utf-8") as file:
+    tests = re.split(r"^(?=TEST )", file.read(), flags=re.M)[1:]
+for test in tests:
+    title, *lines = test.splitlines()
+    found = [lines[lines.index(heading) + 1] for heading in ("Pročitaj ovaj red:", "Trebaš čuti:") if heading in lines]
+    # A test that asks for something to be done has no second line
+    if len(found) < 2:
+        continue
+    label = next((line for line in lines if line.startswith("Oznaka:")), "")
+    synth.language = "sl" if "slovenski" in label else "hr"
+    pairs += 1
+    texts, sounds = [], []
+    for line in found:
+        # What the driver hands to the engine, and the engine's sound without a player, which takes its time
+        given, speaks = [], synth._engine.speak
+        synth._engine.speak = lambda text, *rest: given.append(text) or True
+        heard([line])
+        synth._engine.speak = speaks
+        texts.append(" ".join(given))
+        sounds.append(bare(rendered(texts[-1])))
+    print("PAIR", json.dumps([synth.language, title, *found, *texts, len(sounds[0]) > 4000 and sounds[0] == sounds[1]]), flush=True)
+check("there are pairs in the file", pairs)
+speech.terminate()
+nvwave.terminate()
+'''
+
+
+def speak(harness, package, checks=SPEAK):
     tmp = Path("/tmp/speak")
     (tmp / "sound").mkdir(parents=True)
-    code = f"PACKAGE = {package!r}\n{SPEAK}"
+    code = f"PACKAGE = {package!r}\n{checks}"
     run = harness.runChild(tmp, code, prepare="config", timeout=90, recordLevel=30,
                            env={"LINDA_AUDIO_SINK": "capture", "LINDA_AUDIO_CAPTURE_DIR": str(tmp / "sound")})
     print(run.stdout)
@@ -294,6 +359,10 @@ def speak(harness, package):
     check("Linda finds nothing wrong with it: no error in the log, no thread that failed", not problems)
     for problem in problems:
         print("     " + str(problem)[:3000])
+
+
+def listen(harness, package):
+    speak(harness, package, LISTEN)
 
 
 def configuration(folder: Path, package: str, source: Path, **replaced) -> Path:

@@ -11,7 +11,7 @@ Decided by the maintainer:
 - It has what NVDA's **speech settings** have, and nothing else: no Laprdus menu, no Configurator. A graphical configurator for Linux is for later.
 - What works in Linda too is taken from the NVDA add-on.
 
-**The maintainer uses Linda as the screen reader of the same computer.** Never start, stop, signal or replace a running Linda, never run `linda` in the session, never write to `~/.config/linda`. Tests run in a sandbox (`tests/linda/test_in_linda.py`). The maintainer installs the package.
+**The maintainer uses Linda as the screen reader of the same computer.** Never start, stop, signal or replace a running Linda, never run `linda` in the session, never write to `~/.config/linda`. Tests run in a sandbox (`tests/linda/test_in_linda.py`). The one exception (the maintainer, 2026-12-28): after finished work `scripts/linux-test-build.sh --install` puts the tested package into `~/.config/linda/addons/laprdus`; the maintainer restarts Linda. The whole procedure, with the test file for the ear, is "Testing on the Linux machine" in `AGENTS.md`.
 
 ## Files
 
@@ -64,5 +64,9 @@ python3 tests/linda/test_in_linda.py      # Linda itself in a sandbox: speech, t
 All need the package (`cargo xtask linda`) first, and test what is in it; `test_addon.py` fails when it is older than the sources. That one also needs `markdown` and `configobj` (`pip install markdown configobj`). The first three run on GitHub ("Cargo tests", Linux). The last is run by hand: it needs a checkout of Linda, an installed Linda of the same version, `bwrap` and `mutter`. It has no access to the session: no sound, no keyboard, no settings, no network.
 
 **An update can need two restarts** (a fault of Linda's, seen on 2026-12-28 in `source/addonHandler/__init__.py`): it goes through the add-on folder in the order of `os.listdir()`, and where `laprdus.pendingInstall` comes before `laprdus` the new version cannot take the old one's place in that start. The next start puts it right. The guide says so.
+
+**Installing without Linda** (`scripts/linux-test-build.sh`; `tests/linda/test_linux_test_build.py` runs it in a sandbox): Linda takes any folder of `addons` that has a manifest, so the script unpacks the package elsewhere, loads its library once, and lets the folders change places. There is no `pendingInstall`, so one restart is enough. A running Linda keeps the library it has loaded: the file is moved, never written over, which would crash it. The script refuses while Linda has an installation or a removal of Laprdus waiting for its own restart. The version before is in `~/.local/state/laprdus-test/previous`, not in `addons`, where Linda would load it. To remove it all: the add-on in Linda's add-on store, and `~/.local/libexec/speech-dispatcher-modules/sd_laprdus`, `~/.local/share/laprdus` and `~/.local/state/laprdus-test`.
+
+`python3 tests/linda/test_in_linda.py --listen FILE` speaks the pairs of lines of a test file for the ear through Linda, with the punctuation off, and compares them: by their samples, else by their sounds without accents and pauses (*Tom V. je*, *Tom ve je*).
 
 Linda says of itself that it will never officially support synthesizers of others (its `readme.md`), so faults of the add-on are ours to find.

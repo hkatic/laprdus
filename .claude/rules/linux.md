@@ -16,6 +16,8 @@ LaprdusTTS supports Linux through:
 - **Speech Dispatcher module** (`sd_laprdus`) - Enables integration with Orca screen reader and other SSIP clients
 - **Command-line interface** (`laprdus`) - Direct TTS synthesis from terminal
 
+**Where the module finds its voices**: in `share/laprdus` of the installation it belongs to, the nearest folder above the program that has one with `Josip.bin`, else in `/usr/share/laprdus`, else in `/usr/local/share/laprdus` (`data_directory()` in `src/platform/linux/speechd/src/main.rs`; since 2026-12-28, until then only the last two). So it can be installed without a password: Speech Dispatcher also looks for modules in `~/.local/libexec/speech-dispatcher-modules`, and the voices are then in `~/.local/share/laprdus`. `scripts/linux-test-build.sh` installs it there on the maintainer's computer ("Testing on the Linux machine" in `AGENTS.md`).
+
 ### Building for Linux
 
 ```bash
