@@ -244,7 +244,8 @@ Tests: the ten from `a_number_agrees_across_a_conjunction` on in
   which counts.
 - **21, 31 before a noun in -a** (`hr`, `sr`, `bs`; I-206): `is_feminine_in_a()`: the lists,
   then the longest ending of `GENITIVE_TAILS` or `FEMININE_TAILS`, else feminine. A noun
-  with the wrong gender goes into `FEMININE_IN_A` or `GENITIVE_IN_A`. A bare 1 and the
+  with the wrong gender goes into `FEMININE_IN_A` (*21 torta*, I-230; `sr` and `bs` have *planeta*
+  there, `hr` has it as the genitive of *planet*) or `GENITIVE_IN_A`. A bare 1 and the
   first number of a range do not ask it (`one_of_range()` has `range_gender()`).
 - **The genitive plural in -i** (*21 sekundi, torbi, milijardi*; I-207) is feminine and is the
   dative only behind a preposition of the dative or the locative.
@@ -268,11 +269,31 @@ Tests: the ten from `a_number_agrees_across_a_conjunction` on in
   (`Romans`, in `numerals.rs`; `sl/rules.rs`). A single *I, V, X* counts only with its period before
   the noun of an ordinal, behind a part of a book, or behind a ruler. A noun missing behind a name
   (*Zagrebu V. gimnazija*) goes into `numbered`.
+- **A numeral that is also a word needs a reason** (I-224 to I-229). *VI* and *IV*:
+  `is_surely_numeral()` (a noun of `is_ranked` or `numbered` behind it, a part, a name or a model
+  before it, its period). *I*, Slovenian *V*, between two capitals joins a title
+  (`joins_a_title()`), but not behind one of `headings` (singular only) nor behind a ruler with a
+  byname. Behind a number in digits only before a ranked noun (*ZG 1234 IV*). A missing noun
+  goes into `is_ranked`, a word that begins a sentence and names nothing (*Terapija IV*) into
+  `no_names`. When in doubt it stays letters: do not make the default a number again.
 - **Rulers** (I-220): `rulers.rs`, the same text in `hr`, `sr` and `bs`, and one of its own in `sl`.
   `ruler()` gives a name's ordinal ending in every case; it is written out as a word. A name that
   anybody has is in `EVERYDAY` as well: with a single letter (*Ivan V.*) it is a ruler only beside a
-  title, a second name, a byname (*Habsburški*), or in a sentence that speaks of rulers (`ROYAL`, a
-  year, `is_royal()`). A missing ruler goes into `KINGS`, `KINGS_IN_A` or `QUEENS`.
+  title, a second name, a byname (*Habsburški*), or in a sentence that speaks of rulers (`is_royal()`
+  of `rulers.rs` for the words, of `roman.rs` for the sentence, a century or a year). A missing ruler
+  goes into `KINGS`, `KINGS_IN_A` or `QUEENS`. **`is_royal()` takes no word that is said of anybody**
+  (*naslijediti, opsada*), and no beginning that another word shares: *kralj-* is also *kralježnica*
+  and Kraljevica, *velik-* Velika Gorica (I-226). Whole forms, or stems long enough, and the ones a
+  place may have only with a small letter. An age behind the initial (`has_age()`) makes it nobody's.
+- **Before *sv.* and *svj.*** (I-232) `Text::noun_at()` gives the noun behind the abbreviation, so *2.
+  sv. rat* is *2. svjetski rat* to every rule; the abbreviation is read as written.
+- **Behind a part of a law** (I-231) a demonstrative is not counted (`DEMONSTRATIVES`: *Prilog 2. ovoj
+  Uredbi*). *Dio* is no label, since it is mostly a part of something counted (*dio 19. stoljeća*):
+  `part_ending()` knows it before a demonstrative.
+- **Compounds** (I-233): `compound()` drops the joining o a writer has put down (*15-ogodišnjak*); the
+  second parts are listed there.
+- **Length** (I-222, I-223): `prev_word()` and `next_word()` stop after `LONGEST_WORD`, `governor()`
+  after eight words. A rule that goes back in a loop needs a limit.
 - **A person that is counted** (`hr`, `sr`, `bs`; I-214): *Vidim 21 učenika* and *Imamo 1 učenika*
   have *jednog*, where a verb asks for an object (`object_before()`) and behind 1 alone. *21
   učenika* elsewhere is written against the grammar (for *21 učenik*) and keeps *jedan*: the
@@ -285,7 +306,7 @@ Tests: the ten from `a_number_agrees_across_a_conjunction` on in
   from its beginning.
 
 Tests: the nine from `a_sign_before_a_number_is_no_letter` on in
-`src/common/text/numbers/tests.rs`.
+`src/common/text/numbers/tests.rs`, and its last ten for I-221 to I-233.
 
 ### Telephone numbers
 

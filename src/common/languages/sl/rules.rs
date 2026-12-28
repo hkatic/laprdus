@@ -140,15 +140,29 @@ static NUMERALS: Numerals = Numerals {
 /// How Slovenian reads numbers, as the number converter asks.
 struct Numbers;
 
+fn is_century_noun(word: &str) -> bool {
+    word.starts_with("stoletj")
+}
+
 /// The centuries in Roman numerals, which have their period: v XIX. stoletju, but V
 /// stoletju is the preposition.
 const CENTURIES: Centuries = Centuries {
-    is_noun: |word| word.starts_with("stoletj"),
+    is_noun: is_century_noun,
     abbreviations: &["st", "stol"],
     joining: &["in", "ali", "ter", "do", "oziroma", "pa"],
     passage: [&["iz", "z", "s", "od"], &["v", "na"]],
     without_period: false,
 };
+
+/// The words that begin a sentence before VI the pronoun and IV intravenous, and name nothing
+/// that is numbered: Kako VI, Terapija IV (ISSUES.md I-224, I-228).
+#[rustfmt::skip]
+const NO_NAMES: &[&str] = &[
+    "kaj", "kako", "kdaj", "kdor", "kdo", "kje", "kam", "ko", "če", "ker", "da", "ali", "in", "a", "pa",
+    "ampak", "toda", "samo", "zdaj", "danes", "jutri", "včeraj", "potem", "morda", "prosim", "torej", "tukaj",
+    "tu", "to", "tudi", "ste", "hvala", "saj", "kot", "koga", "komu", "kateri", "terapija", "infuzija",
+    "injekcija", "uporaba", "zdravilo", "antibiotik", "odmerek", "kanila", "raztopina", "dajanje", "pristop",
+];
 
 /// The other Roman numerals. An ordinal has its period (Slovenski pravopis 2001: Aleksander
 /// I., II. svetovna vojna), so one without it is a number: Clio II.
@@ -156,12 +170,42 @@ const ROMANS: Romans = Romans {
     joining: &["in", "ali", "ter", "do", "oziroma"],
     ordinal_without_period: false,
     is_part: |word| {
-        const STEMS: [&str; 9] =
-            ["poglavj", "podpoglavj", "razdel", "odstav", "člen", "knjig", "zvez", "stopnj", "kategorij"];
+        const STEMS: [&str; 10] =
+            ["poglavj", "podpoglavj", "razdel", "odstav", "člen", "knjig", "zvez", "stopnj", "kategorij", "stadij"];
         ["del", "dela", "delu", "tip", "tipa", "faza", "faze"].contains(&word)
             || STEMS.iter().any(|stem| word.starts_with(stem))
     },
-    is_named: |_| false,
+    is_named: |word| {
+        // (IV behind any other word is intravenous: daje se IV)
+        const STEMS: [&str; 8] = ["skupin", "razred", "prilog", "točk", "tabel", "letnik", "sklop", "šol"];
+        ["slika", "slike", "sliki", "del", "delu", "golf", "golfa", "golfu", "golfom", "clio", "clia", "cliu", "cliom"]
+            .contains(&word)
+            || STEMS.iter().any(|stem| word.starts_with(stem))
+    },
+    word: "V",
+    headings: &["poglavje", "podpoglavje", "razdelek", "člen", "del"],
+    persons: &[],
+    is_ranked: |word| {
+        const STEMS: [&str; 12] = [
+            "četrtletj",
+            "semest",
+            "dinastij",
+            "armad",
+            "generacij",
+            "olimpij",
+            "zasedanj",
+            "izdaj",
+            "konferenc",
+            "festival",
+            "poglavj",
+            "stadij",
+        ];
+        ["leto", "leta", "letu", "letnik", "letnika", "letniku", "skupina", "skupine", "skupini", "skupino"]
+            .contains(&word)
+            || STEMS.iter().any(|stem| word.starts_with(stem))
+            || is_century_noun(word)
+    },
+    no_names: NO_NAMES,
     governs: numerals::is_preposition,
     numbered: &[
         "gimnazij",
@@ -184,7 +228,9 @@ const ROMANS: Romans = Romans {
     title: rulers::title,
     everyday: rulers::EVERYDAY,
     byname: rulers::byname,
-    royal: rulers::ROYAL,
+    is_royal: rulers::is_royal,
+    is_century: is_century_noun,
+    years: &["leta", "letu", "leto"],
     dynasties: rulers::DYNASTIES,
     written_endings: &["i", "a", "o", "ega", "emu", "em", "im", "ih", "e"],
     ordinal: numerals::ordinal,

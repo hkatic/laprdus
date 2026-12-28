@@ -88,18 +88,28 @@ pub const EVERYDAY: &[&str] = &[
 /// The names of dynasties and what else stands behind a ruler's number and nobody's initial.
 #[rustfmt::skip]
 pub const DYNASTIES: &[&str] = &[
-    "habsbur", "karađorđević", "obrenović", "nemanjić", "kotromanić", "njegoš", "makedonsk", "velik", "anžuvin",
-    "jagelović", "komnen", "paleolog", "romanov", "barbaros", "burbon", "bourbon", "stuart", "tudor", "arpadović",
-    "trpimirović", "savojsk",
+    "habsbur", "karađorđević", "obrenović", "nemanjić", "kotromanić", "njegoš", "anžuvin", "jagelović", "komnen",
+    "paleolog", "romanov", "barbaros", "burbon", "bourbon", "stuart", "tudor", "arpadović", "trpimirović",
 ];
 
-/// The beginnings of the words by which a sentence speaks of rulers.
-#[rustfmt::skip]
-pub const ROYAL: &[&str] = &[
-    "kralj", "kraljevsk", "krunjen", "krunis", "okrunjen", "okrunis", "vladao", "vladar", "vladavin", "vladal",
-    "prijestol", "presto", "dinasti", "carstv", "papinsk", "nasljednik", "naslednik", "naslijedi", "nasledi", "plemić",
-    "plemstv", "stoljeć", "stoleć", "monarh", "habsbur", "osmansk", "bosansk", "feudal", "bitk", "opsad",
-];
+/// Whether a sentence speaks of rulers by a word: vladao, prijestolje, kraljevi. A word with
+/// a `capital` may be a place or a surname, and is none here: Kraljevica, Kraljević, Plemić.
+/// The titles are asked for apart. Nothing that is said of anybody belongs here: a house is
+/// inherited too, and a policeman besieges one (ISSUES.md I-226).
+pub fn is_royal(word: &str, capital: bool) -> bool {
+    #[rustfmt::skip]
+    const STEMS: &[&str] = &[
+        "kraljevin", "kraljevsk", "kraljevstv", "krunjen", "krunis", "okrunjen", "okrunis", "vladao", "vladar",
+        "vladavin", "vladal", "prijestol", "prestol", "dinasti", "carstv", "papinsk", "plemstv", "monarh", "habsbur",
+        "osmansk", "feudal",
+    ];
+    // (not kralježnica, nor bitkoin)
+    const SMALL_STEMS: &[&str] = &["kraljev", "kraljic", "plemić"];
+    const FORMS: &[&str] = &["presto", "bitka", "bitke", "bitci", "bitki", "bitku", "bitkom", "bitkama"];
+    FORMS.contains(&word)
+        || STEMS.iter().any(|stem| word.starts_with(stem))
+        || !capital && SMALL_STEMS.iter().any(|stem| word.starts_with(stem))
+}
 
 const MASCULINE: &[(&str, &str)] = &[("a", "og"), ("u", "om"), ("om", "im"), ("em", "im")];
 const MASCULINE_IN_A: &[(&str, &str)] = &[("e", "og"), ("i", "om"), ("u", "og"), ("om", "im")];
@@ -131,7 +141,7 @@ pub fn byname(word: &str) -> Option<&'static str> {
         "jagelović", "komnen", "paleolog", "barbaros", "romanov", "habsburgov", "trpimirović", "šubić", "balšić",
         "branković", "bourbon", "burbon", "sforza", "aleksejevič", "emanuel", "adolf", "august", "albert", "viljem",
         "mudr", "lijep", "lep", "smjel", "smel", "pobožn", "hrabr", "osvajač", "mlađ", "starij", "debel", "katolič",
-        "bonapart",
+        "bonapart", "oslobodi", "ujedinitelj", "pravedn", "lavlj",
     ];
     const ENDINGS: [(&str, &str); 9] = [
         ("i", "i"),

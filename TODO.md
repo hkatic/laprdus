@@ -52,6 +52,23 @@ Left for later (Roman numerals):
 - [ ] A single letter where nothing says it is a number: *Grand Theft Auto V, iPhone X, I. Uvod*, and *Elizabeta I.* or *Filip V.* where the sentence does not speak of rulers
 - [ ] *II. SVJETSKI RAT* in capitals is *dva, svjetski rat*, as with *2.*; numerals above 39; *XII. 2025.* without a day; the mode that reads digits one by one
 
+## A sixteenth code review of `beta` (2026-12-28)
+
+Fourteen findings, I-221 to I-234, all fixed on 2026-12-28 in one commit. Nine of them came with the Roman numerals and the nouns behind 21 of the same day (I-206, I-220).
+
+1. [x] The panic in NVDA before a numeral behind a quotation mark or a dash (I-221)
+2. [x] Long lines of numerals, letters and digits (I-222, I-223)
+3. [x] Words and letters that were read as numbers: VI, I, IV, initials, Tom, number plates (I-224 to I-229)
+4. [x] *21 torta*, *Prilog 2. ovoj Uredbi*, *2. sv. rat*, *15-ogodišnjak* (I-230 to I-233)
+5. [x] The speed and pitch of a `settings.json` without the inflection level (I-234)
+
+The rule for the third group: a numeral that is also a word or an initial is a number only where something beside it says so. A rare numeral with nothing beside it is read as letters.
+
+Left for later:
+
+- [ ] *Ceftriakson IV* is *četiri*: a medicine with a capital looks like *Rocky IV*
+- [ ] *Prodajem golf IV 1.9 TDI* keeps its letters: a number in digits follows
+
 ## A fifteenth code review of `beta` (2026-12-27)
 
 Twelve findings, I-202 to I-213, all fixed on 2026-12-28 (0dcda49a). Left to confirm:

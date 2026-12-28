@@ -4527,3 +4527,246 @@ fn rulers_have_their_ordinal_in_every_case() {
         assert_eq!(numbers(Language::Slovenian, text), expected);
     }
 }
+
+/// The period and the slash of a Roman numeral come back also where the character before it
+/// has more bytes than one, a quotation mark, a dash or a no-break space: until 2026-12-28
+/// that was a panic (ISSUES.md I-221).
+#[test]
+fn a_carried_period_behind_a_numeral_and_any_sign() {
+    use super::restore_carried_signs as restore;
+    for before in ["„", "»", "–", "\u{A0}", "(", "\"", "‑", "→ ", "č ", ""] {
+        assert_eq!(restore(&format!("{before}XIX\u{2024}\u{FF0F}XX. stoljeće")), format!("{before}XIX./XX. stoljeće"));
+        assert_eq!(restore(&format!("{before}I\u{2024}, II. razred")), format!("{before}I., II. razred"));
+    }
+}
+
+/// A long line of letters or of numerals is read in a time that grows with its length, not
+/// with its square: seconds for 12 KB until 2026-12-28 (ISSUES.md I-222, I-223).
+#[test]
+fn long_lines_of_numerals_and_letters_are_read_at_once() {
+    let long = [
+        "V ".repeat(12_000),
+        "II ".repeat(8_000),
+        "KRALJ II ".repeat(3_000),
+        "a1b2c3".repeat(6_000),
+        "Ivan V. ".repeat(3_000),
+        "1. i ".repeat(5_000),
+    ];
+    for language in Language::ALL {
+        for text in &long {
+            let begin = std::time::Instant::now();
+            numbers(language, text);
+            // (a fiftieth of it on the machine this was written on)
+            assert!(begin.elapsed().as_secs() < 10, "{language:?} {}: {:?}", &text[..8], begin.elapsed());
+        }
+    }
+}
+
+/// VI, I and IV are numbers only where something beside them says so: VI is the pronoun, I the
+/// conjunction, IV the intravenous drip (ISSUES.md I-224, I-225, I-228).
+#[test]
+fn a_numeral_that_is_also_a_word_needs_a_reason() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        for text in [
+            "Kako ste VI danas?",
+            "To ste VI.",
+            "TO STE VI.",
+            "nego VI krivi",
+            "Kako VI?",
+            "Mislite VI?",
+            "Mogu li VI pomoći?",
+            "Marko i VI",
+            "Knjige I Filmovi",
+            "Kategorije I Oznake",
+            "Ivan I Ana",
+            "Petar I Marija",
+            "Tom I Jerry",
+            "Pacijent prima IV infuziju.",
+            "IV terapija",
+            "Terapija IV",
+            "Lijek se daje IV.",
+            "na IV antibioticima",
+        ] {
+            assert_eq!(numbers(language, text), text, "{language:?}");
+        }
+        for (text, expected) in [
+            ("VI razred", "šesti razred"),
+            ("Glava VI", "Glava šest"),
+            ("Final Fantasy VI", "Final Fantasy šest"),
+            ("Henrik VI", "Henrik šesti"),
+            ("Glava I Opće odredbe", "Glava jedan Opće odredbe"),
+            ("Članak I Ustava", "Članak jedan Ustava"),
+            ("Petar I Karađorđević", "Petar prvi Karađorđević"),
+            ("IV", "četiri"),
+            ("IV razred", "četvrti razred"),
+            ("rak pluća stadija IV", "rak pluća stadija četiri"),
+            ("Rocky IV", "Rocky četiri"),
+            ("Galaxy S IV je tu", "Galaxy S četiri je tu"),
+            ("o Galaxy S IV uređaju", "o Galaxy S četiri uređaju"),
+            ("ljepota SGS-a IV je u tome", "ljepota SGS-a četiri je u tome"),
+            ("vozi golf IV", "vozi golf četiri"),
+        ] {
+            assert_eq!(numbers(language, text), expected, "{language:?}");
+        }
+    }
+    for text in ["Kaj pa VI?", "Kako ste VI danes?", "Knjige V Ljubljani", "prejema IV infuzijo", "IV terapija"] {
+        assert_eq!(numbers(Language::Slovenian, text), text);
+    }
+    assert_eq!(numbers(Language::Slovenian, "Del V Uvod"), "Del pet Uvod");
+    assert_eq!(numbers(Language::Slovenian, "učenci osnovne šole IV"), "učenci osnovne šole štiri");
+    assert_eq!(numbers(Language::Slovenian, "rak v stadiju IV"), "rak v stadiju štiri");
+}
+
+/// A first name and an initial are nobody's king for the name of a place, an amount, the age
+/// or a word with the letters of one (ISSUES.md I-226), nor is Tom V. a volume (I-227).
+#[test]
+fn an_initial_is_a_ruler_only_beside_words_of_rulers() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        for (text, expected) in [
+            ("Ivan V. iz Velike Gorice uhićen je.", ""),
+            ("Petar I. Velika Gorica", ""),
+            ("Ivan V. Slavonski Brod", ""),
+            ("Ivan V. ozlijedio je kralježnicu.", ""),
+            ("Ivan V. naslijedio je kuću.", ""),
+            ("Ivan V. ukrao je dva bitkoina.", ""),
+            ("Ivan V. trenira šah.", ""),
+            ("Kraljevo je grad u kojem je uhićen Ivan V.", ""),
+            ("Glumac Tom V. je došao.", ""),
+            ("Ivan V. (34) iz Kraljevice uhićen je.", "Ivan V. (trideset četiri) iz Kraljevice uhićen je."),
+            ("Tom V. (34) uhićen je.", "Tom V. (trideset četiri) uhićen je."),
+            ("Petar I. Veliki", "Petar prvi Veliki"),
+            ("Katarina II. Velika", "Katarina druga Velika"),
+            ("Filip II. Makedonski", "Filip drugi Makedonski"),
+            ("PETAR I. BIO JE KRALJ", "PETAR prvi. BIO JE KRALJ"),
+            ("Petar I Oslobodilac", "Petar prvi Oslobodilac"),
+            ("Ivan V. okrunjen je u Biogradu.", "Ivan peti okrunjen je u Biogradu."),
+            ("tom V.", "tom pet."),
+            ("Vidi tom V. enciklopedije", "Vidi tom pete enciklopedije"),
+        ] {
+            let expected = if expected.is_empty() { text } else { expected };
+            assert_eq!(numbers(language, text), expected, "{language:?}");
+        }
+        assert!(numbers(language, "Ivan V. ukrao je 1200 eura.").starts_with("Ivan V. ukrao"), "{language:?}");
+        assert!(numbers(language, "Petar I. umro je 1725. godine.").starts_with("Petar prvi umro"), "{language:?}");
+    }
+    for text in [
+        "Janez V. iz Velikih Lašč je prišel.",
+        "Janez V. živi v prestolnici.",
+        "Marija V. je rodila s cesarskim rezom.",
+        "Janez V. Velike Lašče",
+    ] {
+        assert_eq!(numbers(Language::Slovenian, text), text);
+    }
+    assert_eq!(
+        numbers(Language::Slovenian, "Janez V. (45) iz Škofje Loke"),
+        "Janez V. (petinštirideset) iz Škofje Loke"
+    );
+    assert!(numbers(Language::Slovenian, "Janez V. je ukradel 1200 evrov.").starts_with("Janez V. je"));
+}
+
+/// The letters behind the number of a plate are no ordinal, but a quarter behind a year is
+/// one (ISSUES.md I-229).
+#[test]
+fn the_letters_of_a_number_plate_are_no_numeral() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        for text in ["Vozilo ZG 1234 IV sletjelo je s ceste.", "Vozilo ST 456 II", "ZG 1234 V.", "Zaporka: 12 XX"] {
+            let numeral = text.split(' ').find(|word| word.starts_with(['I', 'V', 'X'])).unwrap();
+            assert!(numbers(language, text).contains(numeral), "{language:?} {}", numbers(language, text));
+        }
+        assert!(numbers(language, "u 2023 IV kvartal").ends_with("četvrti kvartal"), "{language:?}");
+    }
+}
+
+/// 21 before a feminine noun in -a that the endings of the other genders took (ISSUES.md
+/// I-230); Serbian and Bosnian planeta is feminine, the Croatian one the genitive of planet.
+#[test]
+fn feminine_nouns_behind_21_with_an_ending_of_another_gender() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        for noun in
+            "torta sala ruta zavjesa zavesa patrola katedrala ambulanta licenca gondola sonata skala četa žirafa kupola"
+                .split(' ')
+        {
+            assert_eq!(numbers(language, &format!("21 {noun}")), format!("dvadeset jedna {noun}"), "{language:?}");
+        }
+        for noun in ["učenika", "vojnika", "tjedana", "mjesta", "profesora", "hotela"] {
+            assert_eq!(numbers(language, &format!("21 {noun}")), format!("dvadeset jedan {noun}"), "{language:?}");
+        }
+    }
+    assert_eq!(numbers(Language::Croatian, "21 planeta"), "dvadeset jedan planeta");
+    assert_eq!(numbers(Language::Serbian, "21 planeta i 1 planeta"), "dvadeset jedna planeta i jedna planeta");
+}
+
+/// The number of a part of a law has the case of the part, not that of the demonstrative
+/// behind it (ISSUES.md I-231).
+#[test]
+fn a_demonstrative_behind_a_label_is_not_counted() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        for (text, expected) in [
+            ("Prilog 2. ovoj Uredbi", "Prilog drugi ovoj Uredbi"),
+            ("Prilog II. ovoj Uredbi", "Prilog drugi ovoj Uredbi"),
+            ("u Prilogu II. ovoj Uredbi", "u Prilogu drugom ovoj Uredbi"),
+            ("prilozi 1. i 2. ovom ugovoru", "prilozi prvi i drugi ovom ugovoru"),
+            ("Dodatak 1. ovom Ugovoru", "Dodatak prvi ovom Ugovoru"),
+            ("aneks 3. tom ugovoru", "aneks treći tom ugovoru"),
+            ("Dio 2. ovog zakona", "Dio drugi ovog zakona"),
+            ("u dijelu 2. ovog ugovora", "u dijelu drugom ovog ugovora"),
+            ("dio 3. toga zakona", "dio treći toga zakona"),
+            ("dio 5. ovog mjeseca", "dio petog ovog mjeseca"),
+        ] {
+            assert_eq!(numbers(language, text), expected, "{language:?}");
+        }
+        assert!(numbers(language, "dio 19. stoljeća").contains("devetnaestog"), "{language:?}");
+    }
+}
+
+/// The ordinal before sv. and svj. counts the noun behind it; the abbreviation itself is
+/// read as written (ISSUES.md I-232).
+#[test]
+fn the_world_wars_are_ordinals() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        for (text, expected) in [
+            ("2. sv. rat", "drugi sv. rat"),
+            ("II. sv. rat", "drugi sv. rat"),
+            ("I. sv. rat", "prvi sv. rat"),
+            ("u 2. sv. ratu", "u drugom sv. ratu"),
+            ("u II. sv. ratu", "u drugom sv. ratu"),
+            ("Za vrijeme II. svj. rata", "Za vrijeme drugog svj. rata"),
+            ("nakon 1. sv. rata", "nakon prvog sv. rata"),
+            ("Između I. i II. sv. rata", "Između prvog i drugog sv. rata"),
+            ("1. i 2. sv. rat", "prvi i drugi sv. rat"),
+            ("2. sv. prvenstvo", "drugo sv. prvenstvo"),
+            ("1. sv. pričest", "prva sv. pričest"),
+        ] {
+            assert_eq!(numbers(language, text), expected, "{language:?}");
+        }
+    }
+    for (text, expected) in [
+        ("2. sv. vojna", "druga sv. vojna"),
+        ("II. sv. vojna", "druga sv. vojna"),
+        ("med 2. sv. vojno", "med drugo sv. vojno"),
+        ("po 2. sv. vojni", "po drugi sv. vojni"),
+        ("v II. sv. vojni", "v drugi sv. vojni"),
+        ("med I. in II. sv. vojno", "med prvo in drugo sv. vojno"),
+    ] {
+        assert_eq!(numbers(Language::Slovenian, text), expected);
+    }
+}
+
+/// The o that joins a number to its word is said once, written or not (ISSUES.md I-233).
+#[test]
+fn the_joining_o_of_a_compound_is_said_once() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        for (text, expected) in [
+            ("15-ogodišnjak", "petnaestogodišnjak"),
+            ("15-godišnjak", "petnaestogodišnjak"),
+            ("16-ogodišnjakinja", "šesnaestogodišnjakinja"),
+            ("100-ogodišnjak", "stogodišnjak"),
+            ("5-odnevni", "petodnevni"),
+            ("6-omjesečni", "šestomjesečni"),
+            ("3-osovinski", "troosovinski"),
+            ("2-osni", "dvoosni"),
+        ] {
+            assert_eq!(numbers(language, text), expected, "{language:?}");
+        }
+    }
+}

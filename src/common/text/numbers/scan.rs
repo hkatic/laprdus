@@ -432,6 +432,9 @@ impl OrdinalChain<'_> {
     }
 }
 
+/// More bytes than a word has, also in Cyrillic letters.
+const LONGEST_WORD: usize = 128;
+
 /// The text a number stands in, and the names of programs in it that a
 /// pronunciation dictionary has rewritten (`versioned_programs()`).
 #[derive(Clone, Copy)]
@@ -1002,7 +1005,7 @@ impl<'a> Text<'a> {
             }
             if self.is_digit(next.begin) {
                 let end = self.digits_end(next.begin);
-                let noun = self.next_word(end + 1);
+                let noun = self.noun_at(end + 1);
                 let is_ordinal = pos != conjunction.end && end - next.begin <= 2 && self.at(end) == b'.';
                 return (is_ordinal && noun.begin > end + 1 && noun.lowercase).then_some(noun.word);
             }
@@ -1024,7 +1027,7 @@ impl<'a> Text<'a> {
         }
         let next = self.skip_spaces(direction.end);
         let end = self.digits_end(next);
-        let noun = self.next_word(end + 1);
+        let noun = self.noun_at(end + 1);
         let is_ordinal = next > direction.end && (1..=2).contains(&(end - next)) && self.at(end) == b'.';
         (is_ordinal && noun.begin > end + 1 && noun.lowercase).then_some(noun.word)
     }
@@ -1096,23 +1099,45 @@ impl<'a> Text<'a> {
         is_lowercase_letter(self.code_point_at(i))
     }
 
+    /// The word before `start`; of a longer run of letters and digits than any word (a key,
+    /// a dump) its last [`LONGEST_WORD`] bytes. Every number of such a run asks for what
+    /// stands before it: until 2026-12-28 each got the whole run, and 54 KB of it kept the
+    /// engine silent for 12 s (ISSUES.md I-223).
     pub(crate) fn prev_word(self, start: usize) -> Prev {
         let end = self.blanks_begin(start.min(self.len()));
         let mut begin = end;
-        while begin > 0 && self.is_word(begin - 1) {
+        while begin > 0 && end - begin < LONGEST_WORD && self.is_word(begin - 1) {
             begin -= 1;
+        }
+        while !self.0.is_char_boundary(begin) {
+            begin += 1;
         }
         let (word, capital) = lowercase_first(self.str(begin, end));
         Prev { word, capital, begin, end, ahead: self.blanks_begin(begin) }
     }
 
+    /// The word at or behind `pos`, not longer than that of [`Text::prev_word`].
     pub(crate) fn next_word(self, pos: usize) -> Next<'a> {
         let begin = self.skip_spaces(pos);
         let mut end = begin;
-        while end < self.len() && self.is_word(end) {
+        while end < self.len() && end - begin < LONGEST_WORD && self.is_word(end) {
             end += 1;
         }
+        while !self.0.is_char_boundary(end) {
+            end -= 1;
+        }
         Next { word: self.str(begin, end), begin, end, lowercase: self.lowercase_at(begin) }
+    }
+
+    /// The word at or behind `pos` that an ordinal counts, past the abbreviation of svjetski:
+    /// 2. sv. rat, nakon 1. svj. rata, Slovenian po 2. sv. vojni (ISSUES.md I-232).
+    pub(crate) fn noun_at(self, pos: usize) -> Next<'a> {
+        let word = self.next_word(pos);
+        if self.at(word.end) != b'.' || !["sv", "svj", "svjet", "svet"].contains(&latin(word.word).as_str()) {
+            return word;
+        }
+        let noun = self.next_word(word.end + 1);
+        if noun.lowercase && noun.word.chars().count() > 2 { noun } else { word }
     }
 
     /// A clock time at position `i`: h or hh, a colon, exactly two minute

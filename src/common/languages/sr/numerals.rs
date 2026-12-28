@@ -1115,26 +1115,42 @@ fn is_adjective_ski(word: &str) -> bool {
     !noun && ["ski", "ški", "ički"].iter().any(|tail| word.ends_with(tail))
 }
 
+/// Whether a word is stoljeće or vijek in one of its forms.
+fn is_century_noun(word: &str) -> bool {
+    const ENDINGS: [&str; 9] = ["", "a", "u", "e", "om", "ova", "ovi", "ove", "ovima"];
+    let century = ["vek", "vijek"].iter().find_map(|stem| word.strip_prefix(stem));
+    word.starts_with("stoljeć") || word.starts_with("stoleć") || century.is_some_and(|end| ENDINGS.contains(&end))
+}
+
 /// The centuries in Roman numerals: u XIX. stoljeću, XX век.
 const CENTURIES: Centuries = Centuries {
-    is_noun: |word| {
-        const ENDINGS: [&str; 9] = ["", "a", "u", "e", "om", "ova", "ovi", "ove", "ovima"];
-        let century = ["vek", "vijek"].iter().find_map(|stem| word.strip_prefix(stem));
-        word.starts_with("stoljeć") || word.starts_with("stoleć") || century.is_some_and(|end| ENDINGS.contains(&end))
-    },
+    is_noun: is_century_noun,
     abbreviations: &["st", "stolj"],
     joining: &["i", "ili", "te", "do", "odnosno", "a", "pa"],
     passage: [&["iz", "s", "sa", "od"], &["u", "na"]],
     without_period: true,
 };
 
+/// The words that begin a sentence before VI the pronoun and IV intravenous, and name nothing
+/// that is numbered: Kako VI, Terapija IV (ISSUES.md I-224, I-228).
+#[rustfmt::skip]
+const NO_NAMES: &[&str] = &[
+    "kako", "kad", "kada", "ako", "dok", "jer", "da", "što", "šta", "sta", "zašto", "zasto", "gdje", "gde",
+    "kamo", "kuda", "tko", "ko", "koga", "koji", "koliko", "i", "a", "ali", "no", "nego", "ni", "niti", "pa",
+    "te", "ili", "samo", "baš", "sad", "sada", "danas", "sutra", "jučer", "juče", "onda", "tada", "tako", "evo",
+    "eto", "zar", "možda", "naravno", "molim", "molimo", "dakle", "ipak", "čak", "ovdje", "ovde", "tu", "to",
+    "ste", "hvala", "neka", "budući", "zato", "zbog", "osim", "poput", "kao", "terapija", "infuzija",
+    "injekcija", "primjena", "primena", "lijek", "lek", "antibiotik", "doza", "kanila", "otopina", "rastvor",
+    "davanje", "pristup",
+];
+
 /// The other Roman numerals: II. svjetski rat, Ivan Pavao II., Glava III., Rocky II.
 const ROMANS: Romans = Romans {
     joining: &["i", "ili", "te", "do", "odnosno"],
     ordinal_without_period: true,
     is_part: |word| {
-        const STEMS: [&str; 8] =
-            ["poglavlj", "potpoglavlj", "odjelj", "odelj", "stupnj", "svesk", "aneks", "kategorij"];
+        const STEMS: [&str; 9] =
+            ["poglavlj", "potpoglavlj", "odjelj", "odelj", "stupnj", "svesk", "aneks", "kategorij", "stadij"];
         const FORMS: [&str; 19] = [
             "glava", "glave", "glavi", "glavu", "glavom", "knjiga", "knjige", "knjizi", "knjigu", "tom", "toma",
             "svezak", "stupanj", "stepen", "stepena", "tip", "tipa", "faza", "faze",
@@ -1142,7 +1158,11 @@ const ROMANS: Romans = Romans {
         label(word).is_some() || FORMS.contains(&word) || STEMS.iter().any(|stem| word.starts_with(stem))
     },
     is_named: |word| {
-        const MORE: [&str; 8] = ["tipa", "tipu", "tipom", "faze", "fazu", "grupe", "grupu", "skupine"];
+        // (a car is often written small: golf IV)
+        const MORE: [&str; 16] = [
+            "tipa", "tipu", "tipom", "faze", "fazu", "grupe", "grupu", "skupine", "golf", "golfa", "golfu", "golfom",
+            "clio", "clia", "cliu", "cliom",
+        ];
         label(word).is_some()
             || [LABELS, NUMBERED_NAMES, &DECIMAL_LABEL_FORMS, &MORE].iter().any(|words| words.contains(&word))
             || DECIMAL_LABELS.iter().any(|stem| word.starts_with(stem))
@@ -1185,12 +1205,73 @@ const ROMANS: Romans = Romans {
         "simfonij",
         "međunarodn",
     ],
+    word: "I",
+    headings: &[
+        "glava",
+        "poglavlje",
+        "potpoglavlje",
+        "odjeljak",
+        "odeljak",
+        "pododjeljak",
+        "pododeljak",
+        "članak",
+        "član",
+        "stavak",
+        "stav",
+        "točka",
+        "tačka",
+        "prilog",
+        "aneks",
+        "dodatak",
+        "amandman",
+    ],
+    persons: &["tom", "toma"],
+    is_ranked: |word| {
+        const STEMS: [&str; 27] = [
+            "kvartal",
+            "tromjeseč",
+            "tromeseč",
+            "polugodišt",
+            "polugodišnj",
+            "semest",
+            "dinastij",
+            "armij",
+            "generacij",
+            "proletersk",
+            "krajišk",
+            "olimpij",
+            "zasjedanj",
+            "zasedanj",
+            "izdanj",
+            "konferencij",
+            "festival",
+            "turnir",
+            "ciklus",
+            "stadij",
+            "poglavlj",
+            "odjeljenj",
+            "odeljenj",
+            "koncil",
+            "internacional",
+            "udarn",
+            "zon",
+        ];
+        const FORMS: [&str; 26] = [
+            "godina", "godine", "godini", "godinu", "kolo", "kola", "kolu", "mjesto", "mjesta", "mjestu", "mesto",
+            "mesta", "mestu", "grupa", "grupe", "grupi", "grupu", "skupina", "skupine", "skupini", "skupinu", "odjel",
+            "odjela", "odjelu", "sprat", "red",
+        ];
+        FORMS.contains(&word) || STEMS.iter().any(|stem| word.starts_with(stem)) || is_century_noun(word)
+    },
+    no_names: NO_NAMES,
     capital_adjectives: &["svjetsk", "svetsk", "vatikansk", "lateransk", "balkansk", "punsk", "srpsk", "križarsk"],
     ruler: rulers::ruler,
     title: rulers::title,
     everyday: rulers::EVERYDAY,
     byname: rulers::byname,
-    royal: rulers::ROYAL,
+    is_royal: rulers::is_royal,
+    is_century: is_century_noun,
+    years: &["godine", "godini", "godinu", "godina", "god"],
     dynasties: rulers::DYNASTIES,
     written_endings: &[
         "i", "a", "o", "og", "oga", "om", "ome", "im", "ih", "e", "u", "oj", "ti", "ta", "to", "tog", "toj",
@@ -2303,12 +2384,31 @@ fn law_follows(t: Text, start: usize, pos: usize) -> bool {
     false
 }
 
-/// The demonstratives before the name of a law: ovog zakona. The number before
-/// them counts nothing behind it.
+/// The demonstratives before the name of a law: ovog zakona, Prilog 2. ovoj Uredbi. The
+/// number before them counts nothing behind it.
 #[rustfmt::skip]
 const DEMONSTRATIVES: &[&str] = &[
-    "ovog", "ovoga", "ove", "tog", "toga", "te", "istog", "istoga", "iste", "navedenog", "navedene",
+    "ovog", "ovoga", "ove", "tog", "toga", "te", "istog", "istoga", "iste", "navedenog", "navedene", "ovoj", "ovom",
+    "ovome", "toj", "tom", "tome", "istoj", "istom", "navedenoj", "navedenom", "ovim", "tim",
 ];
+
+/// The ending of the number behind dio and before a law: Dio 2. ovog zakona, u dijelu 2. ovoga
+/// Ugovora. Elsewhere the noun behind it is counted (dio 19. stoljeća, dio 3. razreda), so dio
+/// is no [`label`] (ISSUES.md I-231).
+fn part_ending(t: Text, prev: &str, after: usize) -> Option<&'static str> {
+    let ending = match prev {
+        "dio" | "deo" | "dijelovi" | "delovi" => "i",
+        "dijela" | "dela" => "og",
+        "dijelu" | "delu" => "om",
+        "dijelom" | "delom" => "im",
+        _ => return None,
+    };
+    let next = t.next_word(after);
+    let law = latin(t.next_word(next.end).word);
+    let of_time =
+        ["mjeseca", "meseca", "tjedna", "stoljeća", "stoleća", "razdoblja", "perioda"].contains(&law.as_str());
+    (next.lowercase && DEMONSTRATIVES.contains(&latin(next.word).as_str()) && !of_time).then_some(ending)
+}
 
 /// The ending of an ordinal before the genitive of what someone is a member of,
 /// which stands at `pos`, behind up to three adjectives: član 3. bataljona, član 1.
@@ -2721,9 +2821,9 @@ const FEMININE_IRA: [&str; 10] =
     ["lira", "satira", "uvertira", "lektira", "gira", "škira", "sjekira", "sekira", "valkira", "porfira"];
 
 /// The word an ordinal counts whose period ends before `pos`: the next one, or
-/// the one behind the letter of a class (3. b razreda).
+/// the one behind the letter of a class (3. b razreda) or behind sv. (2. sv. rat).
 fn counted_word(t: Text, pos: usize) -> String {
-    latin(t.next_word(t.class_letter(pos).unwrap_or(pos)).word)
+    latin(t.noun_at(t.class_letter(pos).unwrap_or(pos)).word)
 }
 
 /// Whether a word names a month or a season, behind which a number of four
@@ -3046,6 +3146,16 @@ fn compound_stem(cardinal: &str) -> String {
     format!("{}{stem}", &cardinal[..token]).replace(' ', "")
 }
 
+/// The compound of a number and the word written on to it by a hyphen: petnaestogodišnjak.
+/// The o that joins the two is the stem's, also where it is written: 15-ogodišnjak (ISSUES.md
+/// I-233); not one of the word's own, 3-osovinski.
+fn compound(cardinal: &str, word: &str) -> String {
+    const SECOND_PARTS: [&str; 11] =
+        ["godišnj", "dnevn", "mjesečn", "mesečn", "satn", "minutn", "tjedn", "sedmičn", "član", "struk", "katn"];
+    let joined = word.strip_prefix('o').filter(|rest| SECOND_PARTS.iter().any(|part| rest.starts_with(part)));
+    compound_stem(cardinal) + joined.unwrap_or(word)
+}
+
 /// An ordinal with the adjectival ending the sentence asks for: prvi, prva,
 /// prvo, prvog, prvom, prvim, prvih, prve, prvu, prvoj; treći, treće, trećeg,
 /// trećem; dvadeset prvi (only the last word changes), stoti, tisućita,
@@ -3086,7 +3196,7 @@ pub(crate) fn ordinal_before(r: &NumberReader, t: Text, start: usize, end: usize
     }
     let prev = latin(&t.prev_word(start).word);
     let of_label = label_ending(t, start, after, false).filter(|_| !is_year(number) || is_article(number));
-    let ending = if let Some(ending) = of_label {
+    let ending = if let Some(ending) = of_label.or_else(|| part_ending(t, &prev, after)) {
         ending
     } else if is_year(number) && !is_counted_year(&prev, number, &noun) {
         // (Sezona 2023/2024. je počela, u sezoni 2023/2024.)
@@ -3690,7 +3800,7 @@ const OTHER_GENITIVE: &[&str] = &[
     "osiguranja", "osijeka", "osjećaja", "osnivanja", "osoblja", "ostatka", "ostvarivanja", "otoka", "otpora",
     "otvaranja", "očekivanja", "očuvanja", "ožujka", "pacijenta", "pada", "paketa", "papira", "paragrafa",
     "parlamenta", "partnera", "pasusa", "patrijarha", "petka", "piksela", "pisanja", "pisca", "pitanja", "plana",
-    "planeta", "planiranja", "plaćanja", "plesa", "plina", "poboljšanja", "podatka", "podizanja", "podrijetla",
+    "planiranja", "plaćanja", "plesa", "plina", "poboljšanja", "podatka", "podizanja", "podrijetla",
     "podsetnika", "podsjetnika", "poduzetništva", "pogleda", "pogona", "pogotka", "pojma", "pokreta", "pokušaja",
     "policajca", "položaja", "poluvremena", "pomaka", "ponašanja", "ponedeljka", "ponedjeljka", "ponosa", "popisa",
     "porekla", "poremećaja", "poretka", "porijekla", "poroda", "porođaja", "portala", "posla", "poslanika",
@@ -3765,11 +3875,55 @@ const FEMININE_TAILS: &[&str] = &[
 /// poruka; 21 tjedana, 21 samostana.
 #[rustfmt::skip]
 const FEMININE_IN_A: &[&str] = &[
-    "alfa", "beta", "bogata", "delta", "funta", "gomila", "gora", "ispostava", "ista", "jaka", "karta",
-    "komponenta", "kosa", "litara", "lopta", "mala", "manja", "masa", "namera", "namjera", "naranča", "nova",
-    "obnova", "oluja", "ovca", "peta", "plata", "poanta", "podloga", "poenta", "poseta", "posjeta", "postaja",
-    "potpora", "praksa", "rola", "spoznaja", "stara", "stopa", "suma", "svrha", "teta", "valuta", "varijanta",
-    "vera", "večera", "visoka", "zaliha", "čista", "šansa", "šteta",
+    "akropola", "aleja", "alfa", "alijansa", "alineja", "ambulanta", "amfora", "amigdala", "aneurizma",
+    "antanta", "antilopa", "aorta", "apneja", "apokalipsa", "apsida", "aroma", "artičoka", "aureola",
+    "autocesta", "autoškola", "bajadera", "baraka", "barijera", "baronesa", "bašta", "beta", "bilanca", "bista",
+    "bitanga", "blagovaona", "boa", "bogata", "bolta", "botanika", "bova", "bracera", "brineta", "brvnara",
+    "bubamara", "buha", "bukovača", "bundeva", "busola", "butelja", "centrala", "cicvara", "cjepidlaka",
+    "cvjetača", "četa", "čičoka", "činčila", "čista", "čitanka", "čizma", "debeljuca", "delta", "determinanta",
+    "dijagonala", "disketa", "distanca", "dominanta", "doznaka", "drljača", "egida", "elipsa", "elita",
+    "epopeja", "epruveta", "era", "eskadrila", "faca", "falanga", "farsa", "fiesta", "filoksera", "finesa",
+    "fioka", "flauta", "flotila", "foka", "forca", "fregata", "frekvenca", "funta", "garsonijera", "gatara",
+    "gerila", "gesta", "gira", "glista", "glosa", "glupača", "gnjida", "gomila", "gondola", "gora",
+    "gorgonzola", "gostiona", "grimasa", "guja", "gušterača", "hala", "haranga", "harfa", "haringa",
+    "harmonika", "hidrocentrala", "hiperbola", "hladnjača", "horizontala", "hosta", "hostesa", "hronika",
+    "hunta", "idila", "ilovača", "incidenca", "instanca", "internacionala", "ispaša", "ispostava", "ista",
+    "izmjera", "jahta", "jaka", "kadenca", "kamara", "kamila", "kantata", "kapuljača", "karaka", "karta",
+    "kasa", "katedrala", "kecelja", "klarisa", "kleveta", "koala", "kobasa", "kobila", "koča", "koketa", "koma",
+    "komponenta", "komunjara", "kondiloma", "konstanta", "kontesa", "koordinata", "kopča", "kora", "korida",
+    "korveta", "kosa", "košara", "košuta", "krastača", "kravata", "kripta", "krizma", "krmača", "kronika",
+    "kuhača", "kuja", "kulisa", "kupaona", "kupola", "kutlača", "kvaka", "lektira", "lenta", "licenca",
+    "limeta", "lira", "litara", "lobanja", "lomača", "lopta", "lozovača", "lubanja", "ludara", "mačeta",
+    "maćeha", "magistrala", "maketa", "mala", "mandala", "manga", "manja", "margarita", "marioneta", "masa",
+    "matera", "matineja", "matrona", "medresa", "meštanka", "metafora", "metropola", "mještanka", "mlaka",
+    "mlekara", "močvara", "moneta", "muha", "musaka", "namera", "namjera", "naoblaka", "naprtnjača", "naranča",
+    "navlaka", "naznaka", "nekropola", "nevesta", "nevjera", "nevjesta", "nijansa", "nimfa", "normala", "nova",
+    "obnova", "oboa", "obustava", "odiseja", "odora", "odšteta", "oluja", "omča", "onomatopeja", "opereta",
+    "orbita", "orhideja", "osa", "ostava", "ovca", "overa", "ovjera", "ovrha", "palamida", "palata", "paleta",
+    "panceta", "pantera", "papuča", "parabola", "paralaksa", "parola", "pašta", "pašteta", "patrola",
+    "pepeljara", "peraja", "pergola", "persona", "perunika", "peščara", "peta", "pila", "pinceta", "pinta",
+    "pirueta", "pista", "pivara", "pivovara", "pjaca", "playlista", "plahta", "plaketa", "plamenjača",
+    "planeta", "planika", "plata", "plinara", "ploha", "poanta", "podloga", "podstava", "podvrsta", "poenta",
+    "pogača", "pojata", "poliklinika", "polusezona", "ponta", "popara", "pora", "poseta", "posezona", "posjeta",
+    "postaja", "postava", "postelja", "posveta", "potkova", "potpora", "povelja", "pozlata", "prabaka",
+    "praksa", "prašuma", "preča", "predsezona", "pregača", "preinaka", "premisa", "premjera", "prepona",
+    "presvlaka", "pretpremijera", "prevlaka", "primadona", "primesa", "primjesa", "prinova", "priprata",
+    "prizma", "pronevera", "pronevjera", "psiha", "puma", "pustara", "pušiona", "putanja", "radiopostaja",
+    "rakita", "rasa", "rastava", "rasveta", "rasvjeta", "referenca", "regata", "renta", "rezonanca",
+    "rezultanta", "rivera", "rivijera", "rola", "roleta", "romanca", "romansa", "rožnjača", "rubeola", "ruta",
+    "sala", "salsa", "salveta", "sandala", "santa", "satira", "seansa", "sekira", "sekta", "sekvenca",
+    "sekvoja", "sentenca", "sfinga", "sibila", "siesta", "silueta", "simultanka", "sinusoida", "sisa", "sječa",
+    "sjekira", "skala", "skripta", "smesa", "smjesa", "snaha", "sofa", "sonata", "sorta", "sova", "spirala",
+    "spona", "spoznaja", "staja", "stanka", "stara", "starleta", "statueta", "stelja", "stjuardesa", "stopa",
+    "strofa", "strunjača", "suita", "suma", "supernova", "supersila", "supstanca", "sušara", "svirala",
+    "svraka", "svrha", "šajkača", "šala", "šansa", "šansona", "šara", "ševa", "šikara", "špranca", "špreha",
+    "štafeta", "štala", "šteta", "štitnjača", "štruca", "šubara", "tangenta", "tapeta", "tarifa", "tempera",
+    "teta", "tijara", "tiskara", "tombola", "topola", "torta", "tračara", "transverzala", "trasa", "trauma",
+    "trešeta", "tuča", "tuja", "tunika", "turneja", "udavača", "unca", "uputa", "uspinjača", "uspostava",
+    "utvara", "uvertira", "valuta", "varijanta", "večera", "velesila", "veljača", "vendeta", "vera",
+    "vertikala", "vetrenjača", "videokamera", "vinjeta", "visoka", "vizita", "vjetrenjača", "vrpca", "vrtača",
+    "zaliha", "zamera", "zamjera", "zaova", "zavera", "zavesa", "zavjera", "zavjesa", "zora", "žardinjera",
+    "železara", "željezara", "žičara", "žirafa",
 ];
 #[rustfmt::skip]
 const GENITIVE_IN_A: &[&str] = &[
@@ -4893,7 +5047,7 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
                 return Some(stop);
             }
             if let Some((word, stop)) = compound_word(t, right_end) {
-                out.push_str(&(compound_stem(&left_words) + &word + &join + &compound_stem(&right_words) + &word));
+                out.push_str(&(compound(&left_words, &word) + &join + &compound(&right_words, &word)));
                 return Some(stop);
             }
             agree(t, i, right_end, &mut left_words);
@@ -5020,7 +5174,7 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
             return Some(stop);
         }
         if let Some((word, stop)) = compound_word(t, end) {
-            out.push_str(&(compound_stem(&cardinal) + &word));
+            out.push_str(&compound(&cardinal, &word));
             return Some(stop);
         }
     }

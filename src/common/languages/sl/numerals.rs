@@ -1065,9 +1065,9 @@ fn is_labelled(t: Text, start: usize, stop: usize) -> bool {
 }
 
 /// The word an ordinal counts whose period ends before `pos`: the next one, or
-/// the one behind the letter of a class (3. b razreda).
+/// the one behind the letter of a class (3. b razreda) or behind sv. (po 2. sv. vojni).
 fn counted_word(t: Text, pos: usize) -> Next {
-    t.next_word(t.class_letter(pos).unwrap_or(pos))
+    t.noun_at(t.class_letter(pos).unwrap_or(pos))
 }
 
 /// The ending of an ordinal whose noun stands behind a later one: konec 19. in

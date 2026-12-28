@@ -1698,8 +1698,14 @@ class SynthDriver(synthDriverHandler.SynthDriver):
             # A settings.json of version 1.0 (no inflection_level yet): its
             # speed and pitch were ignored unless forced, so unforced ones
             # stay normal instead of changing the rate after the upgrade
-            # (the same rule as UserConfig in the engine)
-            if 'inflection_level' not in speech:
+            # (the same rule as UserSettings::parse() in the engine; a
+            # file written by hand that only leaves the level out is none)
+            version = settings.get('version')
+            if isinstance(version, str):
+                isOfVersion1 = version.startswith('1')
+            else:
+                isOfVersion1 = 'inflection' in speech
+            if isOfVersion1 and 'inflection_level' not in speech:
                 if not self._forceSpeed:
                     self._laprdusSpeed = 1.0
                 if not self._forcePitch:
