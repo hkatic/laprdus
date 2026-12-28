@@ -1,5 +1,6 @@
 //! Slovenian.
 
+mod abbreviations;
 mod clause;
 pub mod frontend;
 pub mod lexicon;

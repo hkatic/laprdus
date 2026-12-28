@@ -684,12 +684,32 @@ def test_terminate_while_speaking():
             del S.FED[:]
             synth.speak([text, IndexCommand(1)])
             check("the thread is in feed()", feeding.wait(10))
-            # Once, on GitHub (2026-12-26), a closing waited for the player
-            # all the same, and nothing said where: the log now does
+            # Twice, on GitHub (2026-12-26 and 2026-12-28), a closing waited for
+            # the player all the same: in one join(timeout=0.02) of
+            # _endSpeechThread(), which did not come back. The pulse tells why:
+            # it stands still too when Python's global lock is held, and goes
+            # on when the join alone does not keep to its time
             faulthandler.dump_traceback_later(3, file=sys.stderr)
+            closed, longest = threading.Event(), [0.0]
+
+            def pulse():
+                last = time.monotonic()
+                while not closed.is_set():
+                    time.sleep(0.02)
+                    now = time.monotonic()
+                    longest[0] = max(longest[0], now - last)
+                    last = now
+
+            pulsing = threading.Thread(target=pulse)
+            pulsing.start()
             began = time.monotonic()
             synth.terminate()
-            return synth, engine, thread, destroyed, time.monotonic() - began
+            seconds = time.monotonic() - began
+            closed.set()
+            pulsing.join()
+            if seconds > 3:
+                print("closing took %.2f s, the pulse stood still for %.2f s" % (seconds, longest[0]))
+            return synth, engine, thread, destroyed, seconds
         finally:
             faulthandler.cancel_dump_traceback_later()
             S.HOOKS.update(feed=None, stop=None)

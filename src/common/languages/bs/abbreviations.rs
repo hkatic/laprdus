@@ -46,9 +46,11 @@ struct Written {
     capitals: bool,
 }
 
-/// Marks DNA where it is the acid, spelled de en a, and not the genitive of dno in a text
-/// written in capitals (the maintainer's answer of 2026-12-28: by the context, since dna
-/// is a common word; ISSUES.md I-216):
+/// Marks DNA and STA where they are spelled.
+///
+/// DNA is the acid, de en a, and not the genitive of dno in a text written in capitals
+/// (the maintainer's answer of 2026-12-28: by the context, since dna is a common word;
+/// ISSUES.md I-216):
 ///
 /// - in a sentence of small letters DNA in capitals is the acid (Molekula DNA je duga),
 ///   but not behind what the bottom follows (Stigao sam do DNA);
@@ -56,8 +58,12 @@ struct Written {
 ///   the acid (DNA TEST, ANALIZA DNA);
 /// - alone it is the word; with an ending or a word written on it is the acid (DNA-a,
 ///   DNA-TEST, mtDNA).
+///
+/// STA is the news agency, es te a (the maintainer's answer of 2026-12-28; I-217), also
+/// alone, but not in a text of capitals, where it is mostly šta without its diacritic
+/// (STA RADIS).
 pub fn mark_clauses(clauses: &mut [Clause]) {
-    let written = |clause: &Clause| clause.text.windows(3).any(is_dna);
+    let written = |clause: &Clause| clause.text.windows(3).any(|letters| is_dna(letters) || is_sta(letters));
     if !clauses.iter().any(written) {
         return;
     }
@@ -78,6 +84,10 @@ fn is_dna(letters: &[char]) -> bool {
     matches!(letters, ['D', 'N', 'A'] | ['Д', 'Н', 'А'])
 }
 
+fn is_sta(letters: &[char]) -> bool {
+    matches!(letters, ['S', 'T', 'A'] | ['С', 'Т', 'А'])
+}
+
 fn mark_sentence(sentence: &mut [Clause]) {
     let words = words_of(sentence);
     // (the words of a number are written in small letters in a text of capitals too)
@@ -85,15 +95,27 @@ fn mark_sentence(sentence: &mut [Clause]) {
         let counted = |word: &&Written| {
             word.capitals == capitals
                 && word.word.chars().count() > 1
-                && word.word != "dna"
+                && !["dna", "sta"].contains(&word.word.as_str())
                 && (capitals || !NUMBERS.iter().any(|stem| word.word.starts_with(stem)))
         };
         words.iter().filter(counted).count()
     };
-    let small_letters = count(false) > count(true);
+    let (small, capitals) = (count(false), count(true));
+    let small_letters = small > capitals;
     // From the last to the first, so that a mark moves none of the places still to come
     for (i, word) in words.iter().enumerate().rev() {
         let text = &sentence[word.clause].text;
+        let letter = |at: Option<usize>| at.and_then(|at| text.get(at)).is_some_and(|c| c.is_alphabetic());
+        let hyphen = |at: Option<usize>| {
+            at.and_then(|at| text.get(at)).is_some_and(|c| matches!(c, '-' | '\u{2010}' | '\u{2011}'))
+        };
+        let with_ending = hyphen(Some(word.end)) && letter(Some(word.end + 1));
+        if is_sta(&text[word.begin..word.end]) {
+            if with_ending || capitals <= 2 * small {
+                sentence[word.clause].text.insert(word.end, LETTER_CODE_MARK);
+            }
+            continue;
+        }
         let Some(dna) = word.end.checked_sub(3).filter(|&at| at >= word.begin && is_dna(&text[at..word.end])) else {
             continue;
         };
@@ -102,13 +124,8 @@ fn mark_sentence(sentence: &mut [Clause]) {
         if prefix.len() > 2 || prefix.iter().any(|c| c.is_uppercase()) {
             continue;
         }
-        let letter = |at: Option<usize>| at.and_then(|at| text.get(at)).is_some_and(|c| c.is_alphabetic());
-        let hyphen = |at: Option<usize>| {
-            at.and_then(|at| text.get(at)).is_some_and(|c| matches!(c, '-' | '\u{2010}' | '\u{2011}'))
-        };
-        let written_on = !prefix.is_empty()
-            || hyphen(Some(word.end)) && letter(Some(word.end + 1))
-            || hyphen(word.begin.checked_sub(1)) && letter(word.begin.checked_sub(2));
+        let written_on =
+            !prefix.is_empty() || with_ending || hyphen(word.begin.checked_sub(1)) && letter(word.begin.checked_sub(2));
         let next = words.get(i + 1);
         let previous = i.checked_sub(1).map(|at| &words[at]);
         let is = |word: Option<&Written>, list: &[&str]| word.is_some_and(|w| list.contains(&w.word.as_str()));

@@ -4214,6 +4214,77 @@ fn the_abbreviation_of_a_century_is_written_out() {
     ]);
 }
 
+/// A century in Roman numerals is read as one in Arabic (I-218; the maintainer's answer of
+/// 2026-12-28), and no other Roman numeral is touched.
+#[test]
+fn a_century_in_roman_numerals_is_an_ordinal() {
+    let same = [
+        ("U XIX. stoljeću bilo je mirno.", "U 19. stoljeću bilo je mirno."),
+        ("Crkva iz XVIII. st. u Splitu", "Crkva iz 18. st. u Splitu"),
+        ("u XIX. st.", "u 19. st."),
+        ("u XVIII. i XIX. stoljeću", "u 18. i 19. stoljeću"),
+        ("u XVI., XVII. i XVIII. stoljeću", "u 16., 17. i 18. stoljeću"),
+        ("od XV. do XVIII. stoljeća", "od 15. do 18. stoljeća"),
+        ("XVI.–XVII. stoljeće", "16.–17. stoljeće"),
+        ("XVI-XVII vek", "16.-17. vek"),
+        ("XVI/XVII. stoljeće", "16./17. stoljeće"),
+        ("krajem XIX. i početkom XX. stoljeća", "krajem 19. i početkom 20. stoljeća"),
+        ("krajem XIX. i u prvoj polovici XX. stoljeća", "krajem 19. i u prvoj polovici 20. stoljeća"),
+        ("na prijelazu iz XIX. u XX. stoljeće", "na prijelazu iz 19. u 20. stoljeće"),
+        ("XXI. stoljeće je počelo", "21. stoljeće je počelo"),
+        ("u XIX veku", "u 19. veku"),
+        ("U I veku nove ere", "U 1. veku nove ere"),
+        ("u I i II veku", "u 1. i 2. veku"),
+        ("u XIX vijeku", "u 19. vijeku"),
+        ("XX век", "20. век"),
+        ("у ХХ веку", "у 20. веку"),
+        ("u V. stoljeću", "u 5. stoljeću"),
+        ("U XIX. STOLJEĆU", "U 19. STOLJEĆU"),
+    ];
+    for language in [Croatian, Serbian, Bosnian] {
+        for (roman, arabic) in same {
+            assert_eq!(numbers(language, roman), numbers(language, arabic), "{language:?} {roman}");
+        }
+        for text in [
+            "I u XX. stoljeću",
+            "I XX. stoljeće",
+            "I stoljeća prolaze",
+            "I STOLJEĆA PROLAZE",
+            "MI I VI VEKOVIMA",
+            "II. svjetski rat",
+            "Ivan Pavao II. bio je papa",
+            "Napoleon I. Stoljeće poslije",
+            "Glava II. st. 3",
+            "XL stoljeća",
+            "IIX. stoljeće",
+            "AXIX. stoljeće",
+        ] {
+            let read = numbers(language, text);
+            let first = text.split_inclusive(' ').next().unwrap();
+            assert!(read.starts_with(first), "{language:?} {text}: {read}");
+        }
+        assert_eq!(numbers(language, "Petar II. i Pavao"), "Petar II. i Pavao");
+        assert_eq!(numbers(language, "Napoleon I. Stoljeće poslije"), "Napoleon I. Stoljeće poslije");
+    }
+    assert_eq!(numbers(Croatian, "U XIX. stoljeću"), "U devetnaestom stoljeću");
+    assert_eq!(numbers(Croatian, "iz XVIII. st."), "iz osamnaestog stoljeća.");
+    assert_eq!(numbers(Serbian, "у XIX веку"), "у devetnaestom веку");
+    assert_eq!(numbers(Serbian, "Grad u ranom XIX veku"), "Grad u ranom devetnaestom veku");
+    assert_eq!(numbers(Serbian, "XXI veku"), "dvadeset prvom veku");
+    assert_eq!(numbers(Serbian, "pred 20. vekom"), "pred dvadesetim vekom");
+    assert_eq!(numbers(Bosnian, "u ranom XIX vijeku"), "u ranom devetnaestom vijeku");
+    assert_eq!(numbers(Croatian, "u drami A i XX. stoljeću"), "u drami A i dvadesetom stoljeću");
+    assert_slovenian(&[
+        ("v XIX. stoletju", "v devetnajstem stoletju"),
+        ("V začetku XX. stoletja", "V začetku dvajsetega stoletja"),
+        ("v XVIII. in XIX. stoletju", "v osemnajstem in devetnajstem stoletju"),
+        ("cerkev iz XVIII. st.", "cerkev iz osemnajstega st."),
+        ("V stoletju, ki prihaja", "V stoletju, ki prihaja"),
+        ("V in XX. stoletju", "V in dvajsetem stoletju"),
+        ("II. svetovna vojna", "II. svetovna vojna"),
+    ]);
+}
+
 /// Before a person that is counted the number has the case of the noun, where a verb asks
 /// for it and behind 1 alone (I-214).
 #[test]

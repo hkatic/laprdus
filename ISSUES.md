@@ -15,72 +15,27 @@ Nothing at the moment.
 
 ## Fixed, waiting for confirmation
 
-### I-216 DNA in capitals was always the word *dna*
+### I-218 A century in Roman numerals was read as a word
 
-- **Where:** Croatian, Serbian, Bosnian
-- **Reported:** the maintainer's answer in the listening test, 2026-12-28: by the context, since *dna* is a common word (*dno dna, do dna*)
-- **Was:** *DNA test* was *dna test*
-- **Now:** spelled in a sentence of small letters, but behind *do, dno, ispod* and the like (*Stigao sam do DNA*). In a text of capitals it is the word (*RAVNO DO DNA*), but next to a word of the acid (*DNA TEST, ANALIZA DNA*). Alone it is the word; *DNA-a, mtDNA* are the acid
-- **Checked:** 201 sentences with *DNA* and 90 with *dna* from the encyclopedias of the three languages: all right. With the whole sentence in capitals the acid is found in 129 of the 201, and one of the 90 is wrong (in a web address)
-- **Tests:** `dna_is_the_acid_or_the_bottom_by_the_sentence` (`src/common/languages/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** *Rezultati DNA testa*, *RAVNO DO DNA*
-
-### I-215 The *st.* of a century is written out
-
-- **Where:** Croatian, Serbian, Bosnian
+- **Where:** Croatian, Serbian, Bosnian, Slovenian
 - **Reported:** the maintainer's answer in the listening test, 2026-12-28
-- **Was:** *iz osamnaestog st.*, with the letters of the abbreviation (I-211)
-- **Now:** *iz osamnaestog stoljeća, u dvadesetom stoljeću*, Serbian *stoleća, stoleću*. The pause behind it is gone where the sentence goes on. A pair has the case of the word before it (*u 18. i 19. st.*), and *krajem 19. i početkom 20. st.* two ordinals. The number takes its case from the noun: *u cijelom 20. stoljeću* was *dvadesetu*, *21. stoljeća* at the head of a line *dvadeset prva*. Not the paragraph of a law (*čl. 5. st. 2.*), nor *18 st.* without a period
-- **Checked:** the 794 places with *st.* behind a number in two parliaments and 71 from the encyclopedias; the paragraphs of laws stay as they were. Old against new on 98,000 pieces of the parliaments: 86 moved, all read, all meant to
-- **Tests:** `the_abbreviation_of_a_century_is_written_out` (`src/common/text/numbers/tests.rs`)
+- **Was:** *u XIX. stoljeću* was *u ksiks, stoljeću*
+- **Now:** *u devetnaestom stoljeću*, as with *19.*: also *XVIII. i XIX. stoljeće, od XV. do XVIII. st., XVI–XVII vek*, and with the Cyrillic *ХХ век*. Without a period in Croatian, Serbian and Bosnian, never in Slovenian, where *V stoletju* is the preposition. The conjunction in *I u XX. stoljeću* stays. No other Roman numeral is touched (*II. svjetski rat*, *čl. X. st. 6.*). Found on the way: *u ranom 19. veku* was *devetnaestu*, *pred 20. vekom* *dvadesetom*
+- **Checked:** 899 sentences of two parliaments, the encyclopedias and SUK 1.1 with the century once in Arabic and once in Roman numerals: the same reading, but for the paragraphs of laws, which are no centuries
+- **Tests:** `a_century_in_roman_numerals_is_an_ordinal` (`src/common/text/numbers/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** *Crkva je iz 18. st. u Splitu*
+- **To confirm:** *U XIX. stoljeću*
 
-### I-214 Vidim 21 učenika was *dvadeset jedan učenika*, Imamo 1 učenika *jedna učenika*
+### I-217 STA in capitals was the word *sta*
 
-- **Where:** Croatian, Serbian, Bosnian
-- **Reported:** found on 2026-12-28 while checking the maintainer's answers to I-206 to I-208
-- **Was:** the accusative of a person, which is its genitive, was taken for the plural, and behind 1 for a feminine noun
-- **Now:** *dvadeset jednog učenika, jednog učenika*, where a verb asks for it and behind 1 alone
-- **Checked:** the sentences of two parliaments with such a number before a person: *Odbor ima 21 člana, Imamo 151 zastupnika*
-- **Tests:** `one_person_that_is_an_object_is_in_the_genitive` (`src/common/text/numbers/tests.rs`)
+- **Where:** Croatian, Serbian, Bosnian, Slovenian
+- **Reported:** the maintainer's answer in the listening test, 2026-12-28
+- **Was:** *Izvor: STA* was *izvor sta*
+- **Now:** spelled, also alone. In a text of capitals it stays the word: the Slovenian verb (*KI STA JI SKUPAJ*) and *šta* without its diacritic (*STA RADIS*)
+- **Checked:** SUK 1.1: STA is the agency in every sentence in small letters (30) and the verb in every one in capitals (4)
+- **Tests:** `sta_is_the_agency_or_the_word_by_the_sentence` (`src/common/languages/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** *Odbor ima 21 člana i 1 predsjednika*
-
-### I-208 3x1 tableta was *tri puta jedan tableta*
-
-- **Where:** every language
-- **Reported:** a fifteenth code review of `beta`, 2026-12-27
-- **Was:** the 1 or 2 behind the x was taken for a part of a name; Slovenian *1x2 tablete* was *enkrat dva*
-- **Now:** *tri puta jedna tableta, jedanput dvije tablete, enkrat dve tablete*
-- **Tests:** `a_sign_before_a_number_is_no_letter` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **Maintainer, 2026-12-28:** the sentence of the test was no correct Croatian. The correct one is read as it should be: *tri puta jednu tabletu*
-- **To confirm:** *Uzmi 3x1 tabletu dnevno*
-
-### I-207 21 sekundi was *dvadeset jednoj sekundi*
-
-- **Where:** Croatian, Serbian, Bosnian
-- **Reported:** a fifteenth code review of `beta`, 2026-12-27
-- **Was:** the genitive plural in -i was taken for the dative
-- **Now:** *traje dvadeset jedna sekundi, od dvadeset jedne sekundi*; the dative only behind its prepositions (*u dvadeset jednoj sekundi*). So too *21 torbi* and *31 milijardi*, which had *jedan*
-- **Tests:** `a_noun_behind_21_has_its_gender` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **Maintainer, 2026-12-28:** the sentence of the test was no correct Croatian. The correct one is read as it should be: *traje dvadeset jednu sekundu*
-- **To confirm:** *Traje 21 sekundu*
-
-### I-206 21 učenika was *dvadeset jedna učenika*
-
-- **Where:** Croatian, Serbian, Bosnian
-- **Reported:** a fifteenth code review of `beta`, 2026-12-27
-- **Was:** behind 21, 31 and so on every noun in -a that no list named was feminine
-- **Now:** *dvadeset jedan učenika, dvadeset jedna kuća*: by endings and short lists from hrLex and srLex
-- **Checked:** the nouns behind such numbers in the recordings of two parliaments: 491 of 498 right; and some 96 of 100 of all nouns in -a by frequency
-- **Tests:** `a_noun_behind_21_has_its_gender` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **Maintainer, 2026-12-28:** the sentence of the test was no correct Croatian. The correct one is read as it should be: *nedostaje dvadeset jedan učenik*
-- **To confirm:** *Nedostaje 21 učenik i 21 knjiga*
+- **To confirm:** *Izvor: STA*
 
 ### I-203 A long silence before a long text with many versions
 
@@ -98,7 +53,7 @@ Nothing at the moment.
 - **Where:** every language
 - **Reported:** a fifteenth code review of `beta`, 2026-12-27
 - **Was:** three capitals, two consonants and a vowel, were always a word: *fbi, mba, kpu*. BBC, USB and PDF were right. Slovenian ZDA was *zda*
-- **Now:** they are a word only where words begin so (SVE, TKO, DVA, PRO); any other is spelled. The beginnings are those of real words in hrLex and srLex, and in Sloleks for Slovenian. STA stays a word (DNA: I-216)
+- **Now:** they are a word only where words begin so (SVE, TKO, DVA, PRO); any other is spelled. The beginnings are those of real words in hrLex and srLex, and in Sloleks for Slovenian. DNA and STA are told by their sentence (I-217)
 - **Checked:** SUK 1.1: of the Slovenian abbreviations of this shape ZDA is the commonest (314)
 - **Tests:** `three_capitals_that_open_no_word_are_spelled` (`src/common/text/frontend/tests.rs`)
 - **Fixed in:** the commit of this entry

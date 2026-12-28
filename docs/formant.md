@@ -1951,10 +1951,13 @@ language (`rules()`, the `Frontend` there).
   read as one syllable). The beginnings are those of the words of this shape in
   hrLex and srLex 1.3, and in Sloleks 3.1 for Slovenian (*KDO, VSE, GRE*),
   where *ZDA* and *PSA* are spelled although *zdi* and *psa* are words: SUK 1.1
-  has them 314 and 11 times, always the abbreviation. *STA* is still read as a
-  word. *DNA* is the acid or the genitive of *dno* by its sentence in Croatian,
-  Serbian and Bosnian (`abbreviations.rs`; the maintainer's answer of 28 December
-  2026, I-216), and a word in the other languages. In a sentence of small letters
+  has them 314 and 11 times, always the abbreviation. *STA*, the
+  news agency, is spelled, but a word in a text of capitals: the Slovenian verb,
+  and *šta* without its diacritic (`abbreviations.rs` of the four languages; I-217;
+  in SUK 1.1 the agency in all 30 sentences in small letters, the verb in all 4 in
+  capitals). *DNA* is the acid or the genitive of *dno* by its sentence in Croatian,
+  Serbian and Bosnian (the maintainer's answer of 28 December 2026), and a word in
+  Slovenian. In a sentence of small letters
   it is spelled, but behind *do, dno, ispod* and the like; in a text of capitals it
   is the word, but next to a word of the acid (*DNA TEST, ANALIZA DNA*); alone it is
   the word. Read on the encyclopedias of the three languages: 201 of 201 sentences
