@@ -12,6 +12,7 @@ use crate::text::numbers::scan::{
     is_year, join_parts, last_digit, last_token, latin, latin_word, part_break, read_glued_minus, say, small_value,
     starts_clause, strip_zeros,
 };
+use crate::text::numbers::spacing::RangeWords;
 use crate::text::numbers::{Grammar, NumberReader, PriceRange};
 use std::borrow::Cow;
 
@@ -77,6 +78,9 @@ const TWO_FEMININE: &str = "dve";
 
 /// Four in a compound: četvorosobni.
 const FOUR_COMPOUND: &str = "četvoro";
+
+/// The adjective of a percentage without its ending: sedamdesetoprocentni.
+const PERCENT_ADJECTIVE: &str = "procentn";
 
 // The prepositions by the case they govern
 #[rustfmt::skip]
@@ -433,7 +437,7 @@ const FEMININE_I: &[&str] = &[
     "obitelj", "misao", "pamet", "kćer", "kći", "vlast", "oblast", "čast", "strast", "mast", "zob",
     "peć", "vijest", "vest", "savjest", "savest", "svijest", "svest", "propast", "korist", "pošast",
     "cijev", "cev", "ćud", "čeljust", "glad", "žeđ", "ravan", "raž", "nit", "zvijer", "zver", "laž",
-    "čađ", "kap", "jesen", "večer", "ovlast", "narav", "nakit", "pogibelj", "vrst", "četvrt", "svrha",
+    "čađ", "kap", "jesen", "večer", "ovlast", "narav", "pogibelj", "vrst", "četvrt", "svrha",
     "stvari", "riječi", "reči", "noći", "kosti", "soli", "krvi", "ljubavi", "smrti", "moći", "pomoći",
     "obitelji", "misli", "pameti", "kćeri", "vlasti", "oblasti", "časti", "strasti", "masti", "peći",
     "vijesti", "vesti", "savjesti", "savesti", "svijesti", "svesti", "propasti", "koristi", "cijevi", "cevi",
@@ -444,7 +448,18 @@ const FEMININE_I: &[&str] = &[
     "zapovesti", "počasti", "blagodati",
 ];
 
+/// The nominatives that look like other forms: kći like noći, mati like an infinitive
+/// (ISSUES.md I-249).
+const MOTHER_AND_DAUGHTER: [&str; 2] = ["kći", "mati"];
+
 fn is_feminine_i(next: &str) -> bool {
+    // protest, manifest, filmfest, azbest, interest: no feminine noun has these ends
+    // (ISSUES.md I-247)
+    const MASCULINE_TAILS: [&str; 5] = ["test", "fest", "best", "rest", "dest"];
+    const MASCULINE: [&str; 6] = ["kvest", "digest", "kompost", "oprost", "prost", "nakit"];
+    if MASCULINE.contains(&next) || MASCULINE_TAILS.iter().any(|tail| next.ends_with(tail)) {
+        return false;
+    }
     const VERBS: [&str; 5] = ["oprosti", "ugosti", "premosti", "ožalosti", "uprosti"];
     FEMININE_I.contains(&next)
         || (next.ends_with("ost") && next.len() > 4)
@@ -526,7 +541,9 @@ fn is_neuter_e(next: &str) -> bool {
     // stoljeće, desetljeće, proljeće; stoleće, deceleće (not leće, the lens);
     // poduzeće, preduzeće; dostignuće, nadahnuće; poluvrijeme, nevreme
     const TAILS: [&str; 7] = ["ište", "ljeće", "oleće", "duzeće", "nuće", "vrijeme", "vreme"];
+    // (prvo polufinale, drugo četvrtfinale; ISSUES.md I-248)
     NEUTER_E.contains(&next)
+        || next.ends_with("finale") && next != "finale"
         || TAILS.iter().any(|tail| next.ends_with(tail))
         || (!next.ends_with("ije")
             && ["je", "lje", "nje"].iter().any(|tail| next.ends_with(tail))
@@ -694,6 +711,7 @@ fn is_feminine_om(word: &str) -> bool {
         "kockom", "jabukom", "kruškom", "olovkom", "greškom", "točkom", "tačkom", "kćerkom", "sestrom", "rukom",
         "nogom", "hranom", "bombom", "stranom", "zvijezdom", "zvezdom", "rundom", "dozom", "etapom", "razinom",
         "ulogom", "titulom", "lampom", "banknotom", "kopčom", "markom", "porukom", "tabletkom", "injekcijom",
+        "tabletom", "kapsulom", "kunom", "pilulom", "ampulom",
         "mrežom",
         // (the commonest that are counted, hrLex and srLex 1.3; ISSUES.md I-174)
         "kolonom", "odlukom", "politikom", "pobjedom", "pobedom", "kontrolom", "pjesmom", "pesmom", "temom",
@@ -1018,6 +1036,9 @@ fn ordinal_ending(t: Text, start: usize, after: usize, numbers: &[&str], next: &
             Case::Nominative if prev.is_empty() => "i",
             _ => "og",
         };
+    }
+    if MOTHER_AND_DAUGHTER.contains(&next) {
+        return "a";
     }
     if next.len() < 3 || NOT_COUNTED.contains(&next) || is_infinitive(next) {
         return "";
@@ -3143,6 +3164,9 @@ fn compound_stem(cardinal: &str) -> String {
         "sedam" => "sedmo".to_owned(),
         "osam" => "osmo".to_owned(),
         _ if last.ends_with("sto") || last.ends_with("sta") => last.to_owned(),
+        // tisućugodišnji, hiljadugodišnjica (ISSUES.md I-250)
+        "tisuću" | "tisuće" | "tisuća" => "tisuću".to_owned(),
+        "hiljadu" | "hiljade" | "hiljada" => "hiljadu".to_owned(),
         _ => format!("{last}o"),
     };
     format!("{}{stem}", &cardinal[..token]).replace(' ', "")
@@ -3398,7 +3422,7 @@ pub(crate) fn agree(t: Text, start: usize, end: usize, words: &mut String) {
         if let Some((unit, _, _)) = unit_at(t, right_end) {
             return one_before_sign(words, unit, &governor);
         }
-        let noun = latin(t.next_word(right_end).word);
+        let noun = noun_of(t, &counted_behind(t, right_end));
         return one_of_range(words, right, &governor, object_before(t, start), &noun);
     }
     let digit = match &words[token..] {
@@ -3438,6 +3462,57 @@ fn range_in_words<'a>(t: Text<'a>, start: usize, end: usize) -> Option<(&'a str,
         .filter(|_| !hours && (counted || abbreviated || unit_at(t, right_end).is_some()))
 }
 
+/// What the number that ends at `end` counts, past the adverbs before an adjective: 1 teško
+/// ozlijeđena osoba, 2 malo veće kuće (ISSUES.md I-244). The word right behind the number
+/// where that is no adverb, or where nothing counted follows it (1 malo kasnije).
+fn counted_behind(t: Text<'_>, end: usize) -> Next<'_> {
+    #[rustfmt::skip]
+    const ADVERBS: &[&str] = &[
+        "teško", "teže", "lakše", "lako", "vrlo", "jako", "potpuno", "sasvim", "skroz", "malo", "nešto", "manje",
+        "izuzetno", "iznimno", "posebno", "naročito", "osobito", "relativno", "razmjerno", "znatno", "prilično",
+        "dosta", "djelomično", "delimično", "smrtno", "kritično", "ozbiljno", "životno", "tjelesno", "telesno",
+        "visoko", "dobro", "loše", "slabo", "novo", "nedavno", "sitno", "krupno", "grubo", "fino", "tanko", "srednje",
+        "svježe", "sveže", "ekstremno", "gotovo", "skoro",
+    ];
+    #[rustfmt::skip]
+    const LATER: &[&str] = &[
+        "kasnije", "ranije", "bolje", "lošije", "gore", "češće", "rjeđe", "ređe", "brže", "sporije", "bliže", "dalje",
+        "niže", "duže", "dulje", "kraće", "poslije", "posle", "prije", "teže", "lakše", "često", "rijetko", "retko",
+        "brzo", "sporo", "dugo", "kratko", "daleko", "blizu", "rano", "kasno",
+    ];
+    let first = t.next_word(end);
+    let mut counted = t.next_word(end);
+    for _ in 0..3 {
+        if first.begin == end || !counted.lowercase || !ADVERBS.contains(&latin(counted.word).as_str()) {
+            return counted;
+        }
+        let behind = t.next_word(counted.end);
+        let word = latin(behind.word);
+        let word = word.as_str();
+        let adverb = ADVERBS.contains(&word);
+        let no_noun = word.len() < 4 || LATER.contains(&word) || NOT_COUNTED.contains(&word) || is_verb(word);
+        if !behind.lowercase || behind.begin == counted.end || no_noun && !adverb {
+            return first;
+        }
+        counted = behind;
+    }
+    first
+}
+
+/// Whether the word `next` behind a number is the convertible mark of Bosnia and Herzegovina,
+/// a feminine noun: 2 KM (ISSUES.md I-246); not kilometres in a line of capitals (2 KM OD
+/// GRADA, 120 KM/H).
+fn is_mark(t: Text, next: &Next) -> bool {
+    let behind = t.next_word(next.end).word;
+    let capitals = behind.chars().count() > 1 && behind.chars().all(char::is_uppercase);
+    ["KM", "КМ"].contains(&next.word) && !capitals && t.at(next.end) != b'/'
+}
+
+/// The noun `next` behind a number, for `one_of_range()`: the mark as a feminine unit.
+fn noun_of(t: Text, next: &Next) -> String {
+    if is_mark(t, next) { "kn".to_owned() } else { latin(next.word) }
+}
+
 fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'static str> {
     // (behind a digit it is the rest of 02, 001)
     let written_on = start > 0 && !t.is_digit(start - 1) && t.is_written_on(start) && !t.is_multiplied(start);
@@ -3456,7 +3531,7 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
         return None;
     }
 
-    let next_raw = t.next_word(end);
+    let next_raw = counted_behind(t, end);
     if next_raw.word.is_empty() || next_raw.word.bytes().any(|b| b.is_ascii_digit()) {
         return None;
     }
@@ -3499,6 +3574,9 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
     if is_preposition_s(t, &next_raw) {
         return None;
     }
+    if digit == 1 && MOTHER_AND_DAUGHTER.contains(&next) {
+        return Some("jedna");
+    }
     let (governor, joined) = governing(t, &prev_raw, prev);
     let of_unit = |feminine| match governed_by(&governor) {
         // (u 9 sati i 31 min)
@@ -3534,6 +3612,9 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
             (_, b'u') => "jednu",
             _ => of_unit(true),
         });
+    }
+    if is_mark(t, &next_raw) {
+        return Some(if digit == 1 { of_unit(true) } else { TWO_FEMININE }); // jedna KM, dvije KM
     }
     if is_unit(next, MASCULINE_UNITS) {
         // jedan kg, dva h; od jednog kg, but the units in words, and the hour: do 1 h,
@@ -3662,8 +3743,17 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
         }
         b'a' if (genitive || instrumental) && !ends(&["ima"]) => "jednog", // do jednog sata, s jednog mjesta
         b'e' if genitive => "jedne",                                       // od jedne godine
-        b'u' if locative => "jednom",                                      // u jednom satu
-        b'i' if locative => "jednoj",                                      // u jednoj godini
+        // s 1 riječju; po 1 tabletu, u 1 šalicu: no locative of a feminine noun ends so
+        // (ISSUES.md I-245); u jednom satu
+        b'u' if ["s", "sa"].contains(&prev) && ["ju", "ću"].iter().any(|tail| next.ends_with(tail)) => "jednom",
+        b'u' if locative => {
+            if ["u", "na", "po"].contains(&prev) && is_feminine_in_u(next) {
+                "jednu"
+            } else {
+                "jednom"
+            }
+        }
+        b'i' if locative => "jednoj", // u jednoj godini
         // s 1 medaljom, s 1 stavkom (an item of a list, not the paragraph of a law)
         _ if instrumental && (is_feminine_om(next) || next == "stavkom") => "jednom",
         _ if instrumental && ends(&["om", "em"]) => "jednim", // s jednim prijateljem
@@ -3687,6 +3777,9 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
         b'u' => "jednu",                                    // jednu kunu
         b'i' if feminine_i => "jedne",                      // jedne noći
         b'o' | b'i' => return None,
+        // (za 1 noć, u 1 noć, Imam 1 kćer)
+        _ if feminine_i && (locative || governed_by(prev) == Governed::Accusative) => "jednu",
+        _ if feminine_i && object_before(t, start) == Object::Counted => "jednu",
         _ if feminine_i => "jedna", // jedna stvar
         _ => return None,
     })
@@ -3953,6 +4046,26 @@ fn is_feminine_in_a(word: &str) -> bool {
     }
     let longest = |tails: &[&str]| tails.iter().filter(|tail| word.ends_with(*tail)).map(|tail| tail.len()).max();
     longest(FEMININE_TAILS) >= longest(GENITIVE_TAILS)
+}
+
+/// Whether a word in -u behind a preposition is the accusative of a feminine noun, po 1 tabletu,
+/// and not the locative of another one, u 1 satu: by its nominative or genitive in -a. The
+/// masculine and neuter nouns for which that is wrong are those of the Croatian and Serbian
+/// treebanks (Universal Dependencies, SET). It has their words in -u right in 94 of 100 places;
+/// most of the rest are koju, svoju, njihovu, which stand behind no number.
+fn is_feminine_in_u(word: &str) -> bool {
+    #[rustfmt::skip]
+    const MASCULINE: &[&str] = &[
+        "stadiju", "laboratoriju", "sanatoriju", "mileniju", "teritoriju", "valu", "sazivu", "trendu", "rodu", "tonu",
+        "paru", "trošku", "svesku", "stavku", "zglobu", "trimestru", "singlu", "neredu", "cjepivu", "uvu", "uhu",
+        "međuvremenu", "skladu", "čelu", "premijeru", "svetlu", "studiju", "mozgu", "domenu", "bijegu", "raskršću",
+        "opsegu", "zajmu", "vidiku", "ustupku", "stupu", "prijamu", "prepadu", "pragu", "platnu", "pijesku", "okupu",
+        "okeanu", "obujmu", "kutku", "dućanu", "štandu", "ćošku", "začetku", "zakupu", "webu", "svršetku", "slivu",
+        "rasporedu", "presjeku", "preseku", "prosjeku", "proseku", "panelu", "nogostupu", "manjku", "krajoliku",
+        "kombiju", "izgredu", "grbu", "dovršetku", "domjenku", "dojmu", "djelokrugu", "drveću", "cilindru", "ratu",
+        "tijeku", "obilju", "primjerku", "primerku", "imejlu", "jugozapadu", "redizajnu", "karnevalu", "kartelu",
+    ];
+    !MASCULINE.contains(&word) && word.strip_suffix('u').is_some_and(|stem| is_feminine_in_a(&format!("{stem}a")))
 }
 
 /// The gender of the noun a range counts, from the form its right number asks
@@ -4360,31 +4473,46 @@ fn times_at(t: Text, end: usize) -> Option<usize> {
 }
 
 /// The word written on by a hyphen to the number that ends at `end`, and its
-/// end: 2-godišnji, 5-dnevni.
+/// end: 2-godišnji, 5-dnevni. Without the hyphen only the second parts of such words that are
+/// no word of their own: 2godišnji, 3sobni (ISSUES.md I-251), but 5članova, 2tjedna.
 fn compound_word(t: Text, end: usize) -> Option<(String, usize)> {
-    if t.at(end) != b'-' || !t.lowercase_at(end + 1) {
+    const GLUED: [&str; 11] =
+        ["godišnj", "dnevn", "mjesečn", "mesečn", "satn", "minutn", "sedmičn", "struk", "katn", "sobn", "postotn"];
+    let hyphen = t.at(end) == b'-';
+    let begin = end + usize::from(hyphen);
+    if !t.lowercase_at(begin) {
         return None;
     }
-    let mut stop = end + 1;
+    let mut stop = begin;
     while stop < t.len() && t.is_word(stop) && !t.is_digit(stop) {
         stop += 1;
     }
-    let word = latin(t.str(end + 1, stop));
+    let word = latin(t.str(begin, stop));
+    // (7dnevno.hr is a name of the net)
+    if !hyphen && t.at(stop) == b'.' && t.is_letter(stop + 1) {
+        return None;
+    }
+    if !hyphen && !GLUED.iter().any(|part| word.strip_prefix('o').unwrap_or(&word).starts_with(part)) {
+        return None;
+    }
     (word.starts_with("put") || word.len() >= 4 && !t.is_digit(stop)).then_some((word, stop))
 }
 
 /// A number with an ending of its own word written on to it by a hyphen, and the end of
 /// that: 90-ih devedesetih, 5-og petog, 7-mi sedmi, 10-ak desetak, 5-ero petero, 2-oje
-/// dvoje (ISSUES.md I-187). A vowel alone only behind a decade, 90-e: 5-a is a class.
+/// dvoje (ISSUES.md I-187). A vowel alone only behind a decade, 90-e: 5-a is a class. The same
+/// written on without the hyphen, 90ih, 20ak, 5tog, but for a letter alone (I-251).
 fn with_ending(r: &NumberReader, t: Text, digits: &str, end: usize) -> Option<(String, usize)> {
     #[rustfmt::skip]
     const ENDINGS: &[&str] = &[
         "ih", "im", "ima", "og", "oga", "eg", "ega", "oj", "om", "em", "ome", "omu", "a", "e", "i", "o", "u",
     ];
-    if t.at(end) != b'-' || !t.lowercase_at(end + 1) {
+    let hyphen = t.at(end) == b'-';
+    let begin = end + usize::from(hyphen);
+    if !t.lowercase_at(begin) {
         return None;
     }
-    let mut stop = end + 1;
+    let mut stop = begin;
     while stop < t.len() && t.is_word(stop) && !t.is_digit(stop) {
         stop += 1;
     }
@@ -4392,8 +4520,13 @@ fn with_ending(r: &NumberReader, t: Text, digits: &str, end: usize) -> Option<(S
     if t.is_digit(stop) || t.at(stop) == b'-' && t.is_digit(stop + 1) {
         return None;
     }
-    let word = latin(t.str(end + 1, stop));
+    let word = latin(t.str(begin, stop));
     let word = word.as_str();
+    // (90e godine; 2em of a style sheet)
+    let bare = word.len() == 1 && !latin(t.next_word(stop).word).starts_with("godin");
+    if !hyphen && (bare || word == "em") {
+        return None;
+    }
     let value = small_value(digits);
     let cardinal = r.number_to_words(digits);
     let token = last_token(&cardinal);
@@ -4426,6 +4559,23 @@ fn with_ending(r: &NumberReader, t: Text, digits: &str, end: usize) -> Option<(S
         written.then_some(word)
     })?;
     Some((ordinal(r, digits, ending), stop))
+}
+
+/// The adjective that a percent sign and its ending make behind a number that ends at `end`,
+/// and its end: 70%-tni, 5 %-na postotni, postotna (ISSUES.md I-252).
+fn percent_adjective(t: Text, end: usize) -> Option<(String, usize)> {
+    #[rustfmt::skip]
+    const ENDINGS: [&str; 13] = [
+        "i", "a", "o", "e", "u", "og", "oga", "om", "ome", "im", "ih", "oj", "ima",
+    ];
+    let sign = end + usize::from(t.at(end) == b' ');
+    if !t.has(sign, "%-") || !t.lowercase_at(sign + 2) {
+        return None;
+    }
+    let word = t.next_word(sign + 2);
+    let written = latin(word.word);
+    let ending = written.strip_prefix('t').unwrap_or(&written).strip_prefix('n')?;
+    ENDINGS.contains(&ending).then(|| (format!("{PERCENT_ADJECTIVE}{ending}"), word.end))
 }
 
 /// A date without a year at `pos`: 7. 10., 7.10., 05.03. (sedmog desetog). Two
@@ -4542,23 +4692,39 @@ fn dates(r: &NumberReader, t: Text, i: usize, prev: &str) -> Option<(String, usi
     Some((first + " do " + &right, end))
 }
 
+/// The words before opening hours, and the days
+#[rustfmt::skip]
+const TIME_WORDS: &[&str] = &[
+    "vrijeme", "vreme", "radi", "radimo", "rade", "otvoreno", "otvoren", "otvorena", "termin", "satnica",
+    "ponedjeljak", "ponedeljak", "ponedjeljkom", "ponedeljkom", "utorak", "utorkom", "srijeda", "sreda",
+    "srijedom", "sredom", "četvrtak", "četvrtkom", "petak", "petkom", "subota", "subotom", "nedjelja", "nedelja",
+    "nedjeljom", "nedeljom", "vikendom", "praznikom", "blagdanom", "danom", "danima", "dan", "dana", "terminu",
+    "pon", "uto", "sri", "sre", "čet", "pet", "sub", "ned", "ponedjeljka", "ponedeljka", "petka", "subote",
+    "nedjelje", "nedelje", "rada", "ureda", "šaltera", "trgovine", "ljekarne", "apoteke", "ambulante",
+    "knjižnice", "biblioteke", "banke", "pošte", "smjena", "smena", "smjeni", "smeni", "smjenu", "smenu", "dežurstvo",
+    "dežurstva", "dežurna", "dežuran", "dežurni",
+];
+
+/// Whether a word, in small letters, stands before a clock time or opening hours.
+fn is_time_word(word: &str) -> bool {
+    BEFORE_TIME.contains(&word) || TIME_WORDS.contains(&word)
+}
+
+/// How a range is known whose dash has blanks around it.
+static RANGES: RangeWords = RangeWords {
+    between: &[("od", ""), ("između", "i"), ("izmedju", "i")],
+    declines_units: false,
+    is_time: is_time_word,
+    after_time: AFTER_TIME,
+    is_month: is_month_genitive,
+};
+
 /// Two clock times with a period, the first at `i` after the word `prev`, in
 /// words, and their end: 8.30–16.00, od 8.30-16.00, od 7.30-20 sati, 8.30–16:00. A
 /// unit behind them makes them decimals (od 1.50–2.50 m), and they are times only
 /// where a word says so, or with an en dash between round minutes (ISSUES.md
 /// I-156; not CI 1.07–1.19).
 fn period_range(r: &NumberReader, t: Text, i: usize, prev: &str) -> Option<(String, usize)> {
-    /// The words before opening hours, and the days
-    #[rustfmt::skip]
-    const TIME_WORDS: &[&str] = &[
-        "vrijeme", "vreme", "radi", "radimo", "rade", "otvoreno", "otvoren", "otvorena", "termin", "satnica",
-        "ponedjeljak", "ponedeljak", "ponedjeljkom", "ponedeljkom", "utorak", "utorkom", "srijeda", "sreda",
-        "srijedom", "sredom", "četvrtak", "četvrtkom", "petak", "petkom", "subota", "subotom", "nedjelja", "nedelja",
-        "nedjeljom", "nedeljom", "vikendom", "praznikom", "blagdanom", "danom", "danima", "dan", "dana", "terminu",
-        "pon", "uto", "sri", "sre", "čet", "pet", "sub", "ned", "ponedjeljka", "ponedeljka", "petka", "subote",
-        "nedjelje", "nedelje", "rada", "ureda", "šaltera", "trgovine", "ljekarne", "apoteke", "ambulante",
-        "knjižnice", "biblioteke", "banke", "pošte",
-    ];
     // The hours, the minutes, the end, and whether a colon stands between them
     let time_at = |pos: usize| {
         let hours_end = t.digits_end(pos);
@@ -4574,7 +4740,7 @@ fn period_range(r: &NumberReader, t: Text, i: usize, prev: &str) -> Option<(Stri
     let (hours, minutes, left_end, left_colon) = time_at(i)?;
     let begin = t.behind_dash(left_end)?;
     // (Radno vrijeme: 8.00-12.00 i 13.00-15.00)
-    let before = t.behind_time_word(i, |word| BEFORE_TIME.contains(&word) || TIME_WORDS.contains(&word));
+    let before = t.behind_time_word(i, |word| is_time_word(&word.to_lowercase()));
     let before = before || t.behind_date(i); // 5.10. 18.00-19.00 sati
     let round = |minutes: &str| minutes.ends_with(['0', '5']);
     let bare_end = t.digits_end(begin);
@@ -4900,8 +5066,11 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
             let right_end = t.digits_end(c);
             let right = t.str(c, right_end);
             let join = link.join();
-            let noun_after =
-                |end: usize| Some(t.next_word(end)).filter(|noun| noun.lowercase).map(|noun| latin(noun.word));
+            let noun_after = |end: usize| {
+                Some(counted_behind(t, end))
+                    .filter(|noun| noun.lowercase || is_mark(t, noun))
+                    .map(|noun| noun_of(t, &noun))
+            };
             // 500–1.000 kuna, 500-1.000 kuna: petsto do tisuću; the loop reads
             // the right number, as every one with its thousands set off
             if !dotted
@@ -5036,6 +5205,12 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
                 return None;
             }
             let mut left_words = r.number_to_words(digits);
+            // 5-10%-tna otopina
+            if let Some((word, stop)) = percent_adjective(t, right_end) {
+                let right_words = r.number_to_words(right);
+                out.push_str(&(compound(&left_words, &word) + &join + &compound(&right_words, &word)));
+                return Some(stop);
+            }
             if let Some((unit, unit_end, scale)) = unit_at(t, right_end) {
                 one_before_sign(&mut left_words, unit, governor);
                 out.push_str(&(left_words + &join + &count(r, right, unit, scale, governor)));
@@ -5194,9 +5369,18 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
             } else {
                 r.number_to_words(digits) + r.separator_words(b'.') + &r.digit_group_to_words(fraction)
             };
+            if let Some((word, stop)) = percent_adjective(t, fraction_end) {
+                out.push_str(&format!("{words} {word}"));
+                return Some(stop);
+            }
             out.push_str(&format!("{words} {}{scale}", unit.genitive_singular));
             return Some(unit_end);
         }
+    }
+
+    if let Some((word, stop)) = percent_adjective(t, end) {
+        out.push_str(&compound(&r.number_to_words(digits), &word));
+        return Some(stop);
     }
 
     // A whole number with a unit's sign: 1 € jedan euro, 2 € dva eura, 5 °C
@@ -5264,6 +5448,10 @@ impl Grammar for Numbers {
         t.digits_end(start) - start <= 2
             && !label(&prev).is_some_and(|ending| !["i", "a", "o"].contains(&ending))
             && is_command(&prev, &latin(t.next_word(next).word))
+    }
+
+    fn range_words(&self) -> Option<&'static RangeWords> {
+        Some(&RANGES)
     }
 
     /// pet do deset eura, jedan zarez pet do dva eura.

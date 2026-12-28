@@ -123,10 +123,15 @@ pub fn byname(word: &str) -> Option<&'static str> {
         let ending = &word[at + stem.len()..];
         ENDINGS.iter().find(|(tail, _)| at + stem.len() > 3 && *tail == ending).map(|&(_, ordinal)| ordinal)
     });
+    // Ivan IV. Grozni, Sulejman I. Veličastni (ISSUES.md I-254)
+    let epithet = ["grozn", "veličastn"].iter().find_map(|stem| {
+        let ending = word.strip_prefix(stem)?;
+        ENDINGS.iter().find(|(tail, _)| *tail == ending).map(|&(_, ordinal)| ordinal)
+    });
     #[rustfmt::skip]
     const NAMES: &[&str] = &[
         "karađorđević", "adolf", "emanuel", "avgust", "albert", "sforza", "alcibiad", "modr", "lep", "pogumn", "drzn",
         "pobožn", "osvajal", "starejš", "mlajš", "bonapart",
     ];
-    adjective.or_else(|| NAMES.iter().any(|stem| word.starts_with(stem)).then_some(""))
+    adjective.or(epithet).or_else(|| NAMES.iter().any(|stem| word.starts_with(stem)).then_some(""))
 }

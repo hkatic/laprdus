@@ -577,10 +577,25 @@ impl<'a> Around<'a> {
             return None;
         }
         if language.ordinal_without_period {
-            // (Zadar II ima, ERM II mehanizam: the number of what is named)
-            let named = (language.is_named)(name)
-                || before
-                    .is_some_and(|k| is_capital(self.word(k)) && !(language.governs)(name) || self.ends_a_model(k));
+            // (Zadar II ima, ERM II mehanizam: the number of what is named. Every word that
+            // begins a sentence has a capital, so before a noun that ordinals count it names
+            // nothing: Heroj II svetskog rata, Direktor III gimnazije; ISSUES.md I-253)
+            let ranked = adjective
+                || next.is_some_and(|k| {
+                    let word = self.small(k);
+                    self.is_ranked(k) || language.capital_adjectives.iter().any(|stem| word.starts_with(stem))
+                });
+            // (LOCS III stupanj, ERM II faza: an abbreviation has its number; Klub II lige, but
+            // Golf IV generacije)
+            let abbreviation = |k: usize| {
+                self.word(k).chars().count() > 1 && self.word(k).chars().all(char::is_uppercase) && !capitals
+            };
+            let class = ["lig", "razred"].iter().any(|stem| small_latin(word).starts_with(stem));
+            let named = (language.is_named)(name) && !class
+                || before.is_some_and(|k| {
+                    let name = is_capital(self.word(k)) && !(language.governs)(name);
+                    name && (!ranked || abbreviation(k)) || self.ends_a_model(k)
+                });
             if adjective && !named {
                 return Some(Reading::Ordinal { lowered: true });
             }

@@ -4,7 +4,7 @@
 
 use super::NumberReader;
 use super::currency::{is_prefixed_price, is_price};
-use super::scan::{Out, Text};
+use super::scan::{Out, Text, latin};
 
 /// ITU E.164: country codes are prefix-free, 1--3 digits; the international
 /// prefix is not part of the 15-digit limit. Code assignments and the regional
@@ -166,6 +166,32 @@ fn plus_word_before(t: Text, pos: usize) -> Option<bool> {
     Some(before > 0 && t.is_digit(before - 1))
 }
 
+/// Whether a word of the telephone stands before the number at `i`, or before its bracket or
+/// sign: Tel., Telefon broj, Nazovite nas na, Pokličite.
+fn is_named(t: Text, i: usize) -> bool {
+    #[rustfmt::skip]
+    const NAMES: [&str; 13] = [
+        "telefon", "mobil", "mobitel", "faks", "nazov", "nazva", "pozov", "pozva", "zovi", "poklič", "poklic",
+        "kontakt", "centrala",
+    ];
+    const SHORT: [&str; 9] = ["tel", "mob", "fax", "gsm", "viber", "whatsapp", "sms", "kličite", "t"];
+    let mut word = t.prev_word(i);
+    let mut names = 0;
+    for _ in 0..8 {
+        let name = latin(&word.word).to_lowercase();
+        if SHORT.contains(&name.as_str()) || NAMES.iter().any(|stem| name.starts_with(stem)) {
+            return true;
+        }
+        let mark = name.is_empty() && word.end > 0 && b".:(/,+".contains(&t.at(word.end - 1));
+        names += usize::from(!name.is_empty());
+        if names == 3 || name.is_empty() && !mark {
+            break;
+        }
+        word = t.prev_word(if mark { word.end - 1 } else { word.begin });
+    }
+    false
+}
+
 /// A telephone number at `i`: `+` / `00` international numbers and domestic
 /// leading-zero numbers, written with compact digits, spaces, slashes, dashes
 /// and parenthesized codes. Writes its groups and returns its end.
@@ -205,6 +231,8 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
 
     let mut digits = String::new();
     let mut boundaries = Vec::new();
+    // Whether a slash is written on to another group than the first (not 0800 / 12 / 34)
+    let mut slashed = false;
     let (mut pos, mut end) = (i, i);
     let mut bracket = outer_bracket;
     // Digits behind the number that are not its own
@@ -244,6 +272,9 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
             followed = true;
             break;
         }
+        let between = t.str(end, next);
+        slashed |=
+            !boundaries.is_empty() && between.contains('/') && !(between.starts_with(' ') && between.ends_with(' '));
         boundaries.push(digits.len());
         pos = next;
     }
@@ -287,6 +318,15 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
         }
     } else {
         if !(8..=11).contains(&digits.len()) {
+            return None;
+        }
+        // KLASA: 023-01/24-01/5, Št. 030-12/2023/4 (a slash stands behind the area code
+        // alone), Dobitni brojevi 07 11 23 30: no telephone numbers unless a word says so
+        // (ISSUES.md I-237)
+        let mut begin = 0;
+        let pairs = boundaries.len() > 1
+            && boundaries.iter().chain([&digits.len()]).all(|&stop| stop - std::mem::replace(&mut begin, stop) <= 2);
+        if (slashed || pairs) && !digits.starts_with("0800") && !is_named(t, i) {
             return None;
         }
         country = r.grammar.home_country();

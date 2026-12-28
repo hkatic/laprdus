@@ -1281,7 +1281,20 @@ impl<'a> Text<'a> {
     /// 20:15-18:22-21:19), but for two ranges: 8:00-12:00/16:00-20:00.
     pub(crate) fn clock_range(self, i: usize) -> Option<([Vec<&'a str>; 2], usize)> {
         let (range, end) = self.clock_pair(i).filter(|_| !self.after_letter(i) && !self.behind_joined_number(i))?;
-        // (Rezultat setova 21:18-21:15, Setovi: 21:18-19:21, 28:25 (14:12-14:13))
+        if self.behind_score(i) || range[0][0] == range[1][0] && range[1][1] <= range[0][1] {
+            return None;
+        }
+        let goes_on = match self.at(end) {
+            b':' => self.is_digit(end + 1),
+            b'/' => self.is_digit(end + 1) && self.clock_pair(end + 1).is_none(),
+            _ => self.behind_dash(end).is_some_and(|next| self.is_digit(next)),
+        };
+        (!goes_on).then_some((range, end))
+    }
+
+    /// Whether the number at `i` is one of a score: Rezultat setova 21:18-21:15, Setovi:
+    /// 21:18-19:21, 28:25 (14:12-14:13).
+    pub(crate) fn behind_score(self, i: usize) -> bool {
         let mut prev = self.prev_word(i);
         let bracket = prev.word.is_empty() && self.at(prev.end.wrapping_sub(1)) == b'(';
         if bracket || prev.word.is_empty() && self.at(prev.end.wrapping_sub(1)) == b':' {
@@ -1293,16 +1306,7 @@ impl<'a> Text<'a> {
             && self.is_digit(prev.begin)
             && self.at(prev.begin.wrapping_sub(1)) == b':'
             && self.parse_time(self.digits_begin(prev.begin - 1)).is_none();
-        let score = behind_score || SCORES.iter().any(|stem| name.starts_with(stem));
-        if score || range[0][0] == range[1][0] && range[1][1] <= range[0][1] {
-            return None;
-        }
-        let goes_on = match self.at(end) {
-            b':' => self.is_digit(end + 1),
-            b'/' => self.is_digit(end + 1) && self.clock_pair(end + 1).is_none(),
-            _ => self.behind_dash(end).is_some_and(|next| self.is_digit(next)),
-        };
-        (!goes_on).then_some((range, end))
+        behind_score || SCORES.iter().any(|stem| name.starts_with(stem))
     }
 
     /// Two clock times with a dash or a hyphen between them, whatever stands around
@@ -1441,6 +1445,18 @@ impl<'a> Text<'a> {
         end - (0..end).rev().take_while(|&k| self.is_digit(k)).count()
     }
 
+    /// The same for a short number: of a longer one its last sixteen digits.
+    pub(crate) fn digits_begin_near(self, end: usize) -> usize {
+        end - (0..end).rev().take(16).take_while(|&k| self.is_digit(k)).count()
+    }
+
+    /// Whether the digits that end at `end` are the beginning of something longer: a letter,
+    /// a decimal, a time or another part of an identifier follows.
+    pub(crate) fn after_digit_goes_on(self, end: usize) -> bool {
+        !self.letters_at(end).is_empty()
+            || matches!(self.at(end), b'.' | b',' | b':' | b'/' | b'-') && self.is_digit(end + 1)
+    }
+
     /// Where the number begins whose letter `word` is: 5.a, 5a.
     pub(crate) fn lettered_number(self, word: &Prev) -> Option<usize> {
         let letter = word.word.chars().next_back().filter(|letter| letter.is_alphabetic())?;
@@ -1456,11 +1472,19 @@ impl<'a> Text<'a> {
     /// Two dates that a dash or a hyphen written on to both joins, at `i`:
     /// 5.10.-15.10., 1.9-30.9., 1.10.2026.–31.12.2026. (ISSUES.md I-156).
     pub(crate) fn date_range(self, i: usize) -> Option<DateRange<'a>> {
-        let (left, end) = if let Some((end, groups)) = self.parse_date(i).filter(|(_, groups)| groups[2].len() == 4) {
+        // (5.10.24.–12.10.24.: a year of two digits, where the second date has one too)
+        let same_year = |end: usize, year: &str| {
+            let begin = self.behind_dash(end + usize::from(self.at(end) == b'.'));
+            year.len() == 4 || begin.and_then(|begin| self.parse_date(begin)).is_some()
+        };
+        let whole = self.parse_date(i).filter(|&(end, groups)| same_year(end, groups[2]));
+        let (left, end) = if let Some((end, groups)) = whole {
             (groups.to_vec(), end)
         } else {
+            // (15. 3.–20. 3. 2024.: with a blank only before a period)
             let day_end = self.digits_end(i);
-            let month = day_end + 1;
+            let blank = self.at(day_end + 1) == b' ' && self.at(self.digits_end(day_end + 2)) == b'.';
+            let month = day_end + 1 + usize::from(blank);
             let end = self.digits_end(month);
             let (day, name) = (self.str(i, day_end), self.str(month, end));
             let fits = self.at(day_end) == b'.'

@@ -11,6 +11,7 @@ use crate::text::frontend::{LanguageWords, UserLexicon};
 use crate::text::numbers::cardinal::{Numerals, SOUTH_SLAVIC_SCALES, ScaleAgreement};
 use crate::text::numbers::roman::{self, Centuries, Romans};
 use crate::text::numbers::scan::{Link, Out, Text, Unit, join_parts};
+use crate::text::numbers::spacing::RangeWords;
 use crate::text::numbers::{Grammar, NumberReader, PriceRange};
 use std::borrow::Cow;
 use std::sync::Arc;
@@ -248,6 +249,10 @@ impl Grammar for Numbers {
             Cow::Borrowed(text) => roman::numerals(r, text, &ROMANS),
             Cow::Owned(text) => Cow::Owned(roman::numerals(r, &text, &ROMANS).into_owned()),
         }
+    }
+
+    fn range_words(&self) -> Option<&'static RangeWords> {
+        Some(&numerals::RANGES)
     }
 
     fn units(&self) -> &'static [Unit; 4] {
