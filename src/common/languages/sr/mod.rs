@@ -1,6 +1,7 @@
 //! Serbian: the text front end (letter-to-sound rules, stress, lexicon),
 //! the numerals, the names of the letters and symbols, and the voices.
 
+mod abbreviations;
 mod clause;
 pub mod english;
 pub mod formant;
@@ -13,6 +14,7 @@ pub mod verbs;
 pub mod words;
 
 use super::{LanguageFrontend, Rules};
+use crate::text::clauses::Clause;
 use crate::text::frontend::LanguageWords;
 use crate::text::numbers::Grammar;
 
@@ -30,6 +32,10 @@ impl Rules for Serbian {
 
     fn numbers(&self) -> &'static dyn Grammar {
         &numerals::Numbers
+    }
+
+    fn mark_clauses(&self, clauses: &mut [Clause]) {
+        abbreviations::mark_clauses(clauses);
     }
 
     fn check_verb_entry(&self, entry: &[char]) -> Result<(), &'static str> {

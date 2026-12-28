@@ -251,8 +251,17 @@ Tests: the ten from `a_number_agrees_across_a_conjunction` on in
 - **A unit written on to its number** (*2min*; I-209) is counted as one behind a blank. A single
   letter is a name's when it is a capital or the word before has one inside (*iPhone 2s*).
 - **Before a half** (*2 i pol godine*; I-210) the noun behind *pol, po, pola* decides.
-- **Centuries** (I-211): `century_ending()`, and in `sl` the *st* branch of
-  `ordinal_ending()`. The number is the ordinal, *st.* is read as written.
+- **Centuries** (`hr`, `sr`, `bs`; I-215): *st.* and *stolj.* behind a number of up to two
+  digits and its period are written out before the numbers are read (`write_out_centuries()`,
+  through `Grammar::write_out()`), so every rule that knows *stoljeća* reads them. The case is
+  that of the word before the first of the numbers (`century_case()`). Not a paragraph (*čl. 5.
+  st. 2.*) nor a burn (*opekline 2. st.*). It is the only abbreviation that is written out, by
+  the maintainer's answer of 2026-12-28. In `sl` (I-211) the *st* branch of `ordinal_ending()`:
+  the number is the ordinal, *st.* is read as written.
+- **A person that is counted** (`hr`, `sr`, `bs`; I-214): *Vidim 21 učenika* and *Imamo 1 učenika*
+  have *jednog*, where a verb asks for an object (`object_before()`) and behind 1 alone. *21
+  učenika* elsewhere is written against the grammar (for *21 učenik*) and keeps *jedan*: the
+  noun is read as it is written. A person that is missing goes into `is_animate()`.
 - **A range before a sign or an abbreviation** (I-212): `one_before_sign()`; only where
   the unit's noun has cases (`dative_singular`), so *posto* keeps *jedan*.
 - **Serbian min** is in `MASCULINE_UNITS` (I-213).

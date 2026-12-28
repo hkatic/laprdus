@@ -1005,6 +1005,57 @@ fn the_tiflo_pronunciation_preference_holds_in_the_three_languages() {
     }
 }
 
+/// DNA in capitals is spelled where the sentence shows the acid, and is the genitive of
+/// dno elsewhere (the maintainer's answer of 2026-12-28; I-216).
+#[test]
+fn dna_is_the_acid_or_the_bottom_by_the_sentence() {
+    let acid = [
+        "Rezultati DNA testa.",
+        "Molekula DNA je duga.",
+        "DNA je molekula.",
+        "Deoksiribonukleinska kiselina (DNA)",
+        "Struktura DNA-a je poznata.",
+        "Izoliran je iz DNA uzorka.",
+        "Kada se DNA nalazi u stanici",
+        "DNA i RNA",
+        "DNA-TEST",
+        "DNA TEST OČINSTVA",
+        "ANALIZA DNA U ZAGREBU",
+        "mtDNA",
+        "cDNA",
+    ];
+    let bottom = [
+        "Dno dna.",
+        "Stigao sam do dna.",
+        "Ispili smo čaše do dna.",
+        "Stigao sam do DNA.",
+        "DNO DNA",
+        "RAVNO DO DNA",
+        "STIGAO SAM DO DNA",
+        "S MORSKOG DNA",
+        "STRUKTURA DNA JEZERA",
+        "S dvadeset pet METARA DNA MORA",
+        "DNA",
+        "Vrh Dna.",
+    ];
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        let is_word = |text: &str| {
+            let mut clauses = crate::text::clauses::split_clauses(&chars(text));
+            frontend.mark_clauses(&mut clauses);
+            let read: String =
+                clauses.iter().map(|clause| phones_of(&frontend.process(&clause.text, clause.punct, false))).collect();
+            read.contains("dn'a")
+        };
+        for text in acid {
+            assert!(!is_word(text), "{language:?} {text}");
+        }
+        for text in bottom {
+            assert!(is_word(text), "{language:?} {text}");
+        }
+    }
+}
+
 /// Croatian, Serbian and Bosnian have one set of accents (the maintainer, 26
 /// December 2026, ISSUES.md I-199: "it's best for all words to be accentuated the
 /// same for all 3 languages unless I specify a difference in the future"). Their
@@ -1023,6 +1074,7 @@ fn the_three_languages_have_one_set_of_accents() {
         };
     }
     let files = copies![
+        "abbreviations.rs",
         "clause.rs",
         "stress.rs",
         "verbs.rs",

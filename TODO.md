@@ -36,28 +36,39 @@ Left for later:
 - [ ] *„Pizza“ - 8 €* in NVDA with the punctuation off is *minus osam eura* (quotation marks or asterisks before a price with a dash: NVDA writes two spaces there)
 - [ ] Two capitals and more with an ending written on to them (*SMSova, HDZa, USBom*) are read as a word by the engine and split in the wrong place by NVDA. The spelling with a hyphen (*SMS-ova*) is right
 
+## The results of the listening test (2026-12-28)
+
+The maintainer confirmed I-204, I-205, I-209, I-210, I-212 and I-213, and I-202 for Croatian; they are removed from here and from ISSUES.md. From the answers:
+
+- [x] DNA in capitals by its sentence (I-216; the commit of this entry)
+- [x] The *st.* of a century written out as *stoljeća, stoljeću* (I-215; the commit of this entry; I-211 is part of it)
+- [x] *Odbor ima 21 člana*, *Imamo 1 učenika* (I-214; the commit of this entry)
+
+Decision: a noun is read as it is written. The sentences of the test for I-206 to I-208 (*Nedostaje 21 učenika*) were wrong; the correct ones are in it now.
+
+Questions:
+
+- [ ] For the maintainer: *STA* in capitals is read as the word *sta*, in all four languages. Should it be spelled?
+- [ ] For the maintainer: a century in Roman numerals is read as a word, *u XIX. stoljeću* as *u ksiks. stoljeću*, and *st.* behind it by its letters. Should such numbers be read as ordinals?
+- [ ] For the Slovenian tester: should *st.* be read as *stoletja, stoletju* (*v 18. st.*)? It is *v osemnajstem st.* now. And should *DNA* be spelled? It is the word *dna*
+
 ## A fifteenth code review of `beta` (2026-12-27)
 
-Twelve findings, I-202 to I-213, all fixed on 2026-12-28 (the commit of this entry) and waiting for confirmation:
+Twelve findings, I-202 to I-213, all fixed on 2026-12-28 (0dcda49a). Left to confirm:
 
-1. [x] FBI, NBA, GPU spelled (I-202)
+1. [x] FBI, NBA, GPU spelled (I-202), in Slovenian
 2. [x] The silence before a long text with many versions (I-203)
-3. [x] A number behind a bullet or an arrow (I-204)
-4. [x] Letters behind digits read one by one (I-205)
-5. [x] *21 učenika* (I-206)
-6. [x] *21 sekundi* (I-207)
-7. [x] *3x1 tableta* (I-208)
-8. [x] *2min* as *2 min* (I-209)
-9. [x] *2 i pol godine* (I-210)
-10. [x] *iz 18. st.* (I-211)
-11. [x] *od 1 do 2 €* (I-212)
-12. [x] Serbian *2 min* (I-213)
+3. [x] *21 učenik* (I-206)
+4. [x] *21 sekundu* (I-207)
+5. [x] *3x1 tabletu* (I-208)
 
-Questions for the maintainer and the testers:
+Left for later:
 
-- [ ] *DNA* in capitals is read as the word *dna*, and *STA* as *sta*, in all four languages. Should they be spelled, as FBI is now?
-- [ ] Should *st.* behind a number of a century be read as *stoljeća, stoljeću*? The engine expands no abbreviation (the decision of October 2026), so it says *iz osamnaestog st.*
-- [ ] For the Slovenian tester: *2 in pol metra* is *dve in pol metra*, and *1 in pol leta* is *ena in pol leta*. Should the number agree with the noun (*dva in pol metra, eno in pol leto*)?
+- [ ] *u 2. pol. 19. st.* is *u drugi pol.*: the abbreviation of *polovica* before a century has no gender
+
+A question for the Slovenian tester:
+
+- [ ] *2 in pol metra* is *dve in pol metra*, and *1 in pol leta* is *ena in pol leta*. Should the number agree with the noun (*dva in pol metra, eno in pol leto*)?
 
 ## A fourteenth code review of `beta` (2026-12-26)
 

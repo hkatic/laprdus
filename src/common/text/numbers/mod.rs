@@ -241,6 +241,12 @@ pub(crate) trait Grammar: Sync {
         false
     }
 
+    /// The text with the abbreviations written out that a number is read by, before
+    /// anything reads its numbers: iz 18. st. is iz 18. stoljeća.
+    fn write_out<'a>(&self, text: &'a str) -> Cow<'a, str> {
+        Cow::Borrowed(text)
+    }
+
     /// The words of a range of amounts whose currency stands before the first
     /// (€5–10); nothing where the language has none for it.
     fn currency_range(&self, _r: &NumberReader, _t: Text, _start: usize, _range: &PriceRange) -> Option<String> {
@@ -442,6 +448,7 @@ impl NumberReader {
         // A date written with slashes, hyphens, the year first or a Roman
         // month is read as the dotted one
         let text = &*dates::normalize(text);
+        let text = &*self.grammar.write_out(text);
         let t = Text(text, programs);
         let length = t.len();
         let mut out = Out(Vec::with_capacity(length * 2));

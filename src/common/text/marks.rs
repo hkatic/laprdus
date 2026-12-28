@@ -22,7 +22,8 @@ pub const MINOR_BREAK_MARK: char = '\u{FDD0}';
 /// glued to a number (A17, F5, S22, AB12): they are letters, read by their
 /// names or sounds as the spelling mode says, never the words they are
 /// spelled like (the conjunctions a and i, the prepositions u, o, s and k,
-/// the words na, do, on).
+/// the words na, do, on). Croatian, Serbian and Bosnian also mark DNA with it, where
+/// it is the acid and not the genitive of dno (`languages/hr/abbreviations.rs`).
 pub const LETTER_CODE_MARK: char = '\u{FDD1}';
 
 /// A pause between two items a screen reader says in one breath, before the
