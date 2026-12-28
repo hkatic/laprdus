@@ -38,16 +38,14 @@ Left for later:
 
 ## The results of the listening test (2026-12-28)
 
-Three rounds on one day. The maintainer confirmed I-204 to I-210 and I-212 to I-218, and I-202 for Croatian; they are removed from here and from ISSUES.md. From the third round:
-
-- [x] *STA* is also *šta* without its diacritic, and then a word (I-219; the commit of this entry)
-- [x] Roman numerals are read as numbers, a ruler's as an ordinal (I-220; the commit of this entry)
+Four rounds on one day. The maintainer confirmed I-204 to I-210 and I-212 to I-220, and I-202 for Croatian; they are removed from here and from ISSUES.md.
 
 Decisions: a noun is read as it is written (*21 učenika* is not corrected to *21 učenik*); *STA* the word is *sta*, not *šta*; Roman numerals that are no ordinals (*Rocky II, Poglavlje IV*) are plain numbers.
 
 Questions:
 
 - [ ] For the Slovenian tester: should *st.* be read as *stoletja, stoletju* (*v 18. st.*)? It is *v osemnajstem st.* now. And should *DNA* be spelled? It is the word *dna*
+- [ ] For the Slovenian tester: rulers and popes have their ordinal in every case since I-220 (*Janez Pavel II.* drugi, *Janeza Pavla II.* drugega, *Elizabete II.* druge), heard only in Croatian so far. Is it right?
 
 Left for later (Roman numerals):
 
