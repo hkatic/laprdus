@@ -37,6 +37,13 @@ const WITH_INSTRUMENTAL: &[&str] = &["z", "s", "pred", "med", "nad", "pod", "za"
 // (h stands only before k and g, which no number begins with: 8 h 30 min)
 const WITH_DATIVE: &[&str] = &["k", "proti", "kljub"];
 
+/// Whether a word is a preposition or a conjunction, which is no name with its capital.
+pub(crate) fn is_preposition(word: &str) -> bool {
+    [WITH_GENITIVE, WITH_LOCATIVE, WITH_INSTRUMENTAL, WITH_DATIVE, &["in", "a", "skozi", "čez"]]
+        .iter()
+        .any(|words| words.contains(&word))
+}
+
 /// The words after which a number counts nothing (2 plus 2, 2 je sodo), and
 /// the commonest verbs.
 #[rustfmt::skip]

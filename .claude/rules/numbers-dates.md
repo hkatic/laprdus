@@ -262,6 +262,17 @@ Tests: the ten from `a_number_agrees_across_a_conjunction` on in
   as *19.* before anything else, by the `CENTURIES` of the language (its nouns, what joins two
   numerals, whether the period may be missing). Only before the noun, or joined to a numeral
   that stands before it. *I* without a period is the conjunction at the head of a sentence.
+- **The other Roman numerals** (I-220): `roman::numerals()` writes them as ordinary digits (*2.* or
+  *2*) behind `centuries()` and before `write_out_centuries()`, so the rules for digits read them:
+  give a rule for a number, never for a numeral. What a language says about them is its `ROMANS`
+  (`Romans`, in `numerals.rs`; `sl/rules.rs`). A single *I, V, X* counts only with its period before
+  the noun of an ordinal, behind a part of a book, or behind a ruler. A noun missing behind a name
+  (*Zagrebu V. gimnazija*) goes into `numbered`.
+- **Rulers** (I-220): `rulers.rs`, the same text in `hr`, `sr` and `bs`, and one of its own in `sl`.
+  `ruler()` gives a name's ordinal ending in every case; it is written out as a word. A name that
+  anybody has is in `EVERYDAY` as well: with a single letter (*Ivan V.*) it is a ruler only beside a
+  title, a second name, a byname (*Habsburški*), or in a sentence that speaks of rulers (`ROYAL`, a
+  year, `is_royal()`). A missing ruler goes into `KINGS`, `KINGS_IN_A` or `QUEENS`.
 - **A person that is counted** (`hr`, `sr`, `bs`; I-214): *Vidim 21 učenika* and *Imamo 1 učenika*
   have *jednog*, where a verb asks for an object (`object_before()`) and behind 1 alone. *21
   učenika* elsewhere is written against the grammar (for *21 učenik*) and keeps *jedan*: the
@@ -550,6 +561,7 @@ NVDA names (checked in the hr, sr, bs, sl and en tables, symbols and CLDR), and
 | `.` behind a digit | U+2024 | before `,` `;` `:` (below *all*), a dash (below *most*), a slash and a digit (below *some*) |
 | `.` between a digit and a letter | U+2E33 | below *some* |
 | `/` | U+FF0F | between numbers, below *some* |
+| `.` and `/` behind a Roman numeral | the same two | *I., II. i III. razred*, *XIX./XX. stoljeće* (I-220), at the same levels |
 | `%` | U+FF05 | in a range only, both of them, below *most* |
 | `°` | U+2E30 | before C or F and in a range, every level |
 | `,` | U+066B | between digits, where the table does not keep it |

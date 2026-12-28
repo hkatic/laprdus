@@ -1536,6 +1536,9 @@ fn the_carried_signs_of_a_number_are_themselves_again() {
         ("€\u{2011}30", "€-30"),
         ("2\u{066B}5 kg", "2,5 kg"),
         ("7\u{2E33}listopada", "7.listopada"),
+        ("I\u{2024}, II. i III. razred", "I., II. i III. razred"),
+        ("XIX\u{2024}\u{FF0F}XX. stoljeće", "XIX./XX. stoljeće"),
+        ("I\u{FF0F}II razred", "I/II razred"),
         ("u članku 5\u{2024}; ako", "u članku 5.; ako"),
         ("Prema članku 5\u{2E33}Zakona o radu", "Prema članku 5.Zakona o radu"),
         // The period of a file name is not spoken with the punctuation off
@@ -1554,6 +1557,7 @@ fn the_carried_signs_of_a_number_are_themselves_again() {
     // Signs of a text of its own
     for text in [
         "a\u{FF0F}b",
+        "C\u{2024}, B",
         "\u{FF0F}5",
         "sto\u{FF05}",
         "\u{02DA}C",
@@ -3603,7 +3607,7 @@ fn an_abbreviated_label_in_a_list_and_behind_every_kind_of_word() {
             "primjena članaka od devetog do dvanaestog i čl. petnaestog Zakona",
         ),
         ("Iz toč. a) st. 2. ovog članka", "Iz toč. a) st. drugog ovog članka"),
-        ("Iz toč. II. st. 3. ove presude", "Iz toč. II. st. trećeg ove presude"),
+        ("Iz toč. II. st. 3. ove presude", "Iz toč. druge st. trećeg ove presude"),
         // The paragraph that is amended is the subject
         ("U čl. 5. st. 2. mijenja se i glasi:", "U čl. petom st. drugi mijenja se i glasi:"),
         ("U čl. 12. st. 3. postaje st. 4.", "U čl. dvanaestom st. treći postaje st. četvrti."),
@@ -3625,8 +3629,8 @@ fn an_abbreviated_label_in_a_list_and_behind_every_kind_of_word() {
         ("dužan je pridržavati se čl. 5. Zakona", "dužan je pridržavati se čl. petog Zakona"),
         ("Primjenjuje se čl. 14., a ne čl. 20.", "Primjenjuje se čl. četrnaesti, a ne čl. dvadeseti."),
         // A flat
-        ("Ulica 5, III. kat, st. 12.", "Ulica pet, III. kat, st. dvanaest."),
-        ("sprat II, st. 12.", "sprat II, st. dvanaest."),
+        ("Ulica 5, III. kat, st. 12.", "Ulica pet, treći kat, st. dvanaest."),
+        ("sprat II, st. 12.", "sprat dva, st. dvanaest."),
     ]);
     assert_eq!(numbers(Serbian, "ИЗЈАВА ИЗ ЧЛ. 75. ЗАКОНА"), "ИЗЈАВА ИЗ ЧЛ. sedamdeset petog ЗАКОНА");
     assert_eq!(
@@ -3667,7 +3671,8 @@ fn an_abbreviated_label_among_laws_clauses_and_addresses() {
             "Radi se o bitnoj povredi čl. 37. st. 1. Zakona",
             "Radi se o bitnoj povredi čl. trideset sedmog st. prvog Zakona",
         ),
-        ("Povreda čl. VI st. 3. tač. b) Ustava", "Povreda čl. VI st. trećeg tač. b) Ustava"),
+        ("na temelju čl. 28. st. IV. prijedloga", "na temelju čl. dvadeset osmog st. četvrtog prijedloga"),
+        ("Povreda čl. VI st. 3. tač. b) Ustava", "Povreda čl. šestog st. trećeg tač. b) Ustava"),
         ("Iz članka 5.a st. 2. Zakona", "Iz članka petog a st. drugog Zakona"),
         (
             "Predmet iz čl. 1. je stan, Ulica 4, sprat 3, st. 5.",
@@ -4215,7 +4220,7 @@ fn the_abbreviation_of_a_century_is_written_out() {
 }
 
 /// A century in Roman numerals is read as one in Arabic (I-218; the maintainer's answer of
-/// 2026-12-28), and no other Roman numeral is touched.
+/// 2026-12-28), also where the noun comes after several of them.
 #[test]
 fn a_century_in_roman_numerals_is_an_ordinal() {
     let same = [
@@ -4251,10 +4256,6 @@ fn a_century_in_roman_numerals_is_an_ordinal() {
             "I stoljeća prolaze",
             "I STOLJEĆA PROLAZE",
             "MI I VI VEKOVIMA",
-            "II. svjetski rat",
-            "Ivan Pavao II. bio je papa",
-            "Napoleon I. Stoljeće poslije",
-            "Glava II. st. 3",
             "XL stoljeća",
             "IIX. stoljeće",
             "AXIX. stoljeće",
@@ -4263,8 +4264,8 @@ fn a_century_in_roman_numerals_is_an_ordinal() {
             let first = text.split_inclusive(' ').next().unwrap();
             assert!(read.starts_with(first), "{language:?} {text}: {read}");
         }
-        assert_eq!(numbers(language, "Petar II. i Pavao"), "Petar II. i Pavao");
-        assert_eq!(numbers(language, "Napoleon I. Stoljeće poslije"), "Napoleon I. Stoljeće poslije");
+        assert_eq!(numbers(language, "Petar II. i Pavao"), "Petar drugi i Pavao");
+        assert_eq!(numbers(language, "Napoleon I. Stoljeće poslije"), "Napoleon prvi. Stoljeće poslije");
     }
     assert_eq!(numbers(Croatian, "U XIX. stoljeću"), "U devetnaestom stoljeću");
     assert_eq!(numbers(Croatian, "iz XVIII. st."), "iz osamnaestog stoljeća.");
@@ -4281,7 +4282,7 @@ fn a_century_in_roman_numerals_is_an_ordinal() {
         ("cerkev iz XVIII. st.", "cerkev iz osemnajstega st."),
         ("V stoletju, ki prihaja", "V stoletju, ki prihaja"),
         ("V in XX. stoletju", "V in dvajsetem stoletju"),
-        ("II. svetovna vojna", "II. svetovna vojna"),
+        ("II. svetovna vojna", "druga svetovna vojna"),
     ]);
 }
 
@@ -4355,4 +4356,174 @@ fn the_versions_of_a_long_text_are_rewritten_once() {
     assert_eq!(calls.get(), 1);
     assert!(bytes.get() < 2 * text.len(), "{} of {}", bytes.get(), text.len());
     assert!(versioned_programs("Bez broja, 5 i 6.", |_| unreachable!()).is_empty());
+}
+
+/// A Roman numeral is read as the ordinary number in its place (I-220; the maintainer's
+/// answers of 2026-12-28).
+#[test]
+fn a_roman_numeral_is_read_as_the_ordinary_number() {
+    let same = [
+        ("II. svjetski rat", "2. svjetski rat"),
+        ("Nakon II. svjetskog rata došao je mir.", "Nakon 2. svjetskog rata došao je mir."),
+        ("u II. svjetskom ratu", "u 2. svjetskom ratu"),
+        ("II. Svjetski rat je počeo.", "2. svjetski rat je počeo."),
+        ("I. i II. svjetski rat", "1. i 2. svjetski rat"),
+        ("II. Vatikanski koncil", "2. vatikanski koncil"),
+        ("III. gimnazija", "3. gimnazija"),
+        ("Ide u V. gimnaziju.", "Ide u 5. gimnaziju."),
+        ("I. gimnazija", "1. gimnazija"),
+        ("XXI. olimpijske igre", "21. olimpijske igre"),
+        ("Ušli su u II. svjetski rat.", "Ušli su u 2. svjetski rat."),
+        ("od I. do IV. razreda", "od 1. do 4. razreda"),
+        ("I.–IV. razred", "1.–4. razred"),
+        ("u I., II. i III. razredu", "u 1., 2. i 3. razredu"),
+        ("I-IV razred", "1.-4. razred"),
+        ("u II svetskom ratu", "u 2. svetskom ratu"),
+        ("VI razred", "6. razred"),
+        ("у II светском рату", "у 2. светском рату"),
+        ("Glava III. Ustava", "Glava 3. Ustava"),
+        ("Glava V", "Glava 5"),
+        ("Vidi glavu III.", "Vidi glavu 3."),
+        ("Poglavlje IV", "Poglavlje 4"),
+        ("Rocky II", "Rocky 2"),
+        ("Final Fantasy VII je igra.", "Final Fantasy 7 je igra."),
+        ("dijabetes tipa II", "dijabetes tipa 2"),
+        ("II. Metode", "2. Metode"),
+        ("XX-og stoljeća", "20-og stoljeća"),
+    ];
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        for (roman, arabic) in same {
+            assert_eq!(numbers(language, roman), numbers(language, arabic), "{language:?} {roman}");
+        }
+    }
+    // (an adjective in -ski is no dative: not drugoj)
+    for (text, expected) in [
+        ("Ušli su u II. svjetski rat.", "Ušli su u drugi svjetski rat."),
+        ("ulaže se u 2. mirovinski stup", "ulaže se u drugi mirovinski stup"),
+        ("na 1. politički skup", "na prvi politički skup"),
+        ("u 1. točki", "u prvoj točki"),
+    ] {
+        assert_eq!(numbers(Language::Croatian, text), expected);
+    }
+    for (roman, arabic) in [
+        ("II. svetovna vojna", "2. svetovna vojna"),
+        ("po II. svetovni vojni", "po 2. svetovni vojni"),
+        ("v V. razredu", "v 5. razredu"),
+        ("I. in II. svetovna vojna", "1. in 2. svetovna vojna"),
+        ("IX. simfonija", "9. simfonija"),
+        ("poglavje IV", "poglavje 4"),
+        ("Clio II je hiter.", "Clio 2 je hiter."),
+    ] {
+        assert_eq!(numbers(Language::Slovenian, roman), numbers(Language::Slovenian, arabic), "{roman}");
+    }
+}
+
+/// What only looks like a Roman numeral stays: initials, the conjunction, the Slovenian
+/// preposition, the pronoun, letters of a longer name (I-220).
+#[test]
+fn initials_and_letters_are_no_roman_numerals() {
+    for text in [
+        "I. Kant i V. Nazor",
+        "Ivan V. Petrović",
+        "Ivan V. uhićen je.",
+        "Ivan V. Hrvatska pošta",
+        "Damir V. osuđen je na godinu dana.",
+        "Optuženi Marko I. priznao je krivnju.",
+        "Marko I. je svjedok.",
+        "V. d. direktora",
+        "I druga pitanja",
+        "MARKO I PETAR",
+        "PETAR I MARKO",
+        "VI ste rekli da.",
+        "Kad VI kažete.",
+        "VI RADITE",
+        "V-Ships",
+        "Cesta XXII/A",
+        "iPhone X i Windows XP",
+        "XX kromosomi",
+        "Kristal I. G. je tvrtka",
+        "manje ljudi u V. Britaniji",
+        "Vitamin C, DVD i CD",
+    ] {
+        for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+            assert_eq!(numbers(language, text), text, "{language:?}");
+        }
+    }
+    for text in [
+        "V Ljubljani je lepo.",
+        "V razredu je tiho.",
+        "V. d. direktorja",
+        "skupina N. A. Š. I. kakršne koli",
+        "Osumljeni J. V. prihulil se je.",
+        "Karel V Ljubljani",
+        "I. Kant",
+        "V. lantana, V. rufidilum in V. sargentii",
+        "V TOREK",
+    ] {
+        assert_eq!(numbers(Language::Slovenian, text), text);
+    }
+}
+
+/// The number of a ruler is an ordinal in the case of the name, with and without its period,
+/// in Roman and in ordinary numerals (I-220).
+#[test]
+fn rulers_have_their_ordinal_in_every_case() {
+    let south = [
+        ("Papa Ivan Pavao II. je došao.", "Papa Ivan Pavao drugi je došao."),
+        ("Pape Ivana Pavla II.", "Pape Ivana Pavla drugog."),
+        ("Posjet pape Ivana Pavla II. trajao je dugo.", "Posjet pape Ivana Pavla drugog trajao je dugo."),
+        ("O Ivanu Pavlu II. pišu svi.", "O Ivanu Pavlu drugom pišu svi."),
+        ("O Ivanu Pavlu 2. pišu svi.", "O Ivanu Pavlu drugom pišu svi."),
+        ("S Ivanom Pavlom II. u Rimu", "S Ivanom Pavlom drugim u Rimu"),
+        ("Kraljica Elizabeta II.", "Kraljica Elizabeta druga."),
+        ("smrt Elizabete II., kraljice", "smrt Elizabete druge, kraljice"),
+        ("Kraljici Elizabeti II. pišu.", "Kraljici Elizabeti drugoj pišu."),
+        ("s kraljicom Elizabetom III.", "s kraljicom Elizabetom trećom."),
+        ("Petar II Petrović Njegoš", "Petar drugi Petrović Njegoš"),
+        ("Petar I Karađorđević", "Petar prvi Karađorđević"),
+        ("Aleksandar I. Karađorđević", "Aleksandar prvi Karađorđević"),
+        ("Karlo V. Habsburški", "Karlo peti Habsburški"),
+        ("Luj XIV. Hrvatska enciklopedija", "Luj četrnaesti. Hrvatska enciklopedija"),
+        ("Pismo Filipu V. Španjolskom", "Pismo Filipu petom Španjolskom"),
+        ("majka Hermana II. Celjskog", "majka Hermana drugog Celjskog"),
+        ("unuk Stjepana I. Kotromanića", "unuk Stjepana prvog Kotromanića"),
+        ("Tvrtko I. vladao je Bosnom.", "Tvrtko prvi vladao je Bosnom."),
+        ("Zdravlje Đure VI. pogoršalo se.", "Zdravlje Đure šestog pogoršalo se."),
+        ("Viktor-Amadej II. napada", "Viktor-Amadej drugi napada"),
+        ("Maksimilijan II. Emanuel, izbornik", "Maksimilijan drugi Emanuel, izbornik"),
+        ("Milan Obrenović IV bio je kralj.", "Milan Obrenović četvrti bio je kralj."),
+        ("djeca Luja XIV. i Filipa V.", "djeca Luja četrnaestog i Filipa petog."),
+        ("Franjo Josip I. bio je car.", "Franjo Josip prvi bio je car."),
+        ("za cara Franje Josipa I.", "za cara Franje Josipa prvog."),
+        ("Papa Pio XII. umro je.", "Papa Pio dvanaesti umro je."),
+        ("Luj XIV.", "Luj četrnaesti."),
+        ("Luj 14.", "Luj četrnaesti."),
+        ("kralj Artabaz II. vladao je", "kralj Artabaz drugi vladao je"),
+        ("PAPA IVAN PAVAO II.", "PAPA IVAN PAVAO drugi."),
+        ("Петар II Петровић Његош", "Петар drugi Петровић Његош"),
+    ];
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        for (text, expected) in south {
+            assert_eq!(numbers(language, text), expected, "{language:?}");
+        }
+        // No rulers: a list, a day, the letter of a surname
+        assert_eq!(numbers(language, "1. Luj 2. Henrik 3. Karlo"), "jedan. Luj dva. Henrik tri. Karlo");
+        assert!(!numbers(language, "Dao je Ivanu 2. jabuku.").contains("drugom"));
+    }
+    for (text, expected) in [
+        ("Papež Janez Pavel II. je prišel.", "Papež Janez Pavel drugi je prišel."),
+        ("Papeža Janeza Pavla II.", "Papeža Janeza Pavla drugega."),
+        ("O papežu Janezu Pavlu II. pišejo.", "O papežu Janezu Pavlu drugem pišejo."),
+        ("Papežu Janezu Pavlu II. so pisali.", "Papežu Janezu Pavlu drugemu so pisali."),
+        ("z Janezom Pavlom II. v Rimu", "z Janezom Pavlom drugim v Rimu"),
+        ("Kraljico Elizabeto III. so videli.", "Kraljico Elizabeto tretjo so videli."),
+        ("Kraljici Elizabeti II.", "Kraljici Elizabeti drugi."),
+        ("Karel V. Habsburški", "Karel peti Habsburški"),
+        ("hči Hermana II. Celjskega", "hči Hermana drugega Celjskega"),
+        ("Friderik III. Modri", "Friderik tretji Modri"),
+        ("pod poveljstvom Bazilija II. napadli", "pod poveljstvom Bazilija drugega napadli"),
+        ("Papeža Janeza Pavla 2.", "Papeža Janeza Pavla drugega."),
+    ] {
+        assert_eq!(numbers(Language::Slovenian, text), expected);
+    }
 }

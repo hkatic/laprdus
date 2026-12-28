@@ -1055,7 +1055,7 @@ fn dna_is_the_acid_or_the_bottom_by_the_sentence() {
     }
 }
 
-/// STA in capitals is the news agency, spelled (I-217; the maintainer's answer of
+/// STA in capitals is the news agency, spelled (the maintainer's answer of
 /// 2026-12-28), but in a text of capitals a word: šta without its diacritic, and the
 /// Slovenian verb.
 #[test]
@@ -1090,6 +1090,54 @@ fn sta_is_the_agency_or_the_word_by_the_sentence() {
             assert!(!spelled(text), "{language:?} {text}: {}", read(text));
         }
     }
+    // The question word in capitals without its diacritic (I-219; the maintainer's note of
+    // 2026-12-28), and the agency beside it
+    let question = [
+        "STA RADIS?",
+        "STA TO RADIS?",
+        "STA IMA?",
+        "STA CES DANAS RADITI?",
+        "STA?",
+        "A STA?",
+        "Ma STA RADIS?",
+        "Ma STA RADIS",
+        "STA radis?",
+        "STA radiš",
+        "STA ima novo?",
+        "STA IMA, Marko?",
+        "Marko, STA ima novo?",
+        "Ne znam STA da radim.",
+        "Ne znam STA to znači.",
+        "Reci STA ćeš sutra.",
+        "NE ZNAM STA DA RADIM",
+        "ШТА РАДИШ, А СТА ИМА?",
+    ];
+    let source = [
+        "IZVOR: STA",
+        "AGENCIJA STA JAVLJA",
+        "STA, HINA I APA",
+        "HINA I STA",
+        "STA javlja o potresu.",
+        "STA je objavila vijest.",
+        "Je li STA objavila vijest?",
+        "Prenose li to Hina i STA?",
+        "Prenosi STA, a ne Hina.",
+        "Vijest STA o izborima",
+    ];
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        let marked = |text: &str| {
+            let mut clauses = crate::text::clauses::split_clauses(&chars(text));
+            frontend.mark_clauses(&mut clauses);
+            clauses.iter().any(|clause| clause.text.contains(&crate::text::marks::LETTER_CODE_MARK))
+        };
+        for text in question {
+            assert!(!marked(text), "{language:?} {text}");
+        }
+        for text in source {
+            assert!(marked(text), "{language:?} {text}");
+        }
+    }
     let frontend = Frontend::new(Language::Serbian);
     let mut clauses = crate::text::clauses::split_clauses(&chars("Јавља СТА."));
     frontend.mark_clauses(&mut clauses);
@@ -1115,6 +1163,7 @@ fn the_three_languages_have_one_set_of_accents() {
     }
     let files = copies![
         "abbreviations.rs",
+        "rulers.rs",
         "clause.rs",
         "stress.rs",
         "verbs.rs",

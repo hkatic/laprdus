@@ -12,6 +12,8 @@
 #   10.-15. svibnja      "10  minus 15. svibnja"
 #   10%-20%              "10  minus 20"
 #   20 °C                "20  C"                the letter C
+#   I., II. i III.       "I , II. i III."       (as 1., 2. i 3.; I-220)
+#   XIX./XX. stoljeće    "XIX  XX. stoljeće"
 #
 # The word "minus" is NVDA's at every level: its pattern of a negative number
 # takes a hyphen behind any sign for one.
@@ -69,6 +71,10 @@ _PERIOD_BEFORE_SLASH = re.compile(r"(?<=[0-9])\.(?=/[0-9])")
 _PERIOD_BEFORE_LETTER = re.compile(r"(?<=[0-9])\.(?=[^\W\d_])")
 # 24/7, 2023․/2024., 5⸳a/5⸳b
 _SLASH = re.compile("(?:(?<=[0-9])|(?<=[0-9]\u2024)|(?<=[0-9]\u2e33[a-zčćđšž]))/(?=[0-9])")
+# I., II. i III. razred; XIX./XX. stoljeće (ISSUES.md I-220)
+_ROMAN_PERIOD = re.compile(r"(?<!\w)([IVX]{1,7})\.(?=[,;:])")
+_ROMAN_SLASH = re.compile(r"(?<!\w)([IVX]{1,7})(\.?)/(?=[IVX]{1,7}(?!\w))")
+_ROMAN_SIGN = re.compile(r"[IVX](?:\.[,;:]|\.?/[IVX])")
 # The hyphen NVDA takes for a minus: 10․-15., 10％-20％, 20$-30$, 5⸰-10⸰
 _HYPHEN = re.compile("(?<=[.%‰°€$£\u2024\uff05\u2e30])-(?=[0-9])")
 
@@ -89,6 +95,12 @@ def has_comma(text):
 	return _COMMA_BETWEEN_DIGITS.search(text) is not None
 
 
+def has_roman_sign(text):
+	"""Whether a sign stands behind what can be a Roman numeral, in a text that
+	may have no digit."""
+	return _ROMAN_SIGN.search(text) is not None
+
+
 def carried_signs(text, level):
 	"""`text` with the signs its numbers are read by written as their carriers,
 	where NVDA would drop them at `level` or make a minus of them. Applying it
@@ -97,6 +109,7 @@ def carried_signs(text, level):
 	text = _SECOND_DEGREE.sub("\\1" + DEGREE, text)
 	if level < LEVEL_ALL:
 		text = _PERIOD_BEFORE_COMMA.sub(PERIOD, text)
+		text = _ROMAN_PERIOD.sub("\\1" + PERIOD, text)
 	if level < LEVEL_MOST:
 		text = _PERCENT_RANGE.sub("\\1" + PERCENT + "\\2" + PERCENT, text)
 		text = _PERIOD_BEFORE_DASH.sub(PERIOD, text)
@@ -105,4 +118,5 @@ def carried_signs(text, level):
 		text = _PERIOD_BEFORE_SLASH.sub(PERIOD, text)
 		text = _PERIOD_BEFORE_LETTER.sub(PERIOD_BEFORE_LETTER, text)
 		text = _SLASH.sub(SLASH, text)
+		text = _ROMAN_SLASH.sub(lambda m: m.group(1) + (PERIOD if m.group(2) else "") + SLASH, text)
 	return text

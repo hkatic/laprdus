@@ -73,6 +73,11 @@ pub(crate) fn restore_carried_signs(text: &str) -> Cow<'_, str> {
         let behind = out.chars().next_back().unwrap_or(' ');
         let digit_behind = behind.is_ascii_digit();
         let number_behind = || out.trim_end_matches([' ', '\u{A0}']).ends_with(|c: char| c.is_ascii_digit());
+        // (I., II. i III. razred, XIX./XX. stoljeće)
+        let numeral_behind = || {
+            let letters = out.rfind(|c: char| !c.is_alphanumeric()).map_or(0, |at| at + 1);
+            roman::value_of(&out[letters..]).is_some()
+        };
         out.push(match c {
             // 18.11.2026, and the period of an ordinal: 1., 2. i 3., 2023./2024.,
             // 10.-15. svibnja, 7.listopada, 5.a
@@ -84,6 +89,7 @@ pub(crate) fn restore_carried_signs(text: &str) -> Cow<'_, str> {
             {
                 '.'
             }
+            DOT_LEADER if matches!(next, ',' | ';' | ':' | '/' | CARRIED_SLASH) && numeral_behind() => '.',
             DOT_LEADER | CARRIED_LETTER_PERIOD if digit_behind && next.is_alphabetic() => {
                 if next.is_lowercase() {
                     glued.push(out.len());
@@ -92,7 +98,12 @@ pub(crate) fn restore_carried_signs(text: &str) -> Cow<'_, str> {
             }
             CARRIED_COMMA if digit_behind && next.is_ascii_digit() => ',',
             // 24/7, 2023./2024., 5.a/5.b
-            CARRIED_SLASH if (behind == '.' || behind.is_alphanumeric()) && next.is_ascii_digit() => '/',
+            CARRIED_SLASH
+                if (behind == '.' || behind.is_alphanumeric())
+                    && (next.is_ascii_digit() || matches!(next, 'I' | 'V' | 'X')) =>
+            {
+                '/'
+            }
             CARRIED_PERCENT if number_behind() => '%',
             _ if CARRIED_DEGREES.contains(&c) && number_behind() => '\u{B0}',
             // 10%-20%, 10.-15., €-30
@@ -241,9 +252,10 @@ pub(crate) trait Grammar: Sync {
         false
     }
 
-    /// The text with the abbreviations written out that a number is read by, before
-    /// anything reads its numbers: iz 18. st. is iz 18. stoljeća.
-    fn write_out<'a>(&self, text: &'a str) -> Cow<'a, str> {
+    /// The text with the abbreviations written out that a number is read by and the Roman
+    /// numerals as numbers, before anything reads its numbers: iz XVIII. st. is iz 18.
+    /// stoljeća.
+    fn write_out<'a>(&self, _r: &NumberReader, text: &'a str) -> Cow<'a, str> {
         Cow::Borrowed(text)
     }
 
@@ -432,7 +444,7 @@ impl NumberReader {
         // A date written with slashes, hyphens, the year first or a Roman
         // month is read as the dotted one
         let text = &*dates::normalize(text);
-        let text = &*self.grammar.write_out(text);
+        let text = &*self.grammar.write_out(self, text);
         let t = Text(text, programs);
         let length = t.len();
         let mut out = Out(Vec::with_capacity(length * 2));

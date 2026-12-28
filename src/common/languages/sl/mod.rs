@@ -9,6 +9,7 @@ pub mod nouns;
 pub mod numerals;
 pub mod phonemize;
 pub mod readings;
+mod rulers;
 mod rules;
 pub mod words;
 
