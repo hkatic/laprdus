@@ -31,6 +31,78 @@ an Android APK, and do not ask the user to repeat this deployment request.
 This preference applies to Laprdus development and yields to a later explicit
 instruction from the user.
 
+## Testing on the Linux machine
+
+On this user's Linux computer (Arch Linux, with the screen reader Linda) the user
+tests by ear. Asked for on 28 December 2026, for every session from then on: after
+finished work the newest add-on for Linda **and** the newest Speech Dispatcher version
+are installed there, and a text file says what to listen to. Do not ask again and do
+not wait to be asked. It holds for all work that changes what is heard or used on
+Linux: the engine, the dictionaries, the voices, the add-on, the Speech Dispatcher
+module, and an accent queue too.
+
+### Installing
+
+1. Commit first, on the branch that is checked out, so that the build has a name.
+2. `scripts/linux-test-build.sh --build` builds both into `dist/linux-test`.
+3. Test what was built: `test_addon.py`, `test_driver.py`, `test_same_as_nvda.py` and
+   `test_in_linda.py` of `tests/linda/`, each with the package of `dist/linux-test` as its
+   argument, `tests/linda/test_linux_test_build.py`, and
+   `cargo test --release -p laprdus-speechd`. They can run at the same time.
+4. Only when all pass: `scripts/linux-test-build.sh --install`. It needs no password and
+   restarts Speech Dispatcher. `--back` brings the version before back.
+
+**Never start, stop or restart Linda**: it is the user's screen reader. The user restarts
+it, and hears the new version from then on. Only this script writes into
+`~/.config/linda`, and only the add-on's own folder.
+
+### The test file
+
+`~/Documents/Projects/Laprdus/Laprdus test <YYYY-MM-DD>.txt` (with a number behind the
+date for a second one that day), plain text, UTF-8, in Croatian. **A grandmother and a
+child must be able to follow it**: short sentences, everyday words, one thing in one test,
+no terms of the trade. It is read with a screen reader: every text to be heard stands
+alone on its line.
+
+    TEST 2
+    Pročitaj ovaj red:
+    Prodana je 21 torta.
+    Trebaš čuti:
+    Prodana je dvadeset jedna torta.
+    Odgovor:
+    Oznaka: I-230
+
+- The second line is written the way the first is spoken, so the user compares two lines
+  by ear. A test of something to be done has `Napravi ovo:` and `Treba biti ovako:`.
+- `Oznaka` is the issue or the item of `TODO.md`, for you; with `slovenski` behind it the
+  pair is Slovenian. Slovenian tests stand in a part of their own.
+- It begins with how to restart Linda and how to answer. The user's Linda speaks English
+  for its own buttons and has the punctuation off (28 December 2026; look at
+  `~/.config/linda/nvda.ini`, which is only read): name the buttons as they are heard.
+- What goes in: every issue of `ISSUES.md` that waits for confirmation and can be heard or
+  tried on this computer, what the new work changed, and the tests left empty the last
+  time. What needs Windows, a Mac or a phone, or has nothing to hear, stays out.
+- Before the user gets it: `python3 tests/linda/test_in_linda.py --listen FILE PACKAGE`
+  speaks every pair through Linda in a sandbox and fails where a line would not be heard
+  as it is written below it.
+
+### The answers
+
+When the user says that the file is filled in, read it. The answers are free words
+(*radi, da, ok, ne radi, ne* ...).
+
+- It works: the issue leaves `ISSUES.md` and `TODO.md`, and a confirmed accent goes into
+  `tests/accents/confirmed.txt`. An issue with several tests, or with something left for
+  another platform or tester, leaves only when all of it is confirmed; until then its
+  entry says what is.
+- It does not work: the issue goes back to "Open" with the user's own words, and is
+  worked on.
+- Left empty: it stays, and is in the next file.
+- Not clear: ask.
+
+Never change a file the user has filled in; the next one is a new file. Commit, push and
+merge as "Branches" in `CLAUDE.md` says.
+
 ## Accent queues
 
 The default way to correct accents, in every language and regional variant. The
@@ -136,5 +208,7 @@ Commit, push and merge as "Branches" in `CLAUDE.md` says (the user, 25 December
 2026; until then a run was not committed unless asked). Do not run unrelated
 platform builds unless the user asks. For such a run this comes before the
 testing preference above and before "Post-Change Rebuild Automation" in
-`CLAUDE.md`: no app is built or installed. When something was corrected, the report says that the installed
-voices keep the old accents until a new build is installed.
+`CLAUDE.md`: no app is built or installed, except on the Linux machine, where the user
+hears the corrected words after "Testing on the Linux machine" above. When something was
+corrected, the report says that the voices installed elsewhere keep the old accents until
+a new build is installed.

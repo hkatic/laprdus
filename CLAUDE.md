@@ -721,6 +721,8 @@ start "" "installers/windows/Output/Laprdus_SAPI5_Setup_2.1.0.exe"
 start "" "src/platform/windows/nvda/laprdus-2.1.0.nvda-addon"
 ```
 
+On the maintainer's Linux computer, finished work is built and installed with `scripts/linux-test-build.sh`, and a test file for the ear is written: "Testing on the Linux machine" in `AGENTS.md`.
+
 ### Android Device Testing
 
 **IMPORTANT**: After building the Android APK, ALWAYS install and test on the user's physical device.

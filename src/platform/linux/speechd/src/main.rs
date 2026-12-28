@@ -36,6 +36,19 @@ use std::sync::{Arc, Mutex, PoisonError};
 /// Where the packages install the voices and dictionaries.
 const DATA_DIRECTORIES: [&str; 2] = ["/usr/share/laprdus", "/usr/local/share/laprdus"];
 
+/// The voices and dictionaries of this module: those of the installation the
+/// program belongs to (`share/laprdus` in a folder above it), else those of
+/// the packages. So a module in a user's home folder
+/// (`~/.local/libexec/speech-dispatcher-modules`, where Speech Dispatcher
+/// looks too) needs nothing outside it, and never reads the voices of
+/// another version.
+fn data_directory(program: Option<&Path>) -> PathBuf {
+    let own = program.into_iter().flat_map(Path::ancestors).skip(1).map(|folder| folder.join("share/laprdus"));
+    own.chain(DATA_DIRECTORIES.map(PathBuf::from))
+        .find(|dir| dir.join("Josip.bin").is_file())
+        .unwrap_or_else(|| DATA_DIRECTORIES[0].into())
+}
+
 /// Bytes of audio sent to the server at a time; a `STOP` is looked for
 /// between two chunks.
 const MAX_CHUNK_BYTES: usize = 10_000;
@@ -672,15 +685,11 @@ fn lines_of_stdin(stop: Stop) -> Receiver<String> {
 fn main() -> ExitCode {
     // The configuration file Speech Dispatcher names holds only the voice
     // table the server itself reads.
-    let data_dir = DATA_DIRECTORIES
-        .map(Path::new)
-        .into_iter()
-        .find(|dir| dir.join("Josip.bin").is_file())
-        .unwrap_or(Path::new(DATA_DIRECTORIES[0]));
+    let data_dir = data_directory(std::env::current_exe().ok().as_deref());
     let engine = Engine::new();
     let stop = Stop::of(&engine);
     let lines = lines_of_stdin(stop.clone());
-    let mut module = Module::new(engine, stop, lines, Box::new(std::io::stdout()), data_dir);
+    let mut module = Module::new(engine, stop, lines, Box::new(std::io::stdout()), &data_dir);
     if module.lines.recv().ok().as_deref() != Some("INIT\n") {
         eprintln!("ERROR: Server did not start with INIT");
         return ExitCode::from(3);
@@ -722,6 +731,29 @@ mod tests {
             assert_eq!(volume_of(volume), level);
         }
         assert_eq!((number("250"), number("-250"), number("x"), number(" 7\n")), (100, -100, 0, 7));
+    }
+
+    #[test]
+    fn the_voices_are_those_of_the_modules_own_installation() {
+        let root = std::env::temp_dir().join(format!("laprdus-installations-{}", std::process::id()));
+        let of = |program: &str| data_directory(Some(&root.join(program)));
+        let elsewhere = data_directory(None);
+        for (program, share) in [
+            // The home folder, Arch's folder for modules, Debian's
+            ("home/.local/libexec/speech-dispatcher-modules/sd_laprdus", "home/.local/share/laprdus"),
+            ("arch/usr/lib/speech-dispatcher/speech-dispatcher-modules/sd_laprdus", "arch/usr/share/laprdus"),
+            ("debian/usr/lib/x86_64-linux-gnu/speech-dispatcher-modules/sd_laprdus", "debian/usr/share/laprdus"),
+        ] {
+            let share = root.join(share);
+            std::fs::create_dir_all(&share).unwrap();
+            // A folder without the recordings is not an installation's
+            assert_eq!(of(program), elsewhere, "{program}");
+            std::fs::write(share.join("Josip.bin"), "").unwrap();
+            assert_eq!(of(program), share, "{program}");
+        }
+        std::fs::remove_dir_all(&root).unwrap();
+        // Without any, the packages' folder
+        assert!(DATA_DIRECTORIES.iter().any(|dir| elsewhere == Path::new(dir)));
     }
 
     /// The audio of a message, as `speak_text` has the engine make it.
