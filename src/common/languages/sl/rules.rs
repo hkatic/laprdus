@@ -2,14 +2,14 @@
 //! accent entries, the number words and the hooks of the number converter.
 
 use super::frontend::{self, Slovenian as Words};
-use super::{abbreviations, marks, numerals, words};
+use super::{abbreviations, marks, numerals, rulers, words};
 use crate::languages::{LanguageFrontend, Rules};
 use crate::prosody::Utterance;
 use crate::text::Punctuation;
 use crate::text::clauses::Clause;
 use crate::text::frontend::{LanguageWords, UserLexicon};
 use crate::text::numbers::cardinal::{Numerals, SOUTH_SLAVIC_SCALES, ScaleAgreement};
-use crate::text::numbers::roman::{self, Centuries};
+use crate::text::numbers::roman::{self, Centuries, Romans};
 use crate::text::numbers::scan::{Link, Out, Text, Unit, join_parts};
 use crate::text::numbers::{Grammar, NumberReader, PriceRange};
 use std::borrow::Cow;
@@ -152,13 +152,56 @@ const CENTURIES: Centuries = Centuries {
     without_period: false,
 };
 
+/// The other Roman numerals. An ordinal has its period (Slovenski pravopis 2001: Aleksander
+/// I., II. svetovna vojna), so one without it is a number: Clio II.
+const ROMANS: Romans = Romans {
+    joining: &["in", "ali", "ter", "do", "oziroma"],
+    ordinal_without_period: false,
+    is_part: |word| {
+        const STEMS: [&str; 9] =
+            ["poglavj", "podpoglavj", "razdel", "odstav", "člen", "knjig", "zvez", "stopnj", "kategorij"];
+        ["del", "dela", "delu", "tip", "tipa", "faza", "faze"].contains(&word)
+            || STEMS.iter().any(|stem| word.starts_with(stem))
+    },
+    is_named: |_| false,
+    governs: numerals::is_preposition,
+    numbered: &[
+        "gimnazij",
+        "razred",
+        "osnovn",
+        "lig",
+        "svetovn",
+        "nadstropj",
+        "stopnj",
+        "kategorij",
+        "kongres",
+        "brigad",
+        "faz",
+        "simfonij",
+        "slovensk",
+        "mednarodn",
+    ],
+    capital_adjectives: &["svetovn", "vatikansk", "lateransk", "balkansk", "punsk"],
+    ruler: rulers::ruler,
+    title: rulers::title,
+    everyday: rulers::EVERYDAY,
+    byname: rulers::byname,
+    royal: rulers::ROYAL,
+    dynasties: rulers::DYNASTIES,
+    written_endings: &["i", "a", "o", "ega", "emu", "em", "im", "ih", "e"],
+    ordinal: numerals::ordinal,
+};
+
 impl Grammar for Numbers {
     fn numerals(&self) -> &'static Numerals {
         &NUMERALS
     }
 
-    fn write_out<'a>(&self, text: &'a str) -> Cow<'a, str> {
-        roman::centuries(text, &CENTURIES)
+    fn write_out<'a>(&self, r: &NumberReader, text: &'a str) -> Cow<'a, str> {
+        match roman::centuries(text, &CENTURIES) {
+            Cow::Borrowed(text) => roman::numerals(r, text, &ROMANS),
+            Cow::Owned(text) => Cow::Owned(roman::numerals(r, &text, &ROMANS).into_owned()),
+        }
     }
 
     fn units(&self) -> &'static [Unit; 4] {

@@ -20,27 +20,27 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
-### I-218 A century in Roman numerals was read as a word
+### I-220 Roman numerals were read as letters
 
 - **Where:** Croatian, Serbian, Bosnian, Slovenian
-- **Reported:** the maintainer's answer in the listening test, 2026-12-28
-- **Was:** *u XIX. stoljeću* was *u ksiks, stoljeću*
-- **Now:** *u devetnaestom stoljeću*, as with *19.*: also *XVIII. i XIX. stoljeće, od XV. do XVIII. st., XVI–XVII vek*, and with the Cyrillic *ХХ век*. Without a period in Croatian, Serbian and Bosnian, never in Slovenian, where *V stoletju* is the preposition. The conjunction in *I u XX. stoljeću* stays. No other Roman numeral is touched (*II. svjetski rat*, *čl. X. st. 6.*). Found on the way: *u ranom 19. veku* was *devetnaestu*, *pred 20. vekom* *dvadesetom*
-- **Checked:** 899 sentences of two parliaments, the encyclopedias and SUK 1.1 with the century once in Arabic and once in Roman numerals: the same reading, but for the paragraphs of laws, which are no centuries
-- **Tests:** `a_century_in_roman_numerals_is_an_ordinal` (`src/common/text/numbers/tests.rs`)
+- **Reported:** the maintainer's answers of 2026-12-28 (*Other Roman numerals: yes*; those that are no ordinals as plain numbers)
+- **Was:** *II. svjetski rat* was *i i svjetski rat*, *Ivan Pavao II.* *i i*, *Henrik VIII.* the word *viii*. With ordinary digits a ruler had an ordinal only in the nominative and the genitive and before a small letter: *O Ivanu Pavlu 2.* was *dva*
+- **Now:** a numeral up to 39 is read as the ordinary number: *drugi svjetski rat, u trećoj gimnaziji, glava treća, prvi i drugi*, and *Rocky II* dva, *Poglavlje IV* četiri. Rulers and popes have the ordinal in every case (*pape Ivana Pavla drugog, Elizabeti drugoj, Karlo peti Habsburški*), with Roman and with ordinary digits; Slovenian has rulers for the first time. Letters stay letters: *I. Kant, Ivan V. uhićen je, V. d. direktorja*, the Slovenian *V Ljubljani*, the conjunction *I*. *VI* is the pronoun before a verb in *-te* and in capitals. Found on the way: *u 2. svjetski rat, u 2. mirovinski stup* were *drugoj*
+- **Checked:** old engine against new on two parliaments, SUK 1.1 and the golden texts: 152 sentences moved, each one read, all of them numerals or *u 2. … stup*. 28 encyclopedia articles on rulers, popes and wars in the four languages: 1,189 numerals read, 17 left, 5 of them rightly (*Panzer V, raketa V-2*). Of 11,803 Croatian and Serbian ordinals written in Roman numerals 302 are not read as in digits, most of them a single letter where nothing shows that it is a number. 400 KB of numerals: 0.4 s. The add-on carries the period and the slash of *I., II. i III. razred* and *XIX./XX. stoljeće* past NVDA, as it does behind digits
+- **Tests:** `a_roman_numeral_is_read_as_the_ordinary_number`, `initials_and_letters_are_no_roman_numerals`, `rulers_have_their_ordinal_in_every_case` (`src/common/text/numbers/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** *U XIX. stoljeću*
+- **To confirm:** *Papa Ivan Pavao II. rođen je prije II. svjetskog rata.*, *Rocky II*
 
-### I-217 STA in capitals was the word *sta*
+### I-219 The question word *šta*, written STA, was spelled
 
-- **Where:** Croatian, Serbian, Bosnian, Slovenian
-- **Reported:** the maintainer's answer in the listening test, 2026-12-28
-- **Was:** *Izvor: STA* was *izvor sta*
-- **Now:** spelled, also alone. In a text of capitals it stays the word: the Slovenian verb (*KI STA JI SKUPAJ*) and *šta* without its diacritic (*STA RADIS*)
-- **Checked:** SUK 1.1: STA is the agency in every sentence in small letters (30) and the verb in every one in capitals (4)
+- **Where:** Croatian, Serbian, Bosnian
+- **Reported:** the maintainer's note in the listening test, 2026-12-28 (*STA RADIS?, STA TO RADIS?, STA IMA?, STA CES DANAS RADITI?*)
+- **Was:** those four were the word already, but *Ma STA RADIS, STA radis?, STA ima novo?, STA IMA, Marko?* and *STA?* were spelled
+- **Now:** the word, as it is written (*sta*): in a question, before *to, da, li, god, ces* and the like or a verb in the second person, and in a sentence of capitals. The agency is spelled, now also in capitals behind its own words (*IZVOR: STA, AGENCIJA STA*). Slovenian is unchanged
+- **Checked:** the two parliaments, SUK 1.1 and the golden texts: no sentence with STA moved
 - **Tests:** `sta_is_the_agency_or_the_word_by_the_sentence` (`src/common/languages/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** *Izvor: STA*
+- **To confirm:** *Ma STA RADIS?*
 
 ### I-203 A long silence before a long text with many versions
 
@@ -58,7 +58,7 @@ Testers are named by role only.
 - **Where:** every language
 - **Reported:** a fifteenth code review of `beta`, 2026-12-27
 - **Was:** three capitals, two consonants and a vowel, were always a word: *fbi, mba, kpu*. BBC, USB and PDF were right. Slovenian ZDA was *zda*
-- **Now:** they are a word only where words begin so (SVE, TKO, DVA, PRO); any other is spelled. The beginnings are those of real words in hrLex and srLex, and in Sloleks for Slovenian. DNA and STA are told by their sentence (I-217)
+- **Now:** they are a word only where words begin so (SVE, TKO, DVA, PRO); any other is spelled. The beginnings are those of real words in hrLex and srLex, and in Sloleks for Slovenian. DNA and STA are told by their sentence (I-219)
 - **Checked:** SUK 1.1: of the Slovenian abbreviations of this shape ZDA is the commonest (314)
 - **Tests:** `three_capitals_that_open_no_word_are_spelled` (`src/common/text/frontend/tests.rs`)
 - **Fixed in:** the commit of this entry

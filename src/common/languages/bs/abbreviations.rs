@@ -4,7 +4,7 @@
 //!
 //! The same text in `hr`, `sr` and `bs`.
 
-use crate::text::Punctuation::{Colon, Comma, Semicolon};
+use crate::text::Punctuation::{Colon, Comma, Question, Semicolon};
 use crate::text::clauses::Clause;
 use crate::text::cyrillic::to_latin;
 use crate::text::frontend::letters::is_base_letter;
@@ -27,6 +27,32 @@ const TO_THE_BOTTOM: [&str; 10] = ["do", "dno", "dna", "dnu", "dnom", "ispod", "
 const WITH_A_BOTTOM: &[&str] = &[
     "jezera", "mora", "rijeke", "reke", "oceana", "okeana", "bazena", "broda", "posude", "čaše", "jame", "bunara",
     "kanala", "doline",
+];
+
+/// What stands before the name of an agency, by the beginnings of the words: IZVOR: STA,
+/// AGENCIJA STA.
+const BEFORE_AN_AGENCY: [&str; 4] = ["agencij", "izvor", "novinar", "dopisni"];
+
+/// The agencies that stand beside STA: STA, HINA i APA.
+const AGENCIES: [&str; 10] = ["hina", "apa", "tanjug", "fena", "srna", "beta", "ansa", "mina", "mia", "reuters"];
+
+/// What stands before šta in its question: Ma STA RADIS?
+const BEFORE_A_QUESTION: [&str; 16] =
+    ["a", "ma", "pa", "i", "e", "ej", "ali", "o", "u", "na", "za", "bre", "de", "hej", "alo", "no"];
+
+/// Behind šta, but not behind the agency, which has the third person.
+#[rustfmt::skip]
+const BEHIND_STA: &[&str] = &[
+    "da", "li", "god", "ću", "cu", "ćeš", "ces", "ćemo", "cemo", "ćete", "cete", "sam", "si", "smo", "ste",
+    "radis", "imas", "hoces", "mislis", "znas", "gledas", "cekas", "pricas", "kazes", "mozes", "zelis", "trebas",
+    "pises", "slusas", "govoris",
+];
+
+/// Before šta in a sentence that asks nothing itself: Ne znam STA ima novo.
+#[rustfmt::skip]
+const BEFORE_STA: &[&str] = &[
+    "znam", "znaš", "znas", "zna", "znamo", "znate", "znaju", "reci", "recite", "kaži", "kazi", "pitam", "pitaj",
+    "pita", "vidi", "vidiš", "vidis", "vidim", "gledaj", "slušaj", "slusaj", "pogodi", "bilo",
 ];
 
 /// The beginnings of the number words and the units the number reader writes.
@@ -59,9 +85,9 @@ struct Written {
 /// - alone it is the word; with an ending or a word written on it is the acid (DNA-a,
 ///   DNA-TEST, mtDNA).
 ///
-/// STA is the news agency, es te a (the maintainer's answer of 2026-12-28; I-217), also
-/// alone, but not in a text of capitals, where it is mostly šta without its diacritic
-/// (STA RADIS).
+/// STA is the news agency, es te a, also alone, or šta in capitals without its diacritic
+/// (the maintainer's note of 2026-12-28; I-219): see `is_question_word()`. The word is
+/// read as it is written, sta, as RADIS is.
 pub fn mark_clauses(clauses: &mut [Clause]) {
     let written = |clause: &Clause| clause.text.windows(3).any(|letters| is_dna(letters) || is_sta(letters));
     if !clauses.iter().any(written) {
@@ -111,7 +137,7 @@ fn mark_sentence(sentence: &mut [Clause]) {
         };
         let with_ending = hyphen(Some(word.end)) && letter(Some(word.end + 1));
         if is_sta(&text[word.begin..word.end]) {
-            if with_ending || capitals <= 2 * small {
+            if with_ending || !is_question_word(sentence, &words, i, capitals > 2 * small) {
                 sentence[word.clause].text.insert(word.end, LETTER_CODE_MARK);
             }
             continue;
@@ -140,6 +166,42 @@ fn mark_sentence(sentence: &mut [Clause]) {
             }
         }
     }
+}
+
+/// Whether STA at `i` is šta: at the head of a question (STA?, Ma STA RADIS?, Marko, STA ima
+/// novo?), before a word that only šta has behind it (STA da radim), beside another word in
+/// capitals (STA RADIS, Marko) and in a text of `capitals`. The agency is what stands behind
+/// IZVOR or AGENCIJA or beside another agency.
+fn is_question_word(sentence: &[Clause], words: &[Written], i: usize, capitals: bool) -> bool {
+    let next = words.get(i + 1).filter(|next| next.clause == words[i].clause);
+    let previous = i.checked_sub(1).map(|at| &words[at]);
+    let is = |word: Option<&Written>, list: &[&str]| word.is_some_and(|word| list.contains(&word.word.as_str()));
+    let of_an_agency =
+        |word: Option<&Written>| word.is_some_and(|w| BEFORE_AN_AGENCY.iter().any(|stem| w.word.starts_with(stem)));
+    // (Javljaju STA i Hina, FENA, STA)
+    let beside = |word: Option<&Written>, past: Option<&Written>| {
+        is(word, &AGENCIES) || is(word, &["i", "ili", "te"]) && is(past, &AGENCIES)
+    };
+    if of_an_agency(previous)
+        || beside(words.get(i + 1), words.get(i + 2))
+        || beside(previous, i.checked_sub(2).map(|at| &words[at]))
+    {
+        return false;
+    }
+    if capitals {
+        return true;
+    }
+    let asks = sentence.last().is_some_and(|clause| clause.punct == Question);
+    let behind_comma = previous
+        .is_some_and(|word| word.clause < words[i].clause && next.is_some() && sentence[word.clause].punct == Comma);
+    let led_in = i <= 2 && words[..i].iter().all(|word| is(Some(word), &BEFORE_A_QUESTION));
+    let head = led_in && (next.is_some() || words.len() == i + 1) || behind_comma;
+    let person = next.is_some_and(|word| word.word.ends_with('š') && word.word.chars().count() > 3);
+    asks && head
+        || person
+        || is(next, BEHIND_STA)
+        || next.is_some_and(|word| word.capitals && word.end - word.begin > 1)
+        || next.is_some() && is(previous, BEFORE_STA)
 }
 
 /// Whether a word of the acid stands next to the word at `i`, past a conjunction (DNA I RNA).

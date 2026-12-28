@@ -200,8 +200,8 @@ def carried_periods(text):
 
 def may_rewrite(text):
 	"""Whether filter_text() could change `text`: most texts have no digit, no
-	voice tag and no soft hyphen."""
-	return any(c == "`" or c == _signs.SOFT_HYPHEN or c.isdigit() for c in text)
+	voice tag, no soft hyphen and no list of Roman numerals."""
+	return any(c == "`" or c == _signs.SOFT_HYPHEN or c.isdigit() for c in text) or _signs.has_roman_sign(text)
 
 
 def filter_text(text, language, context):

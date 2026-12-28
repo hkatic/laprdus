@@ -4,8 +4,9 @@
 //! jedna kuća, dvije kuće, jedan euro, dva eura, pet stepeni Celzijusa,
 //! hiljadu tristo sedamnaest).
 
+use super::rulers;
 use crate::text::numbers::cardinal::{Numerals, SOUTH_SLAVIC_SCALES, ScaleAgreement};
-use crate::text::numbers::roman::{self, Centuries};
+use crate::text::numbers::roman::{self, Centuries, Romans};
 use crate::text::numbers::scan::{
     ChainLink, Decimal, DecimalRange, Link, Next, OrdinalChain, Out, Prev, Text, Unit, UnitAt, UnitRange, group_value,
     is_year, join_parts, last_digit, last_token, latin, latin_word, part_break, read_glued_minus, say, small_value,
@@ -870,35 +871,9 @@ fn own_ending(noun: &str) -> Option<&'static str> {
     }
 }
 
-/// The ending of the ordinal behind the name of a ruler or a pope: Karlo 5. bio je
-/// car, Elizabeta 2. umrla je. Only these names: Parlament 5. primjećuje is the
-/// number of a paragraph.
+/// The ending of the ordinal behind the name of a ruler or a pope (`rulers.rs`): Karlo 5.
+/// bio je car, Elizabeta 2. umrla je.
 fn ruler_ending(t: Text, start: usize, after: usize, number: &str) -> Option<&'static str> {
-    #[rustfmt::skip]
-    const KINGS: &[&str] = &[
-        "aleksandar", "andrija", "bela", "benedikt", "boleslav", "dmitar", "eduard", "ferdinand", "filip", "franjo",
-        "fridrik", "fridrih", "grgur", "gustav", "henrik", "henri", "inocent", "ivan", "jovan", "jakov", "josip",
-        "juraj", "karlo", "kazimir", "klement", "konstantin", "krešimir", "kristijan", "ladislav", "lav", "leopold",
-        "luj", "ludvig", "matija", "mehmed", "mihajlo", "miroslav", "murat", "nikola", "olaf", "oton", "pavao",
-        "pavle", "petar", "pio", "ramzes", "rikard", "ričard", "rudolf", "selim", "siksto", "stefan", "stjepan",
-        "sulejman", "šarl", "teodozije", "tomislav", "tvrtko", "urban", "uroš", "vilim", "vilijam", "vuk", "džordž",
-    ];
-    const QUEENS: [&str; 8] =
-        ["elizabeta", "jelisaveta", "katarina", "kristina", "margareta", "marija", "izabela", "kleopatra"];
-    /// Trg Ivana Pavla 2., smrt Elizabete 2.: the genitives that are not the name and
-    /// an -a
-    #[rustfmt::skip]
-    const OF_KINGS: &[&str] = &[
-        "pavla", "karla", "petra", "aleksandra", "dmitra", "mihajla", "tvrtka", "siksta", "pija", "franje", "nikole",
-        "matije", "andrije", "bele",
-    ];
-    /// Names of anybody, who has a day and not a number: Marija 12. ima ispit
-    #[rustfmt::skip]
-    const EVERYDAY: &[&str] = &[
-        "aleksandar", "andrija", "filip", "ivan", "izabela", "jakov", "josip", "jovan", "juraj", "karlo", "katarina",
-        "kristijan", "kristina", "margareta", "marija", "matija", "miroslav", "nikola", "pavao", "pavle", "petar",
-        "stefan", "stjepan", "tomislav", "uroš", "vuk",
-    ];
     #[rustfmt::skip]
     const BUSY: &[&str] = &[
         "ima", "nema", "nije", "ide", "neće", "će", "radi", "dolazi", "putuje", "mora", "može", "bi", "se", "i", "u",
@@ -910,17 +885,17 @@ fn ruler_ending(t: Text, start: usize, after: usize, number: &str) -> Option<&'s
     ];
     let prev = t.prev_word(start);
     let (name, capital) = latin_word(&prev.word);
-    let name = name.as_str();
     let value = small_value(number);
     if !(capital || prev.capital) || !(1..=30).contains(&value) {
         return None;
     }
+    let (nominative, ending) = rulers::ruler(&name, "")?;
     // (Papa Ivan Pavao 2. dolazi, kralj Petar 1. ide)
     let (before, before_capital) = latin_word(&t.prev_word(prev.begin).word);
-    let titled = ["papa", "kralj", "kraljica", "car", "carica", "knez", "ban", "sultan", "pape", "kralja", "kraljice"]
-        .contains(&before.to_lowercase().as_str())
-        || KINGS.contains(&before.as_str()) && (before_capital || t.prev_word(prev.begin).capital);
-    if EVERYDAY.contains(&name) && !titled {
+    let before_name = before_capital || t.prev_word(prev.begin).capital;
+    let titled = rulers::title(&before.to_lowercase(), "").is_some()
+        || before_name && rulers::ruler(&before, "").is_some_and(|(whole, _)| whole == before);
+    if name == nominative && rulers::EVERYDAY.contains(&nominative) && !titled {
         let next = t.next_word(after);
         let word = latin(next.word);
         let busy = BUSY.contains(&word.as_str())
@@ -930,17 +905,9 @@ fn ruler_ending(t: Text, start: usize, after: usize, number: &str) -> Option<&'s
             return Some("og");
         }
     }
-    let of_king = OF_KINGS.contains(&name) || name.strip_suffix('a').is_some_and(|name| KINGS.contains(&name));
-    let of_queen = name.strip_suffix('e').is_some_and(|name| QUEENS.contains(&format!("{name}a").as_str()));
-    if KINGS.contains(&name) {
-        Some("i")
-    } else if QUEENS.contains(&name) {
-        Some("a")
-    } else if of_king {
-        Some("og")
-    } else {
-        of_queen.then_some("e")
-    }
+    // (Dao je Ivanu 2. jabuke: only the first two cases without a title)
+    let plain = ["i", "a", "og", "e"].contains(&ending);
+    (plain || titled).then_some(ending)
 }
 
 /// The ending of the ordinal `number` at `start` before the word `verb`: a rank
@@ -1128,6 +1095,7 @@ fn ordinal_ending(t: Text, start: usize, after: usize, numbers: &[&str], next: &
         b'o' => either(is_masculine_o(next), "i", "o"), // prvo mjesto; prvi auto, prvi dio
         b'u' => either(locative, "om", "u"),      // na prvom mjestu; prvu nagradu
         b'i' if is_feminine_i(next) => either(locative || instrumental, "oj", "e"), // u prvoj noći; druge riječi
+        b'i' if is_adjective_ski(next) => "i",    // ušli su u drugi svjetski rat
         b'i' => either(locative, "oj", "i"),      // u prvoj godini; prvi koraci
         _ => either(is_feminine_i(next), "a", "i"), // prva stvar; treći članak
     };
@@ -1137,6 +1105,13 @@ fn ordinal_ending(t: Text, start: usize, after: usize, numbers: &[&str], next: &
         ["od", "do", "nakon", "poslije", "posle", "prije", "pre", "između", "izmedju", "oko", "iza"];
     let days = FROM.contains(&prev) && numbers.iter().all(|number| (1..=31).contains(&small_value(number)));
     if days && ["i", "u", "o"].contains(&ending) { "og" } else { ending }
+}
+
+/// Whether a word in -i is an adjective of a masculine noun and not the dative of a feminine
+/// one (u 1. točki): u 2. svjetski rat, na 1. politički skup (ISSUES.md I-220).
+fn is_adjective_ski(word: &str) -> bool {
+    let noun = ["puški", "freski", "maski", "daski", "kocki"].contains(&word);
+    !noun && ["ski", "ški", "ički"].iter().any(|tail| word.ends_with(tail))
 }
 
 /// The centuries in Roman numerals: u XIX. stoljeću, XX век.
@@ -1150,6 +1125,76 @@ const CENTURIES: Centuries = Centuries {
     joining: &["i", "ili", "te", "do", "odnosno", "a", "pa"],
     passage: [&["iz", "s", "sa", "od"], &["u", "na"]],
     without_period: true,
+};
+
+/// The other Roman numerals: II. svjetski rat, Ivan Pavao II., Glava III., Rocky II.
+const ROMANS: Romans = Romans {
+    joining: &["i", "ili", "te", "do", "odnosno"],
+    ordinal_without_period: true,
+    is_part: |word| {
+        const STEMS: [&str; 8] =
+            ["poglavlj", "potpoglavlj", "odjelj", "odelj", "stupnj", "svesk", "aneks", "kategorij"];
+        const FORMS: [&str; 19] = [
+            "glava", "glave", "glavi", "glavu", "glavom", "knjiga", "knjige", "knjizi", "knjigu", "tom", "toma",
+            "svezak", "stupanj", "stepen", "stepena", "tip", "tipa", "faza", "faze",
+        ];
+        label(word).is_some() || FORMS.contains(&word) || STEMS.iter().any(|stem| word.starts_with(stem))
+    },
+    is_named: |word| {
+        const MORE: [&str; 8] = ["tipa", "tipu", "tipom", "faze", "fazu", "grupe", "grupu", "skupine"];
+        label(word).is_some()
+            || [LABELS, NUMBERED_NAMES, &DECIMAL_LABEL_FORMS, &MORE].iter().any(|words| words.contains(&word))
+            || DECIMAL_LABELS.iter().any(|stem| word.starts_with(stem))
+    },
+    governs: |word| {
+        [WITH_GENITIVE, WITH_LOCATIVE, WITH_DATIVE, WITH_INSTRUMENTAL, &["kroz", "niz", "uz", "i", "a"]]
+            .iter()
+            .any(|words| words.contains(&word))
+    },
+    numbered: &[
+        "gimnazij",
+        "razred",
+        "osnovn",
+        "brigad",
+        "gardijsk",
+        "hrvatsk",
+        "srpsk",
+        "bosansk",
+        "lig",
+        "mirovinsk",
+        "svjetsk",
+        "svetsk",
+        "kongres",
+        "sabor",
+        "stupanj",
+        "stupnj",
+        "stepen",
+        "klas",
+        "kategorij",
+        "faz",
+        "divizij",
+        "bataljun",
+        "bataljon",
+        "korpus",
+        "križarsk",
+        "sjednic",
+        "sednic",
+        "saziv",
+        "policijsk",
+        "simfonij",
+        "međunarodn",
+    ],
+    capital_adjectives: &["svjetsk", "svetsk", "vatikansk", "lateransk", "balkansk", "punsk", "srpsk", "križarsk"],
+    ruler: rulers::ruler,
+    title: rulers::title,
+    everyday: rulers::EVERYDAY,
+    byname: rulers::byname,
+    royal: rulers::ROYAL,
+    dynasties: rulers::DYNASTIES,
+    written_endings: &[
+        "i", "a", "o", "og", "oga", "om", "ome", "im", "ih", "e", "u", "oj", "ti", "ta", "to", "tog", "toj",
+    ],
+    ordinal,
 };
 
 /// The text with the abbreviation of a century written out in the case of its ordinal: iz
@@ -5034,11 +5079,19 @@ impl Grammar for Numbers {
         ordinal_before(r, t, start, end, after)
     }
 
-    fn write_out<'a>(&self, text: &'a str) -> Cow<'a, str> {
-        match roman::centuries(text, &CENTURIES) {
-            Cow::Borrowed(text) => write_out_centuries(text),
-            Cow::Owned(text) => Cow::Owned(write_out_centuries(&text).into_owned()),
-        }
+    fn write_out<'a>(&self, r: &NumberReader, text: &'a str) -> Cow<'a, str> {
+        let and_then = |text: Cow<'a, str>, next: &dyn Fn(&str) -> Option<String>| match next(&text) {
+            Some(changed) => Cow::Owned(changed),
+            None => text,
+        };
+        let changed = |text: Cow<str>| match text {
+            Cow::Owned(text) => Some(text),
+            Cow::Borrowed(_) => None,
+        };
+        let text = roman::centuries(text, &CENTURIES);
+        // (čl. 28. st. IV. is a paragraph once it is st. 4.)
+        let text = and_then(text, &|text| changed(roman::numerals(r, text, &ROMANS)));
+        and_then(text, &|text| changed(write_out_centuries(text)))
     }
 
     fn is_command(&self, t: Text, start: usize, next: usize) -> bool {

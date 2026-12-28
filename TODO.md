@@ -38,17 +38,21 @@ Left for later:
 
 ## The results of the listening test (2026-12-28)
 
-Two rounds on one day. The maintainer confirmed I-204 to I-210 and I-212 to I-216, and I-202 for Croatian; they are removed from here and from ISSUES.md. From the answers to the questions:
+Three rounds on one day. The maintainer confirmed I-204 to I-210 and I-212 to I-218, and I-202 for Croatian; they are removed from here and from ISSUES.md. From the third round:
 
-- [x] *STA* in capitals is spelled (I-217; the commit of this entry)
-- [x] A century in Roman numerals is an ordinal (I-218; the commit of this entry)
+- [x] *STA* is also *šta* without its diacritic, and then a word (I-219; the commit of this entry)
+- [x] Roman numerals are read as numbers, a ruler's as an ordinal (I-220; the commit of this entry)
 
-Decision: a noun is read as it is written (*21 učenika* is not corrected to *21 učenik*).
+Decisions: a noun is read as it is written (*21 učenika* is not corrected to *21 učenik*); *STA* the word is *sta*, not *šta*; Roman numerals that are no ordinals (*Rocky II, Poglavlje IV*) are plain numbers.
 
 Questions:
 
-- [ ] For the maintainer: other Roman numerals are still read by their letters, *II. svjetski rat* as *i i svjetski rat*, *Ivan Pavao II.* as *i i*. Should they be ordinals too?
 - [ ] For the Slovenian tester: should *st.* be read as *stoletja, stoletju* (*v 18. st.*)? It is *v osemnajstem st.* now. And should *DNA* be spelled? It is the word *dna*
+
+Left for later (Roman numerals):
+
+- [ ] A single letter where nothing says it is a number: *Grand Theft Auto V, iPhone X, I. Uvod*, and *Elizabeta I.* or *Filip V.* where the sentence does not speak of rulers
+- [ ] *II. SVJETSKI RAT* in capitals is *dva, svjetski rat*, as with *2.*; numerals above 39; *XII. 2025.* without a day; the mode that reads digits one by one
 
 ## A fifteenth code review of `beta` (2026-12-27)
 

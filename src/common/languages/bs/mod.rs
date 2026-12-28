@@ -9,6 +9,7 @@ pub mod frontend;
 pub mod lexicon;
 pub mod numerals;
 pub mod phonemize;
+mod rulers;
 pub mod stress;
 pub mod verbs;
 pub mod words;

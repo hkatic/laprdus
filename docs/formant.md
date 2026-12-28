@@ -1953,12 +1953,14 @@ language (`rules()`, the `Frontend` there).
   where *ZDA* and *PSA* are spelled although *zdi* and *psa* are words: SUK 1.1
   has them 314 and 11 times, always the abbreviation. *STA*, the
   news agency, is spelled, but a word in a text of capitals: the Slovenian verb,
-  and *šta* without its diacritic (`abbreviations.rs` of the four languages; I-217;
+  and *šta* without its diacritic (`abbreviations.rs` of the four languages;
   in SUK 1.1 the agency in all 30 sentences in small letters, the verb in all 4 in
-  capitals). *DNA* is the acid or the genitive of *dno* by its sentence in Croatian,
-  Serbian and Bosnian (the maintainer's answer of 28 December 2026), and a word in
-  Slovenian. In a sentence of small letters
-  it is spelled, but behind *do, dno, ispod* and the like; in a text of capitals it
+  capitals). In Croatian, Serbian and Bosnian it is also the word in a question and
+  before what only *šta* has behind it (*Ma STA RADIS, STA radis?, STA?*), and the
+  agency in capitals behind its own words (*IZVOR: STA*; I-219, 28 December 2026).
+  *DNA* is the acid or the genitive of *dno* by its sentence in Croatian, Serbian and
+  Bosnian (the maintainer's answer of 28 December 2026), and a word in Slovenian. In a
+  sentence of small letters it is spelled, but behind *do, dno, ispod* and the like; in a text of capitals it
   is the word, but next to a word of the acid (*DNA TEST, ANALIZA DNA*); alone it is
   the word. Read on the encyclopedias of the three languages: 201 of 201 sentences
   with *DNA* are spelled, and none of 90 with *dna*. With the whole sentence in
@@ -8841,7 +8843,20 @@ its preposition before a sign and an abbreviation too (*od 1 do 2 €* od jednog
 A number of up to two digits before *st.* is the ordinal of a century in the case the word
 before it asks for (*iz 18. st.* iz osamnaestog, *u 20. st.* u dvadesetom, *početkom 19.
 st.* devetnaestog; Slovenian *v 18. st.* v osemnajstem), but not before another number (*5.
-st. 2.*, a law's). The abbreviation itself is read as it is written, as every other.
+st. 2.*, a law's). In Croatian, Serbian and Bosnian the abbreviation is read out (*iz
+osamnaestog stoljeća*; I-215), in Slovenian as it is written, as every other.
+
+A Roman numeral up to 39 is read as the ordinary number (28 December 2026, I-218, I-220):
+*u XIX. stoljeću* u devetnaestom, *II. svjetski rat* drugi, *Glava III. Ustava* glava treća,
+*Rocky II* dva. It is written in digits before the numbers are read, so it has the grammar of
+*2. svjetski rat*. A single *I, V, X* is mostly a word or an initial (*I. Kant*, the Slovenian
+*V Ljubljani*), and counts only with its period before the noun of an ordinal, behind a part
+of a book, or behind a ruler. Rulers and popes have the ordinal in every case (*Ivana Pavla
+drugog, Elizabeti drugoj, z Janezom Pavlom drugim*), by a list of names; a name that anybody has
+(*Ivan V. uhićen je*) only where the sentence speaks of rulers. In 28 encyclopedia articles on
+rulers, popes and wars in the four languages 1,189 numerals are read so and 17 stay letters,
+5 of those rightly (*Panzer V*). In SUK 1.1 and the transcripts of two parliaments every single
+letter that is a word or an initial stayed.
 
 Old engine against new on 60,000 pieces with a number from each parliament's transcripts
 and the 8,867 sentences with a number of SUK 1.1: 51 Croatian, 5 Serbian and 2 Slovenian

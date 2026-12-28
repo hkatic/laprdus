@@ -579,6 +579,9 @@ def test_signs():
         ("1/2 žličice", "1%s2 žličice" % s, 100),
         ("+385/91/234-5678", "+385%s91%s234-5678" % (s, s), 100),
         ("7.listopada", "7%slistopada" % l, 100),
+        ("I., II. i III. razred", "I%s, II. i III. razred" % p, 300),
+        ("XIX./XX. stoljeće", "XIX%s%sXX. stoljeće" % (p, s), 100),
+        ("I/II razred", "I%sII razred" % s, 100),
         ("Račun 125.pdf", "Račun 125%spdf" % l, 100),
         ("20 °C", "20 %sC" % d, None),
         ("17°–19°C", "17%s–19%sC" % (d, d), None),
@@ -599,6 +602,7 @@ def test_signs():
     for text in (
         "20 %", "5 + 3", "5 °", "10 % - 20 %", "10-15", "-5", "datoteka.txt", "konec.", "A/B", "PS/2", "1. mjesto",
         "2.5", "2,5", "https://a.hr/b", "10–15", "3 - 2", "°C", "360° pogled", "20 °Č",
+        "II. razred", "HI./XX", "I/O", "Vitamin C., B",
     ):
         check("%a is left alone" % text, out(text) == text)
     # The Slovenian table makes a word of the decimal comma
