@@ -141,7 +141,7 @@ pub fn byname(word: &str) -> Option<&'static str> {
         "jagelović", "komnen", "paleolog", "barbaros", "romanov", "habsburgov", "trpimirović", "šubić", "balšić",
         "branković", "bourbon", "burbon", "sforza", "aleksejevič", "emanuel", "adolf", "august", "albert", "viljem",
         "mudr", "lijep", "lep", "smjel", "smel", "pobožn", "hrabr", "osvajač", "mlađ", "starij", "debel", "katolič",
-        "bonapart", "oslobodi", "ujedinitelj", "pravedn", "lavlj",
+        "bonapart", "oslobodi", "ujedinitelj", "pravedn", "lavlj", "tvrtković", "tomašević",
     ];
     const ENDINGS: [(&str, &str); 9] = [
         ("i", "i"),
@@ -159,5 +159,10 @@ pub fn byname(word: &str) -> Option<&'static str> {
         let ending = &word[at + stem.len()..];
         ENDINGS.iter().find(|(tail, _)| at + stem.len() > 3 && *tail == ending).map(|&(_, ordinal)| ordinal)
     });
-    adjective.or_else(|| NAMES.iter().any(|stem| word.starts_with(stem)).then_some(""))
+    // Ivan IV. Grozni, Sulejmana I. Veličanstvenog (ISSUES.md I-254)
+    let epithet = ["grozn", "veličanstven", "siln", "star"].iter().find_map(|stem| {
+        let ending = word.strip_prefix(stem)?;
+        ENDINGS.iter().find(|(tail, _)| *tail == ending).map(|&(_, ordinal)| ordinal)
+    });
+    adjective.or(epithet).or_else(|| NAMES.iter().any(|stem| word.starts_with(stem)).then_some(""))
 }

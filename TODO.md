@@ -64,6 +64,27 @@ Left for later (Roman numerals):
 - [ ] A single letter where nothing says it is a number: *Grand Theft Auto V, iPhone X, I. Uvod*, and *Elizabeta I.* or *Filip V.* where the sentence does not speak of rulers
 - [ ] *II. SVJETSKI RAT* in capitals is *dva, svjetski rat*, as with *2.*; numerals above 39; *XII. 2025.* without a day; the mode that reads digits one by one
 
+## A seventeenth code review of `beta` (2026-12-28)
+
+Nineteen findings, I-236 to I-254, all in the reading of numbers, all fixed on 2026-12-28 in one commit. To confirm by ear:
+
+1. [x] Long lines of numbers with commas (I-236)
+2. [x] File numbers and lottery numbers are no telephone numbers (I-237)
+3. [x] Scales, ranges of dates and hours with blanks around the dash, *08-16h*, *od 100 - 200* (I-238 to I-242)
+4. [x] Months with a capital (I-243)
+5. [x] Agreement: *1 teško ozlijeđena osoba, po 1 tabletu, 2 KM, 5. protest, 1. polufinale, 1 kći* (I-244 to I-249)
+6. [x] Words made with a number: *1000-godišnji, 90ih, 70%-tni* (I-250 to I-252)
+7. [x] Roman numerals: *Heroj II svetskog rata, Ivan IV. Grozni* (I-253, I-254)
+
+A question for the maintainer:
+
+- [ ] *1. finale* is *prvi finale* (Školski rječnik, decided with I-50), but *1. polufinale* is *prvo polufinale* now, as people write it. In the same newspapers *finale* is neuter too (*prvo finale, veliko finale*, about 100 times to 1). Should it be *prvo finale*?
+
+Left for later:
+
+- [ ] *Golf IV generacije* is *golf četiri generacije*: a car has its number behind its name
+- [ ] A month in capitals in the nominative (*7. LISTOPAD*) still ends the sentence behind the number
+
 ## A sixteenth code review of `beta` (2026-12-28)
 
 Fourteen findings, I-221 to I-234, all fixed on 2026-12-28 in one commit. Nine of them came with the Roman numerals and the nouns behind 21 of the same day (I-206, I-220). The maintainer confirmed I-221 and I-224 to I-233 the same day. Three with nothing to hear are left:

@@ -308,6 +308,41 @@ Tests: the ten from `a_number_agrees_across_a_conjunction` on in
 Tests: the nine from `a_sign_before_a_number_is_no_letter` on in
 `src/common/text/numbers/tests.rs`, and its last ten for I-221 to I-233.
 
+### Blanks around a dash, capitals, adverbs, endings on digits (2026-12-28, I-236 to I-254)
+
+- **`spacing.rs` runs before the numbers are read**, behind `dates::normalize()`: it writes what
+  stands apart as the form that the rules know, so that no rule has to know the blanks. The table
+  at its head has every form: *15. 3. – 20. 3.*, *8.00 - 16.00*, *08-16h*, *od 100 - 200*,
+  *1:25 000*, *12. TRAVNJA*. A new form of a range with blanks goes there, not into
+  `number_at()`. What a language says about it is its `RangeWords` (`Grammar::range_words()`,
+  `RANGES` in `numerals.rs`): the words that ask for a range and what they put for the dash, the
+  words of time, the months. A language without it reads as before.
+- **It needs a reason**: a word of time or the *h* beside hours, *od* or *između* before plain
+  numbers, a second date later than the first. *Šifra 08-16* and *Karta 20 - Novo* stay.
+- **Months with a capital** (I-243): only the genitive, only behind a day and its period. *Marta,
+  Maja, Juna, Jula, Augusta* are names: with a year behind them, or in capitals without a surname.
+- **Telephone numbers** (I-237): a domestic number with a slash or in pairs is one only behind a
+  telephone word (`is_named()` in `phone.rs`).
+- **Adverbs** (I-244): `counted_behind()` of `hr`, `sr`, `bs`, `past_adverbs()` of `sl`: 1 and 2 agree
+  with the word behind *teško, vrlo, malo*. A missing adverb goes into `ADVERBS`; a word that shows
+  that nothing is counted (*1 malo kasnije*) into `LATER`.
+- **1 before a word in -u** (`hr`, `sr`, `bs`; I-245): `is_feminine_in_u()`, only behind *u, na, po*; a
+  masculine noun that comes out as *jednu* goes into its `MASCULINE`.
+- ***KM*** in capitals (I-246): `is_mark()`; *km* is the kilometre, and so is *KM* before */H* or in a
+  line of capitals.
+- **Gender** (I-247 to I-249): `is_feminine_i()` has the tails of the masculines (*-test, -fest, -rest*);
+  *polufinale* is neuter by usage, *finale* masculine by the dictionary; `MOTHER_AND_DAUGHTER`.
+- **Endings written on to the digits** (I-251): `with_ending()` and `compound_word()` (`sl`
+  `compounded()`) take them without the hyphen too, but no letter alone, no *em*, no name of the
+  net, and of the compounds only the parts in `GLUED`, which are no words of their own.
+- ***70%-tni*** (I-252): `percent_adjective()`, asked before every unit sign.
+- **A Roman numeral behind a capital** (I-253) is a name's number, but not before a noun that
+  ordinals count, since every word that begins a sentence has a capital; an abbreviation (*ERM II*)
+  keeps it.
+- **Length** (I-236): `is_grouping_comma()` looks at the numbers near it only.
+
+Tests: the last nineteen of `src/common/text/numbers/tests.rs`.
+
 ### Telephone numbers
 
 `convert()` of `src/common/text/numbers/phone.rs` runs before grammatical number rules
@@ -583,7 +618,7 @@ NVDA names (checked in the hr, sr, bs, sl and en tables, symbols and CLDR), and
 | `.` between a digit and a letter | U+2E33 | below *some* |
 | `/` | U+FF0F | between numbers, below *some* |
 | `.` and `/` behind a Roman numeral | the same two | *I., II. i III. razred*, *XIX./XX. stoljeće* (I-220), at the same levels |
-| `%` | U+FF05 | in a range only, both of them, below *most* |
+| `%` | U+FF05 | in a range, both of them (behind *od, između, med* with blanks around the dash too), and before the ending of *70%-tni*, below *most* |
 | `°` | U+2E30 | before C or F and in a range, every level |
 | `,` | U+066B | between digits, where the table does not keep it |
 | `-` | U+2011 | behind `.` `%` `‰` `°` `€` `$` `£` and before a digit, below *most* |

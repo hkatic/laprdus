@@ -1529,6 +1529,9 @@ fn the_carried_signs_of_a_number_are_themselves_again() {
         ("8\u{2024}- €", "8.- €"),
         ("10\u{FF05}\u{2011}20\u{FF05}", "10%-20%"),
         ("5 \u{FF05}\u{2010}10 \u{FF05}", "5 %-10 %"),
+        ("od 10 \u{FF05} - 20 \u{FF05}", "od 10 % - 20 %"),
+        ("70\u{FF05}-tni alkohol", "70%-tni alkohol"),
+        ("5 \u{FF05}-na raztopina", "5 %-na raztopina"),
         ("20 \u{2E30}C", "20 °C"),
         ("20 \u{02DA}C", "20 °C"),
         ("17\u{2E30}–19\u{2E30}C", "17°–19°C"),
@@ -4768,5 +4771,530 @@ fn the_joining_o_of_a_compound_is_said_once() {
         ] {
             assert_eq!(numbers(language, text), expected, "{language:?}");
         }
+    }
+}
+
+/// A number that begins with a zero is a telephone number only where its shape or a word beside
+/// it says so (ISSUES.md I-237).
+#[test]
+fn identifiers_and_lottery_numbers_are_no_telephone_numbers() {
+    assert_marked(&[
+        (Croatian, "KLASA: 023-01/24-01/5", "KLASA: nula dvadeset tri-nula jedan/dvadeset četiri-nula jedan/pet"),
+        (Serbian, "KLASA: 023-01/24-01/5", "KLASA: nula dvadeset tri-nula jedan/dvadeset četiri-nula jedan/pet"),
+        (Bosnian, "KLASA: 023-01/24-01/5", "KLASA: nula dvadeset tri-nula jedan/dvadeset četiri-nula jedan/pet"),
+        (Croatian, "Dobitni brojevi 07 11 23 30", "Dobitni brojevi nula sedam jedanaest dvadeset tri trideset"),
+        (Croatian, "Radno vrijeme 08-10 14-16", "Radno vrijeme osam do deset četrnaest do šesnaest"),
+        (Slovenian, "Št. 030-12/2023/4", "Št. nič trideset-dvanajst/dva tisoč triindvajset/štiri"),
+        (Croatian, "Tel. 01 23 45 67 8", "Tel. nula jedan, dvjesto trideset četiri, pet tisuća šesto sedamdeset osam"),
+        (Croatian, "021/33-44-55", "nula dvadeset jedan, tristo trideset četiri, četiristo pedeset pet"),
+        (Slovenian, "Tel. 01 23 45 67 8", "Tel. nič ena, dvesto štiriintrideset, pet tisoč šeststo oseminsedemdeset"),
+    ]);
+}
+
+/// The scale of a map with its thousands set off is no clock time (ISSUES.md I-238).
+#[test]
+fn the_scale_of_a_map_is_one_number() {
+    assert_marked(&[
+        (Croatian, "Mjerilo 1:25 000", "Mjerilo jedan:dvadeset pet tisuća"),
+        (Serbian, "Mjerilo 1:25 000", "Mjerilo jedan:dvadeset pet hiljada"),
+        (Bosnian, "Mjerilo 1:25 000", "Mjerilo jedan:dvadeset pet hiljada"),
+        (Slovenian, "Mjerilo 1:25 000", "Mjerilo ena:petindvajset tisoč"),
+        (Croatian, "Mjerilo 1:25.000", "Mjerilo jedan:dvadeset pet tisuća"),
+        (Serbian, "Mjerilo 1:25.000", "Mjerilo jedan:dvadeset pet hiljada"),
+        (Bosnian, "Mjerilo 1:25.000", "Mjerilo jedan:dvadeset pet hiljada"),
+        (Slovenian, "Mjerilo 1:25.000", "Mjerilo ena:petindvajset tisoč"),
+        (
+            Croatian,
+            "Mjerilo 1:50 000, 1:100 000 i 1:25000",
+            "Mjerilo jedan:pedeset tisuća, jedan:sto tisuća i jedan:dvadeset pet tisuća",
+        ),
+        (Croatian, "Karta 1:250.000", "Karta jedan:dvjesto pedeset tisuća"),
+        (Croatian, "Pobijedili su 1:25", "Pobijedili su jedan ¦ dvadeset pet"),
+        (Croatian, "u 12:30", "u dvanaest ¦ trideset"),
+    ]);
+}
+
+/// A dash with a blank on both sides joins two dates as one without them (ISSUES.md I-239).
+#[test]
+fn two_dates_with_a_dash_between_blanks_are_a_range() {
+    assert_marked(&[
+        (
+            Croatian,
+            "15. 3. – 20. 3. 2024.",
+            "petnaestog ¦ trećeg do dvadesetog ¦ trećeg ¦ dvije tisuće dvadeset četvrte.",
+        ),
+        (
+            Slovenian,
+            "15. 3. – 20. 3. 2024.",
+            "petnajstega ¦ tretjega do dvajsetega ¦ tretjega ¦ dva tisoč štiriindvajset.",
+        ),
+        (
+            Croatian,
+            "1.7.2024. - 31.8.2024.",
+            "prvog ¦ sedmog ¦ dvije tisuće dvadeset četvrte do trideset prvog ¦ osmog ¦ dvije tisuće dvadeset četvrte.",
+        ),
+        (
+            Slovenian,
+            "1.7.2024. - 31.8.2024.",
+            "prvega ¦ sedmega ¦ dva tisoč štiriindvajset do enaintridesetega ¦ osmega ¦ dva tisoč štiriindvajset.",
+        ),
+        (Croatian, "1. 8. - 15. 8.", "prvog ¦ osmog do petnaestog ¦ osmog."),
+        (Serbian, "1. 8. - 15. 8.", "prvog ¦ osmog do petnaestog ¦ osmog."),
+        (Bosnian, "1. 8. - 15. 8.", "prvog ¦ osmog do petnaestog ¦ osmog."),
+        (Slovenian, "1. 8. - 15. 8.", "prvega ¦ osmega do petnajstega ¦ osmega."),
+        (Croatian, "15.3.–20.3.2024.", "petnaestog ¦ trećeg do dvadesetog ¦ trećeg ¦ dvije tisuće dvadeset četvrte."),
+        (
+            Croatian,
+            "20. 12. - 10. 1. 2025.",
+            "dvadesetog ¦ dvanaestog do desetog ¦ prvog ¦ dvije tisuće dvadeset pete.",
+        ),
+        (Croatian, "15/3/06 - 21/3/06", "petnaestog ¦ trećeg ¦ šeste do dvadeset prvog ¦ trećeg ¦ šeste"),
+    ]);
+}
+
+/// Opening hours by the word of time beside them, with a period or a colon, with the sign of the
+/// hour on one side or on both (ISSUES.md I-240).
+#[test]
+fn opening_hours_with_blanks_around_the_dash() {
+    assert_marked(&[
+        (Croatian, "Radno vrijeme: 8.00 - 16.00", "Radno vrijeme: osam ¦ nula nula do šesnaest ¦ nula nula"),
+        (Serbian, "Radno vrijeme: 8.00 - 16.00", "Radno vrijeme: osam ¦ nula nula do šesnaest ¦ nula nula"),
+        (Bosnian, "Radno vrijeme: 8.00 - 16.00", "Radno vrijeme: osam ¦ nula nula do šesnaest ¦ nula nula"),
+        (Croatian, "Radno vrijeme: 8:00 - 16:00", "Radno vrijeme: osam ¦ nula nula do šesnaest ¦ nula nula"),
+        (Serbian, "Radno vrijeme: 8:00 - 16:00", "Radno vrijeme: osam ¦ nula nula do šesnaest ¦ nula nula"),
+        (Bosnian, "Radno vrijeme: 8:00 - 16:00", "Radno vrijeme: osam ¦ nula nula do šesnaest ¦ nula nula"),
+        (Slovenian, "Delovni čas: 8.00 - 16.00", "Delovni čas: osem ¦ nič nič do šestnajst ¦ nič nič"),
+        (Slovenian, "Delovni čas: 8:00 - 16:00", "Delovni čas: osem ¦ nič nič do šestnajst ¦ nič nič"),
+        (Croatian, "Otvoreno 13:30h - 15:45", "Otvoreno trinaest ¦ trideset h do petnaest ¦ četrdeset pet"),
+        (Croatian, "Otvoreno 8h - 16h", "Otvoreno osam h do šesnaest h"),
+        (Croatian, "Ocjena 8.50 - odličan", "Ocjena osam·pedeset - odličan"),
+        (Croatian, "9:00 – 11:30", "devet ¦ nula nula do jedanaest ¦ trideset"),
+        (Croatian, "8:30 - 16:00", "osam ¦ trideset - šesnaest ¦ nula nula"),
+    ]);
+}
+
+/// The hours of a shift, 08-16h and 00-24, in a range (ISSUES.md I-241).
+#[test]
+fn hours_with_a_zero_in_front_are_a_range() {
+    assert_marked(&[
+        (Croatian, "08-16h", "osam do šesnaest h"),
+        (Slovenian, "08-16h", "osem do šestnajst h"),
+        (Croatian, "od 8-16h", "od osam do šesnaest h"),
+        (Slovenian, "od 8-16h", "od osem do šestnajst h"),
+        (Croatian, "22-06h", "dvadeset dva do šest h"),
+        (Croatian, "Dežurna ljekarna 00-24", "Dežurna ljekarna nula do dvadeset četiri"),
+        (Croatian, "Radno vrijeme: 08-16", "Radno vrijeme: osam do šesnaest"),
+        (Slovenian, "Odprto 08-16h", "Odprto osem do šestnajst h"),
+        (Croatian, "Šifra 08-16", "Šifra nula osam-šesnaest"),
+    ]);
+}
+
+/// The word before two numbers says that the dash between them is a range (ISSUES.md I-242).
+#[test]
+fn a_dash_between_blanks_behind_od_is_do() {
+    assert_marked(&[
+        (Croatian, "od 100 - 200", "od sto do dvjesto"),
+        (Serbian, "od 100 - 200", "od sto do dvesta"),
+        (Bosnian, "od 100 - 200", "od sto do dvjesto"),
+        (Slovenian, "od 100 - 200", "od sto do dvesto"),
+        (Croatian, "od 9 - 17 sati", "od devet do sedamnaest sati"),
+        (Slovenian, "od 9 - 17 ure", "od devet do sedemnajst ure"),
+        (Croatian, "od 1.000 - 2.000 eura", "od tisuću do dvije tisuće eura"),
+        (Croatian, "od 1,5 - 2,5 m", "od jedan zarez pet do dva zarez pet m"),
+        (Croatian, "od 10 % - 20 %", "od deset posto do dvadeset posto"),
+        (Croatian, "između 6 - 8 sati", "između šest i osam sati"),
+        (Croatian, "između 2 °C - 8 °C", "između dva stupnja Celzija i osam stupnjeva Celzija"),
+        (Slovenian, "med 2 °C - 8 °C", "med dvema stopinjama Celzija in osmimi stopinjami Celzija"),
+        (Slovenian, "med 6 - 8 stopinj", "med šest in osem stopinj"),
+        (Croatian, "Karta 20 - Novo", "Karta dvadeset - Novo"),
+    ]);
+}
+
+/// A month with a capital, or in capitals, behind its day (ISSUES.md I-243); a name that is
+/// spelled like a month stays one.
+#[test]
+fn a_month_with_a_capital_makes_a_date() {
+    assert_marked(&[
+        (Croatian, "Koncert je 12. TRAVNJA 2024.", "Koncert je dvanaestog travnja dvije tisuće dvadeset četvrte."),
+        (Serbian, "Koncert je 12. TRAVNJA 2024.", "Koncert je dvanaestog travnja dve hiljade dvadeset četvrte."),
+        (Bosnian, "Koncert je 12. TRAVNJA 2024.", "Koncert je dvanaestog travnja dvije hiljade dvadeset četvrte."),
+        (Croatian, "7. Listopada 2026.", "sedmog listopada dvije tisuće dvadeset šeste."),
+        (Serbian, "7. Listopada 2026.", "sedmog listopada dve hiljade dvadeset šeste."),
+        (Bosnian, "7. Listopada 2026.", "sedmog listopada dvije hiljade dvadeset šeste."),
+        (Serbian, "14. Decembra 2006. godine", "četrnaestog decembra dve hiljade šeste godine"),
+        (Slovenian, "7. Oktobra 2026", "sedmega oktobra dva tisoč šestindvajset"),
+        (Slovenian, "OD 1. DO 5. APRILA", "OD prvega do petega aprila"),
+        (Croatian, "10.-15. SVIBNJA", "desetog do petnaestog svibnja"),
+        (Croatian, "OD 1. DO 5. TRAVNJA", "OD prvog do petog travnja"),
+        (Croatian, "do 1. Siječnja 2016.", "do prvog siječnja dvije tisuće šesnaeste."),
+        (Croatian, "5. Maja 2024.", "petog maja dvije tisuće dvadeset četvrte."),
+        (Croatian, "1. Marta Horvat", "jedan. Marta Horvat"),
+        (Croatian, "1. MAJA HORVAT", "jedan. MAJA HORVAT"),
+        (Croatian, "1. Lipa", "jedan. Lipa"),
+    ]);
+}
+
+/// 1 and 2 agree with the word behind an adverb (ISSUES.md I-244).
+#[test]
+fn an_adverb_stands_between_the_number_and_its_noun() {
+    assert_marked(&[
+        (Croatian, "1 teško ozlijeđena osoba", "jedna teško ozlijeđena osoba"),
+        (Serbian, "1 teško ozlijeđena osoba", "jedna teško ozlijeđena osoba"),
+        (Bosnian, "1 teško ozlijeđena osoba", "jedna teško ozlijeđena osoba"),
+        (Croatian, "2 teško ozlijeđene osobe", "dvije teško ozlijeđene osobe"),
+        (Serbian, "2 teško ozlijeđene osobe", "dve teško ozlijeđene osobe"),
+        (Bosnian, "2 teško ozlijeđene osobe", "dvije teško ozlijeđene osobe"),
+        (Croatian, "1 vrlo velika kuća", "jedna vrlo velika kuća"),
+        (Serbian, "1 vrlo velika kuća", "jedna vrlo velika kuća"),
+        (Bosnian, "1 vrlo velika kuća", "jedna vrlo velika kuća"),
+        (Croatian, "2 malo veće kuće", "dvije malo veće kuće"),
+        (Serbian, "2 malo veće kuće", "dve malo veće kuće"),
+        (Bosnian, "2 malo veće kuće", "dvije malo veće kuće"),
+        (Croatian, "1 malo dijete", "jedno malo dijete"),
+        (Serbian, "1 malo dijete", "jedno malo dijete"),
+        (Bosnian, "1 malo dijete", "jedno malo dijete"),
+        (Croatian, "za 1-2 teško ozlijeđene osobe", "za jednu do dvije teško ozlijeđene osobe"),
+        (Serbian, "za 1-2 teško ozlijeđene osobe", "za jednu do dve teško ozlijeđene osobe"),
+        (Bosnian, "za 1-2 teško ozlijeđene osobe", "za jednu do dvije teško ozlijeđene osobe"),
+        (Croatian, "1 malo kasnije", "jedan malo kasnije"),
+        (Serbian, "1 malo kasnije", "jedan malo kasnije"),
+        (Bosnian, "1 malo kasnije", "jedan malo kasnije"),
+        (Croatian, "1 vrlo često", "jedan vrlo često"),
+        (Serbian, "1 vrlo često", "jedan vrlo često"),
+        (Bosnian, "1 vrlo često", "jedan vrlo često"),
+        (Slovenian, "1 hudo ranjen", "en hudo ranjen"),
+        (Slovenian, "2 hudo ranjeni osebi", "dve hudo ranjeni osebi"),
+        (Slovenian, "1 zelo velika hiša", "ena zelo velika hiša"),
+        (Slovenian, "1 malo kasneje", "ena malo kasneje"),
+    ]);
+}
+
+/// Behind a preposition a word in -u is the accusative of a feminine noun or the locative of
+/// another one (ISSUES.md I-245).
+#[test]
+fn po_1_tabletu_is_the_accusative() {
+    assert_marked(&[
+        (Croatian, "po 1 tabletu", "po jednu tabletu"),
+        (Serbian, "po 1 tabletu", "po jednu tabletu"),
+        (Bosnian, "po 1 tabletu", "po jednu tabletu"),
+        (Croatian, "u 1 šalicu", "u jednu šalicu"),
+        (Serbian, "u 1 šalicu", "u jednu šalicu"),
+        (Bosnian, "u 1 šalicu", "u jednu šalicu"),
+        (Croatian, "po 1 jabuku", "po jednu jabuku"),
+        (Serbian, "po 1 jabuku", "po jednu jabuku"),
+        (Bosnian, "po 1 jabuku", "po jednu jabuku"),
+        (Croatian, "po 21 kunu", "po dvadeset jednu kunu"),
+        (Serbian, "po 21 kunu", "po dvadeset jednu kunu"),
+        (Bosnian, "po 21 kunu", "po dvadeset jednu kunu"),
+        (Croatian, "s 1 tabletom", "s jednom tabletom"),
+        (Serbian, "s 1 tabletom", "s jednom tabletom"),
+        (Bosnian, "s 1 tabletom", "s jednom tabletom"),
+        (Croatian, "po 1 kap", "po jednu kap"),
+        (Serbian, "po 1 kap", "po jednu kap"),
+        (Bosnian, "po 1 kap", "po jednu kap"),
+        (Croatian, "za 1 noć", "za jednu noć"),
+        (Serbian, "za 1 noć", "za jednu noć"),
+        (Bosnian, "za 1 noć", "za jednu noć"),
+        (Croatian, "Imam 1 kćer", "Imam jednu kćer"),
+        (Serbian, "Imam 1 kćer", "Imam jednu kćer"),
+        (Bosnian, "Imam 1 kćer", "Imam jednu kćer"),
+        (Croatian, "po 1 zadatku", "po jednom zadatku"),
+        (Serbian, "po 1 zadatku", "po jednom zadatku"),
+        (Bosnian, "po 1 zadatku", "po jednom zadatku"),
+        (Croatian, "po 1 stanovniku", "po jednom stanovniku"),
+        (Serbian, "po 1 stanovniku", "po jednom stanovniku"),
+        (Bosnian, "po 1 stanovniku", "po jednom stanovniku"),
+        (Croatian, "u 1 satu", "u jednom satu"),
+        (Serbian, "u 1 satu", "u jednom satu"),
+        (Bosnian, "u 1 satu", "u jednom satu"),
+        (Croatian, "u 1 dućanu", "u jednom dućanu"),
+        (Serbian, "u 1 dućanu", "u jednom dućanu"),
+        (Bosnian, "u 1 dućanu", "u jednom dućanu"),
+        (Croatian, "u 1 primjerku", "u jednom primjerku"),
+        (Serbian, "u 1 primjerku", "u jednom primjerku"),
+        (Bosnian, "u 1 primjerku", "u jednom primjerku"),
+        (Croatian, "o 1 predmetu", "o jednom predmetu"),
+        (Serbian, "o 1 predmetu", "o jednom predmetu"),
+        (Bosnian, "o 1 predmetu", "o jednom predmetu"),
+        (Croatian, "s 1 riječju", "s jednom riječju"),
+        (Serbian, "s 1 riječju", "s jednom riječju"),
+        (Bosnian, "s 1 riječju", "s jednom riječju"),
+        (Croatian, "s 10 doza i 1 bočicu", "s deset doza i jednu bočicu"),
+        (Serbian, "s 10 doza i 1 bočicu", "s deset doza i jednu bočicu"),
+        (Bosnian, "s 10 doza i 1 bočicu", "s deset doza i jednu bočicu"),
+        (Croatian, "U selu je živjela 121 obitelj", "U selu je živjela sto dvadeset jedna obitelj"),
+        (Serbian, "U selu je živjela 121 obitelj", "U selu je živjela sto dvadeset jedna obitelj"),
+        (Bosnian, "U selu je živjela 121 obitelj", "U selu je živjela sto dvadeset jedna obitelj"),
+        (Slovenian, "za 1 noč", "za eno noč"),
+    ]);
+}
+
+/// KM is the mark of Bosnia and Herzegovina, km the kilometre (ISSUES.md I-246).
+#[test]
+fn the_convertible_mark_is_feminine() {
+    assert_marked(&[
+        (Croatian, "cijena 2 KM", "cijena dvije KM"),
+        (Serbian, "cijena 2 KM", "cijena dve KM"),
+        (Bosnian, "cijena 2 KM", "cijena dvije KM"),
+        (Croatian, "1 KM", "jedna KM"),
+        (Serbian, "1 KM", "jedna KM"),
+        (Bosnian, "1 KM", "jedna KM"),
+        (Croatian, "102 KM", "sto dvije KM"),
+        (Serbian, "102 KM", "sto dve KM"),
+        (Bosnian, "102 KM", "sto dvije KM"),
+        (Croatian, "1-2 KM", "jedna do dvije KM"),
+        (Serbian, "1-2 KM", "jedna do dve KM"),
+        (Bosnian, "1-2 KM", "jedna do dvije KM"),
+        (Croatian, "za 1 KM", "za jednu KM"),
+        (Serbian, "za 1 KM", "za jednu KM"),
+        (Bosnian, "za 1 KM", "za jednu KM"),
+        (Croatian, "od 1 KM", "od jedne KM"),
+        (Serbian, "od 1 KM", "od jedne KM"),
+        (Bosnian, "od 1 KM", "od jedne KM"),
+        (Croatian, "5 KM", "pet KM"),
+        (Serbian, "5 KM", "pet KM"),
+        (Bosnian, "5 KM", "pet KM"),
+        (Croatian, "2 km", "dva km"),
+        (Serbian, "2 km", "dva km"),
+        (Bosnian, "2 km", "dva km"),
+        (Croatian, "Vožnja 2 KM/H", "Vožnja dva KM/H"),
+        (Serbian, "Vožnja 2 KM/H", "Vožnja dva KM/H"),
+        (Bosnian, "Vožnja 2 KM/H", "Vožnja dva KM/H"),
+    ]);
+}
+
+/// Nouns in -est that are no feminine i-stems (ISSUES.md I-247).
+#[test]
+fn protest_is_masculine() {
+    assert_marked(&[
+        (Croatian, "5. protest radnika", "peti protest radnika"),
+        (Serbian, "5. protest radnika", "peti protest radnika"),
+        (Bosnian, "5. protest radnika", "peti protest radnika"),
+        (Croatian, "Najavljen je 1 protest", "Najavljen je jedan protest"),
+        (Serbian, "Najavljen je 1 protest", "Najavljen je jedan protest"),
+        (Bosnian, "Najavljen je 1 protest", "Najavljen je jedan protest"),
+        (Croatian, "1. kompost", "prvi kompost"),
+        (Serbian, "1. kompost", "prvi kompost"),
+        (Bosnian, "1. kompost", "prvi kompost"),
+        (Croatian, "1 manifest", "jedan manifest"),
+        (Serbian, "1 manifest", "jedan manifest"),
+        (Bosnian, "1 manifest", "jedan manifest"),
+        (Croatian, "1 filmfest", "jedan filmfest"),
+        (Serbian, "1 filmfest", "jedan filmfest"),
+        (Bosnian, "1 filmfest", "jedan filmfest"),
+        (Croatian, "1 vijest", "jedna vijest"),
+        (Serbian, "1 vijest", "jedna vijest"),
+        (Bosnian, "1 vijest", "jedna vijest"),
+        (Croatian, "1. vijest", "prva vijest"),
+        (Serbian, "1. vijest", "prva vijest"),
+        (Bosnian, "1. vijest", "prva vijest"),
+        (Croatian, "1 kost", "jedna kost"),
+        (Serbian, "1 kost", "jedna kost"),
+        (Bosnian, "1 kost", "jedna kost"),
+    ]);
+}
+
+/// Polufinale is neuter where it stands in the newspapers (prvo, drugo, veliko 123 times to 10 in
+/// SETimes, WikiMatrix and Tilde MODEL of OPUS), the Slovenian finale masculine (SSKJ²;
+/// ISSUES.md I-248).
+#[test]
+fn the_gender_of_finals() {
+    assert_marked(&[
+        (Croatian, "1. polufinale", "prvo polufinale"),
+        (Serbian, "1. polufinale", "prvo polufinale"),
+        (Bosnian, "1. polufinale", "prvo polufinale"),
+        (Croatian, "2. četvrtfinale", "drugo četvrtfinale"),
+        (Serbian, "2. četvrtfinale", "drugo četvrtfinale"),
+        (Bosnian, "2. četvrtfinale", "drugo četvrtfinale"),
+        (Croatian, "1 polufinale", "jedno polufinale"),
+        (Serbian, "1 polufinale", "jedno polufinale"),
+        (Bosnian, "1 polufinale", "jedno polufinale"),
+        (Slovenian, "1. polfinale", "prvi polfinale"),
+        (Slovenian, "1 finale", "en finale"),
+        (Slovenian, "V 1. polfinalu", "V prvem polfinalu"),
+    ]);
+}
+
+/// The nominatives of the r-stems, which look like other forms (ISSUES.md I-249).
+#[test]
+fn daughter_and_mother() {
+    assert_marked(&[
+        (Croatian, "1 sin i 1 kći", "jedan sin i jedna kći"),
+        (Serbian, "1 sin i 1 kći", "jedan sin i jedna kći"),
+        (Bosnian, "1 sin i 1 kći", "jedan sin i jedna kći"),
+        (Croatian, "1. kći", "prva kći"),
+        (Serbian, "1. kći", "prva kći"),
+        (Bosnian, "1. kći", "prva kći"),
+        (Croatian, "1 mati", "jedna mati"),
+        (Serbian, "1 mati", "jedna mati"),
+        (Bosnian, "1 mati", "jedna mati"),
+        (Croatian, "2. mati", "druga mati"),
+        (Serbian, "2. mati", "druga mati"),
+        (Bosnian, "2. mati", "druga mati"),
+        (Slovenian, "1 hči", "ena hči"),
+        (Slovenian, "1. hči", "prva hči"),
+        (Slovenian, "Imam 1 hčer", "Imam eno hčer"),
+        (Slovenian, "1 mati", "ena mati"),
+        (Slovenian, "1 oče", "en oče"),
+        (Slovenian, "1. oče", "prvi oče"),
+    ]);
+}
+
+/// A thousand takes no second joining vowel (ISSUES.md I-250).
+#[test]
+fn thousands_in_a_compound() {
+    assert_marked(&[
+        (Croatian, "1000-godišnja tradicija", "tisućugodišnja tradicija"),
+        (Serbian, "1000-godišnja tradicija", "hiljadugodišnja tradicija"),
+        (Bosnian, "1000-godišnja tradicija", "hiljadugodišnja tradicija"),
+        (Croatian, "1000-godišnjica", "tisućugodišnjica"),
+        (Serbian, "1000-godišnjica", "hiljadugodišnjica"),
+        (Bosnian, "1000-godišnjica", "hiljadugodišnjica"),
+        (Croatian, "2000-godišnji", "dvijetisućugodišnji"),
+        (Serbian, "2000-godišnji", "dvehiljadugodišnji"),
+        (Bosnian, "2000-godišnji", "dvijehiljadugodišnji"),
+        (Croatian, "5000-godišnja", "pettisućugodišnja"),
+        (Serbian, "5000-godišnja", "pethiljadugodišnja"),
+        (Bosnian, "5000-godišnja", "pethiljadugodišnja"),
+        (Croatian, "100-godišnja", "stogodišnja"),
+        (Serbian, "100-godišnja", "stogodišnja"),
+        (Bosnian, "100-godišnja", "stogodišnja"),
+        (Slovenian, "1000-letnica", "tisočletnica"),
+    ]);
+}
+
+/// An ending or the second part of a compound without the hyphen; a letter alone and a name of
+/// the net are none (ISSUES.md I-251).
+#[test]
+fn endings_written_on_to_the_digits() {
+    assert_marked(&[
+        (Croatian, "90ih godina", "devedesetih godina"),
+        (Serbian, "90ih godina", "devedesetih godina"),
+        (Bosnian, "90ih godina", "devedesetih godina"),
+        (Croatian, "20ak ljudi", "dvadesetak ljudi"),
+        (Serbian, "20ak ljudi", "dvadesetak ljudi"),
+        (Bosnian, "20ak ljudi", "dvadesetak ljudi"),
+        (Croatian, "5tog juna", "petog juna"),
+        (Serbian, "5tog juna", "petog juna"),
+        (Bosnian, "5tog juna", "petog juna"),
+        (Croatian, "7mi put", "sedmi put"),
+        (Serbian, "7mi put", "sedmi put"),
+        (Bosnian, "7mi put", "sedmi put"),
+        (Croatian, "5ero djece", "petero djece"),
+        (Serbian, "5ero djece", "petero djece"),
+        (Bosnian, "5ero djece", "petero djece"),
+        (Croatian, "2godišnji", "dvogodišnji"),
+        (Serbian, "2godišnji", "dvogodišnji"),
+        (Bosnian, "2godišnji", "dvogodišnji"),
+        (Croatian, "2sobni stan", "dvosobni stan"),
+        (Serbian, "2sobni stan", "dvosobni stan"),
+        (Bosnian, "2sobni stan", "dvosobni stan"),
+        (Croatian, "5a razred", "pet a razred"),
+        (Serbian, "5a razred", "pet a razred"),
+        (Bosnian, "5a razred", "pet a razred"),
+        (Croatian, "2em", "dva em"),
+        (Serbian, "2em", "dva em"),
+        (Bosnian, "2em", "dva em"),
+        (Croatian, "Portal 7dnevno.hr", "Portal sedam dnevno.hr"),
+        (Serbian, "Portal 7dnevno.hr", "Portal sedam dnevno.hr"),
+        (Bosnian, "Portal 7dnevno.hr", "Portal sedam dnevno.hr"),
+        (Slovenian, "V 90ih letih", "V devetdesetih letih"),
+        (Slovenian, "27letni moški", "sedemindvajsetletni moški"),
+        (Slovenian, "2krat", "dvakrat"),
+        (Slovenian, "7dnevni dopust", "sedemdnevni dopust"),
+    ]);
+}
+
+/// 70%-tni is one word (ISSUES.md I-252).
+#[test]
+fn an_adjective_of_a_percent_sign() {
+    assert_marked(&[
+        (Croatian, "70%-tni alkohol", "sedamdesetopostotni alkohol"),
+        (Serbian, "70%-tni alkohol", "sedamdesetoprocentni alkohol"),
+        (Bosnian, "70%-tni alkohol", "sedamdesetopostotni alkohol"),
+        (Croatian, "5 %-tna otopina", "petopostotna otopina"),
+        (Serbian, "5 %-tna otopina", "petoprocentna otopina"),
+        (Bosnian, "5 %-tna otopina", "petopostotna otopina"),
+        (Croatian, "0,9%-tna otopina", "nula zarez devet postotna otopina"),
+        (Serbian, "0,9%-tna otopina", "nula zarez devet procentna otopina"),
+        (Bosnian, "0,9%-tna otopina", "nula zarez devet postotna otopina"),
+        (Croatian, "5-10%-tna otopina", "petopostotna do desetopostotna otopina"),
+        (Serbian, "5-10%-tna otopina", "petoprocentna do desetoprocentna otopina"),
+        (Bosnian, "5-10%-tna otopina", "petopostotna do desetopostotna otopina"),
+        (Croatian, "100%-tno", "stopostotno"),
+        (Serbian, "100%-tno", "stoprocentno"),
+        (Bosnian, "100%-tno", "stopostotno"),
+        (Slovenian, "20%-ni popust", "dvajsetodstotni popust"),
+        (Slovenian, "5 %-na raztopina", "petodstotna raztopina"),
+        (Slovenian, "70%-en", "sedemdesetodstoten"),
+        (Slovenian, "0,9 %-na raztopina", "nič celih devet odstotna raztopina"),
+    ]);
+}
+
+/// Every word that begins a sentence has a capital, so before a noun that ordinals count it is no
+/// name with a number (ISSUES.md I-253).
+#[test]
+fn a_roman_numeral_behind_the_first_word_of_a_sentence() {
+    assert_marked(&[
+        (Croatian, "Heroj II svetskog rata", "Heroj drugog svetskog rata"),
+        (Serbian, "Heroj II svetskog rata", "Heroj drugog svetskog rata"),
+        (Bosnian, "Heroj II svetskog rata", "Heroj drugog svetskog rata"),
+        (Croatian, "Direktor III gimnazije", "Direktor treće gimnazije"),
+        (Serbian, "Direktor III gimnazije", "Direktor treće gimnazije"),
+        (Bosnian, "Direktor III gimnazije", "Direktor treće gimnazije"),
+        (Croatian, "Učenik VIII razreda", "Učenik osmog razreda"),
+        (Serbian, "Učenik VIII razreda", "Učenik osmog razreda"),
+        (Bosnian, "Učenik VIII razreda", "Učenik osmog razreda"),
+        (Croatian, "Klub II lige", "Klub druge lige"),
+        (Serbian, "Klub II lige", "Klub druge lige"),
+        (Bosnian, "Klub II lige", "Klub druge lige"),
+        (Croatian, "Zadar II ima", "Zadar dva ima"),
+        (Serbian, "Zadar II ima", "Zadar dva ima"),
+        (Bosnian, "Zadar II ima", "Zadar dva ima"),
+        (Croatian, "ERM II mehanizam", "ERM dva mehanizam"),
+        (Serbian, "ERM II mehanizam", "ERM dva mehanizam"),
+        (Bosnian, "ERM II mehanizam", "ERM dva mehanizam"),
+        (Croatian, "Zadar II", "Zadar dva"),
+        (Serbian, "Zadar II", "Zadar dva"),
+        (Bosnian, "Zadar II", "Zadar dva"),
+    ]);
+}
+
+/// What a ruler is called behind the number, without the end of a sentence (ISSUES.md I-254).
+#[test]
+fn the_bynames_of_rulers() {
+    assert_marked(&[
+        (Croatian, "Ivan IV. Grozni bio je car", "Ivan četvrti Grozni bio je car"),
+        (Serbian, "Ivan IV. Grozni bio je car", "Ivan četvrti Grozni bio je car"),
+        (Bosnian, "Ivan IV. Grozni bio je car", "Ivan četvrti Grozni bio je car"),
+        (Croatian, "Ivana IV. Groznog", "Ivana četvrtog Groznog"),
+        (Serbian, "Ivana IV. Groznog", "Ivana četvrtog Groznog"),
+        (Bosnian, "Ivana IV. Groznog", "Ivana četvrtog Groznog"),
+        (Croatian, "Sulejman I. Veličanstveni", "Sulejman prvi Veličanstveni"),
+        (Serbian, "Sulejman I. Veličanstveni", "Sulejman prvi Veličanstveni"),
+        (Bosnian, "Sulejman I. Veličanstveni", "Sulejman prvi Veličanstveni"),
+        (Croatian, "Sulejmana I. Veličanstvenog", "Sulejmana prvog Veličanstvenog"),
+        (Serbian, "Sulejmana I. Veličanstvenog", "Sulejmana prvog Veličanstvenog"),
+        (Bosnian, "Sulejmana I. Veličanstvenog", "Sulejmana prvog Veličanstvenog"),
+        (Croatian, "Tvrtko II. Tvrtković", "Tvrtko drugi Tvrtković"),
+        (Serbian, "Tvrtko II. Tvrtković", "Tvrtko drugi Tvrtković"),
+        (Bosnian, "Tvrtko II. Tvrtković", "Tvrtko drugi Tvrtković"),
+        (Croatian, "Stjepan II. Tomašević", "Stjepan drugi Tomašević"),
+        (Serbian, "Stjepan II. Tomašević", "Stjepan drugi Tomašević"),
+        (Bosnian, "Stjepan II. Tomašević", "Stjepan drugi Tomašević"),
+        (Slovenian, "Ivan IV. Grozni", "Ivan četrti Grozni"),
+        (Slovenian, "Sulejman I. Veličastni", "Sulejman prvi Veličastni"),
+    ]);
+}
+
+/// A comma between single digits looks back at the numbers before it, but not to the beginning
+/// of a long line: 100 kB of them were read for six seconds (ISSUES.md I-236).
+#[test]
+fn a_long_line_of_decimals_is_read_at_once() {
+    for language in [Croatian, Slovenian] {
+        let line = "1,5 ".repeat(25_000);
+        let start = std::time::Instant::now();
+        assert!(numbers(language, &line).len() > line.len());
+        assert!(start.elapsed().as_secs() < 3, "{language:?}: {:?}", start.elapsed());
     }
 }

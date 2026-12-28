@@ -117,7 +117,7 @@ Rules of the layout:
 | `text/characters.rs` | `normalize()`: letters in one piece (a base letter and its combining mark), no invisible characters, before anything reads the text |
 | `text/clauses.rs` | Clause segmentation at punctuation (`split_clauses()`), pause settings |
 | `text/marks.rs` | Marks the number converter leaves for the front end: a short pause inside a clause, the longer pause before a cell's address, the letters of a designation such as A17 |
-| `text/numbers/` | `NumberReader`, the language-neutral part of number reading: number-to-words up to centillions (`cardinal.rs`), the scan of the text (`mod.rs`, `scan.rs`), telephone numbers (`phone.rs`), currency amounts (`currency.rs`), cell addresses (`cells.rs`). The grammar of a language is its `Grammar` in `languages/<code>/numerals.rs` |
+| `text/numbers/` | `NumberReader`, the language-neutral part of number reading: number-to-words up to centillions (`cardinal.rs`), the scan of the text (`mod.rs`, `scan.rs`), ranges and hours written with blanks (`spacing.rs`), telephone numbers (`phone.rs`), currency amounts (`currency.rs`), cell addresses (`cells.rs`). The grammar of a language is its `Grammar` in `languages/<code>/numerals.rs` |
 | `text/frontend/` | The shared part of the text front end: tokenizer (`tokenizer.rs`), word model (`mod.rs`), letters and letter names (`letters.rs`), the lexicon notation (`notation.rs`), the user's accent lexicon (`user_lexicon.rs`), `finish_utterance()` (`utterance.rs`) |
 | `text/cyrillic.rs` | Serbian and Macedonian Cyrillic to Latin |
 | `languages/mod.rs` | The front door of the languages: `Rules`, `rules()`, `Frontend` |

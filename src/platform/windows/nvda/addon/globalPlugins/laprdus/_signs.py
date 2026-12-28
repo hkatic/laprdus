@@ -11,6 +11,7 @@
 #   1/2 žličice          "1 2 žličice"          jedan dvije žličice
 #   10.-15. svibnja      "10  minus 15. svibnja"
 #   10%-20%              "10  minus 20"
+#   70%-tni alkohol      "70 -tni alkohol"      sedamdeset tni
 #   20 °C                "20  C"                the letter C
 #   I., II. i III.       "I , II. i III."       (as 1., 2. i 3.; I-220)
 #   XIX./XX. stoljeće    "XIX  XX. stoljeće"
@@ -61,6 +62,13 @@ _DEGREE = re.compile("(?<=[0-9])([ \u00a0]?)°(?=[ \u00a0]?[CF](?!\\w)|[-–][-�
 _SECOND_DEGREE = re.compile("(?<=[0-9])([ \u00a0]?\u2e30[-–][-−]?[0-9][0-9.,]*[ \u00a0]?)°")
 # 10%-20%, 1,5 %–2 %: both signs, since a range is read with its unit
 _PERCENT_RANGE = re.compile("(?<=[0-9])([ \u00a0]?)%([-–][0-9][0-9.,]*[ \u00a0]?)%")
+# The same with blanks around the dash, behind the word that makes it a range: od 10 % - 20 %
+# (ISSUES.md I-242)
+_PERCENT_SPACED_RANGE = re.compile(
+	"(?<!\\w)((?:[Oo]d|[Ii]zmeđu|[Mm]ed)[ \u00a0][0-9][0-9.,]*[ \u00a0]?)%([ \u00a0][-–][ \u00a0][0-9][0-9.,]*[ \u00a0]?)%"
+)
+# 70%-tni, 5 %-na: one word, and no sign to name (ISSUES.md I-252)
+_PERCENT_ENDING = re.compile("(?<=[0-9])([ \u00a0]?)%(?=-t?n[a-z]{1,3}(?!\\w)|-t?en(?!\\w))")
 # 1., 2. i 3.; u članku 5.; ako
 _PERIOD_BEFORE_COMMA = re.compile(r"(?<=[0-9])\.(?=[,;:])")
 # 10.-15. svibnja, 5.–7. 10., 8.- €
@@ -112,6 +120,8 @@ def carried_signs(text, level):
 		text = _ROMAN_PERIOD.sub("\\1" + PERIOD, text)
 	if level < LEVEL_MOST:
 		text = _PERCENT_RANGE.sub("\\1" + PERCENT + "\\2" + PERCENT, text)
+		text = _PERCENT_SPACED_RANGE.sub("\\1" + PERCENT + "\\2" + PERCENT, text)
+		text = _PERCENT_ENDING.sub("\\1" + PERCENT, text)
 		text = _PERIOD_BEFORE_DASH.sub(PERIOD, text)
 		text = _HYPHEN.sub(HYPHEN, text)
 	if level < LEVEL_SOME:

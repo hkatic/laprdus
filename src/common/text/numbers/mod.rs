@@ -13,6 +13,7 @@ mod dates;
 mod phone;
 pub(crate) mod roman;
 pub(crate) mod scan;
+pub(crate) mod spacing;
 #[cfg(test)]
 mod tests;
 
@@ -259,6 +260,12 @@ pub(crate) trait Grammar: Sync {
         Cow::Borrowed(text)
     }
 
+    /// The words by which a range written with blanks around its dash is known
+    /// (`spacing`); nothing where the language leaves such a dash as it is.
+    fn range_words(&self) -> Option<&'static spacing::RangeWords> {
+        None
+    }
+
     /// The words of a range of amounts whose currency stands before the first
     /// (€5–10); nothing where the language has none for it.
     fn currency_range(&self, _r: &NumberReader, _t: Text, _start: usize, _range: &PriceRange) -> Option<String> {
@@ -444,6 +451,9 @@ impl NumberReader {
         // A date written with slashes, hyphens, the year first or a Roman
         // month is read as the dotted one
         let text = &*dates::normalize(text);
+        // (15. 3. – 20. 3., 08-16h, 1:25 000)
+        let closed = self.grammar.range_words().and_then(|words| spacing::close(Text(text, programs), words));
+        let text = closed.as_deref().unwrap_or(text);
         let text = &*self.grammar.write_out(self, text);
         let t = Text(text, programs);
         let length = t.len();
@@ -804,21 +814,31 @@ fn is_grouping_comma(t: Text, i: usize) -> bool {
         return false;
     }
 
+    // Of a longer run only what stands near the comma: a telephone number has fifteen
+    // digits, and looking at the whole run from every comma of it took 6 s for a list of
+    // 100 KB (ISSUES.md I-236)
+    const NEAR: usize = 24;
     let mut first = i - 1;
-    while first >= 2 && t.is_digit(first - 2) && single(first - 2) && linked(first - 2) {
+    let mut steps = 0;
+    while steps < NEAR && first >= 2 && t.is_digit(first - 2) && single(first - 2) && linked(first - 2) {
         first -= 2;
+        steps += 1;
     }
+    let cut = steps == NEAR;
     let (mut digits, mut lone) = (0, 0);
     let mut d = first;
-    loop {
+    while digits < 2 * NEAR {
         digits += 1;
-        if !(d > first && t.at(d - 1) == b',') && t.at(d + 1) != b',' {
+        if !((d > first || cut) && d > 0 && t.at(d - 1) == b',') && t.at(d + 1) != b',' {
             lone += 1;
+        }
+        if digits >= 6 && lone >= 2 {
+            return true;
         }
         if !linked(d) {
             break;
         }
         d += 2;
     }
-    digits >= 6 && lone >= 2
+    false
 }
