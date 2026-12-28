@@ -20,7 +20,8 @@ The maintainer asked for a native add-on for Linda, a fork of NVDA for Linux, wi
 
 - [x] The driver, the package (`cargo xtask linda`), the guide in four languages, the tests, in a real Linda in a sandbox too (the commit of this entry)
 - [x] Built, tested and installed on the maintainer's computer after every work, the Speech Dispatcher version too, without a password (`scripts/linux-test-build.sh`; "Testing on the Linux machine" in `AGENTS.md`; the commit of this entry)
-- [ ] The maintainer's test in daily use: the sound, how fast it answers, long reading, a stop. The test file of 2026-12-28 (`Laprdus test 2026-12-28.txt`, 55 tests) has it, with I-96, I-221, I-224 to I-233, the Slovenian halves of I-17, I-125, I-202, I-226 and I-232, voice tags and the pause between words
+- [x] The maintainer's test by ear, 2026-12-28 (`Laprdus test 2026-12-28.txt`): the voice, reading, stopping and pausing, letters, the settings and the languages work, and nothing is missing so far. Confirmed with it and removed from ISSUES.md: I-221, I-224 to I-233, and I-17, I-125 and I-202, whose Slovenian half was left
+- [ ] The part of that file on Speech Dispatcher, tests 41 to 46 (I-96): the maintainer does it later
 - [ ] A package for others: built on an older C library (the `ubuntu:22.04` container of the Linux packages) and for aarch64, and its place on the download site and in the nightly builds
 - [ ] The faults its review found in the NVDA add-on for Windows too (I-235)
 - [ ] A graphical configurator for Linux (the maintainer: later)
@@ -39,7 +40,7 @@ Decisions (the maintainer's, 2026-12-26):
 
 Decisions of 2026-12-27: where nearly all speakers of both countries differ from the dictionaries, the speakers win (*parlamènt*), but not over a word already corrected; words in *-itet* as in the dictionaries (*kapacìtet*).
 
-Confirmed on 2026-12-27 and removed: I-130, I-132, I-140, I-199, I-200 and I-201, and I-125 for Croatian. The words of I-201 that were heard are in `tests/accents/confirmed.txt` too.
+Confirmed on 2026-12-27 and removed: I-130, I-132, I-140, I-199, I-200 and I-201, and I-125 for Croatian (for Slovenian on 2026-12-28). The words of I-201 that were heard are in `tests/accents/confirmed.txt` too.
 
 Left for later:
 
@@ -49,7 +50,7 @@ Left for later:
 
 ## The results of the listening test (2026-12-28)
 
-Four rounds on one day. The maintainer confirmed I-204 to I-210 and I-212 to I-220, and I-202 for Croatian; they are removed from here and from ISSUES.md.
+Four rounds on one day. The maintainer confirmed I-204 to I-210 and I-212 to I-220, and I-202 for Croatian (for Slovenian later that day); they are removed from here and from ISSUES.md.
 
 Decisions: a noun is read as it is written (*21 učenika* is not corrected to *21 učenik*); *STA* the word is *sta*, not *šta*; Roman numerals that are no ordinals (*Rocky II, Poglavlje IV*) are plain numbers.
 
@@ -65,15 +66,12 @@ Left for later (Roman numerals):
 
 ## A sixteenth code review of `beta` (2026-12-28)
 
-Fourteen findings, I-221 to I-234, all fixed on 2026-12-28 in one commit. Nine of them came with the Roman numerals and the nouns behind 21 of the same day (I-206, I-220).
+Fourteen findings, I-221 to I-234, all fixed on 2026-12-28 in one commit. Nine of them came with the Roman numerals and the nouns behind 21 of the same day (I-206, I-220). The maintainer confirmed I-221 and I-224 to I-233 the same day. Three with nothing to hear are left:
 
-1. [x] The panic in NVDA before a numeral behind a quotation mark or a dash (I-221)
-2. [x] Long lines of numerals, letters and digits (I-222, I-223)
-3. [x] Words and letters that were read as numbers: VI, I, IV, initials, Tom, number plates (I-224 to I-229)
-4. [x] *21 torta*, *Prilog 2. ovoj Uredbi*, *2. sv. rat*, *15-ogodišnjak* (I-230 to I-233)
-5. [x] The speed and pitch of a `settings.json` without the inflection level (I-234)
+1. [x] Long lines of numerals, letters and digits (I-222, I-223)
+2. [x] The speed and pitch of a `settings.json` without the inflection level (I-234)
 
-The rule for the third group: a numeral that is also a word or an initial is a number only where something beside it says so. A rare numeral with nothing beside it is read as letters.
+The rule for VI, I, IV, initials, Tom and number plates (I-224 to I-229): a numeral that is also a word or an initial is a number only where something beside it says so. A rare numeral with nothing beside it is read as letters.
 
 Left for later:
 
@@ -84,8 +82,7 @@ Left for later:
 
 Twelve findings, I-202 to I-213, all fixed on 2026-12-28 (0dcda49a). Left to confirm:
 
-1. [x] FBI, NBA, GPU spelled (I-202), in Slovenian
-2. [x] The silence before a long text with many versions (I-203)
+1. [x] The silence before a long text with many versions (I-203)
 
 Left for later:
 
@@ -162,11 +159,10 @@ Polish, found in the merge of 2026-12-25 and not done: versions, file names and 
 
 ## A tenth code review of `beta` (2026-12-25)
 
-Twelve findings, I-123 to I-134; three are left to confirm:
+Twelve findings, I-123 to I-134; two are left to confirm:
 
-1. [x] Ranges that begin with 1, in Slovenian: *1–3 leta* (I-125; 1f75b300)
-2. [x] The CLI and arguments that are not UTF-8 (I-133; the commit of this entry)
-3. [x] Android: a slider moved twice quickly (I-134; the commit of this entry)
+1. [x] The CLI and arguments that are not UTF-8 (I-133; the commit of this entry)
+2. [x] Android: a slider moved twice quickly (I-134; the commit of this entry)
 
 ## The tests
 
@@ -270,7 +266,7 @@ In order:
 9. [x] The Configurator, with both settings. The dialog keeps its height, the rows of the pauses and the options stand closer; its test runs on Windows only
 10. [x] The documents: the user guide and the add-on's four manuals (4.4, 4.10, 4.11), the changelogs, the developer guide and `.claude/rules/markup.md`
 11. [x] The pause between words in steps of 5 ms (the commit of this entry). Android and Apple moved it by 50 ms, NVDA and the Configurator by 10, far too coarse for a silence between words. On Android and Apple the slider goes by 5 ms up to 200 ms and by 50 ms above, so that it stays short for a screen reader; the engine took any millisecond already
-12. [ ] The maintainer's check by ear: emphasis, the melody over a change in the middle of a sentence, the pause between words at several rates, the tags under NVDA; and JAWS, which no test of ours runs
+12. [ ] The maintainer's check by ear: emphasis, the melody over a change in the middle of a sentence, the pause between words at several rates, the tags under NVDA (in Linda a pause of 300 ms and the speed tags were right, 2026-12-28); and JAWS, which no test of ours runs
 
 ## The feedback folder (2026-12-17)
 

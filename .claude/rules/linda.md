@@ -71,4 +71,6 @@ All need the package (`cargo xtask linda`) first, and test what is in it; `test_
 
 `python3 tests/linda/test_in_linda.py --listen FILE` speaks the pairs of lines of a test file for the ear through Linda, with the punctuation off, and compares them: by their samples, else by their sounds without accents and pauses (*Tom V. je*, *Tom ve je*).
 
+**The sliders of Linda's settings go the other way than NVDA's**: the up arrow, Page Up and Home lower the value, the down arrow, Page Down and End raise it, with every synthesizer (the maintainer with eSpeak too; pressed in the sandbox, 2026-12-28). It is Linda's own fault, not the driver's; the right arrow raises the value and the left one lowers it, as they should. A test file says "right" and "left".
+
 Linda says of itself that it will never officially support synthesizers of others (its `readme.md`), so faults of the add-on are ours to find.

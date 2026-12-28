@@ -41,110 +41,6 @@ Testers are named by role only.
 - **Fixed in:** the commit of this entry
 - **To confirm:** nothing by ear
 
-### I-233 *15-ogodišnjak* had two o's
-
-- **Where:** Croatian, Serbian and Bosnian
-- **Reported:** a sixteenth code review of `beta`, 2026-12-28
-- **Was:** *petnaestoogodišnjak*, and *5-odnevni* was *petoodnevni*
-- **Now:** the joining o is said once, written or not: *petnaestogodišnjak, petodnevni, šestomjesečni*. A word with an o of its own keeps it (*3-osovinski* troosovinski)
-- **Tests:** `the_joining_o_of_a_compound_is_said_once` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** *15-ogodišnjak*
-
-### I-232 *2. sv. rat* was *dva sv. rat*
-
-- **Where:** every language
-- **Reported:** a sixteenth code review of `beta`, 2026-12-28
-- **Was:** the number before *sv.* and *svj.* counted nothing: *u II. sv. ratu* u dva, *Između I. i II. sv. rata* jedan i dva; Slovenian *po 2. sv. vojni* po dva
-- **Now:** it is the ordinal of the noun behind the abbreviation: *drugi sv. rat, u drugom sv. ratu, između prvog i drugog sv. rata*, Slovenian *po drugi sv. vojni*. The abbreviation is read as it is written, as every other
-- **Checked:** hr500k has one, *po završetku II. svj. rata*, right now
-- **Tests:** `the_world_wars_are_ordinals` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** *u II. sv. ratu*, *Između I. i II. sv. rata*; Slovenian *med I. in II. sv. vojno*
-
-### I-231 *Prilog 2. ovoj Uredbi* was *Prilog drugoj*
-
-- **Where:** Croatian, Serbian and Bosnian
-- **Reported:** a sixteenth code review of `beta`, 2026-12-28
-- **Was:** the number before *ovoj, ovom, tom* took the case of that word, and the one behind *dio* that of *ovog*: *Dio 2. ovog zakona* drugog
-- **Now:** it has the case of the part it numbers: *Prilog drugi ovoj Uredbi*, *u Prilogu drugom*, *Dio drugi ovog zakona*, *u dijelu drugom ovog ugovora*. *Dio 19. stoljeća* and *dio 5. ovog mjeseca* stay the genitive
-- **Tests:** `a_demonstrative_behind_a_label_is_not_counted` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** *u Prilogu II. ovoj Uredbi*, *Dio 2. ovog zakona*
-
-### I-230 *21 torta* was *dvadeset jedan torta*
-
-- **Where:** Croatian, Serbian and Bosnian; since I-206
-- **Reported:** a sixteenth code review of `beta`, 2026-12-28
-- **Was:** a feminine noun whose ending is mostly a genitive's was one: *21 sala, ruta, zavjesa, licenca* had *jedan*
-- **Now:** 415 such nouns are listed, found on hrLex 1.3 and srLex 1.3 by their frequency and read by hand. *Planeta* is feminine in Serbian and Bosnian, in Croatian the genitive of *planet*. *21 učenika* keeps *jedan*
-- **Checked:** by the frequency of the forms in the two lexicons the feminine nouns that come out wrong went from 0.86 to 0.32 of 100, mostly ones that are never counted (*nafta, panika*)
-- **Tests:** `feminine_nouns_behind_21_with_an_ending_of_another_gender` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** *Prodana je 21 torta*
-
-### I-229 The letters of a number plate were read as a number
-
-- **Where:** every language; since I-220
-- **Reported:** a sixteenth code review of `beta`, 2026-12-28
-- **Was:** *Vozilo ZG 1234 IV sletjelo je* was *tisuću dvjesto trideset četiri četvrto sletjelo je*
-- **Now:** a Roman numeral behind a number in digits stays letters, unless a noun follows that is counted by ordinals (*u 2023 IV kvartal*)
-- **Tests:** `the_letters_of_a_number_plate_are_no_numeral` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** *Vozilo ZG 1234 IV sletjelo je s ceste.*
-
-### I-228 *IV terapija* was *četvrta terapija*
-
-- **Where:** every language; since I-220
-- **Reported:** a sixteenth code review of `beta`, 2026-12-28
-- **Was:** IV, intravenous, was always a number: *Pacijent prima četvrtu infuziju, Lijek se daje četiri*
-- **Now:** IV is a number only before a noun that ordinals count (*IV razred, IV kvartal*), behind a part, a name or a model (*Glava IV, Rocky IV, Galaxy S IV, golf IV*), with its period, or alone
-- **Checked:** hr500k and SUK 1.1: no other IV moved. *Galaxy S IV uređaju* is *četiri* there now, it was *četvrtu*
-- **Tests:** `a_numeral_that_is_also_a_word_needs_a_reason` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** *Pacijent prima IV infuziju.*; not told apart: *Ceftriakson IV*, a name with a capital before it
-
-### I-227 *Tom V.* was *Tom pet*
-
-- **Where:** Croatian, Serbian and Bosnian; since I-220
-- **Reported:** a sixteenth code review of `beta`, 2026-12-28
-- **Was:** Tom, the name, was the word for a volume: *Glumac Tom V. je došao* pet
-- **Now:** with a capital and a single letter with its period it is the name; *tom V.* is still *tom pet*, *Tom II* dva
-- **Tests:** `an_initial_is_a_ruler_only_beside_words_of_rulers` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** *Glumac Tom V. je došao.*
-
-### I-226 A first name and an initial were a king
-
-- **Where:** every language; since I-220
-- **Reported:** a sixteenth code review of `beta`, 2026-12-28
-- **Was:** *Ivan V. (34) iz Kraljevice uhićen je* was *Ivan peti*. A word of rulers was looked for by its beginning in forty words on both sides: a place (Kraljevica, Velika Gorica), a spine (*kralježnica*), an inheritance, *1200 eura* and *dva bitkoina* were such
-- **Now:** only the same sentence counts, whole words of rulers with their case endings, small titles, a century with its number and a year written as one. The age behind the initial (*(34)* or *, 34,*) says that it is nobody's king
-- **Checked:** every sentence of hr500k, the Serbian SETimes set and SUK 1.1 with a number or a numeral, 15,804 of them, old build against new: no ruler was lost
-- **Tests:** `an_initial_is_a_ruler_only_beside_words_of_rulers` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** *Ivan V. (34) iz Kraljevice uhićen je.*; Slovenian *Janez V. (45) iz Škofje Loke*
-
-### I-225 *Knjige I Filmovi* was *Knjige jedan Filmovi*
-
-- **Where:** every language; since I-220
-- **Reported:** a sixteenth code review of `beta`, 2026-12-28
-- **Was:** the conjunction with a capital in a title was a number: *Ivan prvi Ana, Tom jedan Jerry*, Slovenian *Knjige pet Ljubljani*
-- **Now:** between two words with capitals it is the word. Behind a heading in the singular it is a number (*Glava I Opće odredbe, Članak I Ustava*), and behind a ruler with a byname (*Petar I Karađorđević*)
-- **Tests:** `a_numeral_that_is_also_a_word_needs_a_reason` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** *Kategorije I Oznake*, *Ivan I Ana*
-
-### I-224 *Kako ste VI danas?* was *Kako ste šest danas?*
-
-- **Where:** every language; since I-220
-- **Reported:** a sixteenth code review of `beta`, 2026-12-28
-- **Was:** VI, the polite pronoun, was a number inside a sentence: *nego šesti krivi, Kaj pa šest?*
-- **Now:** it is a number only for the reasons that IV is (I-228); *VI razred, Glava VI, Final Fantasy VI, Henrik VI* are as before
-- **Tests:** `a_numeral_that_is_also_a_word_needs_a_reason` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** *Kako ste VI danas?*, *To ste VI.*
-
 ### I-223 A long line of letters and digits without a blank was read for seconds
 
 - **Where:** every platform; older than 2.0's Roman numerals
@@ -167,17 +63,6 @@ Testers are named by role only.
 - **Fixed in:** the commit of this entry
 - **To confirm:** nothing by ear
 
-### I-221 A sentence could stay silent in NVDA: *„XIX./XX. stoljeće“*
-
-- **Where:** NVDA with the punctuation below *some*, every language; since I-220
-- **Reported:** a sixteenth code review of `beta`, 2026-12-28
-- **Was:** the add-on carries the period of a numeral as another character, and where a character of more than one byte stood before the numeral (*„*, *»*, a dash, a no-break space) the engine stopped with a panic, so the sentence was not spoken
-- **Now:** the numeral is found by whole characters
-- **Checked:** by the test; 240,000 random lines of numerals, signs and names through the number reader without a panic
-- **Tests:** `a_carried_period_behind_a_numeral_and_any_sign` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** in NVDA with the punctuation off, *„XIX./XX. stoljeće“*
-
 ### I-203 A long silence before a long text with many versions
 
 - **Where:** every platform
@@ -188,18 +73,6 @@ Testers are named by role only.
 - **Tests:** `the_versions_of_a_long_text_are_rewritten_once` (`src/common/text/numbers/tests.rs`)
 - **Fixed in:** the commit of this entry
 - **To confirm:** nothing by ear
-
-### I-202 FBI, NBA, GPU, CPU and KPI were read as one syllable
-
-- **Where:** every language
-- **Reported:** a fifteenth code review of `beta`, 2026-12-27
-- **Was:** three capitals, two consonants and a vowel, were always a word: *fbi, mba, kpu*. BBC, USB and PDF were right. Slovenian ZDA was *zda*
-- **Now:** they are a word only where words begin so (SVE, TKO, DVA, PRO); any other is spelled. The beginnings are those of real words in hrLex and srLex, and in Sloleks for Slovenian. DNA and STA are told by their sentence (I-219)
-- **Checked:** SUK 1.1: of the Slovenian abbreviations of this shape ZDA is the commonest (314)
-- **Tests:** `three_capitals_that_open_no_word_are_spelled` (`src/common/text/frontend/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **Confirmed:** for Croatian, 2026-12-28
-- **To confirm:** Slovenian *v ZDA dela FBI*
 
 ### I-192 The log of the Apple speech extension could hold spoken text
 
@@ -250,17 +123,6 @@ Testers are named by role only.
 - **Tests:** `cli_takes_arguments_that_are_not_utf8` (`src/platform/cli/tests/cli.rs`)
 - **Fixed in:** the commit of this entry
 - **To confirm:** nothing by ear: the test runs the program itself
-
-### I-125 A range that begins with 1 had the wrong gender
-
-- **Where:** the engine, all four languages; confirmed by the maintainer in Croatian (2026-12-27), so Slovenian is left
-- **Reported:** a tenth code review of `beta`, 2026-12-25
-- **Was:** Slovenian *1–3 leta* was *ena do tri leta*
-- **Now:** *eno do tri leta*, *en do dva meseca*, *eno do pet let*
-- **Checked:** old engine against new on the golden corpus and on 8,867 sentences of SUK 1.1 with a digit; the Slovenian forms in SSKJ² and SP 2001
-- **Tests:** `a_range_that_begins_with_one_has_the_nouns_gender` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** 1f75b300
-- **To confirm:** the listener, Slovenian: *1–3 leta*, *1–2 meseca*, *1–5 let*
 
 ### I-122 The dark mode test failed where Windows shows the access keys from the start
 
@@ -680,19 +542,6 @@ The six Spanish entries below come from one report and were mended together, eac
   - Tests: `polish_letters_are_named_in_both_spelling_modes` of `tests/formant.rs`, `only_a_phonemic_spelling_is_spelled_by_sounds` of the C API tests.
 - **Fixed in:** 96f0e37
 - **To confirm:** the Polish tester, with "Spell letters by their sounds" on or off: spell or type b, g, z, w; they are be, gie, zet, wu.
-
-### I-17 Slovenian: a spelled or typed ć or đ was its sound alone
-
-- **Where:** Slovenian, spelling and typing, on every platform
-- **Reported:** the maintainer, 2026-12-02 ("Since slovenian language does not have the letter Ć in its alphabet, let Laprdus announce it as "mehki ć" while typing or spelling. While reading, it should be spoken as it was before.")
-- **Was:** with letters as sounds, the default, a spelled or typed ć was its sound alone ("ćə"), and so was đ.
-- **Now:**
-  - With letters as sounds they are "mehki ć" and "mehki đ" (the maintainer's answer of the same day), the letter by its sound. With letter names they stay "mehki če" and "mehki dže".
-  - The same for a capital, a Cyrillic ћ or ђ, a capital the screen reader announces ("veliko Ć") and a character TalkBack says was deleted.
-  - In running text they are read as before, also alone.
-  - Tests: `letters_are_spelled_by_their_sounds_when_asked` of `tests/formant.rs`. Old/new runs of `golden.py` changed only Slovenian renderings.
-- **Fixed in:** ca6cc60 (ć), 9b981e3 (đ)
-- **To confirm:** the maintainer or the Slovenian tester: in Slovenian, with letters as sounds, type or spell ć and đ; they say "mehki ć" and "mehki đ". Reading "Katić" and "Đurić" sounds as before, apart from the stress of Katić (I-18).
 
 ### I-16 The restore-default buttons were not next to the sliders
 
