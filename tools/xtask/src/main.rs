@@ -30,8 +30,8 @@
 //! `dist/windows-legacy-x86/` under the same names: see
 //! `src/platform/windows/legacy/README.md`.
 //!
-//! `build`, `install` and `dist` (Linux and macOS) are described in
-//! `install.rs`.
+//! `build`, `install` and `dist` (Linux and macOS) and `linda` (Linux) are
+//! described in `install.rs`.
 
 mod install;
 
@@ -282,6 +282,12 @@ A step refuses what is not an option of its own.
                                  (or LAPRDUS_CODESIGN_IDENTITY; - is ad hoc)
               --locked, --offline, --frozen
                                  handed on to Cargo
+  linda     Linux: the add-on for the screen reader Linda, in
+            dist/linda-<arch>/ (runs data first; needs msgfmt, and a Python
+            with Python-Markdown: python3, or the one the variable PYTHON
+            names)
+              --locked, --offline, --frozen
+                                 handed on to Cargo
 ";
 
 /// The flags a step hands on to Cargo.
@@ -295,7 +301,7 @@ const BUILD_FLAGS: &[&str] = &["--universal", "--locked", "--offline", "--frozen
 fn options_of(step: &str) -> Option<(&'static [&'static str], &'static [&'static str])> {
     Some(match step {
         "data" | "voice-data" => (&["--key"], &[]),
-        "windows" | "windows-legacy" => (&[], CARGO_FLAGS),
+        "windows" | "windows-legacy" | "linda" => (&[], CARGO_FLAGS),
         "build" | "dist" => (&["--codesign-identity", "--key"], BUILD_FLAGS),
         "install" => {
             (&["--destdir", "--prefix", "--libdir", "--moduledir", "--codesign-identity", "--key"], BUILD_FLAGS)
@@ -415,6 +421,10 @@ fn main() -> Outcome {
             data()?;
             install::dist(&root(), &options)
         }
+        "linda" => {
+            data()?;
+            install::linda(&root(), &options)
+        }
         // data, voice-data
         _ => data(),
     }
@@ -464,6 +474,7 @@ mod tests {
             ("data", &["--locked"], "--locked"),
             ("windows", &["--universal"], "--universal"),
             ("windows-legacy", &["--key", "00ff"], "--key"),
+            ("linda", &["--prefix", "/usr"], "--prefix"),
         ] {
             let error = given(step, &line(arguments)).expect_err(&format!("{step} {arguments:?}"));
             assert!(error.contains(named), "{step} {arguments:?}: {error}");
@@ -490,6 +501,8 @@ mod tests {
             ("install", &["--frozen", "--destdir", "pkg", "--prefix", "/usr", "--moduledir", modules]),
             ("install", &["--locked", "--destdir", "debian/laprdus", "--prefix", "/usr", "--libdir", "/usr/lib/x"]),
             ("dist", &["--locked"]),
+            ("linda", &[]),
+            ("linda", &["--locked"]),
             ("dist", &["--universal"]),
             ("dist", &["--universal", "--codesign-identity", "-"]),
             ("dist", &["--universal", "--codesign-identity", "Developer ID Application: Name (TEAMID)"]),

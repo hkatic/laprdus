@@ -1,5 +1,6 @@
 //! `build`, `install` and `dist`: what a Linux package, `make install` or a
-//! release tarball would do, for Linux and macOS.
+//! release tarball would do, for Linux and macOS; and `linda`, the add-on for
+//! the screen reader Linda, for Linux.
 //!
 //! `build` compiles what `install` copies, so a package can build as the
 //! user and install into its staging directory without compiling again.
@@ -19,6 +20,9 @@
 //!
 //! Adding the module to `speechd.conf` and restarting Speech Dispatcher is
 //! left to the packages' and the tarball's own scripts.
+//!
+//! `linda` builds the C API library alone and hands it to
+//! `src/platform/linux/linda/build.py`, which packs the add-on.
 
 use std::error::Error;
 use std::path::{Path, PathBuf};
@@ -68,7 +72,7 @@ fn host() -> Result<Os, Box<dyn Error>> {
     match env::consts::OS {
         "linux" => Ok(Os::Linux),
         "macos" => Ok(Os::MacOs),
-        other => Err(format!("build, install and dist are for Linux and macOS, not {other}").into()),
+        other => Err(format!("this step is for Linux and macOS, not {other}").into()),
     }
 }
 
@@ -135,17 +139,29 @@ struct Built {
     library: PathBuf,
 }
 
-/// Builds the programs and the C API library and returns where they are.
-fn build(root: &Path, os: Os, options: &Options) -> Result<Built, Box<dyn Error>> {
+/// Builds the C API library for one target and returns every file Cargo names.
+fn build_library(root: &Path, os: Os, options: &Options, triple: Option<&str>) -> Result<Vec<PathBuf>, Box<dyn Error>> {
     // The name the library is found by at run time is part of the file:
     // the soname of the versioned links on Linux, and on macOS an install
     // name relative to the run path of whatever links it. `cargo rustc`
     // gives the argument to the linker of this one library only.
-    let (file, name) = match os {
-        Os::Linux => ("liblaprdus_capi.so", format!("-Wl,-soname,liblaprdus.so.{MAJOR}")),
-        Os::MacOs => ("liblaprdus_capi.dylib", format!("-Wl,-install_name,{MACOS_INSTALL_NAME}")),
+    let name = match os {
+        Os::Linux => format!("link-arg=-Wl,-soname,liblaprdus.so.{MAJOR}"),
+        Os::MacOs => format!("link-arg=-Wl,-install_name,{MACOS_INSTALL_NAME}"),
     };
-    let name = format!("link-arg={name}");
+    cargo(root, options, triple, &["rustc", "-p", "laprdus-capi", "--lib", "--crate-type", "cdylib", "--", "-C", &name])
+}
+
+/// The file Cargo makes of the C API library.
+fn library_file(os: Os) -> &'static str {
+    match os {
+        Os::Linux => "liblaprdus_capi.so",
+        Os::MacOs => "liblaprdus_capi.dylib",
+    }
+}
+
+/// Builds the programs and the C API library and returns where they are.
+fn build(root: &Path, os: Os, options: &Options) -> Result<Built, Box<dyn Error>> {
     let triples: Vec<Option<&str>> =
         if options.universal { MACOS_TRIPLES.iter().copied().map(Some).collect() } else { vec![None] };
     let mut slices = Vec::new();
@@ -155,14 +171,10 @@ fn build(root: &Path, os: Os, options: &Options) -> Result<Built, Box<dyn Error>
             programs.extend(["-p", "laprdus-speechd"]);
         }
         let mut files = cargo(root, options, triple, &programs)?;
-        files.extend(cargo(
-            root,
-            options,
-            triple,
-            &["rustc", "-p", "laprdus-capi", "--lib", "--crate-type", "cdylib", "--", "-C", &name],
-        )?);
+        files.extend(build_library(root, os, options, triple)?);
         let module = if os == Os::Linux { Some(built_file(&files, "sd_laprdus")?) } else { None };
-        slices.push(Built { cli: built_file(&files, "laprdus")?, module, library: built_file(&files, file)? });
+        let library = built_file(&files, library_file(os))?;
+        slices.push(Built { cli: built_file(&files, "laprdus")?, module, library });
     }
     if !options.universal {
         return slices.pop().ok_or_else(|| "nothing was built".into());
@@ -334,6 +346,30 @@ pub fn build_only(root: &Path, options: &Options) -> Outcome {
 /// Builds and installs. The voice data must have been packed (`data`).
 pub fn install(root: &Path, options: &Options) -> Outcome {
     install_as(root, host()?, options)
+}
+
+/// Builds the add-on for the screen reader Linda:
+/// `dist/linda-<arch>/linda-laprdus-<version>-<arch>.nvda-addon`. The voice data
+/// must have been packed (`data`).
+///
+/// The name begins with `linda`: `laprdus-*.nvda-addon` is the add-on for NVDA,
+/// which the nightly builds collect by that pattern.
+pub fn linda(root: &Path, options: &Options) -> Outcome {
+    if host()? != Os::Linux {
+        return Err("the add-on for Linda is built on Linux".into());
+    }
+    let library = built_file(&build_library(root, Os::Linux, options, None)?, library_file(Os::Linux))?;
+    let arch = env::consts::ARCH;
+    let package =
+        root.join("dist").join(format!("linda-{arch}")).join(format!("linda-laprdus-{VERSION}-{arch}.nvda-addon"));
+    let python = env::var_os("PYTHON").filter(|python| !python.is_empty()).unwrap_or_else(|| "python3".into());
+    run(Command::new(python).arg(root.join("src/platform/linux/linda/build.py")).args([
+        library.as_os_str(),
+        VERSION.as_ref(),
+        package.as_os_str(),
+    ]))?;
+    println!("{}", package.display());
+    Ok(())
 }
 
 /// The release tarball: `dist/<os>-<arch>/laprdus-<version>-<os>-<arch>.tar.xz`

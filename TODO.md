@@ -14,6 +14,16 @@ They do not run yet: steps on the maintainer's side are open, and they are not a
 - At the second night, the first is still on the page (I-113).
 - With the Apple secrets: the build reaches the testers' groups (I-105), and "Re-run failed jobs" of a night whose upload went through (I-102).
 
+## The add-on for the screen reader Linda (2026-12-28)
+
+The maintainer asked for a native add-on for Linda, a fork of NVDA for Linux, with NVDA's voice settings and without the Laprdus menu and the Configurator (`.claude/rules/linda.md`).
+
+- [x] The driver, the package (`cargo xtask linda`), the guide in four languages, the tests, in a real Linda in a sandbox too (the commit of this entry)
+- [ ] The maintainer's test in daily use: the sound, how fast it answers, long reading, a stop
+- [ ] A package for others: built on an older C library (the `ubuntu:22.04` container of the Linux packages) and for aarch64, and its place on the download site and in the nightly builds
+- [ ] The faults its review found in the NVDA add-on for Windows too (I-235)
+- [ ] A graphical configurator for Linux (the maintainer: later)
+
 ## The results of the listening test (2026-12-26 and 27)
 
 The maintainer went through the listening test and wrote 51 lines into the Croatian accent queue. What they confirmed is removed from here and from ISSUES.md, with the 14 issues they left to Claude to test (I-9, I-62 to I-68, I-70 to I-73, I-114, I-136): each was run with a settings folder of its own, through the command-line program, the SAPI5 driver, the Configurator and the NVDA driver, and I-9 with the configuration code of the installed NVDA.

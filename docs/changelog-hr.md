@@ -95,6 +95,7 @@ Ova datoteka navodi što se za korisnike promijenilo između objavljenih inačic
 
 ### Linux
 
+- Laprdus ima dodatak za Lindu, čitač ekrana za Linux nastao iz NVDA-a. Govori vlastitom bibliotekom za Linux, bez Speech Dispatchera, i ima postavke glasa kao NVDA dodatak: jezik, glas, kvalitetu glasa, pojačanje glasnoće, niske, srednje i visoke tonove, pauze, slovkanje, glasovne oznake i ostalo. U njemu nema izbornika Laprdus ni Konfiguratora; kako se instalira i gdje su mu rječnici, piše u korisničkom priručniku.
 - Ispravljeno: Speech Dispatcher zanemarivao je pauze iz vašeg `settings.json`, ugrađeni rječnik izgovora zamjenjivao vašim umjesto da mu doda vaše unose i nije čitao nijedan emodži, ni slovenske nazive emodžija; tekst sa znakovima `&`, `<` ili `>` stizao je kao `&amp;`, `&lt;` i `&gt;` i tako se i čitao. Sve četiri stvari sada rade kao na drugim platformama.
 - Ispravljeno: datoteku `settings.json` koja se nije mogla pročitati, ili je bila prazna ili oštećena, zamjenjivala je datoteka sa zadanim postavkama. Sada ostaje kakva jest, a do popravka vrijede zadane postavke.
 - Ispravljeno: kad se u mapu Laprdusovih postavki nije moglo pisati, a u njoj nije bilo datoteke `settings.json`, Speech Dispatcher i alat naredbene linije nisu koristili vaše rječnike. Sada ih koriste, uz zadane postavke.

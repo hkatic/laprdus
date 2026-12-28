@@ -80,7 +80,7 @@ Laprdus je dostupan na sljedećim platformama:
 
 - **Windows 7 (sa servisnim paketom SP1), 8, 8.1, 10 i 11** - putem Microsoft SAPI5 standarda, što omogućuje korištenje Laprdusa u svim programima koji podržavaju Windows govor, što uključuje i čitače ekrana poput Narrator-a, NVDA-a i JAWS-a
 - **Direktna integracija sa NVDA čitačem ekrana** - dostupan i kao poseban dodatak za besplatan Windows čitač ekrana NVDA; posljednji NVDA za Windows 7 i 8 je 2023.3, a za Windows 8.1 2025.3, i dodatak radi s oba
-- **Linux** - putem Speech Dispatcher sustava za Orca čitač ekrana, te kao naredbeni program
+- **Linux** - putem Speech Dispatcher sustava za Orca čitač ekrana, kao dodatak za čitač ekrana Linda, te kao naredbeni program
 - **Android** - kao ugrađen sintetizator govora za Android uređaje
 
 ### 1.4 Mogućnosti
@@ -252,6 +252,22 @@ Nakon instalacije, Laprdus se automatski konfigurira za Speech Dispatcher. Za ko
 
 4. Tipkom Tab pronađite "Apply" (Primijeni) i zatvorite postavke
 
+#### Dodatak za čitač ekrana Linda
+
+Linda je čitač ekrana za Linux nastao iz NVDA-a i za nju postoji poseban Laprdusov dodatak. Dodatku ne treba nijedan drugi Laprdusov paket i ne koristi Speech Dispatcher. NVDA dodatak za Windows ne radi u Lindi, a dodatak za Lindu ne radi u NVDA-u.
+
+1. Preuzmite dodatak za Lindu (datoteka čiji naziv počinje s `linda-laprdus`, a završava s `.nvda-addon`)
+2. Otvorite Lindin izbornik: pritisnite Linda tipku + N (Linda tipka je Insert, ili Caps Lock ako ste je tako podesili)
+3. Odaberite Alati, a zatim „Upravitelj dodataka...”
+4. Tipkom Tab pronađite gumb „Instaliraj iz vanjskog izvora” i pritisnite Enter
+5. Odaberite preuzetu datoteku i potvrdite da želite instalirati dodatak
+6. Zatvorite upravitelj dodataka i potvrdite kad Linda zatraži ponovno pokretanje
+7. Pritisnite Control + Linda tipka + S, strelicom dolje u popisu pronađite „Laprdus” i pritisnite Enter
+
+Ako Linda nakon nadogradnje dodatka progovori drugom govornom jedinicom, ponovno je pokrenite još jednom: Laprdus se tada vraća, s vašim postavkama.
+
+Postavke glasa u Lindi opisane su u [3.3](#33-nvda-postavke).
+
 ### 2.4 Android
 
 #### Korak 1: Preuzimanje APK datoteke
@@ -412,6 +428,15 @@ Kada koristite Laprdus s NVDA čitačem ekrana, postavke glasa možete promijeni
 **Automatska promjena jezika.** Kad je u NVDA postavkama govora uključena opcija „Automatski mijenjaj jezik”, tekst označen kao hrvatski, srpski, bosanski ili slovenski Laprdus izgovara na tom jeziku, istim glasom; ako taj glas ne govori taj jezik (slovenski tekst uz Josipa), taj tekst izgovara Zvonko. Tekst na bilo kojem drugom jeziku izgovara na jeziku koji ste odabrali. Glas koji ste odabrali pritom se nikad ne mijenja.
 
 **Datumi i brojevi u slovenskom.** NVDA-ova slovenska tablica simbola točku među znamenkama pri nižim razinama interpunkcije pretvara u razmak, a pri višima u riječ „pika”, a crticu i dugu crticu pri nižim razinama izostavlja, dok ih hrvatska, srpska i bosanska tablica čuvaju. U svakoj inačici NVDA-a s kojom dodatak radi (od 2019.3, i u NVDA-u 2023.3.4 na sustavima Windows 7 i 8) dodatak Laprdusu predaje datume („18.11.2026”, „18/11/2026”), vrijeme („ob 8.30”), decimalne brojeve („3.14”) i riječi s crticom („2-krat”) onako kako su napisani, i kad NVDA govori Laprdusovim SAPI5 glasovima. Crticu i dugu crticu u slovenskom dodatak čuva i za druge sintetizatore.
+
+#### Postavke glasa u čitaču ekrana Linda
+
+Dodatak za Lindu ima iste postavke glasa na istom mjestu: Lindin izbornik (Linda tipka + N) > Opcije > Postavke > kategorija Govor. Linda ima i prsten postavki sintetizatora (Control + Linda tipka + strelice). Sve što gore piše o jeziku, glasovima i automatskoj promjeni jezika vrijedi i za Lindu. Razlike su ove:
+
+- Nema podizbornika Laprdus ni Laprdus Konfiguratora. Sve su postavke glasa Lindine vlastite i počinju od zadanih vrijednosti; nijedna se ne preuzima iz drugog programa
+- Korisničke rječnike uređujete ručno, u mapi `~/.config/Laprdus/` (vidi [5.2](#52-lokacije-datoteka-rječnika) i [5.8](#58-ručno-uređivanje-json-datoteka-napredno)). Linda promjenu koristi od sljedećeg teksta koji izgovori, bez ponovnog pokretanja
+- Čitanje emodžija, pauza nakon slovkanog znaka i prekidači za prisilno korištenje Laprdusove brzine, visine i glasnoće uzimaju se iz datoteke `settings.json` u istoj mapi (vidi [5.5](#55-rječnik-emodžija-emojijson)). Dodatak tu datoteku samo čita i nikad je ne mijenja
+- Ako u rječniku ima pogrešaka, poruka o njima nalazi se u Lindinu zapisniku
 
 ### 3.4 Android aplikacija
 
@@ -582,9 +607,9 @@ Ono što niski, srednji i visoki tonovi pojačaju ograničivač drži ispod pune
 
 Glasovna oznaka je kratka naredba u samom tekstu: obrnuti apostrof (znak `` ` ``) i odmah iza njega kôd. Njome se dio teksta može izgovoriti drugom brzinom, visinom ili drugim glasom. Oznake su isključene dok ih ne uključite, i tada se čitaju kao svaki drugi tekst.
 
-Uključuje ih postavka „Glasovne oznake s obrnutim apostrofom”: u NVDA-ovim postavkama glasa, u Laprdus Konfiguratoru (skupina Opcije), na Androidu u odjeljku Čitanje, a na Appleovim uređajima u odjeljku Napredno. U naredbenom programu to je opcija `--voice-tags`. Postavka iz Konfiguratora vrijedi za programe koji koriste SAPI5, pa i za NVDA kad govori SAPI5 glasom Laprdusa.
+Uključuje ih postavka „Glasovne oznake s obrnutim apostrofom”: u NVDA-ovim i Lindinim postavkama glasa, u Laprdus Konfiguratoru (skupina Opcije), na Androidu u odjeljku Čitanje, a na Appleovim uređajima u odjeljku Napredno. U naredbenom programu to je opcija `--voice-tags`. Postavka iz Konfiguratora vrijedi za programe koji koriste SAPI5, pa i za NVDA kad govori SAPI5 glasom Laprdusa.
 
-Na Linuxu ih uključuje `"voice_tags": true` u odjeljku `speech` datoteke `settings.json`. Za Speech Dispatcher to nije dovoljno: uz svoje uobičajene postavke on obrnuti apostrof ukloni iz teksta ili ga pročita imenom prije nego što tekst dođe do Laprdusa. Da bi oznake stigle, u datoteku `speechd.conf` (u mapi `/etc/speech-dispatcher` ili `~/.config/speech-dispatcher`) dodajte redak `SymbolsPreproc "none"` i ponovno pokrenite Speech Dispatcher. On tada više ne imenuje interpunkciju i simbole, pa to učinite samo ako vam oznake trebaju.
+U ostalim programima na Linuxu uključuje ih `"voice_tags": true` u odjeljku `speech` datoteke `settings.json`. Za Speech Dispatcher to nije dovoljno: uz svoje uobičajene postavke on obrnuti apostrof ukloni iz teksta ili ga pročita imenom prije nego što tekst dođe do Laprdusa. Da bi oznake stigle, u datoteku `speechd.conf` (u mapi `/etc/speech-dispatcher` ili `~/.config/speech-dispatcher`) dodajte redak `SymbolsPreproc "none"` i ponovno pokrenite Speech Dispatcher. On tada više ne imenuje interpunkciju i simbole, pa to učinite samo ako vam oznake trebaju.
 
 **Prije čitanja tablice isključite oznake.** Ako tablicu slušate Laprdusom dok su uključene, Laprdus će ih izvršiti umjesto da ih pročita.
 
@@ -891,6 +916,19 @@ Rječnik emodžija pretvara emoji simbole u govorni tekst.
 2. Tipkom Tab pronađite opciju "Izgovori emoji znakove"
 3. Označite potvrdni okvir
 4. Tipkom Tab odaberite "U redu" i pritisnite Enter
+
+**Linux (Linda, Speech Dispatcher):**
+
+1. Otvorite datoteku `~/.config/Laprdus/settings.json` u uređivaču teksta. Ako je nema, stvorite je s ovim sadržajem:
+
+        {
+            "speech": {
+                "emoji": true
+            }
+        }
+
+2. Ako datoteka postoji, u njezinu odjeljku `speech` postavite `"emoji"` na `true` i spremite je
+3. Ako koristite Speech Dispatcher, ponovno ga pokrenite; Linda promjenu koristi od sljedećeg teksta koji izgovori
 
 **Android:**
 

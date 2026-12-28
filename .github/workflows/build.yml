@@ -1,6 +1,8 @@
 # Builds every platform and runs its tests, on GitHub's own machines.
 #
-# - Cargo tests: cargo test --release --workspace on Linux, Windows and macOS.
+# - Cargo tests: cargo test --release --workspace on Linux, Windows and macOS;
+#   on Linux also the add-on for the screen reader Linda (cargo xtask linda) and
+#   its tests.
 # - Windows: the SAPI5 driver, the CLI and the Configurator (cargo xtask
 #   windows), the same for Windows 7 SP1, 8 and 8.1 (cargo xtask
 #   windows-legacy), the NVDA add-on (scons) and the installer (Inno Setup),
@@ -98,6 +100,22 @@ jobs:
         run: cargo xtask data
       - name: cargo test --release --workspace
         run: cargo test --release --workspace --locked
+      # The add-on for the screen reader Linda, whose Python is 3.13. The package
+      # is not kept: one for others has to be built on an older C library
+      # (.claude/rules/linda.md).
+      - uses: actions/setup-python@v6
+        if: runner.os == 'Linux'
+        with:
+          python-version: "3.13"
+      - name: The add-on for Linda, built and tested
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y -q gettext binutils
+          pip install markdown configobj
+          cargo xtask linda --locked
+          python tests/linda/test_addon.py
+          python tests/linda/test_driver.py
+          python tests/linda/test_same_as_nvda.py
 
   windows:
     name: Windows programs, NVDA add-on, installer
