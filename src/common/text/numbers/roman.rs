@@ -180,6 +180,19 @@ pub(crate) struct Romans {
     pub is_part: fn(&str) -> bool,
     /// The words that a number behind them names: tip II, faza III.
     pub is_named: fn(&str) -> bool,
+    /// The numeral that is also a word, so that in a title it joins two others: Knjige I
+    /// Filmovi, Slovenian Knjige V Ljubljani.
+    pub word: &'static str,
+    /// The parts in the singular, behind which it is a numeral in a title too: Poglavlje I
+    /// Uvod, Prilog I Uredbi.
+    pub headings: &'static [&'static str],
+    /// The parts that with a capital are a person's name: Tom V. uhićen je.
+    pub persons: &'static [&'static str],
+    /// The nouns that are mostly counted by an ordinal, beside `numbered`: IV kvartal.
+    pub is_ranked: fn(&str) -> bool,
+    /// The words that begin a sentence before IV and VI and are no name of anything
+    /// numbered: Kako VI, Terapija IV.
+    pub no_names: &'static [&'static str],
     /// The prepositions, which are no name with their capital: U II svetskom ratu.
     pub governs: fn(&str) -> bool,
     /// The beginnings of the words whose number a single letter is even behind a name:
@@ -200,8 +213,13 @@ pub(crate) struct Romans {
     /// The beginnings of the names of dynasties and the like, which nobody has as a surname
     /// behind an initial.
     pub dynasties: &'static [&'static str],
-    /// The beginnings of the words by which a sentence speaks of rulers: vladao, prijestolje.
-    pub royal: &'static [&'static str],
+    /// Whether a sentence speaks of rulers by a word: vladao, prijestolje. `capital`: it may
+    /// be a place or a surname (Kraljevica, Knez).
+    pub is_royal: fn(&str, bool) -> bool,
+    /// The nouns of a century, which with their number speak of the past.
+    pub is_century: fn(&str) -> bool,
+    /// The words behind which four digits are a year: godine 1526.
+    pub years: &'static [&'static str],
     /// The endings written on to a numeral: XX-og.
     pub written_endings: &'static [&'static str],
     pub ordinal: fn(&NumberReader, &str, &str) -> String,
@@ -287,6 +305,10 @@ fn is_blank(gap: &str) -> bool {
 
 fn is_capital(word: &str) -> bool {
     word.starts_with(char::is_uppercase)
+}
+
+fn is_digits(word: &str) -> bool {
+    word.bytes().all(|b| b.is_ascii_digit())
 }
 
 impl<'a> Around<'a> {
@@ -406,6 +428,68 @@ impl<'a> Around<'a> {
         words.clone().any(letters) && !words.any(|word| word.contains(char::is_lowercase))
     }
 
+    /// Whether the noun `k` is one that an ordinal counts.
+    fn is_ranked(&self, k: usize) -> bool {
+        let word = self.small(k);
+        self.language.numbered.iter().any(|stem| word.starts_with(stem)) || (self.language.is_ranked)(&word)
+    }
+
+    /// Whether the numeral `k` is the word that joins the two around it in a title: Knjige I
+    /// Filmovi, Ivan I Ana.
+    fn joins_a_title(&self, k: usize) -> bool {
+        self.word(k) == self.language.word
+            && !self.has_period(k)
+            && self.after(k).is_some_and(|next| is_capital(self.word(next)))
+            && self.before(k).is_some_and(|before| {
+                is_capital(self.word(before)) && !self.language.headings.contains(&self.small(before).as_str())
+            })
+    }
+
+    /// Whether the word `k` is the letter of a model or the case ending of an abbreviation:
+    /// Galaxy S IV, SGS-a IV.
+    fn ends_a_model(&self, k: usize) -> bool {
+        let one = |k: usize| self.word(k).chars().count() == 1;
+        one(k)
+            && k.checked_sub(1).is_some_and(|before| {
+                let behind = self.behind(before);
+                let model = is_capital(self.word(k)) && !behind.is_empty() && behind.trim().is_empty();
+                is_capital(self.word(before)) && !one(before) && !self.in_capitals(k) && (model || behind == "-")
+            })
+    }
+
+    /// Whether something says that IV or VI is a number: IV is also intravenous (IV
+    /// terapija, daje se IV), VI the polite pronoun (Kako ste VI danas?). So it takes the
+    /// noun of an ordinal, a part or a name before it, or a period inside a sentence or
+    /// behind a heading's number.
+    fn is_surely_numeral(&self, k: usize) -> bool {
+        let next = self.after(k);
+        if next.is_some_and(|next| self.is_ranked(next)) {
+            return true;
+        }
+        let Some(before) = self.before(k) else {
+            // (IV alone in a cell; VI. Metode, but To ste napravili, VI.; čl. VI, vol. IV)
+            let alone = self.words.len() == 1 && self.word(k) == "IV";
+            let behind = k.checked_sub(1).map(|k| (self.behind(k).trim_end(), self.small(k))).unwrap_or_default();
+            let abbreviated = behind.0 == "."
+                && k.checked_sub(1).is_some_and(|k| !is_capital(self.word(k)))
+                && (!behind.1.contains(['a', 'e', 'i', 'o', 'u'])
+                    || ["pogl", "vol", "razr", "odj", "odst", "toč", "tač"].contains(&behind.1.as_str()));
+            return alone || abbreviated || self.has_period(k) && !behind.0.starts_with(',');
+        };
+        let name = self.small(before);
+        if (self.language.is_part)(&name) || (self.language.is_named)(&name) || self.ends_a_model(before) {
+            return true;
+        }
+        if self.has_period(k) && next.is_some_and(|next| self.word(next).starts_with(char::is_lowercase)) {
+            return true;
+        }
+        let named = is_capital(self.word(before)) && name.chars().count() > 1 && !(self.language.governs)(&name);
+        // (every word that begins a sentence has a capital: Mislite VI)
+        let begins = self.before(before).is_none();
+        let no_name = self.language.no_names.contains(&name.as_str()) || name.ends_with("te");
+        named && !self.in_capitals(k) && !(begins && no_name)
+    }
+
     /// Whether the number of the numerals `first` to `last` is an ordinal before the word
     /// behind them: II. svjetski rat, not II. je.
     fn is_counted(&self, first: usize, last: usize) -> bool {
@@ -437,6 +521,10 @@ impl<'a> Around<'a> {
         let single = self.word(last).chars().count() == 1;
         let period = self.has_period(last);
         let capitals = self.in_capitals(first);
+        // (the registration ZG 1234 IV)
+        if before.is_some_and(|k| is_digits(self.word(k))) && !self.after(last).is_some_and(|k| self.is_ranked(k)) {
+            return None;
+        }
         if let Some(ending) = before.and_then(|k| self.ruler_ending(k, first, last)) {
             return Some(Reading::Ruler(ending));
         }
@@ -444,7 +532,11 @@ impl<'a> Around<'a> {
             return Some(Reading::Cardinal);
         }
         let ordinal = Reading::Ordinal { lowered: false };
-        let part = !capitals && (language.is_part)(name);
+        if first == last && matches!(self.word(last), "IV" | "VI") && !self.is_surely_numeral(last) {
+            return None;
+        }
+        let person = single && period && before.is_some_and(|k| is_capital(self.word(k)));
+        let part = !capitals && (language.is_part)(name) && !(person && language.persons.contains(&name));
         let next = self.after(last);
         let word = next.map(|k| self.word(k)).unwrap_or_default();
         if word.starts_with(|c: char| c.is_ascii_digit()) {
@@ -476,18 +568,19 @@ impl<'a> Around<'a> {
             };
         }
         if part {
-            return Some(Reading::Cardinal);
+            let joins = first == last && self.joins_a_title(last);
+            return if joins { None } else { Some(Reading::Cardinal) };
         }
-        // XX hromosomi; VI ste rekli (but VI razred)
-        let head = before.is_none() && !(small && language.ordinal_without_period && self.is_counted(first, last));
-        let pronoun = self.word(last) == "VI" && (capitals || head || word.ends_with("te"));
+        // XX hromosomi; U poglavlju VI ste napisali
+        let pronoun = self.word(last) == "VI" && (capitals || word.ends_with("te"));
         if single || pronoun || matches!(self.word(last), "XX" | "XXX" | "ХХ" | "ХХХ") {
             return None;
         }
         if language.ordinal_without_period {
             // (Zadar II ima, ERM II mehanizam: the number of what is named)
             let named = (language.is_named)(name)
-                || before.is_some_and(|k| is_capital(self.word(k))) && !(language.governs)(name);
+                || before
+                    .is_some_and(|k| is_capital(self.word(k)) && !(language.governs)(name) || self.ends_a_model(k));
             if adjective && !named {
                 return Some(Reading::Ordinal { lowered: true });
             }
@@ -518,10 +611,13 @@ impl<'a> Around<'a> {
     }
 
     /// The word before the phrase that the name `k` ends, over names and titles: o papi
-    /// Ivanu Pavlu.
+    /// Ivanu Pavlu. No name is as long as a line of capitals, which until 2026-12-28 was
+    /// read back to its beginning for every numeral in it (ISSUES.md I-222).
     fn governor(&self, k: usize) -> String {
+        const LONGEST_NAME: usize = 8;
         let mut at = k;
-        while let Some(before) = self.before(at) {
+        for _ in 0..LONGEST_NAME {
+            let Some(before) = self.before(at) else { break };
             let word = self.small(before);
             let of_the_name = is_capital(self.word(before)) && !(self.language.governs)(&word);
             if !of_the_name && (self.language.title)(&word, "").is_none() {
@@ -561,30 +657,39 @@ impl<'a> Around<'a> {
         if single && !period && (self.in_capitals(first) || !language.ordinal_without_period) {
             return None;
         }
+        // (Ivan V. (34) iz Zagreba, Ivan V., 34, iz Zagreba)
+        if single && period && title.is_none() && self.has_age(last) {
+            return None;
+        }
         if let Some((nominative, ending)) = (language.ruler)(&self.small(name), &governor) {
             let before = self.before(name).map(|k| self.small(k));
             let two_names = before.is_some_and(|before| (language.ruler)(&before, "").is_some());
             // (Ivan V. (34) je uhićen, Ivan V. Petrović)
-            let dynasty = |k: Option<usize>| {
-                k.filter(|&k| k < self.words.len() && is_capital(self.word(k)))
-                    .map(|k| self.small(k))
-                    .is_some_and(|word| language.dynasties.iter().any(|stem| word.starts_with(stem)))
+            let dynasty = |k: usize| {
+                let word = self.small(k);
+                is_capital(self.word(k)) && language.dynasties.iter().any(|stem| word.starts_with(stem))
             };
-            // (Karlo V. Habsburški, Filipu V. Španjolskom, Nikola I. Petrović Njegoš)
-            let called = dynasty(next)
-                || dynasty(next.map(|next| next + 1))
-                || next.is_some_and(|k| {
-                    let agrees = |byname: &str| byname.eq_ignore_ascii_case(ending);
-                    is_capital(self.word(k)) && (language.byname)(&word).is_some_and(agrees)
-                });
+            let next = next.filter(|&k| is_capital(self.word(k)));
+            let second = next.map(|k| k + 1).filter(|&k| k < self.words.len() && is_blank(self.behind(k - 1)));
+            let second = second.filter(|&k| is_capital(self.word(k)));
+            // (Karlo V. Habsburški, Filipu V. Španjolskom, Nikola I. Petrović Njegoš; but
+            // Ivan V. Slavonski Brod)
+            let called = next.is_some_and(dynasty)
+                || second.is_some_and(dynasty)
+                || next.is_some()
+                    && second.is_none()
+                    && (language.byname)(&word).is_some_and(|byname| byname.eq_ignore_ascii_case(ending));
+            // (Petar I Marija)
+            if self.joins_a_title(last) && !called && (language.byname)(&word).is_none() {
+                return None;
+            }
             let known = title.is_some() || two_names || called || self.is_royal(name);
             let initial = single && period && language.everyday.contains(&nominative) && !known;
-            let surname =
-                next.is_some_and(|k| is_capital(self.word(k))) && word.ends_with("ić") && !(title.is_some() || called);
+            let surname = next.is_some() && word.ends_with("ić") && !(title.is_some() || called);
             return (!initial && !(single && period && surname)).then_some(ending);
         }
         if title.is_some() {
-            return title;
+            return title.filter(|_| !(single && self.joins_a_title(last)));
         }
         // Hermana II. Celjskog
         let called = next.filter(|&k| is_capital(self.word(k)) && !single && !self.in_capitals(first));
@@ -608,20 +713,75 @@ impl<'a> Around<'a> {
         foreign.then_some("i")
     }
 
-    /// Whether what stands around the name `name` speaks of rulers: Petar I. bio je kralj, Luja
-    /// XIV. i Filipa V., Karlo I. (1600. - 1649.).
+    /// Whether the age of a person stands behind the initial `k`: Ivan V. (34), Ivan V., 34, je.
+    fn has_age(&self, k: usize) -> bool {
+        let Some(age) = self.words.get(k + 1).map(|_| self.word(k + 1)) else { return false };
+        let behind = self.behind(k + 1);
+        is_digits(age)
+            && age.len() <= 2
+            && match self.behind_numeral(k).trim() {
+                // (not Petar I. (12. stoljeće))
+                "(" => !behind.starts_with('.'),
+                "," => behind.starts_with(','),
+                _ => false,
+            }
+    }
+
+    /// Whether the sentence ends behind the word `k`. The period of a number, a letter or an
+    /// abbreviation without a vowel (sv. Petar) ends none.
+    fn is_last_of_sentence(&self, k: usize) -> bool {
+        let gap = self.behind(k);
+        if gap.contains(['\n', '\r', '!', '?']) {
+            return true;
+        }
+        let word = self.word(k);
+        gap.starts_with('.')
+            && self.words.get(k + 1).is_some_and(|_| is_capital(self.word(k + 1)))
+            && word.chars().count() > 1
+            && value(word).is_none()
+            && !is_digits(word)
+            && self.small(k).contains(['a', 'e', 'i', 'o', 'u'])
+    }
+
+    /// Whether the sentence of the name `name` speaks of rulers: Petar I. bio je kralj, Luja
+    /// XIV. i Filipa V., Karlo I. (1600. - 1649.). Until 2026-12-28 what stood within forty
+    /// words did, also Kraljevica, a spine (kralježnica) and 1200 eura (ISSUES.md I-226).
     fn is_royal(&self, name: usize) -> bool {
-        let near = name.saturating_sub(40)..(name + 40).min(self.words.len());
-        near.clone().any(|k| {
+        const FAR: usize = 40;
+        let language = self.language;
+        let ends = |&k: &usize| self.is_last_of_sentence(k);
+        let begin = name.saturating_sub(FAR);
+        let begin = (begin..name).rev().find(ends).map_or(begin, |k| k + 1);
+        let end = (name + FAR).min(self.words.len());
+        let end = (name..end).find(ends).map_or(end, |k| k + 1);
+        (begin..end).any(|k| {
             let word = self.small(k);
-            let year = word.len() == 4 && word.parse().is_ok_and(|year: usize| (500..1900).contains(&year));
             let numbered = self.word(k).len() > 1
                 && value_of(self.word(k)).is_some()
-                && self.before(k).is_some_and(|k| (self.language.ruler)(&self.small(k), "").is_some());
-            year || numbered
-                || (self.language.title)(&word, "").is_some()
-                || self.language.royal.iter().any(|stem| word.starts_with(stem))
+                && self.before(k).is_some_and(|k| (language.ruler)(&self.small(k), "").is_some());
+            let century = (language.is_century)(&word)
+                && k.checked_sub(1).is_some_and(|k| is_digits(self.word(k)) || value_of(self.word(k)).is_some());
+            // (Knez and Car inside a sentence are surnames; šah is the game)
+            let small = !is_capital(self.word(k)) || k == begin || self.in_capitals(k);
+            let title = small && word != "šah" && (language.title)(&word, "").is_some();
+            numbered || century || title || self.is_past_year(k) || (language.is_royal)(&word, is_capital(self.word(k)))
         })
+    }
+
+    /// Whether `k` is a year before the last century: (1600. - 1649.), godine 1526; not an
+    /// amount, 1200 eura.
+    fn is_past_year(&self, k: usize) -> bool {
+        let word = self.word(k);
+        if word.len() != 4 || !word.parse().is_ok_and(|year: usize| (1000..1900).contains(&year)) {
+            return false;
+        }
+        let opened = self.text[..self.words[k].0].ends_with('(');
+        let behind = self.behind(k);
+        let of_years = |k: usize| self.language.years.contains(&self.small(k).as_str());
+        behind.starts_with(['.', ')'])
+            || opened && behind.trim_start().starts_with(['-', '\u{2013}', '\u{2014}', ','])
+            || self.before(k).is_some_and(of_years)
+            || is_blank(behind) && self.words.get(k + 1).is_some_and(|_| of_years(k + 1))
     }
 
     /// A ruler with an ordinary number, where no small letter follows that shows the ordinal:

@@ -75,8 +75,8 @@ pub(crate) fn restore_carried_signs(text: &str) -> Cow<'_, str> {
         let number_behind = || out.trim_end_matches([' ', '\u{A0}']).ends_with(|c: char| c.is_ascii_digit());
         // (I., II. i III. razred, XIX./XX. stoljeće)
         let numeral_behind = || {
-            let letters = out.rfind(|c: char| !c.is_alphanumeric()).map_or(0, |at| at + 1);
-            roman::value_of(&out[letters..]).is_some()
+            let word = out.rsplit(|c: char| !c.is_alphanumeric()).next();
+            word.is_some_and(|word| roman::value_of(word).is_some())
         };
         out.push(match c {
             // 18.11.2026, and the period of an ordinal: 1., 2. i 3., 2023./2024.,

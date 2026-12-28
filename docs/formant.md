@@ -8830,7 +8830,8 @@ feminine nominative or a genitive, so the gender is told by lists and by the lon
 endings, found on the nouns and adjectives in *-a* of hrLex 1.3 and srLex 1.3. By their
 frequency it is right for some 96 of 100. Behind such numbers in the transcripts of
 ParlaSpeech 3.0 (Croatian and Serbian) 498 nouns in *-a* stand, 282 of them feminine,
-and it is right for 491. The genitive plural in *-i* is feminine as well: *traje dvadeset
+and it is right for 491. The feminine nouns the endings had wrong (*21 torta, sala, licenca*; I-230)
+are listed, 415 of them, chosen by hand from those in the two lexicons. The genitive plural in *-i* is feminine as well: *traje dvadeset
 jedna sekundi, od dvadeset jedne sekundi*.
 
 A number agrees also when its unit is written on to it (*2min* dvije min, Slovenian *dve
@@ -8857,6 +8858,20 @@ drugog, Elizabeti drugoj, z Janezom Pavlom drugim*), by a list of names; a name 
 rulers, popes and wars in the four languages 1,189 numerals are read so and 17 stay letters,
 5 of those rightly (*Panzer V*). In SUK 1.1 and the transcripts of two parliaments every single
 letter that is a word or an initial stayed.
+
+A numeral that is also a word or an initial is a number only where something beside it says so
+(28 December 2026, I-224 to I-229): *VI* the pronoun (*Kako ste VI danas?*), *I* the conjunction in
+a title (*Knjige I Filmovi*), *IV* the intravenous drip (*IV terapija*) and the letters of a number
+plate (*ZG 1234 IV*) are read as written, *VI razred, Glava I Opće odredbe, IV kvartal, Rocky IV,
+Galaxy S IV* as numbers. A first name with an initial is a ruler only where its own sentence
+speaks of rulers, and never with an age behind it (*Ivan V. (34) iz Kraljevice*). In 15,804
+sentences with a number or a numeral from hr500k 2.0, SETimes.SR 2.0 and SUK 1.1 no ruler was lost;
+10 Croatian ones moved, each for the better (*Galaxy S III modela* was *trećeg modela*).
+
+*Sv.* and *svj.* before *rat* are passed over by the ordinal (*u II. sv. ratu* u drugom sv. ratu,
+Slovenian *po 2. sv. vojni* po drugi; I-232), a number behind a part of a law has the part's case
+before *ovoj, ovom, ovog* (*u Prilogu II. ovoj Uredbi* drugom, *Dio 2. ovog zakona* drugi; I-231),
+and *15-ogodišnjak* is *petnaestogodišnjak* (I-233).
 
 Old engine against new on 60,000 pieces with a number from each parliament's transcripts
 and the 8,867 sentences with a number of SUK 1.1: 51 Croatian, 5 Serbian and 2 Slovenian

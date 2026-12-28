@@ -64,14 +64,25 @@ pub const EVERYDAY: &[&str] = &[
 ];
 
 /// What stands behind a ruler's number and nobody's initial.
-pub const DYNASTIES: &[&str] = &["habsbur", "velik", "makedonsk", "karađorđević", "obrenović", "burbon", "savojsk"];
+pub const DYNASTIES: &[&str] = &["habsbur", "karađorđević", "obrenović", "burbon"];
 
-/// The beginnings of the words by which a sentence speaks of rulers.
-#[rustfmt::skip]
-pub const ROYAL: &[&str] = &[
-    "kralj", "cesar", "kronan", "vladal", "vladar", "vladavin", "prestol", "dinasti", "nasledi", "papešk", "plemič",
-    "plemstv", "stoletj", "monarh", "habsbur", "osmansk", "bitk", "grof", "škof",
-];
+/// Whether a sentence speaks of rulers by a word: vladal, prestol, kraljevi. A word with a
+/// `capital` may be a place or a surname, and is none here: Kraljevica, Škofja Loka, Grof. The
+/// titles are asked for apart. Not prestolnica, the capital city, nor cesarski rez (ISSUES.md
+/// I-226).
+pub fn is_royal(word: &str, capital: bool) -> bool {
+    #[rustfmt::skip]
+    const STEMS: &[&str] = &[
+        "kraljestv", "kraljevin", "cesarstv", "kronan", "vladal", "vladar", "vladavin", "dinasti", "papešk", "plemstv",
+        "monarh", "habsbur", "osmansk",
+    ];
+    const SMALL_STEMS: &[&str] = &["kraljev", "kraljic", "cesarjev", "cesaric", "plemič"];
+    const SMALL_FORMS: &[&str] = &["škof", "škofa", "škofu", "škofom", "škofje", "škofov"];
+    const FORMS: &[&str] = &["prestol", "prestola", "prestolu", "prestolom", "bitka", "bitke", "bitki", "bitko"];
+    FORMS.contains(&word)
+        || STEMS.iter().any(|stem| word.starts_with(stem))
+        || !capital && (SMALL_FORMS.contains(&word) || SMALL_STEMS.iter().any(|stem| word.starts_with(stem)))
+}
 
 const FEMININE: &[(&str, &str)] = &[("e", "e"), ("i", "i"), ("o", "O")];
 

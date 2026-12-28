@@ -1157,6 +1157,41 @@ def test_a_value_of_the_wrong_kind_costs_only_itself():
         write_settings()
 
 
+def test_the_speed_of_a_file_without_the_inflection_level():
+    """The speed and pitch of a settings.json of version 1.0 do not count
+    unless forced; those of a later file that only leaves the inflection level
+    out, as one written by hand does, do (I-234), as in the engine."""
+    settings = os.path.join(APPDATA, "Laprdus", "settings.json")
+
+    def settings_file(text):
+        with open(settings, "w", encoding="utf-8") as f:
+            f.write(text)
+        _mtime[0] += 5
+        os.utime(settings, (_mtime[0], _mtime[0]))
+
+    synth = None
+    try:
+        for what, text, expected in (
+                ("version 1.0", '{"version": "1.0", "speech": {"speed": 1.6, "pitch": 1.3, "inflection": true}}',
+                 (1.0, 1.0)),
+                ("version 1.0 by its switch", '{"speech": {"speed": 1.6, "pitch": 1.3, "inflection": true}}',
+                 (1.0, 1.0)),
+                ("version 1.0, forced", '{"version": "1.0", "speech": {"speed": 1.6, "pitch": 1.3}, '
+                 '"force": {"speed": true, "pitch": true}}', (1.6, 1.3)),
+                ("version 2.0", '{"version": "2.0", "speech": {"speed": 1.6, "pitch": 1.3}}', (1.6, 1.3)),
+                ("no version", '{"speech": {"speed": 1.6, "pitch": 1.3}}', (1.6, 1.3))):
+            settings_file(text)
+            if synth is None:
+                synth = new_synth()
+            run(synth, ["Dobar dan", IndexCommand(1)])
+            read = (synth._laprdusSpeed, synth._laprdusPitch)
+            check("the speed and pitch of a file without the inflection level: " + what, read == expected, read)
+    finally:
+        if synth is not None:
+            synth.terminate()
+        write_settings()
+
+
 def test_a_switch_of_the_wrong_kind_is_not_on():
     """A switch of settings.json that is no true or false is not on for
     being there: text that says which is taken ("false" is off), a number is
@@ -1614,6 +1649,7 @@ if __name__ == "__main__":
     test_user_dictionaries_by_language()
     test_user_dictionaries_without_a_readable_settings_file()
     test_a_value_of_the_wrong_kind_costs_only_itself()
+    test_the_speed_of_a_file_without_the_inflection_level()
     test_a_switch_of_the_wrong_kind_is_not_on()
     test_a_hand_edited_user_dictionary_keeps_its_entries()
     test_english()

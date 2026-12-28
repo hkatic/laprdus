@@ -199,8 +199,14 @@ impl UserSettings {
         // unforced ones go back to normal instead of changing the rate after
         // the upgrade. Its "inflection" switch controlled a different effect
         // (a pitch jump at the punctuation) and is not read: the inflection
-        // level starts at its default, the natural melody.
-        if at("speech", "inflection_level").is_none() {
+        // level starts at its default, the natural melody. A file that only
+        // leaves the inflection level out, written by hand, is none of that
+        // version, and its speed and pitch count (ISSUES.md I-234).
+        let is_of_version_1 = match file.get("version").and_then(Value::as_str) {
+            Some(version) => version.starts_with('1'),
+            None => at("speech", "inflection").is_some(),
+        };
+        if is_of_version_1 && at("speech", "inflection_level").is_none() {
             if !settings.force_speed {
                 settings.speed = 1.0;
             }
@@ -586,6 +592,22 @@ mod tests {
         );
         assert_eq!(settings.pauses.comma_pause_ms, 2000);
         assert_eq!(UserSettings::parse("no json"), None);
+        // One without a version that has the old switch is of that version too
+        let old = UserSettings::parse(r#"{"speech": {"speed": 1.8, "inflection": true}}"#).unwrap();
+        assert_eq!(old.speed, 1.0);
+    }
+
+    /// A file of this version that leaves the inflection level out, as one written by hand
+    /// does, keeps its speed and pitch (I-234).
+    #[test]
+    fn a_file_without_the_inflection_level_keeps_its_speed() {
+        for file in [
+            r#"{"version": "2.0", "speech": {"speed": 1.8, "pitch": 1.3}}"#,
+            r#"{"speech": {"speed": 1.8, "pitch": 1.3}}"#,
+        ] {
+            let settings = UserSettings::parse(file).unwrap();
+            assert_eq!((settings.speed, settings.user_pitch), (1.8, 1.3), "{file}");
+        }
     }
 
     /// Whoever reads the file while it is saved finds the old settings or the
