@@ -1945,7 +1945,14 @@ language (`rules()`, the `Frontend` there).
   the letters do not change the stress, I-41; in the Slovenian corpus SUK
   1.1 the shape is a word 44 times, 40 of them spelled until then, and an
   acronym 4 times, of which *SRDF* stays spelled and *PRSPO*, *CRPOV* are
-  read as words now). The colon of
+  read as words now). Three capitals, two consonants and a vowel, are a word
+  only where words begin so (*SVE, TKO, DVA, PRO*), else spelled: *FBI, NBA,
+  GPU, CPU, KPI, NLO* (`ISSUES.md` I-202, December 2026; all of them had been
+  read as one syllable). The beginnings are those of the words of this shape in
+  hrLex and srLex 1.3, and in Sloleks 3.1 for Slovenian (*KDO, VSE, GRE*),
+  where *ZDA* and *PSA* are spelled although *zdi* and *psa* are words: SUK 1.1
+  has them 314 and 11 times, always the abbreviation. *DNA* and *STA* are still
+  read as words. The colon of
   a web address (*https://*) is silent, like the slashes.
   The prepositions *s* and *k* are the exception: before another word they
   are words (*s njom*, *k meni*), alone they are letters. A capital *S* or
@@ -8803,6 +8810,32 @@ iks osam nula nula sedam nula nula nula pet).
 Old engine against new on 900,562 lines in the three languages (the corpora named above):
 5,186 Croatian, 4,771 Serbian and 990 Bosnian ones moved, and 3,088 of 618,227 Slovenian
 ones. The kinds of change were read, the frequent ones in samples.
+
+**What a number counts (2026-12-28, I-203 to I-213).** Behind 21, 31 and every other
+number that ends in 1 but 11, Croatian, Serbian and Bosnian have *jedna* only before a
+feminine noun: *dvadeset jedna kuća*, but *dvadeset jedan učenika*. The form in *-a* is a
+feminine nominative or a genitive, so the gender is told by lists and by the longest of 64
+endings, found on the nouns and adjectives in *-a* of hrLex 1.3 and srLex 1.3. By their
+frequency it is right for some 96 of 100. Behind such numbers in the transcripts of
+ParlaSpeech 3.0 (Croatian and Serbian) 498 nouns in *-a* stand, 282 of them feminine,
+and it is right for 491. The genitive plural in *-i* is feminine as well: *traje dvadeset
+jedna sekundi, od dvadeset jedne sekundi*.
+
+A number agrees also when its unit is written on to it (*2min* dvije min, Slovenian *dve
+min*), before a half (*2 i pol godine* dvije i pol, *1 i pol godinu* jednu i pol; *2 i pol
+sata* dva i pol), as the second one of a product (*3x1 tableta* tri puta jedna) and behind a
+sign that is no letter (*•1. mjesto, ≥2 godine*). The first number of a range has the case of
+its preposition before a sign and an abbreviation too (*od 1 do 2 €* od jednog do dva eura,
+*od 1 do 2 kn* od jedne do dvije kn). Serbian *min* is masculine as *minut* is (*dva min*).
+
+A number of up to two digits before *st.* is the ordinal of a century in the case the word
+before it asks for (*iz 18. st.* iz osamnaestog, *u 20. st.* u dvadesetom, *početkom 19.
+st.* devetnaestog; Slovenian *v 18. st.* v osemnajstem), but not before another number (*5.
+st. 2.*, a law's). The abbreviation itself is read as it is written, as every other.
+
+Old engine against new on 60,000 pieces with a number from each parliament's transcripts
+and the 8,867 sentences with a number of SUK 1.1: 51 Croatian, 5 Serbian and 2 Slovenian
+ones moved, and every one was read.
 
 **Currency amounts (2026-11-09).** The shared number normalizer now recognizes
 monetary structure before the phone/identifier and grammatical fallback rules.

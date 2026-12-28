@@ -236,6 +236,33 @@ Three copies for `hr`, `sr`, `bs`; `sl` has its own. What is in `scan.rs` serves
 Tests: the ten from `a_number_agrees_across_a_conjunction` on in
 `src/common/text/numbers/tests.rs`.
 
+### What a number counts: signs, units, halves, centuries (2026-12-28, I-203 to I-213)
+
+- **Whether a number is part of a word** (I-204): ask `Text::is_written_on()`, never
+  `is_word(start - 1)`, to which a bullet, an arrow and ≥ are letters. A dash counts only
+  behind a letter or a digit. `Text::is_multiplied()` is the 1 of *3x1 tableta* (I-208),
+  which counts.
+- **21, 31 before a noun in -a** (`hr`, `sr`, `bs`; I-206): `is_feminine_in_a()`: the lists,
+  then the longest ending of `GENITIVE_TAILS` or `FEMININE_TAILS`, else feminine. A noun
+  with the wrong gender goes into `FEMININE_IN_A` or `GENITIVE_IN_A`. A bare 1 and the
+  first number of a range do not ask it (`one_of_range()` has `range_gender()`).
+- **The genitive plural in -i** (*21 sekundi, torbi, milijardi*; I-207) is feminine and is the
+  dative only behind a preposition of the dative or the locative.
+- **A unit written on to its number** (*2min*; I-209) is counted as one behind a blank. A single
+  letter is a name's when it is a capital or the word before has one inside (*iPhone 2s*).
+- **Before a half** (*2 i pol godine*; I-210) the noun behind *pol, po, pola* decides.
+- **Centuries** (I-211): `century_ending()`, and in `sl` the *st* branch of
+  `ordinal_ending()`. The number is the ordinal, *st.* is read as written.
+- **A range before a sign or an abbreviation** (I-212): `one_before_sign()`; only where
+  the unit's noun has cases (`dative_singular`), so *posto* keeps *jedan*.
+- **Serbian min** is in `MASCULINE_UNITS` (I-213).
+- **`versioned_programs()`** (I-203) hands the dictionaries the last eight words before
+  every version in one piece. Whatever is done once per number must not read the text
+  from its beginning.
+
+Tests: the nine from `a_sign_before_a_number_is_no_letter` on in
+`src/common/text/numbers/tests.rs`.
+
 ### Telephone numbers
 
 `convert()` of `src/common/text/numbers/phone.rs` runs before grammatical number rules

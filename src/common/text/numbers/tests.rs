@@ -3841,12 +3841,22 @@ fn one_before_a_unit_is_in_the_case_of_the_preposition() {
     assert_southern(&[
         ("popust od 1 €", "popust od jednog eura"),
         ("do 21 €", "do dvadeset jednog eura"),
-        ("za 1 min", "za jednu min"),
-        ("prije 1 min", "prije jedne min"),
-        ("u 1 min", "u jednoj min"),
-        ("1 min", "jedna min"),
         ("do 1 h", "do jedan h"),
     ]);
+    for language in [Croatian, Bosnian] {
+        assert_eq!(numbers(language, "za 1 min"), "za jednu min");
+        assert_eq!(numbers(language, "prije 1 min"), "prije jedne min");
+        assert_eq!(numbers(language, "u 1 min"), "u jednoj min");
+        assert_eq!(numbers(language, "1 min"), "jedna min");
+        assert_eq!(numbers(language, "2 min"), "dvije min");
+    }
+    // Serbian minut is masculine (I-213)
+    assert_eq!(numbers(Serbian, "za 1 min"), "za jedan min");
+    assert_eq!(numbers(Serbian, "pre 1 min"), "pre jednog min");
+    assert_eq!(numbers(Serbian, "u 1 min"), "u jednom min");
+    assert_eq!(numbers(Serbian, "1 min"), "jedan min");
+    assert_eq!(numbers(Serbian, "2 min"), "dva min");
+    assert_eq!(numbers(Serbian, "od 1 do 2 min"), "od jednog do dva min");
     for (language, fifth, until) in [
         (Croatian, "u petoj min", "do devedesete min"),
         (Serbian, "u petom min", "do devedesetog min"),
@@ -4002,4 +4012,211 @@ fn a_range_from_one_has_the_case_its_verb_asks_for() {
     }
     assert_eq!(numbers(Language::Serbian, "Лечење траје 1-2 године."), "Лечење траје jednu do dve године.");
     assert_eq!(numbers(Language::Serbian, "Sačekajte 1-5 minuta."), "Sačekajte jedan do pet minuta.");
+}
+
+/// The fifteenth review of 2026-12-27: a bullet, an arrow or a sign before a number is no
+/// letter (I-204), and the 1 of 3x1 counts (I-208).
+#[test]
+fn a_sign_before_a_number_is_no_letter() {
+    assert_southern(&[
+        ("•1. mjesto", "• prvo mjesto"),
+        ("→1. nagrada", "→ prva nagrada"),
+        ("• 1. glava", "• prva glava"),
+        ("— 7. listopada", "— sedmog listopada"),
+        (
+            "(5. svibnja 1920.—7. listopada 1990.)",
+            "(petog svibnja tisuću devetsto dvadesete.— sedmog listopada tisuću devetsto devedesete.)",
+        ),
+        ("≈1 godina", "≈ jedna godina"),
+        ("≥21 godina", "≥ dvadeset jedna godina"),
+        ("3x1 tableta dnevno", "tri puta jedna tableta dnevno"),
+        ("3×1 tableta dnevno", "tri puta jedna tableta dnevno"),
+        // Written on to a name or to a longer number
+        ("MPEG\u{2011}4. datoteka", "MPEG\u{2011} četiri. datoteka"),
+        ("MPEG\u{2013}4. datoteka", "MPEG\u{2013} četiri. datoteka"),
+        ("001 obrtnička komora", "nula nula jedna obrtnička komora"),
+    ]);
+    for (language, two) in [(Croatian, "dvije"), (Serbian, "dve"), (Bosnian, "dvije"), (Slovenian, "dve")] {
+        assert_eq!(numbers(language, "≥2 ure").replace("  ", " "), format!("≥ {two} ure"));
+        assert_eq!(numbers(language, "1x2 tablete").rsplit(' ').nth(1), Some(two), "{language:?}");
+        assert_eq!(numbers(language, "A\u{2013}2 liga").replace("  ", " "), "A\u{2013} dva liga");
+        // The telephone number has its groups behind the sign as behind a blank
+        let glued = numbers(language, "☎091 234 5678").replace("  ", " ");
+        assert_eq!(glued, numbers(language, "☎ 091 234 5678"), "{language:?}");
+        assert_eq!(glued.matches(',').count(), 2, "{glued}");
+    }
+    assert_slovenian(&[
+        ("•1. mesto", "• prvo mesto"),
+        ("• 1. glava", "• prva glava"),
+        ("Slika 02.jpg", "Slika nič dve.jpg"),
+    ]);
+}
+
+/// Digit by digit the letters behind a number are no part of the last digit's name (I-205).
+#[test]
+fn digits_are_set_off_from_the_letters_behind_them() {
+    for (text, words) in [
+        ("5kg", "pet kg"),
+        ("25a", "dva pet a"),
+        ("15min", "jedan pet min"),
+        ("5 kg", "pet kg"),
+        ("MP3.", "MP tri."),
+        ("5, a", "pet, a"),
+        ("5°", "pet°"),
+    ] {
+        for language in SOUTHERN {
+            let read = digits(language, text).replace(LETTER_CODE_MARK, "");
+            assert_eq!(read, words, "{language:?} {text}");
+        }
+    }
+    assert_eq!(digits(Slovenian, "15min"), "ena pet min");
+    assert!(digits(Croatian, "u 20:03h").ends_with(" h"));
+}
+
+/// Behind 21, 31 a noun in -a is in the nominative or the genitive plural: only a
+/// feminine one has jedna (I-206), and a genitive plural in -i is no dative (I-207).
+#[test]
+fn a_noun_behind_21_has_its_gender() {
+    assert_southern(&[
+        ("21 učenika", "dvadeset jedan učenika"),
+        ("31 vojnika", "trideset jedan vojnika"),
+        ("121 kilometara", "sto dvadeset jedan kilometara"),
+        ("71 ispitanika", "sedamdeset jedan ispitanika"),
+        ("21 tjedana", "dvadeset jedan tjedana"),
+        ("21 mjesta", "dvadeset jedan mjesta"),
+        ("od 2 osobe i 21 učenika", "od dvije osobe i dvadeset jednog učenika"),
+        ("od 21 učenika", "od dvadeset jednog učenika"),
+        ("21 kuća", "dvadeset jedna kuća"),
+        ("21 djevojka", "dvadeset jedna djevojka"),
+        ("21 karta", "dvadeset jedna karta"),
+        ("21 knjiga", "dvadeset jedna knjiga"),
+        ("21 komponenta", "dvadeset jedna komponenta"),
+        ("21 aplikacija", "dvadeset jedna aplikacija"),
+        ("21 nova poruka", "dvadeset jedna nova poruka"),
+        ("21 nepročitana poruka", "dvadeset jedna nepročitana poruka"),
+        ("1 lopta", "jedna lopta"),
+        ("Traje 21 sekundi", "Traje dvadeset jedna sekundi"),
+        ("31 milijardi", "trideset jedna milijardi"),
+        ("21 torbi", "dvadeset jedna torbi"),
+        ("od 21 sekundi", "od dvadeset jedne sekundi"),
+        ("za 21 sekundi", "za dvadeset jednu sekundi"),
+        ("u 21 sekundi", "u dvadeset jednoj sekundi"),
+        ("prema 1 sekundi", "prema jednoj sekundi"),
+    ]);
+}
+
+/// A unit written on to the number is counted as one behind a blank (I-209).
+#[test]
+fn a_unit_written_on_to_its_number_agrees() {
+    for language in [Croatian, Serbian, Bosnian, Slovenian] {
+        for (glued, apart) in [
+            ("2min", "2 min"),
+            ("1min", "1 min"),
+            ("za 1min", "za 1 min"),
+            ("od 1kg", "od 1 kg"),
+            ("2s", "2 s"),
+            ("22kg", "22 kg"),
+            ("1-2min", "1-2 min"),
+        ] {
+            assert_eq!(numbers(language, glued).replace("  ", " "), numbers(language, apart), "{language:?} {glued}");
+        }
+        // The letter of a name, of a class
+        for name in ["iPhone 2s", "iPhone 2S", "razred 2a"] {
+            assert!(numbers(language, name).contains(" dva "), "{language:?} {name}");
+        }
+    }
+    assert_eq!(numbers(Croatian, "2min").replace("  ", " "), "dvije min");
+    assert_eq!(numbers(Croatian, "2kn").replace("  ", " "), "dvije kn");
+    assert_slovenian(&[("2min", "dve min"), ("za 1min", "za eno min"), ("2kg", "dva kg")]);
+}
+
+/// The number before a half has the gender of the noun behind it (I-210).
+#[test]
+fn a_number_and_a_half_agrees_with_the_noun() {
+    assert_southern(&[
+        ("2 i pol godine", "dvije i pol godine"),
+        ("2 i po godine", "dvije i po godine"),
+        ("2 i pol milijarde", "dvije i pol milijarde"),
+        ("22 i pol tone", "dvadeset dvije i pol tone"),
+        ("1 i pol godinu", "jednu i pol godinu"),
+        ("od 1 i pol godine", "od jedne i pol godine"),
+        ("1 i pol tableta", "jedna i pol tableta"),
+        ("2 i pol sata", "dva i pol sata"),
+        ("1 i pol sata", "jedan i pol sata"),
+        ("1 i pol metar", "jedan i pol metar"),
+        ("2 i pol metra", "dva i pol metra"),
+        ("1 i 2", "jedan i dva"),
+        ("2 i po potrebi", "dva i po potrebi"),
+    ]);
+}
+
+/// The ordinal of a century before its abbreviation, which stays as written (I-211).
+#[test]
+fn a_century_before_its_abbreviation_is_an_ordinal() {
+    assert_southern(&[
+        ("Crkva iz 18. st. u Splitu", "Crkva iz osamnaestog st. u Splitu"),
+        ("u 20. st.", "u dvadesetom st."),
+        ("početkom 19. st.", "početkom devetnaestog st."),
+        ("druga polovica 19. st.", "druga polovica devetnaestog st."),
+        ("19. st. donosi", "devetnaesto st. donosi"),
+        ("od 15. do 18. st.", "od petnaestog do osamnaestog st."),
+        ("u 15. i 16. st.", "u petnaestom i šesnaestom st."),
+        ("u 5. st. pr. Kr.", "u petom st. pr. Kr."),
+        ("u 18. stolj.", "u osamnaestom stolj."),
+        // The paragraph of a law
+        ("Prema čl. 118. st. 1. ovog zakona", "Prema čl. sto osamnaestom st. prvom ovog zakona"),
+    ]);
+    assert_slovenian(&[
+        ("iz 18. st.", "iz osemnajstega st."),
+        ("v 20. st.", "v dvajsetem st."),
+        ("konec 19. st.", "konec devetnajstega st."),
+        ("v 15. in 16. st.", "v petnajstem in šestnajstem st."),
+        ("18. st. je", "osemnajsto st. je"),
+    ]);
+}
+
+/// The first number of a range is in the case of its preposition before the sign of a unit
+/// and before an abbreviation too (I-212).
+#[test]
+fn a_range_before_a_unit_is_in_the_case_of_the_preposition() {
+    for (text, expected) in [
+        ("od 1 do 2 €", "od jednog do dva eura"),
+        ("od 1–2 €", "od jednog do dva eura"),
+        ("između 1 i 2 €", "između jednog i dva eura"),
+        ("od 21 do 25 €", "od dvadeset jednog do dvadeset pet eura"),
+        ("za 1 do 2 €", "za jedan do dva eura"),
+        ("1 do 2 €", "jedan do dva eura"),
+        ("od 1 do 2 %", "od jedan do dva posto"),
+        ("od 1 do 2 °C", "od jednog do dva stupnja Celzija"),
+        ("od 1 do 2 kn", "od jedne do dvije kn"),
+        ("od 1 do 2 kg", "od jednog do dva kg"),
+        ("od 1 do 2 GB", "od jednog do dva GB"),
+        ("od 1 do 2 h", "od jedan do dva h"),
+        ("od 1 do 2 min", "od jedne do dvije min"),
+    ] {
+        assert_eq!(numbers(Croatian, text), expected, "{text}");
+    }
+    assert_eq!(numbers(Serbian, "od 1 do 2 €"), "od jednog do dva evra");
+    assert_eq!(numbers(Bosnian, "od 1 do 2 kn"), "od jedne do dvije kn");
+}
+
+/// The names of programs are looked up in a time that grows with the text and not with its
+/// square (I-203): only the words right before a version are rewritten, all in one go.
+#[test]
+fn the_versions_of_a_long_text_are_rewritten_once() {
+    use super::versioned_programs;
+    use std::cell::Cell;
+    let (calls, bytes) = (Cell::new(0), Cell::new(0));
+    let rewrite = |text: &str| {
+        calls.set(calls.get() + 1);
+        bytes.set(bytes.get() + text.len());
+        text.replace("Windows", "Vindous").replace("Voice Over", "Vojs Over")
+    };
+    let text: String = (0..5000)
+        .map(|i| format!("Redak {i} za Windows 8.1. i za iOS 18.2 ide dalje, a Voice Over 5.3 čita šđž. "))
+        .collect();
+    assert_eq!(versioned_programs(&text, rewrite), ["Vindous"]);
+    assert_eq!(calls.get(), 1);
+    assert!(bytes.get() < 2 * text.len(), "{} of {}", bytes.get(), text.len());
+    assert!(versioned_programs("Bez broja, 5 i 6.", |_| unreachable!()).is_empty());
 }

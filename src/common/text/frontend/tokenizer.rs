@@ -273,8 +273,12 @@ pub fn needs_spelling(word: &Word, language: &dyn LanguageWords) -> bool {
         1 => !v(0),
         // CV; VC that is no word; VV, CC
         2 => (v(0) || !v(1)) && !(v(0) && !v(1) && language.is_short_word(w)),
-        // TRG, KRV; CVC, CVV; VCV; CCV are words, VCC and VVC are not
-        3 => vowel && !(!v(0) && v(1)) && !(v(0) && !v(1) && v(2)) && !(!v(0) && !v(1) && v(2)),
+        // TRG, KRV; CVC, CVV; VCV are words, VCC and VVC are not, and CCV where the
+        // language has words that begin so (SVE, TKO; not FBI, GPU)
+        3 => {
+            let ccv_word = !v(0) && !v(1) && v(2) && language.is_short_ccv_word(w);
+            vowel && !(!v(0) && v(1)) && !(v(0) && !v(1) && v(2)) && !ccv_word
+        }
         // NVDA, HDMI: three consonants that cannot open a word. Native
         // clusters end in a sonorant (STRAH, SKLOP, STVAR) and stay words,
         // and so does a syllabic r after the first letter with a vowel

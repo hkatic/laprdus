@@ -181,7 +181,7 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
     if outer_bracket {
         head -= 1;
     }
-    if head > 0 && (t.is_word(head - 1) || matches!(t.at(head - 1), b'+' | b'-' | b'/' | b'_')) {
+    if head > 0 && (t.is_written_on(head) || matches!(t.at(head - 1), b'+' | b'-' | b'/' | b'_')) {
         return None;
     }
     let plus_word = if !plus && !outer_bracket && head == i && head > 0 { plus_word_before(t, i) } else { None };

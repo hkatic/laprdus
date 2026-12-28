@@ -85,6 +85,17 @@ pub fn is_short_vc_word(w: &[char]) -> bool {
     is_one_of(w, SHORT_VC_WORDS)
 }
 
+/// The two consonants that a real word of three letters begins with (sve, tko, dva,
+/// pri, zna, gđa, kći in hrLex and srLex 1.3), and those of the short names PRO, CRO,
+/// SKI, PLA, and the English THE, SHE, CHI. Three letters in capitals that begin
+/// otherwise are an abbreviation: FBI, NBA, GPU, CPU, KPI, NLO (ISSUES.md I-202).
+#[rustfmt::skip]
+const CCV_ONSETS: &[&str] = &[
+    "bd", "bl", "br", "ch", "cr", "dn", "dr", "dv", "dž", "fr", "gd", "gđ", "gl", "gn", "gr", "kć", "kl", "kr", "lj",
+    "mr", "nj", "pl", "pr", "ps", "rđ", "rt", "rž", "sh", "sj", "sk", "sl", "sm", "sn", "sp", "sr", "st", "sv",
+    "št", "th", "tk", "tl", "tr", "vr", "zb", "zl", "zn", "zr",
+];
+
 /// Symbols that are read by name wherever they stand: the symbol and its
 /// Serbian name. The marks are here for the cases where the clause
 /// splitter leaves them inside a clause: glued to the next character, as in
@@ -180,5 +191,9 @@ impl LanguageWords for Words {
 
     fn is_short_word(&self, w: &[char]) -> bool {
         is_short_vc_word(w)
+    }
+
+    fn is_short_ccv_word(&self, w: &[char]) -> bool {
+        w.get(..2).is_some_and(|onset| is_one_of(onset, CCV_ONSETS))
     }
 }

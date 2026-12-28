@@ -55,6 +55,10 @@ impl LanguageWords for Slovenian {
     fn is_short_word(&self, w: &[char]) -> bool {
         crate::text::frontend::tokenizer::is_short_vc_word(w)
     }
+
+    fn is_short_ccv_word(&self, w: &[char]) -> bool {
+        words::is_short_ccv_word(w)
+    }
 }
 
 /// An unstressed word: short, and its e and o open (od [ɔt], je [jɛ]).

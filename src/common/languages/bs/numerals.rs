@@ -1017,6 +1017,9 @@ fn ordinal_ending(t: Text, start: usize, after: usize, numbers: &[&str], next: &
     if ["min", "sek"].contains(&next) {
         return unit_ordinal_ending(prev, next);
     }
+    if ["st", "stolj"].contains(&next) {
+        return century_ending(t, start, after, numbers);
+    }
     if next.len() < 3 || NOT_COUNTED.contains(&next) || is_infinitive(next) {
         return "";
     }
@@ -1034,7 +1037,9 @@ fn ordinal_ending(t: Text, start: usize, after: usize, numbers: &[&str], next: &
     let genitive = WITH_GENITIVE.contains(&prev);
     let locative = WITH_LOCATIVE.contains(&prev) || WITH_DATIVE.contains(&prev);
     let instrumental = WITH_INSTRUMENTAL.contains(&prev);
-    let after_subject = prev.is_empty() || BEFORE_SUBJECT.contains(&prev) || FEMININE_DETERMINERS.contains(&prev);
+    // (• 1. glava, → 2. noga: a sign is no word that governs)
+    let sign = prev.chars().all(|c| !c.is_alphanumeric());
+    let after_subject = sign || BEFORE_SUBJECT.contains(&prev) || FEMININE_DETERMINERS.contains(&prev);
     // 2. dana, bol 3. stupnja: no feminine noun, whatever stands before them
     if !(genitive || locative || instrumental) && ORDINAL_GENITIVE.contains(&next) {
         return "og";
@@ -1102,6 +1107,23 @@ fn ordinal_ending(t: Text, start: usize, after: usize, numbers: &[&str], next: &
         ["od", "do", "nakon", "poslije", "posle", "prije", "pre", "između", "izmedju", "oko", "iza"];
     let days = FROM.contains(&prev) && numbers.iter().all(|number| (1..=31).contains(&small_value(number)));
     if days && ["i", "u", "o"].contains(&ending) { "og" } else { ending }
+}
+
+/// The ordinal before st., a century: iz osamnaestog st., u devetnaestom st., in the case
+/// of the word before it; "" where st. is no century (the paragraph of a law: 5. st. 2.).
+/// The abbreviation itself is read as it is written (ISSUES.md I-211).
+fn century_ending(t: Text, start: usize, after: usize, numbers: &[&str]) -> &'static str {
+    let noun = t.next_word(after);
+    let behind = t.skip_spaces(noun.end + 1);
+    if t.at(noun.end) != b'.' || t.is_digit(behind) || numbers.iter().any(|number| number.len() > 2) {
+        return "";
+    }
+    match governed_case(t, start, false) {
+        Case::Genitive => "og",
+        Case::Locative => "om",
+        Case::Instrumental => "im",
+        Case::Nominative | Case::Accusative => "o",
+    }
 }
 
 /// The masculine nouns that stand in the genitive behind an ordinal at the head
@@ -2988,6 +3010,15 @@ pub(crate) fn count(r: &NumberReader, digits: &str, unit: &Unit, scale: &str, pr
     format!("{words} {form}{scale}")
 }
 
+/// The 1 of a range in the case of its preposition, where the sign of a unit follows the
+/// range: od jednog do dva eura (ISSUES.md I-212). Posto has no cases: od jedan do dva posto.
+fn one_before_sign(words: &mut String, unit: &Unit, governor: &str) {
+    let token = last_token(words);
+    if &words[token..] == "jedan" && !unit.dative_singular.is_empty() {
+        say(words, token, one_of_unit(governed_by(governor), false));
+    }
+}
+
 /// A decimal as the shared path reads it: "jedan zarez pet", up to two digits
 /// after the comma as one number, more one by one, leading zeros as nula.
 pub(crate) fn decimal(r: &NumberReader, whole: &str, fraction: &str) -> String {
@@ -3009,6 +3040,9 @@ pub(crate) fn agree(t: Text, start: usize, end: usize, words: &mut String) {
         agree(t, start, right_end, words);
         let prev = t.prev_word(start);
         let governor = governing(t, &prev, &latin(&prev.word)).0;
+        if let Some((unit, _, _)) = unit_at(t, right_end) {
+            return one_before_sign(words, unit, &governor);
+        }
         let noun = latin(t.next_word(right_end).word);
         return one_of_range(words, right, &governor, object_before(t, start), &noun);
     }
@@ -3038,13 +3072,21 @@ fn range_in_words<'a>(t: Text<'a>, start: usize, end: usize) -> Option<(&'a str,
     let next = t.next_word(right_end);
     let noun = latin(next.word);
     let hours = noun.starts_with("sat") && ["od", "do", "između", "u"].contains(&before.as_str());
-    (joins && link.begin > end && right > link.end && right_end > right && next.lowercase && next.begin > right_end)
+    // od 1 do 2 €, od 1 do 2 kn, od 1 do 2min (ISSUES.md I-212), but not od 1 do 2 h
+    let unit = noun.to_ascii_lowercase();
+    let abbreviated = unit != "h"
+        && [MASCULINE_UNITS, FEMININE_UNITS].iter().any(|units| units.contains(&unit.as_str()))
+        && !is_preposition_s(t, &next);
+    let counted = next.lowercase && next.begin > right_end && !NOT_COUNTED.contains(&noun.as_str()) && noun.len() > 2;
+    (joins && link.begin > end && right > link.end && right_end > right)
         .then_some((t.str(right, right_end), right_end))
-        .filter(|_| !hours && !NOT_COUNTED.contains(&noun.as_str()) && noun.len() > 2)
+        .filter(|_| !hours && (counted || abbreviated || unit_at(t, right_end).is_some()))
 }
 
 fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'static str> {
-    if start > 0 && (t.is_letter(start - 1) || t.at(start - 1) == b'-') || t.is_denominator(start) {
+    // (behind a digit it is the rest of 02, 001)
+    let written_on = start > 0 && !t.is_digit(start - 1) && t.is_written_on(start) && !t.is_multiplied(start);
+    if written_on || start > 0 && t.at(start - 1) == b'-' || t.is_denominator(start) {
         return None;
     }
     let prev_raw = t.prev_word(start);
@@ -3060,12 +3102,21 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
     }
 
     let next_raw = t.next_word(end);
-    // Nothing, a mark or a glued letter
-    if next_raw.word.is_empty() || next_raw.begin == end || next_raw.word.bytes().any(|b| b.is_ascii_digit()) {
+    if next_raw.word.is_empty() || next_raw.word.bytes().any(|b| b.is_ascii_digit()) {
         return None;
     }
     let next = latin(next_raw.word);
     let next = next.as_str();
+    let is_unit = |unit: &str, units: &[&str]| units.contains(&unit.to_ascii_lowercase().as_str());
+    // Of what is written on to the number only a unit is counted: 2min, 1kg, not 25a, nor
+    // the s of a name (iPhone 2s; ISSUES.md I-209)
+    if next_raw.begin == end {
+        let unit = [MASCULINE_UNITS, FEMININE_UNITS].iter().any(|units| is_unit(next_raw.word, units));
+        let name = next.len() == 1 && (!next_raw.lowercase || prev_raw.word.chars().any(char::is_uppercase));
+        if !unit || name {
+            return None;
+        }
+    }
     // The next label with its own number: u sezoni 1 epizodi 5
     let is_label = |word: &str| {
         [LABELS, NUMBERED_NAMES].iter().any(|words| words.contains(&word))
@@ -3079,7 +3130,6 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
     if digit == 1 && next.ends_with("la") && is_verb(next) && ONE_OF_THEM.contains(&prev) {
         return Some("jedna");
     }
-    let is_unit = |unit: &str, units: &[&str]| units.contains(&unit.to_ascii_lowercase().as_str());
     // A capital: a name of either gender (2 Hrvata), unless a unit (MB)
     if !next_raw.lowercase
         && !next.is_empty()
@@ -3104,6 +3154,32 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
         }
         case => one_of_unit(case, feminine),
     };
+    // 2 i pol godine, 1 i pol tableta: the noun behind the half, which a masculine or a
+    // neuter one follows in the genitive (1 i pol sata; ISSUES.md I-210)
+    if next == "i" {
+        let half_raw = t.next_word(next_raw.end);
+        let noun_raw = t.next_word(half_raw.end);
+        let (half, noun) = (latin(half_raw.word), latin(noun_raw.word));
+        let (half, noun) = (half.as_str(), noun.as_str());
+        if !["pol", "po", "pola"].contains(&half) || !noun_raw.lowercase || noun_raw.begin == half_raw.end {
+            return None;
+        }
+        let unit = is_unit(noun, FEMININE_UNITS) && !is_unit(noun, MASCULINE_UNITS) && !is_preposition_s(t, &noun_raw);
+        let feminine = noun.len() > 2
+            && !NOT_COUNTED.contains(&noun)
+            && match last_digit(noun) {
+                b'e' => !is_neuter_e(noun) && !MASCULINE_E.contains(&noun),
+                b'i' => half != "po" && is_feminine_i(noun),
+                b'a' => digit == 1 && is_feminine_in_a(noun) && !AMBIGUOUS_IN_A.contains(&noun),
+                b'u' => digit == 1 && governed_by(&governor) != Governed::Locative,
+                _ => false,
+            };
+        return (unit || feminine).then(|| match (digit, last_digit(noun)) {
+            (2, _) => TWO_FEMININE,
+            (_, b'u') => "jednu",
+            _ => of_unit(true),
+        });
+    }
     if is_unit(next, MASCULINE_UNITS) {
         // jedan kg, dva h; od jednog kg, but the units in words, and the hour: do 1 h,
         // od 21 h
@@ -3180,6 +3256,16 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
         // noći), dva otherwise (dva stola, dva sela, dva dana)
         return (tail == b'e' || (tail == b'i' && feminine_i)).then_some(TWO_FEMININE);
     }
+    // 21 sekundi, od 21 torbi: the genitive plural, which looks like the dative
+    // (ISSUES.md I-207)
+    let plural_i = ["sekundi", "milijardi"].contains(&next) || tail == b'i' && FEMININE_GENITIVE_PLURAL.contains(&next);
+    if plural_i && !one_alone && !locative {
+        return Some(match governed_by(prev) {
+            Governed::Genitive | Governed::Instrumental => "jedne",
+            Governed::Accusative => "jednu",
+            _ => "jedna",
+        });
+    }
     // A feminine a-stem by its stem, whatever the preposition: jedne minute,
     // jednom minutom, jednoj minuti, za jednu minutu
     match feminine_a_ending(next) {
@@ -3195,10 +3281,11 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
         || FEMININE_GENITIVE_PLURAL.contains(&next)
         || next.len() > 5 && ends(&["ica", "uka"]);
     // (od 1 litra vode, od 1 lista: also the genitive of litar, list)
-    let feminine_plural = feminine_plural
-        && !["minuta", "litra", "lista", "para", "snimka", "karata", "fronta", "razmera", "zraka"].contains(&next);
+    let feminine_plural = feminine_plural && next != "minuta" && !AMBIGUOUS_IN_A.contains(&next);
     // Za 2 osobe i 1 trokrevetna soba: the subject of its own, no genitive
-    if across && tail == b'a' && !is_genitive_a(next) {
+    // (21 učenika; the number of a range is one_of_range()'s)
+    let genitive_plural = tail == b'a' && !one_alone && t.digits_end(start) == end && !is_feminine_in_a(next);
+    if across && tail == b'a' && !is_genitive_a(next) && !genitive_plural {
         return Some("jedna");
     }
     Some(match tail {
@@ -3222,6 +3309,7 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
         // (71 leptira: the genitive of a masculine noun)
         b'a' if ends(&["ira"]) && !FEMININE_IRA.contains(&next) => return None,
         b'a' if ends(&["avlja"]) => return None,            // 31 poglavlja
+        b'a' if genitive_plural => return None,             // 21 učenika
         b'a' => "jedna",                                    // jedna kuća
         b'o' if feminine_i => "jedna",                      // jedna misao
         b'o' if !is_masculine_o(next) => "jedno",           // jedno selo; jedan auto, jedan dio
@@ -3395,6 +3483,64 @@ fn is_genitive_a(word: &str) -> bool {
     [MASCULINE_GENITIVE, NEUTER_GENITIVE, OTHER_GENITIVE].iter().any(|words| words.contains(&word))
         && !PLURAL_ONLY.contains(&word)
         || TAILS.iter().any(|tail| word.ends_with(tail)) && !FEMININE.contains(&word)
+}
+
+/// The endings of the nouns in -a that are the genitive of a masculine or a neuter noun
+/// behind 21, 31 (21 učenika), and those of the feminine ones among them (21 kategorija):
+/// the longest that fits decides. A noun with none of them is feminine.
+///
+/// From the forms in -a of hrLex and srLex 1.3 by their frequency; with the lists right
+/// for 96 of 100, and for 491 of the 498 nouns in -a that stand behind such a number in
+/// ParlaSpeech 3.0. Until 2026-12-28 every noun no list named was feminine: *dvadeset
+/// jedna učenika* (ISSUES.md I-206).
+#[rustfmt::skip]
+const GENITIVE_TAILS: &[&str] = &[
+    "aka", "ala", "anja", "ara", "ađana", "aša", "ca", "ea", "elja", "enja", "era", "eva", "fa", "grama", "ha",
+    "hoda", "ida", "ila", "ira", "ića", "ja", "laska", "loga", "mana", "metra", "nga", "nika", "nuća", "oa", "oka",
+    "ola", "oma", "ona", "opa", "ora", "ova", "sa", "stava", "stva", "ta", "tanka", "uma", "vlja", "voda", "zama",
+    "zma", "ča", "štva",
+];
+#[rustfmt::skip]
+const FEMININE_TAILS: &[&str] = &[
+    "asta", "ciona", "daja", "ica", "ija", "lja", "nja", "nuta", "ota", "plata", "sfera", "vala", "vita", "zeta",
+    "znata", "ćeva",
+];
+/// The nouns and adjectives in -a whose ending says the other gender: 21 karta, 21 nova
+/// poruka; 21 tjedana, 21 samostana.
+#[rustfmt::skip]
+const FEMININE_IN_A: &[&str] = &[
+    "alfa", "beta", "bogata", "delta", "funta", "gomila", "gora", "ispostava", "ista", "jaka", "karta",
+    "komponenta", "kosa", "litara", "lopta", "mala", "manja", "masa", "namera", "namjera", "naranča", "nova",
+    "obnova", "oluja", "ovca", "peta", "plata", "poanta", "podloga", "poenta", "poseta", "posjeta", "postaja",
+    "potpora", "praksa", "rola", "spoznaja", "stara", "stopa", "suma", "svrha", "teta", "valuta", "varijanta",
+    "vera", "večera", "visoka", "zaliha", "čista", "šansa", "šteta",
+];
+#[rustfmt::skip]
+const GENITIVE_IN_A: &[&str] = &[
+    "benzina", "bicikla", "bubrega", "detalja", "državljana", "franka", "građanina", "grla", "groba", "intervjua",
+    "kadra", "kampa", "katolika", "kisika", "koda", "koša", "kupa", "mališana", "medija", "medvjeda", "mejla",
+    "motiva", "muža", "odreda", "ogranka", "orkestra", "parka", "partizana", "perioda", "ploda", "poda", "porasta",
+    "postotka", "prava", "prosvjeda", "razvitka", "registra", "rekorda", "ritma", "ruba", "ručka", "samostana",
+    "semestra", "spektra", "spota", "srebra", "teatra", "tjedana", "traga", "transfera", "tunela", "učinka",
+    "veterana", "vijeka", "viška", "zaostatka", "čelika", "čina", "štrajka", "žanra",
+];
+
+/// Feminine nouns that are the genitive of a masculine one too: litra, litar.
+const AMBIGUOUS_IN_A: [&str; 8] = ["litra", "lista", "para", "snimka", "karata", "fronta", "razmera", "zraka"];
+
+/// Whether a word in -a behind 21, 31 is feminine: 21 kuća, 21 tableta, 21 nova poruka;
+/// not 21 učenika, 21 mjesta.
+fn is_feminine_in_a(word: &str) -> bool {
+    if feminine_a_ending(word) == Some("a")
+        || [FEMININE_GENITIVE_PLURAL, FEMININE_IN_A].iter().any(|w| w.contains(&word))
+    {
+        return true;
+    }
+    if [MASCULINE_GENITIVE, NEUTER_GENITIVE, OTHER_GENITIVE, GENITIVE_IN_A].iter().any(|w| w.contains(&word)) {
+        return false;
+    }
+    let longest = |tails: &[&str]| tails.iter().filter(|tail| word.ends_with(*tail)).map(|tail| tail.len()).max();
+    longest(FEMININE_TAILS) >= longest(GENITIVE_TAILS)
 }
 
 /// The gender of the noun a range counts, from the form its right number asks
@@ -4450,6 +4596,7 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
             }
             let mut left_words = r.number_to_words(digits);
             if let Some((unit, unit_end, scale)) = unit_at(t, right_end) {
+                one_before_sign(&mut left_words, unit, governor);
                 out.push_str(&(left_words + &join + &count(r, right, unit, scale, governor)));
                 return Some(unit_end);
             }

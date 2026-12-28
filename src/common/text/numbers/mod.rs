@@ -20,6 +20,7 @@ use crate::text::marks::LETTER_CODE_MARK;
 use cardinal::Numerals;
 use scan::{Out, Text, Unit, join_parts};
 use std::borrow::Cow;
+use std::collections::HashSet;
 
 /// The one dot leader (U+2024): the number converter writes a period between
 /// digits as it, and a host may carry such a period through a screen reader
@@ -122,9 +123,19 @@ pub(crate) fn restore_carried_signs(text: &str) -> Cow<'_, str> {
 /// many of these names (iOS is *AjOEs* by then, and with an entry of the user's
 /// Claude may be *Klod*), so [`Text::is_version`] did not know them, and at the
 /// end of a sentence the version was read as a date (ISSUES.md I-193).
+///
+/// Only the last words before each version are rewritten, all of them in one go.
+/// Until 2026-12-28 it was the whole text before each: 5 s for 200 KB with many
+/// versions, in which nothing was heard and no stop had an effect (ISSUES.md I-203).
 pub(crate) fn versioned_programs(text: &str, rewrite: impl Fn(&str) -> String) -> Vec<String> {
+    /// More words than an entry has that rewrites the name of a program
+    const WORDS: usize = 8;
+    const LONGEST: usize = 200;
+    /// Between the pieces: no blank, no letter, and in no text
+    const SEPARATOR: char = '\u{1E}';
     let t = Text::new(text);
-    let mut names = Vec::new();
+    let mut pieces: Vec<&str> = Vec::new();
+    let mut known = HashSet::new();
     let mut i = 0;
     while i < t.len() {
         if !t.is_digit(i) {
@@ -133,18 +144,31 @@ pub(crate) fn versioned_programs(text: &str, rewrite: impl Fn(&str) -> String) -
         }
         let end = t.digits_end(i);
         if t.at(end) == b'.' && t.is_digit(end + 1) && t.is_version(i) {
-            let written = t.str(0, i);
-            let rewritten = rewrite(written);
-            if let Some(name) = rewritten.split_whitespace().next_back()
-                && written.split_whitespace().next_back() != Some(name)
-                && !names.iter().any(|n| n == name)
-            {
-                names.push(name.to_owned());
+            let far = (i.saturating_sub(LONGEST)..=i).find(|&pos| text.is_char_boundary(pos)).unwrap_or(i);
+            let near = t.str(far, i);
+            let mut blanks = near.trim_end().rmatch_indices(char::is_whitespace);
+            let piece = blanks.nth(WORDS - 1).map_or(near, |(blank, _)| &near[blank..]);
+            if known.insert(piece) {
+                pieces.push(piece);
             }
         }
         i = end;
         while t.is_separator_between_digits(i) {
             i = t.digits_end(i + 1);
+        }
+    }
+    if pieces.is_empty() {
+        return Vec::new();
+    }
+    let separator = SEPARATOR.to_string();
+    let rewritten = rewrite(&pieces.join(&separator));
+    let mut names: Vec<String> = Vec::new();
+    for (written, rewritten) in pieces.iter().zip(rewritten.split(SEPARATOR)) {
+        if let Some(name) = rewritten.split_whitespace().next_back()
+            && written.split_whitespace().next_back() != Some(name)
+            && !names.iter().any(|n| n == name)
+        {
+            names.push(name.to_owned());
         }
     }
     names
@@ -585,12 +609,19 @@ impl NumberReader {
         let length = t.len();
         let mut out = Out(Vec::with_capacity(length * 4));
         let mut i = 0;
+        let mut after_number = false;
 
         while i < length {
             let text_start = i;
             while i < length && !t.is_digit(i) {
                 i += 1;
             }
+            // 5kg, 20:03h: the letters are no part of the last digit's name
+            // (ISSUES.md I-205)
+            if after_number && !t.letters_at(text_start).is_empty() && out.0.last() != Some(&b' ') {
+                out.push(b' ');
+            }
+            after_number = true;
             out.0.extend_from_slice(t.bytes(text_start, i));
             if i >= length {
                 break;
@@ -694,7 +725,7 @@ fn silent_dot_end(t: Text, start: usize, end: usize) -> Option<usize> {
         "ics", "ttf", "otf", "woff",
         "com", "net", "org", "info", "biz", "edu", "gov", "eu", "hr", "ba", "io", "tv", "dev", "app",
     ];
-    if end - start > 4 || t.at(start) == b'0' || (start > 0 && t.is_word(start - 1)) || t.at(end) != b'.' {
+    if end - start > 4 || t.at(start) == b'0' || t.is_written_on(start) || t.at(end) != b'.' {
         return None;
     }
     if start >= 2 && t.at(start - 1) == b'-' && t.is_letter(start - 2) {
