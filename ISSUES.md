@@ -15,56 +15,38 @@ Nothing at the moment.
 
 ## Fixed, waiting for confirmation
 
-### I-213 Serbian 2 min was *dve min*
-
-- **Where:** Serbian
-- **Reported:** a fifteenth code review of `beta`, 2026-12-27
-- **Was:** the abbreviation was feminine in counting, though *u petom min* had the masculine *minut*
-- **Now:** *dva min, jedan min, za jedan min, pre jednog min*
-- **Tests:** `one_before_a_unit_is_in_the_case_of_the_preposition` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** *2 min* with a Serbian voice
-
-### I-212 od 1 do 2 € was *od jedan do dva eura*
+### I-216 DNA in capitals was always the word *dna*
 
 - **Where:** Croatian, Serbian, Bosnian
-- **Reported:** a fifteenth code review of `beta`, 2026-12-27
-- **Was:** the first number had the case of its preposition before a word, but not before a sign or an abbreviation of two letters
-- **Now:** *od jednog do dva eura, između jednog i dva eura, od jedne do dvije kn, od jednog do dva kg*; *posto* and the hour stay as they were
-- **Tests:** `a_range_before_a_unit_is_in_the_case_of_the_preposition` (`src/common/text/numbers/tests.rs`)
+- **Reported:** the maintainer's answer in the listening test, 2026-12-28: by the context, since *dna* is a common word (*dno dna, do dna*)
+- **Was:** *DNA test* was *dna test*
+- **Now:** spelled in a sentence of small letters, but behind *do, dno, ispod* and the like (*Stigao sam do DNA*). In a text of capitals it is the word (*RAVNO DO DNA*), but next to a word of the acid (*DNA TEST, ANALIZA DNA*). Alone it is the word; *DNA-a, mtDNA* are the acid
+- **Checked:** 201 sentences with *DNA* and 90 with *dna* from the encyclopedias of the three languages: all right. With the whole sentence in capitals the acid is found in 129 of the 201, and one of the 90 is wrong (in a web address)
+- **Tests:** `dna_is_the_acid_or_the_bottom_by_the_sentence` (`src/common/languages/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** *od 1 do 2 €*
+- **To confirm:** *Rezultati DNA testa*, *RAVNO DO DNA*
 
-### I-211 iz 18. st. was *iz osamnaest st.*
-
-- **Where:** every language
-- **Reported:** a fifteenth code review of `beta`, 2026-12-27
-- **Was:** no ordinal before the abbreviation of the century, and *u 18. stolj.* was *osamnaesti*
-- **Now:** *iz osamnaestog st., u dvadesetom st., početkom devetnaestog st.*. The abbreviation itself is read as written, since the engine expands none
-- **Checked:** the 29 places with such a century in 60,000 pieces of the Croatian parliament's transcripts, and the two of SUK 1.1, read one by one
-- **Tests:** `a_century_before_its_abbreviation_is_an_ordinal` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** *Crkva iz 18. st.*
-
-### I-210 2 i pol godine was *dva i pol godine*
+### I-215 The *st.* of a century is written out
 
 - **Where:** Croatian, Serbian, Bosnian
-- **Reported:** a fifteenth code review of `beta`, 2026-12-27
-- **Was:** the number before a half counted nothing
-- **Now:** *dvije i pol godine, dve i po godine, jednu i pol godinu*; *dva i pol sata* as before
-- **Tests:** `a_number_and_a_half_agrees_with_the_noun` (`src/common/text/numbers/tests.rs`)
+- **Reported:** the maintainer's answer in the listening test, 2026-12-28
+- **Was:** *iz osamnaestog st.*, with the letters of the abbreviation (I-211)
+- **Now:** *iz osamnaestog stoljeća, u dvadesetom stoljeću*, Serbian *stoleća, stoleću*. The pause behind it is gone where the sentence goes on. A pair has the case of the word before it (*u 18. i 19. st.*), and *krajem 19. i početkom 20. st.* two ordinals. The number takes its case from the noun: *u cijelom 20. stoljeću* was *dvadesetu*, *21. stoljeća* at the head of a line *dvadeset prva*. Not the paragraph of a law (*čl. 5. st. 2.*), nor *18 st.* without a period
+- **Checked:** the 794 places with *st.* behind a number in two parliaments and 71 from the encyclopedias; the paragraphs of laws stay as they were. Old against new on 98,000 pieces of the parliaments: 86 moved, all read, all meant to
+- **Tests:** `the_abbreviation_of_a_century_is_written_out` (`src/common/text/numbers/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** *Traje 2 i pol godine*
+- **To confirm:** *Crkva je iz 18. st. u Splitu*
 
-### I-209 A unit written on to its number did not agree with it
+### I-214 Vidim 21 učenika was *dvadeset jedan učenika*, Imamo 1 učenika *jedna učenika*
 
-- **Where:** every language
-- **Reported:** a fifteenth code review of `beta`, 2026-12-27
-- **Was:** 2min was *dva min*, 1min *jedan min*, where 2 min was *dvije min*
-- **Now:** the same as with a blank: *dvije min, za jednu min, od jednog kg*; the s of *iPhone 2s* stays a name's
-- **Tests:** `a_unit_written_on_to_its_number_agrees` (`src/common/text/numbers/tests.rs`)
+- **Where:** Croatian, Serbian, Bosnian
+- **Reported:** found on 2026-12-28 while checking the maintainer's answers to I-206 to I-208
+- **Was:** the accusative of a person, which is its genitive, was taken for the plural, and behind 1 for a feminine noun
+- **Now:** *dvadeset jednog učenika, jednog učenika*, where a verb asks for it and behind 1 alone
+- **Checked:** the sentences of two parliaments with such a number before a person: *Odbor ima 21 člana, Imamo 151 zastupnika*
+- **Tests:** `one_person_that_is_an_object_is_in_the_genitive` (`src/common/text/numbers/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** *2min* and *za 1min*
+- **To confirm:** *Odbor ima 21 člana i 1 predsjednika*
 
 ### I-208 3x1 tableta was *tri puta jedan tableta*
 
@@ -74,7 +56,8 @@ Nothing at the moment.
 - **Now:** *tri puta jedna tableta, jedanput dvije tablete, enkrat dve tablete*
 - **Tests:** `a_sign_before_a_number_is_no_letter` (`src/common/text/numbers/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** *3x1 tableta dnevno*
+- **Maintainer, 2026-12-28:** the sentence of the test was no correct Croatian. The correct one is read as it should be: *tri puta jednu tabletu*
+- **To confirm:** *Uzmi 3x1 tabletu dnevno*
 
 ### I-207 21 sekundi was *dvadeset jednoj sekundi*
 
@@ -84,7 +67,8 @@ Nothing at the moment.
 - **Now:** *traje dvadeset jedna sekundi, od dvadeset jedne sekundi*; the dative only behind its prepositions (*u dvadeset jednoj sekundi*). So too *21 torbi* and *31 milijardi*, which had *jedan*
 - **Tests:** `a_noun_behind_21_has_its_gender` (`src/common/text/numbers/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** *Traje 21 sekundi*
+- **Maintainer, 2026-12-28:** the sentence of the test was no correct Croatian. The correct one is read as it should be: *traje dvadeset jednu sekundu*
+- **To confirm:** *Traje 21 sekundu*
 
 ### I-206 21 učenika was *dvadeset jedna učenika*
 
@@ -95,27 +79,8 @@ Nothing at the moment.
 - **Checked:** the nouns behind such numbers in the recordings of two parliaments: 491 of 498 right; and some 96 of 100 of all nouns in -a by frequency
 - **Tests:** `a_noun_behind_21_has_its_gender` (`src/common/text/numbers/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** *U razredu je 21 učenik* and *od 21 učenika*, *31 vojnika*
-
-### I-205 Digit by digit the letters behind a number ran into its last digit
-
-- **Where:** the number mode digit by digit, every language
-- **Reported:** a fifteenth code review of `beta`, 2026-12-27
-- **Was:** 5kg was *petkg*, 15min *jedan petmin*
-- **Now:** *pet kg*, *jedan pet min*
-- **Tests:** `digits_are_set_off_from_the_letters_behind_them` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** *5kg* with the digits read one by one
-
-### I-204 A number behind a bullet, an arrow or another sign was part of a word
-
-- **Where:** every language
-- **Reported:** a fifteenth code review of `beta`, 2026-12-27
-- **Was:** •1. mjesto was *jedan. mjesto*, ≥2 godine *dva godine*, and ☎091 234 5678 had no pauses between its groups; • 1. glava, with a blank, was *prvog glava*
-- **Now:** only a letter or a digit before the number, or a dash between it and a word, makes it a part of one (`Text::is_written_on()`)
-- **Tests:** `a_sign_before_a_number_is_no_letter` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** a list with bullets in a browser or in Word
+- **Maintainer, 2026-12-28:** the sentence of the test was no correct Croatian. The correct one is read as it should be: *nedostaje dvadeset jedan učenik*
+- **To confirm:** *Nedostaje 21 učenik i 21 knjiga*
 
 ### I-203 A long silence before a long text with many versions
 
@@ -133,11 +98,12 @@ Nothing at the moment.
 - **Where:** every language
 - **Reported:** a fifteenth code review of `beta`, 2026-12-27
 - **Was:** three capitals, two consonants and a vowel, were always a word: *fbi, mba, kpu*. BBC, USB and PDF were right. Slovenian ZDA was *zda*
-- **Now:** they are a word only where words begin so (SVE, TKO, DVA, PRO); any other is spelled. The beginnings are those of real words in hrLex and srLex, and in Sloleks for Slovenian. DNA and STA stay words, as they were
+- **Now:** they are a word only where words begin so (SVE, TKO, DVA, PRO); any other is spelled. The beginnings are those of real words in hrLex and srLex, and in Sloleks for Slovenian. STA stays a word (DNA: I-216)
 - **Checked:** SUK 1.1: of the Slovenian abbreviations of this shape ZDA is the commonest (314)
 - **Tests:** `three_capitals_that_open_no_word_are_spelled` (`src/common/text/frontend/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** *FBI i NBA*, *Nova GPU*, and Slovenian *v ZDA*
+- **Confirmed:** for Croatian, 2026-12-28
+- **To confirm:** Slovenian *v ZDA dela FBI*
 
 ### I-192 The log of the Apple speech extension could hold spoken text
 

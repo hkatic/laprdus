@@ -4150,28 +4150,93 @@ fn a_number_and_a_half_agrees_with_the_noun() {
     ]);
 }
 
-/// The ordinal of a century before its abbreviation, which stays as written (I-211).
+/// The abbreviation of a century is written out in the case of its ordinal (I-215; the
+/// maintainer's answer of 2026-12-28); in Slovenian it stays as written (I-211).
 #[test]
-fn a_century_before_its_abbreviation_is_an_ordinal() {
-    assert_southern(&[
-        ("Crkva iz 18. st. u Splitu", "Crkva iz osamnaestog st. u Splitu"),
-        ("u 20. st.", "u dvadesetom st."),
-        ("početkom 19. st.", "početkom devetnaestog st."),
-        ("druga polovica 19. st.", "druga polovica devetnaestog st."),
-        ("19. st. donosi", "devetnaesto st. donosi"),
-        ("od 15. do 18. st.", "od petnaestog do osamnaestog st."),
-        ("u 15. i 16. st.", "u petnaestom i šesnaestom st."),
-        ("u 5. st. pr. Kr.", "u petom st. pr. Kr."),
-        ("u 18. stolj.", "u osamnaestom stolj."),
-        // The paragraph of a law
+fn the_abbreviation_of_a_century_is_written_out() {
+    let cases = [
+        ("Crkva iz 18. st. u Splitu", "Crkva iz osamnaestog stoljeća u Splitu"),
+        ("u 20. st.", "u dvadesetom stoljeću."),
+        ("početkom 19. st.", "početkom devetnaestog stoljeća."),
+        ("druga polovica 19. st.", "druga polovica devetnaestog stoljeća."),
+        ("19. st. donosi", "devetnaesto stoljeće donosi"),
+        ("pred 20. st.", "pred dvadesetim stoljećem."),
+        ("u ranom 19. st. grad raste", "u ranom devetnaestom stoljeću grad raste"),
+        ("katedrala 13. st.", "katedrala trinaestog stoljeća."),
+        ("u 19.st. i kasnije", "u devetnaestom stoljeću i kasnije"),
+        ("u 5. st. pr. Kr.", "u petom stoljeću pr. Kr."),
+        // The case is that before the first number
+        ("od 15. do 18. st.", "od petnaestog do osamnaestog stoljeća."),
+        ("u 15. i 16. st.", "u petnaestom i šesnaestom stoljeću."),
+        ("između 15. i 18. st.", "između petnaestog i osamnaestog stoljeća."),
+        ("između 15. st. i 18. st.", "između petnaestog stoljeća i osamnaestog stoljeća."),
+        ("kroz cijelo 19. st. raste", "kroz cijelo devetnaesto stoljeće raste"),
+        ("sagrađena 13. st.", "sagrađena trinaestog stoljeća."),
+        ("krajem 19. i početkom 20. st.", "krajem devetnaestog i početkom dvadesetog stoljeća."),
+        ("poč. 19. st. raste", "poč. devetnaestog stoljeća raste"),
+        ("na prijelazu iz 19. u 20. st.", "na prijelazu iz devetnaestog u dvadeseto stoljeće."),
+        ("na prijelazu 19. u 20. st.", "na prijelazu devetnaestog u dvadeseto stoljeće."),
+        ("Umro je 1645. U 19. st.", "Umro je tisuću šesto četrdeset pet. U devetnaestom stoljeću."),
+        // Its period ends the sentence only before a capital and at the end of a line
+        ("iz 18. st., kad", "iz osamnaestog stoljeća, kad"),
+        ("(18. st.) u", "(osamnaesto stoljeće) u"),
+        ("iz 9. st. (slika)", "iz devetog stoljeća (slika)"),
+        ("iz 9. st. Crkva", "iz devetog stoljeća. Crkva"),
+        ("iz 9. st.\nCrkva", "iz devetog stoljeća.\nCrkva"),
+        // The paragraph of a law, a burn, and what has no period
         ("Prema čl. 118. st. 1. ovog zakona", "Prema čl. sto osamnaestom st. prvom ovog zakona"),
-    ]);
+        ("čl. 5. st. ovog zakona", "čl. peti st. ovog zakona"),
+        ("U 2. st. istog članka", "U drugom st. istog članka"),
+        ("opekline 2. st.", "opekline drugog st."),
+        ("Temperatura je 18 st.", "Temperatura je osamnaest st."),
+    ];
+    for (text, expected) in cases {
+        for language in [Croatian, Bosnian] {
+            let expected =
+                if language == Bosnian { expected.replace("tisuću", "hiljadu") } else { expected.to_owned() };
+            assert_eq!(numbers(language, text).replace("  ", " "), expected, "{language:?} {text}");
+        }
+    }
+    for (text, expected) in [
+        ("Crkva iz 18. st. u Beogradu", "Crkva iz osamnaestog stoleća u Beogradu"),
+        ("u 20. st.", "u dvadesetom stoleću."),
+        ("из 18. ст. у Београду", "из osamnaestog stoleća у Београду"),
+        ("sredinom 13. stolj. gradi se", "sredinom trinaestog stoljeća gradi se"),
+    ] {
+        assert_eq!(numbers(Serbian, text).replace("  ", " "), expected, "{text}");
+    }
     assert_slovenian(&[
         ("iz 18. st.", "iz osemnajstega st."),
         ("v 20. st.", "v dvajsetem st."),
         ("konec 19. st.", "konec devetnajstega st."),
         ("v 15. in 16. st.", "v petnajstem in šestnajstem st."),
         ("18. st. je", "osemnajsto st. je"),
+    ]);
+}
+
+/// Before a person that is counted the number has the case of the noun, where a verb asks
+/// for it and behind 1 alone (I-214).
+#[test]
+fn one_person_that_is_an_object_is_in_the_genitive() {
+    assert_southern(&[
+        ("Vidim 21 učenika", "Vidim dvadeset jednog učenika"),
+        ("Odbor ima 21 člana", "Odbor ima dvadeset jednog člana"),
+        ("Imamo 101 zastupnika", "Imamo sto jednog zastupnika"),
+        ("Imamo 1 učenika", "Imamo jednog učenika"),
+        ("Zaposlili su 31 kuhara", "Zaposlili su trideset jednog kuhara"),
+        ("Nema 1 profesora", "Nema jednog profesora"),
+        ("cijena za 1 studenta", "cijena za jednog studenta"),
+        // What the maintainer wrote in the listening test
+        ("Nedostaje 21 učenik i 21 knjiga", "Nedostaje dvadeset jedan učenik i dvadeset jedna knjiga"),
+        ("Traje 21 sekundu", "Traje dvadeset jednu sekundu"),
+        ("Uzmi 3x1 tabletu dnevno", "Uzmi tri puta jednu tabletu dnevno"),
+        // No object, no person, and a noun that is a feminine nominative too
+        ("U razredu ima 21 učenika", "U razredu ima dvadeset jedan učenika"),
+        ("Vidim 21 studenata", "Vidim dvadeset jedan studenata"),
+        ("Imamo 21 upitnika", "Imamo dvadeset jedan upitnika"),
+        ("1 mačka", "jedna mačka"),
+        ("1 susjeda", "jedna susjeda"),
+        ("s 1 učenikom", "s jednim učenikom"),
     ]);
 }
 

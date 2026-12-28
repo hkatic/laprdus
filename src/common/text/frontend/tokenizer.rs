@@ -148,7 +148,8 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
             continue;
         }
         if raw == LETTER_CODE_MARK {
-            t.current.code = !t.current.w.is_empty() && t.current.w.len() <= 2;
+            let dna = t.current.w == ['d', 'n', 'a'];
+            t.current.code = !t.current.w.is_empty() && t.current.w.len() <= 2 || dna;
             t.flush();
             continue;
         }

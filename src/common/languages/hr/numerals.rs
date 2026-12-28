@@ -11,6 +11,7 @@ use crate::text::numbers::scan::{
     starts_clause, strip_zeros,
 };
 use crate::text::numbers::{Grammar, NumberReader, PriceRange};
+use std::borrow::Cow;
 
 /// The Croatian number words: 1 takes the singular of a scale word (jedan
 /// milijun, tisuću), 2 to 4 its special plural (dva milijuna, dvije tisuće),
@@ -1017,8 +1018,28 @@ fn ordinal_ending(t: Text, start: usize, after: usize, numbers: &[&str], next: &
     if ["min", "sek"].contains(&next) {
         return unit_ordinal_ending(prev, next);
     }
-    if ["st", "stolj"].contains(&next) {
-        return century_ending(t, start, after, numbers);
+    // The noun shows its case itself: u ranom 19. stoljeću, katedrala 13. stoljeća
+    if let Some(form) = ["stoljeć", "stoleć"].iter().find_map(|stem| next.strip_prefix(stem)) {
+        return match form {
+            "e" => "o",
+            "u" => "om",
+            "em" | "ima" => "im",
+            _ => "og",
+        };
+    }
+    // opekline 2. st., u 2. st. istog članka: the degree and the paragraph, whose
+    // abbreviation is read as written
+    if next == "st" {
+        let abbreviation = t.next_word(after);
+        let paragraph = t.is_digit(t.skip_spaces(abbreviation.end + 1));
+        let degree = t.at(abbreviation.end) == b'.' && !paragraph && numbers.iter().all(|number| number.len() <= 2);
+        return match governed_case(t, start, false) {
+            _ if !degree => "",
+            Case::Locative => "om",
+            Case::Instrumental => "im",
+            Case::Nominative if prev.is_empty() => "i",
+            _ => "og",
+        };
     }
     if next.len() < 3 || NOT_COUNTED.contains(&next) || is_infinitive(next) {
         return "";
@@ -1109,21 +1130,172 @@ fn ordinal_ending(t: Text, start: usize, after: usize, numbers: &[&str], next: &
     if days && ["i", "u", "o"].contains(&ending) { "og" } else { ending }
 }
 
-/// The ordinal before st., a century: iz osamnaestog st., u devetnaestom st., in the case
-/// of the word before it; "" where st. is no century (the paragraph of a law: 5. st. 2.).
-/// The abbreviation itself is read as it is written (ISSUES.md I-211).
-fn century_ending(t: Text, start: usize, after: usize, numbers: &[&str]) -> &'static str {
-    let noun = t.next_word(after);
-    let behind = t.skip_spaces(noun.end + 1);
-    if t.at(noun.end) != b'.' || t.is_digit(behind) || numbers.iter().any(|number| number.len() > 2) {
-        return "";
+/// The text with the abbreviation of a century written out in the case of its ordinal: iz
+/// 18. st. u Splitu is iz 18. stoljeća u Splitu, u 20. st. is u 20. stoljeću (the
+/// maintainer's answer of 2026-12-28; ISSUES.md I-215). So the rules that read a century
+/// by its noun read this one too: krajem 19. i početkom 20. st. It is the only
+/// abbreviation that is written out.
+///
+/// Its period is silent, but where the sentence ends with it: before a capital, at the
+/// end of a line. Not the paragraph of a law (čl. 5. st. 2., čl. 5. st.) nor the degree of
+/// a burn (opekline 2. st.).
+fn write_out_centuries(text: &str) -> Cow<'_, str> {
+    let t = Text::new(text);
+    let mut out = String::new();
+    let mut copied = 0;
+    let mut i = 0;
+    while i < t.len() {
+        if !t.is_digit(i) {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        i = t.digits_end(start);
+        if i - start > 2 || t.at(i) != b'.' || t.is_written_on(start) {
+            continue;
+        }
+        let abbreviation = t.next_word(i + 1);
+        let end = abbreviation.end;
+        let word = latin(abbreviation.word);
+        if !abbreviation.lowercase || !["st", "stolj"].contains(&word.as_str()) || t.at(end) != b'.' {
+            continue;
+        }
+        let behind = t.skip_spaces(end + 1);
+        if t.is_digit(behind) || is_no_century(t, start) {
+            continue;
+        }
+        let ending = match century_case(t, start) {
+            Case::Nominative | Case::Accusative => "e",
+            Case::Genitive => "a",
+            Case::Locative => "u",
+            Case::Instrumental => "em",
+        };
+        out.push_str(t.str(copied, abbreviation.begin));
+        if abbreviation.begin == i + 1 {
+            out.push(' '); // u 19.st.
+        }
+        out.push_str("stoljeć");
+        out.push_str(ending);
+        let goes_on = t.lowercase_at(behind)
+            || matches!(t.at(end + 1), b',' | b';' | b':' | b'!' | b'?' | b')' | b']' | b'/')
+            || matches!(t.at(behind), b'(' | b'-')
+            || t.has(behind, "\u{2013}");
+        copied = if goes_on { end + 1 } else { end };
+        if goes_on && behind == end + 1 && t.lowercase_at(behind) {
+            out.push(' ');
+        }
+        i = end;
     }
-    match governed_case(t, start, false) {
-        Case::Genitive => "og",
-        Case::Locative => "om",
-        Case::Instrumental => "im",
-        Case::Nominative | Case::Accusative => "o",
+    if copied == 0 {
+        return Cow::Borrowed(text);
     }
+    out.push_str(t.str(copied, t.len()));
+    Cow::Owned(out)
+}
+
+/// The case of a century whose number stands at `start`: that of the words before the
+/// first of its numbers (između 15. i 18. st.), and the accusative of one that time goes
+/// to (na prijelazu iz 19. u 20. st.).
+fn century_case(t: Text, start: usize) -> Case {
+    // The number of an ordinal whose period ends at `end`
+    let ordinal_before = |end: usize| {
+        let period = end.checked_sub(1).filter(|&at| t.at(at) == b'.')?;
+        let digits = (0..period).rev().take_while(|&at| t.is_digit(at)).count();
+        (1..=2).contains(&digits).then(|| period - digits)
+    };
+    let mut first = start;
+    loop {
+        let word = t.prev_word(first);
+        let joint = if ["i", "ili", "te", "odnosno"].contains(&latin(&word.word).as_str()) {
+            word.ahead
+        } else {
+            let mark = t.blanks_begin(first);
+            let dash = if t.str(0, mark).ends_with('\u{2013}') { 3 } else { 1 };
+            if !(dash == 3 || mark > 0 && matches!(t.at(mark - 1), b'-' | b'/' | b',')) {
+                break;
+            }
+            t.blanks_begin(mark - dash)
+        };
+        // (između 15. st. i 18. st.)
+        let abbreviation = t.prev_word(joint.saturating_sub(1));
+        let written = ["st", "stolj"].contains(&latin(&abbreviation.word).as_str());
+        let Some(earlier) = ordinal_before(if written { abbreviation.ahead } else { joint }) else { break };
+        first = earlier;
+    }
+    let before = t.prev_word(first);
+    let word = latin(&before.word);
+    let word = word.as_str();
+    // 2. pol. 19. st., poč. 20. st.
+    if word.is_empty() && before.end > 0 && t.at(before.end - 1) == b'.' {
+        let part = latin(&t.prev_word(before.end - 1).word);
+        if ["pol", "polov", "poč", "sred", "čet", "četv"].contains(&part.as_str()) {
+            return Case::Genitive;
+        }
+    }
+    if ["u", "na"].contains(&word) && !before.capital {
+        let from = latin(&t.prev_word(before.ahead).word);
+        if ordinal_before(before.ahead).is_some() || from.starts_with("stolj") || from.starts_with("stoleć") {
+            return Case::Accusative;
+        }
+    }
+    match governed_case(t, first, false) {
+        // (kroz cijelo 19. st.)
+        _ if ["cijelo", "celo", "čitavo", "svako", "ono", "ovo", "prošlo"].contains(&word) => Case::Nominative,
+        // What does not agree with a neuter noun is no word before it that it is the
+        // subject or the object of: katedrala 13. st., sagrađena 13. st.
+        Case::Nominative | Case::Accusative
+            if word.len() > 3
+                && ["la", "na", "ta", "en", "an", "ao", "io", "ke"].iter().any(|end| word.ends_with(end)) =>
+        {
+            Case::Genitive
+        }
+        case => case,
+    }
+}
+
+/// Whether st. behind the number at `start` is no century: the paragraph of an article
+/// (čl. 5. st., članka 5. i 6. st.), the degree of a burn or an illness.
+fn is_no_century(t: Text, start: usize) -> bool {
+    #[rustfmt::skip]
+    const DEGREES: [&str; 12] = [
+        "opek", "ozebl", "ozljed", "povred", "uganuć", "hipertenz", "hemoroid", "herni", "proširen", "gušavost", "invalid",
+        "insuficijen",
+    ];
+    // The article behind its paragraph: u 1. st. čl. 14., u 2. st. istog članka
+    let of = t.next_word(t.next_word(t.digits_end(start) + 1).end + 1);
+    let of = if ["istog", "tog", "ovog", "navedenog", "istoga", "toga", "ovoga"].contains(&latin(of.word).as_str()) {
+        t.next_word(of.end)
+    } else {
+        of
+    };
+    let of = latin(of.word);
+    if ABBREVIATED.contains(&of.as_str()) || label(&of).is_some() {
+        return true;
+    }
+    let mut pos = start;
+    // (past the other numbers: čl. 5. i 6. st., čl. 25. u 3. st.)
+    for _ in 0..6 {
+        let before = t.prev_word(pos);
+        if before.word.is_empty() {
+            // The period of an abbreviation or of an ordinal, a comma
+            let mark = t.blanks_begin(pos);
+            if mark == 0 || !matches!(t.at(mark - 1), b'.' | b',') {
+                return false;
+            }
+            pos = mark - 1;
+            continue;
+        }
+        let word = latin(&before.word);
+        // (and past another century: između 15. st. i 18. st.)
+        let century = before.ahead > 0 && t.at(before.ahead - 1) == b'.' && ["st", "stolj"].contains(&word.as_str());
+        if !(century || t.is_digit(before.begin) || ["i", "ili", "te", "do", "u"].contains(&word.as_str())) {
+            return ABBREVIATED.contains(&word.as_str())
+                || label(&word).is_some()
+                || DEGREES.iter().any(|stem| word.starts_with(stem));
+        }
+        pos = before.begin;
+    }
+    false
 }
 
 /// The masculine nouns that stand in the genitive behind an ordinal at the head
@@ -2889,7 +3061,8 @@ pub(crate) fn ordinal_before(r: &NumberReader, t: Text, start: usize, end: usize
             || is_feminine_i(&shared)
             || feminine_a_ending(&shared).is_some();
         match prev.as_str() {
-            "s" | "sa" | "iz" | "od" => {
+            // (na prijelazu 19. u 20. stoljeće)
+            "s" | "sa" | "iz" | "od" | "prijelazu" | "prijelaza" | "prijelaz" | "prelazu" | "prelaza" | "prelaz" => {
                 if feminine {
                     "e"
                 } else {
@@ -3267,6 +3440,16 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
     }
     // The number 1 itself, not 21, nor the last group of a longer one or of a range
     let one_alone = t.str(start, end) == "1" && !(start > 0 && t.is_digit(start - 1));
+    // Imamo 1 učenika, Vidim 21 učenika: the accusative of a person is its genitive, and
+    // behind 1 alone it is no other form. 21 učenika with no verb before it is the plural
+    // that many write there, for 21 učenik (ISSUES.md I-214)
+    let whole = t.digits_end(start) == end;
+    if digit == 1 && whole && !locative && !instrumental && is_animate(next) && !is_animate_plural(next) {
+        let ambiguous = ["mačka", "susjeda", "suseda"].contains(&next);
+        if !ambiguous && (one_alone || genitive || object_before(t, start) == Object::Counted) {
+            return Some("jednog");
+        }
+    }
     // (1 zima, 1 klima; 21 tima)
     match own_ending(next) {
         Some("a") if digit == 1 && !(genitive || instrumental) => return Some("jedna"),
@@ -3793,10 +3976,14 @@ fn is_animate(noun: &str) -> bool {
         "imaca", "ologa", "njanina", "ogaša",
     ];
     #[rustfmt::skip]
-    const THINGS: [&str; 21] = [
+    const THINGS: &[&str] = &[
         "pokazatelja", "nazivitelja", "brojnika", "dnevnika", "tjednika", "mjesečnika", "mesečnika", "rječnika",
         "rečnika", "priručnika", "spomenika", "trenutnika", "podsjetnika", "podsetnika", "predmetnika", "zadnika",
         "prednika", "udžbenika", "cjenika", "cenika", "obavještenika",
+        "poslovnika", "rudnika", "hodnika", "upitnika", "preglednika", "poslužitelja", "čimbenika", "jelovnika",
+        "staklenika", "imenika", "navodnika", "plastenika", "troškovnika", "pravokutnika", "zlatnika", "cenovnika",
+        "provodnika", "plamenika", "uvodnika", "molitvenika", "pothodnika", "ovratnika", "časovnika", "rokovnika",
+        "štitnika", "rasadnika",
     ];
     #[rustfmt::skip]
     const WORDS: &[&str] = &[
@@ -3815,10 +4002,34 @@ fn is_animate(noun: &str) -> bool {
         "čitalaca", "psa", "pasa", "konja", "vuka", "vukova", "miša", "miševa", "mačka", "mačaka", "medvjeda", "medveda",
         "slona", "slonova", "lava", "lavova", "zeca", "zečeva", "ježa", "ježeva", "goluba", "golubova", "vola", "volova",
         "ovna", "ovnova", "jarca", "jaraca", "bika", "bikova", "pauka", "paukova", "komarca", "komaraca",
+        "profesora", "novinara", "gradonačelnika", "načelnika", "župana", "premijera", "šefa", "kralja", "biskupa",
+        "generala", "gospodina", "pisca", "prvaka", "pojedinca", "građanina", "državljanina", "organizatora", "tajnika",
+        "nogometaša", "fudbalera", "košarkaša", "rukometaša", "tenisača", "tenisera", "vratara", "napadača", "braniča",
+        "borca", "kardinala", "svećenika", "sveštenika", "župnika", "reprezentativca", "lidera", "slikara", "kipara",
+        "arhitekta", "vodiča", "investitora", "sponzora", "agenta", "inspektora", "ambasadora", "veleposlanika",
+        "izvođača", "proizvođača", "navijača", "dizajnera", "trgovca", "pjesnika", "pesnika", "književnika", "osnivača",
+        "pastira", "seljaka", "zločinca", "rođaka", "advokata", "suparnika", "dužnika", "dužnosnika", "civila",
+        "pionira", "akademika", "instruktora", "izdavača", "stranca", "invalida", "veterana", "vjernika", "vernika",
+        "saveznika", "kritičara", "zubara", "prijevoznika", "prevoznika", "kirurga", "hirurga", "veterinara", "vještaka",
+        "veštaka", "dragovoljca", "dobrovoljca", "ponuđača", "dobavljača", "obveznika", "obaveznika", "donatora",
+        "časnika", "konobara", "potrošača", "tehničara", "blogera", "odbornika", "kontrolora", "pravnika", "kuhara",
+        "kuvara", "specijalista", "specijalizanta", "naučnika", "funkcionera", "pedagoga", "rudara", "profesionalca",
+        "referenta", "istraživača", "turista", "senatora", "delegata", "dioničara", "dionika", "ekonomista", "pješaka",
+        "pešaka", "bankara", "redara", "lopova", "potpisnika", "carinika", "prosjaka", "siromaha", "beskućnika",
+        "maloljetnika", "maloletnika", "nećaka", "ujaka", "strica", "unuka", "blizanca", "magarca", "majmuna", "jelena",
+        "labuda", "galeba", "leptira", "puža", "mrava",
     ];
     masculine_a_ending(noun).is_some()
         || WORDS.contains(&noun)
         || TAILS.iter().any(|tail| noun.ends_with(tail)) && !THINGS.contains(&noun)
+}
+
+/// Whether a noun of `is_animate()` is the genitive plural alone (studenata, not
+/// studenta); of the others the two are spelled the same (učenika).
+fn is_animate_plural(noun: &str) -> bool {
+    ["aca", "ova", "eva", "enata"].iter().any(|tail| noun.ends_with(tail)) && noun != "lopova"
+        || !noun.ends_with('a')
+        || ["momaka", "mačaka", "pasa"].contains(&noun)
 }
 
 /// 1 and 2 at the end of the left number of a range: it is counted with the
@@ -4823,6 +5034,10 @@ impl Grammar for Numbers {
 
     fn ordinal_before(&self, r: &NumberReader, t: Text, start: usize, end: usize, after: usize) -> String {
         ordinal_before(r, t, start, end, after)
+    }
+
+    fn write_out<'a>(&self, text: &'a str) -> Cow<'a, str> {
+        write_out_centuries(text)
     }
 
     fn is_command(&self, t: Text, start: usize, next: usize) -> bool {
