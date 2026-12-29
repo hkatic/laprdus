@@ -14,7 +14,7 @@
 
 #![allow(non_snake_case)]
 
-use engine::dictionary::{Kind, language_file};
+use engine::dictionary::{Kind, entry_texts, language_file};
 use engine::engine::{CancelHandle, Engine, Error};
 use engine::language::Language;
 use engine::markup::HostLocks;
@@ -74,6 +74,17 @@ static NEXT_HANDLE: AtomicI64 = AtomicI64::new(1);
 
 fn engine_of(handle: jlong) -> Option<Shared> {
     ENGINES.lock().unwrap_or_else(PoisonError::into_inner).get(&handle).cloned()
+}
+
+/// Makes an engine and gives it a handle: 0, which names none, when that
+/// panics, so that every later call with it gives its failure value. A panic
+/// let through to Java ends the process of the screen reader's voice; until
+/// 2026-12-29 nothing caught one here (ISSUES.md I-302).
+fn register(make: impl FnOnce() -> Shared) -> jlong {
+    let Ok(slot) = catch_unwind(AssertUnwindSafe(make)) else { return 0 };
+    let handle = NEXT_HANDLE.fetch_add(1, Ordering::Relaxed);
+    ENGINES.lock().unwrap_or_else(PoisonError::into_inner).insert(handle, slot);
+    handle
 }
 
 /// Runs `call` on the engine behind a handle; `failure` for an unknown
@@ -240,11 +251,25 @@ pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeCheckAc
     }
 }
 
+/// The entries of a dictionary file as the engine finds them, whatever slips it
+/// has, each as the text of an object without its comments, with U+001E between
+/// them, a character that no JSON text holds as itself.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeDictionaryEntries(
+    mut env: JNIEnv,
+    _class: JObject,
+    json: JString,
+) -> jstring {
+    let json = text(&mut env, &json);
+    match catch_unwind(|| entry_texts(&json).join("\u{1E}")) {
+        Ok(entries) => java_string(&mut env, &entries),
+        Err(_) => std::ptr::null_mut(),
+    }
+}
+
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeCreate(_env: JNIEnv, _this: JObject) -> jlong {
-    let handle = NEXT_HANDLE.fetch_add(1, Ordering::Relaxed);
-    ENGINES.lock().unwrap_or_else(PoisonError::into_inner).insert(handle, Shared::default());
-    handle
+    register(Shared::default)
 }
 
 /// Back to an engine without a voice; the handle stays valid.
@@ -493,7 +518,8 @@ pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeGetNomi
     _this: JObject,
     voice_id: JString,
 ) -> jfloat {
-    voice::find(&text(&mut env, &voice_id)).map_or(0.0, |voice| voice.nominal_wpm())
+    let id = text(&mut env, &voice_id);
+    catch_unwind(|| voice::find(&id).map_or(0.0, |voice| voice.nominal_wpm())).unwrap_or(0.0)
 }
 
 #[unsafe(no_mangle)]
@@ -653,7 +679,7 @@ pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeSetVoic
     asset_manager: JObject,
 ) -> jstring {
     let id = text(&mut env, &voice_id);
-    let Some(voice) = voice::find(&id) else {
+    let Some(voice) = catch_unwind(|| voice::find(&id)).ok().flatten() else {
         log_error(&mut env, &format!("Voice not found: {id}"));
         return std::ptr::null_mut();
     };
@@ -686,7 +712,7 @@ pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeSetLang
     tag: JString,
 ) -> jboolean {
     let tag = text(&mut env, &tag);
-    let language = if tag.is_empty() { None } else { Language::parse(&tag) };
+    let language = if tag.is_empty() { None } else { catch_unwind(|| Language::parse(&tag)).ok().flatten() };
     if language.is_none() && !tag.is_empty() {
         log_error(&mut env, &format!("Unknown language: {tag}"));
         return 0;
@@ -937,4 +963,23 @@ pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeGetNumb
     handle: jlong,
 ) -> jint {
     with(handle, 0, |engine| jint::from(engine.params().number_mode == NumberMode::DigitByDigit))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A panic while an engine is made gives the handle that names none, and
+    /// a call with that handle its failure value (ISSUES.md I-302).
+    #[test]
+    fn a_panic_while_an_engine_is_made_gives_no_handle() {
+        assert_eq!(register(|| panic!("the engine could not be made")), 0);
+        assert!(engine_of(0).is_none());
+        assert_eq!(with(0, -1, |_| 1), -1);
+
+        // The next one is made all the same
+        let handle = register(Shared::default);
+        assert!(handle > 0);
+        assert_eq!(with(handle, -1, |engine| i32::from(engine.is_initialized())), 0);
+    }
 }

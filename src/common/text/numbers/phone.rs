@@ -174,7 +174,8 @@ fn is_named(t: Text, i: usize) -> bool {
         "telefon", "mobil", "mobitel", "faks", "nazov", "nazva", "pozov", "pozva", "zovi", "poklič", "poklic",
         "kontakt", "centrala",
     ];
-    const SHORT: [&str; 9] = ["tel", "mob", "fax", "gsm", "viber", "whatsapp", "sms", "kličite", "t"];
+    // (the bundled dictionary has made Watsap of WhatsApp by now)
+    const SHORT: [&str; 10] = ["tel", "mob", "fax", "gsm", "viber", "whatsapp", "watsap", "sms", "kličite", "t"];
     let mut word = t.prev_word(i);
     let mut names = 0;
     for _ in 0..8 {
@@ -278,8 +279,9 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
         boundaries.push(digits.len());
         pos = next;
     }
-    if t.skip_spaces(end) == end
-        && (t.is_word(end) || matches!(t.at(end), b'_' | b':') || t.is_separator_between_digits(end))
+    // (06 / 06 / 2019 - 07: 26, travnja 05 2014 09: 41: a time)
+    let time = t.at(end) == b':' && t.is_digit(t.skip_spaces(end + 1));
+    if t.skip_spaces(end) == end && (t.is_word(end) || t.at(end) == b'_' || time || t.is_separator_between_digits(end))
     {
         return None;
     }

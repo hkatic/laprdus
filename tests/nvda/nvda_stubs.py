@@ -200,11 +200,16 @@ config.conf = {"speech": {"symbolLevel": 0, "autoLanguageSwitching": True, "auto
 sys.modules["config"] = config
 
 
+# Every text NVDA's tables were handed, the last one last
+HANDED = []
+
+
 # --- characterProcessing: what NVDA's tables do to a period between digits.
 # The Slovenian one turns it into a space below the level "some" and into
 # "pika" from there (its decimal point is the comma, which it names "celih" and
 # keeps, at every level); the others keep both.
 def processSpeechSymbols(locale, text, level):
+    HANDED.append(text)
     if str(locale).split("_")[0] != "sl":
         return text
     import re
@@ -608,6 +613,7 @@ STOPS = []
 class WavePlayer:
     def __init__(self, channels, samplesPerSec, bitsPerSample, **kw):
         self.rate = samplesPerSec
+        self.arguments = kw
 
     def feed(self, data, *a, **k):
         FED.append(bytes(data))

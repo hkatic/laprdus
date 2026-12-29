@@ -390,9 +390,9 @@ echo "Tekst" | laprdus
 | `-S, --spelling-speed` | Spelling speed, 0-100; lower values make the pauses longer (default: 50) |
 | `-m, --spelling-mode` | Spelling: `sounds` (letter sounds: b, c, d; default) or `names` (letter names: be, ce, de) |
 | `-c, --comma-pauses` | Comma pause length in ms (default: 100) |
-| `-e, --period-pauses` | Period pause length in ms (default: 80) |
-| `-x, --exclamationmark-pauses` | Exclamation mark pause length in ms (default: 70) |
-| `-q, --questionmark-pauses` | Question mark pause length in ms (default: 60) |
+| `-e, --period-pauses` | Length of the pause after a sentence (period, exclamation mark, question mark) in ms (default: 100) |
+| `-x, --exclamationmark-pauses` | Accepted, but changes nothing: an exclamation mark has the pause of `-e` |
+| `-q, --questionmark-pauses` | Accepted, but changes nothing: a question mark has the pause of `-e` |
 | `-n, --newline-pauses` | Newline pause length in ms (default: 100) |
 | `--word-pauses MS` | Pause length between words in ms (default: 0 = none) |
 | `-D, --data-dir` | Voice data folder |
@@ -501,9 +501,7 @@ The **Boost speech volume (for noisy places)** switch in the Laprdus Configurato
 
 Laprdus automatically inserts pauses after punctuation marks to make speech sound more natural. You can adjust the length of the pauses for:
 
-- **Period** - Pause after a period (default: 100 ms in the user settings, 80 ms in the command-line program)
-- **Exclamation mark** - Pause after an exclamation mark (default: 100 ms in the user settings, 70 ms in the command-line program)
-- **Question mark** - Pause after a question mark (default: 100 ms in the user settings, 60 ms in the command-line program)
+- **End of a sentence** - Pause after a period, an exclamation mark and a question mark (default: 100 ms)
 - **Comma** - Short pause within a sentence (default: 100 ms)
 - **Newline** - Pause at a line break (default: 100 ms)
 - **Between words** - Pause between every two words (default: 0 ms, none)
@@ -512,7 +510,7 @@ Values are in milliseconds (ms). The range is 0 to 2000 ms. In NVDA, the pause a
 
 **The pause between words** is for slow and clear reading, for example when you write down what is dictated. It is the same length at every speech rate. There is none after a preposition without a vowel (s, k, in Slovenian also v, z, h), which is spoken together with the next word, nor inside an abbreviation such as USB. A number read as several words has it between them too. The singing voices don't use it. In the Android and Apple apps the slider moves by 5 ms up to 200 ms and by 50 ms above that; in NVDA and the Configurator it moves by 5 ms, and by 50 ms with Page Up and Page Down.
 
-**Note:** The user settings (Windows/Android) use a single value of 100 ms for all sentence-ending characters (period, exclamation mark, question mark), while the command-line program lets you set each character separately.
+**Note:** A period, an exclamation mark and a question mark share one pause, in the settings and in the command-line program (`-e`).
 
 The same section of the settings also has the **spelling speed** (0–100%, default 50%): a lower value makes the pause after each spelled or typed character longer, and the character itself is always spoken at the normal speech rate. At 100% there's no extra pause; at 50% about 41% of the character's duration is added, at 20% about 74%, and at 0% its whole duration. This silence is added to the base spelling pause (default 200 ms, `pauses.spelling` in `settings.json`). The pause also follows the last character, so the spacing is the same whether the screen reader sends a whole word or one character at a time. In NVDA, it's the "Spelling speed" slider in NVDA's voice settings.
 
@@ -553,13 +551,13 @@ In NVDA, NVDA's Inflection slider in the voice settings sets the inflection leve
 When the screen reader spells text or speaks characters as you type, Laprdus reads each letter in one of two ways:
 
 - **By letter name**: *a, be, ce, če, će, de, dže, đe, e, ef, ge, ha, i, je, ka, el, elj, em, en, enj, o, pe, er, es, eš, te, u, ve, ze, že*; foreign letters *ku, duplo ve, iks, ipsilon*. These are the names from the Croatian orthography, and they also apply in Bosnian. In Serbian, every voice follows the decision of the Committee for the Standardization of the Serbian Language: *lje, nje* and *ša* instead of *elj, enj* and *eš*, with the other letters the same, Cyrillic as well as Latin (*Љ* is *lje*, *Ш* is *ša*). In Slovenian, the names follow Slovenski pravopis: the same names for its 25 letters, *dvojni ve* for W, and *mehki če* and *mehki dže* for Ć and Đ. The selected language determines the names, not the voice: Josip says *lje* in Serbian, Stojan says *elj* in Croatian.
-- **By letter sound** (default): instead of the name, Laprdus speaks the sound the letter stands for, as when a child learns to read and as synthesizer B's Croatian voice spells letters: the consonant followed by a short neutral vowel (*bə, cə, čə, fə, sə, mə*), and vowels as vowels. The foreign letters *q, w, x* and *y* aren't part of the native alphabet, so they're read by name here too (*ku, duplo ve, iks, ipsilon*). The Slovenian alphabet has no *ć* and no *đ*, so in Slovenian a spelled or typed *ć* is *mehki ć* and *đ* is *mehki đ*, with the letter as a sound; in words (*Katić*, *Đurić*) they are read as before. English names and English pronunciation aren't used.
+- **By letter sound** (default): instead of the name, Laprdus speaks the sound the letter stands for, as when a child learns to read and as synthesizer B's Croatian voice spells letters: the consonant followed by a short neutral vowel (*bə, cə, čə, fə, sə, mə*), and vowels as vowels. The foreign letters *q, x* and *y* aren't part of the native alphabet, so they're read by name here too (*ku, iks, ipsilon*), and *w* is *duplo v* (in Slovenian *dvojni v*), with the *v* as a sound. The Slovenian alphabet has no *ć* and no *đ*, so in Slovenian a spelled or typed *ć* is *mehki ć* and *đ* is *mehki đ*, with the letter as a sound; in words (*Katić*, *Đurić*) they are read as before. English names and English pronunciation aren't used.
 
 The spelling mode is the "Spell letters by their sounds" switch, on in a new installation, in the advanced settings (Windows: the Options group in the Configurator; Android and Apple: the Advanced section; NVDA: NVDA's voice settings; command line: `-m`). It applies to spelling, typing and a letter standing alone in a message; words are still spoken normally. In both modes, numbers, punctuation and symbols are read by their names from the spelling dictionary. Spelling speed is described in [4.4](#44-pauses).
 
 **Capital letters.** If the screen reader is set to announce capitals with a word ("veliko N" in NVDA, "veliko slovo N" in TalkBack, "veliko početno slovo N" in VoiceOver, "cap N" in English), Laprdus speaks the word normally and spells the letter like any other: by name or by sound, according to the selected mode, and at the spelling speed. NVDA most often marks capitals with a higher pitch: the "Capital pitch change percentage" setting in the voice settings (default 30) raises the pitch of a spelled capital, and the next character or word returns to the pitch of the slider. This also applies when forcing the Laprdus pitch is on: the change is then calculated from the middle of NVDA's pitch slider.
 
-**A letter alone in a message.** Screen readers often report a character inside a message: "Obrisano B", "B odabrano", "veliko slovo B" when they send the parts of an announcement separately. A consonant that stands alone like this, as a word of its own, is read in the selected mode, like a spelled letter: by sound (*bə*) when letter sounds are on, by name (*be*) when they're off. The same goes for such a letter in ordinary text (*Plan B*, *tipka F 5*). The prepositions *s* and *k* (in Slovenian also *v, z, h*) before a word stay prepositions, abbreviations (*USB*, *s.a.r.s.*) and letters in compounds (*S-klasa*) are read by name, and the foreign letters *q, w, x, y* always by name.
+**A letter alone in a message.** Screen readers often report a character inside a message: "Obrisano B", "B odabrano", "veliko slovo B" when they send the parts of an announcement separately. A consonant that stands alone like this, as a word of its own, is read in the selected mode, like a spelled letter: by sound (*bə*) when letter sounds are on, by name (*be*) when they're off. The same goes for such a letter in ordinary text (*Plan B*, *tipka F 5*). The prepositions *s* and *k* (in Slovenian also *v, z, h*) before a word stay prepositions, abbreviations (*USB*, *s.a.r.s.*) and letters in compounds (*S-klasa*) are read by name, and the foreign letters *q, x, y* always by name; *w* is *duplo v* or *duplo ve*, as when spelled.
 
 **The spelling dictionary and letter sounds.** Your entries in the spelling dictionary (section [5.4](#54-spelling-dictionary-spellingjson)) apply in both modes, with one exception: when letters are spelled by sound, an entry that is only a letter's name (*be*, *jot*, *lje*) counts as a name too and gives way to the sound, while an entry that says something else (for example, *B* → *bum*) is spoken as you wrote it. This way, old entries you used to correct the names don't turn off the sounds.
 
@@ -670,14 +668,14 @@ Dictionaries let you customize how Laprdus pronounces particular words, abbrevia
 
 ### 5.1 Types of dictionaries
 
-Laprdus uses three types of dictionaries, each with its own purpose, plus the accent dictionary for the formant voices:
+Laprdus uses three types of dictionaries, each with its own purpose, plus the accent dictionary:
 
 | Dictionary type | File | Purpose |
 |----------------|----------|---------|
 | **Main dictionary** | `user.json` | Replaces words and phrases with a custom pronunciation |
 | **Spelling dictionary** | `spelling.json` | Sets the pronunciation of individual characters (letters, numbers, symbols) |
 | **Emoji dictionary** | `emoji.json` | Converts emoji to a text description |
-| **Accent dictionary** | `accents.json` | Sets the stress, length and tone of words for formant voices (see [5.11](#511-accent-dictionary-accentsjson)) |
+| **Accent dictionary** | `accents.json` | Sets the stress, length and tone of words (see [5.11](#511-accent-dictionary-accentsjson)) |
 
 **Dictionaries for one language.** Each of these dictionaries can also have a file for a single language, with the language's code in its name: `user_hr.json`, `user_sr.json`, `user_bs.json` and `user_sl.json`, and in the same way `spelling_sl.json`, `emoji_sr.json` or `accents_bs.json`. A file without a code applies to every language. While Laprdus speaks a language, the entries of that language's file come first, then those of the file for every language, and your entries always come before the built-in ones, so your entry for a word wins over Laprdus's own pronunciation of it. In the Laprdus Configurator you choose the file with the Language list next to the dictionary type (see [5.6](#56-editing-dictionaries-on-windows-laprdus-configurator)); the Android app and the app for iPhone, iPad and Mac offer the same choice in their dictionary editors.
 
@@ -709,7 +707,7 @@ Files in this folder:
 | `user.json` | Your user pronunciation dictionary |
 | `spelling.json` | Spelling dictionary (character pronunciation) |
 | `emoji.json` | Emoji dictionary |
-| `accents.json` | Accent dictionary for the formant voices |
+| `accents.json` | Accent dictionary |
 | `user_sl.json`, `accents_hr.json` ... | The same dictionaries for a single language (see [5.1](#51-types-of-dictionaries)) |
 
 **Note:** These files are created automatically the first time you add an entry in the Laprdus Configurator. You can also create them by hand.
@@ -1066,22 +1064,23 @@ For the accent dictionary, the entry screen has the fields **Entry** (a word, st
 **Step 4: Edit an existing entry**
 
 1. Find the entry in the list
-2. Tap the entry to open the editing screen
+2. Tap it and choose **"Edit"**
 3. Change the values you want
 4. Tap **"Save"**
 
 **Step 5: Delete an entry**
 
 1. Find the entry in the list
-2. Swipe the entry left to show the delete option
-3. Tap the trash can icon
-4. Confirm the deletion
+2. Tap it and choose **"Delete"**
+3. Confirm the deletion
+
+The same menu has **"Duplicate"**, which makes another entry like this one.
 
 **Note for TalkBack users:**
 
 - Use the standard TalkBack gestures to navigate
 - Double-tap to activate buttons
-- To delete: double-tap and hold the entry, then select "Delete"
+- Double-tap an entry to open the menu with "Edit", "Duplicate" and "Delete"
 
 ### 5.8 Editing JSON files by hand (advanced)
 
@@ -1115,7 +1114,7 @@ This method is for **advanced users** who want to edit the JSON dictionary files
     - `user.json` for the main dictionary
     - `spelling.json` for the spelling dictionary
     - `emoji.json` for the emoji dictionary
-    - `accents.json` for the accent dictionary of the formant voices (notation in [5.11](#511-accent-dictionary-accentsjson))
+    - `accents.json` for the accent dictionary (notation in [5.11](#511-accent-dictionary-accentsjson))
     - the same names with a language's code for a dictionary of one language, for example `user_sl.json` or `accents_hr.json` (see [5.1](#51-types-of-dictionaries))
 
 **Step 3: Edit the content**

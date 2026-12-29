@@ -89,6 +89,9 @@ android {
         }
     }
 
+    // The unit tests read the app's own texts and draw its screens.
+    testOptions.unitTests.isIncludeAndroidResources = true
+
     // The native library is built by Cargo (buildNativeLibrary below).
     sourceSets["main"].jniLibs.directories.add(nativeLibraryDir.get().asFile.path)
 }
@@ -108,6 +111,44 @@ androidComponents {
                 output.versionCode.set(number)
             }
         }
+    }
+}
+
+// The Serbian texts (res/values-sr) are in Latin script. Android takes a folder
+// that names no script for the language's usual one, Cyrillic for Serbian, and
+// does not give it to a phone set to Serbian (Latin): the app was in English
+// there (ISSUES.md I-290). The build puts the same texts into the folder of the
+// Latin script, so that there is one copy to edit; without the two names that
+// the nightly has of its own, which are the same in every language and come from
+// res/values.
+abstract class SerbianLatinTexts : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val serbian: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val resources: DirectoryProperty
+
+    @get:Inject
+    abstract val files: FileSystemOperations
+
+    @TaskAction
+    fun copy() {
+        files.sync {
+            from(serbian)
+            filter { line: String -> line.takeUnless { "\"app_name\"" in it || "\"tts_service_name\"" in it } }
+            filteringCharset = "UTF-8"
+            into(resources.dir("values-b+sr+Latn"))
+        }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val task = tasks.register<SerbianLatinTexts>("${variant.name}SerbianLatinTexts") {
+            serbian.set(file("src/main/res/values-sr"))
+        }
+        variant.sources.res?.addGeneratedSourceDirectory(task, SerbianLatinTexts::resources)
     }
 }
 
@@ -159,6 +200,13 @@ dependencies {
     testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
+    // The screens on the JVM (Robolectric); the last three as for the
+    // instrumented tests below
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.junit)
+    testImplementation(libs.androidx.espresso.core)
+    testImplementation(libs.androidx.test.runner)
 
     // Instrumented tests
     androidTestImplementation(libs.androidx.junit)
@@ -284,7 +332,13 @@ val buildNativeLibrary = tasks.register<Exec>("buildNativeLibrary") {
     }
     inputs.dir(File(repositoryDir, "src/common"))
     inputs.dir(File(repositoryDir, "src/platform/android/native/src"))
-    inputs.files(File(repositoryDir, "Cargo.toml"), File(repositoryDir, "Cargo.lock"))
+    inputs.files(
+        File(repositoryDir, "Cargo.toml"),
+        File(repositoryDir, "Cargo.lock"),
+        File(repositoryDir, "src/platform/android/native/Cargo.toml"),
+        // The linker's flags, the 16 KB pages among them
+        File(repositoryDir, ".cargo/config.toml"),
+    )
     outputs.dir(nativeLibraryDir)
 }
 

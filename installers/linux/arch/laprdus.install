@@ -4,6 +4,21 @@ SPEECHD_CONF="/etc/speech-dispatcher/speechd.conf"
 MARKER_START="# BEGIN LAPRDUS TTS"
 MARKER_END="# END LAPRDUS TTS"
 
+# Takes our block out of speechd.conf. Without its last line the range of sed
+# would run to the end of the file, and the user's own settings behind it would
+# go too (ISSUES.md I-314): there only the lines we have written are removed.
+remove_block() {
+    if grep -q "$MARKER_END" "$SPEECHD_CONF"; then
+        sed -i "/$MARKER_START/,/$MARKER_END/d" "$SPEECHD_CONF"
+    else
+        sed -i -E "/$MARKER_START/,\$ {
+            /^# .*(LAPRDUS TTS|LaprdusTTS)/d
+            /^# (Added automatically by package|Module is auto-detected by Speech)/d
+            /^(AddModule|LanguageDefaultModule \"(hr|sr|bs|sl)[^\"]*\") \"laprdus\"/d
+        }" "$SPEECHD_CONF"
+    fi
+}
+
 configure_speechd() {
     if [ ! -f "$SPEECHD_CONF" ]; then
         echo "Note: Speech Dispatcher config not found. Module will be available when speechd is configured."
@@ -18,11 +33,11 @@ configure_speechd() {
             echo "LaprdusTTS already configured in Speech Dispatcher."
             return 0
         fi
-        sed -i "/$MARKER_START/,/$MARKER_END/d" "$SPEECHD_CONF"
+        remove_block
     fi
 
     # Check for existing manual configuration
-    if grep -q 'AddModule.*"laprdus"' "$SPEECHD_CONF" 2>/dev/null; then
+    if grep -q '^[[:space:]]*AddModule.*"laprdus"' "$SPEECHD_CONF" 2>/dev/null; then
         echo "Note: Existing LaprdusTTS module entry found."
         return 0
     fi
@@ -82,7 +97,7 @@ remove_speechd_config() {
 
     if grep -q "$MARKER_START" "$SPEECHD_CONF" 2>/dev/null; then
         echo "Removing LaprdusTTS from Speech Dispatcher configuration..."
-        sed -i "/$MARKER_START/,/$MARKER_END/d" "$SPEECHD_CONF"
+        remove_block
         echo "LaprdusTTS removed from Speech Dispatcher configuration."
     fi
 

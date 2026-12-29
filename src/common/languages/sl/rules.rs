@@ -11,6 +11,7 @@ use crate::text::frontend::{LanguageWords, UserLexicon};
 use crate::text::numbers::cardinal::{Numerals, ScaleAgreement};
 use crate::text::numbers::roman::{self, Centuries, Romans};
 use crate::text::numbers::scan::{Link, Out, Text, Unit, join_parts};
+use crate::text::numbers::signs::SignWords;
 use crate::text::numbers::spacing::RangeWords;
 use crate::text::numbers::{Grammar, NumberReader, PriceRange};
 use std::borrow::Cow;
@@ -249,6 +250,10 @@ impl Grammar for Numbers {
         }
     }
 
+    fn sign_words(&self) -> Option<&'static SignWords> {
+        Some(&numerals::SIGNS)
+    }
+
     fn range_words(&self) -> Option<&'static RangeWords> {
         Some(&numerals::RANGES)
     }
@@ -307,7 +312,10 @@ impl Grammar for Numbers {
     }
 
     fn is_command(&self, t: Text, start: usize, next: usize) -> bool {
-        t.digits_end(start) - start <= 2 && numerals::is_command(t.next_word(next).word)
+        // (v 1. ustavi: behind a preposition the noun)
+        t.digits_end(start) - start <= 2
+            && !numerals::is_preposition(&t.prev_word(start).word)
+            && numerals::is_command(t.next_word(next).word)
     }
 
     /// pet do deset evrov, ena cela pet do dva evra; do petih do desetih evrov.

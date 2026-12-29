@@ -49,22 +49,20 @@ impl Scratch {
         path
     }
 
-    /// Runs the program with `-D <data directory>` before the arguments and
-    /// returns its exit code and what it printed, standard output and
-    /// standard error together.
+    /// The program with `-D <data directory>` before the arguments.
+    fn command<S: AsRef<std::ffi::OsStr>>(&self, arguments: &[S]) -> Command {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_laprdus"));
+        command.arg("-D").arg(data_dir()).args(arguments);
+        // A configuration directory of the test's own.
+        command.env("APPDATA", self.0.join("config")).env("XDG_CONFIG_HOME", self.0.join("config"));
+        command.stdin(Stdio::null()).stderr(Stdio::piped());
+        command
+    }
+
+    /// Runs the program and returns its exit code and what it printed,
+    /// standard output and standard error together.
     fn run<S: AsRef<std::ffi::OsStr>>(&self, arguments: &[S]) -> (i32, String) {
-        let output = Command::new(env!("CARGO_BIN_EXE_laprdus"))
-            .arg("-D")
-            .arg(data_dir())
-            .args(arguments)
-            // A configuration directory of the test's own.
-            .env("APPDATA", self.0.join("config"))
-            .env("XDG_CONFIG_HOME", self.0.join("config"))
-            .stdin(Stdio::null())
-            .stderr(Stdio::piped())
-            .stdout(Stdio::piped())
-            .output()
-            .expect("the laprdus program runs");
+        let output = self.command(arguments).stdout(Stdio::piped()).output().expect("the laprdus program runs");
         let text = String::from_utf8_lossy(&output.stdout).into_owned() + &String::from_utf8_lossy(&output.stderr);
         (output.status.code().unwrap_or(-1), text)
     }
@@ -246,6 +244,59 @@ fn cli_fails_gracefully_without_text() {
 
     assert_ne!(exit_code, 0, "{output}");
     assert!(output.contains("No text"), "{output}");
+}
+
+/// An input file with nothing in it is named; until 2026-12-29 the program
+/// ended without a word (ISSUES.md I-310).
+#[test]
+fn cli_says_that_the_input_is_empty() {
+    let scratch = Scratch::new("empty_input");
+    let empty = scratch.file("empty.txt");
+    std::fs::write(&empty, "").expect("the input file");
+    let output_file = scratch.file("empty.wav");
+    // The standard input of the tests is closed, so it is empty too
+    for (input, name) in [(empty.as_os_str(), "empty.txt"), (std::ffi::OsStr::new("-"), "the standard input")] {
+        let output = ["-i".as_ref(), input, "-o".as_ref(), output_file.as_os_str()];
+        let (exit_code, output) = scratch.run(&output);
+        assert_eq!(exit_code, 1, "{output}");
+        assert!(output.contains("No text to speak") && output.contains(name), "{output}");
+    }
+}
+
+/// A message names an option as the user wrote it: `--head-size` was
+/// `option -1`, a letter the table alone has (ISSUES.md I-310).
+#[test]
+fn cli_names_the_option_a_message_is_about() {
+    let scratch = Scratch::new("option_names");
+    for (option, named) in [
+        ("--head-size", "option --head-size: 'abc'"),
+        ("--bass", "option --bass: 'abc'"),
+        ("--word-pauses", "option --word-pauses: 'abc'"),
+        ("--speech-rate", "option -r: 'abc'"),
+        ("-c", "option -c: 'abc'"),
+    ] {
+        let (exit_code, output) = scratch.run(&[option, "abc", "Test"]);
+        assert_eq!(exit_code, 1, "{output}");
+        assert!(output.contains(named), "{output}");
+    }
+}
+
+/// A reader of the output that has gone (`laprdus -l | head -5`) is no error:
+/// until 2026-12-29 the program panicked there (ISSUES.md I-310).
+#[test]
+fn cli_takes_a_reader_that_has_gone() {
+    let scratch = Scratch::new("closed_output");
+    let output_file = scratch.file("closed.wav");
+    let speak = ["-w".as_ref(), "-o".as_ref(), output_file.as_os_str(), "Test".as_ref()];
+    for arguments in [vec!["-l".as_ref()], vec!["-h".as_ref()], speak.to_vec()] {
+        let mut program = scratch.command(&arguments).stdout(Stdio::piped()).spawn().expect("the laprdus program runs");
+        // Closed long before the program has loaded its settings
+        drop(program.stdout.take());
+        let output = program.wait_with_output().expect("the laprdus program ends");
+        let errors = String::from_utf8_lossy(&output.stderr);
+        assert!(output.status.success() && errors.is_empty(), "{arguments:?}: {} {errors}", output.status);
+    }
+    assert!(output_file.is_file(), "the text is spoken all the same");
 }
 
 /// CLI rejects invalid voice

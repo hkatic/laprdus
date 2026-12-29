@@ -42,6 +42,17 @@ pub trait LanguageWords {
     fn is_pronoun_after_preposition(&self, _w: &[char]) -> bool {
         false
     }
+    /// Whether a preposition of one consonant stands before the small word `next`, which
+    /// `after` follows: s te strane, s i bez šećera, Slovenian z že obstoječim. Before
+    /// any other clitic the consonant is a letter (S je slovo; ISSUES.md I-318).
+    fn preposition_takes(&self, _next: &[char], _after: &[char]) -> bool {
+        false
+    }
+    /// Whether a capital consonant behind a dash opens a sentence as a preposition:
+    /// Ljubljana - V četrtek (Slovenian; ISSUES.md I-318).
+    fn capital_preposition_behind_dash(&self) -> bool {
+        false
+    }
     /// A real word of two letters, vowel and consonant, which in capitals is
     /// not an abbreviation (ON, IZ).
     fn is_short_word(&self, w: &[char]) -> bool;
@@ -50,6 +61,27 @@ pub trait LanguageWords {
     /// ISSUES.md I-202). A language that does not say reads them all as words.
     fn is_short_ccv_word(&self, _w: &[char]) -> bool {
         true
+    }
+    /// Whether three letters in capitals with an r between two consonants are a word
+    /// (TRG, KRV) and no abbreviation (CRM, DRM, CRC, HRK; ISSUES.md I-260). A language
+    /// that does not say reads them all as words.
+    fn is_short_crc_word(&self, _w: &[char]) -> bool {
+        true
+    }
+    /// Whether four or five letters in capitals with no vowel behind the first one or two
+    /// are a word (OBRT, USKRS) and no abbreviation (EBRD, OECD, ADSL; ISSUES.md I-316).
+    fn is_short_vccc_word(&self, _w: &[char]) -> bool {
+        true
+    }
+    /// Whether four or five letters in capitals begin with three consonants as a word of
+    /// the language does, besides the clusters that end in a sonorant (STRAH, SKLOP).
+    fn opens_word(&self, _w: &[char]) -> bool {
+        false
+    }
+    /// Whether an l with an apostrophe behind a word is li: *Je l' dolaziš?*, *Da l' zna*
+    /// (Croatian, Serbian, Bosnian; ISSUES.md I-261).
+    fn elides_li(&self) -> bool {
+        false
     }
     /// A word that in capitals is an abbreviation spelled by its letters,
     /// though it could be read (Croatian HRT, hrt). No language but
@@ -106,8 +138,18 @@ pub struct Word {
     pub spell: bool,
     /// A hyphen follows directly ("s-klasa").
     pub before_hyphen: bool,
+    /// The l of an elided li ("Je l' dolaziš?"): no letter to be named.
+    pub elided: bool,
     /// After an opening quote or bracket ("„S tobom").
     pub after_opening: bool,
+    /// The first word of a screen reader's item behind another one ("gumb   Zatvori").
+    pub after_item: bool,
+    /// Behind a mark that is no blank: "3) A onda", "Ljubljana - V četrtek".
+    pub after_mark: bool,
+    /// ... which is a dash with blanks around it.
+    pub after_dash: bool,
+    /// ... or a mark written on to it that opens nothing: %s, m/s, -s.
+    pub after_glued_mark: bool,
     /// Spelled with x, q, w or y ("Wi" in Wi-Fi).
     pub foreign: bool,
     /// Part of a word with inner capitals ("ElevenLabs").

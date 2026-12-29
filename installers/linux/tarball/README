@@ -16,6 +16,8 @@ Installation
 
 3. Or install to a custom location:
    ./install.sh $HOME/.local
+   (without root this is the command-line program and the library; the
+   module for Speech Dispatcher needs root)
 
 Usage
 -----

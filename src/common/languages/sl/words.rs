@@ -2,7 +2,7 @@
 //! function words (Toporišič, Slovenska slovnica: naslonke; Slovenski
 //! pravopis).
 
-use crate::text::frontend::letters::{eq, is_one_of};
+use crate::text::frontend::letters::{eq, is_one_of, is_vowel_letter};
 
 /// The two consonants that a real word of three letters begins with (vse, kdo, gre,
 /// dva, šla, hči among the forms of Sloleks 3.1), and those of the short names PRO,
@@ -20,6 +20,45 @@ const CCV_ONSETS: &[&str] = &[
 /// of them the abbreviation.
 pub fn is_short_ccv_word(w: &[char]) -> bool {
     w.get(..2).is_some_and(|onset| is_one_of(onset, CCV_ONSETS)) && !eq(w, "psa") || eq(w, "zdi")
+}
+
+/// The words of two letters, a vowel and a consonant, which in capitals are no
+/// abbreviation: VHOD IN IZHOD, ODPRTO OB SOBOTAH, 24 UR NA DAN. Until 2026-12-29 the list
+/// was the Croatian one, and *in*, the commonest of them all, was spelled (ISSUES.md I-264).
+const SHORT_VC_WORDS: &[&str] =
+    &["in", "ob", "od", "on", "iz", "en", "ur", "um", "ah", "eh", "oh", "uh", "aj", "ej", "oj", "uf", "al"];
+
+pub fn is_short_word(w: &[char]) -> bool {
+    is_one_of(w, SHORT_VC_WORDS)
+}
+
+/// Whether four or five letters in capitals that begin with three consonants are a word:
+/// v before s or z and another consonant is a prefix (VSTOP, VZHOD, VZPON, VZMET).
+pub fn opens_word(w: &[char]) -> bool {
+    matches!(w, ['v', 's' | 'z', c, vowel, ..] if !is_vowel_letter(*c) && is_vowel_letter(*vowel))
+}
+
+/// The words of three letters with a syllabic r between two consonants, the genitive
+/// plurals (črk, zrn) among them (Slovenski pravopis 2001). Any other three in capitals
+/// are an abbreviation: CRM, DRM, CRC, SRT (ISSUES.md I-260).
+#[rustfmt::skip]
+const CRC_WORDS: &[&str] = &[
+    "brk", "brv", "brž", "črk", "črn", "črt", "črv", "drn", "drv", "drž", "grb", "grč", "grd", "grk", "grl", "grm",
+    "hrt", "krč", "krk", "krn", "krp", "krt", "mrk", "prd", "prh", "prs", "prt", "prv", "srd", "srh", "srn", "srp",
+    "srž", "trd", "trg", "trk", "trn", "trs", "trt", "vrb", "vrč", "vrh", "vrt", "vrv", "zrn",
+];
+
+/// Whether three letters in capitals with an r between two consonants are a word.
+pub fn is_short_crc_word(w: &[char]) -> bool {
+    is_one_of(w, CRC_WORDS)
+}
+
+/// Whether four or five letters in capitals with no vowel behind the first one or two are a
+/// word: the participles and nouns in a consonant and -rl, -rt (UMRL, ODPRL, ODPRT, OCVRT,
+/// OBRT, OČRT), and AIDS, which is said as one. Any other is spelled: OECD, EBRD, ADSL, AUKN
+/// (ISSUES.md I-316).
+pub fn is_short_vccc_word(w: &[char]) -> bool {
+    matches!(w, [.., c, 'r', 'l' | 't'] if !is_vowel_letter(*c)) || is_one_of(w, &["aids", "ernst", "obrv", "obrh"])
 }
 
 /// Slovenska abeceda (Slovenski pravopis 2001, § 7-9, "Imena črk"): the
@@ -77,6 +116,7 @@ const SYMBOLS: &[(char, &str)] = &[
     ('%', "odstotkov"),
     ('&', "in"),
     ('+', "plus"),
+    ('±', "plus minus"),
     ('=', "enako"),
     ('@', "afna"),
     ('€', "evrov"),
@@ -156,6 +196,13 @@ const SPELLED: &[(&str, &str)] = &[
     ("÷", "deljeno"),
     ("±", "plus minus"),
     ("‰", "promil"),
+    ("²", "na kvadrat"),
+    ("³", "na tretjo"),
+    ("µ", "mikro"),
+    ("→", "puščica desno"),
+    ("←", "puščica levo"),
+    ("↑", "puščica gor"),
+    ("↓", "puščica dol"),
     ("¼", "četrt"),
     ("½", "pol"),
     ("¾", "tri četrt"),

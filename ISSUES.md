@@ -16,12 +16,701 @@ Testers are named by role only.
 - **Where:** the NVDA add-on for Windows; found in its code, not yet tried in NVDA on Windows
 - **Reported:** the review of the add-on for Linda, 2026-12-28, whose driver has none of these any more
 - **Pauses:** they are fed as zero bytes, which NVDA's `wasapi.cpp` takes out at the start of an item ("Trim leading silence in speech audio"). So the pause after a spelled character, the pause between words and the pause of a voice tag are probably lost where an item begins with them
-- **The last spoken text:** the filter's own characters (U+2024 for a period between digits in Slovenian, U+FF05 for a percent sign and others) are in what NVDA copies as the last spoken text and shows in the speech viewer and in braille, so a copied address is not the one on the screen. `ProcessTextHook` in place of `filter_speechSequence` mends it
 - **The settings ring:** after a configuration profile that changes only the language, it goes on with the voices of the language before
 - **A saved setting that is out of range:** NVDA takes another synthesizer, and the driver it gave up can save the defaults over the user's other settings
-- **Text marked as German:** its dates, times and addresses lose their periods, because the sample `0.0` alone does not show that table's rules for them. The same for Slovenian text while the voice speaks another language, automatic language switching is off and "Report language changes while reading" is on
+- **Text marked as German:** its dates, times and addresses lose their periods, because the sample `0.0` alone does not show that table's rules for them
+- **Mended since:** the last spoken text, the speech viewer and braille with the filter's own characters, and Slovenian text with the automatic language switching off (I-283)
 
 ## Fixed, waiting for confirmation
+
+### I-323 The generator of the jat table wrote another file in every run
+
+- **Where:** `tools/formant/jat_words.py`; the test `the_three_languages_have_one_set_of_accents`
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** of two forms used equally often it took whichever a set gave first, so a real change could not be seen in the diff; and the test left out `tables/stress.txt`
+- **Now:** the same file every time, made anew with it (four rows, no accent changes), and the test compares that table too
+- **Fixed in:** the commit of this entry
+- **To confirm:** nothing by ear
+
+### I-322 *Hm* was spelled
+
+- **Where:** every platform; all four languages
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** *Hm, ne znam* was *ha em, ne znam*
+- **Now:** *hm, hmm, mhm* and *hm-hm* are hummed; *HM* in capitals is spelled
+- **Tests:** `single_letters_and_small_words` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Hm, ne znam*
+
+### I-321 *John, Mann* and *Bonn* with a syllable at their end
+
+- **Where:** every platform; Croatian, Serbian, Bosnian
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** the rule for *bicikl* and *njutn* gave them one: *johən, manən*
+- **Now:** not behind *n* and *h*
+- **Tests:** `ije_is_one_syllable_only_where_it_is_jat` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *John*, *Thomas Mann*
+
+### I-320 *Plan A nije uspio* sounded like *Plan a nije uspio*
+
+- **Where:** every platform; all four languages
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** a capital *A, O, I, U* inside a sentence was the small word, without an accent and written on to the next one
+- **Now:** a letter, in quotation marks too (*tipka „A“*), unless the sentence is in capitals or a title, or a preposition fits there (*Odaberite U redu*)
+- **Tests:** `single_letters_and_small_words` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Plan A nije uspio*, *Vitamin A je važan*
+
+### I-319 An accent entry with *q, w, x* or *y* was accepted and never used
+
+- **Where:** the user's accent dictionary, every language
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** the front ends write these letters as *k, v, ks, i* before they look a word up, and the entry kept them: *wikiped/i:ja* did nothing, and nothing said so
+- **Now:** the entry is rewritten the same way
+- **Tests:** `a_users_entry_with_a_foreign_letter_is_found` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: an entry for *Wikipedija* with another accent
+
+### I-318 *S te strane* and Slovenian *z že obstoječim* with a letter for the preposition
+
+- **Where:** every platform; all four languages
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** before a small word the preposition was read as a letter, *es te strane*, and so was a Slovenian capital behind a dash: *Ljubljana - V četrtek* was *vé četrtek*
+- **Now:** it leans on *te, po, do* and *i bez*, in Slovenian on *že, še, le, te, po, na novo* and on *in, ali* before another preposition; *S je slovo* and *z² = 4* stay letters. One written on to a mark is a letter too (*-s*, *5 m/s*), but not behind a mark of emphasis or of a list (*\*\*V soboto\*\**, *-s mlijekom*)
+- **Tests:** `single_letters_and_small_words` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *S te strane je bolje*; by the Slovenian tester: *z že obstoječim omrežjem*
+
+### I-317 *Prijemni, najrazvijeniji, Julijeta* with a syllable too few
+
+- **Where:** every platform; Croatian, Serbian, Bosnian
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** their *ije* was taken for the long jat of *mlijeko* (*prjemni*); in *osmijeh, nijem, Srijem, trijem*, which have it, it was two syllables
+- **Now:** by the ekavian twins in hrLex and srLex 1.3: *prijem-* and the participles of *viti* have none, those four do
+- **Tests:** `ije_is_one_syllable_only_where_it_is_jat` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Prijemni ispit*, *najrazvijenije zemlje*, *osmijeh*
+
+### I-316 EBRD, OECD, ADSL and ISBN were read as words
+
+- **Where:** every platform; all four languages
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** an abbreviation of four or five capitals that begins with a vowel was never spelled
+- **Now:** it is, when no vowel follows and the language has no such word (*OBRT, USKRS*, Slovenian *ODPRT*); *AIDS, OEBS*, English *APPS, EARTH* and an *OHHH* stay words
+- **Tests:** `abbreviations_that_begin_with_a_vowel_are_spelled` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *EBRD i OECD*, *Obrtnički OBRT*
+
+### I-315 The prepositions *s, z, k* were not heard before the same sound
+
+- **Where:** every platform; all four languages, most of all Slovenian, where *s* and *z* stand there by the rules
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** two equal consonants over the border of a preposition were one short one, so nothing was left of a preposition that is that consonant alone: *Cijena je porasla s 17 na 18 eura* sounded exactly like *porasla 17 na 18*, *Izberi datoteko s seznama* like *Izberi datoteko seznama*, and *pod tim uvjetima* like *po tim uvjetima*. In 46,000 Slovenian sentences of the corpus SUK that happens in every 28th
+- **Now:** in Croatian, Serbian and Bosnian *s* is *sa* before s, š, z, ž and *k* is *ka* before k, g, as the orthography has them; everywhere else the two are one long consonant (Slovenski pravopis 2001, § 689: *s sinom* [s:ínom])
+- **Tests:** `a_preposition_is_not_lost_in_the_consonant_behind_it` (`src/common/languages/tests.rs`), `a_long_consonant_over_the_border_of_a_word_is_heard` (`tests/formant.rs`, `tests/recorded.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Cijena je porasla s 17 na 18 eura*, *Dolazim iz sela*; by the Slovenian tester: *Izberi datoteko s seznama*, *pod tem imenom*
+
+### I-314 Faults of the scripts that install on Linux
+
+- **Where:** `scripts/linux-test-build.sh`; the scripts of the Debian, RPM and Arch packages and of the tarball
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** installing the same test build twice made `--back` bring back that same build; an `AddModule "laprdus"` line that was commented out counted as an entry, so the languages were not set; and where the last line of Laprdus' block in `speechd.conf` was missing, the removal deleted the user's own settings behind it
+- **Now:** the version before is kept, a comment is no entry, and only the lines Laprdus has written are removed
+- **Checked:** the old scripts and the new over 180 kinds of `speechd.conf`: they differ in exactly these cases
+- **Tests:** `tests/linda/test_linux_test_build.py`, `tests/linux/test_install_scripts.sh`
+- **Fixed in:** the commit of this entry
+- **To confirm:** nothing by ear
+
+### I-313 The name of a key was spelled
+
+- **Where:** Linux, a program that sends a key to Speech Dispatcher (`spd-say -k`); Orca and Linda do not
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** *control_x* was spelled letter by letter, sign by sign, for six seconds
+- **Now:** the name is read, and a single letter at its end is spelled
+- **Tests:** `a_key_is_its_name_and_the_sign_it_ends_with`, `the_name_of_a_key_is_spoken_and_its_sign_spelled` (`src/platform/linux/speechd/src/main.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: `spd-say -o laprdus -l hr -k control_x`
+
+### I-312 Orca took Josip for a page in Croatian, not Zvonko
+
+- **Where:** Linux, Orca with a page or a text that names its language, where the user has chosen no voice for it
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** Orca takes the first voice listed for the language, and that was Josip
+- **Now:** the default voice is listed first, Zvonko under his name in each language
+- **Tests:** `the_voice_list_names_each_voice_in_its_languages` (`src/platform/linux/speechd/src/main.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: Orca on a Croatian page
+
+### I-311 A full disk silenced Speech Dispatcher
+
+- **Where:** Linux, Speech Dispatcher
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** a line that could not be written to the log ended the module in the middle of a message, and Speech Dispatcher spoke on with another one
+- **Now:** the line is lost, the speech goes on
+- **Tests:** `a_log_that_cannot_be_written_costs_no_message` (`src/platform/linux/speechd/tests/log.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** nothing by ear
+
+### I-310 The command-line program cut off the end of what it said
+
+- **Where:** Linux, and probably Windows and the Mac
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** without a final period the last 50 to 100 ms were lost (*Dobar da*), and the first 23 ms were played at twice the speed; a line about a dropped stream stood on standard error after every text; `laprdus -l | head -5` ended in a panic; a message named the option *-1* for `--head-size`; an empty input file ended the program without a word
+- **Now:** a short silence goes behind the sound, 200 ms on Linux and 100 ms elsewhere, less what the speech has itself; the rest is mended too
+- **Checked:** eight texts in a private sound server: 0 to 1 ms are missing. The program ends up to a quarter of a second later
+- **Tests:** `src/platform/cli/src/main.rs`, `src/platform/cli/tests/cli.rs`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: `laprdus "Dobar dan"` without a period; on Windows and the Mac too
+
+### I-309 A nightly APK that does not verify would have passed
+
+- **Where:** `.github/workflows/build.yml`
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** `apksigner verify` stood before a pipe in a shell without `pipefail`, so its failure was lost
+- **Now:** its output goes into a file, and its failure ends the step
+- **Fixed in:** the commit of this entry
+- **To confirm:** once the nightly builds run
+
+### I-308 Slovenian *(1.234,56)* was read in two halves
+
+- **Where:** every platform; Slovenian
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** a number with its thousands and its decimals in brackets, or before a unit without a blank (*1.234,56kg*), was *ena pika dvesto štiriintrideset vejica šestinpetdeset*
+- **Now:** it is the number it is without them
+- **Tests:** `slovenian_grouped_decimals_in_brackets_and_before_a_unit`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by the Slovenian tester
+
+### I-307 *Papa Franjo 21.4.2025.* was the twenty-first pope of that name
+
+- **Where:** every platform; Croatian, Serbian, Bosnian
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** *Papa Franjo 21.4.2025. preminuo je* was *dvadeset prvi četiri točka dvije tisuće dvadeset pet*
+- **Now:** the date is read as a date
+- **Tests:** `a_date_behind_the_name_of_a_ruler`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Papa Franjo 21.4.2025. preminuo je.*
+
+### I-306 A colon behind a number spoiled it
+
+- **Where:** every platform; all four languages
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** *bilo ih je 10.000: 6.000 žena* was *deset točka nula nula nula*, *Cijena 20 EUR: niska* spelled *E U R*, *Sastanak u 14.45: dvorana 3* had no time: any colon was taken for that of a time
+- **Now:** only a colon with a digit right behind it is one
+- **Tests:** `a_colon_right_behind_a_number`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Cijena 20 EUR: niska*
+
+### I-305 A number behind a quotation mark or a bullet did not agree with its noun
+
+- **Where:** every platform; Slovenian, and a range in the other three
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** *»Imam 10 000 evrov.«* was *deset nič nič nič*, *• Dodaj 2 žlici* had *dva*: the word behind the mark had a capital and was taken for a name inside a sentence
+- **Now:** a quotation mark, a bracket, a bullet and a dash open a sentence as its beginning does
+- **Tests:** `a_mark_that_opens_a_sentence_before_a_number`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by the Slovenian tester: *• Dodaj 2 žlici*
+
+### I-304 A Cyrillic word with a capital before a number was a name
+
+- **Where:** every platform; Serbian, Bosnian and Croatian in Cyrillic
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** only a Latin capital was made small, so *У Београду 10 000 људи* was *deset nula nula nula*, *У Загребу 2 особе* had *dva*, and *Пут А1* the conjunction *a*
+- **Now:** a Cyrillic capital says no more than a Latin one, and stands before a designation's number as one
+- **Tests:** `a_cyrillic_capital_before_a_number`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *У Београду 10 000 људи*
+
+### I-303 *Od 5 000 do 10 000* was *deset nula nula nula*
+
+- **Where:** every platform; all four languages
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** the digit at the end of an earlier number was taken for a telephone number's, so the thousands of the second number were read as three zeros; so in *Između 500 i 1 000* and *+10 000 ljudi*
+- **Now:** *deset tisuća*. A number that begins with a country (*+385 91 234 5678*) is a telephone number as before
+- **Tests:** `thousands_behind_another_number`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Od 5 000 do 10 000 kuna*
+
+### I-302 A panic while an engine is made could end the speech service of Android
+
+- **Where:** `src/platform/android/native`; against the rule in `CLAUDE.md` that the JNI functions catch panics
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** `nativeCreate` made the engine outside the guard that catches a panic. No way to set one off is known
+- **Now:** `nativeCreate` gives the handle that names no engine; `nativeSetVoice`, `nativeSetLanguage` and `nativeGetNominalWpm`, which looked a name up outside the guard, answer as for an unknown one
+- **Tests:** `a_panic_while_an_engine_is_made_gives_no_handle` (`src/platform/android/native/src/lib.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** nothing by ear
+
+### I-301 *injektor* and *podžanr* with one sound for two
+
+- **Where:** every platform; Croatian, Serbian, Bosnian
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** *nj* and *dž* over the border of two parts of a word were one sound
+- **Now:** two, in *injekt-, konjekt-, podžanr, odžaliti, odžvakati*
+- **Tests:** `injektor_and_podzanr_have_two_consonants_in_the_middle` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *injektor*
+
+### I-300 Manuals and rules that said otherwise than the programs
+
+- **Where:** `docs/laprdus.md`, `docs/dev.md`, `docs/formant.md`, the manuals of the NVDA add-on, `readme.md`, `.claude/rules/`, two skills
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** the command-line program was said to have a pause of its own for a question and an exclamation mark, an entry of an Android dictionary to be deleted by swiping it, the accent dictionary to be for the formant voices alone, and *1.317* to be read with *točka*; examples named voices and functions that are gone
+- **Now:** they say what the programs do
+- **Tests:** none; every place was compared with the code
+- **Fixed in:** the commit of this entry
+- **To confirm:** nothing by ear
+
+### I-299 *Znaš li gdje je?* had the melody of a question with *gdje*
+
+- **Where:** every platform; Croatian, Serbian, Bosnian
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** the voice fell at the end, as in *Gdje je?*, and in *Ne zna li?* the peak was on *ne*
+- **Now:** a question with *li* before the question word rises, with its peak on the word before *li*
+- **Tests:** `a_question_with_li_asks_for_yes_or_no` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Znaš li gdje je ključ?*
+
+### I-298 An entry of one sign was written into the word beside it
+
+- **Where:** the user's pronunciation dictionary
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** with *&* as *end*, *H&M* was *Hendm*
+- **Now:** a sign's reading stands apart: *H end M*
+- **Tests:** `src/common/dictionary/pronunciation.rs`
+- **Fixed in:** the commit of this entry
+- **To confirm:** nothing by ear
+
+### I-297 The Linux tarball could not be updated while the module ran
+
+- **Where:** Linux, the release tarball; the packages were right
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** installed again while Speech Dispatcher spoke with Laprdus, `install.sh` ended at *Text file busy*, with the new voices beside the old module. It also ended halfway where `ldconfig` is not in the PATH (Debian's `su`), installed the `bin` folder it was started in, said that Speech Dispatcher was configured where nothing had been installed for it, and under another prefix the module did not find its voices. A user could not remove their own copy beside a distribution's package
+- **Now:** each file is replaced, not written into, what only 1.0 had is removed, and the rest is mended too
+- **Checked:** the real tarball twice in a sandbox while the module ran
+- **Tests:** `tests/linux/test_install_scripts.sh`, on every push and in the package tests
+- **Fixed in:** the commit of this entry
+- **To confirm:** nothing by ear
+
+### I-296 Faults of the C API that a new host would meet
+
+- **Where:** `src/platform/c_api`; no program of the repository met them
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** `laprdus_clear_dictionary()` left the entries of the languages; the text of a report or an error could be written over by a call for another engine; a dictionary file that was missing or broken emptied the dictionary in use; `laprdus_init_from_*()` kept the pitch and the language of the voice before it; some failures left no message, and the header said otherwise in seven places (the pitch of `laprdus_set_voice_params()` is that of the voice in use alone)
+- **Now:** each function does what the header says, and the header says it
+- **Tests:** `src/platform/c_api/tests/c_api.rs`
+- **Fixed in:** the commit of this entry
+- **To confirm:** nothing by ear
+
+### I-295 Android: the Speak button could stay silent
+
+- **Where:** the Android app
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** a main screen left open behind another one that was closed had lost its player; a very short text (*da* at the highest rate) was not heard, and the button stayed on Stop
+- **Now:** the player is made again, and silence fills the player's buffer behind a short text
+- **Tests:** `AudioPlayerTest`
+- **Fixed in:** the commit of this entry
+- **To confirm:** the Speak button with *da* at the highest rate
+
+### I-294 The dictionary editors of the phones emptied a file written by hand
+
+- **Where:** the Android and the Apple app
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** of a spelling dictionary with `character` and `pronunciation`, as the manual shows it, the editor listed nothing, and the next save left the new entry alone in the file; the same for a file with comments, a comma too many or a slip
+- **Now:** they list what the engine reads, and a file that cannot be read is not written
+- **Checked:** Android by its tests; the Swift code is neither compiled nor run. A file with a comma missing between two entries, which the engine reads, the Apple editor refuses to change
+- **Tests:** `DictionaryRepositoryTest`, `DictionaryEntriesInstrumentedTest`, `LaprdusTests.swift`
+- **Fixed in:** the commit of this entry
+- **To confirm:** on the Mac: a dictionary with comments, then one with a missing comma
+
+### I-293 Android: the entry being typed was lost
+
+- **Where:** the dictionary screens of the Android app
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** turning the phone emptied the fields, and after the system had ended the process an open entry was saved as a new one of the main dictionary; a second quick tap on Save closed the list too, and one on Add opened two forms
+- **Now:** the texts, the dictionary and the open entry are kept, and a second tap does nothing. A refused entry says its reason to TalkBack
+- **Tests:** `DictionaryEntryTest`, `DictionaryViewModelTest`
+- **Fixed in:** the commit of this entry
+- **To confirm:** with TalkBack: type an entry, turn the phone, save
+
+### I-292 Android: a link that no app can open ended the process
+
+- **Where:** the screen "About" of the Android app
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** without a browser or an e-mail app the link ended the app and with it the speech service
+- **Now:** a message says that no app can open it
+- **Tests:** `AboutScreenTest`
+- **Fixed in:** the commit of this entry
+- **To confirm:** the e-mail link on a phone without an e-mail app
+
+### I-291 Android: an empty text written to a file ended the speech service
+
+- **Where:** the Android app
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** an app that had an empty text written to a file got an exception in the service, whose process the screen reader's voice lives in
+- **Now:** it gets a file without sound
+- **Checked:** with the framework's own class for such files on a computer, not on a phone
+- **Tests:** `anEmptyTextIsWrittenToAFile` (`LaprdusTTSEngineEndToEndTest`, on a phone)
+- **Fixed in:** the commit of this entry
+- **To confirm:** the instrumented tests on a phone
+
+### I-290 Android: a phone set to Serbian (Latin) showed the app in English
+
+- **Where:** the Android app
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** the Serbian texts stood in a folder without a script, which Android takes for Cyrillic and does not give to a phone in Latin script
+- **Now:** the build puts the same texts into a folder of the Latin script. The Apple app very probably has the same fault, not changed here: it needs a Mac to try
+- **Tests:** `InterfaceLanguageTest`
+- **Fixed in:** the commit of this entry
+- **To confirm:** a phone set to Serbian (Latin)
+
+### I-289 The Configurator could write the default settings over the user's
+
+- **Where:** the Laprdus Configurator
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** a `settings.json` with a slip in it was shown as the default settings, and OK wrote those over it without a word; a failed save of the settings was not reported, and a dictionary that could not be saved lost the changes
+- **Now:** a message says so when the window opens, a failed save leaves the window open, and before changes to a dictionary are given up the user is asked
+- **Checked:** the program is built for Windows and its resources compile; the windows have not been seen
+- **Tests:** `a_file_with_a_slip_is_not_taken_for_the_defaults` (`src/platform/windows/configurator/src/settings_dialog.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** on Windows: the Configurator with a slip in `settings.json`, and with a file that is read-only
+
+### I-288 A change in some files of the NVDA add-on packed nothing anew
+
+- **Where:** the add-on's build (`buildVars.py`, `sconstruct`)
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** `installTasks.py`, `synthDrivers/__init__.py` and the symbol dictionaries were not among the build's sources
+- **Now:** every Python file and symbol dictionary is one
+- **Tests:** `tests/nvda/test_python37.py`
+- **Fixed in:** the commit of this entry
+- **To confirm:** nothing by ear
+
+### I-287 The rate boost of version 1.0 made the speech three times as fast
+
+- **Where:** the NVDA add-on after an update from 1.0
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** the boost of 1.0 stretched only the upper half of the slider, and that of 2.0 multiplies every position by three: whoever had it on at 50 % heard triple the speed
+- **Now:** the saved rate and boost are converted once, in every configuration profile, to the ones that sound the same
+- **Tests:** `test_the_rate_boost_of_version_1_keeps_its_speed` (`tests/nvda/test_driver.py`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** on Windows: an update from 1.0 with the rate boost on
+
+### I-286 A stop could be missed
+
+- **Where:** the NVDA add-on
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** a stop that came just before the player took a piece of sound did not reach it, and the rest of the clause was heard. With NVDA's audio ducking on, that moment is 150 ms long
+- **Now:** the player is stopped once more behind such a piece
+- **Tests:** `test_cancel` (`tests/nvda/test_driver.py`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** on Windows: quick arrowing with the audio ducking on
+
+### I-285 Laprdus played on the system's device, not on the one chosen in NVDA
+
+- **Where:** the NVDA add-on
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** the player was made without NVDA's output device, so whoever has NVDA in the headphones heard Laprdus from the speakers
+- **Now:** it is given to the player, from the place each version of NVDA keeps it in
+- **Tests:** `test_the_output_device_of_nvda` (`tests/nvda/test_driver.py`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** on Windows: another output device chosen in NVDA
+
+### I-284 Half an emoji cost the whole text
+
+- **Where:** the NVDA add-on; Linda read a question mark in its place
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** a program that cuts a name short can leave half of an emoji, which cannot be written as UTF-8, and nothing of the text was spoken
+- **Now:** the half is dropped, and the rest is spoken
+- **Tests:** `test_half_an_emoji_costs_no_text` (`tests/nvda/test_driver.py`), `test_indexes` (`tests/linda/test_driver.py`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** nothing by ear
+
+### I-283 The user's own entries of NVDA's dictionaries for 24/7 or °C had no effect
+
+- **Where:** the NVDA add-on and the add-on for Linda; since I-196
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** the signs were rewritten before NVDA applied the user's speech dictionaries, so an entry for *24/7*, *°C* or *5.a* found another sign there
+- **Now:** they are rewritten behind the dictionaries, right before the symbols. NVDA's last spoken text, its speech viewer and braille have the text as written again, and Slovenian text is treated alike with the automatic language switching off: two points of I-235
+- **Checked:** with the real code of NVDA 2019.3.1, 2023.3.4, 2025.3.3 and 2026.3.3 and in Linda itself
+- **Tests:** `test_user_dictionaries` (`tests/nvda/test_global_plugin.py`), `test_the_text_before_linda` (`tests/linda/test_driver.py`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** in Linda or NVDA: an entry for *24/7* in the default dictionary
+
+### I-282 A long line of dates held NVDA for half a minute
+
+- **Where:** the NVDA add-on and the add-on for Linda
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** for each date in a line everything before it was looked through for the word *telefon*: 30 s for 100 kB
+- **Now:** the last 40 characters: 0.05 s
+- **Tests:** `test_dates` (`tests/nvda/test_global_plugin.py`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** nothing by ear
+
+### I-281 A sign that NVDA leaves out joined two numbers
+
+- **Where:** the NVDA add-on and the add-on for Linda, with the punctuation off or at "some"
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** *160×200* and *125;300* were one number of thousands (*sto šezdeset tisuća dvjesto*), *(+20 €)* was *minus dvadeset eura*, *XVI.-XVII. stoljeće*, *u 18. st., kada* and *„do 18.2.“* lost their periods, and the rules for the percent sign did not know Cyrillic
+- **Now:** blanks go around such a sign, the bracket before a plus goes, and the periods are carried; the one at the end of a quotation with a sign that says so, since *„Imam ih 5.“ rekao je* is *pet*, not *peti*
+- **Checked:** 64,347 lines of programs with numbers, and 154,000 lines after a second look, in the symbol tables of NVDA 2019.3.1, 2023.3.4, 2025.3.3 and 2026.3.3
+- **Tests:** `test_signs` (`tests/nvda/test_global_plugin.py`), `the_carried_signs_of_a_number_are_themselves_again` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear in NVDA or Linda with the punctuation off: *Madrac 160×200 cm*, *(+20 €)*, *XVI.-XVII. stoljeće*
+
+### I-280 Smaller faults in the numbers
+
+- **Where:** every platform; all four languages
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** 1 and 2 did not agree across an adjective or an abbreviation (*u jedan velikoj sobi, dva SMS poruke, dva e-poruke*), nor in a text of capitals (*POGINULE 2 OSOBE*); *od 08 do 16 sati* had *nula osam*; a name or a chain had a *do* (*Core i7-8700*, *4-2-3-1*, *Zapisnik 12-2023*); Slovenian had *v zadnjih pet letih* and *do tri dni*
+- **Now:** they agree, the hour has no zero, and a name, a chain and a document's number are no ranges; the number of a label stays what it is (*broja 1 svjetskog tenisa, KORAK 2 ODABERITE*); *Do 15. pošaljite zahtjev* is *do petnaestog*; Slovenian *v zadnjih petih letih, do treh dni*. Of the numbers that SUK 1.1 has in words 1,263 of 1,478 are read as they are written there, 1,191 before
+- **Tests:** `one_before_an_adjective_or_an_instrumental`, `what_is_counted_behind_an_adverb_an_abbreviation_and_a_hyphen`, `names_chains_products_and_hours`, `a_slovenian_number_in_an_oblique_case`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Imaš 2 SMS poruke*, *Radi od 08 do 16 sati*; by the Slovenian tester: *v zadnjih 5 letih*, *do 3 dni*
+
+### I-279 *1. lipnja–31. kolovoza* with a dash that is glued to the month
+
+- **Where:** every platform; all four languages
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** the en dash of the typesetters counted as a letter, so *lipnja–31* was one word: *jedan lipnja trideset jedan.*, a stop, *kolovoza*; *6 mjeseci–2 godine* had *dva godine*
+- **Now:** a dash ends a word as the hyphen does: *prvog lipnja – trideset prvog kolovoza*, behind *od* with *do*
+- **Tests:** `a_dash_written_on_to_a_word_ends_it`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *od 1. lipnja–31. kolovoza*
+
+### I-278 Ordinals did not agree with the gender of their noun
+
+- **Where:** every platform; all four languages
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** the last letter of the noun alone decided the ending: *Počinje 1. faza* was *prvog faza*, *na 3. poziciju* *trećem poziciju*, *u svom 2. mandatu* *drugu mandatu*, *na 2. listi* *dva listi*; Slovenian *1. naslov* *prvih naslov*, *za 1. odločitev* *za prvih odločitev*
+- **Now:** the gender of the noun and the word before the number decide. Of the ordinals that the treebanks have in words, Croatian and Serbian have 552 of 565 as they are written there (505 before), Slovenian 608 of 680 (563 before)
+- **Checked:** by a second look at the fix on some five million sentences of the collection OPUS, which found the nouns the rules had wrong (*komandant 5. puka, na 3. kolosijeku*); of 222 Croatian readings worse than before 49 were left, mostly of garbled text
+- **Tests:** `an_ordinal_agrees_with_the_gender_of_its_noun`, `a_slovenian_ordinal_agrees_with_its_noun`, `nouns_labels_and_adverbs_that_the_agreement_leaves_alone` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Počinje 1. faza*, *na 3. poziciju*, *u svom 2. mandatu*; Slovenian *na 3. stran*
+
+### I-277 *u 1 trenu* was *u jednu trenu*
+
+- **Where:** every platform; Croatian, Serbian, Bosnian; since I-198
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** a masculine or neuter noun in *-u* behind 1 was taken for the accusative of a feminine one where the lists did not know it: *u jednu trenu, na jednu dlanu, u jednu kinu*, and in Serbian *u jednu minutu* (a masculine *minut* there)
+- **Now:** *u jednom trenu, na jednom dlanu*, Serbian *u jednom minutu*: the commonest nouns of hrLex and srLex 1.3 that were wrong are in the lists
+- **Tests:** `one_before_a_masculine_or_neuter_noun_in_u`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *u 1 trenu*
+
+### I-276 *05. siječnja* was *nula pet*, and the sentence ended behind it
+
+- **Where:** every platform; all four languages. Clocks and programs write the day so
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** *05. siječnja 2026.* was *nula pet.*, a stop, *siječnja*; *od 01. do 05. svibnja* *od nula jedan. do nula pet.*; the year behind a month in another case was a cardinal (*29. decembar 2026.*, *u srpnju 2024.*), and so was the one behind a shortened month (*5. sij 2026.*)
+- **Now:** *petog siječnja dvije tisuće dvadeset šeste*, *od prvog do petog svibnja*, *u srpnju dvije tisuće dvadeset četvrte*. *U svibnju 1500 ljudi* stays a count, but a number from 1901 on behind a month is its year (*u ožujku 2007 godine*)
+- **Tests:** `a_day_with_a_zero_before_the_name_of_its_month`, `the_year_behind_a_month_in_every_case`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Danas je 05. siječnja 2026.*
+
+### I-275 Fractions, powers and other signs were passed over
+
+- **Where:** every platform; all four languages
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** *1½ kg* was *jedan kg*, *5 µg* five grams, *65 m²* metres, *CO₂* *co*, *10 ± 2* *deset dva*; *§, –, —, …, „, ½* and twenty more were silent when spelled in Croatian, Serbian and Bosnian, and the Bosnian *€* alone was *evra* beside *2 eura*
+- **Now:** *jedan i pol kg, pet mikro ge, em na kvadrat, ce o dva, plus minus* (`text/numbers/signs.rs`), and every one has its name when spelled
+- **Tests:** `signs_of_amounts_are_said` (`src/common/text/numbers/signs.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Dodaj 1½ šalicu*, *65 m²*, *CO₂*
+
+### I-274 A flag alone was silent, and long texts were slow with the emoji on
+
+- **Where:** every platform, with the emoji on
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** an emoji of several characters (a flag, a woman at a computer) sent alone was spelled character by character, and none of them has a name; the search for emoji took a second for 100 KB; a character that SSML spells (`say-as`) began the song of a singing preset anew
+- **Now:** such an emoji is one character; the search takes 10 ms
+- **Tests:** `an_emoji_of_several_characters_is_spelled_as_one` (`src/common/engine.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: the flag 🇭🇷 alone, with the emoji on
+
+### I-273 A tick at the end with a raised bass, and with a letter of a singing voice
+
+- **Where:** the recorded voices with the bass above 50 %; the singing presets with a hall, most of all when spelling
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** the filter's ringing and the hall were cut off at the last sound: a jump of up to a tenth of full scale
+- **Now:** both fade out in the last 10 ms
+- **Checked:** the last sample of a clause fell from 2,897 to 13 of 32,767, that of a spelled letter from 8,171 to 166
+- **Tests:** `a_raised_bass_does_not_end_in_a_tick` (`tests/recorded.rs`), `a_singing_preset_does_not_end_in_a_click` (`src/common/engine.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: Josip with the bass at 100 %
+
+### I-272 Josip was silent for seconds before a long line without punctuation
+
+- **Where:** the recorded voices
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** the whole line was one clause, whose time grew by the square: 5.1 s for 2,000 words. A stop had no effect meanwhile, with 6,000 words for up to 28 s
+- **Now:** it is spoken in breath groups of at most 48 words, as the formant voices do, each ending as before a comma but without a pause. A group does not end in a word of one letter (*s, k, u*), which was read as a letter there
+- **Checked:** 2,000 words in 2.3 s, 6,000 stopped within a tenth of a second; 7,198 renderings of shorter clauses, in every voice, are the same sample for sample
+- **Tests:** `a_long_line_of_a_recorded_voice_can_be_stopped` (`tests/recorded.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: Josip with a very long sentence
+
+### I-271 The ligatures of a PDF file were lost
+
+- **Where:** every platform
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** *ﬁlm* was *el em*, *konﬂikt* *konikt*
+- **Now:** ﬁ, ﬂ, ﬀ and the others are their letters
+- **Tests:** `src/common/text/characters.rs`
+- **Fixed in:** the commit of this entry
+- **To confirm:** nothing by ear
+
+### I-270 Three periods and marks before an emoji were read by name
+
+- **Where:** every platform
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** *Ne znam...možda* was *točka točka točka*, and *Hvala!👍* *uskličnik*
+- **Now:** three periods end the clause whatever follows, and so does a mark before a sign that is no part of a word
+- **Tests:** `src/common/text/clauses.rs`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *Ne znam...možda*, *Hvala!👍*
+
+### I-269 An item did not begin a sentence
+
+- **Where:** NVDA and Linda; all four languages
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** behind another item the button *Zatvori* had the accent of *he closes* and the link *V košarico* a spelled *ve*, where both are right alone
+- **Now:** an item is read as it is alone, with no pause added
+- **Tests:** `an_item_of_a_screen_reader_opens_a_sentence` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear in NVDA or Linda: a button *Zatvori* reached with Tab
+
+### I-268 A number was joined with the number of the next item
+
+- **Where:** NVDA and Linda, which put three blanks between two items; all four languages
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** *stupac 2* and *350* was *stupac dvije tisuće tristo pedeset*, *Kruh*, *2*, *150 €* a price of 2,150 €, and *Rezultat 1* before a link *jedna poveznica*
+- **Now:** nothing is counted, joined or declined over three blanks, a tab or a line
+- **Tests:** `src/common/text/numbers/tests.rs`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear in NVDA or Linda: a table with numbers in neighbouring columns
+
+### I-267 The dictionary's entries for abbreviations spoiled other words
+
+- **Where:** every platform; the bundled pronunciation dictionary
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** *HR, RS, TV, MS, ZG, BG, BH, DM, TTS* and *NLO* were entries for any letter case: *www.index.hr* ended in a sentence of its own, *TV program* had the *te* unstressed, *32 ms* was *trideset dva em es* for *dvije*, and the *O* of *NLO* was the preposition
+- **Now:** the engine spells them by itself, so the entries are gone; *nlo* is *NLO*
+- **Tests:** `bundled_ok_and_nlo_replacements_are_case_insensitive_whole_words` (`tests/formant.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *www.index.hr*, *TV program*, *NLO je sletio*
+
+### I-266 A message without a sound ended Orca's Say All
+
+- **Where:** Linux, Speech Dispatcher
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** a line of signs only was answered as a stopped one, at which Orca stops reading the document
+- **Now:** it is answered as one that began and ended
+- **Tests:** the unit tests of `src/platform/linux/speechd/src/main.rs`
+- **Fixed in:** the commit of this entry
+- **To confirm:** Orca's Say All over a line of dashes
+
+### I-265 A voice Laprdus does not have made the Speech Dispatcher module silent
+
+- **Where:** Linux, Speech Dispatcher
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** a program that asked for a voice by a name of another module, or for *FEMALE2*, got an error for its whole block of settings, and Speech Dispatcher then sent it nothing to say
+- **Now:** the voice in use stays, and the other settings of the block are taken
+- **Tests:** the unit tests of `src/platform/linux/speechd/src/main.rs`
+- **Fixed in:** the commit of this entry
+- **To confirm:** Orca with a voice of another module saved
+
+### I-264 Slovenian short words in capitals were spelled
+
+- **Where:** every platform; Slovenian
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** *VHOD IN IZHOD* was *vhod i-en izhod*; *OB, UR, VSTOP, VZHOD* were spelled as well
+- **Now:** they are the words
+- **Tests:** `short_words_in_capitals_are_words` (`src/common/languages/sl/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by the Slovenian tester: *VHOD IN IZHOD*, *VSTOP PROST*
+
+### I-263 A month in capitals changed the words around it
+
+- **Where:** every platform; since I-238 and I-253
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** in *ISPIT 12. TRAVNJA OD 9* the word *OD* was spelled, *JESTE LI VI SPREMNI? Prijavite se.* had *šest* for *VI*, and in Slovenian *1. Julija Novak* was *prvega julija*
+- **Now:** a sentence is in capitals when most of its words are, whatever month or number stands in it; a name behind *1.* is no month
+- **Tests:** `a_month_in_capitals_does_not_change_the_words_around_it` (`src/common/text/numbers/spacing.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *ISPIT 12. TRAVNJA OD 9*, *JESTE LI VI SPREMNI? Prijavite se.*
+
+### I-262 Ranges with blanks around the dash
+
+- **Where:** every platform; since I-237, and older for the prices
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** two blanks before the dash made a minus of it (*od 100  - 200*), and so did a share before a price (*Popust od 20% - 49,99 €*); *od 100 € - 200 €* had no *do*; *između 08 - 10* was *osam do deset*; *između 8.00 i 16.00* had a *točka*; *15. III. - 20. III.* and *1:25 000 - 1:50 000* were read as something else
+- **Now:** any number of blanks, one unit or a price on both sides, and the word that goes with the preposition (*od ... do, između ... i*; Slovenian *med ... in*)
+- **Tests:** `a_dash_with_blanks_joins_only_what_is_a_range` (`src/common/text/numbers/spacing.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *od 100 € - 200 €*, *između 08 - 10 sati*, *Popust od 20% - 49,99 €*
+
+### I-261 *Je l' dolaziš?* with a spelled *l*
+
+- **Where:** every platform; Croatian, Serbian, Bosnian
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** *je el dolaziš*
+- **Now:** the *l'* is *li* without its vowel, *jel dolaziš*
+- **Tests:** `the_elided_li_is_no_letter` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear
+
+### I-260 CRM, DRM, CRC, SRT and HRK were read as words
+
+- **Where:** every platform; all four languages
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** three capitals with an *r* between two consonants were taken for a word with a syllabic *r*, as *TRG* is
+- **Now:** they are spelled, unless the language has the word (*TRG, KRV, VRH, SMRT*): `CRC_WORDS` in `words.rs`
+- **Tests:** `abbreviations_with_an_r_between_consonants_are_spelled` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *CRM sustav*, *Glavni TRG*
+
+### I-259 A minus sign glued to another sign was lost
+
+- **Where:** every platform; all four languages
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** *T=-5 °C* was plus five degrees, and *5-3=2* *pet tri jednako dva*
+- **Now:** a minus behind *=, <, >, (* and the like is read, and so is the one of a calculation (`text/numbers/formulas.rs`). *5 - 3 = 2* with blanks is *pet minus tri = dva* too: I-106 had left it as it was, in a row of its test
+- **Tests:** `src/common/text/numbers/formulas.rs`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *T=-5 °C*, *5-3=2*
+
+### I-258 *br.5* and *dr.sc.* with a spoken period
+
+- **Where:** every platform; Croatian, Serbian, Bosnian, Slovenian
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** *br.5* was *be er točka pet* (*br.15* was right), *dr.sc.*, *dipl.ing.* and *str.7* had a *točka* as well: a short word behind the period was taken for the ending of a file's name
+- **Now:** the period of an abbreviation is silent, with a blank behind it or without
+- **Tests:** `src/common/text/clauses.rs`, `src/common/text/numbers/tests.rs`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *br.5*, *dr.sc. Ivan Horvat*
+
+### I-257 An address lost its period where its part was longer than five letters
+
+- **Where:** every platform; all four languages
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** *www.zagreb.hr* was *ve ve ve*, a stop, *zagreb točka ha er*, and *ivan.horvat@gmail.com* two sentences; *.gitignore* lost its period too
+- **Now:** every period inside a web or e-mail address and at the beginning of a name is read (`text/addresses.rs`)
+- **Tests:** `src/common/text/addresses.rs`, `src/common/text/clauses.rs`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: *www.zagreb.hr*, *ivan.horvat@gmail.com*
+
+### I-256 A user's entry that ignores case missed the capitals with a hook
+
+- **Where:** every platform; the user's pronunciation dictionary, and the spelling dictionary for a letter of either case
+- **Reported:** an eighteenth code review of `beta`, 2026-12-29
+- **Was:** the entry *čičak* did not match *Čičak*, nor *šuma* *ŠUMA*, nor any Cyrillic word that begins with a capital, though the guide says that letter case does not matter unless the entry says so: the pattern library is built without the tables of Unicode and knew only A to Z
+- **Now:** every letter matches in both cases. An entry for a part of a word no longer takes time by the square of the text either
+- **Tests:** `src/common/dictionary/pronunciation.rs`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear: an entry *čičak* with another reading, and the text *Čičak*
 
 ### I-236 A long line of numbers with commas was read for seconds
 

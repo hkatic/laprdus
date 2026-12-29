@@ -390,9 +390,9 @@ echo "Tekst" | laprdus
 | `-S, --spelling-speed` | Hitrost črkovanja, 0–100; nižje vrednosti podaljšajo premore (privzeto: 50) |
 | `-m, --spelling-mode` | Črkovanje: `sounds` (glasovi črk: b, c, d; privzeto) ali `names` (imena črk: be, ce, de) |
 | `-c, --comma-pauses` | Trajanje premora za vejico v ms (privzeto: 100) |
-| `-e, --period-pauses` | Trajanje premora za piko v ms (privzeto: 80) |
-| `-x, --exclamationmark-pauses` | Trajanje premora za klicajem v ms (privzeto: 70) |
-| `-q, --questionmark-pauses` | Trajanje premora za vprašajem v ms (privzeto: 60) |
+| `-e, --period-pauses` | Trajanje premora za povedjo (pika, klicaj, vprašaj) v ms (privzeto: 100) |
+| `-x, --exclamationmark-pauses` | Sprejeto, vendar ne spremeni ničesar: za klicaj velja premor `-e` |
+| `-q, --questionmark-pauses` | Sprejeto, vendar ne spremeni ničesar: za vprašaj velja premor `-e` |
 | `-n, --newline-pauses` | Trajanje premora ob novi vrstici v ms (privzeto: 100) |
 | `--word-pauses MS` | Trajanje premora med besedami v ms (privzeto: 0 = ga ni) |
 | `-D, --data-dir` | Mapa s podatki glasov |
@@ -501,9 +501,7 @@ Stikalo **Povečaj glasnost govora** v Konfiguratorju Laprdus naredi govor glasn
 
 Laprdus za ločili samodejno vstavi premore, da je govor bolj naraven. Nastavite lahko trajanje premorov za:
 
-- **Pika** – Premor za piko (privzeto: 100 ms v uporabniških nastavitvah, 80 ms v programu za ukazno vrstico)
-- **Klicaj** – Premor za klicajem (privzeto: 100 ms v uporabniških nastavitvah, 70 ms v programu za ukazno vrstico)
-- **Vprašaj** – Premor za vprašajem (privzeto: 100 ms v uporabniških nastavitvah, 60 ms v programu za ukazno vrstico)
+- **Konec povedi** – Premor za piko, klicajem in vprašajem (privzeto: 100 ms)
 - **Vejica** – Kratek premor znotraj povedi (privzeto: 100 ms)
 - **Nova vrstica** – Premor ob prelomu vrstice (privzeto: 100 ms)
 - **Med besedami** – Premor med vsakima dvema besedama (privzeto: 0 ms, ga ni)
@@ -512,7 +510,7 @@ Vrednosti so izražene v milisekundah (ms). Razpon je od 0 do 2000 ms. V NVDA so
 
 **Premor med besedami** je namenjen počasnemu in razločnemu branju, na primer kadar po nareku nekaj zapisujete. Pri vsaki hitrosti govora je enako dolg. Ni ga za predlogom brez samoglasnika (s, k, v slovenščini tudi v, z, h), ki se izgovori skupaj z naslednjo besedo, in ne znotraj kratice, kot je USB. Število, ki se prebere z več besedami, ga ima tudi med njimi. Pojoči glasovi ga ne uporabljajo. V aplikacijah za Android in naprave Apple se drsnik do 200 ms premika po 5 ms, naprej pa po 50 ms; v NVDA in Konfiguratorju po 5 ms, s tipkama Page Up in Page Down pa po 50 ms.
 
-**Opomba:** Uporabniški konfigurator (Windows/Android) uporablja enotno nastavitev 100 ms za vse znake na koncu povedi (pika, klicaj, vprašaj), program za ukazno vrstico pa omogoča ločeno nastavitev vsakega znaka.
+**Opomba:** Pika, klicaj in vprašaj imajo en skupen premor, v nastavitvah in v programu za ukazno vrstico (`-e`).
 
 V istem razdelku nastavitev je tudi **hitrost črkovanja** (0–100 %, privzeto 50 %): nižja vrednost podaljša premor za vsakim črkovanim ali vtipkanim znakom, sam znak pa se vedno izgovori z običajno hitrostjo govora. Pri 100 % ni dodatnega premora; pri 50 % se doda približno 41 % trajanja izgovarjave znaka, pri 20 % približno 74 %, pri 0 % pa celotno trajanje. Ta tišina se prišteje osnovnemu premoru črkovanja (privzeto 200 ms, `pauses.spelling` v `settings.json`). Premor sledi tudi zadnjemu znaku, zato je razmik enak, ne glede na to, ali bralnik zaslona pošlje celo besedo ali znak za znakom. V NVDA je to drsnik »Hitrost črkovanja« v NVDA-jevih nastavitvah glasu.
 
@@ -553,13 +551,13 @@ V NVDA raven intonacije določa drsnik »Glasovna modulacija« v nastavitvah gov
 Kadar bralnik zaslona črkuje besedilo ali izgovarja znake med tipkanjem, Laprdus vsako črko prebere na enega od dveh načinov:
 
 - **Z imeni črk**: *a, be, ce, če, će, de, dže, đe, e, ef, ge, ha, i, je, ka, el, elj, em, en, enj, o, pe, er, es, eš, te, u, ve, ze, že*; tuje črke *ku, duplo ve, iks, ipsilon*. To so imena iz hrvaškega pravopisa, veljajo pa tudi v bosanščini. V srbščini vsak glas sledi odločitvi Odbora za standardizacijo srbskega jezika: *lje, nje* in *ša* namesto *elj, enj* in *eš*, druge črke enako, cirilične in latinične (*Љ* je *lje*, *Ш* je *ša*). V slovenščini veljajo imena iz Slovenskega pravopisa: enaka imena za njegovih 25 črk, *dvojni ve* za W ter *mehki če* in *mehki dže* za Ć in Đ. Imena določa izbrani jezik, ne glas: Josip v srbščini reče *lje*, Stojan v hrvaščini *elj*.
-- **Z glasovi črk** (privzeto): namesto imena se izgovori glas, ki ga črka označuje, kot pri otroku, ki se uči brati, in kot jih črkujejo nekateri sintetizatorji: soglasnik, za njim pa kratek nevtralni samoglasnik (*bə, cə, čə, fə, sə, mə*), samoglasniki pa kot samoglasniki. Tuje črke *q, w, x* in *y* niso črke naše abecede, zato se tudi tukaj berejo z imeni (*ku, duplo ve, iks, ipsilon*). Slovenska abeceda nima črk *ć* in *đ*, zato je v slovenščini črkovani ali natipkani *ć* *mehki ć*, *đ* pa *mehki đ*, pri čemer se črka izgovori kot glas; v besedah (*Katić*, *Đurić*) se bereta kot doslej. Angleška imena in angleška izgovarjava se ne uporabljajo.
+- **Z glasovi črk** (privzeto): namesto imena se izgovori glas, ki ga črka označuje, kot pri otroku, ki se uči brati, in kot jih črkujejo nekateri sintetizatorji: soglasnik, za njim pa kratek nevtralni samoglasnik (*bə, cə, čə, fə, sə, mə*), samoglasniki pa kot samoglasniki. Tuje črke *q, x* in *y* niso črke naše abecede, zato se tudi tukaj berejo z imeni (*ku, iks, ipsilon*), *w* pa je *dvojni v* (v drugih jezikih *duplo v*), pri čemer se *v* izgovori kot glas. Slovenska abeceda nima črk *ć* in *đ*, zato je v slovenščini črkovani ali natipkani *ć* *mehki ć*, *đ* pa *mehki đ*, pri čemer se črka izgovori kot glas; v besedah (*Katić*, *Đurić*) se bereta kot doslej. Angleška imena in angleška izgovarjava se ne uporabljajo.
 
 Način črkovanja določa stikalo v naprednih nastavitvah, ki je pri novi namestitvi vklopljeno (Windows: skupina Možnosti v Konfiguratorju, »Pri črkovanju beri glasove črk (b, c, d) namesto njihovih imen (be, ce, de)«; Android: razdelek Napredno, »Črkovanje«; Apple: razdelek Napredno, »Črkuj z glasovi črk«; NVDA: NVDA-jeve nastavitve glasu, »Pri črkovanju beri glasove črk«; program za ukazno vrstico: `-m`). Velja za črkovanje, tipkanje in črko, ki v sporočilu stoji sama; besede se še naprej izgovarjajo običajno. Števila, ločila in simboli se v obeh načinih berejo z imenom iz slovarja črkovanja. Hitrost črkovanja je opisana v [4.4](#44-premori).
 
 **Velike črke.** Če je bralnik zaslona nastavljen tako, da velike črke napove z besedo (»veliko N« v NVDA, »veliko slovo N« v bralniku TalkBack, »veliko početno slovo N« v bralniku VoiceOver, »cap N« v angleščini), Laprdus besedo izgovori običajno, črko pa črkuje kot vsako drugo: z imenom ali glasom, glede na izbrani način, in s hitrostjo črkovanja. NVDA velike črke najpogosteje označi s povišanim glasom: nastavitev »Sprememba višine glasu pri velikih črkah v odstotkih« v nastavitvah govora (privzeto 30) zviša višino črkovane velike črke, naslednji znak ali beseda pa se vrne na višino drsnika. To velja tudi, če je vklopljeno vsiljevanje višine glasu Laprdusa: sprememba se takrat računa od sredine drsnika višine v NVDA.
 
-**Črka sama v sporočilu.** Bralnik zaslona pogosto sporoči znak znotraj sporočila: »Obrisano B«, »B odabrano«, »veliko slovo B«, kadar dele napovedi pošlje ločeno. Soglasnik, ki tako stoji sam, kot samostojna beseda, Laprdus prebere na izbrani način kot črkovano črko: z glasom (*bə*), če so vklopljeni glasovi črk, z imenom (*be*), če niso. Enako velja za takšno črko v navadnem besedilu (*Plan B*, *tipka F 5*). Predlogi *s* in *k* (v slovenščini tudi *v, z, h*) pred besedo ostanejo predlogi, kratice (*USB*, *s.a.r.s.*) in črke v zloženkah (*S-klasa*) se berejo z imeni, tuje črke *q, w, x, y* pa vedno z imeni.
+**Črka sama v sporočilu.** Bralnik zaslona pogosto sporoči znak znotraj sporočila: »Obrisano B«, »B odabrano«, »veliko slovo B«, kadar dele napovedi pošlje ločeno. Soglasnik, ki tako stoji sam, kot samostojna beseda, Laprdus prebere na izbrani način kot črkovano črko: z glasom (*bə*), če so vklopljeni glasovi črk, z imenom (*be*), če niso. Enako velja za takšno črko v navadnem besedilu (*Plan B*, *tipka F 5*). Predlogi *s* in *k* (v slovenščini tudi *v, z, h*) pred besedo ostanejo predlogi, kratice (*USB*, *s.a.r.s.*) in črke v zloženkah (*S-klasa*) se berejo z imeni, tuje črke *q, x, y* pa vedno z imeni; *w* je *dvojni v* ali *dvojni ve*, kot pri črkovanju.
 
 **Slovar črkovanja in glasovi črk.** Vaši vnosi v slovarju črkovanja (razdelek [5.4](#54-slovar-črkovanja-spellingjson)) veljajo v obeh načinih, z eno izjemo: kadar se črke črkujejo z glasovi, je vnos, ki je samo ime črke (*be*, *jot*, *lje*), prav tako ime in se umakne glasu, vnos, ki pove kaj drugega (na primer *B* → *bum*), pa se izgovori, kot ste ga napisali. Tako stari vnosi, s katerimi ste popravljali imena, ne izklopijo glasov.
 
@@ -670,14 +668,14 @@ Slovarji omogočajo prilagajanje načina, kako Laprdus izgovarja določene besed
 
 ### 5.1 Vrste slovarjev
 
-Laprdus uporablja tri vrste slovarjev, vsak s svojim namenom, poleg njih pa še naglasni slovar formantnih glasov:
+Laprdus uporablja tri vrste slovarjev, vsak s svojim namenom, poleg njih pa še naglasni slovar:
 
 | Vrsta slovarja | Datoteka | Namen |
 |----------------|----------|---------|
 | **Glavni slovar** | `user.json` | Zamenjava besed in fraz s prilagojeno izgovarjavo |
 | **Slovar črkovanja** | `spelling.json` | Izgovarjava posameznih znakov (črk, števk, simbolov) |
 | **Slovar emodžijev** | `emoji.json` | Pretvorba emodžijev v besedilni opis |
-| **Naglasni slovar** | `accents.json` | Naglas, dolžina in ton besed za formantne glasove (glejte [5.11](#511-naglasni-slovar-accentsjson)) |
+| **Naglasni slovar** | `accents.json` | Naglas, dolžina in ton besed (glejte [5.11](#511-naglasni-slovar-accentsjson)) |
 
 **Slovarji za en jezik.** Vsak od teh slovarjev ima lahko tudi datoteko samo za en jezik, z oznako jezika v imenu: `user_hr.json`, `user_sr.json`, `user_bs.json` in `user_sl.json`, enako pa tudi `spelling_sl.json`, `emoji_sr.json` ali `accents_bs.json`. Datoteka brez oznake velja za vse jezike. Ko Laprdus govori v nekem jeziku, so najprej na vrsti vnosi iz datoteke tega jezika, nato tisti iz datoteke za vse jezike, vaši vnosi pa so vedno pred vgrajenimi, zato ima vaš vnos za besedo prednost pred Laprdusovo lastno izgovarjavo te besede. V Konfiguratorju Laprdus datoteko izberete s seznamom Jezik poleg vrste slovarja (glejte [5.6](#56-urejanje-slovarjev-v-sistemu-windows-konfigurator-laprdus)); aplikacija za Android in aplikacija za iPhone, iPad in Mac ponujata enako izbiro v svojih urejevalnikih slovarjev.
 
@@ -709,7 +707,7 @@ Datoteke v tej mapi:
 | `user.json` | Vaš uporabniški slovar izgovarjave |
 | `spelling.json` | Slovar črkovanja (izgovarjava znakov) |
 | `emoji.json` | Slovar emodžijev |
-| `accents.json` | Naglasni slovar formantnih glasov |
+| `accents.json` | Naglasni slovar |
 | `user_sl.json`, `accents_hr.json` ... | Isti slovarji za en sam jezik (glejte [5.1](#51-vrste-slovarjev)) |
 
 **Opomba:** Te datoteke se ustvarijo samodejno, ko prvič dodate vnos s Konfiguratorjem Laprdus. Ustvarite jih lahko tudi ročno.
@@ -1066,22 +1064,23 @@ Za naglasni slovar ima zaslon za vnos polja **Vnos** (beseda, osnova, oblike ali
 **4. korak: urejanje obstoječega vnosa**
 
 1. Poiščite vnos na seznamu
-2. Tapnite vnos, da odprete zaslon za urejanje
+2. Tapnite ga in izberite **»Uredi«**
 3. Spremenite želene vrednosti
 4. Tapnite **»Shrani«**
 
 **5. korak: brisanje vnosa**
 
 1. Poiščite vnos na seznamu
-2. Povlecite vnos v levo, da se prikaže možnost brisanja
-3. Tapnite ikono koša
-4. Potrdite brisanje
+2. Tapnite ga in izberite **»Izbriši«**
+3. Potrdite brisanje
+
+V istem meniju je tudi **»Podvoji«**, ki iz vnosa naredi še enega enakega.
 
 **Opomba za uporabnike bralnika TalkBack:**
 
 - Za premikanje uporabljajte običajne poteze bralnika TalkBack
 - Dvakrat tapnite, da aktivirate gumb
-- Za brisanje: dvakrat tapnite in pridržite vnos, nato izberite »Izbriši«
+- Dvojni tap vnosa odpre meni z »Uredi«, »Podvoji« in »Izbriši«
 
 ### 5.8 Ročno urejanje datotek JSON (napredno)
 
@@ -1115,7 +1114,7 @@ Ta način je namenjen **naprednim uporabnikom**, ki želijo datoteke JSON slovar
     - `user.json` za glavni slovar
     - `spelling.json` za slovar črkovanja
     - `emoji.json` za slovar emodžijev
-    - `accents.json` za naglasni slovar formantnih glasov (zapis v [5.11](#511-naglasni-slovar-accentsjson))
+    - `accents.json` za naglasni slovar (zapis v [5.11](#511-naglasni-slovar-accentsjson))
     - ista imena z oznako jezika za slovar enega jezika, na primer `user_sl.json` ali `accents_hr.json` (glejte [5.1](#51-vrste-slovarjev))
 
 **3. korak: uredite vsebino**

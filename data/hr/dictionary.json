@@ -11,59 +11,10 @@
         },
         {
             "grapheme": "nlo",
-            "phoneme": "En El O",
+            "phoneme": "NLO",
             "caseSensitive": false,
             "wholeWord": true,
-            "comment": "Neidentificirani leteći objekt, read as letter names"
-        },
-        {
-            "grapheme": "ZG",
-            "phoneme": "Ze Ge",
-            "caseSensitive": false,
-            "wholeWord": true,
-            "comment": "Zagreb airport/city code"
-        },
-        {
-            "grapheme": "BG",
-            "phoneme": "Be Ge",
-            "caseSensitive": false,
-            "wholeWord": true,
-            "comment": "Belgrade city code"
-        },
-        {
-            "grapheme": "BH",
-            "phoneme": "Be Ha",
-            "caseSensitive": false,
-            "wholeWord": true,
-            "comment": "Bosnia and Herzegovina country code"
-        },
-        {
-            "grapheme": "RS",
-            "phoneme": "Er Es",
-            "caseSensitive": false,
-            "wholeWord": true,
-            "comment": "Serbia country code"
-        },
-        {
-            "grapheme": "DM",
-            "phoneme": "De Em",
-            "caseSensitive": false,
-            "wholeWord": true,
-            "comment": "Direct message abbreviation"
-        },
-        {
-            "grapheme": "HR",
-            "phoneme": "Ha Er",
-            "caseSensitive": false,
-            "wholeWord": true,
-            "comment": "Croatia country code"
-        },
-        {
-            "grapheme": "TV",
-            "phoneme": "Te Ve",
-            "caseSensitive": false,
-            "wholeWord": true,
-            "comment": "Television"
+            "comment": "Neidentificirani leteći objekt: in capitals the voices read it by its letters"
         },
         {
             "grapheme": "Facebook",
@@ -157,25 +108,11 @@
             "comment": "Email service"
         },
         {
-            "grapheme": "TTS",
-            "phoneme": "Te Te Es",
-            "caseSensitive": false,
-            "wholeWord": true,
-            "comment": "Text-to-speech abbreviation"
-        },
-        {
             "grapheme": "Lookout",
             "phoneme": "Lukaut",
             "caseSensitive": false,
             "wholeWord": true,
             "comment": "Microsoft Lookout"
-        },
-        {
-            "grapheme": "MS",
-            "phoneme": "Em Es",
-            "caseSensitive": false,
-            "wholeWord": true,
-            "comment": "Microsoft abbreviation"
         },
         {
             "grapheme": "Gemini",

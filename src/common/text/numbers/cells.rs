@@ -12,15 +12,21 @@ fn is_formula_sign(c: u8) -> bool {
     b"()[]{}\"'=+*<>|^,;:!?".contains(&c)
 }
 
+/// Where the capital letters of the English alphabet or of Cyrillic that end at `end` begin,
+/// and how many they are.
+fn capitals_begin(t: Text, end: usize) -> (usize, usize) {
+    let capital = |c: char| c.is_ascii_uppercase() || ('\u{402}'..='\u{42F}').contains(&c);
+    let letters = t.str(0, end).chars().rev().take_while(|&c| capital(c));
+    letters.fold((end, 0), |(begin, count), c| (begin - c.len_utf8(), count + 1))
+}
+
 /// The start of the one or two capital letters of the English alphabet that
 /// end at `end`, when they begin a word of their own or touch a sign of a
-/// formula.
+/// formula. Of Cyrillic too: Пут А1 had the conjunction a until 2026-12-29
+/// (ISSUES.md I-280).
 fn letters_begin(t: Text, end: usize) -> Option<usize> {
-    let mut begin = end;
-    while begin > 0 && t.at(begin - 1).is_ascii_uppercase() {
-        begin -= 1;
-    }
-    if begin == end || end - begin > 2 {
+    let (begin, letters) = capitals_begin(t, end);
+    if !(1..=2).contains(&letters) {
         return None;
     }
     if begin > 0 && t.blanks_begin(begin) == begin {
@@ -72,11 +78,19 @@ fn spaced_code_begin(t: Text, digits: usize) -> Option<usize> {
     let begin = letters_begin(t, digits - 1)?;
     // In a text of capitals the letters are a word: DOLAZIM U 5
     let word_end = t.blanks_begin(begin);
-    let mut word = word_end;
-    while word > 0 && t.at(word - 1).is_ascii_uppercase() {
-        word -= 1;
+    let (word, letters) = capitals_begin(t, word_end);
+    if letters >= 3 && (word == 0 || !t.is_word(word - 1)) {
+        return None;
     }
-    if word_end - word >= 3 && (word == 0 || !t.is_word(word - 1)) {
+    // KONCERT 7. LISTOPADA U 20: the month is in small letters by now (`spacing::month()`),
+    // and one blank stands behind it, where a screen reader's item has two
+    let month = t.prev_word(word_end);
+    if begin - word_end == 1
+        && t.is_letter(month.begin)
+        && month.ahead > 1
+        && t.at(month.ahead - 1) == b'.'
+        && t.is_digit(month.ahead - 2)
+    {
         return None;
     }
     let end = t.digits_end(digits);
@@ -139,7 +153,9 @@ pub(super) fn mark_cell_address(t: Text, digits: usize, out: &mut Out) {
             while number > 0 && t.is_digit(number - 1) {
                 number -= 1;
             }
-            if matches!(code_begin(t, number), Some((_, true))) {
+            // or two items of a screen reader, two cells of a table: stupac 2   350
+            let apart = t.is_item_end(before) || t.bytes(before, digits).contains(&b'\t');
+            if apart && !out.is_behind_comma() || matches!(code_begin(t, number), Some((_, true))) {
                 out.trim_blanks();
                 out.push_str(&item_break());
             }

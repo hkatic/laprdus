@@ -6,10 +6,22 @@ use laprdus::language::Language;
 use laprdus::markup::{Markup, TextOptions};
 use laprdus::params::{NumberMode, SpellingMode, VoiceParams};
 use laprdus::voice::{self, Age, DEFAULT_VOICE_ID, VOICES, Voice};
+use rodio::Source;
 use std::ffi::{OsStr, OsString};
 use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::mpsc::{Receiver, channel};
+use std::time::Duration;
+
+/// In place of the standard library's, which panics where nobody reads the
+/// output any more (`laprdus -w "..." | head -1`; ISSUES.md I-310): what cannot
+/// be printed is lost, and the text is spoken all the same.
+macro_rules! println {
+    ($($line:tt)*) => {
+        let _ = writeln!(std::io::stdout(), $($line)*);
+    };
+}
 
 /// Where the packages install the voices and dictionaries on Unix.
 const DATA_DIRECTORIES: [&str; 2] = ["/usr/share/laprdus", "/usr/local/share/laprdus"];
@@ -343,8 +355,18 @@ fn split_arguments(arguments: &[OsString]) -> Result<Arguments, String> {
     Ok((options, words))
 }
 
+/// An option as a message names it: `-r`, and by its long name where its letter
+/// is a digit, which only stands for it in the table (`--head-size`, where the
+/// messages said `-1`; ISSUES.md I-310).
+fn name_of(letter: char) -> String {
+    match OPTIONS.iter().find(|&&(_, known, _)| known == letter && letter.is_ascii_digit()) {
+        Some((long, ..)) => format!("--{long}"),
+        None => format!("-{letter}"),
+    }
+}
+
 fn number<T: std::str::FromStr>(value: &str, letter: char) -> Result<T, String> {
-    value.trim().parse().map_err(|_| format!("option -{letter}: '{value}' is not a number"))
+    value.trim().parse().map_err(|_| format!("option {}: '{value}' is not a number", name_of(letter)))
 }
 
 fn parse(arguments: &[OsString], settings: &UserSettings) -> Result<Command, String> {
@@ -446,19 +468,63 @@ fn wav(samples: &[i16], sample_rate: u32) -> Vec<u8> {
     file
 }
 
+/// The silence behind a sound that is played, in milliseconds. The stream is
+/// closed when the system has taken the last sample, and what the device has
+/// not played by then is thrown away: on Linux 100 ms of buffer, the 25 ms that
+/// are being written and what the sound server holds, on Windows and macOS
+/// their smaller buffers. Until 2026-12-29 that was the end of the speech
+/// (*Dobar da*), unless a period or a line break had put a pause behind it
+/// (ISSUES.md I-310).
+const LAST_SILENCE_MS: u32 = if cfg!(target_os = "linux") { 200 } else { 100 };
+
+/// How many samples of silence `samples` need behind them, less the ones they
+/// end with already: more would only keep the user waiting.
+fn silence_behind(samples: &[i16], sample_rate: u32) -> usize {
+    let needed = (sample_rate * LAST_SILENCE_MS / 1000) as usize;
+    needed - samples.iter().rev().take(needed).take_while(|&&sample| sample == 0).count()
+}
+
+/// Hands the mixer of a stream a sound with the silence it needs. The mixer
+/// drops the sound once it has taken all of it, and with it the sender, which
+/// ends the wait of whoever has the receiver. (Not through a rodio::Sink: it
+/// plays the first 512 samples it is given at 48 kHz, so the first 23 ms of
+/// every text were played in 11.)
+fn hand_over(mixer: &rodio::mixer::Mixer, samples: Vec<i16>, sample_rate: u32) -> Receiver<()> {
+    let silence = silence_behind(&samples, sample_rate);
+    let sound = samples.into_iter().chain(std::iter::repeat_n(0, silence));
+    let sound: Vec<f32> = sound.map(|sample| f32::from(sample) / 32768.0).collect();
+    let sound = rodio::buffer::SamplesBuffer::new(1, sample_rate, sound);
+    let (playing, ended) = channel();
+    mixer.add(sound.periodic_access(Duration::from_secs(1), move |_| _ = &playing));
+    ended
+}
+
 fn play(samples: Vec<i16>, sample_rate: u32) -> Result<(), String> {
-    let stream =
+    let mut stream =
         rodio::OutputStreamBuilder::open_default_stream().map_err(|error| format!("no audio device: {error}"))?;
-    let sink = rodio::Sink::connect_new(stream.mixer());
-    let samples: Vec<f32> = samples.into_iter().map(|sample| f32::from(sample) / 32768.0).collect();
-    sink.append(rodio::buffer::SamplesBuffer::new(1, sample_rate, samples));
-    sink.sleep_until_end();
+    // It would say on standard error, after every text, that it was dropped.
+    stream.log_on_drop(false);
+    let _ = hand_over(stream.mixer(), samples, sample_rate).recv();
     Ok(())
+}
+
+/// Prints the help or the list of voices. A reader that has seen enough
+/// (`laprdus -l | head -5`) is no error; `print!` panics at it.
+fn show(text: &str) -> ExitCode {
+    let mut out = std::io::stdout();
+    match out.write_all(text.as_bytes()).and_then(|()| out.flush()) {
+        Err(error) if error.kind() != std::io::ErrorKind::BrokenPipe => {
+            eprintln!("Error: {error}");
+            ExitCode::FAILURE
+        }
+        _ => ExitCode::SUCCESS,
+    }
 }
 
 fn speak(mut options: Options, config: &UserConfig) -> Result<(), String> {
     if let Some(input) = &options.input_file {
-        options.text = if input.as_os_str() == "-" {
+        let standard_input = input.as_os_str() == "-";
+        options.text = if standard_input {
             read_stdin()
         } else {
             std::fs::read(input)
@@ -466,7 +532,8 @@ fn speak(mut options: Options, config: &UserConfig) -> Result<(), String> {
                 .map_err(|_| format!("Cannot open file: {}", input.display()))?
         };
         if options.text.is_empty() {
-            return Err(String::new());
+            let name = if standard_input { "the standard input".into() } else { input.display().to_string() };
+            return Err(format!("No text to speak: {name} is empty"));
         }
     }
     if options.text.is_empty() && !std::io::stdin().is_terminal() {
@@ -592,32 +659,59 @@ fn main() -> ExitCode {
     config.load_settings();
     let config = &config;
 
-    let failed = |message: &str| {
-        if !message.is_empty() {
-            eprintln!("Error: {message}");
-        }
-        ExitCode::FAILURE
-    };
     match parse(&arguments, &config.settings) {
         Err(message) => {
             eprintln!("Error: {message}\nUse -h for help.");
             ExitCode::FAILURE
         }
-        Ok(Command::Help) => {
-            print!("{}", help(&program));
-            ExitCode::SUCCESS
-        }
-        Ok(Command::ListVoices) => {
-            print!("{}", list_voices());
-            ExitCode::SUCCESS
-        }
+        Ok(Command::Help) => show(&help(&program)),
+        Ok(Command::ListVoices) => show(&list_voices()),
         Ok(Command::Speak(options)) => match speak(*options, config) {
             Ok(()) => {
                 // A closed pipe is not an error worth reporting.
                 let _ = std::io::stdout().flush();
                 ExitCode::SUCCESS
             }
-            Err(message) => failed(&message),
+            Err(message) => {
+                eprintln!("Error: {message}");
+                ExitCode::FAILURE
+            }
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::mpsc::TryRecvError;
+
+    /// What is thrown away with the stream is silence, and no more of it is
+    /// played than that takes (ISSUES.md I-310).
+    #[test]
+    fn a_sound_ends_with_the_silence_it_needs() {
+        let needed = (22050 * LAST_SILENCE_MS / 1000) as usize;
+        let sound = |own: usize| [vec![0; 9000], vec![5, -3], vec![0; own]].concat();
+        for (own, more) in [(0, needed), (1, needed - 1), (2205, needed - 2205), (needed, 0), (needed + 9000, 0)] {
+            assert_eq!(silence_behind(&sound(own), 22050), more, "{own} samples of its own");
+        }
+        assert_eq!((silence_behind(&[0; 10], 22050), silence_behind(&[], 22050)), (needed - 10, needed));
+    }
+
+    /// The device gets the sound sample for sample, its beginning too, then the
+    /// silence, and the wait for it ends when it has all of that.
+    #[test]
+    fn a_sound_is_handed_over_whole() {
+        let samples: Vec<i16> = (0..3000).map(|at| (at % 251 * 100 - 9000) as i16).collect();
+        let whole = samples.len() + silence_behind(&samples, 22050);
+        let (mixer, mut device) = rodio::mixer::mixer(1, 22050);
+        let ended = hand_over(&mixer, samples.clone(), 22050);
+        let mut taken = Vec::new();
+        while ended.try_recv() != Err(TryRecvError::Disconnected) {
+            assert!(taken.len() <= whole, "the end is not told");
+            taken.push(device.next().map_or(0, |sample| (sample * 32768.0) as i16));
+        }
+        taken.truncate(whole);
+        assert!(taken[..samples.len()] == samples && taken[samples.len()..].iter().all(|&sample| sample == 0));
+        assert_eq!(taken.len(), whole);
     }
 }

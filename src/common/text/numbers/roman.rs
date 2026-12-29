@@ -420,12 +420,24 @@ impl<'a> Around<'a> {
         Some(chain)
     }
 
-    /// Whether the words around `k` are written in capitals.
+    /// Whether most of the words around `k` in its sentence are written in capitals. (Until
+    /// 2026-12-29 one small letter among the five words on either side said no, in the next
+    /// sentence too, and so did a word the dictionary had put there, OK as Okej: the VI of
+    /// JESTE LI VI SPREMNI? Prijavite se. was six; ISSUES.md I-263)
     fn in_capitals(&self, k: usize) -> bool {
-        let near = k.saturating_sub(5)..(k + 6).min(self.words.len());
-        let mut words = near.map(|k| self.word(k)).filter(|word| word.chars().count() > 1 && value(word).is_none());
-        let letters = |word: &str| word.chars().all(char::is_alphabetic);
-        words.clone().any(letters) && !words.any(|word| word.contains(char::is_lowercase))
+        let ends = |k: usize| {
+            let (word, gap) = (self.word(k), self.behind(k));
+            let abbreviation = word.chars().count() <= 3 || value(word).is_some();
+            gap.contains(['\n', '\r', '?', '!', '…'])
+                || gap.contains('.') && !abbreviation && !word.ends_with(|c: char| c.is_ascii_digit())
+        };
+        let begin = (k.saturating_sub(5)..k).rev().take_while(|&k| !ends(k)).last().unwrap_or(k);
+        let last = self.words.len() - 1;
+        let end = (k..(k + 5).min(last)).take_while(|&k| !ends(k)).last().map_or(k, |k| k + 1);
+        let words = (begin..=end).map(|k| self.word(k));
+        let words = words.filter(|word| word.chars().count() > 1 && value(word).is_none());
+        let (small, others): (Vec<&str>, Vec<&str>) = words.partition(|word| word.contains(char::is_lowercase));
+        others.iter().filter(|word| word.chars().all(char::is_alphabetic)).count() > small.len()
     }
 
     /// Whether the noun `k` is one that an ordinal counts.
@@ -536,9 +548,12 @@ impl<'a> Around<'a> {
             return None;
         }
         let person = single && period && before.is_some_and(|k| is_capital(self.word(k)));
-        let part = !capitals && (language.is_part)(name) && !(person && language.persons.contains(&name));
         let next = self.after(last);
         let word = next.map(|k| self.word(k)).unwrap_or_default();
+        // (ZAKON O RADU, GLAVA VI Završne odredbe: the capitals end at the number of the part)
+        let part = (!capitals || word.contains(char::is_lowercase))
+            && (language.is_part)(name)
+            && !(person && language.persons.contains(&name));
         if word.starts_with(|c: char| c.is_ascii_digit()) {
             return None;
         }
@@ -806,6 +821,10 @@ impl<'a> Around<'a> {
         let number: usize = digits.parse().ok().filter(|_| digits.len() <= 2)?;
         let name = self.before(k)?;
         if !self.has_period(k) || !(1..=30).contains(&number) || !is_capital(self.word(name)) {
+            return None;
+        }
+        // (Papa Franjo 21.4.2025. preminuo je: a date; ISSUES.md I-307)
+        if self.behind_numeral(k).is_empty() && self.words.get(k + 1).is_some() {
             return None;
         }
         // (1. Luj 2. Henrik 3. Karlo)

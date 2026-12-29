@@ -4824,20 +4824,40 @@ fn assimilate(ph: &mut Vec<Phone>, word_is_clitic: &[bool]) {
         }
     }
 
-    // Two identical consonants across a clitic boundary merge (bez zuba,
-    // iz sela, od toga).
+    // Two identical consonants across a clitic boundary are one long one (bez
+    // zuba, iz sela, od toga). As one short one until 2026-12-29 iz sela was i
+    // sela, and pod tim uvjetima po tim uvjetima (ISSUES.md I-315).
     let mut merged: Vec<Phone> = Vec::with_capacity(ph.len());
     for &phone in ph.iter() {
         match merged.last_mut() {
             Some(last)
                 if last.ph == phone.ph && phone.ph.is_obstruent() && last.word != phone.word && bound(last, &phone) =>
             {
-                *last = Phone { word_start: last.word_start || phone.word_start, ..phone };
+                *last = Phone { word_start: last.word_start || phone.word_start, is_long: true, ..phone };
             }
             _ => merged.push(phone),
         }
     }
     *ph = merged;
+}
+
+/// The prepositions s and k before a word that begins with the same sound, sa and ka
+/// (Hrvatski pravopis, "Prijedlozi": sa before s, š, z, ž, ka before k, g). Written without
+/// their vowel, as they are before a number (porasla s 17 na 18 eura) and where the writer
+/// did not know better, they were lost in that sound (ISSUES.md I-315).
+fn with_vowel(words: &mut [Word]) {
+    for i in 1..words.len() {
+        let (before, after) = words.split_at_mut(i);
+        let (word, next) = (&mut before[i - 1], &after[0]);
+        let vowel = match word.w[..] {
+            ['s'] => matches!(next.w.first(), Some('s' | 'š' | 'z' | 'ž')),
+            ['k'] => matches!(next.w.first(), Some('k' | 'g')),
+            _ => false,
+        };
+        if vowel && !word.letter_name && !word.elided && !next.break_before {
+            word.w.push('a');
+        }
+    }
 }
 
 pub(super) fn process(
@@ -4868,6 +4888,7 @@ pub(super) fn process(
     if words.is_empty() {
         return utt;
     }
+    with_vowel(&mut words);
 
     // ---- Per-word analysis: phones and lexical stress ----
     // A command opens its clause, alone or after a word like these ("Ne
@@ -4931,6 +4952,8 @@ pub(super) fn process(
         let next = spelling.get(i + 1);
         // Dogovori su potpisani, Izrazi nisu jasni: no command stands before
         // these, so the word is the noun (Zatvori će se sami is the future)
+        // (gumb   Zatvori: a screen reader's item is a sentence of its own)
+        opens_clause |= word.after_item && word.capitalized;
         let at_head = opens_clause && !next.is_some_and(|w| is_one_of(w, NOT_AFTER_COMMAND));
         opens_clause &= is_one_of(&word.w, OPENERS)
             || (is_one_of(&word.w, &["dugo", "kratko"]) && next.is_some_and(|w| is_one_of(w, GESTURES)));

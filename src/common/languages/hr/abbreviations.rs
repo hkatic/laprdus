@@ -60,6 +60,10 @@ const BEFORE_STA: &[&str] = &[
 const NUMBERS: &[&str] = &[
     "nul", "jed", "dva", "dvi", "dve", "tri", "čet", "pet", "šes", "sed", "osa", "osm", "dev", "des", "sto", "tis",
     "hil", "mil", "prv", "dru", "tre", "zarez", "posto", "eur", "evr",
+    // (and so is a month behind its day: 12. TRAVNJA)
+    "siječnj", "veljač", "ožujk", "travnj", "svibnj", "lipnj", "srpnj", "kolovoz", "rujn", "listopad", "studen",
+    "prosin", "januar", "februar", "mart", "april", "maja", "juna", "jula", "avgust", "august", "septemb", "oktob",
+    "novemb", "decemb",
 ];
 
 /// One word of a sentence.

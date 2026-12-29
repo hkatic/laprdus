@@ -4,6 +4,7 @@ import com.hrvojekatic.laprdus.data.DictionaryEntry
 import com.hrvojekatic.laprdus.data.DictionaryRepository
 import com.hrvojekatic.laprdus.data.DictionaryType
 import android.content.Context
+import androidx.lifecycle.SavedStateHandle
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.coVerify
@@ -56,7 +57,7 @@ class DictionaryViewModelTest {
     @Test
     fun `initial state has correct defaults`() = runTest {
         coEvery { mockRepository.loadDictionary(any()) } returns Result.success(emptyList())
-        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        viewModel = DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
@@ -80,7 +81,7 @@ class DictionaryViewModelTest {
         )
         coEvery { mockRepository.loadDictionary(DictionaryType.MAIN) } returns Result.success(testEntries)
 
-        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        viewModel = DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
@@ -92,7 +93,7 @@ class DictionaryViewModelTest {
     fun `loadDictionary sets error on failure`() = runTest {
         coEvery { mockRepository.loadDictionary(any()) } returns Result.failure(Exception("Load failed"))
 
-        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        viewModel = DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
@@ -108,7 +109,7 @@ class DictionaryViewModelTest {
             listOf(DictionaryEntry(id = "spell-1", grapheme = "A", phoneme = "a"))
         )
 
-        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        viewModel = DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
         advanceUntilIdle()
 
         viewModel.loadDictionary(DictionaryType.SPELLING)
@@ -126,7 +127,7 @@ class DictionaryViewModelTest {
     @Test
     fun `the dictionary for every language is shown first`() = runTest {
         coEvery { mockRepository.loadDictionary(any(), any()) } returns Result.success(emptyList())
-        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        viewModel = DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
         advanceUntilIdle()
 
         assertNull(viewModel.uiState.value.selectedLanguage)
@@ -139,7 +140,7 @@ class DictionaryViewModelTest {
         coEvery { mockRepository.loadDictionary(DictionaryType.EMOJI, "sl") } returns Result.success(
             listOf(DictionaryEntry(id = "sl-1", grapheme = "😀", phoneme = "nasmeh"))
         )
-        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        viewModel = DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
         advanceUntilIdle()
         viewModel.loadDictionary(DictionaryType.EMOJI)
         advanceUntilIdle()
@@ -157,7 +158,7 @@ class DictionaryViewModelTest {
     @Test
     fun `a new type keeps the language selected`() = runTest {
         coEvery { mockRepository.loadDictionary(any(), any()) } returns Result.success(emptyList())
-        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        viewModel = DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
         advanceUntilIdle()
         viewModel.selectLanguage("hr")
         advanceUntilIdle()
@@ -172,7 +173,7 @@ class DictionaryViewModelTest {
     @Test
     fun `selecting every language again loads the file for every language`() = runTest {
         coEvery { mockRepository.loadDictionary(any(), any()) } returns Result.success(emptyList())
-        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        viewModel = DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
         advanceUntilIdle()
         viewModel.loadDictionary(DictionaryType.SPELLING)
         viewModel.selectLanguage("sr")
@@ -195,7 +196,7 @@ class DictionaryViewModelTest {
         coEvery { mockRepository.loadDictionary(any()) } returns Result.success(emptyList())
         coEvery { mockRepository.saveEntry(any()) } returns Result.success(Unit)
 
-        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        viewModel = DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
         advanceUntilIdle()
 
         val newEntry = DictionaryEntry(
@@ -215,7 +216,7 @@ class DictionaryViewModelTest {
         coEvery { mockRepository.loadDictionary(any()) } returns Result.success(listOf(existingEntry))
         coEvery { mockRepository.saveEntry(any()) } returns Result.success(Unit)
 
-        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        viewModel = DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
         advanceUntilIdle()
 
         val updatedEntry = existingEntry.copy(phoneme = "new")
@@ -235,7 +236,7 @@ class DictionaryViewModelTest {
         coEvery { mockRepository.loadDictionary(any()) } returns Result.success(listOf(entry))
         coEvery { mockRepository.deleteEntry(any()) } returns Result.success(Unit)
 
-        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        viewModel = DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
         advanceUntilIdle()
 
         viewModel.deleteEntry("del-1")
@@ -261,7 +262,7 @@ class DictionaryViewModelTest {
         coEvery { mockRepository.loadDictionary(any()) } returns Result.success(listOf(original))
         coEvery { mockRepository.saveEntry(any()) } returns Result.success(Unit)
 
-        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        viewModel = DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
         advanceUntilIdle()
 
         viewModel.duplicateEntry(original)
@@ -291,7 +292,7 @@ class DictionaryViewModelTest {
     fun `setEditingEntry updates editing state`() = runTest {
         coEvery { mockRepository.loadDictionary(any()) } returns Result.success(emptyList())
 
-        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        viewModel = DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
         advanceUntilIdle()
 
         val entry = DictionaryEntry(id = "edit-1", grapheme = "edit", phoneme = "edt")
@@ -304,7 +305,7 @@ class DictionaryViewModelTest {
     fun `setEditingEntry null clears editing state`() = runTest {
         coEvery { mockRepository.loadDictionary(any()) } returns Result.success(emptyList())
 
-        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        viewModel = DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
         advanceUntilIdle()
 
         val entry = DictionaryEntry(id = "edit-1", grapheme = "edit", phoneme = "edt")
@@ -322,7 +323,7 @@ class DictionaryViewModelTest {
     fun `clearError removes error from state`() = runTest {
         coEvery { mockRepository.loadDictionary(any()) } returns Result.failure(Exception("Error"))
 
-        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        viewModel = DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
         advanceUntilIdle()
 
         assertEquals("Error", viewModel.uiState.value.error)
@@ -337,7 +338,7 @@ class DictionaryViewModelTest {
         coEvery { mockRepository.loadDictionary(any()) } returns Result.success(emptyList())
         coEvery { mockRepository.saveEntry(any()) } returns Result.failure(Exception("Save failed"))
 
-        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        viewModel = DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
         advanceUntilIdle()
 
         val entry = DictionaryEntry(id = "err-1", grapheme = "error", phoneme = "err")
@@ -353,7 +354,7 @@ class DictionaryViewModelTest {
         coEvery { mockRepository.loadDictionary(any()) } returns Result.success(listOf(entry))
         coEvery { mockRepository.deleteEntry(any()) } returns Result.failure(Exception("Delete failed"))
 
-        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        viewModel = DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
         advanceUntilIdle()
 
         viewModel.deleteEntry("del-err-1")
@@ -370,7 +371,7 @@ class DictionaryViewModelTest {
         coEvery { mockRepository.loadDictionary(any()) } returns Result.success(entries.toList())
         coEvery { mockRepository.saveEntry(any()) } returns Result.success(Unit)
         coEvery { mockRepository.deleteEntry(any()) } returns Result.success(Unit)
-        return DictionaryViewModel(mockContext, mockRepository)
+        return DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
     }
 
     @Test
@@ -424,7 +425,7 @@ class DictionaryViewModelTest {
         coEvery { mockRepository.loadDictionary(any()) } returns Result.success(emptyList())
         coEvery { mockRepository.saveEntry(any()) } returns Result.failure(Exception("Save failed"))
         coEvery { mockRepository.deleteEntry(any()) } returns Result.failure(Exception("Delete failed"))
-        viewModel = DictionaryViewModel(mockContext, mockRepository)
+        viewModel = DictionaryViewModel(mockContext, mockRepository, SavedStateHandle())
         advanceUntilIdle()
 
         viewModel.saveEntry(DictionaryEntry(id = "err-1", grapheme = "error", phoneme = "err"))
@@ -501,5 +502,49 @@ class DictionaryViewModelTest {
         advanceUntilIdle()
 
         assertEquals(DictionaryAction.SAVED, viewModel.uiState.value.notice?.action)
+    }
+
+    // ==========================================================================
+    // The process ended in the background (ISSUES.md I-293)
+    // ==========================================================================
+
+    @Test
+    fun `the file and the open entry come back after the process has ended`() = runTest {
+        // A file that is read again has new ids: the entry is known by its place
+        fun read() = listOf(
+            DictionaryEntry(grapheme = ".", phoneme = "pika"),
+            DictionaryEntry(grapheme = "@", phoneme = "afna")
+        )
+        coEvery { mockRepository.loadDictionary(any(), any()) } returnsMany List(4) { Result.success(read()) }
+        val saved = SavedStateHandle()
+        viewModel = DictionaryViewModel(mockContext, mockRepository, saved)
+        viewModel.loadDictionary(DictionaryType.SPELLING, "sl")
+        advanceUntilIdle()
+        viewModel.setEditingEntry(viewModel.uiState.value.entries[1])
+
+        val state = DictionaryViewModel(mockContext, mockRepository, saved).also { advanceUntilIdle() }.uiState.value
+
+        assertEquals(DictionaryType.SPELLING, state.selectedType)
+        assertEquals("sl", state.selectedLanguage)
+        assertEquals("@", state.editingEntry?.grapheme)
+        assertEquals(state.entries[1].id, state.editingEntry?.id)
+        coVerify { mockRepository.loadDictionary(DictionaryType.SPELLING, "sl") }
+    }
+
+    @Test
+    fun `no entry is open in another file`() = runTest {
+        val entry = DictionaryEntry(id = "a", grapheme = "test", phoneme = "tst")
+        coEvery { mockRepository.loadDictionary(any(), any()) } returns Result.success(listOf(entry))
+        val saved = SavedStateHandle()
+        viewModel = DictionaryViewModel(mockContext, mockRepository, saved)
+        advanceUntilIdle()
+        viewModel.setEditingEntry(entry)
+        viewModel.selectLanguage("hr")
+        advanceUntilIdle()
+
+        val state = DictionaryViewModel(mockContext, mockRepository, saved).also { advanceUntilIdle() }.uiState.value
+
+        assertEquals("hr", state.selectedLanguage)
+        assertNull(state.editingEntry)
     }
 }

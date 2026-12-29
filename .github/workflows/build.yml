@@ -116,6 +116,9 @@ jobs:
           python tests/linda/test_addon.py
           python tests/linda/test_driver.py
           python tests/linda/test_same_as_nvda.py
+      - name: The install scripts of the Linux packages, in a folder of the test
+        if: runner.os == 'Linux'
+        run: bash tests/linux/test_install_scripts.sh
 
   windows:
     name: Windows programs, NVDA add-on, installer
@@ -312,7 +315,10 @@ jobs:
           # Signed with the nightly key, not the debug key, and named and
           # numbered as the nightly.
           tools="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -n 1)"
-          "${tools}/apksigner" verify --print-certs "${apk}" | tee "${RUNNER_TEMP}/certs.txt"
+          # (not into a pipe: this step's shell has no pipefail, and an APK that
+          # does not verify would pass)
+          "${tools}/apksigner" verify --print-certs "${apk}" > "${RUNNER_TEMP}/certs.txt"
+          cat "${RUNNER_TEMP}/certs.txt"
           if grep -q "CN=Android Debug" "${RUNNER_TEMP}/certs.txt"; then
             echo "::error::The nightly APK is signed with the debug key."
             exit 1

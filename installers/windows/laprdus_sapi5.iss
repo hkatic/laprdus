@@ -3,7 +3,7 @@
 ; Installs both 32-bit and 64-bit DLLs in a single directory
 ; Voice data is shared between architectures to avoid duplication
 ; Registers one SAPI5 voice for every Laprdus voice in every language it
-; speaks ("Laprdus Krešimir - Croatian", "Laprdus Boštjan - Slovenian": 67
+; speaks ("Laprdus Krešimir - Croatian", "Laprdus Boštjan - Slovenian": 64
 ; voices): the drivers write them when Setup registers them (regserver below;
 ; src/platform/windows/sapi5/src/tokens.rs), each the registry view of its
 ; own architecture, and remove them when they are unregistered. Tokens of

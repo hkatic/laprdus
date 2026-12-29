@@ -1,6 +1,7 @@
 package com.hrvojekatic.laprdus.viewmodel
 
 import android.content.Context
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hrvojekatic.laprdus.R
@@ -53,12 +54,26 @@ data class DictionaryUiState(
 /**
  * ViewModel for dictionary management screens.
  * Handles loading, saving, and manipulating dictionary entries.
+ *
+ * [savedState] keeps which file is shown and which of its entries is open. The
+ * system may end the process while the user is in another app, and brings the
+ * screens back later, the edit screen with the text typed in it: until
+ * 2026-12-29 that was then a new entry of the main dictionary, whatever had
+ * been open (ISSUES.md I-293).
  */
 @HiltViewModel
 class DictionaryViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private val repository: DictionaryRepository
+    private val repository: DictionaryRepository,
+    private val savedState: SavedStateHandle
 ) : ViewModel() {
+
+    private companion object {
+        const val TYPE = "dictionary_type"
+        const val LANGUAGE = "dictionary_language"
+        /** The place of the open entry in the file: ids are made anew when a file is read. */
+        const val OPEN_ENTRY = "dictionary_open_entry"
+    }
 
     private val _uiState = MutableStateFlow(DictionaryUiState())
     val uiState: StateFlow<DictionaryUiState> = _uiState.asStateFlow()
@@ -67,7 +82,8 @@ class DictionaryViewModel @Inject constructor(
     private var lastNoticeId = 0L
 
     init {
-        loadDictionary(DictionaryType.MAIN, null)
+        val type = DictionaryType.entries.find { it.name == savedState.get<String>(TYPE) }
+        load(type ?: DictionaryType.MAIN, savedState[LANGUAGE], savedState[OPEN_ENTRY])
         observeEntries()
         observeStorageErrors()
     }
@@ -102,14 +118,26 @@ class DictionaryViewModel @Inject constructor(
      * @param type The type of dictionary to load
      * @param language The language of its file, null for every language
      */
-    fun loadDictionary(type: DictionaryType, language: String? = _uiState.value.selectedLanguage) {
+    fun loadDictionary(type: DictionaryType, language: String? = _uiState.value.selectedLanguage) =
+        load(type, language, openEntry = null)
+
+    /** [openEntry]: the entry that was open when the process ended, by its place. */
+    private fun load(type: DictionaryType, language: String?, openEntry: Int?) {
+        savedState[TYPE] = type.name
+        savedState[LANGUAGE] = language
+        savedState[OPEN_ENTRY] = openEntry
         _uiState.update {
             it.copy(isLoading = true, selectedType = type, selectedLanguage = language, editingEntry = null)
         }
         viewModelScope.launch {
             repository.loadDictionary(type, language)
                 .onSuccess { entries ->
-                    _uiState.update { it.copy(entries = entries, isLoading = false) }
+                    _uiState.update {
+                        // (another entry may have been opened while the file was read)
+                        val place = openEntry?.takeIf { savedState.get<Int>(OPEN_ENTRY) == openEntry }
+                        val open = place?.let(entries::getOrNull) ?: it.editingEntry
+                        it.copy(entries = entries, isLoading = false, editingEntry = open)
+                    }
                 }
                 .onFailure { e ->
                     _uiState.update { it.copy(error = e.message, isLoading = false) }
@@ -196,6 +224,7 @@ class DictionaryViewModel @Inject constructor(
      * @param entry The entry to edit, or null for a new entry
      */
     fun setEditingEntry(entry: DictionaryEntry?) {
+        savedState[OPEN_ENTRY] = _uiState.value.entries.indexOfFirst { it.id == entry?.id }.takeIf { it >= 0 }
         _uiState.update { it.copy(editingEntry = entry, notice = null) }
     }
 

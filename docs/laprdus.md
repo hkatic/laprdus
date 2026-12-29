@@ -1,6 +1,6 @@
 # Laprdus - Korisnički priručnik
 
-Inačica 1.0
+Inačica 2.0
 
 ---
 
@@ -389,9 +389,9 @@ echo "Tekst" | laprdus
 | `-S, --spelling-speed` | Brzina slovkanja, 0-100; niže vrijednosti produljuju pauze (zadano: 50) |
 | `-m, --spelling-mode` | Slovkanje: `sounds` (glasovi slova: b, c, d; zadano) ili `names` (nazivi slova: be, ce, de) |
 | `-c, --comma-pauses` | Trajanje pauze za zarez u ms (zadano: 100) |
-| `-e, --period-pauses` | Trajanje pauze za točku u ms (zadano: 80) |
-| `-x, --exclamationmark-pauses` | Trajanje pauze za uskličnik u ms (zadano: 70) |
-| `-q, --questionmark-pauses` | Trajanje pauze za upitnik u ms (zadano: 60) |
+| `-e, --period-pauses` | Trajanje pauze iza rečenice (točka, uskličnik, upitnik) u ms (zadano: 100) |
+| `-x, --exclamationmark-pauses` | Prihvaća se, ali ništa ne mijenja: za uskličnik vrijedi pauza `-e` |
+| `-q, --questionmark-pauses` | Prihvaća se, ali ništa ne mijenja: za upitnik vrijedi pauza `-e` |
 | `-n, --newline-pauses` | Trajanje pauze za novi red u ms (zadano: 100) |
 | `--word-pauses MS` | Trajanje pauze između riječi u ms (zadano: 0 = nema je) |
 | `-D, --data-dir` | Direktorij s glasovnim podacima |
@@ -497,9 +497,7 @@ Prekidač **Pojačaj glasnoću govora** čini govor glasnijim nego što to dopu�
 
 Laprdus automatski ubacuje pauze nakon interpunkcijskih znakova kako bi govor zvučao prirodnije. Možete podesiti trajanje pauza za:
 
-- **Točka** - Pauza nakon točke (zadano: 100 ms u korisničkim postavkama, 80 ms u naredbenom programu)
-- **Uskličnik** - Pauza nakon uskličnika (zadano: 100 ms u korisničkim postavkama, 70 ms u naredbenom programu)
-- **Upitnik** - Pauza nakon upitnika (zadano: 100 ms u korisničkim postavkama, 60 ms u naredbenom programu)
+- **Kraj rečenice** - Pauza nakon točke, uskličnika i upitnika (zadano: 100 ms)
 - **Zarez** - Kratka pauza unutar rečenice (zadano: 100 ms); prema njoj se ravna i upola kraća stanka između dijelova vremena i datuma, a jednako duga stanka stoji ispred adrese ćelije tablice (vidi „Vrijeme i datum” i „Ćelije tablice” niže)
 - **Novi red** - Pauza za prijelom retka (zadano: 100 ms)
 - **Između riječi** - Pauza između svake dvije riječi (zadano: 0 ms, nema je)
@@ -510,7 +508,7 @@ Pauze iz postavki vrijede na svakoj platformi: na Androidu, na Appleovim uređaj
 
 **Pauza između riječi** služi polaganom i razgovijetnom čitanju, na primjer kad po diktatu nešto zapisujete. Jednako je duga pri svakoj brzini govora. Nema je iza prijedloga bez samoglasnika (s, k, u slovenskom i v, z, h), koji se izgovaraju zajedno sa sljedećom riječi, ni unutar kratice kao što je USB. Broj koji se čita s više riječi ima je i između njih. Pjevajući glasovi je ne koriste. U aplikacijama za Android i Apple uređaje klizač se do 200 ms pomiče za 5 ms, a dalje za 50 ms; u NVDA-u i Konfiguratoru za 5 ms, a tipkama Page Up i Page Down za 50 ms.
 
-**Napomena:** Korisnički konfigurator (Windows/Android) koristi jedinstveno podešavanje od 100 ms za sve znakove kraja rečenice (točka, uskličnik, upitnik), dok naredbeni program omogućuje zasebno podešavanje svakog znaka.
+**Napomena:** Točka, uskličnik i upitnik imaju jednu zajedničku pauzu, u postavkama i u naredbenom programu (`-e`).
 
 U istom odjeljku postavki nalazi se i **brzina slovkanja** (0–100%, zadano 50%): niža vrijednost produljuje pauzu nakon svakog slovkanog ili tipkanog znaka, a sam se znak uvijek izgovara uobičajenom brzinom govora. Na 100% nema dodatne pauze; na 50% dodaje se oko 41% trajanja izgovora znaka, na 20% oko 74%, a na 0% cijelo trajanje. Ta se tišina pribraja osnovnoj pauzi slovkanja (zadano 200 ms, `pauses.spelling` u `settings.json`). Pauza slijedi i nakon posljednjeg znaka, pa je razmak jednak šalje li čitač ekrana cijelu riječ ili znak po znak. U NVDA-u to je klizač „Brzina slovkanja” u NVDA-ovim postavkama glasa.
 
@@ -520,11 +518,11 @@ U NVDA-u ima prednost NVDA-ova opcija „Odgođeni opis znakova poslije pomicanj
 
 Čitanje interpunkcije inače određuje čitač ekrana: on zamjenjuje znakove njihovim imenima prema odabranoj razini interpunkcije, a Laprdus dobiva već pripremljen tekst. Iznimka su znakovi koji nisu kraj rečenice nego dio riječi ili broja, jer bi bez njih tekst izgubio smisao. Kao i drugi sintetizatori, Laprdus ih čita uvijek, bez obzira na razinu interpunkcije:
 
-- **Točka u riječi** - čita se imenom samo ispred nastavka datoteke ili dijela internetske adrese (do pet slova ili znamenki): "datoteka.txt" čita se *datoteka točka te iks te*, "www.index.hr" *duplo ve duplo ve duplo ve točka index točka ha er*. Na srpskom i bosanskom to je *tačka*, na slovenskom *pika*, kojim god glasom se govori. Svaka druga točka slijepljena uz sljedeću riječ završava rečenicu bez čitanja: "Preslušano.Nestajuća poruka" dvije su rečenice. Broj slijepljen uz slova odvaja se od njih ("u20:03" je *u dvadeset nula tri*), a točka koja riječ spaja s takvim slovima ne čita se: "7.listopada.u20:03" (oznaka čitača ekrana) je *sedam listopada u dvadeset nula tri*.
+- **Točka u riječi** - čita se imenom u internetskoj adresi i adresi e-pošte ("www.index.hr" je *ve ve ve točka index točka ha er*, "ivan.horvat@gmail.com" *ivan točka horvat*...), ispred nastavka datoteke (do pet slova ili znamenki: "datoteka.txt" čita se *datoteka točka te iks te*) i na početku naziva (".gitignore"). Na srpskom i bosanskom to je *tačka*, na slovenskom *pika*, kojim god glasom se govori. Svaka druga točka slijepljena uz sljedeću riječ završava rečenicu bez čitanja: "Preslušano.Nestajuća poruka" dvije su rečenice. Ne čita se ni točka kratice ispred sljedeće riječi ili broja: "dr.sc.", "br.5". Broj slijepljen uz slova odvaja se od njih ("u20:03" je *u dvadeset nula tri*), a točka koja riječ spaja s takvim slovima ne čita se: "7.listopada.u20:03" (oznaka čitača ekrana) je *sedmog listopada u dvadeset nula tri*.
 - **Internetske adrese** - dvotočka iza oznake protokola ne čita se, kao ni kose crte iza nje: "https://www.index.hr" čita se *ha te te pe es ve ve ve točka index točka ha er*. Oznake *www*, *http*, *https* i *ftp* uvijek se čitaju slovo po slovo, na svakom jeziku.
 - **Kratice s točkama** - točka iza jednog slova točka je kratice: ne čita se, a slova se čitaju imenom, kao kod drugih sintetizatora. "s.a.r.s." čita se *es a er es*, "U.S.A." *u es a*, "t.j." *te je*.
 - **Kratice se ne proširuju** - Laprdus kratice čita onako kako su napisane, ne kao pune riječi: "dr." nije *doktor*, "npr." nije *na primjer*, "km" nije *kilometara*. Kratica bez samoglasnika čita se slovo po slovo (*de er*, *en pe er*, *ka em*); to vrijedi i za kraticu kojoj bi jedini slog bio r na kraju ("dr", "mr", "str"), dok riječi sa slogotvornim r (*prst*, *vrt*, *rt*) ostaju riječi. Želite li da se neka kratica čita kao riječ, dodajte je u korisnički rječnik.
-- **Točka i zarez među znamenkama** - točka među znamenkama čita se imenom, a svaka skupina znamenki kao cijeli broj, kao kod drugih sintetizatora: "3.14" je *tri točka četrnaest*, "1.317" *jedan točka tristo sedamnaest*, a početne nule svaka kao *nula* ("3.05" je *tri točka nula pet*). Inačica programa ili IP adresa čita se tako skupinu po skupinu: "192.168.1.1" je *sto devedeset dva točka sto šezdeset osam točka jedan točka jedan*. Zarez među znamenkama decimalni je zarez: "3,14" je *tri zarez četrnaest*; do dvije znamenke iza njega čitaju se kao broj, više njih znamenka po znamenka (*tri zarez jedan četiri jedan pet devet*).
+- **Točka i zarez među znamenkama** - točka među znamenkama čita se imenom, a svaka skupina znamenki kao cijeli broj, kao kod drugih sintetizatora: "3.14" je *tri točka četrnaest*, a početne nule svaka kao *nula* ("3.05" je *tri točka nula pet*). Točka između skupina od tri znamenke odvaja tisuće: "1.317" je *tisuću tristo sedamnaest*, "1.000.000" *milijun*. Inačica programa ili IP adresa čita se tako skupinu po skupinu: "192.168.1.1" je *sto devedeset dva točka sto šezdeset osam točka jedan točka jedan*. Zarez među znamenkama decimalni je zarez: "3,14" je *tri zarez četrnaest*; do dvije znamenke iza njega čitaju se kao broj, više njih znamenka po znamenka (*tri zarez jedan četiri jedan pet devet*).
 - **Telefonski brojevi** - čitači ekrana telefonski broj često šalju znamenku po znamenku, sa zarezom između skupina: "+ 1 2 3,5 6,7 8 9,8 7 6". Takav zarez nije decimalni nego stanka između skupina, kao kad čovjek čita broj: *plus jedan dva tri*, stanka, *pet šest*, stanka... Laprdus ga prepoznaje u nizu od barem šest pojedinačnih znamenki odvojenih razmacima ili zarezima, od kojih barem dvije ne dodiruju zarez; popis decimalnih brojeva ("4,5 3,5 5,0") i dalje se čita sa *zarez*. Broj napisan u komadu ili u skupinama ("+385 91 123 4567", "+385911234567", "091 123 4567") čita se sa stankom iza pozivnog broja države, iza mrežnog ili područnog broja i iza treće znamenke pretplatničkog broja. Čitač ekrana znak plus često ne pošalje glasu (NVDA ga uz razinu interpunkcije „ništa” izostavlja, a uz više razine šalje riječ *plus*), pa Laprdus broj prepoznaje i bez njega: iza riječi *plus* broj bilo koje države, a bez ičega broj koji počinje pozivnim brojem 385, 386, 387 ili 381 i nastavlja se valjanim brojem te države ("385 91 123 4567", "385911234567"). Obični brojevi koji tako počinju ("385 kuna", "385 912 345 678") ostaju brojevi.
 - **Redni brojevi** - broj do četiri znamenke s točkom ispred riječi pisane malim slovom čita se kao redni broj u padežu koji pokazuju imenica i prijedlog: "7. listopada 2026." čita se *sedmog listopada dvije tisuće dvadeset šeste*, "u 19. stoljeću" *u devetnaestom stoljeću*, "1990. godine" *tisuću devetsto devedesete godine*, "1. mjesto" *prvo mjesto*. Točka se ne čita i ne prekida rečenicu. Ispred riječi pisane velikim slovom točka je, kao i inače, kraj rečenice: "Ima ih 7. Sutra idemo." čita se *ima ih sedam*, stanka, *sutra idemo*.
 - **Vrijeme i datum** - sat i datum čitaju se bez znakova, s kratkom stankom između dijelova, da se sati, minute i sekunde, odnosno dan, mjesec i godina jasno razlikuju: "12:30" je *dvanaest*, stanka, *trideset*, "9:05" *devet*, stanka, *nula pet*, a "12:30:45" *dvanaest*, stanka, *trideset*, stanka, *četrdeset pet*. Datum se čita kako se izgovara, dan i mjesec kao redni brojevi: "7.10.2026." je *sedmog*, stanka, *desetog*, stanka, *dvije tisuće dvadeset šeste*, "7.10." *sedmog desetog*, a iza *danas je* i sličnog *sedmi deseti*. Stanka je upola kraća od pauze iza zareza (50 ms uz zadanih 100 ms, prema postavci pauze „Zarez”), a pri bržem govoru još se skraćuje (35 ms pri dvostrukoj brzini); rečenica se preko nje ne prekida: melodija teče dalje, kao kad čovjek čita vrijeme ili datum. Vrijeme je sat od 0 do 23, dvotočka i dvije znamenke minuta, po želji još dvotočka i dvije znamenke sekundi; datum je dan od 1 do 31, mjesec od 1 do 12 i godina od dvije ili četiri znamenke. Datum se čita jednako pisan s razmakom iza točaka ("7. 10. 2026.", kako propisuje pravopis) ili bez njega ("7.10.2026."), s početnim nulama ili bez njih ("07.10.2026.", "05.03."). Točka iza godine ispred riječi pisane malim slovom ne završava rečenicu: "10.11.2026. godine", "od 1.12.2026. do 5.12.2026.". Raspon datuma čita se s *do*: "10.-15.11.2026." je *desetog do petnaestog jedanaestog dvije tisuće dvadeset šeste*. Vrijeme i datum čitaju se ovako i u načinu čitanja znamenkama. Datum se prepoznaje u svakom uobičajenom obliku i čita jednako kao onaj s točkama: s kosim crtama ("18/11/2026", "18/11/26"), s crticama ("18-11-2026"), s godinom na početku ("2026-11-18", "2026/11/18", i s vremenom "2026-11-18T10:30"), s mjesecom na početku kad drugi broj ne može biti mjesec ("11/18/2026"), s mjesecom pisanim rimskim brojem ("18. XI. 2026.", "18.XI.2026.") i s nerastavljivim razmacima iza točaka. Dan i mjesec bez godine pisani kosom crtom ili crticom ("1/2", "24/7", "10-15") nisu datum. U NVDA-u (u svakoj inačici s kojom dodatak radi: od 2019.3, i u NVDA-u 2023.3.4 na sustavima Windows 7 i 8) Laprdus sam čuva razdjelnike datuma koje bi NVDA uklonio pri razini interpunkcije na kojoj ih ne izgovara, i to s vlastitim NVDA dodatkom i sa SAPI5 glasovima Laprdus kad ih NVDA koristi preko svog SAPI5 upravljačkog programa (potreban je instaliran Laprdus dodatak za NVDA). NVDA-ova slovenska tablica znakova točku među znamenkama pretvara u razmak (ili u riječ *pika*), a crticu i dugu crticu ispod razine „većina” izostavlja, dok ih hrvatska, srpska i bosanska tablica čuvaju; Laprdus zato i u slovenskom dobiva datum, vrijeme ("ob 8.30"), decimalni broj ("3.14") i riječi s crticom ("2-krat", "10-letnica") onako kako su napisani, kao u hrvatskom.
@@ -684,14 +682,14 @@ Rječnici omogućuju prilagodbu načina na koji Laprdus izgovara određene rije�
 
 ### 5.1 Vrste rječnika
 
-Laprdus koristi tri vrste rječnika, od kojih svaki ima posebnu namjenu, i uz njih naglasni rječnik formantnih glasova:
+Laprdus koristi tri vrste rječnika, od kojih svaki ima posebnu namjenu, i uz njih naglasni rječnik:
 
 | Vrsta rječnika | Datoteka | Namjena |
 |----------------|----------|---------|
 | **Glavni rječnik** | `user.json` | Zamjena riječi i fraza prilagođenim izgovorom |
 | **Rječnik slovkanja** | `spelling.json` | Izgovor pojedinačnih znakova (slova, brojeva, simbola) |
 | **Rječnik emodžija** | `emoji.json` | Pretvaranje emodžija u tekstualni opis |
-| **Naglasni rječnik** | `accents.json` | Naglasak, dužina i ton riječi za formantne glasove (vidi [5.11](#511-naglasni-rječnik-accentsjson)) |
+| **Naglasni rječnik** | `accents.json` | Naglasak, dužina i ton riječi (vidi [5.11](#511-naglasni-rječnik-accentsjson)) |
 
 **Rječnici za jedan jezik.** Svaki od ovih rječnika može imati i datoteku samo za jedan jezik, s oznakom jezika u imenu: `user_hr.json`, `user_sr.json`, `user_bs.json` i `user_sl.json`, a jednako tako `spelling_sl.json`, `emoji_sr.json` ili `accents_bs.json`. Datoteka bez oznake vrijedi za sve jezike. Dok Laprdus govori nekim jezikom, prvo dolaze unosi iz datoteke tog jezika, zatim oni iz datoteke za sve jezike, a vaši unosi uvijek dolaze prije ugrađenih, pa vaš unos za neku riječ ima prednost pred Laprdusovim vlastitim izgovorom te riječi (do inačice 2.0 ugrađeni su išli prvi, pa vaš unos za riječ koju Laprdus već zna nije djelovao). U Laprdus Konfiguratoru datoteku birate popisom Jezik pokraj vrste rječnika (vidi [5.6](#56-uređivanje-rječnika-na-windowsu-laprdus-konfigurator)); Android aplikacija i aplikacija za iPhone, iPad i Mac nude isti izbor u svojim uređivačima rječnika.
 
@@ -723,7 +721,7 @@ Datoteke u ovom direktoriju:
 | `user.json` | Vaš korisnički rječnik izgovora |
 | `spelling.json` | Rječnik slovkanja (izgovor znakova) |
 | `emoji.json` | Rječnik emodžija |
-| `accents.json` | Naglasni rječnik formantnih glasova |
+| `accents.json` | Naglasni rječnik |
 | `user_sl.json`, `accents_hr.json` ... | Isti rječnici za samo jedan jezik (vidi [5.1](#51-vrste-rječnika)) |
 
 **Napomena:** Ove datoteke se stvaraju automatski kada prvi put dodate unos putem Laprdus Konfiguratora. Također ih možete stvoriti ručno.
@@ -1072,22 +1070,23 @@ Za naglasni rječnik zaslon za unos ima polja **Unos** (riječ, osnova, oblici i
 **Korak 4: Uređivanje postojećeg unosa**
 
 1. Pronađite unos u popisu
-2. Dodirnite unos za otvaranje zaslona za uređivanje
+2. Dodirnite ga i odaberite **"Uredi"**
 3. Izmijenite željene vrijednosti
 4. Dodirnite **"Spremi"**
 
 **Korak 5: Brisanje unosa**
 
 1. Pronađite unos u popisu
-2. Povucite unos ulijevo za prikaz opcije brisanja
-3. Dodirnite ikonu koša za smeće
-4. Potvrdite brisanje
+2. Dodirnite ga i odaberite **"Izbriši"**
+3. Potvrdite brisanje
+
+U istom je izborniku i **"Dupliciraj"**, koji od unosa načini još jedan jednak.
 
 **Napomena za TalkBack korisnike:**
 
 - Koristite standardne TalkBack geste za navigaciju
 - Dvostruki dodir za aktivaciju gumba
-- Za brisanje: dvostruki dodir i zadržavanje na unosu, zatim odaberite "Izbriši"
+- Dvostruki dodir na unosu otvara izbornik s "Uredi", "Dupliciraj" i "Izbriši"
 
 ### 5.8 Ručno uređivanje JSON datoteka (napredno)
 
@@ -1118,7 +1117,7 @@ Ova metoda je namijenjena **naprednim korisnicima** koji žele izravno uređivat
   - `user.json` za glavni rječnik
   - `spelling.json` za rječnik slovkanja
   - `emoji.json` za rječnik emodžija
-  - `accents.json` za naglasni rječnik formantnih glasova (zapis u [5.11](#511-naglasni-rječnik-accentsjson))
+  - `accents.json` za naglasni rječnik (zapis u [5.11](#511-naglasni-rječnik-accentsjson))
   - ista imena s oznakom jezika za rječnik jednog jezika, na primjer `user_sl.json` ili `accents_hr.json` (vidi [5.1](#51-vrste-rječnika))
 
 **Korak 3: Uredite sadržaj**

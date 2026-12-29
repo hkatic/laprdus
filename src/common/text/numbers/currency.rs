@@ -25,7 +25,9 @@ fn is_amount_boundary(t: Text, pos: usize) -> bool {
     if pos == 0 || t.blanks_begin(pos) != pos {
         return true;
     }
-    !t.is_word(pos - 1) && !matches!(t.at(pos - 1), b'_' | b'/' | b'-' | b'+' | b'.' | b',')
+    // (a sign sets it off: ≈20 EUR, •€20)
+    let inside = |c: char| c.is_alphanumeric() || matches!(c, '\u{2010}'..='\u{2015}') || "_/-+.,".contains(c);
+    !t.str(0, pos).chars().next_back().is_some_and(inside)
 }
 
 /// The start of a minus that ends at `end` (hyphen, minus sign or en dash),
@@ -295,7 +297,10 @@ fn scan_amount(t: Text, i: usize) -> Amount {
         let (separator, next) = match t.at(stop) {
             separator @ (b'.' | b',' | b'\'') => (separator, stop + 1),
             _ if t.has(stop, "’") => (b'\'', stop + 3),
-            _ => (b' ', t.skip_spaces(stop)),
+            // (one blank: with two or a tab the next number is another item's, Kruh   2   150 €;
+            // ISSUES.md I-268)
+            b' ' => (b' ', stop + 1),
+            _ => (0, stop),
         };
         if next == stop || !t.is_digit(next) {
             break;
@@ -375,7 +380,8 @@ fn prefixed_range_end<'a>(
     let (groups, decimal) = whole_groups(&a, false, Some(currency))?;
     let behind = t.skip_spaces(a.end);
     let written_on = t.is_word(a.end)
-        || matches!(t.at(a.end), b'-' | b'/' | b':' | b'_' | b'\'')
+        || matches!(t.at(a.end), b'-' | b'/' | b'_' | b'\'')
+        || t.is_colon_in_number(a.end)
         || matches!(t.at(a.end), b'.' | b',') && matches!(t.at(a.end + 1), b'-' | b'0'..=b'9');
     let word = latin(t.next_word(a.end).word);
     if written_on
@@ -574,10 +580,15 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
     }
     if let Some((open, inside)) = bracket {
         let close = t.skip_spaces(end);
-        // Bare parenthesized numbers are not accounting balances.
-        currency?;
         let closed = t.at(close) == b')';
-        if start == open && (positive || !closed) {
+        if currency.is_none() {
+            // Bare parenthesized numbers are not accounting balances: (1.234,56) is read as
+            // the number is without them, which Slovenian did not (ISSUES.md I-308)
+            if start < open {
+                return None; // -(1.234,56)
+            }
+            start = inside;
+        } else if start == open && (positive || !closed) {
             start = inside; // (+20 €), (€20 - €30), (€8 po komadu)
         } else if closed {
             end = close + 1;
@@ -586,11 +597,17 @@ pub(super) fn convert(r: &NumberReader, t: Text, i: usize, out: &mut Out, by_dig
             return None;
         }
     }
-    // The en dash of a range is no letter (€20–€30)
+    // The en dash of a range is no letter (€20–€30), nor is a unit the rest of an identifier
+    // (1.234,56kg)
     let in_range = !negative && t.has(end, "\u{2013}");
+    let letters = t.letters_at(end);
+    let unit = currency.is_none() && (1..=3).contains(&letters.len()) && !t.is_word(end + letters.len());
     if t.skip_spaces(end) == end
         && !in_range
-        && (t.is_word(end) || matches!(t.at(end), b'_' | b':') || t.is_separator_between_digits(end))
+        && (t.is_word(end) && !unit
+            || t.at(end) == b'_'
+            || t.is_colon_in_number(end)
+            || t.is_separator_between_digits(end))
     {
         return None;
     }

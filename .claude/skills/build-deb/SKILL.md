@@ -39,7 +39,7 @@ rustc --version   # 1.85 or newer
 The debian directory lives under `installers/linux/deb/debian/` but `dpkg-buildpackage` expects it at the project root alongside `Cargo.toml`. Use a symlink:
 
 ```bash
-cd /home/hrvojekatic/.repo/hkatic/laprdus
+cd "$(git rev-parse --show-toplevel)"
 ln -sfn installers/linux/deb/debian debian && dpkg-buildpackage -us -uc -b -rfakeroot -d; rm -f debian
 ```
 

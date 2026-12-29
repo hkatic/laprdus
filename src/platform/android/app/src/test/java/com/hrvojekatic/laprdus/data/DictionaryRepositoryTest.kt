@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.json.JSONException
 import org.json.JSONObject
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -50,11 +51,15 @@ class DictionaryRepositoryTest {
         dictionaryDir = tempFolder.newFolder("dictionaries")
     }
 
-    private fun newRepository(migrator: LegacyMigrator? = null): DictionaryRepository =
+    private fun newRepository(
+        migrator: LegacyMigrator? = null,
+        entryTexts: ((String) -> List<String>)? = null
+    ): DictionaryRepository =
         DictionaryRepository(
             dictionaryDir = dictionaryDir,
             migrator = migrator,
-            logger = StorageLogger.None
+            logger = StorageLogger.None,
+            entryTexts = entryTexts
         )
 
     private fun migratorFor(
@@ -576,6 +581,75 @@ class DictionaryRepositoryTest {
         assertTrue(repository.entries.first().isEmpty())
     }
 
+    /**
+     * A file whose content is not known is not written over (ISSUES.md I-294):
+     * the first entry added after such a load used to be all that was left in it.
+     */
+    @Test
+    fun `a file that cannot be read is not written`() = runTest {
+        // As in the app: the engine is asked for the entries, and finds none in these
+        val repository = newRepository(entryTexts = { emptyList() })
+        val entry = """{"entries":[{"grapheme":"čaj","phoneme":"b"}]}"""
+        val unreadable = listOf(
+            "{ this is not json".toByteArray(),
+            "// a comment alone".toByteArray(),
+            entry.toByteArray(Charsets.UTF_16),
+            // The č of a Windows code page
+            entry.toByteArray(charset("windows-1250")),
+            """{"version":"1.0"}, "entries":[{"grapheme":"a","phoneme":"b"}]}""".toByteArray(),
+        )
+        for (broken in unreadable) {
+            userFile().writeBytes(broken)
+            assertTrue(repository.loadDictionary(DictionaryType.MAIN).isFailure)
+
+            assertTrue(repository.saveEntry(DictionaryEntry(grapheme = "a", phoneme = "b")).isFailure)
+            assertTrue(repository.deleteEntry("x").isFailure)
+            assertArrayEquals(broken, userFile().readBytes())
+        }
+
+        // Another file is, and so is this one once it can be read
+        repository.loadDictionary(DictionaryType.MAIN, "sl").getOrThrow()
+        repository.saveEntry(DictionaryEntry(grapheme = "a", phoneme = "b")).getOrThrow()
+        userFile().delete()
+        repository.loadDictionary(DictionaryType.MAIN).getOrThrow()
+        repository.saveEntry(DictionaryEntry(grapheme = "c", phoneme = "d")).getOrThrow()
+        assertEquals(1, DictionaryJson.parse(userFile().readText()).size)
+    }
+
+    /** The engine finds the entries of a file that is not JSON, and the editor lists those (ISSUES.md I-294). */
+    @Test
+    fun `a file that is not JSON has the entries the engine finds`() = runTest {
+        val json = """{"entries":[{"grapheme":"a","phoneme":"b"} {"grapheme":"c","phoneme":"d",},
+            {"grapheme":"say \"e\": \"f\"" "phoneme":"f", "wholeWord": false}, {"grapheme":"g, "phoneme":"h"}]}"""
+        userFile().writeText(json, Charsets.UTF_8)
+        val asked = mutableListOf<String>()
+        val repository = DictionaryRepository(
+            dictionaryDir = dictionaryDir,
+            // what LaprdusTTS.dictionaryEntries() gives for it
+            entryTexts = { text ->
+                asked += text
+                listOf(
+                    """{"grapheme":"a","phoneme":"b"}""",
+                    """{"grapheme":"c","phoneme":"d",}""",
+                    """{"grapheme":"say \"e\": \"f\"" "phoneme":"f", "wholeWord": false}""",
+                    """{"grapheme":"g, "phoneme":"h"}"""
+                )
+            }
+        )
+
+        repository.loadDictionary(DictionaryType.MAIN).getOrThrow()
+        repository.saveEntry(DictionaryEntry(grapheme = "i", phoneme = "j")).getOrThrow()
+
+        // One with a slip in it is listed as it stands, to be mended, and no save drops it
+        assertEquals(listOf(json), asked)
+        val saved = DictionaryJson.parse(userFile().readText())
+        assertEquals(
+            listOf("a" to "b", "c" to "d", "say \"e\": \"f\"" to "f", "g, " to "h", "i" to "j"),
+            saved.map { it.grapheme to it.phoneme }
+        )
+        assertEquals(listOf(true, true, false, true, true), saved.map { it.wholeWord })
+    }
+
     @Test
     fun `dictionary without an entries array loads as empty`() = runTest {
         userFile().writeText("""{"version":"1.0"}""", Charsets.UTF_8)
@@ -823,6 +897,41 @@ class DictionaryRepositoryTest {
         assertEquals(1, parsed.size)
         assertEquals("ok", parsed[0].grapheme)
         assertEquals("kept", parsed[0].phoneme)
+    }
+
+    /**
+     * The keys the engine reads (`Kind::entry_keys()`; the rows are those of
+     * the Configurator's test of I-70). An entry written with the keys of its
+     * kind, as the manual shows the spelling dictionary, was not listed, and
+     * the next save threw it away (ISSUES.md I-294).
+     */
+    @Test
+    fun `DictionaryJson parse knows the keys of every kind`() {
+        fun listed(type: DictionaryType, json: String) =
+            DictionaryJson.parse(json, type).map { it.grapheme to it.phoneme }
+
+        val spelling = """{"version":"1.0","entries":[
+            {"character":".","pronunciation":"točka"},
+            {"character":"@","pronunciation":"at","comment":"e-pošta"},
+            {"grapheme":"#","phoneme":"ljestve"},
+            {"character":"","grapheme":"+","pronunciation":null,"phoneme":"plus"},
+            {"character":"x"},
+            {"pronunciation":"nothing to match"}
+        ]}"""
+        val entries = listOf("." to "točka", "@" to "at", "#" to "ljestve", "+" to "plus", "x" to "")
+        assertEquals(entries, listed(DictionaryType.SPELLING, spelling))
+        assertEquals("e-pošta", DictionaryJson.parse(spelling, DictionaryType.SPELLING)[1].comment)
+
+        val emoji = """{"entries":[{"emoji":"🐒","text":"majmun"},{"grapheme":"👍","phoneme":"palac gore"}]}"""
+        assertEquals(listOf("🐒" to "majmun", "👍" to "palac gore"), listed(DictionaryType.EMOJI, emoji))
+
+        // Saved, they are entries the engine reads in every kind
+        val read = DictionaryJson.parse(spelling, DictionaryType.SPELLING)
+        assertEquals(entries, listed(DictionaryType.SPELLING, DictionaryJson.generate(read, DictionaryType.SPELLING)))
+
+        // The keys of one kind are none in another
+        assertEquals(listOf("#" to "ljestve", "+" to "plus"), listed(DictionaryType.MAIN, spelling))
+        assertEquals(listOf("👍" to "palac gore"), listed(DictionaryType.SPELLING, emoji))
     }
 
     @Test

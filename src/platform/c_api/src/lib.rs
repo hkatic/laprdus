@@ -17,7 +17,6 @@ use laprdus::params::{
 };
 use laprdus::text::frontend::UserLexicon;
 use laprdus::voice::{self, VOICES, Voice};
-use std::cell::RefCell;
 use std::collections::HashMap;
 use std::ffi::{CStr, CString, c_char, c_int, c_void};
 use std::ops::ControlFlow;
@@ -89,6 +88,10 @@ pub struct LaprdusLanguageInfo {
 pub struct LaprdusEngine {
     engine: Engine,
     last_error: String,
+    /// The message and the reports as the host was given them last.
+    error_message: CString,
+    lexicon_report: CString,
+    dictionary_report: CString,
 }
 
 /// The audio of one synthesis, read in pieces.
@@ -141,14 +144,15 @@ fn c_str(text: &'static str) -> *const c_char {
     strings.entry(text).or_insert_with(|| CString::new(text).unwrap_or_default()).as_ptr()
 }
 
-/// A changing string as a C string that lives until the thread asks for the
-/// next one of its kind, so a caller can use it without racing another
-/// thread's call.
-fn held(slot: &'static std::thread::LocalKey<RefCell<CString>>, text: &str) -> *const c_char {
-    slot.with_borrow_mut(|held| {
-        *held = CString::new(text.replace('\0', " ")).unwrap_or_default();
-        held.as_ptr()
-    })
+/// A report as a C string kept with its engine: the pointer holds until the text is
+/// another one, which only a load makes it. (It had lived until the thread asked for
+/// any engine's report; ISSUES.md I-296.)
+fn kept(slot: &mut CString, text: &str) -> *const c_char {
+    let text = text.replace('\0', " ");
+    if slot.as_bytes() != text.as_bytes() {
+        *slot = CString::new(text).unwrap_or_default();
+    }
+    slot.as_ptr()
 }
 
 unsafe fn string(text: *const c_char) -> Option<String> {
@@ -321,12 +325,6 @@ fn error_text(error: LaprdusError) -> &'static str {
     }
 }
 
-thread_local! {
-    static ERROR_MESSAGE: RefCell<CString> = RefCell::default();
-    static LEXICON_REPORT: RefCell<CString> = RefCell::default();
-    static DICTIONARY_REPORT: RefCell<CString> = RefCell::default();
-}
-
 /// Runs `$body` with the engine behind a handle, or returns `$invalid` for a
 /// null handle.
 macro_rules! with {
@@ -363,7 +361,13 @@ api! {
     fn laprdus_create() -> LaprdusHandle = std::ptr::null_mut() => {
         let engine = Engine::new();
         let cancel = engine.cancel_handle();
-        let handle = Box::into_raw(Box::new(LaprdusEngine { engine, last_error: String::new() }));
+        let handle = Box::into_raw(Box::new(LaprdusEngine {
+            engine,
+            last_error: String::new(),
+            error_message: CString::default(),
+            lexicon_report: CString::default(),
+            dictionary_report: CString::default(),
+        }));
         cancel_handles().insert(handle as usize, cancel);
         handle
     }
@@ -712,7 +716,7 @@ api! {
     // Utilities
 
     fn laprdus_get_error_message(handle: LaprdusHandle) -> *const c_char = c"".as_ptr() => {
-        with!(handle, c"Invalid handle".as_ptr(), |h| held(&ERROR_MESSAGE, &h.last_error))
+        with!(handle, c"Invalid handle".as_ptr(), |h| kept(&mut h.error_message, &h.last_error))
     }
 
     fn laprdus_get_version() -> *const c_char = c"".as_ptr() => {
@@ -854,7 +858,7 @@ api! {
         with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| match json(json_content, length) {
             None => h.fail(LAPRDUS_ERROR_INVALID_PARAMETER, "Dictionary content is NULL"),
             Some(json) => {
-                let loaded = h.engine.dictionary().load(&json);
+                let loaded = h.engine.load_dictionary(&json);
                 h.check(loaded, LAPRDUS_ERROR_LOAD_FAILED, "Failed to parse dictionary content")
             }
         })
@@ -863,12 +867,12 @@ api! {
     fn laprdus_append_dictionary(handle: LaprdusHandle, dictionary_path: *const c_char) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
         with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| match path(dictionary_path) {
             Some(path) if h.engine.dictionary().append_file(&path) => LAPRDUS_OK,
-            _ => LAPRDUS_ERROR_INVALID_PARAMETER,
+            _ => h.fail(LAPRDUS_ERROR_INVALID_PARAMETER, "Failed to append the dictionary"),
         })
     }
 
     fn laprdus_clear_dictionary(handle: LaprdusHandle) = () => {
-        with!(handle, (), |h| h.engine.dictionary().clear())
+        with!(handle, (), |h| h.engine.clear_dictionary())
     }
 
     // Every dictionary at once, with the files of single languages
@@ -901,7 +905,7 @@ api! {
     }
 
     fn laprdus_get_user_dictionary_report(handle: LaprdusHandle) -> *const c_char = c"".as_ptr() => {
-        with!(handle, c"".as_ptr(), |h| held(&DICTIONARY_REPORT, h.engine.user_dictionary_report()))
+        with!(handle, c"".as_ptr(), |h| kept(&mut h.dictionary_report, h.engine.user_dictionary_report()))
     }
 
     // Spelling
@@ -930,7 +934,7 @@ api! {
     fn laprdus_append_spelling_dictionary(handle: LaprdusHandle, dictionary_path: *const c_char) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
         with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| match path(dictionary_path).and_then(|path| laprdus::dictionary::read(&path)) {
             Some(json) if h.engine.append_spelling_dictionary(&json) => LAPRDUS_OK,
-            _ => LAPRDUS_ERROR_INVALID_PARAMETER,
+            _ => h.fail(LAPRDUS_ERROR_INVALID_PARAMETER, "Failed to append the spelling dictionary"),
         })
     }
 
@@ -941,7 +945,7 @@ api! {
                 h.engine.add_spelling_entry(&character, &pronunciation);
                 LAPRDUS_OK
             }
-            _ => LAPRDUS_ERROR_INVALID_PARAMETER,
+            _ => h.fail(LAPRDUS_ERROR_INVALID_PARAMETER, "A spelling entry needs a character and a pronunciation"),
         })
     }
 
@@ -1003,7 +1007,7 @@ api! {
     fn laprdus_append_emoji_dictionary(handle: LaprdusHandle, dictionary_path: *const c_char) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
         with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| match path(dictionary_path).and_then(|path| laprdus::dictionary::read(&path)) {
             Some(json) if h.engine.append_emoji_dictionary(&json) => LAPRDUS_OK,
-            _ => LAPRDUS_ERROR_INVALID_PARAMETER,
+            _ => h.fail(LAPRDUS_ERROR_INVALID_PARAMETER, "Failed to append the emoji dictionary"),
         })
     }
 
@@ -1015,7 +1019,7 @@ api! {
 
     fn laprdus_load_accent_lexicon(handle: LaprdusHandle, lexicon_path: *const c_char) -> LaprdusError = LAPRDUS_ERROR_LOAD_FAILED => {
         with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| match path(lexicon_path) {
-            None => LAPRDUS_ERROR_INVALID_PARAMETER,
+            None => h.fail(LAPRDUS_ERROR_INVALID_PARAMETER, "Accent lexicon path is NULL"),
             Some(path) if h.engine.load_accent_lexicon_file(&path) => LAPRDUS_OK,
             Some(_) => {
                 let report = format!("Accent lexicon: {}", h.engine.accent_lexicon_report());
@@ -1027,7 +1031,7 @@ api! {
     fn laprdus_load_accent_lexicon_from_memory(handle: LaprdusHandle, json_content: *const c_char, length: usize) -> LaprdusError
     = LAPRDUS_ERROR_LOAD_FAILED => {
         with!(handle, LAPRDUS_ERROR_INVALID_HANDLE, |h| match json(json_content, length) {
-            None => LAPRDUS_ERROR_INVALID_PARAMETER,
+            None => h.fail(LAPRDUS_ERROR_INVALID_PARAMETER, "Accent lexicon content is NULL"),
             Some(json) if h.engine.load_accent_lexicon(&json) => LAPRDUS_OK,
             Some(_) => {
                 let report = format!("Accent lexicon: {}", h.engine.accent_lexicon_report());
@@ -1041,7 +1045,7 @@ api! {
     }
 
     fn laprdus_get_accent_lexicon_report(handle: LaprdusHandle) -> *const c_char = c"".as_ptr() => {
-        with!(handle, c"".as_ptr(), |h| held(&LEXICON_REPORT, h.engine.accent_lexicon_report()))
+        with!(handle, c"".as_ptr(), |h| kept(&mut h.lexicon_report, h.engine.accent_lexicon_report()))
     }
 
     fn laprdus_check_accent_lexicon(json_content: *const c_char, length: usize, message: *mut c_char, message_size: usize) -> c_int = -1 => {

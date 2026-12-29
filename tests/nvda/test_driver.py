@@ -37,6 +37,10 @@ What is covered:
   the thread has got to with it (before its synthesis, in the middle of it,
   after it, before a break), nothing of it is played or reported, and the
   next utterance is spoken whole; a long text is played clause by clause;
+- a stop that comes while the player's feed() waits for NVDA's audio ducking;
+- a text with half an emoji, which no program should send and some do;
+- the player is made on the output device chosen in NVDA;
+- the rate boost of version 1.0, saved in NVDA: the update keeps the speed;
 - a setting NVDA changes while the speech thread synthesizes waits for the
   item to end;
 - terminate() in the middle of an utterance: the player is stopped until the
@@ -621,6 +625,35 @@ def test_cancel():
     check("cancel before a break: neither the silence nor the text is played", out == [])
     next_is_whole("cancel before a break")
 
+    # While NVDA turns the sound of other programs down (audio ducking), feed()
+    # waits before it begins, and a stop in that time does not reach what it
+    # feeds then: the player is stopped again behind it, and no more than the
+    # beginning of the clause went in (ISSUES.md I-286)
+    player, real_feed = synth._player, synth._player.feed
+
+    def stopped_before(data, *a, **k):
+        player.feed = real_feed
+        synth.cancel()
+        real_feed(data, *a, **k)
+
+    S.config.conf["audio"] = {"audioDuckingMode": 1}
+    try:
+        for name, sequence, longest in (
+            ("a text", [text, IndexCommand(5)], drv.FIRST_PIECE),
+            ("a character", [CharacterModeCommand(True), "b", CharacterModeCommand(False), IndexCommand(5)], 1 << 20),
+            ("a break", [BreakCommand(1000), "Biokovo", IndexCommand(5)], 1 << 20),
+        ):
+            player.feed = stopped_before
+            del S.STOPS[:]
+            out = run(synth, sequence)
+            check("cancel just before %s is fed: the player is stopped behind it" % name,
+                  len(out) == 1 and len(out[0]) <= longest and S.STOPS == [0, 1], ([len(o) for o in out], S.STOPS))
+        next_is_whole("cancel just before a feed")
+        out = run(synth, [text, IndexCommand(5)])
+        check("a text that is not stopped is whole", b"".join(out) == whole and len(out) == 4, len(out))
+    finally:
+        del S.config.conf["audio"]
+
     # A setting NVDA changes while the thread is inside the engine waits
     # for the item to end: the item keeps its voice, the next one has the
     # new one
@@ -637,6 +670,57 @@ def test_cancel():
     out = run(synth, ["Novi tekst.", IndexCommand(7)])
     check("the next utterance has the new voice", b"".join(out) == spoken(synth, "Novi tekst.") != after)
     synth.terminate()
+
+
+def test_half_an_emoji_costs_no_text():
+    """A program that cuts a name short in the middle of an emoji leaves half
+    of it, which UTF-8 cannot hold: until 2026-12-29 nothing of the text was
+    spoken (ISSUES.md I-284)."""
+    write_settings("sounds")
+    synth = new_synth()
+    indexes = S.synthIndexReached.calls
+    for text, rest in (("Nova poruka od Ane: sretan rođendan \ud83c", "Nova poruka od Ane: sretan rođendan "),
+                       ("\udf89 Pozdrav", " Pozdrav"), ("Hvala\ud83c. Vidimo se.", "Hvala. Vidimo se.")):
+        del indexes[:]
+        out = run(synth, [text, IndexCommand(1)])
+        check("%a is spoken without the half" % text, b"".join(out) == spoken(synth, rest) and out)
+        check("... and its index is reported once", [c["index"] for c in indexes] == [1])
+    del indexes[:]
+    out = run(synth, [CharacterModeCommand(True), "\ud83c", CharacterModeCommand(False), IndexCommand(2)])
+    check("half an emoji alone is nothing to say, and its index is reported",
+          out == [] and [c["index"] for c in indexes] == [2], (out, indexes))
+    synth.terminate()
+
+
+def test_the_output_device_of_nvda():
+    """The player is made on the device chosen in NVDA; until 2026-12-29 it was
+    the system's own (ISSUES.md I-285)."""
+    write_settings()
+    speech = S.config.conf["speech"]
+    try:
+        for name, audio, device, expected in (
+            ("NVDA 2025.1 and later", {"outputDevice": "{0.0.0.00000000}.{phones}"}, None, "{0.0.0.00000000}.{phones}"),
+            ("NVDA before 2025.1", None, "Slušalice", "Slušalice"),
+            ("NVDA 2023.2 to 2024.4, whose audio section has no device", {"audioDuckingMode": 0}, "default", "default"),
+        ):
+            if audio is not None:
+                S.config.conf["audio"] = audio
+            if device is not None:
+                speech["outputDevice"] = device
+            synth = new_synth()
+            run(synth, ["Dobar dan", IndexCommand(1)])
+            check("%s: the player is on NVDA's device" % name, synth._player.arguments == {"outputDevice": expected},
+                  synth._player.arguments)
+            synth.terminate()
+            S.config.conf.pop("audio", None)
+            speech.pop("outputDevice", None)
+        synth = new_synth()
+        run(synth, ["Dobar dan", IndexCommand(1)])
+        check("an NVDA that keeps it elsewhere gets a player all the same", synth._player.arguments == {})
+        synth.terminate()
+    finally:
+        S.config.conf.pop("audio", None)
+        speech.pop("outputDevice", None)
 
 
 def test_terminate_while_speaking():
@@ -1296,6 +1380,109 @@ def test_settings_from_the_file_are_taken_once():
         S.config.conf = saved_conf
 
 
+def test_the_rate_boost_of_version_1_keeps_its_speed():
+    """In version 1.0 the rate boost stretched the upper half of NVDA's rate
+    slider (50 = 1.0x, 100 = 4.0x); now it makes every position three times
+    faster. What 1.0 saved is converted once, in every profile (I-287)."""
+    import nvda_config as C
+    saved_conf = S.config.conf
+
+    def configuration(base=None, disk=None):
+        # NVDA's validator makes numbers and switches of what an ini file has
+        spec = {"speech": {"laprdus": {"rate": C.Spec(50), "rateBoost": C.Spec(False)}}}
+        return C.ConfigManager(base={"speech": {"laprdus": base}} if base else None, disk=disk, spec=spec)
+
+    def start(conf):
+        S.config.conf = conf
+        synth = drv.SynthDriver()
+        synth.initSettings()
+        return synth
+
+    def factor(rate, boost):
+        return drv._nvda_to_rate_factor(rate) * (drv.RATE_BOOST if boost else 1.0)
+
+    def speaks_at(synth, expected):
+        return abs(factor(synth._get_rate(), synth._get_rateBoost()) - expected) < 0.031
+
+    def factor_in_1(rate):
+        return 0.5 + rate / 100.0 if rate <= 50 else 1.0 + (rate - 50) * 0.06
+
+    def own(conf, name=None):
+        section = (conf.profiles[0] if name is None else conf._getProfile(name))["speech"]["laprdus"]
+        return section.get("rate"), section.get("rateBoost")
+
+    write_settings()
+    try:
+        off = [rate for rate in range(101) if abs(factor(*drv._rate_of_version_1(rate)) - factor_in_1(rate)) > 0.031]
+        check("every position sounds as it did, to a step of the slider", off == [], off)
+        check("the boost stays off up to twice the speed", drv._rate_of_version_1(66) == (98, False)
+              and drv._rate_of_version_1(67) == (17, True) and drv._rate_of_version_1(100) == (67, True))
+
+        # As 1.0 saved them: text, as an ini file has it, and nothing that is NVDA's default
+        for saved, expected in (({"voice": "josip", "rateBoost": "True"}, 1.0),
+                                ({"voice": "josip", "rate": "80", "rateBoost": "True"}, 2.8),
+                                ({"voice": "josip", "rate": "80"}, 1.6),
+                                ({"voice": "josip", "rate": "30", "rateBoost": "True"}, 0.8)):
+            conf = configuration(dict(saved))
+            synth = start(conf)
+            before = synth._get_rate(), synth._get_rateBoost()
+            check("%r of version 1.0 is %.1fx still" % (saved, expected), speaks_at(synth, expected), before)
+            synth.saveSettings()
+            synth.terminate()
+            synth = start(conf)
+            check("... and at the next start", (synth._get_rate(), synth._get_rateBoost()) == before)
+            synth.terminate()
+
+        # Profiles: one with a rate alone, one with a boost alone, one with neither, and one
+        # that cannot be read
+        conf = configuration({"voice": "josip", "rate": "60", "rateBoost": "True"}, {
+            "brzo": {"speech": {"laprdus": {"rate": "90"}}}, "sporo": {"speech": {"laprdus": {"rateBoost": "False"}}},
+            "glasno": {"speech": {"laprdus": {"volume": 90}}}, "drugi": {"speech": {"espeak": {"rateBoost": "True"}}},
+            "prazan": {}})
+        conf.disk["pokvaren"] = 1  # no profile
+        synth = start(conf)
+        check("the base configuration: 1.6x without the boost", own(conf) == (80, False) and speaks_at(synth, 1.6),
+              own(conf))
+        check("a profile with a rate alone gets both", own(conf, "brzo") == (57, True), own(conf, "brzo"))
+        # (its rate was the base configuration's, which is another one now)
+        check("a profile without the boost keeps its speed", own(conf, "sporo") == (60, False), own(conf, "sporo"))
+        check("... and one that has neither", own(conf, "glasno") == (None, None))
+        check("... and another synthesizer's", conf._getProfile("drugi")["speech"]["espeak"] == {"rateBoost": "True"})
+        check("what was converted is saved with NVDA's configuration", conf._dirtyProfiles == {"brzo", "sporo"})
+        synth.terminate()
+
+        # NVDA's factory defaults forget the base configuration, not the profiles
+        conf.profiles[0].clear()
+        conf._rebuild()
+        synth = start(conf)
+        check("a converted profile is not converted again", own(conf, "brzo") == (57, True), own(conf, "brzo"))
+        synth.terminate()
+
+        # This version's own: a boost at 50 is three times the speed
+        conf = configuration({"voice": "zvonko", "language": "hr", "rateBoost": "True"})
+        synth = start(conf)
+        check("a boost saved by this version stays", speaks_at(synth, 3.0) and own(conf) == (None, "True"), own(conf))
+        synth.terminate()
+        conf = configuration()
+        synth = start(conf)
+        synth._set_rateBoost(True)
+        synth.saveSettings()
+        synth.terminate()
+        synth = start(conf)
+        check("... in a new installation too", speaks_at(synth, 3.0), own(conf))
+        synth.terminate()
+
+        # An NVDA that keeps its profiles otherwise
+        conf = configuration({"voice": "josip", "rateBoost": "True"})
+        conf.listProfiles = lambda: 1 // 0
+        synth = start(conf)
+        check("an NVDA whose profiles cannot be listed still gets the driver, unconverted",
+              own(conf) == (None, "True") and bool(run(synth, ["Dobar dan", IndexCommand(1)])))
+        synth.terminate()
+    finally:
+        S.config.conf = saved_conf
+
+
 def test_voice_dictionaries_follow_the_names():
     """NVDA names a voice dictionary after the voice's name, and the names
     changed (2026-12-02, I-13): the driver copies the dictionaries of the old
@@ -1363,6 +1550,8 @@ if __name__ == "__main__":
     test_items_and_phone_numbers()
     test_carried_periods_and_the_settings_file()
     test_cancel()
+    test_half_an_emoji_costs_no_text()
+    test_the_output_device_of_nvda()
     test_terminate_while_speaking()
     test_voices_follow_the_language()
     test_a_language_the_voice_does_not_speak_switches_to_zvonko()
@@ -1375,6 +1564,7 @@ if __name__ == "__main__":
     test_a_switch_of_the_wrong_kind_is_not_on()
     test_a_hand_edited_user_dictionary_keeps_its_entries()
     test_settings_from_the_file_are_taken_once()
+    test_the_rate_boost_of_version_1_keeps_its_speed()
     test_voice_dictionaries_follow_the_names()
     print("%d failed" % len(failures))
     sys.exit(1 if failures else 0)

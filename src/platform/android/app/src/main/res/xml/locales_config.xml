@@ -3,5 +3,6 @@
     <locale android:name="en" />
     <locale android:name="hr" />
     <locale android:name="sr" />
+    <locale android:name="sr-Latn" />
     <locale android:name="sl" />
 </locale-config>

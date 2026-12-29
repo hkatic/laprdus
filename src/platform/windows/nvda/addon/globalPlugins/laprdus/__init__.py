@@ -72,7 +72,7 @@ def _speakModule():
 
 
 def _speechContext(speaks, level=None, voiceTags=False):
-    """NVDA's settings for _speechFilter.filter_sequence() and filter_text(),
+    """NVDA's settings for _speechFilter.filter_text() and the rest of it,
     read for one sequence or text; `level` is the punctuation level NVDA
     processes the text at, when it is known (else the user's), `voiceTags`
     whether the user has the voice tags on."""
@@ -119,11 +119,21 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         super(GlobalPlugin, self).__init__()
         self._laprdusMenu = None
         self._laprdusMenuItem = None
-        # The text NVDA hands Laprdus, before NVDA's symbol processing
-        self._speechFilterRegistered = False
-        self._processTextHook = None
+        # The text NVDA hands Laprdus: behind the user's speech dictionaries,
+        # before NVDA's symbol processing
+        self._symbolsHook = None
         # The voice tags' switch of the SAPI5 voices
         self._settingsFile = _voiceTags.SettingsFile()
+        try:
+            import characterProcessing
+            self._symbolsHook = _speechFilter.ProcessTextHook(
+                characterProcessing, self._filterText, "processSpeechSymbols")
+        except Exception:
+            log.debugWarning("Laprdus: the speech filter could not be put before processSpeechSymbols", exc_info=True)
+        # And before the dictionaries: the soft hyphens, or, in an NVDA that
+        # reads its symbols otherwise, all of it
+        self._speechFilterRegistered = False
+        self._processTextHook = None
         if filter_speechSequence is not None:
             try:
                 filter_speechSequence.register(self._filterSpeech)
@@ -135,7 +145,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             try:
                 module = _speakModule()
                 if module is not None:
-                    self._processTextHook = _speechFilter.ProcessTextHook(module, self._filterText)
+                    self._processTextHook = _speechFilter.ProcessTextHook(module, self._filterBeforeDictionaries)
             except Exception:
                 log.debugWarning("Laprdus: the speech filter could not be put before processText", exc_info=True)
         # NVDA's built-in dictionary, which splits iPhone and MP3
@@ -177,10 +187,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         import synthDriverHandler
         return _speechFilter.laprdus_speaker(synthDriverHandler.getSynth()) is not None
 
+    @property
+    def _firstStep(self):
+        """What is done to a text before the user's speech dictionaries."""
+        return _speechFilter.filter_text if self._symbolsHook is None else _speechFilter.before_dictionaries
+
     def _filterSpeech(self, speechSequence):
         """speech.extensions.filter_speechSequence: while Laprdus speaks, its
-        texts as written (see _speechFilter.py); any other synthesizer's
-        sequence is left as it is."""
+        texts before the user's speech dictionaries (see _speechFilter.py); any
+        other synthesizer's sequence is left as it is."""
         try:
             import synthDriverHandler
             synth = synthDriverHandler.getSynth()
@@ -188,16 +203,20 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             if speaks is None:
                 return speechSequence
             voiceTags = _speechFilter.voice_tags_on(synth, self._settingsFile)
-            return _speechFilter.filter_sequence(speechSequence, _speechContext(speaks, voiceTags=voiceTags))
+            context = _speechContext(speaks, voiceTags=voiceTags)
+            return _speechFilter.filter_sequence(speechSequence, context, self._firstStep)
         except Exception:
             log.debugWarning("Laprdus: the speech filter failed", exc_info=True)
             return speechSequence
 
-    def _filterText(self, locale, text, symbolLevel):
-        """_speechFilter.ProcessTextHook, NVDA before 2024.2: one text on its
-        way to NVDA's symbol processing, in the language NVDA speaks it in,
-        as _filterSpeech() would hand it on; any other synthesizer's text is
-        left as it is."""
+    def _filterBeforeDictionaries(self, locale, text, symbolLevel):
+        """The same in NVDA before 2024.2, in front of processText()."""
+        return self._filterText(locale, text, symbolLevel, self._firstStep)
+
+    def _filterText(self, locale, text, symbolLevel, rewrite=_speechFilter.filter_text):
+        """_speechFilter.ProcessTextHook: one text on its way to NVDA's symbol
+        processing, in the language NVDA speaks it in, as written (see
+        _speechFilter.py); any other synthesizer's text is left as it is."""
         # Most texts have nothing to rewrite
         if not isinstance(text, str) or not _speechFilter.may_rewrite(text):
             return text
@@ -208,7 +227,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             if speaks is None:
                 return text
             voiceTags = _speechFilter.voice_tags_on(synth, self._settingsFile)
-            return _speechFilter.filter_text(text, locale or "", _speechContext(speaks, symbolLevel, voiceTags))
+            return rewrite(text, locale or "", _speechContext(speaks, symbolLevel, voiceTags))
         except Exception:
             log.debugWarning("Laprdus: the speech filter failed", exc_info=True)
             return text
@@ -346,7 +365,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             except Exception:
                 pass
             self._speechFilterRegistered = False
-        for name in ("_processTextHook", "_builtinDictionaryHook", "_symbolDictionaryHook"):
+        for name in ("_processTextHook", "_symbolsHook", "_builtinDictionaryHook", "_symbolDictionaryHook"):
             hook = getattr(self, name, None)
             if hook is not None:
                 try:

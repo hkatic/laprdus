@@ -15,6 +15,8 @@
 # 2. tests/linux/test_package_install.sh runs with LAPRDUS_TEST_STRICT=1:
 #    the CLI, the library, the voice data, the module through the module
 #    protocol and through a running Speech Dispatcher; a skip is a failure.
+#    tests/linux/test_install_scripts.sh tries the packages' scripts on odd
+#    systems, with this distribution's tools and in a folder of its own.
 # 3. The package is removed, and nothing of it may be left: the CLI, the
 #    library, the module, the block in speechd.conf.
 
@@ -107,6 +109,9 @@ test_tools
 
 echo "=== The installed package"
 LAPRDUS_TEST_STRICT=1 bash /src/tests/linux/test_package_install.sh "${PREFIX}"
+
+echo "=== The scripts of the packages"
+bash /src/tests/linux/test_install_scripts.sh
 
 echo "=== Removing it"
 case "${FORMAT}" in

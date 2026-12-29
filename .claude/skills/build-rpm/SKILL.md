@@ -39,7 +39,7 @@ rpmdev-setuptree
 
 ### 2. Create source tarball (xz compression to match spec)
 ```bash
-cd /home/hrvojekatic/.repo/hkatic/laprdus
+cd "$(git rev-parse --show-toplevel)"
 installers/linux/ci/source.sh ~/rpmbuild/SOURCES    # laprdus-2.0.0.tar.xz, top folder laprdus-2.0.0/
 ```
 

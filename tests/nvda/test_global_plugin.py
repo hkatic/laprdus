@@ -1,21 +1,25 @@
 """Tests of the NVDA add-on's speech filter, without NVDA and without a build.
 
 The global plugin (src/platform/windows/nvda/addon/globalPlugins/laprdus)
-registers a filter of NVDA's speech sequences (speech.extensions.
-filter_speechSequence, applied before NVDA's symbol processing). While
-Laprdus speaks, through its own driver or through NVDA's SAPI5 driver with
-a Laprdus voice, the filter writes a date whose separators NVDA would drop
-as "18. 11. 2026" (_dates.py) and a period between two digits that NVDA's
-table would drop (the Slovenian one) as a one dot leader (U+2024), which the
-engine reads as the period (_speechFilter.py), and so the other signs a number
-is read by (_signs.py). It runs here against the
-stubbed NVDA modules of nvda_stubs.py.
+stands in front of NVDA's symbol processing (characterProcessing.
+processSpeechSymbols(), which processText() of NVDA's speech module calls behind
+the user's speech dictionaries). While Laprdus speaks, through its own driver or
+through NVDA's SAPI5 driver with a Laprdus voice, it writes a date whose
+separators NVDA would drop as "18. 11. 2026" (_dates.py) and a period between two
+digits that NVDA's table would drop (the Slovenian one) as a one dot leader
+(U+2024), which the engine reads as the period (_speechFilter.py), and so the
+other signs a number is read by (_signs.py). Before the dictionaries it takes the
+soft hyphens out of words, with speech.extensions.filter_speechSequence. It runs
+here against the stubbed NVDA modules of nvda_stubs.py.
 
     python tests/nvda/test_global_plugin.py
 
 What is covered:
 - the filter is registered once and unregistered with the plugin, and an
-  NVDA without the filter still loads the plugin;
+  NVDA without the filter, or whose symbols are processed otherwise, still
+  loads the plugin;
+- the user's speech dictionaries see the text as written, and so does what NVDA
+  copies and shows of it;
 - it leaves every other synthesizer's speech alone, and a SAPI5 voice that
   is not Laprdus's; it works for the Laprdus driver and for NVDA's sapi5 and
   sapi5_32 drivers with a Laprdus voice, found by its id or its name;
@@ -33,10 +37,10 @@ What is covered:
 - NVDA's built-in dictionary, which splits no word while Laprdus speaks
   (_wordSplits.py), in NVDA up to 2025 and in 2026;
 - an NVDA before 2024.2 (2023.3.4 is the last for Windows 7 and 8), which
-  has no such filter: the plugin puts the same rules in front of the
-  processText() of NVDA's speech module (speech.speech, or the speech
-  package before 2021.1), the text reaches the symbol processing as through
-  the filter, and terminate() takes the hook away;
+  has no such filter: the plugin stands in front of processText() of NVDA's
+  speech module too (speech.speech, or the speech package before 2021.1), the
+  text reaches the symbol processing as with the filter, and terminate() takes
+  the hooks away;
 - an NVDA before 2024.4, which ignores the manifest's symbol dictionaries:
   the plugin loads the add-on's Slovenian one into NVDA's symbol data;
 - NVDA's secure mode (the sign-in screen and the other secure screens): the
@@ -50,6 +54,7 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 import types
 import unicodedata
 import webbrowser
@@ -109,18 +114,36 @@ def settings(level=0, language="sl_SI", auto_language=True, auto_dialect=False):
 
 
 def filtered(synth, sequence):
+    """`sequence` with what NVDA's tables are handed for each of its texts, the
+    sequence itself where that is what is in it: speak() puts it through the
+    filter, and each text, with the language of its stretch, through
+    processText() of its module (old_speech_module())."""
     S.CURRENT_SYNTH[0] = synth
-    return FILTER.apply(sequence)
+    module = old_speech_module()
+    process = module.processText
+
+    def handed(locale, text, symbolLevel):
+        process(locale, text, symbolLevel)
+        return S.HANDED[-1]
+
+    module.processText = handed
+    texts = iter([item for item in module.speak(FILTER.apply(sequence)) if isinstance(item, str)])
+    out = [next(texts) if isinstance(item, str) and item else item for item in sequence]
+    return sequence if out == sequence else out
 
 
 def test_registration():
     del FILTER.handlers[:]
+    symbols = S.characterProcessing.processSpeechSymbols
     first = plugin.GlobalPlugin()
     check("the plugin registers its filter", len(FILTER.handlers) == 1)
+    check("... and stands before NVDA's symbols", S.characterProcessing.processSpeechSymbols is not symbols)
     first.terminate()
     check("terminate() unregisters it", FILTER.handlers == [])
+    check("... and gives NVDA its symbols back", S.characterProcessing.processSpeechSymbols is symbols)
     second = plugin.GlobalPlugin()
-    check("a plugin made again registers it again", len(FILTER.handlers) == 1)
+    check("a plugin made again registers it again", len(FILTER.handlers) == 1
+          and S.characterProcessing.processSpeechSymbols is not symbols)
     second.terminate()
     real = plugin.filter_speechSequence
     plugin.filter_speechSequence = None
@@ -371,6 +394,11 @@ def test_dates():
     check("periods before a Roman month are NVDA's at the level some", spaced("18.XI.2026", 100) == "18.XI.2026")
     check("hyphens are silent at the level some", spaced("2026-11-18", 100) == "18. 11. 2026")
     check("hyphens are NVDA's at the level most", spaced("2026-11-18", 200) == "2026-11-18")
+    # For every date all of the line before it was looked through: 100 kB held NVDA for
+    # half a minute (ISSUES.md I-282)
+    began = time.perf_counter()
+    spaced('{"datum":"2026-11-18","iznos":12.5},' * 3000 + "18/11/2026 " * 9000)
+    check("a long line of dates is no work", time.perf_counter() - began < 5)
 
 
 PERIOD, SLASH, PERCENT, COMMA, DEGREE, HYPHEN = "\u2024\uff0f\uff05\u066b\u2e30\u2011"
@@ -419,6 +447,39 @@ def test_signs():
         ("XIX./XX. stoljeće", "XIX%s%sXX. stoljeće" % (p, s), 100),
         ("I/II razred", "I%sII razred" % s, 100),
         ("Račun 125.pdf", "Račun 125%spdf" % l, 100),
+        # A sign between two numbers leaves one blank, as between thousands (I-281)
+        ("160×200 cm", "160 × 200 cm", 100),
+        ("160×200×20 cm", "160 × 200 × 20 cm", 100),
+        ("150+250=400", "150 + 250 = 400", 100),
+        ("125;300;450", "125 ; 300 ; 450", 200),
+        ("|125|300|", "|125 | 300|", 200),
+        ("10 000×200", "10 000 × 200", 100),
+        ("2×50=100 €", "2×50 = 100 €", 100),
+        ("RRI(1;100;200)", "RRI(1 ; 100 ; 200)", 200),
+        # The bracket of an amount with a sign is no minus
+        ("Razlika: (+20 €)", "Razlika: +20 €)", 100),
+        ("(+ €1.234,50)", "+ €1.234,50)", 100),
+        ("Cijena: (~20 €)", "Cijena: ~20 €)", 200),
+        ("(„20 €“)", "„20 €“)", 200),
+        ("(’20 €‘)", "’20 €‘)", 200),
+        ("XVI.-XVII. stoljeće", "XVI%s-XVII. stoljeće" % p, 200),
+        ("I.–IV. razred", "I%s–IV. razred" % p, 200),
+        ("u 18. st., kada", "u 18. st%s, kada" % p, 300),
+        ("u XIX. stolj.; ako", "u XIX. stolj%s; ako" % p, 300),
+        ("у 18. ст., када", "у 18. ст%s, када" % p, 300),
+        ("u XIX st., kada", "u XIX st%s, kada" % p, 300),
+        # The end of a quotation, which the engine is told: Imam ih pet, not peti
+        ("„Vidimo se 18.2.“", "„Vidimo se 18.2%s“" % l, 300),
+        ("„Imam ih 5.“ rekao je", "„Imam ih 5%s“ rekao je" % l, 300),
+        ("prema »članku 5.« i [čl. 6.]", "prema »članku 5%s« i [čl. 6%s]" % (l, l), 300),
+        ("»Ivan Pavao II.«", "»Ivan Pavao II%s«" % l, 300),
+        ("Bilo je to 1990.?", "Bilo je to 1990%s?" % p, 300),
+        ("70%-тни алкохол", "70%s-тни алкохол" % r, 200),
+        ("5 %-NA OTOPINA", "5 %s-NA OTOPINA" % r, 200),
+        ("OD 10 % - 20 %", "OD 10 %s - 20 %s" % (r, r), 200),
+        ("од 10 % - 20 %", "од 10 %s - 20 %s" % (r, r), 200),
+        ("5.а/5.б разред", "5%sа%s5%sб разред" % (l, s, l), 100),
+        ("5.A/5.B razred", "5%sA%s5%sB razred" % (l, s, l), 100),
         ("20 °C", "20 %sC" % d, None),
         ("17°–19°C", "17%s–19%sC" % (d, d), None),
         ("5°–10°", "5%s–10%s" % (d, d), None),
@@ -438,9 +499,16 @@ def test_signs():
     for text in (
         "20 %", "5 + 3", "5 °", "10 % - 20 %", "20 % - novo", "20 %-popust", "10-15", "-5", "datoteka.txt", "konec.", "A/B", "PS/2", "1. mjesto",
         "2.5", "2,5", "https://a.hr/b", "10–15", "3 - 2", "°C", "360° pogled", "20 °Č",
-        "II. razred", "HI./XX", "I/O", "Vitamin C., B",
+        "II. razred", "HI./XX", "I/O", "Vitamin C., B", "HI.-XX", "itd., a", "10. kost., a",
+        # No thousands: 1_000 is one number, and these are none
+        "1_000_000", "16×20", "160 × 200", "| 125 | 300 |", "3×1000", "160x200", "091·234·567", "12;30;450",
+        # No amounts, and a minus
+        "(+20 kg)", "(+385 91 234 5678)", "(+20)", "(−20 €)", "(20 €)", "(Pizza 20 €)",
     ):
         check("%a is left alone" % text, out(text) == text)
+    # Slovenian writes no century out: the period says nothing, where NVDA does not name it
+    check("the period of a Slovenian st. is NVDA's to drop", out("v 18. st., ko", 0, "sl_SI") == "v 18. st., ko")
+    check("... and not to name", out("v 18. st., ko", 100, "sl_SI") == "v 18. st%s, ko" % p)
     # The Slovenian table makes a word of the decimal comma
     check("the Slovenian decimal comma is carried", out("2,5 kg", 0, "sl_SI") == "2%s5 kg" % c)
     check("at every level", out("1.234,5", 300, "sl_SI") == "1%s234%s5" % (p, c))
@@ -460,6 +528,56 @@ def test_signs():
         check("old NVDA: the signs are carried", spoken(nvda, laprdus, ["1., 2. i 3."]) == ["1%s, 2. i 3." % p])
         check("old NVDA: a soft hyphen in a text without a digit", spoken(nvda, laprdus, [word]) == ["razumijevanje"])
         live.terminate()
+
+
+def test_user_dictionaries():
+    """The entries of the user's own speech dictionaries in NVDA find what is
+    written. Until 2026-12-29 the signs were carried before them, so 24/7 or °C
+    was not found, and NVDA copied and showed the other signs (I-283)."""
+    laprdus = Synth("laprdus", "zvonko")
+    word = "raz\u00adumi\u00adjevanje"
+
+    def check_all(name, nvda):
+        live = plugin.GlobalPlugin()
+        try:
+            for level in (0, 100, 200, 300):
+                for language, pattern, replacement in (
+                    ("hr_HR", "24/7", "dan i noć"), ("hr_HR", "°C", "stupnjeva"), ("hr_HR", "5.a", "peti a"),
+                    ("hr_HR", "11/9/2001", "onaj dan"), ("hr_HR", "10%-20%", "malo"), ("hr_HR", "160×200", "krevet"),
+                    ("sl_SI", "192.168.1.1", "usmerjevalnik"), ("sl_SI", "3,14", "pi"),
+                ):
+                    settings(level, language)
+                    USER_DICTIONARY[:] = [(pattern, replacement)]
+                    text = ["Danas 20 %s, 1." % pattern]
+                    shown = FILTER.apply(list(text))
+                    check("%s, level %d: an entry for %a is applied" % (name, level, pattern),
+                          spoken(nvda, laprdus, shown) == ["Danas 20 %s, 1." % replacement])
+                    check("%s, level %d: NVDA copies and shows %a as written" % (name, level, pattern), shown == text)
+            settings(0, "hr_HR")
+            USER_DICTIONARY[:] = [("razumijevanje", "shvaćanje")]
+            check("%s: an entry finds a word with soft hyphens" % name,
+                  spoken(nvda, laprdus, FILTER.apply(["Za " + word])) == ["Za shvaćanje"])
+        finally:
+            del USER_DICTIONARY[:]
+            live.terminate()
+
+    with OldNVDA() as nvda:
+        check_all("NVDA before 2024.2", nvda)
+        plugin.filter_speechSequence = FILTER
+        check_all("NVDA 2024.2 and later", nvda)
+        # One that reads its symbols otherwise: all of it before the dictionaries
+        settings(0, "hr_HR")
+        real = S.characterProcessing.processSpeechSymbols
+        del S.characterProcessing.processSpeechSymbols
+        try:
+            live = plugin.GlobalPlugin()
+            S.CURRENT_SYNTH[0] = laprdus
+            carried = FILTER.apply([word + " 1., 2. i 18/11/2026"])
+            check("without NVDA's processSpeechSymbols the filter carries the signs", live._symbolsHook is None
+                  and carried == ["razumijevanje 1%s, 2. i 18. 11. 2026" % PERIOD])
+            live.terminate()
+        finally:
+            S.characterProcessing.processSpeechSymbols = real
 
 
 def test_builtin_dictionary():
@@ -531,6 +649,10 @@ def test_symbols():
 # speak() below is the two loops of speak() in source/speech/speech.py of
 # NVDA 2023.3.4 (the same in 2019.3 to 2024.1), returning what it would hand
 # the synthesizer (without the chunk separators).
+# The entries of the user's speech dictionaries: (pattern, replacement)
+USER_DICTIONARY = []
+
+
 def old_speech_module(module=None):
     """`module` (a new speech.speech by default) with the processText() and
     speak() of NVDA before 2024.2."""
@@ -538,8 +660,11 @@ def old_speech_module(module=None):
         module = types.ModuleType("speech.speech")
 
     def processText(locale, text, symbolLevel):
-        # NVDA applies the user's speech dictionaries first (none here)
-        return S.processSpeechSymbols(locale, text, symbolLevel).strip()
+        # NVDA applies the user's speech dictionaries first, then the symbols, with
+        # the function characterProcessing has at that moment
+        for pattern, replacement in USER_DICTIONARY:
+            text = text.replace(pattern, replacement)
+        return S.characterProcessing.processSpeechSymbols(locale, text, symbolLevel).strip()
 
     def speak(speechSequence, symbolLevel=None):
         conf = S.config.conf["speech"]
@@ -672,16 +797,19 @@ def test_old_nvda():
                 pass
 
         del S.WARNINGS[:]
-        check("an error in the filter hands NVDA the text as it was",
-              spoken(nvda, Broken("x"), text) == ["Rojen je 16 4 1986."] and len(S.WARNINGS) == 1)
+        check("an error in the filter hands NVDA the text as it was, and is in its log",
+              spoken(nvda, Broken("x"), text) == ["Rojen je 16 4 1986."] and S.WARNINGS)
 
-        # An add-on that wraps processText() after the plugin did
-        ours = nvda.module.processText
+        # An add-on that wraps processText() and the symbols after the plugin did
+        ours, symbols = nvda.module.processText, S.characterProcessing.processSpeechSymbols
         nvda.module.processText = lambda *a, **k: ours(*a, **k)
-        wrapper = nvda.module.processText
+        S.characterProcessing.processSpeechSymbols = lambda *a, **k: symbols(*a, **k)
+        wrappers = nvda.module.processText, S.characterProcessing.processSpeechSymbols
         live.terminate()
-        check("terminate() leaves a later add-on's wrapper in place", nvda.module.processText is wrapper)
-        check("and the hook under it no longer filters", spoken(nvda, laprdus, text) == ["Rojen je 16 4 1986."])
+        check("terminate() leaves a later add-on's wrappers in place",
+              (nvda.module.processText, S.characterProcessing.processSpeechSymbols) == wrappers)
+        check("and the hooks under them no longer filter", spoken(nvda, laprdus, text) == ["Rojen je 16 4 1986."])
+        S.characterProcessing.processSpeechSymbols = S.processSpeechSymbols
 
     def failing(locale, text, level):
         raise RuntimeError("the filter failed")
@@ -697,7 +825,7 @@ def test_old_nvda():
         plugin.filter_speechSequence = FILTER
         original = nvda.module.processText
         live = plugin.GlobalPlugin()
-        check("an NVDA with the filter (2024.2+) gets no hook", live._processTextHook is None
+        check("an NVDA with the filter (2024.2+) gets no hook there", live._processTextHook is None
               and nvda.module.processText is original and len(FILTER.handlers) == 1)
         live.terminate()
 
@@ -1067,6 +1195,7 @@ if __name__ == "__main__":
     test_voice_tags_in_an_old_nvda()
     test_dates()
     test_signs()
+    test_user_dictionaries()
     test_builtin_dictionary()
     test_symbols()
     test_old_nvda()

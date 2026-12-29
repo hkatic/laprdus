@@ -66,17 +66,32 @@ SPEECHD_CONF="/etc/speech-dispatcher/speechd.conf"
 MARKER_START="# BEGIN LAPRDUS TTS"
 MARKER_END="# END LAPRDUS TTS"
 
+# Takes our block out of speechd.conf. Without its last line the range of sed
+# would run to the end of the file, and the user's own settings behind it would
+# go too (ISSUES.md I-314): there only the lines we have written are removed.
+remove_block() {
+    if grep -q "$MARKER_END" "$SPEECHD_CONF"; then
+        sed -i "/$MARKER_START/,/$MARKER_END/d" "$SPEECHD_CONF"
+    else
+        sed -i -E "/$MARKER_START/,\$ {
+            /^# .*(LAPRDUS TTS|LaprdusTTS)/d
+            /^# (Added automatically by package|Module is auto-detected by Speech)/d
+            /^(AddModule|LanguageDefaultModule \"(hr|sr|bs|sl)[^\"]*\") \"laprdus\"/d
+        }" "$SPEECHD_CONF"
+    fi
+}
+
 if [ -f "$SPEECHD_CONF" ]; then
     # A block written by a version that did not know Slovenian (or Bosnian)
     # yet is removed here and written again below.
     if grep -q "$MARKER_START" "$SPEECHD_CONF" 2>/dev/null && \
        ! grep -q 'LanguageDefaultModule "sl" "laprdus"' "$SPEECHD_CONF" 2>/dev/null; then
-        sed -i "/$MARKER_START/,/$MARKER_END/d" "$SPEECHD_CONF"
+        remove_block
     fi
     # Check if already configured
     if ! grep -q "$MARKER_START" "$SPEECHD_CONF" 2>/dev/null; then
         # Check for existing manual configuration
-        if ! grep -q 'AddModule.*"laprdus"' "$SPEECHD_CONF" 2>/dev/null; then
+        if ! grep -q '^[[:space:]]*AddModule.*"laprdus"' "$SPEECHD_CONF" 2>/dev/null; then
             echo "Configuring Speech Dispatcher for LaprdusTTS..."
             # SD 0.12+ autodetects modules when no AddModule lines are present.
             # Adding AddModule disables autodetection for all other modules.
@@ -132,10 +147,25 @@ if [ $1 -eq 0 ]; then
     MARKER_START="# BEGIN LAPRDUS TTS"
     MARKER_END="# END LAPRDUS TTS"
 
+    # Takes our block out of speechd.conf. Without its last line the range of sed
+    # would run to the end of the file, and the user's own settings behind it would
+    # go too (ISSUES.md I-314): there only the lines we have written are removed.
+    remove_block() {
+        if grep -q "$MARKER_END" "$SPEECHD_CONF"; then
+            sed -i "/$MARKER_START/,/$MARKER_END/d" "$SPEECHD_CONF"
+        else
+            sed -i -E "/$MARKER_START/,\$ {
+                /^# .*(LAPRDUS TTS|LaprdusTTS)/d
+                /^# (Added automatically by package|Module is auto-detected by Speech)/d
+                /^(AddModule|LanguageDefaultModule \"(hr|sr|bs|sl)[^\"]*\") \"laprdus\"/d
+            }" "$SPEECHD_CONF"
+        fi
+    }
+
     if [ -f "$SPEECHD_CONF" ]; then
         if grep -q "$MARKER_START" "$SPEECHD_CONF" 2>/dev/null; then
             echo "Removing LaprdusTTS from Speech Dispatcher configuration..."
-            sed -i "/$MARKER_START/,/$MARKER_END/d" "$SPEECHD_CONF"
+            remove_block
         fi
         # Also remove language-only block if present
         sed -i '/# BEGIN LAPRDUS TTS LANGUAGES/,/# END LAPRDUS TTS LANGUAGES/d' "$SPEECHD_CONF" 2>/dev/null || true

@@ -54,6 +54,18 @@ class LaprdusTTS private constructor() {
          */
         fun checkAccentLexicon(json: String): String? = nativeCheckAccentLexicon(json)
 
+        @JvmStatic
+        private external fun nativeDictionaryEntries(json: String): String?
+
+        /**
+         * The entries of a dictionary file as the engine finds them, each as
+         * the text of a JSON object: also in a file that is not JSON, where a
+         * slip costs the entry it is in and no other. The dictionary editor
+         * reads such a file with it, and so lists what is spoken.
+         */
+        fun dictionaryEntries(json: String): List<String> =
+            nativeDictionaryEntries(json).orEmpty().split('\u001E').filter { it.isNotEmpty() }
+
         const val DEFAULT_INFLECTION_LEVEL = 0.5f
         const val DEFAULT_ACCELERATION = 1.0f
         val ACCELERATION_RANGE = 0.5f..3.0f

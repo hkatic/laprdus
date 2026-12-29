@@ -224,13 +224,16 @@ pub(crate) struct Next<'a> {
     pub lowercase: bool,
 }
 
-/// Lowercases an initial capital (ASCII or Č Ć Đ Š Ž); true when there was one.
+/// Lowercases an initial capital (ASCII, Č Ć Đ Š Ž or Cyrillic); true when there was one.
+/// Until 2026-12-29 a Cyrillic one stayed, and the word before a number was a name then: У
+/// Загребу 2 особе had dva, У Београду 10 000 људи deset nula nula nula (ISSUES.md I-304).
 pub(crate) fn lowercase_first(word: &str) -> (String, bool) {
     let mut chars = word.chars();
     let lower = match chars.next() {
         Some(c) if c.is_ascii_uppercase() => Some(c.to_ascii_lowercase()),
         // The small letter is the next code point
         Some(c @ ('Č' | 'Ć' | 'Đ' | 'Š' | 'Ž')) => char::from_u32(c as u32 + 1),
+        Some(c @ '\u{400}'..='\u{42F}') => c.to_lowercase().next(),
         _ => None,
     };
     match lower {
@@ -523,6 +526,40 @@ impl<'a> Text<'a> {
         start >= 2 && matches!(self.at(start - 1), b'x' | b'X') && self.is_digit(start - 2)
     }
 
+    /// Whether another number is written on by a hyphen to the two that stand from `begin` to
+    /// `end`: 4-2-3-1, 1-0-1.
+    pub(crate) fn is_in_chain(self, begin: usize, end: usize) -> bool {
+        begin >= 2 && self.at(begin - 1) == b'-' && self.is_digit(begin - 2)
+            || self.at(end) == b'-' && self.is_digit(end + 1)
+    }
+
+    /// Whether the colon at `pos` is written on to a digit, as that of a time and of a ratio is:
+    /// 10:30, 1:500. Before any other one a number is whole: bilo ih je 10.000: 6.000 žena,
+    /// Cijena 20 EUR: niska, Sastanak u 14.45: dvorana 3. Until 2026-12-29 it hid the thousands,
+    /// the currency and the time there (ISSUES.md I-306).
+    pub(crate) fn is_colon_in_number(self, pos: usize) -> bool {
+        self.at(pos) == b':' && self.is_digit(pos + 1)
+    }
+
+    /// Whether the word before which only blanks stand from `ahead` on begins a clause: at the
+    /// beginning, behind a mark, an opening quotation mark, a bullet or a dash (»Imam 10 000
+    /// evrov«, • Dodaj 2 žlici; ISSUES.md I-305). A capital there says nothing of a name.
+    pub(crate) fn opens_clause(self, ahead: usize) -> bool {
+        // (&KDE 2, #Tag 2, C:/Users 2: a sign of a name or a path)
+        let of_name = |c: char| c.is_alphanumeric() || "&/#@$%+=_\\|".contains(c);
+        !self.0.get(..ahead).and_then(|before| before.chars().next_back()).is_some_and(of_name)
+    }
+
+    /// Whether the word before which only blanks stand from `ahead` on goes on with a name: behind
+    /// the hyphen of a compound (Half-Life 2), a mark that closes something, »Hit« Program 2,
+    /// (posnetek) Fallout 2, or the sign of a trade mark, Windows® Vista 2.
+    pub(crate) fn goes_on_with_name(self, ahead: usize) -> bool {
+        let mut before = self.0.get(..ahead).unwrap_or("").chars().rev();
+        let (Some(mark), Some(behind)) = (before.next(), before.next()) else { return false };
+        let apart = self.at(ahead).is_ascii_whitespace();
+        !behind.is_whitespace() && if apart { ")]}»«\"“”„‘’'®™©°".contains(mark) } else { mark == '-' }
+    }
+
     /// Whether an en or em dash stands before `pos`, with blanks after it or
     /// without.
     pub(crate) fn after_dash(self, pos: usize) -> bool {
@@ -536,7 +573,9 @@ impl<'a> Text<'a> {
     /// (`spaced`) only a unit is no sign of an identifier: 1 500kg, not 12 345a.
     pub(crate) fn may_follow_thousands(self, pos: usize, spaced: bool, units: [&[&str]; 2]) -> bool {
         let word = self.letters_at(pos);
-        word.is_empty()
+        // (2 100-gramska paketa, but 10 000-metarski)
+        let compound = spaced && self.at(pos) == b'-' && self.is_letter(pos + 1) && !self.has_before(pos, "000");
+        word.is_empty() && !compound
             || self.times_end(pos).is_some()
             || !self.is_digit(pos + word.len())
                 && (!spaced || units.iter().any(|units| units.contains(&word.to_ascii_lowercase().as_str())))
@@ -583,8 +622,8 @@ impl<'a> Text<'a> {
             && self.at(pos) != b'0'
             && end > first
             && !self.is_separator_between_digits(end)
-            && self.at(end) != b':')
-            .then_some(end)
+            && !self.is_colon_in_number(end))
+        .then_some(end)
     }
 
     /// The end of the dash or hyphen at `pos`, between two numbers of which one
@@ -723,7 +762,8 @@ impl<'a> Text<'a> {
         }
         let right = self.decimal_at(right_begin)?;
         let behind = right.end;
-        let goes_on = matches!(self.at(behind), b'-' | b'/' | b':' | b'\'')
+        let goes_on = matches!(self.at(behind), b'-' | b'/' | b'\'')
+            || self.is_colon_in_number(behind)
             || self.has(behind, "\u{2013}")
             || self.at(behind) == b'.' && self.is_digit(behind + 1);
         ((left.fraction.is_some() || right.fraction.is_some()) && !goes_on && left.is_less(&right))
@@ -1099,6 +1139,14 @@ impl<'a> Text<'a> {
         is_lowercase_letter(self.code_point_at(i))
     }
 
+    /// Whether a dash (U+2010 to U+2015) begins or ends at `pos` inside a run of letters, which
+    /// it parts as the hyphen of the keyboard does: 1. lipnja–31. kolovoza, ponedjeljak–petak.
+    /// Until 2026-12-29 *lipnja–31* was one word, and no month (ISSUES.md I-279).
+    fn is_dash_edge(self, pos: usize, inside: bool) -> bool {
+        let dash_at = |i: usize| matches!(self.0.as_bytes().get(i..i + 3), Some([0xE2, 0x80, 0x90..=0x95]));
+        inside && (dash_at(pos) || pos >= 3 && dash_at(pos - 3))
+    }
+
     /// The word before `start`; of a longer run of letters and digits than any word (a key,
     /// a dump) its last [`LONGEST_WORD`] bytes. Every number of such a run asks for what
     /// stands before it: until 2026-12-28 each got the whole run, and 54 KB of it kept the
@@ -1106,7 +1154,11 @@ impl<'a> Text<'a> {
     pub(crate) fn prev_word(self, start: usize) -> Prev {
         let end = self.blanks_begin(start.min(self.len()));
         let mut begin = end;
-        while begin > 0 && end - begin < LONGEST_WORD && self.is_word(begin - 1) {
+        while begin > 0
+            && end - begin < LONGEST_WORD
+            && self.is_word(begin - 1)
+            && !self.is_dash_edge(begin, begin < end)
+        {
             begin -= 1;
         }
         while !self.0.is_char_boundary(begin) {
@@ -1116,11 +1168,27 @@ impl<'a> Text<'a> {
         Prev { word, capital, begin, end, ahead: self.blanks_begin(begin) }
     }
 
-    /// The word at or behind `pos`, not longer than that of [`Text::prev_word`].
+    /// Whether a screen reader's item ends at `pos`: NVDA ends every one with two blanks, and
+    /// its driver puts one more between two (stupac 2   350; Rezultat 1   poveznica). Two
+    /// alone are typed by mistake too. A tab stands between two cells of a table.
+    pub(crate) fn is_item_end(self, pos: usize) -> bool {
+        self.at(pos) == b'\t' || self.bytes(pos.min(self.len()), (pos + 3).min(self.len())) == b"   "
+    }
+
+    /// The word at or behind `pos`, not longer than that of [`Text::prev_word`]; none where a
+    /// screen reader's item ends there, since the next one says nothing about it (*Rezultat 1
+    /// poveznica* was *rezultat jedna poveznica* until 2026-12-29; ISSUES.md I-268).
     pub(crate) fn next_word(self, pos: usize) -> Next<'a> {
+        if self.is_item_end(pos) {
+            return Next { word: "", begin: pos, end: pos, lowercase: false };
+        }
         let begin = self.skip_spaces(pos);
         let mut end = begin;
-        while end < self.len() && end - begin < LONGEST_WORD && self.is_word(end) {
+        while end < self.len()
+            && end - begin < LONGEST_WORD
+            && self.is_word(end)
+            && !self.is_dash_edge(end, end > begin)
+        {
             end += 1;
         }
         while !self.0.is_char_boundary(end) {
@@ -1129,10 +1197,90 @@ impl<'a> Text<'a> {
         Next { word: self.str(begin, end), begin, end, lowercase: self.lowercase_at(begin) }
     }
 
+    /// Whether the period right before the number at `i` is that of an abbreviation behind
+    /// which numbers stand: br.5, str.10, Slovenian št.5. It ends the clause then as it does
+    /// with a blank. The number is a word by the time the clauses are found, and until
+    /// 2026-12-29 a short one was taken for a file extension: *br.5* was *be er točka pet*
+    /// and *br.15* was not (ISSUES.md I-258). A capitalized name keeps its period (BT.709).
+    pub(crate) fn behind_abbreviation(self, i: usize) -> bool {
+        #[rustfmt::skip]
+        const ABBREVIATIONS: &[&str] = &[
+            "br", "rbr", "str", "čl", "st", "toč", "tač", "tč", "odst", "ul", "tel", "mob", "faks", "fax", "god", "sv",
+            "kat", "vol", "sl", "tab", "pog", "pogl", "min", "maks", "max", "odl", "knj", "izd", "zv", "pril", "cca",
+            "št", "no", "nr",
+        ];
+        if i < 3 || self.at(i - 1) != b'.' {
+            return false;
+        }
+        let word = self.prev_word(i - 1);
+        // (not the number of a drawing: SK.19-ST.35)
+        // (r.br.5, kč.br.123: br is nothing but broj; čl.5.st.2.)
+        let apart = word.begin == 0
+            || word.ahead < word.begin
+            || latin(&word.word).eq_ignore_ascii_case("br")
+            || word.begin > 1 && self.at(word.begin - 1) == b'.' && self.is_digit(word.begin - 2)
+            || self.is_quotation(word.begin - 1)
+            || b"\n([\"',;:/".contains(&self.at(word.begin - 1));
+        apart && word.end == i - 1 && ABBREVIATIONS.contains(&latin(&word.word).to_lowercase().as_str())
+    }
+
+    /// Whether a day with its period stands before the word `month`: 5. sij 2026.
+    pub(crate) fn is_behind_day(self, month: &Prev) -> bool {
+        month.ahead > 1 && self.at(month.ahead - 1) == b'.' && self.is_digit(month.ahead - 2)
+    }
+
+    /// Whether a year of four digits follows the month that ends at `end`, also behind the
+    /// period of an abbreviation: 5. jan 2026, 5. jan. 2026.
+    pub(crate) fn is_before_year(self, end: usize) -> bool {
+        let year = self.skip_spaces(end + usize::from(self.at(end) == b'.'));
+        year > end && is_year(self.str(year, self.digits_end(year)))
+    }
+
+    /// The word before the clock time with a period that `prev`, a word that joins, stands
+    /// behind: između in "između 8.00 i 16.00".
+    pub(crate) fn before_joined_time(self, prev: &Prev) -> Option<Prev> {
+        let is_part = |k: &usize| self.is_digit(*k) || self.at(*k) == b'.';
+        let length = (0..prev.ahead).rev().take(6).take_while(is_part).count();
+        let (hours, minutes) = self.str(prev.ahead - length, prev.ahead).split_once('.')?;
+        let is_time = (1..=2).contains(&hours.len()) && minutes.len() == 2 && small_value(minutes) < 60;
+        (is_time && small_value(hours) <= 24).then(|| self.prev_word(prev.ahead - length))
+    }
+
+    /// The word `first` with the parts that hyphens join to it, the last of which is what is
+    /// counted: 2 e-poruke, 1. web-stranica, 3. glazbeno-scenski recital. Until 2026-12-29 the
+    /// first one was asked: dva e-poruke (ISSUES.md I-280). Neither an ending (2 CD-a) nor
+    /// what keeps its form (2 on-line tečaja) is one.
+    pub(crate) fn whole_compound(self, first: Next<'a>) -> Next<'a> {
+        let (begin, mut whole) = (first.begin, first);
+        while !whole.word.is_empty() && self.at(whole.end) == b'-' && self.lowercase_at(whole.end + 1) {
+            let part = self.next_word(whole.end + 1);
+            // (3 CD-ova, 1 BTU-jev)
+            let name = latin(part.word);
+            let ending = name.len() <= 5 && ["ov", "ev", "je", "ji"].iter().any(|end| name.starts_with(end));
+            if name.chars().count() < 3 || ending || ["line", "offline", "online", "puta"].contains(&name.as_str()) {
+                break;
+            }
+            whole = Next { begin, ..part };
+        }
+        whole
+    }
+
+    /// Whether `word` only describes the noun behind it and keeps its form: 2 SMS poruke, 1 PDF
+    /// datoteka, 2 web stranice (ISSUES.md I-280). Not a unit, which the caller knows, nor the
+    /// code of a currency.
+    pub(crate) fn is_modifier(self, word: &Next) -> bool {
+        const MONEY: [&str; 9] = ["EUR", "USD", "HRK", "RSD", "BAM", "CHF", "GBP", "SIT", "DIN"];
+        let letters = word.word.chars().count();
+        let abbreviation = (2..=5).contains(&letters) && word.word.chars().all(|c| c.is_ascii_uppercase());
+        let behind = self.at(word.end) == b' ';
+        behind
+            && (abbreviation && !MONEY.contains(&word.word) || ["web", "video", "audio", "online"].contains(&word.word))
+    }
+
     /// The word at or behind `pos` that an ordinal counts, past the abbreviation of svjetski:
     /// 2. sv. rat, nakon 1. svj. rata, Slovenian po 2. sv. vojni (ISSUES.md I-232).
     pub(crate) fn noun_at(self, pos: usize) -> Next<'a> {
-        let word = self.next_word(pos);
+        let word = self.whole_compound(self.next_word(pos));
         if self.at(word.end) != b'.' || !["sv", "svj", "svjet", "svet"].contains(&latin(word.word).as_str()) {
             return word;
         }
@@ -1179,7 +1327,14 @@ impl<'a> Text<'a> {
             let joined = ["i", "in", "и"].contains(&prev.word.as_str());
             let mark = prev.word.is_empty() && prev.end > 0 && matches!(self.at(prev.end - 1), b',' | b'/');
             let end = if joined { prev.ahead } else { prev.end - usize::from(mark) };
-            let is_time = |k: &usize| matches!(self.at(*k), b'0'..=b'9' | b'.' | b':' | b'-' | 0xE2 | 0x80 | 0x93);
+            // (8.00 - 12.00 i 13.00 - 16.00: a blank beside the dash)
+            let is_blank = |k: usize| {
+                self.at(k) == b' '
+                    && (matches!(self.at(k + 1), b'-' | 0xE2) || k > 0 && matches!(self.at(k - 1), b'-' | 0x93))
+            };
+            let is_time = |k: &usize| {
+                matches!(self.at(*k), b'0'..=b'9' | b'.' | b':' | b'-' | 0xE2 | 0x80 | 0x93) || is_blank(*k)
+            };
             let length = (0..end).rev().take(24).take_while(is_time).count();
             if !(joined || mark) || length < 9 {
                 break;
@@ -1698,8 +1853,20 @@ impl Out {
     }
 }
 
+/// Whether the sign at `at` stands behind a comma or a semicolon between two numbers in
+/// brackets: (0,-1), A(-3;-2).
+fn is_coordinate(t: Text, at: usize) -> bool {
+    if at < 2 || !matches!(t.at(at - 1), b',' | b';') || !t.is_digit(at - 2) {
+        return false;
+    }
+    let near = at.saturating_sub(24);
+    let bracket = (near..at).rev().find(|&k| !(t.is_digit(k) || matches!(t.at(k), b',' | b';' | b'.' | b'-')));
+    bracket.is_some_and(|k| matches!(t.at(k), b'(' | b'[' | b'{'))
+}
+
 /// A minus glued to the number at `i` becomes the word: the hyphen-minus, the
-/// minus sign or the en dash, after a space, a bracket or at the start, so
+/// minus sign or the en dash, after a space, a bracket, the sign of a
+/// calculation (T=-5 °C, x<-5, 3*-2; ISSUES.md I-259) or at the start, so
 /// that T-2, A-2 and 1991-2000 keep their hyphen (Pravopis 8.0, § 26: –10 °C;
 /// SP 2001 mínus "temperatura ~ deset stopinj Celzija"; Hrvatski pravopis:
 /// −5 °C).
@@ -1715,7 +1882,9 @@ pub(crate) fn read_glued_minus(t: Text, i: usize, out: &mut Out) {
     let stands_apart = at == 0
         || t.blanks_begin(at) != at
         || t.is_quotation(at - 1)
-        || matches!(t.at(at - 1), b'\n' | b'(' | b'[' | b'"' | b'\'' | b':');
+        || b"\n([{\"':=<>|*+~/".contains(&t.at(at - 1))
+        || ["≤", "≥", "≈", "≠", "×", "·"].iter().any(|sign| t.has_before(at, sign))
+        || is_coordinate(t, at);
     if !stands_apart {
         return;
     }

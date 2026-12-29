@@ -67,6 +67,24 @@ pub fn compose(text: &str) -> Cow<'_, str> {
     Cow::Owned(out)
 }
 
+/// The ligatures of printers as their letters: the text of many PDF files has them, and
+/// *proﬁl* was *prol* (ISSUES.md I-271).
+fn without_ligatures(text: &str) -> Cow<'_, str> {
+    const LIGATURES: [(char, &str); 7] =
+        [('ﬀ', "ff"), ('ﬁ', "fi"), ('ﬂ', "fl"), ('ﬃ', "ffi"), ('ﬄ', "ffl"), ('ﬅ', "st"), ('ﬆ', "st")];
+    if !text.contains(|c| ('ﬀ'..='ﬆ').contains(&c)) {
+        return Cow::Borrowed(text);
+    }
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        match LIGATURES.iter().find(|&&(ligature, _)| ligature == c) {
+            Some((_, letters)) => out.push_str(letters),
+            None => out.push(c),
+        }
+    }
+    Cow::Owned(out)
+}
+
 /// [`compose`], and the text without the characters nobody sees. A web page's
 /// soft hyphens made four words of *razumijevanje*, each with a stress of its
 /// own (ISSUES.md I-128); version 1.0 passed over them. Two are kept where
@@ -74,6 +92,9 @@ pub fn compose(text: &str) -> Cow<'_, str> {
 /// of the emoji, and a zero-width space behind a punctuation mark, where a
 /// clause ends as it does before a blank.
 pub fn normalize(text: &str) -> Cow<'_, str> {
+    if let Cow::Owned(letters) = without_ligatures(text) {
+        return Cow::Owned(normalize(&letters).into_owned());
+    }
     if !text.contains(is_invisible) {
         return compose(text);
     }
@@ -135,6 +156,7 @@ mod tests {
             ("u \u{200B}5 sati", "u 5 sati"),
             ("\u{FEFF}Dobar dan\u{200E}.", "Dobar dan."),
             ("c\u{AD}\u{30C}a", "ča"),
+            ("ﬁnancije, proﬁl, kon\u{AD}ﬂikt, eﬃ", "financije, profil, konflikt, effi"),
             // A clause ends here, as before a blank
             ("Pažnja!\u{200B}Novo", "Pažnja!\u{200B}Novo"),
             // An emoji of several, and one without joiners

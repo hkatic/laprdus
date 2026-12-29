@@ -27,20 +27,23 @@ _PERIODS = "0.0 18.11.2026 12.30 192.168.1.1"
 
 
 class SpeechHooks:
-    """The two places in Linda where the text of a driver is kept as written.
+    """The three places in Linda where the text of a driver is kept as written.
     They do nothing while another synthesizer speaks. remove() takes them out;
     the driver makes new ones each time it starts.
 
-    The text is rewritten where speak() hands it to processText(), just before
-    Linda's dictionaries and symbols, and not in filter_speechSequence, as the
-    NVDA add-on does: what goes through that filter is also what Linda shows in
-    braille and in the speech viewer and copies as the last spoken text, and
-    there an address would have other characters than the screen."""
+    speak() hands a text to processText(), which applies the user's speech
+    dictionaries and then the symbols. The signs are carried between the two, so
+    that an entry of the user's own for 24/7 or °C finds what is written
+    (ISSUES.md I-283); only the soft hyphens, which no entry has, go before the
+    dictionaries. None of it is done in filter_speechSequence: what goes through
+    that filter is also what Linda shows in braille and in the speech viewer and
+    copies as the last spoken text."""
 
     def __init__(self, driver):
         self._driver = driver
         self._dictionaryHook = None
-        self._textHook = _speechFilter.ProcessTextHook(speechModule, self._filterText)
+        self._textHook = _speechFilter.ProcessTextHook(speechModule, self._filterBeforeDictionaries)
+        self._symbolsHook = _speechFilter.ProcessTextHook(characterProcessing, self._filterText, "processSpeechSymbols")
         try:
             dictionary = _wordSplits.builtin_dictionary(speechDictHandler)
             if dictionary is not None:
@@ -50,6 +53,7 @@ class SpeechHooks:
 
     def remove(self):
         self._textHook.remove()
+        self._symbolsHook.remove()
         if self._dictionaryHook is not None:
             self._dictionaryHook.remove()
             self._dictionaryHook = None
@@ -58,13 +62,16 @@ class SpeechHooks:
     def _speaks(self):
         return self._driver is not None and synthDriverHandler.getSynth() is self._driver
 
-    def _filterText(self, locale, text, symbolLevel):
+    def _filterBeforeDictionaries(self, locale, text, symbolLevel):
+        return self._filterText(locale, text, symbolLevel, _speechFilter.before_dictionaries)
+
+    def _filterText(self, locale, text, symbolLevel, rewrite=None):
         """One text on its way to Linda's symbols, which are those of `locale`."""
         # Most texts have nothing to rewrite
         if not _speechFilter.may_rewrite(text) or not self._speaks():
             return text
         try:
-            return _speechFilter.filter_text(text, locale, self._context(int(symbolLevel)))
+            return (rewrite or _speechFilter.filter_text)(text, locale, self._context(int(symbolLevel)))
         except Exception:
             log.debugWarning("Laprdus: the speech filter failed", exc_info=True)
             return text

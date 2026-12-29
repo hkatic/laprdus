@@ -195,6 +195,20 @@ class LaprdusTTSEngineEndToEndTest {
         assertEquals("WAVE", String(header, 8, 4, Charsets.US_ASCII))
     }
 
+    /**
+     * An empty text written to a file is done, and the file has no sound in it.
+     * Before the fix the framework threw as it wrote the file's header, and the
+     * service's process ended with that (ISSUES.md I-291).
+     */
+    @Test
+    fun anEmptyTextIsWrittenToAFile() {
+        val engine = connectEngine()
+        assertTrue(engine.setLanguage(CROATIAN) >= 0)
+
+        assertEquals("the header alone", WAV_HEADER_BYTES, render(engine, "").size)
+        assertTrue("the next text is spoken", render(engine, "Dobar dan").size > MIN_WAV_BYTES)
+    }
+
     // ==========================================================================
     // User dictionaries by language (2026-12-01)
     // ==========================================================================
@@ -382,6 +396,7 @@ class LaprdusTTSEngineEndToEndTest {
         const val INIT_TIMEOUT_SECONDS = 30L
         const val SYNTHESIS_TIMEOUT_SECONDS = 30L
         const val MIN_WAV_BYTES = 1000L
+        const val WAV_HEADER_BYTES = 44
         const val DICTIONARY_TIMEOUT_SECONDS = 10L
         /** Time for the framework to unbind and destroy a service with no client. */
         const val SERVICE_STOP_MILLIS = 2000L

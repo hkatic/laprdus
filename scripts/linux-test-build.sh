@@ -136,6 +136,10 @@ restart_speech_dispatcher() {
     fail "Speech Dispatcher does not list Laprdus: spd-say -O"
 }
 
+# Whether the folder or file $1 is what is installed in $2. (Python puts what
+# it has compiled into the add-on's folder.)
+same() { diff -rq --exclude=__pycache__ -- "$1" "$2" >/dev/null 2>&1; }
+
 finished() {
     [ ! -e "$ADDON" ] || say "To hear it in Linda: Linda+Q, then Restart"
 }
@@ -164,19 +168,29 @@ install_built() {
     printf 'INIT\nQUIT\n' | timeout 20 "$module" 2>/dev/null | grep -q '^299 OK' ||
         fail "the Speech Dispatcher module does not start; nothing was installed"
 
+    # What is replaced is the version to go back to, but where it is this same
+    # build once more: --back would have two of it, and the version before would
+    # be lost (ISSUES.md I-314)
+    local replaced="$STATE/previous"
+    if { [ -z "$package" ] || same "$new/addon" "$ADDON"; } && same "$new/share" "$SHARE" &&
+        same "$new/module/sd_laprdus" "$MODULE"; then
+        replaced="$new/replaced"
+        say "This build is installed already; --back keeps the version before it"
+    fi
+
     # A version that was not installed by this script has no name here
     if [ ! -e "$STATE/version" ] && { [ -e "$ADDON" ] || [ -e "$MODULE" ]; }; then
         echo "a version that was installed by hand" >"$STATE/version"
     fi
     if [ -n "$package" ]; then
-        put "$new/addon" "$ADDON" "$STATE/previous/addon"
+        put "$new/addon" "$ADDON" "$replaced/addon"
         say "The add-on is in $ADDON"
     fi
-    put "$new/share" "$SHARE" "$STATE/previous/share"
-    put "$new/module/sd_laprdus" "$MODULE" "$STATE/previous/sd_laprdus"
+    put "$new/share" "$SHARE" "$replaced/share"
+    put "$new/module/sd_laprdus" "$MODULE" "$replaced/sd_laprdus"
     say "The Speech Dispatcher module is in $MODULE"
     cp -- "$BUILT/version" "$new/version"
-    put "$new/version" "$STATE/version" "$STATE/previous/version"
+    put "$new/version" "$STATE/version" "$replaced/version"
     rm -rf -- "$new"
     restart_speech_dispatcher
     say "Installed: $(cat "$STATE/version")"

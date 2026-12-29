@@ -261,6 +261,14 @@ check("... and through those of a language Laprdus does not speak",
 prices = "Popust 10%-20%, do 20 °C, adresa 192.168.1.1"
 heard([prices])
 check("the text that Linda copies and shows in braille is the one that was spoken", speech.speech._lastSpeech[0] == [prices], speech.speech._lastSpeech)
+# ... and the one the user's own speech dictionaries see
+from speechDictHandler.types import SpeechDictEntry
+mine = next(d for d in speechDictHandler.listAvailableSpeechDictDefinitions() if d.name == "temp").dictionary
+for pattern in ("24/7", "°C", "5.a", "10%-20%"):
+    mine.append(SpeechDictEntry(pattern, "mjera", ""))
+    text = f"Danas je 20 {pattern}, vidi 1., 2. i 3. razred"
+    check(f"an entry of the user's own finds {pattern}", same(heard([text]), text.replace(pattern, "mjera")))
+    mine.pop()
 sound = heard(["Vidio sam", BreakCommand(700), "ga u gradu."])
 check("a pause is as long as was asked for", any(700 <= ms <= 760 for ms in gaps(sound, 300)), gaps(sound, 300))
 spelled = heard([CharacterModeCommand(True), "b", "c", "d", CharacterModeCommand(False)])
@@ -293,7 +301,8 @@ check("Josip speaks", same(heard(["Dobar dan."]), "Dobar dan."))
 
 # Another synthesizer, and back: the settings are saved and loaded
 threads = lambda: [thread for thread in threading.enumerate() if thread.name == "laprdus.speech"]
-hooked = lambda: "laprdus" in speech.speech.processText.__module__
+places = lambda: (speech.speech.processText, characterProcessing.processSpeechSymbols)
+hooked = lambda: any("laprdus" in function.__module__ for function in places())
 with_us = hooked()
 check("Linda can switch to another synthesizer", synthDriverHandler.setSynth("silence"))
 check("... and nothing of Laprdus is left", not threads() and with_us and not hooked(), (threads(), with_us, hooked()))

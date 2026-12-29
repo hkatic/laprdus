@@ -141,19 +141,30 @@ def _terminate(self):
     self.saveSettings()
 
 
+#: The entries of the user's speech dictionaries in Linda: (pattern, replacement)
+USER_DICTIONARY = []
+#: Linda's symbol tables; a test puts another function into the list
+TABLES = [S.processSpeechSymbols]
+
+
 def _speak_module() -> types.ModuleType:
     """Linda's speech.speech: speak() hands every text to processText(), with the
-    language of its stretch, which reads the symbols by that language's table."""
+    language of its stretch, which applies the user's dictionaries and reads the
+    symbols by that language's table."""
     module = types.ModuleType("speech.speech")
 
     def processText(locale, text, symbolLevel, normalize=False):
-        return text
+        for pattern, replacement in USER_DICTIONARY:
+            text = text.replace(pattern, replacement)
+        return S.characterProcessing.processSpeechSymbols(locale, text, symbolLevel)
 
     module.processText = module.untouched = processText
     return module
 
 
 S.speech.speech = sys.modules["speech.speech"] = _speak_module()
+S.characterProcessing.processSpeechSymbols = S.characterProcessing.untouched = (
+    lambda locale, text, level: TABLES[0](locale, text, level))
 
 S.SynthDriver.terminate = _terminate
 S.SynthDriver.pause = lambda self, switch: None

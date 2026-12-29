@@ -390,9 +390,9 @@ echo "Tekst" | laprdus
 | `-S, --spelling-speed` | Brzina sricanja, 0-100; niže vrednosti produžavaju pauze (podrazumevano: 50) |
 | `-m, --spelling-mode` | Sricanje: `sounds` (glasovi slova: b, c, d; podrazumevano) ili `names` (nazivi slova: be, ce, de) |
 | `-c, --comma-pauses` | Trajanje pauze za zarez u ms (podrazumevano: 100) |
-| `-e, --period-pauses` | Trajanje pauze za tačku u ms (podrazumevano: 80) |
-| `-x, --exclamationmark-pauses` | Trajanje pauze za uzvičnik u ms (podrazumevano: 70) |
-| `-q, --questionmark-pauses` | Trajanje pauze za upitnik u ms (podrazumevano: 60) |
+| `-e, --period-pauses` | Trajanje pauze posle rečenice (tačka, uzvičnik, upitnik) u ms (podrazumevano: 100) |
+| `-x, --exclamationmark-pauses` | Prihvata se, ali ništa ne menja: za uzvičnik važi pauza `-e` |
+| `-q, --questionmark-pauses` | Prihvata se, ali ništa ne menja: za upitnik važi pauza `-e` |
 | `-n, --newline-pauses` | Trajanje pauze za novi red u ms (podrazumevano: 100) |
 | `--word-pauses MS` | Trajanje pauze između reči u ms (podrazumevano: 0 = nema je) |
 | `-D, --data-dir` | Direktorijum sa glasovnim podacima |
@@ -501,9 +501,7 @@ Prekidač **Pojačaj jačinu govora (za bučna mesta)** u Laprdus konfiguratoru 
 
 Laprdus automatski ubacuje pauze posle znakova interpunkcije da bi govor zvučao prirodnije. Možete da podesite trajanje pauza za:
 
-- **Tačka** - Pauza posle tačke (podrazumevano: 100 ms u korisničkim podešavanjima, 80 ms u programu za komandnu liniju)
-- **Uzvičnik** - Pauza posle uzvičnika (podrazumevano: 100 ms u korisničkim podešavanjima, 70 ms u programu za komandnu liniju)
-- **Upitnik** - Pauza posle upitnika (podrazumevano: 100 ms u korisničkim podešavanjima, 60 ms u programu za komandnu liniju)
+- **Kraj rečenice** - Pauza posle tačke, uzvičnika i upitnika (podrazumevano: 100 ms)
 - **Zarez** - Kratka pauza unutar rečenice (podrazumevano: 100 ms)
 - **Novi red** - Pauza za prelom reda (podrazumevano: 100 ms)
 - **Između reči** - Pauza između svake dve reči (podrazumevano: 0 ms, nema je)
@@ -512,7 +510,7 @@ Vrednosti se izražavaju u milisekundama (ms). Opseg je od 0 do 2000 ms. U NVDA-
 
 **Pauza između reči** služi polaganom i razgovetnom čitanju, na primer kada po diktatu nešto zapisujete. Jednako je duga pri svakoj brzini govora. Nema je iza predloga bez samoglasnika (s, k, u slovenačkom i v, z, h), koji se izgovaraju zajedno sa sledećom rečju, ni unutar skraćenice kao što je USB. Broj koji se čita sa više reči ima je i između njih. Pevajući glasovi je ne koriste. U aplikacijama za Android i Apple uređaje klizač se do 200 ms pomera za 5 ms, a dalje za 50 ms; u NVDA-u i konfiguratoru za 5 ms, a tasterima Page Up i Page Down za 50 ms.
 
-**Napomena:** Korisnički konfigurator (Windows/Android) koristi jedinstveno podešavanje od 100 ms za sve znakove kraja rečenice (tačka, uzvičnik, upitnik), dok program za komandnu liniju omogućava zasebno podešavanje svakog znaka.
+**Napomena:** Tačka, uzvičnik i upitnik imaju jednu zajedničku pauzu, u podešavanjima i u programu za komandnu liniju (`-e`).
 
 U istom odeljku podešavanja nalazi se i **brzina sricanja** (0–100%, podrazumevano 50%): niža vrednost produžava pauzu posle svakog sricanog ili otkucanog znaka, a sam znak se uvek izgovara uobičajenom brzinom govora. Na 100% nema dodatne pauze; na 50% dodaje se oko 41% trajanja izgovora znaka, na 20% oko 74%, a na 0% celo trajanje. Ta tišina se dodaje osnovnoj pauzi sricanja (podrazumevano 200 ms, `pauses.spelling` u `settings.json`). Pauza sledi i posle poslednjeg znaka, pa je razmak isti bez obzira na to da li čitač ekrana šalje celu reč ili znak po znak. U NVDA-u to je klizač „Brzina sricanja” u NVDA podešavanjima glasa.
 
@@ -553,13 +551,13 @@ U NVDA-u nivo intonacije određuje NVDA klizač Modulacija u podešavanjima glas
 Kada čitač ekrana sriče tekst ili izgovara znakove dok kucate, Laprdus svako slovo čita na jedan od dva načina:
 
 - **Nazivima slova**: *a, be, ce, če, će, de, dže, đe, e, ef, ge, ha, i, je, ka, el, elj, em, en, enj, o, pe, er, es, eš, te, u, ve, ze, že*; strana slova *ku, duplo ve, iks, ipsilon*. To su nazivi iz hrvatskog pravopisa, a važe i za bosanski. Na srpskom svaki glas sledi odluku Odbora za standardizaciju srpskog jezika: *lje, nje* i *ša* umesto *elj, enj* i *eš*, ostala slova isto, ćirilična kao i latinična (*Љ* je *lje*, *Ш* je *ša*). Na slovenačkom važe nazivi iz Slovenačkog pravopisa: isti nazivi za njegovih 25 slova, *dvojni ve* za W i *mehki če* i *mehki dže* za Ć i Đ. Nazive određuje izabrani jezik, ne glas: Josip na srpskom kaže *lje*, Stojan na hrvatskom *elj*.
-- **Glasovima slova** (podrazumevano): umesto naziva izgovara se glas koji slovo označava, kao kada dete uči da čita i kao što ih sriču neki sintetizatori: suglasnik i posle njega kratak neutralni samoglasnik (*bə, cə, čə, fə, sə, mə*), samoglasnici kao samoglasnici. Strana slova *q, w, x* i *y* nisu slova naše abecede, pa se i ovde čitaju nazivima (*ku, duplo ve, iks, ipsilon*). Slovenačka abeceda nema slova *ć* i *đ*, pa je na slovenačkom sricano ili kucano *ć* *mehki ć*, a *đ* *mehki đ*, sa slovom izgovorenim kao glas; u rečima (*Katić*, *Đurić*) čitaju se kao i dosad. Engleski nazivi i engleski izgovor se ne koriste.
+- **Glasovima slova** (podrazumevano): umesto naziva izgovara se glas koji slovo označava, kao kada dete uči da čita i kao što ih sriču neki sintetizatori: suglasnik i posle njega kratak neutralni samoglasnik (*bə, cə, čə, fə, sə, mə*), samoglasnici kao samoglasnici. Strana slova *q, x* i *y* nisu slova naše abecede, pa se i ovde čitaju nazivima (*ku, iks, ipsilon*), a *w* je *duplo v* (na slovenačkom *dvojni v*), sa *v* izgovorenim kao glas. Slovenačka abeceda nema slova *ć* i *đ*, pa je na slovenačkom sricano ili kucano *ć* *mehki ć*, a *đ* *mehki đ*, sa slovom izgovorenim kao glas; u rečima (*Katić*, *Đurić*) čitaju se kao i dosad. Engleski nazivi i engleski izgovor se ne koriste.
 
 Način sricanja je prekidač „Sriči slova glasovima”, uključen pri novoj instalaciji, u naprednim podešavanjima (Windows: grupa Opcije u konfiguratoru; Android i Apple: odeljak Napredno; NVDA: NVDA podešavanja glasa; program za komandnu liniju: `-m`). Odnosi se na sricanje, kucanje i slovo koje u poruci stoji samo; reči se i dalje izgovaraju normalno. Brojevi, interpunkcija i simboli se u oba načina čitaju imenom iz rečnika sricanja. Brzina sricanja opisana je u [4.4](#44-pauze).
 
 **Velika slova.** Ako je čitač ekrana podešen da najavljuje velika slova rečju („veliko N” u NVDA-u, „veliko slovo N” u TalkBacku, „veliko početno slovo N” u VoiceOveru, „cap N” na engleskom), Laprdus reč izgovara normalno, a slovo sriče kao i svako drugo: nazivom ili glasom, prema izabranom načinu, i brzinom sricanja. NVDA velika slova najčešće označava povišenim glasom: podešavanje „Procenat promene visine za velika slova” u podešavanjima glasa (podrazumevano 30) podiže visinu sricanog velikog slova, a sledeći znak ili reč vraćaju se na visinu klizača. To važi i kada je uključeno prinudno korišćenje Laprdus visine: promena se tada računa od sredine NVDA klizača visine.
 
-**Slovo samo u poruci.** Čitač ekrana često javlja znak unutar poruke: „Obrisano B”, „B odabrano”, „veliko slovo B” kada delove najave pošalje odvojeno. Suglasnik koji tako stoji sam, kao reč za sebe, Laprdus čita na izabrani način kao i sricano slovo: glasom (*bə*) kada su uključeni glasovi slova, nazivom (*be*) kada nisu. Isto važi za takvo slovo u običnom tekstu (*Plan B*, *tipka F 5*). Predlozi *s* i *k* (na slovenačkom i *v, z, h*) ispred reči ostaju predlozi, skraćenice (*USB*, *s.a.r.s.*) i slova u složenicama (*S-klasa*) čitaju se nazivima, a strana slova *q, w, x, y* uvek nazivima.
+**Slovo samo u poruci.** Čitač ekrana često javlja znak unutar poruke: „Obrisano B”, „B odabrano”, „veliko slovo B” kada delove najave pošalje odvojeno. Suglasnik koji tako stoji sam, kao reč za sebe, Laprdus čita na izabrani način kao i sricano slovo: glasom (*bə*) kada su uključeni glasovi slova, nazivom (*be*) kada nisu. Isto važi za takvo slovo u običnom tekstu (*Plan B*, *tipka F 5*). Predlozi *s* i *k* (na slovenačkom i *v, z, h*) ispred reči ostaju predlozi, skraćenice (*USB*, *s.a.r.s.*) i slova u složenicama (*S-klasa*) čitaju se nazivima, a strana slova *q, x, y* uvek nazivima; *w* je *duplo v* ili *duplo ve*, kao pri sricanju.
 
 **Rečnik sricanja i glasovi slova.** Vaši unosi u rečniku sricanja (odeljak [5.4](#54-rečnik-sricanja-spellingjson)) važe u oba načina, uz jedan izuzetak: kada se slova sriču glasovima, unos koji je samo naziv slova (*be*, *jot*, *lje*) smatra se nazivom i ustupa mesto glasu, dok se unos koji kaže nešto drugo (na primer *B* → *bum*) izgovara onako kako ste ga napisali. Tako stari unosi kojima ste ispravljali nazive ne isključuju glasove.
 
@@ -670,14 +668,14 @@ Rečnici omogućavaju da prilagodite način na koji Laprdus izgovara određene r
 
 ### 5.1 Vrste rečnika
 
-Laprdus koristi tri vrste rečnika, od kojih svaka ima posebnu namenu, i uz njih naglasni rečnik formantnih glasova:
+Laprdus koristi tri vrste rečnika, od kojih svaka ima posebnu namenu, i uz njih naglasni rečnik:
 
 | Vrsta rečnika | Datoteka | Namena |
 |----------------|----------|---------|
 | **Glavni rečnik** | `user.json` | Zamena reči i fraza prilagođenim izgovorom |
 | **Rečnik sricanja** | `spelling.json` | Izgovor pojedinačnih znakova (slova, brojeva, simbola) |
 | **Rečnik emodžija** | `emoji.json` | Pretvaranje emodžija u tekstualni opis |
-| **Naglasni rečnik** | `accents.json` | Naglasak, dužina i ton reči za formantne glasove (pogledajte [5.11](#511-naglasni-rečnik-accentsjson)) |
+| **Naglasni rečnik** | `accents.json` | Naglasak, dužina i ton reči (pogledajte [5.11](#511-naglasni-rečnik-accentsjson)) |
 
 **Rečnici za jedan jezik.** Svaki od ovih rečnika može da ima i datoteku samo za jedan jezik, sa oznakom jezika u imenu: `user_hr.json`, `user_sr.json`, `user_bs.json` i `user_sl.json`, a na isti način `spelling_sl.json`, `emoji_sr.json` ili `accents_bs.json`. Datoteka bez oznake važi za sve jezike. Dok Laprdus govori nekim jezikom, prvo dolaze unosi iz datoteke tog jezika, zatim oni iz datoteke za sve jezike, a vaši unosi uvek dolaze pre ugrađenih, pa vaš unos za neku reč ima prednost u odnosu na Laprdusov sopstveni izgovor te reči. U Laprdus konfiguratoru datoteku birate spiskom Jezik pored vrste rečnika (pogledajte [5.6](#56-uređivanje-rečnika-na-windowsu-laprdus-konfigurator)); Android aplikacija i aplikacija za iPhone, iPad i Mac nude isti izbor u svojim uređivačima rečnika.
 
@@ -709,7 +707,7 @@ Datoteke u ovoj fascikli:
 | `user.json` | Vaš korisnički rečnik izgovora |
 | `spelling.json` | Rečnik sricanja (izgovor znakova) |
 | `emoji.json` | Rečnik emodžija |
-| `accents.json` | Naglasni rečnik formantnih glasova |
+| `accents.json` | Naglasni rečnik |
 | `user_sl.json`, `accents_hr.json` ... | Isti rečnici za samo jedan jezik (pogledajte [5.1](#51-vrste-rečnika)) |
 
 **Napomena:** Ove datoteke se kreiraju automatski kada prvi put dodate unos u Laprdus konfiguratoru. Možete i ručno da ih kreirate.
@@ -1066,22 +1064,23 @@ Za naglasni rečnik ekran za unos ima polja **Unos** (reč, osnova, oblici ili g
 **Korak 4: Uređivanje postojećeg unosa**
 
 1. Pronađite unos na spisku
-2. Dodirnite unos da biste otvorili ekran za uređivanje
+2. Dodirnite ga i izaberite **„Uredi”**
 3. Izmenite željene vrednosti
 4. Dodirnite **„Sačuvaj”**
 
 **Korak 5: Brisanje unosa**
 
 1. Pronađite unos na spisku
-2. Prevucite unos ulevo da bi se prikazala opcija za brisanje
-3. Dodirnite ikonu kante za smeće
-4. Potvrdite brisanje
+2. Dodirnite ga i izaberite **„Izbriši”**
+3. Potvrdite brisanje
+
+U istom meniju je i **„Dupliciraj”**, koji od unosa pravi još jedan isti.
 
 **Napomena za korisnike čitača ekrana TalkBack:**
 
 - Koristite standardne TalkBack pokrete za navigaciju
 - Dvostruki dodir za aktiviranje dugmadi
-- Za brisanje: dvostruki dodir i zadržavanje na unosu, a zatim izaberite „Izbriši”
+- Dvostruki dodir na unosu otvara meni sa „Uredi”, „Dupliciraj” i „Izbriši”
 
 ### 5.8 Ručno uređivanje JSON datoteka (napredno)
 
@@ -1115,7 +1114,7 @@ Ovaj metod je namenjen **naprednim korisnicima** koji žele da direktno uređuju
     - `user.json` za glavni rečnik
     - `spelling.json` za rečnik sricanja
     - `emoji.json` za rečnik emodžija
-    - `accents.json` za naglasni rečnik formantnih glasova (zapis u [5.11](#511-naglasni-rečnik-accentsjson))
+    - `accents.json` za naglasni rečnik (zapis u [5.11](#511-naglasni-rečnik-accentsjson))
     - ista imena sa oznakom jezika za rečnik jednog jezika, na primer `user_sl.json` ili `accents_hr.json` (pogledajte [5.1](#51-vrste-rečnika))
 
 **Korak 3: Uredite sadržaj**

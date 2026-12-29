@@ -172,6 +172,14 @@ impl FormantSynthesizer {
         // too (the source emphasis shapes the voicing alone). 50 leaves it out.
         tilt_brightness(&mut pcm, SAMPLE_RATE, params.brightness);
         shape_tone(&mut pcm, SAMPLE_RATE, params.bass, params.mid, params.treble);
+        // The hall of a singing preset is cut before it is silent, and ended in a click, most of
+        // all behind a letter that it spells (ISSUES.md I-273): it fades out in the last 10 ms
+        if voice.singing.is_some_and(|style| style.reverb > 0.0) {
+            let fade = (SAMPLE_RATE as usize / 100).min(pcm.len());
+            for (k, sample) in pcm.iter_mut().rev().take(fade).enumerate() {
+                *sample *= k as f32 / fade as f32;
+            }
+        }
 
         // The volume boost raises the level before the volume and holds the
         // peaks under its ceiling; the soft knee below is for the plain

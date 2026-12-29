@@ -6,9 +6,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.hrvojekatic.laprdus.data.DictionaryEntry
 import com.hrvojekatic.laprdus.ui.screens.DictionaryEditScreen
 import com.hrvojekatic.laprdus.ui.screens.DictionaryListScreen
 import com.hrvojekatic.laprdus.ui.theme.LaprdusTheme
@@ -37,20 +39,27 @@ class DictionaryActivity : ComponentActivity() {
                     navController = navController,
                     startDestination = "list"
                 ) {
-                    composable("list") {
+                    // A screen takes taps until the change to the other one has
+                    // ended. A second one on Save or Back stored the entry again
+                    // and closed the list too, which left the window empty, and
+                    // one on Add opened a second form (ISSUES.md I-293).
+                    val isOpen = { screen: NavBackStackEntry ->
+                        navController.currentBackStackEntry?.id == screen.id
+                    }
+                    composable("list") { screen ->
+                        val edit = { entry: DictionaryEntry? ->
+                            if (isOpen(screen)) {
+                                viewModel.setEditingEntry(entry)
+                                navController.navigate("edit")
+                            }
+                        }
                         DictionaryListScreen(
                             uiState = uiState,
                             onNavigateBack = { finish() },
                             onTypeSelected = { type -> viewModel.loadDictionary(type) },
                             onLanguageSelected = viewModel::selectLanguage,
-                            onEntryClick = { entry ->
-                                viewModel.setEditingEntry(entry)
-                                navController.navigate("edit")
-                            },
-                            onAddEntry = {
-                                viewModel.setEditingEntry(null)
-                                navController.navigate("edit")
-                            },
+                            onEntryClick = { entry -> edit(entry) },
+                            onAddEntry = { edit(null) },
                             onDeleteEntry = { entryId ->
                                 viewModel.deleteEntry(entryId)
                             },
@@ -61,20 +70,20 @@ class DictionaryActivity : ComponentActivity() {
                             onNoticeShown = viewModel::noticeShown
                         )
                     }
-                    composable("edit") {
+                    composable("edit") { screen ->
                         DictionaryEditScreen(
                             type = uiState.selectedType,
                             fileLanguage = uiState.selectedLanguage,
                             entry = uiState.editingEntry,
-                            onNavigateBack = { navController.popBackStack() },
+                            onNavigateBack = { if (isOpen(screen)) navController.popBackStack() },
                             onSave = { entry ->
-                                viewModel.saveEntry(entry)
+                                if (isOpen(screen)) viewModel.saveEntry(entry)
                             },
                             onDelete = { entryId ->
-                                viewModel.deleteEntry(entryId)
+                                if (isOpen(screen)) viewModel.deleteEntry(entryId)
                             },
                             onDuplicate = { entry ->
-                                viewModel.duplicateEntry(entry)
+                                if (isOpen(screen)) viewModel.duplicateEntry(entry)
                             }
                         )
                     }

@@ -939,7 +939,7 @@ class LaprdusEngine(object):
         if isinstance(text, bytes):
             text_bytes = text
         else:
-            text_bytes = text.encode("utf-8")
+            text_bytes = text.encode("utf-8", "ignore")
 
         # Prepare output parameters
         samples_ptr = ctypes.POINTER(ctypes.c_int16)()
@@ -998,7 +998,11 @@ class LaprdusEngine(object):
         """
         if not self._initialized:
             return None
-        text_bytes = text if isinstance(text, bytes) else text.encode("utf-8")
+        # Half an emoji, which is left of one where a program cuts a name short, is
+        # no character and goes. Until 2026-12-29 it was an error here, and nothing of
+        # the text was spoken (ISSUES.md I-284). A question mark in its place would
+        # make a question of the text.
+        text_bytes = text if isinstance(text, bytes) else text.encode("utf-8", "ignore")
         failure = []
 
         def callback(samples, count, _user_data):
@@ -1194,7 +1198,7 @@ class LaprdusEngine(object):
         if isinstance(text, bytes):
             text_bytes = text
         else:
-            text_bytes = text.encode("utf-8")
+            text_bytes = text.encode("utf-8", "ignore")
 
         # Prepare output parameters
         samples_ptr = ctypes.POINTER(ctypes.c_int16)()

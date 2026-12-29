@@ -1,5 +1,6 @@
 package com.hrvojekatic.laprdus.ui.screens
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.clickable
@@ -17,10 +18,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -37,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.hrvojekatic.laprdus.BuildConfig
 import com.hrvojekatic.laprdus.R
 import com.hrvojekatic.laprdus.ui.components.SectionHeading
+import kotlinx.coroutines.launch
 
 /**
  * About screen for the Laprdus TTS application.
@@ -52,6 +58,20 @@ fun AboutScreen(
 ) {
     val context = LocalContext.current
     val backButtonDescription = stringResource(R.string.cd_back_button)
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val noApp = stringResource(R.string.about_no_app)
+
+    // A phone may have no browser or no e-mail app. The exception that says so
+    // ended the process the speech service lives in too, so the screen reader
+    // fell silent (ISSUES.md I-292).
+    val open: (Intent) -> Unit = { intent ->
+        try {
+            context.startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            scope.launch { snackbarHostState.showSnackbar(noApp) }
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -80,7 +100,8 @@ fun AboutScreen(
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             )
-        }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
         LazyColumn(
             modifier = Modifier
@@ -123,7 +144,7 @@ fun AboutScreen(
                 AboutLinkItem(
                     title = stringResource(R.string.about_privacy_policy),
                     onClick = {
-                        context.startActivity(
+                        open(
                             Intent(
                                 Intent.ACTION_VIEW,
                                 Uri.parse("https://hrvojekatic.com/laprdus/privacy-statement.php")
@@ -137,7 +158,7 @@ fun AboutScreen(
                 AboutLinkItem(
                     title = stringResource(R.string.about_license),
                     onClick = {
-                        context.startActivity(
+                        open(
                             Intent(
                                 Intent.ACTION_VIEW,
                                 Uri.parse("https://www.gnu.org/licenses/gpl-3.0.en.html")
@@ -157,7 +178,7 @@ fun AboutScreen(
                 AboutLinkItem(
                     title = stringResource(R.string.about_contact_email),
                     onClick = {
-                        context.startActivity(
+                        open(
                             Intent(
                                 Intent.ACTION_SENDTO,
                                 Uri.parse("mailto:hrvojekatic@gmail.com")

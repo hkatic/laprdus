@@ -938,13 +938,14 @@ LanguageDefaultModule "bs" "laprdus"
 
 **Voices and languages:** `LIST VOICES` returns every voice for each
 language it speaks (hr, sr, bs, sl), under its name in that language
-(`Krešimir hr-HR stojan`; the recorded voices are not listed for sl);
+(`Krešimir hr-HR stojan`; the recorded voices are not listed for sl), the
+default voice first;
 `SET SYNTHESIS_VOICE` takes any of a voice's names; `SET LANGUAGE` calls
 `Engine::set_language()` and keeps the voice (`spd-say -l sr -y "Milorad"`:
 Zvonko speaking Serbian), and Zvonko speaks for a recorded voice in
 Slovenian. The symbolic voices are the same in every language: MALE1 =
-`zvonko`, MALE2 = `josip`, MALE3 = `djedo`, FEMALE1 = `baba`, CHILD_MALE =
-`detence`.
+`zvonko`, MALE2 = `josip`, MALE3 = `djedo`, FEMALE1 and FEMALE2 = `baba`,
+CHILD_MALE = `detence`. A voice the module does not have keeps the one in use.
 SSIP `pitch_range` maps onto the inflection level. A text message is SSML
 (Speech Dispatcher wraps every one in `<speak>`) and is given to the engine
 as such; characters and keys are taken as they are.
@@ -977,7 +978,7 @@ dictionary write (`DictionaryRepository.changes`, bumped in the process on each
 save, delete or migration) reload the dictionaries.
 `LaprdusTTS.setVoice()` and `reloadDictionaries()` load the bundled
 dictionaries and then the user's from `userDictionaryDir`
-(`UserDictionaries.load()`), inside `exclusive { }`, which is also where the
+(`loadAllDictionaries()`), inside `exclusive { }`, which is also where the
 service sets a request's rate and pitch and synthesizes.
 
 **TTS Service (`src/platform/android/app/.../LaprdusTTSService.kt`):**
@@ -1145,7 +1146,7 @@ python tests/windows/test_sapi5_driver.py
 ```powershell
 Add-Type -AssemblyName System.Speech
 $synth = New-Object System.Speech.Synthesis.SpeechSynthesizer
-$synth.SelectVoice("Laprdus Croatian")   # or "Laprdus Serbian", "Laprdus Bosnian"
+$synth.SelectVoice("Laprdus Zvonko - Croatian")   # $synth.GetInstalledVoices() lists the 64
 $synth.Speak("Dobar dan!")
 ```
 

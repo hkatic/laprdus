@@ -193,9 +193,11 @@ struct DictionaryListView: View {
         isLoading = false
     }
 
-    private func persist() {
+    /// The list shows a change once it is in the file.
+    private func persist(_ changed: [DictionaryEntry]) {
         do {
-            try model.dictionaries.save(entries, type: selectedType, language: fileLanguage)
+            try model.dictionaries.save(changed, type: selectedType, language: fileLanguage)
+            entries = changed
             errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
@@ -203,17 +205,17 @@ struct DictionaryListView: View {
     }
 
     private func upsert(_ entry: DictionaryEntry) {
-        if let index = entries.firstIndex(where: { $0.id == entry.id }) {
-            entries[index] = entry
+        var changed = entries
+        if let index = changed.firstIndex(where: { $0.id == entry.id }) {
+            changed[index] = entry
         } else {
-            entries.append(entry)
+            changed.append(entry)
         }
-        persist()
+        persist(changed)
     }
 
     private func delete(_ entry: DictionaryEntry) {
-        entries.removeAll { $0.id == entry.id }
-        persist()
+        persist(entries.filter { $0.id != entry.id })
     }
 
     private func delete(at offsets: IndexSet) {
@@ -231,8 +233,7 @@ struct DictionaryListView: View {
         if selectedType != .accents {
             copy.grapheme = String(localized: "\(entry.grapheme) (copy)")
         }
-        entries.append(copy)
-        persist()
+        persist(entries + [copy])
     }
 
     /// The second line of a row: the replacement, or for the accent lexicon

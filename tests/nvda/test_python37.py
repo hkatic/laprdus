@@ -7,12 +7,15 @@ every file NVDA loads from the add-on must parse with the grammar of 3.7 and
 must not use what the standard library got later.
 
 The build files (sconstruct, buildVars.py, site_scons) run under the
-developer's Python and are not checked.
+developer's Python and are not checked. But they name the sources of the add-on,
+and every file NVDA loads must be one of them: scons packs nothing new when only
+a file it does not know has changed (ISSUES.md I-288).
 
     python tests/nvda/test_python37.py
 """
 
 import ast
+import glob
 import os
 import re
 import sys
@@ -28,11 +31,24 @@ NEWER = (
 )
 
 
-def sources():
+def sources(ending=".py"):
     for folder, _, names in os.walk(ADDON):
         for name in sorted(names):
-            if name.endswith(".py"):
+            if name.endswith(ending):
                 yield os.path.join(folder, name)
+
+
+def unknown_to_scons():
+    """The Python files and symbol dictionaries of the add-on that are neither in
+    pythonSources of buildVars.py nor among the dictionaries of the sconstruct."""
+    folder = os.path.dirname(ADDON)
+    with open(os.path.join(folder, "buildVars.py"), encoding="utf-8") as f:
+        assigned = [node for node in ast.parse(f.read()).body if isinstance(node, ast.AnnAssign)]
+    patterns = [ast.literal_eval(node.value) for node in assigned if node.target.id == "pythonSources"][0]
+    with open(os.path.join(folder, "sconstruct"), encoding="utf-8") as f:
+        patterns += ["addon/locale/" + found for found in re.findall(r'env\.Glob\(localeDir/"(.+?\.dic)"\)', f.read())]
+    known = {os.path.normpath(path) for pattern in patterns for path in glob.glob(os.path.join(folder, pattern))}
+    return [path for ending in (".py", ".dic") for path in sources(ending) if os.path.normpath(path) not in known]
 
 
 def faults(path):
@@ -67,6 +83,11 @@ def main():
     if not paths:
         print("FAIL no Python files under %s" % ADDON)
         failures += 1
+    unknown = unknown_to_scons()
+    failures += len(unknown)
+    print("%s every file is a source of the add-on's build" % ("FAIL" if unknown else "ok  "))
+    for path in unknown:
+        print("     not " + os.path.relpath(path, ROOT))
     print("%d files, %d failed" % (len(paths), failures))
     return 1 if failures else 0
 

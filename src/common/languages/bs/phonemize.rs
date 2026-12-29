@@ -9,19 +9,22 @@ use crate::text::frontend::letters::{
 };
 use crate::text::frontend::tokenizer::{phonemize_letter_sound, rewrite_foreign};
 
-/// d + ž across a prefix boundary are two sounds (nadživjeti, podžupan).
+/// d + ž across a prefix boundary are two sounds (nadživjeti, podžupan, podžanr, podžbukni).
 fn splits_dz(w: &[char], i: usize) -> bool {
     const PREFIXES: [&str; 4] = ["nad", "pod", "od", "pred"];
-    const ROOTS: [&str; 5] = ["živ", "žnj", "žup", "žeć", "žet"];
+    const ROOTS: [&str; 10] = ["živ", "žnj", "žup", "žeć", "žet", "žal", "žanr", "žvak", "žbuk", "žarg"];
     PREFIXES.iter().any(|prefix| i + 1 == prefix.len() && starts_with(w, prefix))
         && ROOTS.iter().any(|root| has_at(w, i + 1, root))
 }
 
-/// n + j that are not the letter nj (injekcija, konjunktiv): the pattern and
-/// where its n stands.
+/// n + j that are not the letter nj (injekcija, injektor, konjunktiv): the pattern
+/// and where its n stands.
 fn splits_nj(w: &[char], i: usize) -> bool {
-    const PATTERNS: [(&str, usize); 6] =
-        [("injekc", 1), ("injic", 1), ("konjug", 2), ("konjunk", 2), ("vanjezi", 2), ("tanjug", 2)];
+    #[rustfmt::skip]
+    const PATTERNS: [(&str, usize); 8] = [
+        ("injekc", 1), ("injekt", 1), ("injic", 1), ("konjekt", 2), ("konjug", 2), ("konjunk", 2), ("vanjezi", 2),
+        ("tanjug", 2),
+    ];
     PATTERNS.iter().any(|&(pattern, n_offset)| i >= n_offset && has_at(w, i - n_offset, pattern))
 }
 
@@ -33,7 +36,15 @@ fn is_prefixes(w: &[char]) -> bool {
         "do", "is", "iz", "na", "nad", "ne", "o", "ob", "od", "ot", "po", "pod", "polu", "pre", "preo", "pri", "pro",
         "ras", "raz", "s", "sa", "samo", "u", "us", "uz", "z", "za",
     ];
-    w.is_empty() || PREFIXES.iter().any(|prefix| starts_with(w, prefix) && is_prefixes(&w[prefix.chars().count()..]))
+    // From the end, as in is_verbal_prefix() of verbs.rs: a row of u and s can be cut in
+    // very many ways, and a made-up word of forty letters took a second
+    let mut prefixes_from = vec![false; w.len() + 1];
+    prefixes_from[w.len()] = true;
+    for at in (0..w.len()).rev() {
+        prefixes_from[at] =
+            PREFIXES.iter().any(|prefix| starts_with(&w[at..], prefix) && prefixes_from[at + prefix.len()]);
+    }
+    prefixes_from[0]
 }
 
 /// Whether the "ije" at `i` before a v is jat. Most are not: the surnames in
@@ -89,13 +100,23 @@ fn is_jat_before_v(w: &[char], i: usize) -> bool {
 /// of the rules in `is_ije_diphthong()`: di-je-ce-za, pi-je-tet, Vi-jet-nam,
 /// va-ri-je-tet, au-di-jen-ci-ja, ka-ri-jes, and every word formed from dijeta
 /// (di-je-ta-lan, di-je-te-ti-čar; ISSUES.md I-141): of dijete, the child, only
-/// that form itself has the ije.
+/// that form itself has the ije. And the native prijem with its words
+/// (pri-jem-ni, pri-jem-nik; I-317), which no ekavian word stands beside.
 #[rustfmt::skip]
-const LOANS_WITH_IJE: [&str; 40] = [
+const LOANS_WITH_IJE: [&str; 53] = [
     "dijecez", "dijego", "dijet", "dijelektr", "pijedestal", "marijehamn", "bijekcij", "mijelin", "mijelit", "mijelij", "mijelo",
     "pijelit", "principijel", "arijel", "torijel", "pijemont", "rekvijem", "tantijem", "empijem", "bakterijemij", "bijenal", "trijenal",
     "ijencij", "alijenac", "higijen", "sapijens", "ficijens", "karijes", "facijes", "fijest", "sijest", "radijest", "multijezič",
-    "vijetnam", "varijet", "pijetet", "servijet", "marijet", "tonijet", "fonijet",
+    "vijetnam", "varijet", "pijetet", "servijet", "marijet", "tonijet", "fonijet", "julijet", "vilijem", "španijel",
+    "icijel", "prijem", "hacijend", "žilijen", "denijel", "gracijel", "henrijet", "đulijet", "žulijet", "harijet",
+];
+
+/// The words with the long jat that end like a form of pijem, pijemo or starijeg (ISSUES.md
+/// I-317).
+#[rustfmt::skip]
+const JAT_BEFORE_AN_ENDING: [&str; 13] = [
+    "nijem", "nijemo", "gluhonijem", "gluhonijemo", "gluhonijemu", "gluhonijemog", "srijem", "trijem", "osmijeh",
+    "podsmijeh", "gluvonijem", "gluvonijemo", "gluvonijemu",
 ];
 
 /// "ije" as the long reflex of jat is one syllable, [i̯eː] (lijep, mlijeko,
@@ -107,15 +128,20 @@ fn is_ije_diphthong(w: &[char], i: usize) -> bool {
     }
     let rest = tail(w, i + 3);
     let Some(&after) = rest.first() else { return false };
+    if is_one_of(w, &JAT_BEFORE_AN_ENDING) {
+        return true;
+    }
     if is_vowel_letter(after) || is_one_of(rest, &["m", "š", "mo"]) {
         return false;
     }
     if eq(rest, "te") {
-        // and of prijetiti, primijetiti: prijete, primijete
-        return is_one_of(
-            w,
-            &["dijete", "svijete", "cvijete", "prijete", "zaprijete", "priprijete", "primijete", "zamijete"],
-        );
+        // and of prijetiti, primijetiti: prijete, primijete; donijete, iznijete
+        // not of a name (Marije Antonijete)
+        return ends_with(w, "nijete") && !ends_with(w, "tonijete")
+            || is_one_of(
+                w,
+                &["dijete", "svijete", "cvijete", "prijete", "zaprijete", "priprijete", "primijete", "zamijete"],
+            );
     }
     // starijeg; čijeg, čijemu
     if is_one_of(rest, &["g", "ga", "mu", "h"]) && (has_vowel(&w[..i]) || w[i - 1] == 'č') {
@@ -167,10 +193,12 @@ fn is_ije_diphthong(w: &[char], i: usize) -> bool {
     if matches!(w[i - 1], 'b' | 'p') && after == 'n' {
         return false;
     }
-    // The passive participles of viti with a prefix (razvìjen, sàvijen,
-    // zàvijen, ùvijen, prìvijen, nerazvijen): vi-jen, not jat
-    if w[i - 1] == 'v' && after == 'n' && i > 1 && is_prefixes(&w[..i - 1]) {
-        return false;
+    // The passive participles of viti, whatever stands before them (razvìjen,
+    // sàvijen, òbavijen, najrazvijeniji, novorazvijen): vi-jen, not jat, which
+    // is the wreath, vijenac, and prvijenac. Until 2026-12-29 they were known
+    // by a list of prefixes without oba and naj (ISSUES.md I-317)
+    if w[i - 1] == 'v' && after == 'n' {
+        return ["nac", "nc", "nč"].iter().any(|after| starts_with(rest, after));
     }
     true
 }
@@ -226,9 +254,10 @@ pub fn phonemize(word: &mut Word) {
             && i + 1 == w.len()
             && i > 0
             && is_consonant_letter(w[i - 1])
-            && !matches!(w[i - 1], 'r' | 'l' | 'j')
+            && !matches!(w[i - 1], 'r' | 'l' | 'j' | 'n' | 'h')
         {
-            // Syllabic l/n at the end of loans: bicikl, ansambl, njutn.
+            // Syllabic l/n at the end of loans: bicikl, ansambl, njutn; not
+            // John, Rehn, Kohl, Mann, Bonn (ISSUES.md I-321).
             word.add_phone(Ph::Schwa, i, true);
             word.add_phone(consonant_phone(c), i, false);
         } else {

@@ -646,7 +646,8 @@ fn a_price_behind_a_dash_or_in_brackets_is_not_negative() {
         // A dash between numbers without a currency; digit by digit it was a
         // minus until later that day (I-111)
         ("20 - 30", "dvadeset - trideset", &range("dva nula", "tri nula")),
-        ("5 - 3 = 2", "pet - tri = dva", &range("pet", "tri = dva")),
+        // (a calculation since 2026-12-29, I-259)
+        ("5 - 3 = 2", "pet minus tri = dva", "pet minus tri = dva"),
         ("Karta - 30", "Karta - trideset", "Karta - tri nula"),
     ] {
         assert_eq!(numbers(Croatian, text), words, "{text}");
@@ -1490,9 +1491,10 @@ fn a_date_is_read_in_every_written_form() {
 }
 
 /// A period between digits that the NVDA add-on carried past NVDA's
-/// Slovenian symbol table as a one dot leader is a period again; a dot
-/// leader anywhere else is left (the number converter writes it between
-/// words).
+/// Slovenian symbol table as a one dot leader is a period again, and so is one
+/// behind a number, where NVDA makes a blank of the quotation mark that closes
+/// („do 18.2.“, ISSUES.md I-281); a dot leader anywhere else is left (the
+/// number converter writes it between words).
 #[test]
 fn a_one_dot_leader_between_digits_is_a_period() {
     use super::restore_carried_signs as restore;
@@ -1503,11 +1505,12 @@ fn a_one_dot_leader_between_digits_is_a_period() {
         (format!("3{c}14"), "3.14".to_owned()),
         (format!("192{c}168{c}1{c}1"), "192.168.1.1".to_owned()),
         (format!("ob 8{c}30"), "ob 8.30".to_owned()),
-        (format!("1{c}5{c}"), format!("1.5{c}")),
+        (format!("1{c}5{c}"), "1.5.".to_owned()),
+        (format!("3{c}  4"), "3.  4".to_owned()),
     ] {
         assert_eq!(restore(&carried), written, "{carried}");
     }
-    for text in [format!("{c}5"), format!("3{c} 4"), format!("a{c}5"), format!("tri{c}četrnaest"), "3.14".into()] {
+    for text in [format!("{c}5"), format!("a{c} 5"), format!("a{c}5"), format!("tri{c}četrnaest"), "3.14".into()] {
         assert_eq!(restore(&text), text);
     }
     assert!(matches!(restore("18.11.2026"), std::borrow::Cow::Borrowed(_)));
@@ -1543,7 +1546,22 @@ fn the_carried_signs_of_a_number_are_themselves_again() {
         ("I\u{2024}, II. i III. razred", "I., II. i III. razred"),
         ("XIX\u{2024}\u{FF0F}XX. stoljeće", "XIX./XX. stoljeće"),
         ("I\u{FF0F}II razred", "I/II razred"),
+        ("XVI\u{2024}-XVII. stoljeće", "XVI.-XVII. stoljeće"),
+        ("I\u{2024}–IV. razred", "I.–IV. razred"),
+        ("u 18. st\u{2024}, kada", "u 18. st., kada"),
+        ("u XIX. stolj\u{2024}; ako", "u XIX. stolj.; ako"),
+        ("у 18. ст\u{2024}, када", "у 18. ст., када"),
         ("u članku 5\u{2024}; ako", "u članku 5.; ako"),
+        ("„Vidimo se 18.2\u{2024}“", "„Vidimo se 18.2.“"),
+        ("»članak 5\u{2024}« i II\u{2024}«", "»članak 5.« i II.«"),
+        ("[članak 5\u{2024}] 1990\u{2024}? 1991\u{2024}!", "[članak 5.] 1990.? 1991.!"),
+        // NVDA made a blank of the quotation mark that ends there, and it comes back
+        (" Vidimo se 18.2\u{2E33}  i", " Vidimo se 18.2.“  i"),
+        ("„Imam ih 5\u{2E33}“ rekao je", "„Imam ih 5.““ rekao je"),
+        (" Ivan Pavao II\u{2E33} ", " Ivan Pavao II.“ "),
+        ("u 18. st\u{2024}", "u 18. st."),
+        ("5\u{2E33}а\u{FF0F}5\u{2E33}б разред", "5.а/5.б разред"),
+        ("70\u{FF05}-тни алкохол", "70%-тни алкохол"),
         ("Prema članku 5\u{2E33}Zakona o radu", "Prema članku 5.Zakona o radu"),
         // The period of a file name is not spoken with the punctuation off
         ("Račun 125\u{2E33}pdf", "Račun 125 pdf"),
@@ -1562,17 +1580,40 @@ fn the_carried_signs_of_a_number_are_themselves_again() {
     for text in [
         "a\u{FF0F}b",
         "C\u{2024}, B",
+        "kost\u{2024}, B",
+        "Uvod 1\u{2024}\u{2024}\u{2024}5",
         "\u{FF0F}5",
         "sto\u{FF05}",
         "\u{02DA}C",
         "\u{2E30}C",
         "a\u{2E33}b",
-        "5\u{2E33} a",
         "web\u{2011}stranica",
         "MPEG\u{2011}4",
         "a\u{066B}5",
     ] {
         assert_eq!(restore(text), text);
+    }
+}
+
+/// Behind the quotation mark that NVDA made a blank of the sentence goes on, and the number
+/// before it counts nothing there: rekao je Ivan was the noun of the fifth (ISSUES.md I-281).
+#[test]
+fn a_number_at_the_end_of_a_quotation() {
+    use super::restore_carried_signs as restore;
+    for (language, page, carried) in [
+        (Croatian, "„Imam ih 5.“ rekao je Ivan", " Imam ih 5\u{2E33}  rekao je Ivan"),
+        (Croatian, "„Kupio sam 2.“ dodaje Marko", " Kupio sam 2\u{2E33}  dodaje Marko"),
+        (Croatian, "„Stigli smo u 2026.“ piše", " Stigli smo u 2026\u{2E33}  piše"),
+        (Croatian, "Ukupno [5.] redak", "Ukupno [5\u{2E33}  redak"),
+        (Croatian, "Odjel „VI.“ radi", "Odjel  VI\u{2E33}  radi"),
+        (Serbian, "„Било је 18.2.“ каже", " Било је 18.2\u{2E33}  каже"),
+        (Slovenian, "„Imam jih 5.“ pravi Ana", " Imam jih 5\u{2E33}  pravi Ana"),
+    ] {
+        let words = |text: &str| {
+            let read = numbers(language, text).replace(['„', '“', '[', ']'], " ");
+            read.split_whitespace().collect::<Vec<_>>().join(" ")
+        };
+        assert_eq!(words(&restore(carried)), words(page), "{language:?} {page}");
     }
 }
 
@@ -5315,4 +5356,556 @@ fn a_long_line_of_decimals_is_read_at_once() {
         assert!(numbers(language, &line).len() > line.len());
         assert!(start.elapsed().as_secs() < 3, "{language:?}: {:?}", start.elapsed());
     }
+}
+
+/// Three blanks stand between two items of a screen reader, a tab between two cells of a table:
+/// nothing is counted, joined or declined over them (ISSUES.md I-268).
+#[test]
+fn numbers_of_two_items_are_two() {
+    let plain = |language, text: &str| {
+        let marks = ['\u{FDD0}', '\u{FDD1}', '\u{FDD2}'];
+        numbers(language, text).replace(marks, "").split_whitespace().collect::<Vec<_>>().join(" ")
+    };
+    for (language, text, words) in [
+        (Croatian, "stupac 2   350", "stupac dva tristo pedeset"),
+        (Croatian, "Kruh\t2\t150 €", "Kruh dva sto pedeset eura"),
+        (Croatian, "Kruh   2   150 €", "Kruh dva sto pedeset eura"),
+        (Croatian, "Rezultat 1   poveznica", "Rezultat jedan poveznica"),
+        (Croatian, "1.\tprvi zadatak", "jedan. prvi zadatak"),
+        (Croatian, "poveznica   Članak 5.   poveznica   Članak 6.", "poveznica Članak peti. poveznica Članak šesti."),
+        (Serbian, "kolona 2   350", "kolona dva trista pedeset"),
+        (Slovenian, "stolpec 2   350", "stolpec dva tristo petdeset"),
+        (Slovenian, "Program 1   gumb", "Program ena gumb"),
+        // One blank: thousands, a counted noun
+        (Croatian, "2 350 kuna", "dvije tisuće tristo pedeset kuna"),
+        (Croatian, "1 poveznica", "jedna poveznica"),
+    ] {
+        assert_eq!(plain(language, text), words, "{language:?} {text}");
+    }
+}
+
+/// The period of an abbreviation before a number is silent as with a blank (ISSUES.md I-258),
+/// and a minus behind another sign is one (I-259).
+#[test]
+fn an_abbreviation_and_a_sign_are_glued_to_a_number() {
+    for (text, spaced) in [
+        ("br.5", "br. 5"),
+        ("br.15", "br. 15"),
+        ("str.7", "str. 7"),
+        ("čl.5 zakona", "čl. 5 zakona"),
+        ("r.br.5", "r.br. 5"),
+        ("kč.br.123", "kč.br. 123"),
+        ("čl.5.st.2.", "čl. 5. st. 2."),
+    ] {
+        let words = |text| numbers(Croatian, text).split_whitespace().collect::<Vec<_>>().join(" ");
+        assert_eq!(words(text), words(spaced), "{text}");
+    }
+    assert_eq!(numbers(Slovenian, "št.5"), numbers(Slovenian, "št. 5"));
+    // The numbers of a drawing
+    assert!(!numbers(Croatian, "SK.19-ST.35").contains(". "));
+    for (text, words) in [
+        ("T=-5 °C", "T=minus pet stupnjeva Celzija"),
+        ("x<-5", "x<minus pet"),
+        ("(0,-1)", "(nula,minus jedan)"),
+        ("5-3=2", "pet minus tri=dva"),
+        ("datum=2025-12-29", "datum=dvadeset devetog \u{FDD0} dvanaestog \u{FDD0} dvije tisuće dvadeset pete"),
+    ] {
+        assert_eq!(numbers(Croatian, text), words, "{text}");
+    }
+    for text in ["2-3", "A-2", "T-2", "id=50-3", "1991-2000"] {
+        assert!(!numbers(Croatian, text).contains("minus"), "{text}");
+    }
+}
+
+/// The same readings in Croatian, Serbian and Bosnian, each with its own number words.
+fn assert_marked_southern(cases: &[(&str, &str)]) {
+    for language in SOUTHERN {
+        for (text, expected) in cases {
+            assert_marked(&[(language, text, &in_language(language, expected))]);
+        }
+    }
+}
+
+/// Clocks and programs write the day with a zero: 05. siječnja 2026. was nula pet. siječnja, the
+/// end of a sentence behind the day (ISSUES.md I-276).
+#[test]
+fn a_day_with_a_zero_before_the_name_of_its_month() {
+    assert_marked_southern(&[
+        ("05. siječnja 2026.", "petog siječnja dvije tisuće dvadeset šeste."),
+        ("ponedjeljak, 05. siječnja", "ponedjeljak, petog siječnja"),
+        ("od 01. do 05. svibnja", "od prvog do petog svibnja"),
+        ("01.-05. svibnja", "prvog do petog svibnja"),
+        ("01., 02. i 03. svibnja", "prvog, drugog i trećeg svibnja"),
+        ("05. SIJEČNJA 2026.", "petog siječnja dvije tisuće dvadeset šeste."),
+        ("05. Maja 2024.", "petog maja dvije tisuće dvadeset četvrte."),
+        ("05. januar 2026.", "peti januar dvije tisuće dvadeset šeste."),
+        ("05. јануара 2026.", "petog јануара dvije tisuće dvadeset šeste."),
+        // The zeros of anything else
+        ("05. Maja Horvat", "nula pet. Maja Horvat"),
+        ("05. mjesto", "nula pet. mjesto"),
+        ("005. svibnja", "nula nula pet. svibnja"),
+    ]);
+    assert_marked(&[
+        (Slovenian, "05. januarja 2026", "petega januarja dva tisoč šestindvajset"),
+        (Slovenian, "od 01. do 05. januarja", "od prvega do petega januarja"),
+        (Slovenian, "05. januar 2026", "peti januar dva tisoč šestindvajset"),
+        (Slovenian, "05. mesto", "nič pet. mesto"),
+    ]);
+}
+
+/// The year is the ordinal of "godine" behind the month in every case, as in the long dates of
+/// Serbian and Bosnian, and behind a month as programs shorten it (ISSUES.md I-276).
+#[test]
+fn the_year_behind_a_month_in_every_case() {
+    assert_marked_southern(&[
+        ("29. decembar 2026.", "dvadeset deveti decembar dvije tisuće dvadeset šeste."),
+        ("u srpnju 2024.", "u srpnju dvije tisuće dvadeset četvrte."),
+        ("srpanj 2024", "srpanj dvije tisuće dvadeset četvrte"),
+        ("u svibnju 2023. i 2024.", "u svibnju dvije tisuće dvadeset treće i dvije tisuće dvadeset četvrte."),
+        // A number that counts what follows is no year
+        ("u svibnju 1500 ljudi", "u svibnju tisuću petsto ljudi"),
+    ]);
+    assert_marked(&[
+        (Croatian, "5. ožu 2026.", "petog ožu dvije tisuće dvadeset šeste."),
+        (Croatian, "5. svi 2026.", "petog svi dvije tisuće dvadeset šeste."),
+        (Croatian, "5. svi su došli", "pet svi su došli"),
+        (Serbian, "5. dec 2026.", "peti dec dve hiljade dvadeset šeste."),
+        (Bosnian, "5. dec 2026.", "peti dec dvije hiljade dvadeset šeste."),
+        (
+            Serbian,
+            "(15. mart 1950. — 20. april 2020.)",
+            "(petnaesti mart hiljadu devetsto pedesete. — dvadeseti april dve hiljade dvadesete.)",
+        ),
+        (Slovenian, "5. nov. 2026", "peti nov. dva tisoč šestindvajset"),
+    ]);
+}
+
+/// The nouns in -u that are no accusative of a feminine one: u 1 trenu was u jednu trenu
+/// (ISSUES.md I-277).
+#[test]
+fn one_before_a_masculine_or_neuter_noun_in_u() {
+    assert_southern(&[
+        ("u 1 trenu", "u jednom trenu"),
+        ("na 1 dlanu", "na jednom dlanu"),
+        ("u 1 kinu", "u jednom kinu"),
+        ("u 1 podzemlju", "u jednom podzemlju"),
+        ("na 1 dobitku", "na jednom dobitku"),
+        ("u 1 gemu", "u jednom gemu"),
+        ("na 1 stranu", "na jednu stranu"),
+        ("u 1 zemlju", "u jednu zemlju"),
+        ("u 1 bitku", "u jednu bitku"),
+        ("po 1 tabletu", "po jednu tabletu"),
+        ("Popij 1 juhu", "Popij jednu juhu"),
+    ]);
+    assert_marked(&[
+        (Croatian, "u 1 minutu", "u jednu minutu"),
+        (Serbian, "u 1 minutu", "u jednom minutu"),
+        (Serbian, "na 1 minutu", "na jednu minutu"),
+        (Croatian, "na 1 posjetu", "na jednom posjetu"),
+        (Bosnian, "na 1 posjetu", "na jednu posjetu"),
+        (Serbian, "1 teritorija", "jedna teritorija"),
+        (Croatian, "naziv 1 teritorija", "naziv jednog teritorija"),
+    ]);
+}
+
+/// The gender of the noun and the word before the number show the case of an ordinal: Počinje 1.
+/// faza was prvog faza, na 3. poziciju trećem poziciju, na 2. listi dva listi (ISSUES.md I-278).
+#[test]
+fn an_ordinal_agrees_with_the_gender_of_its_noun() {
+    assert_southern(&[
+        ("Počinje 1. faza", "Počinje prva faza"),
+        ("postala je 28. članica", "postala je dvadeset osma članica"),
+        ("Rezultat 3. članka", "Rezultat trećeg članka"),
+        ("Nakon 2. svj. rata", "Nakon drugog svj. rata"),
+        ("za 1. predsjednika", "za prvog predsjednika"),
+        ("za 1. mjesta", "za prva mjesta"),
+        ("na 3. poziciju", "na treću poziciju"),
+        ("u 2. rundu", "u drugu rundu"),
+        ("na 2. mjestu", "na drugom mjestu"),
+        ("u svom 2. mandatu", "u svom drugom mandatu"),
+        ("njegovom 5. djetetu", "njegovom petom djetetu"),
+        ("na svojoj 3. sjednici", "na svojoj trećoj sjednici"),
+        ("u svojoj tek 4. kolumni", "u svojoj tek četvrtoj kolumni"),
+        ("pripada 2. generaciji", "pripada drugoj generaciji"),
+        ("na 2. listi", "na drugoj listi"),
+        ("na 1. cesti", "na prvoj cesti"),
+        ("na 1. radni dan", "na prvi radni dan"),
+        ("na 2. žuti karton", "na drugi žuti karton"),
+        ("za 1. pomoć", "za prvu pomoć"),
+        ("svoju 1. pripovijest", "svoju prvu pripovijest"),
+        ("prva i 1. stvar", "prva i prva stvar"),
+        ("proglašen je 1. igračem", "proglašen je prvim igračem"),
+        ("između 13. i 20. stupnjem", "između trinaestim i dvadesetim stupnjem"),
+        ("u 1. velikom gradu", "u prvom velikom gradu"),
+        ("s 1. brzinom", "s prvom brzinom"),
+        ("s 3. riječju", "s trećom riječju"),
+        ("1. izvješće", "prvo izvješće"),
+        ("2. nivo", "drugi nivo"),
+        ("1. kino", "prvo kino"),
+        ("1. intervju", "prvi intervju"),
+        ("na 1. derbi", "na prvi derbi"),
+    ]);
+    // The year and the ordinal of another phrase
+    assert_marked(&[(
+        Croatian,
+        "Između 1. kvartala 2011. i 1. kvartala 2012. rastao je.",
+        "Između prvog kvartala dvije tisuće jedanaeste i prvog kvartala dvije tisuće dvanaeste rastao je.",
+    )]);
+}
+
+/// The Slovenian side: v 1. letošnjem četrtletju was prvi letošnjem, končuje se 1. faza was
+/// prvega faza, 1. naslov prvih naslov (ISSUES.md I-278).
+#[test]
+fn a_slovenian_ordinal_agrees_with_its_noun() {
+    assert_slovenian(&[
+        ("v 1. letošnjem četrtletju", "v prvem letošnjem četrtletju"),
+        ("ob 90. rojstnem dnevu", "ob devetdesetem rojstnem dnevu"),
+        ("z nekdanjim 1. možem banke", "z nekdanjim prvim možem banke"),
+        ("s 1. generalnim direktorjem", "s prvim generalnim direktorjem"),
+        ("izbruhnila je 2. svetovna vojna", "izbruhnila je druga svetovna vojna"),
+        ("Leta 1914 izbruhne 1. svetovna vojna", "Leta tisoč devetsto štirinajst izbruhne prva svetovna vojna"),
+        ("se končuje 1. faza", "se končuje prva faza"),
+        ("postala 1. ženska", "postala prva ženska"),
+        ("začetek 2. dela", "začetek drugega dela"),
+        ("pojdi na 3. stran", "pojdi na tretjo stran"),
+        ("na 3. strani", "na tretji strani"),
+        ("Izberite 2. možnost", "Izberite drugo možnost"),
+        ("tečaj 1. pomoči", "tečaj prve pomoči"),
+        ("za 1. odločitev", "za prvo odločitev"),
+        ("1. odločitev", "prva odločitev"),
+        ("1. uspeh", "prvi uspeh"),
+        ("1. naslov", "prvi naslov"),
+        ("1. dom", "prvi dom"),
+        ("1. sistem", "prvi sistem"),
+        ("sodišči 1. stopnje", "sodišči prve stopnje"),
+        ("1. življenje", "prvo življenje"),
+        ("za 1. tri mesece", "za prve tri mesece"),
+        ("v 1. ustavi", "v prvi ustavi"),
+        ("1. ustavi avto", "ena. ustavi avto"),
+    ]);
+}
+
+/// The dashes of typography end a word as the hyphen does: lipnja–31 was one word and no month
+/// (ISSUES.md I-279).
+#[test]
+fn a_dash_written_on_to_a_word_ends_it() {
+    assert_marked_southern(&[
+        ("1. lipnja–31. kolovoza", "prvog lipnja – trideset prvog kolovoza"),
+        ("od 1. lipnja–31. kolovoza", "od prvog lipnja do trideset prvog kolovoza"),
+        ("od 1. lipnja – 31. kolovoza", "od prvog lipnja do trideset prvog kolovoza"),
+        ("1. lipnja-31. kolovoza", "prvog lipnja – trideset prvog kolovoza"),
+        ("6 mjeseci–2 godine", "šest mjeseci – dvije godine"),
+        ("Ponedjeljak–petak 8.00-16.00", "Ponedjeljak–petak osam ¦ nula nula do šesnaest ¦ nula nula"),
+        ("pon–pet: 08-16", "pon–pet: osam do šesnaest"),
+        // Not two parts of a sentence, nor a name
+        ("Kašnjenje od 5 minuta - 2 boda", "Kašnjenje od pet minuta - dva boda"),
+        ("A–2", "A– dva"),
+    ]);
+    assert_marked(&[
+        (Slovenian, "od 1. junija–31. avgusta", "od prvega junija do enaintridesetega avgusta"),
+        (Slovenian, "6 mesecev–2 leti", "šest mesecev – dve leti"),
+    ]);
+}
+
+/// An adjective shows the case of 1, and so does the instrumental without a preposition: u 1
+/// velikoj sobi was u jedan velikoj sobi, 1 klikom jedan klikom (ISSUES.md I-280).
+#[test]
+fn one_before_an_adjective_or_an_instrumental() {
+    assert_southern(&[
+        ("u 1 velikoj sobi", "u jednoj velikoj sobi"),
+        ("na 1 drugom uređaju", "na jednom drugom uređaju"),
+        ("od 1 velikog stola", "od jednog velikog stola"),
+        ("s 1 dobrom prijateljicom", "s jednom dobrom prijateljicom"),
+        ("s 1 dobrim prijateljem", "s jednim dobrim prijateljem"),
+        ("s 1 brzinom", "s jednom brzinom"),
+        ("Kupite 1 klikom", "Kupite jednim klikom"),
+        ("Drži 1 rukom", "Drži jednom rukom"),
+        ("veličina 1 segmenta", "veličina jednog segmenta"),
+        ("Niti 1 manžeta", "Niti jedna manžeta"),
+        ("u 1 novi sustav", "u jedan novi sustav"),
+        ("1 prijedlog", "jedan prijedlog"),
+        ("na 1 broj", "na jedan broj"),
+        ("1 biolog", "jedan biolog"),
+        ("1 sistem", "jedan sistem"),
+        ("1 izvješće", "jedno izvješće"),
+        ("1 nivo", "jedan nivo"),
+        ("1 kino", "jedno kino"),
+        ("1 intervju", "jedan intervju"),
+        ("1 update", "jedan update"),
+    ]);
+}
+
+/// What stands between the number and what it counts: an adverb, an abbreviation, the first
+/// part of a compound; and a text of capitals (ISSUES.md I-280).
+#[test]
+fn what_is_counted_behind_an_adverb_an_abbreviation_and_a_hyphen() {
+    assert_southern(&[
+        ("1 veoma dobra osoba", "jedna veoma dobra osoba"),
+        ("2 ručno dodane datoteke", "dvije ručno dodane datoteke"),
+        ("1 potpuno nov stan", "jedan potpuno nov stan"),
+        ("1 malo jače", "jedan malo jače"),
+        ("2 e-poruke", "dvije e-poruke"),
+        ("1 web-stranica", "jedna web-stranica"),
+        ("1. e-poruka", "prva e-poruka"),
+        ("3. glazbeno-scenski recital", "treći glazbeno-scenski recital"),
+        ("2 SMS poruke", "dvije SMS poruke"),
+        ("1 PDF datoteka", "jedna PDF datoteka"),
+        ("2 web stranice", "dvije web stranice"),
+        ("2 GB memorije", "dva GB memorije"),
+        ("1 MS Word dokument", "jedan MS Word dokument"),
+        ("32 ms", "trideset dvije ms"),
+        ("2 CD-a", "dva CD-a"),
+        ("2 on-line tečaja", "dva on-line tečaja"),
+        ("POGINULE 2 OSOBE", "POGINULE dvije OSOBE"),
+        ("U 1 ZIMSKOJ NOĆI", "U jednoj ZIMSKOJ NOĆI"),
+        ("2 GB MEMORIJE", "dva GB MEMORIJE"),
+        ("2 КМ", "dvije КМ"),
+        ("2 КМ ОД ГРАДА", "dva КМ ОД ГРАДА"),
+        ("100tinjak ljudi", "stotinjak ljudi"),
+    ]);
+    assert_slovenian(&[
+        ("1 e-sporočilo", "eno e-sporočilo"),
+        ("1 zelo lep dan", "en zelo lep dan"),
+        ("2 ročno dodani datoteki", "dve ročno dodani datoteki"),
+        ("2 OSEBI UMRLI", "dve OSEBI UMRLI"),
+    ]);
+}
+
+/// A name, a document's number, a chain and a product are no ranges, and the zero of an hour is
+/// not read before the word of time (ISSUES.md I-280).
+#[test]
+fn names_chains_products_and_hours() {
+    assert_marked_southern(&[
+        ("Core i7-8700", "Core i sedam-osam tisuća sedamsto"),
+        ("Zapisnik 12-2023", "Zapisnik dvanaest-dvije tisuće dvadeset tri"),
+        ("Formacija 4-2-3-1", "Formacija četiri-dva-tri-jedan"),
+        ("1-0-1", "jedan-nula-jedan"),
+        ("2-3 dana", "dva do tri dana"),
+        ("2-3-dnevni", "dvodnevni do trodnevni"),
+        ("50-100 kuna", "pedeset do sto kuna"),
+        ("[a-z0-9]", "[a-z nula do devet]"),
+        ("20x30x40 cm", "dvadeset puta trideset puta četrdeset cm"),
+        ("Radi od 08 do 16 sati", "Radi od osam do šesnaest sati"),
+        ("u 08 h", "u osam h"),
+        ("8 h 05 min", "osam h nula pet min"),
+        (
+            "Radno vrijeme: 8.00 - 12.00 i 13.00 - 16.00",
+            "Radno vrijeme: osam ¦ nula nula do dvanaest ¦ nula nula i trinaest ¦ nula nula do šesnaest ¦ nula nula",
+        ),
+        ("≈20 EUR", "≈ dvadeset eura"),
+        ("1 000 000 000 000 000", "bilijarda"),
+    ]);
+    assert_marked(&[
+        (Slovenian, "Zapisnik 12-2023", "Zapisnik dvanajst-dva tisoč triindvajset"),
+        (Slovenian, "20x30x40 cm", "dvajsetkrat tridesetkrat štirideset cm"),
+        (Slovenian, "ob 08. uri", "ob osmi uri"),
+    ]);
+}
+
+/// The preposition before an adjective governs the number too: v zadnjih 5 letih was pet; the
+/// genitive plurals of dan and of what has no other such form (ISSUES.md I-280).
+#[test]
+fn a_slovenian_number_in_an_oblique_case() {
+    assert_slovenian(&[
+        ("v zadnjih 5 letih", "v zadnjih petih letih"),
+        ("v vseh 24 sodelujočih državah", "v vseh štiriindvajsetih sodelujočih državah"),
+        ("pred zadnjimi 3 leti", "pred zadnjimi tremi leti"),
+        ("prvih 5 dni", "prvih pet dni"),
+        ("za zadnjih 5 let", "za zadnjih pet let"),
+        ("na rekordnih 640 bazičnih točk", "na rekordnih šeststo štirideset bazičnih točk"),
+        ("ob 25 milijonih evrov", "ob petindvajsetih milijonih evrov"),
+        ("s prejšnjih 40 na 20", "s prejšnjih štirideset na dvajset"),
+        ("do 3 dni", "do treh dni"),
+        ("od 3 do 5 dni", "od treh do petih dni"),
+        ("Brisanje 3 datotek", "Brisanje treh datotek"),
+        ("z 2 novima modeloma", "z dvema novima modeloma"),
+        ("v 1 novem oknu", "v enem novem oknu"),
+        ("z 1 novim oknom", "z enim novim oknom"),
+        ("od 1 novega okna", "od enega novega okna"),
+        ("1 kolega", "en kolega"),
+    ]);
+}
+
+/// The digit of an earlier number is no sign of a telephone: Od 5 000 do 10 000 kuna was deset
+/// nula nula nula (ISSUES.md I-303).
+#[test]
+fn thousands_behind_another_number() {
+    assert_southern(&[
+        ("Od 5 000 do 10 000 kuna", "Od pet tisuća do deset tisuća kuna"),
+        ("Pad s 15 000 na 12 000", "Pad s petnaest tisuća na dvanaest tisuća"),
+        ("Između 500 i 1 000 kuna", "Između petsto i tisuću kuna"),
+        ("+10 000 ljudi", "+deset tisuća ljudi"),
+        ("2 100-gramska paketa", "dva stogramska paketa"),
+    ]);
+    assert_slovenian(&[
+        ("Od 5 000 do 10 000 evrov", "Od pet tisoč do deset tisoč evrov"),
+        ("Med 500 in 1 000 ljudi", "Med petsto in tisoč ljudi"),
+    ]);
+    for language in [Croatian, Serbian, Bosnian, Slovenian] {
+        assert!(numbers(language, "+385 123 456 789").contains(','), "{language:?}");
+    }
+}
+
+/// A Cyrillic capital says no more than a Latin one, and stands before the letters of a
+/// designation as one (ISSUES.md I-304, I-280).
+#[test]
+fn a_cyrillic_capital_before_a_number() {
+    for language in SOUTHERN {
+        for (text, expected) in [
+            ("У Београду 10 000 људи", "У Београду deset tisuća људи"),
+            ("У Загребу 2 особе", "У Загребу dvije особе"),
+            ("а Ана 1 књигу", "а Ана jednu књигу"),
+            ("Марко је 3. по реду", "Марко је treći по реду"),
+            ("ДОЛАЗИМ У 5", "ДОЛАЗИМ У pet"),
+        ] {
+            assert_marked(&[(language, text, &in_language(language, expected))]);
+        }
+        for text in ["А1", "Пут А1", "К2"] {
+            assert!(numbers(language, text).contains(LETTER_CODE_MARK), "{language:?} {text}");
+        }
+    }
+    assert_marked(&[
+        (Serbian, "почетком 19. ст.", "почетком devetnaestog stoleća."),
+        (Serbian, "у 19. ст.", "у devetnaestom stoleću."),
+        (Bosnian, "почетком 19. ст.", "почетком devetnaestog stoljeća."),
+    ]);
+}
+
+/// A quotation mark, a bullet and a dash open a sentence as its beginning does (ISSUES.md I-305).
+#[test]
+fn a_mark_that_opens_a_sentence_before_a_number() {
+    assert_slovenian(&[
+        ("»Imam 10 000 evrov.«", "»Imam deset tisoč evrov.«"),
+        ("»V 2 dneh bo konec.«", "»V dveh dneh bo konec.«"),
+        ("• Dodaj 2 žlici", "• Dodaj dve žlici"),
+        ("– Dodaj 2 žlici", "– Dodaj dve žlici"),
+        ("„Imam 1 hčer“", "„Imam eno hčer“"),
+        ("(Imam 2 hčeri)", "(Imam dve hčeri)"),
+        ("Imam Pentium 2 doma", "Imam Pentium dva doma"),
+        ("iz &KDE 2 ali", "iz &KDE dva ali"),
+    ]);
+    assert_southern(&[
+        ("• Pripremi 1-2 šalice", "• Pripremi jednu do dvije šalice"),
+        ("„Pripremi 1-2 šalice“", "„Pripremi jednu do dvije šalice“"),
+        ("• Ima 1-2 greške", "• Ima jedna do dvije greške"),
+        ("„Učenici 3, 4. i 5. razreda“", "„Učenici trećeg, četvrtog i petog razreda“"),
+    ]);
+}
+
+/// A colon without a digit behind it is that of the sentence (ISSUES.md I-306).
+#[test]
+fn a_colon_right_behind_a_number() {
+    assert_marked_southern(&[
+        ("bilo ih je 10.000: 6.000 žena", "bilo ih je deset tisuća: šest tisuća žena"),
+        ("Cijena 20 EUR: niska", "Cijena dvadeset eura: niska"),
+        ("€20: niska", "dvadeset eura: niska"),
+        ("Raspon 1,5–2,5: mali", "Raspon jedan zarez pet do dva zarez pet: mali"),
+        ("Sastanak u 14.45: dvorana 3", "Sastanak u četrnaest ¦ četrdeset pet: dvorana tri"),
+        ("Stanje 10 000: dobro", "Stanje deset tisuća: dobro"),
+        ("7. listopada 2026: početak", "sedmog listopada dvije tisuće dvadeset šeste: početak"),
+        ("1:500", "jedan:petsto"),
+        ("10:30", "deset ¦ trideset"),
+    ]);
+    assert_marked(&[
+        (Slovenian, "Ob 8.30: zajtrk", "Ob osmih ¦ trideset: zajtrk"),
+        (Slovenian, "Bilo jih je 10.000: 6.000 žensk", "Bilo jih je deset tisoč: šest tisoč žensk"),
+    ]);
+    for language in [Croatian, Serbian, Bosnian, Slovenian] {
+        assert!(numbers(language, "091 234 5678: Ivan").contains(','), "{language:?}");
+    }
+}
+
+/// A date behind the name of a pope or a king is none of his number (ISSUES.md I-307).
+#[test]
+fn a_date_behind_the_name_of_a_ruler() {
+    assert_marked_southern(&[
+        (
+            "Papa Franjo 21.4.2025. preminuo je",
+            "Papa Franjo dvadeset prvog ¦ četvrtog ¦ dvije tisuće dvadeset pete preminuo je",
+        ),
+        ("Papa Ivan Pavao 2. pisao je", "Papa Ivan Pavao drugi pisao je"),
+    ]);
+}
+
+/// A number with its thousands and its decimals in brackets or before a unit is the number it is
+/// without them, in Slovenian too (ISSUES.md I-308).
+#[test]
+fn slovenian_grouped_decimals_in_brackets_and_before_a_unit() {
+    assert_slovenian(&[
+        ("(1.234,56)", "(tisoč dvesto štiriintrideset celih šestinpetdeset)"),
+        ("(-1.234,56)", "(minus tisoč dvesto štiriintrideset celih šestinpetdeset)"),
+        ("1.234,56kg", "tisoč dvesto štiriintrideset celih šestinpetdeset kg"),
+        ("(1.234,56 EUR)", "minus tisoč dvesto štiriintrideset celih šestinpetdeset evra"),
+    ]);
+    assert_southern(&[("(1.234,56)", "(tisuću dvjesto trideset četiri zarez pedeset šest)")]);
+}
+
+/// Only the first of many zeros can begin an hour or a day (ISSUES.md I-276, I-280).
+#[test]
+fn a_long_row_of_zeros_is_read_at_once() {
+    let zeros = "0".repeat(200_000);
+    for language in [Croatian, Slovenian] {
+        let start = std::time::Instant::now();
+        assert!(!numbers(language, &zeros).is_empty());
+        assert!(start.elapsed().as_secs() < 3, "{language:?}: {:?}", start.elapsed());
+    }
+}
+
+/// A line of Windows ends as any other does, before its carriage return.
+#[test]
+fn slovenian_lines_that_end_with_a_carriage_return() {
+    for text in ["Pridi ob 5", "Imam 2", "Datoteka št. 2.", "Imam 1", "Pogrešam 5.", "Naloga 2"] {
+        let (unix, windows) = (format!("{text}\nKonec"), format!("{text}\r\nKonec"));
+        assert_eq!(numbers(Slovenian, &windows).replace('\r', ""), numbers(Slovenian, &unix), "{text}");
+    }
+}
+
+/// What the lists of I-276, I-278, I-280, I-303 and I-306 had wrong and the rules before them right.
+#[test]
+fn nouns_labels_and_adverbs_that_the_agreement_leaves_alone() {
+    assert_southern(&[
+        ("zapovjednik 3. bataljuna", "zapovjednik trećeg bataljuna"),
+        ("zastupnici 9. saziva", "zastupnici devetog saziva"),
+        ("na 3. kolosijeku", "na trećem kolosijeku"),
+        ("u 2. bojni", "u drugoj bojni"),
+        ("zapovijeda 2. bojnom", "zapovijeda drugom bojnom"),
+        ("s 2. isparivačem količinu", "s drugim isparivačem količinu"),
+        ("umro 10. muharema", "umro desetog muharema"),
+        ("objavljeno 20. sječnja 2018.", "objavljeno dvadesetog sječnja dvije tisuće osamnaest."),
+        ("5. sijecnja 2020.", "petog sijecnja dvije tisuće dvadesete."),
+        ("18. maj 1964. godina", "osamnaesti maj tisuću devetsto šezdeset četvrta godina"),
+        ("u ožujku 2007 godine", "u ožujku dvije tisuće sedme godine"),
+        ("Plata u junu 1200 KM", "Plata u junu tisuću dvjesto KM"),
+        ("protiv broja 1 svjetskog tenisa", "protiv broja jedan svjetskog tenisa"),
+        ("Članka 21 kaznenog zakona", "Članka dvadeset jedan kaznenog zakona"),
+        ("Greška 21 prilikom prijave", "Greška dvadeset jedan prilikom prijave"),
+        ("Pronađena 1 poznata mreža", "Pronađena jedna poznata mreža"),
+        ("1 SMS košta 10 kuna", "jedan SMS košta deset kuna"),
+        ("1 video tjedno", "jedan video tjedno"),
+        ("1 audio staza", "jedna audio staza"),
+        ("2 video igre", "dvije video igre"),
+        ("1 online usluga", "jedna online usluga"),
+        ("1 online tečaj", "jedan online tečaj"),
+        ("s 1 žumanjkom", "s jednim žumanjkom"),
+        ("na 1 listi", "na jednoj listi"),
+        ("Do 15. pošaljite zahtjev", "Do petnaestog pošaljite zahtjev"),
+        ("1. pošaljite zahtjev", "jedan. pošaljite zahtjev"),
+        ("više od 30 godina - 1984. godine", "više od trideset godina - tisuću devetsto osamdeset četvrte godine"),
+        ("u trajanju od 7 dana - 5 dana prije", "u trajanju od sedam dana - pet dana prije"),
+        ("od 5 dana - 7 dana", "od pet dana do sedam dana"),
+        ("KORAK 2 ODABERITE", "KORAK dva ODABERITE"),
+        ("1 SLO ROGELJ", "jedan SLO ROGELJ"),
+    ]);
+    assert_slovenian(&[
+        ("v 1 sistemu", "v enem sistemu"),
+        ("iz odstavka 1 tega člena", "iz odstavka ena tega člena"),
+        ("Igralec 2 nima kart", "Igralec dva nima kart"),
+        ("Imam 2 doma", "Imam dva doma"),
+        ("2 sistema", "dva sistema"),
+        ("Half-Life 2 je igra", "Half-Life dva je igra"),
+        ("2. bataljon 506. polka", "drugi bataljon petsto šestega polka"),
+        ("po 35 tednih dvojčkov", "po petintridesetih tednih dvojčkov"),
+        ("dne 5. okrobra 2020", "dne petega okrobra dva tisoč dvajset"),
+        ("Do 15. pošljite vlogo", "Do petnajstega pošljite vlogo"),
+    ]);
 }

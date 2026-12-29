@@ -56,6 +56,31 @@ enum DictionaryType: String, CaseIterable, Identifiable {
         guard let dot = name.lastIndex(of: ".") else { return "\(name)_\(language.shortCode)" }
         return "\(name[..<dot])_\(language.shortCode)\(name[dot...])"
     }
+
+    /// The keys of an entry's two texts, what is matched and what is said for
+    /// it, in the order the engine tries them: `Kind::entry_keys()` in
+    /// src/common/dictionary/mod.rs, change the two together. The manual shows
+    /// the spelling dictionary with `character` and `pronunciation`, the
+    /// editors of every platform save `grapheme` and `phoneme`.
+    var entryKeys: (matched: [String], replacement: [String]) {
+        switch self {
+        case .main: return (["grapheme"], ["phoneme"])
+        case .spelling: return (["character", "grapheme"], ["pronunciation", "phoneme"])
+        case .emoji: return (["emoji", "grapheme"], ["text", "phoneme"])
+        case .accents: return ([], [])
+        }
+    }
+}
+
+/// A dictionary file that is there and cannot be read. It is not written
+/// either, or what the user has in it would be lost.
+struct UnreadableDictionaryError: LocalizedError {
+    let fileName: String
+
+    var errorDescription: String? {
+        String(localized:
+            "The dictionary file \(fileName) cannot be read. It cannot be edited here and stays as it is.")
+    }
 }
 
 final class DictionaryStore: @unchecked Sendable {
@@ -95,15 +120,10 @@ final class DictionaryStore: @unchecked Sendable {
     /// A missing file yields an empty list. An accent lexicon entry with
     /// neither a word nor a verb is dropped; in the file of one language an
     /// entry without a language is of that language, as the engine reads it.
+    /// Throws for a file that cannot be read.
     func load(_ type: DictionaryType, language fileLanguage: Language? = nil) throws -> [DictionaryEntry] {
         try queue.sync {
-            let url = fileURL(for: type, language: fileLanguage)
-            guard FileManager.default.fileExists(atPath: url.path) else { return [] }
-            let data = try Data(contentsOf: url)
-            guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let entries = root["entries"] as? [[String: Any]] else {
-                return []
-            }
+            let entries = try Self.entries(in: fileURL(for: type, language: fileLanguage))
             if type == .accents {
                 // A hand-written entry with both a word and a verb, which the
                 // engine rejects, is listed as a word and a verb, so that
@@ -124,11 +144,12 @@ final class DictionaryStore: @unchecked Sendable {
                     return result
                 }
             }
+            let keys = type.entryKeys
             return entries.compactMap { raw in
-                guard let grapheme = raw["grapheme"] as? String, !grapheme.isEmpty else { return nil }
+                guard let grapheme = Self.text(of: raw, keys.matched) else { return nil }
                 return DictionaryEntry(
                     grapheme: grapheme,
-                    phoneme: raw["phoneme"] as? String ?? "",
+                    phoneme: Self.text(of: raw, keys.replacement) ?? "",
                     caseSensitive: raw["caseSensitive"] as? Bool ?? false,
                     wholeWord: raw["wholeWord"] as? Bool ?? true,
                     comment: raw["comment"] as? String ?? ""
@@ -137,10 +158,40 @@ final class DictionaryStore: @unchecked Sendable {
         }
     }
 
+    /// The entry objects of a dictionary file; none where there is no file yet.
+    ///
+    /// On the Mac the files can be edited by hand, and copied from Windows or
+    /// Linux. The engine forgives comments and a comma behind the last entry,
+    /// which JSON5 has and JSON does not, and it passes over an element that is
+    /// no object. Until 2026-12-29 (ISSUES.md I-294) the editor listed nothing
+    /// of such a file, and the next save left the one new entry in it.
+    private static func entries(in url: URL) throws -> [[String: Any]] {
+        guard FileManager.default.fileExists(atPath: url.path) else { return [] }
+        let unreadable = UnreadableDictionaryError(fileName: url.lastPathComponent)
+        guard let data = try? Data(contentsOf: url) else { throw unreadable }
+        // An empty file, or one of blanks and line breaks, has nothing to lose
+        guard data.contains(where: { !" \t\r\n".utf8.contains($0) }) else { return [] }
+        guard let root = (try? JSONSerialization.jsonObject(with: data))
+            ?? (try? JSONSerialization.jsonObject(with: data, options: .json5Allowed))
+        else { throw unreadable }
+        let entries = (root as? [String: Any])?["entries"] as? [Any] ?? []
+        return entries.compactMap { $0 as? [String: Any] }
+    }
+
+    /// The first of `keys` that holds a text in an entry.
+    private static func text(of entry: [String: Any], _ keys: [String]) -> String? {
+        for key in keys {
+            if let text = entry[key] as? String, !text.isEmpty { return text }
+        }
+        return nil
+    }
+
     /// Writes the file of a dictionary for one language, or for every
-    /// language (nil).
+    /// language (nil). Throws, and writes nothing, where there is a file that
+    /// cannot be read.
     func save(_ entries: [DictionaryEntry], type: DictionaryType, language: Language? = nil) throws {
         try queue.sync {
+            _ = try Self.entries(in: fileURL(for: type, language: language))
             var serialized: [[String: Any]] = []
             for entry in entries {
                 if type == .accents {

@@ -43,8 +43,8 @@ Linux only. It needs `msgfmt` (gettext) and Python with `markdown` (`pip install
 ## How the driver differs from NVDA's
 
 - **A pause at the start of an item is fed as `player.feed(None, size)`.** Linda, as NVDA, takes the silence out of the start of what is fed after `idle()` or `stop()` (`speech.trimLeadingSilence`), and zero bytes are silence to it. `feed(None, size)` is kept whole.
-- **The text is rewritten in front of `speech.speech.processText()`** (`_speechFilter.ProcessTextHook`), not in `filter_speechSequence`, where NVDA 2024.2 and later get it. What goes through that filter is also what Linda copies as the last spoken text and shows in braille and in the speech viewer: an address there had U+2024 for its periods.
-- A stop is checked after every `feed()` too, and a stale item stops the player again, so nothing is heard after a cancel.
+- **The text is rewritten in front of `characterProcessing.processSpeechSymbols()`** (`_speechFilter.ProcessTextHook`), behind the user's speech dictionaries, as in NVDA since 2026-12-29 (I-283); only the soft hyphens go before them, in front of `speech.speech.processText()`. Nothing is done in `filter_speechSequence`: what goes through that filter is also what Linda copies as the last spoken text and shows in braille and in the speech viewer, where an address had U+2024 for its periods.
+- A stop is checked after every `feed()` too, and a stale item stops the player again, so nothing is heard after a cancel (NVDA's driver does the same since 2026-12-29, I-286).
 - `terminate()` calls the base class last, and takes the hooks out first.
 - `~/.config/Laprdus/settings.json` is only read: emoji, the spelling pause, the switches that force the rate, pitch and volume, and whether the user's dictionaries are used. Nothing is taken over from it once, as NVDA's driver does from the Configurator.
 - The user's dictionaries and `settings.json` are looked at before every text and read again when one has changed: by time, inode and size, since every file Nix puts there has the time of 1970.
