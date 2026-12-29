@@ -66,10 +66,9 @@ Left for later (Roman numerals):
 
 ## A seventeenth code review of `beta` (2026-12-28)
 
-Nineteen findings, I-236 to I-254, all in the reading of numbers, all fixed on 2026-12-28 (d17ae7be). The maintainer confirmed I-237 to I-247 and I-249 to I-254 by ear on 2026-12-29, in Croatian and in Slovenian (`Laprdus test 2026-12-29.txt`). Left to confirm:
+Nineteen findings, I-236 to I-254, all in the reading of numbers, all fixed on 2026-12-28 (d17ae7be). The maintainer confirmed I-237 to I-254 by ear on 2026-12-29, in Croatian and in Slovenian, with *prvo finale*, their decision of that day (`Laprdus test 2026-12-29.txt` and `2026-12-29 2.txt`). Left to confirm:
 
 1. [x] Long lines of numbers with commas, with nothing to hear (I-236; d17ae7be)
-2. [x] *1. finale* is *prvo finale*, as *1. polufinale* is *prvo polufinale* (I-248; the maintainer's decision of 2026-12-29; the commit of this entry)
 
 Left for later:
 

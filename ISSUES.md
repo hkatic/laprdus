@@ -23,18 +23,6 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
-### I-248 *1. polufinale* was *prve polufinale*, and *1. finale* was *prvi finale*
-
-- **Where:** every platform; all four languages
-- **Reported:** a seventeenth code review of `beta`, 2026-12-28; *finale* by the maintainer, 2026-12-29
-- **Was:** *polufinale, četvrtfinale* were read as the genitive of a feminine noun, the Slovenian *polfinale* too. *Finale* was masculine, as in Školski rječnik (decided with I-50)
-- **Now:** *prvo finale, prvo polufinale, drugo četvrtfinale, jedno finale*. The maintainer chose *prvo finale*, as the newspapers write it: *finale* about 100 times to 1, *polufinale* 123 times to 10 (SETimes, WikiMatrix, Tilde MODEL). Slovenian stays masculine, *prvi finale, prvi polfinale* (SSKJ²; *veliki finale* 33 times to none)
-- **Checked:** the 1,704 lines with *final* in the corpora, old against new: one changed, *četrdeset prvo po redu finale*; no Slovenian one
-- **Tests:** `the_gender_of_finals` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** d17ae7be (*polufinale*) and the commit of this entry (*finale*)
-- **Confirmed by ear**, 2026-12-29: *1. polufinale*, Slovenian *1. polfinale*
-- **To confirm:** *Sutra je 1. finale*
-
 ### I-236 A long line of numbers with commas was read for seconds
 
 - **Where:** every platform; all four languages
