@@ -599,6 +599,10 @@ def test_signs():
         ("10%-20%", "10%s%s20%s" % (r, h, r), 200),
         ("1,5 %–2 %", "1,5 %s–2 %s" % (r, r), 200),
         ("od 10 % - 20 %", "od 10 %s - 20 %s" % (r, r), 200),
+        ("od 10 %  - 20 %", "od 10 %s  - 20 %s" % (r, r), 200),
+        # A share before a price is no range (I-262)
+        ("Popust od 20% - 49,99 €", "Popust od 20%s - 49,99 €" % r, 200),
+        ("Popust od 20 % – €50", "Popust od 20 %s – €50" % r, 200),
         ("70%-tni alkohol", "70%s-tni alkohol" % r, 200),
         ("5 %-na raztopina", "5 %s-na raztopina" % r, 200),
         ("70%-en alkohol", "70%s-en alkohol" % r, 200),
@@ -665,7 +669,7 @@ def test_signs():
     check("a range of degrees with a hyphen", out("5°-10° i 3°") == "5%s%s10%s i 3°" % (d, h, d))
     # A sign no number is read by is NVDA's
     for text in (
-        "20 %", "5 + 3", "5 °", "10 % - 20 %", "20 % - novo", "20 %-popust", "10-15", "-5", "datoteka.txt", "konec.", "A/B", "PS/2", "1. mjesto",
+        "20 %", "5 + 3", "5 °", "10 % - 20 %", "20 % - novo", "od 20 % - novo", "od 20 % do 49 €", "20 %-popust", "10-15", "-5", "datoteka.txt", "konec.", "A/B", "PS/2", "1. mjesto",
         "2.5", "2,5", "https://a.hr/b", "10–15", "3 - 2", "°C", "360° pogled", "20 °Č",
         "II. razred", "HI./XX", "I/O", "Vitamin C., B", "HI.-XX", "itd., a", "10. kost., a",
         # No thousands: 1_000 is one number, and these are none

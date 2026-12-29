@@ -73,7 +73,13 @@ _PERCENT_RANGE = re.compile("(?<=[0-9])([ \u00a0]?)%([-–][0-9][0-9.,]*[ \u00a0
 # од 10 % - 20 % (ISSUES.md I-242)
 _PERCENT_SPACED_RANGE = re.compile(
 	"(?<!\\w)((?:od|između|med|од|између)[ \u00a0][0-9][0-9.,]*[ \u00a0]?)%"
-	"([ \u00a0][-–][ \u00a0][0-9][0-9.,]*[ \u00a0]?)%", re.I
+	"([ \u00a0]+[-–][ \u00a0]+[0-9][0-9.,]*[ \u00a0]?)%", re.I
+)
+# od 20% - 49,99 €: behind the same words a share is no range with what has another unit, and
+# without its sign it was one, od dvadeset do četrdeset devet eura (ISSUES.md I-262)
+_PERCENT_BEFORE_OTHER = re.compile(
+	"(?<!\\w)((?:od|između|med|од|између)[ \u00a0][0-9][0-9.,]*[ \u00a0]?)%"
+	"(?=[ \u00a0]+[-–][ \u00a0]+(?:[€$£][ \u00a0]?)?[0-9])", re.I
 )
 # 70%-tni, 5 %-na, 70%-тни: one word, and no sign to name (ISSUES.md I-252)
 _PERCENT_ENDING = re.compile("(?<=[0-9])([ \u00a0]?)%(?=-(?:t?n[a-z]{1,3}|t?en|т?н[а-џ]{1,3})(?!\\w))", re.I)
@@ -177,6 +183,7 @@ def carried_signs(text, level, slovenian=False):
 		text = _BRACKET[some].sub("", text)
 		text = _PERCENT_RANGE.sub("\\1" + PERCENT + "\\2" + PERCENT, text)
 		text = _PERCENT_SPACED_RANGE.sub("\\1" + PERCENT + "\\2" + PERCENT, text)
+		text = _PERCENT_BEFORE_OTHER.sub("\\1" + PERCENT, text)
 		text = _PERCENT_ENDING.sub("\\1" + PERCENT, text)
 		text = _PERIOD_BEFORE_DASH.sub(PERIOD, text)
 		text = _ROMAN_PERIOD_BEFORE_DASH.sub("\\1" + PERIOD, text)

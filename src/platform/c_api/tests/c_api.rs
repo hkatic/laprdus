@@ -1845,7 +1845,7 @@ fn what_one_call_sets_the_others_know() {
     let (one, other) = (Engine::formant("zvonko"), Engine::formant("zvonko"));
     let lexicon = |word: &str| format!(r#"{{"entries": [{{"word": "{word}"}}]}}"#);
     assert_eq!(one.load_accent_lexicon_from_memory(&lexicon("kontr'o:l*")), LAPRDUS_OK);
-    assert_eq!(other.load_accent_lexicon_from_memory(&lexicon("kontrola")), LAPRDUS_ERROR_LOAD_FAILED);
+    assert_eq!(other.load_accent_lexicon_from_memory(&lexicon("kontr'o'la")), LAPRDUS_ERROR_LOAD_FAILED);
     // SAFETY: live handles.
     let (first, second) =
         unsafe { (laprdus_get_accent_lexicon_report(one.0), laprdus_get_accent_lexicon_report(other.0)) };
