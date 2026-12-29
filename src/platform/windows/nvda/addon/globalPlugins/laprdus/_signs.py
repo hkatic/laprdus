@@ -43,6 +43,15 @@
 # user's level says that they are not named: a sign between two numbers gets blanks
 # of its own, and the bracket before a plus goes.
 #
+# And the end of a sentence (ISSUES.md I-325): NVDA leaves . and ! alone before a blank and
+# before ” " ' and ), and drops them before every other mark and all but one of a row:
+#
+#   Hvala!👍              "Hvala  palac gore"     no exclamation, no pause
+#   „Idemo.“ rekla je     " Idemo   rekla je"     one sentence
+#   Super!!! Idemo.       "Super    Idemo."
+#
+# sentence_ends() writes the blank, and one mark for the row.
+#
 # No NVDA module is imported here. Python 3.7 (NVDA 2019.3).
 import re
 
@@ -93,7 +102,7 @@ _PERIOD_BEFORE_COMMA = re.compile("(?<=[0-9])\\.(?=%s)" % _ENDS)
 # engine could not know that the sentence ends there, and read peti rekao. This carrier says so
 _PERIOD_BEFORE_CLOSING = re.compile("((?<=[0-9])|(?<!\\w)[IVX]{1,7})\\.(?=[\\]}“‘«»‹›])")
 # u 18. st., kada; u XIX. st.“: without its period the st is two letters
-_PERIOD_OF_CENTURY = re.compile("((?:(?<=[0-9IVX]\\.)|(?<=[0-9IVX]\\.[ \u00a0])|(?<=[IVX][ \u00a0]))(?:st|stolj|ст|стољ))\\.(?=%s)" % _ENDS)
+_PERIOD_OF_CENTURY = re.compile("((?:(?<=[0-9IVX]\\.)|(?<=[0-9IVX]\\.[ \u00a0])|(?<=[IVX][ \u00a0]))(?:st|stolj?|ст|стољ))\\.(?=%s)" % _ENDS)
 # 10.-15. svibnja, 5.–7. 10., 8.- €
 _PERIOD_BEFORE_DASH = re.compile(r"(?<=[0-9])\.(?=[-–])")
 # 2023./2024.
@@ -141,6 +150,32 @@ _BRACKET = (_bracket(_NAMED_FROM_SOME + _NAMED_FROM_MOST), _bracket(_NAMED_FROM_
 _NOT_A_DIGIT = re.compile("([^0-9])")
 
 
+# An emoji, with the arrows, stars and hearts among the older signs
+_EMOJI = "\u203c\u2049\u2190-\u21ff\u2300-\u23ff\u25a0-\u27bf\u2b00-\u2bff\U0001f000-\U0001faff"
+_CLOSING = "\\]}“‘«»‹›"
+_ROW = re.compile("(?<=\\w)!!+(?=[\\s\"'”’)%s%s]|$)" % (_CLOSING, _EMOJI))
+_EXCLAMATION = re.compile("(?<=\\w)!(?=[%s%s])" % (_CLOSING, _EMOJI))
+# (behind a digit it may be an ordinal's: carried_signs())
+_FULL_STOP = re.compile("(?<=[^\\W\\d_])\\.(?=[%s%s])" % (_CLOSING, _EMOJI))
+
+
+def sentence_ends(text, level):
+	"""`text` with a blank behind the mark that ends a sentence, where NVDA would drop the
+	mark at `level`: Hvala!👍, „Idemo.“ rekla je. Applying it twice is applying it once."""
+	if level < LEVEL_ALL and "!" in text:
+		text = _ROW.sub("!", text)
+		text = _EXCLAMATION.sub("! ", text)
+	if level < LEVEL_SOME and "." in text:
+		text = _FULL_STOP.sub(". ", text)
+	return text
+
+
+def has_sentence_end(text):
+	return ("!" in text or "." in text) and any(
+		pattern.search(text) for pattern in (_EXCLAMATION, _FULL_STOP, _ROW)
+	)
+
+
 def without_soft_hyphens(text, level):
 	"""`text` without the soft hyphens inside its words, below the level at
 	which NVDA names them."""
@@ -163,17 +198,14 @@ def has_roman_sign(text):
 	return _ROMAN_SIGN.search(text) is not None
 
 
-def carried_signs(text, level, slovenian=False):
+def carried_signs(text, level):
 	"""`text` with the signs its numbers are read by written as their carriers,
 	where NVDA would drop them at `level` or make a minus of them. Applying it
 	twice is applying it once."""
 	text = _DEGREE.sub("\\1" + DEGREE, text)
 	text = _SECOND_DEGREE.sub("\\1" + DEGREE, text)
 	if level < LEVEL_ALL:
-		# (in Slovenian st. stays two letters: v 18. st., ko loses nothing where the
-		# period is dropped, and the comma is the comma it is)
-		if not slovenian or level >= LEVEL_SOME:
-			text = _PERIOD_OF_CENTURY.sub("\\1" + PERIOD, text)
+		text = _PERIOD_OF_CENTURY.sub("\\1" + PERIOD, text)
 		text = _PERIOD_BEFORE_CLOSING.sub("\\1" + PERIOD_BEFORE_LETTER, text)
 		text = _PERIOD_BEFORE_COMMA.sub(PERIOD, text)
 		text = _ROMAN_PERIOD.sub("\\1" + PERIOD, text)

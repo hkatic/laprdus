@@ -13,7 +13,7 @@ use super::voice::FormantVoice;
 use crate::math::pow2f;
 use crate::params::{INFLECTION_LEVEL_DEFAULT, VoiceParams};
 use crate::prosody::intonation::{Intonation, Syllable};
-use crate::prosody::{ClauseKind, LONG_CONSONANT, MINOR_BREAK_STRETCH, Utterance};
+use crate::prosody::{ClauseKind, LETTER_GAP_MIN_MS, LETTER_GAP_MS, MINOR_BREAK_STRETCH, Utterance, long_consonant};
 
 const SCHWA_F: [f32; 3] = [500.0, 1380.0, 2600.0];
 
@@ -92,6 +92,10 @@ const ZH_FRICTION: f32 = 1.0;
 /// voice's own (0.42 and 8 until 2026-11-17).
 const VOICED_SIBILANT_AV: f32 = 0.30;
 const VOICED_SIBILANT_TILT: f32 = 10.0;
+/// The Slovenian h before a consonant (do treh dni), which the tester heard as weak
+/// (ISSUES.md I-328): how much longer and how much stronger it is than elsewhere.
+const SLOVENIAN_H_LENGTH: f32 = 1.45;
+const SLOVENIAN_H_STRENGTH: f32 = 1.50;
 const V_DEVOICED_AV: f32 = 0.5;
 const V_DEVOICED_AF: f32 = 1.5;
 
@@ -387,6 +391,10 @@ pub struct ClauseBuilder<'a> {
     frames: Vec<Frame>,
 }
 
+fn is_slovenian_h_before_consonant(utt: &Utterance, phone: &Phone, next: Option<&Phone>) -> bool {
+    utt.clear_borders && phone.ph == Ph::H && next.is_some_and(|next| next.ph.is_consonant())
+}
+
 impl<'a> ClauseBuilder<'a> {
     pub fn new(
         voice: &'a FormantVoice,
@@ -666,7 +674,9 @@ impl<'a> ClauseBuilder<'a> {
                         factor *= 0.60;
                     }
                     if p.is_long {
-                        factor *= LONG_CONSONANT;
+                        factor *= long_consonant(p.ph, utt.clear_borders);
+                    } else if is_slovenian_h_before_consonant(utt, p, next) {
+                        factor *= SLOVENIAN_H_LENGTH;
                     }
                     if p.ph == Ph::R {
                         def.dur
@@ -680,7 +690,8 @@ impl<'a> ClauseBuilder<'a> {
                 if utt.isolated_sound {
                     d = isolated_duration(p, def);
                 }
-                self.rate(d, if p.is_long && !p.nucleus { def.min_dur * LONG_CONSONANT } else { def.min_dur })
+                let long = if p.is_long && !p.nucleus { long_consonant(p.ph, utt.clear_borders) } else { 1.0 };
+                self.rate(d, def.min_dur * long)
             })
             .collect();
 
@@ -899,6 +910,10 @@ impl<'a> ClauseBuilder<'a> {
     fn add_word_pause(&mut self, i: usize) {
         if self.ph[i].word_pause {
             self.add_seg(Ph::Sil, SegKind::Plain, i, self.utt.word_pause_ms as f32).av = 0.0;
+        } else if self.ph[i].letter_alone && !self.singing {
+            // (Plan A: the letter begins of its own)
+            let gap = self.rate(LETTER_GAP_MS, LETTER_GAP_MIN_MS);
+            self.add_seg(Ph::Sil, SegKind::Plain, i, gap).av = 0.0;
         }
     }
 
@@ -1326,7 +1341,10 @@ impl<'a> ClauseBuilder<'a> {
                     let noise = Some(self.noise_for(p.ph, None));
                     let seg = self.add_seg(p.ph, SegKind::Plain, i, d);
                     seg.noise = noise;
-                    let strength = if matches!(p.ph, Ph::H | Ph::Gh) { voice.h_strength } else { 1.0 };
+                    let mut strength = if matches!(p.ph, Ph::H | Ph::Gh) { voice.h_strength } else { 1.0 };
+                    if is_slovenian_h_before_consonant(utt, p, next) {
+                        strength *= SLOVENIAN_H_STRENGTH;
+                    }
                     if def.voiced {
                         // z and ž (a listener's report of 2026-11-17: both were heard
                         // as v). Measured in aza, aža, ava: their friction above 2 kHz

@@ -235,9 +235,22 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
         // else splits.
         if c == '\'' || c == '\u{2019}' {
             // (Je l' dolaziš?: the li without its vowel, said with the word before it)
-            let elided = t.current.w == ['l'] && language.elides_li() && !t.words.is_empty();
             let ends = text.get(pos + 1).is_none_or(|next| !next.is_alphanumeric());
-            t.current.elided |= elided && ends && pos > 1 && text[pos - 2] == ' ';
+            if t.current.w == ['l'] && language.elides_li() && ends && pos > 1 && text[pos - 2] == ' ' {
+                // Je l' is jel, with its melody too (ISSUES.md I-326)
+                if !t.pending_break
+                    && let Some(word) = t.words.last_mut()
+                    && eq(&word.w, "je")
+                {
+                    word.w.push('l');
+                    word.marks.push(0);
+                    word.all_caps &= t.upper_count == 1;
+                    t.current = Word::empty();
+                    t.upper_count = 0;
+                    continue;
+                }
+                t.current.elided |= !t.words.is_empty();
+            }
             // (Rekao je 'A što ti misliš': an opening mark; not of 'O', a letter)
             let letter = text.get(pos + 2) == Some(&'\'');
             if t.current.w.is_empty() && !ends && !letter && pos > 0 && text[pos - 1] == ' ' {
@@ -645,7 +658,15 @@ fn expand_token(
     keep(token, words);
 }
 
-/// Foreign letters: x = ks, q = k (qu = kv), w = v, y = i or j.
+/// Whether a word is the English control, the name of a key, with a case ending: its c is k
+/// (the maintainer, 2026-12-29; ISSUES.md I-334), as that of no other English word.
+pub(super) fn is_control(letters: &[char]) -> bool {
+    const ENDINGS: [&str; 11] = ["", "a", "u", "e", "i", "om", "em", "ov", "ih", "ima", "oma"];
+    let Some(ending) = letters.strip_prefix(&['c', 'o', 'n', 't', 'r', 'o', 'l']) else { return false };
+    ENDINGS.iter().any(|known| eq(ending, known))
+}
+
+/// Foreign letters: x = ks, q = k (qu = kv), w = v, y = i or j; the c of control = k.
 pub fn rewrite_foreign(word: &mut Word) {
     let spelled = std::mem::take(&mut word.w);
     let old_marks = std::mem::take(&mut word.marks);
@@ -673,6 +694,7 @@ pub fn rewrite_foreign(word: &mut Word) {
                 }
             }
             'w' => put('v', 0, i),
+            'c' if i == 0 && is_control(&spelled) => put('k', 0, i),
             'y' => {
                 let glide = vowel_at(i.checked_sub(1)) || vowel_at(Some(i + 1));
                 put(if glide { 'j' } else { 'i' }, if glide { 0 } else { mark }, i);

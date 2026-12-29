@@ -287,6 +287,12 @@ fn analyze(frontend: &Frontend, word: &mut Word, first: bool, at_head: bool, ver
         if entry.is_none() && !word.user_accent && !command_at_head {
             entry = lexicon.exact.get(&word.w).copied();
         }
+        // The key control is k^ontrol in every form (a tester's accent; the English table
+        // has contról), not kontróla (I-334)
+        let is_control = word.w.starts_with(&['k', 'o']) && word.spelled.first() == Some(&'c');
+        if entry.is_none() && !word.user_accent && !user_stem && is_control {
+            entry = Some(LexEntry { stress_letter: Some(1), accent: Accent::Falling, long_letters: 0 });
+        }
         // English words (see "English words"): after the native
         // lexicon, before its stems, which would take English words
         // for native ones with an ending; a stem of the user's wins.
@@ -1989,6 +1995,23 @@ fn kraj_and_nas(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>])
         "isti", "kakav", "takav",
     ];
     const DEMONSTRATIVES: &[&str] = &["to", "ovo", "ono"];
+    // What stands somewhere, in the genitive: Kraj kuće je vrt (the maintainer, 2026-12-29;
+    // ISSUES.md I-333). Not what has an end more often than a side: kraj priče, puta, sela,
+    // škole, ulice, dana. hr500k 2.0 has no kraj before one of these that is the noun
+    #[rustfmt::skip]
+    const BESIDE: &[&str] = &[
+        "kuće", "kućice", "zgrade", "jezera", "mora", "rijeke", "reke", "rike", "potoka", "obale", "prozora", "vrata",
+        "stola", "kreveta", "peći", "kamina", "vatre", "ognjišta", "crkve", "džamije", "ceste", "pruge", "mosta",
+        "bunara", "zdenca", "česme", "fontane", "ograde", "zida", "stabla", "drveta", "bora", "hrasta", "lipe",
+        "groba", "groblja", "spomenika", "šanka", "stanice", "kolodvora", "parka", "bazena", "plaže", "luke", "auta",
+        "automobila", "kapije", "dvorca", "tvornice", "fabrike", "bolnice", "trgovine", "ulaza", "izlaza",
+    ];
+    // Znak označava kraj ceste
+    #[rustfmt::skip]
+    const SHOWING: &[&str] = &[
+        "označava", "označuje", "obilježava", "obeležava", "znači", "vidi", "vidim", "vidiš", "vidimo", "vide",
+        "najavljuje", "predstavlja", "pokazuje", "čeka", "čekam", "traži", "tražim", "prelazi",
+    ];
     #[rustfmt::skip]
     const COPULA: &[&str] = &[
         "je", "nije", "jest", "bio", "bila", "bilo", "bili", "bile", "bijaše", "beše", "će", "bi", "biti", "su", "nisu",
@@ -2017,6 +2040,13 @@ fn kraj_and_nas(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>])
             continue;
         }
         let next = spelling.get(i + 1);
+        let place = |at: usize| spelling.get(at).is_some_and(|w| is_one_of(w, BESIDE));
+        // (Kraj stare kuće)
+        let adjective = next.is_some_and(|w| w.len() > 3 && ends_with_any(w, &["e", "og", "oga", "eg", "ega", "ih"]));
+        let beside_a_place = (place(i + 1) || adjective && place(i + 2))
+            && !before.iter().any(|w| is_one_of(w, SHOWING) || is_one_of(w, DETERMINERS))
+            // (stražnji kraj ovog automobila)
+            && !before.last().is_some_and(|w| ends_with_any(w, &["ni", "nji", "ski", "ški", "čki", "evi"]));
         let pronoun_after = next.is_some_and(|w| is_one_of(w, GENITIVE_PRONOUNS));
         let clitic_after = next.is_some_and(|w| is_one_of(w, &["nas", "vas"]));
         let mut k = i;
@@ -2041,6 +2071,7 @@ fn kraj_and_nas(frontend: &Frontend, words: &mut [Word], spelling: &[Vec<char>])
             && (i >= 2 || known_name(frontend, &words[i - 1]))
             && words.get(i + 1).is_some_and(name);
         if (pronoun_after && !clitic_after)
+            || beside_a_place
             || verb_before
             || verb_after
             || (passing_before && (pronoun_after || words.get(i + 1).is_some_and(name)))

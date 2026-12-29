@@ -14,6 +14,7 @@ use crate::text::numbers::scan::{
 };
 use crate::text::numbers::signs::SignWords;
 use crate::text::numbers::spacing::RangeWords;
+use std::borrow::Cow;
 
 /// The case a number with a unit's sign is in, by the preposition before it
 /// (do petih odstotkov, pri eni stopinji, z dvema evroma, k petim evrom) or
@@ -943,6 +944,10 @@ fn ordinal_ending(prev: &str, next: &str, after_next: &str) -> &'static str {
     }
     // (• 1. glava: a sign is no word that governs)
     let after_subject = prev.chars().all(|c| !c.is_alphanumeric()) || BEFORE_SUBJECT.contains(&prev);
+    // (med 15. stoletjem in 18. stoletjem)
+    if next == "stoletjem" {
+        return "im";
+    }
     // A century: v osemnajstem st., konec devetnajstega st.; the abbreviation itself is
     // read as it is written (ISSUES.md I-211)
     if next == "st" {
@@ -1639,6 +1644,13 @@ fn agreeing_form(t: Text, start: usize, end: usize, last: &str, alone: bool) -> 
         return None;
     }
 
+    if digit == 2 && alone && next == "in" {
+        let half = t.next_word(stop);
+        if half.word.to_lowercase() == "pol" {
+            return Some(two_and_a_half(prev, t.next_word(half.end).word).to_owned());
+        }
+    }
+
     // Units are not expanded, but 1 and 2 agree with the unit's noun: en kg
     // (kilogram), ena min (minuta), dve min, en MB (megabajt), en tisoč; 3
     // and 4 keep the plain form (tri kg). The capitals of MB, GB, kW count.
@@ -1824,6 +1836,28 @@ fn agreeing_form(t: Text, start: usize, end: usize, last: &str, alone: bool) -> 
     // 3, 4
     (MASCULINE_JE.contains(&next) || (tail == b'i' && !feminine_i && !["dni", "leti", "uri", "ljudi"].contains(&next)))
         .then(|| MASCULINE[n].into())
+}
+
+/// The 2 of 2 in pol metra, by the gender of what is halved and by its case: dva in pol
+/// metra (the tester, 2026-12-29; ISSUES.md I-329), dve in pol uri, po dveh in pol letih,
+/// do dveh in pol ur. Until then it counted nothing and was the number's name, dve.
+fn two_and_a_half(prev: &str, noun: &str) -> &'static str {
+    let noun = noun.to_lowercase();
+    let noun = noun.as_str();
+    let ends = |tails: &[&str]| tails.iter().any(|tail| noun.ends_with(tail));
+    if WITH_GENITIVE.contains(&prev) || ends(&["ih", "ah", "eh"]) {
+        return "dveh";
+    }
+    if ["z", "s", "pred", "med"].contains(&prev) || ends(&["ama", "oma", "ema", "imi", "ami"]) {
+        return "dvema";
+    }
+    let neuter = |stem: &str| is_neuter_noun_o(&format!("{stem}o")) || is_neuter_e(&format!("{stem}e"), "");
+    let masculine = match noun.strip_suffix('a') {
+        Some(stem) => !neuter(stem) && noun != "jajca",
+        // (2 in pol kg, but 2 in pol h; Čaka 2 in pol. is the number's name)
+        None => MASCULINE_UNITS.contains(&noun),
+    };
+    if masculine { "dva" } else { "dve" }
 }
 
 /// Whether a number names the word before it: člena 1, številke 1, v razredu 1.
@@ -3121,4 +3155,141 @@ pub(crate) fn number_at(r: &NumberReader, t: Text, i: usize, out: &mut Out, in_r
         return unit_words(out, digits, unit);
     }
     None
+}
+
+/// The text with the abbreviation of a century written out in the case of its ordinal: iz
+/// 18. st. is iz 18. stoletja, v 11. st. in is v 11. stoletju in (the tester's answer of
+/// 2026-12-29; ISSUES.md I-330). Slovenski pravopis 2001 has both abbreviations, st. and
+/// stol. The period is silent but where the sentence ends with it. Not the degree of a burn
+/// or of a course of study (opekline 2. st., študij 2. st.: stopnje).
+pub(crate) fn write_out_centuries(text: &str) -> Cow<'_, str> {
+    let t = Text::new(text);
+    let mut out = String::new();
+    let mut copied = 0;
+    let mut i = 0;
+    while i < t.len() {
+        if !t.is_digit(i) {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        i = t.digits_end(start);
+        if i - start > 2 || t.at(i) != b'.' || t.is_written_on(start) {
+            continue;
+        }
+        let abbreviation = t.next_word(i + 1);
+        let end = abbreviation.end;
+        if !["st", "stol", "stolj"].contains(&abbreviation.word) || t.at(end) != b'.' {
+            continue;
+        }
+        let behind = t.skip_spaces(end + 1);
+        if t.is_digit(behind) {
+            continue;
+        }
+        let Some(ending) = century_ending(t, start) else { continue };
+        out.push_str(t.str(copied, abbreviation.begin));
+        if abbreviation.begin == i + 1 {
+            out.push(' '); // v 19.st.
+        }
+        out.push_str("stoletj");
+        out.push_str(ending);
+        let goes_on = t.lowercase_at(behind)
+            || matches!(t.at(end + 1), b',' | b';' | b':' | b'!' | b'?' | b')' | b']' | b'/')
+            || matches!(t.at(behind), b'(' | b'-')
+            || t.has(behind, "\u{2013}");
+        copied = if goes_on { end + 1 } else { end };
+        if goes_on && behind == end + 1 && t.lowercase_at(behind) {
+            out.push(' ');
+        }
+        i = end;
+    }
+    if copied == 0 {
+        return Cow::Borrowed(text);
+    }
+    out.push_str(t.str(copied, t.len()));
+    Cow::Owned(out)
+}
+
+/// The ending of *stoletje* for the century whose number stands at `start`, by the words
+/// before the first of its numbers (med 15. in 18. st.); nothing where st. is a degree.
+fn century_ending(t: Text, start: usize) -> Option<&'static str> {
+    const ABBREVIATED: [&str; 3] = ["st", "stol", "stolj"];
+    let is_abbreviated = |word: &Prev| ABBREVIATED.contains(&word.word.as_str());
+    // The number of an ordinal whose period ends at `end`
+    let ordinal_before = |end: usize| {
+        let period = end.checked_sub(1).filter(|&at| t.at(at) == b'.')?;
+        let digits = (0..period).rev().take_while(|&at| t.is_digit(at)).count();
+        (1..=2).contains(&digits).then(|| period - digits)
+    };
+    let mut first = start;
+    loop {
+        let word = t.prev_word(first);
+        let joint = if ["in", "ali", "ter", "oziroma"].contains(&word.word.as_str()) {
+            word.ahead
+        } else {
+            let mark = t.blanks_begin(first);
+            let dash = if t.str(0, mark).ends_with('\u{2013}') { 3 } else { 1 };
+            if !(dash == 3 || mark > 0 && matches!(t.at(mark - 1), b'-' | b'/' | b',')) {
+                break;
+            }
+            t.blanks_begin(mark - dash)
+        };
+        // (med 15. st. in 18. st.)
+        let abbreviation = t.prev_word(joint.saturating_sub(1));
+        let Some(earlier) = ordinal_before(if is_abbreviated(&abbreviation) { abbreviation.ahead } else { joint })
+        else {
+            break;
+        };
+        first = earlier;
+    }
+    let before = t.prev_word(first);
+    let word = before.word.to_lowercase();
+    // The degree of a burn, of a course of study
+    const DEGREES: [&str; 12] = [
+        "opek",
+        "ozebl",
+        "oparin",
+        "hipertenz",
+        "študij",
+        "študijsk",
+        "program",
+        "magist",
+        "diplom",
+        "univ",
+        "izobraz",
+        "bolon",
+    ];
+    if t.str(first, start).is_empty() && start + 1 == t.digits_end(start) && t.at(start) <= b'4' {
+        let earlier = t.prev_word(before.begin).word.to_lowercase();
+        if DEGREES.iter().any(|stem| word.starts_with(stem) || earlier.starts_with(stem)) {
+            return None;
+        }
+    }
+    let word = word.as_str();
+    if word.is_empty() {
+        // v 2. pol. 19. st., zač. 20. st.; the subject at the head of a clause
+        let part = before.end.checked_sub(1).filter(|&at| t.at(at) == b'.').map(|at| t.prev_word(at).word);
+        let part = part.is_some_and(|part| ["pol", "zač", "sred", "konc", "četrt", "četr"].contains(&part.as_str()));
+        return Some(if part { "a" } else { "e" });
+    }
+    let from = t.prev_word(before.ahead);
+    if ["v", "na"].contains(&word)
+        && (ordinal_before(before.ahead).is_some() || is_abbreviated(&from) || from.word.starts_with("stoletj"))
+    {
+        return Some("e"); // iz 19. v 20. st.
+    }
+    // (v celotnem 19. st., s koncem 19. st.)
+    let governor = if word.ends_with("em") { from.word.to_lowercase() } else { String::new() };
+    if WITH_LOCATIVE.contains(&word) || WITH_LOCATIVE.contains(&governor.as_str()) || WITH_DATIVE.contains(&word) {
+        return Some("u");
+    }
+    if ["pred", "med", "nad", "pod"].contains(&word) {
+        return Some("em");
+    }
+    #[rustfmt::skip]
+    const BEFORE_ACCUSATIVE: &[&str] = &[
+        "za", "skozi", "čez", "celo", "vse", "celotno", "to", "prejšnje", "je", "bo", "ni", "in", "ali", "pa", "ter",
+        "tudi", "še", "že", "kot", "le", "samo", "šele", "zgodnje", "pozno",
+    ];
+    Some(if BEFORE_ACCUSATIVE.contains(&word) { "e" } else { "a" })
 }

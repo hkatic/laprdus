@@ -652,6 +652,17 @@ def test_signs():
         ("од 10 % - 20 %", "од 10 %s - 20 %s" % (r, r), 200),
         ("5.а/5.б разред", "5%sа%s5%sб разред" % (l, s, l), 100),
         ("5.A/5.B razred", "5%sA%s5%sB razred" % (l, s, l), 100),
+        # The end of a sentence before an emoji or a closing quotation mark (I-325)
+        ("Hvala!👍", "Hvala! 👍", 300),
+        ("Hvala!❤️ Vidimo se", "Hvala! ❤️ Vidimo se", 300),
+        ("Stiglo je.😀 Da", "Stiglo je. 😀 Da", 100),
+        ("„Hvala!“ rekla je", "„Hvala! “ rekla je", 300),
+        ("„Idemo.“ rekla je", "„Idemo. “ rekla je", 100),
+        ("»Pridi!« je rekla", "»Pridi! « je rekla", 300),
+        ("„Дођи.“ рекла је", "„Дођи. “ рекла је", 100),
+        ("Super!!! Idemo", "Super! Idemo", 300),
+        ("Super!!!😀", "Super! 😀", 300),
+        ("Bravo!!", "Bravo!", 300),
         ("20 °C", "20 %sC" % d, None),
         ("17°–19°C", "17%s–19%sC" % (d, d), None),
         ("5°–10°", "5%s–10%s" % (d, d), None),
@@ -674,13 +685,16 @@ def test_signs():
         "II. razred", "HI./XX", "I/O", "Vitamin C., B", "HI.-XX", "itd., a", "10. kost., a",
         # No thousands: 1_000 is one number, and these are none
         "1_000_000", "16×20", "160 × 200", "| 125 | 300 |", "3×1000", "160x200", "091·234·567", "12;30;450",
+        # NVDA leaves these marks alone, or they end no sentence
+        "„Idemo?“ rekla je", "Idemo! Da", "(Idemo!) Da", "a != b", "x!=y", "!important", "Hej!ti", "!!", "...“",
         # No amounts, and a minus
         "(+20 kg)", "(+385 91 234 5678)", "(+20)", "(−20 €)", "(20 €)", "(Pizza 20 €)",
     ):
         check("%a is left alone" % text, out(text) == text)
-    # Slovenian writes no century out: the period says nothing, where NVDA does not name it
-    check("the period of a Slovenian st. is NVDA's to drop", out("v 18. st., ko", 0, "sl_SI") == "v 18. st., ko")
-    check("... and not to name", out("v 18. st., ko", 100, "sl_SI") == "v 18. st%s, ko" % p)
+    # Slovenian writes the century out too since 2026-12-29 (I-330)
+    for level in (0, 100):
+        check("the period of a Slovenian st.", out("v 18. st., ko", level, "sl_SI") == "v 18. st%s, ko" % p)
+        check("... and of stol.", out("v 18. stol., ko", level, "sl_SI") == "v 18. stol%s, ko" % p)
     # The Slovenian table makes a word of the decimal comma
     check("the Slovenian decimal comma is carried", out("2,5 kg", 0, "sl_SI") == "2%s5 kg" % c)
     check("at every level", out("1.234,5", 300, "sl_SI") == "1%s234%s5" % (p, c))

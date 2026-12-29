@@ -7572,3 +7572,38 @@ fn a_long_consonant_over_the_border_of_a_word_is_heard() {
         check_long_consonants(voice, &[("hr", croatian), ("sl", slovenian)]);
     }
 }
+
+/// The h of *do treh dni* is stronger and longer before a consonant, in Slovenian only (the
+/// tester, 2026-12-29, ISSUES.md I-328); so are the d of *pod tem* and the z of *z že*, whose
+/// lengths `a_long_consonant_over_the_border_of_a_word_is_heard` measures.
+#[test]
+fn a_slovenian_h_before_a_consonant_is_heard() {
+    for voice in FORMANT_VOICES {
+        let mut speaker = Speaker::new(voice);
+        let mut longer = |language: &str| {
+            speaker.set_language(language);
+            (speaker.say("treh dni").len() as f64 - speaker.say("tre dni").len() as f64) / FS * 1000.0
+        };
+        let (slovenian, croatian) = (longer("sl"), longer("hr"));
+        assert!(slovenian > croatian + 12.0, "{voice}: {slovenian:.0} ms, {croatian:.0} ms in Croatian");
+    }
+}
+
+/// A short silence stands before the A of *Plan A*, shorter in fast speech (ISSUES.md I-327).
+#[test]
+fn a_letter_behind_a_word_begins_after_a_short_silence() {
+    // The longest stretch under a hundredth of the peak
+    let gap = |audio: &[i16]| {
+        let floor = peak(audio) / 100;
+        audio.split(|&sample| i32::from(sample).abs() > floor).map(<[i16]>::len).max().unwrap_or(0) as f64 / FS * 1000.0
+    };
+    for voice in ["zvonko", "stojan", "mirsad", "josip"] {
+        let mut speaker = Speaker::new(voice);
+        let normal = speaker.say("Nema Roma A više");
+        let without = speaker.say("Nema Roma više");
+        assert!((15.0..70.0).contains(&gap(&normal)), "{voice}: {:.0} ms", gap(&normal));
+        assert!(gap(&without) < gap(&normal), "{voice}");
+        speaker.set_speed(2.0);
+        assert!(gap(&speaker.say("Nema Roma A više")) < gap(&normal), "{voice}");
+    }
+}

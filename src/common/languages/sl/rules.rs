@@ -152,7 +152,7 @@ fn is_century_noun(word: &str) -> bool {
 /// stoletju is the preposition.
 const CENTURIES: Centuries = Centuries {
     is_noun: is_century_noun,
-    abbreviations: &["st", "stol"],
+    abbreviations: &["st", "stol", "stolj"],
     joining: &["in", "ali", "ter", "do", "oziroma", "pa"],
     passage: [&["iz", "z", "s", "od"], &["v", "na"]],
     without_period: false,
@@ -246,9 +246,14 @@ impl Grammar for Numbers {
     }
 
     fn write_out<'a>(&self, r: &NumberReader, text: &'a str) -> Cow<'a, str> {
-        match roman::centuries(text, &CENTURIES) {
-            Cow::Borrowed(text) => roman::numerals(r, text, &ROMANS),
-            Cow::Owned(text) => Cow::Owned(roman::numerals(r, &text, &ROMANS).into_owned()),
+        let text = roman::centuries(text, &CENTURIES);
+        let text = match roman::numerals(r, &text, &ROMANS) {
+            Cow::Owned(changed) => Cow::Owned(changed),
+            Cow::Borrowed(_) => text,
+        };
+        match numerals::write_out_centuries(&text) {
+            Cow::Owned(changed) => Cow::Owned(changed),
+            Cow::Borrowed(_) => text,
         }
     }
 

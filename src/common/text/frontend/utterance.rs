@@ -34,6 +34,9 @@ pub fn finish_utterance(
                 if checked >= 2 || is_li(word) {
                     break;
                 }
+                if li_particle && eq(&word.w, "jel") {
+                    break; // je li in one word: Jel to tko zna?
+                }
                 if is_question_word(&word.w) {
                     wh = true;
                     break;
@@ -84,6 +87,12 @@ pub fn finish_utterance(
             phone.word = group[wi] as u16;
             phone.word_start = pi == 0 && !word.joined;
             phone.lone_letter = word.letter_sound;
+            phone.letter_alone = word.letter_name
+                && word.phones.len() == 1
+                && phone.nucleus
+                && !word.attached
+                && words.get(wi + 1).is_none_or(|next| !next.attached)
+                && !utt.phones.is_empty();
             // A short pause before the word, when something was said before it
             phone.break_before = pi == 0 && word.break_before && !word.joined && !utt.phones.is_empty();
             phone.item_break = phone.break_before && word.item_break;

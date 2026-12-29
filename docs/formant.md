@@ -1974,8 +1974,9 @@ language (`rules()`, the `Frontend` there).
   capitals). In Croatian, Serbian and Bosnian it is also the word in a question and
   before what only *šta* has behind it (*Ma STA RADIS, STA radis?, STA?*), and the
   agency in capitals behind its own words (*IZVOR: STA*; I-219, 28 December 2026).
-  *DNA* is the acid or the genitive of *dno* by its sentence in Croatian, Serbian and
-  Bosnian (the maintainer's answer of 28 December 2026), and a word in Slovenian. In a
+  *DNA* is the acid or the genitive of *dno* by its sentence (the maintainer's answer of
+  28 December 2026; in Slovenian since the tester's of 29 December, who asked to mind *iz dna
+  duše*: I-331, spelled there also alone and behind a preposition). In a
   sentence of small letters it is spelled, but behind *do, dno, ispod* and the like; in a text of capitals it
   is the word, but next to a word of the acid (*DNA TEST, ANALIZA DNA*); alone it is
   the word. Read on the encyclopedias of the three languages: 201 of 201 sentences
@@ -2004,7 +2005,9 @@ language (`rules()`, the `Frontend` there).
   (*-s mlijekom*). A
   capital *A, O, I* or *U* in the middle of a clause is a letter too (*Plan A
   nije uspio, tipka „A“*; I-320), unless the text is in capitals or a title, or a
-  preposition fits there (*Odaberite U redu*). *Hm* is a hum (I-322). Spelling and typed
+  preposition fits there (*Odaberite U redu*). A silence of 45 ms at the normal rate, 18
+  at least, stands before such a letter behind a word (`LETTER_GAP_MS`; I-327): with the
+  dip of two vowels alone the maintainer still heard *plaana*. *Hm* is a hum (I-322). Spelling and typed
   characters do not go through this: they are named by the spelling code.
 
 ### Stress
@@ -6015,7 +6018,13 @@ that *l* and *v* become.
   across a clitic boundary are one long one (*s sinom* [s:ínom], § 689; one
   short one until 2026-12-29, which left nothing of the preposition: *izberi s
   seznama* was *izberi seznama*). The long one has 1.6 times the length of a
-  single one (`LONG_CONSONANT`), what two equal ones in a word have together.
+  single one (`LONG_CONSONANT`), what two equal ones in a word have together, and a stop or
+  a *z, ž* 2.05 times (`long_consonant()`): the tester heard *s seznama* as right and the *d* of
+  *pod tem* and the *z* of *z že* as lost (29 December 2026, I-328).
+- **h before a consonant** (*do treh dni*): the tester heard it as weak. It was 45 ms between the
+  vowel and the closure of the *d*, with its friction 11 to 15 dB under the vowel's upper bands.
+  It is 1.45 times as long and 3.5 dB stronger now, in Slovenian only (`SLOVENIAN_H_LENGTH`,
+  `SLOVENIAN_H_STRENGTH`; I-328).
 - **The length of the stressed long a (December 2026).** A native speaker
   heard the Slovenian long a as a little too long, "Bosnian", drawn out
   (`ISSUES.md` I-56). The voices gave Slovenian Croatian's lengths: the
@@ -8888,7 +8897,10 @@ A number of up to two digits before *st.* is the ordinal of a century in the cas
 before it asks for (*iz 18. st.* iz osamnaestog, *u 20. st.* u dvadesetom, *početkom 19.
 st.* devetnaestog; Slovenian *v 18. st.* v osemnajstem), but not before another number (*5.
 st. 2.*, a law's). In Croatian, Serbian and Bosnian the abbreviation is read out (*iz
-osamnaestog stoljeća*; I-215), in Slovenian as it is written, as every other.
+osamnaestog stoljeća*; I-215), and since 29 December 2026 in Slovenian too (*iz osemnajstega
+stoletja*, *v enajstem stoletju*; the tester, I-330). In Croatian, Serbian and Bosnian *br.*
+before a number and the academic titles are read out as well (*u broju pet*, *doktorica znanosti
+Ana Horvat*; I-332, `written_out.rs`); every other abbreviation is read as it is written.
 
 A Roman numeral up to 39 is read as the ordinary number (28 December 2026, I-218, I-220):
 *u XIX. stoljeću* u devetnaestom, *II. svjetski rat* drugi, *Glava III. Ustava* glava treća,

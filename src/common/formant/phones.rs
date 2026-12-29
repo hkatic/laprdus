@@ -940,6 +940,9 @@ pub struct Phone {
     /// A lone letter spoken by its sound ("Obrisano R", Slovenian "veliki
     /// R"): no word around it helps the listener.
     pub lone_letter: bool,
+    /// The vowel letter that is a name, behind a word: the A of Plan A nije uspio. It
+    /// begins anew (`letter_gap_ms()`).
+    pub letter_alone: bool,
     /// A short pause stands before this word (`split_at_breaks()`).
     pub break_before: bool,
     /// ... and it is the longer one between two items (`ITEM_BREAK_MARK`).
@@ -979,6 +982,7 @@ impl Default for Phone {
             word_start: false,
             vowel_word: false,
             lone_letter: false,
+            letter_alone: false,
             break_before: false,
             item_break: false,
             word_pause: false,

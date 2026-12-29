@@ -3,7 +3,7 @@
 
 pub mod intonation;
 
-use crate::formant::phones::Phone;
+use crate::formant::phones::{Ph, PhClass, Phone};
 use crate::language::Language;
 use crate::params::{CONCAT_SPEED_MAX, VoiceParams};
 
@@ -75,6 +75,10 @@ pub struct Utterance {
     /// formant builder (Slovenian sets it: Srebot-Rejec 1988 measured it at
     /// 1.67 times the unstressed a, not Croatian's 1.90).
     pub short_long_a: bool,
+    /// The consonants that are easily lost are said longer: a stop, *z* and *ž*
+    /// over the border of two words ([`long_consonant`]) and an *h* before a
+    /// consonant (Slovenian sets it: *pod tem, z že, treh dni*; ISSUES.md I-328).
+    pub clear_borders: bool,
     /// The last accent of a statement or an exclamation falls from a peak
     /// early in its syllable, inside the stressed vowel, instead of peaking
     /// in the middle of the vowel and falling after it ([`intonation`]), and
@@ -143,6 +147,7 @@ impl Default for Utterance {
             sentence_initial: true,
             accent_weak_words: false,
             short_long_a: false,
+            clear_borders: false,
             falling_nucleus: false,
             long_final_nasal: false,
             realized_by: None,
@@ -247,7 +252,27 @@ pub const MINOR_BREAK_STRETCH: f32 = 1.15;
 /// Two identical consonants over the border of a preposition, which are one long one (s
 /// seznama, pod tim: ISSUES.md I-315), as a share of a single one: what two equal ones in a
 /// row have together by the rules for durations, the second 0.60 of the first.
-pub const LONG_CONSONANT: f32 = 1.60;
+const LONG_CONSONANT: f32 = 1.60;
+
+/// The same in Slovenian for the stops and for z and ž, whose length is all that is left of the
+/// preposition: the tester heard the d of *pod tem* and the z of *z že* as lost at 1.60, and
+/// *s seznama* as right (ISSUES.md I-328).
+const LONG_SLOVENIAN_CONSONANT: f32 = 2.05;
+
+/// How much longer a long consonant is than a single one.
+pub fn long_consonant(ph: Ph, clear_borders: bool) -> f32 {
+    if clear_borders && (ph.class() == PhClass::Stop || matches!(ph, Ph::Z | Ph::Zh)) {
+        LONG_SLOVENIAN_CONSONANT
+    } else {
+        LONG_CONSONANT
+    }
+}
+
+/// The silence before a vowel that is the name of a letter, behind a word (ms at rate 1, and
+/// the least): the closed glottis such a vowel begins with. Without it *Plan A* was heard as
+/// *plaana* (the maintainer, 2026-12-29; ISSUES.md I-327).
+pub const LETTER_GAP_MS: f32 = 45.0;
+pub const LETTER_GAP_MIN_MS: f32 = 18.0;
 
 /// The silence of a short pause as a share of the user's comma pause. It was
 /// the whole comma pause at first and 65 % of it next; the listener found the
@@ -330,6 +355,7 @@ pub fn split_at_breaks(utt: &Utterance) -> Vec<Utterance> {
             sentence_initial: utt.sentence_initial && begin == 0,
             accent_weak_words: utt.accent_weak_words,
             short_long_a: utt.short_long_a,
+            clear_borders: utt.clear_borders,
             falling_nucleus: utt.falling_nucleus,
             long_final_nasal: utt.long_final_nasal,
             realized_by: utt.realized_by,

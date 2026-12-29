@@ -253,14 +253,24 @@ Tests: the ten from `a_number_agrees_across_a_conjunction` on in
   dative only behind a preposition of the dative or the locative.
 - **A unit written on to its number** (*2min*; I-209) is counted as one behind a blank. A single
   letter is a name's when it is a capital or the word before has one inside (*iPhone 2s*).
-- **Before a half** (*2 i pol godine*; I-210) the noun behind *pol, po, pola* decides.
+- **Before a half** (*2 i pol godine*; I-210) the noun behind *pol, po, pola* decides. In `sl`
+  `two_and_a_half()` (I-329): *dva in pol metra, dve in pol uri, po dveh in pol letih*.
 - **Centuries** (`hr`, `sr`, `bs`; I-215): *st.* and *stolj.* behind a number of up to two
   digits and its period are written out before the numbers are read (`write_out_centuries()`,
   through `Grammar::write_out()`), so every rule that knows *stoljeća* reads them. The case is
   that of the word before the first of the numbers (`century_case()`). Not a paragraph (*čl. 5.
-  st. 2.*) nor a burn (*opekline 2. st.*). It is the only abbreviation that is written out, by
-  the maintainer's answer of 2026-12-28. In `sl` (I-211) the *st* branch of `ordinal_ending()`:
-  the number is the ordinal, *st.* is read as written.
+  st. 2.*) nor a burn (*opekline 2. st.*). In `sl` (I-330, the tester's answer of 2026-12-29)
+  `write_out_centuries()` of its `numerals.rs` does it for *st., stol.* and *stolj.*, with the
+  ending of *stoletje* from `century_ending()`; not a degree (*opekline 2. st., študij 2. st.*).
+- **Abbreviations that are written out** (`hr`, `sr`, `bs`; I-332, the maintainer's decision of
+  2026-12-29): the century above, *br.* before a number (*u br. 5* is *u broju pet*, *r. br. 5*
+  *redni broj pet*) and *dr. sc., mr. sc., mr. pharm., dr. med. (dent., vet.), dipl. ing./inž.,
+  dipl. oec., dipl. iur.*, in `written_out.rs`, one text in the three folders. The periods may be
+  missing, since a screen reader takes those between two letters away (*dr sc.*, *br 5*). The case
+  is the preposition's (*s dr. sc. Anom*), else what the name shows; the gender is the given
+  name's (`person()`: *Ivana Horvat* a woman, *Ivana Horvata* a man in the genitive). What differs
+  between the languages is `Titles`, in their `numerals.rs`. Every other abbreviation is read as
+  it is written (*dr. Horvat, npr., km*), and all of them in Slovenian but the century.
 - **Centuries in Roman numerals** (I-218): `roman::centuries()` (`numbers/roman.rs`) writes them
   as *19.* before anything else, by the `CENTURIES` of the language (its nouns, what joins two
   numerals, whether the period may be missing). Only before the noun, or joined to a numeral
@@ -683,7 +693,7 @@ NVDA names (checked in the hr, sr, bs, sl and en tables, symbols and CLDR), and
 |------|-----------|------------------------------|
 | `.` behind a digit | U+2024 | before `,` `;` `:` `!` `?` (below *all*), a dash (below *most*), a slash and a digit (below *some*) |
 | `.` behind a digit or a Roman numeral, before a mark that closes a quotation or a bracket (“ and « among them) | U+2E33 | below *all*; the engine puts a quotation mark behind it, since NVDA makes a blank of the mark and *„Imam ih 5.“ rekao je* would be *peti rekao* |
-| `.` of *st.*, *stolj.* | U+2024 | behind the ordinal of a century, before all of these marks (below *all*; in Slovenian not at *none*) |
+| `.` of *st.*, *stol.*, *stolj.* | U+2024 | behind the ordinal of a century, before all of these marks (below *all*) |
 | `.` between a digit and a letter | U+2E33 | below *some* |
 | `/` | U+FF0F | between numbers, below *some* |
 | `.` and `/` behind a Roman numeral | the same two | *I., II. i III. razred*, *XIX./XX. stoljeće* (I-220), *XVI.-XVII. stoljeće*, at the same levels |
@@ -699,8 +709,14 @@ NVDA names (checked in the hr, sr, bs, sl and en tables, symbols and CLDR), and
   sign it is the one accounts write a negative amount in.
 - **The user's punctuation level decides which signs are named**; the add-on only
   sees to it that the number is read right. A lone `20 %`, a plus and an equals sign
-  are NVDA's. So are the signs of `signs.rs` until the maintainer decides (I-324): *65 m²* is *65 em*
-  and *1½* is *jedan jedna polovina* there with the punctuation off.
+  are NVDA's. So are the signs of `signs.rs`: *65 m²* is *65 em* and *1½* is *jedan jedna
+  polovina* there with the punctuation off, and stays so. The maintainer's decision of
+  2026-12-29: other synthesizers do not say them either with the punctuation set to none.
+- **The end of a sentence** (I-325) is not carried but gets a blank behind it: NVDA leaves *.* and
+  *!* alone before a blank and before ” " ' ), and drops them before an emoji, “ « » and the other
+  closing marks, and all but one of *!!!*. So *Hvala!👍* had no exclamation and *„Idemo.“ rekla
+  je* was one sentence. `sentence_ends()` in `_signs.py`, for *!* below *all*, for the period
+  below *some*; a text with nothing else to rewrite passes `may_rewrite()` for it.
 - **A period before a letter** (`7.listopada`, `125.pdf`) is carried whatever the word is; the
   engine keeps it for an ordinal and drops it for a file name, since only
   `silent_dot_end()` knows the two apart.

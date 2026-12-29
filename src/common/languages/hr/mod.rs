@@ -14,6 +14,7 @@ mod rulers;
 pub mod stress;
 pub mod verbs;
 pub mod words;
+mod written_out;
 
 use super::{LanguageFrontend, Rules};
 use crate::text::clauses::Clause;

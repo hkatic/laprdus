@@ -2,6 +2,7 @@
 
 use super::letters::{chars, is_vowel_letter, to_lower};
 use super::notation::{LexEntry, for_each_form, parse_lex_entry};
+use super::tokenizer::is_control;
 use crate::dictionary::{UNREADABLE, without_comments};
 use crate::language::Language;
 use crate::languages::{self, en, es, pl, sl};
@@ -125,7 +126,8 @@ fn language_codes() -> String {
 }
 
 /// An entry with x, q, w and y written as the front ends rewrite them before they look a
-/// word up (`rewrite_foreign()` in `tokenizer.rs`): ks, k or kv, v, j or i. Until 2026-12-29
+/// word up (`rewrite_foreign()` in `tokenizer.rs`): ks, k or kv, v, j or i; and control with
+/// its k. Until 2026-12-29
 /// an entry kept them, was accepted and never found: *wikiped/i:ja*, *xiaom/i*, Slovenian
 /// *wikipédija* (ISSUES.md I-319).
 fn respelled(marked: &[char]) -> Vec<char> {
@@ -134,6 +136,12 @@ fn respelled(marked: &[char]) -> Vec<char> {
         .iter()
         .map(|&c| if matches!(c, 'X' | 'Q' | 'W' | 'Y') { to_lower(c) } else { c })
         .collect::<Vec<_>>()[..];
+    // (c'ontrol, whose c is k)
+    let letters: Vec<char> =
+        marked.iter().take_while(|&&c| c != '|').filter(|c| c.is_alphabetic()).map(|&c| to_lower(c)).collect();
+    if is_control(&letters) {
+        return marked.iter().map(|&c| if matches!(c, 'c' | 'C') { 'k' } else { c }).collect();
+    }
     if !marked.iter().any(|c| matches!(c, 'x' | 'q' | 'w' | 'y')) {
         return marked.to_vec();
     }

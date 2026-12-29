@@ -4,7 +4,7 @@
 //! jedna kuća, dve kuće, jedan evro, dva evra, pet stepeni Celzijusa,
 //! hiljadu trista sedamnaest).
 
-use super::rulers;
+use super::{rulers, written_out};
 use crate::text::numbers::cardinal::{Numerals, SOUTH_SLAVIC_SCALES, ScaleAgreement};
 use crate::text::numbers::roman::{self, Centuries, Romans};
 use crate::text::numbers::scan::{
@@ -1474,11 +1474,19 @@ const ROMANS: Romans = Romans {
     ordinal,
 };
 
+/// The words of the academic titles.
+const TITLES: written_out::Titles = written_out::Titles {
+    science: "nauka",
+    woman_doctor: "doktork",
+    economist: "ekonomista",
+    woman_economist: "ekonomistkinja",
+};
+
 /// The text with the abbreviation of a century written out in the case of its ordinal: iz
 /// 18. st. u Splitu is iz 18. stoljeća u Splitu, u 20. st. is u 20. stoljeću (the
 /// maintainer's answer of 2026-12-28; ISSUES.md I-215). So the rules that read a century
-/// by its noun read this one too: krajem 19. i početkom 20. st. It is the only
-/// abbreviation that is written out.
+/// by its noun read this one too: krajem 19. i početkom 20. st. The
+/// others that are written out are in `written_out.rs`.
 /// Stoleća, and stoljeća only where the text itself has stolj.
 ///
 /// Its period is silent, but where the sentence ends with it: before a capital, at the
@@ -5880,7 +5888,8 @@ impl Grammar for Numbers {
         let text = roman::centuries(text, &CENTURIES);
         // (čl. 28. st. IV. is a paragraph once it is st. 4.)
         let text = and_then(text, &|text| changed(roman::numerals(r, text, &ROMANS)));
-        and_then(text, &|text| changed(write_out_centuries(text)))
+        let text = and_then(text, &|text| changed(write_out_centuries(text)));
+        and_then(text, &|text| changed(written_out::write_out(text, &TITLES)))
     }
 
     fn is_command(&self, t: Text, start: usize, next: usize) -> bool {
