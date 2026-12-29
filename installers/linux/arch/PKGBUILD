@@ -10,8 +10,9 @@ license=('GPL3')
 # The programs are Rust and link only the C library, libgcc and, for the
 # CLI's playback, ALSA (which PulseAudio and PipeWire serve too). The Speech
 # Dispatcher module talks to the server through its standard streams and
-# links none of its libraries.
-depends=('glibc' 'gcc-libs' 'alsa-lib' 'speech-dispatcher')
+# links none of its libraries. (gcc-libs is only a bundle of libgcc and
+# others now, and a new Arch system does not have it.)
+depends=('glibc' 'libgcc' 'alsa-lib' 'speech-dispatcher')
 makedepends=('cargo' 'pkgconf')
 source=("$pkgname-$pkgver.tar.xz"
         'laprdus.install')

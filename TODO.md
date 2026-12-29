@@ -177,7 +177,8 @@ Twelve findings, I-123 to I-134; two are left to confirm:
 
 ## The tests
 
-1. [x] The dark mode test hides the access keys before its first picture (I-122; the commit of this entry)
+1. [x] The Arch package asks for `libgcc` instead of `gcc-libs` (I-255; the commit of this entry)
+2. [x] The dark mode test hides the access keys before its first picture (I-122; the commit of this entry)
 
 ## A ninth code review of `beta` (2026-12-24)
 
