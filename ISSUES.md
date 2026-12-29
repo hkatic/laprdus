@@ -297,7 +297,7 @@ Testers are named by role only.
 - **Was:** installed again while Speech Dispatcher spoke with Laprdus, `install.sh` ended at *Text file busy*, with the new voices beside the old module. It also ended halfway where `ldconfig` is not in the PATH (Debian's `su`), installed the `bin` folder it was started in, said that Speech Dispatcher was configured where nothing had been installed for it, and under another prefix the module did not find its voices. A user could not remove their own copy beside a distribution's package
 - **Now:** each file is replaced, not written into, what only 1.0 had is removed, and the rest is mended too
 - **Checked:** the real tarball twice in a sandbox while the module ran
-- **Tests:** `tests/linux/test_install_scripts.sh`, on every push and in the package tests
+- **Tests:** `tests/linux/test_install_scripts.sh`, on every push and in the package tests. On Ubuntu 26.04 the test itself failed at first, not the script: its `sleep` does not run under another name
 - **Fixed in:** the commit of this entry
 - **To confirm:** nothing by ear
 
