@@ -126,12 +126,16 @@ check "Speech Dispatcher is configured, and it says so" \
     "$(grep -c '^# BEGIN LAPRDUS TTS' "${CONF}") $(has "${said}" "has been configured and restarted")" "1 yes"
 
 # An update while a screen reader speaks with the module: the file of a running
-# program cannot be written into. (A program that is there by several names,
-# as "sleep" may be, goes by the one it is called by.)
-cp --remove-destination "$(command -v sleep)" "${MODULES}/sd_laprdus"
+# program cannot be written into. The program is a copy of bash, which runs under
+# any name: "sleep" is one program with all of coreutils on Ubuntu 26.04, and that
+# one ends at a name it does not know.
+cp --remove-destination "$(realpath "${BASH}")" "${MODULES}/sd_laprdus"
 chmod +x "${MODULES}/sd_laprdus"
-(exec -a sleep "${MODULES}/sd_laprdus" 60) &
+mkfifo "${WORK}/quiet"
+"${MODULES}/sd_laprdus" -c 'read -r -t 60 _ <>"$1"' _ "${WORK}/quiet" &
 RUNNING=$!
+check "(the module runs, and cannot be written into)" \
+    "$(sleep 0.5; kill -0 "${RUNNING}" && ! : 2>/dev/null >>"${MODULES}/sd_laprdus" && echo yes)" yes
 touch "${USR_LOCAL}/share/laprdus/Vlado.bin" "${USR_LOCAL}/include/laprdus/types.hpp" # as version 1.0 had
 tarball second 0
 cd "${TARBALL}"
