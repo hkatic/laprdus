@@ -2075,3 +2075,31 @@ fn short_words_in_capitals_are_words() {
         assert_ne!(phones(&frontend, text), phones(&frontend, &text.to_lowercase()), "{text}");
     }
 }
+
+/// DNA is the acid, spelled, and dna the genitive of dno (the tester's answer of 2026-12-29,
+/// ISSUES.md I-331).
+#[test]
+fn dna_in_capitals_is_the_acid() {
+    let frontend = slovenian();
+    let spelled = |text: &str| {
+        let mut clauses = crate::text::clauses::split_clauses(&chars(text));
+        frontend.mark_clauses(&mut clauses);
+        clauses.iter().any(|clause| clause.text.contains(&crate::text::marks::LETTER_CODE_MARK))
+    };
+    for text in [
+        "Izvid za DNA je gotov.",
+        "DNA",
+        "Vzorec DNA-ja so poslali.",
+        "Vrnil se je domov, DNA pa ni bila njegova.",
+        "DNA TEST JE GOTOV",
+        "ANALIZA DNA",
+    ] {
+        assert!(spelled(text), "{text}");
+    }
+    for text in
+        ["iz dna duše", "Iz dna duše te sovražim.", "DO DNA DUŠE", "LADJA JE POTONILA DO DNA", "Dna morja ni videl."]
+    {
+        assert!(!spelled(text), "{text}");
+    }
+    assert!(frontend.process(&chars("DNA\u{fdd1}"), Punctuation::Period, false).phones.len() > 4);
+}

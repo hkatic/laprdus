@@ -30,7 +30,7 @@ pub const IBRK: &str = " \u{FDD2} ";
 // Pi as the measurements were written, so that the ported arithmetic is theirs.
 #[allow(clippy::approx_constant)]
 const PI: f64 = 3.14159265358979;
-const FS: f64 = 22050.0;
+pub const FS: f64 = 22050.0;
 
 /// Prints a measured value behind a threshold when `LAPRDUS_TEST_INFO` is set.
 #[macro_export]

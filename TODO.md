@@ -54,45 +54,44 @@ Four rounds on one day. The maintainer confirmed I-204 to I-210 and I-212 to I-2
 
 Decisions: a noun is read as it is written (*21 učenika* is not corrected to *21 učenik*); *STA* the word is *sta*, not *šta*; Roman numerals that are no ordinals (*Rocky II, Poglavlje IV*) are plain numbers.
 
-Questions:
-
-- [ ] For the Slovenian tester: should *st.* be read as *stoletja, stoletju* (*v 18. st.*)? It is *v osemnajstem st.* now. And should *DNA* be spelled? It is the word *dna*
-- [ ] For the Slovenian tester: rulers and popes have their ordinal in every case since I-220 (*Janez Pavel II.* drugi, *Janeza Pavla II.* drugega, *Elizabete II.* druge), heard only in Croatian so far. Is it right?
-
 Left for later (Roman numerals):
 
 - [ ] A single letter where nothing says it is a number: *Grand Theft Auto V, iPhone X, I. Uvod*, and *Elizabeta I.* or *Filip V.* where the sentence does not speak of rulers
 - [ ] *II. SVJETSKI RAT* in capitals is *dva, svjetski rat*, as with *2.*; numerals above 39; *XII. 2025.* without a day; the mode that reads digits one by one
 
+## The results of the listening test (2026-12-29)
+
+Ninety-eight tests, the Slovenian ones with the Slovenian tester. Confirmed and removed from ISSUES.md: I-258, I-260 to I-264, I-267 to I-270, I-272 to I-274, I-276 to I-281, I-283, I-299, I-301, I-303 to I-308, I-315 to I-318, I-320 to I-322, and half of I-257 and I-259.
+
+Decisions (the maintainer's and the tester's, 2026-12-29):
+- With the punctuation off, the signs that the screen reader leaves out (*m², CO₂, ½, =*) are not said by Laprdus either: other synthesizers do not say them (I-324, closed).
+- *br.* before a number and the academic titles are read out in Croatian, Serbian and Bosnian; Slovenian *st.* behind a century too.
+- *pozícija* has a long *i* on the second syllable, as it is read; *kraj* the preposition is short; *control* begins with [k].
+- Slovenian: *z dobrih petih milijard*, *do pet kilogramov* (not *petih*), *EN* in capitals the word (it was that already), rulers and popes as they are read.
+
+Mended with the remarks:
+
+1. [x] The melody of *Hvala!👍* and *Je l' dolaziš?*, the gap in *Plan A* (I-325 to I-327; the commit of this entry)
+2. [x] Slovenian: *treh dni, z že, pod tem*, *dva in pol metra*, *iz 18. st.*, *DNA* (I-328 to I-331; the commit of this entry)
+3. [x] *br.* and the titles, *kraj*, *control* (I-332 to I-334; the commit of this entry)
+
+- [ ] What was left empty: Speech Dispatcher and the terminal (I-96, I-256, I-257, I-259, I-265, I-275, I-310, I-313, I-319), in every new test file until then
+
+Questions, in the test file:
+
+- [ ] *5 - 3 = 2* with blanks is *pet minus tri = dva* since I-259. A row of the test of I-106 had it as *pet - tri = dva*, a dash without a word. Is the minus right?
+- [ ] *dr. Horvat* is *de er Horvat*. Should it be *doktor Horvat*, now that *dr. sc.* is read out?
+- [ ] *Ctrl*, the key as it is written on it, is said letter by letter in one breath, *ctrl* with a [ts]. Should it be *kontrol*?
+- [ ] For the Slovenian tester: *1 in pol metra* is *ena in pol metra*. Should it be *en in pol* or *poldrugi meter*?
+
 ## An eighteenth code review of `beta` (2026-12-29)
 
-Sixty-eight findings, I-256 to I-323, all fixed on 2026-12-29 in one commit. What can be heard on the maintainer's computer comes first:
+Sixty-eight findings, I-256 to I-323, all fixed on 2026-12-29 (a139aaa5). What is still to be tried:
 
-1. [x] Numbers: *05. siječnja 2026.*, *Od 5 000 do 10 000*, *Počinje 1. faza*, *1. lipnja–31. kolovoza*, *Cijena 20 EUR: niska*, *Papa Franjo 21.4.2025.*, *u 1 trenu*, *2 SMS poruke*, Cyrillic (I-276 to I-280, I-303 to I-308)
-2. [x] Ranges with blanks, months in capitals, the minus, *br.5*, *dr.sc.* (I-258, I-259, I-262, I-263)
-3. [x] Fractions, powers and other signs: *1½ šalice, 65 m², CO₂* (I-275)
-4. [x] Addresses and marks: *www.zagreb.hr*, *ivan.horvat@gmail.com*, *Ne znam...možda*, *Hvala!👍*, a flag alone (I-257, I-270, I-271, I-274)
-5. [x] Abbreviations: *CRM, HRK, TV program, NLO, EBRD, OECD, ISBN*; *Hm* (I-260, I-267, I-316, I-322)
-6. [x] The prepositions before their own sound: *porasla s 17 na 18, iz sela, k kući, S te strane*; *Plan A nije uspio* (I-315, I-318, I-320)
-7. [x] Words: *injektor, podžanr, prijemni, najrazvijeniji, Julijeta, John, Bonn, Je l' dolaziš?*, the melody of *Znaš li gdje je?* (I-261, I-299, I-301, I-317, I-321)
-8. [x] The items of a screen reader: *gumb   Zatvori*, *stupac 2   350*, *160×200*, *(+20 €)* (I-268, I-269, I-281)
-9. [x] The user's dictionaries: *čičak* and *Čičak*, *&*, an accent entry with *q*; NVDA's own entry for *24/7* (I-256, I-283, I-298, I-319)
-10. [x] Josip: a long line without punctuation, the bass at 100 % (I-272, I-273)
-11. [x] Speech Dispatcher and Orca: a voice it does not have, Say All over a line without sound, the default voice, key names; the end of what `laprdus` says (I-265, I-266, I-310 to I-313)
-12. [x] For the Slovenian tester: *VHOD IN IZHOD*, *Dodaj 2 žlici* behind a bullet, *v zadnjih 5 letih*, *na 3. stran*, *do 15. pošljite vlogo* (do petnajstega), *z že obstoječim* (I-264, I-278, I-280, I-305, I-308, I-318)
-13. [x] To be tried on Windows: the output device, a stop with the audio ducking, an update from 1.0 with the rate boost, the Configurator with a slip in `settings.json` (I-285 to I-287, I-289)
-14. [x] To be tried on the phones and the Mac: Serbian in Latin script, a link without an app, the entry being typed, a dictionary written by hand, the Speak button (I-290 to I-295)
-15. [x] Nothing to hear: I-282, I-284, I-288, I-296, I-297, I-300, I-302, I-309, I-314, I-323
-
-Questions for the maintainer:
-
-- [ ] With the punctuation off, Linda and NVDA leave out *²* and *₂* and read *½* as a word of its own, so *65 m²* is *65 em* and *1½ šalice* is *jedan jedna polovina* there (I-324). Should Laprdus say these signs whatever the punctuation level is, as it does the degree sign?
-- [ ] *5 - 3 = 2* with blanks is *pet minus tri = dva* since I-259. A row of the test of I-106 had it as *pet - tri = dva*, a dash without a word. Is the minus right?
-
-Questions for the Slovenian tester:
-
-- [ ] *EN* in a text of capitals (*EN DAN*) is spelled, because it is also the code of the English language. Should it be the word?
-- [ ] *z dobrih 5 milijard* is *z dobrih petih milijard* now, where a corpus has *pet*. Which is right?
+- [ ] On Windows: the output device, a stop with the audio ducking, an update from 1.0 with the rate boost, the Configurator with a slip in `settings.json` (I-285 to I-287, I-289)
+- [ ] On the phones and the Mac: Serbian in Latin script, a link without an app, the entry being typed, a dictionary written by hand, the Speak button (I-290 to I-295)
+- [ ] With Orca: Say All over a line without a sound, the default voice of a page (I-266, I-312)
+- Nothing to hear: I-271, I-282, I-284, I-288, I-296 to I-298, I-300, I-302, I-309, I-311, I-314, I-323
 
 Left for later:
 
@@ -290,7 +289,7 @@ In order:
 9. [x] The Configurator, with both settings. The dialog keeps its height, the rows of the pauses and the options stand closer; its test runs on Windows only
 10. [x] The documents: the user guide and the add-on's four manuals (4.4, 4.10, 4.11), the changelogs, the developer guide and `.claude/rules/markup.md`
 11. [x] The pause between words in steps of 5 ms (the commit of this entry). Android and Apple moved it by 50 ms, NVDA and the Configurator by 10, far too coarse for a silence between words. On Android and Apple the slider goes by 5 ms up to 200 ms and by 50 ms above, so that it stays short for a screen reader; the engine took any millisecond already
-12. [ ] The maintainer's check by ear: emphasis, the melody over a change in the middle of a sentence, the pause between words at several rates, the tags under NVDA (in Linda a pause of 300 ms and the speed tags were right, 2026-12-28); and JAWS, which no test of ours runs
+12. [ ] The maintainer's check by ear. In Linda all of it is right (2026-12-28 and 29: the tags with emphasis and with a change of speed inside a sentence, the pause between words at a normal and a fast rate). Left: the tags under NVDA on Windows, and JAWS, which no test of ours runs
 
 ## The feedback folder (2026-12-17)
 
@@ -649,10 +648,6 @@ In the order the maintainer asked for:
    - [ ] On the phone: install the debug APK, delete characters with TalkBack in a text field, and read in `SpeechRequestLog` what TalkBack sends (the phone was not connected on 2026-11-26)
 2. [x] The full local rebuild of 3278496 (2026-11-26): dist/ for Windows and the legacy build, the NVDA add-on, the SAPI5 installer (both launched), the debug APK; every Python test of tests/nvda and tests/windows passed
 
-## Later
-
-- Rerunning `tools/formant/english_words.py` drops *control* from the English table shared by hr, sr and bs, because the Croatian lexicon now overrides it. Serbian and Bosnian would then read it on the first syllable too. Decide before the next rerun.
-
 ## Questions waiting for an answer
 
 - **For the Croatian tester** (asked on 2026-12-15, `Croatian Testers Feedback/pitanja_2026-12-15.txt`), all I-58 but the last:
@@ -679,7 +674,3 @@ In the order the maintainer asked for:
   - `ob 8:00 do 9:00` is read "ob osmih do devete". Should it be "ob osmih do devetih", like `ob 8:30–9:00`?
   - Should "nič pet" also go after od, pred, po and med? Today `od 8:05` is "od osme in pet minut" and `pred 10:05` "pred deseto in pet minut". The maintainer asked to change only *do* for now.
   - `od 8:05 do 16:00` is read "od osmih in pet minut do šestnajstih".
-- **For the maintainer:**
-  - Croatian: *pozicija* follows the tester, pozícija, against HJP's pòzīcija. Keep it? (The other three of this question are in the queue of 2026-12-26.)
-  - Croatian: *kraj* is long now (HJP krȃj, the noun), also where it is the preposition, which HJP has short (krȁj kuće).
-  - Croatian: *control* is stressed on its first syllable now, but its *c* is still read [ts] ("tsontrol"), as the English words keep the voices' letter sounds. Should it be "kontrol"?

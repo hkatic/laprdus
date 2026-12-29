@@ -3,7 +3,7 @@
 
 pub mod intonation;
 
-use crate::formant::phones::Phone;
+use crate::formant::phones::{Ph, PhClass, Phone};
 use crate::params::{CONCAT_SPEED_MAX, VoiceParams};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -180,7 +180,27 @@ pub const MINOR_BREAK_STRETCH: f32 = 1.15;
 /// Two identical consonants over the border of a preposition, which are one long one (s
 /// seznama, pod tim: ISSUES.md I-315), as a share of a single one: what two equal ones in a
 /// row have together by the rules for durations, the second 0.60 of the first.
-pub const LONG_CONSONANT: f32 = 1.60;
+const LONG_CONSONANT: f32 = 1.60;
+
+/// The same in Slovenian for the stops and for z and ž, whose length is all that is left of the
+/// preposition: the tester heard the d of *pod tem* and the z of *z že* as lost at 1.60, and
+/// *s seznama* as right (ISSUES.md I-328).
+const LONG_SLOVENIAN_CONSONANT: f32 = 2.05;
+
+/// How much longer a long consonant is than a single one.
+pub fn long_consonant(ph: Ph, slovenian: bool) -> f32 {
+    if slovenian && (ph.class() == PhClass::Stop || matches!(ph, Ph::Z | Ph::Zh)) {
+        LONG_SLOVENIAN_CONSONANT
+    } else {
+        LONG_CONSONANT
+    }
+}
+
+/// The silence before a vowel that is the name of a letter, behind a word (ms at rate 1, and
+/// the least): the closed glottis such a vowel begins with. Without it *Plan A* was heard as
+/// *plaana* (the maintainer, 2026-12-29; ISSUES.md I-327).
+pub const LETTER_GAP_MS: f32 = 45.0;
+pub const LETTER_GAP_MIN_MS: f32 = 18.0;
 
 /// The silence of a short pause as a share of the user's comma pause. It was
 /// the whole comma pause at first and 65 % of it next; the listener found the

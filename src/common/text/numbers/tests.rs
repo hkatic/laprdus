@@ -3574,7 +3574,7 @@ fn the_number_of_an_article_that_ends_a_sentence_is_an_ordinal() {
         ("Prilozi 3.", "Prilozi tri."),
         ("Vidi članke 3, 5-7.", "Vidi članke tri, pet do sedam."),
         ("dati status člana20.", "dati status člana dvadeset."),
-        ("Ulica kralja Petra br. 5, st. 3.", "Ulica kralja Petra br. pet, st. tri."),
+        ("Ulica kralja Petra br. 5, st. 3.", "Ulica kralja Petra broj pet, st. tri."),
         ("Vidi članke 5 i 6.", "Vidi članke pet i šest."),
         ("članak 5 stavak 2.", "članak pet stavak dva."),
         ("Vidi članak 5", "Vidi članak pet"),
@@ -4257,11 +4257,26 @@ fn the_abbreviation_of_a_century_is_written_out() {
         assert_eq!(numbers(Serbian, text).replace("  ", " "), expected, "{text}");
     }
     assert_slovenian(&[
-        ("iz 18. st.", "iz osemnajstega st."),
-        ("v 20. st.", "v dvajsetem st."),
-        ("konec 19. st.", "konec devetnajstega st."),
-        ("v 15. in 16. st.", "v petnajstem in šestnajstem st."),
-        ("18. st. je", "osemnajsto st. je"),
+        // The tester's answer of 2026-12-29 (ISSUES.md I-330)
+        ("iz 18. st.", "iz osemnajstega stoletja."),
+        ("Tradicija iz 19. st. ne pride več", "Tradicija iz devetnajstega stoletja ne pride več"),
+        ("v 20. st.", "v dvajsetem stoletju."),
+        ("v 11. st. in je bil", "v enajstem stoletju in je bil"),
+        ("konec 19. st.", "konec devetnajstega stoletja."),
+        ("v 15. in 16. st.", "v petnajstem in šestnajstem stoletju."),
+        ("med 5. in 9. stol. v Perziji", "med petim in devetim stoletjem v Perziji"),
+        ("med 15. st. in 18. st.", "med petnajstim stoletjem in osemnajstim stoletjem."),
+        ("proti 20. st.", "proti dvajsetemu stoletju."),
+        ("pred 5. st. pr. n. št.", "pred petim stoletjem pr. n. št."),
+        ("v celotnem 19. st. je", "v celotnem devetnajstem stoletju je"),
+        ("na prehodu iz 19. v 20. st.", "na prehodu iz devetnajstega v dvajseto stoletje."),
+        ("v 2. pol. 19. st. je", "v drugi pol. devetnajstega stoletja je"),
+        ("18. st. je", "osemnajsto stoletje je"),
+        ("iz 18. st., ko", "iz osemnajstega stoletja, ko"),
+        ("iz 9. st. Cerkev", "iz devetega stoletja. Cerkev"),
+        // A degree
+        ("opekline 2. st.", "opekline drugega st."),
+        ("študij 2. st.", "študij drugega st."),
     ]);
 }
 
@@ -4325,7 +4340,7 @@ fn a_century_in_roman_numerals_is_an_ordinal() {
         ("v XIX. stoletju", "v devetnajstem stoletju"),
         ("V začetku XX. stoletja", "V začetku dvajsetega stoletja"),
         ("v XVIII. in XIX. stoletju", "v osemnajstem in devetnajstem stoletju"),
-        ("cerkev iz XVIII. st.", "cerkev iz osemnajstega st."),
+        ("cerkev iz XVIII. st.", "cerkev iz osemnajstega stoletja."),
         ("V stoletju, ki prihaja", "V stoletju, ki prihaja"),
         ("V in XX. stoletju", "V in dvajsetem stoletju"),
         ("II. svetovna vojna", "druga svetovna vojna"),
@@ -5908,5 +5923,128 @@ fn nouns_labels_and_adverbs_that_the_agreement_leaves_alone() {
         ("po 35 tednih dvojčkov", "po petintridesetih tednih dvojčkov"),
         ("dne 5. okrobra 2020", "dne petega okrobra dva tisoč dvajset"),
         ("Do 15. pošljite vlogo", "Do petnajstega pošljite vlogo"),
+    ]);
+}
+
+/// br. before a number is broj, in the case of its preposition (the maintainer's decision of
+/// 2026-12-29, ISSUES.md I-332).
+#[test]
+fn br_before_a_number_is_broj() {
+    for (text, expected) in [
+        ("Ulica Ivana Horvata br. 5", "Ulica Ivana Horvata broj pet"),
+        ("Br. 5 je naš", "Broj pet je naš"),
+        ("BR. 5", "BROJ pet"),
+        ("u br. 5", "u broju pet"),
+        ("pod br. 5", "pod brojem pet"),
+        ("od br. 5 do br. 10", "od broja pet do broja deset"),
+        ("između br. 5 i br. 10", "između broja pet i broja deset"),
+        ("Živi na br. 5.", "Živi na broju pet."),
+        ("Nazovite na br. 112.", "Nazovite na broj sto dvanaest."),
+        ("r. br. 5", "redni broj pet"),
+        ("pod r.br. 5", "pod rednim brojem pet"),
+        ("kč.br. 123", "kč. broj sto dvadeset tri"),
+        ("br.5", "broj pet"),
+        ("(br. 7)", "(broj sedam)"),
+        // What a screen reader makes of br.5 and r.br.5
+        ("Ulica br 5", "Ulica broj pet"),
+        ("r br 5", "redni broj pet"),
+        ("BR 52", "BR\u{fdd1} pedeset dva"),
+        ("бр. 5", "broj pet"),
+        // Before a word, and where it is no abbreviation
+        ("br. stanovnika", "br. stanovnika"),
+        ("HR-BR. 5", "HR-BR. pet"),
+    ] {
+        for language in [Croatian, Serbian, Bosnian] {
+            assert_eq!(numbers(language, text).replace("  ", " "), expected, "{language:?} {text}");
+        }
+    }
+    assert_slovenian(&[("br. 5", "br. pet")]);
+}
+
+/// The academic titles are written out, in the case and the gender that the sentence and the
+/// name show (I-332).
+#[test]
+fn an_academic_title_is_written_out() {
+    for (text, expected) in [
+        ("prof. dr. sc. Ana Horvat", "prof. doktorica znanosti Ana Horvat"),
+        ("dr.sc. Ivan Horvat", "doktor znanosti Ivan Horvat"),
+        // (a screen reader drops the period between two letters)
+        ("dr sc. Ivan Horvat", "doktor znanosti Ivan Horvat"),
+        ("dr sc Ana Horvat", "doktorica znanosti Ana Horvat"),
+        ("Ana Horvat, dipl ing.", "Ana Horvat, diplomirana inženjerka."),
+        ("Dr. sc. Marko Kovač", "Doktor znanosti Marko Kovač"),
+        ("DR. SC. ANA HORVAT", "DOKTORICA ZNANOSTI ANA HORVAT"),
+        ("dr. sc. Ana Marija Horvat", "doktorica znanosti Ana Marija Horvat"),
+        ("s dr. sc. Anom Horvat", "s doktoricom znanosti Anom Horvat"),
+        ("s dr. sc. Ivanom Horvatom", "s doktorom znanosti Ivanom Horvatom"),
+        ("kod dr. sc. Ivana Horvata", "kod doktora znanosti Ivana Horvata"),
+        ("knjiga dr. sc. Ivana Horvata", "knjiga doktora znanosti Ivana Horvata"),
+        ("mr. sc. Ivana Horvat", "magistra znanosti Ivana Horvat"),
+        ("s mr. sc. Lukom Horvatom", "s magistrom znanosti Lukom Horvatom"),
+        ("dipl. ing. Ante Kovač", "diplomirani inženjer Ante Kovač"),
+        ("za dipl. ing. Ivana Horvata", "za diplomiranog inženjera Ivana Horvata"),
+        ("Ana Horvat, dipl.ing. građevine", "Ana Horvat, diplomirana inženjerka građevine"),
+        ("Ivan Horvat, dipl. inž.", "Ivan Horvat, diplomirani inženjer."),
+        ("Ivan Horvat, dr. med. Radi ovdje.", "Ivan Horvat, doktor medicine. Radi ovdje."),
+        ("Ana Horvat, dr. med. dent., govori", "Ana Horvat, doktorica dentalne medicine, govori"),
+        ("Ana Horvat, dipl. iur., i drugi", "Ana Horvat, diplomirana pravnica, i drugi"),
+        ("Odgovara Milan Mazalin, dr. med.", "Odgovara Milan Mazalin, doktor medicine."),
+        ("Maja Ceković, dr. med.", "Maja Ceković, doktorica medicine."),
+        ("prof. dr. sc. Biserka Belicza", "prof. doktorica znanosti Biserka Belicza"),
+        ("dr. sc. Dimitrije Kovač", "doktor znanosti Dimitrije Kovač"),
+        ("mišljenje dr. sc. Marije Horvat", "mišljenje doktorice znanosti Marije Horvat"),
+        ("dr. sc. Jean Claude Lejosne", "doktor znanosti Jean Claude Lejosne"),
+        ("mr. sc. Evaine Le Calve", "magistar znanosti Evaine Le Calve"),
+        ("mišljenje dr. sc. Ivane Horvat", "mišljenje doktorice znanosti Ivane Horvat"),
+        ("Ivanki Horvat, dr. sc.", "Ivanki Horvat, doktorici znanosti."),
+        ("On je dr. sc. i profesor", "On je doktor znanosti i profesor"),
+        ("др. сц. Ана Хорват", "doktorica znanosti Ана Хорват"),
+        // Every other abbreviation is read as it is written
+        ("dr. Horvat", "dr. Horvat"),
+        ("i dr. Ostali", "i dr. Ostali"),
+        ("mr. Smith", "mr. Smith"),
+        ("dipl. učiteljica", "dipl. učiteljica"),
+    ] {
+        assert_eq!(numbers(Croatian, text), expected, "{text}");
+    }
+    for (text, serbian, bosnian) in [
+        ("dr. sc. Ana Horvat", "doktorka nauka Ana Horvat", "doktorica nauka Ana Horvat"),
+        ("s mr. sc. Ivanom Horvatom", "s magistrom nauka Ivanom Horvatom", "s magistrom nauka Ivanom Horvatom"),
+        (
+            "s dipl. oec. Ivanom Horvatom",
+            "s diplomiranim ekonomistom Ivanom Horvatom",
+            "s diplomiranim ekonomistom Ivanom Horvatom",
+        ),
+        (
+            "za dipl. oec. Anu Horvat",
+            "za diplomiranu ekonomistkinju Anu Horvat",
+            "za diplomiranu ekonomisticu Anu Horvat",
+        ),
+        (
+            "Ivan Horvat, dipl. oec., govori",
+            "Ivan Horvat, diplomirani ekonomista, govori",
+            "Ivan Horvat, diplomirani ekonomist, govori",
+        ),
+    ] {
+        assert_eq!(numbers(Serbian, text), serbian, "{text}");
+        assert_eq!(numbers(Bosnian, text), bosnian, "{text}");
+    }
+    assert_slovenian(&[("dr. sc. Ana", "dr. sc. Ana")]);
+}
+
+/// Slovenian 2 in pol agrees with what is halved: dva in pol metra (the tester's answer of
+/// 2026-12-29, ISSUES.md I-329).
+#[test]
+fn slovenian_two_and_a_half_agrees_with_its_noun() {
+    assert_slovenian(&[
+        ("Dolg je 2 in pol metra.", "Dolg je dva in pol metra."),
+        ("2 in pol odstotka", "dva in pol odstotka"),
+        ("2 in pol kg", "dva in pol kg"),
+        ("2 in pol ure", "dve in pol ure"),
+        ("2 in pol leta", "dve in pol leta"),
+        ("po 2 in pol letih", "po dveh in pol letih"),
+        ("v 2 in pol urah", "v dveh in pol urah"),
+        ("do 2 in pol metra", "do dveh in pol metra"),
+        ("2 in 3", "dve in tri"),
     ]);
 }

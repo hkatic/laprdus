@@ -1536,10 +1536,6 @@ pub(super) static ENTRIES: &[&str] = &[
     // HJP dísati, dȋšēm and spájati, spȃjām: the falling present (VERBS has
     // the infinitives and the verbal nouns dísanje, spájanje)
     "d^i:š|em|eš|e|emo|ete|u", "sp^a:j|am|aš|a|amo|ate|aj|ajmo|ajte",
-    // Control, the key, on its first syllable (the tester). The English
-    // table, shared with Serbian and Bosnian, has contról
-    "c^ontrol||a|u|om",
-
     // A Croatian tester's list of 2026-12-08 (ISSUES.md I-35): where the
     // stress goes, and where the stressed vowel must be long, in every form.
     // HJP (checked 2026-12-09) agrees with the tester on every word.
@@ -2750,6 +2746,9 @@ pub(super) static ENTRIES: &[&str] = &[
  "b/erlinsk*", "l/ondonsk*", "m/adridsk*", "/atensk*", "v/ukovarsk*",
     "v/araždinsk*", "lj/ubljansk*", "m/ašinsk*", "r/aketn*", "r^ačunaln*", "p/o:stojan*",
     "rad/ikal", "radik/a:l|a|u|om|i|e|ima", "kontrol/o:r|a|u|om|i|e|ima", "vjer/ovnik", "c^eler*",
+    // The titles that are written out (I-332): ekonòmistica, dȍktorica (Školski rječnik),
+    // and the Serbian words beside them, as ekonòmist, dȍktor
+    "ekon/omistic*", "ekon/omistkinj*", "d^oktoric*", "d^oktork*",
 ];
 
 /// Words that keep the length after their accent, which the voices otherwise

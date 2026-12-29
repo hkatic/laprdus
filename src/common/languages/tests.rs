@@ -1164,6 +1164,7 @@ fn the_three_languages_have_one_set_of_accents() {
     let files = copies![
         "abbreviations.rs",
         "rulers.rs",
+        "written_out.rs",
         "clause.rs",
         "stress.rs",
         "verbs.rs",
@@ -5515,8 +5516,23 @@ fn a_question_with_li_asks_for_yes_or_no() {
     for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
         let frontend = Frontend::new(language);
         let ask = |text: &str| frontend.process(&chars(text), Punctuation::Question, false);
-        for text in ["Znaš li gdje je ključ", "Da li znaš gdje je", "Je li to tko zna", "Je l' znaš gdje je"] {
+        for text in ["Znaš li gdje je ključ", "Da li znaš gdje je", "Je li to tko zna", "Da l' znaš gdje je"] {
             assert_eq!((ask(text).kind, ask(text).focus_word), (ClauseKind::YesNoQuestion, 0), "{text}");
+        }
+        // Je l' is jel: one word, with its melody (the maintainer, 2026-12-29; I-326)
+        for (apart, joined) in [
+            ("Je l' dolaziš", "Jel dolaziš"),
+            ("Je l’ znaš gdje je", "Jel znaš gdje je"),
+            ("Je l' to tko zna", "Jel to tko zna"),
+            ("JE L' DOLAZIŠ", "JEL DOLAZIŠ"),
+        ] {
+            let (apart, joined) = (ask(apart), ask(joined));
+            assert_eq!(apart.kind, ClauseKind::YesNoQuestion);
+            assert_eq!((apart.kind, apart.focus_word), (joined.kind, joined.focus_word));
+            let sound = |utt: &Utterance| {
+                utt.phones.iter().map(|p| (p.ph, p.stressed, p.accent, p.prominence, p.word)).collect::<Vec<_>>()
+            };
+            assert_eq!(sound(&apart), sound(&joined));
         }
         for text in ["Gdje li je ključ", "Tko zna gdje je", "Kako si"] {
             assert_eq!(ask(text).kind, ClauseKind::WhQuestion, "{text}");
@@ -5805,4 +5821,82 @@ fn single_letters_and_small_words() {
     assert!(!prominence(&slovenian, "Ljubljana - V četrtek", 1));
     assert!(prominence(&slovenian, "Skupina A je redka", 1));
     assert!(prominence(&slovenian, "V je črka", 0));
+}
+
+/// kraj before what stands somewhere is the preposition, kr^aj: Kraj kuće je vrt (the
+/// maintainer, 2026-12-29, ISSUES.md I-333); the noun is long.
+#[test]
+fn kraj_beside_a_place_is_the_preposition() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        let long = |text: &str| {
+            let at = text.to_lowercase().split(' ').position(|word| word == "kraj").expect("kraj");
+            read(&frontend, text).phones.iter().any(|p| usize::from(p.word) == at && p.nucleus && p.is_long)
+        };
+        for text in [
+            "Kraj kuće je vrt",
+            "Kraj stare kuće je vrt",
+            "Kraj jezera stoji klupa",
+            "Kraj mosta čeka auto",
+            "Kraj ceste raste trava",
+            "Sjedim kraj prozora",
+            "Restoran kraj mora",
+        ] {
+            assert!(!long(text), "{language:?} {text}");
+        }
+        for text in [
+            "Kraj priče je tužan",
+            "Kraj škole je u lipnju",
+            "Kraj puta je blizu",
+            "Taj kraj kuće je hladan",
+            "Drugi kraj mosta je srušen",
+            "To je kraj mosta",
+            "Znak označava kraj ceste",
+            "Stražnji kraj ovog automobila je novi",
+            "Donji kraj zida je mokar",
+            "Dođi na kraj sela",
+        ] {
+            assert!(long(text), "{language:?} {text}");
+        }
+    }
+}
+
+/// The c of control, the key, is k in every form (the maintainer, 2026-12-29, ISSUES.md
+/// I-334), and the word is no kontróla.
+#[test]
+fn control_begins_with_k() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        for text in ["control", "Control", "CONTROL", "controla", "controlom"] {
+            let read = read(&frontend, text);
+            let stressed = read.phones.iter().position(|phone| phone.stressed);
+            assert_eq!((read.phones[0].ph, stressed), (Ph::K, Some(1)), "{language:?} {text}");
+        }
+        assert_eq!(read(&frontend, "controler").phones[0].ph, Ph::C);
+        assert_eq!(read(&frontend, "kontrola").phones.iter().position(|phone| phone.stressed), Some(5));
+    }
+    // An entry of the user's for the word is still found
+    let (lexicon, _) = UserLexicon::parse(r#"{ "entries": [{ "word": "contr'ol" }] }"#);
+    let mut frontend = Frontend::new(Language::Croatian);
+    frontend.set_user_lexicon(Some(lexicon));
+    assert_eq!(read(&frontend, "Control").phones.iter().position(|phone| phone.stressed), Some(5));
+}
+
+/// A vowel letter that is a name behind a word begins anew: Plan A was heard as plaana (the
+/// maintainer, 2026-12-29, ISSUES.md I-327).
+#[test]
+fn a_vowel_that_is_a_letter_stands_apart() {
+    let frontend = Frontend::new(Language::Croatian);
+    let apart = |text: &str| read(&frontend, text).phones.iter().filter(|phone| phone.letter_alone).count();
+    for (text, count) in [
+        ("Plan A nije uspio", 1),
+        ("od A do Ž", 1),
+        ("A nije uspio", 0),
+        ("Ana i Ivan", 0),
+        ("Plan a ne san", 0),
+        ("SAD", 0),
+        ("USB", 0),
+    ] {
+        assert_eq!(apart(text), count, "{text}");
+    }
 }

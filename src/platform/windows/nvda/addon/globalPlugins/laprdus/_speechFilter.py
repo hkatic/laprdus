@@ -30,8 +30,11 @@
 #    NVDA names, where NVDA would drop them at the user's level (_signs.py),
 # 4. writes a period between two digits as such a one, the one dot leader
 #    (U+2024), and a comma as U+066B, wherever NVDA's table for that text would
-#    not keep them (the Slovenian one: "2 celih,5"), and
-# 5. where the user has switched the voice tags on, writes the backquote of
+#    not keep them (the Slovenian one: "2 celih,5"),
+# 5. puts a blank behind the period or exclamation mark that ends a sentence
+#    before an emoji or a closing quotation mark, where NVDA would drop it
+#    (_signs.py), and
+# 6. where the user has switched the voice tags on, writes the backquote of
 #    every one as a character NVDA leaves alone (_voiceTags.py).
 #
 # The engine reads those characters as the signs again
@@ -152,8 +155,13 @@ def carried_periods(text):
 
 def may_rewrite(text):
 	"""Whether filter_text() could change `text`: most texts have no digit, no
-	voice tag, no soft hyphen and no list of Roman numerals."""
-	return any(c == "`" or c == _signs.SOFT_HYPHEN or c.isdigit() for c in text) or _signs.has_roman_sign(text)
+	voice tag, no soft hyphen, no list of Roman numerals and no sentence that ends
+	before a closing mark."""
+	return (
+		any(c == "`" or c == _signs.SOFT_HYPHEN or c.isdigit() for c in text)
+		or _signs.has_roman_sign(text)
+		or _signs.has_sentence_end(text)
+	)
 
 
 def filter_text(text, language, context):
@@ -166,11 +174,12 @@ def filter_text(text, language, context):
 		return text
 	text = _signs.without_soft_hyphens(text, context.level)
 	text = _dates.spaced_dates(text, context.level)
-	text = _signs.carried_signs(text, context.level, _primary(language) == "sl")
+	text = _signs.carried_signs(text, context.level)
 	if _PERIOD_BETWEEN_DIGITS.search(text) and not context.keeps_period(language):
 		text = carried_periods(text)
 	if _signs.has_comma(text) and not context.keeps_comma(language):
 		text = _signs.carried_commas(text)
+	text = _signs.sentence_ends(text, context.level)
 	if context.voice_tags:
 		text = _voiceTags.carried_tags(text)
 	return text
