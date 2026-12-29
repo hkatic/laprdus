@@ -5622,6 +5622,21 @@ fn an_item_of_a_screen_reader_opens_a_sentence() {
         let vowels = word_nuclei(&read(&frontend, &format!("vitamin   {letter}   {next}")), 1);
         assert!(vowels.len() == 1 && vowels[0].stressed, "{letter}");
     }
+    // A small one is the preposition it is without the border, which is also where a link
+    // begins inside a sentence
+    let letters = |language: Language, text: &str| {
+        read(&Frontend::new(language), text).phones.iter().map(|phone| phone.ph).collect::<Vec<_>>()
+    };
+    for (language, text) in [
+        (Language::Croatian, "u suradnji s   Hrvatskim savezom"),
+        (Language::Croatian, "u suradnji s   poveznica   Hrvatskim savezom"),
+        (Language::Croatian, "idemo k   poveznica   moru"),
+        (Language::Serbian, "razgovor   s   poveznica   Anom"),
+        (Language::Slovenian, "knjiga v   povezava   knjižnici"),
+        (Language::Slovenian, "v sodelovanju z   Zvezo slepih"),
+    ] {
+        assert_eq!(letters(language, text), letters(language, &text.replace("   ", " ")), "{text}");
+    }
     let continued = sounds("možda druga   poveznica   aplikacija   koristi datoteku");
     assert_eq!(continued[continued.len() - sounds("koristi datoteku").len()..].len(), sounds("koristi datoteku").len());
     let verb =

@@ -402,8 +402,10 @@ fn leaning_preposition(tokens: &[Word], t: usize, language: &dyn LanguageWords) 
     else {
         return false;
     };
-    // 5 m/s zbog vjetra, -s zamijeni: a unit, an option; gumb   S   gumb   M: an item
-    if token.after_glued_mark || next.after_item {
+    // 5 m/s zbog vjetra, -s zamijeni: a unit, an option; gumb   S   gumb   M: an item. A small
+    // letter leans over the border too, which also stands where a link begins inside a
+    // sentence: u suradnji s   poveznica   Hrvatskim savezom
+    if token.after_glued_mark || next.after_item && token.all_caps {
         return false;
     }
     // The Slovenian h is k before k and g (h komu, H gospodu; SP 2001), and written before others
