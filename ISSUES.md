@@ -21,6 +21,13 @@ Testers are named by role only.
 - **Text marked as German:** its dates, times and addresses lose their periods, because the sample `0.0` alone does not show that table's rules for them
 - **Mended since:** the last spoken text, the speech viewer and braille with the filter's own characters, and Slovenian text with the automatic language switching off (I-283)
 
+### I-324 With the punctuation off a screen reader takes the signs of amounts away
+
+- **Where:** Linda and the NVDA add-on with the punctuation off; every other program reads them (I-275)
+- **Reported:** the check of the listening test in Linda, 2026-12-29
+- **What:** *65 m²* is *šezdeset pet em*, *CO₂* is *co*, *1½ šalice* is *jedan jedna polovina*, *5-3=2* is *pet tri dva*: the screen reader leaves the sign out, or puts its own word for it, before Laprdus gets the text
+- **Waits for:** the maintainer's decision (`TODO.md`). The add-on follows the rule that the user's punctuation level decides which signs are named. The signs of units and fractions could be carried past it, as ° is
+
 ## Fixed, waiting for confirmation
 
 ### I-323 The generator of the jat table wrote another file in every run
@@ -518,7 +525,7 @@ Testers are named by role only.
 - **Now:** *jedan i pol kg, pet mikro ge, em na kvadrat, ce o dva, plus minus* (`text/numbers/signs.rs`), and every one has its name when spelled
 - **Tests:** `signs_of_amounts_are_said` (`src/common/text/numbers/signs.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** by ear: *Dodaj 1½ šalicu*, *65 m²*, *CO₂*
+- **To confirm:** by ear, but not in Linda or NVDA with the punctuation off (I-324): *Dodaj 1½ šalicu*, *65 m²*, *CO₂*
 
 ### I-274 A flag alone was silent, and long texts were slow with the emoji on
 
@@ -648,7 +655,8 @@ Testers are named by role only.
 - **Reported:** an eighteenth code review of `beta`, 2026-12-29
 - **Was:** two blanks before the dash made a minus of it (*od 100  - 200*), and so did a share before a price (*Popust od 20% - 49,99 €*); *od 100 € - 200 €* had no *do*; *između 08 - 10* was *osam do deset*; *između 8.00 i 16.00* had a *točka*; *15. III. - 20. III.* and *1:25 000 - 1:50 000* were read as something else
 - **Now:** any number of blanks, one unit or a price on both sides, and the word that goes with the preposition (*od ... do, između ... i*; Slovenian *med ... in*)
-- **Tests:** `a_dash_with_blanks_joins_only_what_is_a_range` (`src/common/text/numbers/spacing.rs`)
+- **In NVDA and Linda** with the punctuation off *od 20% - 49,99 €* was *od dvadeset do četrdeset devet eura* after that, since they leave the percent sign out: the add-ons carry it there too (found in the check of the listening test)
+- **Tests:** `a_dash_with_blanks_joins_only_what_is_a_range` (`src/common/text/numbers/spacing.rs`), `test_signs` (`tests/nvda/test_global_plugin.py`)
 - **Fixed in:** the commit of this entry
 - **To confirm:** by ear: *od 100 € - 200 €*, *između 08 - 10 sati*, *Popust od 20% - 49,99 €*
 
@@ -680,7 +688,7 @@ Testers are named by role only.
 - **Now:** a minus behind *=, <, >, (* and the like is read, and so is the one of a calculation (`text/numbers/formulas.rs`). *5 - 3 = 2* with blanks is *pet minus tri = dva* too: I-106 had left it as it was, in a row of its test
 - **Tests:** `src/common/text/numbers/formulas.rs`
 - **Fixed in:** the commit of this entry
-- **To confirm:** by ear: *T=-5 °C*, *5-3=2*
+- **To confirm:** by ear: *T=-5 °C*; *5-3=2* where the equals sign reaches Laprdus, so not in Linda with the punctuation off (I-324)
 
 ### I-258 *br.5* and *dr.sc.* with a spoken period
 

@@ -1534,6 +1534,7 @@ fn the_carried_signs_of_a_number_are_themselves_again() {
         ("10\u{FF05}\u{2011}20\u{FF05}", "10%-20%"),
         ("5 \u{FF05}\u{2010}10 \u{FF05}", "5 %-10 %"),
         ("od 10 \u{FF05} - 20 \u{FF05}", "od 10 % - 20 %"),
+        ("Popust od 20\u{FF05} - 49,99 €", "Popust od 20% - 49,99 €"),
         ("70\u{FF05}-tni alkohol", "70%-tni alkohol"),
         ("5 \u{FF05}-na raztopina", "5 %-na raztopina"),
         ("20 \u{2E30}C", "20 °C"),

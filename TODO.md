@@ -84,8 +84,9 @@ Sixty-eight findings, I-256 to I-323, all fixed on 2026-12-29 in one commit. Wha
 14. [x] To be tried on the phones and the Mac: Serbian in Latin script, a link without an app, the entry being typed, a dictionary written by hand, the Speak button (I-290 to I-295)
 15. [x] Nothing to hear: I-282, I-284, I-288, I-296, I-297, I-300, I-302, I-309, I-314, I-323
 
-A question for the maintainer:
+Questions for the maintainer:
 
+- [ ] With the punctuation off, Linda and NVDA leave out *²* and *₂* and read *½* as a word of its own, so *65 m²* is *65 em* and *1½ šalice* is *jedan jedna polovina* there (I-324). Should Laprdus say these signs whatever the punctuation level is, as it does the degree sign?
 - [ ] *5 - 3 = 2* with blanks is *pet minus tri = dva* since I-259. A row of the test of I-106 had it as *pet - tri = dva*, a dash without a word. Is the minus right?
 
 Questions for the Slovenian tester:

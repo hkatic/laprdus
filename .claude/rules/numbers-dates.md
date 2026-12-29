@@ -685,7 +685,7 @@ NVDA names (checked in the hr, sr, bs, sl and en tables, symbols and CLDR), and
 | `.` between a digit and a letter | U+2E33 | below *some* |
 | `/` | U+FF0F | between numbers, below *some* |
 | `.` and `/` behind a Roman numeral | the same two | *I., II. i III. razred*, *XIX./XX. stoljeće* (I-220), *XVI.-XVII. stoljeće*, at the same levels |
-| `%` | U+FF05 | in a range, both of them (behind *od, između, med* with blanks around the dash too), and before the ending of *70%-tni*, below *most* |
+| `%` | U+FF05 | in a range, both of them (behind *od, između, med* with blanks around the dash too), behind these words before another unit (*od 20% - 49,99 €*, no range), and before the ending of *70%-tni*, below *most* |
 | `°` | U+2E30 | before C or F and in a range, every level |
 | `,` | U+066B | between digits, where the table does not keep it |
 | `-` | U+2011 | behind `.` `%` `‰` `°` `€` `$` `£` and before a digit, below *most* |
@@ -697,7 +697,8 @@ NVDA names (checked in the hr, sr, bs, sl and en tables, symbols and CLDR), and
   sign it is the one accounts write a negative amount in.
 - **The user's punctuation level decides which signs are named**; the add-on only
   sees to it that the number is read right. A lone `20 %`, a plus and an equals sign
-  are NVDA's.
+  are NVDA's. So are the signs of `signs.rs` until the maintainer decides (I-324): *65 m²* is *65 em*
+  and *1½* is *jedan jedna polovina* there with the punctuation off.
 - **A period before a letter** (`7.listopada`, `125.pdf`) is carried whatever the word is; the
   engine keeps it for an ordinal and drops it for a file name, since only
   `silent_dot_end()` knows the two apart.
