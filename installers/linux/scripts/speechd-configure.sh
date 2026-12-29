@@ -86,7 +86,22 @@ is_already_configured() {
 }
 
 has_addmodule_laprdus() {
-    grep -q 'AddModule.*"laprdus"' "$SPEECHD_CONF" 2>/dev/null
+    grep -q '^[[:space:]]*AddModule.*"laprdus"' "$SPEECHD_CONF" 2>/dev/null
+}
+
+# Takes our block out of speechd.conf. Without its last line the range of sed
+# would run to the end of the file, and the user's own settings behind it would
+# go too (ISSUES.md I-314): there only the lines we have written are removed.
+remove_block() {
+    if grep -q "$MARKER_END" "$SPEECHD_CONF"; then
+        sed -i "/$MARKER_START/,/$MARKER_END/d" "$SPEECHD_CONF"
+    else
+        sed -i -E "/$MARKER_START/,\$ {
+            /^# .*(LAPRDUS TTS|LaprdusTTS)/d
+            /^# (Added automatically by package|Module is auto-detected by Speech)/d
+            /^(AddModule|LanguageDefaultModule \"(hr|sr|bs|sl)[^\"]*\") \"laprdus\"/d
+        }" "$SPEECHD_CONF"
+    fi
 }
 
 install_config() {
@@ -173,7 +188,7 @@ remove_config() {
     backup_config
 
     # Remove our configuration block
-    sed -i "/$MARKER_START/,/$MARKER_END/d" "$SPEECHD_CONF"
+    remove_block
 
     # Clean up any empty lines we may have left
     sed -i '/^$/N;/^\n$/d' "$SPEECHD_CONF"

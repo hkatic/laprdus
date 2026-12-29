@@ -397,7 +397,8 @@ b razumE|la|le|li|lo|ti
 b razumY|va|vaju|vajući|vanja|vanje|vanjem|vanju|vati
 b razuvE|ri|rio|riti
 b redoslY|d|da|dom|du
-b sE|ckani|daju|dala|dali|dalica|dalice|dalicu|dalima|dalo|dalom|dalu|damo|danja|danje|dao|dati|denja|denje|denjem|denju|deća|deće|dećeg|dećem|deći|dećih|dila|dili|dim|dimo|dini|dio|dite|diti|diš|dišta|dište|dištem|dištima|dištu|dne|dnem|dnemo|dnete|dneš|dni|dnica|dnicama|dnice|dnici|dnicom|dnicu|dnite|dnu|kao|kirama|kire|kirom|kiru|kli|mena|meništa|menište|meništu|menja|menje|menka|menkama|menke|menki|menom|menskog|menu|nici|nila|nilima|nilo|nilom|nki|o|sti|tila|tile|tili|tilo|timo|tio|tite|titi|tivši|tiš|tva|tve|tvi|tvu|ver|vera|verna|verne|verni|vernih|vernim|vernjaci|verno|vernoameričke|vernoamerički|vernoameričkih|vernoameričkog|vernoameričkom|vernoatlantskog|vernog|vernoj|vernokorejska|vernokorejske|vernokorejski|vernokorejskog|vernom|vernu|veroistok|veroistoka|veroistoku|veroistočne|veroistočni|veroistočno|veroistočnoj|veroistočnom|verom|verozapad|verozapada|verozapadna|verozapadne|verozapadni|verozapadnim|verozapadno|verozapadnog|verozapadnoj|verozapadnom|verozapadnu|verozapadu|veru|ćaju|ćajući|ćala|ćali|ćam|ćamo|ćanja|ćanje|ćanjem|ćanjima|ćanju|ćao|ćate|ćati|ćaš
+b sE|ckani|daju|dala|dali|dalica|dalice|dalicu|dalima|dalo|dalom|dalu|damo|danja|danje|dao|dati|denja|denje|denjem|denju|deća|deće|dećeg|dećem|deći|dećih|dila|dili|dim|dimo|dini|dite|diti|diš|dišta|dište|dištem|dištima|dištu|dne|dnem|dnemo|dnete|dneš|dni|dnica|dnicama|dnice|dnici|dnicom|dnicu|dnite|dnu|kao|kirama|kire|kirom|kiru|kli|mena|meništa|menište|meništu|menja|menje|menka|menkama|menke|menki|menom|menskog|menu|nici|nila|nilima|nilo|nilom|nki|o|sti|tila|tile|tili|tilo|timo|tio|tite|titi|tivši|tiš|tva|tve|tvi|tvu|ver|vera|verna|verne|verni|vernih|vernim|vernjaci|verno|vernoameričke|vernoamerički|vernoameričkih|vernoameričkog|vernoameričkom|vernoatlantskog|vernog|vernoj|vernokorejska|vernokorejske|vernokorejski|vernokorejskog|vernom|vernu|veroistok|veroistoka|veroistoku|veroistočne|veroistočni|veroistočno|veroistočnoj|veroistočnom|verom|verozapad|verozapada|verozapadna|verozapadne|verozapadni|verozapadnim|verozapadno|verozapadnog|verozapadnoj|verozapadnom|verozapadnu|verozapadu|veru|ćaju|ćajući|ćala|ćali|ćam|ćamo|ćanja|ćanje|ćanjem|ćanjima|ćanju|ćao|ćate|ćati|ćaš
+b sEdO
 b sY|dih|no
 b sagorE|ti
 b sagorY|vaju|vanja|vanje|vanjem|vanju
@@ -506,6 +507,7 @@ b zaletE|la|ti
 b zamE|na|nama|ne|nica|nice|nici|nicima|nicom|nicu|nik|nika|nike|nikom|niku|njivati|njivi|njuje|njuju|njujući|nom|nska|nske|nski|nskih|nskim|nsko|nskog|nsku|nu|ra|raju|ram|ramo|rate|raš|rila|rili|rio|riti|rka|rke|rki|rku|tan|tna|tno
 b zamY|nila|nile|nili|nilo|nim|nimo|nio|nite|niti|nivši|niš|njen|njena|njene|njeni|njeno|site|siti
 b zanY|la|ti
+b zanYmO
 b zapE|va|vaju|vala|vali|vao|vati
 b zapalE|nja|nje
 b zaplE|na|ne|nu
@@ -1285,9 +1287,8 @@ e razuvE|rava|ravaju|ravam|ravamo|ravanja|ravanje|ravao|re|ren|reni|rila|rili|ri
 e razvJ|ala|ale|ali|alo|an|ana|ane|ani|anih|ano|ao|ati
 e redoslY|de|di|dima
 e rodnovE|rja|rje|rjem|rju
-e sE|ci|cite|cka|ckaj|ckajte|ckaju|ckajući|ckala|ckale|ckali|ckalica|ckalicama|ckalice|ckalici|ckalicu|ckalo|ckam|ckamo|ckan|ckana|ckane|ckanih|ckanim|ckanja|ckanje|ckanjem|ckanju|ckano|ckanog|ckanu|ckao|ckate|ckati|ckaš|da|daj|dajte|dajući|dale|danjem|danju|date|daš|de|deljci|deljka|deljkama|deljke|deljki|deljku|dećim|dećoj|dećom|deću|dežnica|dežnice|dežnicom|dežnicu|di|dina|dinama|dine|dinom|dinu|dnimo|dobradi|doh|dokosa|dokose|dokosi|dokosim|dokosog|doše|kač|kača|kače|kačem|kači|kačima|kaču|kiri|kirica|kirice|kiricom|kiricu|kla|kle|klo|kutić|kutića|kutiće|kutići|kutićima|menarstva|menarstvo|menarstvom|menarstvu|mene|meni|menici|menih|menik|menika|menim|menima|menjem|menju|menkom|menku|menog|menoj|menska|menske|menski|menskih|menskim|mensko|menskoj|menskom|mensku|nci|nicima|nik|nika|niku|nka|nkama|nke|nko|nkom|nku|nokos|nokosa|novit|novita|novite|noviti|novitih|novitim|novito|novitog|novitoj|novitom|novitu|tan|te|ti|tih|tim|tiše|tna|tne|tni|tnih|tnije|tnim|tno|tnog|tnoj|tnom|tnu|tvama|tvom|verac|verca|vere|veri|verima|vernjacima|vernjak|vernjaka|vernjake|vernjača|vernjače|vernjači|vernjačka|vernjačke|vernjački|vernjačkih|vernjačkim|vernjačkog|vernjačkoj|vernjačkom|vernjačku|vernjaču|vernoafrička|vernoafričke|vernoafrički|vernoafričkih|vernoafričkim|vernoafričko|vernoafričkog|vernoafričkoj|vernoafričkom|vernoafričku|vernoamerička|vernoameričkim|vernoameričko|vernoameričkoj|vernoameričku|vernoatlanska|vernoatlanske|vernoatlanski|vernoatlanskog|vernoatlanskoj|vernoatlanskom|vernoatlansku|vernoatlantska|vernoatlantske|vernoatlantski|vernoatlantskih|vernoatlantskim|vernoatlantskoj|vernoatlantskom|vernoatlantsku|vernoirski|vernoirskog|vernoirskom|vernokorejskih|vernokorejskim|vernokorejsko|vernokorejskoj|vernokorejskom|vernokorejsku|veroatlantskog|veroistočna|veroistočnih|veroistočnim|veroistočnog|veroistočnu|verov|verova|verove|verovih|verovog|verozapadnih|vši|ća|ćaj|ćajmo|ćajte|ćale|ćalo|ćan|ći|ča|čama|čen|čena|čene|čeni|čenih|čenim|čenja|čenje|čenjem|čenju|čeno|čenog|čenom|čenu|či|čiva|čivima|čivo|čivom|čivu|čom|ču
+e sE|ci|cite|cka|ckaj|ckajte|ckaju|ckajući|ckala|ckale|ckali|ckalica|ckalicama|ckalice|ckalici|ckalicu|ckalo|ckam|ckamo|ckan|ckana|ckane|ckanih|ckanim|ckanja|ckanje|ckanjem|ckanju|ckano|ckanog|ckanu|ckao|ckate|ckati|ckaš|da|daj|dajte|dajući|dale|danjem|danju|date|daš|de|deljci|deljka|deljkama|deljke|deljki|deljku|dećim|dećoj|dećom|deću|dežnica|dežnice|dežnicom|dežnicu|di|dina|dinama|dine|dinom|dinu|dio|dnimo|dobradi|doh|dokosa|dokose|dokosi|dokosim|dokosog|doše|kač|kača|kače|kačem|kači|kačima|kaču|kiri|kirica|kirice|kiricom|kiricu|kla|kle|klo|kutić|kutića|kutiće|kutići|kutićima|menarstva|menarstvo|menarstvom|menarstvu|mene|meni|menici|menih|menik|menika|menim|menima|menjem|menju|menkom|menku|menog|menoj|menska|menske|menski|menskih|menskim|mensko|menskoj|menskom|mensku|nci|nicima|nik|nika|niku|nka|nkama|nke|nko|nkom|nku|nokos|nokosa|novit|novita|novite|noviti|novitih|novitim|novito|novitog|novitoj|novitom|novitu|tan|te|ti|tih|tim|tiše|tna|tne|tni|tnih|tnije|tnim|tno|tnog|tnoj|tnom|tnu|tvama|tvom|verac|verca|vere|veri|verima|vernjacima|vernjak|vernjaka|vernjake|vernjača|vernjače|vernjači|vernjačka|vernjačke|vernjački|vernjačkih|vernjačkim|vernjačkog|vernjačkoj|vernjačkom|vernjačku|vernjaču|vernoafrička|vernoafričke|vernoafrički|vernoafričkih|vernoafričkim|vernoafričko|vernoafričkog|vernoafričkoj|vernoafričkom|vernoafričku|vernoamerička|vernoameričkim|vernoameričko|vernoameričkoj|vernoameričku|vernoatlanska|vernoatlanske|vernoatlanski|vernoatlanskog|vernoatlanskoj|vernoatlanskom|vernoatlansku|vernoatlantska|vernoatlantske|vernoatlantski|vernoatlantskih|vernoatlantskim|vernoatlantskoj|vernoatlantskom|vernoatlantsku|vernoirski|vernoirskog|vernoirskom|vernokorejskih|vernokorejskim|vernokorejsko|vernokorejskoj|vernokorejskom|vernokorejsku|veroatlantskog|veroistočna|veroistočnih|veroistočnim|veroistočnog|veroistočnu|verov|verova|verove|verovih|verovog|verozapadnih|vši|ća|ćaj|ćajmo|ćajte|ćale|ćalo|ćan|ći|ča|čama|čen|čena|čene|čeni|čenih|čenim|čenja|čenje|čenjem|čenju|čeno|čenog|čenom|čenu|či|čiva|čivima|čivo|čivom|čivu|čom|ču
 e sEdE|la|le|li|lo|ti
-e sEdO
 e sEvernonE|mačke|mački
 e sJ|ala|ale|ali|alo|an|ana|ane|ani|anja|anje|anjem|anju|ano|ao|ati|e|u|ući
 e sY|d|do|dog|doga|doj|dom|du|kući|na|nima|nom|nu|va|vaj|vaju|vajući|vala|vale|vali|valo|vanja|vanje|vanjem|vao|vati|vne|vnu|vnula|vnule|vnulo|vnuo|vnuti|vnuše|če|čem|čemo|čete|češ
@@ -1500,7 +1501,6 @@ e zamrY|ti
 e zanO
 e zanY|le|li|lo|me|mi|mila|mim|mimo|mite|t|ta|te|to|tog
 e zanYmE|h|la|le|li|lo|ti
-e zanYmO
 e zanovY|ta|taj|taju|tala|tali|talo|tam|tanja|tanje|tanjem|tanjima|tanju|tate|tati|taš
 e zapE|ne|ni|nila|nili|nio|niti|njen|njena|njene|njeni|njenih|vah|vaj|vajmo|vajte|vale|valo|vam|vamo|vate|vavši|vaš|vaše
 e zapadnonE|mačka|mačke|mački|mačkih|mačkog|mačkoj|mačkom
@@ -1689,7 +1689,7 @@ i zahtE|va
 i zalY|vajte|vaju|vali
 i zamE|ni|tne|ćuje|ćujemo|ćuju
 i zamY|ti|tila|tili|tio|titi|ćen|ćena|ćeni|ćeno
-i zanY|kala|kali|kao|kati|mio
+i zanY|kala|kali|kao|kati
 i zaplE|ni
 i zapovE|dna|dništava|dnu
 i zapovY|di

@@ -7,7 +7,7 @@
 - Engleski brojeve, datume, vrijeme, novac i telefonske brojeve čita na način svog izgovora (*one hundred and five* u britanskom i australskom; datumi s mjesecom na prvom mjestu u američkom, s danom u ostalima), a slovka se samo nazivima slova: prekidač „Slova kao glasovi” skriven je dok se govori engleski. *z* je *zee* u američkom, a *zed* u britanskom i australskom engleskom.
 - Zaslon Rječnici ima engleski u popisu Jezik: po jedan rječnik svake vrste za sva tri izgovora.
 
-## Verzija 2.0.0 (build 12) — u razvoju
+## Verzija 2.0.0 (build 14) — u razvoju
 
 - Tri nova glasa koji se u cijelosti sintetiziraju po pravilima, bez snimaka: Zvonko, Stojan i Mirsad. Ostaju čisti i razumljivi i pri vrlo velikim brzinama govora. Zvonko je zadani glas, za svaki jezik. Josip, Detence, Baba i Đedo i dalje su dostupni.
 - Jezik (hrvatski, srpski, bosanski ili slovenski) bira se odvojeno od glasa, kao u drugim sintetizatorima: nova postavka Jezik ispod glasa određuje jezik gumba „Laprdaj!”, a TalkBack i druge aplikacije biraju jezik svojega govora dok glas ostaje onaj koji ste odabrali. Jezik određuje pravila izgovora, naglasak riječi, imena slova pri slovkanju i brojevne riječi (*tisuća* i *milijun* na hrvatskom, *hiljada* i *milion* na srpskom i bosanskom, *dvjesto* / *dvesta*).
@@ -44,6 +44,11 @@
 - SSML koji pošalju aplikacije sada se izvršava, bez ikakve postavke: brzina, visina, glasnoća, pauze, glas, jezik, slovkanje, datumi i naglašavanje. Prekidači za prisilno korištenje Laprdusovih vrijednosti zanemaruju i brzinu, visinu, glasnoću i jezik iz SSML-a.
 - Ispravljeno: aplikacija koja je zatražila tekst bez ijednog glasa nije doznala da je govor završio.
 - Kad je na telefonu uključena tamna tema, aplikacija je tamna od prvog trenutka: prije njezinih zaslona više ne bljesne svijetli prozor.
+- Ispravljeno: na telefonu postavljenom na srpski (latinica) aplikacija je bila na engleskom; sada je na srpskom.
+- Ispravljeno: unos u rječnik koji ste upisivali izgubio se kad ste okrenuli telefon, a drugi brzi dodir gumba Spremi zatvarao je rječnik. TalkBack sada kaže zašto je unos odbijen.
+- Uređivač rječnika navodi svaki unos koji glasovi koriste, i iz datoteke napisane ručno u obliku iz korisničkog priručnika, i nikad ne piše preko datoteke koju ne može pročitati.
+- Ispravljeno: poveznica na zaslonu O aplikaciji koju nijedna aplikacija na telefonu ne može otvoriti zatvarala je aplikaciju, a s njom i TalkBackov glas. To više ne čini ni aplikacija koja traži da se prazan tekst spremi u datoteku.
+- Ispravljeno: gumb za govor šutio je kod vrlo kratkog teksta pri velikoj brzini i ostajao na Zaustavi.
 
 ## Verzija 1.0.0 (build 11) — 2. rujna 2026.
 

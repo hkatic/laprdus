@@ -13,7 +13,7 @@ use super::voice::FormantVoice;
 use crate::math::pow2f;
 use crate::params::{INFLECTION_LEVEL_DEFAULT, VoiceParams};
 use crate::prosody::intonation::{Intonation, Syllable};
-use crate::prosody::{ClauseKind, MINOR_BREAK_STRETCH, Utterance};
+use crate::prosody::{ClauseKind, LONG_CONSONANT, MINOR_BREAK_STRETCH, Utterance};
 
 const SCHWA_F: [f32; 3] = [500.0, 1380.0, 2600.0];
 
@@ -665,6 +665,9 @@ impl<'a> ClauseBuilder<'a> {
                     if prev.is_some_and(|n| n.ph == p.ph) {
                         factor *= 0.60;
                     }
+                    if p.is_long {
+                        factor *= LONG_CONSONANT;
+                    }
                     if p.ph == Ph::R {
                         def.dur
                     } else if p.short_glide {
@@ -677,7 +680,7 @@ impl<'a> ClauseBuilder<'a> {
                 if utt.isolated_sound {
                     d = isolated_duration(p, def);
                 }
-                self.rate(d, def.min_dur)
+                self.rate(d, if p.is_long && !p.nucleus { def.min_dur * LONG_CONSONANT } else { def.min_dur })
             })
             .collect();
 

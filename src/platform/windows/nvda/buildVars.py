@@ -71,7 +71,11 @@ The language is a separate setting, with word stress and natural sentence melody
 # Define the python files that are the sources of your add-on.
 # You can either list every file (using ""/") as a path separator,
 # or use glob expressions.
+# Every one of them: the packer zips whatever is under addon/, but a file that is
+# not here is not looked at, and a change of it alone packed nothing (ISSUES.md I-288)
 pythonSources: list[str] = [
+    "addon/*.py",
+    "addon/synthDrivers/*.py",
     "addon/synthDrivers/laprdus/*.py",
     "addon/globalPlugins/laprdus/*.py",
 ]

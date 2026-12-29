@@ -64,6 +64,44 @@ Left for later (Roman numerals):
 - [ ] A single letter where nothing says it is a number: *Grand Theft Auto V, iPhone X, I. Uvod*, and *Elizabeta I.* or *Filip V.* where the sentence does not speak of rulers
 - [ ] *II. SVJETSKI RAT* in capitals is *dva, svjetski rat*, as with *2.*; numerals above 39; *XII. 2025.* without a day; the mode that reads digits one by one
 
+## An eighteenth code review of `beta` (2026-12-29)
+
+Sixty-eight findings, I-256 to I-323, all fixed on 2026-12-29 in one commit. What can be heard on the maintainer's computer comes first:
+
+1. [x] Numbers: *05. siječnja 2026.*, *Od 5 000 do 10 000*, *Počinje 1. faza*, *1. lipnja–31. kolovoza*, *Cijena 20 EUR: niska*, *Papa Franjo 21.4.2025.*, *u 1 trenu*, *2 SMS poruke*, Cyrillic (I-276 to I-280, I-303 to I-308)
+2. [x] Ranges with blanks, months in capitals, the minus, *br.5*, *dr.sc.* (I-258, I-259, I-262, I-263)
+3. [x] Fractions, powers and other signs: *1½ šalice, 65 m², CO₂* (I-275)
+4. [x] Addresses and marks: *www.zagreb.hr*, *ivan.horvat@gmail.com*, *Ne znam...možda*, *Hvala!👍*, a flag alone (I-257, I-270, I-271, I-274)
+5. [x] Abbreviations: *CRM, HRK, TV program, NLO, EBRD, OECD, ISBN*; *Hm* (I-260, I-267, I-316, I-322)
+6. [x] The prepositions before their own sound: *porasla s 17 na 18, iz sela, k kući, S te strane*; *Plan A nije uspio* (I-315, I-318, I-320)
+7. [x] Words: *injektor, podžanr, prijemni, najrazvijeniji, Julijeta, John, Bonn, Je l' dolaziš?*, the melody of *Znaš li gdje je?* (I-261, I-299, I-301, I-317, I-321)
+8. [x] The items of a screen reader: *gumb   Zatvori*, *stupac 2   350*, *160×200*, *(+20 €)* (I-268, I-269, I-281)
+9. [x] The user's dictionaries: *čičak* and *Čičak*, *&*, an accent entry with *q*; NVDA's own entry for *24/7* (I-256, I-283, I-298, I-319)
+10. [x] Josip: a long line without punctuation, the bass at 100 % (I-272, I-273)
+11. [x] Speech Dispatcher and Orca: a voice it does not have, Say All over a line without sound, the default voice, key names; the end of what `laprdus` says (I-265, I-266, I-310 to I-313)
+12. [x] For the Slovenian tester: *VHOD IN IZHOD*, *Dodaj 2 žlici* behind a bullet, *v zadnjih 5 letih*, *na 3. stran*, *do 15. pošljite vlogo* (do petnajstega), *z že obstoječim* (I-264, I-278, I-280, I-305, I-308, I-318)
+13. [x] To be tried on Windows: the output device, a stop with the audio ducking, an update from 1.0 with the rate boost, the Configurator with a slip in `settings.json` (I-285 to I-287, I-289)
+14. [x] To be tried on the phones and the Mac: Serbian in Latin script, a link without an app, the entry being typed, a dictionary written by hand, the Speak button (I-290 to I-295)
+15. [x] Nothing to hear: I-282, I-284, I-288, I-296, I-297, I-300, I-302, I-309, I-314, I-323
+
+A question for the maintainer:
+
+- [ ] *5 - 3 = 2* with blanks is *pet minus tri = dva* since I-259. A row of the test of I-106 had it as *pet - tri = dva*, a dash without a word. Is the minus right?
+
+Questions for the Slovenian tester:
+
+- [ ] *EN* in a text of capitals (*EN DAN*) is spelled, because it is also the code of the English language. Should it be the word?
+- [ ] *z dobrih 5 milijard* is *z dobrih petih milijard* now, where a corpus has *pet*. Which is right?
+
+Left for later:
+
+- [ ] What was found and not changed: an SAPI5 bookmark inside a sentence comes before the sentence; the Speech Dispatcher module does not report index marks; the command-line program ignores the rate and pitch of a version 1.0 `settings.json`; the Apple app very probably has the fault of I-290 (needs a Mac to try)
+- [ ] `src/common/voice.rs` and `text/frontend/user_lexicon.rs` reach into `languages/` past `languages/mod.rs`, against the rule in `CLAUDE.md`: change the code or the rule
+- [ ] *2 NOĆI U HOTELU*, *1 demo račun*, *Formule 1 koja*; Slovenian *1 SMS sporočilo*, *2 PDF datoteki*, *izberi 3. možnost*; a row of a table with single blanks, *41 130 37*
+- [ ] *Radno vrijeme: 8 - 16 sati* and *5.5. 19.00 - 21.00* have no *do*; *10-20 EUR* spells the currency; *majka 2 djece* (*dvoje*); *u 1. i drugom razredu*; *na 7. je*; *2 Wi-Fi mreže*
+- [ ] *POLICIJSKA POSTAJA VI Zagreb*; *u XIX. v., za*; Slovenian *v 18. st., ko* and *UMRLI STA 2 OSEBI*
+- [ ] The word before a number is still looked for over the border of two items (`prev_word()`)
+
 ## A seventeenth code review of `beta` (2026-12-28)
 
 Nineteen findings, I-236 to I-254, all in the reading of numbers, all fixed on 2026-12-28 (d17ae7be). The maintainer confirmed I-237 to I-254 by ear on 2026-12-29, in Croatian and in Slovenian, with *prvo finale*, their decision of that day (`Laprdus test 2026-12-29.txt` and `2026-12-29 2.txt`). Left to confirm:

@@ -96,12 +96,29 @@ const CCV_ONSETS: &[&str] = &[
     "št", "th", "tk", "tl", "tr", "vr", "zb", "zl", "zn", "zr",
 ];
 
+/// The words of three letters with a syllabic r between two consonants. Any other three
+/// in capitals are an abbreviation: CRM, DRM, CRC, SRT, HRK (ISSUES.md I-260).
+#[rustfmt::skip]
+const CRC_WORDS: &[&str] = &[
+    "brk", "brz", "crn", "crv", "drž", "grb", "grč", "grk", "grm", "hrt", "krč", "krk", "krn", "krš", "krv", "mrk",
+    "mrs", "mrš", "prd", "srđ", "srp", "srž", "trg", "trk", "trn", "trs", "vrč", "vrg", "vrh", "vrt",
+];
+
+/// The words of four or five letters with no vowel behind the first (hrLex, srLex 1.3), and
+/// the abbreviations of this shape that are said as words (AIDS, OEBS, OESS). Any other in
+/// capitals is spelled: EBRD, OECD, ADSL, ISBN, UNDP (ISSUES.md I-316).
+#[rustfmt::skip]
+const VCCC_WORDS: &[&str] = &[
+    "aids", "engl", "ernst", "istrt", "obrt", "oebs", "oess", "opšt", "osvrt", "ovrh", "uprt", "uskrs", "utrt", "uvrh",
+    "uštrb", "eltz",
+];
+
 /// Symbols that are read by name wherever they stand: the symbol and its
 /// Serbian name. The marks are here for the cases where the clause
 /// splitter leaves them inside a clause: glued to the next character, as in
 /// "datoteka.txt", "3.14", "12:30" (synthesizer B reads them the same way; a
 /// comma, semicolon or question mark inside a word is silent there and here).
-const SYMBOLS: [(char, &str); 12] = [
+const SYMBOLS: [(char, &str); 13] = [
     ('.', "tačka"),
     // The decimal point, from the number converter
     ('\u{2024}', "tačka"),
@@ -110,6 +127,7 @@ const SYMBOLS: [(char, &str); 12] = [
     ('%', "posto"),
     ('&', "i"),
     ('+', "plus"),
+    ('±', "plus minus"),
     ('=', "jednako"),
     ('@', "et"),
     ('€', "evra"),
@@ -189,11 +207,27 @@ impl LanguageWords for Words {
         is_one_of(w, &["s", "k"])
     }
 
+    fn preposition_takes(&self, next: &[char], after: &[char]) -> bool {
+        !after.is_empty() && is_one_of(next, &["te", "po", "do"]) || eq(next, "i") && eq(after, "bez")
+    }
+
     fn is_short_word(&self, w: &[char]) -> bool {
         is_short_vc_word(w)
     }
 
     fn is_short_ccv_word(&self, w: &[char]) -> bool {
         w.get(..2).is_some_and(|onset| is_one_of(onset, CCV_ONSETS))
+    }
+
+    fn is_short_crc_word(&self, w: &[char]) -> bool {
+        is_one_of(w, CRC_WORDS)
+    }
+
+    fn is_short_vccc_word(&self, w: &[char]) -> bool {
+        is_one_of(w, VCCC_WORDS)
+    }
+
+    fn elides_li(&self) -> bool {
+        true
     }
 }

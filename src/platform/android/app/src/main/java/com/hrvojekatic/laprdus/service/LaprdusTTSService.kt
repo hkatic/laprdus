@@ -800,10 +800,6 @@ class LaprdusTTSService : TextToSpeechService() {
 
         // Get text to synthesize
         val text = request.charSequenceText?.toString() ?: ""
-        if (text.isEmpty()) {
-            callback.done()
-            return
-        }
         SpeechRequestLog.begin(receivedAt)
 
         logDebug { "Synthesizing: ${text.take(50)}..." }
@@ -909,10 +905,13 @@ class LaprdusTTSService : TextToSpeechService() {
                 callback.error()
                 return
             }
-            // A text nothing in which has a sound (SSML without words, a voice
-            // tag alone) is done, not failed. The framework is told of its
-            // start all the same: a client that has it written to a file
-            // would never hear that it is done.
+            // A text nothing in which has a sound (an empty one, SSML without
+            // words, a voice tag alone) is done, not failed. The framework is
+            // told of its start all the same: where the client has it written
+            // to a file, done() makes the header of the file from what start()
+            // said, and throws without it. An empty text was answered with
+            // done() alone, outside this try, so that exception ended the
+            // process, and the screen reader's voice with it (ISSUES.md I-291).
             if (!started && outcome == LaprdusTTS.StreamResult.DONE &&
                 callback.start(sampleRate, AudioFormat.ENCODING_PCM_16BIT, 1) != TextToSpeech.SUCCESS
             ) {

@@ -44,9 +44,11 @@ clause only when whitespace, a bracket or quote, or the end of the text follows
 it (synthesizer B's rule); glued to the next character ("12:30", "Hej!ti") it stays
 in the clause and the front end's symbol table reads it by name
 (*dvotočka*/*dvotačka*, *uskličnik*/*uzvičnik*). A glued period is read by
-name (*točka*/*tačka*) only before a file extension or domain label, one to
+name (*točka*/*tačka*) only inside a web or e-mail address, whatever the length
+of its parts (`text/addresses.rs`: "www.zagreb.hr", "ivan.horvat@gmail.com"),
+before a file extension or domain label, one to
 five letters or digits in one case ("datoteka.txt", "pjesma.mp3",
-"www.index.hr", "README.TXT"), and the decimal point is the number
+"README.TXT"), and where it begins a name (".gitignore"); the decimal point is the number
 converter's own mark (U+2024, "3.14" *tri točka četrnaest*); any other
 glued period ends the clause like one before a space, because a screen
 reader glues the items of a label that way ("Preslušano.Nestajuća poruka",
@@ -57,7 +59,8 @@ name, as other synthesizers do. A number glued to letters is set off from them b
 on the *u*), and the period that joins a word to such letters, as a screen
 reader glues the parts of a label ("7.listopada.u20:03"), becomes a word
 break instead of *točka*. The number converter reads every group of digits after a period as a
-whole number ("1.317" *jedan točka tristo sedamnaest*, synthesizer B's reading),
+whole number ("3.14" *tri točka četrnaest*), but a period between groups of three
+digits as the thousands separator ("1.317" *tisuću tristo sedamnaest*, since 2026-11-03),
 writes the decimal comma as *zarez*, except between the single digits of a
 phone number spelled out by a screen reader ("+ 1 2 3,5 6,7 8 9,8 7 6": at
 least six single digits separated by spaces or glued commas, at least two of
@@ -1917,7 +1920,13 @@ language (`rules()`, the `Frontend` there).
   accents after HJP *dȉjetālan, dijetètičār, dijètetskī* and Školski rječnik
   *dȉjētnī*), *radijestezija, dijelektrik, alijenacija*: of the 71,211 words of
   hrLex 1.3 (CLARIN.SI, hdl 11356/1232) with *ije* before a consonant, 500
-  moved, all in these groups. Checked before that on the
+  moved, all in these groups. Since 2026-12-29 (I-317) the participles of
+  *viti* are told by their *-vijen-* and no longer by their prefixes
+  (*obavijen, najrazvijeniji*; jat are only *vijenac* and *prvijenac*),
+  *prijem-*, *-icijel-*, *julijet-*, *vilijem-* are in the list, and *osmijeh,
+  nijem, Srijem, trijem* keep their jat before an ending of *pijem, starijeg*:
+  compared with the lemmas of hrLex and srLex 1.3, a jat word having an
+  ekavian one beside it. Checked before that on the
   12,574 words with *ije* before a consonant in the Croatian, Serbian and
   Bosnian Hunspell dictionaries, old rules against new: every word that moved
   was read.
@@ -1927,8 +1936,10 @@ language (`rules()`, the `Frontend` there).
   which then also took the accent.
 - **Assimilation** inside words and clitic groups: voicing between obstruents
   (*predsjednik* → [pretsjednik], *s bratom* → [zbratom]), s/z before
-  postalveolars (*s čim* → [ščim]), n before k/g, merging of identical
-  consonants (*bez zuba*). /v/ and the sonorants neither cause nor undergo
+  postalveolars (*s čim* → [ščim]), n before k/g; two identical consonants
+  over the border of a clitic are one long one (*bez zuba, pod tim*; one short
+  one until 2026-12-29, so that *iz sela* was *i sela*), and the prepositions
+  *s* and *k* before their own sound are *sa* and *ka* (*s 17, s ženom, k kući*). /v/ and the sonorants neither cause nor undergo
   voicing assimilation, and there is no final devoicing (Slovenian has it:
   section 4a).
 - **Abbreviations** with no vowel and short all-caps tokens are spelled out
@@ -1945,7 +1956,12 @@ language (`rules()`, the `Frontend` there).
   the letters do not change the stress, I-41; in the Slovenian corpus SUK
   1.1 the shape is a word 44 times, 40 of them spelled until then, and an
   acronym 4 times, of which *SRDF* stays spelled and *PRSPO*, *CRPOV* are
-  read as words now). Three capitals, two consonants and a vowel, are a word
+  read as words now). One that begins with a vowel or two and has none behind
+  them is spelled too (*EBRD, OECD, ADSL, ISBN*; I-316, 2026-12-29), unless it
+  is one of the few words of that shape (*OBRT, USKRS, OSVRT*, Slovenian
+  *ODPRT, UMRL*), an abbreviation said as one (*AIDS, OEBS*) or an English word
+  (*APPS, EARTH*). Three capitals,
+  two consonants and a vowel, are a word
   only where words begin so (*SVE, TKO, DVA, PRO*), else spelled: *FBI, NBA,
   GPU, CPU, KPI, NLO* (`ISSUES.md` I-202, December 2026; all of them had been
   read as one syllable). The beginnings are those of the words of this shape in
@@ -1980,7 +1996,15 @@ language (`rules()`, the `Frontend` there).
   S ponosom*, *razgovarao sam S Ivanom*); no letter S stands before one,
   while *Mercedes S klasu* keeps the letter. Before a hyphen (*S-klasa*), a
   single letter (*S i M*) or a clitic (*S je slovo*, *slovo s je*) it is
-  always the letter, since no preposition stands there. Spelling and typed
+  always the letter, since no preposition stands there, but for the small
+  words that one does stand before (*s te strane, s po dva, s do 100, s i bez*,
+  Slovenian *z že obstoječim, v le enem, z ali brez*; `preposition_takes()`,
+  I-318, 2026-12-29). Written on to a mark (*5 m/s, -s, %s*) it is a letter,
+  but not behind a mark of emphasis (*\*\*V soboto\*\**) or the hyphen of a list
+  (*-s mlijekom*). A
+  capital *A, O, I* or *U* in the middle of a clause is a letter too (*Plan A
+  nije uspio, tipka „A“*; I-320), unless the text is in capitals or a title, or a
+  preposition fits there (*Odaberite U redu*). *Hm* is a hum (I-322). Spelling and typed
   characters do not go through this: they are named by the spelling code.
 
 ### Stress
@@ -5988,7 +6012,10 @@ that *l* and *v* become.
   [grat], *sad ostane* [sat]), except for a preposition, which is spoken as
   part of the word after it (*od orača*, *iz okna*); *s, z* before *š, ž, č*
   (*s časom* [ščasom]); *n* before k, g, h is [ŋ]; identical consonants
-  across a clitic boundary merge.
+  across a clitic boundary are one long one (*s sinom* [s:ínom], § 689; one
+  short one until 2026-12-29, which left nothing of the preposition: *izberi s
+  seznama* was *izberi seznama*). The long one has 1.6 times the length of a
+  single one (`LONG_CONSONANT`), what two equal ones in a word have together.
 - **The length of the stressed long a (December 2026).** A native speaker
   heard the Slovenian long a as a little too long, "Bosnian", drawn out
   (`ISSUES.md` I-56). The voices gave Slovenian Croatian's lengths: the
@@ -7897,6 +7924,15 @@ byte for byte what it was.
   *N.*), and the final period stays a clause end unless a lowercase word
   follows. After *danes je* and the like it is the nominative, *šestnajsti
   četrti* (see above).
+  Since 2026-12-29 (I-278) the ordinal knows more nouns by their gender: the
+  nominatives that end like another case (*prvi naslov, prvi uspeh, prvi dom,
+  prvi sistem*), the feminines without an ending in the accusative (*za prvo
+  odločitev, na tretjo stran, izberite drugo možnost*), the feminine
+  nominative behind a verb (*končuje se prva faza*), the plurals in *-je*
+  (*prvi ljudje*), and the locative and instrumental before an adjective (*v
+  prvem letošnjem četrtletju, z nekdanjim prvim možem*). The lists are the
+  nouns of SUK 1.1 (hdl 11356/1959), whose 680 ordinals written in words are
+  the measure: 608 are read as they are written there, 563 before.
 - **5 and above in the oblique cases** (`agree()`, the `is_five_plus()`
   branch): *v petih urah, s petimi prsti, pred petimi leti, pred
   enaindvajsetimi leti, po petih letih, v dvanajstih urah, k petim osebam, do
@@ -7909,6 +7945,13 @@ byte for byte what it was.
   -ih*), and so do the milijon words and a unit's abbreviation (*v 5 min*).
   *starosti* governs the genitive like a preposition (*otroci starosti 2 do 3
   let* *dveh do treh let*, *v starosti 68 let* *oseminšestdesetih*).
+  Since 2026-12-29 (I-280) the preposition reaches over an adjective before the
+  number (*v zadnjih petih letih, pred zadnjimi tremi leti, s prejšnjih
+  štirideset na dvajset*), *dni* is a genitive (*do treh dni*), and so is a
+  plural that no other case is spelled like (*brisanje treh datotek*). Of the
+  1,478 cardinals that SUK 1.1 has in words 1,263 are read as they are written
+  there, 1,191 before. *Z dobrih 5 milijard* is now *petih*, where the corpus
+  has *pet*; both are said.
 - **1 before a word in *-a*** (`agree()`, the listener's *videl sem 1
   otroka*): *ena* is the feminine nominative (*ena miza*), but before a
   masculine noun's animate accusative or a masculine or neuter noun's genitive
@@ -9199,11 +9242,13 @@ a period between digits is the plain symbol `.`: Laprdus received `18 11
 every table drops the slashes of `18/11/2026`, and the Slovenian one the
 hyphens too. An add-on's symbol dictionary cannot define a pattern
 (`allowComplexSymbols=False` in NVDA's `characterProcessing.py`), so the
-add-on registers a filter of the speech sequence
+add-on registered a filter of the speech sequence
 (`speech.extensions.filter_speechSequence`, NVDA 2024.2 and later, applied
 before the symbol processing). An older NVDA has no such filter; there the
-add-on puts the same rules in front of NVDA's `processText()` (below, "NVDA
-before 2024.2").
+add-on put the same rules in front of NVDA's `processText()` (below, "NVDA
+before 2024.2"). Since 2026-12-29 the rules stand behind the user's speech
+dictionaries in every NVDA, in front of `characterProcessing.processSpeechSymbols()`
+(ISSUES.md I-283), and only the soft hyphens go before the dictionaries.
 
 The filter was the synth driver's until 2026-11-23, when a tester reported
 that through the SAPI5 voices dates were read in Croatian and not in
@@ -10285,7 +10330,7 @@ these letter names too"):
   the next word; ok. as około before a number. Roman numerals are ordinals
   before and after the nouns they count and after a name (w dwudziestym
   wieku, rozdział trzeci, Jana Pawła drugiego).
-- The 26 bundled pronunciation entries (`data/hr/dictionary.json`) are for
+- The 34 bundled pronunciation entries (`data/hr/dictionary.json`) are for
   hr, sr, bs and sl only (`"languages"`), so Polish does not read ok. as
   Okej.
 

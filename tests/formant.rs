@@ -3754,10 +3754,14 @@ fn bundled_ok_and_nlo_replacements_are_case_insensitive_whole_words() {
         for text in ["OK", "ok", "Ok"] {
             assert!(speaker.say(text) == bare.say("Okej"), "{voice}: {text}");
         }
+        // The letters of the abbreviation, by the front end: as the three words En El O the
+        // last one was the preposition before another word (ISSUES.md I-267)
         for text in ["nlo", "NLO", "Nlo"] {
-            assert!(speaker.say(text) == bare.say("En El O"), "{voice}: {text}");
+            assert!(speaker.say(text) == bare.say("NLO"), "{voice}: {text}");
         }
-        assert!(speaker.say("OK, nlo!") == bare.say("Okej, En El O!"), "{voice}");
+        assert!(speaker.say("OK, nlo!") == bare.say("Okej, NLO!"), "{voice}");
+        assert!(speaker.say("nlo je sletio") == bare.say("NLO je sletio"), "{voice}");
+        assert!(speaker.say("TV program") == bare.say("TV program"), "{voice}");
         for text in ["okolina", "sok", "poklon", "unload"] {
             assert!(speaker.say(text) == bare.say(text), "{voice}: {text}");
         }
@@ -7557,4 +7561,14 @@ fn english_focus_moves_the_main_accent_and_capitals_do_not() {
         }
     }
     checks.finish();
+}
+
+#[test]
+fn a_long_consonant_over_the_border_of_a_word_is_heard() {
+    let croatian: &[(&str, &str)] =
+        &[("pod tim uvjetima", "po tim uvjetima"), ("iz sela", "i sela"), ("od toga", "o toga")];
+    let slovenian: &[(&str, &str)] = &[("pod temi pogoji", "po temi pogoji"), ("izberi s seznama", "izberi seznama")];
+    for voice in FORMANT_VOICES {
+        check_long_consonants(voice, &[("hr", croatian), ("sl", slovenian)]);
+    }
 }

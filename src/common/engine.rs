@@ -362,11 +362,14 @@ impl Engine {
     }
 
     /// Loads the recordings of a voice from a packed file or a directory of
-    /// WAV files, without choosing a voice by id. The voice in use stays when
-    /// they cannot be loaded.
+    /// WAV files, without choosing a voice by id: from then on no voice of the
+    /// registry is in use (a child's base pitch and a missing language stayed
+    /// with them until 2026-12-29; I-296). The voice in use stays when they
+    /// cannot be loaded.
     pub fn load_recordings(&mut self, path: &Path, key: &[u8]) -> Result<(), Error> {
         let data = if path.is_file() { VoiceData::from_file(path, key) } else { VoiceData::from_directory(path) };
         self.use_recordings(data.map_err(|error| Error::VoiceData(path.to_owned(), error))?);
+        self.forget_voice();
         Ok(())
     }
 
@@ -374,7 +377,17 @@ impl Engine {
     pub fn load_recordings_from_memory(&mut self, data: &[u8], key: &[u8]) -> Result<(), Error> {
         let data = VoiceData::from_packed(data, key).map_err(|error| Error::VoiceData(PathBuf::new(), error))?;
         self.use_recordings(data);
+        self.forget_voice();
         Ok(())
+    }
+
+    fn forget_voice(&mut self) {
+        self.voice = None;
+        self.voice_base_pitch = 1.0;
+        if self.chosen_language.is_none() {
+            self.speak(Language::default());
+        }
+        self.apply_character_pitch();
     }
 
     fn use_recordings(&mut self, data: VoiceData) {
@@ -1013,7 +1026,8 @@ impl Engine {
         // (the name of a character is one thing: no pause between its words)
         let word_pause_ms = std::mem::take(&mut self.params.pause_settings.word_pause_ms);
         let mut out = Output::default();
-        let spoken = self.speak_plain(text, &PLAIN, &mut out);
+        // (whoever spells or announces has begun the song already)
+        let spoken = self.speak_plain(text, &Manner { sings_on: true, ..PLAIN }, &mut out);
         self.params.pause_settings.word_pause_ms = word_pause_ms;
         self.last_pause = None;
         spoken.map(|()| out.audio)
@@ -1160,6 +1174,7 @@ impl Engine {
     /// its length (ms) returned, for a host that times the gap itself.
     pub fn synthesize_spelled(&mut self, text: &str, final_pause: bool) -> Result<(Vec<i16>, u32), Error> {
         self.guarded(|engine| {
+            engine.begin_utterance()?;
             let spelled = engine.spell(text, final_pause);
             engine.last_pause = None; // the spelling has pauses of its own
             spelled
@@ -1167,26 +1182,26 @@ impl Engine {
     }
 
     fn spell(&mut self, text: &str, final_pause: bool) -> Result<(Vec<i16>, u32), Error> {
-        self.begin_utterance()?;
+        self.make_ready()?; // (the song of a text around the letters goes on)
         let text = &*compose(text); // one letter, not a letter and its caron
         let pause_samples = samples_in(self.params.pause_settings.spelling_pause_ms);
         let extra_pause_factor = 1.0 / f64::from(spelling_rate_factor(self.params.spelling_speed)) - 1.0;
 
         let mut audio = Vec::new();
         let mut final_pause_ms = 0;
-        let text = &*self.frontend.normalize(text);
-        let mut characters = text.chars().peekable();
-        let mut buffer = [0; 4];
-        while let Some(character) = characters.next() {
+        let mut rest = &*self.frontend.normalize(text);
+        while !rest.is_empty() {
+            let character;
+            (character, rest) = rest.split_at(self.character_length(rest));
             // A character that cannot be synthesized is skipped.
-            let samples = match self.spell_character(character.encode_utf8(&mut buffer)) {
+            let samples = match self.spell_character(character) {
                 Ok(samples) if !self.cancel.is_cancelled() => samples,
                 Ok(_) | Err(Error::Cancelled) => return Err(Error::Cancelled),
                 Err(_) => continue,
             };
             let pause = pause_samples + (samples.len() as f64 * extra_pause_factor).round() as usize;
             audio.extend(samples);
-            let last = characters.peek().is_none();
+            let last = rest.is_empty();
             if !last || final_pause {
                 audio.resize(audio.len() + pause, 0);
             }
@@ -1199,6 +1214,20 @@ impl Engine {
         } else {
             Err(Error::Synthesis(String::new()))
         }
+    }
+
+    /// The length of the first character of `text` in bytes. An emoji of several code points
+    /// that has a name is one: the flag 🇭🇷, 🏳️‍🌈, 👍🏽. Taken apart, a flag was silent and the
+    /// others were read by their parts (ISSUES.md I-274).
+    fn character_length(&self, text: &str) -> usize {
+        let single = text.chars().next().map_or(0, char::len_utf8);
+        if !self.params.emoji_enabled {
+            return single;
+        }
+        let layers = self.user_emoji.layers(self.language).chain(self.emoji.layers(self.language));
+        let longest = layers.map(|layer| layer.longest(text)).max().unwrap_or(single);
+        // (an entry of the user's of letters, xD, is spelled)
+        if longest > single && !text[..longest].is_ascii() { longest } else { single }
     }
 
     /// One character: a letter by its sound or its name in the language
@@ -1253,7 +1282,7 @@ impl Engine {
                 return self.words(text);
             }
             if user.is_none() || user_is_a_letter_name() {
-                self.begin_utterance()?;
+                self.make_ready()?;
                 let standing_in = self.standing_in();
                 let params = self.rendering_params(standing_in);
                 return Ok(match Renderer::of(&mut self.backend, &mut self.stand_in, standing_in) {
@@ -1288,6 +1317,20 @@ impl Engine {
         &mut self.dictionary.global
     }
 
+    /// Replaces the bundled pronunciation dictionaries, those of single languages
+    /// too, by a JSON file's content.
+    pub fn load_dictionary(&mut self, json: &str) -> bool {
+        self.dictionary.clear();
+        self.dictionary.global.load(json)
+    }
+
+    /// Removes every pronunciation entry, the user's and those of single languages
+    /// too, as [`clear_spelling_dictionary`](Self::clear_spelling_dictionary) does.
+    pub fn clear_dictionary(&mut self) {
+        self.dictionary.clear();
+        self.user_dictionary.clear();
+    }
+
     /// Adds an entry to the bundled pronunciation dictionary for every
     /// language.
     pub fn add_pronunciation(&mut self, grapheme: &str, phoneme: &str, case_sensitive: bool, whole_word: bool) {
@@ -1302,9 +1345,15 @@ impl Engine {
 
     /// Loads the bundled pronunciation dictionary from a file, and with it
     /// the files of single languages next to it (`internal_sl.json` next to
-    /// `internal.json`), replacing the bundled entries.
+    /// `internal.json`), replacing the bundled entries; they stay when there is
+    /// no such file.
     pub fn load_dictionary_file(&mut self, path: &Path) -> bool {
-        self.dictionary.load_files(path, PronunciationDictionary::load)
+        let mut read = Layered::default();
+        let loaded = read.load_files(path, PronunciationDictionary::load);
+        if loaded {
+            self.dictionary = read;
+        }
+        loaded
     }
 
     /// Every bundled dictionary of a directory: `internal.json` (or, in an
@@ -1346,8 +1395,13 @@ impl Engine {
     /// The same from a file, with the files of single languages next to it
     /// (`spelling_sl.json`).
     pub fn load_spelling_dictionary_file(&mut self, path: &Path) -> bool {
-        self.user_spelling.clear();
-        self.spelling.load_files(path, SpellingDictionary::load)
+        let mut read = Layered::default();
+        let loaded = read.load_files(path, SpellingDictionary::load);
+        if loaded {
+            self.user_spelling.clear();
+            self.spelling = read;
+        }
+        loaded
     }
 
     /// Adds the user's spelling entries for every language, which win over
@@ -1378,8 +1432,13 @@ impl Engine {
     /// dictionaries of the other languages that lie next to it:
     /// `emoji_sl.json` next to `emoji.json`. The user's entries are cleared.
     pub fn load_emoji_dictionary_file(&mut self, path: &Path) -> bool {
-        self.user_emoji.clear();
-        self.emoji.load_files(path, EmojiDictionary::load)
+        let mut read = Layered::default();
+        let loaded = read.load_files(path, EmojiDictionary::load);
+        if loaded {
+            self.user_emoji.clear();
+            self.emoji = read;
+        }
+        loaded
     }
 
     /// Loads the bundled emoji names of one language, used while it is
@@ -2459,5 +2518,112 @@ mod tests {
             let text = text.replace(marks::MINOR_BREAK_MARK, "~");
             assert_eq!(text.split_whitespace().collect::<Vec<_>>().join(" "), wanted, "{marked}");
         }
+    }
+
+    /// A flag alone, which a screen reader sends to be spelled, was silent: its two characters
+    /// have no name of their own (ISSUES.md I-274).
+    #[test]
+    fn an_emoji_of_several_characters_is_spelled_as_one() {
+        let mut engine = zvonko();
+        engine.update_params(|params| params.emoji_enabled = true);
+        engine.add_emoji_entry("🇭🇷", "zastava Hrvatske");
+        engine.add_emoji_entry("🏳️\u{200D}🌈", "dugina zastava");
+        engine.add_emoji_entry("👩\u{200D}💻", "programerka");
+        for (emoji, name) in [("🇭🇷", None), ("🏳️\u{200D}🌈", None), ("👩\u{200D}💻", Some("programerka"))]
+        {
+            let spelled = engine.synthesize_spelled(emoji, false).unwrap().0;
+            assert!(spelled.iter().any(|&sample| sample.unsigned_abs() > 1000), "{emoji} is silent");
+            let text = engine.synthesize(name.unwrap_or(emoji)).unwrap();
+            assert!(spelled == text, "{emoji}");
+        }
+        // A keycap begins with its digit; what the user wrote with letters is spelled
+        engine.add_emoji_entry("1\u{FE0F}\u{20E3}", "tipka jedan");
+        engine.add_emoji_entry("xD", "smijeh");
+        assert_eq!(engine.character_length("1\u{FE0F}\u{20E3}2"), 7);
+        assert_eq!((engine.character_length("xDč"), engine.character_length("12")), (1, 1));
+        // Without the names an emoji is what it was, and letters are spelled one by one
+        engine.update_params(|params| params.emoji_enabled = false);
+        assert_eq!(engine.character_length("🇭🇷"), 4);
+        assert_eq!((engine.character_length("čaj"), engine.character_length("a")), (2, 1));
+    }
+
+    /// The hall of a singing preset fades out before it is cut, behind a letter that the preset
+    /// spells and behind a clause that it sings (ISSUES.md I-273).
+    #[test]
+    fn a_singing_preset_does_not_end_in_a_click() {
+        for voice in ["orguljas", "dalmacija_klapa", "sevdalija"] {
+            let mut engine = Engine::new();
+            engine.set_voice(voice, Path::new("")).unwrap();
+            let mut audio = vec![engine.synthesize("Dobar dan").unwrap()];
+            audio.extend(["o", "a", "m", "p", "s"].map(|letter| engine.synthesize_spelled(letter, false).unwrap().0));
+            for (k, audio) in audio.iter().enumerate() {
+                let peak = audio.iter().map(|sample| i32::from(*sample).abs()).max().unwrap_or(0);
+                let last = i32::from(*audio.last().unwrap()).abs();
+                assert!(peak > 3000 && last < 20, "{voice} {k}: {last} of {peak}");
+            }
+        }
+    }
+
+    /// The mark of another style stands between blanks, which are no border between two items
+    /// of a screen reader: Idem s <emphasis>Petrom</emphasis> had the letter es (ISSUES.md
+    /// I-269).
+    #[test]
+    fn a_change_of_style_is_no_border_between_two_items() {
+        for (language, plain) in [
+            (Language::Croatian, "Idem s # Petrom."),
+            (Language::Croatian, "Dolazim k # tebi."),
+            (Language::Croatian, "Port koji se # koristi."),
+            (Language::Slovenian, "Grem v # mesto."),
+        ] {
+            let frontend = languages::Frontend::new(language);
+            let sounds = |text: &str| {
+                let text: Vec<char> = text.chars().collect();
+                let read = crate::text::Frontend::process(&frontend, &text, Punctuation::Period, true);
+                read.phones.iter().map(|phone| (phone.ph, phone.stressed, phone.accent)).collect::<Vec<_>>()
+            };
+            let marked = sounds(&plain.replace("# ", " \u{FDD3} "));
+            assert_eq!(marked, sounds(&plain.replace("# ", "")), "{plain}");
+        }
+    }
+
+    /// A long clause without punctuation is not cut behind a preposition of one letter, which
+    /// was the name of the letter there (ISSUES.md I-272).
+    #[test]
+    fn a_breath_group_does_not_end_in_a_word_of_one_letter() {
+        let words = |count: usize| "riječ ".repeat(count);
+        for (text, lengths) in [
+            (format!("{}s prijateljem iz škole", words(47)), vec![47, 4]),
+            (format!("{}prijateljem iz škole", words(47)), vec![48, 2]),
+            ("a ".repeat(100), vec![47, 47, 6]),
+            (words(3), vec![3]),
+        ] {
+            let text: Vec<char> = text.chars().collect();
+            let groups = crate::text::breath_groups(&text, Punctuation::Period);
+            let count = |group: &[char]| group.iter().collect::<String>().split_whitespace().count();
+            assert_eq!(groups.map(|(group, ..)| count(group)).collect::<Vec<_>>(), lengths);
+        }
+    }
+
+    /// A dictionary file that cannot be read leaves the entries there are (ISSUES.md I-296).
+    #[test]
+    fn a_dictionary_that_cannot_be_read_replaces_nothing() {
+        let directory = std::env::temp_dir().join(format!("laprdus-unreadable-{}", std::process::id()));
+        std::fs::create_dir_all(&directory).unwrap();
+        let (good, broken) = (directory.join("good.json"), directory.join("broken.json"));
+        std::fs::write(&broken, "{").unwrap();
+        let entries = |a: &str, b: &str| format!(r#"{{"entries":[{{"{a}":"kvak","{b}":"žaba"}}]}}"#);
+        let mut engine = zvonko();
+        engine.update_params(|params| params.emoji_enabled = true);
+
+        std::fs::write(&good, entries("grapheme", "phoneme")).unwrap();
+        assert!(engine.load_dictionary_file(&good) && !engine.load_dictionary_file(&broken));
+        assert_eq!(engine.preprocess("kvak", false), "žaba");
+        std::fs::write(&good, entries("character", "pronunciation").replace("kvak", "§")).unwrap();
+        assert!(engine.load_spelling_dictionary_file(&good) && !engine.load_spelling_dictionary_file(&broken));
+        assert!(!engine.spelling.global.is_empty());
+        std::fs::write(&good, entries("emoji", "text").replace("kvak", "🐸")).unwrap();
+        assert!(engine.load_emoji_dictionary_file(&good) && !engine.load_emoji_dictionary_file(&broken));
+        assert_eq!(engine.preprocess("🐸", false).trim(), "žaba");
+        std::fs::remove_dir_all(&directory).unwrap();
     }
 }

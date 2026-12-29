@@ -1016,3 +1016,51 @@ fn bass_midrange_and_treble_shape_the_recorded_voices() {
     // vowels and have the room.
     check_tone("josip", "Mama ima lala, a Ana je doma.", (32767.0f32 * 0.9) as i32 + 1);
 }
+
+/// The bass shelf rings on behind the last sound; the clause fades it out (ISSUES.md I-273).
+#[test]
+fn a_raised_bass_does_not_end_in_a_tick() {
+    for voice in ["josip", "detence", "djedo"] {
+        let mut speaker = Speaker::new(voice);
+        for bass in [75, 100] {
+            speaker.update_params(|params| params.bass = bass);
+            let audio = speaker.say("Dobar dan");
+            let last = audio.iter().rposition(|&sample| sample != 0).expect("speech");
+            let step = audio[last.saturating_sub(40)..].windows(2).map(|w| (i32::from(w[0]) - i32::from(w[1])).abs());
+            assert!(step.max().unwrap_or(0) < 700, "{voice} at {bass}");
+            assert!(i32::from(audio[last]).abs() < 300, "{voice} at {bass}: {}", audio[last]);
+        }
+    }
+}
+
+/// A line without punctuation is spoken in breath groups: its time grows with its length and not
+/// with its square, and a stop ends it at once (ISSUES.md I-272).
+#[test]
+fn a_long_line_of_a_recorded_voice_can_be_stopped() {
+    let mut speaker = Speaker::new("josip");
+    // Up to 48 words nothing changes
+    let words = |n: usize| vec!["kuća"; n].join(" ");
+    let one = speaker.say(&words(40)).len();
+    let ten = speaker.say(&words(400)).len();
+    assert!((ten as f64 / one as f64 - 10.0).abs() < 1.0, "{ten} of {one}");
+
+    let cancel = speaker.cancel_handle();
+    let stopper = std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(400));
+        cancel.cancel();
+        std::time::Instant::now()
+    });
+    let stopped = speaker.synthesize(&words(6000));
+    let ended = std::time::Instant::now();
+    let asked = stopper.join().expect("the stopping thread");
+    assert!(matches!(stopped, Err(Error::Cancelled)));
+    let waited = ended.saturating_duration_since(asked);
+    assert!(waited < std::time::Duration::from_secs(3), "{waited:?}");
+}
+
+#[test]
+fn a_long_consonant_over_the_border_of_a_word_is_heard() {
+    let pairs: &[(&str, &str)] =
+        &[("pod tim uvjetima", "po tim uvjetima"), ("iz sela", "i sela"), ("od toga", "o toga")];
+    check_long_consonants("josip", &[("hr", pairs), ("sr", pairs)]);
+}

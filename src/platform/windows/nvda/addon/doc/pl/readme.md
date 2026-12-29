@@ -396,9 +396,9 @@ echo "Tekst" | laprdus
 | `-S, --spelling-speed` | Szybkość literowania, 0-100; niższe wartości wydłużają pauzy (domyślnie: 50) |
 | `-m, --spelling-mode` | Literowanie: `sounds` (głoski: b, c, d; domyślnie) lub `names` (nazwy liter: be, ce, de) |
 | `-c, --comma-pauses` | Długość pauzy po przecinku w ms (domyślnie: 100) |
-| `-e, --period-pauses` | Długość pauzy po kropce w ms (domyślnie: 80) |
-| `-x, --exclamationmark-pauses` | Długość pauzy po wykrzykniku w ms (domyślnie: 70) |
-| `-q, --questionmark-pauses` | Długość pauzy po pytajniku w ms (domyślnie: 60) |
+| `-e, --period-pauses` | Długość pauzy po zdaniu (kropce, wykrzykniku, pytajniku) w ms (domyślnie: 100) |
+| `-x, --exclamationmark-pauses` | Przyjmowane, ale niczego nie zmienia: wykrzyknik ma pauzę z `-e` |
+| `-q, --questionmark-pauses` | Przyjmowane, ale niczego nie zmienia: pytajnik ma pauzę z `-e` |
 | `-n, --newline-pauses` | Długość pauzy przy nowym wierszu w ms (domyślnie: 100) |
 | `--word-pauses MS` | Długość pauzy między słowami w ms (domyślnie: 0 = bez pauzy) |
 | `-D, --data-dir` | Folder z danymi głosów |
@@ -510,9 +510,7 @@ Przełącznik **Wzmocnij głośność mowy (w hałaśliwych miejscach)** w Konfi
 
 Laprdus automatycznie wstawia pauzy po znakach interpunkcyjnych, aby mowa brzmiała naturalniej. Możesz zmienić długość pauz po następujących znakach:
 
-- **Kropka** - pauza po kropce (domyślnie: 100 ms w ustawieniach użytkownika, 80 ms w programie wiersza poleceń)
-- **Wykrzyknik** - pauza po wykrzykniku (domyślnie: 100 ms w ustawieniach użytkownika, 70 ms w programie wiersza poleceń)
-- **Pytajnik** - pauza po pytajniku (domyślnie: 100 ms w ustawieniach użytkownika, 60 ms w programie wiersza poleceń)
+- **Koniec zdania** - pauza po kropce, wykrzykniku i pytajniku (domyślnie: 100 ms)
 - **Przecinek** - krótka pauza wewnątrz zdania (domyślnie: 100 ms)
 - **Nowy wiersz** - pauza przy podziale wiersza (domyślnie: 100 ms)
 - **Między słowami** - pauza między każdymi dwoma słowami (domyślnie: 0 ms, bez pauzy)
@@ -521,7 +519,7 @@ Wartości podawane są w milisekundach (ms). Zakres wynosi od 0 do 2000 ms. W NV
 
 **Pauza między słowami** służy powolnemu i wyraźnemu czytaniu, na przykład gdy zapisujesz coś ze słuchu. Przy każdej szybkości mowy trwa tyle samo. Nie ma jej po przyimku bez samogłoski (w, z; po chorwacku s, k, po słoweńsku także v, z, h), który wymawia się razem z następnym słowem, ani wewnątrz skrótu, takiego jak USB. Liczba czytana jako kilka słów też ma ją między nimi. Głosy śpiewające jej nie używają. W aplikacjach na Androida i urządzenia Apple suwak przesuwa się do 200 ms o 5 ms, a dalej o 50 ms; w NVDA i Konfiguratorze o 5 ms, a klawiszami Page Up i Page Down o 50 ms.
 
-**Uwaga:** Ustawienia użytkownika (Windows/Android) mają jedną wartość, 100 ms, dla wszystkich znaków kończących zdanie (kropki, wykrzyknika, pytajnika), natomiast program wiersza poleceń pozwala ustawić każdy znak osobno.
+**Uwaga:** Kropka, wykrzyknik i pytajnik mają wspólną pauzę, w ustawieniach i w programie wiersza poleceń (`-e`).
 
 W tej samej części ustawień znajduje się też **szybkość literowania** (0–100%, domyślnie 50%): niższa wartość wydłuża pauzę po każdym literowanym lub wpisywanym znaku, a sam znak jest zawsze wypowiadany z normalną szybkością mowy. Przy 100% nie ma dodatkowej pauzy; przy 50% dodawane jest około 41% czasu trwania znaku, przy 20% około 74%, a przy 0% cały czas jego trwania. Ta cisza jest dodawana do podstawowej pauzy literowania (domyślnie 200 ms, `pauses.spelling` w `settings.json`). Pauza następuje także po ostatnim znaku, więc odstępy są takie same niezależnie od tego, czy czytnik ekranu wysyła całe słowo, czy po jednym znaku. W NVDA jest to suwak „Szybkość literowania” w ustawieniach głosu NVDA.
 
@@ -564,7 +562,7 @@ W NVDA poziom intonacji ustawia suwak Modulacja w ustawieniach głosu NVDA: 50 t
 Gdy czytnik ekranu literuje tekst lub wypowiada znaki podczas pisania, Laprdus czyta każdą literę na jeden z dwóch sposobów:
 
 - **Nazwami liter**: *a, be, ce, če, će, de, dže, đe, e, ef, ge, ha, i, je, ka, el, elj, em, en, enj, o, pe, er, es, eš, te, u, ve, ze, že*; litery obce *ku, duplo ve, iks, ipsilon*. Są to nazwy z ortografii chorwackiej, obowiązujące także w języku bośniackim. W języku serbskim każdy głos stosuje się do decyzji Komisji ds. Standaryzacji Języka Serbskiego: *lje, nje* i *ša* zamiast *elj, enj* i *eš*, pozostałe litery tak samo, zarówno w cyrylicy, jak i w alfabecie łacińskim (*Љ* to *lje*, *Ш* to *ša*). W języku słoweńskim obowiązują nazwy zgodne ze słownikiem ortograficznym Slovenski pravopis: te same nazwy dla 25 liter słoweńskiego alfabetu, *dvojni ve* dla W oraz *mehki če* i *mehki dže* dla Ć i Đ. W języku polskim obowiązują nazwy Rady Języka Polskiego i słownika SGJP: *a, ą, be, ce, cie, de, e, ę, ef, gie, ha, i, jot, ka, el, eł, em, en, eń, o, pe, er, es, eś, te, u, wu, igrek* (y)*, zet, ziet* (ź)*, żet* (ż); litery obce *ku* (q), *fau* (v), *iks* (x); *ó* to *u kreska*, jak nazywa ją RHVoice. Nazwy zależą od wybranego języka, a nie od głosu: Josip po serbsku mówi *lje*, Stojan po chorwacku *elj*.
-- **Głoskami** (domyślnie): zamiast nazwy Laprdus wypowiada głoskę, którą oznacza litera, tak jak dziecko uczące się czytać i tak jak literuje chorwacki głos syntezatora B: spółgłoskę z krótką neutralną samogłoską (*bə, cə, čə, fə, sə, mə*), a samogłoski jako samogłoski. Litery obce *q, w, x* i *y* nie należą do alfabetu chorwackiego, serbskiego, bośniackiego ani słoweńskiego, więc i tu są czytane nazwami (*ku, duplo ve, iks, ipsilon*). Po polsku litery są zawsze literowane nazwami (zob. niżej), a po hiszpańsku również (*be, ce, uve, ye, zeta*). Alfabet słoweński nie ma liter *ć* i *đ*, więc w języku słoweńskim przeliterowane lub wpisane *ć* to *mehki ć*, a *đ* to *mehki đ*, z literą wymówioną jako głoska; w wyrazach (*Katić*, *Đurić*) czyta się je jak dotąd. Nazwy angielskie i angielska wymowa nie są używane.
+- **Głoskami** (domyślnie): zamiast nazwy Laprdus wypowiada głoskę, którą oznacza litera, tak jak dziecko uczące się czytać i tak jak literuje chorwacki głos syntezatora B: spółgłoskę z krótką neutralną samogłoską (*bə, cə, čə, fə, sə, mə*), a samogłoski jako samogłoski. Litery obce *q, x* i *y* nie należą do alfabetu chorwackiego, serbskiego, bośniackiego ani słoweńskiego, więc i tu są czytane nazwami (*ku, iks, ipsilon*), a *w* to *duplo v* (po słoweńsku *dvojni v*), z *v* jako głoską. Po polsku litery są zawsze literowane nazwami (zob. niżej), a po hiszpańsku również (*be, ce, uve, ye, zeta*). Alfabet słoweński nie ma liter *ć* i *đ*, więc w języku słoweńskim przeliterowane lub wpisane *ć* to *mehki ć*, a *đ* to *mehki đ*, z literą wymówioną jako głoska; w wyrazach (*Katić*, *Đurić*) czyta się je jak dotąd. Nazwy angielskie i angielska wymowa nie są używane.
 
 Tryb literowania ustawia przełącznik „Literuj litery ich dźwiękami (b, c, d) zamiast nazw (be, ce, de)” (w aplikacji na Androida „Litery jako głoski”), w nowej instalacji włączony, w ustawieniach zaawansowanych (Windows: grupa Opcje w Konfiguratorze; Android: sekcja Czytanie; Apple: sekcja Zaawansowane; NVDA: ustawienia głosu NVDA; wiersz poleceń: `-m`). Dotyczy literowania, pisania i litery, która w komunikacie stoi samodzielnie; słowa są nadal wypowiadane normalnie. W obu trybach cyfry, znaki interpunkcyjne i symbole są czytane swoimi nazwami ze słownika literowania. Szybkość literowania opisano w sekcji [4.4](#44-pauzy). Wyjątkami są polski i hiszpański (a także angielski, zobacz niżej): w języku polskim litera nie zawsze oznacza jedną głoskę (*cz, sz, rz, ch*, *ó* i *u*), dlatego litery obu języków są zawsze literowane nazwami, niezależnie od ustawienia przełącznika. Gdy wybranym językiem jest jeden z nich, przełącznika nie ma w ustawieniach głosu NVDA ani w ustawieniach na Androidzie i urządzeniach Apple, ani w Konfiguratorze z interfejsem po polsku; dla pozostałych języków przełącznik zachowuje swoją wartość.
 
@@ -572,7 +570,7 @@ Tryb literowania ustawia przełącznik „Literuj litery ich dźwiękami (b, c, 
 
 **Wielkie litery.** Jeśli czytnik ekranu jest ustawiony tak, aby oznajmiać wielkie litery słowem („veliko N” w NVDA, „veliko slovo N” w TalkBack, „veliko početno slovo N” w VoiceOver, „cap N” po angielsku), Laprdus wypowiada to słowo normalnie, a literę literuje jak każdą inną: nazwą lub głoską, zgodnie z wybranym trybem, i z szybkością literowania. NVDA najczęściej oznacza wielkie litery wyższym głosem: ustawienie „Wyższy głos dla wielkich liter” w ustawieniach głosu (domyślnie 30) podnosi wysokość literowanej wielkiej litery, a następny znak lub słowo wraca do wysokości ustawionej suwakiem. Dotyczy to również sytuacji, gdy włączone jest wymuszanie wysokości głosu Laprdusa: zmiana jest wtedy liczona od środka suwaka wysokości NVDA.
 
-**Litera samodzielna w komunikacie.** Czytniki ekranu często zgłaszają znak wewnątrz komunikatu: „Obrisano B”, „B odabrano”, „veliko slovo B”, gdy wysyłają części komunikatu osobno. Spółgłoska, która stoi w ten sposób samodzielnie, jako osobne słowo, jest czytana w wybranym trybie, jak literowana litera: głoską (*bə*), gdy włączone są głoski, nazwą (*be*), gdy są wyłączone. To samo dotyczy takiej litery w zwykłym tekście (*Plan B*, *tipka F 5*). Przyimki *s* i *k* (w języku słoweńskim także *v, z, h*; w polskim *w, z*) przed słowem pozostają przyimkami, skróty (*USB*, *s.a.r.s.*) i litery w złożeniach (*S-klasa*) są czytane nazwami, a litery obce *q, w, x, y* zawsze nazwami, podobnie jak każda litera po polsku i po hiszpańsku.
+**Litera samodzielna w komunikacie.** Czytniki ekranu często zgłaszają znak wewnątrz komunikatu: „Obrisano B”, „B odabrano”, „veliko slovo B”, gdy wysyłają części komunikatu osobno. Spółgłoska, która stoi w ten sposób samodzielnie, jako osobne słowo, jest czytana w wybranym trybie, jak literowana litera: głoską (*bə*), gdy włączone są głoski, nazwą (*be*), gdy są wyłączone. To samo dotyczy takiej litery w zwykłym tekście (*Plan B*, *tipka F 5*). Przyimki *s* i *k* (w języku słoweńskim także *v, z, h*; w polskim *w, z*) przed słowem pozostają przyimkami, skróty (*USB*, *s.a.r.s.*) i litery w złożeniach (*S-klasa*) są czytane nazwami, a litery obce *q, x, y* zawsze nazwami, podobnie jak każda litera po polsku i po hiszpańsku; *w* to *duplo v* lub *duplo ve*, jak przy literowaniu.
 
 **Słownik literowania a głoski.** Twoje wpisy w słowniku literowania (sekcja [5.4](#54-słownik-literowania-spellingjson)) działają w obu trybach, z jednym wyjątkiem: gdy litery są literowane głoskami, wpis, który jest tylko nazwą litery (*be*, *jot*, *lje*), również jest traktowany jak nazwa i ustępuje głosce, natomiast wpis, który mówi coś innego (na przykład *B* → *bum*), jest wypowiadany tak, jak go zapisano. Dzięki temu dawne wpisy poprawiające nazwy liter nie wyłączają głosek.
 
@@ -683,14 +681,14 @@ Słowniki pozwalają dostosować sposób, w jaki Laprdus wymawia określone sło
 
 ### 5.1 Rodzaje słowników
 
-Laprdus używa trzech rodzajów słowników, z których każdy ma swoje zadanie, oraz słownika akcentów dla głosów formantowych:
+Laprdus używa trzech rodzajów słowników, z których każdy ma swoje zadanie, oraz słownika akcentów:
 
 | Rodzaj słownika | Plik | Zastosowanie |
 |----------------|----------|---------|
 | **Słownik główny** | `user.json` | Zastępuje słowa i wyrażenia własną wymową |
 | **Słownik literowania** | `spelling.json` | Określa wymowę pojedynczych znaków (liter, cyfr, symboli) |
 | **Słownik emoji** | `emoji.json` | Zamienia emoji na opis tekstowy |
-| **Słownik akcentów** | `accents.json` | Określa akcent, długość i ton słów w głosach formantowych (zobacz [5.11](#511-słownik-akcentów-accentsjson)) |
+| **Słownik akcentów** | `accents.json` | Określa akcent, długość i ton słów (zobacz [5.11](#511-słownik-akcentów-accentsjson)) |
 
 **Słowniki dla jednego języka.** Każdy z tych słowników może mieć też plik tylko dla jednego języka, z kodem języka w nazwie: `user_hr.json`, `user_sr.json`, `user_bs.json`, `user_sl.json` i `user_pl.json`, a w ten sam sposób `spelling_sl.json`, `emoji_sr.json` lub `accents_bs.json`. Angielski ma jeden zestaw dla wszystkich trzech odmian wymowy: `user_en.json`, `emoji_en.json`, `accents_en.json` i tak dalej. Plik bez kodu dotyczy wszystkich języków. Gdy Laprdus mówi w danym języku, najpierw stosowane są wpisy z pliku tego języka, potem z pliku dla wszystkich języków, a twoje wpisy zawsze mają pierwszeństwo przed wbudowanymi, więc twój wpis dla danego słowa wygrywa z własną wymową Laprdusa. W Konfiguratorze Laprdus plik wybierasz listą Język obok typu słownika (zobacz [5.6](#56-edycja-słowników-w-systemie-windows-konfigurator-laprdus)); aplikacja na Androida i aplikacja na iPhone'a, iPada i Maca oferują ten sam wybór w swoich edytorach słowników.
 
@@ -722,7 +720,7 @@ Pliki w tym folderze:
 | `user.json` | Twój słownik wymowy użytkownika |
 | `spelling.json` | Słownik literowania (wymowa znaków) |
 | `emoji.json` | Słownik emoji |
-| `accents.json` | Słownik akcentów dla głosów formantowych |
+| `accents.json` | Słownik akcentów |
 | `user_sl.json`, `accents_hr.json` ... | Te same słowniki dla jednego języka (zobacz [5.1](#51-rodzaje-słowników)) |
 
 **Uwaga:** Te pliki są tworzone automatycznie, gdy po raz pierwszy dodasz wpis w Konfiguratorze Laprdus. Możesz je też utworzyć ręcznie.
@@ -1079,22 +1077,23 @@ Dla słownika akcentów ekran wpisu ma pola **Wpis** (słowo, temat, formy lub c
 **Krok 4: Edytuj istniejący wpis**
 
 1. Znajdź wpis na liście
-2. Dotknij wpisu, aby otworzyć ekran edycji
+2. Dotknij go i wybierz **„Edytuj”**
 3. Zmień żądane wartości
 4. Dotknij **„Zapisz”**
 
 **Krok 5: Usuń wpis**
 
 1. Znajdź wpis na liście
-2. Przesuń wpis w lewo, aby wyświetlić opcję usuwania
-3. Dotknij ikony kosza
-4. Potwierdź usunięcie
+2. Dotknij go i wybierz **„Usuń”**
+3. Potwierdź usunięcie
+
+To samo menu ma polecenie **„Duplikuj”**, które tworzy jeszcze jeden wpis taki jak ten.
 
 **Uwaga dla użytkowników TalkBack:**
 
 - Do nawigacji używaj standardowych gestów TalkBack
 - Dotknij dwukrotnie, aby aktywować przyciski
-- Aby usunąć wpis: dotknij go dwukrotnie i przytrzymaj, a następnie wybierz „Usuń”
+- Dotknij wpisu dwukrotnie, aby otworzyć menu z poleceniami „Edytuj”, „Duplikuj” i „Usuń”
 
 ### 5.8 Ręczna edycja plików JSON (zaawansowane)
 
@@ -1128,7 +1127,7 @@ Ta metoda jest przeznaczona dla **zaawansowanych użytkowników**, którzy chcą
     - `user.json` dla słownika głównego
     - `spelling.json` dla słownika literowania
     - `emoji.json` dla słownika emoji
-    - `accents.json` dla słownika akcentów głosów formantowych (zapis opisano w [5.11](#511-słownik-akcentów-accentsjson))
+    - `accents.json` dla słownika akcentów (zapis opisano w [5.11](#511-słownik-akcentów-accentsjson))
     - te same nazwy z kodem języka dla słownika jednego języka, na przykład `user_sl.json` lub `accents_hr.json` (zobacz [5.1](#51-rodzaje-słowników))
 
 **Krok 3: Zmień zawartość**

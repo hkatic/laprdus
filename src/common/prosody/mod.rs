@@ -244,6 +244,11 @@ impl Delivery<'_> {
 pub const MINOR_BREAK_MOVEMENT: f32 = 0.45;
 pub const MINOR_BREAK_STRETCH: f32 = 1.15;
 
+/// Two identical consonants over the border of a preposition, which are one long one (s
+/// seznama, pod tim: ISSUES.md I-315), as a share of a single one: what two equal ones in a
+/// row have together by the rules for durations, the second 0.60 of the first.
+pub const LONG_CONSONANT: f32 = 1.60;
+
 /// The silence of a short pause as a share of the user's comma pause. It was
 /// the whole comma pause at first and 65 % of it next; the listener found the
 /// cases better and the pauses still too long both times (November 2026).

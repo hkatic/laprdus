@@ -63,7 +63,10 @@ _WORD_BEFORE = re.compile(r"([^\W\d_]+)[ :.\t]*$")
 
 def _telephone_before(text, start):
 	"""Whether the number at `start` is named a telephone number."""
-	match = _WORD_BEFORE.search(text, 0, start)
+	# Only the end of what stands before it: looking through all of it for every
+	# date of a long line (a log, a file of data) held NVDA for seconds (ISSUES.md
+	# I-282)
+	match = _WORD_BEFORE.search(text, max(0, start - 40), start)
 	return bool(match) and match.group(1).lower() in _TELEPHONE
 
 

@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +44,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -78,17 +80,18 @@ fun DictionaryEditScreen(
     val isEdit = entry != null
     val isAccents = type == DictionaryType.ACCENTS
 
-    // Form state
-    var grapheme by remember { mutableStateOf(entry?.grapheme ?: "") }
-    var phoneme by remember { mutableStateOf(entry?.phoneme ?: "") }
-    var comment by remember { mutableStateOf(entry?.comment ?: "") }
-    var caseSensitive by remember { mutableStateOf(entry?.caseSensitive ?: false) }
-    var wholeWord by remember { mutableStateOf(entry?.wholeWord ?: true) }
-    var verb by remember { mutableStateOf(entry?.verb ?: false) }
+    // Form state, kept when the phone is turned and when the process ends in
+    // the background (ISSUES.md I-293)
+    var grapheme by rememberSaveable { mutableStateOf(entry?.grapheme ?: "") }
+    var phoneme by rememberSaveable { mutableStateOf(entry?.phoneme ?: "") }
+    var comment by rememberSaveable { mutableStateOf(entry?.comment ?: "") }
+    var caseSensitive by rememberSaveable { mutableStateOf(entry?.caseSensitive ?: false) }
+    var wholeWord by rememberSaveable { mutableStateOf(entry?.wholeWord ?: true) }
+    var verb by rememberSaveable { mutableStateOf(entry?.verb ?: false) }
     // In the file of one language the entry is of that language; an English
     // entry written by hand for one accent ("en_gb" in accents_en.json) keeps it
     val ownLanguage = entry?.language?.takeIf { fileLanguage != null && Language.dictionaryCode(it) == fileLanguage }
-    var language by remember { mutableStateOf(ownLanguage ?: fileLanguage ?: entry?.language ?: "") }
+    var language by rememberSaveable { mutableStateOf(ownLanguage ?: fileLanguage ?: entry?.language ?: "") }
 
     // Validation state
     var graphemeError by remember { mutableStateOf(false) }
@@ -213,6 +216,8 @@ fun DictionaryEditScreen(
                 return@Column
             }
 
+            val emptyField = stringResource(R.string.dict_error_empty_fields)
+
             // Original string field
             OutlinedTextField(
                 value = grapheme,
@@ -223,10 +228,10 @@ fun DictionaryEditScreen(
                 label = { Text(stringResource(R.string.dict_entry_original)) },
                 isError = graphemeError,
                 supportingText = if (graphemeError) {
-                    { Text(stringResource(R.string.dict_error_empty_fields)) }
+                    { Text(emptyField) }
                 } else null,
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().fieldError(emptyField.takeIf { graphemeError })
             )
 
             // Replacement string field
@@ -239,10 +244,10 @@ fun DictionaryEditScreen(
                 label = { Text(stringResource(R.string.dict_entry_replacement)) },
                 isError = phonemeError,
                 supportingText = if (phonemeError) {
-                    { Text(stringResource(R.string.dict_error_empty_fields)) }
+                    { Text(emptyField) }
                 } else null,
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().fieldError(emptyField.takeIf { phonemeError })
             )
 
             // Comment field
@@ -400,7 +405,7 @@ private fun AccentEntryForm(
             { Text(textError) }
         } else null,
         singleLine = true,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().fieldError(textError)
     )
 
     val wordLabel = stringResource(R.string.dict_accent_kind_word)
@@ -438,6 +443,14 @@ private fun AccentEntryForm(
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }
+
+/**
+ * What is wrong with a field ([message], null for nothing), as TalkBack says it
+ * by itself when it appears: after a Save that was refused the focus is still on
+ * the button. Without it that is a bare "Invalid input", the reason left out.
+ */
+private fun Modifier.fieldError(message: String?): Modifier =
+    if (message == null) this else semantics { error(message) }
 
 /**
  * A labeled dropdown announced to TalkBack as one control with its label

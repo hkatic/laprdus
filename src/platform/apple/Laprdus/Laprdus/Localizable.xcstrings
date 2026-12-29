@@ -3997,6 +3997,35 @@
         }
       }
     },
+    "The dictionary file %@ cannot be read. It cannot be edited here and stays as it is." : {
+      "comment" : "A user dictionary file that is damaged or not UTF-8: its name.",
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datoteku rječnika %@ nije moguće pročitati. Ovdje je nije moguće uređivati i ostaje kakva jest."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datoteku rečnika %@ nije moguće pročitati. Ovde je nije moguće uređivati i ostaje kakva jeste."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datoteke slovarja %@ ni mogoče prebrati. Tukaj je ni mogoče urejati in ostane takšna, kot je."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można odczytać pliku słownika %@. Nie można go tu edytować i pozostaje bez zmian."
+          }
+        }
+      }
+    },
     "The entry is not valid: %@" : {
       "localizations" : {
         "hr" : {

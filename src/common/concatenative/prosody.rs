@@ -14,7 +14,7 @@ use crate::params::{
     VoiceParams,
 };
 use crate::prosody::intonation::{Intonation, Syllable};
-use crate::prosody::{ClauseKind, MINOR_BREAK_STRETCH, Utterance};
+use crate::prosody::{ClauseKind, LONG_CONSONANT, MINOR_BREAK_STRETCH, Utterance};
 
 /// Duration factor of a word that is one vowel (i, a, u, o), as in the
 /// formant voices: a syllable of its own, not a shortened clitic vowel.
@@ -330,6 +330,10 @@ pub fn plan_clause<'a>(
                 }
                 if prev.is_some_and(|n| n.ph == p.ph) {
                     factor *= 0.60;
+                }
+                if p.is_long {
+                    factor *= LONG_CONSONANT;
+                    min_d *= LONG_CONSONANT;
                 }
                 if p.short_glide { 34.0 } else { def.dur * factor }
             };

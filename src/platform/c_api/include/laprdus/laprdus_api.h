@@ -120,7 +120,9 @@ LAPRDUS_API LaprdusHandle LAPRDUS_CALL laprdus_create(void);
 LAPRDUS_API void LAPRDUS_CALL laprdus_destroy(LaprdusHandle handle);
 
 /**
- * Initialize the engine from a packed phoneme data file.
+ * Initialize the engine from a packed phoneme data file. No voice of the
+ * registry is in use then: the recordings speak every language, at their own
+ * pitch times laprdus_set_pitch(), until laprdus_set_voice() chooses one.
  * @param handle Engine handle.
  * @param phoneme_data_path Path to the phonemes.bin file.
  * @param decryption_key Optional decryption key (NULL if not encrypted).
@@ -182,6 +184,9 @@ LAPRDUS_API int LAPRDUS_CALL laprdus_is_initialized(LaprdusHandle handle);
  * (see laprdus_set_sentence_pause, laprdus_set_comma_pause,
  * laprdus_set_newline_pause and laprdus_set_word_pause), and the getters of
  * those pauses go on answering them. The spelling pause goes back to its default.
+ * The pitch is the one the voice in use speaks with, as laprdus_get_voice_params()
+ * answers it. Another voice has its own times the last laprdus_set_pitch(), so
+ * a pitch meant for every voice goes there.
  * @param handle Engine handle.
  * @param params Pointer to voice parameters structure.
  * @return LAPRDUS_OK on success, error code on failure.
@@ -204,8 +209,8 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_get_voice_params(
 
 /**
  * Set speech speed.
- * Recorded voices accept 0.5 - 4.0, formant voices 0.25 - 4.0; formant
- * voices multiply it by the acceleration (laprdus_set_acceleration).
+ * Recorded voices accept 0.5 - 4.0, formant voices 0.25 - 4.0. It is
+ * multiplied by the acceleration (laprdus_set_acceleration).
  * @param handle Engine handle.
  * @param speed Speed factor (default 1.0).
  * @return LAPRDUS_OK on success, error code on failure.
@@ -857,7 +862,8 @@ LAPRDUS_API void LAPRDUS_CALL laprdus_stream_destroy(LaprdusStreamHandle stream)
 /**
  * Get the last error message for an engine.
  * @param handle Engine handle.
- * @return Error message string (do not free).
+ * @return Error message string (do not free). It stays valid until the engine has another
+ *         message and this function is called again, or until the engine is destroyed.
  */
 LAPRDUS_API const char* LAPRDUS_CALL laprdus_get_error_message(LaprdusHandle handle);
 
@@ -974,7 +980,8 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_load_dictionary(
 );
 
 /**
- * Load a pronunciation dictionary from memory.
+ * Load the bundled pronunciation dictionary from memory; it replaces the
+ * bundled entries, those of single languages too.
  * @param handle Engine handle.
  * @param json_content JSON content as a string.
  * @param length Length of the content (0 for null-terminated).
@@ -1003,7 +1010,7 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_append_dictionary(
 );
 
 /**
- * Clear all entries from the pronunciation dictionary.
+ * Clear all entries from the pronunciation dictionary (bundled and the user's).
  * @param handle Engine handle.
  */
 LAPRDUS_API void LAPRDUS_CALL laprdus_clear_dictionary(LaprdusHandle handle);
@@ -1178,12 +1185,13 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_append_emoji_dictionary(
 LAPRDUS_API void LAPRDUS_CALL laprdus_clear_emoji_dictionary(LaprdusHandle handle);
 
 // =============================================================================
-// Accent Lexicon Functions (user accent entries for the formant voices)
+// Accent Lexicon Functions (the user's accent entries)
 // =============================================================================
 
 /**
  * Load the user's accent lexicon from a JSON file, replacing the current one.
- * The entries use the notation of the built-in lexicon (formant_lexicon.cpp):
+ * The entries use the notation of the built-in lexicon (docs/formant.md,
+ * "Stress"):
  *   { "entries": [ { "word": "kontr'o:l*" }, { "word": "sign'a:l|a|u|om" },
  *                  { "verb": "ur'e:d=i<p" }, { "verb": "dijel:i", "language": "hr" } ] }
  * "word" is a word, a stem (*) or a paradigm (|); "verb" a whole stem or a
@@ -1191,9 +1199,8 @@ LAPRDUS_API void LAPRDUS_CALL laprdus_clear_emoji_dictionary(LaprdusHandle handl
  * Spanish takes "word" entries alone, one apostrophe before the stressed vowel, and only from an
  * entry that names it or from accents_es.json: an entry without a language is not used in Spanish.
  * A Slovenian "word" is written in the notation of the Slovenian lexicon (mésto, člôvek, p'əs, d'é:la*).
- * Only the formant voices (Zvonko, Stojan, Mirsad and the singing presets)
- * use it; it is kept across voice changes. The file is parsed once; a bad
- * entry is skipped, and laprdus_get_accent_lexicon_report() tells what was
+ * Every voice uses it, and it is kept across voice changes. The file is parsed
+ * once; a bad entry is skipped, and laprdus_get_accent_lexicon_report() tells what was
  * accepted and what was wrong with the first bad entry.
  * @param handle Engine handle.
  * @param lexicon_path Path to the accent lexicon JSON file.
@@ -1386,11 +1393,12 @@ typedef enum {
 
 /**
  * Choose whether spelled letters are read by their sounds (the default) or
- * by their names. Letter names follow the language spoken. The
- * foreign letters q, w, x and y, digits, punctuation and symbols are read by
- * name in both modes, and so is every letter of a language whose spelling is
- * not phonemic (Polish: see laprdus_language_spells_by_sound()); the mode set
- * here is kept for the other languages.
+ * by their names. Letter names follow the language spoken. The foreign
+ * letters q, x and y, digits, punctuation and symbols are read by name in both
+ * modes, and so is w but for its v ("duplo v"), and so is every letter of a
+ * language whose spelling is not phonemic (Polish: see
+ * laprdus_language_spells_by_sound()); the mode set here is kept for the other
+ * languages.
  * @param handle Engine handle.
  * @param mode Spelling mode.
  * @return LAPRDUS_OK on success, error code on failure.

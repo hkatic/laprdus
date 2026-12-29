@@ -274,6 +274,21 @@ pub fn peak(audio: &[i16]) -> i32 {
     audio.iter().map(|&s| i32::from(s).abs()).max().unwrap_or(0)
 }
 
+/// Two equal consonants over the border of two words are one long one, and it is heard: pod tim
+/// had the length of po tim, and nothing was left of the preposition (ISSUES.md I-315).
+pub fn check_long_consonants(voice: &str, languages: &[(&str, &[(&str, &str)])]) {
+    let mut speaker = Speaker::new(voice);
+    for (language, pairs) in languages {
+        speaker.set_language(language);
+        for (long, single) in *pairs {
+            let samples = speaker.say(long).len() as f64 - speaker.say(single).len() as f64;
+            let ms = samples / FS * 1000.0;
+            // (a second consonant would take 60 ms and more)
+            assert!((12.0..90.0).contains(&ms), "{voice} {language}: {long} is {ms:.0} ms longer than {single}");
+        }
+    }
+}
+
 /// The treble shelf of the volume boost (the Audio EQ Cookbook high shelf,
 /// `VOLUME_BOOST_TREBLE_DB` from `VOLUME_BOOST_TREBLE_HZ` up), applied to
 /// plain samples so that the boosted ones can be compared with a scaled copy

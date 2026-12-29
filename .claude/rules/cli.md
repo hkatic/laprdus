@@ -78,7 +78,7 @@ echo "Text" | laprdus.exe -o output.wav
 | `-S, --spelling-speed` | Spelling cadence 0-100; lower adds longer pauses (default: 50) |
 | `-m, --spelling-mode` | `sounds` (b, c, d; default) or `names` (be, ce, de); Polish is spelled by names in both |
 | `-c, --comma-pauses` | Comma pause duration in ms |
-| `-e, --period-pauses` | Period pause duration in ms |
+| `-e, --period-pauses` | Pause after a sentence (`.`, `!`, `?`) in ms |
 | `--word-pauses` | Pause between words in ms (0-2000; default: 0, none) |
 | `-o, --output-file` | Output to WAV file |
 | `-i, --input-file` | Read text from file |
@@ -144,9 +144,9 @@ laprdus -l
 | `-S` | `--spelling-speed` | Spelling cadence 0-100; lower adds longer pauses (default: 50) |
 | `-m` | `--spelling-mode` | `sounds` (default) or `names`; Polish is spelled by names in both |
 | `-c` | `--comma-pauses` | Comma pause duration in ms |
-| `-e` | `--period-pauses` | Period pause duration in ms |
-| `-x` | `--exclamationmark-pauses` | Exclamation pause duration in ms |
-| `-q` | `--questionmark-pauses` | Question mark pause duration in ms |
+| `-e` | `--period-pauses` | Pause after a sentence (`.`, `!`, `?`) in ms (default 100) |
+| `-x` | `--exclamationmark-pauses` | Accepted and without effect: `-e` holds |
+| `-q` | `--questionmark-pauses` | Accepted and without effect: `-e` holds |
 | `-n` | `--newline-pauses` | Newline pause duration in ms |
 | | `--word-pauses` | Pause between words in ms (0-2000, default 0: none) |
 | `-o` | `--output-file` | Output to WAV file |
@@ -159,3 +159,12 @@ laprdus -l
 argument): the values of `-i`, `-o` and `-D`, attached or not, stay the name the
 system gave (`value_from()`), everything else is read with U+FFFD for what is not
 UTF-8. Test: `cli_takes_arguments_that_are_not_utf8` (Linux alone).
+
+## Playing the sound
+
+`play()` closes the stream when the system has taken the last sample, and what the
+device has not played by then is thrown away, so a short silence goes behind the
+sound (`LAST_SILENCE_MS`, less what the sound ends with; 2026-12-29, I-310). The
+sound goes straight to the mixer of the stream: `rodio::Sink` plays the first 512
+samples at 48 kHz whatever their rate. `println!` of this crate does not panic where
+nobody reads the output (`laprdus -l | head -5`).

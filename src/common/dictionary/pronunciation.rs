@@ -8,8 +8,10 @@
 //! character (`is_word_boundary()`): `OK` is not found inside *šok*, and an
 //! entry that ends in č matches before a space. Until 2026-11-26 they knew
 //! ASCII letters only, as in the C++ engine, and *šok* was read *šokej* (the
-//! maintainer's report). The case-insensitive match still folds ASCII
-//! letters only, as the dictionaries written for the C++ engine expect.
+//! maintainer's report). An entry that does not tell capitals from small
+//! letters does so for every letter: until 2026-12-29 the case-insensitive
+//! match too folded ASCII letters only, and an entry *čaj* missed *Čaj* and
+//! *ČAJ*, one in Cyrillic every capital (ISSUES.md I-256).
 //!
 //! An entry of the user's is plain text (`append_plain()`, since 2026-12-26,
 //! ISSUES.md I-191): *C++*, *(R)*, *a.b*. As a pattern *C++* never matched, *(*
@@ -20,6 +22,7 @@ use crate::language::Language;
 use crate::text::characters::compose;
 use regex::bytes::{Regex, RegexBuilder};
 use serde_json::Value;
+use std::borrow::Cow;
 use std::path::Path;
 
 /// One replacement.
@@ -40,13 +43,23 @@ pub struct DictionaryEntry {
     pub languages: Option<Vec<Language>>,
 }
 
+/// What an entry is looked for by.
+#[derive(Clone, Debug)]
+enum Pattern {
+    /// A whole word: the expression without the boundaries, which `apply()` checks, and
+    /// its replacement.
+    Word(Regex, Vec<u8>),
+    /// A part of a word: its text, in small letters where the entry ignores case. (No
+    /// expression, whose making takes a hundred times as long.)
+    Part(String),
+    /// An expression that does not compile: the entry is skipped.
+    Faulty,
+}
+
 #[derive(Clone, Debug)]
 struct Rule {
     entry: DictionaryEntry,
-    /// The compiled pattern of a whole-word entry (without the boundaries,
-    /// which `apply()` checks) and its replacement; `None` for a substring
-    /// entry or a pattern that does not compile (which is skipped).
-    pattern: Option<(Regex, Vec<u8>)>,
+    pattern: Pattern,
     /// Whether a word may go on at the entry's two ends: at an end of plain
     /// text that is no letter or digit, the plus of C++, no word can.
     open: (bool, bool),
@@ -94,21 +107,61 @@ impl DictionaryEntry {
     }
 }
 
+/// A pattern whose letters outside ASCII stand for their capitals too, and the other
+/// way round: `čaj` is `(?:\xC4[\x8D\x8C])aj`, `џ`, whose capital begins with another
+/// byte, `(?:џ|Џ)`. The regex crate folds a to z, and more only with Unicode tables that
+/// nothing else here needs. (Bytes and no alternation where it can be: a user's file may
+/// have thousands of entries, and that pattern compiles in half the time.)
+fn either_case(pattern: &str) -> String {
+    let mut out = String::with_capacity(pattern.len());
+    for c in pattern.chars() {
+        // (ß has no capital of one letter)
+        let single = |mut case: Vec<char>| case.pop().filter(|&other| case.is_empty() && other != c);
+        let other = single(c.to_uppercase().collect()).or_else(|| single(c.to_lowercase().collect()));
+        let Some(other) = other.filter(|_| !c.is_ascii()) else {
+            out.push(c);
+            continue;
+        };
+        match (c.to_string().as_bytes(), other.to_string().as_bytes()) {
+            (&[lead, a], &[same, b]) if lead == same => {
+                out.push_str(&format!("(?:\\x{lead:02X}[\\x{a:02X}\\x{b:02X}])"))
+            }
+            _ => out.push_str(&format!("(?:{c}|{other})")),
+        }
+    }
+    out
+}
+
+/// The text in small letters, each where the letter was: one whose small letter takes
+/// another number of bytes (the Turkish İ) stays.
+fn small_letters(text: &str) -> String {
+    let small = |c: char| {
+        let mut small = c.to_lowercase();
+        let one = small.next().filter(|one| one.len_utf8() == c.len_utf8());
+        if small.next().is_none() { one.unwrap_or(c) } else { c }
+    };
+    text.chars().map(small).collect()
+}
+
 impl Rule {
     fn new(entry: DictionaryEntry) -> Self {
-        let pattern = entry.whole_word.then(|| {
-            RegexBuilder::new(&format!("(?:{})", entry.grapheme))
-                .unicode(false)
-                .case_insensitive(!entry.case_sensitive)
-                .build()
-                .ok()
-                .map(|regex| (regex, replacement(&entry.phoneme)))
-        });
-        Self { entry, pattern: pattern.flatten(), open: (false, false) }
+        let pattern = if !entry.whole_word {
+            // Its text stands for itself, on both sides
+            Pattern::Part(if entry.case_sensitive { entry.grapheme.clone() } else { small_letters(&entry.grapheme) })
+        } else {
+            let pattern = format!("(?:{})", entry.grapheme);
+            let pattern = if entry.case_sensitive { pattern } else { either_case(&pattern) };
+            let regex = RegexBuilder::new(&pattern).unicode(false).case_insensitive(!entry.case_sensitive).build();
+            regex.map_or(Pattern::Faulty, |regex| Pattern::Word(regex, replacement(&entry.phoneme)))
+        };
+        Self { entry, pattern, open: (false, false) }
     }
 
     /// An entry whose text stands for itself, signs included.
     fn plain(entry: DictionaryEntry) -> Self {
+        if !entry.whole_word {
+            return Self::new(entry);
+        }
         let mut rule = Self::new(DictionaryEntry {
             grapheme: regex::escape(&entry.grapheme),
             phoneme: entry.phoneme.replace('$', "$$"),
@@ -121,25 +174,31 @@ impl Rule {
     }
 
     fn apply(&self, text: Vec<u8>) -> Vec<u8> {
-        let entry = &self.entry;
-        if entry.whole_word {
-            return match &self.pattern {
-                Some((regex, replacement)) => replace_whole_words(regex, replacement, self.open, &text),
-                None => text,
-            };
+        match &self.pattern {
+            Pattern::Word(regex, replacement) => replace_whole_words(regex, replacement, self.open, &text),
+            Pattern::Part(part) => replace_parts(&self.entry, part, text),
+            Pattern::Faulty => text,
         }
-        // Substring matching; without case sensitivity ASCII letters fold.
-        let fold = |bytes: &[u8]| if entry.case_sensitive { bytes.to_vec() } else { bytes.to_ascii_lowercase() };
-        let (needle, phoneme) = (fold(entry.grapheme.as_bytes()), entry.phoneme.as_bytes());
-        let mut text = text;
-        let mut from = 0;
-        while let Some(found) = text.get(from..).and_then(|rest| find(&fold(rest), &needle)) {
-            let at = from + found;
-            text.splice(at..at + needle.len(), phoneme.iter().copied());
-            from = at + phoneme.len();
-        }
-        text
     }
+}
+
+/// Every `part` in `text` replaced by the reading of its entry, from the left on; the search
+/// goes on behind what was put in.
+fn replace_parts(entry: &DictionaryEntry, part: &str, text: Vec<u8>) -> Vec<u8> {
+    let Ok(read) = std::str::from_utf8(&text) else { return text };
+    let searched = if entry.case_sensitive { Cow::Borrowed(read) } else { Cow::Owned(small_letters(read)) };
+    let mut out = Vec::new();
+    let mut copied = 0;
+    for (at, _) in searched.match_indices(part) {
+        out.extend_from_slice(&text[copied..at]);
+        out.extend_from_slice(entry.phoneme.as_bytes());
+        copied = at + part.len();
+    }
+    if copied == 0 {
+        return text;
+    }
+    out.extend_from_slice(&text[copied..]);
+    out
 }
 
 /// Every match of `regex` in `text` that is a whole word replaced. A match
@@ -155,7 +214,19 @@ fn replace_whole_words(regex: &Regex, replacement: &[u8], open: (bool, bool), te
         let (start, end) = (found.start(), found.end());
         if start < end && (open.0 || is_word_boundary(text, start)) && (open.1 || is_word_boundary(text, end)) {
             out.extend_from_slice(&text[copied..start]);
-            captures.expand(replacement, &mut out);
+            let mut words = Vec::new();
+            captures.expand(replacement, &mut words);
+            // The name of a sign is a word beside the letters it stood on: H&M with & as
+            // "end" is H end M, C# C šarp (ISSUES.md I-298)
+            let meet = |a: Option<char>, b: Option<char>| [a, b].iter().all(|c| c.is_some_and(is_word_character));
+            // (&& is end end: what stands before it is written already)
+            if open.0 && meet(char_before(&out, out.len()), char_at(&words, 0)) {
+                out.push(b' ');
+            }
+            out.extend_from_slice(&words);
+            if open.1 && meet(char_before(&words, words.len()), char_at(text, end)) {
+                out.push(b' ');
+            }
             copied = end;
             at = end;
         } else {
@@ -197,10 +268,6 @@ fn char_before(text: &[u8], i: usize) -> Option<char> {
     let head = text.get(..i)?;
     let start = (head.len().saturating_sub(4)..head.len()).rev().find(|&k| head[k] & 0xC0 != 0x80)?;
     std::str::from_utf8(&head[start..]).ok()?.chars().next_back()
-}
-
-fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
-    haystack.windows(needle.len()).position(|window| window == needle)
 }
 
 /// The replacements, applied in the order they were loaded.
@@ -377,12 +444,71 @@ mod tests {
         ] {
             assert_eq!(d.apply(text), expected, "{text}");
         }
+        // The name of a sign is a word of its own beside letters (ISSUES.md I-298)
+        let mut d = PronunciationDictionary::default();
+        assert!(d.append_plain(
+            r##"{"entries": [{"grapheme": "&", "phoneme": "end"}, {"grapheme": "#", "phoneme": "šarp"},
+                {"grapheme": ".NET", "phoneme": "dot net"}, {"grapheme": "C++", "phoneme": "ce plus plus"},
+                {"grapheme": "→", "phoneme": "-"}]}"##
+        ));
+        for (text, expected) in [
+            ("H&M i A & B", "H end M i A end B"),
+            ("C# i #tema", "C šarp i šarp tema"),
+            ("ASP.NET, .NET", "ASP dot net, dot net"),
+            ("C++11", "ce plus plus 11"),
+            ("a→b", "a-b"),
+        ] {
+            assert_eq!(d.apply(text), expected, "{text}");
+        }
     }
 
     #[test]
     fn substrings() {
         let d = dictionary(r#"{"grapheme": "Ph", "phoneme": "f", "wholeWord": false}"#);
         assert_eq!(d.apply("Photo graph PHONE"), "foto graf fONE");
+        // The search goes on behind what was put in, and a dollar sign is one
+        let d = dictionary(r#"{"grapheme": "a.", "phoneme": "a.a.$1", "wholeWord": false}"#);
+        assert_eq!(d.apply("a.b, ab, A.a."), "a.a.$1b, ab, a.a.$1a.a.$1");
+    }
+
+    /// An entry that ignores case ignores it for every letter, not for a to z
+    /// alone (ISSUES.md I-256).
+    #[test]
+    fn a_letter_of_any_alphabet_has_its_capital() {
+        let entries = r#"{"grapheme": "čaj", "phoneme": "napitak"},
+               {"grapheme": "Đuro(a|u)?", "phoneme": "Juro$1"},
+               {"grapheme": "Чачак", "phoneme": "Čačak"},
+               {"grapheme": "šć", "phoneme": "šč", "wholeWord": false},
+               {"grapheme": "Žuti", "phoneme": "x", "caseSensitive": true},
+               {"grapheme": "žž", "phoneme": "y", "caseSensitive": true, "wholeWord": false},
+               {"grapheme": "Њу", "phoneme": "nju", "wholeWord": false}"#;
+        for (text, expected) in [
+            ("čaj, Čaj i ČAJ", "napitak, napitak i napitak"),
+            ("čajnik i ČAJNIK", "čajnik i ČAJNIK"),
+            ("ĐUROA, đurou", "JuroA, Jurou"),
+            ("ЧАЧАК, чачак", "Čačak, Čačak"),
+            ("Išće, IŠĆE", "Išče, IščE"),
+            ("žuti, Žuti, ŽUTI", "žuti, x, ŽUTI"),
+            ("žž Žž", "y Žž"),
+            ("ЊУЈОРК, у Њујорку", "njuЈОРК, у njuјорку"),
+            // A letter whose small one is longer or shorter keeps what stands behind it in place
+            ("İ Išće ẞ Išće", "İ Išče ẞ Išče"),
+        ] {
+            assert_eq!(dictionary(entries).apply(text), expected, "{text}");
+        }
+        let mut user = PronunciationDictionary::default();
+        assert!(user.append_plain(r#"{"entries": [{"grapheme": "šator", "phoneme": "x"}]}"#));
+        assert_eq!(user.apply("Šator, ŠATOR, Šatorski"), "x, x, Šatorski");
+    }
+
+    /// A substring entry is looked for once over the text, however often it
+    /// is found: every find had copied the rest of the text (ISSUES.md I-256).
+    #[test]
+    fn a_long_text_with_many_finds_is_read_at_once() {
+        let d = dictionary(r#"{"grapheme": "a", "phoneme": "o", "wholeWord": false}"#);
+        let begin = std::time::Instant::now();
+        assert_eq!(d.apply(&"mama ".repeat(100_000)), "momo ".repeat(100_000));
+        assert!(begin.elapsed().as_secs() < 2, "{:?}", begin.elapsed());
     }
 
     #[test]

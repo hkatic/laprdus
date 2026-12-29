@@ -10,14 +10,17 @@ pub(crate) mod cardinal;
 mod cells;
 mod currency;
 mod dates;
+mod formulas;
 mod phone;
 pub(crate) mod roman;
 pub(crate) mod scan;
+pub(crate) mod signs;
 pub(crate) mod spacing;
 #[cfg(test)]
 mod tests;
 
 use crate::language::Language;
+use crate::text::addresses::mark_periods;
 use crate::text::marks::LETTER_CODE_MARK;
 use cardinal::Numerals;
 use scan::{Out, Text, Unit, join_parts};
@@ -34,7 +37,8 @@ const DOT_LEADER_STR: &str = "\u{2024}";
 /// U+2010 behind NVDA's Unicode normalization, and two that normalization leaves
 /// alone (ISSUES.md I-198): the ring point (a degree sign; the ring above, which
 /// it splits into a blank and a loose mark, is read too) and the raised dot (the
-/// period between a number and a letter).
+/// period between a number and a letter, and the one behind a number at the end of
+/// a quotation).
 const CARRIED_SLASH: char = '\u{FF0F}';
 const CARRIED_PERCENT: char = '\u{FF05}';
 const CARRIED_COMMA: char = '\u{066B}';
@@ -65,6 +69,13 @@ pub(crate) fn restore_carried_signs(text: &str) -> Cow<'_, str> {
     if !text.contains(carried) {
         return Cow::Borrowed(text);
     }
+    // What a period at the end of a clause or a quotation stands before (1., 2. i 3., 10.-15. svibnja,
+    // „do 18.2.“); a blank is what NVDA makes of the quotation mark
+    let ends = |c: char| {
+        matches!(c, ',' | ';' | ':' | '!' | '?' | ']' | '}' | '“' | '‘' | '«' | '»' | '‹' | '›' | '-' | '\u{2013}')
+            || CARRIED_HYPHENS.contains(&c)
+            || c.is_whitespace()
+    };
     let mut out = String::with_capacity(text.len());
     let mut chars = text.chars().peekable();
     // Where a carried period writes a word on to a number
@@ -74,23 +85,19 @@ pub(crate) fn restore_carried_signs(text: &str) -> Cow<'_, str> {
         let behind = out.chars().next_back().unwrap_or(' ');
         let digit_behind = behind.is_ascii_digit();
         let number_behind = || out.trim_end_matches([' ', '\u{A0}']).ends_with(|c: char| c.is_ascii_digit());
-        // (I., II. i III. razred, XIX./XX. stoljeće)
+        // (I., II. i III. razred, XIX./XX. stoljeće; u 18. st., kada)
         let numeral_behind = || {
             let word = out.rsplit(|c: char| !c.is_alphanumeric()).next();
-            word.is_some_and(|word| roman::value_of(word).is_some())
+            word.is_some_and(|word| roman::value_of(word).is_some() || ["st", "stolj", "ст", "стољ"].contains(&word))
         };
+        // „Imam ih 5.“ rekao je: that a quotation ends there says that the number is a cardinal.
+        // NVDA makes a blank of the mark, so it is put back
+        let closed = c == CARRIED_LETTER_PERIOD && !next.is_alphanumeric() && (digit_behind || numeral_behind());
         out.push(match c {
             // 18.11.2026, and the period of an ordinal: 1., 2. i 3., 2023./2024.,
             // 10.-15. svibnja, 7.listopada, 5.a
-            DOT_LEADER
-                if digit_behind
-                    && (next.is_ascii_digit()
-                        || matches!(next, ',' | ';' | ':' | '-' | '\u{2013}' | CARRIED_SLASH)
-                        || CARRIED_HYPHENS.contains(&next)) =>
-            {
-                '.'
-            }
-            DOT_LEADER if matches!(next, ',' | ';' | ':' | '/' | CARRIED_SLASH) && numeral_behind() => '.',
+            DOT_LEADER if digit_behind && (next.is_ascii_digit() || next == CARRIED_SLASH || ends(next)) => '.',
+            DOT_LEADER if (matches!(next, '/' | CARRIED_SLASH) || ends(next)) && numeral_behind() => '.',
             DOT_LEADER | CARRIED_LETTER_PERIOD if digit_behind && next.is_alphabetic() => {
                 // 1.º and 2.ª are ordinals in Spanish, and nowhere a file name
                 if next.is_lowercase() && !matches!(next, 'º' | 'ª') {
@@ -98,6 +105,7 @@ pub(crate) fn restore_carried_signs(text: &str) -> Cow<'_, str> {
                 }
                 '.'
             }
+            CARRIED_LETTER_PERIOD if closed => '.',
             CARRIED_COMMA if digit_behind && next.is_ascii_digit() => ',',
             // 24/7, 2023./2024., 5.a/5.b
             CARRIED_SLASH
@@ -117,6 +125,9 @@ pub(crate) fn restore_carried_signs(text: &str) -> Cow<'_, str> {
             }
             _ => c,
         });
+        if closed {
+            out.push('\u{201C}');
+        }
     }
     // The period of a file name (125.pdf) belongs to no ordinal: it was carried
     // because only the engine knows the two apart, and with the punctuation off
@@ -264,6 +275,11 @@ pub(crate) trait Grammar: Sync {
     /// The words by which a range written with blanks around its dash is known
     /// (`spacing`); nothing where the language leaves such a dash as it is.
     fn range_words(&self) -> Option<&'static spacing::RangeWords> {
+        None
+    }
+
+    /// The words of the signs ½, ², ‰ (`signs`); nothing where the language leaves them out.
+    fn sign_words(&self) -> Option<&'static signs::SignWords> {
         None
     }
 
@@ -465,13 +481,22 @@ impl NumberReader {
         if let Some(read) = self.grammar.read_text(text, false) {
             return read;
         }
+        // 1½, m², CO₂
+        let signs = self.grammar.sign_words().map(|words| signs::write_out(text, words));
+        let text = signs.as_deref().unwrap_or(text);
+        // www.zagreb.hr: its periods end no sentence
+        let text = &*mark_periods(text);
         // A date written with slashes, hyphens, the year first or a Roman
         // month is read as the dotted one
         let text = &*dates::normalize(text);
+        // 5-3=2
+        let text = &*formulas::write_minus(text);
+        // (first, while the months of a line in capitals are still in capitals: a line with a
+        // small letter is none, and its VI and I are numbers; ISSUES.md I-263)
+        let text = &*self.grammar.write_out(self, text);
         // (15. 3. – 20. 3., 08-16h, 1:25 000)
         let closed = self.grammar.range_words().and_then(|words| spacing::close(Text(text, programs), words));
         let text = closed.as_deref().unwrap_or(text);
-        let text = &*self.grammar.write_out(self, text);
         let t = Text(text, programs);
         let length = t.len();
         let mut out = Out(Vec::with_capacity(length * 2));
@@ -493,6 +518,9 @@ impl NumberReader {
             }
             if i >= length {
                 break;
+            }
+            if t.behind_abbreviation(i) {
+                out.push(b' '); // br.5
             }
 
             cells::mark_cell_address(t, i, &mut out);
@@ -540,7 +568,11 @@ impl NumberReader {
                 while end + 3 < length && t.at(end) == b'.' && t.digits_end(end + 1) == end + 4 {
                     end += 4;
                 }
-                if end > first_end && first_end - i <= 3 && !t.is_separator_between_digits(end) && t.at(end) != b':' {
+                if end > first_end
+                    && first_end - i <= 3
+                    && !t.is_separator_between_digits(end)
+                    && !t.is_colon_in_number(end)
+                {
                     let digits: String = t.str(i, end).chars().filter(char::is_ascii_digit).collect();
                     let mut words = self.number_to_words(&digits);
                     self.agree(t, i, end, &mut words);
@@ -654,7 +686,11 @@ impl NumberReader {
         if let Some(read) = self.grammar.read_text(text, true) {
             return read;
         }
+        let signs = self.grammar.sign_words().map(|words| signs::write_out(text, words));
+        let text = signs.as_deref().unwrap_or(text);
+        let text = &*mark_periods(text);
         let text = &*dates::normalize(text);
+        let text = &*formulas::write_minus(text);
         let t = Text(text, programs);
         let length = t.len();
         let mut out = Out(Vec::with_capacity(length * 4));
@@ -675,6 +711,9 @@ impl NumberReader {
             out.0.extend_from_slice(t.bytes(text_start, i));
             if i >= length {
                 break;
+            }
+            if t.behind_abbreviation(i) {
+                out.push(b' ');
             }
 
             cells::mark_cell_address(t, i, &mut out);
@@ -788,6 +827,10 @@ fn silent_dot_end(t: Text, start: usize, end: usize) -> Option<usize> {
     let mut glued = end + 1;
     while t.is_word(glued) {
         glued += 1;
+    }
+    // (Zadatak 1.   poveznica: another item)
+    if t.is_item_end(end + 1) {
+        return None;
     }
     if t.bytes(end + 1, glued).iter().any(u8::is_ascii_digit) || EXTENSIONS.contains(&t.str(end + 1, glued)) {
         return None;

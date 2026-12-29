@@ -37,6 +37,7 @@ class AudioPlayer(
      * Initialize the audio track for playback.
      * Call this before playing any audio.
      */
+    @Synchronized
     fun initialize() {
         if (audioTrack != null) {
             Log.d(TAG, "AudioTrack already initialized")
@@ -72,6 +73,10 @@ class AudioPlayer(
      * @param samples 16-bit PCM audio samples
      */
     suspend fun play(samples: ShortArray) = withContext(Dispatchers.IO) {
+        // Every main screen uses this player, and one that is closed releases
+        // it: the other was silent from then on, and said nothing (ISSUES.md
+        // I-295).
+        initialize()
         val track = audioTrack
         if (track == null) {
             Log.e(TAG, "AudioTrack not initialized")
@@ -90,6 +95,12 @@ class AudioPlayer(
 
         Log.d(TAG, "Playing ${samples.size} samples")
 
+        // The track starts when its buffer is full. A text shorter than that (a
+        // syllable at a high rate) was never heard, and the wait for its end
+        // below went on until the user stopped it: silence fills the buffer.
+        val buffer = track.bufferCapacityInFrames
+        val audio = if (samples.size < buffer) samples.copyOf(buffer) else samples
+
         try {
             track.play()
 
@@ -97,13 +108,13 @@ class AudioPlayer(
             val chunkSize = bufferSize / 2
             var offset = 0
 
-            while (offset < samples.size && coroutineContext.isActive) {
-                val count = minOf(chunkSize, samples.size - offset)
-                val written = track.write(samples, offset, count)
+            while (offset < audio.size && coroutineContext.isActive) {
+                val count = minOf(chunkSize, audio.size - offset)
+                val written = track.write(audio, offset, count)
 
                 if (written < 0) {
                     Log.e(TAG, "AudioTrack write error: $written")
-                    break
+                    return@withContext // nothing more is played, so nothing to wait for
                 }
 
                 offset += written
@@ -150,6 +161,7 @@ class AudioPlayer(
      * Release audio resources.
      * Call this when done with the player.
      */
+    @Synchronized
     fun release() {
         audioTrack?.release()
         audioTrack = null

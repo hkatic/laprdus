@@ -18,7 +18,7 @@ import time
 import weakref
 
 import rig
-from rig import CONFIG, EVENTS, HOOKS, LOG, PLAYERS, S, check, new_synth, run, wait_for, write_config
+from rig import CONFIG, EVENTS, HOOKS, LOG, PLAYERS, S, TABLES, check, new_synth, run, wait_for, write_config
 
 from speech.commands import (
     BreakCommand,
@@ -38,7 +38,9 @@ TAG = "\u2035"
 
 def handlers():
     """How many of the driver's hooks Linda's modules hold."""
-    return int(S.speech.speech.processText is not S.speech.speech.untouched) + len(S.extensions.filter_speechSequence.handlers)
+    text = S.speech.speech.processText is not S.speech.speech.untouched
+    symbols = S.characterProcessing.processSpeechSymbols is not S.characterProcessing.untouched
+    return text + symbols + len(S.extensions.filter_speechSequence.handlers)
 
 
 def spoken(synth, text) -> bytes:
@@ -154,7 +156,9 @@ def test_indexes():
     check("... and is in the log", [level for level, _ in LOG] == ["ERROR", "ERROR"], LOG)
     del LOG[:]
     check("the next text is spoken", rig.audio(run(synth, ["Tekst."])) == spoken(synth, "Tekst."))
-    check("half a character is no reason to leave out the text", rig.audio(run(synth, ["ab\ud800 cd"])))
+    # (a question mark in its place made a question of the text; ISSUES.md I-284)
+    check("half a character is left out, and the text is spoken",
+          rig.audio(run(synth, ["Stigla je\ud83c"])) == spoken(synth, "Stigla je") != spoken(synth, "Stigla je?"))
     synth.speak([])
     synth.speak(["  "])
     time.sleep(0.05)
@@ -554,19 +558,27 @@ def test_the_text_before_linda():
     date = "Rojen je 18.11.2026 v Ljubljani."
     check("a date keeps its periods", "18.11.2026" not in process(date, "sl") and "\u2024" in process(date, "sl"), process(date, "sl"))
     check("what Linda shows and copies is the text as it was", not S.extensions.filter_speechSequence.handlers)
-    tables, S.characterProcessing.processSpeechSymbols = S.characterProcessing.processSpeechSymbols, (
-        lambda locale, text, level: text.replace("11.2026", "11 Punkt 2026"))
+    tables, TABLES[0] = TABLES[0], lambda locale, text, level: text.replace("11.2026", "11 Punkt 2026")
     address = "Adresa 192.168.1.1"
     check("a table that keeps the period of 0.0 alone does not get the others", process(address, "de") == address.replace(".", "\u2024"),
           process(address, "de"))
-    S.characterProcessing.processSpeechSymbols = tables
+    TABLES[0] = tables
+    # Until 2026-12-29 the signs were carried before the user's dictionaries (I-283)
+    for pattern, language in (("24/7", "hr"), ("°C", "hr"), ("5.a", "hr"), ("192.168.1.1", "sl"), ("3,14", "sl")):
+        rig.USER_DICTIONARY[:] = [(pattern, "riječ")]
+        found = process(f"Za 20 {pattern}", language)
+        check(f"an entry of the user's dictionaries finds {pattern}", found == "Za 20 riječ", found)
+    rig.USER_DICTIONARY[:] = [("razumijevanje", "riječ")]
+    check("... and a word with soft hyphens in it", process("razumi\u00adjevanje") == "riječ")
+    rig.USER_DICTIONARY[:] = []
     check("a backquote is left to Linda while the voice tags are off", process("`vs90 Tekst.") == "`vs90 Tekst.")
     synth.voiceTags = True
     check("... and carried past it while they are on", process("`vs90 Tekst.") == TAG + "vs90 Tekst.")
     check("Linda's built-in dictionary splits no word", S.BUILTIN_DICTIONARY.sub("iPhone MP3 A17") == "iPhone MP3 A17")
 
     S.CURRENT_SYNTH[0] = object()
-    check("another synthesizer gets Linda's text", process(date, "sl") == date and S.BUILTIN_DICTIONARY.sub("iPhone") == "i Phone")
+    check("another synthesizer gets Linda's text", process(date, "sl") == "Rojen je 18 11 2026 v Ljubljani."
+          and S.BUILTIN_DICTIONARY.sub("iPhone") == "i Phone")
     S.CURRENT_SYNTH[0] = synth
     rules = S.sys.modules["linda_laprdus._speechFilter"]
     working, rules.filter_text = rules.filter_text, lambda *a: 1 / 0
@@ -580,7 +592,8 @@ def test_the_text_before_linda():
     nothing_left("the hooks")
     check("closed, the text is Linda's", S.BUILTIN_DICTIONARY.sub("iPhone") == "i Phone")
     synth = new_synth(driver)
-    check("started again, there is one filter", handlers() == 1 and S.BUILTIN_DICTIONARY.sub("iPhone") == "iPhone")
+    check("started again, there is one hook in each place",
+          handlers() == 2 and S.BUILTIN_DICTIONARY.sub("iPhone") == "iPhone")
     synth.terminate()
     nothing_left("the hooks, again")
 

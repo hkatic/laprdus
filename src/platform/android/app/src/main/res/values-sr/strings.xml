@@ -240,4 +240,5 @@
     <string name="about_privacy_policy">Pročitajte Pravila privatnosti na mreži</string>
     <string name="about_license">Pročitajte GPL 3.0 licencu na mreži</string>
     <string name="about_contact_email">Kontaktirajte autora putem e-pošte</string>
+    <string name="about_no_app">Na ovom uređaju nema aplikacije koja to može da otvori</string>
 </resources>

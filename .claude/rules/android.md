@@ -87,6 +87,16 @@ What Samsung TalkBack 16 says (`TalkBackSpeechTest`): "Uključeno, Slova kao gla
 
 TalkBack says a typed character as a single grapheme (the service spells it, `isSingleGrapheme()`), a capital letter and a deleted character as text ("veliko slovo N", "Tekst w je izbrisan"; Samsung's TalkBack also "Izbrisano: w", "Besedilo »w« je izbrisano"): the engine recognizes those two messages itself and spells their character (`.claude/rules/spelling.md`), so nothing in Kotlin needs to know them. `SpeechRequestLog` shows exactly what TalkBack sent.
 
+### Serbian in Latin script (2026-12-29, I-290)
+
+The Serbian texts are in Latin script and stand in `res/values-sr`, which Android takes for Cyrillic and does not give to a phone set to Serbian (Latin). The build makes the folder `values-b+sr+Latn` from it (the task `SerbianLatinTexts` in `app/build.gradle.kts`, without the two names the nightly has of its own): **never add that folder by hand**, edit `values-sr`. Test: `InterfaceLanguageTest`.
+
+### The dictionary editor (2026-12-29, I-293, I-294)
+
+- The fields, the dictionary and the open entry outlive a turned phone and the end of the process (`rememberSaveable`, `SavedStateHandle` in `DictionaryViewModel`), and a screen takes taps only while it is the open one (`isOpen` in `DictionaryActivity`): a second tap on Save closed the list too.
+- It lists what the engine reads: `DictionaryJson.entryKeys()` is a copy of `Kind::entry_keys()` in `src/common/dictionary/mod.rs`, as `DictionaryType.entryKeys` of the Apple app is; change the three together. The entries of a file that is not JSON come from the engine (`LaprdusTTS.dictionaryEntries()`). A file that cannot be read is never written.
+- What is wrong with a field goes into `semantics { error(...) }`: TalkBack speaks no live region inside a text field.
+
 ### Dark mode (2026-12-23)
 
 The screens are Compose's and follow the system by themselves (`ui/theme/Theme.kt`). The window behind them is the activity theme's, which is what shows before the first screen is drawn: `res/values/themes.xml` is the light one, `res/values-night/themes.xml` the dark one, and **a change to `Theme.Laprdus` goes into both**. Until 2026-12-23 there was only the light one, so opening the app in dark mode began with a nearly white window (about 20 recorded frames on an emulator, none now). There is no dark mode setting in the app. To look at it: `adb shell cmd uimode night yes`, then record a cold start with `screenrecord`.
@@ -131,8 +141,12 @@ On the macOS machine:
 # Install debug APK on connected device
 "/c/Users/hrvoj/AppData/Local/Android/Sdk/platform-tools/adb.exe" install -r "src/platform/android/app/build/outputs/apk/debug/app-debug.apk"
 
-# Install release APK on connected device
-"/c/Users/hrvoj/AppData/Local/Android/Sdk/platform-tools/adb.exe" install -r "src/platform/android/app/build/outputs/apk/release/app-release.apk"
+# Install release APK on connected device. Gradle leaves it unsigned (the project has no signing
+# config for it) and adb refuses it so: sign it first, here with the debug key (apksigner is in the
+# SDK's build-tools)
+apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android --out app-release.apk \
+  "src/platform/android/app/build/outputs/apk/release/app-release-unsigned.apk"
+"/c/Users/hrvoj/AppData/Local/Android/Sdk/platform-tools/adb.exe" install -r app-release.apk
 
 # Uninstall app from device
 "/c/Users/hrvoj/AppData/Local/Android/Sdk/platform-tools/adb.exe" uninstall com.hrvojekatic.laprdus

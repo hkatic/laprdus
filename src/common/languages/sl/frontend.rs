@@ -50,14 +50,42 @@ impl LanguageWords for Slovenian {
         is_one_of(w, &["nas", "vas", "nam", "vam"])
     }
 
+    /// z že obstoječim omrežjem, z le enim klikom, v te namene, s po petimi, z ali brez
+    /// mleka, v in iz Evrope: about 50 sentences of SUK 1.1 have such a word, all of them
+    /// behind a preposition. Not za: Pritisnite s za shranjevanje is a key.
+    fn preposition_takes(&self, next: &[char], after: &[char]) -> bool {
+        const PREPOSITIONS: &[&str] =
+            &["brez", "iz", "izven", "zunaj", "na", "ob", "pri", "po", "pod", "nad", "okoli", "okrog"];
+        !after.is_empty() && is_one_of(next, &["te", "že", "še", "le", "po", "niti"])
+            // (not z na kvadrat, K na naslednjo povezavo)
+            || eq(next, "na") && is_one_of(after, &["novo", "videz", "skrivaj", "primer", "pol"])
+            || is_one_of(next, &["in", "ali", "ter"]) && is_one_of(after, PREPOSITIONS)
+    }
+
+    fn capital_preposition_behind_dash(&self) -> bool {
+        true
+    }
+
     /// The list is the one Croatian, Serbian and Bosnian use: the C++ engine
     /// had one for all four languages.
     fn is_short_word(&self, w: &[char]) -> bool {
-        crate::text::frontend::tokenizer::is_short_vc_word(w)
+        words::is_short_word(w)
+    }
+
+    fn opens_word(&self, w: &[char]) -> bool {
+        words::opens_word(w)
     }
 
     fn is_short_ccv_word(&self, w: &[char]) -> bool {
         words::is_short_ccv_word(w)
+    }
+
+    fn is_short_crc_word(&self, w: &[char]) -> bool {
+        words::is_short_crc_word(w)
+    }
+
+    fn is_short_vccc_word(&self, w: &[char]) -> bool {
+        words::is_short_vccc_word(w)
     }
 }
 
@@ -254,7 +282,7 @@ pub fn process(
                 });
             // Govori, da bo prišel: the verb of saying before its clause
             // of da is the present
-            let command_head = i == 0 || i == head_words;
+            let command_head = i == 0 || i == head_words || word.after_item && word.capitalized;
             let next_is = |list: &[&str]| spellings.get(i + 1).is_some_and(|next| is_one_of(next, list));
             // Not before a plural auxiliary or a genitive plural, where the
             // spelling is a noun's plural (Odgovori so bili taki. Deli so

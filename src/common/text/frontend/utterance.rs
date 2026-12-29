@@ -20,14 +20,18 @@ pub fn finish_utterance(
     li_particle: bool,
     utt: &mut Utterance,
 ) -> Vec<bool> {
+    // (Je l' znaš: without its vowel too)
+    let is_li = |word: &Word| li_particle && (eq(&word.w, "li") || word.elided);
     // ---- Clause type ----
     utt.kind = match punct {
         Punctuation::Question => {
-            // A question word among the first two words that are not clitics
+            // A question word among the first two words that are not clitics. Behind
+            // "li" it opens a clause of its own, and yes or no is asked: Znaš li gdje
+            // je?, Da li znaš kako? (ISSUES.md I-299)
             let mut checked = 0;
             let mut wh = false;
             for word in words.iter() {
-                if checked >= 2 {
+                if checked >= 2 || is_li(word) {
                     break;
                 }
                 if is_question_word(&word.w) {
@@ -43,15 +47,17 @@ pub fn finish_utterance(
         _ => ClauseKind::Statement,
     };
     if utt.kind == ClauseKind::YesNoQuestion
-        && li_particle
-        && let Some(i) = (1..words.len()).find(|&i| eq(&words[i].w, "li") && !words[i - 1].nuclei.is_empty())
+        && let Some(i) = (1..words.len()).find(|&i| is_li(&words[i]) && !words[i - 1].nuclei.is_empty())
     {
         // "Znaš li...", "Je li...", "Da li...": the peak sits on the
-        // word the particle leans on.
-        let host = &mut words[i - 1];
+        // word the particle leans on. A verb joined to its "ne" is one word with
+        // it, counted from the "ne", which may have the accent of both (Ne zna li).
+        let head = (0..i).rev().find(|&at| at == 0 || !words[at].joined).unwrap_or(0);
+        let host = if words[i - 1].clitic && words[i - 1].joined { head } else { i - 1 };
+        let host = &mut words[host];
         host.clitic = false;
         host.prominence = host.prominence.max(2);
-        utt.focus_word = i32::try_from(i - 1).unwrap_or(-1);
+        utt.focus_word = i32::try_from(head).unwrap_or(-1);
     }
 
     // ---- Flatten into one phone string ----

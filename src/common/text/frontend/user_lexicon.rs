@@ -1,6 +1,6 @@
 //! Accent entries supplied by the user.
 
-use super::letters::chars;
+use super::letters::{chars, is_vowel_letter, to_lower};
 use super::notation::{LexEntry, for_each_form, parse_lex_entry};
 use crate::dictionary::{UNREADABLE, without_comments};
 use crate::language::Language;
@@ -122,6 +122,48 @@ fn language_codes() -> String {
         }
     }
     codes.join(", ")
+}
+
+/// An entry with x, q, w and y written as the front ends rewrite them before they look a
+/// word up (`rewrite_foreign()` in `tokenizer.rs`): ks, k or kv, v, j or i. Until 2026-12-29
+/// an entry kept them, was accepted and never found: *wikiped/i:ja*, *xiaom/i*, Slovenian
+/// *wikipédija* (ISSUES.md I-319).
+fn respelled(marked: &[char]) -> Vec<char> {
+    // (Wikiped/i:ja, as the name is written; the parsers take capitals too)
+    let marked = &marked
+        .iter()
+        .map(|&c| if matches!(c, 'X' | 'Q' | 'W' | 'Y') { to_lower(c) } else { c })
+        .collect::<Vec<_>>()[..];
+    if !marked.iter().any(|c| matches!(c, 'x' | 'q' | 'w' | 'y')) {
+        return marked.to_vec();
+    }
+    let mut out = Vec::with_capacity(marked.len() + 2);
+    // The letter next to `at` on either side, past the marks of the notation
+    let vowel_near = |at: usize, forward: bool| {
+        let mut letters: Box<dyn Iterator<Item = &char>> =
+            if forward { Box::new(marked[at + 1..].iter()) } else { Box::new(marked[..at].iter().rev()) };
+        let near = letters.find(|c| c.is_alphabetic() || matches!(c, '|' | ' ')).copied();
+        // (é, ô of the Slovenian notation)
+        near.is_some_and(|c| is_vowel_letter(c) || "áàâéèêíìîóòôúùûə".contains(c))
+    };
+    let mut at = 0;
+    while at < marked.len() {
+        match marked[at] {
+            'x' => out.extend(['k', 's']),
+            'q' => {
+                out.push('k');
+                if marked.get(at + 1) == Some(&'u') && vowel_near(at + 1, true) {
+                    out.push('v');
+                    at += 1;
+                }
+            }
+            'w' => out.push('v'),
+            'y' => out.push(if vowel_near(at, false) || vowel_near(at, true) { 'j' } else { 'i' }),
+            c => out.push(c),
+        }
+        at += 1;
+    }
+    out
 }
 
 impl UserLexicon {
@@ -251,7 +293,7 @@ impl UserLexicon {
                     report.reject(&verb, "Slovenian has word entries only");
                     continue;
                 }
-                let marked = chars(&word);
+                let marked = respelled(&chars(&word));
                 if !marked.contains(&'|')
                     && let Err(why) = sl::lexicon::Lexicon::parse(&marked)
                 {
@@ -296,13 +338,14 @@ impl UserLexicon {
             }
 
             if !word.is_empty() {
-                let marked = chars(&word);
+                let marked = respelled(&chars(&word));
                 if language.is_empty() {
                     // Without a language the entry counts for Slovenian and
                     // Polish too when it reads in their notation
                     // (kontr'o:l*: stress and length)
                     lexicon.slovenian.add(&marked);
-                    lexicon.polish.add(&marked);
+                    // (w and y are letters of the Polish alphabet: as it is written)
+                    lexicon.polish.add(&chars(&word));
                 }
                 let mut forms: Vec<WordEntry> = Vec::new();
                 let mut failed: Option<&'static str> = None;
@@ -330,7 +373,7 @@ impl UserLexicon {
             } else if !verb.is_empty() {
                 // A verb entry is good when a language it is for can use it;
                 // otherwise the first of them says what is wrong with it
-                let text = chars(&verb);
+                let text = respelled(&chars(&verb));
                 let mut checks = Language::ALL
                     .into_iter()
                     .filter(|&language| languages == 0 || languages & language_bit(language) != 0)

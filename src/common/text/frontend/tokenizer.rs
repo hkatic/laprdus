@@ -33,6 +33,11 @@ struct Tokenizer {
     upper_count: usize,
     after_abbreviation_dot: bool,
     opening: bool,
+    /// The blanks in a row up to here.
+    blanks: usize,
+    item: bool,
+    /// The mark that is no blank behind the last word, if there is one.
+    mark: Option<char>,
     pending_break: bool,
     pending_item: bool,
     style: u16,
@@ -46,6 +51,10 @@ impl Tokenizer {
         if !word.w.is_empty() {
             word.all_caps = self.upper_count == word.w.len();
             word.after_opening = std::mem::take(&mut self.opening);
+            word.after_item = std::mem::take(&mut self.item);
+            let mark = self.mark.take();
+            word.after_mark = mark.is_some();
+            word.after_dash = matches!(mark, Some('-' | '–' | '—'));
             word.break_before = self.pending_break;
             word.item_break = self.pending_break && self.pending_item;
             word.style = self.style;
@@ -69,6 +78,16 @@ impl Tokenizer {
     }
 }
 
+/// The endings that only an instrumental has beside the preposition s.
+const INSTRUMENTAL: &[&str] = &["om", "em", "im", "ima", "ama", "lju", "šću"];
+
+/// Whether the word behind the blank at the beginning of `text` is an instrumental: " mlijekom".
+fn begins_instrumental(text: &[char]) -> bool {
+    let letters = text.iter().skip(1).map(|&c| to_lower(c)).take_while(|c| c.is_alphabetic());
+    let word: Vec<char> = letters.collect();
+    word.len() > 3 && ends_with_any(&word, INSTRUMENTAL)
+}
+
 /// The words of a clause, with the symbols that are read by name wherever
 /// they stand as the words of their names.
 pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
@@ -81,6 +100,9 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
         upper_count: 0,
         after_abbreviation_dot: false,
         opening: false,
+        blanks: 0,
+        item: false,
+        mark: None,
         pending_break: false,
         pending_item: false,
         style: 0,
@@ -147,6 +169,7 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
         // The engine's mark: another style from the next word on
         if raw == STYLE_MARK {
             t.flush();
+            t.blanks = 0; // its own blanks are no border of two items
             t.style = t.style.saturating_add(1);
             continue;
         }
@@ -157,6 +180,9 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
             continue;
         }
 
+        if c != ' ' {
+            t.blanks = 0;
+        }
         if is_letter(c) {
             if upper && initial_break(t.current.w.len(), pos) {
                 t.current.code = true;
@@ -168,6 +194,14 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
                 t.attach = true;
                 t.current.camel = true;
                 t.current.camel_join = true;
+            }
+            if t.current.w.is_empty() && pos > 0 {
+                // (**V soboto**, _s razlogom_: marks of emphasis, which say nothing of the
+                // letter; -s mlijekom: an item of a list, and no option)
+                let mark = text[pos - 1];
+                let inside = pos > 1 && (text[pos - 2].is_alphanumeric() || text[pos - 2] == '%');
+                let option = mark == '-' && (text.get(pos + 1) != Some(&' ') || !begins_instrumental(&text[pos + 1..]));
+                t.current.after_glued_mark = option || "/%$+=&\\^@".contains(mark) || "*_~#".contains(mark) && inside;
             }
             t.current.capitalized |= upper && t.current.w.is_empty();
             t.push(c, 0, upper);
@@ -200,6 +234,15 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
         // in version 1.0, and the word stays one (ISSUES.md I-130). Everything
         // else splits.
         if c == '\'' || c == '\u{2019}' {
+            // (Je l' dolaziš?: the li without its vowel, said with the word before it)
+            let elided = t.current.w == ['l'] && language.elides_li() && !t.words.is_empty();
+            let ends = text.get(pos + 1).is_none_or(|next| !next.is_alphanumeric());
+            t.current.elided |= elided && ends && pos > 1 && text[pos - 2] == ' ';
+            // (Rekao je 'A što ti misliš': an opening mark; not of 'O', a letter)
+            let letter = text.get(pos + 2) == Some(&'\'');
+            if t.current.w.is_empty() && !ends && !letter && pos > 0 && text[pos - 1] == ' ' {
+                t.mark = Some(c);
+            }
             continue;
         }
         let unknown_letter = c.is_alphabetic() || matches!(c, '\u{300}'..='\u{36F}');
@@ -220,6 +263,11 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
             continue;
         }
 
+        // (s.peric@gmail.com: the letter of an address, whose period is read)
+        if c == '\u{2024}' && t.current.w.len() == 1 {
+            t.current.spell = true;
+        }
+
         let hyphen = matches!(c, '-' | '\u{2010}' | '\u{2011}');
         if hyphen {
             t.current.before_hyphen = true;
@@ -233,6 +281,17 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
             t.opening = true;
         } else if c != ' ' {
             t.opening = false;
+        }
+        if c != ' ' && t.current.w.is_empty() {
+            t.mark = Some(c);
+        }
+        // Three blanks stand between two items of a screen reader (NVDA ends each with two,
+        // its driver joins them with one), and each is a sentence of its own: poveznica   K
+        // moru, gumb   Zatvori (ISSUES.md I-269)
+        t.blanks = if c == ' ' { t.blanks + 1 } else { 0 };
+        if t.blanks == 3 && !t.words.is_empty() {
+            t.opening = true;
+            t.item = true;
         }
         // The colon of a web address ("https://", "ftp://") is silent, like
         // the slashes after it.
@@ -249,6 +308,14 @@ pub fn tokenize(text: &[char], language: &dyn LanguageWords) -> Vec<Word> {
     t.words
 }
 
+/// English words of names and buttons with nothing but consonants behind their first vowels:
+/// MY APPS, GOOGLE EARTH, MIDDLE EAST.
+#[rustfmt::skip]
+const ENGLISH_VCCC: &[&str] = &[
+    "acts", "adds", "apps", "arch", "arms", "arts", "asks", "auth", "each", "earn", "ears", "earth", "east", "eats",
+    "eggs", "eight", "ends", "inch", "oath", "odds", "ours", "outs",
+];
+
 /// Abbreviations without a vowel and short all-caps tokens are read letter by
 /// letter ("HR" -> "ha er", "USB" -> "u es be"). A word whose only syllable
 /// would be an r at its end is an abbreviation too ("dr", "mr", "str", "npr",
@@ -264,7 +331,8 @@ pub fn needs_spelling(word: &Word, language: &dyn LanguageWords) -> bool {
         return true;
     }
     let vowel = w.iter().any(|&c| alphabet.is_vowel(c) || c == 'y');
-    if !vowel && !(alphabet.syllabic_r && has_inner_syllabic_r(w)) {
+    // (politika.rs: no word of three languages begins and ends so)
+    if w == ['r', 's'] || !vowel && !(alphabet.syllabic_r && has_inner_syllabic_r(w)) {
         return true;
     }
     // RTV, RTL, RTS: capitals without a vowel that open with r and two more
@@ -281,11 +349,27 @@ pub fn needs_spelling(word: &Word, language: &dyn LanguageWords) -> bool {
         1 => !v(0),
         // CV; VC that is no word; VV, CC
         2 => (v(0) || !v(1)) && !(v(0) && !v(1) && language.is_short_word(w)),
-        // TRG, KRV; CVC, CVV; VCV are words, VCC and VVC are not, and CCV where the
-        // language has words that begin so (SVE, TKO; not FBI, GPU)
+        // CVC, CVV; VCV are words, VCC and VVC are not, CCV where the language has words
+        // that begin so (SVE, TKO; not FBI, GPU), and an r between two consonants where
+        // it has the word (TRG, KRV; not CRM, DRM)
+        3 if !vowel => !language.is_short_crc_word(w),
         3 => {
             let ccv_word = !v(0) && !v(1) && v(2) && language.is_short_ccv_word(w);
-            vowel && !(!v(0) && v(1)) && !(v(0) && !v(1) && v(2)) && !ccv_word
+            !(!v(0) && v(1)) && !(v(0) && !v(1) && v(2)) && !ccv_word
+        }
+        // EBRD, OECD, ADSL, ISBN: nothing but consonants behind the vowel or two at the
+        // head, unless the language has the word (OBRT, Slovenian ODPRT; ISSUES.md I-316)
+        // or English does. The y of ANDY, ENTRY is a vowel
+        _ if v(0) => {
+            let consonants = w.iter().skip_while(|&&c| alphabet.is_vowel(c)).copied().collect::<Vec<_>>();
+            w.len() - consonants.len() <= 2
+                && consonants.len() + usize::from(v(1)) >= 3
+                && !consonants.iter().any(|&c| alphabet.is_vowel(c))
+                && !consonants.contains(&'y')
+                // OHHH, UFFF, AJJJ
+                && !matches!(consonants[..], [c @ ('f' | 'h' | 'j' | 'm' | 'r'), .., d, e] if c == d && d == e)
+                && !is_one_of(w, ENGLISH_VCCC)
+                && !language.is_short_vccc_word(w)
         }
         // NVDA, HDMI: three consonants that cannot open a word. Native
         // clusters end in a sonorant (STRAH, SKLOP, STVAR) and stay words,
@@ -296,7 +380,7 @@ pub fn needs_spelling(word: &Word, language: &dyn LanguageWords) -> bool {
         // 1.1, two of them read as words now, PRSPO and CRPOV)
         _ => {
             let syllabic_r = w[1] == 'r' && (vowel || w.ends_with(&['s', 't']));
-            !v(0) && !v(1) && !v(2) && !matches!(w[2], 'r' | 'l' | 'v' | 'j') && !syllabic_r
+            !v(0) && !v(1) && !v(2) && !matches!(w[2], 'r' | 'l' | 'v' | 'j') && !syllabic_r && !language.opens_word(w)
         }
     }
 }
@@ -318,16 +402,44 @@ fn leaning_preposition(tokens: &[Word], t: usize, language: &dyn LanguageWords) 
     else {
         return false;
     };
+    // 5 m/s zbog vjetra, -s zamijeni: a unit, an option; gumb   S   gumb   M: an item
+    if token.after_glued_mark || next.after_item {
+        return false;
+    }
+    // The Slovenian h is k before k and g (h komu, H gospodu; SP 2001), and written before others
+    // too; but H premakne kazalko is a key
+    if eq(&token.w, "h") && token.all_caps && !matches!(next.w.first(), Some('k' | 'g')) {
+        return false;
+    }
+    let opens = t == 0 || token.after_opening;
+    // (Ljubljana - V četrtek; but A - Z po abecedi)
+    let behind_dash = token.after_dash
+        && language.capital_preposition_behind_dash()
+        && tokens[..t].last().is_some_and(|before| before.w.len() > 1);
+    // S te strane, s po dva, z že obstoječim; but S je slovo, »s« po dva
+    // (nor s te z, s in z, S do XXL: letters)
+    let after = tokens
+        .get(t + 2)
+        .filter(|word| {
+            if word.w.len() == 1 { language.alphabet().is_vowel(word.w[0]) } else { !needs_spelling(word, language) }
+        })
+        .map_or(&[][..], |word| &word.w);
+    if (!token.all_caps || opens || behind_dash)
+        && !next.all_caps
+        && !next.after_mark
+        && language.preposition_takes(&next.w, after)
+    {
+        return true;
+    }
     // s ne malo truda
     if next.w.len() == 1 || !language.preposition_leans_on(&next.w) {
         return false;
     }
-    if !token.all_caps || t == 0 || token.after_opening {
+    if !token.all_caps || opens || behind_dash {
         return true;
     }
     let caps_word = |w: &Word| w.all_caps && w.w.len() > 1 && !needs_spelling(w, language);
-    if eq(&token.w, "s") && !next.all_caps && ends_with_any(&next.w, &["om", "em", "im", "ima", "ama", "lju", "šću"])
-    {
+    if eq(&token.w, "s") && !next.all_caps && ends_with_any(&next.w, INSTRUMENTAL) {
         return true; // Javno S ponosom
     }
     caps_word(next) || (next.all_caps && caps_word(&tokens[t - 1])) // S USB KABELOM
@@ -340,6 +452,42 @@ fn leaning_preposition(tokens: &[Word], t: usize, language: &dyn LanguageWords) 
 /// spelling modes (q, x, y; w, whose name is two words: expand_words()).
 fn lone_consonant_letter(token: &Word, alphabet: &Alphabet) -> bool {
     !token.before_hyphen && alphabet.is_consonant(&token.w)
+}
+
+/// A capital A, O, I or U alone in the middle of a clause that is a letter and no small word:
+/// Plan A nije uspio, od A do Ž, Pritisnite O za otvaranje (ISSUES.md I-320). In a text in
+/// capitals or a title (RAT I MIR, Rat I Mir), behind a mark (3) A onda) and before what a
+/// preposition stands before (Odaberite U redu, O aplikaciji) it is the word.
+fn lone_capital_vowel(tokens: &[Word], t: usize, language: &dyn LanguageWords) -> bool {
+    let token = &tokens[t];
+    if token.w.len() != 1
+        || !language.alphabet().is_vowel(token.w[0])
+        || !token.all_caps
+        || t == 0
+        || token.before_hyphen
+        || token.break_before
+    {
+        return false;
+    }
+    let next = tokens.get(t + 1);
+    if token.after_opening || token.after_mark {
+        // Plan "A" nije uspio, tipka [O]; not Rekao je "A što ti misliš"
+        return token.after_opening && next.is_none_or(|next| next.after_mark);
+    }
+    let Some(next) = next else { return true };
+    if next.capitalized || next.all_caps || next.break_before {
+        return false;
+    }
+    let small = language.is_enclitic(&next.w) || is_one_of(&next.w, &["za", "i", "ili", "in", "ali", "do", "na", "od"]);
+    token.w[0] == 'a' || small
+}
+
+/// Hm, hmm, mhm, hm-hm at the head of a clause: a hum and no abbreviation (ISSUES.md I-322);
+/// 5 hm is a length.
+fn is_hum(token: &Word) -> bool {
+    let w = &token.w[..];
+    let w = w.strip_prefix(&['m']).unwrap_or(w);
+    !token.all_caps && matches!(w, ['h', hum @ ..] if !hum.is_empty() && hum.iter().all(|&c| c == 'm'))
 }
 
 /// The letters read one by one, each with its accent, in the prefix of a web
@@ -381,9 +529,18 @@ fn push_letter_names(
 pub fn expand_words(tokens: Vec<Word>, language: &dyn LanguageWords, letter_sounds: bool) -> Vec<Word> {
     // Decided before the loop below moves the tokens away.
     let leaning: Vec<bool> = (0..tokens.len()).map(|t| leaning_preposition(&tokens, t, language)).collect();
+    let letters: Vec<bool> = (0..tokens.len()).map(|t| lone_capital_vowel(&tokens, t, language)).collect();
+    let hums = tokens.iter().take_while(|token| is_hum(token)).count();
 
     let mut words: Vec<Word> = Vec::new();
-    for (mut token, leaning) in tokens.into_iter().zip(leaning) {
+    for (t, ((mut token, leaning), letter)) in tokens.into_iter().zip(leaning).zip(letters).enumerate() {
+        token.code |= letter;
+        if t < hums {
+            token.letter_sound = true;
+            token.letter_name = true;
+            words.push(token);
+            continue;
+        }
         // The short pause before a token stands before the first word made of it
         let made_from = words.len();
         let (pause, item) = (token.break_before, token.item_break);
@@ -462,6 +619,9 @@ fn expand_token(
         let start = push_letter_names(&token.w, language, words, |_| ());
         return begin_word(words, start);
     }
+    if token.elided {
+        return keep(token, words);
+    }
     if letter_sounds && !leaning && lone_consonant_letter(token, alphabet) {
         // A full word of its own, never a clitic (see letter_name)
         as_sound(token);
@@ -534,6 +694,17 @@ pub fn phonemize_letter_sound(word: &mut Word) {
 
 /// [`phonemize_letter_sound`] with the letters of a language's alphabet.
 pub fn phonemize_letter_sound_in(word: &mut Word, alphabet: &Alphabet) {
+    // Hm: the vowel stands before the m it is hummed with
+    if let Some(h) = word.w.iter().rposition(|&c| c == 'h').filter(|&h| h + 1 < word.w.len()) {
+        for (i, c) in word.w.clone().into_iter().enumerate() {
+            if i == h + 1 {
+                word.add_phone(Ph::Ax, i, true);
+            }
+            word.add_phone((alphabet.consonant)(&[c]), i, false);
+        }
+        word.stress = Some(0);
+        return;
+    }
     let consonant = match (alphabet.consonant)(&word.w) {
         Ph::Sil => word.w.first().map_or(Ph::Sil, |&c| (alphabet.consonant)(&[c])),
         ph => ph,

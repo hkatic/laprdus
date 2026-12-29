@@ -202,4 +202,5 @@
     <string name="about_privacy_policy">Przeczytaj politykę prywatności online</string>
     <string name="about_license">Przeczytaj licencję GPL 3.0 online</string>
     <string name="about_contact_email">Skontaktuj się z autorem przez e-mail</string>
+    <string name="about_no_app">Na tym urządzeniu nie ma aplikacji, która może to otworzyć</string>
 </resources>

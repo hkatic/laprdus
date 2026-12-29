@@ -2,7 +2,8 @@
 //! dictionaries, for every language or for one (2026-12-01), with Add, Edit,
 //! Duplicate and Delete, and the two dialogs that edit one entry (a
 //! replacement, or an entry of the accent lexicon). Changes are saved when
-//! the dictionary type or language changes and when the dialog closes.
+//! the dictionary type or language changes and when the dialog closes; where
+//! they cannot be, the user is asked whether to go on without them.
 
 use crate::dark_mode::{self, Theme};
 use crate::dictionary::{self, Entry, Kind, accent_languages};
@@ -218,21 +219,19 @@ impl Dictionaries {
         list.focus();
     }
 
-    fn save_if_modified(&self, dialog: Window) {
+    /// Saves the changes; false when that failed and the user stays with them. Until
+    /// 2026-12-29 they were gone after the error message (ISSUES.md I-289).
+    fn save_if_modified(&self, dialog: Window) -> bool {
         if !self.modified.get() {
-            return;
+            return true;
         }
         let entries = self.entries.borrow().clone();
         if dictionary::save(self.kind.get(), self.language.get(), &entries) {
             self.modified.set(false);
-        } else {
-            win32::message_box(
-                dialog,
-                &win32::string(IDS_ERROR_FILE_WRITE),
-                &win32::string(IDS_ERROR_TITLE),
-                Icon::Error,
-            );
+            return true;
         }
+        let question = win32::string(IDS_ERROR_FILE_WRITE) + " " + &win32::string(IDS_ERROR_NOT_SAVED);
+        win32::ask(dialog, &question, &win32::string(IDS_ERROR_TITLE))
     }
 
     /// Reads the file of the chosen dictionary and language and shows it.
@@ -250,7 +249,11 @@ impl Dictionaries {
     }
 
     fn type_changed(&self, dialog: Window) {
-        self.save_if_modified(dialog);
+        if !self.save_if_modified(dialog) {
+            // Back to the dictionary that is shown
+            let shown = Kind::ALL.iter().position(|&kind| kind == self.kind.get());
+            return dialog.item(IDC_DICT_TYPE_COMBO).choose(shown.unwrap_or_default());
+        }
         let chosen = dialog.item(IDC_DICT_TYPE_COMBO).choice().and_then(|index| Kind::ALL.get(index).copied());
         let Some(kind) = chosen else { return };
         self.kind.set(kind);
@@ -259,7 +262,10 @@ impl Dictionaries {
 
     /// Another language's file of the same dictionary.
     fn language_changed(&self, dialog: Window) {
-        self.save_if_modified(dialog);
+        if !self.save_if_modified(dialog) {
+            let shown = languages().position(|language| language == self.language.get());
+            return dialog.item(IDC_DICT_LANG_COMBO).choose(shown.unwrap_or_default());
+        }
         let chosen = dialog.item(IDC_DICT_LANG_COMBO).choice().and_then(|index| languages().nth(index));
         let Some(language) = chosen else { return };
         self.language.set(language);
@@ -350,8 +356,9 @@ impl Dialog for Dictionaries {
             Event::Command { id: IDC_DICT_DUPLICATE, .. } => self.duplicate(dialog),
             Event::Command { id: IDC_DICT_DELETE, .. } => self.delete(dialog),
             Event::Command { id: IDCANCEL | IDC_DICT_CLOSE, .. } | Event::Close => {
-                self.save_if_modified(dialog);
-                dialog.end(IDOK);
+                if self.save_if_modified(dialog) {
+                    dialog.end(IDOK);
+                }
             }
             Event::List { id: IDC_DICT_LISTVIEW, what } => match what {
                 ListEvent::ItemChanged => self.update_buttons(dialog),

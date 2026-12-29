@@ -15,6 +15,11 @@
 #   20 °C                "20  C"                the letter C
 #   I., II. i III.       "I , II. i III."       (as 1., 2. i 3.; I-220)
 #   XIX./XX. stoljeće    "XIX  XX. stoljeće"
+#   u 18. st., kada      "u 18. st , kada"      osamnaest es te
+#   „Bilo je 18.2.“      " Bilo je 18.2 "       osamnaest točka dva
+#   „Uzmi 5.“ rekao je   " Uzmi 5  rekao je"    (pet; with the period alone peti rekao)
+#   160×200, 125;300     "160 200", "125 300"   sto šezdeset tisuća dvjesto (I-281)
+#   (+20 €)              "( 20 €)"              minus dvadeset eura
 #
 # The word "minus" is NVDA's at every level: its pattern of a negative number
 # takes a hyphen behind any sign for one.
@@ -34,7 +39,9 @@
 # out when it was carried, a period it reads.
 #
 # Beside them: a soft hyphen, which is there for the eye only, is taken out of its
-# word, where NVDA would put a space (I-128).
+# word, where NVDA would put a space (I-128). And two that are not carried, since the
+# user's level says that they are not named: a sign between two numbers gets blanks
+# of its own, and the bracket before a plus goes.
 #
 # No NVDA module is imported here. Python 3.7 (NVDA 2019.3).
 import re
@@ -45,7 +52,7 @@ LEVEL_MOST = 200
 LEVEL_ALL = 300
 
 PERIOD = "\u2024"  # one dot leader
-PERIOD_BEFORE_LETTER = "\u2e33"  # raised dot
+PERIOD_BEFORE_LETTER = "\u2e33"  # raised dot; behind a number at the end of a quotation too
 SLASH = "\uff0f"  # full width slash
 PERCENT = "\uff05"  # full width percent sign
 COMMA = "\u066b"  # Arabic decimal separator
@@ -62,15 +69,25 @@ _DEGREE = re.compile("(?<=[0-9])([ \u00a0]?)°(?=[ \u00a0]?[CF](?!\\w)|[-–][-�
 _SECOND_DEGREE = re.compile("(?<=[0-9])([ \u00a0]?\u2e30[-–][-−]?[0-9][0-9.,]*[ \u00a0]?)°")
 # 10%-20%, 1,5 %–2 %: both signs, since a range is read with its unit
 _PERCENT_RANGE = re.compile("(?<=[0-9])([ \u00a0]?)%([-–][0-9][0-9.,]*[ \u00a0]?)%")
-# The same with blanks around the dash, behind the word that makes it a range: od 10 % - 20 %
-# (ISSUES.md I-242)
+# The same with blanks around the dash, behind the word that makes it a range: od 10 % - 20 %,
+# од 10 % - 20 % (ISSUES.md I-242)
 _PERCENT_SPACED_RANGE = re.compile(
-	"(?<!\\w)((?:[Oo]d|[Ii]zmeđu|[Mm]ed)[ \u00a0][0-9][0-9.,]*[ \u00a0]?)%([ \u00a0][-–][ \u00a0][0-9][0-9.,]*[ \u00a0]?)%"
+	"(?<!\\w)((?:od|između|med|од|између)[ \u00a0][0-9][0-9.,]*[ \u00a0]?)%"
+	"([ \u00a0][-–][ \u00a0][0-9][0-9.,]*[ \u00a0]?)%", re.I
 )
-# 70%-tni, 5 %-na: one word, and no sign to name (ISSUES.md I-252)
-_PERCENT_ENDING = re.compile("(?<=[0-9])([ \u00a0]?)%(?=-t?n[a-z]{1,3}(?!\\w)|-t?en(?!\\w))")
+# 70%-tni, 5 %-na, 70%-тни: one word, and no sign to name (ISSUES.md I-252)
+_PERCENT_ENDING = re.compile("(?<=[0-9])([ \u00a0]?)%(?=-(?:t?n[a-z]{1,3}|t?en|т?н[а-џ]{1,3})(?!\\w))", re.I)
+# What stands behind a period at the end of a clause or a quotation. NVDA leaves the period
+# before a blank, ” " ' and ) alone, and names or drops it before these, “ and « among them,
+# which close a quotation in all four languages
+_ENDS = "[,;:!?\\]}“‘«»‹›]"
 # 1., 2. i 3.; u članku 5.; ako
-_PERIOD_BEFORE_COMMA = re.compile(r"(?<=[0-9])\.(?=[,;:])")
+_PERIOD_BEFORE_COMMA = re.compile("(?<=[0-9])\\.(?=%s)" % _ENDS)
+# „Imam ih 5.“ rekao je; „do 18.2.“; [5.]: behind the blank that NVDA makes of the mark the
+# engine could not know that the sentence ends there, and read peti rekao. This carrier says so
+_PERIOD_BEFORE_CLOSING = re.compile("((?<=[0-9])|(?<!\\w)[IVX]{1,7})\\.(?=[\\]}“‘«»‹›])")
+# u 18. st., kada; u XIX. st.“: without its period the st is two letters
+_PERIOD_OF_CENTURY = re.compile("((?:(?<=[0-9IVX]\\.)|(?<=[0-9IVX]\\.[ \u00a0])|(?<=[IVX][ \u00a0]))(?:st|stolj|ст|стољ))\\.(?=%s)" % _ENDS)
 # 10.-15. svibnja, 5.–7. 10., 8.- €
 _PERIOD_BEFORE_DASH = re.compile(r"(?<=[0-9])\.(?=[-–])")
 # 2023./2024.
@@ -78,13 +95,44 @@ _PERIOD_BEFORE_SLASH = re.compile(r"(?<=[0-9])\.(?=/[0-9])")
 # 7.listopada, 5.a: whether it is an ordinal's or a file name's the engine knows
 _PERIOD_BEFORE_LETTER = re.compile(r"(?<=[0-9])\.(?=[^\W\d_])")
 # 24/7, 2023․/2024., 5⸳a/5⸳b
-_SLASH = re.compile("(?:(?<=[0-9])|(?<=[0-9]\u2024)|(?<=[0-9]\u2e33[a-zčćđšž]))/(?=[0-9])")
-# I., II. i III. razred; XIX./XX. stoljeće (ISSUES.md I-220)
-_ROMAN_PERIOD = re.compile(r"(?<!\w)([IVX]{1,7})\.(?=[,;:])")
+_SLASH = re.compile("(?:(?<=[0-9])|(?<=[0-9]\u2024)|(?<=[0-9]\u2e33[^\\W\\d_]))/(?=[0-9])")
+# I., II. i III. razred; XIX./XX. stoljeće (ISSUES.md I-220); XVI.-XVII. stoljeće
+_ROMAN_PERIOD = re.compile("(?<!\\w)([IVX]{1,7})\\.(?=%s)" % _ENDS)
+_ROMAN_PERIOD_BEFORE_DASH = re.compile(r"(?<!\w)([IVX]{1,7})\.(?=[-–])")
 _ROMAN_SLASH = re.compile(r"(?<!\w)([IVX]{1,7})(\.?)/(?=[IVX]{1,7}(?!\w))")
-_ROMAN_SIGN = re.compile(r"[IVX](?:\.[,;:]|\.?/[IVX])")
+_ROMAN_SIGN = re.compile("[IVX](?:\\.(?:%s|[-–]|[ \u00a0]?(?:st|ст))|[ \u00a0](?:st|ст)|\\.?/[IVX])" % _ENDS)
 # The hyphen NVDA takes for a minus: 10․-15., 10％-20％, 20$-30$, 5⸰-10⸰
 _HYPHEN = re.compile("(?<=[.%‰°€$£\u2024\uff05\u2e30])-(?=[0-9])")
+
+# The signs that NVDA names from the level "some" and from "most" on. Below it makes one
+# blank of them. Not the underline: 1_000_000 is one number
+_NAMED_FROM_SOME = "×*+=&#@<>±÷\u2212•→←↑↓◦▪■□⋅"
+_NAMED_FROM_MOST = "·|\\\\;~^\\[\\]{}●○"
+
+
+def _groups(signs):
+	"""160×200×20, 125;300;450: numbers with a sign between them, of which the first two would
+	be one with a blank in its place: up to three digits, or the last three of a number with
+	its thousands set off (10 000×200), and three more. And the equals sign of 2×50=100
+	(ISSUES.md I-281)."""
+	numbers = (
+		"(?<![0-9])(?<![0-9][{0}])(?:[1-9][0-9]{{0,2}}|(?<=[0-9][ \u00a0])[0-9]{{3}})"
+		"[{0}][0-9]{{3}}(?![0-9])(?:[{0}][0-9]+)*"
+	).format(signs)
+	return re.compile(numbers + ("|(?<=[0-9])=(?=[0-9]{3}(?![0-9]))" if "=" in signs else ""))
+
+
+def _bracket(signs):
+	"""The bracket of (+20 €), (~20 €) and („20 €“): with a blank for the sign it is the one
+	accounts write a negative amount in. The minus sign itself may go: (−20 €) is one."""
+	sign = "[\"'„“”‚‘’%s][ \u00a0]?" % signs.replace("\u2212", "")
+	amount = "{0}[ \u00a0]?[0-9]|[0-9][0-9.,’' \u00a0]*{0}".format("(?:[€$]|EUR|USD)")
+	return re.compile("(?<!\\()\\(+(?=[ \u00a0]?(?:%s){1,3}(?:%s))" % (sign, amount))
+
+
+_GROUPS = (_groups(_NAMED_FROM_SOME + _NAMED_FROM_MOST), _groups(_NAMED_FROM_MOST))
+_BRACKET = (_bracket(_NAMED_FROM_SOME + _NAMED_FROM_MOST), _bracket(_NAMED_FROM_MOST))
+_NOT_A_DIGIT = re.compile("([^0-9])")
 
 
 def without_soft_hyphens(text, level):
@@ -109,20 +157,29 @@ def has_roman_sign(text):
 	return _ROMAN_SIGN.search(text) is not None
 
 
-def carried_signs(text, level):
+def carried_signs(text, level, slovenian=False):
 	"""`text` with the signs its numbers are read by written as their carriers,
 	where NVDA would drop them at `level` or make a minus of them. Applying it
 	twice is applying it once."""
 	text = _DEGREE.sub("\\1" + DEGREE, text)
 	text = _SECOND_DEGREE.sub("\\1" + DEGREE, text)
 	if level < LEVEL_ALL:
+		# (in Slovenian st. stays two letters: v 18. st., ko loses nothing where the
+		# period is dropped, and the comma is the comma it is)
+		if not slovenian or level >= LEVEL_SOME:
+			text = _PERIOD_OF_CENTURY.sub("\\1" + PERIOD, text)
+		text = _PERIOD_BEFORE_CLOSING.sub("\\1" + PERIOD_BEFORE_LETTER, text)
 		text = _PERIOD_BEFORE_COMMA.sub(PERIOD, text)
 		text = _ROMAN_PERIOD.sub("\\1" + PERIOD, text)
 	if level < LEVEL_MOST:
+		some = int(level >= LEVEL_SOME)
+		text = _GROUPS[some].sub(lambda m: _NOT_A_DIGIT.sub(" \\1 ", m.group(0)), text)
+		text = _BRACKET[some].sub("", text)
 		text = _PERCENT_RANGE.sub("\\1" + PERCENT + "\\2" + PERCENT, text)
 		text = _PERCENT_SPACED_RANGE.sub("\\1" + PERCENT + "\\2" + PERCENT, text)
 		text = _PERCENT_ENDING.sub("\\1" + PERCENT, text)
 		text = _PERIOD_BEFORE_DASH.sub(PERIOD, text)
+		text = _ROMAN_PERIOD_BEFORE_DASH.sub("\\1" + PERIOD, text)
 		text = _HYPHEN.sub(HYPHEN, text)
 	if level < LEVEL_SOME:
 		text = _PERIOD_BEFORE_SLASH.sub(PERIOD, text)

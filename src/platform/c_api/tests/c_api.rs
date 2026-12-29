@@ -1794,3 +1794,85 @@ fn spanish_is_spoken_through_the_c_api() {
     assert_eq!(josip.speaking_voice().as_deref(), Some("zvonko"));
     assert_eq!(josip.speak(text), said[0]);
 }
+
+/// What a function sets is in one place, whichever function asks for it or uses it
+/// (ISSUES.md I-296).
+#[test]
+fn what_one_call_sets_the_others_know() {
+    let text_of = |pointer: *const c_char| self::text(pointer);
+    // Clearing the dictionary clears every layer, as for spelling and emoji
+    let folder = std::env::temp_dir().join(format!("laprdus_capi_{}", std::process::id()));
+    std::fs::create_dir_all(&folder).expect("a folder");
+    let entry = |word: &str| format!(r#"{{"entries": [{{"grapheme": "{word}", "phoneme": "Osijek"}}]}}"#);
+    for (name, word) in [("internal.json", "Zagreb"), ("internal_hr.json", "Split"), ("user.json", "Rijeka")] {
+        std::fs::write(folder.join(name), entry(word)).expect("a file");
+    }
+    let bundled = c(&folder.join("internal.json").to_string_lossy());
+    let engine = Engine::formant("zvonko");
+    let plain: Vec<_> = ["Zagreb", "Split", "Rijeka"].map(|word| engine.speak(word)).into();
+    // SAFETY: a live handle and C strings.
+    unsafe {
+        assert_eq!(laprdus_load_dictionary(engine.0, bundled.as_ptr()), LAPRDUS_OK);
+        assert_eq!(laprdus_load_user_dictionaries(engine.0, c(&folder.to_string_lossy()).as_ptr()), LAPRDUS_OK);
+    }
+    let osijek = engine.speak("Osijek");
+    for word in ["Zagreb", "Split", "Rijeka"] {
+        assert!(engine.speak(word) == osijek, "{word}");
+    }
+    // A file that is not there leaves what was loaded, and says so
+    let missing = c(&folder.join("no.json").to_string_lossy());
+    // SAFETY: the same.
+    unsafe {
+        assert_eq!(laprdus_load_dictionary(engine.0, missing.as_ptr()), LAPRDUS_ERROR_LOAD_FAILED);
+        assert_eq!(laprdus_append_dictionary(engine.0, missing.as_ptr()), LAPRDUS_ERROR_INVALID_PARAMETER);
+        let message = laprdus_get_error_message(engine.0);
+        assert!(text_of(message).contains("append"));
+        // (what another engine says does not write over it)
+        let other = Engine::formant("zvonko");
+        assert_eq!(laprdus_append_dictionary(other.0, null()), LAPRDUS_ERROR_INVALID_PARAMETER);
+        laprdus_get_error_message(other.0);
+        assert!(text_of(message).contains("append"));
+    }
+    assert!(engine.speak("Zagreb") == osijek);
+    // SAFETY: a live handle.
+    unsafe { laprdus_clear_dictionary(engine.0) };
+    for (word, plain) in ["Zagreb", "Split", "Rijeka"].iter().zip(&plain) {
+        assert!(engine.speak(word) == *plain, "{word}");
+    }
+    std::fs::remove_dir_all(&folder).expect("the folder goes");
+
+    // A report stays where it is until its engine loads another lexicon
+    let (one, other) = (Engine::formant("zvonko"), Engine::formant("zvonko"));
+    let lexicon = |word: &str| format!(r#"{{"entries": [{{"word": "{word}"}}]}}"#);
+    assert_eq!(one.load_accent_lexicon_from_memory(&lexicon("kontr'o:l*")), LAPRDUS_OK);
+    assert_eq!(other.load_accent_lexicon_from_memory(&lexicon("kontrola")), LAPRDUS_ERROR_LOAD_FAILED);
+    // SAFETY: live handles.
+    let (first, second) =
+        unsafe { (laprdus_get_accent_lexicon_report(one.0), laprdus_get_accent_lexicon_report(other.0)) };
+    assert_ne!(text_of(first), text_of(second));
+    assert!(text_of(first).starts_with("1 word"), "{}", text_of(first));
+}
+
+/// Recordings without a voice of the registry have neither another voice's pitch nor its
+/// language, and speak every language (ISSUES.md I-296).
+#[test]
+fn recordings_of_no_voice_forget_the_voice_before() {
+    let josip = c(&Path::new(&data_dir()).join("Josip.bin").to_string_lossy());
+    let load = |engine: &Engine| {
+        // SAFETY: a live handle, a C string and no key.
+        assert_eq!(unsafe { laprdus_init_from_file(engine.0, josip.as_ptr(), null(), 0) }, LAPRDUS_OK);
+    };
+    let plain = Engine::new();
+    load(&plain);
+    let behind = Engine::new();
+    for (voice, language) in [("detence", "hr-HR"), ("djedo", "sr-RS")] {
+        assert_eq!(behind.set_voice(voice, &data_dir()), LAPRDUS_OK);
+        assert_eq!(behind.language(), language);
+        load(&behind);
+        assert_eq!(behind.language(), "hr-HR");
+        assert!(plain.speak("Imam 2000 kuna.") == behind.speak("Imam 2000 kuna."), "{voice}");
+    }
+    assert_eq!((behind.set_language(Some("sl")), plain.set_language(Some("sl"))), (LAPRDUS_OK, LAPRDUS_OK));
+    assert_eq!(behind.speaking_voice(), None);
+    assert!(plain.speak("Dober dan.") == behind.speak("Dober dan."));
+}

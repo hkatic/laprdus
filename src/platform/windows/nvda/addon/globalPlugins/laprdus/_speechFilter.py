@@ -10,17 +10,18 @@
 # "ob 8 30", "3 14" and "132 457", in Slovenian only, while every other
 # platform and the other languages got the digits with their period.
 #
-# filter_sequence() runs before NVDA's symbol processing whenever Laprdus
+# filter_text() runs right before NVDA's symbol processing whenever Laprdus
 # speaks: through its own NVDA driver or through NVDA's SAPI5 driver with a
-# Laprdus voice (the report of 2026-11-23 came from there). The global plugin
-# registers it with speech.extensions.filter_speechSequence, which NVDA has
-# from 2024.2 on. An older NVDA (2019.3 to 2024.1; 2023.3.4 is the last for
-# Windows 7 and 8) has no such filter: there ProcessTextHook puts
-# filter_text() in front of the processText() of NVDA's speech module, which
-# speak() calls for every text of a sequence, with the language of its
-# stretch, before the user's speech dictionaries and the symbols (a tester's
-# report from Windows 7: dates were read in Croatian, not in Slovenian,
-# through the add-on's driver and SAPI5 alike). For each text it
+# Laprdus voice (the report of 2026-11-23 came from there). speak() hands every
+# text of a sequence, with the language of its stretch, to processText(), which
+# applies the user's speech dictionaries and then calls processSpeechSymbols()
+# of characterProcessing: ProcessTextHook stands in front of that one, in every
+# NVDA from 2019.3 on. Until 2026-12-29 it was done before the dictionaries
+# (speech.extensions.filter_speechSequence, which NVDA has from 2024.2 on, and
+# processText() before that), and an entry of the user's own for 24/7, °C or
+# 5.a found another sign there and was not applied (ISSUES.md I-283); what NVDA
+# copies as the last spoken text and shows in braille had the other sign too.
+# For each text it
 #
 # 1. takes the soft hyphens out of its words (_signs.py),
 # 2. writes a date whose separators NVDA would drop as "18. 11. 2026"
@@ -36,6 +37,9 @@
 # The engine reads those characters as the signs again
 # (restore_carried_signs() in src/common/text/numbers/mod.rs), before its
 # dictionaries and numbers.
+#
+# before_dictionaries() is what is left in front of the user's dictionaries: the
+# soft hyphens, which no entry has.
 #
 # Laprdus therefore gets in Slovenian exactly what it gets in Croatian. A
 # stretch NVDA's automatic language switching gives another synthesizer's
@@ -219,7 +223,7 @@ def filter_text(text, language, context):
 		text = _english.kept(text, context.level)
 	else:
 		text = _dates.spaced_dates(text, context.level)
-		text = _signs.carried_signs(text, context.level)
+		text = _signs.carried_signs(text, context.level, _primary(language) == "sl")
 	if _PERIOD_BETWEEN_DIGITS.search(text) and not context.keeps_period(language):
 		text = carried_periods(text)
 	if _signs.has_comma(text) and not context.keeps_comma(language):
@@ -229,10 +233,18 @@ def filter_text(text, language, context):
 	return text
 
 
-def filter_sequence(sequence, context):
-	"""The speech sequence with the texts Laprdus speaks rewritten for NVDA's
-	symbol processing; the same list when nothing changed. Applying it twice
-	is applying it once."""
+def before_dictionaries(text, language, context):
+	"""One text of a speech sequence as the user's speech dictionaries see it: as
+	written, without the soft hyphens inside its words."""
+	if not text or not context.speaks(language if context.auto_language else None):
+		return text
+	return _signs.without_soft_hyphens(text, context.level)
+
+
+def filter_sequence(sequence, context, rewrite=filter_text):
+	"""The speech sequence with the texts Laprdus speaks put through `rewrite`
+	(filter_text() or before_dictionaries()); the same list when nothing changed.
+	Applying it twice is applying it once."""
 	# The language of each stretch, as speech.speak() of NVDA works it out:
 	# a LangChangeCommand counts only with automatic language switching, an
 	# empty one, or one of the default language's other dialects without
@@ -249,7 +261,7 @@ def filter_sequence(sequence, context):
 				if not language or (not context.auto_dialect and language.split("_")[0] == root):
 					language = default
 		elif isinstance(item, str) and item:
-			text = filter_text(item, language, context)
+			text = rewrite(item, language, context)
 			if text != item:
 				item = text
 				changed = True
@@ -258,40 +270,49 @@ def filter_sequence(sequence, context):
 
 
 class ProcessTextHook(object):
-	"""filter(locale, text, symbolLevel) in front of module.processText(), for
-	an NVDA without speech.extensions.filter_speechSequence (before 2024.2).
+	"""filter(locale, text, symbolLevel) in front of the function `name` of
+	`module`, which takes the same three: processSpeechSymbols() of
+	characterProcessing, or processText() of the speech module.
 
-	In NVDA 2019.3 to 2024.1 speak() hands each text of a sequence, with the
-	language of its stretch already worked out (automatic language and dialect
-	switching), to processText(locale, text, symbolLevel), a global of its own
-	module (speech.speech from 2021.1 on, the speech package before), which
-	applies the user's speech dictionaries and then the symbols; speak() is
-	its only caller. The hook therefore sees each text where
-	filter_speechSequence would: before both. filter() returns the text to
-	hand on; an error in it hands on the text as it was.
+	In every NVDA speak() hands each text of a sequence, with the language of its
+	stretch already worked out (automatic language and dialect switching), to
+	processText(locale, text, symbolLevel), a global of its own module
+	(speech.speech from 2021.1 on, the speech package before). That one applies
+	the user's speech dictionaries and then calls
+	characterProcessing.processSpeechSymbols(locale, text, symbolLevel), and is its
+	only caller. filter() returns the text to hand on; an error in it hands on the
+	text as it was. What filter() itself asks of the function (whether a table
+	keeps a period) goes to the original.
 
 	remove() puts the original back while the module still holds the hook's
 	function; when another add-on has wrapped it since, the hook only stops
 	filtering, so that add-on's wrapper keeps working.
 	"""
 
-	def __init__(self, module, filter):
+	def __init__(self, module, filter, name="processText"):
 		self._module = module
-		self._original = original = module.processText
+		self._name = name
+		self._original = original = getattr(module, name)
 		self._active = True
+		self._filtering = False
 		hook = self
 
-		def processText(locale, text, symbolLevel, *args, **kwargs):
-			if hook._active:
+		# (*level: NVDA's functions name the third one differently, and an add-on may
+		# pass it by its name)
+		def processText(locale, text, *level, **kwargs):
+			if hook._active and not hook._filtering:
+				hook._filtering = True
 				try:
-					text = filter(locale, text, symbolLevel)
+					text = filter(locale, text, level[0] if level else kwargs.get("level", kwargs.get("symbolLevel")))
 				except Exception:
 					pass
-			return original(locale, text, symbolLevel, *args, **kwargs)
+				finally:
+					hook._filtering = False
+			return original(locale, text, *level, **kwargs)
 
 		processText.__doc__ = getattr(original, "__doc__", None)
 		self._function = processText
-		module.processText = processText
+		setattr(module, name, processText)
 
 	@property
 	def installed(self):
@@ -300,5 +321,5 @@ class ProcessTextHook(object):
 
 	def remove(self):
 		self._active = False
-		if getattr(self._module, "processText", None) is self._function:
-			self._module.processText = self._original
+		if getattr(self._module, self._name, None) is self._function:
+			setattr(self._module, self._name, self._original)

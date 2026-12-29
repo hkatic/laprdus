@@ -586,6 +586,81 @@ struct DictionaryStoreTests {
         #expect(entries[0]["comment"] == nil)
     }
 
+    /// The keys the engine reads (`Kind::entry_keys()`); the manual shows the
+    /// spelling dictionary with the first two. Of such a file the editor listed
+    /// nothing, and the next save emptied it (ISSUES.md I-294).
+    @Test func entriesWithTheKeysOfTheirKindAreListedAndKept() throws {
+        let (store, dir) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let spelling = """
+        {"version":"1.0","entries":[
+            {"character":".","pronunciation":"točka"},
+            {"character":"","grapheme":"+","pronunciation":null,"phoneme":"plus","comment":"znak"},
+            {"grapheme":"#","phoneme":"ljestve"},
+            {"pronunciation":"nothing to match"},
+            5
+        ]}
+        """
+        try Data(spelling.utf8).write(to: store.fileURL(for: .spelling))
+
+        let loaded = try store.load(.spelling)
+        #expect(loaded.map(\.grapheme) == [".", "+", "#"])
+        #expect(loaded.map(\.phoneme) == ["točka", "plus", "ljestve"])
+        #expect(loaded.map(\.comment) == ["", "znak", ""])
+        try store.save(loaded + [DictionaryEntry(grapheme: "@", phoneme: "at")], type: .spelling)
+        #expect(try store.load(.spelling).map(\.phoneme) == ["točka", "plus", "ljestve", "at"])
+
+        try Data(#"{"entries":[{"emoji":"🐒","text":"majmun"}]}"#.utf8).write(to: store.fileURL(for: .emoji))
+        #expect(try store.load(.emoji).map(\.phoneme) == ["majmun"])
+
+        // The keys of one kind are none in another
+        try Data(spelling.utf8).write(to: store.fileURL(for: .main))
+        #expect(try store.load(.main).map(\.grapheme) == ["+", "#"])
+    }
+
+    /// What the engine forgives in a file edited by hand, the editor does too.
+    @Test func commentsAndTrailingCommasCostNoEntry() throws {
+        let (store, dir) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let json = """
+        {"entries": [
+            {"grapheme": "a", "phoneme": "b",},   // a note
+            /* {"grapheme": "x", "phoneme": "y"}, */
+            {"grapheme": "http://c", "phoneme": "d"},
+        ]}
+        """
+        try Data(json.utf8).write(to: store.fileURL(for: .main))
+        #expect(try store.load(.main).map(\.grapheme) == ["a", "http://c"])
+    }
+
+    /// A file whose content is not known is not written over (ISSUES.md I-294).
+    @Test func aFileThatCannotBeReadIsNotWritten() throws {
+        let (store, dir) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = store.fileURL(for: .main)
+        let entry = DictionaryEntry(grapheme: "e", phoneme: "f")
+        let unreadable = [
+            // No comma between two entries
+            Data(#"{"entries":[{"grapheme":"a","phoneme":"b"} {"grapheme":"c","phoneme":"d"}]}"#.utf8),
+            // The č of a Windows code page
+            Data(#"{"entries":[{"grapheme":""#.utf8) + Data([0xE8]) + Data(#"aj","phoneme":"b"}]}"#.utf8),
+        ]
+        for content in unreadable {
+            try content.write(to: url)
+            #expect(throws: UnreadableDictionaryError.self) { try store.load(.main) }
+            #expect(throws: UnreadableDictionaryError.self) { try store.save([entry], type: .main) }
+            #expect(try Data(contentsOf: url) == content)
+        }
+
+        // An empty file, and one with a line break alone, has nothing to lose
+        for content in [Data(), Data("\r\n".utf8)] {
+            try content.write(to: url)
+            #expect(try store.load(.main).isEmpty)
+            try store.save([entry], type: .main)
+            #expect(try store.load(.main).map(\.phoneme) == ["f"])
+        }
+    }
+
     @Test func dictionaryTypesUseSharedFileNames() {
         #expect(DictionaryType.main.fileName == "user.json")
         #expect(DictionaryType.spelling.fileName == "spelling.json")

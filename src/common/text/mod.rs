@@ -1,6 +1,7 @@
 //! Text on its way to the synthesizers: clauses, the marks the number
 //! converter leaves, and what a language's front end must provide.
 
+mod addresses;
 pub mod characters;
 pub mod clauses;
 pub mod cyrillic;
@@ -93,6 +94,12 @@ pub fn breath_groups(text: &[char], punct: Punctuation) -> impl Iterator<Item = 
             && let Some(space) = text[..=end].iter().rposition(|&c| c == ' ').filter(|&space| space > start)
         {
             end = space;
+        }
+        // A word of one letter (s, k, u) belongs to the one behind it; last of a group it
+        // would be read as a letter.
+        let last = text[start..end].iter().rposition(|&c| !is_space(c)).map_or(start, |at| start + at);
+        if end < text.len() && last > start + 1 && is_space(text[last - 1]) {
+            end = last;
         }
         let group = (&text[start..end], if end >= text.len() { punct } else { Punctuation::Comma }, start == 0);
         start = end;

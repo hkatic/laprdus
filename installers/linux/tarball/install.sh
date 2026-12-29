@@ -5,7 +5,22 @@
 
 set -e
 
-PREFIX="${1:-/usr/local}"
+# Debian's "su" leaves the folder of ldconfig out of the PATH, which ended this
+# script halfway (ISSUES.md I-297)
+PATH="${PATH}:/usr/sbin:/sbin"
+
+case "${1:-}" in
+    -*)
+        echo "Usage: $0 [prefix]  (default: /usr/local)" >&2
+        exit 1
+        ;;
+esac
+# A prefix is one of the folder the script is started in, but the files are
+# beside the script: started from another folder it installed what that one had
+# in its own bin (ISSUES.md I-297)
+PREFIX="$(realpath -ms -- "${1:-/usr/local}")"
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
 SPEECHD_CONF="/etc/speech-dispatcher/speechd.conf"
 MARKER_START="# BEGIN LAPRDUS TTS"
 MARKER_END="# END LAPRDUS TTS"
@@ -56,15 +71,21 @@ mkdir -p "${PREFIX}/share/laprdus"
 mkdir -p "${PREFIX}/share/doc/laprdus"
 mkdir -p "${PREFIX}/include/laprdus"
 
-# Install files
-cp -v bin/* "${PREFIX}/bin/"
-cp -Pv lib/*.so* "${LIB_DIR}/"
+# Install files. Each old file is removed first: a program that is running cannot be
+# written into ("Text file busy"), and "set -e" would end an update halfway while Speech
+# Dispatcher has the old module loaded (ISSUES.md I-297).
+cp -v --remove-destination bin/* "${PREFIX}/bin/"
+cp -Pv --remove-destination lib/*.so* "${LIB_DIR}/"
+# What version 1.0 installed and no version since has
+rm -f "${PREFIX}/share/laprdus/Vlado.bin" "${PREFIX}/include/laprdus/types.hpp" "${PREFIX}/include/laprdus/laprdus.hpp"
 cp -v share/laprdus/* "${PREFIX}/share/laprdus/"
 cp -v share/doc/laprdus/* "${PREFIX}/share/doc/laprdus/"
 cp -v include/laprdus/* "${PREFIX}/include/laprdus/"
 
 # Install Speech Dispatcher module to the SYSTEM modules directory
 # Speech Dispatcher only looks in its own module dir (e.g. /usr/lib64/speech-dispatcher-modules/)
+MODULE_INSTALLED=
+MODULE_NOTE=
 if [ -d lib/speech-dispatcher-modules ] && [ -n "$(ls -A lib/speech-dispatcher-modules/ 2>/dev/null)" ]; then
     # Detect the system speechd module directory
     # "|| true": without pkg-config, or without Speech Dispatcher's .pc file
@@ -91,14 +112,27 @@ if [ -d lib/speech-dispatcher-modules ] && [ -n "$(ls -A lib/speech-dispatcher-m
     fi
     if [ -n "$SD_MODULE_DIR" ] && { [ -w "$SD_MODULE_DIR" ] || [ $EUID -eq 0 ]; }; then
         mkdir -p "${SD_MODULE_DIR}"
-        cp -v lib/speech-dispatcher-modules/* "${SD_MODULE_DIR}/"
+        if [[ "${PREFIX}" == "/usr/local" || "${SD_MODULE_DIR}" == "${PREFIX}"/* ]]; then
+            cp -v --remove-destination lib/speech-dispatcher-modules/* "${SD_MODULE_DIR}/"
+        else
+            # The module looks for the voices above the folder it is in, then
+            # in /usr and /usr/local. With another prefix it is put beside
+            # them, and Speech Dispatcher gets a link to it.
+            mkdir -p "${PREFIX}/lib/speech-dispatcher-modules"
+            cp -v --remove-destination lib/speech-dispatcher-modules/* "${PREFIX}/lib/speech-dispatcher-modules/"
+            ln -sfv "${PREFIX}/lib/speech-dispatcher-modules/sd_laprdus" "${SD_MODULE_DIR}/"
+        fi
+        MODULE_INSTALLED=1
+    elif [ -n "$SD_MODULE_DIR" ]; then
+        MODULE_NOTE="That needs root: sudo ./install.sh"
     else
-        echo "Note: Cannot install Speech Dispatcher module (requires root or speechd not found)"
+        MODULE_NOTE="Speech Dispatcher was not found: install it and run this script again."
     fi
 fi
 
 # Install Speech Dispatcher config (only if we have permissions)
-if [ -d etc/speech-dispatcher/modules ] && [ -n "$(ls -A etc/speech-dispatcher/modules/ 2>/dev/null)" ]; then
+if [ -n "$MODULE_INSTALLED" ] && [ -d etc/speech-dispatcher/modules ] &&
+    [ -n "$(ls -A etc/speech-dispatcher/modules/ 2>/dev/null)" ]; then
     if [ -w /etc/speech-dispatcher/modules ] || [ $EUID -eq 0 ]; then
         mkdir -p /etc/speech-dispatcher/modules
         cp -v etc/speech-dispatcher/modules/* /etc/speech-dispatcher/modules/
@@ -136,6 +170,16 @@ cat > "${UNINSTALL_DEST}" << 'UNINSTALL_INNER_EOF'
 
 set -e
 
+# Debian's "su" leaves the folder of ldconfig out of the PATH
+PATH="${PATH}:/usr/sbin:/sbin"
+
+case "${1:-}" in
+    -*)
+        echo "Usage: $0  (removes the installation it belongs to)" >&2
+        exit 1
+        ;;
+esac
+
 # Determine PREFIX from this script's location
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PREFIX="$(cd "${SCRIPT_DIR}/../.." && pwd)"
@@ -155,11 +199,28 @@ if [[ "${PREFIX}" == "/usr" || "${PREFIX}" == "/usr/local" ]]; then
     fi
 fi
 
-# Remove Speech Dispatcher configuration
-if [ -f "$SPEECHD_CONF" ]; then
+# Takes our block out of speechd.conf. Without its last line the range of sed
+# would run to the end of the file, and the user's own settings behind it would
+# go too (ISSUES.md I-314): there only the lines we have written are removed.
+remove_block() {
+    if grep -q "$MARKER_END" "$SPEECHD_CONF"; then
+        sed -i "/$MARKER_START/,/$MARKER_END/d" "$SPEECHD_CONF"
+    else
+        sed -i -E "/$MARKER_START/,\$ {
+            /^# .*(LAPRDUS TTS|LaprdusTTS)/d
+            /^# (Added automatically by package|Module is auto-detected by Speech)/d
+            /^(AddModule|LanguageDefaultModule \"(hr|sr|bs|sl)[^\"]*\") \"laprdus\"/d
+        }" "$SPEECHD_CONF"
+    fi
+}
+
+# Remove Speech Dispatcher configuration. Without root this and the module are
+# those of another installation, a package's: they stay, and the user's own is
+# removed all the same.
+if [ -w "$SPEECHD_CONF" ]; then
     if grep -q "$MARKER_START" "$SPEECHD_CONF" 2>/dev/null; then
         echo "Removing LaprdusTTS from Speech Dispatcher configuration..."
-        sed -i "/$MARKER_START/,/$MARKER_END/d" "$SPEECHD_CONF"
+        remove_block
     fi
     # Also remove language-only block if present
     sed -i '/# BEGIN LAPRDUS TTS LANGUAGES/,/# END LAPRDUS TTS LANGUAGES/d' "$SPEECHD_CONF" 2>/dev/null || true
@@ -183,7 +244,7 @@ rm -fv "${PREFIX}/lib64/liblaprdus.so"* 2>/dev/null || true
 # (it comes with the development package on Debian), the failed command
 # would end the script under "set -e" before the fallback below.
 SD_MODULE_DIR=$(pkg-config --variable=modulebindir speech-dispatcher 2>/dev/null || true)
-if [ -n "$SD_MODULE_DIR" ]; then
+if [ -w "$SD_MODULE_DIR" ]; then
     rm -fv "${SD_MODULE_DIR}/sd_laprdus"
 fi
 # Every location install.sh may have chosen (Fedora, Debian and Ubuntu,
@@ -191,7 +252,7 @@ fi
 for dir in /usr/lib64/speech-dispatcher-modules /usr/lib/speech-dispatcher-modules \
     /usr/lib/speech-dispatcher/speech-dispatcher-modules /usr/lib/*/speech-dispatcher-modules \
     /usr/libexec/speech-dispatcher-modules; do
-    rm -fv "${dir}/sd_laprdus"
+    if [ -w "$dir" ]; then rm -fv "${dir}/sd_laprdus"; fi
 done
 # Also remove from prefix in case it was installed there
 rm -fv "${PREFIX}/lib/speech-dispatcher-modules/sd_laprdus"
@@ -244,6 +305,21 @@ restart_speechd() {
     done
 }
 
+# Takes our block out of speechd.conf. Without its last line the range of sed
+# would run to the end of the file, and the user's own settings behind it would
+# go too (ISSUES.md I-314): there only the lines we have written are removed.
+remove_block() {
+    if grep -q "$MARKER_END" "$SPEECHD_CONF"; then
+        sed -i "/$MARKER_START/,/$MARKER_END/d" "$SPEECHD_CONF"
+    else
+        sed -i -E "/$MARKER_START/,\$ {
+            /^# .*(LAPRDUS TTS|LaprdusTTS)/d
+            /^# (Added automatically by package|Module is auto-detected by Speech)/d
+            /^(AddModule|LanguageDefaultModule \"(hr|sr|bs|sl)[^\"]*\") \"laprdus\"/d
+        }" "$SPEECHD_CONF"
+    fi
+}
+
 # Configure Speech Dispatcher automatically
 configure_speechd() {
     if [ ! -f "$SPEECHD_CONF" ]; then
@@ -266,11 +342,11 @@ configure_speechd() {
             echo "LaprdusTTS already configured in Speech Dispatcher."
             return 0
         fi
-        sed -i "/$MARKER_START/,/$MARKER_END/d" "$SPEECHD_CONF"
+        remove_block
     fi
 
     # Check for existing manual configuration
-    if grep -q 'AddModule.*"laprdus"' "$SPEECHD_CONF" 2>/dev/null; then
+    if grep -q '^[[:space:]]*AddModule.*"laprdus"' "$SPEECHD_CONF" 2>/dev/null; then
         echo "Note: Existing LaprdusTTS module entry found."
         return 0
     fi
@@ -324,24 +400,32 @@ SPEECHD_EOF
     echo "LaprdusTTS configured in Speech Dispatcher."
 }
 
-# Configure Speech Dispatcher if module was installed
-if [ -d lib/speech-dispatcher-modules ] && [ -n "$(ls -A lib/speech-dispatcher-modules/ 2>/dev/null)" ]; then
+# Configure Speech Dispatcher if module was installed, and restart it to pick
+# up the new module
+if [ -n "$MODULE_INSTALLED" ]; then
     configure_speechd
+    restart_speechd
 fi
-
-# Restart Speech Dispatcher to pick up new module
-restart_speechd
 
 echo ""
 echo "LaprdusTTS installed successfully!"
 echo ""
 echo "To test, run:"
-echo "  laprdus \"Dobar dan!\""
+echo "  ${PREFIX}/bin/laprdus \"Dobar dan!\""
 echo ""
-echo "For Orca screen reader users:"
-echo "  Speech Dispatcher has been configured and restarted."
-echo "  If Orca still doesn't see LaprdusTTS, restart Orca or run:"
-echo "    systemctl --user restart speech-dispatcher"
+if [ -n "$MODULE_INSTALLED" ]; then
+    echo "For Orca screen reader users:"
+    echo "  Speech Dispatcher has been configured and restarted."
+    echo "  If Orca still doesn't see LaprdusTTS, restart Orca or run:"
+    echo "    systemctl --user restart speech-dispatcher"
+else
+    echo "The module for Speech Dispatcher, and so for Orca, was not installed."
+    echo "${MODULE_NOTE}"
+fi
 echo ""
 echo "To uninstall later, run:"
-echo "  sudo ${PREFIX}/share/laprdus/uninstall.sh"
+if [ $EUID -eq 0 ]; then
+    echo "  sudo ${PREFIX}/share/laprdus/uninstall.sh"
+else
+    echo "  ${PREFIX}/share/laprdus/uninstall.sh"
+fi

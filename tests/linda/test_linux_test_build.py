@@ -121,6 +121,17 @@ def inside():
     check("it still answers", bool(loaded.laprdus_get_version()))
     check("the module is a new file", module.stat().st_ino != old_module and os.access(module, os.X_OK))
 
+    # The same build once more, which is not the version before; Linda has
+    # compiled a file of the add-on by then
+    (addon / "__pycache__").mkdir()
+    (addon / "__pycache__/x.pyc").write_text("")
+    loaded_module = module.stat().st_ino
+    code, text = run("--install")
+    check("the same build again", code == 0 and "installed already" in text and tree(addon) == built, text)
+    check("is put in its place again", module.stat().st_ino != loaded_module and tree(share) == voices)
+    check("and nothing is left lying about", sorted(path.name for path in state.iterdir()) == ["previous", "version"],
+          list(state.iterdir()))
+
     # Back and forth
     code, text = run("--back")
     check("the version before", code == 0 and (addon / "old").exists() and (share / "old").exists(), text)

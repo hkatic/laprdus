@@ -42,6 +42,7 @@
 - On iOS, iPadOS and macOS 26 and later the Speak button has the Liquid Glass look, like the system's own bars and buttons in the app.
 - Voice tags: a backquote and a short code in the text change the rate, pitch or voice, or add a pause. They are off until you turn on "Backquote voice tags" (Advanced); the user guide lists them.
 - More of SSML is followed when an app sends it: emphasis, replacements, digits, dates, and a voice chosen by its name, gender or age.
+- The dictionary editor lists every entry the voices use, also from a file written by hand in the form the user guide shows or with comments in it, and it never writes over a file it cannot read.
 
 ## Version 1.0.0 (build 9) — 28 August 2026
 

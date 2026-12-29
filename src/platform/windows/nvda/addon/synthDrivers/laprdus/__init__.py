@@ -470,6 +470,9 @@ def _language_setting():
 SAMPLE_RATE = 22050
 BITS_PER_SAMPLE = 16
 CHANNELS = 1
+# The beginning of a text's sound, 100 ms, fed on its own while NVDA ducks the
+# sound of other programs (see _feed)
+FIRST_PIECE = SAMPLE_RATE // 10 * 2 * CHANNELS
 
 # Rate configuration
 RATE_MIN = 0.5          # Rate at the bottom of NVDA's slider
@@ -487,6 +490,73 @@ def _nvda_to_rate_factor(nvda_rate):
     if nvda_rate <= 50:
         return RATE_MIN + (nvda_rate / 50.0) * (1.0 - RATE_MIN)
     return 1.0 + ((nvda_rate - 50) / 50.0) * (RATE_MAX - 1.0)
+
+
+def _rate_of_version_1(nvda_rate):
+    """The rate (0-100) and the rate boost that speak as version 1.0 did at
+    `nvda_rate` with its boost on. There the boost stretched the upper half of
+    the slider alone: 50 was 1.0x, 100 was 4.0x."""
+    if nvda_rate <= 50:
+        return nvda_rate, False
+    factor = 1.0 + (nvda_rate - 50) / 50.0 * 3.0
+    boost = factor > RATE_MAX
+    if boost:
+        factor /= RATE_BOOST
+    # _nvda_to_rate_factor() the other way
+    rate = (factor - RATE_MIN) * 100 if factor <= 1.0 else 50 + (factor - 1.0) * 50
+    return int(round(rate)), boost
+
+
+# The key in a section of NVDA's configuration whose rate boost of version 1.0
+# was converted (not a setting: NVDA keeps a key it does not know)
+_RATE_CONVERTED_KEY = "rateBoostConverted"
+
+
+def _convert_rates_of_version_1(conf, synth_name):
+    """Give the settings version 1.0 saved in NVDA, in the base configuration
+    and in every profile, the rate and the rate boost that sound as they did
+    (_rate_of_version_1): since 2.0 the boost makes every position three times
+    faster, so whoever had it on at 50 heard three times the speed after the
+    update (ISSUES.md I-287).
+
+    Once: nothing is done when a profile has a language, a setting 1.0 did not
+    have, or one of the keys this version writes. A profile that has one of the
+    two settings takes the other from the base configuration, and gets both.
+    The profiles' own sections are read and written, as at the add-on's
+    installation (_profiles in installTasks.py), since NVDA's combined one has
+    the active profiles alone."""
+    load = conf._getProfile
+    profiles = [(None, conf.profiles[0])]
+    for name in conf.listProfiles():
+        try:
+            profiles.append((name, load(name)))
+        except Exception:
+            log.debugWarning("LaprdusTTS: could not read the profile %s" % name, exc_info=True)
+    sections = [(name, profile.get("speech", {}).get(synth_name)) for name, profile in profiles]
+    sections = [(name, section) for name, section in sections if section]
+    if any(key in section for _name, section in sections for key in ("language", _SEEDED_KEY, _RATE_CONVERTED_KEY)):
+        return
+    base = dict(sections[0][1]) if sections and sections[0][0] is None else {}
+    converted = []
+    for name, section in sections:
+        if "rate" in section or "rateBoost" in section:
+            rate = int(section.get("rate", base.get("rate", 50)))
+            if _flag(section.get("rateBoost", base.get("rateBoost"))):
+                converted.append((name, section, rate) + _rate_of_version_1(rate))
+            elif "rate" not in section and _flag(base.get("rateBoost")):
+                # The boost is off here, and the rate the base configuration's, which changes
+                converted.append((name, section, rate, rate, False))
+    for name, section, old, rate, boost in converted:
+        section["rate"], section["rateBoost"], section[_RATE_CONVERTED_KEY] = rate, boost, "1"
+        if name is not None:
+            conf._dirtyProfiles.add(name)
+        log.info("LaprdusTTS: rate %d with the rate boost of version 1.0 is now %d, boost %s (%s)" % (
+            old, rate, boost, name or "base configuration"))
+    if converted:
+        # What NVDA may have read of them already
+        cache = conf["speech"][synth_name]._cache
+        for key in ("rate", "rateBoost"):
+            cache.pop(key, None)
 
 
 def _nvda_to_laprdus_pitch(nvda_pitch):
@@ -1139,6 +1209,22 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         else:
             log.warning("LaprdusTTS: engine refused language %r" % (lang,))
 
+    @staticmethod
+    def _outputDevice():
+        """The output device chosen in NVDA, as an argument of WavePlayer, which
+        without it plays on the system's own: whoever has NVDA in the
+        headphones heard Laprdus from the speakers (ISSUES.md I-285). NVDA
+        2025.1 and later keep it in the audio section, the versions before in
+        the speech section; when it changes, NVDA starts the synthesizer anew."""
+        import config
+
+        for section in ("audio", "speech"):
+            try:
+                return {"outputDevice": config.conf[section]["outputDevice"]}
+            except Exception:
+                pass
+        return {}
+
     def _getPlayer(self, sample_rate, bits_per_sample, channels):
         """Return the audio player, recreated when the format changes.
 
@@ -1156,17 +1242,46 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                     channels=channels,
                     samplesPerSec=sample_rate,
                     bitsPerSample=bits_per_sample,
+                    **self._outputDevice()
                 )
                 self._currentSampleRate = sample_rate
             return self._player
 
-    def _feedSilence(self, player, ms):
+    def _feed(self, player, data, generation):
+        """Play samples; False when the utterance was cancelled.
+
+        A stop that comes just before feed() begins does not reach it: what is
+        fed plays then, so the player is stopped again behind it (ISSUES.md
+        I-286). feed() returns when what is left has room in the player's
+        buffer, and most of a long clause has been heard by then. That matters
+        where feed() waits before it begins, 150 ms while NVDA turns the sound
+        of other programs down (audio ducking): there the first clause goes in
+        two pieces, FIRST_PIECE and the rest."""
+        if self._stale(generation):
+            return False
+        player.feed(data)
+        if self._stale(generation):
+            self._stopPlayers()
+            return False
+        return True
+
+    @staticmethod
+    def _ducksAudio():
+        """Whether NVDA turns the sound of other programs down while it speaks."""
+        import config
+
+        try:
+            return int(config.conf["audio"]["audioDuckingMode"]) > 0
+        except Exception:
+            return False
+
+    def _feedSilence(self, player, ms, generation):
         """Feed ms of silence (16-bit mono at the player's rate)."""
         frames = int(self._currentSampleRate * ms / 1000)
         if frames > 0:
-            player.feed(b"\x00" * (frames * 2 * CHANNELS))
+            self._feed(player, b"\x00" * (frames * 2 * CHANNELS), generation)
 
-    def _feedPendingPause(self, player):
+    def _feedPendingPause(self, player, generation):
         """Play what is left of the pause owed after the last spelled character.
 
         The engine leaves the silence after a spelled character out
@@ -1183,7 +1298,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         remaining = int(ms - (time.monotonic() - self._pendingPauseAt) * 1000.0)
         if remaining > 0:
             _debug_log("pending spelling pause: %d ms of %d" % (remaining, ms))
-            self._feedSilence(player, remaining)
+            self._feedSilence(player, remaining, generation)
 
     def _finishItem(self, isSpellingItem, generation):
         """The end of an item: unblock speakCharacter(), and report that
@@ -1265,7 +1380,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                 self._engine.note_host_pause()
                 player = self._getPlayer(self._currentSampleRate, BITS_PER_SAMPLE, CHANNELS)
                 _debug_log("break: %d ms" % breakMs)
-                self._feedSilence(player, breakMs)
+                self._feedSilence(player, breakMs, generation)
                 player.idle()
             except Exception as e:
                 log.error("LaprdusTTS: Break playback error: %s" % str(e))
@@ -1321,9 +1436,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                     # Play audio (outside the player lock so cancel() can
                     # interrupt), after the pause still owed from the last
                     # spelled character
-                    self._feedPendingPause(player)
-                    if not self._stale(generation):
-                        player.feed(samples)
+                    self._feedPendingPause(player, generation)
+                    if self._feed(player, samples, generation):
                         player.idle()
                         # The silence after a spelled character is owed to the
                         # next item, unless cancel() cut this one off
@@ -1341,11 +1455,12 @@ class SynthDriver(synthDriverHandler.SynthDriver):
                     if not started:
                         started.append(True)
                         reportIndex()
-                        self._feedPendingPause(player)
-                        if self._stale(generation):
-                            return True
-                    player.feed(data)
-                    return self._stale(generation)
+                        self._feedPendingPause(player, generation)
+                        if len(data) > FIRST_PIECE and self._ducksAudio():
+                            if not self._feed(player, data[:FIRST_PIECE], generation):
+                                return True
+                            data = data[FIRST_PIECE:]
+                    return not self._feed(player, data, generation)
 
                 done = self._engine.synthesize_streaming(text, onAudio, continues=continues)
                 if done is None:
@@ -2324,7 +2439,14 @@ class SynthDriver(synthDriverHandler.SynthDriver):
     def initSettings(self):
         """NVDA's first setup of the settings (when this synthesizer has
         none saved it saves the defaults instead of loading them), then the
-        settings of _SETTINGS_FROM_FILE taken from settings.json once."""
+        settings of _SETTINGS_FROM_FILE taken from settings.json once. Before
+        both, the rate boost of version 1.0."""
+        try:
+            import config
+
+            _convert_rates_of_version_1(config.conf, self.name)
+        except Exception:
+            log.debugWarning("LaprdusTTS: could not convert the rate boost of version 1.0", exc_info=True)
         super(SynthDriver, self).initSettings()
         self._seedSettingsOnce()
         self._markVoiceDictionariesCopied()

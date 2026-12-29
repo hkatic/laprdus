@@ -46,11 +46,12 @@ use windows::Win32::UI::WindowsAndMessaging::{
     BM_GETCHECK, BS_AUTOCHECKBOX, BS_GROUPBOX, BS_TYPEMASK, CB_ADDSTRING, CB_GETCURSEL, CB_SETCURSEL, CHILDID_SELF,
     CallWindowProcW, DefWindowProcW, DialogBoxParamW, EVENT_OBJECT_VALUECHANGE, EndDialog, EnumChildWindows, GWL_STYLE,
     GWLP_USERDATA, GWLP_WNDPROC, GetClassNameW, GetDesktopWindow, GetDlgCtrlID, GetDlgItem, GetParent, GetWindowRect,
-    GetWindowTextLengthW, GetWindowTextW, LoadStringW, MB_ICONERROR, MB_ICONWARNING, MB_OK, MessageBoxW, OBJID_CLIENT,
-    SPI_GETHIGHCONTRAST, SW_HIDE, SW_SHOW, SWP_NOSIZE, SWP_NOZORDER, SendMessageW, SetWindowPos, SetWindowTextW,
-    ShowWindow, SystemParametersInfoW, UISF_HIDEACCEL, UISF_HIDEFOCUS, WINDOW_LONG_PTR_INDEX, WM_CLOSE, WM_COMMAND,
-    WM_CTLCOLORBTN, WM_CTLCOLORDLG, WM_CTLCOLOREDIT, WM_CTLCOLORLISTBOX, WM_CTLCOLORSTATIC, WM_DESTROY, WM_HSCROLL,
-    WM_INITDIALOG, WM_NOTIFY, WM_QUERYUISTATE, WM_SETTINGCHANGE, WM_SYSCOLORCHANGE, WNDPROC,
+    GetWindowTextLengthW, GetWindowTextW, IDNO, LoadStringW, MB_DEFBUTTON2, MB_ICONERROR, MB_ICONWARNING, MB_OK,
+    MB_YESNO, MessageBoxW, OBJID_CLIENT, SPI_GETHIGHCONTRAST, SW_HIDE, SW_SHOW, SWP_NOSIZE, SWP_NOZORDER, SendMessageW,
+    SetWindowPos, SetWindowTextW, ShowWindow, SystemParametersInfoW, UISF_HIDEACCEL, UISF_HIDEFOCUS,
+    WINDOW_LONG_PTR_INDEX, WM_CLOSE, WM_COMMAND, WM_CTLCOLORBTN, WM_CTLCOLORDLG, WM_CTLCOLOREDIT, WM_CTLCOLORLISTBOX,
+    WM_CTLCOLORSTATIC, WM_DESTROY, WM_HSCROLL, WM_INITDIALOG, WM_NOTIFY, WM_QUERYUISTATE, WM_SETTINGCHANGE,
+    WM_SYSCOLORCHANGE, WNDPROC,
 };
 #[cfg(target_pointer_width = "64")]
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -719,6 +720,14 @@ pub fn message_box(owner: Window, text: &str, title: &str, icon: Icon) {
     let icon = if icon == Icon::Error { MB_ICONERROR } else { MB_ICONWARNING };
     // SAFETY: both strings are NUL-terminated and outlive the call.
     unsafe { MessageBoxW(Some(owner.hwnd()), PCWSTR(text.as_ptr()), PCWSTR(title.as_ptr()), MB_OK | icon) };
+}
+
+/// A question with the buttons Yes and No, of which No is chosen at first; false for No.
+pub fn ask(owner: Window, text: &str, title: &str) -> bool {
+    let (text, title) = (wide(text), wide(title));
+    let style = MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2;
+    // SAFETY: both strings are NUL-terminated and outlive the call.
+    unsafe { MessageBoxW(Some(owner.hwnd()), PCWSTR(text.as_ptr()), PCWSTR(title.as_ptr()), style) != IDNO }
 }
 
 /// Initializes COM on the thread of the dialogs for as long as the program

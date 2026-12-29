@@ -1,12 +1,12 @@
 //! Emoji dictionary: emoji replaced by their names ("😀" → "nasmijano lice").
 
 use super::{Kind, entries, pairs, read};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
-/// Longest emoji sequence looked for (bytes of UTF-8); complex ZWJ sequences
-/// span 25 and more.
-const MAX_EMOJI_BYTES: usize = 32;
+/// Longest emoji sequence looked for (bytes of UTF-8): two people with a kiss,
+/// each with a colour of skin, span 35.
+const MAX_EMOJI_BYTES: usize = 48;
 
 /// An emoji without its variation selectors (U+FE0F emoji presentation,
 /// U+FE0E text presentation): ❤️ and ❤ are the same entry.
@@ -14,17 +14,27 @@ fn without_variation_selectors(emoji: &str) -> String {
     emoji.chars().filter(|c| !matches!(c, '\u{FE0E}' | '\u{FE0F}')).collect()
 }
 
+/// The first two characters of a text that begins with one, without its variation selectors.
+fn beginning(text: &str) -> Option<(char, Option<char>)> {
+    let mut chars = text.chars().filter(|c| !matches!(c, '\u{FE0E}' | '\u{FE0F}'));
+    chars.next().map(|first| (first, chars.next()))
+}
+
 /// Emoji → spoken text.
 #[derive(Clone, Debug, Default)]
 pub struct EmojiDictionary {
     entries: HashMap<String, String>,
+    /// The two characters its emoji begin with, or the one they are: any others are no emoji
+    /// without a search. (Without them every character of a text was looked for in 32 lengths,
+    /// 1.3 s for 100 kB; ISSUES.md I-274. Two, because 1️⃣ begins with a digit.)
+    beginnings: HashSet<(char, Option<char>)>,
 }
 
 impl EmojiDictionary {
     /// Replaces the entries by those of a JSON file's content. False when
     /// the dictionary is empty afterwards.
     pub fn load(&mut self, json: &str) -> bool {
-        self.entries.clear();
+        self.clear();
         self.append(json)
     }
 
@@ -35,6 +45,7 @@ impl EmojiDictionary {
         let (emojis, texts) = Kind::Emoji.entry_keys();
         for (emoji, text) in pairs(&entries(json), emojis, texts) {
             self.entries.insert(emoji.to_owned(), text.to_owned());
+            self.beginnings.extend(beginning(emoji));
             let plain = without_variation_selectors(emoji);
             if plain != emoji && !plain.is_empty() {
                 self.entries.entry(plain).or_insert_with(|| text.to_owned());
@@ -58,10 +69,22 @@ impl EmojiDictionary {
             return;
         }
         self.entries.insert(emoji.to_owned(), text.to_owned());
+        self.beginnings.extend(beginning(emoji));
         let plain = without_variation_selectors(emoji);
         if plain != emoji && !plain.is_empty() {
             self.entries.insert(plain, text.to_owned());
         }
+    }
+
+    /// The length in bytes of the longest emoji `text` begins with that has an entry, 0 for
+    /// none.
+    pub fn longest(&self, text: &str) -> usize {
+        let known = |begin: (char, Option<char>)| self.beginnings.contains(&begin);
+        if !beginning(text).is_some_and(|(first, second)| known((first, None)) || known((first, second))) {
+            return 0;
+        }
+        let lengths = (1..=MAX_EMOJI_BYTES.min(text.len())).rev().filter(|&length| text.is_char_boundary(length));
+        lengths.into_iter().find(|&length| self.find(&text[..length]).is_some()).unwrap_or(0)
     }
 
     /// The spoken text of an emoji; the input may carry variation selectors
@@ -75,6 +98,7 @@ impl EmojiDictionary {
 
     pub fn clear(&mut self) {
         self.entries.clear();
+        self.beginnings.clear();
     }
 
     pub fn len(&self) -> usize {
@@ -112,10 +136,10 @@ pub fn replace_emojis(text: &str, layers: &[&EmojiDictionary]) -> String {
     let mut pos = 0;
     while pos < text.len() {
         let rest = &text[pos..];
-        let found = (1..=MAX_EMOJI_BYTES.min(rest.len()))
-            .rev()
-            .filter(|&len| rest.is_char_boundary(len))
-            .find_map(|len| layers.iter().find_map(|layer| layer.find(&rest[..len])).map(|spoken| (len, spoken)));
+        // The longest sequence wins, and of two layers with the same one the first
+        let len = layers.iter().map(|layer| layer.longest(rest)).max().unwrap_or(0);
+        let named = (len > 0).then(|| layers.iter().find_map(|layer| layer.find(&rest[..len])));
+        let found = named.flatten().map(|spoken| (len, spoken));
         if let Some((len, spoken)) = found {
             // The words of the name, a space between them
             for word in spoken.split(' ').filter(|word| !word.is_empty()) {

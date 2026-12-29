@@ -7,7 +7,7 @@ use crate::dark_mode::Theme;
 use crate::dictionary_dialog;
 use crate::ids::*;
 use crate::text::{self, set_texts};
-use crate::win32::{self, BN_CLICKED, Dialog, Event, IDCANCEL, IDOK, Reply, VoiceToken, Window};
+use crate::win32::{self, BN_CLICKED, Dialog, Event, IDCANCEL, IDOK, Icon, Reply, VoiceToken, Window};
 use laprdus::config::{UserConfig, UserSettings};
 use laprdus::language::Language;
 use laprdus::params::{
@@ -17,6 +17,7 @@ use laprdus::params::{
 };
 use laprdus::voice;
 use std::cell::{Cell, RefCell};
+use std::path::Path;
 
 const TEXTS: [(u16, u16); 30] = [
     (IDC_GROUP_VOICE, IDS_GROUP_VOICE),
@@ -202,16 +203,43 @@ fn test_token(tokens: &[VoiceToken], language: &str) -> Option<usize> {
         .or_else(|| tokens.iter().position(ours))
 }
 
+/// The settings in the file, the default ones without a file or with an empty one;
+/// `None` for a file whose settings are not known: one that another program holds,
+/// that is saved as UTF-16, or that a slip keeps from being JSON.
+///
+/// The engine takes the default settings then and leaves the file as it is. So did this
+/// dialog until 2026-12-29, and OK, Apply and Test wrote them over it without a word
+/// (ISSUES.md I-289).
+fn read_settings(path: &Path) -> Option<UserSettings> {
+    let content = match std::fs::read(path) {
+        Ok(content) => content,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Some(UserSettings::default()),
+        Err(_) => return None,
+    };
+    let content = String::from_utf8_lossy(&content);
+    match content.trim_start_matches('\u{FEFF}').trim() {
+        "" => Some(UserSettings::default()),
+        json if json.starts_with('{') => UserSettings::parse(json),
+        _ => None,
+    }
+}
+
 /// Shows the settings dialog; true when it was closed with OK.
 pub fn run(speech_language: &'static str) -> bool {
     let mut config = UserConfig::new();
     config.load_settings();
-    let dialog = Settings { config: RefCell::new(config), theme: Theme::of_windows(), speech_language };
+    let settings = config.path(UserConfig::SETTINGS).map_or(Some(UserSettings::default()), |path| read_settings(&path));
+    let readable = settings.is_some();
+    config.settings = settings.unwrap_or_default();
+    let dialog = Settings { config: RefCell::new(config), readable, theme: Theme::of_windows(), speech_language };
     win32::run_dialog(IDD_CONFIG_DIALOG, None, &dialog) == IDOK as isize
 }
 
 struct Settings {
     config: RefCell<UserConfig>,
+    /// Whether the settings are the user's: false for a file that [`read_settings`]
+    /// cannot read, whose user is told what OK does.
+    readable: bool,
     theme: Theme,
     /// The language of the SAPI5 token the Test button speaks through.
     speech_language: &'static str,
@@ -243,6 +271,10 @@ impl Settings {
 
         self.theme.show(dialog);
         dialog.center_on_parent();
+        if !self.readable {
+            let text = win32::string(IDS_ERROR_SETTINGS_READ);
+            win32::message_box(dialog, &text, &win32::string(IDS_ERROR_TITLE), Icon::Warning);
+        }
     }
 
     /// Writes a slider's position next to it, and gives the same text to a
@@ -293,17 +325,25 @@ impl Settings {
         self.config.borrow_mut().settings = settings;
     }
 
-    fn save(&self, dialog: Window) {
+    /// Writes the settings of the controls; false, once the user knows, when they could
+    /// not be written.
+    fn save(&self, dialog: Window) -> bool {
         self.collect(dialog);
-        self.config.borrow().save_settings();
+        let saved = self.config.borrow().save_settings();
+        if !saved {
+            let text = win32::string(IDS_ERROR_SETTINGS_WRITE);
+            win32::message_box(dialog, &text, &win32::string(IDS_ERROR_TITLE), Icon::Error);
+        }
+        saved
     }
 
     /// Saves the settings, which the SAPI5 driver reads when it notices the
     /// file changed, and speaks the test text through the token of the
     /// configurator's own language.
     fn test(&self, dialog: Window) {
-        self.save(dialog);
-        win32::speak(&win32::string(IDS_TEST_TEXT), &|tokens| test_token(tokens, self.speech_language));
+        if self.save(dialog) {
+            win32::speak(&win32::string(IDS_TEST_TEXT), &|tokens| test_token(tokens, self.speech_language));
+        }
     }
 
     /// The pending edits are collected first so that OK, which collects them
@@ -326,11 +366,14 @@ impl Dialog for Settings {
         match event {
             Event::Init => self.init(dialog),
             Event::Command { id: IDOK, .. } => {
-                self.save(dialog);
-                dialog.end(IDOK);
+                if self.save(dialog) {
+                    dialog.end(IDOK);
+                }
             }
             Event::Command { id: IDCANCEL, .. } | Event::Close => dialog.end(IDCANCEL),
-            Event::Command { id: IDC_APPLY_BUTTON, .. } => self.save(dialog),
+            Event::Command { id: IDC_APPLY_BUTTON, .. } => {
+                self.save(dialog);
+            }
             Event::Command { id: IDC_TEST_BUTTON, .. } => self.test(dialog),
             Event::Command { id: IDC_DICT_BUTTON, .. } => dictionary_dialog::run(dialog),
             Event::Command { id: IDC_VOICE_QUALITY_BUTTON, .. } => self.voice_quality(dialog),
@@ -484,6 +527,35 @@ mod tests {
         assert_eq!(test_token(&tokens, "pl"), Some(6)); // Zvonko (Janusz) in Polish
         assert_eq!(test_token(&tokens, "sl"), Some(1)); // any Laprdus token
         assert_eq!(test_token(&tokens[..1], "sr"), None); // SAPI's default voice
+    }
+
+    /// Settings that cannot be read are told from the default ones, which OK would write
+    /// over them (ISSUES.md I-289).
+    #[test]
+    fn a_file_with_a_slip_is_not_taken_for_the_defaults() {
+        let directory = std::env::temp_dir().join(format!("laprdus-settings-{}", std::process::id()));
+        std::fs::create_dir_all(&directory).unwrap();
+        let path = directory.join(UserConfig::SETTINGS);
+        assert_eq!(read_settings(&path), Some(UserSettings::default())); // no settings yet
+        let read = |content: &[u8]| {
+            std::fs::write(&path, content).unwrap();
+            read_settings(&path)
+        };
+        let settings = UserSettings { speed: 1.5, ..UserSettings::default() };
+        assert_eq!(read(settings.to_json().as_bytes()), Some(settings.clone()));
+        assert_eq!(read(b" \r\n"), Some(UserSettings::default()));
+        // As the engine reads it: a byte order mark, a comma too many, a č of Windows-1250
+        let json = "\u{FEFF}{\"version\": \"2.0\", \"speech\": {\"speed\": 1.5,},}";
+        assert_eq!(read(json.as_bytes()), Some(settings.clone()));
+        let lines = [&b"{\"version\": \"2.0\", \"note\": \"\xE8\", "[..], b"\"speech\": {\"speed\": 1.5}}"];
+        assert_eq!(read(&lines.concat()), Some(settings));
+        // A colon that is missing, UTF-16, and what is no settings at all
+        assert_eq!(read(b"{\"version\": \"2.0\", \"speech\" {\"speed\": 1.5}}"), None);
+        assert_eq!(read(&json.encode_utf16().flat_map(u16::to_le_bytes).collect::<Vec<u8>>()), None);
+        assert_eq!(read(b"[]"), None);
+        std::fs::remove_file(&path).unwrap();
+        assert_eq!(read_settings(&directory), None); // it is there, and cannot be read
+        std::fs::remove_dir(&directory).unwrap();
     }
 
     #[test]

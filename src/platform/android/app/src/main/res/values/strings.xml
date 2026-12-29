@@ -242,6 +242,7 @@
     <string name="about_privacy_policy">Read the Privacy Policy Online</string>
     <string name="about_license">Read the GPL 3.0 License Online</string>
     <string name="about_contact_email">Contact author via E-Mail</string>
+    <string name="about_no_app">No app on this device can open this</string>
 
     <!-- Speech samples follow the spoken language, independently of the UI locale. -->
     <string name="preview_sample_text_hr" translatable="false">Dobar dan. Ja sam Laprdus, rođen sam 2026. godine, i drago mi je da se možemo upoznati! 😁\nKako si ti? ❤\n</string>

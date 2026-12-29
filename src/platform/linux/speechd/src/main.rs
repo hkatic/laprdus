@@ -114,14 +114,36 @@ fn strip_ssml_tags(text: &str) -> String {
         .collect()
 }
 
+/// A key as SSIP names it (`control_x`, `shift_kp-enter`, `f5`), in the two parts
+/// it is spoken in: the words of its name, which are read as text, and the sign
+/// the name ends with, which is spelled as a character is; either can be empty.
+/// The whole name was spelled until 2026-12-29, six seconds for `control_x`
+/// (ISSUES.md I-313).
+fn key_name(key: &str) -> (String, &str) {
+    // The signs that such a name cannot hold as themselves
+    let named = [("space", " "), ("underscore", "_"), ("double-quote", "\"")];
+    let (words, sign) = named
+        .iter()
+        .find_map(|(name, sign)| Some((key.strip_suffix(name)?, *sign)))
+        .unwrap_or_else(|| key.split_at(key.char_indices().last().map_or(0, |(at, _)| at)));
+    // (the last letter of a word is no sign of its own)
+    let alone = words.is_empty() || words.ends_with(['_', '-']);
+    let (words, sign) = if alone { (words, sign) } else { (key, "") };
+    (words.replace(['_', '-'], " ").trim().to_owned(), sign)
+}
+
 /// The lines of `LIST VOICES`: every voice in each language it speaks, under
 /// its name in that language, the id as the variant; only a language and a
 /// variant asked for. English is three languages, "en-US", "en-GB" and
 /// "en-AU": "en" lists the voices of the three, a tag with a region those of
-/// its accent.
+/// its accent. The default voice comes first: Orca speaks a page in a language
+/// of its own with the first voice listed for it, unless the user has chosen
+/// one, and that was Josip (ISSUES.md I-312).
 fn voice_list(language: Option<&str>, variant: Option<&str>) -> String {
+    let mut voices: Vec<_> = VOICES.iter().collect();
+    voices.sort_by_key(|voice| voice.id != DEFAULT_VOICE_ID);
     let mut list = String::new();
-    for voice in VOICES {
+    for voice in voices {
         for spoken in voice.languages() {
             let code = spoken.code();
             let wanted = language.is_none_or(|language| {
@@ -148,7 +170,7 @@ fn symbolic_voice(voice_type: &str) -> Option<&'static str> {
         "male1" => Some(DEFAULT_VOICE_ID),
         "male2" => Some("josip"),
         "male3" => Some("djedo"),
-        "female1" | "female3" => Some("baba"),
+        "female1" | "female2" | "female3" => Some("baba"),
         "child_male" | "child_female" => Some("detence"),
         _ => None,
     }
@@ -178,6 +200,14 @@ fn audio_message(samples: &[i16], sample_rate: u32) -> Vec<u8> {
 
 fn number(value: &str) -> i32 {
     value.trim().parse::<i32>().unwrap_or(0).clamp(-100, 100)
+}
+
+/// Writes a line to the server's log of this module, its standard error. One
+/// that cannot be written, because the disk is full, is lost: `eprintln!` panics
+/// there, which ended the module in the middle of a message until 2026-12-29, and
+/// from then on Speech Dispatcher spoke with another one (ISSUES.md I-311).
+fn write_log(line: &str) {
+    let _ = writeln!(std::io::stderr(), "{line}");
 }
 
 /// Where the replies and the audio go: to the server, on standard output.
@@ -329,7 +359,7 @@ impl Module {
         match catch_unwind(AssertUnwindSafe(|| work(self))) {
             Ok(done) => Some(done),
             Err(_) => {
-                eprintln!("[laprdus ERROR] The engine panicked: it is made anew");
+                write_log("[laprdus ERROR] The engine panicked: it is made anew");
                 self.restart_engine();
                 None
             }
@@ -346,7 +376,7 @@ impl Module {
         // A voice whose recordings can no longer be read: the default one,
         // which needs none
         if let Err(error) = self.start_engine(voice).or_else(|_| self.start_engine(DEFAULT_VOICE_ID)) {
-            eprintln!("[laprdus ERROR] Failed to set voice: {voice} ({error})");
+            write_log(&format!("[laprdus ERROR] Failed to set voice: {voice} ({error})"));
         }
         if self.language.is_some() {
             self.engine.set_language(self.language);
@@ -356,7 +386,7 @@ impl Module {
 
     fn log(&self, message: impl FnOnce() -> String) {
         if self.debug {
-            eprintln!("[laprdus] {}", message());
+            write_log(&format!("[laprdus] {}", message()));
         }
     }
 
@@ -380,21 +410,22 @@ impl Module {
         }
     }
 
-    fn set_voice(&mut self, name: &str) -> bool {
+    /// A voice Laprdus does not have, or whose recordings cannot be read, keeps the one in
+    /// use. The server throws the whole message away behind a setting that is answered with
+    /// `303`, so until 2026-12-29 a client that named such a voice heard nothing more: Orca
+    /// sends the first entry of its list, "laprdus default voice", and a voice of another
+    /// module once Laprdus is the one for the language (ISSUES.md I-265).
+    fn set_voice(&mut self, name: &str) {
         let Some(voice) = voice::by_name(name) else {
-            eprintln!("[laprdus ERROR] Voice not found: {name}");
-            return false;
+            write_log(&format!("[laprdus] No voice {name}: {} goes on", self.voice));
+            return;
         };
         match self.engine.set_voice(voice.id, &self.data_dir) {
             Ok(()) => {
                 self.voice = voice.id;
                 self.log(|| format!("Set voice: {} (language {})", voice.id, self.engine.language().code()));
-                true
             }
-            Err(error) => {
-                eprintln!("[laprdus ERROR] Failed to set voice: {} ({error})", voice.id);
-                false
-            }
+            Err(error) => write_log(&format!("[laprdus ERROR] Failed to set voice: {} ({error})", voice.id)),
         }
     }
 
@@ -419,9 +450,9 @@ impl Module {
         let unset = value == "NULL" || value.is_empty();
         match variable {
             // A voice type (MALE1, FEMALE1 ...) or a voice by name.
-            "voice" => return self.set_voice(symbolic_voice(value).unwrap_or(value)),
+            "voice" if !unset => self.set_voice(symbolic_voice(value).unwrap_or(value)),
             // Orca sends the voice's name as it was listed; NULL keeps the voice.
-            "synthesis_voice" if !unset => return self.set_voice(value),
+            "synthesis_voice" if !unset => self.set_voice(value),
             // The language is switched and the voice kept (Zvonko speaks for
             // it in a language it does not speak); a language Laprdus does
             // not speak changes nothing.
@@ -525,13 +556,16 @@ impl Module {
     }
 
     /// Synthesizes the text and sends its audio, each clause as soon as it is
-    /// rendered; false when nothing was spoken to the end. A `STOP` ends the
+    /// rendered; false when it was not spoken to the end. A `STOP` ends the
     /// synthesis where it is: the thread that reads the server's lines asks
     /// the engine to stop (see `lines_of_stdin`), and the lines are looked at
     /// before every piece of audio. (The whole text used to be synthesized
     /// before the first look, so the `703` that lets the server go on to the
     /// next message waited for that.) A message the engine panics at is one
     /// that was not spoken to the end: the server gets its `703` and goes on.
+    /// One in which nothing has a sound (…, * * *, 漢字) has been spoken to the
+    /// end: with `703`, until 2026-12-29, Orca took it for a stopped one and its
+    /// Say All ended there (ISSUES.md I-266).
     fn speak_text(&mut self, text: &str, message_type: MessageType) -> bool {
         // Characters and keys are spelled, and everything in spelling mode.
         let spelled = self.spelling_mode || matches!(message_type, MessageType::Char | MessageType::Key);
@@ -540,9 +574,11 @@ impl Module {
         let mut stop = false;
         let mut began = false;
         let spoken = self.guarded(|module| {
-            let (text, markup) = message_text(text, message_type, spelled);
-            if text.is_empty() {
-                return Ok(false);
+            let (message, markup) = message_text(text, message_type, spelled);
+            let (words, text) =
+                if message_type == MessageType::Key { key_name(&message) } else { (String::new(), &*message) };
+            if text.is_empty() && words.is_empty() {
+                return Ok(true);
             }
             let sample_rate = module.engine.sample_rate();
             let cancel = module.engine.cancel_handle();
@@ -563,11 +599,18 @@ impl Module {
                 }
                 ControlFlow::Continue(())
             };
+            if !words.is_empty() {
+                let options = TextOptions::new(Markup::Plain);
+                module.engine.synthesize_streaming_with(&words, options, 0, &mut send_audio)?;
+                if text.is_empty() {
+                    return Ok(true);
+                }
+            }
             if spelled {
-                module.engine.synthesize_spelled(&text, true).map(|(audio, _)| send_audio(&audio).is_continue())
+                module.engine.synthesize_spelled(text, true).map(|(audio, _)| send_audio(&audio).is_continue())
             } else {
                 let options = TextOptions::new(markup);
-                module.engine.synthesize_streaming_with(&text, options, 0, &mut send_audio).map(|()| true)
+                module.engine.synthesize_streaming_with(text, options, 0, &mut send_audio).map(|()| true)
             }
         });
         // The stop is carried out now (it sets `stop_requested`); anything
@@ -579,15 +622,21 @@ impl Module {
                 self.deferred.borrow_mut().push_back(line);
             }
         }
-        match spoken {
-            Some(Ok(to_the_end)) => to_the_end && began && !self.stop_requested,
+        let to_the_end = match spoken {
+            Some(Ok(to_the_end)) => to_the_end && !self.stop_requested,
+            // A character without a sound
+            Some(Err(Error::Synthesis(_))) => !self.stop_requested,
             // A panic: `guarded` has said so
             Some(Err(Error::Cancelled)) | None => false,
             Some(Err(error)) => {
-                eprintln!("[laprdus ERROR] Synthesis failed: {error}");
+                write_log(&format!("[laprdus ERROR] Synthesis failed: {error}"));
                 false
             }
+        };
+        if to_the_end && !began {
+            self.send("701 BEGIN");
         }
+        to_the_end
     }
 
     /// Carries out the server's commands: with `block` until it says `QUIT`
@@ -683,21 +732,21 @@ fn lines_of_stdin(stop: Stop) -> Receiver<String> {
 }
 
 fn main() -> ExitCode {
-    // The configuration file Speech Dispatcher names holds only the voice
-    // table the server itself reads.
+    // The configuration file Speech Dispatcher names is not read: it only says
+    // which voice each voice type is.
     let data_dir = data_directory(std::env::current_exe().ok().as_deref());
     let engine = Engine::new();
     let stop = Stop::of(&engine);
     let lines = lines_of_stdin(stop.clone());
     let mut module = Module::new(engine, stop, lines, Box::new(std::io::stdout()), &data_dir);
     if module.lines.recv().ok().as_deref() != Some("INIT\n") {
-        eprintln!("ERROR: Server did not start with INIT");
+        write_log("ERROR: Server did not start with INIT");
         return ExitCode::from(3);
     }
 
     let started = catch_unwind(AssertUnwindSafe(|| module.start_engine(DEFAULT_VOICE_ID)));
     if let Ok(Err(error)) = &started {
-        eprintln!("[laprdus ERROR] Failed to set voice: {DEFAULT_VOICE_ID} ({error})");
+        write_log(&format!("[laprdus ERROR] Failed to set voice: {DEFAULT_VOICE_ID} ({error})"));
     }
     if !matches!(started, Ok(Ok(()))) {
         module.send("399-Laprdus could not load its default voice\n399 ERR CANT INIT MODULE");
@@ -708,7 +757,7 @@ fn main() -> ExitCode {
     match module.process(true) {
         Ok(()) => ExitCode::SUCCESS,
         Err(BrokenPipe) => {
-            eprintln!("[laprdus ERROR] Broken pipe, exiting...");
+            write_log("[laprdus ERROR] Broken pipe, exiting...");
             module.send("399 ERR MODULE CLOSED");
             ExitCode::from(255)
         }
@@ -901,6 +950,10 @@ mod tests {
             (symbolic_voice("MALE1"), symbolic_voice("child_female"), symbolic_voice("x")),
             (Some("zvonko"), Some("detence"), None)
         );
+        // Every voice type of SSIP has a voice
+        for kind in ["MALE1", "MALE2", "MALE3", "FEMALE1", "FEMALE2", "FEMALE3", "CHILD_MALE", "CHILD_FEMALE"] {
+            assert!(symbolic_voice(kind).is_some(), "{kind}");
+        }
     }
 
     #[test]
@@ -942,6 +995,59 @@ mod tests {
         assert!(polish.contains("200-Franciszek\tpl-PL\tstojan\n"), "{polish}");
         assert!(polish.contains("200-Piotr\tpl-PL\tmirsad\n"), "{polish}");
         assert!(!polish.contains("josip") && !polish.contains("djedo"), "{polish}");
+        // Zvonko is the first of every language, where Orca takes one by
+        // itself, and the others stay in the order they have everywhere
+        for (language, first) in [("hr", "Zvonko"), ("sr", "Milorad"), ("bs", "Senad"), ("sl", "Boštjan")] {
+            let list = voice_list(Some(language), None);
+            assert!(list.starts_with(&format!("200-{first}\t")), "{list}");
+        }
+        let ids = all.lines().map(|line| line.rsplit('\t').next().unwrap()).collect::<Vec<_>>();
+        let order = VOICES.iter().map(|voice| voice.id).filter(|&id| id != DEFAULT_VOICE_ID).collect::<Vec<_>>();
+        let mut listed = ids.clone();
+        listed.dedup();
+        assert_eq!(listed, [&[DEFAULT_VOICE_ID][..], &order].concat());
+    }
+
+    /// The names of SSIP, "Key Names" (ISSUES.md I-313).
+    #[test]
+    fn a_key_is_its_name_and_the_sign_it_ends_with() {
+        for (key, words, sign) in [
+            ("a", "", "a"),
+            ("ž", "", "ž"),
+            ("control_x", "control", "x"),
+            ("control_alt_delete", "control alt delete", ""),
+            ("shift_A", "shift", "A"),
+            ("shift_kp-enter", "shift kp enter", ""),
+            ("num-lock", "num lock", ""),
+            ("f5", "f5", ""),
+            ("up", "up", ""),
+            ("kp-5", "kp", "5"),
+            ("kp--", "kp", "-"),
+            // The three signs with a name; a blank comes as itself (`speak_command`)
+            (" ", "", " "),
+            ("control_space", "control", " "),
+            ("underscore", "", "_"),
+            ("meta_double-quote", "meta", "\""),
+            ("backspace", "backspace", ""),
+        ] {
+            assert_eq!(key_name(key), (words.to_owned(), sign), "{key}");
+        }
+    }
+
+    #[test]
+    fn the_name_of_a_key_is_spoken_and_its_sign_spelled() {
+        let mut served = Served::new();
+        let (replies, key) = served.command("KEY", &["control_x"]);
+        assert_eq!(replies, SPOKEN);
+        let words = served.speak("control").1;
+        let sign = served.command("CHAR", &["x"]).1;
+        assert!(key == [words, sign].concat());
+        let (replies, key) = served.command("KEY", &["page_down"]);
+        assert!(replies == SPOKEN && key == served.speak("page down").1);
+        // A key that is one sign is spelled as it was, a blank too
+        for (key, sign) in [("a", "a"), ("space", "space"), ("underscore", "_")] {
+            assert!(served.command("KEY", &[key]) == served.command("CHAR", &[sign]), "{key}");
+        }
     }
 
     /// What a module writes, for the test to read.
@@ -1019,6 +1125,37 @@ mod tests {
     }
 
     const SPOKEN: [&str; 4] = ["202 OK RECEIVING MESSAGE", "200 OK SPEAKING", "701 BEGIN", "702 END"];
+
+    /// The server throws a message away behind a `303`: a voice that is not here
+    /// keeps the one in use (ISSUES.md I-265).
+    #[test]
+    fn a_voice_laprdus_does_not_have_leaves_the_message_spoken() {
+        let mut served = Served::new();
+        let taken = ["203 OK RECEIVING SETTINGS", "203 OK SETTINGS RECEIVED"];
+        assert_eq!(served.command("SET", &["synthesis_voice=Stojan"]).0, taken);
+        let wanted = served.speak("<speak>Dobar dan.</speak>");
+        assert_eq!(wanted.0, SPOKEN);
+        // (the recordings of Josip are not in the test's folder)
+        for name in ["laprdus default voice", "Zadani glas laprdus", "Croatian", "josip"] {
+            assert_eq!(served.command("SET", &[&format!("synthesis_voice={name}")]).0, taken, "{name}");
+            assert!(served.speak("<speak>Dobar dan.</speak>") == wanted, "{name}");
+        }
+        assert_eq!(served.command("SET", &["voice=NULL", "voice=nobody"]).0, taken);
+        assert!(served.speak("<speak>Dobar dan.</speak>") == wanted);
+    }
+
+    /// A message without a sound is no stopped one (ISSUES.md I-266).
+    #[test]
+    fn a_message_without_a_sound_is_spoken_to_its_end() {
+        let mut served = Served::new();
+        for text in ["…", "* * *", "漢字", "<speak>—</speak>", "<speak></speak>", "<speak><mark name=\"0\"/></speak>"]
+        {
+            let (replies, audio) = served.speak(text);
+            assert_eq!(replies, SPOKEN, "{text}");
+            assert!(audio.iter().all(|&byte| byte == 0), "{text}");
+        }
+        assert_eq!(served.command("CHAR", &["漢"]).0, SPOKEN);
+    }
 
     /// The engine panics in the middle of a text: at a voice whose
     /// recordings are read by a function that panics. (The panic's message

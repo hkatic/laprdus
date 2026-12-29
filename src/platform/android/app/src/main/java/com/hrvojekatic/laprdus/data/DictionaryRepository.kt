@@ -7,6 +7,7 @@ import com.hrvojekatic.laprdus.data.migration.MigrationResult
 import com.hrvojekatic.laprdus.data.migration.SimulatedMigrationCrashException
 import com.hrvojekatic.laprdus.data.storage.LaprdusStorage
 import com.hrvojekatic.laprdus.data.storage.StorageLogger
+import com.hrvojekatic.laprdus.tts.LaprdusTTS
 import com.hrvojekatic.laprdus.tts.Language
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -18,7 +19,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.json.JSONException
 import java.io.File
+import java.nio.ByteBuffer
 import java.util.UUID
 
 /**
@@ -108,6 +111,8 @@ class DictionaryRepository internal constructor(
     private val dictionaryDir: File,
     private val migrator: LegacyMigrator? = null,
     private val logger: StorageLogger = StorageLogger.None,
+    /** Finds the entries of a file that is not JSON; null leaves such a file unread. */
+    private val entryTexts: ((String) -> List<String>)? = null,
 ) {
     companion object {
         private val _changes = MutableStateFlow(0L)
@@ -124,7 +129,8 @@ class DictionaryRepository internal constructor(
         fun create(context: Context): DictionaryRepository = DictionaryRepository(
             dictionaryDir = LaprdusStorage.dictionaryDir(context),
             migrator = LaprdusStorage.dictionaryMigrator(context),
-            logger = LaprdusStorage.logger("DictionaryRepository")
+            logger = LaprdusStorage.logger("DictionaryRepository"),
+            entryTexts = { LaprdusTTS.dictionaryEntries(it) }
         )
     }
 
@@ -151,6 +157,13 @@ class DictionaryRepository internal constructor(
     /** The language of the file being edited, or null for the file for every language. */
     @Volatile
     private var currentLanguage: String? = null
+
+    /**
+     * Why the file being edited could not be read, or null. It is not written
+     * then: the list does not have what is in it (ISSUES.md I-294).
+     */
+    @Volatile
+    private var unreadable: Exception? = null
 
     /**
      * Get the file for a dictionary type, for every language (null) or for
@@ -198,6 +211,7 @@ class DictionaryRepository internal constructor(
                 }
                 currentType = type
                 currentLanguage = language
+                unreadable = null
                 ensureMigrated()
                 val file = getDictionaryFile(type, language)
 
@@ -207,8 +221,14 @@ class DictionaryRepository internal constructor(
                 }
 
                 try {
-                    val json = file.readText(Charsets.UTF_8)
-                    val entries = DictionaryJson.parse(json, type)
+                    // Throws for a file saved in another encoding, whose č would be saved as U+FFFD
+                    val json = Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(file.readBytes())).toString()
+                    val entries = try {
+                        DictionaryJson.parse(json, type)
+                    } catch (e: JSONException) {
+                        DictionaryJson.parseEach(entryTexts?.invoke(json) ?: throw e, type)
+                            .ifEmpty { if (json.isBlank()) emptyList() else throw e }
+                    }
                     _entries.value = entries
                     Result.success(entries)
                 } catch (e: CancellationException) {
@@ -216,6 +236,7 @@ class DictionaryRepository internal constructor(
                 } catch (e: Exception) {
                     logger.warn("Failed to load dictionary ${file.name}", e)
                     _entries.value = emptyList()
+                    unreadable = e
                     Result.failure(e)
                 }
             }
@@ -232,6 +253,7 @@ class DictionaryRepository internal constructor(
         mutex.withLock {
             try {
                 ensureMigrated()
+                unreadable?.let { throw it }
                 val current = _entries.value.toMutableList()
                 val existingIndex = current.indexOfFirst { it.id == entry.id }
 
@@ -262,6 +284,7 @@ class DictionaryRepository internal constructor(
         mutex.withLock {
             try {
                 ensureMigrated()
+                unreadable?.let { throw it }
                 val current = _entries.value.filterNot { it.id == entryId }
                 saveDictionary(currentType, currentLanguage, current)
                 _entries.value = current

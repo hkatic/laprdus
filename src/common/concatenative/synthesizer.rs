@@ -13,9 +13,9 @@ use crate::audio::boost::{Boost, boost_volume, boost_volume_in, limit_hiss_in};
 use crate::audio::brightness::tilt_brightness;
 use crate::audio::tone::shape_tone;
 use crate::engine::CancelHandle;
-use crate::params::{RECORDED_HISS_DB, SpellingMode, VoiceParams, head_size_factor};
+use crate::params::{RECORDED_HISS_DB, SpellingMode, VOICE_QUALITY_DEFAULT, VoiceParams, head_size_factor};
 use crate::prosody::{Delivery, Utterance};
-use crate::text::{Frontend, Punctuation};
+use crate::text::{Frontend, Punctuation, breath_groups, marks};
 use crate::{SAMPLE_RATE, silence};
 use std::ops::Range;
 use std::sync::Arc;
@@ -162,30 +162,46 @@ impl ConcatSynthesizer {
             return Vec::new();
         }
         let letter_sounds = delivery.params(0).spelling_mode == SpellingMode::LetterSounds;
-        let mut utt = frontend.read(text, punct, letter_sounds, delivery.word_pause_ms > 0);
-        utt.sentence_initial = delivery.sentence_initial;
-        // The short pauses inside the clause (a clock time, a numeric date, a
-        // cell's address), as in the formant voices: the parts one after
-        // another with a silence between them.
-        let parts = delivery.parts(&utt, true, true);
+        let word_pauses = delivery.word_pause_ms > 0;
         let mut audio = Vec::new();
-        for (k, part) in parts.iter().enumerate() {
+        // In breath groups, as the formant voices: the melody of a clause costs the square
+        // of its length, and a stop is seen between two parts. A line of 10 kB without
+        // punctuation took 17 s in which no stop had an effect (ISSUES.md I-272)
+        let mut groups = breath_groups(text, punct).peekable();
+        let mut delivery = *delivery;
+        while let Some((group, punct, first)) = groups.next() {
             if self.cancel.is_cancelled() {
                 break;
             }
-            let params = delivery.params(part.style);
-            if params != self.params {
-                self.set_voice_params(&params);
+            let mut utt = frontend.read(group, punct, letter_sounds, word_pauses);
+            utt.sentence_initial = delivery.sentence_initial && first;
+            // The short pauses inside the clause (a clock time, a numeric date, a
+            // cell's address), as in the formant voices: the parts one after
+            // another with a silence between them.
+            let parts = delivery.parts(&utt, first, groups.peek().is_none());
+            if word_pauses && !audio.is_empty() {
+                audio.extend(silence(delivery.word_pause_ms)); // a new breath is a new word
             }
-            self.ensure_bank();
-            let samples = self.render_utterance(part);
-            if samples.is_empty() {
-                continue;
+            for (k, part) in parts.iter().enumerate() {
+                if self.cancel.is_cancelled() {
+                    break;
+                }
+                let params = delivery.params(part.style);
+                if params != self.params {
+                    self.set_voice_params(&params);
+                }
+                self.ensure_bank();
+                let samples = self.render_utterance(part);
+                if samples.is_empty() {
+                    continue;
+                }
+                audio.extend(samples);
+                if k + 1 < parts.len() {
+                    audio.extend(silence(delivery.pause_after(part, &params, true)));
+                }
             }
-            audio.extend(samples);
-            if k + 1 < parts.len() {
-                audio.extend(silence(delivery.pause_after(part, &params, true)));
-            }
+            // The next group counts its changes of style from its own start
+            delivery.first_style += marks::style_changes(group);
         }
         audio
     }
@@ -210,8 +226,8 @@ impl ConcatSynthesizer {
             return Vec::new();
         }
 
-        // A clause of a recorded voice has no length limit: a look at the
-        // request to stop before each of the passes over it.
+        // A breath group can be half a minute long: a look at the request to
+        // stop before each of the passes over it.
         if self.cancel.is_cancelled() {
             return Vec::new();
         }
@@ -269,6 +285,15 @@ impl ConcatSynthesizer {
             // vowels), and before the limiter below, which holds what they
             // raise
             shape_tone(&mut wave, fs, params.bass, params.mid, params.treble);
+        }
+        // A raised bass rings on behind the last sound; cut off there, every clause ended in
+        // a jump of up to a tenth of full scale, a tick before its pause (ISSUES.md I-273).
+        // The clause keeps its length, so the ring fades out in its last 10 ms.
+        if [params.bass, params.mid, params.treble] != [VOICE_QUALITY_DEFAULT; 3] {
+            let fade = (fs as usize / 100).min(wave.len());
+            for (k, sample) in wave.iter_mut().rev().take(fade).enumerate() {
+                *sample *= k as f32 / fade as f32;
+            }
         }
         wave.iter_mut().for_each(|x| *x *= params.volume);
         if !boosted {

@@ -26,7 +26,7 @@ In short: modern synthesizers offer quality at the cost of resources; Laprdus of
 - **[NVDA](https://github.com/nvaccess/nvda) Screen Reader** - dedicated addon for the free and open-source NVDA screen reader
 - **Linux** - via Speech Dispatcher for Orca screen reader, plus command-line interface
 - **Android** - built-in TTS engine for Android devices
-- **Apple (iOS, iPadOS, macOS, visionOS)** - SwiftUI app with a speech synthesis provider extension that makes Laprdus voices available system-wide to VoiceOver and Spoken Content
+- **Apple (iOS, iPadOS, macOS)** - SwiftUI app with a speech synthesis provider extension that makes Laprdus voices available system-wide to VoiceOver and Spoken Content
 
 ## Features
 
@@ -150,9 +150,9 @@ sudo ./install.sh
 2. Go to Settings > Accessibility > Text-to-speech
 3. Select "Laprdus TTS" as the preferred engine
 
-### Apple (iOS, iPadOS, macOS, visionOS)
+### Apple (iOS, iPadOS, macOS)
 
-Laprdus for Apple platforms is currently distributed as source code only — it is not yet on the App Store or TestFlight. Build and install it with Xcode as described in [Apple (iOS / iPadOS / macOS / visionOS)](#apple-ios--ipados--macos--visionos) below.
+Laprdus for Apple platforms is currently distributed as source code only — it is not yet on the App Store or TestFlight. Build and install it with Xcode as described in [Apple (iOS / iPadOS / macOS)](#apple-ios--ipados--macos) below.
 
 After the app has been launched once, the Laprdus voices become available system-wide:
 
@@ -354,6 +354,9 @@ rustup target add x86_64-pc-windows-msvc i686-pc-windows-msvc
 cargo xtask windows
 cargo xtask windows-legacy   # the same for Windows 7 SP1, 8 and 8.1 (dist/windows-legacy-*)
 
+# The NVDA add-on (requires SCons), which the installer carries
+(cd src/platform/windows/nvda && scons)
+
 # Build installer (requires InnoSetup)
 iscc installers/windows/laprdus_sapi5.iss
 ```
@@ -415,7 +418,7 @@ cd src/platform/android
 
 Output: `src/platform/android/app/build/outputs/apk/*/app-*.apk`
 
-#### Apple (iOS / iPadOS / macOS / visionOS)
+#### Apple (iOS / iPadOS / macOS)
 
 The Apple port lives in `src/platform/apple/Laprdus/Laprdus.xcodeproj` and contains three targets:
 
@@ -427,7 +430,7 @@ The Apple port lives in `src/platform/apple/Laprdus/Laprdus.xcodeproj` and conta
 
 ##### Prerequisites
 
-1. A Mac with **Xcode 26 or newer**. For visionOS, also install the visionOS platform in Xcode > Settings > Components.
+1. A Mac with **Xcode 26 or newer**.
 2. An **Apple ID** signed into Xcode (Xcode > Settings > Accounts). A free account is enough for development on your own devices; a paid Apple Developer Program membership is only needed for App Store/TestFlight distribution and removes the 7-day provisioning expiry of free accounts.
 3. **Voice data**. The packed voice files (`data/voices/*.bin`) are generated, not checked in. On a fresh checkout, generate them once from the repository root:
 
@@ -487,13 +490,6 @@ Command-line build for a connected device:
 cd src/platform/apple/Laprdus
 xcodebuild -scheme Laprdus -destination 'generic/platform=iOS' build -allowProvisioningUpdates
 ```
-
-##### Preparing an Apple Vision Pro
-
-1. Install the visionOS platform in Xcode > Settings > Components.
-2. On the headset, enable Developer Mode: Settings > Privacy & Security > Developer Mode.
-3. Pair over Wi-Fi: both devices on the same network, then Xcode > Window > Devices and Simulators > Discovered, select the Vision Pro and enter the pairing code shown in the headset.
-4. Select the Vision Pro as the run destination and press **Run**.
 
 ##### Debugging
 

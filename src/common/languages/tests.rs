@@ -1175,6 +1175,7 @@ fn the_three_languages_have_one_set_of_accents() {
         "tables/jat.txt",
         "tables/persons.txt",
         "tables/places.txt",
+        "tables/stress.txt",
     ];
     for (file, [hr, sr, bs]) in files {
         for (language, copy) in [("sr", sr), ("bs", bs)] {
@@ -2780,8 +2781,8 @@ fn one_capital_before_a_capitalized_word_is_a_letter() {
 #[test]
 fn the_letters_of_a_designation_are_letters_whatever_word_they_spell() {
     let hr = Frontend::new(Language::Croatian);
-    // Without the mark the A is the conjunction a and leans on the number
-    assert_eq!(sounds(&hr, "Marjan A sedamnaest"), "m'arjan a sed'amnaest");
+    // A small a is the conjunction and leans on the number
+    assert_eq!(sounds(&hr, "Marjan a sedamnaest"), "m'arjan a sed'amnaest");
     assert_eq!(sounds(&hr, "Marjan A\u{FDD1} sedamnaest"), "m'arjan 'a sed'amnaest");
     // The vowels that are words of their own: a, i, o, u
     assert_eq!(sounds(&hr, "Ćelija I\u{FDD1} pet"), "ć'elija 'i p'e:t");
@@ -5524,4 +5525,329 @@ fn the_second_sam_of_a_clause_is_alone() {
             assert_eq!(stressed_count(&vowels) > 0, alone, "{language:?} {text} {word}");
         }
     }
+}
+
+/// Three letters in capitals with an r between two consonants are a word only where the
+/// language has it: CRM, DRM, CRC, SRT, HRK are spelled, TRG, KRV, VRH are read (ISSUES.md
+/// I-260).
+#[test]
+fn abbreviations_with_an_r_between_consonants_are_spelled() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian, Language::Slovenian] {
+        let frontend = Frontend::new(language);
+        for text in ["CRM", "DRM", "CRC", "SRT", "HRK", "CRL"] {
+            // The names of three letters have five sounds and more
+            assert!(read(&frontend, text).phones.len() > 4, "{language:?} {text}");
+        }
+        for text in ["TRG", "VRH", "VRT", "KRK", "SRP"] {
+            assert_eq!(
+                read(&frontend, text).phones,
+                read(&frontend, &text.to_lowercase()).phones,
+                "{language:?} {text}"
+            );
+        }
+    }
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        assert_eq!(read(&frontend, "MRŠ").phones, read(&frontend, "mrš").phones, "{language:?}");
+        // politika.rs: the letters, as in capitals
+        assert_eq!(read(&frontend, "rs").phones, read(&frontend, "RS").phones, "{language:?}");
+    }
+}
+
+/// Je l' dolaziš?: the l is li without its vowel and no letter with a name (ISSUES.md I-261).
+#[test]
+fn the_elided_li_is_no_letter() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        let sounds = |text: &str| read(&frontend, text).phones.iter().map(|phone| phone.ph).collect::<Vec<_>>();
+        assert_eq!(sounds("Je l' dolaziš"), sounds("Jel dolaziš"));
+        assert_eq!(sounds("Da l’ zna"), sounds("Dal zna"));
+        // The letter itself and names keep theirs
+        assert_eq!(sounds("slovo l"), sounds("slovo el"));
+        assert!(sounds("L'Oréal").starts_with(&[Ph::L, Ph::O]));
+    }
+}
+
+/// Behind li a question word opens a clause of its own, and the word before li has the peak,
+/// also where it is a verb with its ne (ISSUES.md I-299).
+#[test]
+fn a_question_with_li_asks_for_yes_or_no() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        let ask = |text: &str| frontend.process(&chars(text), Punctuation::Question, false);
+        for text in ["Znaš li gdje je ključ", "Da li znaš gdje je", "Je li to tko zna", "Je l' znaš gdje je"] {
+            assert_eq!((ask(text).kind, ask(text).focus_word), (ClauseKind::YesNoQuestion, 0), "{text}");
+        }
+        for text in ["Gdje li je ključ", "Tko zna gdje je", "Kako si"] {
+            assert_eq!(ask(text).kind, ClauseKind::WhQuestion, "{text}");
+        }
+        let denied = ask("Ne zna li on to");
+        assert_eq!(denied.focus_word, 0);
+        assert!(denied.phones.iter().any(|phone| i32::from(phone.word) == denied.focus_word && phone.stressed));
+    }
+}
+
+/// n + j and d + ž across the parts of a word are two sounds each (ISSUES.md I-301).
+#[test]
+fn injektor_and_podzanr_have_two_consonants_in_the_middle() {
+    let frontend = Frontend::new(Language::Croatian);
+    let has = |text: &str, ph: Ph| read(&frontend, text).phones.iter().any(|phone| phone.ph == ph);
+    for text in ["injektor", "injektirati", "injekcija", "konjektura"] {
+        assert!(!has(text, Ph::Nj) && has(text, Ph::J), "{text}");
+    }
+    for text in ["podžanr", "podžargon", "nadžbukna", "odžaliti", "odžvakati"] {
+        assert!(!has(text, Ph::Dzh) && has(text, Ph::Zh), "{text}");
+    }
+    assert!(has("odžak", Ph::Dzh) && has("knjiga", Ph::Nj));
+}
+
+/// A screen reader's item behind another one is read as it is alone: a preposition, a command
+/// (ISSUES.md I-269). Three blanks stand between two items of NVDA's.
+#[test]
+fn an_item_of_a_screen_reader_opens_a_sentence() {
+    let frontend = Frontend::new(Language::Croatian);
+    let sounds = |text: &str| {
+        let sound = |phone: &Phone| (phone.ph, phone.stressed, phone.accent, phone.is_long);
+        read(&frontend, text).phones.iter().map(sound).collect::<Vec<_>>()
+    };
+    for (role, name) in [("gumb", "Zatvori"), ("gumb", "Uredi"), ("poveznica", "K moru"), ("gumb", "S popisa")] {
+        let together = sounds(&format!("{role}   {name}"));
+        assert_eq!(together[sounds(role).len()..], sounds(name)[..], "{role} {name}");
+    }
+    // One blank: the name of a button inside a sentence, as before
+    assert_ne!(sounds("gumb Zatvori")[sounds("gumb").len()..], sounds("Zatvori")[..]);
+    // An item of one letter is that letter, whatever stands in the next one, and a sentence that
+    // goes on in small letters behind a link is no command
+    for (letter, next) in [("S", "nije označeno"), ("K", "poveznica   L")] {
+        let vowels = word_nuclei(&read(&frontend, &format!("vitamin   {letter}   {next}")), 1);
+        assert!(vowels.len() == 1 && vowels[0].stressed, "{letter}");
+    }
+    let continued = sounds("možda druga   poveznica   aplikacija   koristi datoteku");
+    assert_eq!(continued[continued.len() - sounds("koristi datoteku").len()..].len(), sounds("koristi datoteku").len());
+    let verb =
+        |text: &str| read(&frontend, text).phones.iter().filter(|p| p.nucleus).map(|p| p.stressed).collect::<Vec<_>>();
+    let in_items = verb("druga   poveznica   aplikacija   koristi datoteku");
+    assert_eq!(in_items, verb("druga poveznica aplikacija koristi datoteku"));
+}
+
+/// The prepositions s and k before the sound they are themselves: with their vowel in Croatian,
+/// Serbian and Bosnian, as one long consonant in Slovenian and wherever a preposition ends in
+/// it. They were not heard at all: porasla s 17 na 18 eura was porasla 17 na 18 (ISSUES.md
+/// I-315).
+#[test]
+fn a_preposition_is_not_lost_in_the_consonant_behind_it() {
+    let heard = |frontend: &Frontend, text: &str| {
+        let sound = |phone: &Phone| (phone.ph, phone.is_long, phone.stressed);
+        read(frontend, text).phones.iter().map(sound).collect::<Vec<_>>()
+    };
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        for (written, spoken) in [
+            ("porasla s sedamnaest na osamnaest", "porasla sa sedamnaest na osamnaest"),
+            ("Razgovaram s ženom", "Razgovaram sa ženom"),
+            ("s šest ljudi", "sa šest ljudi"),
+            ("S sestrom", "Sa sestrom"),
+            ("idemo k kući", "idemo ka kući"),
+            ("k gradu", "ka gradu"),
+        ] {
+            assert_eq!(heard(&frontend, written), heard(&frontend, spoken), "{written}");
+        }
+        for (one, other) in [
+            ("iz sela", "i sela"),
+            ("pod tim uvjetima", "po tim uvjetima"),
+            ("bez soli", "be soli"),
+            ("od toga", "o toga"),
+        ] {
+            assert_ne!(heard(&frontend, one), heard(&frontend, other), "{one}");
+        }
+        // Nothing else gets a vowel, and a letter stays a letter
+        assert_ne!(heard(&frontend, "s mora"), heard(&frontend, "sa mora"));
+        assert_ne!(heard(&frontend, "Mercedes S sivi"), heard(&frontend, "Mercedes sa sivi"));
+    }
+    let slovenian = Frontend::new(Language::Slovenian);
+    for (one, other) in [
+        ("izberi s seznama", "izberi seznama"),
+        ("z ženo", "ženo"),
+        ("s šolo", "šolo"),
+        ("k kolegu", "kolegu"),
+        ("pod tem imenom", "po tem imenom"),
+    ] {
+        assert_ne!(heard(&slovenian, one), heard(&slovenian, other), "{one}");
+        assert!(heard(&slovenian, one).iter().any(|&(ph, long, _)| long && ph.is_obstruent()), "{one}");
+    }
+}
+
+/// The front ends rewrite x, q, w and y before they look a word up, and the user's entries
+/// with them (ISSUES.md I-319).
+#[test]
+fn a_users_entry_with_a_foreign_letter_is_found() {
+    let entries = r#"{"entries": [{"word": "Wikiped/i:ja"}, {"word": "Xiaom/i"}, {"word": "newslett/er|a|u|om"},
+        {"word": "twitt/er*"}, {"word": "quin/oa"}, {"word": "Yaz/oo"}]}"#;
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let mut frontend = Frontend::new(language);
+        let stressed = |frontend: &Frontend, text: &str| stressed_syllables(&read(frontend, text));
+        let before = stressed(&frontend, "Wikipedija");
+        frontend.set_user_lexicon(user(entries));
+        for (text, syllable) in
+            [("Wikipedija", 3), ("Xiaomi", 3), ("newslettera", 2), ("newsletterom", 2), ("Twittera", 1), ("Yazoo", 1)]
+        {
+            assert_eq!(stressed(&frontend, text), [syllable], "{language:?} {text}");
+        }
+        assert_ne!(before, stressed(&frontend, "Wikipedija"), "{language:?}");
+    }
+    let mut slovenian = Frontend::new(Language::Slovenian);
+    for entry in ["wikipedijá", "Wikipedijá"] {
+        slovenian.set_user_lexicon(user(&format!(r#"{{"entries": [{{"word": "{entry}", "language": "sl"}}]}}"#)));
+        assert_eq!(stressed_syllables(&read(&slovenian, "wikipedija")), [4], "{entry}");
+    }
+}
+
+/// Four and five letters in capitals with no vowel behind the first one or two are spelled,
+/// unless they are a word (ISSUES.md I-316).
+#[test]
+fn abbreviations_that_begin_with_a_vowel_are_spelled() {
+    let spelled =
+        |frontend: &Frontend, text: &str| read(frontend, text).phones != read(frontend, &text.to_lowercase()).phones;
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian, Language::Slovenian] {
+        let frontend = Frontend::new(language);
+        for text in ["EBRD", "OECD", "UNDP", "ISBN", "ADSL", "ISDN", "UNHCR", "IPTV", "AACS"] {
+            assert!(spelled(&frontend, text), "{language:?} {text}");
+        }
+        for text in
+            ["OBRT", "AIDS", "OPREZ", "ISPIT", "AUTO", "IZLAZ", "ANDY", "APPS", "EARTH", "EAST", "OHHH", "UFFF", "AJJJ"]
+        {
+            assert!(!spelled(&frontend, text), "{language:?} {text}");
+        }
+    }
+    let slovenian = Frontend::new(Language::Slovenian);
+    for text in ["ODPRT", "UMRL", "OCVRT", "ENKRAT", "OBRV"] {
+        assert!(!spelled(&slovenian, text), "{text}");
+    }
+    for text in ["USKRS", "ELTZ"] {
+        assert!(!spelled(&Frontend::new(Language::Croatian), text), "{text}");
+    }
+}
+
+/// The ije of prijemni, razvijen, Julijeta is two syllables and that of osmijeh, nijem, Srijem
+/// one, the long jat (ISSUES.md I-317), and John and Mann have no syllable at their end (I-321).
+#[test]
+fn ije_is_one_syllable_only_where_it_is_jat() {
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        let syllables = |text: &str| nuclei(&read(&frontend, text)).len();
+        for (text, count) in [
+            ("prijem", 2),
+            ("prijemni", 3),
+            ("prijemnik", 3),
+            ("prijema", 3),
+            ("Julijeta", 4),
+            ("Vilijema", 4),
+            ("oficijelno", 5),
+            ("obavijen", 4),
+            ("razvijena", 4),
+            ("najrazvijeniji", 6),
+            ("novorazvijene", 6),
+            ("Antonijete", 5),
+            ("hacijenda", 4),
+            ("Denijela", 4),
+            // jat
+            ("gluvonijem", 3),
+            ("osmijeh", 2),
+            ("podsmijeh", 2),
+            ("nijem", 1),
+            ("nijemo", 2),
+            ("Srijem", 1),
+            ("trijem", 1),
+            ("donijete", 3),
+            ("vijenac", 2),
+            ("prvijenca", 3),
+            ("naprijed", 2),
+            // the verbs and comparatives
+            ("pijem", 2),
+            ("ranijem", 3),
+            ("starijeg", 3),
+            ("John", 1),
+            ("Johann", 2),
+            ("Mann", 1),
+            ("Kohl", 1),
+            ("bicikl", 3),
+            ("njutn", 2),
+        ] {
+            assert_eq!(syllables(text), count, "{language:?} {text}");
+        }
+    }
+    // A made-up word is read at once
+    let long = format!("{}bvijen", "us".repeat(40));
+    assert!(!read(&Frontend::new(Language::Croatian), &long).phones.is_empty());
+}
+
+/// s and k lean on a small word that prepositions stand before, a capital vowel in a clause is
+/// a letter, and hm is a hum (ISSUES.md I-318, I-320, I-322).
+#[test]
+fn single_letters_and_small_words() {
+    // The preposition is a consonant; the letter has the vowel of its name
+    let first_word = |frontend: &Frontend, text: &str| word_nuclei(&read(frontend, text), 0).len();
+    let prominence = |frontend: &Frontend, text: &str, word: u16| {
+        read(frontend, text).phones.iter().filter(|phone| phone.word == word).map(|phone| phone.stressed).any(|it| it)
+    };
+    for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
+        let frontend = Frontend::new(language);
+        // (marks of emphasis and the hyphen of a list say nothing of the letter)
+        for text in [
+            "s te strane",
+            "S te strane",
+            "s po dva komada",
+            "s do sto ljudi",
+            "s i bez vode",
+            "**S druge strane** ne znam",
+            "_s razlogom_",
+            "-s mlijekom",
+        ] {
+            assert_eq!(first_word(&frontend, text), 0, "{language:?} {text}");
+        }
+        for text in ["S je slovo", "S i M", "»s« po dva", "s/te", "-s zamijeni", "S do XXL", "s te z", "k do m"] {
+            assert!(prominence(&frontend, text, 0), "{language:?} {text}");
+        }
+        // A letter written on to a mark is a unit or an option
+        assert!(prominence(&frontend, "pet m/s zbog vjetra", 2), "{language:?}");
+        for (text, letter) in [
+            ("Plan A nije uspio", true),
+            ("Plan a nije uspio", false),
+            ("Pritisnite O za otvaranje", true),
+            ("Plan \"A\" nije uspio", true),
+            ("Pritisnite „A“ za nastavak", true),
+            ("Rekao 'A što ti misliš'", false),
+            ("Pritisnite 'O' za otvaranje", true),
+            ("Odaberite U redu", false),
+            ("Odaberite O programu", false),
+            ("Rat I Mir", false),
+            ("RAT I MIR", false),
+        ] {
+            assert_eq!(prominence(&frontend, text, 1), letter, "{language:?} {text}");
+        }
+        assert_eq!(nuclei(&read(&frontend, "Hm")).len(), 1);
+        assert_eq!(nuclei(&read(&frontend, "HM")).len(), 2);
+        assert_eq!(nuclei(&read(&frontend, "Hm-hm")).len(), 2);
+    }
+    let slovenian = Frontend::new(Language::Slovenian);
+    for text in ["z že obstoječim", "z le enim", "s po petimi", "z ali brez mleka"] {
+        assert_eq!(first_word(&slovenian, text), 0, "{text}");
+    }
+    let plain = |text: &str| read(&slovenian, text).phones.iter().map(|phone| phone.ph).collect::<Vec<_>>();
+    for text in ["**V soboto** bo koncert", "*V soboto* bo koncert"] {
+        assert_eq!(plain(text), plain("V soboto bo koncert"), "{text}");
+    }
+    for (text, word) in [
+        ("z na kvadrat", 0),
+        ("H premakne kazalko", 0),
+        ("K na naslednjo povezavo", 0),
+        ("Pišemo s ali z", 1),
+        ("A - Z po abecedi", 1),
+    ] {
+        assert!(prominence(&slovenian, text, word), "{text}");
+    }
+    assert_eq!((first_word(&slovenian, "h komu"), first_word(&slovenian, "H gospodu")), (0, 0));
+    assert!(!prominence(&slovenian, "Ljubljana - V četrtek", 1));
+    assert!(prominence(&slovenian, "Skupina A je redka", 1));
+    assert!(prominence(&slovenian, "V je črka", 0));
 }

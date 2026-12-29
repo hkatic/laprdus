@@ -217,6 +217,10 @@
 #define IDS_YES                     1234
 #define IDS_NO                      1235
 #define IDS_GROUP_DICTIONARIES      1236
+// settings.json that cannot be read or written, a dictionary that cannot be written (2026-12-29)
+#define IDS_ERROR_SETTINGS_READ     1237
+#define IDS_ERROR_SETTINGS_WRITE    1238
+#define IDS_ERROR_NOT_SAVED         1239  // a question, after IDS_ERROR_FILE_WRITE
 // Accent lexicon (accents.json)
 #define IDS_DICT_TYPE_ACCENTS       1240
 #define IDS_DICT_COL_ENTRY          1241

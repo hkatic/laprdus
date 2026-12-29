@@ -173,7 +173,9 @@ def ekavian(croatian, serbian):
 def ikavian(croatian, serbian, jats):
     """ikavian form -> marked form, of the marked forms an ekavian one bears out"""
     table = {}
-    for mark in jats:
+    # (sorted: of two marked forms used equally often the first is taken, and a set has
+    # another order in every run)
+    for mark in sorted(jats):
         if "Y" not in mark and "E" not in mark:
             continue
         used = sum(count for count, _ in croatian[spell(mark, IJEKAVIAN)].values())

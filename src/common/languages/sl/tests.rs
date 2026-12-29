@@ -2062,3 +2062,17 @@ fn slovenian_app_names_on_the_syllable_of_english_2026_12_15() {
         ],
     );
 }
+
+/// In a text of capitals *in, ob, ur* are words, and so is what begins with the prefix v- before s
+/// or z (ISSUES.md I-264).
+#[test]
+fn short_words_in_capitals_are_words() {
+    let frontend = slovenian();
+    for text in ["VHOD IN IZHOD", "ODPRTO OB SOBOTAH", "24 UR", "VSTOP", "VZHOD", "VZPON", "VZMET"] {
+        assert_eq!(phones(&frontend, text), phones(&frontend, &text.to_lowercase()), "{text}");
+    }
+    // OZ is the Obligacijski zakonik, UP the university
+    for text in ["UKV", "EU", "OZ", "UP", "IT"] {
+        assert_ne!(phones(&frontend, text), phones(&frontend, &text.to_lowercase()), "{text}");
+    }
+}

@@ -3,6 +3,7 @@
 //! are named by the language.
 
 use super::{Kind, entries, pairs, read};
+use crate::text::characters::compose;
 use std::collections::HashMap;
 use std::path::Path;
 
@@ -12,19 +13,12 @@ pub struct SpellingDictionary {
     entries: HashMap<String, String>,
 }
 
-/// The key of a character: ASCII letters and č, ć, đ, š, ž in upper case.
+/// The key of a character: every letter in upper case. (Until 2026-12-29 a to
+/// z and č, ć, đ, š, ž alone, so an entry *Б* was not that of *б*.)
 fn key(character: &str) -> String {
-    character
-        .chars()
-        .map(|c| match c {
-            'č' => 'Č',
-            'ć' => 'Ć',
-            'đ' => 'Đ',
-            'š' => 'Š',
-            'ž' => 'Ž',
-            _ => c.to_ascii_uppercase(),
-        })
-        .collect()
+    // (ß stays one letter)
+    let capital = |c: char| c.to_uppercase().next().filter(|_| c.to_uppercase().len() == 1).unwrap_or(c);
+    character.chars().map(capital).collect()
 }
 
 impl SpellingDictionary {
@@ -54,8 +48,9 @@ impl SpellingDictionary {
     }
 
     pub fn add(&mut self, character: &str, pronunciation: &str) {
+        // (č as c and a caron is one letter, as in the text that is spelled)
         if !character.is_empty() && !pronunciation.is_empty() {
-            self.entries.insert(key(character), pronunciation.to_owned());
+            self.entries.insert(key(&compose(character)), pronunciation.to_owned());
         }
     }
 
@@ -88,5 +83,12 @@ mod tests {
         assert!(d.append(r#"{"entries": [{"grapheme": "š", "phoneme": "ša"}]}"#));
         assert_eq!((d.find("."), d.find("Š"), d.find("x"), d.len()), (Some("točka"), Some("ša"), None, 2));
         assert!(!d.load("not json"));
+        for (entry, character) in
+            [("c\u{30C}", "č"), ("Б", "б"), ("њ", "Њ"), ("Ä", "ä"), ("ß", "ß"), ("Đ", "đ"), (";", ";")]
+        {
+            let mut d = SpellingDictionary::default();
+            d.add(entry, "ime");
+            assert_eq!(d.find(character), Some("ime"), "{character}");
+        }
     }
 }

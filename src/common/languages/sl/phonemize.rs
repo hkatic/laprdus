@@ -1035,13 +1035,17 @@ pub fn assimilate(phones: &mut Vec<Phone>, word_is_clitic: &[bool]) {
         }
     }
 
-    // Two identical consonants across a clitic boundary merge (iz sela, od
-    // toga, s sestro)
+    // Two identical consonants across a clitic boundary are one long one: s
+    // sinom [s:ínom] (Slovenski pravopis 2001, § 689; a short one only where
+    // nothing is misunderstood, § 690). As a short one until 2026-12-29 Izberi
+    // s seznama was izberi seznama, and pod tem imenom po tem imenom (ISSUES.md
+    // I-315)
     let mut i = 0;
     while i + 1 < phones.len() {
         let (left, right) = (phones[i], phones[i + 1]);
         if left.ph == right.ph && left.ph.is_obstruent() && left.word != right.word && bound(&left, &right) {
             phones[i + 1].word_start |= left.word_start;
+            phones[i + 1].is_long = true;
             phones.remove(i);
         } else {
             i += 1;

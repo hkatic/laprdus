@@ -357,8 +357,9 @@ class Engine:
         # The library must not call a collected callback: this holds it
         cCallback = _AudioCallback(callback)
         flags = _TEXT_PLAIN | (_TEXT_CONTINUES if continues else 0)
+        # (half an emoji goes: a question mark in its place would make a question of the text)
         result = self._lib.laprdus_synthesize_streaming_ex(
-            self._handle, text.encode("utf-8", errors="replace"), flags, _PIECE_MS, cCallback, None
+            self._handle, text.encode("utf-8", errors="ignore"), flags, _PIECE_MS, cCallback, None
         )
         if failure:
             raise failure[0]
@@ -381,7 +382,7 @@ class Engine:
         pause = c_uint32(0)
         count = self._lib.laprdus_synthesize_spelled_ex(
             self._handle,
-            text.encode("utf-8", errors="replace"),
+            text.encode("utf-8", errors="ignore"),
             0,
             ctypes.byref(pause),
             ctypes.byref(samples),
