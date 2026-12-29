@@ -56,7 +56,7 @@ One package is created in `installers/linux/arch/`:
 ## Key Design Decisions
 
 - **Single package**: CLI, library, Speech Dispatcher module, voice data, the dictionaries (internal.json, spelling.json, emoji.json, emoji_sl.json), AND the C API header all in ONE package
-- **Runtime dependencies**: `glibc`, `gcc-libs`, `alsa-lib` (the CLI plays through ALSA, which PulseAudio and PipeWire serve), `speech-dispatcher`. The Speech Dispatcher module links only the C library
+- **Runtime dependencies**: `glibc`, `libgcc` (not the bundle `gcc-libs`, which a new Arch system does not have), `alsa-lib` (the CLI plays through ALSA, which PulseAudio and PipeWire serve), `speech-dispatcher`. The Speech Dispatcher module links only the C library and libgcc
 - **ldconfig**: Called in `post_install()`, `post_upgrade()`, and `post_remove()` hooks via `laprdus.install`
 - **speechd.conf**: Auto-configured in `post_install()`/`post_upgrade()` with BEGIN/END markers, cleaned up in `pre_remove()`. Detects SD 0.12+ autodetection mode (no uncommented AddModule lines) and only adds LanguageDefaultModule entries to avoid disabling autodetection for other modules
 - **Speech Dispatcher restart**: Uses `try-restart` for both system and user services, iterates logged-in users via `loginctl list-users`. On removal, also uses `killall speech-dispatcher` as fallback to ensure SD is fully stopped (socket activation restarts it clean)

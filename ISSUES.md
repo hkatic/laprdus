@@ -23,6 +23,16 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-255 The Arch package could not be built on a new Arch system
+
+- **Where:** Linux, the Arch package (`installers/linux/arch/PKGBUILD`)
+- **Reported:** the "Linux packages" workflow on GitHub, 2026-12-29 (runs 52445425137 and 52445428568); the run of the evening before had passed
+- **Was:** the package asked for `gcc-libs`. Arch has split it into `libgcc` and others, and the name is only a bundle of them now; the newest `archlinux` image no longer has the bundle: "Missing dependencies: gcc-libs"
+- **Now:** it asks for `libgcc`, the only one of them that the programs link
+- **Checked:** `readelf -d` of the three programs: `libgcc_s.so.1`, the C library and, in the command-line program, ALSA. Arch Linux ARM has `libgcc` too
+- **Fixed in:** the commit of this entry
+- **To confirm:** "Linux packages" passes for this commit
+
 ### I-236 A long line of numbers with commas was read for seconds
 
 - **Where:** every platform; all four languages
