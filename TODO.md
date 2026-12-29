@@ -21,7 +21,7 @@ The maintainer asked for a native add-on for Linda, a fork of NVDA for Linux, wi
 - [x] The driver, the package (`cargo xtask linda`), the guide in four languages, the tests, in a real Linda in a sandbox too (the commit of this entry)
 - [x] Built, tested and installed on the maintainer's computer after every work, the Speech Dispatcher version too, without a password (`scripts/linux-test-build.sh`; "Testing on the Linux machine" in `AGENTS.md`; the commit of this entry)
 - [x] The maintainer's test by ear, 2026-12-28 (`Laprdus test 2026-12-28.txt`): the voice, reading, stopping and pausing, letters, the settings and the languages work, and nothing is missing so far. Confirmed with it and removed from ISSUES.md: I-221, I-224 to I-233, and I-17, I-125 and I-202, whose Slovenian half was left
-- [ ] The part of that file on Speech Dispatcher, tests 41 to 46 (I-96): the maintainer does it later
+- [ ] The six tests of Speech Dispatcher (I-96): the maintainer does them later; they are in every new test file until then
 - [ ] A package for others: built on an older C library (the `ubuntu:22.04` container of the Linux packages) and for aarch64, and its place on the download site and in the nightly builds
 - [ ] The faults its review found in the NVDA add-on for Windows too (I-235)
 - [ ] A graphical configurator for Linux (the maintainer: later)
@@ -66,19 +66,10 @@ Left for later (Roman numerals):
 
 ## A seventeenth code review of `beta` (2026-12-28)
 
-Nineteen findings, I-236 to I-254, all in the reading of numbers, all fixed on 2026-12-28 in one commit. To confirm by ear:
+Nineteen findings, I-236 to I-254, all in the reading of numbers, all fixed on 2026-12-28 (d17ae7be). The maintainer confirmed I-237 to I-247 and I-249 to I-254 by ear on 2026-12-29, in Croatian and in Slovenian (`Laprdus test 2026-12-29.txt`). Left to confirm:
 
-1. [x] Long lines of numbers with commas (I-236)
-2. [x] File numbers and lottery numbers are no telephone numbers (I-237)
-3. [x] Scales, ranges of dates and hours with blanks around the dash, *08-16h*, *od 100 - 200* (I-238 to I-242)
-4. [x] Months with a capital (I-243)
-5. [x] Agreement: *1 teško ozlijeđena osoba, po 1 tabletu, 2 KM, 5. protest, 1. polufinale, 1 kći* (I-244 to I-249)
-6. [x] Words made with a number: *1000-godišnji, 90ih, 70%-tni* (I-250 to I-252)
-7. [x] Roman numerals: *Heroj II svetskog rata, Ivan IV. Grozni* (I-253, I-254)
-
-A question for the maintainer:
-
-- [ ] *1. finale* is *prvi finale* (Školski rječnik, decided with I-50), but *1. polufinale* is *prvo polufinale* now, as people write it. In the same newspapers *finale* is neuter too (*prvo finale, veliko finale*, about 100 times to 1). Should it be *prvo finale*?
+1. [x] Long lines of numbers with commas, with nothing to hear (I-236; d17ae7be)
+2. [x] *1. finale* is *prvo finale*, as *1. polufinale* is *prvo polufinale* (I-248; the maintainer's decision of 2026-12-29; the commit of this entry)
 
 Left for later:
 

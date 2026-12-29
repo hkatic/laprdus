@@ -331,7 +331,8 @@ Tests: the nine from `a_sign_before_a_number_is_no_letter` on in
 - ***KM*** in capitals (I-246): `is_mark()`; *km* is the kilometre, and so is *KM* before */H* or in a
   line of capitals.
 - **Gender** (I-247 to I-249): `is_feminine_i()` has the tails of the masculines (*-test, -fest, -rest*);
-  *polufinale* is neuter by usage, *finale* masculine by the dictionary; `MOTHER_AND_DAUGHTER`.
+  *finale* and *polufinale* are neuter by usage and the maintainer's decision (*prvo finale*), Slovenian
+  masculine; `MOTHER_AND_DAUGHTER`.
 - **Endings written on to the digits** (I-251): `with_ending()` and `compound_word()` (`sl`
   `compounded()`) take them without the hyphen too, but no letter alone, no *em*, no name of the
   net, and of the compounds only the parts in `GLUED`, which are no words of their own.

@@ -316,7 +316,8 @@ fn one_agrees_with_a_feminine_noun_in_e() {
             ("1 polje", "jedno polje"),
             ("1 pitanje", "jedno pitanje"),
             ("1 igralište", "jedno igralište"),
-            ("1 finale", "jedan finale"),
+            ("1 finale", "jedno finale"),
+            ("1 rezime", "jedan rezime"),
             ("1 selo", "jedno selo"),
             ("1 stol", "jedan stol"),
         ] {
@@ -5153,9 +5154,10 @@ fn protest_is_masculine() {
     ]);
 }
 
-/// Polufinale is neuter where it stands in the newspapers (prvo, drugo, veliko 123 times to 10 in
-/// SETimes, WikiMatrix and Tilde MODEL of OPUS), the Slovenian finale masculine (SSKJ²;
-/// ISSUES.md I-248).
+/// Finale and polufinale are neuter, as in the newspapers (prvo, drugo, veliko: polufinale 123 times
+/// to 10, finale about 100 to 1 in SETimes, WikiMatrix and Tilde MODEL of OPUS) and by the
+/// maintainer's decision of 2026-12-29, though Školski rječnik has them masculine; the Slovenian
+/// finale is masculine (SSKJ²; ISSUES.md I-248).
 #[test]
 fn the_gender_of_finals() {
     assert_marked(&[
@@ -5168,7 +5170,23 @@ fn the_gender_of_finals() {
         (Croatian, "1 polufinale", "jedno polufinale"),
         (Serbian, "1 polufinale", "jedno polufinale"),
         (Bosnian, "1 polufinale", "jedno polufinale"),
+        (Croatian, "1. finale", "prvo finale"),
+        (Serbian, "1. finale", "prvo finale"),
+        (Bosnian, "1. finale", "prvo finale"),
+        (Croatian, "Za 2. finale", "Za drugo finale"),
+        (Serbian, "Za 2. finale", "Za drugo finale"),
+        (Bosnian, "Za 2. finale", "Za drugo finale"),
+        (Croatian, "U 1. finalu", "U prvom finalu"),
+        (Serbian, "U 1. finalu", "U prvom finalu"),
+        (Bosnian, "U 1. finalu", "U prvom finalu"),
+        (Croatian, "1 finale", "jedno finale"),
+        (Serbian, "1 finale", "jedno finale"),
+        (Bosnian, "1 finale", "jedno finale"),
+        (Croatian, "21 finale", "dvadeset jedno finale"),
+        (Serbian, "21 finale", "dvadeset jedno finale"),
+        (Bosnian, "21 finale", "dvadeset jedno finale"),
         (Slovenian, "1. polfinale", "prvi polfinale"),
+        (Slovenian, "1. finale", "prvi finale"),
         (Slovenian, "1 finale", "en finale"),
         (Slovenian, "V 1. polfinalu", "V prvem polfinalu"),
     ]);

@@ -531,19 +531,18 @@ const FEMININE_JE: &[&str] = &[
     "trešnje", "svinje", "boje", "oluje", "staje",
 ];
 
-/// Masculine nouns in -e (jedan finale).
+/// Masculine nouns in -e (jedan rezime).
 #[rustfmt::skip]
-const MASCULINE_E: &[&str] = &["finale", "rezime", "kafe", "bife", "dekolte", "pire", "žele", "atelje", "kanape"];
+const MASCULINE_E: &[&str] = &["rezime", "kafe", "bife", "dekolte", "pire", "žele", "atelje", "kanape"];
 
 /// Whether a word in -e is a neuter noun: jedno dijete, jedno ime, jedno
 /// polje, jedno igralište; but jedne minute, jedne zemlje.
 fn is_neuter_e(next: &str) -> bool {
     // stoljeće, desetljeće, proljeće; stoleće, deceleće (not leće, the lens);
     // poduzeće, preduzeće; dostignuće, nadahnuće; poluvrijeme, nevreme
-    const TAILS: [&str; 7] = ["ište", "ljeće", "oleće", "duzeće", "nuće", "vrijeme", "vreme"];
-    // (prvo polufinale, drugo četvrtfinale; ISSUES.md I-248)
+    // prvo finale, drugo polufinale (the maintainer, 2026-12-29; ISSUES.md I-248)
+    const TAILS: [&str; 8] = ["ište", "ljeće", "oleće", "duzeće", "nuće", "vrijeme", "vreme", "finale"];
     NEUTER_E.contains(&next)
-        || next.ends_with("finale") && next != "finale"
         || TAILS.iter().any(|tail| next.ends_with(tail))
         || (!next.ends_with("ije")
             && ["je", "lje", "nje"].iter().any(|tail| next.ends_with(tail))
@@ -1113,7 +1112,7 @@ fn ordinal_ending(t: Text, start: usize, after: usize, numbers: &[&str], next: &
         b'a' if genitive => "og", // do trećeg razreda
         b'a' if locative || instrumental => "a",
         b'a' => either(after_subject, "a", "og"), // prva nagrada; odlomak trećeg članka
-        b'e' if MASCULINE_E.contains(&next) => "i", // prvi finale
+        b'e' if MASCULINE_E.contains(&next) => "i", // prvi rezime
         b'e' => either(!genitive && is_neuter_e(next), "o", "e"), // prvo dijete; druge godine
         b'o' if is_feminine_i(next) => "a",       // prva misao
         b'o' => either(is_masculine_o(next), "i", "o"), // prvo mjesto; prvi auto, prvi dio
@@ -3771,7 +3770,7 @@ fn agreeing_form(t: Text, start: usize, end: usize, digit: u8) -> Option<&'stati
         b'a' => "jedna",                                    // jedna kuća
         b'o' if feminine_i => "jedna",                      // jedna misao
         b'o' if !is_masculine_o(next) => "jedno",           // jedno selo; jedan auto, jedan dio
-        b'e' if MASCULINE_E.contains(&next) => return None, // jedan finale
+        b'e' if MASCULINE_E.contains(&next) => return None, // jedan rezime
         b'e' if is_neuter_e(next) => "jedno",               // jedno dijete
         b'e' => "jedne",                                    // jedne godine
         b'u' => "jednu",                                    // jednu kunu
