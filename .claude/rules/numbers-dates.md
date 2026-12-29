@@ -357,8 +357,10 @@ grammar, `spacing::close()`, then the numbers. Each writes a form that the rules
   three blanks, or a tab, which stands between two cells. Over it nothing is counted, joined,
   declined or continued. For the front end the word behind it begins a sentence
   (`Word::after_item`), without a pause: a preposition is one, and a verb with a capital a command
-  (*gumb   Zatvori*; in small letters it goes on, *-d, --udp   koristi*). A letter that is an item of
-  its own is that letter. The engine's `STYLE_MARK` has blanks around it that are no border. A new
+  (*gumb   Zatvori*; in small letters it goes on, *-d, --udp   koristi*). A capital letter
+  before the border is that letter (*gumb   S   gumb   M*); a small one is the preposition it is
+  without the border, which also stands where a link begins inside a sentence (*u suradnji s
+  poveznica   Hrvatskim savezom*). The engine's `STYLE_MARK` has blanks around it that are no border. A new
   rule that looks at the next word gets this from `next_word()`; one that goes over the bytes itself
   has to ask. `prev_word()` still looks over it.
 - **Signs of amounts** (I-275): `signs.rs` writes ½, ², ³, CO₂, µ, ‰, ℃ and × in words or in the form

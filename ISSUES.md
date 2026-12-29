@@ -584,7 +584,7 @@ Testers are named by role only.
 - **Where:** NVDA and Linda; all four languages
 - **Reported:** an eighteenth code review of `beta`, 2026-12-29
 - **Was:** behind another item the button *Zatvori* had the accent of *he closes* and the link *V košarico* a spelled *ve*, where both are right alone
-- **Now:** an item is read as it is alone, with no pause added
+- **Now:** an item is read as it is alone, with no pause added. The first version of this fix made a letter of a preposition before a link (*u suradnji s   poveznica   Hrvatskim savezom* had an *es*); found the same day, before any release, by comparing the readings of the manuals cut into items
 - **Tests:** `an_item_of_a_screen_reader_opens_a_sentence` (`src/common/languages/tests.rs`)
 - **Fixed in:** the commit of this entry
 - **To confirm:** by ear in NVDA or Linda: a button *Zatvori* reached with Tab
