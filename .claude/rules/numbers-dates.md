@@ -294,7 +294,15 @@ Tests: the ten from `a_number_agrees_across_a_conjunction` on in
   verb right before it (`case_before()`: *pod številko, glej številko*; *na* and *v* have the locative, but
   the accusative behind a verb of going or calling: *pojdi na stran 7, pokličite na številko*). *str.* before
   a range is the plural (*na straneh 5 do 7*), and it is written out behind its number too (*240 strani*).
-- Every other abbreviation is read as it is written (*km, tzv., str., ul., god.*).
+- ***str.* with a number** (`hr`, `sr`, `bs`; I-348, the maintainer's answer of 2026-12-30): `page()` in
+  `written_out.rs`. Before a number (*otvori str. 7*), behind one it counts (*240 str.*) and behind an
+  ordinal (*na 7. str.*). `page_case()` has the case: the preposition's (*na* the accusative behind a verb
+  of going, `leads_to()`; *sa* the genitive, *tekst sa stranice 7*, but *usporedi sa stranicom 7*), the
+  adjective's, the verb's whose object it is (`object_before()` of the numerals and `VERBS`), the genitive
+  behind *nema* and a part of a page. `has_more_pages()` has the plural (*5-7*, *5 i 7*, *5, 7 i 9*; not
+  *od str. 5 do 7* nor *7-2*). The number before it that is another one's gets a comma (*sv. 2. str. 45* is
+  *sv. dva, stranica 45*, not *druga stranica*).
+- Every other abbreviation is read as it is written (*km, tzv., ul., god.*; *str.* without a number).
 - **Centuries in Roman numerals** (I-218): `roman::centuries()` (`numbers/roman.rs`) writes them
   as *19.* before anything else, by the `CENTURIES` of the language (its nouns, what joins two
   numerals, whether the period may be missing). Only before the noun, or joined to a numeral

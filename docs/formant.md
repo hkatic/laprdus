@@ -8996,7 +8996,8 @@ st. 2.*, a law's). In Croatian, Serbian and Bosnian the abbreviation is read out
 osamnaestog stoljeća*; I-215), and since 29 December 2026 in Slovenian too (*iz osemnajstega
 stoletja*, *v enajstem stoletju*; the tester, I-330). In Croatian, Serbian and Bosnian *br.*
 before a number and the academic titles are read out as well (*u broju pet*, *doktorica znanosti
-Ana Horvat*; I-332, `written_out.rs`), and since 30 December every title or form of address before
+Ana Horvat*; I-332, `written_out.rs`), *str.* with a number (*otvori stranicu sedam, na stranicama pet
+do sedam, ima dvjesto četrdeset stranica*; the maintainer, 30 December 2026, I-348), and since 30 December every title or form of address before
 a name (*s doktorom Horvatom, gospođa Kos, crkva svetog Marka*) and *npr., itd., itsl., tj., odn.,
 cca, i sl., i dr.* (I-336). Slovenian has its own (I-340, `languages/sl/written_out.rs`; the forms from
 Slovenski pravopis 2001 on Fran): *z doktorjem Novakom, z doktorico Novak, gospa Kos, cerkev svetega
@@ -9005,7 +9006,7 @@ Marka, na primer, in tako dalje, o tako imenovani slabi banki*. Of 249 titles be
 number (I-346): *Glej številko pet na strani sedem*, *hiša številka dvanajst*, *na straneh pet do sedem*
 (SP 2001: *številka*, *stran strani, straneh, stranmi*), all 70 of SUK read; every other abbreviation is read as it is written. *65 m²* is *65 metara
 kvadratnih* there (`metres.rs`). Slovenian *1 in pol* agrees as *2 in pol* does: *en in pol metra*,
-*pred eno in pol ure* (I-338), a decision until the tester has heard it. SSKJ explains *poldrugi* by
+*pred eno in pol ure* (I-338), as the tester confirmed. SSKJ explains *poldrugi* by
 *en in pol*, and the parliament's records have *samo en in pol metra*.
 
 A Roman numeral up to 39 is read as the ordinary number (28 December 2026, I-218, I-220):
