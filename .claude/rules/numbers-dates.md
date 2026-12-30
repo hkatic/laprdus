@@ -295,7 +295,8 @@ Tests: the ten from `a_number_agrees_across_a_conjunction` on in
   the accusative behind a verb of going or calling: *pojdi na stran 7, pokličite na številko*). *str.* before
   a range is the plural (*na straneh 5 do 7*), and it is written out behind its number too (*240 strani*).
 - ***str.* with a number** (`hr`, `sr`, `bs`; I-348, the maintainer's answer of 2026-12-30): `page()` in
-  `written_out.rs`. Before a number (*otvori str. 7*), behind one it counts (*240 str.*) and behind an
+  `written_out.rs`; the word is *stranica*, in Serbian *strana* (`Titles::page`, the maintainer's word).
+  Before a number (*otvori str. 7*), behind one it counts (*240 str.*) and behind an
   ordinal (*na 7. str.*). `page_case()` has the case: the preposition's (*na* the accusative behind a verb
   of going, `leads_to()`; *sa* the genitive, *tekst sa stranice 7*, but *usporedi sa stranicom 7*), the
   adjective's, the verb's whose object it is (`object_before()` of the numerals and `VERBS`), the genitive

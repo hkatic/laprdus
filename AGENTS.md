@@ -74,8 +74,8 @@ alone on its line.
 
 - The second line is written the way the first is spoken, so the user compares two lines
   by ear. A test of something to be done has `Napravi ovo:` and `Treba biti ovako:`.
-- `Oznaka` is the issue or the item of `TODO.md`, for you; with `slovenski` behind it the
-  pair is Slovenian. Slovenian tests stand in a part of their own.
+- `Oznaka` is the issue or the item of `TODO.md`, for you; with `slovenski` or `srpski`
+  behind it the pair is Slovenian or Serbian. Such tests stand in a part of their own.
 - It begins with how to restart Linda and how to answer. The user's Linda speaks English
   for its own buttons and has the punctuation off (28 December 2026; look at
   `~/.config/linda/nvda.ini`, which is only read): name the buttons as they are heard.
