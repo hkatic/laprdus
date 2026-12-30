@@ -1861,6 +1861,36 @@ fn vas_is_village(clause: &Clause, i: usize) -> bool {
     eq(prev, "v") && i >= 2 && words[..i - 1].iter().rev().take(3).any(|x| is_one_of(x, GOING))
 }
 
+/// Whether pol at `i` is a pole, pól with a close o and an [l] (SSKJ² pól -a, SP 2001), and
+/// not a half, pôl with [u̯] (pol ure, ob pol petih, uro in pol; a Slovenian tester,
+/// 2026-12-30, I-342): behind an adjective that says which pole, or plus and minus, and
+/// not before what a half is of.
+fn pol_is_pole(clause: &Clause, i: usize) -> bool {
+    #[rustfmt::skip] // rows of words
+    const WHICH: &[&str] = &[
+        "severni", "južni", "vzhodni", "zahodni", "zemeljski", "zemljin", "magnetni", "geografski", "geomagnetni",
+        "nebesni", "lunin", "marsov", "ledeni", "hladni", "negativni", "pozitivni", "električni", "nasprotni", "plus",
+        "minus", "politični", "levi", "desni", "moški", "ženski", "istoimenski",
+    ];
+    const HALVED: &[&str] = &["leta", "ure", "dneva", "meseca", "kilometra", "metra", "litra", "milijona", "ducata"];
+    clause.before(i).is_some_and(|prev| is_one_of(prev, WHICH)) && !clause.one_of(i + 1, HALVED)
+}
+
+/// Whether gol at `i` is naked, gòl with [u̯], and not the goal, gól with [l] (SSKJ², SP
+/// 2001), which is the word in 18 of 20 places of Sloleks's corpus: behind an adverb of
+/// degree, a person's form of biti, and before how far or like what.
+fn gol_is_naked(clause: &Clause, i: usize) -> bool {
+    #[rustfmt::skip] // rows of words
+    const DEGREE: &[&str] = &[
+        "popolnoma", "povsem", "čisto", "docela", "napol", "skoraj", "ves", "sem", "si", "bom", "boš", "nisem", "nisi",
+        "bos",
+    ];
+    const AS: &[&str] = &["kot", "kakor", "in", "ali"];
+    clause.before(i).is_some_and(|prev| is_one_of(prev, DEGREE))
+        || clause.is(i + 1, "do") && clause.one_of(i + 2, &["pasu", "kože", "kolen"])
+        || clause.one_of(i + 1, AS) && clause.one_of(i + 2, &["bos", "nag", "reven", "ptič", "cerkvena"])
+}
+
 /// Samo je prišel. Samo se je smejal. Samo ga ni videl. Samo bo prišel. The
 /// name Sámo (SP 2001: Sámo -a, oseb. i.) as the subject at the head of a
 /// sentence, where the capital says nothing: a listener's rule of 2026-11-10,
@@ -1958,6 +1988,13 @@ pub fn clause_reading(clause: &Clause, i: usize) -> Option<&'static str> {
     }
     if eq(w, "je") {
         return je_reading(clause, i);
+    }
+    // pól "pole" with the [l], and pôl "half" with the [u̯] of the table (SSKJ², SP 2001)
+    if eq(w, "pol") {
+        return pol_is_pole(clause, i).then_some("pół");
+    }
+    if eq(w, "gol") {
+        return gol_is_naked(clause, i).then_some("gòw");
     }
     // glasú the genitive, glásu the dative and locative
     if w.last() == Some(&'u')

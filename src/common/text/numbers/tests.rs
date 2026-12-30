@@ -4923,7 +4923,7 @@ fn identifiers_and_lottery_numbers_are_no_telephone_numbers() {
         (Bosnian, "KLASA: 023-01/24-01/5", "KLASA: nula dvadeset tri-nula jedan/dvadeset četiri-nula jedan/pet"),
         (Croatian, "Dobitni brojevi 07 11 23 30", "Dobitni brojevi nula sedam jedanaest dvadeset tri trideset"),
         (Croatian, "Radno vrijeme 08-10 14-16", "Radno vrijeme osam do deset četrnaest do šesnaest"),
-        (Slovenian, "Št. 030-12/2023/4", "Št. nič trideset-dvanajst/dva tisoč triindvajset/štiri"),
+        (Slovenian, "Št. 030-12/2023/4", "Številka nič trideset-dvanajst/dva tisoč triindvajset/štiri"),
         (Croatian, "Tel. 01 23 45 67 8", "Tel. nula jedan, dvjesto trideset četiri, pet tisuća šesto sedamdeset osam"),
         (Croatian, "021/33-44-55", "nula dvadeset jedan, tristo trideset četiri, četiristo pedeset pet"),
         (Slovenian, "Tel. 01 23 45 67 8", "Tel. nič ena, dvesto štiriintrideset, pet tisoč šeststo oseminsedemdeset"),
@@ -6266,6 +6266,36 @@ fn an_abbreviation_of_one_reading_is_written_out() {
         ("s t. i. pametnimi telefoni", "s tako imenovanimi pametnimi telefoni"),
         ("NPR in OZ", "NPR in OZ"),
         ("J. T. I. Novak", "J. T. I. Novak"),
+    ]);
+}
+
+/// Slovenian št. and str. are said in full with a number, in the case that the words before them
+/// show (the maintainer's answer of 2026-12-30, I-346).
+#[test]
+fn a_slovenian_number_and_page_are_written_out() {
+    assert_slovenian(&[
+        ("Glej št. 5 na str. 7.", "Glej številko pet na strani sedem."),
+        ("Hiša št. 12, v hiši št. 12", "Hiša številka dvanajst, v hiši številka dvanajst"),
+        ("Pišemo s št. 5, v št. 3 revije.", "Pišemo s številko pet, v številki tri revije."),
+        ("Uradni list RS, št. 7, str. 60", "Uradni list RS, številka sedem, stran šestdeset"),
+        ("št.5 in ŠT. 5", "številka pet in ŠTEVILKA pet"),
+        ("pod zaporedno št. 3", "pod zaporedno številko tri"),
+        ("pod zap. št. 11", "pod zap. številko enajst"),
+        // A telephone number is called and stands on a page
+        ("Tel. št.: 112", "Telefonska številka: sto dvanajst"),
+        ("Pokličite na tel. št. 112.", "Pokličite na telefonsko številko sto dvanajst."),
+        ("Pojdi na str. 7. Slika je na str. 7.", "Pojdi na stran sedem. Slika je na strani sedem."),
+        ("pred str. 7, do str. 21", "pred stranjo sedem, do strani enaindvajset"),
+        ("Besedilo s str. 9", "Besedilo s strani devet"),
+        ("na str. 5–7, str. 5–7", "na straneh pet do sedem, strani pet do sedem"),
+        ("na str. 5 in 7", "na straneh pet in sedem"),
+        ("Knjiga ima 240 str.", "Knjiga ima dvesto štirideset strani."),
+        ("(73 str.)", "(triinsedemdeset strani)"),
+        // Our era, and no number
+        ("Št. prebivalcev raste.", "Št. prebivalcev raste."),
+        ("str. zdravnik", "str. zdravnik"),
+        ("pr. n. št.", "pr. n. št."),
+        ("leta 44 pr. n. št. 3 možje", "leta štiriinštirideset pr. n. št. trije možje"),
     ]);
 }
 

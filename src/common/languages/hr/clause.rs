@@ -287,12 +287,10 @@ fn analyze(frontend: &Frontend, word: &mut Word, first: bool, at_head: bool, ver
         if entry.is_none() && !word.user_accent && !command_at_head {
             entry = lexicon.exact.get(&word.w).copied();
         }
-        // The key control is k^ontrol in every form (a tester's accent; the English table
-        // has contról), not kontróla (I-334). Ctrl is kontról, the Croatian word (I-337)
+        // The key control is kontról like Ctrl, controla kontróla (the maintainer's answer of
+        // 30 December 2026, I-341; the first syllable, a tester's accent of the day before, is
+        // gone): the word is the native one, not the English table's
         let is_control = word.w.starts_with(&['k', 'o']) && word.spelled.starts_with(&['c', 'o']);
-        if entry.is_none() && !word.user_accent && !user_stem && is_control {
-            entry = Some(LexEntry { stress_letter: Some(1), accent: Accent::Falling, long_letters: 0 });
-        }
         // English words (see "English words"): after the native
         // lexicon, before its stems, which would take English words
         // for native ones with an ending; a stem of the user's wins.
@@ -300,6 +298,7 @@ fn analyze(frontend: &Frontend, word: &mut Word, first: bool, at_head: bool, ver
             && !word.user_accent
             && !word.letter_name
             && !user_stem
+            && !is_control
             && let Some(letter) = english_word(&word.spelled, english_shape)
         {
             // The nucleus of a letter of the spelling as written (x, q, w

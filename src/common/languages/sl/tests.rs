@@ -528,7 +528,7 @@ fn slovenian_spellings_told_apart_by_the_clause_november_2026() {
             ("Roka poznam", "r'ó:ka pOzn'a:m"),
             ("Roka so našli", "r'ó:ka sO n'a:šli"),
             ("Roka ni zlomljena", "r'O:ka ni zl'ó:mljEna"),
-            ("Roka ni več bolna", "r'O:ka ni v'Eč b'O:lna"),
+            ("Roka ni več bolna", "r'O:ka ni v'Eč b'O:wna"),
             ("Roka ne bo bolela", "r'O:ka nE bO bOl'é:la"),
             ("Roka me boli", "r'O:ka mE bOl'i:"),
             ("Desna roka", "d'é:sna r'O:ka"),
@@ -1265,7 +1265,7 @@ fn slovenian_listeners_report_of_2026_11_18_lepo_before_a_verb() {
             // The other spellings of the class
             ("Težko mi je", "tEšk'ó: mi jE"),
             ("Slabo se počutim", "slab'ó: sE pOč'u:tim"),
-            ("Močno dežuje", "mOčn'ó: dEž'u:jE"),
+            ("Močno dežuje", "mOčn'ó: dəž'u:jE"),
             ("Težko delo", "t'E:škO d'é:lO"),
             // lahko keeps its own rule
             ("Lahko pridem", "lahk'ó: pr'i:dEm"),
@@ -1303,7 +1303,7 @@ fn slovenian_listeners_report_of_2026_11_24_lepo_pozdravljeni() {
             ("Lepo življenje", "l'é:pO žiwlj'E:njE"),
             ("Lepo novo hišo", "l'é:pO n'O:vO h'i:šO"),
             ("Lepo jesen", "l'é:pO jEs'é:n"),
-            ("Lepo popoldne", "l'é:pO pOp'O:ldnE"),
+            ("Lepo popoldne", "l'é:pO pOp'O:wdnE"),
             ("Lepo naše mesto", "l'é:pO n'a:šE m'é:stO"),
             ("Težko finančno situacijo", "t'E:škO fin'a:nčnO situ'a:cijO"),
             ("lepo oziroma grdo vreme", "l'é:pO Oz'i:rOma g'ərdO wr'E:mE"),
@@ -1594,7 +1594,7 @@ fn slovenian_listeners_report_of_2026_11_18_cast_castiti() {
             ("To je hiša časti", "t'ó: jE h'i:ša čast'i:"),
             ("Mama časti vse nas", "m'a:ma č'a:sti us'E nas"),
             ("Danes lahko ti častiš", "d'a:nəs lahk'ó: ti č'a:stiš"),
-            ("Kriminalci nimajo nobene časti", "krimin'a:wci n'i:majO nOb'E:nE čast'i:"),
+            ("Kriminalci nimajo nobene časti", "krimin'a:lci n'i:majO nOb'E:nE čast'i:"),
             ("Časti ne moreš z lahkoto dobiti nazaj", "čast'i: nE m'ó:rEž z lahk'O:tO dOb'i:ti naz'a:j"),
             ("Počasti se z dobro večerjo", "pOč'a:sti sE z d'O:brO vEč'é:rjO"),
             // To treat: SSKJ² danes te častim jaz, častiti komu pijačo
@@ -1804,14 +1804,15 @@ fn slovenian_testers_report_of_2026_12_09() {
             // adjectives of the table
             ("Bili so svetli in dokaj gosti", "bil'i: sO sv'E:tli in d'ó:kaj g'O:sti"),
             ("Brez moči", "brEz mOč'i:"),
-            // dvópičje and pòdpičje on the first part alone, in every form (the
-            // tester: "dvópičje, not dvopíčje"; SSKJ² and SP 2001 dvópíčje,
-            // pòdpíčje), also as the names of the colon and the semicolon
-            ("Na koncu je dvopičje", "na k'O:ncu jE dv'ó:pičjE"),
-            ("Brez dvopičja", "brEz dv'ó:pičja"),
-            ("Z dvopičjem", "z dv'ó:pičjEm"),
-            ("Postavi podpičje", "pOst'a:vi p'OtpičjE"),
-            ("Pred podpičjem", "prEt p'OtpičjEm"),
+            // dvópíčje, pòdpíčje, trópíčje with the main stress on the second part, as every
+            // source has it (2026-12-30, I-345; from 2026-12-09 on the first alone), also as
+            // the names of the colon and the semicolon
+            ("Na koncu je dvopičje", "na k'O:ncu jE dvó:p'i:čjE"),
+            ("Brez dvopičja", "brEz dvó:p'i:čja"),
+            ("Z dvopičjem", "z dvó:p'i:čjEm"),
+            ("Postavi podpičje", "pOst'a:vi pOtp'i:čjE"),
+            ("Pred podpičjem", "prEt pOtp'i:čjEm"),
+            ("Tri pike so tropičje", "tr'i: p'i:kE sO tró:p'i:čjE"),
         ],
     );
     assert_eq!(phones(&frontend, "dvopičje"), phones(&frontend, "Dvopičje"));
@@ -2117,4 +2118,127 @@ fn the_letters_of_an_abbreviation_are_full_names() {
     for (text, count) in [("DNA\u{fdd1}", 2), ("HTML", 3), ("USB", 2), ("Dober dan", 0), ("v Celju", 0)] {
         assert_eq!(names(text), count, "{text}");
     }
+}
+
+/// The schwa that SSKJ² and SP 2001 give in brackets and Sloleks transcribes as a full e
+/// (tools/formant/slovenian_sounds.tsv, I-344), in every form, and only there.
+#[test]
+fn the_schwa_of_the_dictionaries() {
+    let frontend = slovenian();
+    check(
+        &frontend,
+        &[
+            ("vendar", "v'əndar"),
+            ("dež", "d'əš"),
+            ("Dežja ni", "dəžj'a n'i:"),
+            ("temen", "t'əmən"),
+            ("temna", "t'əmna"),
+            ("temnejši", "təmn'E:jši"),
+            ("megla", "m'əgla"),
+            ("steber", "st'əbər"),
+            ("deska", "d'əska"),
+            ("steza", "st'əza"),
+            ("zraven", "zr'a:vən"),
+            ("razmislek", "razm'i:slək"),
+            ("tedenski", "t'é:dənski"),
+            ("kazenski", "k'a:zənski"),
+            ("okence", "'O:kəncE"),
+            ("sedemstopenjski", "sEdəmst'O:pənski"),
+            ("osemletnik", "ó:səml'é:tnik"),
+            // [l], not [w], before the k and the c
+            ("dizelski", "d'i:zəlski"),
+            ("stebelce", "st'E:bəlcE"),
+            ("igralski", "igr'a:wski"),
+            // The full e stays: a variant of the dictionaries, or another word
+            ("semkaj", "s'Emkaj"),
+            ("osemeniti", "OsEmEn'i:ti"),
+        ],
+    );
+}
+
+/// An l before a consonant where OptiLEX, SSKJ² and SP 2001 agree against the rule
+/// (tools/formant/slovenian_sounds.tsv, I-347), in every form, the dual included.
+#[test]
+fn the_l_before_a_consonant_of_the_dictionaries() {
+    let frontend = slovenian();
+    check(
+        &frontend,
+        &[
+            // [l]: the adjectives and nouns that are not made from a person's name in -lec
+            ("številka", "štEv'i:lka"),
+            ("dveh številkah", "dv'é:h štEv'i:lkah"),
+            ("avtomobilski", "awtOmOb'i:lski"),
+            ("letalska", "lEt'a:lska"),
+            ("hotelski", "hOt'é:lski"),
+            ("živalska", "živ'a:lska"),
+            ("tožilstvo", "tOž'i:lstvO"),
+            ("izdelki", "izd'é:lki"),
+            ("oddelka", "Odd'é:lka"),
+            ("spolna", "sp'O:lna"),
+            ("spolnost", "sp'O:lnOst"),
+            // [u̯]
+            ("bolnik", "bOwn'i:k"),
+            ("bolnišnica", "bOwn'i:šnica"),
+            ("bolna", "b'O:wna"),
+            ("dolžnost", "dOwžn'ó:st"),
+            ("dolžina", "dOwž'i:na"),
+            ("popoldne", "pOp'O:wdnE"),
+            ("opoldne", "Op'O:wdnE"),
+            ("polčas", "p'O:wčas"),
+            ("čoln", "č'O:wn"),
+            ("bolha", "b'O:wha"),
+            ("bralca", "br'a:wca"),
+            ("bralka", "br'a:wka"),
+            // As the rule has them, and before a vowel
+            ("volk", "v'O:wk"),
+            ("solza", "s'O:wza"),
+            ("igralka", "igr'a:wka"),
+            ("bralec", "br'a:ləc"),
+            ("bolan", "bOl'a:n"),
+        ],
+    );
+}
+
+/// A passive participle in -en has a full e, and the adjective beside it, whose e is fleeting, a
+/// schwa: poročèn, poročêna, but tóčen, tóčna (the tester's poročen, 2026-12-30, I-343).
+#[test]
+fn a_participle_in_en_has_a_full_e() {
+    let frontend = slovenian();
+    check(
+        &frontend,
+        &[
+            ("Poročen", "pOrOč'En"),
+            ("poročena", "pOrOč'E:na"),
+            ("vložen", "wlOž'En"),
+            ("pečen", "pEč'En"),
+            ("določen", "dOl'ó:čEn"),
+            ("zaključen", "zaklj'u:čEn"),
+            ("točen", "t'ó:čən"),
+            ("viden", "v'i:dən"),
+            ("dolžen", "d'O:wžən"),
+        ],
+    );
+}
+
+/// spòl, dôl and the goal gól end in [l], and so does the pole pól, with a close o; the half pôl
+/// and the naked gòl in [u̯] (the tester's spol and pol, 2026-12-30, I-342).
+#[test]
+fn spol_and_the_pole_end_in_l() {
+    let frontend = slovenian();
+    check(
+        &frontend,
+        &[
+            ("spol", "sp'Ol"),
+            ("moški spol", "m'O:ški sp'Ol"),
+            ("severni pol", "s'é:vErni p'ó:l"),
+            ("Severni in južni pol", "s'é:vErni in j'u:žni p'ó:l"),
+            ("pol ure", "p'O:w 'u:rE"),
+            ("Ob pol petih", "O p'O:w p'E:tih"),
+            ("Ena ura in pol", "'E:na 'u:ra in p'O:w"),
+            ("Padel je dol", "p'a:dəw jE d'O:l"),
+            ("Dosegel je gol", "dOs'é:gəw jE g'ó:l"),
+            ("Bil je čisto gol", "b'i:w jE č'i:stO g'Ow"),
+            ("stol", "st'Ow"),
+        ],
+    );
 }

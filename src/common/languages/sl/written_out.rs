@@ -5,7 +5,10 @@
 //!   the words before it and the verb behind it show: dr. Novak, z dr. Novak (a woman, whose
 //!   surname does not decline), z dr. Novakom, ga. Kos, cerkev sv. Marka;
 //! - those of one reading: npr., itd., itn., ipd., idr., tj., oz.;
-//! - t. i. in the form of the word behind it: t. i. zeleni davek, o t. i. slabi banki.
+//! - t. i. in the form of the word behind it: t. i. zeleni davek, o t. i. slabi banki;
+//! - št. and str. before a number, and str. behind one, in the case that the words before
+//!   them show: Glej št. 5 na str. 7, s št. 5, pred str. 7, na str. 5–7, ima 240 str. (the
+//!   maintainer's answer of the same day to that question; I-346).
 //!
 //! What they stand for is in Slovenski pravopis 2001 (Fran: "npr. okrajš. na primer", "ga.
 //! gospa, ge. gospe, go. gospo", "akad. akademik, akademikinja"), and the declension of the
@@ -30,7 +33,7 @@ enum Case {
 #[rustfmt::skip]
 const ABBREVIATIONS: &[&str] = &[
     "dr", "mag", "prof", "doc", "akad", "inž", "ing", "g", "ga", "ge", "go", "gdč", "msgr", "mons", "sv", "pok", "izr",
-    "red", "prim", "npr", "n", "itd", "itn", "ipd", "idr", "tj", "oz", "t",
+    "red", "prim", "npr", "n", "itd", "itn", "ipd", "idr", "tj", "oz", "t", "št", "str", "tel",
 ];
 
 /// The titles that can stand before another one.
@@ -62,6 +65,7 @@ pub(super) fn write_out(text: &str) -> Cow<'_, str> {
             continue;
         }
         let written = of_one_reading(t, begin, word.end, &first)
+            .or_else(|| number_or_page(t, begin, word.end, &first))
             .or_else(|| doctor_of_medicine(t, begin, word.end, &first))
             .or_else(|| before_a_name(t, begin, word.end, &first));
         let Some((to, words)) = written else { continue };
@@ -744,6 +748,136 @@ fn of_one_reading(t: Text, begin: usize, end: usize, first: &str) -> Option<(usi
         && !matches!(first, "npr" | "tj" | "oz")
         && (next >= t.len() || matches!(t.at(next), b'\n' | b'\r') || t.is_letter(next) && !t.lowercase_at(next));
     Some((if ends { end } else { behind }, words.to_owned()))
+}
+
+/// številka before its number, telefonska številka, and stran before or behind its number.
+/// Their forms are SP 2001's: številka -e; stran strani, s stranjo, pl. strani, stranem,
+/// straneh, stranmi.
+fn number_or_page(t: Text, begin: usize, end: usize, first: &str) -> Option<(usize, String)> {
+    let period = t.at(end) == b'.';
+    let stop = if period { end + 1 } else { end };
+    if first == "tel" {
+        let number = t.next_word(stop);
+        if !period || number.word != "št" || t.at(number.end) != b'.' {
+            return None;
+        }
+        let case = case_before(t, begin, true);
+        return Some((number.end + 1, format!("{} {}", adjective("telefonsk", true, case), noun("številka", case))));
+    }
+    if !matches!(first, "št" | "str") {
+        return None;
+    }
+    let digit = t.skip_spaces(stop);
+    let before = t.prev_word(begin);
+    // (št. II is št. 2)
+    let roman = first == "št" && {
+        let number = t.next_word(stop).word;
+        !number.is_empty() && number.bytes().all(|letter| matches!(letter, b'I' | b'V' | b'X'))
+    };
+    if !(t.is_digit(digit) || roman) || t.is_item_end(stop) {
+        // 240 str., 1 str.
+        let digits = t.digits_begin(before.end);
+        let ends_there = !t.is_word(stop) && !matches!(t.at(stop), b'-' | b'_' | b'/' | b'@');
+        if first != "str" || !period || !ends_there || digits == before.end || digits != before.begin {
+            return None;
+        }
+        let count = t.str(digits, before.end);
+        let one = count == "1" || count.ends_with("01");
+        let words = match case_before(t, digits, false) {
+            Case::Instrumental if one => "stranjo",
+            Case::Nominative | Case::Accusative if one => "stran",
+            Case::Dative if !one => "stranem",
+            Case::Locative if !one => "straneh",
+            Case::Instrumental => "stranmi",
+            _ => "strani",
+        };
+        let ends =
+            digit >= t.len() || matches!(t.at(digit), b'\n' | b'\r') || t.is_letter(digit) && !t.lowercase_at(digit);
+        return Some((if ends { end } else { stop }, words.to_owned()));
+    }
+    if first == "št" {
+        // pr. n. št. is before our era; zap. št. 5, opr. št. 7 have the preposition before both
+        let mark = t.blanks_begin(begin);
+        let short = if mark > 0 && t.at(mark - 1) == b'.' { t.prev_word(mark - 1) } else { t.prev_word(0) };
+        if short.word == "n" {
+            return None;
+        }
+        let abbreviated = ["zap", "opr", "kat", "inv", "ser", "mat", "dav", "vl", "dok", "ev", "reg", "arh"];
+        let governed = if abbreviated.contains(&short.word.as_str()) { short.begin } else { begin };
+        // An adjective before it has its ending: pod zaporedno št. 5, hišna št. 12
+        #[rustfmt::skip]
+        const KINDS: &[&str] = &[
+            "telefonsk", "hišn", "zaporedn", "matičn", "davčn", "serijsk", "inventarn", "opraviln", "katalošk", "poštn",
+            "mobiln", "parceln", "registrsk", "evidenčn", "tekoč", "vpisn", "naročilnišk", "kontaktn",
+        ];
+        let kind = before.word.strip_suffix(['a', 'e', 'i', 'o']).is_some_and(|stem| KINDS.contains(&stem));
+        let words = match before.word.chars().next_back() {
+            Some(ending) if kind => format!("številk{ending}"),
+            _ => noun("številka", case_before(t, governed, true)),
+        };
+        return Some((stop, words));
+    }
+    // More than one page: str. 5–7, od str. 5 do 7 (one form), na str. 5 in 7
+    let last = t.digits_end(digit);
+    let link = t.skip_spaces(last);
+    let word = t.next_word(last);
+    let dash = ["-", "–", "—"].iter().find(|dash| t.has(link, dash)).map(|dash| link + dash.len());
+    let joined = dash.or_else(|| matches!(word.word, "do" | "in" | "ter" | "ali").then_some(word.end));
+    let several = joined.is_some_and(|behind| t.is_digit(t.skip_spaces(behind)));
+    // s str. 7 is from it, s stráni
+    let words = match case_before(t, begin, false) {
+        _ if matches!(before.word.as_str(), "s" | "z") => "strani",
+        Case::Dative if several => "stranem",
+        Case::Locative if several => "straneh",
+        Case::Instrumental if several && word.word == "in" => "stranema",
+        Case::Instrumental if several => "stranmi",
+        Case::Instrumental => "stranjo",
+        Case::Nominative | Case::Accusative if !several => "stran",
+        _ => "strani",
+    };
+    Some((stop, words.to_owned()))
+}
+
+/// The case of številka and stran at `begin`, from the preposition or the verb right before
+/// them: pod številko, na strani, but Pojdi na stran and Pokličite na številko; Glej številko,
+/// but hišo številka 12, whose number stands beside its noun (SP 2001: soba številka pet).
+fn case_before(t: Text, begin: usize, is_number: bool) -> Case {
+    #[rustfmt::skip]
+    const VERBS: &[&str] = &[
+        "glej", "glejte", "poglej", "poglejte", "odpri", "odprite", "preberi", "preberite", "beri", "berite", "izberi",
+        "izberite", "vnesi", "vnesite", "vtipkaj", "vtipkajte", "zavrti", "zavrtite", "pokliči", "pokličite", "kliči",
+        "kličite", "primerjaj", "primerjajte", "vpiši", "vpišite", "poišči", "poiščite", "navedi", "navedite",
+        "prosim", "imam", "ima", "imamo", "imajo", "dobiš", "dobite", "nosi", "nosijo",
+    ];
+    // Verbs of going, calling and sending, whose na has the accusative
+    #[rustfmt::skip]
+    const TOWARDS: &[&str] = &[
+        "pojdi", "skoči", "preskoči", "obrni", "preidi", "premakni", "vrni", "grem", "gre", "greš", "gremo", "pokliči",
+        "kliči", "poklič", "klič", "pošlji", "pošljete", "pošljem", "nakaži", "nakaž", "javi", "sporoči", "zavrti",
+        "telefonira",
+    ];
+    let before = t.prev_word(begin);
+    let word = before.word.to_lowercase();
+    if matches!(word.as_str(), "na" | "v" | "po") {
+        let mut at = before.begin;
+        for _ in 0..4 {
+            let verb = t.prev_word(at);
+            let small = verb.word.to_lowercase();
+            if small.is_empty() {
+                break;
+            }
+            if TOWARDS.iter().any(|stem| small.starts_with(stem)) {
+                return if word == "po" { Case::Locative } else { Case::Accusative };
+            }
+            at = verb.begin;
+        }
+        return Case::Locative;
+    }
+    match case_of(&word) {
+        Some(case) => case,
+        None if is_number && VERBS.contains(&word.as_str()) => Case::Accusative,
+        None => Case::Nominative,
+    }
 }
 
 /// The ending of tako imenovani before the word at `at`, whose own ending shows it: t. i.

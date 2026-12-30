@@ -107,9 +107,35 @@ Confirmed and removed from ISSUES.md: I-259, I-328, I-335, I-336, I-338, and par
 
 Questions, in the second test file:
 
-- [ ] For the maintainer: *control* written out has a short first *o*, as confirmed on 2026-12-29, and *Ctrl* a long second one. Are both to be like *Ctrl*?
-- [ ] For the maintainer: *kratko* is short now, *kratak, kratka, kratki* are long, as in Školski rječnik. Right?
-- [ ] For the Slovenian tester: are *št. 5* and *str. 5* to be read in full too (*številka pet, stran pet*)?
+- [x] For the maintainer: *control* written out has a short first *o*, as confirmed on 2026-12-29, and *Ctrl* a long second one. Are both to be like *Ctrl*? "da" (I-341).
+- [x] For the maintainer: *kratko* is short now, *kratak, kratka, kratki* are long, as in Školski rječnik. Right? No: "mora biti sa kratkim A na prvom slogu" (I-341).
+- [x] For the Slovenian tester: are *št. 5* and *str. 5* to be read in full too (*številka pet, stran pet*)? "da" (I-346).
+
+## The results of the third listening test (2026-12-30)
+
+Confirmed and removed from ISSUES.md: I-275, I-331, I-337, I-339 and I-340.
+
+Decisions (the maintainer's, 2026-12-30):
+- What is confirmed is not asked again: the test that Linda speaks after its restart has left the test file.
+- Slovenian pronunciation changes only where the sources agree; where one allows what is spoken, it stays.
+
+1. [x] *južni, kratak, control* (I-341; the commit of this entry)
+2. [x] Slovenian *spol*, the pole *pol*, *dol, gol* (I-342; the commit of this entry)
+3. [x] Slovenian *poročen* and the other participles in *-en* (I-343; the commit of this entry)
+4. [x] The audit of the open and close *e* and *o* and of the schwa against SSKJ², SP 2001, Sloleks and OptiLEX (I-344; the commit of this entry)
+5. [x] *dvopičje, podpičje, tropičje* (I-345; the commit of this entry)
+6. [x] Slovenian *št.* and *str.* with a number (I-346; the commit of this entry)
+7. [x] The Slovenian *l* before a consonant (*številka, letalski, bolnik, popoldne*; I-347; the commit of this entry)
+
+Questions, in the third test file:
+
+- [ ] For the maintainer: is *str. 7* to be *stranica sedam* in Croatian, Serbian and Bosnian too?
+
+Left for later:
+
+- [ ] GaMS, the Slovenian language model, was not asked in this round: its file is not on the Linux computer
+- [ ] The words in which SSKJ² and SP 2001 allow a schwa and a full *e* (*mečkati, mežikati, sestoj, sestati, semkaj, mezda, ščepec*), and proper names with a schwa (*Temnica, Meglič*): as they were
+- [ ] The words in which the dictionaries allow [l] and [u̯], or differ (*gasilec, sesalka, pralka, polmer, solnica, zibelka, tolst*): as they were
 
 ## An eighteenth code review of `beta` (2026-12-29)
 
@@ -1025,10 +1051,9 @@ The tests `tests/dsp_against_cpp.rs`, `tests/frontend_against_cpp.rs` and `tests
   - WinTalker on the second syllable, Vintóker, as the maintainer asked, or on the first? (I-47)
   - Other app names stressed on the wrong syllable? (I-47)
 - **For the Slovenian tester** (asked on 2026-12-09, `Slovenian Testers Feedback/pitanja_2026-12-09.txt`):
-  - The 11,408 words with two accents (najlépši, mèdnárodno): the stronger part the second, as now, or the first, as dvópičje and pòdpičje (I-38)?
+  - The 11,408 words with two accents (najlépši, mèdnárodno): the stronger part the second, as now, or the first?
   - The final l of a genitive plural (del, pravil, vozil, šol): [l], as now and in Sloleks, or [u̯], as OptiLEX writes it? SSKJ² and SP say nothing (I-40).
   - The 100 commonest homographs read one way only (model, zlato, sedel, voda, nalog, sveta, srca ...): which need context, and by what (I-40)?
-  - podpičje and dvopičje as the tester wrote them, against SSKJ²/SP's two accents and eSSKJ's podpíčje: confirm (I-38).
   - `ob 8:00 do 9:00` is read "ob osmih do devete". Should it be "ob osmih do devetih", like `ob 8:30–9:00`?
   - Should "nič pet" also go after od, pred, po and med? Today `od 8:05` is "od osme in pet minut" and `pred 10:05` "pred deseto in pet minut". The maintainer asked to change only *do* for now.
   - `od 8:05 do 16:00` is read "od osmih in pet minut do šestnajstih".

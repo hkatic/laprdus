@@ -2071,7 +2071,6 @@ fn a_croatian_testers_accents_of_2026_11_26() {
         ("preciznost", 0, F, false),
         ("pomicanje", 0, R, false), ("pomicati", 0, R, false),
         ("pomičem", 0, R, false),
-        ("control", 0, F, false), ("Control", 0, F, false),
         ("neprekinuti", 1, R, false), ("neprekinut", 1, R, false),
         ("prekinuti", 0, R, false),
         ("duljina", 1, R, false), ("duljine", 1, R, false),
@@ -5946,8 +5945,8 @@ fn kraj_beside_a_place_is_the_preposition() {
 }
 
 /// The c of control, the key, is k in every form (the maintainer, 2026-12-29, ISSUES.md
-/// I-334), and the word is no kontróla. Ctrl has its accent on a long second o (2026-12-30,
-/// I-337).
+/// I-334), and its accent is on a long second o, like that of Ctrl (2026-12-30, I-337,
+/// I-341).
 #[test]
 fn control_begins_with_k() {
     for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
@@ -5955,8 +5954,7 @@ fn control_begins_with_k() {
         for text in ["control", "Control", "CONTROL", "controla", "controlom", "Ctrl", "CTRL", "ctrl", "Ctrlom"] {
             let read = read(&frontend, text);
             let stressed = read.phones.iter().position(|phone| phone.stressed);
-            let short = text.to_lowercase().starts_with("co");
-            let expected = if short { (Ph::K, Some(1), false) } else { (Ph::K, Some(5), true) };
+            let expected = (Ph::K, Some(5), true);
             assert_eq!((read.phones[0].ph, stressed, read.phones[5].is_long), expected, "{language:?} {text}");
         }
         assert_eq!(read(&frontend, "controler").phones[0].ph, Ph::C);

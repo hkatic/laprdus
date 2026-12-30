@@ -2206,7 +2206,7 @@ accent, as everywhere in the table):
 | namještaj | *nȁmještāj* | exact noun forms; it had been read as the imperative of *namještati* (*namjéštaj*). *namještaju*, also that verb's present, is left to the verb |
 | precizno, precizan | *prȅcīzno, prȅcīzan* | exact forms and the stem *prȅcizn-*; the *-izan* rule had *precìzan* |
 | pomicanje | *pòmicati, pòmičēm, pòmicānje* | `VERBS` (`p/omic=t`, `p/omič=e`), which also gives the verbal noun |
-| control | first syllable (the tester; the key's name) | an exact Croatian entry, which wins over the English table shared with Serbian and Bosnian (*contról*). Rerunning `english_words.py` would drop the word from the shared table, and Serbian and Bosnian would then also read it on the first syllable |
+| control | first syllable (the tester; the key's name; until 2026-12-30, I-341) | an exact Croatian entry, which wins over the English table shared with Serbian and Bosnian (*contról*). Rerunning `english_words.py` would drop the word from the shared table, and Serbian and Bosnian would then also read it on the first syllable |
 | neprekinuti | *neprèkinūt* | a rule: a negated infinitive is written apart, so *ne-* and *-nuti* are the participle (`form_of()` in `hr/stress.rs`), *neprèkinuti* like *neprèkinut*. *ne prekinuti* was already right |
 | zarez | *zárez* | exact forms; until now the short *zȁrez*. The decimal comma, read "zarez", is long too |
 | znak | *znȃk*, N pl *znȃci* / *znȁkovi* | exact forms |
@@ -2875,7 +2875,14 @@ a long *a* from the name *Ali*, which keeps it), *krȁtko* and *krȁći* beside 
 and an adjective of a pole in the genitive (`half_or_pole()`). *te* is *tȇ*, those, in more places
 (`those_of_them()`): of the 209 in hr500k 2.0 that the tags call the demonstrative 129 are read so,
 88 before; 1 of the 1,031 conjunctions and none of the 113 pronouns is. *Ctrl* is *kontról* (I-337),
-the written word *control* keeps *kȍntrol*.
+the written word *control* kept *kȍntrol*.
+
+**The answers to its listening test** (I-341), against the dictionaries where the maintainer says so:
+*jȗžnī* in every form, *jȗžnjāk, jȗžina* and *júžnijī* (HJP and Školski rječnik *jȕžnī, jȕžnjāk,
+jȕžina*; only *jȕg* and *Jugoslávija* are short, and *južnoslàvenski, južnoàfrički, južnokòrejski* have
+their accent on the second part, as in HJP), *kràtak, kràtka, kràtki, prekràtka* with a short *a*
+(HJP *kràtak, kràtkī*; Školski rječnik *krátak, kràtkī*) beside *krȁtko, krȁći*, and *control* is *kontról* in every
+form, the native word: the English table's *contról* is passed over (`is_control` in `clause.rs`).
 
 **The third accent queue, 23 December 2026.**
 
@@ -6026,7 +6033,9 @@ that *l* and *v* become.
   *molitev*) and of *-em* after z or t (*absolutizem*, *algoritem*); the
   instrumental *-em* and the genitive plural *-ev* keep their [ɛ]
   (*delavcem*, *delavcev*). Everything else (*pes*, *sem*, *vendar*, *megla*)
-  comes from the lexicon.
+  comes from the lexicon. Sloleks's transcriptions, from which the tables are
+  made, write [ɛ] in many of those words; "The audit of the schwa" below has
+  the list that puts it right.
 - **Sandhi** (§ 668-696): regressive voicing assimilation between
   obstruents inside words and across clitic boundaries (*odkod* [otkot],
   *k bratu* [gbratu], *kdo* [gdo]); final devoicing before a pause and
@@ -7228,7 +7237,68 @@ I-39; the syllabic r is under "Syllabic r" above).
   accent on the *i*. The lexicon has 11,408 entries with two accents more
   (*nè-, nàd-, pòd-, sò-, sámo-, prèd-, próti-, dvó-, trí-, prá-* ...); they
   are unchanged; whether they should go the same way is a question for the
-  tester.
+  tester. **On 2026-12-30 this was taken back** (I-345): the maintainer and the
+  tester were no longer sure and asked for what the sources say. SSKJ² and SP
+  2001 also have *trópíčje* and *trípíčje*, Sloleks and OptiLEX the same
+  two accents, and none has the first alone, so the two
+  corrections are gone and all three have their main stress on *-píč-*.
+- **The audit of the schwa, of the open and close *e* and *o* and of the *l***
+  (I-342 to I-344 and I-347, 2026-12-30). The maintainer: check every source once more, see what
+  they all agree on, find the groups, and leave alone what is not sure. The
+  readings of the engine were compared with SSKJ² and SP 2001 on Fran, with
+  Sloleks 3.1 and with OptiLEX, lemma by lemma:
+  - *Open and close.* OptiLEX differs from the engine in 370 lemmas. SSKJ² or
+    SP allows what the engine says in all but five, which were put right
+    (`CORRECTIONS_OF_FORMS`): *gnôjen -jna* (ó, open), *snežén -a*, *brodolómec*,
+    *krép*, *polnomóčje* (close). The rest is as it was.
+  - *The schwa.* SSKJ² and SP write it in brackets (*temen* [təmən], *dež*
+    [də̀ž]), and OptiLEX has it; Sloleks's IPA has [ɛ], and so had the engine.
+    `tools/formant/slovenian_sounds.tsv` holds 493 such lemmas with the source
+    of each: *vendar, dež, temen, steber, steza, deska, megla, pekel, bezeg*, the
+    adjectives in *-enski, -emski, -eljski* (*tedenski, sejemski, zemeljski*),
+    those in *-seln-* (*smiseln, brezposeln*), nouns whose fleeting vowel stays
+    (*razmislek, tekmec, mrtvec, jezdec*) and diminutives (*okence, kamenček*).
+    Of the 205 with a schwa in SSKJ² that SP has too, SP writes it in 204
+    (*mezga* is left as it was). In *dizelski, kabelski, geselski, stebelce,
+    trupelce* they also give an [l] before the k and the c, against the rule
+    for *igralski*. The numerals *sedem* and *osem* have it inside every word
+    (`SEVEN_EIGHT`): *sédəmdeset* had been so, *sedemdesetih* and *osemletnik*
+    not. A word whose full *e* a dictionary allows too (*mečkati, mežikati,
+    sestoj, sestati, bezljati, sesljati, mezda, ščepec, semkaj, prišlek, izven,
+    modrec*) keeps it.
+  - *The l before a consonant.* Sloleks has [l] for every one, OptiLEX and the
+    brackets of SSKJ² ([bou̯nik]) and SP ([u̯n]) tell the two apart, and the
+    engine had a rule: [u̯] in *-alka, -ilka, -alski, -ilski, -elski, -stvo*
+    and their nouns in *-lec*, and [l] elsewhere but for a list of roots. The
+    rule is right for persons (*bralca, igralka*), and it had *števiwka,
+    letawski, hotewski, tožiwstvo, oddewka, spowna* on one side and *bolnik,
+    bolnišnica, dolžnost, popoldne, polčas, čoln, bolha* with [l] on the other.
+    681 lemmas in which OptiLEX and both dictionaries agree, or the one that has
+    the word, are in `slovenian_sounds.tsv` now, 394 with [l] (ł) and 287 with
+    [u̯] (w), and every form of theirs in `forms.txt`. Left as they were: a word
+    with both in a dictionary (*gasilec* [tudi gasiu̯ca], *sesalka, plezalski,
+    pralka, vršilka, polmer, solnica*), one on which they differ (*zibelka,
+    stopalka, tolst, polkovnik, folklora*), one with the forms of another word
+    (*volek*: *volk*; *zdravilce*: *zdravilec*), and the rule for a word in no
+    table. Of the 3 million forms of Sloleks some 6,700 changed, and 2,418
+    places in the 48,146 sentences of SUK 1.1, all read. The rare forms of these
+    words are in the table too now, whatever their count, and with them their
+    accent (*meglama, zatemnjujete*), which the rules had guessed.
+  - *Participles in -en.* The generator held *poročèn -êna* and *poróčen
+    -čna* for one word and gave the participle the adjective's fleeting vowel,
+    under the stress. They are two lemmas now, and the spelling is read as the
+    commoner of the two (75 participles), except for the adjectives of
+    `ADJECTIVE_IN_EN` and the participles of `PARTICIPLE_IN_EN`.
+  - *The final l.* *spòl, dôl* and the noun *gól* were in the list of words
+    with a final [u̯] (`l_final_w_word()`), against every source. The pole
+    *pól* and the naked *gòl* are told from *pôl* "half" and the goal by the
+    words around them (`pol_is_pole()`, `gol_is_naked()`).
+  - *What moved.* The stems of `tables/stems.txt` are Sloleks's own, without
+    any of this, so that a word no table has keeps its reading (with a schwa in
+    the stem of *kamenček* the surname *Kamenčič* had one); the forms that then
+    differ are listed whole in `tables/forms.txt`. Of three million spellings
+    4,236 changed, each read by its group; in SUK 1.1 2,676 words of 485
+    spellings in 48,146 sentences, all read.
 
   An old/new run of `golden.py` for the two: 640 of 45,700 renderings differ,
   all Slovenian, each with a colon or a semicolon read by its name (the
@@ -8931,7 +9001,9 @@ a name (*s doktorom Horvatom, gospođa Kos, crkva svetog Marka*) and *npr., itd.
 cca, i sl., i dr.* (I-336). Slovenian has its own (I-340, `languages/sl/written_out.rs`; the forms from
 Slovenski pravopis 2001 on Fran): *z doktorjem Novakom, z doktorico Novak, gospa Kos, cerkev svetega
 Marka, na primer, in tako dalje, o tako imenovani slabi banki*. Of 249 titles before a name in SUK
-1.1, whose tags give the gender and the case, 238 are read so; every other abbreviation is read as it is written. *65 m²* is *65 metara
+1.1, whose tags give the gender and the case, 238 are read so. *št.* and *str.* are said in full with a
+number (I-346): *Glej številko pet na strani sedem*, *hiša številka dvanajst*, *na straneh pet do sedem*
+(SP 2001: *številka*, *stran strani, straneh, stranmi*), all 70 of SUK read; every other abbreviation is read as it is written. *65 m²* is *65 metara
 kvadratnih* there (`metres.rs`). Slovenian *1 in pol* agrees as *2 in pol* does: *en in pol metra*,
 *pred eno in pol ure* (I-338), a decision until the tester has heard it. SSKJ explains *poldrugi* by
 *en in pol*, and the parliament's records have *samo en in pol metra*.
