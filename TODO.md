@@ -149,9 +149,9 @@ Question, in the fourth test file:
 
 ## The results of the fifth listening test (2026-12-30)
 
-All nine sentences with *str.* confirmed in Croatian.
+All nine sentences with *str.* confirmed in Croatian, and the Serbian *strana* the same day. Removed from ISSUES.md: I-348. Nothing is left to hear on the Linux computer.
 
-1. [x] *str.* as *strana* in Serbian (I-348; the commit of this entry)
+1. [x] *str.* as *strana* in Serbian (I-348; fadffb9b)
 
 ## An eighteenth code review of `beta` (2026-12-29)
 

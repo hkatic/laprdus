@@ -30,17 +30,6 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
-### I-348 *str. 7* was read as it is written
-
-- **Where:** every platform; Croatian, Serbian, Bosnian
-- **Reported:** asked in the test file of 2026-12-30, whether *Otvori str. 7* is to be *otvori stranicu sedam* as in Slovenian (I-346): "da"
-- **Now:** *str.* with a number is *stranica* in the case and the number that the words around it show: *Otvori stranicu sedam, na stranici sedam, idi na stranicu sedam, na stranicama pet do sedam, ima dvjesto četrdeset stranica, na sedmoj stranici*. Without a number (*str. suradnik*) it stays as it is
-- **Confirmed:** by ear, all nine sentences in Croatian, 2026-12-30
-- **Serbian:** the maintainer's answer to *stranica* or *strana* is "strana": *Otvori stranu sedam, na strani sedam, ima dvesta četrdeset strana* (`Titles::page`)
-- **Tests:** `a_page_is_written_out` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** 01b477da, the Serbian word in the commit of this entry
-- **To confirm:** by ear, in Serbian: *Otvori str. 7*, *Knjiga ima 240 str.*
-
 ### I-323 The generator of the jat table wrote another file in every run
 
 - **Where:** `tools/formant/jat_words.py`; the test `the_three_languages_have_one_set_of_accents`
