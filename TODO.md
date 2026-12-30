@@ -129,13 +129,23 @@ Decisions (the maintainer's, 2026-12-30):
 
 Questions, in the third test file:
 
-- [ ] For the maintainer: is *str. 7* to be *stranica sedam* in Croatian, Serbian and Bosnian too?
+- [x] For the maintainer: is *str. 7* to be *stranica sedam* in Croatian, Serbian and Bosnian too? "da" (I-348).
 
 Left for later:
 
 - [ ] GaMS, the Slovenian language model, was not asked in this round: its file is not on the Linux computer
 - [ ] The words in which SSKJ² and SP 2001 allow a schwa and a full *e* (*mečkati, mežikati, sestoj, sestati, semkaj, mezda, ščepec*), and proper names with a schwa (*Temnica, Meglič*): as they were
 - [ ] The words in which the dictionaries allow [l] and [u̯], or differ (*gasilec, sesalka, pralka, polmer, solnica, zibelka, tolst*): as they were
+
+## The results of the fourth listening test (2026-12-30)
+
+All twenty-two tests confirmed, the Slovenian ones too. Removed from ISSUES.md: I-341 to I-347.
+
+1. [x] *str.* with a number as *stranica* in Croatian, Serbian and Bosnian (I-348; the commit of this entry)
+
+Question, in the fourth test file:
+
+- [ ] For the maintainer: is *str. 7* to be *stranica* or *strana* in Serbian? Both are right there; it is *stranica* now, as in Croatian and Bosnian.
 
 ## An eighteenth code review of `beta` (2026-12-29)
 

@@ -4577,7 +4577,7 @@ const NO_OBJECT_FORMS: &[&str] = &[
 
 /// What a verb before a number asks of the noun the number counts.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Object {
+pub(super) enum Object {
     /// Nothing: Dolazi 1-2 osobe, Uzima se 1-2 tablete, Potrebna je 1-2 godine.
     Nothing,
     /// How long: Traje 1-2 godine.
@@ -4588,7 +4588,7 @@ enum Object {
 
 /// Whether `word` is a form of one of `verbs`: the infinitive, the participle,
 /// the present or the command.
-fn is_form_of(word: &str, verbs: &[&str]) -> bool {
+pub(super) fn is_form_of(word: &str, verbs: &[&str]) -> bool {
     // (kupiti, kupio; the Serbian future kupiću)
     const INFINITIVE: [&str; 12] = ["ti", "t", "o", "la", "lo", "li", "le", "ću", "ćeš", "će", "ćemo", "ćete"];
     verbs.iter().any(|verb| {
@@ -4618,7 +4618,7 @@ fn is_form_of(word: &str, verbs: &[&str]) -> bool {
 /// What the verb before the number at `start` asks for, past the words of
 /// degree and the unstressed ones between them: Kupio sam 1-2 knjige, Traje
 /// obično 1-2 godine.
-fn object_before(t: Text, start: usize) -> Object {
+pub(super) fn object_before(t: Text, start: usize) -> Object {
     #[rustfmt::skip]
     const BETWEEN: [&str; 29] = [
         "sam", "si", "je", "smo", "ste", "su", "ću", "ćeš", "će", "ćemo", "ćete", "bih", "bi", "bismo", "biste", "mi",

@@ -6042,6 +6042,65 @@ fn br_before_a_number_is_broj() {
     assert_slovenian(&[("br. 5", "br. pet")]);
 }
 
+/// str. is stranica with a number, in the case and the number that the words around it show (the
+/// maintainer's answer of 2026-12-30, I-348).
+#[test]
+fn a_page_is_written_out() {
+    for (text, expected) in [
+        ("Otvori str. 7.", "Otvori stranicu sedam."),
+        ("str. 7, Str. 7, STR. 7", "stranica sedam, Stranica sedam, STRANICA sedam"),
+        ("str.7 i str 8", "stranica sedam i stranica osam"),
+        ("(str. 45)", "(stranica četrdeset pet)"),
+        ("стр. 7", "stranica sedam"),
+        // The case is that of the verb, the preposition or the noun before it
+        ("Pročitao sam str. 7.", "Pročitao sam stranicu sedam."),
+        ("Otvorite i str. 7.", "Otvorite i stranicu sedam."),
+        ("Usp. str. 5", "Usp. stranicu pet"),
+        ("Otvorena je str. 7.", "Otvorena je stranica sedam."),
+        ("Nema str. 7.", "Nema stranice sedam."),
+        ("Na dnu str. 7", "Na dnu stranice sedam"),
+        ("na sljedećoj str. 7", "na sljedećoj stranici sedam"),
+        ("na trenutnoj str. 7", "na trenutnoj stranici sedam"),
+        ("Otvori cijelu str. 7.", "Otvori cijelu stranicu sedam."),
+        ("pred str. 7, za str. 8", "pred stranicom sedam, za stranicu osam"),
+        ("Slika je na str. 7.", "Slika je na stranici sedam."),
+        ("Idi na str. 7.", "Idi na stranicu sedam."),
+        ("Kopiraj str. 3 na str. 5.", "Kopiraj stranicu tri na stranicu pet."),
+        ("Tekst sa str. 9, s str. 9", "Tekst sa stranice devet, sa stranice devet"),
+        ("Usporedi sa str. 9", "Usporedi sa stranicom devet"),
+        // More than one page
+        ("str. 45-50, na str. 5–7", "stranice četrdeset pet do pedeset, na stranicama pet do sedam"),
+        ("na str. 5 i 7", "na stranicama pet i sedam"),
+        ("na str. 5 i str. 7", "na stranici pet i stranici sedam"),
+        ("str. 5, 7 i 9", "stranice pet, sedam i devet"),
+        ("od str. 5 do 7, od str. 5 do str. 7", "od stranice pet do sedam, od stranice pet do stranice sedam"),
+        ("između str. 5 i 7", "između stranica pet i sedam"),
+        ("Otvori str. 5 i 7. poglavlje.", "Otvori stranicu pet i sedmo poglavlje."),
+        ("str. 7-2", "stranica sedam-dva"),
+        // Pages that are counted, and in their order
+        ("Knjiga ima 48 str. Nova je.", "Knjiga ima četrdeset osam stranica. Nova je."),
+        ("Knjiga ima 21 str.", "Knjiga ima dvadeset jednu stranicu."),
+        ("U knjizi ima 21 str.", "U knjizi ima dvadeset jedna stranica."),
+        ("Pročitaj 3 str. dnevno.", "Pročitaj tri stranice dnevno."),
+        ("(48 str)", "(četrdeset osam stranica)"),
+        ("5-10 str.", "pet do deset stranica."),
+        ("Idi na 7. str.", "Idi na sedmu stranicu."),
+        ("na 12. i 13. str.", "na dvanaestoj i trinaestoj stranici."),
+        ("sv. 3. str. 45", "sv. tri, stranica četrdeset pet"),
+        ("u br. 5, str. 7", "u broju pet, stranica sedam"),
+        // No page
+        ("str. suradnik 5", "str. suradnik pet"),
+        ("A-str. 5", "A-str. pet"),
+    ] {
+        for language in [Croatian, Serbian, Bosnian] {
+            assert_eq!(numbers(language, text).replace("  ", " "), expected, "{language:?} {text}");
+        }
+    }
+    assert_eq!(numbers(Croatian, "Knjiga ima 240 str."), "Knjiga ima dvjesto četrdeset stranica.");
+    assert_eq!(numbers(Serbian, "Knjiga ima 240 str."), "Knjiga ima dvesta četrdeset stranica.");
+    assert_eq!(numbers(Serbian, "na 22 str."), "na dvadeset dve stranice.");
+}
+
 /// The academic titles are written out, in the case and the gender that the sentence and the
 /// name show (I-332).
 #[test]

@@ -2,6 +2,8 @@
 //!
 //! - br. before a number (Ulica br. 5) and the academic titles dr. sc., mr. sc., dipl. ing.
 //!   and their like (the maintainer, 2026-12-29, ISSUES.md I-332);
+//! - str. with a number: Otvori str. 7, na str. 5-7, ima 240 str. (the maintainer,
+//!   2026-12-30, I-348);
 //! - a title or a form of address before a name, in the gender and the case the name and the
 //!   words before it show: dr. Horvat, prof. Ana Kos, g. Horvatom, gđa Horvat, crkva sv.
 //!   Marka (the maintainer, 2026-12-30, I-336). Not where no name follows: akad. god., i dr.;
@@ -11,7 +13,8 @@
 //!
 //! The same text in `hr`, `sr` and `bs`; what differs is in [`Titles`].
 
-use crate::text::numbers::scan::{Text, latin};
+use super::numerals::{Object, is_form_of, object_before};
+use crate::text::numbers::scan::{Text, latin, small_value};
 use std::borrow::Cow;
 
 /// The words of the titles in which the three languages differ.
@@ -59,6 +62,8 @@ pub(super) fn write_out<'a>(text: &'a str, titles: &Titles) -> Cow<'a, str> {
     let mut i = 0;
     // Where the last number of br. ended, and its case: između br. 5 i br. 10
     let mut last: Option<(usize, Case)> = None;
+    // The same of str.: na str. 5 i str. 7
+    let mut last_page: Option<(usize, Case)> = None;
     while i < t.len() {
         if !t.is_word(i) || t.is_digit(i) {
             i += 1;
@@ -74,6 +79,10 @@ pub(super) fn write_out<'a>(text: &'a str, titles: &Titles) -> Cow<'a, str> {
         let written = match first.as_str() {
             "br" => number_sign(t, begin, word.end, last).map(|(from, to, word, case)| {
                 last = Some((t.digits_end(t.skip_spaces(to)), case));
+                (from, to, word)
+            }),
+            "str" => page(t, begin, word.end, last_page).map(|(from, to, word, case)| {
+                last_page = Some((t.digits_end(t.skip_spaces(to)), case));
                 (from, to, word)
             }),
             "dr" | "mr" | "dipl" => title(t, begin, word.end, &first, titles)
@@ -180,6 +189,276 @@ fn number_sign(t: Text, begin: usize, end: usize, last: Option<(usize, Case)>) -
         format!("{adjective}{adjective_ending} broj{ending}")
     };
     Some((from, stop, word, case))
+}
+
+/// str. with a number as stranica (I-348): Otvori str. 7 is Otvori stranicu 7, na str. 5-7 na
+/// stranicama 5-7, ima 240 str. ima 240 stranica, na 7. str. na 7. stranici. What it takes the
+/// place of, the word and its case. Without a number it stays as it is (str. suradnik).
+fn page(t: Text, begin: usize, end: usize, last: Option<(usize, Case)>) -> Option<(usize, usize, String, Case)> {
+    let period = t.at(end) == b'.';
+    let stop = if period { end + 1 } else { end };
+    let behind = t.skip_spaces(stop);
+    let mark = t.blanks_begin(begin);
+    let before = t.prev_word(begin);
+    let apart = t.is_item_end(mark);
+    // The ordinal before it, its period behind it: 7. str.
+    let ordinal = mark.checked_sub(1).filter(|&at| t.at(at) == b'.' && !apart).and_then(|at| {
+        let digits = t.digits_begin(at);
+        (digits < at && !t.is_written_on(digits)).then_some((digits, at))
+    });
+    let of_ordinal = ordinal.filter(|&(digits, at)| {
+        at - digits <= 3 && case_of(&latin(&t.prev_word(digits).word).to_lowercase()).is_some()
+    });
+
+    let is_named = t.is_digit(behind) && !t.is_item_end(stop) && (period || t.lowercase_at(begin));
+    if is_named && of_ordinal.is_none() {
+        // sv. 2. str. 45: the number before it is another one's
+        if let Some((_, at)) = ordinal.filter(|_| t.lowercase_at(begin)) {
+            return Some((at, stop, format!(", {}", pages(Case::Nominative, false)), Case::Nominative));
+        }
+        // na str. 5 i str. 7, str. 5, str. 7
+        let small = latin(&before.word).to_lowercase();
+        let joined = last.filter(|&(stop, _)| {
+            ["i", "ili", "te", "a"].contains(&small.as_str()) && before.ahead == stop
+                || mark == stop + 1 && t.at(stop) == b','
+        });
+        let case = joined.map_or_else(|| page_case(t, begin, false), |(_, case)| case);
+        // (s str. 7 is sa stranice 7)
+        let from = if small == "s" && before.end < begin { before.begin } else { begin };
+        let with = if from < begin { "sa " } else { "" };
+        let word = pages(case, has_more_pages(t, behind, case));
+        return Some((from, stop, format!("{with}{word}"), case));
+    }
+
+    let goes_on = t.is_word(stop) && !t.is_digit(stop) || matches!(t.at(stop), b'-' | b'_' | b'/' | b'@');
+    // (a screen reader can drop the last period: ima 240 str)
+    if !(period || ordinal.is_none() && t.lowercase_at(begin)) || goes_on || apart {
+        return None;
+    }
+    let (case, several) = if let Some((digits, at)) = ordinal {
+        if at - digits > 3 {
+            return None;
+        }
+        (page_case(t, first_ordinal(t, digits), false), false)
+    } else {
+        // 240 str., 21 str., 2 str.
+        let digits = t.digits_begin(before.end);
+        if digits == before.end || digits != before.begin {
+            return None;
+        }
+        let count = t.str(digits, before.end);
+        let teen = count.len() > 1 && count.as_bytes()[count.len() - 2] == b'1';
+        let case = page_case(t, digits, true);
+        match count.as_bytes()[count.len() - 1] {
+            b'1' if !teen => (case, false),
+            b'2'..=b'4' if !teen => (Case::Nominative, true),
+            _ => (Case::Genitive, true),
+        }
+    };
+    // The period ends the sentence too: Knjiga ima 240 str. Nova je.
+    let ends =
+        behind >= t.len() || matches!(t.at(behind), b'\n' | b'\r') || t.is_letter(behind) && !t.lowercase_at(behind);
+    Some((begin, if ends { end } else { stop }, pages(case, several).to_owned(), case))
+}
+
+/// The first of the ordinals that share the noun behind the last, which begins at `begin`: na 12.
+/// i 13. str.
+fn first_ordinal(t: Text, begin: usize) -> usize {
+    const LONGEST: usize = 8;
+    let mut first = begin;
+    for _ in 0..LONGEST {
+        let word = t.prev_word(first);
+        let joint = if ["i", "ili", "te"].contains(&latin(&word.word).as_str()) {
+            word.ahead
+        } else {
+            let mark = t.blanks_begin(first);
+            if mark == 0 || t.at(mark - 1) != b',' {
+                break;
+            }
+            mark - 1
+        };
+        let Some(period) = joint.checked_sub(1).filter(|&at| t.at(at) == b'.') else { break };
+        let digits = t.digits_begin(period);
+        if digits == period {
+            break;
+        }
+        first = digits;
+    }
+    first
+}
+
+/// stranica in its case.
+fn pages(case: Case, several: bool) -> &'static str {
+    match (case, several) {
+        (Case::Nominative, false) | (Case::Genitive, true) => "stranica",
+        (Case::Genitive, false) | (Case::Nominative | Case::Accusative, true) => "stranice",
+        (Case::Accusative, false) => "stranicu",
+        (Case::Locative, false) => "stranici",
+        (Case::Instrumental, false) => "stranicom",
+        (Case::Locative | Case::Instrumental, true) => "stranicama",
+    }
+}
+
+/// Whether more than one page is named from the number at `at` on: str. 5-7, str. 5 i 7,
+/// str. 5, 7 i 9; but od str. 5 do 7, str. 7-2 (a page of the seventh part), str. 5, 2010.
+fn has_more_pages(t: Text, at: usize, case: Case) -> bool {
+    const LONGEST: usize = 12;
+    let mut begin = at;
+    for listed in 0..LONGEST {
+        let end = t.digits_end(begin);
+        // (str. 5. do 7.)
+        let period = t.at(end) == b'.';
+        let link = t.skip_spaces(end + usize::from(period));
+        let word = t.next_word(link);
+        let number = |at: usize| Some(t.skip_spaces(at)).filter(|&at| t.is_digit(at));
+        if let Some(dash) = ["-", "–", "—"].iter().find(|dash| t.has(link, dash)) {
+            let Some(right) = number(link + dash.len()) else { return false };
+            let (left, right) = (t.str(begin, end), t.str(right, t.digits_end(right)));
+            // (str. 145-7)
+            return right.len() != left.len() || right > left;
+        }
+        match latin(word.word).as_str() {
+            "do" if word.begin == link => return case != Case::Genitive && number(word.end).is_some(),
+            "i" | "te" if word.begin == link => {
+                // (str. 5 i 7. poglavlje)
+                return number(word.end).is_some_and(|right| {
+                    let end = t.digits_end(right);
+                    period
+                        || t.at(end) != b'.'
+                        || !t.next_word(end + 1).lowercase
+                        || t.next_word(end + 1).word.is_empty()
+                });
+            }
+            _ => {}
+        }
+        match number(link + 1).filter(|_| t.at(link) == b',') {
+            // (str. 5, 7, 9; str. 5, 2010.)
+            Some(next) if small_value(t.str(next, t.digits_end(next))) > small_value(t.str(begin, end)) => begin = next,
+            _ => return listed > 1 && !period,
+        }
+    }
+    false
+}
+
+/// The case of stranica at `begin`, from the words before it: the preposition (na stranici, but
+/// Idi na stranicu), the adjective that agrees with it (na sljedećoj), the verb whose object it
+/// is (Otvori i stranicu), what it is a part of (vrh stranice). `counted`: the pages are counted
+/// from the number at `begin` on.
+fn page_case(t: Text, begin: usize, counted: bool) -> Case {
+    #[rustfmt::skip]
+    const ADJECTIVES: &[&str] = &[
+        "ov", "ist", "cijel", "cel", "čitav", "naveden", "spomenut", "sljedeć", "sledeć", "prethodn", "posljednj",
+        "poslednj", "zadnj", "nov", "prv", "dotičn", "tražen", "otvoren", "trenutn", "svak",
+    ];
+    const BETWEEN: &[&str] = &[
+        "i", "samo", "još", "odmah", "sad", "sada", "opet", "ponovno", "ponovo", "molim", "zatim", "prvo", "onda", "pa",
+    ];
+    // What is done with a page, past the verbs of the numerals
+    #[rustfmt::skip]
+    const VERBS: &[&str] = &[
+        "ispisa/ispiše", "ispisiva/ispisuje", "isprinta", "printa", "skenira", "kopira", "prelista", "preve/prevede",
+        "prevodi", "uredi", "umetnu/umetne", "prouči", "ponovi", "pregleda", "pregledava", "provjeri", "proveri",
+        "usporedi", "uporedi", "citira", "nave/navede", "učita", "učitava", "prikaziva/prikazuje", "zatvara", "odštampa",
+        "tiska", "brisa/briše", "prepisa/prepiše", "nauči", "zalijepi", "zalepi", "istrgnu/istrgne", "izreza/izreže",
+        "pretraži", "pretraživa/pretražuje", "premota", "popuni",
+    ];
+    // Nouns whose genitive a page is
+    #[rustfmt::skip]
+    const PARTS: &[&str] = &[
+        "sadržaj", "sadržaja", "tekst", "teksta", "početak", "početka", "početku", "vrh", "vrha", "vrhu", "dno", "dna",
+        "dnu", "sredina", "sredine", "sredini", "ispis", "ispisa", "kopija", "kopije", "kopiju", "preslika", "prijevod",
+        "prevod", "naslov", "naslova", "naslovu", "podnožje", "podnožju", "zaglavlje", "zaglavlju", "ostatak", "kraju",
+        "polovica", "polovici", "polovina", "polovini", "dio", "deo", "dijelu", "delu", "kraj",
+    ];
+    let small = |word: &str| latin(word).to_lowercase();
+    let mut before = t.prev_word(begin);
+    let mut word = small(&before.word);
+    if word.is_empty() {
+        // v. str. 7, usp. str. 7
+        let mark = t.blanks_begin(begin);
+        let short = if mark > 0 && t.at(mark - 1) == b'.' { small(&t.prev_word(mark - 1).word) } else { String::new() };
+        let see = ["v", "vid", "usp", "gl", "cf"].contains(&short.as_str());
+        return if see { Case::Accusative } else { Case::Nominative };
+    }
+    // (na sljedećoj str. 7, otvori cijelu str. 7)
+    const ENDINGS: [(&str, Case); 4] =
+        [("e", Case::Genitive), ("u", Case::Accusative), ("oj", Case::Locative), ("om", Case::Instrumental)];
+    let agrees = |ending: &str| word.strip_suffix(ending).is_some_and(|stem| ADJECTIVES.contains(&stem));
+    if let Some(&(_, case)) = ENDINGS.iter().find(|(ending, _)| !counted && agrees(ending)) {
+        return case;
+    }
+    match word.as_str() {
+        "na" if leads_to(t, before.begin) => return Case::Accusative,
+        // Text from a page, but a comparison with one, and s 21 stranicom
+        "s" | "sa" => {
+            const WITH: &[&str] = &["zajedno", "uspore", "upore", "spoj", "povez", "povež", "podudar", "slaž", "slag"];
+            let earlier = small(&t.prev_word(before.begin).word);
+            let with = counted || WITH.iter().any(|stem| earlier.starts_with(stem));
+            return if with { Case::Instrumental } else { Case::Genitive };
+        }
+        _ => {}
+    }
+    if let Some(case) = case_of(&word) {
+        return case;
+    }
+    // (Nema str. 7)
+    let is_missing = ["nema", "nemam", "nemaš", "nemamo", "nemate", "nemaju"].contains(&word.as_str());
+    if is_missing || PARTS.contains(&word.as_str()) {
+        return Case::Genitive;
+    }
+    let mut at = begin;
+    for _ in 0..3 {
+        if !BETWEEN.contains(&word.as_str()) {
+            break;
+        }
+        at = before.begin;
+        before = t.prev_word(at);
+        word = small(&before.word);
+    }
+    // (Knjiga ima 21 str.; U knjizi ima 21 str. is there are)
+    let is_object = match object_before(t, at) {
+        Object::Counted => true,
+        Object::Duration => false,
+        Object::Nothing => is_form_of(&word, VERBS),
+    };
+    if is_object { Case::Accusative } else { Case::Nominative }
+}
+
+/// Whether the na that begins at `at` says where to, not where: Idi na, povratak na, poveznica na.
+fn leads_to(t: Text, at: usize) -> bool {
+    #[rustfmt::skip]
+    const WORDS: &[&str] = &[
+        "idi", "idite", "idem", "ideš", "ide", "idemo", "idete", "idu", "ići", "išao", "išla", "išli", "ode", "otišao",
+        "otišla", "otišli", "link", "linka", "linkovi", "veza", "vezu", "vodi", "vode", "stavi", "stavite", "dodaj",
+        "dodajte", "pređi", "pređite",
+    ];
+    #[rustfmt::skip]
+    const STEMS: &[&str] = &[
+        "prijeđ", "prijeć", "pređ", "preć", "prelaz", "prijelaz", "skoč", "skok", "vrati", "vraća", "vrać", "povrat",
+        "okren", "otiđ", "otić", "dođ", "doć", "stig", "stić", "klik", "poveznic", "prebac", "premjest", "premest",
+        "pomakn", "zalijep", "zalep", "umetn", "postavi", "poziv", "pozov", "ukaz", "ukaž", "odnos", "odnes", "upuć",
+        "uput", "osvrn", "osvrt", "kopiraj", "prenes", "ubaci",
+    ];
+    let mut at = at;
+    for _ in 0..4 {
+        let mut before = t.prev_word(at);
+        // (Kopiraj str. 3 na str. 5)
+        if before.word.is_empty() && before.end > 0 && t.at(before.end - 1) == b'.' {
+            before = t.prev_word(before.end - 1);
+            if latin(&before.word).to_lowercase() != "str" {
+                return false;
+            }
+        }
+        let word = latin(&before.word).to_lowercase();
+        if word.is_empty() {
+            return false;
+        }
+        if WORDS.contains(&word.as_str()) || STEMS.iter().any(|stem| word.starts_with(stem)) {
+            return true;
+        }
+        at = before.begin;
+    }
+    false
 }
 
 /// The case a preposition governs.
