@@ -1482,6 +1482,7 @@ const TITLES: written_out::Titles = written_out::Titles {
     associate: "izvanredn",
     full: "redovit",
     example: "na primjer",
+    page: "stranic",
 };
 
 /// The text with the abbreviation of a century written out in the case of its ordinal: iz

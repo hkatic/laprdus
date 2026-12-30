@@ -1485,6 +1485,7 @@ const TITLES: written_out::Titles = written_out::Titles {
     associate: "vanredn",
     full: "redovn",
     example: "na primer",
+    page: "stran",
 };
 
 /// The text with the abbreviation of a century written out in the case of its ordinal: iz

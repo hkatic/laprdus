@@ -8997,7 +8997,8 @@ osamnaestog stoljeća*; I-215), and since 29 December 2026 in Slovenian too (*iz
 stoletja*, *v enajstem stoletju*; the tester, I-330). In Croatian, Serbian and Bosnian *br.*
 before a number and the academic titles are read out as well (*u broju pet*, *doktorica znanosti
 Ana Horvat*; I-332, `written_out.rs`), *str.* with a number (*otvori stranicu sedam, na stranicama pet
-do sedam, ima dvjesto četrdeset stranica*; the maintainer, 30 December 2026, I-348), and since 30 December every title or form of address before
+do sedam, ima dvjesto četrdeset stranica*, in Serbian *otvori stranu sedam*; the maintainer, 30 December 2026,
+I-348), and since 30 December every title or form of address before
 a name (*s doktorom Horvatom, gospođa Kos, crkva svetog Marka*) and *npr., itd., itsl., tj., odn.,
 cca, i sl., i dr.* (I-336). Slovenian has its own (I-340, `languages/sl/written_out.rs`; the forms from
 Slovenski pravopis 2001 on Fran): *z doktorjem Novakom, z doktorico Novak, gospa Kos, cerkev svetega

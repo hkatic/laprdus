@@ -6042,8 +6042,8 @@ fn br_before_a_number_is_broj() {
     assert_slovenian(&[("br. 5", "br. pet")]);
 }
 
-/// str. is stranica with a number, in the case and the number that the words around it show (the
-/// maintainer's answer of 2026-12-30, I-348).
+/// str. is stranica with a number, in Serbian strana, in the case and the number that the words
+/// around it show (the maintainer's answers of 2026-12-30, I-348).
 #[test]
 fn a_page_is_written_out() {
     for (text, expected) in [
@@ -6092,13 +6092,15 @@ fn a_page_is_written_out() {
         ("str. suradnik 5", "str. suradnik pet"),
         ("A-str. 5", "A-str. pet"),
     ] {
-        for language in [Croatian, Serbian, Bosnian] {
+        for language in [Croatian, Bosnian] {
             assert_eq!(numbers(language, text).replace("  ", " "), expected, "{language:?} {text}");
         }
+        let expected = expected.replace("tranic", "tran").replace("STRANIC", "STRAN");
+        assert_eq!(numbers(Serbian, text).replace("  ", " "), expected, "Serbian {text}");
     }
     assert_eq!(numbers(Croatian, "Knjiga ima 240 str."), "Knjiga ima dvjesto četrdeset stranica.");
-    assert_eq!(numbers(Serbian, "Knjiga ima 240 str."), "Knjiga ima dvesta četrdeset stranica.");
-    assert_eq!(numbers(Serbian, "na 22 str."), "na dvadeset dve stranice.");
+    assert_eq!(numbers(Serbian, "Knjiga ima 240 str."), "Knjiga ima dvesta četrdeset strana.");
+    assert_eq!(numbers(Serbian, "na 22 str."), "na dvadeset dve strane.");
 }
 
 /// The academic titles are written out, in the case and the gender that the sentence and the

@@ -350,7 +350,7 @@ for test in tests:
     if len(found) < 2:
         continue
     label = next((line for line in lines if line.startswith("Oznaka:")), "")
-    synth.language = "sl" if "slovenski" in label else "hr"
+    synth.language = "sl" if "slovenski" in label else "sr" if "srpski" in label else "hr"
     pairs += 1
     texts, sounds = [], []
     for line in found:

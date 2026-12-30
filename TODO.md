@@ -141,11 +141,17 @@ Left for later:
 
 All twenty-two tests confirmed, the Slovenian ones too. Removed from ISSUES.md: I-341 to I-347.
 
-1. [x] *str.* with a number as *stranica* in Croatian, Serbian and Bosnian (I-348; the commit of this entry)
+1. [x] *str.* with a number as *stranica* in Croatian, Serbian and Bosnian (I-348; 01b477da)
 
 Question, in the fourth test file:
 
-- [ ] For the maintainer: is *str. 7* to be *stranica* or *strana* in Serbian? Both are right there; it is *stranica* now, as in Croatian and Bosnian.
+- [x] For the maintainer: is *str. 7* to be *stranica* or *strana* in Serbian? "strana" (I-348).
+
+## The results of the fifth listening test (2026-12-30)
+
+All nine sentences with *str.* confirmed in Croatian.
+
+1. [x] *str.* as *strana* in Serbian (I-348; the commit of this entry)
 
 ## An eighteenth code review of `beta` (2026-12-29)
 

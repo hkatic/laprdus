@@ -34,6 +34,8 @@ pub(super) struct Titles {
     pub full: &'static str,
     /// npr.
     pub example: &'static str,
+    /// str. without its ending: stranic(a), stran(a).
+    pub page: &'static str,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -81,7 +83,7 @@ pub(super) fn write_out<'a>(text: &'a str, titles: &Titles) -> Cow<'a, str> {
                 last = Some((t.digits_end(t.skip_spaces(to)), case));
                 (from, to, word)
             }),
-            "str" => page(t, begin, word.end, last_page).map(|(from, to, word, case)| {
+            "str" => page(t, begin, word.end, last_page, titles).map(|(from, to, word, case)| {
                 last_page = Some((t.digits_end(t.skip_spaces(to)), case));
                 (from, to, word)
             }),
@@ -191,10 +193,17 @@ fn number_sign(t: Text, begin: usize, end: usize, last: Option<(usize, Case)>) -
     Some((from, stop, word, case))
 }
 
-/// str. with a number as stranica (I-348): Otvori str. 7 is Otvori stranicu 7, na str. 5-7 na
+/// str. with a number as stranica, in Serbian strana (I-348): Otvori str. 7 is Otvori stranicu 7, na str. 5-7 na
 /// stranicama 5-7, ima 240 str. ima 240 stranica, na 7. str. na 7. stranici. What it takes the
 /// place of, the word and its case. Without a number it stays as it is (str. suradnik).
-fn page(t: Text, begin: usize, end: usize, last: Option<(usize, Case)>) -> Option<(usize, usize, String, Case)> {
+fn page(
+    t: Text,
+    begin: usize,
+    end: usize,
+    last: Option<(usize, Case)>,
+    titles: &Titles,
+) -> Option<(usize, usize, String, Case)> {
+    let pages = |case: Case, several: bool| format!("{}{}", titles.page, page_ending(case, several));
     let period = t.at(end) == b'.';
     let stop = if period { end + 1 } else { end };
     let behind = t.skip_spaces(stop);
@@ -258,7 +267,7 @@ fn page(t: Text, begin: usize, end: usize, last: Option<(usize, Case)>) -> Optio
     // The period ends the sentence too: Knjiga ima 240 str. Nova je.
     let ends =
         behind >= t.len() || matches!(t.at(behind), b'\n' | b'\r') || t.is_letter(behind) && !t.lowercase_at(behind);
-    Some((begin, if ends { end } else { stop }, pages(case, several).to_owned(), case))
+    Some((begin, if ends { end } else { stop }, pages(case, several), case))
 }
 
 /// The first of the ordinals that share the noun behind the last, which begins at `begin`: na 12.
@@ -287,15 +296,15 @@ fn first_ordinal(t: Text, begin: usize) -> usize {
     first
 }
 
-/// stranica in its case.
-fn pages(case: Case, several: bool) -> &'static str {
+/// The ending of stranica and of strana.
+fn page_ending(case: Case, several: bool) -> &'static str {
     match (case, several) {
-        (Case::Nominative, false) | (Case::Genitive, true) => "stranica",
-        (Case::Genitive, false) | (Case::Nominative | Case::Accusative, true) => "stranice",
-        (Case::Accusative, false) => "stranicu",
-        (Case::Locative, false) => "stranici",
-        (Case::Instrumental, false) => "stranicom",
-        (Case::Locative | Case::Instrumental, true) => "stranicama",
+        (Case::Nominative, false) | (Case::Genitive, true) => "a",
+        (Case::Genitive, false) | (Case::Nominative | Case::Accusative, true) => "e",
+        (Case::Accusative, false) => "u",
+        (Case::Locative, false) => "i",
+        (Case::Instrumental, false) => "om",
+        (Case::Locative | Case::Instrumental, true) => "ama",
     }
 }
 
