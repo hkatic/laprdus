@@ -661,8 +661,16 @@ fn expand_token(
 /// Whether a word is the English control, the name of a key, with a case ending: its c is k
 /// (the maintainer, 2026-12-29; ISSUES.md I-334), as that of no other English word.
 pub(super) fn is_control(letters: &[char]) -> bool {
+    letters.strip_prefix(&['c', 'o', 'n', 't', 'r', 'o', 'l']).is_some_and(is_ending_of_a_key)
+}
+
+/// Whether a word is what stands on that key, with a case ending: Ctrl, Ctrla.
+fn is_ctrl(letters: &[char]) -> bool {
+    letters.strip_prefix(&['c', 't', 'r', 'l']).is_some_and(is_ending_of_a_key)
+}
+
+fn is_ending_of_a_key(ending: &[char]) -> bool {
     const ENDINGS: [&str; 11] = ["", "a", "u", "e", "i", "om", "em", "ov", "ih", "ima", "oma"];
-    let Some(ending) = letters.strip_prefix(&['c', 'o', 'n', 't', 'r', 'o', 'l']) else { return false };
     ENDINGS.iter().any(|known| eq(ending, known))
 }
 
@@ -672,6 +680,15 @@ pub fn rewrite_foreign(word: &mut Word) {
     let old_marks = std::mem::take(&mut word.marks);
     let mut origin = Vec::with_capacity(spelled.len());
     let mut i = 0;
+    // Ctrl, the key, is its name: kontrol (the maintainer, 2026-12-30; ISSUES.md I-337)
+    if is_ctrl(&spelled) {
+        for (letter, from) in [('k', 0), ('o', 0), ('n', 0), ('t', 1), ('r', 2), ('o', 2), ('l', 3)] {
+            word.w.push(letter);
+            word.marks.push(0);
+            origin.push(from);
+        }
+        i = 4;
+    }
     while i < spelled.len() {
         let c = spelled[i];
         let mark = old_marks.get(i).copied().unwrap_or(0);

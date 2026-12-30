@@ -63,6 +63,8 @@ fn utterance(flags: &str, phones: &str) -> Utterance {
                 // the C++ engine had no lone letters by their sound
                 lone_letter: false,
                 letter_alone: false,
+                letter_apart: false,
+                voiced_onset: false,
                 break_before: bit(7),
                 item_break: bit(8),
                 accent: [Accent::None, Accent::Neutral, Accent::Falling, Accent::Rising][n[2] as usize],

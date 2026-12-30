@@ -8,6 +8,7 @@ pub mod english;
 pub mod formant;
 pub mod frontend;
 pub mod lexicon;
+mod metres;
 pub mod numerals;
 pub mod phonemize;
 mod rulers;

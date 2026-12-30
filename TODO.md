@@ -21,7 +21,6 @@ The maintainer asked for a native add-on for Linda, a fork of NVDA for Linux, wi
 - [x] The driver, the package (`cargo xtask linda`), the guide in four languages, the tests, in a real Linda in a sandbox too (the commit of this entry)
 - [x] Built, tested and installed on the maintainer's computer after every work, the Speech Dispatcher version too, without a password (`scripts/linux-test-build.sh`; "Testing on the Linux machine" in `AGENTS.md`; the commit of this entry)
 - [x] The maintainer's test by ear, 2026-12-28 (`Laprdus test 2026-12-28.txt`): the voice, reading, stopping and pausing, letters, the settings and the languages work, and nothing is missing so far. Confirmed with it and removed from ISSUES.md: I-221, I-224 to I-233, and I-17, I-125 and I-202, whose Slovenian half was left
-- [ ] The six tests of Speech Dispatcher (I-96): the maintainer does them later; they are in every new test file until then
 - [ ] A package for others: built on an older C library (the `ubuntu:22.04` container of the Linux packages) and for aarch64, and its place on the download site and in the nightly builds
 - [ ] The faults its review found in the NVDA add-on for Windows too (I-235)
 - [ ] A graphical configurator for Linux (the maintainer: later)
@@ -75,14 +74,26 @@ Mended with the remarks:
 2. [x] Slovenian: *treh dni, z že, pod tem*, *dva in pol metra*, *iz 18. st.*, *DNA* (I-328 to I-331; the commit of this entry)
 3. [x] *br.* and the titles, *kraj*, *control* (I-332 to I-334; the commit of this entry)
 
-- [ ] What was left empty: Speech Dispatcher and the terminal (I-96, I-256, I-257, I-259, I-265, I-275, I-310, I-313, I-319), in every new test file until then
+## The results of the listening test (2026-12-30)
+
+Confirmed and removed from ISSUES.md: I-96, I-256, I-257, I-313, I-319, I-325 to I-327, I-329, I-330, I-332 to I-334, and parts of I-265, I-310, I-328 and I-331.
+
+Decisions (the maintainer's, 2026-12-30):
+- Speech Dispatcher leaves *@* and the like out at the punctuation mode "none": no fault of Laprdus.
+- *m²* and *m³* are *metara kvadratnih, kubičnih*.
+- A title before a name is read in full, in its gender, and only where it fits; so are other abbreviations.
+- *Ctrl* is *kontrol*.
+
+1. [x] The accent queue and *Wikipedija* (I-335; the commit of this entry)
+2. [x] Titles before a name, *npr., itd.* and their like (I-336; the commit of this entry)
+3. [x] *Ctrl*, Slovenian *1 in pol metra* (I-337, I-338; the commit of this entry)
+4. [x] *5-3=2* through Speech Dispatcher, *1½, m², CO₂* (I-259, I-275; the commit of this entry)
+5. [x] Slovenian *z že, pod tem, DNA* (I-328, I-331; the commit of this entry)
 
 Questions, in the test file:
 
-- [ ] *5 - 3 = 2* with blanks is *pet minus tri = dva* since I-259. A row of the test of I-106 had it as *pet - tri = dva*, a dash without a word. Is the minus right?
-- [ ] *dr. Horvat* is *de er Horvat*. Should it be *doktor Horvat*, now that *dr. sc.* is read out?
-- [ ] *Ctrl*, the key as it is written on it, is said letter by letter in one breath, *ctrl* with a [ts]. Should it be *kontrol*?
-- [ ] For the Slovenian tester: *1 in pol metra* is *ena in pol metra*. Should it be *en in pol* or *poldrugi meter*?
+- [ ] For the maintainer: *bez žene, iz šume* have one long *ž, š* in Croatian, as Slovenian *z že* had until now. Is that right, or is a *z* and an *s* to be heard there too?
+- [ ] For the Slovenian tester: are *dr. Novak, ga. Novak, npr.* to be read in full (*doktor Novak, gospa Novak, na primer*), and *Ctrl* as *kontrol*?
 
 ## An eighteenth code review of `beta` (2026-12-29)
 

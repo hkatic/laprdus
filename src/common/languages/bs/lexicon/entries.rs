@@ -839,7 +839,7 @@ pub(super) static ENTRIES: &[&str] = &[
     // only Serbian or Bosnian writes (HJP, Rečnik Matice srpske, Alić)
     "d/e:te", "vr/e:me", "sv^e:t", "r^e:č", "/ožuj|ak|ka|ku|kom|ci|ke|cima", "pr/osin|ac|ca|cu|cem|ci|ce|cima",
     "/ostare|ti|t|o|la|lo|li|le|vši|ću|ćeš|će|ćemo|ćete", "vešt/in|a|e|i|u|o|om|ama", "posek/otin|a|e|i|u|o|om|ama",
-    "n^ežan", "n/ežna", "n^ežn|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "^osećaj||a|em|i|e|ima",
+    "n^e:žan", "n/e:žna", "n^e:žn|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "^osećaj||a|em|i|e|ima",
     "svetlopl/a:v|a|o|e|u|om", "sv/e:tloplav||i|og|oga|ome|omu|oj|ih|im|ima", "p/obedni|k|ka|ku|kom|če|ci|cima|ke",
     "p/obedničk|i|a|o|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "d^elomičan", "n^ameštaj||a|em|i|e|ima",
     "s/a:vet||a|u|om|i|e|ima", "v^e:rni|k|ka|ku|kom|ke|ci|cima|če",
@@ -1053,8 +1053,8 @@ pub(super) static ENTRIES: &[&str] = &[
     "z^a:štit|a|e|i|u|o|om|ama",
     "posjek/otin|a|e|i|u|o|om|ama",
     "neprav/i:lnost||i|ima", "neprav/i:lnošću",
-    "nj^ežan", "nj/ežna",
-    "nj^ežn|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "nj^e:žan", "nj/e:žna",
+    "nj^e:žn|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "nj/ežnij*",
     "polikl/inik|a|e|u|o|om|ama", "polikl/inici",
     // HRVATSKI! 1/2023, p. 56 marks short stressed i; its notation omits
@@ -2749,6 +2749,36 @@ pub(super) static ENTRIES: &[&str] = &[
     // The titles that are written out (I-332): ekonòmistica, dȍktorica (Školski rječnik),
     // and the Serbian words beside them, as ekonòmist, dȍktor
     "ekon/omistic*", "ekon/omistkinj*", "d^oktoric*", "d^oktork*",
+    // ---- The accent queue and the test results of 30 December 2026 (ISSUES.md I-335) ----
+    // Melodija on the first syllable, as HJP mèlōdija (Školski melòdija); HJP
+    // melódījskī, melòdičan, melòdičnōst, melòdika
+    "m/elodij|a|e|i|u|o|om|ama", "mel/o:dijsk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "mel/odičnost||i|ima", "mel/odičnošću", "mel/odik|a|e|u|o|om|ama",
+    "mel/odici",
+    // slȍvo, slȍva, short but in the genitive plural slȏvā (Koliko je slova: clause.rs)
+    "sl^ova",
+    // HJP póseban, pósebno, pósebnōst, pósebicē
+    "p/o:seban", "p/o:sebn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "p/o:sebnost||i|ima", "p/o:sebnošću", "p/o:sebice",
+    // Horvat's plural and possessive; the cases are in tables/persons.txt (HJP Hòrvat)
+    "h/orvat|e|i|ima", "h/orvatov*",
+    // HJP míca, šápica
+    "m/i:c|a|e|i|u|o|om|ama", "š/a:pic|a|e|i|u|o|om|ama",
+    // Školski mijaúkati, mijàūčē, mijàūk; HJP mjaúkati, mjàūčē (the verbs are in verbs.rs)
+    "mij/auk||a|u|om|e", "mij/auc|i|ima", "mj/auk||a|u|om|e", "mj/auc|i|ima",
+    // nježan, nežan are long, as the maintainer marked them (HJP and Školski
+    // njȅžan); the rest of the adjective is above
+    "nj^e:žnost||i|ima", "nj^e:žnošću", "n^e:žnost||i|ima", "n^e:žnošću",
+    // HJP dírati, dȋrām, dȋrān, Školski dȋrāj; dírnuti, dȋrnēm, dȋrnūt
+    "d^i:r|am|aš|a|amo|ate|aj|ajmo|ajte|an|ana|ano|ani|ane|anu|anog|anoga|anom|anoj|anih|anim|anima",
+    "d^i:rn|em|eš|e|emo|ete|u|ut|uta|uto|ute|utu|utog|utoga|utom|utoj|utih|utim|utima",
+    // Wikipedija on the long e, as the maintainer marked it, like HJP enciklopédija
+    "vikip/e:di|a|e|u|i|om", "vikip/e:dij|a|e|i|u|o|om|ama", "vikip/e:dijin||a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "vikip/e:dijsk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "enciklop/e:dij|a|e|i|u|o|om|ama", "enciklop/e:dijsk|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    // The words that titles and signs are written out with (I-275, I-336): HJP dòcent,
+    // monsìnjōr monsinjóra, velečàsnī, pòkōjnī, izvànredan, vànredan, kvàdrātnī, kùbičnī,
+    // kȕbnī, cȉrka; Školski akadèmkinja
+    "d/ocent||a|u|om|e|i|ima", "akad/emkinj|a|e|i|u|o|om|ama", "mons/injor", "monsinj/o:r|a|u|om|e|i|ima",
+    "veleč/asn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "p/okojn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "izv/anredan", "izv/anredn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "v/anredan", "v/anredn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "kv/adratn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "k/ubičn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "k^ubn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "c^irka",
 ];
 
 /// Words that keep the length after their accent, which the voices otherwise

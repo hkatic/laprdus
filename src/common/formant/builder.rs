@@ -13,7 +13,10 @@ use super::voice::FormantVoice;
 use crate::math::pow2f;
 use crate::params::{INFLECTION_LEVEL_DEFAULT, VoiceParams};
 use crate::prosody::intonation::{Intonation, Syllable};
-use crate::prosody::{ClauseKind, LETTER_GAP_MIN_MS, LETTER_GAP_MS, MINOR_BREAK_STRETCH, Utterance, long_consonant};
+use crate::prosody::{
+    ClauseKind, LETTER_APART_MIN_MS, LETTER_APART_MS, LETTER_GAP_MIN_MS, LETTER_GAP_MS, MINOR_BREAK_STRETCH, Utterance,
+    long_consonant,
+};
 
 const SCHWA_F: [f32; 3] = [500.0, 1380.0, 2600.0];
 
@@ -96,6 +99,12 @@ const VOICED_SIBILANT_TILT: f32 = 10.0;
 /// (ISSUES.md I-328): how much longer and how much stronger it is than elsewhere.
 const SLOVENIAN_H_LENGTH: f32 = 1.45;
 const SLOVENIAN_H_STRENGTH: f32 = 1.50;
+/// A long stop over the border of a word (pod tem, od doma): the share of its closure that has
+/// the voice of a d before a t, and how much stronger it is released, as after the higher
+/// pressure of a long closure. All length and no sound, it was heard as a gap (the tester,
+/// 2026-12-30; ISSUES.md I-328).
+const VOICED_ONSET: f32 = 0.45;
+const LONG_STOP_BURST: f32 = 1.45;
 const V_DEVOICED_AV: f32 = 0.5;
 const V_DEVOICED_AF: f32 = 1.5;
 
@@ -914,6 +923,10 @@ impl<'a> ClauseBuilder<'a> {
             // (Plan A: the letter begins of its own)
             let gap = self.rate(LETTER_GAP_MS, LETTER_GAP_MIN_MS);
             self.add_seg(Ph::Sil, SegKind::Plain, i, gap).av = 0.0;
+        } else if self.ph[i].letter_apart && !self.singing {
+            // (Slovenian de-en-a)
+            let gap = self.rate(LETTER_APART_MS, LETTER_APART_MIN_MS);
+            self.add_seg(Ph::Sil, SegKind::Plain, i, gap).av = 0.0;
         }
     }
 
@@ -1205,6 +1218,19 @@ impl<'a> ClauseBuilder<'a> {
                     }
 
                     let noise = Some(self.noise_for(p.ph, None));
+                    if p.voiced_onset {
+                        // pod tem: the voice of the d, dying away as the pressure rises
+                        let bar = closure * VOICED_ONSET;
+                        closure -= bar;
+                        let cl = self.add_seg(p.ph, SegKind::Closure, i, bar);
+                        cl.av = VOICE_BAR_AV;
+                        cl.tilt = 22.0;
+                        cl.f0_shift = -0.8;
+                        cl.noise = noise;
+                        if labial {
+                            cl.bw[0] = 250.0;
+                        }
+                    }
                     let cl = self.add_seg(p.ph, SegKind::Closure, i, closure);
                     if voiced {
                         // Voice bar: low-frequency murmur during the closure,
@@ -1251,6 +1277,7 @@ impl<'a> ClauseBuilder<'a> {
 
                     let rel = self.add_seg(p.ph, SegKind::Release, i, release);
                     rel.burst = (if p.ph == Ph::D { D_BURST } else { 1.0 })
+                        * (if p.is_long && !weak_release { LONG_STOP_BURST } else { 1.0 })
                         * def.af
                         * (if voiced && !labial { 0.90 } else { 1.0 })
                         * (if !weak_release {

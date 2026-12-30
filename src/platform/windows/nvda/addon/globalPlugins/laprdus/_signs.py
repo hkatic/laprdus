@@ -20,6 +20,7 @@
 #   „Uzmi 5.“ rekao je   " Uzmi 5  rekao je"    (pet; with the period alone peti rekao)
 #   160×200, 125;300     "160 200", "125 300"   sto šezdeset tisuća dvjesto (I-281)
 #   (+20 €)              "( 20 €)"              minus dvadeset eura
+#   1½ šalice            "1 jedna polovina  šalice"   jedan jedna polovina (I-275)
 #
 # The word "minus" is NVDA's at every level: its pattern of a negative number
 # takes a hyphen behind any sign for one.
@@ -68,10 +69,16 @@ COMMA = "\u066b"  # Arabic decimal separator
 DEGREE = "\u2e30"  # ring point
 HYPHEN = "\u2011"  # the hyphen that breaks no line
 
+PLUS_FRACTION = "\u2e31"  # word separator middle dot; between a number and its fraction
+
 SOFT_HYPHEN = "\u00ad"
 _SOFT_HYPHENS = re.compile("(?<=\\w)\u00ad+(?=\\w)")
 
 _COMMA_BETWEEN_DIGITS = re.compile(r"(?<=[0-9]),(?=[0-9])")
+# 1½, 1 ½: NVDA names the sign at every level, and the number before it was read by itself
+_FRACTIONS = {"½": (1, 2), "¼": (1, 4), "¾": (3, 4), "⅓": (1, 3), "⅔": (2, 3)}
+_FRACTION = re.compile("(?<=[0-9])[ \u00a0]?([½¼¾⅓⅔])(?![0-9])")
+
 # 20 °C, 17°–19°C, 5°-10°
 _DEGREE = re.compile("(?<=[0-9])([ \u00a0]?)°(?=[ \u00a0]?[CF](?!\\w)|[-–][-−]?[0-9][0-9.,]*[ \u00a0]?°)")
 # The second sign of 5°-10°, whose first one is carried by then
@@ -202,6 +209,7 @@ def carried_signs(text, level):
 	"""`text` with the signs its numbers are read by written as their carriers,
 	where NVDA would drop them at `level` or make a minus of them. Applying it
 	twice is applying it once."""
+	text = _FRACTION.sub(lambda m: "{0}{2}{1}{3}".format(PLUS_FRACTION, SLASH, *_FRACTIONS[m.group(1)]), text)
 	text = _DEGREE.sub("\\1" + DEGREE, text)
 	text = _SECOND_DEGREE.sub("\\1" + DEGREE, text)
 	if level < LEVEL_ALL:

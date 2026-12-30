@@ -477,7 +477,7 @@ fn slovenian_spellings_told_apart_by_the_clause_november_2026() {
             ("Otrok ne je", "Otr'Ok nE j'é:"),
             ("naj ne je", "naj nE j'é:"),
             ("On rad je", "'On r'at j'é:"),
-            ("On je z žlico", "'On j'é: žl'i:cO"),
+            ("On je z žlico", "'On j'é: z žl'i:cO"),
             ("ki je z vilicami", "ki j'é: z v'i:licami"),
             ("On je priden", "'On jE pr'i:dən"),
             ("Ona je zelo pametna", "'O:na jE zEl'ó: p'a:mEtna"),

@@ -604,6 +604,9 @@ def test_signs():
         ("Popust od 20% - 49,99 €", "Popust od 20%s - 49,99 €" % r, 200),
         ("Popust od 20 % – €50", "Popust od 20 %s – €50" % r, 200),
         ("70%-tni alkohol", "70%s-tni alkohol" % r, 200),
+        # A fraction behind a number, which every level names by itself (I-275)
+        ("Dodaj 1½ šalicu", "Dodaj 1\u2e311%s2 šalicu" % s, 1000),
+        ("2 ¾ litre, ½ kg", "2\u2e313%s4 litre, ½ kg" % s, 1000),
         ("5 %-na raztopina", "5 %s-na raztopina" % r, 200),
         ("70%-en alkohol", "70%s-en alkohol" % r, 200),
         ("20$-30$", "20$%s30$" % h, 200),

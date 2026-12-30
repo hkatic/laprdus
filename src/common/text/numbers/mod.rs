@@ -66,9 +66,11 @@ pub(crate) fn restore_carried_signs(text: &str) -> Cow<'_, str> {
             || CARRIED_DEGREES.contains(&c)
             || CARRIED_HYPHENS.contains(&c)
     };
-    if !text.contains(carried) {
-        return Cow::Borrowed(text);
+    let joined = signs::join_fractions(text);
+    if !joined.contains(carried) {
+        return joined;
     }
+    let text = &*joined;
     // What a period at the end of a clause or a quotation stands before (1., 2. i 3., 10.-15. svibnja,
     // „do 18.2.“); a blank is what NVDA makes of the quotation mark
     let ends = |c: char| {
@@ -283,6 +285,12 @@ pub(crate) trait Grammar: Sync {
         None
     }
 
+    /// The text with its square and cubic metres in words, before `sign_words()` reads the
+    /// signs one by one; nothing where the language leaves them to it.
+    fn write_metres<'a>(&self, text: &'a str) -> Cow<'a, str> {
+        Cow::Borrowed(text)
+    }
+
     /// The words of a range of amounts whose currency stands before the first
     /// (€5–10); nothing where the language has none for it.
     fn currency_range(&self, _r: &NumberReader, _t: Text, _start: usize, _range: &PriceRange) -> Option<String> {
@@ -481,7 +489,9 @@ impl NumberReader {
         if let Some(read) = self.grammar.read_text(text, false) {
             return read;
         }
-        // 1½, m², CO₂
+        // 65 m², 10 €/m²
+        let text = &*self.grammar.write_metres(text);
+        // 1½, CO₂
         let signs = self.grammar.sign_words().map(|words| signs::write_out(text, words));
         let text = signs.as_deref().unwrap_or(text);
         // www.zagreb.hr: its periods end no sentence
@@ -686,6 +696,7 @@ impl NumberReader {
         if let Some(read) = self.grammar.read_text(text, true) {
             return read;
         }
+        let text = &*self.grammar.write_metres(text);
         let signs = self.grammar.sign_words().map(|words| signs::write_out(text, words));
         let text = signs.as_deref().unwrap_or(text);
         let text = &*mark_periods(text);

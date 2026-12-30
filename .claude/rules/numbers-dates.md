@@ -269,8 +269,20 @@ Tests: the ten from `a_number_agrees_across_a_conjunction` on in
   missing, since a screen reader takes those between two letters away (*dr sc.*, *br 5*). The case
   is the preposition's (*s dr. sc. Anom*), else what the name shows; the gender is the given
   name's (`person()`: *Ivana Horvat* a woman, *Ivana Horvata* a man in the genitive). What differs
-  between the languages is `Titles`, in their `numerals.rs`. Every other abbreviation is read as
-  it is written (*dr. Horvat, npr., km*), and all of them in Slovenian but the century.
+  between the languages is `Titles`, in their `numerals.rs`.
+- **A title before a name** (`hr`, `sr`, `bs`; I-336, the maintainer's answers of 2026-12-30, "Sam
+  zaključi gdje bi pasalo a gdje ne bi"): `before_a_name()` in `written_out.rs` for *dr., prof., doc.,
+  akad., ing., mr., izv. prof., red. prof., g., gosp., gđa, gđica, mons., vlč., preč., pok.* and *sv.*,
+  with the gender of `person()` and the case of the word before it or of the name (*otkriće dr.
+  Vučića*, *Ulica dr. F. Tuđmana*). **Only where a name follows** (*akad. god., i dr.*) or, for
+  *prof.* and *ing.*, stands before a comma. *Mr. Bean* and *DR Kongo* are other things; *gđa* and its
+  cases are always read out. A period behind a name ends the sentence, so the first word of the next
+  is no name (`names_after()`).
+- **Abbreviations of one reading** (`of_one_reading()`, I-336): *npr., itd., itsl., tj., odn., cca,
+  i sl., i dr.*, in small letters, everywhere but in an address. *i dr.* is *i drugi, i drugih* behind
+  names, *i drugo* behind things, and a doctor where one was named before or a surname follows.
+- Every other abbreviation is read as it is written (*km, tzv., str., ul., god.*), and all of them
+  in Slovenian but the century: the tester is asked first.
 - **Centuries in Roman numerals** (I-218): `roman::centuries()` (`numbers/roman.rs`) writes them
   as *19.* before anything else, by the `CENTURIES` of the language (its nouns, what joins two
   numerals, whether the period may be missing). Only before the noun, or joined to a numeral
@@ -377,6 +389,15 @@ grammar, `spacing::close()`, then the numbers. Each writes a form that the rules
   the rules know; the words are the language's `SIGNS` (`SignWords`). Behind a letter a fraction is
   none (a text in the wrong code page has them), a small figure behind a word or a year a footnote,
   and two small digits behind an hour are its minutes (*od 8⁰⁰ do 16⁰⁰ sati*).
+- **Square and cubic metres** (`hr`, `sr`, `bs`; I-275, the maintainer's answer of 2026-12-30):
+  `metres.rs`, one text in the three folders, through `Grammar::write_metres()` before anything
+  else: *65 m²* and *65 m2* are *65 metara kvadratnih*, *€/m²* *po metru kvadratnom*, *m³* *kubičnih*
+  (`sr`, `bs` *kubnih*), with *dm, cm, mm, km* too. Slovenian keeps *m na kvadrat*.
+- **A fraction that comes in pieces** (I-275): Speech Dispatcher's server writes *1½* as *11⁄2* (NFKC)
+  and NVDA and Linda name ½ by their tables. `join_fractions()` in `signs.rs` puts the first
+  together, and the add-ons carry a number with a fraction as *1⸱1／2* at every level.
+- **Slovenian one and two and a half** (I-329, I-338): `one_and_a_half()`, `two_and_a_half()`: *en
+  in pol metra, ena in pol ure, pred eno in pol ure, dva in pol metra*.
 - **Minus** (I-259): `read_glued_minus()` for a minus glued behind *=, <, >, (* and the like;
   `formulas.rs` for a calculation, solved (*5-3=2*) or with an equals sign before it that no name
   longer than a letter stands before (*x = 10 - 4*, not *id=50-3*). *5-3* alone is a range or a score.
@@ -543,7 +564,8 @@ clause, `languages/sl/marks.rs`):
   and before a number that follows an address (`A20 5` is not A25). Not at the
   head of a clause, not after a preposition or conjunction (`u A1`,
   `od A1 do B5`, `v A1`; `leans_on_next()`), not in a range or formula
-  (`A1:B5`, `=A1+B2`). It was the short pause until 2026-11-10: NVDA sends a
+  (`A1:B5`, `=A1+B2`), and since 2026-12-30 not in the middle of a sentence (`Plin CO2 je`,
+  `vitamin B12 je`; `ends_an_item()`): the maintainer heard a pause there without a reason. It was the short pause until 2026-11-10: NVDA sends a
   cell as `Marjan   A17  ` (two items of one sequence, two spaces after each,
   joined by the driver), the engine paused for 54 ms at NVDA's rate 60, and
   the listener heard no pause in Excel. And still none after that: the
@@ -709,8 +731,9 @@ NVDA names (checked in the hr, sr, bs, sl and en tables, symbols and CLDR), and
   sign it is the one accounts write a negative amount in.
 - **The user's punctuation level decides which signs are named**; the add-on only
   sees to it that the number is read right. A lone `20 %`, a plus and an equals sign
-  are NVDA's. So are the signs of `signs.rs`: *65 m²* is *65 em* and *1½* is *jedan jedna
-  polovina* there with the punctuation off, and stays so. The maintainer's decision of
+  are NVDA's. So are the signs of `signs.rs`: *65 m²* is *65 em* there with the punctuation
+  off, and stays so (*1½* is carried since 2026-12-30: NVDA named the half at every level, *jedan
+  jedna polovina*). The maintainer's decision of
   2026-12-29: other synthesizers do not say them either with the punctuation set to none.
 - **The end of a sentence** (I-325) is not carried but gets a blank behind it: NVDA leaves *.* and
   *!* alone before a blank and before ” " ' ), and drops them before an emoji, “ « » and the other

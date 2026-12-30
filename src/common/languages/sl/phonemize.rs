@@ -9,7 +9,7 @@
 
 use super::lexicon::{F_CLOSE, F_L, F_LONG, F_OPEN, F_SCHWA, F_STRESS, F_W, Lexicon, builtin_lexicon, read_notation};
 use super::readings::split_compound_numeral;
-use crate::formant::phones::{Ph, Phone};
+use crate::formant::phones::{Ph, PhClass, Phone};
 use crate::text::frontend::letters::{
     MARK_LONG, MARK_RISE, MARK_STRESS, consonant_phone, ends_with, ends_with_any, is_one_of, is_vowel_letter,
     starts_with,
@@ -1007,6 +1007,10 @@ pub fn assimilate(phones: &mut Vec<Phone>, word_is_clitic: &[bool]) {
             }
             phone.ph = voiceless_of(phone.ph);
         }
+        // The d of pod tem, whose voice begins the long t (see below)
+        let ph = phones[i].ph;
+        phones[i].voiced_onset =
+            ph.class() == PhClass::Stop && next.is_some_and(|next| next.ph == ph && bound(&this, &next));
     }
 
     for i in (1..phones.len()).rev() {
@@ -1020,9 +1024,12 @@ pub fn assimilate(phones: &mut Vec<Phone>, word_is_clitic: &[bool]) {
         if left.ph.is_obstruent() && right.ph.is_obstruent() {
             left.ph = if right.ph.def().voiced { voiced_of(left.ph) } else { voiceless_of(left.ph) };
         }
-        // s, z before š, ž, č, dž are š, ž (s časom [ščasom], iz šole
-        // [išole]: § 696)
-        if matches!(right.ph, Ph::Sh | Ph::Zh | Ph::Ch | Ph::Dzh) {
+        // s, z before š, ž, č, dž are š, ž (s časom [ščasom]: § 696). Over the border of
+        // a word a z and an s stay before ž and š, whatever the Pravopis has (iz šole
+        // [išole]): one long ž was heard as a doubled ž and not as z že (the tester,
+        // 2026-12-30; ISSUES.md I-328)
+        let same_manner = matches!(right.ph, Ph::Sh | Ph::Zh);
+        if matches!(right.ph, Ph::Ch | Ph::Dzh) || same_manner && left.word == right.word {
             left.ph = match left.ph {
                 Ph::S => Ph::Sh,
                 Ph::Z => Ph::Zh,
@@ -1046,6 +1053,7 @@ pub fn assimilate(phones: &mut Vec<Phone>, word_is_clitic: &[bool]) {
         if left.ph == right.ph && left.ph.is_obstruent() && left.word != right.word && bound(&left, &right) {
             phones[i + 1].word_start |= left.word_start;
             phones[i + 1].is_long = true;
+            phones[i + 1].voiced_onset = left.voiced_onset;
             phones.remove(i);
         } else {
             i += 1;

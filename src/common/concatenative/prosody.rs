@@ -14,7 +14,10 @@ use crate::params::{
     VoiceParams,
 };
 use crate::prosody::intonation::{Intonation, Syllable};
-use crate::prosody::{ClauseKind, LETTER_GAP_MIN_MS, LETTER_GAP_MS, MINOR_BREAK_STRETCH, Utterance, long_consonant};
+use crate::prosody::{
+    ClauseKind, LETTER_APART_MIN_MS, LETTER_APART_MS, LETTER_GAP_MIN_MS, LETTER_GAP_MS, MINOR_BREAK_STRETCH, Utterance,
+    long_consonant,
+};
 
 /// Duration factor of a word that is one vowel (i, a, u, o), as in the
 /// formant voices: a syllable of its own, not a shortened clitic vowel.
@@ -399,11 +402,12 @@ pub fn plan_clause<'a>(
         // One-vowel words also keep their separation next to /j/.
         let hiatus = i > 0 && needs_vowel_separation(&ph[i - 1], p);
         let word_gap = i > 0 && p.word_start && (p.prominence >= 1 || hiatus) && prev_is_unit;
-        if word_gap || p.word_pause {
+        if word_gap || p.word_pause || p.letter_apart {
             // The user's pause between words takes the place of the gap
             let gap_ms = match (word_gap, p.letter_alone) {
                 (true, true) => rate(LETTER_GAP_MS, LETTER_GAP_MIN_MS),
                 (true, false) => rate(WORD_GAP_MS, WORD_GAP_MIN_MS),
+                _ if p.letter_apart => rate(LETTER_APART_MS, LETTER_APART_MIN_MS),
                 _ => 0.0,
             };
             let pause_ms = if p.word_pause { utt.word_pause_ms as f32 } else { 0.0 };

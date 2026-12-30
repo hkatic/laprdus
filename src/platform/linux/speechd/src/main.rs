@@ -97,9 +97,54 @@ fn message_text(text: &str, message_type: MessageType, spelled: bool) -> (Cow<'_
     let markup = text.len() > 1 && text.starts_with('<') && text.ends_with('>');
     match message_type == MessageType::Text || markup {
         true if spelled => (decode_entities(&strip_ssml_tags(text)).into(), Markup::Plain),
-        true => (text.into(), Markup::Ssml),
+        true => (equals_signs(text), Markup::Ssml),
         false => (text.into(), Markup::Plain),
     }
+}
+
+/// The text with the equals sign of a subtraction that Speech Dispatcher made a blank of:
+/// at the punctuation mode "none" its symbol tables take = + and * out of every text before a
+/// module gets it (`insert_symbols()` in its `src/server/symbols.c`), and 5-3=2, here
+/// `5-3 2`, was *pet tri dva* (ISSUES.md I-259). The sum itself
+/// says that the sign was there: only where the third number, at the end of a clause, is what
+/// is left of the first is it put back. A sum or a product leaves no sign at all to go by.
+fn equals_signs(text: &str) -> Cow<'_, str> {
+    const LONGEST: usize = 12;
+    let mut out = String::new();
+    let mut copied = 0;
+    for (hyphen, sign) in text.char_indices().filter(|&(_, c)| matches!(c, '-' | '\u{2212}')) {
+        let (before, after) = (&text[copied.min(hyphen)..hyphen], &text[hyphen + sign.len_utf8()..]);
+        let blank = before.ends_with(' ') && after.starts_with(' ');
+        let (before, after) = if blank { (&before[..before.len() - 1], &after[1..]) } else { (before, after) };
+        let first = &before[before.trim_end_matches(|c: char| c.is_ascii_digit()).len()..];
+        let begins = !before[..before.len() - first.len()]
+            .ends_with(|c: char| c.is_alphanumeric() || matches!(c, '.' | ',' | '/' | '-' | ':' | '\u{2212}' | '_'));
+        let digits = |text: &str| text.bytes().take_while(u8::is_ascii_digit).count();
+        let second = &after[..digits(after)];
+        let behind = &after[second.len()..];
+        let result = behind.trim_start_matches(' ');
+        let blanks = behind.len() - result.len();
+        let third = &result[..digits(result)];
+        let rest = result[third.len()..].trim_start_matches(' ');
+        let ends = match rest.chars().next() {
+            Some('.' | ',') => !rest[1..].starts_with(|c: char| c.is_alphanumeric()),
+            Some(c) => matches!(c, '<' | ';' | '!' | '?' | ')'),
+            None => true,
+        };
+        let number = |digits: &str| digits.parse::<i64>().ok().filter(|_| digits.len() <= LONGEST);
+        let (Some(first), Some(second), Some(third)) = (number(first), number(second), number(third)) else { continue };
+        if begins && ends && (1..=3).contains(&blanks) && first - second == third {
+            let at = text.len() - behind.len();
+            out.push_str(&text[copied..at]);
+            out.push_str(" = ");
+            copied = at + blanks;
+        }
+    }
+    if copied == 0 {
+        return Cow::Borrowed(text);
+    }
+    out.push_str(&text[copied..]);
+    Cow::Owned(out)
 }
 
 /// Text without its markup.
@@ -856,6 +901,34 @@ mod tests {
         assert!(fast.len() < plain.len());
         let paused = render(&mut engine, "<speak>Dobar dan.<break time='500ms'/></speak>", MessageType::Text);
         assert_eq!(paused.len(), plain.len() + 11_025);
+    }
+
+    /// Speech Dispatcher takes the = of 5-3=2 before the module gets it (ISSUES.md I-259)
+    #[test]
+    fn the_equals_sign_of_a_subtraction_comes_back() {
+        for (text, meant) in [
+            ("<speak>5-3 2</speak>", "<speak>5-3 = 2</speak>"),
+            ("<speak>5 - 3   2</speak>", "<speak>5 - 3 = 2</speak>"),
+            ("<speak>10\u{2212}4 6. 12 - 5   7, da</speak>", "<speak>10\u{2212}4 = 6. 12 - 5 = 7, da</speak>"),
+        ] {
+            assert_eq!(equals_signs(text), meant);
+        }
+        for text in [
+            "Od 5-3 3",
+            "5-3 2 sata",
+            "10-5 5.a",
+            "a10-5 5",
+            "1.10-5 5",
+            "8-10 2",
+            "3-5 2",
+            "10-2-3 5",
+            "5- 3 2",
+            "5-3    2",
+            "98765432109876-1 98765432109875",
+            "-",
+        ] {
+            assert_eq!(equals_signs(text), text);
+        }
     }
 
     #[test]

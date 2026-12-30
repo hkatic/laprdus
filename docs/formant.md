@@ -1943,8 +1943,9 @@ language (`rules()`, the `Frontend` there).
   voicing assimilation, and there is no final devoicing (Slovenian has it:
   section 4a).
 - **Abbreviations** with no vowel and short all-caps tokens are spelled out
-  (HR, USB, NVDA). None is expanded (since October 2026; *dr.* was *doktor*,
-  *npr.* *na primjer*, *km* *kilometara* before): they are read as written,
+  (HR, USB, NVDA). The front end expands none (since October 2026): they are read as written,
+  but for the titles and the abbreviations of one reading that the number reader writes out
+  before it (*dr. Horvat, npr.*: section 5, I-336),
   and a word whose only syllable would be a final *r* (*dr, mr, str, npr*)
   is spelled, as no native word ends in a syllabic r after consonants alone
   (*prst, vrt, rt* keep theirs). A token of four or five capitals whose
@@ -1976,7 +1977,9 @@ language (`rules()`, the `Frontend` there).
   agency in capitals behind its own words (*IZVOR: STA*; I-219, 28 December 2026).
   *DNA* is the acid or the genitive of *dno* by its sentence (the maintainer's answer of
   28 December 2026; in Slovenian since the tester's of 29 December, who asked to mind *iz dna
-  duše*: I-331, spelled there also alone and behind a preposition). In a
+  duše*: I-331, spelled there also alone and behind a preposition). Inside a Slovenian acronym a
+  silence of 26 ms stands before a vowel that begins a letter's name (*de-en-a*;
+  `LETTER_APART_MS`), since the tester still heard *djenaa* on 30 December. In a
   sentence of small letters it is spelled, but behind *do, dno, ispod* and the like; in a text of capitals it
   is the word, but next to a word of the acid (*DNA TEST, ANALIZA DNA*); alone it is
   the word. Read on the encyclopedias of the three languages: 201 of 201 sentences
@@ -2857,6 +2860,12 @@ so the reading gives them a noun's strength itself (*PIN kod* was 25 ms short).
 
 Tests: `luka_suma_and_kod_are_told_apart` (`src/common/languages/tests.rs`),
 `a_code_at_the_end_of_a_sentence_is_as_strong_as_any_noun` (`tests/formant.rs`).
+
+**The accent queue, 30 December 2026** (I-335). *mèlodija, prèskoči, pȍseban, njȇžan,
+mijáukati* and their families, *Hòrvat* in every case but the vocative, *slȏvā* and *nȗlā* behind a
+word of quantity (*broj slova*, *deset nula*) and short elsewhere (*do zadnjeg slova*), *preskoči*
+the command by default as *uključi* is, and *Wikipédija, enciklopédija* from the listening test. The
+forms are in `tests/accents/confirmed.txt`, `letters_and_zeros()` and `zeros()` in `clause.rs`.
 
 **The third accent queue, 23 December 2026.**
 
@@ -6020,7 +6029,14 @@ that *l* and *v* become.
   seznama* was *izberi seznama*). The long one has 1.6 times the length of a
   single one (`LONG_CONSONANT`), what two equal ones in a word have together, and a stop or
   a *z, ž* 2.05 times (`long_consonant()`): the tester heard *s seznama* as right and the *d* of
-  *pod tem* and the *z* of *z že* as lost (29 December 2026, I-328).
+  *pod tem* and the *z* of *z že* as lost (29 December 2026, I-328). On 30 December the length
+  was found not to be the point: *z že* was heard as a doubled *ž*, and *d* and *t* as neither
+  fluent nor loud. So a *z* and an *s* over the border of a word keep their place before *ž* and
+  *š* (*z že* [zʒe], *iz šole* [sʃ], against § 696), 55 ms of [z] with its hiss above 5 kHz; and the
+  closure of *pod tem*, until then 130 ms of silence, begins with the voice of the *d* for 45 % of
+  its length (`VOICED_ONSET`), is 1.85 times as long as one and released 3 dB stronger
+  (`LONG_STOP_BURST`). The voice and the release hold in Croatian, Serbian and Bosnian too (*pod
+  tim*), where the maintainer asked to look after the same.
 - **h before a consonant** (*do treh dni*): the tester heard it as weak. It was 45 ms between the
   vowel and the closure of the *d*, with its friction 11 to 15 dB under the vowel's upper bands.
   It is 1.45 times as long and 3.5 dB stronger now, in Slovenian only (`SLOVENIAN_H_LENGTH`,
@@ -8900,7 +8916,12 @@ st. 2.*, a law's). In Croatian, Serbian and Bosnian the abbreviation is read out
 osamnaestog stoljeća*; I-215), and since 29 December 2026 in Slovenian too (*iz osemnajstega
 stoletja*, *v enajstem stoletju*; the tester, I-330). In Croatian, Serbian and Bosnian *br.*
 before a number and the academic titles are read out as well (*u broju pet*, *doktorica znanosti
-Ana Horvat*; I-332, `written_out.rs`); every other abbreviation is read as it is written.
+Ana Horvat*; I-332, `written_out.rs`), and since 30 December every title or form of address before
+a name (*s doktorom Horvatom, gospođa Kos, crkva svetog Marka*) and *npr., itd., itsl., tj., odn.,
+cca, i sl., i dr.* (I-336); every other abbreviation is read as it is written. *65 m²* is *65 metara
+kvadratnih* there (`metres.rs`). Slovenian *1 in pol* agrees as *2 in pol* does: *en in pol metra*,
+*pred eno in pol ure* (I-338), a decision until the tester has heard it. SSKJ explains *poldrugi* by
+*en in pol*, and the parliament's records have *samo en in pol metra*.
 
 A Roman numeral up to 39 is read as the ordinary number (28 December 2026, I-218, I-220):
 *u XIX. stoljeću* u devetnaestom, *II. svjetski rat* drugi, *Glava III. Ustava* glava treća,

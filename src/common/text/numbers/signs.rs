@@ -47,6 +47,63 @@ fn last_number(text: &str) -> &str {
     text[begin..].trim_start_matches(['.', ','])
 }
 
+/// A bar between the figures of a fraction: what normalization makes of ½, 1⁄2.
+const FRACTION_SLASH: char = '\u{2044}';
+/// What the add-on writes between a number and its fraction, 1½ as 1⸱1／2: a screen reader
+/// names the ½ itself (*jedan jedna polovina*), and its table knows neither sign.
+const CARRIED_PLUS: char = '\u{2E31}';
+const CARRIED_BAR: char = '\u{FF0F}';
+
+/// The fractions that were taken apart on their way here, as the signs they were: 11⁄2, which
+/// Speech Dispatcher makes of 1½ (it normalizes every text, NFKC), and 1⸱1／2. Until 2026-12-30
+/// the first was *jedanaest dva* (ISSUES.md I-275).
+pub(super) fn join_fractions(text: &str) -> Cow<'_, str> {
+    if !text.contains([FRACTION_SLASH, CARRIED_PLUS]) {
+        return Cow::Borrowed(text);
+    }
+    const SIGNS: [(&str, &str, char); 5] =
+        [("1", "2", '½'), ("1", "4", '¼'), ("3", "4", '¾'), ("1", "3", '⅓'), ("2", "3", '⅔')];
+    let digits = |text: &str| text.bytes().take_while(u8::is_ascii_digit).count();
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find([FRACTION_SLASH, CARRIED_PLUS]) {
+        out.push_str(&rest[..at]);
+        let carried = rest[at..].starts_with(CARRIED_PLUS);
+        let sign = if carried { CARRIED_PLUS } else { FRACTION_SLASH };
+        let mut behind = &rest[at + sign.len_utf8()..];
+        let mut above = String::new();
+        if carried {
+            above.push_str(&behind[..digits(behind)]);
+            let bar = behind[above.len()..].strip_prefix([CARRIED_BAR, '/']);
+            if !out.ends_with(|c: char| c.is_ascii_digit()) || above.is_empty() || bar.is_none() {
+                out.push(sign);
+                rest = behind;
+                continue;
+            }
+            behind = bar.unwrap_or(behind);
+        }
+        let below = &behind[..digits(behind)];
+        let known = SIGNS
+            .iter()
+            .find(|(top, bottom, _)| *bottom == below && if carried { *top == above } else { out.ends_with(top) });
+        match known {
+            Some(&(top, _, fraction)) => {
+                if !carried {
+                    out.truncate(out.len() - top.len());
+                }
+                out.push(fraction);
+                behind = &behind[below.len()..];
+            }
+            // 5⁄8 is 5/8
+            None if carried => out.push_str(&format!(" {above}/")),
+            None => out.push('/'),
+        }
+        rest = behind;
+    }
+    out.push_str(rest);
+    Cow::Owned(out)
+}
+
 /// The text with its signs in words.
 pub(super) fn write_out<'a>(text: &'a str, words: &SignWords) -> Cow<'a, str> {
     let is_sign = |c: char| {
@@ -202,25 +259,41 @@ mod tests {
     use crate::text::numbers::NumberReader;
 
     #[test]
+    fn fractions_taken_apart_are_joined() {
+        for (text, joined) in [
+            ("Dodaj 11⁄2 šalicu", "Dodaj 1½ šalicu"),
+            ("Dodaj 1⁄2 šalice", "Dodaj ½ šalice"),
+            ("213⁄4 i 12⁄3", "21¾ i 1⅔"),
+            ("5⁄8 cola", "5/8 cola"),
+            ("1⸱1／2 šalicu", "1½ šalicu"),
+            ("21⸱3/4", "21¾"),
+            ("a⸱b, 1⸱2", "a⸱b, 1⸱2"),
+            ("⁄", "/"),
+        ] {
+            assert_eq!(super::join_fractions(text), joined, "{text}");
+        }
+    }
+
+    #[test]
     fn signs_of_amounts_are_said() {
         for (language, text, words) in [
             (Croatian, "Dodaj ½ žlice i 1½ kg", "Dodaj pola žlice i jedan i pol kg"),
             (Croatian, "1 ½ šalica", "jedna i pol šalica"),
             (Croatian, "¾ sata, ¼ litre", "tri četvrt sata, četvrt litre"),
-            (Croatian, "stan od 65 m²", "stan od šezdeset pet m na kvadrat"),
-            (Croatian, "10 m³, x², 5², 10⁶", "deset m na treću, x na kvadrat, pet na kvadrat, deset na šest"),
-            (Croatian, "65m², 100 cm²", "šezdeset pet m na kvadrat, sto cm na kvadrat"),
+            (Croatian, "stan od 65 m²", "stan od šezdeset pet metara kvadratnih"),
+            (Croatian, "10 m³, x², 5², 10⁶", "deset metara kubičnih, x na kvadrat, pet na kvadrat, deset na šest"),
+            (Croatian, "65m², 100 cm²", "šezdeset pet metara kvadratnih, sto centimetara kvadratnih"),
             (Croatian, "10⁻⁶ i 2³²", "deset na minus šest i dva na trideset dva"),
             (Croatian, "Ukupno 2021¹", "Ukupno dvije tisuće dvadeset jedan ¹"),
             (Croatian, "20 ℃ i 20 ºC", "dvadeset stupnjeva Celzija i dvadeset stupnjeva Celzija"),
-            (Serbian, "100 км²", "sto км na kvadrat"),
+            (Serbian, "100 км²", "sto kilometara kvadratnih"),
             (Croatian, "5 µg, 1 μg, 100µA", "pet mikro g, jedan mikro g, sto mikro A"),
             (Croatian, "2 × 3", "dva puta tri"),
             (Croatian, "1 ‰, 2 ‰, 0,5 ‰", "jedan promil, dva promila, nula zarez pet promila"),
             (Serbian, "1½ šolja", "jedna i po šolja"),
-            (Serbian, "10 m³", "deset m na treći"),
+            (Serbian, "10 m³", "deset metara kubnih"),
             (Bosnian, "⅔ šolje", "dvije trećine šolje"),
-            (Slovenian, "½ skodelice, 1½ kg", "pol skodelice, ena in pol kg"),
+            (Slovenian, "½ skodelice, 1½ kg", "pol skodelice, en in pol kg"),
             (Slovenian, "3 ‰, 5 ‰", "trije promili, pet promilov"),
         ] {
             assert_eq!(NumberReader::new(language).convert_numbers(text), words, "{language:?} {text}");

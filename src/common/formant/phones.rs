@@ -943,6 +943,11 @@ pub struct Phone {
     /// The vowel letter that is a name, behind a word: the A of Plan A nije uspio. It
     /// begins anew (`letter_gap_ms()`).
     pub letter_alone: bool,
+    /// The vowel that a letter's name begins with inside a Slovenian acronym: de-en-a.
+    pub letter_apart: bool,
+    /// A long voiceless stop over the border of a word whose first half is written voiced: the
+    /// d and t of pod tem (`Ph` is the t). Its closure begins with the voice of the d.
+    pub voiced_onset: bool,
     /// A short pause stands before this word (`split_at_breaks()`).
     pub break_before: bool,
     /// ... and it is the longer one between two items (`ITEM_BREAK_MARK`).
@@ -983,6 +988,8 @@ impl Default for Phone {
             vowel_word: false,
             lone_letter: false,
             letter_alone: false,
+            letter_apart: false,
+            voiced_onset: false,
             break_before: false,
             item_break: false,
             word_pause: false,

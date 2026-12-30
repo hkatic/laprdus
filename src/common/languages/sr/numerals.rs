@@ -4,7 +4,7 @@
 //! jedna kuća, dve kuće, jedan evro, dva evra, pet stepeni Celzijusa,
 //! hiljadu trista sedamnaest).
 
-use super::{rulers, written_out};
+use super::{metres, rulers, written_out};
 use crate::text::numbers::cardinal::{Numerals, SOUTH_SLAVIC_SCALES, ScaleAgreement};
 use crate::text::numbers::roman::{self, Centuries, Romans};
 use crate::text::numbers::scan::{
@@ -1480,6 +1480,11 @@ const TITLES: written_out::Titles = written_out::Titles {
     woman_doctor: "doktork",
     economist: "ekonomista",
     woman_economist: "ekonomistkinja",
+    woman_professor: "profesork",
+    woman_docent: "docentkinj",
+    associate: "vanredn",
+    full: "redovn",
+    example: "na primer",
 };
 
 /// The text with the abbreviation of a century written out in the case of its ordinal: iz
@@ -5907,6 +5912,10 @@ impl Grammar for Numbers {
 
     fn sign_words(&self) -> Option<&'static SignWords> {
         Some(&SIGNS)
+    }
+
+    fn write_metres<'a>(&self, text: &'a str) -> Cow<'a, str> {
+        metres::write_out(text, "kubn")
     }
 
     /// pet do deset eura, jedan zarez pet do dva eura.

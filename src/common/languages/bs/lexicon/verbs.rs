@@ -459,4 +459,10 @@ pub(crate) static VERBS: &[&str] = &[
     "prehr'a:n=i<pn", "pod'udar=a", "/osvrt=t", "/osvrć=e", "osv'r:=u<", "s^ilov=t", "s^iluj=e",
     "od'azv=t", "uv'a:l=i<p", "ob'azir=te", "odaz'i:v=a<", "odaz'i:vlj=e<", "poz'abav=i", "rukov'od=i<",
     "/opir=te",
+    // The accent queue of 30 December 2026 (ISSUES.md I-335): HJP preskòčiti,
+    // prèskočīm, preskòči and its kin; mijaúkati, mijàūčēm (Školski), jaúkati,
+    // jàūčēm; dírati and dírnuti, whose falling present stands in entries.rs
+    "presk'oč=i<p", "usk'oč=i<p", "posk'oč=i<p", "dosk'oč=i<p", "odsk'oč=i<p", "zask'oč=i<p", "prisk'oč=i<p",
+    "nask'oč=i<p", "mija'u:k=t", "mija'u:č=e<", "mja'u:k=t", "mja'u:č=e<", "ja'u:k=t", "ja'u:č=e<",
+    "d/i:r=a", "d/i:r=u",
 ];

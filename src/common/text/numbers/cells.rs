@@ -129,10 +129,30 @@ fn follows_an_item(t: Text, pos: usize) -> bool {
     !leans_on_next(&latin_word(&t.prev_word(before).word).0.to_ascii_lowercase())
 }
 
+/// Whether the designation of the letters at `begin` and the number at `digits` is the last
+/// thing said, as a cell's address is: the end of the text, of a line or of a screen reader's
+/// item, or another address or number behind it (A1 B2, A20 5). In a sentence it is a name, and a pause before it was heard for nothing: Plin CO₂ je nevidljiv
+/// (the maintainer, 2026-12-30, ISSUES.md I-275). The formula of a gas is none at its end
+/// either.
+fn ends_an_item(t: Text, begin: usize, digits: usize) -> bool {
+    const FORMULAS: &[&str] = &["CO2", "SO2", "SO3", "SO4", "NO2", "NO3", "NH3", "NH4", "CH4", "SF6", "PO4", "CS2"];
+    let end = t.digits_end(digits);
+    if FORMULAS.contains(&t.str(begin, end)) {
+        return false;
+    }
+    let next = t.skip_spaces(end);
+    // A1 B2: the next address
+    let letters = t.bytes(next, t.len()).iter().take_while(|c| c.is_ascii_uppercase()).count();
+    next >= t.len()
+        || next - end >= 2
+        || matches!(t.at(next), b'\n' | b'\r' | b'\t')
+        || next > end && letters <= 2 && t.is_digit(next + letters)
+}
+
 /// A designation at the number that starts at `digits` (see `code_begin()`):
 /// its letters, already in the output, get the mark that makes them letters
 /// (A is not the conjunction a, S not the preposition, NA not the word), and
-/// one that stands alone, as a cell's address does, has a pause before it (the
+/// one that stands alone at the end of an item, as a cell's address does, has a pause before it (the
 /// whole comma pause: half of it was not heard through a screen reader) when
 /// the cell's contents or any other item came first: "Marjan A17" was
 /// heard as "Marijana 17" (a listener's report of November 2026). The number
@@ -166,7 +186,7 @@ pub(super) fn mark_cell_address(t: Text, digits: usize, out: &mut Out) {
     let written = out.len().checked_sub(letters.len() + gap).filter(|&at| out.0[at..].starts_with(letters));
     let Some(written) = written else { return };
     out.0.truncate(written);
-    if alone && follows_an_item(t, begin) {
+    if alone && follows_an_item(t, begin) && ends_an_item(t, begin, digits) {
         out.trim_blanks();
         out.push_str(&item_break());
     }

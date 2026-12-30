@@ -780,8 +780,8 @@ fn pacijentima_through_dusa_retain_sourced_accents_and_inflections() {
         ("posjekotinom", 5, 2, R, false), ("posjekotinama", 6, 2, R, false),
         ("nepravilnosti", 5, 2, R, true), ("nepravilnost", 4, 2, R, true),
         ("nepravilnošću", 5, 2, R, true), ("nepravilnostima", 6, 2, R, true),
-        ("nježno", 2, 0, F, false), ("nježan", 2, 0, F, false),
-        ("nježna", 2, 0, R, false), ("nježni", 2, 0, F, false),
+        ("nježno", 2, 0, F, true), ("nježan", 2, 0, F, true),
+        ("nježna", 2, 0, R, true), ("nježni", 2, 0, F, true),
         ("nježniji", 3, 0, R, false),
         ("poliklinika", 5, 2, R, false), ("poliklinike", 5, 2, R, false),
         ("poliklinici", 5, 2, R, false), ("poliklinikama", 6, 2, R, false),
@@ -3002,7 +3002,7 @@ fn the_croatian_words_of_october_and_november_in_serbian_and_bosnian() {
     #[rustfmt::skip]
     let words: &[(&str, usize, Accent, &[usize])] = &[
         ("savet", 0, R, &[0]), ("saveta", 0, R, &[0]), ("nameštaj", 0, F, &[]), ("osećaj", 0, F, &[]),
-        ("veština", 1, R, &[]), ("nežan", 0, F, &[]), ("nežna", 0, R, &[]), ("pobednik", 0, R, &[]),
+        ("veština", 1, R, &[]), ("nežan", 0, F, &[0]), ("nežna", 0, R, &[0]), ("pobednik", 0, R, &[]),
         ("pobednički", 0, R, &[]), ("svetloplav", 0, R, &[0]), ("posekotina", 2, R, &[]),
         ("evropski", 0, R, &[]), ("Evropska", 0, R, &[]), ("korišćenje", 1, R, &[1]), ("delimičan", 0, F, &[]),
         ("ostareti", 0, R, &[]), ("budućnost", 1, R, &[1]), ("budućnosti", 1, R, &[1]),
@@ -5696,16 +5696,40 @@ fn a_preposition_is_not_lost_in_the_consonant_behind_it() {
         assert_ne!(heard(&frontend, "Mercedes S sivi"), heard(&frontend, "Mercedes sa sivi"));
     }
     let slovenian = Frontend::new(Language::Slovenian);
-    for (one, other) in [
-        ("izberi s seznama", "izberi seznama"),
-        ("z ženo", "ženo"),
-        ("s šolo", "šolo"),
-        ("k kolegu", "kolegu"),
-        ("pod tem imenom", "po tem imenom"),
-    ] {
+    for (one, other) in
+        [("izberi s seznama", "izberi seznama"), ("k kolegu", "kolegu"), ("pod tem imenom", "po tem imenom")]
+    {
         assert_ne!(heard(&slovenian, one), heard(&slovenian, other), "{one}");
         assert!(heard(&slovenian, one).iter().any(|&(ph, long, _)| long && ph.is_obstruent()), "{one}");
     }
+    // The z of z ženo and the s of s šolo stay before the ž and the š, each short (the tester,
+    // 2026-12-30: one long ž was heard as a doubled ž; ISSUES.md I-328)
+    for (text, first, second) in [
+        ("z ženo", Ph::Z, Ph::Zh),
+        ("z že obstoječim", Ph::Z, Ph::Zh),
+        ("s šolo", Ph::S, Ph::Sh),
+        ("iz šole", Ph::S, Ph::Sh),
+    ] {
+        let phones = read(&slovenian, text).phones;
+        let at = phones.iter().position(|phone| phone.ph == second).unwrap_or_else(|| panic!("{text}"));
+        assert!(at > 0 && phones[at - 1].ph == first && !phones[at].is_long, "{text}");
+    }
+    // The long t of pod tem and pod tim begins with the voice of the d
+    let croatian = Frontend::new(Language::Croatian);
+    for (frontend, text, voiced) in [
+        (&slovenian, "pod tem imenom", true),
+        (&croatian, "pod tim uvjetima", true),
+        (&slovenian, "k kolegu", false),
+        (&croatian, "od doma", false),
+        (&slovenian, "grad tukaj", false),
+    ] {
+        assert_eq!(read(frontend, text).phones.iter().any(|phone| phone.voiced_onset), voiced, "{text}");
+    }
+    // Every vowel that begins a letter of a Slovenian acronym begins anew: de-en-a
+    let apart =
+        |frontend: &Frontend, text: &str| read(frontend, text).phones.iter().filter(|phone| phone.letter_apart).count();
+    assert_eq!((apart(&slovenian, "RNA"), apart(&slovenian, "NLP")), (2, 1));
+    assert_eq!((apart(&slovenian, "Dober dan"), apart(&croatian, "RNA")), (0, 0));
 }
 
 /// The front ends rewrite x, q, w and y before they look a word up, and the user's entries
@@ -5927,12 +5951,15 @@ fn kraj_beside_a_place_is_the_preposition() {
 fn control_begins_with_k() {
     for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
         let frontend = Frontend::new(language);
-        for text in ["control", "Control", "CONTROL", "controla", "controlom"] {
+        for text in ["control", "Control", "CONTROL", "controla", "controlom", "Ctrl", "CTRL", "ctrl", "Ctrlom"] {
             let read = read(&frontend, text);
             let stressed = read.phones.iter().position(|phone| phone.stressed);
             assert_eq!((read.phones[0].ph, stressed), (Ph::K, Some(1)), "{language:?} {text}");
         }
         assert_eq!(read(&frontend, "controler").phones[0].ph, Ph::C);
+        let ctrl = |text: &str| read(&frontend, text).phones.iter().map(|phone| phone.ph).collect::<Vec<_>>();
+        assert_eq!(ctrl("Ctrl"), ctrl("control"), "{language:?}");
+        assert_eq!(ctrl("Pritisni Ctrl+C"), ctrl("Pritisni control+C"), "{language:?}");
         assert_eq!(read(&frontend, "kontrola").phones.iter().position(|phone| phone.stressed), Some(5));
     }
     // An entry of the user's for the word is still found
@@ -5958,5 +5985,34 @@ fn a_vowel_that_is_a_letter_stands_apart() {
         ("USB", 0),
     ] {
         assert_eq!(apart(text), count, "{text}");
+    }
+}
+
+/// The accent queue of 30 December 2026 (ISSUES.md I-335): slova and nula are long only
+/// in the genitive plural, and preskoči is the command but where the clause shows the
+/// third person.
+#[test]
+fn letters_zeros_and_the_command_to_skip() {
+    #[rustfmt::skip]
+    let cases: &[(&str, u16, &str)] = &[
+        ("do zadnjeg slova", 2, "slȍva"), ("Ne preskači slova", 2, "slȍva"), ("Nema prvog slova", 2, "slȍva"),
+        ("ni slova", 1, "slȍva"), ("Slova su mala", 0, "slȍva"), ("Napiši dva slova", 2, "slȍva"),
+        ("Koliko je slova", 2, "slȏva"), ("dovoljno slova", 1, "slȏva"), ("trideset slova", 1, "slȏva"),
+        ("Puno slova", 1, "slȏva"), ("Veličina slova", 1, "slȏva"), ("velikih slova", 1, "slȏva"),
+        ("Nula bodova", 0, "nȕla"), ("Koliko nula", 1, "nȗla"), ("Sa koliko nula", 2, "nȗla"),
+        ("previše nula", 1, "nȗla"), ("šest nula", 1, "nȗla"), ("Pobijedili su šest nula", 3, "nȕla"),
+        ("na broj nula devedeset osam", 2, "nȕla"), ("za sitnih nula zarez dva posto", 2, "nȕla"),
+        ("Preskoči", 0, "preskòči"), ("Klikni preskoči", 1, "preskòči"), ("Preskoči ovo", 0, "preskòči"),
+        ("On preskoči pjesmu", 1, "prèskoči"), ("Kad preskoči pjesmu", 1, "prèskoči"),
+    ];
+    for language in THREE {
+        let frontend = Frontend::new(language);
+        for &(text, word, marked) in cases {
+            assert_eq!(
+                stress_of(&read(&frontend, text), word),
+                stress_of(&read(&frontend, marked), 0),
+                "{language:?} {text}"
+            );
+        }
     }
 }

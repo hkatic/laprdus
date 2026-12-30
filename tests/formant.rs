@@ -1629,7 +1629,7 @@ fn lexicon_accents_cover_the_whole_paradigm() {
         ("zaštita", "zȃštita"), // long since 2026-12-17 (I-76)
         ("posjekotina", "posjekòtina"),
         ("nepravilnosti", "nepravílnosti"),
-        ("nježno", "njȅžno"),
+        ("nježno", "njȇžno"),
         ("poliklinika", "poliklìnika"),
         ("cedevita", "cedevìta"), // tone inferred; source marks short i
         ("dostojanstvo", "dostojànstvo"),
@@ -5224,14 +5224,14 @@ fn a_mark_glued_to_a_word_is_read_by_name_not_as_a_clause_end() {
     );
     check(
         &mut speaker,
-        "Abbreviations are read as written, not expanded",
+        "Titles and abbreviations of one reading are said in full (I-336), units as written",
         &[
+            ("dr. Ivić", "doktor Ivić", true),
+            ("npr. ovo", "na primjer ovo", true),
+            ("mr. Ana", "magistra Ana", true),
             // A word whose only syllable would be a final r is spelled
-            ("dr. Ivić", "de er. Ivić", true),
-            ("npr. ovo", "en pe er. ovo", true),
-            ("mr. Ana", "em er. Ana", true),
+            ("Taj dr nije tu", "Taj de er nije tu", true),
             ("5 mm", "pet em em", true),
-            ("dr. Ivić", "doktor. Ivić", false),
             ("5 km", "pet kilometara", false),
             // A syllabic r inside or at the head of a word is still a syllable
             ("rt", "er te", false),
@@ -7586,6 +7586,43 @@ fn a_slovenian_h_before_a_consonant_is_heard() {
         };
         let (slovenian, croatian) = (longer("sl"), longer("hr"));
         assert!(slovenian > croatian + 12.0, "{voice}: {slovenian:.0} ms, {croatian:.0} ms in Croatian");
+    }
+}
+
+/// The d of *pod tem* is heard by its voice at the head of the long t, which was all silence
+/// (the tester, 2026-12-30, ISSUES.md I-328), in Croatian too; k kolegu has no such voice.
+#[test]
+fn the_d_of_pod_tem_is_heard_by_its_voice() {
+    // The longest stretch under a thousandth of the peak
+    let silence = |audio: &[i16]| {
+        let floor = peak(audio) / 1000;
+        audio.split(|&sample| i32::from(sample).abs() > floor).map(<[i16]>::len).max().unwrap_or(0) as f64 / FS * 1000.0
+    };
+    for voice in FORMANT_VOICES {
+        let mut speaker = Speaker::new(voice);
+        for (language, text, voiceless) in
+            [("sl", "pod tem imenom", "k kolegu"), ("hr", "pod tim uvjetom", "ok kolega")]
+        {
+            speaker.set_language(language);
+            let (voiced, plain) = (silence(&speaker.say(text)), silence(&speaker.say(voiceless)));
+            assert!((10.0..75.0).contains(&voiced), "{voice} {language}: {voiced:.0} ms, {plain:.0} ms");
+        }
+    }
+}
+
+/// The z of *z že* is a z: its hiss above 5 kHz is stronger than that of the ž behind it (the
+/// tester, 2026-12-30, ISSUES.md I-328), as the letters of DNA stand apart (I-331).
+#[test]
+fn slovenian_z_before_zh_and_the_letters_of_an_acronym_are_heard() {
+    for voice in FORMANT_VOICES {
+        let mut speaker = Speaker::new(voice);
+        speaker.set_language("sl");
+        let (joined, single) = (speaker.say("z že obstoječim").len(), speaker.say("že obstoječim").len());
+        let longer = (joined as f64 - single as f64) / FS * 1000.0;
+        assert!((30.0..120.0).contains(&longer), "{voice}: {longer:.0} ms");
+        assert_ne!(speaker.say("z že obstoječim"), speaker.say("ž že obstoječim"), "{voice}");
+        let (letters, word) = (speaker.say("Tam je DNA").len(), speaker.say("Tam je dena").len());
+        assert!(letters > word, "{voice}: {letters}, {word}");
     }
 }
 
