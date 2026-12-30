@@ -5946,7 +5946,8 @@ fn kraj_beside_a_place_is_the_preposition() {
 }
 
 /// The c of control, the key, is k in every form (the maintainer, 2026-12-29, ISSUES.md
-/// I-334), and the word is no kontróla.
+/// I-334), and the word is no kontróla. Ctrl has its accent on a long second o (2026-12-30,
+/// I-337).
 #[test]
 fn control_begins_with_k() {
     for language in [Language::Croatian, Language::Serbian, Language::Bosnian] {
@@ -5954,7 +5955,9 @@ fn control_begins_with_k() {
         for text in ["control", "Control", "CONTROL", "controla", "controlom", "Ctrl", "CTRL", "ctrl", "Ctrlom"] {
             let read = read(&frontend, text);
             let stressed = read.phones.iter().position(|phone| phone.stressed);
-            assert_eq!((read.phones[0].ph, stressed), (Ph::K, Some(1)), "{language:?} {text}");
+            let short = text.to_lowercase().starts_with("co");
+            let expected = if short { (Ph::K, Some(1), false) } else { (Ph::K, Some(5), true) };
+            assert_eq!((read.phones[0].ph, stressed, read.phones[5].is_long), expected, "{language:?} {text}");
         }
         assert_eq!(read(&frontend, "controler").phones[0].ph, Ph::C);
         let ctrl = |text: &str| read(&frontend, text).phones.iter().map(|phone| phone.ph).collect::<Vec<_>>();
@@ -6013,6 +6016,40 @@ fn letters_zeros_and_the_command_to_skip() {
                 stress_of(&read(&frontend, marked), 0),
                 "{language:?} {text}"
             );
+        }
+    }
+}
+
+/// The second accent queue of 30 December 2026 (ISSUES.md I-339): the conjunction ȁli, krȁtko,
+/// pȏl, half and the pole, with póla of the pole and pȍla, half, and tȇ, those, beside the
+/// pronoun and the conjunction te.
+#[test]
+fn ali_kratko_pol_and_those() {
+    #[rustfmt::skip]
+    let cases: &[(&str, u16, &str)] = &[
+        ("Ali on je tu", 0, "ȁli"), ("Došao je, ali kasno", 2, "ȁli"),
+        ("kratko", 0, "krȁtko"), ("Kratko i jasno", 0, "krȁtko"), ("kraći put", 0, "krȁći"), ("kraće", 0, "krȁće"),
+        ("Južni i sjeverni pol", 3, "pȏl"), ("Dva i pol metra", 2, "pȏl"), ("pol sata", 0, "pȏl"),
+        ("Od sjevernog pola", 2, "póla"), ("Oba pola", 1, "póla"), ("Na polu je hladno", 1, "pólu"),
+        ("Pola kruha", 0, "pȍla"), ("Pojeo je pola jabuke", 2, "pȍla"), ("polovi", 0, "pólovi"),
+        ("Izgovaram te riječi", 1, "tȇ"), ("Radim te stvari", 1, "tȇ"), ("Te riječi su lijepe", 0, "tȇ"),
+        ("iz te zemlje", 1, "tȇ"),
+    ];
+    for language in THREE {
+        let frontend = Frontend::new(language);
+        for &(text, word, marked) in cases {
+            assert_eq!(
+                stress_of(&read(&frontend, text), word),
+                stress_of(&read(&frontend, marked), 0),
+                "{language:?} {text}"
+            );
+        }
+        let long = |text: &str| {
+            let read = read(&frontend, text);
+            read.phones.iter().any(|phone| phone.word == 1 && phone.stressed && phone.is_long)
+        };
+        for text in ["Volim te jako", "On te vidi", "Kruh te voda", "Vidim te"] {
+            assert!(!long(text), "{language:?} {text}");
         }
     }
 }

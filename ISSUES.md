@@ -30,15 +30,25 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
-### I-338 Slovenian *1 in pol metra* was *ena in pol metra*
+### I-340 Slovenian *dr. Novak, ga. Kos, npr.* were read letter by letter
 
 - **Where:** every platform; Slovenian
-- **Reported:** a question to the tester of 2026-12-29; the maintainer, 2026-12-30: "provjeri sve slovenske izvore pa pokušaj sam donijeti odluku"
-- **Was:** the number's name, whatever was halved
-- **Now:** it agrees as *2 in pol* does (I-329): *en in pol metra, ena in pol ure, traja eno in pol ure, eno in pol leta, do enega in pol metra, pred eno in pol ure*. SSKJ explains *poldrugi* by *en in pol*; the records of the parliament have *samo en in pol metra*
-- **Tests:** `slovenian_one_and_a_half_agrees_with_its_noun` (`src/common/text/numbers/tests.rs`)
+- **Reported:** the Slovenian tester's answer of 2026-12-30 to whether they are to be read in full: "da, ali pazi na kontekst"
+- **Now:** before a name *dr., mag., prof., doc., akad., inž., g., ga., gdč., msgr., pok., sv.* are read in full, in its gender and case: *z dr. Novakom* is *z doktorjem Novakom*, *z dr. Novak* *z doktorico Novak*, because a woman's surname does not decline. *npr., itd., itn., ipd., idr., tj., oz.* wherever they stand, and *t. i.* in the form of the word behind it (*o tako imenovani slabi banki*). *Videl sem ga. Novak je odšel*, *5 g*, *G. Orwell* stay as they are
+- **Checked:** SUK 1.1: 238 of 249 titles before a tagged name have its gender and case; the other 11 are foreign names and lists without a verb. All 644 changed places in its sentences were read
+- **Tests:** `a_slovenian_title_is_written_out_as_the_name_and_the_words_around_it_show`, `an_abbreviation_of_one_reading_is_written_out` (`src/common/text/numbers/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** by the Slovenian tester: *Dolg je 1 in pol metra*, *Traja 1 in pol ure*
+- **To confirm:** by the Slovenian tester: *Govorim z dr. Novak*, *Dr. Novak je povedala*, *Kupi sadje, npr. jabolka*, *cerkev sv. Ane*
+
+### I-339 The second accent queue of 30 December 2026
+
+- **Where:** every platform; Croatian, Serbian, Bosnian
+- **Reported:** the maintainer's accent queue: *kratko, ali*, *pol* in *Južni i sjeverni pol* and *Dva i pol metra*, *te* in *Izgovaram te riječi*
+- **Now:** *ȁli* and *krȁtko* (with *kraći, kraće*) are short, *pȏl* is long, *pola* is short as half and long as the pole's (*od sjevernog póla*); *te* is long as *those* in more places than before, and short as the pronoun (*Volim te*) and the conjunction. *kratak, kratka, kratki* stay long, as Školski rječnik has them
+- **Checked:** every change in 24,642 Croatian sentences was read
+- **Tests:** `ali_kratko_pol_and_those` (`src/common/languages/tests.rs`), `tests/accents/confirmed.txt`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear, in the second test file of 2026-12-30
 
 ### I-337 *Ctrl* was read letter by letter
 
@@ -47,27 +57,10 @@ Testers are named by role only.
 - **Now:** *kontrol*, in capitals and with a case ending too
 - **Tests:** `control_begins_with_k` (`src/common/languages/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** by ear: *Pritisni Ctrl+C*; by the Slovenian tester whether it holds in Slovenian
-
-### I-336 Titles and common abbreviations were read letter by letter
-
-- **Where:** every platform; Croatian, Serbian, Bosnian
-- **Reported:** the maintainer's answers of 2026-12-30: *dr. Horvat* is *doktor Horvat*, "odnosno doktorica ako je žensko ime iza dr., i pazi na kontekst jer ne smije se uvijek dr. čitati kao doktor [...] - isto vrijedi i za druge akronime - Sam zaključi gdje bi pasalo a gdje ne bi"; "Kratice poput gđa. čitaju se kao gospođa"
-- **Was:** *de er Horvat, ge đa, en pe er*
-- **Now:** before a name *dr., prof., doc., akad., ing., mr., g., gosp., gđa, gđica, mons., vlč., pok., sv.* are read in full, in its gender and case; *npr., itd., tj., odn., i sl., i dr., cca* wherever they stand. *akad. god., Mr. Bean, DR Kongo* stay as they are
-- **Checked:** every change in 24,642 Croatian sentences was read
-- **Tests:** `a_title_before_a_name_is_written_out`, `an_abbreviation_of_one_reading_is_written_out` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear: *Razgovarao sam s dr. Horvatom*, *Zove prof. Ana Kos*, *gđa Horvat*, *Crkva sv. Marka*, *Kupi voće, npr. jabuke*
-
-### I-335 The accent queue of 30 December 2026
-
-- **Where:** every platform; Croatian, Serbian, Bosnian
-- **Reported:** the maintainer's accent queue, and the listening test (*Wikipedija*)
-- **Now:** *melodija, preskoči, poseban, nježan, mica, šapica, mijauče, dira, Horvat, slova, nula* and their families, *Wikipedija*. *Preskoči* alone is the command; *slova* and *nula* are long only behind a word of quantity (*broj slova*)
-- **Tests:** `tests/accents/confirmed.txt`, `letters_zeros_and_the_command_to_skip` (`src/common/languages/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear, in the test file of 2026-12-30
+- **Confirmed:** Slovenian (the tester, 2026-12-30)
+- **Again:** the maintainer, 2026-12-30: "da, ali je naglasak bio na prvom slogu umjesto na drugom, i drugo O mora biti dugo, ne kratko"
+- **Now:** *kontról*, with a long second *o*, in Croatian, Serbian and Bosnian. The written word *control* keeps the short first *o* that the maintainer confirmed before (I-334); whether it is to be the same is asked
+- **To confirm:** by ear: *Pritisni Ctrl+C*
 
 ### I-331 *DNA* was a word in Slovenian
 
@@ -80,21 +73,10 @@ Testers are named by role only.
 - **Confirmed:** *iz dna duše* (2026-12-30)
 - **Again:** 2026-12-30: "kada Laprdus na slovenskom kaže DNA, to više zvuči kao "djenaa""
 - **Now:** a silence of 26 ms stands before each vowel that begins a letter inside a Slovenian acronym: *de-en-a* (`LETTER_APART_MS`)
-- **To confirm:** by the Slovenian tester: *Preiskava DNA je končana*
-
-### I-328 Slovenian *treh dni, pod tem, z že* with a consonant that is hardly heard
-
-- **Where:** every platform; Slovenian
-- **Reported:** the Slovenian tester, listening test of 2026-12-29: "se to H u riječi "treh" kao malo izgubi, slabije se čuje"; "z se možda još prekratko čuje pa djeluje izgubljeno"; "D je malo izgubljen"
-- **Was:** the *h* before a consonant was 45 ms long and weak; the long consonant over the border of two words was 1.6 times a single one
-- **Now:** that *h* is 1.45 times as long and 3.5 dB stronger; a stop, *z* and *ž* over the border are 2.05 times as long as one. *s seznama*, which the tester found right, is unchanged, and so are the other three languages
-- **Tests:** `a_slovenian_h_before_a_consonant_is_heard`, `a_long_consonant_over_the_border_of_a_word_is_heard` (`tests/formant.rs`)
-- **Fixed in:** the commit of this entry
-- **Confirmed:** *do treh dni* (2026-12-30)
-- **Again:** 2026-12-30: *z že* "zvuči mi više kao duplo ž nego kao zž"; *pod tem* "bolje je, ali d i t još uvijek nije dovoljno tečno odnosno glasno; provjeri tečnost izgovora i kod ostalih jezika"
-- **Now:** the *z* of *z že* and the *s* of *iz šole* keep their place, and *danes že* its *s*, which was lost; the closure of *pod tem* was 130 ms of silence, and begins with the voice of the *d*, is a little shorter and released more strongly, in Croatian, Serbian and Bosnian (*pod tim*) too
-- **Tests:** `a_preposition_is_not_lost_in_the_consonant_behind_it` (`src/common/languages/tests.rs`), `the_d_of_pod_tem_is_heard_by_its_voice`, `slovenian_z_before_zh_and_the_letters_of_an_acronym_are_heard` (`tests/formant.rs`)
-- **To confirm:** by the Slovenian tester: *z že obstoječim omrežjem*, *pod tem imenom*; by the maintainer: *pod tim uvjetima*
+- **Again:** 2026-12-30: "bolje je, ali de i en su pre kratki pa se teško razumije"
+- **Now:** the names of the letters before the last of a Slovenian acronym have the length and the strength of a word of their own; they were as weak as a preposition. *DNA* takes 0.63 s instead of 0.51, *HTML, PDF, USB* are longer too
+- **Tests:** `the_letters_of_an_abbreviation_are_full_names` (`src/common/languages/sl/tests.rs`)
+- **To confirm:** by the Slovenian tester: *Preiskava DNA je končana*, *Odpri datoteko PDF*
 
 ### I-323 The generator of the jat table wrote another file in every run
 
@@ -352,8 +334,11 @@ Testers are named by role only.
 - **Again:** the maintainer, 2026-12-30: "dodaj jedanaest dva šalicu šećera" through Speech Dispatcher, "dodaj jedan jedna polovina" in Linda; "šezdeset pet m dva", which can be *metara kvadratnih* and *kubičnih*; a short pause between *plin* and *CO₂*
 - **Now:** Speech Dispatcher writes *1½* as *11⁄2*, which is put together again, and the add-ons for Linda and NVDA carry the number with its fraction; *65 m²* and *65 m2* are *65 metara kvadratnih*, *€/m²* *po metru kvadratnom* (Croatian, Serbian and Bosnian; `metres.rs`); the pause before a cell's address no longer stands inside a sentence
 - **Tests:** `a_fraction_behind_a_number_stays_with_it` (`src/common/text/numbers/tests.rs`), `src/common/languages/hr/metres.rs`, `tests/nvda/test_global_plugin.py`
-- **Confirmed:** *CO₂*, but for that pause
-- **To confirm:** by ear: *Dodaj 1½ šalicu*, *Stan ima 65 m²*, *Plin CO₂*; with the punctuation off Linda and NVDA leave ² out (the maintainer's decision, 2026-12-29)
+- **Confirmed:** *65 m²*, *30 m³*, *CO₂* and *1½* in Linda, *65 m²* through Speech Dispatcher (the maintainer, 2026-12-30)
+- **Again:** the maintainer, 2026-12-30, *Dodaj 1½ šalicu šećera* through Speech Dispatcher: "ne valja, izgovara "dodaj jedanaest dva šalicu šećera"". Its server makes a blank of the fraction's bar at the punctuation mode "none", and the name of a sign at the others, so *11 2 šalicu* reaches the module
+- **Now:** the module puts the fraction together again before a measure (`fractions()`), and leaves *Soba 11 2 kreveta* alone; asked of the server itself, for the four languages
+- **Tests:** `a_fraction_that_the_server_took_apart_is_whole_again` (`src/platform/linux/speechd/src/main.rs`)
+- **To confirm:** by ear: `spd-say -o laprdus -l hr "Dodaj 1½ šalicu šećera."`
 
 ### I-271 The ligatures of a PDF file were lost
 
@@ -385,18 +370,6 @@ Testers are named by role only.
 - **Fixed in:** the commit of this entry
 - **Confirmed:** with `spd-say` (the maintainer, 2026-12-30)
 - **To confirm:** Orca with a voice of another module saved
-
-### I-259 A minus sign glued to another sign was lost
-
-- **Where:** every platform; all four languages
-- **Reported:** an eighteenth code review of `beta`, 2026-12-29
-- **Was:** *T=-5 °C* was plus five degrees, and *5-3=2* *pet tri jednako dva*
-- **Now:** a minus behind *=, <, >, (* and the like is read, and so is the one of a calculation (`text/numbers/formulas.rs`). *5 - 3 = 2* with blanks is *pet minus tri = dva* too: I-106 had left it as it was, in a row of its test
-- **Tests:** `src/common/text/numbers/formulas.rs`
-- **Fixed in:** the commit of this entry
-- **Confirmed:** *T=-5 °C* in Linda (the maintainer, 2026-12-29)
-- **Again:** the maintainer, 2026-12-30, through `spd-say`: "čuje se "pet tri dva"" for *5-3=2*. Speech Dispatcher itself makes a blank of *=, +, \** and *@* at its punctuation mode "none", before a module gets the text; the module now puts the equals sign back where a subtraction comes out right (`equals_signs()`). A sum leaves nothing to go by; `spd-say -m some` keeps every sign
-- **To confirm:** by ear: `spd-say -o laprdus -l hr "5-3=2"`
 
 ### I-236 A long line of numbers with commas was read for seconds
 

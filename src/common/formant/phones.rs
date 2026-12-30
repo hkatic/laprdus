@@ -945,6 +945,9 @@ pub struct Phone {
     pub letter_alone: bool,
     /// The vowel that a letter's name begins with inside a Slovenian acronym: de-en-a.
     pub letter_apart: bool,
+    /// The vowel or the consonant of a letter's name inside a Slovenian acronym, before its
+    /// last letter, which has the stress: de and en of DNA (`LETTER_NAME_VOWEL`).
+    pub letter_name: bool,
     /// A long voiceless stop over the border of a word whose first half is written voiced: the
     /// d and t of pod tem (`Ph` is the t). Its closure begins with the voice of the d.
     pub voiced_onset: bool,
@@ -989,6 +992,7 @@ impl Default for Phone {
             lone_letter: false,
             letter_alone: false,
             letter_apart: false,
+            letter_name: false,
             voiced_onset: false,
             break_before: false,
             item_break: false,

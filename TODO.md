@@ -92,8 +92,24 @@ Decisions (the maintainer's, 2026-12-30):
 
 Questions, in the test file:
 
-- [ ] For the maintainer: *bez žene, iz šume* have one long *ž, š* in Croatian, as Slovenian *z že* had until now. Is that right, or is a *z* and an *s* to be heard there too?
-- [ ] For the Slovenian tester: are *dr. Novak, ga. Novak, npr.* to be read in full (*doktor Novak, gospa Novak, na primer*), and *Ctrl* as *kontrol*?
+- [x] For the maintainer: *bez žene, iz šume* have one long *ž, š* in Croatian. Right, "jer ljudi obično tako izgovaraju kada spajaju te riječi" (2026-12-30): it stays.
+- [x] For the Slovenian tester: are *dr. Novak, ga. Novak, npr.* to be read in full? "da, ali pazi na kontekst" (2026-12-30; I-340). *Ctrl* as *kontrol*? Yes.
+
+## The results of the second listening test (2026-12-30)
+
+Confirmed and removed from ISSUES.md: I-259, I-328, I-335, I-336, I-338, and parts of I-275 and I-337.
+
+1. [x] The accent queue: *kratko, ali, pol, te* (I-339; the commit of this entry)
+2. [x] *Ctrl* with its accent on a long second *o* (I-337; the commit of this entry)
+3. [x] *1½* through Speech Dispatcher (I-275; the commit of this entry)
+4. [x] The letters of Slovenian *DNA* (I-331; the commit of this entry)
+5. [x] Slovenian titles before a name, *npr., itd., t. i.* and their like (I-340; the commit of this entry)
+
+Questions, in the second test file:
+
+- [ ] For the maintainer: *control* written out has a short first *o*, as confirmed on 2026-12-29, and *Ctrl* a long second one. Are both to be like *Ctrl*?
+- [ ] For the maintainer: *kratko* is short now, *kratak, kratka, kratki* are long, as in Školski rječnik. Right?
+- [ ] For the Slovenian tester: are *št. 5* and *str. 5* to be read in full too (*številka pet, stran pet*)?
 
 ## An eighteenth code review of `beta` (2026-12-29)
 

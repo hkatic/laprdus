@@ -2,7 +2,7 @@
 //! accent entries, the number words and the hooks of the number converter.
 
 use super::frontend::{self, Slovenian as Words};
-use super::{abbreviations, marks, numerals, rulers, words};
+use super::{abbreviations, marks, numerals, rulers, words, written_out};
 use crate::languages::{LanguageFrontend, Rules};
 use crate::prosody::Utterance;
 use crate::text::Punctuation;
@@ -246,7 +246,11 @@ impl Grammar for Numbers {
     }
 
     fn write_out<'a>(&self, r: &NumberReader, text: &'a str) -> Cow<'a, str> {
-        let text = roman::centuries(text, &CENTURIES);
+        let written = written_out::write_out(text);
+        let text = match roman::centuries(&written, &CENTURIES) {
+            Cow::Owned(changed) => Cow::Owned(changed),
+            Cow::Borrowed(_) => written,
+        };
         let text = match roman::numerals(r, &text, &ROMANS) {
             Cow::Owned(changed) => Cow::Owned(changed),
             Cow::Borrowed(_) => text,

@@ -97,7 +97,10 @@ fn message_text(text: &str, message_type: MessageType, spelled: bool) -> (Cow<'_
     let markup = text.len() > 1 && text.starts_with('<') && text.ends_with('>');
     match message_type == MessageType::Text || markup {
         true if spelled => (decode_entities(&strip_ssml_tags(text)).into(), Markup::Plain),
-        true => (equals_signs(text), Markup::Ssml),
+        true => match fractions(text) {
+            Cow::Borrowed(text) => (equals_signs(text), Markup::Ssml),
+            Cow::Owned(text) => (equals_signs(&text).into_owned().into(), Markup::Ssml),
+        },
         false => (text.into(), Markup::Plain),
     }
 }
@@ -145,6 +148,116 @@ fn equals_signs(text: &str) -> Cow<'_, str> {
     }
     out.push_str(&text[copied..]);
     Cow::Owned(out)
+}
+
+/// The text with the fractions that Speech Dispatcher took apart put together again. It
+/// normalizes every text (NFKC: 1½ is 11⁄2), and its symbol tables then make a blank of the
+/// ⁄ at the punctuation mode "none" and name it above (*podijeljeno sa*, *deljeno*), so that
+/// 1½ šalicu arrives as `11 2 šalicu` and was *jedanaest dva šalicu* (ISSUES.md I-275; what
+/// arrives was written down with the real server). A blank stands for any sign there, so the
+/// fraction is taken only for one of the five common ones before a measure.
+fn fractions(text: &str) -> Cow<'_, str> {
+    // What stands for the ⁄: a blank, or its name in the tables of the languages
+    const BARS: [&str; 7] = [
+        " podijeljeno sa ",
+        " Podeljeno sa ",
+        " deljeno ",
+        " podzielone przez ",
+        " barra de fracción ",
+        " divided by ",
+        " ",
+    ];
+    const SIGNS: [(char, char, char); 5] =
+        [('1', '2', '½'), ('1', '4', '¼'), ('3', '4', '¾'), ('1', '3', '⅓'), ('2', '3', '⅔')];
+    const LONGEST: usize = 2; // of the whole number: not 2011 2 dana
+    let mut out = String::new();
+    let mut copied = 0;
+    let mut from = 0;
+    while let Some(found) = text[from..].find(|c: char| c.is_ascii_digit()) {
+        let begin = from + found;
+        let digits = |text: &str| text.bytes().take_while(u8::is_ascii_digit).count();
+        let end = begin + digits(&text[begin..]);
+        from = end;
+        // A number that a sign or a letter stands before is something else: 3,1 2, A11 2
+        let apart = !text[..begin].ends_with(|c: char| c.is_alphanumeric() || "-–−.,/:_".contains(c));
+        // ... and so is one behind another number: 5 11 2 dana
+        let behind_number =
+            text[..begin].strip_suffix(' ').is_some_and(|text| text.ends_with(|c: char| c.is_ascii_digit()));
+        if !apart || behind_number {
+            continue;
+        }
+        let (mut whole, mut top, mut rest) = (&text[begin..end - 1], &text[end - 1..end], &text[end..]);
+        // 1 ½ šalice, 1 1/2 šalice: 1 1 2 šalice
+        if let Some(next) = rest.strip_prefix(' ')
+            && digits(next) == 1
+            && BARS.iter().any(|bar| next[1..].strip_prefix(bar).is_some_and(|text| digits(text) == 1))
+        {
+            (whole, top, rest) = (&text[begin..end], &next[..1], &next[1..]);
+        }
+        if whole.len() > LONGEST || whole.starts_with('0') {
+            continue;
+        }
+        let Some(below) = BARS.iter().find_map(|bar| rest.strip_prefix(bar)) else { continue };
+        let sign = SIGNS.iter().find(|&&(above, bottom, _)| top.starts_with(above) && below.starts_with(bottom));
+        let Some(&(.., sign)) = sign.filter(|_| digits(below) == 1) else { continue };
+        let measured = below[1..].trim_start_matches(' ');
+        if !is_measure(&measured[..measured.find(|c: char| !c.is_alphabetic()).unwrap_or(measured.len())]) {
+            continue;
+        }
+        out.push_str(&text[copied..begin]);
+        out.push_str(whole);
+        out.push(sign);
+        copied = text.len() - below.len() + 1;
+        from = copied;
+    }
+    if copied == 0 {
+        return Cow::Borrowed(text);
+    }
+    out.push_str(&text[copied..]);
+    Cow::Owned(out)
+}
+
+/// Whether a word is what halves and quarters are measured in: šalice, litre, sata, kg, ure.
+fn is_measure(word: &str) -> bool {
+    #[rustfmt::skip]
+    const SHORT: &[&str] = &[
+        "h", "min", "s", "g", "dag", "dkg", "kg", "t", "l", "dl", "cl", "ml", "hl", "m", "cm", "mm", "dm", "km",
+        "posto", "odsto", "krat", "puta", "let",
+        "godz", "dzień", "dni", "lat", "rok", "roku", "razy", "zł", "oz", "lb", "lbs", "tsp", "tbsp", "ft", "feet", "in",
+        "yd", "mi", "vez", "veces", "por", "percent", "times",
+    ];
+    #[rustfmt::skip]
+    const STEMS: &[&str] = &[
+        "šalic", "šolj", "žlic", "žličic", "žličk", "kašik", "kašičic", "čaš", "skodelic", "kozarc", "kozarec", "litr", "litar",
+        "liter", "decilitr", "decilitar", "deciliter", "kilogram", "kil", "gram", "dekagram", "ton", "metr", "metar",
+        "meter", "centimetr", "centimetar", "centimeter", "kilometr", "kilometar", "kilometer", "sat", "ur", "minut",
+        "sekund", "dan", "dnev", "tjed", "tjedan", "tjedn", "nedelj", "sedmic", "teden", "tedn", "mjesec", "mesec",
+        "godin", "let", "stoljeć", "stoleć", "stoletj", "vijek", "vek", "stranic", "stran", "tablet", "paket",
+        "vrećic", "kesic", "vrečk", "šak", "limun", "limon", "jabuk", "jabolk", "luk", "kruh", "hleb", "hljeb",
+        "štruc", "porcij", "hektar", "jutr", "inč", "palc", "col", "stop", "milj", "milijun", "milijon", "milion",
+        "milijard", "tisuć", "hiljad", "tisoč", "eur", "evr", "dolar", "kun", "dinar", "mark", "krog", "krug",
+        "stupanj", "stupnj", "stepen", "stopinj", "postot", "procent", "odstotk", "odstotek", "bod", "poen", "točk",
+        // Polish
+        "szklan", "szklank", "łyż", "łyżk", "łyżecz", "łyżeczk", "kub", "kubk", "filiżan", "filiżank", "cal", "centymetr",
+        "godzin", "tydzień", "tygodni", "miesiąc", "miesięc", "tablet", "tabletk", "pacz", "paczk", "kost", "kostk",
+        "cytryn", "cebul", "jabł", "jabłk", "złot", "tysiąc", "tysięc", "punkt", "stopień", "stopni",
+        // Spanish
+        "taz", "cucharad", "cucharadit", "vas", "kilómetr", "centímetr", "tonelad", "pulgad", "pie", "mill", "hor",
+        "segund", "día", "seman", "mes", "año", "sigl", "págin", "pastill", "limón", "limon", "ceboll", "manzan", "pes",
+        "dólar", "millón", "millon", "punt", "grad",
+        // English
+        "cup", "tablespoon", "teaspoon", "glass", "pint", "quart", "gallon", "ounce", "pound", "litre", "metre",
+        "kilometre", "centimetre", "tonne", "mile", "yard", "foot", "inch", "hour", "minute", "second", "day", "week",
+        "month", "year", "page", "packet", "lemon", "onion", "apple", "dollar", "euro", "million", "billion", "point",
+        "degree",
+    ];
+    #[rustfmt::skip]
+    const ENDINGS: &[&str] = &[
+        "", "a", "e", "i", "u", "o", "om", "em", "ama", "ima", "ami", "ih", "ah", "ov", "ev", "eva", "ova", "ovi", "ove",
+        "evi", "eve", "je", "y", "ę", "ą", "ów", "ek", "ka", "ki", "kę", "ach", "s", "es", "as", "os",
+    ];
+    SHORT.contains(&word)
+        || STEMS.iter().any(|stem| word.strip_prefix(stem).is_some_and(|ending| ENDINGS.contains(&ending)))
 }
 
 /// Text without its markup.
@@ -928,6 +1041,51 @@ mod tests {
             "-",
         ] {
             assert_eq!(equals_signs(text), text);
+        }
+    }
+
+    /// What the server (0.12.1) really makes of a fraction, written down at the punctuation
+    /// modes "none" and "some" (ISSUES.md I-275).
+    #[test]
+    fn a_fraction_that_the_server_took_apart_is_whole_again() {
+        for (text, meant) in [
+            ("<speak>Dodaj 11 2 šalicu šećera.</speak>", "<speak>Dodaj 1½ šalicu šećera.</speak>"),
+            ("<speak>Dodaj 1 2 šalice.</speak>", "<speak>Dodaj ½ šalice.</speak>"),
+            ("<speak>1 1 2 šalice</speak>", "<speak>1½ šalice</speak>"),
+            ("<speak>Traje 21 2 sata.</speak>", "<speak>Traje 2½ sata.</speak>"),
+            ("<speak>3 4 litre i 11 4 kg</speak>", "<speak>¾ litre i 1¼ kg</speak>"),
+            ("<speak>11 2h, 101 2 sati</speak>", "<speak>1½h, 10½ sati</speak>"),
+            ("<speak>Dodaj 11 podijeljeno sa 2 šalicu šećera.</speak>", "<speak>Dodaj 1½ šalicu šećera.</speak>"),
+            (
+                "<speak>Dodaj 1 Podeljeno sa 2 šolje, 21 Podeljeno sa 2 sata</speak>",
+                "<speak>Dodaj ½ šolje, 2½ sata</speak>",
+            ),
+            ("<speak>Traja 11 deljeno 2 ure.</speak>", "<speak>Traja 1½ ure.</speak>"),
+            (
+                "<speak>Dodaj 11 2 szklanki, 11 podzielone przez 2 łyżki</speak>",
+                "<speak>Dodaj 1½ szklanki, 1½ łyżki</speak>",
+            ),
+            ("<speak>Dura 21 2 horas, 11 barra de fracción 2 tazas</speak>", "<speak>Dura 2½ horas, 1½ tazas</speak>"),
+            ("<speak>Add 11 2 cups, wait 21 divided by 2 hours</speak>", "<speak>Add 1½ cups, wait 2½ hours</speak>"),
+        ] {
+            assert_eq!(message_text(text, MessageType::Text, false), (meant.into(), Markup::Ssml));
+        }
+        for text in [
+            "11 2 je 13",
+            "11   2 sata",
+            "Soba 11 2",
+            "11 2 ljudi",
+            "2011 2 dana",
+            "5 11 2 dana",
+            "3,1 2 sata",
+            "A11 2 sata",
+            "1 8 litre",
+            "1 23 sata",
+            "1, 2 dana",
+            "01 2 sata",
+            "11 2 satelita",
+        ] {
+            assert_eq!(fractions(text), text);
         }
     }
 

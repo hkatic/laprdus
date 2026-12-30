@@ -2104,3 +2104,17 @@ fn dna_in_capitals_is_the_acid() {
     }
     assert!(frontend.process(&chars("DNA\u{fdd1}"), Punctuation::Period, false).phones.len() > 4);
 }
+
+/// The letters before the last of a spelled abbreviation are full names, longer than a word's
+/// clitics (the tester, 2026-12-30: de and en of DNA were too short, I-331).
+#[test]
+fn the_letters_of_an_abbreviation_are_full_names() {
+    let frontend = slovenian();
+    let names = |text: &str| {
+        let read = frontend.process(&chars(text), Punctuation::Period, false);
+        read.phones.iter().filter(|phone| phone.letter_name && phone.nucleus).count()
+    };
+    for (text, count) in [("DNA\u{fdd1}", 2), ("HTML", 3), ("USB", 2), ("Dober dan", 0), ("v Celju", 0)] {
+        assert_eq!(names(text), count, "{text}");
+    }
+}

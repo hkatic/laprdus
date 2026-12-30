@@ -2779,6 +2779,12 @@ pub(super) static ENTRIES: &[&str] = &[
     "d/ocent||a|u|om|e|i|ima", "akad/emkinj|a|e|i|u|o|om|ama", "mons/injor", "monsinj/o:r|a|u|om|e|i|ima",
     "veleč/asn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "p/okojn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "izv/anredan", "izv/anredn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "v/anredan", "v/anredn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima",
     "kv/adratn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "k/ubičn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "k^ubn|a|o|i|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "c^irka",
+    // The accent queue of 30 December 2026, the second (I-339): HJP ȁli, krȁtko, the short a
+    // of both; komp. krȁćī (HJP, Školski)
+    "^ali", "kr^atko", "kr^ać|i|a|e|u|eg|ega|em|emu|oj|om|ih|im|ima",
+    // HJP pȏl, N mn pólovi, G Školski póla: the pole, and the half (dva i pol). pȍla, half,
+    // is the common word; of the pole it is told in clause.rs
+    "p^o:l", "p/o:lom", "p^olu", "p/o:lov|i|a|e|ima", "p^ola",
 ];
 
 /// Words that keep the length after their accent, which the voices otherwise

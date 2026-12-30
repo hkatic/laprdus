@@ -1979,7 +1979,9 @@ language (`rules()`, the `Frontend` there).
   28 December 2026; in Slovenian since the tester's of 29 December, who asked to mind *iz dna
   duše*: I-331, spelled there also alone and behind a preposition). Inside a Slovenian acronym a
   silence of 26 ms stands before a vowel that begins a letter's name (*de-en-a*;
-  `LETTER_APART_MS`), since the tester still heard *djenaa* on 30 December. In a
+  `LETTER_APART_MS`), since the tester still heard *djenaa* on 30 December, and the letters before
+  the last have the length and the strength of full words (`LETTER_NAME_VOWEL`,
+  `LETTER_NAME_CONSONANT` in `prosody/mod.rs`): *de* and *en* were "pre kratki". In a
   sentence of small letters it is spelled, but behind *do, dno, ispod* and the like; in a text of capitals it
   is the word, but next to a word of the acid (*DNA TEST, ANALIZA DNA*); alone it is
   the word. Read on the encyclopedias of the three languages: 201 of 201 sentences
@@ -2866,6 +2868,14 @@ mijáukati* and their families, *Hòrvat* in every case but the vocative, *slȏv
 word of quantity (*broj slova*, *deset nula*) and short elsewhere (*do zadnjeg slova*), *preskoči*
 the command by default as *uključi* is, and *Wikipédija, enciklopédija* from the listening test. The
 forms are in `tests/accents/confirmed.txt`, `letters_and_zeros()` and `zeros()` in `clause.rs`.
+
+**The second accent queue of that day** (I-339). *ȁli* (HJP, Školski rječnik; the generated table had
+a long *a* from the name *Ali*, which keeps it), *krȁtko* and *krȁći* beside *krátak, krátka*, *pȏl*
+(*Južni i sjeverni pȏl, dvȃ i pȏl metra*). *pola* is *pȍla*, half, and *póla* of the pole behind *oba*
+and an adjective of a pole in the genitive (`half_or_pole()`). *te* is *tȇ*, those, in more places
+(`those_of_them()`): of the 209 in hr500k 2.0 that the tags call the demonstrative 129 are read so,
+88 before; 1 of the 1,031 conjunctions and none of the 113 pronouns is. *Ctrl* is *kontról* (I-337),
+the written word *control* keeps *kȍntrol*.
 
 **The third accent queue, 23 December 2026.**
 
@@ -8918,7 +8928,10 @@ stoletja*, *v enajstem stoletju*; the tester, I-330). In Croatian, Serbian and B
 before a number and the academic titles are read out as well (*u broju pet*, *doktorica znanosti
 Ana Horvat*; I-332, `written_out.rs`), and since 30 December every title or form of address before
 a name (*s doktorom Horvatom, gospođa Kos, crkva svetog Marka*) and *npr., itd., itsl., tj., odn.,
-cca, i sl., i dr.* (I-336); every other abbreviation is read as it is written. *65 m²* is *65 metara
+cca, i sl., i dr.* (I-336). Slovenian has its own (I-340, `languages/sl/written_out.rs`; the forms from
+Slovenski pravopis 2001 on Fran): *z doktorjem Novakom, z doktorico Novak, gospa Kos, cerkev svetega
+Marka, na primer, in tako dalje, o tako imenovani slabi banki*. Of 249 titles before a name in SUK
+1.1, whose tags give the gender and the case, 238 are read so; every other abbreviation is read as it is written. *65 m²* is *65 metara
 kvadratnih* there (`metres.rs`). Slovenian *1 in pol* agrees as *2 in pol* does: *en in pol metra*,
 *pred eno in pol ure* (I-338), a decision until the tester has heard it. SSKJ explains *poldrugi* by
 *en in pol*, and the parliament's records have *samo en in pol metra*.

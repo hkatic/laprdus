@@ -6177,7 +6177,51 @@ fn a_title_before_a_name_is_written_out() {
         assert_eq!(numbers(Serbian, text), serbian, "{text}");
         assert_eq!(numbers(Bosnian, text), bosnian, "{text}");
     }
-    assert_slovenian(&[("dr. Novak", "dr. Novak"), ("ga. Novak", "ga. Novak")]);
+}
+
+/// Slovenian does the same (the tester, 2026-12-30: yes, but mind the context, I-340). A woman's
+/// surname does not decline, a man's does.
+#[test]
+fn a_slovenian_title_is_written_out_as_the_name_and_the_words_around_it_show() {
+    for (text, expected) in [
+        ("Dr. Novak je povedal, da pride.", "Doktor Novak je povedal, da pride."),
+        ("Dr. Novak je povedala, da pride.", "Doktorica Novak je povedala, da pride."),
+        ("Prihajata dr. Ana Kos in dr. Marko Kos.", "Prihajata doktorica Ana Kos in doktor Marko Kos."),
+        ("Govorim z dr. Novak.", "Govorim z doktorico Novak."),
+        ("Govorim z dr. Novakom.", "Govorim z doktorjem Novakom."),
+        ("pri dr. Novaku in pri dr. Novak", "pri doktorju Novaku in pri doktorici Novak"),
+        ("Dr. Kosova pride", "Doktorica Kosova pride"),
+        ("dr. Petra Novak", "doktorica Petra Novak"),
+        ("predlog dr. Petra Novaka", "predlog doktorja Petra Novaka"),
+        ("predlog dr. Petre Novak", "predlog doktorice Petre Novak"),
+        ("Dr. Luka Kos in knjiga dr. Luke Kosa", "Doktor Luka Kos in knjiga doktorja Luke Kosa"),
+        ("po mnenju prof. dr. Jožeta Kosa", "po mnenju profesorja doktorja Jožeta Kosa"),
+        ("izr. prof. dr. Ana Kos", "izredna profesorica doktorica Ana Kos"),
+        ("mag. Petru Kosu in mag. Ani Kos", "magistru Petru Kosu in magistrici Ani Kos"),
+        ("pri ministrici dr. Kos", "pri ministrici doktorici Kos"),
+        ("Hvala dr. Novak!", "Hvala doktorici Novak!"),
+        ("DR. NOVAK", "DOKTOR NOVAK"),
+        ("Ana Kos, dr. med.", "Ana Kos, doktorica medicine."),
+        ("Peter Kos, dr. dent. med., dela", "Peter Kos, doktor dentalne medicine, dela"),
+        ("Spoštovani g. Kos in ga. Kos", "Spoštovani gospod Kos in gospa Kos"),
+        ("za g. Kosa, pri ga. Kos", "za gospoda Kosa, pri gospe Kos"),
+        ("pesem gdč. Ane Kos", "pesem gospodične Ane Kos"),
+        ("Sv. Jurij in cerkev sv. Jurija", "Sveti Jurij in cerkev svetega Jurija"),
+        ("cerkev sv. Ane, pri Sv. Juriju", "cerkev svete Ane, pri Svetem Juriju"),
+        ("na Sv. Višarjah in na Sv. Višarjih", "na Sv. Višarjah in na Svetih Višarjih"),
+        ("sv. pismo, po sv. maši", "sveto pismo, po sveti maši"),
+        ("praznik Sv. treh kraljev", "praznik Svetih treh kraljev"),
+        // The pronoun, a gram, a name's letter, a guest, no name
+        ("Videl sem ga. Novak je odšel.", "Videl sem ga. Novak je odšel."),
+        ("5 g. Sladkor", "pet g. Sladkor"),
+        ("G. Orwell", "G. Orwell"),
+        ("Janez Kos k. g. Peter", "Janez Kos k. g. Peter"),
+        ("poročilo.doc Ivan", "poročilo.doc Ivan"),
+        ("prof. slovenščine", "prof. slovenščine"),
+        ("Prim. Novak", "Prim. Novak"),
+    ] {
+        assert_eq!(numbers(Slovenian, text).replace(DOT_LEADER, "."), expected, "{text}");
+    }
 }
 
 /// The abbreviations that have one reading are said in full wherever they stand (I-336).
@@ -6209,7 +6253,20 @@ fn an_abbreviation_of_one_reading_is_written_out() {
     }
     assert_eq!(numbers(Serbian, "npr. ovo, нпр. то"), "na primer ovo, na primer то");
     assert_eq!(numbers(Bosnian, "npr. ovo"), "na primjer ovo");
-    assert_slovenian(&[("npr. to, itd.", "npr. to, itd.")]);
+    assert_slovenian(&[
+        ("npr. to, itd.", "na primer to, in tako dalje."),
+        ("Kupi kruh itd. Potem pridi.", "Kupi kruh in tako dalje. Potem pridi."),
+        ("jutri, tj. v petek, oz. v soboto", "jutri, to je v petek, oziroma v soboto"),
+        ("glasba ipd., kruh itn. in voda", "glasba in podobno, kruh in tako naprej in voda"),
+        ("Novak, Kos idr. so prišli", "Novak, Kos in drugi so prišli"),
+        // so-called, in the form of the word behind it
+        ("t. i. zeleni davek", "tako imenovani zeleni davek"),
+        ("o t. i. slabi banki in t.i. sistemu", "o tako imenovani slabi banki in tako imenovanemu sistemu"),
+        ("uvedba t. i. zelenega davka", "uvedba tako imenovanega zelenega davka"),
+        ("s t. i. pametnimi telefoni", "s tako imenovanimi pametnimi telefoni"),
+        ("NPR in OZ", "NPR in OZ"),
+        ("J. T. I. Novak", "J. T. I. Novak"),
+    ]);
 }
 
 /// So does Slovenian 1 in pol, whose gender and case the noun and the word before it show: en in

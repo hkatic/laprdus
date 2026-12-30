@@ -281,8 +281,16 @@ Tests: the ten from `a_number_agrees_across_a_conjunction` on in
 - **Abbreviations of one reading** (`of_one_reading()`, I-336): *npr., itd., itsl., tj., odn., cca,
   i sl., i dr.*, in small letters, everywhere but in an address. *i dr.* is *i drugi, i drugih* behind
   names, *i drugo* behind things, and a doctor where one was named before or a surname follows.
-- Every other abbreviation is read as it is written (*km, tzv., str., ul., god.*), and all of them
-  in Slovenian but the century: the tester is asked first.
+- **Slovenian** (I-340, the tester's answer of 2026-12-30, "da, ali pazi na kontekst"):
+  `languages/sl/written_out.rs`, of its own. `person()` tells gender and case by the given name
+  (`tables/given_names.txt`, `MEN_IN_A`, `WOMEN`, `WOMEN_IN_A`), the surname (a man's declines, a
+  woman's does not: *z dr. Novak* is *z doktorico Novak*), the word before (a preposition, *hvala*,
+  *po mnenju*, an office) and the verb (*Dr. Novak je povedala*); with nothing to go by *doktor*.
+  *ga.* is also the pronoun that ends a sentence: `is_madam()`. `saint()` for *sv.*, `so_called()`
+  for *t. i.*, which stays as it is where the word behind it does not show the form. After a change
+  compare it with the tags of the names in SUK 1.1 and read every moved word.
+- Every other abbreviation is read as it is written (*km, tzv., str., ul., god.*, Slovenian *št.,
+  str.*).
 - **Centuries in Roman numerals** (I-218): `roman::centuries()` (`numbers/roman.rs`) writes them
   as *19.* before anything else, by the `CENTURIES` of the language (its nouns, what joins two
   numerals, whether the period may be missing). Only before the noun, or joined to a numeral
