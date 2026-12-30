@@ -566,7 +566,7 @@ mod tests {
 
     #[test]
     fn every_entry_of_the_generated_tables_is_found_and_reads() {
-        for (table, count) in [(FORMS, 96_217), (STEMS, 81_278)] {
+        for (table, count) in [(FORMS, 105_726), (STEMS, 81_278)] {
             let all = entries(table);
             assert_eq!(all.len(), count);
             for entry in &all {

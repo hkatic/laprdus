@@ -37,7 +37,8 @@ checked as the engine will look it up (lexicon_reading() of
 sl/phonemize.rs, Lexicon::find_exact() and find_stem() of sl/lexicon.rs:
 the Reader below does the same; change them together), and the lists
 slovenian_places.tsv, slovenian_persons.tsv, slovenian_given_names.tsv,
-slovenian_final_w.tsv, slovenian_commands.tsv, slovenian_food.tsv and
+slovenian_final_w.tsv, slovenian_commands.tsv, slovenian_food.tsv,
+slovenian_sounds.tsv (the schwa, and the l before a consonant, of the dictionaries) and
 slovenian_names_common.tsv (the spellings of the tables of names that
 OptiLEX, Slovar izgovarjav OptiLEX, ZRC SAZU 2022, CC BY-SA 4.0, lists as
 common words; written by slovenian_optilex.py) next to this script. Entries are in the notation of the Slovenian lexicon (the
@@ -387,7 +388,7 @@ def strip_key(note):
             out.append('e')
         elif ch == GRAVE:
             continue
-        elif ch == 'w':
+        elif ch in 'wł':
             out.append('l')
         elif ch in '*':
             continue
@@ -504,13 +505,13 @@ CORRECTIONS = {
                    'posodobita': 'posodobíta', 'posodobimo': 'posodobímo', 'posodobite': 'posodobíte',
                    'posodobijo': 'posodobíjo', 'posodobil': 'posodobíw', 'posodobila': 'posodobíla',
                    'posodobilo': 'posodobílo', 'posodobili': 'posodobíli', 'posodobile': 'posodobíle'},
-    # dvopičje and podpičje on the first part alone in every form, as the
-    # Slovenian tester asked (2026-12-09: "dvópičje, not dvopíčje"); SSKJ²
-    # and SP 2001 give two accents, dvópíčje (ọ̑ȋ) and pòdpíčje (ȍȋ), which
-    # the engine reads with the main stress on the last, and eSSKJ
-    # dvópíčje in dvopíčje but podpíčje
-    'dvopičje': {'*': 'dvópič'},
-    'podpičje': {'*': 'pòdpič'},
+    # dvopičje, podpičje, tropičje: from 2026-12-09 to 2026-12-30 on the first
+    # part alone, as the tester asked then; no longer sure, the tester and the
+    # maintainer asked for what the sources say (I-345). SSKJ², SP 2001, Sloleks and
+    # OptiLEX: dvópíčje, pòdpíčje, trópíčje, whose main stress the engine
+    # puts on the last like that of every word with two; eSSKJ dvópíčje in
+    # dvopíčje, but podpíčje alone. None has the first syllable alone, so
+    # nothing is corrected.
     # vprašati on its first syllable in every form, as a Slovenian listener
     # asked (2026-11-03): SP 2001 vprášati tudi vprašáti, vprášal -ála tudi
     # vprášala, SSKJ² "tudi vprášala"; Sloleks puts vprašála first for this
@@ -532,6 +533,18 @@ CORRECTIONS = {
     'osemnajsti': {'*': 'ósəmnajst'},
 }
 
+# The same, for the forms of these words alone: the words that take their stem
+# (krepati, Krepša) keep what Sloleks's gives them. The five whose stressed e
+# or o neither SSKJ² nor SP 2001 allows as Sloleks has it, and OptiLEX has as
+# they do (I-344): gnôjen -jna, snežén -a, brodolómec, krép, polnomóčje.
+CORRECTIONS_OF_FORMS = {
+    'gnojen': {'*': 'gnôjn'},
+    'snežen': {'*': 'snežén'},
+    'brodolomec': {'brodolomec': 'brodolóməc', '*': 'brodolómc'},
+    'krep': {'*': 'krép'},
+    'polnomočje': {'*': 'pownomóč'},
+}
+
 # Lemmas whose forms are the reading of their spellings whatever the corpus
 # counts of Sloleks say. peti: the ordinal pêti -a -o (SSKJ², SP 2001) shares
 # petega, petemu, petima with the participle pét -a -o of péti "to sing" (SP:
@@ -541,6 +554,24 @@ CORRECTIONS = {
 # pêtem, pêtih. A listener's report of 2026-11-17: do petega enajstega with
 # both e open.
 PREFERRED = {('peti', 'numeral')}
+
+# A passive participle and an adjective in a fleeting -en share the masculine
+# nominative: poročèn -êna "married" and poróčen -čna "of a wedding", dolóčen
+# -a "determined" and dolóčen -čna "definite" (SP 2001 has both kinds as two
+# entries). The participle's e is no schwa, so the two are two lemmas here,
+# and the spelling is read as the one more frequent in the corpus. Until
+# 2026-12-30 they were one, whose other forms (poročna) made the
+# participle's e a schwa too, stressed: [pɔrɔˈtʃən] (I-343). Where the counts
+# go against what the word is in a text: the adjectives below say what
+# something is like (Točen čas, Kraj je odročen), and the participles stand
+# beside an adjective that has only a definite form (napadni, stepni).
+ADJECTIVE_IN_EN = {'viden', 'točen', 'močen', 'sovražen', 'mučen', 'dolžen', 'pobožen', 'korajžen',
+                   'odročen', 'snažen'}
+PARTICIPLE_IN_EN = {'obseden', 'dovršen', 'napaden', 'stepen'}
+
+# The numerals seven and eight inside a word: sédemdeset, ósemlétnik [sedəm],
+# [osəm] (SSKJ²), and osemeniti "inseminate" is no numeral
+SEVEN_EIGHT = re.compile(r'(?:.*in|deset|sto|tisoč)?(?:sed|os)em(?!e)')
 
 PLAIN_OF = {'á': 'a', 'à': 'a', 'é': 'e', 'ê': 'e', 'è': 'e', 'í': 'i', 'ì': 'i',
             'ó': 'o', 'ô': 'o', 'ò': 'o', 'ú': 'u', 'ù': 'u', 'ŕ': 'r'}
@@ -558,9 +589,9 @@ def letter_spans(note):
     return spans
 
 
-def correct(lemma, orth, note):
-    """A form's notation with CORRECTIONS applied."""
-    fix = CORRECTIONS.get(lemma.lower())
+def correct(lemma, orth, note, corrections=CORRECTIONS):
+    """A form's notation with CORRECTIONS applied, or CORRECTIONS_OF_FORMS."""
+    fix = corrections.get(lemma.lower())
     if not fix:
         return note
     if orth in fix:
@@ -572,6 +603,56 @@ def correct(lemma, orth, note):
             rest = letter_spans(note)[len(plain):]
             return head + ''.join(PLAIN_OF.get(sp[0], sp[0]) for sp in rest)
     return note
+
+
+def read_sounds(path):
+    """slovenian_sounds.tsv: lemma -> its spelling with ə for the schwa Sloleks
+    writes as a full e, and w or ł for an l before a consonant."""
+    words = {}
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            if line.strip() and not line.startswith('#'):
+                lemma, spelled, _source = line.rstrip('\n').split('\t')
+                if len(spelled) != len(lemma) or any(s != c and (s, c) not in ((SCHWA, 'e'), ('w', 'l'), ('ł', 'l'))
+                                                     for s, c in zip(spelled, lemma)):
+                    sys.exit('slovenian_sounds.tsv: ' + spelled + ' does not spell ' + lemma)
+                words[lemma] = spelled
+    return words
+
+
+SOUNDS = read_sounds(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'slovenian_sounds.tsv'))
+
+
+def mark_sounds(lemma, orth, note):
+    """A form's notation with the schwas and the l of its lemma (SOUNDS, and the
+    second e of the numerals sedem and osem), at the same letters of every
+    form that begins like the lemma: tèmen [təmən], temnêjši [təmnejši],
+    najtemnejši. An e with an accent of its own that is no schwa's (déžen
+    "hogweed" beside dèžen "of rain") stays, and so does an l before a vowel
+    (bôwna, bolán; brálec, brawca)."""
+    lemma = lemma.lower()
+    spelled = SOUNDS.get(lemma, lemma)
+    m = SEVEN_EIGHT.match(lemma)
+    if m:       # sedemstopenjski has two
+        spelled = spelled[:m.end() - 2] + SCHWA + spelled[m.end() - 1:]
+    if spelled == lemma:
+        return note
+    skip = 3 if orth.startswith('naj') and not lemma.startswith('naj') else 0
+    spans = letter_spans(note)
+    if len(spans) != len(orth):
+        return note
+    for at, ch in enumerate(spelled):
+        i = skip + at
+        if ch == lemma[at] or orth[skip:i + 1] != lemma[:at + 1]:
+            continue
+        if ch in 'wł':
+            if i + 1 < len(orth) and orth[i + 1] not in 'aeiouj':
+                spans[i] = ch
+        elif spans[i] == 'e':
+            spans[i] = SCHWA
+        elif spans[i] in ('è', 'e' + GRAVE):
+            spans[i] = SCHWA + GRAVE
+    return ''.join(spans)
 
 
 def mark_fleeting_e(orth, note, orths, cat):
@@ -601,7 +682,13 @@ def mark_fleeting_e(orth, note, orths, cat):
 def norm(note):
     """A notation as compared by the check below: an l that the rules read
     as [w] anyway is not a difference."""
-    return note.replace('w', 'l')
+    return note.replace('w', 'l').replace('ł', 'l')
+
+
+def loses_inner_l(got, note):
+    """A form of SOUNDS whose l before a consonant the lookup leaves to the rule."""
+    got, note = letter_spans(got), letter_spans(note)
+    return len(got) == len(note) and any(n in ('w', 'ł') and g != n for g, n in list(zip(got, note))[:-1])
 
 
 def loses_final_w(got, note):
@@ -1062,7 +1149,10 @@ def build(forms_path, manual_min, auto_min, form_min):
             if note is None:
                 skipped += 1
                 continue
-            entry = lemmas.setdefault((lemma, cat), {'freq': freq, 'forms': {}})
+            # A participle is a lemma of its own beside the adjective spelled
+            # like it (ADJECTIVE_IN_EN)
+            kind = 'participle' if cat == 'adjective' and msd.startswith('Pd') else cat
+            entry = lemmas.setdefault((lemma, kind), {'freq': freq, 'forms': {}})
             # Comparatives and superlatives (lepši, najlepši, nàjpopôlnejši)
             # are not part of the adjective's stem: listed on their own when
             # frequent. The degree is the third letter of the JOS tag (Ppn...
@@ -1113,23 +1203,34 @@ def build(forms_path, manual_min, auto_min, form_min):
     note_lemma = {}                                     # (spelling, notation) -> the commonest lemma
     common_w = defaultdict(int)                         # spelling -> ff of the common words' forms
     adjective_w = defaultdict(int)                      # ... of the adjectives' among them
+    inner_l = set()                                     # the forms of SOUNDS with an l before a consonant
     unnamed = set()                                     # spellings of COMMON_CAPITALIZED
     by_class = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))
     listed = []                     # per lemma: (freq, [(orth, note)]) for the stems
+    together = {}                   # the lemmas with the participles back at their adjectives
     for (lemma, cat), entry in lemmas.items():
         orths = entry['forms'].keys()
-        forms = []
+        word = together.setdefault((lemma, 'adjective' if cat == 'participle' else cat),
+                                   {'freq': entry['freq'], 'forms': {}, 'orths': set()})
+        word['orths'].update(orths)
         for orth, readings in entry['forms'].items():
-            best = None
             for (note, word_class), (ff, graded, proper, manual) in readings.items():
                 # The rare forms (the dual, the rarer cases) are left to the
-                # stems and the rules
-                preferred = (lemma, cat) in PREFERRED
-                if ff < form_min and orth != lemma.lower() and not preferred:
+                # stems and the rules, but for the words of SOUNDS, which the
+                # stems do not have
+                preferred = (lemma, cat) in PREFERRED or (orth == lemma and (
+                    (cat == 'adjective' and lemma in ADJECTIVE_IN_EN)
+                    or (cat == 'participle' and lemma in PARTICIPLE_IN_EN)))
+                rare = ff < form_min and orth != lemma.lower() and not preferred
+                if (rare and lemma.lower() not in SOUNDS) or (graded and ff < 20):
                     continue
-                if graded and ff < 20:
-                    continue
-                note = correct(lemma, orth, mark_fleeting_e(orth, note, orths, cat))
+                if not graded and not rare:
+                    counts = word['forms'].setdefault(orth, {})
+                    counts[(note, word_class)] = counts.get((note, word_class), 0) + ff
+                note = mark_sounds(lemma, orth, correct(lemma, orth, mark_fleeting_e(orth, note, orths, cat)))
+                note = correct(lemma, orth, note, CORRECTIONS_OF_FORMS)
+                if any(ch in 'wł' for ch in SOUNDS.get(lemma.lower(), '')):
+                    inner_l.add(orth)
                 w = (proper_weight if proper else weight)[orth].setdefault(note, [0, 0])
                 w[0] += ff + (10 ** 9 if preferred else 0)
                 if entry['freq'] >= w[1]:
@@ -1142,17 +1243,22 @@ def build(forms_path, manual_min, auto_min, form_min):
                         names_lemma.setdefault((orth, note), lemma)
                 else:
                     common_w[orth] += ff
-                    if cat == 'adjective':
+                    if cat in ('adjective', 'participle'):
                         adjective_w[orth] += ff
                     if lemma in COMMON_CAPITALIZED:
                         unnamed.add(orth)
                 if word_class and not proper:
                     by_class[orth][word_class][note] += ff
-                if not graded and (best is None or ff > best[0]):
-                    best = (ff, note)
-            if best:
-                forms.append((orth, best[1]))
-        listed.append((entry['freq'], forms))
+    # The stems are Sloleks's own, without the marks of SOUNDS, the split
+    # participles and CORRECTIONS_OF_FORMS: a form that then reads otherwise is
+    # listed, and a word no table has (Menkov, Krepša, poučujoč) is read by the
+    # stem it had. With the schwa in the stem of menek Menkov had one.
+    for (lemma, cat), word in together.items():
+        forms = []
+        for orth, readings in word['forms'].items():
+            note = max(readings.items(), key=lambda kv: kv[1])[0][0]
+            forms.append((orth, correct(lemma, orth, mark_fleeting_e(orth, note, word['orths'], cat))))
+        listed.append((word['freq'], forms))
     for orth, rs in proper_weight.items():
         if orth not in weight:
             weight[orth] = rs
@@ -1213,7 +1319,7 @@ def build(forms_path, manual_min, auto_min, form_min):
             verb_noun[orth] = (verb, nominal, participle, percent, masculine)
     names = {'weights': names_w, 'lemma': names_lemma, 'note_lemma': note_lemma, 'common': common_w,
              'written_small': written_small,
-             'adjective': adjective_w, 'unnamed': unnamed}
+             'adjective': adjective_w, 'unnamed': unnamed, 'inner_l': inner_l}
     return len(lemmas), truth, stems, verb_noun, names
 
 
@@ -1548,7 +1654,8 @@ def generate(forms_path, out_dir, manual_min=50, auto_min=2000, form_min=3, hand
         # a word with ć or đ takes a stem only with an ending of the
         # declension, as a name does (has_name_letter() of sl/phonemize.rs)
         got, hand = reader.read(orth, name='ć' in orth or 'đ' in orth)
-        if got is None or norm(got) != norm(note) or (not hand and loses_final_w(got, note)):
+        if (got is None or norm(got) != norm(note) or (not hand and loses_final_w(got, note))
+                or (orth in names['inner_l'] and loses_inner_l(got, note))):
             if not (hand and orth in hand_exact):
                 exact[orth] = note
     print('spellings', len(truth), 'exact', len(exact), 'stems', len(stems),

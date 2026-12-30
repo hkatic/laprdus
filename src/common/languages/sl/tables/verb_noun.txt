@@ -156,7 +156,7 @@ kaplja	kapljá	káplja
 karate	kárate	karaté	
 kasni	kasní	kásni	
 keglja	kegljá	kéglja	
-kesa	kesá	kèsa	
+kesa	kəsá	kə̀sa	
 kipi	kipí	kípi	m
 kisli	kislí	kísli	
 kislim	kislím	kíslim	
@@ -244,7 +244,7 @@ mašil	mašíw	mašíł	l71
 medel	mêdəw	mêdəl	l
 medli	medlí	mêdli	
 medlim	medlím	mêdlim	
-megli	meglí	mègli	
+megli	məglí	mə̀gli	
 mehčal	mehčàw	mehčáł	l23
 meji	mejí	mêji	
 meril	mériw	meríł	l60
@@ -418,10 +418,10 @@ padalo	pádalo	padálo	l
 papajo	pápajo	papájo	
 pasem	pásem	pásəm	
 pasti	pásti	pastí	
-pekel	pékəw	pèkəl	l
-pekla	pêkla	pèkla	l
-pekle	pêkle	pèkle	l
-pekli	pêkli	pèkli	l
+pekel	pékəw	pə̀kəl	l
+pekla	pêkla	pə̀kla	l
+pekle	pêkle	pə̀kle	l
+pekli	pêkli	pə̀kli	l
 penil	péniw	peníł	l22
 penila	pénila	peníla	l
 penilo	pénilo	penílo	l
@@ -769,8 +769,8 @@ tabori	taborí	tábori	m
 taca	tacá	táca	
 talil	talíw	talíł	l32
 temelji	temeljí	têmelji	m
-temni	temní	tèmni	
-temnim	temním	tèmnim	
+temni	təmní	tə̀mni	
+temnim	təmním	tə̀mnim	
 tesni	tesní	têsni	
 tesnijo	tesníjo	tesnijó	
 tesnil	tesníw	tesníł	l88

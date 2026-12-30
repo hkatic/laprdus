@@ -191,14 +191,18 @@ fn l_vocalizes_before_consonant(w: &[char], i: usize) -> bool {
 }
 
 /// Nouns and adjectives whose final l after a vowel is [w] (Slovenski
-/// pravopis 2001, § 650 č and d): stol, žival, sol, bel, gol, fižol, kol,
+/// pravopis 2001, § 650 č and d): stol, žival, sol, bel, fižol, kol,
 /// vol, drhal, piščal, zibel, cel, debel, gnil, vesel, zrel, pol, žal, tal;
-/// the participles and the words with a schwa before the l are rules.
+/// the participles and the words with a schwa before the l are rules. Not
+/// spol, dol and the goal gol, which SSKJ², SP 2001, Sloleks and OptiLEX have
+/// with [l]; they were here until 2026-12-30 (a Slovenian tester heard spol,
+/// I-342). pol the half; the pole and naked gol are told by the clause
+/// (pol_is_pole(), gol_is_naked()).
 fn l_final_w_word(w: &[char]) -> bool {
     const WORDS: &[&str] = &[
-        "stol", "žival", "sol", "bel", "gol", "fižol", "kol", "vol", "drhal", "piščal", "zibel", "cel", "debel",
-        "gnil", "vesel", "zrel", "pol", "žal", "tal", "dol", "spol", "pepel", "kotel", "kozel", "orel", "osel",
-        "misel", "topel", "mrzel", "posel", "kašelj",
+        "stol", "žival", "sol", "bel", "fižol", "kol", "vol", "drhal", "piščal", "zibel", "cel", "debel", "gnil",
+        "vesel", "zrel", "pol", "žal", "tal", "pepel", "kotel", "kozel", "orel", "osel", "misel", "topel", "mrzel",
+        "posel", "kašelj",
     ];
     is_one_of(w, WORDS)
 }
@@ -315,7 +319,11 @@ fn letters_to_phones(a: &Analysis, out: &mut WordPhones) -> Vec<bool> {
             // At the end of a word the l is settled in finish_word(), once
             // the stress is known (bil, delal: [w]; hotel: [l])
             let vocalized = f & F_W != 0
-                || (!is_vowel_letter(next) && next != 'j' && next != '\0' && l_vocalizes_before_consonant(w, i));
+                || (f & F_L == 0
+                    && !is_vowel_letter(next)
+                    && next != 'j'
+                    && next != '\0'
+                    && l_vocalizes_before_consonant(w, i));
             out.add(if vocalized { Ph::W } else { Ph::L }, i, false);
         } else {
             let ph = consonant_phone(c);

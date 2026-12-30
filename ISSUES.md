@@ -23,53 +23,78 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
-### I-340 Slovenian *dr. Novak, ga. Kos, npr.* were read letter by letter
+### I-347 The Slovenian *l* before a consonant was the wrong one in some 680 words
 
 - **Where:** every platform; Slovenian
-- **Reported:** the Slovenian tester's answer of 2026-12-30 to whether they are to be read in full: "da, ali pazi na kontekst"
-- **Now:** before a name *dr., mag., prof., doc., akad., inž., g., ga., gdč., msgr., pok., sv.* are read in full, in its gender and case: *z dr. Novakom* is *z doktorjem Novakom*, *z dr. Novak* *z doktorico Novak*, because a woman's surname does not decline. *npr., itd., itn., ipd., idr., tj., oz.* wherever they stand, and *t. i.* in the form of the word behind it (*o tako imenovani slabi banki*). *Videl sem ga. Novak je odšel*, *5 g*, *G. Orwell* stay as they are
-- **Checked:** SUK 1.1: 238 of 249 titles before a tagged name have its gender and case; the other 11 are foreign names and lists without a verb. All 644 changed places in its sentences were read
-- **Tests:** `a_slovenian_title_is_written_out_as_the_name_and_the_words_around_it_show`, `an_abbreviation_of_one_reading_is_written_out` (`src/common/text/numbers/tests.rs`)
+- **Reported:** found while the tester's *spol* and *pol* ("normalno L", I-342) and the maintainer's "nađi grupacije" were worked on, 2026-12-30
+- **Was:** *števiwka, letawski, hotewski, živawska, tožiwstvo, oddewka, spowna* with [u̯], and *bolnik, bolnišnica, bolna, dolžnost, dolžina, popoldne, polčas, čoln, bolha* with [l]. A rule had decided, right for persons (*bralca, igralka*) and for a list of roots
+- **Now:** the other way round, in every form: 394 words with [l] and 287 with [u̯], each as OptiLEX, SSKJ² and SP 2001 have it together (`tools/formant/slovenian_sounds.tsv`)
+- **Left alone:** where a dictionary allows both (*gasilec, sesalka, pralka, polmer, solnica*), where they differ (*zibelka, stopalka, tolst*), and the rule for a word in no table
+- **Tests:** `the_l_before_a_consonant_of_the_dictionaries` (`src/common/languages/sl/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** by the Slovenian tester: *Govorim z dr. Novak*, *Dr. Novak je povedala*, *Kupi sadje, npr. jabolka*, *cerkev sv. Ane*
+- **To confirm:** by the Slovenian tester: *Telefonska številka*, *Bolnik je v bolnišnici*, *Popoldne pride letalski promet*
 
-### I-339 The second accent queue of 30 December 2026
+### I-346 Slovenian *št. 5* and *str. 7* were read as they are written
+
+- **Where:** every platform; Slovenian
+- **Reported:** asked in the test file of 2026-12-30, whether they are to be read in full: "da"
+- **Now:** *št.* and *tel. št.* before a number and *str.* before or behind one, in the case that the words before them show: *Glej številko pet na strani sedem, pojdi na stran sedem, na straneh pet do sedem, ima 240 strani*. *št. prebivalcev* and *pr. n. št.* stay as they are
+- **Checked:** all 70 changed places in the sentences of SUK 1.1 were read
+- **Tests:** `a_slovenian_number_and_page_are_written_out` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by the Slovenian tester: *Glej št. 5 na str. 7*, *Knjiga ima 240 str.*
+
+### I-345 Slovenian *dvopičje, podpičje, tropičje*: which syllable
+
+- **Where:** every platform; Slovenian
+- **Reported:** the maintainer, 2026-12-30: neither the tester nor they are sure whether the stress is on the first or the second syllable; the sources are to decide
+- **Was:** *dvópičje, pòdpičje* on the first alone since 2026-12-09 (I-38, the tester's spelling then), *tropíčje* on the second
+- **Now:** all of them on the second, *-píč-*. SSKJ², SP 2001, Sloleks and OptiLEX give two accents, *dvópíčje, pòdpíčje, trópíčje*, of which the engine speaks the last as the main one, as in every such word; eSSKJ has *podpíčje* alone. No source has the first syllable alone
+- **Tests:** the test of I-38 in `src/common/languages/sl/tests.rs`
+- **Fixed in:** the commit of this entry
+- **To confirm:** by the Slovenian tester: *Na koncu je dvopičje*
+
+### I-344 The Slovenian schwa was a full *e* in some 490 words
+
+- **Where:** every platform; Slovenian
+- **Reported:** the maintainer, 2026-12-30: "Provjeri još jednom sve slovenske izvore za pravila izgovora, vidi oko čega se svi slažu i na osnovu toga nađi grupacije ... Ako nisi siguran, ne diraj ništa"
+- **Cause:** the transcriptions of Sloleks 3.1, which the tables are made of, have [ɛ] where SSKJ² and SP 2001 write the schwa in brackets, and so does OptiLEX
+- **Now:** a schwa in *vendar, dež, temen, megla, deska, steber, steza, pekel, zraven, zoper*, in *tedenski, kazenski, zemeljski, smiseln, razmislek, tekmec, okence* and their families, and in the numerals *sedem, osem* inside every word (*osemdesetih, sedemletni*); *dizelski, kabelski, stebelce* have [l] besides. `tools/formant/slovenian_sounds.tsv` lists the words with their source. The five whose *e* or *o* no dictionary has as it was are right too: *gnôjni, snežéni, brodolómec, krép, polnomóčje*
+- **Left alone:** where a dictionary allows both (*mečkati, sestoj, semkaj, mezda, ščepec*), the *e* and *o* of the 370 words in which OptiLEX differs and the dictionaries allow what we have, and every word that no source has
+- **Checked:** every one of 3 million forms of Sloleks before and after, and all changes in the 48,146 sentences of SUK 1.1
+- **Tests:** `the_schwa_of_the_dictionaries` (`src/common/languages/sl/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by the Slovenian tester: *Vendar je bil dež*, *Temna megla*, *Tedenski razmislek*
+
+### I-343 Slovenian *poročen* had a schwa under its stress
+
+- **Where:** every platform; Slovenian
+- **Reported:** the Slovenian tester, 2026-12-30: "riječ "poročen" mora biti otvoreno E"
+- **Cause:** the participle *poročèn, poročêna* and the adjective *poróčen, poróčna* were one word to the generator, so the participle's *e* was taken for a fleeting one
+- **Now:** they are two. Open *e* in *poročèn, vložèn, pečèn, položèn, izrečèn, založèn, učèn* and others, and a full, unstressed one in *določen, odločen, dosežen, zaključen, ločen* and others: 75 participles. *točen, viden, močen, dolžen* are adjectives and keep the schwa
+- **Tests:** `a_participle_in_en_has_a_full_e` (`src/common/languages/sl/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by the Slovenian tester: *Peter je poročen*, *Kruh je pečen*
+
+### I-342 Slovenian *spol* and *severni pol* ended in [u̯]
+
+- **Where:** every platform; Slovenian
+- **Reported:** the Slovenian tester, 2026-12-30: *spol* with an open *o* and a normal *l*, *pol* with a close *o* and a normal *l*, but by the context: *severni pol*, while the quantity stays as it is
+- **Cause:** *spol, dol* and *gol* stood in a list of words with a final [u̯], against SSKJ², SP 2001, Sloleks and OptiLEX
+- **Now:** *spòl, dôl* and the goal *gól* end in [l]; *pól* is the pole behind *severni, južni, magnetni, plus* and the like (`pol_is_pole()`), and *pol ure, ob pol petih, uro in pol* are as they were; the naked *gòl* keeps [u̯] (*čisto gol*, `gol_is_naked()`)
+- **Tests:** `spol_and_the_pole_end_in_l` (`src/common/languages/sl/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by the Slovenian tester: *Moški spol*, *Severni pol je mrzel*, *Dosegel je gol*, *Padel je dol*
+
+### I-341 *južni*, *kratak* and *control*
 
 - **Where:** every platform; Croatian, Serbian, Bosnian
-- **Reported:** the maintainer's accent queue: *kratko, ali*, *pol* in *Južni i sjeverni pol* and *Dva i pol metra*, *te* in *Izgovaram te riječi*
-- **Now:** *ȁli* and *krȁtko* (with *kraći, kraće*) are short, *pȏl* is long, *pola* is short as half and long as the pole's (*od sjevernog póla*); *te* is long as *those* in more places than before, and short as the pronoun (*Volim te*) and the conjunction. *kratak, kratka, kratki* stay long, as Školski rječnik has them
+- **Reported:** the maintainer, 2026-12-30: *južni* has a long *u*, only *jug* and *Jugoslavija* a short one; *kratak* and *kratka* have a short *a* on the first syllable; *control* is to sound like *Ctrl*
+- **Now:** *jȗžni* in every form, with *južnije, južnjak, južina* (HJP and Školski rječnik have a short *u*; the maintainer's word wins); *kràtak, kràtka, kràtki, prekràtka* short in every form; *control* is *kontról* in every form
 - **Checked:** every change in 24,642 Croatian sentences was read
-- **Tests:** `ali_kratko_pol_and_those` (`src/common/languages/tests.rs`), `tests/accents/confirmed.txt`
+- **Tests:** `control_begins_with_k` (`src/common/languages/tests.rs`), `tests/accents/confirmed.txt`
 - **Fixed in:** the commit of this entry
-- **To confirm:** by ear, in the second test file of 2026-12-30
-
-### I-337 *Ctrl* was read letter by letter
-
-- **Where:** every platform; all four languages
-- **Reported:** the maintainer's answer of 2026-12-30 ("da" to *kontrol*)
-- **Now:** *kontrol*, in capitals and with a case ending too
-- **Tests:** `control_begins_with_k` (`src/common/languages/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **Confirmed:** Slovenian (the tester, 2026-12-30)
-- **Again:** the maintainer, 2026-12-30: "da, ali je naglasak bio na prvom slogu umjesto na drugom, i drugo O mora biti dugo, ne kratko"
-- **Now:** *kontról*, with a long second *o*, in Croatian, Serbian and Bosnian. The written word *control* keeps the short first *o* that the maintainer confirmed before (I-334); whether it is to be the same is asked
-- **To confirm:** by ear: *Pritisni Ctrl+C*
-
-### I-331 *DNA* was a word in Slovenian
-
-- **Where:** every platform; Slovenian
-- **Reported:** the Slovenian tester, listening test of 2026-12-29: "da, ali pazi na kontekst jer i slovenski jezik ima riječ "dna" npr. "iz dna duše""
-- **Was:** always the word *dna*
-- **Now:** spelled in capitals where the sentence is about the acid (*Preiskava DNA*), the word *dna* in small letters, in a text of capitals and in *iz DNA duše*
-- **Tests:** `dna_in_capitals_is_the_acid` (`src/common/languages/sl/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **Confirmed:** *iz dna duše* (2026-12-30)
-- **Again:** 2026-12-30: "kada Laprdus na slovenskom kaže DNA, to više zvuči kao "djenaa""
-- **Now:** a silence of 26 ms stands before each vowel that begins a letter inside a Slovenian acronym: *de-en-a* (`LETTER_APART_MS`)
-- **Again:** 2026-12-30: "bolje je, ali de i en su pre kratki pa se teško razumije"
-- **Now:** the names of the letters before the last of a Slovenian acronym have the length and the strength of a word of their own; they were as weak as a preposition. *DNA* takes 0.63 s instead of 0.51, *HTML, PDF, USB* are longer too
-- **Tests:** `the_letters_of_an_abbreviation_are_full_names` (`src/common/languages/sl/tests.rs`)
-- **To confirm:** by the Slovenian tester: *Preiskava DNA je končana*, *Odpri datoteko PDF*
+- **To confirm:** by ear: *Južni vjetar*, *Kratak dan*, *Pritisni control i C*
 
 ### I-323 The generator of the jat table wrote another file in every run
 
@@ -315,23 +340,6 @@ Testers are named by role only.
 - **Tests:** `test_dates` (`tests/nvda/test_global_plugin.py`)
 - **Fixed in:** the commit of this entry
 - **To confirm:** nothing by ear
-
-### I-275 Fractions, powers and other signs were passed over
-
-- **Where:** every platform; all four languages
-- **Reported:** an eighteenth code review of `beta`, 2026-12-29
-- **Was:** *1½ kg* was *jedan kg*, *5 µg* five grams, *65 m²* metres, *CO₂* *co*, *10 ± 2* *deset dva*; *§, –, —, …, „, ½* and twenty more were silent when spelled in Croatian, Serbian and Bosnian, and the Bosnian *€* alone was *evra* beside *2 eura*
-- **Now:** *jedan i pol kg, pet mikro ge, em na kvadrat, ce o dva, plus minus* (`text/numbers/signs.rs`), and every one has its name when spelled
-- **Tests:** `signs_of_amounts_are_said` (`src/common/text/numbers/signs.rs`)
-- **Fixed in:** the commit of this entry
-- **Again:** the maintainer, 2026-12-30: "dodaj jedanaest dva šalicu šećera" through Speech Dispatcher, "dodaj jedan jedna polovina" in Linda; "šezdeset pet m dva", which can be *metara kvadratnih* and *kubičnih*; a short pause between *plin* and *CO₂*
-- **Now:** Speech Dispatcher writes *1½* as *11⁄2*, which is put together again, and the add-ons for Linda and NVDA carry the number with its fraction; *65 m²* and *65 m2* are *65 metara kvadratnih*, *€/m²* *po metru kvadratnom* (Croatian, Serbian and Bosnian; `metres.rs`); the pause before a cell's address no longer stands inside a sentence
-- **Tests:** `a_fraction_behind_a_number_stays_with_it` (`src/common/text/numbers/tests.rs`), `src/common/languages/hr/metres.rs`, `tests/nvda/test_global_plugin.py`
-- **Confirmed:** *65 m²*, *30 m³*, *CO₂* and *1½* in Linda, *65 m²* through Speech Dispatcher (the maintainer, 2026-12-30)
-- **Again:** the maintainer, 2026-12-30, *Dodaj 1½ šalicu šećera* through Speech Dispatcher: "ne valja, izgovara "dodaj jedanaest dva šalicu šećera"". Its server makes a blank of the fraction's bar at the punctuation mode "none", and the name of a sign at the others, so *11 2 šalicu* reaches the module
-- **Now:** the module puts the fraction together again before a measure (`fractions()`), and leaves *Soba 11 2 kreveta* alone; asked of the server itself, for the four languages
-- **Tests:** `a_fraction_that_the_server_took_apart_is_whole_again` (`src/platform/linux/speechd/src/main.rs`)
-- **To confirm:** by ear: `spd-say -o laprdus -l hr "Dodaj 1½ šalicu šećera."`
 
 ### I-271 The ligatures of a PDF file were lost
 

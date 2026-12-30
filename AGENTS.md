@@ -79,6 +79,8 @@ alone on its line.
 - It begins with how to restart Linda and how to answer. The user's Linda speaks English
   for its own buttons and has the punctuation off (28 December 2026; look at
   `~/.config/linda/nvda.ini`, which is only read): name the buttons as they are heard.
+- Nothing the user has confirmed is asked again, and that Linda speaks after its restart is no test
+  (the user, 30 December 2026: "već nekoliko puta rekao da da").
 - What goes in: every issue of `ISSUES.md` that waits for confirmation and can be heard or
   tried on this computer, what the new work changed, and the tests left empty the last
   time. What needs Windows, a Mac or a phone, or has nothing to hear, stays out.

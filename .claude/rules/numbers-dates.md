@@ -289,8 +289,12 @@ Tests: the ten from `a_number_agrees_across_a_conjunction` on in
   *ga.* is also the pronoun that ends a sentence: `is_madam()`. `saint()` for *sv.*, `so_called()`
   for *t. i.*, which stays as it is where the word behind it does not show the form. After a change
   compare it with the tags of the names in SUK 1.1 and read every moved word.
-- Every other abbreviation is read as it is written (*km, tzv., str., ul., god.*, Slovenian *št.,
-  str.*).
+- **Slovenian *št.* and *str.* with a number** (I-346): `number_or_page()` in the same file. *številka*
+  stands in the nominative beside a noun (*v hiši številka 12*) and in the case of the preposition or the
+  verb right before it (`case_before()`: *pod številko, glej številko*; *na* and *v* have the locative, but
+  the accusative behind a verb of going or calling: *pojdi na stran 7, pokličite na številko*). *str.* before
+  a range is the plural (*na straneh 5 do 7*), and it is written out behind its number too (*240 strani*).
+- Every other abbreviation is read as it is written (*km, tzv., str., ul., god.*).
 - **Centuries in Roman numerals** (I-218): `roman::centuries()` (`numbers/roman.rs`) writes them
   as *19.* before anything else, by the `CENTURIES` of the language (its nouns, what joins two
   numerals, whether the period may be missing). Only before the noun, or joined to a numeral

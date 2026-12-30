@@ -2785,6 +2785,17 @@ pub(super) static ENTRIES: &[&str] = &[
     // HJP pȏl, N mn pólovi, G Školski póla: the pole, and the half (dva i pol). pȍla, half,
     // is the common word; of the pole it is told in clause.rs
     "p^o:l", "p/o:lom", "p^olu", "p/o:lov|i|a|e|ima", "p^ola",
+    // The answers to the listening test of 30 December 2026 (I-341). kratak and every form with
+    // the short a (HJP kràtak, odr. kràtkī; Školski krátak, but kràtkī). The whole family of
+    // južni with a long u, which only jug and Jugoslavija have short (HJP and Školski jȕžnī,
+    // jȕžnjāk, jȕžina; the maintainer hears jûžni); its compounds on their second part (HJP
+    // južnoslàvēnskī, južnokòrējskī, as južnoàfričkī)
+    "kr/atak", "kr/atk|a|e|i|u|og|oga|om|ome|omu|oj|ih|im|ima", "prekr/atk|a|o|e|i|u|og|oga|om|ome|omu|oj|ih|im|ima",
+    "j^u:žn|i|a|o|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "j/u:žnij|i|a|e|u|eg|ega|em|emu|oj|om|ih|im|ima",
+    "najj/u:žnij|i|a|e|u|eg|ega|em|emu|oj|om|ih|im|ima",
+    "j^u:žnja|k|ka|ku|kom|ci|ke|cima|če", "južnj/akinj|a|e|i|u|o|om|ama",
+    "j^u:žnjačk|i|a|o|e|u|og|oga|om|ome|omu|oj|ih|im|ima", "j^u:žin|a|e|i|u|o|om|ama",
+    "južnosl/avensk*", "južnosl/ovensk*", "južnok/orejsk*",
 ];
 
 /// Words that keep the length after their accent, which the voices otherwise
