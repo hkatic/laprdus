@@ -1644,10 +1644,16 @@ fn agreeing_form(t: Text, start: usize, end: usize, last: &str, alone: bool) -> 
         return None;
     }
 
-    if digit == 2 && alone && next == "in" {
+    if (digit == 1 || digit == 2) && alone && next == "in" {
         let half = t.next_word(stop);
         if half.word.to_lowercase() == "pol" {
-            return Some(two_and_a_half(prev, t.next_word(half.end).word).to_owned());
+            let noun = t.next_word(half.end).word;
+            let words = if digit == 2 {
+                two_and_a_half(prev, noun)
+            } else {
+                one_and_a_half(unit_case(t, &before_word), prev, noun)
+            };
+            return Some(words.to_owned());
         }
     }
 
@@ -1851,13 +1857,51 @@ fn two_and_a_half(prev: &str, noun: &str) -> &'static str {
     if ["z", "s", "pred", "med"].contains(&prev) || ends(&["ama", "oma", "ema", "imi", "ami"]) {
         return "dvema";
     }
+    if gender_of_a_half(noun) == Some(Gender::Masculine) { "dva" } else { "dve" }
+}
+
+/// The gender of a noun that a number and a half counts.
+#[derive(Clone, Copy, PartialEq)]
+enum Gender {
+    Masculine,
+    Feminine,
+    Neuter,
+}
+
+/// The 1 of 1 in pol metra, in the gender of what is halved and in its case, as the 2 above
+/// (I-338): en in pol metra (siParl: samo en in pol metra), ena in pol ure and traja eno in
+/// pol ure, eno in pol leta, do enega in pol metra, pred eno in pol ure. SSKJ (*poldrugi*)
+/// explains it the other way round, en meter in pol; the number stands before a noun in the
+/// genitive only where it is written in figures.
+fn one_and_a_half(case: Case, prev: &str, noun: &str) -> &'static str {
+    const OF_TIME: [&str; 6] = ["traja", "trajajo", "trajal", "trajala", "trajalo", "čez"];
+    let noun = noun.to_lowercase();
+    // (Čaka 1 in pol. is the number's name)
+    let Some(gender) = gender_of_a_half(&noun) else { return "ena" };
+    let case = if OF_TIME.contains(&prev) { Case::Accusative } else { case };
+    match (gender, case) {
+        (Gender::Feminine, Case::Nominative) => "ena",
+        (Gender::Feminine, Case::Accusative | Case::Instrumental) => "eno",
+        (Gender::Feminine, Case::Genitive) => "ene",
+        (Gender::Feminine, Case::Dative | Case::Locative) => "eni",
+        (Gender::Masculine, Case::Nominative | Case::Accusative) => "en",
+        (Gender::Neuter, Case::Nominative | Case::Accusative) => "eno",
+        (_, Case::Genitive) => "enega",
+        (_, Case::Dative) => "enemu",
+        (_, Case::Locative) => "enem",
+        (_, Case::Instrumental) => "enim",
+    }
+}
+
+/// The gender of the noun in the genitive behind 1 in pol, 2 in pol: metra, ure, leta, kg, h.
+fn gender_of_a_half(noun: &str) -> Option<Gender> {
     let neuter = |stem: &str| is_neuter_noun_o(&format!("{stem}o")) || is_neuter_e(&format!("{stem}e"), "");
-    let masculine = match noun.strip_suffix('a') {
-        Some(stem) => !neuter(stem) && noun != "jajca",
-        // (2 in pol kg, but 2 in pol h; Čaka 2 in pol. is the number's name)
-        None => MASCULINE_UNITS.contains(&noun),
-    };
-    if masculine { "dva" } else { "dve" }
+    match noun.strip_suffix('a') {
+        Some(stem) if neuter(stem) || noun == "jajca" => Some(Gender::Neuter),
+        Some(_) => Some(Gender::Masculine),
+        None if MASCULINE_UNITS.contains(&noun) => Some(Gender::Masculine),
+        None => (noun.ends_with(['e', 'i']) || FEMININE_UNITS.contains(&noun)).then_some(Gender::Feminine),
+    }
 }
 
 /// Whether a number names the word before it: člena 1, številke 1, v razredu 1.

@@ -102,6 +102,14 @@ pub fn finish_utterance(
                 && !word.attached
                 && words.get(wi + 1).is_none_or(|next| !next.attached)
                 && !utt.phones.is_empty();
+            // (the tester, 2026-12-30, ISSUES.md I-331: DNA was heard as djenaa)
+            phone.letter_apart = utt.slovenian
+                && pi == 0
+                && phone.nucleus
+                && word.letter_name
+                && wi > 0
+                && words[wi - 1].letter_name
+                && !phone.letter_alone;
             // A short pause before the word, when something was said before it
             phone.break_before = pi == 0 && word.break_before && !word.joined && !utt.phones.is_empty();
             phone.item_break = phone.break_before && word.item_break;

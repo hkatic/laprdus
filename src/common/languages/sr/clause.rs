@@ -10,7 +10,7 @@ use super::lexicon::Entries;
 use super::phonemize::{phonemize, syllable_count};
 use super::stress::{StressResult, StressRules, VerbCue};
 use super::words::{COUNTING_NUMBERS, ENCLITICS, FUNCTION_WORDS, PROCLITICS, QUESTION_WORDS, Words};
-use crate::formant::phones::{Accent, Ph, Phone};
+use crate::formant::phones::{Accent, Ph, PhClass, Phone};
 use crate::prosody::Utterance;
 use crate::text::frontend::Word;
 use crate::text::frontend::letters::{
@@ -384,9 +384,10 @@ fn analyze(frontend: &Frontend, word: &mut Word, first: bool, at_head: bool, ver
     }
 }
 
-/// uključi and isključi are the command (uključi zvuk; "Tipka uključi"),
-/// in the middle of a clause too, unless the clause shows the third person
-/// (the maintainer's decision of 2026-12-15, ISSUES.md I-58): after the
+/// uključi, isključi and preskoči are the command (uključi zvuk; "Tipka
+/// uključi"), in the middle of a clause too, unless the clause shows the third
+/// person (the maintainer's decision of 2026-12-15, ISSUES.md I-58, and mark
+/// of 2026-12-30, I-335): after the
 /// subjects and adverbs that stand by one (on uključi, netko uključi,
 /// ponekad uključi), also past a clitic or "samo" (on samo uključi, on vas
 /// uključi), after "se" up to four words before, the verb's own (Zaslon se
@@ -3346,6 +3347,20 @@ impl<'a> Around<'a> {
             || (self.is(-1, COUNTING_NUMBERS) && !self.is(-2, &["u"]))
             || self.is(-1, &["nekoliko", "bezbroj"])
     }
+
+    /// Whether what stands before counts the word: pet slova, nekoliko slova, malih
+    /// slova, dovoljno slova, and over a verb Koliko je slova, Puno ima slova
+    fn of_a_quantity(self) -> bool {
+        #[rustfmt::skip] // rows of words
+        const QUANTITIES: &[&str] = &[
+            "koliko", "nekoliko", "toliko", "puno", "mnogo", "više", "manje", "najviše", "najmanje", "previše",
+            "premalo", "dovoljno", "nedovoljno", "dosta", "malo", "par", "pola", "bezbroj",
+        ];
+        const BETWEEN: &[&str] =
+            &["je", "ima", "imaju", "imaš", "imam", "imate", "imamo", "još", "tu", "li", "ti", "vam", "sadrži"];
+        let past = (1..=2).take_while(|&by| self.is(-by, BETWEEN)).count() as isize;
+        self.of_several() || (0..=past).any(|by| self.is(-by - 1, QUANTITIES))
+    }
 }
 
 /// The accent queue of 25 December 2026 (ISSUES.md I-171): spellings of two
@@ -3540,6 +3555,58 @@ fn readings_of_the_queue_of_2026_12_26(words: &mut [Word], spelling: &[Vec<char>
         word.accent = accent;
         word.set_long(nucleus, long);
     }
+}
+
+/// slova and nula, short, are long in the genitive plural, slȏvā and nȗlā (the
+/// accent queue of 30 December 2026, ISSUES.md I-335; HJP): behind a number, a
+/// word of quantity or a noun that counts or describes letters (Koliko je slova,
+/// 30 slova, broj slova, veličina slova; Koliko nula, previše nula). Everything
+/// else is the short one: do zadnjeg slova, Ne preskači slova, ni slova.
+fn letters_and_zeros(words: &mut [Word], spelling: &[Vec<char>]) {
+    for (i, word) in words.iter_mut().enumerate() {
+        let a = Around { spelling, i };
+        if given(word) || !a.is(0, &["slova", "nula"]) {
+            continue;
+        }
+        if a.is(0, &["slova"]) && (a.of_a_quantity() || a.is(-1, OF_LETTERS)) || a.is(0, &["nula"]) && zeros(a) {
+            word.stress = Some(0);
+            word.accent = Accent::Falling;
+            word.set_long(0, true);
+        }
+    }
+}
+
+/// What letters have many of, or what is said of them all: veličina slova, the
+/// size of the letters. Not početak slova, zvuk slova, of one letter.
+#[rustfmt::skip] // rows of words
+const OF_LETTERS: &[&str] = &[
+    "broj", "broja", "broju", "brojem", "veličina", "veličine", "veličini", "veličinu", "veličinom", "vrsta", "vrste",
+    "vrstu", "vrsti", "vrstom", "visina", "visine", "visinu", "debljina", "debljine", "debljinu", "širina", "širine",
+    "širinu", "boja", "boje", "boju", "bojom", "razmak", "razmaka", "redoslijed", "redosled", "raspored", "izgled",
+    "oblik", "niz", "niza", "nizu", "nizom", "skup", "skupa", "skupu", "kombinacija", "kombinacije", "kombinaciju",
+    "kombinacijom", "između", "par", "bezbroj", "desetak", "stotinjak", "petnaestak", "dvadesetak", "tridesetak",
+    "većina", "većinu", "većine", "polovica", "polovicu", "hrpa", "hrpu", "gomila", "gomilu", "stil", "stila",
+    "desetaka", "stotina", "stotine", "deseci", "desetine",
+];
+
+/// Whether nula is the genitive plural: a quantity of zeros. "Šest nula" is the
+/// number with six of them, but 6-0 is a score, 0800 500 a number spelled out, and
+/// 0,2 behind any word begins an amount (za sitnih 0,2 posto).
+fn zeros(a: Around) -> bool {
+    const SCORES: &[&str] = &["pobijed", "pobjed", "pobed", "izgub", "poraz", "rezultat", "set", "gem", "vod", "gol"];
+    const AMOUNTS: &[&str] = &["zarez", "točka", "tačka", "do", "posto", "odsto", "sati", "kuna", "eura", "bodova"];
+    let digit = |by: isize| {
+        a.is(by, COUNTING_NUMBERS)
+            || a.is(by, &["nula", "jedan", "jedna", "jedno", "dva", "dvije", "dve", "tri", "četiri"])
+    };
+    if digit(1) || a.is(1, AMOUNTS) {
+        return false;
+    }
+    if a.is(-1, COUNTING_NUMBERS) {
+        return !digit(-2) && !a.anywhere(SCORES) && !a.is(1, &["je"]);
+    }
+    a.of_a_quantity()
+        || a.is(-1, &["broj", "broja", "niz", "niza", "nizom", "bezbroj", "hrpa", "hrpu", "gomila", "par"])
 }
 
 /// Whether the ekavian dela, delu, delom are those of delo (djȅlo, short), a
@@ -4828,7 +4895,12 @@ fn assimilate(ph: &mut Vec<Phone>, word_is_clitic: &[bool]) {
         // Regressive voicing assimilation between obstruents
         // (predsjednik -> [pretsjednik], s bratom -> [zbratom]).
         if left.ph.is_obstruent() && right.ph.is_obstruent() {
+            let voiced = left.ph.def().voiced;
             left.ph = if right.ph.def().voiced { voiced_of(left.ph) } else { voiceless_of(left.ph) };
+            // The d of pod tim, whose voice begins the long t (see below)
+            let devoiced = voiced && !left.ph.def().voiced;
+            left.voiced_onset =
+                devoiced && left.word != right.word && left.ph == right.ph && left.ph.class() == PhClass::Stop;
         }
         // s, z before š ž č ć dž đ (s čim -> [ščim]); š, ž before ć, đ.
         if is_postalveolar(right.ph) {
@@ -4864,7 +4936,12 @@ fn assimilate(ph: &mut Vec<Phone>, word_is_clitic: &[bool]) {
             Some(last)
                 if last.ph == phone.ph && phone.ph.is_obstruent() && last.word != phone.word && bound(last, &phone) =>
             {
-                *last = Phone { word_start: last.word_start || phone.word_start, is_long: true, ..phone };
+                *last = Phone {
+                    word_start: last.word_start || phone.word_start,
+                    is_long: true,
+                    voiced_onset: last.voiced_onset,
+                    ..phone
+                };
             }
             _ => merged.push(phone),
         }
@@ -5039,7 +5116,7 @@ pub(super) fn process(
             || (i == 1 && eq(&previous, "ti") && !eq(&word.w, "rasporedi"))
         {
             VerbCue::Command
-        } else if is_one_of(&word.w, &["uključi", "isključi"]) {
+        } else if is_one_of(&word.w, &["uključi", "isključi", "preskoči"]) {
             if !at_head && switches_on_its_own(&spelling[..i]) { VerbCue::Present } else { VerbCue::Command }
         } else if spelling.len() == 1 {
             VerbCue::Alone
@@ -5141,6 +5218,7 @@ pub(super) fn process(
     readings_of_the_third_queue_of_2026_12_23(&mut words, &spelling);
     readings_of_the_queue_of_2026_12_25(&mut words, &spelling, punct);
     readings_of_the_queue_of_2026_12_26(&mut words, &spelling);
+    letters_and_zeros(&mut words, &spelling);
 
     for i in 1..count {
         let (before, after) = words.split_at_mut(i);

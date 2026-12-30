@@ -184,12 +184,17 @@ const LONG_CONSONANT: f32 = 1.60;
 
 /// The same in Slovenian for the stops and for z and ž, whose length is all that is left of the
 /// preposition: the tester heard the d of *pod tem* and the z of *z že* as lost at 1.60, and
-/// *s seznama* as right (ISSUES.md I-328).
+/// *s seznama* as right (ISSUES.md I-328). A stop is a little shorter again since 2026-12-30: at
+/// 2.05 it was 130 ms of silence, which was heard as neither fluent nor loud; the d is now
+/// heard by its voice (`Phone::voiced_onset`).
 const LONG_SLOVENIAN_CONSONANT: f32 = 2.05;
+const LONG_SLOVENIAN_STOP: f32 = 1.85;
 
 /// How much longer a long consonant is than a single one.
 pub fn long_consonant(ph: Ph, slovenian: bool) -> f32 {
-    if slovenian && (ph.class() == PhClass::Stop || matches!(ph, Ph::Z | Ph::Zh)) {
+    if slovenian && ph.class() == PhClass::Stop {
+        LONG_SLOVENIAN_STOP
+    } else if slovenian && matches!(ph, Ph::Z | Ph::Zh) {
         LONG_SLOVENIAN_CONSONANT
     } else {
         LONG_CONSONANT
@@ -201,6 +206,9 @@ pub fn long_consonant(ph: Ph, slovenian: bool) -> f32 {
 /// *plaana* (the maintainer, 2026-12-29; ISSUES.md I-327).
 pub const LETTER_GAP_MS: f32 = 45.0;
 pub const LETTER_GAP_MIN_MS: f32 = 18.0;
+/// The same inside a Slovenian acronym, whose letters are one word: de-en-a.
+pub const LETTER_APART_MS: f32 = 26.0;
+pub const LETTER_APART_MIN_MS: f32 = 12.0;
 
 /// The silence of a short pause as a share of the user's comma pause. It was
 /// the whole comma pause at first and 65 % of it next; the listener found the

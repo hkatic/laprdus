@@ -1,6 +1,6 @@
 //! Direct number-normalization regressions.
 
-use super::NumberReader;
+use super::{DOT_LEADER, NumberReader};
 use crate::language::Language::{self, *};
 use crate::text::marks::{ITEM_BREAK_MARK, LETTER_CODE_MARK, MINOR_BREAK_MARK};
 
@@ -1215,7 +1215,17 @@ fn a_cells_address_is_set_off_from_the_cells_contents() {
         let marks = n.convert_numbers(text).matches(CODE).count();
         assert_eq!(marks, usize::from(text == "R2-D2"), "{text}"); // R2 is one; -D2 is not
     }
-    assert_eq!(n.convert_numbers("Gledam utrku F1 na HRT2"), format!("Gledam utrku{item}F{CODE} jedan na HRT dva"));
+    // Nor has one in the middle of a sentence, or the formula of a gas (the maintainer,
+    // 2026-12-30: a pause between plin and CO2)
+    for text in [
+        "Gledam utrku F1 na HRT2",
+        "Plin CO2 je nevidljiv",
+        "Uzmi vitamin B12, svaki dan",
+        "Plin CO2",
+        "Papir A4 je bijel.",
+    ] {
+        assert!(!n.convert_numbers(text).contains(&item), "{text}");
+    }
 
     // NVDA in Excel says the address as two words, each item followed by two
     // spaces and joined by the driver with a third (the driver's log,
@@ -1594,6 +1604,18 @@ fn the_carried_signs_of_a_number_are_themselves_again() {
     ] {
         assert_eq!(restore(text), text);
     }
+}
+
+/// The fraction behind a number, which NVDA would name by itself (jedan jedna polovina), and
+/// what Speech Dispatcher makes of it (ISSUES.md I-275).
+#[test]
+fn a_fraction_behind_a_number_stays_with_it() {
+    use super::restore_carried_signs as restore;
+    for text in ["1\u{2E31}1\u{FF0F}2 šalicu", "1\u{2E31}1/2 šalicu", "11\u{2044}2 šalicu"] {
+        assert_eq!(restore(text), "1½ šalicu", "{text}");
+        assert_eq!(numbers(Croatian, &restore(&format!("Dodaj {text} šećera"))), "Dodaj jednu i pol šalicu šećera");
+    }
+    assert_eq!(restore("7\u{2024}, 1\u{2E31}3\u{FF0F}4 kg"), "7., 1¾ kg");
 }
 
 /// Behind the quotation mark that NVDA made a blank of the sentence goes on, and the number
@@ -4796,7 +4818,7 @@ fn the_world_wars_are_ordinals() {
             ("Između I. i II. sv. rata", "Između prvog i drugog sv. rata"),
             ("1. i 2. sv. rat", "prvi i drugi sv. rat"),
             ("2. sv. prvenstvo", "drugo sv. prvenstvo"),
-            ("1. sv. pričest", "prva sv. pričest"),
+            ("1. sv. pričest", "prva sveta pričest"),
         ] {
             assert_eq!(numbers(language, text), expected, "{language:?}");
         }
@@ -5966,7 +5988,7 @@ fn br_before_a_number_is_broj() {
 #[test]
 fn an_academic_title_is_written_out() {
     for (text, expected) in [
-        ("prof. dr. sc. Ana Horvat", "prof. doktorica znanosti Ana Horvat"),
+        ("prof. dr. sc. Ana Horvat", "profesorica doktorica znanosti Ana Horvat"),
         ("dr.sc. Ivan Horvat", "doktor znanosti Ivan Horvat"),
         // (a screen reader drops the period between two letters)
         ("dr sc. Ivan Horvat", "doktor znanosti Ivan Horvat"),
@@ -5990,7 +6012,7 @@ fn an_academic_title_is_written_out() {
         ("Ana Horvat, dipl. iur., i drugi", "Ana Horvat, diplomirana pravnica, i drugi"),
         ("Odgovara Milan Mazalin, dr. med.", "Odgovara Milan Mazalin, doktor medicine."),
         ("Maja Ceković, dr. med.", "Maja Ceković, doktorica medicine."),
-        ("prof. dr. sc. Biserka Belicza", "prof. doktorica znanosti Biserka Belicza"),
+        ("prof. dr. sc. Biserka Belicza", "profesorica doktorica znanosti Biserka Belicza"),
         ("dr. sc. Dimitrije Kovač", "doktor znanosti Dimitrije Kovač"),
         ("mišljenje dr. sc. Marije Horvat", "mišljenje doktorice znanosti Marije Horvat"),
         ("dr. sc. Jean Claude Lejosne", "doktor znanosti Jean Claude Lejosne"),
@@ -5999,10 +6021,7 @@ fn an_academic_title_is_written_out() {
         ("Ivanki Horvat, dr. sc.", "Ivanki Horvat, doktorici znanosti."),
         ("On je dr. sc. i profesor", "On je doktor znanosti i profesor"),
         ("др. сц. Ана Хорват", "doktorica znanosti Ана Хорват"),
-        // Every other abbreviation is read as it is written
-        ("dr. Horvat", "dr. Horvat"),
-        ("i dr. Ostali", "i dr. Ostali"),
-        ("mr. Smith", "mr. Smith"),
+        ("Ana Kos, dr. sc. Ivan Horvat", "Ana Kos, doktor znanosti Ivan Horvat"),
         ("dipl. učiteljica", "dipl. učiteljica"),
     ] {
         assert_eq!(numbers(Croatian, text), expected, "{text}");
@@ -6030,6 +6049,131 @@ fn an_academic_title_is_written_out() {
         assert_eq!(numbers(Bosnian, text), bosnian, "{text}");
     }
     assert_slovenian(&[("dr. sc. Ana", "dr. sc. Ana")]);
+}
+
+/// A title or a form of address before a name is written out in the gender and the case that
+/// the name and the words before it show, and stays where no name follows (I-336).
+#[test]
+fn a_title_before_a_name_is_written_out() {
+    for (text, expected) in [
+        ("dr. Horvat", "doktor Horvat"),
+        ("Razgovarao sam s dr. Horvatom", "Razgovarao sam s doktorom Horvatom"),
+        ("dr. Ana Horvat", "doktorica Ana Horvat"),
+        ("kod dr. Ane Horvat", "kod doktorice Ane Horvat"),
+        ("Vidim dr. Anu Horvat", "Vidim doktoricu Anu Horvat"),
+        ("dr. Sarah Kos", "doktorica Sarah Kos"),
+        ("Otkriće dr. Vučića", "Otkriće doktora Vučića"),
+        ("Ulica dr. F. Tuđmana", "Ulica doktora F. Tuđmana"),
+        ("U Ulici dr. Franje Tuđmana", "U Ulici doktora Franje Tuđmana"),
+        ("Dr. House", "Doktor House"),
+        ("DR. HORVAT", "DOKTOR HORVAT"),
+        ("dr Marković", "doktor Marković"),
+        ("Idem kod dr.", "Idem kod doktora."),
+        ("prof. dr. Ana Kos", "profesorica doktorica Ana Kos"),
+        ("izv. prof. dr. sc. Ivan Kos", "izvanredni profesor doktor znanosti Ivan Kos"),
+        ("s prof. Kosom", "s profesorom Kosom"),
+        ("Ana Kos, prof. Radi u školi.", "Ana Kos, profesorica. Radi u školi."),
+        ("Ivan Kos, prof. hrvatskoga jezika", "Ivan Kos, profesor hrvatskoga jezika"),
+        ("doc. Olge Kos", "docentice Olge Kos"),
+        ("akad. Ivo Andrić", "akademik Ivo Andrić"),
+        ("ing. Horvat i inž. Marija Kos", "inženjer Horvat i inženjerka Marija Kos"),
+        ("mr. Kristian Morović", "magistar Kristian Morović"),
+        ("gđa Horvat, gđa. Kos", "gospođa Horvat, gospođa Kos"),
+        ("s gđom Horvat i gđicom Kos", "s gospođom Horvat i gospođicom Kos"),
+        ("g-đa Kos i g-din Horvat", "gospođa Kos i gospodin Horvat"),
+        ("g. Horvat i s g. Horvatom", "gospodin Horvat i s gospodinom Horvatom"),
+        ("g. i gđa Horvat", "gospodin i gospođa Horvat"),
+        ("gosp. Ana Kos", "gospođa Ana Kos"),
+        ("mons. Vilima Grbca", "monsinjora Vilima Grbca"),
+        ("vlč. Ivana Hrena", "velečasnog Ivana Hrena"),
+        ("pok. Marija", "pokojna Marija"),
+        ("sv. Marko i sv. Ana", "sveti Marko i sveta Ana"),
+        ("crkva sv. Marka", "crkva svetog Marka"),
+        ("crkva sv. Terezije", "crkva svete Terezije"),
+        ("regata sv. Duje", "regata svetog Duje"),
+        ("crkva sv. Petra i Pavla", "crkva svetih Petra i Pavla"),
+        ("u Sv. Nedelji", "u Svetoj Nedelji"),
+        ("sv. misa i sv. Pismo", "sveta misa i sveto Pismo"),
+        // The period behind a name ends the sentence: the next one's first word is no name
+        ("Kod prof. Kosa. Ana je tu.", "Kod profesora Kosa. Ana je tu."),
+        ("dr. Kos i dr. Horvat", "doktor Kos i doktor Horvat"),
+        ("Ivan i dr. Horvat", "Ivan i doktor Horvat"),
+        // No name, or no title
+        ("akad. god.", "akad. god."),
+        ("akad. slikar", "akad. slikar"),
+        ("G. Orwell", "G. Orwell"),
+        ("5 g. Šećera", "pet g. Šećera"),
+        ("Mr. Bean", "Mr. Bean"),
+        ("DR Kongo", "DR Kongo"),
+        ("izvještaj.doc Ivan", "izvještaj.doc Ivan"),
+    ] {
+        assert_eq!(numbers(Croatian, text).replace(DOT_LEADER, "."), expected, "{text}");
+    }
+    for (text, serbian, bosnian) in [
+        ("prof. dr Ana Kos", "profesorka doktorka Ana Kos", "profesorica doktorica Ana Kos"),
+        ("red. prof. Ivan Kos", "redovni profesor Ivan Kos", "redovni profesor Ivan Kos"),
+        ("др Петар Петровић", "doktor Петар Петровић", "doktor Петар Петровић"),
+        ("гђа Кос, проф. Ана Кос", "gospođa Кос, profesorka Ана Кос", "gospođa Кос, profesorica Ана Кос"),
+    ] {
+        assert_eq!(numbers(Serbian, text), serbian, "{text}");
+        assert_eq!(numbers(Bosnian, text), bosnian, "{text}");
+    }
+    assert_slovenian(&[("dr. Novak", "dr. Novak"), ("ga. Novak", "ga. Novak")]);
+}
+
+/// The abbreviations that have one reading are said in full wherever they stand (I-336).
+#[test]
+fn an_abbreviation_of_one_reading_is_written_out() {
+    for (text, expected) in [
+        ("npr. jabuke", "na primjer jabuke"),
+        ("Npr. jabuke (npr., kruške)", "Na primjer jabuke (na primjer, kruške)"),
+        ("jabuke, kruške itd. Danas je lijepo.", "jabuke, kruške i tako dalje. Danas je lijepo."),
+        ("jabuke itd., kruške", "jabuke i tako dalje, kruške"),
+        // (the period NVDA has dropped before a comma)
+        ("jabuke itd , kruške", "jabuke i tako dalje , kruške"),
+        ("jabuke itd.", "jabuke i tako dalje."),
+        ("tj. kruh, odn. voda", "to jest kruh, odnosno voda"),
+        ("knjige i sl. na polici", "knjige i slično na polici"),
+        ("knjige i dr. na polici", "knjige i drugo na polici"),
+        ("Ivan Horvat i dr. dolaze", "Ivan Horvat i drugi dolaze"),
+        ("djela Milhauda, Prokofjeva i dr.", "djela Milhauda, Prokofjeva i drugih."),
+        ("prije cca 2 godine", "prije cirka dvije godine"),
+        // Names and parts of others
+        ("NPR", "NPR"),
+        ("www.npr.org", "www.npr.org"),
+        ("itd-a", "itd-a"),
+        ("ITD", "ITD"),
+        ("sl. 5", "sl. pet"),
+        ("tzv. doktor", "tzv. doktor"),
+    ] {
+        assert_eq!(numbers(Croatian, text).replace(DOT_LEADER, "."), expected, "{text}");
+    }
+    assert_eq!(numbers(Serbian, "npr. ovo, нпр. то"), "na primer ovo, na primer то");
+    assert_eq!(numbers(Bosnian, "npr. ovo"), "na primjer ovo");
+    assert_slovenian(&[("npr. to, itd.", "npr. to, itd.")]);
+}
+
+/// So does Slovenian 1 in pol, whose gender and case the noun and the word before it show: en in
+/// pol metra, traja eno in pol ure (I-338; a decision until the tester has heard it).
+#[test]
+fn slovenian_one_and_a_half_agrees_with_its_noun() {
+    assert_slovenian(&[
+        ("1 in pol metra", "en in pol metra"),
+        ("Cena je 1 in pol evra.", "Cena je en in pol evra."),
+        ("1 in pol kg", "en in pol kg"),
+        ("1 in pol ure", "ena in pol ure"),
+        ("Traja 1 in pol ure.", "Traja eno in pol ure."),
+        ("Čakal je 1 in pol ure.", "Čakal je eno in pol ure."),
+        ("pred 1 in pol ure", "pred eno in pol ure"),
+        ("okoli 1 in pol tone", "okoli ene in pol tone"),
+        ("v 1 in pol uri", "v eni in pol uri"),
+        ("Star je 1 in pol leta.", "Star je eno in pol leta."),
+        ("do 1 in pol metra", "do enega in pol metra"),
+        ("z 1 in pol litra", "z enim in pol litra"),
+        // Nothing is halved
+        ("Čaka 1 in pol.", "Čaka ena in pol."),
+        ("1 in 2", "ena in dve"),
+    ]);
 }
 
 /// Slovenian 2 in pol agrees with what is halved: dva in pol metra (the tester's answer of

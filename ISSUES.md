@@ -23,35 +23,44 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
-### I-334 *control* with a [ts] at its beginning
+### I-338 Slovenian *1 in pol metra* was *ena in pol metra*
 
-- **Where:** every platform; Croatian, Serbian, Bosnian
-- **Reported:** the maintainer's answer of 2026-12-29 ("K")
-- **Was:** *tsontrol*, as the English words keep the letter sounds of the voices
-- **Now:** *kontrol*, with its first syllable stressed as before, in every case; the user's own entries too
+- **Where:** every platform; Slovenian
+- **Reported:** a question to the tester of 2026-12-29; the maintainer, 2026-12-30: "provjeri sve slovenske izvore pa pokušaj sam donijeti odluku"
+- **Was:** the number's name, whatever was halved
+- **Now:** it agrees as *2 in pol* does (I-329): *en in pol metra, ena in pol ure, traja eno in pol ure, eno in pol leta, do enega in pol metra, pred eno in pol ure*. SSKJ explains *poldrugi* by *en in pol*; the records of the parliament have *samo en in pol metra*
+- **Tests:** `slovenian_one_and_a_half_agrees_with_its_noun` (`src/common/text/numbers/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by the Slovenian tester: *Dolg je 1 in pol metra*, *Traja 1 in pol ure*
+
+### I-337 *Ctrl* was read letter by letter
+
+- **Where:** every platform; all four languages
+- **Reported:** the maintainer's answer of 2026-12-30 ("da" to *kontrol*)
+- **Now:** *kontrol*, in capitals and with a case ending too
 - **Tests:** `control_begins_with_k` (`src/common/languages/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** by ear: *Pritisni tipku control*
+- **To confirm:** by ear: *Pritisni Ctrl+C*; by the Slovenian tester whether it holds in Slovenian
 
-### I-333 *Kraj kuće* with the long *a* of the noun
-
-- **Where:** every platform; Croatian, Serbian, Bosnian
-- **Reported:** the maintainer's answer of 2026-12-29 ("kratka")
-- **Was:** the preposition *kraj* had the accent of the noun, *krȃj*
-- **Now:** *krȁj kuće*, short (HJP), where a place in the genitive follows; the noun is long as before (*Ovo je kraj filma, stražnji kraj automobila*)
-- **Tests:** `kraj_beside_a_place_is_the_preposition` (`src/common/languages/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear: *Kraj kuće je vrt*, *Ovo je kraj filma*
-
-### I-332 *br.* and the academic titles were read as abbreviations
+### I-336 Titles and common abbreviations were read letter by letter
 
 - **Where:** every platform; Croatian, Serbian, Bosnian
-- **Reported:** the maintainer, listening test of 2026-12-29: "akronimi poput dr.sc., mr.sc. dipl.ing. i sl. mogu [se] izgovarati kao doktor znanosti, magistar znanosti, diplomirani inženjer, a br. ispred nekog broja može se slobodno izgovoriti kao "broj""
-- **Was:** *de er es ce*, *be er pet*
-- **Now:** *doktor znanosti, magistar znanosti, doktor medicine, diplomirani inženjer, ekonomist, pravnik*, a woman's beside a woman's name, in the case the preposition or the name shows; *br. 5* is *broj pet*, *u br. 5* *u broju pet*
-- **Tests:** `an_academic_title_is_written_out`, `br_before_a_number_is_broj` (`src/common/text/numbers/tests.rs`)
+- **Reported:** the maintainer's answers of 2026-12-30: *dr. Horvat* is *doktor Horvat*, "odnosno doktorica ako je žensko ime iza dr., i pazi na kontekst jer ne smije se uvijek dr. čitati kao doktor [...] - isto vrijedi i za druge akronime - Sam zaključi gdje bi pasalo a gdje ne bi"; "Kratice poput gđa. čitaju se kao gospođa"
+- **Was:** *de er Horvat, ge đa, en pe er*
+- **Now:** before a name *dr., prof., doc., akad., ing., mr., g., gosp., gđa, gđica, mons., vlč., pok., sv.* are read in full, in its gender and case; *npr., itd., tj., odn., i sl., i dr., cca* wherever they stand. *akad. god., Mr. Bean, DR Kongo* stay as they are
+- **Checked:** every change in 24,642 Croatian sentences was read
+- **Tests:** `a_title_before_a_name_is_written_out`, `an_abbreviation_of_one_reading_is_written_out` (`src/common/text/numbers/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** by ear: *Predaje dr. sc. Ana Horvat*, *Ulica je na br. 5*
+- **To confirm:** by ear: *Razgovarao sam s dr. Horvatom*, *Zove prof. Ana Kos*, *gđa Horvat*, *Crkva sv. Marka*, *Kupi voće, npr. jabuke*
+
+### I-335 The accent queue of 30 December 2026
+
+- **Where:** every platform; Croatian, Serbian, Bosnian
+- **Reported:** the maintainer's accent queue, and the listening test (*Wikipedija*)
+- **Now:** *melodija, preskoči, poseban, nježan, mica, šapica, mijauče, dira, Horvat, slova, nula* and their families, *Wikipedija*. *Preskoči* alone is the command; *slova* and *nula* are long only behind a word of quantity (*broj slova*)
+- **Tests:** `tests/accents/confirmed.txt`, `letters_zeros_and_the_command_to_skip` (`src/common/languages/tests.rs`)
+- **Fixed in:** the commit of this entry
+- **To confirm:** by ear, in the test file of 2026-12-30
 
 ### I-331 *DNA* was a word in Slovenian
 
@@ -61,27 +70,10 @@ Testers are named by role only.
 - **Now:** spelled in capitals where the sentence is about the acid (*Preiskava DNA*), the word *dna* in small letters, in a text of capitals and in *iz DNA duše*
 - **Tests:** `dna_in_capitals_is_the_acid` (`src/common/languages/sl/tests.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** by the Slovenian tester: *Preiskava DNA je končana*, *Pride iz dna duše*
-
-### I-330 Slovenian *st.* behind a century was read as written
-
-- **Where:** every platform; Slovenian
-- **Reported:** the Slovenian tester, listening test of 2026-12-29 (the question whether *st.* is to be *stoletja, stoletju*: "da")
-- **Was:** *v osemnajstem st.*
-- **Now:** *v 18. st.* is *v osemnajstem stoletju*, *iz 18. st.* *iz osemnajstega stoletja*; also *stol., stolj.*
-- **Tests:** `the_abbreviation_of_a_century_is_written_out` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by the Slovenian tester: *Grad je iz 18. st.*
-
-### I-329 Slovenian *2 in pol metra* with the wrong gender
-
-- **Where:** every platform; Slovenian
-- **Reported:** the Slovenian tester, listening test of 2026-12-29: "mora biti dva in pol metra"
-- **Was:** *dve in pol metra*
-- **Now:** the number has the gender of the noun behind the half: *dva in pol metra, dve in pol uri, po dveh in pol letih*
-- **Tests:** `slovenian_two_and_a_half_agrees_with_its_noun` (`src/common/text/numbers/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by the Slovenian tester: *Dolg je 2 in pol metra*
+- **Confirmed:** *iz dna duše* (2026-12-30)
+- **Again:** 2026-12-30: "kada Laprdus na slovenskom kaže DNA, to više zvuči kao "djenaa""
+- **Now:** a silence of 26 ms stands before each vowel that begins a letter inside a Slovenian acronym: *de-en-a* (`LETTER_APART_MS`)
+- **To confirm:** by the Slovenian tester: *Preiskava DNA je končana*
 
 ### I-328 Slovenian *treh dni, pod tem, z že* with a consonant that is hardly heard
 
@@ -91,37 +83,11 @@ Testers are named by role only.
 - **Now:** that *h* is 1.45 times as long and 3.5 dB stronger; a stop, *z* and *ž* over the border are 2.05 times as long as one. *s seznama*, which the tester found right, is unchanged, and so are the other three languages
 - **Tests:** `a_slovenian_h_before_a_consonant_is_heard`, `a_long_consonant_over_the_border_of_a_word_is_heard` (`tests/formant.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** by the Slovenian tester: *Traja do 3 dni*, *z že obstoječim omrežjem*, *pod tem imenom*
-
-### I-327 *Plan A* still sounded a little like *plaana*
-
-- **Where:** every platform; all four languages
-- **Reported:** the maintainer, listening test of 2026-12-29: "dobro je, ali možda mrvicu veći razmak između Plan i A jer i dalje malo zvuči kao plaana"
-- **Was:** no silence between the word and the letter (I-320)
-- **Now:** a silence of 45 ms at the normal rate, at least 18 at a fast one, before a vowel that is a letter
-- **Tests:** `a_vowel_that_is_a_letter_stands_apart` (`src/common/languages/tests.rs`), `a_letter_behind_a_word_begins_after_a_short_silence` (`tests/formant.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear: *Plan A nije uspio*
-
-### I-326 *Je l' dolaziš?* with another melody than *Jel dolaziš?*
-
-- **Where:** every platform; Croatian, Serbian, Bosnian
-- **Reported:** the maintainer, listening test of 2026-12-29: "intonacija je bolja kod "Jel dolaziš?""
-- **Was:** two words, so the question had its accent elsewhere
-- **Now:** one word, the same samples as *Jel dolaziš?*
-- **Tests:** `the_elided_li_is_no_letter` (`src/common/languages/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear: *Je l' dolaziš?*
-
-### I-325 *Hvala!👍* without the melody of the exclamation mark
-
-- **Where:** the NVDA add-on and the add-on for Linda, with the punctuation off
-- **Reported:** the maintainer, listening test of 2026-12-29: "da, ali intonacija za uskličnik se u ovom slučaju ne osjeti"
-- **Was:** the screen reader dropped *!* and *.* before an emoji and before most closing quotation marks, so Laprdus never got them
-- **Now:** the add-ons write a blank behind the mark, which keeps it (`sentence_ends()` in `_signs.py`)
-- **Tests:** `tests/nvda/test_global_plugin.py`
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear in Linda: *Hvala!👍*
+- **Confirmed:** *do treh dni* (2026-12-30)
+- **Again:** 2026-12-30: *z že* "zvuči mi više kao duplo ž nego kao zž"; *pod tem* "bolje je, ali d i t još uvijek nije dovoljno tečno odnosno glasno; provjeri tečnost izgovora i kod ostalih jezika"
+- **Now:** the *z* of *z že* and the *s* of *iz šole* keep their place, and *danes že* its *s*, which was lost; the closure of *pod tem* was 130 ms of silence, and begins with the voice of the *d*, is a little shorter and released more strongly, in Croatian, Serbian and Bosnian (*pod tim*) too
+- **Tests:** `a_preposition_is_not_lost_in_the_consonant_behind_it` (`src/common/languages/tests.rs`), `the_d_of_pod_tem_is_heard_by_its_voice`, `slovenian_z_before_zh_and_the_letters_of_an_acronym_are_heard` (`tests/formant.rs`)
+- **To confirm:** by the Slovenian tester: *z že obstoječim omrežjem*, *pod tem imenom*; by the maintainer: *pod tim uvjetima*
 
 ### I-323 The generator of the jat table wrote another file in every run
 
@@ -131,16 +97,6 @@ Testers are named by role only.
 - **Now:** the same file every time, made anew with it (four rows, no accent changes), and the test compares that table too
 - **Fixed in:** the commit of this entry
 - **To confirm:** nothing by ear
-
-### I-319 An accent entry with *q, w, x* or *y* was accepted and never used
-
-- **Where:** the user's accent dictionary, every language
-- **Reported:** an eighteenth code review of `beta`, 2026-12-29
-- **Was:** the front ends write these letters as *k, v, ks, i* before they look a word up, and the entry kept them: *wikiped/i:ja* did nothing, and nothing said so
-- **Now:** the entry is rewritten the same way
-- **Tests:** `a_users_entry_with_a_foreign_letter_is_found` (`src/common/languages/tests.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear: an entry for *Wikipedija* with another accent
 
 ### I-314 Faults of the scripts that install on Linux
 
@@ -152,16 +108,6 @@ Testers are named by role only.
 - **Tests:** `tests/linda/test_linux_test_build.py`, `tests/linux/test_install_scripts.sh`
 - **Fixed in:** the commit of this entry
 - **To confirm:** nothing by ear
-
-### I-313 The name of a key was spelled
-
-- **Where:** Linux, a program that sends a key to Speech Dispatcher (`spd-say -k`); Orca and Linda do not
-- **Reported:** an eighteenth code review of `beta`, 2026-12-29
-- **Was:** *control_x* was spelled letter by letter, sign by sign, for six seconds
-- **Now:** the name is read, and a single letter at its end is spelled
-- **Tests:** `a_key_is_its_name_and_the_sign_it_ends_with`, `the_name_of_a_key_is_spoken_and_its_sign_spelled` (`src/platform/linux/speechd/src/main.rs`)
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear: `spd-say -o laprdus -l hr -k control_x`
 
 ### I-312 Orca took Josip for a page in Croatian, not Zvonko
 
@@ -192,7 +138,8 @@ Testers are named by role only.
 - **Checked:** eight texts in a private sound server: 0 to 1 ms are missing. The program ends up to a quarter of a second later
 - **Tests:** `src/platform/cli/src/main.rs`, `src/platform/cli/tests/cli.rs`
 - **Fixed in:** the commit of this entry
-- **To confirm:** by ear: `laprdus "Dobar dan"` without a period; on Windows and the Mac too
+- **Confirmed:** on Linux (the maintainer, 2026-12-30)
+- **To confirm:** by ear: `laprdus "Dobar dan"` without a period, on Windows and the Mac
 
 ### I-309 A nightly APK that does not verify would have passed
 
@@ -395,7 +342,11 @@ Testers are named by role only.
 - **Now:** *jedan i pol kg, pet mikro ge, em na kvadrat, ce o dva, plus minus* (`text/numbers/signs.rs`), and every one has its name when spelled
 - **Tests:** `signs_of_amounts_are_said` (`src/common/text/numbers/signs.rs`)
 - **Fixed in:** the commit of this entry
-- **To confirm:** by ear, but not in Linda or NVDA with the punctuation off, which leave the signs out (the maintainer, 2026-12-29: so it stays, as with other synthesizers): *Dodaj 1½ šalicu*, *65 m²*, *CO₂*
+- **Again:** the maintainer, 2026-12-30: "dodaj jedanaest dva šalicu šećera" through Speech Dispatcher, "dodaj jedan jedna polovina" in Linda; "šezdeset pet m dva", which can be *metara kvadratnih* and *kubičnih*; a short pause between *plin* and *CO₂*
+- **Now:** Speech Dispatcher writes *1½* as *11⁄2*, which is put together again, and the add-ons for Linda and NVDA carry the number with its fraction; *65 m²* and *65 m2* are *65 metara kvadratnih*, *€/m²* *po metru kvadratnom* (Croatian, Serbian and Bosnian; `metres.rs`); the pause before a cell's address no longer stands inside a sentence
+- **Tests:** `a_fraction_behind_a_number_stays_with_it` (`src/common/text/numbers/tests.rs`), `src/common/languages/hr/metres.rs`, `tests/nvda/test_global_plugin.py`
+- **Confirmed:** *CO₂*, but for that pause
+- **To confirm:** by ear: *Dodaj 1½ šalicu*, *Stan ima 65 m²*, *Plin CO₂*; with the punctuation off Linda and NVDA leave ² out (the maintainer's decision, 2026-12-29)
 
 ### I-271 The ligatures of a PDF file were lost
 
@@ -425,6 +376,7 @@ Testers are named by role only.
 - **Now:** the voice in use stays, and the other settings of the block are taken
 - **Tests:** the unit tests of `src/platform/linux/speechd/src/main.rs`
 - **Fixed in:** the commit of this entry
+- **Confirmed:** with `spd-say` (the maintainer, 2026-12-30)
 - **To confirm:** Orca with a voice of another module saved
 
 ### I-259 A minus sign glued to another sign was lost
@@ -436,28 +388,8 @@ Testers are named by role only.
 - **Tests:** `src/common/text/numbers/formulas.rs`
 - **Fixed in:** the commit of this entry
 - **Confirmed:** *T=-5 °C* in Linda (the maintainer, 2026-12-29)
-- **To confirm:** by ear: *5-3=2* where the equals sign reaches Laprdus, so not in Linda with the punctuation off
-
-### I-257 An address lost its period where its part was longer than five letters
-
-- **Where:** every platform; all four languages
-- **Reported:** an eighteenth code review of `beta`, 2026-12-29
-- **Was:** *www.zagreb.hr* was *ve ve ve*, a stop, *zagreb točka ha er*, and *ivan.horvat@gmail.com* two sentences; *.gitignore* lost its period too
-- **Now:** every period inside a web or e-mail address and at the beginning of a name is read (`text/addresses.rs`)
-- **Tests:** `src/common/text/addresses.rs`, `src/common/text/clauses.rs`
-- **Fixed in:** the commit of this entry
-- **Confirmed:** *www.zagreb.hr* in Linda (the maintainer, 2026-12-29)
-- **To confirm:** by ear: *ivan.horvat@gmail.com* through Speech Dispatcher
-
-### I-256 A user's entry that ignores case missed the capitals with a hook
-
-- **Where:** every platform; the user's pronunciation dictionary, and the spelling dictionary for a letter of either case
-- **Reported:** an eighteenth code review of `beta`, 2026-12-29
-- **Was:** the entry *čičak* did not match *Čičak*, nor *šuma* *ŠUMA*, nor any Cyrillic word that begins with a capital, though the guide says that letter case does not matter unless the entry says so: the pattern library is built without the tables of Unicode and knew only A to Z
-- **Now:** every letter matches in both cases. An entry for a part of a word no longer takes time by the square of the text either
-- **Tests:** `src/common/dictionary/pronunciation.rs`
-- **Fixed in:** the commit of this entry
-- **To confirm:** by ear: an entry *čičak* with another reading, and the text *Čičak*
+- **Again:** the maintainer, 2026-12-30, through `spd-say`: "čuje se "pet tri dva"" for *5-3=2*. Speech Dispatcher itself makes a blank of *=, +, \** and *@* at its punctuation mode "none", before a module gets the text; the module now puts the equals sign back where a subtraction comes out right (`equals_signs()`). A sum leaves nothing to go by; `spd-say -m some` keeps every sign
+- **To confirm:** by ear: `spd-say -o laprdus -l hr "5-3=2"`
 
 ### I-236 A long line of numbers with commas was read for seconds
 
@@ -678,17 +610,6 @@ Testers are named by role only.
 - **Tests:** `after_a_panic_the_engine_is_the_users_again`, `after_a_panic_in_spelled_text_the_settings_are_back` (`src/common/engine.rs`)
 - **Fixed in:** the commit of this entry
 - **To confirm:** nothing to hear without a fault; the tests are the check
-
-### I-96 A panic of the engine ended the Speech Dispatcher module
-
-- **Where:** Linux, the Speech Dispatcher module (`sd_laprdus`): Orca and every program that speaks through Speech Dispatcher
-- **Reported:** a sixth code review of `beta`, 2026-12-23, as a question; the maintainer's answer of the same day: the module should catch one. No panic of the engine is known since I-94
-- **Was:** the C API, the Android library and the SAPI5 driver catch a panic of the engine; the module did not. One in the middle of a message ended the module's process, before the message's `702 END` or `703 STOP`
-- **Now:** every use of the engine runs under a guard (`Module::guarded`). A message the engine panics at ends as a stopped one does, with `703 STOP` after the audio sent until then, and the lines the server sent meanwhile are carried out as after any message; a setting the engine panics at is answered as a value that cannot be used (`303`), and the settings before and after it in the block hold. The module then goes on with the next message, **with an engine made anew**: voice, language, rate, pitch, volume and pitch range as the server asked for them last, the bundled dictionaries and the user's settings and dictionaries. The engine that panicked is not kept, since it stays wherever the panic left it: in the test the server had set Slovenian, the faulty message's markup asked for Croatian, and with the engine kept every later message was read in Croatian. A stop reaches the new engine too (`Stop`, which the thread that reads the server's lines holds). The panic's own message, with its place in the sources, is on standard error as before. A panic while the module starts is answered with `399 ERR CANT INIT MODULE`; one while the engine is made anew ends the process, as every panic did
-- **Checked:** the program itself, before and after the change, on one session of the protocol (settings, text messages with and without markup, a character, a key, spelling mode, a stop in the middle of a long text, the voice list, a wrong setting): the same bytes on its output. With the fault of I-94 put back into a scratch copy of the engine, the program as it was ended with status 101 after `200 OK SPEAKING` and answered nothing more; the program now answers that message with `703 STOP`, speaks the next one with the samples it had before the fault, in the language and at the rate the server had set, does so again after a second such message, and ends at `QUIT` with status 0. The new test of a panic fails with the guard alone, without the new engine
-- **Tests:** `a_panic_of_the_engine_costs_the_message_it_came_in`, `a_setting_the_engine_panics_at_is_refused_and_the_rest_are_taken` (`src/platform/linux/speechd/src/main.rs`): the module's own command loop, with a channel in the server's place
-- **Fixed in:** the commit of this entry
-- **To confirm:** the maintainer, on Linux: Orca or `spd-say -o laprdus` speaks as before, a stop in the middle of a long text too (nothing new to hear; the tests and the workflow are the check)
 
 ### I-95 `cargo xtask` passed over every argument it did not know
 
