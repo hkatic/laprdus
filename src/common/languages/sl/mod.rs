@@ -12,6 +12,7 @@ pub mod readings;
 mod rulers;
 mod rules;
 pub mod words;
+mod written_out;
 
 pub use rules::Slovenian;
 

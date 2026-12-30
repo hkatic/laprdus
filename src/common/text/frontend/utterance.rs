@@ -110,6 +110,11 @@ pub fn finish_utterance(
                 && wi > 0
                 && words[wi - 1].letter_name
                 && !phone.letter_alone;
+            // (the tester, the same day: de and en are too short and hard to make out)
+            phone.letter_name = utt.slovenian
+                && word.letter_name
+                && word.clitic
+                && words.get(wi + 1).is_some_and(|next| next.letter_name && next.joined);
             // A short pause before the word, when something was said before it
             phone.break_before = pi == 0 && word.break_before && !word.joined && !utt.phones.is_empty();
             phone.item_break = phone.break_before && word.item_break;

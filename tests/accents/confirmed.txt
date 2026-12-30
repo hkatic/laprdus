@@ -32,6 +32,7 @@ algoritam 3/
 algoritamski 3/
 algoritma 3/
 algoritmi 3/
+ali 1^
 alijenacija 4/:
 amazon 1'
 amazona 3/:
@@ -1783,6 +1784,7 @@ kraljevstava 1/:
 kraljevstvo 1/:
 kraljevstvom 1/:
 kraljičin 1'
+kratko 1^
 kravata 2/
 kreativ 2/
 kreativac 3/:
@@ -3745,6 +3747,7 @@ pokušavši 1/
 pokvaren 1/
 pokvarim 1/
 pokvariti 2/:
+pol 1^:
 poletan 1'
 policajac 3/:
 policajaca 2/

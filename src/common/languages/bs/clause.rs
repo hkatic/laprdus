@@ -288,8 +288,8 @@ fn analyze(frontend: &Frontend, word: &mut Word, first: bool, at_head: bool, ver
             entry = lexicon.exact.get(&word.w).copied();
         }
         // The key control is k^ontrol in every form (a tester's accent; the English table
-        // has contról), not kontróla (I-334)
-        let is_control = word.w.starts_with(&['k', 'o']) && word.spelled.first() == Some(&'c');
+        // has contról), not kontróla (I-334). Ctrl is kontról, the Croatian word (I-337)
+        let is_control = word.w.starts_with(&['k', 'o']) && word.spelled.starts_with(&['c', 'o']);
         if entry.is_none() && !word.user_accent && !user_stem && is_control {
             entry = Some(LexEntry { stress_letter: Some(1), accent: Accent::Falling, long_letters: 0 });
         }
@@ -3557,6 +3557,46 @@ fn readings_of_the_queue_of_2026_12_26(words: &mut [Word], spelling: &[Vec<char>
     }
 }
 
+/// Sjevernog póla, oba póla, na pólu, of the poles, beside pȍla, half, and the first part of
+/// polu mat (HJP; ISSUES.md I-339).
+fn half_or_pole(words: &mut [Word], spelling: &[Vec<char>]) {
+    const POLES: &[&str] = &[
+        "sjevern",
+        "severn",
+        "južn",
+        "magnetn",
+        "magnetsk",
+        "geografsk",
+        "geomagnetsk",
+        "nebesk",
+        "zemljin",
+        "pozitivn",
+        "negativn",
+        "suprotn",
+        "istoimen",
+        "raznoimen",
+        "hladn",
+        "istog",
+        "jednog",
+        "drugog",
+    ];
+    for (i, word) in words.iter_mut().enumerate() {
+        let a = Around { spelling, i };
+        if given(word) || !a.is(0, &["pola", "polu"]) {
+            continue;
+        }
+        let pole = match a.is(0, &["polu"]) {
+            true => a.is(-1, &["na", "o", "po", "pri", "prema", "k"]) || a.begins(-1, POLES),
+            false => a.is(-1, &["oba"]) || a.begins(-1, POLES) && a.ends(-1, &["og", "oga"]),
+        };
+        if pole {
+            word.stress = Some(0);
+            word.accent = Accent::Rising;
+            word.set_long(0, true);
+        }
+    }
+}
+
 /// slova and nula, short, are long in the genitive plural, slȏvā and nȗlā (the
 /// accent queue of 30 December 2026, ISSUES.md I-335; HJP): behind a number, a
 /// word of quantity or a noun that counts or describes letters (Koliko je slova,
@@ -4039,6 +4079,13 @@ fn those_of_them(a: Around, opens: bool) -> bool {
         "vrijednosti", "vrste", "zadaće", "zahteve", "zahtjeve", "zakone", "zemlje", "zgrade", "zimi", "zločine",
         "znakove", "ćerke", "časopise", "činjenice", "članke", "čokolade", "šifre", "škole", "želje", "žene", "žice",
         "životinje",
+        // ... and more of hr500k (I-339)
+        "aluzije", "ambicije", "analize", "bakterije", "biljege", "dionice", "dvorane", "efikasnosti", "fotografije",
+        "glazbe", "građevine", "ispovijesti", "jagode", "kapljice", "katedre", "klime", "kreature", "kulture",
+        "momčadi", "muzike", "novele", "obrade", "organizme", "otopine", "pojave", "posljedice", "posledice",
+        "potvrde", "prognoze", "prostorije", "rasprave", "reakcije", "rečenice", "roditelje", "sadnice", "sastavnice",
+        "senzacije", "simptome", "smjese", "smese", "sprave", "stepenice", "studije", "svjetlosti", "svetlosti",
+        "ustanove", "vještine", "veštine", "vožnje", "zapreke", "zidove", "zone", "zvukove", "činove", "štete",
     ];
     // Of those, the ones that are verbs too: svi te cijene, gdje te boli
     #[rustfmt::skip]
@@ -4131,6 +4178,13 @@ fn those_of_them(a: Around, opens: bool) -> bool {
         "autor", "autorica", "vlasnik", "vlasnica", "naslov", "cijena", "cena", "ime", "kraj", "početak", "sredina",
         "većina", "dio", "deo", "sadržaj", "tema", "junak",
     ];
+    // What stands before those things and never before "you" and a noun
+    #[rustfmt::skip]
+    const BEFORE_THOSE: &[&str] = &[
+        "je", "se", "nema", "nemaju", "upravo", "samo", "baš", "barem", "duž", "poput", "tiče", "putem", "smislu",
+        "duhu", "svrhu", "polovicu", "polovica", "polovinu", "polovina", "trećina", "trećinu", "četvrtina",
+        "četvrtinu", "većinu", "ostatak", "početkom", "krajem", "sredinom", "znači", "znače", "nalogu", "strane",
+    ];
     const TIMES: &[&str] = &["godine", "večeri", "noći"];
     const TIME_UNITS: &[&str] =
         &["mjesec", "mjeseci", "mjeseca", "mesec", "meseci", "meseca", "dan", "dani", "dana", "li"];
@@ -4158,13 +4212,15 @@ fn those_of_them(a: Around, opens: bool) -> bool {
     let first = by;
     while by < 4
         && !a.is(by, NOUNS)
-        && (a.is(by, ADJECTIVES) || (a.ends(by, &["ske", "čke", "ške"]) && noun_like(by + 1)))
+        && (a.is(by, ADJECTIVES)
+            || (a.ends(by, &["ske", "čke", "ške"]) && noun_like(by + 1))
+            || (a.ends(by, &["ne", "ive", "aste", "ovite"]) && a.is(by + 1, NOUNS)))
     {
         by += 1;
     }
     let noun = a.is(by, NOUNS) || a.is(by, OBJECTS);
     if a.word(-1).is_none() {
-        return opens && (noun || (first == 1 && noun_like(1)));
+        return opens && (noun || ((first == 1 || a.is(1, &["su"])) && noun_like(first)));
     }
     if a.is(-1, PREPOSITIONS) {
         return noun || noun_like(1) || a.is(1, ADJECTIVES) || a.is(1, &["strane"]);
@@ -4179,6 +4235,26 @@ fn those_of_them(a: Around, opens: bool) -> bool {
         return !a.is(-1, JOINING) && !a.is(-1, TIME_UNITS) && !a.is(-1, TIMES);
     }
     if a.is(-1, &["i", "a", "ni", "čak", "sve", "svih", "ove", "oko"]) || a.is(-1, COMMANDS) {
+        return true;
+    }
+    // Izgovaram te riječi, Radim te stvari: the first person of any verb (the accent queue of
+    // 30 December 2026, I-339). Not problem te zemlje, s njim te žene
+    let i_do = a.ends(-1, &["am", "em", "im", "amo", "emo", "imo"])
+        && a.word(-1).is_some_and(|w| w.len() > 3)
+        && !a.is(-1, &["osam", "kojim", "kojem", "njim", "njem", "svojim", "drugim", "samo", "ovim", "onim", "svim"])
+        && !a.is(-2, PREPOSITIONS);
+    // The pronoun stands before je and se: ponovio je te riječi, da se te banke spoje; and
+    // nema te bojazni, upravo te dvije zemlje, slanjem te poruke, u smislu te riječi
+    if (i_do && !a.is(by, &["ljubavi", "ljudi", "curice"])) || a.is(-1, BEFORE_THOSE) || a.ends(-1, &["nju", "njem"]) {
+        return true;
+    }
+    // koja će te informacije pružiti, kako bi te ciljeve ostvarili; but will the women see you
+    #[rustfmt::skip]
+    const PEOPLE: &[&str] = &[
+        "žene", "djevojke", "devojke", "majke", "bake", "kolege", "sestre", "gospođe", "susjede", "susede", "kćeri",
+        "ćerke", "curice", "ptice", "mačke", "životinje", "osobe", "ljudi",
+    ];
+    if a.is(-1, &["će", "bi"]) && !a.is(by, PEOPLE) {
         return true;
     }
     // Donesi mi te papire, Ne diraj te žice, Vidiš li te ljude?
@@ -5218,6 +5294,7 @@ pub(super) fn process(
     readings_of_the_third_queue_of_2026_12_23(&mut words, &spelling);
     readings_of_the_queue_of_2026_12_25(&mut words, &spelling, punct);
     readings_of_the_queue_of_2026_12_26(&mut words, &spelling);
+    half_or_pole(&mut words, &spelling);
     letters_and_zeros(&mut words, &spelling);
 
     for i in 1..count {

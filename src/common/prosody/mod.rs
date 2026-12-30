@@ -209,6 +209,11 @@ pub const LETTER_GAP_MIN_MS: f32 = 18.0;
 /// The same inside a Slovenian acronym, whose letters are one word: de-en-a.
 pub const LETTER_APART_MS: f32 = 26.0;
 pub const LETTER_APART_MIN_MS: f32 = 12.0;
+/// The length of a vowel and of a consonant in the name of such a letter, before the last,
+/// which alone has the stress. As long as any unstressed ones, *de* and *en* of DNA were too
+/// short to be made out (the tester, 2026-12-30; ISSUES.md I-331). A stressed vowel has 1.90.
+pub const LETTER_NAME_VOWEL: f32 = 1.50;
+pub const LETTER_NAME_CONSONANT: f32 = 1.25;
 
 /// The silence of a short pause as a share of the user's comma pause. It was
 /// the whole comma pause at first and 65 % of it next; the listener found the

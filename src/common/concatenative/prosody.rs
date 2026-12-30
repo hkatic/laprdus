@@ -15,8 +15,8 @@ use crate::params::{
 };
 use crate::prosody::intonation::{Intonation, Syllable};
 use crate::prosody::{
-    ClauseKind, LETTER_APART_MIN_MS, LETTER_APART_MS, LETTER_GAP_MIN_MS, LETTER_GAP_MS, MINOR_BREAK_STRETCH, Utterance,
-    long_consonant,
+    ClauseKind, LETTER_APART_MIN_MS, LETTER_APART_MS, LETTER_GAP_MIN_MS, LETTER_GAP_MS, LETTER_NAME_CONSONANT,
+    LETTER_NAME_VOWEL, MINOR_BREAK_STRETCH, Utterance, long_consonant,
 };
 
 /// Duration factor of a word that is one vowel (i, a, u, o), as in the
@@ -168,6 +168,8 @@ pub fn plan_clause<'a>(
                     }
                 } else if p.vowel_word {
                     factor = VOWEL_WORD_LENGTH;
+                } else if p.letter_name {
+                    factor = LETTER_NAME_VOWEL;
                 } else {
                     factor = if p.is_long { 1.25 } else { 1.0 };
                     if p.prominence == 0 {
@@ -182,7 +184,10 @@ pub fn plan_clause<'a>(
                 if next.is_some_and(|n| n.word == p.word && n.ph.is_obstruent() && !n.ph.def().voiced) {
                     factor *= 0.93;
                 }
-                if !p.vowel_word && (next.is_some_and(|n| n.ph.is_vowel()) || prev.is_some_and(|n| n.ph.is_vowel())) {
+                if !p.vowel_word
+                    && !p.letter_name
+                    && (next.is_some_and(|n| n.ph.is_vowel()) || prev.is_some_and(|n| n.ph.is_vowel()))
+                {
                     factor *= 0.90;
                 }
                 // A word of one vowel is an open syllable: the consonants
@@ -227,6 +232,9 @@ pub fn plan_clause<'a>(
                 }
                 if prev.is_some_and(|n| n.ph == p.ph) {
                     factor *= 0.60;
+                }
+                if p.letter_name {
+                    factor *= LETTER_NAME_CONSONANT;
                 }
                 if p.is_long {
                     let long = long_consonant(p.ph, utt.slovenian);

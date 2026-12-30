@@ -13,8 +13,8 @@ use crate::math::pow2f;
 use crate::params::{INFLECTION_LEVEL_DEFAULT, VoiceParams};
 use crate::prosody::intonation::{Intonation, Syllable};
 use crate::prosody::{
-    ClauseKind, LETTER_APART_MIN_MS, LETTER_APART_MS, LETTER_GAP_MIN_MS, LETTER_GAP_MS, MINOR_BREAK_STRETCH, Utterance,
-    long_consonant,
+    ClauseKind, LETTER_APART_MIN_MS, LETTER_APART_MS, LETTER_GAP_MIN_MS, LETTER_GAP_MS, LETTER_NAME_CONSONANT,
+    LETTER_NAME_VOWEL, MINOR_BREAK_STRETCH, Utterance, long_consonant,
 };
 
 const SCHWA_F: [f32; 3] = [500.0, 1380.0, 2600.0];
@@ -485,6 +485,8 @@ impl<'a> ClauseBuilder<'a> {
                         }
                     } else if p.vowel_word {
                         factor = VOWEL_WORD_LENGTH;
+                    } else if p.letter_name {
+                        factor = LETTER_NAME_VOWEL;
                     } else {
                         factor = if p.is_long { self.voice.postaccent_length } else { 1.0 };
                         if p.prominence == 0 {
@@ -499,7 +501,9 @@ impl<'a> ClauseBuilder<'a> {
                     if next.is_some_and(|n| n.word == p.word && n.ph.is_obstruent() && !n.ph.def().voiced) {
                         factor *= 0.93;
                     }
-                    if !p.vowel_word && (next.is_some_and(|n| n.ph.is_vowel()) || prev.is_some_and(|n| n.ph.is_vowel()))
+                    if !p.vowel_word
+                        && !p.letter_name
+                        && (next.is_some_and(|n| n.ph.is_vowel()) || prev.is_some_and(|n| n.ph.is_vowel()))
                     {
                         factor *= 0.90;
                     }
@@ -551,6 +555,9 @@ impl<'a> ClauseBuilder<'a> {
                     }
                     if prev.is_some_and(|n| n.ph == p.ph) {
                         factor *= 0.60;
+                    }
+                    if p.letter_name {
+                        factor *= LETTER_NAME_CONSONANT;
                     }
                     if p.is_long {
                         factor *= long_consonant(p.ph, utt.slovenian);
@@ -814,8 +821,8 @@ impl<'a> ClauseBuilder<'a> {
                     } else {
                         0.86
                     };
-                    if p.vowel_word {
-                        level = 1.0; // i, a, u, o: a syllable of their own
+                    if p.vowel_word || p.letter_name {
+                        level = 1.0; // i, a, u, o: a syllable of their own; D and N of DNA
                     }
                     if p.nucleus_tail {
                         level *= 0.45; // second half of syllabic r
@@ -824,7 +831,8 @@ impl<'a> ClauseBuilder<'a> {
                         level = 1.0; // every vowel is sung in full
                     }
                     seg.av = def.av * level;
-                    seg.tilt = voice.tilt + if p.stressed || p.vowel_word || singing { 0.0 } else { 1.5 };
+                    seg.tilt =
+                        voice.tilt + if p.stressed || p.vowel_word || p.letter_name || singing { 0.0 } else { 1.5 };
                     // Intrinsic pitch: high vowels are slightly higher.
                     seg.f0_shift = match p.ph {
                         Ph::I | Ph::U => 0.5,
@@ -1261,7 +1269,7 @@ impl<'a> ClauseBuilder<'a> {
         let p = self.phone_at(seg.phone);
         // Unstressed vowels are slightly centralized; BCS has no real vowel
         // reduction, so the effect is kept small.
-        let central: f32 = if p.is_some_and(|p| p.stressed || p.vowel_word) || self.singing {
+        let central: f32 = if p.is_some_and(|p| p.stressed || p.vowel_word || p.letter_name) || self.singing {
             0.0
         } else if p.is_some_and(|p| p.prominence == 0) {
             0.15

@@ -64,6 +64,7 @@ fn utterance(flags: &str, phones: &str) -> Utterance {
                 lone_letter: false,
                 letter_alone: false,
                 letter_apart: false,
+                letter_name: false,
                 voiced_onset: false,
                 break_before: bit(7),
                 item_break: bit(8),
