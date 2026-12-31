@@ -149,10 +149,11 @@ Question, in the fourth test file:
 
 ## Switches on Android, and the volume boost as a slider (2026-12-31)
 
-The maintainer's two requests of 2026-12-31.
+The maintainer's two requests of 2026-12-31. All nine tests of `Laprdus test 2026-12-31.txt` confirmed the same day, in Linda and on the phone. Removed from ISSUES.md: I-349.
 
 1. [x] Android: a switch says its new state when it is toggled (I-349; 79099865)
-2. [x] The volume boost as a slider on every platform, 50 % the sound as it was without it (I-350; the commit of this entry)
+2. [x] The volume boost as a slider on every platform, 50 % the sound as it was without it (I-350; 346fc564)
+3. [ ] The slider by ear on Windows, the iPhone and the Mac (I-350)
 
 ## The results of the fifth listening test (2026-12-30)
 
