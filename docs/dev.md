@@ -693,9 +693,28 @@ volume is used (Android: 1.0, the system volume governs; Apple: the volume
 VoiceOver puts in the request's `<prosody volume>`, in dB).
 
 **Volume boost** (`VoiceParams::volume_boost`, `laprdus_set_volume_boost()`,
-`speech.volume_boost` in settings.json, key `volume_boost` on Android and
-Apple, CLI `-B`; in NVDA the add-on's own "Volume boost" checkbox, taken from
-settings.json once): louder speech for a phone's earpiece in traffic, after the amplified speech volume of phone systems. Both renderers drive the clause through
+`speech.volume_boost` in settings.json, key `volume_boost_level` on Android and
+Apple, CLI `-B PERCENT`; in NVDA the add-on's own "Volume boost" slider, taken from
+settings.json once): an integer of 0-100, default 50, a slider since 2026-12-31;
+until then it was a switch, and a saved on reads as 75, a saved off as 50.
+
+| Position | Sound |
+|---|---|
+| 0-49 | the plain output with a cut in even steps, -12 dB at 0 (`VOLUME_BOOST_CUT_DB`) |
+| 50 | the plain output, sample for sample |
+| 51-74 | every part of the boost below comes in by its share |
+| 75 | the boost described below, sample for sample what the switch was |
+| 76-100 | up to 12 dB more drive (`VOLUME_BOOST_OVERDRIVE_DB`), the soft clipper's knee falling to 0.5: louder, and distorted |
+
+Vowel levels against 50, in dB, and the residual against a scaled copy of the
+plain output (`Boost::at()` in `src/common/audio/boost.rs`):
+
+| | 0 | 25 | 60 | 75 | 85 | 100 | residual at 75 | at 100 |
+|---|---|---|---|---|---|---|---|---|
+| Zvonko | -12.0 | -6.0 | +3.5 | +6.5 | +10.6 | +13.8 | -28 | -9 |
+| Josip | -11.9 | -5.9 | +1.2 | +1.1 | +5.3 | +8.7 | -26 | -9 |
+
+The boost at 75 is louder speech for a phone's earpiece in traffic, after the amplified speech volume of phone systems. Both renderers drive the clause through
 `src/common/audio/boost.rs` before the volume is applied: a gain of
 `VOLUME_BOOST_GAIN` (5.0, +14 dB), then a lookahead peak limiter (5 ms
 lookahead, a 20 ms hold, a 50 ms release) with its ceiling
@@ -917,7 +936,7 @@ Python-based synthesizer driver for NVDA screen reader.
 - NVDA's rate and pitch sliders scale `speech.speed` and `speech.pitch` from settings.json (unless forced); rate boost multiplies every slider position by 3 through the engine's acceleration (`speech.acceleration` is not used), as other synthesizers' rate boost does
 - NVDA's inflection slider sets the inflection level (0-100 → 0.0-1.0) and keeps inflection enabled; `speech.inflection` and `speech.inflection_level` from settings.json are not used under NVDA
 - A separate **Language** setting (NVDA's standard `LanguageSetting`: hr, sr, bs, sl; default from NVDA's UI language, else hr); the voice list shows the voices of that language under their names in it (`laprdus_get_voice_name`; 17 in hr, sr, bs, 13 in sl) and is renewed at once in an open voice settings panel and the settings ring when the language changes; a language the voice does not speak switches it to `zvonko`, the default voice. NVDA's automatic language switching (`LangChangeCommand`) switches among hr/sr/bs/sl and ignores other languages; a stretch the voice does not speak is spoken by Zvonko
-- NVDA's own voice settings (`_createCustomSettings()`), after the volume: "Volume boost", the four voice quality sliders, "Bass", "Midrange" and "Treble" (all in the synth settings ring too), then "Spell letters by their sounds", "Speak numbers digit by digit", the pauses after a sentence, after a comma, at a new line and between words (0-2000 ms), "Spelling speed" and "Backquote voice tags"; saved by NVDA per profile. The volume boost and the reading settings, but for the pause between words and the voice tags, are taken from settings.json once, the first time NVDA has no saved value of each (`_seedSettingsOnce()`, the ids taken listed under `takenFromSettingsFile` of NVDA's `speech.laprdus` section; a file that is there and cannot be read lists none, so the next loading tries again); after that the Configurator's values of these apply to SAPI5 only, like its voice quality, bass, midrange, treble and inflection settings
+- NVDA's own voice settings (`_createCustomSettings()`), after the volume: the "Volume boost" slider, the four voice quality sliders, "Bass", "Midrange" and "Treble" (all in the synth settings ring too), then "Spell letters by their sounds", "Speak numbers digit by digit", the pauses after a sentence, after a comma, at a new line and between words (0-2000 ms), "Spelling speed" and "Backquote voice tags"; saved by NVDA per profile. The volume boost and the reading settings, but for the pause between words and the voice tags, are taken from settings.json once, the first time NVDA has no saved value of each (`_seedSettingsOnce()`, the ids taken listed under `takenFromSettingsFile` of NVDA's `speech.laprdus` section; a file that is there and cannot be read lists none, so the next loading tries again); after that the Configurator's values of these apply to SAPI5 only, like its voice quality, bass, midrange, treble and inflection settings
 - Voice tags: NVDA takes the backquote out of a text before the driver sees it, so the global plugin's speech filter writes the one of every valid tag as U+2035, which the engine takes for a backquote (`globalPlugins/laprdus/_voiceTags.py`). The text itself is always sent as plain, never as SSML
 - Character mode for spelling
 - Shared with SAPI5 via settings.json: the force switches, the Laprdus rate, pitch and volume, emoji reading, the spelling pause and whether the user dictionaries apply

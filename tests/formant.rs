@@ -4295,13 +4295,14 @@ fn the_volume_boost_makes_the_speech_louder_without_clipping() {
     // The volume still scales the boosted output, so a host's volume
     // control keeps working.
     let mut engine = Speaker::new("zvonko");
-    assert!(!engine.params().volume_boost);
+    assert_eq!(engine.params().volume_boost, 50);
 
     let text = "Pozivam Marka na mobitel. Uključi zvučnik!";
     let plain = engine.say(text);
 
-    engine.set_volume_boost(true);
-    assert!(engine.params().volume_boost);
+    // 75, where the boost was a switch until 2026-12-31
+    engine.set_volume_boost(75);
+    assert_eq!(engine.params().volume_boost, 75);
     let boosted = engine.say(text);
     assert_eq!(boosted.len(), plain.len());
     assert!(rms(&boosted) > rms(&plain) * 1.5);
@@ -4318,21 +4319,21 @@ fn the_volume_boost_makes_the_speech_louder_without_clipping() {
     assert!(rms(&half) < rms(&boosted) * 0.6);
     assert!(rms(&half) > rms(&plain) * 0.7);
 
-    // Off again: the plain samples.
+    // Back at 50: the plain samples.
     engine.set_volume(1.0);
-    engine.set_volume_boost(false);
+    engine.set_volume_boost(50);
     assert!(engine.say(text) == plain);
 
     // The singing presets and the other formant voices take it too.
     for voice in ["stojan", "mirsad", "lika_velebit"] {
         engine.set_voice(voice).expect(voice);
-        assert!(!engine.params().volume_boost, "{voice}");
+        assert_eq!(engine.params().volume_boost, 50, "{voice}");
         let quiet = engine.say(text);
-        engine.set_volume_boost(true);
+        engine.set_volume_boost(75);
         let loud = engine.say(text);
         assert!(rms(&loud) > rms(&quiet) * 1.2, "{voice}");
         assert!(peak(&loud) < 32000, "{voice}");
-        engine.set_volume_boost(false);
+        engine.set_volume_boost(50);
     }
 
     // The hissing consonants are held under the vowels in boost mode
@@ -4345,9 +4346,9 @@ fn the_volume_boost_makes_the_speech_louder_without_clipping() {
         engine.set_voice(voice).expect(voice);
         for item in ["asa", "aca", "aća"] {
             info!("{item}");
-            engine.set_volume_boost(false);
+            engine.set_volume_boost(50);
             let quiet = engine.say(item);
-            engine.set_volume_boost(true);
+            engine.set_volume_boost(75);
             let loud = engine.say(item);
             let (plain_db, boosted_db) = hiss_pair_db(&quiet, &loud);
             info!("hiss re the vowel: plain {plain_db} dB, boosted {boosted_db} dB");
@@ -4357,7 +4358,22 @@ fn the_volume_boost_makes_the_speech_louder_without_clipping() {
         let true_peak = true_peak(&sentence);
         info!("true peak {} dBFS", 20.0 * (true_peak / 32768.0).log10());
         assert!(true_peak < 32768.0 * 10f64.powf(-0.2 / 20.0), "{voice}: true peak {true_peak}");
-        engine.set_volume_boost(false);
+        engine.set_volume_boost(50);
+    }
+}
+
+#[test]
+fn the_volume_boost_gets_louder_from_0_to_100() {
+    // A slider since 2026-12-31 (the maintainer's request): every step of 5 is
+    // louder than the one before and none is a jump, 50 is the plain speech
+    // and 100 distorts, which is what the listener chose there.
+    for voice in ["zvonko", "stojan", "mirsad", "becarac"] {
+        let mut engine = Speaker::new(voice);
+        let levels = check_volume_boost(&mut engine, voice, "Pozivam Marka na mobitel. Uključi zvučnik!");
+        assert!((-12.5..-10.5).contains(&levels.lowest), "{voice}: {levels:?}");
+        assert!((3.5..8.0).contains(&levels.clean), "{voice}: {levels:?}");
+        assert!(levels.highest > levels.clean + 5.0, "{voice}: {levels:?}");
+        assert!(levels.distortion_clean < -20.0 && levels.distortion_highest > -14.0, "{voice}: {levels:?}");
     }
 }
 

@@ -388,7 +388,7 @@ echo "Tekst" | laprdus
 | `--mid PERCENT` | Srednji toni, 0–100: okoli 1 kHz (od 500 Hz do 2 kHz), -12 dB pri 0, +12 dB pri 100 (privzeto: 50 = zvok, kakršen je) |
 | `--treble PERCENT` | Visoki toni, 0–100: nad 4 kHz, -12 dB pri 0, +12 dB pri 100 (privzeto: 50 = zvok, kakršen je) |
 | `-V, --speech-volume` | Glasnost (0.0-1.0, privzeto: 1.0) |
-| `-B, --volume-boost` | Povečanje glasnosti: glasnejši govor prek omejevalnika vrhov, za hrupna okolja |
+| `-B, --volume-boost PERCENT` | Povečanje glasnosti, 0-100: 0 tišje, 75 najglasneje brez popačenja, 100 najglasneje, s popačenim zvokom (privzeto: 50 = glasnost, kakršna je) |
 | `-d, --numbers-digits` | Beri števila po števkah |
 | `--voice-tags` | Izvajaj glasovne oznake v besedilu (glejte [4.10](#410-glasovne-oznake)); brez te možnosti se preberejo |
 | `--plain` | Dokument SSML preberi tako, kot je zapisan (glejte [4.11](#411-ssml)) |
@@ -504,7 +504,14 @@ Glasnost določa, kako glasen bo govor. Drsnik glasnosti gre od 0 % (tišina, ni
 
 #### Povečanje glasnosti
 
-Stikalo **Povečaj glasnost govora** v Konfiguratorju Laprdus naredi govor glasnejši, kot ga dopušča drsnik glasnosti pri 100 %. Namenjeno je hrupnim okoljem (promet, ulica) in telefonski slušalki, ko je zvočnik izklopljen: na primer, da slišite, koga kličete, medtem ko se klic vzpostavlja, ali da med klicem najdete gumb za vklop zvočnika. Govor gre skozi močno ojačanje in omejevalnik vrhov, ki ojačanje spreminja le med zlogi, kot pri povečanju glasnosti govora v telefonih: tihi deli postanejo glasnejši za približno 8 dB, glasni za približno 3 dB, znotraj zloga pa se nič ne reže in ne stiska, zato zvok ostane čist. Soglasniki ohranijo razdaljo do samoglasnikov, visoki toni nad 4 kHz pa so utišani za 3 dB, ker ima zvočnik telefona pri največji glasnosti tam svoj vrh. Drsnik glasnosti v NVDA še vedno spreminja ojačani govor. Stikalo je privzeto izklopljeno in velja za vse glasove. V NVDA je povečanje potrditveno polje »Povečanje glasnosti« v NVDA-jevih nastavitvah glasu, takoj za glasnostjo, najdete pa ga tudi v krogu nastavitev sinteze; stikalo Konfiguratorja takrat velja za programe, ki uporabljajo SAPI5 (glejte [3.3](#33-nastavitve-v-nvda)).
+Drsnik **Povečanje glasnosti** v Konfiguratorju Laprdus naredi govor glasnejši, kot ga dopušča drsnik glasnosti pri 100 %, ali tišji. Gre od 0 % do 100 %. Pri 50 %, kar je privzeto, je glasnost natanko takšna, kot je brez povečanja. Velja za vse glasove, drsnik glasnosti v NVDA pa še vedno spreminja ojačani govor.
+
+- **Nad 50 %** je govor glasnejši. To je namenjeno hrupnim okoljem (promet, ulica) in telefonski slušalki, ko je zvočnik izklopljen: na primer, da slišite, koga kličete, medtem ko se klic vzpostavlja, ali da med klicem najdete gumb za vklop zvočnika.
+- **Do 75 %** zvok ostane čist. Omejevalnik vrhov spreminja ojačanje le med zlogi, soglasniki ohranijo razdaljo do samoglasnikov, visoki toni nad 4 kHz pa so nekoliko utišani, ker ima zvočnik telefona pri največji glasnosti tam svoj vrh. Pri 75 % so Zvonko, Stojan in Mirsad glasnejši za približno 6 dB. Josip in glasovi, narejeni iz njegovih posnetkov, pridobijo le približno 1 dB, ker so posnetki že pri polni glasnosti.
+- **Od 75 % do 100 %** je govor vse glasnejši, zvok pa je popačen, tem bolj, čim višje greste. Izberite največjo vrednost, ki jo še radi poslušate. Pri 100 % je Zvonko glasnejši za približno 13 dB, Josip pa za približno 8 dB.
+- **Pod 50 %** je govor tišji, pri 0 % za 12 dB.
+
+V NVDA je povečanje drsnik »Povečanje glasnosti« v NVDA-jevih nastavitvah glasu, takoj za glasnostjo, najdete pa ga tudi v krogu nastavitev sinteze; drsnik Konfiguratorja takrat velja za programe, ki uporabljajo SAPI5 (glejte [3.3](#33-nastavitve-v-nvda)).
 
 ### 4.4 Premori
 

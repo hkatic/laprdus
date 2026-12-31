@@ -127,10 +127,11 @@ class TalkBackSpeechTest {
             val silent = stops.filter { it.utterances.isEmpty() }
             assertTrue("silent stops: " + silent.joinToString("; ") { it.node.toString() }, silent.isEmpty())
 
-            // The stop where TalkBack said [text] as a part of its own.
-            fun spokenFor(text: String): List<String>? =
-                stops.firstOrNull { stop -> stop.utterances.any { it.text.trim() == text } }
-                    ?.utterances?.map { it.text.trim() }
+            // Samsung's TalkBack sends the parts of a row one by one, Google's
+            // and SandFly all of them in one text with commas, SandFly without
+            // the percent signs and quotes: what counts is the words, in order.
+            fun words(text: String) = " " + text.replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim() + " "
+            fun said(stop: TalkBackWalker.Stop) = words(stop.utterances.joinToString(" ") { it.text })
 
             // Switches and rows: the title, then the summary under it.
             for ((title, summary) in listOf(
@@ -140,14 +141,10 @@ class TalkBackSpeechTest {
                 R.string.setting_number_mode_title to R.string.setting_number_mode_subtitle,
                 R.string.setting_emoji_enabled_title to R.string.setting_emoji_enabled_subtitle,
                 R.string.setting_user_dict_enabled_title to R.string.setting_user_dict_enabled_subtitle,
-                R.string.setting_volume_boost_title to R.string.setting_volume_boost_subtitle,
                 R.string.setting_manage_dictionaries to R.string.setting_manage_dictionaries_desc,
             )) {
-                val spoken = spokenFor(s(title))
-                assertNotNull("${s(title)} is never spoken", spoken)
-                val t = spoken!!.indexOf(s(title))
-                val u = spoken.indexOf(s(summary))
-                assertTrue("${s(title)}: summary not spoken after the title: $spoken", u > t)
+                val row = words(s(title) + " " + s(summary))
+                assertTrue("${s(title)}: not spoken with the summary after it", stops.any { row in said(it) })
             }
             // Sliders: the name and the value, in one stop, then the button
             // that restores the default, named for the setting (I-16).
@@ -157,6 +154,7 @@ class TalkBackSpeechTest {
                 R.string.setting_speech_volume to R.string.restore_default_volume,
                 R.string.setting_acceleration to R.string.restore_default_acceleration,
                 R.string.setting_inflection_level to R.string.restore_default_inflection_level,
+                R.string.setting_volume_boost_title to R.string.restore_default_volume_boost,
                 R.string.setting_head_size to R.string.restore_default_head_size,
                 R.string.setting_breathiness to R.string.restore_default_breathiness,
                 R.string.setting_roughness to R.string.restore_default_roughness,
@@ -169,19 +167,18 @@ class TalkBackSpeechTest {
             )) {
                 val stop = stops.firstOrNull { it.node.hasRange && it.node.contentDescription.startsWith(s(title)) }
                 assertNotNull("no slider ${s(title)}", stop)
-                val spoken = stop!!.utterances.map { it.text }
-                assertTrue("${s(title)}: name not spoken: $spoken", spoken.any { it.startsWith(s(title)) })
-                assertTrue("${s(title)}: value not spoken: $spoken", spoken.any { it == stop.node.stateDescription })
+                val spoken = said(stop!!)
+                assertTrue("${s(title)}: name not spoken: $spoken", words(s(title)) in spoken)
+                assertTrue("${s(title)}: value not spoken: $spoken", words(stop.node.stateDescription) in spoken)
                 // A percentage, or a pause's milliseconds, never a setting's
                 // own value such as "1,0x" (2026-12-02)
                 val value = stop.node.stateDescription
                 assertTrue("${s(title)}: not a percentage: $value", "%" in value || title == R.string.setting_sentence_pause)
                 assertFalse("${s(title)}: a multiplier: $value", Regex("\\d[.,]\\d+x").containsMatchIn(value))
                 val next = stops.getOrNull(stops.indexOf(stop) + 1)
-                val said = next?.utterances?.map { it.text }
                 assertTrue(
-                    "${s(title)}: not followed by ${s(restore)}: ${next?.node?.label} $said",
-                    next?.node?.label == s(restore) && said.orEmpty().any { s(restore) in it },
+                    "${s(title)}: not followed by ${s(restore)}: ${next?.node?.label} ${next?.let { said(it) }}",
+                    next != null && next.node.label == s(restore) && words(s(restore)) in said(next),
                 )
             }
             // TalkBack starts speaking soon after a focus change.
@@ -197,9 +194,9 @@ class TalkBackSpeechTest {
 
 
     /**
-     * The letter-sounds switch reads its title, then its summary, and its
-     * state follows a toggle. Toggled twice, and put back whatever happens, so
-     * the phone's setting ends as it was.
+     * The letter-sounds switch reads its title, then its summary, its state
+     * follows a toggle, and the toggle says it. Toggled twice, and put back
+     * whatever happens, so the phone's setting ends as it was.
      */
     @Test
     fun spellingSwitchFollowsItsState() {
@@ -217,26 +214,30 @@ class TalkBackSpeechTest {
                 val row = walker.findStopContaining(title)
                 assertNotNull("no spelling switch", row)
                 val spoken = mutableListOf<String>()
+                // Samsung's TalkBack sends the parts one by one, Google's and
+                // SandFly all of them in one text with commas
+                fun parts(said: List<SpeechRequestLog.Entry>) = said.flatMap { it.text.split(", ") }.map { it.trim() }
                 fun listen(label: String): List<String> {
                     // Focus away and back, so TalkBack reads the row afresh.
                     row!!.refresh()
                     row.performAction(AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS)
                     SystemClock.sleep(300)
-                    val said = walker.focus(0, row).utterances.map { it.text.trim() }
+                    val said = parts(walker.focus(0, row).utterances)
                     spoken += "$label: " + said.joinToString(" | ")
                     return said
                 }
-                fun toggle(label: String) {
+                fun toggle(label: String): List<String> {
                     row!!.refresh()
-                    val said = walker.click(row).map { it.text.trim() }
+                    val said = parts(walker.click(row))
                     spoken += "$label: " + said.joinToString(" | ")
+                    return said
                 }
 
                 val first = listen("focus")
-                toggle("toggle")
+                val atToggle = toggle("toggle")
                 assertTrue("the switch did not change the setting", awaitSaved(other))
                 val toggled = listen("focus after toggle")
-                toggle("toggle back")
+                val atToggleBack = toggle("toggle back")
                 assertTrue("the switch did not change the setting back", awaitSaved(before))
                 val back = listen("focus after toggling back")
                 TalkBackWalker.save(context, "spelling-switch.txt", spoken.joinToString("\n"))
@@ -250,6 +251,11 @@ class TalkBackSpeechTest {
                 }
                 assertTrue(report, first.first() != toggled.first())
                 assertEquals(report, first.first(), back.first())
+                // The tap itself says the new state, once, with the focus
+                // where it is (I-349: it was silent, and the state was heard
+                // only after going away and back)
+                assertEquals(report, listOf(toggled.first()), atToggle)
+                assertEquals(report, listOf(back.first()), atToggleBack)
             }
         } finally {
             if (savedSpellingMode() != before) {

@@ -147,6 +147,13 @@ Question, in the fourth test file:
 
 - [x] For the maintainer: is *str. 7* to be *stranica* or *strana* in Serbian? "strana" (I-348).
 
+## Switches on Android, and the volume boost as a slider (2026-12-31)
+
+The maintainer's two requests of 2026-12-31.
+
+1. [x] Android: a switch says its new state when it is toggled (I-349; 79099865)
+2. [x] The volume boost as a slider on every platform, 50 % the sound as it was without it (I-350; the commit of this entry)
+
 ## The results of the fifth listening test (2026-12-30)
 
 All nine sentences with *str.* confirmed in Croatian, and the Serbian *strana* the same day. Removed from ISSUES.md: I-348. Nothing is left to hear on the Linux computer.

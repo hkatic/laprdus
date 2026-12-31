@@ -31,7 +31,7 @@ const TEXTS: [(u16, u16); 30] = [
     (IDC_FORCE_PITCH, IDS_FORCE_PITCH),
     (IDC_VOLUME_LABEL, IDS_VOLUME_LABEL),
     (IDC_FORCE_VOLUME, IDS_FORCE_VOLUME),
-    (IDC_VOLUME_BOOST_CHECK, IDS_VOLUME_BOOST),
+    (IDC_VOLUME_BOOST_LABEL, IDS_VOLUME_BOOST),
     (IDC_VOICE_QUALITY_BUTTON, IDS_VOICE_QUALITY_BUTTON),
     (IDC_COMMA_LABEL, IDS_COMMA_LABEL),
     (IDC_SENTENCE_LABEL, IDS_SENTENCE_LABEL),
@@ -122,7 +122,7 @@ const PITCH: (f32, f32) = (FORMANT_USER_PITCH_MIN, FORMANT_USER_PITCH_MAX);
 const ACCELERATION: (f32, f32) = (ACCELERATION_MIN, ACCELERATION_MAX);
 
 #[rustfmt::skip]
-const SLIDERS: [Slider; 10] = [
+const SLIDERS: [Slider; 11] = [
     Slider { slider: IDC_SPEED_SLIDER, value: IDC_SPEED_VALUE, unit: Unit::Percent, range: PERCENT, ticks: 10,
              get: |s| to_position(s.speed, SPEED), set: |s, v| s.speed = from_position(v, SPEED) },
     Slider { slider: IDC_ACCELERATION_SLIDER, value: IDC_ACCELERATION_VALUE, unit: Unit::TopRate, range: PERCENT, ticks: 10,
@@ -135,6 +135,8 @@ const SLIDERS: [Slider; 10] = [
     // The volume is cut, not rounded, to its percent, as it always was
     Slider { slider: IDC_VOLUME_SLIDER, value: IDC_VOLUME_VALUE, unit: Unit::Percent, range: PERCENT, ticks: 10,
              get: |s| (s.volume * 100.0) as i32, set: |s, v| s.volume = from_percent(v) },
+    Slider { slider: IDC_VOLUME_BOOST_SLIDER, value: IDC_VOLUME_BOOST_VALUE, unit: Unit::Percent, range: PERCENT, ticks: 10,
+             get: |s| s.volume_boost, set: |s, v| s.volume_boost = v },
     Slider { slider: IDC_COMMA_SLIDER, value: IDC_COMMA_VALUE, unit: Unit::Milliseconds, range: PAUSES, ticks: 200,
              get: |s| s.pauses.comma_pause_ms as i32, set: |s, v| s.pauses.comma_pause_ms = v.max(0) as u32 },
     Slider { slider: IDC_SENTENCE_SLIDER, value: IDC_SENTENCE_VALUE, unit: Unit::Milliseconds, range: PAUSES, ticks: 200,
@@ -155,11 +157,10 @@ struct Check {
 }
 
 #[rustfmt::skip]
-const CHECKS: [Check; 9] = [
+const CHECKS: [Check; 8] = [
     Check { id: IDC_FORCE_SPEED, get: |s| s.force_speed, set: |s, on| s.force_speed = on },
     Check { id: IDC_FORCE_PITCH, get: |s| s.force_pitch, set: |s, on| s.force_pitch = on },
     Check { id: IDC_FORCE_VOLUME, get: |s| s.force_volume, set: |s, on| s.force_volume = on },
-    Check { id: IDC_VOLUME_BOOST_CHECK, get: |s| s.volume_boost, set: |s, on| s.volume_boost = on },
     Check { id: IDC_SPELLING_SOUNDS_CHECK, get: |s| s.spelling_mode == SpellingMode::LetterSounds,
             set: |s, on| s.spelling_mode = if on { SpellingMode::LetterSounds } else { SpellingMode::LetterNames } },
     Check { id: IDC_EMOJI_CHECK, get: |s| s.emoji_enabled, set: |s, on| s.emoji_enabled = on },

@@ -9,6 +9,9 @@
     <string name="speak_button">Mów</string>
     <string name="stop_button">Zatrzymaj</string>
     <string name="loading">Wczytywanie…</string>
+    <!-- What a screen reader says of a switch -->
+    <string name="state_on">Włączone</string>
+    <string name="state_off">Wyłączone</string>
     <string name="select_voice">Wybierz głos</string>
     <!-- The saved voice does not speak the language spoken (Josip, Polish): the voice that speaks for it -->
     <string name="voice_stood_in">%1$s (w tym języku: %2$s)</string>
@@ -48,6 +51,7 @@
     <string name="restore_default_volume">Przywróć domyślną głośność mowy</string>
     <string name="restore_default_acceleration">Przywróć domyślne przyspieszenie</string>
     <string name="restore_default_inflection_level">Przywróć domyślną intonację</string>
+    <string name="restore_default_volume_boost">Przywróć domyślne wzmocnienie głośności</string>
     <string name="restore_default_head_size">Przywróć domyślny rozmiar głowy</string>
     <string name="restore_default_breathiness">Przywróć domyślny oddech</string>
     <string name="restore_default_roughness">Przywróć domyślną chropowatość</string>
@@ -71,8 +75,8 @@
     <string name="setting_force_pitch_subtitle">Ignoruj wysokość głosu, której żąda aplikacja. W przeciwnym razie wysokość ustawiona w aplikacji podwyższa lub obniża głos Laprdusa</string>
     <string name="setting_force_volume_title">Wymuś głośność mowy Laprdusa</string>
     <string name="setting_force_volume_subtitle">Używaj ustawień głośności Laprdusa zamiast ustawień aplikacji</string>
-    <string name="setting_volume_boost_title">Wzmocnij głośność mowy</string>
-    <string name="setting_volume_boost_subtitle">Głośniejsza mowa w hałaśliwych miejscach i w słuchawce telefonu. Znacznie głośniej; najsilniejsze szczyty są zaokrąglane, dzięki czemu dźwięk nigdy nie jest zniekształcony</string>
+    <string name="setting_volume_boost_title">Wzmocnienie głośności</string>
+    <string name="setting_volume_boost_subtitle">Głośniejsza lub cichsza mowa: 0% – ciszej, 50% – głośność bez zmian, 75% – głośniej i jeszcze czysto, 100% – najgłośniej, ze zniekształceniem</string>
     <string name="setting_force_language_title">Wymuś język</string>
     <string name="setting_force_language_subtitle">Zawsze mów w języku wybranym powyżej, niezależnie od języka systemu i języka, którego żądają aplikacje</string>
     <string name="language_follows_system">Zgodny z językiem systemu (%1$s). Aby wybrać inny język, włącz poniżej opcję „Wymuś język”.</string>

@@ -279,26 +279,29 @@ LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_set_volume(
 );
 
 /**
- * Switch the volume boost on or off (off by default), for every voice.
- * With the boost on, the speech is driven through a gain of +14 dB, a
- * peak limiter and a soft clipper (a loudness maximizer), so it comes out
- * much louder, about 8 to 11 dB on the formant voices, without clipping
- * hard: for a phone's earpiece in traffic, or a quiet laptop speaker. The volume
+ * Set the volume boost of every voice: louder or quieter speech. 50, the
+ * default, leaves the level as it is. Below it the speech gets quieter, to
+ * -12 dB at 0. Above it the speech is driven through a gain and a peak
+ * limiter: up to 75 it gets louder without distortion (about 6 dB on the
+ * formant voices, 1 dB on the recorded ones, which are at full scale
+ * already), for a phone's earpiece in traffic or a quiet laptop speaker; from
+ * there to 100 it goes on getting louder by 7 to 8 dB, and distorts. The volume
  * (laprdus_set_volume) still scales the result, so a host's volume
- * control keeps working with the boost on.
+ * control keeps working.
+ * Until 2026-12-31 this was a switch of 0 and 1; 1 sounded as 75 does.
  * @param handle Engine handle.
- * @param enabled 1 to boost, 0 for the normal level.
+ * @param value Volume boost (0 to 100, default 50; clamped).
  * @return LAPRDUS_OK on success, error code on failure.
  */
 LAPRDUS_API LaprdusError LAPRDUS_CALL laprdus_set_volume_boost(
     LaprdusHandle handle,
-    int enabled
+    int value
 );
 
 /**
- * Get the volume boost switch (see laprdus_set_volume_boost).
+ * Get the volume boost (see laprdus_set_volume_boost).
  * @param handle Engine handle.
- * @return 1 when the boost is on, 0 when off or for an invalid handle.
+ * @return Volume boost, 0 to 100 (50 for an invalid handle).
  */
 LAPRDUS_API int LAPRDUS_CALL laprdus_get_volume_boost(LaprdusHandle handle);
 

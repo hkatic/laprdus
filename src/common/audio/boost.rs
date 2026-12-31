@@ -3,9 +3,9 @@
 //! The speech of the formant voices peaks close to full scale while its median
 //! level sits near -20 dBFS, and the recorded voices already touch the
 //! ceiling, so a plain gain cannot make either louder without clipping. The
-//! volume boost is a gain of `VOLUME_BOOST_GAIN` (+14 dB) followed by a peak
-//! limiter whose gain moves only between syllables, never inside a glottal
-//! cycle:
+//! volume boost at 75, the loudest it is without distortion, is a gain of
+//! `VOLUME_BOOST_GAIN` (+14 dB) followed by a peak limiter whose gain moves
+//! only between syllables, never inside a glottal cycle:
 //!
 //! 1. every sample asks for the gain that would put it at the ceiling (1 when
 //!    it is already below);
@@ -28,6 +28,11 @@
 //!    has its own peak, and the hiss limiter holds the hissing consonants
 //!    under the vowels.
 //!
+//! Between 50, the plain output, and 75 every part of it comes in by its share.
+//! Above 75 the ceiling rises with the gain and the knee comes down, so the
+//! soft clipper takes the peaks: louder still, and distorted
+//! ([`Boost::at`]).
+//!
 //! The boost sits before the volume (host or user) is applied, so a host at
 //! half volume with the boost on is still louder than without it. Measurements
 //! in "Hiss, crackle and the boost" in docs/formant.md and "Volume boost" in
@@ -38,9 +43,10 @@
 
 use crate::math::{pow10, pow10f};
 use crate::params::{
-    VOLUME_BOOST_CEILING, VOLUME_BOOST_GAIN, VOLUME_BOOST_HISS_DB, VOLUME_BOOST_HISS_HZ, VOLUME_BOOST_HISS_MAX_CUT_DB,
-    VOLUME_BOOST_HISS_SPLIT_HZ, VOLUME_BOOST_KNEE, VOLUME_BOOST_MAX_LIFT_DB, VOLUME_BOOST_TREBLE_DB,
-    VOLUME_BOOST_TREBLE_HZ,
+    VOICE_QUALITY_MAX, VOLUME_BOOST_CEILING, VOLUME_BOOST_CLEAN, VOLUME_BOOST_DEFAULT, VOLUME_BOOST_GAIN,
+    VOLUME_BOOST_HISS_DB, VOLUME_BOOST_HISS_HZ, VOLUME_BOOST_HISS_MAX_CUT_DB, VOLUME_BOOST_HISS_SPLIT_HZ,
+    VOLUME_BOOST_KNEE, VOLUME_BOOST_MAX_LIFT_DB, VOLUME_BOOST_OVERDRIVE_DB, VOLUME_BOOST_OVERDRIVE_KNEE,
+    VOLUME_BOOST_TREBLE_DB, VOLUME_BOOST_TREBLE_HZ,
 };
 use std::collections::VecDeque;
 use std::ops::Range;
@@ -381,7 +387,7 @@ pub fn boost_volume_in(wave: &mut [f32], sample_rate: u32, boost: &Boost, hiss_s
 }
 
 impl Default for Boost {
-    /// The volume boost.
+    /// The volume boost at 75: the loudest speech without distortion.
     fn default() -> Self {
         Self {
             gain: VOLUME_BOOST_GAIN,
@@ -395,6 +401,44 @@ impl Default for Boost {
 }
 
 impl Boost {
+    /// What a volume boost above 50 does to a clause; `None` up to 50, the
+    /// plain output (which `params::volume_boost_cut` makes quieter below 50).
+    /// `plain_knee` is where the renderer bends its plain output: its limiter's
+    /// ceiling and its soft knee, from which the boost sets out.
+    pub fn at(position: i32, plain_knee: f32) -> Option<Self> {
+        let clean = Self::default();
+        let position = position.min(VOICE_QUALITY_MAX);
+        if position <= VOLUME_BOOST_DEFAULT {
+            return None;
+        }
+        if position <= VOLUME_BOOST_CLEAN {
+            let share = (position - VOLUME_BOOST_DEFAULT) as f32 / (VOLUME_BOOST_CLEAN - VOLUME_BOOST_DEFAULT) as f32;
+            if share == 1.0 {
+                return Some(clean);
+            }
+            let towards = |from: f32, to: f32| from + (to - from) * share;
+            return Some(Self {
+                // The first few dB are heard whole and the last ones mostly
+                // held back by the limiter, so the first come more slowly
+                gain: clean.gain.powf(share.powf(1.5)),
+                ceiling: towards(plain_knee, clean.ceiling),
+                knee: towards(plain_knee, clean.knee),
+                // 0 would be no cap at all, which is what a wide one comes to
+                max_lift_db: clean.max_lift_db / share,
+                treble_db: clean.treble_db * share,
+                hiss_db: clean.hiss_db * share,
+            });
+        }
+        let share = (position - VOLUME_BOOST_CLEAN) as f32 / (VOICE_QUALITY_MAX - VOLUME_BOOST_CLEAN) as f32;
+        let drive = pow10f(VOLUME_BOOST_OVERDRIVE_DB * share / 20.0);
+        Some(Self {
+            gain: clean.gain * drive,
+            ceiling: clean.ceiling * drive,
+            knee: clean.knee + (VOLUME_BOOST_OVERDRIVE_KNEE - clean.knee) * share,
+            ..clean
+        })
+    }
+
     /// The limiter alone at unity gain, for the plain output: its ceiling at
     /// the renderer's soft knee.
     pub fn limiter(knee: f32) -> Self {

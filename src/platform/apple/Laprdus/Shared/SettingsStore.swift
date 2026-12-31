@@ -13,7 +13,10 @@ enum SettingsKey {
     static let forceSpeed = "force_speed"
     static let forcePitch = "force_pitch"
     static let forceVolume = "force_volume"
-    static let volumeBoost = "volume_boost"
+    static let volumeBoost = "volume_boost_level"
+    /// The volume boost as the on/off switch it was before the slider: read
+    /// while there is no level, never written.
+    static let volumeBoostSwitch = "volume_boost"
     static let emojiEnabled = "emoji_enabled"
     static let voiceTags = "voice_tags"
     static let inflectionLevel = "inflection_level"
@@ -48,8 +51,9 @@ struct SettingsSnapshot: Sendable {
     var forceSpeed = false
     var forcePitch = false
     var forceVolume = false
-    /// Louder speech through a peak limiter, for noisy places and the phone's earpiece.
-    var volumeBoost = false
+    /// Louder or quieter speech, 0 to 100: 50 the level as it is, 75 as loud
+    /// as it gets without distortion, 100 the loudest, which distorts.
+    var volumeBoost = SettingsSnapshot.defaultVolumeBoost
     var emojiEnabled = false
     /// Voice tags in the text, a backquote and a short code, change the voice
     /// for the rest of an utterance.
@@ -89,6 +93,9 @@ struct SettingsSnapshot: Sendable {
     static let defaultInflectionLevel: Float = 0.5
     static let defaultAcceleration: Float = 1.0
     static let accelerationRange: ClosedRange<Float> = 0.5...3.0
+    static let defaultVolumeBoost = 50
+    /// The level that sounds as the switch of earlier builds did when it was on.
+    static let volumeBoostOfSwitch = 75
     static let defaultHeadSize = 50
     static let defaultBreathiness = 50
     static let defaultRoughness = 50
@@ -111,7 +118,11 @@ struct SettingsSnapshot: Sendable {
         snapshot.forceSpeed = defaults.bool(forKey: SettingsKey.forceSpeed)
         snapshot.forcePitch = defaults.bool(forKey: SettingsKey.forcePitch)
         snapshot.forceVolume = defaults.bool(forKey: SettingsKey.forceVolume)
-        snapshot.volumeBoost = defaults.bool(forKey: SettingsKey.volumeBoost)
+        if defaults.object(forKey: SettingsKey.volumeBoost) != nil {
+            snapshot.volumeBoost = defaults.integer(forKey: SettingsKey.volumeBoost)
+        } else if defaults.bool(forKey: SettingsKey.volumeBoostSwitch) {
+            snapshot.volumeBoost = SettingsSnapshot.volumeBoostOfSwitch
+        }
         snapshot.emojiEnabled = defaults.bool(forKey: SettingsKey.emojiEnabled)
         snapshot.voiceTags = defaults.bool(forKey: SettingsKey.voiceTags)
         if defaults.object(forKey: SettingsKey.inflectionLevel) != nil {
@@ -160,6 +171,7 @@ struct SettingsSnapshot: Sendable {
         volume = volume.clamped(to: 0.0...1.0, fallback: 1.0)
         inflectionLevel = inflectionLevel.clamped(to: 0.0...1.0, fallback: SettingsSnapshot.defaultInflectionLevel)
         acceleration = acceleration.clamped(to: SettingsSnapshot.accelerationRange, fallback: SettingsSnapshot.defaultAcceleration)
+        volumeBoost = min(max(volumeBoost, 0), 100)
         headSize = min(max(headSize, 0), 100)
         breathiness = min(max(breathiness, 0), 100)
         roughness = min(max(roughness, 0), 100)
@@ -197,7 +209,7 @@ final class SettingsStore: ObservableObject {
     @Published var forceSpeed: Bool { didSet { defaults.set(forceSpeed, forKey: SettingsKey.forceSpeed) } }
     @Published var forcePitch: Bool { didSet { defaults.set(forcePitch, forKey: SettingsKey.forcePitch) } }
     @Published var forceVolume: Bool { didSet { defaults.set(forceVolume, forKey: SettingsKey.forceVolume) } }
-    @Published var volumeBoost: Bool { didSet { defaults.set(volumeBoost, forKey: SettingsKey.volumeBoost) } }
+    @Published var volumeBoost: Int { didSet { defaults.set(volumeBoost, forKey: SettingsKey.volumeBoost) } }
     @Published var emojiEnabled: Bool { didSet { defaults.set(emojiEnabled, forKey: SettingsKey.emojiEnabled) } }
     @Published var voiceTags: Bool { didSet { defaults.set(voiceTags, forKey: SettingsKey.voiceTags) } }
     @Published var inflectionLevel: Float { didSet { defaults.set(inflectionLevel, forKey: SettingsKey.inflectionLevel) } }

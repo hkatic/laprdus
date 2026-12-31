@@ -388,7 +388,7 @@ echo "Tekst" | laprdus
 | `--mid PERCENT` | Tony średnie, 0-100: około 1 kHz (od 500 Hz do 2 kHz), -12 dB przy 0, +12 dB przy 100 (domyślnie: 50 = dźwięk bez zmian) |
 | `--treble PERCENT` | Tony wysokie, 0-100: powyżej 4 kHz, -12 dB przy 0, +12 dB przy 100 (domyślnie: 50 = dźwięk bez zmian) |
 | `-V, --speech-volume` | Głośność (0.0-1.0, domyślnie: 1.0) |
-| `-B, --volume-boost` | Wzmocnienie głośności: głośniejsza mowa dzięki ogranicznikowi szczytów, do hałaśliwych miejsc |
+| `-B, --volume-boost PERCENT` | Wzmocnienie głośności, 0-100: 0 ciszej, 75 najgłośniej bez zniekształceń, 100 najgłośniej, ze zniekształceniem (domyślnie: 50 = głośność bez zmian) |
 | `-d, --numbers-digits` | Czytaj liczby cyfra po cyfrze |
 | `-s, --spell` | Literuj tekst znak po znaku |
 | `--voice-tags` | Wykonuj znaczniki głosowe w tekście (zobacz [4.10](#410-znaczniki-głosowe)); bez tej opcji są czytane jak tekst |
@@ -504,7 +504,14 @@ Głośność określa, jak głośna jest mowa. Suwak głośności ma zakres od 0
 
 #### Wzmocnienie głośności
 
-Przełącznik **Wzmocnij głośność mowy (w hałaśliwych miejscach)** w Konfiguratorze Laprdus sprawia, że mowa jest głośniejsza, niż pozwala suwak głośności ustawiony na 100%. Jest przeznaczony do hałaśliwych miejsc (ruch uliczny, ulica) i do słuchawki telefonu, gdy głośnik jest wyłączony: na przykład aby usłyszeć, do kogo dzwonisz, zanim połączenie zostanie nawiązane, albo aby w trakcie rozmowy znaleźć przycisk włączający głośnik. Mowa przechodzi przez silne wzmocnienie i ogranicznik szczytów, który zmienia swoje wzmocnienie tylko między sylabami, jak ustawienie wzmocnienia mowy w systemach telefonów: ciche fragmenty stają się głośniejsze o około 8 dB, a głośne o około 3 dB, i nic wewnątrz sylaby nie jest obcinane ani kompresowane, więc dźwięk pozostaje czysty. Spółgłoski zachowują swój odstęp od samogłosek, a wysokie tony powyżej 4 kHz są ściszone o 3 dB, ponieważ głośnik telefonu przy pełnej głośności ma tam własny szczyt. Suwak głośności NVDA nadal zmienia wzmocnioną mowę. Przełącznik jest domyślnie wyłączony i dotyczy wszystkich głosów. W NVDA wzmocnienie to pole wyboru „Wzmocnienie głośności” w ustawieniach głosu NVDA, zaraz po głośności, dostępne także w pierścieniu ustawień syntezatora; przełącznik z Konfiguratora dotyczy wtedy programów korzystających z SAPI5 (zobacz [3.3](#33-ustawienia-nvda)).
+Suwak **Wzmocnienie głośności** w Konfiguratorze Laprdus sprawia, że mowa jest głośniejsza, niż pozwala suwak głośności ustawiony na 100%, albo cichsza. Ma zakres od 0% do 100%. Przy 50%, wartości domyślnej, głośność jest dokładnie taka jak bez wzmocnienia. Dotyczy wszystkich głosów, a suwak głośności NVDA nadal zmienia wzmocnioną mowę.
+
+- **Powyżej 50%** mowa jest głośniejsza. Jest to przeznaczone do hałaśliwych miejsc (ruch uliczny, ulica) i do słuchawki telefonu, gdy głośnik jest wyłączony: na przykład aby usłyszeć, do kogo dzwonisz, zanim połączenie zostanie nawiązane, albo aby w trakcie rozmowy znaleźć przycisk włączający głośnik.
+- **Do 75%** dźwięk pozostaje czysty. Ogranicznik szczytów zmienia wzmocnienie tylko między sylabami, spółgłoski zachowują swój odstęp od samogłosek, a wysokie tony powyżej 4 kHz są nieco ściszone, ponieważ głośnik telefonu przy pełnej głośności ma tam własny szczyt. Przy 75% Zvonko, Stojan i Mirsad są głośniejsi o około 6 dB. Josip i głosy utworzone z jego nagrań zyskują tylko około 1 dB, ponieważ nagrania mają już pełną głośność.
+- **Od 75% do 100%** mowa jest coraz głośniejsza, ale dźwięk jest zniekształcony, tym bardziej, im wyższa wartość. Wybierz najwyższą wartość, której nadal dobrze się słucha. Przy 100% Zvonko jest głośniejszy o około 13 dB, a Josip o około 8 dB.
+- **Poniżej 50%** mowa jest cichsza, przy 0% o 12 dB.
+
+W NVDA wzmocnienie to suwak „Wzmocnienie głośności” w ustawieniach głosu NVDA, zaraz po głośności, dostępny także w pierścieniu ustawień syntezatora; suwak z Konfiguratora dotyczy wtedy programów korzystających z SAPI5 (zobacz [3.3](#33-ustawienia-nvda)).
 
 ### 4.4 Pauzy
 

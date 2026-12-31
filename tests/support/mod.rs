@@ -184,8 +184,8 @@ impl Speaker {
         self.0.update_params(|p| p.volume = volume);
     }
 
-    pub fn set_volume_boost(&mut self, enabled: bool) {
-        self.0.update_params(|p| p.volume_boost = enabled);
+    pub fn set_volume_boost(&mut self, value: i32) {
+        self.0.update_params(|p| p.volume_boost = value);
     }
 
     pub fn set_inflection_level(&mut self, level: f32) {
@@ -1306,5 +1306,90 @@ pub fn check_spelling_pauses(speaker: &mut Speaker) {
             }
             assert!(render(speaker, "Običan govor.", false) == normal, "mode {mode:?}, rate {rate}");
         }
+    }
+}
+
+/// The median level of the vowel frames (12 ms, within 30 dB of the loudest,
+/// their band under 3 kHz ten times the band above it), in dB.
+pub fn vowel_level_db(x: &[i16]) -> f64 {
+    const N: usize = 265;
+    let (h, l) = (butterworth_3k(x, true), butterworth_3k(x, false));
+    let energy = |frame: &[i16]| frame.iter().map(|&v| f64::from(v) * f64::from(v)).sum::<f64>();
+    let band = |frame: &[f64]| frame.iter().map(|v| v * v).sum::<f64>();
+    let top = x.chunks_exact(N).map(energy).fold(0.0, f64::max);
+    let mut levels = Vec::new();
+    for (k, frame) in x.chunks_exact(N).enumerate() {
+        let e = energy(frame);
+        let eh = band(&h[k * N..(k + 1) * N]);
+        let el = band(&l[k * N..(k + 1) * N]);
+        if e > top * 1e-3 && el > 10.0 * eh {
+            levels.push(10.0 * (e / N as f64 + 1e-9).log10());
+        }
+    }
+    levels.sort_by(f64::total_cmp);
+    if levels.is_empty() { -200.0 } else { levels[levels.len() / 2] }
+}
+
+/// What a voice's volume boost does to the level of its vowels, in dB re the
+/// plain speech, and to their shape.
+#[derive(Debug)]
+pub struct BoostLevels {
+    /// At 0, at 75 and at 100.
+    pub lowest: f64,
+    pub clean: f64,
+    pub highest: f64,
+    pub distortion_clean: f64,
+    pub distortion_highest: f64,
+}
+
+/// Speaks `text` at every step of the volume boost: the steps rise (but for a
+/// tenth of a dB shortly before 75, where the limiter holds what the gain adds
+/// and the rest of the boost comes in; nobody hears that) and none of them, nor the single positions around 50 and 75 where one way of making the
+/// speech louder takes over from another, is a jump; 50 is the plain speech;
+/// the length stays, and the volume scales whatever comes out.
+pub fn check_volume_boost(engine: &mut Speaker, voice: &str, text: &str) -> BoostLevels {
+    let plain = engine.say(text);
+    let reference = vowel_level_db(&plain);
+    let mut before: Option<(i32, f64)> = None;
+    let mut at = |engine: &mut Speaker, position: i32| {
+        engine.set_volume_boost(position);
+        let audio = engine.say(text);
+        assert_eq!(audio.len(), plain.len(), "{voice} at {position}");
+        let level = vowel_level_db(&audio) - reference;
+        if let Some((from, last)) = before {
+            info!("{voice} volume boost {position}: {level:+.2} dB");
+            assert!(level > last - 0.15, "{voice}: {last:.2} dB at {from}, {level:.2} dB at {position}");
+            assert!(
+                level < last + 0.55 * f64::from(position - from) + 0.3,
+                "{voice}: a jump from {from} to {position}"
+            );
+        }
+        before = Some((position, level));
+        (level, audio)
+    };
+    let (lowest, _) = at(engine, 0);
+    for position in (5..50).step_by(5).chain([49]) {
+        at(engine, position);
+    }
+    assert!(at(engine, 50).1 == plain, "{voice}: 50 is the plain speech");
+    for position in [51, 55, 60, 65, 70, 74] {
+        at(engine, position);
+    }
+    let (clean, clean_audio) = at(engine, 75);
+    for position in [76, 80, 85, 90, 95] {
+        at(engine, position);
+    }
+    let (highest, highest_audio) = at(engine, 100);
+    engine.set_volume(0.5);
+    let half = engine.say(text);
+    assert!(close_to(rms(&half), rms(&highest_audio) * 0.5, 0.01), "{voice}: the volume scales it");
+    engine.set_volume(1.0);
+    engine.set_volume_boost(50);
+    BoostLevels {
+        lowest,
+        clean,
+        highest,
+        distortion_clean: residual_db(&plain, &clean_audio),
+        distortion_highest: residual_db(&plain, &highest_audio),
     }
 }

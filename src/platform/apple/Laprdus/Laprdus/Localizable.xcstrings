@@ -1543,30 +1543,30 @@
         }
       }
     },
-    "Boost speech volume" : {
+    "Volume boost" : {
       "localizations" : {
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pojačaj glasnoću govora"
+            "value" : "Pojačanje glasnoće"
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pojačaj jačinu govora"
+            "value" : "Pojačanje jačine"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Povečaj glasnost govora"
+            "value" : "Povečanje glasnosti"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wzmocnij głośność mowy"
+            "value" : "Wzmocnienie głośności"
           }
         }
       }
@@ -1599,30 +1599,30 @@
         }
       }
     },
-    "Louder speech for noisy places and the phone's earpiece. Much louder; the strongest peaks are rounded off so the sound never breaks up" : {
+    "Louder or quieter speech: 0% quieter, 50% the level as it is, 75% louder and still clean, 100% the loudest, with distortion" : {
       "localizations" : {
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Glasniji govor za bučna mjesta i slušalicu telefona. Znatno glasnije; najjači vrhovi se zaobljuju pa se zvuk ne lomi"
+            "value" : "Glasniji ili tiši govor: 0% tiše, 50% glasnoća kakva jest, 75% glasnije i još čisto, 100% najglasnije, uz izobličen zvuk"
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Glasniji govor za bučna mesta i slušalicu telefona. Znatno glasnije; najjači vrhovi se zaobljuju pa se zvuk ne lomi"
+            "value" : "Glasniji ili tiši govor: 0% tiše, 50% jačina kakva jeste, 75% glasnije i još čisto, 100% najglasnije, uz izobličen zvuk"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Glasnejši govor za hrupno okolje in telefonsko slušalko. Govor je občutno glasnejši; najmočnejši vrhovi so zglajeni, da se zvok ne popači"
+            "value" : "Glasnejši ali tišji govor: 0 % tišje, 50 % glasnost, kakršna je, 75 % glasneje in še čisto, 100 % najglasneje, s popačenim zvokom"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Głośniejsza mowa w hałaśliwych miejscach i w słuchawce telefonu. Znacznie głośniejsza; najsilniejsze szczyty są zaokrąglane, aby dźwięk nigdy się nie zniekształcał"
+            "value" : "Głośniejsza lub cichsza mowa: 0% – ciszej, 50% – głośność bez zmian, 75% – głośniej i jeszcze czysto, 100% – najgłośniej, ze zniekształceniem"
           }
         }
       }
@@ -3465,6 +3465,34 @@
         }
       }
     },
+    "Restore default volume boost" : {
+      "localizations" : {
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati zadano pojačanje glasnoće"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrati podrazumevano pojačanje jačine"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obnovi privzeto povečanje glasnosti"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślne wzmocnienie głośności"
+          }
+        }
+      }
+    },
     "Restore default acceleration" : {
       "localizations" : {
         "hr" : {
@@ -4671,30 +4699,30 @@
         }
       }
     },
-    "Acceleration multiplies the speech rate. Inflection at 0% is a monotone. The volume boost is for noisy places and the phone's earpiece." : {
+    "Acceleration multiplies the speech rate. Inflection at 0% is a monotone. The volume boost at 50% leaves the level as it is; above 75% the sound distorts." : {
       "localizations" : {
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ubrzanje množi brzinu govora. Intonacija na 0% zvuči monotono. Pojačanje glasnoće namijenjeno je bučnim mjestima i slušalici telefona."
+            "value" : "Ubrzanje množi brzinu govora. Intonacija na 0% zvuči monotono. Pojačanje glasnoće na 50% ostavlja glasnoću kakva jest; iznad 75% zvuk se izobličuje."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przyspieszenie mnoży tempo mowy. Intonacja 0% to głos monotonny. Wzmocnienie głośności jest przeznaczone do głośnych miejsc i słuchawki telefonu."
+            "value" : "Przyspieszenie mnoży tempo mowy. Intonacja 0% to głos monotonny. Wzmocnienie głośności 50% pozostawia głośność bez zmian; powyżej 75% dźwięk jest zniekształcony."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pospešek pomnoži hitrost govora. Intonacija pri 0 % zveni enolično. Povečanje glasnosti je namenjeno hrupnemu okolju in telefonski slušalki."
+            "value" : "Pospešek pomnoži hitrost govora. Intonacija pri 0 % zveni enolično. Povečanje glasnosti pri 50 % pusti glasnost, kakršna je; nad 75 % se zvok popači."
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ubrzanje množi brzinu govora. Intonacija na 0% zvuči monotono. Pojačanje jačine namenjeno je bučnim mestima i slušalici telefona."
+            "value" : "Ubrzanje množi brzinu govora. Intonacija na 0% zvuči monotono. Pojačanje jačine na 50% ostavlja jačinu kakva jeste; iznad 75% zvuk se izobličuje."
           }
         }
       }

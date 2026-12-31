@@ -52,6 +52,7 @@ Linux only. It needs `msgfmt` (gettext) and Python with `markdown` (`pip install
 - `loadSettings()` renews the settings ring, whose list of voices is that of the language before when a configuration profile changes the language alone.
 - The languages, the voices' names and what a tag means are asked of the engine (`_laprdus.languages()`, `language()`), so a new language needs no change here. English without a region is the English of the Language setting, else that of the system's region (`LC_ALL`, `LC_MESSAGES`, `LANG`, as in the CLI and Speech Dispatcher; NVDA's driver takes the regional format of Windows).
 - "Spell letters by their sounds" is hidden in Polish, Spanish and English, as in NVDA (`_get_supportedSettings`; saved and loaded all the same). Never read `supportedSettings` from the class: use `_allSettings`.
+- The volume boost was a switch, `volumeBoost`, until 2026-12-31 and is the slider `volumeBoostLevel` since (I-350): `_convertVolumeBoost()`, called first in `initSettings()`, turns it in every profile into 75 (on) or 50 (off). Linda refuses a saved `True` for a number and takes another synthesizer, so the old id is never used again. `test_in_linda.py` starts the real Linda with the old switch saved.
 - Left out: old voice ids, old NVDA versions, the debug log (it held spoken text in the shared `/tmp`); messages go to Linda's log.
 
 ## Tests

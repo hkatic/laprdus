@@ -320,18 +320,33 @@ class SettingsRepositoryTest {
     // ==========================================================================
 
     @Test
-    fun `volumeBoost is off when not set`() = runTest {
-        assertFalse(repository.volumeBoost.first())
-        assertFalse(repository.allSettings.first().volumeBoost)
+    fun `volumeBoost is the level as it is when not set`() = runTest {
+        assertEquals(50, repository.volumeBoost.first())
+        assertEquals(50, repository.allSettings.first().volumeBoost)
     }
 
     @Test
     fun `setVolumeBoost persists value`() = runTest {
-        repository.setVolumeBoost(true)
-        assertTrue(repository.volumeBoost.first())
-        assertTrue(repository.allSettings.first().volumeBoost)
-        repository.setVolumeBoost(false)
-        assertFalse(repository.volumeBoost.first())
+        for ((value, expected) in listOf(75 to 75, 0 to 0, 100 to 100, 140 to 100, -5 to 0, 50 to 50)) {
+            repository.setVolumeBoost(value)
+            assertEquals(expected, repository.volumeBoost.first())
+            assertEquals(expected, repository.allSettings.first().volumeBoost)
+        }
+    }
+
+    /** The volume boost was a switch until 2026-12-31, under a key of its own. */
+    @Test
+    fun `a saved volume boost switch is read as a level until a level is saved`() = runTest {
+        val switch = booleanPreferencesKey("volume_boost")
+        for ((saved, expected) in listOf(true to 75, false to 50)) {
+            testDataStore.edit { it[switch] = saved }
+            assertEquals(expected, repository.volumeBoost.first())
+            assertEquals(expected, repository.allSettings.first().volumeBoost)
+        }
+        testDataStore.edit { it[switch] = true }
+        repository.setVolumeBoost(50)
+        assertEquals(50, repository.volumeBoost.first())
+        assertEquals(50, repository.allSettings.first().volumeBoost)
     }
 
     // ==========================================================================

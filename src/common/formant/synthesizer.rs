@@ -12,7 +12,7 @@ use crate::audio::boost::{Boost, boost_volume};
 use crate::audio::brightness::tilt_brightness;
 use crate::audio::tone::shape_tone;
 use crate::engine::CancelHandle;
-use crate::params::{SpellingMode, VoiceParams};
+use crate::params::{SpellingMode, VoiceParams, volume_boost_cut};
 use crate::prosody::{Delivery, Utterance};
 use crate::text::{Frontend, Punctuation, breath_groups, marks};
 use crate::{SAMPLE_RATE, silence};
@@ -181,17 +181,18 @@ impl FormantSynthesizer {
             }
         }
 
-        // The volume boost raises the level before the volume and holds the
-        // peaks under its ceiling; the soft knee below is for the plain
-        // output only, since bending the limited signal a second time would
-        // add distortion of its own.
+        // The volume boost above 50 raises the level before the volume and
+        // holds the peaks; the soft knee below is for the plain output only,
+        // since bending the limited signal a second time would add distortion
+        // of its own.
         let volume = params.volume.clamp(0.0, 1.0);
-        let gain = if params.volume_boost {
+        let boost = Boost::at(params.volume_boost, LIMIT_KNEE);
+        let gain = if let Some(boost) = &boost {
             pcm.iter_mut().for_each(|sample| *sample *= OUTPUT_GAIN);
-            boost_volume(&mut pcm, SAMPLE_RATE, &Boost::default());
+            boost_volume(&mut pcm, SAMPLE_RATE, boost);
             volume
         } else {
-            OUTPUT_GAIN * volume
+            OUTPUT_GAIN * volume * volume_boost_cut(params.volume_boost)
         };
         pcm.iter_mut().for_each(|sample| *sample *= gain);
         // The plain output goes through the boost's limiter at unity gain
@@ -200,12 +201,12 @@ impl FormantSynthesizer {
         // waveshaping residual of -17 to -21 dB on a paragraph, November
         // 2026). The gain moves only between syllables; output under the knee
         // is unchanged.
-        if !params.volume_boost {
+        if boost.is_none() {
             boost_volume(&mut pcm, SAMPLE_RATE, &Boost::limiter(LIMIT_KNEE));
         }
         audio.extend(pcm.into_iter().map(|sample| {
             let mut x = sample;
-            if !params.volume_boost && x.abs() > LIMIT_KNEE {
+            if boost.is_none() && x.abs() > LIMIT_KNEE {
                 let over = (x.abs() - LIMIT_KNEE) / (1.0 - LIMIT_KNEE);
                 x = (LIMIT_KNEE + (1.0 - LIMIT_KNEE) * over.tanh()).copysign(x);
             }

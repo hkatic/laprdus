@@ -30,6 +30,22 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-350 The volume boost was a switch: one level, for every ear and every speaker
+
+- **Where:** every platform
+- **Reported:** the maintainer, 2026-12-31: "convert Volume boost to the slider setting, set to 50% by default, so that user can better decide which max volume level is best for him/her no matter if it distorts or not"
+- **Decided:** by the maintainer, the same day: 50 % is the sound with the boost off, 75 % the boost as it was, 0 % quieter, 100 % louder, and it distorts
+- **Fixed:** 2026-12-31 (the commit of this entry): a slider of 0-100 on Android, on the iPhone and the Mac, in the Configurator, in NVDA and in Linda (in the settings ring too), and `-B PERCENT` of the command-line program, which took no value before. What was saved as on is 75, what was off is 50, in every configuration profile of NVDA and Linda too. 50 and 75 are sample for sample the sound without and with the boost of the version before, for all 17 voices. Josip changes little up to 75, because his recordings are at full volume already ("The volume boost is a slider" in `.claude/rules/synthesis.md`)
+- **Left:** the maintainer's ear, on Linux and on the phone; Windows, the iPhone and the Mac
+
+### I-349 Android: a switch in the settings said nothing when it was toggled
+
+- **Where:** the settings screen of the Android app, every switch; TalkBack and SandFly
+- **Reported:** the maintainer, 2026-12-31: *Emoji speaking*, a double tap and another double tap, and neither "enabled" nor "disabled" is spoken
+- **Was:** Compose gives a switch a state text by itself, and a screen reader that sees one waits for the event that says the text has changed. Since Compose 1.11 that event comes only for a state text the app sets itself, so the toggle was silent and the state was heard only after going away and back. A checkbox has no such text and was always spoken
+- **Fixed:** 2026-12-31 (79099865): every switch row sets its own state text, On or Off in the language of the app. Tests: `TalkBackSpeechTest.spellingSwitchFollowsItsState` checks what is said at the toggle itself (heard on the S22 with SandFly: nothing before, *Isključeno* and *Uključeno* now), `SettingsScreenAccessibilityTest.everySwitch_hasItsStateInWords_whichFollowsTheValue`
+- **Left:** the maintainer's own try
+
 ### I-323 The generator of the jat table wrote another file in every run
 
 - **Where:** `tools/formant/jat_words.py`; the test `the_three_languages_have_one_set_of_accents`

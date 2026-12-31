@@ -385,7 +385,7 @@ echo "Tekst" | laprdus
 | `--mid PERCENT` | Srednji tonovi, 0-100: oko 1 kHz (od 500 Hz do 2 kHz), -12 dB na 0, +12 dB na 100 (zadano: 50 = zvuk kakav jest) |
 | `--treble PERCENT` | Visoki tonovi, 0-100: iznad 4 kHz, -12 dB na 0, +12 dB na 100 (zadano: 50 = zvuk kakav jest) |
 | `-V, --speech-volume` | Glasnoća (0.0-1.0, zadano: 1.0) |
-| `-B, --volume-boost` | Pojačanje glasnoće: glasniji govor kroz ograničivač vrhova, za bučna mjesta |
+| `-B, --volume-boost PERCENT` | Pojačanje glasnoće, 0-100: 0 tiše, 75 najglasnije bez izobličenja, 100 najglasnije, uz izobličen zvuk (zadano: 50 = glasnoća kakva jest) |
 | `-d, --numbers-digits` | Čitaj brojeve znamenka po znamenka |
 | `--voice-tags` | Izvršavaj glasovne oznake u tekstu (vidi [4.10](#410-glasovne-oznake)); bez ove opcije se čitaju |
 | `--plain` | SSML dokument pročitaj onako kako je napisan (vidi [4.11](#411-ssml)) |
@@ -497,7 +497,14 @@ Glasnoća određuje koliko će govor biti glasan. Klizač glasnoće ide od 0 % (
 
 #### Pojačanje glasnoće
 
-Prekidač **Pojačaj glasnoću govora** čini govor glasnijim nego što to dopušta klizač glasnoće na 100 %. Namijenjen je bučnim mjestima (promet, ulica) i slušalici telefona kad je zvučnik isključen: na primjer da čujete koga zovete dok se poziv uspostavlja ili da pronađete tipku za uključenje zvučnika tijekom poziva. Govor se vodi kroz jako pojačanje i ograničivač vrhova koji pojačanje mijenja samo između slogova, kao kod pojačanja glasnoće govora u telefonima: tihi dijelovi postaju glasniji za oko 8 dB, glasni za oko 3 dB, a unutar sloga ništa se ne odrezuje ni ne sabija, pa zvuk ostaje čist. Suglasnici zadržavaju razmak prema samoglasnicima, a visine iznad 4 kHz stišane su za 3 dB, jer zvučnik telefona na najvećoj glasnoći ondje ima vlastiti vrh. Glasnoća, bilo Laprdusova bilo ona čitača zaslona ili aplikacije, i dalje mijenja pojačani govor. Prekidač je po zadanom isključen i vrijedi za sve glasove. U NVDA-u pojačanje je potvrdni okvir „Pojačanje glasnoće” u NVDA-ovim postavkama glasa, odmah iza glasnoće, a nalazi se i u prstenu postavki sintetizatora; prekidač Konfiguratora tada vrijedi za programe koji koriste SAPI5 (vidi [3.3](#33-nvda-postavke)).
+Klizač **Pojačanje glasnoće** čini govor glasnijim nego što to dopušta klizač glasnoće na 100 %, ili tišim. Ide od 0 % do 100 %. Na 50 %, što je zadano, glasnoća je točno onakva kakva je bez pojačanja. Vrijedi za sve glasove, a glasnoća, bilo Laprdusova bilo ona čitača zaslona ili aplikacije, i dalje mijenja pojačani govor.
+
+- **Iznad 50 %** govor je glasniji. To je namijenjeno bučnim mjestima (promet, ulica) i slušalici telefona kad je zvučnik isključen: na primjer da čujete koga zovete dok se poziv uspostavlja ili da pronađete tipku za uključenje zvučnika tijekom poziva.
+- **Do 75 %** zvuk ostaje čist. Ograničivač vrhova mijenja pojačanje samo između slogova, suglasnici zadržavaju razmak prema samoglasnicima, a visine iznad 4 kHz malo su stišane, jer zvučnik telefona na najvećoj glasnoći ondje ima vlastiti vrh. Na 75 % Zvonko, Stojan i Mirsad glasniji su za oko 6 dB. Josip i glasovi nastali od njegovih snimaka dobivaju samo oko 1 dB, jer su snimke već na punoj glasnoći.
+- **Od 75 % do 100 %** govor je sve glasniji, ali je zvuk izobličen, to više što idete dalje. Odaberite najveću vrijednost koju još rado slušate. Na 100 % Zvonko je glasniji za oko 13 dB, a Josip za oko 8 dB.
+- **Ispod 50 %** govor je tiši, na 0 % za 12 dB.
+
+U NVDA-u pojačanje je klizač „Pojačanje glasnoće” u NVDA-ovim postavkama glasa, odmah iza glasnoće, a nalazi se i u prstenu postavki sintetizatora; klizač Konfiguratora tada vrijedi za programe koji koriste SAPI5 (vidi [3.3](#33-nvda-postavke)).
 
 ### 4.4 Pauze
 

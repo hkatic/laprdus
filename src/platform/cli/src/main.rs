@@ -106,7 +106,9 @@ Options:
   -p, --speech-pitch PITCH   Speech pitch 0.5-2.0 (default: 1.0);
                              formant voices accept 0.25-4.0
   -V, --speech-volume VOL    Volume 0.0-1.0 (default: 1.0)
-  -B, --volume-boost         Louder speech (peak limiter), for noisy places
+  -B, --volume-boost PERCENT Louder or quieter speech 0-100 (default: 50 =
+                             the level as it is; 0 quieter, 75 the loudest
+                             without distortion, 100 the loudest, distorted)
   -I, --inflection PERCENT   Inflection 0-100 (default: 50; 0 is a monotone)
   -a, --acceleration FACTOR  Rate multiplier 0.5-3.0 (default: 1.0)
       --head-size PERCENT    Voice quality: vocal tract length 0-100
@@ -276,7 +278,7 @@ const OPTIONS: [(&str, char, bool); 34] = [
     ("speech-rate", 'r', true),
     ("speech-pitch", 'p', true),
     ("speech-volume", 'V', true),
-    ("volume-boost", 'B', false),
+    ("volume-boost", 'B', true),
     ("inflection", 'I', true),
     ("acceleration", 'a', true),
     ("head-size", '1', true),
@@ -418,7 +420,7 @@ fn parse(arguments: &[OsString], settings: &UserSettings) -> Result<Command, Str
             'r' => params.speed = number::<f32>(&value, letter)?.clamp(0.25, 4.0),
             'p' => params.user_pitch = number::<f32>(&value, letter)?.clamp(0.25, 4.0),
             'V' => params.volume = number::<f32>(&value, letter)?.clamp(0.0, 1.0),
-            'B' => params.volume_boost = true,
+            'B' => params.volume_boost = number::<i32>(&value, letter)?.clamp(0, 100),
             'I' => params.inflection_level = (number::<f32>(&value, letter)? / 100.0).clamp(0.0, 1.0),
             'a' => params.acceleration = number::<f32>(&value, letter)?.clamp(0.5, 3.0),
             '1' => params.head_size = number::<i32>(&value, letter)?.clamp(0, 100),
@@ -566,7 +568,7 @@ fn speak(mut options: Options, config: &UserConfig) -> Result<(), String> {
         println!("Voice: {}", options.voice);
         println!("Rate: {}", params.speed);
         println!("Pitch: {}", params.user_pitch);
-        println!("Volume: {}{}", params.volume, if params.volume_boost { " (boosted)" } else { "" });
+        println!("Volume: {}, volume boost {}", params.volume, params.volume_boost);
         println!("Inflection: {}%", (params.inflection_level * 100.0).round());
         println!("Acceleration: {}", params.acceleration);
         println!(

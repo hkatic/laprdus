@@ -12,6 +12,9 @@
     <string name="speak_button">Laprdaj!</string>
     <string name="stop_button">Zaustavi</string>
     <string name="loading">Učitavanje…</string>
+    <!-- What a screen reader says of a switch -->
+    <string name="state_on">Uključeno</string>
+    <string name="state_off">Isključeno</string>
     <string name="select_voice">Izaberite glas</string>
     <!-- The saved voice does not speak the language spoken (Josip, Slovenian): the voice that speaks for it -->
     <string name="voice_stood_in">%1$s (na ovom jeziku: %2$s)</string>
@@ -53,6 +56,7 @@
     <string name="restore_default_volume">Vrati podrazumevanu jačinu</string>
     <string name="restore_default_acceleration">Vrati podrazumevano ubrzanje</string>
     <string name="restore_default_inflection_level">Vrati podrazumevanu intonaciju</string>
+    <string name="restore_default_volume_boost">Vrati podrazumevano pojačanje jačine</string>
     <string name="restore_default_head_size">Vrati podrazumevanu veličinu glave</string>
     <string name="restore_default_breathiness">Vrati podrazumevani dah</string>
     <string name="restore_default_roughness">Vrati podrazumevanu hrapavost</string>
@@ -80,8 +84,8 @@
     <string name="setting_force_pitch_subtitle">Zanemari visinu koju traži aplikacija. Inače visina aplikacije podiže ili spušta Laprdus visinu</string>
     <string name="setting_force_volume_title">Prinudno koristi Laprdus jačinu</string>
     <string name="setting_force_volume_subtitle">Koristi Laprdus podešavanja jačine umesto podešavanja aplikacije</string>
-    <string name="setting_volume_boost_title">Pojačaj jačinu govora</string>
-    <string name="setting_volume_boost_subtitle">Glasniji govor za bučna mesta i slušalicu telefona. Znatno glasnije; najjači vrhovi se zaobljuju pa se zvuk ne lomi</string>
+    <string name="setting_volume_boost_title">Pojačanje jačine</string>
+    <string name="setting_volume_boost_subtitle">Glasniji ili tiši govor: 0% tiše, 50% jačina kakva jeste, 75% glasnije i još čisto, 100% najglasnije, uz izobličen zvuk</string>
     <string name="setting_force_language_title">Prinudno koristi jezik</string>
     <string name="setting_force_language_subtitle">Uvek govori gore izabranim jezikom, bez obzira na jezik sistema i jezik koji aplikacije traže</string>
     <string name="language_follows_system">Prati jezik sistema (%1$s). Za drugi jezik uključite „Prinudno koristi jezik” niže.</string>

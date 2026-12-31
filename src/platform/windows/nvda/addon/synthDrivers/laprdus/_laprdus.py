@@ -183,7 +183,7 @@ def _configure_functions(lib):
     lib.laprdus_set_volume.argtypes = [LaprdusHandle, ctypes.c_float]
     lib.laprdus_set_volume.restype = LaprdusError
 
-    # Louder output through a peak limiter (every voice)
+    # Louder or quieter output, 0-100, 50 as it is (every voice)
     lib.laprdus_set_volume_boost.argtypes = [LaprdusHandle, ctypes.c_int]
     lib.laprdus_set_volume_boost.restype = LaprdusError
 
@@ -857,15 +857,16 @@ class LaprdusEngine(object):
         result = self._lib.laprdus_set_volume(self._handle, ctypes.c_float(volume))
         return result == LAPRDUS_OK
 
-    def set_volume_boost(self, enabled):
-        """Switch the volume boost (louder speech through a peak limiter,
-        every voice) on or off. The volume still scales the result."""
-        result = self._lib.laprdus_set_volume_boost(self._handle, ctypes.c_int(1 if enabled else 0))
+    def set_volume_boost(self, value):
+        """Set the volume boost of every voice (0 to 100, default 50 = the
+        level as it is; lower is quieter, 75 louder without distortion, 100
+        the loudest, which distorts). The volume still scales the result."""
+        result = self._lib.laprdus_set_volume_boost(self._handle, ctypes.c_int(int(value)))
         return result == LAPRDUS_OK
 
     def get_volume_boost(self):
-        """Whether the volume boost is on."""
-        return bool(self._lib.laprdus_get_volume_boost(self._handle))
+        """The volume boost, 0 to 100."""
+        return self._lib.laprdus_get_volume_boost(self._handle)
 
     def set_inflection_level(self, level):
         """Set the inflection level (0.0 to 1.0) of every voice.

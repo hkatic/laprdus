@@ -2,6 +2,7 @@ package com.hrvojekatic.laprdus.ui.screens
 
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -91,7 +92,7 @@ class SettingsScreenAccessibilityTest {
         override fun setSpeed(speed: Float) { calls += "speed $speed" }
         override fun setPitch(pitch: Float) { calls += "pitch $pitch" }
         override fun setVolume(volume: Float) { calls += "volume $volume" }
-        override fun setVolumeBoost(enabled: Boolean) { calls += "boost $enabled" }
+        override fun setVolumeBoost(value: Int) { calls += "boost $value" }
         override fun setForceSpeed(enabled: Boolean) { calls += "forceSpeed $enabled" }
         override fun setForcePitch(enabled: Boolean) { calls += "forcePitch $enabled" }
         override fun setForceVolume(enabled: Boolean) { calls += "forceVolume $enabled" }
@@ -209,6 +210,43 @@ class SettingsScreenAccessibilityTest {
         rule.onNode(hasText(s(R.string.setting_spelling_mode)) and hasRole(Role.Switch)).performScrollTo().assertExists()
     }
 
+    /**
+     * The state of a switch is a state description of its row, which follows
+     * the value: Compose tells a screen reader of the change of such a one
+     * only, and without it a toggle was silent (ISSUES.md I-349).
+     */
+    @Test
+    fun everySwitch_hasItsStateInWords_whichFollowsTheValue() {
+        val shown = mutableStateOf(state)
+        rule.setContent {
+            LaprdusTheme {
+                SettingsScreen(
+                    uiState = shown.value,
+                    systemLanguage = null,
+                    actions = actions,
+                    onNavigateBack = {},
+                    onOpenDictionaries = {},
+                    onOpenAbout = {},
+                )
+            }
+        }
+        val states = { rule.onAllNodes(hasRole(Role.Switch)).fetchSemanticsNodes() }
+        assertTrue(states().size >= 9)
+        for (node in states()) {
+            val on = node.config[SemanticsProperties.ToggleableState] == ToggleableState.On
+            assertEquals(
+                texts(node).toString(), s(if (on) R.string.state_on else R.string.state_off),
+                node.config[SemanticsProperties.StateDescription],
+            )
+        }
+        val emoji = hasText(s(R.string.setting_emoji_enabled_title)) and hasRole(Role.Switch)
+        rule.onNode(emoji).assert(hasState(s(R.string.state_off)))
+        shown.value = state.copy(emojiEnabled = true)
+        rule.onNode(emoji).assert(hasState(s(R.string.state_on)))
+        shown.value = state
+        rule.onNode(emoji).assert(hasState(s(R.string.state_off)))
+    }
+
     @Test
     fun spellingSwitch_hasTheShortName() {
         show()
@@ -312,10 +350,10 @@ class SettingsScreenAccessibilityTest {
         show(expanded = true)
         val sliders = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))
             .fetchSemanticsNodes()
-        // Rate, pitch, volume, acceleration, inflection, the four voice
-        // quality settings, bass, midrange and treble (2026-12-01, the
+        // Rate, pitch, volume, acceleration, inflection, the volume boost
+        // (a switch until 2026-12-31), the four voice quality settings, bass, midrange and treble (2026-12-01, the
         // midrange 2026-12-02), spelling speed, four pauses.
-        assertEquals(17, sliders.size)
+        assertEquals(18, sliders.size)
         for (node in sliders) {
             val label = node.config[SemanticsProperties.ContentDescription].first()
             // Compose reports only nodes on screen.
@@ -338,6 +376,7 @@ class SettingsScreenAccessibilityTest {
         R.string.setting_speech_volume to R.string.restore_default_volume,
         R.string.setting_acceleration to R.string.restore_default_acceleration,
         R.string.setting_inflection_level to R.string.restore_default_inflection_level,
+        R.string.setting_volume_boost_title to R.string.restore_default_volume_boost,
         R.string.setting_head_size to R.string.restore_default_head_size,
         R.string.setting_breathiness to R.string.restore_default_breathiness,
         R.string.setting_roughness to R.string.restore_default_roughness,
@@ -458,13 +497,12 @@ class SettingsScreenAccessibilityTest {
             .performSemanticsAction(SemanticsActions.Expand)
         rule.onNode(hasContentDescription(acceleration, substring = true)).performScrollTo()
         for (id in listOf(
-            R.string.setting_inflection_level, R.string.setting_head_size, R.string.setting_breathiness,
-            R.string.setting_roughness, R.string.setting_brightness, R.string.setting_bass, R.string.setting_mid,
+            R.string.setting_inflection_level, R.string.setting_volume_boost_title, R.string.setting_head_size,
+            R.string.setting_breathiness, R.string.setting_roughness, R.string.setting_brightness, R.string.setting_bass, R.string.setting_mid,
             R.string.setting_treble,
         )) {
             rule.onNode(hasContentDescription(s(id), substring = true)).performScrollTo()
         }
-        rule.onNode(hasText(s(R.string.setting_volume_boost_title)) and hasRole(Role.Switch)).performScrollTo()
         rule.onNode(hasText(more))
             .assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
             .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.Expand))
@@ -571,8 +609,8 @@ class SettingsScreenAccessibilityTest {
         show(expanded = true)
         // Expanded: acceleration, inflection, volume boost, head size,
         // breathiness, roughness, brightness, bass, midrange, treble, and
-        // the restore button after each of their 9 sliders.
-        rule.onAllNodes(isControl).assertCountEquals(50)
+        // the restore button after each of these 10 sliders.
+        rule.onAllNodes(isControl).assertCountEquals(51)
     }
 
     @Test

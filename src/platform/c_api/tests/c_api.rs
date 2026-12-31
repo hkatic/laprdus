@@ -873,6 +873,12 @@ fn getters_answer_the_defaults_without_a_handle() {
         let tone = |handle| (laprdus_get_bass(handle), laprdus_get_mid(handle), laprdus_get_treble(handle));
         assert_eq!(tone(engine.0), (50, 50, 50));
         assert_eq!(laprdus_get_head_size(null_mut()), 50);
+        // The volume boost, a switch until 2026-12-31
+        assert_eq!((laprdus_get_volume_boost(engine.0), laprdus_get_volume_boost(null_mut())), (50, 50));
+        for (value, expected) in [(75, 75), (0, 0), (140, 100), (-5, 0)] {
+            assert_eq!(laprdus_set_volume_boost(engine.0, value), LAPRDUS_OK);
+            assert_eq!(laprdus_get_volume_boost(engine.0), expected);
+        }
         assert_eq!(tone(null_mut()), (50, 50, 50));
         // Bass, midrange and treble are clamped to 0-100
         assert_eq!(laprdus_set_bass(engine.0, 140), LAPRDUS_OK);

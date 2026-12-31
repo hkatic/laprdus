@@ -70,7 +70,7 @@ echo "Text" | laprdus.exe -o output.wav
 | `--mid` | Midrange 0-100: a peak at 1 kHz (500 Hz to 2 kHz), -12 dB at 0, +12 dB at 100 (default: 50 = the sound as it is; every voice) |
 | `--treble` | Treble 0-100: a shelf above 4 kHz, -12 dB at 0, +12 dB at 100 (default: 50 = the sound as it is; every voice) |
 | `-V, --speech-volume` | Volume 0.0-1.0 (default: 1.0) |
-| `-B, --volume-boost` | Louder speech through a peak limiter, for noisy places |
+| `-B, --volume-boost PERCENT` | Volume boost 0-100: 0 is 12 dB quieter, 75 the loudest without distortion (what the option without a value was until 2026-12-31), 100 the loudest, distorted (default: 50 = the level as it is) |
 | `-d, --numbers-digits` | Speak numbers as digits |
 | `--voice-tags` | Follow the voice tags in the text (`` `vs75 ``, `` `v2 ``, `` `p500 ``: `docs/laprdus.md`); without it, unless `speech.voice_tags` of `settings.json` is on, they are read out |
 | `--plain` | Read a `<speak>` document (SSML) out as it is written; without it a text that is a whole such document is followed |
@@ -136,7 +136,7 @@ laprdus -l
 | | `--mid` | Midrange 0-100: around 1 kHz (500 Hz to 2 kHz), -12 dB at 0, +12 dB at 100 (default 50 = the sound as it is) |
 | | `--treble` | Treble 0-100: above 4 kHz, -12 dB at 0, +12 dB at 100 (default 50 = the sound as it is) |
 | `-V` | `--speech-volume` | Volume (0.0-1.0, default 1.0) |
-| `-B` | `--volume-boost` | Louder speech through a peak limiter, for noisy places |
+| `-B` | `--volume-boost` | Volume boost 0-100 (default 50 = the level as it is; 0 quieter, 75 the loudest without distortion, 100 the loudest, distorted) |
 | `-d` | `--numbers-digits` | Speak numbers as digits |
 | | `--voice-tags` | Follow the voice tags in the text (off by default) |
 | | `--plain` | Read a `<speak>` document (SSML) out as it is written |

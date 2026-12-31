@@ -113,12 +113,26 @@ pub fn spelling_rate_factor(spelling_speed: i32) -> f32 {
     crate::math::pow2f((s as f32 - 100.0) / 100.0)
 }
 
-// Volume boost (`VoiceParams::volume_boost`): louder speech for a phone's
-// earpiece in traffic. `audio::volume_boost` drives the clause with
-// VOLUME_BOOST_GAIN (+14 dB) and holds the peaks under VOLUME_BOOST_CEILING
-// with a lookahead peak limiter whose gain moves only between syllables, so
-// nothing is waveshaped. The soft clipper above VOLUME_BOOST_KNEE is a safety
-// net that the ceiling keeps idle.
+// Volume boost (`VoiceParams::volume_boost`): 0-100 like the voice quality
+// settings since 2026-12-31 (a switch until then; the maintainer's request, so
+// that a listener finds the level that suits them, distorted or not). 50 is the
+// plain output, sample for sample; VOLUME_BOOST_CLEAN is the switch as it was,
+// the loudest speech without distortion. `audio::boost` drives the clause
+// there with VOLUME_BOOST_GAIN (+14 dB), for a phone's earpiece in traffic, and
+// holds the peaks under VOLUME_BOOST_CEILING with a lookahead peak limiter
+// whose gain moves only between syllables, so nothing is waveshaped. The soft
+// clipper above VOLUME_BOOST_KNEE is a safety net that the ceiling keeps idle.
+pub const VOLUME_BOOST_DEFAULT: i32 = 50;
+pub const VOLUME_BOOST_CLEAN: i32 = 75;
+/// How much quieter the plain output is at 0.
+pub const VOLUME_BOOST_CUT_DB: f32 = 12.0;
+/// How much harder than at `VOLUME_BOOST_CLEAN` the clause is driven at 100.
+/// The limiter lets the peaks through there and the soft clipper takes them:
+/// no other way is left to get louder. 6 dB more would add 1 dB of level and
+/// nothing but distortion besides.
+pub const VOLUME_BOOST_OVERDRIVE_DB: f32 = 12.0;
+/// Where the soft clipper starts at 100.
+pub const VOLUME_BOOST_OVERDRIVE_KNEE: f32 = 0.5;
 pub const VOLUME_BOOST_GAIN: f32 = 5.0;
 /// On the true peak (the limiter also looks between the samples): the phone
 /// resamples 22.05 to 48 kHz, and 0.944 keeps every voice under full scale
@@ -194,6 +208,13 @@ pub const TONE_SHELF_DB: f32 = 12.0;
 /// +12 at 100.
 pub fn tone_db(value: i32) -> f32 {
     (quality(value) - VOICE_QUALITY_DEFAULT) as f32 / (VOICE_QUALITY_MAX - VOICE_QUALITY_DEFAULT) as f32 * TONE_SHELF_DB
+}
+
+/// The gain of the plain output at a volume boost under 50: -12 dB at 0, and
+/// exactly 1 from 50 up, where `audio::boost::Boost::at` takes over.
+pub fn volume_boost_cut(value: i32) -> f32 {
+    let below = (VOLUME_BOOST_DEFAULT - quality(value)).max(0) as f32 / VOLUME_BOOST_DEFAULT as f32;
+    if below > 0.0 { crate::math::pow10f(-VOLUME_BOOST_CUT_DB * below / 20.0) } else { 1.0 }
 }
 
 fn quality(value: i32) -> i32 {
@@ -299,8 +320,9 @@ pub struct VoiceParams {
     pub user_pitch: f32,
     /// Volume (0.0 - 1.0).
     pub volume: f32,
-    /// Louder output: gain and a peak limiter that moves only between syllables.
-    pub volume_boost: bool,
+    /// Louder or quieter output, 0-100: 50 as it is, 75 as loud as it gets
+    /// without distortion, 100 the loudest, which distorts.
+    pub volume_boost: i32,
     /// Size of the pitch movements (0.0 - 1.0).
     pub inflection_level: f32,
     /// Rate multiplier (0.5 - 3.0).
@@ -339,7 +361,7 @@ impl Default for VoiceParams {
             pitch: 1.0,
             user_pitch: 1.0,
             volume: 1.0,
-            volume_boost: false,
+            volume_boost: VOLUME_BOOST_DEFAULT,
             inflection_level: INFLECTION_LEVEL_DEFAULT,
             acceleration: ACCELERATION_DEFAULT,
             emoji_enabled: false,
@@ -375,6 +397,7 @@ impl VoiceParams {
         self.acceleration = finite(self.acceleration, ACCELERATION_DEFAULT, ACCELERATION_MIN, ACCELERATION_MAX);
         self.spelling_speed = self.spelling_speed.clamp(SPELLING_SPEED_MIN, SPELLING_SPEED_MAX);
         for value in [
+            &mut self.volume_boost,
             &mut self.head_size,
             &mut self.breathiness,
             &mut self.roughness,
