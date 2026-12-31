@@ -466,19 +466,8 @@ def _convert_rates_of_version_1(conf, synth_name):
 
     Once: nothing is done when a profile has a language, a setting 1.0 did not
     have, or one of the keys this version writes. A profile that has one of the
-    two settings takes the other from the base configuration, and gets both.
-    The profiles' own sections are read and written, as at the add-on's
-    installation (_profiles in installTasks.py), since NVDA's combined one has
-    the active profiles alone."""
-    load = conf._getProfile
-    profiles = [(None, conf.profiles[0])]
-    for name in conf.listProfiles():
-        try:
-            profiles.append((name, load(name)))
-        except Exception:
-            log.debugWarning("LaprdusTTS: could not read the profile %s" % name, exc_info=True)
-    sections = [(name, profile.get("speech", {}).get(synth_name)) for name, profile in profiles]
-    sections = [(name, section) for name, section in sections if section]
+    two settings takes the other from the base configuration, and gets both."""
+    sections = _profile_sections(conf, synth_name)
     if any(key in section for _name, section in sections for key in ("language", _SEEDED_KEY, _RATE_CONVERTED_KEY)):
         return
     base = dict(sections[0][1]) if sections and sections[0][0] is None else {}
@@ -501,6 +490,74 @@ def _convert_rates_of_version_1(conf, synth_name):
         # What NVDA may have read of them already
         cache = conf["speech"][synth_name]._cache
         for key in ("rate", "rateBoost"):
+            cache.pop(key, None)
+
+
+# The volume boost was a switch, volumeBoost, until 2026-12-31. The slider has
+# an id of its own: NVDA refuses a saved "True" for a number, and would take
+# another synthesizer. Never use the old id again.
+_OLD_VOLUME_BOOST_KEY = "volumeBoost"
+_VOLUME_BOOST_KEY = "volumeBoostLevel"
+# The positions that sound as the switch did
+_VOLUME_BOOST_ON = 75
+_VOLUME_BOOST_OFF = 50
+
+
+def _volumeBoostLevel(value):
+    """The volume boost as a position of 0-100: of the switch it was in
+    settings.json (true or false) too."""
+    if isinstance(value, (bool, str)):
+        return _VOLUME_BOOST_ON if _switch(value, False) else _VOLUME_BOOST_OFF
+    return _clampQuality(value)
+
+
+def _profile_sections(conf, synth_name):
+    """The synthesizer's own settings in the base configuration (name None)
+    and in every profile, as (name, section), where there are any. The
+    profiles' own sections are read and written, as at the add-on's
+    installation (_profiles in installTasks.py), since NVDA's combined one has
+    the active profiles alone."""
+    load = conf._getProfile
+    profiles = [(None, conf.profiles[0])]
+    for name in conf.listProfiles():
+        try:
+            profiles.append((name, load(name)))
+        except Exception:
+            log.debugWarning("LaprdusTTS: could not read the profile %s" % name, exc_info=True)
+    sections = [(name, profile.get("speech", {}).get(synth_name)) for name, profile in profiles]
+    return [(name, section) for name, section in sections if section]
+
+
+def _convert_volume_boost(conf, synth_name):
+    """Give every profile that has the volume boost as the switch it was the
+    slider's position that sounds the same (75 for on, 50 for off), and take
+    the switch out. Where the switch was taken from settings.json once
+    (_SEEDED_KEY), the slider counts as taken: NVDA does not save a switch
+    that is off, and the file's value must not come over it."""
+    changed = False
+    for name, section in _profile_sections(conf, synth_name):
+        found = False
+        if _OLD_VOLUME_BOOST_KEY in section:
+            level = _volumeBoostLevel(section[_OLD_VOLUME_BOOST_KEY])
+            if _VOLUME_BOOST_KEY not in section:
+                section[_VOLUME_BOOST_KEY] = level
+            del section[_OLD_VOLUME_BOOST_KEY]
+            found = True
+            log.info("LaprdusTTS: the volume boost is a slider now, at %s (%s)" % (
+                section[_VOLUME_BOOST_KEY], name or "base configuration"))
+        taken = str(section.get(_SEEDED_KEY) or "").split()
+        if _OLD_VOLUME_BOOST_KEY in taken:
+            taken = set(taken) - {_OLD_VOLUME_BOOST_KEY} | {_VOLUME_BOOST_KEY}
+            section[_SEEDED_KEY] = " ".join(sorted(taken))
+            found = True
+        if found:
+            changed = True
+            if name is not None:
+                conf._dirtyProfiles.add(name)
+    if changed:
+        # What NVDA may have read of them already
+        cache = conf["speech"][synth_name]._cache
+        for key in (_OLD_VOLUME_BOOST_KEY, _VOLUME_BOOST_KEY, _SEEDED_KEY):
             cache.pop(key, None)
 
 
@@ -616,7 +673,7 @@ def _flag(value):
 # of it (_seedSettingsOnce), so nobody loses what the Laprdus Configurator set;
 # after that the Configurator's values of these apply to SAPI5 only.
 _SETTINGS_FROM_FILE = (
-    ("volumeBoost", "speech", "volume_boost", lambda value: _switch(value, False)),
+    (_VOLUME_BOOST_KEY, "speech", "volume_boost", _volumeBoostLevel),
     ("letterSounds", "spelling", "mode", lambda mode: str(mode).strip().lower() != "names"),
     ("numbersAsDigits", "numbers", "mode", lambda mode: str(mode).strip().lower() == "digits"),
     ("pauseAfterSentence", "pauses", "sentence", _pause),
@@ -633,7 +690,8 @@ def _createCustomSettings():
     """The add-on's own settings in NVDA's voice settings (and some in the
     synth settings ring), saved by NVDA as speech.laprdus.<id>:
 
-    - after the volume, the volume boost (2026-12-01);
+    - after the volume, the volume boost (2026-12-01; since 2026-12-31 a
+      slider, 0-100, 50 = the level as it is, 75 the switch it was before);
     - the voice quality settings (head size, breathiness, roughness and
       brightness, 0-100 each, 50 = the voice as it is, after synthesizer A's
       voice parameters; a listener asked for them in NVDA, November 2026);
@@ -651,16 +709,17 @@ def _createCustomSettings():
     force switches and the user dictionaries stay in settings.json. Never use
     the ids sentencePause, commaPause, newlinePause, digitByDigit or
     inflectionEnabled: settings of builds before 1.0 kept them, and a value
-    may still be saved (installTasks.py).
+    may still be saved (installTasks.py); nor volumeBoost, the switch of the
+    builds before 2026-12-31 (_convert_volume_boost).
     """
     if not HAS_AUTO_SETTINGS:
         return []
     return [
-        BooleanDriverSetting(
-            "volumeBoost",
-            # Translators: Label for the volume boost setting (louder speech through a peak limiter) in NVDA's voice settings
+        NumericDriverSetting(
+            _VOLUME_BOOST_KEY,
+            # Translators: Label for the volume boost setting (louder or quieter speech, 50 as it is) in NVDA's voice settings
             _("Volume boost"),
-            availableInSettingsRing=True, defaultVal=False,
+            availableInSettingsRing=True, defaultVal=50, minStep=1, normalStep=5, largeStep=10,
             # Translators: Label for the volume boost setting in the synth settings ring
             displayName=_("Volume boost")),
         NumericDriverSetting(
@@ -923,7 +982,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         self._bass = 50
         self._mid = 50
         self._treble = 50
-        self._volumeBoost = False
+        self._volumeBoostLevel = _VOLUME_BOOST_OFF
         self._letterSounds = True
         self._numbersAsDigits = False
         self._pauseAfterSentence = 100
@@ -1670,7 +1729,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         the voice tags, the sentence, comma and newline pauses, the pause
         between words and the spelling speed."""
         if self._engine:
-            self._engine.set_volume_boost(self._volumeBoost)
+            self._engine.set_volume_boost(self._volumeBoostLevel)
             self._engine.set_spelling_mode(self._letterSounds)
             self._engine.set_number_mode(1 if self._numbersAsDigits else 0)
             self._engine.set_sentence_pause(self._pauseAfterSentence)
@@ -2072,11 +2131,11 @@ class SynthDriver(synthDriverHandler.SynthDriver):
     # 2026-12-01, see _createCustomSettings)
     # =========================================================================
 
-    def _get_volumeBoost(self):
-        return self._volumeBoost
+    def _get_volumeBoostLevel(self):
+        return self._volumeBoostLevel
 
-    def _set_volumeBoost(self, value):
-        self._volumeBoost = _flag(value)
+    def _set_volumeBoostLevel(self, value):
+        self._volumeBoostLevel = _clampQuality(value)
         self._onEngine(self._applyReading)
 
     def _get_letterSounds(self):
@@ -2296,13 +2355,20 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         """NVDA's first setup of the settings (when this synthesizer has
         none saved it saves the defaults instead of loading them), then the
         settings of _SETTINGS_FROM_FILE taken from settings.json once. Before
-        both, the rate boost of version 1.0."""
+        both, the rate boost of version 1.0 and the volume boost that was a
+        switch."""
         try:
             import config
 
             _convert_rates_of_version_1(config.conf, self.name)
         except Exception:
             log.debugWarning("LaprdusTTS: could not convert the rate boost of version 1.0", exc_info=True)
+        try:
+            import config
+
+            _convert_volume_boost(config.conf, self.name)
+        except Exception:
+            log.debugWarning("LaprdusTTS: could not convert the volume boost", exc_info=True)
         super(SynthDriver, self).initSettings()
         self._seedSettingsOnce()
         self._markVoiceDictionariesCopied()

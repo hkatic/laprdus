@@ -18,7 +18,9 @@ What is covered:
   only that letter's, with the Laprdus pitch forced or not; a change NVDA
   replays at the start of a sequence applies to its text;
 - RateCommand and VolumeCommand;
-- speech.volume_boost of settings.json switches the boost on;
+- speech.volume_boost of settings.json is taken once, as a position or as
+  the switch it was; a boost NVDA saved as a switch becomes the position that
+  sounds the same, in every profile;
 - the voice quality keys of settings.json (head_size, breathiness,
   roughness, brightness) reach the engine and change the speech, and a
   file without them leaves the voice as it is;
@@ -256,19 +258,19 @@ def test_rate_and_volume():
 
 
 def test_volume_boost():
-    # The volume boost is NVDA's own setting since 2026-12-01 (a checkbox of
-    # the voice settings, in the ring too), taken from settings.json once;
-    # the slider still scales it
+    # The volume boost is NVDA's own setting since 2026-12-01 (a slider of the
+    # voice settings since 2026-12-31, in the ring too), taken from
+    # settings.json once; the volume slider still scales it
     write_settings("names")
     synth = new_synth()
-    check("a settings.json without volume_boost leaves the boost off",
-          not synth._engine.get_volume_boost() and not synth._get_volumeBoost())
+    check("a settings.json without volume_boost leaves the level as it is",
+          synth._engine.get_volume_boost() == 50 and synth._get_volumeBoostLevel() == 50)
     plain = run(synth, ["glasno", IndexCommand(1)])
     write_settings("names", volume_boost=True)
     synth._checkConfigChanged()
-    check("a later speech.volume_boost of the file is SAPI5's", not synth._engine.get_volume_boost())
-    synth._set_volumeBoost(True)
-    check("NVDA's setting switches the boost on", synth._engine.get_volume_boost())
+    check("a later speech.volume_boost of the file is SAPI5's", synth._engine.get_volume_boost() == 50)
+    synth._set_volumeBoostLevel(75)
+    check("NVDA's setting reaches the engine", synth._engine.get_volume_boost() == 75)
     boosted = run(synth, ["glasno", IndexCommand(2)])
     import struct
     def rms(data):
@@ -276,15 +278,25 @@ def test_volume_boost():
         return (sum(s * s for s in samples) / max(1, len(samples))) ** 0.5
     check("the boost makes the speech louder",
           len(plain) == 1 and len(boosted) == 1 and rms(boosted[0]) > rms(plain[0]) * 1.3)
+    synth._set_volumeBoostLevel(0)
+    quiet = run(synth, ["glasno", IndexCommand(4)])
+    check("at 0 it is quieter", len(quiet) == 1 and rms(quiet[0]) < rms(plain[0]) * 0.4)
+    synth._set_volumeBoostLevel(75)
     synth._set_volume(50)
     half = run(synth, ["glasno", IndexCommand(3)])
     check("NVDA's volume slider still scales the boosted speech",
           len(half) == 1 and rms(half[0]) < rms(boosted[0]) * 0.6)
     synth.terminate()
     synth = new_synth()
-    check("a fresh NVDA takes the boost from settings.json",
-          synth._get_volumeBoost() and synth._engine.get_volume_boost())
+    check("a fresh NVDA takes the boost from settings.json, a switch that is on as 75",
+          (synth._get_volumeBoostLevel(), synth._engine.get_volume_boost()) == (75, 75))
     synth.terminate()
+    for value, expected in ((False, 50), (62, 62), (62.4, 62), (0, 0), (140, 100), ("true", 75), ("x", 50), ([], 50)):
+        write_settings("names", volume_boost=value)
+        synth = new_synth()
+        check("volume_boost %r of the file is %d" % (value, expected), synth._get_volumeBoostLevel() == expected,
+              synth._get_volumeBoostLevel())
+        synth.terminate()
 
 
 def test_voice_quality():
@@ -301,7 +313,7 @@ def test_voice_quality():
     ids = [s if isinstance(s, str) else getattr(s, "id", None) for s in synth.supportedSettings]
     after_volume = ids[ids.index("volume") + 1:ids.index("volume") + 9]
     check("the volume boost, the four sliders, bass, midrange and treble are NVDA settings, after the volume",
-          after_volume == ["volumeBoost", "headSize", "breathiness", "roughness", "brightness", "bass", "mid",
+          after_volume == ["volumeBoostLevel", "headSize", "breathiness", "roughness", "brightness", "bass", "mid",
                            "treble"])
     check("then the reading settings",
           ids[ids.index("treble") + 1:] == ["letterSounds", "numbersAsDigits", "voiceTags", "pauseAfterSentence",
@@ -1286,11 +1298,11 @@ def test_settings_from_the_file_are_taken_once():
         # A fresh NVDA: everything from the file; NVDA keeps what is not its default
         conf = C.ConfigManager(spec={"speech": {}})
         synth = start(conf)
-        check("a fresh NVDA takes the settings from settings.json", read(synth) == (True, False, 1, 300, 100, 0, 80),
+        check("a fresh NVDA takes the settings from settings.json", read(synth) == (75, False, 1, 300, 100, 0, 80),
               read(synth))
         section = conf["speech"]["laprdus"]
         check("... and keeps them as its own",
-              section.isSet("volumeBoost") and section.isSet("letterSounds") and section.isSet("pauseAfterSentence")
+              section.isSet("volumeBoostLevel") and section.isSet("letterSounds") and section.isSet("pauseAfterSentence")
               and section["spellingSpeed"] == 80)
         check("... but not a value equal to its default", not section.isSet("pauseAfterComma"))
         synth.terminate()
@@ -1301,10 +1313,10 @@ def test_settings_from_the_file_are_taken_once():
         _mtime[0] += 5
         os.utime(path, (_mtime[0], _mtime[0]))
         synth = start(conf)
-        check("NVDA's settings stay when the file changes", read(synth) == (True, False, 1, 300, 100, 0, 80),
+        check("NVDA's settings stay when the file changes", read(synth) == (75, False, 1, 300, 100, 0, 80),
               read(synth))
         synth._checkConfigChanged()
-        check("... also when the driver sees the file change", read(synth) == (True, False, 1, 300, 100, 0, 80))
+        check("... also when the driver sees the file change", read(synth) == (75, False, 1, 300, 100, 0, 80))
         synth.terminate()
 
         # An NVDA that had the driver before 2026-12-01: its saved settings are
@@ -1336,7 +1348,7 @@ def test_settings_from_the_file_are_taken_once():
             write(content)
             synth = start(conf)
             check("a settings.json %s leaves NVDA's defaults" % what,
-                  read(synth) == (False, True, 0, 100, 100, 100, 50), read(synth))
+                  read(synth) == (50, True, 0, 100, 100, 100, 50), read(synth))
             check("... and nothing is noted as taken", not conf["speech"]["laprdus"].get(drv._SEEDED_KEY),
                   conf["speech"]["laprdus"].get(drv._SEEDED_KEY))
             # What the user sets in the meantime is NVDA's
@@ -1346,11 +1358,11 @@ def test_settings_from_the_file_are_taken_once():
             write(whole.encode("utf-8"))
             synth = start(conf)
             check("... the next start that can read it takes the values, but not over one set in NVDA",
-                  read(synth) == (True, False, 0, 300, 700, 100, 50), read(synth))
+                  read(synth) == (75, False, 0, 300, 700, 100, 50), read(synth))
             synth.terminate()
             write(b"{}")
             synth = start(conf)
-            check("... once", read(synth) == (True, False, 0, 300, 700, 100, 50), read(synth))
+            check("... once", read(synth) == (75, False, 0, 300, 700, 100, 50), read(synth))
             synth.terminate()
 
         # No file at all: there is nothing to take, and a file written later is SAPI5's
@@ -1361,7 +1373,7 @@ def test_settings_from_the_file_are_taken_once():
         write(whole.encode("utf-8"))
         synth = start(conf)
         check("without a settings.json there is nothing to take, later neither",
-              read(synth) == (False, True, 0, 100, 100, 100, 50), read(synth))
+              read(synth) == (50, True, 0, 100, 100, 100, 50), read(synth))
         synth.terminate()
 
         # A configuration that cannot be read does not stop the driver
@@ -1483,6 +1495,73 @@ def test_the_rate_boost_of_version_1_keeps_its_speed():
         S.config.conf = saved_conf
 
 
+def test_the_volume_boost_was_a_switch():
+    """Until 2026-12-31 the volume boost was a switch, saved as volumeBoost.
+    Every profile that has it gets the slider's position that sounds the same,
+    once, and the switch goes."""
+    import nvda_config as C
+    saved_conf = S.config.conf
+
+    def start(conf):
+        S.config.conf = conf
+        synth = drv.SynthDriver()
+        synth.initSettings()
+        return synth
+
+    def configuration(base, disk=None, active=()):
+        spec = {"speech": {"laprdus": {"volumeBoostLevel": C.Spec(50)}}}
+        return C.ConfigManager(base={"speech": {"laprdus": base}}, disk=disk, active=active, spec=spec)
+
+    def own(conf, name=None):
+        section = (conf.profiles[0] if name is None else conf._getProfile(name))["speech"]["laprdus"]
+        return section.get("volumeBoost"), section.get("volumeBoostLevel")
+
+    try:
+        write_settings(volume_boost=90)
+        for saved, expected in (("True", 75), ("False", 50), (True, 75)):
+            conf = configuration({"voice": "zvonko", "language": "hr", "volumeBoost": saved})
+            synth = start(conf)
+            check("a switch saved as %r is %d" % (saved, expected),
+                  own(conf) == (None, expected) and synth._get_volumeBoostLevel() == expected
+                  and synth._engine.get_volume_boost() == expected, own(conf))
+            synth._set_volumeBoostLevel(60)
+            synth.saveSettings()
+            synth.terminate()
+            synth = start(conf)
+            check("... once: the slider stays where the user puts it", synth._get_volumeBoostLevel() == 60)
+            synth.terminate()
+
+        # NVDA does not save a switch that is off, its default. The file's value was
+        # taken once, and is not taken again under the new name.
+        conf = configuration({"voice": "zvonko", "language": "hr",
+                              "takenFromSettingsFile": "letterSounds volumeBoost"})
+        synth = start(conf)
+        check("a switch that was off, and so not saved, is 50 and not the file's", synth._get_volumeBoostLevel() == 50,
+              synth._get_volumeBoostLevel())
+        taken = conf.profiles[0]["speech"]["laprdus"][drv._SEEDED_KEY].split()
+        check("... and the list of what was taken has the new name", "volumeBoostLevel" in taken
+              and "volumeBoost" not in taken, taken)
+        synth.terminate()
+
+        conf = configuration({"voice": "zvonko", "volumeBoost": "True"}, {
+            "tiho": {"speech": {"laprdus": {"volumeBoost": "False"}}},
+            "novi": {"speech": {"laprdus": {"volumeBoost": "True", "volumeBoostLevel": 20}}},
+            "brzo": {"speech": {"laprdus": {"rate": 80}}}, "drugi": {"speech": {"espeak": {"volumeBoost": "True"}}},
+            "prazan": {}}, active=("tiho",))
+        conf.disk["pokvaren"] = 1  # no profile
+        synth = start(conf)
+        check("every profile gets its own", (own(conf), own(conf, "tiho")) == ((None, 75), (None, 50)))
+        check("... the active one is heard", synth._get_volumeBoostLevel() == 50)
+        check("a slider that is there stays", own(conf, "novi") == (None, 20), own(conf, "novi"))
+        check("a profile without the switch gets nothing", own(conf, "brzo") == (None, None))
+        check("another synthesizer's stays", conf._getProfile("drugi")["speech"]["espeak"] == {"volumeBoost": "True"})
+        check("what was converted is saved with NVDA's configuration", {"tiho", "novi"} <= conf._dirtyProfiles,
+              conf._dirtyProfiles)
+        synth.terminate()
+    finally:
+        S.config.conf = saved_conf
+
+
 def test_voice_dictionaries_follow_the_names():
     """NVDA names a voice dictionary after the voice's name, and the names
     changed (2026-12-02, I-13): the driver copies the dictionaries of the old
@@ -1565,6 +1644,7 @@ if __name__ == "__main__":
     test_a_hand_edited_user_dictionary_keeps_its_entries()
     test_settings_from_the_file_are_taken_once()
     test_the_rate_boost_of_version_1_keeps_its_speed()
+    test_the_volume_boost_was_a_switch()
     test_voice_dictionaries_follow_the_names()
     print("%d failed" % len(failures))
     sys.exit(1 if failures else 0)

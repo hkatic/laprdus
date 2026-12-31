@@ -37,8 +37,10 @@
 #define IDC_VOLUME_SLIDER       1041
 #define IDC_VOLUME_VALUE        1042
 #define IDC_FORCE_VOLUME        1043
-#define IDC_VOLUME_BOOST_CHECK  1087   // louder speech through a peak limiter
 #define IDC_VOICE_QUALITY_BUTTON 1044  // opens the voice quality dialog
+#define IDC_VOLUME_BOOST_LABEL  1045   // louder or quieter speech, 50 as it is
+#define IDC_VOLUME_BOOST_SLIDER 1046
+#define IDC_VOLUME_BOOST_VALUE  1047
 
 // Pause controls
 #define IDC_COMMA_LABEL         1050

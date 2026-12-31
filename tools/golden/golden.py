@@ -93,6 +93,9 @@ class Engine:
             name, value = setting.split("=")
             setter = getattr(lib, "laprdus_set_" + name)
             integer = name in INTEGER
+            if name == "volume_boost":
+                # The rows are from when it was a switch; on is 75 since 2026-12-31
+                value = "75" if value == "1" else "50"
             setter.argtypes = [ctypes.c_void_p, ctypes.c_int if integer else ctypes.c_float]
             assert setter(h, int(value) if integer else float(value)) == 0, setting
         self.config = (voice, language, settings)

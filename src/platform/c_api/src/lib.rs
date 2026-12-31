@@ -13,7 +13,8 @@ use laprdus::language::Language;
 use laprdus::markup::{HostLocks, Markup, TextOptions};
 use laprdus::params::{
     ACCELERATION_DEFAULT, INFLECTION_LEVEL_DEFAULT, NumberMode, SPELLING_SPEED_DEFAULT, SPELLING_SPEED_MAX,
-    SPELLING_SPEED_MIN, SpellingMode, VOICE_QUALITY_DEFAULT, VOICE_QUALITY_MAX, VOICE_QUALITY_MIN, VoiceParams,
+    SPELLING_SPEED_MIN, SpellingMode, VOICE_QUALITY_DEFAULT, VOICE_QUALITY_MAX, VOICE_QUALITY_MIN,
+    VOLUME_BOOST_DEFAULT, VoiceParams,
 };
 use laprdus::text::frontend::UserLexicon;
 use laprdus::voice::{self, VOICES, Voice};
@@ -468,12 +469,12 @@ api! {
         set!(handle, |p| p.volume = volume)
     }
 
-    fn laprdus_set_volume_boost(handle: LaprdusHandle, enabled: c_int) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
-        set!(handle, |p| p.volume_boost = enabled != 0)
+    fn laprdus_set_volume_boost(handle: LaprdusHandle, value: c_int) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {
+        set!(handle, |p| p.volume_boost = value.clamp(VOICE_QUALITY_MIN, VOICE_QUALITY_MAX))
     }
 
-    fn laprdus_get_volume_boost(handle: LaprdusHandle) -> c_int = 0 => {
-        get!(handle, 0, |p| c_int::from(p.volume_boost))
+    fn laprdus_get_volume_boost(handle: LaprdusHandle) -> c_int = VOLUME_BOOST_DEFAULT => {
+        get!(handle, VOLUME_BOOST_DEFAULT, |p| p.volume_boost)
     }
 
     fn laprdus_set_voice_tags(handle: LaprdusHandle, enabled: c_int) -> LaprdusError = LAPRDUS_ERROR_INVALID_PARAMETER => {

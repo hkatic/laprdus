@@ -199,6 +199,35 @@ class _Item:
     continues: bool = False
 
 
+def _convertVolumeBoost(synth: str):
+    """The volume boost was a switch until 2026-12-31. Every configuration profile that
+    has it gets the slider's position that sounds the same, 75 for on and 50 for off.
+    The slider has an id of its own: Linda refuses a saved "True" for a number, and
+    would take another synthesizer.
+
+    The profiles' own sections are read and written: Linda's combined one has the
+    active profiles alone, and no key can be deleted from it."""
+    conf = config.conf
+    profiles = [conf.profiles[0]]
+    for name in conf.listProfiles():
+        try:
+            profiles.append(conf._getProfile(name))
+        except Exception:
+            log.debugWarning(f"Laprdus: the profile {name} could not be read", exc_info=True)
+    for profile in profiles:
+        section = profile.get("speech", {}).get(synth)
+        if not section or "volumeBoost" not in section:
+            continue
+        on = str(section.pop("volumeBoost")).lower() == "true"
+        section.setdefault("volumeBoostLevel", 75 if on else 50)
+        if profile is not conf.profiles[0]:
+            conf._dirtyProfiles.add(profile.name)
+        # What Linda may have read of it already
+        cache = conf["speech"][synth]._cache
+        cache.pop("volumeBoost", None)
+        cache.pop("volumeBoostLevel", None)
+
+
 def _customSettings() -> list[BooleanDriverSetting | NumericDriverSetting]:
     """The settings after Linda's own: those NVDA's voice settings show, in their
     order and with their ids. The labels are translated by the NVDA add-on's
@@ -230,13 +259,7 @@ def _customSettings() -> list[BooleanDriverSetting | NumericDriverSetting]:
         )
 
     return [
-        BooleanDriverSetting(
-            "volumeBoost",
-            _("Volume boost"),
-            availableInSettingsRing=True,
-            defaultVal=False,
-            displayName=_("Volume boost"),
-        ),
+        quality("volumeBoostLevel", _("Volume boost"), _("Volume boost")),
         quality("headSize", _("&Head size"), _("Head size")),
         quality("breathiness", _("Breathi&ness"), _("Breathiness")),
         quality("roughness", _("Ro&ughness"), _("Roughness")),
@@ -347,7 +370,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         self._pitch = 50
         self._inflection = 50
         self._volume = 100
-        self._volumeBoost = False
+        self._volumeBoostLevel = 50
         self._headSize = 50
         self._breathiness = 50
         self._roughness = 50
@@ -425,6 +448,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         log.debug(f"Laprdus {_laprdus.version()}, configuration in {self._configFolder}")
 
     def initSettings(self):
+        try:
+            _convertVolumeBoost(self.name)
+        except Exception:
+            log.warning("Laprdus: the volume boost of the version before could not be converted", exc_info=True)
         try:
             super().initSettings()
         except BaseException:
@@ -750,7 +777,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
         self._engine.set("treble", self._treble)
 
     def _applyReading(self):
-        self._engine.set("volume_boost", self._volumeBoost)
+        self._engine.set("volume_boost", self._volumeBoostLevel)
         self._engine.set("spelling_mode", self._letterSounds)
         self._engine.set("number_mode", self._numbersAsDigits)
         self._engine.set("voice_tags", self._voiceTags)
@@ -852,7 +879,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
     _get_pitch, _set_pitch = _setting("_pitch", _percent, "_applyPitch")
     _get_inflection, _set_inflection = _setting("_inflection", _percent, "_applyInflection")
     _get_volume, _set_volume = _setting("_volume", _percent, "_applyVolume")
-    _get_volumeBoost, _set_volumeBoost = _setting("_volumeBoost", bool, "_applyReading")
+    _get_volumeBoostLevel, _set_volumeBoostLevel = _setting("_volumeBoostLevel", _percent, "_applyReading")
     _get_headSize, _set_headSize = _setting("_headSize", _percent, "_applyQuality")
     _get_breathiness, _set_breathiness = _setting("_breathiness", _percent, "_applyQuality")
     _get_roughness, _set_roughness = _setting("_roughness", _percent, "_applyQuality")

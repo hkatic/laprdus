@@ -197,7 +197,7 @@ laprdus -l
 | `-I, --inflection` | Inflection of the formant voices, 0-100% (default: 50; 0 is a monotone, 100 the widest melody) |
 | `-a, --acceleration` | Rate multiplier of the formant voices, 0.5-3.0 (default: 1.0) |
 | `-V, --speech-volume` | Volume (0.0-1.0, default: 1.0) |
-| `-B, --volume-boost` | Louder speech through a peak limiter, for noisy places |
+| `-B, --volume-boost PERCENT` | Louder or quieter speech, 0-100: 0 quieter, 75 the loudest without distortion, 100 the loudest, with distortion (default: 50 = the level as it is) |
 | `--head-size`, `--breathiness`, `--roughness`, `--brightness` | Voice quality, 0-100 each (default: 50 = the voice as it is) |
 | `--bass`, `--mid`, `--treble` | Bass below 200 Hz, midrange around 1 kHz (500 Hz to 2 kHz) and treble above 4 kHz, 0-100: -12 dB at 0, +12 dB at 100 (default: 50 = the sound as it is) |
 | `-d, --numbers-digits` | Read numbers digit-by-digit |

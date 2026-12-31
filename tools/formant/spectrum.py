@@ -36,7 +36,7 @@ Reports (one per invocation):
                                             as formant/klatt.rs computes it
                                             (no audio needed)
 
-Synthesis: --voice zvonko [--language hr] [--rate 1.0] [--volume-boost]
+Synthesis: --voice zvonko [--language hr] [--rate 1.0] [--volume-boost 50]
 [--cli PATH] [--data-dir DIR] [--out-dir DIR] turns every item into a WAV first
 (kept in --out-dir when given). Requires numpy; scipy speeds the filters up.
 
@@ -108,8 +108,8 @@ def synthesize(args, voice, item, label):
         command += ["-L", args.language]
     if args.data_dir:
         command += ["-D", args.data_dir]
-    if args.volume_boost:
-        command += ["-B"]
+    if args.volume_boost != 50:
+        command += ["-B", str(args.volume_boost)]
     if os.path.isfile(item):
         command += ["-i", item]
     else:
@@ -671,7 +671,7 @@ def main():
     parser.add_argument("--voice", action="append", help="synthesize the items with this voice (repeatable)")
     parser.add_argument("--language", help="language the voice speaks (hr, sr, bs, sl)")
     parser.add_argument("--rate", type=float, default=1.0, help="speech rate for the synthesis")
-    parser.add_argument("--volume-boost", action="store_true", help="synthesize with the volume boost")
+    parser.add_argument("--volume-boost", type=int, default=50, help="volume boost, 0-100 (default 50, as it is)")
     parser.add_argument("--inflection", type=float, default=50.0,
                         help="inflection level 0-100 for the synthesis (0: monotone)")
     parser.add_argument("--cli", default=os.environ.get("LAPRDUS_CLI", "laprdus"))

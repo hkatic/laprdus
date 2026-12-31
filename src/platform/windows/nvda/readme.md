@@ -382,7 +382,7 @@ echo "Tekst" | laprdus
 | `--mid PERCENT` | Midrange, 0-100: around 1 kHz (500 Hz to 2 kHz), -12 dB at 0, +12 dB at 100 (default: 50 = the sound as it is) |
 | `--treble PERCENT` | Treble, 0-100: above 4 kHz, -12 dB at 0, +12 dB at 100 (default: 50 = the sound as it is) |
 | `-V, --speech-volume` | Volume (0.0-1.0, default: 1.0) |
-| `-B, --volume-boost` | Volume boost: louder speech through a peak limiter, for noisy places |
+| `-B, --volume-boost PERCENT` | Volume boost, 0-100: 0 quieter, 75 the loudest without distortion, 100 the loudest, with distortion (default: 50 = the level as it is) |
 | `-d, --numbers-digits` | Read numbers digit by digit |
 | `--voice-tags` | Follow voice tags in the text (see [4.10](#410-voice-tags)); without this option they are read out |
 | `--plain` | Read an SSML document as it is written (see [4.11](#411-ssml)) |
@@ -495,7 +495,14 @@ Volume determines how loud the speech is. The volume slider goes from 0% (silent
 
 #### Volume boost
 
-The **Boost speech volume (for noisy places)** switch in the Laprdus Configurator makes speech louder than the volume slider allows at 100%. It's meant for noisy places (traffic, the street) and for the phone's earpiece when the speaker is off: for example, to hear who you're calling while the call connects, or to find the button that turns on the speaker during a call. Speech goes through strong amplification and a peak limiter that changes its gain only between syllables, as in the speech amplification setting of phone systems: quiet parts get about 8 dB louder and loud parts about 3 dB louder, and nothing inside a syllable is clipped or compressed, so the sound stays clean. The consonants keep their distance from the vowels, and the treble above 4 kHz is turned down by 3 dB, since a phone's speaker at full volume has a peak of its own there. NVDA's volume slider still changes the boosted speech. The switch is off by default and applies to all voices. In NVDA, the boost is the "Volume boost" check box in NVDA's voice settings, right after the volume, and it's also in the synth settings ring; the Configurator's switch then applies to programs that use SAPI5 (see [3.3](#33-nvda-settings)).
+The **Volume boost** slider in the Laprdus Configurator makes speech louder than the volume slider allows at 100%, or quieter. It goes from 0% to 100%. At 50%, the default, the level is exactly what it is without a boost. It applies to all voices, and NVDA's volume slider still changes the boosted speech.
+
+- **Above 50%**, speech gets louder. That's meant for noisy places (traffic, the street) and for the phone's earpiece when the speaker is off: for example, to hear who you're calling while the call connects, or to find the button that turns on the speaker during a call.
+- **Up to 75%**, the sound stays clean. A peak limiter changes the gain only between syllables, the consonants keep their distance from the vowels, and the treble above 4 kHz is turned down a little, since a phone's speaker at full volume has a peak of its own there. At 75%, Zvonko, Stojan and Mirsad are about 6 dB louder. Josip and the voices made from his recordings gain only about 1 dB, because the recordings are at full volume already.
+- **From 75% to 100%**, speech goes on getting louder, but the sound is distorted, the more the higher you go. Use the highest value that you still find good to listen to. At 100%, Zvonko is about 13 dB louder and Josip about 8 dB.
+- **Below 50%**, speech gets quieter, down to 12 dB quieter at 0%.
+
+In NVDA, the boost is the "Volume boost" slider in NVDA's voice settings, right after the volume, and it's also in the synth settings ring; the Configurator's slider then applies to programs that use SAPI5 (see [3.3](#33-nvda-settings)).
 
 ### 4.4 Pauses
 

@@ -44,6 +44,7 @@
     <string name="restore_default_volume">Obnovi privzeto glasnost govora</string>
     <string name="restore_default_acceleration">Obnovi privzeti pospešek</string>
     <string name="restore_default_inflection_level">Obnovi privzeto intonacijo</string>
+    <string name="restore_default_volume_boost">Obnovi privzeto povečanje glasnosti</string>
     <string name="restore_default_head_size">Obnovi privzeto velikost glave</string>
     <string name="restore_default_breathiness">Obnovi privzeti dih</string>
     <string name="restore_default_roughness">Obnovi privzeto hrapavost</string>
@@ -67,8 +68,8 @@
     <string name="setting_force_pitch_subtitle">Prezri višino glasu, ki jo zahteva aplikacija. Sicer višina glasu aplikacije zviša ali zniža višino glasu v Laprdusu</string>
     <string name="setting_force_volume_title">Vsili glasnost govora v Laprdusu</string>
     <string name="setting_force_volume_subtitle">Uporabi nastavitve glasnosti v Laprdusu namesto nastavitev aplikacije</string>
-    <string name="setting_volume_boost_title">Povečaj glasnost govora</string>
-    <string name="setting_volume_boost_subtitle">Glasnejši govor za hrupno okolje in telefonsko slušalko. Govor je občutno glasnejši; najmočnejši vrhovi so zglajeni, da se zvok ne popači</string>
+    <string name="setting_volume_boost_title">Povečanje glasnosti</string>
+    <string name="setting_volume_boost_subtitle">Glasnejši ali tišji govor: 0 % tišje, 50 % glasnost, kakršna je, 75 % glasneje in še čisto, 100 % najglasneje, s popačenim zvokom</string>
     <string name="setting_force_language_title">Vsili izbrani jezik</string>
     <string name="setting_force_language_subtitle">Vedno govori v zgoraj izbranem jeziku, ne glede na jezik sistema in jezik, ki ga zahtevajo aplikacije</string>
     <string name="language_follows_system">Uporablja jezik sistema (%1$s). Za izbiro drugega jezika spodaj vklopite možnost Vsili izbrani jezik.</string>

@@ -102,7 +102,7 @@ def test_settings():
 
 VALUES = {
     "rate": (0, 30, 50, 80, 100), "pitch": (0, 45, 100), "inflection": (0, 70), "volume": (10, 100),
-    "rateBoost": (True, False), "volumeBoost": (True, False), "headSize": (20,), "breathiness": (80,),
+    "rateBoost": (True, False), "volumeBoostLevel": (0, 60, 75, 100), "headSize": (20,), "breathiness": (80,),
     "roughness": (70,), "brightness": (10,), "bass": (90,), "mid": (15,), "treble": (85,),
     "numbersAsDigits": (True,), "pauseAfterSentence": (640,), "pauseAfterComma": (330,), "pauseAtNewline": (2000,),
     "pauseBetweenWords": (145,), "voice": ("stojan", "josip", "detence", "sazlija"),

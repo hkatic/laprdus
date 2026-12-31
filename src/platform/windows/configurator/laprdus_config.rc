@@ -24,8 +24,8 @@ STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSM
 CAPTION "LaprdusTTS Settings"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
-    // Voice Settings Group: rate and acceleration, pitch and inflection, volume,
-    // and the button of the voice quality dialog
+    // Voice Settings Group: rate and acceleration, pitch and inflection, volume
+    // and volume boost, and the button of the voice quality dialog
     GROUPBOX        "", IDC_GROUP_VOICE, 7, 7, 306, 217
 
     // No voice choice: SAPI5 programs choose the voice by token
@@ -53,10 +53,13 @@ BEGIN
     CONTROL         "", IDC_VOLUME_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 70, 152, 180, 18
     LTEXT           "100%", IDC_VOLUME_VALUE, 260, 154, 40, 8
     AUTOCHECKBOX    "", IDC_FORCE_VOLUME, 14, 170, 290, 10, WS_TABSTOP
-    AUTOCHECKBOX    "", IDC_VOLUME_BOOST_CHECK, 14, 185, 290, 10, WS_TABSTOP
+
+    LTEXT           "Volume boost:", IDC_VOLUME_BOOST_LABEL, 14, 185, 82, 8
+    CONTROL         "", IDC_VOLUME_BOOST_SLIDER, TRACKBAR_CLASS, TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 100, 183, 150, 18
+    LTEXT           "50%", IDC_VOLUME_BOOST_VALUE, 260, 185, 40, 8
 
     // Head size, breathiness, roughness and brightness have a dialog of their own
-    PUSHBUTTON      "", IDC_VOICE_QUALITY_BUTTON, 14, 199, 120, 14, WS_TABSTOP
+    PUSHBUTTON      "", IDC_VOICE_QUALITY_BUTTON, 14, 204, 120, 14, WS_TABSTOP
 
     // Pause Settings Group
     GROUPBOX        "", IDC_GROUP_PAUSES, 7, 229, 306, 113
@@ -232,7 +235,7 @@ BEGIN
     IDS_FORCE_PITCH             "Force Laprdus speech pitch for all applications"
     IDS_VOLUME_LABEL            "Volume:"
     IDS_FORCE_VOLUME            "Force Laprdus speech volume for all applications"
-    IDS_VOLUME_BOOST            "Boost speech volume (for noisy places)"
+    IDS_VOLUME_BOOST            "Volume boost:"
     IDS_GROUP_PAUSES            "Pause Settings"
     IDS_COMMA_LABEL             "Comma pause:"
     IDS_SENTENCE_LABEL          "Sentence pause:"
@@ -344,7 +347,7 @@ BEGIN
     IDS_FORCE_PITCH             "Prisili Laprdusovu visinu govora za sve aplikacije"
     IDS_VOLUME_LABEL            "Glasnoća:"
     IDS_FORCE_VOLUME            "Prisili Laprdusovu glasnoću govora za sve aplikacije"
-    IDS_VOLUME_BOOST            "Pojačaj glasnoću govora (za bučna mjesta)"
+    IDS_VOLUME_BOOST            "Pojačanje glasnoće:"
     IDS_GROUP_PAUSES            "Postavke pauza"
     IDS_COMMA_LABEL             "Pauza kod zareza:"
     IDS_SENTENCE_LABEL          "Pauza kod rečenice:"
@@ -457,7 +460,7 @@ BEGIN
     IDS_FORCE_PITCH             "Prinudno koristi Laprdus visinu govora u svim aplikacijama"
     IDS_VOLUME_LABEL            "Jačina:"
     IDS_FORCE_VOLUME            "Prinudno koristi Laprdus jačinu govora u svim aplikacijama"
-    IDS_VOLUME_BOOST            "Pojačaj jačinu govora (za bučna mesta)"
+    IDS_VOLUME_BOOST            "Pojačanje jačine:"
     IDS_GROUP_PAUSES            "Podešavanja pauza"
     IDS_COMMA_LABEL             "Pauza posle zareza:"
     IDS_SENTENCE_LABEL          "Pauza posle rečenice:"
@@ -570,7 +573,7 @@ BEGIN
     IDS_FORCE_PITCH             "Vsili višino glasu Laprdusa v vseh aplikacijah"
     IDS_VOLUME_LABEL            "Glasnost:"
     IDS_FORCE_VOLUME            "Vsili glasnost govora Laprdusa v vseh aplikacijah"
-    IDS_VOLUME_BOOST            "Povečaj glasnost govora (za hrupna okolja)"
+    IDS_VOLUME_BOOST            "Povečanje glasnosti:"
     IDS_GROUP_PAUSES            "Nastavitve premorov"
     IDS_COMMA_LABEL             "Premor za vejicami:"
     IDS_SENTENCE_LABEL          "Premor za povedmi:"

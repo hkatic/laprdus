@@ -36,7 +36,7 @@ data class SettingsUiState(
     val pitch: Float = SettingsRepository.DEFAULT_PITCH,
     val volume: Float = SettingsRepository.DEFAULT_VOLUME,
     /** Louder speech through a peak limiter. */
-    val volumeBoost: Boolean = SettingsRepository.DEFAULT_VOLUME_BOOST,
+    val volumeBoost: Int = SettingsRepository.DEFAULT_VOLUME_BOOST,
     val forceSpeed: Boolean = SettingsRepository.DEFAULT_FORCE_SPEED,
     val forcePitch: Boolean = SettingsRepository.DEFAULT_FORCE_PITCH,
     val forceVolume: Boolean = SettingsRepository.DEFAULT_FORCE_VOLUME,
@@ -88,7 +88,7 @@ interface SettingsActions {
     fun setSpeed(speed: Float)
     fun setPitch(pitch: Float)
     fun setVolume(volume: Float)
-    fun setVolumeBoost(enabled: Boolean)
+    fun setVolumeBoost(value: Int)
     fun setForceSpeed(enabled: Boolean)
     fun setForcePitch(enabled: Boolean)
     fun setForceVolume(enabled: Boolean)
@@ -317,9 +317,11 @@ class SettingsViewModel @Inject constructor(
         save({ it.copy(volume = value) }) { it.setVolume(value) }
     }
 
-    /** Louder speech through a peak limiter. */
-    override fun setVolumeBoost(enabled: Boolean) =
-        save({ it.copy(volumeBoost = enabled) }) { it.setVolumeBoost(enabled) }
+    /** Louder or quieter speech, 0-100, 50 = the level as it is. */
+    override fun setVolumeBoost(value: Int) {
+        val v = value.coerceIn(SettingsRepository.VOICE_QUALITY_RANGE)
+        save({ it.copy(volumeBoost = v) }) { it.setVolumeBoost(v) }
+    }
 
     override fun setForceSpeed(enabled: Boolean) =
         save({ it.copy(forceSpeed = enabled) }) { it.setForceSpeed(enabled) }

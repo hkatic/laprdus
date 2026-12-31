@@ -111,7 +111,7 @@ class LaprdusTTS private constructor() {
     private external fun nativeSetPitch(handle: Long, pitch: Float)
     private external fun nativeSetUserPitch(handle: Long, pitch: Float)
     private external fun nativeSetVolume(handle: Long, volume: Float)
-    private external fun nativeSetVolumeBoost(handle: Long, enabled: Boolean)
+    private external fun nativeSetVolumeBoost(handle: Long, value: Int)
     private external fun nativeSetInflectionLevel(handle: Long, level: Float)
     private external fun nativeSetAcceleration(handle: Long, acceleration: Float)
     private external fun nativeSetHeadSize(handle: Long, value: Int)
@@ -302,12 +302,13 @@ class LaprdusTTS private constructor() {
         }
 
     /**
-     * Volume boost (default off): louder speech through a peak limiter, for
-     * noisy places and the phone's earpiece. [volume] still scales the result.
+     * Volume boost (0-100, default 50, the level as it is): louder speech
+     * for noisy places and the phone's earpiece, clean up to 75 and with
+     * distortion above it; quieter below 50. [volume] still scales the result.
      */
-    var volumeBoost: Boolean = false
+    var volumeBoost: Int = SettingsRepository.DEFAULT_VOLUME_BOOST
         set(value) {
-            field = value
+            field = value.coerceIn(0, 100)
             nativeSetVolumeBoost(handle, field)
         }
 

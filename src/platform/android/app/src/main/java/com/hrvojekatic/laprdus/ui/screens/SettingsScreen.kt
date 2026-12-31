@@ -342,11 +342,10 @@ private fun VoiceSection(
                 defaultValue = SettingsRepository.DEFAULT_INFLECTION_LEVEL,
                 restoreLabel = stringResource(R.string.restore_default_inflection_level),
             )
-            SwitchRow(
-                title = stringResource(R.string.setting_volume_boost_title),
-                summary = stringResource(R.string.setting_volume_boost_subtitle),
-                checked = uiState.volumeBoost,
-                onCheckedChange = actions::setVolumeBoost,
+            VoiceQualitySlider(
+                R.string.setting_volume_boost_title, R.string.setting_volume_boost_subtitle,
+                R.string.restore_default_volume_boost,
+                uiState.volumeBoost, SettingsRepository.DEFAULT_VOLUME_BOOST, actions::setVolumeBoost, percentText,
             )
             VoiceQualitySlider(
                 R.string.setting_head_size, R.string.setting_head_size_desc,

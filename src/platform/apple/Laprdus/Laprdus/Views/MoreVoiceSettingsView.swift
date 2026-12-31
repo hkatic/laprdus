@@ -45,15 +45,15 @@ struct MoreVoiceSettingsView: View {
                 restoreLabel: String(localized: "Restore default inflection"),
                 restore: { settings.inflectionLevel = SettingsSnapshot.defaultInflectionLevel }
             )
-            ToggleRow(
-                title: String(localized: "Boost speech volume"),
-                explanation: String(localized: "Louder speech for noisy places and the phone's earpiece. Much louder; the strongest peaks are rounded off so the sound never breaks up"),
-                isOn: $settings.volumeBoost
+            level(
+                String(localized: "Volume boost"), $settings.volumeBoost, default: SettingsSnapshot.defaultVolumeBoost,
+                explanation: String(localized: "Louder or quieter speech: 0% quieter, 50% the level as it is, 75% louder and still clean, 100% the loudest, with distortion"),
+                restoreLabel: String(localized: "Restore default volume boost")
             )
         } header: {
             Text("Speech")
         } footer: {
-            Text(String(localized: "Acceleration multiplies the speech rate. Inflection at 0% is a monotone. The volume boost is for noisy places and the phone's earpiece."))
+            Text(String(localized: "Acceleration multiplies the speech rate. Inflection at 0% is a monotone. The volume boost at 50% leaves the level as it is; above 75% the sound distorts."))
         }
     }
 

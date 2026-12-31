@@ -437,7 +437,7 @@ def settings(harness, package):
         ("Language", "combo box", "Down", None), ("Voice", "combo box", "Down", None), ("Rate", "slider", "Right", "51"),
         ("Rate boost", "check box", "space", "checked"), ("Pitch", "slider", "Left", "49"),
         ("Inflection", "slider", "Right", "51"), ("Volume", "slider", "Left", "99"),
-        ("Volume boost", "check box", "space", "checked"), ("Head size", "slider", "Right", "51"),
+        ("Volume boost", "slider", "Right", "51"), ("Head size", "slider", "Right", "51"),
         ("Breathiness", "slider", "Right", "51"), ("Roughness", "slider", "Right", "51"),
         ("Brightness", "slider", "Right", "51"), ("Bass", "slider", "Right", "51"), ("Midrange", "slider", "Right", "51"),
         ("Treble", "slider", "Right", "51"), ("Spell letters by their sounds", "check box", "space", "not checked"),
@@ -466,7 +466,7 @@ def settings(harness, package):
     section = re.search(r"\[\[laprdus\]\](.*?)(?=\n\s*\[|\Z)", saved, re.S)
     section = dict(re.findall(r"(\w+) = (.*)", section[1])) if section else {}
     expected = {
-        "rate": "51", "rateBoost": "True", "pitch": "49", "inflection": "51", "volume": "99", "volumeBoost": "True", "headSize": "51",
+        "rate": "51", "rateBoost": "True", "pitch": "49", "inflection": "51", "volume": "99", "volumeBoostLevel": "51", "headSize": "51",
         "breathiness": "51", "roughness": "51", "brightness": "51", "bass": "51", "mid": "51", "treble": "51",
         "letterSounds": "False", "numbersAsDigits": "True", "voiceTags": "True", "pauseAfterSentence": "110",
         "pauseAfterComma": "110", "pauseAtNewline": "110", "pauseBetweenWords": "5", "spellingSpeed": "51"}

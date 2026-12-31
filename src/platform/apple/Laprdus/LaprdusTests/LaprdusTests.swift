@@ -273,8 +273,9 @@ struct EngineTests {
         #expect(chunk.samples.count > 0)
     }
 
-    /// The volume boost makes the same text louder without clipping, for
-    /// both kinds of voices, and the volume still scales the result.
+    /// The volume boost at 75 makes the same text louder without clipping,
+    /// for both kinds of voices, 100 is louder still and 0 quieter, and the
+    /// volume still scales the result.
     @Test func volumeBoostRaisesTheLevelWithoutClipping() throws {
         let engine = try LaprdusEngine()
         for voice in ["zvonko", "josip"] {
@@ -282,7 +283,7 @@ struct EngineTests {
             var snapshot = SettingsSnapshot()
             engine.apply(snapshot)
             let plain = try engine.synthesize("Pozivam Marka na mobitel.")
-            snapshot.volumeBoost = true
+            snapshot.volumeBoost = 75
             engine.apply(snapshot)
             let boosted = try engine.synthesize("Pozivam Marka na mobitel.")
             engine.setTransientParameters(speed: 1.0, userPitch: 1.0, volume: 0.5)
@@ -295,6 +296,14 @@ struct EngineTests {
             #expect(rms(boosted.samples) > rms(plain.samples) * 1.15, "boost is louder for \(voice)")
             #expect(boosted.samples.allSatisfy { abs(Int($0)) <= 32000 }, "no clipping for \(voice)")
             #expect(rms(half.samples) < rms(boosted.samples) * 0.6, "volume scales the boost for \(voice)")
+            snapshot.volumeBoost = 100
+            engine.apply(snapshot)
+            let loudest = try engine.synthesize("Pozivam Marka na mobitel.")
+            #expect(rms(loudest.samples) > rms(boosted.samples) * 1.3, "100 is the loudest for \(voice)")
+            snapshot.volumeBoost = 0
+            engine.apply(snapshot)
+            let quiet = try engine.synthesize("Pozivam Marka na mobitel.")
+            #expect(rms(quiet.samples) < rms(plain.samples) * 0.4, "0 is quieter for \(voice)")
         }
     }
 
@@ -1302,6 +1311,21 @@ struct SettingsTests {
         #expect(SettingsSnapshot.load(from: defaults).headSize == 0)
         defaults.removeObject(forKey: SettingsKey.headSize)
         #expect(SettingsSnapshot.load(from: defaults).headSize == 50)
+
+        // The volume boost, too. While it has no level saved, the switch it
+        // was before counts: on is 75, off is 50.
+        #expect(SettingsSnapshot.load(from: defaults).volumeBoost == 50)
+        defaults.set(true, forKey: SettingsKey.volumeBoostSwitch)
+        #expect(SettingsSnapshot.load(from: defaults).volumeBoost == 75)
+        defaults.set(false, forKey: SettingsKey.volumeBoostSwitch)
+        #expect(SettingsSnapshot.load(from: defaults).volumeBoost == 50)
+        defaults.set(true, forKey: SettingsKey.volumeBoostSwitch)
+        defaults.set(30, forKey: SettingsKey.volumeBoost)
+        #expect(SettingsSnapshot.load(from: defaults).volumeBoost == 30)
+        defaults.set(140, forKey: SettingsKey.volumeBoost)
+        #expect(SettingsSnapshot.load(from: defaults).volumeBoost == 100)
+        defaults.removeObject(forKey: SettingsKey.volumeBoost)
+        defaults.removeObject(forKey: SettingsKey.volumeBoostSwitch)
 
         // The pause between words keeps to the range of the other pauses.
         defaults.set(9000, forKey: SettingsKey.wordPause)

@@ -459,7 +459,8 @@ def test_dialogs(exe, tables, shots):
             # formant voices' range)
             check("%s has no voice combo box" % tag, not user32.GetDlgItem(app.main, 1011))
             percent = r"\d+" + (" " if tag in ("hr", "sl") else "") + "%"
-            for slider, label, what in ((1021, 1022, "rate"), (1031, 1032, "pitch"), (1076, 1077, "inflection")):
+            for slider, label, what in ((1021, 1022, "rate"), (1031, 1032, "pitch"), (1076, 1077, "inflection"),
+                                        (1046, 1047, "volume boost")):
                 top = user32.SendMessageW(user32.GetDlgItem(app.main, slider), 0x0402, 0, 0)  # TBM_GETRANGEMAX
                 check("%s the %s slider ends at 100" % (tag, what), top == 100, top)
                 value = get_text(user32.GetDlgItem(app.main, label))

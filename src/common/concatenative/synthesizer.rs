@@ -13,7 +13,10 @@ use crate::audio::boost::{Boost, boost_volume, boost_volume_in, limit_hiss_in};
 use crate::audio::brightness::tilt_brightness;
 use crate::audio::tone::shape_tone;
 use crate::engine::CancelHandle;
-use crate::params::{RECORDED_HISS_DB, SpellingMode, VOICE_QUALITY_DEFAULT, VoiceParams, head_size_factor};
+use crate::params::{
+    RECORDED_HISS_DB, SpellingMode, VOICE_QUALITY_DEFAULT, VOLUME_BOOST_CLEAN, VoiceParams, head_size_factor,
+    volume_boost_cut,
+};
 use crate::prosody::{Delivery, Utterance};
 use crate::text::{Frontend, Punctuation, breath_groups, marks};
 use crate::{SAMPLE_RATE, silence};
@@ -243,8 +246,8 @@ impl ConcatSynthesizer {
 
         tilt_brightness(&mut wave, fs, params.brightness);
 
-        // The volume boost raises the level before the volume and holds the
-        // peaks under its ceiling. The plain output goes through the same
+        // The volume boost above 50 raises the level before the volume and
+        // holds the peaks. The plain output goes through the same
         // limiter at unity gain after the volume, with its ceiling at the
         // soft knee: the recordings touch full scale, and at full volume
         // Vlado and Đedo (then made of Vlado's recordings) drove the knee so
@@ -264,27 +267,23 @@ impl ConcatSynthesizer {
                 (segment.start as usize).saturating_sub(reach)..(segment.start + segment.length) as usize + reach
             })
             .collect();
-        let boosted = params.volume_boost;
-        if boosted {
-            // Bass, midrange and treble before the boost, whose limiter holds
-            // what they raise (and whose hiss hold keeps the sibilants under
-            // the vowels, as boost mode is meant to)
-            shape_tone(&mut wave, fs, params.bass, params.mid, params.treble);
-            boost_volume_in(&mut wave, fs, &Boost::default(), Some(&hiss));
-        } else {
-            if RECORDED_HISS_DB < 0.0 {
-                // The hissing consonants of the recordings stand level with
-                // the vowels: the plain output holds them where a commercial
-                // recorded voice has them; boost mode has its own, lower hold.
-                // Both hold the sibilants and f alone, and let go where they
-                // end.
-                limit_hiss_in(&mut wave, fs as f32, RECORDED_HISS_DB, Some(&hiss));
-            }
-            // Bass, midrange and treble after the hold, which would take back
-            // most of a raised treble (it holds the sibilants against the
-            // vowels), and before the limiter below, which holds what they
-            // raise
-            shape_tone(&mut wave, fs, params.bass, params.mid, params.treble);
+        if RECORDED_HISS_DB < 0.0 && params.volume_boost < VOLUME_BOOST_CLEAN {
+            // The hissing consonants of the recordings stand level with the
+            // vowels: the plain output holds them where a commercial recorded
+            // voice has them; the boost has its own, lower hold, which has come
+            // in whole at 75. Both hold the sibilants and f alone, and let go
+            // where they end.
+            limit_hiss_in(&mut wave, fs as f32, RECORDED_HISS_DB, Some(&hiss));
+        }
+        // Bass, midrange and treble after this hold, which would take back most
+        // of a raised treble (it holds the sibilants against the vowels), and
+        // before the boost and the limiter below, which hold what they raise
+        // (and the boost's hold keeps the sibilants under the vowels, as the
+        // boost is meant to)
+        shape_tone(&mut wave, fs, params.bass, params.mid, params.treble);
+        let boost = Boost::at(params.volume_boost, LIMIT_KNEE);
+        if let Some(boost) = &boost {
+            boost_volume_in(&mut wave, fs, boost, Some(&hiss));
         }
         // A raised bass rings on behind the last sound; cut off there, every clause ended in
         // a jump of up to a tenth of full scale, a tick before its pause (ISSUES.md I-273).
@@ -295,10 +294,11 @@ impl ConcatSynthesizer {
                 *sample *= k as f32 / fade as f32;
             }
         }
-        wave.iter_mut().for_each(|x| *x *= params.volume);
-        if !boosted {
+        let volume = params.volume * volume_boost_cut(params.volume_boost);
+        wave.iter_mut().for_each(|x| *x *= volume);
+        if boost.is_none() {
             boost_volume(&mut wave, fs, &Boost::limiter(LIMIT_KNEE));
         }
-        wave.into_iter().map(|x| to_sample(x, boosted)).collect()
+        wave.into_iter().map(|x| to_sample(x, boost.is_some())).collect()
     }
 }

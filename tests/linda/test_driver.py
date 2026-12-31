@@ -13,6 +13,7 @@ the user's files, the voice lists, and the hooks for the text.
 import gc
 import json
 import os
+import sys
 import threading
 import time
 import weakref
@@ -515,6 +516,41 @@ def test_voices_and_languages():
     synth.terminate()
 
 
+def test_the_volume_boost_was_a_switch():
+    """Until 2026-12-31 the volume boost was a switch, saved as volumeBoost: every
+    profile that has it gets the slider's position that sounds the same."""
+    sys.path.insert(0, str(rig.ROOT / "tests" / "nvda"))
+    import nvda_config as C
+
+    saved, spec = S.config.conf, {"speech": {"laprdus": {"volumeBoostLevel": C.Spec(50)}}}
+    base = {"audio": {"outputDevice": "default"}, "speech": {"laprdus": {"voice": "zvonko", "volumeBoost": "True"}}}
+    disk = {"tiho": {"speech": {"laprdus": {"volumeBoost": "False"}}}, "prazan": {},
+            "brzo": {"speech": {"laprdus": {"rate": "80"}}}}
+    conf = C.ConfigManager(base=base, disk=disk, spec=spec)
+    conf.disk["pokvaren"] = 1  # no profile
+    try:
+        S.config.conf = conf
+        synth = driver.SynthDriver()
+        synth.initSettings()
+        own = lambda name: dict(conf._getProfile(name)["speech"]["laprdus"])
+        section = conf.profiles[0]["speech"]["laprdus"]
+        check("a volume boost that was on is 75", (section.get("volumeBoostLevel"), synth.volumeBoostLevel) == (75, 75), section)
+        check("... and the switch is gone", "volumeBoost" not in section)
+        check("a profile where it was off has 50", own("tiho") == {"volumeBoostLevel": 50}, own("tiho"))
+        check("... and is saved", "tiho" in conf._dirtyProfiles)
+        check("a profile without it has nothing new", own("brzo") == {"rate": "80"}, own("brzo"))
+        synth.volumeBoostLevel = 130
+        check("the slider ends at 100", synth.volumeBoostLevel == 100)
+        synth.volumeBoostLevel = 60
+        synth.terminate()
+        synth = driver.SynthDriver()
+        synth.initSettings()
+        check("the slider's own value stays", synth.volumeBoostLevel == 60, synth.volumeBoostLevel)
+        synth.terminate()
+    finally:
+        S.config.conf = saved
+
+
 def test_the_text_before_linda():
     """The hooks: Linda's tables must not take the signs of numbers and dates,
     nor its built-in dictionary the words, while Laprdus speaks."""
@@ -573,6 +609,7 @@ if __name__ == "__main__":
     test_close_while_speaking()
     test_the_users_files()
     test_voices_and_languages()
+    test_the_volume_boost_was_a_switch()
     test_the_text_before_linda()
     check("nothing unexpected is in the log", not LOG, LOG)
     rig.finish()

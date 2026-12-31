@@ -271,6 +271,7 @@ fn cli_names_the_option_a_message_is_about() {
     for (option, named) in [
         ("--head-size", "option --head-size: 'abc'"),
         ("--bass", "option --bass: 'abc'"),
+        ("--volume-boost", "option -B: 'abc'"),
         ("--word-pauses", "option --word-pauses: 'abc'"),
         ("--speech-rate", "option -r: 'abc'"),
         ("-c", "option -c: 'abc'"),

@@ -151,7 +151,8 @@ Question, in the fourth test file:
 
 The maintainer's two requests of 2026-12-31.
 
-1. [x] Android: a switch says its new state when it is toggled (I-349; the commit of this entry)
+1. [x] Android: a switch says its new state when it is toggled (I-349; 79099865)
+2. [x] The volume boost as a slider on every platform, 50 % the sound as it was without it (I-350; the commit of this entry)
 
 ## The results of the fifth listening test (2026-12-30)
 

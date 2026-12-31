@@ -101,27 +101,6 @@ fn final_pitch(audio: &[i16]) -> f64 {
     median_pitch(&audio[end - 2900..end])
 }
 
-/// The median level of the vowel frames (12 ms, within 30 dB of the loudest,
-/// their band under 3 kHz ten times the band above it), in dB.
-fn vowel_level_db(x: &[i16]) -> f64 {
-    const N: usize = 265;
-    let (h, l) = (butterworth_3k(x, true), butterworth_3k(x, false));
-    let energy = |frame: &[i16]| frame.iter().map(|&v| f64::from(v) * f64::from(v)).sum::<f64>();
-    let band = |frame: &[f64]| frame.iter().map(|v| v * v).sum::<f64>();
-    let top = x.chunks_exact(N).map(energy).fold(0.0, f64::max);
-    let mut levels = Vec::new();
-    for (k, frame) in x.chunks_exact(N).enumerate() {
-        let e = energy(frame);
-        let eh = band(&h[k * N..(k + 1) * N]);
-        let el = band(&l[k * N..(k + 1) * N]);
-        if e > top * 1e-3 && el > 10.0 * eh {
-            levels.push(10.0 * (e / N as f64 + 1e-9).log10());
-        }
-    }
-    levels.sort_by(f64::total_cmp);
-    if levels.is_empty() { -200.0 } else { levels[levels.len() / 2] }
-}
-
 fn ms(audio: &[i16]) -> f64 {
     audio.len() as f64 * 1000.0 / 22050.0
 }
@@ -608,9 +587,9 @@ fn the_volume_boost_makes_the_recorded_voices_louder_without_clipping() {
     let mut engine = Speaker::empty();
     for voice in ["josip", "baba"] {
         engine.set_voice(voice).unwrap_or_else(|error| panic!("{voice}: {error}"));
-        engine.set_volume_boost(false);
+        engine.set_volume_boost(50);
         let plain = engine.say(TEXT);
-        engine.set_volume_boost(true);
+        engine.set_volume_boost(75);
         let boosted = engine.say(TEXT);
         assert_eq!(boosted.len(), plain.len(), "{voice}");
         info!("{voice} vowels: plain {} dB, boosted {} dB", vowel_level_db(&plain), vowel_level_db(&boosted));
@@ -623,9 +602,9 @@ fn the_volume_boost_makes_the_recorded_voices_louder_without_clipping() {
         // under it (the plain output holds it about 8 dB under).
         info!("{voice} true peak {} dBFS", dbfs(true_peak(&boosted)));
         assert!(true_peak(&boosted) < 32768.0 * 10f64.powf(-0.2 / 20.0), "{voice}");
-        engine.set_volume_boost(false);
+        engine.set_volume_boost(50);
         let s_plain = engine.say("asa");
-        engine.set_volume_boost(true);
+        engine.set_volume_boost(75);
         let s_boosted = engine.say("asa");
         let hiss = hiss_pair_db(&s_plain, &s_boosted);
         info!("{voice} hiss of asa re the vowel: plain {} dB, boosted {} dB", hiss.0, hiss.1);
@@ -635,6 +614,20 @@ fn the_volume_boost_makes_the_recorded_voices_louder_without_clipping() {
         let half = engine.say(TEXT);
         assert!(rms(&half) < rms(&boosted) * 0.6, "{voice}");
         engine.set_volume(1.0);
+    }
+}
+
+#[test]
+fn the_volume_boost_of_the_recorded_voices_gets_louder_from_0_to_100() {
+    // The recordings are at full scale, so up to 75, where nothing distorts,
+    // there is 1 dB to gain; above it as much as for the other voices.
+    for voice in ["josip", "baba"] {
+        let mut engine = Speaker::new(voice);
+        let levels = check_volume_boost(&mut engine, voice, "Pozivam Marka na mobitel. Danas je lijep i sunčan dan.");
+        assert!((-12.5..-10.5).contains(&levels.lowest), "{voice}: {levels:?}");
+        assert!((0.5..4.0).contains(&levels.clean), "{voice}: {levels:?}");
+        assert!(levels.highest > levels.clean + 5.0, "{voice}: {levels:?}");
+        assert!(levels.distortion_clean < -20.0 && levels.distortion_highest > -14.0, "{voice}: {levels:?}");
     }
 }
 

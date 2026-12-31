@@ -1570,7 +1570,10 @@ byte what they were; their consonants follow the tables):
   mode than in plain speech; with 2 dB they stay within 1 dB, and the friction
   median of the boosted paragraph is 10.3 dB under the voiced one against 9.1
   plain. The median gain is 6.4 dB on the new voice (the shelf made the plain
-  speech 3 dB louder and denser), the loud frames +4.9, the quiet +8.0.
+  speech 3 dB louder and denser), the loud frames +4.9, the quiet +8.0. Since
+  2026-12-31 the boost is a slider of 0-100, 50 the plain speech: this is 75,
+  and above it the speech gets louder and distorts ("Volume boost" in
+  `docs/dev.md`).
 
 Tests: "The speaking voices have the reference balance", "Friction sits
 about ten decibels under the voice", "f, h, t, p, k and the sibilants sit at

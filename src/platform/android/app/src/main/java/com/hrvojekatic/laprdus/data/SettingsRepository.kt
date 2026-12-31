@@ -59,7 +59,9 @@ class SettingsRepository internal constructor(
         private val KEY_SPEED = floatPreferencesKey("speed")
         private val KEY_PITCH = floatPreferencesKey("pitch")
         private val KEY_VOLUME = floatPreferencesKey("volume")
-        private val KEY_VOLUME_BOOST = booleanPreferencesKey("volume_boost")
+        private val KEY_VOLUME_BOOST = intPreferencesKey("volume_boost_level")
+        /** The volume boost was a switch until 2026-12-31; read while there is no level. */
+        private val KEY_VOLUME_BOOST_SWITCH = booleanPreferencesKey("volume_boost")
 
         // Force settings keys
         private val KEY_FORCE_SPEED = booleanPreferencesKey("force_speed")
@@ -106,7 +108,10 @@ class SettingsRepository internal constructor(
         const val DEFAULT_SPEED = 1.0f
         const val DEFAULT_PITCH = 1.0f
         const val DEFAULT_VOLUME = 1.0f
-        const val DEFAULT_VOLUME_BOOST = false
+        /** Volume boost, 0-100: 50 = the level as it is. */
+        const val DEFAULT_VOLUME_BOOST = 50
+        /** What the volume boost was while it was a switch, turned on: as loud as it gets without distortion. */
+        const val VOLUME_BOOST_SWITCHED_ON = 75
         const val DEFAULT_FORCE_SPEED = false
         const val DEFAULT_FORCE_PITCH = false
         const val DEFAULT_FORCE_VOLUME = false
@@ -441,21 +446,20 @@ class SettingsRepository internal constructor(
     // ==========================================================================
 
     /**
-     * Flow of the volume boost switch: louder speech through a peak limiter,
-     * for noisy places and the phone's earpiece. The volume still scales it.
+     * Flow of the volume boost (0-100, default 50): 50 the level as it is,
+     * 0 quieter, 75 louder and still clean, 100 the loudest, with distortion.
      */
-    val volumeBoost: Flow<Boolean> = prefs
-        .map { preferences ->
-            preferences[KEY_VOLUME_BOOST] ?: DEFAULT_VOLUME_BOOST
-        }
+    val volumeBoost: Flow<Int> = prefs
+        .map { preferences -> preferences.volumeBoost() }
 
     /**
-     * Switch the volume boost on or off.
+     * Set the volume boost.
+     * @param value 0-100, 50 = the level as it is
      */
-    suspend fun setVolumeBoost(enabled: Boolean) {
+    suspend fun setVolumeBoost(value: Int) {
         ensureMigrated()
         change { preferences ->
-            preferences[KEY_VOLUME_BOOST] = enabled
+            preferences[KEY_VOLUME_BOOST] = value.coerceIn(VOICE_QUALITY_RANGE)
         }
     }
 
@@ -1004,8 +1008,8 @@ class SettingsRepository internal constructor(
         val speed: Float = DEFAULT_SPEED,
         val pitch: Float = DEFAULT_PITCH,
         val volume: Float = DEFAULT_VOLUME,
-        /** Louder speech through a peak limiter; the volume still scales it. */
-        val volumeBoost: Boolean = DEFAULT_VOLUME_BOOST,
+        /** Louder or quieter speech, 0-100, 50 = the level as it is; the volume still scales it. */
+        val volumeBoost: Int = DEFAULT_VOLUME_BOOST,
         val forceSpeed: Boolean = DEFAULT_FORCE_SPEED,
         val forcePitch: Boolean = DEFAULT_FORCE_PITCH,
         val forceVolume: Boolean = DEFAULT_FORCE_VOLUME,
@@ -1053,13 +1057,16 @@ class SettingsRepository internal constructor(
     private fun Preferences.language(): String =
         Language.fromTag(this[KEY_LANGUAGE]) ?: Language.deviceDefault(deviceLocale())
 
+    private fun Preferences.volumeBoost(): Int = this[KEY_VOLUME_BOOST]
+        ?: if (this[KEY_VOLUME_BOOST_SWITCH] == true) VOLUME_BOOST_SWITCHED_ON else DEFAULT_VOLUME_BOOST
+
     private fun Preferences.toSettings(): TTSSettings = TTSSettings(
         defaultVoice = defaultVoice(),
         language = language(),
         speed = this[KEY_SPEED] ?: DEFAULT_SPEED,
         pitch = this[KEY_PITCH] ?: DEFAULT_PITCH,
         volume = this[KEY_VOLUME] ?: DEFAULT_VOLUME,
-        volumeBoost = this[KEY_VOLUME_BOOST] ?: DEFAULT_VOLUME_BOOST,
+        volumeBoost = volumeBoost(),
         forceSpeed = this[KEY_FORCE_SPEED] ?: DEFAULT_FORCE_SPEED,
         forcePitch = this[KEY_FORCE_PITCH] ?: DEFAULT_FORCE_PITCH,
         forceVolume = this[KEY_FORCE_VOLUME] ?: DEFAULT_FORCE_VOLUME,

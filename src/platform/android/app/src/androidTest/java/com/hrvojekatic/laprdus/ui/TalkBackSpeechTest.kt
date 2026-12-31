@@ -110,7 +110,6 @@ class TalkBackSpeechTest {
                 R.string.setting_number_mode_title to R.string.setting_number_mode_subtitle,
                 R.string.setting_emoji_enabled_title to R.string.setting_emoji_enabled_subtitle,
                 R.string.setting_user_dict_enabled_title to R.string.setting_user_dict_enabled_subtitle,
-                R.string.setting_volume_boost_title to R.string.setting_volume_boost_subtitle,
                 R.string.setting_manage_dictionaries to R.string.setting_manage_dictionaries_desc,
             )) {
                 val spoken = spokenFor(s(title))
@@ -127,6 +126,7 @@ class TalkBackSpeechTest {
                 R.string.setting_speech_volume to R.string.restore_default_volume,
                 R.string.setting_acceleration to R.string.restore_default_acceleration,
                 R.string.setting_inflection_level to R.string.restore_default_inflection_level,
+                R.string.setting_volume_boost_title to R.string.restore_default_volume_boost,
                 R.string.setting_head_size to R.string.restore_default_head_size,
                 R.string.setting_breathiness to R.string.restore_default_breathiness,
                 R.string.setting_roughness to R.string.restore_default_roughness,

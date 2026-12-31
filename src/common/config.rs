@@ -9,7 +9,7 @@ use crate::markup::HostLocks;
 use crate::params::{
     ACCELERATION_DEFAULT, FORMANT_SPEED_MAX, FORMANT_SPEED_MIN, FORMANT_USER_PITCH_MAX, FORMANT_USER_PITCH_MIN,
     INFLECTION_LEVEL_DEFAULT, NumberMode, PauseSettings, SPELLING_SPEED_DEFAULT, SPELLING_SPEED_MAX,
-    SPELLING_SPEED_MIN, SpellingMode, VOICE_QUALITY_DEFAULT, VoiceParams,
+    SPELLING_SPEED_MIN, SpellingMode, VOICE_QUALITY_DEFAULT, VOLUME_BOOST_CLEAN, VoiceParams,
 };
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -21,7 +21,7 @@ pub struct UserSettings {
     pub speed: f32,
     pub user_pitch: f32,
     pub volume: f32,
-    pub volume_boost: bool,
+    pub volume_boost: i32,
     pub inflection_level: f32,
     pub acceleration: f32,
     pub head_size: i32,
@@ -135,7 +135,12 @@ impl UserSettings {
             speed: number("speech", "speed", 1.0).clamp(FORMANT_SPEED_MIN, FORMANT_SPEED_MAX),
             user_pitch: number("speech", "pitch", 1.0).clamp(FORMANT_USER_PITCH_MIN, FORMANT_USER_PITCH_MAX),
             volume: number("speech", "volume", 1.0).clamp(0.0, 1.0),
-            volume_boost: flag("speech", "volume_boost", false),
+            // A position of 0-100 since 2026-12-31; a file from before has the
+            // switch it was, and on is the position that sounds the same.
+            volume_boost: match at("speech", "volume_boost") {
+                Some(Value::Bool(true)) => VOLUME_BOOST_CLEAN,
+                _ => quality("volume_boost"),
+            },
             inflection_level: number("speech", "inflection_level", INFLECTION_LEVEL_DEFAULT),
             acceleration: number("speech", "acceleration", ACCELERATION_DEFAULT),
             // Voice quality (November 2026); a file without the keys keeps the voice as it is.
@@ -272,7 +277,7 @@ const SETTINGS_TEMPLATE: &str = r#"{
         "speech.speed": "Speech rate from 0.5 (slow) to 2.0 (fast), default 1.0; formant voices accept 0.25 to 4.0",
         "speech.pitch": "Voice pitch from 0.5 (low) to 2.0 (high), default 1.0; formant voices accept 0.25 to 4.0",
         "speech.volume": "Volume from 0.0 (silent) to 1.0 (full), default 1.0",
-        "speech.volume_boost": "Louder speech through a peak limiter, for noisy places and a phone's earpiece (true/false, default false)",
+        "speech.volume_boost": "Louder or quieter speech: 0 (-12 dB) to 100 (the loudest, which distorts), default 50 = the level as it is; 75 is the loudest without distortion, for noisy places and a phone's earpiece (true and false of earlier versions are 75 and 50)",
         "speech.inflection_level": "Size of the pitch movements: 0.0 (monotone) to 1.0 (maximum), default 0.5",
         "speech.acceleration": "Rate multiplier from 0.5 to 3.0, default 1.0 (2.0 doubles the rate the rate slider reaches)",
         "speech.head_size": "Voice quality: length of the vocal tract, 0 (40 % longer, formants x0.71) to 100 (30 % shorter, formants x1.4), default 50 = the voice as it is",
@@ -537,7 +542,7 @@ mod tests {
             default_voice: "djedo".into(),
             speed: 1.5,
             user_pitch: 0.75,
-            volume_boost: true,
+            volume_boost: 80,
             voice_tags: true,
             head_size: 70,
             bass: 20,
@@ -559,6 +564,21 @@ mod tests {
         };
         assert_eq!(UserSettings::parse(&settings.to_json()), Some(settings));
         assert_eq!(UserSettings::parse(&UserSettings::default().to_json()), Some(UserSettings::default()));
+    }
+
+    /// Until 2026-12-31 the volume boost was a switch.
+    #[test]
+    fn the_volume_boost_is_read_as_a_position_or_as_the_switch_it_was() {
+        for (value, expected) in
+            [("true", 75), ("false", 50), ("0", 0), ("62", 62), ("62.4", 62), ("\"true\"", 50), ("null", 50)]
+        {
+            let json =
+                format!(r#"{{"version": "2.0", "speech": {{"inflection_level": 0.5, "volume_boost": {value}}}}}"#);
+            assert_eq!(UserSettings::parse(&json).expect("JSON").volume_boost, expected, "{value}");
+        }
+        assert_eq!(UserSettings::parse("{}").expect("JSON").volume_boost, 50);
+        let config = UserSettings { volume_boost: 30, ..UserSettings::default() };
+        assert!(config.to_json().contains("\"volume_boost\": 30,"));
     }
 
     #[test]

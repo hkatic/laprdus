@@ -384,9 +384,9 @@ pub extern "system" fn Java_com_hrvojekatic_laprdus_tts_LaprdusTTS_nativeSetVolu
     _env: JNIEnv,
     _this: JObject,
     handle: jlong,
-    enabled: jboolean,
+    value: jint,
 ) {
-    change(handle, |params| params.volume_boost = enabled != 0);
+    change(handle, |params| params.volume_boost = value);
 }
 
 #[unsafe(no_mangle)]

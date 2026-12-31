@@ -49,6 +49,7 @@
     <string name="restore_default_volume">Vrati zadanu glasnoću</string>
     <string name="restore_default_acceleration">Vrati zadano ubrzanje</string>
     <string name="restore_default_inflection_level">Vrati zadanu intonaciju</string>
+    <string name="restore_default_volume_boost">Vrati zadano pojačanje glasnoće</string>
     <string name="restore_default_head_size">Vrati zadanu veličinu glave</string>
     <string name="restore_default_breathiness">Vrati zadani dah</string>
     <string name="restore_default_roughness">Vrati zadanu hrapavost</string>
@@ -76,8 +77,8 @@
     <string name="setting_force_pitch_subtitle">Zanemari visinu koju traži aplikacija. Inače visina aplikacije podiže ili spušta Laprdus visinu</string>
     <string name="setting_force_volume_title">Prisilno koristi Laprdus glasnoću</string>
     <string name="setting_force_volume_subtitle">Koristi Laprdus postavke glasnoće umjesto postavki aplikacije</string>
-    <string name="setting_volume_boost_title">Pojačaj glasnoću govora</string>
-    <string name="setting_volume_boost_subtitle">Glasniji govor za bučna mjesta i slušalicu telefona. Znatno glasnije; najjači vrhovi se zaobljuju pa se zvuk ne lomi</string>
+    <string name="setting_volume_boost_title">Pojačanje glasnoće</string>
+    <string name="setting_volume_boost_subtitle">Glasniji ili tiši govor: 0% tiše, 50% glasnoća kakva jest, 75% glasnije i još čisto, 100% najglasnije, uz izobličen zvuk</string>
     <string name="setting_force_language_title">Prisilno koristi jezik</string>
     <string name="setting_force_language_subtitle">Uvijek govori gore odabranim jezikom, bez obzira na jezik sustava i jezik koji aplikacije traže</string>
     <string name="language_follows_system">Slijedi jezik sustava (%1$s). Za drugi jezik uključite „Prisilno koristi jezik” niže.</string>

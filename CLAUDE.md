@@ -216,7 +216,7 @@ pub struct VoiceParams {              // the defaults are those of `VoiceParams:
     pub pitch: f32,                   // 1.0; 0.25 - 4.0 (voice character pitch)
     pub user_pitch: f32,              // 1.0; 0.5 - 2.0 (user pitch preference); formant voices 0.25 - 4.0
     pub volume: f32,                  // 1.0; 0.0 - 1.0
-    pub volume_boost: bool,           // false; louder speech: +14 dB through a peak limiter whose gain moves only between syllables, before the volume (every voice)
+    pub volume_boost: i32,            // 50; louder or quieter speech, 0-100: 0 -12 dB, 50 as it is, 75 the loudest without distortion (+14 dB through a peak limiter whose gain moves only between syllables), 100 distorted; before the volume (every voice)
     pub inflection_level: f32,        // 0.5; 0 monotone, 0.5 as measured, 1 twice the movements (every voice)
     pub acceleration: f32,            // 1.0; rate multiplier 0.5 - 3.0 (every voice; VoiceParams::effective_speed())
     pub emoji_enabled: bool,          // false; emoji to text
