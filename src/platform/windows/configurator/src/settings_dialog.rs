@@ -584,12 +584,16 @@ mod tests {
         assert_eq!((SLIDERS[1].get)(&settings), 50);
         assert_eq!((SLIDERS[2].get)(&settings), 50);
         assert_eq!((SLIDERS[4].get)(&settings), (0.29f32 * 100.0) as i32);
-        for (slider, position) in SLIDERS.iter().zip([75, 100, 0, 0, 80, 2000, 0, 150, 250, 20]) {
+        assert_eq!((SLIDERS[5].get)(&settings), 50); // the volume boost: the level as it is
+        let positions = [75, 100, 0, 0, 80, 90, 2000, 0, 150, 250, 20];
+        assert_eq!(positions.len(), SLIDERS.len());
+        for (slider, position) in SLIDERS.iter().zip(positions) {
             (slider.set)(&mut settings, position);
             assert_eq!((slider.get)(&settings), position);
         }
         assert!((settings.speed - 2.0).abs() < 1e-5, "{}", settings.speed);
         assert_eq!((settings.acceleration, settings.user_pitch), (3.0, 0.25));
+        assert_eq!((settings.volume, settings.volume_boost), (0.8, 90));
         assert_eq!((settings.pauses.newline_pause_ms, settings.pauses.word_pause_ms), (150, 250));
         // 1 % and 10 %, 10 ms and 200 ms, the pause between words finer
         let steps: Vec<_> = SLIDERS.iter().filter(|s| s.unit == Unit::Milliseconds).map(Slider::steps).collect();
