@@ -374,8 +374,9 @@ def listen(harness, package):
     speak(harness, package, LISTEN)
 
 
-def configuration(folder: Path, package: str, source: Path, **replaced) -> Path:
-    """A configuration of Linda's with the add-on in it."""
+def configuration(folder: Path, package: str, source: Path, *saved: str) -> Path:
+    """A configuration of Linda's with the add-on in it, and with the lines `saved` as
+    what an earlier version of the driver saved there."""
     import zipfile
 
     addon = folder / "addons/laprdus"
@@ -383,7 +384,7 @@ def configuration(folder: Path, package: str, source: Path, **replaced) -> Path:
     with zipfile.ZipFile(package) as archive:
         archive.extractall(addon)
     text = (source / "tests/linux/fixtures/sessionConfig/nvda.ini").read_text(encoding="utf-8")
-    text = text.replace("synth = transcript", "synth = laprdus")
+    text = text.replace("synth = transcript", "\n\t\t".join(["synth = laprdus", *saved]).replace("\t\t[[", "\t[["))
     (folder / "nvda.ini").write_text(text, encoding="utf-8")
     return folder
 
@@ -401,7 +402,8 @@ def settings(harness, package):
     import keydStandIn
 
     source = Path(os.environ["LINDA_CHECKOUT"])
-    config = configuration(Path("/tmp/config"), package, source)
+    # The volume boost as the switch it was until 2026-12-31, turned on: the slider is at 75
+    config = configuration(Path("/tmp/config"), package, source, "[[laprdus]]", "volume = 100", "volumeBoost = True")
     keys = keydStandIn.StandIn("/tmp/run/keyd.sock", sink=keydStandIn.compositorSink()).start()
     desktop = desktopSession.DesktopSession(Path("/tmp/desktop"), standIn=keys)
     fixture = desktop.startApp(desktop.fixture("gtkFixture"), title="Fixture window")
@@ -437,7 +439,7 @@ def settings(harness, package):
         ("Language", "combo box", "Down", None), ("Voice", "combo box", "Down", None), ("Rate", "slider", "Right", "51"),
         ("Rate boost", "check box", "space", "checked"), ("Pitch", "slider", "Left", "49"),
         ("Inflection", "slider", "Right", "51"), ("Volume", "slider", "Left", "99"),
-        ("Volume boost", "slider", "Right", "51"), ("Head size", "slider", "Right", "51"),
+        ("Volume boost", "slider", "Right", "76"), ("Head size", "slider", "Right", "51"),
         ("Breathiness", "slider", "Right", "51"), ("Roughness", "slider", "Right", "51"),
         ("Brightness", "slider", "Right", "51"), ("Bass", "slider", "Right", "51"), ("Midrange", "slider", "Right", "51"),
         ("Treble", "slider", "Right", "51"), ("Spell letters by their sounds", "check box", "space", "not checked"),
@@ -466,12 +468,13 @@ def settings(harness, package):
     section = re.search(r"\[\[laprdus\]\](.*?)(?=\n\s*\[|\Z)", saved, re.S)
     section = dict(re.findall(r"(\w+) = (.*)", section[1])) if section else {}
     expected = {
-        "rate": "51", "rateBoost": "True", "pitch": "49", "inflection": "51", "volume": "99", "volumeBoostLevel": "51", "headSize": "51",
+        "rate": "51", "rateBoost": "True", "pitch": "49", "inflection": "51", "volume": "99", "volumeBoostLevel": "76", "headSize": "51",
         "breathiness": "51", "roughness": "51", "brightness": "51", "bass": "51", "mid": "51", "treble": "51",
         "letterSounds": "False", "numbersAsDigits": "True", "voiceTags": "True", "pauseAfterSentence": "110",
         "pauseAfterComma": "110", "pauseAtNewline": "110", "pauseBetweenWords": "5", "spellingSpeed": "51"}
     wrong = {key: (section.get(key), value) for key, value in expected.items() if section.get(key) != value}
     check("Linda saved every one of them", not wrong, wrong)
+    check("the switch the volume boost was is gone", "volumeBoost" not in section, section)
     print("      saved:", section)
     result = linda.result()
     problems = result.problems()

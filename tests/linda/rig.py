@@ -119,7 +119,20 @@ class WavePlayer:
         EVENTS.append(("pause", switch))
 
 
+class Configuration(dict):
+    """Linda's configuration with the base profile alone, which is what is in force."""
+
+    def __init__(self, values):
+        super().__init__(values)
+        self.profiles = [self]
+        self._dirtyProfiles = set()
+
+    def listProfiles(self):
+        return []
+
+
 sys.modules["nvwave"].WavePlayer = WavePlayer
+S.config.conf = Configuration(S.config.conf)
 S.config.conf["audio"] = {"outputDevice": "default"}
 S.synthIndexReached.notify = lambda synth, index: EVENTS.append(("index", index))
 S.synthDoneSpeaking.notify = lambda synth: EVENTS.append(("done",))

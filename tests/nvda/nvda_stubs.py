@@ -35,7 +35,7 @@ class _Log:
     def info(self, msg, *a):
         self._p("INFO", msg, *a)
 
-    def warning(self, msg, *a):
+    def warning(self, msg, *a, **k):
         self._p("WARN", msg, *a)
 
     def error(self, msg, *a, **k):

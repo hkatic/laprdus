@@ -50,6 +50,7 @@ Linux only. It needs `msgfmt` (gettext) and Python with `markdown` (`pip install
 - The user's dictionaries and `settings.json` are looked at before every text and read again when one has changed: by time, inode and size, since every file Nix puts there has the time of 1970.
 - `initSettings()` closes the driver when Linda refuses a saved value. Linda forgets a driver that fails there without a `terminate()`, and the speech thread would keep it alive to save defaults over the user's settings.
 - `loadSettings()` renews the settings ring, whose list of voices is that of the language before when a configuration profile changes the language alone.
+- The volume boost was a switch, `volumeBoost`, until 2026-12-31 and is the slider `volumeBoostLevel` since (I-350): `_convertVolumeBoost()`, called first in `initSettings()`, turns it in every profile into 75 (on) or 50 (off). Linda refuses a saved `True` for a number and takes another synthesizer, so the old id is never used again. `test_in_linda.py` starts the real Linda with the old switch saved.
 - Left out: old voice ids, old NVDA versions, the debug log (it held spoken text in the shared `/tmp`); messages go to Linda's log.
 
 ## Tests
