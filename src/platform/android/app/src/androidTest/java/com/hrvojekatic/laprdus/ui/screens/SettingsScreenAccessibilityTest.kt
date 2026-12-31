@@ -2,6 +2,7 @@ package com.hrvojekatic.laprdus.ui.screens
 
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -177,6 +178,43 @@ class SettingsScreenAccessibilityTest {
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.On))
             .performClick()
         assertEquals(listOf("letterSounds false"), actions.calls)
+    }
+
+    /**
+     * The state of a switch is a state description of its row, which follows
+     * the value: Compose tells a screen reader of the change of such a one
+     * only, and without it a toggle was silent (ISSUES.md I-349).
+     */
+    @Test
+    fun everySwitch_hasItsStateInWords_whichFollowsTheValue() {
+        val shown = mutableStateOf(state)
+        rule.setContent {
+            LaprdusTheme {
+                SettingsScreen(
+                    uiState = shown.value,
+                    systemLanguage = null,
+                    actions = actions,
+                    onNavigateBack = {},
+                    onOpenDictionaries = {},
+                    onOpenAbout = {},
+                )
+            }
+        }
+        val states = { rule.onAllNodes(hasRole(Role.Switch)).fetchSemanticsNodes() }
+        assertTrue(states().size >= 9)
+        for (node in states()) {
+            val on = node.config[SemanticsProperties.ToggleableState] == ToggleableState.On
+            assertEquals(
+                texts(node).toString(), s(if (on) R.string.state_on else R.string.state_off),
+                node.config[SemanticsProperties.StateDescription],
+            )
+        }
+        val emoji = hasText(s(R.string.setting_emoji_enabled_title)) and hasRole(Role.Switch)
+        rule.onNode(emoji).assert(hasState(s(R.string.state_off)))
+        shown.value = state.copy(emojiEnabled = true)
+        rule.onNode(emoji).assert(hasState(s(R.string.state_on)))
+        shown.value = state
+        rule.onNode(emoji).assert(hasState(s(R.string.state_off)))
     }
 
     @Test

@@ -148,6 +148,11 @@ private fun RowTexts(title: String, summary: String?, enabled: Boolean, modifier
 /**
  * An on/off setting: title and summary, the switch at the end; the whole
  * row toggles. TalkBack: "title, summary, on, switch".
+ *
+ * The state is a state description of the row's own. Compose gives a switch one
+ * by itself, and TalkBack then waits for the event that says it has changed
+ * before it speaks a toggle; since Compose 1.11 that event comes only for a
+ * description set here, and a toggle was silent (ISSUES.md I-349).
  */
 @Composable
 fun SwitchRow(
@@ -158,9 +163,11 @@ fun SwitchRow(
     summary: String? = null,
     enabled: Boolean = true,
 ) {
+    val state = stringResource(if (checked) R.string.state_on else R.string.state_off)
     Row(
         modifier = modifier
             .rowSurface()
+            .semantics { stateDescription = state }
             .toggleable(
                 value = checked,
                 enabled = enabled,

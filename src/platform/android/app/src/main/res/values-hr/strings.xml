@@ -12,6 +12,9 @@
     <string name="speak_button">Laprdaj!</string>
     <string name="stop_button">Zaustavi</string>
     <string name="loading">Učitavanje…</string>
+    <!-- What a screen reader says of a switch -->
+    <string name="state_on">Uključeno</string>
+    <string name="state_off">Isključeno</string>
     <string name="select_voice">Odaberi glas</string>
     <!-- The saved voice does not speak the language spoken (Josip, Slovenian): the voice that speaks for it -->
     <string name="voice_stood_in">%1$s (u ovom jeziku: %2$s)</string>

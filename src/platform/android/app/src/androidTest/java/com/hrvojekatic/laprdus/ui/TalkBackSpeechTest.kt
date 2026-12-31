@@ -167,9 +167,9 @@ class TalkBackSpeechTest {
 
 
     /**
-     * The letter-sounds switch reads its title, then its summary, and its
-     * state follows a toggle. Toggled twice, and put back whatever happens, so
-     * the phone's setting ends as it was.
+     * The letter-sounds switch reads its title, then its summary, its state
+     * follows a toggle, and the toggle says it. Toggled twice, and put back
+     * whatever happens, so the phone's setting ends as it was.
      */
     @Test
     fun spellingSwitchFollowsItsState() {
@@ -187,26 +187,30 @@ class TalkBackSpeechTest {
                 val row = walker.findStopContaining(title)
                 assertNotNull("no spelling switch", row)
                 val spoken = mutableListOf<String>()
+                // Samsung's TalkBack sends the parts one by one, Google's and
+                // SandFly all of them in one text with commas
+                fun parts(said: List<SpeechRequestLog.Entry>) = said.flatMap { it.text.split(", ") }.map { it.trim() }
                 fun listen(label: String): List<String> {
                     // Focus away and back, so TalkBack reads the row afresh.
                     row!!.refresh()
                     row.performAction(AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS)
                     SystemClock.sleep(300)
-                    val said = walker.focus(0, row).utterances.map { it.text.trim() }
+                    val said = parts(walker.focus(0, row).utterances)
                     spoken += "$label: " + said.joinToString(" | ")
                     return said
                 }
-                fun toggle(label: String) {
+                fun toggle(label: String): List<String> {
                     row!!.refresh()
-                    val said = walker.click(row).map { it.text.trim() }
+                    val said = parts(walker.click(row))
                     spoken += "$label: " + said.joinToString(" | ")
+                    return said
                 }
 
                 val first = listen("focus")
-                toggle("toggle")
+                val atToggle = toggle("toggle")
                 assertTrue("the switch did not change the setting", awaitSaved(other))
                 val toggled = listen("focus after toggle")
-                toggle("toggle back")
+                val atToggleBack = toggle("toggle back")
                 assertTrue("the switch did not change the setting back", awaitSaved(before))
                 val back = listen("focus after toggling back")
                 TalkBackWalker.save(context, "spelling-switch.txt", spoken.joinToString("\n"))
@@ -220,6 +224,11 @@ class TalkBackSpeechTest {
                 }
                 assertTrue(report, first.first() != toggled.first())
                 assertEquals(report, first.first(), back.first())
+                // The tap itself says the new state, once, with the focus
+                // where it is (I-349: it was silent, and the state was heard
+                // only after going away and back)
+                assertEquals(report, listOf(toggled.first()), atToggle)
+                assertEquals(report, listOf(back.first()), atToggleBack)
             }
         } finally {
             if (savedSpellingMode() != before) {

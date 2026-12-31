@@ -23,6 +23,14 @@ Testers are named by role only.
 
 ## Fixed, waiting for confirmation
 
+### I-349 Android: a switch in the settings said nothing when it was toggled
+
+- **Where:** the settings screen of the Android app, every switch; TalkBack and SandFly
+- **Reported:** the maintainer, 2026-12-31: *Emoji speaking*, a double tap and another double tap, and neither "enabled" nor "disabled" is spoken
+- **Was:** Compose gives a switch a state text by itself, and a screen reader that sees one waits for the event that says the text has changed. Since Compose 1.11 that event comes only for a state text the app sets itself, so the toggle was silent and the state was heard only after going away and back. A checkbox has no such text and was always spoken
+- **Fixed:** 2026-12-31 (the commit of this entry): every switch row sets its own state text, On or Off in the language of the app. Tests: `TalkBackSpeechTest.spellingSwitchFollowsItsState` checks what is said at the toggle itself (heard on the S22 with SandFly: nothing before, *Isključeno* and *Uključeno* now), `SettingsScreenAccessibilityTest.everySwitch_hasItsStateInWords_whichFollowsTheValue`
+- **Left:** the maintainer's own try
+
 ### I-323 The generator of the jat table wrote another file in every run
 
 - **Where:** `tools/formant/jat_words.py`; the test `the_three_languages_have_one_set_of_accents`

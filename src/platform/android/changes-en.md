@@ -38,6 +38,7 @@
 - Fixed: an app that asked for a text without a single sound was never told that the speech had ended.
 - When the phone's dark theme is on, the app is dark from the first moment: a light window no longer flashes before its screens appear.
 - Fixed: on a phone set to Serbian (Latin) the app was in English; it is now in Serbian.
+- Fixed: a switch in the settings said nothing when you toggled it; TalkBack and other screen readers now say On or Off at once.
 - Fixed: a dictionary entry you were typing was lost when you turned the phone, and a second quick tap on Save closed the dictionary. TalkBack now says why an entry was refused.
 - The dictionary editor lists every entry the voices use, also from a file written by hand in the form the user guide shows, and it never writes over a file it cannot read.
 - Fixed: a link on the About screen that no app on the phone can open ended the app, and with it TalkBack's voice. An app that asks for an empty text to be saved to a file no longer does so either.
